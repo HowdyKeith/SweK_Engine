@@ -35,7 +35,8 @@ import * as FL from "../../render/flyPlace.mjs";
 import * as BK from "./flyAvatarBake.mjs";
 import * as FC from "./flyAvatarCost.mjs";
 import * as TOPO from "../../brain/gfVisualTopology.mjs";
-import { spawnSync } from "node:child_process";
+import { spawnSync, spawn } from "node:child_process";
+import os from "node:os";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 let fails = 0, passes = 0;
@@ -380,6 +381,71 @@ sec("6. RH: WHAT THE ROUND DID NOT TOUCH, AND THAT NOTHING OUTSIDE ENTERS");
     const page = readF("fly-avatar.html");
     ok("RH5: the page's one new fetch is its own origin's baked file; the page imports six modules of this tree and nothing else", (page.match(/\bfetch\s*\(/g) || []).length === 1 && [...page.matchAll(/from\s+"([^"]+)"/g)].every((m) => /^\/(render|ui)\/fly[A-Za-z]+\.mjs$/.test(m[1])));
     ok("RH2: the new page code carries no non-ASCII character (the existing files' own non-ASCII, where any, is not this round's)", /^[\x00-\x7f]*$/.test(page));
+}
+
+// ============================================================================================================================================
+sec("7. ROWS ADDED BY THE MUTATION SWEEP (each answers a mutation that survived the rows above; docs/fly-avatar-r.md section 7 lists them)");
+const runNode = (args, tmo) => new Promise((res) => { const p = spawn(process.execPath, args, { cwd: ENG }); let out = ""; p.stdout.on("data", (d) => { out += d; }); p.stderr.on("data", (d) => { out += d; }); const t = setTimeout(() => { p.kill(); res({ status: "timeout", out }); }, tmo); p.on("close", (code) => { clearTimeout(t); res({ status: code, out }); }); });
+// the slow ones start now and are read at the end of the section, side by side
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "flyR-")), importOf = (f) => { const t = path.join(tmpDir, f.replace(/[^a-z]/gi, "") + ".mjs"); fs.writeFileSync(t, `import ${JSON.stringify(pathToFileURL(path.join(ENG, f)).href)};\n`); return runNode([t], 15000); };
+const procs = { bare: runNode(["tools/ship/flyAvatarBake.mjs"], 60000), check: runNode(["tools/ship/flyAvatarBake.mjs", "--check"], 60000), cost1: runNode(["tools/ship/flyAvatarCost.mjs", "--runs", "1"], 60000), impBake: importOf("tools/ship/flyAvatarBake.mjs"), impCost: importOf("tools/ship/flyAvatarCost.mjs") };
+{
+    // flyGlow
+    ok("SW glow: the glow colour is the one the page shows (0.30, 0.95, 1.00), each channel is in 0 to 1, and the amount is 0.65", eq(FG.GLOW_COLOUR, [0.30, 0.95, 1.00]) && FG.GLOW_COLOUR.every((x) => x >= 0 && x <= 1) && FG.AMOUNT === 0.65);
+    const u3 = BUNDLE.episodes["GF/3"].units, g3 = FG.glowOf(u3);
+    const small = FG.glowOf(u3.map((u) => u.map((v) => v * 1e-4))), big = FG.glowOf(u3.map((u) => u.map((v) => v * 7)));
+    ok("SW glow: the glow does not depend on the scale of the activities (units times 0.0001 or times 7 give the same three series to 1e-9): it is a ratio to the episode's own largest", Object.keys(FG.GROUPS).every((k) => g3[k].every((v, t) => near(v, small[k][t], 1e-9) && near(v, big[k][t], 1e-9))));
+    const z = Array(42).fill(0), one = z.slice(); one[0] = 5;
+    const gz = FG.glowOf([z, one]), gzero = FG.glowOf([z, z]);
+    ok("SW glow: a group that is silent over the whole episode glows 0 (not 1 and not NaN), and a group's largest tick glows exactly 1 (a made-up pair of ticks: only cell 0, in the right eye, is ever active)", eq(gz.eyeR, [0, 1]) && eq(gz.eyeL, [0, 0]) && eq(gz.thorax, [0, 0]) && eq(gzero.eyeL, [0, 0]) && eq(gzero.eyeR, [0, 0]) && eq(gzero.thorax, [0, 0]));
+    // flyActivity
+    const kindsOk = ["FLY", "GF"].every((k) => FA.isTrained(k) === true) && ["reflex", "fleeAll", "freeze", "hide", "", "x", undefined, null].every((k) => FA.isTrained(k) === false);
+    ok("SW activity: isTrained is true for FLY and GF and false for the four hand-written kinds and anything else", kindsOk);
+    const safe = (f) => { try { return f(); } catch (e) { return "threw"; } };
+    const why = (f) => { try { f(); return "no throw"; } catch (e) { return String(e && e.message); } };
+    ok("SW activity: trainedEpisode throws its own named error (no baked episode KEY, not a TypeError) for no baked object, an empty one, an unknown key, the inherited names toString and __proto__, and no key", [() => FA.trainedEpisode(null, "GF/3"), () => FA.trainedEpisode(undefined, "GF/3"), () => FA.trainedEpisode({}, "GF/3"), () => FA.trainedEpisode({ episodes: null }, "GF/3"), () => FA.trainedEpisode(BUNDLE, "GF/99"), () => FA.trainedEpisode(BUNDLE, "toString"), () => FA.trainedEpisode(BUNDLE, "__proto__"), () => FA.trainedEpisode(BUNDLE, undefined)].every((f) => /^flyActivity\.trainedEpisode: no baked episode /.test(why(f))));
+    const keys = Object.keys(BUNDLE.episodes);
+    ok("SW activity: for each of the eight baked episodes trainedEpisode gives its kind, seed, ticks (one fewer than its frames), hash, trained flag and frames (one per baked mask, the cells where there are cells)", keys.length === 8 && keys.every((k) => { const e = BUNDLE.episodes[k], f = FA.trainedEpisode(BUNDLE, k); return f.kind === k.split("/")[0] && f.seed === Number(k.split("/")[1]) && f.ticks === e.masks.length - 1 && f.frames.length === e.masks.length && f.hash === e.hash && f.trained === true && f.frames.every((fr, t) => (e.units ? eq(fr.units, e.units[t]) : fr.units === null)); }));
+    // flyAvatarBake: the summary the tool prints, built another way
+    const sumWant = keys.map((k) => { const e = BUNDLE.episodes[k], tl = FA.timelineOf(FA.trainedEpisode(BUNDLE, k)); return `${k.padEnd(6)} ${String(e.ticks).padStart(3)} ticks  ${JSON.stringify(tl.counts)}  episode ${e.hash}  timeline ${tl.hash}${e.units ? "  (42 cells)" : ""}`; });
+    ok("SW bake: the summary rows the tool prints are, character for character, built from the page's own decoder of the baked masks (counts, timeline hash), the episode hash and the cell flag", eq(BK.summary(BUNDLE), sumWant), `${sumWant.length} rows`);
+    // flyPlace
+    const bad = [null, {}, { x: 1, z: 2 }, { x: 1, heading: 0 }, { z: 1, heading: 0 }, { x: NaN, z: 0, heading: 0 }, { x: 0, z: NaN, heading: 0 }, { x: 0, z: 0, heading: NaN }, { x: Infinity, z: 0, heading: 0 }, { x: 0, z: 0, heading: "a" }];
+    ok("SW place: placementOfFrame throws for no frame and for a frame missing x, z or heading or holding NaN, Infinity or a string where a number goes", bad.every((f) => safe(() => FL.placementOfFrame(f)) === "threw") && safe(() => FL.placementOfFrame({ x: 1, z: 2, heading: 0.5 })) !== "threw");
+    let finiteEl = true, scans = 0;
+    for (const up of ["z", "y"]) for (let i = 0; i < 4000; i++) for (const el of [Math.PI / 2, -Math.PI / 2]) { const c = FL.bodyCameraOf({ az: i * 0.37, el, dist: 3, fov: 0.8, target: [0, 0, 0] }, { pos: [0.1 * i, 0, 0.3], yaw: i * 0.011, scale: 0.05 + i * 0.0013, up }); scans++; if (!Number.isFinite(c.el) || Math.abs(c.el) > Math.PI / 2 + 1e-12) finiteEl = false; }
+    ok("SW place: a camera straight above or below the body keeps a finite elevation of at most a quarter turn however the rounding falls (the asin is clamped), over 16000 scaled and turned placements", finiteEl, `${scans} cameras`);
+    // flyAvatarDrive
+    const D2 = (o) => FD.createDrive(o), m9 = (mn9) => ({ type: "swek:neural", mn9 });
+    ok("SW drive: a drive nobody has spoken to is at rest from time 0 (state rest, clock 0, source idle), with the switch off or on, at 0 and at 0.5 ms", [D2(), D2({ neural: true })].every((d) => eq(d.stateAt(0), { state: "rest", t0: 0, gait: 1, source: "idle", tick: -1 }) && eq(d.stateAt(0.5), { state: "rest", t0: 0, gait: 1, source: "idle", tick: -1 })));
+    ok("SW drive: the thresholds are the registered ones (mn9 0.5, a hold of 1000 ms), a message of exactly 0.5 feeds, one just under does not, and 0 and 1 are both well formed (read, true)", FD.NEURAL_MN9 === 0.5 && FD.NEURAL_HOLD_MS === 1000 && (() => { const a = D2({ neural: true }), b = D2({ neural: true }), c = D2({ neural: true }), d = D2({ neural: true }); return a.message(m9(0.5), 1000) === true && a.stateAt(1100).source === "neural" && b.message(m9(0.4999999), 1000) === true && b.stateAt(1100).source !== "neural" && c.message(m9(0), 1000) === true && c.stateAt(1100).source !== "neural" && d.message(m9(1), 1000) === true && d.stateAt(1100).source === "neural"; })());
+    ok("SW drive: the hold ends exactly 1000 ms after the last message (feed at 1999.999, rest from 2000, its clock then 2000), the feed's state is {feed, clock at the FIRST message, pace 1, source neural, tick -1} and stays at that clock when a second message extends it, and a drive told to stop its replay with no time starts its rest clock at 0", (() => { const x = D2({ neural: true }), z = D2({ neural: true }); x.message(m9(0.9), 1000); z.message(m9(0.9), 1000); z.message(m9(0.9), 1800); const a = x.stateAt(1999.999), b = x.stateAt(2000), c = z.stateAt(1900), d = z.stateAt(2799), e = z.stateAt(2800); const y = D2(); y.startReplay({ entries: [{ state: "walk", gait: 1 }] }, 500); y.stopReplay(); return eq(a, { state: "feed", t0: 1000, gait: 1, source: "neural", tick: -1 }) && eq(b, { state: "rest", t0: 2000, gait: 1, source: "idle", tick: -1 }) && eq(c, { state: "feed", t0: 1000, gait: 1, source: "neural", tick: -1 }) && d.source === "neural" && e.source === "idle" && y.stateAt(100).t0 === 0; })());
+    // flyAvatarCost
+    const calls = []; let clk = 0;
+    const durs = [5, 5, 5, 100, 100, 3, 4, 2, 50, 50, 8, 8, 8, 8, 8], wc = FC.windowedCost((i) => { calls.push(i); clk += durs[i]; }, () => clk, 3, 5);
+    ok("SW cost: windowedCost calls the frame with 0 to 14 in order, takes each window's MEDIAN (5, 4 and 8 here, with two slow outliers in two windows) and answers the smallest", eq(calls, [...Array(15).keys()]) && eq(wc.medians, [5, 4, 8]) && wc.ms === 4);
+    const ev = []; let ck2 = 0; const dv = [4, 1, 3, 2], wc2 = FC.windowedCost((i) => { ck2 += dv[i]; }, () => ck2, 1, 4);
+    ok("SW cost: the median of an even number of frames is the upper of the two middle ones (4, 1, 3, 2 reads 3)", wc2.ms === 3 && wc2.medians.join() === "3");
+    const rc = []; let ck3 = 0; const sizeCost = { 64: 1, "s1:192": 4, "s2:192": 9 };
+    const FBf = { STATES: ["s1", "s2"], poseAt: (s, t) => ({ s, t }) }, FPf = { DEFAULT_CAM: { tag: "cam" }, paintFly: (pose, cam, w, h) => { rc.push([pose.s, pose.t, cam.tag, w, h]); ck3 += w === 64 ? sizeCost[64] : sizeCost[`${pose.s}:192`] ?? 4; } };
+    const rr = FC.readCost({ FB: FBf, FP: FPf, now: () => ck3 });
+    const want = [["rest", 0, "cam", 192, 192], ["rest", 0, "cam", 64, 64]]; for (let i = 0; i < 180; i++) want.push(["rest", 0.5 + i * 0.01, "cam", 64, 64]);
+    for (const s of ["s1", "s2"]) { want.push([s, 0, "cam", 192, 192]); for (let i = 0; i < 180; i++) want.push([s, 0.5 + i * 0.01, "cam", 192, 192]); }
+    ok("SW cost: readCost warms up at 192 and 64, paints the reference at 64 and each state at 192 over poses 0.5 + 0.01 i for i = 0 to 179, in that order, and reads ref 1, s1 4 ms (ratio 4), s2 9 ms (ratio 9), worst 9, limit 6", eq(rc, want) && rr.ref === 1 && rr.states.s1.ms === 4 && rr.states.s1.ratio === 4 && rr.states.s2.ms === 9 && rr.states.s2.ratio === 9 && rr.worst === 9 && rr.limit === 6 && rr.states.s1.medians.length === 9, `${rc.length} paints`);
+    const fakeA = [6, 6.01, 3, 4], ratA = [2, 3, 4, 6], ratB = [8, 4, 5, 2]; let ka = 0;
+    const sp = FC.spread(() => { const k = ka++; return { worst: fakeA[k], ref: 1, limit: 6, states: { a: { ratio: ratA[k] }, b: { ratio: ratB[k] } } }; }, 4);
+    ok("SW cost: the spread numbers its readings 1 to 4, calls only a worst over the limit red (6 exactly is not: 1 of 4), and gives each state's smallest, largest and largest-over-smallest ratio (a 2 to 6 is 3, b 2 to 8 is 4) and the widest of them (4)", sp.red === 1 && sp.rows.map((r) => r.k).join() === "1,2,3,4" && sp.rows.map((r) => r.red).join() === "false,true,false,false" && sp.ratios.a.min === 2 && sp.ratios.a.max === 6 && sp.ratios.a.over === 3 && sp.ratios.b.min === 2 && sp.ratios.b.max === 8 && sp.ratios.b.over === 4 && sp.worstOver === 4);
+    ok("SW cost: the run count is 30 when none is given and 1 to 200 when one is (1 and 200 are taken; 0, 201, 1.5, -3, a string, NaN and null are refused)", FC.DEFAULT_RUNS === 30 && FC.MAX_RUNS === 200 && FC.runsOf(undefined) === 30 && FC.runsOf(1) === 1 && FC.runsOf(200) === 200 && [0, 201, 1.5, -3, "7", NaN, null].every((v) => FC.runsOf(v) === null));
+    ok("SW cost: the tool refuses --runs 201 and --runs 1.5 (exit 2, whole number from 1 to 200)", [["--runs", "201"], ["--runs", "1.5"]].every((a) => { const r = FC_RUN(a); return r.status === 2 && /whole number from 1 to 200/.test(r.out); }));
+    // the slow ones
+    const P = {}; for (const k of Object.keys(procs)) P[k] = await procs[k];
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+    const bakeLines = P.bare.out.split("\n"), bytesLine = `[flyAvatarBake] ${BK.textOf(baked).length} bytes`;
+    ok("SW bake: run bare, the tool prints the eight summary rows and its byte count, exits 0, and writes nothing", P.bare.status === 0 && BK.summary(baked).every((l) => bakeLines.includes(l)) && bakeLines.includes(bytesLine) && !/wrote|NOT/.test(P.bare.out), String(P.bare.status));
+    ok("SW bake: with --check it says the file is what the weights replay and exits 0", P.check.status === 0 && /render\/flyTrainedEpisodes\.json is what the weights replay/.test(P.check.out) && BK.summary(baked).every((l) => P.check.out.split("\n").includes(l)), String(P.check.status));
+    ok("SW bake and cost: importing either tool from another file runs nothing (no output, exit 0): the command line is taken only when the file is the one node was started with", P.impBake.status === 0 && P.impBake.out === "" && P.impCost.status === 0 && P.impCost.out === "", `${P.impBake.status}/${P.impCost.status}`);
+    const cl = P.cost1.out.split("\n");
+    ok("SW cost: --runs 1 prints its run line, its tally, nine state lines (name padded to 8, ratios to one decimal, the spread to three) and the widest spread (1.000 for one run), and exits 0", P.cost1.status === 0 && /^run  1: \d+\.\d\d ms worst, reference \d+\.\d{3} ms( {2}RED)?$/m.test(P.cost1.out) && /^\[flyAvatarCost\] [01] of 1 readings red against 6 ms$/m.test(P.cost1.out) && FB.STATES.every((s) => cl.some((l) => new RegExp(`^  ${s.padEnd(8)} ratio to the reference \\d+\\.\\d to \\d+\\.\\d  \\(largest over smallest 1\\.000\\)$`).test(l))) && /^\[flyAvatarCost\] the widest ratio spread over the nine states: 1\.000$/m.test(P.cost1.out), String(P.cost1.status));
 }
 
 REPORT.table("the 28 registered rows and where each is read", ["id", "price", "where it is read"], REGROWS.map((r) => [r.id, r.pct, /^RA[1235]$|^RA6$|^RB[1236]$|^RC|^RD1$|^RD[23]$|^RH[25]$/.test(r.id) ? "this gate" : /^RA4$|^RB5$/.test(r.id) ? "the Run gate (headless Chromium)" : /^RE/.test(r.id) ? "peer jobs on the rig" : /^RB7$/.test(r.id) ? "a person's words" : "records and other gates"]));

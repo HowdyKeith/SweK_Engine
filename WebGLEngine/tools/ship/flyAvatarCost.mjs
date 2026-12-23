@@ -17,6 +17,9 @@ import { performance } from "node:perf_hooks";
 import { parseOrExit } from "./cliArgs.mjs";
 
 export const WINDOWS = 9, FRAMES = 20, LIMIT_MS = 6, SIZE = 192, REF_SIZE = 64;
+export const DEFAULT_RUNS = 30, MAX_RUNS = 200;   // the registered spread is 30 consecutive readings; the tool takes 1 to 200
+/** The number of readings to take for `--runs v` (undefined: the default), or null when v is not a whole number from 1 to MAX_RUNS. */
+export const runsOf = (v) => { const r = v === undefined ? DEFAULT_RUNS : v; return Number.isInteger(r) && r >= 1 && r <= MAX_RUNS ? r : null; };
 
 const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; };
 
@@ -51,8 +54,8 @@ export function spread(read, runs) {
 const RUN = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 if (RUN) {
     const CLI = parseOrExit("flyAvatarCost", { values: { "--runs": "number" }, flags: [] });
-    const runs = CLI.values["--runs"] === undefined ? 30 : CLI.values["--runs"];
-    if (!Number.isInteger(runs) || runs < 1 || runs > 200) { console.error("flyAvatarCost: --runs is a whole number from 1 to 200"); process.exit(2); }
+    const runs = runsOf(CLI.values["--runs"]);
+    if (runs === null) { console.error(`flyAvatarCost: --runs is a whole number from 1 to ${MAX_RUNS}`); process.exit(2); }
     const FB = await import("../../render/flyBody.mjs"), FP = await import("../../render/flyPaint.mjs");
     let n = 0;
     const out = spread(() => { const r = readCost({ FB, FP }); console.log(`run ${String(++n).padStart(2)}: ${r.worst.toFixed(2)} ms worst, reference ${r.ref.toFixed(3)} ms${r.worst > r.limit ? "  RED" : ""}`); return r; }, runs);
