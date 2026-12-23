@@ -828,3 +828,7 @@ Seeds 801 to 810. Each flight's cell values are made once, from the key, and rea
 | D10 | FROM THE SIDES: WIDE in time in at least as many of 30 as OLD | 80 |
 
 **What will be done with it, said now.** If D2, D4, D6 and D9 hold, WIDE becomes the page's screen. If not, OLD stays the page's and WIDE is offered as a switch, with the reason beside it.
+
+### 9.4 Seen between the registration and the run
+
+Nothing has moved. Practice with the real code, seed 7 (not registered), one flight of each kind: from 45 degrees up WIDE fled at 33 degrees wide and OLD not at all; from 60 up neither did, so D3 looks doubtful: the highest cell looks 50 degrees up, and a screen without cells sees nothing. A predator passing at 45 degrees up set WIDE off, under CALM too, so D8 looks doubtful. A level one from behind (azimuth 110) set off neither under CALM. The other flights gave both screens the same first spike under CALM.

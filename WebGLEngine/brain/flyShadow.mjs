@@ -28,7 +28,7 @@ export function shadowPath(P0, set, size, q = SHADOW_RUNS) {
 export function shadowScene(P0, job, q = SHADOW_RUNS) {
     const sky = makeSky({ cover: job.cover, speed: 0, toward: windToward(job.seed), seed: job.seed }), t0 = Y.RAIN_RUNS.start; let rows, bodies;
     if (job.size) { const Z = q.sizes[job.size], D = sky.sunDir; bodies = shadowPath(P0, job.set === "PAST" ? "PAST" : "OVER", job.size, q).map(([x, z]) => ({ c: [x + (Z.up * D[0]) / D[1], Z.up, z + (Z.up * D[2]) / D[1]], r: Z.r, kind: "ball" })); rows = bodies.map((b) => { if (job.show === "SHADOW") return null; const dist = Math.hypot(...b.c.map((x, i) => x - P0.eye[i])); return { dist, theta: B.ballAngleDeg(b.r, dist) }; }); }
-    else { rows = Y.flightRows(job.kind).map((r) => r && { ...r, el: job.el }); bodies = rows.map((r) => (r ? V.bodyAt(P0, r.az, r.el, r.dist, B.STIM.r) : null)); }
+    else { rows = Y.flightRows(job.kind).map((r) => r && { ...r, az: job.az ?? r.az, el: job.el }); bodies = rows.map((r) => (r ? V.bodyAt(P0, r.az, r.el, r.dist, B.STIM.r) : null)); }
     return { rows, t0, rain: null, water: null, sky, rest: P0, at(k) { const t = t0 + k * STEP, now = skyAtTime(sky, t); return { t, P: P0, parts: null, ball: rows[k] ? bodies[k] : null, sky: now, shade: job.show === "BODY" ? null : shadeOf(bodies[k], now) }; } };
 }
 /** One flight's cell values from the answer key: { rows, values, lights }. `only`: just these frames. */
