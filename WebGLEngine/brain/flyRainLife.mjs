@@ -52,7 +52,7 @@ export function holdEye(shown, v, held, dt = LIFE.step) { if (!shown || !held) r
 export function createRainLife({ units, map, values, wide = null, seed = 1 } = {}) {
     if (!Array.isArray(units) || !units.length) throw new Error("createRainLife: units -- the model's LPLC2 units"); if (typeof values !== "function") throw new Error("createRainLife: values -- a function giving the eye's cell values");
     const own = { units, map, w: B.FRAME.w, h: B.FRAME.h }; let level = null, screen = own; const fresh = () => { const { w, h, units } = screen; return level ? createCalmModel({ w, h, units, level }) : createFastModel({ w, h, units }); }, fiber = createFiber(), scale = (B.FRAME.w * B.FRAME.h) / units.length, perch = () => perchOf(S.tree); let model = fresh();
-    const S = { k: 0, t: 0, R: 0, rain: null, water: R.makeWater(), rings: R.makeRings(), walk: false, walked: 0, ringsOn: true, flight: null, P: V.makePose(), log: [], trace: [], ball: null, flash: null, flashFine: null, held: null, strikes: 0, tree: null, blow: null, wind: 0, sky: null, pond: null, shadow: true, perched: false, calm: false, rest: V.makePose() }, home = V.makePose(), toward = windToward(seed);
+    const S = { k: 0, t: 0, R: 0, rain: null, water: R.makeWater(), rings: R.makeRings(), walk: false, walked: 0, ringsOn: true, flight: null, P: V.makePose(), log: [], trace: [], ball: null, flash: null, flashFine: null, held: null, strikes: 0, tree: null, blow: null, wind: 0, sky: null, pond: null, shadow: true, wide: false, perched: false, calm: false, rest: V.makePose() }, home = V.makePose(), toward = windToward(seed);
     const fall = () => { S.rain = S.R > 0 ? R.makeRain(S.R, seed, S.wind ? [100 * S.wind * toward[0], 100 * S.wind * toward[1]] : null) : null; };
     // the wind or the seat changed, so the picture jumps: the looming model starts afresh, or it would see the jump as an event
     const settle = () => { S.blow = S.tree ? windOn(S.tree, { speed: S.wind, toward }) : null; S.rest = S.perched ? V.makePose(perchFrame(windOn(S.tree, { speed: 0, toward }), 0)) : S.walked ? walkPose(S.walked) : home; S.P = S.rest; model = fresh(); };
@@ -74,7 +74,7 @@ export function createRainLife({ units, map, values, wide = null, seed = 1 } = {
         /** Whether the predator throws a shadow (world/ballShadow.mjs): the sun's, when it is out, and the bit of sky it hides. */
         setShadow(on) { S.shadow = !!on; },
         /** Whether the looming cells look at the wide screen handed in as `wide` (brain/flyWide.mjs's makeScreen), where no cell's view is cut off, or at the model's own. */
-        setWide(on) { if (on && !wide) throw new Error("setWide: no wide screen was handed in"); screen = on ? wide : own; model = fresh(); },
+        setWide(on) { if (on && !wide) throw new Error("setWide: no wide screen was handed in"); S.wide = !!on; screen = on ? wide : own; model = fresh(); },
         setWalk(on) { S.walk = !!on; },
         /** Whether the rings on the ground are drawn (for the fly and for a person); they go on spreading unseen. */
         setRings(on) { S.ringsOn = !!on; },

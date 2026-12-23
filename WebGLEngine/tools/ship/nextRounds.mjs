@@ -5590,7 +5590,7 @@ export const NEXT_ROUNDS = [
         how: "Wire cursor to a scene raycast and pinch to a grab on one page, with a gate that drives a recorded hand track.",
         why: "The two examples the tracker's header names are the ones nobody built.",
     },
-    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. What is left:
+    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. The steep dive is mended up to 45 degrees: 8 of 10. What is left:
     {
         id: "rain-garden-adapting-eye",
         blocker: "OPEN",
@@ -5599,11 +5599,11 @@ export const NEXT_ROUNDS = [
         why: "Going from sun into cloud changes the light on the ground threefold, and a real eye makes most of that go away.",
     },
     {
-        id: "rain-garden-dive-from-above",
+        id: "rain-garden-dive-from-overhead",
         blocker: "OPEN",
-        what: "The looming model hardly ever sees a predator that dives from 45 degrees up or more (section 8 of the note: 2 of 10, at contact); from 30 degrees up it always does.",
-        how: "Its screen is flat, 118 degrees across, and ends 51 degrees up, so the looming cells up there have half their view cut off. Try the frame turned up, or two frames, with the fly chat's model code unchanged. Register first; HIGH and SLANT in brain/flyShadow.mjs are the flights.",
-        why: "Birds, wasps and hands come from above. This is also worth telling the chat that trains the flies.",
+        what: "Two leftovers of the steep dive (section 9 of the note). A predator that comes from 60 degrees up is still never seen (0 of 10): the highest looming cell looks 50 degrees up. And one that only passes by, 45 degrees up, now startles the fly in 6 of 10.",
+        how: "First look up where the highest LPLC2 cells of a real fly look (brain/flyLatticeCalibration.json has their calibrated directions) and place the cells by that instead of 5 degrees a column. For the passer, find what the cells see first: the flat screen stretches what is far from its middle, so try one that keeps angles. UP and DIVE in brain/flyWide.mjs are the flights.",
+        why: "Birds, wasps and hands come from above. The chat that trains the flies uses the same screen, so its flies are blind to a dive from 45 degrees too, until it takes brain/flyWide.mjs's makeScreen.",
     },
     {
         id: "rain-garden-tree-shadow",

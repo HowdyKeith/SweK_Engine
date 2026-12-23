@@ -832,3 +832,30 @@ Seeds 801 to 810. Each flight's cell values are made once, from the key, and rea
 ### 9.4 Seen between the registration and the run
 
 Nothing has moved. Practice with the real code, seed 7 (not registered), one flight of each kind: from 45 degrees up WIDE fled at 33 degrees wide and OLD not at all; from 60 up neither did, so D3 looks doubtful: the highest cell looks 50 degrees up, and a screen without cells sees nothing. A predator passing at 45 degrees up set WIDE off, under CALM too, so D8 looks doubtful. A level one from behind (azimuth 110) set off neither under CALM. The other flights gave both screens the same first spike under CALM.
+
+The first start of the run was cut off by a ten-minute limit of the shell's, before it had written or shown anything. It was started again unchanged.
+
+### 9.5 RESULT (`brain/fly_wide.json`, 190 flights, run once, committed unread, then read once): 8 of 10
+
+| id | result | what was seen |
+|---|---|---|
+| D1 | **HELD** | from 45 degrees up, in time: OLD 0 of 10 (one spike, at 81 degrees wide) |
+| D2 | **HELD** | from 45 up, in time: WIDE 10 of 10, all with the predator 31 to 33 degrees wide |
+| D3 | **MISSED** | from 60 up, in time: OLD 0, WIDE 0 of 10 |
+| D4 | **HELD** | level and from 30 up, in time: OLD 20, WIDE 20 of 20 |
+| D5 | **HELD** | 20 pairs, the first spike in the same frame in every one |
+| D6 | **HELD** | QUIET, false: OLD 0, WIDE 0 of 50 |
+| D7 | **HELD** | LEAVING OVER WATER, false: OLD 4, WIDE 4 of 20 |
+| D8 | **MISSED** | UP THERE, NO THREAT, false: OLD 2, WIDE 8 of 40 |
+| D9 | **HELD** | PERCH LOOM, in time: OLD 10, WIDE 10 of 10 |
+| D10 | **HELD** | FROM THE SIDES, in time: OLD 22, WIDE 23 of 30 |
+
+**The dive from 45 degrees is seen, and the cause was the one given**: nothing was changed but the rim of the screen. What the fly did before, it still does, nearly always in the same frame.
+
+**D3.** The highest cell looks 50 degrees up (on the flat screen), so a predator that comes from 60 is centred above every cell, and a cell off its centre does not see edges leave in all four directions. No screen mends that; it would take cells that look higher.
+
+**D8.** All six new false alarms are of one kind: a predator that only passes by, 45 degrees up (6 of 10 under CALM, 10 of 10 AS IT IS). Post hoc, the same ten passing level: OLD 2, WIDE 0. So it goes with being high, not with passing. Why was not worked out; that a flat screen stretches what is far from its middle is a guess.
+
+**Done with it, as section 9.3 said it would be:** D2, D4, D6 and D9 held, so WIDE is the page's screen. The old one is a switch.
+
+**What this does not say.** The cells' places are the fly chat's (one column 5 degrees, their middle at the eye's axis); where a real fly's highest LPLC2 cells look was not looked up. 45 and 60 were flown, nothing between. That the false alarm at a high passer is wrong for a real fly is not known either. One predator, one speed, clear sky for the dives.
