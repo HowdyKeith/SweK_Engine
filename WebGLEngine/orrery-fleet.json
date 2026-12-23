@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "4abe791a80b14fcdaeb54d6d06782b82ac88e1d9",
+ "head": "559834c56382060d6033286d3012b76479172189",
  "bodies": {
   "abyssal-garden": [
    {
@@ -192,8 +192,8 @@
    },
    {
     "path": "fingerspell.html",
-    "bytes": 19037,
-    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
+    "bytes": 19129,
+    "sha": "e8e04177edd3cf1ce86d132d5877e5c5a7b999ef"
    },
    {
     "path": "tools/ship/fingerLayer-selfcheck.mjs",
@@ -1341,8 +1341,8 @@
    },
    {
     "path": "fingerspell.html",
-    "bytes": 19037,
-    "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
+    "bytes": 19129,
+    "sha": "e8e04177edd3cf1ce86d132d5877e5c5a7b999ef"
    },
    {
     "path": "fire-demo.html",
