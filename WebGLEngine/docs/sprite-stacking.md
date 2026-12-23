@@ -1241,3 +1241,27 @@ The pure module and its gate, sabotaged; the three.js half, the page and the Run
 **TD1 asks six times, not once.** One choice between two would be right half the time by guessing. The page draws which of A and B has the fix afresh for each of six questions; TD1 holds if at least five of the six name the one without it (by guessing: 7 of 64, 11 percent). "Cannot tell" counts against. The probability stays at 50.
 **The world of TA3** is Round J's with every x and z doubled, so 30 texels apart; the window and its movement are the same.
 **The frames of the SwiftShader rows** are 24 consecutive ones around the first change of the stable range, as Round P's PB2. TB3 reads the first and the last of them.
+
+### 21.8 The SwiftShader read of arms TA and TB, once (2026-12-23), and what it says
+Frames 0 to 23. Unexplained pixels without and with the tie-break: exact 50 and 32, Q 55 and 32, 4Q 44 and 32, wide 35 and 32.
+**TA1 MISSED** (15 of 35 are tie pixels), **TA2 MISSED** (15 of 35), **TA3 MISSED** (289 with the stacks 30 apart), **TB1 MISSED** (32), **TB2 MISSED**, **TB3 MISSED** (3,926 of 3,996).
+**The claim of 21.2 is wrong.** Ties are part of the floor (28 of 50 under the exact range, 15 of 35 under one range), but stacks that never touch flicker too, and the tie-break leaves 32 of 35. One mechanics check of the Run gate also failed for the same reason: at 50 of 3,996 changed pixels the card did not draw what the CPU says it should.
+
+### 21.9 REGISTER of a second arm (written after 21.8 was read and before any code for it)
+**What I have seen:** 21.8, and the first odd pixel of each list: a CPU answer of one colour and a drawn neighbour colour, several of them in the top row of the window (a quad cut by the window's edge there).
+**The second cause, as a claim:** a pixel whose centre lies almost exactly on the edge between two texels. The card finds the texel by interpolating across a quad whose corners it first rounds (to 1/16 or 1/256 of a pixel), and that rounding changes as the window's origin moves, though the movement is a whole number of pixels.
+**The second fix (PIXEL TEXEL):** the fragment shader works out its texel from its own pixel number, as `cpuRaster` does, and does not interpolate it: `(pixel - origin) / k - place of the stack` is exact in floating point for the whole-pixel origins and half-texel places used here, so the same point of the world gets the same texel in every frame. The quad is made half a pixel larger on each side so that its rounded edge never decides. It is used together with the tie-break ("both fixes"), and alone for TV2.
+**An edge pixel at reach e:** over the pixel's centre and that centre moved by e in the eight directions, the CPU's highest texels show both the colour before and the colour after. (Reach 0 is the tie pixel with a swap.)
+
+| row | text | p |
+|---|---|---|
+| TU1 | SwiftShader, one range, no fix: at least 99 percent of the unexplained pixels are edge pixels at reach 1/16 of a pixel | 75 |
+| TU2 | GTX 1080, the same at reach 1/64 | 68 |
+| TV1 | SwiftShader, both fixes, every one of the four policies: 0 unexplained pixels | 82 |
+| TV2 | SwiftShader, the pixel texel alone, stacks 30 texels apart: 0 unexplained pixels | 85 |
+| TV3 | SwiftShader, both fixes, the first and last frame: every pixel is the CPU's (the winner of the tie finder) | 55 |
+| TV4 | GTX 1080, 120 frames, both fixes, every one of the four policies: 0 unexplained pixels | 75 |
+| TV5 | GTX 1080, 30,000 stacks: both fixes cost at most 10 percent of the frame time | 55 |
+
+**TC1 to TC4 stay registered for the tie-break alone** and are read on the card as written; after 21.8 I expect TC1, TC2 and TC3 to miss. **TD1's page compares no fix with BOTH fixes**, if TV1 holds.
+**The failed mechanics check** is replaced, not loosened: where the CPU's answer does not change within 1/16 of a pixel, every changed pixel must show the CPU's winner, with no exceptions.
