@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "2f850cea250a4309caa15b6b153790f76e938a6c",
+ "head": "7345ff7068006c098c921b3a24912cb1bcdd2229",
  "bodies": {
   "abyssal-garden": [
    {
@@ -187,13 +187,18 @@
   "emotes": [
    {
     "path": "finger-layer.html",
-    "bytes": 11278,
-    "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
+    "bytes": 15812,
+    "sha": "7345ff7068006c098c921b3a24912cb1bcdd2229"
    },
    {
     "path": "tools/ship/fingerLayer-selfcheck.mjs",
     "bytes": 18795,
     "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
+   },
+   {
+    "path": "tools/ship/handPose-selfcheck.mjs",
+    "bytes": 30715,
+    "sha": "7345ff7068006c098c921b3a24912cb1bcdd2229"
    }
   ],
   "fonts": [
@@ -355,8 +360,8 @@
   "handcraft": [
    {
     "path": "finger-layer.html",
-    "bytes": 11278,
-    "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
+    "bytes": 15812,
+    "sha": "7345ff7068006c098c921b3a24912cb1bcdd2229"
    },
    {
     "path": "render/fingerLayer.mjs",
@@ -364,9 +369,19 @@
     "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
    },
    {
+    "path": "render/handPose.mjs",
+    "bytes": 12870,
+    "sha": "7345ff7068006c098c921b3a24912cb1bcdd2229"
+   },
+   {
     "path": "tools/ship/fingerLayer-selfcheck.mjs",
     "bytes": 18795,
     "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
+   },
+   {
+    "path": "tools/ship/handPose-selfcheck.mjs",
+    "bytes": 30715,
+    "sha": "7345ff7068006c098c921b3a24912cb1bcdd2229"
    }
   ],
   "heerich": [
@@ -1291,8 +1306,8 @@
    },
    {
     "path": "finger-layer.html",
-    "bytes": 11278,
-    "sha": "2f850cea250a4309caa15b6b153790f76e938a6c"
+    "bytes": 15812,
+    "sha": "7345ff7068006c098c921b3a24912cb1bcdd2229"
    },
    {
     "path": "fire-demo.html",
@@ -1413,6 +1428,11 @@
     "path": "render/gardenDepth-selfcheck.mjs",
     "bytes": 16781,
     "sha": "34938409af07d25e3804a714a52c66f99fd4d1c0"
+   },
+   {
+    "path": "render/handPose.mjs",
+    "bytes": 12870,
+    "sha": "7345ff7068006c098c921b3a24912cb1bcdd2229"
    },
    {
     "path": "render/modelRig3d-selfcheck.mjs",
@@ -1688,6 +1708,11 @@
     "path": "tools/ship/glbNodes-selfcheck.mjs",
     "bytes": 13979,
     "sha": "d91cce26ae17e45cccfa023432add571a86f840d"
+   },
+   {
+    "path": "tools/ship/handPose-selfcheck.mjs",
+    "bytes": 30715,
+    "sha": "7345ff7068006c098c921b3a24912cb1bcdd2229"
    },
    {
     "path": "tools/ship/orphanSets.mjs",
