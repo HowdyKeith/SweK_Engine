@@ -902,3 +902,39 @@ Seeds 811 to 820, section 9's flights and way of reading, three screens at once.
 ### 10.5 Seen between the registration and the run
 
 Nothing has moved. The built screen gives the practice flights' first spikes in the frames the throwaway script gave them. EVEN is 287 pixels square, as nothing past the eye's rim can move; CELLS holds 80 of the 88.
+
+## 11. The birch's shadow (registered 2026-12-23, before any of its code; section 10's run is under way and unread)
+
+**The question.** Under a tree the ground is a moving net of sun and shade. The birch has thrown none. Does the net set the looming cells off, and is a predator still seen through it?
+
+### 11.1 What is built
+
+* **How much of the sun gets through the tree to each place on the ground**, as a map: 256 by 256 squares of 1.25 cm (320 cm a side, laid over where the shadow falls), made afresh every 10 ms step from the same posed leaves and wood that are drawn. Every leaf and piece of wood is laid down along the sun's direction with its own shape, blurred by the sun's width (which is wider the higher the leaf) and by the square's; where two overlap, their open shares multiply, as in the drawing of the tree. Coarser copies of the map, each half as fine, are for wide looks.
+* The light at a place loses the sun's part times what the tree takes. The predator's shadow and the tree's take from the same sun: in one's the other takes only of what is left.
+* The answer key and the card read the same map; the pond's floor, too, as the light there is that of the ground.
+* **Left out, said now:** the tree's own shading of its leaves, the bit of open sky it hides from the ground (soft and still), its shadow on the predator and on the fly, and the predator's on it. No shadow under a full overcast.
+
+### 11.2 The runs
+
+Seeds 831 to 840; clear sky, so the sun is always out; the birch 70 cm off as in section 2; no pond, no rain. Every flight with the shadow and without it, else the same. 140 flights, each read on both WIDE and EVEN by both rules. The forecasts are for the screen the page has after section 10.
+
+* **NET**: the fly on the ground, the sun behind the tree so that the shadow lies over the fly; wind 5 and 10 m/s; nothing comes. 40.
+* **ASIDE**: the same, the sun a quarter turn away, 10 m/s: the shadow lies to one side. 20.
+* **PERCH**: the fly on its branch, the sun behind the tree as the ground fly has it, 5 and 10 m/s. 40.
+* **LOOM** and **DIVE**: as NET at 5 m/s, a predator coming level and from 45 degrees up, with its own shadow. 40.
+
+### 11.3 Forecasts (CALM unless said)
+
+| id | forecast | sure |
+|---|---|---|
+| T1 | NET with the shadow: false in 3 of 20 at most | 60 |
+| T2 | NET, AS IT IS: the shadow adds false alarms in 5 of 20 at most | 55 |
+| T3 | ASIDE with the shadow: false in 1 of 10 at most | 75 |
+| T4 | PERCH with the shadow: false after settling in 2 of 20 at most | 65 |
+| T5 | LOOM with the shadow: in time in 9 of 10 at least | 65 |
+| T6 | DIVE with the shadow: in time in 8 of 10 at least | 55 |
+| T7 | LOOM and DIVE: the shadow moves the first spike by 5 frames at most on average | 55 |
+| T8 | the map against the sun's disc looked at through the leaves ray by ray, at 2,000 places in the shadow of the first seed: 0.03 of the sun apart at most on average | 65 |
+| T9 | the card against the key, NET and PERCH as stills: within section 8's bounds for its stills | 60 |
+
+**What will be done with it, said now.** The page gets the shadow, with a switch, whatever the forecasts say, as it is what the sun does; what it costs the fly is said beside it.
