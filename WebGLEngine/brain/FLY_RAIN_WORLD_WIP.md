@@ -591,3 +591,48 @@ Eleven forecasts of thirteen held.
 ### 6.7 On the page
 
 `rain-garden.html` opens with 70 percent cloud. "Clouds" sets the cover; the wind drives them; a line says whether the sun is out. "Look at: the sky" turns the person's view up.
+
+## 7. The pond (registered before its code)
+
+Asked for: a pond with ripples, seen by the fly and by the person. Nothing was flown or drawn before this was written, not even in a scratch folder. So the forecasts are guesses from sections 1 to 6.
+
+### 7.1 What the pond is here
+
+`world/pondWater.mjs` (new), in plain arithmetic, for the key and the shader.
+
+* **The place:** to the fly's right, where its right eye looks, about 68 by 44 cm, with a wavy shore that starts some 5 cm off. The birch stands behind it. The bed falls to 4 cm; the soil at the shore is wet. The water lies level with the ground.
+* **The ripples:** a sum of 16 straight waves, as the submarine pages' sea is a sum (`physics/ocean/oceanSurface.mjs`), 1.4 to 7 cm long, within 50 degrees of the wind. Two things are not the sea's: the speed of a wave has surface tension and depth in it, w^2 = (g k + (sigma / rho) k^3) tanh(k h), and the slopes are small. Published: the slowest wave is 1.7 cm long and goes 23 cm/s; wind raises the first ones from a friction speed of about 2 cm/s (Kahma and Donelan 1988), here half a metre a second at 2 m.
+* **What it shows:** the sky and its clouds mirrored by Fresnel's law, the predator mirrored too, and under that dark water with the bed showing at the shore. Rain's rings run over it. Where one look covers many ripples it averages the sky over their slopes, seen and unseen ones weighted by how far they face the eye; section 6.5's lesson.
+
+**Only chosen, or left out:** the steepness, half of what Cox and Munk measured at sea for the same wind (no figure for a pond this small was found); the same ripples from shore to shore but for the last 4 cm; the water's colour. A ripple has slope but no height, so it hides nothing behind it. The tree is not mirrored, nor is the fly. A drop's ring does not bounce off the shore.
+
+### 7.2 The runs
+
+Seeds 601 to 610, cloud cover 0.5, 64 looks a cell on the ground and 128 on the branch, both rules of section 5, as in section 6.
+
+| set | flights | what |
+|---|---|---|
+| POND | 40 | no predator, 200 frames, wind 0, 4, 10 and 15 m/s |
+| LOOM | 20 | a predator comes, wind 4 and 10 |
+| RECEDE, VANISH | 20 | wind 10 |
+| RAIN | 10 | no predator, 25 mm/h, wind 4, with rings on the pond and on the wet ground |
+| PERCH, PERCH LOOM | 20 | from the branch, looking down at the pond, wind 5 |
+
+On the card: the first seed's pond in still air, at 10 and at 15 m/s against a key of 1,024 looks, and its POND and LOOM flights at 10 m/s whole.
+
+### 7.3 The forecasts
+
+| id | forecast | odds |
+|---|---|---|
+| Q1 | AS IT IS: POND in still air false in 0 of 10 | 85 % |
+| Q2 | AS IT IS: POND in wind false in at least 10 of 30 | 60 % |
+| Q3 | AS IT IS: no fewer false at 10 m/s than at 4, and no fewer at 15 than at 10 | 65 % |
+| Q4 | CALM: POND false in at most 1 of 40 | 65 % |
+| Q5 | CALM: LOOM a clean escape in at least 18 of 20 | 70 % |
+| Q6 | CALM: RECEDE and VANISH false in at most 2 of 20 | 60 % |
+| Q7 | RAIN: AS IT IS false in at least 5 of 10, CALM in at most 1 | 50 % |
+| Q8 | CALM: PERCH false in at most 1 of 10, PERCH LOOM clean in at least 9 of 10 | 75 % |
+| C1 | the card's still ponds: 757 cells within 1.5 grey levels of the key on average, 8 at most, all three | 65 % |
+| C2 | the card and the key agree under CALM: POND both silent or both not, LOOM's first spike within 3 frames | 65 % |
+
+"Clean" is section 5's word. Run once; the record committed unread and read once; no bound moves after that. **What it will not say:** what a fly makes of water. Real flies see its polarised light, and this eye does not.
