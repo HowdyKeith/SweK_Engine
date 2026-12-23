@@ -29,7 +29,7 @@
 <p id="stat" role="status">starting...</p>
 </main>
 <script type="module">
-// Round T, row TD1 (docs/sprite-stacking.md section 21): the same walk without and with the tie-break, unlabelled. Nothing on the page says which is which until the sixth answer.
+// Round T, row TD1 (docs/sprite-stacking.md section 21): the same walk without and with both fixes, unlabelled. Nothing on the page says which is which until the sixth answer.
 // window.__tiesReady when it can be used; window.__ties = { state, step } for the Run gate; window.__tiesError any failure.
 import * as THREE from "three";
 import { voxelizeObject } from "./ui/assetVoxelizer.js";
@@ -66,7 +66,7 @@ $("copy").addEventListener("click", async () => { try { await navigator.clipboar
 
 try {
     const ctx = glContext(THREE, $("view")), stack = demoStack(THREE, voxelizeObject);
-    plan = tiePlan(stack); steppers = [tieStepper(THREE, ctx, stack, plan, false), tieStepper(THREE, ctx, stack, plan, true)];
+    plan = tiePlan(stack); steppers = [tieStepper(THREE, ctx, stack, plan, "off"), tieStepper(THREE, ctx, stack, plan, "both")];
     let last = -Infinity;
     const loop = (t) => { if (t - last >= 1000 / +$("speed").value - 2) { last = t; step(); } requestAnimationFrame(loop); };
     window.__ties = { state, step };

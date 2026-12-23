@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // WebGLEngine/tools/ship/spriteStackTRun-selfcheck.mjs -- Round T, the drawing half: where the flicker floor comes from, and whether a tie-break removes it
 //
-// REGISTERED in docs/sprite-stacking.md section 21 (a839e8093, and the addendum 21.7). The pure half is tools/ship/spriteStackT-selfcheck.mjs. Two launches, as Round P's: SwiftShader always (TA1 to TB3, 24 frames), then the
-// box's own GPU on win32 or with SWEK_STACK_HW=1 (TC1 to TC4, all 120 frames and the clock at 30,000 stacks). The registered rows print HELD or MISSED against bounds that are not moved; the checks that fail this gate are the
+// REGISTERED in docs/sprite-stacking.md section 21 (a839e8093, the addendum 21.7, and the second arm 21.9 written after the first read 21.8). The pure half is tools/ship/spriteStackT-selfcheck.mjs. Two launches, as Round P's: SwiftShader always (TA1 to TB3 and TU1 to TV3, 24 frames), then the
+// box's own GPU on win32 or with SWEK_STACK_HW=1 (TC1 to TC4, TU2, TV4 and TV5, all 120 frames and the clock at 30,000 stacks). The registered rows print HELD or MISSED against bounds that are not moved; the checks that fail this gate are the
 // mechanics: what the shader was given, a frame drawn twice, the picture the fix gives against the CPU's winner, and the page Keith answers on.
 //
 // SABOTAGES: see the end of this header (logged after they were run).
@@ -48,17 +48,17 @@ async function withPage(chromium, args, fn) {
     } finally { await b.close(); srv.close(); }
 }
 
-/** In the page: every reading of one launch. job: { full, spread, pictures, cost }. */
+/** In the page: the readings of one launch. job: { full, policies, fixes, reach, twice, spread, pictures, cost }; SwiftShader's are split over pages that run side by side. */
 async function pageScript(job) {
     const T = await import("/vendor/three/three.module.js"), { voxelizeObject } = await import("/ui/assetVoxelizer.js"), LAB = await import("/render/spriteStackLab.mjs"), TT = await import("/render/spriteStackTieThree.js"), TP = await import("/render/spriteStackTie.mjs");
     const ctx = LAB.glContext(T, document.createElement("canvas")), stack = LAB.demoStack(T, voxelizeObject), plan = TT.tiePlan(stack), finder = TT.planFinder(stack, plan);
-    const start = job.full ? 0 : Math.max(0, plan.firstSwitch - 4), count = job.full ? plan.frames : 24, out = { renderer: ctx.name, depthBits: ctx.gl.getParameter(ctx.gl.DEPTH_BITS), start, count, off: {}, on: {} };
+    const start = job.full ? 0 : Math.max(0, plan.firstSwitch - 4), count = job.full ? plan.frames : 24, out = { renderer: ctx.name, depthBits: ctx.gl.getParameter(ctx.gl.DEPTH_BITS), start, count };
     const hash = async (fr) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", fr.data))].join();
-    for (const on of [false, true]) for (const policy of TP.POLICY_IDS) out[on ? "on" : "off"][policy] = await TT.tieWalk(T, ctx, stack, plan, { policy, on, start, count, finder });
-    const twice = []; for (let k = 0; k < 2; k++) { const hs = []; await TT.tieWalk(T, ctx, stack, plan, { policy: "Q", on: true, start, count: 8, onFrame: (f, fr) => hs.push(hash(fr)) }); twice.push(await Promise.all(hs)); }
-    out.identical = twice[0].filter((h, i) => h === twice[1][i]).length; out.distinct = new Set(twice[0]).size;
-    if (job.spread) { const p2 = TT.tiePlan(stack, 2); out.spread = await TT.tieWalk(T, ctx, stack, p2, { policy: "wide", on: false, start, count, finder: TT.planFinder(stack, p2) }); }
-    if (job.pictures) out.pictures = [start, start + count - 1].map((f) => TT.tiePicture(T, ctx, stack, plan, "wide", f, finder));
+    for (const fix of job.fixes || []) { out[fix] = {}; for (const policy of TP.POLICY_IDS) out[fix][policy] = await TT.tieWalk(T, ctx, stack, plan, { policy, fix, start, count, finder, reach: job.reach }); }
+    if (job.twice) { const twice = []; for (let k = 0; k < 2; k++) { const hs = []; await TT.tieWalk(T, ctx, stack, plan, { policy: "Q", fix: "both", start, count: 8, onFrame: (f, fr) => hs.push(hash(fr)) }); twice.push(await Promise.all(hs)); }
+    out.identical = twice[0].filter((h, i) => h === twice[1][i]).length; out.distinct = new Set(twice[0]).size; }
+    if (job.spread) { const p2 = TT.tiePlan(stack, 2); const f2 = TT.planFinder(stack, p2); for (const [k, fix] of [["spread", "off"], ["spreadPixel", "pixel"]]) out[k] = await TT.tieWalk(T, ctx, stack, p2, { policy: "wide", fix, start, count, finder: f2, reach: job.reach }); }
+    if (job.pictures) { const ends = [start, start + count - 1]; out.pictures = ends.map((f) => TT.tiePicture(T, ctx, stack, plan, "wide", f, finder)); out.whole = ends.map((f) => TT.wholePicture(T, ctx, stack, plan, "wide", f, finder)); }
     if (job.cost) out.cost = TT.tieCost(T, ctx, stack, job.cost);
     return out;
 }
@@ -83,11 +83,15 @@ const door = (chromium, args) => withPage(chromium, args, async (page, base) => 
     return { error, a, b, a2, before, fixed, moved, picks, end };
 });
 
+const FIX3 = ["off", "tie", "both"], sum = (list, k) => list.reduce((t, p) => t + p[k], 0);
 const mechanics = (r, tag, frames) => {
-    ok(`${tag}: no page error, and the shader was given the walk's origin and the policy's range at every frame of all eight walks`, r.pageErrors.length === 0 && [r.off, r.on].every((s) => POLICY_IDS.every((p) => s[p].usedBad === 0 && s[p].drawn === frames && s[p].covered > 100000)), r.pageErrors[0]);
-    ok(`${tag}: with the fix, eight frames drawn twice are the same bytes, and the eight differ from one another`, r.identical === 8 && r.distinct === 8, `${r.identical} identical, ${r.distinct} distinct`);
-    for (const p of POLICY_IDS) say(`${p.padEnd(5)} without: ${r.off[p].unexplained} unexplained (${r.off[p].ties} ties, ${r.off[p].swaps} swaps, ${r.off[p].blinks} blinks, worst pair ${r.off[p].maxPair}); with: ${r.on[p].unexplained} (${r.on[p].ties} ties, worst pair ${r.on[p].maxPair})`);
-    for (const [k, s] of [["without", r.off.wide], ["with", r.on.wide], ["30 apart", r.spread]]) if (s && s.first) say(`first unexplained pixel that is not a tie, ${k}: ${JSON.stringify(s.first)}`);
+    ok(`${tag}: no page error, and the shader was given the walk's origin and the policy's range at every frame of all twelve walks`, r.pageErrors.length === 0 && FIX3.every((x) => POLICY_IDS.every((p) => r[x][p].usedBad === 0 && r[x][p].drawn === frames && r[x][p].covered > 100000)), r.pageErrors[0]);
+    ok(`${tag}: with both fixes, eight frames drawn twice are the same bytes, and the eight differ from one another`, r.identical === 8 && r.distinct === 8, `${r.identical} identical, ${r.distinct} distinct`);
+    ok(`${tag}: where the tie-break changes a picture and the CPU's answer is steady within 1/16 of a pixel, the picture shows the CPU's winner, every time`, sum(r.pictures, "steady") > 1000 && sum(r.pictures, "won") === sum(r.pictures, "steady"), `${sum(r.pictures, "won")} of ${sum(r.pictures, "steady")} steady, of ${sum(r.pictures, "differ")} changed`);
+    for (const p of POLICY_IDS) say(`${p.padEnd(5)} ` + FIX3.map((x) => { const v = r[x][p]; return `${x}: ${v.unexplained} (${v.ties} ties, ${v.edges} edges, ${v.blinks} blinks, worst pair ${v.maxPair})`; }).join("; "));
+    say(`stacks 30 texels apart: ${r.spread.unexplained} without a fix (${r.spread.edges} edges), ${r.spreadPixel.unexplained} with the pixel texel`);
+    say(`both fixes against the CPU: ${r.whole.map((p) => `frame ${p.f}: ${p.wrong} wrong of ${p.pixels}${p.first ? " " + JSON.stringify(p.first) : ""}`).join("; ")}`);
+    for (const [k, v] of [["no fix", r.off.wide], ["tie-break", r.tie.wide], ["both", r.both.wide], ["30 apart, no fix", r.spread], ["30 apart, pixel texel", r.spreadPixel]]) if (v.first) say(`first unexplained pixel that is not an edge pixel, ${k}: ${JSON.stringify(v.first)}`);
 };
 const rows = (read, ids) => { for (const r of tieRows(read)) if (ids.test(r.id)) say(`${r.held === null ? "NOT READ" : r.held ? "HELD" : "MISSED"}  ${r.id}: ${r.text} -- ${r.detail}`); };
 
@@ -96,13 +100,12 @@ if (skip) say("no browser on this box, so nothing is drawn: " + skip);
 else {
     sec("1. SWIFTSHADER, 24 frames");
     try {
-        const r = await run(chromium, [...webglLaunchArgs().args, ...WEBGL_FLAGS], { spread: true, pictures: true, cost: 0 });
-        say(`${r.renderer}; depth bits ${r.depthBits}; frames ${r.start} to ${r.start + r.count - 1}; ${r.secs.toFixed(1)} s`);
+        const args = [...webglLaunchArgs().args, ...WEBGL_FLAGS], reach = 1 / 16, parts = await Promise.all([{ fixes: ["off", "tie"], reach }, { fixes: ["both"], reach, twice: true }, { spread: true, pictures: true, reach }].map((job) => run(chromium, args, job)));
+        const r = Object.assign({}, ...parts, { pageErrors: parts.flatMap((p) => p.pageErrors) });
+        say(`${r.renderer}; depth bits ${r.depthBits}; frames ${r.start} to ${r.start + r.count - 1}; three pages side by side, ${parts.map((p) => p.secs.toFixed(1)).join(", ")} s`);
         mechanics(r, "SwiftShader", 24);
-        const pic = r.pictures.reduce((s, p) => ({ differ: s.differ + p.differ, ties: s.ties + p.ties, won: s.won + p.won }), { differ: 0, ties: 0, won: 0 });
-        ok("SwiftShader: where the fix changes a picture, it shows the stack with the largest constant, as the CPU says (all but one in a thousand: a mechanics bound, not a registered row)", pic.differ > 1000 && pic.won >= 0.999 * pic.differ, `${pic.won} of ${pic.differ}`);
-        for (const p of r.pictures) if (p.first) say(`frame ${p.f}: a changed pixel that is not a tie: ${JSON.stringify(p.first)}`);
-        rows({ sw: { off: r.off, on: r.on, spread: r.spread, picture: pic } }, /^T[AB]/);
+        const pair = (l, ...ks) => Object.fromEntries(ks.map((k) => [k, sum(l, k)]));
+        rows({ sw: { ...r, picture: pair(r.pictures, "differ", "ties"), whole: pair(r.whole, "pixels", "wrong") } }, /^T([AB]|U1|V[123])/);
         say("WORDS: " + tieWords(r, "SWIFTSHADER"));
     } catch (e) { ok("the software launch ran to its end", false, String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ")); }
 
@@ -110,7 +113,7 @@ else {
     try {
         const d = await door(chromium, [...webglLaunchArgs().args, ...WEBGL_FLAGS]);
         ok("the page is ready with no error", !d.error && d.pageErrors.length === 0, d.error || d.pageErrors[0]);
-        ok("A and B draw the same frame, one with the fix and one without, as the page's own draw says; the same one twice gives the same picture", d.a.on !== d.b.on && d.a.on === (d.a.fixed === "a") && d.a.h !== d.b.h && d.a.h === d.a2.h && d.a.seen > 100000, JSON.stringify([d.a, d.b]));
+        ok("A and B draw the same frame, one with both fixes and one with neither, as the page's own draw says; the same one twice gives the same picture", d.a.on !== d.b.on && d.a.on === (d.a.fixed === "a") && d.a.h !== d.b.h && d.a.h === d.a2.h && d.a.seen > 100000, JSON.stringify([d.a, d.b]));
         ok("it says nothing of which is which before the answers", !/fixed|right=|SWEK/.test(d.before));
         ok("the walk plays by itself", d.moved);
         ok("six answers (one `cannot tell`, one wrong, four right) print a block that says 4 of 6, the picks and the key, and end the questions", d.end.block === `SWEK-TIES v1 right=4/${LOOKS} picks=${d.picks.join(",")} fixed=${d.fixed.join(",")} speed=15` && d.end.stat.includes(d.end.block) && d.end.off, d.end.block);
@@ -121,14 +124,13 @@ else {
         sec("3. THE BOX'S OWN GPU, 120 frames, and the clock at 30,000 stacks");
         try {
             const { won, rung } = await climb(hardwareLadder(process.platform), (args) => probeRenderer(chromium, args));
-            const r = await run(chromium, rung.args, { full: true, spread: true, pictures: true, cost: 30000 }), hard = won && !SOFT.test(r.renderer);
+            const r = await run(chromium, rung.args, { full: true, fixes: FIX3, reach: 1 / 64, twice: true, spread: true, pictures: true, cost: 30000 }), hard = won && !SOFT.test(r.renderer);
             say(`rung "${rung.name}"; ${r.renderer}; depth bits ${r.depthBits}; ${r.secs.toFixed(1)} s`);
             mechanics(r, "hardware", 120);
-            say(`stacks 30 texels apart, no fix (described): ${r.spread.unexplained}; changed pictures (described): ${r.pictures.map((p) => `frame ${p.f}: ${p.differ} differ, ${p.ties} ties, ${p.won} the CPU's winner`).join("; ")}`);
-            say(`30,000 stacks, ms a frame: without ${r.cost.off.map((v) => v.toFixed(2)).join(" ")}; with ${r.cost.on.map((v) => v.toFixed(2)).join(" ")}`);
-            if (hard) { rows({ rig: { off: r.off, on: r.on, cost: r.cost.cost } }, /^TC/); say("WORDS: " + tieWords(r, "THE GRAPHICS CARD")); } else say("this launch landed on a software renderer: TC1 to TC4 NOT READ");
+            say(`30,000 stacks, ms a frame: ` + FIX3.map((x) => `${x} ${r.cost[x].map((v) => v.toFixed(2)).join(" ")}`).join("; "));
+            if (hard) { rows({ rig: { ...r, cost: r.cost.cost, costBoth: r.cost.costBoth } }, /^T(C|U2|V[45])/); say("WORDS: " + tieWords(r, "THE GRAPHICS CARD")); } else say("this launch landed on a software renderer: TC1 to TC4, TU2, TV4 and TV5 NOT READ");
         } catch (e) { ok("the hardware launch ran to its end", false, String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ")); }
-    } else say("TC1 to TC4 NOT READ here: not the rig, and SWEK_STACK_HW is not 1");
+    } else say("TC1 to TC4, TU2, TV4 and TV5 NOT READ here: not the rig, and SWEK_STACK_HW is not 1");
 }
 finished = true;
 console.log(`\n${n - fails}/${n} checks pass`);
