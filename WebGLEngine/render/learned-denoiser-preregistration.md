@@ -13591,3 +13591,87 @@ bits. The slowest drives here are w's, which does not count: 1.248 with the old 
   switch is Keith's call.** Until then UT_NET_BY_ADAPTER keeps U_TQ there.
 - **U_TQ's place in the Intel's chain, which section 220 put in question, is settled for as long as it stays:** 1.14-1.15 with tile.
 - **Still not asked:** the half-size pack on the 1080, the twin accumulation, and moving scenes.
+
+## 224. ROUND 101 -- THE TWO DEFAULT NETS WHEN THE SCENE MOVES: DO U_TN AND U_TQN KEEP THEIR GAIN OVER THE NETS THEY REPLACED WHEN THE OBJECTS OR THE LIGHTS MOVE? FIXED BEFORE ITS CODE
+
+**Why.** The 1080 class runs U_TN (section 216) and the Intel class U_TQN (section 223). Each took its place on still scenes only: U_TN beat U_TH by
+1.63 % per scene (section 212), U_TQN beat U_TQ by 1.30 % (section 218), and in both the gain was R's, with C level. Sections 216 and 223 left open
+whether the gain survives motion. Motion has been asked of U_TH alone: its gain over Bt fell from 5.71 % to 4.49 % when the objects moved
+(section 177) and did not fall when the lights did (section 189). Nothing has asked it of either new net, or of U_TQ. Keith asked for this round.
+
+**A test only.** No network is trained and no code the chain runs changes. The four networks are the committed files' candidates, unchanged and read:
+U_TH (render/upscale-net-r72.json), U_TN (upscale-net-r95n.json), U_TQ (upscale-net-r87.json), U_TQN (upscale-net-r98.json).
+
+**The scenes.** 48 new, 24 R (115000-115023) and 24 C (116000-116023), seeds in no earlier set, at round 72's settings (256 x 256, 4 samples in, two
+2,048-sample references). **Each is rendered three ways:**
+- **still:** temporalExample as every still round ran it;
+- **objects moving:** section 176's motion (sceneMotion: every sphere but the ground and the lights, 0.01-0.08 units a frame);
+- **lights moving:** section 188's motion (lightMotion: every light and nothing else, the same speeds).
+
+Both motions run backwards from the measured frame, so the three share the measured frame, its guides and its references bit for bit, and only the
+seven history frames differ. On each, all four networks' chains, Bt and B1 are graded.
+
+**The hypotheses.** Four, on the 48 scenes, together under Holm (0.05), each through verdict() with the exact sign-flip test and the replaced net's chain
+as the reference:
+
+| | the scenes move by | the new net | against |
+|---|---|---|---|
+| **H101a** | objects | U_TN | U_TH |
+| **H101b** | lights | U_TN | U_TH |
+| **H101c** | objects | U_TQN | U_TQ |
+| **H101d** | lights | U_TQN | U_TQ |
+
+A hypothesis holds by section 159's rule as sections 212 and 218 applied it: the mean per-scene effect (log of the reference's display relMSE over the
+new net's) is at least 1 %, and its p is under Holm's threshold.
+
+**The controls.**
+- **C1:** the new net beats the noisy input on at least 44 of 48, for each hypothesis.
+- **C2:** a shuffled-target network does not beat Bt, under each motion: round 72's (U_TN was trained with none, section 211) and round 98's. All
+  four must hold; the worst is the one reported.
+- **C3, C4, C5** as before. C4 is asked of both new nets on the first scene, moving.
+- **The twins:** the noisy measured frame and the references must be the still twin's bit for bit on every scene, or the run stops.
+
+**The harm rule, fixed now.** Eight cells: each new net, under each motion, on each family (24 scenes a cell). Section 207's family condition was a limit
+of 1 % on the cell's mean. As a reason to undo a switch that limit is too noisy alone: U_TN's effect on C has a standard error of 0.78 % over 24 scenes
+(round 95's file), so at section 212's own -0.41 % a cell passes -1 % about one time in five by chance. So, for each net, its four cells together:
+- **HARM:** the cell's mean effect is below -1 % AND the one-sided sign-flip p that the replaced net is lower is under Holm's threshold over that net's
+  four cells (0.05).
+- **SUSPECT:** the mean is below -1 % and the p is not under the threshold.
+- **CLEAR:** the mean is -1 % or better.
+
+**What each outcome means, fixed now, for each net on its own.**
+- **Any HARM cell:** I recommend that net's GPU class goes back to the net it replaced, and the switch is Keith's call. This holds even if the net's
+  hypotheses do: section 207 does not let a net trade one family for the other.
+- **No HARM cell, a SUSPECT cell:** the net stays, the cell is said wherever the net's gain is, and the next round for it is more scenes of that family
+  under that motion.
+- **All CLEAR, a hypothesis fails:** the net stays. Its gain is not shown under that motion, and that is said wherever the gain is.
+- **All CLEAR, both its hypotheses hold:** the net stays and "tested on still scenes only" comes off it.
+
+**Descriptive, deciding nothing.**
+- The still twins: each new net against the one it replaced. This is a fresh set of 48, so it is also a second look at sections 212 and 218; it does not
+  reopen them.
+- The change with motion: each scene's effect moving less its effect still, the mean and the sign-flip p each way.
+- With the objects moving, the effect on the mover pixels alone and on the rest; the movers' share of the frame.
+- Every net against Bt, by motion and by family; the ratio of the means beside the mean effect; Bt's mean history length; each net's mean correction.
+- File: render/denoise-results-upscale-motion-r101.json.
+
+**How much this can see.** From the committed files, the per-scene effect's spread is 3.99 % for U_TN (standard error 0.58 % over 48) and 2.50 % for U_TQN
+(0.36 %). If motion changes nothing, the hardest Holm threshold (0.0125) is passed about 7 times in 10 for U_TN and 9 in 10 for U_TQN. If motion halves
+the gains, no hypothesis is likely to hold. **So a hypothesis that fails here says "not shown", never "gone".**
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** the controls hold.
+- **P2:** with the lights moving, both nets keep their gain: H101b and H101d hold, each mean effect within 1 point of its still twins'. Moving lights
+  took nothing from U_TH's gain over Bt (section 189).
+- **P3:** with the objects moving, neither H101a nor H101c holds: both mean effects are positive but under 1 %. The movers are about a quarter of the
+  frame and carry most of its error (section 177: 5.8 x the rest's), and all four networks learned from still scenes, so I expect the new and the old
+  net to be level there and the image's gain to shrink to the rest's share.
+- **P4:** on the mover pixels each new net is within 1 % of the one it replaced, either way; on the rest it is ahead by at least the still twins' gain
+  less half a point.
+- **P5:** no cell is HARM. If one is SUSPECT it is U_TN's on C.
+
+**The run: one peer-runner fly job (the Brain Job Repo Report Runner), on the CPU,** denoise-r101-test at the round's code commit: 48 scenes, 144 sequences,
+the references shared, so about the ten hours of the last tests on Greener. Its file is returned through rig-out with its sha-256 and committed byte for
+byte and unread, its hash checked against the report. Section 225 reads it.
+
+(Section 225 is held for round 101's verdict.)
