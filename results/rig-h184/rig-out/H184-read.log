@@ -1,0 +1,72 @@
+
+=== 2026-12-23T13:50:06.309Z node tools/ship/headToHead184Cmd.mjs read
+[h184] 3 s: HANG 5 ALONE done
+[h184] 6 s: HANG 5 GRAM done
+[h184] 9 s: HANG 5 PAIR done
+[h184] 13 s: HANG 5 QUAD done
+[h184] 24 s: HANG 5 LAB done
+[h184] 26 s: HANG 5 ALONE unstamped done
+[h184] 29 s: HANG 20 ALONE done
+[h184] 33 s: HANG 20 GRAM done
+[h184] 38 s: HANG 20 PAIR done
+[h184] 50 s: HANG 20 QUAD done
+[h184] 71 s: HANG 20 LAB done
+[h184] 74 s: HANG 20 ALONE unstamped done
+[h184] 75 s: TWIST 5 ALONE done
+[h184] 77 s: TWIST 5 GRAM done
+[h184] 78 s: TWIST 5 PAIR done
+[h184] 82 s: TWIST 5 QUAD done
+[h184] 85 s: TWIST 5 LAB done
+[h184] 86 s: TWIST 5 ALONE unstamped done
+[h184] 89 s: TWIST 20 ALONE done
+[h184] 91 s: TWIST 20 GRAM done
+[h184] 96 s: TWIST 20 PAIR done
+[h184] 106 s: TWIST 20 QUAD done
+[h184] 116 s: TWIST 20 LAB done
+[h184] 119 s: TWIST 20 ALONE unstamped done
+[h184] 299 s: load phase 180 s, 43364 steps
+[h184] 301 s: HANG 5 LATE done
+[h184] 305 s: HANG 20 LATE done
+[h184] 306 s: TWIST 5 LATE done
+[h184] 309 s: TWIST 20 LATE done
+[h184] adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h184] check 1 ok: adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h184] check 2 ok: 4 of 4 cells ran all 6 mixes to 300 steps, finite, on their pins
+[h184] check 3 ok: 4 of 4 cells: the arm under test ends every one of its first 150 steps bit-for-bit where ALONE does, in every mix
+[h184] check 4 ok: 4 of 4 cells: stamping changed neither the trajectory nor the median by more than 10%
+[h184] check 5 ok: the load phase ran 180 s and 43364 steps (wanted 180 s, 1000)
+[h184] load phase: 180.00 s, 43364 steps, finite true
+[h184] HANG 5 ALONE: 4.91 ms (first 5.42, last 4.49)  gpu 2.29 ms of 300  | cross, beside nothing  | searches a step 1.01 then 0.81, pairs 0
+[h184] HANG 5 GRAM: 4.64 ms (first 5.26, last 4.60)  gpu 2.29 ms of 300  | gram, beside nothing  | searches a step 1.01 then 0.81, pairs 0
+[h184] HANG 5 PAIR: 4.39 ms (first 4.39, last 4.39)  gpu 2.29 ms of 300  | cross, beside 1.81  | searches a step 1.01 then 0.81, pairs 0
+[h184] HANG 5 QUAD: 4.56 ms (first 4.52, last 4.58)  gpu 2.29 ms of 300  | cross, beside 1.89/2.31/4.39  | searches a step 1.01 then 0.81, pairs 0
+[h184] HANG 5 LAB: 4.73 ms (first 4.72, last 4.73)  gpu 2.29 ms of 300  | gram, beside 29.44  | searches a step 1.01 then 0.81, pairs 0
+[h184] HANG 5 LATE: 4.80 ms (first 4.80, last 4.81)  gpu 2.29 ms of 300  | cross, beside nothing  | searches a step 1.01 then 0.81, pairs 0
+[h184] HANG 5 ALONE unstamped: 4.60 ms
+[h184] HANG 5: spread 1.12x, gpu spread 1.00x | QUAD IS H183's, THE FORM IS FREE
+[h184] HANG 20 ALONE: 9.79 ms (first 9.51, last 9.88)  gpu 4.85 ms of 300  | cross, beside nothing  | searches a step 1.01 then 0.77, pairs 0
+[h184] HANG 20 GRAM: 9.44 ms (first 9.41, last 9.45)  gpu 4.85 ms of 300  | gram, beside nothing  | searches a step 1.01 then 0.77, pairs 0
+[h184] HANG 20 PAIR: 9.66 ms (first 9.65, last 9.66)  gpu 4.85 ms of 300  | cross, beside 5.28  | searches a step 1.01 then 0.77, pairs 0
+[h184] HANG 20 QUAD: 9.79 ms (first 10.07, last 9.73)  gpu 4.85 ms of 300  | cross, beside 5.27/6.43/9.60  | searches a step 1.01 then 0.77, pairs 0
+[h184] HANG 20 LAB: 17.05 ms (first 12.81, last 18.35)  gpu 10.09 ms of 300  | gram, beside 51.71  | searches a step 1.01 then 0.77, pairs 0
+[h184] HANG 20 LATE: 9.71 ms (first 9.64, last 9.80)  gpu 4.85 ms of 300  | cross, beside nothing  | searches a step 1.01 then 0.77, pairs 0
+[h184] HANG 20 ALONE unstamped: 9.59 ms
+[h184] HANG 20: spread 1.76x, gpu spread 2.08x | MIX MOVES IT, LAB IS H181's, QUAD IS H183's, THE FORM IS FREE
+[h184] TWIST 5 ALONE: 2.48 ms (first 2.47, last 2.48)  gpu 0.85 ms of 300  | cross, beside nothing  | searches a step 0.11 then 0.11, pairs 0
+[h184] TWIST 5 GRAM: 2.54 ms (first 2.58, last 2.51)  gpu 0.85 ms of 300  | gram, beside nothing  | searches a step 0.11 then 0.11, pairs 0
+[h184] TWIST 5 PAIR: 2.63 ms (first 2.81, last 2.56)  gpu 0.92 ms of 300  | cross, beside 1.73  | searches a step 0.11 then 0.11, pairs 0
+[h184] TWIST 5 QUAD: 2.51 ms (first 2.54, last 2.49)  gpu 0.92 ms of 300  | cross, beside 1.66/1.98/2.37  | searches a step 0.11 then 0.11, pairs 0
+[h184] TWIST 5 LAB: 2.47 ms (first 2.45, last 2.51)  gpu 0.92 ms of 300  | gram, beside 3.69  | searches a step 0.11 then 0.11, pairs 0
+[h184] TWIST 5 LATE: 2.47 ms (first 2.44, last 2.53)  gpu 0.92 ms of 300  | cross, beside nothing  | searches a step 0.11 then 0.11, pairs 0
+[h184] TWIST 5 ALONE unstamped: 2.44 ms
+[h184] TWIST 5: spread 1.06x, gpu spread 1.08x | QUAD IS H183's, THE FORM IS FREE
+[h184] TWIST 20 ALONE: 7.61 ms (first 7.71, last 7.55)  gpu 3.41 ms of 300  | cross, beside nothing  | searches a step 0.11 then 0.11, pairs 0
+[h184] TWIST 20 GRAM: 7.59 ms (first 7.54, last 7.63)  gpu 3.47 ms of 300  | gram, beside nothing  | searches a step 0.11 then 0.11, pairs 0
+[h184] TWIST 20 PAIR: 7.57 ms (first 7.55, last 7.57)  gpu 3.41 ms of 300  | cross, beside 5.02  | searches a step 0.11 then 0.11, pairs 0
+[h184] TWIST 20 QUAD: 7.58 ms (first 7.59, last 7.57)  gpu 3.41 ms of 300  | cross, beside 5.01/5.98/7.39  | searches a step 0.11 then 0.11, pairs 0
+[h184] TWIST 20 LAB: 9.24 ms (first 8.28, last 9.48)  gpu 4.65 ms of 300  | gram, beside 16.45  | searches a step 0.11 then 0.11, pairs 0
+[h184] TWIST 20 LATE: 7.61 ms (first 7.51, last 8.09)  gpu 3.47 ms of 300  | cross, beside nothing  | searches a step 0.11 then 0.11, pairs 0
+[h184] TWIST 20 ALONE unstamped: 7.59 ms
+[h184] TWIST 20: spread 1.22x, gpu spread 1.37x | QUAD IS H183's, THE FORM IS FREE
+[h184] MIX MOVES IT 1/4; LAB IS H181's 1/4; QUAD IS H183's 4/4; LATER COSTS MORE 0/4; HEAT MOVES IT 0/4; WAITING, NOT SLOWER 0/4; THE FORM IS FREE 4/4; ALONE is H183's 4/4
+[h184] VERDICT: NOT MIX MOVES IT; NOT LAB IS H181's; QUAD IS H183's; NOT LATER COSTS MORE; NOT HEAT MOVES IT; NOT WAITING, NOT SLOWER; THE FORM IS FREE
