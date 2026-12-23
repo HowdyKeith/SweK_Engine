@@ -74,9 +74,12 @@ console.log("headToHead135-selfcheck -- self-contact inside the resident step\n"
        `firstOver ${so.firstOver}/${sNone.firstOver}, diffs ${so.series.diff.join()}, pairs ${so.series.pairs.join()}, halts ${so.series.halts.join()}`);
     const k1 = H.pairKey({ vt: [[3, 4], [1, 2]], ee: [[5, 6]] }), k2 = H.pairKey({ vt: [[1, 2], [3, 4]], ee: [[5, 6]] }), k3 = H.pairKey({ vt: [[1, 2], [3, 4], [5, 6]], ee: [] });
     const scn = fs.readFileSync(path.join(ENG, "physics/learned/nedoLabScene.mjs"), "utf8");
-    const labCtx = /const ctx = \{ dt: X96\.DT, gravity: sc\.gravity, planes: sc\.planesAt\(c\.x\), pinTargets: sc\.pinTargets\(\(n \+ 1\) \* X96\.DT\) \};/.test(scn);
+    // 2026-12-23 (H190): the lab builds the same context in two lines, because c.steps() needs a step's context without the planes
+    // (the card forms those itself). Both halves are pinned, so this row is as strong as the one line it replaces.
+    const labAt = /const ctxAt = \(n\) => \(\{ dt: X96\.DT, gravity: sc\.gravity, pinTargets: sc\.pinTargets\(\(n \+ 1\) \* X96\.DT\) \}\);/.test(scn);
+    const labCtx = labAt && /const ctx = \{ \.\.\.ctxAt\(n\), planes: sc\.planesAt\(c\.x\) \}/.test(scn);
     ok("2 summarise counts what the checks read; pair keys ignore order but not kind; the step context is the lab's", sumOk && k1 === k2 && k1 !== k3 && labCtx,
-       `summary ${sumOk}, keys ${k1 === k2}/${k1 !== k3}, lab context ${labCtx}`);
+       `summary ${sumOk}, keys ${k1 === k2}/${k1 !== k3}, lab context ${labCtx} (ctxAt ${labAt})`);
 }
 
 const skip = headlessGpuSkipReason();
