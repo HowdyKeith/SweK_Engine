@@ -5281,7 +5281,7 @@ Both rows assert that two kernels give the same bits "on this box's GPU". That w
 SwiftShader passes the port row for WIDE and for FUSED: 95. The dropped dispatch is outside the tolerance on SwiftShader: 90. The laptop's Intel UHD 620 passes the port row for both kernels: 85. The laptop's largest difference between the two kernels is under 1e-5 of the largest update: 85.
 ### 4. The rule for the laptop
 One run of each gate on the laptop, read once. If a kernel is outside 1e-5 there, the row stays red and that is a finding about the kernel on Intel; the tolerance does not move.
-### 5. RESULT, the sandbox half (2026-12-22, SwiftShader driver 5.0.0): BOTH EXPECTATIONS HIT; THE LAPTOP HALF IS NOT READ YET
+### 5. RESULT, the sandbox half (2026-12-22, SwiftShader driver 5.0.0): BOTH EXPECTATIONS HIT; the laptop half is section 6
 Both gates exit 0. Largest difference from the JavaScript port, as a share of the largest update, then log scale (the limit is 1e-5 on each):
 
 | fixture | ONE | WIDE | FUSED |
@@ -5293,6 +5293,20 @@ Both gates exit 0. Largest difference from the JavaScript port, as a share of th
 * The port row passes for WIDE and FUSED (expected at 95): **hit**. The three columns are equal because the kernels are bit-identical here.
 * The dropped dispatch is outside the tolerance (expected at 90): **hit**, 0.95, 3.6 and 168 times the largest update.
 * **The margin is thin.** free-history uses 87 percent of the limit on the adapter where everything agrees, so a red on the Intel is quite possible. The 85 for the laptop was written before this was seen and stays as written.
+### 6. RESULT, the laptop (2026-12-23, Intel gen-9, D3D12 driver 31.0.101.2137): BOTH EXPECTATIONS HIT
+Both gates exit with all checks passing, one run each at 347077754 (the kernels, the port, the fixtures and the gates are the ones of section 5). Keith thought of an earlier run whose output could not be found; if there was one, nothing of it is known here.
+
+| fixture | ONE | WIDE | FUSED |
+|---|---|---|---|
+| pinned-fresh | 3.13e-6, 1.80e-6 | 2.89e-6, 1.80e-6 | 3.13e-6, 1.80e-6 |
+| free-history | 8.48e-6, 1.67e-6 | 8.48e-6, 1.34e-6 | 8.48e-6, 1.67e-6 |
+| zero-gradient | 5.10e-6, 1.85e-6 | 6.35e-6, 2.30e-6 | 5.10e-6, 1.85e-6 |
+
+* The port row passes for WIDE and for FUSED (expected at 85): **hit**. The nearest to the limit is again free-history, at 85 percent of it.
+* The largest difference between two kernels is 6.40e-6 of the largest update, under 1e-5 (expected at 85): **hit**. The bits differ in every case, so identity is rightly not claimed there. Both gates print the same 6.40e-6 and 1.91e-6.
+* FUSED's six figures equal ONE's to the printed digits while WIDE's do not. The gates do not compare those two, so that is an observation and not a claim.
+* The dropped dispatch is far outside the tolerance here too: 0.95, 3.55 and 168.
+* This says nothing about other Intel generations or drivers, and no timing was read.
 
 
 ## Round H120, REGISTERED (2026-12-10, before anything is built or run; item 1 of the suggestions after H118): DOES ROUNDING EVERY OPERATION TO FLOAT32 ACCOUNT FOR THE REST OF H113'S GPU DRIFT?
