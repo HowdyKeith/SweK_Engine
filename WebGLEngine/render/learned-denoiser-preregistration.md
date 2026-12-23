@@ -13533,3 +13533,61 @@ before it is read. Section 223 reads them. **Before they start, the gate is run 
 **Not asked here:** the half-size pack (U_TH's and U_TN's, on the 1080), the twin accumulation, and moving scenes.
 
 (Section 223 is held for round 100's verdict.)
+
+## 223. ROUND 100's VERDICT -- H100 HOLDS: WITH THE TILE PACK THE CHAIN WITH U_TQN COSTS THE INTEL 1.149 AND 1.141 x THE CHAIN. THE TILE PACK BECOMES THE QUARTER PACK, AND U_TQN IS READY FOR THE INTEL
+
+**What arrived.** Three `realGpuRun --only denoise` reports from the Intel (gen-9, D3D12 driver 31.0.101.2137, Chromium 161.0.8219.4), all at
+48f984d0, round 100's code, made in one session in letter order (23:13, 23:31 and 23:49 UTC on 2026-12-22). They were committed byte for byte and
+unread (44b74bd51) before they were read.
+
+**Which runs count, by section 209's rule: w is the warm-up; a and b both count** (every gate green, exit 0), so the runs stop at b.
+
+**The choice, from run w alone: tile.** Summed over w's three quarter-size drives, tile took 42.625 ms, pixel 43.490 and source 56.004. It was close:
+2 % between the first two, and in w's ?ut=qn drive pixel was the faster (12.946 against 13.493).
+
+**The verdict: H100 HOLDS** for tile (h100 over a and b). The chain took under 450 ms in both, so the limit in both is 1.22.
+
+| run | tile's packed input | tile's image | the chain with U_TQN, tile | the chain with its history | **ratio** | the same with the old pack |
+|---|---|---|---|---|---|---|
+| a | 6.917e-7 | 2.127e-7 | 467.977 ms | 407.145 ms | **1.149** | 1.212 |
+| b | 6.917e-7 | 2.127e-7 | 486.625 ms | 426.373 ms | **1.141** | 1.202 |
+| w (not counted) | 6.917e-7 | 2.127e-7 | 563.803 ms | 493.139 ms | 1.143 | 1.212 |
+
+**What these runs do not show.** Neither counting run was a slow one, and in both the old pack would have been within 1.22 as well. So the runs do not
+repeat section 220's miss and then mend it. What they show is that tile takes 25 to 26 ms off what U_TQN adds, about 0.06 of the ratio, with the same
+bits. The slowest drives here are w's, which does not count: 1.248 with the old pack became 1.175 with tile where the old one was worst.
+
+**The packs, in ms.**
+
+| run | drive | the old pack | **tile** | pixel | source | tile over the old |
+|---|---|---|---|---|---|---|
+| a | U_TQ, the default | 37.858 | **11.616** | 12.509 | 15.306 | 0.307 |
+| a | U_TQ, ?ut=q | 40.021 | **11.085** | 12.957 | 16.546 | 0.277 |
+| a | U_TQN, ?ut=qn | 36.977 | **11.627** | 13.359 | 16.314 | 0.314 |
+| b | U_TQ, the default | 36.654 | **11.118** | 12.588 | 15.392 | 0.303 |
+| b | U_TQ, ?ut=q | 36.735 | **10.920** | 12.285 | 15.409 | 0.297 |
+| b | U_TQN, ?ut=qn | 37.086 | **11.272** | 12.375 | 16.062 | 0.304 |
+
+- **Tile was the fastest in every drive of both counting runs,** by 0.9 to 1.9 ms over pixel. All three shapes would have held H100.
+- **Reading each value once is most of the gain.** All three shapes do it, and all three take 0.28 to 0.44 of the old pack. How the values are written
+  is worth the rest: tile against pixel is the same reads with the writes put in order.
+- **All three are the old pack's bits on the Intel too,** at 64 x 64 and 76 x 44. That was printed, not required.
+- **What U_TQN adds with tile** is 60.8 ms in a and 60.3 in b, against 86.2 and 86.1 with the old pack. The pack is now a fifth of it. The twin
+  accumulation (19.9 and 20.7) and the four layers (21.5 and 23.7) are the largest parts.
+- **Section 220's description does not hold drive by drive.** It read the ratio as rising when the GPU is slow. In w the drive with the slowest chain
+  (552 ms) has the lowest old-pack ratio of the three, 1.183.
+
+**The predictions.**
+- **P1 HELD:** bit for bit on SwiftShader, and every parity row holds on the Intel.
+- **P2 HELD:** the warm-up chose tile, by 2 %.
+- **P3 MISSED, low:** tile costs 0.314 and 0.304 of the old pack in the ?ut=qn drives, under the 0.35-0.60 predicted.
+- **P4 HELD as to the verdict and MISSED the range, low:** 1.149 and 1.141 against 1.15-1.18 for a fast run. No counting run was slow.
+- **P5 HELD:** U_TQ with tile is 1.144 and 1.138 in a and 1.145 and 1.137 in b, under 1.22 in every drive.
+
+**What it means, as section 222 fixed it** (its "H100 holds" reading).
+- **The tile pack becomes the quarter pack for both nets.** The chain, the page and accumulate run it by default at quarter size. PACKQ_FAST_WGSL stays as
+  the reference, timed beside it, as earlier defaults have.
+- **U_TQN is ready to replace U_TQ on the Intel class.** Section 218 found it better by 1.30 % per scene; it now runs there at 1.14-1.15 x the chain. **The
+  switch is Keith's call.** Until then UT_NET_BY_ADAPTER keeps U_TQ there.
+- **U_TQ's place in the Intel's chain, which section 220 put in question, is settled for as long as it stays:** 1.14-1.15 with tile.
+- **Still not asked:** the half-size pack on the 1080, the twin accumulation, and moving scenes.

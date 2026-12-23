@@ -216,6 +216,10 @@
 //   channels swapped, D9 the sky's albedo 0, D10 the tile's writes from its own thread's pixel, D12 the tile's bound a group short -> 2 each; D3
 //   source given three of its four groups, D4 every shape running pixel's kernel (by the kernels dispatched, since the bits are the same), D11 the
 //   albedo's vec4s packed as three -> 3 each. This gate's rows quote no array type whole: render/shaderEmitters.mjs would read it as shader text.
+// SECTION 223 (tile the quarter pack, 2026-12-23, each in its own worktree beside a green control): E6 a quarter-size net asked nothing packing with
+//   round 90's, E9 the section 219 line listing round 90's pack beside tile's sum (a row added first: the listed passes must add up), E10 the
+//   reference chain summed with tile -> 1 red each; E7 the net's chain summed with round 90's pack -> 3; E8 QUARTER_PACK pixel -> 4 here, 1 in
+//   denoiseLearnedUpscaleGPU-selfcheck.
 "use strict";
 import fs from "node:fs";
 import crypto from "node:crypto";
@@ -696,7 +700,7 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
                     : `section 174: the coalesced pack -- U_TH off on this adapter (${K.pageKey || "no key"})`,
                 // round 90 (section 199): U_TQ in the chain, where ?ut=q asked -- its passes, and the chain with it beside the chain with its history
                 // section 219: only where the drive ran round 87's file -- a ?ut=qn drive's quarter-size net is U_TQN
-                K.temporalUTQ && K.ut === "render/upscale-net-r87.json" ? "section 199: U_TQ in the chain -- " + ["accumU", "packQF", "ut0", "ut1", "ut2", "ut3", "upholdQC", "final"].map((k) => `${k} ${fine(ks[k]) ? ks[k].ms.toFixed(3) + " ms (" + ks[k].clock + ")" : "not measured"}`).join("; ") +
+                K.temporalUTQ && K.ut === "render/upscale-net-r87.json" ? "section 199: U_TQ in the chain -- " + ["accumU", "packQT", "ut0", "ut1", "ut2", "ut3", "upholdQC", "final"].map((k) => `${k} ${fine(ks[k]) ? ks[k].ms.toFixed(3) + " ms (" + ks[k].clock + ")" : "not measured"}`).join("; ") +
                     `; the half-size chain with its history and U_TQ ${K.temporalUTQ.ms.toFixed(3)} ms, with its history ${K.temporal.ms.toFixed(3)} ms, ratio ${(K.temporalUTQ.ms / K.temporal.ms).toFixed(3)} x on ${K.pageKey || "no key"}`
                     : "section 199: U_TQ in the chain -- not asked (?ut=q)"];
         };
@@ -710,16 +714,19 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
         // round 99 (section 219): U_TQN in the chain, from a ?ut=qn drive (KP), its passes and the chain with it beside that drive's own chain with its
         // history; then the same two sums of the run's ?ut=q drive (KQ), U_TQ's, so what each net adds is read off its own drive -- the line readH99 reads
         const utqnLine = (KP, KQ) => KP && KP.temporalUTQ && KP.ut === "render/upscale-net-r98.json"
-            ? "section 219: U_TQN in the chain -- " + ["accumU", "packQF", "ut0", "ut1", "ut2", "ut3", "upholdQC", "final"].map((k) => `${k} ${fine(KP.chain.steps[k]) ? KP.chain.steps[k].ms.toFixed(3) + " ms (" + KP.chain.steps[k].clock + ")" : "not measured"}`).join("; ") +
+            ? "section 219: U_TQN in the chain -- " + ["accumU", "packQT", "ut0", "ut1", "ut2", "ut3", "upholdQC", "final"].map((k) => `${k} ${fine(KP.chain.steps[k]) ? KP.chain.steps[k].ms.toFixed(3) + " ms (" + KP.chain.steps[k].clock + ")" : "not measured"}`).join("; ") +
               `; the half-size chain with its history and U_TQN ${KP.temporalUTQ.ms.toFixed(3)} ms, with its history ${KP.temporal.ms.toFixed(3)} ms, ratio ${(KP.temporalUTQ.ms / KP.temporal.ms).toFixed(3)} x` +
               (KQ && KQ.temporalUTQ && KQ.ut === "render/upscale-net-r87.json" ? `; with U_TQ ${KQ.temporalUTQ.ms.toFixed(3)} ms over ${KQ.temporal.ms.toFixed(3)} ms` : "; U_TQ not run") + ` on ${KP.pageKey || "no key"}`
             : "section 219: U_TQN in the chain -- not asked (?ut=qn)";
         // round 100 (section 222): a quarter-size drive's four packs, and its chain with its history and net under each -- the line readH100 reads
-        const PACK222 = [["packQF", null], ["packQP", "pixel"], ["packQS", "source"], ["packQT", "tile"]];
+        // section 223: a quarter-size line's listed passes, the final out, are what its net adds to its chain -- so the pack it lists is the pack it sums
+        const addsUp = (l) => { const v = Object.fromEntries([...l.matchAll(/(\w+) ([\d.]+) ms \(/g)].map((m) => [m[1], +m[2]])), m = l.match(/ ([\d.]+) ms, with its history ([\d.]+) ms/);
+            return !!m && Object.keys(v).length === 8 && Math.abs(Object.entries(v).reduce((a, [k, x]) => a + (k === "final" ? -x : x), 0) - (+m[1] - +m[2])) < 0.006; };
+        const PACK222 = [["packQF", "fast"], ["packQP", "pixel"], ["packQS", "source"], ["packQT", "tile"]];
         const packLine = (X, by) => { const net = X && { "render/upscale-net-r87.json": "U_TQ", "render/upscale-net-r98.json": "U_TQN" }[X.ut];
-            if (!net || !X.temporalUTQ || !X.temporalUTQPacks || !PACK222.every(([k, sh]) => fine(X.chain.steps[k]) && (!sh || X.temporalUTQPacks[sh]))) return null;
+            if (!net || !X.temporalUTQ || !X.temporalUTQPacks || !PACK222.every(([k, sh]) => fine(X.chain.steps[k]) && X.temporalUTQPacks[sh])) return null;
             return `section 222: the quarter pack, ${net} by ${by} -- ` + PACK222.map(([k]) => `${k} ${X.chain.steps[k].ms.toFixed(3)} ms (${X.chain.steps[k].clock})`).join("; ") +
-                `; the half-size chain with its history and ${net} with ` + PACK222.map(([k, sh]) => `${k} ${(sh ? X.temporalUTQPacks[sh] : X.temporalUTQ).ms.toFixed(3)} ms`).join(", ") + `; with its history ${X.temporal.ms.toFixed(3)} ms on ${X.pageKey || "no key"}`; };
+                `; the half-size chain with its history and ${net} with ` + PACK222.map(([k, sh]) => `${k} ${X.temporalUTQPacks[sh].ms.toFixed(3)} ms`).join(", ") + `; with its history ${X.temporal.ms.toFixed(3)} ms on ${X.pageKey || "no key"}`; };
         ok("!! the page timed every step of the chain and both networks at its pilot size -- each a positive time on a named clock, the table shown, no page error",
             pg.ok && !!st && keys.every((k) => fine(st[k])) && fine(J.networkFull) && fine(J.networkHalf) && !!J.full && !!J.half && !!J.temporal && !!J.halfRing && !!J.temporalRing && !!J.halfTile && !!J.temporalTile && !!J.halfList && !!J.temporalList && !J.halfLTile && !J.temporalLTile && !!J.fullUnbound && !!J.halfUnbound && !!J.temporalUnbound && !J.fullBound && !J.halfBound && !J.temporalBound && J.fill === "listedTile" && J.coverage === "bound" && J.rest === "fused" && !!J.halfTwoPass && !!J.temporalTwoPass && J.accumulation === "tiled" && !!J.temporalUntiled && J.network === "shipped (asked by ?net=)" && J.params === 33329 && pg.result.shown && pg.result.rows === 34 && !pg.pageErrors.length,
             pg.ok ? (pg.result?.status || "").slice(0, 200) : pg.reason);
@@ -833,11 +840,11 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
             // round 90 (section 199): the pilot again with ?ut=q -- U_TQ in the chain, its own seven passes and sum, and the rig's section 199 line
             const pq = await drive("128x72", 540000, "&ut=q");
             let JQ = null; try { JQ = JSON.parse(pq.result?.json || "null"); } catch {}
-            const sq = JQ && JQ.chain && JQ.chain.steps, UTQS = ["accumU", "packQF", "ut0", "ut1", "ut2", "ut3", "upholdQC"], l199 = JQ ? rigLines(JQ)[15] : "";
+            const sq = JQ && JQ.chain && JQ.chain.steps, UTQS = ["accumU", "packQT", "ut0", "ut1", "ut2", "ut3", "upholdQC"], l199 = JQ ? rigLines(JQ)[15] : "";
             ok("!! round 90: with ?ut=q the page runs round 87's U_TQ, and the chain with it is the chain with its history, the final pass out and U_TQ's seven passes in -- each one pass on the history's clock -- and the rig's section 199 line carries both sums; U_TH's sums are not made",
                 pq.ok && !!JQ && JQ.ut === "render/upscale-net-r87.json" && !!JQ.temporalUTQ && !JQ.temporalUT && !JQ.temporalUTF && UTQS.every((k) => fine(sq[k]) && sq[k].clock === sq.hits.clock) &&
                 Math.abs(JQ.temporalUTQ.ms - (JQ.temporal.ms - sq.final.ms + UTQS.reduce((q2, k) => q2 + sq[k].ms, 0))) < 1e-9 &&
-                /^section 199: U_TQ in the chain -- accumU/.test(l199) && n(/with its history and U_TQ ([0-9.]+) ms/, l199) === at3(JQ.temporalUTQ) && n(/, with its history ([0-9.]+) ms/, l199) === at3(JQ.temporal) &&
+                /^section 199: U_TQ in the chain -- accumU/.test(l199) && addsUp(l199) && n(/with its history and U_TQ ([0-9.]+) ms/, l199) === at3(JQ.temporalUTQ) && n(/, with its history ([0-9.]+) ms/, l199) === at3(JQ.temporal) &&
                 rigLines(J)[15] === "section 199: U_TQ in the chain -- not asked (?ut=q)",
                 pq.ok ? l199 : pq.reason);
             // round 97 (section 215): the pilot again with ?ut=n -- U_TN in U_TH's place, U_TH's passes and sums, and the section 215 line
@@ -857,15 +864,15 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
             ok("!! round 99: with ?ut=qn the page runs round 98's U_TQN, and the chain with it is the chain with its history, the final pass out and U_TQ's seven passes in -- each one pass on the history's clock; the half-size nets' sums are not made; the section 219 line carries both sums and U_TQ's two; the section 199 line does not take it for U_TQ",
                 pp.ok && !!JP && JP.ut === "render/upscale-net-r98.json" && !!JP.temporalUTQ && !JP.temporalUT && !JP.temporalUTF && UTQS.every((k) => fine(sp[k]) && sp[k].clock === sp.hits.clock) &&
                 Math.abs(JP.temporalUTQ.ms - (JP.temporal.ms - sp.final.ms + UTQS.reduce((q2, k) => q2 + sp[k].ms, 0))) < 1e-9 &&
-                /^section 219: U_TQN in the chain -- accumU/.test(l219) && n(/with its history and U_TQN ([0-9.]+) ms/, l219) === at3(JP.temporalUTQ) && n(/, with its history ([0-9.]+) ms/, l219) === at3(JP.temporal) &&
+                /^section 219: U_TQN in the chain -- accumU/.test(l219) && addsUp(l219) && n(/with its history and U_TQN ([0-9.]+) ms/, l219) === at3(JP.temporalUTQ) && n(/, with its history ([0-9.]+) ms/, l219) === at3(JP.temporal) &&
                 n(/; with U_TQ ([0-9.]+) ms over/, l219) === at3(JQ.temporalUTQ) && n(/; with U_TQ [0-9.]+ ms over ([0-9.]+) ms/, l219) === at3(JQ.temporal) && / over [0-9.]+ ms on /.test(l219) &&
                 utqnLine(JQ, JQ) === no219 && utqnLine(null, JQ) === no219 && /; U_TQ not run on /.test(utqnLine(JP, JP)) && rigLines(JP)[15] === "section 199: U_TQ in the chain -- not asked (?ut=q)",
                 pp.ok ? l219 : pp.reason);
             // round 100 (section 222): both quarter-size pilots timed the pack's three shapes beside it; each chain is the net's with that pack in the pack's place
             const lines222 = [packLine(JQ, "?ut=q"), packLine(JP, "?ut=qn")], rep222 = readH100({ gates: [{ gate: "render/denoiseUpscaleGPU-selfcheck.mjs", ok: true, measured: lines222.map(String) }] });
-            ok("!! round 100: with ?ut=q and ?ut=qn the page times the quarter pack's three shapes beside it, one pass each on the history's clock and each dispatching its own kernel; the chain with each is the net's chain with that pack in the pack's place; readH100 reads both section 222 lines back; a half-size drive has none",
-                [[JQ, 0, "U_TQ"], [JP, 1, "U_TQN"]].every(([X, i, net]) => { const xs = X && X.chain && X.chain.steps, d = rep222.drives[i]; return !!xs && !!lines222[i] && !!d && (xs.packQF.kernels || []).join() === "packQF" && d.net === net && d.without === at3(X.temporal) && d.packs.ref === at3(xs.packQF) && d.withs.ref === at3(X.temporalUTQ) &&
-                    PACK222.slice(1).every(([k, sh]) => fine(xs[k]) && xs[k].clock === xs.hits.clock && (xs[k].kernels || []).join() === k && Math.abs(X.temporalUTQPacks[sh].ms - (X.temporalUTQ.ms - xs.packQF.ms + xs[k].ms)) < 1e-9 && d.packs[sh] === at3(xs[k]) && d.withs[sh] === at3(X.temporalUTQPacks[sh])); }) &&
+            ok("!! round 100: with ?ut=q and ?ut=qn the page times the quarter pack's three shapes beside it, one pass each on the history's clock and each dispatching its own kernel; the net's chain is tile's (section 223), and with each other pack it is that chain with the pack in tile's place; readH100 reads both section 222 lines back; a half-size drive has none",
+                [[JQ, 0, "U_TQ"], [JP, 1, "U_TQN"]].every(([X, i, net]) => { const xs = X && X.chain && X.chain.steps, d = rep222.drives[i]; return !!xs && !!lines222[i] && !!d && (xs.packQF.kernels || []).join() === "packQF" && d.net === net && d.without === at3(X.temporal) && d.packs.ref === at3(xs.packQF) && d.withs.ref === at3(X.temporalUTQPacks.fast) && X.quarterPack === "tile" && X.temporalUTQ.ms === X.temporalUTQPacks.tile.ms && Math.abs(X.temporalUTQPacks.fast.ms - (X.temporalUTQ.ms - xs.packQT.ms + xs.packQF.ms)) < 1e-9 &&
+                    PACK222.slice(1).every(([k, sh]) => fine(xs[k]) && xs[k].clock === xs.hits.clock && (xs[k].kernels || []).join() === k && Math.abs(X.temporalUTQPacks[sh].ms - (X.temporalUTQ.ms - xs.packQT.ms + xs[k].ms)) < 1e-9 && d.packs[sh] === at3(xs[k]) && d.withs[sh] === at3(X.temporalUTQPacks[sh])); }) &&
                 rep222.qn && rep222.qn.by === "?ut=qn" && rep222.packSum === null && packLine(J, "?ut=h") === null && packLine(JN, "?ut=n") === null && packLine(null, "?ut=q") === null,
                 lines222.join(" | "));
             ok("  round 55: the chain with its history on the plain accumulation (temporalUntiled) is the default's sum with accum in accumT's place, and the rig's section 126 line carries accum, accumT and both chains",
@@ -900,7 +907,7 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
             if (lq) say(lq);
             const lq222 = packLine(KQ, "?ut=q"); if (lq222) say(lq222);
             ok("!! section 199: at 1920 x 1080 with ?ut=q the page ran U_TQ in the chain -- round 87's net, its seven passes timed -- and printed the line readH90 reads",
-                rq.ok && !!KQ && KQ.ut === "render/upscale-net-r87.json" && !!KQ.temporalUTQ && ["accumU", "packQF", "ut0", "ut1", "ut2", "ut3", "upholdQC"].every((k) => fine(KQ.chain.steps[k])) && /with its history and U_TQ [0-9.]+ ms, with its history [0-9.]+ ms/.test(lq || ""),
+                rq.ok && !!KQ && KQ.ut === "render/upscale-net-r87.json" && !!KQ.temporalUTQ && ["accumU", "packQT", "ut0", "ut1", "ut2", "ut3", "upholdQC"].every((k) => fine(KQ.chain.steps[k])) && /with its history and U_TQ [0-9.]+ ms, with its history [0-9.]+ ms/.test(lq || ""),
                 rq.ok ? (lq || (rq.result?.status || "").slice(0, 200)) : rq.reason);
             // round 97 (section 215): the rig's size once more with ?ut=n -- U_TN in the chain on every adapter, the line readH97 reads, U_TH's sum from K
             const rn = await drive("1920x1080", 1500000, "&ut=n");
@@ -917,7 +924,7 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
             if (lp) say(lp);
             const lp222 = packLine(KP, "?ut=qn"); if (lp222) say(lp222);
             ok("!! section 219: at 1920 x 1080 with ?ut=qn the page ran U_TQN in the chain -- round 98's net, its seven passes timed -- and printed the line readH99 reads, U_TQ's sums beside it",
-                rp.ok && !!KP && KP.ut === "render/upscale-net-r98.json" && !!KP.temporalUTQ && ["accumU", "packQF", "ut0", "ut1", "ut2", "ut3", "upholdQC"].every((k) => fine(KP.chain.steps[k])) && /with its history and U_TQN [0-9.]+ ms, with its history [0-9.]+ ms.*; with U_TQ [0-9.]+ ms over [0-9.]+ ms/.test(lp || ""),
+                rp.ok && !!KP && KP.ut === "render/upscale-net-r98.json" && !!KP.temporalUTQ && ["accumU", "packQT", "ut0", "ut1", "ut2", "ut3", "upholdQC"].every((k) => fine(KP.chain.steps[k])) && /with its history and U_TQN [0-9.]+ ms, with its history [0-9.]+ ms.*; with U_TQ [0-9.]+ ms over [0-9.]+ ms/.test(lp || ""),
                 rp.ok ? (lp || (rp.result?.status || "").slice(0, 200)) : rp.reason);
             // round 100 (section 222): both named quarter-size drives gave their four packs, and the default drive too where its net is a quarter-size one
             ok("!! section 222: at 1920 x 1080 every quarter-size drive timed the quarter pack and its three shapes and printed the line readH100 reads",
@@ -1138,7 +1145,7 @@ console.log("\n6b. SECTION 172: U_TH AFTER THE HISTORY, ON THE DEVICE, AGAINST r
         const geo = P.geo.map((x) => ({ pos: Float64Array.from(x.pos), nrm: Float64Array.from(x.nrm), obj: Int32Array.from(x.obj) })), full = { cov: Float64Array.from(P.full.cov), E: Float64Array.from(P.full.E) };
         let badScale = null; try { g.setUT({ scale: 3, layers: P.net.map((L) => ({ ...L, W: Float64Array.from(L.W), b: Float64Array.from(L.b) })) }); } catch (e) { badScale = e.message; }
         g.setUT({ scale: 4, layers: P.net.map((L) => ({ ...L, W: Float64Array.from(L.W), b: Float64Array.from(L.b) })) });
-        const r = await g.accumulate(P.S, P.eyes, fr, P.N, P.N, { geo, full, ut: true }), plain = await g.accumulate(P.S, P.eyes, fr, P.N, P.N, { geo, full });
+        const r = await g.accumulate(P.S, P.eyes, fr, P.N, P.N, { geo, full, ut: true, pack: "fast" }), plain = await g.accumulate(P.S, P.eyes, fr, P.N, P.N, { geo, full });
         let odd = null; try { await g.accumulate(P.S, P.eyes, fr.map((f) => ({ y: Float64Array.from({ length: 62 * 46 * 3 }, () => 0.5), shift: f.shift })), 62, 46, { ut: true }); } catch (e) { odd = e.message; }
         const A = (x) => Array.from(x);
         return { y: A(r.ut.y), xh: A(r.ut.xh), plainY: A(plain.y), btY: A(r.y), pack: r.ut.pack, scale: r.ut.scale, odd, badScale, errs };
@@ -1169,7 +1176,7 @@ console.log("\n6b. SECTION 172: U_TH AFTER THE HISTORY, ON THE DEVICE, AGAINST r
         const r = await g.accumulate(P.S, P.eyes, fr, P.N, P.N, { geo, full, ut: true }), plain = await g.accumulate(P.S, P.eyes, fr, P.N, P.N, { geo, full });
         const A = (x) => Array.from(x);
         // round 100 (section 222): the pack's three shapes, the same frames; then all four on 76 x 44, traced on the device: 209 quarter pixels, four groups, the last short
-        const shapes = {}; for (const k of ["pixel", "source", "tile"]) { const q = await g.accumulate(P.S, P.eyes, fr, P.N, P.N, { geo, full, ut: true, pack: k }); shapes[k] = { y: A(q.ut.y), xh: A(q.ut.xh), pack: q.ut.pack }; }
+        const shapes = {}; for (const k of ["fast", "pixel", "source", "tile"]) { const q = await g.accumulate(P.S, P.eyes, fr, P.N, P.N, { geo, full, ut: true, pack: k }); shapes[k] = { y: A(q.ut.y), xh: A(q.ut.xh), pack: q.ut.pack }; }
         const w2 = 76, h2 = 44, fr2 = fr.map((f, i) => ({ y: Float64Array.from({ length: w2 * h2 * 3 }, (_, j) => 0.1 + ((j * 7919 + i * 131) % 97) / 60), shift: f.shift })), odd = {};
         for (const k of ["fast", "pixel", "source", "tile"]) { const q = await g.accumulate(P.S, P.eyes, fr2, w2, h2, { ut: true, pack: k }); odd[k] = { xh: A(q.ut.xh), y: A(q.ut.y), pack: q.ut.pack }; }
         const refuse = async (f) => { try { await f(); return null; } catch (e) { return e.message; } };
@@ -1183,13 +1190,13 @@ console.log("\n6b. SECTION 172: U_TH AFTER THE HISTORY, ON THE DEVICE, AGAINST r
         const wx = rel(Q.xh, xq), wy = rel(Q.y, yP); let moved = 0, apart = 0; for (let i = 0; i < yP.length; i++) { if (Math.abs(Q.y[i] - Q.plainY[i]) > 1e-6) moved++; if (Math.abs(yP[i] - y87[i]) > 1e-6) apart++; }
         // the line readH99 reads: U_TQN's parity on this adapter, its two worst relative errors
         say(`section 219: U_TQN's parity -- the packed input ${wx.toExponential(3)}, the image ${wy.toExponential(3)}`);
-        ok("!! section 219: with U_TQN's committed weights the chain's packed quarter-size input is quarterInput of temporalInput's 17 channels within 1e-5, on the quarter pack, no WebGPU error",
-            !Q.errs.length && Q.scale === 4 && Q.pack === "quarter" && wx <= 1e-5 && Q.xh.length === (N / 4) * (N / 4) * 17 && trq.round === 98 && trq.config.loss === "crop" && trq.config.variant === "quarter", `packed input ${wx.toExponential(2)}; ${Q.errs.join("; ")}`);
+        ok("!! section 219: with U_TQN's committed weights the chain's packed quarter-size input is quarterInput of temporalInput's 17 channels within 1e-5, on the quarter pack asked nothing gives -- tile since section 223, round 90's by the name fast -- no WebGPU error",
+            !Q.errs.length && Q.scale === 4 && Q.pack === "tile" && UG.QUARTER_PACK === "tile" && Q.shapes.fast.pack === "quarter" && wx <= 1e-5 && Q.xh.length === (N / 4) * (N / 4) * 17 && trq.round === 98 && trq.config.loss === "crop" && trq.config.variant === "quarter", `packed input ${wx.toExponential(2)}; ${Q.errs.join("; ")}`);
         ok("!! ...and the chain's U_TQN image is compositeEmitters(temporalUpscale(U_TQN, x)) within 1e-4 -- not Bt's, not U_TQ's -- and Bt's own composite is unchanged",
             wy <= 1e-4 && moved > N * N && apart > N && Q.btY.every((v, i) => Object.is(v, Q.plainY[i])), `worst ${wy.toExponential(2)}; ${moved} of ${N * N * 3} values corrected; ${apart} apart from U_TQ's`);
         // ---- ROUND 100 (section 222): the quarter pack's three shapes, U_TQN's weights, the same fixture; and bit for bit beside PACKQ_FAST_WGSL -------------
         const SH = [["pixel", "packQP"], ["source", "packQS"], ["tile", "packQT"]], bits = (u2, v2) => u2.length === v2.length && u2.every((x2, i) => Object.is(x2, v2[i]));
-        const par = Object.fromEntries(SH.map(([k]) => [k, { x: rel(Q.shapes[k].xh, xq), y: rel(Q.shapes[k].y, yP), same: bits(Q.shapes[k].xh, Q.xh) && bits(Q.shapes[k].y, Q.y), odd: bits(Q.odd[k].xh, Q.odd.fast.xh) && bits(Q.odd[k].y, Q.odd.fast.y), oddX: rel(Q.odd[k].xh, Q.odd.fast.xh) }]));
+        const par = Object.fromEntries(SH.map(([k]) => [k, { x: rel(Q.shapes[k].xh, xq), y: rel(Q.shapes[k].y, yP), same: bits(Q.shapes[k].xh, Q.shapes.fast.xh) && bits(Q.shapes[k].y, Q.shapes.fast.y), odd: bits(Q.odd[k].xh, Q.odd.fast.xh) && bits(Q.odd[k].y, Q.odd.fast.y), oddX: rel(Q.odd[k].xh, Q.odd.fast.xh) }]));
         // the line readH100 reads
         say("section 222: the packs' parity, U_TQN -- " + SH.map(([k, s2]) => `${s2} input ${par[k].x.toExponential(3)} image ${par[k].y.toExponential(3)}`).join("; ") + "; bit for bit packQF's: " + SH.map(([k, s2]) => `${s2} ${par[k].same && par[k].odd ? "yes" : "no"}`).join(", "));
         ok("!! section 222: each of the quarter pack's three shapes, reading every value once, packs quarterInput of temporalInput's 17 channels within 1e-5, and U_TQN's image from it is the CPU's within 1e-4; the pack dispatched is the one asked for",

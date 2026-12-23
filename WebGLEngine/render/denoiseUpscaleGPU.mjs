@@ -890,6 +890,8 @@ fn main(@builtin(global_invocation_id) g:vec3<u32>, @builtin(num_workgroups) nwg
  *   tile    pixel, its values put in workgroup memory and, after a barrier, written by the group's 64 threads in order, neighbours together
  */
 export const PACKQ_SHAPES = Object.freeze({ pixel: "packQP", source: "packQS", tile: "packQT" });
+/** Section 223: H100 holds for tile, so a quarter-size net's pack is tile by default; PACKQ_FAST_WGSL is the reference, by the name "fast". */
+export const QUARTER_PACK = "tile";
 export const PACKQ_GROUP = 64;
 export const PACKQ4_SHARED = /* wgsl */`
 struct K { w:u32, h:u32, W:u32, H:u32, eye:vec4<f32>, fwd:vec4<f32> };
@@ -1340,7 +1342,9 @@ export class DenoiseUpscaleGPU {
      * device traces them. With `full` ({ cov, E } at W x H) the result is composited as section 95's Bt is. `tile` (round 48) runs
      * ACCUM_TILE_WGSL -- since round 55 by default; `{ tile: false }` runs ACCUM_WGSL, the reference. Returns { A, n, y, kernel }, kernel naming the accumulation it dispatched.
      */
-    async accumulate(S, eyes, frames, W, H, { clamp = true, geo = null, full = null, tile = true, ut = false, pack = "fast" } = {}) {
+    async accumulate(S, eyes, frames, W, H, { clamp = true, geo = null, full = null, tile = true, ut = false, pack = null } = {}) {
+        // section 223 (round 100): asked nothing, a quarter-size net packs with QUARTER_PACK and a half-size one with round 76's coalesced pack
+        if (pack === null) pack = ut && this.utScale === 4 ? QUARTER_PACK : "fast";
         // section 175: the coalesced pack (round 76) by default; round 75's loop pack, the reference it is held to, by name
         // round 100 (section 222): and for a quarter-size net one of PACKQ_SHAPES by name
         const shape = Object.hasOwn(PACKQ_SHAPES, pack) ? pack : null;
@@ -1467,7 +1471,7 @@ export class DenoiseUpscaleGPU {
             packH: (pass) => this._utPack(pass, utB, hB, hU2, curB, geoB),
             packHF: (pass) => this._utPack(pass, utB, hB, hU2, curB, geoB, true),
             packQF: (pass) => this._utPack(pass, utB, hB, hU2, curB, geoB, true),
-            // round 100 (section 222): the same pack in its three shapes, timed beside it, in no sum of the default's
+            // round 100 (section 222): the same pack in its three shapes; since section 223 tile is the chain's and the others are references
             packQP: (pass) => this._utPack(pass, utB, hB, hU2, curB, geoB, true, "pixel"),
             packQS: (pass) => this._utPack(pass, utB, hB, hU2, curB, geoB, true, "source"),
             packQT: (pass) => this._utPack(pass, utB, hB, hU2, curB, geoB, true, "tile"),
@@ -1593,9 +1597,10 @@ export async function timeHalfChain({ device, net, newAdapter, kernels, S, w, h,
              temporal: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.final]),
              // section 172: the same with U_TH after the history -- its twin accumulation, pack, four layers and upsample-hold-composite, no final
              // round 90 (section 199): with U_TQ (scale 4), its own sum -- the twin, the quarter pack, four layers, the upsample by 4 -- and not U_TH's two
-             ...(ut && ut.scale === 4 ? { temporalUTQ: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.accumU, st.packQF, st.ut0, st.ut1, st.ut2, st.ut3, st.upholdQC]),
-                        // round 100 (section 222): the same sum with each of the pack's three shapes in PACKQ_FAST_WGSL's place
-                        temporalUTQPacks: Object.fromEntries(Object.entries(PACKQ_SHAPES).map(([k, step]) => [k,
+             ...(ut && ut.scale === 4 ? { temporalUTQ: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.accumU, st[PACKQ_SHAPES[QUARTER_PACK]], st.ut0, st.ut1, st.ut2, st.ut3, st.upholdQC]), quarterPack: QUARTER_PACK,
+                        // round 100 (section 222): the same sum with each quarter pack in turn -- "fast" PACKQ_FAST_WGSL, the default of rounds 90-99 and
+                        // the reference. A report without quarterPack is from before section 223, and its temporalUTQ took "fast"
+                        temporalUTQPacks: Object.fromEntries(Object.entries({ fast: "packQF", ...PACKQ_SHAPES }).map(([k, step]) => [k,
                             sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.accumU, st[step], st.ut0, st.ut1, st.ut2, st.ut3, st.upholdQC])])) } : {}),
              ...(ut && ut.scale !== 4 ? { temporalUT: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.accumU, st.packH, st.ut0, st.ut1, st.ut2, st.ut3, st.upholdC]),
                         // round 76 (section 174): the same with the coalesced pack in round 75's pack's place

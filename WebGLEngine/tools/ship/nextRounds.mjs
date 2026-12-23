@@ -3357,11 +3357,18 @@ export const NEXT_ROUNDS = [
         why: "Section 217 fixed it: a qualifying U_TQN replaces U_TQ once its chain and page check passes. U_TQ's own ratio there was 1.221-1.230 against 1.25, so the margin is measured, not assumed.",
     },
     {
-        id: "fsr4-quarter-pack",
+        id: "fsr4-utqn-switch",
         blocker: "OPEN",
-        what: "Round 100, registered (section 222) and coded: the quarter pack reading each full-size value once, as vec4s, in three shapes -- packQP a thread a quarter pixel, packQS a thread a source, packQT a thread a pixel writing through workgroup memory -- timed beside PACKQ_FAST_WGSL in every quarter-size drive. PACKQ_FAST_WGSL reads one float at a time, 26 a full-size pixel, and is the largest part of what U_TQ and U_TQN add on the Intel (section 220: 41.6 ms of 91, 57.9 of 134).",
-        how: "Keith's Intel: npm install in tools/render-qa, then realGpuRun --only denoise as denoise-rig-s222-w-intel.json (the warm-up, which chooses the shape by its three drives' summed times and never counts), -a-, -b-, ... to the second run that counts or six. Each committed unread; readH100, chooseH100 and h100 read them for section 223. H100: parity, and the chain with U_TQN at most 1.25 x the chain, 1.22 where the chain takes under 450 ms.",
-        why: "Section 219 named it for this outcome. U_TQN is 1.30 % better than U_TQ and costs the same; both sit at the threshold.",
+        what: "Keith's call, nothing to run: switch the Intel class from U_TQ to U_TQN. Every condition is met: U_TQN is 1.30 % better per scene (section 218), its weights hold to the CPU on the Intel, and with the tile pack its chain is 1.149 and 1.141 x the chain there (section 223).",
+        how: "On Keith's yes, UT_NET_BY_ADAPTER's two Intel entries name UTQN_NET, as section 216's switch did for the 1080; the gates that read the Intel's default net follow.",
+        why: "Section 222 fixed it: H100 holding makes U_TQN ready, and the switch is Keith's.",
+    },
+    {
+        id: "fsr4-quarter-pack",
+        blocker: "CLOSED",
+        what: "CLOSED, H100 HOLDS (section 223, 2026-12-23): the warm-up chose tile, and with it the chain with U_TQN costs the Intel 1.149 (run a) and 1.141 (run b) x the chain, under 1.22 in both; parity holds, and all three shapes are the old pack's bits there. Tile takes 0.30-0.31 of the old pack's time in the ?ut=qn drives (11.6 and 11.3 ms against 37.0 and 37.1). It is the quarter pack for both nets now (QUARTER_PACK); PACKQ_FAST_WGSL is the reference. Neither counting run was slow, and the old pack would have been inside the limit in both too. What U_TQN adds on the Intel is 60 ms, the twin accumulation (~20) and the layers (~22) the largest parts.",
+        how: "Done on Keith's Intel at 48f984d0: denoise-rig-s222-w, -a and -b-intel.json, committed unread at 44b74bd51; readH100, chooseH100 and h100 read them; re-derived by render/denoiseLearnedUpscaleGPU-selfcheck.mjs section 12.",
+        why: "Sections 219 and 220 named it: the pack was the largest part of what U_TQ and U_TQN add on the Intel, and both sat at the threshold.",
     },
     {
         id: "denoise-retrain-replicate",

@@ -332,11 +332,11 @@ $("chain").onclick = async () => {
             ["the reference: the accumulation untiled", f(st.accum)], ["...the half-size chain with its history and it, in all", f(r.temporalUntiled)],
             // section 172: U_TH after the history, where it runs
             // round 90 (section 199): U_TQ after the history, where ?ut=q asks; section 219: with ?ut=qn the two rows are U_TQN's
-            ...(r.temporalUTQ ? [[`${utLabel} after the history: the unclamped twin, the quarter pack, four layers, the upsample-by-4-hold-composite`, ["accumU", "packQF", "ut0", "ut1", "ut2", "ut3", "upholdQC"].map((k) => f(st[k])).join(" / ")],
+            ...(r.temporalUTQ ? [[`${utLabel} after the history: the unclamped twin, the quarter pack, four layers, the upsample-by-4-hold-composite`, ["accumU", "packQT", "ut0", "ut1", "ut2", "ut3", "upholdQC"].map((k) => f(st[k])).join(" / ")],
                                  [`the half-size chain with its history and ${utLabel}, in all`, f(r.temporalUTQ)],
-                                 // round 100 (section 222): the quarter pack's three shapes that read each value once, timed beside it
-                                 ["...the quarter pack reading each value once (round 100): a thread a pixel / a source / a pixel through a tile", ["packQP", "packQS", "packQT"].map((k) => f(st[k])).join(" / ")],
-                                 ["...and the same chain with each in the pack's place", ["pixel", "source", "tile"].map((k) => f(r.temporalUTQPacks[k])).join(" / ")]] : []),
+                                 // section 223 (round 100): the quarter pack is tile, which reads each value once and writes in order; round 90's and the two other shapes are references
+                                 ["the reference: round 90's quarter pack, one value at a time / a thread a pixel / a thread a source", ["packQF", "packQP", "packQS"].map((k) => f(st[k])).join(" / ")],
+                                 ["...and the same chain with each in the pack's place", ["fast", "pixel", "source"].map((k) => f(r.temporalUTQPacks[k])).join(" / ")]] : []),
             // section 215 (round 97): with ?ut=n the half-size rows below are U_TN's, not U_TH's
             ...(r.temporalUT ? [[`${utLabel} after the history: the unclamped twin, the pack, four layers, the upsample-hold-composite`, ["accumU", "packH", "ut0", "ut1", "ut2", "ut3", "upholdC"].map((k) => f(st[k])).join(" / ")],
                                 [`the half-size chain with its history and ${utLabel}, in all`, f(r.temporalUT)],
