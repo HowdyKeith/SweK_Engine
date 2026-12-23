@@ -8,6 +8,7 @@
 //   U15 U16 a refusal removed: 3b      U17 the scale without the term: 4      U18 a term too large accepted: 4      U19 the term subtracted: 4      U20 n without its upper end: 5b      U21 one size fitted for all: 5 (x2), 5b
 //   U22 no refinement: 5 (x2)      U23 twice the time: 6      U24 half the speed: 1c, 6      U26 U27 U28 a line moved or one-sided: 7      U29 the threshold moved: 1, 1b, 2c, 7c      U30 a missing r/v accepted: 7b
 //   U31 the command's refusal removed: 8b      U32 a circle's value edited: 8
+//   After the run: U33 a second run allowed: 8c      U34 the fit's A edited: 8d, 8e      U35 the run's A edited: 8d, 8e      U36 the scale taken from the 10 ms loom: 8e      U37 the slow loom read for the slow darkening: 8e
 //   Two findings, both 0 red at first: U14 POOL took the first cell's area (the row's two areas were equal; now not) and U25 a share far below the fly's counted as near (no such share was tried; now one is). 3b and 7b.
 "use strict";
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { spawnSync } from "node:child_process";
@@ -69,6 +70,11 @@ const F = 121, cells = [{ bodyId: 1, x: 0, y: 0, counted: true }, { bodyId: 2, x
   ok("8. Klapoetke's circles: the committed values are their pixels' own, and the largest is under a tenth of the expansion's (so the registered second branch)", k.staticDisk.length === 4 && px.every(([cx, cy], i) => near(k.staticDisk[i].pct, y(cy), 0.06) && Math.abs((cx - 69) / 257.5 * 80 - k.staticDisk[i].deg) < 0.6) && Math.max(...k.staticDisk.map((q) => q.pct)) / k.expansionMaxPct < 0.1 && /10\.1038\/nature24626/.test(k.source)); }
 const run = (...a) => { const r = spawnSync(process.execPath, [TAKE, ...a], { encoding: "utf8", timeout: 60000 }); return { code: r.status, out: r.stdout + r.stderr }; };
 ok("8b. the command: --read goes alone", [["--read", "--write"], ["--read", "--fit"]].every((a) => { const r = run(...a); return r.code === 2 && /--read goes alone/.test(r.out); }));
+ok("8c. neither step runs a second time", [["--fit", "--write"], ["--write"]].every((a) => { const r = run(...a); return r.code === 2 && /REFUSED: brain\/lplc2Sudden(Fit|Run)\.json exists/.test(r.out); }));
+{ const f = json("lplc2SuddenFit.json"), r = json("lplc2SuddenRun.json"), at = (form) => f.fits.find((q) => q.form === form), c = at("cell"), p = at("pool");
+  ok("8d. the committed fits are the ones the result reports, their own shares give the counts, and the run used them", c.K === 10 && c.n === 6 && near(c.A, 1.4964, 5e-5) && p.K === 16.25 && p.n === 6 && near(p.A, 1.1132, 5e-5) && S.sizesNear(c.shares, f.fly) === 5 && S.sizesNear(p.shares, f.fly) === 6 && r.fits.every((q) => { const w = at(q.form); return q.K === w.K && q.n === w.n && q.A === w.A; }) && r.fits.length === 2); }
+{ const r = run("--read"), forms = r.out.split("---- ").slice(1), says = (i, ...res) => res.every((re) => re.test(forms[i]));
+  ok("8e. the committed run still reads as it was read: NOT POSSIBLE for both, because the looms move", r.code === 0 && forms.length === 2 && says(0, /^CELL/, /over its loom 0\.000/, /r\/v 10 ms: the Giant Fiber's peak moves 9\.0/, /r\/v 20 ms: \D*12\.0/, /r\/v 40 ms: \D*12\.0/, /r\/v 80 ms: \D*16\.0/, /THE FORM: NOT POSSIBLE \(the looms move\)/) && says(1, /^POOL/, /over its loom 0\.000/, /r\/v 10 ms: the Giant Fiber's peak moves 0\.0/, /r\/v 20 ms: \D*2\.0/, /r\/v 40 ms: \D*3\.0/, /r\/v 80 ms: \D*8\.0/, /THE FORM: NOT POSSIBLE \(the looms move\)/), forms.map((x) => x.split("\n").filter((l) => /THE FORM/.test(l)).join()).join(" | ")); }
 
 console.log(fails ? `lplc2Sudden-selfcheck: ${fails} FAILED` : "lplc2Sudden-selfcheck: all checks pass");
 process.exitCode = fails ? 1 : 0;

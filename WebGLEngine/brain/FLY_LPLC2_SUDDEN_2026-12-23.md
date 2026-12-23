@@ -66,3 +66,22 @@ A form is **POSSIBLE** if its fit is within 0.5 mV at five sizes or more, the sl
 
 **What the figure itself says, and I had not expected.** By LPLC2's own calcium a disc that pops on is nearly as good as nothing, like the slow darkening beside it (about 3 percent, Extended Data Figure 4b). The model's LPLC2 gives nothing to it too. The case for a missing pop-on response in LPLC2 rests on S3B alone, which is
 a voltage in the Giant Fiber with LPLC2 silenced, not a recording of LPLC2. The two can both be right (calcium in the axon can miss a small depolarization; the Giant Fiber sums many cells), but the gap is weaker than the backlog item says.
+
+## 3. RESULT (run once, committed unread at `c831979e8`, read once, 2026-12-23): NOT POSSIBLE, FOR BOTH FORMS
+
+| | CELL | POOL |
+|---|---|---|
+| fit to S3B (no test) | K 10 degrees, n 6, A 1.50 mV; 5 of 6 sizes within 0.5 mV | K 16.25 degrees, n 6, A 1.11 mV; 6 of 6 |
+| the 10 degrees/s darkening over its loom (line 0.1) | 0.000: SILENT, by construction | 0.000: SILENT, by construction |
+| the Giant Fiber's peak moves, r/v 10 / 20 / 40 / 80 ms (line 5 ms) | 9 / 12 / 12 / 16 ms later: THEY MOVE | 0 / 2 / 3 / **8** ms later: THEY MOVE |
+| the form | NOT POSSIBLE | NOT POSSIBLE |
+
+**In plain words.** A signal for sudden darkening that levels off with size can be given the fly's sizes and does ignore a slow darkening. But it is still on, and still growing, late in a loom, so it delays the Giant Fiber's peak. POOL misses the line at one speed of four only, by 3 ms; the line stays where it was registered.
+
+**Reported, not read.** The darkenings at r/v 10 to 80 ms give 0.63 to 0.68 (CELL) and 0.65 to 0.78 (POOL) of the loom's L: a darkening within about a second and a half still counts as sudden for this term. I found no measurement of what the fly does there. The backwards loom gives 0.000. The peak's height rises at the fastest loom from
+2.05 to 3.02 mV (CELL) and 2.80 mV (POOL). `n` ended at its upper limit of 6 in both fits.
+
+**Predictions:** D1 wrong (45). D2 not asked. D3 right. D4 wrong (50). D5 wrong (55). D6 and D7 no test. D8 right (90). D9 (20 that it would be SUPPORTED): it was not.
+
+**Where this leaves the gap.** Two terms tried, neither works. And section 2 weakens the reason for a third: LPLC2's own calcium hardly answers a disc that pops on, so the cells may be nearly as blind to it as the model is, and the millivolt of S3B may enter the Giant Fiber by a way that is not a response of these cells to the disc.
+**I do not suggest another term** until there is a recording of LPLC2's voltage, or of the Giant Fiber's input from it, on such a disc. The model stays as it was; the term stays in its own module, off.

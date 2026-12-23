@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 532,
+ "count": 533,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -3142,6 +3142,13 @@
   {
    "f": "sprite-stack-table.html",
    "t": "Sprite Stack Table",
+   "d": "",
+   "g": "recentnew",
+   "p": 0
+  },
+  {
+   "f": "sprite-stack-ties.html",
+   "t": "Sprite Stack Ties",
    "d": "",
    "g": "recentnew",
    "p": 0

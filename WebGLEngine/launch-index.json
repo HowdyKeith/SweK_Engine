@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 532,
+  "page": 533,
   "demo": 49,
   "builtin": 38
  },
@@ -1527,7 +1527,7 @@
    "id": "fly-avatar.html",
    "display": "Fly Avatar",
    "href": "/fly-avatar.html",
-   "section": null,
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -3615,6 +3615,14 @@
    "id": "sprite-stack-table.html",
    "display": "Sprite Stack Table",
    "href": "/sprite-stack-table.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "sprite-stack-ties.html",
+   "display": "Sprite Stack Ties",
+   "href": "/sprite-stack-ties.html",
    "section": "Recent New Pages",
    "collision": false
   },

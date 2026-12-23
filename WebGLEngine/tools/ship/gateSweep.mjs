@@ -17563,6 +17563,25 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the 2 gates Round Q added (the fly avatar: its pure gate for the body, the painter, the activity rule and the drive; its Run gate for the page in headless Chromium and the real switch), each run ALONE and serially on 2026-12-23 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (both exit 0, neither over its cap: 4770 and 24593 ms in the order flyAvatar, flyAvatarRun; the Run gate's page paints with a 2D canvas and needs no GPU, so a rig read adds nothing to it). Each was sabotage-swept in its own header: the pure gate by a mutation harness over its four modules (1610 mutations; after the rows the survivors are 5 in the drive, 5 in the activity rule, 7 in the body and 69 in the painter, every one judged one by one in the header), the Run gate by 22 hand sabotages of the page, the drive, the switch and the painter, three of them 0 red on the first pass and mended with rows, one of them a real bug in the drive (a replay dropped when a frame's clock precedes its start). Recorded by me, not on Keith's direction.",
     }),
+    since674: Object.freeze({
+        at: "Round T, 2026-12-23", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/spriteStackT-selfcheck.mjs",
+            "tools/ship/spriteStackTRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 2 gates Round T added (sprite stacking's flicker floor, docs/sprite-stacking.md section 21: the pure gate of the tie finder, the fixes' shaders and the rows; the Run gate of the walk under each fix and of the page Keith answers on): both exit 0 on the sandbox, swept as their headers log. The Run gate's graphics-card rows are read on the rig.",
+    }),
+    since675: Object.freeze({
+        at: "LPLC2's sudden-change term, 2026-12-23", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "brain/lplc2Sudden-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of brain/lplc2Sudden.mjs, a term for sudden darkening that levels off with size, tried once in two forms and NOT POSSIBLE for either (brain/FLY_LPLC2_SUDDEN_2026-12-23.md): exit 0, every sabotage of its log red by the row named.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

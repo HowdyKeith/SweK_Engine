@@ -5,7 +5,11 @@
 // box's own GPU on win32 or with SWEK_STACK_HW=1 (TC1 to TC4, TU2, TV4 and TV5, all 120 frames and the clock at 30,000 stacks). The registered rows print HELD or MISSED against bounds that are not moved; the checks that fail this gate are the
 // mechanics: what the shader was given, a frame drawn twice, the picture the fix gives against the CPU's winner, and the page Keith answers on.
 //
-// SABOTAGES: see the end of this header (logged after they were run).
+// SABOTAGES (2026-12-23, 14, the same way; all red):
+//   R1 the constant multiplied by 0 in the shader: the steady-winner row, and the guard of 21.10      R2 the fragment's row half a pixel off: the guard      R3 the quad not made larger: the guard      R4 a sign of the turn: the guard
+//   R5 the stack's numbers interpolated: 4 rows (the shader does not compile)      R6 another depth range: the first row      R7 the winner never counted: the steady-winner row      R8 no pixel texel: the guard
+//   R9 no nudging: the steady-winner row and the edge-pixel guard      R10 the page's fixed walk without fixes, R11 its A and B exchanged: the A and B row      R12 the wrong answers counted: the six answers' row      R13 the page's
+//   loop not started: the plays-by-itself row      R14 the key shown in the first line: the gives-nothing-away row
 //
 // Run: node tools/ship/spriteStackTRun-selfcheck.mjs
 "use strict";
@@ -53,7 +57,7 @@ async function pageScript(job) {
     const T = await import("/vendor/three/three.module.js"), { voxelizeObject } = await import("/ui/assetVoxelizer.js"), LAB = await import("/render/spriteStackLab.mjs"), TT = await import("/render/spriteStackTieThree.js"), TP = await import("/render/spriteStackTie.mjs");
     const ctx = LAB.glContext(T, document.createElement("canvas")), stack = LAB.demoStack(T, voxelizeObject), plan = TT.tiePlan(stack), finder = TT.planFinder(stack, plan);
     const start = job.full ? 0 : Math.max(0, plan.firstSwitch - 4), count = job.full ? plan.frames : 24, out = { renderer: ctx.name, depthBits: ctx.gl.getParameter(ctx.gl.DEPTH_BITS), start, count };
-    const hash = async (fr) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", fr.data))].join();
+    const hash = async (fr) => [...new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", fr.data))].join();
     for (const fix of job.fixes || []) { out[fix] = {}; for (const policy of TP.POLICY_IDS) out[fix][policy] = await TT.tieWalk(T, ctx, stack, plan, { policy, fix, start, count, finder, reach: job.reach }); }
     if (job.twice) { const twice = []; for (let k = 0; k < 2; k++) { const hs = []; await TT.tieWalk(T, ctx, stack, plan, { policy: "Q", fix: "both", start, count: 8, onFrame: (f, fr) => hs.push(hash(fr)) }); twice.push(await Promise.all(hs)); }
     out.identical = twice[0].filter((h, i) => h === twice[1][i]).length; out.distinct = new Set(twice[0]).size; }

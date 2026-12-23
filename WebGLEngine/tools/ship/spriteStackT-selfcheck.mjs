@@ -4,7 +4,12 @@
 // REGISTERED in docs/sprite-stacking.md section 21 (a839e8093, the addendum 21.7, and the second arm 21.9), each before its code. No GPU: the tie finder is held to Round C's own reference raster, the constants to the order they must not
 // change, the shader to the text it is built from, the rows to their bounds. The drawing half is tools/ship/spriteStackTRun-selfcheck.mjs.
 //
-// SABOTAGES: see the end of this header (logged after they were run).
+// SABOTAGES (2026-12-23, 30, one replacement each in an isolated checkout, restored and md5-checked; every one red by a row that names what broke, after the finding below):
+//   P1-P5 the step (sorted backwards, no fallback, tilt left out), the share at 0.75, the constant without the golden ratio      P6 P30 the wide world not widened      P7-P11 the finder (lowest slice first, a bin short in z or in x, two of
+//   one colour called a tie, clear texels kept)      P12 the smallest constant wins      P13-P16 nudged (nothing-there forgotten, steady by colours, no movement up and down, or across)      P17-P19 sorting (no movement between frames,
+//   the later colour not asked, the earlier not asked)      P20-P25 the rows (a bound made strict or loose, nothing to remove counted, the tie-break read for both fixes)      P26 only a stack's first slice gets its constant
+//   P27 `both` without the pixel texel      P28 an unknown fix accepted      P29 the first switch a frame early
+//   A FINDING: P15 was 0 red at first, twice: no fixture had an edge above or below, and the first one added sat on a sideways edge as well.
 //
 // Run: node tools/ship/spriteStackT-selfcheck.mjs
 "use strict";
@@ -79,12 +84,14 @@ console.log("\n2. The tie finder against Round C's reference raster");
     put(A, 4, 0xff0000); put(B, 0, 0x777777);
     ok("sorting: to another colour it is not a swap either", T.classify(H, [0], A, B, fr, 1).swaps === 0);
     // an edge pixel: the red texel ends at x = 2 px of the frame (its stack's middle), so the centre 1.5 + 0.45 is 0.05 px short of the edge; past it is nothing of this height
-    const L = T.tieFinder(one, view, [{ x: 0, z: 0, yaw: 0 }]), wide = { ox: 2.05, oy: 2, width: 4, height: 4 }, near16 = T.nudged(L, 1, 0, { ...wide, ox: 1.55 }, 1 / 16, [0]), near64 = T.nudged(L, 1, 0, { ...wide, ox: 1.55 }, 1 / 64, [0]);
+    const L = T.tieFinder(one, view, [{ x: 0, z: 0, yaw: 0 }]), wide = { ox: 1.55, oy: 2, width: 4, height: 4 }, near16 = T.nudged(L, 1, 0, wide, 1 / 16, [0]), near64 = T.nudged(L, 1, 0, wide, 1 / 64, [0]);
     ok("nudged: 0.05 of a pixel from a texel's edge, a reach of 1/16 sees both sides and one of 1/64 sees one", near16.colours.size === 2 && near16.colours.has(0xff0000) && near16.colours.has(-1) && !near16.steady && near64.colours.size === 1 && near64.steady, `${[...near16.colours]} | ${[...near64.colours]}`);
+    const low = T.nudged(L, 1, 1, { ox: 2, oy: 1.55, width: 4, height: 4 }, 1 / 16, [0]), low64 = T.nudged(L, 1, 1, { ox: 2, oy: 1.55, width: 4, height: 4 }, 1 / 64, [0]);
+    ok("nudged: the same up and down, 0.05 of a pixel from the texel's lower edge", low.colours.size === 2 && !low.steady && low64.colours.size === 1, `${[...low.colours]} | ${[...low64.colours]}`);
     const twin = T.nudged(H, 0, 0, fr, 1 / 16, [0.1, 0.2]);
     ok("nudged: a tie away from any edge shows both colours and a steady winner", twin.colours.size === 2 && twin.steady);
     const R1 = new Uint8Array(64), R2 = new Uint8Array(64); put(R1, 1, 0xff0000);
-    const g16 = T.classify(L, [1], R1, R2, { ...wide, ox: 1.55 }, 0, 1 / 16), g64 = T.classify(L, [1], R1, R2, { ...wide, ox: 1.55 }, 0, 1 / 64);
+    const g16 = T.classify(L, [1], R1, R2, wide, 0, 1 / 16), g64 = T.classify(L, [1], R1, R2, wide, 0, 1 / 64);
     ok("sorting: from red to nothing across that edge is an edge pixel at 1/16, not at 1/64, and no tie at either", g16.edges === 1 && g16.ties === 0 && g64.edges === 0 && !!g64.first, JSON.stringify(g64));
 }
 
