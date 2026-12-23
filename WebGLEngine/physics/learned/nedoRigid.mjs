@@ -9,13 +9,16 @@
 // THE ENERGY IS OURS, so that a reference can minimise the same number: inertia about the free motion with gravity, hinges as plain
 // penalties (anchors 1/2 k d^2, axes k (1 - a.b)), and box corners against a floor at y = 0 with the cloth energy's contact and
 // friction. Newton's forces differ from its gradient only at second order in the angle a body turns away from its free motion or a
-// hinge's axes tilt apart. No body-body contact. Bodies turn about their centre of mass; quaternions are x, y, z, w. Float64.
+// hinge's axes tilt apart. H187: boxes touch each other when the world says `collide`: Newton's scheme, each contact's normal and its point on
+// either box fixed for the step (nedoBoxContact.mjs) with the load k p at depth p into a band, the law these weights were trained with; `law:
+// "linear"` gives the floor that law too. Contacts add no edge to the network's graph, as in Newton's. Bodies turn about their centre of mass; quaternions are x, y, z, w. Float64.
 // ---------------------------------------------------------------------------------------------------------------
 import { apply, gelu, layerNorm, silu, softClip } from "./nedoNet.mjs";
 import { linearInto } from "./nedoNetFast.mjs";   // nedoNet.linear, blocked: the same sums in the same order
 import { contactPotential, frictionWork } from "../xpbd/incrementalPotential.mjs";
+import { boxContacts } from "./nedoBoxContact.mjs";
 
-export const RIGID = Object.freeze({ dt: 1 / 240, gravity: 9.81, linearKe: 1e5, angularKe: 1e5, contactRadius: 0.002, contactKe: 3e4, frictionEps: 0.01, friction: 0.6 });
+export const RIGID = Object.freeze({ dt: 1 / 240, gravity: 9.81, linearKe: 1e5, angularKe: 1e5, contactRadius: 0.002, contactKe: 3e4, frictionEps: 0.01, friction: 0.6, law: "cubic", lagged: false, collide: false, band: 0.005, reach: 0.03 });
 const TINY = Number.MIN_VALUE * 2 ** 52;   // the smallest normal float64
 
 // ---------- vectors and quaternions ----------
@@ -44,7 +47,7 @@ export function rigidWorld(bodies, hinges, options = {}) {
     for (const [a, b] of pairs) label[find(b)] = find(a);
     const roots = label.map((_, i) => find(i)), ids = [...new Set(roots)];
     const joints = hinges.map((h) => ({ ...h, childAxis: back(q4(quat, h.child), h.parent < 0 ? h.axis : rotate(q4(quat, h.parent), h.axis)) }));
-    return { n, mass, inertia, corners: bodies.map(({ half: h }) => [0, 1, 2, 3, 4, 5, 6, 7].map((c) => [c & 1 ? h[0] : -h[0], c & 2 ? h[1] : -h[1], c & 4 ? h[2] : -h[2]])), joints, floor: !!options.floor,
+    return { n, mass, inertia, half: bodies.map((b) => b.half), corners: bodies.map(({ half: h }) => [0, 1, 2, 3, 4, 5, 6, 7].map((c) => [c & 1 ? h[0] : -h[0], c & 2 ? h[1] : -h[1], c & 4 ? h[2] : -h[2]])), joints, floor: !!options.floor,
              graph: bodyGraph(n, pairs), object: roots.map((r) => ids.indexOf(r)), group: new Array(n).fill(0), pos, quat, cfg: { ...RIGID, ...options } };
 }
 /** Every pair both ways and a loop on every body, as lists of sources. */
@@ -58,6 +61,25 @@ export function freeMotion(pos, q, v, w, I, g, dt) {
 }
 
 // ---------- the energy ----------
+// A contact's value, load and the load's slope by depth (times s, in the order H178 multiplied): the cloth energy's k p^2 / r, or Newton's k p.
+export function pressing(gap, band, ke, law) {
+    if (law === "linear") { const p = Math.max(band - gap, 0); return { value: 0.5 * ke * p * p, load: ke * p, slope: (s) => (p > 0 ? s * ke : 0) }; }
+    const hit = contactPotential(gap, band, ke); return { value: hit.value, load: hit.load, slope: (s) => s * 2 * ke * hit.penetration / band };
+}
+// Friction rides on a load. H178 took the load of the pose itself, whose slope then enters the gradient; under Newton's law that puts a kink in the
+// energy where a contact opens (the load leaves zero at a slope), which nothing can minimise across. `lagged` takes the load of the step's start
+// instead, as incremental-potential codes do, so the energy is smooth. { value, g: its gradient along the surface, up: along n }, hit = pressing() at the pose, was = at the start.
+const UP = [0, 1, 0];
+function rubbing(slid, n, hit, was, cfg) {
+    const load = cfg.lagged ? was.load : hit.load; if (!(load > 0)) return { value: 0, g: [0, 0, 0], up: 0 };
+    const fr = frictionWork(...slid, ...n, cfg.friction * load, cfg.frictionEps * cfg.dt);
+    return { value: fr.value, g: [fr.gx, fr.gy, fr.gz], up: cfg.lagged ? 0 : -hit.slope(cfg.friction * fr.unit) };
+}
+// One box-box contact at a pose: the points' arms, how far apart they are along the normal, and how far they have slid past each other this step.
+function touchAt(c, { pos, quat }, ctx) {
+    const at = (b, p, P, Q) => { const r = rotate(q4(Q, b), p); return { r, x: add(v3(P, b), r) }; }, A = at(c.a, c.pa, pos, quat), B = at(c.b, c.pb, pos, quat), A0 = at(c.a, c.pa, ctx.pos, ctx.quat), B0 = at(c.b, c.pb, ctx.pos, ctx.quat);
+    const w = add(B.x, A.x, -1); return { ra: A.r, rb: B.r, gap: dot(w, c.n), was: dot(add(B0.x, A0.x, -1), c.n), slid: add(w, add(B0.x, A0.x, -1), -1) };
+}
 // A hinge at a pose: its anchors' separation, its axis as each body carries it, and the arms from the two centres of mass.
 function hingeAt(j, { pos, quat }) {
     const P = j.parent, qc = q4(quat, j.child), rc = rotate(qc, j.childAnchor), rp = P < 0 ? j.parentAnchor : rotate(q4(quat, P), j.parentAnchor);
@@ -72,14 +94,17 @@ export function rigidEnergy(world, pos, quat, ctx) {
         terms.inertia += 0.5 * k2 * (world.mass[b] * dot(d, d) + dot(w, Iw));
         push(b, mul(d, world.mass[b] * k2), rotate(q, mul(jrInv(w, Iw), -k2)));
         if (world.floor) for (const c of world.corners[b]) {
-            const r = rotate(q, c), x = add(v3(pos, b), r), hit = contactPotential(x[1], cfg.contactRadius, cfg.contactKe);
-            if (!(hit.load > 0)) continue;
-            const from = add(v3(ctx.pos, b), rotate(q4(ctx.quat, b), c)), m = add(x, from, -1), fr = frictionWork(m[0], m[1], m[2], 0, 1, 0, cfg.friction * hit.load, cfg.frictionEps * cfg.dt);
+            const r = rotate(q, c), x = add(v3(pos, b), r), hit = pressing(x[1], cfg.contactRadius, cfg.contactKe, cfg.law);
+            if (!(hit.load > 0) && !cfg.lagged) continue;
+            const from = add(v3(ctx.pos, b), rotate(q4(ctx.quat, b), c)), fr = rubbing(add(x, from, -1), UP, hit, pressing(from[1], cfg.contactRadius, cfg.contactKe, cfg.law), cfg);
             terms.contact += hit.value; terms.friction += fr.value;
-            // the friction load moves with the depth, so its derivative is part of the gradient
-            const f = [fr.gx, fr.gy - hit.load - cfg.friction * fr.unit * 2 * cfg.contactKe * hit.penetration / cfg.contactRadius, fr.gz];
+            const f = [fr.g[0], fr.g[1] - hit.load + fr.up, fr.g[2]];
             push(b, f, cross(r, f));
         }
+    }
+    for (const c of ctx.contacts || []) {
+        const t = touchAt(c, { pos, quat }, ctx), hit = pressing(t.gap, cfg.band, cfg.contactKe, "linear"), fr = rubbing(t.slid, c.n, hit, pressing(t.was, cfg.band, cfg.contactKe, "linear"), cfg), f = add(fr.g, c.n, fr.up - hit.load);
+        terms.contact += hit.value; terms.friction += fr.value; push(c.b, f, cross(t.rb, f)); push(c.a, mul(f, -1), cross(t.ra, mul(f, -1)));
     }
     for (const j of world.joints) {
         const P = j.parent, h = hingeAt(j, { pos, quat }), f = mul(h.gap, cfg.linearKe), t = mul(cross(h.a, h.b), cfg.angularKe), e = add(h.a, h.b, -1);
@@ -96,9 +121,13 @@ export function rigidDifference(world, a, b, ctx) {
         const I = v3(world.inertia, i), t = q4(ctx.targetQuat, i), w = [a, b].map((p) => logq(qmul(conj(q4(p.quat, i)), t)).map((v, c) => v * Math.sqrt(I[c])));
         half(add(v3(a.pos, i), v3(ctx.targetPos, i), -1), add(v3(b.pos, i), v3(ctx.targetPos, i), -1), k2 * world.mass[i]); half(w[0], w[1], k2);
         if (world.floor) for (const c of world.corners[i]) {
-            const from = add(v3(ctx.pos, i), rotate(q4(ctx.quat, i), c)), e = [a, b].map((p) => { const x = add(v3(p.pos, i), rotate(q4(p.quat, i), c)), hit = contactPotential(x[1], cfg.contactRadius, cfg.contactKe), m = add(x, from, -1); return hit.load > 0 ? hit.value + frictionWork(m[0], m[1], m[2], 0, 1, 0, cfg.friction * hit.load, cfg.frictionEps * cfg.dt).value : 0; });
+            const from = add(v3(ctx.pos, i), rotate(q4(ctx.quat, i), c)), was = pressing(from[1], cfg.contactRadius, cfg.contactKe, cfg.law), e = [a, b].map((p) => { const x = add(v3(p.pos, i), rotate(q4(p.quat, i), c)), hit = pressing(x[1], cfg.contactRadius, cfg.contactKe, cfg.law), m = add(x, from, -1); return hit.value + rubbing(m, UP, hit, was, cfg).value; });
             s += e[0] - e[1];
         }
+    }
+    for (const c of ctx.contacts || []) {
+        const e = [a, b].map((p) => { const t = touchAt(c, p, ctx), hit = pressing(t.gap, cfg.band, cfg.contactKe, "linear"); return hit.value + rubbing(t.slid, c.n, hit, pressing(t.was, cfg.band, cfg.contactKe, "linear"), cfg).value; });
+        s += e[0] - e[1];
     }
     for (const j of world.joints) {
         const [u, v] = [a, b].map((p) => hingeAt(j, p)); half(u.gap, v.gap, cfg.linearKe); half(add(u.a, u.b, -1), add(v.a, v.b, -1), cfg.angularKe);
@@ -152,7 +181,7 @@ export const rigidState = (world) => ({ pos: Float64Array.from(world.pos), quat:
 export function rigidProblem(world, state) {
     const { cfg, n } = world, at = (scale) => { const p = new Float64Array(3 * n), q = new Float64Array(4 * n); for (let b = 0; b < n; b++) { const m = freeMotion(v3(state.pos, b), q4(state.quat, b), v3(state.vel, b), v3(state.spin, b), v3(world.inertia, b), [0, -cfg.gravity * scale(b), 0], cfg.dt); p.set(m.pos, 3 * b); q.set(m.quat, 4 * b); } return { pos: p, quat: q }; };
     const target = at(() => 1);
-    return { ctx: { targetPos: target.pos, targetQuat: target.quat, pos: state.pos, quat: state.quat }, target, start: at((b) => state.follow[b]) };
+    return { ctx: { targetPos: target.pos, targetQuat: target.quat, pos: state.pos, quat: state.quat, ...(cfg.collide ? { contacts: boxContacts(world.half, state.pos, state.quat, cfg.reach) } : {}) }, target, start: at((b) => state.follow[b]) };
 }
 /** NeDO rigid's iterations from the problem's start. Moves state.past and state.logScale; returns the pose. */
 export function rigidIterate(world, state, problem, W, iterations, trace = null) {
@@ -188,5 +217,12 @@ export function chainWorld(links = 6, height = 1.6) {
     return rigidWorld(Array.from({ length: links }, (_, i) => ({ half: [x, y, y], density: 1000, pos: [x + 2 * x * i, height, 0] })),
         Array.from({ length: links }, (_, i) => ({ parent: i - 1, child: i, axis: i % 2 ? [0, s, -s] : [0, 0, -1], parentAnchor: i ? [x, 0, 0] : [0, height, 0], childAnchor: [-x, 0, 0] })));
 }
-/** Three loose boxes, turned, dropped apart from each other on the floor. Body-body contact is not ported. */
+/** Three loose boxes, turned, dropped apart from each other on the floor. They pass through each other: H178's scene, kept as it ran. */
 export const tumbleWorld = () => rigidWorld([[0.07, 0.07, 0.07], [0.1, 0.04, 0.06], [0.05, 0.1, 0.05]].map((half, i) => ({ half, density: 1000, pos: [0.35 * (i - 1), 0.3, 0], quat: expq([0.5 + 0.3 * i, 0.2, 0.6 - 0.4 * i]) })), [], { floor: true });
+
+// H187: boxes that touch each other. Newton's law and margins (2.5 mm a shape) on the floor and between boxes.
+const TOUCHING = Object.freeze({ floor: true, collide: true, law: "linear", lagged: true, contactRadius: 0.005 });
+/** Newton's box stack, y up: five boxes above each other, each a little smaller and turned against the one below. */
+export const stackWorld = (options = {}) => rigidWorld([0, 1, 2, 3, 4].map((i) => ({ half: [0.07 - 0.006 * i, 0.05, 0.07 - 0.006 * i], density: 1000, pos: [0.012 * i, 0.07 + 0.125 * i, 0.008 * i], quat: expq([0, 0.25 * i, 0]) })), [], { ...TOUCHING, ...options });
+/** Six boxes of three shapes, tumbled, dropped onto one spot. */
+export const heapWorld = (options = {}) => rigidWorld([0, 1, 2, 3, 4, 5].map((i) => ({ half: [[0.07, 0.07, 0.07], [0.1, 0.04, 0.06], [0.05, 0.1, 0.05]][i % 3], density: 1000, pos: [0.03 * Math.cos(2.4 * i), 0.16 + 0.24 * i, 0.03 * Math.sin(2.4 * i)], quat: expq([0.5 + 0.3 * i, 0.2 * i, 0.6 - 0.4 * i]) })), [], { ...TOUCHING, ...options });

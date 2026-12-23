@@ -43,23 +43,25 @@ const softBench = (model, ctx) => ({ evaluate: (y) => B.softEnergy(model, y, ctx
 
 /** One step of the soft body, in place: kind RELEASED or LOCAL (NeDO with those weights) or LBFGS. Returns the step's problem. The lab's step too. */
 export function softAdvance(model, nets, state, kind, K) {
-    const x = state.positions, v = state.velocity, common = { graph: nets.graph, energy: B.softEnergy, gradient: "exact" }, planes = softContext(x);
-    const inertial = x.map((p, i) => p + SOFT_DT * v[i]), ctx = { ...planes, inertial, current: x }, bench = softBench(model, ctx);
-    if (kind === "LBFGS") {   // NeDO's own start point (its step with no iterations), then K accepted L-BFGS steps
+    const x = state.positions, v = state.velocity, common = { graph: nets.graph, energy: B.softEnergy, gradient: "exact", selfContact: model.touch || null }, planes = softContext(x);
+    const inertial = x.map((p, i) => p + SOFT_DT * v[i]), ctx = { ...planes, inertial, current: x, ...(model.touch ? { clothPairs: model.touch.wide(x) } : {}) }, bench = softBench(model, ctx);
+    if (kind === "LBFGS") {
+        if (model.touch) state.reference = state.pairs = null;   // H187: the start is limited by the pairs at this step's own positions
+        // NeDO's own start point (its step with no iterations), then K accepted L-BFGS steps
         const from = step(state, model, planes, { ...common, iterations: 0 }).positions, y = lbfgs(model, ctx, from, { ...REFERENCES.h101, maxIterations: K }, bench).x;
         state.positions = y; state.velocity = y.map((p, i) => (p - x[i]) / SOFT_DT);
     } else step(state, model, planes, { ...common, iterations: K, forward: nets[kind] });
     return { ctx, inertial, bench };
 }
 export const softStart = (model) => createState(model.rest, new Float64Array(3 * model.n));
-function softArm(model, nets, id) {
+function softArm(model, nets, id, watch) {
     const [kind, k] = id.split("-"), state = softStart(model); let least = Infinity;
     return {
-        step() {
-            const { ctx, inertial, bench } = softAdvance(model, nets, state, kind, Number(k));
+        step(grade = true) {
+            const { ctx, inertial, bench } = softAdvance(model, nets, state, kind, Number(k)); if (watch) watch(state); if (!grade) return { finite: state.positions.every(Number.isFinite) };
             least = Math.min(least, B.leastVolume(model, state.positions));
-            const ref = [inertial, state.positions].map((s) => minimise(model, ctx, s, bench)).reduce((a, b) => (bench.difference(b.x, a.x) < 0 ? b : a));
-            return { above: bench.difference(state.positions, ref.x), room: bench.difference(inertial, ref.x), converged: ref.converged, gmax: ref.gmax, finite: state.positions.every(Number.isFinite) };
+            const ref = [model.touch ? ctx.current : inertial, state.positions].map((s) => minimise(model, ctx, s, bench)).reduce((a, b) => (bench.difference(b.x, a.x) < 0 ? b : a));
+            return { above: bench.difference(state.positions, ref.x), room: bench.difference(inertial, ref.x), converged: ref.converged, gmax: ref.gmax, finite: state.positions.every(Number.isFinite), ref: ref.x };
         },
         sound: () => ({ least }), end: () => Array.from(state.positions),
     };
@@ -84,11 +86,11 @@ export function rigidAdvance(world, W, state, kind, K) {
     const problem = R.rigidProblem(world, state), pose = kind === "RIGID" ? R.rigidIterate(world, state, problem, W, K) : rigidLbfgs(world, problem, problem.start, { ...REFERENCES.h101, maxIterations: K }).pose;
     R.rigidFinish(world, state, pose); return { problem, pose };
 }
-function rigidArm(world, weights, id) {
+function rigidArm(world, weights, id, watch) {
     const [kind, k] = id.split("-"), state = R.rigidState(world); let open = 0;
     return {
-        step() {
-            const { problem, pose } = rigidAdvance(world, weights.rigid, state, kind, Number(k));
+        step(grade = true) {
+            const { problem, pose } = rigidAdvance(world, weights.rigid, state, kind, Number(k)); if (watch) watch(state); if (!grade) return { finite: pose.pos.every(Number.isFinite) && pose.quat.every(Number.isFinite) };
             const E = (a, b) => R.rigidDifference(world, a, b, problem.ctx), ref = [problem.target, pose].map((s) => rigidLbfgs(world, problem, s)).reduce((a, b) => (E(b.pose, a.pose) < 0 ? b : a));
             const out = { above: E(pose, ref.pose), room: E(problem.target, ref.pose), converged: ref.converged, gmax: ref.gmax, finite: pose.pos.every(Number.isFinite) && pose.quat.every(Number.isFinite) };
             open = Math.max(open, R.openHinge(world, state)); return out;
@@ -98,12 +100,13 @@ function rigidArm(world, weights, id) {
 }
 
 // ---------- a scene ----------
-/** weights: { released, local, rigid }. { scene, steps, arms: { id: { gaps (null where a step has nothing to solve), solves, converged, finite, sound, end } } } */
+/** weights: { released, local, rigid }. { scene, steps, arms: { id: { gaps (null where a step has nothing to solve), solves, converged, finite, sound, end } } }
+ *  H187 hands in its own: opts.model (a soft model) or opts.world (makes a rigid world), opts.stride (grade every so many steps), opts.watch(id) -> a function of the state after each step. */
 export function runScene(scene, weights, opts = {}) {
-    const steps = opts.steps ?? STEPS[scene], arms = {}, model = isSoft(scene) ? blockModel(SOFT.young[scene]) : null, nets = model && softForwards(model, weights);
+    const steps = opts.steps ?? STEPS[scene], arms = {}, model = opts.model ?? (isSoft(scene) ? blockModel(SOFT.young[scene]) : null), stride = opts.stride ?? 1, nets = model && softForwards(model, weights);
     for (const id of opts.arms ?? armsOf(scene)) {
-        const arm = model ? softArm(model, nets, id) : rigidArm(worldOf(scene), weights, id), o = { gaps: [], solves: 0, converged: 0, gmax: 0, finite: true };
-        for (let n = 0; n < steps && o.finite; n++) { const s = arm.step(); o.finite = s.finite; o.solves++; o.gmax = Math.max(o.gmax, s.gmax); if (s.converged) o.converged++; o.gaps.push(gapOf(s)); }
+        const watch = opts.watch && opts.watch(id), arm = model ? softArm(model, nets, id, watch) : rigidArm(opts.world ? opts.world() : worldOf(scene), weights, id, watch), o = { gaps: [], solves: 0, converged: 0, gmax: 0, finite: true };
+        for (let n = 0; n < steps && o.finite; n++) { const grade = n % stride === stride - 1, s = arm.step(grade); o.finite = s.finite; if (!grade) continue; o.solves++; o.gmax = Math.max(o.gmax, s.gmax); if (s.converged) o.converged++; o.gaps.push(gapOf(s)); }
         arms[id] = { ...o, sound: arm.sound(), end: arm.end() }; if (opts.log) opts.log(`${scene} ${id} median gap ${medianGap(arms[id])} converged ${o.converged}/${o.solves} worst gradient ${o.gmax.toExponential(1)}`);
     }
     return { scene, steps, arms };

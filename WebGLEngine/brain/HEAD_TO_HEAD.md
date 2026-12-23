@@ -8864,3 +8864,25 @@ The card is asked its SM clock, memory clock, power state, temperature and utili
 If the checks pass, the lab takes each option whose NEVER COST part reads YES.
 
 **Predictions.** Checks pass 85%. BOXES ARE WORTH IT 65%. MOST OF THE SEARCH IS GONE 75%. BOXES NEVER COST 90%. WRITING AHEAD IS WORTH IT 70%. WRITING AHEAD NEVER COSTS 90%. TOGETHER, A FIFTH OFF 60%. WHAT IS LEFT IS WAITING 60%.
+
+## Round H187, REGISTERED 2026-12-23 -- bodies that touch each other: a stack, a heap, and one soft block on another
+
+**Why.** In H178's soft and rigid scenes bodies met the floor and nothing else: boxes passed through each other, and the lab page says so. This round adds the contact and asks whether it holds up, and whether NeDO is still closer than L-BFGS at the same number of iterations.
+
+**What is new.**
+- **Boxes** (`physics/learned/nedoBoxContact.mjs`, `nedoRigid.mjs`): Newton's scheme. At the start of a step each near pair of boxes gives a normal and up to eight points, each fixed on both boxes for the step; the load is 3e4 N/m times the depth into a 5 mm band, on the floor too, the law and margins of the scenes these weights ship with. Contacts add no edge to the network's graph, as in Newton's.
+- **Friction's load is taken from the start of the step** in these scenes. H178 took it from the pose itself. Under Newton's law that puts a kink in the energy where a contact opens: the reference then converged on 578 of 720 steps of the stack and 58 of 720 of the heap. With the load held it converged on all of them. H178's scenes keep their own law and rerun to the recorded gaps.
+- **Soft blocks** (`nedoSoftBody.mjs` surfaceContact): the cloth's vertex-face and edge-edge pairs over the blocks' surfaces, radius 5 mm, stiffness 1e4, with NeDO's own truncation of moves (H107).
+
+**What runs.** This box's CPU, H178's step functions and reference. **STACK**: Newton's example, five boxes falling 2.5 cm onto each other, 720 steps of 1/240 s. **HEAP**: six boxes of three shapes dropped onto one spot, 720 steps. **BLOCKS**: two soft 9 cm blocks of 135 tetrahedra, 30 kPa, the second turned and dropped 4 cm onto the first, 120 steps of 1/300 s. Arms: NeDO (rigid weights on boxes, released weights on blocks) and L-BFGS at 5, 10 and 20 iterations, and on boxes L-BFGS run to its end (2,000), which says how deep the contact law itself lets boxes press. Every sixth step of the boxes and every fourth of the blocks is graded: (E(arm) - E(ref)) / (E(inertial) - E(ref)). On the blocks the reference starts from the step's own start and from the arm's answer, never from the inertial target, which can lie on the wrong side of a surface.
+
+**Validity.** Any failure makes the round NOT WEIGHED. (1) Each energy's gradient matches central differences to 1e-5 where bodies press and slide. (2) The reference converges on at least 99.5% of every scene's solves. (3) Every arm finite, graded at every registered step, no gap below -1e-6. (4) Bodies touch in at least a tenth of every arm's steps.
+
+**Parts.**
+- **NO PASSING THROUGH:** at 10 iterations, under both solvers, the deepest overlap of two boxes is at most 1.5 x the converged run's plus 1 mm, and the blocks' surfaces never cross.
+- **THE STACK STANDS:** at 10 iterations, under both solvers, Newton's own test after 3 s: start order kept, each box over 8 cm above the one below, none faster than 0.1 m/s.
+- **NEDO AHEAD ON STACK, ON HEAP, ON BLOCKS:** NeDO's median gap at 10 iterations is below L-BFGS's.
+
+**Seen before registering.** L-BFGS runs only: converged, the stack stands (heights 0.054 to 0.474 m, no overlap) and the heap's deepest overlap is 10.3 mm; without contact boxes overlap by 100 and 111 mm and the blocks' surfaces cross in 106 places. No NeDO step had been taken on any of the three.
+
+**Predictions.** Checks pass 65% (the blocks' reference is the doubtful one). NO PASSING THROUGH 65%. THE STACK STANDS 60%. NEDO AHEAD ON STACK 65%, ON HEAP 45%, ON BLOCKS 75%.

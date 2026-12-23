@@ -11,6 +11,7 @@
 // see physics/learned/nedo/NOTICE. The rotation fit here is Horn's quaternion, the same rotation as their SVD. Reads nothing from disk.
 // ---------------------------------------------------------------------------------------------------------------
 import { evaluate, difference } from "../xpbd/incrementalPotential.mjs";
+import { clothTerms, clothValue, detect, filterKeys } from "../xpbd/clothSelfContact.mjs";
 
 export const REFERENCE_TILT = 0.1;
 const NONE = new Float64Array(0);
@@ -71,7 +72,17 @@ function tet(m, t, x, g) {
     }
     return { F, J };
 }
-const inContact = (model, ctx) => ({ ...ctx, bodyStiffness: model.contactStiffness });
+const inContact = (model, ctx) => ({ ...ctx, clothPairs: null, bodyStiffness: model.contactStiffness });
+// ---------- contact between surfaces (H187) ----------
+/** What a soft model's surface needs to touch itself or another block in the same model: the cloth's vertex-face and edge-edge pairs over the surface
+ *  faces, with this radius and stiffness. nedoSolver's opts.selfContact; wide(x) is a list long enough for a whole step, whichever way a solver moves. */
+export function surfaceContact(model, { radius = 0.005, stiffness = model.contactStiffness, wide = 0.03 } = {}) {
+    const faces = model.surface, keys = new Set(), n = model.n;
+    for (let f = 0; f < faces.length; f += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) keys.add(Math.min(faces[f + a], faces[f + b]) * n + Math.max(faces[f + a], faces[f + b]));
+    const edges = Int32Array.from([...keys].sort((a, b) => a - b).flatMap((k) => [Math.floor(k / n), k % n])), filter = filterKeys(faces, edges, n), look = (r) => (x) => detect(x, faces, edges, filter, { radius: r });
+    return { faces, edges, filter, detect: look(undefined), wide: look(wide), opts: { radius, stiffness } };
+}
+const touching = (model, ctx) => model.touch && ctx.clothPairs && (ctx.clothPairs.vt.length || ctx.clothPairs.ee.length) ? model.touch : null;
 /** nedoSolver's opts.energy. { total, terms, grad } */
 export function softEnergy(model, x, ctx, opts = {}) {
     const r = evaluate(model, x, inContact(model, ctx), opts); let e = 0;
@@ -79,11 +90,14 @@ export function softEnergy(model, x, ctx, opts = {}) {
         const { F, J } = tet(model, t, x, r.grad), z = J - 1 - model.mu / model.lambda;
         e += model.volume[t] * (0.5 * model.mu * (F.reduce((s, v) => s + v * v, 0) - 3) + 0.5 * model.lambda * z * z - 0.5 * model.mu * model.mu / model.lambda);
     }
-    r.terms.elastic = e; r.total += e; return r;
+    r.terms.elastic = e; r.total += e; const c = touching(model, ctx);
+    if (c) { clothTerms(x, ctx.clothPairs, c.faces, c.edges, ctx, model.material, r.terms, r.grad, opts.gradient, c.opts); r.total += r.terms.cloth_contact + r.terms.cloth_friction; }
+    return r;
 }
 /** E(xa) - E(xb), formed tetrahedron by tetrahedron, for a line search near the minimum. */
 export function softDifference(model, xa, xb, ctx) {
-    let s = difference(model, xa, xb, inContact(model, ctx));
+    let s = difference(model, xa, xb, inContact(model, ctx)); const c = touching(model, ctx);
+    if (c) { const E = (x) => clothValue(x, ctx.clothPairs, c.faces, c.edges, ctx, model.material, c.opts); s += E(xa) - E(xb); }
     for (let t = 0; t < model.volume.length; t++) {
         const A = tet(model, t, xa, null), B = tet(model, t, xb, null); let q = 0;
         for (let i = 0; i < 9; i++) q += (A.F[i] - B.F[i]) * (A.F[i] + B.F[i]);
