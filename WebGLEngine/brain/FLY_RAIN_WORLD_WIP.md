@@ -1163,3 +1163,24 @@ Written before any registered seed was flown. No forecast, bound or set of 14.1 
 * It costs a page 2.6 ms more a step on this machine's processor (4.6 to 7.2 ms for the whole map), for putting the parts in order and adding up what each gets.
 * The stills of Z8 are frame 120 of NET, 60 of PERCH at 5 m/s and 190 of PERCH LOOM, all of seed 871 with the shade on the leaves.
 * For a person's view a flash of lightning fades slowly while the fly's is over at once; the leaves' shade is worked out with the fly's, so while it fades the leaves are shaded a little too much in the person's picture.
+
+### 14.5 RESULT (one run, 2026-12-23, `brain/fly_crown.json`, committed unread at bb1cb88e9)
+
+**The fly does not notice the shade on the leaves.** No flight with it differs from its twin without it in whether the fly got away in time; looked at after the run, in 5 of the 60 pairs a spike moved by a frame. All eight forecasts held.
+
+| id | result | said |
+|---|---|---|
+| Z1 | **HELD** | under the tree, false: with it 0, without 0 of 10 |
+| Z2 | **HELD** | on the branch, false: 0 and 0 of 20 |
+| Z3 | **HELD** | a predator at the perched fly, in time: 10 and 10 of 10 |
+| Z4 | **HELD** | level predator, in time: 9 and 9 of 10 |
+| Z5 | **HELD** | from 45 up, in time: 10 and 10 of 10 |
+| Z6 | **HELD** | 29 pairs, the first spike 0.1 frames later with it on average |
+| Z7 | **HELD** | 400 parts, 0.0792 of the sun apart on average, bias -0.008, most 0.55; 0.21 of the sun is taken from a part on average |
+| Z8 | **HELD** | the card against the key: 0.09 to 0.10 grey levels on average, 1.5 at most |
+
+Z7 held by 0.0008, a coin toss as 14.4 said: read it as "about 0.08", not as a pass.
+
+**What this does not say.** That shade on leaves never matters: the birch is thin, and only a fifth of the sun is taken from a part of it on average. A dense crown was not tried. The shade on the ground is there in both halves of every pair, so nothing here is about what that costs; section 13.5 has it (6 of 20 level attacks), and here one of ten was missed with both.
+
+**On the page** it comes with "Its shade".

@@ -5590,7 +5590,7 @@ export const NEXT_ROUNDS = [
         how: "Wire cursor to a scene raycast and pinch to a grab on one page, with a gate that drives a recorded hand track.",
         why: "The two examples the tracker's header names are the ones nobody built.",
     },
-    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. The steep dive is mended up to 45 degrees: 8 of 10. The dive from overhead is mended up to 75: 9 of 11, then 11 of 11. The tree's shade is done: 8 of 9. What is left:
+    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. The steep dive is mended up to 45 degrees: 8 of 10. The dive from overhead is mended up to 75: 9 of 11, then 11 of 11, and from straight above: 11 of 13. The tree's shade is done: 8 of 9, and on its own leaves: 8 of 8. What is left:
     {
         id: "rain-garden-adapting-eye",
         blocker: "OPEN",
@@ -5599,18 +5599,18 @@ export const NEXT_ROUNDS = [
         why: "Going from sun into cloud changes the light on the ground threefold, and a real eye makes most of that go away.",
     },
     {
-        id: "rain-garden-dive-straight-overhead",
+        id: "rain-garden-attack-in-moving-shade",
         blocker: "OPEN",
-        what: "The page's fly flees every dive from level to 75 degrees up, but none from straight overhead (0 of 10, section 12 of the note), and in the birch's moving shade it missed 2 of 10 level attacks (section 11.5).",
-        how: "The same cells with crosses 59 degrees wide instead of 80 see straight overhead 20 of 20 and miss level attacks (sections 10 and 12). So let the width differ from cell to cell, if a measurement of real cells' widths by where they look can be found; do not tune one scale further. For the shade, fly more seeds of LOOM in brain/flyTreeShade.mjs first: ten cannot say how often it happens.",
-        why: "Hands and swatters come from straight above. The chat that trains the flies still uses the flat screen, so its flies are blind to every steep dive until it takes brain/flyEven.mjs's BROAD screen.",
+        what: "In the birch's moving shade the calm fly missed 6 of 20 level attacks, against none without it (section 13.5 of brain/FLY_RAIN_WORLD_WIP.md). The model without CALM spikes in all twenty, but mostly long before the predator is near.",
+        how: "It looks as if the moving patches on the ground keep the cells busy and CALM (brain/flyCalm.mjs), which has one level for the whole eye, turns all of them down. That is untested: read CALM's level in the missed flights first. If so, one level for each part of the eye may cure this and rain-garden-leaving-over-water together. The flights are SHADE in brain/flyTallEye.mjs. Register first.",
+        why: "Dappled shade is where a fly under a tree is most of the time.",
     },
     {
-        id: "rain-garden-shade-on-the-leaves",
+        id: "rain-garden-both-eyes",
         blocker: "OPEN",
-        what: "The birch now shades the ground and the pond, but not its own leaves, and it and the predator throw no shadow on each other or on the fly. Its map is also 0.04 of the sun off, square by square, where leaves overlap (section 11 of the note).",
-        how: "world/treeShade.mjs lays the parts down along the sun. For the leaves, sort the parts by height along the sun and read the map as it stands before each is laid; ask first if the perched fly's looming cells notice.",
-        why: "The fly on its branch looks up into leaves that are all equally bright now.",
+        what: "The page's fly sees a dive from straight overhead 10 of 10, but only when the predator is 70 degrees wide, about four hundredths of a second away (section 13.5 of the note). It has a right eye only.",
+        how: "Fly the left eye too: 93 measured cells, the highest looking 76 degrees up against the right's 69. In practice flights they saw that dive with the predator 56 degrees wide, 20 ms sooner. brain/flyEyeView.mjs has mirrorEye; the two sides' Giant Fibers are then two chances to escape. Every false alarm is counted twice too, so register all of section 13's sets.",
+        why: "Hands and swatters come from straight above. The chat that trains the flies still uses the flat screen and the shorter eye, so its flies are blind to every steep dive until it takes brain/flyTallEye.mjs's pageEye.",
     },
     {
         id: "rain-garden-leaving-over-water",
