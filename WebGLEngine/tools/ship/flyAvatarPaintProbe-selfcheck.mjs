@@ -178,7 +178,9 @@ else {
             await ctx.addInitScript(INSTRUMENT);
             watch(page, origin, rec);
             await page.goto(`${origin}/fly-avatar.html?embed=1`);
-            await page.waitForFunction(() => window.__flyReady === true, null, { timeout: 30000 });
+            const ready = await page.waitForFunction(() => window.__flyReady === true, null, { timeout: 30000 }).then(() => true, () => false);
+            ok("the instrumented page became ready (window.__flyReady) within 30 s, so the series below is the page's and not a timeout's", ready);
+            if (!ready) throw new Error("the instrumented page never became ready; there is nothing to read");
             await sleep(400);
             const a = await page.evaluate(() => ({ p: window.__fly.paintMs, w: performance.now(), f: window.__fly.frames, idx: window.__probe.frames.length }));
             await sleep(5000);
