@@ -47,6 +47,15 @@
 //   stickleft  the left flipper's 8th raise, and every later one, is never let go. Not in the register: the gate's way to see a link test fail (its raises come after stage F's five) and a flipper
 //              stand up unasked in play
 //   In these two modes the sim's own coil timeout (it drops a flipper held for 1.5 s) is switched off: VPX has none, and it hid a stuck flipper from the gate at first.
+// ROUND AA's modes (brain/VPX_LOOP_AA_WIP.md section 1); each pauses the game ONCE and none changes the modes above. While it is paused no record is written, nothing on the table moves and no ask is
+// answered; datagrams are still acknowledged and still set the buttons, but a LaunchBall let go in a pause launches nothing. `Pausing Game` and `Unpausing Game` are written to vpinball.log. *** WRITTEN
+// AFTER VPX'S SOURCE AND ROUND Z'S LOG; IT IS NOT VPX'S PAUSE. ***
+//   pauselane  for 25 s, as the second ball's first LaunchBall press arrives: long enough for five presses
+//   pauseplay  for 3 s, while the second ball is in play (2 s in, once a flipper is held; 5 s in at the latest); the script's clock runs on by 70 s more, over a ball's 60 s
+//   pausetest  for 3 s, at the left flipper's 7th raise: with stage F's five, the link test's second pair
+//              With `rollback` it comes 0.4 s into the weak launch, so that a ball that was out of the lane comes back into it
+//   Not in the register, for the gate, by environment: SWEK_LOOPSTANDIN_PAUSEMS another length; SWEK_LOOPSTANDIN_PAUSEAT other seconds in play than 2 (and 3 more with no flipper held); SWEK_LOOPSTANDIN_PAUSEBALL another ball than the 2nd; SWEK_LOOPSTANDIN_PAUSERAISES other raises than
+//   the 7th ("3,6"), each one a pause; SWEK_LOOPSTANDIN_PAUSEQUIET=1 writes neither line, so that only the gap shows
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -81,7 +90,8 @@ const stampRule = /SwekLastStamp/.test(script);   // Round U's mended kick check
 let lastStamp = null, waitN = 0, nextLook = 0, errSaid = false; const keptAsks = [];
 const vlog = path.join(prefDir, "vpinball.log");
 fs.mkdirSync(prefDir, { recursive: true });
-const t0 = Date.now(), now = () => (Date.now() - t0) / 1000;
+const t0 = Date.now(), now = () => (Date.now() - t0) / 1000 + jumped;
+let jumped = 0;   // Round AA's pauseplay: seconds the script's clock ran on more than the pause was long
 const stamp = () => new Date().toISOString().slice(11, 23);
 const vpxLine = (s) => fs.appendFileSync(vlog, `${stamp()} I [standin] ${s}\n`);
 const ours = (s) => { if (!logFile || !hooked) return; try { fs.appendFileSync(logFile.replace(/""/g, '"'), `${MARKER} ${s}\r\n`); } catch (e) { /* as the script's On Error Resume Next */ } };
@@ -108,10 +118,15 @@ let newest = null, lastApply = 0, leftRaises = 0;
 const apply = (m) => {
     const st = m.state || m;
     const bit = (b) => ((st.actionMask & b) ? ((st.actionState & b) !== 0n) : null);
-    if (!MODES.has("noflip") && !MODES.has("noflipmove")) { const l = bit(LB), r = bit(RB); if (l !== null) { if (l && !held.left) leftRaises++; if (l || !(MODES.has("stickleft") && leftRaises >= 8)) held.left = l; } if (r !== null) held.right = r; }
+    if (!MODES.has("noflip") && !MODES.has("noflipmove")) { const l = bit(LB), r = bit(RB); if (l !== null) { if (l && !held.left) { leftRaises++; if (MODES.has("pausetest") && PAUSE.raises.includes(leftRaises)) pauseNow(PAUSE.ms ?? 3000); } if (l || !(MODES.has("stickleft") && leftRaises >= 8)) held.left = l; } if (r !== null) held.right = r; }
     const p = bit(PB);
-    if (p !== null) { if (held.launch && !p) launchPending = true; held.launch = p; }
+    if (p !== null) { if (held.launch && !p) launchPending = true; if (p && !held.launch && MODES.has("pauselane") && ballNo === PAUSE.ball - 1) pauseOnce(PAUSE.ms ?? 25000); held.launch = p; }
 };
+// ---- Round AA's pauses
+const PAUSE = { at: Number(process.env.SWEK_LOOPSTANDIN_PAUSEAT) || 2, ms: Number(process.env.SWEK_LOOPSTANDIN_PAUSEMS) || null, ball: Number(process.env.SWEK_LOOPSTANDIN_PAUSEBALL) || 2, raises: String(process.env.SWEK_LOOPSTANDIN_PAUSERAISES || "7").split(",").map(Number), quiet: process.env.SWEK_LOOPSTANDIN_PAUSEQUIET === "1" };
+let pauseFrom = null, pauseFor = 0, pausedMs = 0, pauseDone = false;   // pausedMs: all pauses so far; the table's clock is the machine's less these
+const pauseNow = (ms) => { if (pauseFrom !== null) return; pauseFrom = Date.now(); pauseFor = ms; if (!PAUSE.quiet) vpxLine("Pausing Game"); };
+const pauseOnce = (ms) => { if (!pauseDone) { pauseDone = true; pauseNow(ms); } };
 if (port) sock.bind(port, "127.0.0.1");
 
 // ---- the table
@@ -131,10 +146,18 @@ const laneY = () => toVpx(restAt().x, restAt().y)[1];
 const noCoil = MODES.has("newest") || MODES.has("stickleft");
 const period = MODES.has("slow") ? 40 : 10;
 const tick = () => {
-    const tNow = Date.now();
+    if (pauseFrom !== null) {
+        if (newest) { apply(newest); newest = null; }
+        launchPending = false;
+        if (Date.now() - pauseFrom < pauseFor) return;
+        pausedMs += Date.now() - pauseFrom; pauseFrom = null; if (MODES.has("pauseplay")) jumped += 70;
+        if (!PAUSE.quiet) vpxLine("Unpausing Game");
+    }
+    const tNow = Date.now() - pausedMs;   // the table's clock: it stands still in a pause
     if (newest && tNow - lastApply >= 8) { lastApply = tNow; apply(newest); newest = null; }
     const rolling = rollFrom !== null && tNow - rollFrom < 600;
     if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && MODES.has("rollback") && backDone !== ballNo + 1 && !MODES.has("nolaunch")) { back = { t0: tNow }; launchPending = false; }
+    if (back && tNow - back.t0 >= 400 && MODES.has("pauseplay") && ballNo === PAUSE.ball - 1) pauseOnce(PAUSE.ms ?? 3000);
     if (back && tNow - back.t0 >= 1200) { back = null; backDone = ballNo + 1; }
     if (!sim && !back && !rolling && tNow >= nextBallAt && launchPending && !MODES.has("nolaunch")) { playStart = tNow; ballNo++; sim = new PinballSimV({ table: HOME, seed: 900000 + ballNo, strength: 0.5, timeLimit: 600 }); dead = false; deadDone = false; dlCaught = false; dlDone = false; dlHeldSince = null; extraDone = false; caught = false; caughtDone = false; }
     launchPending = false;
@@ -162,6 +185,7 @@ const tick = () => {
             let stamp = null; try { stamp = fs.statSync(askFile).mtimeMs; } catch (e) { stamp = null; }
             if (stamp !== null && !(stampRule && stamp === lastStamp)) { lastStamp = stamp; if (!MODES.has("stickyask")) { try { fs.unlinkSync(askFile); } catch (e) { /* as the script's On Error Resume Next */ } } ours(`kick t=${f4(now())} ok=1${stampRule ? ` del=${fs.existsSync(askFile) ? 0 : 1}` : ""}`); if (caught) { caught = false; caughtDone = true; sim.vx = -1.5; sim.vy = -8; lastStep = tNow; } }
         }
+        if (MODES.has("pauseplay") && ballNo === PAUSE.ball && !sim.inLane() && tNow - playStart >= (held.left || held.right ? PAUSE.at : PAUSE.at + 3) * 1000) pauseOnce(PAUSE.ms ?? 3000);
         const frozen = caught || dead || dlCaught || ((MODES.has("still") || MODES.has("stall")) && !sim.inLane() && tNow - playStart >= 3000 && (MODES.has("stall") || tNow - playStart < 18000));
         if (frozen) { lastStep = tNow; sim.vx = 0; sim.vy = 0; }
         else if (steps > 0) { lastStep += steps * (1000 / 60); steps = Math.min(steps, 6); for (let k = 0; k < steps && !sim.done; k++) { if (noCoil) for (const f of sim.flip) f.held = 0; sim.tick(held.left, held.right); } }
