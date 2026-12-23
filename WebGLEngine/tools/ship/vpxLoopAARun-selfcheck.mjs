@@ -66,6 +66,8 @@ try {
     const kitOf = (mode, env, extra) => { const k = kitFor(mode, { brain: never, pairs: 2, ...extra }); return { ...k, env: { ...k.env, ...env } }; };
     const run = (nm, k, mode, env = {}, extra = {}) => () => C.runLoopAA({ port: BASE + k, work: work(nm), kit: kitOf(mode, env, extra) });
     const runZ = (nm, k, mode) => () => CZ.runLoopZ({ port: BASE + k, work: work(nm), kit: kitOf(mode, {}, { pairs: 1 }) });
+    /** The run, or after s seconds a record that says it never stopped: a loop that waits for ever must be a red by name, not a gate that hangs. */
+    const within = (s, f) => Promise.race([f(), new Promise((res) => setTimeout(() => res({ ended: "never stopped", balls: [], pauses: [], gaps: [], tells: [], rows: [], launches: [], escapes: [], unasked: [], ends: {}, sent: {}, testVoids: {}, processGone: false }), s * 1000))]);
     const P_ = (k) => `SWEK_LOOPSTANDIN_PAUSE${k}`;
     const jobs = {   // the longest first
         whole: () => quiet(() => C.main(["--port", String(BASE), "--work", work("whole"), "--out", outFile], { kit: { ...kitFor("newest") } })),   // the whole link test, 20 pairs, and X
@@ -80,6 +82,7 @@ try {
         open: run("open", 9, "pauselane", { [P_("MS")]: "600000" }, { limits: { hardStopS: 45 } }),
         lateLane: run("lateLane", 14, "pauselane", { [P_("MS")]: "3000", [P_("LEAD")]: "2500" }),
         latePlay: run("latePlay", 15, "deadleft,pauseplay", { [P_("BALL")]: "1", [P_("AT")]: "1", [P_("LEAD")]: "9000" }),
+        openTest: () => within(75, run("openTest", 16, "pausetest", { [P_("MS")]: "600000" }, { limits: { hardStopS: 30 } })),
         thrice: run("thrice", 10, "pausetest", { [P_("RAISES")]: "3,6,9" }),
         stuck: run("stuck", 11, "stickleft", {}, { pairs: 4 }),   // it sticks from its 8th raise, the link test's third
         noflip: run("noflip", 12, "noflipmove"),
@@ -124,6 +127,8 @@ try {
     ok("!! a pause in the link test voids it; it is done again whole, and the play goes on", il.ended === "balls" && il.testVoids.link === 1 && il.testVoids.stageF === 0 && il.link.mended.length === 2 && Z.linkCounts(il.link.mended).faulty === 0 && Z.linkCounts(il.link.mended).complete === 2 && order(il) === "0N 1S 2X", J(il.testVoids));
     ok("!! a pause in each of stage F's three attempts ends the job as registered: no link test, no ball", th.ended === A.PAUSED_TESTS && th.ended === "paused in the tests" && th.testVoids.stageF === 3 && th.link === null && th.balls.length === 0 && presses(th).length === 0, `${th.ended}; ${J(th.testVoids)}`);
     ok("!! a pause that never ends: the loop waits to its hard stop, presses nothing, and says for how long it was paused", () => { const m = /paused for (\d+) s; ended: hard stop\)$/.exec(op.words); return op.ended === "hard stop" && op.pauses.length === 1 && op.pauses[0].toMs === null && !presses(op).some((t) => inside(op, t)) && order(op) === "0N" && !!m && Math.abs(Number(m[1]) - (op.endMs - op.pauses[0].fromMs) / 1000) < 1 && st(op, "AP") === "HELD"; }, op.words);
+    const ot = Rr.openTest;
+    ok("!! one that never ends inside the link test: the loop stops at its hard stop there too, with no ball and nothing pressed in it", ot.ended === "hard stop" && ot.pauses.length === 1 && ot.pauses[0].toMs === null && ot.balls.length === 0 && upIn(ot) === 0 && ot.jobSeconds < 60, `${ot.ended}; ${ot.words}`);
     ok("!! the time played has the pauses taken out", () => la.playMs < la.endMs - (la.pauses[0].toMs - la.pauses[0].fromMs) && op.playMs < op.endMs - 1000 * (op.gaps[op.gaps.length - 1].s - 1) && Math.abs(la.playMs - (la.endMs - presses(la)[0] - (la.pauses[0].toMs - la.pauses[0].fromMs))) < 100, `${(la.playMs / 1000).toFixed(1)} s of ${(la.endMs / 1000).toFixed(1)} s`);
 
     console.log("\n  A5. THE REST: THE LINK, AND THE PLUMBING");
