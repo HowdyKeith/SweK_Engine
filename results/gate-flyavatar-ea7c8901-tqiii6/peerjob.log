@@ -1,0 +1,179 @@
+
+1. THE REGISTER (docs/fly-avatar.md)
+  PASS  the register is in the doc and has exactly the 27 registered row ids, once each, in order   27 rows
+  PASS  every probability in the doc is the one registered at 347077754 (a forecast is not moved after the fact; this gate holds all 27)
+  PASS  the expectation is 21.50 of 27 and by arm A 5.05, B 4.60, C 4.15, D 3.75, H 3.95 (to 0.005), as the register says   21.50
+  PASS  the hard rows are QA1, QA2, QB1, QC1, QC2, QD1 and no others   QA1,QA2,QB1,QC1,QC2,QD1
+  PASS  the two rows that are a person's words are QB6 and QD5
+  PASS  sections 0 to 5 are as they were registered (sha-256 of the doc before any section 6)   d322df36949ecec9
+
+2. QA1 (a hard row): THE PARTS AND THE MIRROR
+  PASS  QA1: the joint list is the 43 names the register describes, in order, no repeats
+  PASS  QA1: the rest pose draws the parts: a thorax, a head, four abdomen segments (three body segments in all: head, thorax, abdomen), two eyes, three ocelli, two wings, two halteres, six legs of three segments   35 primitives
+  PASS  QA1: the constants name them too (PARTS, STATES, LEGS)
+  PASS  QA1: the rest pose is its own mirror image, joint by joint, to 1e-12 (every left joint equals its right twin, the yaws, the roll, the curl and the sideways position are zero)   0
+  PASS  QA1: and every left wing and leg joint equals its right twin by name
+  PASS  QA1: the rest pose's geometry is its own mirror: every primitive has its twin across y = 0 (ellipsoid forms, capsule ends and radii, wing plates) to 1e-12   0
+  PASS  QA1: mirrorPose is its own inverse on every state at three times (27 poses)   0
+  PASS  QA1: the geometry of a mirrored pose is the mirror of the geometry, for every state at three times (a left wing raised becomes a right wing raised; a headYaw turns the other way) to 1e-9   0
+  PASS  QA1: the check has teeth: poses that are NOT symmetric (sing, caught, groom, and a head turned) are not their own mirror, and the rest pose with ONE wing raised is not   12 of 27
+  PASS  QA1: the pose record carries the first mirrored pair the right way: raising the LEFT wing in a pose raises the RIGHT in its mirror, and a yaw to the left is a yaw to the right
+
+3. QA2 (a hard row): THE POSE IS A PURE FUNCTION, AND THE MODULES NAME NO CLOCK, RANDOM SOURCE, NETWORK OR DOM
+  PASS  QA2: poseAt gives the same record twice, with all 43 joints, for 9 states at 2,000 times from 0 to 20 s
+  PASS  QA2: no NaN or infinity in any of the 9 x 2,000 x 43 numbers   774000 numbers
+  PASS  QA2: poseAt hands back a new record each time (a caller cannot change the next pose by writing into one)
+  PASS  QA2: a state that is not one of the nine is refused by name
+  PASS  QA2: the gait argument changes only walk (the other states are the same at gait 1 and 3), and walk at gait 2 is walk at gait 1 at twice the time
+  PASS  QA2: render/flyBody.mjs names none of Math.random, Date, performance, fetch, document, window, a timer, a frame callback or crypto (comments left out)
+  PASS  QA2: render/flyPaint.mjs names none of Math.random, Date, performance, fetch, document, window, a timer, a frame callback or crypto (comments left out)
+  PASS  QA2: ui/flyAvatarDrive.mjs names none of Math.random, Date, performance, fetch, document, window, a timer, a frame callback or crypto (comments left out)
+  PASS  QA2: render/flyActivity.mjs names none of Math.random, Date, performance, fetch, document, window, a timer, a frame callback or crypto (comments left out)
+  PASS  QA2: the read has teeth: a source that names each is caught, and a name inside a comment is not
+
+4. QA3 TO QA6: THE STATES APART, THE GAIT, THE TAKEOFF, THE BLEND
+  PASS  QA3: at t = 0.5 s all 36 pairs of states differ by at least 0.08 rad RMS over the joints (the nearest pair is feed and rest at 0.119)   0.1191
+  PASS  QA3 (THE REGISTERED ROW IS MISSED AT 1.3 s BY ONE PAIR, SAID PLAINLY): at t = 1.3 s 35 of the 36 pairs are at least 0.08 apart; takeoff and flight are 0.0500 rad apart (a takeoff is a transient that ends in flight, by 0.7 s it has arrived); this pins which and by how much   takeoff/flight @ 1.3: 0.0500
+  PASS  QA4: the gait's tripods are left front, right middle, left hind and right front, left middle, right hind, half a cycle apart
+  PASS  QA4: over four cycles (4,000 instants) the swinging legs are always a whole tripod or none (a mixed set at no instant), and never all six   0 mixed, 0 all-six
+  PASS  QA4: each leg is in stance at least half of its cycle (the smallest share is 0.65)   0.650
+  PASS  QA4: the poses follow the table: a leg in mid-swing has its femur lifted above rest and a leg in stance has not
+  PASS  QA4: the walk's gait argument scales the step rate (gait 2 swings a leg twice as often)
+  PASS  QA5: the table orders the marks: wings raised, then legs extended, then the first downstroke, then airborne
+  PASS  QA5: the sampled poses show each joint passing its mark in that order: the wings are raised (0.8 rad above rest) before the legs have extended (0.5 rad), and both before the first downstroke begins   0.074 < 0.175 < 0.214
+  PASS  QA5: before the wings are raised nothing else has moved (t = 0 is the rest pose), and at the end the fly is in the air with its wings beating (body height 0.95, stroke 0.62)
+  PASS  QA5: the table is the numbers the page prints, exactly (wings raised 0.10 s, legs extended 0.20, first downstroke 0.28, airborne 0.70)
+  PASS  QA6: over the 72 ordered pairs of states, 0.25 s at 60 Hz (15 steps; four time pairs each), no angle, stroke or phase moves more than 0.35 rad between consecutive samples   0.314 (takeoff>rest haltPhase; the shortest-arc phase's bound is 1.5 x pi / 15 = 0.3142, under 0.35 by construction)
+  PASS  QA6 (MY READING, SAID IN THE HEADER): a position or an extension (body x, y, z; the proboscis) moves no more than 0.15 a sample: the worst is 0.1498, a pass by 0.0002   0.1498 (takeoff>caught bodyZ)
+  PASS  QA6: blend at 0 is the first pose and at 1 the second (to 1e-12), is monotone in between, and is clamped outside 0..1
+  PASS  QA6: the halteres' phase takes the shortest arc (from 0.1 to 6.2 it goes down through 0, a quarter of the way is about 0.1 - 0.03 not 0.1 + 1.5), and every other joint is the plain mix
+
+4b. THE POSES AND THE GEOMETRY, PINNED AT SIX TIMES THAT ARE NOT ZEROS OF THE SINES (a change detector, and what the first sweep asked for)
+  PASS  every state's 43 numbers at t = 0.05, 0.15, 0.24, 0.31, 0.83 and 1.7 s (walk at gait 1.3) are the ones pinned here, to 1e-9
+  PASS  and so is every primitive of every state at those times (the ellipsoids' centres and axes, the capsules' ends and radii, the wing plates' frames and alphas, the colours), to 1e-9
+  PASS  the fingerprints are eighteen different hashes (nine poses, nine geometries)
+  PASS  a part named for the LEFT is on the left of the body (+y) and one named for the right is on the right (-y): eyes, wings, halteres and knobs, and the six legs' segments (46 sided primitives)   26 sided
+  PASS  the proboscis is drawn above 0.02 of its extension and not at or below it (0.01, 0.02: not drawn; 0.0201, 0.5, 1: drawn, one capsule)
+  PASS  a wing's stroke is drawn as three ghosts above 0.01 rad and as one plate at or below it (0, 0.01: two plates in all; 0.0101, 0.3: six)
+  PASS  a wing held straight up (elevation pi/2) has its chord along the side axis, not a NaN: the plate's v is (0, +0.42, 0) on the left and (0, -0.42, 0) on the right, its normal is a unit vector and the pair are mirror images
+
+5. QB1 (a hard row) TO QB4: THE PAINTER
+  PASS  QB1: paintFly(pose, cam, 160, 160) is byte-deterministic: two calls on each of the nine states give the same hash and the same bytes
+  PASS  QB1: the nine states at t = 0.5 s from the default camera give nine DIFFERENT hashes   835881f9 02b0d137 4c3b729d 60b4ac47 ad179976 6d10a33d fdf1f2ba 6943507c 38bdaf81
+  PASS  QB1: each of the nine hashes is the one pinned here (a change detector: it says the pictures are the same as when the gate was written, and nothing about how the fly looks)
+  PASS  QB1: the picture is 160 x 160 RGBA bytes, opaque, and hashBytes is the FNV-1a fold of them as eight hex digits (the empty fold is the offset basis, one byte folds the standard way)
+  PASS  QB1: a different pose, camera or size gives a different picture (a hand raised, the top view, 96 x 96), and the cache that lets the painter reuse its rays does not leak between sizes (a 96 x 96 paint between two 160 x 160 paints changes neither)
+  PASS  QB1: a background colour that is given is the one painted where nothing is (the corner pixel); the default is the avatar frame's #05070d
+  PASS  QB2: the rest pose seen from above is symmetric about the body axis: the mirror IoU of the covered pixels is at least 0.97 (it is 1.0000: the covered pixels are exactly their own mirror)   1.0000
+  PASS  QB2: and it covers between 6 and 40 percent of the frame (27.9)   27.9%
+  PASS  QB2: the head is at the top of the picture from above (the covered pixels' centre of mass is below the head's, and the first covered row is above the last by the body's length)
+  PASS  QB3: the wings are translucent over the background: in the flight picture some 100 or more pixels where a wing lies over the background are strictly between the background's and the wing's colour in EVERY channel, and none is not   2607 pixels, 0 outside
+  PASS  QB3: and over the thorax: some 20 or more pixels where a wing lies over the thorax are strictly between the thorax's own colour there and the wing's in every channel, and none is not   112 pixels, 0 outside
+  PASS  QB3: the picture without the wings is the picture with them at every pixel the wings do not reach (the wings change nothing else), and the wings do reach some
+  PASS  QB3: at rest the single wing plate is more opaque than a ghost of the stroke (alpha 0.42 against 0.16 to 0.26), so a resting wing reads as a wing and a beating one as a blur
+  PASS  QB4: one 192 x 192 frame takes at most 6 ms (the smallest of nine windows' medians of twenty frames, read once: tools/ship/flyAvatarCost.mjs) for each of the nine states, in node here   rest 3.79, groom 3.80, walk 3.87, feed 3.82, freeze 3.74, sing 3.85, takeoff 4.34, flight 4.40, caught 3.57; reference 0.547 ms
+
+5b. THE PAINTER'S OTHER CAMERAS, SIZES, BACKGROUNDS AND PLANES, AND THE BOXES AGAINST NO BOXES
+  PASS  the cameras are the numbers the module's header states and are frozen (default az 0.75, el 0.50, dist 7.6, fov 0.55, target (-0.35, 0, -0.10); top az pi, el 1.50; side az pi/2, el 0.12; the same distance, field and target) and so is the background (5, 7, 13)
+  PASS  the nine states at t = 0.37 s, 96 x 96, from the top camera, the side camera, a close view (distance 1.4) and a view from inside the thorax (distance 0.5) are the four fingerprints pinned here (a fold of nine hashes each)   top 8f3bd037 side 0564c878 close bb01b35f inside fa966bb1
+  PASS  the bounding boxes lose nothing: for the nine states from six cameras and sizes (default at 160 and at 320, top, side, close, inside the thorax: 54 pictures) the boxed picture and the picture with every primitive tested against every pixel are the same bytes
+  PASS  fitCam follows the body and pulls back as the doc comment says: for the nine states at two times the target is (-0.35 + bodyX, bodyY, -0.10 + 0.55 bodyZ) and the distance is 7.6 (1 + 0.12 height + 0.10 stroke), the angles and the field unchanged, to 1e-12   18 cameras, worst 0.0e+0
+  PASS  a body that has moved in x and y takes the target with it (bodyX 0.4, bodyY -0.3: target (0.05, -0.30, -0.10)) and the camera does not pull back for it
+  PASS  a body below the ground and a negative stroke do not push the camera in (distance 7.6), but the target follows the body down (-0.10 + 0.55 x -0.5); the rest pose is the default camera exactly
+  PASS  the eighteen cameras and one picture through fitCam are the fingerprints pinned here (the flight picture at 1.7 s, 96 x 96)   6b512920
+  PASS  the camera's elevation is clamped to 1.52 rad either way: 1.6 and 1.52 are the same bytes, -1.6 and -1.52 are the same bytes, the two ends differ, and each still paints a fly (covered > 0, no NaN)   1093f84e 8d11815b
+  PASS  a picture 240 wide and 160 high is the 160 x 160 picture with 40 more columns each side (the middle 160 columns are the same bytes: the pixels are square and the field is the height's)
+  PASS  a picture 160 wide and 240 high is the middle 160 columns of the 240 x 240 picture (the same pixel size, the height's field)
+  PASS  the sizes the page never uses still paint: a 1 x 1 picture holds the colour on the optical axis, the same as the middle pixel of a 3 x 3 and of a 161 x 161 picture, from a camera aimed at the thorax (143, 98, 44); and a 5 x 3 picture has 15 pixels, 60 bytes
+  PASS  with no camera and no size a picture is the default camera at 160 x 160
+  PASS  a close view fills the frame (distance 1.4: all four corners and 4,095 of 4,096 pixels are the fly), so a hit nearer than one unit from the camera is painted and the first and the last pixel can be painted   4095
+  PASS  the background argument is honoured byte for byte: the corner pixel is (255, 255, 255), (200, 100, 50) or (0, 0, 0) as asked, opaque, and the fly's pixels are the same under each
+  PASS  the part plane of every state (which group is nearest at each pixel, and the list of groups in the order met) is the one pinned here, at 96 x 96
+  PASS  the planes agree with each other in every state: `covered` is the number of mask pixels, a pixel has a part exactly when it is in the mask, no group is listed twice, no pixel names a group that is not listed
+  PASS  omit leaves a part group out of the picture and out of the list of groups (flight without the wings: no `wing`, fewer pixels covered)
+  PASS  the bounding boxes lose nothing from five hundred seeded random cameras (distance 0.3 to 3.8, any azimuth, elevation to 1.5, field 0.2 to 1.6 rad, target within 1.2 of the body), the nine states in turn at a random time: boxed equals exact, 500 pictures   500 pictures; 
+  PASS  the depth plane (the distance to the nearest opaque hit, Infinity for none) of every state at 96 x 96 is the one pinned here; and it is absent unless asked for (null)
+  PASS  a ray along a limb's axis hits the nearer end cap at the distance the geometry says (camera 3 from the middle; half the length and the radius nearer): the left front femur from either end (2.615) and the proboscis from its tip (2.7857), to 1e-9, and the proboscis is what the pixel shows, not the head behind it   2.615000 2.615000 2.785722
+  PASS  and the same from 0.8 away (the femur 0.415 from either end, the proboscis 0.5857: a hit nearer than one unit is the nearer cap, not the far one)   0.415000 0.415000 0.585722
+  PASS  a ray along a limb's axis is painted: aimed along each of six limbs (a femur and a tibia from both ends, two halteres), the middle pixel is the group and the colour pinned here (the capsule's end-cap branch, which no ordinary picture enters)   111111
+
+6. QD1 (a hard row), QD2, QD3: THE RECORDED EPISODES AND THEIR TIMELINES
+  PASS  QD1: there are 12 episodes: the four hand-written flies (reflex, fleeAll, freeze, hide) on seeds 1 to 3, in a fixed order, seed by seed
+  PASS  QD1: the timeline of every episode is the same on two runs (the episode is recorded twice and the timeline's hash and entries are equal)
+  PASS  QD1: each of the 12 timelines' hashes is the one pinned here, and each has the pinned number of ticks (one entry a frame)
+  PASS  QD1: the twelve hashes are twelve different ones
+  PASS  QD1: the rule is printed: RULE_LINES holds the caught line and the register's five lines, in the order the code tries them, and each line is ASCII
+  PASS  QD2: the printed rule is the rule applied: an independent truth table over (caught, mover, home, atFood) re-derives the state of every one of the frames of the 12 episodes and none differs   1278 frames, 0 differ
+  PASS  QD2: and over all 16 combinations of the four fields (including the ones no episode contains) the module and the table agree, on the state, the gait (twice the pace for a flee only) and the number of the printed line that read the frame
+  PASS  QD2: only those four fields are read (a frame with every other field changed gives the same state)
+  PASS  QD3: every one of the 12 episodes shows at least two states (the fewest is 3: reflex/3 and fleeAll/3)   4,4,3,3,4,4,3,3,4,4,3,3
+  PASS  QD3: and reflex and fleeAll on seeds 1 and 2 show at least four   4,4,4,4
+  PASS  QD3: the counts of a timeline add up to its ticks, and an episode that ends caught has exactly one caught entry, at the end (freeze/1, freeze/2, freeze/3, reflex/3, fleeAll/3)
+
+7. THE DRIVE: THE RELAY'S TWO MESSAGES, TURNED INTO STATES
+  PASS  the move table is the register's: idle rest, nod feed, wave groom, cheer flight, spin walk, dance sing, error takeoff
+  PASS  the holds are the ones the page prints: idle 0, nod 1400, wave 2200, cheer 2600, spin 2600, dance 3200, error 2800 ms
+  PASS  every state the table names is one of the nine, and the table covers the seven moves ui/avatarSwitch.js relays
+  PASS  move nod: state feed from the moment it arrives (t0 = its arrival, source move, gait 1, no replay tick), held for 1400 ms (one ms before the end still feed), then back to rest
+  PASS  move wave: state groom from the moment it arrives (t0 = its arrival, source move, gait 1, no replay tick), held for 2200 ms (one ms before the end still groom), then back to rest
+  PASS  move cheer: state flight from the moment it arrives (t0 = its arrival, source move, gait 1, no replay tick), held for 2600 ms (one ms before the end still flight), then back to rest
+  PASS  move spin: state walk from the moment it arrives (t0 = its arrival, source move, gait 1, no replay tick), held for 2600 ms (one ms before the end still walk), then back to rest
+  PASS  move dance: state sing from the moment it arrives (t0 = its arrival, source move, gait 1, no replay tick), held for 3200 ms (one ms before the end still sing), then back to rest
+  PASS  move error: state takeoff from the moment it arrives (t0 = its arrival, source move, gait 1, no replay tick), held for 2800 ms (one ms before the end still takeoff), then back to rest
+  PASS  an idle move ends a move at once (nod, then idle half a second later, is rest)
+  PASS  talking on is sing from that moment and for as long as it is on; talking off is rest at once
+  PASS  a move while talking: talking wins (sing), and the move is not queued behind it past its own hold
+  PASS  an error wins over talking (takeoff for its hold, from the moment it arrives), then sing again if talking is still on
+  PASS  a second move replaces the first (wave, then dance 500 ms later, is sing for dance's own hold from its own arrival)
+  PASS  idle: the groom and the rest carry gait 1 and no replay tick (-1)
+  PASS  idle: rest, with a groom for lengthMs every periodMs starting startMs after the idle began, and nothing else (an ornament, said to be one)
+  PASS  the idle clock starts when a move ends, not when the page opened (after a nod at 10 s the first groom is at nod's end + 6 s)
+  PASS  a second talking-on while talking does not restart the song (t0 stays at the first)
+  PASS  a talking-off while not talking does not restart the idle clock (the groom is still at startMs, not later)
+  PASS  the idle clock starts when talking ends (after talking from 3 s to 5 s the first groom is at 5 s + startMs)
+  PASS  an idle move is accepted (returns true) and starts the idle clock
+  PASS  a replay's state clock restarts where the GAIT changes as well as where the state does (walk at 1, 1, then 2, 2: the third and fourth tick share a t0 at the third tick)
+  PASS  replaying() reads from the replay's own start: true one tick in (start 1000, now 1100), true at the last tick, false at the first instant past the last tick, and false before it ends only if stopped
+  PASS  a frame whose clock is a hair BEHIND the replay's start shows the first tick and does not drop the replay: at 995 (start 1000) it is replay tick 0 (feed), the replay is still running at 1000 (tick 0), 1000 + T (tick 1, freeze) and 1000 + 2T (tick 2, walk at gait 2), and ends on its own at 1000 + 3T (idle, source idle)   [0,0,1,2,"idle"]
+  PASS  messages that are not the relay's (null, a string, a missing move, an unknown move, a prototype name, another type) are refused, return false and change nothing
+  PASS  the two relay messages return true
+  PASS  a replay walks the timeline one entry per tick: feed, feed, freeze, flee (walk at gait 2), caught, and says so (source replay, tick k)
+  PASS  a state's clock restarts where the state changes (the second feed tick keeps the first's t0; freeze starts at its own tick)
+  PASS  the replay ends after its last tick: the fly is at rest, the drive does not want another replay for IDLE_REPLAY_MS, and replaying() is false
+  PASS  a move or talking stops a replay at once (the host's word comes first, and the replay does not resume after)
+  PASS  replaying() is true while a replay runs and false after stopReplay
+  PASS  wantReplay: false until the fly has been idle for IDLE_REPLAY_MS (20 s), then true; false while talking or in a move or in a replay
+  PASS  wantReplay counts from the end of the last move, not its start
+  PASS  wantReplay is false while a replay is running
+  PASS  the replay tick is 120 ms and the idle replay wait is 20 s (as the page says)
+
+8. QH2 AND QH5: THE FILES THIS ROUND MUST NOT EDIT, AND THE SHAPE OF THE NEW ONES
+  PASS  render/flyBody.mjs is ASCII and imports only from this tree's relative paths or node:
+  PASS  render/flyPaint.mjs is ASCII and imports only from this tree's relative paths or node:   ./flyBody.mjs
+  PASS  ui/flyAvatarDrive.mjs is ASCII and imports only from this tree's relative paths or node:
+  PASS  render/flyActivity.mjs is ASCII and imports only from this tree's relative paths or node:
+  PASS  tools/ship/flyAvatar-selfcheck.mjs is ASCII and imports only from this tree's relative paths or node:   node:fs, node:path, node:crypto, ./flyAvatarCost.mjs, node:perf_hooks, node:url, ./gateReport.mjs, ../../render/flyBody.mjs, ../../render/flyPaint.mjs, ../../ui/flyAvatarDrive.mjs, ../../render/flyActivity.mjs, ../../ui/flyAvatarText.mjs, ../../ui/avatarSwitch.js, node:child_process
+  PASS  the painter's only import is the body, the body imports nothing, the drive imports nothing, the activity module imports nothing statically (its one dynamic import is the escape episode module)
+  PASS  QH2: the 33 files of Rounds K to P (docs/sprite-stacking.md, the render/spriteStack modules, the sprite-stack pages, the standalone tool and the block command) are byte-identical to what they were when this round began (sha-256)
+
+9. QC1 (a hard row): THE ENTRY IN THE SWITCH; THE WORDS; THE PAGE'S SHAPE (QH5)
+  PASS  !! QC1 (a hard row): ui/avatarSwitch.js has a `fly` mode after `heerich` and before `stage3d`, once, among fifteen   svg,rigged,stickwoman,robotexpressive2,blob,orb,ultron,thead,krbn,ascii,heerich,fly,stage3d,gauges3000,blobgpu
+  PASS  !! QC1: it is a frame whose src is /fly-avatar.html?embed=1 and it carries no `heavy`, no `needs` and no `needsWebGPU` (a cheap surface that needs no file and no GPU)   ["id","label","title","kind","src"]
+  PASS  !! QC1: ui/avatarSwitch-selfcheck.mjs (order and count updated by this round) exits 0 with no red line   exit 0
+  PASS  !! QC1: ui/avatarSwitch-embed-selfcheck.mjs (order and count updated by this round) exits 0 with no red line   exit 0
+  PASS  QC5 (the words): the mapping text has a line for each of the seven moves with its state and hold, the talking line, the priority line, the idle ornament, the takeoff table and the nine states, all from the tables (and is the same twice)
+  PASS  QC5 (the words): the replay text gives the idle wait and the tick, the twelve episodes, and every line of the rule (flyActivity's RULE_LINES) indented
+  PASS  QC5 (the words): what it is NOT is four frozen lines: not the fly's brain, not a measurement (proportions from memory), replays of hand-written rules, software only
+  PASS  QH5: the page's imports are this round's own modules and nothing else (/render/flyBody.mjs, flyPaint.mjs, flyActivity.mjs, /ui/flyAvatarDrive.mjs, flyAvatarText.mjs)   /render/flyBody.mjs, /render/flyPaint.mjs, /ui/flyAvatarDrive.mjs, /ui/flyAvatarText.mjs, /render/flyActivity.mjs, /render/flyGlow.mjs
+  PASS  QH5 (Round R: one fetch): the page's only fetch is of flyActivity's TRAINED_FILE, a path on its own origin under /render/
+  PASS  QH5: nothing outside enters the page: no image, no font, no stylesheet link, no model file, no script src, no fetch or request (but the one above), no worker, no WebGL or WebGPU, no eval
+  PASS  QH5: the page reads the embed flag by the word the frame sends and hides every control of its own in that mode (the side panel is display:none under body.embed)
+  PASS  every element the page's script looks up by id is in its markup (a typo in an id is a control that does nothing)
+  PASS  the page's messages are checked for origin and shape before they reach the drive, and it exposes what the Run gate reads (window.__fly with ready, state, source, tick, gait, hash, covered, frames, paintMs, replay, t, cam) and its ready flag
+  PASS  server.html has ONE door link to /fly-avatar.html, beside the other avatar pages (after the Heerich link)
+  PASS  fly-avatar.html is ASCII
+  PASS  ui/flyAvatarText.mjs is ASCII
+  PASS  tools/ship/flyAvatarRun-selfcheck.mjs is ASCII
+  PASS  ui/flyAvatarText.mjs imports only the drive, the body, the activity module and the glow module, and names no clock, random source, fetch or DOM
+
+all checks pass   (155 passed, 13.7 s)
