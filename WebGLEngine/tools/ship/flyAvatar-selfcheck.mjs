@@ -44,7 +44,8 @@
 // names, a precedence bug in `canon()`, a nonsense plate form, QA5's takeoff end (0.95, not 0.9), QA6's worst (0.314), QB1 comparing REST with poseAt("rest", 0.5). THE ONE REAL MODULE BUG THE ROWS FOUND BEFORE ANY SWEEP: a wing's pitch rotated the chord
 // the same way on both sides, so equal pitch was not a mirror image (QA1 went red on a mirrored pose); fixed as `sd * pitch`, and the takeoff and flight hashes moved.
 //
-// ROUND R EDITED SEVEN ROWS OF THIS GATE AND ONE OF THE RUN GATE'S (2026-12-23, docs/fly-avatar-r.md), each because Round R changed what the row pinned and not because a row was red for a bug: the mapping text has 15 lines (the
+// ROUND R EDITED EIGHT ROWS OF THIS GATE AND ONE OF THE RUN GATE'S (2026-12-23, docs/fly-avatar-r.md), each because Round R changed what the row pinned and not because a row was red for a bug: QB4 reads the smallest of nine
+// windows' medians of twenty frames, ONCE, against the same 6 ms, and prints a 64 x 64 reference beside it (tools/ship/flyAvatarCost.mjs; it did not make the row steady, see the Round R score); the mapping text has 15 lines (the
 // neural line), the page imports six modules (flyGlow joins), the text module imports four (flyGlow joins), the page looks up fifteen ids (the glow box, its note and its rules), the page makes ONE fetch (the baked trained-episode
 // file on its own origin; it is taken out of the old no-fetch ban and checked by its own row), and the Run gate's replay picker lists the twelve and then the trained eight. Nothing else in this gate's rows moved, and the
 // nine picture hashes, the twelve timeline hashes and flyBody's md5 are unchanged.

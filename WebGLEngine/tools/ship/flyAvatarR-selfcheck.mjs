@@ -8,6 +8,7 @@
 //   4  RC1 (hard), RC2, RC3, RC4: the placement against the body's own turn and the environment's heading, the camera adapter, the interface document
 //   5  RD1 (hard): the painter's work counts; RD2 and RD3's arithmetic (the 30-run reading itself is taken by tools/ship/flyAvatarCost.mjs --runs 30 and written in the doc's score)
 //   6  RH: what the round did not touch, that nothing outside enters, ASCII
+//   7  SW rows: what the mutation sweeps found the rows above did not read (22 added after the first sweeps, 5 after the second, 1 after a second check of the place survivors), each answering a named survivor
 // Read by tools/ship/flyAvatarRRun-selfcheck.mjs (headless Chromium): RA4, RA5 (the page's requests), RB5, RB6 (through the page). Read on the rig: RE1 to RE3. A person's words: RB7.
 //
 // WHAT I SAW BEFORE THIS GATE WAS WRITTEN, SAID BEFORE ITS FIRST READ (docs/fly-avatar-r.md section 6 says it again): (1) five of the six registered trained episodes ARE the hand-written reflex's episodes (same hash on seeds 1 to 3),
@@ -16,7 +17,32 @@
 // showed a ratio-to-reference spread of 1.1 to 1.9 (RD3 asks for 1.25 over 30 runs); (4) tools/ship/flyAvatarBake.mjs ran and printed each episode's tick counts. I did NOT look at the glow numbers, RB4's question, or the trained
 // episodes' states against the rule before this gate.
 //
-// SABOTAGE LOG (mutated, run, restored, md5 checked) -- filled in below as each is run.
+// SABOTAGE LOG (mutated, run, restored, md5 checked; every one logged only after it was run). The page's own sabotages (S1 to S18) are in tools/ship/flyAvatarRRun-selfcheck.mjs's header.
+//  A. HAND SABOTAGE OF THE PAINTER, as RD1 registered it: the painter's ray tests widened (the call site `boxOf(B, c, R * 1.1, ...)`, same picture, more work) read 1.16 to 1.18 times the pinned counts in all nine states ->
+//     RD1 "the counts are pinned" RED BY NAME, and the "ten edits undone" row of RB1 red (the file is not what it was); Round Q's gate stayed green (the bytes did not change), so ONLY the counts see a slower painter with the same
+//     picture. (My first try replaced the function's own definition too, a syntax error that proved nothing; redone on the call site alone.)
+//  B. THE TEXT MODULE'S NEW LINES, by hand (the mutation harness has six sites in all of ui/flyAvatarText.mjs, none in the new lines: they are template strings): eight; the extras joined with "or", only the first trained fly
+//     described, and the reflex wording changed went 0 RED FIRST in both pure gates; three rows were added (the SW text rows) and each of the eight now goes red by name (T1, T5, T6, T8 on those rows; T2 on RB2, T3 T4 T7 on RB6).
+//  C. MUTATION SWEEPS, one mutation at a time over each file against this gate (Round Q's gate beside it for the painter and the drive); sites = the harness's operator, constant and comparison sites:
+//       render/flyGlow.mjs            60 sites: 53 killed, 7 survived -> 6 killed by SW rows; 1 left, EQUIVALENT (m > top becomes m >= top assigns the same value)
+//       tools/ship/flyAvatarBake.mjs  25 sites (1 invalid): 12 killed, 12 survived -> 7 killed by SW rows; 5 left: the extras' kind test (EQUIVALENT: both extras are seed 4), the mismatch exit code 1 to 2 (EQUIVALENT for "a mismatch
+//                                     is a failure"), and the three mask literals of summary(), which gave the same decode on this data (a caught tick always has a mover and never home or food): FIXED BY DESIGN, summary now
+//                                     names the bits from the activity module and the line has no site left
+//       render/flyActivity.mjs        new lines, 29 sites: 22 killed, 7 survived -> all 7 killed by SW rows
+//       tools/ship/flyAvatarCost.mjs  61 sites: 19 killed, 42 survived (the gate had read windowedCost, readCost and the spread with equal-frame fakes and never the command line) -> 31 of the 33 still present killed by SW rows (9
+//                                     went with the refactor that made runsOf, DEFAULT_RUNS and isRed exported); the 2 left (the argv guard, the printed RED at equality) were FIXED BY DESIGN and the bare-run row; the new lines
+//                                     (16 + 6 sites) and the command-line lines (7 sites) all killed
+//       render/flyPlace.mjs           191 sites: 169 killed, 22 survived -> 6 killed (3 by the named-error row, 1 by the vertical-camera scan, 2 more by a camera that targets the body's own place, which gave NaN: found by a
+//                                     second differential check that I wrote for the survivors and that went further than the gate did); 16 left: 14 matrix-helper terms that are zero in both up matrices (EQUIVALENT: 18,020 comparisons through
+//                                     every exported function, random, vertical and zero-target cameras, identical) and 2 on the asin clamp (1 to 2): NO CASE FOUND in 16,000 cameras where the clamp matters, so the clamp is
+//                                     UNTESTED; I say so rather than call it equivalent
+//       render/flyPaint.mjs           the lines this round added (tint, stats, the three counters), 89 sites: 89 killed, 0 survived (against this gate and Round Q's)
+//       ui/flyAvatarDrive.mjs         lines 20 to 70 (the neural lines and the ones around them), 103 sites: 87 killed, 16 survived -> 12 killed by SW rows; 4 left, all EQUIVALENT: talkingSince and feedSince start at 0 (each is
+//                                     written before it is read), feedUntil reset to 1 (idleSince is the larger of the old feedUntil and itself), now < feedUntil as <= (the line above resets at >=)
+//     Every restore was md5-checked IDENTICAL. Two of my own new rows were wrong when first written (a guess that trainedEpisode returns null, when it throws its own named error; a drive row that let time run backwards) and were
+//     fixed before they counted.
+//  D. QB4's noise, said again: Round Q's QB4 row (6 ms) read red in three of eighteen first runs of the page-sabotage harness and in four of the sabotage re-runs here, none of them caused by the file being sabotaged; alone on an idle
+//     box it read red once in four (takeoff 6.53 ms). See docs/fly-avatar-r.md section 7 (RD2).
 //
 // Run: node tools/ship/flyAvatarR-selfcheck.mjs
 "use strict";
