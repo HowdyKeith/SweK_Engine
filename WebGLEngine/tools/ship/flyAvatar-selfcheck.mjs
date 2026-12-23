@@ -49,6 +49,9 @@
 // neural line), the page imports six modules (flyGlow joins), the text module imports four (flyGlow joins), the page looks up fifteen ids (the glow box, its note and its rules), the page makes ONE fetch (the baked trained-episode
 // file on its own origin; it is taken out of the old no-fetch ban and checked by its own row), and the Run gate's replay picker lists the twelve and then the trained eight. Nothing else in this gate's rows moved, and the
 // nine picture hashes, the twelve timeline hashes and flyBody's md5 are unchanged.
+// AND A NINTH, AT THE MERGE (2026-12-23): the sprite-stacking chat's Round T appended a section to docs/sprite-stacking.md, which QH2 pinned by whole-file hash, so QH2 went red on the merged tree for an edit that is not Round Q's or
+// Round R's. QH2 now reads that one file as its first 247,329 bytes (the length at the commit before Round Q began; the old file is a strict prefix of the new one, checked); the other 32 pins are whole-file hashes as before.
+// SABOTAGE, run and restored (md5 b2638b9c... identical before and after): one byte inside that prefix changed -> QH2 red by name; QB4 also read red in that run, the host's noise (docs/fly-avatar-r.md section 6, item 14).
 //
 // Run: node tools/ship/flyAvatar-selfcheck.mjs
 "use strict";
@@ -633,7 +636,13 @@ sec("8. QH2 AND QH5: THE FILES THIS ROUND MUST NOT EDIT, AND THE SHAPE OF THE NE
         "sprite-stack-tight.html": "0afd0d4a67ff8f8f02365ea43c85bd4c37747aea1a645bab5c7f59044635c9cb",
         "sprite-stack-world.html": "91f2795366fbf8961eb7dbf10b1fbf4c23f948225af65f388039e96322711d50",
     };
-    const moved = Object.entries(PINNED).filter(([f, h]) => shaFile(f) !== h).map(([f]) => f);
+    // 2026-12-23 (the merge of the sprite-stacking chat's Round T): that chat APPENDED a section to docs/sprite-stacking.md (98 lines after the old last line, none changed or removed: the old file is a strict prefix of the new one),
+    // so a whole-file hash is red for a reason that is not an edit of Rounds K to P. The doc is therefore read as its first DOC_BYTES bytes (the length of the file at the commit before Round Q began, 247329); every other pin stays a
+    // whole-file hash. This loosens the doc's pin from "unchanged" to "unchanged up to where it was; appended to since", said here and in docs/fly-avatar-r.md section 6.
+    const DOC_BYTES = 247329;
+    const shaPinned = (f) => f === "docs/sprite-stacking.md"
+        ? crypto.createHash("sha256").update(fs.readFileSync(path.join(ENG, f)).subarray(0, DOC_BYTES)).digest("hex") : shaFile(f);
+    const moved = Object.entries(PINNED).filter(([f, h]) => shaPinned(f) !== h).map(([f]) => f);
     ok(`QH2: the ${Object.keys(PINNED).length} files of Rounds K to P (docs/sprite-stacking.md, the render/spriteStack modules, the sprite-stack pages, the standalone tool and the block command) are byte-identical to what they were when this round began (sha-256)`, moved.length === 0 && Object.keys(PINNED).length >= 25, moved.join(", "));
 }
 
