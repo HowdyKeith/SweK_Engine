@@ -44,18 +44,21 @@ export function boxPair(A, B, reach) {
     const points = poly.map((p) => ({ p, up: dot(add(p, X.c, -1), n) - X.h[s.i] })).filter((o) => o.up <= reach).map(({ p, up }) => { const on = add(p, n, -up); return flip ? { a: p, b: on } : { a: on, b: p }; });
     return points.length ? { n: s.n, points } : null;
 }
-/** Every pair's contacts for the step: [{ a, b (bodies), n (world), pa, pb (points in each body's own frame) }] */
-export function boxContacts(half, pos, quat, reach) {
+/** The pairs left out of contact, bodies hinged to each other, as keys of the lower and the higher body (H191). */
+export const pairKeys = (pairs, n) => new Set(pairs.map(([a, b]) => Math.min(a, b) * n + Math.max(a, b)));
+/** Every pair's contacts for the step, less the pairs in skip: [{ a, b (bodies), n (world), pa, pb (points in each body's own frame) }] */
+export function boxContacts(half, pos, quat, reach, skip = null) {
     const boxes = half.map((h, i) => boxAt(Array.from(pos.slice(3 * i, 3 * i + 3)), quat.slice(4 * i, 4 * i + 4), h)), out = [];
     for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) {
+        if (skip && skip.has(a * boxes.length + b)) continue;
         if (Math.hypot(...add(boxes[a].c, boxes[b].c, -1)) > Math.hypot(...half[a]) + Math.hypot(...half[b]) + reach) continue;
         const t = boxPair(boxes[a], boxes[b], reach); if (t) for (const p of t.points) out.push({ a, b, n: t.n, pa: inside(boxes[a], p.a), pb: inside(boxes[b], p.b) });
     }
     return out;
 }
-/** How deep any two boxes overlap: 0 when none do. Read from the axes alone, not from the contacts. */
-export function deepestOverlap(half, pos, quat) {
+/** How deep any two boxes overlap, less the pairs in skip: 0 when none do. Read from the axes alone, not from the contacts. */
+export function deepestOverlap(half, pos, quat, skip = null) {
     const boxes = half.map((h, i) => boxAt(Array.from(pos.slice(3 * i, 3 * i + 3)), quat.slice(4 * i, 4 * i + 4), h)); let deep = 0;
-    for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) deep = Math.max(deep, -separation(boxes[a], boxes[b]).gap);
+    for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) if (!skip || !skip.has(a * boxes.length + b)) deep = Math.max(deep, -separation(boxes[a], boxes[b]).gap);
     return deep;
 }

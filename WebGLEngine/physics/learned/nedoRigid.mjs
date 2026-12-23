@@ -16,7 +16,7 @@
 import { apply, gelu, layerNorm, silu, softClip } from "./nedoNet.mjs";
 import { linearInto } from "./nedoNetFast.mjs";   // nedoNet.linear, blocked: the same sums in the same order
 import { contactPotential, frictionWork } from "../xpbd/incrementalPotential.mjs";
-import { boxContacts } from "./nedoBoxContact.mjs";
+import { boxContacts, pairKeys } from "./nedoBoxContact.mjs";
 
 export const RIGID = Object.freeze({ dt: 1 / 240, gravity: 9.81, linearKe: 1e5, angularKe: 1e5, contactRadius: 0.002, contactKe: 3e4, frictionEps: 0.01, friction: 0.6, law: "cubic", lagged: false, collide: false, band: 0.005, reach: 0.03 });
 const TINY = Number.MIN_VALUE * 2 ** 52;   // the smallest normal float64
@@ -37,8 +37,9 @@ export const logq = (q) => { const s = q[3] < 0 ? -1 : 1, l = Math.hypot(q[0], q
 const jrInv = (w, u) => { const a = Math.hypot(...w), k = a > 1e-4 ? 1 / (a * a) - (1 + Math.cos(a)) / (2 * a * Math.sin(a)) : 1 / 12 + a * a / 720, c = cross(w, u); return add(add(u, c, 0.5), cross(w, c), k); };
 
 // ---------- the world ----------
-// bodies: [{ half: [hx, hy, hz], density, pos, quat }], hinges: [{ parent (-1 the world), child, axis, parentAnchor, childAnchor }] in each
-// body's own frame (the world's for parent -1). A hinge's axis is one vector in the parent's frame and the child starts aligned.
+// bodies: [{ half: [hx, hy, hz], density, pos, quat, and vel and spin (world) if it starts moving }], hinges: [{ parent (-1 the world), child, axis, parentAnchor, childAnchor }] in each
+// body's own frame (the world's for parent -1). A hinge's axis is one vector in the parent's frame and the child starts aligned. Bodies
+// hinged to each other never touch (`hinged`), as in Newton's, whose joints leave their two shapes out of contact.
 export function rigidWorld(bodies, hinges, options = {}) {
     const n = bodies.length, mass = new Float64Array(n), inertia = new Float64Array(3 * n), pos = Float64Array.from(bodies.flatMap((b) => b.pos)), quat = Float64Array.from(bodies.flatMap((b) => unit(b.quat || [0, 0, 0, 1])));
     bodies.forEach(({ half: [x, y, z], density }, i) => { const m = mass[i] = 8 * x * y * z * density; inertia.set([m * (y * y + z * z) / 3, m * (x * x + z * z) / 3, m * (x * x + y * y) / 3], 3 * i); });
@@ -48,7 +49,7 @@ export function rigidWorld(bodies, hinges, options = {}) {
     const roots = label.map((_, i) => find(i)), ids = [...new Set(roots)];
     const joints = hinges.map((h) => ({ ...h, childAxis: back(q4(quat, h.child), h.parent < 0 ? h.axis : rotate(q4(quat, h.parent), h.axis)) }));
     return { n, mass, inertia, half: bodies.map((b) => b.half), corners: bodies.map(({ half: h }) => [0, 1, 2, 3, 4, 5, 6, 7].map((c) => [c & 1 ? h[0] : -h[0], c & 2 ? h[1] : -h[1], c & 4 ? h[2] : -h[2]])), joints, floor: !!options.floor,
-             graph: bodyGraph(n, pairs), object: roots.map((r) => ids.indexOf(r)), group: new Array(n).fill(0), pos, quat, cfg: { ...RIGID, ...options } };
+             graph: bodyGraph(n, pairs), object: roots.map((r) => ids.indexOf(r)), group: new Array(n).fill(0), hinged: pairKeys(pairs, n), pos, quat, vel: Float64Array.from(bodies.flatMap((b) => b.vel || [0, 0, 0])), spin: Float64Array.from(bodies.flatMap((b) => b.spin || [0, 0, 0])), cfg: { ...RIGID, ...options } };
 }
 /** Every pair both ways and a loop on every body, as lists of sources. */
 export function bodyGraph(n, pairs) { const g = Array.from({ length: n }, () => []); for (const [a, b] of pairs) g[b].push(a); for (const [a, b] of pairs) g[a].push(b); g.forEach((l, i) => l.push(i)); return g; }
@@ -176,12 +177,12 @@ export function rigidNetwork(W, features, graph, group, logScale) {
 // ---------- the step ----------
 export const INITIAL_SCALE = 1e-4, CARRY_RATIO = 1e8, WINDOW = 3;
 /** state: { pos, quat, vel, spin (world), follow (the part of gravity each body followed last step), past, logScale } */
-export const rigidState = (world) => ({ pos: Float64Array.from(world.pos), quat: Float64Array.from(world.quat), vel: new Float64Array(3 * world.n), spin: new Float64Array(3 * world.n), follow: new Float64Array(world.n).fill(1), past: null, logScale: null });
+export const rigidState = (world) => ({ pos: Float64Array.from(world.pos), quat: Float64Array.from(world.quat), vel: Float64Array.from(world.vel), spin: Float64Array.from(world.spin), follow: new Float64Array(world.n).fill(1), past: null, logScale: null });
 /** The step's problem: the free motion as the inertial target, and the start pose, which falls only as much as the body did last step. */
 export function rigidProblem(world, state) {
     const { cfg, n } = world, at = (scale) => { const p = new Float64Array(3 * n), q = new Float64Array(4 * n); for (let b = 0; b < n; b++) { const m = freeMotion(v3(state.pos, b), q4(state.quat, b), v3(state.vel, b), v3(state.spin, b), v3(world.inertia, b), [0, -cfg.gravity * scale(b), 0], cfg.dt); p.set(m.pos, 3 * b); q.set(m.quat, 4 * b); } return { pos: p, quat: q }; };
     const target = at(() => 1);
-    return { ctx: { targetPos: target.pos, targetQuat: target.quat, pos: state.pos, quat: state.quat, ...(cfg.collide ? { contacts: boxContacts(world.half, state.pos, state.quat, cfg.reach) } : {}) }, target, start: at((b) => state.follow[b]) };
+    return { ctx: { targetPos: target.pos, targetQuat: target.quat, pos: state.pos, quat: state.quat, ...(cfg.collide ? { contacts: boxContacts(world.half, state.pos, state.quat, cfg.reach, world.hinged) } : {}) }, target, start: at((b) => state.follow[b]) };
 }
 /** NeDO rigid's iterations from the problem's start. Moves state.past and state.logScale; returns the pose. */
 export function rigidIterate(world, state, problem, W, iterations, trace = null) {
@@ -226,3 +227,14 @@ const TOUCHING = Object.freeze({ floor: true, collide: true, law: "linear", lagg
 export const stackWorld = (options = {}) => rigidWorld([0, 1, 2, 3, 4].map((i) => ({ half: [0.07 - 0.006 * i, 0.05, 0.07 - 0.006 * i], density: 1000, pos: [0.012 * i, 0.07 + 0.125 * i, 0.008 * i], quat: expq([0, 0.25 * i, 0]) })), [], { ...TOUCHING, ...options });
 /** Six boxes of three shapes, tumbled, dropped onto one spot. */
 export const heapWorld = (options = {}) => rigidWorld([0, 1, 2, 3, 4, 5].map((i) => ({ half: [[0.07, 0.07, 0.07], [0.1, 0.04, 0.06], [0.05, 0.1, 0.05]][i % 3], density: 1000, pos: [0.03 * Math.cos(2.4 * i), 0.16 + 0.24 * i, 0.03 * Math.sin(2.4 * i)], quat: expq([0.5 + 0.3 * i, 0.2 * i, 0.6 - 0.4 * i]) })), [], { ...TOUCHING, ...options });
+
+// H191: bodies thrown together, and links that fold onto each other.
+/** Three loose boxes in the air, the outer two thrown at the middle one at 1.5 m/s; they meet above the floor and come down together. */
+export const knockWorld = (options = {}) => rigidWorld([[0.07, 0.07, 0.07], [0.1, 0.04, 0.06], [0.05, 0.1, 0.05]].map((half, i) => ({ half, density: 1000, pos: [0.3 * (i - 1), i === 1 ? 0.52 : 0.5, 0.02 * (i - 1)], quat: expq([0.5 + 0.3 * i, 0.2, 0.6 - 0.4 * i]),
+    vel: [1.5 * (1 - i), 0, 0], spin: [0, 2 * (i - 1), 1] })), [], { ...TOUCHING, ...options });
+/** Newton's chain with nothing holding it: eight links hanging end down, a little off the vertical, let go 5 cm above the floor, so they pile up. */
+export function pileWorld(options = {}, links = 8) {
+    const x = 0.1, y = 0.025, s = Math.SQRT1_2, q = qmul(expq([0.15, 0, 0.1]), expq([0, 0, -Math.PI / 2])), along = rotate(q, [1, 0, 0]), top = 0.05 - 2 * x * links * along[1];
+    return rigidWorld(Array.from({ length: links }, (_, i) => ({ half: [x, y, y], density: 1000, pos: along.map((d, c) => d * (x + 2 * x * i) + (c === 1 ? top : 0)), quat: q })),
+        Array.from({ length: links - 1 }, (_, i) => ({ parent: i, child: i + 1, axis: i % 2 ? [0, 0, -1] : [0, s, -s], parentAnchor: [x, 0, 0], childAnchor: [-x, 0, 0] })), { ...TOUCHING, ...options });
+}

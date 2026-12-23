@@ -94,12 +94,16 @@ export function rigidAdvance(world, W, state, kind, K) {
     const problem = R.rigidProblem(world, state), pose = kind === "RIGID" ? R.rigidIterate(world, state, problem, W, K) : rigidLbfgs(world, problem, problem.start, { ...REFERENCES.h101, maxIterations: K }).pose;
     R.rigidFinish(world, state, pose); return { problem, pose };
 }
+/** The lower of two solves; where the lower one did not converge and the other did, at the same energy to within EVEN_J, the one that did (H191: a solve
+ *  that stalls a hair above the tolerance beside one that met it is the same minimum, not a miss). difference(b, a) is E(b) - E(a). */
+export const EVEN_J = 1e-13;
+export function pickReference([a, b], difference) { const d = difference(b, a), [low, other] = d < 0 ? [b, a] : [a, b]; return !low.converged && other.converged && Math.abs(d) <= EVEN_J ? other : low; }
 function rigidArm(world, weights, id, watch) {
     const [kind, k] = id.split("-"), state = R.rigidState(world); let open = 0;
     return {
         step(grade = true) {
             const { problem, pose } = rigidAdvance(world, weights.rigid, state, kind, Number(k)); if (watch) watch(state); if (!grade) return { finite: pose.pos.every(Number.isFinite) && pose.quat.every(Number.isFinite) };
-            const E = (a, b) => R.rigidDifference(world, a, b, problem.ctx), ref = [problem.target, pose].map((s) => rigidLbfgs(world, problem, s)).reduce((a, b) => (E(b.pose, a.pose) < 0 ? b : a));
+            const E = (a, b) => R.rigidDifference(world, a, b, problem.ctx), ref = pickReference([problem.target, pose].map((s) => rigidLbfgs(world, problem, s)), (b, a) => E(b.pose, a.pose));
             const out = { above: E(pose, ref.pose), room: E(problem.target, ref.pose), converged: ref.converged, gmax: ref.gmax, finite: pose.pos.every(Number.isFinite) && pose.quat.every(Number.isFinite) };
             open = Math.max(open, R.openHinge(world, state)); return out;
         },

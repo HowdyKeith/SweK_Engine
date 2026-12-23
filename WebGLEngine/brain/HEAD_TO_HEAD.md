@@ -8970,6 +8970,8 @@ If the checks pass, the lab's soft block takes the device step where it runs NeD
 
 **Predictions.** Checks pass 75%. AHEAD ON SOFT 80%, ON STIFF 65%, ON SOFT8 88%, ON SOFT12 88%. REAL TIME 80%. SAFE 92%.
 
+**Amended before any run on hardware (2026-12-23).** The curve is read with no point slower than a later one: a point slower than a later count takes that count's time. A hiccup while timing one count would otherwise give L-BFGS too few iterations. Seen in a rehearsal on the emulated card, whose times mean nothing.
+
 **Not asked.** L-BFGS on the card, which nobody here has written; a verdict against it is a verdict against the CPU's. Contact between blocks (H187's scene) stays on the CPU.
 
 ## Round H189, REGISTERED 2026-12-23 -- is a slowed step the card's clock, bin by bin, and does reading the clock bring the drop on?
@@ -8987,4 +8989,37 @@ A bin is five seconds; its pass and clock are medians. A bin counts if it has at
 - **THE CLOCK EXPLAINS IT:** of the counted bins of the read GAP30 and LAB runs, at least 90% have pass x SM clock within 15% of their cell's BUSY median. NOT ASKED with fewer than 10 slow bins among them.
 - **READING DOES NOT BRING IT ON:** the time to a run's first slow bin (90 s if none), median of the nine read against the nine unread, differs by at most 15 s, and the numbers of runs that drop by at most 3.
 
+**Amended before any run on hardware (2026-12-23).** Three changes, from reading H185's bins again.
+- **A bin's product is now the median over its steps of pass x the clock reading nearest that step** (at most 1 s away), where it was median pass x median clock. When the clock moves partway through a bin those two medians come from different moments: of the 36 bins of H185's GAP30 and LAB, 4 miss the 15%, and one of them (HANG 5 LAB, 5-10 s: 3.90 ms at 708 MHz, 0.65 of the base) cannot be anything else, since a slower clock does not make a card do less work. The bar stays 90% within 15%.
+- **Every step's pass and every reading are kept in the record.** H185 kept only its bins, so this could not be recomputed there.
+- **Also read, and not graded:** power draw and the driver's own reason for the clock (`clocks_throttle_reasons.active`), if the driver answers for them.
+
 **Predictions.** Checks pass 75%. THE DROP COMES BACK 85%. THE CLOCK EXPLAINS IT 60% (TWIST 20's slowest bins ran 20-30% over in H185, where the memory clock was down too). READING DOES NOT BRING IT ON 55%.
+
+## Round H191, REGISTERED 2026-12-23 -- loose boxes that knock into each other, and links that fold onto each other
+
+**Why, and a correction.** The lab page and H187 say H178's three loose boxes "pass through each other". They would, but they never meet: over 720 steps no two of them come within reach, and in 1,200 steps no link of H178's hanging chain comes near a link it is not hinged to (converged L-BFGS runs, 2026-12-23). Switching contact on there would test nothing. So the bodies are the same and the scenes are new.
+
+**What runs.** This box's CPU, 1/240 s a step, H187's box contact and floor.
+- **KNOCK**: H178's three loose boxes in the air, the outer two thrown at the middle one at 1.5 m/s. They meet above the floor and come down together. 180 steps.
+- **PILE**: Newton's chain with nothing holding it and eight links, hanging end down a little off the vertical, let go 5 cm above the floor, so that it piles up on itself. 300 steps. Links joined by a hinge do not touch each other, as in Newton's, whose joints leave their two shapes out of contact; every other pair does.
+
+Arms: NeDO's rigid weights and L-BFGS at 5, 10 and 20 iterations, and L-BFGS run to its end (2,000). Two measures, kept apart because H187 mixed them:
+- **Own runs.** Each arm runs the scene by itself: how deep two bodies sink into each other, how far a hinge opens, and on KNOCK how far the boxes' sideways momentum strays before any corner reaches the floor (as a share of the sum of m |v| at the start; nothing but contact between boxes acts sideways in the air, and it acts equally on both).
+- **The same problems.** Every arm answers each step of the converged run from the same start. The gap is (E(arm) - E(ref)) / (E(inertial) - E(ref)); an arm's number is its median over the steps in which two bodies are in contact. NeDO keeps its own history of gradients from step to step.
+
+A change to H178's reference, in `pickReference`: of its two starts it kept the lower energy, and on 3 of 150 steps of the pile that was a solve that had stalled a hair above the tolerance beside one that had met it, at the same energy to 1e-15 J. Now the one that converged is kept when the two agree to 1e-13 J. No step whose reference had converged can change.
+
+**Validity.** Any failure makes the round NOT WEIGHED. (1) The energy's gradient matches central differences to 1e-5 where bodies press on each other. (2) The reference converges on at least 99.5% of each scene's steps. (3) Every run finite to its last step, no gap below -1e-6. (4) Two bodies meet in at least 40 steps of each converged run, and sink over 4 cm into each other when the contact is left out. (5) Run to its end, the step keeps the thrown boxes' sideways momentum to one part in a million.
+
+**Parts,** all at 10 iterations.
+- **NEDO LETS NOTHING THROUGH:** in both scenes NeDO's deepest overlap is at most 1.5 x the converged run's plus 1 mm (H187's bar).
+- **NEDO HOLDS THE HINGES:** on PILE NeDO's widest hinge opening is at most 1.5 x the converged run's plus 1 mm.
+- **NEDO KEEPS MOMENTUM:** on KNOCK NeDO's sideways momentum strays by at most 1%.
+- **NEDO AHEAD IN CONTACT ON KNOCK, ON PILE:** NeDO's median gap in contact is below L-BFGS's.
+
+**Seen before registering.** L-BFGS runs only; no NeDO step has been taken on either scene. The scenes were shaped, and the checks tried, on L-BFGS: reference 180 of 180 and 299 of 300, 56 and 149 steps in contact, 144 and 66 mm deep without the contact, momentum kept to 5.2e-9. L-BFGS's own numbers at 10 iterations are therefore known: gap in contact 3.4e-5 on KNOCK and 0.10 on PILE; on KNOCK 0.23 mm deep and momentum off by 0.4%; on PILE 13.8 mm deep (converged 2.34) and hinges 10.2 mm open (converged 2.93), so at 10 iterations L-BFGS does let links through and does not hold the hinges.
+
+The lab's "Rigid bodies" scene gets both worlds whatever the verdict: the contact is the same for both solvers.
+
+**Predictions.** Checks pass 93%. LETS NOTHING THROUGH 60%. HOLDS THE HINGES 50%. KEEPS MOMENTUM 40%. AHEAD ON KNOCK 45%, ON PILE 65%.
