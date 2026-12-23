@@ -139,7 +139,7 @@ function stopCamera(text = "") { tracker?.stop(); tracker = null; const was = le
 async function startCamera() {
   $("cam").textContent = "Stop the camera"; $("cam").setAttribute("aria-pressed", "true"); tell("Starting: your browser asks for the camera, then MediaPipe loads (about 18 MB the first time)\u2026");
   const { MediaPipeHandTracker } = await import("/face/MediaPipeHandTracker.js"), mine = tracker = new MediaPipeHandTracker({ previewSide: "left" });
-  try { watch ??= new LetterWatch(JSON.parse(await (await fetch("/render/fingerspellReader.json")).text()).weights); await mine.start(); } catch (e) { if (tracker !== mine) return;
+  try { if (!watch) { const r = await fetch("/render/fingerspellReader.json"); if (!r.ok) throw new Error(`the letter reader's file answered ${r.status}`); watch = new LetterWatch((await r.json()).weights); } await mine.start(); } catch (e) { if (tracker !== mine) return;
     stopCamera(e?.name === "NotAllowedError" ? "The camera was not allowed. You can allow it for this page in your browser and press again." : e?.name === "NotFoundError" ? "No camera was found." : !navigator.mediaDevices ? "This browser gives a camera only to a page opened on localhost or over https." : "Could not start: " + (e?.message || e)); return; }
   if (tracker !== mine) { mine.stop(); return; }   // stopped while it was loading
   mine.showPreview(true); wide = view; look("h"); begin(mode === "letter" ? one : $("text").value); mine.onUpdate((_, result) => { const size = mine.frameSize(); if (size) seen(result, size, performance.now() / 1000); });
