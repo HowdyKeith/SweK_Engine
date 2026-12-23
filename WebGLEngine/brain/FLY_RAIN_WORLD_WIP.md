@@ -903,6 +903,28 @@ Seeds 811 to 820, section 9's flights and way of reading, three screens at once.
 
 Nothing has moved. The built screen gives the practice flights' first spikes in the frames the throwaway script gave them. EVEN is 287 pixels square, as nothing past the eye's rim can move; CELLS holds 80 of the 88.
 
+### 10.6 RESULT (run once on 2026-12-23, `brain/fly_even.json`, committed unread at eaf8b660f)
+
+| id | result | what was read (of the flights named in 10.4) |
+|---|---|---|
+| V1 | **HELD** | from 45 and 60 up, in time: EVEN 20 of 20 (WIDE 10, CELLS 20) |
+| V2 | **HELD** | from 75 up: EVEN 10 of 10 (WIDE 0, CELLS 0) |
+| V3 | **MISSED** | from 90 up: EVEN 10 of 10, where 2 at most was forecast: it sees straight up better than I thought it could |
+| V4 | **MISSED** | level and from 30 up: EVEN 17 of 20 (WIDE 20, CELLS 20) |
+| V5 | **HELD** | passing: EVEN false in 0 of 30 (WIDE 8, CELLS 0) |
+| V6 | **HELD** | leaving or gone, 60 up: 0 of 20 on all three |
+| V7 | **HELD** | nothing there: EVEN false in 2 of 50 (WIDE 0, CELLS 1): one in rain on the pond, one at dusk |
+| V8 | **HELD** | leaving or gone over water: EVEN 4 of 20, WIDE 3 (CELLS 6) |
+| V9 | **HELD** | at the perched fly: 10 of 10 on all three |
+| V10 | **HELD** | from the sides: EVEN 25 of 30, WIDE 22 (CELLS 29) |
+| V11 | **HELD** | CELLS: from 60 up 10 of 10, from 75 up 0 |
+
+**So:** with the looming cells where they were measured, on a screen true to angle, a dive from any height is seen, straight overhead too (40 of 40 from 45 up), and a passer 45 degrees up no longer startles. But three of ten level dives are now missed (seeds 811, 813, 817: no spike at all under CALM; AS IT IS sees them). V4 decided with four others whether the page takes EVEN, and it missed: **the page stays as it is.**
+
+**Looked at afterwards (post hoc, nothing here was forecast).** The three silent level dives were flown again on EVEN at other scales. At 0.796 and at 0.95 degrees a pixel all three are seen in time; at 0.7 two of three. At 0.59 a cell's cross is 59 degrees wide, where in the middle of the flat screen it is 80. So the likely cause is the narrower cross, not the places of the cells: CELLS, with the same places and the flat screen's crosses, saw all ten. Section 12 asks it properly.
+
+**What this does not say.** Nothing about a real fly's cells' widths: 0.59 is the model's figure for its flat screen, taken over to another one by me. Ten seeds a kind. The predator is one ball at one speed.
+
 ## 11. The birch's shadow (registered 2026-12-23, before any of its code; section 10's run is under way and unread)
 
 **The question.** Under a tree the ground is a moving net of sun and shade. The birch has thrown none. Does the net set the looming cells off, and is a predator still seen through it?
@@ -938,3 +960,47 @@ Seeds 831 to 840; clear sky, so the sun is always out; the birch 70 cm off as in
 | T9 | the card against the key, NET and PERCH as stills: within section 8's bounds for its stills | 60 |
 
 **What will be done with it, said now.** The page gets the shadow, with a switch, whatever the forecasts say, as it is what the sun does; what it costs the fly is said beside it.
+
+### 11.4 Written between the registration and the run
+
+* Section 10's result is in: the page stays on WIDE, so **the forecasts are read on WIDE**. Every flight is also read on EVEN, as registered, and on section 12's BROAD; those two are reported and not scored.
+* The clear sky here lets the sun through always, and the sets, seeds and bounds are as registered. 128 looks a cell.
+* **Practice, seed 7, 64 looks, seen before the run:** under the tree the shadow changes some cells by 50 grey levels. On WIDE under CALM nothing fired in NET, ASIDE or PERCH, and both dives were seen, the level one 14 frames later with the shadow than without (203 to 189), the other in the same frame. AS IT IS, NET at 5 m/s fired with the shadow and not without it, which counts toward T2.
+* **T8 will probably miss, and its bound stays.** On seeds 7 and 8 the map is 0.039 to 0.046 of the sun from the rays, square by square, with almost no bias (0.001): overlapping leaves multiply their open shares, as registered, where the rays see the true overlap, and each leaf's soft edge is an approximation. T8's places are 2,000 of the squares that the shadow touches, taken evenly among them, at the first moment of seed 831's NET at 5 m/s, with 600 rays each.
+* T9's three stills are NET at 5 m/s, frame 20; NET at 10 m/s, frame 120; PERCH at 5 m/s, frame 60; the key at 1,024 looks a cell.
+* Up to 7 of the tree's 1,546 parts reach past the map's edge and throw no shadow there.
+
+## 12. The dive from overhead, again, with crosses as wide as they were (registered 2026-12-23, before its code and its run)
+
+**The question.** Section 10's EVEN sees every high dive and misses three of ten level ones, and by its own rule stayed off the page. Is that its narrower cross?
+
+### 12.1 What is built
+
+* **BROAD**: section 10's EVEN with one number changed: the scale is the one at which a cross is as wide everywhere as it is in the middle of the flat screen the model was made on: 2 atan(50 / f), f = 100 / tan 59 degrees, over its 100 pixels = 0.795 degrees a pixel (79.5 degrees a cross). Computed, not tuned; but I looked at this scale (as 0.796) in practice and on section 10's three silent dives before taking it, so it is a choice made after seeing those, and only new seeds can say if it is right.
+* The same 88 cells at the same measured directions, the same detector, CALM and Giant Fiber.
+
+### 12.2 Seen before this was written
+
+Seeds 701 and 702 (not registered), 32 looks a cell, one flight each of all of section 10's kinds: BROAD was in time in dives from 0, 30, 45, 60 and 75 up, at the perched fly and from the sides, every one; **blind to the dive from 90** (0 of 2, where EVEN saw it: the wider cross runs off the eye's edge); no false alarm in PASS, UP, rain, wind; one at dusk (of 2) and two in VANISH over water (of 2). Level dives on seeds 701 to 712: 12 of 12.
+
+### 12.3 The runs
+
+Section 10's 220 flights with new seeds, 841 to 850, on WIDE, EVEN and BROAD at once.
+
+### 12.4 Forecasts (BROAD, under CALM, unless said)
+
+| id | forecast | sure |
+|---|---|---|
+| X1 | DIVE 45 and 60: in time in 18 of 20 at least | 85 |
+| X2 | DIVE 75: in time in 8 of 10 at least | 75 |
+| X3 | DIVE 90: in time in 2 of 10 at most | 75 |
+| X4 | DIVE 0 and 30: in time in 18 of 20 at least | 80 |
+| X5 | PASS: false in 3 of 30 at most | 80 |
+| X6 | UP: false in 2 of 20 at most | 80 |
+| X7 | QUIET: false in 3 of 50 at most | 50 |
+| X8 | LEAVE: false in at most 5 more of 20 than WIDE | 50 |
+| X9 | PERCH LOOM: in time in 9 of 10 at least | 85 |
+| X10 | SIDE: in time in at least as many of 30 as WIDE | 80 |
+| X11 | EVEN: in time in fewer of DIVE 0's 10 than BROAD | 60 |
+
+**What will be done with it, said now.** Section 10's rule again: if X1, X4, X5, X7 and X9 hold, BROAD becomes the page's "Wide view" and the dive's button comes from 60 degrees up; what it does not see is said beside it. If not, the page stays as it is. There will be no third scale tried on these questions without a reason from outside these flights.
