@@ -6060,7 +6060,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-own-pilots",
-        blocker: "OPEN -- REGISTERED 2026-12-23 (docs/BOMBER-OWN-PILOTS.md): the seven pilots the page offers for the bomber itself, in its opening fight and against two jets, all four starts; seeds 12701-12828; not yet flown",
+        blocker: "DONE -- read 2026-12-23 (docs/BOMBER-OWN-PILOTS.md, RESULT): the fruit fly trained to fight cannot fly the bomber: 813 of 1024 fall, every one into the ground at 41.4 s, 178 of them without a hit. Nobody else drops it. The PD autopilot, the two on hand weights and the two trained to fly keep the page's fights fair and fly them near enough alike (187, 187, 187, 205 and 180 of 512 down in the opening fight; 260, 259, 259, 252 and 267 against two jets), so the rounds flown with the autopilot hold for them. The GPU Brain trained to fight stays up and makes both fights uneven (3 of 128 down head-on, 1 of 128 from the beam against jets). Not on the page yet: Keith's call",
         what: "The page's 'bomber flies' box offers seven pilots and every round has flown the first. On practice seeds the fruit fly trained to fight flies the bomber into the ground at 41.4 s, hit or not, and the GPU Brain trained to fight makes the fight uneven.",
         how: "Registered: fifty-six arms at 128 seeds, no engine or page change; which pilots drop the bomber, which keep the fight fair and which fly the autopilot's fight near enough, by rules written first.",
         why: "A bomber that crashes by itself is counted as a win for the fighters, on a page about whether they can bring it down.",

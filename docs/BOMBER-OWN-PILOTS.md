@@ -82,3 +82,46 @@ Each with every pilot the page offers for the bomber: **PD** (the page's own), *
 **What it will not say.** Why the fruit fly trained to fight sinks is not measured, nor whether another height or speed would suit it. Other gunners, sights, pilots of the trainers and numbers of fighters are not flown. It covers scale 2.
 
 **Cost:** 7168 fights of up to 300 s, about ten minutes. The tool will be `tools/ship/bomberOwnPilots.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-own-pilots.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-23 (read once, `node tools/ship/bomberOwnPilots.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. On it the bomber was shot down in 12 of the 56 fights and fell in 6, all six with the fruit fly trained to fight flying it. Thirty-nine sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 7168 fights.** Bombers shot down of 128 (survivors in brackets):
+
+| bomber's pilot | fight | beam | behind | head-on | mixed | down of 512 | rammed | fell | fair? |
+|---|---|---|---|---|---|---|---|---|---|
+| **PD** (the page) | OPEN | 52 (76) | 47 (81) | 36 (92) | 52 (76) | **187** | 0 | 0 | **yes** |
+| | JETS | 64 (64) | 69 (59) | 68 (60) | 59 (69) | **260** | 0 | 0 | **yes** |
+| **HAND** | OPEN | 52 (76) | 47 (81) | 36 (92) | 52 (76) | **187** | 0 | 0 | **yes** |
+| | JETS | 64 (64) | 69 (59) | 67 (61) | 59 (69) | **259** | 0 | 0 | **yes** |
+| **GPUHAND** | OPEN | 52 (76) | 47 (81) | 36 (92) | 52 (76) | **187** | 0 | 0 | **yes** |
+| | JETS | 64 (64) | 69 (59) | 67 (61) | 59 (69) | **259** | 0 | 0 | **yes** |
+| **FLYER** | OPEN | 55 (73) | 53 (75) | 44 (84) | 53 (75) | **205** | 0 | 0 | **yes** |
+| | JETS | 59 (69) | 68 (60) | 65 (63) | 60 (68) | **252** | 0 | 0 | **yes** |
+| **GFLYER** | OPEN | 47 (81) | 50 (78) | 34 (94) | 49 (79) | **180** | 0 | 0 | **yes** |
+| | JETS | 65 (63) | 72 (56) | 65 (62) | 65 (63) | **267** | 1 | 0 | **yes** |
+| **FIGHTER** | OPEN | 0 (27) | 3 (34) | 0 (9) | 3 (12) | 6 | 0 | **424** | no |
+| | JETS | 0 (1) | 20 (90) | 0 (5) | 7 (0) | 27 | 0 | **389** | no |
+| **GFIGHTER** | OPEN | 105 (23) | 93 (35) | 3 (124) | 69 (58) | 270 | 2 | 0 | no |
+| | JETS | 1 (127) | 69 (59) | 76 (50) | 29 (99) | 175 | 2 | 0 | no |
+
+**THE READINGS:**
+1. **THE FRUIT FLY TRAINED TO FIGHT CANNOT FLY THE BOMBER:** 813 of 1024 fall, where 512 were asked. All 813 hit the ground at 41.4 s, and 178 of them without a hit on them. No fight that lasted longer than 39.8 s ended any other way.
+2. **NOBODY ELSE DROPS IT:** none of the other six pilots' 6144.
+3. **FIVE PILOTS KEEP THE FIGHT FAIR.** Closest: GFLYER head-on in OPEN, 34 down where 12 are needed.
+4. **THE GPU BRAIN TRAINED TO FIGHT MAKES IT UNEVEN,** in both fights: trainers bring down 3 of 128 head-on, jets 1 of 128 from the beam.
+5. **FOUR FLY THE AUTOPILOT'S FIGHT, NEAR ENOUGH.** Furthest: FLYER in OPEN, 205 down against 187.
+
+**What it means (per the meaning written first).**
+- **1 is shown:** the page offers a pilot that loses the bomber by itself and counts it as the fighters' win. It should not go on doing so: the page could stop offering it for the bomber, or say what it does in the box. It stays for the trainers.
+- **2, 3 and 5 are shown:** the two on hand weights, the two trained to fly and the PD autopilot can stay as they are. What this line of rounds found with the PD autopilot at the bomber holds for the other four, near enough.
+- **4 is shown:** the GPU Brain trained to fight can fly the bomber and does not leave a fair fight. The page could say so, or stop offering it.
+- No pass a change would rest on is near a limit.
+- Changing the page is Keith's call.
+
+**Also seen (no reading rests on it):**
+- The two pilots on hand weights fly the autopilot's fight against trainers to the tick, 512 of 512 each. Against jets one fight in 512 ends another way.
+- GFIGHTER flies the bomber 28 m off its height. The other pilots' median is 5 m or less.
+
+**Expectations against the outcome:** readings 1 (99), 2 (96), 3 (88), 4 (98) and 5 (92): all shown.
