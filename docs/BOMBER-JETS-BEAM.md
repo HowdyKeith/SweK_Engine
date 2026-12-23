@@ -177,3 +177,13 @@ Bombers shot down of 128 (survivors in brackets):
 - Readings 1 (91), 2 (97), 3 (82), 4 (97), 6 (72), 7 (85), 8 (94) and 9 (86): shown.
 - Reading 5 (70): **not shown.**
 - No arm unflyable (96): held.
+
+## KEITH'S CALL 2026-12-23: "Put it on the page"
+
+**On `bomber.html`, every jet flies both corrections,** `leadTime` 2.0 and the bank trim, whatever its start, as in this round.
+- **Trainers are as they were.** They have their own guide.
+- **The engine's jets are as they were** (`BF.GUIDE_JET_BOMBER_FLOOR`), so every finished round still reproduces.
+
+**The page's two-jet fights are now AIM, GAIM and RAIM,** all fair. The page gate flies AIM from the beam and head-on and RAIM from the mixed start against this round's tool.
+
+**Any other number of jets was not flown with the corrections.** The page sets two, and a person can set one to five.

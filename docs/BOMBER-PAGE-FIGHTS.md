@@ -140,4 +140,4 @@ The jets lose ground, as they did against FLYNET with the longer reach. The trai
 
 **Keith's call, 2026-12-23:** "Keep three trainers". Against the GPU Brain's gunners the fruit fly keeps three trainers, as `bomber.html` already sets, so nothing on the page changed. Three are fair (FLY3G, 146 of 512 down). Four were the evener number (FLY4G, 293) and were not taken; a person can still set four in the page's fighters box, and that fight is fair too.
 
-**Later the same day:** the page's gunners began to watch jets for 1.5 s (`docs/BOMBER-JETS-BEHIND.md`), so JETG is no longer the page's fight. GWATCH there is: 190 of 512 bombers down, fair. The trainers' four fights here are still the page's.
+**Later the same day:** the page's gunners began to watch jets for 1.5 s (`docs/BOMBER-JETS-BEHIND.md`), so JETG is no longer the page's fight. GWATCH there is: 190 of 512 bombers down, fair. (And later still GAIM of `docs/BOMBER-JETS-BEAM.md`, when the jets' aim was corrected: 260 of 512, fair.) The trainers' four fights here are still the page's.

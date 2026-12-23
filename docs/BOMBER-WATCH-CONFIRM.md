@@ -110,3 +110,5 @@ Bombers shot down of 256 (survivors in brackets):
 **The engine's own sights are as they were** (`BF.GUNNERS`), so every finished round still reproduces.
 
 **The page's two-jet fights are now WATCH, GWATCH and RWATCH** of `docs/BOMBER-JETS-BEHIND.md`, all fair. The page gate flies one fight of WATCH and one of RWATCH against that round's tool.
+
+**Later the same day:** the page's jets began to aim in a turn (`docs/BOMBER-JETS-BEAM.md`), so its two-jet fights are that round's AIM, GAIM and RAIM and no longer WATCH, GWATCH and RWATCH. The gunners watch as set here.
