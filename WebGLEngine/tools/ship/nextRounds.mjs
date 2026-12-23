@@ -3358,9 +3358,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fsr4-utqn-switch",
-        blocker: "OPEN",
-        what: "Keith's call, nothing to run: switch the Intel class from U_TQ to U_TQN. Every condition is met: U_TQN is 1.30 % better per scene (section 218), its weights hold to the CPU on the Intel, and with the tile pack its chain is 1.149 and 1.141 x the chain there (section 223).",
-        how: "On Keith's yes, UT_NET_BY_ADAPTER's two Intel entries name UTQN_NET, as section 216's switch did for the 1080; the gates that read the Intel's default net follow.",
+        blocker: "CLOSED",
+        what: "CLOSED, SWITCHED (2026-12-23, Keith's yes): the Intel class runs U_TQN -- UT_NET_BY_ADAPTER's two Intel entries name UTQN_NET, so denoise.html's chain runs it there by default, on the tile pack. ?ut=q still runs U_TQ, which is no class's net now. The conditions: U_TQN is 1.30 % better per scene (section 218), its weights hold to the CPU on the Intel, and with the tile pack its chain is 1.149 and 1.141 x the chain there (section 223). Tested on still scenes only.",
+        how: "Done: the table, the page's note and the rows that read the Intel's default net; the chain gate holds that the page asked nothing runs its class's own net at the rig's size.",
         why: "Section 222 fixed it: H100 holding makes U_TQN ready, and the switch is Keith's.",
     },
     {

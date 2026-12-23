@@ -274,7 +274,7 @@ export const H71_RATIO = 0.25;
  * "platform/vendor/architecture" from node, page keys the browser's ("Windows/..."), as render/denoiseDevice.mjs's tables are.
  */
 export const UTH_BY_ADAPTER = Object.freeze({ "win32/nvidia/pascal": "section 171", "Windows/nvidia/pascal": "section 171",
-    // section 200 (round 90): the Intel class runs a learned temporal upscaler too -- U_TQ, the quarter-size net (UT_NET_BY_ADAPTER says which)
+    // section 200 (round 90): the Intel class runs a learned temporal upscaler too -- a quarter-size net (UT_NET_BY_ADAPTER says which)
     "win32/intel/gen-9": "section 200", "Windows/intel/gen-9": "section 200" });
 export const uthFor = (key, table = UTH_BY_ADAPTER) => !!key && Object.hasOwn(table, key);
 /**
@@ -312,11 +312,14 @@ export function readH90(rep) {
 }
 /** Section 215 (round 97): round 95's committed U_TN (U_TH's shape on the crop-normalised loss), which denoise.html's ?ut=n runs in U_TH's place. */
 export const UTN_NET = "render/upscale-net-r95n.json";
+/** Section 219 (round 99): round 98's committed U_TQN (U_TQ's shape on the crop-normalised loss), which denoise.html's ?ut=qn runs in U_TQ's place. */
+export const UTQN_NET = "render/upscale-net-r98.json";
 /**
- * Which learned temporal upscaler each GPU class's chain runs: U_TQ on the Intel class (sections 196, 198, 200); on the 1080 class U_TN since
+ * Which learned temporal upscaler each GPU class's chain runs: on the Intel class U_TQN since section 223 (H100 held; Keith said yes on
+ * 2026-12-23), U_TQ before it (sections 196, 198, 200); on the 1080 class U_TN since
  * section 216 (H97 held; Keith said yes on 2026-12-20), U_TH before it (sections 171-175). Every key of UTH_BY_ADAPTER has a net here.
  */
-export const UT_NET_BY_ADAPTER = Object.freeze({ "win32/nvidia/pascal": UTN_NET, "Windows/nvidia/pascal": UTN_NET, "win32/intel/gen-9": UTQ_NET, "Windows/intel/gen-9": UTQ_NET });
+export const UT_NET_BY_ADAPTER = Object.freeze({ "win32/nvidia/pascal": UTN_NET, "Windows/nvidia/pascal": UTN_NET, "win32/intel/gen-9": UTQN_NET, "Windows/intel/gen-9": UTQN_NET });
 /** This GPU class's net, from UT_NET_BY_ADAPTER; null for a class with none. */
 export const utNetFor = (key, table = UT_NET_BY_ADAPTER) => (key && Object.hasOwn(table, key) ? table[key] : null);
 /**
@@ -342,8 +345,6 @@ export function h97(runs) {
     if (!runs.length || !runs.every((r) => r.counts && r.ratio !== null && r.parity !== null)) return "no verdict";
     return runs.every((r) => r.parity === true && r.ratio <= H75_RATIO) ? "holds" : "fails";
 }
-/** Section 219 (round 99): round 98's committed U_TQN (U_TQ's shape on the crop-normalised loss), which denoise.html's ?ut=qn runs in U_TQ's place. */
-export const UTQN_NET = "render/upscale-net-r98.json";
 /**
  * SECTION 219's RULE (H99) over a realGpuRun report, off the denoiseUpscaleGPU gate's two section 219 lines (one run): the chain with its history and
  * U_TQN against the chain with its history, and U_TQN's parity on the device, the packed quarter-size input's and the image's worst relative errors

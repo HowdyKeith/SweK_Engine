@@ -220,6 +220,10 @@
 //   round 90's, E9 the section 219 line listing round 90's pack beside tile's sum (a row added first: the listed passes must add up), E10 the
 //   reference chain summed with tile -> 1 red each; E7 the net's chain summed with round 90's pack -> 3; E8 QUARTER_PACK pixel -> 4 here, 1 in
 //   denoiseLearnedUpscaleGPU-selfcheck.
+// THE INTEL ON U_TQN (section 223's outcome, Keith's yes, 2026-12-23): F1 one Intel key left on U_TQ -> 2 red here and 1 in
+//   denoiseLearnedUpscaleGPU-selfcheck, F2 one 1080 key on U_TQN -> 3 and 1, F3 ?ut=q running U_TQN -> 5. F4, the page not asking for its class's
+//   net, is driven with the page's key answered as the 1080's and the rig-size rows on, since SwiftShader has no class -> 3. Under the Intel's key run
+//   the gate alone on a small machine: beside two other browser runs its pilot network passes the ladder's 5 s cap and the first row is red.
 "use strict";
 import fs from "node:fs";
 import crypto from "node:crypto";
@@ -232,7 +236,7 @@ import { COVERAGE_WGSL, FILL_RING_WGSL, FILL_LEFT_WGSL, FILL_LIST_WGSL, FILL_ARG
 import { fillEmitters, fillEmittersBounded, emitterAwareUpscale, GAMMA } from "./denoiseUpscale.mjs";
 import { emitterRadiance, COVERAGE_GRID } from "./denoiseMask.mjs";
 import { makeScene } from "./denoiseScenes.mjs";
-import { readH100 } from "./learnedUpscaleTemporalGPU.mjs";
+import { readH100, utNetFor } from "./learnedUpscaleTemporalGPU.mjs";
 import { gateReport } from "../tools/ship/gateReport.mjs";
 const REPORT = gateReport("render/denoiseUpscaleGPU-selfcheck.mjs");
 
@@ -898,6 +902,9 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
                 rg.ok ? (rg.result?.status || "").slice(0, 200) : rg.reason);
             if (ks) {
                 for (const l of rigLines(K)) say(l);
+                // the page asked nothing runs this GPU class's own net, and none on a class without one
+                ok("!! section 223: at 1920 x 1080, asked nothing, the page's chain ran this GPU class's net from UT_NET_BY_ADAPTER -- none where the class has none",
+                    K.ut === utNetFor(K.pageKey), `${K.ut || "no net"} on ${K.pageKey || "no key"}`);
                 const l222 = packLine(K, "the default"); if (l222) say(l222);   // round 100: where the class's own net is a quarter-size one
             }
             // round 90 (section 199): the rig's size once more with ?ut=q -- U_TQ in the chain on every adapter, the line readH90 reads
@@ -1253,10 +1260,10 @@ console.log("\n6b. SECTION 172: U_TH AFTER THE HISTORY, ON THE DEVICE, AGAINST r
         px <= 65535 && px * py * UG.PACKH_FAST_GROUP >= 960 * 540 * 17 && UG.PACKH_SHARED.length > 500 && UG.PACKH_FAST_WGSL.startsWith(UG.PACKH_SHARED) && UG.PACKH_WGSL.startsWith(UG.PACKH_SHARED) &&
         /xh\[i\] = \(chan\(a, k\) \+ chan\(b, k\) \+ chan\(c, k\) \+ chan\(d, k\)\) \/ 4\.0;/.test(UG.PACKH_FAST_WGSL), `${px} x ${py} groups`);
     // section 200 put the Intel class on, with U_TQ: this row read "off for the Intel" until then; section 216 (Keith's yes, 2026-12-20) gave the
-    // 1080 class U_TN: it read U_TH for the 1080 until then
-    ok("  UTH_BY_ADAPTER: on for the 1080 class (section 171) and, since section 200, the Intel class; off for an unmeasured adapter; UT_NET_BY_ADAPTER names U_TN for the 1080 (section 216) and U_TQ for the Intel, a net for every key; UTH_NET round 72's file",
+    // 1080 class U_TN: it read U_TH for the 1080 until then; section 223 (Keith's yes, 2026-12-23) gave the Intel class U_TQN: it read U_TQ until then
+    ok("  UTH_BY_ADAPTER: on for the 1080 class (section 171) and, since section 200, the Intel class; off for an unmeasured adapter; UT_NET_BY_ADAPTER names U_TN for the 1080 (section 216) and U_TQN for the Intel (section 223), a net for every key; UTH_NET round 72's file",
         TG.uthFor("win32/nvidia/pascal") && TG.uthFor("Windows/nvidia/pascal") && TG.uthFor("win32/intel/gen-9") && TG.uthFor("Windows/intel/gen-9") &&
-        TG.utNetFor("win32/nvidia/pascal") === TG.UTN_NET && TG.utNetFor("Windows/nvidia/pascal") === TG.UTN_NET && TG.utNetFor("win32/intel/gen-9") === TG.UTQ_NET && TG.utNetFor("Windows/intel/gen-9") === TG.UTQ_NET &&
+        TG.utNetFor("win32/nvidia/pascal") === TG.UTN_NET && TG.utNetFor("Windows/nvidia/pascal") === TG.UTN_NET && TG.utNetFor("win32/intel/gen-9") === TG.UTQN_NET && TG.utNetFor("Windows/intel/gen-9") === TG.UTQN_NET &&
         TG.utNetFor("Linux/google/swiftshader") === null && TG.utNetFor(null) === null && Object.keys(TG.UTH_BY_ADAPTER).every((k) => TG.utNetFor(k) !== null) && Object.keys(TG.UT_NET_BY_ADAPTER).length === 4 && !TG.uthFor("Linux/google/swiftshader") && !TG.uthFor(null) &&
         TG.UTH_NET === "render/upscale-net-r72.json" && Object.keys(TG.UTH_BY_ADAPTER).length === 4);
     const dh = fs.readFileSync(path.join(ENG, "denoise.html"), "utf8");
@@ -1269,8 +1276,8 @@ console.log("\n6b. SECTION 172: U_TH AFTER THE HISTORY, ON THE DEVICE, AGAINST r
     const own = fs.readFileSync(fileURLToPath(import.meta.url), "utf8"), asks = (q) => own.split('", 540000, "' + "&ut=" + q + '")').length - 1;
     ok("!! section 221: the pilot asks for U_TH by name (?ut=h), once, and no pilot drive asks for ?ut=1, the GPU class's own net; ?ut=q, ?ut=n and ?ut=qn once each; the page's ?ut=h is U_TH before the class is asked",
         asks("h") === 1 && asks("1") === 0 && ["q", "n", "qn"].every((q) => asks(q) === 1) && dh.indexOf('askUT === "h" ? UTH_NET :') > 0 && dh.indexOf('askUT === "h" ? UTH_NET :') < dh.indexOf("utNetFor(key) || UTH_NET"));
-    ok("!! section 219: ?ut=qn runs UTQN_NET -- round 98's U_TQN -- and this round's code leaves UT_NET_BY_ADAPTER alone: no class names it, the Intel class keeps U_TQ (the switch is Keith's call, after section 220)",
-        TG.UTQN_NET === "render/upscale-net-r98.json" && !Object.values(TG.UT_NET_BY_ADAPTER).includes(TG.UTQN_NET) && TG.utNetFor("win32/intel/gen-9") === TG.UTQ_NET && TG.utNetFor("Windows/intel/gen-9") === TG.UTQ_NET &&
+    ok("!! section 219: ?ut=qn runs UTQN_NET -- round 98's U_TQN -- which since section 223 (Keith's yes, 2026-12-23) is the Intel class's net and no other's (this row held that no class named it until then); U_TQ is no class's net now, and ?ut=q still runs it",
+        TG.UTQN_NET === "render/upscale-net-r98.json" && Object.entries(TG.UT_NET_BY_ADAPTER).filter(([, v]) => v === TG.UTQN_NET).map(([k]) => k).join() === "win32/intel/gen-9,Windows/intel/gen-9" && !Object.values(TG.UT_NET_BY_ADAPTER).includes(TG.UTQ_NET) && TG.UTQ_NET === "render/upscale-net-r87.json" && dh.includes('askUT === "q" ? UTQ_NET :') &&
         !/U_TQ after the history: the unclamped twin/.test(dh) && !/with its history and U_TQ, in all/.test(dh));
     // section 216: on the 1080 the default drive runs U_TN now, so this gate's section 172 and 174 lines -- which readH75 and readH76 read as U_TH's --
     // print U_TH's times only where the drive ran round 72's file. SwiftShader runs U_TH, so no drive here tells them apart: the source is read

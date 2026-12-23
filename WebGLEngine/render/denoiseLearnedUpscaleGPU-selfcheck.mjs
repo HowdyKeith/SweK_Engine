@@ -514,7 +514,7 @@ console.log("\n9. SECTION 200: ROUND 90's VERDICT, RE-DERIVED FROM ITS COMMITTED
     const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i200 = reg.indexOf("## 200."), s200 = reg.slice(i200, reg.indexOf("\n## ", i200 + 1) > 0 ? reg.indexOf("\n## ", i200 + 1) : undefined);
     ok("  section 200 says H90 holds, which runs count and why, P1-P3 held, and that U_TQ goes into the Intel's chain through a net per GPU class -- which UTH_BY_ADAPTER and UT_NET_BY_ADAPTER now carry",
         i200 > 0 && /\*\*The verdict: H90 HOLDS\*\*/.test(s200) && /\*\*P1 HELD:\*\*/.test(s200) && /\*\*P2 HELD:\*\*/.test(s200) && /\*\*P3 HELD:\*\*/.test(s200) && /U_TQ goes into the Intel's chain/.test(s200) && /committed\s+unread/.test(s200) && /added 95-98 ms goes, in the counting runs/.test(s200) &&
-        G.uthFor("win32/intel/gen-9") && G.utNetFor("win32/intel/gen-9") === G.UTQ_NET && G.utNetFor("win32/nvidia/pascal") === G.UTN_NET); // U_TH until section 216
+        G.uthFor("win32/intel/gen-9") && G.utNetFor("win32/intel/gen-9") === G.UTQN_NET && G.utNetFor("win32/nvidia/pascal") === G.UTN_NET); // U_TQ until section 223, U_TH until section 216
 }
 
 console.log("\n10. SECTION 216: ROUND 97's VERDICT, RE-DERIVED FROM ITS COMMITTED REPORTS");
@@ -570,11 +570,10 @@ console.log("\n11. SECTION 220: ROUND 99's VERDICT, RE-DERIVED FROM ITS COMMITTE
         ["a", "b"].every((k) => { const x = P(k); return x.pack > x.layers && x.pack > x.twin && x.pack > x.hold && Math.abs(x.pack + x.layers + x.twin + x.hold - x.adds) < 0.01; }),
         drives.map((x) => `${x.k} ${x.net} ${x.chain.toFixed(0)} ${x.ratio.toFixed(3)}`).join("; "));
     const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i220 = reg.indexOf("\n## 220. ") + 1, s220 = reg.slice(i220, reg.indexOf("\n## ", i220 + 1));
-    ok("  section 220 says H99 fails on cost alone, that no run is added, U_TQ's two readings, P1 and P3 held, P2 and P4 missed, that U_TQN does not go in and the quarter pack is next -- and UT_NET_BY_ADAPTER keeps U_TQ on the Intel",
+    ok("  section 220 says H99 fails on cost alone, that no run is added, U_TQ's two readings, P1 and P3 held, P2 and P4 missed, that U_TQN does not go in and the quarter pack is next (UT_NET_BY_ADAPTER kept U_TQ on the Intel until section 223)",
         i220 > reg.indexOf("\n## 219. ") && i220 < reg.indexOf("\n## 221. ") && /\*\*The verdict: H99 FAILS\*\*/.test(s220) && /so no run is added to change it/.test(s220) && /\| a \| 1\.245 \| \*\*1\.254\*\* \| 134\.066 ms \| 127\.752 ms \| 1\.049 \|/.test(s220) &&
         /\| a \| 6\.917e-7 \| 2\.127e-7 \| 666\.241 ms \| 532\.175 ms \| \*\*1\.252\*\* \(1\.2519\) \|/.test(s220) && /\| b \| 6\.917e-7 \| 2\.127e-7 \| 498\.229 ms \| 407\.234 ms \| \*\*1\.223\*\* \|/.test(s220) &&
-        /\*\*P1 HELD:\*\*/.test(s220) && /\*\*P2 MISSED:\*\*/.test(s220) && /\*\*P3 HELD, by a hair in a:\*\*/.test(s220) && /\*\*P4 MISSED:\*\*/.test(s220) && /\*\*U_TQN does not go in by this round\.\*\*/.test(s220) && /\*\*The cost to cut next is the quarter pack,\*\*/.test(s220) &&
-        G.utNetFor("win32/intel/gen-9") === G.UTQ_NET && G.utNetFor("Windows/intel/gen-9") === G.UTQ_NET);
+        /\*\*P1 HELD:\*\*/.test(s220) && /\*\*P2 MISSED:\*\*/.test(s220) && /\*\*P3 HELD, by a hair in a:\*\*/.test(s220) && /\*\*P4 MISSED:\*\*/.test(s220) && /\*\*U_TQN does not go in by this round\.\*\*/.test(s220) && /\*\*The cost to cut next is the quarter pack,\*\*/.test(s220));
 }
 
 console.log("\n12. SECTION 223: ROUND 100's VERDICT, RE-DERIVED FROM ITS COMMITTED REPORTS");
@@ -597,9 +596,9 @@ console.log("\n12. SECTION 223: ROUND 100's VERDICT, RE-DERIVED FROM ITS COMMITT
         [1.14373, 1.13764, 1.1449, 1.13713].every((v, i) => near(uq[i], v, 1e-5)) && uq.every((x) => x < 1.22) && near(Q.a.qn.withs.tile - Q.a.qn.without, 60.832, 2e-3) && near(Q.b.qn.withs.tile - Q.b.qn.without, 60.252, 2e-3) && near(Q.a.qn.withs.ref - Q.a.qn.without, 86.182, 2e-3) && near(Q.b.qn.withs.ref - Q.b.qn.without, 86.066, 2e-3) &&
         ks.every((k) => R[k].gates.some((x) => (x.measured || []).some((l) => /^section 222: the packs' parity, .*bit for bit packQF's: packQP yes, packQS yes, packQT yes$/.test(l)))));
     const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i223 = reg.indexOf("\n## 223. ") + 1, e223 = reg.indexOf("\n## ", i223 + 1), s223 = reg.slice(i223, e223 < 0 ? undefined : e223), UG = await imp("render/denoiseUpscaleGPU.mjs");
-    ok("  section 223 says H100 holds for tile and gives both runs, that the old pack was inside the limit there too, P1, P2 and P5 held, P3 missed and P4 its range, and that the switch to U_TQN is Keith's -- and tile is the quarter pack in the code",
+    ok("  section 223 says H100 holds for tile and gives both runs, that the old pack was inside the limit there too, P1, P2 and P5 held, P3 missed and P4 its range, and that the switch to U_TQN is Keith's call -- which Keith made on 2026-12-23: UT_NET_BY_ADAPTER names U_TQN for the Intel class -- and tile is the quarter pack in the code",
         i223 > reg.indexOf("\n## 222. ") && /\*\*The verdict: H100 HOLDS\*\* for tile/.test(s223) && /\| a \| 6\.917e-7 \| 2\.127e-7 \| 467\.977 ms \| 407\.145 ms \| \*\*1\.149\*\* \| 1\.212 \|/.test(s223) && /\| b \| 6\.917e-7 \| 2\.127e-7 \| 486\.625 ms \| 426\.373 ms \| \*\*1\.141\*\* \| 1\.202 \|/.test(s223) &&
-        /Neither counting run was a slow one, and in both the old pack would have been within 1\.22 as well/.test(s223) && ["P1 HELD:", "P2 HELD:", "P3 MISSED, low:", "P4 HELD as to the verdict and MISSED the range, low:", "P5 HELD:"].every((t) => s223.includes(`**${t}**`)) && /\*\*The\n  switch is Keith's call\.\*\*/.test(s223) && UG.QUARTER_PACK === "tile");
+        /Neither counting run was a slow one, and in both the old pack would have been within 1\.22 as well/.test(s223) && ["P1 HELD:", "P2 HELD:", "P3 MISSED, low:", "P4 HELD as to the verdict and MISSED the range, low:", "P5 HELD:"].every((t) => s223.includes(`**${t}**`)) && /\*\*The\n  switch is Keith's call\.\*\*/.test(s223) && UG.QUARTER_PACK === "tile" && G.utNetFor("win32/intel/gen-9") === G.UTQN_NET && G.utNetFor("Windows/intel/gen-9") === G.UTQN_NET);
 }
 
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)` +

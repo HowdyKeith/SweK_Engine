@@ -296,11 +296,11 @@ $("chain").onclick = async () => {
         // round 90 (section 199): ?ut=q is not one of the switch's modes, so it is read from the URL before the switch, which would otherwise answer "chain"
         const urlUT = new URLSearchParams(location.search).get("ut"), sw = window.__swekUpscaler, askUT = urlUT === "q" || urlUT === "n" || urlUT === "qn" || urlUT === "h" ? urlUT : sw === "uth" ? "1" : sw === "chain" ? "0" : urlUT, useUT = askUT === "1" || (askUT !== "0" && uthFor(key));   // the shared upscaler switch (ui/upscalerSwitch.mjs), else ?ut=
         // section 199 (round 90): ?ut=q runs round 87's U_TQ, the quarter-size net, in U_TH's place
-        // section 200: the learned upscaler on, the net is this GPU class's (U_TN on the 1080 class since section 216, U_TQ on the Intel's); a class with none, U_TH
+        // section 200: the learned upscaler on, the net is this GPU class's (U_TN on the 1080 class since section 216, U_TQN on the Intel's since section 223, by Keith's yes of 2026-12-23); a class with none, U_TH
         // section 215 (round 97): ?ut=n runs round 95's U_TN, U_TH's shape on the crop-normalised loss, in U_TH's place -- read from the URL as ?ut=q is
         // section 219 (round 99): ?ut=qn runs round 98's U_TQN, U_TQ's shape on the crop-normalised loss, in U_TQ's place -- read from the URL as they are
         // section 221: ?ut=h runs round 72's U_TH whatever the GPU class -- ?ut=1 is the learned upscaler on, with the class's own net
-        // section 216 (Keith's yes, 2026-12-20): the 1080 class's net is U_TN, so a label names the net that runs, not the ?ut= asked for
+        // section 216 (Keith's yes, 2026-12-20): a class's own net need not be the ?ut= it was built under, so a label names the net that runs, not the ?ut= asked for
         const utNet = askUT === "q" ? UTQ_NET : askUT === "n" ? UTN_NET : askUT === "qn" ? UTQN_NET : askUT === "h" ? UTH_NET : utNetFor(key) || UTH_NET, useAny = useUT || askUT === "q" || askUT === "n" || askUT === "qn" || askUT === "h";
         const utLabel = utNet === UTQ_NET ? "U_TQ" : utNet === UTQN_NET ? "U_TQN" : utNet === UTN_NET ? "U_TN" : "U_TH";
         let ut = null;
