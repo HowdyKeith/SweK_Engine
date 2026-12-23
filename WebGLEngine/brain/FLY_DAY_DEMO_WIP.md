@@ -4819,3 +4819,109 @@ REPORTED:
 - **The release's labels:** whether the cells it calls JO-B are the ones a song drives (section 23 asks where JO-A's synapses go).
 - **Turning toward the singer, and the wedge:** 12c.
 - **The ear's GF wired into the takeoff:** decided after this read.
+
+## 23. STAGE 12a′ REGISTRATION: where JO-A's synapses go (2026-12-23, written after section 22 and before any code for it; nothing of the JO cells' outputs beyond 21.11's has been read; Keith: "then check where JO-A's synapses go")
+
+**What this is.** A follow-up of 12a, not a stage of the day. 21.11 left three readings of ESCAPE's reversal, which its read could not tell apart:
+1. the male's ear is wired unlike the female's;
+2. the release's JO-A and JO-B are not Kim's A and B cell for cell;
+3. JO-A is under-built or under-typed in the release.
+
+12a's circuit holds only 21.2's cells. In it, JO-A gives the relay 18 synapses, AMMC-A1 6 and the GF 3, from 50 cells. Where the rest of JO-A's synapses go, if there is a rest, is not known.
+
+**The question.** Every output synapse of every JO cell, to any body in the release: how many does JO-A make a cell, against JO-B and the other subgroups, and onto what?
+- **Reading 3** says JO-A makes few.
+- **Readings 1 and 2** say it makes them elsewhere. The targets would say where, but not which of the two is right.
+
+### 23.1 What was read or seen before this registration (said first)
+
+- **12a's read (21.11), whole.** Of JO-A's outputs, it showed only those onto 21.2's cells outside JO:
+  - the relay 18, from 9 of the 50 cells;
+  - the GF 3, from 2;
+  - AMMC-A1 6;
+  - JO-B 0 (NO-AB).
+- **The circuit file also holds every edge among the JO cells.** JO-A onto JO-A and onto the other subgroups is in it, but the reader printed none of it, and I have not read it.
+- **The transmitters** (21.11): of JO-A's 50 cells, 26 are predicted acetylcholine, 18 have none and 6 unclear. JO-B: 75, 6 and 7, of 88. The other JO: 500 and 34 none, of 534.
+- **`giant-fiber-input-signs.json`:** FETCH checked each JO type's synapses onto each DNp01 against it (21.11, check 13). Only "34 JO types" was printed, so no type's count onto the GF has been seen.
+- **The three tables** are in scratch as 12a's fetch left them, checked then against PROVENANCE.md's sha256. Nothing has been read from the weights table since 12a's extract.
+- **No code for this exists.**
+
+### 23.2 Fixed choices
+
+**The fetch** (new, recorded in PROVENANCE.md as 12a's was):
+- **the tables:** 12a's three (21.2), by file name and sha256;
+- **the cells:** every body whose type begins "JO-": 21.1's 672, with each one's type, rootSide, statusLabel and predicted transmitter;
+- **the edges:** every row of the weights table whose presynaptic body is one of them, onto any body, with its weight;
+- **the targets:** each target body's type (none if untyped), instance, somaSide and rootSide, from the annotations;
+- **the tool:** a new `tools/maleCnsJoOutExtract.py`, after `tools/maleCnsEarExtract.py` (left as it is). It downloads nothing, stops when a body is in the annotations twice, and prints counts, no weight;
+- **the output:** `vendor/male-cns/jo-outputs.json`. It runs twice, and the two must give the same bytes but for `fetchedAt`. It is committed unread with its record, `brain/flyDay-stage12a-jo.fetch.json`.
+
+**The groups.**
+- JO-A is the types beginning "JO-A", JO-B those beginning "JO-B", and the other JO every other type beginning "JO-" (21.2).
+- A target is **JO** if its type begins "JO-". It is **the circuit** if it is one of 12a's circuit cells that is not JO. Otherwise it is **elsewhere**.
+- A JO cell's side is its rootSide. A target's side is its somaSide, or its rootSide if it has none.
+
+**The counts.** A group's output is the sum of its cells' edge weights onto every target. Per cell divides by the group's number of cells: 50, 88 and 534, counting every cell, whether or not it has an edge. Comparisons are by cross-multiplied whole numbers, as in 21.7.
+
+### 23.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **FETCH** (integrity) | The three tables' names and sha256 against PROVENANCE.md's, and all 25,568,639 rows read. The extract run twice and equal but for `fetchedAt`, and the committed file is the extract. The record is this section's. The JO cells are the circuit's 672 JO cells: the same bodies, types and sides. Every edge from a JO cell onto a circuit cell is the circuit's, with its weight, and every circuit edge from a JO cell is here | All hold, or nothing is read |
+| FEW | Per cell, JO-A's output against JO-B's | Predicted: JO-A's is at most half of JO-B's |
+| NT-FEW | Per cell, the output of JO-A's cells with no predicted transmitter, against those predicted acetylcholine | Predicted: at most half |
+| TYPED | Per cell, JO-A-unclear's output (24 cells) against the typed JO-A cells' (26) | Predicted: at most half |
+| TOP-JO | JO-A's output onto JO targets, as a share of its whole output | Predicted: the largest of the three classes (JO, the circuit, elsewhere) |
+| B-TYPE | JO-B's synapses onto the GF (both DNp01s), by JO-B type | Predicted: one type gives at least half |
+| reported | see below | - |
+
+**Reported, not rows:**
+- every JO group's output per cell, pooled and by side, and each JO type's;
+- the share of each group's cells that have no output edge at all;
+- JO-A's 20 largest target types, with synapses, cells reached and share, and JO-B's beside them;
+- each group's output by class (JO, the circuit, elsewhere), and JO-A's onto JO by subgroup;
+- JO-B's synapses onto each GF by JO-B type, and JO-A's by JO-A type;
+- each JO-A type's output per cell, and by transmitter (acetylcholine, none, unclear).
+
+**What the read can say** (rules fixed now; inferences, not verdicts):
+- **Reading 3 gains** if FEW holds: JO-A makes few synapses a cell, so it makes few onto the GF too. **It loses** if FEW misses.
+- **If FEW misses,** JO-A makes its synapses, and the targets say where. Readings 1 and 2 gain, and this read cannot tell them apart.
+- **NT-FEW holding** would tie the missing transmitter predictions to missing synapses. Under-built cells make no presynapses to predict from (an inference).
+- **B-TYPE holding** would put most of JO-B's input to the GF in one type, which could be cells that Kim would call JO-A. It is a hint toward reading 2, not a test of it.
+- There is no verdict and no claim.
+
+### 23.4 Forecasts (written now, before any code for this)
+
+| row | forecast | why |
+|---|---|---|
+| FETCH | 95% | 12a's route on 12a's tables, with one change: the edges taken by their source alone. The cross-check is strict |
+| FEW | 65% | JO-A gives the relay, AMMC-A1 and the GF 27 synapses in all (0.54 a cell), and 36% of its cells have no predicted transmitter, against 7% of JO-B's. But JO-A may make its synapses onto other JO or elsewhere |
+| NT-FEW | 80% | A transmitter is predicted from a cell's presynapses. A cell with none predicted should have few |
+| TYPED | 65% | A cell left unclear is likely the less complete one. But 24 of JO-A's 50 are unclear, too many to be strays |
+| TOP-JO | 50% | JO axons run together in the antennal nerve and the AMMC. But NO-AB found no synapse between JO-A and JO-B |
+| B-TYPE | 40% | JO-B has eight types, and 24 of its 88 cells reach the GF (21.11) |
+
+**The Brier score:** over FETCH and the five rows (6 terms). If FETCH misses, nothing is read, and the score is FETCH's alone.
+
+### 23.5 The build (after this commit), the fetch, the read, the cost
+
+- **New:**
+  - `tools/maleCnsJoOutExtract.py`: the extract (23.2);
+  - `brain/flyJoOut.mjs`: the constants, the groups and classes, FETCH (with the cross-check against `ear-circuit.json`), the rows, the report and the Brier score;
+  - `tools/flyJoOutFetch.mjs`: it hashes the tables and stops unless all three are PROVENANCE.md's, runs the extract twice, compares the runs, copies the file and writes the record;
+  - `tools/flyDayStage12aJoAgg.mjs <outputs> <record>`: the one reader, committed before the fetch;
+  - `tools/ship/flyJoOut-selfcheck.mjs`: the pure gate, on made-up tables that pyarrow writes, never the release's. It also checks this section's words;
+  - `tools/flyJoOutSweep.mjs`: its mutation sweep.
+- **Then the fetch,** from the tables in scratch, checked by sha256. The file, its record and the PROVENANCE.md entry are committed unread.
+- **Then the read:** `node tools/flyDayStage12aJoAgg.mjs vendor/male-cns/jo-outputs.json brain/flyDay-stage12a-jo.fetch.json`, once, as 23.8.
+- **Cost:** nothing downloaded. A few minutes an extract (the 25 million rows). The file should be at most a few megabytes. The sweep under an hour.
+- **The note's gates** gain this one.
+
+### 23.6 NOT CHECKED (planned)
+
+- **Which of readings 1 and 2 is right.** Outputs alone cannot say. It would take the cells' shapes (the AMMC zones that Kim's names come from) or recordings.
+- **JO-A's inputs.**
+- **The weak synapses** that the significant-only table drops.
+- **Electrical synapses.**
+- **What the targets do.** Their types are reported by name only.
+- **Whether the right side is under-built** (21.11's left-heavy counts): reported by side, not weighed.
