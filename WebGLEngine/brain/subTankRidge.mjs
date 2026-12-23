@@ -11,7 +11,7 @@ export const RIDGE = Object.freeze({ base: 50, sigma: 22, midLo: 0.44, midHi: 0.
 export const GOAL_RULE = Object.freeze({ within: 40, altitude: 3 }), GOAL_FLOOR = 3, LOOK = 40, OLD_LOOK = 20;
 /** What the page offers: the floor as each choice asks the tank for it (render/subAquariumSim.mjs setRidge); null is the flat floor. */
 export const CHOICES = Object.freeze({ "": null, ahead: Object.freeze({ look: LOOK, ice: false }), old: Object.freeze({ look: OLD_LOOK, ice: false }),
-    round: Object.freeze({ look: LOOK, ice: false, pass: true, round: true }), over: Object.freeze({ look: LOOK, ice: false, pass: true, round: false }) });
+    over: Object.freeze({ look: LOOK, ice: false, pass: true, round: false }), round: Object.freeze({ look: LOOK, ice: false, pass: true, round: true }) });   // over first: FOLLOW-UP 47's read
 const mulberry = (a) => () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 // FOLLOW-UP 47: A PASS through the ridge, and the plan told of it. The gap is flat-bottomed, `w` its half width; its middle is the place on the ridge's line the sea leaves most open. ROUND is what the plan reads: the floor every `step` m on lines `line` m apart, as capsules of radius line / 2.

@@ -3708,3 +3708,21 @@ DEV, 6 tanks an arm, w = 38 m: aground `over` 3, `round` 3; arrivals 115 and 95;
 Seen on DEV and said before the set is flown: with goals kept away from the ridge `over` loses 3 boats in six tanks, where FOLLOW-UP 46's goals anywhere lost 6 in six, and `round` arrived less often. R1, R3 and R6 now look wrong. They stand as registered.
 
 DEV again at w = 50 m: aground `over` 2, `round` 3; arrivals 116 and 106; contacts 54 and 49; 1486 of 7228 plans (21 percent) without a way through, still a hair over the bar. One amendment was allowed and it is spent: the set is flown as it stands.
+
+### FOLLOW-UP 47, THE READ (2026-12-23, held47, flown once, committed unread as e85da7ce5, read once)
+
+| arm | aground | arrivals | contacts with obstacles | contacts between subs | plans with no way round |
+|---|---|---|---|---|---|
+| over | 45 | 903 | 395 | 3 | 0 of 57862 |
+| round | 27 | 771 | 446 | 3 | 12733 of 57784 (22 percent) |
+
+* **GOING ROUND SAVES BOATS: NO.** 27 is more than half of 45, and it is fewer in 13 tanks and more in 7 (p 0.26). The total leans its way; the rule written before does not give it.
+* **IT KEEPS ITS ARRIVALS: NO.** 771 of 903, 0.85.
+* **THE PASS CROWDS: NO.** 3 contacts between subs in either arm.
+* **On the page**: both plans are offered and `over` stands first.
+
+**Forecasts**: R1 missed (75 percent), R2 missed (45), R3 missed (60), R4 missed (45), R5 missed (55: `round` hits MORE obstacles, more in 27 tanks and fewer in 13, p 0.038), R6 held (70). One of six.
+
+**Looked at afterwards, not registered, so a hint and no result.** Arrivals are fewer in 37 tanks and more in 7, and about as much fewer in the quarter of the tanks with the fewest closed plans (0.82) as in the quarter with the most (0.86). So it is probably not the plans that found no way that cost the arrivals; the way through the pass is longer and narrower, and it runs among the obstacles.
+
+**What it answers.** The backlog asked which is cheaper, going over or going round. Here, with one pass of 100 m and this autopilot, over: it delivers more and hits less, and what going round may save on the ridge is not shown. It does not say that a wider pass, two passes, or a pilot that holds its depth better would come out the same.

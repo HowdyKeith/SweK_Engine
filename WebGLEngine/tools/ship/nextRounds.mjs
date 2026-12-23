@@ -562,7 +562,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-ridge-in-the-plan",
-        blocker: "OPEN -- better after nav-floor-arm-timeouts says what the timeouts are.",
+        blocker: "CLOSED",
+        closed: "2026-12-23 -- built in the Sub Aquarium's sea with a ridge cut by one pass of 100 m, flown over 48 tanks a plan (brain/SUB_FIELD_NAV_WIP.md, FOLLOW-UP 47). Going round lost 27 boats on the floor against 45, but fewer in 13 tanks and more in 7 (p 0.26), delivered 0.85 as much and hit more obstacles (446 against 395). So over is cheaper here and stays first; both plans are on the page.",
+        was: "OPEN -- better after nav-floor-arm-timeouts says what the timeouts are.",
         what: "In FOLLOW-UP 34 the plan is a plan view: a ridge is never planned round, only flown over by the depth clamp, though the ridge there is finite across the route (half width 50 to 90 m) and a vessel could go round.",
         how: "A fourth arm that adds the ridge's footprint (where the floor is shallower than the vessel's depth plus the hull and a margin) to the plan's shapes, on the same seeds and the same two conditions, against any+floor; the paired test beside the totals, and the path ratio.",
         why: "Going over a ridge asks for a shallow depth the hull may not be able to hold; going round costs path. Which is cheaper is the question the clamp cannot answer.",
