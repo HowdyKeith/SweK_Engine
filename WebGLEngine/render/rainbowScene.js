@@ -2,7 +2,7 @@
 //
 // The sky and the bow are drawn by render/skyRenderer.js, the same shader the game runs; this file adds only the camera, the hills in front of it and the falling rain. The optics are render/rainbow.mjs.
 import { SkyRenderer } from "./skyRenderer.js";
-import { bowTable, bowGain } from "./rainbow.mjs";
+import { bowTableSteps, bowGain } from "./rainbow.mjs";
 
 const RAD = Math.PI / 180;
 /** The view's matrix, column by column: looking along compass angle `yaw` and up by `pitch` (radians) from the origin. */
@@ -66,12 +66,20 @@ export function makeScene(gl) {
 /** THE GAME'S SWITCH (weather.rainbow() in the console). While it is on and it rains, a bow stands opposite the sun; the table is worked out once, the first time it is needed. */
 export const RAIN_OF = Object.freeze({ rain: 5, storm: 25 });                               // mm per hour
 export const gameRainbow = {
-    on: false, tables: {},
+    on: true, tables: {}, work: {}, last: Infinity,
     set(on) { this.on = !!on; return this.on ? "rainbow on: it shows while it rains, opposite a sun lower than about 42 degrees" : "rainbow off"; },
-    frame(sky, weather) {
+    /** The table for a rate, or null while it is still being worked out: a tenth of the time since the last frame, at least 2 ms and at most 20, so the first rain does not stop the game and the wait is about two seconds on a fast machine and a slow one. */
+    table(rate, now) {
+        if (this.tables[rate]) return this.tables[rate];
+        const w = this.work[rate] ||= bowTableSteps({ rate, cells: 512, waves: 24, bands: 24 }), start = now(), end = start + Math.max(2, Math.min(20, (start - this.last) / 10)); this.last = start;
+        do { const r = w.next(); if (r.done) { delete this.work[rate]; return this.tables[rate] = r.value; } } while (now() < end);
+        return null;
+    },
+    frame(sky, weather, now = () => performance.now()) {
         const rate = this.on ? RAIN_OF[weather.state] : 0;
         if (!rate || weather.sunDir[1] <= 0) { if (sky.bowGain) sky.setBow(null); return 0; }
-        const table = this.tables[rate] ||= bowTable({ rate, cells: 512, waves: 24, bands: 24 }), gain = bowGain({ rate, metres: 1000, sunDir: weather.sunDir, horizon: weather.horizonColor, zenith: weather.zenithColor });
+        const table = this.table(rate, now); if (!table) { if (sky.bowGain) sky.setBow(null); return 0; }
+        const gain = bowGain({ rate, metres: 1000, sunDir: weather.sunDir, horizon: weather.horizonColor, zenith: weather.zenithColor });
         sky.setBow(table, gain); return gain;
     },
 };
