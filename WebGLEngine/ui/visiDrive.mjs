@@ -55,6 +55,7 @@ export function createVisiDrive(visi) {
         move(name) {
             if (name === "idle") { talking = false; replyUntil = null; ai = null; visi.idle(); visi.feel(null); return; }
             if (!Object.prototype.hasOwnProperty.call(MOVE_FEELINGS, name)) return;
+            if (ai && name !== "error") return;   // the SVG robot's moves come at random; the AI's own feeling outranks them
             look(MOVE_FEELINGS[name]);
             if (name === "nod") visi.accent("soft-nod");
         },

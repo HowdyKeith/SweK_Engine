@@ -394,6 +394,32 @@ window.addEventListener("message", (e) => {
   if ((d.type === "emote" || d.type === "announce") && (d.mood || d.gestures)) api.emote(d.mood, d.gestures);
 });
 
+// 2026-12-23 -- ui/avatarSwitch.js's relay into the avatar panel: the AI's thinking and the feeling it named, a voice starting and
+// stopping, and the error move. The feeling is a face on the rig's own channels; a live camera face is left in charge.
+Promise.all([import("/ui/aiFeeling.mjs"), import("/ui/avatarFeelings.mjs")]).then(([{ cleanSignal }, { createFeelingHold, HEAD_FACES }]) => {
+  const feel = createFeelingHold(); let shown = null;
+  const show = () => {
+    const f = feel.at(performance.now());
+    if (f === shown || (state.channels && state.channelSource === "face")) return;
+    shown = f; document.body.dataset.feeling = f || "neutral";
+    api.channels(HEAD_FACES[f] || null);
+  };
+  window.addEventListener("message", (e) => {
+    const d = e.data; if (e.origin !== location.origin || !d || typeof d !== "object") return;
+    const now = performance.now();
+    if (d.type === "swek:talking") { if (d.on) api.talk(600); else api.stopTalk(); feel.talking(!!d.on, now); }
+    else if (d.type === "swek:move" && d.move === "error") { feel.error(now); api.gesture("shake"); }
+    else if (d.type === "swek:ai") {
+      const sig = cleanSignal(d); if (!sig) return;
+      feel.ai(sig, now);
+      if (sig.activity === "thinking") api.look(0.5, 0.6); else if (sig.activity) api.autoLook(true);   // looks away to think
+    }
+    show();
+  });
+  setInterval(show, 100);
+  document.body.dataset.ai = "ready";
+}).catch((e) => console.warn("[thead] the AI's feelings are unavailable:", e && e.message));
+
 // v1963 — subscribe to the engine's avatar event stream so the head expresses whatever the avatar does
 // (mood + gestures), head-parts only. Best-effort: if the stream isn't there, the head still works solo.
 try {

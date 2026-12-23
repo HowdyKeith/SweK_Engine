@@ -63,7 +63,7 @@ export async function askAi(prompt, { provider = "gemini", model, fetch: f = glo
     const r = out && out.ok ? readReply(out.text) : null;
     if (!r || !r.text) {
         emit("swek:ai", { activity: "idle", feeling: null });
-        emit("swek:move", { move: "error" });
+        emit("swek:move", { move: "error", from: "ai" });
         return { ok: false, error: explain(out && out.error, provider) };
     }
     emit("swek:ai", { activity: "idle", feeling: r.feeling });

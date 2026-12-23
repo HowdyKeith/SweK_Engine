@@ -33,6 +33,7 @@
 
 import { describeWebGPU } from "./webgpuProbe.mjs";
 import { cleanSignal } from "./aiFeeling.mjs";
+import { ROBOT_MOVES } from "./avatarFeelings.mjs";
 
 export const MODES = [
     { id: "svg", label: "\ud83e\udd16", title: "SweK robot (SVG) — cheap, always available, turns red on errors", kind: "svg" },
@@ -233,14 +234,14 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
     note.style.cssText = "position:absolute;left:0;right:0;bottom:0;z-index:4;font:10px ui-monospace,monospace;" +
         "color:#ff9a9a;background:#0c1410dd;padding:2px 4px;border-radius:4px;display:none;text-align:center;";
 
-    let current = null, surface = null;
+    let current = null, surface = null, svgBot = null;   // svgBot: the SVG robot while it is the one mounted
 
     /** Tear down whatever is mounted. An iframe left in the DOM keeps rendering, so it is REMOVED, not hidden. */
     function teardown() {
         if (!surface) return;
         if (surface.tagName === "IFRAME") { try { surface.src = "about:blank"; } catch {} }
         surface.remove();
-        surface = null;
+        surface = null; svgBot = null;
     }
 
     function build(mode) {
@@ -249,7 +250,7 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
             const bot = makeSvg ? makeSvg({ width, height }) : null;
             surface = (bot && bot.el) || document.createElement("span");
             host.appendChild(surface);
-            window._swekRobot = bot || null;
+            window._swekRobot = svgBot = bot || null;
             return;
         }
         const f = document.createElement("iframe");
@@ -296,12 +297,15 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
         window.addEventListener("swek:move", (e) => {
             const mv = (e && e.detail && e.detail.move) || "";
             if (MOVE_NAMES.includes(mv)) relay({ type: "swek:move", move: mv });
+            // the SVG robot SENDS these, so it only answers the AI's own error: answering its own would never end
+            if (svgBot && mv === "error" && e.detail.from === "ai" && svgBot.flashError) svgBot.flashError();
         });
         // the spoken ticker drives the jaw the same way it drives the SVG robot's setTalking()
         window.addEventListener("swek:talking", (e) => relay({ type: "swek:talking", on: !!(e && e.detail && e.detail.on) }));
         // 2026-12-23 -- what the AI is doing and the feeling it named for its reply (ui/aiFeeling.mjs). The same rule as the
         // moves: words from two closed lists, never the reply's text. A surface that does not know the type ignores it.
-        window.addEventListener("swek:ai", (e) => { const s = cleanSignal(e && e.detail); if (s) relay({ type: "swek:ai", activity: s.activity, feeling: s.feeling }); });
+        window.addEventListener("swek:ai", (e) => { const s = cleanSignal(e && e.detail); if (s) relay({ type: "swek:ai", activity: s.activity, feeling: s.feeling });
+            const mv = s && s.feeling && ROBOT_MOVES[s.feeling]; if (mv && svgBot && svgBot.play) svgBot.play(mv); });
     } catch (e) {}
 
     async function set(id, { announce = true } = {}) {
