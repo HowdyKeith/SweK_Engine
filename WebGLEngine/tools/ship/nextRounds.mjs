@@ -4267,6 +4267,13 @@ export const NEXT_ROUNDS = [
         why: "Sides helped and no one knows why; receptive fields are the next fact of the eye the data holds.",
     },
     {
+        id: "fly-gain-hard-lives",
+        blocker: "TAKEN 2026-12-23 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_GAIN_HARD_LIVES_WIP.md (the 48 flies on two fresh mixed sets of 1,200 lives in a scene whose gusts have a stream of their own; each life sorted hard or easy by OWN homes flown in other gusts than the ones measured in; Q1 the full correction's gain on hard lives against easy, Q2 on the easy ones alone, Q3 as Q1 for the correction laid only on the way home)",
+        what: "The even-cut round took back this series' most repeated finding (the correction helps the lives the fly homes badly on and costs the ones it homes well on) because the lives were sorted by homes that stood in the difference. Is any of it so when a life's hardness is read from flights in other gusts?",
+        how: "Register first: a scene that keeps a life's landmarks and goals and redraws only its gusts, one flight to sort by and three to measure with, no gust shared between the two.",
+        why: "Whether a rule that lays the correction on some lives and not others has anything to work with.",
+    },
+    {
         id: "fly-gain-even-cut",
         blocker: "DONE -- read 2026-12-23 (brain/FLY_GAIN_EVEN_CUT_WIP.md sections 7 and 8, results 65ceb1b24): CUT EVENLY, THE TWO PARTS OF THE CORRECTION CANNOT BE TOLD APART FROM THE WHOLE (K9 t -0.42, K10 t -0.38), CUT EVENLY, THE CORRECTION CANNOT BE TOLD TO HELP EITHER HALF MORE (t 0.13, -0.23), and CUT ON THE FLY'S OWN HOMES, THE OVERLAP COMES AGAIN (t 4.71, 2.81): the overlap round's word is WITHDRAWN, and fifteen earlier notes now say what their halves can bear; the run was stopped twice and resumed -- was TAKEN 2026-12-23 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_GAIN_EVEN_CUT_WIP.md (the overlap round's 48 flies four ways on fresh K9 = mixedLives(850000000) and K10 = mixedLives(860000000); Q1 the overlap with the lives cut on the mean of all four ways, Q2 whom the correction helps with the lives cut on the mean of OWN and BEFORE, Q3 the overlap round's own cut over again)",
         what: "The overlap round cut its lives on their OWN homes, and OWN is also in what it measured. On its own committed lives an even cut takes the overlap away (+0.0005, -0.0014), and the series' finding that the correction helps the poorly homed lives and costs the well homed turns round when the lives are cut on the corrected tally's homes instead.",
