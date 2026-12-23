@@ -1255,3 +1255,43 @@ Every flight is drawn once through both eyes and read by CALM, LATE and SURE on 
 * **A16 was seen on a practice seed** (7) while its code was tried: NET 0.082 grey levels apart on average and 2.4 at most, PERCH LOOM 0.138 and 1.4. It is a check of the drawing rather than a forecast from here on.
 * `netScene` (section 11's) takes a way for the predator to come from (`az`); without one it is what it was.
 * Nothing of the registered seeds has been flown. The gate holds the code, 46 sabotages red.
+
+### 15.6 RESULT (one run, 2026-12-23, `brain/fly_both.json`, committed unread at 75ab34cba)
+
+286 of 286 flights, 73 minutes. **15 of 16 held.** Counts are CALM, LATE, SURE.
+
+| id | result | CALM, LATE, SURE |
+|---|---|---|
+| A1 | **HELD** | level in the shade, the right eye, in time: 15, 18, **20** of 20 |
+| A2 | **HELD** | the same: SURE sees 5 more than CALM |
+| A3 | **HELD** | from the left in the shade, the left eye, in time: 20, 20, **20** of 20 |
+| A4 | **HELD** | in the shade at 10 m/s, in time: 6, 9, **9** of 10 |
+| A5 | **HELD** | nothing comes, with the shade, false: 3, 4, **2** of 40 |
+| A6 | **HELD** | nothing comes, false: 0, 1, **0** of 30 |
+| A7 | **MISSED** | leaving or gone over water, false: 4, 9, **7** of 20 |
+| A8 | **HELD** | passing, or leaving or gone 60 up, false: 2, 2, **2** of 50 |
+| A9 | **HELD** | from 45 and 75 up, in time: 20, 20, **20** of 20 |
+| A10 | **HELD** | from 90 up, in time: 10, 10, **10** of 10 |
+| A11 | **HELD** | from every way but straight behind, in time: 31, 33, **33** of 33 |
+| A12 | **HELD** | straight behind: no spike, 3 of 3 |
+| A13 | **HELD** | at the perched fly, 30 and 60 cm/s, in time: 20, 20, **20** of 20 |
+| A14 | **HELD** | a pale one in rain, in time: 10, 10, **10** of 10 |
+| A15 | **HELD** | 106 pairs: SURE's first spike 0.2 frames after CALM's on average, 2 at most |
+| A16 | **HELD** | NET 0.088 grey levels apart on average and 2.7 at most, PERCH LOOM 0.130 and 1.6 |
+
+**What it means.** The shade's misses are gone, and the cause was the one 15.1 gives: letting the level lag 50 ms behind takes the right eye from 15 to 18 of 20 by itself, and the five flights in which CALM never spiked all end in a spike. What LATE still gets wrong are two spikes at a predator 4 degrees wide (seeds 894 and 900), each of one lone cell, which SURE does not count. The left eye sees what comes from its side, and with both eyes the fly flees from all round but for straight behind, where neither looks.
+
+**What it costs, A7.** I forecast fewer false alarms for a predator leaving or gone over water and got more: 7 of 20 against CALM's 4. On practice it was 3 against 5 of 10, on which SURE's two numbers had been chosen; that is what the warning in 15.2 was about. All of the extra ones are VANISH (5 of 10 against 2), all in the right eye, 6 to 23 frames after the predator is gone. The likely reason, not tested: the ripples it hid come back into view, that signal grows for some frames, and it now gets past the level as a predator's does. LATE alone would be worse (9).
+
+**Seen in the record, not forecast:**
+* From straight overhead the left eye is first in 10 of 10, with the predator 56 degrees wide against 70 for the right one: 20 ms sooner, as in the one practice dive.
+* The left eye never missed in the shade, by CALM either, though the shade stirs it much as it does the right one (on practice its level was the higher of the two in 5 of 12 flights). What differs is that a predator from the right comes at the fly out of the birch's own direction and one from the left out of the open; whether that is why has not been tested. So A3 says that the left eye works, not that SURE mends anything there.
+* In the shade SURE comes later than LATE: the predator is 36 degrees wide at the first spike against 30, as the lone cell that sees it first has to be sure.
+* Spikes before frame 50, which do not count: SURE in 3 of 20 SHADE (and of SHADE LEFT, the same seeds), 2 of 10 SHADE GUSTY, 2 of 10 NET, 20 of 30 PERCH and 12 of 20 of the predators at the perched fly; CALM in 2, 1, 1, 17 and 12. The fly still startles when it is put before moving leaves with an eye used to nothing.
+* The one flight SURE misses is in the shade at 10 m/s (seed 888). CALM misses it too; LATE sees it, with the predator 24 degrees wide, by lone cells that SURE does not count.
+
+**Added while the flights were in the air:** `pageEyes`, three lines of `brain/flyBothEyes.mjs` that hand these eyes to the page. Nothing the flights use was touched, and the gate flies three of them again with the file as it is now and gets the same lines.
+
+**What was done with it.** A1, A5, A6, A9 and A13 hold, so SURE takes CALM's place on the page. A3, A5, A6 and A10 hold, so the page's fly has its left eye, 93 cells and the Giant Fiber of that side, and a predator can be sent from the left. The page says what leaving costs. Two eyes make the page's step about 5% longer on this machine's software card (1.24 s against 1.18 s; two runs of 12 steps each, and the runs differ among themselves by as much, so roughly); on a real card it has not been measured.
+
+**What this does not say.** Nothing about a real fly's habituation: the rule and its numbers are this repo's. LC4, the other large input of the Giant Fiber, and the crossing cells (PVLP151) are not modelled; nothing here says how a fly picks which way to jump. The left eye is the right one's mirror, not a measured left eye; only its LPLC2 cells are measured. (The fly chat's flies have a mirrored left eye too, since their stage 9, on the flat screen and the shorter eye.) One predator size, one tree, and a birch that always stands to the right.

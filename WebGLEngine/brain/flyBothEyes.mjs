@@ -9,6 +9,7 @@ import * as B from "./flyEyeToFrame.mjs";
 import * as F from "./flyEyeView.mjs";
 import * as W from "./flyWide.mjs";
 import { evenJobs, measuredCells, makeEvenScreen, BROAD, EVEN_RUNS } from "./flyEven.mjs";
+import { pageEye } from "./flyTallEye.mjs";
 import { netScene } from "./flyTreeShade.mjs";
 import { createArmModel, createLevel, paleValues, RULES, CALM_RUNS } from "./flyCalm.mjs";
 import { stormValues, STORMS } from "./flyStorm.mjs";
@@ -41,6 +42,8 @@ export const mirroredCells = (cal) => measuredCells({ cells: ((cal && cal.cells)
 export function eyeScreens(eye, cal) {
     const one = (cells, off) => { const s = makeEvenScreen(eye, cells, BROAD.degPerPixel); return { ...s, map: { ...s.map, n: 2 * eye.n, idx: s.map.idx.map((c) => (c < 0 ? -1 : c + off)) } }; }; return { RIGHT: one(measuredCells(cal), 0), LEFT: one(mirroredCells(cal), eye.n) };
 }
+/** What rain-garden.html needs: { eye (both, for one drawing), map (the model's own flat screen for the right eye), wide (RIGHT), left (LEFT) }. */
+export function pageEyes(cal) { const { eye, map } = pageEye(cal), { RIGHT, LEFT } = eyeScreens(eye, cal); return { eye: bothEyes(eye), map, wide: RIGHT, left: LEFT }; }
 
 // ---- the flights ------------------------------------------------------------------------------------------------------------------------------------------------
 

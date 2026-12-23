@@ -5590,7 +5590,7 @@ export const NEXT_ROUNDS = [
         how: "Wire cursor to a scene raycast and pinch to a grab on one page, with a gate that drives a recorded hand track.",
         why: "The two examples the tracker's header names are the ones nobody built.",
     },
-    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. The steep dive is mended up to 45 degrees: 8 of 10. The dive from overhead is mended up to 75: 9 of 11, then 11 of 11, and from straight above: 11 of 13. The tree's shade is done: 8 of 9, and on its own leaves: 8 of 8. What is left:
+    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. The steep dive is mended up to 45 degrees: 8 of 10. The dive from overhead is mended up to 75: 9 of 11, then 11 of 11, and from straight above: 11 of 13. The tree's shade is done: 8 of 9, and on its own leaves: 8 of 8. The attacks it missed in that shade are mended and it has its left eye: 15 of 16. What is left:
     {
         id: "rain-garden-adapting-eye",
         blocker: "OPEN",
@@ -5599,24 +5599,10 @@ export const NEXT_ROUNDS = [
         why: "Going from sun into cloud changes the light on the ground threefold, and a real eye makes most of that go away.",
     },
     {
-        id: "rain-garden-attack-in-moving-shade",
-        blocker: "OPEN",
-        what: "In the birch's moving shade the calm fly missed 6 of 20 level attacks, against none without it (section 13.5 of brain/FLY_RAIN_WORLD_WIP.md). The model without CALM spikes in all twenty, but mostly long before the predator is near.",
-        how: "It looks as if the moving patches on the ground keep the cells busy and CALM (brain/flyCalm.mjs), which has one level for the whole eye, turns all of them down. That is untested: read CALM's level in the missed flights first. If so, one level for each part of the eye may cure this and rain-garden-leaving-over-water together. The flights are SHADE in brain/flyTallEye.mjs. Register first.",
-        why: "Dappled shade is where a fly under a tree is most of the time.",
-    },
-    {
-        id: "rain-garden-both-eyes",
-        blocker: "OPEN",
-        what: "The page's fly sees a dive from straight overhead 10 of 10, but only when the predator is 70 degrees wide, about four hundredths of a second away (section 13.5 of the note). It has a right eye only.",
-        how: "Fly the left eye too: 93 measured cells, the highest looking 76 degrees up against the right's 69. In practice flights they saw that dive with the predator 56 degrees wide, 20 ms sooner. brain/flyEyeView.mjs has mirrorEye; the two sides' Giant Fibers are then two chances to escape. Every false alarm is counted twice too, so register all of section 13's sets.",
-        why: "Hands and swatters come from straight above. The chat that trains the flies still uses the flat screen and the shorter eye, so its flies are blind to every steep dive until it takes brain/flyTallEye.mjs's pageEye.",
-    },
-    {
         id: "rain-garden-leaving-over-water",
         blocker: "OPEN",
-        what: "The pond's one trouble (section 7 of the note): a predator leaving or vanishing beside rippling water still sets the calm fly off in 4 of 20 flights, and the model as it is in 18.",
-        how: "Flat water does not do it and the predator's mirror image does not matter; the moving ripples do. CALM's level (brain/flyCalm.mjs) is one for the whole eye. Try one level for each part of the eye, so ripples below do not count against a predator above. Register first; the pond's flights are in brain/flyPond.mjs.",
+        what: "The pond's one trouble (sections 7 and 15 of the note): a predator leaving or vanishing beside rippling water still sets the calm fly off, in 7 of 20 flights by the page's rule SURE and in 4 by CALM before it; the model as it is in 18 (section 7's flights). SURE bought the attacks in the birch's shade with this.",
+        how: "Flat water does not do it and the predator's mirror image does not matter; the moving ripples do. Most of these come 6 to 23 frames after the predator is GONE, in the eye it was in front of. Look at which cells spike first: if they are those that looked where it was, what comes back into view is the event, and a cell could ask that its own patch was not covered a moment ago. A level for each part of the eye was the older idea. Register first, on new seeds: section 15 promises no third rule on its own flights (LEAVE in brain/flyBothEyes.mjs, read there by CALM, LATE and SURE).",
         why: "A fly in the garden will often have water, leaves or rain moving somewhere in its view.",
     },
     {
@@ -5630,13 +5616,13 @@ export const NEXT_ROUNDS = [
         id: "rain-garden-roaming-flies",
         blocker: "OPEN -- the tree and its perch are there; to be agreed with the chat that trains the flies (its files are not ours to edit).",
         what: "Stage 3: the fly chat's trained flies live in the garden: they walk, fly, feed and flee in it, and see its weather. Today one fly hovers or walks a circle.",
-        how: "render/rainGardenGpu.mjs gives six faces in the form brain/flyLumaPass.mjs already reads, so their eye needs no change; what is missing is their day's page pointed at this world, and a way to walk along a branch (world/swayTree.mjs's perchFrame gives one seat). A fly on a branch needs brain/flyCalm.mjs's CALM (createCalmModel has the fast model's shape), or from 2 m/s up it flees without a break. Measure the frame time on the rig first.",
+        how: "render/rainGardenGpu.mjs gives six faces in the form brain/flyLumaPass.mjs already reads, so their eye needs no change; what is missing is their day's page pointed at this world, and a way to walk along a branch (world/swayTree.mjs's perchFrame gives one seat). A fly on a branch needs brain/flyBothEyes.mjs's SURE (createSureModel has the fast model's shape), or from 2 m/s up it flees without a break. Their flies have a left eye too (their stage 9, brain/flyDayBinocular.mjs on that branch), but both look through the flat screen and the shorter eye, which miss every steep dive: flyBothEyes.mjs's pageEyes gives both eyes taller, with the screens that see it. Measure the frame time on the rig first.",
         why: "It is what the garden was asked for.",
     },
     {
         id: "rain-garden-calm-fly-hard-cases",
         blocker: "OPEN -- a registered round in the sandbox, about twenty minutes of flights.",
-        what: "A fly on a swaying branch is calm now and still flees (brain/flyCalm.mjs, section 5 of the note: 11 of 14). Where does it still fail? A pale predator seen from the branch was fled from in 6 of 10; three cases were not flown at all.",
+        what: "A fly on a swaying branch is calm now and still flees (brain/flyCalm.mjs, section 5 of the note: 11 of 14; the page's rule is section 15's SURE now, fly that). Where does it still fail? A pale predator seen from the branch was fled from in 6 of 10; three cases were not flown at all.",
         how: "Fresh trees (not 301 to 310 or 401 to 410). Fly: a predator that comes behind leaves or straight from in front; one that comes in the first half second after the fly lands, when it is still startled by the wind; and pale ones at 10 m/s. One change to try: a level for each cell or for its neighbourhood, where today one level serves the whole eye, "
             + "so that a tree on one side does not dull the other. (On practice trees a level for each cell alone did badly; a neighbourhood was not tried.)",
         why: "The rule's four numbers were picked by hand on six trees, and every predator so far was one dark ball coming level from the right.",
