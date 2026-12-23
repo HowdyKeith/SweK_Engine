@@ -1217,7 +1217,7 @@
   {
    "f": "finger-layer.html",
    "t": "SweK &middot; Finger Layer",
-   "d": "A character plays a full-body clip while one of 64 hand motions takes over the fingers of either hand, and nothing but the fingers.",
+   "d": "A character plays a full-body clip while one of 64 hand motions takes over the fingers of either hand, and nothing but the fingers. Or your own hands do, through a camera.",
    "g": "avatars",
    "p": 0
   },

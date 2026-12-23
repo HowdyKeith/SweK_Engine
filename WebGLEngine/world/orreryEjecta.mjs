@@ -408,6 +408,9 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "finger-layer.html",
         "render/fingerLayer.mjs",
         "tools/ship/fingerLayer-selfcheck.mjs",
+        // 2026-12-23 -- the same page's camera half: the solver and its gate.
+        "render/handPose.mjs",
+        "tools/ship/handPose-selfcheck.mjs",
         // *** v4647p -- A FIXTURE, AND THE CENSUS CANNOT TELL IT FROM A REAL PATH DEPENDENCY. ***
         // This gate holds `const POSIX = "WebGLEngine/vendor/three/three.module.js"` and its Windows twin as
         // test data for the separator work at c00f2ec3. Nothing imports, loads or joins them; ejecting three
@@ -922,10 +925,13 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "finger-layer.html",
         "render/fingerLayer.mjs",
         "tools/ship/fingerLayer-selfcheck.mjs",
+        "render/handPose.mjs",
+        "tools/ship/handPose-selfcheck.mjs",
     ]),
     "emotes": Object.freeze([
         "finger-layer.html",
         "tools/ship/fingerLayer-selfcheck.mjs",
+        "tools/ship/handPose-selfcheck.mjs",
     ]),
     "openultron": Object.freeze([
         "openultron-orb.html",

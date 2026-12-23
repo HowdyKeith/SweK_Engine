@@ -1095,8 +1095,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-21 (Round P): +2 gates, spriteStackP and spriteStackPRun: 3072/3038/2987/2872 -> 3074/3040/2989/2874, and distinctDefinitions 65 -> 66. The new definition is spriteStackP-selfcheck's own spelling of ok, `(label, cond, detail) => { if (cond) passes++; else fails++; ... }`, which no other gate uses (the Run gate uses the shared `(name, cond, detail) => { n++; ... }` spelling); it is name-first like the rest. Read off the gate's own DRIFTED line (gates 3072 -> 3074, usesOk 3038 -> 3040, definesOk 2987 -> 2989, distinctDefinitions 65 -> 66, nameFirst 2872 -> 2874), nothing hand-adjusted; recorded by me, not on Keith's direction.
     // v4951 (the ship, 2026-12-21): +22 gates, five chat branches merged plus nothing of this branch's own: 3074/3040/2989/2874 -> 3096/3061/3010/2895 (one of the 22 calls no ok()), distinctDefinitions 66 -> 67 (the VPX gates' helper, which calls a function condition). The first census on the merged tree also said suspects 0 -> 79: every one an arrow in vpxLoop, vpxLoopR, vpxLoopS or vpxLoopSRun -selfcheck, whose own helper calls it, none async. That was the scan's mistake, not the gates': helperInvokes now reads the file's helper, gated by four rows and four sabotages, and suspects is 0 again. Read off the gate's own DRIFTED line, nothing hand-adjusted.
     // 2026-12-22: +1 gate, tools/ship/fingerLayer-selfcheck.mjs, the shared `(name, cond, detail)` spelling: 3096/3061/3010/2895 -> 3097/3062/3011/2896. Read off the gate's own DRIFTED line.
-    gates: 3097, usesOk: 3062, definesOk: 3011, importsOk: 0,
-    distinctDefinitions: 67, nameFirst: 2896, condFirst: 100, unknownSignature: 66,
+    // 2026-12-23: +1 gate, tools/ship/handPose-selfcheck.mjs, the shared `(name, cond, detail)` spelling: 3097/3062/3011/2896 -> 3098/3063/3012/2897. Read off the gate's own DRIFTED line.
+    gates: 3098, usesOk: 3063, definesOk: 3012, importsOk: 0,
+    distinctDefinitions: 67, nameFirst: 2897, condFirst: 100, unknownSignature: 66,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

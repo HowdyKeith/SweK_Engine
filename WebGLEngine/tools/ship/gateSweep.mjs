@@ -17536,6 +17536,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "the gate of finger-layer.html (hand motions laid over a moving character), run through node tools/ship/sweepRotation.mjs --gate fingerLayer-selfcheck --cap-s 600 --write " +
             "on 2026-12-22, exit 0, 23231 ms with one other gate running on the box. Sabotaged 16 ways in its own header, 16 red.",
     }),
+    since671: Object.freeze({
+        at: "the camera's hand, 2026-12-23", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/handPose-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of render/handPose.mjs and the camera half of finger-layer.html, run alone through node tools/ship/sweepRotation.mjs --gate handPose-selfcheck --cap-s 600 --write " +
+            "on 2026-12-23, exit 0, 14326 ms. Sabotaged 28 ways in its own header, 28 red.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
