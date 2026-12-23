@@ -1086,3 +1086,39 @@ Seeds 851 to 860, sections 10 and 12's flights on NOW and TALL at once, with a d
 | Y13 | SHADE: the shade costs 4 of 20 at most, against the same flights without it | 65 |
 
 **What will be done with it, said now.** If Y1, Y2, Y3, Y4, Y5, Y7 and Y9 hold, TALL becomes the page's eye, with a dive button from straight overhead beside the one from 60. If only Y3 of them misses, TALL still becomes the page's eye (it sees 75 to 85 sooner) and the page says that straight overhead comes too late. Else the page stays as it is.
+
+## 14. The birch's shade on its own leaves (registered 2026-12-23, before any of its code; section 13's run is under way and unread)
+
+**The question.** Section 11 put the birch's shade on the ground; its own leaves and wood are still all lit alike. Now each is lit by what of the sun gets to it, and as the wind moves the leaves above, its light flickers. The fly on its branch sits among them. Does that flicker set its looming cells off, and is a predator still seen through it?
+
+### 14.1 What is built
+
+* **What of the sun reaches each part of the tree** (1,152 leaves and 394 pieces of wood), afresh each 10 ms step. The parts are laid down on section 11's map from the one nearest the sun to the one farthest; just before a part is laid, the map holds what those above it let through, and its mean over the part's own shadow is what the part gets. So one part has one light: the edge of a shadow across a leaf is not drawn.
+* The light of a part is then the open sky's plus its share of the sun's, over the two together, times the share of daylight it had. A flash of lightning is not dimmed by it.
+* **The predator's shadow falls on the leaves and wood too**, by the ball's own formula from the part's height.
+* The answer key and the card both read a part's light from the words they read now, so neither has a new formula.
+* **Left out, said now:** how a leaf is turned to the sun, light through a leaf, a leaf's shine, the predator darkened in the tree's shade, and the crown's hiding of the open sky, which section 2's share of daylight stands for.
+
+### 14.2 The runs
+
+Seeds 871 to 880; section 11's clear sky with the sun behind the tree and all its shadows on the ground, on every flight; each flight with the shade on the leaves and without, else the same; the page's eye and screen after section 13; 128 looks a lens. 120 flights.
+
+* **NET**: on the ground under the tree, nothing comes, 10 m/s. 20.
+* **PERCH**: on the branch, nothing comes, 5 and 10 m/s. 40.
+* **PERCH LOOM**: on the branch, a predator at 30 cm/s in 5 m/s of wind, section 5's. 20.
+* **LOOM** and **DIVE**: on the ground, 5 m/s, a predator level and from 45 up. 40.
+
+### 14.3 Forecasts (CALM)
+
+| id | forecast | sure |
+|---|---|---|
+| Z1 | NET with it: false in 2 of 10 at most | 75 |
+| Z2 | PERCH with it: false after settling in 2 of 20 at most | 65 |
+| Z3 | PERCH LOOM with it: in time in 8 of 10 at least | 65 |
+| Z4 | LOOM with it: in time in 7 of 10 at least | 60 |
+| Z5 | DIVE with it: in time in 9 of 10 at least | 75 |
+| Z6 | PERCH LOOM, LOOM and DIVE: it moves the first spike by 5 frames at most on average | 65 |
+| Z7 | what the parts get against rays to the sun from places all over them, 400 parts of the first seed: 0.08 of the sun apart at most on average, and 0.03 at most in bias | 60 |
+| Z8 | the card against the key, NET, PERCH and PERCH LOOM as stills: within section 8's bounds for its stills | 75 |
+
+**What will be done with it, said now.** The page gets it under the switch "Its shade", whatever the forecasts say, as it is what the sun does; what it costs the fly is said beside it.
