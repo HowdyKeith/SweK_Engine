@@ -70,7 +70,13 @@ Every gate that imports a changed module directly: 579 of them. **378 quick ones
 * tools/ship/headToHead145-selfcheck.mjs: "faster" became "slower than real time" in a passing row that times a page. Two other jobs were running.
 * tools/ship/headlessGpu-selfcheck.mjs: a passing row whose subject is a crash; the crash ended as SIGSEGV instead of SIGABRT, which the row itself says varies.
 
-**The other 201 import one too and are slow. NOT COMPARED YET:** they run when the slow-gate read is over (brain/SLOW_POOL_READ_2026-12-22.md). Their "before" is that read, which kept the exit code and the FAIL lines but not the PASS lines, so for them the comparison is that much weaker than registered.
+**The other 201 import one too and are slow.** They were run at f1274ca14 and compared with the slow-gate read (brain/SLOW_POOL_READ_2026-12-22.md), by exit code and FAIL lines: that read did not keep the PASS lines, so for them the comparison is weaker than registered. Both runs shared the machine with other work. 191 are green in both. None of the other ten is red because of this round:
+
+* Red before and green after, mended meanwhile or slow before: flyEscapeShow, toolFrontDoor, splatRendererGPU, levelClaim.
+* Red in both runs and green alone at 22e07e670 or after it: compassView, flyGatherWgsl, flyGatherBench. snowCoarse crashed in both, for a reason found since and mended.
+* **Green before and red after:** spriteStackPRun waited 30 s for a click on a busy machine and is green alone. inputSets says that its record of what each gate reads is out of date; every commit ages that record and each ship takes it again.
+
+The eight slow gates that were given new rows are among the runs and are green. **One gate this round did break is not an importer, so neither comparison had it:** deadImportScan took a fixture in definitionGates' gate for a broken import. Mended there.
 
 **Every read of another module in the tree, by a real parser:** 145,215 reads (`import { x }` and `X.x`) in 7,882 files, tried against the modules as they are now. 72 find no such export; they are CommonJS modules or a local variable of the same name, and none is one of the names taken back.
 The same check over the seven branches of the last month that are not on main yet: none of them reads a name that is gone.
