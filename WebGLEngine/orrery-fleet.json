@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa",
+ "head": "659cfbdaa26dfcaa5d70f5222d1da5c00342d18a",
  "bodies": {
   "abyssal-garden": [
    {
@@ -202,8 +202,8 @@
    },
    {
     "path": "tools/ship/fingerspell-selfcheck.mjs",
-    "bytes": 25432,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 26310,
+    "sha": "659cfbdaa26dfcaa5d70f5222d1da5c00342d18a"
    },
    {
     "path": "tools/ship/handPose-selfcheck.mjs",
@@ -395,8 +395,8 @@
    },
    {
     "path": "tools/ship/fingerspell-selfcheck.mjs",
-    "bytes": 25432,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 26310,
+    "sha": "659cfbdaa26dfcaa5d70f5222d1da5c00342d18a"
    },
    {
     "path": "tools/ship/handPose-selfcheck.mjs",
@@ -1741,8 +1741,8 @@
    },
    {
     "path": "tools/ship/fingerspell-selfcheck.mjs",
-    "bytes": 25432,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "bytes": 26310,
+    "sha": "659cfbdaa26dfcaa5d70f5222d1da5c00342d18a"
    },
    {
     "path": "tools/ship/glbNodes-selfcheck.mjs",
