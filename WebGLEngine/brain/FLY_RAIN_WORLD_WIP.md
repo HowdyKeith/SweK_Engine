@@ -786,4 +786,4 @@ It is earliest (183 to 189) with the sun within about 60 degrees of standing beh
 
 ### 8.6 On the page
 
-"Its shadow" is on when `rain-garden.html` opens. "Diving at it" sends the predator from 30 degrees up, where one can see the shadow run apart from it. When the sun is behind a cloud there is only the soft patch beneath it.
+"Its shadow" is on when `rain-garden.html` opens. "Diving at it" sends the predator from 30 degrees up, where one can see the shadow run apart from it. The predator comes in over the pond, whose dark water shows its mirror image but hardly its shadow; with the pond off the shadow is plain on the ground. When the sun is behind a cloud there is only the soft patch beneath it.
