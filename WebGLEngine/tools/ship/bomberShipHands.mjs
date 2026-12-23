@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/bomberShipHands.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
 // THE GUNNERS' HANDS TRAINED IN THE BATTLESHIP (registered first in docs/BOMBER-SHIP-HANDS.md, before this code). bomber.html offers two gunners' hands trained in the space battleship, SHIPFLY (the fruit fly's network) and SHIPGPU (the
-// GPU Brain's), and gives them the regular sight; they were trained behind a green one. The page's fights as they are now at scale 2 from the beam, behind, head-on and mixed: three fruit fly trainers behind the regular sight (FPAGE,
+// GPU Brain's), and gave them the regular sight until this round; they were trained behind a green one. The page's fights as they are now at scale 2 from the beam, behind, head-on and mixed: three fruit fly trainers behind the regular sight (FPAGE,
 // GPAGE) and behind the green one (FFLY3, GFLY3), four of them against SHIPGPU (GFLY4), three GPU Brain trainers (FBRAIN3, GBRAIN3) and two jets (FJET2, GJET2), the F setups against SHIPFLY and the G ones against SHIPGPU. Trainers: 240 s,
 // the trim but for the GPU Brain's that start on the beam, kept apart. Jets: the jet default, 300 s, their aim in a turn corrected, JL.wrapPage by each jet's start, met from 900 m and watched for 1.5 s. Seeds 12301-12428, 128 a start. Per
 // fight the bomber's end and when, each fighter's end, the hits on the bomber, the hits and the rounds of its gunners and the tick. DOWN is shot down, SURVIVED still airborne, RAMMED lost in a collision. Flies the seeds in four parallel

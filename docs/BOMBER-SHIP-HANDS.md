@@ -143,3 +143,12 @@ Bombers shot down of 128 (survivors in brackets):
 **Expectations against the outcome:**
 - Readings 1 (98), 2 (88), 3 (93), 4 (95), 5 (95), 6 (55) and 7 (96): shown.
 - No arm unflyable (95): held.
+
+## KEITH'S CALL 2026-12-23: "Pair with green"
+
+**On `bomber.html`, picking either hand trained in the battleship now brings the `green` sight,** as the two trained for this bomber do.
+- **From one trained hand to another the sight stays,** and so does one set by hand since. Leaving them for the rule or the hand weights sets `regular`, or `middle` while one of the five pilots not trained to fight flies the trainers.
+- **The GPU Brain trained to fight gets three trainers against them,** where it had two (FBRAIN3 and GBRAIN3).
+- **A link that names one of them** and no sight opens behind `green`. One that names a sight gets it.
+- **Not fair as the page sets it:** three fruit fly trainers against SHIPGPU (GFLY3, 82 of 512 bombers down). Four are (GFLY4, 193); that number is not set.
+- The five pilots not trained to fight, with three trainers, have no fight against these hands behind `green` either (13 and 2 of 128 down on practice seeds). The page gives those pilots the rule and `middle`.
