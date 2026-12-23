@@ -19,6 +19,12 @@
 //   K25 the note's gain edited 1 | K26 a described cut on the wrong way 1 | K27 an expectation moved 1.
 //   ONE WENT 0 RED AT FIRST: K3. Only the tie was flown and compared, and the lives of a set are flown on another line, so the whole of DIR could have been LEN again. Three more of K1's lives are now flown as
 //   a set's lives are, and must give the committed homes.
+// SABOTAGE LOG OF THE VERDICT (2026-12-23, section 6; the same way): V1 a record's first home changed 5 | V2 Q1's word made MORE in the note 1 | V3 a number of the result's table moved 1 | V4 an
+//   expectation turned 1 | V5 my own stop unsaid 1 | V6 the earlier rounds' table moved 1 | V7 it a set short 1 | V8 what is left open moved 1 | V9 the overlap note without its withdrawal 1 | V10 the ceiling
+//   note's sign turned 1 | V11 the short-tally mixed note's sign turned 1 | V12 the way-home note moved 1 | V13 the homed-cost note moved 1 | V14 the gated note moved 1 | V15 the oracle note's halves swapped 1 |
+//   V16 the row back to TAKEN 1 | V17 the overlap row's withdrawal gone 1 | V18 the library's even cut made the cut on OWN 11 | V19 the gate cutting the earlier homes on OWN twice 4 | V20 the flight after the
+//   reading on the other set's lives 1. V1 did not run at first (its target stood twice in the file, in the fly's record and its recheck) and was aimed again. Before the sabotages the row on the fifteen notes
+//   had found five of my own numbers rounded twice, each off by 0.001; they are the records' now.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

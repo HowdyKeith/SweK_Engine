@@ -3204,8 +3204,8 @@
   "tools/ship/fingerspell-selfcheck.mjs": 13240,
   "tools/ship/letterReader-selfcheck.mjs": 16846,
   "tools/ship/handGrab-selfcheck.mjs": 13078,
-  "tools/ship/flyEscapeLateJump-selfcheck.mjs": 6667,
-  "tools/ship/flyGainEvenCut-selfcheck.mjs": 76831
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": 37991,
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": 69894
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -9378,8 +9378,8 @@
   "tools/ship/fingerspell-selfcheck.mjs": "2026-12-23T03:24:52.619Z",
   "tools/ship/letterReader-selfcheck.mjs": "2026-12-23T03:24:21.262Z",
   "tools/ship/handGrab-selfcheck.mjs": "2026-12-23T03:24:34.579Z",
-  "tools/ship/flyEscapeLateJump-selfcheck.mjs": "2026-12-23T03:24:59.536Z",
-  "tools/ship/flyGainEvenCut-selfcheck.mjs": "2026-12-23T03:26:16.633Z"
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": "2026-12-23T12:42:19.041Z",
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": "2026-12-23T12:43:29.110Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -18969,8 +18969,8 @@
   "tools/ship/fingerspell-selfcheck.mjs": 13240,
   "tools/ship/letterReader-selfcheck.mjs": 16846,
   "tools/ship/handGrab-selfcheck.mjs": 13078,
-  "tools/ship/flyEscapeLateJump-selfcheck.mjs": 6667,
-  "tools/ship/flyGainEvenCut-selfcheck.mjs": 76831
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": 37991,
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": 69894
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -21952,8 +21952,8 @@
   "tools/ship/fingerspell-selfcheck.mjs": "2026-12-23T03:24:52.619Z",
   "tools/ship/letterReader-selfcheck.mjs": "2026-12-23T03:24:21.262Z",
   "tools/ship/handGrab-selfcheck.mjs": "2026-12-23T03:24:34.579Z",
-  "tools/ship/flyEscapeLateJump-selfcheck.mjs": "2026-12-23T03:24:59.536Z",
-  "tools/ship/flyGainEvenCut-selfcheck.mjs": "2026-12-23T03:26:16.633Z"
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": "2026-12-23T12:42:19.041Z",
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": "2026-12-23T12:43:29.110Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -36235,10 +36235,12 @@
    13078
   ],
   "tools/ship/flyEscapeLateJump-selfcheck.mjs": [
-   6667
+   6667,
+   37991
   ],
   "tools/ship/flyGainEvenCut-selfcheck.mjs": [
-   76831
+   76831,
+   69894
   ]
  },
  "contended": {
