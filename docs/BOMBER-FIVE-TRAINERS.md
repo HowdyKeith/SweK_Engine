@@ -139,3 +139,11 @@ Bombers shot down of 128 (survivors in brackets):
 - Readings 1 (95), 2 (93), 3 (94) and 5 (92): shown.
 - Reading 4 (12): not shown, as expected.
 - No arm unflyable (95): held.
+
+## KEITH'S CALL 2026-12-23: "Set five trainers"
+
+**On `bomber.html`, while one of the five pilots not trained to fight flies the trainers against a trained gunners' hand behind the `green` sight, the page sets five.**
+- **Any of the four hands,** whether the hand or the sight is picked last, and a link that names both (`?f=pd&hand=flybomber`).
+- **A number set after stays,** through a change of attack, from one trained hand to another and from one of those pilots to another. Leaving the pair sets the number that goes with what is picked, the fruit fly's four against SHIPGPU included.
+- **Picking one of those pilots still brings the rule and `middle`,** with three trainers, so this pair comes from picking the hand after the pilot.
+- **Against SHIPGPU the page does not call it fair:** the box says the bomber still wins about three fights in four (150, 128 and 133 of 512 down).

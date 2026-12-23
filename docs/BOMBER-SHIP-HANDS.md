@@ -151,7 +151,7 @@ Bombers shot down of 128 (survivors in brackets):
 - **The GPU Brain trained to fight gets three trainers against them,** where it had two (FBRAIN3 and GBRAIN3).
 - **A link that names one of them** and no sight opens behind `green`. One that names a sight gets it.
 - **Not fair as the page sets it:** three fruit fly trainers against SHIPGPU (GFLY3, 82 of 512 bombers down). Four are (GFLY4, 193). Set later the same day, below.
-- The five pilots not trained to fight, with three trainers, have no fight against these hands behind `green` either (13 and 2 of 128 down on practice seeds). The page gives those pilots the rule and `middle`.
+- The five pilots not trained to fight, with three trainers, have no fight against these hands behind `green` either (13 and 2 of 128 down on practice seeds). The page gives those pilots the rule and `middle`. Since later the same day it gives them five trainers against a trained hand (`docs/BOMBER-FIVE-TRAINERS.md`).
 
 **Keith's second call, 2026-12-23:** "Set four trainers". While the fruit fly trained to fight flies the trainers against SHIPGPU behind `green`, the page sets **four**, as in GFLY4.
 - **Whichever is picked last,** the pilot, the hand or the sight, and back from the jet. Leaving any of them sets the number that goes with what is picked.
