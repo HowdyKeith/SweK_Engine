@@ -4,6 +4,7 @@
 // FOLLOW-UP 46 of brain/SUB_FIELD_NAV_WIP.md: the arms and seas as registered, a short tank, the judgements by hand, the command, and (once flown) the recorded tanks.
 // SABOTAGES (2026-12-23, 10, each in a copy, restored and compared by checksum; all red): S1 the ice arm without ice, S8 T2 at 4: the registered numbers | S2 the wrong count, S3 threads out of order: the short tank | S4 totals alone, S5 arrivals free, S6 60 m without its share, S7 more as good as fewer: the judgements |
 //   S9 a second write, S10 --write shows the read: the command
+// After the read, 2 more, both red in the row THE READ: S11 one boat less in the recorded tanks, S12 the sign test's bar at 7 percent (which the arms' row and three judgements catch too).
 "use strict";
 import fs from "node:fs";
 import * as G from "./subTankRidgeStudy.mjs";
@@ -44,6 +45,9 @@ if (fs.existsSync(file)) {
     console.log("\n5. the recorded tanks");
     const F = fs.readFileSync(file, "utf8").trim().split("\n").map((l) => JSON.parse(l));
     ok("120 tanks over the registered seeds, five arms each", F.length === 120 && same(F.map((r) => [r.seed, r.arm]), G.SETS.held46.flatMap((s) => ARMS.map((arm) => [s, arm]))));
+    const R = G.judge(F), T = (k) => ARMS.map((arm) => R.sums[arm][k]).join();
+    ok("THE READ (once, 2026-12-23): lost 868, 270, 44, 49, 21 on the floor; arrivals 354, 400, 434, 415, 426; contacts 342, 238, 188, 210, 198; the ridge matters, looking saves boats, the ice rule does not help, the page keeps 40 m; T1, T3 and T5 held, T2, T4 and T6 did not",
+        T("aground") === "868,270,44,49,21" && T("arrivals") === "354,400,434,415,426" && T("hits") === "342,238,188,210,198" && R.matters && R.saves && !R.helps && R.page === "look40" && G.expectations(R).map((r) => r[2]).join() === "true,false,true,false,true,false", `${T("aground")} / ${T("arrivals")} / ${T("hits")}`);
 }
 console.log(fails ? `\n[subTankRidgeStudy-selfcheck] ${fails} of ${n} FAILED` : `\n[subTankRidgeStudy-selfcheck] all ${n} passed`);
 process.exit(fails ? 1 : 0);

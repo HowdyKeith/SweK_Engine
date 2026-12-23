@@ -514,7 +514,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-climb-into-ice",
-        blocker: "OPEN -- software only",
+        blocker: "CLOSED",
+        closed: "2026-12-23 -- TRIED IN THE SUB AQUARIUM, DOES NOT HELP (brain/SUB_FIELD_NAV_WIP.md FOLLOW-UP 46): 24 tanks with a ridge, the 40 m look with and without the rule: contacts 210 against 188 (fewer in 9 tanks, more in 11), arrivals 415 against 434. The same round put the 40 m look on the page: it loses 44 boats on the ridge where the 20 m look loses 270. Not tried: the rule in the mission study of FOLLOW-UP 45, where a contact ends the flight.",
+        was: "OPEN -- software only",
         what: "With the floor seen 40 m or more ahead no flight runs aground (FOLLOW-UP 45), but 1 to 3 of 60 that used to arrive now climb for the ridge into an iceberg. In every case the route was drawn under that berg: its keel is shallower than the route's depth, and the planner does not know that the ridge will push the vessel up.",
         how: "Let the plan go round every berg the floor will not let the vessel pass under: compare the keel plus its margin with the shallowest floor less 10 m over the berg's footprint grown by the look, in place of the route's depth. Two arms on fresh seeds, the 40 m look with and without it; say beforehand how many arrivals and how much longer a way it may cost.",
         why: "It is the largest remaining cause of failure once the floor is seen in time: 3 of the 4 misses at 40 m and 5 of the 6 at 60 m are bergs.",

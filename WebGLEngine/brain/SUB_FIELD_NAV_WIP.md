@@ -3649,3 +3649,26 @@ DEV (17 clear seeds): 13 reached with 20 m, 15 with each of the longer looks, no
 DEV (6 tanks an arm): aground `blind` 225, `look20` 71, `look40` 6, `look40+ice` 7; arrivals 80, 97, 114, 112; contacts 101, 59, 62, 51; couriers without a route at the end 3 to 6 of 36, under the bar for changing the ridge. No amendment to the ridge. T2 (at most 3 lost in 24 tanks at 40 m) now looks wrong; it stands as registered.
 
 **Added, and said plainly to be added after DEV was seen: a fifth arm, `look60`, without the ice rule.** Reason: a boat climbs at about 15 degrees here, the tank's ridge stands up to 35 m high where FOLLOW-UP 34's stood 10 to 30, and from 38 m deep the 40 m look clears it by less than a metre (seen in the gate). No verdict and no prediction above is changed. One rule is added: **the page uses 60 m in place of 40 m if `look60` loses at most half as many boats on the floor as `look40` AND fewer in more tanks by the sign test at 5 percent.** Forecast, **T6**: it does. 65 percent. 24 tanks x 5 arms, 120 tanks.
+
+### FOLLOW-UP 46, RESULT (2026-12-23; flown once, committed unread, read once)
+
+24 tanks an arm, 6 couriers, 600 s:
+
+| arm | lost on the floor | arrivals | contacts with obstacles |
+|---|---|---|---|
+| `blind` | 868 | 354 | 342 |
+| `look20` | 270 | 400 | 238 |
+| `look40` | 44 | 434 | 188 |
+| `look40+ice` | 49 | 415 | 210 |
+| `look60` | 21 | 426 | 198 |
+
+* **THE RIDGE MATTERS: YES.** (The bar was 24 lost.)
+* **LOOKING SAVES BOATS: YES.** 40 m loses 44 where 20 m loses 270; fewer in 22 tanks, more in 0, p 4.8e-7.
+* **THE ICE RULE HELPS: NO.** Fewer contacts in 9 tanks, more in 11, p 0.82; it also arrives a little less often.
+* **60 m in place of 40 m: NO, and narrowly.** It loses 21, under half of 44, but fewer in 9 tanks and more in 2 is p 0.065 where the rule asked for 0.05. The rule stands; the page uses `look40`, as it was built.
+
+**Forecasts.** T1 (95), T3 (60) and T5 (60) held. **T2 (65), T4 (45, so expected to fail) and T6 (65) missed**: 40 m still loses 44 boats in 24 tanks, not 3 at most.
+
+**What it says.** Reading the floor 40 m ahead takes away five of six of the losses 20 m leaves, and is worth more arrivals too. It does not make the tank safe: about two boats a tank in ten minutes still touch. Two reasons are known from the gate and neither was measured here as a share: the ridge can stand 35 m above the bottom, more than a 15 degree climb wins in 40 m from the deepest water, and a flooded boat first sinks about 4 m whatever it is told. The backlog's ice rule, tried here for the first time, does not pay in the tank, so FOLLOW-UP 45's lost arrivals under the ice are not answered by it.
+
+**What it does not say.** As registered: a PD autopilot flew it, and contact with ice is counted, not punished.

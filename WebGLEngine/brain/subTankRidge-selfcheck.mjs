@@ -2,9 +2,9 @@
 // WebGLEngine/brain/subTankRidge-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 // Run: node brain/subTankRidge-selfcheck.mjs
 // FOLLOW-UP 46 of brain/SUB_FIELD_NAV_WIP.md: the ridge of the Sub Aquarium, the depth held off it, the touch, the ice rule, the tank and its couriers over it (render/subAquariumSim.mjs setRidge, brain/subTankNav.mjs floor and iceLook), and how the page draws it (render/subTankRidgeView.mjs).
-// SABOTAGES (2026-12-23, 26, each in a copy, restored and compared by checksum; all red): K1 a crest above its number, K2 the ridge stops half way: the crossing | K3 look 0 still held, K4 no goal rule, K5 looks past the goal, K6 pitch adds nothing, K7 the look not round the berg, K8 islands blocked: section 2 |
+// SABOTAGES (2026-12-23, 27, each in a copy, restored and compared by checksum; all red): K1 a crest above its number, K2 the ridge stops half way: the crossing | K3 look 0 still held, K4 no goal rule, K5 looks past the goal, K6 pitch adds nothing, K7 the look not round the berg, K8 islands blocked: section 2 |
 //   K11 a touch is no loss, K12 wanderers not held, K13 the panel shows the wish, K14 boats left inside the ridge, K15 boats started under it, K16 a new sea keeps the old ridge, K17 a survey over it, K18 it outlives its sea, K25 losses not counted: section 3 | K9 goals under it, K10 the ice rule not in the plan: section 4 |
-//   K20 the mesh upside down, K21 faces down, K22 the flat floor in it, K23 the skyline deepest, K24 the line at y 0: section 5 | K19 the couriers not told the floor, K26 the ice rule not handed on: no row of their own at first; the two rows on 24 couriers were written for them
+//   K20 the mesh upside down, K21 faces down, K22 the flat floor in it, K23 the skyline deepest, K24 the line at y 0, K27 its foot in another colour than the flat floor's: section 5 | K19 the couriers not told the floor, K26 the ice rule not handed on: no row of their own at first; the two rows on 24 couriers were written for them
 // The page itself is driven in tools/ship/subAquariumPage-selfcheck.mjs; the registered run is tools/ship/subTankRidgeStudy.mjs.
 "use strict";
 import fs from "node:fs";
