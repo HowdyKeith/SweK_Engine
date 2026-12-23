@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h189",
+ "kind": "rounds",
+ "rounds": [
+  "189"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-23T18:56:57Z",
+ "commit": "61ad4882fa6b914cc09e717a9ec6203bbb0ab532",
+ "by": "Greener",
+ "note": "H189: the card's clock beside the step time, 90 s runs with gaps. Leave the machine alone meanwhile. About 40 minutes.",
+ "sig": "4f53baf2aa94e0dce35ab8c6c1655f8c9ce76c90d4a90ac7d1f33875b6a6f820"
+}
