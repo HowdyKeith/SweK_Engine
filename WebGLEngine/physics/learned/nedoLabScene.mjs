@@ -214,7 +214,9 @@ export function labSceneDef(load, { clock = null } = {}) {
         return K;
     };
     // how fast the sheet runs: cloth time over clock time, across the last second
-    const pace = (s, t) => { s.pace.push([t, s.cloth.frame]); while (t - s.pace[0][0] > 1000) s.pace.shift(); };
+    // the last second, but never fewer than the last two completions: on a machine slower than two frames a second the old trim left one entry
+    // and the per cent went silent -- exactly where it is worth reading (measured 2026-12-23 on this box: 1.3 s a batch, no per cent shown).
+    const pace = (s, t) => { s.pace.push([t, s.cloth.frame]); while (s.pace.length > 2 && t - s.pace[1][0] > 1000) s.pace.shift(); };
     const speedOf = (s) => { const a = s.pace[0], b = s.pace.at(-1); return a && b[0] - a[0] >= 250 ? ((b[1] - a[1]) * STEP_MS) / (b[0] - a[0]) : null; };
     const show = (s) => { const k = 4; for (let i = 0; i < 3 * s.n; i++) s.state.pos[i] = k * s.cloth.x[i]; };
     const fresh = (want) => {
