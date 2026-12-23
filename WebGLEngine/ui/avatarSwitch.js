@@ -66,6 +66,12 @@ export const MODES = [
     // says so if they are missing -- the same in-page refusal krbn uses, so no `needs` here.
     { id: "ultron", label: "\ud83d\udd34", title: "OpenUltron neural orb \u2014 Ultron's red WebGL2 dust cloud and synapse web (Apache-2.0), speaking with the voice, wisps on an error", kind: "frame",
       src: "/openultron-orb.html?embed=1" },
+    // 2026-12-23 -- Keith: "yes, add visi as a server.html avatar choice". joshkim456/visi (MIT) is a WebGL face for an
+    // agent whose eleven feelings blend into one another. Upstream ships a React component; vendor/visi is the core
+    // under it, types erased, so no React arrives with it. ui/visiDrive.mjs moves it from this file's own relay
+    // (swek:talking -> speaking, swek:move error -> startled). Plain WebGL 1, and the page says so if that is missing.
+    { id: "visi", label: "\ud83d\ude42", title: "Visi \u2014 a WebGL face with eleven blending feelings (MIT); speaks with the voice, startles on an error, eyes follow the pointer", kind: "frame",
+      src: "/visi-avatar.html?embed=1" },
     // v3556 -- the two heavy ones, added last on purpose. Each carries a `heavy` note so the button can say what
     // it is about to cost BEFORE the click, rather than after the download starts.
     { id: "thead", label: "\ud83d\udde3", title: "Talking head — MediaPipe face tracking and speech (~12 MB on first use)", kind: "frame",
