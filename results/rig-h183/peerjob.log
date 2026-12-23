@@ -1,0 +1,26 @@
+[rig] 2026-12-23T02:33:03.692Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H183
+[rig] plan H183: read
+[rig] 2026-12-23T02:33:03.715Z H183 read: node tools/ship/headToHead183Cmd.mjs read
+[h183] 6 s: HANG 5 done
+[h183] 13 s: HANG 20 done
+[h183] 15 s: TWIST 5 done
+[h183] 21 s: TWIST 20 done
+[h183] 23 s: DRAPE 5 done
+[h183] 24 s: FOLD 5 done
+[h183] adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h183] check 1 ok: adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h183] check 2 ok: 6 of 6 cells ran every arm to the end, finite, on their pins
+[h183] check 3 ok: 4 of 4 pairless cells: no arm found a pair, and C and D end every step where B does (HANG 5 C 0 D 0; HANG 20 C 0 D 0; TWIST 5 C 0 D 0; TWIST 20 C 0 D 0)
+[h183] check 4 FAILED: 0 of 4 cells have A and B within 30% of H181's and H179's medians
+[h183] HANG 5: A 2.56  B 6.33  C 3.11  D 6.41 ms  |  extra 3.78  search 85%  capacity -2%  | B searches a step 1.01, 3.18 ms each  | pairs 0, C and D off B by 0 and 0 m
+[h183] HANG 20: A 7.17  B 13.04  C 8.54  D 13.10 ms  |  extra 5.87  search 77%  capacity -1%  | B searches a step 1.01, 4.44 ms each  | pairs 0, C and D off B by 0 and 0 m
+[h183] TWIST 5: A 2.00  B 2.88  C 2.35  D 2.84 ms  |  extra 0.89  search 60%  capacity 5%  | B searches a step 0.11, 5.01 ms each  | pairs 0, C and D off B by 0 and 0 m
+[h183] TWIST 20: A 6.41  B 10.06  C 7.71  D 9.82 ms  |  extra 3.66  search 64%  capacity 7%  | B searches a step 0.11, 22.08 ms each  | pairs 0, C and D off B by 0 and 0 m
+[h183] DRAPE 5: A 2.23  B 5.77 ms  |  extra 3.53  search -  capacity -  | B searches a step 0.62, - ms each  | pairs 1150
+[h183] FOLD 5: A 2.13  B 4.66 ms  |  extra 2.53  search -  capacity -  | B searches a step 0.39, - ms each  | pairs 0
+[h183] at 5 iterations: SEARCH, adds up true, TWIST agrees true, one cost true
+[h183] at 20 iterations: SEARCH, adds up true, TWIST agrees true, one cost false
+[h183] VERDICT: NOT WEIGHED
+[rig] H183 read finished in 26 s (exit 0)
+[rig] wrote rig-out\H183.zip
+[rig] 2026-12-23T02:33:30.046Z done. Timings: brain/rig-results/rig-timings.jsonl
