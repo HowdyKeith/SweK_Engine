@@ -50,15 +50,18 @@ export function nearOrAhead(x, y, h, o) {
     return along >= 0 && along <= DIVE_LOOK_M && Math.abs(dx * uy - dy * ux) <= grown;
 }
 /** The depth target of an arm at a state: { depth, held } -- the waypoint's depth, raised for the passable bergs `3d` dives under (held true when a keel raised it), then clamped to the floor (ALTITUDE above the floor under the hull and SONAR_AHEAD ahead) for the floor arms. */
-export function depthTarget(armName, terrain, obstacles, x, y, h, wantDepth) {
+export function depthTarget(armName, terrain, obstacles, x, y, h, wantDepth, altitude = ALTITUDE) {
     let depth = wantDepth, held = false;
     if (armName === "any+3d") for (const o of obstacles) if (passableUnder(terrain, o) && nearOrAhead(x, y, h, o)) { const need = keelNeed(o); if (need > depth) { depth = need; held = true; } }
-    if (armName !== "any") depth = Math.min(depth, Math.min(floorOf(terrain, x, y), floorOf(terrain, x + SONAR_AHEAD * Math.cos(h), y - SONAR_AHEAD * Math.sin(h))) - ALTITUDE);
+    if (armName !== "any") depth = Math.min(depth, Math.min(floorOf(terrain, x, y), floorOf(terrain, x + SONAR_AHEAD * Math.cos(h), y - SONAR_AHEAD * Math.sin(h))) - altitude);
     return { depth, held };
 }
 
+/** FOLLOW-UP 44: the height above the floor to hold at (x, y): ALTITUDE, or `rule.altitude` within `rule.within` metres of the goal in plan. No rule, no change. */
+export const heightToHold = (rule, goal, x, y) => (rule && Math.hypot(goal.x - x, goal.y - y) <= rule.within ? rule.altitude : ALTITUDE);
+
 /** Fly one hard-islands seed (over `terrain` when given, else terrainFor(seed): the gate gives a shallow one to reach the grounding) under an arm of TERRAIN_ARMS; the flyHard record plus { arm, grounded (bool), minFloor (least hull-to-floor gap, m), dives (ticks held down by a keel), passable (bergs passable under in this scenario), terrain }. */
-export function flyTerrain(pilot, seed, armName, { seconds = H.SECONDS_HARD, dt = S.DT, model = navModel(), ladder = H.MARGIN_LADDER, terrain: terrainOverride = null, scenario = null, sonarSd = 0 } = {}) {
+export function flyTerrain(pilot, seed, armName, { seconds = H.SECONDS_HARD, dt = S.DT, model = navModel(), ladder = H.MARGIN_LADDER, terrain: terrainOverride = null, scenario = null, sonarSd = 0, goalRule = null } = {}) {
     if (!TERRAIN_ARMS.includes(armName)) throw new Error(`subTerrain3dNav.flyTerrain: unknown arm "${armName}" (${TERRAIN_ARMS.join(", ")})`);
     const sc = scenario || H.hardScenario(seed, KIND),   // FOLLOW-UP 16: another world's scenario may be given (default: the hard-islands one, as before)
          terrain = terrainOverride || terrainFor(seed), st = sc.start, total = Math.round(seconds / dt), R = model.spec.radius, L = model.spec.length;
@@ -69,7 +72,7 @@ export function flyTerrain(pilot, seed, armName, { seconds = H.SECONDS_HARD, dt 
     let status = "timeout", path = 0, minClear = clearAt(st.x, st.y, st.depth, 0), minFloor = Infinity, ticks = 0, t = null, hit = null, dives = 0;
     for (let i = 0; i < total; i++) {
         let target = H.hardTarget("any", s, field, sc.goal, null);
-        const a0 = S.attitude(s), dt3 = depthTarget(armName, sonarSd > 0 ? noisyFloor(terrain, seed, i, sonarSd) : terrain, sc.obstacles, s.pos[0], s.pos[1], a0.heading, target.depth);
+        const a0 = S.attitude(s), dt3 = depthTarget(armName, sonarSd > 0 ? noisyFloor(terrain, seed, i, sonarSd) : terrain, sc.obstacles, s.pos[0], s.pos[1], a0.heading, target.depth, heightToHold(goalRule, sc.goal, s.pos[0], s.pos[1]));
         if (dt3.held) dives++;
         target = { ...target, depth: dt3.depth };
         const cv = ST.currentAt(sc.current, i * dt), cmd = pilot(s, target, cv), res = S.stepSub(model, s, cmd, dt, cv, sc.weightError), px = s.pos[0], py = s.pos[1];

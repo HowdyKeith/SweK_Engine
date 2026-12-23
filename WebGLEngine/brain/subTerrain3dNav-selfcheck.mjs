@@ -106,5 +106,9 @@ console.log("\n4. THE FLIGHT");
     ok("floorOf: a terrain in missionTask's form reads missionTask.seabedAt at the point, and a function terrain is called with (x, y)",
         pts.every(([x, y]) => T.floorOf(tr, x, y) === MT.seabedAt(tr, x, y)) && T.floorOf((x, y) => 10 * x + y, 3, 4) === 34 && T.floorOf(tr, 10, 20) !== T.floorOf(tr, 777, -12));
 }
+{   // FOLLOW-UP 44: the height to hold, and a flight without the rule is the flight before it
+    const g = { x: 3, y: 4 }, rule = { within: 5, altitude: 3 };
+    ok("heightToHold: ALTITUDE without a rule and outside it, the rule's own height from exactly its distance in", T.heightToHold(null, g, 3, 4) === T.ALTITUDE && T.heightToHold(rule, g, 0, 0) === 3 && T.heightToHold(rule, g, -0.1, 0) === T.ALTITUDE);
+}
 console.log(fails === 0 ? "\nall checks pass" : `\n${fails} FAIL`);
 process.exit(fails === 0 ? 0 : 1);

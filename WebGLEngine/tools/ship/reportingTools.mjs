@@ -432,6 +432,8 @@ export const NO_MAIN = new Map([
     // v4951 (the ship) -- the keel-stall follow-ups 34 to 43 arrived from claude/wizardly-einstein-wr30pd with no row, as the cheaper trigger did at v4947; registerResidue named all ten NO DOOR on the merged tree. Whether each refuses a second write was read in its source (an `o.write && exists(...)` guard), not assumed.
     ["tools/ship/subRoughFloorStudy.mjs",
      "writes brain/subRoughFloorHeld34.jsonl, the held-set record of three arms over the rough floor under both conditions (FOLLOW-UP 34): flown once on its reserved seeds and READ ONCE by its registration; this tool does not itself refuse a second --write (the guard arrives at FOLLOW-UP 36), so the committed record and the registered command are the door, and a page button that could re-fly it would be worse"],
+    ["tools/ship/subGoalRuleStudy.mjs",
+     "writes brain/subGoalRuleHeld44.jsonl, the held-set record of the floor arm with and without the goal rule (FOLLOW-UP 44): flown once on its reserved seeds and refused on a second write, so its door is the command its registration gives and not a page button that could re-fly it"],
     ["tools/ship/subFleetVerticalStudy.mjs",
      "writes brain/subFleetHeld35.jsonl, the held-set record of 4 and 8 couriers in the tank's sea, the other subs as discs with a keel (FOLLOW-UP 35): flown once on its reserved seeds and READ ONCE by its registration; this tool does not itself refuse a second --write (the guard arrives at FOLLOW-UP 36), so the committed record and the registered command are the door, and a page button that could re-fly it would be worse"],
     ["tools/ship/subFilterVariantsStudy.mjs",

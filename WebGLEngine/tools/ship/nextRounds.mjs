@@ -503,10 +503,19 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nav-floor-arm-goal-rule",
-        blocker: "OPEN",
+        blocker: "CLOSED",
+        closed: "2026-12-23 -- the rule helps (brain/SUB_FIELD_NAV_WIP.md, FOLLOW-UP 44): holding 3 m instead of 10 m above the floor within 40 m of the goal turned all 12 timeouts of 60 into arrivals (33 to 45), lost none, and a 0.3 m sonar error changed nothing.",
+        was: "OPEN",
         what: "FOLLOW-UP 34's floor arm cannot arrive at a goal whose depth is within the altitude (10 m) of the floor: all 15 of its timeouts were that, and none happened with the goal 10 m or more above the floor.",
         how: "A fifth rule beside any+floor: within a stated distance of the goal the goal's depth wins over the altitude clamp whenever the hull stays off the floor by a stated margin (the floor read exactly and then with the sonar error); goals drawn to be at least 3 m above the floor so that none is unreachable by construction; fresh seeds, the same two conditions, the paired test beside the totals.",
         why: "Whether the floor arm's arrivals were limited by the clamp's rule or by anything about the ridge; the replay says the rule.",
+    },
+    {
+        id: "nav-floor-look-ahead",
+        blocker: "OPEN -- software only",
+        what: "The floor arm still runs aground on 10 of 60 seas, the same ten with and without the goal rule: each time on the near face of the ridge, 16 to 27 m deep and already told to be at 6 to 12 m. It sees the floor only 20 m ahead and starts its climb too late for a ridge that rises at 26 to 39 degrees.",
+        how: "Take the shallowest floor reading along the next 40, 60 and 80 m of the heading in place of one reading 20 m ahead (three arms and the present one), on fresh seeds with the goal rule on; say beforehand how many arrivals and how much added time each may cost.",
+        why: "It is the largest remaining cause of failure for that arm: 10 of its 15 misses in FOLLOW-UP 44; the other 5 are bergs.",
     },
     {
         id: "nav-keel-no-route-share", blocker: "CLOSED -- DONE 2026-12-21 (FOLLOW-UP 38, HELD38 brain/subFleetHeld38.jsonl: PARTLY SUPPORTED; the ladder cut the no-route share from 12.3 to 3.5 percent but gained only 2.6 percent arrivals; h15 did better, 0.82 of the reference)",
