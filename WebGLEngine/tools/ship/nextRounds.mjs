@@ -5590,7 +5590,7 @@ export const NEXT_ROUNDS = [
         how: "Wire cursor to a scene raycast and pinch to a grab on one page, with a gate that drives a recorded hand track.",
         why: "The two examples the tracker's header names are the ones nobody built.",
     },
-    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. The steep dive is mended up to 45 degrees: 8 of 10. What is left:
+    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. The steep dive is mended up to 45 degrees: 8 of 10. The dive from overhead is mended up to 75: 9 of 11, then 11 of 11. The tree's shade is done: 8 of 9. What is left:
     {
         id: "rain-garden-adapting-eye",
         blocker: "OPEN",
@@ -5599,18 +5599,18 @@ export const NEXT_ROUNDS = [
         why: "Going from sun into cloud changes the light on the ground threefold, and a real eye makes most of that go away.",
     },
     {
-        id: "rain-garden-dive-from-overhead",
+        id: "rain-garden-dive-straight-overhead",
         blocker: "OPEN",
-        what: "Two leftovers of the steep dive (section 9 of the note). A predator that comes from 60 degrees up is still never seen (0 of 10): the highest looming cell looks 50 degrees up. And one that only passes by, 45 degrees up, now startles the fly in 6 of 10.",
-        how: "First look up where the highest LPLC2 cells of a real fly look (brain/flyLatticeCalibration.json has their calibrated directions) and place the cells by that instead of 5 degrees a column. For the passer, find what the cells see first: the flat screen stretches what is far from its middle, so try one that keeps angles. UP and DIVE in brain/flyWide.mjs are the flights.",
-        why: "Birds, wasps and hands come from above. The chat that trains the flies uses the same screen, so its flies are blind to a dive from 45 degrees too, until it takes brain/flyWide.mjs's makeScreen.",
+        what: "The page's fly flees every dive from level to 75 degrees up, but none from straight overhead (0 of 10, section 12 of the note), and in the birch's moving shade it missed 2 of 10 level attacks (section 11.5).",
+        how: "The same cells with crosses 59 degrees wide instead of 80 see straight overhead 20 of 20 and miss level attacks (sections 10 and 12). So let the width differ from cell to cell, if a measurement of real cells' widths by where they look can be found; do not tune one scale further. For the shade, fly more seeds of LOOM in brain/flyTreeShade.mjs first: ten cannot say how often it happens.",
+        why: "Hands and swatters come from straight above. The chat that trains the flies still uses the flat screen, so its flies are blind to every steep dive until it takes brain/flyEven.mjs's BROAD screen.",
     },
     {
-        id: "rain-garden-tree-shadow",
+        id: "rain-garden-shade-on-the-leaves",
         blocker: "OPEN",
-        what: "The birch throws no shadow, and the predator throws none on the birch.",
-        how: "The branches are capsules; the share of the sun each covers from a place on the ground can be worked out as for the ball (world/ballShadow.mjs), at the price of one test a branch. Swaying, it makes moving stripes of light and dark: ask first whether they set the looming cells off.",
-        why: "Moving leaf shade is what a fly on the ground under a tree mostly sees.",
+        what: "The birch now shades the ground and the pond, but not its own leaves, and it and the predator throw no shadow on each other or on the fly. Its map is also 0.04 of the sun off, square by square, where leaves overlap (section 11 of the note).",
+        how: "world/treeShade.mjs lays the parts down along the sun. For the leaves, sort the parts by height along the sun and read the map as it stands before each is laid; ask first if the perched fly's looming cells notice.",
+        why: "The fly on its branch looks up into leaves that are all equally bright now.",
     },
     {
         id: "rain-garden-leaving-over-water",

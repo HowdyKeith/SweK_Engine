@@ -2575,7 +2575,7 @@
   {
    "f": "rain-garden.html",
    "t": "SweK The Rain Garden",
-   "d": "A fly in a rain garden, and the garden through its eye: soil that darkens as it soaks, puddles, rings where drops land, and rain at a rate you choose. A young birch sways in a wind you choose, and the fly can sit on its branch and get used to the swaying. Clouds drift over, and the light changes as the sun goes behind them, and a pond mirrors them in its ripples. Send a predator with its shadow, or a strike of lightning, and watch the fly's looming cells and Giant Fiber decide whether to escape. The fly sees the same rain you do. Needs WebGPU.",
+   "d": "A fly in a rain garden, and the garden through its eye: soil that darkens as it soaks, puddles, rings where drops land, and rain at a rate you choose. A young birch sways in a wind you choose and throws its moving shade on the ground, and the fly can sit on its branch and get used to the swaying. Clouds drift over, and the light changes as the sun goes behind them, and a pond mirrors them in its ripples. Send a predator with its shadow, or a strike of lightning, and watch the fly's looming cells and Giant Fiber decide whether to escape. The fly sees the same rain you do. Needs WebGPU.",
    "g": "flybrain",
    "p": 0
   },

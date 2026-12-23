@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="demo:title" content="The Rain Garden">
-<meta name="demo:desc" content="A fly in a rain garden, and the garden through its eye: soil that darkens as it soaks, puddles, rings where drops land, and rain at a rate you choose. A young birch sways in a wind you choose, and the fly can sit on its branch and get used to the swaying. Clouds drift over, and the light changes as the sun goes behind them, and a pond mirrors them in its ripples. Send a predator with its shadow, or a strike of lightning, and watch the fly's looming cells and Giant Fiber decide whether to escape. The fly sees the same rain you do. Needs WebGPU.">
+<meta name="demo:desc" content="A fly in a rain garden, and the garden through its eye: soil that darkens as it soaks, puddles, rings where drops land, and rain at a rate you choose. A young birch sways in a wind you choose and throws its moving shade on the ground, and the fly can sit on its branch and get used to the swaying. Clouds drift over, and the light changes as the sun goes behind them, and a pond mirrors them in its ripples. Send a predator with its shadow, or a strike of lightning, and watch the fly's looming cells and Giant Fiber decide whether to escape. The fly sees the same rain you do. Needs WebGPU.">
 <title>SweK The Rain Garden</title>
 <!-- rain-garden.html -- UNNUMBERED (the version is chosen at ship time). The world is world/rainGarden.mjs, drawn by render/rainGardenGpu.mjs for the fly's six faces and for you by one shader; brain/flyRainLife.mjs steps the
      weather and the fly 10 ms at a time. Registered: brain/FLY_RAIN_WORLD_WIP.md. Gate: tools/ship/flyRainLife-selfcheck.mjs. -->
@@ -56,9 +56,9 @@
     </div>
     <div class="controls" id="send">
       <span>Send a predator</span>
-      <button data-k="loom">Coming at it</button><button data-k="loom" data-el="45" title="From 45 degrees up. The fly sees it coming only with the wide view on. From 60 up it would not see it at all: none of its looming cells looks that high.">Diving at it</button><button data-k="pass">Passing by</button><button data-k="recede">Leaving</button><button data-k="vanish">There, then gone</button>
+      <button data-k="loom">Coming at it</button><button data-k="loom" data-el="60" title="From 60 degrees up. The fly sees it coming only with the wide view on. From straight overhead it still would not.">Diving at it</button><button data-k="pass">Passing by</button><button data-k="recede">Leaving</button><button data-k="vanish">There, then gone</button>
       <label title="The predator darkens the ground where it hides the sun, and a little where it hides the sky. When the sun is behind a cloud only the second is left. On the dark pond it hardly shows: take the pond away to see it on the ground."><input id="shadow" type="checkbox" checked> Its shadow</label>
-      <label title="The looming cells at the edge of the fly's view used to have part of it cut off, so a steep dive went unseen. In the tests the fly fled 10 of 10 dives from 45 degrees up with this on and none in time with it off. The price: something that only passes by high up startles it more often."><input id="wide" type="checkbox" checked> Wide view</label>
+      <label title="Puts the fly's looming cells where they were measured to look, on a screen that keeps angles true. In the tests the fly fled every dive from level to 75 degrees up with this on, and nothing that only passed by startled it. It is still blind straight overhead, and in the shade of leaves it missed 2 of 10 level attacks. Off: the model's own flat screen, which misses steep dives."><input id="wide" type="checkbox" checked> Wide view</label>
     </div>
     <div class="controls">
       <label>Lightning <select id="storm"><option value="dusk">close by, at dusk (100 m)</option><option value="far">a kilometre off, at dusk</option><option value="afternoon">close by, in the afternoon (100 m)</option></select></label>
@@ -88,7 +88,7 @@ import * as M from "/brain/flyEmdLplc2Gf.mjs";
 import * as L from "/brain/flyRainLife.mjs";
 import { POND } from "/world/pondWater.mjs";
 import { createRainEye } from "/brain/flyRainCard.mjs";
-import { makeScreen } from "/brain/flyWide.mjs";
+import { makeEvenScreen, measuredCells, BROAD } from "/brain/flyEven.mjs";
 import { cameraFrame } from "/render/rainGardenGpu.mjs";
 const $ = (id) => document.getElementById(id), out = $("out"), stop = (why) => { $("stop").textContent = why; $("stop").style.display = "block"; for (const b of document.querySelectorAll("main button, main input, main select")) b.disabled = true; };
 const cam = { turn: 4.2, tilt: 0.09, far: 12 }; let paused = false, busy = false, slow = null, seen = null, shown = 0, last = performance.now(), owed = 0, marks = [], flashUntil = 0;
@@ -100,7 +100,7 @@ try {
   ctx.configure({ device: gpu, format, alphaMode: "opaque" }); gpu.addEventListener("uncapturederror", (e) => stop("The graphics card reported an error: " + e.error.message.slice(0, 300)));
   const units = M.latticeUnits(await (await fetch("/vendor/male-cns/giant-fiber-visual-retinotopy.json")).json(), { side: "R" }).units, eye = F.makeEye(), card = await createRainEye({ gpu, eye }), places = L.cellPlaces(eye, F.azelOf, F.tangentBasis);
   let draw = false, world = {}; const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;   // someone who asked for less motion gets a flash a third as bright
-  const life = L.createRainLife({ units, map: B.makeFrameMap(eye, "mosaic"), wide: makeScreen(eye, units), values: ({ P, world: w, opts, held }) => card.values(P, world = w, opts, draw ? (enc) => {
+  const life = L.createRainLife({ units, map: B.makeFrameMap(eye, "mosaic"), wide: makeEvenScreen(eye, measuredCells(await (await fetch("/brain/flyLatticeCalibration48Run.json")).json()), BROAD.degPerPixel), values: ({ P, world: w, opts, held }) => card.values(P, world = w, opts, draw ? (enc) => {
     const s = life.state, Q = s.perched ? s.rest : P, e = $("look").value === "tree" && s.tree ? [s.tree.at[0], 98, s.tree.at[1]] : $("look").value === "pond" ? [POND.at[0], 0, POND.at[1]] : [Q.eye[0] - 0.3 * Q.f[0], Q.eye[1], Q.eye[2] - 0.3 * Q.f[2]], c = Math.cos(cam.tilt), at = [e[0] + cam.far * c * Math.cos(cam.turn), Math.max(0.4, e[1] + cam.far * Math.sin(cam.tilt)), e[2] + cam.far * c * Math.sin(cam.turn)];
     const sky = $("look").value === "sky", from = [Q.eye[0], 4, Q.eye[2]], lift = cam.tilt + 0.33, to = [from[0] - Math.cos(lift) * Math.cos(cam.turn), from[1] + Math.sin(lift), from[2] - Math.cos(lift) * Math.sin(cam.turn)];
     card.garden.encodeView(enc, ctx.getCurrentTexture().createView(), format, sky ? cameraFrame(from, to, 62, out.width / out.height) : cameraFrame(at, e, 42, out.width / out.height), out.height, { ...opts, flash: held && calm ? { ...held, ground: 0.3 * held.ground, cloud: 0.3 * held.cloud, glow: 0.3 * held.glow } : held, gain: $("bold").checked ? 6 : 1, bodies: L.flyBodies(P, performance.now() < flashUntil) });

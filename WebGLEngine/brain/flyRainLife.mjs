@@ -76,7 +76,7 @@ export function createRainLife({ units, map, values, wide = null, seed = 1 } = {
         setShadow(on) { S.shadow = !!on; },
         /** Whether the tree throws a shadow (world/treeShade.mjs), while there is a sun. It changes the picture at once, so the looming cells start afresh. */
         setTreeShade(on) { S.net = !!on; model = fresh(); },
-        /** Whether the looming cells look at the wide screen handed in as `wide` (brain/flyWide.mjs's makeScreen), where no cell's view is cut off, or at the model's own. */
+        /** Whether the looming cells look at the wide screen handed in as `wide` (the page's is brain/flyEven.mjs's BROAD), where the high cells are, or at the model's own. */
         setWide(on) { if (on && !wide) throw new Error("setWide: no wide screen was handed in"); S.wide = !!on; screen = on ? wide : own; model = fresh(); },
         setWalk(on) { S.walk = !!on; },
         /** Whether the rings on the ground are drawn (for the fly and for a person); they go on spreading unseen. */

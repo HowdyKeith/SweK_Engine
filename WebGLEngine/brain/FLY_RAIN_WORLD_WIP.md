@@ -970,6 +970,26 @@ Seeds 831 to 840; clear sky, so the sun is always out; the birch 70 cm off as in
 * T9's three stills are NET at 5 m/s, frame 20; NET at 10 m/s, frame 120; PERCH at 5 m/s, frame 60; the key at 1,024 looks a cell.
 * Up to 7 of the tree's 1,546 parts reach past the map's edge and throw no shadow there.
 
+### 11.5 RESULT (run once on 2026-12-23, `brain/fly_tree_shade.json`, committed unread at 29bc3a5bb; read on WIDE)
+
+| id | result | what was read |
+|---|---|---|
+| T1 | **HELD** | NET, false: 0 of 20 with the shadow, 0 without |
+| T2 | **HELD** | NET, AS IT IS: 19 of 20 with the shadow, 16 without: 3 more |
+| T3 | **HELD** | ASIDE: 0 of 10 |
+| T4 | **HELD** | PERCH: 0 of 20 |
+| T5 | **HELD** | LOOM: in time in 10 of 10, and 10 of 10 without |
+| T6 | **HELD** | DIVE from 45 up: 10 of 10, and 10 of 10 without |
+| T7 | **HELD** | the first spike comes 1.4 frames later with the shadow, on average over 20 pairs; one pair by 15 |
+| T8 | **MISSED** | the map is 0.040 of the sun from the rays square by square, 0.03 was the bound; bias -0.002; the worst square 0.31; as practice had said it would |
+| T9 | **HELD** | the card against the key: 0.10 to 0.11 grey levels on average, 1.3 at most |
+
+**So:** the moving net of leaf shade does not startle the calm fly, on the ground or on its branch, and hides neither dive from it. The leaves waving above already kept the model as it is firing in most flights; the shade adds little to that. The map is as dark as it should be on the whole, but not true square by square where leaves overlap.
+
+**Not forecast: the other two screens.** EVEN: one false alarm in 20 NET flights with the shadow; the level predator in time in 9 of 10 with it and 8 without. BROAD: no false alarm; the dive from 45 in 10 of 10; **the level predator in time in 8 of 10 with the shadow, 10 without** (seeds 834 and 836: no spike). Section 12 puts BROAD on the page, so there the shade may cost a level attack now and then. Ten flights cannot say how often.
+
+**What this does not say.** Nothing of a tree's shade on its own leaves, or of a predator in it; one tree, one distance, one height of the sun, an open sky. Practice picked the sun's side so that the shade falls on the fly.
+
 ## 12. The dive from overhead, again, with crosses as wide as they were (registered 2026-12-23, before its code and its run)
 
 **The question.** Section 10's EVEN sees every high dive and misses three of ten level ones, and by its own rule stayed off the page. Is that its narrower cross?
@@ -1004,3 +1024,23 @@ Section 10's 220 flights with new seeds, 841 to 850, on WIDE, EVEN and BROAD at 
 | X11 | EVEN: in time in fewer of DIVE 0's 10 than BROAD | 60 |
 
 **What will be done with it, said now.** Section 10's rule again: if X1, X4, X5, X7 and X9 hold, BROAD becomes the page's "Wide view" and the dive's button comes from 60 degrees up; what it does not see is said beside it. If not, the page stays as it is. There will be no third scale tried on these questions without a reason from outside these flights.
+
+### 12.5 RESULT (run once on 2026-12-23, `brain/fly_broad.json`, committed unread at 29bc3a5bb)
+
+| id | result | what was read |
+|---|---|---|
+| X1 | **HELD** | from 45 and 60 up, in time: BROAD 20 of 20 (WIDE 10, EVEN 20) |
+| X2 | **HELD** | from 75 up: BROAD 10 of 10 (WIDE 0, EVEN 10) |
+| X3 | **HELD** | from 90 up: BROAD 0 of 10 (WIDE 0, EVEN 10): still blind straight overhead |
+| X4 | **HELD** | level and from 30 up: BROAD 20 of 20 (WIDE 20, EVEN 16) |
+| X5 | **HELD** | passing, false: BROAD 0 of 30 (WIDE 5, EVEN 0) |
+| X6 | **HELD** | leaving or gone, 60 up: 0 of 20 on all three |
+| X7 | **HELD** | nothing there: BROAD 0 of 50 (WIDE 1, EVEN 1) |
+| X8 | **HELD** | leaving or gone over water: BROAD 3 of 20 (WIDE 2, EVEN 5) |
+| X9 | **HELD** | at the perched fly: BROAD 10 of 10 (WIDE 9, EVEN 10) |
+| X10 | **HELD** | from the sides: BROAD 29 of 30 (WIDE 25, EVEN 26) |
+| X11 | **HELD** | level: EVEN 6 of 10, BROAD 10 |
+
+**So, by the rule of 12.4: BROAD is the page's "Wide view", and "Diving at it" comes from 60 degrees up.** The narrow cross was what cost EVEN its level dives. The price is the dive from straight overhead, which EVEN sees and BROAD does not.
+
+**What this does not say.** The scale was chosen after looking at section 10's misses, and confirmed on new seeds of the same kinds of flight only. In the birch's shade BROAD lost 2 of 10 level attacks (11.5). Whether a real fly's cells are 60 or 80 degrees wide is not asked here.
