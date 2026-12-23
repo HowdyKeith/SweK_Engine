@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/flyGainEvenCut-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node tools/ship/flyGainEvenCut-selfcheck.mjs      (under a minute; IT NEVER RUNS THE ROUND -- it flies one fly's tie lives and no life of K9 or K10, reads the set-off mixed, short-tally mixed and
-// overlap rounds' committed files and no record of this round's)
+// Run: node tools/ship/flyGainEvenCut-selfcheck.mjs      (about a minute and a half; IT NEVER RUNS THE ROUND -- it flies one fly's tie lives and, for the verdict, three lives of three committed flies; before the
+// verdict it reads the set-off mixed, short-tally mixed and overlap rounds' committed files and no record of this round's)
 //
 // THE GATE OF THE EVEN-CUT ROUND (registered in brain/FLY_GAIN_EVEN_CUT_WIP.md before tools/ship/flyGainEvenCut.mjs and tools/ship/takeFlyGainEvenCut.mjs existed): the overlap and the gain read again on
 // fresh lives cut on the mean of the ways compared, beside the overlap round's own cut on OWN.
@@ -11,6 +11,7 @@
 //   3  THE CUT                  a tie HIGH; the scores; the registration's table over again from the overlap round's committed lives; AND THE TRAP: four ways that differ by chance alone
 //   4  THE RECORDS              made here on the committed files: each question MORE, LESS and CANNOT; a word needs both sets; broken sets refused
 //   5  THE COMMAND              it is this round's; no flight of K9 or K10, no read of its records
+//   6  THE VERDICT              the committed records, their words, the note's result, its table of the earlier rounds and what was added to their fifteen notes, the backlog rows
 // SABOTAGE LOG (2026-12-23, before any life of K9 or K10 was flown; each in a private copy of the tree, this gate alone; rows red): K1 the overlap round's seed 1 | K2 K10 on K9's base 1 | K3 DIR flown as
 //   LEN 1 | K4 the tie flown one way 2 | K5 a tie LOW 2 | K6 no sign flip 10 | K7 ALL4 without OWN 3 | K8 PAIR is OWN alone 3 | K9 Q1 cut on OWN 2 | K10 Q2 cut on OWN 2 | K11 Q3 cut evenly 2 | K12 X without
 //   BEFORE 1 (it threw) | K13 one set decides 1 | K14 the questions' streams out of order 4 | K15 weights unchecked 2 | K16 homes above 1 allowed 2 | K17 the tie unchecked against DIR 2 | K18 K10 may carry a
@@ -21,6 +22,7 @@
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import * as W from "./flyGainEvenCut.mjs";
 import * as LD from "./flyGainLenDirOverlap.mjs";
@@ -149,6 +151,101 @@ section(() => {
     const parts = src("tools/ship/flyGainEvenCut-selfcheck.mjs").split("// ==" + "= THE VERDICT"), me = parts[0].replace(/\/\/.*$/gm, "");
     ok("!! BEFORE THE VERDICT THIS GATE FLIES NO LIFE OF K9 OR K10 (three real flyOne calls, two over no lives and one over three of K1's), READS NO RECORD OF THIS ROUND'S, and starts no process", (me.match(/W\.flyOne\("COURSE64"/g) || []).length === 3 && /W\.flyOne\("COURSE64", 4, 10, F, SOM\.K1\.slice\(3, 6\), null\)/.test(me) && /W\.flyOne\("COURSE64", 4, 9, F, \[\]\)/.test(me) && /W\.flyOne\("COURSE64", 4, 10, F, \[\]\)/.test(me) &&
         !/W\.K(9|10)\.slice/.test(me) && !/W\.RESULTS\)/.test(me) && !/import[^;]*child_process/.test(parts.join("")));
+});
+// === THE VERDICT (brain/FLY_GAIN_EVEN_CUT_WIP.md sections 7 and 8): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at 65ceb1b24 before it was read, and is read here from the file; three flies flown again on three lives)");
+const f3 = (x) => (x >= 0 ? "+" : "") + x.toFixed(3), f4 = (x) => (x >= 0 ? "+" : "") + x.toFixed(4), flat = (p) => src(p).replace(/\s+/g, " ");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, W.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = W.reading(lines, ALL, som, stm);
+    ok("!! the results file is the one the run wrote: 97 records (96 flies, the recheck), sha256 b8ff32c1efa9...", lines.length === 97 && createHash("sha256").update(bytes).digest("hex") === "b8ff32c1efa97bc7b484a0096b4e5e9e2d50c2f643dc161e896b5e3d64dfcd06");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(W.readingLines(R)) === J([
+        "the checks hold: both committed files as committed; 48 flies on both sets once each, their committed weights, a home for every one of the 1,200 lives all four ways; the tie lives the committed OWN, BEFORE, LEN and DIR homes on K1 to the bit; HOMEP draw 1 the same twice",
+        "Q1 the overlap X, cut on the mean of all four ways, signed (1,200 lives a set):",
+        "  K9: mean -0.0009, sd 0.0699, t -0.42, p 6.725e-1 CANNOT | 99% [-0.0061, +0.0044] CANNOT: CANNOT",
+        "  K10: mean -0.0007, sd 0.0661, t -0.38, p 7.017e-1 CANNOT | 99% [-0.0058, +0.0041] CANNOT: CANNOT",
+        "-> Q1: CUT EVENLY, THE TWO PARTS OF THE CORRECTION CANNOT BE TOLD APART FROM THE WHOLE",
+        "Q2 the gain BEFORE - OWN, cut on the mean of OWN and BEFORE, signed (1,200 lives a set):",
+        "  K9: mean +0.0009, sd 0.2206, t 0.13, p 8.927e-1 CANNOT | 99% [-0.0156, +0.0173] CANNOT: CANNOT",
+        "  K10: mean -0.0014, sd 0.2070, t -0.23, p 8.198e-1 CANNOT | 99% [-0.0167, +0.0140] CANNOT: CANNOT",
+        "-> Q2: CUT EVENLY, THE CORRECTION CANNOT BE TOLD TO HELP EITHER HALF MORE",
+        "Q3 the overlap X, cut on OWN, signed (1,200 lives a set):",
+        "  K9: mean +0.0094, sd 0.0693, t 4.71, p 2.728e-6 ABOVE | 99% [+0.0044, +0.0147] ABOVE: ABOVE",
+        "  K10: mean +0.0053, sd 0.0659, t 2.81, p 5.063e-3 ABOVE | 99% [+0.0004, +0.0103] ABOVE: ABOVE",
+        "-> Q3: CUT ON THE FLY'S OWN HOMES, THE OVERLAP COMES AGAIN",
+        "      described K9: signed X cut on BEFORE -0.0040 (t -1.96), LEN +0.0016 (0.81), DIR -0.0099 (-4.97); X over all lives -0.0031 (-1.53), cut on OWN LOW +0.0063 HIGH -0.0125",
+        "      described K9: the gain BEFORE - OWN over all lives -0.0235 (t -3.71); cut on OWN LOW +0.0535 HIGH -0.1005; cut on BEFORE LOW -0.0969 HIGH +0.0499; cut on their mean LOW -0.0226 HIGH -0.0244; OWN and BEFORE correlate 0.685, sds 0.279 and 0.274",
+        "      described K10: signed X cut on BEFORE +0.0005 (t 0.27), LEN -0.0008 (-0.42), DIR -0.0050 (-2.63); X over all lives -0.0056 (-2.96), cut on OWN LOW -0.0003 HIGH -0.0110",
+        "      described K10: the gain BEFORE - OWN over all lives -0.0248 (t -4.17); cut on OWN LOW +0.0349 HIGH -0.0844; cut on BEFORE LOW -0.0911 HIGH +0.0416; cut on their mean LOW -0.0261 HIGH -0.0234; OWN and BEFORE correlate 0.733, sds 0.282 and 0.281"
+    ]), J(W.readingLines(R).filter((l) => l.startsWith("->"))));
+    ok("!! *** Q1 AND Q2 CANNOT, Q3 ABOVE: cut evenly there is no overlap and no half helped more, and the overlap round's own cut finds its overlap again on the same lives ***", J(R.word) === J({ Q1: 2, Q2: 2, Q3: 0 }));
+    const fl = lines.filter((r) => r.kind === "fly"), flown = [], diff = [];
+    for (const i of [0, 48, 95]) { const r = fl[i], again = W.flyOne(r.arm, r.s, r.set, F, W.SETS[r.set].slice(0, 3), null); flown.push(`${r.arm} ${r.s} K${r.set}`); if (W.KEYS.some((k) => J(again[k]) !== J(r[k].slice(0, 3))) || again.weightsHash !== r.weightsHash) diff.push(i); }
+    ok("!! FLOWN AGAIN AFTER THE READING (chosen by place in the file, not by score: the first, 49th and last fly records): each one's first three lives give their four homes again to the bit", new Set(flown).size === 3 && diff.length === 0, J({ flown, diff }));
+    const note = flat("brain/FLY_GAIN_EVEN_CUT_WIP.md"), res = note.slice(note.indexOf("## 7. The result"), note.indexOf("## 8. ")), P = R.per;
+    ok("the note's SECTION 7 carries the three words, the commit, both stops said plainly", ["Q1", "Q2", "Q3"].every((q) => res.includes(`* **${q}**: \`${W.WORDS[q][R.word[q]]}\``)) && /as committed unread at 65ceb1b24; sha256 b8ff32c1efa9/.test(res) && /\*\*The run, said plainly: it was stopped twice and resumed\.\*\*/.test(res) &&
+        /stopped it with 1 of its 97 records written, and I stopped it myself at 10 records/.test(res) && /the last 87 in 396\.6 minutes/.test(res));
+    const cell = (q) => R.Q[q].map((x) => `${f4(x.mean)}, ${x.t.toFixed(2)}, [${f4(x.lo)}, ${f4(x.hi)}]`).join(" | ");
+    ok("!! ITS TABLE AND NUMBERS ARE THE RECORDS'", ["Q1", "Q2", "Q3"].every((q) => res.includes(`${cell(q)} |`)) && res.includes(`(${f4(P[0].S.DIR.mean)}, t ${P[0].S.DIR.t.toFixed(2)}; ${f4(P[1].S.DIR.mean)}, t ${P[1].S.DIR.t.toFixed(2)})`) &&
+        res.includes(`LOW ${f4(P[0].G.OWN.lo)} HIGH ${f4(P[0].G.OWN.hi)} on K9 and ${f4(P[1].G.OWN.lo)}, ${f4(P[1].G.OWN.hi)} on K10`) && res.includes(`LOW ${f4(P[0].G.BEFORE.lo)} HIGH ${f4(P[0].G.BEFORE.hi)} and ${f4(P[1].G.BEFORE.lo)}, ${f4(P[1].G.BEFORE.hi)}`) &&
+        res.includes(`LOW ${f4(P[0].G.PAIR.lo)} HIGH ${f4(P[0].G.PAIR.hi)} and ${f4(P[1].G.PAIR.lo)}, ${f4(P[1].G.PAIR.hi)}`) && res.includes(`${f4(P[0].gain.mean)} (t ${P[0].gain.t.toFixed(2)}) and ${f4(P[1].gain.mean)} (t ${P[1].gain.t.toFixed(2)})`) &&
+        P.every((p) => Math.abs(p.G.PAIR.lo - p.G.PAIR.hi) < 0.003) && 2 * Math.max(...R.Q.Q2.flatMap((x) => [Math.abs(x.lo), Math.abs(x.hi)])) < 0.0355 && P.every((p) => p.G.OWN.lo - p.G.OWN.hi > 0.115 && p.G.OWN.lo - p.G.OWN.hi < 0.155));
+    const turned = P.every((p) => p.G.BEFORE.lo < 0 && p.G.BEFORE.hi > 0), dirBelow = P.every((p) => p.S.DIR.mean < 0), came = (b) => (b ? "**came**" : "**did not come**");
+    ok("!! EVERY EXPECTATION AGAINST WHAT CAME, as the records have it", [`Q1 CANNOT (93): ${came(R.word.Q1 === 2)}.`, `Q2 CANNOT (88): ${came(R.word.Q2 === 2)}.`, `Q3 ABOVE (62): ${came(R.word.Q3 === 0)}.`, `The overlap cut on DIR below zero on both sets (85): ${came(dirBelow)}.`, `The gain cut on BEFORE turned round on both (97): ${came(turned)}.`].every((x) => res.includes(x)));
+    ok("... and what it says: the word withdrawn, and that CANNOT proves nothing by itself", /\*\*The overlap round's word is withdrawn\.\*\*/.test(res) && /CANNOT is not a proof of nothing/.test(res));
+
+    // section 8: every earlier round's committed homes, cut on OWN and cut on the mean of the two ways compared
+    const flies = (p) => fs.readFileSync(path.join(ENG, `brain/${p}Round.jsonl`), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((r) => r.kind === "fly"), cache = {}, of = (p) => (cache[p] ??= p === "flyGainEvenCut" ? fl : flies(p));
+    const lifeOf = (p, k, g, keep = () => true, n = 1200) => { const u = of(p).filter((r) => r.set === k && keep(r)); return Array.from({ length: n }, (_, l) => meanOf(u.map((r) => (typeof g === "string" ? r[g][l] : g(r, l))))); };
+    const mid = (a, b) => a.map((x, i) => (x + b[i]) / 2), less = (a, b) => a.map((x, i) => x - b[i]), halves = (d, score) => { const lo = W.cutOn(score); return [true, false].map((z) => meanOf(d.filter((_, i) => lo[i] === z))); };
+    const slope = (y, x) => { const a = meanOf(x), b = meanOf(y); let p = 0, q = 0; x.forEach((v, i) => { p += (v - a) * (y[i] - b); q += (v - a) ** 2; }); return p / q; }, spread = (v) => { const m = meanOf(v); return Math.sqrt(meanOf(v.map((x) => (x - m) ** 2))); };
+    const TWO = [1, 2], CORR = ["flyTallyGated", "flyGainFreshPair", "flyGainCeiling", "flyGainHomedCost", "flyGainWayHome", "flyGainSetOff", "flyGainSetOffMixed"].map((p) => [p, TWO]), LAST = [["flyGainLenDirOverlap", [7, 8]], ["flyGainEvenCut", [9, 10]]];
+    const PLAN = { corr: ["CORR, the full correction", CORR], after: ["AFTER, on the way home only", CORR.slice(5)], before: ["BEFORE, on the way out only", [...CORR.slice(5), ["flyGainDirectionGate", TWO], ...LAST]], len: ["LEN, the way out's length only", [["flyGainShortTallyMixed", TWO], ...LAST]], dir: ["DIR, the way out's direction only", [["flyGainShortTallyMixed", TWO], ...LAST]] };
+    const at = (p, k, way) => { const own = lifeOf(p === "flyGainShortTallyMixed" ? "flyGainSetOffMixed" : p, k, "own"), w = lifeOf(p, k, way), d = less(w, own); return { own, w, d, t: M.tTest(d), byOwn: halves(d, own), even: halves(d, mid(own, w)) }; };
+    const rows = Object.fromEntries(Object.entries(PLAN).map(([way, [, on]]) => [way, on.flatMap(([p, ks]) => ks.map((k) => ({ p, k, ...at(p, k, way) })))])), rg = (v) => `${f3(Math.min(...v))} to ${f3(Math.max(...v))}`, sec8 = note.slice(note.indexOf("## 8. "));
+    const table = Object.entries(PLAN).map(([way, [name]]) => { const r = rows[way]; return `| ${name} | ${r.length} | ${[r.map((x) => x.t.mean), r.map((x) => x.byOwn[0]), r.map((x) => x.byOwn[1]), r.map((x) => x.even[0]), r.map((x) => x.even[1])].map(rg).join(" | ")} |`; });
+    ok("!! SECTION 8'S TABLE IS WHAT THE COMMITTED HOMES GIVE: five ways over OWN on every set they were flown on, cut on OWN and cut evenly", table.every((x) => sec8.includes(x)), table.find((x) => !sec8.includes(x)) || "");
+    ok("!! ... and so is what it says of it: the full correction and AFTER better over all lives on every set, BEFORE below zero on all ten; cut evenly the full correction harms the HIGH half by 0.001 at most and DIR costs the LOW half on all six", rows.corr.length === 14 && rows.corr.every((x) => x.t.t > 2.6) && rows.after.every((x) => x.t.t > 2.6) &&
+        rows.before.length === 10 && rows.before.every((x) => x.t.mean < 0 && x.even[0] < 0 && x.even[1] < 0) && rows.corr.filter((x) => x.even[1] > 0).length === 13 && Math.min(...rows.corr.map((x) => x.even[1])) > -0.001 && rows.dir.length === 6 && rows.dir.every((x) => x.even[0] < 0));
+    const gap = (r) => { const v = r.map((x) => x.even[0] - x.even[1]); return `${Math.min(...v).toFixed(3)} to ${Math.max(...v).toFixed(3)}`; };
+    ok("!! ... AND WHAT IT LEAVES OPEN: on the even cut both still help LOW more on every set, and their spread is smaller than OWN's on every set", sec8.includes(`(CORR by ${gap(rows.corr)}, AFTER by ${gap(rows.after)})`) && [...rows.corr, ...rows.after].every((x) => x.even[0] > x.even[1] && spread(x.w) < spread(x.own)) && /Lives sorted by homes flown in \*\*other gusts\*\*/.test(sec8));
+    const X = rows.len.map((x, i) => M.tTest(x.own.map((o, l) => x.w[l] + rows.dir[i].w[l] - rows.before.find((b) => b.k === x.k && b.p === (x.p === "flyGainShortTallyMixed" ? "flyGainSetOffMixed" : x.p)).w[l] - o))), xm = X.map((x) => x.mean);
+    ok("!! ... with no cut, X is below zero on all six sets, as written", xm.every((x) => x < 0) && sec8.includes(`(${f4(Math.max(...xm))} to ${f4(Math.min(...xm))}; the largest, K10's, t ${X[5].t.toFixed(2)})`) && xm[5] === Math.min(...xm));
+
+    // the notes of the earlier rounds: each carries its addition, and every number in it is worked out here
+    const split = (p, k, g) => [0, 1].map((z) => { const own = lifeOf(p, k, "own", (r) => r.s % 2 === z), co = lifeOf(p, k, "corr", (r) => r.s % 2 === z); return halves(lifeOf(p, k, g, (r) => r.s % 2 !== z), mid(own, co)); }).reduce((a, b) => a.map((x, i) => (x + b[i]) / 2));
+    const gain = (r, l) => r.corr[l] - r.own[l], e100 = (r, l) => r.ownD[l][1] - r.corrD[l][1], ev = (way, p, k) => rows[way].find((x) => x.p === p && x.k === k).even, slopes = rows.corr.map((x) => slope(x.d, mid(x.own, x.w)).toFixed(2)), two = (p, k, a, b, d) => ({ d: M.tTest(d), h: halves(d, mid(a, b)) });
+    const aim = TWO.map((k) => two(0, 0, lifeOf("flyGainHomedCost", k, "own"), lifeOf("flyGainHomedCost", k, "corr"), lifeOf("flyGainHomedCost", k, (r, l) => Math.abs(r.corrAim[l]) - Math.abs(r.ownAim[l])))), err = TWO.map((k) => two(0, 0, lifeOf("flyGainSetOff", k, "own"), lifeOf("flyGainSetOff", k, "before"), lifeOf("flyGainWayOut", k, (r, l) => Math.abs(r.eB[l]) - Math.abs(r.eO[l]))));
+    const g3 = TWO.map((k) => split("flyGainCeiling", k, gain)), e = TWO.map((k) => split("flyGainWayHome", k, e100)), eAll = TWO.map((k) => M.tTest(lifeOf("flyGainWayHome", k, e100)).t.toFixed(2)), hAll = rows.corr.filter((x) => x.p === "flyGainWayHome").map((x) => x.t.t.toFixed(2));
+    const st6 = (q) => TWO.map((k) => { const own = lifeOf("flyGainSetOff", k, "own", undefined, 600), w = lifeOf("flyGainShortTally", k, q, undefined, 600); return f3(halves(less(w, own), mid(own, w))[0]); }), gate = (q) => TWO.map((k) => { const own = lifeOf("flyGainDirectionGate", k, "own"), w = lifeOf("flyGainDirectionGate", k, q); return halves(less(w, own), mid(own, w)).map(f3); });
+    const or = TWO.map((k) => { const b = lifeOf("flyGainOracle", k, "before"), n = lifeOf("flyGainOracle", k, "len"), d = less(lifeOf("flyGainOracle", k, (r, l) => Math.max(r.before[l], r.len[l])), b); return { n: halves(d, n).map(f3), m: halves(d, mid(b, n)).map(f3) }; });
+    const gt = TWO.map((k) => { const own = lifeOf("flyTallyGated", k, "own"), c = lifeOf("flyTallyGated", k, "corr"), w = lifeOf("flyTallyGated", k, "gated"); return { c: halves(less(c, own), mid(own, c)).map(f3), g: halves(less(w, own), mid(own, w)).map(f3) }; });
+    const bf = (p) => TWO.map((k) => ev("before", p, k).map(f3)), low = (way, k) => { const x = rows[way].find((y) => y.p === "flyGainShortTallyMixed" && y.k === k), lo = W.cutOn(mid(x.own, x.w)); return M.tTest(x.d.filter((_, i) => lo[i])); }, all = (way, k) => rows[way].find((y) => y.p === "flyGainShortTallyMixed" && y.k === k).t;
+    const [jb, kb, gb, gg] = [bf("flyGainSetOff"), bf("flyGainSetOffMixed"), gate("before"), gate("gate")], sm = [low("dir", 1), low("dir", 2), low("len", 1), low("len", 2)], sa = [all("dir", 1), all("dir", 2), all("len", 1), all("len", 2)], tm = (x) => `${f3(x.d.mean)}`;
+    const ADDED = {
+        FLY_GAIN_WHICH_LIVES: [`about ${Math.max(...slopes).toFixed(2)} to ${Math.min(...slopes).toFixed(2)} (on the fourteen later sets of 1,200 lives)`, "Q3 (own home accounts for the gap) used that slope and rests on it"],
+        FLY_GAIN_FRESH_PAIR: [`Against the mean of the two homes it is ${slopes[2]} and ${slopes[3]}`, "has no cut in it and stands"],
+        FLY_GAIN_CEILING: [`**gains** ${f4(g3[0][1])} (G3) and ${f4(g3[1][1])} (G4)`, "is therefore not something this round can bear"],
+        FLY_GAIN_HOMED_COST: [`is ${f4(aim[0].h[0])} on LOW and ${f4(aim[0].h[1])} on HIGH (G5), ${f4(aim[1].h[0])} and ${f4(aim[1].h[1])} (G6)`, `(${tm(aim[0])}, t ${aim[0].d.t.toFixed(2)}; ${tm(aim[1])}, t ${aim[1].d.t.toFixed(2)})`],
+        FLY_GAIN_WAY_HOME: [`E100 is ${f3(e[0][0])} on LOW and ${f3(e[0][1])} on HIGH (G7), ${f3(e[1][0])} and ${f3(e[1][1])} (G8)`, `(t ${eAll.join(", ")})`, `(t ${hAll.join(", ")})`],
+        FLY_GAIN_SET_OFF: [`(J1 LOW ${jb[0][0]} HIGH ${jb[0][1]}, J2 ${jb[1][0]} and ${jb[1][1]})`, "S1 and S2 are over all lives and stand"],
+        FLY_GAIN_SET_OFF_MIXED: [`(K1 LOW ${kb[0][0]} HIGH ${kb[0][1]}, K2 ${kb[1][0]} and ${kb[1][1]})`, "S1 and S2 are over all lives and stand"],
+        FLY_GAIN_WAY_OUT: [`is LOW ${f3(err[0].h[0])} HIGH ${f3(err[0].h[1])} on J1 and ${f3(err[1].h[0])}, ${f3(err[1].h[1])} on J2, and over all lives ${tm(err[0])} (t ${err[0].d.t.toFixed(2)}) and ${tm(err[1])} (t ${err[1].d.t.toFixed(2)})`],
+        FLY_GAIN_SHORT_TALLY: [`DIR is ${st6("dir")[0]} (J1) and ${st6("dir")[1]} (J2) there, LEN ${st6("len")[0]} and ${st6("len")[1]}`],
+        FLY_GAIN_SHORT_TALLY_MIXED: [`DIR on the LOW half is **${f3(sm[0].mean)}** (K1, t ${sm[0].t.toFixed(2)}) and **${f3(sm[1].mean)}** (K2, t ${sm[1].t.toFixed(2)}), and LEN is ${f3(sm[2].mean)} (t ${sm[2].t.toFixed(2)}) and ${f3(sm[3].mean)} (t ${sm[3].t.toFixed(2)})`,
+            `Over all lives DIR is ${f3(sa[0].mean)} (t ${sa[0].t.toFixed(2)}) and ${f3(sa[1].mean)} (t ${sa[1].t.toFixed(2)}), LEN ${f3(sa[2].mean)} and ${f3(sa[3].mean)}`, "neither of this round's two words can be borne by it"],
+        FLY_GAIN_DIRECTION_GATE: [`(LOW ${gb[0][0]} and ${gb[1][0]}, HIGH ${gb[0][1]} and ${gb[1][1]}) and so does GATE (${gg[0][0]} and ${gg[1][0]}, ${gg[0][1]} and ${gg[1][1]})`, "D1 and D2 are over all lives and stand"],
+        FLY_GAIN_ORACLE: [`(LOW ${or[0].n[0]} HIGH ${or[0].n[1]} on H1, ${or[1].n[0]} and ${or[1].n[1]} on H2)`, `they are ${or[0].m[0]} and ${or[0].m[1]}, ${or[1].m[0]} and ${or[1].m[1]}`],
+        FLY_GAIN_ORACLE_SIGNAL: ["R1 and R2 are over all lives and stand", "cut on BEFORE and hold a difference from BEFORE"],
+        FLY_GAIN_LEN_DIR_OVERLAP: ["**This round's word is WITHDRAWN.**", `(K9 ${f4(R.Q.Q3[0].mean)}, t ${R.Q.Q3[0].t.toFixed(2)}; K10 ${f4(R.Q.Q3[1].mean)}, t ${R.Q.Q3[1].t.toFixed(2)})`, `(${f4(R.Q.Q1[0].mean)}, t ${R.Q.Q1[0].t.toFixed(2)}; ${f4(R.Q.Q1[1].mean)}, t ${R.Q.Q1[1].t.toFixed(2)})`],
+        FLY_TALLY_GATED: [`(HIGH ${gt[0].c[1]} on H1, ${gt[1].c[1]} on H2; LOW ${gt[0].c[0]} and ${gt[1].c[0]})`, `(HIGH ${gt[0].g[1]} and ${gt[1].g[1]}, LOW ${gt[0].g[0]} and ${gt[1].g[0]})`],
+    };
+    const missing = Object.entries(ADDED).flatMap(([n, want]) => { const t = flat(`brain/${n}_WIP.md`), i = t.indexOf("**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).**"); return i < 0 ? [`${n}: no addition`] : want.filter((x) => !t.slice(i).includes(x)).map((x) => `${n}: ${x}`); });
+    ok("!! EACH OF THE FIFTEEN EARLIER NOTES SAYS WHAT ITS HALVES CAN BEAR, and every number in the addition is what its committed homes give", Object.keys(ADDED).length === 15 && missing.length === 0, missing.slice(0, 4).join(" || "));
+    const rowsOf = (id) => src("tools/ship/nextRounds.mjs").split(`id: "${id}"`)[1].split("},")[0], mine = rowsOf("fly-gain-even-cut");
+    ok("the backlog row is DONE with the three words and the results commit, and the overlap round's row says its word is withdrawn", /blocker: "DONE -- read 2026-12-23 \(brain\/FLY_GAIN_EVEN_CUT_WIP\.md sections 7 and 8, results 65ceb1b24\)/.test(mine) && ["Q1", "Q2", "Q3"].every((q) => mine.includes(W.WORDS[q][R.word[q]])) && /the run was stopped twice and resumed/.test(mine) &&
+        /THE WORD IS WITHDRAWN 2026-12-23 by the even-cut round/.test(rowsOf("fly-gain-len-dir-overlap")));
+    const post = src("tools/ship/flyGainEvenCut-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate flies only three lives of three flies and starts no process", (post.match(/W\.flyOne\(/g) || []).length === 1 && /\.slice\(0, 3\), null\)/.test(post) && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
 });
 console.log(`\nflyGainEvenCut-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

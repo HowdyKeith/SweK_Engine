@@ -98,3 +98,9 @@ The scratch's LOW-half drop (0.602 to 0.523, on 4 flies and 150 mixed lives) did
 **What it does not say.** It does not say why the compass's corrections mislead the tally on those lives, nor that a fly's
 tally works so. The lives are the set-off round's arithmetic sets (the exception said in section 2), so this is a statement
 about that round's result on its own lives. Of these flies in this scene; nothing here is of the animal.
+
+**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).** The halves here are cut on OWN, and a life
+chosen for a high own home is one where the own tally happened to point well. Cut on the mean of OWN's and BEFORE's homes,
+BEFORE's error less OWN's is LOW +0.019 HIGH +0.031 on J1 and +0.024, +0.021 on J2, and over all lives +0.025 (t 2.26) and +0.023
+(t 2.10). So E1 LARGER is not a fact about the well homed lives: the correction laid on the way out turns the tally a little away
+on any life, if it does. The words above stay as they were read.

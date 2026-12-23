@@ -113,3 +113,10 @@ the two kinds of life. It does not say anything about D below 0.3, about other f
 
 **Expectations, as registered:** DEV chooses a D below pi, 85: **came** (0.3). K1 BETTER on both sets, 55: **did not
 come** (CANNOT on both, with the point estimates below zero). K2 BETTER on both, 70: **came**.
+
+**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).** K1 and K2 are over all lives and stand. The
+described halves are cut on OWN and hold a difference from OWN, so chance alone sets them apart. Cut on the mean of the two homes,
+the corrected tally does not cost the well homed half (HIGH +0.025 on H1, +0.019 on H2; LOW +0.047 and +0.049), and the gated one
+gains on both as well (HIGH +0.018 and +0.008, LOW +0.045 and +0.040). So the cost this gate was built to give back was mostly the
+cut's, and "gives back most of the correction's cost" should not be read as a finding about those lives. The words above stay as
+they were read.
