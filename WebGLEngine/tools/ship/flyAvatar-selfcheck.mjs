@@ -7,6 +7,7 @@
 //   3  QA2 (hard): poseAt is pure (twice equal, 9 states x 2,000 times, no NaN or infinity) and no module of the round names a clock, a random source, the network or the DOM (comments left out of the read);
 //   4  QA3, QA4, QA5, QA6: the states are apart (and the one pair that is not, said); the tripod gait; the takeoff table; the blend, over 72 ordered pairs at 60 Hz;
 //   5  QB1 (hard), QB2, QB3, QB4: the painter's bytes, nine pinned hashes, symmetry and coverage from above, translucent wings, the cost;
+//   5b the painter's other cameras, sizes, backgrounds and planes, and the bounding boxes against no boxes (what its first mutation sweep asked for);
 //   6  QD1 (hard), QD2, QD3: the twelve recorded episodes and their timelines (pinned hashes), the independent re-derivation, the number of states each shows;
 //   7  the drive (the relay's two messages): every move, talking, the holds, the idle ornament, the replay's priority, hostile messages;
 //   8  QH2 (the files this round must not edit, pinned by sha-256) and the shape of the new files (ASCII, imports, nothing outside);
@@ -18,7 +19,30 @@
 // WHAT THE FIRST READS SAID, PLAINLY: QA3 (priced 85) holds at 0.5 s with a floor of 0.119 rad but MISSES at 1.3 s by one pair: takeoff and flight are 0.050 rad apart there, because a takeoff is a transient that
 // ends in flight and by 0.7 s it has arrived; the gate pins that pair and that number instead of changing the threshold. QA6's non-angle worst step is 0.1498 against 0.15: a pass by 0.0002, i.e. at the edge.
 //
-// SABOTAGES: none run yet (they are logged here AFTER they are run).
+// SABOTAGES AND SWEEPS (one mutation at a time by a scratch harness, the pure gate run alone against each, the file restored with its md5 IDENTICAL after every one; logged here after they were run).
+// Four modules, one first sweep each, the survivors judged ONE BY ONE and the gate grown by a row for every survivor that was a real gap; the numbers after the fixes are the re-runs of the survivors only:
+//   ui/flyAvatarDrive.mjs   84 mutations, 56 killed, 28 survived. Gaps: the holds (7), the gait of a move, talking and idle (5), the replay clock's restart at a change of pace, the talking handler (2), the idle move's return, the
+//       replaying() boundaries (2). Now 5 survive, all equivalent: the initial values of talkingSince and moveUntil (2), moveUntil = 0 in the idle branch (1), `<` against `<=` at now == moveUntil in wantReplay (1: the 20 s wait dominates),
+//       stopReplay's default argument 0 -> 1 (1: a millisecond of the idle clock). Later, a bug found on the page (below) changed two lines: 4 mutations of them, 4 killed.
+//   render/flyActivity.mjs  42 mutations, 32 killed, 10 survived. Gaps: five `rule` indices (now one row per combination). Now 5 survive, equivalent: the table indices of rest, groom, sing, takeoff and flight, states no replay
+//       timeline can contain (the indices of walk, feed, freeze and caught are pinned by the twelve timeline hashes).
+//   render/flyBody.mjs      665 mutations, 596 killed, 69 survived. The nine pictures at t = 0.5 s cannot see most pose constants (0.5 is a zero of most of the sines), so the gate now pins every state's 43 numbers and every primitive at
+//       six other times (0.05, 0.15, 0.24, 0.31, 0.83, 1.7 s), the takeoff table by value, the proboscis and wing-stroke thresholds, and left and right by name. Found on the way: two helpers nothing called (removed), flightPose's argument
+//       never different from its default (removed), and a wing guard that tested the already-normalised vector so it never fired (rewritten: a wing held straight up now has a defined chord). Now 7 survive, all judged equivalent: clamp01 at
+//       exactly 0 (1), `+ 0.5` against `- 0.5` of a phase taken modulo 1 (1), a swing boundary at an exactly equal phase (2), `0.25 * sign` as `0.25 / sign` for a sign of plus or minus one (1), norm's `|| 1` for a zero vector (1), the
+//       abdomen's side axis normalised again (1).
+//   render/flyPaint.mjs     819 mutations, 685 killed, 134 survived (the largest gap of the four: the gate read one camera at one size). Rows 5b now read the three cameras' numbers and fingerprints, a close view and a view from inside the thorax,
+//       fitCam against its formula, the elevation clamp, wide and tall pictures against the square one, 1 x 1, 3 x 3 and 161 x 161 centre pixels, the background argument, the part plane, `covered`, `omit`, the depth plane, and a ray exactly
+//       along a limb's axis (analytic depth, from 3 and from 0.8 away). *** THE BOUNDING BOXES WERE READ BY A COMPARISON WITH NO BOXES (`exact`), and 60 seeded random cameras found a REAL DEFECT: at a wide field (1.05 rad; the page uses 0.55)
+//       a close abdomen and a wing lost pixels, because the box took the sphere's on-axis size times 1.2. boxOf now uses the cone's extent off the axis; 600 further random cameras differ nowhere; the gate reads 500 of them and 54 fixed
+//       pictures; the nine pinned hashes did not move. *** Two options were added to the painter for this (`exact` and `depth`), and the new lines were mutated too (72 sites in boxOf and 3 others). After the re-runs 69 survive,
+//       all judged: 27 in boxOf (changes inside its 10 percent + 2 px margin, or a larger box, or the fallback's boundary: no picture changes; the gate reads that the box NEVER CUTS a pixel, not that it is TIGHT, and the margin is a
+//       speed choice nobody registered), and 42 that cannot change a picture: ties and tangent rays (measure zero), the 1e-12 guard of the axis-parallel branch (the limb rows run at about 1e-17), array sizes and loop bounds that write
+//       past the end (ignored by a typed array), a clamp that the byte array saturates anyway (`min(1, ...)` as `min(2, ...)`, an alpha of 256), `cross` and `norm` called with a horizontal first argument or normalised straight after,
+//       the part-id lookup's first group (the thorax, one primitive), and the buffers' initial lengths (reallocated at the first call).
+// THE PAGE'S OWN CODE is sabotaged by hand in the Run gate's header (22 replacements, three of them 0 red first, one a real bug in the drive). The gate's own bugs, found by its first runs: the register's sha placeholder, `swapSide` on `leg:L1`-style
+// names, a precedence bug in `canon()`, a nonsense plate form, QA5's takeoff end (0.95, not 0.9), QA6's worst (0.314), QB1 comparing REST with poseAt("rest", 0.5). THE ONE REAL MODULE BUG THE ROWS FOUND BEFORE ANY SWEEP: a wing's pitch rotated the chord
+// the same way on both sides, so equal pitch was not a mirror image (QA1 went red on a mirrored pose); fixed as `sd * pitch`, and the takeoff and flight hashes moved.
 //
 // Run: node tools/ship/flyAvatar-selfcheck.mjs
 "use strict";
@@ -516,6 +540,15 @@ sec("7. THE DRIVE: THE RELAY'S TWO MESSAGES, TURNED INTO STATES");
         const e = FD.createDrive(); e.startReplay(tl, 1000);
         ok("replaying() reads from the replay's own start: true one tick in (start 1000, now 1100), true at the last tick, false at the first instant past the last tick, and false before it ends only if stopped", e.replaying(1000 + T) && e.replaying(1000 + 5 * T - 1) && !e.replaying(1000 + 5 * T) && e.replaying(1000));
     }
+    {
+        // found by the Run gate on its first sabotage list: a requestAnimationFrame stamp is the frame's START, so it can be a hair behind the performance.now() the replay was started at; the drive then read a negative tick, dropped the whole replay and the fly went back to rest
+        const T = FD.REPLAY_TICK_MS, tl = { entries: [{ state: "feed", gait: 1 }, { state: "freeze", gait: 1 }, { state: "walk", gait: 2 }] };
+        const d = FD.createDrive(); d.startReplay(tl, 1000);
+        const safe = (now) => { try { return d.stateAt(now); } catch (e) { return { source: "threw: " + String(e && e.message).slice(0, 60), tick: -9, state: "?", gait: 0 }; } };
+        const early = safe(995), at0 = safe(1000), at1 = safe(1000 + T), at2 = safe(1000 + 2 * T), after = safe(1000 + 3 * T);
+        ok("a frame whose clock is a hair BEHIND the replay's start shows the first tick and does not drop the replay: at 995 (start 1000) it is replay tick 0 (feed), the replay is still running at 1000 (tick 0), 1000 + T (tick 1, freeze) and 1000 + 2T (tick 2, walk at gait 2), and ends on its own at 1000 + 3T (idle, source idle)",
+            early.source === "replay" && early.tick === 0 && early.state === "feed" && at0.tick === 0 && at1.tick === 1 && at1.state === "freeze" && at2.tick === 2 && at2.state === "walk" && at2.gait === 2 && after.source === "idle" && after.state === "rest", JSON.stringify([early.tick, at0.tick, at1.tick, at2.tick, after.source]));
+    }
     for (const bad of [null, undefined, 3, "swek:move", {}, { type: "swek:move" }, { type: "swek:move", move: "backflip" }, { type: "swek:move", move: "__proto__" }, { type: "swek:move", move: "constructor" }, { type: "swek:move", move: "toString" }, { type: "swek:other", move: "nod" }, { type: "move", move: "nod" }, [], { type: ["swek:move"], move: "nod" }]) {
         const d = FD.createDrive(), before = JSON.stringify(d.stateAt(5)), r = d.message(bad, 5);
         if (r !== false || JSON.stringify(d.stateAt(5)) !== before) { ok(`a message that is not the relay's (${JSON.stringify(bad)}) is refused and changes nothing`, false); }
@@ -620,7 +653,7 @@ sec("9. QC1 (a hard row): THE ENTRY IN THE SWITCH; THE WORDS; THE PAGE'S SHAPE (
     ok("QH5: the page reads the embed flag by the word the frame sends and hides every control of its own in that mode (the side panel is display:none under body.embed)", /params\.get\("embed"\) === "1"/.test(page) && /classList\.add\("embed"\)/.test(page) && /body\.embed #side \{ display:none; \}/.test(page));
     const used = [...page.matchAll(/getElementById\("([^"]+)"\)/g)].map((x) => x[1]), have = new Set([...page.matchAll(/\sid="([^"]+)"/g)].map((x) => x[1]));
     ok("every element the page's script looks up by id is in its markup (a typo in an id is a control that does nothing)", new Set(used).size === 12 && used.every((x) => have.has(x)), used.filter((x) => !have.has(x)).join(", "));
-    ok("the page's messages are checked for origin and shape before they reach the drive, and it exposes what the Run gate reads (window.__fly with ready, state, source, tick, gait, hash, covered, frames, paintMs, replay) and its ready flag", /e\.origin !== location\.origin/.test(page) && /typeof e\.data !== "object"/.test(page) && ["ready", "state", "source", "tick", "gait", "hash", "frames", "paintMs", "covered", "replay"].every((k) => new RegExp(`\\b${k}\\b`).test(page.slice(page.indexOf("window.__fly = {"), page.indexOf("window.__fly = {") + 300))) && /window\.__flyReady = true/.test(page));
+    ok("the page's messages are checked for origin and shape before they reach the drive, and it exposes what the Run gate reads (window.__fly with ready, state, source, tick, gait, hash, covered, frames, paintMs, replay, t, cam) and its ready flag", /e\.origin !== location\.origin/.test(page) && /typeof e\.data !== "object"/.test(page) && ["ready", "state", "source", "tick", "gait", "hash", "frames", "paintMs", "covered", "replay", "t", "cam"].every((k) => new RegExp(`\\b${k}\\b`).test(page.slice(page.indexOf("window.__fly = {"), page.indexOf("window.__fly = {") + 300))) && /window\.__flyReady = true/.test(page));
     ok("server.html has ONE door link to /fly-avatar.html, beside the other avatar pages (after the Heerich link)", (srv.match(/href="\/fly-avatar\.html"/g) || []).length === 1 && srv.indexOf('href="/fly-avatar.html"') > srv.indexOf('href="/heerich-avatar.html"') && srv.indexOf('href="/fly-avatar.html"') - srv.indexOf('href="/heerich-avatar.html"') < 900);
     for (const f of ["fly-avatar.html", "ui/flyAvatarText.mjs", "tools/ship/flyAvatarRun-selfcheck.mjs"]) ok(`${f} is ASCII`, /^[\x00-\x7f]*$/.test(fs.readFileSync(path.join(ENG, f), "utf8")));
     ok("ui/flyAvatarText.mjs imports only the drive, the body and the activity module, and names no clock, random source, fetch or DOM", eq([...fs.readFileSync(path.join(ENG, "ui/flyAvatarText.mjs"), "utf8").matchAll(/^import .* from "([^"]+)"/gm)].map((x) => x[1]), ["./flyAvatarDrive.mjs", "../render/flyBody.mjs", "../render/flyActivity.mjs"]) && !/\b(Date|performance|fetch|document|window|Math\s*\.\s*random|setTimeout)\b/.test(fs.readFileSync(path.join(ENG, "ui/flyAvatarText.mjs"), "utf8").replace(/\/\/.*$/gm, "")));

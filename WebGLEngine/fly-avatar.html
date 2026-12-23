@@ -51,7 +51,7 @@ const CAMS = { default: FP.DEFAULT_CAM, top: FP.TOP_CAM, side: FP.SIDE_CAM };
 let cam = { ...FP.DEFAULT_CAM }, camName = "default", held = null, gait = 1, replayName = "";
 let frames = 0, paintMs = 0, lastPaint = 0, statusAt = 0, readyFlagged = false;
 const t0Wall = performance.now();
-const fly = window.__fly = { ready: false, state: "rest", source: "idle", tick: -1, gait: 1, hash: "", frames: 0, paintMs: 0, wallMs: 0, covered: 0, size: 0, embed, replay: "" };
+const fly = window.__fly = { ready: false, state: "rest", source: "idle", tick: -1, gait: 1, hash: "", frames: 0, paintMs: 0, wallMs: 0, covered: 0, size: 0, embed, replay: "", t: 0, cam: "default" };
 
 // what the host says: the two messages ui/avatarSwitch.js relays into this frame (same origin only)
 addEventListener("message", (e) => {
@@ -84,7 +84,7 @@ function frame(now) {
     const size = paintSize(), t = (now - s.t0) / 1000;
     const a = performance.now(), r = paint(s.state, t, s.gait, size);
     paintMs += performance.now() - a; frames++; lastPaint = now;
-    fly.state = s.state; fly.source = s.source; fly.tick = s.tick; fly.gait = s.gait; fly.hash = r.hash; fly.frames = frames; fly.paintMs = paintMs; fly.wallMs = performance.now() - t0Wall; fly.covered = r.covered / (size * size); fly.size = size; fly.replay = replayName;
+    fly.state = s.state; fly.source = s.source; fly.tick = s.tick; fly.gait = s.gait; fly.hash = r.hash; fly.frames = frames; fly.paintMs = paintMs; fly.wallMs = performance.now() - t0Wall; fly.covered = r.covered / (size * size); fly.size = size; fly.replay = replayName; fly.t = t; fly.cam = camName;
     if (!readyFlagged) { readyFlagged = true; fly.ready = true; window.__flyReady = true; document.body.dataset.fly = "ready"; }
     if (!embed && now - statusAt > 200) { statusAt = now; document.getElementById("status").textContent = `${s.state}  (${s.source}${s.tick >= 0 ? ", tick " + s.tick : ""})  ${r.covered} px covered, ${(paintMs / frames).toFixed(1)} ms a frame`; }
     // after a long idleness the fly acts out a recorded episode (the page says "replay")
@@ -100,7 +100,7 @@ async function startReplay(ep, now) {
         setTimeout(() => { if (!drive.replaying(performance.now())) { replayName = ""; fly.replay = ""; } }, tl.ticks * FD.REPLAY_TICK_MS + 250);
     } catch (e) { fly.replayError = String(e && e.message || e).slice(0, 200); }
 }
-fly.replayNow = async (kind, seed) => { await startReplay({ kind, seed }, performance.now()); return { name: replayName, ticks: drive.replaying(performance.now()) ? FA.timelineOf(await FA.recordEpisode(kind, seed)).ticks : 0 }; };
+fly.replayNow = async (kind, seed) => { held = null; await startReplay({ kind, seed }, performance.now()); return { name: replayName, ticks: drive.replaying(performance.now()) ? FA.timelineOf(await FA.recordEpisode(kind, seed)).ticks : 0 }; };
 fly.paintState = (state, t) => { const r = paint(state, t, 1, 160, FP.DEFAULT_CAM), got = ctx.getImageData(0, 0, 160, 160); lastPaint = 0; return { hash: FP.hashBytes(got.data), made: r.hash, covered: r.covered }; };
 fly.send = (msg) => drive.message(msg, performance.now());
 

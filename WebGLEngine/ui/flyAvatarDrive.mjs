@@ -28,8 +28,9 @@ export function createDrive() {
         if (talking) return { state: "sing", t0: talkingSince, gait: 1, source: "talking", tick: -1 };
         if (move) return { state: MOVE_STATE[move], t0: moveUntil - HOLD_MS[move], gait: 1, source: "move", tick: -1 };
         if (replay) {
-            const k = Math.floor((now - replay.start) / REPLAY_TICK_MS);
-            if (k >= 0 && k < replay.entries.length) {
+            // a requestAnimationFrame stamp is the frame's START, so it can be a hair behind the performance.now() the replay was started at; that frame shows the first tick rather than dropping the replay
+            const k = Math.max(0, Math.floor((now - replay.start) / REPLAY_TICK_MS));
+            if (k < replay.entries.length) {
                 // the pose clock restarts where the state changes, so a state is always seen from its own beginning
                 let j = k; while (j > 0 && replay.entries[j - 1].state === replay.entries[k].state && replay.entries[j - 1].gait === replay.entries[k].gait) j--;
                 const e = replay.entries[k];
