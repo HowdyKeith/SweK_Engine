@@ -513,7 +513,8 @@ window.addEventListener("load", function () {
           <div style="color:var(--go);font-weight:bold;font-size:11px;margin-bottom:4px;">&#128172; SweK chat <span style="color:var(--dim);font-weight:normal;">&mdash; the target box's avatar speaks it</span></div>
           <div id="chatLog" style="max-height:96px;overflow:auto;font-size:11px;color:var(--ink);margin-bottom:5px;display:flex;flex-direction:column;gap:2px;"></div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-            <select id="chatTo" title="who to send to" style="background:#0c1410;color:var(--ink);border:1px solid var(--line);border-radius:5px;font:11px ui-monospace,monospace;padding:3px 5px;cursor:pointer;"><option value="all">All peers</option></select>
+            <select id="chatTo" title="who to send to" style="background:#0c1410;color:var(--ink);border:1px solid var(--line);border-radius:5px;font:11px ui-monospace,monospace;padding:3px 5px;cursor:pointer;"><option value="all">All peers</option><option value="ai">&#129302; The AI</option></select>
+            <select id="chatAi" aria-label="Which AI answers" title="which AI answers (the engine's voice chat uses the same choice)" style="display:none;background:#0c1410;color:var(--ink);border:1px solid var(--line);border-radius:5px;font:11px ui-monospace,monospace;padding:3px 5px;cursor:pointer;"></select>
             <input id="chatText" placeholder="message&#8230;" maxlength="500" style="flex:1;min-width:120px;background:#0c1410;color:var(--ink);border:1px solid var(--line);border-radius:5px;font:11px ui-monospace,monospace;padding:4px 7px;">
             <button id="chatAttach" title="Attach files (up to 3, 8 MB each&#10;LAN peers fetch direct; cloud relay used when rendezvous is live)" style="font-size:14px;padding:1px 6px;background:#0c1410;color:var(--dim);border:1px solid var(--line);border-radius:5px;cursor:pointer;">&#128206;</button>
             <!-- v3812 -- DO NOT PUT AN `accept` MIME-WILDCARD ATTRIBUTE BACK ON THIS INPUT (the star-slash-star
@@ -1065,6 +1066,8 @@ window.addEventListener("load", function () {
             <a href="/ai-presence-orb.html" target="_blank" rel="noopener" title="krispuckett/murmur-web's AI-presence orb (MIT), hand-ported as a TSL graph (render/aiPresenceOrbTsl.mjs) plus a pure-JS state machine (render/aiPresenceOrbState.mjs): all 18 material species, chosen in the page's picker (default 'still', a quiet glass sphere with one slow internal glint; the choice is shared with the avatar panel and the engine's orb widget), driving through idle/listening/thinking/responding/success/error. render/aiPresenceOrbPresent.mjs adds the HDR present pass (exposure/bloom/tone-curve/dither)." style="color:#cfe9d8;text-decoration:none;border:1px solid #2c463a;padding:2px 6px;border-radius:3px;font-size:11px;">&#128302; AI-presence Orb</a>
             <!-- 2026-12-21 -- the OpenUltron orb's door, beside the other orb: also the "ultron" choice in ui/avatarSwitch.js. -->
             <a href="/openultron-orb.html" target="_blank" rel="noopener" title="OpenUltron's v3 neural orb (codewithnitish01/openultron, Apache-2.0): Ultron's red WebGL2 dust cloud with a 230-neuron synapse web, ten states from idle to error, vendored in vendor/openultron with only its types erased. Buttons hold each state; 'tour' plays upstream's preview loop. Needs WebGL2 float render targets." style="color:#cfe9d8;text-decoration:none;border:1px solid #2c463a;padding:2px 6px;border-radius:3px;font-size:11px;">&#128308; OpenUltron Orb</a>
+            <!-- 2026-12-23 -- the Visi face's door, beside the orbs: also the "visi" choice in ui/avatarSwitch.js. -->
+            <a href="/visi-avatar.html" target="_blank" rel="noopener" title="joshkim456/visi's face for an agent (MIT): eleven feelings that blend into one another, five activities, seven characters, and eyes that follow the pointer. Vendored in vendor/visi without its React wrapper. Buttons set each feeling and activity; the character you pick is the one the avatar panel shows." style="color:#cfe9d8;text-decoration:none;border:1px solid #2c463a;padding:2px 6px;border-radius:3px;font-size:11px;">&#128578; Visi Face</a>
             <a href="/ising.html" target="_blank" rel="noopener" title="Ising model: a real phase transition. Onsager's exact T_c = 2.269185, Yang's exact magnetisation curve matched to 0.01%, and the UNIVERSAL exponent gamma/nu = 7/4 recovered from scaling alone." style="color:#9fe6c0;text-decoration:none;border:1px solid #2a5a3a;padding:2px 6px;border-radius:3px;font-size:11px;">&#9673; Ising</a>
             <a href="/kepler.html" target="_blank" rel="noopener" title="Two-body orbits, and the instrument grades the INTEGRATOR: symplectic energy error stays BOUNDED forever while RK4 -- more accurate per step -- drifts linearly. Kepler III slope measured 1.500000000000014." style="color:#9fe6c0;text-decoration:none;border:1px solid #2a5a3a;padding:2px 6px;border-radius:3px;font-size:11px;">&#9673; Kepler</a>
             <a href="/schrodinger.html" target="_blank" rel="noopener" title="1D quantum: a square well whose levels go as n^2 and an oscillator whose levels are perfectly even -- OPPOSITE spectra from the same solver on the same grid, plus barrier tunnelling where classical physics says zero." style="color:#9fe6c0;text-decoration:none;border:1px solid #2a5a3a;padding:2px 6px;border-radius:3px;font-size:11px;">&#9673; Schrodinger</a>
@@ -3514,6 +3517,7 @@ A password fetches a token from the list server; an unregistered callsign needs 
     if(!_tickMuted && msg){ speakAloud(msg); }
   }
   // speak text aloud with the robot's mouth moving (shared by the ticker + the voice-on toggle)
+  var _talkU=null;   // the utterance swek:talking was last sent for, so an old one ending cannot silence a new one
   function speakAloud(text){
     if(!window.speechSynthesis || !text) return;
     if(_tickMuted || _isNoise(String(text))) return;          // never speak when muted, never speak scan-spam
@@ -3521,12 +3525,17 @@ A password fetches a token from the list server; an unregistered callsign needs 
       var clean=_tickStrip(text); if(clean.length>240) clean=clean.slice(0,240);   // no monster utterances (the 0x1fffffe8 line)
       var u=new SpeechSynthesisUtterance(clean); u.rate=1.05; var _bnd=false;
       function _bot(fn){ try{ var b=window._swekRobot; if(b) fn(b); }catch(e){} }
-      u.onstart=function(){ if(_tickMuted){ try{window.speechSynthesis.cancel();}catch(e){} return; } _bot(function(b){ b.setTalking&&b.setTalking(true); }); };
+      // 2026-12-23 -- swek:talking is SENT now. ui/avatarSwitch.js has relayed it into framed avatars since v3999 and nothing in the tree
+      // dispatched it, so only the SVG robot's mouth ever moved. onerror counts as an end: cancel() reports there, not on onend.
+      function _talk(on){ if(on) _talkU=u; else if(_talkU!==u) return; else _talkU=null; try{ window.dispatchEvent(new CustomEvent("swek:talking",{detail:{on:on}})); }catch(e){} }
+      u.onerror=function(){ _bot(function(b){ b.setTalking&&b.setTalking(false); }); _talk(false); };
+      u.onstart=function(){ if(_tickMuted){ try{window.speechSynthesis.cancel();}catch(e){} return; } _talk(true); _bot(function(b){ b.setTalking&&b.setTalking(true); }); };
       u.onboundary=function(){ if(_tickMuted) return; if(!_bnd){ _bnd=true; _bot(function(b){ b.setTalking&&b.setTalking(false); }); } _bot(function(b){ b.mouthPulse&&b.mouthPulse(130); }); };
-      u.onend=function(){ _bot(function(b){ b.setTalking&&b.setTalking(false); }); };
+      u.onend=function(){ _bot(function(b){ b.setTalking&&b.setTalking(false); }); _talk(false); };
       window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
     } catch(e){}
   }
+  window.speakAloud = speakAloud;   // 2026-12-23 -- the chat block below asks `typeof speakAloud`, and this one is private to its own block: no chat message was ever spoken
   function _tickScroll(){
     var clip=document.getElementById("tickClip"), txt=document.getElementById("tickText");
     if(clip && txt){
@@ -6430,7 +6439,7 @@ t:Date.now(),level:"info",msg:"📡 RustDesk view request sent — accept the in
     function updPeers(){
       fetch("/peer/list",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){
         var sel=$("chatTo"); if(!sel) return; var cur=sel.value;
-        var opts='<option value="all">All peers</option><option value="tv">\uD83D\uDCFA TV (toast)</option>';
+        var opts='<option value="all">All peers</option><option value="ai">\uD83E\uDD16 The AI</option><option value="tv">\uD83D\uDCFA TV (toast)</option>';
         ((j&&j.peers)||[]).forEach(function(pp){ var label=pp.name||pp.ip||shortHost(pp.url); opts+='<option value="'+esc(pp.url)+'">'+esc(label)+'</option>'; });
         sel.innerHTML=opts; if(cur){ try{ sel.value=cur; }catch(e){} }
         try{ updFp(); }catch(e){}
@@ -6457,7 +6466,7 @@ t:Date.now(),level:"info",msg:"📡 RustDesk view request sent — accept the in
     function addLog(m){
       var log=$("chatLog"); if(!log) return;
       var lock = (m.e2e||m._e2e) ? "\ud83d\udd12 " : "";
-      var who = m.scope==="out" ? ("You \u2192 "+(m.to==="all"?"all":esc(shortHost(m.to)))) : esc(m.fromName||"SweK");
+      var who = m.scope==="out" ? ("You \u2192 "+(m.to==="all"?"all":m.to==="ai"?"AI":esc(shortHost(m.to)))) : esc(m.fromName||"SweK");
       var color = m.scope==="out" ? "var(--dim)" : "var(--go)";
       var d=document.createElement("div");
       var html='<span style="color:'+color+';font-weight:bold;">'+lock+who+':</span>';
@@ -6504,7 +6513,7 @@ t:Date.now(),level:"info",msg:"📡 RustDesk view request sent — accept the in
         cc.myFp().then(function(mine){
           var base = mine ? ("your key: "+mine) : "";
           var to = sel ? sel.value : "all";
-          if(to && to!=="all" && cc.peerFingerprint){
+          if(to && to!=="all" && to!=="ai" && cc.peerFingerprint){
             var label = (sel && sel.options[sel.selectedIndex]) ? sel.options[sel.selectedIndex].text : to;
             cc.peerFingerprint(to).then(function(pf){ el.textContent = base + (pf ? ("  \u00b7  "+label+": "+pf) : ("  \u00b7  "+label+": no key yet")); });
           } else { el.textContent = base; }
@@ -6530,11 +6539,37 @@ t:Date.now(),level:"info",msg:"📡 RustDesk view request sent — accept the in
         }));
       }).then(function(results){ return results.filter(Boolean); });
     }
+    // 2026-12-23 -- ASK THE AI FROM HERE. ui/aiFeeling.mjs asks /ai/chat, takes the feeling the model named off the front of its
+    // reply, and announces it; ui/avatarSwitch.js hands it to the avatar in the panel. Nothing here goes to a peer or into the
+    // peer chat log. The AI and its Ollama model are the ones ui/sttLayer.js's voice chat keeps, under the same two keys.
+    var _aiKey="voxelengine.sttProvider", _aiBusy=false;
+    function _ls(k,d){ try{ return localStorage.getItem(k)||d; }catch(e){ return d; } }
+    function _aiPick(){ var s=$("chatAi"), to=$("chatTo"); if(s) s.style.display=(to&&to.value==="ai")?"":"none"; }
+    import("/ui/aiFeeling.mjs").then(function(m){
+      var s=$("chatAi"); if(!s) return;
+      m.PROVIDERS.forEach(function(p){ var o=document.createElement("option"); o.value=o.textContent=p; s.appendChild(o); });
+      s.value=_ls(_aiKey,"gemini"); if(!s.value) s.value="gemini";
+      s.onchange=function(){ try{ localStorage.setItem(_aiKey,s.value); }catch(e){} };
+      _aiPick();
+    }).catch(function(){});
+    function sendAi(text, box){
+      if(_aiBusy) return;
+      if(_pendingFiles.length){ addLog({scope:"in",fromName:"AI",text:"files can't be sent to the AI from here. Remove them and send again."}); return; }
+      var provider=($("chatAi")&&$("chatAi").value)||_ls(_aiKey,"gemini");
+      _aiBusy=true; box.value=""; addLog({scope:"out",to:"ai",text:text});
+      import("/ui/aiFeeling.mjs").then(function(m){
+        return m.askAi(text,{provider:provider,model:provider==="ollama"?_ls("voxelengine.sttOllamaModel",""):undefined});
+      }).then(function(r){
+        addLog({scope:"in",fromName:"AI ("+provider+")",text:r.ok?r.text:"\u26a0 "+r.error});
+        if(r.ok && typeof speakAloud==="function") speakAloud(r.text);
+      }).catch(function(e){ addLog({scope:"in",fromName:"AI",text:"\u26a0 "+((e&&e.message)||e)}); }).then(function(){ _aiBusy=false; });
+    }
     function send(){
       var t=$("chatText"), sel=$("chatTo"); if(!t) return;
       var text=(t.value||"").trim();
       var hasPending=_pendingFiles.length>0;
       if(!text && !hasPending) return;
+      if(sel && sel.value==="ai"){ sendAi(text, t); return; }   // before anything that could reach a peer
       t.value="";
       var to = sel?sel.value:"all";
       var wantEnc = $("chatEnc") ? $("chatEnc").checked : true;
@@ -6558,7 +6593,7 @@ t:Date.now(),level:"info",msg:"📡 RustDesk view request sent — accept the in
             });
           });
         } else {
-          var peers=[]; if(sel){ for(var i=0;i<sel.options.length;i++){ var v=sel.options[i].value; if(v && v!=="all") peers.push(v); } }
+          var peers=[]; if(sel){ for(var i=0;i<sel.options.length;i++){ var v=sel.options[i].value; if(v && v!=="all" && v!=="ai") peers.push(v); } }
           if(!peers.length){ rawSend({to:to,text:text}).then(function(){poll();}); return; }
           chatCrypto().then(function(cc){
             var jobs = peers.map(function(pu){
@@ -6572,7 +6607,7 @@ t:Date.now(),level:"info",msg:"📡 RustDesk view request sent — accept the in
     }
     var sb=$("chatSend"); if(sb) sb.onclick=send;
     var ti=$("chatText"); if(ti) ti.addEventListener("keydown",function(e){ if(e.key==="Enter" && !e.shiftKey) send(); });
-    var ct=$("chatTo"); if(ct) ct.onchange=updFp;
+    var ct=$("chatTo"); if(ct) ct.onchange=function(){ updFp(); _aiPick(); };
     // v1779 — fingerprint toggle: click the key icon to expand/collapse
     var _fpOpen=false;
     var fpToggle=$("chatFpToggle"), fpEl=$("chatFp");

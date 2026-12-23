@@ -962,3 +962,14 @@ export const COMMIT_BELT_DRIFT_20261222 = Object.freeze({
             why: "arrived as finger-layer.html's character (a6582129: the character file and its catalog, MIT)" }),
     }),
 });
+// 2026-12-23 -- one arrival on top of 2026-12-22's record (at the merge of the two branches; on its own branch it stood on 2026-12-21's and made 38): vendor/visi, joshkim456/visi's face (MIT), the server.html avatar choice "visi".
+export const COMMIT_BELT_DRIFT_20261223 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261222,
+    at: "2026-12-23",
+    bodiesNow: 40,   // 39 -> 40, visi
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261222.arrivedSince4475,
+        visi: Object.freeze({ now: Object.freeze(["20db0480"]),
+            why: "arrived as server.html's \"visi\" avatar choice (20db0480: the face's twenty-two core modules, types erased, with LICENSE and PROVENANCE)" }),
+    }),
+});

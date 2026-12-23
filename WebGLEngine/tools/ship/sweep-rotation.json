@@ -10701,6 +10701,18 @@
    "ms": 16846,
    "code": 0,
    "at": "2026-12-23T03:24:21.262Z"
+  },
+  {
+   "gate": "tools/ship/aiFeeling-selfcheck.mjs",
+   "ms": 2720,
+   "code": 0,
+   "at": "2026-12-23T17:48:28.899Z"
+  },
+  {
+   "gate": "tools/ship/visiAvatar-selfcheck.mjs",
+   "ms": 3636,
+   "code": 0,
+   "at": "2026-12-23T17:17:55.029Z"
   }
  ]
 }

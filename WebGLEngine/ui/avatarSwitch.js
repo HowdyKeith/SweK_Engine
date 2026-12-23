@@ -32,6 +32,7 @@
 "use strict";
 
 import { describeWebGPU } from "./webgpuProbe.mjs";
+import { cleanSignal } from "./aiFeeling.mjs";
 
 export const MODES = [
     { id: "svg", label: "\ud83e\udd16", title: "SweK robot (SVG) — cheap, always available, turns red on errors", kind: "svg" },
@@ -66,6 +67,12 @@ export const MODES = [
     // says so if they are missing -- the same in-page refusal krbn uses, so no `needs` here.
     { id: "ultron", label: "\ud83d\udd34", title: "OpenUltron neural orb \u2014 Ultron's red WebGL2 dust cloud and synapse web (Apache-2.0), speaking with the voice, wisps on an error", kind: "frame",
       src: "/openultron-orb.html?embed=1" },
+    // 2026-12-23 -- Keith: "yes, add visi as a server.html avatar choice". joshkim456/visi (MIT) is a WebGL face for an
+    // agent whose eleven feelings blend into one another. Upstream ships a React component; vendor/visi is the core
+    // under it, types erased, so no React arrives with it. ui/visiDrive.mjs moves it from this file's own relay
+    // (swek:talking -> speaking, swek:move error -> startled). Plain WebGL 1, and the page says so if that is missing.
+    { id: "visi", label: "\ud83d\ude42", title: "Visi \u2014 a WebGL face with eleven blending feelings (MIT); speaks with the voice, startles on an error, eyes follow the pointer", kind: "frame",
+      src: "/visi-avatar.html?embed=1" },
     // v3556 -- the two heavy ones, added last on purpose. Each carries a `heavy` note so the button can say what
     // it is about to cost BEFORE the click, rather than after the download starts.
     { id: "thead", label: "\ud83d\udde3", title: "Talking head — MediaPipe face tracking and speech (~12 MB on first use)", kind: "frame",
@@ -300,6 +307,9 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
         });
         // the spoken ticker drives the jaw the same way it drives the SVG robot's setTalking()
         window.addEventListener("swek:talking", (e) => relay({ type: "swek:talking", on: !!(e && e.detail && e.detail.on) }));
+        // 2026-12-23 -- what the AI is doing and the feeling it named for its reply (ui/aiFeeling.mjs). The same rule as the
+        // moves: words from two closed lists, never the reply's text. A surface that does not know the type ignores it.
+        window.addEventListener("swek:ai", (e) => { const s = cleanSignal(e && e.detail); if (s) relay({ type: "swek:ai", activity: s.activity, feeling: s.feeling }); });
     } catch (e) {}
 
     async function set(id, { announce = true } = {}) {

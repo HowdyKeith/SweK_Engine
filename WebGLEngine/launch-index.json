@@ -5009,6 +5009,14 @@
    "href": "/fingerspell.html",
    "section": "Avatars",
    "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "visi-avatar.html",
+   "display": "Visi Avatar",
+   "href": "/visi-avatar.html",
+   "section": "Recent New Pages",
+   "collision": false
   }
  ]
 }
