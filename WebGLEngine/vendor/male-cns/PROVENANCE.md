@@ -438,3 +438,16 @@ The fetch then ran `tools/maleCnsJoOutExtract.py` twice (`python3 -I`, Python 3.
 The extract's own line: 672 cells (`JO-`), 51,059 edges out of them onto 3,282 targets (0 not in the annotations), of 25,568,639 rows read.
 
 It is the data that A Day in the Life's stage 12a′ tests (`brain/FLY_DAY_DEMO_WIP.md` section 23), and it was committed **UNREAD**. No synapse count in it was read or summed before the registered read; the reader (`tools/flyDayStage12aJoAgg.mjs`) was committed before the fetch. Only the extract's own line above, the fetch's printed hashes, and the record's versions, hashes and times were seen. Same licence and caution as the files above.
+
+## Every input row of the two Giant Fibers, with each input's own input -- gf-two-step.json, fly day stage 12a″, 2026-12-24, the same route
+
+`gf-two-step.json` was read off the same three public flat tables as `ear-circuit.json` and `jo-outputs.json` (above), fetched by hand for stage 12a. They were not fetched again. `tools/flyGfTwoStepFetch.mjs` hashed them, and all three were the files above:
+- `body-annotations-male-cns-v1.0-minconf-0.5.feather`: 14,483,314 bytes, sha256 `2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2`
+- `connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather`: 502,169,298 bytes, sha256 `5c536423a62a688e59e7b441f9c04d6272c9a1f017e35814cf561f8c275d9e9e`
+- `body-neurotransmitters-male-cns-v1.0.feather`: 43,282,834 bytes, sha256 `95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621`
+
+The fetch then ran `tools/maleCnsGfTwoStepExtract.py` twice (`python3 -I`, Python 3.13.18, pyarrow 27.0.0; 3.454 s and 3.552 s) with the type `DNp01`. It keeps every row of the weights table onto a Giant Fiber, writes each input with its annotation and transmitter, and sums each input's own input over the whole table (a second pass). The two runs gave the same file but for their `fetchedAt`. The file is 262,357 bytes, sha256 `fd1e6813c88e94749e332b7ace96e840e554d206276e803ec36905f142816460`; its record is `brain/flyDay-stage12a-two.fetch.json`.
+
+The extract's own line: 2 Giant Fibers (`DNp01`), 1455 rows onto them from 1261 inputs (0 not in the annotations), each input's own input summed, of 25,568,639 rows read twice.
+
+It is the data that A Day in the Life's stage 12a″ tests (`brain/FLY_DAY_DEMO_WIP.md` section 24), and it was committed **UNREAD**. No synapse count in it was read or summed before the registered read; the reader (`tools/flyDayStage12aTwoAgg.mjs`) was committed before the fetch (cc1f5f4a5). Only the extract's own line above, the fetch's printed hashes, and the record's versions, hashes and times were seen. Same licence and caution as the files above.
