@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-21T18:02:29.671Z",
+ "captured": "2026-12-24T01:14:05.530Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -185,7 +185,8 @@
   "tools/ship/vpxLoopRRun-selfcheck.mjs": 140207,
   "tools/ship/vpxLoopRun-selfcheck.mjs": 125416,
   "tools/ship/vpxLoopS-selfcheck.mjs": 116,
-  "tools/ship/vpxLoopSRun-selfcheck.mjs": 171633
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": 171633,
+  "render/relightHistory-selfcheck.mjs": 13726
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -370,7 +371,8 @@
   "tools/ship/vpxLoopRRun-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
   "tools/ship/vpxLoopRun-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
   "tools/ship/vpxLoopS-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
-  "tools/ship/vpxLoopSRun-selfcheck.mjs": "2026-12-21T18:02:29.671Z"
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": "2026-12-21T18:02:29.671Z",
+  "render/relightHistory-selfcheck.mjs": "2026-12-24T01:14:05.530Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -555,7 +557,8 @@
   "tools/ship/vpxLoopRRun-selfcheck.mjs": "alone",
   "tools/ship/vpxLoopRun-selfcheck.mjs": "alone",
   "tools/ship/vpxLoopS-selfcheck.mjs": "alone",
-  "tools/ship/vpxLoopSRun-selfcheck.mjs": "alone"
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": "alone",
+  "render/relightHistory-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -740,7 +743,8 @@
   "tools/ship/vpxLoopRRun-selfcheck.mjs": 1,
   "tools/ship/vpxLoopRun-selfcheck.mjs": 0,
   "tools/ship/vpxLoopS-selfcheck.mjs": 0,
-  "tools/ship/vpxLoopSRun-selfcheck.mjs": 0
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": 0,
+  "render/relightHistory-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -1568,6 +1572,11 @@
   "tools/ship/vpxLoopRRun-selfcheck.mjs": [
    162796,
    140207
+  ],
+  "render/relightHistory-selfcheck.mjs": [
+   13421,
+   13422,
+   13726
   ]
  }
 }

@@ -17526,6 +17526,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
             "`node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 300 --write` on this box (linux-x64-4c-16gb-46f962, which does not own the shared record, so the " +
             "readings went to its local file and then to its per-box record through boxTimings): every one exit 0. Milliseconds: subFleetFrontier 6083, subFleetHold 2538, subFleetLate 27124, subFleetRoute 4495, subFleetShort 7006, subFleetSweep 6451, subFleetVertical 4179, subFleetWatchdog 11162, subRoughFloor 677, subTurnFilter 4396, tsncDecode 906, afterstrikeBomber 8312, headToHead169 79, headToHead170 75, openUltronOrb 3058, tsncRig 36, vpxLoop 153, vpxLoopR 97, vpxLoopRRun 263261, vpxLoopRun 142769, vpxLoopS 100, vpxLoopSRun 153647.",
     }),
+    since670: Object.freeze({
+        at: "round 102 (2026-12-24, unshipped)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "render/relightHistory-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "render/relightHistory-selfcheck.mjs, round 102's gate (render/learned-denoiser-preregistration.md section 226: the history relit for the light's change): exit 0 in about 14 s; 24 sabotages in their own worktrees, all red, listed in its header",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

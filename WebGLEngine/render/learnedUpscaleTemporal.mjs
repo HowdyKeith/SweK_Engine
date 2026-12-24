@@ -22,6 +22,7 @@ import { emitterCoverage, emitterRadiance, withMask } from "./denoiseMask.mjs";
 import { FRAMES, cameraPath, firstHits } from "./denoiseTemporal.mjs";
 import { JITTER, temporalUpscaleSeeds, accumulateUpscaled, shiftResample, halfShift } from "./denoiseTemporalUpscale.mjs";
 import { sceneAt, moverMask, velocities } from "./movingScenes.mjs";
+import { relighter, MOVER_CAP } from "./relightHistory.mjs";
 import { denoise } from "./denoiseNet.mjs";
 import { UP_TRAIN } from "./learnedUpscale.mjs";
 
@@ -247,9 +248,12 @@ export function exampleFrames(S, net, { W, sppIn, motion = null }) {
  * velocities -- Bt_MV's input `x` and its composited light `bt`. Round 80 (section 182): `moverGamma` with them adds `mvc`, Bt_MVC's.
  * Round 93 (section 205): `lumTaus` adds `lum`, one Bt_L per tau, in order: { tau, x (U_T's input on it, Bt's unclamped twin), bt (its composited light),
  * n (its mean stored history length), restarted (the share of pixel-frames it restarted) }.
+ * Round 102 (section 226): `relight` (with a motion) adds `rl`, the same frames accumulated with the history relit: { s, sv }, Bt_S (no vectors, no cap) and
+ * Bt_SV (the movers' exact vectors, their history at most MOVER_CAP frames), each { x (U_T's input on it), bt (its composited light), n (its mean length), share }.
  * *** THROWS FOR A DATASET SEED WITHOUT { harvest: true }. ***
  */
-export function temporalExample(family, seed, net, { harvest = false, W = 256, sppIn = 4, sppRef = 32, ref2 = false, motion = null, refs = null, vectors = false, moverGamma = null, lumTaus = null, frames: given = null } = {}) {
+export function temporalExample(family, seed, net, { harvest = false, W = 256, sppIn = 4, sppRef = 32, ref2 = false, motion = null, refs = null, vectors = false, moverGamma = null, lumTaus = null, relight = false, frames: given = null } = {}) {
+    if (relight && !motion) throw new Error("learnedUpscaleTemporal: a relit history needs a motion (section 226)");
     if (moverGamma !== null && !vectors) throw new Error("learnedUpscaleTemporal: the mover clip runs on the vectors' history (section 182)");
     if (vectors && !motion) throw new Error("learnedUpscaleTemporal: object motion vectors need a motion (section 180)");
     if (isDatasetSeed(seed) && !harvest) throw new Error(`learnedUpscaleTemporal: seed ${seed} is a dataset seed -- rendering it needs { harvest: true }`);
@@ -274,6 +278,10 @@ export function temporalExample(family, seed, net, { harvest = false, W = 256, s
                  const mc = moverGamma === null ? null : accumulateUpscaled(frames, geo, W, H, { vel, moverGamma });
                  return { mv: { x: temporalInput(am.A, aum, C, am.n, g.albedo, g.normal, depth, W, H), bt: compositeEmitters(am.A, full) },
                           ...(mc ? { mvc: { x: temporalInput(mc.A, aum, C, mc.n, g.albedo, g.normal, depth, W, H), bt: compositeEmitters(mc.A, full) } } : {}) }; })() : {}),
+             // round 102 (section 226): the history relit, without and with the vectors and the movers' cap
+             ...(relight ? { rl: (() => { const scenes = frames.map((_, f) => sceneAt(S, motion, f)), arm = (o) => { const a = accumulateUpscaled(frames, geo, W, H, o), au = accumulateUpscaled(frames, geo, W, H, { ...o, clamp: false }).A;
+                 return { x: temporalInput(a.A, au, C, a.n, g.albedo, g.normal, depth, W, H), bt: compositeEmitters(a.A, full), n: a.n.reduce((q, v) => q + v, 0) / a.n.length, share: a.relitShare }; }, vel = velocities(S, motion);
+                 return { s: arm({ relight: relighter({ scenes, sky: S.sky }) }), sv: arm({ relight: relighter({ scenes, sky: S.sky, vel }), vel, moverCap: MOVER_CAP }) }; })() } : {}),
              // round 93 (section 205): Bt_L at each tau, from the same frames and hits as Bt
              ...(lumTaus ? { lum: lumTaus.map((tau) => { const L = accumulateUpscaled(frames, geo, W, H, { lumTau: tau });
                  return { tau, x: temporalInput(L.A, Au, C, L.n, g.albedo, g.normal, depth, W, H), bt: compositeEmitters(L.A, full), n: L.n.reduce((q, v) => q + v, 0) / L.n.length, restarted: L.restarted }; }) } : {}),

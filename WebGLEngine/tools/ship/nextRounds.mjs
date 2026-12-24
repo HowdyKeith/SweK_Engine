@@ -3357,6 +3357,13 @@ export const NEXT_ROUNDS = [
         why: "Section 217 fixed it: a qualifying U_TQN replaces U_TQ once its chain and page check passes. U_TQ's own ratio there was 1.221-1.230 against 1.25, so the margin is measured, not assumed.",
     },
     {
+        id: "fsr4-relit-history",
+        blocker: "OPEN",
+        what: "ROUND 102 (section 226, registered 2026-12-24): with the objects moving, most of what the motion costs is on the surfaces that did NOT move -- the movers' old shadows, held in the history. The test: the history multiplied by the change in direct light at its surface point (Bt_S), and with the movers' vectors and a 3-frame cap on them (Bt_SV), against Bt, and U_TN and U_TQN on each.",
+        how: "Peer job denoise-r102-test at the round's code commit (CPU, about seven to ten hours); section 227 reads render/denoise-results-upscale-relight-r102.json. If a net's hypothesis holds with no HARM cell, the next round is the device pass and its cost.",
+        why: "With the objects moving Bt is no better than one frame (section 225), and rounds 79 and 80 only ever changed the mover pixels.",
+    },
+    {
         id: "fsr4-motion-default-nets",
         blocker: "CLOSED",
         what: "CLOSED, BOTH NETS STAY (section 225, 2026-12-23): on 48 scenes with the objects or the lights moving, all eight cells of the harm rule are CLEAR. One hypothesis of four holds: U_TN over U_TH with the lights moving, +1.10 % (p 0.0037); with the objects moving +0.83 % (p 0.0056) is under the 1 % rule. U_TQN over U_TQ is not shown: +0.40 % with the lights, -0.08 % with the objects. Still, on the same scenes, U_TN is +1.04 % and U_TQN +0.43 %, less than the 1.63 % and 1.30 % that chose them.",

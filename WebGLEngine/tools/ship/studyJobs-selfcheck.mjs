@@ -183,6 +183,12 @@ row("19 ROUND 101's FLY ENTRY IS THE ROUND's OWN: denoise-r101-test runs the ups
         J(at(te)) === J(["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "101", "--cache", "/c"]) &&
         R.round === 101 && J(te.produces) === J(["render/denoise-results-upscale-motion-r101.json"]) && J(te.produces) === J([R.results]) && Object.isFrozen(te.produces);
 });
+row("20 ROUND 102's FLY ENTRY IS THE ROUND's OWN: denoise-r102-test runs the upscale-temporal test for round 102 and produces exactly its results file; the round trains nothing, so it has no training entry", () => {
+    const te = SJ.studyOf("denoise-r102-test"), R = LT93.temporalRound(102), at = (s) => (s ? SJ.planFor(s, "d", "/c")[0].argv : []);
+    return !!te && SJ.studyOf("denoise-r102-train") === null && R.testOnly === true && SJ.flyProblems(te).length === 0 &&
+        J(at(te)) === J(["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "102", "--cache", "/c"]) &&
+        R.round === 102 && J(te.produces) === J(["render/denoise-results-upscale-relight-r102.json"]) && J(te.produces) === J([R.results]) && Object.isFrozen(te.produces);
+});
 for (const r of rows) console.log(`  ${r.ok ? "PASS" : "FAIL"} ${r.name}${r.detail ? " -- " + r.detail : ""}`);
 const red = rows.filter((r) => !r.ok).length;
 console.log(`[studyJobs-selfcheck] ${red ? red + " of " + rows.length + " checks FAIL" : "all " + rows.length + " checks pass"}`);

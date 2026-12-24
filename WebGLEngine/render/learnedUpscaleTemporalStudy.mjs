@@ -5,7 +5,7 @@
 // sequences. runTemporalTest: the 24 test sequences, U_T's chain against Bt (H1) and against the single-frame chain B1 (H2), graded
 // in display space, with each scene's mean correction (P4).
 "use strict";
-import { SPLITS_UPSCALE_TEMPORAL, SPLITS_UPSCALE_TEMPORAL_72, SPLITS_UPSCALE_TEMPORAL_84, SPLITS_UPSCALE_TEMPORAL_87, SPLITS_UPSCALE_TEMPORAL_89, SPLITS_UPSCALE_TEMPORAL_92, SPLITS_UPSCALE_LUMREJECT_93, SPLITS_UPSCALE_WIDE_94, SPLITS_UPSCALE_BALANCED_95, SPLITS_UPSCALE_QUARTER_98, SPLITS_UPSCALE_MOTION_101, SPLITS_UPSCALE_MOVING, SPLITS_UPSCALE_MOVING_78, SPLITS_UPSCALE_VECTORS, SPLITS_UPSCALE_CHECK, SPLITS_UPSCALE_SPEED, SPLITS_UPSCALE_SAMPLING, SPLITS_UPSCALE_LIGHTS, familyOf, makeScene } from "./denoiseScenes.mjs";
+import { SPLITS_UPSCALE_TEMPORAL, SPLITS_UPSCALE_TEMPORAL_72, SPLITS_UPSCALE_TEMPORAL_84, SPLITS_UPSCALE_TEMPORAL_87, SPLITS_UPSCALE_TEMPORAL_89, SPLITS_UPSCALE_TEMPORAL_92, SPLITS_UPSCALE_LUMREJECT_93, SPLITS_UPSCALE_WIDE_94, SPLITS_UPSCALE_BALANCED_95, SPLITS_UPSCALE_QUARTER_98, SPLITS_UPSCALE_MOTION_101, SPLITS_UPSCALE_RELIGHT_102, SPLITS_UPSCALE_MOVING, SPLITS_UPSCALE_MOVING_78, SPLITS_UPSCALE_VECTORS, SPLITS_UPSCALE_CHECK, SPLITS_UPSCALE_SPEED, SPLITS_UPSCALE_SAMPLING, SPLITS_UPSCALE_LIGHTS, familyOf, makeScene } from "./denoiseScenes.mjs";
 import { sceneMotion, scaleMotion, SPEED_LEVELS, lightMotion } from "./movingScenes.mjs";
 import { samplingFrames, rejectedMask, SAMPLING } from "./adaptiveSampling.mjs";
 import { temporalExample, temporalChain, trainTemporal, temporalCorrection, shapeOfT, familyWeights, UT_CHANNELS } from "./learnedUpscaleTemporal.mjs";
@@ -128,10 +128,22 @@ export function harmCells(cells, alpha = 0.05) {
 }
 /** Section 224's reading for one net, from its harmCells and whether each of its hypotheses holds: "HARM" and "SUSPECT" come before either, then "SHOWN" or "NOT SHOWN". */
 export const motionOutcome = (cells, holds) => (cells.some((c) => c.status === "HARM") ? "HARM" : cells.some((c) => c.status === "SUSPECT") ? "SUSPECT" : holds.length > 0 && holds.every(Boolean) ? "SHOWN" : "NOT SHOWN");
+/**
+ * Section 226, ROUND 102: the history relit for the light's change (render/relightHistory.mjs) -- a test only, on 48 new scenes with their objects moving and
+ * with their lights moving. Each hypothesis is an arm against another, objects moving: the histories Bt, Bt_S and Bt_SV, and each default net on Bt and on
+ * Bt_SV. `nets` names each net's file and its C2's, as MOTION_PAIRS does. C1 at 44 of 48.
+ */
+export const RELIGHT_NETS = Object.freeze(MOTION_PAIRS.map((p) => Object.freeze({ name: p.name, net: p.net, c2: p.c2 })));
+export const RELIGHT_HYPOTHESES = Object.freeze([
+    Object.freeze({ id: "H102a", arm: "s", ref: "bt" }), Object.freeze({ id: "H102b", arm: "sv", ref: "s" }),
+    Object.freeze({ id: "H102c", arm: "U_TN@sv", ref: "U_TN@bt" }), Object.freeze({ id: "H102d", arm: "U_TQN@sv", ref: "U_TQN@bt" }),
+]);
+export const ROUND_UPSCALE_RELIGHT_102 = Object.freeze({ ...ROUND_UPSCALE_TEMPORAL_72, splits: SPLITS_UPSCALE_RELIGHT_102, round: 102, moving: true, testOnly: true, nets: RELIGHT_NETS, net: null, c1Min: 44,
+    results: "render/denoise-results-upscale-relight-r102.json" });
 /** Every temporal round, in order. The refusal below names them from here: a list typed into the message went stale in rounds 92, 95 and 98. */
 export const TEMPORAL_ROUNDS = Object.freeze([ROUND_UPSCALE_TEMPORAL, ROUND_UPSCALE_TEMPORAL_72, ROUND_UPSCALE_MOVING, ROUND_UPSCALE_MOVING_78, ROUND_UPSCALE_VECTORS, ROUND_UPSCALE_CHECK, ROUND_UPSCALE_SPEED, ROUND_UPSCALE_SAMPLING,
     ROUND_UPSCALE_LIGHTS, ROUND_UPSCALE_TEMPORAL_84, ROUND_UPSCALE_TEMPORAL_87, ROUND_UPSCALE_TEMPORAL_89, ROUND_UPSCALE_TEMPORAL_92, ROUND_UPSCALE_LUMREJECT_93, ROUND_UPSCALE_WIDE_94, ROUND_UPSCALE_BALANCED_95,
-    ROUND_UPSCALE_QUARTER_98, ROUND_UPSCALE_MOTION_101]);
+    ROUND_UPSCALE_QUARTER_98, ROUND_UPSCALE_MOTION_101, ROUND_UPSCALE_RELIGHT_102]);
 /** The temporal round a harvest runs: 70 (section 161) unless --round names another of TEMPORAL_ROUNDS. */
 export function temporalRound(n) {
     const r = TEMPORAL_ROUNDS.find((x) => x.round === (n ?? 70)), names = TEMPORAL_ROUNDS.map((x) => x.round);
@@ -448,6 +460,51 @@ export function runMotionTest({ splits = SPLITS_UPSCALE_MOTION_101, net, nets = 
                           stillByFamily: Object.fromEntries(famList.map((f) => [f, cmp(T.still[p.ref], T.still[p.name], idx(f))])), change, mover: cmp(mover[p.ref], mover[p.name]), rest: cmp(rest[p.ref], rest[p.name]) }]; }));
     const overBt = per((a) => Object.fromEntries(names.map((k) => [k, { all: cmp(T[a].bt, T[a][k]), ...Object.fromEntries(famList.map((f) => [f, cmp(T[a].bt, T[a][k], idx(f))])) }])));
     return { verdict: V, tables: T, determinism, secondary: { families: fams, pairs: pairs.map((p) => ({ ...p })), byNet, overBt, btOverB1: per((a) => cmp(T.b1, T[a].bt)), c2: c2T, c2MeanD: c2D, history, correction, speeds, mover, rest }, ms: Date.now() - t0 };
+}
+
+/**
+ * Round 102 (section 226): each test scene with its objects moving and with its lights moving, its frames accumulated as Bt, Bt_S and Bt_SV, and every net on
+ * each. An arm is a history ("bt", "s", "sv") or a net on one ("U_TN@sv"). RELIGHT_HYPOTHESES go through verdict() together on the objects' arms; `holds` adds
+ * the 1 %. C2 is each net's shuffled-target network on Bt_SV, objects moving, against Bt_SV, the better one reported. Each net's four cells (motion x family)
+ * are its chain on Bt_SV against its chain on Bt, under section 224's harm rule. The two motions must share the measured frame bit for bit, or this throws.
+ */
+export function runRelightTest({ splits = SPLITS_UPSCALE_RELIGHT_102, net, nets = {}, c2 = {}, round = 102, harvest = false, W = 256, sppIn = 4, sppRef = 2048, test = "signflip", c1Min = 44, minGain = 0.01, cache = null, log = () => {} } = {}) {
+    const names = RELIGHT_NETS.map((n) => n.name), missing = [...(net ? [] : ["the shipped denoiser"]), ...names.filter((k) => !nets[k]), ...names.filter((k) => !c2[k]).map((k) => `C2's ${k}`)];
+    if (missing.length) throw new Error(`learnedUpscaleTemporalStudy: round ${round}'s test is missing ${missing.join(", ")}`);
+    const t0 = Date.now(), MOTIONS = { objects: sceneMotion, lights: lightMotion }, motions = Object.keys(MOTIONS), HIST = ["bt", "s", "sv"], armNames = [...HIST, ...names.flatMap((k) => HIST.map((h) => `${k}@${h}`))];
+    const lists = (ks) => Object.fromEntries(ks.map((k) => [k, []])), T = { noisy: [], b1: [], floor: [], objects: lists(armNames), lights: lists(armNames) }, c2T = lists(names);
+    const mover = { share: [], ...lists(["b1", ...armNames]) }, rest = lists(["b1", ...armNames]), history = { objects: lists(HIST), lights: lists(HIST) }, relitShare = { objects: lists(["s", "sv"]), lights: lists(["s", "sv"]) }, speeds = lists(motions);
+    const same = (a, b) => a.length === b.length && a.every((v, i) => Object.is(v, b[i])), every = splits.T1.seeds.map((_, i) => i);
+    let determinism = true;
+    splits.T1.seeds.forEach((sd, i) => {
+        const fam = familyOf(splits.T1, i), o = { harvest, W, sppIn, sppRef, ref2: true, relight: true }, S = makeScene(fam, sd); let first = null;
+        for (const m of motions) {
+            const motion = MOTIONS[m](S), e = cached(cache, movingKey(fam, sd, o) + (m === "lights" ? "-lights" : "") + "-relight", () => temporalExample(fam, sd, net, { ...o, motion, ...(first ? { refs: { ref: first.ref, ref2: first.ref2 } } : {}) }));
+            speeds[m].push(motion.map((q) => Math.hypot(q.v[0], q.v[2])));
+            if (first) { for (const k of ["noisy", "b1", "ref", "ref2", "cov", "E"]) if (!same(e[k], first[k])) throw new Error(`learnedUpscaleTemporalStudy: scene ${fam} ${sd}'s two motions do not share the measured frame's ${k} (section 226)`); }
+            else { first = e; T.noisy.push(gradeDisplay(e.noisy, e)); T.b1.push(gradeDisplay(e.b1, e)); T.floor.push(relMSE(toD(e.ref2), toD(e.ref))); }
+            const inv = Uint8Array.from(e.mover, (v) => 1 - v), put = (k, y) => { T[m][k].push(gradeDisplay(y, e)); part(k, y); }, part = (k, y) => { if (m === "objects") { mover[k].push(maskedDisplay(y, e.ref, e.mover)); rest[k].push(maskedDisplay(y, e.ref, inv)); } };
+            if (m === "objects") { mover.share.push(mean(e.mover)); part("b1", e.b1); }
+            for (const h of HIST) {
+                const eh = h === "bt" ? e : { ...e, x: e.rl[h].x, bt: e.rl[h].bt }; put(h, eh.bt); history[m][h].push(meanHistory(eh)); if (h !== "bt") relitShare[m][h].push(e.rl[h].share);
+                for (const k of names) { const y = temporalChain(nets[k], eh); put(`${k}@${h}`, y); if (i === 0 && h === "sv") determinism = determinism && same(temporalChain(nets[k], eh), y); if (m === "objects" && h === "sv") c2T[k].push(gradeDisplay(temporalChain(c2[k], eh), e)); }
+            }
+        }
+        log(`scene ${i + 1} of ${splits.T1.seeds.length}, both motions, at ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    });
+    const O = T.objects, c2MeanD = Object.fromEntries(names.map((k) => [k, mean(effects(O.sv, c2T[k]))])), worst = Math.max(...Object.values(c2MeanD));
+    const V = verdict({ sets: Object.fromEntries(RELIGHT_HYPOTHESES.map((h) => [h.id, { noisy: T.noisy, filter: O[h.ref], net: [O[h.arm]], floor: T.floor }])), shuffled: null, c2Prior: { round, meanD: worst, ok: worst <= 0 },
+                        determinism, seedsDistinct: new Set(splits.T1.seeds).size === splits.T1.seeds.length, test, c1Of: "candidate", c1Min });
+    const cmp = (ref, a, k = every) => { const q = k.filter((i) => ref[i] !== null && a[i] !== null); if (!q.length) return null; const r = q.map((i) => ref[i]), x = q.map((i) => a[i]), d = effects(r, x);
+        return { meanD: mean(d), lower: x.filter((v, i) => v < r[i]).length, n: q.length, pLower: signFlipUpper(d), pRefLower: signFlipUpper(d.map((v) => -v)), ratio: 1 - mean(x) / mean(r) }; };
+    const fams = every.map((i) => familyOf(splits.T1, i)), famList = [...new Set(fams)], idx = (f) => every.filter((i) => fams[i] === f), split = (ref, a) => ({ all: cmp(ref, a), ...Object.fromEntries(famList.map((f) => [f, cmp(ref, a, idx(f))])) });
+    const holds = Object.fromEntries(RELIGHT_HYPOTHESES.map((h) => [h.id, V.hypotheses[h.id].status === "supported" && V.hypotheses[h.id].meanD >= minGain]));
+    const over = Object.fromEntries(motions.map((m) => [m, { s: split(T[m].bt, T[m].s), sv: split(T[m].bt, T[m].sv), svOverS: split(T[m].s, T[m].sv), b1: Object.fromEntries(HIST.map((h) => [h, cmp(T.b1, T[m][h])])),
+        ...Object.fromEntries(names.map((k) => [k, { s: split(T[m][`${k}@bt`], T[m][`${k}@s`]), sv: split(T[m][`${k}@bt`], T[m][`${k}@sv`]) }])) }]));
+    const byNet = Object.fromEntries(names.map((k) => { const cells = harmCells(motions.flatMap((m) => famList.map((f) => ({ motion: m, family: f, ...over[m][k].sv[f] })))), h = RELIGHT_HYPOTHESES.find((x) => x.arm === `${k}@sv`);
+        return [k, { holds: { [h.id]: holds[h.id] }, cells, outcome: V.run === "reported" ? motionOutcome(cells, [holds[h.id]]) : null }]; }));
+    const parts = Object.fromEntries(["s", "sv"].flatMap((h) => [[h, "bt"], ...names.map((k) => [`${k}@${h}`, `${k}@bt`])]).map(([a, r]) => [a, { mover: cmp(mover[r], mover[a]), rest: cmp(rest[r], rest[a]) }]));
+    return { verdict: V, tables: T, determinism, secondary: { families: fams, holds, byNet, over, parts, c2: c2T, c2MeanD, history, relitShare, speeds, mover, rest }, ms: Date.now() - t0 };
 }
 
 /** Round 79: a vectors sequence's cache key -- the still one's, marked moving with vectors (it holds both accumulations). */
