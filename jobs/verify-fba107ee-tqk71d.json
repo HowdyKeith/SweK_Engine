@@ -15,5 +15,6 @@
  "shipVersion": "v4952",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4952 again: the 34 reds of the first verify mended (Math.pow on node 24, the browser path, the device crash row)"
+ "note": "v4952 again: the 34 reds of the first verify mended (Math.pow on node 24, the browser path, the device crash row)",
+ "sig": "46055f70535616c5d8b89041f8fbfc9b874a9db5e6346c9aa0d1c0a0cc55609a"
 }
