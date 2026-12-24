@@ -23,6 +23,11 @@
 // unequal before and after, no other committed score, no set where the two arms get different words, a broken hash only on a fly another check refuses, and did not read the note's sentence on the
 // repeated lives. The seven flies, the tampered score, the FINER-alone set and that sentence are the repair. Looking for those flies found draw 2 winning by a rounding on an equal return; equal
 // to 1e-9 is equal now (E46).
+// SABOTAGED AGAIN 2026-12-24, the verdict section, after the reading, 24 ways the same way, every one red the first time: V1 a record's score changed (10); V2 Q1's word turned in the note (1); V3
+// a count moved (1); V4 the table's FINER mean moved (1); V5 the gap closed moved (1); V6 the model's distance moved (1); V7 the miss called met (1); V8 the pilot not owned (1); V9 the gap said
+// closed (1); V10 the ticks moved (1); V11 the guess said proved (1); V12 the easy side unsaid (1); V13 the circuit said to carry it (1); V14 the walk said to climb (1); V15 the medians moved
+// (1); V16 r moved (1); V17 the line's end unhedged (1); V18 the two arms said to have been asked (1); V19 seen-after called tested (3); V20 the row still taken (1); V21 a share moved in the row
+// (1); V22 the page note not updated (1); V23 the run's commit wrong (1); V24 ties counted in after all (8).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
