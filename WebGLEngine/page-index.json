@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 545,
+ "count": 546,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -3929,6 +3929,14 @@
    "d": "Four atoms close the gap: dihedrals and improper were in neither normal-mode fixture. Removing either term gives the molecule a free internal motion and an extra zero mode - so the counting law detects whether a term contributes at all, which no single-term gate can.",
    "g": "matter",
    "s": "physics",
+   "p": 0
+  },
+  {
+   "f": "town-brain.html",
+   "t": "SweK &middot; A Fly for the Town",
+   "d": "Open this on another computer and it runs a fly's brain there: the fly joins your Avatar Town as a guest, and jumps when somebody rushes at it.",
+   "g": "",
+   "s": "avatars",
    "p": 0
   },
   {

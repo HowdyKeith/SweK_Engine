@@ -40,6 +40,7 @@ if (skip) { console.log("githubPanelLive-selfcheck: SKIPPED -- " + skip); proces
 
 const b = await chromium.launch({ executablePath: SHELL });
 const page = await b.newPage();
+await page.addInitScript(() => { try { localStorage.setItem("swek.front.all", "1"); } catch (e) {} });   // 2026-12-24 -- the panels are behind "All controls" on a first visit (ui/frontDoor.mjs)
 const consoleErrors = [];
 page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text()); });
 page.on("pageerror", (e) => consoleErrors.push("pageerror: " + e.message));

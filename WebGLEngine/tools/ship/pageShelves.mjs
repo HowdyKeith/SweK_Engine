@@ -24,7 +24,7 @@ export const SHELVES = Object.freeze([
 /** The pages in no drawer, and those in Recent New Pages, whose week ends. A page that later gets a drawer takes the drawer's shelf and may stay listed here. */
 const TYPED = {
     play: "RobotExpressive asteroids blob-gravity blob-herd bzflag bzflag-info bzflag-test cellular-automata counter-strike jolt-arena living-box muster rocket-league rps spellbook sub-vs-ship3d sprite-raycast mods-library",
-    avatars: "avatar-push avatar-server avatarpreview avatarstage blob-avatar blob-selfie blob-stage diorama-composer face openultron-orb shipavatar thead fly-avatar",
+    avatars: "town-brain avatar-push avatar-server avatarpreview avatarstage blob-avatar blob-selfie blob-stage diorama-composer face openultron-orb shipavatar thead fly-avatar",
     worlds: "atlantis-host biome-map-demo boids garden-host little-planet ocean-default ocean-readings ocean-sea ocean-spike office-floor rainbow realterrain sea-host sky snow-deform snow-gpu song-globe voxearth water water-2d weather",
     space: "blueprint cockpit cosmic-web gauges-spacetime nebula-device nebula-live orrery star_gas starfield tactical-scan universe-gpu x4 dock-hazards",
     brains: "economy fly-brain librechat opengen paramecium predict raycast skillbook uitars trace-truth",
@@ -36,6 +36,20 @@ const TYPED = {
     work: "camoufox composer doc excel grammar huly maigret markdown-tools outlook-rules scrape scrapling social trader trading tradingfloor webwright kaggle-config",
     engine: "arch-diagram benchmark bridge codemap credits debug devtools doctor graph_viewer health index lineage login odometer orbs panel-gauge play report runtimes server servicesdash showcase terminal universal-viewer verify wasm-bench wasm-demo wasm-sandbox writeup",
 };
+/**
+ * 2026-12-24 -- what a page is, for the pages that cannot say it themselves: eight sprite-stack pages are held byte for byte to the measurements made on them (docs/sprite-stacking.md, the
+ * spriteStackL, M and P gates), so a demo:desc written into them reads as a changed experiment. Each line was written by hand after reading the page. A page's own demo:desc wins.
+ */
+export const TYPED_DESC = new Map(Object.entries({
+    "sprite-stack-adapters-standalone.html": "The sprite stack speed test as one file you can save and open from disk.",
+    "sprite-stack-adapters.html": "Tests how many sprite stacks this graphics card can draw.",
+    "sprite-stack-lab.html": "Five small experiments with sprite stacks, pictures piled up to look solid.",
+    "sprite-stack-table.html": "A pinball-like table drawn as sprite stacks.",
+    "sprite-stack-ties.html": "A quick eye test: which of two moving pictures flickers?",
+    "sprite-stack-tight.html": "Sprite stacks cut close to their shape, with what that saves.",
+    "sprite-stack-world.html": "A small world drawn as sprite stacks and as ordinary models, to compare.",
+    "sprite-stack.html": "A voxel model drawn as a pile of flat slices that looks solid."
+}));
 export const TYPED_SHELF = new Map(Object.entries(TYPED).flatMap(([id, names]) => names.split(" ").map((n) => [n + ".html", id])));
 const BY_DRAWER = new Map(SHELVES.flatMap((s) => s.drawers.map((d) => [d, s.id])));
 

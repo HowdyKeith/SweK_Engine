@@ -27,7 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { allPages } from "../pageReach.mjs";
 import { SECTIONS } from "./pageSections.mjs";
-import { shelfOf } from "./pageShelves.mjs";
+import { shelfOf, TYPED_DESC } from "./pageShelves.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..", "..");
@@ -90,7 +90,7 @@ export function buildPageIndex(root = ROOT) {
     const pages = files.map((f) => ({
         f,
         t: titleOf(path.join(root, f), f),
-        d: descOf(path.join(root, f), f),
+        d: descOf(path.join(root, f), f) || TYPED_DESC.get(f) || "",
         g: groupOf(f),
         s: shelfOf(f),
         p: 0,
@@ -115,5 +115,5 @@ if (import.meta.url === (await import("node:url")).pathToFileURL(process.argv[1]
     console.log("[buildPageIndex] \"other\", which reads like a decision; an empty group reads like the question");
     console.log("[buildPageIndex] it actually is.");
     console.log("[buildPageIndex] " + described + " of " + out.count + " pages carry a demo:desc summary -- " +
-                 "read from <meta name=\"demo:desc\">, never invented here. The rest are \"\", reported, not filled.");
+                 "read from <meta name=\"demo:desc\">, or written by hand in pageShelves.mjs for a page that may not be edited, never invented here. The rest are \"\", reported, not filled.");
 }

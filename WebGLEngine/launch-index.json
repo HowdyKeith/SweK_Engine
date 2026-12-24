@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 540,
+  "page": 546,
   "demo": 49,
   "builtin": 38
  },
@@ -247,7 +247,7 @@
    "id": "avatar-duet.html",
    "display": "Avatar Duet",
    "href": "/avatar-duet.html",
-   "section": "Recent New Pages",
+   "section": "Avatars",
    "collision": false
   },
   {
@@ -264,6 +264,22 @@
    "display": "Avatar Server",
    "href": "/avatar-server.html",
    "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "avatar-touch.html",
+   "display": "Avatar Touch",
+   "href": "/avatar-touch.html",
+   "section": "Avatars",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "avatar-town.html",
+   "display": "Avatar Town",
+   "href": "/avatar-town.html",
+   "section": "Avatars",
    "collision": false
   },
   {
@@ -1876,6 +1892,14 @@
   },
   {
    "kind": "page",
+   "id": "hardware-session.html",
+   "display": "Hardware Session",
+   "href": "/hardware-session.html",
+   "section": "Render TSL",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "health.html",
    "display": "Health",
    "href": "/health.html",
@@ -2356,6 +2380,14 @@
   },
   {
    "kind": "page",
+   "id": "make-avatar.html",
+   "display": "Make Avatar",
+   "href": "/make-avatar.html",
+   "section": "Avatars",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "markdown-tools.html",
    "display": "Markdown Tools",
    "href": "/markdown-tools.html",
@@ -2664,6 +2696,14 @@
    "display": "Page Index",
    "href": "/page-index.html",
    "section": "System Tools",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "paint-model.html",
+   "display": "Paint Model",
+   "href": "/paint-model.html",
+   "section": "Avatars",
    "collision": false
   },
   {
@@ -3135,7 +3175,7 @@
    "id": "rig-avatar.html",
    "display": "Rig Avatar",
    "href": "/rig-avatar.html",
-   "section": "Recent New Pages",
+   "section": "Avatars",
    "collision": false
   },
   {
@@ -3916,6 +3956,14 @@
   },
   {
    "kind": "page",
+   "id": "town-brain.html",
+   "display": "Town Brain",
+   "href": "/town-brain.html",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "trace-truth.html",
    "display": "Trace Truth",
    "href": "/trace-truth.html",
@@ -4047,7 +4095,7 @@
    "id": "visi-avatar.html",
    "display": "Visi Avatar",
    "href": "/visi-avatar.html",
-   "section": "Recent New Pages",
+   "section": "Avatars",
    "collision": false
   },
   {

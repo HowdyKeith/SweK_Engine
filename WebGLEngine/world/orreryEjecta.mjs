@@ -285,6 +285,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // consumes a specific font in order to grade glyph rasterisation against it. A font is data; readFileSync
     // is how you depend on one.
     "fonts": Object.freeze([
+        // 2026-12-24 -- the avatar pages and their gates, and the words in the air of Gauges 3000. Read off this gate.
+        "ui/ticker3d.mjs",
         "ev/esShipLabels-selfcheck.mjs",
         "ev/esShipLabels.js",
         // v4461 -- a REAL arrival, accepted rather than excluded, and the distinction is the point. It was
@@ -348,6 +350,9 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // first draft named the directory as `dir: "vendor/kenney-racing"` and joined "/models/" at runtime -- no `vendor/<name>/`
     // substring anywhere, so the rule saw NO dependant at all: the same invisibility as path.join, one level up.
     "kenney-city": Object.freeze([
+        // 2026-12-24 -- the avatar pages and their gates, and the words in the air of Gauges 3000. Read off this gate.
+        "tools/ship/avatarTown-selfcheck.mjs",
+        "tools/ship/makeAvatar-selfcheck.mjs",
         "world/kenneyKit.mjs",
         // v4778 -- the rtx line, merged: rtx-viewer.html fetches /vendor/kenney-city/models/pavement.glb as its
         // default scene and its gate reads the same file off disk to trace it. Two genuine readers; that line
@@ -404,6 +409,11 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/smaaPass-selfcheck.mjs",
     ]),
     "three": Object.freeze([
+        // 2026-12-24 -- the avatar pages and their gates, and the words in the air of Gauges 3000. Read off this gate.
+        "avatar-touch.html",
+        "avatar-town.html",
+        "make-avatar.html",
+        "paint-model.html",
         // 2026-12-24 -- the two avatars that talk, and the page that rigs a model with no skeleton.
         "avatar-duet.html",
         "rig-avatar.html",
@@ -977,6 +987,13 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/fingerspell-selfcheck.mjs",
     ]),
     "emotes": Object.freeze([
+        // 2026-12-24 -- the avatar pages and their gates, and the words in the air of Gauges 3000. Read off this gate.
+        "avatar-touch.html",
+        "avatar-town.html",
+        "make-avatar.html",
+        "tools/ship/makeAvatar-selfcheck.mjs",
+        "tools/ship/paintGlb-selfcheck.mjs",
+        "tools/ship/solidMaterials-selfcheck.mjs",
         // 2026-12-24 -- the two avatars that talk, and the page that rigs a model with no skeleton.
         "avatar-duet.html",
         "rig-avatar.html",

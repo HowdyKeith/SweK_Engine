@@ -21,11 +21,13 @@
 <main><ol id="list"></ol><section><div id="stage"></div>
 <div id="ask"><h2 id="t">About 10 minutes, one thing at a time</h2><p id="look">Each stop opens a page, times it, and asks if it looks right. You can stop whenever you like: the answers stay in this browser. The results leave it only if you copy or save them.</p>
 <div class="row"><button class="b go" id="go">Start</button><button class="b go" id="right" hidden>Looks right</button><button class="b" id="wrong" hidden>Something's wrong</button><input id="note" placeholder="What did you see? (optional)" aria-label="What did you see?" hidden><button class="b" id="skip" hidden>Skip</button><span id="live" role="status"></span></div></div></section></main>
+<script type="module" src="/ui/originNotice.js"></script>
 <script type="module">
+import { adapterOptions } from "/ui/webgpuProbe.mjs";
 import { STOPS, frameStats, report } from "/ui/hardwareStops.mjs";
 const $ = (i) => document.getElementById(i), KEY = "swek.hardwareSession"; let st = { results: {} }; try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch (e) {}
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }, text = () => report({ card: st.card, when: new Date().toLocaleString(), results: st.results });
-(async () => { let s = ""; try { const a = navigator.gpu && await navigator.gpu.requestAdapter({ powerPreference: "high-performance" }), i = a && a.info; s = i ? [i.vendor, i.architecture, i.description].filter(Boolean).join(" ") : ""; if (!a) s = navigator.gpu ? "WebGPU is here but found no card" : "no WebGPU in this browser: open this page at localhost, in Chrome or Edge"; } catch (e) {}
+(async () => { let s = ""; try { const a = navigator.gpu && await navigator.gpu.requestAdapter(adapterOptions("high-performance")), i = a && a.info; s = i ? [i.vendor, i.architecture, i.description].filter(Boolean).join(" ") : ""; if (!a) s = navigator.gpu ? "WebGPU is here but found no card" : "no WebGPU in this browser: open this page at localhost, in Chrome or Edge"; } catch (e) {}
   st.card = s; keep(); $("card").textContent = s ? "Graphics card: " + s : "The browser does not say which graphics card this is."; })();
 let at = -1, frame = null, times = [], errors = [], raf = 0, run = 0;
 const draw = () => { $("list").replaceChildren(...STOPS.map((s, i) => { const li = document.createElement("li"), b = document.createElement("button"), r = st.results[s.id], m = document.createElement("i"); m.textContent = !r ? "\u00b7" : { right: "\u2713", done: "\u2713", wrong: "!", failed: "!", skip: "\u2013" }[r.verdict] || "?"; b.append(m, s.title); b.setAttribute("aria-current", String(i === at)); b.onclick = () => open(i); li.append(b); return li; })); };
