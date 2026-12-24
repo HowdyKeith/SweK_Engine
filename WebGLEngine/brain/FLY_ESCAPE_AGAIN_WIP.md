@@ -121,3 +121,9 @@ audit disagreed on two trainings of 416: START's tries 4309 and 4491 were thrown
   sorts the 171 alike. At iteration 100 some flies that end late are still at 0.27; at 125 no longer. A rule that stopped a flat training
   sooner would have thrown good ones away.
 Of this circuit in this scene and this trainer; none of it is of the animal.
+
+**Added 2026-12-24, a look while the next escape round was being designed (not a test): the 13 flies above the model were above it on
+the 200 audit lives only.** On 2,000 other lives (70,000,003 + 7,919 k) the model fly scores 0.9579, and none of the 128 kept flies
+reaches it: median 0.9558, best 0.9568. The 26 that score over 0.9575 on the audit have a median of 0.95645 there. So Q3's word stands,
+and the lead is steadier than 13 against 115 makes it look: about 0.002, two thirds of a feeding tick a life. All 124 late flies'
+scores on the two sets of lives go together (r 0.82), so the audit does rank them; it is too short to say which passes the model.
