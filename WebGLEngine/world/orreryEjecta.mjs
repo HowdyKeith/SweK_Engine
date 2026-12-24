@@ -404,6 +404,10 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/smaaPass-selfcheck.mjs",
     ]),
     "three": Object.freeze([
+        // 2026-12-24 -- the two avatars that talk, and the page that rigs a model with no skeleton.
+        "avatar-duet.html",
+        "rig-avatar.html",
+        "tools/ship/humanoidRig-selfcheck.mjs",
         // 2026-12-22 -- finger-layer.html, a hand motion laid over a moving character: the page, its module and its gate all load vendor/three. Read off this gate.
         "finger-layer.html",
         "render/fingerLayer.mjs",
@@ -973,6 +977,11 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/fingerspell-selfcheck.mjs",
     ]),
     "emotes": Object.freeze([
+        // 2026-12-24 -- the two avatars that talk, and the page that rigs a model with no skeleton.
+        "avatar-duet.html",
+        "rig-avatar.html",
+        "tools/ship/avatarDuet-selfcheck.mjs",
+        "tools/ship/humanoidRig-selfcheck.mjs",
         "finger-layer.html",
         "tools/ship/fingerLayer-selfcheck.mjs",
         "tools/ship/handPose-selfcheck.mjs",

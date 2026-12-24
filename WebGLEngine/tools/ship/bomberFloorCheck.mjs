@@ -73,8 +73,8 @@ export function reading(fights) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     if (process.argv.includes("--read")) { const r = reading(JSON.parse(fs.readFileSync(OUT, "utf8")).fights); for (const c of CONDS) for (const a of ARMS) console.log(`${c.id} ${a}: ${JSON.stringify(r.per[c.id][a])}`); const { per, ...rest } = r; console.log(JSON.stringify(rest)); process.exit(0); }
-    if (fs.existsSync(OUT)) { console.error(`${path.relative(process.cwd(), OUT)} exists -- the round is flown once and not flown again; --read reads it`); process.exit(1); }
+    if (fs.existsSync(OUT)) { console.error(`${path.relative(process.cwd(), OUT).split(path.sep).join("/")} exists -- the round is flown once and not flown again; --read reads it`); process.exit(1); }
     const fights = SEEDS.flatMap((s) => CONDS.flatMap((c) => ARMS.map((a) => flyArm(s, c.id, a))));
     fs.writeFileSync(OUT, JSON.stringify({ round: "bomber-floor-check", registered: "docs/BOMBER-FLOOR-CHECK.md", flownAt: new Date().toISOString(), fights }) + "\n");
-    console.log(`wrote ${path.relative(process.cwd(), OUT)} (${fights.length} fights) -- unread; commit it, then --read once`);
+    console.log(`wrote ${path.relative(process.cwd(), OUT).split(path.sep).join("/")} (${fights.length} fights) -- unread; commit it, then --read once`);
 }

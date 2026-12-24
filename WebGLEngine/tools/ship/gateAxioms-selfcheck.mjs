@@ -197,9 +197,8 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         "tools/ship/spriteStackTRun-selfcheck.mjs",
         // UNNUMBERED (2026-12-23, Round RB): the engine's sky shader with a rainbow, read back in headless Chromium (SwiftShader) and compared with the CPU's sum pixel by pixel; skips by name without a browser.
         "tools/ship/rainbowRun-selfcheck.mjs",
-        // UNNUMBERED (2026-12-23, Round WG and metals part 3): the wet ground in the game's shader and rainbow.html, read back and compared with the CPU's; the path tracer's coloured metals on a WebGPU device, and in the RTX viewer.
-        // Each skips by name without a browser or a device.
-        "tools/ship/wetGroundRun-selfcheck.mjs", "physics/render/metalDevice-selfcheck.mjs", "tools/ship/rtViewerMetal-selfcheck.mjs",
+        // UNNUMBERED (2026-12-23, Round WG): the wet ground in the game's shader and in rainbow.html, read back in headless Chromium and compared with the CPU's; skips by name without a browser.
+        "tools/ship/wetGroundRun-selfcheck.mjs",
         // UNNUMBERED (2026-12-23, Round Q): the fly avatar's page and switch in headless Chromium; it asks the page for a WebGL2 context, and it arrived on its line without registering here.
         "tools/ship/flyAvatarRun-selfcheck.mjs", "tools/ship/flyAvatarPaintProbe-selfcheck.mjs",
         "tools/ship/drawSurvey-selfcheck.mjs",

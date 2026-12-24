@@ -30,7 +30,7 @@ const now = fs.readFileSync(path.join(ENG, "render/voxelrenderer.js"), "utf8"), 
 const before = process.env.SWEK_WET_BEFORE ? fs.readFileSync(process.env.SWEK_WET_BEFORE, "utf8") : now.replace(CALLS, "").replaceAll("${WET_GROUND_FS}", "");
 
 const pw = await resolvePlaywright(), why = pw?.chromium ? null : browserSkipReason(pw);
-if (why) { ok("a browser to draw with", false, why); await done(); }
+if (why) { console.log("  SKIP  no browser: " + why); await done(); }
 const srv = http.createServer((q, s) => {
     const u = decodeURIComponent(String(q.url).split("?")[0]);
     if (u === "/") { s.writeHead(200, { "Content-Type": "text/html" }); return s.end("<!doctype html><title>t</title><body></body>"); }

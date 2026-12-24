@@ -28,7 +28,7 @@ console.log("\n1. off, and refused");
 }
 
 const why = headlessGpuSkipReason();
-if (why) { ok("a device to draw on", false, why); await exitCleanly(1); }
+if (why) { console.log("  ----  sections 2 and on NOT RUN: " + why); await exitCleanly(fails ? 1 : 0); }
 console.log("\n2. the reflectance alone");
 {
     const rows = []; for (const name of Object.keys(C.METALS)) for (const k of THREE) for (const [form, m, tint] of [["exact", C.metalMaterial(name)], ["tint", { F0: C.metalMaterial(name, "flat").F0, tint82: C.METALS[name].eta.map((e, i) => C.fitF82(e, C.METALS[name].kappa[i]).tint) }], ["flat", C.metalMaterial(name, "flat")]]) for (let i = 0; i <= 64; i++) rows.push({ m, k, form, mu: i / 64, name });

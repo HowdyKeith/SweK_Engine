@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as V from "../../render/rtViewer.mjs";
 import { METALS, metalColour, metalMaterial } from "../../physics/render/conductorFresnel.mjs";
-import { runInEngineOrigin, runWgslCompute } from "./webgpuHarness.mjs";
+import { runInEngineOrigin, runWgslCompute, webgpuSkipReason } from "./webgpuHarness.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 let n = 0, fails = 0;
@@ -18,11 +18,12 @@ const ok = (name, c, d) => { n++; if (!c) fails++; console.log(`  ${c ? "PASS" :
 console.log("\n1. the average, and the names");
 ok("the metals the viewer offers are the module's; a name it does not know is refused", V.METAL_NAMES.join() === Object.keys(METALS).join() && threw(() => V.makeRtSession({}, { mesh: { bvh: {} }, w: 4, h: 4, material: "microfacet", metal: "tin" }), /metal must be null or one of/));
 ok("the three-numbers-a-pixel average is the text it was", !/u32\(F\.y\)|i \/ 3u/.test(V.accumulateWgsl(12)));
+const skip = webgpuSkipReason(); if (skip) console.log("  ----  nothing is drawn here, the shader is not run and section 2 is left out: " + skip);
 const fold = async (k, count) => (await runWgslCompute({ code: V.accumulateWgsl(6, { scalar: true }), outCount: 6, workgroups: 1, outInit: new Float32Array([1, 1, 1, 1, 1, 1]), uniforms: new Float32Array([count, k, 0, 0]), inputs: [{ binding: 2, data: new Float32Array([5, 9]) }] })).values.join();
-ok("one number a pixel: it goes to that pixel's three numbers, or to the one channel that is due, and is averaged there", await fold(0, 1) === "5,5,5,9,9,9" && await fold(2, 2) === "1,3,1,1,5,1" && await fold(3, 4) === "1,1,2,1,1,3");
+if (!skip) ok("one number a pixel: it goes to that pixel's three numbers, or to the one channel that is due, and is averaged there", await fold(0, 1) === "5,5,5,9,9,9" && await fold(2, 2) === "1,3,1,1,5,1" && await fold(3, 4) === "1,1,2,1,1,3");
 
 console.log("\n2. the pictures");
-const W = 48, H = 36, r = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 90000, args: { W, H }, script: `async ({ W, H }) => {
+const W = 48, H = 36, r = skip ? { ok: false } : await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 90000, args: { W, H }, script: `async ({ W, H }) => {
     const { requestDevice } = await import("/gfx/device.js"), V = await import("/render/rtViewer.mjs"), { bvhBuffersFromMesh } = await import("/physics/render/rtPipeline.mjs");
     const pos = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]], ind = [[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,5,4],[0,1,5],[3,6,2],[3,7,6],[0,7,3],[0,4,7],[1,6,5],[1,2,6]];
     const bvh = bvhBuffersFromMesh(pos, ind), mesh = { bvh, bounds: V.meshBounds(bvh) }, out = {};
@@ -35,7 +36,7 @@ const W = 48, H = 36, r = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 
     }
     return out;
 }` });
-ok("the page's session draws in a browser", r.ok, r.reason);
+if (!skip) ok("the page's session draws in a browser", r.ok, r.reason);
 if (r.ok) {
     const P = r.result, px = Array.from({ length: W * H }, (_, i) => i), cube = px.filter((i) => P.matt[3 * i] === 0), sky = px.filter((i) => cube.every((j) => Math.max(Math.abs(i % W - j % W), Math.abs((i / W | 0) - (j / W | 0))) > 2)), mean = (p, set, k) => set.reduce((s, i) => s + p[3 * i + k], 0) / set.length;
     ok("the rough-metal picture is ONE picture in its place (it was three small copies across the top, over black): every sky pixel of the matt cube's picture is the same sky, grey, to 0.02", sky.length > W * H / 3 && ["plain", "first", "gold", "copper", "placed"].every((n) => sky.every((i) => [0, 1, 2].every((k) => Math.abs(P[n][3 * i + k] - P.matt[3 * i + k]) < 0.02))), `${sky.length} sky pixels, ${cube.length} of the cube; worst ${["plain", "first", "gold", "copper", "placed"].map((n) => n + " " + Math.max(...sky.flatMap((i) => [0, 1, 2].map((k) => Math.abs(P[n][3 * i + k] - P.matt[3 * i + k])))).toFixed(3)).join(", ")}`);
