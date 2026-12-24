@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { buildWater, refillWater } from "./oceanWater.mjs";
 import { DOORS, PIER, SHORE, SEA_LEVEL, FAR, createSea } from "./townPlaces.mjs";
+import { LOT } from "./townPond.mjs";
 import { KINDS, blend, gust, growBolt, placeBolt, flash, thunder } from "./townWeather.mjs";
 
 const box = (w, h, d, color, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color })); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };
@@ -11,7 +12,8 @@ function sign(text, color) { const c = document.createElement("canvas"); c.width
 
 export function createPlaces(scene, ground = 0.4) {
     // the land stops at a beach, and the sea floor goes on under it
-    const land = new THREE.Mesh(new THREE.PlaneGeometry(2 * FAR + 200, 260), new THREE.MeshLambertMaterial({ color: 0x86b36a })); land.rotation.x = -Math.PI / 2; land.position.set(0, -0.05, SHORE - 6 - 130); land.receiveShadow = true; scene.add(land);
+    const far0 = FAR + 100, from = SHORE - 6 - 260, field = new THREE.Shape([[-far0, -(SHORE - 6)], [far0, -(SHORE - 6)], [far0, -from], [-far0, -from]].map(([x, y]) => new THREE.Vector2(x, y))); field.holes.push(new THREE.Path([[LOT.x0, -LOT.z0], [LOT.x1, -LOT.z0], [LOT.x1, -LOT.z1], [LOT.x0, -LOT.z1]].map(([x, y]) => new THREE.Vector2(x, y))));   // 2026-12-24 -- but not where the pond goes down through it
+    const land = new THREE.Mesh(new THREE.ShapeGeometry(field), new THREE.MeshLambertMaterial({ color: 0x86b36a })); land.rotation.x = -Math.PI / 2; land.position.y = -0.05; land.receiveShadow = true; scene.add(land);
     const sand = new THREE.Mesh(new THREE.PlaneGeometry(2 * FAR + 200, 26), new THREE.MeshLambertMaterial({ color: 0xe0cfa0 })); sand.rotation.x = -Math.PI / 2 + Math.atan(3.4 / 26); sand.position.set(0, -0.05 - 1.7, SHORE - 6 + 13); scene.add(sand);
     const pier = new THREE.Group(); for (let z = PIER.from + 2; z < PIER.to; z += 0.62) pier.add(box(PIER.half * 2, 0.1, 0.54, (Math.round(z * 7) % 3) ? 0x9a7650 : 0x8a6844, 0, ground - 0.05, z)); for (let z = PIER.from + 4; z <= PIER.to; z += 4) for (const s of [-1, 1]) pier.add(box(0.24, 4.2, 0.24, 0x6d5238, s * PIER.half, ground - 1.4, z)); scene.add(pier);
     // the water: near the boat a fine grid of the very waves she floats on, and past it a flat sheet that the fog takes

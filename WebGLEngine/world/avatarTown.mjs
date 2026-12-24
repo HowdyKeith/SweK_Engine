@@ -4,10 +4,10 @@
 // enough to talk to, and what a walk clip should be called. The pieces are Kenney's city kit (vendor/kenney-city, CC0), which the racing city uses; one tile is TILE metres.
 // Gate: tools/ship/avatarTown-selfcheck.mjs.
 "use strict";
-import { onPier } from "./townPlaces.mjs"; import { YARD } from "./labYard.mjs";
+import { onPier } from "./townPlaces.mjs"; import { YARD } from "./labYard.mjs"; import { onLot, footing, tooDeep } from "./townPond.mjs";
 
 export const TILE = 8, REACH = 3.2, WALK = 1.9, RUN = 5, BODY = 0.35;   // metres, and metres a second
-// a b c d buildings, g garage, t T trees, . grass, p pavement, F fountain, and the roads: | - straight, + crossing, L a lit straight road going up and down, = one going across
+// a b c d buildings, g garage, t T trees, . grass, p pavement, F fountain, w the pond (2026-12-24, world/townPond.mjs draws its own ground), and the roads: | - straight, + crossing, L a lit straight road going up and down, = one going across
 export const MAP = Object.freeze([
     "TbcdTatbT",
     "a|.t|.tLc",
@@ -16,7 +16,7 @@ export const MAP = Object.freeze([
     "b|ppFpp|d",
     "gLpp.pp|a",
     "c+--+=-+t",
-    "T|t.L.a|c",
+    "T|wwL.a|c",
     "Tdb.|cbTT",
 ]);
 const PIECE = { a: "building-small-a", b: "building-small-b", c: "building-small-c", d: "building-small-d", g: "building-garage", t: "grass-trees", T: "grass-trees-tall", ".": "grass", p: "pavement", F: "pavement-fountain", "|": "road-straight", "-": "road-straight", "=": "road-straight-lightposts", L: "road-straight-lightposts", "+": "road-intersection" };
@@ -26,7 +26,7 @@ export const tileAt = (x, z) => { const i = Math.floor(x / TILE + HALF), j = Mat
 /** Every piece to place: { name, x, z, turn } in metres and radians. */
 export function pieces() {
     const out = []; for (let j = 0; j < SIZE; j++) for (let i = 0; i < SIZE; i++) {
-        const c = MAP[j][i], up = c === "|" || c === "L", road = (I, J) => J >= 0 && J < SIZE && I >= 0 && I < SIZE && "|-=L+".includes(MAP[J][I]); let turn = up ? 0 : c === "-" || c === "=" ? Math.PI / 2 : 0;
+        const c = MAP[j][i]; if (c === "w") continue; const up = c === "|" || c === "L", road = (I, J) => J >= 0 && J < SIZE && I >= 0 && I < SIZE && "|-=L+".includes(MAP[J][I]); let turn = up ? 0 : c === "-" || c === "=" ? Math.PI / 2 : 0;
         if ("abcdg".includes(c)) turn = road(i, j + 1) ? 0 : road(i + 1, j) ? Math.PI / 2 : road(i, j - 1) ? Math.PI : road(i - 1, j) ? -Math.PI / 2 : 0;   // the door toward a road
         out.push({ name: PIECE[c], tile: c, x: (i + 0.5 - HALF) * TILE, z: (j + 0.5 - HALF) * TILE, turn });
     } return out;
@@ -35,12 +35,13 @@ export function pieces() {
 export const PAVEMENT = 0.4, ASPHALT = 0.375;
 export function heightAt(x, z) {
     if (Math.hypot(x - YARD.x, z - YARD.z) < YARD.pad) return PAVEMENT + YARD.step;   // 2026-12-24 -- the physics lab's pad
+    if (onLot(x, z)) return footing(x, z);   // 2026-12-24 -- the pond
     const c = tileAt(x, z); if (!c || !"|-=L+".includes(c) || onPier(x, z, 0)) return PAVEMENT; const off = (v) => Math.abs((((v / TILE + HALF) % 1) + 1) % 1 - 0.5), u = c === "+" ? Math.min(off(x), off(z)) : c === "-" || c === "=" ? off(z) : off(x);
     return u <= ASPHALT ? 0 : u >= 0.4 ? PAVEMENT : PAVEMENT * (0.5 + 0.5 * (u - ASPHALT) / 0.025);
 }
 const WALLS = pieces().filter((p) => SOLID[p.tile]).map((p) => ({ x: p.x, z: p.z, h: SOLID[p.tile] * TILE })), EDGE = HALF * TILE - 0.6;
 // 2026-12-24 -- the road south goes on over the water: world/townPlaces.mjs has the pier
-export const blocked = (x, z, r = BODY) => !onPier(x, z, r) && (Math.abs(x) > EDGE || Math.abs(z) > EDGE || WALLS.some((w) => Math.abs(x - w.x) < w.h + r && Math.abs(z - w.z) < w.h + r));
+export const blocked = (x, z, r = BODY) => !onPier(x, z, r) && (Math.abs(x) > EDGE || Math.abs(z) > EDGE || tooDeep(x, z, r) || WALLS.some((w) => Math.abs(x - w.x) < w.h + r && Math.abs(z - w.z) < w.h + r));
 /** One step for a walker at p, sliding along what it meets. others are { x, z } it cannot walk through. Returns the new place; never one that is blocked. */
 export function move(p, dx, dz, others = []) {
     const far = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(far / 0.2)); let { x, z } = p; const clash = (X, Z) => others.some((o) => { const d = Math.hypot(X - o.x, Z - o.z); return d < 2 * BODY + 0.1 && d < Math.hypot(x - o.x, z - o.z); });

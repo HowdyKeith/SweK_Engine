@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "5a7d661fe7515123a56b89a75b5a9316626dd366",
+ "head": "4bf1f45d7974f1666819dde39d780f488b617426",
  "bodies": {
   "abyssal-garden": [
    {
@@ -26,7 +26,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1500851,
-    "sha": "fd98939882c55330f4921aeba80d7443cbd6d519"
+    "sha": "4bf1f45d7974f1666819dde39d780f488b617426"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -197,8 +197,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 41127,
-    "sha": "5a7d661fe7515123a56b89a75b5a9316626dd366"
+    "bytes": 41715,
+    "sha": "4bf1f45d7974f1666819dde39d780f488b617426"
    },
    {
     "path": "finger-layer.html",
@@ -652,7 +652,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1500851,
-    "sha": "fd98939882c55330f4921aeba80d7443cbd6d519"
+    "sha": "4bf1f45d7974f1666819dde39d780f488b617426"
    },
    {
     "path": "clients.html",
@@ -1412,7 +1412,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1500851,
-    "sha": "fd98939882c55330f4921aeba80d7443cbd6d519"
+    "sha": "4bf1f45d7974f1666819dde39d780f488b617426"
    },
    {
     "path": "aquarelle.html",
@@ -1446,8 +1446,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 41127,
-    "sha": "5a7d661fe7515123a56b89a75b5a9316626dd366"
+    "bytes": 41715,
+    "sha": "4bf1f45d7974f1666819dde39d780f488b617426"
    },
    {
     "path": "avatarpreview.html",
@@ -2779,6 +2779,11 @@
     "sha": "3a3005f361d8a4ebecc3195aaa4f994e8d1604e8"
    },
    {
+    "path": "tools/ship/townFish-selfcheck.mjs",
+    "bytes": 24424,
+    "sha": null
+   },
+   {
     "path": "tools/ship/trainSubCircuits-selfcheck.mjs",
     "bytes": 39940,
     "sha": "2708b83b78889e065f2f9b645f9ea3d0fcc23f23"
@@ -2787,6 +2792,16 @@
     "path": "tools/ship/trainSubCircuits.mjs",
     "bytes": 24456,
     "sha": "199e650941fe3b2c1e2fb815cfd4f798192f2f46"
+   },
+   {
+    "path": "tools/ship/trainTownFish.mjs",
+    "bytes": 4442,
+    "sha": null
+   },
+   {
+    "path": "ui/townBrains.mjs",
+    "bytes": 16532,
+    "sha": "4bf1f45d7974f1666819dde39d780f488b617426"
    }
   ],
   "zebrafish-vestibular": [

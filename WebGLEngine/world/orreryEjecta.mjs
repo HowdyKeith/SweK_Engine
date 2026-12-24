@@ -899,8 +899,12 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/fishCircuit-selfcheck.mjs",
         "tools/fishCircuit.mjs",
         "tools/fishHmi.mjs",
+        // 2026-12-24 -- the fish of Avatar Town's pond (its gate, its trainer and the page's brains), ARRIVED named by orreryEjecta-selfcheck.
+        "tools/ship/townFish-selfcheck.mjs",
         "tools/ship/trainSubCircuits-selfcheck.mjs",
         "tools/ship/trainSubCircuits.mjs",
+        "tools/ship/trainTownFish.mjs",
+        "ui/townBrains.mjs",
     ]),
     // v4898 -- vendor/hemibrain (the fly central-complex heading loop) arrived at the merge with no entry; its four dependants, dependantsOf run, not typed: the exporter (tools/flyCx.mjs), the rung-4a trainer and its gate, and the stateful pilot's gate.
     "hemibrain": Object.freeze([

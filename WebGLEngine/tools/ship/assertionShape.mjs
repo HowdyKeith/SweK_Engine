@@ -1122,8 +1122,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-24 (the fly in Avatar Town): +1 gate, townBrain, which defines ok after another const on its line: 3298/3263 -> 3299/3264, unknownSignature 79 -> 80. Read off the gate.
     // 2026-12-24 (the car in Avatar Town, and the lab's experiments in a file of their own): gates 3299 -> 3300, usesOk 3264 -> 3265, unknownSignature 80 -> 81. Read off the gate.
     // 2026-12-24 (the physics lab's yard in Avatar Town (world/labYard.mjs, world/labYardScene.mjs, world/townControls.mjs, ui/townLab.mjs, ui/labWorker.mjs), the lab's AI and the curriculum in threads of their own (ai-bridge/labRun.js, labRunWorker.mjs, curriculumWorker.mjs), and their gate): gates 3300 -> 3301, usesOk 3265 -> 3266, unknownSignature 81 -> 82. Read off the gate.
-    gates: 3301, usesOk: 3266, definesOk: 3199, importsOk: 0,
-    distinctDefinitions: 79, nameFirst: 3084, condFirst: 100, unknownSignature: 82,
+    // 2026-12-24 (the pond and the fish of Avatar Town): gates 3301 -> 3302, usesOk 3266 -> 3267, unknownSignature 82 -> 83. Read off the gate.
+    gates: 3302, usesOk: 3267, definesOk: 3199, importsOk: 0,
+    distinctDefinitions: 79, nameFirst: 3084, condFirst: 100, unknownSignature: 83,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

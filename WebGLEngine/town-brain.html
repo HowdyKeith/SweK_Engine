@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SweK &middot; A Guest for the Town</title>
 <meta name="demo:title" content="A Guest for the Town" />
-<meta name="demo:desc" content="Open this on another computer and it runs a guest's brain there: a fly that jumps when somebody rushes at it, or a car that drives round the streets of your Avatar Town." />
+<meta name="demo:desc" content="Open this on another computer and it runs a guest's brain there: a fly that jumps when somebody rushes at it, a car that drives round the streets, or a fish that swims in the pond of your Avatar Town." />
 <style>
   * { box-sizing:border-box; } body { margin:0; min-height:100vh; background:#0d1522; color:#eaf1fb; font:15px/1.45 system-ui,sans-serif; } [hidden] { display:none !important; } main { max-width:960px; margin:0 auto; padding:20px 16px; }
   h1 { font-size:22px; margin:0 0 4px; } p { margin:0 0 12px; color:#b5c6dc; } #now { color:#eaf1fb; font-size:18px; min-height:27px; margin-bottom:10px; } a { color:#9fd0ff; } form,.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0; }
@@ -25,10 +25,10 @@
 <p id="truth"></p>
 </main>
 <script type="module">
-// town-brain.html -- 2026-12-24. ui/townBrains.mjs has the brains; this gives one of them a town (ui/townFriends.mjs) and shows it thinking. Gates: tools/ship/townBrain-selfcheck.mjs and townCar-selfcheck.mjs.
+// town-brain.html -- 2026-12-24. ui/townBrains.mjs has the brains; this gives one of them a town (ui/townFriends.mjs) and shows it thinking. Gates: tools/ship/townBrain-selfcheck.mjs, townCar-selfcheck.mjs and townFish-selfcheck.mjs.
 import { BRAINS, whoIn } from "/ui/townBrains.mjs"; import { MAP, TILE } from "/world/avatarTown.mjs"; import { sizeOf } from "/world/townGuests.mjs"; import { joinTown, roomIn, EVERY } from "/ui/townFriends.mjs"; import { createLabEyes } from "/ui/townLab.mjs"; import { seenFrom } from "/world/labYard.mjs";
 const $ = (i) => document.getElementById(i), data = document.body.dataset; let town = null, guest = null, who = "", room = roomIn(location.search), last = 0, sent = 0, lost = "", turn = 0, note = "";
-const others = () => [...town.folk.values()].map((p) => { const s = sizeOf(p); return { n: p.n, ...town.at(p), half: s.half, wide: s.wide }; });
+const others = () => [...town.folk.values()].map((p) => { const s = sizeOf(p); return { n: p.n, ...town.at(p), half: s.half, wide: s.wide, doing: p.doing }; });
 let eyes = createLabEyes(); const things = () => seenFrom(eyes.at(performance.now()), eyes.run);   // 2026-12-24 -- what is moving in the physics lab's yard (ui/townLab.mjs)
 /** Sends one of them to the town. Another may be there already: it comes home first. */
 async function send(kind) {
@@ -44,7 +44,7 @@ clock.onmessage = () => { if (!town) return; const t = performance.now(), dt = M
 /** A canvas as sharp as the screen, drawn in the page's own pixels. */
 function fit(c, shape) { const W = Math.max(200, c.clientWidth), H = Math.round(shape(W)), d = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); } const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.globalAlpha = 1; g.setLineDash([]); return [g, W, H]; }
 function draw() {
-    requestAnimationFrame(draw); if (!guest || !town) return; tell(); { const [g, W] = fit($("map"), (w) => w), k = W / MAP.length, at = (x, z) => [(x / TILE + MAP.length / 2) * k, (z / TILE + MAP.length / 2) * k], S = W / 560; MAP.forEach((r, j) => [...r].forEach((q, i) => { g.fillStyle = "abcdg".includes(q) ? "#5a6c85" : "|-=L+".includes(q) ? "#2c394c" : q === "F" ? "#3d7f9d" : "tT.".includes(q) ? "#28502f" : "#46566c"; g.fillRect(i * k, j * k, k + 1, k + 1); }));
+    requestAnimationFrame(draw); if (!guest || !town) return; tell(); { const [g, W] = fit($("map"), (w) => w), k = W / MAP.length, at = (x, z) => [(x / TILE + MAP.length / 2) * k, (z / TILE + MAP.length / 2) * k], S = W / 560; MAP.forEach((r, j) => [...r].forEach((q, i) => { g.fillStyle = "abcdg".includes(q) ? "#5a6c85" : "|-=L+".includes(q) ? "#2c394c" : q === "F" || q === "w" ? "#3d7f9d" : "tT.".includes(q) ? "#28502f" : "#46566c"; g.fillRect(i * k, j * k, k + 1, k + 1); }));
         if (guest.line) { g.strokeStyle = "#ffd47955"; g.lineWidth = 2; g.beginPath(); guest.line().forEach(([x, z], i) => g[i ? "lineTo" : "moveTo"](...at(x, z))); g.closePath(); g.stroke(); }
         for (const p of others()) { const [x, y] = at(p.x, p.z); g.fillStyle = "#8cc8ff"; g.beginPath(); g.arc(x, y, Math.max(4, 8 * S) * (p.wide > 1 ? 1.5 : 1), 0, 7); g.fill(); }
         for (const p of things()) { const [x, y] = at(p.x, p.z); g.strokeStyle = "#ff9d8a"; g.lineWidth = 2; g.beginPath(); g.arc(x, y, Math.max(3, p.half * W / (MAP.length * TILE)), 0, 7); g.stroke(); }
