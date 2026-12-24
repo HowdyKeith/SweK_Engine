@@ -30,6 +30,7 @@
 <script type="module">
 import { requestDevice } from "./gfx/device.js";
 import { planetSpec, bakeEquirect } from "./world/procPlanet.js";
+import { nameFor } from "./world/placeNames.mjs";
 import { stereographicPipelineDesc, bakeTexture, drawLittlePlanet } from "./render/stereographic.mjs";
 
 const cvs = document.getElementById("c"), beEl = document.getElementById("be");
@@ -41,7 +42,7 @@ function bakeNow() {
   const seed = Number(el("seed").value) >>> 0; spec = planetSpec(seed);
   const t0 = performance.now(); const bake = bakeEquirect(spec, 512, 256); const ms = performance.now() - t0;
   if (tex) tex.destroy(); tex = bakeTexture(device, bake);
-  el("info").textContent = spec.type + " planet, sea " + bake.seaFraction.toFixed(2) + ", baked 512 x 256 in " + ms.toFixed(0) + " ms";
+  el("info").textContent = nameFor("planet", spec.seed) + ": " + spec.type + " planet, sea " + bake.seaFraction.toFixed(2) + ", baked 512 x 256 in " + ms.toFixed(0) + " ms";
 }
 async function init() {
   const forceGl = new URLSearchParams(location.search).get("webgl") === "1";

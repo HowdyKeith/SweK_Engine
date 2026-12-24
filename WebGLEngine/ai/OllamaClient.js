@@ -759,6 +759,7 @@ export class OllamaClient {
             if (opts.keep_alive !== undefined) {
                 body.keep_alive = opts.keep_alive;
             }
+            if (opts.system) body.system = opts.system;      // the /v1 dialect sends it as a system message; without this line Ollama's own dropped it
 
             const t0 = performance.now();
             const ctrl = new AbortController();

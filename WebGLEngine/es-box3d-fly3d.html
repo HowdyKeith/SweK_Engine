@@ -106,6 +106,7 @@ import { scroll as foldScroll, ringPattern as foldRing, jumpEnvelope, jumpDurati
 import { sceneScale } from "/ev/esFlight3dMath.js";
 import { mountShipModels } from "/ev/esShipModels.js";   // v3827 -- user-assignable .glb ships per class
 import { makeAutoExposure } from "/render/autoExposure.js";   // v3829 -- sqrt-mean auto-exposure
+import { nameFor } from "/world/placeNames.mjs";   // the planet has a name
 import { planetSpec } from "/world/procPlanet.js";   // v3830 -- procedural planet backdrop
 import { bakeSurfaceCubemap, sampleCubeScalar, surfaceRadiusAt, surfaceNormal, makeSurfaceParams } from "/world/planetSurface.js";   // v3842 -- cube-baked relief; v4053 -- surfaceRadiusAt shared with the descent camera; v4077 -- surfaceNormal/makeSurfaceParams for the root/arch's orientation
 import { sampleShot, sampleSequence, chainLegs, sequenceDuration, toClip, norm3 as cnorm3 } from "/rig/cinematicShot.js";   // v4053 descent; v4054 sequence; v4057 clip export
@@ -374,7 +375,7 @@ let planetAtmo = null, planetAtmoR = 0;   // v4055 -- hidden from inside; see th
   // clock is not evidence of the state it is captioned with -- poll for the state you mean to photograph.
   planetAtmo = atmo; planetAtmoR = R * (1 + spec.atmosphere.thickness * 3) + 0.5;
   const hint = document.getElementById("hint");
-  if (hint) hint.textContent += "  \u00b7  " + spec.type + " planet #" + spec.seed;
+  if (hint) hint.textContent += "  \u00b7  " + nameFor("planet", spec.seed) + ", " + spec.type + " planet #" + spec.seed;
 }
 
 // v3843 -- ASTEROIDS AND A STATION. The belt is world/spaceStructures.js's field: rocks placed by rejection so

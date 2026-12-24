@@ -16,6 +16,7 @@ export const SHAREABLE_KEYS = [
     "voxelengine.cloudsFx",   // cloud FX
     "voxelengine.autoFog",    // auto fog
     "voxelengine.distantHills",
+    "voxelengine.placeNames",
     "voxelengine.castGreen",  // green cast / tone
     "voxelengine.llmDialect", // narration dialect preference
     "voxelengine.welcomeSeen", // v1972 — first-run decision: once one box has answered, recognized peers inherit "seen" and don't re-ask

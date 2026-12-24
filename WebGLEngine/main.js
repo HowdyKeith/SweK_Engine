@@ -7215,6 +7215,9 @@ import { OpenSeaDemo }       from "./simulation/OpenSeaDemo.js";        // v1380
 import { DungeonKit }       from "./simulation/DungeonKit.js";        // v1388 — modular-model dungeon (KayKit/Kenney)
 import { onDrawnGround } from "./render/groundCover.mjs";   // what stands on the ground is drawn only where the ground is
 import { FarGround, HAZE } from "./render/farGround.mjs";   // the ground past the loaded chunks, out to the horizon
+import { Atlas } from "./world/places.mjs";   // mountains, deserts, lakes and cities have names
+import { PlaceNames, PlaceGuide } from "./world/placeNames.mjs";
+import { PlaceTitle } from "./ui/placeTitle.mjs";
 import { makeKitScatter }   from "./simulation/KitScatter.js";       // v1403 — folder-driven prop scatter
 import { gridFromAscii, gridFromImage } from "./simulation/DungeonLayout.js";   // v1405 — import map layouts
 import { blendMorphPositions, listMorphTargets, weightsFromMap, applyMorphToVBO, resetMorphVBO } from "./gpu/morphTargets.js";   // v1391/1394 — blendshapes
@@ -21174,6 +21177,34 @@ window.kaijuCity = {
     unbuildCity: () => cityGen.unbuild(),
 };
 console.log("[KAIJU-CITY] type 'kaijuCity.start()' to begin · '.damage(5)' to shrink · '.stats()' for status");
+
+// The places of the land have names, shown when you arrive (world/places.mjs finds them, world/placeNames.mjs names them, ui/placeTitle.mjs shows one). A language model writes the names when one answers, such as Dory;
+// otherwise the engine does. Only where the engine's own land is on the screen, plus the city when there is one.
+const placeNames = new PlaceNames({
+    storage: (() => { try { return localStorage; } catch { return null; } })(),
+    ask: (system, prompt) => ollama.generate(prompt, { system, temperature: 0.8, num_predict: 90, timeoutMs: 180000, idleTimeoutMs: 180000 }),      // a slow one is not waited for on the screen
+});
+const placeTitle = new PlaceTitle(), _placeAtlas = new Atlas(world);
+const placeGuide = new PlaceGuide({ names: placeNames, show: (a) => { placeTitle.show(a); narrativeBox.push(a.line ? `${a.name}. ${a.line}` : a.name, { color: "cyan" }); } });
+const _placesNear = () => {
+    const at = camera.position, c = cityGen._lastStamp, b = cityGen.buildings, city = c && b.length ? [{ id: `city${c.seed}:${c.centerX},${c.centerZ}`, kind: "city", x: c.centerX, z: c.centerZ, y: c.groundY, radius: Math.max(24, c.radius), buildings: b.length, tallest: Math.max(...b.map((h) => h.h)) }] : [];
+    return [...city, ..._placeAtlas.near(at.x, at.z)];
+};
+const _placeHere = () => placeGuide.here ?? _placesNear().filter((p) => Math.hypot(p.x - camera.position.x, p.z - camera.position.z) < p.radius).sort((p, q) => p.radius - q.radius)[0] ?? null;
+window.placeNames = {
+    isOn:   () => { try { return localStorage.getItem("voxelengine.placeNames") !== "0"; } catch { return true; } },
+    set:    (on) => { try { localStorage.setItem("voxelengine.placeNames", on ? "1" : "0"); } catch {} placeNames.on = !!on; if (!on) placeTitle.hide(); },
+    here:   () => { const p = _placeHere(); return p && { ...p, ...placeNames.of(p) }; },
+    list:   () => _placesNear().map((p) => ({ ...p, ...placeNames.of(p) })),
+    rename: (name, line = "") => { const p = _placeHere(); if (!p || !placeNames.rename(p, name, line)) return null; placeTitle.show(placeNames.of(p)); return placeNames.of(p); },
+    forget: () => placeNames.forget(),
+};
+placeNames.on = window.placeNames.isOn();
+setInterval(() => {
+    if (!placeNames.on || document.hidden || _stageHidesBackground() || skyRenderer.mode) return;      // mode 1 is a sky seen from space
+    placeGuide.step(camera.position, _placesNear());
+}, 500);
+console.log("[PLACES] placeNames.here() · .list() · .rename('Mount Bob') names the place you are at · .forget()");
 
 // Round 340 (v2259) — box3d rigid-body DESTRUCTION layer for the kaiju city. OPT-IN and defensive: when off
 // (default) kaijuCity behaves exactly as before. When on (kaijuBox3d.enable(), needs a built WASM +
