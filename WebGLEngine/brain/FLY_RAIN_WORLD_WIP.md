@@ -1628,3 +1628,39 @@ Lives of two minutes, wind 4 m/s, flowers a minute.
 * *The code* is `brain/flyRoamLooks.mjs`, two options of `brain/flyRoam.mjs`'s roamer (`looks`, `steady`; asked for neither it is section 17's fly) and `--round 18` of `tools/ship/flyRoamRun.mjs`. On practice gardens 21 and 29 it gives the lives and the leans that 18.2's scripts gave.
 * *The gate* (`tools/ship/flyRoamLooks-selfcheck.mjs`): 34 checks. Of 42 faults put in one at a time all 42 are noticed; the log is at its foot. It found one of its own accord: the reading of where a compass settles took only half of the sky's pull, as first written. M1 and M2 would have been read with it. Section 17's gate still passes, its three runs of the record among them.
 * No registered garden has been flown or looked at. Nothing in 18.3 or 18.4 has changed.
+
+### 18.6 RESULT (one run, 2026-12-24, `brain/fly_roam_looks.json`, committed unread at 54840551c)
+
+218 of 218 runs, 43 minutes. **12 of 13 held.** The one that missed is what had been asked for.
+
+| id | result | what came out |
+|---|---|---|
+| W1 | **HELD** | clear sky: STEADY finds more flowers than ONCE in 14 of 16 gardens |
+| W2 | **HELD** | 322 against 211 in all, 10.1 a minute against 6.6 |
+| W3 | **HELD** | clouds 0.7: 278 against 250, 8.7 a minute against 7.8 |
+| W4 | **HELD** | full cloud: 373 against 369, 11.7 a minute against 11.5 |
+| W5 | **HELD** | the first minute, clear sky: 154 against SHUT's 76 |
+| T1 | **MISSED** | clear sky: TWICE finds 209, ONCE 211 |
+| T2 | **HELD** | full cloud: TWICE 307, ONCE 369 |
+| T3 | **HELD** | the three skies: TWICE 764, STEADY 973 |
+| F1 | **HELD** | from other starts: STEADY 220, ONCE 230, a share of 0.96 |
+| F2 | **HELD** | the same two |
+| F3 | **HELD** | from other starts: TWICE 217, ONCE 230 |
+| M1 | **HELD** | clear sky: ONCE's compass leans by 7.2 degrees |
+| M2 | **HELD** | STEADY's by 1.8 |
+
+**What it means.** *Looking round twice does not help.* Under a clear sky the fly that does it finds as many flowers as the one that looks round once: more in 6 gardens, as many in 3, fewer in 7. Under clouds of 0.7 the same (248 and 250). Under full cloud it finds fewer in 15 of 16. Practice had given it one flower a life more in sixteen gardens; in these sixteen it was 0.1 fewer, and I had put 65% on it.
+
+*Holding the compass does.* From the page's start, under a clear sky, the fly that learns the sky without being turned by it finds half as many flowers again. In the first minute, where the old one was weakest (90 flowers against 76 with its eyes shut), it finds 154. Under clouds of 0.7 it finds a tenth more, under full cloud as many. *But it mends that start, not the compass:* if the fly begins turned one of seven other ways, it finds no more than the old one.
+
+**What was done with it, as 18.4 said.** STEADY finds the most over the three skies (973; ONCE 830, TWICE 764), more than ONCE under the clear one, and passes the nine tenths everywhere. So the page's fly looks round STEADY: once, with its compass held. The flowers a minute in the page's text are this round's: 10 under a clear sky, where it said 6, and 12 under full cloud, against 4 with its eyes shut and 12 when told. What the page says of smells and of predators is still 17's, from the fly that looked round the old way.
+
+**Seen in the record, not forecast:**
+
+* *TWICE mends the lean and gains nothing by it.* Its compass leans by 3.9 degrees where ONCE's leans by 7.2, but it is just as rough, 17.3 both; STEADY's is 14.2. Over the 90 lives under a clear sky the flowers go more with the roughness (r = -0.60) than with the lean (-0.44). 18.1 had taken the lean for the thing to mend.
+* *From other starts every compass is rough:* ONCE 20.6, TWICE 21.7, STEADY 19.5. That goes with STEADY's gaining nothing there. Which connections the compass learns on depends on how it is turned against the sky when it begins, and the fly's wiring is not the same all round.
+* *What STEADY still lacks.* Of the flowers TOLD finds it finds 0.83 under a clear sky, 0.72 under clouds of 0.7 and 0.96 under full cloud (ONCE 0.55, 0.65, 0.95). So broken clouds are now the hardest sky. Its gain there is 1.75 flowers a life with a spread of 5.5: more in 7 gardens, as many in 3, fewer in 6.
+* *The gardens it did not win* under a clear sky: 988 (22 flowers both) and 998 (23 against 24). In 987 and 991 it found no more than SHUT; ONCE failed so in four gardens, TWICE in five.
+* Its gain under a clear sky, 6.9 flowers a life, is above practice's 3.9. The thirty-two gardens together give 5.4.
+
+**What this does not say.** All that 18.4 says it will not. The gain is that of the page's start, facing ahead with the birch to its right. A fly that was lost and is put back at home looks round again from whichever way it is turned then; there the seven other starts are the better guide.
