@@ -8,12 +8,12 @@
      plane, pilot, then ONE VIEW PER GUN SEAT -- the forward upper turret, the forward lower, the aft upper, the aft lower, the tail -- looking along the turret as it slews, with the sight drawn for the target that gunner has chosen, and then brain: the
      pilot's network (or the PD autopilot's features and outputs) and, under it, a row per seat of what its gunner wants the seat to do and what the seat is doing. THE HAND GUNNER HAS NO NETWORK: those rows are the inputs and outputs of its rule.
 
-     THE GUNNERS' SKILL IS A SETTING I CHOSE (perfect, ace, regular, green -- brain/bomberFight.mjs says what each is), not a measurement of any gunner. THE FIGHTERS' PILOTS are the same roster as dogfight.html's (the PD autopilot, the fruit fly's network, the GPU Brain's network on its
+     THE GUNNERS' SKILL IS A SETTING I CHOSE (perfect, ace, regular, middle, green -- brain/bomberFight.mjs says what each is), not a measurement of any gunner. THE FIGHTERS' PILOTS are the same roster as dogfight.html's (the PD autopilot, the fruit fly's network, the GPU Brain's network on its
      CPU twin; hand, trained to fly, trained to fight) -- and so can be the BOMBER'S: the pilots we have fly it through froudeScale.scalePilot(), shown the trainer's world. WHAT THE DOGFIGHT PILOTS WERE GRADED AGAINST, SAID PLAINLY: only the PD autopilot, in fights of two.
      Against this bomber the trained fighters hit it where the PD ones never do (the gate for brain/bomberFight.mjs pins that) -- and nothing was trained for a bomber.
 
      WHAT IS NOT HERE: wind, a falling wreck (a lost craft goes dark where it was), a crew that can be killed, an interlock that keeps a turret from firing into its own bomber's tail, a formation of bombers, an escort, the fighters breaking away,
-     (2026-11-30: a gunner network TRAINED FOR THIS BOMBER is in the gunners' hand box -- docs/BOMBER-GUNNER-TRAINING.md: both networks, trained behind the green sight, beat the rule on fights no search saw; the rule stays the default). The hit spheres can be shown (the box below): they are what a round has to reach, and a hit on an engine's puts it out after eight. -->
+     (2026-11-30: a gunner network TRAINED FOR THIS BOMBER is in the gunners' hand box -- docs/BOMBER-GUNNER-TRAINING.md: both networks, trained behind the green sight, beat the rule on fights no search saw; since 2026-12-23 the page opens with the fruit fly's, behind the green sight -- docs/BOMBER-TRAINED-GUNNERS.md). The hit spheres can be shown (the box below): they are what a round has to reach, and a hit on an engine's puts it out after eight. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -47,11 +47,12 @@
   <b style="color:#2fd6b0">&#9992; Bomber</b>
   <label>attack <select id="kind"><option value="stern">stern</option><option value="beam" selected>beam</option><option value="head-on">head-on</option><option value="mixed">mixed</option></select>
     seed <input id="seed" type="number" min="1" max="99999" value="1"></label>
-  <label>fighters <input id="nfight" type="number" min="1" max="5" value="3"></label>
-  <label title="who works each gun seat's HAND (the aim error and the trigger) behind the gunner's sight: the hand gunner's rule, or a network in every seat -- the fruit fly's escape circuit or the GPU Brain's plain network, on weights that ARE the rule (hand weights) or trained IN THE SPACE BATTLESHIP (nothing was trained for this bomber)">gunners' hand <select id="hand" style="max-width:230px"></select></label>
-  <label>gunners <select id="gunners"><option value="perfect">perfect</option><option value="ace">ace</option><option value="regular" selected>regular</option><option value="green">green</option></select></label>
-  <label>fighters fly <select id="pilotF" style="max-width:190px"></select></label>
-  <label>bomber flies <select id="pilotB" style="max-width:190px"></select></label>
+  <label title="1 to 5. Picking the fighters sets it: two jets (three against ace gunners, who stop two: docs/BOMBER-JET-SKILLS.md), three trainers, or two trainers when the GPU Brain trained to FIGHT flies them (one against middle gunners, docs/BOMBER-TRAINER-SKILLS.md; three against a trained gunners' hand), or four trainers when the fruit fly trained to FIGHT flies them against the GPU Brain's hand trained in the battleship behind the green sight (docs/BOMBER-SHIP-HANDS.md), or five when one of the five pilots not trained to fight flies them against a trained gunners' hand behind it (docs/BOMBER-FIVE-TRAINERS.md; against the GPU Brain's battleship hand the bomber still wins about three fights in four), so that either side can win (docs/BOMBER-JET-FAIR.md, docs/BOMBER-GPU-FAIR.md, docs/BOMBER-TRAINED-GUNNERS.md)">fighters <input id="nfight" type="number" min="1" max="5" value="3"></label>
+  <label title="who works each gun seat's HAND (the aim error and the trigger) behind the gunner's sight: the hand gunner's rule, or a network in every seat -- the fruit fly's escape circuit or the GPU Brain's plain network, on weights that ARE the rule (hand weights), trained IN THE SPACE BATTLESHIP, or trained FOR THIS BOMBER. Picking a trained one, for this bomber or in the battleship, sets the gunners to green, the sight it was trained behind, and leaving them sets them back to regular, or to middle while a pilot not trained to fight flies the trainers: behind the regular sight they leave trainers almost no chance (docs/BOMBER-TRAINED-GUNNERS.md, docs/BOMBER-SHIP-HANDS.md)">gunners' hand <select id="hand" style="max-width:230px"></select></label>
+  <label title="2026-12-22: middle is halfway between regular and green in every number. It is the fair fight for three trainers flown by the PD autopilot, on hand weights or trained only to fly, which regular gunners stop nearly every time, so picking one of those pilots sets it, with the hand gunner's rule at the guns (docs/BOMBER-APART-PILOTS.md). The pilots trained to fight, which the page starts with, and the jets beat it nearly always, the fruit fly even with one trainer; for them regular is the fair fight or the harder one. One trainer flown by the GPU Brain trained to fight is a fair fight for middle, so picking the two together sets one. Ace gunners stop the trainers however many there are (docs/BOMBER-TRAINER-SKILLS.md), and two jets nearly every time, so picking ace against jets sets three. Against jets every gunner sees out to 900 m, against trainers to 450 (docs/BOMBER-JET-HEADON-GUNS.md), and all but the perfect ones, who know a target's speed, watch a jet for 1.5 s to judge it (docs/BOMBER-JETS-BEHIND.md). Green goes with a trained gunners' hand, and picking one sets it">gunners <select id="gunners"><option value="perfect">perfect</option><option value="ace">ace</option><option value="regular" selected>regular</option><option value="middle">middle (between regular and green)</option><option value="green">green</option></select></label>
+  <label title="2026-12-22: the jet is brain/bomberFight.mjs's jet class at its default (the pitch gain and the level break, docs/BOMBER-JET-DEFAULT.md); it flies its own autopilot, so the pilot choice applies to the trainer. 2026-12-23: on this page its aim in a turn is corrected, which it needs from the beam and to come back for a second pass (docs/BOMBER-JETS-BEAM.md)">fighter class <select id="fclass"><option value="trainer" selected>trainer</option><option value="jet">jet</option></select></label>
+  <label title="who flies the trainers. The two trained to FIGHT are the strong ones. Picking any of the other five sets middle gunners on the hand gunner's rule, the fair fight for them; the gunners can still be changed after, and leaving those pilots puts back the ones that were there (docs/BOMBER-APART-PILOTS.md). The jet flies its own autopilot">fighters fly <select id="pilotF" style="max-width:190px"></select></label>
+  <label title="who flies the bomber. It is told to hold its heading, height and speed. The PD autopilot, the two on hand weights and the two trained to FLY do, and give nearly the same, fair fights. The fruit fly trained to FIGHT cannot: it sinks into the ground at 41 s, so it is not offered here. The GPU Brain trained to FIGHT can, but whether the bomber lives then hangs on where the attack starts (docs/BOMBER-OWN-PILOTS.md)">bomber flies <select id="pilotB" style="max-width:190px"></select></label>
   <label title="a fighter holds its fire while a team-mate is in its line (without it the fighters shoot each other)"><input id="hold" type="checkbox" checked> hold fire</label>
   <label title="the spheres a round has to reach"><input id="spheres" type="checkbox"> hit spheres</label>
   <button id="newBtn" title="start this fight again from its first tick, with what is chosen">&#8635; New fight</button>
@@ -86,6 +87,18 @@ import * as PF from "/brain/pilotFlightPolicy.mjs";
 import * as MF from "/brain/pilotFlightMlp.mjs";
 import * as A from "/brain/dogfightArena.mjs";
 import * as BF from "/brain/bomberFight.mjs";
+import * as JL from "/brain/bomberJetLineup.mjs";
+import { GUIDE } from "/brain/dogfightTask.mjs";
+import * as KA from "/brain/bomberKeepApart.mjs";
+// 2026-12-23 (Keith: "Put it on the page", docs/BOMBER-JETS-BEAM.md): in a turn a jet's gun was half a second ahead of the swinging line to the bomber (leadTime 2.5) and low (all of the trim applied in a bank), so from the beam it hardly
+// fired on its first pass. Both corrected, two jets bring down 61 of 128 bombers from there and not 28, and more wherever they have to turn; neither correction does it alone. The module's jets keep their guide.
+const JET_AIM = Object.freeze({ leadTime: 2, alphaTrimBank: true });
+// 2026-12-23 (Keith: "Fix the five pilots", docs/BOMBER-TRAINER-SKILLS.md): the trim is for the two pilots trained to fight. It went on for every pilot and had been flown with those two; it keeps the PD autopilot (and the two on hand weights,
+// which fly its fights) from firing at all, 9 of 512 bombers down against middle gunners and 281 without it, and the two trained to fly win 44 and 11 with it and 284 and 287 without. They fly GUIDE, as they did before 2026-12-22.
+const TRIM_PILOTS = new Set(["dogfight", "gpuDogfight"]);
+const TRAINER_GUIDE = Object.freeze({ ...GUIDE, alphaTrim: true });   // 2026-12-22 (Keith: "Put trim on the page", docs/BOMBER-TRIM-CONFIRM.md): a trainer points its gun, not its flight path, at the lead point, as the jets do; the module's trainers keep GUIDE
+const TRAINER_SECONDS = 240;   // 2026-12-22 (Keith: "Make them 240 s", docs/BOMBER-TRAINER-240.md): a trainer that passes head-on is back after about 135 s, past the 90 s this page flew; the module's own default stays 90 s (BF.SECONDS)
+const JET_SECONDS = 300;   // 2026-12-22 (Keith: "Use 300 s for jets"): the rounds behind the jet default flew 300 s, and at scale 2 its bombers came down late, after the re-attacks   // 2026-12-22: the jets' slide and LINE-UP-150 re-attack (docs/BOMBER-DEFAULT-COLLISIONS.md)
 import * as SG from "/brain/seatGunnerPolicy.mjs";   // 2026-11-29 (backlog bomber-gunner-network): the seat-gunner networks, as the gunners' hand
 import * as MG from "/brain/seatGunnerMlp.mjs";
 import * as PB from "/brain/peerBrain.mjs";
@@ -115,8 +128,13 @@ function loadChoice(c, url = c.file) {
   }).catch((e) => { errors.set(c.id, "could not fetch it (" + (e && e.message) + ")"); return false; });
 }
 const available = (c) => !c.file || loaded.has(c.id);
-function resolvePilot(id) {
+// 2026-12-23 (Keith: "Fix the bomber list", docs/BOMBER-OWN-PILOTS.md): at the BOMBER's controls the fruit fly trained to fight sinks from 500 m into the ground, at 41.4 s, hit or not (813 of 1024 fights; the others end sooner), and the page called
+// that a win for the fighters. So it is not offered there, and a link that asks for it gets the autopilot, with the reason. The GPU Brain trained to fight stays up and its fight is uneven (trainers bring it down 3 times in 128 head-on, jets once in
+// 128 from the beam), which its line in the box says. Both fly the trainers as before.
+const BOMBER_DROPS = Object.freeze({ dogfight: "flies the bomber into the ground" }), BOMBER_NOTES = Object.freeze({ gpuDogfight: "an uneven fight" });
+function resolvePilot(id, bomber = false) {
   const c = CHOICES.find((x) => x.id === id) || CHOICES[0];
+  if (bomber && BOMBER_DROPS[c.id]) return { id: "pd", fn: (s, t, w) => AF.pilot(s, t, w), label: `PD autopilot (not the ${c.label}, which ${BOMBER_DROPS[c.id]})`, policy: null, weights: null };
   if (!c.policy) return { id: "pd", fn: (s, t, w) => AF.pilot(s, t, w), label: c.label, policy: null, weights: null };
   const w = c.hand ? c.hand() : loaded.get(c.id) && loaded.get(c.id).weights;
   if (!w) return { id: "pd", fn: (s, t, w2) => AF.pilot(s, t, w2), label: `PD autopilot (${c.label}: ${errors.get(c.id) || "not loaded"})`, policy: null, weights: null };
@@ -213,6 +231,18 @@ function makeFighter(i) {
   const prop = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.04, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.25 })); prop.rotation.z = Math.PI / 2; prop.position.x = 4.3; g.add(prop);
   g.userData = { hull: [fus, nose, wing, tailplane, fin], kind: "fighter" }; scene.add(g); return g;
 }
+// 2026-12-22: THE JET'S MESH, for the fighter-class choice -- dogfight.html's makeJet (eleven metres of fuselage, a swept wing, a tailplane and a fin; nose +X, up +Z, left +Y), drawn LIFE SIZE here
+// because this page draws every craft at its real size; it is dressed as a fighter (the plane-model panel's "fighters" slot), and userData.jet says which mesh it is.
+function makeJetFighter(i) {
+  const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: FIGHTER_COLORS[i % FIGHTER_COLORS.length], metalness: 0.3, roughness: 0.45 }), glass = new THREE.MeshStandardMaterial({ color: 0x1b2a3a, metalness: 0.6, roughness: 0.2 });
+  const fus = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.55, 8, 14), mat); fus.rotation.z = Math.PI / 2; fus.position.x = -0.8; g.add(fus);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.75, 3, 14), mat); nose.rotation.z = -Math.PI / 2; nose.position.x = 4.7; g.add(nose);
+  const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8), glass); canopy.scale.set(2, 0.8, 0.8); canopy.position.set(1.4, 0, 0.7); g.add(canopy);
+  const wings = [1, -1].map((side) => { const w = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.3, 0.14), mat); w.position.set(-0.5, side * 1.85, 0); w.rotation.z = side * 0.45; g.add(w); return w; });
+  const tails = [1, -1].map((side) => { const t = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.8, 0.1), mat); t.position.set(-4.5, side * 1.1, 0.1); t.rotation.z = side * 0.4; g.add(t); return t; });
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.1, 1.9), mat); fin.position.set(-4.2, 0, 1.2); fin.rotation.y = -0.35; g.add(fin);
+  g.userData = { hull: [fus, nose, ...wings, ...tails, fin], kind: "fighter", jet: true }; scene.add(g); return g;
+}
 // THE BOMBER is drawn from the same numbers the fight is: the fuselage between its hull spheres, the wings from tip to tip, a nacelle and a disc at each ENGINE sphere, the fin at the fin sphere, and a dome and a pair of barrels at each SEAT's mount
 // (the barrels point where the seat points NOW). `showSpheres` adds the hit spheres themselves.
 function makeBomber(bomber) {
@@ -252,6 +282,8 @@ const flashes = []; const FLASH_MAT = () => new THREE.MeshBasicMaterial({ color:
 function spawnFlash(p, big = 1) { const m = new THREE.Mesh(new THREE.SphereGeometry(big, 10, 8), FLASH_MAT()); m.position.set(p[0], p[1], p[2]); m.userData.age = 0; scene.add(m); flashes.push(m); }
 
 // ---- the fight ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+let pairNow = 0;   // the number of fighters of the pair the fight that runs is one of, 0 for none (see pairFor)
+let simpleNow = false, gunsBefore = null;   // whether a pilot not trained to fight flies the trainers of the fight that runs, and the gunners to put back when that pilot leaves, while the middle ones the page set for it stand (see gunsMoved; set is the hand they stand with)
 let gunnerHand = { id: "rule", label: "the hand gunner's rule", net: null };   // 2026-11-29: the gunners' hand of the fight that runs
 let fight = null, arena = null, bomberCfg = null, pilots = { f: null, b: null }, meshes = [], trails = [], trailN = [], deadShown = [], enginesShown = [], log = [], paused = false, held = false;
 const el = (id) => document.getElementById(id);
@@ -259,16 +291,30 @@ el("scenery").addEventListener("change", (e) => { scenery.set(e.target.value); e
 const nameOf = (c) => (c.bomber ? "bomber" : c.name.split(" · ")[0]);
 function clearFight() { for (const m of meshes) { if (planeHost) planeHost.release(m); scene.remove(m); m.traverse((c) => { if (c.geometry) c.geometry.dispose(); }); } for (const t of trails) { scene.remove(t); t.geometry.dispose(); } for (const f of flashes) { scene.remove(f); f.geometry.dispose(); f.material.dispose(); } flashes.length = 0; meshes = []; trails = []; }
 function newFightFx() { if (fxKits) fxReset(); }
-function newFight({ kind = el("kind").value, seed = Number(el("seed").value) || 1, fighters = Number(el("nfight").value) || 3, gunners = el("gunners").value, f = el("pilotF").value, b = el("pilotB").value, hold = el("hold").checked, hand = el("hand").value } = {}) {
+// 2026-12-23 (Keith: "Turn on both", docs/BOMBER-JET-HEADON-GUNS.md): what the page's gunners have beside the skill the box names. Their lead is carried on until it settles (handGunner's fullLead), in every fight: without it they
+// held fire at any target closing or leaving faster than about 150 m/s, so no jet was ever shot down head-on. And against jets they see out to 900 m, not 450: by 450 m a jet has already opened fire. Two jets then bring
+// down 267 of 512 bombers, not 346, and the bomber has a fight from every start. The engine's own defaults are as they were.
+const JET_REACH = 900;
+// 2026-12-23 (Keith: "Put it on the page", docs/BOMBER-JETS-BEHIND.md, docs/BOMBER-WATCH-CONFIRM.md): against jets every gunner whose sight only sees where a target is works out its speed from the last 1.5 s and not 0.5 or 0.6. From
+// so short a look the green sight's guess was some 34 m/s off and its lead 94 m. Two jets then bring down 217 of 384 bombers from behind and not 264, and 170 head-on and not 250; the beam stays the bomber's, so in all they bring down 42% and not 52.
+const JET_WATCH = 1.5;
+const sightOf = (gunners, fc) => { const g = typeof gunners === "string" ? BF.GUNNERS[gunners] : gunners; return g ? { ...g, fullLead: true, ...(fc === "jet" ? { maxRange: JET_REACH, ...(g.observe ? { observe: { ...g.observe, window: JET_WATCH } } : {}) } : {}) } : gunners; };   // a name the module does not know goes through, for it to refuse
+function newFight({ kind = el("kind").value, seed = Number(el("seed").value) || 1, fighters = Number(el("nfight").value) || 3, gunners = el("gunners").value, f = el("pilotF").value, b = el("pilotB").value, hold = el("hold").checked, hand = el("hand").value, fc = el("fclass").value } = {}) {
   clearFight(); newFightFx();
   gunnerHand = resolveHand(hand);
   fighters = Math.max(1, Math.min(5, Math.round(fighters))); seed = Math.max(1, Math.round(seed));
-  pilots = { f: resolvePilot(f), b: resolvePilot(b) };
-  fight = BF.build(seed, kind, { fighters, gunners, pilot: pilots.f.fn, bomberPilot: pilots.b.fn, holdFire: hold, network: gunnerHand.net });
+  fc = fc === "jet" ? "jet" : "trainer"; el("fclass").value = fc; el("pilotF").disabled = fc === "jet";   // 2026-12-22: the jet flies its class's own autopilot (BF.DEFAULT_JET)
+  pilots = { f: fc === "jet" ? { id: "jet", fn: null, label: `jet autopilot (${BF.DEFAULT_JET}, line-up off the beam)`, policy: null, weights: null } : resolvePilot(f), b: resolvePilot(b, true) };
+  fight = BF.build(seed, kind, { fighters, gunners: sightOf(gunners, fc), fighterClass: fc, seconds: fc === "jet" ? JET_SECONDS : TRAINER_SECONDS, pilot: pilots.f.fn, bomberPilot: pilots.b.fn, holdFire: hold, network: gunnerHand.net });
   arena = fight.arena; bomberCfg = fight.bomber;
+  if (fc === "trainer") { arena.crafts.slice(1).forEach((c) => { c.guide = TRIM_PILOTS.has(pilots.f.id) ? TRAINER_GUIDE : GUIDE; }); KA.wrapTrainers(arena); }   /* 2026-12-22 (Keith: "Put it on the page", docs/BOMBER-KEEP-APART.md): a trainer turns gently away from a team-mate within 30 m */
+  if (pilots.f.id === "gpuDogfight") arena.crafts.slice(1).forEach((c, i) => { if (fight.scenario.fighters[i].kind === "beam") c.guide = GUIDE; });   /* 2026-12-22 (Keith: "Put it on for GPU", docs/BOMBER-GPU-BEAM.md): for the GPU Brain trained to fight the trim overshoots from the beam, so a trainer of its that starts there flies without it */
+  if (fc === "jet") arena.crafts.slice(1).forEach((c) => { c.guide = Object.freeze({ ...c.guide, ...JET_AIM }); });
+  if (fc === "jet") JL.wrapPage(arena, fight.scenario.fighters.map((q) => q.kind));   /* 2026-12-22 (Keith: "lets do the 3 decisions"): the line-up without the slide, and none for a jet that starts on the beam (docs/BOMBER-PAGE-BEAMFIX.md) */
   arena.crafts[0].name = `bomber · ${pilots.b.label}`; arena.crafts.slice(1).forEach((c) => { c.name = `${c.name} · ${pilots.f.label}`; });
-  meshes = arena.crafts.map((c, i) => (c.bomber ? makeBomber(c.bomber) : makeFighter(i - 1))); redressPlanes(); trails = arena.crafts.map((c, i) => trailLine(c.bomber ? BOMBER_COLOR : FIGHTER_COLORS[(i - 1) % FIGHTER_COLORS.length])); trailN = arena.crafts.map(() => 0); deadShown = arena.crafts.map(() => false); enginesShown = [4];
-  log = [`0.0 s  the gunners' hand: ${gunnerHand.label}`]; el("hand").value = gunnerHand.id; el("kind").value = kind; el("seed").value = String(fight.scenario.seed); el("nfight").value = String(fighters); el("gunners").value = typeof gunners === "string" ? gunners : "regular"; el("pilotF").value = pilots.f.id; el("pilotB").value = pilots.b.id; el("hold").checked = !!hold;
+  meshes = arena.crafts.map((c, i) => (c.bomber ? makeBomber(c.bomber) : fc === "jet" ? makeJetFighter(i - 1) : makeFighter(i - 1))); redressPlanes(); trails = arena.crafts.map((c, i) => trailLine(c.bomber ? BOMBER_COLOR : FIGHTER_COLORS[(i - 1) % FIGHTER_COLORS.length])); trailN = arena.crafts.map(() => 0); deadShown = arena.crafts.map(() => false); enginesShown = [4];
+  log = [`0.0 s  the gunners' hand: ${gunnerHand.label}`]; el("hand").value = gunnerHand.id; el("kind").value = kind; el("seed").value = String(fight.scenario.seed); el("nfight").value = String(fighters); el("gunners").value = typeof gunners === "string" ? gunners : "regular"; if (fc !== "jet") el("pilotF").value = pilots.f.id; /* 2026-12-22: the jet's autopilot is not in the list, so the trainer's choice stays where it was */ el("pilotB").value = pilots.b.id; el("hold").checked = !!hold;
+  pairNow = pairRule(); simpleNow = simpleFlies(); if (!simpleNow || !gunsBefore || el("hand").value !== gunsBefore.set || el("gunners").value !== "middle") gunsBefore = null;   // gunners picked by hand are nobody's to put back
   buildWindows(); camPos.set(...arena.crafts[0].state.pos).add(new THREE.Vector3(-200, -150, 100)); camLook.set(...arena.crafts[0].state.pos);
   renderNote(); renderFrame(0, true);
 }
@@ -365,7 +411,8 @@ function cameraOf(w, c) {
   return V.cameraFor(w.view, c.state, { spec: c.spec, draw });
 }
 const brainRowsOf = (c) => {
-  const p = c.bomber ? pilots.b : pilots.f, s = c.bomber ? c.bomber.scale : 1, target = (c.last && c.last.target) || { altitude: c.state.pos[2], heading: F.attitude(c.state).heading, airspeed: 45 };
+  const p = c.bomber ? pilots.b : pilots.f, s = c.bomber ? c.bomber.scale : 1, guided = (c.last && c.last.target) || { altitude: c.state.pos[2], heading: F.attitude(c.state).heading, airspeed: 45 };
+  const target = !c.bomber && fight.fighterClass === "trainer" ? KA.askedOf(c, arena.crafts.slice(1), guided) : guided;   // what the pilot is handed: the guidance's target with the turn away from a near team-mate in it
   const st = s === 1 ? c.state : SC.scaleState(c.state, s), tg = s === 1 ? target : SC.scaleTarget(target, s), x = PF.features(st, tg);   // the bomber's pilot is shown the trainer's world, so the bars are that world's
   const act = p.policy ? V.pilotActivations(p.policy, p.weights, x) : { input: Float32Array.from(x), output: Float32Array.of(c.last ? c.last.controls.pitch : 0, c.last ? c.last.controls.roll : 0, c.last ? c.last.controls.yaw : 0, c.last ? c.last.controls.throttle * 2 - 1 : 0) };
   const rows = V.pilotRows({ who: "pilot", act, featureNames: PF.FEATURE_NAMES, outputNames: PF.OUTPUT_NAMES });
@@ -373,9 +420,9 @@ const brainRowsOf = (c) => {
   return rows;
 };
 const ammoOf = (c) => (c.seats.length ? c.seats.reduce((a, s) => a + s.state.gun.ammo, 0) : c.gun.ammo);
-function drawSight(ctx, cam, muzzle, foe, spec, W, H) {
+function drawSight(ctx, cam, muzzle, foe, spec, W, H, full = false) {   // full: a gun seat's window leads a fast target as its gunner does
   const cross = (x, y, n) => { ctx.fillStyle = "#7fe0a0"; ctx.fillRect(Math.round(x) - n, Math.round(y), 2 * n + 1, 1); ctx.fillRect(Math.round(x), Math.round(y) - n, 1, 2 * n + 1); };   // whole pixels, so a cross is the same colour wherever it sits
-  const gs = V.gunsight(cam, muzzle, foe && foe.status === "airborne" ? { pos: foe.state.pos, vel: foe.state.vel } : null, W, H, spec);
+  const gs = V.gunsight(cam, muzzle, foe && foe.status === "airborne" ? { pos: foe.state.pos, vel: foe.state.vel } : null, W, H, spec, undefined, { full });
   cross(gs.bore[0], gs.bore[1], 8);
   if (gs.pipper) { ctx.strokeStyle = "#5ad6ff"; ctx.beginPath(); ctx.arc(gs.pipper[0], gs.pipper[1], 7, 0, 6.2832); ctx.stroke(); }
   if (gs.lead) { ctx.strokeStyle = "#f6a623"; ctx.beginPath(); ctx.moveTo(gs.lead[0], gs.lead[1] - 7); ctx.lineTo(gs.lead[0] + 7, gs.lead[1]); ctx.lineTo(gs.lead[0], gs.lead[1] + 7); ctx.lineTo(gs.lead[0] - 7, gs.lead[1]); ctx.closePath(); ctx.stroke(); }
@@ -393,7 +440,7 @@ function drawOverlay(w, c, W, H) {
   if (w.view === "gunner") {
     if (c.seats.length) {
       const st = c.seats[w.seat], cam = cameraOf(w, c), foe = st.last && st.last.target != null ? arena.crafts.find((o) => o.id === st.last.target) : null;
-      w.sight = drawSight(ctx, cam, seatMuzzle(c, w.seat), foe, st.seat.gun, W, H);
+      w.sight = drawSight(ctx, cam, seatMuzzle(c, w.seat), foe, st.seat.gun, W, H, true);
       ctx.fillStyle = "#9fb2d4"; ctx.fillText(`yaw ${(st.state.yaw * R2D).toFixed(0)}°  pitch ${(st.state.pitch * R2D).toFixed(0)}°  rounds ${st.state.gun.ammo}`, 4, H - 17);
       if (st.last && st.last.fire) { ctx.fillStyle = "#ff6b6b"; ctx.fillText("FIRE", W - 32, 12); }
     } else {
@@ -471,7 +518,7 @@ function updateBoard() {
   arena.crafts.forEach((c, i) => {
     const a = F.attitude(c.state), st = c.status === "airborne" ? `<span class="good">flying</span>` : `<span class="bad">${c.status.toUpperCase()}</span>`, left = Math.max(0, c.hp - c.taken);
     let extra;
-    if (c.bomber) extra = `<div class="row">engines ${c.bomber.engines.map((id) => (c.engineHp.get(id) > 0 ? "●" : "○")).join(" ")} ${c.enginesRunning} of 4   gunners (hand rule): ${c.seats.map((s) => s.state.gun.fired).join(" · ")} rounds fired by seat   hits landed ${c.hits}</div>`;
+    if (c.bomber) extra = `<div class="row">engines ${c.bomber.engines.map((id) => (c.engineHp.get(id) > 0 ? "●" : "○")).join(" ")} ${c.enginesRunning} of 4   gunners (${gunnerHand.id === "rule" ? "hand rule" : gunnerHand.label.split(" (")[0]}): ${c.seats.map((s) => s.state.gun.fired).join(" · ")} rounds fired by seat   hits landed ${c.hits}</div>`;
     else extra = `<div class="row">hits landed ${c.hits}${c.friendlyHits ? `   FRIENDLY ${c.friendlyHits}` : ""}   rounds ${c.gun.ammo} left (${c.gun.fired} fired)${c.held ? `   held fire ${c.held} ticks` : ""}</div>`;
     el("card" + i).innerHTML = `<b>${nameOf(c)}</b> · ${c.bomber ? pilots.b.label : pilots.f.label} · ${st}<div class="bar"><i style="width:${(100 * left / c.hp).toFixed(0)}%"></i></div>` +
       `<div class="row">hit points ${left}/${c.hp}</div>${extra}` +
@@ -483,10 +530,39 @@ function updateBoard() {
 }
 
 // ---- controls ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-function fillSelect(sel) { const keep = sel.value; sel.textContent = ""; for (const c of CHOICES) { const o = document.createElement("option"); o.value = c.id; o.textContent = c.label + (available(c) ? "" : " — not available"); o.disabled = !available(c); sel.appendChild(o); } if (keep) sel.value = keep; }
-function fillRosters() { fillSelect(el("pilotF")); fillSelect(el("pilotB")); }
+function fillSelect(sel, bomber = false) { const keep = sel.value; sel.textContent = ""; for (const c of CHOICES) { const o = document.createElement("option"), no = (bomber && BOMBER_DROPS[c.id]) || (available(c) ? "" : "not available"), note = no || (bomber && BOMBER_NOTES[c.id]); o.value = c.id; o.textContent = c.label + (note ? ` — ${note}` : ""); o.disabled = !!no; sel.appendChild(o); } if (keep) sel.value = keep; }
+function fillRosters() { fillSelect(el("pilotF")); fillSelect(el("pilotB"), true); }
 el("newBtn").onclick = () => newFight();
-for (const id of ["kind", "pilotF", "pilotB", "gunners", "nfight", "hold", "seed", "hand"]) el(id).onchange = () => newFight();
+for (const id of ["kind", "fclass", "pilotF", "pilotB", "gunners", "nfight", "hold", "seed", "hand"]) el(id).onchange = () => newFight();
+const CLASS_FIGHTERS = Object.freeze({ jet: 2, trainer: 3 });   // 2026-12-22 (Keith: "Start with two jets", docs/BOMBER-JET-FAIR.md): three jets bring the bomber down nearly every time but from the beam, two leave it a fight from every start; the number can still be changed after
+const GREEN_HANDS = new Set(["flybomber", "mlpbomber", "fly", "mlp"]);   // 2026-12-23 (Keith: "Pair with green sight", docs/BOMBER-TRAINED-GUNNERS.md): the two hands trained for this bomber, behind the green sight. Behind the regular one the fruit fly's leaves three trainers 4 of 256 bombers; behind the green one, 94, and a fight from every start
+// 2026-12-23 (Keith: "Pair with green", docs/BOMBER-SHIP-HANDS.md): and the two trained in the battleship, behind a green sight too. Behind the regular one three fruit fly trainers bring down 9 and 4 of 512 bombers; behind the green one 179 and
+// 82 (fair, and too few), three GPU Brain trainers 241 and 249, two jets 273 and 305 (fair). "Trained" below is any of the four.
+// 2026-12-23 (Keith: "Use three jets for ace", docs/BOMBER-JET-SKILLS.md): ace gunners stop two jets (31 of 512 bombers down) and have an even fight with three (246). Flown with the rule at the guns, so for it and for the two networks whose
+// weights are the rule written out; the trained hands behind the ace sight were not flown and keep two.
+// 2026-12-23 (Keith: "Set one for middle", docs/BOMBER-TRAINER-SKILLS.md): the GPU Brain trained to fight has a fair fight with middle gunners with ONE trainer (327 of 512 bombers down), with the same hands at the guns; two win nearly always.
+// 2026-12-23 (Keith: "Set four trainers", docs/BOMBER-SHIP-HANDS.md): against the GPU Brain's hand trained in the battleship, behind the green sight, three trainers of the fruit fly trained to fight are too few (82 of 512 bombers down) and FOUR are a
+// fair fight (193). Every other pilot, hand and sight keeps its own number.
+// 2026-12-23 (Keith: "Set five trainers", docs/BOMBER-FIVE-TRAINERS.md): with a trained hand behind the green sight the five pilots not trained to fight have almost no fight with three trainers and one with FIVE, the most the page has: 203 to
+// 308 of 512 bombers down against three of the four hands. Against the GPU Brain's battleship hand 150, 128 and 133, where three bring down 26, 26 and 31: the bomber's fight still, and not a fair one for every pilot.
+// pairNow is the number of the pair the fight that runs was set up for, so that the number moves only when that changes (from one pair to another too) and one set after stays.
+const RULE_HANDS = new Set(["rule", "flyhand", "mlphand"]), ACE_JETS = 3, aceRule = () => el("gunners").value === "ace" && RULE_HANDS.has(el("hand").value);
+const oneRule = (id) => id === "gpuDogfight" && el("gunners").value === "middle" && RULE_HANDS.has(el("hand").value), fourRule = (id) => id === "dogfight" && el("gunners").value === "green" && el("hand").value === "mlp", fiveRule = (id) => simplePilot(id) && el("gunners").value === "green" && GREEN_HANDS.has(el("hand").value);
+const pairFor = (fc, id) => (fc === "jet" ? (aceRule() ? ACE_JETS : 0) : oneRule(id) ? 1 : fourRule(id) ? 4 : fiveRule(id) ? 5 : 0), pairRule = () => pairFor(el("fclass").value, el("pilotF").value);
+const pairMoved = () => { if (pairRule() !== pairNow) el("nfight").value = String(fightersFor(el("fclass").value, el("pilotF").value)); };
+const fightersFor = (fc, id) => pairFor(fc, id) || (fc === "trainer" && id === "gpuDogfight" && !GREEN_HANDS.has(el("hand").value) ? 2 : CLASS_FIGHTERS[fc]);   // 2026-12-22 (Keith: "Use two for GPU Brain", docs/BOMBER-GPU-FAIR.md): three trainers flown by the GPU Brain trained to fight bring down 211 of 256 bombers, two bring down 145 and leave a fight from every start. 2026-12-23 (Keith: "Use three with trained"): against a gunners' hand trained for this bomber two are too few, and three bring down 119 (docs/BOMBER-TRAINED-GUNNERS.md)
+// 2026-12-23 (Keith: "Switch to middle", docs/BOMBER-APART-PILOTS.md): the five pilots not trained to fight have a fair fight with middle gunners on the hand gunner's rule (263, 299 and 310 of 512 bombers down with three trainers) and none with the
+// gunners the page opens with (62, 67 and 88). So picking one of them sets those gunners, and they can still be changed after. While they stand, leaving those pilots, for one trained to fight or for the jet (the fruit fly and two jets beat
+// middle gunners too often for a fair fight), puts back the gunners that were there before.
+const simplePilot = (id) => !TRIM_PILOTS.has(id), simpleFlies = () => el("fclass").value === "trainer" && simplePilot(el("pilotF").value), putGuns = (g) => { el("hand").value = g.hand; el("gunners").value = g.gunners; };
+const gunsMoved = () => { if (simpleFlies() === simpleNow) return; if (!simpleNow) { gunsBefore = { hand: el("hand").value, gunners: el("gunners").value, set: "rule" }; putGuns({ hand: "rule", gunners: "middle" }); } else if (gunsBefore) putGuns(gunsBefore); };
+el("pilotF").onchange = () => { const id = el("pilotF").value; gunsMoved(); if ((id === "gpuDogfight") !== (pilots.f.id === "gpuDogfight")) el("nfight").value = String(fightersFor("trainer", id)); pairMoved(); newFight(); };   // picking that pilot sets two and leaving it sets three; between the others the number stays as it was, but where one of the pairs above begins or ends
+el("fclass").onchange = () => { const fc = el("fclass").value; if (fc === "jet") el("kind").value = "mixed"; gunsMoved(); el("nfight").value = String(fightersFor(fc, el("pilotF").value)); newFight(); };   // 2026-12-22 (Keith: "Open on mixed", docs/BOMBER-JET-FAIR.md): picking the jet opens on the mixed attack, one jet from behind and one from the beam, where two jets bring down 42 of 64; it opened on head-on ("Switch to head-on") while three jets won there and lost the beam, and with two that is the bomber's worst start (55 of 64). The attack can still be changed after
+// 2026-12-23 (Keith: "Set middle there too"): while one of the five flies, leaving a trained hand sets middle and not the page's default, which stops those pilots. That middle is the page's, whatever hand is picked after it, so
+// it goes when they do: the hand picked stays, behind the sight that was there before, or the default where that sight went with a trained hand.
+el("hand").onchange = () => { const hand = el("hand").value, on = GREEN_HANDS.has(hand), moved = on !== GREEN_HANDS.has(gunnerHand.id), simple = !on && simpleFlies(); if (simple && (moved || gunsBefore)) gunsBefore = { hand, gunners: gunsBefore && !GREEN_HANDS.has(gunsBefore.hand) ? gunsBefore.gunners : BF.DEFAULT_GUNNERS, set: hand };
+  if (moved) { el("gunners").value = on ? "green" : simple ? "middle" : BF.DEFAULT_GUNNERS; if (pilots.f.id === "gpuDogfight") el("nfight").value = String(fightersFor("trainer", pilots.f.id)); } pairMoved(); newFight(); };   // picking one sets green and leaving them sets the page's default (or middle, above); between the two, and between the other hands, the sight stays as it was. The number moves only when the GPU Brain trained to fight is flying the trainers, or where one of the pairs above begins or ends
+el("gunners").onchange = () => { pairMoved(); newFight(); };
 el("fxSel").onchange = () => { fxAudioSet(el("fxSel").value === "sound"); if (fxKits) fxReset(); };
 el("pauseBtn").onclick = () => { paused = !paused; el("pauseBtn").textContent = paused ? "▶ Play" : "❚❚ Pause"; };
 el("stepBtn").onclick = () => { paused = true; el("pauseBtn").textContent = "▶ Play"; if (!arena.done) tickOnce(); };
@@ -510,11 +586,19 @@ function frame(now) {
 
 // ---- boot: the pilots' files first, then the fight ------------------------------------------------------------------------------------------------------------------------------------------------------
 const params = new URLSearchParams(location.search);
+// 2026-12-23 (Keith: "Open with trained", docs/BOMBER-TRAINED-GUNNERS.md): the page opens with the fruit fly network trained for this bomber at the guns, behind the green sight, where three fruit fly trainers have a fight from every
+// start, head-on too (18 of 64 bombers down; 3 against the rule and regular gunners). A link that names a hand gets it, and one that names a sight and no hand keeps the rule, as before; if the network's file did not load it is the rule and regular.
+// 2026-12-23 (Keith: "Switch to middle"): a link that names a pilot not trained to fight, and no hand and no sight, opens on that pilot's gunners, the rule and middle.
+// 2026-12-23 (Keith: "Fix links too"): a link that names no number of fighters opens with the number the boxes would set for what it opens on (fightersFor); it opened with three whatever it named.
+const OPEN_HAND = "flybomber";
+const opening = (q, ok = (id) => HANDS.some((h) => h.id === id && handAvailable(h)), f = "dogfight") => { const sight = BF.GUNNERS[q.get("gunners")] ? q.get("gunners") : null, named = ok(q.get("hand")) ? q.get("hand") : null, simple = named === null && simplePilot(f), hand = named ?? (sight === null && !simple && ok(OPEN_HAND) ? OPEN_HAND : "rule"); return { hand, gunners: sight ?? (simple ? "middle" : GREEN_HANDS.has(hand) ? "green" : BF.DEFAULT_GUNNERS) }; };
 const ready = Promise.allSettled([...CHOICES.filter((c) => c.file).map((c) => loadChoice(c)), ...HANDS.filter((h) => h.file).map((h) => loadHand(h))]).then(() => {
   fillRosters(); fillHands();
   const pick = (k, dflt) => { const v = params.get(k); return CHOICES.some((c) => c.id === v && available(c)) ? v : dflt; };
-  newFight({ kind: BF.KINDS.includes(params.get("kind")) ? params.get("kind") : "beam", seed: Number(params.get("seed")) || 1, fighters: Number(params.get("fighters")) || 3, gunners: BF.GUNNERS[params.get("gunners")] ? params.get("gunners") : BF.DEFAULT_GUNNERS,
-    f: pick("f", available(CHOICES[3]) ? "dogfight" : "hand"), b: pick("b", "pd"), hold: params.get("hold") !== "0", hand: HANDS.some((h) => h.id === params.get("hand") && handAvailable(h)) ? params.get("hand") : "rule" });
+  const f = pick("f", available(CHOICES[3]) ? "dogfight" : "hand"); if (simplePilot(f)) gunsBefore = { ...opening(params), set: "rule" };   // what the page would have opened on with a pilot trained to fight
+  const guns = opening(params, undefined, f); putGuns(guns);   // fightersFor reads the boxes
+  newFight({ kind: BF.KINDS.includes(params.get("kind")) ? params.get("kind") : "beam", seed: Number(params.get("seed")) || 1, fighters: Number(params.get("fighters")) || fightersFor(el("fclass").value, f), ...guns,
+    f, b: pick("b", "pd"), hold: params.get("hold") !== "0" });
   requestAnimationFrame(frame);
 });
 
@@ -539,7 +623,7 @@ Promise.all([ready, planeModelsReady]).then(async () => {
 window.__bomber = {
   ready,
   models: { ready: planeModelsReady, get store() { return planeStore; }, get host() { return planeHost; }, meshes: () => meshes, redress: redressPlanes, deadMaterial: HULL_DEAD, engineDead: ENGINE_DEAD },
-  state() { return { tick: arena.i, t: arena.t, done: arena.done, over: arena.over, scenario: { kind: fight.scenario.kind, seed: fight.scenario.seed }, closest: arena.closest, rounds: arena.rounds.length,
+  state() { return { tick: arena.i, t: arena.t, done: arena.done, over: arena.over, scenario: { kind: fight.scenario.kind, seed: fight.scenario.seed }, fighterClass: fight.fighterClass, seconds: arena.seconds, closest: arena.closest, rounds: arena.rounds.length,
     crafts: arena.crafts.map((c) => ({ id: c.id, team: c.team, name: c.name, status: c.status, pos: c.state.pos.slice(), vel: c.state.vel.slice(), hits: c.hits, taken: c.taken, hp: c.hp, fired: c.gun.fired, ammo: c.gun.ammo, friendlyHits: c.friendlyHits, held: c.held, holdFire: c.holdFire, enginesRunning: c.enginesRunning,
       seats: c.seats.map((s) => ({ id: s.seat.id, name: s.seat.name, yaw: s.state.yaw, pitch: s.state.pitch, fired: s.state.gun.fired, ammo: s.state.gun.ammo, last: s.last && { fire: s.last.fire, target: s.last.target } })), last: c.last && { foe: c.last.foe, fire: c.last.fire, held: c.last.held, target: c.last.target, controls: c.last.controls } })),
     log: log.slice(), pilots: { f: { id: pilots.f.id, label: pilots.f.label }, b: { id: pilots.b.id, label: pilots.b.label } }, gunners: fight.gunners, hand: { id: gunnerHand.id, label: gunnerHand.label, net: !!fight.network } }; },
@@ -562,8 +646,9 @@ window.__bomber = {
   settleCamera() { renderFrame(0, true); },
   mainView() { const v = new THREE.Vector3(); return arena.crafts.map((c) => { v.set(...c.state.pos).project(camera); return [v.x, v.y, v.z]; }); },
   get paused() { return paused; },
+  opening: (query, loaded, f) => opening(new URLSearchParams(query), loaded ? (id) => loaded.includes(id) : undefined, f),
   hands: { get choices() { return [...el("hand").options].map((o) => ({ id: o.value, disabled: o.disabled, label: o.textContent })); } },
-  roster: { forget(id) { loaded.delete(id); fillRosters(); }, get choices() { return [...el("pilotF").options].map((o) => ({ id: o.value, disabled: o.disabled })); }, get labels() { return [pilots.f.label, pilots.b.label]; }, error: (id) => errors.get(id) || null, loaded: (id) => loaded.has(id), loadChoice: (id, url) => loadChoice(CHOICES.find((c) => c.id === id), url), refill: fillRosters },
+  roster: { forget(id) { loaded.delete(id); fillRosters(); }, get choices() { return [...el("pilotF").options].map((o) => ({ id: o.value, disabled: o.disabled })); }, get bomberChoices() { return [...el("pilotB").options].map((o) => ({ id: o.value, disabled: o.disabled, text: o.textContent })); }, get labels() { return [pilots.f.label, pilots.b.label]; }, error: (id) => errors.get(id) || null, loaded: (id) => loaded.has(id), loadChoice: (id, url) => loadChoice(CHOICES.find((c) => c.id === id), url), refill: fillRosters },
 };
 </script>
 </body>

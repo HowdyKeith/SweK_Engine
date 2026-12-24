@@ -93,4 +93,6 @@ the r/v 40 ms loom to Ache's peak falls 217-fold. LPLC2 becomes a darkness detec
 **What it leaves.** The fly's share is nearly level from 20 to 90 degrees, it starts between 10 and 20, and the slow darkening is ignored. A term that adds up darkness over the field gives none of the three. A mechanism that could would respond to the sudden step and not to the slow one, and
 would saturate or be normalized with size. This round did not test one. LC4 is blind to these discs in the model too (Part 137): at 20 and 30 degrees the model's whole peak is 0.00 mV against the fly's 3.13 and 3.22, so LPLC2 is not the only cell to look at.
 
-**What changed:** nothing in the shared model, the fly pages or the population. `brain/lplc2Onset.mjs` stays as the tested record of this answer, and nothing imports it but its own command and gate.
+**What changed:** nothing in the shared model, the fly pages or the population. `brain/lplc2FlashOnset.mjs` stays as the tested record of this answer, and nothing imports it but its own command and gate.
+
+**2026-12-23, names.** The module, its gate, its command and its two records were called lplc2 + Onset until the merge with claude/nedo-bodies-gpu, whose Part 151 made files of the same names for a different round. They are lplc2FlashOnset now; nothing in them changed but the name.

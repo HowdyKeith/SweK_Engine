@@ -60,3 +60,44 @@ Forecasts: 2 right, 3 wrong.
 In short: the exact formula is subtle, as said beforehand. What can be seen is the second correction, the highlight.
 
 Seen beside this and left: `ior` with `msTable` still compensates as a white mirror would. A dielectric has no such colour, but its lost light is not all returned either.
+
+## PART 3, REGISTERED 2026-12-23 BEFORE ANY CODE: the coloured metals on the graphics card (Keith: "lets do 1 through 4")
+
+Part 2 left the GPU pipeline (physics/render/rtPipeline.mjs) refusing a coloured metal: its rough-metal mode carries one brightness, not three, and a record has four numbers. Part 2 also showed (H2) that channel k of a metal is a monochrome run of channel k, to the last bit. So:
+
+1. **One pass a channel.** The same scene and seed, three times, each with `channel: k`: a metal gives eta and kappa (or F0 and its tint) of that channel, a coloured albedo, lamp or sky gives its own k-th number.
+2. **The record** stays four numbers. A metal is a microfacet record whose first number has a fraction that names its form (exact, F82-tint, flat); its roughness; and its two curve numbers, the second stored negative in the slot that marks a lamp when positive, so a metal can never be taken for one. A metal that is also a lamp is refused.
+3. **The curves** are conductorFresnel.mjs's, transcribed, read at the micro-normal in the same two places the tracer reads them. With the compensation the lobe keeps scatterColour's share; the average reflectance is integrated in the shader with 8 Gauss points.
+4. **Off by default** (`metals: true` in the shader's and the uniforms' options). A metal without it is still refused by name, as is a metal with three colours and no `channel`.
+5. A picture of it in the RTX viewer page, if the page's own loop takes a scene of this kind; if not, that is said and left.
+
+### What must hold (gate rows; none may be moved afterwards)
+- D1 Without `metals` every generated shader and uniform block is what it was, to the byte.
+- D2 The reflectance alone, on the device: 12 metal channels, three forms, 65 angles, within 2e-5 of the module.
+- D3 Gold and copper (exact), aluminium (tint) and gold (flat) beside a plain ball under a lamp and a sky, three light strategies, with and without the compensation: per channel the picture's mean is within 4 standard errors of the CPU tracer's, pixel by pixel paired.
+- D4 A grey metal gives three pictures that do not differ in a byte; a gold one gives three that do.
+- D5 The refusals, by name.
+
+### Forecasts
+- N1 (80 percent) D2's worst is under 5e-6.
+- N2 (60 percent) In D3 at least 99 percent of the pixels are within 1 of 255 of the CPU's.
+- N3 (60 percent) In software drawing a pass with a metal takes under 15 percent longer than the same pass with a white mirror of the same roughness.
+- N4 (70 percent) D3 holds at the first correct build.
+
+What it will not say: how fast this is on Greener's GTX 1080 (that needs the card); and the tracer's own limits stay: one compensation lobe, three wavelengths.
+
+### Part 3, results (2026-12-23)
+
+* **D1 HELD.** 4096 sets of options, compared with the old module: no shader differs. The record of a plain rough surface is the bytes it was.
+* **D2 HELD.** Worst 7.2e-7 (silver, green, exact, at a cosine of 0.375).
+* **D3 HELD.** 72 pictures (four metals, three light strategies, with and without the compensation, three channels) against the CPU tracer with the same random numbers: worst 0.81 standard errors.
+* **D4 HELD. D5 HELD.**
+* **N1 right** (under 5e-6). **N2 right, by a hair**: 30794 of 31104 pixels, 99.003 percent, within 1 of 255. **N3 right**: 13.3 percent longer (394 and 447 ms, medians of 15, software drawing, set-up included). **N4 WRONG**: the first run failed D3 at 11.8 standard errors.
+
+**Why the first run failed, and it is older than this round.** A path starts again a small step off the surface it left. The pipeline's default step is the CPU tracer's 1e-6, and in 32-bit numbers a plain grey ball of radius 1 then partly shadows itself: 0.91415 where the CPU has 0.91920, on the old shader too. At 1e-4 the two agree to every digit printed. The metals' code was not changed for the second run; the gate passes 1e-4, as the older rows of rtPipeline-selfcheck that compare pixel by pixel do. The default itself was left alone, since other gates name it: a caller that draws SPHERES must pass `eps: 1e-4`. Meshes are not touched by it; they scale the step (v4925).
+
+**Found on the page.** rtx-viewer.html under `material=microfacet` drew three small copies of the picture across the top and black below, and had since that material was added: the rough-metal pipeline writes one number a pixel and the viewer read three. No gate had looked at where a pixel lands. Fixed (`accumulateWgsl`'s `scalar`), with a gate of its own (tools/ship/rtViewerMetal-selfcheck.mjs).
+
+**The page shows metals now**: `metal=gold`, `silver`, `copper` or `aluminium` and a link that goes round them. The frames take turns, red, green, blue; the first after a move is grey.
+
+What is still not known: the speed on a real card. What stays: one compensation lobe, three wavelengths, no metal that is also a lamp.

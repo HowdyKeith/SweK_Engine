@@ -9,7 +9,7 @@ import fs from "node:fs"; import path from "node:path"; import { fileURLToPath }
 import { parseOrExit } from "./cliArgs.mjs";
 import * as P from "../../brain/lplc2Population.mjs";
 import * as GF from "../../brain/flyGfLoomModel.mjs";
-import * as O from "../../brain/lplc2Onset.mjs";
+import * as O from "../../brain/lplc2FlashOnset.mjs";
 import * as S from "../../brain/lplc2Sudden.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), inB = (f) => path.join(ENG, "brain", f), rel = (p) => path.relative(ENG, p).replace(/\\/g, "/"), json = (p) => JSON.parse(fs.readFileSync(p, "utf8"));

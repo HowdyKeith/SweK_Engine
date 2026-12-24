@@ -137,6 +137,12 @@ const { fail, report } = partition(all);
     // all seven modes; seven stand-ins were left running and were stopped by name), vpxLoopS likewise -> vpxLoopSRun 1 RED (five modes,
     // five stand-ins). The rule cannot see the wait from source, which is why it reports and does not rule; the raise names the three files,
     // and nothing else moved (frozen from a run whose only NEW was these three). Recorded by me at the ship, not on Keith's direction.
+    // 2026-12-23 (seven chat branches merged into the work branch) -- RAISED 105 -> 112 SITES (261 -> 273 tells), AFTER EACH KILL WAS READ AND ITS EFFECT MADE OBSERVED.
+    // The same line's Rounds T, U, V, W, Z, AA and BB: seven commands with the stop() described above, one tell each. In a scratch copy the SIGKILL was taken out of each, one at a time, and its Run gate
+    // run whole: every one went RED in one row, "every run's program is gone after the loop stops"; the stand-ins left running were stopped and the files restored. The Windows branch of stop() was not
+    // broken here; this box does not run it. Two files carry more. vpxLoopW's putBehind stops its PowerShell helper when the helper does not answer: with a stand-in helper that sleeps, it is gone after
+    // the wait as written and still running with the kill taken out (tried by hand; its gate has no row for it). vpxLoopBB's line helper has one kill, asked for from three places in the loop: with that
+    // kill taken out its Run gate went red in the row about the helpers' runner. The three places themselves were read, not broken. Recorded by me at the merge, not on Keith's direction.
     {
         const BL = path.join(HERE, "boundary-report-baseline.json");
         // v3142 -- COUNTED PER file+rule, NOT a set of keys. My first version stored the keys as a LIST and a

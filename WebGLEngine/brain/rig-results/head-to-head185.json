@@ -1,0 +1,1938 @@
+{
+ "round": "H185",
+ "adapter": "nvidia / pascal / D3D12 driver version 32.0.15.8180",
+ "smoke": false,
+ "clock": true,
+ "old": true,
+ "cells": {
+  "HANG 5": {
+   "BUSY": {
+    "mix": "BUSY",
+    "seconds": 30.0033642,
+    "steps": 5197,
+    "episodes": 18,
+    "finite": true,
+    "pins": true,
+    "wall": 4.58035000000018,
+    "gpu": 2.359296,
+    "gap": 0.0004000000044470653,
+    "reads": 60,
+    "sm": 1797,
+    "mem": 5005,
+    "temp": 41,
+    "util": 42.5,
+    "pstates": [
+     "P0"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 795,
+      "wall": 5.0768000000007305,
+      "gpu": 2.752512,
+      "sm": 1518
+     },
+     {
+      "from": 5,
+      "steps": 834,
+      "wall": 4.774700000001758,
+      "gpu": 2.490368,
+      "sm": 1708
+     },
+     {
+      "from": 10,
+      "steps": 900,
+      "wall": 4.659200000001874,
+      "gpu": 2.490368,
+      "sm": 1708
+     },
+     {
+      "from": 15,
+      "steps": 912,
+      "wall": 4.608000000000175,
+      "gpu": 2.359296,
+      "sm": 1797
+     },
+     {
+      "from": 20,
+      "steps": 865,
+      "wall": 4.5649000000048545,
+      "gpu": 2.359296,
+      "sm": 1797
+     },
+     {
+      "from": 25,
+      "steps": 890,
+      "wall": 4.559600000000501,
+      "gpu": 2.359296,
+      "sm": 1797
+     }
+    ]
+   },
+   "GAP10": {
+    "mix": "GAP10",
+    "seconds": 30.0144902,
+    "steps": 1470,
+    "episodes": 5,
+    "finite": true,
+    "pins": true,
+    "wall": 8.688950000003388,
+    "gpu": 5.767168,
+    "gap": 10.001000000003842,
+    "reads": 59,
+    "sm": 759,
+    "mem": 810,
+    "temp": 40,
+    "util": 26,
+    "pstates": [
+     "P0",
+     "P2",
+     "P5",
+     "P8"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 297,
+      "wall": 5.107799999997951,
+      "gpu": 2.424832,
+      "sm": 1721
+     },
+     {
+      "from": 5,
+      "steps": 245,
+      "wall": 8.454200000000128,
+      "gpu": 5.767168,
+      "sm": 759
+     },
+     {
+      "from": 10,
+      "steps": 212,
+      "wall": 10.321200000005774,
+      "gpu": 7.20896,
+      "sm": 607
+     },
+     {
+      "from": 15,
+      "steps": 236,
+      "wall": 9.88969999999972,
+      "gpu": 5.767168,
+      "sm": 683
+     },
+     {
+      "from": 20,
+      "steps": 242,
+      "wall": 8.60164999999688,
+      "gpu": 5.767168,
+      "sm": 759
+     },
+     {
+      "from": 25,
+      "steps": 237,
+      "wall": 8.516900000002352,
+      "gpu": 5.701632,
+      "sm": 759
+     }
+    ]
+   },
+   "GAP30": {
+    "mix": "GAP30",
+    "seconds": 30.040169899999995,
+    "steps": 744,
+    "episodes": 3,
+    "finite": true,
+    "pins": true,
+    "wall": 10.031800000004296,
+    "gpu": 7.077888,
+    "gap": 30.001700000007986,
+    "reads": 58,
+    "sm": 607,
+    "mem": 405,
+    "temp": 42,
+    "util": 14,
+    "pstates": [
+     "P0",
+     "P2",
+     "P5",
+     "P8"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 128,
+      "wall": 5.428199999994831,
+      "gpu": 2.359296,
+      "sm": 1784
+     },
+     {
+      "from": 5,
+      "steps": 131,
+      "wall": 5.126199999998789,
+      "gpu": 2.424832,
+      "sm": 1784
+     },
+     {
+      "from": 10,
+      "steps": 133,
+      "wall": 5.067800000004354,
+      "gpu": 2.359296,
+      "sm": 1784
+     },
+     {
+      "from": 15,
+      "steps": 121,
+      "wall": 8.555899999992107,
+      "gpu": 5.767168,
+      "sm": 759
+     },
+     {
+      "from": 20,
+      "steps": 119,
+      "wall": 10.074800000002142,
+      "gpu": 7.143424,
+      "sm": 607
+     },
+     {
+      "from": 25,
+      "steps": 111,
+      "wall": 10.732300000003306,
+      "gpu": 7.340032,
+      "sm": 607
+     }
+    ]
+   },
+   "FILL30": {
+    "mix": "FILL30",
+    "seconds": 30.01081950000001,
+    "steps": 743,
+    "episodes": 3,
+    "finite": true,
+    "pins": true,
+    "wall": 5.165199999988545,
+    "gpu": 2.359296,
+    "gap": 31.102300000027753,
+    "reads": 58,
+    "sm": 1847,
+    "mem": 5005,
+    "temp": 48,
+    "util": 36,
+    "pstates": [
+     "P0"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 123,
+      "wall": 4.8457000000053085,
+      "gpu": 2.29376,
+      "sm": 1847
+     },
+     {
+      "from": 5,
+      "steps": 126,
+      "wall": 4.665649999995367,
+      "gpu": 2.359296,
+      "sm": 1847
+     },
+     {
+      "from": 10,
+      "steps": 127,
+      "wall": 4.584199999982957,
+      "gpu": 2.29376,
+      "sm": 1847
+     },
+     {
+      "from": 15,
+      "steps": 123,
+      "wall": 4.940200000011828,
+      "gpu": 2.359296,
+      "sm": 1847
+     },
+     {
+      "from": 20,
+      "steps": 124,
+      "wall": 4.652350000003935,
+      "gpu": 2.29376,
+      "sm": 1701.5
+     },
+     {
+      "from": 25,
+      "steps": 119,
+      "wall": 5.822099999990314,
+      "gpu": 2.94912,
+      "sm": 1442
+     }
+    ]
+   },
+   "FRAME": {
+    "mix": "FRAME",
+    "seconds": 30.0128235,
+    "steps": 1723,
+    "episodes": 6,
+    "finite": true,
+    "pins": true,
+    "wall": 6.504699999990407,
+    "gpu": 2.490368,
+    "gap": 9.277399999991758,
+    "reads": 59,
+    "sm": 1695,
+    "mem": 5005,
+    "temp": 50,
+    "util": 14,
+    "pstates": [
+     "P0"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 282,
+      "wall": 6.785149999996065,
+      "gpu": 2.490368,
+      "sm": 1695
+     },
+     {
+      "from": 5,
+      "steps": 287,
+      "wall": 6.102200000023004,
+      "gpu": 2.490368,
+      "sm": 1695
+     },
+     {
+      "from": 10,
+      "steps": 286,
+      "wall": 6.598349999985658,
+      "gpu": 2.490368,
+      "sm": 1695
+     },
+     {
+      "from": 15,
+      "steps": 289,
+      "wall": 6.504499999980908,
+      "gpu": 2.490368,
+      "sm": 1695
+     },
+     {
+      "from": 20,
+      "steps": 289,
+      "wall": 6.334399999992456,
+      "gpu": 2.490368,
+      "sm": 1695
+     },
+     {
+      "from": 25,
+      "steps": 289,
+      "wall": 6.758299999986775,
+      "gpu": 2.490368,
+      "sm": 1695
+     }
+    ]
+   },
+   "LAB": {
+    "mix": "LAB",
+    "seconds": 30.126396299999993,
+    "steps": 709,
+    "episodes": 3,
+    "finite": true,
+    "pins": true,
+    "wall": 9.04155000000901,
+    "gpu": 6.356992,
+    "gap": 30.22770000001765,
+    "reads": 58,
+    "sm": 708,
+    "mem": 810,
+    "temp": 48,
+    "util": 20,
+    "pstates": [
+     "P0",
+     "P2",
+     "P5",
+     "P8"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 129,
+      "wall": 4.950400000001537,
+      "gpu": 2.490368,
+      "sm": 1645
+     },
+     {
+      "from": 5,
+      "steps": 128,
+      "wall": 8.116249999991851,
+      "gpu": 3.8993919999999997,
+      "sm": 708
+     },
+     {
+      "from": 10,
+      "steps": 124,
+      "wall": 10.2502000000095,
+      "gpu": 7.405568,
+      "sm": 607
+     },
+     {
+      "from": 15,
+      "steps": 77,
+      "wall": 12.816900000005262,
+      "gpu": 7.667712,
+      "sm": 607
+     },
+     {
+      "from": 20,
+      "steps": 133,
+      "wall": 8.98379999998724,
+      "gpu": 6.356992,
+      "sm": 708
+     },
+     {
+      "from": 25,
+      "steps": 117,
+      "wall": 8.747399999992922,
+      "gpu": 6.094848,
+      "sm": 708
+     }
+    ]
+   },
+   "BUSYQ": {
+    "mix": "BUSYQ",
+    "seconds": 30.00544449999998,
+    "steps": 5779,
+    "episodes": 20,
+    "finite": true,
+    "pins": true,
+    "wall": 4.449699999997392,
+    "gpu": 2.29376,
+    "gap": 0.0004000000189989805,
+    "reads": 0,
+    "sm": null,
+    "mem": null,
+    "temp": null,
+    "util": null,
+    "pstates": [],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 958,
+      "wall": 4.504200000010314,
+      "gpu": 2.29376,
+      "sm": null
+     },
+     {
+      "from": 5,
+      "steps": 980,
+      "wall": 4.385899999993853,
+      "gpu": 2.29376,
+      "sm": null
+     },
+     {
+      "from": 10,
+      "steps": 944,
+      "wall": 4.4438500000105705,
+      "gpu": 2.29376,
+      "sm": null
+     },
+     {
+      "from": 15,
+      "steps": 927,
+      "wall": 4.536300000036135,
+      "gpu": 2.29376,
+      "sm": null
+     },
+     {
+      "from": 20,
+      "steps": 977,
+      "wall": 4.42269999999553,
+      "gpu": 2.29376,
+      "sm": null
+     },
+     {
+      "from": 25,
+      "steps": 992,
+      "wall": 4.427200000005541,
+      "gpu": 2.29376,
+      "sm": null
+     }
+    ]
+   },
+   "GAP30Q": {
+    "mix": "GAP30Q",
+    "seconds": 30.01069380000001,
+    "steps": 824,
+    "episodes": 3,
+    "finite": true,
+    "pins": true,
+    "wall": 6.2251000000105705,
+    "gpu": 2.29376,
+    "gap": 30.00160000001779,
+    "reads": 0,
+    "sm": null,
+    "mem": null,
+    "temp": null,
+    "util": null,
+    "pstates": [],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 138,
+      "wall": 4.970899999985704,
+      "gpu": 2.228224,
+      "sm": null
+     },
+     {
+      "from": 5,
+      "steps": 143,
+      "wall": 4.864599999971688,
+      "gpu": 2.29376,
+      "sm": null
+     },
+     {
+      "from": 10,
+      "steps": 139,
+      "wall": 4.911400000040885,
+      "gpu": 2.29376,
+      "sm": null
+     },
+     {
+      "from": 15,
+      "steps": 141,
+      "wall": 4.931599999952596,
+      "gpu": 2.29376,
+      "sm": null
+     },
+     {
+      "from": 20,
+      "steps": 136,
+      "wall": 5.286450000014156,
+      "gpu": 2.29376,
+      "sm": null
+     },
+     {
+      "from": 25,
+      "steps": 126,
+      "wall": 8.86019999999553,
+      "gpu": 6.094848,
+      "sm": null
+     }
+    ]
+   },
+   "OLDBUSY": {
+    "mix": "OLDBUSY",
+    "seconds": 30.00099569999997,
+    "steps": 5673,
+    "episodes": 19,
+    "finite": true,
+    "pins": true,
+    "wall": 4.314200000022538,
+    "gpu": null,
+    "gap": 0.0005000000237487257,
+    "reads": 0,
+    "sm": null,
+    "mem": null,
+    "temp": null,
+    "util": null,
+    "pstates": [],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 720,
+      "wall": 4.263000000006286,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 5,
+      "steps": 947,
+      "wall": 4.38820000004489,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 10,
+      "steps": 989,
+      "wall": 4.325299999967683,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 15,
+      "steps": 1010,
+      "wall": 4.308200000028592,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 20,
+      "steps": 975,
+      "wall": 4.347999999998137,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 25,
+      "steps": 1031,
+      "wall": 4.272400000016205,
+      "gpu": null,
+      "sm": null
+     }
+    ]
+   },
+   "OLDLAB": {
+    "mix": "OLDLAB",
+    "seconds": 30.0321618,
+    "steps": 688,
+    "episodes": 3,
+    "finite": true,
+    "pins": true,
+    "wall": 10.134550000017043,
+    "gpu": null,
+    "gap": 31.622850000014296,
+    "reads": 0,
+    "sm": null,
+    "mem": null,
+    "temp": null,
+    "util": null,
+    "pstates": [],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 131,
+      "wall": 5.5930999999982305,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 5,
+      "steps": 120,
+      "wall": 8.732400000008056,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 10,
+      "steps": 125,
+      "wall": 9.939400000032037,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 15,
+      "steps": 74,
+      "wall": 13.694449999980861,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 20,
+      "steps": 124,
+      "wall": 10.078100000013364,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 25,
+      "steps": 113,
+      "wall": 10.041800000006333,
+      "gpu": null,
+      "sm": null
+     }
+    ]
+   }
+  },
+  "HANG 20": {
+   "FILL30": {
+    "mix": "FILL30",
+    "seconds": 30.01985129999998,
+    "steps": 620,
+    "episodes": 3,
+    "finite": true,
+    "pins": true,
+    "wall": 11.603450000024168,
+    "gpu": 6.5536,
+    "gap": 31.1423000000068,
+    "reads": 57,
+    "sm": 1392,
+    "mem": 5005,
+    "temp": 55,
+    "util": 38.5,
+    "pstates": [
+     "P0"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 103,
+      "wall": 10.816500000015367,
+      "gpu": 5.963776,
+      "sm": 1506
+     },
+     {
+      "from": 5,
+      "steps": 105,
+      "wall": 10.856599999999162,
+      "gpu": 6.094848,
+      "sm": 1506
+     },
+     {
+      "from": 10,
+      "steps": 106,
+      "wall": 10.697299999999814,
+      "gpu": 6.029312,
+      "sm": 1506
+     },
+     {
+      "from": 15,
+      "steps": 104,
+      "wall": 11.05484999998589,
+      "gpu": 5.963776,
+      "sm": 1506
+     },
+     {
+      "from": 20,
+      "steps": 99,
+      "wall": 11.83039999997709,
+      "gpu": 6.5536,
+      "sm": 1392
+     },
+     {
+      "from": 25,
+      "steps": 102,
+      "wall": 11.758050000004005,
+      "gpu": 6.488064,
+      "sm": 1392
+     }
+    ]
+   },
+   "FRAME": {
+    "mix": "FRAME",
+    "seconds": 30.02220769999997,
+    "steps": 1663,
+    "episodes": 6,
+    "finite": true,
+    "pins": true,
+    "wall": 12.104900000005728,
+    "gpu": 5.89824,
+    "gap": 0.0026000000070780516,
+    "reads": 59,
+    "sm": 1531,
+    "mem": 5005,
+    "temp": 55,
+    "util": 31,
+    "pstates": [
+     "P0"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 274,
+      "wall": 12.313300000008894,
+      "gpu": 5.963776,
+      "sm": 1531
+     },
+     {
+      "from": 5,
+      "steps": 278,
+      "wall": 11.480549999978393,
+      "gpu": 5.89824,
+      "sm": 1531
+     },
+     {
+      "from": 10,
+      "steps": 277,
+      "wall": 11.736499999999069,
+      "gpu": 5.89824,
+      "sm": 1531
+     },
+     {
+      "from": 15,
+      "steps": 271,
+      "wall": 12.397500000020955,
+      "gpu": 5.89824,
+      "sm": 1531
+     },
+     {
+      "from": 20,
+      "steps": 279,
+      "wall": 12.002900000021327,
+      "gpu": 5.89824,
+      "sm": 1531
+     },
+     {
+      "from": 25,
+      "steps": 283,
+      "wall": 11.772799999976996,
+      "gpu": 5.89824,
+      "sm": 1531
+     }
+    ]
+   },
+   "LAB": {
+    "mix": "LAB",
+    "seconds": 30.087955299999972,
+    "steps": 403,
+    "episodes": 2,
+    "finite": true,
+    "pins": true,
+    "wall": 18.814099999988684,
+    "gpu": 13.172736,
+    "gap": 49.20270000002347,
+    "reads": 56,
+    "sm": 708,
+    "mem": 810,
+    "temp": 53,
+    "util": 29,
+    "pstates": [
+     "P0",
+     "P2",
+     "P5",
+     "P8"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 93,
+      "wall": 11.036599999992177,
+      "gpu": 5.636096,
+      "sm": 1493
+     },
+     {
+      "from": 5,
+      "steps": 51,
+      "wall": 19.120200000004843,
+      "gpu": 13.238272,
+      "sm": 708
+     },
+     {
+      "from": 10,
+      "steps": 57,
+      "wall": 22.102499999979045,
+      "gpu": 15.663104,
+      "sm": 607
+     },
+     {
+      "from": 15,
+      "steps": 69,
+      "wall": 18.82699999999022,
+      "gpu": 13.172736,
+      "sm": 708
+     },
+     {
+      "from": 20,
+      "steps": 75,
+      "wall": 18.372999999963213,
+      "gpu": 13.1072,
+      "sm": 708
+     },
+     {
+      "from": 25,
+      "steps": 57,
+      "wall": 20.637899999972433,
+      "gpu": 13.828096,
+      "sm": 708
+     }
+    ]
+   },
+   "BUSYQ": {
+    "mix": "BUSYQ",
+    "seconds": 30.00285970000003,
+    "steps": 2481,
+    "episodes": 9,
+    "finite": true,
+    "pins": true,
+    "wall": 10.307850000041071,
+    "gpu": 5.57056,
+    "gap": 0.0006000000284984708,
+    "reads": 0,
+    "sm": null,
+    "mem": null,
+    "temp": null,
+    "util": null,
+    "pstates": [],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 386,
+      "wall": 11.033700000029057,
+      "gpu": 6.094848,
+      "sm": null
+     },
+     {
+      "from": 5,
+      "steps": 391,
+      "wall": 10.884399999980815,
+      "gpu": 6.029312,
+      "sm": null
+     },
+     {
+      "from": 10,
+      "steps": 442,
+      "wall": 9.925400000007357,
+      "gpu": 5.177344,
+      "sm": null
+     },
+     {
+      "from": 15,
+      "steps": 417,
+      "wall": 10.369199999957345,
+      "gpu": 5.701632,
+      "sm": null
+     },
+     {
+      "from": 20,
+      "steps": 415,
+      "wall": 10.326899999985471,
+      "gpu": 5.57056,
+      "sm": null
+     },
+     {
+      "from": 25,
+      "steps": 429,
+      "wall": 10.271900000050664,
+      "gpu": 5.505024,
+      "sm": null
+     }
+    ]
+   },
+   "GAP30Q": {
+    "mix": "GAP30Q",
+    "seconds": 30.049693699999946,
+    "steps": 664,
+    "episodes": 3,
+    "finite": true,
+    "pins": true,
+    "wall": 16.917449999949895,
+    "gpu": 7.995392,
+    "gap": 30.00199999997858,
+    "reads": 0,
+    "sm": null,
+    "mem": null,
+    "temp": null,
+    "util": null,
+    "pstates": [],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 117,
+      "wall": 10.985900000086986,
+      "gpu": 5.57056,
+      "sm": null
+     },
+     {
+      "from": 5,
+      "steps": 116,
+      "wall": 10.966949999914505,
+      "gpu": 5.636096,
+      "sm": null
+     },
+     {
+      "from": 10,
+      "steps": 117,
+      "wall": 10.877100000041537,
+      "gpu": 5.57056,
+      "sm": null
+     },
+     {
+      "from": 15,
+      "steps": 114,
+      "wall": 11.129549999954179,
+      "gpu": 5.636096,
+      "sm": null
+     },
+     {
+      "from": 20,
+      "steps": 106,
+      "wall": 15.737650000024587,
+      "gpu": 8.060928,
+      "sm": null
+     },
+     {
+      "from": 25,
+      "steps": 93,
+      "wall": 21.369599999976344,
+      "gpu": 14.680064,
+      "sm": null
+     }
+    ]
+   },
+   "OLDBUSY": {
+    "mix": "OLDBUSY",
+    "seconds": 30.004575300000027,
+    "steps": 2511,
+    "episodes": 9,
+    "finite": true,
+    "pins": true,
+    "wall": 9.942550000036135,
+    "gpu": null,
+    "gap": 0.0008999999845400453,
+    "reads": 0,
+    "sm": null,
+    "mem": null,
+    "temp": null,
+    "util": null,
+    "pstates": [],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 404,
+      "wall": 10.540600000007544,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 5,
+      "steps": 406,
+      "wall": 10.323449999967124,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 10,
+      "steps": 421,
+      "wall": 10.109099999885075,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 15,
+      "steps": 417,
+      "wall": 10.087599999969825,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 20,
+      "steps": 433,
+      "wall": 9.839900000020862,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 25,
+      "steps": 429,
+      "wall": 9.887600000016391,
+      "gpu": null,
+      "sm": null
+     }
+    ]
+   },
+   "OLDLAB": {
+    "mix": "OLDLAB",
+    "seconds": 30.021159300000058,
+    "steps": 409,
+    "episodes": 2,
+    "finite": true,
+    "pins": true,
+    "wall": 18.4417999999132,
+    "gpu": null,
+    "gap": 51.866000000038184,
+    "reads": 0,
+    "sm": null,
+    "mem": null,
+    "temp": null,
+    "util": null,
+    "pstates": [],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 96,
+      "wall": 10.353600000031292,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 5,
+      "steps": 53,
+      "wall": 20.65120000008028,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 10,
+      "steps": 59,
+      "wall": 21.51569999998901,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 15,
+      "steps": 69,
+      "wall": 19.083899999968708,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 20,
+      "steps": 76,
+      "wall": 17.95504999998957,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 25,
+      "steps": 55,
+      "wall": 21.070999999996275,
+      "gpu": null,
+      "sm": null
+     }
+    ]
+   },
+   "BUSY": {
+    "mix": "BUSY",
+    "seconds": 30.003788300000014,
+    "steps": 2180,
+    "episodes": 8,
+    "finite": true,
+    "pins": true,
+    "wall": 11.482000000076368,
+    "gpu": 6.5536,
+    "gap": 0.0008999999845400453,
+    "reads": 59,
+    "sm": 1366,
+    "mem": 5005,
+    "temp": 55,
+    "util": 42,
+    "pstates": [
+     "P0"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 357,
+      "wall": 11.14379999996163,
+      "gpu": 6.22592,
+      "sm": 1430
+     },
+     {
+      "from": 5,
+      "steps": 358,
+      "wall": 11.368099999963306,
+      "gpu": 6.22592,
+      "sm": 1430
+     },
+     {
+      "from": 10,
+      "steps": 374,
+      "wall": 11.070049999980256,
+      "gpu": 6.094848,
+      "sm": 1480
+     },
+     {
+      "from": 15,
+      "steps": 355,
+      "wall": 11.620899999979883,
+      "gpu": 6.029312,
+      "sm": 1366
+     },
+     {
+      "from": 20,
+      "steps": 360,
+      "wall": 11.51425000000745,
+      "gpu": 6.5536,
+      "sm": 1366
+     },
+     {
+      "from": 25,
+      "steps": 375,
+      "wall": 11.346199999912642,
+      "gpu": 6.619136,
+      "sm": 1366
+     }
+    ]
+   },
+   "GAP10": {
+    "mix": "GAP10",
+    "seconds": 30.031614300000015,
+    "steps": 1165,
+    "episodes": 4,
+    "finite": true,
+    "pins": true,
+    "wall": 13.521900000050664,
+    "gpu": 6.356992,
+    "gap": 10.001500000013039,
+    "reads": 59,
+    "sm": 1544,
+    "mem": 5005,
+    "temp": 55,
+    "util": 26,
+    "pstates": [
+     "P0",
+     "P2",
+     "P5"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 204,
+      "wall": 11.380999999993946,
+      "gpu": 5.832704,
+      "sm": 1544
+     },
+     {
+      "from": 5,
+      "steps": 206,
+      "wall": 11.04390000004787,
+      "gpu": 5.832704,
+      "sm": 1544
+     },
+     {
+      "from": 10,
+      "steps": 204,
+      "wall": 11.162600000039674,
+      "gpu": 5.832704,
+      "sm": 1544
+     },
+     {
+      "from": 15,
+      "steps": 201,
+      "wall": 11.691700000083074,
+      "gpu": 5.832704,
+      "sm": 1544
+     },
+     {
+      "from": 20,
+      "steps": 188,
+      "wall": 12.219250000023749,
+      "gpu": 5.832704,
+      "sm": 1544
+     },
+     {
+      "from": 25,
+      "steps": 161,
+      "wall": 17.257199999992736,
+      "gpu": 11.272192,
+      "sm": 822
+     }
+    ]
+   },
+   "GAP30": {
+    "mix": "GAP30",
+    "seconds": 30.042151300000025,
+    "steps": 665,
+    "episodes": 3,
+    "finite": true,
+    "pins": true,
+    "wall": 11.325199999962933,
+    "gpu": 5.767168,
+    "gap": 30.001400000066496,
+    "reads": 58,
+    "sm": 1569,
+    "mem": 5005,
+    "temp": 56,
+    "util": 12,
+    "pstates": [
+     "P0"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 110,
+      "wall": 11.381499999959487,
+      "gpu": 5.767168,
+      "sm": 1569
+     },
+     {
+      "from": 5,
+      "steps": 112,
+      "wall": 10.967499999969732,
+      "gpu": 5.832704,
+      "sm": 1569
+     },
+     {
+      "from": 10,
+      "steps": 113,
+      "wall": 10.72830000007525,
+      "gpu": 5.767168,
+      "sm": 1569
+     },
+     {
+      "from": 15,
+      "steps": 107,
+      "wall": 12.099000000045635,
+      "gpu": 5.832704,
+      "sm": 1569
+     },
+     {
+      "from": 20,
+      "steps": 110,
+      "wall": 11.115099999995437,
+      "gpu": 5.832704,
+      "sm": 1569
+     },
+     {
+      "from": 25,
+      "steps": 112,
+      "wall": 11.180999999982305,
+      "gpu": 5.767168,
+      "sm": 1569
+     }
+    ]
+   }
+  },
+  "TWIST 20": {
+   "BUSYQ": {
+    "mix": "BUSYQ",
+    "seconds": 30.006763199999927,
+    "steps": 2658,
+    "episodes": 9,
+    "finite": true,
+    "pins": true,
+    "wall": 9.508700000063982,
+    "gpu": 5.177344,
+    "gap": 0.0008999999845400453,
+    "reads": 0,
+    "sm": null,
+    "mem": null,
+    "temp": null,
+    "util": null,
+    "pstates": [],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 445,
+      "wall": 9.081400000024587,
+      "gpu": 4.849664,
+      "sm": null
+     },
+     {
+      "from": 5,
+      "steps": 459,
+      "wall": 9.075899999937974,
+      "gpu": 4.849664,
+      "sm": null
+     },
+     {
+      "from": 10,
+      "steps": 458,
+      "wall": 9.108199999958742,
+      "gpu": 4.849664,
+      "sm": null
+     },
+     {
+      "from": 15,
+      "steps": 425,
+      "wall": 9.67229999997653,
+      "gpu": 4.849664,
+      "sm": null
+     },
+     {
+      "from": 20,
+      "steps": 434,
+      "wall": 9.487749999971129,
+      "gpu": 5.308416,
+      "sm": null
+     },
+     {
+      "from": 25,
+      "steps": 436,
+      "wall": 9.426250000018626,
+      "gpu": 5.177344,
+      "sm": null
+     }
+    ]
+   },
+   "GAP30Q": {
+    "mix": "GAP30Q",
+    "seconds": 30.037707599999965,
+    "steps": 697,
+    "episodes": 3,
+    "finite": true,
+    "pins": true,
+    "wall": 10.806999999913387,
+    "gpu": 5.636096,
+    "gap": 30.001600000075996,
+    "reads": 0,
+    "sm": null,
+    "mem": null,
+    "temp": null,
+    "util": null,
+    "pstates": [],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 115,
+      "wall": 10.679299999959767,
+      "gpu": 5.177344,
+      "sm": null
+     },
+     {
+      "from": 5,
+      "steps": 118,
+      "wall": 10.664900000032503,
+      "gpu": 5.177344,
+      "sm": null
+     },
+     {
+      "from": 10,
+      "steps": 119,
+      "wall": 10.371199999935925,
+      "gpu": 5.177344,
+      "sm": null
+     },
+     {
+      "from": 15,
+      "steps": 118,
+      "wall": 9.67184999998426,
+      "gpu": 5.177344,
+      "sm": null
+     },
+     {
+      "from": 20,
+      "steps": 120,
+      "wall": 10.242699999944307,
+      "gpu": 5.177344,
+      "sm": null
+     },
+     {
+      "from": 25,
+      "steps": 106,
+      "wall": 14.79460000002291,
+      "gpu": 9.371648,
+      "sm": null
+     }
+    ]
+   },
+   "OLDBUSY": {
+    "mix": "OLDBUSY",
+    "seconds": 30.006325199999964,
+    "steps": 2744,
+    "episodes": 10,
+    "finite": true,
+    "pins": true,
+    "wall": 8.703550000034738,
+    "gpu": null,
+    "gap": 0.0006000000284984708,
+    "reads": 0,
+    "sm": null,
+    "mem": null,
+    "temp": null,
+    "util": null,
+    "pstates": [],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 435,
+      "wall": 9.365900000091642,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 5,
+      "steps": 452,
+      "wall": 8.952999999979511,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 10,
+      "steps": 453,
+      "wall": 8.875499999965541,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 15,
+      "steps": 467,
+      "wall": 8.809700000099838,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 20,
+      "steps": 481,
+      "wall": 8.582399999955669,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 25,
+      "steps": 455,
+      "wall": 8.764399999985471,
+      "gpu": null,
+      "sm": null
+     }
+    ]
+   },
+   "OLDLAB": {
+    "mix": "OLDLAB",
+    "seconds": 30.0272466999999,
+    "steps": 665,
+    "episodes": 3,
+    "finite": true,
+    "pins": true,
+    "wall": 14.31449999997858,
+    "gpu": null,
+    "gap": 23.23549999995157,
+    "reads": 0,
+    "sm": null,
+    "mem": null,
+    "temp": null,
+    "util": null,
+    "pstates": [],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 138,
+      "wall": 9.89110000000801,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 5,
+      "steps": 113,
+      "wall": 13.165399999939837,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 10,
+      "steps": 105,
+      "wall": 13.611700000008568,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 15,
+      "steps": 106,
+      "wall": 14.073200000042561,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 20,
+      "steps": 101,
+      "wall": 13.953799999901094,
+      "gpu": null,
+      "sm": null
+     },
+     {
+      "from": 25,
+      "steps": 101,
+      "wall": 14.923000000067987,
+      "gpu": null,
+      "sm": null
+     }
+    ]
+   },
+   "BUSY": {
+    "mix": "BUSY",
+    "seconds": 30.001952400000068,
+    "steps": 2441,
+    "episodes": 9,
+    "finite": true,
+    "pins": true,
+    "wall": 9.82999999995809,
+    "gpu": 5.177344,
+    "gap": 0.0008999999845400453,
+    "reads": 59,
+    "sm": 1240,
+    "mem": 5005,
+    "temp": 54,
+    "util": 41,
+    "pstates": [
+     "P0"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 406,
+      "wall": 9.644199999980628,
+      "gpu": 5.308416,
+      "sm": 1215
+     },
+     {
+      "from": 5,
+      "steps": 434,
+      "wall": 9.48385000001872,
+      "gpu": 5.308416,
+      "sm": 1215
+     },
+     {
+      "from": 10,
+      "steps": 406,
+      "wall": 9.56284999998752,
+      "gpu": 5.177344,
+      "sm": 1240
+     },
+     {
+      "from": 15,
+      "steps": 392,
+      "wall": 9.709350000019185,
+      "gpu": 5.177344,
+      "sm": 1240
+     },
+     {
+      "from": 20,
+      "steps": 403,
+      "wall": 9.761700000031851,
+      "gpu": 5.177344,
+      "sm": 1240
+     },
+     {
+      "from": 25,
+      "steps": 399,
+      "wall": 9.989700000034645,
+      "gpu": 5.24288,
+      "sm": 1240
+     }
+    ]
+   },
+   "GAP10": {
+    "mix": "GAP10",
+    "seconds": 30.013422900000005,
+    "steps": 1057,
+    "episodes": 4,
+    "finite": true,
+    "pins": true,
+    "wall": 16.282800000044517,
+    "gpu": 10.944512,
+    "gap": 10.001300000003539,
+    "reads": 59,
+    "sm": 759,
+    "mem": 810,
+    "temp": 52,
+    "util": 37,
+    "pstates": [
+     "P0",
+     "P2",
+     "P5",
+     "P8"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 217,
+      "wall": 10.269799999892712,
+      "gpu": 5.701632,
+      "sm": 1208
+     },
+     {
+      "from": 5,
+      "steps": 187,
+      "wall": 13.927400000044145,
+      "gpu": 9.240576,
+      "sm": 835
+     },
+     {
+      "from": 10,
+      "steps": 160,
+      "wall": 16.6418999999878,
+      "gpu": 11.272192,
+      "sm": 607
+     },
+     {
+      "from": 15,
+      "steps": 160,
+      "wall": 16.753450000018347,
+      "gpu": 11.010048,
+      "sm": 607
+     },
+     {
+      "from": 20,
+      "steps": 168,
+      "wall": 15.96605000004638,
+      "gpu": 10.518528,
+      "sm": 759
+     },
+     {
+      "from": 25,
+      "steps": 164,
+      "wall": 16.23215000005439,
+      "gpu": 9.797632,
+      "sm": 759
+     }
+    ]
+   },
+   "GAP30": {
+    "mix": "GAP30",
+    "seconds": 30.014198600000004,
+    "steps": 644,
+    "episodes": 3,
+    "finite": true,
+    "pins": true,
+    "wall": 16.71060000010766,
+    "gpu": 10.944512,
+    "gap": 30.001549999928102,
+    "reads": 58,
+    "sm": 708,
+    "mem": 810,
+    "temp": 52,
+    "util": 24,
+    "pstates": [
+     "P0",
+     "P2",
+     "P5",
+     "P8"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 112,
+      "wall": 9.90320000005886,
+      "gpu": 4.063232,
+      "sm": 1607
+     },
+     {
+      "from": 5,
+      "steps": 117,
+      "wall": 9.766700000036508,
+      "gpu": 4.063232,
+      "sm": 1607
+     },
+     {
+      "from": 10,
+      "steps": 118,
+      "wall": 9.405499999877065,
+      "gpu": 4.063232,
+      "sm": 1607
+     },
+     {
+      "from": 15,
+      "steps": 106,
+      "wall": 11.801550000091083,
+      "gpu": 5.767168,
+      "sm": 1139
+     },
+     {
+      "from": 20,
+      "steps": 95,
+      "wall": 17.431099999928847,
+      "gpu": 11.403264,
+      "sm": 607
+     },
+     {
+      "from": 25,
+      "steps": 95,
+      "wall": 17.45189999998547,
+      "gpu": 12.12416,
+      "sm": 708
+     }
+    ]
+   },
+   "FILL30": {
+    "mix": "FILL30",
+    "seconds": 30.079403999999865,
+    "steps": 640,
+    "episodes": 3,
+    "finite": true,
+    "pins": true,
+    "wall": 10.519000000087544,
+    "gpu": 5.177344,
+    "gap": 31.314450000063516,
+    "reads": 58,
+    "sm": 1252,
+    "mem": 5005,
+    "temp": 53,
+    "util": 42,
+    "pstates": [
+     "P0"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 105,
+      "wall": 10.139399999985471,
+      "gpu": 5.177344,
+      "sm": 1227
+     },
+     {
+      "from": 5,
+      "steps": 109,
+      "wall": 9.57730000000447,
+      "gpu": 5.111808,
+      "sm": 1252
+     },
+     {
+      "from": 10,
+      "steps": 107,
+      "wall": 9.521399999968708,
+      "gpu": 5.111808,
+      "sm": 1252
+     },
+     {
+      "from": 15,
+      "steps": 107,
+      "wall": 10.022000000113621,
+      "gpu": 5.111808,
+      "sm": 1252
+     },
+     {
+      "from": 20,
+      "steps": 102,
+      "wall": 11.739450000110082,
+      "gpu": 5.505024,
+      "sm": 1252
+     },
+     {
+      "from": 25,
+      "steps": 109,
+      "wall": 9.935799999861047,
+      "gpu": 5.111808,
+      "sm": 1252
+     }
+    ]
+   },
+   "FRAME": {
+    "mix": "FRAME",
+    "seconds": 30.007479300000007,
+    "steps": 1664,
+    "episodes": 6,
+    "finite": true,
+    "pins": true,
+    "wall": 12.432299999985844,
+    "gpu": 6.684672,
+    "gap": 0.004699999932199717,
+    "reads": 59,
+    "sm": 987,
+    "mem": 810,
+    "temp": 52,
+    "util": 40,
+    "pstates": [
+     "P0",
+     "P2",
+     "P5"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 280,
+      "wall": 11.1849500000244,
+      "gpu": 5.373952,
+      "sm": 1227.5
+     },
+     {
+      "from": 5,
+      "steps": 283,
+      "wall": 12.253100000089034,
+      "gpu": 6.88128,
+      "sm": 1063
+     },
+     {
+      "from": 10,
+      "steps": 270,
+      "wall": 13.035900000017136,
+      "gpu": 6.946816,
+      "sm": 987
+     },
+     {
+      "from": 15,
+      "steps": 273,
+      "wall": 12.943800000008196,
+      "gpu": 6.88128,
+      "sm": 987
+     },
+     {
+      "from": 20,
+      "steps": 277,
+      "wall": 12.90500000002794,
+      "gpu": 6.88128,
+      "sm": 987
+     },
+     {
+      "from": 25,
+      "steps": 280,
+      "wall": 11.465549999964423,
+      "gpu": 5.963776,
+      "sm": 1113
+     }
+    ]
+   },
+   "LAB": {
+    "mix": "LAB",
+    "seconds": 30.0133247,
+    "steps": 750,
+    "episodes": 3,
+    "finite": true,
+    "pins": true,
+    "wall": 12.15280000003986,
+    "gpu": 5.046272,
+    "gap": 19.511799999978393,
+    "reads": 58,
+    "sm": 1607,
+    "mem": 5005,
+    "temp": 53,
+    "util": 34,
+    "pstates": [
+     "P0",
+     "P2",
+     "P5"
+    ],
+    "bins": [
+     {
+      "from": 0,
+      "steps": 133,
+      "wall": 10.370499999960884,
+      "gpu": 5.177344,
+      "sm": 1265
+     },
+     {
+      "from": 5,
+      "steps": 137,
+      "wall": 10.348600000143051,
+      "gpu": 5.177344,
+      "sm": 1265
+     },
+     {
+      "from": 10,
+      "steps": 145,
+      "wall": 10.332300000125542,
+      "gpu": 5.767168,
+      "sm": 1265
+     },
+     {
+      "from": 15,
+      "steps": 97,
+      "wall": 15.046000000089407,
+      "gpu": 8.585216,
+      "sm": 949
+     },
+     {
+      "from": 20,
+      "steps": 114,
+      "wall": 11.19059999997262,
+      "gpu": 4.653056,
+      "sm": 1607
+     },
+     {
+      "from": 25,
+      "steps": 123,
+      "wall": 11.141100000124425,
+      "gpu": 4.063232,
+      "sm": 1607
+     }
+    ]
+   }
+  }
+ },
+ "seconds": 1205.486,
+ "checks": [
+  {
+   "id": 1,
+   "pass": true,
+   "what": "adapter nvidia / pascal / D3D12 driver version 32.0.15.8180"
+  },
+  {
+   "id": 2,
+   "pass": true,
+   "what": "every mix ran 30 s, finite, on its pins"
+  },
+  {
+   "id": 3,
+   "pass": true,
+   "what": "every new-tree mix ends step 100 bit-for-bit where BUSY does"
+  },
+  {
+   "id": 4,
+   "pass": false,
+   "what": "reading the clock moved the pass by at most 10%, with at least 20 readings a mix"
+  }
+ ],
+ "parts": {
+  "GAPS SLOW IT": true,
+  "FILLING RESTORES IT": true,
+  "THE CLOCK DROPS": true,
+  "THE CLOCK EXPLAINS IT": false,
+  "THE PAGE'S PACE IS SLOWED": false,
+  "LAB SLOWS IT": true,
+  "THE OLD TREE IS THE SAME SPEED": false
+ },
+ "verdict": "NOT WEIGHED"
+}

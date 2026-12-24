@@ -34,6 +34,9 @@ function _norm(deg) {
     return d;
 }
 
+// 2026-12-23 -- a model this tree ships that is known to be authored facing sideways. A user's own turn still wins, back to 0 included.
+const BUILT_IN = { "/vendor/emotes/pack/Emotes.glb": { yaw: 270 } };
+
 class AvatarOrientationStore {
     constructor() {
         this._map = {};
@@ -56,7 +59,7 @@ class AvatarOrientationStore {
     }
 
     get(url) {
-        const o = (url && this._map[url]) || null;
+        const o = (url && (this._map[url] || BUILT_IN[url])) || null;
         return {
             yaw:   o && Number.isFinite(o.yaw)   ? o.yaw   : 0,
             pitch: o && Number.isFinite(o.pitch) ? o.pitch : 0,
@@ -69,7 +72,7 @@ class AvatarOrientationStore {
         const o = { yaw: _norm(yaw), pitch: _norm(pitch), roll: _norm(roll) };
         // If everything is zero, drop the key entirely (keeps storage clean
         // and means "no override" is indistinguishable from "reset to front").
-        if (o.yaw === 0 && o.pitch === 0 && o.roll === 0) delete this._map[url];
+        if (o.yaw === 0 && o.pitch === 0 && o.roll === 0 && !BUILT_IN[url]) delete this._map[url];
         else this._map[url] = o;
         this._save();
         this._notify(url);

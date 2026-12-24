@@ -14,143 +14,143 @@
    "rows": [
     [
      1,
-     33,
+     5.9,
      0,
-     0,
-     33
+     0.2,
+     5.7
     ],
     [
      2,
-     10.6,
+     5.2,
      0,
-     0.1,
-     10.5
+     0,
+     5.2
     ],
     [
      3,
-     10.3,
-     0,
+     5.4,
      0.1,
-     10.2
+     0,
+     5.3
     ],
     [
      4,
-     12.9,
-     0.1,
-     0,
-     12.8
-    ],
-    [
-     5,
-     9.3,
-     0,
-     0.1,
-     9.2
-    ],
-    [
-     6,
-     5.5,
-     0.1,
-     0,
-     5.4
-    ],
-    [
-     7,
-     5.5,
-     0,
-     0,
-     5.5
-    ],
-    [
-     8,
-     21.5,
-     0.1,
-     0.2,
-     21.2
-    ],
-    [
-     9,
-     9.2,
-     0,
-     0.1,
-     9.1
-    ],
-    [
-     10,
-     5.5,
-     0,
-     0,
-     5.5
-    ],
-    [
-     11,
      6.1,
      0,
      0,
      6.1
     ],
     [
-     12,
-     5.2,
-     0.1,
+     5,
+     5.1,
+     0,
      0.1,
      5
     ],
     [
-     13,
+     6,
      5.3,
      0.1,
      0,
      5.2
     ],
     [
-     14,
-     6.8,
+     7,
+     6.7,
      0,
      0,
-     6.8
+     6.7
     ],
     [
-     15,
-     5.2,
-     0.1,
+     8,
+     3.2,
+     0,
+     0,
+     3.2
+    ],
+    [
+     9,
+     3.5,
+     0,
+     0,
+     3.5
+    ],
+    [
+     10,
+     4.2,
+     0,
+     0,
+     4.2
+    ],
+    [
+     11,
+     5.1,
+     0,
      0,
      5.1
     ],
     [
-     16,
-     6.1,
+     12,
+     4.6,
+     0,
+     0,
+     4.6
+    ],
+    [
+     13,
+     3.6,
+     0.1,
+     0,
+     3.5
+    ],
+    [
+     14,
+     4,
+     0.1,
+     0,
+     3.9
+    ],
+    [
+     15,
+     5.3,
      0,
      0.1,
-     6
+     5.2
+    ],
+    [
+     16,
+     3.7,
+     0,
+     0.1,
+     3.6
     ],
     [
      17,
-     4.8,
+     3.6,
      0,
-     0,
-     4.8
+     0.1,
+     3.5
     ],
     [
      18,
-     6.7,
-     0,
+     3.7,
      0.1,
-     6.6
+     0,
+     3.6
     ],
     [
      19,
-     5,
+     3.8,
      0,
-     0.1,
-     4.9
+     0,
+     3.8
     ],
     [
      20,
-     5.3,
+     3.2,
      0,
-     0,
-     5.3
+     0.1,
+     3.1
     ]
    ],
    "note": null
@@ -170,53 +170,53 @@
    "rows": [
     [
      "the real page at rest",
-     8.99,
-     33,
-     5.3,
-     5.2,
+     4.56,
+     5.9,
+     3.8,
+     3.7,
      0.1,
-     3.69,
-     0.89
+     0.76,
+     1.32
     ],
     [
      "bare page, cold, cadence",
-     12.43,
-     44,
-     5.4,
-     5.3,
+     8.9,
+     31.2,
+     4.6,
+     4.5,
      0.1,
-     7.03,
-     0.85
+     4.3,
+     1.01
     ],
     [
      "bare page, hot",
-     3.44,
-     3.1,
-     2.8,
-     2.7,
-     0.1,
-     0.64,
-     1.23
+     2.71,
+     2.2,
+     2.4,
+     2.4,
+     0,
+     0.31,
+     1.51
     ],
     [
      "bare page, cadence again",
-     4.89,
-     5.1,
-     4.8,
-     4.7,
+     3.57,
+     3.3,
+     3.6,
+     3.5,
      0.1,
-     0.09,
-     1.94
+     -0.03,
+     1.62
     ],
     [
      "bare page, spin cadence (X1)",
-     5.07,
-     3.6,
-     4.9,
-     4.9,
-     0,
-     0.17,
-     1.35
+     3.11,
+     2.4,
+     2.9,
+     2.8,
+     0.1,
+     0.21,
+     2.88
     ]
    ],
    "note": null
@@ -231,33 +231,33 @@
    "rows": [
     [
      "PB1",
-     "held",
-     "the bare page's cold cadence mean 12.43 ms against the real page's 8.99 ms: ratio 1.38 (registered 0.67 to 1.5)"
+     "missed",
+     "the bare page's cold cadence mean 8.90 ms against the real page's 4.56 ms: ratio 1.95 (registered 0.67 to 1.5)"
     ],
     [
      "PB2",
      "held",
-     "the bare page's first cold paint 44.00 ms against the median of its last ten 5.40 ms: 8.15 times (registered 3 or more)"
+     "the bare page's first cold paint 31.20 ms against the median of its last ten 4.60 ms: 6.78 times (registered 3 or more)"
     ],
     [
      "PB3",
      "held",
-     "the cadence run after the hot loop has a mean of 4.89 ms against the first's 12.43 ms: 0.39 times (registered 0.6 or less)"
+     "the cadence run after the hot loop has a mean of 3.57 ms against the first's 8.90 ms: 0.40 times (registered 0.6 or less)"
     ],
     [
      "PB4",
      "held",
-     "the page's hot paint 3.00 ms against node's 4.79 ms: ratio 0.63 (registered 0.5 to 2)"
+     "the page's hot paint 2.50 ms against node's 3.62 ms: ratio 0.69 (registered 0.5 to 2)"
     ],
     [
      "PC1",
      "held",
-     "the canvas write is 0.89 percent of the real page's mean per frame (ImageData plus putImageData 0.08 ms of 8.99 ms; registered 15 percent or less)"
+     "the canvas write is 1.32 percent of the real page's mean per frame (ImageData plus putImageData 0.06 ms of 4.56 ms; registered 15 percent or less)"
     ],
     [
      "PH2",
      "held",
-     "this gate took 23.1 s on this linux machine (registered: 60 s or less on the sandbox, 120 s or less on the rig, which is win32)"
+     "this gate took 22.2 s on this linux machine (registered: 60 s or less on the sandbox, 120 s or less on the rig, which is win32)"
     ]
    ],
    "note": null

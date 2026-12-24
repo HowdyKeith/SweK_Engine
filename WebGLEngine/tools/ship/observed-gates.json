@@ -18322,7 +18322,7 @@
    "lastMs": 171633,
    "runs": 16
   },
-  "brain/lplc2Onset-selfcheck.mjs": {
+  "brain/lplc2FlashOnset-selfcheck.mjs": {
    "firstSeen": "v4951",
    "lastSeen": "v4951",
    "lastMs": 752,
@@ -18416,6 +18416,48 @@
    "firstSeen": "v4951",
    "lastSeen": "v4951",
    "lastMs": 22729,
+   "runs": 1
+  },
+  "tools/ship/fingerLayer-selfcheck.mjs": {
+   "firstSeen": "v4951",
+   "lastSeen": "v4951",
+   "lastMs": 23231,
+   "runs": 1
+  },
+  "tools/ship/handPose-selfcheck.mjs": {
+   "firstSeen": "v4951",
+   "lastSeen": "v4951",
+   "lastMs": 24851,
+   "runs": 1
+  },
+  "tools/ship/fingerspell-selfcheck.mjs": {
+   "firstSeen": "v4951",
+   "lastSeen": "v4951",
+   "lastMs": 13240,
+   "runs": 1
+  },
+  "tools/ship/letterReader-selfcheck.mjs": {
+   "firstSeen": "v4951",
+   "lastSeen": "v4951",
+   "lastMs": 16846,
+   "runs": 1
+  },
+  "tools/ship/handGrab-selfcheck.mjs": {
+   "firstSeen": "v4951",
+   "lastSeen": "v4951",
+   "lastMs": 13078,
+   "runs": 1
+  },
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": {
+   "firstSeen": "v4951",
+   "lastSeen": "v4951",
+   "lastMs": 6667,
+   "runs": 1
+  },
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": {
+   "firstSeen": "v4951",
+   "lastSeen": "v4951",
+   "lastMs": 76831,
    "runs": 1
   }
  }

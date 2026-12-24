@@ -5,6 +5,7 @@
 // SABOTAGES (2026-12-23, 27, each in a copy, restored and compared by checksum; all red): K1 a crest above its number, K2 the ridge stops half way: the crossing | K3 look 0 still held, K4 no goal rule, K5 looks past the goal, K6 pitch adds nothing, K7 the look not round the berg, K8 islands blocked: section 2 |
 //   K11 a touch is no loss, K12 wanderers not held, K13 the panel shows the wish, K14 boats left inside the ridge, K15 boats started under it, K16 a new sea keeps the old ridge, K17 a survey over it, K18 it outlives its sea, K25 losses not counted: section 3 | K9 goals under it, K10 the ice rule not in the plan: section 4 |
 //   K20 the mesh upside down, K21 faces down, K22 the flat floor in it, K23 the skyline deepest, K24 the line at y 0, K27 its foot in another colour than the flat floor's: section 5 | K19 the couriers not told the floor, K26 the ice rule not handed on: no row of their own at first; the two rows on 24 couriers were written for them
+//   2026-12-24, four more for FOLLOW-UP 47's helpers, all red: K28 ships count for the pass, K29 a shoal read a step late, K30 the goal's room forgotten, K31 no water over the boat.
 // The page itself is driven in tools/ship/subAquariumPage-selfcheck.mjs; the registered run is tools/ship/subTankRidgeStudy.mjs.
 "use strict";
 import fs from "node:fs";
@@ -95,6 +96,13 @@ console.log("\n5. how it is drawn");
     ok("the skyline is the shallowest over the width, never under the line at any one y; the line is the floor at that y", sky.length === 126 && sky.every(([x, d], i) => d <= line[i][1] + 1e-9 && x === line[i][0]) && line[60][1] === f(240, 150) && Math.min(...sky.map((p) => p[1])) < 26);
     const sh = V.shade(f, size), hi = sh.reduce((a, c) => (c.up > a.up ? c : a));
     ok("the plan's shade has a square wherever the floor stands more than a metre up, in steps of a tenth, darkest on the ridge", sh.length > 500 && sh.every((c) => 50 - f(c.x + 2.5, c.y + 2.5) > 1 && near(c.up * 10, Math.round(c.up * 10), 1e-9) && c.up <= 1) && Math.abs(hi.x - R.tankRidge(3).mid) < 25 && V.shade(() => 50, size).length === 0);
+}
+{   // FOLLOW-UP 47's helpers, each on a case worked by hand; what they do to the couriers is brain/subRidgePass-selfcheck.mjs's
+    const straight = R.tankRidge(3), at = (y) => straight.mid + straight.sway * Math.sin(2 * Math.PI * y / straight.wave + straight.phase), isle = { x: at(70), y: 70, r: 60 };
+    ok("passOf: beside an island at the ridge's low end the pass is cut at its far end; a ship there (it has a lane) does not count", R.passOf(straight, [isle]).y === 230 && R.passOf(straight, [{ ...isle, lane: true }]).y === 70, R.passOf(straight, [isle]).y);
+    ok("ROUND and shallows: a shoal 5 m long on a strip 10 m wide is one disc of radius 5 at its middle, and none where the floor is deep enough", same(R.ROUND, { step: 2.5, line: 10, goalClear: 28 }) && same(R.shallows((x) => (Math.abs(x - 100) <= 2.5 ? 10 : 50), { length: 200, width: 10 })(30), [{ ax: 100, ay: 5, bx: 100, by: 5, r: 5 }]) && R.shallows(() => 50, { length: 200, width: 10 })(50).length === 0);
+    const disc = [{ ax: 100, ay: 5, bx: 100, by: 5, r: 5 }];
+    ok("clearOfRidge: 33 m from that disc's middle is clear, 32.9 is not; roomFor: a goal 20 m down asks for 30 m of water", R.clearOfRidge(disc, { x: 133, y: 5 }) && !R.clearOfRidge(disc, { x: 132.9, y: 5 }) && R.roomFor({ depth: 20 }) === 30);
 }
 ok("the page's two looks: LOOK is the one the round chose, OLD_LOOK the 20 m it had", R.CHOICES.ahead.look === R.LOOK && R.CHOICES.old.look === R.OLD_LOOK && R.OLD_LOOK === 20 && R.LOOK > R.OLD_LOOK);
 ok("the page's choices: flat, 40 m, 20 m", R.CHOICES[""] === null && R.CHOICES.ahead.look === 40 && same(R.CHOICES.old, { look: 20, ice: false }) && R.GOAL_FLOOR === 3 && same(R.GOAL_RULE, { within: 40, altitude: 3 }));

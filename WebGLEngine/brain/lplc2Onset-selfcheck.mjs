@@ -1,115 +1,157 @@
-// WebGLEngine/brain/lplc2Onset-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time). GATE for brain/lplc2Onset.mjs and tools/ship/takeLplc2Onset.mjs (brain/FLY_LPLC2_ONSET_2026-12-22.md)
+// WebGLEngine/brain/lplc2Onset-selfcheck.mjs -- the gate of brain/lplc2Onset.mjs (and of layer 1's `keepFlicker`); the round is brain/FLY_RETINOTOPY_RF_WIP.md, Part 151
 //
-//   node brain/lplc2Onset-selfcheck.mjs        exit 0 all pass, 1 a row failed. Node only; no network, no browser.
-//
-// SABOTAGE LOG (2026-12-22, in an isolated checkout, each restored and md5-checked; the rows that went red):
-//   O1 the subtraction off by a thousandth: 1 (x3), 1b, 2e, 2f, 4      O2 the larger half-detector kept: 1b      O3 the mean of the two (y): 1b      O4 no low-pass: 1 (x3), 1b, 1d, 2d-2f, 4, 4b
-//   O5 the OFF path on when only ON is asked: 1 (on)      O6 the ON path on when only OFF is asked: 1 (off), 1d      O7 the first frame not skipped: 1 (x3), 1b, 4, 4b      O8 O9 a refusal removed: 1c
-//   O10 a half-covered pixel painted black: 2      O11 the steps not centred: 2c      O12 the square half a pixel off: 2e      O13 the square a degree wide: 2d      O14 the onset left out of the peak: 2g, 2h
-//   O15 no fit answered with 1: 2h      O16 rho unchecked: 2h      O17 y pairs in the left arm: 3b      O18 the up arm left out: 3b      O19 rectified before the onset joins: 3d
-//   O20 the tangential term dropped: 3, 3b, 3d, 4      O21 the onset scales the inhibition: 3d      O22 a surround accepted: 3e      O23 not rectified: 3, 3d      O24 uncounted cells counted: 4      O25 the g 0 trace from the g cell: 4, 4b
-//   O26 a bad g accepted: 4c      O27 the dimming by d, not d squared: 4d      O28 no stop at D: 4d      O29 a bad diameter accepted: 4d      O30 O31 a line made exclusive: 5      O32 the best r/v read, not the worst: 5c
-//   O33 an earlier peak not counted: 5d      O34 the darkening left out of the verdict: 5e      O35 a line moved: 5c, 5f      O36 the T5 median edited: 6      O38 O39 a missing value accepted: 5b, 5c
-//   O40 a step a frame long: 2c      O41 every cell at the centre: 4      O42 the command's step refusal removed: 6b
-//   After the run: O43 the run's g edited: 6c, 6d (the command stops)      O44 the fit's g edited: 6c, 6d      O45 the scale taken from the 20 ms loom: 6d      O46 a second run allowed: 6b
-//   O37, a finding: the same as O42, was 0 red. Without the refusal the command still left with 2, because no run existed; 6b now reads the reason too, and O42 turns it red.
+// SABOTAGE LOG (2026-12-23, in scratch worktrees, each beside an unbroken control; 89 breaks, 86 red by the row that guards them):
+//   layer 1 (3): the flicker map taken after the low-pass update, from the dark path alone, given unasked -> 1.
+//   the cell (26): EDGE turned round, along x only, wrapped at the frame's side or foot; AREA without its g, an overlap counted once, dropped where nothing moves; the stretch of a row not widened right or down;
+//     old values left in the arrays; the window's first column or row paired with what is outside it; an inhibition from the outward motion, an arm's sign, either inhibition's weight; not squared, not rectified; uncounted cells,
+//     cells not centred; a list out of order, another cell's options, a wrong form or a negative g accepted; the frame never redrawn -> 2, 3, 3b, 4, 4b.
+//   the stimuli and the calcium (13): no uniform frame, the edge's speed, bright as dark, darkening by size not area, a darkening disc that grows, a thinner ring, the last frame; the decay, the rise, the three windows, one state for all -> 5 to 7b.
+//   the fit (12): cells without an answer, the ratio of means, the floor, g for its square, one round, the held discs run through, the wrong window for each percentage, members mixed, a fit that never settles -> 8 to 9c.
+//   the coupling and the readings (32): the scale, LC4's term, the form, the delay; the ask's power, passes, choice, loom and start; every line, tie, name and member of the five readings and of the report -> 10 to 12c.
+//   THREE CHANGE NOTHING: a hold "one frame short" (that frame is at the first size by either branch), one set of arrays for every variant (each is summed before the next is prepared), and a line added that nothing reads.
+//   FOUND BY THIS: the made-up maps stopped short of the frame's edge and had no flicker where nothing moved (rows 2 and 3), and the peak times could not tell which loom sets the scale (row 10b); all three now go red.
 "use strict";
-import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { spawnSync } from "node:child_process";
-import * as FE from "./flyEmdLplc2Gf.mjs";
-import * as L from "./lplc2Subunits.mjs";
-import * as P from "./lplc2Population.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import * as O from "./lplc2Onset.mjs";
+import * as P from "./lplc2Population.mjs";
+import * as L from "./lplc2Subunits.mjs";
+import * as FE from "./flyEmdLplc2Gf.mjs";
+import * as GF from "./flyGfLoomModel.mjs";
+const HERE = path.dirname(fileURLToPath(import.meta.url)), read = (f) => JSON.parse(fs.readFileSync(path.join(HERE, f), "utf8"));
+let fails = 0; const ok = (name, pass, detail = "") => { if (!pass) fails++; console.log(`  ${pass ? "PASS" : "FAIL"} ${name}${detail ? "  -- " + detail : ""}`); };
+const throws = (f, re) => { try { f(); return false; } catch (e) { return re.test(e.message); } }, near = (a, b, r = 1e-12) => Math.abs(a - b) <= r * Math.max(1, Math.abs(b)), bits = (a, b) => a.length === b.length && Array.from(a).every((x, i) => Object.is(x, b[i]));
+let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+const ARM = ["+x", "-x", "+y", "-y"], sum = (o) => o["+x"] + o["-x"] + o["+y"] + o["-y"];
 
-const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, ".."), TAKE = path.join(ENG, "tools", "ship", "takeLplc2Onset.mjs"), json = (f) => JSON.parse(fs.readFileSync(path.join(HERE, f), "utf8"));
-let fails = 0;
-const ok = (name, pass, detail = "") => { if (!pass) fails++; console.log(`  ${pass ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); };
-const throws = (f, re) => { try { f(); return false; } catch (e) { return re.test(e.message); } }, near = (a, b, e = 1e-9) => Math.abs(a - b) <= e, sum = (m) => { let s = 0; for (const x of m) s += x; return s; };
-const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
-const rnd = (() => { let s = 12345; return () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648; })();
-
-// ---- 1. the layer ----
-const W = 24, movie = Array.from({ length: 60 }, (_, k) => { const f = FE.blank(W, W, 0.5); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { if (Math.hypot(x - 8, y - 9) < 2 + k / 9) f.data[y * W + x] = 0.1; if (k > 30 && x > 12 && y > 12 && x + y > 46 - k / 4) f.data[y * W + x] = 0.9; if (k > 20 && x > 17 && y < 6) f.data[y * W + x] = 0; } return f; });
-for (const polarity of ["both", "off", "on"]) {
-    const a = FE.createModel({ w: W, h: W, units: [{ x: 9, y: 9 }], params: { step: 0.001, polarity }, keepMaps: true }), b = O.createOnsetLayer({ w: W, h: W, params: { step: 0.001, polarity } }); let eq = true, seen = 0, first = null;
-    movie.forEach((f, k) => { const p = a.step(f), q = b.step(f); if (k === 0) first = q; else { eq = eq && same(p.maps.dh, q.dh) && same(p.maps.dv, q.dv); seen += q.dh.filter((x) => x !== 0).length; } });
-    ok(`1. the motion maps are the shared model's to the bit (polarity ${polarity}), and the first frame gives nothing`, eq && seen > 0 && first === null, `${seen} values not 0`);
-}
-{   // an independent reference in plain doubles, straight from the definition: hr and hl apart, then the smaller
-    const S = FE.PARAMS, dt = 0.001, aH = S.tauHP / (S.tauHP + dt), aL = dt / (S.tauLP + dt), n = W * W, hp = Array(n).fill(0), lo = [Array(n).fill(0), Array(n).fill(0)], layer = O.createOnsetLayer({ w: W, h: W, params: { step: dt } }); let prev = null, worst = 0, big = 0, dhMix = 0;
-    for (const f of movie) {
-        const x = [...f.data].map((v) => v * S.lumScale), q = layer.step(f); if (!prev) { prev = x; continue; }
-        const act = [[], []]; for (let i = 0; i < n; i++) { hp[i] = aH * (hp[i] + x[i] - prev[i]); act[0][i] = S.onGain * Math.max(0, hp[i] - S.cutOn); act[1][i] = Math.max(0, -hp[i] - S.cutOff); } prev = x;
-        for (let y = 0; y < W; y++) for (let xx = 0; xx < W; xx++) for (const [d, map] of [[1, q.ch], [W, q.cv]]) {
-            const i = y * W + xx, edge = d === 1 ? xx === W - 1 : y === W - 1; let r = 0, l = 0; if (!edge) for (const p of [0, 1]) { r += lo[p][i] * act[p][i + d]; l += act[p][i] * lo[p][i + d]; }
-            const want = Math.min(r, l); worst = Math.max(worst, Math.abs(map[i] - want)); big = Math.max(big, want); if (d === 1) dhMix = Math.max(dhMix, Math.abs(q.dh[i] - (r - l)));
-        }
-        for (const p of [0, 1]) for (let i = 0; i < n; i++) lo[p][i] += aL * (act[p][i] - lo[p][i]);
+{   // 1. layer 1's flicker map, against the filters written out for one pixel
+    const w = 6, h = 5, step = 0.001, p = { ...FE.PARAMS, step }, A = FE.createModel({ w, h, params: { step }, keepMaps: true, keepFlicker: true }), B = FE.createModel({ w, h, params: { step }, keepMaps: true });
+    const st = Array.from({ length: w * h }, () => ({ hp: 0, x: null, on: 0, off: 0 })), f32 = Math.fround, aHP = p.tauHP / (p.tauHP + step), aLP = step / (p.tauLP + step); let same = true, right = true, some = 0;
+    for (let k = 0; k < 160; k++) {
+        const data = Float32Array.from({ length: w * h }, (_, i) => (k < 2 ? 0.5 : k < 90 ? (i % 3 ? 0 : 0.5) : i % 4 ? 0.9 : 0.1)), a = A.step({ w, h, data }), b = B.step({ w, h, data });
+        same = same && a.nAct === b.nAct && bits(a.active, b.active) && (a.maps === null) === (b.maps === null) && (!a.maps || (bits(a.maps.dh, b.maps.dh) && bits(a.maps.dv, b.maps.dv) && !("q" in b.maps)));
+        st.forEach((s, i) => { const x = f32(data[i] * p.lumScale); if (s.x === null) { s.x = x; return; } s.hp = f32(aHP * (s.hp + x - s.x)); s.x = x; const on = f32(p.onGain * Math.max(0, s.hp - p.cutOn)), off = f32(Math.max(0, -s.hp - p.cutOff)), q = s.on * on + s.off * off; if (a.maps.q[i] !== q) right = false; if (q > 0) some++; s.on = f32(s.on + aLP * (on - s.on)); s.off = f32(s.off + aLP * (off - s.off)); });
     }
-    ok("1b. the discarded part is the smaller of the two half-detectors, at every pixel pair and frame (against a reference written from the definition)", big > 1 && worst < big * 1e-4 && dhMix < big * 1e-4, `the largest ${big.toFixed(1)}, the worst difference ${worst.toExponential(1)}`);
+    ok("1. layer 1's flicker map is each pixel's delayed arm times its undelayed one, both paths; asking for it changes nothing else, and it is not there unless asked for", same && right && some > 1000, `${some} values above 0`);
 }
-ok("1c. a frame of another size and an unknown polarity are refused", throws(() => O.createOnsetLayer({ w: 8, h: 8 }).step(FE.blank(9, 8, 0.5)), /the frame is 9 x 8/) && throws(() => O.createOnsetLayer({ w: 8, h: 8, params: { polarity: "dim" } }), /polarity is both, off or on/));
-{ const run = (from, to) => { const l = O.createOnsetLayer({ w: 8, h: 8, params: { step: 0.001, polarity: "off" } }); l.step(FE.blank(8, 8, from)); let s = 0; for (let k = 0; k < 40; k++) s += sum(l.step(FE.blank(8, 8, to)).ch); return s; };
-  ok("1d. on the darkening path a frame that brightens gives nothing, one that darkens does", run(0.5, 1) === 0 && run(0.5, 0) > 0); }
 
-// ---- 2. T5's stimuli ----
-{ const dark = (f) => [...f.data].reduce((s, v) => s + (0.5 - v) / 0.5, 0), cx = (f) => { let m = 0; f.data.forEach((v, i) => { m += (0.5 - v) / 0.5 * ((i % f.w) - (f.w - 1) / 2); }); return m / dark(f); }, cy = (f) => { let m = 0; f.data.forEach((v, i) => { m += (0.5 - v) / 0.5 * (Math.floor(i / f.w) - (f.w - 1) / 2); }); return m / dark(f); };
-  const a = O.barFrame(0), b = O.barFrame(2.25), n = O.barFrame(-9, { barW: 4.5 });
-  ok("2. the bar covers 9 by 20.25 degrees, black on 0.5, and its centre is where it is asked", near(dark(a), 9 * 20.25, 1e-3) && near(cx(a), 0, 1e-6) && near(cy(a), 0, 1e-6) && near(cx(b), 2.25, 1e-5) && near(dark(n), 4.5 * 20.25, 1e-3) && near(cx(n), -9, 1e-5) && Math.min(...a.data) === 0 && Math.max(...a.data) === 0.5);
-  ok("2b. no bar is the blank frame", O.barFrame(null).data.every((v) => v === 0.5) && O.barFrame(null).w === O.ONSET.frame); }
-{ const f = O.barTimeline(false), m = O.barTimeline(true), steps = [...new Set(m.filter((x) => x !== null))];
-  ok("2c. the flash is 160 ms at the centre, the moving bar nine places 2.25 degrees apart, rightward, 160 ms each; both start and end blank", f.length === 20 + 160 + 200 && f.filter((x) => x === 0).length === 160 && m.length === 20 + 9 * 160 + 200 && steps.length === 9 && steps[0] === -9 && steps[8] === 9 && steps.every((x, i) => i === 0 || near(x - steps[i - 1], 2.25)) && steps.every((s) => m.filter((x) => x === s).length === 160) && f[19] === null && f[20] === 0 && m[20] === -9 && m.at(-1) === null && O.barTimeline(true, { stepMs: 40 }).length === 20 + 360 + 200); }
-{ const t = (aperture) => sum(O.t5Traces(O.barTimeline(false, { stepMs: 30, afterMs: 5 }), { aperture, barW: 40 }).c), q = [10, 15, 20].map(t);
-  ok("2d. the unit sums over its whole square and no more: under a bar that covers it, 10, 15 and 20 degrees go as their areas", q[0] > 0 && near(q[1] / q[0], 2.25, 1e-3) && near(q[2] / q[0], 4, 1e-2), q.map((x) => (x / q[0]).toFixed(3)).join(", ")); }
-{ const short = { stepMs: 20, positions: 5, blankMs: 5, afterMs: 5 }, go = (xs) => O.t5Traces(xs, { W: 40 }), pd = go(O.barTimeline(true, short)), nd = go(O.barTimeline(true, short).map((x) => (x === null ? x : -x))), fl = go(O.barTimeline(false, short));
-  ok("2e. the unit prefers rightward: that bar drives it up, the leftward one down, by the same amount", O.t5Peak(pd, 0) > 0 && near(Math.min(...nd.m) / O.t5Peak(pd, 0), -1, 1e-3) && O.t5Peak(nd, 0) < O.t5Peak(pd, 0) / 2);
-  ok("2f. a flash gives the subtraction nothing and the discarded part something (what this round is about)", Math.max(...fl.m.map(Math.abs)) < 1e-3 * Math.max(...fl.c) && Math.max(...fl.c) > 0); }
-ok("2g. the peak is of the two parts together, frame by frame, and never below 0", O.t5Peak({ m: [2, 0], c: [0, 10] }, 0.1) === 2 && O.t5Peak({ m: [2, 0], c: [0, 10] }, 0.5) === 5 && O.t5Peak({ m: [-1], c: [0] }, 1) === 0);
-{ const f = { m: [0], c: [1] }, m = { m: [2], c: [0] };
-  ok("2h. g is where the flash is rho times the moving bar; none in [0, 1] is NOT FITTED; a rho that is not above 0 is refused", near(O.fitG(f, m, 0.25), 0.5, 1e-12) && near(O.fitG(f, { m: [2], c: [1] }, 0.25), 2 / 3, 1e-12) && O.fitG(f, m, 0.51) === null && O.fitG(f, m, 0.5) !== null && throws(() => O.fitG(f, m, 0), /rho/) && throws(() => O.fitG(f, m, NaN), /rho/)); }
-
-// ---- 3. the cell ----
-const cell = P.cellOptions(), n90 = P.POP.window ** 2, zero = () => new Float64Array(n90), put = (idx, v) => { const m = zero(); for (const i of idx) m[i] = v; return m; };
-{ const w = { dh: Float64Array.from({ length: n90 }, () => rnd() - 0.4), dv: Float64Array.from({ length: n90 }, () => rnd() - 0.6), ch: Float64Array.from({ length: n90 }, rnd), cv: Float64Array.from({ length: n90 }, rnd) };
-  const own = L.cellFromMaps(w.dh, w.dv, cell.M, cell.opts), out = { dh: zero(), dv: zero(), ch: w.ch, cv: w.cv }; for (const [a, m, s] of [["+x", "dh", 1], ["-x", "dh", -1], ["+y", "dv", 1], ["-y", "dv", -1]]) for (const i of cell.M[a]) out[m][i] = s;
-  const o2 = L.cellFromMaps(out.dh, out.dv, cell.M, cell.opts), z = O.cellWithOnset(out, cell.M, cell.opts, 0), g = O.cellWithOnset(out, cell.M, cell.opts, 0.25), all = [["+x", w.ch], ["-x", w.ch], ["+y", w.cv], ["-y", w.cv]].reduce((s, [a, m]) => s + [...cell.M[a]].reduce((t, i) => t + m[i], 0), 0);
-  ok("3. with g 0 the cell is the population's own, to the bit", o2.R > 0 && z.R === o2.R && z.R0 === o2.R && O.cellWithOnset(w, cell.M, cell.opts, 0).R === own.R && g.R0 === o2.R);
-  ok("3b. with g the summed drive rises by g times the discarded part over the four arms, x pairs on the left and right arms and y pairs on the up and down", near(Math.sqrt(g.R) - Math.sqrt(g.R0), 0.25 * all, 1e-6 * all), `${(Math.sqrt(g.R) - Math.sqrt(g.R0)).toFixed(3)} against ${(0.25 * all).toFixed(3)}`); }
-{ const flat = (ch, cv) => Math.sqrt(O.cellWithOnset({ dh: zero(), dv: zero(), ch, cv }, cell.M, cell.opts, 1).R), only = (a, b) => [...cell.M[a]].filter((i) => !b.some((k) => [...cell.M[k]].includes(i))), X = only("+x", ["+y", "-y"]), Y = only("+y", ["+x", "-x"]);
-  ok("3c. an x pair counts in the left and right arms alone, a y pair in the up and down arms alone", X.length > 0 && Y.length > 0 && near(flat(put(X, 1), zero()), X.length, 1e-9) && flat(zero(), put(X, 1)) === 0 && near(flat(zero(), put(Y, 1)), Y.length, 1e-9) && flat(put(Y, 1), zero()) === 0);
-  const inward = { dh: zero(), dv: zero(), ch: put(X, 0.001), cv: zero() }; for (const i of [...cell.M["+x"], ...cell.opts.lpi.territories["+x"]]) inward.dh[i] = -1; const r = L.cellFromMaps(inward.dh, inward.dv, cell.M, cell.opts), big = O.cellWithOnset(inward, cell.M, cell.opts, 1);
-  ok("3d. the sum is rectified after the onset joins it, and the inhibition does not get the onset: inward motion with a small onset stays at 0, with a large one the cell gives the drive less the model's own inhibition", r.inhib["+x"] > 0 && big.R === 0 && (() => { const k = 1e6, q = O.cellWithOnset({ ...inward, ch: put(X, k) }, cell.M, cell.opts, 1), a4 = (o) => sum(Object.values(o)); return near(Math.sqrt(q.R) / (k * X.length + r.D - a4(r.inhib) - a4(r.tanInhib)), 1, 1e-12); })());
-  ok("3e. a cell with a surround or an off-axis term is refused (the population has neither)", throws(() => O.cellWithOnset({ dh: zero(), dv: zero(), ch: zero(), cv: zero() }, cell.M, { ...cell.opts, surround: { idx: [0], weight: 1 } }, 1), /no surround/) && throws(() => O.cellWithOnset({ dh: zero(), dv: zero(), ch: zero(), cv: zero() }, cell.M, { ...cell.opts, offAxis: { territories: cell.M, weight: 1 } }, 1), /no off-axis/)); }
-
-// ---- 4. the population ----
-{ const F = 100, cells = [{ bodyId: 1, x: 0, y: 0, counted: true }, { bodyId: 2, x: 2, y: -1, counted: true }, { bodyId: 3, x: 0, y: 0, counted: false }], cellOf = () => cell, size = (k) => 20 + k * 1.5, n = 14, loom = (k) => P.discFrame(size(k), F), tl = { n, theta: size, t: () => null };
-  const a = P.runLoom(null, cells, { W: F, timeline: tl, cellOf, frameOf: loom }), b = O.runOnset(n, loom, cells, { g: 0.3, cellOf, W: F }), z = O.runOnset(n, loom, cells, { g: 0, cellOf, W: F });
-  ok("4. without the onset the traces are the population's own run, to the bit; with g 0 the two are one; only counted cells count", Math.max(...a.trace) > 0 && same(b.trace0, a.trace) && same(z.trace, z.trace0) && b.counted === 2 && !same(b.trace, b.trace0));
-  const pop = O.runOnset(25, (k) => (k < 5 ? FE.blank(F, F, 0.5) : P.discFrame(40, F)), cells, { g: 1, cellOf, W: F });
-  ok("4b. a disc that pops on: exactly 0 without the onset, above 0 with it", pop.trace0.every((x) => x === 0) && Math.max(...pop.trace) > 0 && pop.trace.slice(0, 5).every((x) => x === 0));
-  ok("4c. a g that is not a finite number at least 0 is refused", [-1, NaN, undefined, "1"].every((g) => throws(() => O.runOnset(1, loom, cells, { g, cellOf, W: F }), /g is a finite number/))); }
-{ const D = (d) => O.darkeningFrame(d, { W: 100 }), dark = (f) => [...f.data].reduce((s, v) => s + (0.5 - v), 0), mid = (f) => f.data[50 * 100 + 50], disc = (d) => P.discFrame(d, 100);
-  ok("4d. the darkening is Klapoetke's: nothing at 0, the 60 degree disc at three quarters of the background for d = 30, black from 60 on, and at every size the loom's own total of light", D(0).data.every((v) => v === 0.5) && near(mid(D(30)), 0.375, 1e-7) && same(D(60).data, disc(60).data) && same(D(85).data, disc(60).data) && [15, 30, 45].every((d) => near(dark(D(d)) / dark(disc(d)), 1, 0.01)) && throws(() => D(-1), /diameter/) && throws(() => D(NaN), /diameter/)); }
-
-// ---- 5. the readings ----
-{ const fly = [0, 0, 1, 1.5, 1.5, 1.5], w = (m) => O.readS3b(m, fly).word;
-  ok("5. reading 1: five sizes within 0.5 mV is the fly's; else a share of 0.3 mV answers; else still blind; each line is inside", w([0.5, 0, 1, 1.5, 1.5, 9]) === "AS THE FLY'S" && w([0.51, 0, 1, 1.5, 1.5, 9]) === "IT ANSWERS, BUT NOT AS THE FLY'S" && w([0, 0, 0, 0, 0, 0.3]) === "IT ANSWERS, BUT NOT AS THE FLY'S" && w([0, 0, 0, 0, 0, 0.29]) === "STILL BLIND" && O.readS3b([0.5, 0, 1, 1.5, 1.5, 9], fly).near === 5);
-  ok("5b. a share missing or not a number is refused", throws(() => O.readS3b([0, 0, 0, 0, 0], fly), /S3B's sizes/) && throws(() => O.readS3b([0, 0, 0, 0, 0, NaN], fly), /S3B's sizes/)); }
-{ const r = (q) => q.map((x) => ({ loom: 10, other: x })), w = (q) => O.readDarkening(r(q)).word;
-  ok("5c. reading 2: silent only when every r/v is at most a tenth; one above and it answers", w([1, 1, 1, 1]) === "SILENT" && w([0, 0, 1.01, 0]) === "IT ANSWERS A DARKENING THE FLY'S LPLC2 DOES NOT" && O.readDarkening(r([0, 5, 1, 0])).worst === 0.5 && throws(() => O.readDarkening(r([0, 0, 0])), /every r\/v/) && throws(() => O.readDarkening([{ loom: 0, other: 0 }, ...r([0, 0, 0])]), /every r\/v/)); }
-{ const t = [0, 0.01, 0.02, 0.03], w = (d) => O.readLooms(t.map((x, i) => x + d[i]), t).word;
-  ok("5d. reading 3: every peak time within 5 ms holds, either way; one beyond and they move", w([0.005, -0.005, 0, 0]) === "THEY HOLD" && w([0, 0, 0, 0.006]) === "THEY MOVE" && w([0, -0.006, 0, 0]) === "THEY MOVE" && throws(() => O.readLooms(t, [0, 0, 0]), /every r\/v/)); }
-ok("5e. SUPPORTED takes all three", O.verdict("AS THE FLY'S", "SILENT", "THEY HOLD") === "SUPPORTED" && [["STILL BLIND", "SILENT", "THEY HOLD"], ["AS THE FLY'S", "IT ANSWERS A DARKENING THE FLY'S LPLC2 DOES NOT", "THEY HOLD"], ["AS THE FLY'S", "SILENT", "THEY MOVE"]].every((q) => O.verdict(...q) === "NOT SUPPORTED"));
-ok("5f. the lines are the registered ones and cannot be moved", Object.isFrozen(O.ONSET) && JSON.stringify(O.ONSET) === '{"minCells":8,"aperture":15,"barW":9,"barH":20.25,"stepDeg":2.25,"stepMs":160,"positions":9,"frame":60,"blankMs":20,"afterMs":200,"D":60,"rvs":[0.01,0.02,0.04,0.08],"scaleRv":0.04,"near":0.5,"sizesNear":5,"answers":0.3,"silent":0.1,"moves":0.005}');
-
-// ---- 6. the T5 record and the command ----
-{ const t = json("gruntman2019T5.json"), med = (r) => { const s = r.map((x) => x.ratio).sort((a, b) => a - b), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; }, own = t.conditions[0];
-  ok("6. the T5 record: the registered condition first (9 degrees, 160 ms), at least 8 cells, every median its cells' own, 17 files' checksums, the citation", own.widthDeg === 9 && own.stepMs === 160 && own.cells >= O.ONSET.minCells && t.conditions.length === 6 && t.conditions.every((c) => c.cells === c.perCell.length && near(med(c.perCell), c.rho, 1.01e-4)) && Object.keys(t.sha256).length === 17 && Object.values(t.sha256).every((x) => /^[0-9a-f]{64}$/.test(x)) && /eLife 8:e50706/.test(t.source) && /CC BY-NC/.test(t.source), `rho ${own.rho} over ${own.cells} cells`); }
-const run = (...a) => { const r = spawnSync(process.execPath, [TAKE, ...a], { encoding: "utf8", timeout: 60000 }); return { code: r.status, out: r.stdout + r.stderr }; };
-ok("6b. the command: --read with --write or --fit is refused for that reason, and neither step runs a second time", [["--read", "--write"], ["--read", "--fit"]].every((a) => { const r = run(...a); return r.code === 2 && /--read goes alone/.test(r.out); }) && [["--fit", "--write"], ["--write"]].every((a) => { const r = run(...a); return r.code === 2 && /REFUSED: brain\/lplc2Onset(Fit|Run)\.json exists/.test(r.out); }));
-{ const F = json("lplc2OnsetFit.json"), T = json("gruntman2019T5.json"), tr = (m) => O.t5Traces(O.barTimeline(m)), g = O.fitG(tr(false), tr(true), T.conditions[0].rho), r = json("lplc2OnsetRun.json");
-  ok("6c. the committed fit is this module's own, from the T5 record's first condition, and the run used it", F.fit.g === g && F.fit.rho === T.conditions[0].rho && F.fit.aperture === 15 && r.g === g && F.reported.length === 4, `g ${g.toFixed(4)}`); }
-{ const r = run("--read"), has = (t) => r.out.includes(t);
-  ok("6d. the committed run still reads as it was read: NOT SUPPORTED on all three", r.code === 0 && has("READING 1 (S3B): IT ANSWERS, BUT NOT AS THE FLY'S (3 of 6 sizes") && has("READING 2 (the slow darkening): IT ANSWERS A DARKENING THE FLY'S LPLC2 DOES NOT (the largest ratio 0.464") && has("READING 3 (the looms): THEY MOVE (the largest move 159.0 ms") && has("THE ROUND: NOT SUPPORTED")); }
-
-console.log(fails ? `lplc2Onset-selfcheck: ${fails} FAILED` : "lplc2Onset-selfcheck: all checks pass");
-process.exitCode = fails ? 1 : 0;
+const W = 140, n = W * W, made = (fill = 0.7) => { const m = { dh: new Float64Array(n), dv: new Float64Array(n), q: new Float64Array(n) }; for (let y = 9; y < W; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (y % 17 && x > 3 && x < 131 - (y % 5) && rnd() < fill) { m.dh[i] = rnd() - 0.5; if (rnd() < 0.8) m.dv[i] = rnd() - 0.5; } if (y % 13 && rnd() < fill) m.q[i] = rnd(); } return m; };   // flicker reaches the frame's edge and rows where nothing moves
+const arms = { "+x": { offset: 21.3, radius: 14.2 }, "-x": { offset: 18.1, radius: 15.9 }, "+y": { offset: 16.4, radius: 13.3 }, "-y": { offset: 19.7, radius: 16.8 } }, kinds = [P.cellOptionsWith({ arms, field: 46.9 }), P.cellOptionsWith({ arms: { ...arms, "+x": { x: 9, y: 4, radius: 14.5 }, "-x": { x: -8, y: 3, radius: 13.5 } }, field: 30, lpiWeight: 0.6, tangentialWeight: 1.7 })];
+const places = [[0, 0], [-25, 11], [25, -25], [-25, -25], [13, 25]];
+/** The cell as the population reads it: the window cut out, cellFromMaps; its sum before rectifying. */
+const slow = (c, dh, dv, cx, cy) => { const w = P.windowOf(dh, dv, cx, cy, W), r = L.cellFromMaps(w.dh, w.dv, c.M, c.opts); return { s: sum(r.drives) - 0 - sum(r.inhib) - 0 - sum(r.tanInhib), R: r.R }; };
+{   // 2 and 3
+    let same = true, edge = true, area = true, seen = 0, twice = 0, room = null; const g = 0.37;
+    for (let t = 0; t < 3; t++) {
+        const m = made(t === 2 ? 0.02 : 0.7), dh = Float64Array.from(m.dh), dv = Float64Array.from(m.dv);
+        for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (x < W - 1) dh[i] += g * (m.q[i] - m.q[i + 1]); if (y < W - 1) dv[i] += g * (m.q[i] - m.q[i + W]); }
+        for (const c of kinds) for (const [cx, cy] of places) {
+            const k = O.compile151(c, cx, cy, W), a = slow(c, m.dh, m.dv, cx, cy), b = slow(c, dh, dv, cx, cy), wq = P.windowOf(m.q, m.q, cx, cy, W).dh; let Q = 0; for (const arm of ARM) for (const i of c.M[arm]) Q += wq[i];
+            for (const arm of ["+y"]) { const at = new Set(c.M["+x"]); twice += c.M[arm].filter((i) => at.has(i)).length; }
+            same = same && Object.is(O.sum151(k, room = O.prepare151(m, W, {}, room), W), a.s) && a.s !== 0; edge = edge && Object.is(O.sum151(k, room = O.prepare151(m, W, { form: "edge", g }, room), W), b.s) && b.s !== a.s;
+            area = area && near(O.sum151(k, room = O.prepare151(m, W, { form: "area", g }, room), W), a.s + g * Q, 1e-10) && Q > 0; seen++;
+        }
+    }
+    ok("2. a compiled cell's sum is cellFromMaps' bit for bit: two cells, five places (four against the frame's edge), dense and sparse maps, with the arrays used again", same, `${seen} sums`);
+    ok("3. EDGE is cellFromMaps on maps given g (q here - q at the next pixel) along x and y, bit for bit; AREA adds g times q over the four sub-fields, a pixel in two of them twice", edge && area && twice > 100, `${twice} pixels in two sub-fields`);
+    const m = made(), c = kinds[0], bad = (o) => () => O.compile151({ M: c.M, opts: { ...c.opts, ...o } }, 0, 0, W);
+    ok("3b. refused: another form, a g below 0 or not a number, a cell that is not the population's, a window off the frame or between pixels, a list out of order",
+        throws(() => O.prepare151(m, W, { form: "both", g: 1 }), /the form is/) && throws(() => O.prepare151(m, W, { form: "edge", g: -1 }), /g is/) && throws(() => O.prepare151(m, W, { form: "edge", g: NaN }), /g is/) && throws(bad({ tuning: "component" }), /only the population/) && throws(bad({ tangential: { ...c.opts.tangential, pairing: "index" } }), /only the population/)
+        && throws(bad({ tangential: { ...c.opts.tangential, territories: L.lpiTerritories(c.M) } }), /only the population/) && throws(() => O.compile151(c, 26, 0, W), /not inside/) && throws(() => O.compile151(c, 0.5, 0, W), /not inside/) && throws(() => O.compile151({ M: { ...c.M, "+x": [...c.M["+x"]].reverse() }, opts: c.opts }, 0, 0, W), /out of order/));
+}
+{   // 4. the population's course
+    const cells = [{ counted: true, bodyId: 1, x: -4, y: 2 }, { counted: false, bodyId: 2, x: 0, y: 0 }, { counted: true, bodyId: 3, x: 5, y: -3 }], cellOf = (c) => kinds[c.bodyId === 1 ? 0 : 1], sizes = [0, 0, 8, 8, ...Array.from({ length: 34 }, (_, i) => 9 + i), 42, 42, 0, 0, 20, 20], tl = { n: sizes.length, theta: (k) => sizes[k], t: () => null };
+    const run = P.runLoom(null, cells, { W, timeline: tl, cellOf }), mine = O.cellsOf151(cells, cellOf, W), V = [{ form: null, g: 0 }, { form: "edge", g: 0.2 }, { form: "area", g: 0.01 }], all = O.population151(tl, mine, V, { W }), alone = V.map((v) => O.population151(tl, mine, [v], { W })[0]);
+    ok("4. a disc's course over the counted cells is runLoom's trace bit for bit, and a variant run beside others is the variant run alone", mine.length === 2 && bits(all[0], run.trace) && run.trace.filter((x) => x > 0).length > 10 && all.every((t, j) => bits(t, alone[j])) && !bits(all[1], all[0]) && !bits(all[2], all[0]));
+    const at = O.cellsOf151(cells, cellOf, W, { centred: true }); ok("4b. centred, every cell has the stimulus in the middle of its own window", at.every((c) => c.px0 === W / 2 - 45 && c.py0 === W / 2 - 45) && mine[0].px0 === W / 2 - 45 - 4 && mine[1].py0 === W / 2 - 45 - 3);
+}
+{   // 5. the stimuli
+    const N = P.POP.window, cov = (d) => P.discFrame(d, N).data.map((v) => 1 - 2 * v), S = (s) => O.stimulus151(s), f = (s, k) => S(s).frame(k).data, close = (a, b) => a.every((x, i) => Math.abs(x - b[i]) < 1e-6), uniform = (d) => d.every((v) => v === 0.5);
+    const grow = S("grow"), names = Object.keys(O.STIMULI151);
+    ok("5. every stimulus: one uniform frame, 2 s held, its edge 10 degrees/s, 1 s more; the last moving frame is at the last size", names.every((s) => { const q = S(s), v = O.STIMULI151[s]; return uniform(q.frame(0).data) && !uniform(q.frame(1).data) && q.hold.join() === "1,2001" && q.move[0] === 2001 && q.n === q.move[1] && q.last - 2000 === Math.abs(v.to - v.from) * 50 && q.n - 1 - q.last === 1000 && q.size(1) === v.from && q.size(2000) === v.from && Math.abs(q.size(2001) - v.from) > 0.01 && Math.abs(q.size(2001) - v.from) < 0.03 && Math.abs(q.size(q.last - 1) - v.to) > 0.01 && q.size(q.last) === v.to && q.size(q.n - 1) === v.to; }) && near(grow.size(2000 + 500), 15));
+    ok("5b. dark discs are the population's own drawing, bright ones its mirror about 0.5; the four steps start at the four circles' sizes", bits(f("grow", 2500), P.discFrame(15, N).data) && close(f("d", 1), cov(60).map((c) => 0.5 + 0.5 * c)) && close(f("b", 1), P.discFrame(60, N).data) && O.STEPS151.map((s) => O.STIMULI151[s].from).join() === O.ONSET151.sizes.join() && bits(f("60 to 80", 1), P.discFrame(60, N).data));
+    const dark = (d) => d.reduce((s, v) => s + (0.5 - v), 0), pair = [1, 2400, 3000, 4000, 4750].map((k) => [dark(f("e", k)), dark(f("grow", k))]);
+    ok("5c. the disc that darkens in place takes as much light away as the growing one at every moment, over all 60 degrees of it", pair.every(([a, b]) => Math.abs(a / b - 1) < 0.02) && f("e", 3000)[45 * N + 45] === f("e", 3000)[45 * N + 70] && f("e", 3000)[45 * N + 80] === 0.5, pair.map(([a, b]) => (a / b).toFixed(4)).join(", "));
+    const ring = (k, d, lum) => cov(d).map((c, i) => 0.5 + (lum - 0.5) * (c - (d > 10 ? cov(d - 10)[i] : 0)));
+    ok("5d. the rings are 5 degrees wide inside the size given, dark or bright, and a disc once closed", close(f("g", 1), ring(1, 60, 0)) && close(f("i", 3000), ring(3000, 40, 1)) && close(f("g", 4750), P.discFrame(5, N).data) && f("g", 1)[45 * N + 45] === 0.5 && f("i", 1)[45 * N + 45 + 27] === 1);
+    ok("5e. each silent stimulus is one of the figure's, and an unknown name is refused", O.SILENT151.join() === "b,d,e,g,i" && O.SILENT151.every((s) => read("klapoetke2017FigED4.json").peakOfTenCells[O.STIMULI151[s].fly]) && throws(() => S("a"), /no stimulus/));
+}
+{   // 6. the calcium
+    const dt = 0.001, b = { tau: 1.87, rise: 0 }, s = { y: 0, c: 0 }; O.calcium151(s, 5, b, dt); let c = 0; for (let k = 0; k < 700; k++) c = O.calcium151(s, 0, b, dt); const flat = { y: 0, c: 0 }; let d = 0; for (let k = 0; k < 40000; k++) d = O.calcium151(flat, 3, b, dt);
+    const slowB = { tau: 1.87, rise: 0.2 }, r = { y: 0, c: 0 }; let want = 0, y = 0, agree = true; for (let k = 0; k < 900; k++) { const x = k < 300 ? 2 : 0, got = O.calcium151(r, x, slowB, dt); y += (x - y) * (1 - Math.exp(-dt / 0.2)); want = want * Math.exp(-dt / 1.87) + y * dt; agree = agree && near(got, want); }
+    ok("6. the calcium: an answer decays as exp(-t / tau), a steady one settles at r dt / (1 - exp(-dt / tau)), and a rise filters the answer first", near(c, 5 * dt * Math.exp(-0.7 / 1.87)) && near(d, (3 * dt) / (1 - Math.exp(-dt / 1.87)), 1e-8) && agree && near(O.calcium151({ y: 0, c: 0 }, 2, slowB, dt), 2 * (1 - Math.exp(-dt / 0.2)) * dt));
+}
+/** A stand-in: a frame is its number, and layer 1 gives motion along +x at the pixels of `amp(k)`; a cell of one +x pixel then answers amp squared. */
+const N0 = P.POP.window, stand = (amp) => ({ step: (k) => { if (k === 0) return { maps: null }; const m = { dh: new Float64Array(N0 * N0), dv: new Float64Array(N0 * N0), q: new Float64Array(N0 * N0) }; amp(k).forEach((a, i) => { m.dh[i + N0 * 40 + 60] = a; m.q[i + N0 * 40 + 60] = a; }); return { maps: m }; } }), single = (i) => { const own = new Uint8Array(N0 * N0); own[i + N0 * 40 + 60] = 1; return { px0: 0, py0: 0, own, lpi: 1, tan: 1 }; };
+{   // 7. one centred stimulus: the three windows
+    const amp = (k) => [k === 3 ? 4 : k < 8 ? 1 : k < 12 ? 3 : 0, k === 16 ? 2 : 0.5], stim = { n: 20, hold: [1, 8], move: [8, 20], last: 10, frame: (k) => k }, cells = [single(0), single(1)], band = [{ tau: 0.004, rise: 0 }, { tau: 0.02, rise: 0.003 }];
+    const want = band.map((b) => cells.map((_, i) => { const s = { y: 0, c: 0 }, o = { hold: 0, move: 0, end: 0 }; for (let k = 1; k < 20; k++) { const c = O.calcium151(s, amp(k)[i] ** 2, b); if (k < 8) o.hold = Math.max(o.hold, c); else o.move = Math.max(o.move, c); if (k === 10) o.end = c; } return o; }));
+    const got = O.centred151(stim, cells, [{ form: null, g: 0, calcium: band }, { form: "area", g: 2, calcium: band.slice(0, 1) }], { model: stand(amp) }), only = O.centred151(stim, cells, [{ form: null, g: 0, calcium: band }], { model: stand(amp), upTo: "hold" });
+    ok("7. one centred stimulus: every cell's largest calcium while the shape is held, its largest from the motion on, and its calcium at the last moving frame, for each calcium and each variant", want.every((w, q) => w.every((o, i) => ["hold", "move", "end"].every((k) => near(got[0][q][k][i], o[k])))) && want.every((w) => w.every((o) => new Set([o.hold, o.move, o.end]).size === 3)) && cells.every((_, i) => near(got[1][0].move[i], 9 * want[0][i].move, 1e-9)) && got[1].length === 1);
+    ok("7b. stopped at the end of the hold, the held peaks are the same and nothing later is counted", want.every((w, q) => w.every((o, i) => near(only[0][q].hold[i], o.hold) && only[0][q].move[i] === 0 && only[0][q].end[i] === 0)));
+}
+const fly = read("klapoetke2017FigED4.json"), s3b = read("ache2019FigS3B.json"), looms = read("ache2019Fig4b.json"), pos = read("lplc2PopulationGfGridSigmoidRight.json"), here = pos.positions.find((q) => q.loom.az === P.ACHE55.az && q.loom.el === P.ACHE55.el), K = { fit: pos.fit, sv: pos.sv, delay: P.DELAY59 };
+{   // 8. percentages, circles, the closed form
+    const c = O.circles151(fly, O.ONSET151.band[0]), less = O.circles151(fly, O.ONSET151.band[4]);
+    ok("8. a percentage is each cell's own, then the mean; a cell with no answer to the growing disc is left out, and none at all is refused", near(O.percent151([1, 6, 9], [10, 20, 0]), 20) && throws(() => O.percent151([1], [0]), /no cell/));
+    ok("8b. the circles are the figure's four; the last member of the band takes the 60 degree one off all four; other sizes are refused", bits(c, [3.603, 6.468, 3.021, 1.132]) && less.every((x, i) => near(x, c[i] - 1.132)) && less[3] === 0 && throws(() => O.circles151({ ...fly, sizesDeg: [5, 10, 40, 60] }, O.ONSET151.band[0]), /sizes/));
+    const m = [2, 5, 1, 0.5], g = O.gain151(m, c), miss = (h) => m.reduce((s, x, i) => s + (h * h * x - c[i]) ** 2, 0); ok("8c. the closed form's g has the least squares, and is 0 when no size helps", miss(g) < miss(g * 1.001) && miss(g) < miss(g * 0.999) && O.gain151([-1, -1, 0, 0], c) === 0 && O.gain151([0, 0, 0, 0], c) === 0);
+}
+{   // 9. the fit, on a stand-in run: the held discs' peaks are 4 h, 9 h, 5 h, 2 h (h by the calcium), the growing disc's 100 (1 + 3 g) h
+    const seen = [], h = (b) => b.tau * (b.rise ? 0.5 : 1), unit = { "5 to 20": 4, "20 to 40": 9, "40 to 60": 5, "60 to 80": 2 };
+    const run = (s, cells, vs, { upTo = null } = {}) => { seen.push([s, upTo, vs.map((v) => v.g), vs.map((v) => v.calcium.length)]); return vs.map((v) => v.calcium.map((b) => (s === "grow" ? { hold: [777], move: [100 * (1 + 3 * v.g) * h(b)], end: [777] } : { hold: [v.g * v.g * unit[s] * h(b)], move: [777], end: [777] }))); };
+    const fits = O.fit151("edge", ["cells"], fly, { run, stimulus: (s) => s }), good = fits.every((x, i) => { const c = O.circles151(fly, O.ONSET151.band[i]), m = Object.values(unit).map((u) => u / (1 + 3 * x.g)), again = O.gain151(m, c); return x.name === O.ONSET151.band[i].name && Math.abs(again - x.g) < 2e-4 * x.g && x.model.every((y, j) => Math.abs(y - x.g * x.g * m[j]) < 1e-3 * y) && x.circles.join() === c.join() && !("done" in x); });
+    const grows = seen.filter((x) => x[0] === "grow"), statics = seen.filter((x) => x[0] !== "grow");
+    ok("9. the fit: the held discs once at g = 1 and only while held, then the growing disc at each member's own g, from 0, until g moves by less than 1 in 10,000; every member settles where the closed form gives its own g back", good && statics.length === 4 && statics.every((x) => x[1] === "hold" && x[2].join() === "1" && x[3].join() === "5") && grows[0][2].join() === "0,0,0,0,0" && grows[0][3].join() === "1,1,1,1,1" && grows.length === Math.max(...fits.map((x) => x.rounds)) && Math.max(...fits.map((x) => x.rounds)) > 3 && Math.min(...grows.at(-1)[2]) > 0.5 && fits[4].g < fits[0].g, `g ${fits.map((x) => x.g.toFixed(4)).join(", ")}; ${fits.map((x) => x.rounds).join(", ")} rounds`);
+    ok("9b. a fit that never settles is refused", throws(() => O.fit151("area", [], fly, { band: O.ONSET151.band.slice(0, 1), stimulus: (s) => s, run: (s, c, vs) => vs.map((v) => v.calcium.map(() => ({ hold: [v.g * v.g], move: [v.g > 1 ? 1 : 1000] }))) }), /did not settle/));
+    const asked = O.cells151("area", 0.5, ["cells"], O.ONSET151.band[1], { stimulus: (s) => s, run: (s, c, vs) => { const k = Object.keys(O.STIMULI151).indexOf(s) + 1; return vs.map((v) => v.calcium.map((b) => (v.form === "area" && v.g === 0.5 && b === O.ONSET151.band[1] ? { hold: [k, 0], move: [s === "grow" ? 50 : 10 * k, 0], end: [100 * k, 0] } : null))); } });
+    ok("9c. what the cells were asked: the circles from the hold, the expansions from the last moving frame, the silent stimuli from the motion on, each a per cent of the growing disc at the same g", asked.circles.join() === "4,6,8,10" && asked.ends.join() === "400,600,800,1000" && O.SILENT151.map((s) => asked.silent[s]).join() === "120,140,160,180,200" && asked.grow.join() === "50,0" && asked.noAnswer === 1);
+}
+{   // 10. the coupling
+    const trace40 = here.population.find((p) => p.rv === 0.04).trace, scale = P.gfScale(Math.max(...trace40)), gain = P.pvlpGain110(trace40, scale), popped = P.POPON122.sizes.map((deg, i) => Array.from({ length: P.popOnTimeline(deg).n }, (_, k) => (k < 20 ? 0 : (0.4 + 0.3 * i) / scale * Math.exp(-(((k - 60) / 25) ** 2)))));
+    const got = O.shares151(popped, trace40, K), want = P.POPON122.sizes.map((deg, i) => P.popOnShares122(deg, popped[i], scale, { b: gain.b, a: gain.a, lc4Of: P.sigmoidLc4Of96(P.popOnStimulus(deg), K.fit, K.sv), delay: P.DELAY59 }));
+    ok("10. the shares are Part 122's, with the scale and Part 121's gain set on the population's own r/v 40 ms loom; the default coupling's are BASE", got.scale === here.scale && got.scale === scale && got.gain.b === gain.b && got.gain.a === gain.a && JSON.stringify(got.rows) === JSON.stringify(want) && O.base151(got).join() === want.map((r) => r.base.share).join() && Math.max(...O.base151(got)) > 0.5, O.base151(got).map((x) => x.toFixed(2)).join(", "));
+    const times = O.times151(P.POP.rvs.map((rv) => here.population.find((p) => p.rv === rv).trace), K), p97 = read("lplc2PopulationGfSigmoidLc4.json");
+    const odd = P.POP.rvs.map((rv) => here.population.find((p) => p.rv === rv).trace.map((x) => (rv === 0.04 ? x : x * 9))), lc4 = (rv) => P.sigmoidLc4Of96(GF.loomStimulus(rv, { theta0: P.POP.theta0, theta1: P.POP.theta1 }), K.fit, K.sv), one = (sc) => P.POP.rvs.map((rv, i) => P.gfWithPopulation(rv, odd[i], sc, { delay: P.DELAY59, lc4Of: lc4(rv) }).peak.t);
+    ok("10b. on the committed looms the four peak times are Part 97's to the bit, and the scale is the r/v 40 ms loom's, whatever the others are", bits(times, P.POP.rvs.map((rv) => p97.rows.find((r) => r.rv === rv).peak.t)) && bits(O.times151(odd, K), one(scale)) && !bits(one(scale), one(scale / 9)));
+    const unit = popped.map((t) => t.map((x) => 4 * x)), true40 = (g) => trace40.map((x) => x * (1 + g)), planted = 0.43, seen = [], shares = O.base151(O.shares151(unit.map((t) => t.map((x) => planted * planted * x)), true40(planted), K));
+    const ask = await O.ask151(1, unit, async (gs) => { seen.push(gs); return gs.map(true40); }, shares, K);
+    ok("10c. what S3B would ask: a planted size is found again, on three grids of 25 that close in, with the shares and the loom of the g it names", Math.abs(ask.g / planted - 1) < 0.01 && ask.miss < 0.01 && seen.length === 3 && seen.every((x) => x.length === 25) && near(seen[0][0], 1 / 32) && near(seen[0][24], 32) && seen[2][24] / seen[2][0] < 1.1 && bits(ask.trace40, true40(ask.g)) && ask.shares.join() === O.base151(O.shares151(unit.map((t) => t.map((x) => ask.g * ask.g * x)), ask.trace40, K)).join(), `g ${ask.g.toFixed(4)} for ${planted}, miss ${ask.miss.toFixed(4)} mV`);
+    let refused = false; try { await O.ask151(0, unit, () => [], shares, K); } catch (e) { refused = /above 0/.test(e.message); } ok("10d. it needs somewhere to start", refused && GF.CONSTANTS.W_LPLC2 > 0);
+}
+{   // 11. the readings, both sides of every line
+    const c = O.circles151(fly, O.ONSET151.band[0]), up = (d) => c.map((x) => x + d);
+    ok("11. reading 1: FITS at a miss of 1.0 and not above; the form with the smaller miss is the better one", O.readFit151(up(1), c).word === "FITS" && O.readFit151(up(1.001), c).word === "DOES NOT FIT" && near(O.readFit151([c[0] + 2, c[1], c[2], c[3]], c).miss, 1) && O.better151({ edge: 1, area: 2 }) === "edge" && O.better151({ edge: 2, area: 1 }) === "area" && O.better151({ edge: 1, area: 1 }) === "edge");
+    const top = Object.fromEntries(O.SILENT151.map((s) => [s, fly.peakOfTenCells[O.STIMULI151[s].fly].highestPct])), zero = Object.fromEntries(O.SILENT151.map((s) => [s, 0])), a = O.readSilence151(top, zero, fly), b = O.readSilence151({ ...top, e: top.e + 0.01, g: 50 }, zero, fly), d = O.readSilence151({ ...top, e: top.e + 0.01, g: 50 }, { ...zero, g: 7 }, fly);
+    ok("11b. reading 2: kept at the fly's highest cell, lost above it with the stimulus named, and one that is above it with no response at all is set aside", a.word === "SILENCE KEPT" && !a.lost.length && b.word === "SILENCE LOST" && b.lost.join() === "e,g" && d.lost.join() === "e" && d.aside.join() === "g" && O.readSilence151({ ...top, g: 50 }, { ...zero, g: 7 }, fly).word === "SILENCE KEPT" && top.e === 4.87);
+    const f = s3b.points.map((q) => q.lplc2ShareMv), mean = (f[2] + f[3] + f[4] + f[5]) / 4, at = (r) => [99, 99, r * mean, r * mean, r * mean, r * mean], w = (r) => O.readShare151(at(r), f).word;
+    ok("11c. reading 3: the mean share over 20, 30, 60 and 90 degrees; too small below half the fly's, too large above one and a half", w(0.4999) === "TOO SMALL" && w(0.5001) === "THE FLY'S SIZE" && w(1.4999) === "THE FLY'S SIZE" && w(1.5001) === "TOO LARGE" && Math.abs(mean - 1.41) < 0.005 && near(O.readShare151(at(0.7), f).ratio, 0.7));
+    ok("11d. reading 4: no size of it above a miss of 0.5 mV; else the two cannot both hold if a circle would be more than 7.5 above the fly's", O.readAsk151(0.501, up(0), c).word === "NO SIZE OF IT MAKES S3B'S SHARES" && O.readAsk151(0.5, up(7.4), c).word === "THEY CAN BOTH HOLD" && O.readAsk151(0.5, [c[0] - 20, c[1], c[2] + 7.6, c[3]], c).word === "THE TWO MEASUREMENTS CANNOT BOTH HOLD" && near(O.readAsk151(0, [c[0] - 20, c[1], c[2] + 7.6, c[3]], c).above, 7.6));
+    const ft = [-0.002, -0.018, -0.04, -0.1], late = (d) => ft.map((x, i) => x + (i % 2 ? d : -d)); ok("11e. reading 5: kept up to 1.0 ms worse than with no response, by the mean of the misses either way", O.readTiming151(late(0.003), late(0.002), ft).word === "KEPT" && O.readTiming151(late(0.00301), late(0.002), ft).word === "LOST" && near(O.readTiming151(late(0.003), late(0.002), ft).miss, 0.003) && O.readTiming151(late(0), late(0.002), ft).word === "KEPT");
+    ok("11f. over the band: the word if all five agree, else NOT SETTLED and who differs", O.settle151(["A", "A", "A", "A", "A"]).word === "A" && O.settle151(["A", "A", "B", "A", "C"]).word === "NOT SETTLED" && O.settle151(["A", "A", "B", "A", "C"]).odd.join("; ") === "decay 2.234 s: B; the 60 degree circle taken off all four: C");
+}
+/** A run made by hand: the area form better, its share out of line in one member. */
+const handRun = () => {
+    const c = O.circles151(fly, O.ONSET151.band[0]), f = s3b.points.map((q) => q.lplc2ShareMv), quiet = Object.fromEntries(O.SILENT151.map((s) => [s, 0])), t = P.POP.rvs.map((rv) => looms.points.find((q) => q.rv === rv).tPeakMs / 1000);
+    const form = (off, k, implied, miss) => ({ ask: { g: 2, miss, shares: f }, members: O.ONSET151.band.map((b, i) => ({ name: b.name, g: 0.5, cells: { circles: O.circles151(fly, b).map((x) => x + off), ends: [1, 2, 3, 4], silent: { ...quiet, e: off * 10 } }, shares: f.map((x) => x * (i === 3 ? 1 : k)), times: t.map((x) => x + 0.001 * off), implied: O.circles151(fly, b).map((x) => x + implied) })) });
+    return { counted: 83, without: { silent: quiet, times: t }, forms: { edge: form(1.5, 1, 3, 0.4), area: form(0.6, 0.2, 9, 0.4) }, c };
+};
+{   // 12. a whole run read
+    const run = handRun(), r = O.readings151(run, { cells: fly, s3b, looms }), text = O.report151(run, { cells: fly, s3b, looms }).join("\n");
+    ok("12. a run made by hand is read as it was made: each member against its own circles, the readings the better form's, the band settling 3 and 4", r.better === "area" && r.forms.edge.fits.every((x) => x.word === "DOES NOT FIT" && near(x.miss, 1.5, 1e-9)) && r.forms.area.fits.every((x) => x.word === "FITS" && near(x.miss, 0.6, 1e-9)) && r.silence.word === "SILENCE LOST" && r.silence.lost.join() === "e" && r.share.word === "NOT SETTLED" && r.share.odd.join() === "rise 0.2 s: THE FLY'S SIZE" && r.ask.word === "THE TWO MEASUREMENTS CANNOT BOTH HOLD" && r.forms.edge.ask.word === "THEY CAN BOTH HOLD" && r.forms.edge.share.word === "THE FLY'S SIZE" && r.timing.word === "KEPT" && r.forms.edge.timing.word === "LOST" && r.forms.edge.asks.every((x) => near(x.above, 3, 1e-9)));
+    ok("12b. and said so: the five readings in the registration's words, the better form, the member that differs, the stimulus that is lost", ["READING 1 (does it fit the cells?): EDGE DOES NOT FIT (1.50), AREA FITS (0.60); the better form is AREA", "READING 2 (are the silent stimuli still silent?): SILENCE LOST (darkening disc)", "READING 3 (does it make the Giant Fiber's share?): NOT SETTLED (as registered: TOO SMALL; rise 0.2 s: THE FLY'S SIZE)", "READING 4 (what would S3B ask of the cells?): THE TWO MEASUREMENTS CANNOT BOTH HOLD", "READING 5 (is the loom's timing kept?): KEPT"].every((x) => text.includes(x)), text.split("\n").filter((x) => /READING/.test(x)).join(" | ").slice(0, 200));
+    const wrong = handRun(); wrong.forms.edge.members[1].name = "another"; ok("12c. a run over another band is refused", throws(() => O.readings151(wrong, { cells: fly, s3b, looms }), /band/));
+}
+{   // 13. the registration's own numbers
+    const md = fs.readFileSync(path.join(HERE, "FLY_RETINOTOPY_RF_WIP.md"), "utf8"), a = md.indexOf("## Part 151. "), reg = md.slice(a, md.indexOf("\n## ", a + 10)), C = O.ONSET151, has = (x) => reg.includes(x), peak = O.SILENT151.map((s) => fly.peakOfTenCells[O.STIMULI151[s].fly].highestPct);
+    ok("13. the constants are the registration's: the circles, the silent cells, the decays, the band, the lines", a > 0 && has("3.60, 6.47, 3.02 and 1.13 % at 5, 20, 40 and 60 degrees") && C.sizes.join() === "5,20,40,60" && fly.staticPct.map((x) => x.toFixed(2)).join() === "3.60,6.47,3.02,1.13" && ["5.05 %", "(a bright disc contracting)", "4.56", "4.87", "5.79", "6.62"].every(has) && peak.join() === "5.05,4.56,4.87,5.79,6.62" && has("1.870, 2.234 and 1.323 s") && fly.decay.map((x) => x.tauS).join() === "1.87,2.234,1.323" && C.band.map((b) => [b.tau, b.rise, b.floor].join(" ")).join() === "1.87 0 false,1.323 0 false,2.234 0 false,1.87 0.2 false,1.87 0 true" && has("**FITS** at 1.0 or less") && C.fits === 1 && has("from half to one and a half") && C.low === 0.5 && C.high === 1.5 && has("above 0.5 mV") && C.miss === 0.5 && has("more than 7.5 above") && C.bar === 7.5 && has("at most 1.0 ms worse") && C.timingS === 0.001 && has("1 part in 10,000") && C.tol === 1e-4 && has("over 20, 30, 60 and 90 degrees") && C.big.join() === "20,30,60,90" && C.holdS === 2 && C.afterS === 1 && C.edgeSpeed === 10 && C.forms.join() === "edge,area" && C.rounds === 50);
+    const m = O.layer151(8), f = (v) => ({ w: 8, h: 8, data: new Float32Array(64).fill(v) }); m.step(f(0.5)); const r = m.step(f(0)); ok("13b. layer 1 is the population's, a millisecond a step, with the flicker map", r.maps.q.length === 64 && m.params.step === P.POP.step && m.params.tauLP === FE.PARAMS.tauLP);
+}
+const RUN = path.join(HERE, "lplc2OnsetRun.json");
+if (fs.existsSync(RUN)) {   // 14. the committed run
+    const run = JSON.parse(fs.readFileSync(RUN, "utf8")), i40 = P.POP.rvs.indexOf(0.04), good = O.ONSET151.forms.every((form) => { const f = run.forms[form], m = f.members[0], s = O.shares151(m.popped, m.looms[i40], run), a = O.shares151(f.unit.map((t) => t.map((x) => f.ask.g * f.ask.g * x)), f.ask.trace40, run); return bits(O.base151(s), m.shares) && s.scale === m.scale && bits(O.times151(m.looms, run), m.times) && bits(O.base151(a), f.ask.shares); });
+    ok("14. the committed run: its shares, its peak times and what S3B would ask, recomputed from its own traces to the bit; the coupling and the figures are the committed ones", good && run.delay === K.delay && JSON.stringify(run.fit) === JSON.stringify(K.fit) && run.sv === K.sv && run.flySha256.klapoetke === fly.sha256 && run.flySha256.ache === s3b.pdfSha256 && run.counted === here.counted);
+}
+console.log(fails ? `${fails} FAILED` : "all checks pass");
+process.exit(fails ? 1 : 0);

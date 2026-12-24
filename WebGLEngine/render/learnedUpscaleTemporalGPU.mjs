@@ -274,7 +274,7 @@ export const H71_RATIO = 0.25;
  * "platform/vendor/architecture" from node, page keys the browser's ("Windows/..."), as render/denoiseDevice.mjs's tables are.
  */
 export const UTH_BY_ADAPTER = Object.freeze({ "win32/nvidia/pascal": "section 171", "Windows/nvidia/pascal": "section 171",
-    // section 200 (round 90): the Intel class runs a learned temporal upscaler too -- U_TQ, the quarter-size net (UT_NET_BY_ADAPTER says which)
+    // section 200 (round 90): the Intel class runs a learned temporal upscaler too -- a quarter-size net (UT_NET_BY_ADAPTER says which)
     "win32/intel/gen-9": "section 200", "Windows/intel/gen-9": "section 200" });
 export const uthFor = (key, table = UTH_BY_ADAPTER) => !!key && Object.hasOwn(table, key);
 /**
@@ -312,11 +312,16 @@ export function readH90(rep) {
 }
 /** Section 215 (round 97): round 95's committed U_TN (U_TH's shape on the crop-normalised loss), which denoise.html's ?ut=n runs in U_TH's place. */
 export const UTN_NET = "render/upscale-net-r95n.json";
+/** Section 219 (round 99): round 98's committed U_TQN (U_TQ's shape on the crop-normalised loss), which denoise.html's ?ut=qn runs in U_TQ's place. */
+export const UTQN_NET = "render/upscale-net-r98.json";
 /**
- * Which learned temporal upscaler each GPU class's chain runs: U_TQ on the Intel class (sections 196, 198, 200); on the 1080 class U_TN since
- * section 216 (H97 held; Keith said yes on 2026-12-20), U_TH before it (sections 171-175). Every key of UTH_BY_ADAPTER has a net here.
+ * Which learned temporal upscaler each GPU class's chain runs: on the Intel class U_TQN since section 223 (H100 held; Keith said yes on
+ * 2026-12-23), U_TQ before it (sections 196, 198, 200); on the 1080 class U_TN since
+ * section 216 (H97 held; Keith said yes on 2026-12-20), U_TH before it (sections 171-175).
+ * When the scene moves (section 225, 48 scenes): no harm to either family from either net. U_TN's gain over U_TH is shown with the lights moving (1.10 %)
+ * and not shown at the 1 % rule with the objects moving (0.83 %); U_TQN's over U_TQ is shown under neither (0.40 % and -0.08 %). Every key of UTH_BY_ADAPTER has a net here.
  */
-export const UT_NET_BY_ADAPTER = Object.freeze({ "win32/nvidia/pascal": UTN_NET, "Windows/nvidia/pascal": UTN_NET, "win32/intel/gen-9": UTQ_NET, "Windows/intel/gen-9": UTQ_NET });
+export const UT_NET_BY_ADAPTER = Object.freeze({ "win32/nvidia/pascal": UTN_NET, "Windows/nvidia/pascal": UTN_NET, "win32/intel/gen-9": UTQN_NET, "Windows/intel/gen-9": UTQN_NET });
 /** This GPU class's net, from UT_NET_BY_ADAPTER; null for a class with none. */
 export const utNetFor = (key, table = UT_NET_BY_ADAPTER) => (key && Object.hasOwn(table, key) ? table[key] : null);
 /**
@@ -341,6 +346,58 @@ export function readH97(rep) {
 export function h97(runs) {
     if (!runs.length || !runs.every((r) => r.counts && r.ratio !== null && r.parity !== null)) return "no verdict";
     return runs.every((r) => r.parity === true && r.ratio <= H75_RATIO) ? "holds" : "fails";
+}
+/**
+ * SECTION 219's RULE (H99) over a realGpuRun report, off the denoiseUpscaleGPU gate's two section 219 lines (one run): the chain with its history and
+ * U_TQN against the chain with its history, and U_TQN's parity on the device, the packed quarter-size input's and the image's worst relative errors
+ * against the CPU (within 1e-5 and 1e-4). h97 is its verdict rule, over the Intel's runs that count. `adds` is what U_TQN adds to its own drive's chain,
+ * `addsUTQ` what U_TQ adds to its own in the same run's ?ut=q drive, `overUTQ` the first over the second (descriptive); null where U_TQ did not run.
+ */
+export function readH99(rep) {
+    const base = readH63(rep), g = (rep.gates || []).find((x) => x.gate === "render/denoiseUpscaleGPU-selfcheck.mjs");
+    let withUT = null, without = null, addsUTQ = null, ratioUTQ = null, input = null, image = null;
+    for (const l of (g && g.measured) || []) {
+        const m = l.match(/^section 219: U_TQN in the chain -- .*with its history and U_TQN ([\d.]+) ms, with its history ([\d.]+) ms/);
+        if (m && withUT === null && +m[1] > 0 && +m[2] > 0) {
+            withUT = +m[1]; without = +m[2];
+            const u = l.match(/; with U_TQ ([\d.]+) ms over ([\d.]+) ms/); if (u && +u[1] > 0 && +u[2] > 0) { addsUTQ = +u[1] - +u[2]; ratioUTQ = +u[1] / +u[2]; }
+        }
+        const q = l.match(/^section 219: U_TQN's parity -- the packed input ([\d.e+-]+), the image ([\d.e+-]+)$/);
+        if (q && input === null) { input = +q[1]; image = +q[2]; }
+    }
+    const parity = input !== null && Number.isFinite(input) && Number.isFinite(image) ? input <= 1e-5 && image <= 1e-4 : null, adds = withUT !== null ? withUT - without : null;
+    return { commit: base.commit, counts: base.counts, withUT, without, ratio: withUT !== null ? withUT / without : null, adds, addsUTQ, ratioUTQ,
+             overUTQ: adds !== null && addsUTQ !== null && addsUTQ > 0 ? adds / addsUTQ : null, input, image, parity };
+}
+/** Round 100 (section 222): the quarter pack's three shapes, in the order a tie is settled (section 222's fallback, tile, first). */
+export const H100_SHAPES = Object.freeze(["tile", "pixel", "source"]);
+/** H100's threshold for a run whose chain with its history takes `without` ms: H75_RATIO, and 1.22 under 450 ms, so a fast pair of runs leaves a slow one its 0.03. */
+export function h100Limit(without) { return without < 450 ? 1.22 : H75_RATIO; }
+/**
+ * SECTION 222's RULE (H100) over a realGpuRun report, off the denoiseUpscaleGPU gate's section 222 lines: every quarter-size drive's four pack times and
+ * its chain with its history and net under each ({ net, by, packs, withs, without }, `ref` the pack as round 90 wrote it), and each shape's parity on the
+ * device with U_TQN's weights. `qn` is the ?ut=qn drive, H100's; `packSum` each shape's time summed over the three drives, null unless all three gave it.
+ */
+export function readH100(rep) {
+    const base = readH63(rep), g = (rep.gates || []).find((x) => x.gate === "render/denoiseUpscaleGPU-selfcheck.mjs"), NAMES = { packQF: "ref", packQP: "pixel", packQS: "source", packQT: "tile" };
+    const drives = [], parity = {};
+    const four = (t) => { const o = {}; for (const m of t.matchAll(/(packQ[FPST]) ([\d.]+) ms/g)) if (+m[2] > 0) o[NAMES[m[1]]] = +m[2]; return Object.keys(o).length === 4 ? o : null; };
+    for (const l of (g && g.measured) || []) {
+        const m = l.match(/^section 222: the quarter pack, (U_TQN?) by (the default|\?ut=q|\?ut=qn) -- (.*); the half-size chain with its history and U_TQN? with (.*); with its history ([\d.]+) ms on /);
+        if (m) { const packs = four(m[3]), withs = four(m[4]); if (packs && withs && +m[5] > 0 && !drives.some((d) => d.by === m[2])) drives.push({ net: m[1], by: m[2], packs, withs, without: +m[5] }); }
+        const q = l.match(/^section 222: the packs' parity, U_TQN -- (.*)$/);
+        if (q && !Object.keys(parity).length) for (const k of q[1].matchAll(/(packQ[PST]) input ([\d.e+-]+) image ([\d.e+-]+)/g)) parity[NAMES[k[1]]] = { input: +k[2], image: +k[3], holds: +k[2] <= 1e-5 && +k[3] <= 1e-4 };
+    }
+    const qn = drives.find((d) => d.by === "?ut=qn" && d.net === "U_TQN") || null;
+    const packSum = drives.length === 3 ? Object.fromEntries(H100_SHAPES.map((k) => [k, drives.reduce((a, d) => a + d.packs[k], 0)])) : null;
+    return { commit: base.commit, counts: base.counts, drives, qn, packSum, parity };
+}
+/** Section 222's choice, made on the warm-up's reading alone: the shape whose times over its three quarter-size drives sum least; tile without a full reading. */
+export function chooseH100(w) { return w && w.packSum ? H100_SHAPES.reduce((a, k) => (w.packSum[k] < w.packSum[a] ? k : a)) : "tile"; }
+/** H100 for `shape` over the runs that count: "holds" when in every run its parity holds and its ratio is within h100Limit of that run's chain; "no verdict" without a full reading. */
+export function h100(runs, shape) {
+    if (!runs.length || !H100_SHAPES.includes(shape) || !runs.every((r) => r.counts && r.qn && r.parity[shape])) return "no verdict";
+    return runs.every((r) => r.parity[shape].holds && r.qn.withs[shape] / r.qn.without <= h100Limit(r.qn.without)) ? "holds" : "fails";
 }
 /** SECTION 169's RULE (H74): round 74's line, U_TH with the coalesced down pass, against the same T. */
 export function readH74(rep) {

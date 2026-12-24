@@ -314,6 +314,10 @@ const say = (m) => console.log("  ----  " + m);
     ok("albedoVec3 broadcasts a scalar, cuts a longer array to three, and hands back a copy",
         same(g, [0.25, 0.25, 0.25]) && same(R.albedoVec3(tri), [0.25, 0.5, 0.75]) && tri[0] === 0.25,
         "pathTracer.mjs's col() shape; a copy because the SBT packer spreads it and a caller's array must not move");
+    // 2026-12-24: the coloured metals' three exports (their numbers are physics/render/metalDevice-selfcheck.mjs's). Sabotaged, both red: two forms with one fraction; a probe with no count.
+    const forms = Object.values(R.METAL_FORMS), kernel = R.pipelineWgsl({ microfacet: "mis", metals: true });
+    ok("METAL_FORMS: three forms, each a fraction of its own, so the record's whole number still says microfacet", Object.keys(R.METAL_FORMS).join() === "exact,tint,flat" && new Set(forms).size === 3 && forms.every((f) => f > 0 && f < 1 && Math.floor(R.HIT_SHADERS.microfacet + f) === R.HIT_SHADERS.microfacet), forms.join(" "));
+    ok("METAL_WGSL is the text both the pipeline (with `metals`, once) and the probe carry; metalProbeWgsl stops at the count it is given", kernel.split(R.METAL_WGSL).length === 2 && !R.pipelineWgsl({ microfacet: "mis" }).includes("rtMetalF") && R.metalProbeWgsl(7).split(R.METAL_WGSL).length === 2 && /gid\.x >= 7u/.test(R.metalProbeWgsl(7)) && !/>= 7u/.test(R.metalProbeWgsl(8)));
     const uRgb = R.pipelineUniforms([R.sbtRecord({ albedo: [0.25, 0.5, 0.75] })], { rgb: true });
     const uScalar = R.pipelineUniforms([R.sbtRecord({ albedo: [0.25, 0.5, 0.75] })], {});
     ok("...and it is what the rgb SBT record carries, where the scalar record keeps the first channel only",

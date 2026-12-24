@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 534,
+  "page": 540,
   "demo": 49,
   "builtin": 38
  },
@@ -240,6 +240,14 @@
    "display": "Atlantis Host",
    "href": "/atlantis-host.html",
    "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "avatar-duet.html",
+   "display": "Avatar Duet",
+   "href": "/avatar-duet.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -1412,10 +1420,26 @@
   },
   {
    "kind": "page",
+   "id": "finger-layer.html",
+   "display": "Finger Layer",
+   "href": "/finger-layer.html",
+   "section": "Avatars",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "fingerprint.html",
    "display": "Fingerprint",
    "href": "/fingerprint.html",
    "section": "Box3D & Cross-Arch",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "fingerspell.html",
+   "display": "Fingerspell",
+   "href": "/fingerspell.html",
+   "section": "Avatars",
    "collision": false
   },
   {
@@ -1544,6 +1568,14 @@
    "display": "Fly Connectome",
    "href": "/fly-connectome.html",
    "section": "Fruit Fly Brain",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "fly-day.html",
+   "display": "Fly Day",
+   "href": "/fly-day.html",
+   "section": null,
    "collision": false
   },
   {
@@ -2775,7 +2807,7 @@
    "id": "pinball-brain.html",
    "display": "Pinball Brain",
    "href": "/pinball-brain.html",
-   "section": "Recent New Pages",
+   "section": "Game Theory",
    "collision": false
   },
   {
@@ -3096,6 +3128,14 @@
    "display": "Report",
    "href": "/report.html",
    "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "rig-avatar.html",
+   "display": "Rig Avatar",
+   "href": "/rig-avatar.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -4004,6 +4044,14 @@
   },
   {
    "kind": "page",
+   "id": "visi-avatar.html",
+   "display": "Visi Avatar",
+   "href": "/visi-avatar.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "volume-cache.html",
    "display": "Volume Cache",
    "href": "/volume-cache.html",
@@ -4071,7 +4119,7 @@
    "id": "vpinball.html",
    "display": "Vpinball",
    "href": "/vpinball.html",
-   "section": "Recent New Pages",
+   "section": "Opt-in: somebody else's work",
    "collision": false
   },
   {

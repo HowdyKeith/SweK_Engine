@@ -165,7 +165,6 @@ export const RECORDED = Object.freeze({
         "physics/optics/beerLambert.js",
         "physics/ragdollFromSkeleton.mjs",
         "physics/render/bssrdfSample.mjs",
-        "physics/render/conductorFresnel.mjs",
         "physics/soft/volume.js",
         "physics/voxelMassProps.js",
         "physics/wasmImports.js",
@@ -304,7 +303,6 @@ export const RECORDED = Object.freeze({
         "tools/ship/wgslAutoLayout.mjs",
         "tools/ship/wgslDeviceLimits.mjs",
         "tools/ship/wiringClaims.mjs",
-        "ui/avatarExpression.js",
         "ui/gazeDwell.mjs",
         "ui/precisionProbe.mjs",
         "ui/radarManager.js",
@@ -391,8 +389,100 @@ export const RECORDED = Object.freeze({
         // adapter of the fly body interface, written against the escape environment's frames because the fly world the other chats are building is not in this tree: a module WAITING FOR ITS CALLER, not forgotten), and
         // tools/ship/flyAvatarBake.mjs and tools/ship/flyAvatarCost.mjs (hand-run COMMANDS, called by their gate and by prose only). Recorded by name here, by me, not on Keith's direction, and NOT wired.
         "render/flyPlace.mjs",
-        "tools/ship/flyAvatarBake.mjs",
         "tools/ship/flyAvatarCost.mjs",
+        // 2026-12-23 (seven chat branches merged into the work branch) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 239 -> 259, 22 ARRIVED and 2 PAID DOWN. ARRIVED: hand-run COMMANDS whose only callers are their gates and prose (the fly day's, the ear's and the plume's run, fetch and aggregate commands; pinball XR and the VPX loop's rounds T to BB): the shape of flyChainDelta.mjs above. NOT wired.
+        // PAID DOWN: physics/render/conductorFresnel.mjs (the path tracer reads it since brain/METAL_FRESNEL_WIP.md) and tools/ship/flyAvatarBake.mjs. Recorded by me, not on Keith's direction.
+        "tools/flyDayChaseRun.mjs",
+        "tools/flyDayDirectionFetch.mjs",
+        "tools/flyDayDirectionRun.mjs",
+        "tools/flyDayStage10Agg.mjs",
+        // 2026-12-23, later (the avatars and stage 12b merged): 2 ARRIVED, a reader and a maker run by hand; ui/avatarExpression.js PAID DOWN, the avatars read it. Off the gate's own reading.
+        "tools/flyDayStage12aAgg.mjs",
+        "tools/flyDayStage12bAgg.mjs",
+        "tools/stickFigures.mjs",
+        "tools/flyDayStage12aJoAgg.mjs",
+        "tools/flyDayStage1bAgg.mjs",
+        "tools/flyDayStage4bAgg.mjs",
+        "tools/flyDayStage5Agg.mjs",
+        "tools/flyDayStage6Agg.mjs",
+        "tools/flyDayStage7Agg.mjs",
+        "tools/flyDayStage9Agg.mjs",
+        "tools/flyGfScaleAgg.mjs",
+        "tools/flyJoOutFetch.mjs",
+        "tools/flyPlumeRun.mjs",
+        "tools/ship/pinballXR.mjs",
+        "tools/ship/vpxLoopAA.mjs",
+        "tools/ship/vpxLoopBB.mjs",
+        "tools/ship/vpxLoopT.mjs",
+        "tools/ship/vpxLoopU.mjs",
+        "tools/ship/vpxLoopY.mjs",
+        "tools/ship/vpxLoopZ.mjs",
+        // 2026-12-22 -- ARRIVED over the bomber line's rounds since the v4951 ship took this line, at 3f4e99e3d on 2026-12-21 (verify runs this census and referenceKind's at a ship; the checks run between rounds left both out): forty-nine round commands. Checked before they were recorded:
+        // every one is run as the command its registration names (docs/BOMBER-*.md), has its record committed in brain/rig-results and its RESULT written, refuses to fly again, and exports its rules for its own gate,
+        // and only gates import it. The twelve of them that something else in the tree names are in proseRescued below too. Recorded by name, a rise said as one, the disposition v4943 and v4947 gave the same class. The
+        // next round's command will arrive here as well: run graveyard-selfcheck and referenceKind-selfcheck in the round that adds it, and record it then.
+        "tools/ship/bomberAimGunners.mjs",
+        "tools/ship/bomberBankTrim.mjs",
+        "tools/ship/bomberBeamCourse.mjs",
+        "tools/ship/bomberBeamHeight.mjs",
+        "tools/ship/bomberBeamLoss.mjs",
+        "tools/ship/bomberBeamSize.mjs",
+        "tools/ship/bomberBeamSlow.mjs",
+        "tools/ship/bomberBeamSpheres.mjs",
+        "tools/ship/bomberBeamSplit.mjs",
+        "tools/ship/bomberBeamTrigger.mjs",
+        "tools/ship/bomberBigTrainers.mjs",
+        "tools/ship/bomberDefaultBeam.mjs",
+        "tools/ship/bomberDefaultCollisions.mjs",
+        "tools/ship/bomberDefaultGreen.mjs",
+        "tools/ship/bomberDefaultScale.mjs",
+        "tools/ship/bomberFloorCheck.mjs",
+        "tools/ship/bomberGpuFair.mjs",
+        "tools/ship/bomberKeepApart.mjs",
+        "tools/ship/bomberLevelBreakReach.mjs",
+        "tools/ship/bomberLineupBeam.mjs",
+        "tools/ship/bomberLineupNoslide.mjs",
+        "tools/ship/bomberLineupPath.mjs",
+        "tools/ship/bomberLineupReattack.mjs",
+        "tools/ship/bomberPageBeamfix.mjs",
+        "tools/ship/bomberPageConfirm.mjs",
+        "tools/ship/bomberPageGunners.mjs",
+        "tools/ship/bomberPageJet.mjs",
+        "tools/ship/bomberPagePair.mjs",
+        "tools/ship/bomberPageParts.mjs",
+        "tools/ship/bomberPageScales.mjs",
+        "tools/ship/bomberPageTrainers.mjs",
+        "tools/ship/bomberScale2Rams.mjs",
+        "tools/ship/bomberScale4High.mjs",
+        "tools/ship/bomberScale4HighFirst.mjs",
+        "tools/ship/bomberScale4LateBreak.mjs",
+        "tools/ship/bomberScale4Low.mjs",
+        "tools/ship/bomberScale4PassHeight.mjs",
+        "tools/ship/bomberScale4PitchGain2.mjs",
+        "tools/ship/bomberScale4Stern.mjs",
+        "tools/ship/bomberScale4SternLoss.mjs",
+        "tools/ship/bomberScale4SternNose.mjs",
+        "tools/ship/bomberSmallLead.mjs",
+        "tools/ship/bomberSpheresReach.mjs",
+        "tools/ship/bomberSternAimOld.mjs",
+        "tools/ship/bomberSternPitch.mjs",
+        "tools/ship/bomberSternScale2.mjs",
+        "tools/ship/bomberTrainer240.mjs",
+        "tools/ship/bomberTrainerChance.mjs",
+        "tools/ship/bomberTrainerHeadon.mjs",
+        "tools/ship/bomberTrainedGunners.mjs",   // 2026-12-22 -- the bomber line's trained-gunners round command (docs/BOMBER-TRAINED-GUNNERS.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberTrainedConfirm.mjs",   // 2026-12-23 -- the bomber line's trained-gunners confirmation command (docs/BOMBER-TRAINED-CONFIRM.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberOwnPilots.mjs",   // 2026-12-23 -- the bomber line's own-pilots round command (docs/BOMBER-OWN-PILOTS.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberFiveTrainers.mjs",   // 2026-12-23 -- the bomber line's five-trainers round command (docs/BOMBER-FIVE-TRAINERS.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberShipHands.mjs",   // 2026-12-23 -- the bomber line's battleship-hands round command (docs/BOMBER-SHIP-HANDS.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberApartPilots.mjs",   // 2026-12-23 -- the bomber line's keep-apart-pilots round command (docs/BOMBER-APART-PILOTS.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberTrainerSkills.mjs",   // 2026-12-23 -- the bomber line's trainer-pilot round command (docs/BOMBER-TRAINER-SKILLS.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberJetSkills.mjs",   // 2026-12-23 -- the bomber line's gunner-skill round command (docs/BOMBER-JET-SKILLS.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberJetsBeam.mjs",   // 2026-12-23 -- the bomber line's jets-from-the-beam round command (docs/BOMBER-JETS-BEAM.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberWatchConfirm.mjs",   // 2026-12-23 -- the bomber line's watch-confirmation round command (docs/BOMBER-WATCH-CONFIRM.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberJetsBehind.mjs",   // 2026-12-23 -- the bomber line's jets-from-behind round command (docs/BOMBER-JETS-BEHIND.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberPageFights.mjs",   // 2026-12-23 -- the bomber line's page-fights round command (docs/BOMBER-PAGE-FIGHTS.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberJetHeadonGuns.mjs",   // 2026-12-23 -- the bomber line's jets-head-on round command (docs/BOMBER-JET-HEADON-GUNS.md), the same class: run as its registration names, its exports for its own gate
     ]),
     // referenceKind-selfcheck: no resolved non-gate importer, held off the census by a MENTION somewhere.
     // 2026-12-18 (v4950) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 481 -> 422. 62 PAID DOWN, and their names are deleted from the set below so a re-arrival is a red and not a
@@ -454,7 +544,6 @@ export const RECORDED = Object.freeze({
         "fx/paintGenerators.mjs",
         "fx/paintTransforms.mjs",
         "fx/polyBrush.mjs",
-        "gfx/gpuTimer.mjs",
         "gfx/pipelineGaps.mjs",
         "lib/derivedCache.js",
         "math/solverFit.mjs",
@@ -487,7 +576,6 @@ export const RECORDED = Object.freeze({
         "physics/optics/beerLambert.js",
         "physics/ragdollFromSkeleton.mjs",
         "physics/render/btdfDomain.mjs",
-        "physics/render/conductorFresnel.mjs",
         "physics/render/dielectricWalk.mjs",
         "physics/render/samplerCheck.mjs",
         "physics/render/transmission.mjs",
@@ -730,7 +818,6 @@ export const RECORDED = Object.freeze({
         "tools/ship/wiringClaims.mjs",
         "tools/trainSubRobust.mjs",
         "tools/voxelToolSystem.js",
-        "ui/avatarExpression.js",
         "ui/gazeDwell.mjs",
         "ui/precisionProbe.mjs",
         "ui/radarManager.js",
@@ -876,6 +963,89 @@ export const RECORDED = Object.freeze({
         // I did not touch it and do not know which change gave it its readers (it has non-gate importers under ai-bridge/ and tools/ship/); the set follows the reading, as at v4950.
         "tools/ship/flyAvatarBake.mjs",
         "tools/ship/flyAvatarCost.mjs",
+        // 2026-12-23 (seven chat branches merged into the work branch) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 429 -> 466, 39 ARRIVED and 2 PAID DOWN. ARRIVED: the same commands and the fly day's fifteen sabotage sweeps, hand-run and named by the gates they sweep; engine/shader.js and vendor/hyparquet/src/node.js did not change, a merged file's text now has their file names in it.
+        // PAID DOWN: physics/render/conductorFresnel.mjs (the path tracer reads it) and gfx/gpuTimer.mjs. NOT wired. Recorded by me, not on Keith's direction.
+        "engine/shader.js",
+        "tools/flyDayBinocularSweep.mjs",
+        "tools/flyDayChaseRun.mjs",
+        "tools/flyDayChaseSweep.mjs",
+        "tools/flyDayCompassSweep.mjs",
+        "tools/flyDayCpuDaySweep.mjs",
+        "tools/flyDayCpuSweep.mjs",
+        "tools/flyDayDirectionFetch.mjs",
+        "tools/flyDayDirectionRun.mjs",
+        "tools/flyDayDirectionSweep.mjs",
+        "tools/flyDayEscapeSweep.mjs",
+        "tools/flyDayForageSweep.mjs",
+        "tools/flyDayStage10Agg.mjs",
+        // 2026-12-23, later (the avatars and stage 12b merged): 2 ARRIVED, a reader and a maker run by hand; ui/avatarExpression.js PAID DOWN, the avatars read it. Off the gate's own reading.
+        "tools/flyDayStage12aAgg.mjs",
+        "tools/flyDayStage12bAgg.mjs",
+        "tools/stickFigures.mjs",
+        "tools/flyDayStage12aJoAgg.mjs",
+        "tools/flyDayStage1bAgg.mjs",
+        "tools/flyDayStage4bAgg.mjs",
+        "tools/flyDayStage5Agg.mjs",
+        "tools/flyDayStage6Agg.mjs",
+        "tools/flyDayStage7Agg.mjs",
+        "tools/flyDayStage9Agg.mjs",
+        "tools/flyDayStealthSweep.mjs",
+        "tools/flyDaySongSweep.mjs",   // 2026-12-23, later: ARRIVED with stage 12b, the same kind as the line below
+        "tools/flyDaySweep.mjs",
+        "tools/flyDayWholeSweep.mjs",
+        "tools/flyEarSweep.mjs",
+        "tools/flyGfScaleAgg.mjs",
+        "tools/flyGfScaleSweep.mjs",
+        "tools/flyJoOutFetch.mjs",
+        "tools/flyJoOutSweep.mjs",
+        "tools/flyPlumeRun.mjs",
+        "tools/flyPlumeSweep.mjs",
+        "tools/ship/pinballXR.mjs",
+        "tools/ship/vpxLoopAA.mjs",
+        "tools/ship/vpxLoopBB.mjs",
+        "tools/ship/vpxLoopT.mjs",
+        "tools/ship/vpxLoopU.mjs",
+        "tools/ship/vpxLoopY.mjs",
+        "tools/ship/vpxLoopZ.mjs",
+        "vendor/hyparquet/src/node.js",
+        // 2026-12-22 -- ARRIVED over the bomber line's rounds since the v4951 ship took this line (verify runs this gate at a ship; the checks run between rounds left it out): twelve round commands, looked at one by one before they were recorded. Each is run as the
+        // command its registration names (docs/BOMBER-*.md), has flown its round once with its record committed and its RESULT written, refuses to fly again, and exports its rules for its own gate, the one file that
+        // imports it. Eleven are held by a later tool's header saying which fight it builds on, a mention and not a wire. The twelfth, tools/ship/bomberKeepApart.mjs, is named by NOTHING: the census matches a bare file
+        // name, and brain/bomberKeepApart.mjs, which the page imports, has the same one. Recorded by name, a rise said as one, the disposition v4943 and v4947 gave the same class.
+        "tools/ship/bomberBeamHeight.mjs",
+        "tools/ship/bomberBeamSize.mjs",
+        "tools/ship/bomberBeamSpheres.mjs",
+        "tools/ship/bomberBeamSplit.mjs",
+        "tools/ship/bomberDefaultBeam.mjs",
+        "tools/ship/bomberDefaultCollisions.mjs",
+        "tools/ship/bomberDefaultGreen.mjs",
+        "tools/ship/bomberKeepApart.mjs",
+        "tools/ship/bomberLineupNoslide.mjs",
+        "tools/ship/bomberPagePair.mjs",
+        "tools/ship/bomberScale4High.mjs",
+        "tools/ship/bomberSternAimOld.mjs",
+        // 2026-12-22 -- ARRIVED when cliArgs-selfcheck began to drive them (a mistyped option is refused now, and that gate's list names each command it runs): seven more of the bomber line's round commands, all of them in
+        // orphanUtils above already with what they are. A gate's list is a mention and not a wire. Recorded by name, a rise said as one.
+        "tools/ship/bomberAimGunners.mjs",
+        "tools/ship/bomberBigTrainers.mjs",
+        "tools/ship/bomberGpuFair.mjs",
+        "tools/ship/bomberSmallLead.mjs",
+        "tools/ship/bomberTrainer240.mjs",
+        "tools/ship/bomberTrainerChance.mjs",
+        "tools/ship/bomberTrainerHeadon.mjs",
+        "tools/ship/bomberTrainedGunners.mjs",   // 2026-12-22 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
+        "tools/ship/bomberTrainedConfirm.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
+        "tools/ship/bomberOwnPilots.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        "tools/ship/bomberFiveTrainers.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        "tools/ship/bomberShipHands.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        "tools/ship/bomberApartPilots.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        "tools/ship/bomberTrainerSkills.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        "tools/ship/bomberJetSkills.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        "tools/ship/bomberJetsBeam.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        "tools/ship/bomberWatchConfirm.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        "tools/ship/bomberJetsBehind.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        "tools/ship/bomberPageFights.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        "tools/ship/bomberJetHeadonGuns.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
     ]),
     // referenceKind-selfcheck: the subset of proseRescued whose rescuers include tools/ship/gateSweep.mjs --
     // the sweep closing the ship ritual REQUIRES every gate-adding round to write.
@@ -889,7 +1059,6 @@ export const RECORDED = Object.freeze({
         "gfx/pipelineGaps.mjs",
         "math/solverFit.mjs",
         "mesh/carve.mjs",
-        "physics/render/conductorFresnel.mjs",
         "physics/render/transmission.mjs",
         "physics/render/wgslArc.mjs",
         "render/dilate.mjs",

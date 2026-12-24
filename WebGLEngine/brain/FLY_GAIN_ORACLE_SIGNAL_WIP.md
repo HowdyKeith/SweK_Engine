@@ -121,3 +121,7 @@ its room. **Read after seeing the numbers, and not tested:**
 * Section 6 names what was not asked: other numbers (the clock, the scene, the compass error the fly cannot see), and rules
   on two numbers. If the oracle's choice is to be found, it is there or nowhere these flies can reach.
 Of these flies in this scene; nothing here is of the animal.
+
+**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).** R1 and R2 are over all lives and stand. The
+described halves are cut on BEFORE and hold a difference from BEFORE, so "helps the poorly homed half and costs the well homed" is
+mostly the cut's and should not be read as a finding about those lives. The words above stay as they were read.

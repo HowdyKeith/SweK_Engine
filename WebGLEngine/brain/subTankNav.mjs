@@ -11,7 +11,7 @@ import * as N from "./subFieldNav.mjs";
 import * as H from "./subHardNav.mjs";
 import * as A from "./subAvoidNav.mjs";
 import * as S from "../physics/mechanics/subModel6dof.mjs";
-import { GOAL_FLOOR, blockedByFloor } from "./subTankRidge.mjs";
+import { GOAL_FLOOR, blockedByFloor, clearOfRidge, roomFor, shallows } from "./subTankRidge.mjs";
 
 export const TANK_LENGTH = 500, TANK_WIDTH = 300, TANK_GRID = Object.freeze({ x0: 0, y0: 0, w: 100, h: 60 });
 export const TANK_ARMS = Object.freeze(["straight", "any", "any+replan", "any+predict"]), DEFAULT_ARM = "any+predict";
@@ -94,13 +94,15 @@ export const sceneNow = (scene, t) => scene.obstacles.map((o) => { const [x, y] 
  * A navigator for ONE sub in a scene. `step(state, t, dt)` -- the sub's state, the tank's clock and the tick -- keeps the counters, draws a goal when there is none or it has been reached, (re)plans when the arm says, and returns the target
  * { depth, heading, speed } for the sub's own pilot. `snapshot()` is { arm, goal { x, y, depth }, arrivals, hits, replans, noRoute, margin (the plan's), travel (metres on the plane), contact, turnAway, fires, turns, stuck, t (the tank time of the last step, null before one) }; `invalidate()` drops the plan (a sub put back after a loss).
  * `floor` (FOLLOW-UP 46, brain/subTankRidge.mjs): (x, y) -> depth; a goal is then drawn at least GOAL_FLOOR m above it. `iceLook` (metres, with a floor): a berg or ship the floor will not let the vessel pass under is planned round. Neither given: as before.
+ * `crossing` (FOLLOW-UP 47, with a floor): no goal is drawn near what is too shallow for it. `round` (with a floor): the plan goes round what is too shallow for the goal's depth; with no route round it is made without (snapshot's `overs` counts those).
  * `turnAway` (FOLLOW-UP 19): the plan's heading through the turn-away rule (see TANK_REGION above); fires / turns / stuck count its ticks (all 0 when it is off).
  */
-export function createNavigator(scene, { arm = DEFAULT_ARM, seed = 1, turnAway = false, floor = null, iceLook = null } = {}) {
+export function createNavigator(scene, { arm = DEFAULT_ARM, seed = 1, turnAway = false, floor = null, iceLook = null, crossing = false, round = false } = {}) {
     if (!TANK_ARMS.includes(arm)) throw new Error(`subTankNav.createNavigator: unknown arm "${arm}" (${TANK_ARMS.join(", ")})`);
     const rng = mulberry(((seed >>> 0) + 977) >>> 0), u = (lo, hi) => lo + (hi - lo) * rng(), spec = H.ARM_SPEC[arm], mode = spec.replan === "predict" ? "predict" : "now";
     let goal = null, field = null, planT = -Infinity, lastT = null, clearFor = 0, last = null, arrivals = 0, hits = 0, replans = 0, noRoute = false, margin = null, travel = 0, contact = false;
-    let others = [], avoid = true, subHits = 0, subContact = false, subClearFor = 0, fires = 0, turns = 0, stuck = 0;
+    let others = [], avoid = true, subHits = 0, subContact = false, subClearFor = 0, fires = 0, turns = 0, stuck = 0, overs = 0;
+    const shoals = floor && (crossing || round) ? shallows(floor, scene) : null;
     const clearOf = (o, g) => (o.lane ? N.segmentDistance(g.x, g.y, ...laneSegment(o)) : Math.hypot(g.x - o.x, g.y - o.y)) >= o.r + GOAL_CLEAR;
     const known = (t) => (floor && iceLook !== null ? scene.obstacles.map((o) => (blockedByFloor(floor, o, sceneAt(o, t), iceLook) ? { ...o, keel: Infinity } : o)) : scene.obstacles);   // what the plan is told of the sea at t
     const routeFrom = (g, state, t) => {
@@ -111,7 +113,7 @@ export function createNavigator(scene, { arm = DEFAULT_ARM, seed = 1, turnAway =
         let pick = null;
         for (let i = 0; i < GOAL_TRIES; i++) {
             const g = { x: u(GOAL_MARGIN, scene.length - GOAL_MARGIN), y: u(GOAL_MARGIN, scene.width - GOAL_MARGIN), depth: u(DEPTH_MIN + GOAL_DEPTH_INSET, DEPTH_MAX - GOAL_DEPTH_INSET) };
-            if (Math.hypot(g.x - state.pos[0], g.y - state.pos[1]) < GOAL_MIN_DIST || (floor && floor(g.x, g.y) - g.depth < GOAL_FLOOR) || !scene.obstacles.every((o) => clearOf(o, g))) continue;
+            if (Math.hypot(g.x - state.pos[0], g.y - state.pos[1]) < GOAL_MIN_DIST || (floor && floor(g.x, g.y) - g.depth < GOAL_FLOOR) || !scene.obstacles.every((o) => clearOf(o, g)) || (crossing && shoals && !clearOfRidge(shoals(roomFor(g)), g))) continue;
             pick = g;
             if (arm === "straight" || routeFrom(g, state, t)) break;
         }
@@ -120,9 +122,11 @@ export function createNavigator(scene, { arm = DEFAULT_ARM, seed = 1, turnAway =
     }
     function plan(state, t) {
         const at = { x: state.pos[0], y: state.pos[1] };
-        field = H.buildLadderField(H.planShapes({ obstacles: [...known(t), ...(avoid ? fleetObstacles(others, t) : [])], minDepth: Math.min(-state.pos[2], goal.depth) }, t, { mode, at: fleetAt }), goal, at, { own: at, grid: TANK_GRID });
+        const sea = H.planShapes({ obstacles: [...known(t), ...(avoid ? fleetObstacles(others, t) : [])], minDepth: Math.min(-state.pos[2], goal.depth) }, t, { mode, at: fleetAt });
+        const make = (shapes) => { field = H.buildLadderField(shapes, goal, at, { own: at, grid: TANK_GRID }); const c = N.cellOf(field, at.x, at.y); noRoute = !(c && field.dist[c.i] < N.BIG); };
+        make(round && shoals ? [...sea, ...shoals(roomFor(goal))] : sea);
+        if (noRoute && round && shoals) { make(sea); overs++; }   // round if it can, over if it must
         planT = t; replans++; margin = field.margin;
-        const c = N.cellOf(field, at.x, at.y); noRoute = !(c && field.dist[c.i] < N.BIG);
     }
     return {
         arm,
@@ -148,6 +152,6 @@ export function createNavigator(scene, { arm = DEFAULT_ARM, seed = 1, turnAway =
         },
         /** 2026-11-19 (brain/SUB_STATIONS_WIP.md round 5): the planned route's length from (x, y) to the goal -- the field's distance at that cell -- or null with no plan, or no route from there. Reads; changes nothing. */
         routeLength(x, y) { if (!field) return null; const c = N.cellOf(field, x, y); return c && field.dist[c.i] < N.BIG ? field.dist[c.i] : null; },
-        snapshot() { return { arm, goal: goal ? { ...goal } : null, arrivals, hits, replans, noRoute, margin, travel, contact, subHits, subContact, turnAway, fires, turns, stuck, t: lastT }; },
+        snapshot() { return { arm, goal: goal ? { ...goal } : null, arrivals, hits, replans, noRoute, margin, travel, contact, subHits, subContact, turnAway, fires, turns, stuck, overs, t: lastT }; },
     };
 }

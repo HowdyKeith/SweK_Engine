@@ -1,0 +1,40 @@
+{
+ "round": "fly-day-stage7",
+ "section": 15,
+ "what": "the fetch of vendor/male-cns/lc4-direction-circuit.json (15.2)",
+ "when": "2026-12-22T17:18:23.408Z",
+ "tables": {
+  "annotations": {
+   "file": "body-annotations-male-cns-v1.0-minconf-0.5.feather",
+   "bytes": 14483314,
+   "sha256": "2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2"
+  },
+  "weights": {
+   "file": "connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather",
+   "bytes": 502169298,
+   "sha256": "5c536423a62a688e59e7b441f9c04d6272c9a1f017e35814cf561f8c275d9e9e"
+  }
+ },
+ "url": "https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/",
+ "extracts": [
+  {
+   "sha256": "f26488eb48bf0aeee26282870113209f5f011076c10c9db516c94346616aa59b",
+   "canonical": "220066b201927790d6685a984eb88a8e104d439a8f9579b7660234ea383c94c1",
+   "seconds": 4.77,
+   "printed": "[maleCnsFlatExtract] /tmp/claude-0/s/819397319243/scratchpad/s7tables/extract-1.json: 134 neurons (LC4 126, DNp01 2, DNp02 2, DNp04 2, DNp11 2), 5938 edges among them, of 25568639 rows read"
+  },
+  {
+   "sha256": "af2ae47a1d7d51e72769e5ae54d5bbac6e5791684200a9e285938e2d77ff2370",
+   "canonical": "220066b201927790d6685a984eb88a8e104d439a8f9579b7660234ea383c94c1",
+   "seconds": 5.295,
+   "printed": "[maleCnsFlatExtract] /tmp/claude-0/s/819397319243/scratchpad/s7tables/extract-2.json: 134 neurons (LC4 126, DNp01 2, DNp02 2, DNp04 2, DNp11 2), 5938 edges among them, of 25568639 rows read"
+  }
+ ],
+ "circuit": {
+  "path": "vendor/male-cns/lc4-direction-circuit.json",
+  "sha256": "f26488eb48bf0aeee26282870113209f5f011076c10c9db516c94346616aa59b"
+ },
+ "command": "python -I tools/maleCnsFlatExtract.py --annotations <tables>/body-annotations-male-cns-v1.0-minconf-0.5.feather --weights <tables>/connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather --types LC4,DNp01,DNp02,DNp04,DNp11 --name escape direction: LC4 onto the Giant Fiber (DNp01), DNp02, DNp04 and DNp11 (fly day stage 7) --out <out>",
+ "python": "Python 3.13.18",
+ "pyarrow": "27.0.0"
+}

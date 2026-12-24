@@ -11,6 +11,7 @@
 
 export function makeKitScatter({ router, assetLoader, heightAt }) {
     let _ids = [];
+    const _planted = new Set();   // the ones set on the ground; a caller that gives a height or an offset wants them in the air
     const _bare = (n) => String(n || "").replace(/\.(glb|gltf|vrm|fbx|obj)$/i, "");
 
     async function _models(folder) {
@@ -45,13 +46,13 @@ export function makeKitScatter({ router, assetLoader, heightAt }) {
             const yaw = (o.yaw == null || o.yaw === "random") ? Math.random() * Math.PI * 2 : o.yaw;
             try {
                 const res = router.exec({ type: "entity:spawnMesh", assetId: pick(), kind: "kit_" + (folder || "misc"), x, y, z, scaleX: scale, scaleY: scale, scaleZ: scale });
-                if (res && res.id != null) { _ids.push(res.id); placed++; try { router.exec({ type: "entity:move", id: res.id, x, y, z, yaw }); } catch {} }
+                if (res && res.id != null) { _ids.push(res.id); if (o.y == null && !yOff) _planted.add(res.id); placed++; try { router.exec({ type: "entity:move", id: res.id, x, y, z, yaw }); } catch {} }
             } catch {}
         }
         console.log(`[kitScatter] placed ${placed} from "${folder}" ${usable.length ? "(" + usable.length + " model(s))" : "as PLACEHOLDERS \u2014 import the kit, then re-run"}.`);
         return { ok: true, placed, folder, models: usable.length };
     }
 
-    function clear() { for (const id of _ids) { try { router.exec({ type: "entity:despawn", id }); } catch {} } const n = _ids.length; _ids = []; return n; }
-    return { scatter, clear, get count() { return _ids.length; }, _models };
+    function clear() { for (const id of _ids) { try { router.exec({ type: "entity:despawn", id }); } catch {} } const n = _ids.length; _ids = []; _planted.clear(); return n; }
+    return { scatter, clear, isPlanted: (id) => _planted.has(id), get count() { return _ids.length; }, _models };
 }

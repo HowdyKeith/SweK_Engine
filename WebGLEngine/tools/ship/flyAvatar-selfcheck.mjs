@@ -649,8 +649,9 @@ sec("8. QH2 AND QH5: THE FILES THIS ROUND MUST NOT EDIT, AND THE SHAPE OF THE NE
 // ============================================================================================================================================
 sec("9. QC1 (a hard row): THE ENTRY IN THE SWITCH; THE WORDS; THE PAGE'S SHAPE (QH5)");
 {
-    const ids = MODES.map((m) => m.id), i = ids.indexOf("fly"), m = MODES[i] || {};
-    ok("!! QC1 (a hard row): ui/avatarSwitch.js has a `fly` mode after `heerich` and before `stage3d`, once, among fifteen", i > 0 && ids[i - 1] === "heerich" && ids[i + 1] === "stage3d" && ids.filter((x) => x === "fly").length === 1 && MODES.length === 15, ids.join(","));
+    // The row is about the fifteen of Round Q. Four more came from other branches since (merged 2026-12-23) and are named here, so that the line itself does not move.
+    const LATER = ["visi", "stickman", "person", "duet"], ids = MODES.map((m) => m.id).filter((x) => !LATER.includes(x)), i = ids.indexOf("fly"), m = MODES.find((x) => x.id === "fly") || {};
+    ok("!! QC1 (a hard row): ui/avatarSwitch.js has a `fly` mode after `heerich` and before `stage3d`, once, among fifteen", i > 0 && ids[i - 1] === "heerich" && ids[i + 1] === "stage3d" && ids.filter((x) => x === "fly").length === 1 && ids.length === 15 && MODES.length === 15 + LATER.length, ids.join(","));
     ok("!! QC1: it is a frame whose src is /fly-avatar.html?embed=1 and it carries no `heavy`, no `needs` and no `needsWebGPU` (a cheap surface that needs no file and no GPU)", m.kind === "frame" && m.src === "/fly-avatar.html?embed=1" && !("heavy" in m) && !("needs" in m) && !("needsWebGPU" in m) && !("frameFromBox" in m) && typeof m.label === "string" && m.label.length > 0 && typeof m.title === "string" && /fly/i.test(m.title), JSON.stringify(Object.keys(m)));
     for (const g of ["ui/avatarSwitch-selfcheck.mjs", "ui/avatarSwitch-embed-selfcheck.mjs"]) {
         const r = spawnSync(process.execPath, [path.join(ENG, g)], { cwd: ENG, encoding: "utf8", timeout: 120000 });

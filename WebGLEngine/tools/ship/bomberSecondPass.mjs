@@ -28,7 +28,7 @@ export const silentArm = (arm) => arm.startsWith("silent+");
 
 /** The arena for an arm: build()'s default head-on fight, changed only in its length and, for a silent arm, in the bomber's seats never firing. */
 export function armArena(seed, arm, seconds = secondsOf(arm)) {
-    const b = BF.build(seed, "head-on", { fighterClass: "trainer", scale: 2, gunners: "regular", seconds });
+    const b = BF.build(seed, "head-on", { bomberRadiusScale: null, fighterClass: "trainer", scale: 2, gunners: "regular", seconds });
     if (b.partsTrigger !== true) throw new Error("bomberSecondPass: the registered fight flies the parts trigger, the default");
     if (silentArm(arm)) for (const st of b.arena.crafts[0].seats) { const d = st.decide; st.decide = (...a) => ({ ...d(...a), fire: false }); st.silenced = true; }
     return b;

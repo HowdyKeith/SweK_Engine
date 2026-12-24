@@ -105,7 +105,8 @@ console.log("\n6. M2 and M3: how much it changes");
 console.log("\n7. the device, and the page");
 {
     const dull = { ...BALL, hit: "microfacet", roughness: 0.3 }, packed = (m) => R.pipelineUniforms([{ ...R.sbtRecord(dull), ...m }], { spp: 1, view: { w: 4, h: 4, eye: [0, 0, 4], look: [0, 0, 0], up: [0, 1, 0], fovDeg: 40 }, eps: R.EPS, seed: 1, microfacet: "bsdf" });
-    ok("a coloured metal is refused by name on the GPU pipeline, where the record is made and where it is packed; a plain one is packed", [GOLD, { F0: 0.5 }, { F0: 0.5, tint82: 1 }].every((m) => threw(() => R.sbtRecord({ ...dull, ...m }), /not on the device/) && threw(() => packed(m), /not on the device/)) && packed({}).length > 0);
+    ok("the GPU pipeline draws a coloured metal since part 3 (metalDevice-selfcheck), and only when asked: without `metals: true` it is refused by name where it is packed; a plain one is packed", [GOLD, { F0: 0.5 }, { F0: 0.5, tint82: 1 }].every((m) => R.sbtRecord({ ...dull, ...m }).roughness === 0.3 && threw(() => packed(m), /needs `metals: true`/)) && packed({}).length > 0);
+    ok("  ...and on a record that is not a rough one it is refused where the record is made", [GOLD, { F0: 0.5 }].every((m) => threw(() => R.sbtRecord({ ...BALL, hit: "lambertian", ...m }), /belong to a microfacet/)));
     const page = fs.readFileSync(path.join(HERE, "../../path-tracer.html"), "utf8");
     ok("path-tracer.html offers the four metals in three forms, by the names the module has, with a lamp", Object.keys(C.METALS).every((m) => page.includes(`<option value="${m}">`)) && ["exact", "schlick", "flat"].every((f) => page.includes(`<option value="${f}">`)) && /metalMaterial\(kind, \$\("cform"\)\.value\)/.test(page) && /id="clamp"/.test(page));
 }

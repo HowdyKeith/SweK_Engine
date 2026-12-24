@@ -12,6 +12,9 @@
 // /inference/anthropic), no key needed from this computer. It serves ANY model it has downloaded, under the id GET /inference/v1/models lists, so it brings an
 // address but no model name: the user's own model choice is sent. The client appends /v1/*, so the address here ends at /inference. Read from its docs
 // (docs.magnitude.dev, api/overview and api/endpoints) on 2026-12-16; its CLI installs through ai-bridge/autoInstall.js ("magnitude"). Nothing of it is vendored.
+// dory (2026-12-23): NVIDIA's Nemotron-Labs Dory 2.0 4B (text only, OpenMDW 1.1) behind llama-server. No llama.cpp release knows its architecture yet, so tools/dory-serve.sh
+// builds the branch NVIDIA's model card pins, downloads the model and starts it on :8081 (8080 is openset-llm's and the plain llama-server's) -- on Linux, or on Windows through
+// WSL2 with "Root Utils/START_DORY.bat". Dory THINKS BEFORE IT ANSWERS unless the request says not to, and the engine shows only the answer: see requestExtras.
 // Pure: no DOM, no fetch, no storage.
 "use strict";
 
@@ -24,6 +27,8 @@ export const LLM_BACKENDS = Object.freeze([
         hint: "OpenAI-compatible /v1/* on the same address (LlamaStash, LM Studio, raw llama-server)." }),
     Object.freeze({ id: "openset-llm", label: "openset-llm", dialect: "openai", url: "http://127.0.0.1:8080", model: "openset-llm",
         hint: "opensetlabs/openset-llm: OpenAI-compatible /v1/* on :8080, one model (Ternary Bonsai 27B). Start it with ./serve (Linux or WSL2)." }),
+    Object.freeze({ id: "dory", label: "Dory", dialect: "openai", url: "http://127.0.0.1:8081", model: "dory", thinks: true,
+        hint: "NVIDIA Dory 2.0 4B: OpenAI-compatible /v1/* on :8081, one model. Good at captions and levels, poor at 3D objects. Start it with Root Utils\\START_DORY.bat (Windows, through WSL2) or tools/dory-serve.sh (Linux)." }),
     Object.freeze({ id: "magnitude", label: "Magnitude", dialect: "openai", url: "http://127.0.0.1:10100/inference", model: null,
         hint: "magnitudedev/magnitude: OpenAI-compatible on :10100/inference/v1, any model it has downloaded (pick it by its id). Start the app or `magnitude serve`." }),
 ]);
@@ -55,5 +60,27 @@ export function currentBackendId({ dialect, backendModel, baseUrl } = {}) {
     return dialect === "openai" ? "llamastash" : "ollama";
 }
 
+/**
+ * The most tokens a backend may think before it has to answer. Measured on the real Dory, 2026-12-23: without it, still counting a one-line caption's letters after 1500; and on four
+ * processor cores shared with the engine page it writes 1.6 a second, so 1024 would outlast the client's ten minutes (DEFAULT_TIMEOUT_MS). 512 does not.
+ */
+export const THINK_LIMIT = 512;
+
 /** The model name a request sends: the backend's fixed model when it has one (a one-model server), else the caller's choice, else the client's. */
 export function requestModel(backendModel, optsModel, clientModel) { return backendModel || optsModel || clientModel; }
+
+/**
+ * What a request to backend `id` carries beyond its model, messages and temperature: nothing, except for a backend that thinks (Dory). There `think` decides whether it does, and
+ * the caller's own limits (num_predict, stop) go along. The server applies them to the thinking too (a 30-token caption came back empty, measured on llama-server), so with thinking on
+ * the length grows by THINK_LIMIT, which is all the thinking gets, and the stops stay behind. A code fence is never sent as a stop: a reply that opens with one would end there, and
+ * generateOBJ strips fences itself.
+ */
+export function requestExtras(id, { think = false, num_predict, stop } = {}) {
+    if (!backendById(id)?.thinks) return {};
+    const extras = { chat_template_kwargs: { enable_thinking: !!think } };
+    if (think) extras.reasoning_budget_tokens = THINK_LIMIT;
+    if (Number.isFinite(num_predict)) extras.max_tokens = num_predict + (think ? THINK_LIMIT : 0);
+    const stops = think ? [] : (stop || []).filter((s) => s !== "```");
+    if (stops.length) extras.stop = stops;
+    return extras;
+}

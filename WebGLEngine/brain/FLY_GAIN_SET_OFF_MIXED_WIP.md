@@ -71,3 +71,8 @@ this scene. Nothing here is of the animal.
 registered, its code waiting only for this file's pin) is next; and `fly-gain-after-vs-corr-power`: S1 has now been CANNOT on
 four sets with AFTER's mean above CORR's on three, so a round sized to tell a difference of about 0.006 (the four sets' mean)
 would be the one to say whether AFTER is the better of the two or the same.
+
+**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).** S1 and S2 are over all lives and stand. The
+described halves are cut on OWN. Cut on the mean of the two homes, BEFORE costs both halves (K1 LOW -0.019 HIGH -0.010, K2 -0.020
+and -0.016), and the full correction and AFTER harm neither. So the cost laid before the turn is not a cost on the homed lives,
+and the gain on the others is not made in both parts: it is made after the turn. The words above stay as they were read.

@@ -938,6 +938,11 @@ export class GLBParser {
                 if (_morph) {
                     _morph.vertexOffset = (_mStart != null) ? _mStart : 0;
                     _morph.placed = (_mStart != null);
+                    // 2026-12-23 -- EVERY PART OF THE MESH, NOT THE FIRST. glTF gives all of a mesh's primitives the same targets, and
+                    // RobotExpressive's head is three: the first two carry all-zero deltas and the eyes that move are the third. Reading
+                    // one primitive meant no expression ever showed on that robot. The block now runs from the mesh's first part to its
+                    // last, zero wherever a vertex is not that mesh's.
+                    if (_morph.placed) this._joinMorphParts(json, bin, _morph, [].concat(skinnedPrims || [], unskinnedPrims || []).filter((e) => e && e.meshIdx === mMeshIdx && e.prim !== mp && e.prim.targets && e.prim.targets.length === _morph.count));
                     console.log(`[GLBParser] morph targets: ${_morph.count} (${_morph.names.slice(0, 6).join(", ")}${_morph.count > 6 ? ", ..." : ""}) on ${_morph.vertexCount} verts @ vertex ${_morph.vertexOffset}${_morph.placed ? "" : " (offset NOT resolved -- single-primitive assumption)"}`);
                 }
             }
@@ -1208,6 +1213,25 @@ export class GLBParser {
 
     // Read a glTF accessor into a typed array. Handles both tightly-packed
     // and interleaved bufferViews via byteStride.
+    /** Widen a morph block, in place, to cover the same mesh's other primitives. */
+    static _joinMorphParts(json, bin, morph, others) {
+        const parts = [{ start: morph.vertexOffset, targets: morph.targets, n: morph.vertexCount }];
+        for (const e of others) {
+            const start = this._lastPrimVertexStart.get(e.prim), m = start == null ? null : this._readMorphTargets(json, bin, e.prim, null);
+            if (m) parts.push({ start, targets: m.targets, n: m.vertexCount });
+        }
+        if (parts.length < 2) return;
+        const from = Math.min(...parts.map((p) => p.start)), count = Math.max(...parts.map((p) => p.start + p.n)) - from;
+        const join = (t, key) => {
+            if (!parts.some((p) => p.targets[t] && p.targets[t][key])) return null;
+            const out = new Float32Array(count * 3);
+            for (const p of parts) if (p.targets[t] && p.targets[t][key]) out.set(p.targets[t][key], (p.start - from) * 3);
+            return out;
+        };
+        morph.targets = morph.targets.map((_, t) => { const positions = join(t, "positions"); return positions ? { positions, normals: join(t, "normals") } : null; });
+        morph.vertexOffset = from; morph.vertexCount = count;
+    }
+
     // v1391 — morph-target (blendshape) reader. Additive: reads a primitive's
     // targets[] (POSITION + optional NORMAL deltas) and the owning mesh's
     // extras.targetNames + default weights. Does NOT touch the position/skin

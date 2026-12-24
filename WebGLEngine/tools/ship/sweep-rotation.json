@@ -10661,6 +10661,88 @@
    "code": 0,
    "priorMs": 20014,
    "at": "2026-09-09T17:59:42.840Z"
+  },
+  {
+   "gate": "tools/ship/fingerLayer-selfcheck.mjs",
+   "ms": 23231,
+   "code": 0,
+   "at": "2026-12-22T23:47:38.392Z"
+  },
+  {
+   "gate": "tools/ship/fingerspell-selfcheck.mjs",
+   "ms": 13240,
+   "code": 0,
+   "priorMs": 12102,
+   "at": "2026-12-23T03:24:52.619Z"
+  },
+  {
+   "gate": "tools/ship/flyEscapeLateJump-selfcheck.mjs",
+   "ms": 37991,
+   "code": 0,
+   "priorMs": 6667,
+   "at": "2026-12-23T12:42:19.041Z"
+  },
+  {
+   "gate": "tools/ship/flyGainEvenCut-selfcheck.mjs",
+   "ms": 69894,
+   "code": 0,
+   "priorMs": 76831,
+   "at": "2026-12-23T12:43:29.110Z"
+  },
+  {
+   "gate": "tools/ship/handGrab-selfcheck.mjs",
+   "ms": 13078,
+   "code": 0,
+   "at": "2026-12-23T03:24:34.579Z"
+  },
+  {
+   "gate": "tools/ship/handPose-selfcheck.mjs",
+   "ms": 24851,
+   "code": 0,
+   "priorMs": 19120,
+   "at": "2026-12-23T03:24:04.160Z"
+  },
+  {
+   "gate": "tools/ship/letterReader-selfcheck.mjs",
+   "ms": 16846,
+   "code": 0,
+   "at": "2026-12-23T03:24:21.262Z"
+  },
+  {
+   "gate": "tools/ship/aiFeeling-selfcheck.mjs",
+   "ms": 2720,
+   "code": 0,
+   "at": "2026-12-23T17:48:28.899Z"
+  },
+  {
+   "gate": "tools/ship/visiAvatar-selfcheck.mjs",
+   "ms": 3636,
+   "code": 0,
+   "at": "2026-12-23T17:17:55.029Z"
+  },
+  {
+   "gate": "tools/ship/avatarBodies-selfcheck.mjs",
+   "ms": 6770,
+   "code": 0,
+   "at": "2026-12-23T21:52:58.670Z"
+  },
+  {
+   "gate": "tools/ship/avatarDuet-selfcheck.mjs",
+   "ms": 9488,
+   "code": 0,
+   "at": "2026-12-23T22:29:21.280Z"
+  },
+  {
+   "gate": "tools/ship/avatarVoice-selfcheck.mjs",
+   "ms": 6602,
+   "code": 0,
+   "at": "2026-12-23T22:29:11.614Z"
+  },
+  {
+   "gate": "tools/ship/humanoidRig-selfcheck.mjs",
+   "ms": 17799,
+   "code": 0,
+   "at": "2026-12-23T22:29:39.249Z"
   }
  ]
 }

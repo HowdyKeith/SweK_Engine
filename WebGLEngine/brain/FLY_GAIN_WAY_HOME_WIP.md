@@ -96,3 +96,9 @@ described, and the closest tick is not tested (the gate's W8 finding).
 ahead on the lives the own tally homes poorly and behind on those it homes well, on both sets. **What it does not mean**: it
 does not say why the corrected fly sets off better on the LOW lives with the same mean |aim| at the turn (the homed-cost
 round), nor why it gives some of the lead back. Nothing here is of the animal.
+
+**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).** The halves here are cut on OWN, and E100
+and the gain are both differences from OWN; splitting the flies does not remove it. Cut on the mean of the two homes, the flies
+split as here, E100 is +0.032 on LOW and -0.006 on HIGH (G7), -0.024 and +0.000 (G8). So THE GAIN AND THE COST ARE BOTH MADE IN
+THE FIRST 100 TICKS HOME rests on the cut, and there is no cost left to place. Over all lives E100 is not told from zero on either
+set (t 1.01, -0.74), while the gain at the end of the life is (t 5.92, 3.98). The words above stay as they were read.

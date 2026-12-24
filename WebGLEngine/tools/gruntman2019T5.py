@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# WebGLEngine/tools/gruntman2019T5.py -- UNNUMBERED (the version is chosen at ship time), NOT GATED (it reads recordings this tree does not carry; brain/lplc2Onset-selfcheck.mjs pins the file it wrote)
+# WebGLEngine/tools/gruntman2019T5.py -- UNNUMBERED (the version is chosen at ship time), NOT GATED (it reads recordings this tree does not carry; brain/lplc2FlashOnset-selfcheck.mjs pins the file it wrote)
 #
 # HOW LARGE THE FLY'S T5 RESPONSE TO A FLASH IS BESIDE ITS RESPONSE TO MOTION (brain/FLY_LPLC2_ONSET_2026-12-22.md, registered before this was written and before any value was read).
 # Gruntman, Romani and Reiser 2019, "The computation of directional selectivity in the Drosophila OFF motion pathway", eLife 8:e50706, doi 10.7554/eLife.50706. The recordings: "Figure 4 data and code",
