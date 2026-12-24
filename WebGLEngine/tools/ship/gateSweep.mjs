@@ -17790,6 +17790,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the gates two branches brought without a closing (the avatars that answer the AI, their mouths and moves, and the fly day's song), each run once on the merged tree, exit 0 and no red row. Sabotaged by the chats that wrote them, not swept again here.",
     }),
+    since691: Object.freeze({
+        at: "the fly avatar's second paint probe, 2026-12-24", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyAvatarPaintLong-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 1 gate the second paint probe added (headless Chromium: the real avatar page watched for 40 s in each of two separate browser launches, instrumented by wrapping the browser's own functions, per 5 s window, with a same-job hot-loop reference in a bare page and in node), run ALONE and serially on 2026-12-24 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (exit 0, 84043 ms, not over its cap; it asks for no GPU, so the rig run is the same gate with the same command and reads the other machine). Sabotage-swept in its own header by sixteen hand runs (fourteen mutations of the gate, two of the page itself, restored by md5), every one red by name on its first pass, none 0 red. Two of its rows were wrong on the first two reads here and were mended by the gate's own reading, not by sabotage (the page does not rest for 40 s; its own code starts an automatic replay after about 20 s). Its registered readings (LA2, LB1 to LB3, LC1, LC2, LD2) are printed and scored on the rig, and never turn it red. Recorded by me, not on Keith's direction.",
+    }),
     since690: Object.freeze({
         at: "the ship's last merge: the bomber line, two avatars, the plants, and rounds 2 to 4, 2026-12-24", swept: 97, green: 97, red: 0,
         added: Object.freeze([
