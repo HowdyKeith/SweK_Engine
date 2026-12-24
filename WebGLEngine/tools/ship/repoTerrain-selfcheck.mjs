@@ -155,10 +155,19 @@ const fieldMs = Date.now() - t1;
     if (star) {
         const share = star.lines / scan.lines, cellShare = star.cells / (field.grid * field.grid);
         // Its footprint is its true share of the tree, scaled by the treemap's inset (the margin is unlaid).
-        const laid = (1 - 2 * field.stats.margin) ** 2;
-        ok("!! ...covering its TRUE share of the ground (within 20% of lines-share x laid area; v4898 RE-READ 15% -> 20%: the lake is now 3.7% of the lines and 3.33% of the cells, 17% over its share, because a lake's edge cells are counted whole and the edge is a larger part of a smaller lake -- the tree grew by the merged branches and the catalogue's share fell)",
-            Math.abs(cellShare / (share * laid) - 1) < 0.20,
-            (share * 100).toFixed(1) + "% of lines -> " + (cellShare * 100).toFixed(1) + "% of cells (laid area " + (laid * 100).toFixed(0) + "%)");
+        const m = field.stats.margin, laid = (1 - 2 * m) ** 2;
+        // 2026-12-24 (v4952) -- THE TOLERANCE IS GONE, NOT WIDENED. One row compared CELLS with the share, within 15% until v4898 and 20% after it, and went red again at 22%: whole cells are
+        // counted at the edge, so the excess grows as the tree does and the lake gets smaller, and says nothing about the map. Two rows say what it meant, each exactly: the rectangle laid
+        // down has the file's share of the ground, and the lake holds every cell that rectangle touches and no other.
+        // SABOTAGES (2026-12-24, in a copy): each rectangle 1% narrower than its share -> the share row red (and the two tiling rows); a lake's first column not counted, and its last column
+        // floored away -> the cells row red, each alone.
+        const leaf = treemapLeaves(buildTree(scan.entries), { x: m, y: m, w: 1 - 2 * m, h: 1 - 2 * m }).find((l) => l.node.path === star.path), R = leaf.rect, G = field.grid;
+        ok("!! ...laid down with its TRUE share of the ground (its rectangle's area against lines-share x laid area, within 0.1%)",
+            Math.abs(R.w * R.h / (share * laid) - 1) < 0.001, (share * 100).toFixed(2) + "% of lines -> " + (100 * R.w * R.h / laid).toFixed(2) + "% of the laid area");
+        let touched = 0;
+        for (let r = 0; r < G; r++) for (let c = 0; c < G; c++) if (c < (R.x + R.w) * G && c + 1 > R.x * G && r < (R.y + R.h) * G && r + 1 > R.y * G) touched++;
+        ok("!! ...and it holds exactly the cells that rectangle touches", star.cells === touched,
+            star.cells + " cells, " + touched + " touched (" + (R.w * G).toFixed(1) + " x " + (R.h * G).toFixed(1) + "); whole cells at the edge make it " + (cellShare * 100).toFixed(2) + "% of the map");
     }
     ok("!! and it is NOT the tallest thing on the map any more (a hand-written file is)",
         field.peaks[0] && !isWaterEntry({ path: field.peaks[0].path }),

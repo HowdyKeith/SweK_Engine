@@ -128,7 +128,8 @@ export const NO_INSTRUMENT = {
     // convergence is a property of the SOLVER, not a physical constant, and there is nothing to put on a front
     // door. That is nbench's case word for word, and it is why this is an exemption rather than a fabricated
     // reason -- the file's own rule is that an invented reason closes a question that should stay open.
-    multigrid3d: "not a physical instrument: it measures ITERATION COUNTS -- grid-independent convergence, itersSmall against itersLarge as a ratio -- which is a property of the solver rather than a physical quantity. No page in the tree imports fluid/multigrid3d.mjs, so a row would be a pageless one, and there is no physical constant to put on a front door. Same disposition as nbench, for the same two reasons.",
+    // 2026-12-24 -- TAKEN OFF, as this list's own rule asks: fluid/flip3d.mjs solves its pressure with fluid/multigrid3d.mjs now, so the flip3d-fluid
+    // instrument's gate imports it and the device overlaps an instrument. The paragraph above is why it stood from v3853 until then.
     nbench: "not a physical instrument: it compares the COST of two neighbour-search structures (Morton BVH against the hashed grid) and reports CHECK COUNTS, which are machine-independent where milliseconds are not. No page imports physics/sph/spatialGrid.js, so a row would be a pageless one, and there is no physical constant to put on a front door.",
     // *** v3419 -- heidler IS EXEMPT, AND THE MAP IS WHAT TALKED ME OUT OF AN INSTRUMENT ROW. *** I wrote one
     // with `page: null` -- the field for "deliberately no front door of its own" -- and got MISLINKED back:

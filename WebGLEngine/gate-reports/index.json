@@ -1,6 +1,7 @@
 {
  "built": "2026-12-24",
  "reports": [
+  "afterVerdict-selfcheck.json",
   "backendRouting-selfcheck.json",
   "brainStages-selfcheck.json",
   "bssrdfSample-selfcheck.json",
@@ -164,15 +165,24 @@
   "spriteStackPRun-selfcheck.json",
   "spriteStackRun-selfcheck.json",
   "spriteStackScaleRun-selfcheck.json",
+  "spriteStackTRun-selfcheck.json",
   "statedRuntime-selfcheck.json",
   "strongGunnersStudy-selfcheck.json",
   "temporalLockGPU-selfcheck.json",
   "temporalTslCoverage-selfcheck.json",
   "timingProvenance-selfcheck.json",
   "vorticity-selfcheck.json",
+  "vpxLoopAARun-selfcheck.json",
+  "vpxLoopBBRun-selfcheck.json",
   "vpxLoopRRun-selfcheck.json",
   "vpxLoopRun-selfcheck.json",
   "vpxLoopSRun-selfcheck.json",
+  "vpxLoopTRun-selfcheck.json",
+  "vpxLoopURun-selfcheck.json",
+  "vpxLoopVRun-selfcheck.json",
+  "vpxLoopWRun-selfcheck.json",
+  "vpxLoopYRun-selfcheck.json",
+  "vpxLoopZRun-selfcheck.json",
   "vpxProbeRun-selfcheck.json",
   "xatlasRef-selfcheck.json"
  ]

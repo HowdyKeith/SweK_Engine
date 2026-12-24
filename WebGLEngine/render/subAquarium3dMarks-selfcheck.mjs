@@ -111,7 +111,8 @@ console.log("\n3. THE WIRING");
     const v3 = fs.readFileSync(path.join(ENG, "render", "subAquarium3d.mjs"), "utf8"), html = fs.readFileSync(path.join(ENG, "sub-aquarium.html"), "utf8");
     ok("!! the 3D view imports the marks, builds them with the tank's depth, updates them in render() from the snapshot and the obstacles it was given, and disposes them", /import \{ createMarks \} from "\.\/subAquarium3dMarks\.mjs"/.test(v3) && /createMarks\(THREE, scene, \{ depthMax \}\)/.test(v3) && /marks\.update\(obstacles, snapshot\)/.test(v3) && /marks\.dispose\(\)/.test(v3));
     ok("!! it exposes setObstacles (a list, anything else reads as none) and marksCounts", /setObstacles\(list\) \{ obstacles = Array\.isArray\(list\) \? list : \[\]/.test(v3) && /marksCounts: \(\) => marks\.counts\(\)/.test(v3));
-    ok("!! the page gives the 3D view tank.sceneNow() before each render", /view3d\.setObstacles\(tank\.sceneNow\(\)\); view3d\.render\(snap, /.test(html));
+    // 2026-12-24: the page hands over the ridge floor between the two calls since the planned route, so the row allows that one call. SABOTAGE: the page's setObstacles taken out -> red.
+    ok("!! the page gives the 3D view tank.sceneNow() before each render", /view3d\.setObstacles\(tank\.sceneNow\(\)\); (?:view3d\.setFloor\(tank\.ridgeFloor\); )?view3d\.render\(snap, /.test(html));
 }
 
 finished = true;

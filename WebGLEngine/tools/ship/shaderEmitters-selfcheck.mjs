@@ -204,8 +204,8 @@ function M_files() {
 
     // The finding itself, stated as a number the next round can check.
     const emitters = E.HAND_VERIFIED.filter((h) => h.kind === "emitter");
-    ok("*** TWENTY-SIX files carry runnable shader text that the preamble census calls none (fourteen at v4486, seven more read by hand at v4880, two at v4895, one at v4933, one on the fly-eye branch, one at the v4951 merge) ***",
-        emitters.length === M.v4896.handVerifiedEmitters && M.v4896.handVerifiedEmitters === 26,
+    ok("*** TWENTY-EIGHT files carry runnable shader text that the preamble census calls none (fourteen at v4486, seven more read by hand at v4880, two at v4895, one at v4933, one on the fly-eye branch, one at the v4951 merge, two at the v4952 merge) ***",
+        emitters.length === M.v4896.handVerifiedEmitters && M.v4896.handVerifiedEmitters === 28,
         `against ${M.preambleCensus.glslBearing} GLSL-bearing and ${M.preambleCensus.wgslBearing} WGSL-bearing`);
     ok("...and every one of them carries a REASON it is invisible, from the four the module names",
         emitters.every((h) => Object.values(E.REASONS).includes(h.why)) &&

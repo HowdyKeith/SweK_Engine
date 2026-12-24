@@ -1,0 +1,91 @@
+{
+ "gate": "tools/ship/vpxLoopURun-selfcheck.mjs",
+ "at": "2026-12-24",
+ "tables": [
+  {
+   "title": "A: Round U's loop against the stand-in (release mode; NOT VPX), one run each",
+   "columns": [
+    "run",
+    "ended",
+    "U0",
+    "UK",
+    "UG",
+    "gravity",
+    "balls",
+    "asks",
+    "kicks"
+   ],
+   "rows": [
+    [
+     "default",
+     "balls",
+     "HELD",
+     "NOT READ",
+     "NOT READ",
+     25.0246,
+     3,
+     0,
+     0
+    ],
+    [
+     "kicker",
+     "hard stop",
+     "HELD",
+     "HELD",
+     "MISSED",
+     0,
+     4,
+     4,
+     4
+    ],
+    [
+     "sticky",
+     "hard stop",
+     "HELD",
+     "HELD",
+     "MISSED",
+     0,
+     4,
+     4,
+     4
+    ],
+    [
+     "multiball",
+     "balls",
+     "HELD",
+     "NOT READ",
+     "NOT READ",
+     24.7993,
+     3,
+     0,
+     0
+    ],
+    [
+     "nounpause",
+     "no unpause within 30 s",
+     "MISSED",
+     "NOT READ",
+     "NOT READ",
+     "-",
+     0,
+     0,
+     0
+    ],
+    [
+     "holdall",
+     "hard stop",
+     "HELD",
+     "NOT READ",
+     "NOT READ",
+     24.0026,
+     2,
+     0,
+     0
+    ]
+   ],
+   "note": "The stand-in is our simulator behind round I's plumbing; nothing here is evidence about VPX."
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}
