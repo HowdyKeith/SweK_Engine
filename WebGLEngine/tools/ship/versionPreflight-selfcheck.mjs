@@ -69,7 +69,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { preflight, versionNumber, engineVersionOf, mainVersion, ordinalsOf, mainOrdinals, refOrdinals, highWater, ENG,
+import { addsNoHeading, preflight, versionNumber, engineVersionOf, mainVersion, ordinalsOf, mainOrdinals, refOrdinals, highWater, ENG,
          refFreshness, gitRunner, FETCH_MAIN, ABSENT_REASON,
          branchFreshness, FETCH_ALL, closingsOf, closingCensus, LEDGER, nextFree } from "./versionPreflight.mjs";
 
@@ -369,6 +369,32 @@ const against = (main) => (v) => preflight(v, {
        (one.refusal || "").slice(0, 120));
     ok(highWater(opts("v4663", { mergedRefs: [] })).top === 4662 && highWater(opts("v4663")).merged.size === 0,
        "  ...and fixture refs are never asked of the real repository's ancestry: unless a fixture names them merged, none is -- the side that refuses");
+    // *** 2026-12-24 -- NOR DOES A BRANCH THAT MERGED THIS BUILD AND HAS SPENT NOTHING SINCE. *** A stub git: `built-on` merged this line at `base`, whose changelog names v4952; `reworded` shares the same commit and
+    // gave v4952 a title of its own; `went-on` has added v4953; `rival` left before v4952 was named. SABOTAGED in a copy, each restored by checksum: the skip removed -> 1 red;
+    // any title counts -> 2; one held heading is enough -> 2; what cannot be read is inherited -> 1; no heading at all is inherited -> 1; the refusal may name the branch that merged us -> 1; a fixture's refs asked of
+    // the real repository -> 0 red as first written (it compared the answer, which was empty either way), so the last row counts the git calls now -> 1.
+    const LOG = (...h) => h.map((x) => `## ${x}\n`).join(""), OURS = "v4952 -- this round", OLD = "v4951 -- main's";
+    const REFS5 = { "refs/remotes/origin/main": [LOG(OLD), "m"], "refs/remotes/origin/built-on": [LOG(OURS, OLD), "base"], "refs/remotes/origin/reworded": [LOG("v4952 -- another round", OLD), "base"],
+                    "refs/remotes/origin/went-on": [LOG("v4953 -- theirs", OURS, OLD), "base"], "refs/remotes/origin/rival": [LOG("v4952 -- another round", OLD), "m"], "refs/remotes/origin/unreadable-base": [LOG(OURS, OLD), "gone"] };
+    const BASES = { base: LOG(OURS, OLD), m: LOG(OLD) };
+    const git5 = (refs) => (args) => {
+        const ref = (x) => "refs/remotes/origin/" + x;
+        if (args[0] === "for-each-ref") return refs.map(ref).join("\n") + "\n";
+        if (args[0] === "merge-base" && args[1] === "--is-ancestor") { if (args[2] === ref("main")) return ""; throw Object.assign(new Error("not an ancestor"), { status: 1 }); }
+        if (args[0] === "merge-base") return REFS5[args[1]][1] + "\n";
+        if (args[0] === "show") { const [at] = args[1].split(":"); if (REFS5[at]) return REFS5[at][0]; if (BASES[at]) return BASES[at]; }
+        throw new Error("unexpected git " + args.join(" "));
+    };
+    const hw5 = (...refs) => highWater({ run: git5(["main", ...refs]), selfRef: null }), ask5 = (v, ...refs) => preflight(v, { ...opts(v), refsOverride: undefined, readOverride: undefined, mainVersionOverride: "v4951", mainOrdinalsOverride: ordinalsOf(LOG(OLD)), closingsOverride: null, highWaterOverride: hw5(...refs) });
+    ok(ask5("v4952", "built-on").ok === true && hw5("built-on").inherited.has("refs/remotes/origin/built-on") && hw5("built-on").top === null,
+       "!! *** v4952 is permitted when the only branch that names it merged this build to get the heading, and has named nothing since ***", (ask5("v4952", "built-on").refusal || "permitted").slice(0, 160));
+    ok(["reworded", "rival", "went-on", "unreadable-base"].every((x) => ask5("v4952", "built-on", x).ok === false && hw5("built-on", x).inherited.size === 1),
+       "!! ...and is still REFUSED for a branch that gave it another title, one that left before it was named, one that has gone on to v4953, and one whose shared commit cannot be read",
+       ["reworded", "rival", "went-on", "unreadable-base"].map((x) => x + ": " + (ask5("v4952", "built-on", x).refusal || "PERMITTED").slice(0, 60)).join(" | "));
+    ok(/reworded already gave to a different round: "v4952 -- another round"/.test(ask5("v4952", "built-on", "reworded").refusal || ""), "...and the refusal names the branch that holds the other title, never the one that merged this build", (ask5("v4952", "built-on", "reworded").refusal || "").slice(0, 200));
+    ok(addsNoHeading(ordinalsOf(LOG(OURS, OLD)).titles, LOG(OURS, OLD)) && !addsNoHeading(ordinalsOf(LOG(OURS)).titles, LOG(OLD)) && !addsNoHeading(new Map(), LOG(OLD)), "addsNoHeading: all held is true, one missing is false, no heading at all is false");
+    const asked = []; const quiet = highWater(opts("v4663", { run: (a) => { asked.push(a.join(" ")); return ""; } }));
+    ok(asked.length === 0 && quiet.inherited.size === 0 && quiet.merged.size === 0, "a fixture's refs are never asked of the real repository: not one git call is made for them", asked.slice(0, 3).join(" | ") || "0 calls");
     ok(preflight("v4663", opts("v4663")).ok === true && preflight("v4668", opts("v4668")).ok === true,
        "*** and v4663 -- the first seat above every ref -- is permitted, as is anything past it ***");
 
