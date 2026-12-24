@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "e77719defe3bf1dc60e17771e406401ab3ec0be5",
+ "head": "f5129cf59969ea90baa85c97ad80ba01e73a9b37",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1471,8 +1471,8 @@
    },
    {
     "path": "es-box3d-fly3d.html",
-    "bytes": 110029,
-    "sha": "0f2a4aff2c8d9c35921499235d5b6cc256157fc6"
+    "bytes": 110143,
+    "sha": "2d05855d82ebd8f1ecaa9322b21b99e4419cd041"
    },
    {
     "path": "es-flight6dof.html",
@@ -1596,8 +1596,8 @@
    },
    {
     "path": "main.js",
-    "bytes": 3883499,
-    "sha": "e77719defe3bf1dc60e17771e406401ab3ec0be5"
+    "bytes": 3887796,
+    "sha": "7b039ed26ba912e2c1d2eda62295b4021b00d53a"
    },
    {
     "path": "mpm3d.html",
