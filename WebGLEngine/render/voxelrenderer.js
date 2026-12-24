@@ -1026,11 +1026,18 @@ ${NIGHT_LIGHT_FS}${WET_GROUND_FS}
         return true;
     }
 
+    // Take down the trees on a chunk's mesh (render/landTrees.mjs). They are planted anew when it is next drawn.
+    _fell(mesh) {
+        if (mesh.trees) { this.gl.deleteVertexArray(mesh.trees.vao); this.gl.deleteBuffer(mesh.trees.vbo); }
+        mesh.trees = undefined;
+    }
+
     // PATCH-VR1 -- free a mesh record's GPU objects (buffers AND VAO), main
     // mesh + slope overlay. Null-safe; tolerates records from any builder.
     _disposeMesh(mesh) {
         if (!mesh) return;
         const gl = this.gl;
+        this._fell(mesh);
         if (mesh.vb)  gl.deleteBuffer(mesh.vb);
         if (mesh.cb)  gl.deleteBuffer(mesh.cb);
         if (mesh.ab)  gl.deleteBuffer(mesh.ab);
@@ -1159,6 +1166,7 @@ ${NIGHT_LIGHT_FS}${WET_GROUND_FS}
             // a fresh tracked record.
             let mesh = this.meshes.get(key);
             if (mesh && mesh.vao && mesh.vb && mesh.capV > 0) {
+                this._fell(mesh);      // its blocks have changed: what stands on them is looked at again
                 this._updateMeshBuffers(mesh, msg.verts, msg.cols, msg.aos);
                 this._updateSlopeMesh(mesh, msg.slopeVerts, msg.slopeNormals, msg.slopeCols);
             } else {
@@ -1912,6 +1920,9 @@ ${NIGHT_LIGHT_FS}${WET_GROUND_FS}
         this.stats.chunksDrawn  = drawn;
         this.stats.chunksCulled = culled;
 
+        // The trees on them (render/landTrees.mjs), when Settings > World > Trees is on. Further out they are part of the far ground.
+        this.stats.trees = this.trees ? this.trees.draw(chunks, this.meshes, this.frustumCullEnabled ? this.frustum : null) : null;
+
         // The ground past the loaded chunks, and under the ones that are still being built, in big blocks
         // (render/farGround.mjs). Same program, so the same light and fog. main.js sets it, or null for none.
         this.stats.farGround = this.farGround ? this.farGround.draw(this.frustumCullEnabled ? this.frustum : null, (key) => this.hasGround(key)) : null;
@@ -1977,5 +1988,6 @@ ${NIGHT_LIGHT_FS}${WET_GROUND_FS}
             gl.bindVertexArray(mesh.vao);
             gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
         }
+        this.trees?.draw(chunks, this.meshes, lf);
     }
 }

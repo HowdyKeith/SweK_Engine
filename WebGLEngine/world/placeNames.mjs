@@ -21,12 +21,12 @@ const LAND = Object.freeze({      // the last word of such a place's name, what 
     desert:    [["Dunes", "Sands", "Waste", "Flats", "Drifts"], ["Pale", "Amber", "Endless", "Bone", "Sun", "Whispering", "Golden", "Lost", "Burning", "Salt", "Quiet", "Red"], "a desert of pale sand dunes", "desert"],
     lake:      [["Lake", "Mere", "Tarn", "Water", "Pool"], ["Mirror", "Heron", "Still", "Silver", "Deep", "Reed", "Moon", "Glass", "Cold", "Swan", "Blue", "Lonely"], "a small blue lake", "lake"],
     plains:    [["Meadows", "Downs", "Fields", "Vale", "Green"], ["Lark", "Windy", "Summer", "Long", "Clover", "Quiet", "Open", "Hare", "Morning", "Far", "Rolling", "Bright"], "wide green grassland with low hills", "grassland"],
-    forest:    [["Wood", "Forest", "Thicket", "Holt"], ["Green", "Elder", "Owl", "Deep", "Moss", "Hidden", "Oak", "Fox"], "a thick green forest", "forest"],
-    taiga:     [["Pines", "Wood", "Timber", "Holt"], ["Frost", "Black", "Bear", "North", "Silent", "Elk", "Cold", "Raven"], "a dark pine forest in a cold country", "pine forest"],
+    forest:    [["Wood", "Forest", "Thicket", "Holt"], ["Green", "Elder", "Owl", "Deep", "Moss", "Hidden", "Oak", "Fox"], "green forest country", "forest"],
+    taiga:     [["Pines", "Wood", "Timber", "Holt"], ["Frost", "Black", "Bear", "North", "Silent", "Elk", "Cold", "Raven"], "cold and hilly pine country", "pine forest"],
     tundra:    [["Barrens", "Plain", "Reach", "Flats"], ["White", "Frozen", "Bitter", "Wind", "Bleak", "North", "Ice", "Empty"], "a cold open plain of snow and rock", "tundra"],
     shrubland: [["Scrub", "Heath", "Brush", "Moor"], ["Thorn", "Dry", "Stony", "Hare", "Brown", "Rusty", "Quail", "Lone"], "dry open land with low bushes and scattered rocks", "scrubland"],
     savanna:   [["Savanna", "Range", "Grass", "Plain"], ["Lion", "Yellow", "Tall", "Dusty", "Acacia", "Warm", "Wide", "Sunlit"], "a wide yellow grassland", "savanna"],
-    jungle:    [["Jungle", "Tangle", "Canopy", "Wilds"], ["Emerald", "Steaming", "Tiger", "Vine", "Lost", "Orchid", "Drumming", "Green"], "a hot and tangled jungle", "jungle"],
+    jungle:    [["Jungle", "Tangle", "Canopy", "Wilds"], ["Emerald", "Steaming", "Tiger", "Vine", "Lost", "Orchid", "Drumming", "Green"], "hot green jungle country", "jungle"],
 });
 const TELL = Object.freeze({ city: "a city", planet: "a planet" });
 

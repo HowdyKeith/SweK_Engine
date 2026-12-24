@@ -16,6 +16,7 @@ export const SHAREABLE_KEYS = [
     "voxelengine.cloudsFx",   // cloud FX
     "voxelengine.autoFog",    // auto fog
     "voxelengine.distantHills",
+    "voxelengine.landTrees",
     "voxelengine.placeNames",
     "voxelengine.castGreen",  // green cast / tone
     "voxelengine.llmDialect", // narration dialect preference

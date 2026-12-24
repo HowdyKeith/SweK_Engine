@@ -4299,6 +4299,13 @@ export const NEXT_ROUNDS = [
         why: "Met on 2026-12-24 while giving the corner shading each eye's own lens. Not switched on here, since no headset can be tried in this place.",
     },
     {
+        id: "trees-on-the-land",
+        blocker: "CLOSED -- 2026-12-24: groves of blocky trees out to 640 units, a setting (Settings > World > Trees), off by default. render/landTrees.mjs plants them by formula from the table in world/biomeSpawns.js: on the loaded chunks they stand on the chunk's own blocks, further out they are part of the far ground's tiles, and they are the same trees.",
+        what: "The default start has no trees, near or far. The ones the terrain demos plant are 60 models within 70 units, which kaiju pick up and throw, and the start leaves them out to stay quick.",
+        how: "Done. COST, drawing in software at 1280 x 720, median of 15: the ground pass takes 107 ms in place of 96 from eye height and 123 in place of 102 from 95 units up; the shadow map and the page's own work do not change by more than 0.2 ms; the far tiles take 18.6 MB in place of 12.3. Planting the 225 loaded chunks takes 6 ms once (12 with climates). render/landTrees-selfcheck.mjs (6 s), 32 sabotages red. NOT MEASURED: a real graphics card. LEFT OUT: bumping into them, felling them, and the savanna's and scrubland's bushes, which the table has.",
+        why: "The owner asked for it on 2026-12-24, after the distant hills made the bare land plain to see.",
+    },
+    {
         id: "night-filter-turns-grass-pink",
         blocker: "CLOSED -- 2026-12-24: grass is green at every hour and in every weather, and there is one clock. simulation/pictureTint.mjs tints the picture in the last draw of the frame (render/bloomPass.js, uTintAway: how much red, green and blue is taken away, and how gray it gets) in place of the CSS hue-rotate(), which turns every color. simulation/DayNightCycle.js no longer counts hours of its own: it reads and sets the sun's (simulation/WeatherSystem.js), so window.time and window.dayNight cannot part. The night also lost its light from below: once the sun was down, the ground shaders lit walls and undersides from under the world, so walls stood as bright at midnight as by day among dark slopes; now the sky lights the ground from above, and by day not one of 129,600 pixels changed.",
         what: "The old evening rain (hue-rotate 200 degrees), the night (215), snow and being under water turned grass pink and dirt purple. It began 50 seconds after the start, at 17:00 on a clock of its own whose day was 240 seconds beside the sun's 300: colors were wrong for 27 to 28 of 48 half hours, and ten minutes in, midnight met noon.",

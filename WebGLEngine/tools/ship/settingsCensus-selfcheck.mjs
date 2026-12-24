@@ -48,8 +48,9 @@ const k = censusConsumers(ROOT);
     // 2026-12-23: 147 controls, 44 values -- the LLM tab's "Dory: think before answering" switch.
     // 2026-12-23, later: 148 controls, 45 values -- the World tab's "Distant hills" switch.
     // 2026-12-24: 149 controls, 46 values -- the World tab's "Place names" switch.
-    ok("!! ...and 149 controls are NOT 149 settings",
-        c.values === 46 && c.actions === 47 && c.views === 56,
+    // 2026-12-24, later: 150 controls, 47 values -- the World tab's "Trees" switch.
+    ok("!! ...and 150 controls are NOT 150 settings",
+        c.values === 47 && c.actions === 47 && c.views === 56,
         settingsReceipt(c) + " A BUTTON IS AN ACTION AND A PANEL IS A VIEW; neither has a value a JSON document " +
         "could carry, and any 'settings coverage' figure that counts them is describing nothing");
 

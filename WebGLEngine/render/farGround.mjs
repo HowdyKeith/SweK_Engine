@@ -32,14 +32,27 @@ export function farHeightAt(world, x, z) {
     return Math.max(1, Math.min(world.chunkHeight - 1, h));
 }
 
-const word = (c, light) => ((Math.round(c[0] * 255) & 255) | (Math.round(c[1] * 255) & 255) << 8 | (Math.round(c[2] * 255) & 255) << 16 | (Math.round(light * 255) & 255) << 24) >>> 0;
-let scratch = new Float32Array(0), scratchWords = new Uint32Array(0);
+/** A color [r, g, b] and a corner light, all 0 to 1, as the one word a corner carries. */
+export const word = (c, light) => ((Math.round(c[0] * 255) & 255) | (Math.round(c[1] * 255) & 255) << 8 | (Math.round(c[2] * 255) & 255) << 16 | (Math.round(light * 255) & 255) << 24) >>> 0;
+
+/** A list of quads that grows as it needs to: four corners each, counter-clockwise from outside, every corner x, y, z and a word of color. */
+export class Quads {
+    constructor() { this.floats = new Float32Array(1 << 14); this.words = new Uint32Array(this.floats.buffer); this.used = 0; }
+    corner(x, y, z, c) {
+        if (this.used + FLOATS > this.floats.length) { const more = new Float32Array(this.floats.length * 2); more.set(this.floats); this.floats = more; this.words = new Uint32Array(more.buffer); }
+        this.floats[this.used] = x; this.floats[this.used + 1] = y; this.floats[this.used + 2] = z; this.words[this.used + 3] = c; this.used += FLOATS;
+    }
+    get count() { return this.used / (4 * FLOATS); }
+    /** What is in it, as a copy, and it is empty again. */
+    take() { const data = this.floats.slice(0, this.used); this.used = 0; return data; }
+}
+const scratch = new Quads();
 
 /**
  * One tile of ground as blocks `cell` units wide. colorOf(voxel id) gives [r, g, b]; seaColor is what water looks like from far off.
- * Returns { data, quads, groups, top }: four corners per quad (x, y, z, color word), each chunk's quads in one stretch, groups [{ key, start, count }] in quads, and the highest y.
+ * trees, if there are any, plants what stands on it (render/landTrees.mjs). Returns { data, quads, groups, top }: the quads, each chunk's in one stretch, groups [{ key, start, count }] in quads, and the highest y.
  */
-export function buildTile(world, tx, tz, cell, colorOf, seaColor) {
+export function buildTile(world, tx, tz, cell, colorOf, seaColor, trees = null) {
     const S = world.chunkSize, span = TILE_CHUNKS * S, n = span / cell, m = S / cell, ox = tx * span, oz = tz * span, w = n + 2, a = cell / 4, b = 3 * a, half = cell / 2;
     const height = new Int16Array(w * w), color = new Uint32Array(w * w), under = new Uint32Array(w * w), words = new Map(), sea = word(seaColor, 1);
     const wordOf = (id) => { let v = words.get(id); if (v === undefined) words.set(id, v = word(colorOf(id), 1)); return v; };
@@ -56,12 +69,11 @@ export function buildTile(world, tx, tz, cell, colorOf, seaColor) {
         const made = world.columnMaterials(cx, cz, h, slope);
         color[at] = wordOf(made.surface); under[at] = wordOf(made.sub);
     }
-    if (scratch.length < n * n * 5 * 4 * FLOATS) { scratch = new Float32Array(n * n * 5 * 4 * FLOATS); scratchWords = new Uint32Array(scratch.buffer); }
-    let used = 0;
-    const corner = (x, y, z, c) => { scratch[used] = x; scratch[used + 1] = y; scratch[used + 2] = z; scratchWords[used + 3] = c; used += FLOATS; };
+    scratch.used = 0;
+    const corner = (x, y, z, c) => scratch.corner(x, y, z, c), groundAt = (x, z) => height[(Math.floor((z - oz) / cell) + 1) * w + Math.floor((x - ox) / cell) + 1];
     const groups = [], done = new Uint8Array(m * m);
     for (let qz = 0; qz < TILE_CHUNKS; qz++) for (let qx = 0; qx < TILE_CHUNKS; qx++) {
-        const start = used / (4 * FLOATS), i0 = qx * m, j0 = qz * m;
+        const start = scratch.count, i0 = qx * m, j0 = qz * m;
         // Tops, neighbours of the same height and color joined.
         done.fill(0);
         for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
@@ -83,16 +95,47 @@ export function buildTile(world, tx, tz, cell, colorOf, seaColor) {
             side(at + w, j === m - 1, (y, c) => { corner(x0, y, z1, c); corner(x1, y, z1, c); corner(x1, h, z1, c); corner(x0, h, z1, c); });
             side(at - w, j === 0, (y, c) => { corner(x1, y, z0, c); corner(x0, y, z0, c); corner(x0, h, z0, c); corner(x1, h, z0, c); });
         }
-        groups.push({ key: (tx * TILE_CHUNKS + qx) + "," + (tz * TILE_CHUNKS + qz), start, count: used / (4 * FLOATS) - start });
+        if (trees) top = Math.max(top, trees.plant(tx * TILE_CHUNKS + qx, tz * TILE_CHUNKS + qz, cell, groundAt, scratch));
+        groups.push({ key: (tx * TILE_CHUNKS + qx) + "," + (tz * TILE_CHUNKS + qz), start, count: scratch.count - start });
     }
-    return { data: scratch.slice(0, used), quads: used / (4 * FLOATS), groups, top };
+    const quads = scratch.count;
+    return { data: scratch.take(), quads, groups, top };
+}
+
+/** Everything made of quads shares one list of corners: 0 1 2, 0 2 3, 4 5 6 ... room(n) makes it long enough for n of them. */
+export class QuadIndex {
+    constructor(gl) { this.gl = gl; this.buffer = null; this.quads = 0; }
+    room(quads) {
+        if (quads <= this.quads) return;
+        const gl = this.gl, most = Math.max(quads, 32 * 32 * 5), list = new Uint32Array(most * 6);
+        for (let q = 0; q < most; q++) list.set([q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3], q * 6);
+        this.buffer ??= gl.createBuffer(); this.quads = most;
+        gl.bindVertexArray(null);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.buffer);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, list, gl.STATIC_DRAW);
+    }
+}
+
+/** Quads as Quads.take() gives them, ready for the voxel renderer's program: { vao, vbo }. */
+export function quadMesh(gl, data, quads, index) {
+    index.room(quads);
+    const vao = gl.createVertexArray(), vbo = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.UNSIGNED_BYTE, true, 16, 12);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.UNSIGNED_BYTE, true, 16, 15);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index.buffer);
+    gl.bindVertexArray(null);
+    return { vao, vbo };
 }
 
 /** Builds the tiles around the camera a few milliseconds at a time, nearest first, and draws them where the real ground is not on screen. */
 export class FarGround {
     constructor(gl, world, { colorOf, seaColor = [0.225, 0.44, 0.69], reach = REACH } = {}) {
-        Object.assign(this, { gl, world, colorOf, seaColor, reach, enabled: true, tiles: new Map(), built: 0, buildMs: 0 });
-        this._from = null; this._todo = []; this._rule = []; this._index = null; this._indexQuads = 0;
+        Object.assign(this, { gl, world, colorOf, seaColor, reach, enabled: true, trees: null, tiles: new Map(), built: 0, buildMs: 0, index: new QuadIndex(gl) });
+        this._from = null; this._todo = []; this._rule = [];
     }
 
     /** Forget every tile. The next updates build them again. */
@@ -103,14 +146,15 @@ export class FarGround {
     /** Bring the tiles up to date with where the camera is. Stops after `budgetMs`, but always gets one tile further. */
     update(at, budgetMs = 2) {
         const w = this.world, rule = [w._heightOverride, w._biomeOverride, w.useWorleyBiomes, w.biomeSeed, w.chunkHeight], span = TILE_CHUNKS * w.chunkSize;
-        if (rule.some((v, i) => v !== this._rule[i])) { this.clear(); this._rule = rule; }                 // another height or another color: every tile is out of date
+        if (rule.some((v, i) => v !== this._rule[i])) { this.clear(); this._rule = rule; }                 // another height, another color: every tile is out of date
+        if (this.trees !== this._planted) { this._planted = this.trees; this._from = null; }              // trees switched on or off: each tile stays up until it has been built again
         if (!this._from || Math.hypot(at.x - this._from.x, at.z - this._from.z) > w.chunkSize) {
             this._from = { x: at.x, z: at.z }; this._todo = [];
             const R = Math.ceil(this.reach / span) + 1, ctx = Math.floor(at.x / span), ctz = Math.floor(at.z / span), near = (t, c) => Math.max(t * span - c, c - (t + 1) * span, 0);
             for (let tz = ctz - R; tz <= ctz + R; tz++) for (let tx = ctx - R; tx <= ctx + R; tx++) {
                 const far = Math.hypot(near(tx, at.x), near(tz, at.z)), key = tx + "," + tz, have = this.tiles.get(key);
                 if (far > this.reach) { if (have) { this._free(have); this.tiles.delete(key); } continue; }
-                if (!have || have.cell !== cellAt(far)) this._todo.push({ tx, tz, key, far, cell: cellAt(far) });
+                if (!have || have.cell !== cellAt(far) || have.trees !== this.trees) this._todo.push({ tx, tz, key, far, cell: cellAt(far) });
             }
             for (const [key, t] of this.tiles) if (Math.abs(t.tx - ctx) > R || Math.abs(t.tz - ctz) > R) { this._free(t); this.tiles.delete(key); }
             this._todo.sort((p, q) => p.far - q.far);
@@ -122,31 +166,10 @@ export class FarGround {
     }
 
     _build({ tx, tz, key, cell }) {
-        const gl = this.gl, span = TILE_CHUNKS * this.world.chunkSize, made = buildTile(this.world, tx, tz, cell, this.colorOf, this.seaColor), old = this.tiles.get(key);
-        this._room(made.quads);
-        const vao = gl.createVertexArray(), vbo = gl.createBuffer();
-        gl.bindVertexArray(vao);
-        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-        gl.bufferData(gl.ARRAY_BUFFER, made.data, gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0);
-        gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.UNSIGNED_BYTE, true, 16, 12);
-        gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.UNSIGNED_BYTE, true, 16, 15);
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this._index);
-        gl.bindVertexArray(null);
+        const span = TILE_CHUNKS * this.world.chunkSize, made = buildTile(this.world, tx, tz, cell, this.colorOf, this.seaColor, this.trees), old = this.tiles.get(key), { vao, vbo } = quadMesh(this.gl, made.data, made.quads, this.index);
         if (old) this._free(old);
-        this.tiles.set(key, { tx, tz, cell, vao, vbo, quads: made.quads, groups: made.groups, aabb: { minX: tx * span, maxX: (tx + 1) * span, minY: 0, maxY: made.top, minZ: tz * span, maxZ: (tz + 1) * span } });
+        this.tiles.set(key, { tx, tz, cell, trees: this.trees, vao, vbo, quads: made.quads, groups: made.groups, aabb: { minX: tx * span, maxX: (tx + 1) * span, minY: 0, maxY: made.top, minZ: tz * span, maxZ: (tz + 1) * span } });
         this.built++;
-    }
-
-    /** Every tile is quads, so they share one list of corners: 0 1 2, 0 2 3, 4 5 6 ... It is made for the most quads any tile can have. */
-    _room(quads) {
-        if (this._index && quads <= this._indexQuads) return;
-        const gl = this.gl, most = Math.max(quads, 32 * 32 * 5), list = new Uint32Array(most * 6);
-        for (let q = 0; q < most; q++) list.set([q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3], q * 6);
-        this._index ??= gl.createBuffer(); this._indexQuads = most;
-        gl.bindVertexArray(null);
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this._index);
-        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, list, gl.STATIC_DRAW);
     }
 
     /** Draw with whatever program is bound: the voxel renderer's. Returns how many tiles and quads went out. */

@@ -7215,6 +7215,7 @@ import { OpenSeaDemo }       from "./simulation/OpenSeaDemo.js";        // v1380
 import { DungeonKit }       from "./simulation/DungeonKit.js";        // v1388 — modular-model dungeon (KayKit/Kenney)
 import { onDrawnGround } from "./render/groundCover.mjs";   // what stands on the ground is drawn only where the ground is
 import { FarGround, HAZE } from "./render/farGround.mjs";   // the ground past the loaded chunks, out to the horizon
+import { LandTrees } from "./render/landTrees.mjs";   // trees on it, near and far
 import { Atlas } from "./world/places.mjs";   // mountains, deserts, lakes and cities have names
 import { PlaceNames, PlaceGuide } from "./world/placeNames.mjs";
 import { PlaceTitle } from "./ui/placeTitle.mjs";
@@ -9741,6 +9742,15 @@ window.distantHills = {
     state: () => ({ on: farGround.enabled, shown: _hillsShown(), tiles: farGround.tiles.size, waiting: farGround._todo.length, built: farGround.built, buildMs: farGround.buildMs, drawn: renderer.stats.farGround }),
 };
 farGround.enabled = window.distantHills.isOn();
+
+// Trees on the engine's own land (render/landTrees.mjs): scenery, near and far. Off unless asked for, because the empty start is kept light on purpose.
+const landTrees = new LandTrees(gl, world);
+window.landTrees = {
+    isOn: () => { try { return localStorage.getItem("voxelengine.landTrees") === "1"; } catch { return false; } },
+    set:  (on) => { try { localStorage.setItem("voxelengine.landTrees", on ? "1" : "0"); } catch {} renderer.trees = farGround.trees = on ? landTrees : null; if (!on) for (const m of renderer.meshes.values()) renderer._fell(m); },
+    state: () => ({ on: !!renderer.trees, near: renderer.stats.trees, far: renderer.stats.farGround }),
+};
+renderer.trees = farGround.trees = window.landTrees.isOn() ? landTrees : null;
 let _lastFogFar = -1;
 setInterval(() => {
     try {
