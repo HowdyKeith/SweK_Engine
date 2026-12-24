@@ -5521,3 +5521,103 @@ REPORTED (23.3; not rows):
 - **What the intermediates do.** They are reported by name only.
 - **Which of 23.8's readings 1 and 2 is right.**
 - **The female's two-step paths.** Kim et al. counted direct synapses.
+
+### 24.7 The build, and what was settled before the fetch (said first)
+
+**Between the registration and the build** (after 24's commit, 2414fcdbf). None of these touched this section's data, and none changed a word of 24.1 to 24.6:
+- 12b was built, run and read (89bbd57e3 to 54d5f8f1a; 22.7, 22.8). SAFE missed: the left GF spiked on all 100 days, with the passer singing. SONG-INHIB's reading names 12b's SAFE row. 22.8 came after this section was registered.
+- 11a's plume file came, its README was read, and the port stopped at the converter (dbc7812dc, e419ce957, b2d529269; 19.7).
+- The backlog of the day's stages was written (230b1bd6d, `brain/BACKLOG_2026-12-24_FLY_DAY.md`).
+
+**Seen for the build:** the code of `tools/maleCnsGfInputs.py` (FOLLOW-UP 1's tool), to take its keys, and the code of the three extracts the gate runs. No table, no value of `giant-fiber-input-signs.json` and no line of `jo-outputs.json` was read. `vendor/male-cns/gf-two-step.json` does not exist yet.
+
+**Built:**
+- `tools/maleCnsGfTwoStepExtract.py`: the extract (24.2).
+  - It finds the two GFs as FOLLOW-UP 1's tool does: the bodies whose type is DNp01.
+  - It reads the weights twice, a record batch at a time: first the rows onto the GFs, then every row onto an input.
+  - It writes each input with its annotation (or all five fields none), the weights' type_pre, its consensus transmitter, and its own input: synapses and rows.
+  - It stops, writing nothing, on an empty `--gf`; on a type without exactly two bodies; when no row is onto them; on a GF or an input twice in the annotations; on an input or a GF twice in the transmitter table; and on an input whose rows give two type_pre.
+  - It prints counts, no weight.
+- `brain/flyGfTwoStep.mjs`: `TWO` (24's choices), the sign, the keys, the measures, the five rows, 24.3's rules for the readings, the Brier score and FETCH.
+- `tools/flyGfTwoStepFetch.mjs`: the fetch, as 24.5 has it, after `tools/flyJoOutFetch.mjs`.
+- `tools/flyDayStage12aTwoAgg.mjs`: the reader (`<inputs> <record>`). It reads the three committed files from their places.
+- `tools/ship/flyGfTwoStep-selfcheck.mjs`: the gate, 97 checks. `tools/flyGfTwoStepSweep.mjs`: its sweep, 280 mutants.
+
+**Added to FETCH, before the fetch.** Each addition makes it stricter, and 24.3's checks are all there:
+- each table's file name is checked as well as its sha256, and the record must name the same three tables;
+- the committed inputs are the extracts' (the record's sha256 without `fetchedAt` is the file's);
+- `jo-outputs.json`, 12a's circuit and `giant-fiber-input-signs.json` were made from the same three tables;
+- the GFs are 10001 (right) and 10010 (left), the same two in the inputs, in the circuit (by somaSide) and in `giant-fiber-input-signs.json`. The inputs' GF type, and each GF's type, is DNp01;
+- the file is whole and consistent:
+  - every row is onto a GF, with a whole weight above 0, once a pair;
+  - the inputs are exactly the rows' sources, each once;
+  - each input's own input is whole, its rows are at most its synapses, and it has no row only when it has no synapse;
+  - the head's counts are the file's.
+
+So FETCH has 18 checks.
+
+**Settled now, where 24 did not say.** Each choice was made before the fetch:
+- **The LC cells' fields** (24.3 left them to the build) are those FOLLOW-UP 1's tool writes:
+  - an input is an LC cell when its type key (below) is LC4 or LPLC2;
+  - each is compared on its type key, somaSide, statusLabel (as text, or none), transmitter key, and its synapses onto each GF and in all, both ways.
+- **The keys are FOLLOW-UP 1's.**
+  - An input's type is its annotation's type, else the weights' type_pre, else "(untyped)".
+  - A transmitter is the consensus, trimmed and lower-cased, and "unknown" where there is none.
+  - Q3's counts by transmitter and by type are compared by these keys, both ways. A type is compared on its synapses onto each GF, in all, and its cells.
+- **The right GF is an intermediate of the left.** It is an input of 10010 and not a JO cell, so 24.2's definition takes it. JO's synapses onto 10001 reach 10010 through it, with in(10001) being its whole input. It is one of 12a's circuit cells, so those terms count as through the circuit.
+- **12a's circuit cells,** for OUTSIDE and the report, are the circuit's cells that are not JO cells, the GFs included.
+- **A JO cell that is an input of a GF** is not an intermediate, so a path through one (JO-A → JO-B → the GF) is not counted. w(S → x) and D1 come from `jo-outputs.json`'s edges; w(x → g) and in(x) come from the inputs.
+- **The report:**
+  - the intermediate types are ranked by their terms onto the GF, with ties by name;
+    - a type's transmitters count the cells the group reaches, by transmitter key;
+    - "their input" sums those cells' own input, and "onto" gives their synapses onto each GF;
+  - D2 by sign is given for every JO-A and JO-B type in `jo-outputs.json`, by name;
+  - each GF's inputs by transmitter: synapses, their share of its input, and cells;
+  - "through which" gives each group's I2 through the circuit onto each GF, and each circuit cell with a term above 0, the largest first.
+- **SONG-INHIB's line** also gives how much of the I2 onto the left GF passes through 12a's circuit cells. That is the size its reading says 12a's circuit holds.
+- **A-INHIB without TWO-A** is scored, but its reading is not read (24.3). The reader says so, and gives the row's outcome.
+- **OUTSIDE with D2 = 0** holds (0 ≥ 0). The reader then says that JO-A has no two-step route.
+- **The fetch's arguments,** as 12a′'s: a flag without its value is refused.
+
+**The gate** works on a made-up world:
+- the two GFs, and 12 JO cells: JO-A 6 (two of them JO-A-unclear, with no transmitter), JO-B 4 and the other JO 2;
+- 12a's 10 other cell types, one cell each;
+- 11 intermediates outside the circuit:
+  - GABA, acetylcholine, dopamine and serotonin cells (the serotonin cell has no input of its own);
+  - one untyped cell with a type_pre, and one in no annotation and no transmitter row;
+  - three LC cells;
+- 1,239 filler inputs, none reached by a JO cell, that bring the world to FOLLOW-UP 1's counts (1,455 rows, 1,261 inputs, 36,735 synapses, 311 LC cells). The right GF's input is 8,192 synapses, so every term is exact.
+
+Every value it expects is worked by hand and written in it. Among its checks:
+- section 24's words, and FOLLOW-UP 1's counts in its note;
+- each measure by group, GF and sign; the drive outside and through the circuit; the intermediate types; each type's D2 by sign; the GFs' inputs by transmitter;
+- each row at its bound, both ways, and each reading with each row alone;
+- 71 faults, each making FETCH miss exactly its own checks, with each of the 18 checks missed alone by some fault;
+- the reader's 28 lines after FETCH, one by one; each row turned alone; and a world where JO-A has no two-step route;
+- the extract on made-up Feather tables (pyarrow), and its nine stops;
+- end to end, in copies:
+  - the copy's `jo-outputs.json`, 12a circuit and `giant-fiber-input-signs.json` are made from the same tables by their own extracts (12a′'s, 12a's and FOLLOW-UP 1's);
+  - then the fetch and the reader run.
+
+**Its first run passed all 96 checks.** Planning the mutants then showed gaps that no check would catch, and the gate gained each one:
+- the name, checked whole;
+- the readings, each row alone (B-EXCITE and SONG-INHIB came and went together in every case before);
+- FETCH faults for a pair of rows twice while the inputs are still the rows' sources, an input with synapses and no row, a row's source that is no input, an input twice, a JO cell missing from `jo-outputs.json`, and a JO cell typed otherwise in the inputs;
+- a type whose cells have three transmitters (the order of a type's transmitters);
+- filler cells with no rootSide, so that an LC cell's somaSide cannot be confused with it;
+- one LC cell whose transmitter is written "Acetylcholine ", so that its key is needed.
+
+That made the gate 97 checks. It ran in about 15 seconds.
+
+**The first try of the sweep was stopped.** It ran at about 38 seconds a mutant, so the two parts would have taken about 90 minutes. The gate's end-to-end section made the three committed files, by their three Python extracts, in five copies, and four of those copies never read them. Now only the copy whose reader runs makes them. 13 mutants of each part had run, all red. The gate still passed 97 of 97, in 10 seconds.
+
+**The sweep:** 280 mutants, each applying once: 171 in the module, 45 in the reader, 26 in the fetch tool and 38 in the extract. Each sweep ran in two new tar copies of the engine, one part each, and the gate was green unmutated in each copy first.
+- **The first sweep turned 277 of the 280 red** (25 minutes, by its output files' times). Three stayed green, and each showed a gap in the gate:
+  - **M150** dropped the row count from FETCH's check of FOLLOW-UP 1's counts. No fault changed the rows while keeping the inputs and the synapses. A new fault moves one filler's 40 synapses onto the left GF to another filler's row: one row fewer, with the same inputs and synapses.
+  - **M206** joined a type's transmitters with ", " instead of " + " in the reader's line. In the world whose lines the gate reads, each type reached has one transmitter, so the join never showed (the type with three is checked in the measures, not in a line). A new check reads a world where SAD107's second cell is glutamate, and asks for "gaba 1 + glutamate 1".
+  - **M280** made the extract leave out the newline at the end of its file. The gate parsed the file, so the newline never counted. A new check asks that the file be one line of JSON, ending in one newline.
+- That made the gate 99 checks, with 72 faults. **The second sweep ran all 280 against the gate as committed,** in two new copies, with the gate green unmutated in each (99 of 99). **All 280 were red** (140 of 140 in each part), M150, M206 and M280 each on its new check. It took 25 minutes, by its output files' times.
+
+**The note's gates** become 17 with this one (99 checks).
+
+**Not checked by the build:** the extract on the real tables (that is the fetch), and how long it takes on 25 million rows.
