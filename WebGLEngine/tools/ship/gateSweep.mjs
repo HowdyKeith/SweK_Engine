@@ -17533,7 +17533,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         ]),
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
-        verdict: "render/relightHistory-selfcheck.mjs, round 102's gate (render/learned-denoiser-preregistration.md section 226: the history relit for the light's change): exit 0 in about 14 s; 24 sabotages in their own worktrees, all red, listed in its header",
+        verdict: "render/relightHistory-selfcheck.mjs, round 102's gate (render/learned-denoiser-preregistration.md section 226: the history relit for the light's change): exit 0 in about 14 s (about 55 s since section 227 gave it the verdict's exact tests to re-derive); 24 sabotages in their own worktrees, all red, listed in its header",
     }),
     // 2026-12-24, at the ship: since670 until now; two branches still going (ccr-6c3eeb7c-pxz6kx, claude/tier-2-keys-patch-4lwhzk) spend that key on rounds of their own.
     since692: Object.freeze({

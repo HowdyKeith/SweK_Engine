@@ -3492,10 +3492,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fsr4-relit-history",
+        blocker: "CLOSED",
+        what: "CLOSED, ALL FOUR HOLD (section 227, 2026-12-24): with the objects moving, the history multiplied by the change in direct light at its surface point is 8.87 % ahead of Bt (47 of 48); with the movers' vectors and a 3-frame cap, U_TN on it is 17.98 % ahead of U_TN on Bt and U_TQN 17.14 % (43 of 48 each). All eight cells are CLEAR. Five scenes lose, all R, on the movers: the worst by 36 %.",
+        how: "Job r102-test at 4bd166c2 on Greener; render/denoise-results-upscale-relight-r102.json (sha-256 aa08c014...7a05a6deb) committed unread at f7da4ee1. Re-derived by render/relightHistory-selfcheck.mjs section 4.",
+        why: "With the objects moving Bt was no better than one frame (section 225), and rounds 79 and 80 only ever changed the mover pixels.",
+    },
+    {
+        id: "fsr4-relit-device",
         blocker: "OPEN",
-        what: "ROUND 102 (section 226, registered 2026-12-24): with the objects moving, most of what the motion costs is on the surfaces that did NOT move -- the movers' old shadows, held in the history. The test: the history multiplied by the change in direct light at its surface point (Bt_S), and with the movers' vectors and a 3-frame cap on them (Bt_SV), against Bt, and U_TN and U_TQN on each.",
-        how: "Peer job denoise-r102-test at the round's code commit (CPU, about seven to ten hours); section 227 reads render/denoise-results-upscale-relight-r102.json. If a net's hypothesis holds with no HARM cell, the next round is the device pass and its cost.",
-        why: "With the objects moving Bt is no better than one frame (section 225), and rounds 79 and 80 only ever changed the mover pixels.",
+        what: "The relit history (section 227) as a device pass: the direct light now and a frame ago, the ratio on the reprojected history, the movers' vectors and the 3-frame cap; matched to the CPU rule and timed on the GTX 1080 and the Intel. Not yet registered.",
+        how: "Its own registration fixes the frame-time limit first. The shadow test is up to five rays a light a pixel; keeping the last frame's direct light beside the history saves the second set. To settle there: whether metal movers keep the vectors (the five losing scenes), and how the Intel affords it at half or quarter size.",
+        why: "Section 226 fixed this as the next round if either net's hypothesis held with no HARM cell. Both did.",
     },
     {
         id: "fsr4-motion-default-nets",

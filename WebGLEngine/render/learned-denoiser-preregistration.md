@@ -13844,3 +13844,73 @@ A cell is HARM, SUSPECT or CLEAR by section 224's rule, Holm over that net's fou
 Its file is returned with its sha-256 and committed byte for byte and unread, its hash checked against the report. Section 227 reads it.
 
 (Section 227 is held for round 102's verdict.)
+
+## 227. ROUND 102's VERDICT -- ALL FOUR HOLD: THE RELIT HISTORY TAKES 18 % OFF U_TN's ERROR AND 17 % OFF U_TQN's WITH THE OBJECTS MOVING, AND HARMS NO CELL. ITS DEVICE PASS IS THE NEXT ROUND
+
+**How it ran.** Job r102-test at the round's code commit 4bd166c2, on the peer Greener (i7-6850K, 12 cores, win32, node v24.15.0): one attempt, exit 0,
+37,239 s (10.3 hours), 96 sequences rendered and none from a cache. render/denoise-results-upscale-relight-r102.json came back at 101,727 bytes, sha-256
+aa08c014...7a05a6deb, matching the report, and was committed byte for byte and unread at f7da4ee1. determinism: true. Both nets are the committed candidates
+(seed 1).
+
+**The hypotheses** (objects moving; the exact sign-flip test over 48, Holm over the four; an effect is the mean per-scene log of the reference's display relMSE
+over the arm's):
+
+| | | mean effect | scenes better | p | Holm's threshold | holds |
+|---|---|---|---|---|---|---|
+| H102a | Bt_S over Bt | **+8.87 %** | 47 of 48 | 7.1e-15 | 0.0125 | **yes** |
+| H102b | Bt_SV over Bt_S | **+7.04 %** | 40 of 48 | 2.2e-5 | 0.05 | **yes** |
+| H102c | U_TN on Bt_SV over U_TN on Bt | **+17.98 %** | 43 of 48 | 1.7e-9 | 0.0167 | **yes** |
+| H102d | U_TQN on Bt_SV over U_TQN on Bt | **+17.14 %** | 43 of 48 | 2.3e-9 | 0.025 | **yes** |
+
+**The controls hold.** C1: 45, 46, 48 and 48 of 48 beat the noisy input. C2: the better shuffled-target net is 144 % worse than Bt_SV. C3: no scene is near its
+floor. C4 and C5 hold, and the two motions shared every measured frame.
+
+**The family condition: all eight cells are CLEAR,** and in every one the relit chain is ahead:
+
+| | objects, R | objects, C | lights, R | lights, C |
+|---|---|---|---|---|
+| U_TN | +6.70 % (19 of 24) | +29.26 % (24) | +0.97 % (17) | +3.84 % (21) |
+| U_TQN | +6.25 % (19) | +28.03 % (24) | +0.95 % (19) | +3.83 % (21) |
+
+**What it means, as section 226 fixed it:** H102c and H102d hold with no HARM cell, so **the relit history is worth building for both GPU classes. The next round is
+its device pass and its cost,** under a limit registered then. Nothing ships on this round.
+
+**What it corrects.** Section 183 closed the moving-object history work, reading the error as the movers' own changing shading. That was a reading of the mover
+pixels, the only ones rounds 79 and 80 could change. Most of what the relighting recovers is on the pixels that did not move.
+
+**Descriptive, deciding nothing.**
+- **Where** (objects moving, mean display relMSE x 1e3; the movers are 24 % of the frame):
+
+  | | the movers | the rest |
+  |---|---|---|
+  | B1 | 6.142 | 0.814 |
+  | Bt | 6.256 | 1.012 |
+  | Bt_S | 6.255 | 0.713 |
+  | Bt_SV | 5.417 | 0.713 |
+  | U_TN on Bt | 6.143 | 0.873 |
+  | U_TN on Bt_SV | 5.214 | 0.590 |
+
+  Relighting takes 29.5 % off the rest and nothing off the movers; the vectors with the 3-frame cap take 13.4 % off the movers.
+- **Against one frame, objects moving:** Bt is 7.29 % behind B1, Bt_S 1.58 % ahead (p 0.26) and **Bt_SV 8.62 % ahead** (37 of 48, p 0.0003). The history pays again.
+- **Bt_S alone** gives U_TN 9.40 % and U_TQN 9.05 %, on 47 of 48 each: about half the gain, without vectors, and with one scene behind.
+- **The gain is mostly C's.** Bt_S is 15.65 % ahead on C and 2.09 % on R; Bt_SV over Bt_S is 10.60 % on C and 3.49 % on R, where alone it is not significant (p 0.075).
+- **Five scenes lose, all R.** U_TN's worst is R 117016 at -36.4 %, then -9.7, -8.0, -3.6 and -0.6 %. Relighting is level or ahead on all five; the loss is the vectors' and the
+  cap's, on the movers. All five have metal spheres, whose reflections do not travel with the surface. That is a guess at the cause, not a measurement: most R
+  scenes have them.
+- **Lights moving:** Bt_S is 2.10 % ahead of Bt (38 of 48), U_TN 2.40 % and U_TQN 2.39 %. Bt_SV is Bt_S there to 0.001 %.
+- **The ratio was off 1 by more than 1 %** on 3.7 % of pixels with the objects moving (7.9 % with vectors) and 17.5 % with the lights moving. The mean history is 4.44 frames for
+  Bt and Bt_S and 4.08 for Bt_SV.
+
+**The predictions: all seven HELD.**
+- **P1:** the controls.
+- **P2:** H102a at 8.87 %, inside 4-12 %.
+- **P3:** H102b at 7.04 %, inside 3-10 %.
+- **P4:** 17.98 % and 17.14 %, inside 9-20 %.
+- **P5:** 29.5 % off the rest, inside 15-35 %; the movers within 1 % (0.01 %).
+- **P6:** C gains more than R from Bt_S.
+- **P7:** 2.10 % with the lights moving, inside 0.3-3 %; no cell is HARM.
+
+They were written with the pilot in hand, so this says the pilot's figures carried over to new scenes, and little about foresight.
+
+**What is not shown.** The cost on a GPU; shadow rays against meshes (every scene here is spheres); lights and transforms an engine knows only roughly; a surface whose light
+is mostly bounced. For the device round, whether the vectors should skip metal movers is a question for its own registration and new scenes.
