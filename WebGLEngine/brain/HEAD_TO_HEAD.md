@@ -9291,3 +9291,27 @@ certainly costs more than the whole CPU pass, and 48 is a guess at the crossing)
 H191 found loose boxes are where L-BFGS wins, and at equal time it now buys far more); AHEAD ON CHAIN48 65%; THE FLAT ENERGY IS THE SAME ENERGY 90%
 (measured to 5e-13 beforehand in all eight worlds, so the risk is a world the gate reaches that the measurement did not).
 
+## Round H194, AMENDED BEFORE ITS RUN (2026-12-24, nothing of the round run: only the agreement and cost measurements named here, which read no gap)
+
+1. **The pass is seventeen dispatches, not one.** The registration said "one dispatch does the whole pass, as H98's does". Written that way it ran, and
+   agreed with the port to 3.9e-6 on CHAIN, but a single workgroup is ONE multiprocessor of the card, so part 2 would have answered a question about
+   the card with about a twentieth of it. H119 split the cloth kernel for this reason. The pass is now one dispatch a stage, seventeen in all, inside
+   ONE command encoder and ONE submission -- so an iteration is still one round trip, which is what the registration rests on. Measured on this box's
+   software adapter: the two forms give the same answer to the last bit on all three worlds, and the split one is 2.4 to 3.2 times faster.
+2. **The size sweep's worlds are hinge chains**, chainWorld(n, 0.2 n + 1): one object, a real graph, every body free. The registration said "a synthetic
+   line graph", which is what a chain of that many links is, but the name is now written down.
+3. **The agreement bar is read on the direction AND the scales.** 1e-5 of the largest direction, and 1e-5 relative on each scale. The registration said
+   "the direction and scales within 1e-5 of the CPU's largest", which did not say what "largest" means for two scales. Measured beforehand: 3.9e-6,
+   4.1e-6 and 5.1e-6 on the directions, 1.3e-7 or better on the scales.
+4. **Every arm answers the same steps**, those of the reference's own run, from the same start, as H191's sameProblems does -- not its own run. NeDO
+   keeps its own history from step to step. The registration did not say which, and H191's is the one that compares solvers on identical problems.
+5. **Timing and grading are separate passes**, as H188 and H193 do: the arms are timed first, with no reference solve in the way, and graded after.
+6. **A seventh check, and why it was missing.** The round's own rehearsal on this box's software adapter (which writes nothing and weighs nothing) read
+   the flat energy over 40 steps of every world and gave HEAP, HEAP unlagged and HEAP cubic the same figure to fifteen digits -- because a heap's lowest
+   box needs about 37 steps to reach the floor, so 40 probes read almost none of the contact code. The probes are now 120, each records whether the
+   energy's contact term was above zero, and **check 7** requires every world that presses on a floor or on another body to have reached contact. Part 6
+   would otherwise have been read off the inertia and hinge terms alone.
+7. **What the rehearsal showed me, disclosed.** It printed NeDO's own median gaps on CHAIN at 5, 10 and 20 iterations (0.144, 0.0496, 0.0140) and the
+   energy agreement (1.5e-13 at worst). It could not print an equal-time comparison: on a software adapter the device step costs 89 to 284 ms and no
+   L-BFGS count up to 160 is that dear, so every cell read "no count". Nothing of the comparison the parts are about has been seen, and no bar has moved.
+

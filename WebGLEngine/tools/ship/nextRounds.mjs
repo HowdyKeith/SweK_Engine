@@ -379,10 +379,11 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "nedo-bodies-contact-and-gpu",
-        blocker: "OPEN",
+        blocker: "CLOSED 2026-12-24 by H194 (built; waiting on Greener). The contact half closed at H187 and H191; the GPU half is H194 -- NeDO's rigid network as a 17-stage WGSL kernel (physics/learned/nedoRigidWgsl.mjs), its 17 dispatches in one submission (nedoRigidDevice.mjs), and the rigid energy in flat arrays (nedoRigidFast.mjs) so L-BFGS can be the reference at 48 bodies: it took CHAIN from 68.8 ms a step to 24.7 ms and CHAIN48 from 605 ms to 200 ms, without which the equal-time question could not be asked at that size at all.",
         what: "What H178 left out was contact between bodies and the GPU. The contact is in since H187 (a stack, a heap, one soft block on another) and H191 (boxes thrown together, a chain that piles up; hinged neighbours never touch, as in Newton's). Built and waiting on Greener: H188, the soft block's step on the card against L-BFGS in the same milliseconds. Still open after it: the rigid network on the GPU. On this box's CPU a NeDO step costs 85-145 ms on the 216-vertex block and 11-22 ms on the rigid scenes, against 1-5 ms for L-BFGS at the same count, so per millisecond L-BFGS is not shown to lose.",
         how: "H188 ran on Greener and was NOT WEIGHED (its own reference converged on 99.44% of SOFT8's graded steps and 95.56% of SOFT12's, against 99.5%; two EQUAL arms took more than 15% less time than the NeDO arm they were matched to). Unweighed it showed NeDO's device step, at 10 iterations, 21 to 1,150 times closer at equal time on the four blocks (at 5 on the smallest, L-BFGS was closer), real time on the two small ones, and a tetrahedron of the 2,197-vertex block turned inside out. Next, registered before anything is rerun: nedo-soft-equal-time-again. The rigid network on the GPU is still unwritten.",
         why: "H178 counts iterations. Which solver the lab should default to depends on time.",
+        note: "H194 asks both halves at once: from how many bodies the card beats this CPU (a sweep of hinge chains, 6 to 384 bodies), and whether NeDO's step is nearer the exact answer than L-BFGS given at least the same milliseconds, on a hinge chain, a heap of boxes and a 48-link chain. The device network agrees with the float64 port to 3.9e-6 on direction and 1.3e-7 on scales (software card); check 1 refuses a software adapter, so the round can only be weighed on Greener.",
     },
     {
         id: "nedo-soft-equal-time-again",
