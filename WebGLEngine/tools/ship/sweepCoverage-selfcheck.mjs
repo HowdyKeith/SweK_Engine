@@ -1653,6 +1653,10 @@ console.log("\n*** v4647m -- THE VERDICT MUST NOT DEPEND ON WHICH RUN HAPPENED L
 }
 
 REPORT.write();
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: sweepCoverage.mjs "was: 2792, now: 3804" made "was: 2792, now: 3904".
+{ const D = SC.BUDGET_DRIFT_V4536, x = D.hourDrift.map((h) => h.now / h.was), w = Object.fromEntries(D.referenceWorkloadsTried.map((r) => [r.name, r.movedUnderLoad]));
+  ok("BUDGET_DRIFT_V4536 holds what its readers quote from it: the hours moved five gates by 12% to 36%, and neither reference workload moved as the gates did", D.budgetMs === SC.BUDGET_MS && Math.round((Math.min(...x) - 1) * 100) === 12 && Math.round((Math.max(...x) - 1) * 100) === 36 && w.refCompute < D.gatesMovedUnderLoadFrom && w.refSpawn > D.gatesMovedUnderLoadTo && D.hourDrift.every((h) => fs.existsSync(path.join(ENG, h.gate))), `${x.map((v) => v.toFixed(2)).join(", ")}`); }
 console.log(`\nsweepCoverage-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILURE(S)"}`);
 process.exit(fails === 0 ? 0 : 1);
 

@@ -13,7 +13,7 @@ import { HARDWARE_ARGS } from "./webgpuHarness.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2), SMOKE = args.includes("--smoke");
 const OUT = path.join(ENG, "brain/rig-results", SMOKE ? "head-to-head148-smoke.json" : "head-to-head148.json");
-const write = (r) => { fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(r, null, 1) + "\n"); for (const l of H.report(r)) console.log(l); console.log("[h148] written " + path.relative(ENG, OUT)); };
+const write = (r) => { fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(r, null, 1) + "\n"); for (const l of H.report(r)) console.log(l); console.log("[h148] written " + path.relative(ENG, OUT).replace(/\\/g, "/")); };
 const SMOKE_OPTS = { seeds: [0], warm: 360, end: 2160 };
 
 if (args[0] === "read") {

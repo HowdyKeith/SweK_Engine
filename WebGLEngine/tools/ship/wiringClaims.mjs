@@ -125,10 +125,10 @@ export function importedModules(root = ENG, ctx = newContext()) {
 
 /** A claim sentence, the module it names, and whether that module is actually reachable. */
 /** A contrast line names TWO modules ("A is unwired while B is live"); anything past that is prose. */
-export const MAX_SUBJECTS_PER_CLAIM = 2;
+const MAX_SUBJECTS_PER_CLAIM = 2;
 
 /** Lines that matched a claim pattern but name too many modules to be a record. Filled by auditClaims(). */
-export const proseBlocks = [];
+const proseBlocks = [];
 
 export function auditClaims(root = ENG, ctx = newContext()) {
     const reached = importedModules(root, ctx);

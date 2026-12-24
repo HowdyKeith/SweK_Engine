@@ -32,5 +32,5 @@ if (!env.python) report.notes.push("python with numpy, pillow and scikit-image w
 fs.mkdirSync(path.join(ENG, "render"), { recursive: true });
 const out = path.join(ENG, "render", `tsnc-own-sets-${preset}.json`);
 fs.writeFileSync(out, JSON.stringify(report, null, 1) + "\n");
-console.log(`tsncRigStudy ${preset}: ${report.ok ? "OK" : "FAILED"}; ${report.sets.length} sets; GPUs ${report.gpuList.map((g) => g.description || g.name).join(" | ") || "none"}; ${report.problems.length} problems${report.problems.length ? ":\n  " + report.problems.join("\n  ") : ""}\nwrote ${path.relative(ENG, out)}`);
+console.log(`tsncRigStudy ${preset}: ${report.ok ? "OK" : "FAILED"}; ${report.sets.length} sets; GPUs ${report.gpuList.map((g) => g.description || g.name).join(" | ") || "none"}; ${report.problems.length} problems${report.problems.length ? ":\n  " + report.problems.join("\n  ") : ""}\nwrote ${path.relative(ENG, out).replace(/\\/g, "/")}`);
 process.exit(report.ok ? 0 : 1);

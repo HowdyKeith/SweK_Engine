@@ -32,7 +32,7 @@
 import { createSphWorld } from "../../physics/sph/sph.js";
 import { cflNumber, cflStep } from "../../physics/sph/cfl.js";
 
-export const CFL_OBSERVABLES = [
+const CFL_OBSERVABLES = [
     "acousticCourant", "advectiveCourant", "optimismFactor", "maxSpeed", "soundSpeed",
     "breakDt", "lastGoodDt", "breakOverHOverC", "scalesWithC", "allFinite", "finiteButBroken",
     "h", "dt", "steps", "particles",
@@ -47,7 +47,7 @@ export const CFL_MODES = ["sweep", "acoustic", "runaway", "advectiveonly"];
 const DEF = { h: 0.1, mass: 0.02, soundSpeed: 15, visc: 0.1, dt: 0.002, steps: 200, n: 6 };
 const G = 9.81;
 
-export function cflDefaults(hyp) {
+function cflDefaults(hyp) {
     const h = { mode: "acoustic", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

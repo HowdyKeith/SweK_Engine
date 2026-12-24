@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 533,
+  "page": 540,
   "demo": 49,
   "builtin": 38
  },
@@ -240,6 +240,14 @@
    "display": "Atlantis Host",
    "href": "/atlantis-host.html",
    "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "avatar-duet.html",
+   "display": "Avatar Duet",
+   "href": "/avatar-duet.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -1540,6 +1548,14 @@
   },
   {
    "kind": "page",
+   "id": "fly-avatar.html",
+   "display": "Fly Avatar",
+   "href": "/fly-avatar.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "fly-brain.html",
    "display": "Fly Brain",
    "href": "/fly-brain.html",
@@ -1551,6 +1567,14 @@
    "id": "fly-connectome.html",
    "display": "Fly Connectome",
    "href": "/fly-connectome.html",
+   "section": "Fruit Fly Brain",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "fly-day.html",
+   "display": "Fly Day",
+   "href": "/fly-day.html",
    "section": "Fruit Fly Brain",
    "collision": false
   },
@@ -2980,6 +3004,14 @@
   },
   {
    "kind": "page",
+   "id": "rainbow.html",
+   "display": "Rainbow",
+   "href": "/rainbow.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "rank-repair-3d.html",
    "display": "Rank Repair 3d",
    "href": "/rank-repair-3d.html",
@@ -3096,6 +3128,14 @@
    "display": "Report",
    "href": "/report.html",
    "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "rig-avatar.html",
+   "display": "Rig Avatar",
+   "href": "/rig-avatar.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -3628,6 +3668,14 @@
   },
   {
    "kind": "page",
+   "id": "sprite-stack-ties.html",
+   "display": "Sprite Stack Ties",
+   "href": "/sprite-stack-ties.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "sprite-stack-tight.html",
    "display": "Sprite Stack Tight",
    "href": "/sprite-stack-tight.html",
@@ -3992,6 +4040,14 @@
    "display": "View",
    "href": "/view.html",
    "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "visi-avatar.html",
+   "display": "Visi Avatar",
+   "href": "/visi-avatar.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {

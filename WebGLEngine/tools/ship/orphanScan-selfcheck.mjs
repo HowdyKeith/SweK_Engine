@@ -26,7 +26,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { orphanScan, SHADER_POP, MODULE_POP, REPORT_MODULE, DIRECTORY_LOADED } from "./orphanScan.mjs";
+import { orphanScan, filesNaming, SHADER_POP, MODULE_POP, REPORT_MODULE, DIRECTORY_LOADED } from "./orphanScan.mjs";
 
 let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
@@ -234,6 +234,17 @@ console.log("\n2c. the records that were counting as references");
         /inBlock/.test(fs.readFileSync(path.join(HERE, "orphanScan.mjs"), "utf8")),
         "prose lives in whole-line comments; a `/*` mid-line is far more likely to be a string than a doc block, " +
         "and treating it as a comment is what destroyed 71.7% of server.js");
+}
+
+// 2026-12-23 -- ONE PASS FOR ALL NAMES. The search is held to the test it replaced, `text.includes(name)`, on small random texts over three letters (names inside names, overlaps, repeats, a name that
+// is another's ending) and on the cases a random draw would miss.
+//   Broken three ways, red by this row's name each time: the shorter name ending inside a longer one dropped (link), the fail step taken from the root, two files cut to one.
+{
+    let seed = 7; const rnd = (n) => (seed = (seed * 1103515245 + 12345) % 2147483648) % n, word = (n) => Array.from({ length: n }, () => "ab-"[rnd(3)]).join("");
+    let asked = 0; const wrong = [], held = (names, texts) => { const ids = texts.map((_, i) => i), r = filesNaming(names, ids, (i) => texts[i]); for (const n of new Set(names)) for (const me of [-1, ...ids]) { asked++; if (r.get(n).some((g) => g !== me) !== ids.some((g) => g !== me && texts[g].includes(n))) wrong.push(n); } };
+    for (let k = 0; k < 200; k++) held(Array.from({ length: 12 }, () => word(1 + rnd(5))), Array.from({ length: 4 }, () => word(rnd(14))));
+    held(["index", "dex", "Index.js", "caf\u00e9", "x"], ["indeindex", "un caf\u00e9 \u4e2d dex", "", "Index.jsx", "in\u00e9dex"]);
+    ok("!! the one-pass search answers as `includes` does, for every name and every asking file", wrong.length === 0 && asked > 5000, `${asked} questions, ${wrong.length} answered differently ${wrong.slice(0, 5).join(" ")}`);
 }
 
 console.log();

@@ -264,5 +264,10 @@ ok("the shipped tree has no override file yet, so nothing here has changed behav
     !fs.existsSync(FILE),
     "the editor exists and the file does not: every placement in the tree is still SECTIONS' own");
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: pagePlacements.mjs "/raycast/ext/dev," made "/raycast/ext/devs,".
+{ const P = await import("./pagePlacements.mjs"), L = P.macPages(), text = (f) => (fs.existsSync(path.join(ENG, f)) ? fs.readFileSync(path.join(ENG, f), "utf8") : null), wrong = [];
+  for (const { file, why } of L) { let t = text(file); for (const m of (t || "").matchAll(/from "\/(ui\/[\w./-]+)"/g)) t += text(m[1]) || ""; if (t === null) { wrong.push(file + " is not a page"); continue; } for (const r of why.match(/\/[a-z]+(?:\/[a-z-]+)+/g) || []) if (!t.includes(r)) wrong.push(`${file} does not use ${r}`); }
+  ok("macPages: every page is there once, and really uses each route its reason names, itself or in the ui module it mounts", L.length >= 6 && new Set(L.map((p) => p.file)).size === L.length && L.every((p) => p.why.length > 10) && !wrong.length, wrong.join("; ") || `${L.length} pages`); }
 console.log(fails ? `\npagePlacements-selfcheck: ${fails} FAILED` : "\npagePlacements-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);

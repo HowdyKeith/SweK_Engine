@@ -122,7 +122,7 @@ try {
     const gb = await import("./gateBudget.mjs");
     REFERENCE_TABLE = gb.MEASURED || {};
 } catch { REFERENCE_TABLE = {}; }
-export function readLocal(file = LOCAL) {
+function readLocal(file = LOCAL) {
     try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return { runs: {} }; }
 }
 function writeLocal(data, file = LOCAL) {

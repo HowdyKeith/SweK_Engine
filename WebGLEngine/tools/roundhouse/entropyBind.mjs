@@ -17,7 +17,7 @@
 
 import { entropy, maxEntropy, binaryEntropy, kraftSum, huffmanLengths, expectedLength } from "../../physics/info/entropy.mjs";
 
-export const ENTROPY_OBSERVABLES = [
+const ENTROPY_OBSERVABLES = [
     "H", "expectedLen", "excessOverH", "shannonHolds", "kraftSum", "kraftHolds",
     "uniformH", "uniformExact", "maxH", "belowMax", "binaryAtHalf", "symbols",
 ];
@@ -27,7 +27,7 @@ export const ENTROPY_MODES = ["coding", "bounds", "mergelargest"];
 // The textbook weight set, so a reader can check the arithmetic against any information-theory chapter.
 const DEF = { weights: [45, 13, 12, 16, 9, 5], uniformN: 8 };
 
-export function entropyDefaults(hyp) {
+function entropyDefaults(hyp) {
     const h = { mode: "coding", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     if (!Array.isArray(c.weights) || c.weights.length < 2 || !c.weights.every((w) => Number.isFinite(w) && w > 0)) {

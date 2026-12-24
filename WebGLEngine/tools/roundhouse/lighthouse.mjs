@@ -29,7 +29,7 @@
 
 import crypto from "node:crypto";
 
-export const LIGHTHOUSE_KIND = "swek-lighthouse-roster";
+const LIGHTHOUSE_KIND = "swek-lighthouse-roster";
 
 /** Content-addressed peer key: same machine keeps its slot across check-ins, no registry to maintain. */
 export function peerKey({ host = "?", arch = "?", platform = "?", master = "" } = {}) {

@@ -278,6 +278,9 @@ export class TreeSpawner {
         };
     }
 
+    /** Is this entity a tree that is still standing where it was planted? One that has been picked up and thrown has left the registry. */
+    isPlanted(id) { return this._registry.has(id); }
+
     // Round 21 — find the nearest live tree to (x, z) within maxDist
     // and remove it from the registry + despawn its ECS entity.
     // Returns { x, y, z, assetId, scale } so the caller can build a

@@ -1194,3 +1194,105 @@ Then, as a check and not a read: `node tools/ship/afterVerdict.mjs --changed --b
 
 ### 20.8 PC8, closed (2026-12-21)
 Asked once more for his words on the world page, Keith answered "Leave PC8 unread". **PC8 is NOT READ**, and that is final. The totals of 20.6 are the round's: 39 rows, 38 read, 32 held, 6 missed (PA10, PB5, PB9, PB13, PH1, PH5), 1 not read (PC8); expected over the rows read 26.84, over all 39 27.39; the hard rows 9 of 9. Round P is closed. Left open by it and not planned in 19.6: the six sprite-stack pages are linked from no index (the ship's page-index step, 20.1 item 23), and the case-study count is left for the ship (20.1 item 22).
+
+## 21. ROUND T REGISTER (2026-12-23; written BEFORE any Round T code exists; sections 0 to 20 above are as written and are not edited)
+
+### 21.0 What this is
+Keith, 2026-12-23: "lets start rounds 1 and 2, and also do 4 and then 5". Round 5 was offered to Keith as "is the flicker visible? ... never checked whether they flicker from one frame to the next". **That was wrong: Round P measured exactly that** (20.3, 20.5: about 135 pixels a frame pair, nearly all blinks, on both cards, under every
+depth policy) and left the cause open. So this round asks what the floor is, whether it can be removed, and only then whether a person can tell.
+
+### 21.1 What I know (read before registering; nothing was run for this round)
+* From `STACK_VERT`: a pixel's ray meets the plane of height y at one point, so its closeness is `tilt y + lift (v / k + lift y) / tilt`. **It depends on the pixel and on y, not on the stack.** Two stacks whose slices of one height both have a texel at that point have exactly the same depth, and rounding picks the winner.
+* Round J's world puts stacks 15 texels apart; `sixOverlapping`'s comment gives the model's footprint as 24 by 18. So neighbours stand inside one another, and equal heights are everywhere. Section 14 found the changed pixels of a wider range to be exact ties.
+* 20.1 item 2: SwiftShader has unexplained pixels on pairs whose range did not change.
+
+### 21.2 The claim and the fix
+**Claim:** the floor is z-fighting between stacks that overlap in the world, and nothing else.
+**Fix:** each stack gets a constant added to its closeness, `b(i) = 0.25 g frac(i 0.6180339887)`, where `i` is its place in the list and `g` the closeness between two neighbouring slices, `(tilt + lift^2 / tilt)` times the smallest step in height. At most a quarter of a slice, so no order between heights can change; the same every frame, so a tie always breaks the same way.
+It is off unless asked for: `render/spriteStack.mjs` and `spriteStackThree.js` are not edited. New files: `render/spriteStackTie.mjs` (pure), `render/spriteStackTieThree.js`, `sprite-stack-ties.html`, a pure gate and a Run gate.
+**A tie pixel** is one where, on the CPU from the same data, the highest slice with a texel there has one in two stacks or more, with different colours.
+
+### 21.3 The rows (each with my probability; frozen here; a bound is not moved after a read)
+
+| row | text | p |
+|---|---|---|
+| TA1 | SwiftShader, one fixed range, 24 frames: at least 99 percent of the unexplained pixels are tie pixels in the later frame | 85 |
+| TA2 | the same pixels: at least 99 percent show, before and after, a colour of one of the tied stacks | 82 |
+| TA3 | the same world with the stacks 30 texels apart (their turning discs do not overlap), no fix: 0 unexplained pixels | 78 |
+| TB1 | SwiftShader, fix on, one fixed range: 0 unexplained pixels | 75 |
+| TB2 | SwiftShader, fix on, every one of the four range policies: at most 1 percent of the same policy without it | 75 |
+| TB3 | SwiftShader: a frame with the fix differs from the frame without it only at tie pixels | 85 |
+| TC1 | GTX 1080, 120 frames: fix on, the exact, Q, 4Q and wide policies each at most 1 percent of the same policy without it | 72 |
+| TC2 | GTX 1080: fix on, wide: 0 unexplained pixels | 58 |
+| TC3 | GTX 1080: at least 99 percent of the unexplained pixels without the fix are tie pixels | 75 |
+| TC4 | GTX 1080, 30,000 stacks: the fix costs at most 5 percent of the frame time | 75 |
+| TD1 | Keith, on a page that plays the walk twice as A and B (which is which is drawn at random and hidden): picks the one without the fix as the one that flickers. "Cannot tell" is a miss. NOT READ if Keith does not look | 50 |
+
+### 21.4 What each miss would say
+TA1 or TA2 missed: part of the floor is something else (a texel edge at a pixel centre), and TC1 would then miss too. TA3 missed: stacks need not overlap for it. TB1 or TC2 missed with TB2 or TC1 held: a few pixels remain and I would say which. TB3 missed: the fix changes the picture where it has no business to. TD1 missed: the floor is measurable and not worth a default.
+
+### 21.5 Not in this round
+Making the fix the default; stacks that are culled or re-ordered between frames (then `i` must be the stack's own number, not its place); the perspective path; the tight quads.
+
+### 21.6 The order
+The pure module and its gate, sabotaged; the three.js half, the page and the Run gate; the SwiftShader read, once; the request to Greener; the page for Keith.
+
+### 21.7 ADDENDUM, before any Round T code
+**TD1 asks six times, not once.** One choice between two would be right half the time by guessing. The page draws which of A and B has the fix afresh for each of six questions; TD1 holds if at least five of the six name the one without it (by guessing: 7 of 64, 11 percent). "Cannot tell" counts against. The probability stays at 50.
+**The world of TA3** is Round J's with every x and z doubled, so 30 texels apart; the window and its movement are the same.
+**The frames of the SwiftShader rows** are 24 consecutive ones around the first change of the stable range, as Round P's PB2. TB3 reads the first and the last of them.
+
+### 21.8 The SwiftShader read of arms TA and TB, once (2026-12-23), and what it says
+Frames 0 to 23. Unexplained pixels without and with the tie-break: exact 50 and 32, Q 55 and 32, 4Q 44 and 32, wide 35 and 32.
+**TA1 MISSED** (15 of 35 are tie pixels), **TA2 MISSED** (15 of 35), **TA3 MISSED** (289 with the stacks 30 apart), **TB1 MISSED** (32), **TB2 MISSED**, **TB3 MISSED** (3,926 of 3,996).
+**The claim of 21.2 is wrong.** Ties are part of the floor (28 of 50 under the exact range, 15 of 35 under one range), but stacks that never touch flicker too, and the tie-break leaves 32 of 35. One mechanics check of the Run gate also failed for the same reason: at 50 of 3,996 changed pixels the card did not draw what the CPU says it should.
+
+### 21.9 REGISTER of a second arm (written after 21.8 was read and before any code for it)
+**What I have seen:** 21.8, and the first odd pixel of each list: a CPU answer of one colour and a drawn neighbour colour, several of them in the top row of the window (a quad cut by the window's edge there).
+**The second cause, as a claim:** a pixel whose centre lies almost exactly on the edge between two texels. The card finds the texel by interpolating across a quad whose corners it first rounds (to 1/16 or 1/256 of a pixel), and that rounding changes as the window's origin moves, though the movement is a whole number of pixels.
+**The second fix (PIXEL TEXEL):** the fragment shader works out its texel from its own pixel number, as `cpuRaster` does, and does not interpolate it: `(pixel - origin) / k - place of the stack` is exact in floating point for the whole-pixel origins and half-texel places used here, so the same point of the world gets the same texel in every frame. The quad is made half a pixel larger on each side so that its rounded edge never decides. It is used together with the tie-break ("both fixes"), and alone for TV2.
+**An edge pixel at reach e:** over the pixel's centre and that centre moved by e in the eight directions, the CPU's highest texels show both the colour before and the colour after. (Reach 0 is the tie pixel with a swap.)
+
+| row | text | p |
+|---|---|---|
+| TU1 | SwiftShader, one range, no fix: at least 99 percent of the unexplained pixels are edge pixels at reach 1/16 of a pixel | 75 |
+| TU2 | GTX 1080, the same at reach 1/64 | 68 |
+| TV1 | SwiftShader, both fixes, every one of the four policies: 0 unexplained pixels | 82 |
+| TV2 | SwiftShader, the pixel texel alone, stacks 30 texels apart: 0 unexplained pixels | 85 |
+| TV3 | SwiftShader, both fixes, the first and last frame: every pixel is the CPU's (the winner of the tie finder) | 55 |
+| TV4 | GTX 1080, 120 frames, both fixes, every one of the four policies: 0 unexplained pixels | 75 |
+| TV5 | GTX 1080, 30,000 stacks: both fixes cost at most 10 percent of the frame time | 55 |
+
+**TC1 to TC4 stay registered for the tie-break alone** and are read on the card as written; after 21.8 I expect TC1, TC2 and TC3 to miss. **TD1's page compares no fix with BOTH fixes**, if TV1 holds.
+**The failed mechanics check** is replaced, not loosened: where the CPU's answer does not change within 1/16 of a pixel, every changed pixel must show the CPU's winner, with no exceptions.
+
+### 21.10 The SwiftShader read of the second arm, once (2026-12-23)
+Unexplained pixels over 24 frames, no fix / tie-break / both: exact 50 / 32 / **0**, Q 55 / 32 / **0**, 4Q 44 / 32 / **0**, wide 35 / 32 / **0**.
+**TU1 HELD** (35 of 35 are edge pixels at 1/16 of a pixel), **TV1 HELD**, **TV2 HELD** (289 without, 0 with the pixel texel), **TV3 HELD** (0 of 1,843,200 pixels differ from the CPU's picture).
+So on SwiftShader the floor has two causes, ties in depth and texel edges, and the two fixes together leave nothing. The tie-break alone leaves most of it.
+**One thing TU1 does not cover:** with the stacks 30 apart, 77 of the 289 are NOT edge pixels at 1/16; the first is in the window's top row, where a quad is cut by the window's edge and the error is larger. The pixel texel removes those as well.
+**Counts here are small** (about two a frame pair, against 135 on the two cards), so the cards decide (TC, TU2, TV4, TV5). Not read yet.
+
+### 21.11 The GTX 1080 read, once (2026-12-23, Greener, job gate-spritestacktrun-a1800380-tqicrx at `a1800380c`)
+Unexplained pixels over 120 frames, no fix / tie-break / both: exact 16,047 / 695 / **0**, Q 16,318 / 695 / **0**, 4Q 15,382 / 695 / **0**, wide 15,696 / 695 / **0**. The first column is Round P's (20.3) to the pixel.
+**TC1 MISSED** (695 is 4 percent), **TC2 MISSED** (695), **TC3 MISSED** (15,120 of 15,696, 96 percent; the line was 99), **TC4 HELD** (the tie-break costs 4.72 percent), **TU2 HELD** (15,696 of 15,696), **TV4 HELD**, **TV5 MISSED** (both fixes cost 21.2 percent; the line was 10: medians near 5.9 and 7.2 ms at 30,000 stacks).
+Described: both fixes give the CPU's picture at all 921,600 pixels of frames 0 and 119; stacks 30 apart, 590 without a fix, 0 with the pixel texel.
+**So on the card the floor is mostly ties** (96 percent; on SwiftShader under half), the rest texel edges. The tie-break alone removes 95.7 percent for about 5 percent of the time; both remove all of it for about 21.
+
+**The gate was red on Greener, on its SwiftShader half.** With both fixes the policy Q had 4 unexplained pixels in 24 frames (worst pair 2, 2 of them blinks), neither ties nor texel edges; every other policy 0, and every other SwiftShader number the sandbox's. So TV1, held in the sandbox (21.10), did not hold on the same software renderer on Greener. Two wrong pixels in one frame would give exactly these counts,
+but the gate did not say where they were. In the sandbox 1,296 redrawn frames of that walk, in five browsers side by side, had no changed pixel. The cause is not known. The guard stays as it is; the gate now names such pixels, says what the CPU wants there and draws the frame again.
+
+### 21.12 The stray pixels: Greener's memory is the suspect, not the fixes (second run, 2026-12-23, job gate-spritestacktrun-39f2e7de-tqifdd at `39f2e7de6`)
+The second run was asked for only to name the stray pixels; the registered card rows are 21.11's. The four Q pixels did not come back (0, and 144 redrawn frames all the same). Instead there was ONE stray pixel in another part (stacks 30 apart, the pixel texel, frame 18, x 741, y 411) and one in a third (one changed pixel of 3,997 that was not the CPU's winner), so the gate was red again, on other rows.
+**The named pixel cannot come from the shader.** It was 0x861808 where the CPU wants 0x860808: one bit of the 24. The model has four colours (0x040404, 0x480c1e, 0x860808, 0x0829a1) and the fragment shader writes a texel's own colour or nothing, with no blending; 0x861808 is none of them.
+**The unfixed card counts moved too:** exact 16,047 to 16,056, Q 16,318 to 16,330, 4Q 15,382 to 15,385, and 5, 7 and 3 of those pixels are not edge pixels, where the first run (and Round P's, whose totals are the same) had none. The places change from run to run. The sandbox has never shown one.
+**Reading (an inference; one pixel was seen in full):** a bit is now and then changed in memory on Greener, in the frames themselves or in their copies. A bad memory module, or memory or a processor run too fast, does that. A memory test decides it; this gate cannot. Both fixes left 0 on the card in both runs, so TV4 is not touched.
+The gate is NOT loosened: red on Greener for this reason is a true report about Greener. It costs 20.9 percent for both fixes and 2.7 for the tie-break in this run (21.2 and 4.7 before).
+
+### 21.13 Keith's look, and where the round ends (2026-12-23)
+Keith, on the Intel laptop: "i dont think i saw any flickering on the intel laptop". No answer line of the six questions came with it, so **TD1 is NOT READ** (the row needs all six), and the laptop is not the GTX 1080. It is still the only look there is since the page existed, and it gives no reason to pay for a fix. **Both fixes stay off unless asked for**: the tie-break for about 3 to 5 percent, both for about 21,
+in `render/spriteStackTieThree.js`, for a scene where someone does see it. After Round P's walk, with its red marks on by default, Keith's words were "i think there was flicker".
+
+### 21.14 One pinned file changed at the v4952 ship (2026-12-24)
+`tools/ship/spriteStackL-selfcheck.mjs` is `058d0716ac2e92d12ee79258442b6c86` now (17.1 has d7c052b4...). Its row LA2 (pure half) held the shared list `tools/ship/orphan-baseline.json` to Round L's own reading, 7; other chats' hand-run tools have joined that list since (22), so the row holds what Round L did to it: the five Round K modules are off it, and its count equals its length. No other row and no reading of Round L changed.
+`sprite-stack-ties.html` says `globalThis.crypto` where it said `crypto`, the same call; the ship's check for a name used without being imported could not tell it from node's module.

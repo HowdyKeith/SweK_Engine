@@ -1,5 +1,5 @@
 {
- "note": "v4778 -- NODE 24 BASELINE. The lab frozen as Node v24.17.0 computes it (Keith's rig runtime), taken on Linux with that exact build. Compared FIRST, before any freeze: against Node 22's baseline (lab-results-baseline.json) this runtime moved 20 pair values and 14 default values and nothing else, each one reproducing Keith's rig to the last digit (whitedwarf/accretion.radiusAtStart 3966.8233211416887 -> 3966.8233211416873, eccentric.worstAtE 0.22759966457696176 -> 0.22765988026144432), so the cause is V8's float library and not a device going non-deterministic. Frozen here with the same code as Node 22's, capsuledepenetrate included: same 130 devices, 490 pairs, 5512 values, 34 of them different. labResults-selfcheck holds the two to the same shape; it does not hold them to the same values, because that is what a second runtime is. Every other rule in lab-results-baseline.json's note applies: exact comparison, re-freeze deliberately, compare before writing.",
+ "note": "v4778 -- NODE 24 BASELINE. The lab frozen as Node v24.17.0 computes it (Keith's rig runtime), taken on Linux with that exact build. Compared FIRST, before any freeze: against Node 22's baseline (lab-results-baseline.json) this runtime moved 20 pair values and 14 default values and nothing else, each one reproducing Keith's rig to the last digit (whitedwarf/accretion.radiusAtStart 3966.8233211416887 -> 3966.8233211416873, eccentric.worstAtE 0.22759966457696176 -> 0.22765988026144432), so the cause is V8's float library and not a device going non-deterministic. Frozen here with the same code as Node 22's, capsuledepenetrate included: same 130 devices, 490 pairs, 5512 values, 34 of them different. labResults-selfcheck holds the two to the same shape; it does not hold them to the same values, because that is what a second runtime is. Every other rule in lab-results-baseline.json's note applies: exact comparison, re-freeze deliberately, compare before writing.  2026-12-22: ONE VALUE RE-TAKEN BY HAND, optics/converge nearFarRms -> 0.0000012278408174040305, measured on Node v24.15.0 on Linux (Node 22 gives the same digits). The reason is in lab-results-baseline.json's note.",
  "captured": "v3446",
  "deviceCount": 130,
  "observables": 1269,
@@ -5341,7 +5341,7 @@
    "outputs": {
     "fresnelNumber": 0.010000000000000002,
     "quadratureEvals": 231840000,
-    "nearFarRms": 0.000001227843833700814
+    "nearFarRms": 0.0000012278408174040305
    }
   },
   "optics/radiusconfusion": {

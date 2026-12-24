@@ -50,7 +50,7 @@ export const nuisanceNames = () =>
     new Set(Object.entries(allNuisanceEntries()).filter(([, k]) => !k.negativeControl).map(([n]) => n));
 
 /** Registered to MOVE. Counted and reported APART, because they are doing their job rather than failing it. */
-export const negativeControlNames = () =>
+const negativeControlNames = () =>
     new Set(Object.entries(allNuisanceEntries()).filter(([, k]) => k.negativeControl).map(([n]) => n));
 export const refinementNames = () => new Set(Object.keys(REFINEMENT_KNOBS));
 

@@ -9,11 +9,15 @@
 //   F5 FASTER as any gain                      -> row 2
 //   F6 WIDE's timed call not awaited           -> 0 red at first: row 3's fake spent its time before it returned, so an unawaited
 //      call still looked timed. The fake now spends its time when it resolves -> row 3.
+// 2026-12-22, row 7 made to depend on the adapter and row 7b added (the rule and its own sabotages are in headToHead119's gate): A9 the adapter renamed to an Intel and the fused kernel's neighbour mean broken -> 7b alone
+//   (row 7 says NOT CLAIMED); A10 the same kernel fault on this adapter -> 7 and 7b.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as H from "./headToHead134.mjs";
+import { forwardCompare } from "./headToHead98.mjs";
+import { loadWeights } from "../../physics/learned/nedoNet.mjs";
 import * as FU from "../../physics/learned/nedoWgslFused.mjs";
 import { makeNedoGpuWide } from "../../physics/learned/nedoWgslWide.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
@@ -68,12 +72,15 @@ if (skip) console.log("  ----  no headless GPU here (" + skip + "): row 7 not ru
 else {
     configureVulkanIcd();
     const { mod } = resolveWebgpu(), inst = mod.create([]), G = mod.globals || globalThis; globalThis.__h134Instance = inst;
-    const dev = await (await inst.requestAdapter()).requestDevice();
+    const adapter = await inst.requestAdapter(), name = H.adapterName(adapter && adapter.info), dev = await adapter.requestDevice();
     const o = { manifest, bytes: new Uint8Array(fs.readFileSync(path.join(dir, "nedo-2026-12-08.f32.bin"))), BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage };
     const W = makeNedoGpuWide(dev, o), F = FU.makeNedoGpuFused(dev, o), fixtures = JSON.parse(fs.readFileSync(path.join(ENG, "tools/ship/nedo-fixtures.json"), "utf8"));
     const r = await H.identity(fixtures, (i, p, g) => W.forward(i, p, g), (i, p, g) => F.forward(i, p, g), [21]);
-    ok("7 on this box's GPU the fused kernel is bit-identical to H119's on H97's three fixtures and the 21-side sheet, every value finite", r.length === 4 && r.every((x) => x.identical && x.finite),
-       r.map((x) => `${x.case} ${x.identical ? "same" : "DIFFERENT"}`).join(", "));
+    const id = H.identityOn(name, r, 4);
+    if (id.ok === null) console.log(`  ----  7 NOT CLAIMED on this adapter (equal bits were measured on SwiftShader and NVIDIA Pascal only; row 7b grades the kernel here)   ${id.text}`);
+    else ok("7 on this box's GPU the fused kernel is bit-identical to H119's on H97's three fixtures and the 21-side sheet, every value finite", id.ok, id.text);
+    const pf = await forwardCompare(fixtures, loadWeights(manifest, o.bytes), (i, p, g) => F.forward(i, p, g));
+    ok("7b !! on ANY adapter the fused kernel is within H98's registered 1e-5 of the JavaScript port, update and log scale, on H97's three fixtures", H.withinPort(pf), `${name}; ${pf.map((x) => `${x.case} ${x.update.toExponential(2)}/${x.logScale.toExponential(2)}`).join(", ")}`);
 }
 console.log("headToHead134-selfcheck: " + (fails ? fails + " FAILED" : "all checks pass"));
 exitCleanly(fails ? 1 : 0);

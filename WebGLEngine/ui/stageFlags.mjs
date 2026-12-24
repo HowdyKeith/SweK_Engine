@@ -53,7 +53,9 @@ export const MEASURED_AT_V4419 = Object.freeze({
     // Callers in the whole tree passing embed=1, and how many pass pet explicitly. THREE AFTER THIS ROUND:
     // the two that already shipped (both pet=0) plus stage3d (pet=1). The number that justified loosening the
     // veto is the SECOND one -- every embed caller states its own pet, so none of them inherits the default.
-    embedCallers: 3, embedCallersWithExplicitPet: 3, embedCallersBeforeStage3d: 2,
+    // 2026-12-23 -- SIX: StickMan, the rigged person and the StickWoman that stands in for a missing RobotWoman, each with pet=0.
+    embedCallers: 7, embedCallersWithExplicitPet: 7,   // 2026-12-23: 6 -> 7, tools/ship/humanoidRig-selfcheck.mjs opens the stage with pet=0 (merged with the rigging page)
+    embedCallersBeforeStage3d: 2,
     // The box v3656's veto was written for, and what v4414 made it.
     boxThen: "143x210", rowNow: 676, hostOverRowThen: 0.263, hostOverRowNow: 1.0,
 });

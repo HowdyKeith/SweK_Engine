@@ -227,9 +227,9 @@
 import { computeHandMetrics } from "../../face/MediaPipeHandTracker.js";
 
 import { pathToFileURL } from "node:url";
-export const HANDS_MODES = ["rigid", "scale", "mirror", "flatdistance", "fixedanchor", "manhattan", "mirrorhalf", "absolutethreshold"];
+const HANDS_MODES = ["rigid", "scale", "mirror", "flatdistance", "fixedanchor", "manhattan", "mirrorhalf", "absolutethreshold"];
 
-export const HANDS_OBSERVABLES = [
+const HANDS_OBSERVABLES = [
     "rigidDisagreements", "rotationDisagreements", "translationDisagreements",
     "outOfPlaneDisagreements", "inPlaneDisagreements", "posesSwept", "twoHandSpreadDrift",
     "foldScaleDisagreements", "pinchScaleDisagreements", "pinchCriticalScale", "pinchHomogeneityErr",

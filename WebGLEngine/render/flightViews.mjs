@@ -136,13 +136,14 @@ export function project(cam, p, W, H) {
  * What the gunner's window draws over the picture: where the gun points on the screen (`bore`, the centre of a sight that looks along the gun), where a round fired now would be at the target's range (`pipper`, the point on the
  * gun's line that far out, dropped by the round's fall), and where the target will be when it gets there (`lead`, flightGuns.aimSolution's point), each as [x, y] pixels or null when off the picture or behind the eye; with the
  * range in metres and the time of flight in seconds (null when no round can reach the target). `muzzle` is { pos, vel, dir } as flightGuns.muzzleOf; `target` is { pos, vel }. `gravity` is the round's fall (flightGuns.GRAVITY by default; 0 for a gun in VACUUM,
- * where the round flies straight and the pipper is on the gun's line -- the 6DOF space battle's sights, as gunSeats.handGunner's `gravity: 0` is its gunners').
+ * where the round flies straight and the pipper is on the gun's line -- the 6DOF space battle's sights, as gunSeats.handGunner's `gravity: 0` is its gunners'). `full` (2026-12-23) carries the lead on for a fast target, as
+ * handGunner's `fullLead` does for the gunner whose window this is; false, the default, is the sight as it was.
  */
-export function gunsight(cam, muzzle, target, W, H, spec = G.GUN, gravity = G.GRAVITY) {
+export function gunsight(cam, muzzle, target, W, H, spec = G.GUN, gravity = G.GRAVITY, { full = false } = {}) {
     const bore = project(cam, add(cam.eye, unit(sub(cam.target, cam.eye)), 100), W, H);
     const out = { bore: bore && [bore[0], bore[1]], pipper: null, lead: null, range: null, tof: null, onScreen: false };
     if (!target) return out;
-    const sol = G.aimSolution(muzzle, target.pos, target.vel, spec, gravity);
+    const sol = G.aimSolution(muzzle, target.pos, target.vel, spec, gravity, { full });
     out.range = norm(sub(target.pos, muzzle.pos));
     if (!sol) return out;
     out.tof = sol.t;

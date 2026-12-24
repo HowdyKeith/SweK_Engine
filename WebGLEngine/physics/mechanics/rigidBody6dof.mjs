@@ -185,7 +185,7 @@ const quatRate = (q, w) => [
 ];
 const add4 = (a, b, s) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s, a[3] + b[3] * s];
 /** The orientation after one tick by RK4, its stages at stepOmegaWithTorque()'s stage angular velocities; renormalised. */
-export function stepQuatRk4(I, q, w, torqueBody, dt, opt) {
+function stepQuatRk4(I, q, w, torqueBody, dt, opt) {
     const d = (ww) => derivWithTorque(I, ww, torqueBody, opt);
     const w1 = w, a1 = d(w1), w2 = add3(w, a1, dt / 2), a2 = d(w2), w3 = add3(w, a2, dt / 2), a3 = d(w3), w4 = add3(w, a3, dt);
     const k1 = quatRate(q, w1), k2 = quatRate(add4(q, k1, dt / 2), w2), k3 = quatRate(add4(q, k2, dt / 2), w3), k4 = quatRate(add4(q, k3, dt), w4);

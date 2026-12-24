@@ -21,7 +21,7 @@ import { makeGrid } from "../../physics/mpm/transfer.mjs";
 import { lame } from "../../physics/mpm/constitutive.mjs";
 import { restBlock, step } from "../../physics/mpm/step.mjs";
 
-export const COUPLE_OBSERVABLES = [
+const COUPLE_OBSERVABLES = [
     "pxStart", "pxEnd", "pxErrFrac", "momentumHolds",
     "gapStart", "gapEnd", "separated", "minGap", "interpenetrated", "grids",
 ];
@@ -52,14 +52,14 @@ const DEF = { steps: 240, dt: 1 / 240, E: 500, nu: 0.3,
 //
 // THE RUNGS ARE DERIVED FROM THE SHIPPED SPEC, NOT TYPED BESIDE IT. Each varies exactly one quantity of the
 // body this file already ships, so they cannot drift away from the default the way a second literal would.
-export const COUPLE_KNOB_CHOICES = {
+const COUPLE_KNOB_CHOICES = {
     left: [{ ...DEF.left, m: DEF.left.m * 4 }, { ...DEF.left, vx: DEF.left.vx * 2 },
            { ...DEF.left, n: DEF.left.n + 2 }],
     right: [{ ...DEF.right, m: DEF.right.m * 4 }, { ...DEF.right, vx: DEF.right.vx * 2 },
             { ...DEF.right, n: DEF.right.n + 2 }],
 };
 
-export function coupleDefaults(hyp) {
+function coupleDefaults(hyp) {
     const h = { mode: "contact", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

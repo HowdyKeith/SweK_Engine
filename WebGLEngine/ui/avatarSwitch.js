@@ -32,6 +32,8 @@
 "use strict";
 
 import { describeWebGPU } from "./webgpuProbe.mjs";
+import { cleanSignal } from "./aiFeeling.mjs";
+import { ROBOT_MOVES, moveOf } from "./avatarFeelings.mjs";
 
 export const MODES = [
     { id: "svg", label: "\ud83e\udd16", title: "SweK robot (SVG) — cheap, always available, turns red on errors", kind: "svg" },
@@ -45,9 +47,17 @@ export const MODES = [
     // Named slots, so each named avatar is one click away instead of routed through the "rigged" slot's
     // favorite-of-the-moment (which shows whatever GLB is starred, RobotExpressive by default -- unchanged above).
     { id: "stickwoman", label: "\ud83d\udc57", title: "StickWoman — RobotWoman.glb, framed as the avatar view", kind: "frame",
-      src: "/avatarstage.html?voice=M1&glb=RobotWoman&camdock=1&embed=1&pet=0&saver=0", frameFromBox: true, needs: "/GPU_Assets/RobotWoman.glb" },
+      src: "/avatarstage.html?voice=M1&glb=RobotWoman&camdock=1&embed=1&pet=0&saver=0", frameFromBox: true, needs: "/GPU_Assets/RobotWoman.glb",
+      // 2026-12-23 -- RobotWoman.glb is a file a box has or has not; StickWoman.glb is in the repository. The box's own copy wins.
+      otherwise: { needs: "/GPU_Assets/StickWoman.glb", src: "/avatarstage.html?voice=M1&glb=StickWoman&camdock=1&embed=1&pet=0&saver=0", title: "StickWoman \u2014 StickWoman.glb, framed as the avatar view" } },
     { id: "robotexpressive2", label: "\ud83e\udd16", title: "RobotExpressive — RobotExpressive.glb, framed as the avatar view", kind: "frame",
       src: "/avatarstage.html?voice=M1&glb=RobotExpressive&camdock=1&embed=1&pet=0&saver=0", frameFromBox: true, needs: "/GPU_Assets/RobotExpressive.glb" },
+    // 2026-12-23 -- "We should also have a robot man / stick man. We may have made rigged person too?" The stick man is drawn by
+    // tools/stickFigures.mjs. The person is kevintngo/emotes's character (MIT, vendor/emotes): 53 joints and 36 emotes, no face to move.
+    { id: "stickman", label: "\ud83e\uddcd\u200d\u2642\ufe0f", title: "StickMan \u2014 a stick figure with a face; the mouth opens with the voice", kind: "frame",
+      src: "/avatarstage.html?voice=M1&glb=StickMan&camdock=1&embed=1&pet=0&saver=0", frameFromBox: true, needs: "/GPU_Assets/StickMan.glb" },
+    { id: "person", label: "\ud83e\uddd1", title: "Rigged person \u2014 kevintngo's emotes character (MIT), acting out feelings with its own emotes", kind: "frame",
+      src: "/avatarstage.html?voice=M1&glb=/vendor/emotes/pack/Emotes.glb&idle=held&camdock=1&embed=1&pet=0&saver=0", frameFromBox: true, needs: "/vendor/emotes/pack/Emotes.glb" },
     { id: "blob", label: "\ud83e\udee7", title: "Blobulator avatar — Avataro / Avatarina, the reactive metaball avatar", kind: "frame",
       src: "/blob-avatar.html?embed=1" },
     // v4825 -- Keith: "Are we able to place murmur on server.html as the avatar choice after blob avatar?" ...
@@ -66,6 +76,12 @@ export const MODES = [
     // says so if they are missing -- the same in-page refusal krbn uses, so no `needs` here.
     { id: "ultron", label: "\ud83d\udd34", title: "OpenUltron neural orb \u2014 Ultron's red WebGL2 dust cloud and synapse web (Apache-2.0), speaking with the voice, wisps on an error", kind: "frame",
       src: "/openultron-orb.html?embed=1" },
+    // 2026-12-23 -- Keith: "yes, add visi as a server.html avatar choice". joshkim456/visi (MIT) is a WebGL face for an
+    // agent whose eleven feelings blend into one another. Upstream ships a React component; vendor/visi is the core
+    // under it, types erased, so no React arrives with it. ui/visiDrive.mjs moves it from this file's own relay
+    // (swek:talking -> speaking, swek:move error -> startled). Plain WebGL 1, and the page says so if that is missing.
+    { id: "visi", label: "\ud83d\ude42", title: "Visi \u2014 a WebGL face with eleven blending feelings (MIT); speaks with the voice, startles on an error, eyes follow the pointer", kind: "frame",
+      src: "/visi-avatar.html?embed=1" },
     // v3556 -- the two heavy ones, added last on purpose. Each carries a `heavy` note so the button can say what
     // it is about to cost BEFORE the click, rather than after the download starts.
     { id: "thead", label: "\ud83d\udde3", title: "Talking head — MediaPipe face tracking and speech (~12 MB on first use)", kind: "frame",
@@ -113,6 +129,17 @@ export const MODES = [
     { id: "heerich", label: "🧊", title: "Heerich voxel avatar — the loaded GLB voxelized and drawn as colored voxel-art SVG (rebuilds every ~0.7s)", kind: "frame",
       src: "/heerich-avatar.html?glb=RobotExpressive&embed=1", heavy: "rebuilds the voxel CSG and re-renders to SVG every ~0.7s",
       needs: "/GPU_Assets/RobotExpressive.glb" },
+    // 2026-12-23 -- Round Q (docs/fly-avatar.md): a fruit fly built from rules (render/flyBody.mjs) and painted by a software
+    // ray-caster (render/flyPaint.mjs), so it needs no GPU, no mesh and no download, and costs a few milliseconds a frame
+    // while it moves and next to nothing at rest. What moves it is ui/flyAvatarDrive.mjs, from this file's own relay
+    // (swek:move error -> a takeoff, swek:talking -> the courtship song). After a long idleness it acts out what four
+    // hand-written flies did in the escape environment, and the page says "replay". Placed after heerich, among its own
+    // kind (a non-WebGL surface) and before the stage, and so it carries no `heavy`, no `needs` and no `needsWebGPU`.
+    { id: "fly", label: "\ud83e\udeb0", title: "Fly -- a fruit fly made of rules, painted in software: takes off on an error, sings while talking, grooms when idle, and replays what hand-written flies did in the escape environment", kind: "frame",
+      src: "/fly-avatar.html?embed=1" },
+    // 2026-12-23 -- two figures at once: the left one is the AI, the right one listens and joins in.
+    { id: "duet", label: "\ud83d\udc65", title: "Two avatars \u2014 the AI and a listener who nods along, with a high five when the news is good", kind: "frame",
+      src: "/avatar-duet.html?embed=1", needs: "/vendor/emotes/pack/Emotes.glb" },
     // v4033 -- Keith: "the last avatar choice, can we swap out the gauges and avatar scene, and swap in the
     // WebGPU gauges and avatar we already made? I think that is called Avatar3000." The page is gauges3000.html
     // ("Gauges 3000" in its own demo:title -- close enough a name that the swap is unambiguous): a WebGPU
@@ -226,23 +253,26 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
     note.style.cssText = "position:absolute;left:0;right:0;bottom:0;z-index:4;font:10px ui-monospace,monospace;" +
         "color:#ff9a9a;background:#0c1410dd;padding:2px 4px;border-radius:4px;display:none;text-align:center;";
 
-    let current = null, surface = null;
+    let current = null, surface = null, svgBot = null;   // svgBot: the SVG robot while it is the one mounted
 
     /** Tear down whatever is mounted. An iframe left in the DOM keeps rendering, so it is REMOVED, not hidden. */
     function teardown() {
         if (!surface) return;
         if (surface.tagName === "IFRAME") { try { surface.src = "about:blank"; } catch {} }
         surface.remove();
-        surface = null;
+        surface = null; svgBot = null;
     }
 
+    let shown = null;   // the mode as built, its stand-in included
+    async function present(mode) { return mode.otherwise && probe && !(await probe(mode.needs)) ? { ...mode, ...mode.otherwise } : mode; }
     function build(mode) {
+        shown = mode;
         teardown();
         if (mode.kind === "svg") {
             const bot = makeSvg ? makeSvg({ width, height }) : null;
             surface = (bot && bot.el) || document.createElement("span");
             host.appendChild(surface);
-            window._swekRobot = bot || null;
+            window._swekRobot = svgBot = bot || null;
             return;
         }
         const f = document.createElement("iframe");
@@ -289,13 +319,22 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
         window.addEventListener("swek:move", (e) => {
             const mv = (e && e.detail && e.detail.move) || "";
             if (MOVE_NAMES.includes(mv)) relay({ type: "swek:move", move: mv });
+            // the SVG robot SENDS these, so it only answers the AI's own error: answering its own would never end
+            if (svgBot && mv === "error" && e.detail.from === "ai" && svgBot.flashError) svgBot.flashError();
         });
         // the spoken ticker drives the jaw the same way it drives the SVG robot's setTalking()
         window.addEventListener("swek:talking", (e) => relay({ type: "swek:talking", on: !!(e && e.detail && e.detail.on) }));
+        // and how far open the mouth is (ui/mouthLevel.mjs): one number, held to 0..1. The SVG robot's mouth is open or shut.
+        window.addEventListener("swek:mouth", (e) => { const v = e && e.detail && e.detail.level; if (!Number.isFinite(v)) return; const level = Math.max(0, Math.min(1, v)); relay({ type: "swek:mouth", level });
+            if (svgBot && svgBot.mouthPulse && level > 0.3) svgBot.mouthPulse(70); });
+        // 2026-12-23 -- what the AI is doing and the feeling it named for its reply (ui/aiFeeling.mjs). The same rule as the
+        // moves: words from two closed lists, never the reply's text. A surface that does not know the type ignores it.
+        window.addEventListener("swek:ai", (e) => { const s = cleanSignal(e && e.detail); if (s) relay({ type: "swek:ai", activity: s.activity, feeling: s.feeling, move: s.move });
+            const mv = s && (moveOf(s.move, "robot") || (s.feeling && ROBOT_MOVES[s.feeling])); if (mv && svgBot && svgBot.play) svgBot.play(mv); });
     } catch (e) {}
 
     async function set(id, { announce = true } = {}) {
-        const mode = modeById(id);
+        let mode = modeById(id); if (mode.otherwise) mode = await present(mode);   // awaited only when there is a choice: the first surface is built at once
         // *** WEBGPU ABSENCE IS TREATED EXACTLY LIKE A MISSING FILE. *** A browser without WebGPU renders the
         // GPU blobulator as a blank canvas with a console error nobody on this page will read, which is
         // indistinguishable from a broken panel. Checked BEFORE mounting, and named when it fails.
@@ -348,7 +387,7 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
         let id = current;
         for (let n = 0; n < all.length; n++) {
             id = nextMode(id);
-            const m = modeById(id);
+            let m = modeById(id); if (m.otherwise) m = await present(m);
             if (m.needsWebGPU && typeof navigator !== "undefined" && !navigator.gpu) { skipped.push(m.id + " (no WebGPU)"); continue; }
             if (m.needs && probe && !(await probe(m.needs))) { const f = m.needs.split("/").pop(); if (!skipped.includes(f + " not found")) skipped.push(f + " not found"); continue; }
             const landed = await set(id);
@@ -388,10 +427,10 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
                 if (!surface) return;
                 if (surface.tagName === "IFRAME") {
                     surface.width = width; surface.height = height;
-                    const mode = modeById(current);
+                    const mode = shown;
                     if (mode && mode.frameFromBox && Math.abs(width / height - oldAspect) > ASPECT_EPS) build(mode);
                 } else {
-                    const mode = modeById(current);
+                    const mode = shown;
                     if (mode) build(mode);
                 }
                 if (onResize) { try { onResize({ width, height }); } catch {} }

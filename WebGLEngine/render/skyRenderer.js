@@ -12,6 +12,7 @@
 // into the same color the sky shows at the horizon.
 
 import { SKY_STARS_GLSL } from "./skyStars.mjs";
+import { BOW_GLSL, bowTexels } from "./rainbow.mjs";
 
 const VS = `#version 300 es
 layout(location=0) in vec2 aClipPos;
@@ -61,7 +62,7 @@ uniform sampler2D uSkybox;
 uniform float uSkyboxStrength;
 uniform float uSkyboxYaw;       // radians; rotates the skybox horizontally
 
-
+${BOW_GLSL}
 void main() {
     // Reconstruct world-space far-plane point from clip space, then
     // ray = (worldPoint - cam).normalize. This is the view direction
@@ -170,6 +171,9 @@ void main() {
         }
     }
 
+    // A rainbow, when setBow gave one (docs/rainbow.md); gain 0 leaves col untouched.
+    if (uMode == 0 && uBowGain > 0.0) col = sky_with_bow(col, ray, uSunDir, uSunColor);
+
     // Sun disc — sharp at high dot, soft glow falling off. Rendered
     // in both modes; uSunStrength dims it in space (cold distant sun).
     float sunDot = max(dot(ray, uSunDir), 0.0);
@@ -249,6 +253,12 @@ export class SkyRenderer {
         this.skyboxStrength = 0;
         this.skyboxYaw      = 0;
 
+        // Rainbow (docs/rainbow.md): off until setBow is given a table and a gain
+        this.bowGain = 0;
+        this.bowTo   = 80;
+        this._bowTex = null;
+        this._bowFor = null;
+
         // Scratch matrix for inverse view-proj
         this._invMVP = new Float32Array(16);
     }
@@ -299,6 +309,10 @@ export class SkyRenderer {
         this.uSkybox          = gl.getUniformLocation(this.program, "uSkybox");
         this.uSkyboxStrength  = gl.getUniformLocation(this.program, "uSkyboxStrength");
         this.uSkyboxYaw       = gl.getUniformLocation(this.program, "uSkyboxYaw");
+
+        this.uBow     = gl.getUniformLocation(this.program, "uBow");
+        this.uBowGain = gl.getUniformLocation(this.program, "uBowGain");
+        this.uBowTo   = gl.getUniformLocation(this.program, "uBowTo");
 
         // Fullscreen tri (covers viewport with one triangle, no quad needed)
         this.vao = gl.createVertexArray();
@@ -357,6 +371,24 @@ export class SkyRenderer {
         if (density    != null) this.starDensity    = density;
         if (brightness != null) this.starBrightness = brightness;
         if (milkyWay   != null) this.milkyWayStrength = Math.max(0, Math.min(1, milkyWay));
+    }
+
+    // A rainbow: `table` from render/rainbow.mjs bowTable(), `gain` from bowGain(). setBow(null) turns it off.
+    setBow(table, gain = 0) {
+        this.bowGain = table ? gain : 0;
+        if (!table || table === this._bowFor) return;
+        const gl = this.gl;
+        this._bowTex ||= gl.createTexture();
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, this._bowTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, table.cells, 1, 0, gl.RGBA, gl.FLOAT, bowTexels(table));
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.activeTexture(gl.TEXTURE0);
+        this._bowFor = table;
+        this.bowTo = table.toAnti;
     }
 
     // Round 82 — global sun dimming for space (cold distant sun).
@@ -423,8 +455,24 @@ export class SkyRenderer {
         gl.uniform1f(this.uSkyboxStrength, this.skyboxTex ? this.skyboxStrength : 0);
         gl.uniform1f(this.uSkyboxYaw, this.skyboxYaw);
 
+        // The rainbow's table on unit 1, and only when there is one to draw
+        const bow = this._bowTex && this.mode === 0 ? this.bowGain : 0;
+        let unit1Was = null;
+        gl.uniform1f(this.uBowGain, bow);
+        if (bow > 0) {
+            gl.activeTexture(gl.TEXTURE1);
+            unit1Was = gl.getParameter(gl.TEXTURE_BINDING_2D);
+            gl.bindTexture(gl.TEXTURE_2D, this._bowTex);
+            gl.uniform1i(this.uBow, 1);
+            gl.uniform1f(this.uBowTo, this.bowTo);
+        }
+
         gl.bindVertexArray(this.vao);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (bow > 0) {
+            gl.bindTexture(gl.TEXTURE_2D, unit1Was);
+            gl.activeTexture(gl.TEXTURE0);
+        }
         gl.bindVertexArray(null);
 
         gl.depthMask(true);

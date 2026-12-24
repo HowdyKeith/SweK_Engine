@@ -45,7 +45,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const SKILLBOOK_PATH = path.join(HERE, "skillbook.json");
+const SKILLBOOK_PATH = path.join(HERE, "skillbook.json");
 
 /** The MALFORMED reasons deviceCritic can name. A strategy must trigger on one of these and nothing else. */
 export const TRIGGERS = [

@@ -25,7 +25,7 @@
 
 import crypto from "node:crypto";
 
-export const CHUNK_BYTES = 1 << 20;          // 1 MiB -- a manifest for a 70 MB build is ~70 lines
+const CHUNK_BYTES = 1 << 20;          // 1 MiB -- a manifest for a 70 MB build is ~70 lines
 export const HASH = "sha256";
 
 const hashOf = (buf) => crypto.createHash(HASH).update(buf).digest("hex");

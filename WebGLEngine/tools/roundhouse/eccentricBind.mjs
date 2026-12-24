@@ -56,7 +56,7 @@
 
 import { integrateEccentric, dadt, dedt, gOfE, massTerm } from "../../physics/orbits/eccentricInspiral.js";
 
-export const ECCENTRIC_OBSERVABLES = [
+const ECCENTRIC_OBSERVABLES = [
     "worstInvariantDev", "worstAtE", "c0",
     "eFinal", "aFinal", "circularised", "eccentricityEverRose",
     "circularLimitErrFrac", "steps", "m1", "m2", "a0", "e0",

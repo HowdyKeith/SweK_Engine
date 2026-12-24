@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-16T17:33:47.288Z",
+ "captured": "2026-12-23T11:47:38.496Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -254,7 +254,7 @@
   "tools/ship/bomberTurretReach-selfcheck.mjs": 601,
   "tools/ship/bomberJetClass-selfcheck.mjs": 4244,
   "tools/ship/bomberJetBreak-selfcheck.mjs": 4427,
-  "tools/ship/bomberJetSlide-selfcheck.mjs": 2704,
+  "tools/ship/bomberJetSlide-selfcheck.mjs": 1751,
   "tools/ship/bomberJetSecondPass-selfcheck.mjs": 2705,
   "tools/ship/bomberScaleToday-selfcheck.mjs": 1359,
   "tools/ship/bomberJetReattack-selfcheck.mjs": 4528,
@@ -262,7 +262,7 @@
   "tools/ship/bomberReattackStraight-selfcheck.mjs": 4995,
   "tools/ship/bomberReattackApproach-selfcheck.mjs": 4386,
   "tools/ship/bomberReattackHeading-selfcheck.mjs": 6580,
-  "tools/ship/bomberReattackLineup-selfcheck.mjs": 4184,
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": 4538,
   "tools/ship/serverZoom-selfcheck.mjs": 6711,
   "tools/ship/headToHead89-selfcheck.mjs": 1631,
   "tools/ship/headToHead90-selfcheck.mjs": 2001,
@@ -376,7 +376,76 @@
   "tools/ship/pinball4-selfcheck.mjs": 72916,
   "tools/ship/pinball5-selfcheck.mjs": 58870,
   "tools/ship/cliArgs-selfcheck.mjs": 4090,
-  "tools/ship/registerResidue-selfcheck.mjs": 1794
+  "tools/ship/registerResidue-selfcheck.mjs": 1794,
+  "tools/ship/winPathNative-selfcheck.mjs": 387,
+  "tools/ship/headToHead119-selfcheck.mjs": 1899,
+  "tools/ship/headToHead134-selfcheck.mjs": 1415,
+  "tools/ship/subShipGame-selfcheck.mjs": 971934,
+  "tools/ship/bomberScale4Rams-selfcheck.mjs": 2138,
+  "tools/ship/bomberScale4Vertical-selfcheck.mjs": 488,
+  "tools/ship/bomberScale4PassHeight-selfcheck.mjs": 621,
+  "tools/ship/bomberScale4Low-selfcheck.mjs": 1698,
+  "tools/ship/bomberScale4Sharp-selfcheck.mjs": 2474,
+  "tools/ship/bomberScale4Nose-selfcheck.mjs": 1149,
+  "tools/ship/bomberScale4Nose2-selfcheck.mjs": 864,
+  "tools/ship/bomberScale4NoseDown-selfcheck.mjs": 957,
+  "tools/ship/bomberScale4ClimbBreak-selfcheck.mjs": 1488,
+  "tools/ship/bomberScale4LateBreak-selfcheck.mjs": 3095,
+  "tools/ship/bomberScale4High-selfcheck.mjs": 3140,
+  "tools/ship/bomberScale4HighFirst-selfcheck.mjs": 2693,
+  "tools/ship/bomberScale4Direction-selfcheck.mjs": 631,
+  "tools/ship/bomberScale4Stern-selfcheck.mjs": 666,
+  "tools/ship/bomberScale4SternLoss-selfcheck.mjs": 421,
+  "tools/ship/bomberScale4SternNose-selfcheck.mjs": 511,
+  "tools/ship/bomberScale4SternSwing-selfcheck.mjs": 845,
+  "tools/ship/bomberScale4PitchGain-selfcheck.mjs": 2523,
+  "tools/ship/bomberScale4PitchGain2-selfcheck.mjs": 1845,
+  "tools/ship/bomberPitchGainReach-selfcheck.mjs": 2088,
+  "tools/ship/bomberScale2Rams-selfcheck.mjs": 2666,
+  "tools/ship/bomberScale2Spacing-selfcheck.mjs": 4170,
+  "tools/ship/bomberScale2LevelBreak-selfcheck.mjs": 2540,
+  "tools/ship/bomberLevelBreakScales-selfcheck.mjs": 1997,
+  "tools/ship/bomberLevelBreakReach-selfcheck.mjs": 1728,
+  "tools/ship/bomberJetDefault-selfcheck.mjs": 1719,
+  "tools/ship/bomberPage-selfcheck.mjs": 17565,
+  "tools/ship/bomberDefaultFights-selfcheck.mjs": 704,
+  "tools/ship/bomberDefaultGreen-selfcheck.mjs": 1116,
+  "tools/ship/bomberDefaultBeam-selfcheck.mjs": 935,
+  "tools/ship/bomberDefaultCollisions-selfcheck.mjs": 762,
+  "tools/ship/bomberJetLineup-selfcheck.mjs": 3500,
+  "tools/ship/bomberPageJet-selfcheck.mjs": 2340,
+  "tools/ship/bomberSternScale2-selfcheck.mjs": 392,
+  "tools/ship/bomberSternAim-selfcheck.mjs": 680,
+  "tools/ship/bomberSternAimOld-selfcheck.mjs": 792,
+  "tools/ship/bomberSternPitch-selfcheck.mjs": 432,
+  "tools/ship/bomberSternFloor-selfcheck.mjs": 709,
+  "tools/ship/bomberFloorCheck-selfcheck.mjs": 7825,
+  "tools/ship/bomberBankTrim-selfcheck.mjs": 3533,
+  "tools/ship/bomberBeamLoss-selfcheck.mjs": 2685,
+  "tools/ship/bomberBeamCourse-selfcheck.mjs": 1732,
+  "tools/ship/bomberBeamClosing-selfcheck.mjs": 919,
+  "tools/ship/bomberBeamSlow-selfcheck.mjs": 2998,
+  "tools/ship/bomberBeamSplit-selfcheck.mjs": 2640,
+  "tools/ship/bomberBeamHeight-selfcheck.mjs": 2787,
+  "tools/ship/bomberBeamSize-selfcheck.mjs": 4446,
+  "tools/ship/bomberBeamTrigger-selfcheck.mjs": 4328,
+  "tools/ship/bomberBeamSpheres-selfcheck.mjs": 4237,
+  "tools/ship/bomberSpheresReach-selfcheck.mjs": 5783,
+  "tools/ship/bomberRadiusSweep-selfcheck.mjs": 5953,
+  "tools/ship/bomberRadiusPage-selfcheck.mjs": 6328,
+  "tools/ship/bomberLineupBeam-selfcheck.mjs": 4814,
+  "tools/ship/bomberTrainedConfirm-selfcheck.mjs": 8927,
+  "tools/ship/bomberJetHeadonGuns-selfcheck.mjs": 9355,
+  "tools/ship/bomberPageFights-selfcheck.mjs": 5944,
+  "tools/ship/bomberJetsBehind-selfcheck.mjs": 8212,
+  "tools/ship/bomberWatchConfirm-selfcheck.mjs": 4599,
+  "tools/ship/bomberJetsBeam-selfcheck.mjs": 7746,
+  "tools/ship/bomberJetSkills-selfcheck.mjs": 9503,
+  "tools/ship/bomberTrainerSkills-selfcheck.mjs": 10097,
+  "tools/ship/bomberApartPilots-selfcheck.mjs": 13620,
+  "tools/ship/bomberShipHands-selfcheck.mjs": 9506,
+  "tools/ship/bomberFiveTrainers-selfcheck.mjs": 11207,
+  "tools/ship/bomberOwnPilots-selfcheck.mjs": 6495
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -630,7 +699,7 @@
   "tools/ship/bomberTurretReach-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/bomberJetClass-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/bomberJetBreak-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
-  "tools/ship/bomberJetSlide-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
+  "tools/ship/bomberJetSlide-selfcheck.mjs": "2026-12-21T22:30:23.579Z",
   "tools/ship/bomberJetSecondPass-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/bomberScaleToday-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/bomberJetReattack-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
@@ -638,7 +707,7 @@
   "tools/ship/bomberReattackStraight-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/bomberReattackApproach-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/bomberReattackHeading-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
-  "tools/ship/bomberReattackLineup-selfcheck.mjs": "2026-12-13T14:15:31.281Z",
+  "tools/ship/bomberReattackLineup-selfcheck.mjs": "2026-12-21T22:30:23.579Z",
   "tools/ship/serverZoom-selfcheck.mjs": "2026-12-09T05:47:56.181Z",
   "tools/ship/headToHead89-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
   "tools/ship/headToHead90-selfcheck.mjs": "2026-12-09T09:27:48.341Z",
@@ -752,7 +821,76 @@
   "tools/ship/pinball4-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
   "tools/ship/pinball5-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
   "tools/ship/cliArgs-selfcheck.mjs": "2026-12-16T17:33:47.288Z",
-  "tools/ship/registerResidue-selfcheck.mjs": "2026-12-16T17:33:47.288Z"
+  "tools/ship/registerResidue-selfcheck.mjs": "2026-12-16T17:33:47.288Z",
+  "tools/ship/winPathNative-selfcheck.mjs": "2026-12-22T17:52:48.490Z",
+  "tools/ship/headToHead119-selfcheck.mjs": "2026-12-22T17:52:48.490Z",
+  "tools/ship/headToHead134-selfcheck.mjs": "2026-12-22T17:52:48.490Z",
+  "tools/ship/subShipGame-selfcheck.mjs": "2026-12-23T11:47:38.496Z",
+  "tools/ship/bomberScale4Rams-selfcheck.mjs": "2026-12-21T22:36:29.117Z",
+  "tools/ship/bomberScale4Vertical-selfcheck.mjs": "2026-12-21T22:36:29.117Z",
+  "tools/ship/bomberScale4PassHeight-selfcheck.mjs": "2026-12-21T22:45:53.072Z",
+  "tools/ship/bomberScale4Low-selfcheck.mjs": "2026-12-21T22:54:22.658Z",
+  "tools/ship/bomberScale4Sharp-selfcheck.mjs": "2026-12-21T23:04:49.405Z",
+  "tools/ship/bomberScale4Nose-selfcheck.mjs": "2026-12-21T23:22:40.560Z",
+  "tools/ship/bomberScale4Nose2-selfcheck.mjs": "2026-12-21T23:32:37.476Z",
+  "tools/ship/bomberScale4NoseDown-selfcheck.mjs": "2026-12-21T23:36:25.315Z",
+  "tools/ship/bomberScale4ClimbBreak-selfcheck.mjs": "2026-12-21T23:43:22.539Z",
+  "tools/ship/bomberScale4LateBreak-selfcheck.mjs": "2026-12-21T23:52:20.360Z",
+  "tools/ship/bomberScale4High-selfcheck.mjs": "2026-12-22T00:05:00.871Z",
+  "tools/ship/bomberScale4HighFirst-selfcheck.mjs": "2026-12-22T00:12:19.159Z",
+  "tools/ship/bomberScale4Direction-selfcheck.mjs": "2026-12-22T00:56:55.674Z",
+  "tools/ship/bomberScale4Stern-selfcheck.mjs": "2026-12-22T00:24:34.913Z",
+  "tools/ship/bomberScale4SternLoss-selfcheck.mjs": "2026-12-22T00:28:41.570Z",
+  "tools/ship/bomberScale4SternNose-selfcheck.mjs": "2026-12-22T00:31:58.108Z",
+  "tools/ship/bomberScale4SternSwing-selfcheck.mjs": "2026-12-22T00:35:58.780Z",
+  "tools/ship/bomberScale4PitchGain-selfcheck.mjs": "2026-12-22T00:45:14.227Z",
+  "tools/ship/bomberScale4PitchGain2-selfcheck.mjs": "2026-12-22T00:49:56.326Z",
+  "tools/ship/bomberPitchGainReach-selfcheck.mjs": "2026-12-22T00:57:39.532Z",
+  "tools/ship/bomberScale2Rams-selfcheck.mjs": "2026-12-22T01:04:26.711Z",
+  "tools/ship/bomberScale2Spacing-selfcheck.mjs": "2026-12-22T01:08:53.152Z",
+  "tools/ship/bomberScale2LevelBreak-selfcheck.mjs": "2026-12-22T01:14:32.175Z",
+  "tools/ship/bomberLevelBreakScales-selfcheck.mjs": "2026-12-22T01:18:52.904Z",
+  "tools/ship/bomberLevelBreakReach-selfcheck.mjs": "2026-12-22T01:23:42.439Z",
+  "tools/ship/bomberJetDefault-selfcheck.mjs": "2026-12-22T01:43:12.011Z",
+  "tools/ship/bomberPage-selfcheck.mjs": "2026-12-22T02:58:27.999Z",
+  "tools/ship/bomberDefaultFights-selfcheck.mjs": "2026-12-22T02:51:25.463Z",
+  "tools/ship/bomberDefaultGreen-selfcheck.mjs": "2026-12-22T02:24:05.596Z",
+  "tools/ship/bomberDefaultBeam-selfcheck.mjs": "2026-12-22T02:24:05.596Z",
+  "tools/ship/bomberDefaultCollisions-selfcheck.mjs": "2026-12-22T02:24:05.596Z",
+  "tools/ship/bomberJetLineup-selfcheck.mjs": "2026-12-22T02:35:38.728Z",
+  "tools/ship/bomberPageJet-selfcheck.mjs": "2026-12-22T02:51:25.463Z",
+  "tools/ship/bomberSternScale2-selfcheck.mjs": "2026-12-22T03:05:41.202Z",
+  "tools/ship/bomberSternAim-selfcheck.mjs": "2026-12-22T03:15:37.186Z",
+  "tools/ship/bomberSternAimOld-selfcheck.mjs": "2026-12-22T03:14:35.056Z",
+  "tools/ship/bomberSternPitch-selfcheck.mjs": "2026-12-22T03:19:48.087Z",
+  "tools/ship/bomberSternFloor-selfcheck.mjs": "2026-12-22T03:30:37.022Z",
+  "tools/ship/bomberFloorCheck-selfcheck.mjs": "2026-12-22T03:40:52.080Z",
+  "tools/ship/bomberBankTrim-selfcheck.mjs": "2026-12-22T04:38:38.311Z",
+  "tools/ship/bomberBeamLoss-selfcheck.mjs": "2026-12-22T04:44:42.511Z",
+  "tools/ship/bomberBeamCourse-selfcheck.mjs": "2026-12-22T04:53:12.104Z",
+  "tools/ship/bomberBeamClosing-selfcheck.mjs": "2026-12-22T04:59:35.424Z",
+  "tools/ship/bomberBeamSlow-selfcheck.mjs": "2026-12-22T05:05:54.009Z",
+  "tools/ship/bomberBeamSplit-selfcheck.mjs": "2026-12-22T05:12:42.718Z",
+  "tools/ship/bomberBeamHeight-selfcheck.mjs": "2026-12-22T05:17:26.344Z",
+  "tools/ship/bomberBeamSize-selfcheck.mjs": "2026-12-22T05:23:54.704Z",
+  "tools/ship/bomberBeamTrigger-selfcheck.mjs": "2026-12-22T05:31:25.065Z",
+  "tools/ship/bomberBeamSpheres-selfcheck.mjs": "2026-12-22T05:38:11.569Z",
+  "tools/ship/bomberSpheresReach-selfcheck.mjs": "2026-12-22T05:47:52.513Z",
+  "tools/ship/bomberRadiusSweep-selfcheck.mjs": "2026-12-22T07:54:28.279Z",
+  "tools/ship/bomberRadiusPage-selfcheck.mjs": "2026-12-22T08:01:46.085Z",
+  "tools/ship/bomberLineupBeam-selfcheck.mjs": "2026-12-22T09:30:49.392Z",
+  "tools/ship/bomberTrainedConfirm-selfcheck.mjs": "2026-12-23T01:52:31.812Z",
+  "tools/ship/bomberJetHeadonGuns-selfcheck.mjs": "2026-12-23T02:36:41.440Z",
+  "tools/ship/bomberPageFights-selfcheck.mjs": "2026-12-23T04:13:14.684Z",
+  "tools/ship/bomberJetsBehind-selfcheck.mjs": "2026-12-23T10:37:03.820Z",
+  "tools/ship/bomberWatchConfirm-selfcheck.mjs": "2026-12-23T13:21:26.048Z",
+  "tools/ship/bomberJetsBeam-selfcheck.mjs": "2026-12-23T14:07:39.993Z",
+  "tools/ship/bomberJetSkills-selfcheck.mjs": "2026-12-23T15:52:03.906Z",
+  "tools/ship/bomberTrainerSkills-selfcheck.mjs": "2026-12-23T16:38:53.654Z",
+  "tools/ship/bomberApartPilots-selfcheck.mjs": "2026-12-23T18:54:54.290Z",
+  "tools/ship/bomberShipHands-selfcheck.mjs": "2026-12-23T20:03:43.206Z",
+  "tools/ship/bomberFiveTrainers-selfcheck.mjs": "2026-12-23T21:11:49.330Z",
+  "tools/ship/bomberOwnPilots-selfcheck.mjs": "2026-12-23T22:35:10.871Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1128,7 +1266,76 @@
   "tools/ship/pinball4-selfcheck.mjs": "alone",
   "tools/ship/pinball5-selfcheck.mjs": "alone",
   "tools/ship/cliArgs-selfcheck.mjs": "alone",
-  "tools/ship/registerResidue-selfcheck.mjs": "alone"
+  "tools/ship/registerResidue-selfcheck.mjs": "alone",
+  "tools/ship/winPathNative-selfcheck.mjs": "alone",
+  "tools/ship/headToHead119-selfcheck.mjs": "alone",
+  "tools/ship/headToHead134-selfcheck.mjs": "alone",
+  "tools/ship/subShipGame-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4Rams-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4Vertical-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4PassHeight-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4Low-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4Sharp-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4Nose-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4Nose2-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4NoseDown-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4ClimbBreak-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4LateBreak-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4High-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4HighFirst-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4Direction-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4Stern-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4SternLoss-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4SternNose-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4SternSwing-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4PitchGain-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale4PitchGain2-selfcheck.mjs": "alone",
+  "tools/ship/bomberPitchGainReach-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale2Rams-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale2Spacing-selfcheck.mjs": "alone",
+  "tools/ship/bomberScale2LevelBreak-selfcheck.mjs": "alone",
+  "tools/ship/bomberLevelBreakScales-selfcheck.mjs": "alone",
+  "tools/ship/bomberLevelBreakReach-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetDefault-selfcheck.mjs": "alone",
+  "tools/ship/bomberPage-selfcheck.mjs": "alone",
+  "tools/ship/bomberDefaultFights-selfcheck.mjs": "alone",
+  "tools/ship/bomberDefaultGreen-selfcheck.mjs": "alone",
+  "tools/ship/bomberDefaultBeam-selfcheck.mjs": "alone",
+  "tools/ship/bomberDefaultCollisions-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetLineup-selfcheck.mjs": "alone",
+  "tools/ship/bomberPageJet-selfcheck.mjs": "alone",
+  "tools/ship/bomberSternScale2-selfcheck.mjs": "alone",
+  "tools/ship/bomberSternAim-selfcheck.mjs": "alone",
+  "tools/ship/bomberSternAimOld-selfcheck.mjs": "alone",
+  "tools/ship/bomberSternPitch-selfcheck.mjs": "alone",
+  "tools/ship/bomberSternFloor-selfcheck.mjs": "alone",
+  "tools/ship/bomberFloorCheck-selfcheck.mjs": "alone",
+  "tools/ship/bomberBankTrim-selfcheck.mjs": "alone",
+  "tools/ship/bomberBeamLoss-selfcheck.mjs": "alone",
+  "tools/ship/bomberBeamCourse-selfcheck.mjs": "alone",
+  "tools/ship/bomberBeamClosing-selfcheck.mjs": "alone",
+  "tools/ship/bomberBeamSlow-selfcheck.mjs": "alone",
+  "tools/ship/bomberBeamSplit-selfcheck.mjs": "alone",
+  "tools/ship/bomberBeamHeight-selfcheck.mjs": "alone",
+  "tools/ship/bomberBeamSize-selfcheck.mjs": "alone",
+  "tools/ship/bomberBeamTrigger-selfcheck.mjs": "alone",
+  "tools/ship/bomberBeamSpheres-selfcheck.mjs": "alone",
+  "tools/ship/bomberSpheresReach-selfcheck.mjs": "alone",
+  "tools/ship/bomberRadiusSweep-selfcheck.mjs": "alone",
+  "tools/ship/bomberRadiusPage-selfcheck.mjs": "alone",
+  "tools/ship/bomberLineupBeam-selfcheck.mjs": "alone",
+  "tools/ship/bomberTrainedConfirm-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetHeadonGuns-selfcheck.mjs": "alone",
+  "tools/ship/bomberPageFights-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetsBehind-selfcheck.mjs": "alone",
+  "tools/ship/bomberWatchConfirm-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetsBeam-selfcheck.mjs": "alone",
+  "tools/ship/bomberJetSkills-selfcheck.mjs": "alone",
+  "tools/ship/bomberTrainerSkills-selfcheck.mjs": "alone",
+  "tools/ship/bomberApartPilots-selfcheck.mjs": "alone",
+  "tools/ship/bomberShipHands-selfcheck.mjs": "alone",
+  "tools/ship/bomberFiveTrainers-selfcheck.mjs": "alone",
+  "tools/ship/bomberOwnPilots-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1504,7 +1711,76 @@
   "tools/ship/pinball4-selfcheck.mjs": 0,
   "tools/ship/pinball5-selfcheck.mjs": 0,
   "tools/ship/cliArgs-selfcheck.mjs": 0,
-  "tools/ship/registerResidue-selfcheck.mjs": 0
+  "tools/ship/registerResidue-selfcheck.mjs": 0,
+  "tools/ship/winPathNative-selfcheck.mjs": 0,
+  "tools/ship/headToHead119-selfcheck.mjs": 0,
+  "tools/ship/headToHead134-selfcheck.mjs": 0,
+  "tools/ship/subShipGame-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4Rams-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4Vertical-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4PassHeight-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4Low-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4Sharp-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4Nose-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4Nose2-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4NoseDown-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4ClimbBreak-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4LateBreak-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4High-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4HighFirst-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4Direction-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4Stern-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4SternLoss-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4SternNose-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4SternSwing-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4PitchGain-selfcheck.mjs": 0,
+  "tools/ship/bomberScale4PitchGain2-selfcheck.mjs": 0,
+  "tools/ship/bomberPitchGainReach-selfcheck.mjs": 0,
+  "tools/ship/bomberScale2Rams-selfcheck.mjs": 0,
+  "tools/ship/bomberScale2Spacing-selfcheck.mjs": 0,
+  "tools/ship/bomberScale2LevelBreak-selfcheck.mjs": 0,
+  "tools/ship/bomberLevelBreakScales-selfcheck.mjs": 0,
+  "tools/ship/bomberLevelBreakReach-selfcheck.mjs": 0,
+  "tools/ship/bomberJetDefault-selfcheck.mjs": 0,
+  "tools/ship/bomberPage-selfcheck.mjs": 0,
+  "tools/ship/bomberDefaultFights-selfcheck.mjs": 0,
+  "tools/ship/bomberDefaultGreen-selfcheck.mjs": 0,
+  "tools/ship/bomberDefaultBeam-selfcheck.mjs": 0,
+  "tools/ship/bomberDefaultCollisions-selfcheck.mjs": 0,
+  "tools/ship/bomberJetLineup-selfcheck.mjs": 0,
+  "tools/ship/bomberPageJet-selfcheck.mjs": 0,
+  "tools/ship/bomberSternScale2-selfcheck.mjs": 0,
+  "tools/ship/bomberSternAim-selfcheck.mjs": 0,
+  "tools/ship/bomberSternAimOld-selfcheck.mjs": 0,
+  "tools/ship/bomberSternPitch-selfcheck.mjs": 0,
+  "tools/ship/bomberSternFloor-selfcheck.mjs": 0,
+  "tools/ship/bomberFloorCheck-selfcheck.mjs": 0,
+  "tools/ship/bomberBankTrim-selfcheck.mjs": 0,
+  "tools/ship/bomberBeamLoss-selfcheck.mjs": 0,
+  "tools/ship/bomberBeamCourse-selfcheck.mjs": 0,
+  "tools/ship/bomberBeamClosing-selfcheck.mjs": 0,
+  "tools/ship/bomberBeamSlow-selfcheck.mjs": 0,
+  "tools/ship/bomberBeamSplit-selfcheck.mjs": 0,
+  "tools/ship/bomberBeamHeight-selfcheck.mjs": 0,
+  "tools/ship/bomberBeamSize-selfcheck.mjs": 0,
+  "tools/ship/bomberBeamTrigger-selfcheck.mjs": 0,
+  "tools/ship/bomberBeamSpheres-selfcheck.mjs": 0,
+  "tools/ship/bomberSpheresReach-selfcheck.mjs": 0,
+  "tools/ship/bomberRadiusSweep-selfcheck.mjs": 0,
+  "tools/ship/bomberRadiusPage-selfcheck.mjs": 0,
+  "tools/ship/bomberLineupBeam-selfcheck.mjs": 0,
+  "tools/ship/bomberTrainedConfirm-selfcheck.mjs": 0,
+  "tools/ship/bomberJetHeadonGuns-selfcheck.mjs": 0,
+  "tools/ship/bomberPageFights-selfcheck.mjs": 0,
+  "tools/ship/bomberJetsBehind-selfcheck.mjs": 0,
+  "tools/ship/bomberWatchConfirm-selfcheck.mjs": 0,
+  "tools/ship/bomberJetsBeam-selfcheck.mjs": 0,
+  "tools/ship/bomberJetSkills-selfcheck.mjs": 0,
+  "tools/ship/bomberTrainerSkills-selfcheck.mjs": 0,
+  "tools/ship/bomberApartPilots-selfcheck.mjs": 0,
+  "tools/ship/bomberShipHands-selfcheck.mjs": 0,
+  "tools/ship/bomberFiveTrainers-selfcheck.mjs": 0,
+  "tools/ship/bomberOwnPilots-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -2541,9 +2817,9 @@
    4427
   ],
   "tools/ship/bomberJetSlide-selfcheck.mjs": [
-   2324,
-   2445,
-   2704
+   1613,
+   1673,
+   1751
   ],
   "tools/ship/bomberJetSecondPass-selfcheck.mjs": [
    2129,
@@ -2581,9 +2857,9 @@
    6580
   ],
   "tools/ship/bomberReattackLineup-selfcheck.mjs": [
-   4541,
-   4080,
-   4184
+   4274,
+   4063,
+   4538
   ],
   "tools/ship/serverZoom-selfcheck.mjs": [
    6693,
@@ -3049,6 +3325,349 @@
    1884,
    1820,
    1794
+  ],
+  "tools/ship/winPathNative-selfcheck.mjs": [
+   377,
+   370,
+   387
+  ],
+  "tools/ship/headToHead119-selfcheck.mjs": [
+   2036,
+   1982,
+   1899
+  ],
+  "tools/ship/headToHead134-selfcheck.mjs": [
+   1462,
+   1296,
+   1415
+  ],
+  "tools/ship/subShipGame-selfcheck.mjs": [
+   971934
+  ],
+  "tools/ship/bomberScale4Rams-selfcheck.mjs": [
+   2258,
+   2218,
+   2138
+  ],
+  "tools/ship/bomberScale4Vertical-selfcheck.mjs": [
+   569,
+   590,
+   488
+  ],
+  "tools/ship/bomberScale4PassHeight-selfcheck.mjs": [
+   588,
+   773,
+   621
+  ],
+  "tools/ship/bomberScale4Low-selfcheck.mjs": [
+   1821,
+   1842,
+   1698
+  ],
+  "tools/ship/bomberScale4Sharp-selfcheck.mjs": [
+   2410,
+   2393,
+   2474
+  ],
+  "tools/ship/bomberScale4Nose-selfcheck.mjs": [
+   1107,
+   1141,
+   1149
+  ],
+  "tools/ship/bomberScale4Nose2-selfcheck.mjs": [
+   882,
+   914,
+   864
+  ],
+  "tools/ship/bomberScale4NoseDown-selfcheck.mjs": [
+   883,
+   867,
+   957
+  ],
+  "tools/ship/bomberScale4ClimbBreak-selfcheck.mjs": [
+   1485,
+   1499,
+   1488
+  ],
+  "tools/ship/bomberScale4LateBreak-selfcheck.mjs": [
+   3140,
+   3196,
+   3095
+  ],
+  "tools/ship/bomberScale4High-selfcheck.mjs": [
+   3101,
+   3007,
+   3140
+  ],
+  "tools/ship/bomberScale4HighFirst-selfcheck.mjs": [
+   2823,
+   2834,
+   2693
+  ],
+  "tools/ship/bomberScale4Direction-selfcheck.mjs": [
+   645,
+   598,
+   631
+  ],
+  "tools/ship/bomberScale4Stern-selfcheck.mjs": [
+   706,
+   696,
+   666
+  ],
+  "tools/ship/bomberScale4SternLoss-selfcheck.mjs": [
+   492,
+   451,
+   421
+  ],
+  "tools/ship/bomberScale4SternNose-selfcheck.mjs": [
+   474,
+   504,
+   511
+  ],
+  "tools/ship/bomberScale4SternSwing-selfcheck.mjs": [
+   879,
+   901,
+   845
+  ],
+  "tools/ship/bomberScale4PitchGain-selfcheck.mjs": [
+   2509,
+   2550,
+   2523
+  ],
+  "tools/ship/bomberScale4PitchGain2-selfcheck.mjs": [
+   1660,
+   1783,
+   1845
+  ],
+  "tools/ship/bomberPitchGainReach-selfcheck.mjs": [
+   2074,
+   2040,
+   2088
+  ],
+  "tools/ship/bomberScale2Rams-selfcheck.mjs": [
+   3141,
+   2829,
+   2666
+  ],
+  "tools/ship/bomberScale2Spacing-selfcheck.mjs": [
+   4302,
+   4103,
+   4170
+  ],
+  "tools/ship/bomberScale2LevelBreak-selfcheck.mjs": [
+   2701,
+   2824,
+   2540
+  ],
+  "tools/ship/bomberLevelBreakScales-selfcheck.mjs": [
+   2090,
+   2067,
+   1997
+  ],
+  "tools/ship/bomberLevelBreakReach-selfcheck.mjs": [
+   1896,
+   1846,
+   1728
+  ],
+  "tools/ship/bomberJetDefault-selfcheck.mjs": [
+   1813,
+   1821,
+   1719
+  ],
+  "tools/ship/bomberPage-selfcheck.mjs": [
+   17273,
+   16812,
+   17565
+  ],
+  "tools/ship/bomberDefaultFights-selfcheck.mjs": [
+   677,
+   652,
+   704
+  ],
+  "tools/ship/bomberDefaultGreen-selfcheck.mjs": [
+   1007,
+   1056,
+   1116
+  ],
+  "tools/ship/bomberDefaultBeam-selfcheck.mjs": [
+   895,
+   943,
+   935
+  ],
+  "tools/ship/bomberDefaultCollisions-selfcheck.mjs": [
+   784,
+   766,
+   762
+  ],
+  "tools/ship/bomberJetLineup-selfcheck.mjs": [
+   4332,
+   3859,
+   3500
+  ],
+  "tools/ship/bomberPageJet-selfcheck.mjs": [
+   2574,
+   2339,
+   2340
+  ],
+  "tools/ship/bomberSternScale2-selfcheck.mjs": [
+   394,
+   410,
+   392
+  ],
+  "tools/ship/bomberSternAim-selfcheck.mjs": [
+   612,
+   648,
+   680
+  ],
+  "tools/ship/bomberSternAimOld-selfcheck.mjs": [
+   796,
+   818,
+   792
+  ],
+  "tools/ship/bomberSternPitch-selfcheck.mjs": [
+   476,
+   426,
+   432
+  ],
+  "tools/ship/bomberSternFloor-selfcheck.mjs": [
+   722,
+   773,
+   709
+  ],
+  "tools/ship/bomberFloorCheck-selfcheck.mjs": [
+   8266,
+   9363,
+   7825
+  ],
+  "tools/ship/bomberBankTrim-selfcheck.mjs": [
+   4615,
+   3646,
+   3533
+  ],
+  "tools/ship/bomberBeamLoss-selfcheck.mjs": [
+   2036,
+   2754,
+   2685
+  ],
+  "tools/ship/bomberBeamCourse-selfcheck.mjs": [
+   1843,
+   1805,
+   1732
+  ],
+  "tools/ship/bomberBeamClosing-selfcheck.mjs": [
+   990,
+   1080,
+   919
+  ],
+  "tools/ship/bomberBeamSlow-selfcheck.mjs": [
+   3079,
+   3073,
+   2998
+  ],
+  "tools/ship/bomberBeamSplit-selfcheck.mjs": [
+   2904,
+   3162,
+   2640
+  ],
+  "tools/ship/bomberBeamHeight-selfcheck.mjs": [
+   2868,
+   2887,
+   2787
+  ],
+  "tools/ship/bomberBeamSize-selfcheck.mjs": [
+   4310,
+   4373,
+   4446
+  ],
+  "tools/ship/bomberBeamTrigger-selfcheck.mjs": [
+   4431,
+   4315,
+   4328
+  ],
+  "tools/ship/bomberBeamSpheres-selfcheck.mjs": [
+   6150,
+   4264,
+   4237
+  ],
+  "tools/ship/bomberSpheresReach-selfcheck.mjs": [
+   6838,
+   6773,
+   5783
+  ],
+  "tools/ship/bomberRadiusSweep-selfcheck.mjs": [
+   5698,
+   6545,
+   5953
+  ],
+  "tools/ship/bomberRadiusPage-selfcheck.mjs": [
+   8036,
+   6921,
+   6328
+  ],
+  "tools/ship/bomberLineupBeam-selfcheck.mjs": [
+   5205,
+   5628,
+   4814
+  ],
+  "tools/ship/bomberTrainedConfirm-selfcheck.mjs": [
+   9677,
+   8936,
+   8927
+  ],
+  "tools/ship/bomberJetHeadonGuns-selfcheck.mjs": [
+   9627,
+   9998,
+   9355
+  ],
+  "tools/ship/bomberPageFights-selfcheck.mjs": [
+   7726,
+   6323,
+   5944
+  ],
+  "tools/ship/bomberJetsBehind-selfcheck.mjs": [
+   7780,
+   8762,
+   8212
+  ],
+  "tools/ship/bomberWatchConfirm-selfcheck.mjs": [
+   4888,
+   5212,
+   4599
+  ],
+  "tools/ship/bomberJetsBeam-selfcheck.mjs": [
+   8035,
+   8242,
+   7746
+  ],
+  "tools/ship/bomberJetSkills-selfcheck.mjs": [
+   9638,
+   9722,
+   9503
+  ],
+  "tools/ship/bomberTrainerSkills-selfcheck.mjs": [
+   10027,
+   10382,
+   10097
+  ],
+  "tools/ship/bomberApartPilots-selfcheck.mjs": [
+   12645,
+   13851,
+   13620
+  ],
+  "tools/ship/bomberShipHands-selfcheck.mjs": [
+   9907,
+   10536,
+   9506
+  ],
+  "tools/ship/bomberFiveTrainers-selfcheck.mjs": [
+   10635,
+   10680,
+   11207
+  ],
+  "tools/ship/bomberOwnPilots-selfcheck.mjs": [
+   7227,
+   6670,
+   6495
   ]
  }
 }

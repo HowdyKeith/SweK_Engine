@@ -92,7 +92,7 @@ export const COMPONENT = Object.freeze({
     5126: { size: 4, name: "FLOAT", ctor: Float32Array },
 });
 
-export const TYPE_COMPONENTS = Object.freeze({
+const TYPE_COMPONENTS = Object.freeze({
     SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT2: 4, MAT3: 9, MAT4: 16,
 });
 
@@ -119,7 +119,7 @@ export const INSPECTED_PROPERTIES = new Set([
 ]);
 
 /** Extensions whose PRESENCE widens a base-spec rule here. None of them is interpreted -- see stats.scope. */
-export const CONSULTED_EXTENSIONS = new Set([
+const CONSULTED_EXTENSIONS = new Set([
     "KHR_draco_mesh_compression", "KHR_texture_basisu", "EXT_texture_webp", "EXT_texture_avif",
 ]);
 
@@ -232,7 +232,7 @@ function applySparse(gltf, bin, a, out, n, C) {
  * block is addressed by its OWN componentType and byteOffset rather than the accessor's, and folding the two
  * into one reader is how a validator ends up checking the wrong bytes and reporting a pass.
  */
-export function readSparseIndices(view, bin, sparse) {
+function readSparseIndices(view, bin, sparse) {
     const C = COMPONENT[sparse.indices?.componentType];
     if (!C || !bin || !view) return null;
     const base = (view.byteOffset || 0) + (sparse.indices.byteOffset || 0);

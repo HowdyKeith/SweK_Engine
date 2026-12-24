@@ -74,5 +74,5 @@ function rCurve({ Ks = [0.6, 0.9, 1.2, 1.5, 2.0, 2.5], gamma = 0.5, N = 4096, se
     return Ks.map((K) => ({ K, r: measureR({ K, N, gamma, seed: seed + Math.round(K * 100), coupling }), exact: exactR(K, gamma) }));
 }
 
-export { makeRng, makeKuramoto, orderParameter, step, couplingMeanField, couplingWRONG, measureR, exactR, rCurve };
+export { makeKuramoto, orderParameter, step, couplingMeanField, couplingWRONG, measureR, exactR, rCurve };
 if (typeof module !== "undefined" && module.exports) module.exports = { makeRng, makeKuramoto, orderParameter, step, couplingMeanField, couplingWRONG, measureR, exactR, rCurve };

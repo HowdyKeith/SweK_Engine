@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SweK &middot; Rig a Model</title>
+<meta name="demo:title" content="Rig a Model" />
+<meta name="demo:desc" content="Give a standing figure that has no skeleton one of its own: joints found from its shape, eight moves to try, then save it as an avatar." />
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js" } }
+</script>
+<style>
+  html,body { margin:0; height:100%; background:#0b0f16; overflow:hidden; color:#dbe6f5; font:14px system-ui,sans-serif; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #bar { position:absolute; left:0; right:0; bottom:0; padding:12px 14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#0f1622ee; border-top:1px solid #223149; }
+  #bar label { display:flex; gap:5px; align-items:center; color:#a9bbd2; } #clips { display:flex; flex-wrap:wrap; gap:6px; }
+  #bar input, #bar select, #bar button { font:inherit; font-size:14px; color:#e6eefa; background:#182336; border:1px solid #33465f; border-radius:7px; padding:6px 9px; max-width:100%; box-sizing:border-box; } #bar button { cursor:pointer; } #bar button:disabled { opacity:.45; cursor:default; } #bar button[aria-pressed=true] { background:#2b4a75; }
+  #say { position:absolute; left:16px; right:16px; top:14px; line-height:1.4; } #say.bad { color:#ffb4a8; }
+  body.over::after { content:"Drop it"; position:absolute; inset:12px; border:2px dashed #6f95c9; border-radius:14px; display:grid; place-items:center; font-size:22px; background:#0b0f16bb; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="say" role="status">Choose a .glb of a figure standing up, or drop one here. It needs a head, two arms held a little away from the body, and two legs.</div>
+<div id="bar">
+  <input id="file" type="file" accept=".glb" aria-label="Model file" /><button id="sample" title="The rigged person with their skeleton taken off">Try the sample</button>
+  <label>it faces <select id="facing"><option value="">work it out</option><option value="+z">toward +Z</option><option value="-z">toward &minus;Z</option><option value="+x">toward +X</option><option value="-x">toward &minus;X</option></select></label>
+  <label><input id="bones" type="checkbox" checked /> show joints</label>
+  <span id="clips"></span>
+  <button id="down" disabled>Download</button><button id="save" disabled title="Puts it in GPU_Assets and makes it your starred avatar on server.html">Use as my avatar</button>
+</div>
+<script type="module">
+// rig-avatar.html -- 2026-12-23. The front of rig/glbRig.mjs: a model in, a rigged one shown moving, then downloaded or saved. All of it happens in this
+// page; only "Use as my avatar" sends anything, and that to this machine's own bridge (POST /avatar/import-glb, the route the control app already uses).
+import * as THREE from "three";
+import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
+import { OrbitControls } from "/vendor/three/jsm/controls/OrbitControls.js";
+import { rigGlb, stripRig, openGlb } from "/rig/glbRig.mjs";
+import "/ui/kpopFavorites.js";
+import { addFavorite, promote, readSlots, writeSlots } from "/ui/avatarFavorites.js";
+
+const $ = (id) => document.getElementById(id), data = document.body.dataset, say = (t, bad = false) => { $("say").textContent = t; $("say").classList.toggle("bad", bad); };
+const renderer = new THREE.WebGLRenderer({ canvas: $("c"), antialias: true }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.01, 100), orbit = new OrbitControls(cam, $("c"));
+renderer.outputColorSpace = THREE.SRGBColorSpace; scene.background = new THREE.Color(0x0b0f16); scene.add(new THREE.HemisphereLight(0xdfeaff, 0x2a2f3a, 2.2)); { const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(2, 5, 4); scene.add(sun, new THREE.GridHelper(4, 16, 0x2b3c55, 0x18222f)); }
+let shown = null, mixer = null, helper = null, raw = null, name = "", made = null, playing = "", turn = 0;
+const DIRS = { "+x": "+X", "-x": "\u2212X", "+z": "+Z", "-z": "\u2212Z" };
+
+function clear() {
+    if (shown) { scene.remove(shown); shown.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const m of [o.material].flat()) { for (const v of Object.values(m)) if (v && v.isTexture) v.dispose(); m.dispose(); } } }); } if (helper) { scene.remove(helper); helper.dispose(); }
+    shown = mixer = helper = made = null; $("clips").replaceChildren(); $("down").disabled = $("save").disabled = true;
+}
+function play(clips, n) { playing = n; mixer.stopAllAction(); mixer.clipAction(clips.find((c) => c.name === n)).play(); for (const b of $("clips").children) b.setAttribute("aria-pressed", String(b.textContent === n)); }
+async function rig() {
+    if (!raw) return; const mine = ++turn; clear(); data.rig = "busy"; say("Finding the joints in " + name + "\u2026"); await new Promise((r) => setTimeout(r, 30));
+    if (mine !== turn) return; let bytes = raw, had = false;
+    try { if ((openGlb(raw).json.skins || []).length) { had = true; bytes = stripRig(raw); } } catch (e) { data.rig = "refused"; return say(name + " could not be used: " + e.message + ".", true); }
+    const r = rigGlb(bytes, { facing: $("facing").value || null }); if (!r.ok) { data.rig = "refused"; return say(name + " could not be rigged: " + r.why + ".", true); }
+    let g; try { g = await new GLTFLoader().parseAsync(r.bytes.buffer, ""); } catch (e) { data.rig = "refused"; return say(name + " was rigged, but the result does not open: " + ((e && e.message) || e), true); }
+    if (mine !== turn) return; made = r; shown = new THREE.Group(); shown.add(g.scene); shown.scale.setScalar(1.7 / r.fit.height); g.scene.traverse((o) => { o.frustumCulled = false; }); scene.add(shown);
+    helper = new THREE.SkeletonHelper(g.scene); helper.visible = $("bones").checked; scene.add(helper); mixer = new THREE.AnimationMixer(g.scene);
+    for (const c of g.animations) { const b = document.createElement("button"); b.textContent = c.name; b.onclick = () => play(g.animations, c.name); $("clips").append(b); } play(g.animations, "Wave"); $("down").disabled = $("save").disabled = false; data.rig = "ready";
+    say((had ? "Its own skeleton was replaced. " : "") + "Rigged " + name + ", which looks toward " + DIRS[r.fit.facing] + (r.fit.sure ? "." : " as far as its shape shows. If it is back to front, choose the way it faces below.") + (r.fit.touch ? " Its hands touch its body or clothes, so those parts may pull each other; a copy with the arms held out would rig better." : ""));
+}
+async function take(buf, n) { raw = new Uint8Array(buf); name = n; $("facing").value = ""; await rig(); }
+$("file").onchange = async () => { const f = $("file").files[0]; if (f) await take(await f.arrayBuffer(), f.name); };
+$("facing").onchange = rig; $("bones").onchange = () => { if (helper) helper.visible = $("bones").checked; };
+$("sample").onclick = async () => { try { const r = await fetch("/vendor/emotes/pack/Emotes.glb"); if (!r.ok) throw new Error("HTTP " + r.status); await take(stripRig(new Uint8Array(await r.arrayBuffer())), "sample.glb"); } catch (e) { say("The sample could not be loaded: " + e.message, true); } };
+addEventListener("dragover", (e) => { e.preventDefault(); document.body.classList.add("over"); }); addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("over"); });
+addEventListener("drop", async (e) => { e.preventDefault(); document.body.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) await take(await f.arrayBuffer(), f.name); });
+const outName = () => name.replace(/\.glb$/i, "").replace(/[^\w-]+/g, "_") + "_rigged.glb";
+$("down").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([made.bytes], { type: "model/gltf-binary" })); a.download = outName(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+$("save").onclick = async () => {
+    $("save").disabled = true;
+    try { const res = await fetch("/avatar/import-glb?name=" + encodeURIComponent(outName()), { method: "POST", body: made.bytes }); if (!res.ok) throw new Error("the bridge answered HTTP " + res.status); const r = await res.json(); if (!r.ok) throw new Error(r.error || "the bridge refused it"); const url = r.url || "/GPU_Assets/" + outName(); addFavorite(url, name.replace(/\.glb$/i, "")); writeSlots(localStorage, promote(readSlots(localStorage), url)); data.saved = url; say("Saved. It is the starred choice in the avatar panel the next time server.html loads."); }
+    catch (e) { say("It was not saved: " + ((e && e.message) || e), true); } $("save").disabled = false;
+};
+let last = 0, framed = 0;
+(function frame(ms) {
+    requestAnimationFrame(frame); const dt = Math.min(0.05, (ms - last) / 1000 || 0); last = ms; if (document.hidden) return; const w = innerWidth, h = innerHeight, bar = $("bar").offsetHeight;
+    if (framed !== w * 10000 + h) { framed = w * 10000 + h; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false); cam.aspect = w / h; const d = Math.max(1.35 * h / Math.max(150, h - bar), 1.0 / cam.aspect) / Math.tan(cam.fov * Math.PI / 360); cam.position.set(0, 1.1, d); orbit.target.set(0, 0.95, 0); }
+    cam.setViewOffset(w, h, 0, bar / 2, w, h); cam.updateProjectionMatrix(); orbit.update(); if (mixer) mixer.update(dt); renderer.render(scene, cam);
+})(0);
+window.rigPage = { take, at: (n, t) => { const c = [...$("clips").children].find((b) => b.textContent === n); c.click(); mixer.timeScale = 1; mixer.setTime(t); mixer.timeScale = 0; renderer.render(scene, cam); }, scene: () => shown };
+</script>
+</body>
+</html>

@@ -324,7 +324,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
 export const ERRORISH_FIELD = /err|error|residual|delta|deviation/i;
 
 /** Magnitudes of every finite numeric error-like field on an observable bag. */
-export function errorLikeFields(obs) {
+function errorLikeFields(obs) {
     const m = new Map();
     for (const [k, v] of Object.entries(obs || {})) {
         if (!ERRORISH_FIELD.test(k)) continue;

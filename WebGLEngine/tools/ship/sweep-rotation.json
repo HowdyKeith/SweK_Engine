@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-24T01:51:59.329Z",
+ "at": "2026-12-23T20:58:53.223Z",
  "poolAt": "2026-12-18T14:11:14.315Z",
  "poolHorizon": "2026-11-27T17:58:53.294Z",
  "budgetMs": 3000,
@@ -5276,19 +5276,6 @@
    "at": "2026-12-18T14:11:14.315Z"
   },
   {
-   "gate": "tools/ship/fingerLayer-selfcheck.mjs",
-   "ms": 23231,
-   "code": 0,
-   "at": "2026-12-22T23:47:38.392Z"
-  },
-  {
-   "gate": "tools/ship/fingerspell-selfcheck.mjs",
-   "ms": 13240,
-   "code": 0,
-   "priorMs": 12102,
-   "at": "2026-12-23T03:24:52.619Z"
-  },
-  {
    "gate": "tools/ship/firePaint-selfcheck.mjs",
    "ms": 6004,
    "code": 0,
@@ -5368,6 +5355,36 @@
    "ms": 43317,
    "code": 0,
    "at": "2026-12-02T15:04:21.141Z"
+  },
+  {
+   "gate": "tools/ship/flyAvatar-selfcheck.mjs",
+   "ms": 4770,
+   "code": 0,
+   "at": "2026-12-23T05:54:58.668Z"
+  },
+  {
+   "gate": "tools/ship/flyAvatarPaintProbe-selfcheck.mjs",
+   "ms": 22729,
+   "code": 0,
+   "at": "2026-12-23T20:58:53.223Z"
+  },
+  {
+   "gate": "tools/ship/flyAvatarR-selfcheck.mjs",
+   "ms": 16829,
+   "code": 0,
+   "at": "2026-12-23T17:36:41.492Z"
+  },
+  {
+   "gate": "tools/ship/flyAvatarRRun-selfcheck.mjs",
+   "ms": 26006,
+   "code": 0,
+   "at": "2026-12-23T17:37:07.718Z"
+  },
+  {
+   "gate": "tools/ship/flyAvatarRun-selfcheck.mjs",
+   "ms": 24593,
+   "code": 0,
+   "at": "2026-12-23T05:55:23.437Z"
   },
   {
    "gate": "tools/ship/flyBridgeCold-selfcheck.mjs",
@@ -5495,12 +5512,6 @@
    "at": "2026-12-18T16:09:01.816Z"
   },
   {
-   "gate": "tools/ship/flyEscapeAgain-selfcheck.mjs",
-   "ms": 5711,
-   "code": 0,
-   "at": "2026-12-24T01:50:39.113Z"
-  },
-  {
    "gate": "tools/ship/flyEscapeEarlyWarning-selfcheck.mjs",
    "ms": 2303,
    "code": 0,
@@ -5520,13 +5531,6 @@
    "code": 0,
    "priorMs": 9434,
    "at": "2026-12-18T15:42:35.731Z"
-  },
-  {
-   "gate": "tools/ship/flyEscapeLateJump-selfcheck.mjs",
-   "ms": 37991,
-   "code": 0,
-   "priorMs": 6667,
-   "at": "2026-12-23T12:42:19.041Z"
   },
   {
    "gate": "tools/ship/flyEscapeLongTold-selfcheck.mjs",
@@ -5625,23 +5629,10 @@
    "at": "2026-12-09T16:06:18.583Z"
   },
   {
-   "gate": "tools/ship/flyGainEvenCut-selfcheck.mjs",
-   "ms": 69894,
-   "code": 0,
-   "priorMs": 76831,
-   "at": "2026-12-23T12:43:29.110Z"
-  },
-  {
    "gate": "tools/ship/flyGainFreshPair-selfcheck.mjs",
    "ms": 37012,
    "code": 0,
    "at": "2026-12-02T15:07:42.868Z"
-  },
-  {
-   "gate": "tools/ship/flyGainHardLives-selfcheck.mjs",
-   "ms": 59977,
-   "code": 0,
-   "at": "2026-12-24T01:51:59.329Z"
   },
   {
    "gate": "tools/ship/flyGainHomedCost-selfcheck.mjs",
@@ -6370,19 +6361,6 @@
    "at": "2026-11-27T23:18:30.664Z"
   },
   {
-   "gate": "tools/ship/handGrab-selfcheck.mjs",
-   "ms": 13078,
-   "code": 0,
-   "at": "2026-12-23T03:24:34.579Z"
-  },
-  {
-   "gate": "tools/ship/handPose-selfcheck.mjs",
-   "ms": 24851,
-   "code": 0,
-   "priorMs": 19120,
-   "at": "2026-12-23T03:24:04.160Z"
-  },
-  {
    "gate": "tools/ship/headToHead-selfcheck.mjs",
    "ms": 2205,
    "code": 0,
@@ -6416,6 +6394,13 @@
    "at": "2026-12-10T16:03:58.662Z"
   },
   {
+   "gate": "tools/ship/headToHead119-selfcheck.mjs",
+   "ms": 1904,
+   "code": 0,
+   "priorMs": 1080,
+   "at": "2026-12-22T17:52:39.190Z"
+  },
+  {
    "gate": "tools/ship/headToHead12-selfcheck.mjs",
    "ms": 14570,
    "code": 0,
@@ -6437,10 +6422,10 @@
   },
   {
    "gate": "tools/ship/headToHead134-selfcheck.mjs",
-   "ms": 769,
+   "ms": 1461,
    "code": 0,
-   "priorMs": 1004,
-   "at": "2026-12-18T15:45:05.685Z"
+   "priorMs": 792,
+   "at": "2026-12-22T17:52:40.870Z"
   },
   {
    "gate": "tools/ship/headToHead135-selfcheck.mjs",
@@ -7068,12 +7053,6 @@
    "code": 0,
    "priorMs": 6068,
    "at": "2026-11-27T17:58:53.294Z"
-  },
-  {
-   "gate": "tools/ship/letterReader-selfcheck.mjs",
-   "ms": 16846,
-   "code": 0,
-   "at": "2026-12-23T03:24:21.262Z"
   },
   {
    "gate": "tools/ship/lightingCost-selfcheck.mjs",
@@ -8792,6 +8771,12 @@
    "at": "2026-12-19T12:37:26.356Z"
   },
   {
+   "gate": "tools/ship/spriteStackTRun-selfcheck.mjs",
+   "ms": 78040,
+   "code": 0,
+   "at": "2026-12-23T19:01:19.465Z"
+  },
+  {
    "gate": "tools/ship/staleQueue-selfcheck.mjs",
    "ms": 1029,
    "code": 0,
@@ -10490,6 +10475,12 @@
    "at": "2026-11-27T20:46:15.702Z"
   },
   {
+   "gate": "tools/ship/winPathNative-selfcheck.mjs",
+   "ms": 353,
+   "code": 0,
+   "at": "2026-12-22T17:52:37.061Z"
+  },
+  {
    "gate": "tools/ship/windTunnel-selfcheck.mjs",
    "ms": 37074,
    "code": 0,
@@ -10670,6 +10661,88 @@
    "code": 0,
    "priorMs": 20014,
    "at": "2026-09-09T17:59:42.840Z"
+  },
+  {
+   "gate": "tools/ship/fingerLayer-selfcheck.mjs",
+   "ms": 23231,
+   "code": 0,
+   "at": "2026-12-22T23:47:38.392Z"
+  },
+  {
+   "gate": "tools/ship/fingerspell-selfcheck.mjs",
+   "ms": 13240,
+   "code": 0,
+   "priorMs": 12102,
+   "at": "2026-12-23T03:24:52.619Z"
+  },
+  {
+   "gate": "tools/ship/flyEscapeLateJump-selfcheck.mjs",
+   "ms": 37991,
+   "code": 0,
+   "priorMs": 6667,
+   "at": "2026-12-23T12:42:19.041Z"
+  },
+  {
+   "gate": "tools/ship/flyGainEvenCut-selfcheck.mjs",
+   "ms": 69894,
+   "code": 0,
+   "priorMs": 76831,
+   "at": "2026-12-23T12:43:29.110Z"
+  },
+  {
+   "gate": "tools/ship/handGrab-selfcheck.mjs",
+   "ms": 13078,
+   "code": 0,
+   "at": "2026-12-23T03:24:34.579Z"
+  },
+  {
+   "gate": "tools/ship/handPose-selfcheck.mjs",
+   "ms": 24851,
+   "code": 0,
+   "priorMs": 19120,
+   "at": "2026-12-23T03:24:04.160Z"
+  },
+  {
+   "gate": "tools/ship/letterReader-selfcheck.mjs",
+   "ms": 16846,
+   "code": 0,
+   "at": "2026-12-23T03:24:21.262Z"
+  },
+  {
+   "gate": "tools/ship/aiFeeling-selfcheck.mjs",
+   "ms": 2720,
+   "code": 0,
+   "at": "2026-12-23T17:48:28.899Z"
+  },
+  {
+   "gate": "tools/ship/visiAvatar-selfcheck.mjs",
+   "ms": 3636,
+   "code": 0,
+   "at": "2026-12-23T17:17:55.029Z"
+  },
+  {
+   "gate": "tools/ship/avatarBodies-selfcheck.mjs",
+   "ms": 6770,
+   "code": 0,
+   "at": "2026-12-23T21:52:58.670Z"
+  },
+  {
+   "gate": "tools/ship/avatarDuet-selfcheck.mjs",
+   "ms": 9488,
+   "code": 0,
+   "at": "2026-12-23T22:29:21.280Z"
+  },
+  {
+   "gate": "tools/ship/avatarVoice-selfcheck.mjs",
+   "ms": 6602,
+   "code": 0,
+   "at": "2026-12-23T22:29:11.614Z"
+  },
+  {
+   "gate": "tools/ship/humanoidRig-selfcheck.mjs",
+   "ms": 17799,
+   "code": 0,
+   "at": "2026-12-23T22:29:39.249Z"
   }
  ]
 }

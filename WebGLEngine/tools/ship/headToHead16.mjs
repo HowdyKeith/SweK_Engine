@@ -14,7 +14,9 @@ export const SECONDS = 160, ITERS = 150, SIGMA_FRAC = 0.1, SEEDS = Object.freeze
 export const WEIGHT_NAMES = Object.freeze(["c", "d", "k", "s"]);
 export const BOX = Object.freeze([Object.freeze([0, 8]), Object.freeze([-0.2, 0.6]), Object.freeze([-0.6, 1]), Object.freeze([-1, 1])]);
 export const LEARN_MARGIN = 0.02, MIN_EXTRA_KW = 0.1;
-export const NET_IDS = H15.NET_IDS, REFERENCE_ID = "sched*2", CHAMPION_ID = "champion", IDENT_ID = "law0";
+export const NET_IDS = H15.NET_IDS, REFERENCE_ID = "sched*2";
+const CHAMPION_ID = "champion";
+export const IDENT_ID = "law0";
 export const ARM_IDS = Object.freeze(["autopilot", IDENT_ID, CHAMPION_ID, REFERENCE_ID, ...NET_IDS]);
 const clamp1 = (v) => (v < -1 ? -1 : v > 1 ? 1 : v), clampTo = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 /** The tank kind of the law (circuit h16-law, four weights). */

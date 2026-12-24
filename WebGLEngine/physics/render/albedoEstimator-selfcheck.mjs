@@ -38,7 +38,7 @@
 // nothing else.
 
 import {
-    sampledAlbedo, gridError, gridIsUnsafe, trustworthy, NARROW_ALPHA, OBLIQUE_COS, RISK_AT_V4438,
+    sampledAlbedo, gridError, gridIsUnsafe, trustworthy, NARROW_ALPHA, OBLIQUE_COS, RISK_AT_V4438, reportLines,
 } from "./albedoEstimator.mjs";
 import { directionalAlbedo, ndfIntegral, furnaceIntegral } from "./microfacet.mjs";
 import { directionalAlbedo as rdAlbedo } from "./roughDiffuse.mjs";
@@ -290,6 +290,10 @@ ok("...and it falls with the sample count, which says it is noise and not a seco
     return s4 < sd8 * 0.75;
 })(), "quadrupling the samples should roughly halve the spread");
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: albedoEstimator.mjs "if (isMaterial) material.p" made "if (flagged) material.p".
+{ const t = reportLines(), rows = t.filter((l) => /^ +[\d.]+ +0\.\d{6}/.test(l)).map((l) => l.trim().split(/\s+/)), narrow = rows.find((r) => r[0] === "0.05");
+  ok("reportLines measures the grid and the sampler again and still agrees with the record: at alpha 0.05 the grid loses a quarter, and nowhere else is it materially wrong", rows.length === RISK_AT_V4438.gateAlphas.length && t.filter((l) => /   agrees$/.test(l)).length === 2 && !t.some((l) => /MOVED/.test(l)) && Math.abs(parseFloat(narrow[3]) - 24.1) < 1.5 && rows.filter((r) => r.includes("YES")).length === 1, narrow.join(" ")); }
 console.log(`\nalbedoEstimator-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILURE(S)"}`);
 process.exit(fails === 0 ? 0 : 1);
 

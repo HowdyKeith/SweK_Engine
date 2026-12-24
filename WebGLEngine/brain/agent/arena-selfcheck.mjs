@@ -10,7 +10,7 @@
 // naive dash and the hand reflex. A frozen bandit that cannot update must do worse than the learning one. The sabotage
 // removes the value update, so the bandit can no longer tell a good tactic from a bad one -- the learning curve flattens
 // and the discovery fails, because the learning is the whole point.
-import { runLadder, makeBandit, sum, mean } from "./arena.js";
+import { runLadder, makeBandit, sum, mean, TACTICS } from "./arena.js";
 
 let fails = 0;
 const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  ") + name + (detail ? "   " + detail : "")); if (!cond) fails++; };
@@ -55,5 +55,9 @@ const tot = {}; for (const k of Object.keys(run.arms)) tot[k] = sum(run.arms[k])
        "the learning arm scores " + tot.learned.toFixed(0) + " against a frozen bandit's " + fTot.toFixed(0) + " on the same seeds -- the improvement is the learning, not the arena being kind.");
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: arena.js "reatDist(pos, threats) <= 2 ? [0, 0]" made "reatDist(pos, threats) <= 1 ? [0, 0]".
+{ const arena = { size: 11, goal: [10, 5] }, at = [3, 3], near = [[5, 3]], far = [[3, 10]], go = (name, th) => TACTICS[name](at, arena, th).join();
+  ok("the bandit's three tactics are what their names say: with a threat two cells ahead, rush walks at it, flank makes the same progress on the other axis, hold waits; with none near, hold goes on", Object.keys(TACTICS).join() === "rush,flank,hold" && go("rush", near) === "1,0" && go("flank", near) === "0,1" && go("hold", near) === "0,0" && go("hold", far) === "1,0", `rush ${go("rush", near)}, flank ${go("flank", near)}, hold ${go("hold", near)} and ${go("hold", far)}`); }
 console.log(fails ? "\narena-selfcheck: " + fails + " FAILED" : "\narena-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);

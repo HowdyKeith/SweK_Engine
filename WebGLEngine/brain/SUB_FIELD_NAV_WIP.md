@@ -3522,3 +3522,207 @@ The correlation of a leg's duration with its no-route share is 0.16 for `fleet-k
 * `fleet-keel-h5` fell on the wrong side of GAIN here by two contacts (59 against 56.5) after holding it twice; contacts for this arm are a boundary measure (44, 50, 59 of 107 to 118), as FOLLOW-UP 41 said.
 
 **What this does not say.** Three bars of one rule on one arm; no rule that keeps the goal (re-plan from the same goal, wait, back off) was flown; a bar later than 180 s would fire on too few legs in a 240 s run to say anything; the stall counts are per run end.
+
+## FOLLOW-UP 44 [SERIES B]: A GOAL CLOSER TO THE FLOOR THAN THE PILOT WILL GO (backlog `nav-floor-arm-goal-rule`; Keith, 2026-12-23: "lets do all 4, in the order you suggest"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** FOLLOW-UP 34's floor arm holds the vessel 10 m off the floor everywhere. The diagnosis of its 15 timeouts found every one of them at a goal the clamp does not let it reach. An arrival needs the vessel within 10 m of the goal in plan and 4 m in depth, so a goal less than about 6 m above the floor cannot be arrived at.
+
+**One new arm, `any+floor+goal`.** It is `any+floor` with one change: within **40 m** of the goal in plan, the 10 m is replaced by **3 m**. Everything else is FOLLOW-UP 34's: the same floor, the same two readings (under the hull and 20 m ahead), the same autopilot, the same two conditions (floor read exactly, and with 0.3 m of error), the same arrival and grounding rules. The 3 m is the hull's half height (0.6 m) plus what its 8 m length adds when pitched 20 degrees (1.4 m) plus 1 m.
+
+**The seas.** NEW: **HELD44, the first 60 seeds from 44001 up whose start and goal are both at least 3 m above the floor** (FOLLOW-UP 34's own `endsClear`; 60 of the first 108, the last is 44108; 27 of the 60 goals are less than 10 m above the floor). I counted those numbers while choosing the rule; no flight was flown. 60 seeds x 2 arms x 2 conditions, 240 flights, **flown ONCE**, after the code and its gate are sabotaged. DEV (the 17 clear seeds of 1 to 30) is flown once as a sanity run and is NOT a result. The one amendment allowed before HELD44 is read: if on DEV the new arm still times out at most of the goals under 6 m because it cannot get down in 40 m, the 40 m becomes 60 m and it is written here.
+
+**Verdicts (EXACT condition).**
+* **RULE HELPS** = the new arm reaches at least 8 more of 60 than `any+floor` AND grounds at most 2 more times.
+* **PAIRED** = among the seeds where only one of the two arms arrives, the new arm has them by an exact two-sided sign test at 5 percent.
+* **NOISE-ROBUST** = in the NOISY condition the new arm reaches at least its EXACT count minus 3 and grounds at most 2 more times.
+
+**Predictions (moving nothing).**
+* **R1**: `any+floor` times out in at least 8 of 60. 75 percent.
+* **R2**: the new arm times out in at most 3. 65 percent.
+* **R3**: RULE HELPS. 60 percent.
+* **R4**: the new arm reaches at least 48 of 60. 60 percent.
+* **R5**: at most 1 seed is reached by `any+floor` and lost by the new arm. 75 percent.
+* **R6**: NOISE-ROBUST. 80 percent.
+
+**What a result would not say.** FOLLOW-UP 34's list stands (one drawn ridge, white error, a perfect fix). One pair of numbers (40 m and 3 m), not a sweep. A goal under the floor or less than 3 m above it is not flown.
+
+### DEV NOTE and RESULT of FOLLOW-UP 44 (flown 2026-12-23; `brain/subGoalRuleHeld44.jsonl`, committed unread at `e4b29b303`, read ONCE): **THE RULE HELPS; EVERY TIMEOUT BECAME AN ARRIVAL AND NOTHING WAS LOST**
+
+DEV (17 clear seeds): the new arm 13 of 17 against 11, both timeouts turned into arrivals, no amendment needed. The gate's 14 sabotages were all red before HELD44 was flown.
+
+| condition | arm | reached | grounded | collided | timeout | median time (s) | median least floor gap (m) |
+|---|---|---|---|---|---|---|---|
+| exact | any+floor | 33/60 | 10 | 5 | 12 | 130.6 | 4.31 |
+| exact | any+floor+goal | **45/60** | 10 | 5 | **0** | 132.3 | 4.15 |
+| noisy | any+floor | 33/60 | 10 | 5 | 12 | 130.5 | 4.30 |
+| noisy | any+floor+goal | **45/60** | 10 | 5 | **0** | 132.3 | 4.15 |
+
+**Verdicts.** RULE HELPS: held (12 more, 8 needed; no more groundings). PAIRED: held (12 seeds to 0, p = 0.0005). NOISE-ROBUST: held (no outcome changed).
+
+**Predictions.** R1, R2, R3, R5 and R6 held. **R4 MISSED**: 45 reached, I forecast at least 48. By goal height (exact): 3 to 6 m above the floor 1 of 16 -> 10 of 16; 6 to 10 m 5 of 11 -> 8 of 11; 10 m or more 27 of 33, the same.
+
+**Post hoc, labelled so: the ten groundings.** The same ten seeds in both arms. In every one the vessel struck the NEAR face of the ridge, 10 to 25 m before its centre line, 16 to 27 m deep and already told to be at 6 to 12 m. The pilot sees the floor 20 m ahead; these ridges rise at up to 26 to 39 degrees, and the climb starts too late. It is not the goal rule and not the altitude.
+
+**What this does not say.** One pair of numbers (40 m, 3 m); a perfect fix; goals at least 3 m above the floor.
+
+**What it leaves open.** `nav-floor-arm-goal-rule` is closed. New: **`nav-floor-look-ahead`**.
+
+## FOLLOW-UP 45 [SERIES B]: THE FLOOR SEEN FURTHER AHEAD (backlog `nav-floor-look-ahead`; Keith, 2026-12-23: "Start with round 2", then "and do all 4."; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** In FOLLOW-UP 44 ten of 60 flights struck the near face of the ridge, with and without the goal rule. The pilot reads the floor under the hull and 20 m ahead; the ridges rise at up to 26 to 39 degrees, so it is told to climb too late.
+
+**Three new arms.** The present arm is FOLLOW-UP 44's `any+floor+goal`, called `look20` here. `look40`, `look60` and `look80` differ in one thing: the floor is read every 20 m along the heading out to 40, 60 or 80 m, and the shallowest reading counts. **No reading beyond 20 m is taken further away than the goal is** (in plan), so a ridge behind the goal does not hold the vessel off it. Everything else is as it was: 10 m above the floor, 3 m within 40 m of the goal, the autopilot, the two conditions, the arrival and grounding rules. With 20 m the flight must be FOLLOW-UP 44's to the last bit.
+
+**The seas.** NEW: **HELD45, the first 60 seeds from 45001 up whose start and goal are both at least 3 m above the floor** (the last is 45100; 23 of the goals are less than 10 m above the floor). I counted those numbers before writing this; nothing was flown. 60 seeds x 4 arms x 2 conditions, 480 flights, **flown ONCE**, after the code and its gate are sabotaged. DEV (the 17 clear seeds of 1 to 30) is flown once as a sanity run and is NOT a result.
+
+**DESIGNATED: `look60`.** A 20 m rise at a 20 degree climb takes 55 m. The other two are reported beside it. The one amendment allowed before HELD45 is read: if on DEV `look60` still grounds on a ridge where `look80` does not, `look80` becomes the designated arm and it is written here.
+
+**Verdicts (EXACT condition, the designated arm against `look20`).**
+* **LOOKING HELPS** = at least 5 more of 60 reached AND at most half as many groundings.
+* **PAIRED** = among the seeds where only one of the two arrives, the new arm has them by an exact two-sided sign test at 5 percent.
+* **CHEAP** = over the seeds where both arrive, the median added time is at most 5 s.
+* **NOISE-ROBUST** = in the NOISY condition it reaches at least its EXACT count minus 3 and grounds at most 2 more times.
+* **CHOSEN for the game** (round 3 of the same request) = the arm with most arrivals in the EXACT condition, the shorter look on a tie. Chosen on the same set it is scored on, so its count is flattering; that is said wherever it is used.
+
+**Predictions (moving nothing).**
+* **L1**: `look20` grounds at least 6 times. 75 percent.
+* **L2**: `look60` grounds at most 2 times. 65 percent.
+* **L3**: LOOKING HELPS. 60 percent.
+* **L4**: `look40` lies between `look20` and `look60` in groundings (ties allowed). 75 percent.
+* **L5**: `look80` reaches at most 2 more than `look60`. 80 percent.
+* **L6**: at most 1 seed is reached by `look20` and lost by `look60`. 70 percent.
+* **L7**: CHEAP. 80 percent.
+* **L8**: NOISE-ROBUST. 85 percent.
+
+**What a result would not say.** One drawn ridge a sea; a perfect fix; white reading error with no loss of accuracy over distance (a real sonar reads worse far off); the bergs are untouched.
+
+### DEV NOTE and RESULT of FOLLOW-UP 45 (flown 2026-12-23; `brain/subLookAheadHeld45.jsonl`, committed unread at `f8f0286eb`, read ONCE): **NO FLIGHT RUNS AGROUND ANY MORE, BUT LOOKING HELPS IS NOT HELD: SOME CLIMB INTO AN ICEBERG INSTEAD**
+
+DEV (17 clear seeds): 13 reached with 20 m, 15 with each of the longer looks, no groundings beyond 20 m, no amendment needed. The gate's 18 sabotages were all red before HELD45 was flown (one after a row was written for it). One old seed (44001) was also flown at 60 m by the gate before the set: grounded -> reached.
+
+| condition | arm | reached | grounded | collided | gained / lost against look20 | p | median time added (s) | median least floor gap (m) |
+|---|---|---|---|---|---|---|---|---|
+| exact | look20 | 52/60 | 6 | 2 | | | | 3.09 |
+| exact | look40 | **56/60** | 0 | 4 | 5 / 1 | 0.22 | 0.0 | 6.24 |
+| exact | look60 (designated) | 54/60 | 0 | 6 | 5 / 3 | 0.73 | 0.0 | 7.71 |
+| exact | look80 | 55/60 | 0 | 5 | 6 / 3 | 0.51 | 0.0 | 7.84 |
+| noisy | look20 | 52/60 | 6 | 2 | | | | 3.07 |
+| noisy | look40 | 56/60 | 0 | 4 | 5 / 1 | 0.22 | 0.0 | 6.25 |
+| noisy | look60 | 54/60 | 0 | 6 | 5 / 3 | 0.73 | 0.0 | 7.71 |
+| noisy | look80 | 54/60 | 0 | 6 | 5 / 3 | 0.73 | -0.1 | 7.86 |
+
+**Verdicts (look60 against look20).** LOOKING HELPS: **NOT HELD** (2 more reached, 5 needed; the groundings went from 6 to 0). PAIRED: NOT HELD. CHEAP: held (no time added). NOISE-ROBUST: held. CHOSEN for the game: `look40`, on 56 arrivals; chosen on the set it is scored on, and not separated from look20 by the paired test (p = 0.22).
+
+**Predictions.** L1, L2, L4, L5, L7 and L8 held. **L3 and L6 MISSED**: I forecast that looking further would help by at least 5 and lose at most 1 seed; it helped by 2 and lost 3.
+
+**Post hoc, labelled so: where the new collisions come from.** Four flights end in an iceberg only in the longer looks (45009, 45025, 45031, 45081; 45025 struck the ridge before). In every one the berg's keel (12 to 19 m) is shallower than the route's depth (23 to 26 m), so the route was drawn UNDER it and not round it; the pilot then climbs for the ridge, 17 to 100 m before its crest, and comes up into the ice. A longer look climbs earlier, so it meets more ice. The route planner is not told that the floor will not let the vessel stay deep there. The other two failures (45042 an island, 45075 a berg) are look20's too.
+
+**What this does not say.** One drawn ridge a sea; a perfect fix; reading error that does not grow with distance.
+
+**What it leaves open.** `nav-floor-look-ahead` is closed. New: **`nav-climb-into-ice`**.
+
+## FOLLOW-UP 46 [SERIES B]: A RIDGE IN THE SUB AQUARIUM (Keith, 2026-12-23: "and do all 4."; round 3 of that request, the better navigation where it can be watched; it also tries backlog `nav-climb-into-ice`; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is built.** The tank of `sub-aquarium.html` has a flat floor at 50 m. With the navigation sea on, the page gets a choice of floor: flat (as now, bit for bit) or a RIDGE across the whole width near the middle of the 500 m length: Gaussian along the length (sigma 22 m, FOLLOW-UP 34's), crest 15 to 24 m deep, its line wandering a few metres, 50 m deep again by the ends. With the ridge every sub's depth target is held off the floor as in FOLLOW-UP 45: 10 m over the shallowest reading under it and every 20 m ahead out to the look, 3 m within 40 m of a courier's goal. A goal is only drawn where it is at least 3 m above the floor. A hull that touches the floor is lost and put back, as every other loss in the tank.
+
+**The ice rule (new).** A berg or a ship the floor will not let the vessel pass under is planned ROUND: it counts as full depth when its keel plus the 5.6 m clearance is deeper than the shallowest floor less 10 m at the nine points of its disc grown by the look. Without the rule the plan asks only whether the keel is shallower than the present depth and the goal's.
+
+**The run.** Four arms: `blind` (nothing holds the subs off the floor), `look20`, `look40`, `look40+ice`. **HELD46: tank seeds 46001 to 46024**, each a sea, a ridge and 6 couriers (the plan-ahead arm, the PD autopilot, fleet avoidance and turning away on, no current), 600 s of tank time. 96 tanks, **flown ONCE** after the code and its gate are sabotaged. DEV is seeds 1 to 6, a sanity run and NOT a result; what may change on it is only the ridge's shape if no route is left (more than one courier in five without a route), written here.
+
+**Verdicts.**
+* **THE RIDGE MATTERS** = `blind` loses at least 24 subs on the floor (one a tank).
+* **LOOKING SAVES BOATS** = `look40` loses at most half as many as `look20`, and fewer in more tanks than it loses more in, by an exact two-sided sign test at 5 percent.
+* **THE ICE RULE HELPS** = `look40+ice` has fewer contacts with obstacles than `look40` in more tanks than the other way round by the same test, AND at least 0.95 of its arrivals.
+* **What the page uses** = `look40+ice` if THE ICE RULE HELPS, else `look40`. The 20 m look stays on the page as the second choice, so the two can be compared by eye.
+
+**Predictions (moving nothing).**
+* **T1**: THE RIDGE MATTERS. 95 percent.
+* **T2**: `look40` loses at most 3 subs in all 24 tanks. 65 percent.
+* **T3**: LOOKING SAVES BOATS. 60 percent.
+* **T4**: THE ICE RULE HELPS. 45 percent.
+* **T5**: `look40` arrives at least as often as `look20`. 60 percent.
+
+**What a result would not say.** The PD autopilot flew it; a network or fly pilot follows a depth target less closely. Contact with ice is counted and not punished in the tank, so a courier goes on after it.
+
+### FOLLOW-UP 46, DEV NOTE AND AN ADDITION (2026-12-23, BEFORE HELD46 IS FLOWN)
+
+DEV (6 tanks an arm): aground `blind` 225, `look20` 71, `look40` 6, `look40+ice` 7; arrivals 80, 97, 114, 112; contacts 101, 59, 62, 51; couriers without a route at the end 3 to 6 of 36, under the bar for changing the ridge. No amendment to the ridge. T2 (at most 3 lost in 24 tanks at 40 m) now looks wrong; it stands as registered.
+
+**Added, and said plainly to be added after DEV was seen: a fifth arm, `look60`, without the ice rule.** Reason: a boat climbs at about 15 degrees here, the tank's ridge stands up to 35 m high where FOLLOW-UP 34's stood 10 to 30, and from 38 m deep the 40 m look clears it by less than a metre (seen in the gate). No verdict and no prediction above is changed. One rule is added: **the page uses 60 m in place of 40 m if `look60` loses at most half as many boats on the floor as `look40` AND fewer in more tanks by the sign test at 5 percent.** Forecast, **T6**: it does. 65 percent. 24 tanks x 5 arms, 120 tanks.
+
+### FOLLOW-UP 46, RESULT (2026-12-23; flown once, committed unread, read once)
+
+24 tanks an arm, 6 couriers, 600 s:
+
+| arm | lost on the floor | arrivals | contacts with obstacles |
+|---|---|---|---|
+| `blind` | 868 | 354 | 342 |
+| `look20` | 270 | 400 | 238 |
+| `look40` | 44 | 434 | 188 |
+| `look40+ice` | 49 | 415 | 210 |
+| `look60` | 21 | 426 | 198 |
+
+* **THE RIDGE MATTERS: YES.** (The bar was 24 lost.)
+* **LOOKING SAVES BOATS: YES.** 40 m loses 44 where 20 m loses 270; fewer in 22 tanks, more in 0, p 4.8e-7.
+* **THE ICE RULE HELPS: NO.** Fewer contacts in 9 tanks, more in 11, p 0.82; it also arrives a little less often.
+* **60 m in place of 40 m: NO, and narrowly.** It loses 21, under half of 44, but fewer in 9 tanks and more in 2 is p 0.065 where the rule asked for 0.05. The rule stands; the page uses `look40`, as it was built.
+
+**Forecasts.** T1 (95), T3 (60) and T5 (60) held. **T2 (65), T4 (45, so expected to fail) and T6 (65) missed**: 40 m still loses 44 boats in 24 tanks, not 3 at most.
+
+**What it says.** Reading the floor 40 m ahead takes away five of six of the losses 20 m leaves, and is worth more arrivals too. It does not make the tank safe: about two boats a tank in ten minutes still touch. Two reasons are known from the gate and neither was measured here as a share: the ridge can stand 35 m above the bottom, more than a 15 degree climb wins in 40 m from the deepest water, and a flooded boat first sinks about 4 m whatever it is told. The backlog's ice rule, tried here for the first time, does not pay in the tank, so FOLLOW-UP 45's lost arrivals under the ice are not answered by it.
+
+**What it does not say.** As registered: a PD autopilot flew it, and contact with ice is counted, not punished.
+
+## FOLLOW-UP 47 [SERIES B]: ROUND THE RIDGE, NOT ONLY OVER IT (backlog `nav-ridge-in-the-plan`; Keith, 2026-12-23: "lets do 1 through 4"; REGISTERED BEFORE ANY CODE FOR IT AND BEFORE ITS SET IS FLOWN)
+
+**What is open.** In FOLLOW-UP 46 a courier only climbs over the ridge, and with the 40 m look about two boats a tank still touch it in ten minutes. The backlog entry asks for the plan to go round. FOLLOW-UP 34's sea is where that entry was written, but there FOLLOW-UP 45's 40 m look already grounds 0 of 60, so going round has nothing to save; the tank is where boats are still lost. The tank's ridge crosses the whole width, so there is nothing to go round either. **It gets a pass.**
+
+**The pass.** A third shape of floor: the same ridge of the same sea, cut by one gap across which the floor goes back to 50 m. The gap is flat-bottomed (the ridge's height times 1 - exp(-(dy / w)^4)), w = 38 m, so the floor is within 5 m of flat over about 45 m. Its middle is the one of 41 places between y = 70 and 230 m on the ridge's line that is farthest from the sea's islands and bergs (measured disc to disc edge), the lower y on a tie. The full ridge and the flat floor stay as they are, bit for bit.
+
+**The rule (`round`).** Wherever the floor is less than 10 m under the depth of the goal, which is where the look-ahead would make the boat climb, the plan is told of an obstacle of full depth. Those places are read off the floor every 2.5 m on lines 10 m apart and given to the planner as capsules of 5 m radius; the planner adds its own margin (4 m of hull and 12, 8, 6 or 3 m). If no route is left at any margin, the plan is made again without them: round if it can, over if it must. The 40 m look stays on in both arms.
+
+**Goals.** A goal over the pass floor, in BOTH arms, is drawn at least 28 m (the clearance goals keep from everything else) from every such place at its own depth. So the ridge is something to cross and never somewhere to go, and the two arms draw by one rule.
+
+**The run.** Two arms on the pass floor: `over` (the plan does not know the ridge: FOLLOW-UP 46's `look40`) and `round`. **HELD47: tank seeds 47001 to 47048**, 6 couriers, 600 s, all else as in FOLLOW-UP 46. 96 tanks, **flown ONCE** after the code and its gate are sabotaged. DEV is seeds 1 to 6, a sanity run and NOT a result. The one amendment allowed on it, written here: if more than one plan in five of `round` finds no way through, w is raised to 50 m.
+
+**Verdicts (`round` against `over`).**
+* **GOING ROUND SAVES BOATS** = it loses at most half as many on the floor, and fewer in more tanks than more, by an exact two-sided sign test at 5 percent.
+* **IT KEEPS ITS ARRIVALS** = at least 0.95 of `over`'s.
+* **THE PASS CROWDS** = contacts between subs are more in more tanks than fewer, by the same test.
+* **What the page uses.** The pass is offered on the page with both plans. `round` stands first if the first two verdicts hold, else `over`.
+
+**Predictions (moving nothing).**
+* **R1**: GOING ROUND SAVES BOATS. 75 percent.
+* **R2**: `round` loses at most a fifth of what `over` loses. 45 percent.
+* **R3**: IT KEEPS ITS ARRIVALS. 60 percent.
+* **R4**: THE PASS CROWDS. 45 percent.
+* **R5**: `round` has fewer contacts with the sea's obstacles in total (it does not climb into the ice). 55 percent.
+* **R6**: `over` loses at least 40 boats on the floor in the 48 tanks. 70 percent.
+
+**What a result would not say.** One pass, cut where the sea is most open; a floor the planner knows exactly; the PD autopilot; the full ridge of FOLLOW-UP 46 has no way round and is not helped.
+
+### FOLLOW-UP 47, DEV NOTE AND THE AMENDMENT (2026-12-23, BEFORE HELD47 IS FLOWN)
+
+DEV, 6 tanks an arm, w = 38 m: aground `over` 3, `round` 3; arrivals 115 and 95; contacts 54 and 59; none between subs. **1708 of `round`'s 7224 plans (24 percent) found no way through, above the 20 percent written above, so w is raised to 50 m** as registered. With nothing moving a route exists from nearly everywhere (51 of 54 tried); what closes the pass is the traffic, whose next 30 s the plan also keeps clear of.
+
+Seen on DEV and said before the set is flown: with goals kept away from the ridge `over` loses 3 boats in six tanks, where FOLLOW-UP 46's goals anywhere lost 6 in six, and `round` arrived less often. R1, R3 and R6 now look wrong. They stand as registered.
+
+DEV again at w = 50 m: aground `over` 2, `round` 3; arrivals 116 and 106; contacts 54 and 49; 1486 of 7228 plans (21 percent) without a way through, still a hair over the bar. One amendment was allowed and it is spent: the set is flown as it stands.
+
+### FOLLOW-UP 47, THE READ (2026-12-23, held47, flown once, committed unread as e85da7ce5, read once)
+
+| arm | aground | arrivals | contacts with obstacles | contacts between subs | plans with no way round |
+|---|---|---|---|---|---|
+| over | 45 | 903 | 395 | 3 | 0 of 57862 |
+| round | 27 | 771 | 446 | 3 | 12733 of 57784 (22 percent) |
+
+* **GOING ROUND SAVES BOATS: NO.** 27 is more than half of 45, and it is fewer in 13 tanks and more in 7 (p 0.26). The total leans its way; the rule written before does not give it.
+* **IT KEEPS ITS ARRIVALS: NO.** 771 of 903, 0.85.
+* **THE PASS CROWDS: NO.** 3 contacts between subs in either arm.
+* **On the page**: both plans are offered and `over` stands first.
+
+**Forecasts**: R1 missed (75 percent), R2 missed (45), R3 missed (60), R4 missed (45), R5 missed (55: `round` hits MORE obstacles, more in 27 tanks and fewer in 13, p 0.038), R6 held (70). One of six.
+
+**Looked at afterwards, not registered, so a hint and no result.** Arrivals are fewer in 37 tanks and more in 7, and about as much fewer in the quarter of the tanks with the fewest closed plans (0.82) as in the quarter with the most (0.86). So it is probably not the plans that found no way that cost the arrivals; the way through the pass is longer and narrower, and it runs among the obstacles.
+
+**What it answers.** The backlog asked which is cheaper, going over or going round. Here, with one pass of 100 m and this autopilot, over: it delivers more and hits less, and what going round may save on the ridge is not shown. It does not say that a wider pass, two passes, or a pilot that holds its depth better would come out the same.

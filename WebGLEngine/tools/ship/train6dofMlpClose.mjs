@@ -25,7 +25,8 @@ export const PROFILE = PROFILES.close;
 export const DOPTS = Object.freeze(duelOf(PROFILE));   // collisions on, ram penalty 0, both starts
 export const DEFAULT_RESULTS = path.join(BRAIN, "sixdofGpuCloseResults.json");
 export const DEFAULT_OUT = path.join(BRAIN, "pilot6dofMlpWeightsClose.json");
-export const CLOSE_FILE = path.join(BRAIN, "pilot6dofWeightsClose.json"), CLOSE_HASH = "360580a7";
+const CLOSE_FILE = path.join(BRAIN, "pilot6dofWeightsClose.json");
+export const CLOSE_HASH = "360580a7";
 /** The close profile's recipe (4 searches x 500 iterations, sigma 0.3, 1-4 weights a child, 32 train seeds) with ONLY the search seeds changed (7200 against 5000). */
 export const RECIPE = Object.freeze({ ...PROFILE.recipe, seed: 7200 });
 const range = (a, n) => Object.freeze(Array.from({ length: n }, (_, i) => a + i));

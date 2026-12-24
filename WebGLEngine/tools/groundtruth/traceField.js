@@ -12,7 +12,7 @@
 // the cross-architecture fingerprint.
 
 const TAU = Math.PI * 2;
-export function makeRng(seed) { let s = (seed >>> 0) || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function makeRng(seed) { let s = (seed >>> 0) || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
 // A deterministic moving point cloud: each point orbits a base position and drifts, so its 3D track over the frames is a
 // known curve, not noise.
@@ -55,7 +55,7 @@ const _len = (v) => Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);   // exp
 const _norm = (v) => { const m = _len(v) || 1; return [v[0] / m, v[1] / m, v[2] / m]; };
 const _cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const _dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-export function makeCam(eye = [6, 4, 5], target = [0, 0, 0], up = [0, 0, 1], cx = 520, cy = 360, f = 280) {
+function makeCam(eye = [6, 4, 5], target = [0, 0, 0], up = [0, 0, 1], cx = 520, cy = 360, f = 280) {
     const fwd = _norm(_sub(target, eye)), right = _norm(_cross(fwd, up)), camUp = _cross(right, fwd);
     return { eye, fwd, right, camUp, cx, cy, f };
 }

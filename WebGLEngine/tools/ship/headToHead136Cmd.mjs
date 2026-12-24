@@ -12,6 +12,7 @@ import { loadWeights } from "../../physics/learned/nedoNet.mjs";
 import { makeNedoResident } from "../../physics/learned/nedoResident.mjs";
 import { makeNedoGpuWide } from "../../physics/learned/nedoWgslWide.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2);
 const at = args.indexOf("--steps"), steps = at >= 0 ? Number(args[at + 1]) : H.STEPS, SMOKE = steps !== H.STEPS;
@@ -33,7 +34,7 @@ async function read() {
     loadWeights(manifest, bytes);   // refuses weights that do not match their manifest
     const o = { manifest, bytes, BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage };
     const wide = makeNedoGpuWide(dev, o), arms = { network: (i, p, g) => wide.forward(i, p, g), resident: makeNedoResident(dev, o), dat: makeDatGpu(dev, { BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode }) };
-    const t0 = Date.now(), scenes = {};
+    const card = await startCard(), t0 = Date.now(), scenes = {};
     for (const s of H.SCENES) {
         const paired = await H.runPaired(s, arms, { steps, onStep: (r) => { if (r.step % 25 === 0) console.log(`[h136] ${s} paired ${r.step}: diff ${r.diff.toExponential(2)}, ${r.pairs} pairs, ${r.halts} halts`); } });
         const free = [];
@@ -44,8 +45,9 @@ async function read() {
         }
         scenes[s] = { paired: H35.summarise(paired, []), free };
     }
-    const reading = { round: "H136", adapter: name, smoke: SMOKE, steps, scenes };
+    const reading = { round: "H136", adapter: name, smoke: SMOKE, steps, scenes, card: await card.end() };
     write({ ...reading, checks: H.checks(reading), verdict: H.verdictOf(reading), seconds: (Date.now() - t0) / 1000 });
+    console.log(reading.card.line);
     exitCleanly(0);
 }
 if (args[0] === "read") await read();

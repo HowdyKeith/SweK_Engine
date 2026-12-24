@@ -17,7 +17,7 @@
 import fs from "node:fs";
 import { weld, charts, lscm, distortion, unwrapCurved, triNormal,
          selfOverlaps, mergeCharts, splitOverlapping, orientChart, rasterPack, unwrapToMesh,
-         chartArea, equaliseChartScale, chartBox, halveChart, cutWideCharts, nestShapes } from "./uvLscm.mjs";
+         chartArea, equaliseChartScale, chartBox, halveChart, cutWideCharts, nestShapes, reportLines } from "./uvLscm.mjs";
 import { writeSceneGlb } from "../../tools/export/sceneGlb.mjs";
 import { parseGLB, sphereMesh } from "./glb.mjs";
 import { rectsOverlap } from "./uvUnwrap.mjs";
@@ -721,5 +721,10 @@ console.log("\n12. *** A CONSUMER, WHICH IS THE THING FIVE ROUNDS OF THIS FILE D
 // and the gate does not pay for it every ship. A CHECK NOBODY EXERCISES IS WORTH LESS THAN ONE THAT IS, AND
 // SAYING SO IS WORTH MORE THAN PRETENDING.
 //
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: uvLscm.mjs "grown -> ${r.chartCount}" made "grown -> ${r.grown}".
+{ const m = sphereMesh(1, 16, 12), t = reportLines(m), line = (k) => (t.find((l) => l.trim().startsWith(k)) || "").trim(), tris = weld(m.positions, m.indices).tris;
+  const live = (() => { const r = unwrapCurved(m.positions, m.indices); return { charts: r.chartCount, tris: r.charts.reduce((s, c) => s + c.tris.length, 0) }; })();
+  ok("reportLines measures the mesh it is given (every triangle in a chart, none flipped, the chart count unwrapCurved's own) and asks for one when it is given none", line("triangles").endsWith(" " + live.tris) && line("flipped").endsWith(" 0") && line("charts").includes(`-> ${live.charts} after`) && /no mesh given/.test(reportLines()[1]) && (!tris || live.tris <= tris.length), `${line("triangles")}; ${line("charts")}`); }
 console.log(fails ? "\nuvLscm-selfcheck: " + fails + " FAILED" : "\nuvLscm-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);

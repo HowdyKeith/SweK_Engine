@@ -52,7 +52,7 @@ import { makeGyro, gyroStep, axisOf } from "./gyroscope.js";
 // v3594 -- ONE DECLARATION OF THE RIG'S CONSTANTS. precessionRate defaulted tipTorque to 12 and I to 1 in
 // its signature, adjudicate spelled `opts.tipTorque ?? 12` again, and score() needed a third copy -- so
 // they are declared here once and read by all three. Two copies that agree today are still two copies.
-export const TIP_TORQUE = 12;
+const TIP_TORQUE = 12;
 export const INERTIA = 1;
 export const TOL_PER_DT = 0.10;
 export const TOL_HEADROOM = 2;

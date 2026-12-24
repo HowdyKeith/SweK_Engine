@@ -121,17 +121,20 @@ export function stepRounds(rounds, dt, targets, { life = GUN.life, g = GRAVITY, 
  * the target is at t) } or null when no round can reach it (the target is moving away faster than the muzzle speed, or the solution does not converge). EXACT for this gun (rounds fall under gravity and nothing else): the
  * target is at T(t) = tp + tv t, the round at P(t) = mp + sv t + m dir t - g t^2/2 z, so m dir t = T(t) - mp - sv t + g t^2/2 z, and |that| = m t is solved for t by iteration (a contraction: the muzzle speed is
  * several times any closing speed here). `muzzle` is { pos, vel } from muzzleOf().
+ * `full` (2026-12-23, docs/BOMBER-JET-HEADON-GUNS.md; false, the default, is every fight flown before it): each step brings the answer nearer by the ratio of the relative speed to the muzzle speed, so the 40 steps settle it to
+ * 1e-12 only while that ratio is under about a half. A target that closes or leaves faster (a jet, for a 300 m/s round) got null although a round can reach it. With `full` it carries on until the answer settles, or the time of
+ * flight passes 30 s (null, as for a target that outruns the round). The first 40 steps are the same, so an answer given without it is given with it, to the bit.
  */
-export function aimSolution(muzzle, targetPos, targetVel, spec = GUN, g = GRAVITY) {
+export function aimSolution(muzzle, targetPos, targetVel, spec = GUN, g = GRAVITY, { full = false } = {}) {
     const m = spec.muzzleSpeed, range = norm(sub(targetPos, muzzle.pos));
     let t = range / m;
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0, last = full ? 3999 : 39; i <= last; i++) {
         const D = [targetPos[0] + targetVel[0] * t - muzzle.pos[0] - muzzle.vel[0] * t, targetPos[1] + targetVel[1] * t - muzzle.pos[1] - muzzle.vel[1] * t, targetPos[2] + targetVel[2] * t - muzzle.pos[2] - muzzle.vel[2] * t + 0.5 * g * t * t];
         const next = norm(D) / m;
         if (!Number.isFinite(next)) return null;
         if (Math.abs(next - t) < 1e-12) { t = next; break; }
         t = next;
-        if (i === 39) return null;
+        if (i === last || (i >= 39 && t > 30)) return null;
     }
     if (!(t > 0)) return null;
     const D = [targetPos[0] + targetVel[0] * t - muzzle.pos[0] - muzzle.vel[0] * t, targetPos[1] + targetVel[1] * t - muzzle.pos[1] - muzzle.vel[1] * t, targetPos[2] + targetVel[2] * t - muzzle.pos[2] - muzzle.vel[2] * t + 0.5 * g * t * t];

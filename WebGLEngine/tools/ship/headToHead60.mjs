@@ -12,7 +12,9 @@ import * as X32 from "./headToHead32.mjs";
 import * as X51 from "./headToHead51.mjs";
 
 export const SETS = Object.freeze({ HS: Object.freeze({ from: 26100, to: 26139 }), HA: Object.freeze({ from: 81000, to: 81039 }), HB: Object.freeze({ from: 81100, to: 81299 }), AUD: Object.freeze({ from: 81400, to: 81599 }) });
-export const SECONDS = X27.SECONDS, WEIGHT_COUNT = X27.WEIGHT_COUNT, LAW_C02 = X27.LAW_C02, PRICE = 0.02, TRAIN = X32.TRAIN;
+export const SECONDS = X27.SECONDS;
+const WEIGHT_COUNT = X27.WEIGHT_COUNT;
+export const LAW_C02 = X27.LAW_C02, PRICE = 0.02, TRAIN = X32.TRAIN;
 export const CHECKPOINTS = Object.freeze([900, 1200, 1500, 1800]), LAST = 1800;
 export const SEEDS = Object.freeze({ S02: Object.freeze([26011, 26012, 26013, 26014]), T02: Object.freeze([26031, 26032, 26033, 26034]) });
 export const GROUPS = Object.freeze(["S02", "T02"]);
@@ -22,7 +24,9 @@ export const NET_IDS = Object.freeze(GROUPS.flatMap((g) => SEEDS[g].flatMap((s) 
 export const LAST_IDS = Object.freeze(GROUPS.flatMap((g) => SEEDS[g].map((s) => netId(g, s, LAST))));
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q02", ...NET_IDS]);
 export const AUDIT_ARMS = Object.freeze(["autopilot", "law0", "c02", "q02", ...LAST_IDS]);
-export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm, flyPen = X32.flyPen;
+export const fingerprint = X27.fingerprint;
+const WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm;
+export const flyPen = X32.flyPen;
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
 const wOk = (w) => (Array.isArray(w) || ArrayBuffer.isView(w)) && w.length === WEIGHT_COUNT && Array.from(w).every(Number.isFinite);
 const cpOf = (r, iter) => (r.checkpoints || []).find((q) => q.iter === iter);
@@ -64,8 +68,9 @@ export function fly(h27, nets, { sets = SETS, seconds = SECONDS, arms = ARM_IDS,
     return out;
 }
 export const fixtureOf = X27.fixtureOf;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
-export const penGainAt = X27.penGainAt, penPair = X27.penPair, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
+const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
+export const penGainAt = X27.penGainAt;
+const penPair = X27.penPair, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 /** The flown runs of a set as an object penRunsAt reads: { dark, lit } of that set. */
 const setOf = (au, k) => au.flights[k];

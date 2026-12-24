@@ -10,7 +10,8 @@
 // Pure: no DOM, no clock.
 "use strict";
 
-export const TRACE_MAX = 300, TRACE_SPAN_DEG = 90;
+export const TRACE_MAX = 300;
+const TRACE_SPAN_DEG = 90;
 // v4904 -- the two estimator events (render/subAquariumSim.mjs) read like the others: a dial figure and a list line; their `seen` is the heading the autopilot read last
 const KINDS = Object.freeze({ dropout: "plain autopilot", navigator: "navigator", "fly-estimator": "fly estimator", "er-estimator": "random-wiring estimator" });
 const DEG = 180 / Math.PI, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));

@@ -178,7 +178,7 @@ function buildLaneEmden({ mode = "profile", config = {} } = {}) {
 // that would declare an interface on somebody else's behalf" -- and that caution was right in general and
 // unnecessary here: THE DEVICE ALREADY SAID. The list below was sitting inline in the device object all along,
 // so nothing is being guessed; the two halves are simply being made to read from the same place.
-export const LANE_EMDEN_MODES = ["profile", "mass", "scaling"];
+const LANE_EMDEN_MODES = ["profile", "mass", "scaling"];
 
 export const laneEmdenDevice = {
     // KNOB PLANT: the perturbation replaces the GEOMETRY upstream of every observable, so the whole path from a

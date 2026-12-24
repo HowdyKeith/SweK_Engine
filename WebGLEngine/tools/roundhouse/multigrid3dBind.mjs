@@ -40,7 +40,7 @@ export const MG3D_OBSERVABLES = [
 
 const DEF = { n: 24, tol: 1e-6, maxIters: 200, small: 16, large: 32 };
 
-export function mg3dDefaults(hyp) {
+function mg3dDefaults(hyp) {
     const h = { mode: "scaling", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);

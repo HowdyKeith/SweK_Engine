@@ -48,7 +48,7 @@ import { poly6 } from "./kernels.js";
 export { makeRigidProxy, boxMassProperties, ledgerResidual };
 
 /** Volume a particle of this mass occupies at this density. m/rho, and nothing else. */
-export const particleVolume = (mass, rho) => (rho > 0 ? mass / rho : 0);
+const particleVolume = (mass, rho) => (rho > 0 ? mass / rho : 0);
 /** The lattice spacing that density implies. On the tree's pools this recovers d exactly -- see the gate. */
 export const particleSpacing = (mass, rho) => Math.cbrt(particleVolume(mass, rho));
 /** A particle's share of a surface: the square of its own spacing. DERIVED, never a tuned constant. */

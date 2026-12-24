@@ -13,7 +13,7 @@ import { LAB_GRADIENT } from "../../physics/learned/nedoLabScene.mjs";
 
 export const SCENES = H35.SCENES;
 export const STEPS = H35.STEPS;
-export const PAIRED_TOL = H35.PAIRED_TOL;
+const PAIRED_TOL = H35.PAIRED_TOL;
 export const SEEDS = Object.freeze([0, 1, 2, 3, 4]);
 export const NUDGE = 1e-7;
 

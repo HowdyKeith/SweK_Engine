@@ -65,14 +65,15 @@ export const CORPUS_AT_V4583 = Object.freeze({
     // filesCarryingSomethingPreviouslyUnruled held at 33 and the headline's "every one of them" stopped being
     // true. It is named in filesCarryingNothingPreviouslyUnruled below rather than hidden by a loosened row.
     // It is also the first sparse accessor on disk, which section 8 now grades as a real subject.
-    // 2026-12-24 -- files 34 -> 36, accessorsTotal 653 -> 4887, skins and animations 1 -> 3, materials 33 -> 35: vendor/handcraft/library/hands.glb and
-    // vendor/emotes/pack/Emotes.glb (a65821292), a rigged pair of hands and a rigged character with their clips, every accessor of both read. They went in on 2026-12-22 and this row was not run then.
-    files: 36,
+    // 2026-12-24 (v4952) -- files 34 -> 38, accessorsTotal 653 -> 5064, skins and animations 1 -> 5, materials 33 -> 37, carrying 33 -> 37: four rigged models came with the avatar pages,
+    // each with a skin, animations and a material and no picture: GPU_Assets/StickMan.glb, GPU_Assets/StickWoman.glb, vendor/emotes/pack/Emotes.glb, vendor/handcraft/library/hands.glb.
+    // No other count moved: every accessor of the four is read, and none names an extension or a file beside it.
+    files: 38,
     // Warnings standing on disk, by code. Zero was the previous claim and it was a claim about the rules,
     // not about the tree -- see the note on the section 1 row.
     warningsByCode: Object.freeze({ IMAGE_EXTERNAL_URI: 28 }),
     // Files graded on fewer accessors than they declare, and how many accessor(s) went unread in total.
-    partiallyRead: 2, accessorsUnread: 107, accessorsTotal: 4887,
+    partiallyRead: 2, accessorsUnread: 107, accessorsTotal: 5064,
     // Of those two, ONE would still read nothing from a complete copy of the file: every accessor in
     // gpu/fixtures/ABeautifulGame-draco.header.glb declares no bufferView, because KHR_draco_mesh_compression
     // holds the geometry. The other is header-only and reverses when the release zip is unpacked.
@@ -89,8 +90,8 @@ export const CORPUS_AT_V4583 = Object.freeze({
     // drift-checked and had gone stale at v4622: the two GLBs that re-take added carry these kinds, and the
     // re-take moved `files` but not this. The rtx merge's SimpleSparseAccessor.glb moved none of them. It is
     // drift-checked from v4778 on, so it cannot sit stale a second time.
-    filesCarrying: Object.freeze({ skins: 3, animations: 3, images: 31, textures: 31, samplers: 31, materials: 35 }),
-    filesCarryingSomethingPreviouslyUnruled: 35,
+    filesCarrying: Object.freeze({ skins: 5, animations: 5, images: 31, textures: 31, samplers: 31, materials: 37 }),
+    filesCarryingSomethingPreviouslyUnruled: 37,
     // v4778 -- the files that carry NONE of those kinds, by path. Empty until the rtx merge; the headline row
     // requires this list, not a count, so the next such file is a red row that names itself.
     filesCarryingNothingPreviouslyUnruled: Object.freeze(["gpu/fixtures/SimpleSparseAccessor.glb"]),

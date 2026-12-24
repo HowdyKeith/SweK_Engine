@@ -67,6 +67,8 @@ import * as TSL from "./vendor/three-webgpu/three.tsl.js";
 import { makeAiPresenceOrbHdrPipeline } from "./render/aiPresenceOrbPresent.mjs";
 import { createPresenceState, ALL_STATE_NAMES } from "./render/aiPresenceOrbState.mjs";   // v4831: murmur's six and the two brain stages
 import { ORB_SPECIES } from "./render/aiPresenceOrbTsl.mjs";
+import { cleanSignal } from "./ui/aiFeeling.mjs";
+import { createPresenceDrive } from "./ui/avatarFeelings.mjs";
 
 const say = (s, bad) => { const el = document.getElementById("route"); el.innerHTML = s; el.style.color = bad ? "#f08080" : ""; };
 const cv = document.getElementById("stage");
@@ -126,6 +128,16 @@ window.addEventListener("engine:wakeState", (e) => {
 });
 window.addEventListener("engine:voiceTranscript", () => state.setState("thinking"));
 window.addEventListener("engine:voiceReply", () => state.setState("responding"));
+// 2026-12-23 -- in the avatar panel this page is a frame, where none of the events above ever arrive. These do: ui/avatarSwitch.js
+// relays them, same origin only. The orb shows what the AI is doing; it has no face or colour for the feeling, so that is not used.
+const drive = createPresenceDrive(state);
+window.addEventListener("message", (e) => {
+    if (e.origin !== location.origin || !e.data || typeof e.data !== "object") return;
+    const now = performance.now();
+    if (e.data.type === "swek:talking") drive.talking(!!e.data.on, now);
+    else if (e.data.type === "swek:move" && e.data.move === "error") drive.error(now);
+    else if (e.data.type === "swek:ai") { const sig = cleanSignal(e.data); if (sig) drive.ai(sig, now); }
+});
 
 const voiceSlider = document.getElementById("voice"), activitySlider = document.getElementById("activity");
 const stateLabel = document.getElementById("stateLabel"), glowLabel = document.getElementById("glowLabel"), speedLabel = document.getElementById("speedLabel");
@@ -141,6 +153,8 @@ function frame(now) {
     const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
     if (cv.width !== Math.round(innerWidth * (window.devicePixelRatio || 1))) { size(); renderer.setSize(cv.width, cv.height, false); pipeline.resize(cv.width, cv.height); }
 
+    drive.tick(performance.now());
+    document.body.dataset.state = state.state;
     state.tick(dt, { voice: Number(voiceSlider.value), activity: Number(activitySlider.value) });
     const p = state.getParams();
     pipeline.setKnobs({

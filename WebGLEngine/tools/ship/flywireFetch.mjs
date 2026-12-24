@@ -15,7 +15,7 @@ export const sha256File = (file) => new Promise((ok, bad) => { const h = crypto.
 
 /** Refuses a data folder inside `repoRoot` (the files must never be committable). */
 export function assertOutside(dir, repoRoot) {
-    const rel = path.relative(path.resolve(repoRoot), path.resolve(dir));
+    const rel = path.relative(path.resolve(repoRoot), path.resolve(dir)).replace(/\\/g, "/");
     if (rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel))) throw new Error(`flywire: ${dir} is inside the repository; set SWEK_FLYWIRE_DIR to a folder outside it`);
 }
 

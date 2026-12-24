@@ -1,0 +1,131 @@
+{
+ "gate": "tools/ship/spriteStackTRun-selfcheck.mjs",
+ "at": "2026-12-24",
+ "tables": [
+  {
+   "title": "SwiftShader, 24 frames: pixels whose colour changed between two frames, by what explains the change",
+   "columns": [
+    "walk",
+    "fix",
+    "unexplained",
+    "ties",
+    "edges",
+    "blinks",
+    "worst pair"
+   ],
+   "rows": [
+    [
+     "exact",
+     "off",
+     50,
+     28,
+     50,
+     3,
+     6
+    ],
+    [
+     "exact",
+     "tie",
+     32,
+     9,
+     32,
+     2,
+     4
+    ],
+    [
+     "exact",
+     "both",
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     "Q",
+     "off",
+     55,
+     33,
+     55,
+     2,
+     7
+    ],
+    [
+     "Q",
+     "tie",
+     32,
+     9,
+     32,
+     2,
+     4
+    ],
+    [
+     "Q",
+     "both",
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     "4Q",
+     "off",
+     44,
+     24,
+     44,
+     2,
+     5
+    ],
+    [
+     "4Q",
+     "tie",
+     32,
+     9,
+     32,
+     2,
+     4
+    ],
+    [
+     "4Q",
+     "both",
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     "wide",
+     "off",
+     35,
+     15,
+     35,
+     2,
+     5
+    ],
+    [
+     "wide",
+     "tie",
+     32,
+     9,
+     32,
+     2,
+     4
+    ],
+    [
+     "wide",
+     "both",
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "note": "taken on the box the report was written on"
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sprite Stack Ties</title>
+<style>
+  html,body{margin:0;background:#0b0d14;color:#cdf;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  main{padding:10px;max-width:1280px;margin:0 auto}
+  h1{font-size:18px;margin:4px 0}
+  p{font-size:15px;color:#abc;max-width:80ch;line-height:1.45;margin:6px 0}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+  button{background:#1d2540;color:#cdf;border:1px solid #3a4570;border-radius:4px;padding:9px 16px;font-size:15px;cursor:pointer}
+  button[aria-pressed="true"]{background:#35508f}
+  button:disabled{opacity:.45;cursor:default}
+  #stat{min-height:20px}
+  canvas{display:block;width:100%;max-width:1280px;height:auto;aspect-ratio:16/9;background:#1a1f33}
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<main>
+<h1>Which one flickers?</h1>
+<p>One of A and B has a fix for pixels that flicker while the picture scrolls. Switch between them as often as you like, then answer. There are six questions, and A and B are shuffled each time.</p>
+<div class="row"><button id="a" aria-pressed="true">Show A</button><button id="b" aria-pressed="false">Show B</button>
+<label>speed <select id="speed"><option value="4">4 frames a second</option><option value="15" selected>15 a second</option><option value="30">30 a second</option></select></label></div>
+<canvas id="view" width="1280" height="720"></canvas>
+<div class="row"><button class="ans" data-pick="a">A flickers</button><button class="ans" data-pick="b">B flickers</button><button class="ans" data-pick="none">I cannot tell</button><button id="copy" disabled>Copy the answers</button></div>
+<p id="stat" role="status">starting...</p>
+</main>
+<script type="module">
+// Round T, row TD1 (docs/sprite-stacking.md section 21): the same walk without and with both fixes, unlabelled. Nothing on the page says which is which until the sixth answer.
+// window.__tiesReady when it can be used; window.__ties = { state, step } for the Run gate; window.__tiesError any failure.
+import * as THREE from "three";
+import { voxelizeObject } from "./ui/assetVoxelizer.js";
+import { glContext, demoStack } from "./render/spriteStackLab.mjs";
+import { tiePlan, tieStepper } from "./render/spriteStackTieThree.js";
+import { LOOKS } from "./render/spriteStackTie.mjs";
+
+const $ = (id) => document.getElementById(id), stat = (t) => { $("stat").textContent = t; };
+const bit = () => globalThis.crypto.getRandomValues(new Uint8Array(1))[0] & 1;
+const state = { show: "a", f: 0, fixed: Array.from({ length: LOOKS }, () => (bit() ? "a" : "b")), picks: [], block: "" };   // fixed[i]: which of the two has the fix in question i
+let steppers = null, plan = null;
+
+/** Draw the next frame of the one being shown. */
+function step() {
+    const q = Math.min(state.picks.length, LOOKS - 1), on = state.fixed[q] === state.show;
+    steppers[on ? 1 : 0].draw("wide", state.f);
+    state.f = (state.f + 1) % plan.frames;
+    return on;
+}
+function show(which) { state.show = which; $("a").setAttribute("aria-pressed", String(which === "a")); $("b").setAttribute("aria-pressed", String(which === "b")); }
+function answer(pick) {
+    if (state.picks.length >= LOOKS) return;
+    state.picks.push(pick);
+    if (state.picks.length < LOOKS) { state.f = 0; show("a"); stat(`Question ${state.picks.length + 1} of ${LOOKS}.`); return; }
+    const right = state.picks.filter((p, i) => p !== "none" && p !== state.fixed[i]).length;
+    state.block = `SWEK-TIES v1 right=${right}/${LOOKS} picks=${state.picks.join(",")} fixed=${state.fixed.join(",")} speed=${$("speed").value}`;
+    document.querySelectorAll(".ans").forEach((e) => { e.disabled = true; }); $("copy").disabled = false;
+    stat(`Done: you picked the one without the fix ${right} times of ${LOOKS}. Press Copy and paste it into the chat. ${state.block}`);
+}
+$("a").addEventListener("click", () => show("a"));
+$("b").addEventListener("click", () => show("b"));
+document.querySelectorAll(".ans").forEach((e) => e.addEventListener("click", () => answer(e.dataset.pick)));
+$("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(state.block); stat("Copied. " + state.block); } catch (e) { stat("The browser would not copy. Select this line instead: " + state.block); } });
+
+try {
+    const ctx = glContext(THREE, $("view")), stack = demoStack(THREE, voxelizeObject);
+    plan = tiePlan(stack); steppers = [tieStepper(THREE, ctx, stack, plan, "off"), tieStepper(THREE, ctx, stack, plan, "both")];
+    let last = -Infinity;
+    const loop = (t) => { if (t - last >= 1000 / +$("speed").value - 2) { last = t; step(); } requestAnimationFrame(loop); };
+    window.__ties = { state, step };
+    step(); requestAnimationFrame(loop);
+    window.__tiesReady = true; stat(`Question 1 of ${LOOKS}.`);
+} catch (e) { window.__tiesError = String((e && e.message) || e); stat("error: " + window.__tiesError); }
+</script>
+</body>
+</html>

@@ -20,6 +20,7 @@ async function chat(provider, prompt, opts = {}) {
     provider = String(provider || "").toLowerCase();
     if (provider === "ollama") return ollamaChat(prompt, opts);   // v1119 — local LLM, no key needed
     if (provider === "hermes") return hermesChat(prompt, opts);   // v1137 — local Hermes Agent (memory/skills/tools)
+    if (provider === "dory") return doryChat(prompt, opts);       // 2026-12-23 — NVIDIA Dory 2.0 4B on this machine, no key needed
     if (provider === "mlx" || provider === "localai") return mlxChat(prompt, opts);   // v1138 — any local OpenAI-compatible server (MLX on Apple Silicon, etc.)
     const key = aiCreds.getApiKey(provider === "anthropic" ? "claude" : provider);
     if (!key) return { ok: false, error: `no_key_for_${provider}` };
@@ -94,7 +95,7 @@ async function ollamaChat(prompt, opts = {}) {
     } catch (e) { return { ok: false, error: "ollama_unreachable:" + (e?.message || String(e)) }; }
 }
 
-module.exports = { chat, MODELS, ollamaChat, hermesChat, mlxChat, mlxConfig, setMlxConfig, resolveLocalModel };
+module.exports = { chat, MODELS, ollamaChat, hermesChat, mlxChat, doryChat, mlxConfig, setMlxConfig, resolveLocalModel };
 
 // v1138 — generic local OpenAI-compatible brain, aimed at Apple-Silicon MLX servers
 // (Rapid-MLX, Osaurus, vMLX, mlx-omni-server…) but works for any OpenAI-style endpoint.
@@ -162,6 +163,33 @@ async function mlxChat(prompt, opts = {}) {
         mlxInstallBridge.touch();   // v4037 -- a real reply through this base means a bridge-managed server (if any) just did work
         return { ok: true, text: String(text).trim(), model };
     } catch (e) { return { ok: false, error: "mlx_unreachable:" + (e?.message || String(e)) }; }
+}
+
+// 2026-12-23 — NVIDIA Dory 2.0 4B, behind the llama-server that tools/dory-serve.sh starts (Root Utils/START_DORY.bat on
+// Windows). One model at one address, so a request's own model is ignored; DORY_URL moves the address.
+// *** IT IS TOLD NOT TO THINK, WHICH IS WHY "mlx" WITH THIS ADDRESS WOULD NOT DO. *** Dory thinks first unless a request
+// says otherwise, with no limit of its own, and a spoken reply would run into the timeout below.
+// The address, the name and that switch are ai/llmBackends.js's. They are repeated because this file has to load on
+// Node 18, which cannot import that one (ES module syntax in a .js); ai/llmBackends-selfcheck.mjs row 24 holds them together.
+async function doryChat(prompt, opts = {}) {
+    const base = (process.env.DORY_URL || "http://127.0.0.1:8081").replace(/\/+$/, ""), model = "dory", ms = opts.timeout || 120000;
+    const messages = [];
+    if (opts.system) messages.push({ role: "system", content: opts.system });
+    messages.push({ role: "user", content: prompt });
+    let signal; try { signal = AbortSignal.timeout(ms); } catch {}
+    try {
+        const r = await fetch(base + "/v1/chat/completions", {
+            method: "POST", headers: { "Content-Type": "application/json" }, signal,
+            body: JSON.stringify({ model, stream: false, messages, chat_template_kwargs: { enable_thinking: false }, max_tokens: opts.maxTokens || 1024 }),
+        });
+        const d = await r.json().catch(() => null);
+        if (r.status === 503) return { ok: false, error: "dory_loading: Dory is still starting. Try again in a moment.", model };
+        if (!r.ok) return { ok: false, error: `dory_http_${r.status}: ${String(d?.error?.message || "no reason given").slice(0, 140)}`, model };
+        return { ok: true, text: String(d?.choices?.[0]?.message?.content || "").trim(), model };
+    } catch (e) {
+        if (e?.name === "TimeoutError") return { ok: false, error: `dory_timeout: no answer in ${Math.round(ms / 1000)} seconds`, model };
+        return { ok: false, error: `dory_unreachable: Dory is not running at ${base}. Start it with Root Utils\\START_DORY.bat (Windows) or tools/dory-serve.sh (Linux).`, model };
+    }
 }
 
 // v1137 — Hermes Agent's gateway is an OpenAI-compatible API server (default

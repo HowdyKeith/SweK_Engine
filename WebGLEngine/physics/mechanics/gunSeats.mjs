@@ -116,12 +116,16 @@ export function fitTrack(entries) {
  *   burst      s    how long the trigger is HELD once the gunner has decided to fire (0, the default, is no hold: the trigger is down exactly on the ticks the gun is within tolerance). A gun that fires a round every few ticks banks a round only while the trigger STAYS down (flightGuns.fireFrom
  *                   banks nothing while it is up), so a gun of 6 or 1.5 rounds a second under an aim error that flickers the decision from tick to tick fires almost nothing -- measured: 45 rounds in 20 seconds from seats that were 'firing' on 2,500 ticks. A burst is what a hand on a trigger does.
  *   gravity    m/s^2  the fall the gunner allows the round (flightGuns.GRAVITY, 9.80665, by default; 0 for a gun in VACUUM, where a round flies straight -- the rounds themselves are the arena's to fly with the same number)
+ *   fullLead        false (the default) is the lead as every fight before 2026-12-23 had it: none for a target that closes or leaves faster than about half the round's speed. true asks flightGuns.aimSolution to carry on until the
+ *                   answer settles (its `full`), so a fast target is led like any other (docs/BOMBER-JET-HEADON-GUNS.md)
  *   observe         null (the default) gives the gunner the target's velocity as it is. { window, sigmaRange, floor } makes it a SIGHT THAT ONLY SEES WHERE THE TARGET IS: each tick it measures the target's position with a Gaussian error of
  *                   max(floor, sigmaRange x range) metres on each axis, fits a straight line (fitTrack) through the measurements of the `window` seconds that ended `delay` ago, and leads that line's slope; it acts on a target
  *                   only once three measurements are in the window. A target that holds its velocity is led to within the slope's noise; one that turns is led by the average of the window, which is behind it.
  */
-export function handGunner({ delay = 0.25, sigma = 0.012, seed = 1, maxRange = 450, tolerance = 1, observe = null, gravity = G.GRAVITY, burst = 0 } = {}) {
+export function handGunner({ delay = 0.25, sigma = 0.012, seed = 1, maxRange = 450, tolerance = 1, observe = null, gravity = G.GRAVITY, burst = 0, fullLead = false } = {}) {
     if (!(Number.isFinite(burst) && burst >= 0)) throw new Error(`gunSeats.handGunner: burst must be a number of seconds, 0 or more (got ${burst})`);
+    if (typeof fullLead !== "boolean") throw new Error(`gunSeats.handGunner: fullLead must be true or false (got ${fullLead})`);
+    const lead = { full: fullLead };
     let holdUntil = -Infinity;   // the time the trigger is held to, once the gunner has decided to fire
     if (!Number.isFinite(gravity)) throw new Error(`gunSeats.handGunner: gravity must be a finite number (got ${gravity})`);
     const seen = new Map();   // seat id | target id -> what was seen, oldest first: [{ t, pos, vel }]
@@ -152,7 +156,7 @@ export function handGunner({ delay = 0.25, sigma = 0.012, seed = 1, maxRange = 4
                 if (k > 0) h.splice(0, k);
                 was = h[0]; age = t - was.t; now = add(was.pos, mul(was.vel, age));
             }
-            const sol = G.aimSolution(cur, now, was.vel, seat.gun, gravity); if (!sol) continue;
+            const sol = G.aimSolution(cur, now, was.vel, seat.gun, gravity, lead); if (!sol) continue;
             const a = reachOf(seat, body, sol.dir); if (!a.inArc) continue;
             if (!best || sol.t < best.sol.t) best = { tg, sol, a };
         }

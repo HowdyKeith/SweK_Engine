@@ -1,4 +1,5 @@
 // ui/swekRobot.js — v1688
+import { moveForLine } from "./logMoves.mjs";
 import { guardedTick } from "/ui/poller.js";   // v2771 — brain poll routes through polling discipline (hidden/in-flight/cap)
 // The little SweK robot (CSS-animated SVG, no GL). Shared by the docked gauges, the page gauges, and server.html.
 // It now has a comfortable "life flow": idle bob + blink always, and it periodically WAVES, NODS, DANCES, or CHEERS
@@ -301,12 +302,7 @@ export function createSwekRobot(opts = {}) {
             const lvl = String((line && line.level) || "");
             if (lvl === "error") { flashError(); return; }
             const now = Date.now(); if (now - _lastReact < 4500) return;
-            let move = null;
-            if (lvl === "success") move = "cheer";
-            else if (/\u{1F44B}|remote login|hiring agent|new peer|peer online|peer joined|peer discovered|peer connected|introduc|welcome|came online|new subscriber|new follower|rustdesk|remote desktop|rdp\b|connecting to/iu.test(msg)) move = "wave";
-            else if (/request view|RustDesk view request|incoming.*connect|peer.*connect.*you/iu.test(msg)) move = "spin";
-            else if (/\u2713|\u2705|synced|sync complete|up to date|all good|completed|complete|success|cleared|achiev/i.test(msg)) move = "cheer";
-            else if (/version|\bupdate\b|probe|checking|armed|scanning|\bsync\b|loading|building/i.test(msg)) move = "nod";
+            const move = moveForLine(line);
             if (move) { _lastReact = now; play(move); }
         } catch (e) {}
     }

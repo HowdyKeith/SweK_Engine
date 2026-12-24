@@ -44,7 +44,7 @@ await section(async () => {
 
 console.log("2. THE PAGE AND 3. THE TOOL (SwiftShader)");
 await section(async () => {
-    const env = process.env.SWEK_LAUNCH_ARGS; process.env.SWEK_LAUNCH_ARGS = "--use-angle=swiftshader --enable-unsafe-swiftshader";
+    const env = process.env.SWEK_LAUNCH_ARGS; process.env.SWEK_LAUNCH_ARGS = "--use-angle=swiftshader --enable-unsafe-swiftshader --enable-webgl-developer-extensions";   // 2026-12-22: Chromium 158 offers EXT_disjoint_timer_query_webgl2 on SwiftShader only with --enable-webgl-developer-extensions (153 offered it without), so every timed row here read no time at all.
     const out = path.join(os.tmpdir(), `glTimerCheck-selfcheck-${process.pid}.json`), quiet = { log: () => {} };
     try {
         const refused = await G.run(["--n", "4", "--seconds", "0.6", "--size", "320x200", "--out", out], quiet);

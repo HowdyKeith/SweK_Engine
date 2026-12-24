@@ -125,7 +125,7 @@ function buildBell({ mode = "chsh", config = {} } = {}) {
 // that would declare an interface on somebody else's behalf" -- and that caution was right in general and
 // unnecessary here: THE DEVICE ALREADY SAID. The list below was sitting inline in the device object all along,
 // so nothing is being guessed; the two halves are simply being made to read from the same place.
-export const BELL_MODES = ["chsh", "routes", "bounds"];
+const BELL_MODES = ["chsh", "routes", "bounds"];
 
 export const bellDevice = {
     // KNOB PLANT: the perturbation replaces the QUANTUM STATE upstream of every observable, so the whole path

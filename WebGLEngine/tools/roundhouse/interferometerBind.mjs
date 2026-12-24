@@ -32,7 +32,7 @@ const BALLS = [
 ];
 const DEF = { W: 64, H: 64, lambda: 0.55, scale: 1 };
 
-export function interfDefaults(hyp) {
+function interfDefaults(hyp) {
     const h = { mode: "recover", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

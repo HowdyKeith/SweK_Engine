@@ -311,7 +311,7 @@ export const FINDINGS_V3032 = {
  * nu = (tau-0.5)/3 = 0.1, so H^2/nu = 1440. The suite's 3000 clears it -- unlike the 2D case, where the same
  * 3000 was ELEVEN TIMES its own tolerance and had to become 12000. THE NUMBER THAT LOOKS COPIED IS NOT.
  */
-export const PIPE3D = {
+const PIPE3D = {
     id: "lbm-pipe3d",
     tol: 0.05,                        // physicsSuite's own tolerance for this check
     nominal: { tau: 0.8, force: 2e-6, R: 6, steps: 3000 },

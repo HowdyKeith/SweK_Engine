@@ -9,7 +9,8 @@ import { adapterIsHardware } from "./headToHead103.mjs";
 import { RIG_H142 } from "./headToHead144.mjs";
 import * as F from "../../brain/flywireData.mjs";
 
-export const STEPS = 10000, GPU_SEEDS = Object.freeze([0, 1, 2, 3, 4]), CPU_SEEDS = Object.freeze([0, 1]), LIVE_STEPS = 10000;
+export const STEPS = 10000, GPU_SEEDS = Object.freeze([0, 1, 2, 3, 4]), CPU_SEEDS = Object.freeze([0, 1]);
+const LIVE_STEPS = 10000;
 export const ROWS_V783 = 15091983;
 export { adapterIsHardware, RIG_H142 };
 

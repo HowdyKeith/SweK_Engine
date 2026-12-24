@@ -103,7 +103,7 @@ export function disambiguate(entries) {
 }
 
 /** Pages: every .html on disk, with the panel that claims it if any. */
-export function pageEntries() {
+function pageEntries() {
     const claimed = new Map();
     for (const s of SECTIONS) for (const p of (s.pages || [])) claimed.set(p, s.label || s.id);
     let files = [];
@@ -118,7 +118,7 @@ export function pageEntries() {
 }
 
 /** Demos: the demos_code scripts, launched by deep-link. Read from disk so the index ships complete. */
-export function demoEntries() {
+function demoEntries() {
     let files = [];
     try { files = fs.readdirSync(path.join(ENG, "demos_code")).filter((f) => f.endsWith(".js")); } catch {}
     return files.map((f) => f.replace(/\.js$/, "")).filter((id) => id && id !== "blank_sandbox").sort()
@@ -127,7 +127,7 @@ export function demoEntries() {
 }
 
 /** Built-ins: the engine's own modes, from the build-time catalogue. */
-export function builtinEntries() {
+function builtinEntries() {
     let cat = null;
     try { cat = JSON.parse(read("engine-catalog.json") || "null"); } catch {}
     const list = (cat && cat.builtinDemos) || [];
@@ -136,7 +136,7 @@ export function builtinEntries() {
 }
 
 /** The apps the Applications pill listed -- all pages, and the reason this round happened. */
-export function appUrls() {
+function appUrls() {
     let cat = null;
     try { cat = JSON.parse(read("engine-catalog.json") || "null"); } catch {}
     return ((cat && cat.apps) || []).map((a) => String(a.url || "").replace(/^\//, "")).filter(Boolean);
@@ -159,7 +159,7 @@ export function buildIndex() {
 }
 
 /** Write the shipped index the front end reads, so nothing is fetched or guessed at runtime. */
-export function writeIndex(out = "launch-index.json") {
+function writeIndex(out = "launch-index.json") {
     const ix = buildIndex();
     const payload = {
         generatedFrom: "tools/ship/launchIndex.mjs",

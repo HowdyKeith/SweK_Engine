@@ -26,7 +26,8 @@ import * as FX from "../render/subAquariumFlyCx.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..");
 export const ARMS = Object.freeze(["autopilot", "network", "stateful", "stateless"]);
-export const NETWORK_FILE = "brain/pilotSubWeightsRobustNoisyWip.json", CX_FILE = "brain/pilotSubFlyCxWip.json", CIRCUIT_FILE = "vendor/hemibrain/hemibrain-cx-heading-loop.json";
+const NETWORK_FILE = "brain/pilotSubWeightsRobustNoisyWip.json", CX_FILE = "brain/pilotSubFlyCxWip.json";
+export const CIRCUIT_FILE = "vendor/hemibrain/hemibrain-cx-heading-loop.json";
 export const TICK = 1 / 30, SETTLE = 12;   // seconds after a new target before a tick counts as settled
 const TWO_PI = 2 * Math.PI;
 /** An angle wrapped into (-pi, pi]. */

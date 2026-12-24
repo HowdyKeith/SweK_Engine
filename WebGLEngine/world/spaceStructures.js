@@ -140,7 +140,7 @@ const FIELD_DEFAULTS = {
     gap: 1.25,               // required clearance as a multiple of the two radii summed
     tries: 60,               // rejection attempts per rock before giving up on it
 };
-export function makeFieldParams(opts = {}) { return { ...FIELD_DEFAULTS, ...opts }; }
+function makeFieldParams(opts = {}) { return { ...FIELD_DEFAULTS, ...opts }; }
 
 // Place rocks in a disc shell with NO INTERPENETRATION, by rejection. It returns what it managed to place, and
 // `requested` beside it -- a placer that quietly returns fewer than asked, or that overlaps to hit the number,
@@ -179,7 +179,7 @@ const STATION_DEFAULTS = {
     armLength: 9,
     greeble: { depth: 4, tiers: 3, step: 0.02 },
 };
-export function makeStationParams(opts = {}) { return { ...STATION_DEFAULTS, ...opts }; }
+function makeStationParams(opts = {}) { return { ...STATION_DEFAULTS, ...opts }; }
 
 // A station as a list of axis-aligned hull modules strung along +X/-X from a central hub, each with its own
 // greeble plates. Modules are laid END TO END with a declared gap, so by construction none can overlap another --

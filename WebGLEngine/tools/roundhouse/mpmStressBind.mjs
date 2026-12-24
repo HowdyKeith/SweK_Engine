@@ -18,7 +18,7 @@
 
 import { lame, cauchy, firstPiola, det, mul, deformations, advanceF, I2 } from "../../physics/mpm/constitutive.mjs";
 
-export const MPMSTRESS_OBSERVABLES = [
+const MPMSTRESS_OBSERVABLES = [
     "restStressMax", "restHolds", "dilationShearMax", "dilationNormalsEqual", "dilationHolds",
     "asymmetry", "symmetryHolds", "shearAsymmetry", "dilationPlantDelta", "shearPlantDelta",
     "J", "E", "nu",
@@ -28,7 +28,7 @@ export const MPMSTRESS_MODES = ["symmetry", "rest", "dilation", "blindfixtures",
 
 const DEF = { E: 1000, nu: 0.3, stretch: 1.3, shear: 0.2, dilate: 1.1 };
 
-export function mpmStressDefaults(hyp) {
+function mpmStressDefaults(hyp) {
     const h = { mode: "symmetry", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);

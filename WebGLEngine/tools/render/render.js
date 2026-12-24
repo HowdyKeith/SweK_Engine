@@ -19,7 +19,7 @@ const SPHERES = [
 const L = (() => { const m = Math.sqrt(3); return [-1 / m, 1 / m, -1 / m]; })();   // fixed light direction, normalized
 
 // Shade one pixel by its GLOBAL coordinates (px,py) in a WxH frame. Pure sqrt-only.
-export function shadePixel(px, py, W, H) {
+function shadePixel(px, py, W, H) {
     const aspect = W / H;
     const u = ((px + 0.5) / W * 2 - 1) * aspect;
     const v = -((py + 0.5) / H * 2 - 1);

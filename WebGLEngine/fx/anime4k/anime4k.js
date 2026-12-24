@@ -109,5 +109,5 @@ class Anime4KGPU {
     }
 }
 
-export { anime4kCPU, upscale2x, computeLuma, gaussianAt, deblurDoG, lineDarken, luma, Anime4KGPU };
+export { anime4kCPU, upscale2x, deblurDoG, lineDarken, luma, Anime4KGPU };
 if (typeof module !== "undefined" && module.exports) module.exports = { anime4kCPU, upscale2x, computeLuma, gaussianAt, deblurDoG, lineDarken, luma, Anime4KGPU };

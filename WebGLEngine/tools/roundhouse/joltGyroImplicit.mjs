@@ -115,7 +115,7 @@ export async function box3dControl({ step = IG.implicitGyroStep } = {}) {
     return { ok: off <= BOX3D_CHECK.tol, off, offExplicit, moved: Math.hypot(...got.map((v, k) => v - w0[k])) / Math.hypot(...w0) };
 }
 /** C-UNDAMPED: a configuration's body spun EXACTLY about its largest axis (x) keeps its rate to 1e-4 over the window. */
-export async function undampedControl(config) {
+async function undampedControl(config) {
     const r = await spinOf(config, { w0: [2, 0, 0] }), worst = Math.max(...r.trace.map((s) => Math.abs(Math.hypot(...s.w) / 2 - 1)));
     return { ok: worst <= 1e-4, worst };
 }
@@ -140,7 +140,7 @@ export async function ship({ T = STABLE.T, dt = STABLE.dt } = {}) {
     return { setting: on.setting, settingOff: off.setting, change: GD.changeOf(on.trace, CUBE.W), changeOff: GD.changeOf(off.trace, CUBE.W), apart: GD.apartOf(on.trace, off.trace, CUBE.W), same: SB.sameTrace(on.trace, off.trace), steps: on.trace.length - 1 };
 }
 /** M3: every configuration at every rate about both stable axes: growth, when it passed 10%, the end over the start, Euler's bound, the reading, and the spin flown twice. */
-export async function stableSpins({ rates = RATES, T = STABLE.T, dt = STABLE.dt, configs = CONFIGS } = {}) {
+async function stableSpins({ rates = RATES, T = STABLE.T, dt = STABLE.dt, configs = CONFIGS } = {}) {
     const { I } = SB.fixtureBody(), out = [];
     for (const c of configs) for (const W of rates) for (const axis of AXES) {
         const w0 = SB.startOf(axis, { W }), a = await spinOf(c, { w0, T, dt }), b = await spinOf(c, { w0, T, dt });

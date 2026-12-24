@@ -44,6 +44,7 @@ import { fileURLToPath } from "node:url";
 import readline from "node:readline";
 import * as P from "./peerJobs.mjs";
 import * as Q from "./peerJobsQueue.mjs";
+import { startCard } from "./cardState.mjs";
 const args = process.argv.slice(2), cmd = args[0], val = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] !== undefined && !args[i + 1].startsWith("--") ? args[i + 1] : d; }, has = (k) => args.includes(k);
 const home = process.env.SWEK_HOME || path.join(os.homedir(), ".swek");
 const dir = path.resolve(val("--dir", path.join(home, "peerjobs", "queue"))), keyFile = path.resolve(val("--key-file", path.join(home, "peerjobs.key")));
@@ -260,7 +261,9 @@ async function runJob(job, c, opts = {}) {
     const onStop = () => { if (ch) killTree(ch); process.exit(143); };
     if (group) { process.on("SIGTERM", onStop); process.on("SIGINT", onStop); }
     const runNode = (args, ms) => new Promise((resolve) => { ch = spawn(process.execPath, args, { cwd: path.join(work, "WebGLEngine"), stdio: ["ignore", out, out], ...(group ? { windowsHide: true, detached: process.platform !== "win32" } : {}) }); if (limitS) killer = setTimeout(() => { timedOut = true; killTree(ch); }, Math.max(1, ms)); ch.on("close", (x) => { clearTimeout(killer); resolve(x === null ? 1 : x); }); ch.on("error", () => { clearTimeout(killer); resolve(1); }); });
-    const tRun = Date.now(), code = await runNode(argv, limitS * 1000);
+    // brain/CARD_STATE_2026-12-22.md: a gate can time the card too; a rounds job's runner reads it round by round
+    const card = job.kind === "gate" ? await startCard() : null, tRun = Date.now(), code = await runNode(argv, limitS * 1000);
+    if (card) { const l = "[peerjobs] " + (await card.end()).line; say(l); fs.writeSync(out, l + "\n"); }
     // 2026-12-07 (Keith: "afterverdict too."): a verify that asks for it goes on to afterVerdict in THIS checkout (the timing record as verify left it), only after ALL GREEN, in what is left of the one limit
     let after = null;
     if (andAfter && code === 0 && !timedOut) { fs.writeSync(out, "\n[peerjobs] verify ALL GREEN: tools/ship/afterVerdict.mjs next, in this checkout\n"); after = { code: await runNode([...P.AFTER_VERDICT_ARGV], limitS * 1000 - (Date.now() - tRun)), timedOut }; }

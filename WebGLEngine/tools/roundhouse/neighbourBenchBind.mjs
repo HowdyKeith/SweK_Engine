@@ -38,7 +38,7 @@
 import { buildBvh, bvhNear } from "../../physics/sph/bvhNeighbours.mjs";
 import { SpatialGrid } from "../../physics/sph/spatialGrid.js";
 
-export const NBENCH_OBSERVABLES = [
+const NBENCH_OBSERVABLES = [
     "sizes", "identicalLists", "differingLists", "listsMatch",
     "gridCandPerQuery", "bvhVisitsPerQuery", "ratios", "gridWins", "ratioStable", "bvhBuildNodes",
 ];
@@ -47,7 +47,7 @@ export const NBENCH_MODES = ["compare", "boxhits"];
 
 const DEF = { sizes: [[500, 0.15], [2000, 0.12]], seed: 7 };
 
-export function nbenchDefaults(hyp) {
+function nbenchDefaults(hyp) {
     const h = { mode: "compare", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     if (!Array.isArray(c.sizes) || !c.sizes.length) c.sizes = DEF.sizes.map((s) => s.slice());

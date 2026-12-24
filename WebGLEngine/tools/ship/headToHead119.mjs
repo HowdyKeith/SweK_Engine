@@ -10,6 +10,7 @@
 
 import { forward, meshGraph } from "../../physics/learned/nedoNet.mjs";
 import { sheetInput, adapterIsHardware, SOFTWARE } from "./headToHead103.mjs";
+import { TOL } from "./headToHead98.mjs";
 
 export { sheetInput, adapterIsHardware, SOFTWARE };
 export const SIDES = Object.freeze([21, 41, 81, 161]), REPS = 20, WARMUP = 3;
@@ -19,6 +20,8 @@ const finiteNum = (x) => typeof x === "number" && Number.isFinite(x);
 
 /** Object.is on every value of the update and the log scale. */
 export const identical = (a, b) => a.update.length === b.update.length && Array.from(a.update).every((v, i) => Object.is(v, b.update[i])) && a.logScale.every((v, q) => Object.is(v, b.logScale[q]));
+/** How far apart two answers are, in H98's units: { update: the largest difference over the largest update of `a`, logScale: the largest difference }. 0 and 0 when they are identical. */
+export const apart = (a, b) => ({ update: Math.max(...Array.from(a.update).map((v, i) => Math.abs(v - b.update[i]))) / Math.max(...Array.from(a.update).map(Math.abs)), logScale: Math.max(...a.logScale.map((v, q) => Math.abs(v - b.logScale[q]))) });
 const allFinite = (r) => Array.from(r.update).every(Number.isFinite) && r.logScale.every(Number.isFinite);
 
 /** (A) the 3 fixtures and the 4 sheets through both kernels: [{ case, n, identical, finite }]. */
@@ -27,14 +30,28 @@ export async function identity(fixtures, one, wide, sides = SIDES) {
     for (const c of fixtures.network) {
         const g = meshGraph(c.n, c.edges), input = { gradient: c.gradient, lastGradient: c.lastGradient, lastUpdate: c.lastUpdate, logScale: c.logScale };
         const a = await one(input, c.pinned, g), b = await wide(input, c.pinned, g);
-        out.push({ case: c.case, n: c.n, identical: identical(a, b), finite: allFinite(a) && allFinite(b) });
+        out.push({ case: c.case, n: c.n, identical: identical(a, b), finite: allFinite(a) && allFinite(b), apart: apart(a, b) });
     }
     for (const s of sides) {
         const t = sheetInput(s), a = await one(t.input, t.pinned, t.graph), b = await wide(t.input, t.pinned, t.graph);
-        out.push({ case: `sheet ${s}x${s}`, n: t.n, identical: identical(a, b), finite: allFinite(a) && allFinite(b) });
+        out.push({ case: `sheet ${s}x${s}`, n: t.n, identical: identical(a, b), finite: allFinite(a) && allFinite(b), apart: apart(a, b) });
     }
     return out;
 }
+
+// WHERE EQUAL BITS MAY BE CLAIMED (registered 2026-12-22 in brain/HEAD_TO_HEAD.md, after both gates were red on an Intel UHD 620). WGSL lets an implementation reassociate and fuse operations, so two modules doing the same
+// arithmetic can round differently: identity is a fact about a device and its compiler. It was measured on these two adapters; anywhere else a kernel is held to the port at H98's registered tolerance and nothing is claimed about bits.
+const IDENTITY_MEASURED = Object.freeze([/swiftshader/i, /^nvidia \/ pascal\b/i]);
+export const adapterName = (info) => [(info || {}).vendor, (info || {}).architecture, (info || {}).description].filter(Boolean).join(" / ") || "unnamed";
+const identityClaimed = (name) => IDENTITY_MEASURED.some((r) => r.test(String(name)));
+/** The identity cases read on adapter `name`: { claimed, ok, text }. ok is null where identity is not claimed; a value that is not finite is red everywhere. */
+export function identityOn(name, cases, want = cases.length) {
+    const claimed = identityClaimed(name), finite = cases.length === want && cases.every((c) => c.finite), same = cases.every((c) => c.identical);
+    const far = cases.reduce((m, c) => ({ update: Math.max(m.update, c.apart.update), logScale: Math.max(m.logScale, c.apart.logScale) }), { update: 0, logScale: 0 });
+    return { claimed, ok: !finite ? false : claimed ? same : null, text: `${name}: ${cases.map((c) => `${c.case} ${c.identical ? "=" : "DIFFERS"}`).join(", ")}; largest difference ${far.update.toExponential(2)} of the largest update, log scale ${far.logScale.toExponential(2)}` };
+}
+/** Every network fixture (`want` of them) finite and within H98's registered tolerance of the JavaScript port: what a WGSL forward pass owes on ANY adapter. `cases` is headToHead98's forwardCompare. */
+export const withinPort = (cases, want = 3) => cases.length === want && cases.every((c) => finiteNum(c.update) && finiteNum(c.logScale) && c.update <= TOL.update && c.logScale <= TOL.logScale);
 
 /** (B, C) per side: WARMUP untimed calls of each, then REPS timed calls of JavaScript, ONE and WIDE, each awaited. */
 export async function timingAt(W, one, wide, side, reps = REPS, now = () => performance.now()) {
