@@ -666,6 +666,8 @@ export const SECTIONS = [
               "krbn-avatar.html", "krbn-rigged.html", "heerich-avatar.html",
               // 2026-12-22 -- finger-layer.html: a rigged character playing a body clip while a hand motion takes over its fingers (vendor/emotes and vendor/handcraft, MIT).
               "finger-layer.html",
+              // 2026-12-23 -- the avatar line's own pages, out of Recent New Pages, which was full: Visi, two avatars talking, rigging, a high five by webcam, painting.
+              "visi-avatar.html", "rig-avatar.html", "avatar-duet.html", "paint-model.html", "avatar-touch.html",
               // 2026-12-23 -- fingerspell.html: the same character spelling words in the American manual alphabet.
               "fingerspell.html"] },
 
@@ -780,9 +782,9 @@ export const SECTIONS = [
       // Recorded by me, not on Keith's direction, because registerResidue named it. Here for its week, then it waits in UNPLACED for the drawer Keith picks (the Avatars drawer is the nearest fit).
       // Round RB (2026-12-23): rainbow.html, linked beside the sprite-stack pages. Recorded by me, not on Keith's direction; here for its week, then it waits in UNPLACED for the drawer Keith picks (beside sky.html fits).
       // 2026-12-23: vpinball.html and pinball-brain.html left -- their week ran out (both added 2026-12-15). vpinball.html stays in its drawer (Opt-in) and Keith filed pinball-brain.html under Game Theory.
-      // 2026-12-23: avatar-duet.html and rig-avatar.html too, by the same default.
-      added: { "avatar-duet.html": "2026-12-23", "rig-avatar.html": "2026-12-23", "visi-avatar.html": "2026-12-23", "fly-brain.html": "2026-12-17", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23" },
-      pages: ["avatar-duet.html", "rig-avatar.html", "visi-avatar.html", "fly-brain.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html"] },
+      // 2026-12-23: avatar-duet.html and rig-avatar.html too, by the same default, and then avatar-touch.html and paint-model.html; that made 17, so all five of the avatar line's pages are in Avatars.
+      added: { "fly-brain.html": "2026-12-17", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23" },
+      pages: ["fly-brain.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */

@@ -12,13 +12,13 @@
 import { fitHumanoid, BONES as BODY, PARENT as BODY_PARENT } from "./humanoidFit.mjs";
 import { CLIPS, REST, quat } from "./stickRig.mjs";
 
-const TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, FULL = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
+const TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }, FULL = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
 const STICK_HEIGHT = 1.72, MAX_VERTS = 600000;
 const mulQ = ([a, b, c, d], [x, y, z, w]) => [d * x + a * w + b * z - c * y, d * y - a * z + b * w + c * x, d * z + a * y - b * x + c * w, d * w - a * x - b * y - c * z], inv = ([x, y, z, w]) => [-x, -y, -z, w];
 /** The shortest turn that takes straight down to the way a bone points. */
 const fromDown = (d) => { const l = Math.hypot(...d) || 1, [x, y, z] = d.map((v) => v / l), w = 1 - y; if (w < 1e-6) return [0, 0, 1, 0]; const q = [-z, 0, x, w], m = Math.hypot(...q); return q.map((v) => v / m); };
-const mulM = (a, b) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[4 * c + r] += a[4 * k + r] * b[4 * c + k]; return o; };
-const matrixOf = (n) => { if (n.matrix) return n.matrix; const [x, y, z, w] = n.rotation || [0, 0, 0, 1], [a, b, c] = n.scale || [1, 1, 1], t = n.translation || [0, 0, 0]; return [(1 - 2 * (y * y + z * z)) * a, 2 * (x * y + z * w) * a, 2 * (x * z - y * w) * a, 0, 2 * (x * y - z * w) * b, (1 - 2 * (x * x + z * z)) * b, 2 * (y * z + x * w) * b, 0, 2 * (x * z + y * w) * c, 2 * (y * z - x * w) * c, (1 - 2 * (x * x + y * y)) * c, 0, ...t, 1]; };
+export const mulM = (a, b) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[4 * c + r] += a[4 * k + r] * b[4 * c + k]; return o; };
+export const matrixOf = (n) => { if (n.matrix) return n.matrix; const [x, y, z, w] = n.rotation || [0, 0, 0, 1], [a, b, c] = n.scale || [1, 1, 1], t = n.translation || [0, 0, 0]; return [(1 - 2 * (y * y + z * z)) * a, 2 * (x * y + z * w) * a, 2 * (x * z - y * w) * a, 0, 2 * (x * y - z * w) * b, (1 - 2 * (x * x + z * z)) * b, 2 * (y * z + x * w) * b, 0, 2 * (x * z + y * w) * c, 2 * (y * z - x * w) * c, (1 - 2 * (x * x + y * y)) * c, 0, ...t, 1]; };
 
 /** { json, bin }, or throws with a reason a person can read. */
 export function openGlb(bytes) {
@@ -30,7 +30,7 @@ export function closeGlb(json, bin) {
     let text = new TextEncoder().encode(JSON.stringify(json)); const jl = Math.ceil(text.length / 4) * 4, bl = Math.ceil(bin.length / 4) * 4, out = new Uint8Array(28 + jl + bl), v = new DataView(out.buffer);
     v.setUint32(0, 0x46546c67, true); v.setUint32(4, 2, true); v.setUint32(8, out.length, true); v.setUint32(12, jl, true); v.setUint32(16, 0x4e4f534a, true); out.fill(32, 20, 20 + jl); out.set(text, 20); v.setUint32(20 + jl, bl, true); v.setUint32(24 + jl, 0x004e4942, true); out.set(bin, 28 + jl); return out;
 }
-function numbers({ json, bin }, i) {
+export function numbers({ json, bin }, i) {
     const a = json.accessors[i], K = TYPES[a.componentType], n = SIZE[a.type]; if (a.sparse) throw new Error("it uses sparse data, which this cannot read"); if (!K || !n) throw new Error("it holds data of a kind this cannot read");
     const out = new Float64Array(a.count * n); if (a.bufferView === undefined) return out; const b = json.bufferViews[a.bufferView], w = K.BYTES_PER_ELEMENT, step = b.byteStride || w * n, from = (b.byteOffset || 0) + (a.byteOffset || 0);
     if (b.buffer || from + (a.count - 1) * step + w * n > bin.length) throw new Error("its data is in another file or is cut short"); const v = new DataView(bin.buffer, bin.byteOffset, bin.byteLength), read = { 5120: "getInt8", 5121: "getUint8", 5122: "getInt16", 5123: "getUint16", 5125: "getUint32", 5126: "getFloat32" }[a.componentType], f = a.normalized ? 1 / FULL[a.componentType] : 1;

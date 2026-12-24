@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SweK &middot; Paint a Model</title>
+<meta name="demo:title" content="Paint a Model" />
+<meta name="demo:desc" content="Describe a look and have it painted onto a .glb you already have, by the image generator on this computer, or paint its four sides yourself. A skeleton and its moves are kept." />
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js" } }
+</script>
+<style>
+  html,body { margin:0; height:100%; background:#0b0f16; overflow:hidden; color:#dbe6f5; font:14px system-ui,sans-serif; }
+  #c { position:absolute; inset:0; width:100%; height:100%; display:block; } body.over #c { outline:3px dashed #6fa8ff; outline-offset:-10px; }
+  #say { position:absolute; left:12px; top:12px; max-width:min(560px,calc(100vw - 24px)); line-height:1.4; } #say.bad { color:#ffb4a8; }
+  #sheets { position:absolute; right:12px; top:12px; display:flex; flex-direction:column; gap:8px; } #sheets figure { margin:0; } #sheets canvas { width:min(24vw,210px); display:block; border-radius:8px; border:1px solid #33465f; } #sheets figcaption { font-size:12px; color:#9fb6d3; padding-top:2px; }
+  #bar { position:absolute; left:0; right:0; bottom:0; padding:12px 14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#0f1622ee; border-top:1px solid #223149; }
+  #bar label { display:flex; gap:5px; align-items:center; color:#a9bbd2; } #bar input, #bar select, #bar button { font:inherit; font-size:14px; color:#e6eefa; background:#182336; border:1px solid #33465f; border-radius:7px; padding:6px 9px; min-width:0; } #bar select { max-width:230px; }
+  #bar button { cursor:pointer; } #bar button:disabled { opacity:.45; cursor:default; } #words { flex:1 1 260px; } #bar input[type=range] { width:90px; padding:0; } #file { max-width:210px; } [hidden] { display:none !important; }
+  @media (max-width:640px) { #say { top:auto; position:static; padding:12px; position:relative; max-width:none; left:0; } #sheets { top:64px; } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="say" role="status">Choose a .glb, or drop one here.</div>
+<div id="sheets"><figure><canvas id="before" width="1024" height="1024"></canvas><figcaption>its four sides</figcaption></figure><figure id="afterBox" hidden><canvas id="after" width="1024" height="1024"></canvas><figcaption>repainted</figcaption></figure></div>
+<div id="bar">
+  <input id="file" type="file" accept=".glb" aria-label="Model file" /><button id="sample">Try the sample</button>
+  <label>its front is <select id="facing"><option value="+z">toward +Z</option><option value="-z">toward &minus;Z</option><option value="+x">toward +X</option><option value="-x">toward &minus;X</option></select></label>
+  <input id="words" type="text" maxlength="600" aria-label="How it should look" placeholder="How should it look? e.g. weathered bronze with green patina" />
+  <select id="by" aria-label="What paints it"></select><select id="model" aria-label="Checkpoint" hidden></select>
+  <label id="guideBox" hidden title="A depth ControlNet holds the shape. It must be made for the same kind of checkpoint">shape held by <select id="guide"><option value="">nothing</option></select></label>
+  <label id="farBox" title="Low keeps close to how it looks now. High leaves it further behind, and the sides may stop matching the shape">change <input id="far" type="range" min="0.3" max="0.95" step="0.05" value="0.65" /></label>
+  <button id="go" disabled>Paint</button><button id="stop" hidden>Stop</button>
+  <button id="saveSheet" disabled title="Paint over it in any program, keeping each figure where it is, then load it back">Save the four sides</button><label id="ownBox">or load them painted <input id="own" type="file" accept="image/*" disabled aria-label="Painted sides" style="max-width:200px" /></label>
+  <button id="down" disabled>Download</button><button id="save" disabled title="Puts it in GPU_Assets and makes it your starred avatar on server.html">Use as my avatar</button>
+</div>
+<script type="module">
+// paint-model.html -- 2026-12-23. The front of rig/paintGlb.mjs (four sides on one sheet, repainted, put back on the model) and ai/sheetPainter.mjs (what
+// repaints). The model stays in this page. The sheet and your words go to the generator you pick; "Use as my avatar" sends the result to this machine's bridge.
+import * as THREE from "three";
+import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
+import { OrbitControls } from "/vendor/three/jsm/controls/OrbitControls.js";
+import { openModel, layOut, drawSheet, paintFrom, writeModel } from "/rig/paintGlb.mjs";
+import { findPainters, repaint } from "/ai/sheetPainter.mjs";
+import "/ui/kpopFavorites.js";
+import { addFavorite, promote, readSlots, writeSlots } from "/ui/avatarFavorites.js";
+
+const $ = (id) => document.getElementById(id), data = document.body.dataset, say = (t, bad = false) => { $("say").textContent = t; $("say").classList.toggle("bad", bad); }, breathe = () => new Promise((r) => setTimeout(r, 30));
+const renderer = new THREE.WebGLRenderer({ canvas: $("c"), antialias: true }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.01, 100), orbit = new OrbitControls(cam, $("c"));
+renderer.outputColorSpace = THREE.SRGBColorSpace; scene.background = new THREE.Color(0x0b0f16); scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f9a, 2.6)); { const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(2, 4, 5); scene.add(sun, new THREE.GridHelper(4, 16, 0x2b3c55, 0x18222f)); }
+let shown = null, mixer = null, model = null, lay = null, sheet = null, images = null, name = "", made = null, turn = 0, painters = [], stop = null;
+
+function clear() { if (shown) { scene.remove(shown); shown.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const m of [o.material].flat()) { for (const v of Object.values(m)) if (v && v.isTexture) v.dispose(); m.dispose(); } } }); } shown = mixer = null; }
+async function show(bytes) {
+    const g = await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), ""); clear(); shown = new THREE.Group(); shown.add(g.scene); g.scene.traverse((o) => { o.frustumCulled = false; }); const k = 1.7 / model.size, mid = model.lo.map((v, a) => (v + model.hi[a]) / 2); g.scene.position.set(-mid[0], -model.lo[1], -mid[2]); shown.scale.setScalar(k);
+    shown.rotation.y = { "+z": 0, "-z": Math.PI, "+x": -Math.PI / 2, "-x": Math.PI / 2 }[$("facing").value]; scene.add(shown); if (g.animations.length) { mixer = new THREE.AnimationMixer(g.scene); mixer.clipAction(g.animations.find((c) => /idle/i.test(c.name)) || g.animations[0]).play(); }
+}
+/** The file's own pictures, as pixels: they are what gets painted over. */
+async function pictures(m) {
+    const out = new Map(), { json, bin } = m.src; for (const [i, im] of (json.images || []).entries()) { try { if (im.bufferView === undefined) continue; const v = json.bufferViews[im.bufferView], b = await createImageBitmap(new Blob([bin.slice(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)], { type: im.mimeType })), c = new OffscreenCanvas(b.width, b.height), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(b, 0, 0); out.set(i, g.getImageData(0, 0, b.width, b.height)); } catch (e) {} } return out;
+}
+function draw() {
+    sheet = drawSheet(model, { facing: $("facing").value, image: (i) => images.get(i) || null }); $("before").getContext("2d").putImageData(new ImageData(sheet.rgb, sheet.width, sheet.height), 0, 0); $("afterBox").hidden = true; ready();
+}
+const ready = () => { const can = !!sheet && !stop; $("go").disabled = !can || !$("by").value; $("saveSheet").disabled = $("own").disabled = !can; $("down").disabled = $("save").disabled = !made || !!stop; };
+async function take(buf, n) {
+    const mine = ++turn; if (stop) stop.abort(); made = sheet = null; ready(); data.paint = "busy"; say("Reading " + n + "…"); await breathe(); const m = openModel(new Uint8Array(buf)), refuse = (why) => { data.paint = "refused"; clear(); model = null; say(n + " cannot be painted: " + why + ".", true); }; if (!m.ok) return refuse(m.why); const l = layOut(m, 2048); if (!l.ok) return refuse(l.why);
+    const pics = await pictures(m); if (mine !== turn) return; model = m; lay = l; images = pics; name = n; try { await show(new Uint8Array(buf)); } catch (e) { return refuse((e && e.message) || String(e)); } draw(); data.paint = "ready"; say(n + " is ready. " + hint());
+}
+const blobOf = (c, type = "image/png", q) => new Promise((yes, no) => c.toBlob((b) => (b ? yes(b) : no(new Error("the picture could not be encoded"))), type, q)), canvasOf = (px, w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").putImageData(new ImageData(px, w, h), 0, 0); return c; };
+/** Puts a repainted sheet on the model. */
+async function wear(picture, how) {
+    const b = await createImageBitmap(picture), g = $("after").getContext("2d", { willReadFrequently: true }); g.clearRect(0, 0, 1024, 1024); g.drawImage(b, 0, 0, sheet.width, sheet.height); $("afterBox").hidden = false; say("Putting it on the model…"); await breathe();
+    const p = paintFrom(model, lay, sheet, g.getImageData(0, 0, sheet.width, sheet.height).data), png = new Uint8Array(await (await blobOf(canvasOf(p.rgba, p.size, p.size))).arrayBuffer()); const bytes = writeModel(model, lay, png); await show(bytes); made = bytes; data.paint = "painted"; data.seen = p.seen.toFixed(2);
+    say(how + " " + Math.round(100 * p.seen) + "% of its surface is in one of the four sides; the rest (the top, undersides, folds) is filled in from beside it.");
+}
+async function working(fn) { if (!sheet || stop) return; const mine = stop = new AbortController(); $("stop").hidden = false; data.paint = "busy"; ready(); try { await fn(mine.signal); } catch (e) { data.paint = "ready"; say(e && e.name === "AbortError" ? "Stopped. Nothing was changed." : "It was not painted: " + ((e && e.message) || e) + ".", !(e && e.name === "AbortError")); } finally { if (stop === mine) stop = null; $("stop").hidden = true; ready(); } }
+
+/** Paint that needs no generator: bands of colour round the model, to see where everything lands. */
+function bands() { const px = new Uint8ClampedArray(sheet.rgb), C = [[222, 84, 72], [244, 180, 60], [84, 176, 120], [66, 130, 214], [150, 96, 200]]; for (let i = 0; i < sheet.z.length; i++) { if (sheet.z[i] === -Infinity) continue; const y = Math.floor(i / sheet.width) % sheet.cell, c = C[Math.floor(y / 34) % C.length], l = 0.55 + (0.45 * (px[4 * i] + px[4 * i + 1] + px[4 * i + 2])) / 765; for (let a = 0; a < 3; a++) px[4 * i + a] = c[a] * l; } return canvasOf(px, sheet.width, sheet.height); }
+const now = () => painters.find((p) => p.id === $("by").value);
+$("go").onclick = () => working(async (signal) => {
+    if ($("by").value === "bands") return wear(await blobOf(bands()), "Painted in bands.");
+    const words = $("words").value.trim(); if (!words) throw new Error("say how it should look first"); const t0 = Date.now(), who = now(), label = who.label; say("Asking " + label + ". This can take a few minutes…");
+    const guide = $("guide").value || null, picture = await repaint(who, { picture: await blobOf(canvasOf(sheet.rgb, sheet.width, sheet.height)), depth: guide ? await blobOf(canvasOf(sheet.depth, sheet.width, sheet.height)) : null, words, strength: +$("far").value, model: $("model").value || null, guide, size: sheet.width, signal, onNote: (s) => say(label + " is painting: " + s + " s…") });
+    if (signal.aborted) throw new DOMException("stopped", "AbortError"); await wear(picture, "Painted by " + label + " in " + Math.round((Date.now() - t0) / 1000) + " s.");
+});
+$("stop").onclick = () => { if (stop) stop.abort(); }; const give = (blob, n) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, base = () => name.replace(/\.glb$/i, "").replace(/[^\w-]+/g, "_");
+$("saveSheet").onclick = async () => give(await blobOf(canvasOf(sheet.rgb, sheet.width, sheet.height)), base() + "_sides.png"); $("own").onchange = () => { const f = $("own").files[0]; if (f) working(() => wear(f, "Your own painting is on it.")); $("own").value = ""; };
+$("file").onchange = async () => { const f = $("file").files[0]; if (f) await take(await f.arrayBuffer(), f.name); }; $("facing").onchange = async () => { if (!model) return; made = null; draw(); if (shown) shown.rotation.y = { "+z": 0, "-z": Math.PI, "+x": -Math.PI / 2, "-x": Math.PI / 2 }[$("facing").value]; };
+$("sample").onclick = async () => { try { const r = await fetch("/GPU_Assets/RobotExpressive.glb"); if (!r.ok) throw new Error("HTTP " + r.status); $("facing").value = "+z"; await take(await r.arrayBuffer(), "RobotExpressive.glb"); } catch (e) { say("The sample could not be loaded: " + e.message, true); } };
+addEventListener("dragover", (e) => { e.preventDefault(); document.body.classList.add("over"); }); addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("over"); }); addEventListener("drop", async (e) => { e.preventDefault(); document.body.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) await take(await f.arrayBuffer(), f.name); });
+$("down").onclick = () => give(new Blob([made], { type: "model/gltf-binary" }), base() + "_painted.glb");
+$("save").onclick = async () => {
+    $("save").disabled = true; const out = base() + "_painted.glb";
+    try { const res = await fetch("/avatar/import-glb?name=" + encodeURIComponent(out), { method: "POST", body: made }); if (!res.ok) throw new Error("the bridge answered HTTP " + res.status); const r = await res.json(); if (!r.ok) throw new Error(r.error || "the bridge refused it"); const url = r.url || "/GPU_Assets/" + out; addFavorite(url, name.replace(/\.glb$/i, "") + " painted"); writeSlots(localStorage, promote(readSlots(localStorage), url)); data.saved = url; say("Saved. It is the starred choice in the avatar panel the next time server.html loads."); }
+    catch (e) { say("It was not saved: " + ((e && e.message) || e), true); } ready();
+};
+let why = []; const hint = () => (painters.length ? "Say how it should look and press Paint." : "No image generator is running (" + why.join("; ") + "). You can save the four sides, paint them in any program and load them back, or try the bands.");
+const picked = () => { const p = now(); $("model").hidden = !p || !p.models.length; $("model").replaceChildren(...(p ? p.models : []).map((m) => new Option(m, m))); $("guideBox").hidden = !p || !p.guides.length; $("guide").replaceChildren(new Option("nothing", ""), ...(p ? p.guides : []).map((m) => new Option(m, m))); $("words").disabled = $("by").value === "bands"; $("farBox").hidden = !p; ready(); }; $("by").onchange = picked;
+findPainters().then((f) => { painters = f.painters; why = f.why; }).catch(() => { why = ["the bridge does not answer"]; }).then(() => { for (const p of painters) $("by").add(new Option(p.label, p.id)); $("by").add(new Option("Coloured bands (no AI)", "bands")); picked(); data.painters = painters.map((p) => p.id).join(","); if (!sheet) say("Choose a .glb, or drop one here. " + hint()); });
+let last = 0, framed = 0;
+(function frame(ms) {
+    requestAnimationFrame(frame); const dt = Math.min(0.05, (ms - last) / 1000 || 0); last = ms; if (document.hidden) return; const w = innerWidth, h = innerHeight, bar = $("bar").offsetHeight;
+    if (framed !== w * 10000 + h) { framed = w * 10000 + h; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false); cam.aspect = w / h; const d = Math.max(1.35 * h / Math.max(150, h - bar), 1.0 / cam.aspect) / Math.tan(cam.fov * Math.PI / 360); cam.position.set(d * 0.35, 1.3, d * 0.94); orbit.target.set(0, 0.85, 0); }
+    cam.setViewOffset(w, h, 0, bar / 2, w, h); cam.updateProjectionMatrix(); orbit.update(); if (mixer) mixer.update(dt); renderer.render(scene, cam);
+})(0);
+window.paintPage = { take, made: () => made, sheet: () => sheet, scene: () => shown };
+</script>
+</body>
+</html>

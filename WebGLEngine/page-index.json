@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 540,
+ "count": 542,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -211,6 +211,13 @@
    "t": "Avatar Server",
    "d": "",
    "g": "",
+   "p": 0
+  },
+  {
+   "f": "avatar-touch.html",
+   "t": "SweK &middot; High Five an Avatar",
+   "d": "Hold your palm or your fist up to a webcam and a rigged figure holds out its own. Push forward to touch, take it away to leave it hanging, or wave and it waves back.",
+   "g": "recentnew",
    "p": 0
   },
   {
@@ -2311,6 +2318,13 @@
    "t": "SweK Page Index -- launch and assemble",
    "d": "",
    "g": "systools",
+   "p": 0
+  },
+  {
+   "f": "paint-model.html",
+   "t": "SweK &middot; Paint a Model",
+   "d": "Describe a look and have it painted onto a .glb you already have, by the image generator on this computer, or paint its four sides yourself. A skeleton and its moves are kept.",
+   "g": "recentnew",
    "p": 0
   },
   {
