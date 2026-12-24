@@ -87,3 +87,51 @@ These numbers were seen before registering, and the setups below were chosen fro
 **What it will not say.** The fix in the turrets, the mounts or single seats alone, `green`, two ships, escorts, rocks and the page's other options are not flown. `bomber.html` offers this same file as the battleship's hand, and the fruit fly trained for the bomber has a constant correction of its own, 0.028 rad up and 0.024 to one side; neither is measured here.
 
 **Cost:** 4608 fights, most of them about 25 s long and a network in most seats, about fifteen minutes. The tool will be `tools/ship/battleshipFlyAim.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/battleship-fly-aim.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-24 (read once, `node tools/ship/battleshipFlyAim.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The tool flies the practice fights exactly (144 of 144 compared). Forty sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 4608 fights.** Nobody was rammed. Wins of 128, the ship's and the attackers', by start:
+
+| setup | bow | beam | stern | swarm | the ship, of 512 | the attackers | neither | fair? |
+|---|---|---|---|---|---|---|---|---|
+| **FIX-PD** (8, `middle`) | 66, 56 | 74, 53 | 53, 74 | 74, 53 | 267 | 236 | 9 | **yes** |
+| **FIX-MIX** (8, `middle`) | 64, 63 | 75, 53 | 49, 78 | 63, 65 | 251 | 259 | 2 | **yes** |
+| **FIX-LEAGUE** (7, `middle`) | 57, 71 | 61, 67 | 35, 92 | 59, 69 | 212 | 299 | 1 | **yes** |
+| **FIX-SHIPPED** (9, `regular`) | 94, 34 | 94, 34 | 77, 51 | 84, 44 | 349 | 163 | 0 | **yes** |
+| FIX-REGULAR (8) | 110, 18 | 116, 11 | 99, 29 | 110, 18 | 435 | 76 | 1 | no |
+| FIX-ACE (8) | 128, 0 | 128, 0 | 128, 0 | 128, 0 | 512 | 0 | 0 | no |
+| FLY-REGULAR (8) | 60, 63 | 63, 62 | 35, 92 | 51, 76 | 209 | 293 | 10 | yes |
+| FLY-ACE (8) | 30, 91 | 26, 95 | 7, 113 | 13, 107 | 76 | 406 | 30 | no |
+| RULE-OFF (8, `regular`) | 8, 100 | 11, 92 | 5, 110 | 4, 110 | 28 | 412 | 72 | no |
+
+| setup | damage the ship does per hundred rounds | attackers shot down, median by start | ship's hit points left, of 1500, median by start | length, median by start |
+|---|---|---|---|---|
+| **FIX-PD** | 54 | 3 to 8 | 0 to 60 | 20 to 24 s |
+| **FIX-MIX** | 52 | 3 to 8 | 0 to 42 | 20 to 24 s |
+| **FIX-LEAGUE** | 49 | 2 to 4 | 0 | 20 to 21 s |
+| **FIX-SHIPPED** | 71 | 9 | 60 to 150 | 23 to 24 s |
+| FIX-REGULAR | 72 | 8 | 150 to 294 | 23 to 24 s |
+| FIX-ACE | 93 | 8 | 1446 to 1500 | 17 to 19 s |
+| FLY-REGULAR | 45 | 2 to 7 | 0 to 6 | 20 to 24 s |
+| FLY-ACE | 37 | 2 | 0 | 19 to 20 s |
+| RULE-OFF | 90 | 1 to 2 | 0 | 19 to 20 s |
+
+**THE READINGS:**
+1. **THE MENDED FRUIT FLY'S FOUR ARE FAIR FIGHTS.** Closest: the shipped pilot's nine win 163, where 128 are asked, and 34 from the bow and the beam, where 12 are.
+2. **MENDED, A SHARPER SIGHT HELPS IT:** the ship wins 267 of 512 at `middle`, 435 at `regular` and 512 at `ace`.
+3. **AS IT IS, A SHARPER SIGHT HURTS IT:** 209 at `regular` and 76 at `ace`.
+4. **THE CORRECTION IS WHAT DOES IT:** the hand gunner's rule with it wins 28 of 512, where the rule alone wins 311 of the same fight.
+5. **NEARLY EVERY FIGHT HAS A WINNER:** at most 9 of 512 have none, where 64 were allowed.
+
+**What it means (per the meaning written first).**
+- **1, 2 and 5 are shown:** the page could fly the trained fruit fly with the fix and give it the GPU Brain's sights and numbers, one set for both hands, and the box for the gunners' skill would do for it what it says. No pass is near a limit.
+- **3 and 4 are shown:** the reason is the one given above. The network always points to one side of where its sight says, which a shaky hand hides and a steady one does not.
+- Changing the page is Keith's call.
+
+**Also seen (no reading rests on it):**
+- **The four are a little nearer to even than the GPU Brain's at the same settings:** the ship wins 267, 251, 212 and 349 here, and 243, 229, 177 and 329 there (`docs/BATTLESHIP-TRAINED.md`).
+- **As it is, the fruit fly at `regular` against the autopilot's eight is a fair fight too** (209 to 293). `docs/BATTLESHIP-TRAINED.md` passed it over for `middle` and seven.
+
+**The expectations were right on all five** (86, 97, 88, 96, 97).
