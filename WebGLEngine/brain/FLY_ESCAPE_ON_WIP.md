@@ -97,7 +97,7 @@ before (90): **came**. The miss is the pilot's: three flies had shown nothing at
 **What it says, and what it does not.**
 * **Training on helps, and does not close the gap.** Every one of the 64 flies is still below the model, both ways. At the same step an eighth
   of the gap goes, in finer steps a third.
-* The gap is small to begin with: 0.64 of a feeding tick a life, out of 320. It is 0.56 after LONGER and 0.43 after FINER.
+* The gap is small to begin with: 0.64 of a feeding tick a life, out of 160. It is 0.56 after LONGER and 0.43 after FINER.
 * Q2 BETTER with the gap open fits section 1's guess, that the trainer's step makes the flies keep a margin. It does not prove it: FINER differs
   in its step, its rate and the lives its point is chosen on, and which of the three did it was not asked.
 * Better than before was the easy side to land on. A fly comes back itself unless a new point beats it on the trainer's lives, so only a point
@@ -114,3 +114,13 @@ before (90): **came**. The miss is the pilot's: three flies had shown nothing at
 * FINER ends above LONGER on 42 flies, below on 19 and equal on 3 (p 0.0044). The two were not asked against each other.
 * FINER closes more than half of a fly's own gap on 16 of the 64, LONGER on 5. The best fly of the round is FINER's draw 19, at 0.95688.
 Of this circuit in this scene and this trainer; none of it is of the animal.
+
+**Added 2026-12-24, after round 37 was read** (`brain/FLY_ESCAPE_COPY_WIP.md` section 7):
+* **Q1's word did not hold.** All 64 flies here were scored on the same 4,000 lives, so the luck of those lives is in all of them at once, and these
+  sign tests are about those lives and not about lives in general. Round 37 asked the four questions again on 8,000 lives of its own for each
+  draw. LONGER against before came out 24 above, 14 below, 26 equal, p 0.14: cannot be told apart. FINER better than before, and both worse than the
+  model, held. Their shares of the gap are smaller there: 7.9% for LONGER and 24.3% for FINER. So "training on helps" stands for the finer
+  steps only.
+* **Whether the circuit can carry the model's later jump has its answer.** As the scene tells it now, no: its two numbers stop changing about 2.1
+  cells out. With the model's delay, and shown the jump, very nearly: 94.4% of the gap.
+* **Corrected above:** a life is 160 ticks and not 320, as this section first said. A tick of feeding is worth 1/320 of the score.

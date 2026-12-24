@@ -83,3 +83,68 @@ sign test is over the 64 draws, ties left out. A draw's luck is its own, so the 
 `node tools/ship/takeFlyEscapeCopy.mjs run [--jobs N]` writes `brain/flyEscapeCopyRound.jsonl`: 64 draws taught two ways and flown nine ways, 64 trainings of about
 six minutes, two rechecks; about 9 core-hours. It prints no score and no return. The file is committed whole before it is read. Then `... read`. A
 resumed run is said in the result. The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-24, from `brain/flyEscapeCopyRound.jsonl` as committed unread at b4d3f485e; sha256 c8aeff2822ce...)
+The checks held: rounds 35's and 36's files as committed, 64 draws taught, trained and flown once each from their committed flies on lives
+of their own, draw 1 done twice the same. The run was in one piece: 130 records in 120.7 minutes. Its first 8 records were also committed
+while it ran (34518be8a), unread, to be safe from a restart.
+
+* **Q1, COPY against MODEL**: 0 above, 64 below; exact two-sided p 1.1e-19.
+  `SHOWN THE JUMP, THE CIRCUIT AS IT IS ESCAPES WORSE THAN THE MODEL`
+* **Q2, COPY against FINER**: 58 above, 6 below; p 9.0e-12.
+  `SHOWN THE JUMP, THE CIRCUIT AS IT IS ESCAPES BETTER THAN TRAINED ON IN FINER STEPS`
+* **Q3, DCOPY against MODEL**: 9 above, 55 below; p 3.5e-9.
+  `WITH THE MODEL'S DELAY AND SHOWN THE JUMP, THE CIRCUIT ESCAPES WORSE THAN THE MODEL`
+* **Q4, DTRAINED against MODEL**: 0 above, 64 below; p 1.1e-19.
+  `WITH THE MODEL'S DELAY AND TRAINED ON, THE CIRCUIT ESCAPES WORSE THAN THE MODEL`
+* **Q5, DCOPY against DTRAINED**: 64 above, 0 below; p 1.1e-19.
+  `WITH THE DELAY, BEING SHOWN THE JUMP GIVES A BETTER FLY THAN TRAINING ON`
+
+**Round 36's four questions, on lives no two draws share:**
+* **R1, LONGER against BEFORE: DID NOT HOLD.** 24 above, 14 below, 26 equal; p 0.14.
+  `TRAINED ON AS LONG AGAIN, THE GOOD FLIES CANNOT BE TOLD APART FROM BEFORE`
+* **R2, FINER against BEFORE: HELD.** 49 above, 10 below, 5 equal; p 2.7e-7.
+* **R3 and R4, LONGER and FINER against MODEL: HELD.** 0 above, 64 below, both; p 1.1e-19.
+
+**Described, not tested** (64 draws, 8,000 lives each; the gap is BEFORE's to the model):
+
+| | mean | less the model, 99% over draws | gap closed | jumps at a strike, cells off (flies from, to) | lives lost of 512,000 |
+|---|---|---|---|---|---|
+| MODEL | 0.95757 |  | 100.0% | 1.41 (1.41 to 1.42) | 13 |
+| CAP | 0.95670 | -0.00087 [-0.00098, -0.00077] | 58.5% | 2.07 (2.07 to 2.08) | 0 |
+| BEFORE | 0.95547 | -0.00211 [-0.00229, -0.00193] | 0.0% | 2.95 (2.27 to 3.26) | 0 |
+| LONGER | 0.95564 | -0.00194 [-0.00213, -0.00175] | 7.9% | 2.81 (2.27 to 3.19) | 0 |
+| FINER | 0.95598 | -0.00159 [-0.00179, -0.00140] | 24.3% | 2.56 (2.11 to 3.24) | 0 |
+| COPY | 0.95648 | -0.00110 [-0.00120, -0.00099] | 48.0% | 2.20 (2.11 to 2.26) | 0 |
+| DELAYED | 0.95547 | -0.00211 [-0.00491, +0.00069] | -0.1% | 1.85 (1.20 to 2.15) | 1087 |
+| DCOPY | 0.95746 | -0.00012 [-0.00016, -0.00007] | 94.4% | 1.51 (1.46 to 1.57) | 0 |
+| DTRAINED | 0.95650 | -0.00107 [-0.00122, -0.00092] | 49.2% | 2.18 (1.89 to 2.44) | 0 |
+
+DTRAINED came back unchanged on no draw. It alone jumps at passes, 0.0011 a life.
+
+**Against the expectations:** Q1 WORSE (98): **came**. Q2 BETTER (93): **came**. Q3 WORSE (85): **came**. Q4 WORSE (97): **came**. Q5 BETTER
+(96): **came**. R1 HELD (55): **did not come**. R2 HELD (96), R3 HELD (98), R4 HELD (97): **came**. DCOPY closes more than 85 percent (88):
+**came**. COPY's mean under the hand rule's by less than 0.0004 (90): **came**, by 0.00022. DCOPY loses no life (55): **came**. DTRAINED jumps
+sooner than DELAYED (80): **came**.
+
+**What it says, and what it does not.**
+* **The circuit can carry the model's jump, once it has the model's delay and is shown it.** What is left is 0.00012 a life, one tick of feeding
+  in 26 lives. It is a real difference and a very small one: 55 of 64 draws are below the model. The delay sits in front of the circuit and
+  not in it; the circuit itself still keeps nothing from one tick to the next.
+* **As the scene tells it now, it cannot.** COPY ends 0.00022 under the hand rule that jumps the moment the size reads 1, and that rule is
+  0.00087 under the model. So 41.5% of the gap is in what the scene tells the fly and not in its training. Section 1's look, on 40,000 lives, had
+  put the same distance at 0.0011.
+* **Trial and error does not find it.** With the same delay the same training closes half the gap. That is this trainer, not learning in general.
+* **Round 36's word for LONGER is withdrawn as a word about flies in general.** Its 31 flies up and 7 down were counted on 4,000 lives that
+  all 64 shared. On lives of their own it cannot be told. FINER's word stands, with a smaller share of the gap: 24.3% here, 33.2% there.
+* None of it is of the animal. The delay is the model's own, and this fly needs it because the scene stops its two numbers at 1.
+
+**Read after seeing the scores, and not tested:**
+* **The jump tick by tick.** At 881 strikes at a fly that never jumps (1,000 other lives, 84,000,001 + 7,919 k), DCOPY says jump on the model's own
+  tick 83.1% of the time and one tick sooner the other 16.9%. It is never later and misses none. Fly by fly it agrees at 69.7% to 91.7% of strikes.
+  DTRAINED agrees at 6.5%. COPY never does: it is one tick sooner at 57.6% and two at 42.4%. The hand rule is one sooner at 716 strikes, two at 161,
+  and on time at 4.
+* **The delay alone does much of it.** With nothing learned, 61 of the 64 flies score higher behind the delay than without it; the median over
+  all 64 is +0.00146. Four then lose lives, 1,087 between them (draws 17, 46, 53 and 65), and that takes the whole gain back on the mean.
+* **The training then goes the wrong way for most.** DTRAINED loses no life, so the four are mended; but it jumps sooner than the same fly with the
+  delay alone on 49 of 64 draws and scores lower on 48. 32 of the 64 also came to jump at a pass now and then.
