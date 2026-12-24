@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "b1c45d058cf8c93cebbe6d3f39a716e8ac98d7c1",
+ "head": "7e6fe9ccf0182ef8131fcaa883512bc520fb096e",
  "bodies": {
   "abyssal-garden": [
    {
@@ -146,7 +146,7 @@
    {
     "path": "tools/ship/copiedOutsideVendor-selfcheck.mjs",
     "bytes": 28330,
-    "sha": "ea847e88b98722e0e75e9b5a95ecbfca6d764330"
+    "sha": "7e6fe9ccf0182ef8131fcaa883512bc520fb096e"
    },
    {
     "path": "tools/ship/jointDrive-selfcheck.mjs",
@@ -968,7 +968,7 @@
    {
     "path": "tools/ship/flyDayDirection-selfcheck.mjs",
     "bytes": 49462,
-    "sha": "faf6d82b38cdc834defc125b1148c1b3974b88d1"
+    "sha": "7e6fe9ccf0182ef8131fcaa883512bc520fb096e"
    },
    {
     "path": "tools/ship/flyDayEscape-selfcheck.mjs",
@@ -993,7 +993,7 @@
    {
     "path": "tools/ship/flyEar-selfcheck.mjs",
     "bytes": 78008,
-    "sha": "c195cec28f0f0ae3d639a1057a1547255eff0b7a"
+    "sha": "7e6fe9ccf0182ef8131fcaa883512bc520fb096e"
    },
    {
     "path": "tools/ship/flyEscapeVision-selfcheck.mjs",
