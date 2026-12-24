@@ -1,0 +1,8 @@
+{
+ "id": "verify-fba107ee-tqk71d",
+ "n": 1,
+ "peer": "Greener",
+ "exit": -1,
+ "note": "git checkout of fba107ee03 failed in the fresh clone: first try: error: inflate: data stream error (incorrect data check) | fatal: packed object 511d86559b6c4ed21d02fd521630b0aa009f0854 (stored in .gi",
+ "at": "2026-12-24T17:12:55.792Z"
+}
