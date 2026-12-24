@@ -5907,3 +5907,143 @@ Nothing else of the file was seen. 24.7's choices were all made before the fetch
 - **Her slowing's gain, window and input** (chosen), against a real fly's minute-long integration.
 - **A takeoff by her GF:** it is recorded only.
 - **The page:** that is 13b.
+
+### 25.7 The build, the gate, the sweep and the try-out (said first)
+
+**Between the registration and the build:** nothing else was committed. The build followed 138b2592b, and no word of 25.1 to 25.6 was changed.
+
+**Seen for the build:**
+- the code of `brain/flyDayChase.mjs` (its life, runChase, the read-outs, columnsOf) and `brain/flyDaySong.mjs` (Ear, modelOf, groupOf, drivesOf, netRecordOf), and 12b's runner and reader, to reuse their parts;
+- **circuit (b) on the real files,** built by circuitBOf while checking the module (no model was run, and no courtship): 1,182 cells, 17,532 edges, 317 added, 6,676 JO edges and 373 rows onto the GFs, as 25.1 counted them, built in 25 ms. Made into a model by flyDaySong.modelOf, (b) keeps (a)'s indices and roles, the added cells are all role 0, and the driven cells are (a)'s.
+
+**Built:**
+- `brain/flyDayCourt.mjs`:
+  - COURT: 25.2's choices and 25.4's forecasts;
+  - CourtLife: the chase's life (flyDayChase.ChaseLife), with her step v_t in its step 5 and the courtship's tallies;
+  - stepOf (her step), courtSeedOf (the LIF seeds) and circuitBOf (circuit (b));
+  - runCourtship: one courtship, a tick at a time, with flyDaySong.Ear or without the song;
+  - rowsOf, claimsOf and brierOf.
+- `tools/flyDayCourtRun.mjs`: the runner. It checks each circuit file's sha256 before building, records the sha256 of the 12 files it depends on (the court, song, LIF and chase modules, the chase's data and stream, itself and the three circuit files), and runs the courtships on 4 workers unless told otherwise.
+- `tools/flyDayStage13aAgg.mjs`: the reader, committed before the run.
+- `tools/ship/flyDayCourt-selfcheck.mjs`: the gate, 155 checks. `tools/flyDayCourtSweep.mjs`: its sweep, 278 mutants.
+- `tools/flyDayCourtTryoutFacts.mjs`: the try-out's numbers below, with the reader's own functions. It reads only a try-out file, and refuses any other.
+
+**Settled in the build, where 25 did not say.** Each was settled before any courtship was run:
+- **A tick:** her ear hears the tick as it starts. r_t and her bearing e′_t are taken before either fly moves, as his own bearing e_t is (11.2). Then he turns and walks, and she meanders and steps v_t.
+- **A heard tick** is one on which any of the 24 relay cells spiked, once or more. v_t counts the heard ticks before t, so a tick's own spikes slow her from the next tick.
+- **The 10 s windows** are ticks 0 to 999, and so on to 5000 to 5999. Each keeps its ticks, the ticks he was in front (|e_t| ≤ 15°), the ticks he sang, and her summed step. Her mean step in a window is that sum over 1000.
+- **His first in-front tick,** if he is never in front, is the courtship's length (6000), and "never" is set. 11.3's rule was for 800 ticks.
+- **SINGS** counts the scored ticks (200 to 5999) on which he sang.
+- **The GFs' spikes** count both sides and any cell without a side, and so do pC1's.
+- **SAD109's spikes** are those of the added cells whose type is SAD109 (one cell, 11391), from the model's own spike counts.
+- **SAME-PATH:** a courtship's relay ticks are the same on (a) and (b) when their count and the sha256 of their list are equal.
+  - If they are equal but the two ways' paths are not, the reader refuses the file as broken. The path is the sha256 of both flies' positions and headings and her steps, over all 6000 ticks.
+  - With the same heard ticks her steps are the same, so the paths must be.
+- **NET:** the reader builds both networks with its own code, not circuitBOf or modelOf, from the three files at their sha256s. It compares them with the run's, cell for cell and edge for edge (source, target and signed count), with the run's added bodies, and with 25.1's counts.
+- **CHASE-SAME:** for each courtship, the reader runs stage 4a's chase on its life (flyDayChase.runChase).
+  - The sha256 of that chase's 800 ticks' C1 fields must be the song-off way's, and the run's own sha256 of stage 4a's chase must be the reader's.
+  - Her step must never have left 0.02 cm.
+  - For courtships 0 and 1, every tick is compared field by field, and her step on all 6000 ticks.
+- **The file is refused, and nothing weighed,** when:
+  - it is a try-out, or its round, section or registration is not 13a's;
+  - it lacks the modules, the three files' names and sha256s, the networks or the added bodies;
+  - it does not hold the 100 courtships in order, each on its life and LIF seed, with 0 and 1 in full;
+  - any way of any courtship is not whole. The reader names the first such courtship, and why.
+- **The modules:** the reader names any of the 12 files whose sha256 now differs from the run's. That is reported, not refused.
+
+**The gate** works on a made-up world:
+- an ear of 29 cells and 27 edges: JO-B and JO-A cells on each side, a JO-CM, a JO-A3 with no side, one relay cell on each side, the two GFs, AMMC-A1, pC1, a GABA vPN1, DNa02 and one other cell;
+- a made-up JO file (20 cells, 32 edges) and two-step file (two GFs, 9 inputs, 10 rows):
+  - three cells are added: 900 (SAD109, GABA), 901 (acetylcholine) and 905 (glutamate);
+  - not the right relay cell 201 (in (a), with JO input), 800 (in (a)), 904 (no JO input), a JO cell or the GFs;
+  - so (b) has 32 cells and 49 edges;
+- made-up lives 880000001 + 7919 k and LIF seeds 1900000001 + 7919 k.
+
+Among its checks:
+- COURT against values written in it and section 25's words, with 25.4's table parsed;
+- CourtLife against ChaseLife, bit for bit over 800 ticks, on 8 made-up lives (fly:medial and the sine read-out);
+  - her step, her bearing, the song at exactly 1 cm and just past it;
+  - the windows and the scores recounted from the trace;
+- circuitBOf's cells, edges, order and counts, and each of its refusals;
+- one courtship a tick at a time:
+  - her step from the heard ticks, the drives, the relay's ticks;
+  - every group's first spike against the ear's own spikes, the trace's columns, and the added cells' counts;
+  - the ear run again on its own, spike for spike;
+- each row at its bound both ways, the claims, and the Brier score worked by hand;
+- the runner's pure parts;
+- the reader end to end, on a record the runner's own functions make: three courtships of the made-up world run whole, and 97 more whose song-off ways are run and whose (a) and (b) are copies of the third's. It checks each integrity row missed both ways, 35 refusals in 21 checks, and the reader's lines.
+
+**Its first run failed 9 checks.** The gate's own hand counts of its world were wrong: (a) has 29 cells and 27 edges, not 30 and 41. One check then indexed past (b)'s edges and threw. Only the gate was corrected. It then passed 122 of 122, and a check that runs the ear again on its own, spike for spike, made it 124.
+
+**Planning the mutants showed 27 gaps,** and each became a check before the sweep:
+- the sides' keys; the song at exactly 1 cm; a first in-front tick at 0;
+- an added cell of a recorded type other than the relay's (DNa02); a two-step file without its GFs;
+- her steps off 0.02 cm, counted; the courtship's windows recounted from its trace; every group's first spike against the ear's;
+- the GFs' spikes on the right side and with no side; a pC1 spike with no side; HEARD reading (b) alone; SAME-PATH counting only a true;
+- the try-out flag in the file's head; the runner's three ways against runCourtship's; the reader's own WANT;
+- NET missing on (b)'s sources alone and on (a)'s edge count, and NET's line when it misses;
+- nine more refusals:
+  - a first spike on the side with none, or a first spike recorded without the song;
+  - the scored ticks not 5800, or a first in-front tick not whole;
+  - a window not 1000 ticks, or a first spike's step outside its tick;
+  - a path's sha256 missing, or a full courtship short of 6000 ticks;
+  - the added bodies as text, or a courtship numbered out of place;
+- the claims' line when the two claims differ.
+
+That made the gate 151 checks, in about 10 seconds.
+
+**Left out of the sweep,** as no different on any made-up world the gate can build (checked first):
+- **a first spike's "sings" set to true.** On six made-up lives every group's first spike fell on a sung tick: the silent ticks are his approach, before any spike;
+- **the runner's sha256 of stage 4a's chase taken from the song-off way.** It is the same whenever CHASE-SAME holds, which the reader checks on its own;
+- **`j < COURT.tryouts` dropped from courtSeedOf.** DAY_CHASE.tryout has exactly 20 lives, so that mutant is `j > 0` instead.
+
+**The sweep:** 278 mutants, each applying once: 176 in the module, 33 in the runner and 69 in the reader. Each sweep ran in two new tar copies of the engine, one part each, and the gate was green unmutated in each copy first.
+- **The first sweep turned 274 of the 278 red** (29 minutes, by its output files' times, with the try-out running beside it for 3 of them). Four stayed green, and each showed a gap in the gate:
+  - **M101** divided his in-front share by the courtship's ticks, not the scored ticks. No check read the share: the rows pool the in-front ticks themselves, and the reader only asks that the field be there. A new check asks that it be the in-front ticks over the scored ticks, and none when none were scored.
+  - **M111** took as added the inputs with JO input that are not a GF, a JO cell or body 800, instead of those not in (a). In the made-up world the only inputs of (a) with JO input were the GFs, so the two rules picked the same cells. The world gains the right relay cell, 201, as a GF input with JO input. It is in (a), so it is not added, but under the mutant it is.
+  - **M174** scored COURTED's Brier term by UNDISTURBED's verdict. In every case the gate scored, the two claims had the same verdict. A new check scores the rows with STAYS missing, and with FOLLOW missing.
+  - **M236** let a courtship past the third be marked as kept in full. The gate's fault marked courtship 9 so without giving it ticks, and the reader refused it for the missing ticks instead. A new fault gives it ticks too.
+- One more check came with them: every group's spikes on every side, against the ear's own. That made the gate 155 checks.
+- **The second sweep ran all 278 against the gate as committed,** in two new copies, with the gate green unmutated in each (155 of 155). **All 278 were red** (139 of 139 in each part). M101, M174 and M236 were each caught by its new check. M111 was caught by circuitBOf's own refusal of cell 201 (a relay type), which ended the gate. It took 30 minutes, by its output files' times.
+
+**A correction to 25.3** (no rule changes): its reported row ends "Courtships 0 to 9, tick by tick". That is left over from a draft. 25.2 keeps courtships 0 and 1 in full, so the reader reports those two, by the 10 s window.
+
+**The try-out** (`tools/flyDayCourtRun.mjs --tryout --workers 2`: the chase's 20 try-out lives, LIF seeds 1700000001 + 7919 k, courtships 0 and 1 in full). It took 182 s on 2 workers, run while the first sweep ran on the other two cores. The numbers below are by `tools/flyDayCourtTryoutFacts.mjs` from its file, and by two scratch scripts where said:
+1. **The integrity rows' checks, on the try-out's own file:**
+   - NET's check held: (a) 865 cells and 10,483 edges, (b) 1,182 and 17,532, with 317 added; 337 and 564 negative edges. The registered run builds its networks with the same code from the same files, so NET's outcome there is all but known (said first).
+   - CHASE-SAME's check held on all 20 try-out lives, and no path was broken.
+2. **Each row's fact over the 20.** The rows count the registered 100, so none is graded here:
+
+| row | the try-out's fact | its bound |
+|---|---|---|
+| FOLLOW | in front on 114,013 of 116,000 scored ticks on (b): 0.9829 | ≥ 0.85 |
+| HEARD | the relay spiked on 20 of 20 on (b) | ≥ 95 of 100 |
+| SLOWS | her pooled step over ticks 5000 to 5999 on (b): 0.018287 cm | ≤ 0.019 cm |
+| STAYS | neither GF spiked on 0 of 20 on (b) | ≥ 95 of 100 |
+| SINGS | sung on 114,744 of 116,000 scored ticks: 0.9892 | ≥ 0.5 |
+| GF-12A | a GF spiked on 20 of 20 on (a) | ≥ 95 of 100 |
+| TWO-LESS | the GFs' spikes summed: (b) 38,990, (a) 33,843 | (b) < (a) |
+| SAME-PATH | the same relay ticks on 20 of 20 | all 100 |
+| SAD109 | spiked on 20 of 20 on (b), 678 to 781 spikes a courtship | ≥ 95 of 100 |
+| PC1-QUIET | no pC1 spike on 20 of 20 on (b) | ≥ 95 of 100 |
+
+   - So on the try-out, STAYS and TWO-LESS would miss, and every other row would hold, with COURTED supported. This is an inference: the rows count 100 other courtships.
+   - **TWO-LESS went the other way from 25.4's reasons.** With the two-step cells, the GF spiked about 15% more, not less (computed: 38,990 / 33,843 = 1.152). 25.4 forecast TWO-LESS at 85% and STAYS at 10%.
+   - **By a scratch script** (the try-out's counts and `gf-two-step.json`): 30 of the 185 GABA cells added spiked, and 26 of the 117 acetylcholine cells. Their spikes times their synapses onto the left GF: 15,443,964 for the GABA cells and 12,271,773 for the acetylcholine cells. So by that sum, the inhibition onto the left GF outweighs the excitation, and still the GF spiked more. When in each pip each arrives is not checked.
+   - **On (a) the left GF spiked about once a pip:** 1,558 to 1,737 spikes a courtship, against about 1,765 pips in 60 s (computed: 60 / 0.034). On (b) it spiked 1,766 to 2,020 times.
+   - None of this was known when 25.4 was written. The forecasts stay as written, and will be scored as written.
+3. **What else the try-out showed:**
+   - **Only the left side spiked:** the left GF, and the left relay (1,737 to 2,017 spikes a courtship, the same on both circuits). The right GF and the right relay never spiked, and neither did AMMC-A1, vPN1, pC1 or DNa02, as in 12b's try-out.
+   - **The GF's first spike came before the relay's on all 20,** on both circuits: at ticks 55 to 667, 0.71 to 1.00 cm away, while he sang. The relay's first came at ticks 58 to 674.
+   - **He stays close.** After his approach he sang on every tick, at 0.29 cm at the least. In the two full courtships he was at most 0.32 cm away after tick 1000 (by a scratch script).
+     - So the scored ticks sung were the same with and without the song on all 20, since the approach is the same until her relay first spikes. All the ticks sung were the same on 19; on courtship 18 they differ by 2.
+   - **Her slowing:** H at the end was 0.171 to 0.198. Her pooled mean step fell window by window: 0.01989, 0.01957, 0.01925, 0.01893, 0.01861 and 0.01829 cm, the same on (a) and (b), which are one path.
+   - **His in-front share** by window was 0.938, 0.974, 0.984, 0.982, 0.983 and 0.989 with the song. Without it, it was 0.937, 0.969, 0.979, 0.972, 0.974 and 0.978 (0.9757 pooled).
+   - **The added cells on (b):** 57 of the 317 spiked on some courtship, and 45 to 51 on each. The 20 most active types (spikes over the 20; cells): CB0758 37,105 (3); SAD103 34,178 (1); SAD064 33,946 (6); WED196 33,080 (1); SAD108 32,958 (1); SAD112_b 31,189 (2); SAD053 31,018 (2); CB0307 30,681 (2); SAD107 29,902 (2); SAD112_c 29,253 (2); WED190 27,147 (1); SAD096 25,015 (1); DNg24 24,075 (1); SAD111 20,896 (2); CB1076 19,525 (5); SAD055 19,200 (2); CB2153 17,098 (4); SAD109 14,799 (1); SAD052 11,975 (4); CB3024 11,509 (6).
+4. **The size:** a courtship kept in full is about 4.4 MB, and each of the others about 5.2 kB. So the registered file should be about 9.6 MB (computed: the try-out's 9,154,201 bytes plus 80 courtships of 5,215 bytes), inside 25.5's 5 to 10 MB.
+5. **The time:** 182 s for 20 courtships on 2 workers, beside the sweep. So the registered run (100 on 4 workers) should take about 8 minutes (computed: 182 s × 5 / 2 = 455 s), near the top of 25.5's 5 to 8.
+6. **The reader refused the try-out's file:** "REFUSED: a TRYOUT file: not the registered experiment", and the courtships not 0 to 99. It named no module whose file had changed since the try-out.
+
+**The note's gates** become 18 with this one (155 checks).
+
+**Not checked by the build:** the runner's worker loop and the reader's command line are not in the gate. The try-out ran the first, and the second refused the try-out's file (above).
