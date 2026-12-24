@@ -3277,7 +3277,16 @@
   "tools/ship/avatarVoice-selfcheck.mjs": 6602,
   "tools/ship/avatarDuet-selfcheck.mjs": 9488,
   "tools/ship/humanoidRig-selfcheck.mjs": 17799,
-  "tools/ship/recordedPow-selfcheck.mjs": 1100
+  "tools/ship/recordedPow-selfcheck.mjs": 1100,
+  "brain/subFleetLate-selfcheck.mjs": 37459,
+  "tools/ship/cardState-selfcheck.mjs": 23716,
+  "tools/ship/pinballXR-selfcheck.mjs": 22317,
+  "tools/ship/rainbowRun-selfcheck.mjs": 19588,
+  "tools/ship/subRidgePassStudy-selfcheck.mjs": 22737,
+  "tools/ship/vpxLoopRRun-selfcheck.mjs": 270029,
+  "tools/ship/vpxLoopRun-selfcheck.mjs": 120517,
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": 182092,
+  "tools/ship/wetGroundRun-selfcheck.mjs": 73906
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6436,7 +6445,16 @@
   "tools/ship/avatarVoice-selfcheck.mjs": 0,
   "tools/ship/avatarDuet-selfcheck.mjs": 0,
   "tools/ship/humanoidRig-selfcheck.mjs": 0,
-  "tools/ship/recordedPow-selfcheck.mjs": 0
+  "tools/ship/recordedPow-selfcheck.mjs": 0,
+  "brain/subFleetLate-selfcheck.mjs": 0,
+  "tools/ship/cardState-selfcheck.mjs": 0,
+  "tools/ship/pinballXR-selfcheck.mjs": 0,
+  "tools/ship/rainbowRun-selfcheck.mjs": 0,
+  "tools/ship/subRidgePassStudy-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopRRun-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopRun-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": 0,
+  "tools/ship/wetGroundRun-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9595,7 +9613,16 @@
   "tools/ship/avatarVoice-selfcheck.mjs": "2026-12-23T22:29:11.614Z",
   "tools/ship/avatarDuet-selfcheck.mjs": "2026-12-23T22:29:21.280Z",
   "tools/ship/humanoidRig-selfcheck.mjs": "2026-12-23T22:29:39.249Z",
-  "tools/ship/recordedPow-selfcheck.mjs": "2026-12-24T14:11:59.415Z"
+  "tools/ship/recordedPow-selfcheck.mjs": "2026-12-24T14:11:59.415Z",
+  "brain/subFleetLate-selfcheck.mjs": "2026-12-24T16:34:45.618Z",
+  "tools/ship/cardState-selfcheck.mjs": "2026-12-24T16:35:09.549Z",
+  "tools/ship/pinballXR-selfcheck.mjs": "2026-12-24T16:35:32.097Z",
+  "tools/ship/rainbowRun-selfcheck.mjs": "2026-12-24T16:35:51.861Z",
+  "tools/ship/subRidgePassStudy-selfcheck.mjs": "2026-12-24T16:36:14.776Z",
+  "tools/ship/vpxLoopRRun-selfcheck.mjs": "2026-12-24T16:40:44.987Z",
+  "tools/ship/vpxLoopRun-selfcheck.mjs": "2026-12-24T16:42:45.734Z",
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": "2026-12-24T16:45:48.074Z",
+  "tools/ship/wetGroundRun-selfcheck.mjs": "2026-12-24T16:47:02.201Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12672,7 +12699,16 @@
   "tools/ship/avatarVoice-selfcheck.mjs": 60000,
   "tools/ship/avatarDuet-selfcheck.mjs": 60000,
   "tools/ship/humanoidRig-selfcheck.mjs": 60000,
-  "tools/ship/recordedPow-selfcheck.mjs": 20000
+  "tools/ship/recordedPow-selfcheck.mjs": 20000,
+  "brain/subFleetLate-selfcheck.mjs": 400000,
+  "tools/ship/cardState-selfcheck.mjs": 400000,
+  "tools/ship/pinballXR-selfcheck.mjs": 400000,
+  "tools/ship/rainbowRun-selfcheck.mjs": 400000,
+  "tools/ship/subRidgePassStudy-selfcheck.mjs": 400000,
+  "tools/ship/vpxLoopRRun-selfcheck.mjs": 400000,
+  "tools/ship/vpxLoopRun-selfcheck.mjs": 400000,
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": 400000,
+  "tools/ship/wetGroundRun-selfcheck.mjs": 400000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15826,7 +15862,16 @@
   "tools/ship/avatarVoice-selfcheck.mjs": true,
   "tools/ship/avatarDuet-selfcheck.mjs": true,
   "tools/ship/humanoidRig-selfcheck.mjs": true,
-  "tools/ship/recordedPow-selfcheck.mjs": true
+  "tools/ship/recordedPow-selfcheck.mjs": true,
+  "brain/subFleetLate-selfcheck.mjs": true,
+  "tools/ship/cardState-selfcheck.mjs": true,
+  "tools/ship/pinballXR-selfcheck.mjs": true,
+  "tools/ship/rainbowRun-selfcheck.mjs": true,
+  "tools/ship/subRidgePassStudy-selfcheck.mjs": true,
+  "tools/ship/vpxLoopRRun-selfcheck.mjs": true,
+  "tools/ship/vpxLoopRun-selfcheck.mjs": true,
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": true,
+  "tools/ship/wetGroundRun-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -19344,7 +19389,16 @@
   "tools/ship/avatarVoice-selfcheck.mjs": 6602,
   "tools/ship/avatarDuet-selfcheck.mjs": 9488,
   "tools/ship/humanoidRig-selfcheck.mjs": 17799,
-  "tools/ship/recordedPow-selfcheck.mjs": 1100
+  "tools/ship/recordedPow-selfcheck.mjs": 1100,
+  "brain/subFleetLate-selfcheck.mjs": 37459,
+  "tools/ship/cardState-selfcheck.mjs": 23716,
+  "tools/ship/pinballXR-selfcheck.mjs": 22317,
+  "tools/ship/rainbowRun-selfcheck.mjs": 19588,
+  "tools/ship/subRidgePassStudy-selfcheck.mjs": 22737,
+  "tools/ship/vpxLoopRRun-selfcheck.mjs": 270029,
+  "tools/ship/vpxLoopRun-selfcheck.mjs": 120517,
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": 182092,
+  "tools/ship/wetGroundRun-selfcheck.mjs": 73906
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -22399,7 +22453,16 @@
   "tools/ship/avatarVoice-selfcheck.mjs": "2026-12-23T22:29:11.614Z",
   "tools/ship/avatarDuet-selfcheck.mjs": "2026-12-23T22:29:21.280Z",
   "tools/ship/humanoidRig-selfcheck.mjs": "2026-12-23T22:29:39.249Z",
-  "tools/ship/recordedPow-selfcheck.mjs": "2026-12-24T14:11:59.415Z"
+  "tools/ship/recordedPow-selfcheck.mjs": "2026-12-24T14:11:59.415Z",
+  "brain/subFleetLate-selfcheck.mjs": "2026-12-24T16:34:45.618Z",
+  "tools/ship/cardState-selfcheck.mjs": "2026-12-24T16:35:09.549Z",
+  "tools/ship/pinballXR-selfcheck.mjs": "2026-12-24T16:35:32.097Z",
+  "tools/ship/rainbowRun-selfcheck.mjs": "2026-12-24T16:35:51.861Z",
+  "tools/ship/subRidgePassStudy-selfcheck.mjs": "2026-12-24T16:36:14.776Z",
+  "tools/ship/vpxLoopRRun-selfcheck.mjs": "2026-12-24T16:40:44.987Z",
+  "tools/ship/vpxLoopRun-selfcheck.mjs": "2026-12-24T16:42:45.734Z",
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": "2026-12-24T16:45:48.074Z",
+  "tools/ship/wetGroundRun-selfcheck.mjs": "2026-12-24T16:47:02.201Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -36903,6 +36966,33 @@
   ],
   "tools/ship/recordedPow-selfcheck.mjs": [
    1100
+  ],
+  "brain/subFleetLate-selfcheck.mjs": [
+   37459
+  ],
+  "tools/ship/cardState-selfcheck.mjs": [
+   23716
+  ],
+  "tools/ship/pinballXR-selfcheck.mjs": [
+   22317
+  ],
+  "tools/ship/rainbowRun-selfcheck.mjs": [
+   19588
+  ],
+  "tools/ship/subRidgePassStudy-selfcheck.mjs": [
+   22737
+  ],
+  "tools/ship/vpxLoopRRun-selfcheck.mjs": [
+   270029
+  ],
+  "tools/ship/vpxLoopRun-selfcheck.mjs": [
+   120517
+  ],
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": [
+   182092
+  ],
+  "tools/ship/wetGroundRun-selfcheck.mjs": [
+   73906
   ]
  },
  "contended": {
@@ -39958,7 +40048,16 @@
   "tools/ship/avatarVoice-selfcheck.mjs": false,
   "tools/ship/avatarDuet-selfcheck.mjs": false,
   "tools/ship/humanoidRig-selfcheck.mjs": false,
-  "tools/ship/recordedPow-selfcheck.mjs": false
+  "tools/ship/recordedPow-selfcheck.mjs": false,
+  "brain/subFleetLate-selfcheck.mjs": false,
+  "tools/ship/cardState-selfcheck.mjs": false,
+  "tools/ship/pinballXR-selfcheck.mjs": false,
+  "tools/ship/rainbowRun-selfcheck.mjs": false,
+  "tools/ship/subRidgePassStudy-selfcheck.mjs": false,
+  "tools/ship/vpxLoopRRun-selfcheck.mjs": false,
+  "tools/ship/vpxLoopRun-selfcheck.mjs": false,
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": false,
+  "tools/ship/wetGroundRun-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -43117,7 +43216,16 @@
   "tools/ship/avatarVoice-selfcheck.mjs": "alone",
   "tools/ship/avatarDuet-selfcheck.mjs": "alone",
   "tools/ship/humanoidRig-selfcheck.mjs": "alone",
-  "tools/ship/recordedPow-selfcheck.mjs": "alone"
+  "tools/ship/recordedPow-selfcheck.mjs": "alone",
+  "brain/subFleetLate-selfcheck.mjs": "alone",
+  "tools/ship/cardState-selfcheck.mjs": "alone",
+  "tools/ship/pinballXR-selfcheck.mjs": "alone",
+  "tools/ship/rainbowRun-selfcheck.mjs": "alone",
+  "tools/ship/subRidgePassStudy-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopRRun-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopRun-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopSRun-selfcheck.mjs": "alone",
+  "tools/ship/wetGroundRun-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {
