@@ -7,6 +7,16 @@
 // status, and last the real bridge of this tree is started and asked for every file that the real pages load.
 //
 // NOT HERE: opening the real pages, which is the command itself (a minute or a few at every release, about a quarter of an hour for all of them).
+//
+// SABOTAGES (2026-12-23 and 24, 53 in pageOpen.mjs, openPages.mjs and the bridge's read-only answer, one change each in a copy of the tree; every one red):
+//   which files and pages (6): scripts named by a tag not followed, those in a comment followed, style sheets forgotten, one variant of a page only, the engine page only when it changed, a changed page not opened
+//   what the bridge serves (4): the type, the bytes or the status not looked at, no answer passed over      what a page does (13): errors not faults, everything printed a fault, nothing printed one, a missing picture one, a missing
+//   script none, JSON for a script none, data for data one, anything taken for data, other sites held against it, what it broke off itself, a question left open, the engine page not waited for, any page left at once
+//   the bridge (15): known by its first address only, or taken for every site; pages let past it, or its proxy open; not told to be read-only, doing what it is asked all the same, or refusing plain questions; writing where a person's
+//   does, using their home folder, doing what a real one does at a start; left running, not waited for, not killed when it will not listen, or its end not told; its folder left behind      the second look (4): not taken, not
+//   believed, not told of, taken for every page      the known list (7): not read, read without its pages, known on every page, hiding a page's other faults, a cured one not told of, the reason not printed or for one page only
+//   the exit status (4): faults, or files served wrongly, no reason to fail; no browser a pass; new files not counted as changed
+//   FINDINGS: a script in a comment that was followed went unnoticed at first, and so did a page that asks for changes: the first full run had the bridge download Spark into vendor/, which is what SWEK_READ_ONLY is for.
 "use strict";
 import fs from "node:fs";
 import http from "node:http";
@@ -108,7 +118,7 @@ else {
     } finally { await browser.close(); for (const x of [srv, other]) { x.closeAllConnections(); x.close(); } }
 
     console.log("\n5. *** THE COMMAND, AS A RELEASE RUNS IT ***");
-    for (const f of importClosure(path.join(ENG, "tools", "ship", "openPages.mjs"), ENG)) put(path.relative(ENG, f), fs.readFileSync(f));
+    for (const f of importClosure(path.join(ENG, "tools", "ship", "openPages.mjs"), ENG)) put(path.relative(ENG, f).split(path.sep).join("/"), fs.readFileSync(f));
     put("ai-bridge/server.js", `const http = require("http"), fs = require("fs"), path = require("path"); const serve = ${serve.toString()}; const e = process.env; if (!e.SWEK_TEST_SERVER || !e.SWEK_READ_ONLY || e.HOME === ${JSON.stringify(os.homedir())} || require("os").tmpdir() !== e.HOME) process.exit(9); http.createServer(serve(path.join(__dirname, ".."), () => fs.existsSync(path.join(__dirname, "cured")))).listen(+process.env.PORT, "127.0.0.1");\n`);
     put("server.html", page("console")); put("first.html", page('<script>fetch("/turn").then((r) => r.json()).then((n) => { if (n === 1) throw new Error("only the first time"); });</script>')); for (const f of ["throws", "rejects", "missing", "noname", "moves"]) fs.unlinkSync(path.join(ROOT, f + ".html"));
     const git = (...a) => execFileSync("git", ["-c", "user.name=x", "-c", "user.email=x@example.invalid", "-c", "commit.gpgsign=false", ...a], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
@@ -119,12 +129,14 @@ else {
     put("ai-bridge/cured", "1"); const good = run("--since", "HEAD"); ok("...with the bridge cured it passes, exit 0", good.code === 0 && /ALL OPEN -- 1 of 1 pages open with nothing new wrong/.test(good.last), `exit ${good.code}: ${good.last}`);
     put("lib/late.mjs", 'setTimeout(() => { throw new Error("late trouble"); }, 50); export const late = 1;\n'); put("fresh.html", page("a new page"));
     const bad = run("--since", "HEAD"); ok("!! *** a changed file that breaks two pages: both and the new page are opened, the two once more, exit 1, and the last line names them ***", bad.code === 1 && /again {2}ok\.html/.test(bad.text) && /opening 2 of them once more/.test(bad.text) && /FAULT {2}ok\.html/.test(bad.text) && /opening 4 of \d+ pages/.test(bad.text) && /ok {5}fresh\.html/.test(bad.text) && /FAULTS -- 2 of 4 pages open with nothing new wrong; not these: ok\.html(\?mode=2)?, ok\.html/.test(bad.last), `exit ${bad.code}: ${bad.last}`);
-    put(KNOWN_FILE, JSON.stringify({ "ok.html": [{ fault: "late trouble", why: "left as it is for this test" }], "ok.html?mode=2": [{ fault: "late trouble", why: "left as it is for this test" }], "index.html": [{ fault: "was cured long ago", why: "left as it is for this test" }] }));
+    put(KNOWN_FILE, JSON.stringify({ pages: { "ok.html": [{ fault: "late trouble", why: "left as it is for this test" }], "ok.html?mode=2": [{ fault: "late trouble", why: "left as it is for this test" }], "index.html": [{ fault: "was cured long ago", why: "left as it is for this test" }] } }));
     const known = run("--since", "HEAD"); ok("...listed with a reason they pass, the reason is printed, and a row that is no longer needed is named", known.code === 0 && /known, and left as it is: ok\.html, ok\.html\?mode=2 -- left as it is for this test/.test(known.text) && /no longer happens, take it out of tools\/ship\/page-open-known\.json: index\.html -- was cured long ago/.test(known.text), `exit ${known.code}: ${known.last}`);
     const all = run("--all"), only = run("--only", "ok.html"); ok("--all opens every page and says which are left out, --only those that are named", all.code === 0 && /opening (\d+) of \1 pages: every page/.test(all.text) && /login\.html \(needs a session\)/.test(all.text) && only.code === 0 && /opening 2 of \d+ pages: the pages named/.test(only.text));
     ok("!! *** a page that is wrong the first time only is not held against the round, and is still told of ***", /again {2}first\.html/.test(all.text) && /opening 1 of them once more/.test(all.text) && /ok {5}first\.html/.test(all.text) && /wrong the first time only: first\.html -- error: only the first time/.test(all.text) && !/again|once more|first time/.test(only.text), all.last);
     const nope = [run("--only", "no-such.html"), run("--since", "no-such-commit"), run("--al")]; ok("!! *** what cannot be run is NOT RUN, exit 3, never a pass; a mistyped option is refused ***", nope[0].code === 3 && nope[1].code === 3 && nope.slice(0, 2).every((r) => /NOT RUN, and that is not a pass/.test(r.last)) && nope[2].code === 2, nope.map((r) => r.code).join());
     put("ai-bridge/server.js", 'console.log("the port is taken by a test"); process.exit(1);\n'); const dead = run("--since", "HEAD"); ok("...nor is a bridge that does not come up", dead.code === 3 && /the bridge did not come up \(exit 1\): the port is taken by a test/.test(dead.last), dead.last);
+    const deaf = (more) => put("ai-bridge/server.js", `process.on("SIGTERM", () => {}); require("http").createServer((q, r) => r.end("here")).listen(+process.env.PORT, "127.0.0.1", () => {${more}});\n`), lives = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+    deaf(""); const d = await startBridge(ROOT, { stopMs: 300 }), up = lives(d.pid); await d.stop(); ok("!! *** a bridge that will not listen is stopped all the same, and stop() returns only when it is gone ***", up && !lives(d.pid) && !fs.existsSync(d.home));
 }
 fs.rmSync(ROOT, { recursive: true, force: true });
 

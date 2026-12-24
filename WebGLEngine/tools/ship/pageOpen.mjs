@@ -113,8 +113,8 @@ export async function openPages({ browser, base, pages, seconds = 4, workers = 3
     return out;
 }
 
-/** The faults that are known and left as they are: { "page.html": [{ fault: "text in it", why: "reason" }] }, "*" for any page. */
-export function readKnown(root) { const f = path.join(root, KNOWN_FILE); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {}; }
+/** The faults that are known and left as they are, the record's `pages`: { "page.html": [{ fault: "text in it", why: "reason" }] }, "*" for any page. */
+export function readKnown(root) { const f = path.join(root, KNOWN_FILE); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")).pages : {}; }
 
 /** Sort results by what is known: { fresh: [{ url, fault }], known: [{ url, fault, why }], gone: [{ page, fault }] }. `gone` is listed for a page that was opened and did not show it. */
 export function sortFaults(results, known) {
@@ -132,13 +132,20 @@ const freePort = () => new Promise((r, no) => { const s = net.createServer(); s.
 /**
  * Start the bridge of this tree for as long as it is needed: its own port, an empty folder as home and for temporary files so that nothing of the person's is read or written, SWEK_TEST_SERVER so that it leaves
  * updates and autostart alone, and SWEK_READ_ONLY so that a page cannot have it install, save or start anything (splat_viewer.html has it download Spark into vendor/ as soon as it is opened). Asking for
- * server.html once keeps it from opening a browser tab (it does after 10 s when nobody has). Returns { base, stop }, or throws with what it said.
+ * server.html once keeps it from opening a browser tab (it does after 10 s when nobody has). Returns { base, port, home, pid, stop }, or throws with what it said. stop() returns once the bridge is gone, and
+ * throws if it will not go.
  */
-export async function startBridge(root, { waitMs = 60000 } = {}) {
+export async function startBridge(root, { waitMs = 60000, stopMs = 5000 } = {}) {
     const port = await freePort(), home = fs.mkdtempSync(path.join(os.tmpdir(), "swek-pages-")), base = `http://127.0.0.1:${port}`;
     const p = spawn(process.execPath, [path.join(root, "ai-bridge", "server.js")], { cwd: path.join(root, "ai-bridge"), env: { ...process.env, PORT: String(port), HOME: home, USERPROFILE: home, TMPDIR: home, TEMP: home, TMP: home, SWEK_TEST_SERVER: "1", SWEK_READ_ONLY: "1" }, stdio: ["ignore", "pipe", "pipe"] });
-    let said = "", ended = null; const keep = (d) => { said = (said + d).slice(-4000); }; p.stdout.on("data", keep); p.stderr.on("data", keep);
-    const gone = new Promise((r) => p.on("close", (code) => { ended = code ?? -1; r(); })), stop = async () => { if (ended === null) { p.kill(); await Promise.race([gone, new Promise((r) => setTimeout(r, 5000))]); if (ended === null) p.kill("SIGKILL"); } fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); };
-    for (const t0 = Date.now(); Date.now() - t0 < waitMs && ended === null;) { try { const r = await fetch(base + "/server.html", { signal: AbortSignal.timeout(3000) }); if (r.ok) { await r.arrayBuffer(); return { base, port, home, pid: p.pid, stop }; } } catch {} await new Promise((r) => setTimeout(r, 200)); }
-    await stop(); throw new Error(`the bridge did not come up${ended === null ? "" : ` (exit ${ended})`}: ${said.trim().split("\n").slice(-3).join(" | ").slice(0, 300)}`);
+    let said = ""; const keep = (d) => { said = (said + d).slice(-4000); }; p.stdout.on("data", keep); p.stderr.on("data", keep);
+    const closed = new Promise((r) => p.once("close", r)), closes = (ms) => Promise.race([closed, new Promise((r) => setTimeout(r, ms))]), over = () => p.exitCode !== null || p.signalCode !== null;
+    const stop = async () => {
+        for (const signal of ["SIGTERM", "SIGKILL"]) if (!over()) { p.kill(signal); await closes(stopMs); }
+        fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+        if (!over()) throw new Error(`the bridge that this started (process ${p.pid}) was told to stop twice and is still running`);
+    };
+    for (const t0 = Date.now(); Date.now() - t0 < waitMs && !over();) { try { const r = await fetch(base + "/server.html", { signal: AbortSignal.timeout(3000) }); if (r.ok) { await r.arrayBuffer(); return { base, port, home, pid: p.pid, stop }; } } catch {} await new Promise((r) => setTimeout(r, 200)); }
+    const how = over() ? ` (exit ${p.exitCode ?? p.signalCode})` : ""; if (how) await closes(1000);
+    await stop(); throw new Error(`the bridge did not come up${how}: ${said.trim().split("\n").slice(-3).join(" | ").slice(0, 300)}`);
 }

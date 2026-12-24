@@ -6,6 +6,15 @@
 // faces, not what the code meant to emit; the draw calls are read back through the index buffer they were made with. The page's own wiring is cut out of main.js and RUN.
 //
 // NOT HERE: how it looks (pictures were taken of the real page), and light, shadow and outline on the ground next to it, which are render/groundLight-selfcheck.mjs.
+//
+// SABOTAGES (2026-12-24, 58, one change each in a copy of the tree merged with v4952; every one red, 54 by a row that names what broke and 4 by the gate stopping where the drawing or the world gave out):
+//   the blocks (18): skirts missing, a side missing or facing in, tops facing down, overlapping or joined at two heights, the highest one forgotten, heights eroded, read from one corner, given ones ignored or over the top of the world,
+//   the wrong color, the slope left out of it, the sea at another height, its floor drawn, in the color of water that is drawn with holes, the world's own sea or surface moved      drawing (8): over loaded chunks, only there, out of
+//   view, from the wrong corner, the corner list wrong or too short, the vertex read from the wrong place, its corner light dark      keeping (13): old tiles never freed (at all, or when made again), left after a jump, past the reach
+//   or past the camera, in one size, in the old size, the farthest first, all at once, none without time to spare, made again at every step, and not made again for another height or surface rule      the page (19): round a flattened
+//   world or one that does not say what it is, on a stage without ground, under a sky seen from space, the fog of one with the other, from elsewhere or set only once, the switch dead, forgotten, off at first, missing in Settings, dead
+//   there or left out of a shared set-up, left on, never worked on, not handed to the renderer, or drawn without looking at the view.
+//   A FINDING: a corner list cut short in one place only went unnoticed, because the list is made again when more is asked for; cut short in both it is red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

@@ -17574,6 +17574,17 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the 2 gates Round T added (sprite stacking's flicker floor, docs/sprite-stacking.md section 21: the pure gate of the tie finder, the fixes' shaders and the rows; the Run gate of the walk under each fix and of the page Keith answers on): both exit 0 on the sandbox, swept as their headers log. The Run gate's graphics-card rows are read on the rig.",
     }),
+    since697: Object.freeze({
+        at: "the ground out to the horizon and the page check of a release, 2026-12-24", swept: 3, green: 3, red: 0,
+        added: Object.freeze([
+            "render/farGround-selfcheck.mjs",
+            "render/groundLight-selfcheck.mjs",
+            "tools/ship/pageOpen-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "three gates: the ground past the loaded chunks against the ground the world really builds; a flat floor in the sun and the shadow of a pillar on it, read back as pixels from a headless browser; and the check that opens the pages before a release, on a small tree of pages broken in the ways a page can be. Each run alone on the merged tree, exit 0, and swept as its header logs.",
+    }),
     since675: Object.freeze({
         at: "LPLC2's sudden-change term, 2026-12-23", swept: 1, green: 1, red: 0,
         added: Object.freeze([

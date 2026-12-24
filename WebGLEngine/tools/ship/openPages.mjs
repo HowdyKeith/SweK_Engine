@@ -40,7 +40,7 @@ else if (!cli.flags.has("--all")) {
 const { chromium, from } = resolvePlaywright(createRequire(import.meta.url)), skip = browserSkipReason(chromium, from, HEADLESS_SHELL);
 if (skip) notRun(skip);
 let bridge; try { bridge = await startBridge(ENG); } catch (e) { notRun(e.message); }
-const end = async (code) => { await bridge.stop(); process.exit(code); };
+const end = async (code) => { try { await bridge.stop(); } catch (e) { if (!code) notRun(e.message); say(e.message); } process.exit(code); };
 for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { say("NOT RUN to the end: stopped by " + sig); end(3); });
 
 const files = new Set(); for (const p of [...open, ...left]) if (fs.existsSync(path.join(ENG, p.file))) for (const f of pageFiles(p.file, ENG)) files.add(f);

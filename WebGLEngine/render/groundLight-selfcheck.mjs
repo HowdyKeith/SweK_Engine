@@ -11,6 +11,9 @@
 // about the pillar, which must still cast its shadow and still have its outline: switching either of them off would light the floor as well.
 //
 // NOT HERE: a real graphics card (software drawing), and how the shadows look at every hour over real hills (pictures were taken of the real page).
+//
+// SABOTAGES (2026-12-24, 11, one change each in a copy of the tree merged with v4952; every one red by a row that names what broke): the shadow map and the cascades filtered as they were, each going down and going up; the cascades'
+//   depth back to front, as it was; the outline as it was, gone everywhere, or measured by a pixel's own row only; no shadow of the pillar in the map or in the cascades; the slack between the floor and its own shadow turned round.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

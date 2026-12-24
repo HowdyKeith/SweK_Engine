@@ -623,6 +623,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/drawSurveyCmd.mjs",
         "tools/ship/spriteStackT-selfcheck.mjs",
         "tools/ship/spriteStackTRun-selfcheck.mjs",
+        // 2026-12-23: the gate of the Spark install holds the one three addon that Spark imports (vendor/three/jsm/postprocessing/Pass.js) to being there.
+        "tools/ship/terrainBuild-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a

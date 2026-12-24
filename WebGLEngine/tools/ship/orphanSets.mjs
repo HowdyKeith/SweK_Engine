@@ -1008,6 +1008,9 @@ export const RECORDED = Object.freeze({
         "tools/ship/vpxLoopY.mjs",
         "tools/ship/vpxLoopZ.mjs",
         "vendor/hyparquet/src/node.js",
+        // 2026-12-23 -- vendored for vendor/spark, which ai-bridge/ensureSpark.js installs on demand and no commit holds: Spark imports it from "three/addons/", so no file of the tree does, and splat_viewer.html
+        // could not start without it. ensureSpark.js names it (ADDONS), ensureThree.js puts it back, and terrainBuild-selfcheck and gltfKtx2-selfcheck hold it.
+        "vendor/three/jsm/postprocessing/Pass.js",
         // 2026-12-22 -- ARRIVED over the bomber line's rounds since the v4951 ship took this line (verify runs this gate at a ship; the checks run between rounds left it out): twelve round commands, looked at one by one before they were recorded. Each is run as the
         // command its registration names (docs/BOMBER-*.md), has flown its round once with its record committed and its RESULT written, refuses to fly again, and exports its rules for its own gate, the one file that
         // imports it. Eleven are held by a later tool's header saying which fight it builds on, a mention and not a wire. The twelfth, tools/ship/bomberKeepApart.mjs, is named by NOTHING: the census matches a bare file
@@ -1114,6 +1117,7 @@ export const RECORDED = Object.freeze({
         // v4895 -- VENDORED ORIGINALS KEPT UNLOADED ON PURPOSE: pinned byte-for-byte (vendor/snowflow, vendor/web-ocean) and READ by their gates for their rules and numbers; the engine runs the
         // adaptations in render/ and world/ocean/, never these. Not orphans to wire or delete -- deleting them loses the provenance the pins prove -- so they are recorded, with this reason.
         "vendor/web-ocean/js/main.js",
+        "vendor/three/jsm/postprocessing/Pass.js",   // 2026-12-23: as above, in proseRescued
         // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: ccr-6c3eeb7c's peer-runner probe that proves a GPU class at claim time; tools/ship/peerJobsCmd.mjs spawns it BY PATH in its own process with a time limit (so a driver crash takes the probe down, not the peer), which the import graph cannot see.
         "tools/ship/gpuProbe.mjs",
         // 2026-12-06 (v4939) -- ARRIVED through the publish merge of seven lines: exported-functions' evade pingaway command (brain/SUB_EVADE_PINGAWAY_WIP.md), the same shape.

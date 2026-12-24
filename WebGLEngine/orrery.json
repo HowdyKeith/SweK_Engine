@@ -2754,7 +2754,7 @@
    "name": "three",
    "arrived": "2026-08-19",
    "sha": "66db97c45b5286d98d1c018506effca552f05a23",
-   "bytes": 3379353,
+   "bytes": 3384054,
    "files": [
     {
      "path": "jsm/controls/OrbitControls.js",
@@ -2825,6 +2825,10 @@
      "bytes": 4290
     },
     {
+     "path": "jsm/postprocessing/Pass.js",
+     "bytes": 4218
+    },
+    {
      "path": "jsm/utils/BufferGeometryUtils.js",
      "bytes": 37712
     },
@@ -2842,7 +2846,7 @@
     },
     {
      "path": "PROVENANCE.txt",
-     "bytes": 15888
+     "bytes": 16371
     },
     {
      "path": "three.core.js",
