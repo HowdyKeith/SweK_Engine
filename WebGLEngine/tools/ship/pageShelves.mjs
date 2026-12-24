@@ -34,7 +34,7 @@ const TYPED = {
     home: "ball-alerts board cams cloudedge control govee hub macrodroid panels phone push2run shield-apps shield-display spacedesk xbox",
     share: "android-peer clients connect fabric hosting ios-peer join netcheck spectator steamdeck-peer",
     work: "camoufox composer doc excel grammar huly maigret markdown-tools outlook-rules scrape scrapling social trader trading tradingfloor webwright kaggle-config",
-    engine: "arch-diagram benchmark bridge codemap credits debug devtools doctor graph_viewer health index lineage login odometer orbs panel-gauge play report runtimes server servicesdash showcase terminal universal-viewer verify wasm-bench wasm-demo wasm-sandbox writeup",
+    engine: "hardware-session arch-diagram benchmark bridge codemap credits debug devtools doctor graph_viewer health index lineage login odometer orbs panel-gauge play report runtimes server servicesdash showcase terminal universal-viewer verify wasm-bench wasm-demo wasm-sandbox writeup",
 };
 export const TYPED_SHELF = new Map(Object.entries(TYPED).flatMap(([id, names]) => names.split(" ").map((n) => [n + ".html", id])));
 const BY_DRAWER = new Map(SHELVES.flatMap((s) => s.drawers.map((d) => [d, s.id])));

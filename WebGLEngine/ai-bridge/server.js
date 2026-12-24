@@ -2021,6 +2021,7 @@ function _fireHookOnOk(event, p, pick, when) { return Promise.resolve(p).then(r 
 const workbookBridge = require("./workbookBridge.js");     // v1124 — assemble VBA folders into .xlsm/.xlsb workbooks
 const packagerBridge = require("./packagerBridge.js");     // v1125 — Gmail-safe copy of the whole engine
 const githubBridge = require("./githubBridge.js");         // v1126 — manage your GitHub repos + publish releases
+const githubRoutes = require("./routes/github.js");           // 2026-12-24 -- /github/*
 const sourceChainBridge = require("./sourceChainBridge.js"); // v3964 — clone -> verify -> STOP; publish is a second, gated press
 const rustdeskBridge = require("./rustdeskBridge.js");
 const tailremoteBridge = require("./tailremoteBridge.js");   // v4944 -- TailRemote noticed, never installed: /node/caps `tailremote`
@@ -16419,41 +16420,8 @@ ${text.replace(/'/g, "''")}
     if (req.method === "POST" && req.url === "/package/gmailsafe") { readJson(d => packagerBridge.makeGmailSafe(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
     if (req.method === "GET" && req.url === "/package/progress") { sendJson(packagerBridge.progress()); return; }
     if (req.method === "POST" && req.url === "/package/gmailsafe-from-zip") { readJson(d => packagerBridge.makeGmailSafeFromZip(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    // v1126 — GitHub manager (your repos: list, version alert, publish releases).
-    // v2528 -- which of these repos has a page you can actually click? Asks github.io, not the API: the API needs
-    // a token and reports what is CONFIGURED, which will say "enabled" while the site 404s from a failed build.
-    // A link that confidently points at a 404 is worse than no link. 10-minute cache; ?force=1 to re-probe.
-    if (req.method === "POST" && req.url.startsWith("/github/pages")) {
-        readJson((d) => {
-            const list = Array.isArray(d && d.repos) ? d.repos.slice(0, 40) : [];
-            const force = /[?&]force=1/.test(req.url);
-            githubBridge.pagesFor(list, force).then((r) => sendJson({ ok: true, pages: r }))
-                .catch((e) => sendJson({ ok: false, error: String((e && e.message) || e) }));
-        });
-        return;
-    }
-    if (req.method === "GET" && req.url === "/github/config") { sendJson(githubBridge.status()); return; }
-    if (req.method === "POST" && req.url === "/github/config") { readJson(d => sendJson(githubBridge.setConfig(d || {}))); return; }
-    // v2504 -- publish a whole folder as ONE commit, via the Git Data API. No git binary, no credential helper,
-    // no working directory: the token the panel already holds is the only credential. _isTrustedReq because this
-    // reads any path on the machine and writes it to the public internet, which is not something a remote viewer
-    // through the tunnel gets to ask for.
-    if (req.method === "POST" && req.url === "/github/folder/preview") {
-        if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only" }, 403); return; }
-        readJson(d => sendJson(githubBridge.previewFolder(d || {})));
-        return;
-    }
-    if (req.method === "POST" && req.url === "/github/folder/publish") {
-        if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only" }, 403); return; }
-        readJson(d => { githubBridge.publishFolder(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); });
-        return;
-    }
-    if (req.method === "GET" && req.url === "/github/repos") { githubBridge.listRepos().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/release") { const repo = new URLSearchParams(req.url.split("?")[1] || "").get("repo"); githubBridge.latestRelease(repo).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/versioncheck") { const repo = new URLSearchParams(req.url.split("?")[1] || "").get("repo"); githubBridge.versionCheck(repo).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    // v1977 — update notifications across all monitored repos (new-release detection vs a seen-tags store)
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/updates") { const force = new URLSearchParams(req.url.split("?")[1] || "").get("force") === "1"; githubBridge.updates(force).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "POST" && req.url === "/github/updates/seen") { readJson(d => githubBridge.markUpdatesSeen((d && d.repo) || null).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
+    // v1126 -- the GitHub manager. 2026-12-24 -- all 38 of its routes are in ai-bridge/routes/github.js: the first family taken out of this file, which is one request handler of 1 MB.
+    if (githubRoutes(req, res, { sendJson, readJson, githubBridge, _isTrustedReq })) return;
     // v1983 — headless render QA (tools/render-qa). Trusted/local-only: it spawns a browser + reads local
     // screenshots of this machine's pages, so keep it off the public tunnel.
     if (req.method === "GET" && req.url === "/render-qa/pages") { if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only" }, 403); return; } Promise.resolve(renderQaBridge.pages()).then((r) => sendJson(r)).catch((e) => sendJson({ ok: false, error: String(e && e.message || e) }, 500)); return; }
@@ -16575,19 +16543,6 @@ ${text.replace(/'/g, "''")}
             if (req.method === "POST" && pp === "/pairlane/config") { readJson(d => sendJson(PB().setConfig(d || {}))); return; }
         } catch (e) { sendJson({ ok: false, error: "pairlane bridge unavailable: " + String(e && e.message || e) }); return; }
     }
-    if (req.method === "POST" && req.url === "/github/release") { readJson(d => githubBridge.createRelease(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "POST" && req.url === "/github/upload") { readJson(d => githubBridge.uploadAsset(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "POST" && req.url === "/github/publish") { readJson(d => githubBridge.publishVersion(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "POST" && req.url === "/github/publish-engine") { readJson(d => githubBridge.publishEngineBuild(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    // v3941 -- the only route from "pushed to GitHub" to "running here". See cloneEngineSource: the release
-    // path cannot deliver a version the local tree does not already have.
-    // v4450 -- the ship ritual's step 7, reachable from the panel that cuts the release. The refresh needs the
-    // rig's token (which lives in ~/.voxelbridge/github.json, not in the environment), so it goes through the
-    // bridge rather than spawning tools/ship/refreshReleases.mjs; the check is offline and reads the same
-    // releaseLedger.mjs module the gate reads, so the panel and the gate cannot answer differently.
-    if (req.method === "POST" && req.url === "/github/ledger/refresh") { readJson(d => githubBridge.ledgerRefresh(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "GET" && req.url === "/github/ledger/check") { githubBridge.ledgerCheck().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "POST" && req.url === "/github/clone-source") { readJson(d => githubBridge.cloneEngineSource(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
     // v3964 -- clone -> verify -> STOP, with publish behind the verdict. Keith asked for one button to start the
     // chain; the chain deliberately does NOT reach the release. See sourceChainBridge.js for why the middle step
     // is the one that has to be looked at: a subtly broken tree boots fine and packages fine, and a release is
@@ -16923,8 +16878,6 @@ ${text.replace(/'/g, "''")}
         return;
     }
 
-    // v1640 — GitHub-as-peer: monitored repos shown in the Server-Mode peer panel with their latest version.
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/peers") { const force = new URLSearchParams(req.url.split("?")[1] || "").get("force") === "1"; githubBridge.peerRepos(force).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
 
     // --- RustDesk (self-hosted remote desktop) -----------------------------------------------------
     // v2980 -- CrossDesk sits BESIDE RustDesk. Both stay installed and configured; they cover different cases and
@@ -16975,10 +16928,6 @@ ${text.replace(/'/g, "''")}
     if (req.method === "POST" && req.url === "/rustdesk/machine/remove") { readJson(d => sendJson(rustdeskBridge.removeMachine((d || {}).id))); return; }
     if (req.method === "GET"  && req.url.split("?")[0] === "/rustdesk/uri") { _rustdeskAutoEnsure(); const id = new URLSearchParams(req.url.split("?")[1] || "").get("id"); sendJson(rustdeskBridge.uriFor(id)); return; }
     if (req.method === "POST" && req.url === "/rustdesk/connect") { _rustdeskAutoEnsure(); readJson(d => rustdeskBridge.connectHost((d || {}).id).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "GET" && req.url === "/github/peer-config") { sendJson(githubBridge.peerConfig()); return; }
-    if (req.method === "POST" && req.url === "/github/peer-config") { readJson(d => sendJson(githubBridge.setPeerConfig(d || {}))); return; }
-    if (req.method === "POST" && req.url === "/github/peer-add") { readJson(d => sendJson(githubBridge.addMonitorRepo((d || {}).repo))); return; }
-    if (req.method === "POST" && req.url === "/github/peer-remove") { readJson(d => sendJson(githubBridge.removeMonitorRepo((d || {}).repo))); return; }
     // v1130 — Windows Credential Manager (store/load the GitHub token + Gmail app password).
     if (req.method === "GET" && req.url === "/cred/status") { winCredBridge.status().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
     if (req.method === "POST" && req.url === "/cred/set") { readJson(d => winCredBridge.setSecret((d || {}).target, (d || {}).secret).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
@@ -16987,26 +16936,6 @@ ${text.replace(/'/g, "''")}
     if (req.method === "POST" && req.url === "/google/master-token") { readJson(d => googleHomeBridge.mintAndStore((d || {}).email, (d || {}).password, (d || {}).androidId).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
     if (req.method === "GET" && req.url === "/google/status") { googleHomeBridge.status().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
     if (req.method === "POST" && req.url === "/google/forget") { googleHomeBridge.forget().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    // v1128 — full repo management
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/preview") { const repo = new URLSearchParams(req.url.split("?")[1] || "").get("repo"); githubBridge.repoPreview(repo).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "GET" && req.url === "/github/whoami") { githubBridge.whoami().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "GET" && req.url === "/github/ratelimit") { githubBridge.rateLimit().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "POST" && req.url === "/github/repo/create") { readJson(d => githubBridge.createRepo(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "POST" && req.url === "/github/repo/update") { readJson(d => githubBridge.updateRepo(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "POST" && req.url === "/github/repo/delete") { readJson(d => githubBridge.deleteRepo(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/releases") { const q = new URLSearchParams(req.url.split("?")[1] || ""); githubBridge.listReleases({ repo: q.get("repo") }).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "POST" && req.url === "/github/release/delete") { readJson(d => githubBridge.deleteRelease(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/issues") { const q = new URLSearchParams(req.url.split("?")[1] || ""); githubBridge.listIssues({ repo: q.get("repo"), state: q.get("state") }).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "POST" && req.url === "/github/issue/create") { readJson(d => githubBridge.createIssue(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "POST" && req.url === "/github/issue/close") { readJson(d => githubBridge.closeIssue(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/commits") { const q = new URLSearchParams(req.url.split("?")[1] || ""); githubBridge.listCommits({ repo: q.get("repo"), branch: q.get("branch") }).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    // v4133 -- branches WITH their head-commit date and an inferred version, so the clone button can offer a
-    // choice instead of silently taking the default branch. See githubBridge.listSourceBranches on why the
-    // version is a GUESS here and authoritative only after the clone.
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/source-branches") { const q = new URLSearchParams(req.url.split("?")[1] || ""); githubBridge.listSourceBranches({ repo: q.get("repo"), limit: q.get("limit") }).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/branches") { const q = new URLSearchParams(req.url.split("?")[1] || ""); githubBridge.listBranches({ repo: q.get("repo") }).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "POST" && req.url === "/github/file/get") { readJson(d => githubBridge.getFile(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "POST" && req.url === "/github/file/put") { readJson(d => githubBridge.putFile(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
     // v2091 — flatten a PetFBI report email into the Lost Pet Board's report shape.
     // The Outlook "petfbi" rule (or a manual POST) sends raw email text; we return
     // the minimal report the Supabase board consumes: title, petType, sex (drives

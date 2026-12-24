@@ -1,4 +1,16 @@
-# SweK_Engine v3939 -- complete archive
+# SweK Engine
+
+A browser 3-D engine with games, flying and driving, seas and space, physics, small brains that learn, and avatars you can talk to; the Node program that serves it and
+connects it to your computer, your phones and your friends' machines; and the tools that test and publish it.
+
+## Start here
+1. Start it: `START_NODE_Engine.bat` on Windows, or `Start Mac SweK Engine.command` on a Mac (`_SETUP.bat` first, the first time on Windows).
+2. Open **http://localhost:8787/server.html**. Type in the box at the top to find any page, or press one of the shelves under it.
+3. Some good first pages: Avatar Town (`/avatar-town.html`), Make My Avatar (`/make-avatar.html`), the full list (`/page-index.html`).
+
+Use `localhost`, not the computer's network address, on the machine itself: browsers allow WebGPU, the microphone and the camera only there or over https.
+
+## What is in this repository
 
 The single source of truth: **WebGL engine + Node ai-bridge + listener + the Home
 Assistant integration + the ship/verify toolchain**, in one repository. The
@@ -6,9 +18,8 @@ versioned zip (`SweK_Engine_vNNNN.zip`) is cut from this tree; the zip always
 contains a single top-level folder named `SweK_Engine_vNNNN`, which is what the
 in-engine updater looks for.
 
-Current build: **v3939** (`WebGLEngine/main.js` `ENGINE_VERSION`). The brain
-carries its own `BRAIN_BUILD` in `WebGLEngine/brain/brain.js`. Never reuse a
-version number -- supersede forward.
+The current version is `ENGINE_VERSION` in `WebGLEngine/main.js` (and on the front page). It is not repeated here, because the copy that was here stood at v3939 for a
+thousand versions. The brain carries its own `BRAIN_BUILD` in `WebGLEngine/brain/brain.js`. Never reuse a version number -- supersede forward.
 
 ## System architecture (diagram)
 
@@ -21,7 +32,7 @@ Twitch/Discord, games). Open it directly in a browser, or from the tray
 
 ## Layout
 ```
-SweK_Engine_v3939/
+SweK_Engine_vNNNN/
 ├── WebGLEngine/      <- the engine. Bundles the Node bridge (ai-bridge/, :8787)
 │                        with haDiscovery.js wired in, the ha/ iframe-panel
 │                        installer, brain/ + brains/ (ai-brain, dashboard,
@@ -84,10 +95,6 @@ Energy Today, Grid Power, Battery Level). Wire it per `HomeAssistant/HA_MQTT_WIR
 to relative for ingress. The full engine stays intact in the repo; HA gets the trim.
 Tune the include/exclude lists to the minimum your panel needs.
 
-
-
-
-
 ## Architecture: two workbooks + Shared
 - **VBAEngine/** — the full OpenGL/D3D11 engine workbook (everything render-side).
 - **VBAVoxelEngine/** — the workbook wired to the WebGL/voxel engine.
@@ -97,152 +104,26 @@ Tune the include/exclude lists to the minimum your panel needs.
   duplicate `Public Declare`s / ambiguous-name errors), but shared utilities are
   duplicated into both at import time via Shared/.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+## Working on it
+From `WebGLEngine/`, with Node 22. Most tests need nothing else; the ones that open a page need Playwright and its Chromium:
+
+| To | Run |
+|---|---|
+| run the tests your changes can break | `node tools/ship/changed.mjs` |
+| see which tests those are, and why | `node tools/ship/changed.mjs --list` |
+| run one test | `node tools/ship/<name>-selfcheck.mjs` |
+| check everything before publishing | `node tools/ship/quickSweep.mjs`, then `node tools/ship/verify.mjs` |
+| list the open ideas | `node tools/ship/nextRounds.mjs` |
+
+What only a real graphics card can answer is one page: `/hardware-session.html`.
 
 ## Changelog
 
-The full round-by-round history — 286 entries, v566 to v3939 — is in
+The full round-by-round history, from v566 on, is in
 [docs/CHANGELOG.md](docs/CHANGELOG.md). It lived here until v3941 and was 99.1% of this
 file, which put the README past the size GitHub will render.
 
 
 ## Honest status
-Nothing here was compiled in the VBE, run against a live HA/Supervisor/MQTT broker,
-or rendered in a browser on my side. Verify in-app: the VBASync import + compile,
-the add-on build/start + ingress panel, the MQTT device under Settings → Devices &
-Services → MQTT, and the slim build loading. Bloom/tint/polish still render only on
-the D3D11 backend (see VBA_Engine_Checklist.md in the EngineCore bundle).
-
+Most of this is tested by programs without a graphics card, a microphone or a webcam, so a green test says the logic holds and not that it looks right on your machine.
+The Excel, Home Assistant and MQTT parts above were never run against a live one here: check the VBASync import, the add-on's build and panel, and the MQTT device yourself.

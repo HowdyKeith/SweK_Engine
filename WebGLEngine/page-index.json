@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 544,
+ "count": 545,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -1865,6 +1865,14 @@
    "d": "Every light, switch and valve in your Home Assistant.",
    "g": "smarthome",
    "s": "home",
+   "p": 0
+  },
+  {
+   "f": "hardware-session.html",
+   "t": "Hardware Session",
+   "d": "One sitting that shows everything never yet seen on a real graphics card, times each one, asks if it looks right, and saves the answers.",
+   "g": "avatars",
+   "s": "avatars",
    "p": 0
   },
   {
