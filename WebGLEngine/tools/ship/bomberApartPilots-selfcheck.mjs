@@ -43,6 +43,7 @@
 //   H39 the page's GPU Brain trained to fly on another file -> 1 red (the page row)
 //   A control copy with nothing broken stayed green. H13 went 0 RED THE FIRST TIME: on seed 15 every trainer that collided had fired nothing. Two practice fights where one had are flown now.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

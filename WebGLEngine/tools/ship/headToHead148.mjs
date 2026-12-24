@@ -2,6 +2,7 @@
 // is driven in a real browser: exact runs (the page is still the model) and then the live view timed end to end at each speed setting.
 // The command is headToHead148Cmd.mjs.
 import * as F from "../../brain/flywireData.mjs";
+import { HEADLESS_SHELL } from "./playwrightResolve.mjs";   // the browser this box has, not the one build this Playwright would download (v4952: Greener has another)
 import { serve, adapterIsHardware, RIG_H142, ROWS_V783 } from "./headToHead145.mjs";
 
 export const STEPS = 10000, SEEDS = Object.freeze([0, 1, 2, 3, 4]), SETTINGS = Object.freeze(["90", "900", "auto"]);
@@ -27,7 +28,7 @@ const LIVE = async ({ setting, warm, end, timeoutMs }) => {
 
 export async function drivePage({ chromium, launchArgs, engRoot, csvPath, pqPath, steps = STEPS, seeds = SEEDS, settings = SETTINGS, warm = WARM, end = END, drive = null,
                                    watch = [F.MN9.left, F.MN9.right], loadTimeoutMs = 600000, liveTimeoutMs = 900000 }) {
-    const srv = await serve(engRoot), b = await chromium.launch({ args: [...launchArgs] }), errors = [];
+    const srv = await serve(engRoot), b = await chromium.launch({ ...(HEADLESS_SHELL && { executablePath: HEADLESS_SHELL }), args: [...launchArgs] }), errors = [];
     try {
         const p = await b.newPage();
         p.on("pageerror", (e) => errors.push(String(e).split("\n")[0]));

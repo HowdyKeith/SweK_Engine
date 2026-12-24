@@ -9,6 +9,7 @@
 //   C5 the check against c.last.fire alone                     -> 1 red (the source row)
 // definitionGates went red on the first draft: `report` was exported and unnamed here; the readings row now holds report against reading.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

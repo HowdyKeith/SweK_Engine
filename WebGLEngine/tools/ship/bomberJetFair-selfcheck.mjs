@@ -18,6 +18,7 @@
 //   J4 the jets flown 240 s                            -> 1 red (seed 15)
 // J4 first went 0 red: every jet fight on seed 15 ends inside 240 s, so the length never showed. The seed-15 row now reads each arena's own.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

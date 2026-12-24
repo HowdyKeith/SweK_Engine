@@ -16,6 +16,7 @@
 // SABOTAGED 2026-12-22 (the fights shared by four threads; the output is the same word for word): P1 the refusal to fly twice commented out -> 1 red (the build row; 0 red while the tool was read with its comments);
 //   P2 one thread's fights dropped -> stops, naming the first fight not flown; P3 a thread that dies -> stops, naming it; P4 the check fights flown on seed 16 -> 1 red (seed 15).
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

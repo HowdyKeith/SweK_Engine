@@ -7,6 +7,7 @@
 //   P3 the low bar moved to -0.02 rad                           -> 1 red (the constants row; the planted lows sit beyond both bars)
 //   P4 reading 1's "twice" made "once"                          -> 1 red (the readings row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

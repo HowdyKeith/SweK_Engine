@@ -7,6 +7,7 @@
 //   Y3 reading 1 without "at least 4 fewer"                    -> 1 red (the readings row)
 //   Y4 the check's tolerance of one dropped to none           -> first 0 red: no plant sat exactly one off; one does now -> 1 red (the check row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

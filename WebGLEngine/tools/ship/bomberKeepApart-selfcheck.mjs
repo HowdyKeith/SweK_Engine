@@ -21,6 +21,7 @@
 //   pilot row's craft had no state of its own) | G5 the first trainer left off the rule -> 1 red | G6 the bomber on the rule too -> 1 red | X3 bomber.html's jets kept apart too -> 1 red (the page row; the page gate's
 //   one jet fight never brings two jets within 30 m, so it cannot see it).
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

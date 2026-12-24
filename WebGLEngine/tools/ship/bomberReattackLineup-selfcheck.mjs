@@ -8,6 +8,7 @@
 //   L4 "lined up" ignores the distance off the line         -> 1 red (lined up)
 //   L5 rounds in re-attacks summed over the first attack too -> 1 red (report)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";

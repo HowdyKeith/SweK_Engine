@@ -42,6 +42,7 @@
 //   L38 the page's trainers not kept apart             -> 1 red (the page row)
 //   A control copy with nothing broken stayed green. None went 0 red.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

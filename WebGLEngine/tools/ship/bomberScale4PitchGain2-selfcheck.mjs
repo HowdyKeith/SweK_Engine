@@ -7,6 +7,7 @@
 //   Q3 the arms flown from the direction round (astern)           -> 2 red (the first-run arena row, the source row)
 //   Q4 reading 1's bar of 6 rams lowered to 1                     -> 2 red (the readings row, the source row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

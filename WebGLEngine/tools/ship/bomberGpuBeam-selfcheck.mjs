@@ -20,6 +20,7 @@
 //   H16 rammed bombers counted as survivors            -> 1 red (the rammed row)
 // A planted-reading error was fixed before the sabotages: a world meant to fail reading 4 on its total alone also dropped one start by 18.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

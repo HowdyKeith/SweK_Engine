@@ -8,6 +8,7 @@
 //   P3 rounds after the leave counted from the start -> 2 red
 //   P4 reading 1's bar at 4, not 8                  -> 1 red
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";

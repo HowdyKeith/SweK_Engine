@@ -25,6 +25,7 @@
 // THE PAGE ROW READS THE HAND BOX AS IT IS SINCE 2026-12-23 (Keith: "Set middle there too"), on temporary copies of the page beside a control copy that stayed green: a trained hand not bringing green, middle whoever flies, the fruit fly
 //   trained to fight counted as one of the five, the jets counted too -> 1 red each (the page row). None went 0 red.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
