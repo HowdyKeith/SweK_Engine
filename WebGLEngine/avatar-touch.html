@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SweK &middot; High Five an Avatar</title>
+<meta name="demo:title" content="High Five an Avatar" />
+<meta name="demo:desc" content="Hold your palm or your fist up to a webcam and a rigged figure holds out its own. Push forward to touch, take it away to leave it hanging, or wave and it waves back." />
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js" } }
+</script>
+<style>
+  html,body { margin:0; height:100%; background:#0b0f16; overflow:hidden; color:#dbe6f5; font:14px system-ui,sans-serif; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; } #hands { pointer-events:none; }
+  #say { position:absolute; left:12px; right:12px; top:14px; text-align:center; font-size:16px; line-height:1.4; } #say.bad { color:#ffb4a8; }
+  #bar { position:absolute; left:0; right:0; bottom:0; padding:12px 14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#0f1622ee; border-top:1px solid #223149; }
+  #bar button { font:inherit; color:#e6eefa; background:#182336; border:1px solid #33465f; border-radius:7px; padding:6px 11px; cursor:pointer; } #bar button:disabled { opacity:.45; cursor:default; }
+  #bar span { color:#a9bbd2; } #count { margin-left:auto; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><canvas id="hands"></canvas>
+<div id="say" role="status">Loading&hellip;</div>
+<div id="bar">
+  <button id="cam" disabled>Use my camera</button><button id="demo" disabled title="A drawn hand shows what it does. No camera">Demo</button><button id="stop" disabled>Stop</button>
+  <span>or without a camera:</span><button id="five" disabled>High five</button><button id="bump" disabled>Fist bump</button><button id="wave" disabled>Wave</button>
+  <span id="count"></span>
+</div>
+<script type="module">
+// avatar-touch.html -- 2026-12-23. ui/handGreeting.mjs says what your hand is doing; this page is the figure that answers (vendor/emotes, Kevin Ngo, MIT).
+// The pack's paired clips were made for two figures. Here you are the other one: the figure plays its half up to the frame where the hands meet, and stays there
+// until yours arrives. It faces you, so your right hand is met by its left (the B half) and your left by its right (the A half).
+import * as THREE from "three";
+import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
+import { createGreeting, readHand, demoHands } from "/ui/handGreeting.mjs";
+import { computeHandMetrics } from "/face/MediaPipeHandTracker.js";
+
+const $ = (id) => document.getElementById(id), data = document.body.dataset, PAIR = { highfive: "HighFlyers", fistbump: "Shockwave" }, NAME = { highfive: "high five", fistbump: "fist bump" }, LEAD = 0.55;
+const say = (t, bad = false) => { $("say").textContent = t; $("say").classList.toggle("bad", bad); };
+const renderer = new THREE.WebGLRenderer({ canvas: $("c"), antialias: true }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
+renderer.outputColorSpace = THREE.SRGBColorSpace; scene.background = new THREE.Color(0x0b0f16); scene.add(new THREE.HemisphereLight(0xdfeaff, 0x2a2f3a, 2.2));
+{ const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(4, 5, 1); scene.add(sun); const floor = new THREE.Mesh(new THREE.CircleGeometry(2.4, 64), new THREE.MeshStandardMaterial({ color: 0x182130, roughness: 1 })); floor.rotation.x = -Math.PI / 2; scene.add(floor); }
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 48), new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0, side: THREE.DoubleSide, depthTest: false })); scene.add(ring);
+
+let root = null, mixer = null, rest = null, clips = {}, hit = {}, act = null, burst = 0, touches = 0;
+/** Plays a clip from a time; with `hold` it stops there and waits. */
+function play(name, from = 0, hold = null) {
+    const a = mixer.clipAction(clips[name]); a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.time = Math.max(0, from); a.paused = false; a.setEffectiveWeight(1).play();
+    const was = act ? act.a : rest; if (was !== a) was.crossFadeTo(a, 0.22, false); act = { a, name, hold, waited: 0 }; data.act = name + (hold === null ? "" : ":reach");
+}
+function clap(kind, hand) {
+    touches++; $("count").textContent = touches + (touches === 1 ? " touch" : " touches"); data.touches = touches; const b = root.getObjectByName(hand === "right" ? "hand_l" : "hand_r"); b.getWorldPosition(ring.position); ring.position.x += 0.12; burst = 1;
+    try { const ctx = clap.ctx ||= new AudioContext(), n = ctx.sampleRate * 0.12, buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (n * (kind === "fistbump" ? 0.1 : 0.16))); const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = buf; f.type = "lowpass"; f.frequency.value = kind === "fistbump" ? 420 : 3200; g.gain.value = 0.5; s.connect(f).connect(g).connect(ctx.destination); s.start(); } catch (e) {}
+}
+const reach = (kind, hand) => { const name = PAIR[kind] + (hand === "right" ? "B" : "A"); play(name, hit[PAIR[kind]] - LEAD, hit[PAIR[kind]]); act.kind = kind; act.hand = hand; };
+const touch = (kind, hand) => { if (!act || act.kind !== kind || act.hand !== hand) reach(kind, hand); act.go = true; };
+/** What the figure does about it. */
+function answer(e) {
+    if (e.type === "offer") { reach(e.kind, e.hand); say(e.kind === "highfive" ? "Now push your palm forward." : "Now push your fist forward."); }
+    if (e.type === "touch") { touch(e.kind, e.hand); say("A " + NAME[e.kind] + "!"); }
+    if (e.type === "gone" && act && act.kind) { play("LeftHangingA", hit.LeftHanging); say("You left it hanging."); }
+    if (e.type === "wave") { play("RoyalWave"); say("It waves back."); }
+}
+function step(dt) {
+    if (act) {
+        const { a } = act; if (act.hold !== null && a.time + dt >= act.hold) { if (act.go) { act.hold = null; clap(act.kind, act.hand); data.act = act.name + ":touched"; a.paused = false; } else { a.time = act.hold; a.paused = true; act.waited += dt; data.act = act.name + ":waiting"; } }
+        if (act.hold === null && a.time >= a.getClip().duration - 0.05) { rest.reset(); rest.paused = true; rest.setEffectiveWeight(1).play(); a.crossFadeTo(rest, 0.25, false); act = null; data.act = ""; }
+    }
+    mixer.update(dt);
+}
+
+// where the hands come from: a camera, or the demo's drawing
+let tracker = null, seen = [], fresh = false, demo = -1; const greet = createGreeting();
+const look = (landmarks, result, aspect) => { const m = landmarks && landmarks.length ? computeHandMetrics(landmarks, result) : null; seen = (landmarks || []).slice(0, 2).map((l, i) => ({ l, hand: readHand(l, m && m.hands[i], aspect), aspect })); fresh = true; };
+function stop() { if (tracker) { tracker.stop(); tracker = null; } demo = -1; seen = []; greet.reset(); data.feed = ""; $("stop").disabled = true; $("cam").disabled = $("demo").disabled = false; if (act && act.hold !== null && !act.go) { act.hold = null; act.a.paused = false; } }
+$("stop").onclick = () => { stop(); say("Stopped."); };
+$("cam").onclick = async () => {
+    stop(); $("cam").disabled = $("demo").disabled = true; $("stop").disabled = false; data.feed = "cam"; say("Starting: your browser asks for the camera, then MediaPipe loads (about 18 MB the first time)…"); let mine = null;
+    try { const { MediaPipeHandTracker } = await import("/face/MediaPipeHandTracker.js"); mine = tracker = new MediaPipeHandTracker({ previewSide: "left" }); await mine.start(); }
+    catch (e) { if (tracker !== mine) return; stop(); return say(e?.name === "NotAllowedError" ? "The camera was not allowed. You can allow it for this page in your browser and press again." : e?.name === "NotFoundError" ? "No camera was found." : !navigator.mediaDevices ? "This browser gives a camera only to a page on this computer or one opened over https." : "The camera could not be used: " + ((e && e.message) || e), true); }
+    if (tracker !== mine) return mine.stop();
+    say("Hold up a palm or a fist, or wave."); mine.onUpdate((m, result) => { if (tracker !== mine) return; const f = mine.frameSize(); if (f) look(result && result.landmarks, result, f.width / f.height); });
+};
+$("demo").onclick = () => { stop(); demo = 0; data.feed = "demo"; $("cam").disabled = $("demo").disabled = true; $("stop").disabled = false; say("A drawn hand shows what it does."); };
+for (const [id, kind] of [["five", "highfive"], ["bump", "fistbump"]]) $(id).onclick = () => { touch(kind, "right"); say("A " + NAME[kind] + "!"); }; $("wave").onclick = () => answer({ type: "wave" });
+
+const LINES = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [5, 9, 13, 17, 0], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]], g = $("hands").getContext("2d");
+function drawHands(w, h) {
+    const c = $("hands"), r = renderer.getPixelRatio(); if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); } g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.lineCap = g.lineJoin = "round";
+    for (const s of seen) { if (!s.l || !s.hand) continue; const W = h * s.aspect, at = (p) => [(1 - p.x - 0.5) * W + w / 2, p.y * h]; g.lineWidth = Math.max(5, s.hand.size * h * 0.16); g.strokeStyle = s.hand.shape === "other" ? "#7f93ad66" : "#ffd34d88"; for (const l of LINES) { g.beginPath(); l.forEach((i, k) => g[k ? "lineTo" : "moveTo"](...at(s.l[i]))); g.stroke(); } }
+}
+let last = 0;
+function tick(dt) {
+    if (demo >= 0) { demo += dt; const d = demoHands(demo); if (!d) { stop(); say("That was the demo. Use your camera to try it yourself."); } else look(d.map((x) => x.landmarks), { handedness: d.map((x) => [{ categoryName: x.id === "left" ? "Left" : "Right" }]) }, 4 / 3); }
+    if (data.feed) { tick.gap = (tick.gap || 0) + dt; if (fresh || tick.gap > 0.25) { for (const e of greet.update(fresh ? seen.map((s) => s.hand) : [], tick.gap)) answer(e); if (!fresh) seen = []; tick.gap = 0; fresh = false; } }
+    step(dt); burst = Math.max(0, burst - dt * 2.2); ring.scale.setScalar(0.05 + 0.3 * (1 - burst)); ring.material.opacity = burst; ring.lookAt(cam.position);
+}
+function frame(ms) {
+    requestAnimationFrame(frame); const dt = Math.min(0.05, (ms - last) / 1000 || 0); last = ms; if (document.hidden) return; const w = innerWidth, h = innerHeight, bar = $("bar").offsetHeight;
+    if (cam.userData.w !== w || cam.userData.h !== h) { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false); cam.userData.w = w; cam.userData.h = h; cam.aspect = w / h; }
+    cam.position.set(2.75 / Math.min(1, cam.aspect * 1.1), 1.55, 0); cam.lookAt(0, 1.4, 0); cam.setViewOffset(w, h, 0, bar / 2, w, h); cam.updateProjectionMatrix();
+    if (!tick.off) tick(dt); drawHands(w, h); renderer.render(scene, cam);
+}
+Promise.all([new GLTFLoader().loadAsync("/vendor/emotes/pack/Emotes.glb"), fetch("/vendor/emotes/pack/catalog.json").then((r) => { if (!r.ok) throw new Error("the list of moves: HTTP " + r.status); return r.json(); })]).then(([gltf, cat]) => {
+    root = gltf.scene; root.traverse((o) => { o.frustumCulled = false; }); scene.add(root); clips = Object.fromEntries(gltf.animations.map((c) => [c.name, c])); for (const e of cat.emotes) hit[e.id] = e.hit / cat.frameRate;
+    mixer = new THREE.AnimationMixer(root); rest = mixer.clipAction(gltf.animations[0].clone()); rest.play(); rest.paused = true; mixer.update(0); requestAnimationFrame(frame);
+    for (const id of ["cam", "demo", "five", "bump", "wave"]) $(id).disabled = false; say("Hold up a palm or a fist to your camera, or wave."); data.touch = "ready"; window.touchPage = { tick, answer, by: (on) => { tick.off = on; }, root, act: () => act };
+}).catch((e) => { data.touch = "failed"; say("The figure could not be loaded: " + ((e && e.message) || e), true); });
+</script>
+</body>
+</html>
