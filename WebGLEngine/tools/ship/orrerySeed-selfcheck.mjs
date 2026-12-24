@@ -22,6 +22,7 @@ import { planetSpec, bakeEquirect } from "../../world/procPlanet.js";
 import { noComments, codeOnly, prose } from "./sourceScan.mjs";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -279,6 +280,27 @@ const SHARED = "66db97c45b5286d98d1c018506effca552f05a23";
     ok(/focus\.sha/.test(pageS) && /focus\.seed/.test(pageS), "and it names the commit and the seed, so the claim is checkable from the screen");
     ok(/simply|hash|generated/i.test(prose(read("world/orrerySeed.mjs"))), "the seed module explains itself in prose");
     ok(/nine|9 /i.test(prose(read("world/orrerySeed.mjs"))), "including the nine-bodies-one-commit fact that shaped it");
+}
+
+// 10) 2026-12-24 -- THE FLEET'S RECORD ON THE SAME CLONE. orreryFleetScan.mjs --write asks git for each importer's last commit and wrote the cut's own where the history ends (409 of 530 rows, exit 0). The real command is run in a small repository, first cut
+//     off, then whole. SABOTAGED: the refusal taken out -> 1 red; refusing always -> 1 red.
+{
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "swek-fleet-")), full = path.join(tmp, "full"), cut = path.join(tmp, "cut");
+    const git = (dir, ...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@localhost", "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", ...a], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    const put = (rel, text) => { const f = path.join(full, "WebGLEngine", rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
+    try {
+        const seen = new Set(), take = (rel) => { if (seen.has(rel)) return; seen.add(rel); const t = fs.readFileSync(path.join(ENG, rel), "utf8"); put(rel, t);
+            for (const m of t.matchAll(/^import[^;]*?from\s+"(\.[^"]+)"/gm)) take(path.posix.join(path.posix.dirname(rel), m[1])); };
+        take("tools/ship/orreryFleetScan.mjs"); put("package.json", '{ "type": "module" }'); put("vendor/demo/demo.js", "export const d = 1;\n"); put("user.mjs", 'import { d } from "./vendor/demo/demo.js";\nexport const u = d;\n');
+        put("orrery.json", '{ "bodies": [{ "name": "demo", "files": [] }] }'); put("orrery-fleet.json", "{}\n");
+        git(full, "init", "-q"); git(full, "add", "-A"); git(full, "commit", "-q", "-m", "one"); const one = git(full, "rev-parse", "HEAD");
+        put("other.txt", "later\n"); git(full, "add", "-A"); git(full, "commit", "-q", "-m", "two"); git(tmp, "clone", "-q", "--depth", "1", "file://" + full.split(path.sep).join("/").replace(/^(?!\/)/, "/"), cut);
+        const record = path.join(cut, "WebGLEngine", "orrery-fleet.json"), write = () => {
+            try { return { status: 0, stdout: execFileSync(process.execPath, [path.join(cut, "WebGLEngine", "tools/ship/orreryFleetScan.mjs"), "--write"], { cwd: cut, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }), stderr: "" }; } catch (e) { return e; } };
+        const r = write(); ok(r.status === 1 && /NOT written/.test(r.stdout) && /git fetch --unshallow/.test(r.stdout) && fs.readFileSync(record, "utf8").trim() === "{}", "*** a clone whose history is cut off does NOT write the fleet record: exit 1, the file as it was, the remedy named ***   " + `exit ${r.status} ${r.stdout}${r.stderr}`.slice(0, 200));
+        git(cut, "fetch", "-q", "--unshallow"); const w = write(), sha = w.status === 0 ? JSON.parse(fs.readFileSync(record, "utf8")).bodies.demo?.[0]?.sha : null;
+        ok(w.status === 0 && sha === one, "...and once the history is whole the same command writes it, the importer with the commit that last touched it and not the newest one   " + `exit ${w.status} ${sha} wanted ${one} ${w.stderr}`.slice(0, 220));
+    } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
 }
 
 console.log(`orrerySeed-selfcheck: ${pass} passed, ${fail} failed`);

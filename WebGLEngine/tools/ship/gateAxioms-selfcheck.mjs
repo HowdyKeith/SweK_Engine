@@ -116,7 +116,9 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
     // v4875 -- A BOUND CROSSED, AND THE ANSWER IS THE v4332 ONE: A NAMED REGISTER, NOT 20 -> 21. ai-bridge/subAquariumBridge-selfcheck.mjs is the twentieth gate to call fetch, but its fetch goes to ITS OWN server on
     // 127.0.0.1 (two real bridges on ephemeral loopback ports: a peer sends a sub to a peer), which is the one network use that is not "red on an aeroplane" -- an aeroplane has a loopback. It is named here, held to
     // that claim by the row below (it must serve itself on 127.0.0.1), and EXCLUDED from the count of gates that reach out; the bound on the others stays at 20. A second loopback gate adds itself here in its own commit.
-    const LOOPBACK_ONLY = Object.freeze(["ai-bridge/subAquariumBridge-selfcheck.mjs"]);
+    const LOOPBACK_ONLY = Object.freeze(["ai-bridge/subAquariumBridge-selfcheck.mjs",
+        // 2026-12-24: the page check of a release. It serves small pages of its own on 127.0.0.1 and asks the bridge it starts there; two of the calls are inside those pages.
+        "tools/ship/pageOpen-selfcheck.mjs"]);
     const reachOut = net.filter((f) => !LOOPBACK_ONLY.includes(f));
     ok("!! very few gates reach the NETWORK, which is what makes the suite runnable anywhere",
        reachOut.length < 20,
@@ -202,6 +204,9 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // UNNUMBERED (2026-12-23, Round Q): the fly avatar's page and switch in headless Chromium; it asks the page for a WebGL2 context, and it arrived on its line without registering here.
         "tools/ship/flyAvatarRun-selfcheck.mjs", "tools/ship/flyAvatarPaintProbe-selfcheck.mjs",
         "tools/ship/drawSurvey-selfcheck.mjs",
+        // UNNUMBERED (2026-12-23): the sun's shadow map, the three cascades and the outline over flat ground, drawn by the engine's own passes in headless Chromium and read back. That a shadow map answers a compare at all is
+        // decided by the driver (a LINEAR depth texture reads as 0 in WebGL2), which no arithmetic can stand in for; skips by name without a browser.
+        "render/groundLight-selfcheck.mjs",
     ]);
     const gpuNow = [...byGate.entries()].filter(([, h]) => h.includes("gpu")).map(([f]) => f).sort();
     const arrived = gpuNow.filter((g) => !GPU_GATES.includes(g));

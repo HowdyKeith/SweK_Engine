@@ -119,25 +119,6 @@ const ok = (c, m, d) => { if (c) pass++; else { fail++; console.error("  FAIL  "
     }
 }
 
-// 7) 2026-12-24 -- A LOSS THE GUARD ABOVE CANNOT SEE: every importer still there, each with the wrong commit. A shallow clone does that, and it is what a cloud session has. The real command is run in a small repository, first cut off, then whole.
-{
-    const { execFileSync, spawnSync } = await import("node:child_process"), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "swek-fleet-")), full = path.join(tmp, "full"), cut = path.join(tmp, "cut");
-    const git = (dir, ...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@localhost", "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", ...a], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-    const put = (rel, text) => { const f = path.join(full, "WebGLEngine", rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
-    try {
-        const seen = new Set(), take = (rel) => { if (seen.has(rel)) return; seen.add(rel); const t = fs.readFileSync(path.join(ROOT, rel), "utf8"); put(rel, t);
-            for (const m of t.matchAll(/^import[^;]*?from\s+"(\.[^"]+)"/gm)) take(path.posix.join(path.posix.dirname(rel), m[1])); };
-        take("tools/ship/orreryFleetScan.mjs"); put("package.json", '{ "type": "module" }'); put("vendor/demo/demo.js", "export const d = 1;\n"); put("user.mjs", 'import { d } from "./vendor/demo/demo.js";\nexport const u = d;\n');
-        put("orrery.json", '{ "bodies": [{ "name": "demo", "files": [] }] }'); put("orrery-fleet.json", "{}\n");
-        git(full, "init", "-q"); git(full, "add", "-A"); git(full, "commit", "-q", "-m", "one"); const one = git(full, "rev-parse", "HEAD");
-        put("other.txt", "later\n"); git(full, "add", "-A"); git(full, "commit", "-q", "-m", "two"); git(tmp, "clone", "-q", "--depth", "1", "file://" + full.split(path.sep).join("/").replace(/^(?!\/)/, "/"), cut);
-        const record = path.join(cut, "WebGLEngine", "orrery-fleet.json"), write = () => spawnSync(process.execPath, [path.join(cut, "WebGLEngine", "tools/ship/orreryFleetScan.mjs"), "--write"], { cwd: cut, encoding: "utf8" });
-        const r = write(); ok(r.status === 1 && /NOT written/.test(r.stdout) && /git fetch --unshallow/.test(r.stdout) && fs.readFileSync(record, "utf8").trim() === "{}", "*** a clone whose history is cut off does NOT write the fleet record: exit 1, the file as it was, the remedy named ***", `exit ${r.status} ${r.stdout}${r.stderr}`.slice(0, 200));
-        git(cut, "fetch", "-q", "--unshallow"); const w = write(), sha = w.status === 0 ? JSON.parse(fs.readFileSync(record, "utf8")).bodies.demo?.[0]?.sha : null;
-        ok(w.status === 0 && sha === one, "...and once the history is whole the same command writes it, the importer with the commit that last touched it and not the newest one", `exit ${w.status} ${sha} wanted ${one} ${w.stderr}`.slice(0, 220));
-    } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
-}
-
 console.log("\n*** v4476 -- THE SHAPE THIS GUARD COULD NOT SEE, AND THE BAKE THAT LOST DATA BECAUSE OF IT ***");
 {
     // The two bakes this file was written for hold ARRAYS OF OBJECTS with `name` or `path` fields, so an
