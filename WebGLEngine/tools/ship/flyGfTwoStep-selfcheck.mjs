@@ -111,8 +111,9 @@ ok("24.3's reports and its rules for the read are the note's", ...has([
     "- **B-EXCITE holding** says JO-B's drive onto the GF is mostly excitatory, with its direct synapses (21.11) at its core.",
     "- **SONG-INHIB holding** says the song's two subgroups drive the left GF's inhibitory inputs at least a quarter as strongly as they drive the GF directly. 12b's SAFE row is then to be read with it: the inhibition 22.3 names as a candidate is in the wiring, at that size. The report says how much of it 12a's circuit holds.",
     "- **OUTSIDE holding** says most of JO-A's two-step route lies outside 12a's circuit, and so outside 12b's model.", "- There is no verdict and no claim."]));
-const fc = [...s24.matchAll(/^\| (FETCH|TWO-A|A-INHIB|B-EXCITE|SONG-INHIB|OUTSIDE) \| (\d+)% \|/gm)].map((m) => [m[1], Number(m[2]) / 100]);
-ok("24.4's forecasts table, parsed: the six forecasts, in order, are TWO's", eq(fc, Object.entries(FORECASTS)) && s24.includes("**The Brier score:** over FETCH and the five rows (6 terms). If FETCH misses, nothing is read, and the score is FETCH's alone."),
+const at244 = s24.indexOf("\n### 24.4 "), s244 = at244 < 0 ? "" : s24.slice(at244, s24.indexOf("\n### 24.5 ", at244) < 0 ? s24.length : s24.indexOf("\n### 24.5 ", at244));   // 24.4 alone: 24.8's results table has the same form
+const fc = [...s244.matchAll(/^\| (FETCH|TWO-A|A-INHIB|B-EXCITE|SONG-INHIB|OUTSIDE) \| (\d+)% \|/gm)].map((m) => [m[1], Number(m[2]) / 100]);
+ok("24.4's forecasts table, parsed: the six forecasts, in order, are TWO's", eq(fc, Object.entries(FORECASTS)) && s244.includes("**The Brier score:** over FETCH and the five rows (6 terms). If FETCH misses, nothing is read, and the score is FETCH's alone."),
     JSON.stringify(fc));
 ok("24.5's files and the read's command are the note's", ...has([
     "  - `tools/maleCnsGfTwoStepExtract.py`: the extract (24.2);", "  - `brain/flyGfTwoStep.mjs`: the measures, the rows, the readings, the Brier score and FETCH;",

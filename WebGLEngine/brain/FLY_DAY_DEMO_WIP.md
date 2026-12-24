@@ -5621,3 +5621,85 @@ That made the gate 97 checks. It ran in about 15 seconds.
 **The note's gates** become 17 with this one (99 checks).
 
 **Not checked by the build:** the extract on the real tables (that is the fetch), and how long it takes on 25 million rows.
+
+### 24.8 The registered read: JO-A reaches the GF in two steps, mostly through inhibitory cells, all outside 12a's circuit; on the left GF the song's inhibition stays under a fifth of its direct drive
+
+**Said first:** before the read, these were seen:
+- the fetch's printed lines: the three tables' hashes, and the extract's line twice (2 Giant Fibers, 1455 rows onto them from 1261 inputs, 0 not in the annotations, of 25,568,639 rows read twice);
+- the record's versions, hashes and times, and the file's bytes and sha256 (PROVENANCE.md).
+
+Nothing else of the file was seen. 24.7's choices were all made before the fetch. Between the build and the read, Clemens et al. 2015 and Coen and Murthy 2016 were read on PMC for stage 13. Neither bears on these rows.
+
+**Done, in order:**
+1. The build was committed (cc1f5f4a5), with the 17 note gates green.
+2. The fetch ran once, with nothing else running: 17.5 s, with two extracts of 3.454 s and 3.552 s, the same but for `fetchedAt`. The 1-minute load was 0.43 before it and 0.59 after.
+   - The file is `vendor/male-cns/gf-two-step.json` (262,357 bytes, sha256 fd1e6813…).
+   - The file, its record and the PROVENANCE.md entry were committed unread (87efb2d2f), with the seven gates that read PROVENANCE.md green.
+3. The read ran once: `node tools/flyDayStage12aTwoAgg.mjs vendor/male-cns/gf-two-step.json brain/flyDay-stage12a-two.fetch.json`, the reader of cc1f5f4a5 (150 ms).
+4. **One gate was fixed after the read.** The note's gates then ran on this section, and flyGfTwoStep's missed one check. It parsed 24.4's forecasts table from the whole of section 24, and this section's results table has the same form, so it found each forecast twice.
+   - The gate now parses 24.4 alone, and it passed 99 of 99.
+   - The six mutants that change a forecast were red against it again (`--only 15,16,17,18,19,20`, in a fresh copy of the engine).
+   - Nothing the reader prints depends on the gate.
+
+**FETCH HOLDS:** all 18 checks held. Among them:
+- the 28 rows onto a GF from JO cells are `jo-outputs.json`'s, and the 48 from 12a's circuit cells are the circuit's;
+- the 454 input types and the 311 LC cells agree with `giant-fiber-input-signs.json`;
+- 353 inputs take input from JO cells.
+
+| row | forecast | result |
+|---|---|---|
+| FETCH | 93% | **HOLDS** |
+| TWO-A | 85% | **CAME.** JO-A's D2 onto the GF is 197.731 (E2 28.248, I2 169.475, O2 0.009), against its D1 of 3: 65.910 times (bound 10) |
+| A-INHIB | 70% | **CAME.** JO-A's I2 is 169.475, against its E2 of 28.248 |
+| B-EXCITE | 95% | **CAME.** JO-B's D1 695 + E2 105.610 = 800.610, against its I2 of 33.835 (O2 0.463) |
+| SONG-INHIB | 25% | **DID NOT COME.** Onto the left GF (10010), JO-A's and JO-B's I2 is 117.358 (JO-A 93.448, JO-B 23.910), against their D1 of 668 (JO-A 2, JO-B 666): 0.176 of it (bound 0.25). None of that I2 runs through 12a's circuit cells |
+| OUTSIDE | 95% | **CAME.** 197.704 of JO-A's D2 of 197.731 runs through cells not in 12a's circuit (100.0%), and 0.027 through the circuit's cells |
+
+**The forecasts' score:** Brier **0.0308 over 6 terms** (FETCH and the five rows), from the reader's line. By code: (0.07² + 0.15² + 0.30² + 0.05² + 0.25² + 0.05²) / 6 = 0.1849 / 6 (computed).
+- All six went as forecast. The five forecast above 50% held or came, and SONG-INHIB (25%) did not come.
+- A-INHIB's 70% gave 0.09 of the sum, and SONG-INHIB's 25% gave 0.0625.
+- Stage 12b's score was 0.0216, 12a′'s 0.1996, and 12a's second read's 0.2363.
+
+**Reported** (from the reader's lines; the counts and shares by code from them):
+- **The inputs:** 1,455 rows from 1,261 inputs, 36,735 synapses: 16,051 onto the right GF (10001) and 20,684 onto the left (10010). 1,233 of the inputs are not JO cells, so 28 are (computed).
+- **Each group's drive, by GF:**
+
+| group | onto | D1 | E2 | I2 | O2 | D2 |
+|---|---|---|---|---|---|---|
+| JO-A | the right GF (10001) | 1 | 3.840 | 76.027 | 0.003 | 79.870 |
+| JO-A | the left GF (10010) | 2 | 24.407 | 93.448 | 0.006 | 117.861 |
+| JO-B | the right GF | 29 | 11.762 | 9.925 | 0.000 | 21.686 |
+| JO-B | the left GF | 666 | 93.848 | 23.910 | 0.463 | 118.221 |
+| the other JO | the right GF | 0 | 60.485 | 69.475 | 0.001 | 129.960 |
+| the other JO | the left GF | 11 | 112.926 | 101.672 | 0.024 | 214.621 |
+
+- **JO-A's 20 largest intermediate types** are 14 GABA types and 6 acetylcholine types (counted by code from the line). The GABA types hold 163.380 of the 20's summed terms of 188.910 (by code). The largest:
+  - SAD109 (GABA, 1 cell), 60.990: 226 synapses from JO-A of its 1,334 input, and 179 and 181 onto the right and left GF;
+  - SAD096 (GABA, 1), 31.005; CB0307 (GABA, 2), 17.898; SAD107 (GABA, 2), 17.329; DNge130 (acetylcholine, 2), 15.880; SAD103 (GABA, 1), 10.993.
+- **JO-B's 20 largest** are 11 GABA types and 9 acetylcholine types (by code). The GABA types hold 25.482 of the 20's 126.787 (by code). The largest:
+  - SAD064 (acetylcholine, 6 cells), 61.280: 560 synapses from JO-B of its 11,439 input, and 548 and 667 onto the right and left GF;
+  - SAD053 (acetylcholine, 2), 9.742; CB2664 (acetylcholine, 3), 9.460; CB1280 (acetylcholine, 2), 9.393; SAD103 (GABA, 1), 7.764.
+- **By JO type:**
+  - JO-A2 carries most of JO-A's route (D2 112.917, I2 91.530), then JO-A1 (49.842, I2 48.756) and JO-A3 (29.299). JO-A-unclear has none.
+  - Most of JO-B's route is JO-B1_c (40.410), JO-B3 (38.843) and JO-B1_a (29.717).
+- **The GFs' inputs by transmitter:**
+  - the right GF: acetylcholine 63.0% of its synapses (373 cells), GABA 31.4% (263), glutamate 5.1% (45);
+  - the left GF: acetylcholine 64.6% (443), GABA 29.8% (251), glutamate 5.3% (51).
+- **Through 12a's circuit cells:** 0.027 of JO-A's D2, 1.061 of JO-B's (0.8%) and 1.041 of the other JO's (0.3%). Every circuit cell on these routes is predicted acetylcholine: SAD051_a, AMMC-A1, CB1542 and the GFs themselves.
+
+**What it says** (the inferences labelled):
+- **JO-A's way to the escape neuron is two steps, inhibitory, and outside 12b's model.** In this measure, JO-A reaches the GF 66 times more in two steps than in one. 85.7% of that (computed) runs through GABA or glutamate cells, and none of it through cells of 12a's circuit.
+- **So 12b's model left out an inhibition of the Giant Fiber that the wiring holds.** 12b drove JO-A and JO-B alike with the song. In the wiring, JO-A's share of the song would reach the GFs through inhibitory cells (an inference: the transmitters are predictions, and the measure is not a model).
+- **But on the left GF, the one the song set off in 12b, that inhibition is small beside the direct drive.** The song's two subgroups give it I2 117.358, against D1 668 and E2 118.255 (computed). In this measure, JO-B's 666 direct synapses outweigh the inhibition.
+  - As 24.6 says, the measure leaves out each cell's threshold and activity. An intermediate driven hard could count for more than its share of input. SAD109 has 226 synapses from JO-A and 360 onto the GFs (an inference).
+- **23.8's readings 1 and 2:** this read cannot tell them apart, as 24.3 said.
+- **For stage 13** (an inference, not a row): whether the song still sets off the GF with these cells in the model is a question for a model, not for this measure. Stage 13's registration takes it up.
+
+**NOT CHECKED (the read):** as 24.6 planned:
+- paths of three steps or more;
+- the transmitters as signs;
+- the measure as drive;
+- electrical synapses, and the weak synapses that the significant-only table drops;
+- what the intermediates do;
+- which of 23.8's readings is right;
+- the female's two-step paths.
