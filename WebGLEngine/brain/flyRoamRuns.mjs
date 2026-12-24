@@ -24,7 +24,7 @@ import { treeShade } from "../world/treeShade.mjs";
 import { shadeParts } from "../world/crownShade.mjs";
 import { shadeOf } from "../world/ballShadow.mjs";
 import { flowerParts, withFlowers } from "../world/gardenFlowers.mjs";
-import { NR } from "./rl/compassEnv.mjs";
+import { NR, wrap } from "./rl/compassEnv.mjs";
 
 const DEG = Math.PI / 180, from = (a, n) => Object.freeze(Array.from({ length: n }, (_, i) => a + i));
 /** Section 17.3's choices. */
@@ -98,10 +98,10 @@ export function createSight(kit, G, q = ROAM_RUNS) {
 }
 /** The four flies: TOLD its true heading; its eyes SHUT, so it counts its own turns; it reads the sky and KEEPS what it learned on its look-round; it LEARNS on, as it was trained to. */
 export const ARMS = Object.freeze(["TOLD", "SHUT", "KEEPS", "LEARNS"]);
-/** One life: { roamer, tick(k) } for job { seed, cover, wind, arm }. */
-export function startLife(kit, { seed, cover = null, wind, arm }) {
+/** One life: { G, roamer, compass, sight (createSight's, null when it sees nothing), tick(k) } for job { seed, cover, wind, arm }. facing: how far to its left it is turned when it begins, degrees; looks, steady: how it looks round (brain/flyRoam.mjs). */
+export function startLife(kit, { seed, cover = null, wind, arm, facing = 0, looks, steady }) {
     if (!ARMS.includes(arm)) throw new Error(`startLife: ${arm} -- ${ARMS.join(", ")}`); const sees = arm === "KEEPS" || arm === "LEARNS", G = gardenOf(kit.home, seed, { cover: sees ? cover : null, wind }), sight = sees ? createSight(kit, G) : null, none = new Float64Array(NR);
-    const roamer = L.createRoamer({ compass: kit.compass(), nose: kit.nose(), nk: kit.wiring.nk, seed, water: (x, y) => shoreAt(kit.home.eye[0] + x, kit.home.eye[2] - y), told: arm === "TOLD", learns: arm === "LEARNS" }); return { G, roamer, tick(k) { roamer.step(sight ? sight(roamer.S, k) : none, wind); return roamer.S; } };
+    const compass = kit.compass(), roamer = L.createRoamer({ compass, nose: kit.nose(), nk: kit.wiring.nk, seed, water: (x, y) => shoreAt(kit.home.eye[0] + x, kit.home.eye[2] - y), told: arm === "TOLD", learns: arm === "LEARNS", looks, steady }); roamer.S.th = wrap(facing * DEG); return { G, roamer, compass, sight, tick(k) { roamer.step(sight ? sight(roamer.S, k) : none, wind); return roamer.S; } };
 }
 const two = (x) => Math.round(100 * x) / 100;
 /** A whole life's line in the record: { ...job, visits [[tick, flower, bad, went in, off, searched]], homes, kept (the heading, minute by minute: the mean cosine of how far it has slipped since the look-round), given, put, far }. */

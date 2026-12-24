@@ -1625,3 +1625,6 @@ Lives of two minutes, wind 4 m/s, flowers a minute.
 ### 18.5 Between the registration and the run
 
 * *Corrected before any code* (18 as first pushed is 643052622): two statements in 18.2, about practice. The second look's drag was given as 24 to 75 degrees more; it is 30 to 75. Its map under full cloud was said to be off by 8 to 12 degrees "in most of the ways it walks"; it is so on two of them. Also 17.1's words about where the flowers stand. No run, forecast or rule has changed.
+* *The code* is `brain/flyRoamLooks.mjs`, two options of `brain/flyRoam.mjs`'s roamer (`looks`, `steady`; asked for neither it is section 17's fly) and `--round 18` of `tools/ship/flyRoamRun.mjs`. On practice gardens 21 and 29 it gives the lives and the leans that 18.2's scripts gave.
+* *The gate* (`tools/ship/flyRoamLooks-selfcheck.mjs`): 34 checks. Of 42 faults put in one at a time all 42 are noticed; the log is at its foot. It found one of its own accord: the reading of where a compass settles took only half of the sky's pull, as first written. M1 and M2 would have been read with it. Section 17's gate still passes, its three runs of the record among them.
+* No registered garden has been flown or looked at. Nothing in 18.3 or 18.4 has changed.

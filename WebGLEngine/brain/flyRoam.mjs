@@ -74,25 +74,27 @@ export const roamPose = (home, S) => V.makePose({ eye: [home.eye[0] + S.x, home.
  * for home), turned (the turn it just made itself), places (where it thinks the flowers and, last, home are), visits [{ k, flower, bad, go, us, off (how far out its reckoning was, cm), sought (it had to search), drive }], homes (how far from home it was each time it thought it was there),
  * given (searches given up), put (times it was put back at home), day.
  * water(x, y): how far inside the pond a place is, cm, below 0 on land; null for no pond. told: it knows its true heading (a yardstick). learns: its compass goes on learning after the look-round, as it was trained to; else it keeps what it learned then.
+ * looks: how often it looks round before it sets off; each look-round wipes what the one before taught, and keeps the heading. steady: while it looks round it learns the sky, but the sky does not move its compass, only its own turns do (section 18).
  */
-export function createRoamer({ compass, nose = null, nk = 0, seed = 1, water = null, told = false, learns = false, q = ROAM }) {
-    if (!compass || typeof compass.act !== "function") throw new Error("createRoamer: compass -- a trained compass (compassOf)"); if (nose && !(nk > 0)) throw new Error("createRoamer: nk -- how many Kenyon cells the nose has"); if (!Number.isInteger(seed)) throw new Error(`createRoamer: seed ${seed} -- a whole number`);
-    const r = pushes(7919 * seed + 13), gauss = () => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(TAU * r()), taught = compass.getParams(), kept = Float32Array.from(taught, (x, i) => (i === 0 ? 0 : x)), o = new Float64Array(NR + 2);
+export function createRoamer({ compass, nose = null, nk = 0, seed = 1, water = null, told = false, learns = false, looks = 1, steady = false, q = ROAM }) {
+    if (!compass || typeof compass.act !== "function") throw new Error("createRoamer: compass -- a trained compass (compassOf)"); if (nose && !(nk > 0)) throw new Error("createRoamer: nk -- how many Kenyon cells the nose has"); if (!Number.isInteger(seed)) throw new Error(`createRoamer: seed ${seed} -- a whole number`); if (!(Number.isInteger(looks) && looks > 0)) throw new Error(`createRoamer: looks ${looks} -- how often it looks round, once or more`);
+    const r = pushes(7919 * seed + 13), gauss = () => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(TAU * r()), taught = compass.getParams(), kept = Float32Array.from(taught, (x, i) => (i === 0 ? 0 : x)), held = Float32Array.from(taught, (x, i) => (i === 2 ? 0 : x)), o = new Float64Array(NR + 2);   // its three trained rates: how fast it learns, how fast it forgets, how hard what it sees pulls
     const S = { k: 0, x: 0, y: 0, up: 0, th: 0, h: [0, 0], phi: 0, mode: "look", target: null, turned: 0, places: null, visits: [], homes: [], given: 0, put: 0, day: 0 };
     let clock = 0, left = 0, since = 0, run = 0, wet = -Infinity, us = 0, missed = 0, last = null, leap = null, onWay = false, push = 0, pushed = 0, pushAt = q.pushEvery + Math.floor(r() * 40), odours = nose ? createOdours(seed, nk) : null; const armed = q.flowers.map(() => true);
     const spot = (i) => (i < 0 ? [0, 0] : q.flowers[i]), dist = (i) => Math.hypot(spot(i)[0] - S.x, spot(i)[1] - S.y), aim = (i) => wrap(Math.atan2(spot(i)[1] - S.y, spot(i)[0] - S.x) - S.th), near = (x, y) => (water ? water(x, y) > -q.dry : false), ashore = () => Math.atan2(water(S.x, S.y - 0.1) - water(S.x, S.y + 0.1), water(S.x - 0.1, S.y) - water(S.x + 0.1, S.y));
-    const go = (i) => { S.mode = "go"; S.target = i; }, wait = (mode, ticks) => { S.mode = mode; left = ticks; }, look = () => { S.mode = "look"; S.target = null; S.places = null; S.h = [0, 0]; clock = 0; compass.setParams(taught); };
+    const go = (i) => { S.mode = "go"; S.target = i; }, wait = (mode, ticks) => { S.mode = mode; left = ticks; }, look = () => { S.mode = "look"; S.target = null; S.places = null; S.h = [0, 0]; clock = 0; compass.setParams(steady ? held : taught); };
     // the other flower next, or home after every few
     const next = () => { if (last === null) go(r() < 0.5 ? 0 : 1); else go(S.target !== -1 && S.visits.length && S.visits.length % q.trip === 0 ? -1 : 1 - last); };
     // the day's trials are over: two new odours
     const tried = () => { if (odours && !odours.next()) { S.day++; odours = createOdours(seed + 100003 * S.day, nk); us = 0; } };
-    // the look-round is over: where the flowers and home are, by its own compass, and (unless `learns`) no more learning
-    const settled = () => { const a = wrap(S.phi - S.th), c = Math.cos(a), s = Math.sin(a); S.places = [...q.flowers, [0, 0]].map(([x, y]) => [S.h[0] + (x - S.x) * c - (y - S.y) * s, S.h[1] + (x - S.x) * s + (y - S.y) * c]); if (!learns) compass.setParams(kept); next(); };
+    // it has looked round: where the flowers and home are, by its own compass, and (unless `learns`) no more learning
+    const settled = () => { const a = wrap(S.phi - S.th), c = Math.cos(a), s = Math.sin(a); S.places = [...q.flowers, [0, 0]].map(([x, y]) => [S.h[0] + (x - S.x) * c - (y - S.y) * s, S.h[1] + (x - S.x) * s + (y - S.y) * c]); compass.setParams(learns ? taught : kept); next(); };
     // it smells a flower: from here on it knows by it where it is, and the mushroom body says whether to go in
     const smell = (i) => {
         const d = dist(i), b = S.phi + aim(i), at = [S.places[i][0] - d * Math.cos(b), S.places[i][1] - d * Math.sin(b)], v = { k: S.k, flower: i, bad: false, go: true, us: 0, off: Math.hypot(at[0] - S.h[0], at[1] - S.h[1]), sought: S.mode === "seek", drive: null }; S.h = at; armed[i] = false; missed = 0; last = i; S.visits.push(v); S.target = i;
         if (nose) { v.bad = odours.bad(i); v.drive = nose.act({ t: odours.t, x: odours.smell(i), us })[0]; v.go = v.drive > 0; us = 0; } if (v.go) S.mode = "land"; else { tried(); next(); }
     };
+    look();
     return {
         S,
         /** The looming cells of that side ("right", "left" or "both") made it jump: to the other side, else back, else wherever it stays dry. A fly on its way goes on to where it was going; one at a flower or at home goes on to the next, and loses the flower it was going in at. False when it is still in, or just out of, the last leap. */
@@ -101,7 +103,7 @@ export function createRoamer({ compass, nose = null, nk = 0, seed = 1, water = n
             leap = { way: ways.find((a) => !near(S.x + q.far * Math.cos(S.th + a), S.y + q.far * Math.sin(S.th + a))) ?? ways[0], i: 0 }; S.mode = "leap"; return true;
         },
         step(ring, wind = 0) {
-            let goal = S.phi, walks = false; if (S.mode === "look") { if (clock === q.look) settled(); else goal = wrap(Math.floor(clock / q.lookEvery) * q.lookTurn); }
+            let goal = S.phi, walks = false; if (S.mode === "look") { if (clock === looks * q.look) settled(); else { if (clock && clock % q.look === 0) compass.w.set(compass.w0); goal = wrap(Math.floor(clock / q.lookEvery) * q.lookTurn); } }
             if (S.mode === "go") { const p = S.places[S.target < 0 ? S.places.length - 1 : S.target], x = p[0] - S.h[0], y = p[1] - S.h[1]; if (Math.hypot(x, y) >= q.there) { goal = Math.atan2(y, x); walks = true; } else if (S.target < 0) { S.homes.push(Math.hypot(S.x, S.y)); wait("rest", q.rest); } else { S.mode = "seek"; run = 0; since = S.k; } }
             if (S.mode === "seek") {
                 run += q.step; const a = Math.sqrt((2 * TAU * (run + q.lead)) / q.gap), R = (q.gap * a) / TAU, p = S.places[S.target]; goal = Math.atan2(p[1] + R * Math.sin(a) - S.h[1], p[0] + R * Math.cos(a) - S.h[0]); walks = true;
