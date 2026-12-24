@@ -97,3 +97,22 @@ with the first list in hand. The five: `tvpipeBridge` (`__dirname`), `ntfsMounte
 (they skip those rows, as they do on one), and `winPathLint`'s gate, which runs the older shim in children, is left out of `--changed` and `--all` and printed as NOT PROBED.
 
 **Not covered.** The over-budget gates have not been read under this shim. The set was green on a Windows laptop already, so P6 looked where a bug was least likely.
+
+## 8. FIRST USE AT A SHIP (2026-12-24, v4952): 300 GATES, TWO REAL FAULTS, FIVE FALSE ALARMS, AND FOUR REDS THAT WERE NOT ABOUT WINDOWS
+
+`--probe --native --changed --workers 3` over the 301 gates the ten merged branches changed took 95 minutes.
+
+**Two real faults**, both in gates no Windows box had run: `flyDayDirection-selfcheck` and `flyEar-selfcheck` compare a command built with `path.join` with one typed with forward slashes. Both build it the same way now.
+
+**Five false alarms**, each read in its code:
+- `flyEar` and `flyJoOut`, one row each: a Python child prints the path it was given, and the shim hands children their paths in the real spelling. On Windows the two are one spelling.
+- `tvpipeBridge`: a CommonJS module's `__dirname` is not respelled and the gate's own folder is. On Windows the two are one spelling.
+- `peerJobs`: the runner's Linux branch calls `zip` with respelled relative names. Windows takes the `tar` branch.
+- `cardState`, rows 6 and 7: a stand-in shell script, which Windows skips by name.
+
+**Not about Windows.** Red both ways and mended: `colourReach` (one new file), `cardState` row 5 (thirteen commands of rounds H173 to H190 time the card and did not read its state), `copiedOutsideVendor` (two files with
+their notice in the header, in no register). `avatarVoice` was red once beside other gates and is green alone. The step earned these because it runs every changed gate, the ones over the 3 s line too.
+
+**Two not read at the 300 s limit**, then read alone with no limit: `plantedCoverage` SAME (476 s) and `flyDayRun` SAME (821 s under the shim).
+
+**One fault of the step.** Under the shim two gates wrote a file under a respelled name into the tree itself (`\tmp\vpxloopbb-run-...\pid`, `tmpcard-state-...asked`). `git status` after a probe shows them.

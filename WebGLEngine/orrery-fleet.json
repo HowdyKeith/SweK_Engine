@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "5f14329ca6c82308c3e81285d06b6a1710991a24",
+ "head": "b1c45d058cf8c93cebbe6d3f39a716e8ac98d7c1",
  "bodies": {
   "abyssal-garden": [
    {
@@ -145,7 +145,7 @@
    },
    {
     "path": "tools/ship/copiedOutsideVendor-selfcheck.mjs",
-    "bytes": 27817,
+    "bytes": 28330,
     "sha": "ea847e88b98722e0e75e9b5a95ecbfca6d764330"
    },
    {
@@ -967,7 +967,7 @@
    },
    {
     "path": "tools/ship/flyDayDirection-selfcheck.mjs",
-    "bytes": 49444,
+    "bytes": 49462,
     "sha": "faf6d82b38cdc834defc125b1148c1b3974b88d1"
    },
    {
@@ -992,7 +992,7 @@
    },
    {
     "path": "tools/ship/flyEar-selfcheck.mjs",
-    "bytes": 77981,
+    "bytes": 78008,
     "sha": "c195cec28f0f0ae3d639a1057a1547255eff0b7a"
    },
    {
@@ -1013,7 +1013,7 @@
    {
     "path": "tools/ship/flyJoOut-selfcheck.mjs",
     "bytes": 72315,
-    "sha": "7c4a25e1b512d823bcc4be7a7b83d4e032e47fa5"
+    "sha": "1f03624253de5f5286a7c77b6ce524c912a7f1d4"
    },
    {
     "path": "tools/ship/flyMushroom-selfcheck.mjs",

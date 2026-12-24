@@ -11,6 +11,7 @@ import { adapterIsHardware } from "./headToHead139.mjs";
 import { makeNedoResident } from "../../physics/learned/nedoResident.mjs";
 import { makeNedoGpuTiled } from "../../physics/learned/nedoWgslTiled.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2), SMOKE = args.includes("--allow-software");
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && SMOKE ? args[i + 1] : d; };
@@ -33,14 +34,14 @@ async function read() {
     if (!SMOKE && (!stampable || !clock)) { write({ round: "H189", adapter: name, notRun: stampable ? "nvidia-smi does not answer, and every part but one reads the clock" : "the adapter offers no timestamp-query, and every part reads the pass" }); return exitCleanly(0); }
     const dir = path.join(ENG, "physics/learned/nedo"), manifest = JSON.parse(fs.readFileSync(path.join(dir, "nedo-2026-12-08.manifest.json"), "utf8"));
     const o = { manifest, bytes: new Uint8Array(fs.readFileSync(path.join(dir, "nedo-2026-12-08.f32.bin"))), BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage };
-    const T = makeNedoGpuTiled(dev, o), t0 = Date.now(), say = (m) => console.log(`[h189] ${((Date.now() - t0) / 1000).toFixed(0)} s: ${m}`);
+    const T = makeNedoGpuTiled(dev, o), card = await startCard(), t0 = Date.now(), say = (m) => console.log(`[h189] ${((Date.now() - t0) / 1000).toFixed(0)} s: ${m}`);
     const parts = { stampable, networks: { tiled: (i, p, g) => T.forward(i, p, g) }, residents: { new: makeNedoResident(dev, { ...o, network: "tiled", edgeForm: "cross" }), old: null } };
     const io = { now: () => performance.now(), sleep: (ms) => new Promise((f) => setTimeout(f, ms)), read: more ? () => ask(H.READ_MORE, H.parseMore) : () => ask(READ_ARGS, parseRead) };
     const r = { round: "H189", adapter: name, smoke: SMOKE, clock: !!clock, reasons: !!more, cells: {} }, only = opt("--only", null), seconds = opt("--seconds", null);
     const how = SMOKE ? { settle: Number(opt("--settle", 0)), pairs: Number(opt("--pairs", 1)), seconds: seconds === null ? null : Number(seconds), sameAt: 2 } : {};
     say(`clock ${clock ? JSON.stringify(clock) : "not readable"}`);
     for (const [i, c] of H.CELLS.entries()) if (!only || only.split(",").includes(c.key)) r.cells[c.key] = await H.runCell(i, parts, io, { ...how, say });
-    r.seconds = (Date.now() - t0) / 1000; if (!SMOKE) { r.checks = H.checks(r); r.tally = H.tally(r); r.parts = H.partsOf(r); r.verdict = H.verdictOf(r); } write(r); exitCleanly(0);
+    r.seconds = (Date.now() - t0) / 1000; r.card = await card.end(); console.log(r.card.line); if (!SMOKE) { r.checks = H.checks(r); r.tally = H.tally(r); r.parts = H.partsOf(r); r.verdict = H.verdictOf(r); } write(r); exitCleanly(0);
 }
 if (args[0] === "read") await read();
 else { console.log("usage: node tools/ship/headToHead189Cmd.mjs read [--allow-software [--seconds N] [--settle N] [--pairs N] [--only \"HANG 5\"]]"); process.exit(2); }
