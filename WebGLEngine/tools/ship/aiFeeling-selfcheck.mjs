@@ -13,6 +13,9 @@
 // AND FOR THE OTHER FOUR AVATARS, the same day, each red: G1 a feeling never let go; G3 the head not handed the signal; G4 the
 // robot answering its own error (it recurses); G5 the robot not asked to move; G6 the presence orb ignoring the relay; G7 the
 // presence drive running over a state somebody else set; G8 random moves painting over the AI's feeling; G9 the Ultron colour stuck.
+// AND FOR A SMALL MODEL ON THIS COMPUTER (Dory), 2026-12-24, each red: H1 a feeling as the tag's key not taken; H2 a feeling alone in brackets not taken; H3 the full stop behind a tag left;
+// H4 only a tag at the very start taken; H5 a listed word inside a sentence taken; H6 the last feeling winning; H7 the last move winning; H8 no space where a tag stood; H9 Dory not offered;
+// H10 its error shown with the code in front; H11 no example in the prompt. H7 and H11 went unnoticed at first, and each has a row now.
 // NOT CHECKED: that the colour handed to the orb's renderer is the one the page reports; it was looked at, not gated.
 "use strict";
 import fs from "node:fs";
@@ -40,6 +43,13 @@ ok("!! the tag is read and taken off, however a model dresses it", [["[feeling: 
     .every(([s, f, t]) => J(R(s)) === J([f, t])));
 ok("!! no feeling is guessed: no tag, or a word not on the list, is null, and an unknown tag is still not shown to the reader", J(R("I am so angry!")) === J([null, "I am so angry!"]) && J(R("[feeling: furious] No.")) === J([null, "No."]) && J(R("[feeling: __proto__] x")) === J([null, "x"]) && J(R(null)) === J([null, ""]));
 ok("a tag later in the text, or another bracket at the front, is left alone", J(R("See [feeling: warm] here")) === J([null, "See [feeling: warm] here"]) && J(R("[1] First")) === J([null, "[1] First"]));
+// What NVIDIA's Dory 2.0 4B wrote on 2026-12-23, asked through this prompt on this machine: each kind of tag once, the sentences shortened.
+const D = [["[neutral] WebGL is a JavaScript API.", "neutral", "WebGL is a JavaScript API."], ["[neutral: neutral] I cannot say for sure.", "neutral", "I cannot say for sure."], ["[calm: calm] I don't have any secrets.", "calm", "I don't have any secrets."], ["[feeling: calm]. Why did the robot cross the road?", "calm", "Why did the robot cross the road?"],
+    ["[feeling: curious] What are your goals? [feeling: calm] Do you have a project in mind?", "curious", "What are your goals? Do you have a project in mind?"], ["[curious] What are you working on? [neutral] I need to know your goal. [warm] Let's talk about it.", "curious", "What are you working on? I need to know your goal. Let's talk about it."], ["I can't say. [feeling: unsure]", "unsure", "I can't say."]];
+ok("!! *** a small local model's tags are read too: a word for the key, no key, a full stop behind it, one before every sentence, one at the end; the first feeling and the first move count, and none is left to be read aloud ***", D.every(([s, f, t]) => J(R(s)) === J([f, t])) && A.readReply("[feeling: calm]. [move: nod]. Don't panic. [move: wave]").move === "nod", J(D.map(([s]) => R(s)).filter((r, i) => J(r) !== J(D[i].slice(1)))));
+const EX = /For example: "([^"]+)"/.exec(A.SYSTEM);
+ok("the prompt shows one whole reply, and it is one this reader takes: a small model copies what it is shown", !!EX && J(R(EX[1])) === J(["warm", "Welcome back."]));
+ok("...a listed word in brackets inside a sentence is part of the sentence, and what stood between two lines still does", J(R("[feeling: delighted] I can [wave], [bow] and [cheer].")) === J(["delighted", "I can [wave], [bow] and [cheer]."]) && J(R("Press [jump] to jump.")) === J([null, "Press [jump] to jump."]) && J(R("One.\n[feeling: calm] Two.[warm] Three.")) === J(["calm", "One.\nTwo. Three."]));
 ok("!! only known words pass the signal, and nothing else rides along", J(A.cleanSignal({ activity: "thinking", feeling: "x", text: "secret" })) === J({ activity: "thinking", feeling: null, move: null }) && A.cleanSignal({ activity: "speaking" }) === null && A.cleanSignal({ feeling: "constructor" }) === null && A.cleanSignal(null) === null);
 
 // 2. the ask
@@ -51,7 +61,7 @@ const ask = async (reply, opts = {}) => { const sent = [], ev = [];
     ok("!! a question thinks, then shows the feeling the reply named; the text comes back clean; the provider gets the system prompt", J(g.r) === J({ ok: true, text: "What is it?", feeling: "curious", move: null }) && J(g.ev) === J(["swek:ai:thinking/null", "swek:ai:idle/curious"]) &&
         g.sent[0][0] === "/ai/chat" && g.sent[0][1].provider === "claude" && g.sent[0][1].prompt === "hello" && g.sent[0][1].system === A.SYSTEM && !("model" in g.sent[0][1]), J(g.ev));
     const err = J(["swek:ai:thinking/null", "swek:ai:idle/null", "swek:move:error"]);
-    ok("!! a failure stops the thinking and is the error move; a missing key says which variable to set, by the name ai-bridge/aiCreds.js reads; a dead bridge and an empty reply are failures too", [k, n, e].every((x) => x.r.ok === false && J(x.ev) === err) && /ANTHROPIC_API_KEY/.test(k.r.error) && ["gemini", "claude", "openai", "grok"].every((p) => { const v = /[A-Z]+_API_KEY/.exec(A.explain("no_key_for_" + p, p)); return v && fs.readFileSync(path.join(ENG, "ai-bridge/aiCreds.js"), "utf8").includes(`${p}:`) && new RegExp(`${p}:\\s+"${v[0]}"`).test(fs.readFileSync(path.join(ENG, "ai-bridge/aiCreds.js"), "utf8")); }) && /did not answer/.test(n.r.error), k.r.error);
+    ok("!! a failure stops the thinking and is the error move; a missing key says which variable to set, by the name ai-bridge/aiCreds.js reads; a dead bridge and an empty reply are failures too", [k, n, e].every((x) => x.r.ok === false && J(x.ev) === err) && A.explain("dory_unreachable: Dory is not running at X. Start it with Y.", "dory") === "Dory is not running at X. Start it with Y." && A.PROVIDERS.includes("dory") && /ANTHROPIC_API_KEY/.test(k.r.error) && ["gemini", "claude", "openai", "grok"].every((p) => { const v = /[A-Z]+_API_KEY/.exec(A.explain("no_key_for_" + p, p)); return v && fs.readFileSync(path.join(ENG, "ai-bridge/aiCreds.js"), "utf8").includes(`${p}:`) && new RegExp(`${p}:\\s+"${v[0]}"`).test(fs.readFileSync(path.join(ENG, "ai-bridge/aiCreds.js"), "utf8")); }) && /did not answer/.test(n.r.error), k.r.error);
 }
 
 // 3. through the bridge's own provider code, to a server standing where Ollama would be
