@@ -6095,7 +6095,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "battleship-middle-gunners",
-        blocker: "OPEN -- REGISTERED 2026-12-24 (docs/BATTLESHIP-MIDDLE.md): the space battleship's gunners a fifth of the way from regular to green, against the shipped pilot, the PD autopilot, the league-trained pilot and the page's mix, with regular beside them for the shipped one, all four attacks; seeds 14101-14228; not yet flown",
+        blocker: "DONE -- read 2026-12-24 (docs/BATTLESHIP-MIDDLE.md, RESULT): gunners a fifth of the way from regular to green give the shipped pilot a fair fight, 191 wins to the ship's 236 of 512, 85 with no winner, where regular ones give it 116 to 392. No other pilot the page offers wins one of 1536 against them: the autopilot's fighters hardly fire, and 2344 of its 4096 never do. No page change made; whether the page offers that setting, and sets it with the shipped pilot, is Keith's call",
         what: "On space-battleship.html the box for the gunners' skill decides nearly every fight: regular gunners beat the autopilot's fighters every time and green ones never finish a fight. On practice seeds a fifth of the way between them gives the shipped pilot an even fight, 49 wins to the ship's 59 of 128.",
         how: "Registered: twenty arms at 128 seeds, no engine or page change; whether that setting is a fair fight for the shipped pilot, whether its fights end, whether any other pilot can win, and how many attackers never fire, by rules written first.",
         why: "The page's fights are hardly ever in doubt, and the bomber's page was mended by a setting of this kind.",

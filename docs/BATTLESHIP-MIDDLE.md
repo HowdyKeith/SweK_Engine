@@ -99,3 +99,41 @@ These numbers were seen before registering, and the setups below were chosen fro
 **What it will not say.** Why the autopilot's fighters do not fire is not measured. The trained gunners' hands, `ace` and `perfect`, other numbers of attackers, two ships, escorts, rocks and the page's other options are not flown. The cannon's part is not flown apart.
 
 **Cost:** 2560 fights of up to 120 s, about ten minutes. The tool will be `tools/ship/battleshipMiddle.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/battleship-middle.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-24 (read once, `node tools/ship/battleshipMiddle.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The tool flies the practice fights exactly (64 of 64 compared). Thirty-three sabotages went red by name and are in the gate's header; one got through the first time and has a check now. The record was committed unread, then read once.
+
+**Valid: all 2560 fights.** Nobody was rammed. Wins of 128, the ship's and the attackers', by start:
+
+| attackers' pilot | gunners | bow | beam | stern | swarm | the ship, of 512 | the attackers | neither | fair? |
+|---|---|---|---|---|---|---|---|---|---|
+| **SHIPPED** | **MIDDLE** | 61, 41 | 70, 40 | 48, 54 | 57, 56 | **236** | **191** | 85 | **yes** |
+| | `regular` | 101, 25 | 103, 25 | 93, 33 | 95, 33 | 392 | 116 | 4 | no |
+| **PD** (the page's) | MIDDLE | 91, 0 | 102, 0 | 89, 0 | 91, 0 | 373 | 0 | 139 | no |
+| **LEAGUE** | MIDDLE | 99, 0 | 110, 0 | 89, 0 | 96, 0 | 394 | 0 | 118 | no |
+| **MIX** | MIDDLE | 95, 0 | 98, 0 | 93, 0 | 96, 0 | 382 | 0 | 130 | no |
+
+| attackers' pilot | gunners | rounds fired by an attacker | attackers that never fired, of 4096 | ship's hit points left, of 1500, median by start |
+|---|---|---|---|---|
+| **SHIPPED** | MIDDLE | 9.9 | 55 | 42 to 96 |
+| | `regular` | 9.4 | 101 | 114 to 186 |
+| **PD** | MIDDLE | 1.8 | **2344** | 1293 to 1374 |
+| **LEAGUE** | MIDDLE | 3.6 | 76 | 1050 to 1068 |
+| **MIX** | MIDDLE | 5.4 | 906 | 753 to 816 |
+
+**THE READINGS:**
+1. **MIDDLE IS A FAIR FIGHT FOR THE SHIPPED PILOT.** Closest: 40 wins for the attackers from the beam, where 12 are asked.
+2. **MOST FIGHTS HAVE A WINNER:** 85 of 512 have none, where 128 were allowed.
+3. **MORE EVEN THAN REGULAR:** the two sides' wins differ by 45, against 276.
+4. **THE OTHER PILOTS CANNOT WIN:** none of 1536.
+5. **MANY OF THE AUTOPILOT'S NEVER FIRE:** 2344 of 4096, and 55 of the shipped pilot's.
+
+**What it means (per the meaning written first).**
+- **1 and 2 are shown:** the page could offer `middle` in its box and set it when the shipped pilot is picked, as `bomber.html` does with its own. No pass is near a limit.
+- **3 is shown:** that is the reason to prefer it to `regular` for that pilot. `regular` is not a fair fight for it: 116 wins of 512, where 128 are asked. `docs/BATTLESHIP-GUNS.md` had 65 of 256, a quarter, without asking whether that was fair.
+- **4 is shown:** `middle` is for the shipped pilot alone. For the autopilot, which the page opens with, the league pilot and the mix, the skill of the gunners cannot make a fight of it.
+- **5 is shown:** the fighters are where to look next, not the ship's gunners. More than half of the autopilot's never fire a round.
+- Changing the page is Keith's call.
+
+**The expectations were right on all five** (94, 95, 97, 93, 95).
