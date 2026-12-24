@@ -5703,3 +5703,207 @@ Nothing else of the file was seen. 24.7's choices were all made before the fetch
 - what the intermediates do;
 - which of 23.8's readings is right;
 - the female's two-step paths.
+
+## 25. STAGE 13a REGISTRATION: courtship (2026-12-24, written after 12a″'s read and before any courtship code exists, with two small tools for its forecasts that run no model; no courtship has been run, and no model has been run on the two-step cells; Keith: "you can kee[ going through stage 13 with my approval, if you can.")
+
+**Stage 13 is split in two,** as stages 4 and 12 were:
+- **13a (this section):** the courtship in node. The two flies, the song, her ear's circuit run spike by spike, her slowing, and the rows.
+- **13b (registered after 13a's read):** the courtship as an act on the page (fly-day.html), with its sound.
+
+**Stage 13 is defined here, and this reading is mine.** The backlog (`brain/BACKLOG_2026-12-24_FLY_DAY.md`) gave its question. Keith can redirect it.
+
+**The question (the backlog's):** does the day's male follow a moving female and sing to her, and does she slow for the song? And, after 12b and 12a″: does his song set off her escape neuron?
+- **He** is the day's fly. The chase's circuit (stage 4a) turns him after her, unchanged. He sings 12b's song when she is near.
+- **She** is the chase's passer, now a listener. She hears him with 12b's stand-in ear, through the male CNS's ear circuit run spike by spike, and she slows by a rule fed by her song relay.
+- **Her circuit comes in two forms:** 12a's (12b's model), and 12a's with the Giant Fibers' two-step inputs, which 24.8 found outside it.
+
+**The backlog's open items, as this section settles them:**
+- the female: the passer's walk, with an ear and a circuit;
+- the arousal (P1): not modelled. He courts from the start;
+- the song's choice: a threshold on her distance (25.2);
+- her slowing: a rule after Clemens et al. 2015 (25.1);
+- 12b's Giant Fiber: the rows STAYS and TWO-LESS.
+
+### 25.1 What was read, computed or seen before this registration (said first)
+
+**The two reads this stands on:**
+- **12b (22.8):** with the passer singing, the left song relay spiked on all 100 chases, and so did the left Giant Fiber, its first spike before the relay's on every day. vPN1, pC1, DNa02 and AMMC-A1 never spiked. In 12b's grid the left relay spiked in every case with s_L at 0.707 or 1.
+- **12a″ (24.8):**
+  - JO-A reaches the GFs 66 times more in two steps than in one, 85.7% of it through GABA or glutamate cells, and none through 12a's circuit cells;
+  - on the left GF, the song's two-step inhibition is 0.176 of the direct drive, in that measure;
+  - JO-A's largest two-step cell is SAD109 (GABA, one cell): 226 synapses from JO-A, and 179 and 181 onto the right and left GF;
+  - 353 of the GFs' inputs take input from JO cells.
+
+**Read on PMC for this stage,** after 12a″'s build and before its read:
+- **Clemens et al. 2015** (Neuron 87:1332–1343; PMC4629847), its text:
+  - "Previously, we showed that the more sine or pulse song a male produces, the more a sexually receptive female slows down (thus producing a negative correlation between song amount and female speed) (Coen et al., 2014)."
+  - The correlation of song amount with female speed (ρ = −0.22) "began to saturate at time windows of ~60 seconds", and it "was mostly abrogated by deafening the female".
+  - Bout duration "was most strongly correlated with female speed". The inter-pulse interval, within the range the males sang, was not.
+  - The females were "pheromone-insensitive and blind". The speeds are z-scored for each male strain, and the text gives no speed in mm/s.
+- **Coen and Murthy 2016** (Curr Opin Neurobiol 38:38–45; PMC6846365, an author manuscript), a review:
+  - Coen et al. 2014's models found "that males are most sensitive to how far away the female is (her distance) and how fast she moves (her forward speed), and that this information sculpts song structure in real time". Males also change the song's amplitude with her distance.
+  - "the roughly 20 P1 neurons in the brain serve as 'command neurons'", triggering sine and pulse song through pIP10 and P2b.
+  - "females either slow down or speed up in response to both sine and pulse song, dependent on their receptivity state". The average bout duration, "extending over ~80 s, is the strongest predictor of female speed".
+  - The female's pC1 neurons respond to song and to pheromones.
+- **Coen et al. 2014 itself** (Nature 507:233–237) is not on PMC: a PMC search found the review only. It was not read. Which song a male sings at which distance is not taken from it.
+
+**Code read for the plan** (nothing run):
+- flyDayChase's ChaseLife (its tick, as 11.2; its 800 ticks are fixed in DAY_CHASE);
+- flyDaySong's modelOf (it keeps the circuit's order; 22.2's sign rule), Ear (the drives, the 100 model steps a tick, the record) and lifSeedOf;
+- lifShiuWgsl's stepCpu with the brian2 rule, which counts each cell's spikes. Its Poisson draw for cell i at model step t is hash3(seed, t, i), so a cell's draws depend on its index and not on how many cells the network has.
+
+**Facts computed from the three committed files,** with `tools/flyDayCourtFacts.py`, committed with this section. It runs no model. The files had been read before: 12a's circuit by 12a (and run by 12b), 12a′'s JO outputs once in 23.8, and 12a″'s two-step file once in 24.8.
+- **The GFs' way back to the relay, in 12a's circuit:**
+  - the right GF (10001) has 5 edges within the circuit, 4 onto AMMC-A1 (11 synapses) and 1 onto the left GF (1). The left GF (10010) has 7, 6 onto AMMC-A1 (19 synapses) and 1 onto the right GF (1);
+  - through AMMC-A1 the two GFs reach 695 of the circuit's cells in any number of steps, all 24 relay cells among them;
+  - so the GFs can reach her relay only through AMMC-A1, which never spiked in 12b.
+- **Circuit (b), by 25.2's rule:**
+  - all 672 JO cells in `jo-outputs.json` are in 12a's circuit;
+  - of the GFs' 1,261 inputs, 353 take input from a JO cell, and 317 of those are not in 12a's circuit: the cells added. None of them is a JO cell, a GF, or of a recorded group's type. They are of 159 types;
+  - the JO cells' edges onto them: 6,676, with 39,363 synapses. Their rows onto a GF: 373, with 10,778 synapses;
+  - their transmitters: GABA 185, acetylcholine 117, glutamate 9, unclear 3, and one each of dopamine, histamine and octopamine. So 194 are negative by 22.2's rule (computed);
+  - SAD109 is one of them: one cell, body 11391, GABA;
+  - so circuit (b) has 1,182 cells and 17,532 edges.
+
+**The forecasts below rest on** 12b's and 12a″'s reads, and on a mean-field sum of how far a cell rises in a pip under Shiu et al.'s equations: `tools/flyDayCourtPipSum.py`, committed with this section. It reads no data and runs no model, and it has no threshold, reset or noise. Its numbers, and what they suggest (inferences):
+- a JO cell fires about 0.667 times a pip at full drive (150 Hz over the Hann window of 8.89 ms). 12b measured a median of 17.8 Hz over a chase;
+- a cell with N synapses from fully driven JO cells peaks, a pip, at about 0.037 N mV above rest, with the pips before it still decaying: 8.43 mV for SAD109's 226 synapses from JO-A, 11.94 for SAD096's 320 from JO-A, and 25.14 for SAD103's 674 (395 from JO-A and 279 from JO-B, by 12a″'s read);
+- the left GF's 666 synapses from JO-B give it 24.84 mV, the figure 22.1's estimate gave, against the 7 mV from rest to threshold;
+- so SAD109 sits a little above threshold, and SAD103 rises with the GF itself.
+
+**Nothing of the courtship exists:** no courtship has been run, and no model has been run on the two-step cells.
+
+### 25.2 Fixed choices
+
+**The world** is the chase's (11.2): lengths in cm, a tick of 10 ms, the life's frame, θ counterclockwise from above.
+- **He** (the day's fly) starts at the door (0, 0) facing θ = π/2. Each tick he does 11.2's steps 1 to 4 unchanged: the bearing e_t, the circuit's command on e_{t−3} (fly:medial, stage 4a's read-out `flyDayChase.wiringOf("fly:medial")`; g = −3, Ω = 2π rad/s), the turn, and the walk (0.02 cm a tick, standing when r_t ≤ 0.3 cm).
+- **She** (the passer) starts and meanders as 11.2's passer does, from the same draws. Her step on tick t is v_t (below), not 0.02 cm.
+- **A courtship lasts 6000 ticks (60 s),** Clemens et al.'s window. The scored ticks are 200 to 5999.
+- **The order in a tick:** 11.2's steps 1 to 5, with her step v_t in step 5; then her ear hears the tick.
+
+**The song** is 12b's (22.2): pips at 225 Hz, one every 34 ms, two cycles under a Hann window, on a clock that starts at tick 0.
+- **He sings on tick t when r_t ≤ 1 cm,** and is silent otherwise. Chosen: the cue is her distance, as the review tells Coen et al.'s finding, and 1 cm is where 12b's near field reaches the ear's saturation (s₀ = 1). The song's mode (pulse or sine) and its amplitude are not modelled.
+- **Its loudness at her:** 12b's near field, s₀(r_t) = (1 cm / r_t)³.
+
+**Her ear** is 12b's stand-in, on her heading φ_t at the tick's start:
+- his bearing from her: e′_t = wrap(atan2(y − py, x − px) − φ_t), positive to her left;
+- G_L(e′) = |cos(e′ + 45°)| and G_R(e′) = |cos(e′ − 45°)|. Each side's drive is s_side = min(1, s₀(r_t) G_side(e′_t)) while he sings, and 0 while he does not;
+- every JO-A and JO-B cell on a side fires as a Poisson process at 150 Hz × s_side × the pip's envelope. Every other cell is driven only by the circuit (22.2's rule).
+
+**Her circuit** is the male CNS's, standing in for hers: there is no female connectome here. It comes in two forms:
+- **(a) 12a's:** `vendor/male-cns/ear-circuit.json` (sha256 ef3fe637…; 865 cells, 10,483 edges), as 12b ran it.
+- **(b) 12a's with the two-step cells** (by 25.1's count, 317 cells and 7,049 edges added):
+  - **the cells:** every input of a GF in `vendor/male-cns/gf-two-step.json` (sha256 fd1e6813…) that takes input from a JO cell in `vendor/male-cns/jo-outputs.json` (sha256 b2237f20…) and is not in 12a's circuit. Each comes with its type, sides and transmitter from gf-two-step.json's inputs;
+  - **the edges:** every edge in jo-outputs.json from a JO cell onto one of them, and every row in gf-two-step.json from one of them onto a GF, each with its synapse count;
+  - **the order:** 12a's cells first, as in its file, then the added cells by bodyId. 12a's edges first, then the JO cells' edges onto the added cells in jo-outputs.json's order, then the added cells' rows in gf-two-step.json's order;
+  - **not added:** the added cells' other inputs, their outputs onto anything but the GFs, and the edges among them.
+- **The sign:** 22.2's rule for every edge (negative when its source is predicted GABA or glutamate).
+- **Why the order matters:** flyDaySong.modelOf keeps the circuit's order. So every cell of 12a's keeps its index, and with one seed the JO cells' Poisson events are the same on (a) and (b).
+
+**The model** is 12b's: lifShiuWgsl's stepCpu with the brian2 rule, through flyDaySong.Ear, 100 steps of 0.1 ms a tick, the state at rest at tick 0.
+
+**Her slowing** is a stand-in rule, chosen:
+- v_t = 0.02 cm × (1 − 0.5 H_t). H_t is the number of ticks before t on which a cell of her song relay (21.9's 24 cells, either side) spiked, over 6000.
+- So she slows as the song she hears builds up over the minute, to half her speed at most.
+- **Chosen:** the gain (0.5), the window (the courtship's 60 s), and the relay as what she hears. The papers read give no speed in cm/s (they are z-scored), and say the effect depends on her receptivity. She is taken as receptive.
+
+**Her Giant Fibers** are recorded, and no takeoff follows (as in 12b).
+
+**The courtships:** k = 0 to 99, on the chase's lives (DAY_CHASE.lives[k], 12b's days), each run three ways:
+- with the song, on circuit (a) and on circuit (b), with the same LIF seed, 1600000001 + 7919 k;
+- without the song. No model is run, and she walks at 0.02 cm a tick.
+
+**The try-outs:** the chase's try-out lives (640000001 + 7919 k, k 0 to 19), with LIF seeds 1700000001 + 7919 k. No registered courtship is run before the registered run.
+
+**The record**, for each courtship and way:
+- his scores over the scored ticks (11.3's: in front, |e|, the first in-front tick, ticks standing, the least distance), and the ticks he sang;
+- her mean step in each 10 s, and H at the end;
+- the ticks on which her relay spiked (a count, and a sha256 of the list);
+- every recorded group's spikes by side (12b's groups: the relay, the GFs, AMMC-A1, vPN1, pC1, DNa02): counts, and the first spikes with the tick's distance and bearing;
+- on (b), every added cell's spike count (from the model's counts);
+- without the song: the sha256 of the first 800 ticks' C1 fields (11.3), with that of stage 4a's chase on the same life (flyDayChase.runChase), and the number of ticks on which her step is not 0.02 cm;
+- courtships 0 and 1 (the chase's card lives, 11.2) in full, tick by tick, on each way.
+
+### 25.3 Rows
+
+| row | kind | rule |
+|---|---|---|
+| **NET** | integrity | The record's two networks are 25.2's, edge for edge and sign for sign, built from the three files at their sha256: (a) 865 cells and 10,483 edges, (b) 1,182 cells and 17,532 edges |
+| **CHASE-SAME** | integrity | Without the song, on all 100: the first 800 ticks equal stage 4a's chase on the same life, bit for bit (11.3's C1 fields), and her step is 0.02 cm on every tick |
+| **FOLLOW** | weighed | On circuit (b), his IN FRONT (11.3: \|e\| ≤ 15°) over ticks 200 to 5999, pooled over the 100. HOLDS if ≥ 0.85 |
+| **HEARD** | weighed | On (b), her song relay spikes. HOLDS on ≥ 95 of the 100 |
+| **SLOWS** | weighed | On (b), her mean step over ticks 5000 to 5999, pooled over the 100. HOLDS if ≤ 0.019 cm, at least 5% below 0.02 |
+| **STAYS** | weighed | On (b), neither of her GFs spikes. HOLDS on ≥ 95 of the 100 |
+| SINGS | predicted | On (b), he sings on at least half the scored ticks, pooled |
+| GF-12A | predicted | On (a), a GF spikes on ≥ 95 of the 100 (12b's finding, in her) |
+| TWO-LESS | predicted | The GFs' spikes on (b), summed over the 100, are fewer than on (a) |
+| SAME-PATH | predicted | On all 100, her relay spikes on the same ticks on (b) as on (a), so each courtship's two ways are one path |
+| SAD109 | predicted | On (b), SAD109 (JO-A's largest two-step cell in 24.8, GABA) spikes on ≥ 95 of the 100 |
+| PC1-QUIET | predicted | On (b), no pC1 cell spikes, on ≥ 95 of the 100 |
+| reported | - | For each circuit: the GFs' spikes a courtship (range, median), and their first spike's tick, distance and bearing; the relay's spikes and ticks; H at the end; her mean step in each 10 s; his in-front share in each 10 s; the ticks sung; the least distance. On (b): how many added cells spiked, and the 20 most active types. Without the song: his in-front share. Courtships 0 to 9, tick by tick |
+
+**The claims:**
+- **COURTED:** FOLLOW, HEARD and SLOWS hold.
+- **UNDISTURBED:** STAYS holds.
+- Each is SUPPORTED if its rows hold, and NOT SUPPORTED if one misses. If NET or CHASE-SAME misses, nothing is weighed.
+
+**What the read can say** (fixed now; inferences, not verdicts):
+- **COURTED supported:** the chase's circuit keeps the singing male on a slowing female, and her ear, run on the male CNS's circuit, hears him often enough for 25.2's rule to slow her. The rule's numbers are chosen, so the size of her slowing says nothing about a real fly.
+- **STAYS holding:** with the two-step cells, the song no longer sets off the GF in this model. It would put 12b's finding down to cells that 12b's model left out.
+- **STAYS missing, with TWO-LESS:** the two-step cells hold the GF back but do not silence it.
+- **STAYS missing, without TWO-LESS:** the two-step cells do not hold it back.
+- **Either way,** this is the male CNS standing in for her, without the two-step cells' other wiring.
+
+**The Brier score:** over the twelve rows and COURTED (13 terms). UNDISTURBED is STAYS, and is counted once. If NET or CHASE-SAME misses, the score is over those two alone.
+
+### 25.4 Forecasts (written now, before any stage-13 code)
+
+| row | forecast |
+|---|---|
+| NET | 97% |
+| CHASE-SAME | 95% |
+| FOLLOW | 75% |
+| HEARD | 92% |
+| SLOWS | 60% |
+| STAYS | 10% |
+| SINGS | 90% |
+| GF-12A | 95% |
+| TWO-LESS | 85% |
+| SAME-PATH | 90% |
+| SAD109 | 65% |
+| PC1-QUIET | 90% |
+| COURTED (claim) | 45% |
+
+**The reasons** (inferences):
+- **FOLLOW:** 4a's CHASE was 0.98 over ticks 200 to 799, with a passer that kept her speed. Here he may stand close beside a slowing female for much of a minute. At 0.3 cm her sideways step can turn her bearing by about 3° a tick, near his top turn of 3.6° a tick (computed: 0.017 cm / 0.3 cm, and 360° / 100).
+- **HEARD and SINGS:** in 12b's chases a side's drive was at 1 on 84% of the ticks, so the two flies were within 1 cm most of the time, and the relay spiked on every chase.
+- **SLOWS:** in 12b the left relay spiked a median 231.5 times in 800 ticks. If such spikes fall on 10% to 29% of the ticks, H at tick 5000 is about 0.08 to 0.24, and she is 4% to 12% slower. The bound of 5% sits in that range.
+- **STAYS, GF-12A and TWO-LESS:** by 25.1's sums, the left GF gets about 25 mV a pip straight from JO-B. The inhibitory cells (SAD103, SAD096, SAD109, CB0307, SAD107) must rise first, and their synapses take 1.8 ms more, so their inhibition reaches it later in the pip. So the GF would still fire early in each pip, and less often. SAD103 rises with the GF, so the race is close enough that STAYS is not ruled out.
+- **SAD109:** about 8.4 mV a pip by 25.1's sums, against 7 mV to threshold, over about 1,700 pips at full drive. The sum has no noise, and its peak is a mean.
+- **SAME-PATH:** nothing added reaches anything but the GFs, and the GFs reach the relay only through AMMC-A1 (25.1). With fewer GF spikes AMMC-A1 gets less, so it would stay silent, and the two ways stay one path. The risk is a courtship on which AMMC-A1 spikes.
+- **PC1-QUIET:** pC1 never spiked in 12b, and nothing added reaches it.
+- **COURTED:** FOLLOW, HEARD and SLOWS together.
+
+### 25.5 The build (after this commit), the runs, the cost
+
+- **New:**
+  - `brain/flyDayCourt.mjs`: 25.2's constants, the courtship's life (the chase's tick with her step), circuit (b)'s builder, her slowing, the courtship's loop (with flyDaySong.Ear), the rows, the claims and the Brier score;
+  - `tools/flyDayCourtRun.mjs --registered`: the 100 courtships, three ways, on 4 workers, written to `brain/flyDay-stage13a.node.json`. `--tryout` runs the try-outs;
+  - `tools/flyDayStage13aAgg.mjs <record>`: the one reader, committed before the run. It reads the three circuit files from their places;
+  - `tools/ship/flyDayCourt-selfcheck.mjs`: the pure gate, on made-up circuits and lives. It also checks this section's words;
+  - `tools/flyDayCourtSweep.mjs`: its mutation sweep.
+- **Then the try-out** (said in 25.7, before the registered run), **the registered run** (committed unread), and **the read** (25.8).
+- **Cost:** nothing fetched. 12b's node run took 19.1 s on 4 workers for 86,400 ticks, about 0.88 ms a tick (computed). Circuit (b) is larger. So about 6 s to 8 s a courtship and circuit: about 20 to 30 minutes on one core, 5 to 8 on 4. The record about 5 to 10 MB, most of it the two courtships kept in full.
+- **The note's gates** gain this one.
+
+### 25.6 NOT CHECKED (planned)
+
+- **Her ear is the male CNS's.** There is no female connectome here. 21's reversal at the GF, and 23.8's readings, say the two may differ there.
+- **The two-step cells' other wiring:** their other inputs, their outputs onto anything but the GFs, and their links with each other and with 12a's cells. Paths of three steps or more.
+- **The transmitters as signs:** they are predictions. By 22.2's rule, the added cells that are dopamine, histamine, octopamine or unclear (6) count as excitatory, though histamine usually inhibits in insects.
+- **The song:** its mode (pulse or sine) and its amplitude, which Coen et al. 2014 found the male patterns by her distance and speed (as the review tells it). Here there is one threshold on distance.
+- **His own hearing of his song,** and the arousal (P1) that starts a courtship.
+- **Her receptivity,** which decides whether a female slows or speeds up (the review). The rule makes her slow.
+- **Her slowing's gain, window and input** (chosen), against a real fly's minute-long integration.
+- **A takeoff by her GF:** it is recorded only.
+- **The page:** that is 13b.
