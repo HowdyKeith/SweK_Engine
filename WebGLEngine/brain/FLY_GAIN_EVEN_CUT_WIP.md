@@ -137,3 +137,9 @@ ways are not equally noisy). Lives sorted by homes flown in **other gusts** woul
 
 Also seen, and not tested: with no cut at all, LEN + DIR falls a little short of BEFORE + OWN on all six sets it was flown on
 (-0.0010 to -0.0056; the largest, K10's, t -2.96). Of these flies on these lives in this scene; nothing here is of the animal.
+
+**Added 2026-12-24, after `brain/FLY_GAIN_HARD_LIVES_WIP.md` was read (its section 7).** What was left open here has been asked, on 2,400
+fresh lives sorted by homes flown in other gusts. The full correction **helps** the easy lives (+0.0273 and +0.0241 over OWN, both sets
+told), so the cost is not only withdrawn but wrong there; whether it helps the hard ones more **cannot be told** (hard less easy +0.0067
+and +0.0161, one set of two). AFTER helps the hard lives **less** than the easy ones (-0.0175 and -0.0177), so the lean to the LOW half in
+the table above was the cut's.
