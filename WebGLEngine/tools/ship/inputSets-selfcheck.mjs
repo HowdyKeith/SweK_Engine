@@ -187,17 +187,20 @@ console.log("\n3. *** THE PROBE, AGAINST A GATE WHOSE INPUTS ARE KNOWN BY OTHER 
        `the widest recorded set is ${walker[0]} at ${walker[1]} paths against a median of ${median} -- ` +
        `${(walker[1] / Math.max(median, 1)).toFixed(0)}x. A record that under-counted a whole-tree walk would ` +
        `let it be skipped on a tree that had changed underneath it`);
-    ok("!! *** and ANY ONE of those paths moving refuses it -- driven on a fixture, not waited for ***",
-       (() => {
-           const e = REC.gates[walker[0]];
-           const victim = (e.reads || []).find((r) => r !== walker[0]);
+    // 2026-12-24 (v4952) -- ASKED OF THE WIDEST SET THE RECORD VOUCHES FOR. The widest of all became tools/ship/takeSubShipArmsRace4-selfcheck.mjs, which whyRun refuses before it compares a hash
+    // ("reaches a module its recorded set does not carry"), so the bent hash was never reached and this row went red with the rule in order. SABOTAGES (in a copy): whyRun's hash comparison
+    // answering null -> red; its reason without the path -> red.
+    const sound = Object.entries(REC.gates).sort((a, b) => (b[1].reads || []).length - (a[1].reads || []).length).find(([g]) => whyRun(g, REC) === null);
+    ok("!! *** and ANY ONE of those paths moving refuses a gate the record vouches for -- driven on a fixture, not waited for ***",
+       !!sound && sound[1].reads.length > median * 20 && (() => {
+           const [gate, e] = sound, victim = e.reads.find((r) => r !== gate);
            const bent = { ...e, hashes: { ...e.hashes, [victim]: "0000000000000000" } };
-           return whyRun(walker[0], { format: FORMAT, gates: { [walker[0]]: bent } }) === "changed: " + victim;
+           return whyRun(gate, { format: FORMAT, gates: { [gate]: bent } }) === "changed: " + victim;
        })(),
-       `one of its ${walker[1]} recorded hashes bent, and the reason NAMES that path. This is the claim the ` +
+       `${sound ? sound[0] + ": one of its " + sound[1].reads.length : "no gate vouched for; none of the"} recorded hashes bent, and the reason NAMES that path. This is the claim the ` +
        `old row was reaching for; it was asserting that the tree happened to have moved instead`);
     console.log(`  ----  whether that gate is skippable RIGHT NOW is a fact about the tree, not about the rule: whyRun says ` +
-           `"${whyRun(walker[0], REC) === null ? "skippable -- none of its 780 paths has moved since the record was written" : whyRun(walker[0], REC)}"`);
+           `"${whyRun(walker[0], REC) === null ? "skippable -- none of its paths has moved since the record was written" : whyRun(walker[0], REC)}"`);
 }
 
 console.log("\n4. *** A FILE THAT DID NOT EXIST AT RECORD TIME AND NOW DOES ***");
