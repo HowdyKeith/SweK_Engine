@@ -1,7 +1,7 @@
 // WebGLEngine/world/gardenFlowers.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/flyRoam-selfcheck.mjs. Registered first: brain/FLY_RAIN_WORLD_WIP.md section 17.
 //
 // SMALL FLOWERS IN THE RAIN GARDEN, for a walking fly to go to: each a stem, two green leaves, eight petals and a middle, made of world/swayTree.mjs's own parts, so the answer key and the card draw them with the birch and need nothing new but a petal's colour (its word 14).
-// A petal has the birch leaf's outline. They stand still in the wind; their light is that of the ground under them, the birch's shade and a predator's shadow with it. Not here: their own shadow, their picture in the pond. Centimetres. No node import, no DOM.
+// A petal has the birch leaf's outline. They stand still in the wind; their light is that of the ground under them, the birch's shade and a predator's shadow with it. Not here: their own shadow. Their picture in the pond comes with the birch's (world/pondMirror.mjs). Centimetres. No node import, no DOM.
 "use strict";
 import { PART } from "./swayTree.mjs";
 import { lightAt, lightOn } from "./rainGarden.mjs";

@@ -10,6 +10,7 @@ import * as V from "./flyEngineView.mjs";
 import * as Y from "./flyRain.mjs";
 import * as R from "../world/rainGarden.mjs";
 import { orderParts } from "../world/swayTree.mjs";
+import { makeGrove } from "../world/pondMirror.mjs";
 import { withTree, spikeFrames } from "./flySway.mjs";
 import { stormValues, STORMS } from "./flyStorm.mjs";
 import { cloudScene } from "./flyClouds.mjs";
@@ -40,10 +41,10 @@ export function wideScene(P0, job, q = WIDE_RUNS) {
     if (job.scene === "shadow") return shadowScene(P0, job); if (job.scene === "pond") return pondScene(P0, job); if (job.scene !== "below") throw new Error(`wideScene: ${job.scene} -- shadow, pond or below`);
     const A = cloudScene(P0, job); return { ...A, at(k) { const a = A.at(k), r = A.rows[k]; return { ...a, ball: r ? V.bodyAt({ ...A.rest, eye: a.P.eye }, r.az, q.below, r.dist, B.STIM.r) : null }; } };
 }
-/** Any such scene's cell values from the answer key: ground, pond and shadow behind, then the tree, the predator and the drops. `only`: just these frames, in order. */
+/** Any such scene's cell values from the answer key: ground, pond and shadow behind, then the tree, the predator and the drops. A frame that says `treeInPond` has the tree in its pond too. `only`: just these frames, in order. */
 export function sceneValues(kit, A, { only = null } = {}) {
-    const { E } = kit, out = []; for (const k of only || A.rows.keys()) {
-        const { t, P, parts, ball, sky, pond = null, rings = null, shade = null, leaves = null } = A.at(k), lit = sky.light, bd = Y.backdrop(E, { water: A.water, rings: rings && R.ringAges(rings, t), ball: null, mirrored: ball, sky, pond, shade, leaves }, P, t);
+    const { E } = kit, out = []; let grove = null; for (const k of only || A.rows.keys()) {
+        const { t, P, parts, ball, sky, pond = null, rings = null, shade = null, leaves = null, treeInPond = false } = A.at(k), lit = sky.light; grove = treeInPond && pond && parts ? makeGrove(parts, grove) : null; const bd = Y.backdrop(E, { water: A.water, rings: rings && R.ringAges(rings, t), ball: null, mirrored: ball, sky, pond, shade, leaves, grove }, P, t);
         const s = parts ? withTree(E, bd, orderParts(parts, P.eye), { ball, lit }) : { values: Y.withBall(E, bd, ball, lit), through: null }; out.push(A.rain ? Y.withRain(E, P, A.rain, t, s.values, { ball, lit, through: s.through }) : s.values);
     } return out;
 }

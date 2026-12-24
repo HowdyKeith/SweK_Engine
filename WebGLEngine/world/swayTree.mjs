@@ -134,21 +134,23 @@ const inside = (x, p, f) => { const a = Math.min(x + f / 2, p) - Math.max(x - f 
  * THE ANSWER KEY FOR ONE LOOK AND ONE PART: the share (0 to 1) of a look `ang` radians wide, from `eye` along unit `d`, that the part at words p[o..] covers. h gets s (how far off) and ny (how far up the surface faces, 0 to 1 for a leaf).
  * A leaf is flat, 1 - u^2 wide and fuller toward its stalk; wood is a round tapered rod. Their areas are right however thin they are against the look, which is the point.
  */
-export function coverPart(p, o, eye, d, ang, h) {
+export function coverPart(p, o, eye, d, ang, h, less = 0) {
     const mx = eye[0] - p[o], my = eye[1] - p[o + 1], mz = eye[2] - p[o + 2], ax = p[o + 4], ay = p[o + 5], az = p[o + 6], H = p[o + 3], ad = ax * d[0] + ay * d[1] + az * d[2], ma = mx * ax + my * ay + mz * az;
     if (p[o + 12] > 0.5) {
         const q = Math.max(1e-6, 1 - ad * ad), sn = Math.sqrt(q), md = mx * d[0] + my * d[1] + mz * d[2], s = (ad * ma - md) / q, y = (ma - ad * md) / q; if (s <= 0) return 0;
-        const lx = (d[1] * az - d[2] * ay) / sn, ly = (d[2] * ax - d[0] * az) / sn, lz = (d[0] * ay - d[1] * ax) / sn, x = mx * lx + my * ly + mz * lz, r = p[o + 7] + p[o + 11] * clamp(y / H, -1, 1), c = inside(x, r, ang * s) * inside(y, H + T.lap * r, (ang * s) / sn); if (c <= 0) return 0;
+        const lx = (d[1] * az - d[2] * ay) / sn, ly = (d[2] * ax - d[0] * az) / sn, lz = (d[0] * ay - d[1] * ax) / sn, x = mx * lx + my * ly + mz * lz, r = p[o + 7] + p[o + 11] * clamp(y / H, -1, 1), w = ang * s - less; if (w < 0) return 0; const c = inside(x, r, w) * inside(y, H + T.lap * r, w / sn); if (c <= 0) return 0;
         const u = clamp(x / r, -1, 1), v = Math.sqrt(1 - u * u); h.s = Math.max(1e-3, s - (r * v) / sn); h.ny = u * ly - (v * (d[1] - ad * ay)) / sn; return c;
     }
     const nx = p[o + 8], ny = p[o + 9], nz = p[o + 10], dn = d[0] * nx + d[1] * ny + d[2] * nz; if (Math.abs(dn) < 1e-4) return 0; const s = -(mx * nx + my * ny + mz * nz) / dn; if (s <= 0) return 0;
-    const bx = ny * az - nz * ay, by = nz * ax - nx * az, bz = nx * ay - ny * ax, bd = bx * d[0] + by * d[1] + bz * d[2], u = (ma + s * ad) / H, v = mx * bx + my * by + mz * bz + s * bd, along = 1 + (ad / dn) ** 2, fu = ((ang * s) / H) * Math.sqrt(along), a = Math.max(-1, u - fu / 2), b = Math.min(1, u + fu / 2); if (b <= a) return 0;
+    const bx = ny * az - nz * ay, by = nz * ax - nx * az, bz = nx * ay - ny * ax, bd = bx * d[0] + by * d[1] + bz * d[2], u = (ma + s * ad) / H, v = mx * bx + my * by + mz * bz + s * bd, along = 1 + (ad / dn) ** 2, w = ang * s - less, fu = (w / H) * Math.sqrt(along), a = Math.max(-1, u - fu / 2), b = Math.min(1, u + fu / 2); if (b <= a) return 0;
     // the look's round spot lies on a tilted leaf as a slanted ellipse: how far it leans (lean, per half length), and how wide it is across at one place along
-    const lean = (H * ad * bd) / (dn * dn * along), across = (ang * s) / (Math.abs(dn) * Math.sqrt(along)), fv = Math.sqrt(across * across + (lean * (b - a)) ** 2);
+    const lean = (H * ad * bd) / (dn * dn * along), across = w / (Math.abs(dn) * Math.sqrt(along)), fv = Math.sqrt(across * across + (lean * (b - a)) ** 2);
     const wide = p[o + 7] * (1 - (a + b) / 8 - (a * a + a * b + b * b) / 3 + ((a + b) * (a * a + b * b)) / 16); h.s = s; h.ny = Math.abs(ny); return ((b - a) / fu) * inside(v + lean * ((a + b) / 2 - u), wide, fv);
 }
-/** A part's stored colour where its surface faces up by ny (coverPart's), under the overcast sky times `lit`. */
-export function partColour(p, o, ny, lit = 1) { const e = G.zenith * (7 / 9) * lit * p[o + 13], k = p[o + 12]; if (k < 0.5) return (p[o + 14] > 0.5 ? T.petal[Math.min(2, Math.round(p[o + 14]) - 1)] : T.leaf).map((c) => encode(c * e * (0.6 + 0.4 * ny))); return T.bark[Math.min(2, Math.round(k) - 1)].map((c) => encode(c * e * (0.5 + 0.5 * ny))); }
+/** The light a part throws back, linear, where its surface faces up by ny (coverPart's), under the overcast sky times `lit`. */
+export function partLinear(p, o, ny, lit = 1) { const e = G.zenith * (7 / 9) * lit * p[o + 13], k = p[o + 12]; if (k < 0.5) return (p[o + 14] > 0.5 ? T.petal[Math.min(2, Math.round(p[o + 14]) - 1)] : T.leaf).map((c) => c * e * (0.6 + 0.4 * ny)); return T.bark[Math.min(2, Math.round(k) - 1)].map((c) => c * e * (0.5 + 0.5 * ny)); }
+/** The same as it is stored: a part's colour. */
+export const partColour = (p, o, ny, lit = 1) => partLinear(p, o, ny, lit).map(encode);
 /** One look through a whole tree: the stored colour `under` (what is behind it) with every part laid over it, far to near. order: orderParts'. A ball hides what is behind it, and so does the ground. */
 export function treeOver(order, eye, d, ang, under, { ball = null, lit = 1 } = {}) {
     const p = order.words, h = { s: 0, ny: 0 }, b = hitBall(ball, eye, d), g = d[1] < 0 ? -eye[1] / d[1] : Infinity, stop = b > 0 ? Math.min(b, g) : g; let c = under;

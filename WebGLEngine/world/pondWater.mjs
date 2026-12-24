@@ -30,6 +30,7 @@ export const depthAt = (x, z) => clamp(Q.bank * shoreAt(x, z), 0, Q.deepest);
  * The pond at time t, as world/rainGarden.mjs takes it (W.pond): { pond, phases, deep, nodes, at, tilt }.
  * at(x, z, foot): { edge (cm inside the shore), water (the share of the look that is water), wet (how wet the soil beside it is), clear (the share of the bed's light that comes through) }.
  * tilt(x, z, d, dist, ang, edge): the slope [along x, along z] a look can tell, and `left`, the spread (standard deviation) of the slope along the look that it cannot: the look's patch is long along its way and narrow across, so a ripple running toward the eye is lost first.
+ *   And what world/pondMirror.mjs follows the patch by: bx, bz, the look's way over the water (unit), and `along`, how far the patch reaches along it to each side of its middle (cm).
  */
 export function pondAtTime(pond, t) {
     const phases = pond.waves.map((w) => { const p = (w.phase - w.w * t) % TAU; return p < 0 ? p + TAU : p; });
@@ -37,9 +38,9 @@ export function pondAtTime(pond, t) {
         pond, phases, deep: Q.deep, nodes: Q.nodes,
         at(x, z, foot) { const edge = shoreAt(x, z, foot); return { edge, water: clamp(edge / Math.max(0.3, foot) + 0.5, 0, 1), wet: clamp(1 + edge / Q.rim, 0, 1), clear: Math.exp((-2 * clamp(Q.bank * edge, 0, Q.deepest)) / Q.murk) }; },
         tilt(x, z, d, dist, ang, edge) {
-            const flat = Math.max(1e-6, Math.hypot(d[0], d[2])), hx = d[0] / flat, hz = d[2] / flat, across = dist * ang, along = across / Math.max(1e-3, -d[1]), near = clamp(edge / Q.calmShore, 0, 1); let gx = 0, gz = 0, lost = 0;
-            for (let i = 0; i < pond.waves.length; i++) { const w = pond.waves[i], to = (w.kx * hx + w.kz * hz) / w.k, side = Math.abs(w.kx * hz - w.kz * hx) / w.k, m = survives(TAU / w.k, Math.abs(to) * along + side * across), s = near * w.a, c = m * s * Math.cos(w.kx * x + w.kz * z + phases[i]); gx += (c * w.kx) / w.k; gz += (c * w.kz) / w.k; lost += 0.5 * s * s * (1 - m * m) * to * to; }
-            return { gx, gz, hx, hz, left: Math.sqrt(lost) };
+            const flat = Math.max(1e-6, Math.hypot(d[0], d[2])), hx = d[0] / flat, hz = d[2] / flat, across = dist * ang, along = across / Math.max(1e-3, -d[1]), near = clamp(edge / Q.calmShore, 0, 1); let gx = 0, gz = 0, lost = 0, bx = 0, bz = 0;
+            for (let i = 0; i < pond.waves.length; i++) { const w = pond.waves[i], to = (w.kx * hx + w.kz * hz) / w.k, side = Math.abs(w.kx * hz - w.kz * hx) / w.k, m = survives(TAU / w.k, Math.abs(to) * along + side * across), s = near * w.a, turn = w.kx * x + w.kz * z + phases[i], c = m * s * Math.cos(turn), b = m * s * to * Math.sin(turn); bx -= b * w.kx; bz -= b * w.kz; gx += (c * w.kx) / w.k; gz += (c * w.kz) / w.k; lost += 0.5 * s * s * (1 - m * m) * to * to; }
+            return { gx, gz, hx, hz, left: Math.sqrt(lost), bx, bz, along };
         },
     };
 }
