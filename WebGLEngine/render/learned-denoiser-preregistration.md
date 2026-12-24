@@ -13914,3 +13914,78 @@ They were written with the pilot in hand, so this says the pilot's figures carri
 
 **What is not shown.** The cost on a GPU; shadow rays against meshes (every scene here is spheres); lights and transforms an engine knows only roughly; a surface whose light
 is mostly bounced. For the device round, whether the vectors should skip metal movers is a question for its own registration and new scenes.
+
+## 228. ROUND 103 -- THE RELIT HISTORY ON THE DEVICE: MATCHED TO THE CPU RULE, AND TIMED IN EACH GPU's OWN CHAIN AGAINST A LIMIT OF 1.10. FIXED BEFORE ITS CODE
+
+**Why.** Section 227: with the objects moving, the history multiplied by the change in direct light at its surface point, with the movers' vectors and
+a 3-frame cap (Bt_SV), takes 18 % off U_TN's error and 17 % off U_TQN's, and harms no cell. Section 226 fixed what follows: the GPU pass and its
+cost. Keith asked for it to be registered as round 103. The rule itself (render/relightHistory.mjs) is not changed here.
+
+**What was known before this was written.** No device code and no GPU time of this pass exists. A count was made on the CPU (four scenes outside the
+dataset, 192 x 108, not committed): done plainly, the rule makes 60 to 77 sphere tests a pixel; with the bound below, 18 to 23. On every pixel
+the bound skipped, the CPU rule's ratio was exactly 1.
+
+**ROUND 103's passes (render/denoiseUpscaleGPU.mjs).** Nothing that runs today changes: every existing pass keeps its text, and the chain without the
+new option dispatches what it dispatched before.
+- **The relight pass** writes three ratios a full-size pixel, from the frame's first hits, the spheres now, the spheres a frame ago and a table of each
+  sphere's velocity and kind. It is section 226's rule: 0.7 sky(N) plus five points a light, shadowed by every sphere but the ground and the lights, now and
+  then, (now + 0.01) / (then + 0.01) held in 1/4 .. 4, and 1 where the surface is not diffuse. It is written twice:
+  - **plain:** as the CPU rule reads, every point against every sphere. The reference.
+  - **bounded:** first, for each light, each blocking sphere is tested once against the segment from the surface to the light's centre, its radius
+    widened by the 0.7 light radii the points reach and a slack of 1e-3. A sphere that fails can shadow none of the five points. Only the spheres
+    left are tested point by point. Where neither the surface nor any light moved, and no sphere that moved is left for any light, the ratio is 1
+    and no point is looked at. It must give the plain pass's answer.
+- **The relit accumulation:** the tiled accumulation, made from its text by named replacements (as the tile was in round 48): a mover's point is
+  reprojected from P - v, the history is multiplied by the ratio before the clamp, and a mover's length is capped at 3. The unclamped twin uses the same.
+- **The sky.** The device needs its numbers, and a scene's sky is a function. The three kinds the scenes draw (gradient, band, uniform) are read from the function
+  and checked against it; any other sky is refused by name.
+- **accumulate() takes `relight`** ({ scenes, vel }): each frame's own spheres for its first hits, and both passes. denoise.html's **?relit=1** times them.
+
+**The parity rows (on every adapter).** Family C's seed 990001 at 64 x 64, eight frames, with the objects moving and with the objects and lights moving:
+- **The bounded pass is the plain one's:** within 1e-6 at every pixel of the last frame.
+- **The ratios against relighter's** on the CPU's own first hits. In f32 a shadow edge can fall on the other side of a pixel. So a pixel is an EDGE pixel if, for any
+  point, now or then, a blocker's edge distance or its distance from the light is within 1e-4 of turning, or N.L is within 1e-5 of 0. Every pixel
+  that is not an edge pixel must be within 1e-4 relative, and edge pixels must be at most 2 % of the frame.
+- **The images:** Bt_SV's light, U_TN's image and U_TQN's image, against accumulateUpscaled's and the CPU nets' on them. A ratio at an edge
+  pixel reaches its neighbours through eight frames and a network, so this row allows a share: at least 99 % of values within 1e-4 relative, and the
+  mean absolute difference at most 1e-4 of the image's mean.
+- **A still sequence:** with nothing moving, the relit chain's light is Bt's within 1e-6.
+
+**The timing.** At 1920 x 1080 on section 31's scene (family R's seed 990000: nine spheres, two lights), in one drive (?ut=1&relit=1: the
+learned upscaler with the GPU class's own net, U_TN on the 1080 and U_TQN on the Intel), each step one pass on the clock the history's passes are read on. The previous
+frame's first hits are traced from the previous frame's spheres. Two motions are timed: **objects** (section 176's), and **all** (the objects and the
+lights, where the bound can skip no pixel). The chain with the relit history is the class's own chain with the relight pass added and the relit accumulation in
+the place of both accumulations. The gate prints it as a line "section 228: the relit history", which readH103 reads.
+
+**H103, asked of each GPU on its own: in every run that counts, (1) the parity rows hold, and (2) the chain with the relit history costs at most
+1.10 x the same chain without it, with the bounded pass, under both motions.**
+- **Why 1.10.** Section 172 allowed 1.25 over plain history for a net worth 4 to 7 % of the error. This is worth more, but only when something moves, and it
+  comes on top of that net. At 1.10 the 1080's chain stays under 1.34 x plain history and the Intel's under 1.27.
+- The denominator is that drive's own chain with its own net, so a slow run slows both.
+
+**Descriptive, deciding nothing:** the plain pass's time; the relit accumulation against the tiled one; each chain against plain history.
+
+**The runs, under section 209's rule as section 210 amends it, at the round's code commit, on each GPU:** tools/render-qa's npm install first, then a warm-up **w** and
+the counted runs **a, b, ...** of `realGpuRun --only denoise`, back to back, each to its own file (denoise-rig-s228-w-gtx1080.json, -a-, -b-, ...; the same with
+-intel), stopping at the second run that counts or at six. Every report is committed byte for byte and unread before it is read. Section 229 reads
+them. **Before they start, the gate is run here with the page's adapter key answered as each GPU's, and must be green under both** (section 221's lesson).
+
+**Predictions, fixed now, deciding nothing.** From section 107's coverage pass, 64 rays a pixel over nine spheres take the 1080 17.4 ms and the Intel 217, or about 0.03
+and 0.38 ms a sphere test a pixel.
+- **P1:** every parity row holds on SwiftShader and on both GPUs, with edge pixels under 1 %.
+- **P2:** the bounded pass costs the 1080 0.4-1.5 ms and the Intel 6-20 ms, and at most 0.6 of the plain pass on both.
+- **P3:** the relit accumulation costs 1.0-1.3 x the tiled one.
+- **P4:** H103 holds on both: 1.02-1.05 on the 1080, 1.02-1.06 on the Intel.
+- **P5:** with everything moving the pass costs 1.0-1.5 x what it costs with the objects moving.
+
+**What each outcome means, fixed now, for each GPU on its own.**
+- **H103 holds:** the relit history is ready for that GPU's chain. **Turning it on by default is Keith's call.**
+- **Parity fails:** it does not go in, whatever it costs, and the cause is found first.
+- **It fails on cost only:** it does not go in at full size on that GPU. The next step there is the ratio computed at half size, which changes the picture and so needs
+  its own test on new scenes.
+- **No verdict** (six runs, fewer than two that count): nothing changes, and the reasons are reported.
+
+**Not asked here.** Whether metal movers should keep the vectors (section 227's five losing scenes); meshes, where a shadow test is a tree and not a list; scenes with more
+lights or spheres than these; and any page's use of it on a live view.
+
+(Section 229 is held for round 103's verdict.)
