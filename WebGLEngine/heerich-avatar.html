@@ -73,7 +73,9 @@
 // COLOR IS REAL, NOT DECORATIVE: assetVoxelizer samples each voxel's color from the mesh's own material (texture,
 // vertex color, or base color), and that RGB is passed straight through as each box's Heerich `style.fill` --
 // so the voxel-art render shows the model's actual surface colors, not a silhouette.
-import { loadGLTF } from "./tools/krbn/glbMesh.js";
+import { loadGLTF, poseFromClip } from "./tools/krbn/glbMesh.js";
+import { attachAiSignals } from "./ui/avatarSignals.mjs";
+import { rigLook, feelingRgb } from "./ui/avatarFeelings.mjs";
 import { mountModelPicker } from "./ui/modelPicker.js";
 import * as THREE from "three";
 import { voxelizeObject } from "./ui/assetVoxelizer.js";
@@ -90,7 +92,38 @@ const view = () => ({ width: Math.max(64, wrap.clientWidth | 0), height: Math.ma
 
 let voxels = null, dims = null, t = 0, timer = 0, busy = false, dead = false, loadErr = "";
 
-const rgbHex = (r, g, b) => "#" + [r, g, b].map((c) => Math.max(0, Math.min(255, Math.round(c * 255))).toString(16).padStart(2, "0")).join("");
+// the voxelizer hands out 0..255. This multiplied by 255 again (2026-12-23), so every voxel was white the moment its colour was read at all.
+const rgbHex = (r, g, b) => "#" + [r, g, b].map((c) => Math.max(0, Math.min(255, Math.round(c))).toString(16).padStart(2, "0")).join("");
+
+// 2026-12-23 -- THE AI'S FEELING (ui/avatarSignals.mjs): the figure is voxelized again in the middle of its clip for that feeling and its
+// colours lean toward the feeling's. No face: sixteen voxels tall, the whole head is a few cubes. A voice shows nothing here.
+let model = null, feeling = null, plain = null;
+const LEAN = 0.6, FRONT = 0;
+const ai = attachAiSignals({ feeling: repose, move: () => repose(ai.feeling) });
+function repose(f) { feeling = f; if (!model) return; if (f || ai.move) t = FRONT; try { voxels = voxelsFor(f); draw(); } catch (e) { say("could not pose it: " + (e && e.message ? e.message : e), true); } }
+/** The model as plain meshes standing where its skeleton puts them now: ui/assetVoxelizer.js reads the stored vertices and is left as it is. */
+function posedCopy(root) {
+  const out = new THREE.Group(), v = new THREE.Vector3();
+  root.traverse((o) => {
+    if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+    const g = o.geometry, n = g.attributes.position.count, at = new Float32Array(n * 3), copy = new THREE.BufferGeometry();
+    for (let i = 0; i < n; i++) o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).toArray(at, i * 3);
+    for (const k of ["uv", "color"]) if (g.attributes[k]) copy.setAttribute(k, g.attributes[k]);
+    copy.setAttribute("position", new THREE.BufferAttribute(at, 3)); copy.setIndex(g.index);
+    out.add(new THREE.Mesh(copy, o.material));
+  });
+  return out;
+}
+function voxelsFor(f) {
+  const clip = f || ai.move ? model.animations[rigLook(f, [], model.animations.map((a) => a.name), ai.move).clip] : null, rgb = feelingRgb(f);
+  let vox = plain;
+  if (clip) {
+    poseFromClip(model, THREE, (clip.duration || 0) / 2, null, clip);
+    vox = voxelizeObject(THREE, posedCopy(model.scene), { resolution: RESOLUTION, fill: true }).toJSON().voxels;
+  }
+  if (!rgb) return vox;
+  return vox.map(([x, y, z, ...c]) => { const lum = 0.35 + 0.65 * Math.max(...c.slice(0, 3)) / 255; return [x, y, z, ...[0, 1, 2].map((i) => c[i] + (rgb[i] * 255 * lum - c[i]) * LEAN), ...c.slice(3)]; });
+}
 
 function buildHeerich() {
   // Rebuilt from the frozen voxel list on every redraw (position/size/style never change -- only camera does),
@@ -98,9 +131,13 @@ function buildHeerich() {
   // and MEASURED the rebuild itself is the cheap half (~2ms of the ~50-90ms total) -- the CSG structure, not the
   // SVG projection, is what a rebuild costs, and skipping it would optimise the part that is already fast.
   const h = new Heerich({ tile: 18, gap: 0.05 });
+  // 2026-12-23 -- Heerich counts height DOWNWARD and depth AWAY from the viewer; the voxelizer counts both the other way. Passed straight
+  // through, every model stood on its head. Turning both keeps it the right way up, facing out, and not mirrored.
+  const top = Math.max(...voxels.map((v) => v[1])), far = Math.max(...voxels.map((v) => v[2]));
   for (const v of voxels) {
     const [x, y, z, r, g, b] = v;
-    h.applyGeometry({ type: "box", position: [x, y, z], size: [1, 1, 1], mode: "union", style: { fill: rgbHex(r, g, b), stroke: "#05070d", strokeWidth: 0.5 } });
+    h.applyGeometry({ type: "box", position: [x, top - y, far - z], size: [1, 1, 1], mode: "union",
+      style: { default: { fill: rgbHex(r, g, b), stroke: "#05070d", strokeWidth: 0.5 } } });   // 2026-12-23: per FACE, so `default`; a bare { fill } was ignored and every model came out grey
   }
   return h;
 }
@@ -153,7 +190,8 @@ async function loadAvatar(src, label) {
 
   const json = out.toJSON();
   if (!json.voxels || !json.voxels.length) { loadErr = label + " voxelized to nothing"; say(loadErr, true); return; }
-  voxels = json.voxels; dims = json.dims; GLB = label;
+  plain = json.voxels; dims = json.dims; GLB = label; model = gltf;
+  voxels = ai.feeling ? voxelsFor(ai.feeling) : plain;
   t = 0;
   draw();
 }

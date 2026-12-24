@@ -29,7 +29,7 @@
 // calibrated reference to refuse -- it says room temperature is hotter than boiling.
 import { SCENARIOS, kelvinOfWarmth, warmthOfKelvin, SLIP_DRAG } from "../../physics/blobKelvin.js";
 
-export const KELVIN_OBSERVABLES = [
+const KELVIN_OBSERVABLES = [
     "kelvinAtD", "warmthAtT", "roundTripErrFrac", "boilingKelvin", "roomTravelFrac", "stylisedKelvinAtMax",
     // v4085 -- COMPLETED: `kind` on both modes and `scenario` (convert's echo of the committed scenario name)
     // were returned and never declared. Same defect as v3850/v4082/v4084.

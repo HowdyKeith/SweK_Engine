@@ -9,7 +9,7 @@
 // marched grid or a VNDF sampler, chosen by albedoEstimator's rule), written for a completely different
 // purpose, and already gated. Two independent derivations of one quantity have to agree, and where they do
 // not, the disagreement has to sit where the weaker of them says it is weak.
-import { brdfLutEntry, brdfLut, lookupLut, splitSumBrdf, prefilterEnv, splitSumError } from "./splitSum.mjs";
+import { brdfLutEntry, brdfLut, lookupLut, splitSumBrdf, prefilterEnv, splitSumError, reportLines } from "./splitSum.mjs";
 import { buildTable, albedoAt } from "./energyCompensation.mjs";
 
 let fails = 0;
@@ -150,5 +150,9 @@ console.log("\n4. the prefiltered environment, and the table a renderer actually
 // on one value would have accepted 9.78% as easily as 32.83%. Sharing the sample set is what makes the
 // difference reported the FACTORISATION rather than two Monte Carlo estimates differencing their own noise.
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: splitSum.mjs "worst A+B ${worst.toFixed(6)}" made "worst A+B ${(worst * 0.999).toFixed(6)}".
+{ const t = reportLines(), n = (k) => Number((t.find((l) => l.includes(k)) || "").replace(/^.*?(\d+\.\d+).*$/, "$1")), lut = brdfLut({ K: 16, R: 16, samples: 512 }), worst = Math.max(...Array.from(lut.A, (a, i) => a + lut.B[i]));
+  ok("reportLines prints the table's own largest A + B (at 512 samples up to 2e-4 over 1, as section 1 found) and a uniform sky that prefilters to exactly 1", n("worst A+B") === Number(worst.toFixed(6)) && worst < 1 + 2e-4 && worst > 0.99 && n("uniform env") === 1, `worst ${n("worst A+B")}, uniform ${n("uniform env")}`); }
 console.log(fails ? "\nsplitSum-selfcheck: " + fails + " FAILED" : "\nsplitSum-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);

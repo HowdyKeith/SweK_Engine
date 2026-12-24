@@ -66,7 +66,7 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const clampGun = (u = {}) => ({ yaw: clamp(+u.yaw || 0, -1, 1), pitch: clamp(+u.pitch || 0, -1, 1), fire: +u.fire > 0 ? 1 : 0, drop: +u.drop > 0 ? 1 : 0, ignite: +u.ignite > 0 ? 1 : 0 });
 
 /** A pitch about the local x axis; positive raises a barrel that points along +z (the rotation is right-handed about -x). */
-export const pitchQuat = (p) => [-Math.sin(p / 2), 0, 0, Math.cos(p / 2)];
+const pitchQuat = (p) => [-Math.sin(p / 2), 0, 0, Math.cos(p / 2)];
 
 /** A turret at rest on a car: yaw and pitch in the chassis frame, a reload counter, tallies. */
 export function createTurret(spec = TURRET) { return { spec, yaw: 0, pitch: 0, reload: 0, shots: 0, hits: 0 }; }

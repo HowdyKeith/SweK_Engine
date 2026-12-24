@@ -13,6 +13,7 @@ import * as H from "./headToHead109.mjs";
 import { loadWeights } from "../../physics/learned/nedoNet.mjs";
 import { makeDatGpu } from "../../physics/learned/datWgsl.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ENG, "brain/rig-results/head-to-head109.json");
@@ -39,10 +40,13 @@ async function run() {
     r.solver = await H.solverAgreement(W, { fractions });
     r.floor = await H.roundingFloor(W);
     r.identity = await H.identity(W, ENG);
+    const card = await startCard();
     r.timing = await H.timing(fractions);
+    r.card = await card.end();
     r.verdict = H.verdictOf(r).line;
     fs.writeFileSync(OUT, JSON.stringify(r, null, 1) + "\n");
     for (const l of H.report(r)) console.log(l);
+    console.log(r.card.line);
     exitCleanly(0);
 }
 

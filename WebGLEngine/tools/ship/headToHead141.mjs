@@ -10,7 +10,7 @@ export const RATE = 150, DRIVES = Object.freeze([1000, 100, 10]);   // every 1,0
 export const AGREE = Object.freeze({ every: 100, steps: 180, seed: 7 });
 export const WARM = 180, TIMED = 1800, REAL_TIME_MS = 0.1, AGREE_DV = 1e-3, MIN_SPIKES = 500;
 
-export const driveOf = (n, every) => L.inputsOf(n, { rate: Array.from({ length: n }, (_, i) => (i % every === 0 ? RATE : 0)) });
+const driveOf = (n, every) => L.inputsOf(n, { rate: Array.from({ length: n }, (_, i) => (i % every === 0 ? RATE : 0)) });
 const finite = (v) => { for (let i = 0; i < v.length; i++) if (!Number.isFinite(v[i])) return false; return true; };
 
 /** Runs the round on `dev` (a GPUDevice). opts: { size, warm, timed, agreeSteps, BufferUsage, MapMode, now }. */
@@ -45,7 +45,7 @@ export function checks(r, adapterName, hardware) {
     ];
 }
 export const agrees = (r) => !!r.agreement && r.agreement.firstDiff === null && r.agreement.gpuSpikes === r.agreement.cpuSpikes && r.agreement.maxDv <= AGREE_DV;
-export const armOf = (r, every, chunk) => (r.timing || []).find((x) => x.every === every && x.chunk === chunk);
+const armOf = (r, every, chunk) => (r.timing || []).find((x) => x.every === every && x.chunk === chunk);
 export function verdictOf(r, cks) {
     if (!cks.every((c) => c.ok)) return { weighed: false, verdict: "NOT WEIGHED" };
     const main = armOf(r, AGREE.every, 18), rt = main.msPerStep <= REAL_TIME_MS;

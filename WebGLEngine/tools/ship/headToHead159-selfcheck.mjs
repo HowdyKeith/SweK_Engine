@@ -89,5 +89,9 @@ ok("4b off H142 on either MN9 fails check 2; a bad M or a left recovery of 11 fa
 const cmd = fs.readFileSync(path.join(ENG, "tools/ship/headToHead159Cmd.mjs"), "utf8");
 ok("5 the command exports nothing, fetches the connectome and H153's annotation pin only through the pinned fetcher, and writes H159's own file",
    !/^export /m.test(cmd) && /ensureData\(\{ repoRoot, log \}\)/.test(cmd) && /ensureData\(\{ repoRoot, pins: ANNOT_PIN/.test(cmd) && /head-to-head159/.test(cmd) && !/158/.test(cmd));
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: headToHead159.mjs "`[h159] M only: ${f(r.mOnly)}`" made "`[h159] M only: ${f(r.both)}`".
+{ const r = mk([40, 50], [80, 64]), c = H.checks(r, { rig: r.leftOnly.trials }), v = H.verdictOf(r, c), t = H.report({ ...r, checks: c, verdict: v });
+  ok("6 report gives each arm and each added type its rates with Shiu's side named, the cuts, and the verdict; not run says only that", t.includes("[h159] M only: Shiu's (right) 40.0, left 50.0 Hz") && t.includes("[h159] Shiu's 20 + M: Shiu's (right) 80.0, left 64.0 Hz") && t.includes("[h159] Shiu's 20 + right LB3c (1): Shiu's (right) 96.0, left 60.0 Hz") && /left rule recovers 14 of Shiu's 20$/.test(t[0]) && /^  drives true; holds true; balance 0\.80; cut \{"LB3b":0\.6,"LB3c":0\.04\}$/.test(t.at(-2)) && t.at(-1) === "[h159] MATCHED HOLDS; suppresses: LB3b" && H.report({ notRun: "no data" }).join() === "[h159] NOT RUN: no data", t.at(-2)); }
 console.log(fails ? `headToHead159-selfcheck: ${fails} FAILED` : "headToHead159-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);

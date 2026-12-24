@@ -8,6 +8,7 @@
 // subPose() is the whole coordinate story and is pure: the tank's (x along the length, y across, depth positive down, heading 0 = +x, a right turn increases it) -> the scene's (X = x, Y = -depth, Z = y;
 // rotation about Y by the heading, nose-up pitch about Z). THREE is passed in.
 "use strict";
+import { raisedMesh } from "./subTankRidgeView.mjs";
 import { createSeaMesh, CALM_OPTIONS } from "./seaThree.mjs";
 import { STYLES, DEFAULT_STYLE } from "./seaStyles.mjs";
 import { seaCameraFromView } from "../ui/seaFrame.mjs";
@@ -143,6 +144,7 @@ export function createView3d(THREE, canvas, { length = 500, width = 300, depthMa
     const view = { yaw: 0.6, pitch: 0.55, dist: 430 };   // v4899: closer, so the tank fills its panel
     const subs = new Map(), geo = {};
     const marks = createMarks(THREE, scene, { depthMax }); let obstacles = [];   // the sea's obstacles are handed in by the page each frame (setObstacles); goals and survey stations are read from the snapshot
+    const ground = { fn: null, mesh: null, mat: null };   // FOLLOW-UP 46: the raised floor (setFloor)
     let modelHost = models;   // v4909: a render/subModels3d.mjs host (or null): when a hull has a model assigned it is put on the boat, the procedural hull staying as the fallback
     // v4901 -- the ballast: bubbles while a tank is blown, a drop weight that falls (render/subBallastCues.mjs holds the arithmetic)
     let bubbles = { list: [], counter: 0 }, weights = [], lastT = null; const wasReleased = new Map();
@@ -185,6 +187,15 @@ export function createView3d(THREE, canvas, { length = 500, width = 300, depthMa
         },
         getFollow: () => follow,
         /** The sea's obstacles as the tank gives them (tank.sceneNow(): [{ type island|berg|ship, group, x, y, r, keel }]) -- drawn at the next frame as columns, floating discs with a keel and hulls; an empty list (or null) takes them away. Goal buoys and survey stations need no call: they come with the snapshot. */
+        /** FOLLOW-UP 46: a floor that is not flat, floor(x, y) -> depth in metres (or null for the flat one): its raised part is drawn as ground over the floor's plane (render/subTankRidgeView.mjs), also over the GPU sea, where the flat floor is not drawn. The same function again changes nothing. Returns the number of triangles drawn. */
+        setFloor(fn) {
+            if ((fn || null) === ground.fn) return ground.mesh ? ground.mesh.geometry.index.count / 3 : 0;
+            if (ground.mesh) { scene.remove(ground.mesh); ground.mesh.geometry.dispose(); ground.mesh = null; }
+            ground.fn = fn || null; if (!fn) return 0;
+            const m = raisedMesh(fn, { length, width, base: depthMax }), g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(m.positions, 3)); g.setAttribute("color", new THREE.BufferAttribute(m.colors, 3)); g.setIndex(m.index); g.computeVertexNormals();
+            if (!ground.mat) { ground.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }); if (lighting) lighting.patch(ground.mat); }
+            ground.mesh = new THREE.Mesh(g, ground.mat); scene.add(ground.mesh); return m.index.length / 3;
+        },
         setObstacles(list) { obstacles = Array.isArray(list) ? list : []; return obstacles.length; },
         /** For a gate: how many of each mark the view holds right now. */
         marksCounts: () => marks.counts(),
@@ -256,7 +267,7 @@ export function createView3d(THREE, canvas, { length = 500, width = 300, depthMa
         /** For a gate: how many dark-compass marks the view holds right now. */
         darkCount() { return dark.dark.size; },
         cues() { return { bubbles: bubbles.list.length, drawn: bubbleGeo.drawRange.count, weights: weights.length, resting: weights.filter((w) => w.rest >= 0).length }; },
-        dispose() { marks.dispose(); bubbleGeo.dispose(); weightMat.dispose(); sea.dispose(); for (const k of Object.keys(geo)) geo[k].dispose(); renderer.dispose(); },
+        dispose() { marks.dispose(); if (ground.mesh) ground.mesh.geometry.dispose(); if (ground.mat) ground.mat.dispose(); bubbleGeo.dispose(); weightMat.dispose(); sea.dispose(); for (const k of Object.keys(geo)) geo[k].dispose(); renderer.dispose(); },
     };
 }
 

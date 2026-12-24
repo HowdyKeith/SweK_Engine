@@ -142,7 +142,7 @@ export function buildGraph({ gates = null } = {}) {   // `gates`: a subset, for 
 const HUB = "tools/roundhouse/devices.mjs";
 
 /** Devices a gate names literally. Empty means it iterates the registry and depends on all of them. */
-export function namedDevices(gateSource) {
+function namedDevices(gateSource) {
     const out = new Set();
     for (const m of gateSource.matchAll(/getDevice\(\s*["']([A-Za-z0-9_]+)["']/g)) out.add(m[1]);
     return [...out];
@@ -152,7 +152,7 @@ export function namedDevices(gateSource) {
  * Rebuild one gate's dependency set with the hub resolved to the binds it actually reaches.
  * Returns null when the gate does not go through the hub, or names nothing (a census).
  */
-export function resolveHub(gate, files, readFile, graph) {
+function resolveHub(gate, files, readFile, graph) {
     if (!files.has(HUB)) return null;
     const src = readFile(gate);
     if (src == null) return null;

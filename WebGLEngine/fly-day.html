@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="demo:title" content="A Day in the Life of a Fly: the Threat">
+<meta name="demo:desc" content="A predator flies at a sitting fly. Every 10 ms the fly's compound eye renders the world on the GPU, the connectome's looming circuit (LPLC2 to the Giant Fiber) reads it, and the fly jumps when the Giant Fiber spikes. Stage 1 of the fly day demo.">
+<title>SweK A Day in the Life: the Threat</title>
+<!-- fly-day.html -- UNNUMBERED (the version is chosen at ship time). Stages 1, 2, 3 and 4a of brain/FLY_DAY_DEMO_WIP.md: the threat act (sections 6 and 6.1), the orient-and-return act (section 9; brain/flyDayOrientPage.orientActOnCard,
+     the same code tools/ship/flyDay.mjs --stage 2 runs; its "Measure" plays the two registered card lives and prints C1 and T, T being read on a hardware adapter only) and the forage act (section 10;
+     brain/flyDayForagePage.forageActOnPage, the same code tools/ship/flyDay.mjs --stage 3 runs; its "Measure" plays RECOV draw 9's two registered card days and prints their returns: C1 is read by
+     tools/flyDayStage3Agg.mjs against the key path's file, not here), and the chase act (section 11; brain/flyDayChasePage.chaseActOnPage, the same code tools/ship/flyDay.mjs --stage 4a runs; its
+     "Measure" plays the two registered card lives with fly:medial at 30 ms and prints their scores: C1 is read by tools/flyDayStage4aAgg.mjs, not here), and the day (section 12, stage 4b;
+     brain/flyDayWholePage.dayOnCard, the same code tools/ship/flyDay.mjs --stage 4b runs: every act in order on one clock, with the lesion switches, then the night's portrait and the honesty strip;
+     its "Measure" plays the two registered card days intact and prints each act's figures and the portrait's hash: CARD, REPLAY and PORTRAIT are read by tools/flyDayStage4bAgg.mjs, not here), and the
+     stealth toggle (section 13, stage 5; brain/flyDayStealthPage.stealthActOnCard, the same code tools/ship/flyDay.mjs --stage 5 runs: the threat act's predator plain, with still stripes or with
+     stripes sweeping down; with stripes chosen, "Measure" plays that arm's 30 registered flights and prints D1 and the LOOMs' takeoff frames: PICTURE, STRIPE and SHIFT are read by
+     tools/flyDayStage5Agg.mjs, not here; the words beside it are brain/flyDayStealthText.mjs's, quoted from the series' files), and the eye switch (section 14, stage 6;
+     brain/flyDayCpuPage.cpuActOnPage, the same code tools/ship/flyDay.mjs --stage 6 runs: the threat act on the CPU eye, the answer key's own eye made fast, with no WebGPU device; with the CPU chosen,
+     "Measure" plays the arm's 30 registered stage-6 flights and prints D1 and the whole frame's clock on this machine: EXACT, EXACT-PAGE and D3-CPU are read by tools/flyDayStage6Agg.mjs, not here; with no
+     WebGPU device, or with ?webgpu=off in the page's address, the page starts on the CPU eye and says so; until stage 8 the orient act and the day, which rendered on the card, were off then), and the eye
+     switch on the orient act and the day (section 16, stage 8; brain/flyDayCpuDay.orientActOnCpu and dayOnCpu, the same code tools/ship/flyDay.mjs --stage 8 runs: the orient act's ring neurons read the
+     answer key's own ring view, so the morning and the evening need no card, and the day's threat runs on the CPU eye; with the CPU chosen, the orient act's "Measure" plays the two registered card lives
+     and the day's plays stage 8's ten registered page days, each printing the whole tick's (and the threat's whole frame's) clock on this machine: SAME-DAY, ORIENT and D3-DAY are read by
+     tools/flyDayStage8Agg.mjs, not here; with no WebGPU device every act runs on the CPU), and the day's eyes switch (section 18, stage 10; brain/flyDayEscapePage.bothOf with
+     flyDayCpuDay.dayOnCpu's eyes "both", the same code tools/ship/flyDay.mjs --stage 10 runs: the day's threat act with both eyes on the CPU eye, the LOOM on the right on days 0 to 9 and mirrored to the
+     left on days 10 to 19 (and so on by tens), the left eye and its fiber drawn beside the right's, and the jump's direction the call of LC4's synapses onto DNp02 and DNp11 on the side that fired;
+     with BOTH chosen, the day's "Measure" plays stage 10's twenty registered page days, each printing its side, call and takeoff and the threat's whole frame's clock on this machine: PAGE and
+     D3-BOTH are read by tools/flyDayStage10Agg.mjs, not here). Stage 1: The run is brain/flyDayPage.threatActOnCard, the same code the gate's
+     page part runs (tools/ship/flyDayRun-selfcheck.mjs); the world and the online Giant Fiber are brain/flyDay.mjs's, the pictures brain/flyDayShow.mjs's. "Measure" plays the 30 registered runs and prints D1, D4 and
+     the whole frame's clock (D3 is read on a hardware adapter only). -->
+<style>
+  :root { --ink:#dbe6f5; --dim:#7e93ad; --edge:#243247; --bg:#080b11; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font:13px system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid var(--edge); flex-wrap:wrap; }
+  h1 { margin:0; font-size:14px; font-weight:700; color:#8fd0ff; }
+  select,input,button { background:#131c28; color:var(--ink); border:1px solid var(--edge); border-radius:7px; padding:5px 8px; font:12px system-ui,sans-serif; }
+  input { width:64px; } button { cursor:pointer; } button:disabled { opacity:.4; cursor:default; }
+  main { display:flex; flex-wrap:wrap; gap:16px; padding:12px; align-items:flex-start; }
+  .views { flex:0 1 720px; min-width:0; }
+  canvas { display:block; border:1px solid var(--edge); border-radius:8px; background:#05070b; width:100%; height:auto; }
+  h2 { font-size:12px; font-weight:600; color:var(--dim); margin:10px 0 4px; }
+  aside { flex:1 1 280px; max-width:440px; color:var(--dim); line-height:1.5; }
+  aside p { margin:0 0 9px; }
+  #stats { font:12px ui-monospace,monospace; color:var(--ink); white-space:pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>A Day in the Life</h1>
+  <label>act <select id="act"><option value="threat">the threat (stage 1)</option><option value="orient">orient and return (stage 2)</option><option value="forage">forage (stage 3)</option><option value="chase">the chase (stage 4a)</option><option value="day">the day (stage 4b)</option></select></label>
+  <span id="eyeControls"><label>eye <select id="eyeKind"><option value="card">the card (WebGPU)</option><option value="cpu">the CPU (no WebGPU)</option></select></label></span>
+  <span id="threatControls">
+  <label>flight <select id="kind"><option value="loom">LOOM (straight at the fly)</option><option value="recede">RECEDE (flying away)</option><option value="pass">PASS (going by)</option></select></label>
+  <label>predator <select id="stealth"><option value="plain">plain (stage 1)</option><option value="static">still stripes</option><option value="moving">moving stripes (the cuttlefish)</option></select></label>
+  <label>seed <input id="seed" type="number" min="1" max="85" value="1"></label>
+  <label>lead-in <select id="lead"><option value="none">none (stage 1)</option><option value="sky">blank sky, 0.5 s</option><option value="runup">already moving, 0.5 s</option></select></label>
+  <label><input id="jump" type="checkbox" checked style="width:auto"> jump</label>
+  </span>
+  <span id="orientControls" style="display:none">
+  <label>fly <select id="fly"><option value="PLASTIC-1">learned compass, draw 1</option><option value="PLASTIC-2">draw 2</option><option value="PLASTIC-3">draw 3</option><option value="PLASTIC-4">draw 4</option><option value="HAND">the rule set by hand</option><option value="OFF">vision off (path integration)</option></select></label>
+  <label>landmarks <select id="arm"><option value="far">far (300 cm)</option><option value="near">near (20 cm)</option></select></label>
+  <label>life <input id="life" type="number" min="0" max="99" value="0"></label>
+  </span>
+  <span id="forageControls" style="display:none">
+  <label>fly <select id="forageFly"></select></label>
+  <label>day <input id="forageLife" type="number" min="0" max="199" value="0"></label>
+  </span>
+  <span id="chaseControls" style="display:none">
+  <label>wiring <select id="chaseWiring"><option value="fly:medial">the fly's (front at the medial end)</option><option value="fly:lateral">the fly's (front at the lateral end)</option><option value="flat">no places (a switch)</option><option value="scrambled:1">places scrambled (seed 1)</option><option value="shuffled:3">targets shuffled (seed 3)</option><option value="sine">no circuit (a sine)</option><option value="none">no command</option></select></label>
+  <label>delay <select id="chaseDelay"><option value="0">0 ms</option><option value="1">10 ms</option><option value="2">20 ms</option><option value="3" selected>30 ms</option><option value="4">40 ms</option><option value="5">50 ms</option></select></label>
+  <label>life <input id="chaseLife" type="number" min="0" max="199" value="0"></label>
+  <label><input id="chaseSong" type="checkbox" checked style="width:auto"> the passer sings (stage 12b)</label>
+  </span>
+  <span id="dayControls" style="display:none">
+  <label>day <input id="dayK" type="number" min="0" max="99" value="0"></label>
+  <label>silence, in the chase <select id="dayChase"><option value="">nothing</option></select></label>
+  <label>in forage <select id="dayForage"><option value="">nothing</option></select></label>
+  <label><input id="dayGf" type="checkbox" style="width:auto"> cut the Giant Fiber's output</label>
+  <label>eyes <select id="dayEyes"><option value="one">one, the right (stage 8)</option><option value="both">both, with the circuit's direction (stage 10)</option></select></label>
+  <label><input id="daySong" type="checkbox" checked style="width:auto"> the passer sings in the chase (stage 12b)</label>
+  </span>
+  <label>pace <select id="slow"><option value="0">as fast as it runs</option><option value="1">the fly's time</option><option value="5" selected>5 x slower</option><option value="20">20 x slower</option></select></label>
+  <button id="play" disabled>Play</button><button id="stop" disabled>Stop</button><button id="measure" disabled>Measure the 30 runs</button><button id="listen" disabled style="display:none">Listen</button>
+</header>
+<main>
+  <div class="views">
+    <h2 id="h-world">From outside</h2>
+    <canvas id="world" width="480" height="270"></canvas>
+    <h2 id="h-eye">Through the fly's right eye, and the frame the looming circuit sees</h2>
+    <canvas id="eye" width="480" height="270"></canvas>
+    <h2 id="h-eyeL" style="display:none">During the threat, with both eyes: the fly's left eye, and the frame its looming circuit sees</h2>
+    <canvas id="eyeL" width="480" height="270" style="display:none"></canvas>
+    <h2 id="h-gf">The Giant Fiber</h2>
+    <canvas id="gf" width="480" height="120"></canvas>
+    <h2 id="h-gfL" style="display:none">During the threat, with both eyes: the left Giant Fiber</h2>
+    <canvas id="gfL" width="480" height="120" style="display:none"></canvas>
+    <h2 id="h-ear" style="display:none">The ear (stage 12b): the antennae's drives, the JO cells by side, and the ear's circuit</h2>
+    <canvas id="ear" width="480" height="280" style="display:none"></canvas>
+    <h2 id="h-portrait" style="display:none">The night: the day's record, drawn by a rule</h2>
+    <canvas id="portrait" width="720" height="720" style="display:none"></canvas>
+  </div>
+  <aside>
+    <p id="stats">starting...</p>
+    <p>Every 10 ms of the fly's time, the GPU renders the world from the fly's eye: six cube faces, gathered into the 757 cones of the eye. The bridge turns the cones into the 200 x 150 frame of the connectome model of
+       Zhao et al. (2023): an EMD array feeding 57 LPLC2 units at their FlyWire positions, whose count of active units drives the Giant Fiber, a leaky integrate-and-fire cell.</p>
+    <p>When the Giant Fiber spikes, the fly jumps. The jump is a scripted stand-in: away from the predator, climbing at 30 degrees, at 60 cm/s. Nothing was trained: this is the circuit's reflex.</p>
+    <p>A predator flying straight at the fly should make it jump before contact. One flying away, or going by at a fixed distance, should not.</p>
+    <p id="cpuText" style="display:none">On the CPU eye (stage 6), nothing is rendered on the GPU. The eye sees what the answer key sees: the world traced ray by ray (a 512 x 256 panorama, four rays a
+       pixel), but only near the predator, since every other ray meets the plain sky; then gathered into the same 757 cones, with the same arithmetic, so its values are the key's to the last bit. The
+       flights have the sky lead-in and the jump on, as stage 5's. Its speed is this machine's.</p>
+    <p id="cpuDayText" style="display:none">On the CPU (stage 8), nothing is rendered on the GPU. The orient act's ring neurons read the answer key's own ring view: the sky traced to the two
+       landmarks' disks, the view the card was graded against. In the day, the threat runs on the CPU eye (stage 6), and forage and the chase, which render nothing, run as before. The browser's sin, cos,
+       exp and atan2 differ from node's in their last bits, and a walking fly can carry such differences on; stage 8 measures how far they go in 1,500 ticks. Its speed is this machine's.</p>
+    <p id="orientText" style="display:none">The orient act: the fly walks from its door under two bright landmarks. Its 282 ring neurons read the rendered sky above the horizon every 10 ms, and its compass
+       neurons' connections from them weaken where both are active, so in each life it learns a map from the scene to its heading (the compass round's rule and trained weights, unchanged). In the calm first
+       third it turns to new goals and learns the map; then gusts push it, and it must hold its course by what it sees; from tick 1,000 it steers home by a home vector summed from the heading it believes. The
+       home vector is a sum, not neurons. With the landmarks near, parallax misleads the compass.</p>
+    <p id="forageText" style="display:none">The forage act: two flowers, each with one of the day's two odours, and one of them bad. The fly walks from one to the other. When it first smells a flower, 4,064
+       Kenyon cells fire as the odour draws them, and its mushroom body (the male connectome's Kenyon-cell-to-output wiring, taught by its own dopamine neurons) decides once: land or turn away. Landing on
+       the bad flower punishes it, and PPL1 teachers weaken the connections from the cells that fired; landing on the good one feeds it, through PAM teachers. After the 15th visit the meanings swap, and
+       the fly is not told. The recovery round's fly can let its lessons fade, so it can relearn; with its recovery off it learns once and then avoids both. The walk between flowers is a plain rule (it
+       always goes to the other flower), and the smell has no plume: these are stand-ins, not fly circuits.</p>
+    <p id="chaseText" style="display:none">The chase act: a second fly walks by, and the fly's target-tracking circuit turns it after the passer. The passer's bearing drives the 275 LC10a cells of
+       the eye on its side (both eyes within 15 degrees of straight ahead), each at its place on the dendritic sheet; their connections onto AOTU019 and AOTU025, and those onto the steering neurons DNa02,
+       carry the male connectome's synapse counts as weights; DNa02 right less left is the turn. Nothing was trained. The circuit sees the bearing 30 ms late, a delay chosen from flying flies' pursuits.
+       The fly walks at 2 cm/s and stands when within 0.3 cm; the passer is a path that meanders, not a fly. These are stand-ins. Switch the wiring to see what the cells' places do: with no places the
+       command is a switch, which overshoots at this delay; with no command the fly walks straight on.</p>
+    <p id="dayText" style="display:none">The day: the morning's walk out under the landmarks (the orient act to tick 1,000), forage, the threat, the chase, and the evening's walk home (the orient act's
+       last 500 ticks), on one clock of 10 ms ticks. Each act is its own world with its own seed: nothing carries between them but the clock and the record, and the order is a script. Silence a class of
+       cells and watch what it costs: one eye's LC10a, the front or back of their sheet, an AOTU type or one DNa02 in the chase; the PPL1 or PAM teachers in forage (a silenced teacher teaches nothing,
+       and the others teach as before); or cut the Giant Fiber's output, so it spikes and nothing moves. The chase's read-out stays the intact fly's, so a lesion is not hidden by re-calibrating. At night
+       the day's record is drawn by the rule below.</p>
+    <p id="bothText" style="display:none">With both eyes (stage 10), the day's threat comes from the right on days 0 to 9, from the left on days 10 to 19, and so on by tens: the left eye is the right's
+       mirror image with the 58 left LPLC2 units and its own Giant Fiber, and the fly jumps when either fiber spikes. Which way it jumps is read from the connectome: on the side whose fiber fired, the LC4
+       cells' synapses onto DNp02 (backward takeoffs) and DNp11 (forward ones), each weighting its cells' motion from the end of the lead-in to the jump. The jump is along the body's axis, backward,
+       forward or straight up, at 60 cm/s and climbing 30 degrees; no lateral DN is modelled, so it has no sideways part. The LC4 cells' motion is LPLC2's measure standing in for LC4's, and the
+       read-out's call is the circuit's, not a measured fly's. It runs on the CPU eye, with or without a card.</p>
+    <div id="dayStrip" style="display:none"></div>
+    <p id="bothStrip" style="display:none"></p>
+    <p id="songText" style="display:none">With the song (stage 12b), the passer sings as it walks: pips at 225 Hz, one every 34 ms. The fly's two antennae hear it as a figure of eight, the left
+       one strongest along an axis 45 degrees to the right of straight ahead and the right one along 45 degrees to the left, louder as the passer nears; their JO-A and JO-B cells fire at chance times at rates that follow, and the ear's circuit from the male connectome (865 cells, 12a's)
+       runs spike by spike under Shiu et al.'s rule. The panel draws the antennae's drives, the JO cells' firing by side, and the relay, the Giant Fiber, AMMC-A1, vPN1, pC1 and DNa02. The ear's Giant
+       Fiber is drawn and not wired: it starts no takeoff, and nothing the ear does moves the fly. Listen plays the antennae's motion as the fly would hear it, left and right.</p>
+    <p id="songStrip" style="display:none"></p>
+    <div id="stealthText" style="display:none"></div>
+  </aside>
+</main>
+<script type="module">
+import { requestDevice } from "/gfx/device.js";
+import * as M from "/brain/flyEmdLplc2Gf.mjs";
+import * as P from "/brain/flyDayPage.mjs";
+import * as P2 from "/brain/flyDayOrientPage.mjs";
+import * as W from "/brain/flyDayCompass.mjs";
+import * as P3 from "/brain/flyDayForagePage.mjs";
+import * as S3 from "/brain/flyDayForage.mjs";
+import * as P4 from "/brain/flyDayChasePage.mjs";
+import * as S4 from "/brain/flyDayChase.mjs";
+import * as PW from "/brain/flyDayWholePage.mjs";
+import * as Wh from "/brain/flyDayWhole.mjs";
+import * as LS from "/brain/flyDayLesion.mjs";
+import * as PS from "/brain/flyDayStealthPage.mjs";
+import * as StT from "/brain/flyDayStealthText.mjs";
+import * as PC from "/brain/flyDayCpuPage.mjs";
+import * as CD from "/brain/flyDayCpuDay.mjs";
+import * as ES from "/brain/flyDayEscape.mjs";
+import * as EP from "/brain/flyDayEscapePage.mjs";
+import * as SG from "/brain/flyDaySong.mjs";
+import * as SS from "/brain/flyDaySongShow.mjs";
+
+const el = (id) => document.getElementById(id), stats = el("stats");
+const canvases = { world: el("world"), eye: el("eye"), gf: el("gf") };
+let device = null, noGpu = null, units = null, busy = false, weights = {}, stopped = false, forageKit = null, forageClasses = null;
+let retino = null, bothKit = null;   // stage 10: the retinotopy (both sides' units and LC4 cells) and the BOTH act, built when BOTH is first played
+const bothCanvases = { world: el("world"), eye: el("eye"), eyeL: el("eyeL"), gf: el("gf"), gfL: el("gfL") };
+let songKit = null, sound = null, playing = null;   // stage 12b: the ear's model, fetched when the song is first played; the last chase's samples, and the sound playing
+const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : NaN; };
+const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.ceil(p * s.length) - 1)] : NaN; };
+const lock = (on) => { busy = on; el("play").disabled = on; el("measure").disabled = on; el("stop").disabled = !on || el("act").value === "threat"; };
+const ACT_TEXT = { threat: ["From outside", "Through the fly's right eye, and the frame the looming circuit sees", "The Giant Fiber", "Measure the 30 runs"],
+  orient: ["From above, round the door", "The compass and the ring neurons", "Heading error and distance from the door", "Measure the 2 card lives"],
+  forage: ["The two flowers, from above", "The mushroom body", "The day's visits", "Measure the 2 card days"],
+  chase: ["The two flies, from above", "The tracking circuit: LC10a to AOTU019 and AOTU025 to DNa02", "The passer's bearing", "Measure the 2 card lives"],
+  day: ["The act, from outside", "The act's circuit", "The act's trace", "Measure the 2 card days"] };
+function showAct() {
+  const a = el("act").value, t = ACT_TEXT[a];
+  el("eyeControls").style.display = a === "threat" || a === "orient" || a === "day" ? "" : "none";
+  el("threatControls").style.display = a === "threat" ? "" : "none"; el("orientControls").style.display = a === "orient" ? "" : "none"; el("orientText").style.display = a === "orient" ? "" : "none";
+  el("forageControls").style.display = a === "forage" ? "" : "none"; el("forageText").style.display = a === "forage" ? "" : "none";
+  el("chaseControls").style.display = a === "chase" ? "" : "none"; el("chaseText").style.display = a === "chase" ? "" : "none";
+  for (const id of ["dayControls", "dayText", "dayStrip", "h-portrait", "portrait"]) el(id).style.display = a === "day" ? "" : "none";
+  el("h-world").textContent = t[0]; el("h-eye").textContent = t[1]; el("h-gf").textContent = t[2]; el("measure").textContent = t[3];
+  const striped = a === "threat" && el("stealth").value !== "plain";
+  el("stealthText").style.display = striped ? "" : "none";
+  if (striped) el("measure").textContent = "Measure the arm's 30 flights";
+  const cpu = a === "threat" && el("eyeKind").value === "cpu";
+  el("cpuText").style.display = cpu ? "" : "none";
+  if (cpu) el("measure").textContent = "Measure the arm's 30 flights on the CPU eye";
+  // stage 8 (section 16): the orient act and the day on the CPU
+  const cpuDay = (a === "orient" || a === "day") && el("eyeKind").value === "cpu";
+  el("cpuDayText").style.display = cpuDay ? "" : "none";
+  if (cpuDay) el("measure").textContent = a === "orient" ? "Measure the 2 card lives on the CPU" : "Measure the 10 days on the CPU";
+  // stage 10 (section 18): the day with both eyes, on the CPU eye whichever eye is chosen
+  const both = a === "day" && el("dayEyes").value === "both";
+  for (const id of ["h-eyeL", "eyeL", "h-gfL", "gfL", "bothText", "bothStrip"]) el(id).style.display = both ? "" : "none";
+  if (both) el("measure").textContent = "Measure the 20 days with both eyes";   // the day's own headings stay: the right eye's canvases show each act's circuit
+  // stage 12b (section 22): the song in the chase act and the day act, on by default
+  const sing = (a === "chase" && el("chaseSong").checked) || (a === "day" && el("daySong").checked);
+  for (const id of ["h-ear", "ear", "songText", "songStrip", "listen"]) el(id).style.display = sing ? "" : "none";
+  el("listen").disabled = !sound;
+}
+// the stealth toggle (section 13): the striped arms' flights have the sky lead and the jump on (13.2), so those two controls are set and held while stripes are chosen
+function showStealth() {
+  const striped = el("stealth").value !== "plain";
+  if (striped) { el("lead").value = "sky"; el("jump").checked = true; }
+  el("lead").disabled = striped; el("jump").disabled = striped; showAct();
+  // and while the CPU eye is chosen (section 14: its flights are stage 5's, with the sky lead and the jump on)
+  if (el("eyeKind").value === "cpu") { el("lead").value = "sky"; el("jump").checked = true; el("lead").disabled = true; el("jump").disabled = true; }
+}
+// with no WebGPU device (sections 14 and 16): the CPU, and the card's option off; every act runs (the threat on the CPU eye; the orient act, alone and in the day, on the answer key's ring view)
+function noCard() {
+  el("eyeKind").value = "cpu"; el("eyeKind").querySelector('option[value="card"]').disabled = true;
+  showStealth();
+}
+const ARM_WORDS = { plain: "the plain predator", static: "still stripes", moving: "moving stripes" };
+async function playCpu(arm, kind, seed, pace) {
+  const r = await PC.cpuActOnPage({ units, canvases, flights: [{ arm, kind, seed }], pace, keepFrames: false, keyCheck: false }), x = r.flights[0];
+  stats.textContent = `${kind.toUpperCase()} seed ${seed}, ${ARM_WORDS[arm]}, on the CPU eye: ${x.frames} frames (${x.leadFrames} of them the sky lead-in), ${x.spikes.length} Giant Fiber spikes` + (x.takeoffFrame !== null ? `, jumped at ${x.takeoffFrame * 10} ms` : ", no jump") +
+    `\nwhole frame median ${med(r.frameMs).toFixed(2)} ms, p95 ${q(r.frameMs, 0.95).toFixed(2)} ms (this machine's CPU)`;
+}
+async function measureCpu(arm) {
+  let done = 0;
+  const r = await PC.cpuActOnPage({ units, canvases, flights: PC.registeredFlights6().filter((f) => f.arm === arm), keepFrames: false, keyCheck: false, onRun: () => { done++; stats.textContent = `measuring on the CPU eye: ${done} of 30 flights`; } });
+  const d1 = r.flights.filter((x) => x.d1).length;
+  stats.textContent = `D1 ${d1}/30 for ${ARM_WORDS[arm]} on the CPU eye (LOOM jumps, RECEDE and PASS silent), seeds 71 to 80, the sky lead` +
+    `\nwhole frame: median ${med(r.frameMs).toFixed(2)} ms, p95 ${q(r.frameMs, 0.95).toFixed(2)} ms over ${r.frameMs.length} frames, on this machine` + "\n(EXACT, EXACT-PAGE and D3-CPU are read by tools/flyDayStage6Agg.mjs from the files of tools/ship/flyDay.mjs --stage 6 and tools/flyDayCpuRun.mjs)";
+}
+function fillStealth() { const box = el("stealthText"); for (const l of StT.stealthLines()) { const p = document.createElement("p"); p.textContent = l; box.appendChild(p); } }
+async function playStealth(arm, kind, seed, pace) {
+  const r = await PS.stealthActOnCard({ device, units, canvases, flights: [{ arm, kind, seed }], pace, keepFrames: false }), x = r.flights[0];
+  stats.textContent = `${kind.toUpperCase()} seed ${seed}, ${arm === "moving" ? "moving" : "still"} stripes: ${x.frames} frames (${x.leadFrames} of them the sky lead-in), ${x.spikes.length} Giant Fiber spikes` + (x.takeoffFrame !== null ? `, jumped at ${x.takeoffFrame * 10} ms` : ", no jump") +
+    `\nwhole frame median ${med(r.frameMs).toFixed(2)} ms, p95 ${q(r.frameMs, 0.95).toFixed(2)} ms`;
+}
+async function measureStealth(arm) {
+  let done = 0;
+  const r = await PS.stealthActOnCard({ device, units, canvases, flights: PS.registeredFlights().filter((f) => f.arm === arm), keepFrames: false, onRun: () => { done++; stats.textContent = `measuring: ${done} of 30 flights`; } });
+  const d1 = r.flights.filter((x) => x.d1).length, loom = r.flights.filter((x) => x.kind === "loom");
+  stats.textContent = `D1 ${d1}/30 for the ${arm === "moving" ? "moving" : "still"} stripes (LOOM jumps, RECEDE and PASS silent), seeds 51 to 60, the sky lead` +
+    `\nthe LOOMs' takeoff frames: ${loom.map((x) => `${x.seed} ${x.takeoffFrame === null ? "none" : x.takeoffFrame}`).join(", ")}` + "\n(PICTURE, STRIPE and SHIFT are read by tools/flyDayStage5Agg.mjs from tools/ship/flyDay.mjs --stage 5's file)";
+}
+async function playOrient() {
+  stopped = false;
+  const fly = el("fly").value, arm = el("arm").value, k = Math.max(0, Math.min(99, Math.round(Number(el("life").value) || 0))), seed = W.DAY_ORIENT.lives[k];
+  const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * W.DAY_ORIENT.tickMs)) : null;
+  if (el("eyeKind").value === "cpu") {   // stage 8: the answer key's own ring view, no card
+    const r = await CD.orientActOnCpu({ weights: weights[fly] || null, fly, lives: [seed], arm, canvases, pace, stop: () => stopped });
+    const x = r.lives[0], cm = (u) => (u * W.DAY_ORIENT.stepCm).toFixed(2);
+    stats.textContent = x.early ? `stopped after ${x.ticks} ticks` : `life ${k} (seed ${seed}), ${fly}, landmarks ${arm}, on the CPU: orient score ${x.orient.toFixed(3)}, home score ${x.home.toFixed(3)}` +
+      `\nit was ${cm(x.out)} cm out at tick 1000 and came within ${cm(x.closest)} cm of its door` + `\nwhole tick median ${med(x.whole).toFixed(2)} ms, p95 ${q(x.whole, 0.95).toFixed(2)} ms (the ring view, the step and the drawing, on this machine's CPU)`;
+    return;
+  }
+  const r = await P2.orientActOnCard({ device, weights: weights[fly] || null, fly, lives: [seed], arm, canvases, pace, check: false, stop: () => stopped });
+  const x = r.lives[0], cm = (u) => (u * W.DAY_ORIENT.stepCm).toFixed(2);
+  stats.textContent = x.early ? `stopped after ${x.ticks} ticks` : `life ${k} (seed ${seed}), ${fly}, landmarks ${arm}: orient score ${x.orient.toFixed(3)}, home score ${x.home.toFixed(3)}` +
+    `\nit was ${cm(x.out)} cm out at tick 1000 and came within ${cm(x.closest)} cm of its door` + `\ntick median ${med(x.ms).toFixed(2)} ms, p95 ${q(x.ms, 0.95).toFixed(2)} ms`;
+}
+async function measureOrientCpu() {
+  let done = 0;
+  const r = await CD.orientActOnCpu({ weights: weights["PLASTIC-1"], canvases, onLife: () => { done++; stats.textContent = `measuring on the CPU: ${done} of 2 card lives`; } });
+  const whole = r.lives.flatMap((x) => x.whole);
+  stats.textContent = "the 2 registered card lives on the CPU (the answer key's own ring view, so there is no C1 to read):" + r.lives.map((x) => `\nlife ${x.seed}: orient ${x.orient.toFixed(3)}, home ${x.home.toFixed(3)}`).join("") +
+    `\nwhole tick: median ${med(whole).toFixed(2)} ms, p95 ${q(whole, 0.95).toFixed(2)} ms over ${whole.length} ticks, on this machine` + "\n(stage 8's rows are read by tools/flyDayStage8Agg.mjs from the files of tools/ship/flyDay.mjs --stage 8 and tools/flyDayCpuDayRun.mjs)";
+}
+async function measureOrient() {
+  let done = 0;
+  const r = await P2.orientActOnCard({ device, weights: weights["PLASTIC-1"], canvases, onLife: () => { done++; stats.textContent = `measuring: ${done} of 2 card lives`; } });
+  const err = r.lives.flatMap((x) => x.err), full = r.lives.flatMap((x) => x.full.map((f) => f.diff)), ms = r.lives.flatMap((x) => x.ms);
+  stats.textContent = `C1: card against the answer key, median of the per-tick max difference ${med(err).toFixed(4)} (bound 0.05), max ${Math.max(...err).toFixed(4)}; whole band against skipping: max ${Math.max(...full)}` +
+    `\nT: tick median ${med(ms).toFixed(2)} ms, p95 ${q(ms, 0.95).toFixed(2)} ms (bounds 10 and 20 ms; read on a hardware adapter only)` + r.lives.map((x) => `\nlife ${x.seed}: orient ${x.orient.toFixed(3)}, home ${x.home.toFixed(3)}`).join("");
+}
+const FLY_NAMES = { RECOV: "can relearn (recovery round), draw ", RECOVOFF: "recovery off, draw ", PLASTIC: "mushroom round, draw ", FROZEN: "no teaching, draw " };
+function fillForageFlies() {
+  const sel = el("forageFly");
+  for (const name of [S3.DAY_FORAGE.card.fly, ...S3.FLIES.filter((n) => n !== S3.DAY_FORAGE.card.fly)]) {
+    const o = document.createElement("option"), arm = S3.armOf(name); o.value = name;
+    o.textContent = name === "HAND" ? "the rule set by hand" : name === "HAND_B" ? "the rule set by hand, with recovery" : FLY_NAMES[arm] + name.slice(arm.length + 1); sel.appendChild(o);
+  }
+}
+async function kitForage() { if (!forageKit) { stats.textContent = "loading the mushroom body's wiring and the committed flies..."; forageKit = await P3.loadKit(); } return forageKit; }
+async function playForage() {
+  stopped = false;
+  const kit = await kitForage(), fly = el("forageFly").value, k = Math.max(0, Math.min(199, Math.round(Number(el("forageLife").value) || 0))), seed = S3.DAY_FORAGE.lives[k];
+  const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * S3.DAY_FORAGE.tickMs)) : null;
+  const r = await P3.forageActOnPage({ kit, fly, lives: [seed], canvases, pace, stop: () => stopped }), x = r.lives[0];
+  const half = (a, b) => { const V = x.visits.filter((v) => v.t >= a && v.t <= b), g = V.filter((v) => !v.bad), bd = V.filter((v) => v.bad); return `landed on ${g.filter((v) => v.go).length} of ${g.length} good visits and ${bd.filter((v) => v.go).length} of ${bd.length} bad ones`; };
+  stats.textContent = x.early ? `stopped after ${x.ticks} ticks, ${x.visits.length} visits` : `day ${k} (seed ${seed}), ${fly}: return ${x.ret.toFixed(3)} over ${(x.ticks * S3.DAY_FORAGE.tickMs / 1000).toFixed(1)} s` +
+    `\nbefore the swap it ${half(0, S3.DAY_FORAGE.swapAt - 1)}\nafter it, ${half(S3.DAY_FORAGE.swapAt, S3.DAY_FORAGE.visits - 1)}`;
+}
+async function measureForage() {
+  const kit = await kitForage(); let done = 0;
+  const r = await P3.forageActOnPage({ kit, canvases, onLife: () => { done++; stats.textContent = `measuring: ${done} of 2 card days`; } });
+  stats.textContent = `the 2 registered card days, ${r.fly}:` + r.lives.map((x) => `\nday ${x.seed}: return ${x.ret.toFixed(4)}, ${x.ticks} ticks, landed ${x.visits.map((v) => (v.go ? "1" : "0")).join("")}`).join("") +
+    "\n(C1, the page against the key path bit for bit, is read by tools/flyDayStage3Agg.mjs from tools/ship/flyDay.mjs --stage 3's file)";
+}
+// stage 12b (section 22): the song for one chase life, its ear drawn on the ear's canvas; the model built once from the ear's circuit (vendor/male-cns/ear-circuit.json)
+async function songOfPage() {
+  if (!songKit) songKit = await SS.songKitOf();
+  return SS.songOf({ model: songKit.model, canvas: el("ear") });
+}
+const heard = (x) => { if (x && x.audio) { sound = x.audio; el("listen").disabled = false; } return x && x.song ? "\n" + SS.songWords(x) : ""; };
+function listen() {
+  if (playing) { try { playing.stop(); } catch (e) { /* already ended */ } playing = null; el("listen").textContent = "Listen"; return; }
+  try { playing = SS.playSound(sound); el("listen").textContent = "Stop the sound"; playing.onended = () => { playing = null; el("listen").textContent = "Listen"; }; }
+  catch (e) { stats.textContent = "The sound could not play: " + (e && e.message || e); }
+}
+async function playChase() {
+  stopped = false;
+  const wiring = el("chaseWiring").value, delay = Number(el("chaseDelay").value), k = Math.max(0, Math.min(199, Math.round(Number(el("chaseLife").value) || 0))), seed = S4.DAY_CHASE.lives[k];
+  const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * S4.DAY_CHASE.tickMs)) : null;
+  const song = el("chaseSong").checked ? await songOfPage() : null;   // stage 12b: the passer sings, and the ear hears it
+  const r = song ? await P4.chaseActOnPage({ wiring, delay, lives: [seed], canvases, pace, every: pace ? 1 : 10, stop: () => stopped, song })
+    : await P4.chaseActOnPage({ wiring, delay, lives: [seed], canvases, pace, every: pace ? 1 : 10, stop: () => stopped }), x = r.lives[0];
+  stats.textContent = x.early ? `stopped after ${x.ticks} ticks` : `life ${k} (seed ${seed}), ${wiring} at ${delay * S4.DAY_CHASE.tickMs} ms: the passer was in front on ${x.scores.inFront} of ${x.scores.scored} scored ticks (${(100 * x.scores.inFront / x.scores.scored).toFixed(1)}%)` +
+    `\nfirst in front at tick ${x.scores.first}; ${x.scores.stood} ticks standing; least distance ${x.scores.least.toFixed(2)} cm\ntick median ${x.msMedian.toFixed(3)} ms, p95 ${x.msP95.toFixed(3)} ms`;
+  stats.textContent += heard(x);   // stopped early too: the song heard so far
+}
+async function measureChase() {
+  let done = 0;
+  const r = await P4.chaseActOnPage({ canvases, onLife: () => { done++; stats.textContent = `measuring: ${done} of 2 card lives`; } });
+  stats.textContent = `the 2 registered card lives, ${r.wiring} at ${r.delay * S4.DAY_CHASE.tickMs} ms:` + r.lives.map((x) => `\nlife ${x.seed}: in front on ${x.scores.inFront} of ${x.scores.scored} scored ticks, first in front at tick ${x.scores.first}, ${x.scores.stood} ticks standing`).join("") +
+    "\n(C1, the page against the key path bit for bit, is read by tools/flyDayStage4aAgg.mjs from tools/ship/flyDay.mjs --stage 4a's file)";
+}
+function fillDay() {
+  const sel = el("dayChase");
+  for (const [n, cells] of Object.entries(LS.CHASE_CLASSES)) { const o = document.createElement("option"); o.value = n; o.textContent = `${n} (${cells.length} cell${cells.length > 1 ? "s" : ""})`; sel.appendChild(o); }
+  const strip = el("dayStrip"), add = (t, c) => { const p = document.createElement("p"); p.textContent = t; if (c) p.style.color = c; strip.appendChild(p); };
+  add("The portrait's rule:", "var(--ink)"); for (const l of Wh.ruleLines()) add(l);
+  add("The honesty strip, what drives each part and its registered verdicts (quoted from brain/FLY_DAY_DEMO_WIP.md):", "var(--ink)"); for (const l of Wh.stripLines()) add(l);
+  el("bothStrip").textContent = "The threat with both eyes (stage 10): " + ES.ESCAPE.strip;
+  el("songStrip").textContent = "The hearing (stage 12b): " + SG.SONG.strip;
+}
+// stage 10 (section 18): the BOTH act, its two read-outs built once from the retinotopy and the LC4 direction circuit
+async function bothOfPage() {
+  if (bothKit) return bothKit;
+  const res = await fetch("/" + ES.ESCAPE.files.circuit); if (!res.ok) throw new Error("the LC4 direction circuit's file answered " + res.status);
+  const unitsL = M.latticeUnits(retino, { side: "L" }).units.map((u) => ({ x: u.x, y: u.y }));
+  bothKit = EP.bothOf({ unitsR: units, unitsL, retino, circuit: await res.json() });
+  return bothKit;
+}
+const bothWords = (t) => `the threat with both eyes, ${t.side === "R" ? "from the right" : "from the left (mirrored)"}: ` + (t.takeoffFrame !== null ? `jumped at ${t.takeoffFrame * 10} ms (${t.takeoffBy.map((l) => (l === "R" ? "the right" : "the left")).join(" and ")} fiber), ${EP.callWords(t.call)}` : "no jump");
+async function dayKit() {
+  const kit = await kitForage();
+  if (!forageClasses) {
+    forageClasses = LS.forageClassesOf(kit.circuit); const sel = el("dayForage");
+    for (const n of ["PPL1", "PAM"]) { const o = document.createElement("option"); o.value = n; o.textContent = `${n} (${forageClasses[n].length} teachers)`; sel.appendChild(o); }
+  }
+  return kit;
+}
+const daySummary = (r) => {
+  const o = r.orient, f = r.forage, t = r.threat, c = r.chase, lines = [];
+  if (o && typeof o.orient === "number" && typeof o.home === "number") lines.push(`morning and evening: orient score ${o.orient.toFixed(3)}, home score ${o.home.toFixed(3)}`);
+  if (f) lines.push(`forage: landed ${f.visits.map((v) => (v.go ? "1" : "0")).join("")}, return ${f.ret.toFixed(3)}`);
+  if (t && t.eyes === "both") lines.push(bothWords(t));   // stage 10
+  else if (t) lines.push(`the threat: ${t.spikes.length} Giant Fiber spikes, ` + (t.takeoffFrame !== null ? `jumped at ${t.takeoffFrame * 10} ms` : "no jump"));
+  if (c) lines.push(`the chase: the passer in front on ${c.scores.inFront} of ${c.scores.scored} scored ticks (${(100 * c.scores.inFront / c.scores.scored).toFixed(1)}%)`);
+  lines.push("the clock: " + r.clock.map((s) => `${s.act} ${s.from}-${s.to}`).join(", "));
+  if (r.portrait) lines.push(`the portrait: ${r.portrait.strokes} lines, ${r.portrait.segments} segments, hash ${r.portrait.hash}`);
+  return lines.join("\n");
+};
+async function playDay() {
+  stopped = false;
+  const kit = await dayKit(), k = Math.max(0, Math.min(99, Math.round(Number(el("dayK").value) || 0))), ch = el("dayChase").value, fo = el("dayForage").value;
+  const lesion = { chase: ch ? LS.CHASE_CLASSES[ch] : [], forage: fo ? forageClasses[fo] : [], gfCut: el("dayGf").checked };
+  const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * 10)) : null;
+  const named = [ch && "the chase's " + ch, fo && "forage's " + fo, lesion.gfCut && "the Giant Fiber's output"].filter(Boolean);
+  const song = el("daySong").checked ? await songOfPage() : null;   // stage 12b: the passer sings in the chase act
+  if (el("dayEyes").value === "both") {   // stage 10: both eyes on the CPU eye, the circuit's direction
+    const both = await bothOfPage(), rb = await CD.dayOnCpu({ units, weights: weights["PLASTIC-1"], kit, k, lesion, canvases: bothCanvases, pace, stop: () => stopped, picture: true, keyCheck: false,
+      eyes: "both", both, song, onAct: (act) => { stats.textContent = `day ${k} with both eyes: the ${act} is done`; } });
+    if (rb.picture) PW.drawPortrait(el("portrait").getContext("2d"), rb.picture);
+    stats.textContent = (rb.early ? `stopped (day ${k})` : `day ${k} with both eyes on the CPU${named.length ? ", silenced: " + named.join(", ") : ", nothing silenced"}`) + "\n" + daySummary(rb) + heard(rb.chase);
+    return;
+  }
+  const onCpu = el("eyeKind").value === "cpu", onAct = (act) => { stats.textContent = `day ${k}: the ${act} is done`; };
+  if (song) {   // stage 12b: the day with the song in its chase act, on the CPU or on the card
+    const rs = onCpu ? await CD.dayOnCpu({ units, weights: weights["PLASTIC-1"], kit, k, lesion, canvases, pace, stop: () => stopped, picture: true, keyCheck: false, onAct, song })
+      : await PW.dayOnCard({ device, units, weights: weights["PLASTIC-1"], kit, k, lesion, canvases, pace, check: false, picture: true, stop: () => stopped, onAct, song });
+    if (rs.picture) PW.drawPortrait(el("portrait").getContext("2d"), rs.picture);
+    stats.textContent = (rs.early ? `stopped (day ${k})` : `day ${k}${onCpu ? " on the CPU" : ""}${named.length ? ", silenced: " + named.join(", ") : ", nothing silenced"}`) + "\n" + daySummary(rs) + heard(rs.chase);
+    return;
+  }
+  const r = onCpu ? await CD.dayOnCpu({ units, weights: weights["PLASTIC-1"], kit, k, lesion, canvases, pace, stop: () => stopped, picture: true, keyCheck: false, onAct })   // stage 8: no card
+    : await PW.dayOnCard({ device, units, weights: weights["PLASTIC-1"], kit, k, lesion, canvases, pace, check: false, stop: () => stopped, picture: true, onAct });
+  if (r.picture) PW.drawPortrait(el("portrait").getContext("2d"), r.picture);
+  stats.textContent = (r.early ? `stopped (day ${k})` : `day ${k}${onCpu ? " on the CPU" : ""}${named.length ? ", silenced: " + named.join(", ") : ", nothing silenced"}`) + "\n" + daySummary(r);
+}
+async function measureDay() {
+  const kit = await dayKit(), out = [];
+  for (const k of PW.registeredCardDays()) {
+    const r = await PW.dayOnCard({ device, units, weights: weights["PLASTIC-1"], kit, k, canvases, picture: true, onAct: (act) => { stats.textContent = `measuring: card day ${k}, the ${act} is done`; } });
+    if (r.picture) PW.drawPortrait(el("portrait").getContext("2d"), r.picture);
+    out.push(`card day ${k}:\n` + daySummary(r));
+  }
+  stats.textContent = out.join("\n") + "\n(CARD, REPLAY and PORTRAIT are read by tools/flyDayStage4bAgg.mjs from tools/ship/flyDay.mjs --stage 4b's file)";
+}
+async function measureDayCpu() {
+  const kit = await dayKit(), out = [], whole = [], frames = [];
+  for (const k of CD.CPU_DAY.pageDays) {
+    const r = await CD.dayOnCpu({ units, weights: weights["PLASTIC-1"], kit, k, canvases, picture: true, keyCheck: false, onAct: (act) => { stats.textContent = `measuring on the CPU: day ${k}, the ${act} is done`; } });
+    if (r.picture) PW.drawPortrait(el("portrait").getContext("2d"), r.picture);
+    whole.push(...r.orient.whole); frames.push(...r.threat.ms.map((m) => m.whole));
+    out.push(`day ${k}: orient ${r.orient.orient.toFixed(3)}, home ${r.orient.home.toFixed(3)}; forage's return ${r.forage.ret.toFixed(3)}; the threat ${r.threat.spikes.length} spikes, ` + (r.threat.takeoffFrame !== null ? `jumped at ${r.threat.takeoffFrame * 10} ms` : "no jump")
+      + `; the chase in front on ${r.chase.scores.inFront} of ${r.chase.scores.scored}; the portrait ${r.portrait.hash}`);
+  }
+  stats.textContent = "stage 8's 10 registered page days on the CPU, intact:\n" + out.join("\n") + `\nthe morning's and evening's whole ticks: median ${med(whole).toFixed(2)} ms, p95 ${q(whole, 0.95).toFixed(2)} ms over ${whole.length} ticks;`
+    + ` the threat's whole frames: median ${med(frames).toFixed(2)} ms, p95 ${q(frames, 0.95).toFixed(2)} ms over ${frames.length} frames, on this machine` + "\n(SAME-DAY, ORIENT and D3-DAY are read by tools/flyDayStage8Agg.mjs from the files of tools/ship/flyDay.mjs --stage 8 and tools/flyDayCpuDayRun.mjs)";
+}
+
+// stage 10 (section 18): the twenty registered page days with both eyes, intact
+async function measureDayBoth() {
+  const kit = await dayKit(), both = await bothOfPage(), out = [], frames = [];
+  for (const k of ES.ESCAPE.pageDays) {
+    const r = await CD.dayOnCpu({ units, weights: weights["PLASTIC-1"], kit, k, canvases: bothCanvases, picture: true, keyCheck: false, eyes: "both", both,
+      onAct: (act) => { stats.textContent = `measuring with both eyes: day ${k}, the ${act} is done`; } });
+    if (r.picture) PW.drawPortrait(el("portrait").getContext("2d"), r.picture);
+    frames.push(...r.threat.ms.map((m) => m.whole));
+    out.push(`day ${k}: ${bothWords(r.threat)}; the portrait ${r.portrait.hash}`);
+  }
+  stats.textContent = "stage 10's 20 registered page days with both eyes, intact:\n" + out.join("\n") + `\nthe threat's whole frames: median ${med(frames).toFixed(2)} ms, p95 ${q(frames, 0.95).toFixed(2)} ms over ${frames.length} frames, on this machine`
+    + "\n(PAGE and D3-BOTH are read by tools/flyDayStage10Agg.mjs from the files of tools/ship/flyDay.mjs --stage 10 and tools/flyDayEscapeRun.mjs)";
+}
+
+async function play() {
+  if (busy) return; lock(true);
+  if (el("act").value === "orient") { try { await playOrient(); } catch (e) { stats.textContent = "the life failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("act").value === "forage") { try { await playForage(); } catch (e) { stats.textContent = "the day failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("act").value === "chase") { try { await playChase(); } catch (e) { stats.textContent = "the chase failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("act").value === "day") { try { await playDay(); } catch (e) { stats.textContent = "the day failed: " + (e && e.message || e); } lock(false); return; }
+  try {
+    const kind = el("kind").value, seed = Math.max(1, Math.min(85, Math.round(Number(el("seed").value) || 1))), arm = el("stealth").value;
+    // slow motion: each 10 ms of the fly's time is shown for `slow` x 10 ms (the wait comes after the frame's clock is read)
+    const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * 10)) : null;
+    if (el("eyeKind").value === "cpu") { await playCpu(arm, kind, seed, pace); lock(false); return; }
+    if (arm !== "plain") { await playStealth(arm, kind, seed, pace); lock(false); return; }
+    const r = await P.threatActOnCard({ device, units, canvases, takeoff: el("jump").checked, runs: [{ kind, seed }], pace, lead: el("lead").value });
+    const x = r.runs[0];
+    stats.textContent = `${kind.toUpperCase()} seed ${seed}: ${x.frames} frames${x.leadFrames ? ` (${x.leadFrames} of them the lead-in)` : ""}, ${x.spikes.length} Giant Fiber spikes` + (x.takeoffFrame !== null ? `, jumped at ${x.takeoffFrame * 10} ms` : ", no jump") +
+      `\nwhole frame median ${med(r.frameMs).toFixed(2)} ms, p95 ${q(r.frameMs, 0.95).toFixed(2)} ms`;
+  } catch (e) { stats.textContent = "the run failed: " + (e && e.message || e); }
+  lock(false);
+}
+
+async function measure() {
+  if (busy) return; lock(true);
+  if (el("act").value === "orient") { try { await (el("eyeKind").value === "cpu" ? measureOrientCpu() : measureOrient()); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("act").value === "forage") { try { await measureForage(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("act").value === "chase") { try { await measureChase(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("act").value === "day" && el("dayEyes").value === "both") { try { await measureDayBoth(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("act").value === "day") { try { await (el("eyeKind").value === "cpu" ? measureDayCpu() : measureDay()); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("eyeKind").value === "cpu") { try { await measureCpu(el("stealth").value); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("stealth").value !== "plain") { try { await measureStealth(el("stealth").value); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
+  try {
+    let done = 0;
+    const r = await P.threatActOnCard({ device, units, canvases, onRun: () => { done++; stats.textContent = `measuring: ${done} of 30 runs`; } });
+    const d1 = r.runs.filter((x) => x.d1).length, loom = r.runs.filter((x) => x.kind === "loom"), d4 = loom.filter((x) => x.d4 && x.d4.held).length;
+    stats.textContent = `D1 ${d1}/30 (LOOM jumps, RECEDE and PASS silent)\nD4 ${d4}/${loom.length} (the predator stops growing after the jump)\nD3 whole frame: median ${med(r.frameMs).toFixed(2)} ms, p95 ${q(r.frameMs, 0.95).toFixed(2)} ms over ${r.frameMs.length} frames` +
+      `\n(D3 is the registered row on a hardware adapter only)`;
+  } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); }
+  lock(false);
+}
+
+try {
+  try {
+    if (new URLSearchParams(location.search).get("webgpu") === "off") throw new Error("WebGPU is switched off by the page's address (?webgpu=off)");
+    const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64;
+    device = await requestDevice(cv, { backend: "webgpu", offscreen: true });
+    // with no adapter, gfx/device answers with its null backend (it draws nothing) rather than throwing: that is no card
+    if (!device || device.backend !== "webgpu") throw new Error("no WebGPU adapter: gfx/device answered with its " + (device ? device.backend : "missing") + " backend");
+  } catch (e) { device = null; noGpu = String((e && e.message) || e).slice(0, 200); }
+  const res = await fetch("/vendor/male-cns/giant-fiber-visual-retinotopy.json"); if (!res.ok) throw new Error("the retinotopy file answered " + res.status);
+  retino = await res.json(); units = M.latticeUnits(retino, { side: "R" }).units.map((u) => ({ x: u.x, y: u.y }));
+  const wr = await fetch("/brain/flyCompassRound.jsonl"); if (!wr.ok) throw new Error("the compass round's file answered " + wr.status);
+  const wt = await wr.text(); for (const s of W.DAY_ORIENT.draws) weights["PLASTIC-" + s] = P2.weightsFromJsonl(wt, s);
+  stats.textContent = device ? `ready: ${units.length} LPLC2 units. Choose a flight and press Play.`
+    : `ready on the CPU eye: ${units.length} LPLC2 units. There is no WebGPU device here (${noGpu}), so every act runs on the CPU: the threat on the CPU eye (stage 6), the orient act, alone and in the day, on the answer key's own ring view (stage 8).`;
+  fillForageFlies(); fillDay(); fillStealth();
+  el("play").onclick = play; el("measure").onclick = measure; el("stop").onclick = () => { stopped = true; }; el("act").onchange = showAct; el("stealth").onchange = showStealth; el("eyeKind").onchange = showStealth; el("dayEyes").onchange = showAct;
+  el("chaseSong").onchange = showAct; el("daySong").onchange = showAct; el("listen").onclick = listen;   // stage 12b
+  if (!device) noCard();
+  showAct(); lock(false);
+} catch (e) { stats.textContent = "The page could not start: " + (e && e.message || e); }
+</script>
+</body>
+</html>

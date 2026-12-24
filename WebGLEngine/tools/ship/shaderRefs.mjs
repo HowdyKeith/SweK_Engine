@@ -103,7 +103,7 @@ export function selfExclusions() {
     return [me, me.replace(/\.mjs$/, "-selfcheck.mjs")];
 }
 
-export function walkTree(root) {
+function walkTree(root) {
     const out = [];
     const walk = (dir) => {
         let entries; try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }

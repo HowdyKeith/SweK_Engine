@@ -79,7 +79,7 @@ export const OPTICS_KNOB_CHOICES = ({ mode } = {}) => {
 };
 
 
-export function opticsDefaults(hyp) {
+function opticsDefaults(hyp) {
     const h = { mode: "airy", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

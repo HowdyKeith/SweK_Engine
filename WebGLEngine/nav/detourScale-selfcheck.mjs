@@ -199,4 +199,8 @@ console.log("\n" + (fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN") +
     "\nAlso not claimed: that these 40 routes speak for worlds this engine has not loaded. The census is the " +
     "instrument; the engine's numbers are one reading with it.");
 REPORT.write();
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: detourScale.mjs "shipped pad ${" made "shipped pad 1${".
+{ const t = DS.reportLines().join(" "), M = DS.MEASURED_AT_V4552, want = [M.obstruction.blockedFractionPct + "% of edges blocked", M.routes + " routes, " + M.unreachable + " unreachable", "median " + M.excursion.median, "p99 " + M.excursion.p99, "max " + M.excursion.max, "shipped pad " + M.shippedPad];
+  ok("reportLines prints the record's own numbers, each beside its name", want.every((w) => t.includes(w)) && !/undefined|NaN/.test(t), want.filter((w) => !t.includes(w)).join("; ")); }
 process.exit(fails ? 1 : 0);

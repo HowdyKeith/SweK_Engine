@@ -13,12 +13,16 @@
 // and not assumed to be within some tolerance picked before the device answered.
 "use strict";
 import { runWgslComputeNative, headlessGpuSkipReason } from "../../tools/ship/headlessGpu.mjs";
-import { BRDF_LUT_WGSL, PREFILTER_ENV_WGSL, packLutParams, packPrefilterCases, ENV_KIND, F32_FLOOR_ABS } from "./splitSumWgsl.mjs";
+import { BRDF_LUT_WGSL, PREFILTER_ENV_WGSL, packLutParams, packPrefilterCases, ENV_KIND, F32_FLOOR_ABS, PI } from "./splitSumWgsl.mjs";
 import { brdfLut, prefilterEnv } from "./splitSum.mjs";
 
 let fails = 0;
 const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  ") + name + (detail ? "   " + detail : "")); if (!cond) fails++; };
 const report = (s) => console.log("  ----  " + s);
+
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: splitSumWgsl.mjs "port const PI = 3.141592653589793" made "port const PI = 3.14159265".
+ok("PI is Math.PI, and the shader's own constant is the same number", PI === Math.PI && [...(BRDF_LUT_WGSL + PREFILTER_ENV_WGSL).matchAll(/PI_F : f32 = ([\d.]+)/g)].every((m) => Number(m[1]) === PI) && /PI_F : f32/.test(BRDF_LUT_WGSL));
 
 async function main() {
     const skip = headlessGpuSkipReason();

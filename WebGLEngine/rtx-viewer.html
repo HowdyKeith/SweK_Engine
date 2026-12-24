@@ -25,13 +25,13 @@
 <div id="hud">
   <div id="cap">RTX viewer</div>
   <div id="be">requesting a WebGPU device&hellip;</div>
-  <div id="sub">drag to orbit &middot; wheel to dolly &middot; <a id="sceneToggle" href="#">scene</a> &middot; <a id="materialToggle" href="#">material</a> &middot; <a id="skyToggle" href="#">sky</a> &middot; <a id="directToggle" href="#">direct</a> &middot; <a id="vertexColorsToggle" href="#">vertex colors</a> &middot; <a id="meshMaterialsToggle" href="#">mesh materials</a> &middot; <a id="instancesToggle" href="#">instances</a> &middot; <a id="cutoutToggle" href="#">cutout</a> &middot; <a id="mixToggle" href="#">second mesh</a> &middot; <a href="/server.html">&larr; back</a></div>
+  <div id="sub">drag to orbit &middot; wheel to dolly &middot; <a id="sceneToggle" href="#">scene</a> &middot; <a id="materialToggle" href="#">material</a> &middot; <a id="metalToggle" href="#">metal</a> &middot; <a id="skyToggle" href="#">sky</a> &middot; <a id="directToggle" href="#">direct</a> &middot; <a id="vertexColorsToggle" href="#">vertex colors</a> &middot; <a id="meshMaterialsToggle" href="#">mesh materials</a> &middot; <a id="instancesToggle" href="#">instances</a> &middot; <a id="cutoutToggle" href="#">cutout</a> &middot; <a id="mixToggle" href="#">second mesh</a> &middot; <a href="/server.html">&larr; back</a></div>
 </div>
 <script type="module" src="/ui/originNotice.js"></script>
 <script type="module">
 import { requestDevice } from "/gfx/device.js";
 import { describeWebGPU, showOriginBanner } from "/ui/webgpuProbe.mjs";
-import { loadMeshBvh, loadCityBvh, makeRtSession, instanceGrid, orbitEye, dragOrbit, dollyOrbit } from "/render/rtViewer.mjs";
+import { loadMeshBvh, loadCityBvh, makeRtSession, instanceGrid, orbitEye, dragOrbit, dollyOrbit, METAL_NAMES } from "/render/rtViewer.mjs";
 
 const cvs = document.getElementById("c"), beEl = document.getElementById("be"), subEl = document.getElementById("sub");
 const toggleEl = document.getElementById("sceneToggle");
@@ -43,6 +43,7 @@ const meshMaterialsToggleEl = document.getElementById("meshMaterialsToggle");
 const instancesToggleEl = document.getElementById("instancesToggle");
 const cutoutToggleEl = document.getElementById("cutoutToggle");
 const mixToggleEl = document.getElementById("mixToggle");
+const metalToggleEl = document.getElementById("metalToggle");
 const fail = (m) => { beEl.innerHTML = '<span class="bad">' + m + "</span>"; };
 
 // RTX round 5 -- which scene to load, read once at page load (not hot-swapped mid-session: a running WebGPU
@@ -100,11 +101,16 @@ const ALPHA_P = 0.5;
 const ALPHA = !CUTOUT && new URLSearchParams(location.search).get("alpha") === "true";
 const MIX_MODEL = "building-small-a.glb";
 const MIX = new URLSearchParams(location.search).get("mix") === "true";
-const qs = (scene, material, sky, direct, vertexColors, meshMaterials, instances, cutout, alpha = ALPHA, mix = MIX) => "?scene=" + scene + "&material=" + material + "&sky=" + sky + "&direct=" + direct + "&vertexColors=" + vertexColors + "&meshMaterials=" + meshMaterials + "&instances=" + instances + "&cutout=" + cutout + (INSTANCE_TREE ? "" : "&tree=false") + (alpha ? "&alpha=true" : "") + (mix ? "&mix=true" : "");
+// 2026-12-23 -- `metal`: gold, silver, copper or aluminium in their measured colours, under material=microfacet only (inert under lambertian)
+const rawMetal = new URLSearchParams(location.search).get("metal"), METAL = METAL_NAMES.includes(rawMetal) ? rawMetal : null;
+const qs = (scene, material, sky, direct, vertexColors, meshMaterials, instances, cutout, alpha = ALPHA, mix = MIX, metal = METAL) => "?scene=" + scene + "&material=" + material + "&sky=" + sky + "&direct=" + direct + "&vertexColors=" + vertexColors + "&meshMaterials=" + meshMaterials + "&instances=" + instances + "&cutout=" + cutout + (INSTANCE_TREE ? "" : "&tree=false") + (alpha ? "&alpha=true" : "") + (mix ? "&mix=true" : "") + (metal ? "&metal=" + metal : "");
 toggleEl.href = qs(SCENE === "city" ? "tile" : "city", MATERIAL, SKY, DIRECT, VERTEX_COLORS, MESH_MATERIALS, INSTANCES, CUTOUT);
 toggleEl.textContent = SCENE === "city" ? "try the pavement tile" : "try the procedural city";
 materialToggleEl.href = qs(SCENE, MATERIAL === "microfacet" ? "lambertian" : "microfacet", SKY, DIRECT, VERTEX_COLORS, MESH_MATERIALS, INSTANCES, CUTOUT);
 materialToggleEl.textContent = MATERIAL === "microfacet" ? "try lambertian" : "try microfacet + energy compensation";
+const nextMetal = [null, ...METAL_NAMES][(METAL_NAMES.indexOf(METAL) + 2) % (METAL_NAMES.length + 1)];
+metalToggleEl.href = qs(SCENE, "microfacet", SKY, DIRECT, VERTEX_COLORS, MESH_MATERIALS, INSTANCES, CUTOUT, ALPHA, MIX, nextMetal);
+metalToggleEl.textContent = nextMetal ? "try " + nextMetal.toUpperCase() : "try no metal (a rough glass-like surface)";
 const nextSky = SKY_VALUES[(SKY_VALUES.indexOf(SKY) + 1) % SKY_VALUES.length];
 skyToggleEl.href = qs(SCENE, MATERIAL, nextSky, DIRECT, VERTEX_COLORS, MESH_MATERIALS, INSTANCES, CUTOUT);
 const SKY_LABEL = { gradient: "the gradient sky", envMap: "the analytic captured environment map", sceneCapture: "a REAL scene-captured environment map" };
@@ -175,7 +181,7 @@ async function main() {
     try {
         session = makeRtSession(device, { mesh, w: cvs.width, h: cvs.height, spp: 1, material: MATERIAL, sky: SKY, direct: DIRECT, vertexColors: VERTEX_COLORS, meshMaterials: MESH_MATERIALS,
             instances: INSTANCES ? instanceGrid(extra ? [mesh, extra] : mesh, INSTANCES) : null, instanceTree: INSTANCE_TREE, cutout: CUTOUT ? CUTOUT_MARGIN : null,
-            extraMeshes: extra ? [extra] : [], alpha: ALPHA ? ALPHA_P : null });
+            extraMeshes: extra ? [extra] : [], alpha: ALPHA ? ALPHA_P : null, metal: METAL });
     } catch (e) { return fail("makeRtSession threw: " + e.message); }
     // v4919 -- the session's bounds, which are the placements' under instances: the mesh's own say where ONE copy is
     bounds = session.bounds;
@@ -186,7 +192,7 @@ async function main() {
     const instNote = INSTANCES ? `${INSTANCES * INSTANCES} instances (${INSTANCE_TREE ? "tree" : "list"})` : "one copy";
     const cutNote = CUTOUT ? `any-hit cutout, margin ${CUTOUT_MARGIN}` : ALPHA ? `any-hit alpha, each hit kept with p ${ALPHA_P}` : "solid triangles";
     const mixNote = extra ? `, a second mesh (${MIX_MODEL})` : MIX ? ", second mesh ignored (pavement tile with instances only)" : "";
-    subEl.textContent += ` -- ${meshCounts()}, ${MATERIAL} material, ${SKY} sky, ${directNote}, ${vcNote}, ${mmNote}, ${instNote}${mixNote}, ${cutNote}`;
+    subEl.textContent += ` -- ${meshCounts()}, ${MATERIAL} material${METAL ? (MATERIAL === "microfacet" ? " in " + METAL : " (" + METAL + " inert -- lambertian ignores it)") : ""}, ${SKY} sky, ${directNote}, ${vcNote}, ${mmNote}, ${instNote}${mixNote}, ${cutNote}`;
 
     cvs.addEventListener("pointerdown", (e) => { dragging = [e.clientX, e.clientY]; cvs.setPointerCapture(e.pointerId); });
     addEventListener("pointerup", () => { dragging = null; });

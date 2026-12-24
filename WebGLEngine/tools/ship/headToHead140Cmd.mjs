@@ -12,6 +12,7 @@ import { makeNedoResident } from "../../physics/learned/nedoResident.mjs";
 import { makeNedoGpuWide } from "../../physics/learned/nedoWgslWide.mjs";
 import { makeNedoGpuFused } from "../../physics/learned/nedoWgslFused.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2);
 const at = args.indexOf("--timed"), timed = at >= 0 ? Number(args[at + 1]) : H.TIMED, SMOKE = args.includes("--allow-software") || timed !== H.TIMED;
@@ -35,9 +36,10 @@ async function read() {
     const wide = makeNedoGpuWide(dev, o), fused = makeNedoGpuFused(dev, o);
     const arms = { resident: makeNedoResident(dev, o), wide: (i, p, g) => wide.forward(i, p, g), fused: (i, p, g) => fused.forward(i, p, g), weights };
     const t0 = Date.now(), reps = SMOKE ? Math.min(3, timed) : H25.REPS;
-    const reading = await H.readOn(arms, { timed, warm: SMOKE ? 1 : H.WARMUP, h125: (a) => H25.timingAt(a, H.SHEET.side, H.SHEET.iterations, reps, SMOKE ? 1 : H25.WARMUP) });
-    const full = { round: "H140", adapter: name, smoke: SMOKE, ...reading };
+    const card = await startCard(), reading = await H.readOn(arms, { timed, warm: SMOKE ? 1 : H.WARMUP, h125: (a) => H25.timingAt(a, H.SHEET.side, H.SHEET.iterations, reps, SMOKE ? 1 : H25.WARMUP) });
+    const full = { round: "H140", adapter: name, smoke: SMOKE, ...reading, card: await card.end() };
     write({ ...full, checks: H.checks(full, name), verdict: H.verdictOf(full), seconds: (Date.now() - t0) / 1000 });
+    console.log(full.card.line);
     exitCleanly(0);
 }
 if (args[0] === "read") await read();

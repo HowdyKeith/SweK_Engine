@@ -32,7 +32,7 @@ export const runPilotFor = (vsMax, pilot) => (vsMax === AF.AUTOPILOT_FLIGHT.vsMa
 
 /** The arena for an arm: build()'s default head-on fight at SECONDS, every fighter's pilot wrapped by the angle round's height rule with the arm's shape; silent arms' seats never fire. */
 export function armArena(seed, arm, seconds = SECONDS, shapes = SHAPES) {   // `shapes`: 2026-12-09, docs/BOMBER-SHORT-DIVE.md; the default is this round's
-    const b = BF.build(seed, "head-on", { fighterClass: "trainer", scale: 2, gunners: "regular", seconds }), bomber = b.arena.crafts[0], sh = shapes[shapeOf(arm)];
+    const b = BF.build(seed, "head-on", { bomberRadiusScale: null, fighterClass: "trainer", scale: 2, gunners: "regular", seconds }), bomber = b.arena.crafts[0], sh = shapes[shapeOf(arm)];
     if (b.partsTrigger !== true) throw new Error("bomberDiveShape: the registered fight flies the parts trigger, the default");
     for (const c of b.arena.crafts.slice(1)) { c.pilot = ANG.heightRule(c.pilot, bomber, sh.offset, ANG.REACH_M, sh.release, sh.runPilot ? sh.runPilot(bomber, c.pilot, c) : runPilotFor(sh.vsMax, c.pilot)); c.shape = sh; if (sh.runPilot) c.clock = () => b.arena.t; }   // runPilot (bomber, pilot) -> pilot: 2026-12-09, docs/BOMBER-GUN-DIVE.md
     if (silentArm(arm)) for (const st of bomber.seats) { const d = st.decide; st.decide = (...a) => ({ ...d(...a), fire: false }); st.silenced = true; }

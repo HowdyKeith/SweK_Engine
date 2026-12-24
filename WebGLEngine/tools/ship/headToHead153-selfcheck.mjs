@@ -61,5 +61,10 @@ ok("3c H152's R comes from its committed result (19 ids) and H151's 14 from its 
 const cmd = fs.readFileSync(path.join(ENG, "tools/ship/headToHead153Cmd.mjs"), "utf8");
 ok("4 the command exports nothing, fetches only through the pinned fetcher with the annotation pin, and writes H153's own file",
    !/^export /m.test(cmd) && /ensureData\(\{ repoRoot, pins: H\.ANNOT_PIN/.test(cmd) && /head-to-head153/.test(cmd) && !/14[0-9]|15[0-24-9]/.test(cmd));
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: headToHead153.mjs "RAISERS.includes" made "CUTTERS.includes".
+{ const { CUTTERS, RAISERS } = await import("./headToHead151.mjs"), named = [...CUTTERS.slice(0, 3), ...RAISERS], swap = (id) => (/^h[0-4]$/.test(id) ? named[Number(id.slice(1))] : id), T3 = H.parseTsv(mkTable().replace(/(?<=\t)h[0-4](?=\t)/g, swap)), r3 = H.readOn(T3, con.map(swap), { ids: { ...ids, h151: ids.h151.map(swap) } }), c3 = H.checks(r3, { rows: T3.rows }), v3 = H.verdictOf(r3, c3);
+  const t = H.report({ ...r3, checks: c3, verdict: v3 }), after = (k) => { const i = t.findIndex((l) => l.startsWith("[h153] " + k)); let n = 0; while (/^    /.test(t[i + 1 + n] || "")) n++; return n; };
+  ok("5 report lists the two MN9 with side, class, type and transmitter, H151's cutters and raisers, every recruited inhibitor, and ends with the verdict", after("MN9:") === 2 && after("H151's top three") === 3 && after("H151's raisers") === 2 && t.some((l) => l.startsWith("    " + CUTTERS[0] + "  left  central")) && after("H152's") === R.length && t.includes(`    ${F.MN9.left}  left  motor / x  type MN9  nt acetylcholine`) && t.at(-1) === "[h153] CONSISTENT" && !/undefined|NaN/.test(t.join()) && H.report({ notRun: "no data" }).join() === "[h153] NOT RUN: no data", `${after("H151's raisers")} raisers, ${after("H152's")} inhibitors`); }
 console.log(fails ? `headToHead153-selfcheck: ${fails} FAILED` : "headToHead153-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);

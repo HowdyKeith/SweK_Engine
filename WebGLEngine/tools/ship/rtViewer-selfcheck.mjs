@@ -1883,12 +1883,12 @@ console.log("\n3-5. THE PRESENT KERNEL, THE NAME-BASED DEVICE INTEGRATION, AND A
         "a page that never read them would still start a session, with one copy and solid triangles");
     ok("  and both have a link on the page, and every other toggle's link carries them across",
         /id="instancesToggle"/.test(page) && /id="cutoutToggle"/.test(page) && /instancesToggleEl\.href\s*=\s*qs\(/.test(page) && /cutoutToggleEl\.href\s*=\s*qs\(/.test(page) &&
-        // v4925: nine links now, and the cutout link's own arguments are the cycle's next state rather than CUTOUT itself
-        (page.match(/\.href = qs\([^\n]*INSTANCE[^\n]*CUTOUT[^\n]*\);/g) || []).length === 9,
-        `${(page.match(/\.href = qs\([^\n]*INSTANCE[^\n]*CUTOUT[^\n]*\);/g) || []).length} of the page's 9 toggle links name both`);
+        // 2026-12-23: ten with the metal link; v4925: nine links then, and the cutout link's own arguments are the cycle's next state rather than CUTOUT itself
+        (page.match(/\.href = qs\([^\n]*INSTANCE[^\n]*CUTOUT[^\n]*\);/g) || []).length === 10,
+        `${(page.match(/\.href = qs\([^\n]*INSTANCE[^\n]*CUTOUT[^\n]*\);/g) || []).length} of the page's 10 toggle links name both`);
     ok("*** v4925 -- the page reads `alpha` and `mix` from the URL and passes the alpha rule and the second mesh into makeRtSession, and every link carries them ***",
         /get\("alpha"\)/.test(page) && /get\("mix"\)/.test(page) && /alpha\s*:\s*ALPHA\s*\?\s*ALPHA_P\s*:\s*null/.test(page) && /extraMeshes\s*:\s*extra\s*\?\s*\[extra\]\s*:\s*\[\]/.test(page) &&
-        /instanceGrid\(extra \? \[mesh, extra\] : mesh, INSTANCES\)/.test(page) && /alpha = ALPHA, mix = MIX\)/.test(page) && /id="mixToggle"/.test(page),
+        /instanceGrid\(extra \? \[mesh, extra\] : mesh, INSTANCES\)/.test(page) && /alpha = ALPHA, mix = MIX, metal = METAL\)/.test(page) && /id="mixToggle"/.test(page),
         "a page that never read them would still start, solid and with one mesh");
     ok("  v4947 -- and the status line counts BOTH meshes when a second is mixed in, in both places the page prints counts",
         /extra\s*\?\s*`\$\{mesh\.triangleCount\} \+ \$\{extra\.triangleCount\} triangles/.test(page) && (page.match(/\$\{meshCounts\(\)\}/g) || []).length === 2 && !/\$\{mesh\.triangleCount\} triangles, \$\{mesh\.vertexCount\} vertices --/.test(page),

@@ -1,0 +1,399 @@
+{
+ "schema": 1,
+ "registered": "brain/FLY_LPLC2_ONSET_2026-12-22.md",
+ "source": "Gruntman, Romani and Reiser 2019, eLife 8:e50706; recordings FigShare 10.25378/janelia.11328086.v1, CC BY-NC 4.0, not carried here",
+ "what": "a T5 cell's peak response to a dark bar flashed at its best place over its peak response to the same bar stepping in its preferred direction",
+ "conditions": [
+  {
+   "widthDeg": 9.0,
+   "stepMs": 160,
+   "cells": 14,
+   "rho": 0.9342,
+   "perCell": [
+    {
+     "cell": 2,
+     "ratio": 0.9275
+    },
+    {
+     "cell": 3,
+     "ratio": 1.0033
+    },
+    {
+     "cell": 5,
+     "ratio": 0.8843
+    },
+    {
+     "cell": 6,
+     "ratio": 0.9287
+    },
+    {
+     "cell": 7,
+     "ratio": 0.8398
+    },
+    {
+     "cell": 8,
+     "ratio": 0.8478
+    },
+    {
+     "cell": 9,
+     "ratio": 1.1492
+    },
+    {
+     "cell": 10,
+     "ratio": 0.9857
+    },
+    {
+     "cell": 12,
+     "ratio": 1.2305
+    },
+    {
+     "cell": 13,
+     "ratio": 0.8709
+    },
+    {
+     "cell": 14,
+     "ratio": 1.2152
+    },
+    {
+     "cell": 15,
+     "ratio": 1.2885
+    },
+    {
+     "cell": 16,
+     "ratio": 0.9396
+    },
+    {
+     "cell": 17,
+     "ratio": 0.8706
+    }
+   ]
+  },
+  {
+   "widthDeg": 4.5,
+   "stepMs": 160,
+   "cells": 15,
+   "rho": 1.1547,
+   "perCell": [
+    {
+     "cell": 1,
+     "ratio": 0.8503
+    },
+    {
+     "cell": 2,
+     "ratio": 0.7964
+    },
+    {
+     "cell": 3,
+     "ratio": 1.5619
+    },
+    {
+     "cell": 5,
+     "ratio": 1.3022
+    },
+    {
+     "cell": 6,
+     "ratio": 0.9197
+    },
+    {
+     "cell": 7,
+     "ratio": 0.8907
+    },
+    {
+     "cell": 8,
+     "ratio": 1.2608
+    },
+    {
+     "cell": 9,
+     "ratio": 1.1547
+    },
+    {
+     "cell": 10,
+     "ratio": 1.2212
+    },
+    {
+     "cell": 12,
+     "ratio": 1.3416
+    },
+    {
+     "cell": 13,
+     "ratio": 0.8318
+    },
+    {
+     "cell": 14,
+     "ratio": 1.3618
+    },
+    {
+     "cell": 15,
+     "ratio": 0.9465
+    },
+    {
+     "cell": 16,
+     "ratio": 1.3192
+    },
+    {
+     "cell": 17,
+     "ratio": 0.9502
+    }
+   ]
+  },
+  {
+   "widthDeg": 2.25,
+   "stepMs": 160,
+   "cells": 13,
+   "rho": 1.1046,
+   "perCell": [
+    {
+     "cell": 1,
+     "ratio": 0.588
+    },
+    {
+     "cell": 2,
+     "ratio": 1.2386
+    },
+    {
+     "cell": 3,
+     "ratio": 1.1046
+    },
+    {
+     "cell": 5,
+     "ratio": 1.3705
+    },
+    {
+     "cell": 6,
+     "ratio": 0.8117
+    },
+    {
+     "cell": 7,
+     "ratio": 0.9861
+    },
+    {
+     "cell": 9,
+     "ratio": 1.7824
+    },
+    {
+     "cell": 10,
+     "ratio": 0.9679
+    },
+    {
+     "cell": 12,
+     "ratio": 1.186
+    },
+    {
+     "cell": 13,
+     "ratio": 1.1233
+    },
+    {
+     "cell": 14,
+     "ratio": 1.5787
+    },
+    {
+     "cell": 16,
+     "ratio": 0.6561
+    },
+    {
+     "cell": 17,
+     "ratio": 1.0242
+    }
+   ]
+  },
+  {
+   "widthDeg": 9.0,
+   "stepMs": 40,
+   "cells": 14,
+   "rho": 0.8015,
+   "perCell": [
+    {
+     "cell": 2,
+     "ratio": 0.314
+    },
+    {
+     "cell": 3,
+     "ratio": 0.9622
+    },
+    {
+     "cell": 5,
+     "ratio": 0.7564
+    },
+    {
+     "cell": 6,
+     "ratio": 0.8381
+    },
+    {
+     "cell": 7,
+     "ratio": 0.6039
+    },
+    {
+     "cell": 8,
+     "ratio": 0.833
+    },
+    {
+     "cell": 9,
+     "ratio": 0.9643
+    },
+    {
+     "cell": 10,
+     "ratio": 0.9033
+    },
+    {
+     "cell": 12,
+     "ratio": 0.7482
+    },
+    {
+     "cell": 13,
+     "ratio": 0.6588
+    },
+    {
+     "cell": 14,
+     "ratio": 0.901
+    },
+    {
+     "cell": 15,
+     "ratio": 0.8789
+    },
+    {
+     "cell": 16,
+     "ratio": 0.7701
+    },
+    {
+     "cell": 17,
+     "ratio": 0.6734
+    }
+   ]
+  },
+  {
+   "widthDeg": 4.5,
+   "stepMs": 40,
+   "cells": 15,
+   "rho": 0.6419,
+   "perCell": [
+    {
+     "cell": 1,
+     "ratio": 0.3723
+    },
+    {
+     "cell": 2,
+     "ratio": 0.5058
+    },
+    {
+     "cell": 3,
+     "ratio": 0.683
+    },
+    {
+     "cell": 5,
+     "ratio": 0.5735
+    },
+    {
+     "cell": 6,
+     "ratio": 0.8289
+    },
+    {
+     "cell": 7,
+     "ratio": 0.5854
+    },
+    {
+     "cell": 8,
+     "ratio": 0.6419
+    },
+    {
+     "cell": 9,
+     "ratio": 0.7727
+    },
+    {
+     "cell": 10,
+     "ratio": 0.6416
+    },
+    {
+     "cell": 12,
+     "ratio": 0.6766
+    },
+    {
+     "cell": 13,
+     "ratio": 0.6001
+    },
+    {
+     "cell": 14,
+     "ratio": 0.9673
+    },
+    {
+     "cell": 15,
+     "ratio": 0.7396
+    },
+    {
+     "cell": 16,
+     "ratio": 0.8288
+    },
+    {
+     "cell": 17,
+     "ratio": 0.4527
+    }
+   ]
+  },
+  {
+   "widthDeg": 2.25,
+   "stepMs": 40,
+   "cells": 10,
+   "rho": 0.6065,
+   "perCell": [
+    {
+     "cell": 1,
+     "ratio": 0.4234
+    },
+    {
+     "cell": 2,
+     "ratio": 0.5374
+    },
+    {
+     "cell": 3,
+     "ratio": 0.5053
+    },
+    {
+     "cell": 5,
+     "ratio": 0.5485
+    },
+    {
+     "cell": 6,
+     "ratio": 0.5903
+    },
+    {
+     "cell": 7,
+     "ratio": 0.6227
+    },
+    {
+     "cell": 13,
+     "ratio": 0.7103
+    },
+    {
+     "cell": 14,
+     "ratio": 0.8598
+    },
+    {
+     "cell": 16,
+     "ratio": 0.6353
+    },
+    {
+     "cell": 17,
+     "ratio": 0.6859
+    }
+   ]
+  }
+ ],
+ "sha256": {
+  "1": "0ff3d06d7c4186db0a053b294d5652b973f615368f1eeccb8b8ad9aa4cb387fb",
+  "2": "f9bbf7ca292d970d0d4b854832750855820093c68d5d5694fbcfa4a6aaa47767",
+  "3": "7cc7caece72ca9de8ba534fc81e2bf2545b3bfc751a355baee552c993f4f2a47",
+  "4": "10e372b2371d96d29243380e98256ce6a9d34b39d68e2aa1465a902843f86095",
+  "5": "e89474ac9b519068f575d80b8f59f1df42a5f788a3f3c9b7fd4e0ed7a4435aac",
+  "6": "6387a2ddcec94fc0b0dc6419722a9eaa89991704da4845ef623288dc8fa3beaf",
+  "7": "c27e3d99fc0b715b005b2ddce4a405e38f36b81f21222afbfcf2eda8235de8f1",
+  "8": "ad33f097c46b821eb46d2f59f5ad6e2fd7ff61b7d8f55d1da574a8252d0ffa3e",
+  "9": "c8f526270e0c941027255b0064898f108337487591a3d14930352eee1080ccb2",
+  "10": "f4f0386b782de0c0510229fe775a391bfbc0961b38958b6a68da2edbf0ffbb59",
+  "11": "07bcc7a3370f817d8be1fb3f9127c118608ba9d688bd8d6943b54390ccab35dc",
+  "12": "ec24f2841207eef04d80614e91791da52b8fe6699b990dd9f5bb8b28f1577314",
+  "13": "aefbab728ab065ce5d27f960dbedf5d6827109520e69c74bc4339f5b4f726fca",
+  "14": "327cd9cd51706781f8a5dbe507f3b17afbfe56896b4f54a2f129c88f94eb2e53",
+  "15": "69ef28202eef328b40686f02cdb7136e5d8ada0bceeb6c42ac9bfe199caac28a",
+  "16": "3243c7d43b8f0354a911c8359bfab514d3303cce4a18a8edf1d003fecdc51f42",
+  "17": "71032bc5ddc6f93d4bc80b6556d89e930de508635422be2b64880561334062c4"
+ }
+}

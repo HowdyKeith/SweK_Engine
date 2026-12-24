@@ -32,6 +32,7 @@ export class BiomeDecorPool {
         this.biomeMap = biomeMap;
         this.seed = seed;
         this.placedEntities = [];   // entity ids we've spawned (for clear/regen)
+        this._placedIds = new Set();   // the same ids, for isPlanted()
 
         // Worker pool size: cap at navigator.hardwareConcurrency or 4
         const hwc = (typeof navigator !== "undefined" && navigator.hardwareConcurrency) || 4;
@@ -232,6 +233,7 @@ export class BiomeDecorPool {
                     });
                     if (result?.ok && result.id != null) {
                         this.placedEntities.push(result.id);
+                        this._placedIds.add(result.id);
                         totalPlaced++;
                     }
                 } catch (e) { /* swallow spawn errors */ }
@@ -252,7 +254,11 @@ export class BiomeDecorPool {
             try { this.router.exec({ type: "entity:despawn", id }); } catch {}
         }
         this.placedEntities = [];
+        this._placedIds.clear();
     }
+
+    /** Did this pool set this entity on the ground? */
+    isPlanted(id) { return this._placedIds.has(id); }
 
     dispose() {
         for (const w of this.workers) {

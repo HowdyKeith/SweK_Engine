@@ -18,7 +18,8 @@ import * as P3 from "./pinball3.mjs";
 import { signTest } from "./voxelHome.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
-export const RESULTS = "brain/pinball4Round.jsonl", TABLE3_FILE = "brain/pinball/pinballTable3.mjs";
+export const RESULTS = "brain/pinball4Round.jsonl";
+const TABLE3_FILE = "brain/pinball/pinballTable3.mjs";
 export const BALLS = Object.freeze(Array.from({ length: 600 }, (_, k) => 940001 + k));
 export const PLAYERS = P3.PLAYERS, ALPHA = 0.01, RELAUNCH_MARK = 20;
 export const WORDS = Object.freeze({ Q1: P3.WORDS.Q1 });

@@ -5,6 +5,7 @@
 // sub-boards (one per player's sector); legal targets highlight even when they land
 // in another player's sector. First player to deliver checkmate wins.
 import * as T from "../simulation/ThreePlayerChess.js";
+import { tellAvatars } from "../ui/engineMoods.mjs";
 import { buildVoxelMesh } from "../gpu/voxelCreature.js";
 
 const CELL = 4, FLOOR_Y = 1, BASEGAP = 5;
@@ -92,6 +93,7 @@ export default {
                 b.style.background = bg;
                 if (p) { b.textContent = T.SYM[p.t]; b.style.color = TXTCOL[p.o]; b.style.fontWeight = "700"; } else b.textContent = "";
             }
+            if (S.game.winner != null) tellAvatars(S.game.winner === 0 ? "gameWon" : "gameLost", S.game);
             status.textContent = S.game.winner != null ? ("Player " + S.game.winner + (S.game.winner === 0 ? " (you) win!" : " wins") + " \u2014 checkmate")
                 : (S.game.turn === 0 ? "Your move (P0)" : "P" + S.game.turn + " thinking\u2026");
         }

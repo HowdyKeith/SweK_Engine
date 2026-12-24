@@ -84,7 +84,9 @@ export function startOf(wip, { seconds = SECONDS, flyFn = H15.fly, train = TRAIN
 }
 // ---- the readings (H25's, which read any arm at any price)
 export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf;
-export const pricedGainAt = X25.pricedGainAt, pairAt = X25.pairAt, extraPower = X25.extraPower;
+export const pricedGainAt = X25.pricedGainAt;
+const pairAt = X25.pairAt;
+export const extraPower = X25.extraPower;
 /** The arm among CAND_IDS (or `ids`) with the largest priced gain at a price, the first of a tie in that order. */
 export const bestAt = (au, price, ids = CAND_IDS) => X25.bestAt(au, price, ids);
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");

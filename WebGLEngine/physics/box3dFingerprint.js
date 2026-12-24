@@ -28,7 +28,7 @@
 // Recorded on x86_64 (this sandbox), bit-identical across 3 separate processes:
 export const REFERENCE_X86_64 = "5c353d1bc5373381dbfd06acdeb73c03c414783fa7edf52a7c6895ee2f2a940c";
 export const CANONICAL_STEPS = 300;
-export const CANONICAL_BODIES = 8;
+const CANONICAL_BODIES = 8;
 
 /**
  * Build the canonical scenario in a loaded box3d module and run it, hashing every transform of every step.

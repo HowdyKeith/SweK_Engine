@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 531,
+ "count": 540,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -190,6 +190,13 @@
    "t": "SweK &middot; Atlantis host",
    "d": "The vendored Atlantis (noniv, MIT), a garden city at golden hour drawn with WebGPU, hosted so a page can put it behind its own view: with ?host its camera is the parent's. Needs WebGPU.",
    "g": "",
+   "p": 0
+  },
+  {
+   "f": "avatar-duet.html",
+   "t": "SweK &middot; Two Avatars Talking",
+   "d": "Two rigged figures hold a conversation, each voiced by an AI you pick, with gestures and moves they do together: a high five, a duel, a spar.",
+   "g": "recentnew",
    "p": 0
   },
   {
@@ -1215,10 +1222,24 @@
    "p": 0
   },
   {
+   "f": "finger-layer.html",
+   "t": "SweK &middot; Finger Layer",
+   "d": "A character plays a full-body clip while one of 64 hand motions takes over the fingers of either hand, and nothing but the fingers. Or your own hands do, through a camera.",
+   "g": "avatars",
+   "p": 0
+  },
+  {
    "f": "fingerprint.html",
    "t": "SweK Fingerprint -- Fleet Reproducibility",
    "d": "",
    "g": "box3d",
+   "p": 0
+  },
+  {
+   "f": "fingerspell.html",
+   "t": "SweK &middot; Fingerspelling",
+   "d": "Type a word and a character spells it with its hand, letter by letter, in the American manual alphabet. Either hand, any speed, and the view the signer has. Copy it in front of your camera and the page says which letter it reads.",
+   "g": "avatars",
    "p": 0
   },
   {
@@ -1313,6 +1334,13 @@
    "p": 0
   },
   {
+   "f": "fly-avatar.html",
+   "t": "SweK &middot; Fly Avatar (a procedural fly, painted in software)",
+   "d": "A fruit fly built from rules (a tripod gait, a takeoff, a song, a groom), painted by a software ray-caster, that stands in the avatar corner and acts out what the host says, and replays what hand-written flies did in the escape environment.",
+   "g": "recentnew",
+   "p": 0
+  },
+  {
    "f": "fly-brain.html",
    "t": "SweK &middot; Fly Brain",
    "d": "The leaky integrate-and-fire model of the whole adult fruit-fly brain (Shiu et al. 2024, as flysim runs it) stepping live on WebGPU, spike by spike. Run a random brain of the real size (138,639 neurons, 15 million connections), or load FlyWire's real graph from files on your own machine and drive the sugar-sensing neurons to watch MN9, the feeding motor neuron, answer. Nothing is uploaded; the connectome is never shipped with the engine.",
@@ -1324,6 +1352,13 @@
    "t": "SweK &middot; Fly Connectome",
    "d": "34 real neurons from Janelia's male-cns connectome -- the fruit fly's Giant Fiber escape circuit, the fastest reflex in the animal's nervous system -- drawn as their own traced skeletons (not a stylized model) from a one-time Neuprint fetch. Orbit the circuit, pick a neuron, and see its actual synaptic connections to the rest of the circuit. A second mode replays brain/gunnerPolicy.mjs's real turret-gunner AI -- these same 34 neurons ARE its hidden layer -- coloring each one by its real per-tick activation from a recorded duel, hand-tuned versus ES-trained.",
    "g": "rtx",
+   "p": 0
+  },
+  {
+   "f": "fly-day.html",
+   "t": "SweK A Day in the Life: the Threat",
+   "d": "A predator flies at a sitting fly. Every 10 ms the fly's compound eye renders the world on the GPU, the connectome's looming circuit (LPLC2 to the Giant Fiber) reads it, and the fly jumps when the Giant Fiber spikes. Stage 1 of the fly day demo.",
+   "g": "flybrain",
    "p": 0
   },
   {
@@ -2401,7 +2436,7 @@
    "f": "pinball-brain.html",
    "t": "Pinball brain",
    "d": "An original pinball table the SweK brain trains on: play it with the Shift keys, or watch the scripted player or the trained brain.",
-   "g": "recentnew",
+   "g": "gametheory",
    "p": 0
   },
   {
@@ -2573,6 +2608,13 @@
    "p": 0
   },
   {
+   "f": "rainbow.html",
+   "t": "Rainbow",
+   "d": "",
+   "g": "recentnew",
+   "p": 0
+  },
+  {
    "f": "rank-repair-3d.html",
    "t": "The verdict carries, the trade does not (v3643)",
    "d": "The same three repairs in three dimensions: the verdicts carry exactly, but a false zero-Neumann now reads 1.134 against the refusal's 1.000 - worse than doing nothing, where in 2D it looked better. And the vertex widening is 14.8x the rows against 2D's 3.9x, yet cheaper per defect fixed.",
@@ -2675,6 +2717,13 @@
    "t": "- ledger reports (for human eyes)",
    "d": "",
    "g": "",
+   "p": 0
+  },
+  {
+   "f": "rig-avatar.html",
+   "t": "SweK &middot; Rig a Model",
+   "d": "Give a standing figure that has no skeleton one of its own: joints found from its shape, eight moves to try, then save it as an avatar.",
+   "g": "recentnew",
    "p": 0
   },
   {
@@ -3140,6 +3189,13 @@
    "p": 0
   },
   {
+   "f": "sprite-stack-ties.html",
+   "t": "Sprite Stack Ties",
+   "d": "",
+   "g": "recentnew",
+   "p": 0
+  },
+  {
    "f": "sprite-stack-tight.html",
    "t": "Sprite Stack Tight Quads",
    "d": "",
@@ -3459,6 +3515,13 @@
    "t": "GLB Viewer",
    "d": "",
    "g": "",
+   "p": 0
+  },
+  {
+   "f": "visi-avatar.html",
+   "t": "- Visi face",
+   "d": "",
+   "g": "recentnew",
    "p": 0
   },
   {

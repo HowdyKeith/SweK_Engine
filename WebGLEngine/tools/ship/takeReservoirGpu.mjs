@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import * as H from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 import * as G from "../../brain/reservoirGpu.mjs";
 import * as GP from "../../brain/reservoirPilotGpu.mjs";
 import * as CS from "../../brain/pilotSubCircuitState.mjs";
@@ -24,6 +25,7 @@ if (!adapter) { console.log("[takeReservoirGpu] requestAdapter() returned null")
 const device = await adapter.requestDevice(), g0 = mod.globals || globalThis; device.__usage = g0.GPUBufferUsage || globalThis.GPUBufferUsage; device.__mapMode = g0.GPUMapMode || globalThis.GPUMapMode;
 const info = adapter.info || {}, desc = [info.vendor, info.architecture, info.description].filter(Boolean).join(" / "), software = /swiftshader|llvmpipe|lavapipe|software|warp|basic render/i.test(desc);
 console.log(`[takeReservoirGpu] adapter: ${desc}${software ? "  -- A SOFTWARE ADAPTER: these numbers say nothing about a graphics card" : ""}`);
+const cardWatch = await startCard();
 const pol = CS.createStatePolicy(C, "twin"), r = mulberry(15), kernelRows = []; let first = null;
 for (const batch of batches) {
     const xs = Array.from({ length: batch }, () => Array.from({ length: 15 }, () => (r() - 0.5) * 3)), g = await G.GpuReservoirBatch.create(device, C, w, { batch });
@@ -48,9 +50,11 @@ for (const batch of batches) {
     console.log(`  batch ${String(batch).padStart(6)}: device ${gpuMs.toFixed(3)} ms a tick, CPU pilot ${cpu.toFixed(3)} ms a tick, device ${(cpu / gpuMs).toFixed(2)} x as fast`);
 }
 console.log(`[takeReservoirGpu] the first batch at which the whole pilot is faster on the device: ${firstPilot === null ? "none of " + batches.join(", ") : firstPilot}${software ? " (SOFTWARE ADAPTER)" : ""}`);
+const card = await cardWatch.end();
+console.log("[takeReservoirGpu] " + card.line);
 if (args.includes("--write")) {
     const out = new URL("../../brain/rig-results/reservoir-gpu-timing.json", import.meta.url);
-    fs.writeFileSync(out, JSON.stringify({ schema: 1, adapter: desc, software, ticks, kernel: { firstFaster: first, rows: kernelRows }, pilot: { firstFaster: firstPilot, rows: pilotRows } }, null, 1) + "\n");
+    fs.writeFileSync(out, JSON.stringify({ schema: 1, adapter: desc, software, ticks, card, kernel: { firstFaster: first, rows: kernelRows }, pilot: { firstFaster: firstPilot, rows: pilotRows } }, null, 1) + "\n");
     console.log("[takeReservoirGpu] wrote brain/rig-results/reservoir-gpu-timing.json");
 }
 H.exitCleanly(0);

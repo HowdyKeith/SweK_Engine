@@ -22,7 +22,7 @@ import {
     schwarzschildRadius, iscoRadius, circularSpeed, makeParticle, step, run, energy,
 } from "../../physics/blackHole.js";
 
-export const BH_OBSERVABLES = [
+const BH_OBSERVABLES = [
     "nsMass", "nsRadiusKm", "rsKm", "compactness", "iscoKm", "photonSphereKm",
     "iscoOutside", "photonSphereOutside", "escapeFrac",
     "captured", "rMin", "rMax", "precessionPerOrbit", "energyDriftFrac", "orbits", "captureOnsetR",

@@ -129,7 +129,7 @@ export function branchDisagreement(evalAt, seam) {
 // THE RESTATEMENT IS HELD TO THE SHIPPED FUNCTION: section 1 of the gate asserts they agree on the selected
 // branch across the whole domain, so a drifting copy cannot pass unnoticed.
 
-export const ATAN8 = [0.0, 0.12435499454676144, 0.24497866312686414, 0.35877067027057225,
+const ATAN8 = [0.0, 0.12435499454676144, 0.24497866312686414, 0.35877067027057225,
     0.4636476090008061, 0.5585993153435624, 0.6435011087932844, 0.7188299996216245, 0.7853981633974483];
 
 export const oddSeries = (u) => {
@@ -144,7 +144,7 @@ export function atanBranch(t, k, eighths = 8) {
     const c = k / eighths;
     return atanAnchor(k, eighths) + oddSeries((t - c) / (1 + t * c));
 }
-export const atanAnchor = (k, eighths = 8) => (eighths === 8 ? ATAN8[k] : Math.atan(k / eighths));
+const atanAnchor = (k, eighths = 8) => (eighths === 8 ? ATAN8[k] : Math.atan(k / eighths));
 export const atanSelector = (eighths = 8) => (t) => Math.round(t * eighths);
 export const atanUnit = (t, eighths = 8) => atanBranch(t, Math.round(t * eighths), eighths);
 

@@ -41,7 +41,7 @@ import { makeGrid } from "../../physics/mpm/transfer.mjs";
 import { lame } from "../../physics/mpm/constitutive.mjs";
 import { restBlock, centreOfMass, freeFallError, step } from "../../physics/mpm/step.mjs";
 
-export const MPMSTEP_OBSERVABLES = [
+const MPMSTEP_OBSERVABLES = [
     "errY", "parabolaHolds", "driftX", "noSidewaysDrift", "fell", "gotY", "wantY",
     "errNoPlastic", "plasticIrrelevant", "steps", "dt",
     // v4031 -- `blockFell` is REPORTED SEPARATELY rather than folded into noSidewaysDrift, for the reason
@@ -62,7 +62,7 @@ export const MPMSTEP_MODES = ["freefall", "noplastic", "sideways", "continuous"]
 
 const DEF = { steps: 120, dt: 1 / 240, gy: -9.81, E: 500, nu: 0.3, nx: 16, ny: 16, h: 0.5 };
 
-export function mpmStepDefaults(hyp) {
+function mpmStepDefaults(hyp) {
     const h = { mode: "freefall", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

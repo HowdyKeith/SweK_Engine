@@ -21,7 +21,7 @@
 import { returnMap, svd2, splitDrift, fromSvd } from "../../physics/mpm/plasticity.mjs";
 import { mul, det } from "../../physics/mpm/constitutive.mjs";
 
-export const MPMPLASTIC_OBSERVABLES = [
+const MPMPLASTIC_OBSERVABLES = [
     "splitDrift", "splitHolds", "singularMin", "singularMax", "clampHolds", "clamped",
     "svdResidual", "volumeChange", "thetaC", "thetaS",
 ];
@@ -31,7 +31,7 @@ export const MPMPLASTIC_MODES = ["split", "clamp", "svd", "nofp"];
 const DEF = { thetaC: 0.025, thetaS: 0.0075, fe: [0.85, 0.05, -0.03, 0.92] };
 const I2M = [1, 0, 0, 1];
 
-export function mpmPlasticDefaults(hyp) {
+function mpmPlasticDefaults(hyp) {
     const h = { mode: "split", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

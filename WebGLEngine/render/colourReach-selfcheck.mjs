@@ -115,5 +115,10 @@ const both = rows.filter((r) => r.draw && r.literal);
         "fx/fsr/fsr.js still holds the accumulator and is no longer counted; a decimal channel does not backtrack to shed its last digit");
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: colourReach.mjs "node_modules" made "node_module".
+{ const fs3 = await import("node:fs"), os3 = await import("node:os"), path3 = await import("node:path"), d = fs3.mkdtempSync(path3.join(os3.tmpdir(), "reach-")), w = (f) => { fs3.mkdirSync(path3.dirname(path3.join(d, f)), { recursive: true }); fs3.writeFileSync(path3.join(d, f), "x"); };
+  ["a.mjs", "sub/deep/b.js", "notes.txt", "node_modules/c.mjs", "sub/vendor/d.mjs", ".git/e.js"].forEach(w); const got = R.walk(d).map((f) => path3.relative(d, f).split(path3.sep).join("/")).sort().join(" "); fs3.rmSync(d, { recursive: true, force: true });
+  ok("walk finds the source files at every depth and leaves out other files, node_modules, vendor and .git", got === "a.mjs sub/deep/b.js", got); }
 console.log("colourReach-selfcheck: " + (fails ? fails + " FAILED" : "all pass"));
 process.exit(fails ? 1 : 0);

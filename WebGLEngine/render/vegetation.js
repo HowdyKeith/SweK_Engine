@@ -11,6 +11,9 @@
 //   * Follows the camera: rebuilds around the player when they move far
 //     enough, so grass exists wherever you walk without scattering over
 //     the whole (mostly-unloaded) world up front.
+//   * Drawn only over ground that is drawn (render/groundCover.mjs), so far
+//     blades do not hang in the sky while their chunk is still being meshed
+//     or after the world has dropped it.
 //   * Wind animation in the vertex shader, stronger toward the blade tip.
 //
 // Separate VAO + program — no shared state with the voxel renderer beyond
@@ -19,6 +22,7 @@
 
 import { VOXEL } from "../world/voxelFormat.js";
 import { terrainTopAt } from "../simulation/cameraGroundClamp.js";
+import { groupByChunk, inOrder, drawOverGround } from "./groundCover.mjs";
 
 const VS = `#version 300 es
 layout(location=0) in vec3  aPos;       // blade-local vertex (y: 0=base..~1.6=tip)
@@ -105,6 +109,8 @@ export class Vegetation {
         // null = slow auto-drift so the breeze visibly shifts over time.
         this._windFixed = null;
         this._count  = 0;
+        this._drawn  = 0;                         // blades in the last frame: the ones whose ground was drawn
+        this._layer  = null;                      // what render/groundCover.mjs draws from
         this._vao    = null;
         this._buffers = [];
         this._buildCenter = null;
@@ -158,7 +164,8 @@ export class Vegetation {
         if (this._vao) { try { gl.deleteVertexArray(this._vao); } catch {} this._vao = null; }
         for (const b of this._buffers) { try { gl.deleteBuffer(b); } catch {} }
         this._buffers = [];
-        this._count = 0;
+        this._layer = null;
+        this._count = this._drawn = 0;
     }
 
     /** Scatter grass on real terrain around (cx, cz). */
@@ -200,20 +207,23 @@ export class Vegetation {
 
         const vao = gl.createVertexArray();
         gl.bindVertexArray(vao);
+        // Sent to the GPU chunk by chunk, so that the ones on a chunk that is not drawn can be left out.
+        const { order, groups } = groupByChunk(offs, world.chunkSize || 16);
+        this._layer = { count: this._count, groups, arrays: [], from: 0 };
         const mk = (data, loc, size, divisor) => {
             const b = gl.createBuffer();
             gl.bindBuffer(gl.ARRAY_BUFFER, b);
-            gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+            gl.bufferData(gl.ARRAY_BUFFER, divisor ? inOrder(data, order, size) : data, gl.STATIC_DRAW);
             gl.enableVertexAttribArray(loc);
             gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
-            if (divisor) gl.vertexAttribDivisor(loc, divisor);
+            if (divisor) { gl.vertexAttribDivisor(loc, divisor); this._layer.arrays.push({ buffer: b, loc, width: size }); }
             this._buffers.push(b);
         };
         mk(this._blade, 0, 3, 0);
-        mk(new Float32Array(offs), 1, 3, 1);
-        mk(new Float32Array(scl),  2, 1, 1);
-        mk(new Float32Array(rot),  3, 1, 1);
-        mk(new Float32Array(tint), 4, 1, 1);
+        mk(offs, 1, 3, 1);
+        mk(scl,  2, 1, 1);
+        mk(rot,  3, 1, 1);
+        mk(tint, 4, 1, 1);
         gl.bindVertexArray(null);
         this._vao = vao;
         this._bladeVerts = this._blade.length / 3;
@@ -259,7 +269,7 @@ export class Vegetation {
         const cullWas = gl.isEnabled(gl.CULL_FACE);
         if (cullWas) gl.disable(gl.CULL_FACE);
         gl.bindVertexArray(this._vao);
-        gl.drawArraysInstanced(gl.TRIANGLES, 0, this._bladeVerts, this._count);
+        this._drawn = drawOverGround(gl, this._layer, this._bladeVerts, env.hasGround);
         gl.bindVertexArray(null);
         if (cullWas) gl.enable(gl.CULL_FACE);
     }
@@ -281,5 +291,5 @@ export class Vegetation {
     // pass nothing to resume the slow auto-drift.
     windDir(deg)  { this._windFixed = (deg == null) ? null : (+deg * Math.PI / 180); }
     windAuto()    { this._windFixed = null; }
-    getState()    { return { enabled: this.enabled, density: this.density, count: this._count, wind: this.wind, windFixedDeg: this._windFixed == null ? null : (this._windFixed * 180 / Math.PI) }; }
+    getState()    { return { enabled: this.enabled, density: this.density, count: this._count, drawn: this._drawn, wind: this.wind, windFixedDeg: this._windFixed == null ? null : (this._windFixed * 180 / Math.PI) }; }
 }

@@ -114,8 +114,11 @@ const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  "
     // widened to keep the old one, per this file's own rule two lines above.
     // v4776 -- 3 -> 4, rewritten rather than widened: genGateAbsolute.mjs, READ THEN REFUSED on its own pre-
     // registration's terms (the design's re-run control is one fold reproduced bit for bit, not the whole design).
-    ok("the refusals carry evidence rather than preference", Object.keys(MEASURED_V3608.refusedWithAReason).length === 4 &&
-       (kinds.refused || 0) === 4,
+    // 2026-12-22 -- 4 -> 8: the two connectome bakes, the pasted-block reader and the page packer, each with its reason in the register. The two bakes had been unexplained since 2026-11-16.
+    // 2026-12-23 -- 8 -> 24: the fly day's fifteen commands, and the avatar's cost reader, each with its reason in the register.
+    // 2026-12-23, later: 24 -> 26, stage 12b's reader and the stick figures' maker.
+    ok("the refusals carry evidence rather than preference", Object.keys(MEASURED_V3608.refusedWithAReason).length === 26 &&
+       (kinds.refused || 0) === 26,
        "removeCluster: v3202's sweep deleted 61 LIVE modules, so a one-click mass deletion is the wrong shape " +
        "-- a measurement outranks a preference. recordInputs.mjs: runs the whole gate tree once, the same cost " +
        "class as verify.mjs, against a 180s per-press cap. genGateAbsolute.mjs: a pre-registered test's runner, " +

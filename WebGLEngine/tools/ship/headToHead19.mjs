@@ -61,7 +61,8 @@ export function audit(nets, { range = IDS, seconds = SECONDS, arms = ARM_IDS, fl
 // ---- the readings
 const avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length, sum = (xs) => xs.reduce((p, q) => p + q, 0);
 const mk = (p) => ({ ...p, reading: B.readingOf(p) });
-export const meanOf = H15.meanOf, kwOf = H15.kwOf, extraKw = H15.extraKw, gainOf = H15.gainOf;
+export const meanOf = H15.meanOf, kwOf = H15.kwOf, extraKw = H15.extraKw;
+const gainOf = H15.gainOf;
 /** The speed excess (mean over every tick) of an arm minus the autopilot's, paired by id, in the condition. */
 export const speedPair = (au, a, cond = "dark") => mk(B.paired(au[cond][a].map((r) => ({ key: r.key, score: r.excess, bad: false })), au[cond].autopilot.map((r) => ({ key: r.key, score: r.excess, bad: false }))));
 const shapeOf = (r) => (r.band.big.n >= MIN_BAND_TICKS && r.band.small.n >= MIN_BAND_TICKS ? r.band.big.thrust - r.band.small.thrust : null);

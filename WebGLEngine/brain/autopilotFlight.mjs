@@ -139,6 +139,9 @@ export const pilotFor = (model, gains = {}) => (state, target, wind) => decide(s
 export const jetPilot = (state, target, wind) => decide(state, target, wind, { ...AUTOPILOT_JET, model: jetModel() }).controls;
 /** THE JET'S FIGHTING PILOT: pilotFor the jet trainer with AUTOPILOT_JET_FIGHT. */
 export const jetFightPilot = (state, target, wind) => decide(state, target, wind, { ...AUTOPILOT_JET_FIGHT, model: jetModel() }).controls;
+/** 2026-12-22, Keith's default for the bomber fight's jets (docs/BOMBER-SCALE4-PITCHGAIN2.md and the rounds after it): the fighting gains with kVsPitch 0.36 (was 0.12), nothing else. Jet-against-jet fights keep jetFightPilot. */
+export const AUTOPILOT_JET_BOMBER = Object.freeze({ ...AUTOPILOT_JET_FIGHT, kVsPitch: 0.36 });
+export const jetBomberPilot = (state, target, wind) => decide(state, target, wind, { ...AUTOPILOT_JET_BOMBER, model: jetModel() }).controls;
 
 // ---- the front door ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 export function reportLines() {

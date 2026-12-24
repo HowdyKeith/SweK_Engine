@@ -12,12 +12,14 @@ import * as X32 from "./headToHead32.mjs";
 import * as X38 from "./headToHead38.mjs";
 
 export const IDS = Object.freeze({ from: 104200, to: 104399 }), SECONDS = X27.SECONDS, WEIGHT_COUNT = X27.WEIGHT_COUNT, LAW_C02 = X27.LAW_C02, PRICE = X38.PRICE, EARLIER_AUDIT = 103399;
-export const TRAIN = X32.TRAIN, HELD = X32.HELD, ITERS = X32.ITERS, CHECKPOINTS = X32.CHECKPOINTS, STATE_EVERY = X32.STATE_EVERY, STATE_VERSION = X32.STATE_VERSION, TRAIN_SIZE = 72;
+export const TRAIN = X32.TRAIN, HELD = X32.HELD, ITERS = X32.ITERS, CHECKPOINTS = X32.CHECKPOINTS, STATE_EVERY = X32.STATE_EVERY, TRAIN_SIZE = 72;
 export const GROUPS = Object.freeze(["Z02", "W02"]), BASE = Object.freeze({ Z02: "X02", W02: "Y02" }), BACK = Object.freeze({ X02: "Z02", Y02: "W02" });
 export const SEEDS = Object.freeze({ Z02: [38001, 38002, 38003, 38004], W02: [38001, 38002, 38003, 38004] });
 export const Z_IDS = Object.freeze(SEEDS.Z02.map((s) => "z02_" + s)), W_IDS = Object.freeze(SEEDS.W02.map((s) => "w02_" + s)), X38C = "x02_26014", Y38C = "y02_26011";
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q02", "s02_26011", X38C, Y38C, ...Z_IDS, ...W_IDS]);
-export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm, flyPen = X32.flyPen, saveStateAtomic = X32.saveStateAtomic;
+export const fingerprint = X27.fingerprint;
+const WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm;
+export const flyPen = X32.flyPen, saveStateAtomic = X32.saveStateAtomic;
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
 const wOk = (w) => (Array.isArray(w) || ArrayBuffer.isView(w)) && w.length === WEIGHT_COUNT && Array.from(w).every(Number.isFinite);
 const idCount = (rs) => rs.reduce((n, r) => n + r.to - r.from + 1, 0);
@@ -84,8 +86,8 @@ export function startValues(wip, opts = {}) { const v = X38.startValues(wip, opt
 export const startVal = X38.startVal;
 export const startProbe = (wip) => { const p = X38.startProbe(wip); return { Z02: p.X02, W02: p.Y02 }; };
 export const fixtureOf = X27.fixtureOf;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
-export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
+const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
+const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 const pen = (au, a, b, p = PRICE) => penPair(au, a, b, p);
 /** An arm's mean penalised priced score at a price (default 0.02) over the audit ids. */

@@ -74,5 +74,9 @@ if (!fs.existsSync(resF)) console.log("  ----  6 not run: no result yet");
 else { const R = JSON.parse(fs.readFileSync(resF, "utf8")), cks = H.checks(R), v = H.verdictOf(R, cks);
     ok("6 the recorded result re-grades to its own checks and verdict", JSON.stringify(cks.map((c) => c.ok)) === JSON.stringify(R.checks.map((c) => c.ok)) && v.verdict === R.verdict.verdict, v.verdict); }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: headToHead169.mjs "c.detail ? " -- " + c.detail : """ made """".
+{ const x = W((y) => { y.arms.jon200.spikes = 64239; }), c = H.checks(x), t = H.report({ ...x, checks: c, verdict: H.verdictOf(x, c) });
+  ok("7 report gives every arm its rates and spikes, names what a failed check found, and ends with the verdict", t.length === 10 + c.length + 1 && t.includes("[h169] jon200     15.0 / 12.0 Hz  (64239 spikes/trial)") && t.filter((l) => l.startsWith("[h169] FAIL ")).length === 1 && t.some((l) => l.startsWith("[h169] FAIL ") && l.endsWith(" -- jon200")) && t.at(-1) === "[h169] VERDICT: NOT WEIGHED", t.at(-1)); }
 console.log(fails ? `[h169] ${fails} FAILED` : "[h169] all checks pass");
 process.exit(fails ? 1 : 0);

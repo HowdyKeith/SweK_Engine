@@ -55,7 +55,7 @@ import { makeGrid } from "../../physics/mpm/transfer.mjs";
 import { lame } from "../../physics/mpm/constitutive.mjs";
 import { restBlock, centreOfMass, step } from "../../physics/mpm/step.mjs";
 
-export const REFINE_OBSERVABLES = [
+const REFINE_OBSERVABLES = [
     "levels", "values", "diffs", "ratio", "converges",
     // v3851 -- EACH INVARIANCE IS DECLARED AS THE NUMBER FIRST AND THE BOOLEAN SECOND. See the header: the
     // census can only watch a FINITE QUANTITY move, so the *DriftFrac keys are what it grades and the
@@ -76,7 +76,7 @@ export const REFINE_MODES = ["refine", "cellfloor"];
  * same measure reads ~1, four orders apart. A tolerance of 1e-2 world units per second sits between them and
  * is a NUMBER IN THE SOURCE, so loosening it is a deliberate act. */
 export const REST_TOL = 1e-2;
-export const REST_WINDOW = 0.1;
+const REST_WINDOW = 0.1;
 
 // v3846 -- blockL REPLACES A CONSTANT SPACING. The old fixture used n = 6k particles at spacing 0.2/k, whose
 // extent is (6k-1)*0.2/k = 1.2 - 0.2/k -- 1.000 / 1.100 / 1.150, A BLOCK 15% BIGGER AT THE FINEST LEVEL. The
@@ -86,7 +86,7 @@ export const REST_WINDOW = 0.1;
 // freedom is worth closing, and restVmax below is the same lesson where it was NOT immaterial.
 const DEF = { E: 500, nu: 0.3, gy: -9.81, floorY: 1.5, baseH: 0.5, baseSteps: 480, levels: [1, 2], blockL: 1.0 };
 
-export function refineDefaults(hyp) {
+function refineDefaults(hyp) {
     const h = { mode: "refine", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     if (!Array.isArray(c.levels) || c.levels.length < 2) c.levels = DEF.levels.slice();

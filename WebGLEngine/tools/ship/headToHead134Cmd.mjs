@@ -9,6 +9,7 @@ import * as H from "./headToHead134.mjs";
 import { makeNedoGpuWide } from "../../physics/learned/nedoWgslWide.mjs";
 import { makeNedoGpuFused } from "../../physics/learned/nedoWgslFused.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2), SMOKE = args.includes("--allow-software");
 const si = args.indexOf("--sides"), sides = si >= 0 && SMOKE ? args[si + 1].split(",").map(Number) : H.SIDES;
@@ -31,8 +32,11 @@ async function read() {
     const W = makeNedoGpuWide(dev, o), F = makeNedoGpuFused(dev, o), wide = (i, p, g) => W.forward(i, p, g), fused = (i, p, g) => F.forward(i, p, g);
     const fixtures = JSON.parse(fs.readFileSync(path.join(ENG, "tools/ship/nedo-fixtures.json"), "utf8"));
     const t0 = Date.now(), r = { identity: await H.identity(fixtures, wide, fused, sides), timing: [] };
+    const card = await startCard();
     for (const s of sides) r.timing.push(await H.timingAt(wide, fused, s));
+    r.card = await card.end();
     write({ round: "H134", adapter: name, smoke: SMOKE, ...r, checks: H.checks(r, name), verdict: H.verdictOf(r), seconds: (Date.now() - t0) / 1000 });
+    console.log(r.card.line);
     exitCleanly(0);
 }
 if (args[0] === "read") await read();

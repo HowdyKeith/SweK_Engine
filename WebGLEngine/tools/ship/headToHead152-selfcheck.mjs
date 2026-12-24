@@ -82,5 +82,9 @@ ok("4c the reference is H150's committed sugar 150 / water 180 and 260 cells (10
    real[180].length === 10 && real[260].length === 10 && Math.abs(real[180].reduce((a, t) => a + t[1], 0) / 10 - 124.3) < 1e-9 && Math.abs(real[260].reduce((a, t) => a + t[1], 0) / 10 - 115.3) < 1e-9);
 const cmd = fs.readFileSync(path.join(ENG, "tools/ship/headToHead152Cmd.mjs"), "utf8");
 ok("5 the command exports nothing, reads the data only through the pinned fetcher, and writes H152's own file", !/^export /m.test(cmd) && /ensureData\(/.test(cmd) && /H\.readOn\(graph/.test(cmd) && /head-to-head152/.test(cmd) && !/14[0-9]|15[13-9]/.test(cmd));
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: headToHead152.mjs "R silenced ${v.dip.R" made "R silenced ${v.dip.C".
+{ const r = mk([124, 115], [140, 138], [130, 127.5]), c = H.checks(r, { ref: refOf(r) }), v = H.verdictOf(r, c), t = H.report({ ...r, checks: c, verdict: v });
+  ok("6 report puts the three arms' rates and dips under their own names and ends with the verdict; not run says only that", t[0].endsWith("base: water 180 124.0 / water 260 115.0 Hz; R silenced: water 180 140.0 / water 260 138.0 Hz; C silenced: water 180 130.0 / water 260 127.5 Hz") && /R 3 \(of 3 qualifying\); largest risers: r0 1->9, r1 1->9, r2 1->9$/.test(t[1]) && t.at(-2) === "  dip: base 9.0, R silenced 2.0, C silenced 2.5 Hz" && t.at(-1) === "[h152] RECRUITED INHIBITION" && t.length === 2 + c.length + 2 && H.report({ notRun: "no data" }).join() === "[h152] NOT RUN: no data", t.at(-2)); }
 console.log(fails ? `headToHead152-selfcheck: ${fails} FAILED` : "headToHead152-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);

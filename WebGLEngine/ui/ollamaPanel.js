@@ -635,7 +635,7 @@ export class OllamaPanel {
         wrap.appendChild(listEl);
 
         parent.appendChild(wrap);
-        return { wrap, pill, currentRow, listEl, recoEl, services };
+        return { wrap, pill, url, currentRow, listEl, recoEl, services };
     }
 
     async _refresh(only) {
@@ -650,6 +650,7 @@ export class OllamaPanel {
             this._setPill(s.pill, "no client", "#666", "#222");
             return;
         }
+        s.url.textContent = this.ollama.baseUrl;   // 2026-12-23 -- a backend can bring its own address
         this._setPill(s.pill, "probing…", "#ffd884", "#3a2a00");
         const models = await this.ollama.listModels();
         if (models === null) {
@@ -707,7 +708,12 @@ export class OllamaPanel {
     // ---- Ollama renderers ----
 
     _renderOllamaOffline() {
-        this._ollamaSection.currentRow.innerHTML = `
+        // 2026-12-23 -- any other backend says how IT is started: "ollama serve" does not start it
+        const b = LLM_BACKENDS.find((x) => x.id === this.ollama.getBackend?.());
+        this._ollamaSection.currentRow.innerHTML = b && b.id !== "ollama" ? `
+            <span style="color:#ff8a8a;">${escapeHTML(b.label)} is not answering.</span>
+            <span style="opacity:0.6;">${escapeHTML(b.hint)}</span>
+        ` : `
             <span style="color:#ff8a8a;">daemon not reachable.</span>
             <span style="opacity:0.6;">Start: <code style="color:#5eff8a;">OLLAMA_ORIGINS=* ollama serve</code></span>
         `;
@@ -723,8 +729,9 @@ export class OllamaPanel {
     _renderOllamaModels() {
         const s = this._ollamaSection;
         const installedNames = this._ollamaInstalled.map(m => m.name);
-        const narrCurrent = this.ollama.model;
-        const objCurrent  = this.ollama.objModel || this.ollama.model;
+        // 2026-12-23 -- a one-model backend (openset-llm, Dory) answers everything, whatever models are saved for Ollama
+        const narrCurrent = this.ollama.backendModel || this.ollama.model;
+        const objCurrent  = this.ollama.backendModel || this.ollama.objModel || this.ollama.model;
 
         // Build "current assignments" header
         s.currentRow.innerHTML = "";

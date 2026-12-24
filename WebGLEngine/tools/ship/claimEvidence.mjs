@@ -24,14 +24,14 @@
 const PATH = /[A-Za-z0-9_.\-]+(?:\/[A-Za-z0-9_.\-]+)+\.(?:mjs|js|html|json|wgsl)/g;
 
 /** Everything from a SABOTAGE marker onward describes how to BREAK the claim, not what supports it. */
-export function beforeSabotage(text) {
+function beforeSabotage(text) {
     const s = String(text || "");
     const i = s.search(/\bSABOTAGE\b/);
     return i < 0 ? s : s.slice(0, i);
 }
 
 /** The files a claim rests on: kill and where and measured, with each field's sabotage clause removed. */
-export function evidencePaths(claim) {
+function evidencePaths(claim) {
     const blob = [claim.kill, claim.where, claim.measured].map(beforeSabotage).filter(Boolean).join(" ");
     return [...new Set(blob.match(PATH) || [])];
 }

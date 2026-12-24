@@ -1,0 +1,34 @@
+{
+ "gate": "tools/ship/flyAvatarRRun-selfcheck.mjs",
+ "at": "2026-12-23",
+ "tables": [
+  {
+   "title": "RA5: the embedded page's requests",
+   "columns": [
+    "what",
+    "count"
+   ],
+   "rows": [
+    [
+     "all requests in the run",
+     8
+    ],
+    [
+     "at load",
+     7
+    ],
+    [
+     "of the baked file",
+     1
+    ],
+    [
+     "outside the origin",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

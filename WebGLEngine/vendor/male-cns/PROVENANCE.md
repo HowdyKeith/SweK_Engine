@@ -394,3 +394,47 @@ above; committed before anything in it was read. sha256 935162dd38aa21ce11fdd4c3
 (`POST /api/custom/custom`, dataset `male-cns:v1.0`) from inside a Claude Code session on 2026-12-08 (UTC), once, the token supplied by the session's network proxy and never seen, typed or stored.
 Made by `tools/maleCnsT4T5Status.py` (read-only), which printed only the counts above; committed before anything in it was read. sha256
 daa64b0272e1929d456560e229bac7f55f95846159a82b9c5046a1d1008e53aa. Same licence and caution as the files above.
+
+## The escape-direction circuit (LC4, DNp01, DNp02, DNp04, DNp11) -- fly day stage 7, 2026-12-22, the same route
+
+`lc4-direction-circuit.json` was read off the same two public flat tables as `cx-steering-circuit.json` (above).
+They were fetched by hand with `curl` into a new, empty directory outside the repository:
+- `body-annotations-male-cns-v1.0-minconf-0.5.feather`: 14,483,314 bytes, sha256 `2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2`, the same file as above
+- `connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather`: 502,169,298 bytes, sha256 `5c536423a62a688e59e7b441f9c04d6272c9a1f017e35814cf561f8c275d9e9e`, the same file as above
+
+`tools/flyDayDirectionFetch.mjs` hashed both tables. It then ran `tools/maleCnsFlatExtract.py` twice (`python3 -I`, pyarrow 27.0.0) with the types `LC4`, `DNp01` (the Giant Fiber), `DNp02`, `DNp04` and `DNp11`. The two runs gave the same circuit but for their `fetchedAt`. Its record is `brain/flyDay-stage7.fetch.json`.
+
+The extract's own line: 134 neurons (`LC4` 126, `DNp01` 2, `DNp02` 2, `DNp04` 2, `DNp11` 2), 5,938 edges among them, of 25,568,639 rows read.
+
+It is the data that A Day in the Life's stage 7 tests (`brain/FLY_DAY_DEMO_WIP.md` section 15), and it was committed **UNREAD**. No synapse count between an LC4 cell and a descending neuron was read or summed before the registered run; the reader (`tools/flyDayStage7Agg.mjs`) reports them. Only the extract's own line above (its neurons by type and its edge count) was seen.
+
+## The ear's first synapse (Johnston's organ, the song relay aPN1, the Giant Fiber) -- ear-circuit.json, fly day stage 12a, 2026-12-23, the same route
+
+`ear-circuit.json` was read off three of the same public flat tables (above). Each was fetched by hand with `curl` into a new, empty directory outside the repository: the annotations before
+section 21 was registered (for 21.1's count of cells), the other two after the build was committed (1d655271a):
+- `body-annotations-male-cns-v1.0-minconf-0.5.feather`: 14,483,314 bytes, sha256 `2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2`, the same file as above
+- `connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather`: 502,169,298 bytes, sha256 `5c536423a62a688e59e7b441f9c04d6272c9a1f017e35814cf561f8c275d9e9e`, the same file as above
+- `body-neurotransmitters-male-cns-v1.0.feather`: 43,282,834 bytes, sha256 `95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621`, the same file as above
+
+`tools/flyEarFetch.mjs` hashed the three tables. It then ran `tools/maleCnsEarExtract.py` twice (`python3 -I`, Python 3.13.18, pyarrow 27.0.0) with the prefixes `JO-` and `pC1_` and the types
+`CB1078`, `CB1542`, `SAD051_a` and `SAD051_b` (the song relay, aPN1), `DNp01` (the Giant Fiber), `AMMC-A1`, `AVLP761m`, `AVLP762m` and `AVLP763m` (vPN1), and `DNa02`. The two runs gave the same
+circuit but for their `fetchedAt`. The circuit's sha256 is `ef3fe6370ebad6dab4c2f99a059f6f710331a5b2b79e0cc6c369efd5c2128e76`; its record is `brain/flyDay-stage12a.fetch.json`.
+
+The extract's own line: 865 neurons (`JO-` 672, `pC1_` 148, `CB1078` 8, `CB1542` 2, `SAD051_a` 7, `SAD051_b` 7, `DNp01` 2, `AMMC-A1` 6, `AVLP761m` 4, `AVLP762m` 5, `AVLP763m` 2, `DNa02` 2),
+10,483 edges among them, of 25,568,639 rows read. The song relay's four types have 24 cells there, where section 21 expected 17 (see its 21.8).
+
+It is the data that A Day in the Life's stage 12a tests (`brain/FLY_DAY_DEMO_WIP.md` section 21), and it was committed **UNREAD**. No synapse count among its cells was read or summed before the
+registered read; the reader (`tools/flyDayStage12aAgg.mjs`) was committed before the fetch. Only the extract's own line above was seen. Same licence and caution as the files above.
+
+## Where the Johnston's organ cells' synapses go -- jo-outputs.json, fly day stage 12a′, 2026-12-23, the same route
+
+`jo-outputs.json` was read off the same three public flat tables as `ear-circuit.json` (above), fetched by hand for stage 12a. They were not fetched again. `tools/flyJoOutFetch.mjs` hashed them, and all three were the files above:
+- `body-annotations-male-cns-v1.0-minconf-0.5.feather`: 14,483,314 bytes, sha256 `2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2`
+- `connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather`: 502,169,298 bytes, sha256 `5c536423a62a688e59e7b441f9c04d6272c9a1f017e35814cf561f8c275d9e9e`
+- `body-neurotransmitters-male-cns-v1.0.feather`: 43,282,834 bytes, sha256 `95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621`
+
+The fetch then ran `tools/maleCnsJoOutExtract.py` twice (`python3 -I`, Python 3.13.18, pyarrow 27.0.0; 2.217 s and 2.275 s) with the prefix `JO-`. It keeps every row of the weights table whose presynaptic body is a JO cell, whatever the target, and writes each target with its annotation. The two runs gave the same file but for their `fetchedAt`. The file is 1,302,235 bytes, sha256 `b2237f203b556202571f85ac33f14a331f863e433491d042edff39b3d236a413`; its record is `brain/flyDay-stage12a-jo.fetch.json`.
+
+The extract's own line: 672 cells (`JO-`), 51,059 edges out of them onto 3,282 targets (0 not in the annotations), of 25,568,639 rows read.
+
+It is the data that A Day in the Life's stage 12a′ tests (`brain/FLY_DAY_DEMO_WIP.md` section 23), and it was committed **UNREAD**. No synapse count in it was read or summed before the registered read; the reader (`tools/flyDayStage12aJoAgg.mjs`) was committed before the fetch. Only the extract's own line above, the fetch's printed hashes, and the record's versions, hashes and times were seen. Same licence and caution as the files above.

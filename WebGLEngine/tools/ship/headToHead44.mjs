@@ -10,13 +10,17 @@ import * as H16 from "./headToHead16.mjs";
 import * as X27 from "./headToHead27.mjs";
 import * as X32 from "./headToHead32.mjs";
 
-export const IDS = Object.freeze({ from: 44200, to: 44399 }), SECONDS = X27.SECONDS, WEIGHT_COUNT = X27.WEIGHT_COUNT, LAW_C02 = X27.LAW_C02, PRICE = 0.02;
+export const IDS = Object.freeze({ from: 44200, to: 44399 }), SECONDS = X27.SECONDS;
+const WEIGHT_COUNT = X27.WEIGHT_COUNT;
+export const LAW_C02 = X27.LAW_C02, PRICE = 0.02;
 export const SEEDS = Object.freeze({ S02: Object.freeze([26011, 26012, 26013, 26014]), T02: Object.freeze([26031, 26032, 26033, 26034]) });
 export const NET_IDS = Object.freeze([...SEEDS.S02.map((s) => "s02_" + s), ...SEEDS.T02.map((s) => "t02_" + s)]);
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q02", ...NET_IDS]);
 export const NS = Object.freeze([1, 2, 4, 8]);
 export const LAST = X32.CHECKPOINTS[X32.CHECKPOINTS.length - 1];
-export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm, flyPen = X32.flyPen;
+export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT;
+const netArm = X27.netArm;
+export const flyPen = X32.flyPen;
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
 const wOk = (w) => (Array.isArray(w) || ArrayBuffer.isView(w)) && w.length === WEIGHT_COUNT && Array.from(w).every(Number.isFinite);
 const cpOf = (r, iter) => (r.checkpoints || []).find((q) => q.iter === iter);
@@ -61,8 +65,9 @@ export function audit(h27, nets, { range = IDS, seconds = SECONDS, arms = ARM_ID
     return { dark, lit, range, seconds, h27, nets, wip, original, rows, h42, fixture, means, c02: all.c02.entry().weights };
 }
 export const fixtureOf = X27.fixtureOf;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
-export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
+const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
+export const penGainAt = X27.penGainAt, penPair = X27.penPair;
+const lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 /** An arm's mean penalised priced score at a price (default 0.02) over the audit ids. */
 export const penMean = (au, a, p = PRICE) => avg(penRunsAt(au, a, p).map((r) => r.score));

@@ -25,7 +25,7 @@
 // composed model has none, so the fifth gap is closed as a MODEL and left open as an INTEGRATION. And that
 // any of it is spectral: one channel, one scattering distance, grey.
 
-import { profile, cdf, meanRadius, normalisation, sampleRadius, fractionWithin, fitted } from "./subsurface.mjs";
+import { profile, cdf, meanRadius, normalisation, sampleRadius, fractionWithin, fitted, reportLines } from "./subsurface.mjs";
 
 let fails = 0;
 const ok = (n, c, d = "") => { if (!c) fails++; console.log(`  ${c ? "PASS" : "FAIL"}  ${n}${d ? "   " + d : ""}`); };
@@ -150,5 +150,9 @@ ok("distanceFor is the mean free path over that factor, which is the only thing 
 ok("...and the module says in its own export that it is a fit", /fit to Monte Carlo/.test(fitted.note),
    "labelled so nothing downstream mistakes it for the exact half of the module");
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: subsurface.mjs "const back = cdf(r, 1);" made "const back = cdf(r, 1.01);".
+{ const t = reportLines(), at = (s) => t.findIndex((l) => l.includes(s)), rows = (s, n) => t.slice(at(s) + 1, at(s) + 1 + n).map((l) => l.trim().split(/\s+/)), integral = rows("integral 2*pi", 5), inverse = rows("cdf(radius)", 6);
+  ok("reportLines shows both checks it is for: the profile integrates to 1 at five sizes, and the CDF gives back each u it was handed", integral.every((r) => Math.abs(Number(r[1]) - 1) < 1e-5) && inverse.length === 6 && inverse.every((r) => Math.abs(Number(r[2]) - Number(r[0])) < 1e-6) && !t.join().includes("NaN"), `integrals ${integral.map((r) => r[1]).join(", ")}`); }
 console.log(`\nsubsurface-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILURE(S)"}`);
 process.exit(fails === 0 ? 0 : 1);

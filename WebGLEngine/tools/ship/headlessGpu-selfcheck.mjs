@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as HG from "./headlessGpu.mjs";
 // rig run 10: launched with PARITY_ARGS -- the two backends held to one picture must be on one rasteriser (tools/ship/webgpuHarness.mjs)
@@ -232,7 +232,10 @@ sec("4. THE EXIT HAZARD IS REAL, AND ITS EXACT CONDITION IS SPAWNED RATHER THAN 
         const r = await HG.runWgslComputeNative({ code: ${JSON.stringify(CODE)}, outCount: 3,
             uniforms: new Float32Array(64), workgroups: 1 });
         console.log("WORK_OK:" + r.ok);`;
-    const run = (body, tail, timeout = 180000) => spawnChild(["--input-type=module", "-e", body + "\n" + tail], { timeout });
+    // 2026-12-23: THE CONDITION WAS NARROWER STILL. The device is reachable at exit, and the INSTANCE it came from is not: `create([])` in one expression drops it. resolveWebgpu holds every instance now, and the same child
+    // exits 0 (40 of 40, against 40 of 40 crashing or hanging without). So the child that must crash runs with the per-call switch, and a fourth child, without it, must not.
+    const LOOSE = { ...process.env, SWEK_GPU_INSTANCE_PER_CALL: "1" }, KEPT = { ...process.env }; delete KEPT.SWEK_GPU_INSTANCE_PER_CALL;
+    const run = (body, tail, timeout = 180000, env = KEPT) => spawnChild(["--input-type=module", "-e", body + "\n" + tail], { timeout, env });
 
     // *** v4814 -- THE CHILD THAT HOLDS ITS DEVICE SOMETIMES HANGS INSTEAD OF CRASHING, AND ALWAYS COULD. *** Measured
     // here, that child alone: 1 of 8 run one after another and 1 of 40 run five at a time slept in Dawn's exit path
@@ -240,19 +243,21 @@ sec("4. THE EXIT HAZARD IS REAL, AND ITS EXACT CONDITION IS SPAWNED RATHER THAN 
     // run of this gate now and then, which the quick sweep's 20 s alone-cap reads as a red. A hang is the hazard too --
     // the row asserts "does not exit 0", and a child reaped at its cap has status null -- so this one child gets 10 s:
     // room for a GPU device start under load, and the WORK_OK row still requires its work to have finished first.
-    const [held, heldClean, local] = await Promise.all([
-        run(holds, "/* exit naturally, still holding the device */", 10000),
-        run(holds, "HG.exitCleanly(0);"),
+    const [held, heldClean, local, heldBoth] = await Promise.all([
+        run(holds, "/* exit naturally, still holding the device */", 10000, LOOSE),
+        run(holds, "HG.exitCleanly(0);", 180000, LOOSE),
         run(harness, "/* exit naturally; the harness released its device */"),
+        run(holds, "/* exit naturally, holding the device; resolveWebgpu holds the instance */", 10000),
     ]);
 
+    ok(/WORK_OK:true/.test(heldBoth.stdout) && heldBoth.status === 0, "*** and the same child with its INSTANCE held as well exits 0: that is what resolveWebgpu gives every caller ***", `status=${heldBoth.status} signal=${heldBoth.signal}`);
     ok(/WORK_OK:true/.test(held.stdout), "the child holding a device COMPLETES ITS WORK",
        "which is the whole trap: the numbers are right and the process still dies");
     // NOT PINNED TO SIGABRT. Sabotage C caught this child dying with SIGSEGV instead, so the signal Dawn
     // happens to die by is not stable -- and a check that named one of them would flake on a clean run for a
     // reason having nothing to do with what it is testing. The claim that matters is that it does NOT exit 0.
     ok(held.status !== 0,
-       "*** and a REACHABLE DEVICE at exit CRASHES the process, after a correct result ***",
+       "*** and a REACHABLE DEVICE at exit, its instance let go, CRASHES the process, after a correct result ***",
        `status=${held.status} signal=${held.signal}${held.error && held.error.code === "ETIMEDOUT" ? " (hung; killed at 10 s)" : ""} -- the ending varies (SIGABRT, SIGSEGV and a hang all seen); the not-clean exit does not`);
     ok(/WORK_OK:true/.test(heldClean.stdout) && heldClean.status === 0,
        "*** exitCleanly() ends that same shape with status 0 ***",
@@ -305,6 +310,12 @@ sec("4b. ONE DAWN INSTANCE PER PROCESS, BECAUSE A FINALIZED ONE KILLED THE NEXT 
        perCall.status !== 0
            ? `attempt ${attempts.length} of at most 3: status=${perCall.status} signal=${perCall.signal}; last step: ${lastMark(perCall)}`
            : `${attempts.length} attempt(s), every one exited 0 -- the per-call path no longer crashes, so the shared instance is not shown to be the fix`);
+    // 2026-12-23: and an instance a CALLER makes is held for it. A module that makes plain objects is handed through resolveWebgpu; its instance goes out of reach, two collections are forced, and a WeakRef says
+    // whether it is still there. Broken once: `HELD.push(g)` taken out -> this row alone.
+    const code = `import { resolveWebgpu } from ${JSON.stringify(pathToFileURL(path.join(HERE, "headlessGpu.mjs")).href)}; const fake = { create: () => ({ made: 1 }) }, { mod } = resolveWebgpu(() => fake); let w; (() => { w = new WeakRef(mod.create([])); })(); for (let i = 0; i < 2; i++) { await new Promise((r) => setTimeout(r, 5)); gc(); } console.log(w.deref() ? "HELD" : "COLLECTED");`;
+    const held = (perCall) => { const env = { ...process.env }; delete env.SWEK_WEBGPU; delete env.SWEK_GPU_INSTANCE_PER_CALL; if (perCall) env.SWEK_GPU_INSTANCE_PER_CALL = "1"; return String(spawnSync(process.execPath, ["--expose-gc", "--input-type=module", "-e", code], { encoding: "utf8", env, timeout: 10000 }).stdout).trim(); };
+    const kept = held(false), loose = held(true);
+    ok(kept === "HELD" && loose === "COLLECTED", "*** an instance a caller makes through resolveWebgpu's module and lets go of is HELD; with the per-call switch it is collected ***", `${kept || "no answer"} / ${loose || "no answer"}`);
 }
 
 // ---------------------------------------------------------------------------------------------------------

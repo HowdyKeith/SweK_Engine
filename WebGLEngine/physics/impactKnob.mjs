@@ -27,7 +27,9 @@
 import { pathToFileURL } from "node:url";
 import * as I from "./impact.js";
 
-export const GM = 1, R = 1, X0 = -20, V0 = 1, DT = 0.02;
+export const GM = 1, R = 1;
+const X0 = -20;
+export const V0 = 1, DT = 0.02;
 export const TOL_PER_DT = 0.05, TOL_HEADROOM = 2;
 
 /** The exact boundary from the start point: the b whose pericentre grazes the surface. */
@@ -35,7 +37,7 @@ export function captureBoundary({ gm = GM, r = R, x0 = X0, v0 = V0 } = {}) { con
 /** The exact pericentre of the launch's (E, L) orbit. */
 export function pericentre(b, { gm = GM, x0 = X0, v0 = V0 } = {}) { const r0 = Math.abs(x0), E = 0.5 * v0 * v0 - gm / r0, L = b * v0; return (Math.sqrt(gm * gm + 2 * E * L * L) - gm) / (2 * E); }
 /** The exact speed at radius r by energy conservation from the start. */
-export function speedAt(r, { gm = GM, x0 = X0, v0 = V0 } = {}) { const r0 = Math.abs(x0); return Math.sqrt(v0 * v0 + 2 * gm * (1 / r - 1 / r0)); }
+function speedAt(r, { gm = GM, x0 = X0, v0 = V0 } = {}) { const r0 = Math.abs(x0); return Math.sqrt(v0 * v0 + 2 * gm * (1 / r - 1 / r0)); }
 
 export function measure(b, { dt = DT, maxSteps = 400000 } = {}) {
     const p = I.makeApproach(X0, b, V0, 0); let steps = 0;

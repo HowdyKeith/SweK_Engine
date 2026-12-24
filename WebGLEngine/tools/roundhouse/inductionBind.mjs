@@ -49,9 +49,9 @@ import { pathToFileURL } from "node:url";
 // The FOURTH device this round carrying that duplicate (splat, multigridgpu, geometry were the others), and on
 // splatBind the second copy silently coerced a new plant mode to the primary so both arms read bit-identical
 // numbers. THE SECOND COPY IS NEVER THE ONE THAT GETS UPDATED.
-export const INDUCTION_MODES = ["faraday", "gauss", "separation", "radialdot"];
+const INDUCTION_MODES = ["faraday", "gauss", "separation", "radialdot"];
 
-export const INDUCTION_OBSERVABLES = [
+const INDUCTION_OBSERVABLES = [
     "circulation", "circulationExact", "circulationErr", "circulationWorstErr", "loops",
     "fluxAtRadius", "fluxExact", "fluxSpread", "fluxAbsErr", "fluxOutside", "radii",
     "circulationOfCoulomb", "fluxOfInduced", "divergenceOfInduced", "divergenceOfCoulomb", "separates",

@@ -99,6 +99,16 @@ export const SCENE_TRIAGE = [
            "8.82e-2), 20 on TWIST (10 refused: largest 4.28 in the first turn of the pins); the search's answer matched " +
            "the table on every sheet. H124 (2026-12-11, weighed; Keith chose it as DRAPE's yardstick): judged against NeDO's own fixed point -- NeDO's gradient drops friction's load derivative, so on DRAPE's contact it converges to a different point from the full energy's minimum -- DRAPE passes at 10 iterations (median 6.16e-4, largest 1.24e-2) and 20 (1.82e-6, 4.07e-3), 5 refused (largest 0.147); H128 (2026-12-15, weighed; Keith switched the proposer and the lab to it): NeDO fed the exact gradient, with the released weights unchanged, passes DRAPE on the full energy at 10 iterations (median 4.53e-4, largest 1.19e-2) and 20 (1.63e-6, 2.01e-3), 5 refused (largest 0.139) -- so every sheet's proposer now judges the full energy with that gradient. H104 (the same key over 300 steps on the full energy, on Greener): HANG 10, DRAPE NONE (10 and 20 first go " +
            "over 0.1 at step 80, after H102's window closed), TWIST 20 -- the proposers now judge over 300 steps." },
+    // H178 -- the soft block and the rigid bodies. Each has the cloth row's kind of key (a converged minimiser of the same energy), measured by the
+    // round; no proposer is registered for either yet, so instrument is null and the panel offers no run.
+    { scene: "soft", knob: "iters", instrument: null, eligible: "candidate", provenance: PROVENANCE.MEASURED, responds: "yes",
+      key: "H178'S STEP GAP: each of 90 steps of a dropped block solved to a converged reference, NeDO's step graded as (E(x) - E*) / (E(x_inertial) - E*). " +
+           "MEASURED (H178, released weights, median at 5 / 10 / 20 iterations): 30 kPa 0.0223 / 0.000591 / 4.15e-6, 600 kPa 0.0141 / 0.00178 / 5.07e-5.",
+      caution: "the medians hide single steps around first contact whose gap is near 1 (largest at 10 iterations 0.857 and 0.663), so the cloth row's bar on the largest gap would refuse every count" },
+    { scene: "rigid", knob: "iters", instrument: null, eligible: "candidate", provenance: PROVENANCE.MEASURED, responds: "yes",
+      key: "H178'S STEP GAP on a chain of six hinged links (240 steps) and three loose boxes (150 steps), against a converged reference of the same energy. " +
+           "MEASURED (H178, median at 5 / 10 / 20 iterations): chain 0.0860 / 0.0297 / 0.00964, boxes 0.00174 / 2.14e-5 / 8.23e-9.",
+      caution: "on the loose boxes plain L-BFGS is the closer of the two at every count, so a search here should be allowed to pick the solver as well as the count" },
     { scene: "swirl", knob: "strength", eligible: "refused", provenance: PROVENANCE.ASSESSED, responds: "n/a",
       key: null, reason: "a sampled vector field advects particles correctly by construction; there is nothing " +
            "for a knob search to be right or wrong about" },

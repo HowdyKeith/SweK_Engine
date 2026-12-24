@@ -15,7 +15,8 @@
 //   PROJECTION     -- after the pressure solve the velocity field should be divergence-free, and more iterations
 //                     should get closer. This one is NOT exact and is not pretended to be.
 
-import { Flip2D } from "./flip2d.mjs";
+import { Flip2D, AIR } from "./flip2d.mjs";
+import * as MG2 from "./multigrid.mjs";
 
 let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
@@ -115,5 +116,10 @@ const run = async (f, steps, dt = 1 / 60) => { for (let s = 0; s < steps; s++) a
        "fillBlock takes an rng, and the default is Math.random -- so an unseeded run is NOT reproducible, which is worth knowing before chasing a disagreement");
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: flip2d.mjs "const AIR = 0, FLUID" made "const AIR = 3, FLUID".
+{ const f = new Flip2D(12, 10, {}), n = { air: 0, wall: 0, bad: 0 }; for (let j = 0; j < 10; j++) for (let i = 0; i < 12; i++) { const edge = i === 0 || j === 0 || i === 11 || j === 9, air = f.type[f.ci(i, j)] === AIR; if (edge === air) n.bad++; n[air ? "air" : "wall"]++; }
+  f.fillBlock(4, 4, 8, 8, 2, () => 0.5); f.step(1 / 60); const wet = f.type[f.ci(5, 5)], dry = f.type[f.ci(2, 7)];
+  ok("AIR is what a new tank holds inside its one-cell wall and what a cell with no water in it still is after a step, and the pressure solver, which has its own AIR, means the same number", n.bad === 0 && n.air === 80 && n.wall === 40 && wet !== AIR && dry === AIR && MG2.AIR === AIR, `${n.air} air, ${n.wall} wall; a cell with water reads ${wet}, one without ${dry}; the solver's AIR ${MG2.AIR}`); }
 console.log(fails ? ("[flip2d-selfcheck] FAILED " + fails) : "[flip2d-selfcheck] all passed");
 process.exit(fails ? 1 : 0);

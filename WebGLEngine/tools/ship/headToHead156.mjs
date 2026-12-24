@@ -49,7 +49,7 @@ export function checks(r, { hashesOk = true } = {}) {
 }
 
 const opposite = (s) => (s === "left" ? "right" : s === "right" ? "left" : null);
-export function partnersOf(rows, focus) { return rows.filter((x) => x.id !== focus.id && x.side === opposite(focus.side)); }
+function partnersOf(rows, focus) { return rows.filter((x) => x.id !== focus.id && x.side === opposite(focus.side)); }
 
 export function verdictOf(r, cks) {
     if (!cks.every((c) => c.ok)) return { weighed: false, verdict: "NOT WEIGHED" };

@@ -23,7 +23,7 @@
 
 import { temperature, removeCOMMotion, rescaleToT, berendsenStep } from "../../physics/md/thermostat.js";
 
-export const THERMOSTAT_OBSERVABLES = [
+const THERMOSTAT_OBSERVABLES = [
     "momentumMagnitude", "momentumHolds",
     "tMeasured", "tAnalytic", "relaxErrFrac", "relaxHolds",
     "tAfterRescale", "rescaleErrFrac", "mirrorNote",
@@ -39,7 +39,7 @@ export const THERMOSTAT_MODES = ["relax", "momentum", "mirror", "nosqrt"];
 // honest residual small (3.8e-3, still well inside the 1e-2 bar) while the plant reads 24.8%. ***
 const DEF = { N: 600, target: 4.0, tau: 0.10, dt: 0.002, steps: 50, seed: 7 };
 
-export function thermostatDefaults(hyp) {
+function thermostatDefaults(hyp) {
     const h = { mode: "relax", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

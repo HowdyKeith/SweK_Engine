@@ -22,8 +22,9 @@ import * as AP from "../../brain/autopilotSub.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 export const OUT = "brain/subFieldNavHeld.jsonl", OUT2 = "brain/subFieldNavHeld2.jsonl", OUT3 = "brain/subFieldNavHeld3.jsonl";
-export const PRIMARY_MARGIN = 12, REGISTERED_MARGIN = N.MARGIN;
-export const THRESH = Object.freeze({ r1BlockedMax: 0.25, r1UnblockedMin: 0.9, r2Still: 0.9, r2Current: 0.8, r3Smooth: 1.10, r3Cell: 1.15, pathBound: 1.10, clearLine: 1.02, anyExtraCollisions: 2 });
+export const PRIMARY_MARGIN = 12;
+const REGISTERED_MARGIN = N.MARGIN;
+const THRESH = Object.freeze({ r1BlockedMax: 0.25, r1UnblockedMin: 0.9, r2Still: 0.9, r2Current: 0.8, r3Smooth: 1.10, r3Cell: 1.15, pathBound: 1.10, clearLine: 1.02, anyExtraCollisions: 2 });
 export const PATH_ARMS = Object.freeze(["straight", "field-smooth+approach", "field-any", "field-any+approach"]), INCUMBENT = "field-smooth+approach", SECONDARY_PATH_MARGIN = 18;
 const FIELD_ARMS = Object.freeze(["field-cell", "field-smooth"]);
 export const pilot = (s, t, c) => AP.decide(s, t, c);

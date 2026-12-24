@@ -71,7 +71,7 @@ const FDTD_OBSERVABLES = [
 
 const num = (v, d) => (Number.isFinite(+v) ? +v : d);
 
-export function fdtdDefaults(hyp = {}) {
+function fdtdDefaults(hyp = {}) {
     const h = { ...(hyp || {}) };
     const c = { ...(h.config || {}) };
     c.S = Math.min(1.0, Math.max(0.1, num(c.S, 0.9)));            // S > 1 is unstable; the device will not offer it

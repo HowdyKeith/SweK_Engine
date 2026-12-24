@@ -10,7 +10,7 @@
 // learning must be load-bearing: an identical scheduler that cannot learn the speeds must do measurably worse. The
 // sabotage removes the speed update, so the scheduler is stuck with a flat prior and collapses to plain load-balancing --
 // it stops specialising and stops beating greedy, because learning who is fast at what is the entire point.
-import { runFleetLadder, runFleet, makeFleet, makeTaskStream, schedLearned, schedGreedyLoad, fleetFromTelemetry, mean } from "./fleet.js";
+import { runFleetLadder, runFleet, makeFleet, makeTaskStream, schedLearned, schedGreedyLoad, fleetFromTelemetry, mean, makeRng } from "./fleet.js";
 
 let fails = 0;
 const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  ") + name + (detail ? "   " + detail : "")); if (!cond) fails++; };
@@ -78,5 +78,9 @@ const ms = { random: avg((r) => r.random.makespan), roundRobin: avg((r) => r.rou
        "from four brains' reported solve-times and handled kinds it derives a real speed model and routes by it -- makespan " + learned.toFixed(1) + " to greedy's " + greedy.toFixed(1) + ". On the rig fetchFleetTelemetry pulls this live from /ai/brain/fleet, so the orchestrator schedules the actual fleet.");
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: fleet.js "1013904223" made "1013904225".
+{ const r = makeRng(1), z = makeRng(0), want = [], got = []; let s = 1n; for (let i = 0; i < 200; i++) { s = (s * 1664525n + 1013904223n) % 4294967296n; want.push(Number(s) / 4294967296); got.push(r()); }
+  ok("makeRng is the engine's generator, exact against whole-number arithmetic for 200 draws; seed 0 is seed 1", got.every((x, i) => x === want[i]) && z() === want[0], `first ${got[0]}`); }
 console.log(fails ? "\nfleet-selfcheck: " + fails + " FAILED" : "\nfleet-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);
