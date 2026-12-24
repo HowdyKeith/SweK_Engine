@@ -37,7 +37,7 @@ export function pagesLoading(files, root = ENG) {
 }
 /** gate -> why, for every gate one of `changed` (engine paths) can reach. `fresh` are those added or taken away, which a listing of their folder would show. */
 export function choose(changed, { fresh = [], graph = null, record = readRecordCached() } = {}) {
-    const g = graph || buildGraph(), why = new Map(), add = (gate, r) => { if (g.deps.has(gate) && !why.has(gate)) why.set(gate, r); }, names = [...new Set(changed.map((f) => path.posix.basename(f)))].filter((n) => !/^(index|main|package|README)\./.test(n));
+    const g = graph || buildGraph(), why = new Map(), add = (gate, r) => { if (g.deps.has(gate) && !why.has(gate)) why.set(gate, r); }, names = [...new Set(changed.map((f) => path.posix.basename(f)))].filter((n) => !["index", "main", "package", "README"].includes(path.posix.parse(n).name));
     for (const x of affectedGates(changed, g).gates) add(x, "imports"); const set = new Set(changed), dirs = new Set(fresh.map((f) => path.posix.dirname(f)));
     for (const [gate, v] of Object.entries(record.gates || {})) if ((v.reads || []).some((f) => set.has(f)) || (v.dirs || []).some((d) => dirs.has(d === "" ? "." : d))) add(gate, "opened");
     const byName = names.length ? nameRe(names) : null, pages = pagesLoading(changed), byPage = pages.size ? nameRe([...pages]) : null;

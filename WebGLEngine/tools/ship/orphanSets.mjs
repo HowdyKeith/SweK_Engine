@@ -1042,6 +1042,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberShipHands.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberApartPilots.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberTrainerSkills.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        "tools/ship/changed.mjs",   // 2026-12-24 -- the command that runs the gates a change can affect: prose and lists name it, a person types it, its own gate imports it. By name, by me.
         "tools/ship/bomberJetSkills.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberJetsBeam.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberWatchConfirm.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
