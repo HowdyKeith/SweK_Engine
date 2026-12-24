@@ -15,5 +15,6 @@
  "shipVersion": "v4952",
  "afterVerdict": true,
  "freshClone": true,
- "note": "v4952 release build: verify then afterVerdict in a fresh clone. Do not run it beside a DOS verify on the same computer."
+ "note": "v4952 release build: verify then afterVerdict in a fresh clone. Do not run it beside a DOS verify on the same computer.",
+ "sig": "811bd5eaa54e76da70c11273bf676fb100e92171844c13f2897a14aec37772b8"
 }
