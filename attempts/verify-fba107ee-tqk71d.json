@@ -1,8 +1,8 @@
 {
  "id": "verify-fba107ee-tqk71d",
- "n": 1,
+ "n": 2,
  "peer": "Greener",
  "exit": -1,
- "note": "git checkout of fba107ee03 failed in the fresh clone: first try: error: inflate: data stream error (incorrect data check) | fatal: packed object 511d86559b6c4ed21d02fd521630b0aa009f0854 (stored in .gi",
- "at": "2026-12-24T17:12:55.792Z"
+ "note": "git clone failed: error: bad packed object CRC for e5b39dc29b2c6ee7a32ffb54ee6ba0eeb6774f50 | error: bad packed object CRC for e5b39dc29b2c6ee7a32ffb54ee6ba0eeb6774f50  (9.4 GB free there now)",
+ "at": "2026-12-24T17:23:52.367Z"
 }
