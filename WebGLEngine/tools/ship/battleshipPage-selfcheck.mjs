@@ -11,6 +11,9 @@
 // the league pilot, a mix of three; the close-quarters pilot is off), the ship's behaviour and cruise -- are the fight that runs: every one is checked against brain/battleshipFight.fight() run here, to the bit in every count. The stack scrolls when the craft do not fit and a window half out of it is cut at its
 // edge. The exact state is read through window.__battleship (a hook the page exposes, whose step(n) is the gate's clock: no waiting on frames).
 //
+// SABOTAGED 2026-12-24 (Keith: "Make all three": the close-quarters pilot off and out of the mix), on temporary copies of the page beside a control copy that stayed green, each by name: C1 the close-quarters pilot offered again 2 |
+//   C2 in the mix again, though off 5 | C3 asked for and refused without the reason 1 | C4 a link that names it opening without a word 1 | C5 its file fetched all the same 1 | C6 the box not saying why 1 | C7 off and still to be
+//   picked 1.
 // SABOTAGE LOG -- NINETY-ONE (and fourteen more for friendly fire, below), each applied to space-battleship.html in a scratch worktree, the gate run, the worktree restored; every one red by name (the number is how many rows went red):
 //   BSP1 a click does nothing 3 | BSP2 the ship's window skips the seats 2 | BSP3 a click on a window switches the plane windows too 3 | BSP4 a window for the ship only 1
 //   BSP5 the views are not kept across a new fight 1 | BSP6 the seat is not kept across a new fight 1 | BSP7 the window label never names the seat 1 | BSP8 a seat's view is the pilot's camera 6

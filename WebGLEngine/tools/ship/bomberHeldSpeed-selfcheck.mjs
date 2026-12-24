@@ -41,6 +41,8 @@
 //   P37 a share dropped                                -> 1 red (the arms row)
 //   P38 the refusal to fly twice commented out         -> 1 red (the refusal row)
 //   All thirty-eight went red the first time.
+// SABOTAGED 2026-12-24 (the correction moved to brain/bomberHoldSpeed.mjs and the page took it; P4 to P13 were made in the tool, where it was then), on temporary copies: E1 held at a fixed amount 3 | E2 asking changes the amount 4 |
+//   E3 asked without the amount 1 | E4 asked before the amount is adjusted 3.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
