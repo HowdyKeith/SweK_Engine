@@ -6266,3 +6266,129 @@ And from this read:
 - **A paced courtship's real length:** D3-COURT times the ticks unpaced.
 - **The act's pictures:** the page gate checks them for shape only, as for the other acts.
 - **Her Giant Fiber wired to a takeoff:** not done. By 25.8's first spikes (median tick 82) she would leave in her first second. That is left to Keith.
+
+### 26.7 The build, the gates, the sweep and the try-out (said first)
+
+**Between the registration and the build:** nothing else was committed. The build followed eb0ba240d, and no word of 26.1 to 26.6 was changed.
+
+**Seen for the build:**
+- the code of 13a's `brain/flyDayCourt.mjs` and `tools/flyDayCourtRun.mjs`, 12b's page parts (`brain/flyDaySongShow.mjs`, `brain/flyDayChaseShow.mjs`, `tools/ship/flyDay.mjs`'s stage 12b), fly-day.html, and 12b's and 13a's sweeps (`tools/flyDaySongSweep.mjs`, `tools/flyDayCourtSweep.mjs`), to reuse their parts;
+- `brain/flyDayChase.mjs`'s wirings, lives and passer step;
+- the dev checks and the try-out below. Neither ran any of the page's registered courtships, 0 to 9.
+
+**Built:**
+- `brain/flyDayCourtPage.mjs` (page code, no node import):
+  - COURT_PAGE: 26.2's choices and 26.4's forecasts. MODULES: the 17 files the page's run depends on (this module; 13a's court module; 12b's song modules; the LIF module; the chase's two modules and the four the chase imports; the command, the harness and fly-day.html; and the three circuit files). The run records their sha256s;
+  - courtKitOf: the three circuit files fetched and refused unless their sha256s, by crypto.subtle, are 25.2's. Then circuit (b) is built by circuitBOf and both models by flyDaySong.modelOf;
+  - Courtship: runCourtship's tick, one at a time. Its walk is her step from the heard ticks before the tick, then the life's tick. Its listen is the ear at r_t if he sang and at silence if not, at her bearing of him, with the tick's samples, then the tallies;
+  - wayRecordOf: the 13a runner's record of a way (its wayOf), with its sha256s by crypto.subtle. samplesShaOf: SOUND's node side (26.3);
+  - the views: the two flies from above with the 1 cm ring round her; his circuit, by the chase act's drawCircuit; her step and the ticks her relay spiked; and her ear's panel, 12b's over 6000 ticks, with her GF's first spike marked;
+  - courtActOnPage: the act's loop, one courtship and way at a time;
+  - courtWords: the act's words. RULE and compareWays: PAGE's rule (26.3). rowsOf, claimOf and brierOf.
+- **fly-day.html:** the courtship act (26.2's controls, views and words), the honesty strip's line and Listen.
+- **`tools/ship/flyDay.mjs --stage 13b [--tryout]`:** the page's run. It records the 17 files' sha256s, the browser, the machine's cores and load before and after, the run's seconds and the page's errors, and prints no row.
+- **`tools/flyDayStage13bAgg.mjs`:** the reader, committed before the run.
+- **`tools/ship/flyDayCourtPage-selfcheck.mjs`:** the pure gate, 138 checks.
+- **The page gate** (`tools/ship/flyDayRun-selfcheck.mjs`) gains 1n and 2m, 19 checks. `--13b-only` runs those two alone.
+- **`tools/flyDayCourtPageSweep.mjs`:** the sweep, 284 mutants.
+
+**Settled in the build, where 26 did not say.** Each was settled before any registered courtship was run:
+- **FILES also asks** that the file is 13b's page run: its round, section 26, path "page", and its registration's commit, eb0ba240d. It asks that the page reported no error, and that the three files' names are 25.2's as well as their sha256s.
+- **FILES also asks that every way's record is whole:**
+  - 6000 ticks, not stopped;
+  - the scores, the six windows, her steps, the relay's tick count and the sha256 of its list;
+  - both paths' sha256s;
+  - every tick's time, and with the song the ear's share of it;
+  - with the song: both drives (6000 float32s a side, in [0, 1]), the samples' sha256, the groups and the first spikes. Without it, none of those;
+  - on courtships 0 and 1, every tick; on the others, none.
+
+  So a broken file misses FILES, and nothing is weighed, rather than breaking the read. On a FILES miss the reader also reports the page file's size.
+- **D3-COURT's median** is flyDayStage1Agg.medianOf (with an even count, the mean of the two middle ticks), as stage 8's reader takes it. Its p95 is the nearest rank (26.3).
+- **A tick's time** runs from just before the flies' steps to just after the drawing, on the ticks that draw. It covers her ear and its 100 model steps, the samples, the tallies, the trace's columns and the views' own bookkeeping. The ear's share is the ear's tick alone, with its samples and tallies. The clock is the page's performance.now().
+- **The drawing and the yields:** the views draw every 10 ticks inside the timed tick, and once more, untimed, at a Stop. Unpaced, the page yields to the browser every 10 ticks, after the tick's time is taken, so that the pictures paint and Stop is heard.
+- **The act** plays one courtship, one way, from the courtship k and her circuit chosen. The first Play fetches and checks the three files. Paced by the page's pace control (at the fly's time, at least 10 ms a tick), it draws every tick. Stop ends it early, and its words then say "(stopped after N ticks)". The act keeps her samples for Listen. The run's file keeps their sha256 and the drives, not the samples. The act has no Measure button: the registered courtships are the command's.
+- **The rows' rules are rowsOf's alone.** The reader's PAGE, SOUND and D3-COURT functions return counts and times, and no verdict of their own.
+
+**The dev checks (said first).** These were run before the gates, by scratch scripts, on two made-up courtships of 300 ticks: lives 424242 and 5151, LIF seeds 99 and 7, on the three real circuit files, three ways each:
+- **in node,** the page's Courtship against runCourtship. Its result was runCourtship's exactly, field for field, and so were the way records. PAGE's rule held on all 6 ways, and SOUND on the 4 with the song;
+- **in headless Chromium,** the page's against node's. PAGE's rule held on all 6, and SOUND on the 4. No path's sha256 was node's, and the largest difference was 1.24e-14 (a sum of |e|). Undrawn, and timed over all 300 ticks at once, (b) took 494.3 and 611.1 ms: 1.65 and 2.04 ms a tick (computed). On (a), 1.19 and 1.47 (computed from 357.3 and 440.5 ms);
+- **courtship 50's words** (13a's courtship 50, read in 25.8; no stage-13b row reads courtships 10 to 99). In node, after 150, 300, 500 and 730 ticks, the act's words differed whenever the life was 51, the LIF seed one more, or the way (a). Without the song they differed with life 51. So the page gate's comparison of the words can tell those apart. At 730 ticks on (b) they began "he was in front on 522 of 530 scored ticks (98.5%); he sang on 653 ticks; her relay spiked on 126 ticks (H 0.0210)".
+
+**The try-out (said first).** This is `flyDay.mjs --stage 13b --tryout`, run by the page gate's 1n: 13a's try-out courtships 0 and 1, three ways each, every tick. Node computed the same two courtships with the 13a runner's own functions. It was run four times: three while building, and once more to confirm before the sweep.
+- **Each time PAGE's rule held** on both courtships and all three ways, and SOUND on 4 of 4.
+- **The paths' sha256s equal to node's:** 0 of 6, and the first 800 ticks' 0 of 6.
+- **The largest differences from node,** the same in all four runs:
+  - the scores: sum of |e| 1.1e-12, least distance 2.6e-15;
+  - the trace: e 2.2e-14, c 8.2e-14, th 1.7e-14, x 7.1e-15, y 5.3e-15, px 3.6e-15, py 5.6e-17, r 6.3e-15, eh 1.7e-14, seen 2.2e-14;
+  - the first spikes: r 2.2e-16, eh 8.9e-16.
+- **The times:**
+
+| run | (b): median / p95 / max (ms) | the ear's share | (a) | no song | page | node | file (bytes) | load before → after (1 min) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2.00 / 3.70 / 11.10 | 1.90 / 3.50 / 6.80 | 1.40 / 2.70 / 11.30 | 0.00 / 0.70 / 9.90 | 67 s | 36 s | 9,630,250 | 0.03 → 0.81 |
+| 2 | 1.90 / 3.40 / 7.30 | 1.90 / 3.20 / 5.50 | 1.50 / 2.60 / 12.20 | 0.00 / 0.70 / 9.00 | 66 s | 30 s | 9,636,187 | 0.12 → 0.89 |
+| 3 | 1.90 / 3.20 / 11.90 | 1.90 / 3.10 / 6.10 | 1.40 / 2.60 / 13.90 | 0.00 / 0.70 / 17.20 | 64 s | 29 s | 9,640,026 | 0.08 → 0.91 |
+| 4 | 1.90 / 3.10 / 10.10 | 1.90 / 2.90 / 8.10 | 1.40 / 2.40 / 8.10 | 0.00 / 0.70 / 16.60 | 63 s | 28 s | 9,644,562 | 0.03 → 0.83 |
+
+  - Each way's figures are over its 12,000 ticks. The load is that of the whole page-gate run.
+  - Every time is a whole number of tenths of a ms: that is this Chromium's clock step. So "0.00" means under 0.1 ms.
+  - The ear's median share was 1.90 ms in all four runs, against a median whole tick of 1.90 or 2.00 on (b). So the ear is most of a tick (inference).
+  - **D3-COURT's bounds** are 10 ms (median) and 20 ms (p95). The try-out's (b) was 1.9 to 2.0 and 3.1 to 3.7. If the registered courtships take as long, D3-COURT will hold (inference: other courtships, and a 60,000-tick run).
+  - **The file's size:** run 4's file is 4,822,281 bytes a courtship in full (computed: 9,644,562 / 2). 13a's try-out file was 4,530,166 a courtship in full (computed from 25.7: 9,154,201 bytes, less 18 courtships of 5,215 bytes, over 2). So the page adds about 292,000 bytes a courtship, its drives and tick times. Then the registered file should be about 12.0 MB (computed: 9,644,562 + 8 × (5,215 + 292,116)), as 26.5 said. That assumes the drives and times take as much room on courtships 2 to 9 (inference).
+- **The page gate's 2m** played courtship 50 on (b), unpaced, for 1.5 s, then stopped it: after 750 ticks in run 4. Without the song it played at the fly's time for 2.5 s: 235 ticks in 2,511 ms in run 4.
+  - In run 1, 2m's Listen check failed. Its courtship was stopped after 20 ticks, so its sound was 0.2 s long. The sound had ended before the check, 300 ms later, and the button was back to "Listen". The gate now plays 1.5 s before Stop. Only the gate changed.
+- **26.4's forecasts** are not changed. None of this was known when they were written.
+
+**Found by reading and by the dev checks, before any gate ran.** Each was fixed in the build:
+- **the views' trails** began with a point made up from his heading, and hers on her second tick. Both now start where the flies start, as the chase act's do;
+- **compareWays** compared the ticks one by one only when nothing else had missed. Now it compares them whenever the columns are 6000 long, so that every miss is named. It now also names any field of node's record that its rule does not;
+- **the command** took the 17 files' list from a module it had not imported. The list moved into the page module (MODULES);
+- **12b's gate pins the command's stage-12b line.** Stage 13b's line was put before it, so that line is unchanged.
+
+**The gates:**
+- **The pure gate's first run** passed 124 of 124. It uses 13a's gate's made-up world and made-up lives and LIF seeds, and no real circuit.
+- **Planning the mutants showed gaps,** and 13 checks were added before the sweep:
+  - MODULES, pinned;
+  - the top view's words and ring at every drawing, and the views' state against the courtship's own;
+  - courtWords, word for word, on each way and when stopped early;
+  - more of compareWays's misses: an extra window, or a window's count off; a column a tick too long; the scores or her steps missing; a difference on tick 0, and on the last tick; a first spike with no side, added or taken away;
+  - the reader's lines, the claim and the Brier score, word for word;
+  - D3-COURT's line, and a median of alternating ticks;
+  - the paths' reported line, and the order of the largest differences;
+  - a courtship on the wrong seeds;
+  - 10 more of FILES's refusals, 42 in all, each with the page file's size reported;
+  - the command's record of the page's errors.
+- **Two of the new checks failed on their first run.** They expected 40 drawings, and a stopped courtship draws a 41st at the Stop. Only the two checks were corrected.
+- **The pure gate:** 137 of 137, in about 48 s, before the sweep. It became 138 checks after the first sweep (below).
+- **The page gate's 1n and 2m:**
+  - their first run passed 16 of 17 (run 1's Listen, above), and 17 of 17 after the fix;
+  - then 2m gained two checks: the act's words against node's same courtship for the same ticks, on (b) and without the song (with courtship 50's dev check, above). Its checks of the pictures and the pace were made stricter: each canvas's pixels must change, her ear's panel must not change without the song, and a paced courtship must be no faster than the fly's time;
+  - 19 of 19 since (runs 3 and 4), in about 100 s.
+
+**The sweep:** 284 mutants, each applying once. 251 run against the pure gate: 142 in the module, 73 in the reader, 19 in the command and 17 in fly-day.html's text. 33 run against the page gate's 1n and 2m: 18 in fly-day.html, 11 in the module and 4 in the command.
+- **No mutant makes a gate read a registered stage-13b courtship,** or open 13a's node record. The mutants that could route a try-out to the registered courtships are in the pure list alone. No page mutant touches Stop, the pace, or the try-out's courtships or seeds. The act's courtship mutants choose courtships 51 and up.
+- **The first sweep ran in two new tar copies of the engine,** one part each, with each gate green unmutated in each copy first (137 of 137; 19 of 19). It took 2 h 29 min (05:31:49 to 08:00:59, computed). **281 of the 284 were red.** Three stayed green:
+  - **M98 stayed green:** courtWords counting the two-step cells with more than one spike, in place of any. No made-up cell spikes exactly once, so the word-for-word check could not tell. A new check sets the counts to 0, 1 and 7, and the words must say "2 of the 3", written out in the gate. That made the gate 138 checks. M98 alone, in a new copy with the gate green unmutated first (138 of 138), was then red.
+  - **M136 stayed green:** D3-COURT's rule without its check that the p95 is a number. The gate tried a p95 left undefined, and `undefined <= 20` is false in JavaScript, so it could not tell. Only `null` compares as 0. The gate now also tries a p95 of null, and D3-COURT must miss. In the read itself, the reader's medians and p95s are both numbers or both null, so the read could not tell either (inference from its stats function). The check is of rowsOf's own rule.
+  - **M33** (below, under left out): equivalent.
+- **A second sweep against the gate with both new checks** started at 08:01:40 in three new copies, the pure gate green unmutated in each (138 of 138). It ran 64 of the 284, all red, and then stopped, unfinished. Its three files end between 08:21:29 and 08:22:03, each in the middle of its part, with no last line. When the session resumed at 17:06, its processes were gone and the machine had been up under a minute. So the container was stopped at about 08:22, with the sweep in it (inference from those times). No task of the session was watching the sweep then. That sweep counts for nothing here.
+- **The third sweep** ran all 284 against the gate as committed (138 checks), in three more new copies, one part each. **All 284 were red:** 95 of 95, 95 of 95 and 94 of 94. None was green, stalled, unapplied or skipped. M98, M136 and M33 (as replaced) were red in it. Each gate was green unmutated in each copy first (138 of 138; 19 of 19). It took 1 h 43 min, from 17:08:19 to 18:50:56 (computed), with the 1-minute load 0.58 before it and 1.30 after.
+
+**Left out of the sweep,** as no different on any real use (by reading the code):
+- **the act's draw at the end ("|| court.done"):** 10 and 1, the two values of `every`, both divide 6000;
+- **the samples' sha256 from the ear's own drives,** in place of the ear's bytes: equal whenever the ear's samples are its drives' samples, which SOUND checks from the page's file;
+- **Object.is for !==, and !(d ≤ tol) for d > tol, in compareWays:** they differ only on -0 and NaN, which JSON carries as 0 and null;
+- **a whole-number field moved between "exactly" and "within 1e-9":** two whole numbers within 1e-9 are equal;
+- **FILES's "courtships, not 10" by < for !==:** a longer list misses on its eleventh courtship's k;
+- **the kit's sha256s from the list asked for,** in place of the bytes' own: equal once the bytes' sha256 is checked against it;
+- **found green in the first sweep (its M33 as first written): the try-outs kept in full by the registered rule alone,** "tryout ? true :" dropped from courtshipsOf. The try-outs are courtships 0 and 1, which the registered rule keeps in full too, so no run, and no gate, can tell the two apart. M33 was then made "tryout ? false :" (the try-outs not kept in full), and run on its own in a third new copy, with the gate green unmutated there first (137 of 137). It was red: "courtshipsOf(true): the try-outs 0 and 1 ... in full" failed.
+
+**The note's gates** become 19 with this one (138 checks).
+
+**Not checked by the build (beyond 26.6):**
+- the dev checks ran 300 ticks, and the try-out two courtships. Neither is the registered run;
+- **the act's pictures:** checked for shape on recording canvases (the pure gate), and for ink and change in the page (2m), not by eye;
+- **the act's pace:** 2m checks that a paced courtship is no faster than the fly's time, not that it keeps up with it;
+- **Listen:** 2m checks that it starts and stops a WebAudio source, not what it sounds like;
+- **the act on (a), and on courtships other than 50:** not played in the page gate. Its words were checked in node for courtship 50 alone;
+- **the sweep's mutants** are one-line slips. A gate that catches them all can still miss others.
