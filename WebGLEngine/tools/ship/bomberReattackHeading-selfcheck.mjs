@@ -7,6 +7,7 @@
 //   Q3 the capturing wrapper nudges the heading it passes on -> 3 red (seed 11 both arms, the reading)
 //   Q4 the check passes any heading                          -> 1 red (the check)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";

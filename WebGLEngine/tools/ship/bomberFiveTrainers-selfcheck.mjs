@@ -38,6 +38,7 @@
 //   N34 the page's fruit fly trained to fly on another file -> 1 red (the page row)
 //   A control copy with nothing broken stayed green. N21 went 0 RED THE FIRST TIME: in no planted result did five do worse than three. One does now.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

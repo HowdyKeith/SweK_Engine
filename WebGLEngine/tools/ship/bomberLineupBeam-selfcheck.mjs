@@ -8,6 +8,7 @@
 //   L4 reading 2's 100 rounds lowered to 1                     -> 1 red (the readings)
 //   L5 reading 3's half widened to eight tenths                -> 1 red (the readings)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

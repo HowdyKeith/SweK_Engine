@@ -8,6 +8,7 @@
 //   C4 reading 4's 12 survivors lowered to 2                        -> 1 red (the readings)
 //   After the read: survivors counted as every bomber not shot down   -> 1 red (the rammed-bomber row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

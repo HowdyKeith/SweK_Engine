@@ -26,7 +26,7 @@ export function roughParams(seed, scenario = H.hardScenario(seed, T.KIND)) {
 export function floorFn(q) {
     return (x, y) => {
         const du = (x - q.sx) * q.ux + (y - q.sy) * q.uy, dv = -(x - q.sx) * q.uy + (y - q.sy) * q.ux, w = (dv - q.v0) / q.half;
-        return q.base + q.a * Math.sin(2 * Math.PI * du / q.l + q.p) - q.H * Math.exp(-((du - q.u0) ** 2) / (2 * ROUGH.sigma ** 2)) * Math.exp(-(w ** 4));
+        return q.base + q.a * Math.sin(2 * Math.PI * du / q.l + q.p) - q.H * Math.exp(-((du - q.u0) ** 2) / (2 * ROUGH.sigma ** 2)) * Math.exp(-Math.pow(w, 4));
     };
 }
 /** The point of the ridge's centre line and the floor there (the crest as flown). */
