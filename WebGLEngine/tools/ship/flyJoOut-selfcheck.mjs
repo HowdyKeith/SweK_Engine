@@ -70,42 +70,44 @@ const note = read("brain/FLY_DAY_DEMO_WIP.md"), at23 = note.indexOf("\n## 23. ST
 const s23 = at23 < 0 ? "" : note.slice(at23, end23 < 0 ? note.length : end23);
 ok("the note has section 23, stage 12a′'s registration, with Keith's words", at23 >= 0 && s23.length > 5000 && s23.includes(`Keith: "then check where JO-A's synapses go")`));
 const has = (list) => { const miss = list.filter((p) => !s23.includes(p)); return [miss.length === 0, miss.map((p) => p.slice(0, 60)).join(" | ")]; };
-ok("23.2's fetch is the note's: the cells, the edges, the targets, the tool and the files", ...has([
+// 2026-12-24, at the merge: the rows below spread has() into ok(), which tools/ship/constantRows.mjs cannot read as a condition; this names the condition and asks the same thing.
+const holds = (label, list) => { const [all, missing] = has(list); ok(label, all, missing); };
+holds("23.2's fetch is the note's: the cells, the edges, the targets, the tool and the files", [
     'every body whose type begins "JO-": 21.1\'s 672, with each one\'s type, rootSide, statusLabel and predicted transmitter',
     "every row of the weights table whose presynaptic body is one of them, onto any body, with its weight",
     "each target body's type (none if untyped), instance, somaSide and rootSide, from the annotations",
     "a new `tools/maleCnsJoOutExtract.py`, after `tools/maleCnsEarExtract.py` (left as it is). It downloads nothing, stops when a body is in the annotations twice, and prints counts, no weight",
-    "`vendor/male-cns/jo-outputs.json`. It runs twice, and the two must give the same bytes but for `fetchedAt`. It is committed unread with its record, `brain/flyDay-stage12a-jo.fetch.json`."]));
-ok("23.2's groups, classes, sides and counts are the note's", ...has([
+    "`vendor/male-cns/jo-outputs.json`. It runs twice, and the two must give the same bytes but for `fetchedAt`. It is committed unread with its record, `brain/flyDay-stage12a-jo.fetch.json`."]);
+holds("23.2's groups, classes, sides and counts are the note's", [
     'JO-A is the types beginning "JO-A", JO-B those beginning "JO-B", and the other JO every other type beginning "JO-" (21.2).',
     'A target is **JO** if its type begins "JO-". It is **the circuit** if it is one of 12a\'s circuit cells that is not JO. Otherwise it is **elsewhere**.',
     "A JO cell's side is its rootSide. A target's side is its somaSide, or its rootSide if it has none.",
     "A group's output is the sum of its cells' edge weights onto every target.",
-    "Per cell divides by the group's number of cells: 50, 88 and 534, counting every cell, whether or not it has an edge. Comparisons are by cross-multiplied whole numbers, as in 21.7."]));
-ok("23.3's rows are the note's", ...has([
+    "Per cell divides by the group's number of cells: 50, 88 and 534, counting every cell, whether or not it has an edge. Comparisons are by cross-multiplied whole numbers, as in 21.7."]);
+holds("23.3's rows are the note's", [
     "| FEW | Per cell, JO-A's output against JO-B's | Predicted: JO-A's is at most half of JO-B's |",
     "| NT-FEW | Per cell, the output of JO-A's cells with no predicted transmitter, against those predicted acetylcholine | Predicted: at most half |",
     "| TYPED | Per cell, JO-A-unclear's output (24 cells) against the typed JO-A cells' (26) | Predicted: at most half |",
     "| TOP-JO | JO-A's output onto JO targets, as a share of its whole output | Predicted: the largest of the three classes (JO, the circuit, elsewhere) |",
-    "| B-TYPE | JO-B's synapses onto the GF (both DNp01s), by JO-B type | Predicted: one type gives at least half |"]));
-ok("23.3's FETCH is the note's", ...has([
+    "| B-TYPE | JO-B's synapses onto the GF (both DNp01s), by JO-B type | Predicted: one type gives at least half |"]);
+holds("23.3's FETCH is the note's", [
     "The three tables' names and sha256 against PROVENANCE.md's, and all 25,568,639 rows read. The extract run twice and equal but for `fetchedAt`, and the committed file is the extract. The record is this section's.",
     "The JO cells are the circuit's 672 JO cells: the same bodies, types and sides. Every edge from a JO cell onto a circuit cell is the circuit's, with its weight, and every circuit edge from a JO cell is here",
-    "All hold, or nothing is read"]));
-ok("23.3's report is the note's", ...has([
+    "All hold, or nothing is read"]);
+holds("23.3's report is the note's", [
     "every JO group's output per cell, pooled and by side, and each JO type's;", "the share of each group's cells that have no output edge at all;",
     "JO-A's 20 largest target types, with synapses, cells reached and share, and JO-B's beside them;", "each group's output by class (JO, the circuit, elsewhere), and JO-A's onto JO by subgroup;",
-    "JO-B's synapses onto each GF by JO-B type, and JO-A's by JO-A type;", "each JO-A type's output per cell, and by transmitter (acetylcholine, none, unclear)."]));
-ok("23.3's rules for the readings are the note's", ...has([
+    "JO-B's synapses onto each GF by JO-B type, and JO-A's by JO-A type;", "each JO-A type's output per cell, and by transmitter (acetylcholine, none, unclear)."]);
+holds("23.3's rules for the readings are the note's", [
     "**Reading 3 gains** if FEW holds", "**It loses** if FEW misses.", "**If FEW misses,** JO-A makes its synapses, and the targets say where. Readings 1 and 2 gain, and this read cannot tell them apart.",
     "**NT-FEW holding** would tie the missing transmitter predictions to missing synapses.", "**B-TYPE holding** would put most of JO-B's input to the GF in one type", "It is a hint toward reading 2, not a test of it.",
-    "There is no verdict and no claim."]));
+    "There is no verdict and no claim."]);
 const fc = [...s23.matchAll(/^\| (FETCH|FEW|NT-FEW|TYPED|TOP-JO|B-TYPE) \| (\d+)% \|/gm)].map((m) => [m[1], Number(m[2]) / 100]);
 ok("23.4's forecasts are the note's, each once, and its Brier score over six terms", fc.length === 6 && eq(Object.fromEntries(fc), FORECASTS)
     && s23.includes("**The Brier score:** over FETCH and the five rows (6 terms). If FETCH misses, nothing is read, and the score is FETCH's alone."), JSON.stringify(fc));
-ok("23.5's files and the read's command are the note's", ...has(["`brain/flyJoOut.mjs`", "`tools/flyJoOutFetch.mjs`", "`tools/flyDayStage12aJoAgg.mjs <outputs> <record>`: the one reader, committed before the fetch",
+holds("23.5's files and the read's command are the note's", ["`brain/flyJoOut.mjs`", "`tools/flyJoOutFetch.mjs`", "`tools/flyDayStage12aJoAgg.mjs <outputs> <record>`: the one reader, committed before the fetch",
     "`tools/ship/flyJoOut-selfcheck.mjs`: the pure gate, on made-up tables that pyarrow writes, never the release's.", "`tools/flyJoOutSweep.mjs`: its mutation sweep.",
-    "`node tools/flyDayStage12aJoAgg.mjs vendor/male-cns/jo-outputs.json brain/flyDay-stage12a-jo.fetch.json`, once, as 23.8."]));
+    "`node tools/flyDayStage12aJoAgg.mjs vendor/male-cns/jo-outputs.json brain/flyDay-stage12a-jo.fetch.json`, once, as 23.8."]);
 ok("21.1's JO-A types are the note's (JO-A-unclear 24 of the 50)", note.includes("JO-A1 8, JO-A2 13, JO-A3 2, JO-A4 3 and JO-A-unclear 24. That is 50 cells, 18 with a left root and 32 with a right."));
 
 sec("2. The groups, sides, transmitters and classes");

@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "03916d965b9282851a564852f646430860669423",
+ "head": "5f14329ca6c82308c3e81285d06b6a1710991a24",
  "bodies": {
   "abyssal-garden": [
    {
@@ -505,7 +505,7 @@
    {
     "path": "render/subAquariumSim-selfcheck.mjs",
     "bytes": 60561,
-    "sha": "7bc91319b759014648a3623f19e6adf6372e598b"
+    "sha": "5f14329ca6c82308c3e81285d06b6a1710991a24"
    },
    {
     "path": "render/switchboardView-selfcheck.mjs",
@@ -1012,7 +1012,7 @@
    },
    {
     "path": "tools/ship/flyJoOut-selfcheck.mjs",
-    "bytes": 72075,
+    "bytes": 72315,
     "sha": "7c4a25e1b512d823bcc4be7a7b83d4e032e47fa5"
    },
    {
@@ -1328,7 +1328,7 @@
    {
     "path": "tools/ship/wgslCorpus.mjs",
     "bytes": 174686,
-    "sha": "48f984d0b6d91d466587996f17ca6297e47d10b9"
+    "sha": "5f14329ca6c82308c3e81285d06b6a1710991a24"
    }
   ],
   "taichi-js": [
