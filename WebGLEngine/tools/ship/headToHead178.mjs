@@ -82,8 +82,9 @@ function softArm(model, nets, id, watch, reference = "h101") {
 
 // ---------- the rigid scenes ----------
 export const worldOf = (scene) => (scene === "CHAIN" ? R.chainWorld() : R.tumbleWorld());
-/** L-BFGS over six numbers per body (cfg null: minimise()), turns measured in tenths of a metre so both kinds of number are lengths. */
-export function rigidLbfgs(world, problem, from, cfg = null) {
+/** L-BFGS over six numbers per body (cfg null: minimise()), turns measured in tenths of a metre so both kinds of number are lengths. made: the same
+ *  energy written another way (H194's flat one, nedoRigidFast.mjs), handed in; null is rigidEnergy, as it was. */
+export function rigidLbfgs(world, problem, from, cfg = null, made = null) {
     const S = 0.1, flat = { n: 2 * world.n, pinned: new Uint8Array(2 * world.n), vertexMass: Float64Array.from({ length: 2 * world.n }, (_, i) => world.mass[i >> 1]) }, real = (y) => y.map((v, i) => (i % 6 > 2 ? v / S : v));
     const at = (y) => R.moved(from.pos, from.quat, real(y)), evaluate = (y) => {
         const p = at(y), e = R.rigidEnergy(world, p.pos, p.quat, problem.ctx), z = real(y);
@@ -91,7 +92,7 @@ export function rigidLbfgs(world, problem, from, cfg = null) {
         for (let b = 0; b < world.n; b++) { const w = Array.from(z.subarray(6 * b + 3, 6 * b + 6)), t = Array.from(e.grad.subarray(6 * b + 3, 6 * b + 6)); R.leftJacobianT(w, t).forEach((v, c) => { e.grad[6 * b + 3 + c] = v / S; }); }
         return e;
     };
-    const bench = { evaluate, difference: (a, b) => R.rigidDifference(world, at(a), at(b), problem.ctx) }, zero = new Float64Array(6 * world.n), r = cfg ? lbfgs(flat, { dt: world.cfg.dt }, zero, cfg, bench) : minimise(flat, { dt: world.cfg.dt }, zero, bench);
+    const bench = made ?? { evaluate, difference: (a, b) => R.rigidDifference(world, at(a), at(b), problem.ctx) }, zero = new Float64Array(6 * world.n), r = cfg ? lbfgs(flat, { dt: world.cfg.dt }, zero, cfg, bench) : minimise(flat, { dt: world.cfg.dt }, zero, bench);
     return { ...r, pose: at(r.x) };
 }
 /** One step of the rigid world, in place: kind RIGID (NeDO rigid) or LBFGS. Returns the problem and the pose it ended at. The lab's step too. */

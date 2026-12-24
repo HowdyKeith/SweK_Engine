@@ -9238,3 +9238,56 @@ Building the round meant reading its registration beside H188's record and H178'
 **WHAT WAS RUN BEFORE THIS AMENDMENT, all of it here and none of it on the rig.** Whether the reference finishes, on this box's CPU: under H101's, two of H188's own arms miss as they did on the rig (SOFT8 at 7 iterations 29 of 30, SOFT12 at 5 iterations 14 of 15); under H116's they do not (30 of 30, 15 of 15). Under H116's again, on arms this round may grade: SOFT8 at 2 iterations 30 of 30; NeDO at 20 iterations on SOFT12, with the network on the CPU, 15 of 15; SOFT12 at 1 iteration 15 of 15, eight of them by the fallback, which took 51 to 390 s a step (so the rig's grading may take most of an hour on that arm alone). Those last three printed only whether the reference finished, not a gap or a determinant. Two rehearsals on an emulated card, of 4 steps on SOFT and 6 on SOFT12, showed that every arm runs.
 
 **EXPECTATIONS, where these change them.** The reference converges above 99.5% on all four blocks 85% (was 60%). NEDO AHEAD on SOFT 10% (was 75%), on STIFF 85% (75%), on SOFT8 97% (85%), on SOFT12 97% (90%). REAL TIME 2% (was 70%). SAFE 1% (was 10%): the same card took the same steps to -0.0241 last time. THE INVERSION MENDS and every OVER arm found: 55% and 85%, as registered.
+
+## Round H194, REGISTERED 2026-12-24 -- NeDO's rigid step with its network on the card, and L-BFGS given the same milliseconds
+
+**The question.** H178, H187 and H191 all end with the same sentence: this counts iterations, not time, and a NeDO rigid step costs far more here than an
+L-BFGS step. On this box's CPU a NeDO rigid step is 11-22 ms against 1-5 ms for L-BFGS at the same count. Nearly all of that is the network: 455,048
+weights a body an iteration, in float64. The cloth step already runs its network on the card (H98 to H192). This round puts the RIGID network there and
+asks what it is worth, at the lab's own body counts and at larger ones.
+
+**What stays on the CPU, and is not hidden.** Only the network goes to the card. The energy, its gradient, the contacts and the pose stay in JavaScript,
+so each iteration is a round trip: the gradient up (6 floats a body), one dispatch, the direction and the two scales back. That round trip is INSIDE
+every millisecond this round reports. A step whose gradient also ran on the card would be another round; this one does not claim to be it.
+
+**The flat energy.** L-BFGS is timed here, so its cost must be its own and not its helper arrays'. rigidEnergy builds a small array for every vector;
+physics/learned/nedoRigidFast.mjs (written for this round) sums the same terms in plain numbers. Measured on this box before the round: the reference
+falls from 81.7 to 24.7 ms a step on CHAIN and from 19.6 to 7.6 on HEAP, and L-BFGS at 20 iterations from 3.14 to 0.58 ms on HEAP. It is handed to
+H178's rigidLbfgs as an argument; its default is what it was, so every earlier rigid round reruns bit for bit. The gate holds it against rigidEnergy,
+rigidDifference and their gradient in all eight worlds, both contact laws.
+
+**The cells.** CHAIN (6 links on hinges, H178's), HEAP (6 boxes dropped on one spot, H187's) and CHAIN48 (48 links, chainWorld(48, 12)), each 240 steps
+of 1/240 s, graded every 6th step. The iteration counts are H178's 5, 10 and 20.
+
+**The arms.** For each count k: NEDO-k (the device network, L-BFGS's reference grading it) and OVER-k, L-BFGS at the cheapest count that cost AT LEAST
+NeDO's step, read off a cost curve timed in the same run from one iteration up (H193's `around` and `curveOf`, imported, not copied). Where no count up
+to the curve's last cost that much, the block has no equal-time arm and nothing is claimed for it.
+
+**The size sweep.** The network alone, on a synthetic line graph of n bodies, n = 6, 12, 24, 48, 96, 192, 384: the device pass against the CPU's,
+both timed the same way, with the round trip counted. This answers from what size the card wins without a physics run at every size.
+
+**The reference** is H116's (memory 50, 5 restarts; on a solve it does not finish, again from the same start with memory 400, 20 restarts, stall 2000,
+keeping the smaller largest gradient), the same as H193's, with the flat energy. Measured beforehand on this box: it finished 240 of 240 steps on CHAIN
+and HEAP and 195 of 195 on CHAIN48.
+
+**The parts, each with its bar, decided now.**
+1. **DEVICE AGREES** -- the device network's direction and scales within 1e-5 of the CPU's largest, at three states of each cell. Float32 against float64,
+   so an exact match is not asked.
+2. **THE CARD WINS BY 48** -- in the size sweep, the device pass costs less than the CPU's at 48 bodies and at every larger size.
+3. **NEDO AHEAD AT EQUAL TIME ON CHAIN** -- at some count, NEDO-k's median gap is below OVER-k's.
+4. **NEDO AHEAD AT EQUAL TIME ON HEAP** -- the same on HEAP.
+5. **NEDO AHEAD AT EQUAL TIME ON CHAIN48** -- the same on CHAIN48.
+6. **THE FLAT ENERGY IS THE SAME ENERGY** -- energy, gradient and difference within 1e-11 of rigidEnergy's, relative to the energy and its largest
+   gradient, in all eight worlds; and H178's own path unchanged, which the gate reads as the same answers bit for bit.
+
+**The checks (validity), in this order.** 1 the adapter is hardware; 2 the reference converged on at least 99.5% of each cell's graded steps; 3 the
+agreement was measured at three states of every cell; 4 every arm finite over its 240 steps, every cell's bodies unmoved between arms, no gap below
+-1e-6, and the sweep finite at every size; 5 every equal-time arm cost at least its NeDO arm, or no count up to the curve's last did; 6 the curve was
+timed in this run from one iteration up and at least doubles from its first count to its last. A failed check reads NOT WEIGHED and no part is read.
+
+**What I expect** (written before the run, graded after): checks pass 80%; DEVICE AGREES 85%; THE CARD WINS BY 48 60% (at 6 bodies the round trip almost
+certainly costs more than the whole CPU pass, and 48 is a guess at the crossing); AHEAD ON CHAIN 70% (H178 and H191 both found NeDO ahead on hinges by
+2 to 16 times at 10 iterations, but that was at equal COUNT, and the flat energy has just made L-BFGS 3 to 5 times cheaper); AHEAD ON HEAP 35% (H187 and
+H191 found loose boxes are where L-BFGS wins, and at equal time it now buys far more); AHEAD ON CHAIN48 65%; THE FLAT ENERGY IS THE SAME ENERGY 90%
+(measured to 5e-13 beforehand in all eight worlds, so the risk is a world the gate reaches that the measurement did not).
+
