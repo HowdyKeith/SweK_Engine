@@ -321,12 +321,12 @@ function syncScene(dt) {
 }
 
 // ---- the board ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-// 2026-12-24 (Keith: "Fix the fight log", "Fix those too"): under the bar however many rows that wraps onto, and clear of the cards; laid again when the text changes, for its width
+// 2026-12-24 (Keith: "Fix the fight log", "Fix those too", "Fix dogfight note"): under the bar however many rows that wraps onto, and clear of the note, which stands over the cards however many rows those take; laid again when the text changes, for its width
 let layLog = null, logShown = null;
 function showLog() {
   const text = log.join("\n"); if (text === logShown) return;
   logShown = text; el("log").textContent = text; el("log").style.display = log.length ? "flex" : "none";
-  layLog ??= layUnderBar({ bar: el("hud"), log: el("log"), cards: el("board"), logTop: 84 }); layLog();
+  layLog ??= layUnderBar({ bar: el("hud"), log: el("log"), cards: el("board"), logTop: 84, foot: el("note"), footUp: 96 }); layLog();
 }
 function renderNote() { el("note").textContent = wins.length ? "click a window to switch it: plane · pilot · gunner · brain" : ""; }
 function updateBoard() {
