@@ -41,7 +41,7 @@ It is in order of what matters most. Stop wherever you like.
 ## 6. Rigging your own models, `/rig-avatar.html`, about 10 minutes
 - [ ] A model from Trellis, one with its arms held against its body, and one with cartoon proportions. For each: does it wave without tearing?
 - [ ] The mouth sits on the face. Move the slider if not, and press **Talk**.
-- [ ] **Use as my avatar**, then reload `server.html`. It talks and moves.
+- [ ] **Use as my avatar**, then reload `server.html` and press the corner button until the star. It talks and moves.
 - [ ] Keep any model that is refused or comes out wrong. It says what to fix next.
 
 ## 7. Painting a model, `/paint-model.html`, about 15 minutes
@@ -50,3 +50,22 @@ It is in order of what matters most. Stop wherever you like.
 - [ ] Try the change slider low, middle and high. Note the highest that still fits the shape.
 - [ ] ComfyUI with a depth ControlNet: try it under **shape held by**. It has to be made for the same kind of checkpoint.
 - [ ] Save the four sides, paint over them in any program, load them back.
+- [ ] Pick a ready-made material, such as oak or lava. No image generator is needed. Its pattern runs on round the back and underneath.
+
+## 8. It remembers, and does things, about 5 minutes
+- [ ] Press the brain button, give it a name, a character and a voice, and press **Hear it**. It answers in that character.
+- [ ] Tell it something about yourself. The chat says what it will remember. Reload the page and ask what it knows.
+- [ ] Notice what it chooses to remember. Take out anything you do not want with the cross beside it.
+- [ ] Say "open the aquarium", "how did the last tests go" and "look like the pencil one". Each happens.
+- [ ] Ask for a test to be run. It asks first, and "yes" out loud is enough.
+
+## 9. It sees you, webcam, about 3 minutes
+- [ ] Press the eye button in the chat. It waves. Move to your right: it looks to the right of the screen.
+- [ ] Smile. It is glad once, and not over and over. If it never notices, or notices when you are not smiling, say so: the level is a guess.
+- [ ] Press it again. The camera light goes off.
+
+## 10. Make My Avatar, `/make-avatar.html`, then Avatar Town, `/avatar-town.html`, about 10 minutes
+- [ ] One of your own models, through all five steps. Reload `server.html`: it is in the panel, facing you.
+- [ ] In the town you are that avatar. It walks the way it faces, and its feet do not slide badly.
+- [ ] Talk to Ada, walk away, come back. She remembers what you said, until the page is reloaded.
+- [ ] It draws smoothly. If not, note the graphics card and the size of the window.

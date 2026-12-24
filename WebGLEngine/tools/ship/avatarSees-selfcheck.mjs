@@ -7,6 +7,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as W from "../../ui/avatarSees.mjs";
+import { turnHead } from "../../face/headTurn.mjs";
 import { MOODS } from "../../ui/engineMoods.mjs";
 import { runInEngineOrigin } from "./webgpuHarness.mjs";
 
@@ -24,6 +25,10 @@ const res = (x, y, l = 0, r = l) => ({ faceLandmarks: [[{ x: 0, y: 0 }, { x, y }
     ok("!! a held smile is answered once, a second one again, and a twitch not at all", grin === "arrived@0.7,smiled@3.6" && /^arrived@0.7,smiled@3.6,smiled@25.\d$/.test(twice) && quick === "arrived@0.7", J([grin, twice, quick]));
     const jit = W.createWatcher(); let most = 0, prev = 0; for (let t = 0; t < 4000; t += 80) { const s = jit.push(face(0, 0.5 + 0.1 * (Math.round(t / 80) % 2 ? 1 : -1)), t); if (t > 1500) most = Math.max(most, Math.abs(s.x - prev)); prev = s.x; } ok("a jitter of a fifth of the way across is more than halved", most < 0.1 && Math.abs(prev - 0.5) < 0.08, J([most, prev]));
     ok("only two numbers and a yes or no pass, held to -1..1", J(W.cleanSee({ x: 9, y: -9, here: 1, picture: "x" })) === J({ x: 1, y: -1, here: true }) && [null, {}, { x: "1", y: 0 }, { x: NaN, y: 0 }].every((d) => W.cleanSee(d) === null));
+    { const rot = (q, v) => { const [x, y, z, w] = q, t = [2 * (y * v[2] - z * v[1]), 2 * (z * v[0] - x * v[2]), 2 * (x * v[1] - y * v[0])]; return [v[0] + w * t[0] + y * t[2] - z * t[1], v[1] + w * t[1] + z * t[0] - x * t[2], v[2] + w * t[2] + x * t[1] - y * t[0]]; }, h = Math.SQRT1_2;
+        const seenBy = (P, back) => (yaw, pitch) => { const q = turnHead([...back], P, yaw, pitch), f = rot(q, [0, 0, 1]); return [0, 1, 2].map((r) => +(P[r] * f[0] + P[4 + r] * f[1] + P[8 + r] * f[2]).toFixed(3)); };   // where the face points, in the model
+        const lying = seenBy([0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1], [0.5, 0.5, 0.5, 0.5]), tilted = seenBy([1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1], [-h, 0, 0, h]);
+        ok("!! a head on a bone that lies on its side still turns about the model's own up, and tips about its side", [lying, tilted].every((s) => J(s(0, 0)) === J([0, 0, 1]) && Math.abs(s(0.5, 0)[0] - Math.sin(0.5)) < 2e-3 && Math.abs(s(0.5, 0)[1]) < 2e-3 && Math.abs(s(0, -0.3)[1] - Math.sin(0.3)) < 2e-3), J([lying(0, 0), lying(0.5, 0), tilted(0.5, 0), tilted(0, -0.3)])); }
     ok("each piece of news is a mood", ["arrived", "left", "smiled"].every((k) => MOODS[k]));
     const why = async (win, make) => { try { await W.watch({ see() {}, news() {}, win, make }); return "started"; } catch (e) { return e.message; } }; let off = 0; const bad = (name) => () => ({ onUpdate: () => () => { off++; }, stop() { off++; }, start: async () => { throw Object.assign(new Error("x"), { name }); } });
     const said = [await why({ isSecureContext: false, navigator: {} }), await why({}, bad("NotAllowedError")), await why({}, bad("NotFoundError")), await why({}, bad("TypeError"))]; ok("a camera that cannot be used says why, and nothing is left running", /secure page/.test(said[0]) && /not allowed/.test(said[1]) && /no camera/.test(said[2]) && /could not be loaded/.test(said[3]) && off === 6, J(said));

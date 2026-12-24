@@ -17,6 +17,7 @@
 //   const h = mountStage(canvasEl, { url: "RobotExpressive", getValue: () => 0.5 });
 //   h.destroy();
 
+import { turnHead } from "./headTurn.mjs";
 import { GLBParser } from "../gpu/GLBParser.js";
 import { blendMorphPositions, morphFits } from "../gpu/morphTargets.js";   // v4112 -- expression morphs on the 3D avatar
 import { SPACETIME_VERT, SPACETIME_FRAG, isSpacetimeStyle, modeFor } from "../fx/gauge/gaugeShaders.js";   // v2433 -- wormhole / blackhole gauge styles
@@ -2791,8 +2792,7 @@ export function mountStage(canvas, opts = {}){
     if(_headOf!==an){ _headOf=an; _headIdx=an.nodes.findIndex(n=>n&&/(^|[^a-z])head$/i.test(n.name||"")); if(_headIdx<0) _headIdx=an.nodes.findIndex(n=>n&&/head/i.test(n.name||"")&&!/end|top|tip|light|phone/i.test(n.name||"")); _headUp=an.nodes.findIndex(n=>n&&(n.children||[]).includes(_headIdx)); }
     _lookX+=(_lookWX-_lookX)*0.12; _lookY+=(_lookWY-_lookY)*0.12; if(_headIdx<0||Math.abs(_lookX)+Math.abs(_lookY)<0.004) return;
     const lr=an.localR&&an.localR[_headIdx], P=_headUp>=0&&an.nodeMatrices[_headUp]; if(!lr) return;
-    for(const [r,ang] of [[1,_lookX*0.7],[0,-_lookY*0.35]]){ let ax=r===1?[0,1,0]:[1,0,0];
-      if(P) ax=[0,1,2].map(c=>P[c*4+r]/(Math.hypot(P[c*4],P[c*4+1],P[c*4+2])||1)); const sn=Math.sin(ang/2); _qmul([ax[0]*sn,ax[1]*sn,ax[2]*sn,Math.cos(ang/2)], lr.slice(), lr); }
+    turnHead(lr, P||null, _lookX*0.7, -_lookY*0.35);
   }
   function _wireJaw(){
     try{
