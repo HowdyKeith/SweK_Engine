@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>SweK Engine — Server Mode</title>
+<meta name="demo:desc" content="The engine's front page: find a page, talk to the avatar, and run this computer." />
 <script>
 // v3402 -- *** ONE SPELLING FOR "TICK", DEFINED BEFORE ANY CALLER, AND SYNCHRONOUS SO NOTHING CAN RACE IT. ***
 //
@@ -228,6 +229,9 @@ window.addEventListener("load", function () {
   #unsortedBuckets .ubCol { display:flex; flex-direction:column; gap:4px; min-width:0; }
   /* v1693 — phone / narrow: flow down the page instead of a wide desktop row */
   body { overflow-x:hidden; }
+  /* 2026-12-24 -- links with no colour of their own were the browser's dark blue on black; and the log's bar ran 250 px off a phone's right edge, so the page slid sideways. */
+  :where(main a) { color:#9ed5ff; }
+  main > .bar { flex-wrap:wrap; }
   @media (max-width: 720px) {
     /* v3668 — one column on a phone. The columns are dealt DOWN each one in turn, so collapsing to a single
        column stacks them back into plain alphabetical order rather than scrambling it. */
@@ -429,6 +433,15 @@ window.addEventListener("load", function () {
          would be better if it shows up on the status lines". It is a sibling of #peerVerOut rather than a
          child, because that container is emptied on every version check and this fact outlives one. -->
     <div id="instHistLine" style="font-size:11px;color:var(--dim);padding:0 2px;"><span id="instHist" title="Install-to-ready: how long from this build being written to the server answering. Measured by the SERVER, because the page loses the process during a restart and is not open at all while somebody unzips by hand. New-build and plain-restart averages are kept apart." style="margin-left:8px;font-size:10px;color:var(--dim);vertical-align:middle;"></span></div>
+    <!-- 2026-12-24 -- THE FRONT DOOR: find a page, your starred and recent ones, twelve shelves that hold every page (ui/frontDoor.mjs). It folds the drawers, peer tools and the log
+         away until "All controls" is pressed; if the page list does not load, nothing is folded. -->
+    <div id="pageFinder"></div>
+    <script type="module">
+      try {
+        const [F, S, r] = await Promise.all([import("/ui/frontDoor.mjs"), import("/tools/ship/pageShelves.mjs"), fetch("/page-index.json")]); if (!r.ok) throw new Error("page-index.json answered " + r.status);
+        window.pageFinder = F.mountFrontDoor(document.getElementById("pageFinder"), { pages: (await r.json()).pages, shelves: S.SHELVES });
+      } catch (e) { console.warn("[frontDoor] not shown:", e && e.message); }
+    </script>
     <div id="gaugeBtnRow" style="display:flex;align-items:flex-start;gap:28px;padding:0 2px 12px;border-bottom:1px solid var(--line);margin-bottom:8px;flex-wrap:wrap;">
       <div id="gaugeAvatarCol" style="display:flex;flex-direction:column;gap:6px;flex:1 1 460px;min-width:0;">
         <div id="dbgTicker" style="display:flex;align-items:center;gap:8px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#0a120e;overflow:hidden;">

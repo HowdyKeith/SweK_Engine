@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SweK Page Index -- launch and assemble</title>
+<meta name="demo:desc" content="Every page in the engine, to search, or to watch side by side as live tiles." />
 <style>
   :root { --amber:#ffcc66; --cyan:#33ccff; --green:#9fe6c0; --red:#e8736a; --bg:#06140c; --line:#1c3a28; --ink:#cfe8d8; --dim:#6a8a78; }
   * { box-sizing:border-box; }
@@ -92,7 +93,7 @@
 //
 // *** AND THERE IS NO FALLBACK LITERAL, ON PURPOSE. *** A stale copy kept "just in case the fetch fails" is the
 // exact thing being removed, and it would fail silently while looking complete.
-let PAGES = [];
+let PAGES = [], SHELF = {};
 const $ = (id) => document.getElementById(id);
 const sel = new Set(JSON.parse(localStorage.getItem("swek-dash") || "[]"));
 const save = () => localStorage.setItem("swek-dash", JSON.stringify([...sel]));
@@ -101,11 +102,11 @@ function renderList() {
   const q = $("q").value.toLowerCase();
   const groups = {}; let shown = 0;
   for (const p of PAGES) {
-    if (q && !(p.t.toLowerCase().includes(q) || p.d.toLowerCase().includes(q) || p.f.toLowerCase().includes(q) || p.g.includes(q))) continue;
-    (groups[p.g] = groups[p.g] || []).push(p); shown++;
+    if (q && !(p.t.toLowerCase().includes(q) || p.d.toLowerCase().includes(q) || p.f.toLowerCase().includes(q) || (p.g || "").includes(q))) continue;
+    const g = SHELF[p.s] || p.g || "other"; (groups[g] = groups[g] || []).push(p); shown++;   // by shelf (tools/ship/pageShelves.mjs): every page has one, a drawer holds fifteen
   }
-  const order = ["panels","console","brain / agent","ground truth","cosmic","physics","fluid","blobs","voxel / world","science","endless sky","other"];
-  const keys = Object.keys(groups).sort((a,b)=>{ const ia=order.indexOf(a), ib=order.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib); });
+  const order = Object.values(SHELF), at = (g) => { const i = order.indexOf(g); return i < 0 ? 99 : i; };
+  const keys = Object.keys(groups).sort((a, b) => at(a) - at(b) || (a < b ? -1 : 1));
   let h = "";
   for (const g of keys) {
     h += "<div class='grp" + (g==="panels"?" panels":"") + "'>" + g + " <span class='count'>(" + groups[g].length + ")</span></div>";
@@ -232,7 +233,9 @@ Promise.all([
   // simply do not appear. A page index that refused to load because an editor endpoint was absent would be a
   // worse failure than the one it was trying to report.
   fetch("/pages/placements").then((r) => (r.ok ? r.json() : null)).catch(() => null),
-]).then(([j, L, P]) => {
+  import("/tools/ship/pageShelves.mjs").catch(() => null),
+]).then(([j, L, P, S]) => {
+  if (S) for (const s of S.SHELVES) SHELF[s.id] = s.icon + " " + s.label;
   if (P && P.ok) { TOPICS = P.topics || []; PLACE = P.pages || {}; }
   PAGES = j.pages || [];
   let added = 0, kinds = { demo: 0, builtin: 0 };
