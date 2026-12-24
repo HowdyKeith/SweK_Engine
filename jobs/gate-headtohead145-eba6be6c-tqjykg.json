@@ -14,5 +14,6 @@
  "commit": "eba6be6cbb7e015d10b0a62a7c3b98382ab3575e",
  "by": "vm",
  "timeoutS": 600,
- "note": "Why this gate died in the v4952 verify: its whole output is wanted. About a minute."
+ "note": "Why this gate died in the v4952 verify: its whole output is wanted. About a minute.",
+ "sig": "b6c0ca472ae2c91f6066425b9cf08e398060c22f4fa1ac0a3382ab24e52d9f53"
 }
