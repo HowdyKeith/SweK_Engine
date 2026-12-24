@@ -93,3 +93,44 @@ These numbers were seen before registering, and the setups below were chosen fro
 **What it will not say.** Other gunners, the trained hands, other numbers of attackers, two ships, escorts, rocks and the page's other options are not flown. How the autopilot would do against other fighters with this, on this page or another, is not measured.
 
 **Cost:** 2560 fights, most of them about 25 s long, about three minutes. The tool will be `tools/ship/battleshipAim.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/battleship-aim.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-24 (read once, `node tools/ship/battleshipAim.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The tool flies the practice fights exactly (112 of 112 compared). Thirty-three sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 2560 fights.** Nobody was rammed. Wins of 128, the ship's and the attackers', by start, against `regular` gunners:
+
+| setup | bow | beam | stern | swarm | the ship, of 512 | the attackers | neither | fair? |
+|---|---|---|---|---|---|---|---|---|
+| **PAGE** (today's) | 127, 0 | 127, 0 | 125, 0 | 127, 0 | 506 | **0** | 6 | no |
+| **AHEAD** (0.6 s) | 93, 35 | 82, 46 | 62, 65 | 74, 54 | **311** | **200** | 1 | **yes** |
+| AHEAD-55 | 108, 20 | 102, 26 | 90, 37 | 103, 25 | 403 | 108 | 1 | **no** |
+| AHEAD-65 | 69, 59 | 46, 82 | 32, 96 | 38, 90 | 185 | 327 | 0 | yes |
+| MIX-AHEAD | 126, 2 | 127, 1 | 120, 4 | 126, 2 | 499 | 9 | 4 | no |
+
+| setup | rounds fired by an attacker | attackers that never fired, of 4096 | ship's hit points left, of 1500, median by start |
+|---|---|---|---|
+| **PAGE** | 1.7 | 2372 | 1284 to 1392 |
+| **AHEAD** | 10.0 | 138 | 0 to 132 |
+| AHEAD-55 | 9.4 | 142 | 114 to 240 |
+| AHEAD-65 | 10.4 | 137 | 0 to 6 |
+| MIX-AHEAD | 8.3 | 125 | 294 to 384 |
+
+**THE READINGS:**
+1. **A FAIR FIGHT AGAINST REGULAR GUNNERS:** 200 wins to the ship's 311. Closest: 35 from the bow, where 12 are asked.
+2. **NEARLY EVERY FIGHT HAS A WINNER:** one of 512 has none.
+3. **THEY FIRE:** 40,890 rounds against 6,993, almost six times as many, and 138 of 4096 never fire.
+4. "Not on a knife's edge": **NOT SHOWN.** At 0.55 s the attackers win 108 of 512, where 128 are asked. At 0.65 s the fight is fair, and the attackers' more often than not.
+5. **TODAY'S IS NO FIGHT:** the attackers win none of 512.
+
+**What it means (per the meaning written first).**
+- **1, 2 and 5 are shown:** the page could fly the autopilot's fighters so, and its opening fight would be one either side can win, with the same fighters, the same number and the same gunners. No pass is near a limit.
+- **3 is shown:** the reason is the lag. Taken out, or most of it, the fighters fire as the shipped pilot's do.
+- **4 is not shown:** the amount matters to a twentieth of a second. It is fair at 0.6 s; any change to the ship, its gunners or the fighters would call for it to be looked at again.
+- Changing the page is Keith's call.
+
+**Also seen (no reading rests on it):**
+- **The practice seeds flattered it a little:** 60 of 128 there, 200 of 512 here (47 % and 39 %). The even point is between 0.6 and 0.65 s. It was not looked for after the read, and 0.6 s is what the round showed.
+- **The mix stays the ship's fight:** 9 of 512, where it won none of 512 against weaker gunners in `docs/BATTLESHIP-MIDDLE.md`.
+
+**The expectations were right on four of five.** Reading 4 failed at 82.

@@ -6102,7 +6102,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "battleship-autopilot-aim",
-        blocker: "OPEN -- REGISTERED 2026-12-24 (docs/BATTLESHIP-AIM.md): the PD autopilot's fighters against the space battleship's regular gunners, as they are and with their noses aimed 0.6 s ahead of where they see the ship while they strafe (and 0.55 and 0.65 s, and in the page's mix), all four attacks; seeds 14301-14428; not yet flown",
+        blocker: "DONE -- read 2026-12-24 (docs/BATTLESHIP-AIM.md, RESULT): with their noses aimed 0.6 s ahead while they strafe the autopilot's fighters win 200 of 512 against the page's regular gunners, to the ship's 311, where today's win none, and fire almost six times as many rounds. It is a fair fight from every start and nearly every one has a winner. The amount is sensitive: at 0.55 s it is not fair (108 of 512), at 0.65 s it is, the other way (327). The mix stays the ship's. No page change made; whether the page flies the autopilot so is Keith's call",
         what: "space-battleship.html opens on the autopilot's fighters, which hardly fire and never win. Their controller trails a turning bearing by 0.8 s, so the nose is off the ship while they pass it. On practice seeds aiming 0.6 s ahead makes the opening fight even, 60 wins to the ship's 68 of 128.",
         how: "Registered: twenty arms at 128 seeds, no engine or page change; whether that fight is fair, whether it ends, whether the fighters fire, and whether a twentieth of a second either way spoils it, by rules written first.",
         why: "It is the fight a visitor to the page sees first, and it is hardly ever in doubt.",
