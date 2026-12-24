@@ -143,5 +143,5 @@ export function doing(S) {
 /** What it has done so far, in plain words. */
 export function tally(S) {
     const v = S.visits, n = (f) => v.filter(f).length, good = n((x) => x.go && !x.bad && x.us), bad = n((x) => x.go && x.bad && x.us), left = n((x) => !x.go && x.bad), lost = n((x) => !x.go && !x.bad);
-    return `${v.length} ${v.length === 1 ? "flower" : "flowers"} found: fed at ${good} good, went in at ${bad} bad, passed by ${left} bad${lost ? ` and ${lost} good` : ""}.${S.given ? ` ${S.given} not found.` : ""}${S.put ? ` Lost and put back at home ${S.put === 1 ? "once" : S.put + " times"}.` : ""}`;
+    return `${v.length ? `${v.length} ${v.length === 1 ? "flower" : "flowers"} found: fed at ${good} good, went in at ${bad} bad, passed by ${left} bad${lost ? ` and ${lost} good` : ""}.` : "No flower found yet."}${S.given ? ` ${S.given} not found.` : ""}${S.put ? ` Lost and put back at home ${S.put === 1 ? "once" : S.put + " times"}.` : ""}`;
 }

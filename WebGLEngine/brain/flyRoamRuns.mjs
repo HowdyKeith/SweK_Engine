@@ -144,7 +144,8 @@ export function roamJobs(q = ROAM_RUNS) {
     const find = q.seeds.flatMap((seed) => [...["TOLD", "SHUT"].map((arm) => ({ set: "FIND", seed, cover: null, wind: q.wind, arm })), ...q.covers.flatMap((cover) => ["KEEPS", "LEARNS"].map((arm) => ({ set: "FIND", seed, cover, wind: q.wind, arm }))), { set: "WIND", seed, cover: null, wind: q.strong, arm: "SHUT" }, { set: "WIND", seed, cover: q.cover, wind: q.strong, arm: "KEEPS" }]);
     const at = (i) => 200 + 300 * (i % 8), calm = [[0, q.dry], [q.rain, q.wet]].flatMap(([rate, seeds]) => seeds.map((seed, i) => ({ set: "CALM", seed, at: at(i), rate }))), come = [0, q.rain].flatMap((rate, m) => q.visitors.map((seed, i) => ({ set: "COME", seed, at: 620 + 170 * i, rate, az: q.ways[i], el: q.els[(i + m) % 2] }))), curve = q.curves.map((seed, i) => ({ set: "CURVE", seed, at: 620, rate: 0, az: q.ways[i], el: q.els[i % 2], curve: true })); return [...find, ...calm, ...come, ...curve];
 }
-export const runRoam = (kit, job) => (job.arm ? runLife(kit, job) : runStretch(kit, job));
+/** One of them: its line in the record. ticks: a life cut short, for the gate. */
+export const runRoam = (kit, job, ticks) => (job.arm ? runLife(kit, job, ticks) : runStretch(kit, job));
 
 // ---- what the note forecasts --------------------------------------------------------------------------------------------------------------------------------------
 

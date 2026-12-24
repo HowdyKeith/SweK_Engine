@@ -17,7 +17,7 @@ const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..
 
 if (process.env.SWEK_FLYROAM_WORKER) {
     const kit = Q.makeRoamKit({ compass: read("brain", "flyCompassRound.jsonl"), nose: read("brain", "flyMushroomRecoverRound.jsonl"), circuit: JSON.parse(read("vendor", "male-cns", "mushroom-body-circuit.json")), lattice: JSON.parse(read("brain", "flyLatticeCalibration48Run.json")) });
-    process.on("message", (m) => { if (m === "end") { process.disconnect(); return; } process.send({ i: m.i, row: Q.runRoam(kit, m.job) }); }); process.send("ready");
+    process.on("message", (m) => { if (m === "end") { process.disconnect(); return; } process.send({ i: m.i, row: Q.runRoam(kit, m.job, m.ticks) }); }); process.send("ready");
 } else if (arg("--read")) {
     const rec = JSON.parse(fs.readFileSync(path.resolve(ENG, arg("--read")), "utf8")); say(`${rec.runs.length} runs, ${rec.date}`); for (const [id, r] of Object.entries(Q.scoreRoam(rec.runs))) say(`${id.padEnd(3)} ${r.held === null ? "NOT READ" : r.held ? "HELD" : "MISSED"}   ${r.said}`);
 } else {

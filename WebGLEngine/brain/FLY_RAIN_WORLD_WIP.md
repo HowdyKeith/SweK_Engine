@@ -1508,3 +1508,43 @@ Written 2026-12-24, before the run was started. No registered seed has been flow
 * *One rule that 17.1 does not name.* After a leap a fly that was on its way somewhere goes on there; one that was at a flower or at home goes on to its next. Without it the fly walked back to the flower it had just lost. No registered run has a leap in it: in CALM, COME and CURVE it walks on whatever its cells say, and the lives have nothing to flee from. It matters on the page only.
 * *The gate* (`tools/ship/flyRoam-selfcheck.mjs`): 73 checks. Of 58 faults put in one at a time all 58 are noticed, two of them only after a check was made sharper; the log is at its foot. The garden's own gate has three new checks for the guest, and notices 10 of 10.
 * Nothing in 17.3 or 17.4 has changed.
+
+### 17.6 RESULT (one run, 2026-12-24, `brain/fly_roam.json`, committed unread at 8b0507026)
+
+183 of 183 runs, 53 minutes. **17 of 17 held.**
+
+| id | result | what came out |
+|---|---|---|
+| K1 | **HELD** | clear sky: more flowers than SHUT in 11 of 12 gardens, 6.4 a minute against 4.0 |
+| K2 | **HELD** | clouds 0.7: in 11 of 12, 8.9 against 4.0 |
+| K3 | **HELD** | full cloud: in 12 of 12, 11.6 against 4.0 |
+| K4 | **HELD** | wind 10 m/s: in 12 of 12, 7.1 against 2.4 |
+| K5 | **HELD** | of the flowers TOLD finds (12.1 a minute) it finds 0.53, 0.74 and 0.96: clear, 0.7, full |
+| K6 | **HELD** | against LEARNS: 6.4 and 3.6, 8.9 and 6.2, 11.6 and 8.9 |
+| K7 | **HELD** | its heading in the third minute: 0.96, 0.94, 0.99 |
+| K8 | **HELD** | from home when it thinks it is there, the middle one: 0.48, 0.61, 0.46 cm |
+| N1 | **HELD** | right at 334 of 357 of a day's flowers 6 to 15, 94% |
+| N2 | **HELD** | at 72 of 159 of 16 to 20, 45% |
+| N3 | **HELD** | at 158 of 210 of 21 to 30, 75% |
+| A1 | **HELD** | nothing comes, HUSH false in 12 of 30: 2 of 10 in the dry, 10 of 20 in rain |
+| A2 | **HELD** | AFRESH in none of 30 |
+| A3 | **HELD** | 12 fewer |
+| A4 | **HELD** | a predator comes, AFRESH in time in 20 of 22, 2 missed |
+| A5 | **HELD** | HUSH in 19, 2 early, 1 missed |
+| A6 | **HELD** | it comes as the fly curves: AFRESH in time in 10 of 11, HUSH in 10 |
+
+**What it means.** The compass that was trained on made-up landmarks finds its way by this garden's sky: under every sky and in wind the fly that reads it finds more flowers than the same fly with its eyes shut, and keeps its heading for three minutes where the other loses it (0.51). Under full cloud it does almost as well as one that is told. The mushroom body does here what it was trained for: it learns the bad smell in five flowers, is caught out when the two change places, and learns again. And a fly that walks about by itself no longer startles itself.
+
+**What was done with it, as 17.4 said.** The page's roaming fly KEEPS what it learned, its guest gets AFRESH, and the page says that it finds its way by the sky.
+
+**Seen in the record, not forecast:**
+
+* *Twenty-two predators are eleven moments.* The rainy stretches fly the same lives as the dry ones, with the predator from another height, and ten of CALM's are flown twice as well. So there are fewer separate cases than the numbers look like.
+* *The two that AFRESH missed are one moment,* garden 964, dry and in rain: the fly was turning itself round by 157 degrees in the last 0.15 s before the predator was there, and in such a turn its cells start afresh at every step. That is the price of the rule. HUSH fired there four or five frames into the turn. After the look-round such quick turns fill 3.3% of the frames. In 23 of the 27 that both saw, AFRESH fired in the same frame as HUSH.
+* *One frame from too late:* the predator from straight ahead, both times, was 69.9 degrees wide at the first spike, by either rule. Without those two A4 would stand on its line.
+* *None of 30 is not never:* it leaves room for about one stretch of 5 s in ten (95%).
+* *A clear sky makes a poor start.* In the first minute KEEPS found 3.6 flowers there against SHUT's 5.7, and more than SHUT in only 3 of 12 gardens; in the second and in the third minute in 12 of 12. Flown again with its heading written down: in all twelve the sky drags the heading round by 40 to 68 degrees during the look-round itself, while the fly is learning. What it learns first then disagrees with what it learns last, and afterwards its heading is off by another amount whichever way it faces. On practice gardens (21 to 28, clear sky, two minutes; not part of this round) one look-round gave 6.9 flowers a minute, one twice as long 7.4, and two, with what the first had taught it wiped, 7.9, with 2 searches given up against 10. That would be a round of its own, on fresh gardens.
+* The gardens it did not win: 930 under the clear sky (9 flowers against 10), 931 under clouds of 0.7 (12 against 13).
+* Of the 966 flowers of KEEPS's 36 lives it went in at 387 good and 131 bad ones, and passed by 356 bad and 92 good.
+
+**What this does not say.** All that 17.4 says it will not. The numbers are for this garden's sky with one birch beside it, two flowers 9 cm apart and a walk of three minutes. How the page's fly fares when it leaps, and what the card's own rain and sight do to its compass over minutes, was not measured.
