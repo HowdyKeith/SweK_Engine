@@ -13744,3 +13744,103 @@ worse than Bt. C3: no scene is near its floor. C4 and C5 hold. Every moving sequ
 **What is open.** Nothing here asks for a change. Section 224 opens more scenes only for a SUSPECT cell, and there is none. A loss that weighs crops by their own
 error has given R 1-4 % and C nothing in three sets now; the larger term with moving objects is Bt's history itself, which rounds 79 and 80 tried to mend and
 closed (section 183).
+
+## 226. ROUND 102 -- RELIGHT THE HISTORY: THE MOVERS' OLD SHADOWS ON THE SURFACES THAT DID NOT MOVE. FIXED BEFORE ITS CODE
+
+**Why.** With the objects moving, Bt is no better than one frame (section 225: 1.90 % behind B1). Rounds 79 and 80 changed the history on the mover pixels
+only, by construction, and section 183 closed that work: "the error on the movers is ... the history being wrong". Nobody had asked what the movers do to
+the pixels that did NOT move. Their shadows cross those surfaces, reproject() keeps the history there (same object, same place, same normal), and it holds
+the old shadow. Keith asked for a new round on moving objects.
+
+**A pilot chose this design, and is said here in full.** 24 scenes outside every split (R 994100-994122 and C 994201-994223, every other seed), section 176's
+motion, 256 x 256, 4 samples in, one 256-sample reference. No committed file holds it and it decides nothing. Mean display relMSE x 1e3, the frame's error split between mover
+pixels (26 % of the frame) and the rest, and the mean per-scene effect over Bt:
+
+| | all | on the movers | on the rest | effect over Bt | scenes better |
+|---|---|---|---|---|---|
+| Bt | 2.223 | 1.547 | 0.675 | | |
+| Bt on the still twin | 1.880 | 1.439 | 0.441 | +18.2 % | 23 of 24 |
+| B1, one frame | 2.086 | 1.543 | 0.543 | +7.2 % | 16 |
+| vectors (Bt_MV) | 2.128 | 1.453 | 0.675 | +3.6 % | 19 |
+| vectors, movers' history at most 3 frames | 2.059 | 1.383 | 0.675 | +6.5 % | 20 |
+| relit history, no vectors (**Bt_S**) | 2.033 | 1.547 | 0.486 | +8.0 % | 23 |
+| relit, vectors, at most 3 frames on movers (**Bt_SV**) | 1.862 | 1.376 | 0.486 | +15.4 % | 22 |
+
+- **The rest carries most of what motion costs:** 0.234 of the 0.343 between Bt moving and still. Relighting takes back 0.189 of it.
+- U_TN on Bt_SV was 16.9 % ahead of U_TN on Bt (22 of 24). U_TQN was not piloted.
+- About a dozen rules were tried. Caps of 2, 3 and 4 frames gave 15.7, 15.4 and 14.6 %; 3 is taken. One shadow point a light instead of five gave 12.2 %.
+  A ratio limit of 2, 4 and 16 gave 14.3, 15.4 and 15.5 %; 4 is taken. The best of a dozen on 24 scenes flatters itself, so expect less here.
+- With the lights moving, on the same 24, relighting gave +1.2 % over Bt (20 of 24).
+
+**The rule: relight (accumulateUpscaled's new option; without it Bt is unchanged).** At a pixel whose reprojection is valid, after the history h is
+resampled and before the clamp, each channel of h is multiplied by
+
+    ratio = clamp( (D_now + 0.01) / (D_then + 0.01), 1/4, 4 )
+
+- **D(P, N, scene)** is the direct light at the point, from the scene's description and not from its samples: 0.7 sky(N) plus, over the lights, emit x the
+  mean over five fixed points of max(0, N.L) (r / d)^2, a point counting 0 where a sphere stands between. The points are the light's centre and centre +- 0.7 r
+  along x and z. The ground and the lights themselves block nothing. The albedo cancels and is left out.
+- **D_now** is at the pixel's first hit P in frame f's scene. **D_then** is at the same surface point in frame f - 1's: P, or P - v on a mover when the
+  vectors are on.
+- **Only diffuse surfaces are relit.** A conductor's or a dielectric's history is left as it is.
+- **Where nothing moves the ratio is exactly 1,** so a still scene is Bt bit for bit. The gate holds it to that.
+
+**Two arms, nothing fitted further:**
+- **Bt_S:** Bt with the history relit. No vectors, no cap.
+- **Bt_SV:** the history relit, section 180's exact vectors, and the history length on a mover pixel at most 3 (n = min(n + 1, 3)).
+
+A net's input on either is that history A with its n, and the same rule's unclamped twin.
+
+**What it asks of an engine.** The lights, the movers' transforms, and shadow rays: at most five a light a pixel for D_now, with D_then either traced again or
+kept beside the history. These scenes are spheres, so a shadow test here is cheap and exact. Nothing here measures its cost on a GPU or on meshes.
+
+**ROUND 102, a test only, on the CPU.** No network is trained. U_TN (render/upscale-net-r95n.json) and U_TQN (upscale-net-r98.json) are the committed
+candidates.
+- **Test:** 48 new scenes, 24 R (117000-117023) and 24 C (118000-118023), at round 72's settings (256 x 256, 4 samples in, two 2,048-sample references),
+  each with its objects moving (section 176) and with its lights moving (section 188), the measured frame and references shared. Each motion's frames are
+  rendered once and accumulated by every rule.
+
+**The hypotheses,** objects moving, four together under Holm (0.05), each through verdict() with the exact sign-flip test over 48. One holds if its mean
+per-scene effect is at least 1 % AND its p is under Holm's threshold:
+
+| | | against |
+|---|---|---|
+| **H102a** | Bt_S | Bt |
+| **H102b** | Bt_SV | Bt_S |
+| **H102c** | U_TN on Bt_SV | U_TN on Bt (the 1080 class's chain today) |
+| **H102d** | U_TQN on Bt_SV | U_TQN on Bt (the Intel class's chain today) |
+
+**The controls.** C1: 44 of 48 beat the noisy input. C2: round 72's and round 98's shuffled-target nets on Bt_SV do not beat Bt_SV; the better one is
+reported. C3, C4 and C5 as before. The two motions must share the measured frame bit for bit, or the run stops.
+
+**The family condition, fixed now.** For each net, its chain on Bt_SV against its chain on Bt, in four cells (objects and lights, R and C, 24 scenes each).
+A cell is HARM, SUSPECT or CLEAR by section 224's rule, Holm over that net's four.
+
+**What each outcome means, fixed now.**
+- **H102c or H102d holds, and that net has no HARM cell:** the relit history is worth building for that GPU class. The next round is its device pass and its
+  cost, under a limit registered then. Nothing ships on this round.
+- **H102a holds and H102b does not:** the shadows are the finding and the movers are not. The device round takes Bt_S, if a net's chain on Bt_S (descriptive
+  here) is at least 1 % ahead.
+- **H102a fails:** the pilot flattered itself. The stale shadows are not a reliable target, and that is said beside section 183.
+- **A HARM cell:** the relit history is not built for that net's class in this form.
+
+**Descriptive, deciding nothing.**
+- The mover pixels and the rest, for each history and for each net on it.
+- Each net on Bt_S. Each history against B1.
+- Every effect by family, and all of it with the lights moving. No sphere but a light moves there, so Bt_SV should be Bt_S everywhere but on a visible light.
+- The mean history lengths, and the share of pixels whose ratio is off 1 by more than 1 % in the last frame.
+- File: render/denoise-results-upscale-relight-r102.json.
+
+**Predictions, fixed now, deciding nothing.**
+- **P1:** the controls hold.
+- **P2:** H102a holds, at 4-12 %.
+- **P3:** H102b holds, at 3-10 %. This is the one I am least sure of: it stands on the vectors, whose sign moved with the set in rounds 79 and 80.
+- **P4:** H102c and H102d hold, each at 9-20 %.
+- **P5:** on the rest, Bt_S takes 15-35 % off Bt's mean error; on the movers Bt_S is within 1 % of Bt.
+- **P6:** C gains more than R from Bt_S. Its lights are small and its sky is black, so its shadows are deep.
+- **P7:** with the lights moving, Bt_S is 0.3-3 % ahead of Bt, and no cell is HARM under either motion.
+
+**The run: one peer-runner fly job on the CPU,** denoise-r102-test at the round's code commit: 48 scenes, 96 sequences, about seven to ten hours on Greener.
+Its file is returned with its sha-256 and committed byte for byte and unread, its hash checked against the report. Section 227 reads it.
+
+(Section 227 is held for round 102's verdict.)
