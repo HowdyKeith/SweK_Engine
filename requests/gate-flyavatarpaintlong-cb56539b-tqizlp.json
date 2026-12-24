@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flyavatarpaintlong-cb56539b-tqizlp",
+ "kind": "gate",
+ "gate": "tools/ship/flyAvatarPaintLong-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-24T01:17:49Z",
+ "commit": "cb56539bd62294e4ba9d4072ecdd44356206d386",
+ "by": "vm",
+ "timeoutS": 400,
+ "note": "fly avatar 30 s probe: real page watched 40 s in two fresh launches, per 5 s window; measures only; register docs/fly-avatar-probe-30s.md"
+}
