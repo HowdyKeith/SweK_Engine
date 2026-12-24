@@ -48,7 +48,7 @@
 <body>
 <header>
   <h1>A Day in the Life</h1>
-  <label>act <select id="act"><option value="threat">the threat (stage 1)</option><option value="orient">orient and return (stage 2)</option><option value="forage">forage (stage 3)</option><option value="chase">the chase (stage 4a)</option><option value="day">the day (stage 4b)</option></select></label>
+  <label>act <select id="act"><option value="threat">the threat (stage 1)</option><option value="orient">orient and return (stage 2)</option><option value="forage">forage (stage 3)</option><option value="chase">the chase (stage 4a)</option><option value="day">the day (stage 4b)</option><option value="court">the courtship (stage 13)</option></select></label>
   <span id="eyeControls"><label>eye <select id="eyeKind"><option value="card">the card (WebGPU)</option><option value="cpu">the CPU (no WebGPU)</option></select></label></span>
   <span id="threatControls">
   <label>flight <select id="kind"><option value="loom">LOOM (straight at the fly)</option><option value="recede">RECEDE (flying away)</option><option value="pass">PASS (going by)</option></select></label>
@@ -71,6 +71,10 @@
   <label>delay <select id="chaseDelay"><option value="0">0 ms</option><option value="1">10 ms</option><option value="2">20 ms</option><option value="3" selected>30 ms</option><option value="4">40 ms</option><option value="5">50 ms</option></select></label>
   <label>life <input id="chaseLife" type="number" min="0" max="199" value="0"></label>
   <label><input id="chaseSong" type="checkbox" checked style="width:auto"> the passer sings (stage 12b)</label>
+  </span>
+  <span id="courtControls" style="display:none">
+  <label>courtship <input id="courtK" type="number" min="0" max="99" value="0"></label>
+  <label>her ear <select id="courtWay"><option value="b" selected>her circuit (b): the ear and the two-step cells</option><option value="a">her circuit (a): the ear (12a's 865 cells)</option><option value="off">no song</option></select></label>
   </span>
   <span id="dayControls" style="display:none">
   <label>day <input id="dayK" type="number" min="0" max="99" value="0"></label>
@@ -143,6 +147,12 @@
        runs spike by spike under Shiu et al.'s rule. The panel draws the antennae's drives, the JO cells' firing by side, and the relay, the Giant Fiber, AMMC-A1, vPN1, pC1 and DNa02. The ear's Giant
        Fiber is drawn and not wired: it starts no takeoff, and nothing the ear does moves the fly. Listen plays the antennae's motion as the fly would hear it, left and right.</p>
     <p id="songStrip" style="display:none"></p>
+    <p id="courtText" style="display:none">The courtship act (stage 13): the chase's two flies as a male and a female. He is the chase's tracking circuit (stage 4a), and when she is within 1 cm of
+       him he sings the passer's pips (stage 12b: 225 Hz, one every 34 ms). She walks the chase passer's path and listens with 12b's stand-in ear: two figure-of-eight antennae, a near-field law and
+       Poisson rates, into a circuit from the male connectome, because there is no female one: (a) 12a's ear, 865 cells, or (b) the ear with the two-step cells, 1,182 cells. Her step slows by a
+       stand-in rule, 0.02 cm a tick times (1 - 0.5 H), H being the ticks her song relay has spiked on so far over the courtship's 6000. Her Giant Fiber is drawn and not wired: in node it fired to
+       his song on every courtship (section 25), and here it starts no takeoff. A courtship is 6000 ticks, 60 s at the fly's time. Listen plays what her antennae heard, left and right.</p>
+    <p id="courtStrip" style="display:none"></p>
     <div id="stealthText" style="display:none"></div>
   </aside>
 </main>
@@ -167,6 +177,8 @@ import * as ES from "/brain/flyDayEscape.mjs";
 import * as EP from "/brain/flyDayEscapePage.mjs";
 import * as SG from "/brain/flyDaySong.mjs";
 import * as SS from "/brain/flyDaySongShow.mjs";
+import * as CP from "/brain/flyDayCourtPage.mjs";
+import * as KC from "/brain/flyDayCourt.mjs";
 
 const el = (id) => document.getElementById(id), stats = el("stats");
 const canvases = { world: el("world"), eye: el("eye"), gf: el("gf") };
@@ -174,6 +186,7 @@ let device = null, noGpu = null, units = null, busy = false, weights = {}, stopp
 let retino = null, bothKit = null;   // stage 10: the retinotopy (both sides' units and LC4 cells) and the BOTH act, built when BOTH is first played
 const bothCanvases = { world: el("world"), eye: el("eye"), eyeL: el("eyeL"), gf: el("gf"), gfL: el("gfL") };
 let songKit = null, sound = null, playing = null;   // stage 12b: the ear's model, fetched when the song is first played; the last chase's samples, and the sound playing
+let courtKit = null;   // stage 13 (section 26): her three circuit files, fetched and checked when the courtship is first played
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : NaN; };
 const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.ceil(p * s.length) - 1)] : NaN; };
 const lock = (on) => { busy = on; el("play").disabled = on; el("measure").disabled = on; el("stop").disabled = !on || el("act").value === "threat"; };
@@ -181,7 +194,8 @@ const ACT_TEXT = { threat: ["From outside", "Through the fly's right eye, and th
   orient: ["From above, round the door", "The compass and the ring neurons", "Heading error and distance from the door", "Measure the 2 card lives"],
   forage: ["The two flowers, from above", "The mushroom body", "The day's visits", "Measure the 2 card days"],
   chase: ["The two flies, from above", "The tracking circuit: LC10a to AOTU019 and AOTU025 to DNa02", "The passer's bearing", "Measure the 2 card lives"],
-  day: ["The act, from outside", "The act's circuit", "The act's trace", "Measure the 2 card days"] };
+  day: ["The act, from outside", "The act's circuit", "The act's trace", "Measure the 2 card days"],
+  court: ["The two flies, from above, with the 1 cm round her within which he sings", "His tracking circuit: LC10a to AOTU019 and AOTU025 to DNa02", "Her step over the courtship, and the ticks her song relay spiked", ""] };
 function showAct() {
   const a = el("act").value, t = ACT_TEXT[a];
   el("eyeControls").style.display = a === "threat" || a === "orient" || a === "day" ? "" : "none";
@@ -207,6 +221,12 @@ function showAct() {
   // stage 12b (section 22): the song in the chase act and the day act, on by default
   const sing = (a === "chase" && el("chaseSong").checked) || (a === "day" && el("daySong").checked);
   for (const id of ["h-ear", "ear", "songText", "songStrip", "listen"]) el(id).style.display = sing ? "" : "none";
+  // stage 13 (section 26): the courtship, her ear's panel and the sound with the song; no Measure (the page's registered courtships are tools/ship/flyDay.mjs --stage 13b's)
+  const court = a === "court", courtSings = court && el("courtWay").value !== "off";
+  for (const id of ["courtControls", "courtText", "courtStrip"]) el(id).style.display = court ? "" : "none";
+  for (const id of ["h-ear", "ear", "listen"]) if (courtSings) el(id).style.display = "";
+  el("h-ear").textContent = court ? "Her ear (stage 13): her antennae's drives, her JO cells by side, and her ear's circuit" : "The ear (stage 12b): the antennae's drives, the JO cells by side, and the ear's circuit";
+  el("measure").style.display = court ? "none" : "";
   el("listen").disabled = !sound;
 }
 // the stealth toggle (section 13): the striped arms' flights have the sky lead and the jump on (13.2), so those two controls are set and held while stripes are chosen
@@ -324,6 +344,18 @@ async function playChase() {
     `\nfirst in front at tick ${x.scores.first}; ${x.scores.stood} ticks standing; least distance ${x.scores.least.toFixed(2)} cm\ntick median ${x.msMedian.toFixed(3)} ms, p95 ${x.msP95.toFixed(3)} ms`;
   stats.textContent += heard(x);   // stopped early too: the song heard so far
 }
+// stage 13 (section 26): one courtship one way, a tick at a time, drawn every 10 ticks (every tick when paced); her samples kept for Listen
+async function playCourt() {
+  stopped = false;
+  if (!courtKit) { stats.textContent = "fetching and checking her three circuit files..."; courtKit = await CP.courtKitOf(); }
+  const k = Math.max(0, Math.min(99, Math.round(Number(el("courtK").value) || 0))), way = el("courtWay").value, seed = S4.DAY_CHASE.lives[k];
+  const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * S4.DAY_CHASE.tickMs)) : null;
+  const r = await CP.courtActOnPage({ kit: courtKit, courtships: [{ k, seed, lifSeed: KC.courtSeedOf(seed), full: false }], ways: [way], canvases: { world: el("world"), eye: el("eye"), gf: el("gf"), ear: el("ear") },
+    every: pace ? 1 : CP.COURT_PAGE.every, pace, stop: () => stopped, keepAudio: true });
+  const rec = r.courtships[0], x = rec[way];
+  if (x.audio) { sound = x.audio; el("listen").disabled = false; }
+  stats.textContent = CP.courtWords(rec, way) + `\ntick median ${med(x.ms.whole).toFixed(3)} ms, p95 ${q(x.ms.whole, 0.95).toFixed(3)} ms (this machine)`;
+}
 async function measureChase() {
   let done = 0;
   const r = await P4.chaseActOnPage({ canvases, onLife: () => { done++; stats.textContent = `measuring: ${done} of 2 card lives`; } });
@@ -338,6 +370,7 @@ function fillDay() {
   add("The honesty strip, what drives each part and its registered verdicts (quoted from brain/FLY_DAY_DEMO_WIP.md):", "var(--ink)"); for (const l of Wh.stripLines()) add(l);
   el("bothStrip").textContent = "The threat with both eyes (stage 10): " + ES.ESCAPE.strip;
   el("songStrip").textContent = "The hearing (stage 12b): " + SG.SONG.strip;
+  el("courtStrip").textContent = "The courtship (stage 13): " + CP.COURT_PAGE.strip;
 }
 // stage 10 (section 18): the BOTH act, its two read-outs built once from the retinotopy and the LC4 direction circuit
 async function bothOfPage() {
@@ -436,6 +469,7 @@ async function play() {
   if (el("act").value === "forage") { try { await playForage(); } catch (e) { stats.textContent = "the day failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "chase") { try { await playChase(); } catch (e) { stats.textContent = "the chase failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "day") { try { await playDay(); } catch (e) { stats.textContent = "the day failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("act").value === "court") { try { await playCourt(); } catch (e) { stats.textContent = "the courtship failed: " + (e && e.message || e); } lock(false); return; }
   try {
     const kind = el("kind").value, seed = Math.max(1, Math.min(85, Math.round(Number(el("seed").value) || 1))), arm = el("stealth").value;
     // slow motion: each 10 ms of the fly's time is shown for `slow` x 10 ms (the wait comes after the frame's clock is read)
@@ -451,7 +485,7 @@ async function play() {
 }
 
 async function measure() {
-  if (busy) return; lock(true);
+  if (busy || el("act").value === "court") return; lock(true);
   if (el("act").value === "orient") { try { await (el("eyeKind").value === "cpu" ? measureOrientCpu() : measureOrient()); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "forage") { try { await measureForage(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "chase") { try { await measureChase(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
@@ -486,6 +520,7 @@ try {
   fillForageFlies(); fillDay(); fillStealth();
   el("play").onclick = play; el("measure").onclick = measure; el("stop").onclick = () => { stopped = true; }; el("act").onchange = showAct; el("stealth").onchange = showStealth; el("eyeKind").onchange = showStealth; el("dayEyes").onchange = showAct;
   el("chaseSong").onchange = showAct; el("daySong").onchange = showAct; el("listen").onclick = listen;   // stage 12b
+  el("courtWay").onchange = showAct;   // stage 13
   if (!device) noCard();
   showAct(); lock(false);
 } catch (e) { stats.textContent = "The page could not start: " + (e && e.message || e); }

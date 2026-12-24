@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/flyDay.mjs -- UNNUMBERED (the version is chosen at ship time). Gates: tools/ship/flyDay-selfcheck.mjs (pure) and tools/ship/flyDayRun-selfcheck.mjs (the page). Registered first:
 // brain/FLY_DAY_DEMO_WIP.md sections 6 and 6.1 (committed before this file existed).
 //
-//   node tools/ship/flyDay.mjs --out <json path> [--stage 1|1b|2|3|4a|4b|5|6|8|10] [--lead sky|runup] [--size 256] [--hardware] [--tryout]
+//   node tools/ship/flyDay.mjs --out <json path> [--stage 1|1b|2|3|4a|4b|5|6|8|10|12b|13b] [--lead sky|runup] [--size 256] [--hardware] [--tryout]
 // --stage 1b (section 7) runs ONE arm a file (--lead sky or runup): the 30 fresh runs (seeds 11 to 20) and the two not-blind extras (PASS 1 and 9), and D2 with that lead.
 // --stage 2 (section 9) runs the orient act's registered card lives (brain/flyDayOrientPage.orientActOnCard: PLASTIC draw 1 with its committed weights, FAR, lives k 0 and 1, the cube at 256): every tick's
 //   card-against-key difference (C1), the whole band every 100th tick, and the tick's clock (T, read on a hardware adapter only). Read by tools/flyDayStage2Agg.mjs with the key-path file.
@@ -48,6 +48,10 @@
 //   panel drawn, every chase tick timed whole; the song moves nothing). Each day as stage 10's, its chase also carrying the song's record, its LIF seed and the samples' sha256. Read by
 //   tools/flyDayStage12bAgg.mjs with tools/flyDaySongRun.mjs's node file. --size, --lead and --hardware are refused. With --tryout: stage 10's try-out days 100 and 101 (the chase's try-out lives 0
 //   and 1, LIF seeds 1300000001 and 1300007920), whole.
+// --stage 13b (section 26) runs THE COURTSHIP on the page with no WebGPU device asked for (brain/flyDayCourtPage.courtActOnPage: courtships 0 to 9, each three ways, no song, her circuit (a)
+//   and (b); the three circuit files fetched and hashed by the page; his circuit, her step and her ear's panel drawn every 10 ticks; every tick timed whole; 0 and 1 with every tick). Read by
+//   tools/flyDayStage13bAgg.mjs with 13a's node file (brain/flyDay-stage13a.node.json). --size, --lead and --hardware are refused. With --tryout: 13a's try-out courtships 0 and 1 (the chase's
+//   try-out lives 0 and 1, LIF seeds 1700000001 and 1700007920), every tick.
 //
 // Exit status: 0 the file was written, 1 it could not be written, 2 a bad option, 3 no WebGPU page here (stages 6 and 8: no browser page here) or the page failed.
 "use strict";
@@ -79,6 +83,8 @@ import * as CD from "../../brain/flyDayCpuDay.mjs";
 import * as ES from "../../brain/flyDayEscape.mjs";
 import { TRYOUT as TRY10 } from "../flyDayEscapeRun.mjs";
 import * as SG from "../../brain/flyDaySong.mjs";
+import * as CP from "../../brain/flyDayCourtPage.mjs";
+import { createHash } from "node:crypto";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const TAG = "[flyDay]";
@@ -93,6 +99,7 @@ export function readOptions(values, flags = new Set()) {
     let size = C.CHAIN_REGISTERED.size;
     if (v["--size"] !== undefined) { size = Number(v["--size"]); if (!Number.isInteger(size) || size < 8 || size > 1024) return bad(`--size ${v["--size"]} -- a whole number from 8 to 1024`); }
     const stage = v["--stage"] === undefined ? "1" : String(v["--stage"]);
+    if (stage !== "13b")   // stage 13b (section 26) is accepted here too
     if (stage !== "12b")   // stage 12b (section 22) is accepted here too
     if (stage !== "10")   // stage 10 (section 18) is accepted here; the list below is the older stages'
     if (stage !== "1" && stage !== "1b" && stage !== "2" && stage !== "3" && stage !== "4a" && stage !== "4b" && stage !== "5" && stage !== "6" && stage !== "8") return bad(`--stage ${stage} -- 1 (section 6), 1b (section 7), 2 (section 9), 3 (section 10), 4a (section 11), 4b (section 12), 5 (section 13), 6 (section 14) or 8 (section 16)`);
@@ -120,6 +127,9 @@ export function readOptions(values, flags = new Set()) {
     if (stage === "12b" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 12b's day is stage 10's, its threat with the day's lead-in, sky (22.2)");
     if (stage === "12b" && v["--size"] !== undefined) return bad("--size is the card's cube: stage 12b renders no cube (22.2)");
     if (stage === "12b" && flags.has("--hardware")) return bad("--hardware is the card's: stage 12b asks for no device (22.2)");
+    if (stage === "13b" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 13b is the courtship, which has no threat (26.2)");
+    if (stage === "13b" && v["--size"] !== undefined) return bad("--size is the card's cube: stage 13b renders no cube (26.2)");
+    if (stage === "13b" && flags.has("--hardware")) return bad("--hardware is the card's: stage 13b asks for no device (26.2)");
     if (stage === "2" && v["--size"] === undefined) size = W.DAY_ORIENT.card.size;
     if (stage === "1b" && lead !== "sky" && lead !== "runup") return bad(`--lead ${lead === null ? "(none)" : lead} -- stage 1b runs one arm a file: sky or runup`);
     return { ok: true, opts: { size, out: v["--out"], hardware: flags.has("--hardware"), tryout: flags.has("--tryout"), stage, lead: lead || "none" } };
@@ -427,6 +437,30 @@ export async function runDay({ size, hardware = false, tryout = false, stage = "
         page, rerun, d2, pageErrors: rr.pageErrors || [] };
 }
 
+/** Stage 13b's page script (section 26): the courtships on the page, the three files fetched and hashed by the page (brain/flyDayCourtPage.courtKitOf), his circuit, her step and her ear's panel drawn. */
+export const PAGE_SCRIPT_13B = `async (a) => {
+    const CP = await import("/brain/flyDayCourtPage.mjs");
+    const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; document.body.appendChild(c); return c; };
+    const kit = await CP.courtKitOf(), canvases = { world: canvas(480, 270), eye: canvas(480, 270), gf: canvas(480, 120), ear: canvas(480, 280) };
+    const r = await CP.courtActOnPage({ kit, courtships: a.courtships, canvases, onWay: (rec, w) => { console.log("[swek-step] courtship " + rec.k + " " + w); } });
+    return { r: { courtships: r.courtships, files: kit.files, circuits: { a: { cells: kit.a.n, edges: kit.a.E }, b: { cells: kit.b.n, edges: kit.b.E, added: kit.added.length } } },
+        browser: { userAgent: navigator.userAgent, cores: navigator.hardwareConcurrency, gpu: !!navigator.gpu } };
+}`;
+/** Stage 13b on the page (section 26's PAGE, SOUND and D3-COURT): courtships 0 to 9 three ways, or the try-outs. No device is asked for. `courtships` is the page gate's, on a try-out only. */
+export async function runDay13b({ tryout = false, kit = {}, engineRoot = ENG, courtships = null } = {}) {
+    if (!tryout && courtships !== null) throw new Error("flyDay --stage 13b: other courtships are a try-out's only (the registered page courtships are 26.2's)");
+    const K = { runPage: runInEngineOrigin, loadavg: () => os.loadavg(), cores: () => os.cpus().length, read: (rel) => fs.readFileSync(path.join(engineRoot, rel)), now: () => Date.now(), ...kit };
+    const cs = courtships || CP.courtshipsOf(tryout), load0 = K.loadavg(), t0 = K.now();
+    const modules = Object.fromEntries(CP.MODULES.map((m) => [m, createHash("sha256").update(K.read(m)).digest("hex")]));
+    const rr = await K.runPage({ engineRoot, timeoutMs: DAY_PAGE_TIMEOUT_MS, script: PAGE_SCRIPT_13B, args: { courtships: cs } });
+    if (rr.skipped) return { skipped: true, reason: String(rr.reason || "no reason given") };
+    if (!rr.ok || !rr.result || !rr.result.r) return { failed: true, reason: String(rr.reason || rr.error || (rr.pageErrors || []).join(" | ") || "the page returned nothing").slice(0, 400) };
+    const got = rr.result.r;
+    return { skipped: false, failed: false, round: CP.COURT_PAGE.round, section: CP.COURT_PAGE.registration.section, registration: CP.COURT_PAGE.registration, path: "page", tryout, device: null,
+        browser: rr.result.browser || null, machine: { cores: K.cores(), load: { before: load0, after: K.loadavg() } }, seconds: (K.now() - t0) / 1000, modules, files: got.files || null,
+        circuits: got.circuits || null, courtships: got.courtships, pageErrors: rr.pageErrors || [] };
+}
+
 export async function main(argv, io) {
     const cli = parseArgs(argv, DAY_SPEC);
     if (cli.errors.length) { for (const l of refusalLines("flyDay", cli.errors, DAY_SPEC)) io.err(l); return 2; }
@@ -440,11 +474,19 @@ export async function main(argv, io) {
         : o.opts.stage === "6" ? await runDay6({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "8" ? await runDay8({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "10" ? await runDay10({ tryout: o.opts.tryout, kit: io.kit || {} })
+        : o.opts.stage === "13b" ? await runDay13b({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "12b" ? await runDay12b({ tryout: o.opts.tryout, kit: io.kit || {} }) : await runDay({ ...o.opts, kit: io.kit || {} });
+    if (r.skipped && o.opts.stage === "13b") { io.err(`${TAG} no browser page here (stage 13b asks for no device): ${r.reason}`); return 3; }
     if (r.skipped && o.opts.stage === "12b") { io.err(`${TAG} no browser page here (stage 12b asks for no device): ${r.reason}`); return 3; }
     if (r.skipped && o.opts.stage === "10") { io.err(`${TAG} no browser page here (stage 10 asks for no device): ${r.reason}`); return 3; }
     if (r.skipped) { io.err(`${TAG} ${o.opts.stage === "6" || o.opts.stage === "8" ? "no browser page here" : "no WebGPU page here"}: ${r.reason}`); return 3; }
     if (r.failed) { io.err(`${TAG} the page did not run: ${r.reason}`); return 3; }
+    if (o.opts.stage === "13b") {
+        try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
+        catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }
+        io.out(`${TAG} wrote ${o.opts.out}: ${r.courtships.length} page courtships, each three ways${r.tryout ? " (TRYOUT: not the registered run)" : ""}, stage 13b, no device asked for; no row is printed here (tools/flyDayStage13bAgg.mjs reads it with 13a's node file)`);
+        return 0;
+    }
     if (o.opts.stage === "12b") {
         try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
         catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }
