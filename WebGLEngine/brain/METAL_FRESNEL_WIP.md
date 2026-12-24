@@ -101,3 +101,15 @@ What it will not say: how fast this is on Greener's GTX 1080 (that needs the car
 **The page shows metals now**: `metal=gold`, `silver`, `copper` or `aluminium` and a link that goes round them. The frames take turns, red, green, blue; the first after a move is grey.
 
 What is still not known: the speed on a real card. What stays: one compensation lobe, three wavelengths, no metal that is also a lamp.
+
+### Part 3b, 2026-12-24: D3 on a card more exact than the one it was read on (Keith agreed to the change; written before the code)
+
+**What was read.** The v4952 verify on Keith's laptop (Intel, Windows, node 24) failed D3, and only D3: worst 7.69 standard errors (aluminium, tint, mis, compensated, red: -2.9e-5 +- 3.8e-6). The same run had 31104 of 31104 pixels within 1 of 255 of the CPU's, where the software device D3 was registered and read on has 30794, and D2's worst was 8.5e-7.
+
+**Why it is the row and not the metals.** The random numbers are the same on both sides, so what D3 divides by is not sampling noise: it is how far 32-bit rounding scatters the pixels. The software device's worst case is an error of 7.3e-5 with a scatter of 9.1e-5 (0.81). The laptop's error is less than half of that and its scatter 24 times less, so the more exact card scores 7.69.
+
+**The change.** The limit stays 4 standard errors. The standard error it is measured with is never taken as less than 9.1e-5, the one of the registered read. No mean further than 3.64e-4 from the CPU's can pass by it. D3 as registered is NOT claimed on the laptop: it failed there, and the gate prints the score as registered beside the new one.
+
+**Registered:** (a) the software device's worst score stays 0.81 to two digits (its worst case is at the floor); (b) from the numbers printed, the laptop's worst case scores 0.32; its other 71 pictures are not known; (c) every breakage of the pictures that D3 caught is still red by D3 or by the row it was red by; (d) a mean 5e-4 off is red however small the scatter.
+
+**Read (software device; the laptop's read of the changed gate is still to come).** (a) WRONG by one in the last digit: 0.80, since 9.1e-5 is the registered error rounded up; as registered it still prints 0.81. (b) and (d) are held by a row on the score alone. (c) RIGHT for the eight breakages of the pictures run again: white under the lamp 4.95, white on the bounce 9.62, white compensation under the lamp 5.54 and on the bounce 9.18, the default start offset 11.82, the metal 1 percent too dark 6.84, all red by D3, and each score is the same with the floor and without. Two small ones are green with the floor AND without, so the row never saw them: the metal 0.2 percent too dark (1.82) and the kept share 2 percent low (2.21). D2 sees the reflectance to 2e-5 and is the row for such; it reads the probe and not the pictures.
