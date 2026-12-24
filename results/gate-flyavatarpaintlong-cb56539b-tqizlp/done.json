@@ -1,0 +1,13 @@
+{
+ "id": "gate-flyavatarpaintlong-cb56539b-tqizlp",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 128.234,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-24T11:45:41.084Z",
+ "note": ""
+}

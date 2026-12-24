@@ -1,0 +1,104 @@
+
+0. THE REGISTER AS COMMITTED, THE FILES THE AVATAR RUNS AS THEY WERE, AND THIS GATE'S OWN SHAPE
+  PASS  the register (docs/fly-avatar-probe-30s.md, everything before any score section) is as it was committed (sha-256)   d07c1cbabe90d7c4
+  PASS  LD1 (a hard row): fly-avatar.html and the six modules it imports are byte-identical to the commit before this round (sha-256), so this probe changed nothing the avatar runs   7 files
+  PASS  this gate is ASCII and imports only from this tree, node: and playwright's resolver
+  PASS  the bare page imports the two modules of the avatar's painter and nothing else, and fetches nothing
+
+1. THE SAME-JOB REFERENCE: THE HOT LOOP, IN A BARE PAGE AND IN NODE
+  PASS  the reference ran what was asked: 400 hot paints, every time finite and not negative, and no page error or request outside the origin
+  PASS  the bare page paints the modules' picture: its hash at t = 0.5 is the hash node's painter gives for the same pose and camera at 143   8c136a9a / 8c136a9a
+  ----  the hot loop in this job: median pose + camera + paintFly 2.70 ms in the page (median of the last 200 of 400), 2.95 ms in node (median of 200 after 30 warm-up paints)
+
+2. THE REAL PAGE AT REST FOR 40 s, FIRST LOAD, IN ITS OWN BROWSER LAUNCH (QC4's setup: 143 x 210, embed)
+  PASS  the instrumented page became ready (window.__flyReady) within 30 s, first load, so the series below is the page's and not a timeout's
+  PASS  LA1: the instrumented page, first load, reproduces QC4's setup for the whole window: at least 140 painted frames in 40 s, painted at size 143, from the page's own two sources on EVERY painted frame (idle, and the automatic replay it starts after a long idleness; no message, no picker), no page error, nothing outside the origin   425 frames, size 143, sources idle/replay, 0 errors, 0 outside
+  PASS  the wrappers saw exactly the page's own frames, first load: one frame record, one ImageData and one putImageData for every frame the page counted   page 427, records 427, ImageData 427, putImageData 427
+  PASS  LA1: the probe is honest about the page's counter, first load: over the whole window the sum of the frame callbacks' totals is within 15 percent of the page's own paintMs counter, and the frame counts agree   sum of callbacks 4535.80 ms, the page's counter 4511.80 ms (0.53 percent)
+  PASS  the eight windows partition the series, first load: every frame's callback began inside one of them (the window ran 40.01 s) and their milliseconds add to the series' to 1e-6   425 of 425 frames in the eight windows
+  PASS  the page painted at its two rhythms, first load: at least 90 percent of the gaps between painted frames are near 66 ms (a moving state) or near 250 ms (rest), within the browser's frame grid   422 of 424 gaps; median gap 66.70 ms
+
+    window     frames   at rest   painting ms   share percent   mean ms   fastest   slowest
+     0-5  s      20        20        421.50            8.43     21.08     10.20     34.00
+     5-10 s      46        10        365.70            7.31      7.95      2.00     19.80
+    10-15 s      28        17        336.00            6.72     12.00      3.10     26.10
+    15-20 s      45        11        326.50            6.53      7.26      2.10     21.90
+    20-25 s      75         0        810.40           16.21     10.81      2.50     28.80
+    25-30 s      75         0        917.90           18.36     12.24      2.00     28.10
+    30-35 s      75         0        809.20           16.18     10.79      2.10     27.00
+    35-40 s      61         5        548.60           10.97      8.99      2.20     19.40
+
+    source            frames   per second   mean ms   share of wall percent   first seen s   last seen s
+    replay               290         7.25     10.67                    7.73          19.46         38.73
+    idle                 135         3.38     10.69                    3.61           0.01         39.99
+
+    state (painted)   frames   per second   mean ms   share of wall percent
+    walk                 204         5.10     11.78                    6.01
+    rest                  63         1.58     16.50                    2.60
+    freeze                61         1.53      9.13                    1.39
+    groom                 72         1.80      5.60                    1.01
+    feed                  25         0.63      5.30                    0.33
+
+     0 s: 27.00 24.00 26.80 25.20 24.70 25.00 26.80 14.00 34.00 18.70 15.80 28.70 10.20 22.80 11.40 23.90 12.80 19.40 16.70 13.60
+     5 s: 13.90 19.80 2.20 8.80 5.70 5.20 5.80 3.80 5.60 5.90 5.70 5.70 4.20 5.70 5.60 5.80 5.80 5.00 2.00 5.90 5.80 5.60 5.90 8.60 5.90 5.90 5.80 5.50 5.60 5.80 6.30 5.60 5.90 5.70 2.40 6.20 5.60 15.70 19.80 10.70 11.90 19.50 13.60 18.90 12.50 16.90
+    10 s: 17.50 6.80 18.50 14.60 18.60 17.00 15.60 18.60 18.50 12.00 8.60 8.90 16.30 10.60 22.90 13.90 14.10 26.10 5.60 6.30 3.10 8.10 3.10 7.20 5.60 6.90 4.40 6.60
+    15 s: 5.70 5.20 3.20 4.90 4.40 8.70 3.80 3.40 5.00 3.70 5.60 3.60 2.10 2.10 2.10 5.80 5.70 3.30 5.70 3.40 3.40 5.80 3.40 3.30 4.60 21.90 15.60 19.30 8.10 18.60 17.20 10.20 16.20 10.90 8.20 12.90 17.70 6.00 5.60 5.60 6.50 5.70 2.40 4.20 5.80
+    20 s: 5.70 5.50 6.30 6.30 5.80 4.00 3.00 2.70 5.70 3.20 6.10 3.40 5.80 2.80 2.80 3.80 13.40 5.60 6.90 7.90 9.90 10.20 12.90 11.90 7.30 13.50 12.60 14.60 25.00 12.10 11.00 15.10 9.50 14.50 10.80 11.00 15.60 11.30 19.60 10.50 9.10 16.20 9.40 13.00 9.50 12.40 28.80 12.30 21.60 7.20 13.90 10.70 8.80 14.00 13.60 15.10 13.50 6.60 11.00 15.30 16.40 15.00 11.60 13.80 8.20 15.70 2.50 9.70 7.40 22.30 10.90 12.00 19.30 4.80 13.20
+    25 s: 10.40 5.10 13.90 10.80 13.00 6.50 5.50 10.90 13.60 5.70 18.80 5.20 10.90 23.90 11.50 26.50 5.70 26.30 11.50 17.60 18.20 7.50 17.10 5.70 4.70 24.60 6.90 9.10 13.80 8.50 10.40 16.00 17.50 11.10 21.00 13.60 11.80 7.60 12.60 17.60 9.40 7.40 8.70 10.40 11.20 5.60 9.00 10.60 5.50 16.00 14.30 14.20 5.70 11.10 6.40 9.60 28.10 10.40 20.50 2.00 19.60 9.60 13.10 12.30 8.40 10.70 18.50 6.00 11.20 9.70 12.20 20.80 5.20 17.00 18.90
+    30 s: 27.00 6.50 6.20 5.70 11.40 13.00 18.30 4.40 10.20 13.40 13.00 18.00 10.90 6.10 18.10 5.40 15.10 18.20 11.90 10.90 21.00 21.90 12.10 17.70 2.40 11.70 8.10 5.70 9.80 9.20 15.30 9.80 13.70 20.90 6.80 6.00 18.00 14.30 13.00 5.30 17.30 11.00 2.10 12.70 19.00 4.00 17.30 8.80 5.90 10.10 8.10 3.10 11.10 6.20 4.20 8.20 5.60 14.00 8.70 8.60 7.20 8.10 8.10 7.70 14.70 13.80 3.60 8.00 11.70 12.90 14.50 4.20 5.80 6.40 10.10
+    35 s: 9.70 8.40 3.20 13.00 14.80 13.40 8.80 8.00 10.80 16.60 9.30 8.00 2.20 3.80 10.90 12.20 2.80 7.30 4.90 14.50 14.80 8.00 8.10 5.00 11.60 13.00 19.40 8.90 3.40 7.20 10.50 9.70 8.50 9.10 13.60 7.90 12.40 8.10 7.90 7.30 6.50 10.70 3.40 7.10 6.90 10.70 5.90 2.90 2.90 14.90 9.00 5.60 12.60 10.10 5.90 3.90 15.60 8.80 14.90 6.60 6.70
+
+  ----  first load: QC4's window (0-5 s) reads 8.43 percent; the late window (25-35 s) reads 17.27 percent (150 frames, 11.51 ms a frame, 4.26 times this job's hot loop); the canvas write is 0.60 percent of the mean frame over the whole window
+
+2. THE REAL PAGE AT REST FOR 40 s, SECOND LOAD, IN ITS OWN BROWSER LAUNCH (QC4's setup: 143 x 210, embed)
+  PASS  the instrumented page became ready (window.__flyReady) within 30 s, second load, so the series below is the page's and not a timeout's
+  PASS  LA1: the instrumented page, second load, reproduces QC4's setup for the whole window: at least 140 painted frames in 40 s, painted at size 143, from the page's own two sources on EVERY painted frame (idle, and the automatic replay it starts after a long idleness; no message, no picker), no page error, nothing outside the origin   424 frames, size 143, sources idle/replay, 0 errors, 0 outside
+  PASS  the wrappers saw exactly the page's own frames, second load: one frame record, one ImageData and one putImageData for every frame the page counted   page 427, records 427, ImageData 427, putImageData 427
+  PASS  LA1: the probe is honest about the page's counter, second load: over the whole window the sum of the frame callbacks' totals is within 15 percent of the page's own paintMs counter, and the frame counts agree   sum of callbacks 4476.50 ms, the page's counter 4452.30 ms (0.54 percent)
+  PASS  the eight windows partition the series, second load: every frame's callback began inside one of them (the window ran 40.01 s) and their milliseconds add to the series' to 1e-6   424 of 424 frames in the eight windows
+  PASS  the page painted at its two rhythms, second load: at least 90 percent of the gaps between painted frames are near 66 ms (a moving state) or near 250 ms (rest), within the browser's frame grid   422 of 423 gaps; median gap 66.70 ms
+
+    window     frames   at rest   painting ms   share percent   mean ms   fastest   slowest
+     0-5  s      19        19        382.10            7.64     20.11     10.30     38.80
+     5-10 s      46        10        358.90            7.18      7.80      2.00     22.90
+    10-15 s      30        17        352.60            7.05     11.75      3.20     29.50
+    15-20 s      44        11        357.50            7.15      8.13      2.90     23.00
+    20-25 s      75         0        713.70           14.27      9.52      2.20     21.90
+    25-30 s      75         0        965.90           19.32     12.88      2.90     31.10
+    30-35 s      75         0        881.40           17.63     11.75      2.20     25.90
+    35-40 s      60         5        464.40            9.29      7.74      3.10     16.90
+
+    source            frames   per second   mean ms   share of wall percent   first seen s   last seen s
+    replay               290         7.25     10.48                    7.60          19.38         38.64
+    idle                 134         3.35     10.72                    3.59           0.20         39.93
+
+    state (painted)   frames   per second   mean ms   share of wall percent
+    walk                 204         5.10     11.80                    6.02
+    rest                  62         1.55     16.67                    2.58
+    freeze                61         1.53      8.20                    1.25
+    groom                 72         1.80      5.60                    1.01
+    feed                  25         0.63      5.28                    0.33
+
+     0 s: 21.00 29.00 24.20 38.80 17.20 17.20 21.40 15.80 19.60 17.20 19.90 19.80 27.70 14.00 22.20 12.20 22.10 12.50 10.30
+     5 s: 15.90 20.80 5.60 7.70 7.50 2.10 8.70 2.10 5.50 5.40 5.70 5.30 5.10 5.50 4.50 5.70 5.50 4.40 5.70 2.10 5.60 3.60 5.20 5.70 8.60 3.30 2.10 2.20 2.00 2.40 2.00 2.20 7.40 2.20 5.80 5.70 5.80 15.10 18.90 13.70 22.90 19.60 21.10 9.20 21.90 13.90
+    10 s: 29.50 9.50 16.60 11.50 21.50 17.50 15.80 7.80 9.00 13.50 21.40 12.00 20.10 12.20 16.70 12.40 20.00 17.40 10.10 5.70 3.60 5.60 5.70 5.90 5.70 3.20 5.00 6.30 5.60 5.80
+    15 s: 5.90 6.00 5.90 5.70 5.70 5.90 5.70 6.40 5.50 11.00 5.60 3.70 3.10 5.70 3.40 3.30 3.20 5.90 5.70 5.50 11.20 5.50 5.50 15.00 20.60 7.80 11.60 12.90 9.10 15.40 23.00 12.40 18.10 14.60 23.00 3.50 8.60 3.20 6.40 5.70 5.70 2.90 3.60 3.40
+    20 s: 5.70 3.30 6.10 3.70 6.20 3.90 5.60 2.20 2.50 5.60 5.60 6.40 3.50 2.70 2.90 12.60 5.80 5.40 3.60 14.20 11.00 8.70 9.80 7.70 15.90 7.80 14.20 11.80 13.50 7.30 9.90 12.20 21.90 12.10 21.50 14.80 8.70 7.50 7.40 13.90 7.70 14.90 5.90 13.00 9.40 9.20 8.10 15.80 14.70 19.70 9.00 16.50 8.30 13.40 9.40 15.00 6.00 10.60 7.60 10.70 6.20 20.60 11.10 12.40 8.70 3.20 5.80 19.00 9.40 16.10 6.70 8.70 7.80 5.80 2.20
+    25 s: 13.10 7.50 11.80 6.00 3.50 6.20 11.40 9.10 3.30 12.90 17.30 3.30 18.30 13.70 27.60 5.50 15.20 14.90 20.80 11.70 22.20 12.70 5.40 14.90 20.40 8.60 15.20 16.80 14.20 8.80 12.80 18.20 12.80 17.90 5.00 29.00 12.20 31.10 15.30 13.60 4.60 10.60 8.40 13.90 5.90 11.20 9.70 2.90 8.30 9.30 9.40 6.00 16.30 8.00 16.50 12.20 28.40 11.80 5.60 10.10 9.70 4.90 17.10 21.10 18.80 13.60 24.10 11.50 19.40 7.40 12.50 15.80 16.60 6.80 17.30
+    30 s: 8.30 4.70 3.00 3.50 21.20 12.40 18.70 14.90 15.30 11.70 12.40 25.90 12.20 21.40 12.10 24.40 16.40 21.30 16.60 14.20 17.20 11.70 18.30 5.20 15.80 6.30 5.60 8.00 9.90 9.10 3.40 11.00 18.80 11.50 23.90 14.80 14.80 3.50 11.00 12.40 22.80 2.40 11.40 10.40 5.60 9.00 11.00 11.20 2.20 9.20 14.40 8.40 10.50 6.20 17.10 12.30 19.10 14.40 9.00 8.80 8.50 16.20 10.70 9.40 5.90 12.40 9.80 8.30 4.10 15.00 12.10 3.00 8.30 10.60 8.90
+    35 s: 13.50 4.20 7.80 7.50 8.00 4.10 8.70 12.50 3.90 3.90 9.60 5.50 3.20 7.90 7.90 8.10 5.40 4.10 6.90 7.80 5.60 4.10 8.20 6.70 4.00 4.50 9.90 8.40 3.40 6.70 4.80 14.50 8.10 3.60 3.80 16.90 8.30 11.20 3.80 9.20 6.60 8.10 8.10 14.80 11.50 3.10 8.00 8.40 12.00 7.90 3.30 8.10 4.70 13.40 8.70 8.10 8.30 15.40 11.60 8.10
+
+  ----  second load: QC4's window (0-5 s) reads 7.64 percent; the late window (25-35 s) reads 18.47 percent (150 frames, 12.32 ms a frame, 4.56 times this job's hot loop); the canvas write is 0.67 percent of the mean frame over the whole window
+
+3. THE REGISTERED READINGS (scored on the rig; reference lines elsewhere)
+  ----  environment: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36 | hardwareConcurrency 12 | deviceMemory 32 | devicePixelRatio 1
+  READ  LA2 HELD    the first window of the first load reads 8.43 percent of its wall time painting (registered 6 to 12 percent; the two earlier rig readings were 10.58 and 7.95)
+  READ  LB1 MISSED  the late window's share is 17.27 percent against the first window's 8.43 percent in the first load: 2.05 times (registered 0.7 or less)
+  READ  LB2 MISSED  the late window's share of wall time is 17.27 percent in the first load (registered 5 percent or less; the 5 is for this question and is not a proposal for QC4's bound)
+  READ  LB3 MISSED  the late window's mean per frame is 11.51 ms, 4.26 times this job's hot loop of 2.70 ms (registered 1.5 to 3)
+  READ  LC1 HELD    the second load's first window reads 7.64 percent against the first load's 8.43 percent: 0.91 times (registered 0.67 to 1.5)
+  READ  LC2 HELD    the second load's late window reads 18.47 percent against the first load's 17.27 percent: 1.07 times (registered 0.67 to 1.5)
+  ----  printed ratios, not asserted: second load's late window against its own first window 2.42 times; the first load's windows by share percent: 8.43, 7.31, 6.72, 6.53, 16.21, 18.36, 16.18, 10.97; the second's: 7.64, 7.18, 7.05, 7.15, 14.27, 19.32, 17.63, 9.29
+  READ  LD2 HELD    this gate took 86.7 s on this win32 machine (registered: 130 s or less on the sandbox, 220 s or less on the rig, which is win32)
+
+all checks pass   (18 passed, 86.7 s; 4 of 7 registered readings held)
