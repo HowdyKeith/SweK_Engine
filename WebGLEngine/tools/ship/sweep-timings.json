@@ -3205,7 +3205,9 @@
   "tools/ship/letterReader-selfcheck.mjs": 16846,
   "tools/ship/handGrab-selfcheck.mjs": 13078,
   "tools/ship/flyEscapeLateJump-selfcheck.mjs": 37991,
-  "tools/ship/flyGainEvenCut-selfcheck.mjs": 69894
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": 69894,
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": 5711,
+  "tools/ship/flyGainHardLives-selfcheck.mjs": 59977
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6292,7 +6294,9 @@
   "tools/ship/letterReader-selfcheck.mjs": 0,
   "tools/ship/handGrab-selfcheck.mjs": 0,
   "tools/ship/flyEscapeLateJump-selfcheck.mjs": 0,
-  "tools/ship/flyGainEvenCut-selfcheck.mjs": 0
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": 0,
+  "tools/ship/flyGainHardLives-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9379,7 +9383,9 @@
   "tools/ship/letterReader-selfcheck.mjs": "2026-12-23T03:24:21.262Z",
   "tools/ship/handGrab-selfcheck.mjs": "2026-12-23T03:24:34.579Z",
   "tools/ship/flyEscapeLateJump-selfcheck.mjs": "2026-12-23T12:42:19.041Z",
-  "tools/ship/flyGainEvenCut-selfcheck.mjs": "2026-12-23T12:43:29.110Z"
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": "2026-12-23T12:43:29.110Z",
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": "2026-12-24T01:50:39.113Z",
+  "tools/ship/flyGainHardLives-selfcheck.mjs": "2026-12-24T01:51:59.329Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12442,7 +12448,9 @@
   "tools/ship/letterReader-selfcheck.mjs": 600000,
   "tools/ship/handGrab-selfcheck.mjs": 600000,
   "tools/ship/flyEscapeLateJump-selfcheck.mjs": 600000,
-  "tools/ship/flyGainEvenCut-selfcheck.mjs": 600000
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": 600000,
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": 20000,
+  "tools/ship/flyGainHardLives-selfcheck.mjs": 120000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15524,7 +15532,9 @@
   "tools/ship/letterReader-selfcheck.mjs": true,
   "tools/ship/handGrab-selfcheck.mjs": true,
   "tools/ship/flyEscapeLateJump-selfcheck.mjs": true,
-  "tools/ship/flyGainEvenCut-selfcheck.mjs": true
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": true,
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": true,
+  "tools/ship/flyGainHardLives-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -18970,7 +18980,9 @@
   "tools/ship/letterReader-selfcheck.mjs": 16846,
   "tools/ship/handGrab-selfcheck.mjs": 13078,
   "tools/ship/flyEscapeLateJump-selfcheck.mjs": 37991,
-  "tools/ship/flyGainEvenCut-selfcheck.mjs": 69894
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": 69894,
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": 5711,
+  "tools/ship/flyGainHardLives-selfcheck.mjs": 59977
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -21953,7 +21965,9 @@
   "tools/ship/letterReader-selfcheck.mjs": "2026-12-23T03:24:21.262Z",
   "tools/ship/handGrab-selfcheck.mjs": "2026-12-23T03:24:34.579Z",
   "tools/ship/flyEscapeLateJump-selfcheck.mjs": "2026-12-23T12:42:19.041Z",
-  "tools/ship/flyGainEvenCut-selfcheck.mjs": "2026-12-23T12:43:29.110Z"
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": "2026-12-23T12:43:29.110Z",
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": "2026-12-24T01:50:39.113Z",
+  "tools/ship/flyGainHardLives-selfcheck.mjs": "2026-12-24T01:51:59.329Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -36241,6 +36255,12 @@
   "tools/ship/flyGainEvenCut-selfcheck.mjs": [
    76831,
    69894
+  ],
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": [
+   5711
+  ],
+  "tools/ship/flyGainHardLives-selfcheck.mjs": [
+   59977
   ]
  },
  "contended": {
@@ -39224,7 +39244,9 @@
   "tools/ship/letterReader-selfcheck.mjs": false,
   "tools/ship/handGrab-selfcheck.mjs": false,
   "tools/ship/flyEscapeLateJump-selfcheck.mjs": false,
-  "tools/ship/flyGainEvenCut-selfcheck.mjs": false
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": false,
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": false,
+  "tools/ship/flyGainHardLives-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -42311,7 +42333,9 @@
   "tools/ship/letterReader-selfcheck.mjs": "alone",
   "tools/ship/handGrab-selfcheck.mjs": "alone",
   "tools/ship/flyEscapeLateJump-selfcheck.mjs": "alone",
-  "tools/ship/flyGainEvenCut-selfcheck.mjs": "alone"
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": "alone",
+  "tools/ship/flyGainHardLives-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {
