@@ -6134,3 +6134,135 @@ And from this read:
 - whether it fires twice in some pips on (b): inferred above from the counts, not counted;
 - on which courtships its first spike came on another tick on (b);
 - why the run took longer than 25.5 said.
+
+## 26. STAGE 13b REGISTRATION: the courtship on the page (2026-12-24, written after 13a's read (25.8) and before any stage-13b code exists; no courtship has been run on the page; Keith: "you can kee[ going through stage 13 with my approval, if you can.")
+
+**Stage 13b is defined here, and this reading is mine.** Section 25 named it: the courtship as an act on the page (fly-day.html), with its sound. Keith can redirect it.
+
+**Where things stand** (25.8):
+- In node, the singing male stays in front of a slowing female, and she hears him: COURTED is SUPPORTED.
+- Her Giant Fiber fires on every courtship, and more often with the two-step cells: UNDISTURBED is NOT SUPPORTED.
+- None of the courtship is on the page yet.
+
+**The question:** does the page play 13a's courtships as node ran them, with her sound, in real time?
+
+### 26.1 What was read or seen before this registration (said first)
+
+- **13a's read** (25.8): every line the reader printed. 25.7's try-out.
+- **For the build's plan, the code of:**
+  - `brain/flyDayChasePage.mjs` (the chase act), `brain/flyDaySongShow.mjs` (12b's ear panel, its song hook and the sound) and fly-day.html's acts and switches;
+  - `tools/ship/flyDay.mjs`'s stage 12b (its page script and its run), and the page gate's section names;
+  - `brain/flyDaySong.Ear`: the drives and the samples are float32 (22.7's build choice);
+  - `tools/flyDayCourtRun.mjs`: what 13a's record keeps for each courtship and way. That is the scores, the 10 s windows, her steps, the relay's tick count and its list's sha256, the recorded groups' spikes by side and their first spikes, and on (b) the added cells' spikes. It also keeps the sha256s of the first 800 ticks and of the whole path. Courtships 0 and 1 carry every tick.
+- **11.7:** the harness's Chromium and node give different last bits for some arguments of Math.atan2, sin, cos, tanh and exp, so no page here can replay a chase bit for bit. C1′'s rule is: the calls and the whole numbers exactly, every other number within 1e-9.
+- **12b's page** (22.7, 22.8): every drive, every spike and the samples' sha256 were node's on its page days. Its whole chase tick was 1.00 ms (median), 1.50 (p95) and 9.00 (max) on the command alone, with 12a's 865 cells.
+- **13a's run** took about 11.7 s a courtship and circuit on 4 workers (25.8). That is about 1.95 ms a tick (computed: 11.7 s / 6000).
+- **Not run or seen:** no page has run a courtship. No time of a courtship tick on the page is known.
+- **Between 13a's read and this registration** nothing else was committed. The read is 05dda2ec0.
+
+### 26.2 Fixed choices
+
+**The act** (fly-day.html): a new act, "the courtship (stage 13)".
+- **Its controls:** the courtship k (0 to 99: `DAY_CHASE.lives[k]` with LIF seed 1600000001 + 7919 k, 13a's), and her circuit: (b) with the two-step cells (the default), (a), or no song. The page's pace control: at the fly's time a tick is 10 ms, so a courtship is 60 s.
+- **Its views:**
+  - the two flies from above, with the 1 cm within which he sings;
+  - his tracking circuit, as the chase act draws it;
+  - her step and H over the courtship;
+  - her ear's panel, 12b's over 6000 ticks: her antennae's drives, the JO cells by side, and a raster of her relay, GF, AMMC-A1, vPN1, pC1 and DNa02. A GF spike is marked "her Giant Fiber: no takeoff (13)".
+- **Her Giant Fiber moves nothing:** drawn and not wired, as 12b's ear's GF. 13a found it fires on every courtship (25.8), and the act says so.
+- **The sound:** what her antennae hear, as 12b's: left s_L and right s_R, times the pip's waveform, times 0.5, at 44.1 kHz. A Listen button plays it.
+- **The honesty strip** gets a courtship line:
+  - he is the chase's circuit, and sings 12b's pips when she is within 1 cm;
+  - she is the chase's passer, with 12b's stand-in ear and the male CNS's circuit, (a) or (b): there is no female connectome;
+  - her slowing is a stand-in rule (25.2);
+  - her Giant Fiber fires to his song on every courtship in node (25.8). Here it is drawn and moves nothing.
+
+**The code:** the page's courtship is 13a's own.
+- `brain/flyDayCourt.mjs`'s CourtLife, stepOf and circuitBOf, and `brain/flyDaySong.mjs`'s Ear and modelOf, are called a tick at a time by a new page module, `brain/flyDayCourtPage.mjs`.
+- Each tick is runCourtship's (25.2, 25.7): her step from the heard ticks before it; the life's tick; then the ear, at r_t if he sang and at silence if not, at her bearing of him. Then the tick's samples are filled.
+- Its record of each courtship and way has the 13a runner's fields, with its sha256s taken by crypto.subtle.
+- No 13a module is changed.
+
+**The page's files:**
+- the three circuit files are fetched from the engine's origin, and refused unless their sha256s are 25.2's;
+- circuit (b) is built by circuitBOf, and both models by flyDaySong.modelOf.
+
+**The page's run:** `tools/ship/flyDay.mjs --stage 13b`, in headless Chromium on this container, with no WebGPU device asked for. It is not paced, and it draws every 10 ticks, as the chase act does unpaced.
+- **Courtships 0 to 9,** each three ways (no song, (a), (b)). Courtships 0 and 1 carry every tick, as 13a kept them. Every way with the song also carries every tick's two drives.
+- **Written to `brain/flyDay-stage13b-page.json`,** with every tick's time (the whole tick, and the ear's share), the browser, and the machine's load before and after. It runs with the machine to itself.
+- **`--tryout`:** 13a's try-out courtships 0 and 1 (`DAY_CHASE.tryout[0]` and `[1]`, LIF seeds 1700000001 and 1700007920), three ways, every tick. The file says it is a try-out.
+
+**The node record it is held to:** `brain/flyDay-stage13a.node.json` (f8c411031, sha256 96f94cfc…), committed before this section.
+
+### 26.3 Rows
+
+| row | kind | rule |
+|---|---|---|
+| **FILES** | integrity | The page's three files' sha256s are 25.2's. Its (a) has 865 cells and 10,483 edges, and its (b) 1,182 cells, 17,532 edges and 317 added. The node record is 13a's, by its sha256. The page file holds courtships 0 to 9 in order, three ways each, 0 and 1 with every tick, and is not a try-out |
+| **PAGE** | weighed | Every page courtship and way against the same in 13a's record, by C1′ widened to the courtship (below). HOLDS on 10 of 10, all three ways |
+| **SOUND** | weighed | On every way with the song, the page's samples' sha256 equals the one node computes from the page's own drives. HOLDS on 20 of 20 |
+| **D3-COURT** | weighed | The page's whole tick on (b) over the 60,000 ticks of courtships 0 to 9: his step, her ear and its 100 model steps, the samples, and the drawing. HOLDS if the median ≤ 10 ms and the p95 ≤ 20 ms (16.3's tick bounds, the nearest rank) |
+| reported | - | Each way's tick times (median, p95, max), with the ear's share; each continuous field's largest difference from node, and where; how many paths' sha256s equal node's; the file's size; the browser |
+
+**PAGE's rule** (11.7's C1′, widened to the courtship):
+- **Exactly equal:**
+  - every whole number of the record: the scores' counts and first in-front tick, the windows' counts, her heard ticks and steps off 0.02 cm, the relay's tick count and its list's sha256, every recorded group's spikes by side, each first spike's tick and step and whether he sang, and the added cells' spikes;
+  - on courtships 0 and 1, every tick's walk or stand, in-front call (|e| ≤ 15°), whether he sang, the relay's spikes, the GF's spikes by side, and both drives (float32).
+- **Within 1e-9:** every other number:
+  - the scores' sum of |e|, least distance and share, the windows' and her steps' sums, H, and each first spike's distance and bearing;
+  - on courtships 0 and 1, every tick's bearing, seen bearing, command, heading, both flies' positions, distance, her heading, her bearing of him and her step.
+- **Not compared:** the sha256s of the paths and of the first 800 ticks. They hash the doubles' last bits, which differ (11.7). They are reported.
+
+**The SOUND rule's node side:** for each tick, the samples are 0.5 × the drive × flyDaySong's waveAt, as float32, left channel then right, the sha256 over their bytes (12b's). On courtships 0 and 1, PAGE also holds the page's drives to node's.
+
+**The claim, ON-PAGE** ("the page plays 13a's courtships as node ran them, with her sound, in real time"):
+- **SUPPORTED** if PAGE, SOUND and D3-COURT hold;
+- **NOT SUPPORTED** if one misses;
+- **not weighed** if FILES misses.
+
+**What each miss would say:**
+- **PAGE:** the page's courtship is not node's. That is a slip in this build, or a call that flipped within about 1e-14 of a bound (11.7's risk), or a float32 drive rounded the other way. Her step feeds on her heard ticks, so one flipped spike changes all that follows.
+- **SOUND:** the samples are not those of the drives: a slip.
+- **D3-COURT:** the courtship is exact, but too slow on this machine to play in real time.
+
+**The Brier score:** over the four rows and ON-PAGE (5 terms). If FILES misses, over FILES alone.
+
+### 26.4 Forecasts (written now, before any stage-13b code)
+
+| row | forecast |
+|---|---|
+| FILES | 97% |
+| PAGE | 85% |
+| SOUND | 92% |
+| D3-COURT | 80% |
+| ON-PAGE (claim) | 65% |
+
+**The reasons** (inferences):
+- **FILES:** the page checks the three files as the runner did. The risk is a slip in the page's record.
+- **PAGE:** 12b's PAGE held on its 20 page days, every drive and spike exact. Here each courtship is 6000 ticks, 7.5 times a chase, and her step feeds on her ear, so one flipped spike changes the rest. The risks are a flipped call (11.7), a float32 drive rounded the other way (22.7), and slips in a new module.
+- **SOUND:** the samples are float32 products of the float32 drives and the float32 wave table, the same in both engines, as 12b's were.
+- **D3-COURT:** circuit (b) has 1,182 cells and 17,532 edges, against 12b's 865 and 10,483. 12b's page tick was 1.00 ms (median) and 1.50 (p95). 13a's node run was about 1.95 ms a tick a circuit, beside three other workers. The risk is the p95: the drawing every 10 ticks, her 6000-tick panel, and the garbage collector.
+- **ON-PAGE:** PAGE × SOUND × D3-COURT, about 0.85 × 0.95 × 0.80 (computed: 0.646), SOUND given PAGE.
+
+### 26.5 The build (after this commit), the runs, the cost
+
+- **New:**
+  - `brain/flyDayCourtPage.mjs` (page code, no node import): the page's kit (the three files fetched, hashed and built), the courtships a tick at a time (drawn and timed), their records, and the act's views;
+  - fly-day.html: the courtship act, its words and the honesty strip's line;
+  - `tools/ship/flyDay.mjs --stage 13b [--tryout]`: the page's run;
+  - `tools/flyDayStage13bAgg.mjs <node record> <page record>`: the one reader, committed before the run;
+  - `tools/ship/flyDayCourtPage-selfcheck.mjs`: the pure gate, on made-up circuits and lives. It checks the page module's courtship against flyDayCourt.runCourtship in node, bit for bit; the record's fields; PAGE's and SOUND's rules on made-up records; the reader end to end; and this section's words;
+  - the page gate (`tools/ship/flyDayRun-selfcheck.mjs`) gains two sections: the command's try-out against node, and the act played and stopped early;
+  - `tools/flyDayCourtPageSweep.mjs`: the mutation sweep.
+- **Then:** the try-out (said in 26.7, before the registered run), the page's registered run (committed unread), and the read (26.8).
+- **Cost:** 30 ways of 6000 ticks, 20 with the song. At about 2 to 3 ms a tick with the song, that is about 4 to 6 minutes (computed: 120,000 ticks × 2 to 3 ms). The file is about 12 MB: courtships 0 and 1 in full (about 8.8 MB, as 13a's), the drives (about 2.4 MB) and the tick times.
+- **The note's gates** gain this one.
+
+### 26.6 NOT CHECKED (planned)
+
+- **All of 25.6:** her ear is the male CNS's; the two-step cells' other wiring; the transmitters as signs; the song's mode and amplitude; his own hearing and the arousal; her receptivity; her slowing's gain, window and input.
+- **Other browsers and machines:** the times are this container's headless Chromium.
+- **The sound as heard:** the page computes and plays it, and no one listens here.
+- **A paced courtship's real length:** D3-COURT times the ticks unpaced.
+- **The act's pictures:** the page gate checks them for shape only, as for the other acts.
+- **Her Giant Fiber wired to a takeoff:** not done. By 25.8's first spikes (median tick 82) she would leave in her first second. That is left to Keith.
