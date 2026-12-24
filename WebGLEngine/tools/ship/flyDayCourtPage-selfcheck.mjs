@@ -301,6 +301,10 @@ const canvasOf = (w, h, clock = null) => {
         && CP.courtWords(rec, "a") === songWords("a") && CP.courtWords(rec, "b") === songWords("b") && rec.b.counts.length === 3
         && CP.courtWords(rec, "off") === `courtship 5 without the song: he was in front on ${o.inFront} of ${o.scored} scored ticks (${(100 * o.inFront / o.scored).toFixed(1)}%); her step 0.02 cm throughout; ${o.stood} ticks standing`
         && CP.courtWords(rec, "x") === "", CP.courtWords(rec, "a").slice(0, 120));
+    // the two-step cells that spiked, from counts set here: a cell that spiked once counts, one that never spiked does not (the made-up world has no cell that spikes exactly once)
+    const rc = { ...rec, b: { ...rec.b, counts: [0, 1, 7] } };
+    ok("courtWords counts the two-step cells that spiked at all: counts 0, 1 and 7 are 2 of the 3", CP.courtWords(rc, "b").includes("; 2 of the 3 two-step cells spiked; the samples' sha256 "),
+        CP.courtWords(rc, "b").split("\n")[1].slice(-90));
 }
 
 // ---- 8. PAGE's rule, field by field ---------------------------------------------------------------------------------------------------------------------------------------------------------------
