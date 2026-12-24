@@ -5590,7 +5590,7 @@ export const NEXT_ROUNDS = [
         how: "Wire cursor to a scene raycast and pinch to a grab on one page, with a gate that drives a recorded hand track.",
         why: "The two examples the tracker's header names are the ones nobody built.",
     },
-    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. The steep dive is mended up to 45 degrees: 8 of 10. The dive from overhead is mended up to 75: 9 of 11, then 11 of 11, and from straight above: 11 of 13. The tree's shade is done: 8 of 9, and on its own leaves: 8 of 8. The attacks it missed in that shade are mended and it has its left eye: 15 of 16. A predator that leaves no longer startles it, beside the pond's ripples, in the shade, on the branch or in rain: 11 of 11. A trained fly roams it, finds its way by the sky and does not startle itself: 17 of 17. What is left:
+    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. The steep dive is mended up to 45 degrees: 8 of 10. The dive from overhead is mended up to 75: 9 of 11, then 11 of 11, and from straight above: 11 of 13. The tree's shade is done: 8 of 9, and on its own leaves: 8 of 8. The attacks it missed in that shade are mended and it has its left eye: 15 of 16. A predator that leaves no longer startles it, beside the pond's ripples, in the shade, on the branch or in rain: 11 of 11. A trained fly roams it, finds its way by the sky and does not startle itself: 17 of 17. Looking round twice does not help it, holding its compass while it looks round does: 12 of 13. What is left:
     {
         id: "rain-garden-adapting-eye",
         blocker: "OPEN",
@@ -5612,13 +5612,6 @@ export const NEXT_ROUNDS = [
         how: "brain/flyRainLife.mjs's setGuest takes any fly model that moves itself: every 10 ms it is handed what its eyes last saw, which side's Giant Fiber fired and the wind, and answers with the pose of its eye and its own turn. brain/flyRoam.mjs's createGuest is the example, and the last paragraph of section 17.4 says what the fly gets and what draws it. "
             + "Not there yet: real flight, a second fly for the first to see, a smell that the wind carries, a way to walk along a branch (world/swayTree.mjs's perchFrame gives one seat). Their own page looks through the flat screen and the shorter eye, which miss every steep dive: flyBothEyes.mjs's pageEyes gives both eyes taller, with the screens that see it. Measure the frame time on the rig first.",
         why: "It is what the garden was asked for.",
-    },
-    {
-        id: "rain-garden-second-look",
-        blocker: "OPEN -- a small registered round in the sandbox, about half an hour.",
-        what: "Under a clear sky the roaming fly starts badly: 3.6 flowers in its first minute, where one with its eyes shut finds 5.7 (section 17.6 of the note). The sky drags its heading round by 40 to 68 degrees during the look-round itself, while it is learning, so what it learns first disagrees with what it learns last.",
-        how: "Let it look round twice, and wipe what the first look taught it (brain/flyRoam.mjs: ROAM.look, and the compass's w set back to w0 with its phi kept). On practice gardens 21 to 28 that gave 7.9 flowers a minute against 6.9, and 2 searches given up against 10. Register it on fresh gardens (not 921 to 982), under all three skies, against the fly the page has.",
-        why: "The page says that the fly finds its way by the sky. Under a clear one that only becomes true after a minute.",
     },
     {
         id: "rain-garden-calm-fly-hard-cases",

@@ -1,8 +1,8 @@
-// WebGLEngine/brain/flyRoam.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/flyRoam-selfcheck.mjs. Registered first: brain/FLY_RAIN_WORLD_WIP.md section 17.
+// WebGLEngine/brain/flyRoam.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/flyRoam-selfcheck.mjs. Registered first: brain/FLY_RAIN_WORLD_WIP.md sections 17 and 18.
 //
 // A TRAINED FLY THAT ROAMS THE RAIN GARDEN. Two circuits that this repo trained on the male fly's own wiring do what they were trained for, their files not edited: the compass (brain/rl/compassFly.mjs, brain/FLY_COMPASS_LEARNS_WIP.md) reads the garden's sky
 // through the fly's own lenses, keeps a heading and steers; the mushroom body (brain/rl/mushroomRecoverFly.mjs, brain/FLY_MUSHROOM_RECOVER_WIP.md) decides at each flower whether to go in, and learns from what it gets. Everything else is plain rules, a stand-in and
-// no fly circuit: where to go next, the home vector's use, the search when it arrives and smells nothing, the leap when it is startled. Real flight is not here.
+// no fly circuit: where to go next, the home vector's use, the search when it arrives and smells nothing, the leap when it is startled, and that the sky does not move its compass while it looks round (`steady`, section 18; the page's fly). Real flight is not here.
 // Units: cm, ticks of 10 ms, radians counterclockwise from above; x ahead of the fly as it first stands, y to its left. Pure: no node import, no DOM, no Math.random.
 "use strict";
 import { NR, GOAL, CLOCK, PREF, KR, wrap, stream as pushes } from "./rl/compassEnv.mjs";
