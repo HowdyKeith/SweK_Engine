@@ -6081,10 +6081,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-held-speed",
-        blocker: "OPEN -- REGISTERED 2026-12-24 (docs/BOMBER-HELD-SPEED.md): the bomber flown by the fruit fly trained to fight, asked for a little more speed than the bomber is told, by a fixed amount and by one adjusted as it flies, beside the PD autopilot, in the page's opening fight and against two jets; seeds 13701-13828; not yet flown",
+        blocker: "DONE -- read 2026-12-24 (docs/BOMBER-HELD-SPEED.md, RESULT): the fruit fly trained to fight can fly the bomber when the speed it is asked for is adjusted as it flies: none of 1024 bombers falls, where 813 of 1024 did, the fights are fair (218 of 512 down against trainers, 257 against two jets) and near the autopilot's (203 and 272). A fixed amount more is not enough: 23 of 1024 fall, every one with an engine shot out. No page change made; whether the page offers that pilot for the bomber again is Keith's call",
         what: "bomber.html stopped offering the fruit fly trained to fight for the bomber because it flies it into the ground. On practice seeds it lets the bomber slow down until it sinks, and holds its height to 3 m when the speed it is asked for is adjusted.",
         how: "Registered: twenty-four arms at 128 seeds, no engine or page change; whether the bomber stays up, whether the fight is fair and near the autopilot's, and whether a lost engine is why a fixed amount fails, by rules written first.",
         why: "The page offers one pilot fewer than it did, for a fault that a small correction may mend.",
+    },
+    {
+        id: "bomber-sharp-pass",
+        blocker: "OPEN -- REGISTERED 2026-12-24 (docs/BOMBER-SHARP-PASS.md): three trainers flown by the fruit fly trained to fight, asked for a sharper turn and a lead of 2 s while they close on the bomber fast, against the page's regular gunners and against the ones it opens with, all four starts; seeds 13901-14028; not yet flown",
+        what: "Head-on against regular gunners the page's fruit fly trainers bring down almost nothing: they are slow to bring their guns onto the bomber. On practice seeds asking for twice the turn on the pass brings down 13 of 32 where today's aim gets none.",
+        how: "Registered: sixteen arms at 128 seeds, no engine or page change; whether it wins head-on, whether both fights stay fair, whether any other start is touched and whether it rams, by rules written first.",
+        why: "It is the one start of the page's trainer fight that is close to out of reach against its standard gunners.",
     },
     {
         id: "bomber-trainer-gunner-survival",

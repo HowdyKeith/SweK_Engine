@@ -83,3 +83,35 @@ These numbers were seen before registering, and the setups below were chosen fro
 **What it will not say.** Whether another starting amount or rate is better is not measured. Other gunners, sights, numbers of fighters and scales are not flown, nor are winds. It does not say how the pilot would fly the bomber if it were trained on it.
 
 **Cost:** 3072 fights of up to 300 s, about five minutes. The tool will be `tools/ship/bomberHeldSpeed.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-held-speed.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-24 (read once, `node tools/ship/bomberHeldSpeed.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. Thirty-eight sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 3072 fights.** Bombers shot down of 128 (survivors in brackets):
+
+| bomber's pilot | fight | beam | behind | head-on | mixed | down of 512 | rammed | fell | furthest off its height | fair? |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **PD** (the page) | OPEN | 54 (74) | 60 (68) | 39 (89) | 50 (78) | **203** | 0 | 0 | 25 m | **yes** |
+| | JETS | 60 (68) | 72 (56) | 65 (63) | 75 (53) | **272** | 0 | 0 | 25 m | **yes** |
+| **FIXED** | OPEN | 66 (62) | 66 (62) | 29 (92) | 57 (71) | **218** | 1 | **6** | on the ground | yes, but it drops bombers |
+| | JETS | 14 (114) | 69 (59) | 60 (51) | 45 (83) | **188** | 0 | **17** | on the ground | yes, but it drops bombers |
+| **HELD** | OPEN | 60 (68) | 62 (66) | 36 (91) | 60 (68) | **218** | 1 | **0** | 3 m | **yes** |
+| | JETS | 46 (82) | 71 (57) | 72 (56) | 68 (60) | **257** | 0 | **0** | 4 m | **yes** |
+
+**THE READINGS:**
+1. **HELD KEEPS THE BOMBER UP:** none of 1024 falls.
+2. **A FAIR FIGHT,** against trainers and against jets. Closest: head-on in OPEN, 36 down where 12 are needed.
+3. **THE AUTOPILOT'S FIGHT, NEAR ENOUGH:** 218 down against 203, and 257 against 272.
+4. **A FIXED AMOUNT IS NOT ENOUGH:** 23 of 1024 fall, all after 131 s.
+5. **IT IS THE LOST ENGINE:** all 23 had lost one.
+
+**What it means (per the meaning written first).**
+- **1 and 2 are shown:** the page can offer the fruit fly trained to fight for the bomber again, with its speed held this way, and say so in the box. No pass is near a limit.
+- **3 is shown as well:** what these rounds found with the PD autopilot at the bomber holds for it too, near enough.
+- **4 and 5 are shown:** the adjusting is needed, and the reason is the one given above.
+- Changing the page is Keith's call.
+
+**Also seen (no reading rests on it):** HELD keeps the bomber closer to its height than the autopilot does once an engine is gone, 4 m at most against 25.
+
+**The expectations were right on all five** (94, 90, 85, 93, 96).
