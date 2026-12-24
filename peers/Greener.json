@@ -10,7 +10,7 @@
   "job": "verify-eba6be6c-tqjbsd"
  },
  "since": "2026-12-24T12:29:22.388Z",
- "seen": "2026-12-24T12:29:22.388Z",
+ "seen": "2026-12-24T12:39:39.878Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
