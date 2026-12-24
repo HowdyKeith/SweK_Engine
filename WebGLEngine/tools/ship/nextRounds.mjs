@@ -6088,7 +6088,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-sharp-pass",
-        blocker: "OPEN -- REGISTERED 2026-12-24 (docs/BOMBER-SHARP-PASS.md): three trainers flown by the fruit fly trained to fight, asked for a sharper turn and a lead of 2 s while they close on the bomber fast, against the page's regular gunners and against the ones it opens with, all four starts; seeds 13901-14028; not yet flown",
+        blocker: "DONE -- read 2026-12-24 (docs/BOMBER-SHARP-PASS.md, RESULT): asked for twice the turn and a lead of 2 s while they close fast, the page's fruit fly trainers bring down 48 of 128 head-on against regular gunners, where today's aim gets 13, and 58 against 37 in the opening fight. Both fights are fair (306 and 218 of 512 down), the beam and the attack from behind are unchanged to the tick, and nothing rams. No page change made; whether the page's trainers fly it is Keith's call",
         what: "Head-on against regular gunners the page's fruit fly trainers bring down almost nothing: they are slow to bring their guns onto the bomber. On practice seeds asking for twice the turn on the pass brings down 13 of 32 where today's aim gets none.",
         how: "Registered: sixteen arms at 128 seeds, no engine or page change; whether it wins head-on, whether both fights stay fair, whether any other start is touched and whether it rams, by rules written first.",
         why: "It is the one start of the page's trainer fight that is close to out of reach against its standard gunners.",

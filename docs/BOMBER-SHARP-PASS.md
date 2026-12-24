@@ -94,3 +94,41 @@ Each with two aims:
 **What it will not say.** Whether another turn or lead is better is not measured. `middle`, `ace` and `perfect` gunners, the other trained hands, other numbers of trainers, other pilots and the jets are not flown. It covers scale 2.
 
 **Cost:** 2048 fights of up to 240 s, about four minutes. The tool will be `tools/ship/bomberSharpPass.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-sharp-pass.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-24 (read once, `node tools/ship/bomberSharpPass.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The tool flies the practice fights exactly (64 of 64 compared). Thirty-nine sabotages went red by name and are in the gate's header; one got through the first time and has a check now. The record was committed unread, then read once.
+
+**Valid: all 2048 fights.** No arm was unflyable and no bomber fell. Bombers shot down of 128 (survivors in brackets):
+
+| gunners | aim | beam | behind | head-on | mixed | down of 512 | rammed | fair? |
+|---|---|---|---|---|---|---|---|---|
+| **REG** | PAGE | 93 (35) | 92 (36) | **13** (114) | 71 (57) | **269** | 1 | yes, by 1 head-on |
+| | SHARP | 93 (35) | 92 (36) | **48** (80) | 73 (55) | **306** | 0 | **yes** |
+| **OPEN** | PAGE | 47 (81) | 61 (67) | **37** (88) | 47 (81) | **192** | 3 | **yes** |
+| | SHARP | 47 (81) | 61 (67) | **58** (70) | 52 (76) | **218** | 0 | **yes** |
+
+The head-on pass, the first 20 s:
+
+| gunners | aim | hits on the bomber, a fight | bombers down by then |
+|---|---|---|---|
+| REG | PAGE | 13 | 2 |
+| | SHARP | 39 | 37 |
+| OPEN | PAGE | 14 | 2 |
+| | SHARP | 39 | 38 |
+
+**THE READINGS:**
+1. **THE SHARP PASS WINS HEAD-ON:** 48 down against 13, 35 more where 16 were asked.
+2. **A FAIR FIGHT AGAINST REGULAR GUNNERS.** Closest: 35 surviving from the beam, where 12 are needed.
+3. **THE OPENING FIGHT STAYS FAIR,** and comes nearer to even: 218 of 512 against 192. Closest: 47 down from the beam.
+4. **IT TOUCHES ONLY HEAD-ON:** none of the 512 pairs from the beam and from behind differ.
+5. **IT DOES NOT RAM:** none rammed head-on against today's 4.
+
+**What it means (per the meaning written first).**
+- **1, 2, 3 and 5 are shown:** the page could put it on the trainers whenever the fruit fly trained to fight flies them. No pass is near a limit.
+- **4 is shown:** the beam and the attack from behind stay as they are, to the tick.
+- Changing the page is Keith's call.
+
+**Today's page, on the same seeds,** is fair against `regular` gunners by one bomber: 13 down head-on where 12 are asked. With the four rounds before that is 33 of 352, 9.4 %, the rule's limit exactly. None of 32 on the practice seeds was bad luck.
+
+**The expectations were right on all five** (93, 92, 95, 97, 92).
