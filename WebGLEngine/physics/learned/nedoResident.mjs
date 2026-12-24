@@ -604,7 +604,7 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
         // card, from where the step before it ended.
         const oneBuffer = !!(opts.chain && opts.chain.oneBuffer);
         if (oneBuffer && !(opts.chain && opts.chain.together)) throw new Error("nedoResident: chain.oneBuffer needs chain.together (one submission a batch)");
-        if (oneBuffer && !direct) throw new Error("nedoResident: chain.oneBuffer needs the direct dispatch (one pass a step)");
+        // (no guard here for the direct dispatch: chain itself refuses the indirect one, "chain needs a sheet on the direct dispatch", so a oneBuffer guard for it could never fire -- H192's gate row 3c pins that.)
         // H192: a whole batch's commands are one buffer, so its key is the batch's, not a step's. stampAt is in it because a stamped run's query indices move with it.
         const oneKey = (from, K, total, rounds, forced, again) => [buffersMade, from, K, total, rounds, forced, again, stampAt].join();
         const keyOf = (total, rounds, forced, again, stamp, slot = 0, chained = false) => [buffersMade, total, rounds, forced, again, stamp, slot, chained].join();

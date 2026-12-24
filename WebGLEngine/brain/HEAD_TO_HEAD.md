@@ -9178,7 +9178,9 @@ All five checks held, and the third is the one that matters: **EACH and TOGETHER
 3. **EACH, TOGETHER and ONEBUF end every step where ONE does, bit for bit** (positions and velocity), and the last start the card formed for itself is the host's word for word.
 4. Pairs in at least 10 steps of DRAPE 10 and FOLD 5, and none of HANG or TWIST.
 5. The commands written ahead were used in at least 95% of every arm's steps.
-6. **The arms differ in the thing being measured:** ONEBUF recorded one command buffer a batch and TOGETHER five (`stats.buffers`, new in this round), so 60 against 300 over 300 steps.
+6. **The arms differ in the thing being measured:** ONEBUF recorded **at most a quarter** of TOGETHER's command buffers, and both recorded some (`stats.buffers`, new in this round).
+
+**AMENDED 2026-12-24, BEFORE THE RUN AND WITH NO DATA IN HAND.** Check 6 first read "ONEBUF recorded one command buffer a batch and TOGETHER five, so 60 against 300 over 300 steps", and those counts are wrong: a rehearsal on this box's emulated card (which measures no time, by H103's rule) recorded **3 and 15 over ten steps**, because the commands written ahead are recorded too -- one more a batch for ONEBUF, five more for TOGETHER -- and the first batch has none written ahead. The exact numbers over 300 steps would be 61 and 305 with no retake, and a retake adds more. The check is now the ratio, which is what it was for: a quarter or less. No arm, bar, part or expectation moved.
 7. The empty-buffer reading is finite and above zero.
 
 **THE VERDICT, in four parts.**

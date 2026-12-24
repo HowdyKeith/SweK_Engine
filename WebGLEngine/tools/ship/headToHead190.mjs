@@ -58,7 +58,7 @@ export async function runCell(c, resident, { steps = STEPS, stampable = true, no
         const gpu = stampable ? (await r.sim.readStamps()).map((v) => v / 1e6) : [], st = r.sim.stats, per = r.stamps.map(([a, z]) => gpu.slice(a, z).reduce((q, v) => q + v, 0));
         arms[r.id] = { steps: r.ms.length * BATCH - (steps % BATCH ? BATCH - (steps % BATCH) : 0), ms: median(r.ms), batch: median(r.ms) * BATCH, gpu: gpu.length ? median(gpu) : null, stamps: gpu.length, busy: gpu.length ? median(per.map((v, i) => v / (r.ms[i] * BATCH))) : null,
                        host: Object.fromEntries(HOST.map((h) => [h, median(r.host.map((x) => x[h]))])), ...(ARMS[r.id] ? { off: r.off, start: r.start } : { pairSteps: r.pairSteps, mostPairs: r.most }),
-                       pairs: st.pairs, searches: st.searches, retakes: st.retakes, ahead: st.ahead, submissions: st.submissions, finite: r.finite, pins: r.pins };
+                       pairs: st.pairs, searches: st.searches, retakes: st.retakes, ahead: st.ahead, submissions: st.submissions, buffers: st.buffers, finite: r.finite, pins: r.pins };
         r.sim.destroy();
     }
     return { steps, arms };

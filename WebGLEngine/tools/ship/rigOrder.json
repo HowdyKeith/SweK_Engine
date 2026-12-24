@@ -331,6 +331,16 @@
    "note": "H190: cloth steps sent without waiting, against one at a time, on four sheets. Close other GPU programs. About 5 minutes."
   },
   {
+   "round": "192",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "whether a batch of cloth steps costs less host time as ONE command buffer than as five, and what a command buffer that does nothing costs at all",
+   "note": "H192: four ways of sending five cloth steps, on seven cells, and the cost of an empty command buffer. Close other GPU programs. About 25 minutes."
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,
