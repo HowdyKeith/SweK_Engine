@@ -376,8 +376,13 @@ export const KEY_DRIFT_V4460 = Object.freeze({
             field: "files", bodiesTouched: 1,
             cause: "male-cns gained three data files (lc4-direction-circuit.json, ear-circuit.json, jo-outputs.json) and its PROVENANCE.md grew, 33,582 to 39,267 bytes, cargo at max(1, round(bytes / 4096)) each; its `bytes` moved too and reaches nothing, as recorded",
             control: "with the three files out AND PROVENANCE.md at its old size the key is 1298f5e5 again; the files out alone gives bd90d2f4, the old PROVENANCE.md alone 669cde02, and the body's `bytes` put back changes nothing (f252c01d)" }),
+        // 2026-12-24 -- vendor/three gained the one file its own passes import (jsm/postprocessing/Pass.js), which pipboy-models.html could not start without.
+        Object.freeze({ version: "2026-12-24, three's Pass.js", commit: "fa3fe589f", hash: "f2c5d127", file: "orrery.json",
+            field: "files", bodiesTouched: 1,
+            cause: "three gained jsm/postprocessing/Pass.js (4,218 bytes, cargo 1); its PROVENANCE.txt grew, 15,888 to 16,371 bytes, which is cargo 4 before and after, and its `bytes` moved and reaches nothing, as recorded",
+            control: "ONLY Pass.js out of today's bake gives f252c01d, v4952's key; PROVENANCE.txt at its old size alone, and `bytes` put back alone, each leave f2c5d127; the other 39 bodies are identical on both sides" }),
     ]),
-    current: "f252c01d",
+    current: "f2c5d127",
     // *** MEASURED AND NEGATIVE, AND IT CORRECTS MY OWN FIRST WRITING OF THE ENTRY ABOVE. *** The re-bake's
     // diff moved TWO fields on 16 bodies each, `arrived` and `sha`, and I wrote "arrived + sha" into this
     // record straight off that diff -- the exact mistake bytesDoNotReachTheEconomy exists to record, made
