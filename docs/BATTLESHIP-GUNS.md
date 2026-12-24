@@ -69,3 +69,41 @@ each flown twice, with the lead **AS** it is and carried on (**FULL**).
 **What it will not say.** Why this pilot spins is not measured, nor whether it could be mended. The trained gunners' hands, two ships, escorts, rocks and the cannon's part are not flown apart. The ship-against-ship page is not flown: a ship is slower than a fighter.
 
 **Cost:** 4096 fights of up to 120 s, about thirteen minutes. The tool will be `tools/ship/battleshipGuns.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/battleship-guns.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-23 (read once, `node tools/ship/battleshipGuns.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. Thirty-two sabotages went red by name and are in the gate's header; five of them got through the first time, and each has a check now. The record was committed unread, then read once.
+
+**Valid: all 4096 fights.** With the lead as it is, of 256 fights each:
+
+| attackers' pilot | gunners | the ship wins | the attackers win | neither, at 120 s | attackers out of control, of 2048 | ship's hit points left, median |
+|---|---|---|---|---|---|---|
+| **PD** (the page) | `regular` (the page) | 255 | 0 | 1 | 0 | 1338 |
+| | `green` | 0 | 0 | **256** | 0 | 1320 |
+| **SHIPPED** | `regular` | 189 | 65 | 2 | 0 | 150 |
+| | `green` | 0 | 172 | 84 | 0 | 0 |
+| **LEAGUE** | `regular` | 254 | 0 | 2 | 0 | 1104 |
+| | `green` | 0 | 0 | **256** | 0 | 960 |
+| **CLOSE** | `regular` | 17 | 0 | **239** | **2048** | 1500 |
+| | `green` | 0 | 0 | **256** | **2048** | 1500 |
+
+**THE READINGS:**
+1. **NOT SHOWN:** 4 of the 2048 pairs of fights differ, one for each pilot, where none was asked. All four are seed 12918, `green` gunners, the attack from behind, and in all four the only difference in the whole tally is one round fired. The winner, the attackers shot down, the ship's hit points and the length are the same.
+2. **THE BATTLESHIP'S TARGETS ARE SLOW:** the fastest moved at 57.1 units a second, where 125 were allowed.
+3. **THE CLOSE-QUARTERS PILOT LOSES CONTROL:** 4096 of its 4096 attackers.
+4. **NOBODY ELSE DOES:** none of the other three's 12288.
+5. **ITS FIGHTS DO NOT END:** 239 of its 256 have no winner, against 1 of the autopilot's.
+
+**Why reading 1 failed (looked into after the read, on seed 12918 and practice seeds 21-36).** The lead does give up there, although no target is fast. A gunner behind these sights works out a target's speed from where it has seen it, and its first answer comes from very few looks. In seed 12918 the first twelve such answers were 266 to 619 units a second, for fighters moving at 1.3. For that moment the calculation gives up. In the 20 s looked at it happens only in the first: in all 64 practice fights with `green` gunners, about 12 times a fight, and in 17 of 64 with `regular`. The attackers are still far out and hardly any gun is aimed yet, so it changes next to nothing.
+
+**What it means (per the meaning written first).**
+- **1 is not shown, 2 is:** what differs is one round in one fight of 512. The battleship's gunners are not silenced as the bomber's were, and carrying the lead on is not worth a change there. "Never gives up", as the practice table read, was too strong: it was only that no result had changed.
+- **3 and 5 are shown:** `space-battleship.html` offers a pilot whose fighters leave the simulation, and a fight against them does not end. The page could stop offering it, as `bomber.html` stopped offering the pilot that crashes the bomber, or say so. The mix gives it one fighter in four.
+- **4 is shown:** the other three can stay.
+- Changing the page is Keith's call.
+
+**Also seen (no reading rests on it):**
+- **The box for the gunners' skill decides these fights, not the fighters.** `regular` gunners beat the autopilot's and the league-trained fighters in 509 of 512. `green` gunners never win one, and against those two never lose one either. Only SHIPPED makes a fight of it: 65 of 256 against `regular`, 172 against `green`.
+- `brain/battleshipFight-selfcheck.mjs` gave this pilot's training as the reason it does the ship no damage. Its fighters are out of control before they are in range. The wording there now says so; what it checks has not changed.
+
+**The expectations were right on four of five.** Reading 1 failed at 97.
