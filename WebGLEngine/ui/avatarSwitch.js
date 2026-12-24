@@ -33,6 +33,7 @@
 
 import { describeWebGPU } from "./webgpuProbe.mjs";
 import { cleanSignal } from "./aiFeeling.mjs";
+import { cleanSee } from "./avatarSees.mjs";
 import { ROBOT_MOVES, moveOf } from "./avatarFeelings.mjs";
 
 export const MODES = [
@@ -327,6 +328,8 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
         // and how far open the mouth is (ui/mouthLevel.mjs): one number, held to 0..1. The SVG robot's mouth is open or shut.
         window.addEventListener("swek:mouth", (e) => { const v = e && e.detail && e.detail.level; if (!Number.isFinite(v)) return; const level = Math.max(0, Math.min(1, v)); relay({ type: "swek:mouth", level });
             if (svgBot && svgBot.mouthPulse && level > 0.3) svgBot.mouthPulse(70); });
+        // 2026-12-24 -- and where the person in front of the webcam is (ui/avatarSees.mjs): two numbers and whether anyone is there, never a picture.
+        window.addEventListener("swek:see", (e) => { const s = cleanSee(e && e.detail); if (!s) return; relay({ type: "swek:see", ...s }); if (svgBot && svgBot.lookAt) svgBot.lookAt(s.here ? s.x : 0, s.here ? s.y : 0); });
         // 2026-12-23 -- what the AI is doing and the feeling it named for its reply (ui/aiFeeling.mjs). The same rule as the
         // moves: words from two closed lists, never the reply's text. A surface that does not know the type ignores it.
         window.addEventListener("swek:ai", (e) => { const s = cleanSignal(e && e.detail); if (s) relay({ type: "swek:ai", activity: s.activity, feeling: s.feeling, move: s.move });

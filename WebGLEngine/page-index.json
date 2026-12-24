@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 542,
+ "count": 544,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -217,6 +217,13 @@
    "f": "avatar-touch.html",
    "t": "SweK &middot; High Five an Avatar",
    "d": "Hold your palm or your fist up to a webcam and a rigged figure holds out its own. Push forward to touch, take it away to leave it hanging, or wave and it waves back.",
+   "g": "avatars",
+   "p": 0
+  },
+  {
+   "f": "avatar-town.html",
+   "t": "SweK &middot; Avatar Town",
+   "d": "Walk about a small town as your own avatar. Ada and Bo live by the fountain: go up to them and talk, and the AI you pick answers for them.",
    "g": "avatars",
    "p": 0
   },
@@ -2045,6 +2052,13 @@
    "t": "Maigret — username OSINT",
    "d": "Search a username across hundreds of sites with Maigret. Runs on the PC bridge (pip install maigret).",
    "g": "",
+   "p": 0
+  },
+  {
+   "f": "make-avatar.html",
+   "t": "SweK &middot; Make My Avatar",
+   "d": "One page from a model to an avatar of your own: a skeleton and a mouth if it has none, a new look, a name, a character and a voice, then use it.",
+   "g": "avatars",
    "p": 0
   },
   {

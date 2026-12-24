@@ -50,7 +50,7 @@ export function openModel(bytes) {
 }
 
 /** Every pixel centre of a w x h picture inside a triangle, with its three shares. Points are in pixels. */
-function fill(ax, ay, bx, by, cx, cy, w, h, each) {
+export function fill(ax, ay, bx, by, cx, cy, w, h, each) {
     const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (Math.abs(d) < 1e-9) return; const x0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)), x1 = Math.min(w - 1, Math.floor(Math.max(ax, bx, cx) - 0.5)), y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)), y1 = Math.min(h - 1, Math.floor(Math.max(ay, by, cy) - 0.5));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const px = x + 0.5 - cx, py = y + 0.5 - cy, u = ((by - cy) * px + (cx - bx) * py) / d, v = ((cy - ay) * px + (ax - cx) * py) / d; if (u >= -1e-7 && v >= -1e-7 && u + v <= 1 + 1e-7) each(y * w + x, u, v, 1 - u - v); }
 }
@@ -131,7 +131,7 @@ export function paintFrom(m, lay, sheet, painted) {
 }
 
 /** The model's file with the new layout and its picture (an encoded PNG or JPEG). */
-export function writeModel(m, lay, png, mime = "image/png") {
+export function writeModel(m, lay, png, mime = "image/png", { metal = 0, rough = 0.9 } = {}) {
     const old = m.src.json, json = JSON.parse(JSON.stringify(old)), chunks = []; let at = 0; json.bufferViews = []; json.accessors = [];
     const put = (b, extra = {}) => { const pad = (4 - (at % 4)) % 4; if (pad) { chunks.push(new Uint8Array(pad)); at += pad; } chunks.push(b); json.bufferViews.push({ buffer: 0, byteOffset: at, byteLength: b.length, ...extra }); at += b.length; return json.bufferViews.length - 1; };
     const width = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 }, parts = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT2: 4, MAT3: 9, MAT4: 16 }, kept = new Map();
@@ -140,7 +140,7 @@ export function writeModel(m, lay, png, mime = "image/png") {
         const c = { ...a, count: n, bufferView: put(out, step !== w ? { byteStride: step } : {}) }; delete c.byteOffset; json.accessors.push(c); if (!pick) kept.set(i, json.accessors.length - 1); return json.accessors.length - 1; };
     const make = (arr, type, componentType) => { json.accessors.push({ bufferView: put(new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength)), componentType, count: arr.length / parts[type], type }); return json.accessors.length - 1; };
     const mine = new Map(m.parts.map((p) => [p.mesh + ":" + p.prim, p])), mats = json.materials || (json.materials = []); let rest = false;
-    const paint = (double) => { const have = mats.findIndex((x) => x.name === "painted" + (double ? " both sides" : "")); if (have >= 0 && have >= (old.materials || []).length) return have; mats.push({ name: "painted" + (double ? " both sides" : ""), ...(double ? { doubleSided: true } : {}), pbrMetallicRoughness: { baseColorTexture: { index: -1 }, metallicFactor: 0, roughnessFactor: 0.9 } }); return mats.length - 1; };
+    const paint = (double) => { const have = mats.findIndex((x) => x.name === "painted" + (double ? " both sides" : "")); if (have >= 0 && have >= (old.materials || []).length) return have; mats.push({ name: "painted" + (double ? " both sides" : ""), ...(double ? { doubleSided: true } : {}), pbrMetallicRoughness: { baseColorTexture: { index: -1 }, metallicFactor: metal, roughnessFactor: rough } }); return mats.length - 1; };
     old.meshes.forEach((mesh, mi) => mesh.primitives.forEach((p, pi) => {
         const q = json.meshes[mi].primitives[pi], part = mine.get(mi + ":" + pi);
         if (!part) { for (const k in p.attributes) q.attributes[k] = carry(p.attributes[k]); if (p.indices !== undefined) q.indices = carry(p.indices); if (p.targets) q.targets = p.targets.map((t) => Object.fromEntries(Object.entries(t).map(([k, i]) => [k, carry(i)]))); if (/"index"/.test(JSON.stringify(mats[p.material] || {}))) rest = true; return; }

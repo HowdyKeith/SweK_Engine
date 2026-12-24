@@ -667,7 +667,7 @@ export const SECTIONS = [
               // 2026-12-22 -- finger-layer.html: a rigged character playing a body clip while a hand motion takes over its fingers (vendor/emotes and vendor/handcraft, MIT).
               "finger-layer.html",
               // 2026-12-23 -- the avatar line's own pages, out of Recent New Pages, which was full: Visi, two avatars talking, rigging, a high five by webcam, painting.
-              "visi-avatar.html", "rig-avatar.html", "avatar-duet.html", "paint-model.html", "avatar-touch.html",
+              "visi-avatar.html", "rig-avatar.html", "avatar-duet.html", "paint-model.html", "avatar-touch.html", "make-avatar.html", "avatar-town.html",
               // 2026-12-23 -- fingerspell.html: the same character spelling words in the American manual alphabet.
               "fingerspell.html"] },
 

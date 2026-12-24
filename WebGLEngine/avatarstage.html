@@ -258,6 +258,7 @@
     };
     _showFeeling = () => { if (now) show(now, false); };   // a model that finishes loading mid-feeling
     attachAiSignals({ feeling: (f) => show(f, true), move: (m) => { if (m) show(now, true, m); }, mouth: (v) => { if (stageHandle && stageHandle.setTalkLevel) stageHandle.setTalkLevel(v); }, talking: (on) => { if (stageHandle && stageHandle.setTalking) stageHandle.setTalking(on); } });
+    import("/ui/avatarSees.mjs").then(({ attachSee }) => attachSee((x, y) => { if (stageHandle && stageHandle.setLook) stageHandle.setLook(x, y); })).catch(() => {});   // 2026-12-24
   }).catch((e) => console.warn("[avatarstage] the AI's feelings are unavailable:", e && e.message));
   // gentle autonomous drift when no live values are arriving (standalone)
   setInterval(() => { if (_haveLive) return; const j = () => (Math.random() - 0.5) * 5;

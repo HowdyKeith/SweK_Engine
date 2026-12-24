@@ -88,6 +88,8 @@ if (view) {
         else if (e.data.type === "swek:ai") { const sig = cleanSignal(e.data); if (sig) drive.ai(sig, performance.now()); }
     });
     setInterval(() => drive.tick(performance.now()), 100);
+    // 2026-12-24 -- a person in front of the webcam (ui/avatarSees.mjs) is looked at the way a pointer is: the face follows one already
+    import("/ui/avatarSees.mjs").then(({ attachSee }) => attachSee((x, y, here) => { if (here) window.dispatchEvent(new PointerEvent("pointermove", { clientX: innerWidth * (0.5 + 0.5 * x), clientY: innerHeight * (0.5 - 0.5 * y), pointerType: "mouse" })); else document.documentElement.dispatchEvent(new PointerEvent("pointerleave")); })).catch(() => {});
 
     const show = () => {
         const s = visi.state;

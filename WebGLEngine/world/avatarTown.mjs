@@ -1,0 +1,46 @@
+// WebGLEngine/world/avatarTown.mjs -- 2026-12-24
+//
+// A SMALL TOWN TO WALK ABOUT IN AS YOUR OWN AVATAR (avatar-town.html). This file is the town without a picture: what stands on each tile, where a walker can go, who is near
+// enough to talk to, and what a walk clip should be called. The pieces are Kenney's city kit (vendor/kenney-city, CC0), which the racing city uses; one tile is TILE metres.
+// Gate: tools/ship/avatarTown-selfcheck.mjs.
+"use strict";
+
+export const TILE = 8, REACH = 3.2, WALK = 1.9, RUN = 5, BODY = 0.35;   // metres, and metres a second
+// a b c d buildings, g garage, t T trees, . grass, p pavement, F fountain, and the roads: | - straight, + crossing, L a lit straight road going up and down, = one going across
+export const MAP = Object.freeze([
+    "TbcdTatbT",
+    "a|.t|.tLc",
+    "d+-=+--+b",
+    "tL.p|ppLT",
+    "b|ppFpp|d",
+    "gLpp.pp|a",
+    "c+--+=-+t",
+    "T|t.L.a|c",
+    "Tdb.|cbTT",
+]);
+const PIECE = { a: "building-small-a", b: "building-small-b", c: "building-small-c", d: "building-small-d", g: "building-garage", t: "grass-trees", T: "grass-trees-tall", ".": "grass", p: "pavement", F: "pavement-fountain", "|": "road-straight", "-": "road-straight", "=": "road-straight-lightposts", L: "road-straight-lightposts", "+": "road-intersection" };
+const SIZE = MAP.length, HALF = SIZE / 2, SOLID = { a: 0.46, b: 0.46, c: 0.46, d: 0.46, g: 0.46, F: 0.26 };   // half widths, in tiles
+
+export const tileAt = (x, z) => { const i = Math.floor(x / TILE + HALF), j = Math.floor(z / TILE + HALF); return i < 0 || j < 0 || i >= SIZE || j >= SIZE ? null : MAP[j][i]; };
+/** Every piece to place: { name, x, z, turn } in metres and radians. */
+export function pieces() {
+    const out = []; for (let j = 0; j < SIZE; j++) for (let i = 0; i < SIZE; i++) {
+        const c = MAP[j][i], up = c === "|" || c === "L", road = (I, J) => J >= 0 && J < SIZE && I >= 0 && I < SIZE && "|-=L+".includes(MAP[J][I]); let turn = up ? 0 : c === "-" || c === "=" ? Math.PI / 2 : 0;
+        if ("abcdg".includes(c)) turn = road(i, j + 1) ? 0 : road(i + 1, j) ? Math.PI / 2 : road(i, j - 1) ? Math.PI : road(i - 1, j) ? -Math.PI / 2 : 0;   // the door toward a road
+        out.push({ name: PIECE[c], tile: c, x: (i + 0.5 - HALF) * TILE, z: (j + 0.5 - HALF) * TILE, turn });
+    } return out;
+}
+const WALLS = pieces().filter((p) => SOLID[p.tile]).map((p) => ({ x: p.x, z: p.z, h: SOLID[p.tile] * TILE })), EDGE = HALF * TILE - 0.6;
+export const blocked = (x, z, r = BODY) => Math.abs(x) > EDGE || Math.abs(z) > EDGE || WALLS.some((w) => Math.abs(x - w.x) < w.h + r && Math.abs(z - w.z) < w.h + r);
+/** One step for a walker at p, sliding along what it meets. others are { x, z } it cannot walk through. Returns the new place; never one that is blocked. */
+export function move(p, dx, dz, others = []) {
+    const far = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(far / 0.2)); let { x, z } = p; const clash = (X, Z) => others.some((o) => { const d = Math.hypot(X - o.x, Z - o.z); return d < 2 * BODY + 0.1 && d < Math.hypot(x - o.x, z - o.z); });
+    for (let i = 0; i < n; i++) { const X = x + dx / n, Z = z + dz / n; if (!blocked(X, z) && !clash(X, z)) x = X; if (!blocked(x, Z) && !clash(x, Z)) z = Z; } return { x, z };
+}
+/** Who is within reach, nearest first, or null. */
+export const near = (p, folk, reach = REACH) => folk.map((f) => ({ f, d: Math.hypot(p.x - f.x, p.z - f.z) })).filter((o) => o.d <= reach).sort((a, b) => a.d - b.d).map((o) => o.f)[0] || null;
+/** The clips a body has for standing, walking and running, by name, or null for one it lacks. */
+export function gaits(names) { const by = (...rs) => { for (const r of rs) { const n = names.find((x) => r.test(x)); if (n) return n; } return null; }; const walk = by(/^walk(ing)?$/i, /walk(?!jump)/i), run = by(/^run(ning)?$/i, /run|jog|sprint/i); return { stand: by(/^idle$/i, /idle/i, /^standing$/i), walk: walk || run, run: run || walk }; }
+/** From one heading to another the short way round, no faster than `most` radians. */
+export const steer = (from, to, most) => { const d = Math.atan2(Math.sin(to - from), Math.cos(to - from)); return from + Math.max(-most, Math.min(most, d)); };
+export const HOMES = Object.freeze([{ x: 5.2, z: 6.2 }, { x: -6.6, z: 4.6 }]), START = Object.freeze({ x: 0, z: 14 });

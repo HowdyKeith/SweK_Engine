@@ -31,6 +31,7 @@
   <select id="by" aria-label="What paints it"></select><select id="model" aria-label="Checkpoint" hidden></select>
   <label id="guideBox" hidden title="A depth ControlNet holds the shape. It must be made for the same kind of checkpoint">shape held by <select id="guide"><option value="">nothing</option></select></label>
   <label id="farBox" title="Low keeps close to how it looks now. High leaves it further behind, and the sides may stop matching the shape">change <input id="far" type="range" min="0.3" max="0.95" step="0.05" value="0.65" /></label>
+  <label id="sizeBox" hidden>pattern <input id="grain" type="range" min="0.4" max="2.5" step="0.1" value="1" aria-label="How large the pattern is" /></label><label id="overBox" hidden title="Works the pattern into the colours it has now"><input id="over" type="checkbox" /> keep its colours</label>
   <button id="go" disabled>Paint</button><button id="stop" hidden>Stop</button>
   <button id="saveSheet" disabled title="Paint over it in any program, keeping each figure where it is, then load it back">Save the four sides</button><label id="ownBox">or load them painted <input id="own" type="file" accept="image/*" disabled aria-label="Painted sides" style="max-width:200px" /></label>
   <button id="down" disabled>Download</button><button id="save" disabled title="Puts it in GPU_Assets and makes it your starred avatar on server.html">Use as my avatar</button>
@@ -43,6 +44,8 @@ import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "/vendor/three/jsm/controls/OrbitControls.js";
 import { openModel, layOut, drawSheet, paintFrom, writeModel } from "/rig/paintGlb.mjs";
 import { findPainters, repaint } from "/ai/sheetPainter.mjs";
+import { MATERIALS, paintSolid } from "/rig/solidMaterials.mjs";
+import { pictures, blobOf, canvasOf, pngOf } from "/rig/paintDom.mjs";
 import "/ui/kpopFavorites.js";
 import { addFavorite, promote, readSlots, writeSlots } from "/ui/avatarFavorites.js";
 
@@ -56,10 +59,6 @@ async function show(bytes) {
     const g = await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), ""); clear(); shown = new THREE.Group(); shown.add(g.scene); g.scene.traverse((o) => { o.frustumCulled = false; }); const k = 1.7 / model.size, mid = model.lo.map((v, a) => (v + model.hi[a]) / 2); g.scene.position.set(-mid[0], -model.lo[1], -mid[2]); shown.scale.setScalar(k);
     shown.rotation.y = { "+z": 0, "-z": Math.PI, "+x": -Math.PI / 2, "-x": Math.PI / 2 }[$("facing").value]; scene.add(shown); if (g.animations.length) { mixer = new THREE.AnimationMixer(g.scene); mixer.clipAction(g.animations.find((c) => /idle/i.test(c.name)) || g.animations[0]).play(); }
 }
-/** The file's own pictures, as pixels: they are what gets painted over. */
-async function pictures(m) {
-    const out = new Map(), { json, bin } = m.src; for (const [i, im] of (json.images || []).entries()) { try { if (im.bufferView === undefined) continue; const v = json.bufferViews[im.bufferView], b = await createImageBitmap(new Blob([bin.slice(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)], { type: im.mimeType })), c = new OffscreenCanvas(b.width, b.height), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(b, 0, 0); out.set(i, g.getImageData(0, 0, b.width, b.height)); } catch (e) {} } return out;
-}
 function draw() {
     sheet = drawSheet(model, { facing: $("facing").value, image: (i) => images.get(i) || null }); $("before").getContext("2d").putImageData(new ImageData(sheet.rgb, sheet.width, sheet.height), 0, 0); $("afterBox").hidden = true; ready();
 }
@@ -68,7 +67,6 @@ async function take(buf, n) {
     const mine = ++turn; if (stop) stop.abort(); made = sheet = null; ready(); data.paint = "busy"; say("Reading " + n + "…"); await breathe(); const m = openModel(new Uint8Array(buf)), refuse = (why) => { data.paint = "refused"; clear(); model = null; say(n + " cannot be painted: " + why + ".", true); }; if (!m.ok) return refuse(m.why); const l = layOut(m, 2048); if (!l.ok) return refuse(l.why);
     const pics = await pictures(m); if (mine !== turn) return; model = m; lay = l; images = pics; name = n; try { await show(new Uint8Array(buf)); } catch (e) { return refuse((e && e.message) || String(e)); } draw(); data.paint = "ready"; say(n + " is ready. " + hint());
 }
-const blobOf = (c, type = "image/png", q) => new Promise((yes, no) => c.toBlob((b) => (b ? yes(b) : no(new Error("the picture could not be encoded"))), type, q)), canvasOf = (px, w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").putImageData(new ImageData(px, w, h), 0, 0); return c; };
 /** Puts a repainted sheet on the model. */
 async function wear(picture, how) {
     const b = await createImageBitmap(picture), g = $("after").getContext("2d", { willReadFrequently: true }); g.clearRect(0, 0, 1024, 1024); g.drawImage(b, 0, 0, sheet.width, sheet.height); $("afterBox").hidden = false; say("Putting it on the model…"); await breathe();
@@ -79,9 +77,12 @@ async function working(fn) { if (!sheet || stop) return; const mine = stop = new
 
 /** Paint that needs no generator: bands of colour round the model, to see where everything lands. */
 function bands() { const px = new Uint8ClampedArray(sheet.rgb), C = [[222, 84, 72], [244, 180, 60], [84, 176, 120], [66, 130, 214], [150, 96, 200]]; for (let i = 0; i < sheet.z.length; i++) { if (sheet.z[i] === -Infinity) continue; const y = Math.floor(i / sheet.width) % sheet.cell, c = C[Math.floor(y / 34) % C.length], l = 0.55 + (0.45 * (px[4 * i] + px[4 * i + 1] + px[4 * i + 2])) / 765; for (let a = 0; a < 3; a++) px[4 * i + a] = c[a] * l; } return canvasOf(px, sheet.width, sheet.height); }
-const now = () => painters.find((p) => p.id === $("by").value);
+const made_ = (v) => (v.startsWith("solid:") && MATERIALS[v.slice(6)] ? v.slice(6) : null), now = () => painters.find((p) => p.id === $("by").value);
 $("go").onclick = () => working(async (signal) => {
     if ($("by").value === "bands") return wear(await blobOf(bands()), "Painted in bands.");
+    if (made_($("by").value)) {   // 2026-12-24 -- a material that runs through the model: rig/solidMaterials.mjs. Nothing is asked of anyone, and no side is missed.
+        const id = made_($("by").value), label = MATERIALS[id].label; say("Working " + label.toLowerCase() + " through it…"); await breathe(); const over = $("over").checked ? paintFrom(model, lay, sheet, sheet.rgb).rgba : null, p = paintSolid(model, lay, id, { scale: +$("grain").value, facing: $("facing").value, over });
+        const bytes = writeModel(model, lay, await pngOf(p.rgba, p.size, p.size), "image/png", MATERIALS[id]); if (signal.aborted) throw new DOMException("stopped", "AbortError"); await show(bytes); made = bytes; $("afterBox").hidden = true; data.paint = "painted"; data.seen = "1.00"; return say(label + (over ? ", worked into its own colours." : ", all the way round.")); }
     const words = $("words").value.trim(); if (!words) throw new Error("say how it should look first"); const t0 = Date.now(), who = now(), label = who.label; say("Asking " + label + ". This can take a few minutes…");
     const guide = $("guide").value || null, picture = await repaint(who, { picture: await blobOf(canvasOf(sheet.rgb, sheet.width, sheet.height)), depth: guide ? await blobOf(canvasOf(sheet.depth, sheet.width, sheet.height)) : null, words, strength: +$("far").value, model: $("model").value || null, guide, size: sheet.width, signal, onNote: (s) => say(label + " is painting: " + s + " s…") });
     if (signal.aborted) throw new DOMException("stopped", "AbortError"); await wear(picture, "Painted by " + label + " in " + Math.round((Date.now() - t0) / 1000) + " s.");
@@ -97,9 +98,9 @@ $("save").onclick = async () => {
     try { const res = await fetch("/avatar/import-glb?name=" + encodeURIComponent(out), { method: "POST", body: made }); if (!res.ok) throw new Error("the bridge answered HTTP " + res.status); const r = await res.json(); if (!r.ok) throw new Error(r.error || "the bridge refused it"); const url = r.url || "/GPU_Assets/" + out; addFavorite(url, name.replace(/\.glb$/i, "") + " painted"); writeSlots(localStorage, promote(readSlots(localStorage), url)); data.saved = url; say("Saved. It is the starred choice in the avatar panel the next time server.html loads."); }
     catch (e) { say("It was not saved: " + ((e && e.message) || e), true); } ready();
 };
-let why = []; const hint = () => (painters.length ? "Say how it should look and press Paint." : "No image generator is running (" + why.join("; ") + "). You can save the four sides, paint them in any program and load them back, or try the bands.");
-const picked = () => { const p = now(); $("model").hidden = !p || !p.models.length; $("model").replaceChildren(...(p ? p.models : []).map((m) => new Option(m, m))); $("guideBox").hidden = !p || !p.guides.length; $("guide").replaceChildren(new Option("nothing", ""), ...(p ? p.guides : []).map((m) => new Option(m, m))); $("words").disabled = $("by").value === "bands"; $("farBox").hidden = !p; ready(); }; $("by").onchange = picked;
-findPainters().then((f) => { painters = f.painters; why = f.why; }).catch(() => { why = ["the bridge does not answer"]; }).then(() => { for (const p of painters) $("by").add(new Option(p.label, p.id)); $("by").add(new Option("Coloured bands (no AI)", "bands")); picked(); data.painters = painters.map((p) => p.id).join(","); if (!sheet) say("Choose a .glb, or drop one here. " + hint()); });
+let why = []; const hint = () => (painters.length ? "Say how it should look and press Paint." : "No image generator is running (" + why.join("; ") + "). You can save the four sides, paint them in any program and load them back, or pick one of the ready-made materials.");
+const picked = () => { const p = now(); $("model").hidden = !p || !p.models.length; $("model").replaceChildren(...(p ? p.models : []).map((m) => new Option(m, m))); $("guideBox").hidden = !p || !p.guides.length; $("guide").replaceChildren(new Option("nothing", ""), ...(p ? p.guides : []).map((m) => new Option(m, m))); $("words").disabled = !p; $("sizeBox").hidden = $("overBox").hidden = !made_($("by").value); $("farBox").hidden = !p; ready(); }; $("by").onchange = picked;
+findPainters().then((f) => { painters = f.painters; why = f.why; }).catch(() => { why = ["the bridge does not answer"]; }).then(() => { for (const p of painters) $("by").add(new Option(p.label, p.id)); const ready_ = document.createElement("optgroup"); ready_.label = "Ready-made, no AI"; for (const [id, x] of Object.entries(MATERIALS)) ready_.append(new Option(x.label, "solid:" + id)); $("by").add(new Option("Coloured bands (no AI)", "bands")); $("by").add(ready_); if (!painters.length) $("by").value = "solid:oak"; picked(); data.painters = painters.map((p) => p.id).join(","); if (!sheet) say("Choose a .glb, or drop one here. " + hint()); });
 let last = 0, framed = 0;
 (function frame(ms) {
     requestAnimationFrame(frame); const dt = Math.min(0.05, (ms - last) / 1000 || 0); last = ms; if (document.hidden) return; const w = innerWidth, h = innerHeight, bar = $("bar").offsetHeight;

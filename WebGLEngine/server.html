@@ -518,6 +518,8 @@ window.addEventListener("load", function () {
             <select id="chatAi" aria-label="Which AI answers" title="which AI answers (the engine's voice chat uses the same choice)" style="display:none;background:#0c1410;color:var(--ink);border:1px solid var(--line);border-radius:5px;font:11px ui-monospace,monospace;padding:3px 5px;cursor:pointer;"></select>
             <input id="chatText" placeholder="message&#8230;" maxlength="500" style="flex:1;min-width:120px;background:#0c1410;color:var(--ink);border:1px solid var(--line);border-radius:5px;font:11px ui-monospace,monospace;padding:4px 7px;">
             <button id="chatMic" type="button" aria-pressed="false" title="Talk with the AI out loud. It listens until you pause, answers, and listens again. Press while it speaks to cut in, or while it listens to stop" style="font-size:14px;padding:1px 6px;background:#0c1410;color:var(--dim);border:1px solid var(--line);border-radius:5px;cursor:pointer;">&#127908;</button>
+            <button id="chatSee" type="button" aria-pressed="false" title="Let the avatar see you through this computer's camera: it looks at you, waves when you come and is glad when you smile. The picture stays on this page" style="font-size:14px;padding:1px 6px;background:#0c1410;color:var(--dim);border:1px solid var(--line);border-radius:5px;cursor:pointer;">&#128065;</button>
+            <button id="chatMind" type="button" aria-expanded="false" title="Who the avatar is, how it sounds, and what it remembers about you" style="font-size:14px;padding:1px 6px;background:#0c1410;color:var(--dim);border:1px solid var(--line);border-radius:5px;cursor:pointer;">&#129504;</button>
             <button id="chatAttach" title="Attach files (up to 3, 8 MB each&#10;LAN peers fetch direct; cloud relay used when rendezvous is live)" style="font-size:14px;padding:1px 6px;background:#0c1410;color:var(--dim);border:1px solid var(--line);border-radius:5px;cursor:pointer;">&#128206;</button>
             <!-- v3812 -- DO NOT PUT AN `accept` MIME-WILDCARD ATTRIBUTE BACK ON THIS INPUT (the star-slash-star
                  form). A browser reads it as "any file". tools/ship/sourceScan.mjs's noComments() reads the
@@ -1001,6 +1003,8 @@ window.addEventListener("load", function () {
             <a href="/avatar-duet.html" target="_blank" rel="noopener" title="Two avatars hold a conversation, each with the AI you pick for it, and do a few things together" style="color:#cfe9d8;text-decoration:none;border:1px solid #2c463a;padding:2px 6px;border-radius:3px;font-size:11px;">&#128101; Two Avatars Talking</a>
             <a href="/rig-avatar.html" target="_blank" rel="noopener" title="Give a standing model that has no skeleton one of its own, try it moving, and use it as your avatar" style="color:#cfe9d8;text-decoration:none;border:1px solid #2c463a;padding:2px 6px;border-radius:3px;font-size:11px;">&#129460; Rig a Model</a>
             <a href="/avatar-touch.html" target="_blank" rel="noopener" title="Hold your palm or fist up to a webcam and a rigged figure meets it, or waves back" style="color:#cfe9d8;text-decoration:none;border:1px solid #2c463a;padding:2px 6px;border-radius:3px;font-size:11px;">High Five an Avatar</a>
+            <a href="/make-avatar.html" target="_blank" rel="noopener" title="One page from a model to an avatar of your own: a body that moves, a look, a name, a character and a voice" style="color:#cfe9d8;text-decoration:none;border:1px solid #2c463a;padding:2px 6px;border-radius:3px;font-size:11px;">Make My Avatar</a>
+            <a href="/avatar-town.html" target="_blank" rel="noopener" title="Walk about a small town as your own avatar, and talk with Ada and Bo, who live there" style="color:#cfe9d8;text-decoration:none;border:1px solid #2c463a;padding:2px 6px;border-radius:3px;font-size:11px;">Avatar Town</a>
             <a href="/paint-model.html" target="_blank" rel="noopener" title="Describe a look and have it painted onto a .glb you already have, by the image generator on this computer" style="color:#cfe9d8;text-decoration:none;border:1px solid #2c463a;padding:2px 6px;border-radius:3px;font-size:11px;">Paint a Model</a>
             <a href="/android-invite.html" target="_blank" rel="noopener" title="Join as a SweK Android Peer -- the invite page a phone is sent to. It was reachable from nothing until v3002." style="color:#9fe6c0;text-decoration:none;border:1px solid #2a5a3a;padding:2px 6px;border-radius:3px;font-size:11px;">&#128241; Android Invite</a>
             <a href="/nectarlink.html" target="_blank" rel="noopener" title="Nectarlink -- install page for thtbee/nectarlink (phone and Windows PC working as one). A separate project; not wired into the GPU Brain Peer." style="color:#9fe6c0;text-decoration:none;border:1px solid #2a5a3a;padding:2px 6px;border-radius:3px;font-size:11px;">&#128279; Nectarlink</a>
@@ -3549,7 +3553,7 @@ A password fetches a token from the list server; an unregistered callsign needs 
     if(_quiet() || _isNoise(String(text))) return false;          // never speak when muted, never speak scan-spam
     try {
       var clean=_tickStrip(text); if(clean.length>240) clean=clean.slice(0,240);   // no monster utterances (the 0x1fffffe8 line)
-      var u=new SpeechSynthesisUtterance(clean); u.rate=1.05; var _bnd=false;
+      var u=new SpeechSynthesisUtterance(clean); u.rate=1.05; try{ window._swekVoice&&window._swekVoice(u); }catch(e){} var _bnd=false;
       function _bot(fn){ try{ var b=window._swekRobot; if(b) fn(b); }catch(e){} }
       // 2026-12-23 -- swek:talking is SENT now. ui/avatarSwitch.js has relayed it into framed avatars since v3999 and nothing in the tree
       // dispatched it, so only the SVG robot's mouth ever moved. onerror counts as an end: cancel() reports there, not on onend.
@@ -6589,16 +6593,41 @@ t:Date.now(),level:"info",msg:"📡 RustDesk view request sent — accept the in
       s.onchange=function(){ try{ localStorage.setItem(_aiKey,s.value); }catch(e){} };
       _aiPick();
     }).catch(function(){});
+    // 2026-12-24 -- WHO IT IS, WHAT IT REMEMBERS, AND WHAT IT CAN DO: ui/avatarChat.mjs. Typed and spoken questions go through the same one, so what was typed is remembered when you speak.
+    var _chatP=null;
+    function _json(u){ return fetch(u,{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error(u+" answered HTTP "+r.status); return r.json(); }); }
+    function _chat(){ return _chatP=_chatP||Promise.all([import("/ui/avatarChat.mjs"),import("/ui/avatarMind.mjs"),import("/ui/avatarActions.mjs")]).then(function(M){
+      var C=M[0], mind=M[1].createMind({store:window.localStorage}), T=M[2]; window._swekVoice=function(u){ C.wearVoice(u,mind.now); };
+      var chat=C.createChat({mind:mind,hands:{
+        pages:function(){ return _json("/page-index.json").then(function(j){ return j.pages.map(function(p){ return {name:p.f,title:p.t,about:p.d}; }); }); },
+        tests:function(){ return _json("/gates/list").then(function(j){ return j.runnable.map(function(g){ var n=g.replace(/^.*\//,"").replace(/-selfcheck.*$/,""); return {name:n.replace(/([a-z0-9])([A-Z])/g,"$1 $2"),title:n,about:n,file:g}; }); }); },
+        run:function(t){ return _json("/gates/run?name="+encodeURIComponent(t.file)); },
+        last:function(){ try{ return JSON.parse(localStorage.getItem(T.LAST_TESTS)); }catch(e){ return null; } },
+        avatars:function(){ return import("/ui/avatarSwitch.js").then(function(s){ return s.MODES.map(function(m){ return m.id; }); }); },
+        setAvatar:function(id){ return window._avatarSwitch?window._avatarSwitch.set(id):null; },
+        quiet:function(){ if(_talk) setTimeout(function(){ if(_talk) _talk.stop(); },0); if(!window._swekMuted){ var b=document.getElementById("tickMute"); if(b) b.click(); } },
+        go:function(p){ return !!window.open("/"+p.name,"_blank"); } }});
+      var host=document.createElement("div"); $("chatLog").after(host); C.mountMind({host:host,button:$("chatMind"),mind:mind,onForget:function(){ chat.forget(); if(_talk) _talk.stop(); }}); return chat; }); }
+    _chat().catch(function(e){ _chatP=null; console.warn("[chat] the avatar's memory did not load:",e&&e.message); });
+    // what came of a wish, with something to press. Labels are the engine's own titles and are set as text.
+    function _cameOf(r){
+      if(!r||!r.ok) return; if(r.learned&&r.learned.length) addLog({scope:"in",fromName:"\ud83e\udde0",text:"I'll remember: "+r.learned.join("; ")});
+      if(r.later) r.later.then(function(t){ addLog({scope:"in",fromName:"AI",text:t}); if(typeof speakAloud==="function"&&!_talk) speakAloud(t); }).catch(function(e){ addLog({scope:"in",fromName:"AI",text:"\u26a0 "+((e&&e.message)||e)}); });
+      if(!r.more&&!(r.buttons&&r.buttons.length)) return; addLog({scope:"in",fromName:"AI",text:r.more}); var row=$("chatLog").lastChild;
+      (r.buttons||[]).forEach(function(x){ var a=document.createElement(x.href?"a":"button"); a.textContent=x.label; a.className="aiDoes"; a.style.cssText="display:inline-block;margin:2px 4px 0 0;padding:2px 7px;border:1px solid var(--line);border-radius:5px;background:#0c1820;color:#9ed5ff;font:10px ui-monospace,monospace;cursor:pointer;text-decoration:none;";
+        if(x.href){ a.href=x.href; a.target="_blank"; a.rel="noopener"; } else { a.type="button"; a.onclick=function(){ row.querySelectorAll("button").forEach(function(b){ b.disabled=true; }); _chat().then(function(c){ c.settle(); }); _cameOf({ok:true,later:x.run()}); }; } row.append(" ",a); });
+      $("chatLog").scrollTop=$("chatLog").scrollHeight;
+    }
     function sendAi(text, box){
       if(_aiBusy) return;
       if(_pendingFiles.length){ addLog({scope:"in",fromName:"AI",text:"files can't be sent to the AI from here. Remove them and send again."}); return; }
       var provider=($("chatAi")&&$("chatAi").value)||_ls(_aiKey,"gemini");
       _aiBusy=true; box.value=""; addLog({scope:"out",to:"ai",text:text});
       import("/ui/aiFeeling.mjs").then(function(m){
-        return m.askAi(text,{provider:provider,model:provider==="ollama"?_ls("voxelengine.sttOllamaModel",""):undefined});
+        return _chat().then(function(c){ return c.ask(text,{provider:provider,model:provider==="ollama"?_ls("voxelengine.sttOllamaModel",""):undefined}); });
       }).then(function(r){
-        addLog({scope:"in",fromName:"AI ("+provider+")",text:r.ok?r.text:"\u26a0 "+r.error});
-        if(r.ok && typeof speakAloud==="function") speakAloud(r.text);
+        addLog({scope:"in",fromName:"AI ("+provider+")",text:r.ok?r.text:"\u26a0 "+r.error}); _cameOf(r);
+        if(r.ok && typeof speakAloud==="function") speakAloud(r.text+(r.more?" "+r.more:""));
       }).catch(function(e){ addLog({scope:"in",fromName:"AI",text:"\u26a0 "+((e&&e.message)||e)}); }).then(function(){ _aiBusy=false; });
     }
     // 2026-12-23 -- the same AI, out loud: ui/talkAloud.mjs hears, asks through askAi (so the avatar thinks and feels as it does for typing) and speaks.
@@ -6610,17 +6639,22 @@ t:Date.now(),level:"info",msg:"📡 RustDesk view request sent — accept the in
       Promise.all([import("/ui/talkAloud.mjs"),import("/ui/aiFeeling.mjs")]).then(function(M){ var T=M[0], A=M[1]; return T.pickEar().then(function(ear){
         b.disabled=false; if(ear.kind==="none"){ addLog({scope:"in",fromName:"AI",text:"\u26a0 I can't listen: "+ear.why+"."}); return; }
         if(!_earTold){ _earTold=true; addLog({scope:"in",fromName:"AI",text:ear.kind==="local"?"Listening with the Whisper server on this computer; the sound stays here.":"Listening with this browser's own speech recognition, which may send the sound to the browser's maker. With a Whisper server running on this computer it would stay here."}); }
-        var said=function(ty,d){ window.dispatchEvent(new CustomEvent(ty,{detail:d})); }, t=$("chatText"), who=function(){ return ($("chatAi")&&$("chatAi").value)||_ls(_aiKey,"gemini"); };
+        var said=function(ty,d){ window.dispatchEvent(new CustomEvent(ty,{detail:d})); }, t=$("chatText"), came=null, who=function(){ return ($("chatAi")&&$("chatAi").value)||_ls(_aiKey,"gemini"); };
         var talk=T.createTalk({ emit:said, hear:function(sig,onText){ return T.hear(ear,{signal:sig,onText:onText}); },
-          ask:function(text,hist){ var p=who(); return A.askAi(T.withHistory(text,hist),{provider:p,model:p==="ollama"?_ls("voxelengine.sttOllamaModel",""):undefined}); },
+          ask:function(text){ var p=who(); return _chat().then(function(c){ return c.ask(text,{spoken:true,provider:p,model:p==="ollama"?_ls("voxelengine.sttOllamaModel",""):undefined}); }).then(function(r){ came=r; return r.ok?{ok:true,text:r.text+(r.more?" "+r.more:"")}:r; }); },
           say:function(piece){ var fin, done=new Promise(function(r){ fin=r; }), lim=setTimeout(fin,6000+piece.length*120); done.then(function(){ clearTimeout(lim); }); if(speakAloud(piece,fin)===false) fin(); return {done:done,stop:function(){ window._hushAloud&&window._hushAloud(); fin(); }}; },
           on:function(s,d){
-            if(s==="hearing"){ if(t) t.placeholder=d||"listening\u2026"; return; } if(s==="heard"){ addLog({scope:"out",to:"ai",text:d}); return; } if(s==="reply"){ addLog({scope:"in",fromName:"AI ("+who()+")",text:d}); return; }
+            if(s==="hearing"){ if(t) t.placeholder=d||"listening\u2026"; return; } if(s==="heard"){ addLog({scope:"out",to:"ai",text:d}); return; } if(s==="reply"){ addLog({scope:"in",fromName:"AI ("+who()+")",text:came?came.text:d}); _cameOf(came); came=null; return; }
             if(s==="off"){ talkOff(); _aiBusy=false; _talk=null; if(d) addLog({scope:"in",fromName:"AI",text:"\u26a0 "+d}); return; }
             window._swekTalking=true; _aiBusy=true; b.setAttribute("aria-pressed","true"); b.style.borderColor=s==="listening"?"#e05555":"#4a8f6a"; b.textContent=s==="speaking"?"\u270b":"\ud83c\udfa4"; if(t) t.placeholder=s==="listening"?"listening\u2026":s==="thinking"?"thinking\u2026":"speaking \u2014 press \u270b to cut in"; } });
         _talk=talk; var sel=$("chatTo"); if(sel){ sel.value="ai"; if(sel.onchange) sel.onchange(); } window._hushAloud&&window._hushAloud(); talk.press(); }); })
       .catch(function(e){ b.disabled=false; addLog({scope:"in",fromName:"AI",text:"\u26a0 "+((e&&e.message)||e)}); });
     }
+    // 2026-12-24 -- the avatar sees you, from a press until the next one: ui/avatarSees.mjs. Never by itself: the camera is asked for each visit.
+    (function(){ var b=$("chatSee"), eye=null, wait=false; if(!b) return; var lit=function(on){ b.setAttribute("aria-pressed",String(on)); b.style.borderColor=on?"#e05555":"var(--line)"; };
+      b.onclick=function(){ if(wait) return; if(eye){ eye.stop(); eye=null; lit(false); return; } wait=true; addLog({scope:"in",fromName:"AI",text:"Your browser may ask for the camera. The face finder loads the first time (about 12 MB). The picture stays on this page."});
+        import("/ui/avatarSees.mjs").then(function(m){ return m.watch({ make:window._faceTracker||null, see:function(d){ window.dispatchEvent(new CustomEvent("swek:see",{detail:d})); }, news:function(k){ if(window._swekMoods) window._swekMoods.tell(k); } }); })
+        .then(function(e){ eye=e; lit(true); }).catch(function(e){ addLog({scope:"in",fromName:"AI",text:"\u26a0 I can't see: "+((e&&e.message)||e)+"."}); }).then(function(){ wait=false; }); }; })();
     (function(){ var b=$("chatMic"); if(b) b.onclick=talkPress; document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&_talk) _talk.stop(); }); })();
     function send(){
       var t=$("chatText"), sel=$("chatTo"); if(!t) return;
@@ -6732,10 +6766,12 @@ try{
       // shows up there by construction rather than by somebody syncing two lists. It stores only WHICH TWO are
       // promoted to one-click. The switch chooses which KIND of surface; the star chooses which GLB.
       try{
-        const F=await import("/ui/avatarFavorites.js");
+        // 2026-12-24 -- AND THE STORE IS LOADED NOW. ui/avatarFavorites.js reads window.kpopFavorites, and nothing on this page ever set it: a star was written into no
+        // list, slotModes() found nothing to show, and the panel fell back to the SVG robot. The same for "Use as my avatar" on the pages that make one.
+        await import("/ui/kpopFavorites.js"); const F=await import("/ui/avatarFavorites.js");
         let store=null; try{store=window.localStorage;}catch(e){}
         const refresh=()=>{ setExtraModes(F.slotModes(F.readSlots(store),F.readFavorites())); };
-        refresh();
+        refresh(); try{ const was=store&&store.getItem("swek.serverAvatarMode"); if(/^fav\d$/.test(was||"")) sw.set(was); }catch(e){}   // the switch was built before the stars were known
         const star=document.createElement("button");
         star.id="avatarFavBtn";
         star.textContent="\u2606?";

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SweK &middot; Avatar Town</title>
+<meta name="demo:title" content="Avatar Town" />
+<meta name="demo:desc" content="Walk about a small town as your own avatar. Ada and Bo live by the fountain: go up to them and talk, and the AI you pick answers for them." />
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js" } }
+</script>
+<style>
+  * { box-sizing:border-box; } html,body { margin:0; height:100%; overflow:hidden; background:#9cc7e6; color:#eaf1fb; font:14px/1.4 system-ui,sans-serif; } [hidden] { display:none !important; }
+  #c { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  .card { background:#101a28e8; border:1px solid #2d425f; border-radius:11px; } #top { position:absolute; left:12px; top:12px; padding:9px 12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; max-width:calc(100vw - 24px); } #top label { color:#b5c6dc; display:flex; gap:5px; align-items:center; }
+  input,select,button { font:inherit; color:#eaf1fb; background:#1b2a40; border:1px solid #3a5273; border-radius:7px; padding:6px 10px; } button { cursor:pointer; } button:disabled { opacity:.5; cursor:default; } button[aria-pressed=true] { border-color:#ff8a8a; } :focus-visible { outline:2px solid #ffd479; outline-offset:1px; }
+  #say { position:absolute; left:50%; bottom:26px; transform:translateX(-50%); padding:8px 14px; max-width:min(560px,92vw); text-align:center; } #talk { position:absolute; left:50%; bottom:22px; transform:translateX(-50%); width:min(560px,94vw); padding:12px; } #talk form { display:flex; gap:7px; } #words { flex:1; min-width:0; } #with { color:#b5c6dc; margin-bottom:7px; display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .bubble { position:absolute; transform:translate(-50%,-100%); max-width:280px; padding:7px 11px; background:#fdfefe; color:#152131; border-radius:12px; pointer-events:none; } .bubble b { display:block; font-size:12px; color:#54708f; } .tag { position:absolute; transform:translate(-50%,-100%); font-weight:600; color:#fff; text-shadow:0 1px 4px #0009; pointer-events:none; }
+  #pad { position:absolute; left:20px; bottom:20px; width:120px; height:120px; border-radius:50%; background:#101a2888; border:1px solid #ffffff44; touch-action:none; display:none; } #pad i { position:absolute; left:40px; top:40px; width:40px; height:40px; border-radius:50%; background:#ffffffbb; } @media (pointer:coarse) { #pad { display:block; } #say { bottom:155px; } #talk { bottom:155px; } }
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="The town. Arrow keys or W A S D walk, Shift runs, Enter talks to whoever is near"></canvas>
+<div id="top" class="card"><strong>Avatar Town</strong><label>you are <select id="me"></select></label><label>they think with <select id="ai"></select></label><label><input id="voice" type="checkbox" checked /> voices</label><a href="/make-avatar.html" style="color:#9fd0ff">make an avatar</a></div>
+<div id="say" class="card" role="status">Loading the town&hellip;</div>
+<div id="talk" class="card" hidden><div id="with"><span></span><button id="bye" type="button">Leave</button></div><form><input id="words" type="text" maxlength="400" autocomplete="off" aria-label="Say something" /><button id="mic" type="button" aria-pressed="false" aria-label="Say it out loud" title="Say it out loud">&#127908;</button><button id="send">Say</button></form></div>
+<div id="pad" aria-hidden="true"><i></i></div>
+<script type="module">
+// avatar-town.html -- 2026-12-24. world/avatarTown.mjs is the town and the walking; this draws it with Kenney's pieces (vendor/kenney-city, CC0) and puts people in it: you, as the
+// avatar you starred, and Ada and Bo as avatar-duet.html knows them, characters and all (ui/duet.mjs, kevintngo's figure, MIT). Talking goes through ui/aiFeeling.mjs, one question
+// a line, to the AI you pick; the sound of your voice goes where ui/talkAloud.mjs says it goes. Gate: tools/ship/avatarTown-selfcheck.mjs.
+import * as THREE from "three";
+import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
+import { clone } from "/vendor/three/jsm/utils/SkeletonUtils.js";
+import * as Town from "/world/avatarTown.mjs";
+import { rigLook, feelingRgb } from "/ui/avatarFeelings.mjs";
+import { askAi, SYSTEM, PROVIDERS } from "/ui/aiFeeling.mjs";
+import { createMind } from "/ui/avatarMind.mjs";
+import { wearVoice } from "/ui/avatarChat.mjs";
+import { castOf } from "/ui/duet.mjs";
+import { pickEar, hear } from "/ui/talkAloud.mjs";
+import { createTextMouth } from "/ui/mouthLevel.mjs";
+import "/ui/kpopFavorites.js";
+import { readSlots, readFavorites, slotModes } from "/ui/avatarFavorites.js";
+
+const $ = (id) => document.getElementById(id), data = document.body.dataset, say = (t) => { $("say").textContent = t || ""; $("say").hidden = !t || !$("talk").hidden; }, keep = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
+const renderer = new THREE.WebGLRenderer({ canvas: $("c"), antialias: true }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(46, 1, 0.1, 160); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+scene.background = new THREE.Color(0x9cc7e6); scene.fog = new THREE.Fog(0x9cc7e6, 45, 110); scene.add(new THREE.HemisphereLight(0xeaf5ff, 0x6d7a5a, 1.7)); const sun = new THREE.DirectionalLight(0xfff1d6, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, far: 60 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
+{ const g = new THREE.Mesh(new THREE.CircleGeometry(150, 40), new THREE.MeshLambertMaterial({ color: 0x86b36a })); g.rotation.x = -Math.PI / 2; g.position.y = -0.05; scene.add(g); }
+const loader = new GLTFLoader(), GROUND = 0.4;   // the tiles are 6 cm thick on a 1 m tile
+
+async function build() {
+    const all = Town.pieces(), names = [...new Set(all.map((p) => p.name))], model = Object.fromEntries(await Promise.all(names.map(async (n) => [n, (await loader.loadAsync(`/vendor/kenney-city/models/${n}.glb`)).scene])));
+    for (const n of names) {   // one draw a mesh of a piece, however many of it there are
+        const at = all.filter((p) => p.name === n), m = model[n], place = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), big = new THREE.Vector3(Town.TILE, Town.TILE, Town.TILE); m.updateMatrixWorld(true);
+        m.traverse((o) => { if (!o.isMesh) return; const inst = new THREE.InstancedMesh(o.geometry, o.material, at.length); at.forEach((p, i) => { place.compose(new THREE.Vector3(p.x, 0, p.z), q.setFromAxisAngle(up, p.turn), big).multiply(o.matrixWorld); inst.setMatrixAt(i, place); }); inst.castShadow = !/^(road|grass$|pavement$)/.test(n); inst.receiveShadow = true; inst.frustumCulled = false; scene.add(inst); });
+    }
+}
+/** A body in the town, 1.7 m tall, that walks if it has a clip for it. */
+function bodyOf(gltf, { height = 1.7, copy = false, tint = null } = {}) {
+    const root = copy ? clone(gltf.scene) : gltf.scene, pivot = new THREE.Group(), box = new THREE.Box3(); root.traverse((o) => { o.frustumCulled = false; if (o.isMesh) { o.castShadow = true; if (tint) { o.material = o.material.clone(); o.material.color.multiply(new THREE.Color(tint)); } } });
+    root.updateMatrixWorld(true); root.traverse((o) => { if (o.isSkinnedMesh) { o.skeleton.update(); o.computeBoundingBox(); box.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld)); } else if (o.isMesh) box.expandByObject(o); }); const k = height / Math.max(0.01, box.max.y - box.min.y); root.scale.multiplyScalar(k); root.position.multiplyScalar(k); root.position.y -= k * box.min.y; pivot.add(root); scene.add(pivot);
+    const clips = gltf.animations, names = clips.map((c) => c.name), gait = Town.gaits(names), mixer = clips.length ? new THREE.AnimationMixer(root) : null, morphs = new Set(); root.traverse((o) => { for (const n of Object.keys(o.morphTargetDictionary || {})) morphs.add(n); });
+    const held = !gait.stand && mixer ? mixer.clipAction(clips[0]) : null; if (held) { held.play(); held.paused = true; }   // a body made only of emotes stands as its first one begins
+    let now = held, until = 0, was = null; const start = (n, once) => { const clip = clips.find((c) => c.name === n); if (!clip) return 0; let a = mixer.clipAction(clip); if (a === held) a = mixer.clipAction(clip.clone()); if (a === now && !once) return clip.duration; a.reset().setEffectiveWeight(1); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity); a.clampWhenFinished = once; a.play(); if (now && now !== a) now.crossFadeTo(a, 0.2, false); now = a; return clip.duration; };
+    return {
+        pivot, root, names, x: 0, z: 0, head: 0, want: null, open: 0, tall: height, gait, doing: () => (now ? now.getClip().name : ""), jaw: root.getObjectByName("jaw") || null, skull: gait.stand ? null : root.getObjectByName("head") || null,
+        once(n) { if (mixer) until = performance.now() + 1000 * start(n, true); },
+        look(feeling, move) { const l = rigLook(feeling, [...morphs], names, move); root.traverse((o) => { if (o.morphTargetDictionary) for (const [n, i] of Object.entries(o.morphTargetDictionary)) o.morphTargetInfluences[i] = (l.morphs || {})[n] || 0; }); if (l.clip >= 0) this.once(names[l.clip]); },
+        step(dt, speed) {
+            if (mixer) { const pace = speed > 3 ? gait.run : speed > 0.1 ? gait.walk : null; if (pace) { until = 0; if (was !== pace) start(pace, false); now.timeScale = Math.max(0.6, speed / (pace === gait.run && gait.run !== gait.walk ? 4.2 : 1.7)); was = pace; } else if (performance.now() > until && (was || until)) { if (gait.stand) start(gait.stand, false); else if (held && now !== held) { held.reset(); held.paused = true; held.setEffectiveWeight(1).play(); now.crossFadeTo(held, 0.25, false); now = held; } if (now) now.timeScale = now === held ? 0 : 1; was = null; until = 0; } mixer.update(dt); }
+            if (this.jaw) this.jaw.rotation.x = 0.4 * this.open; if (this.skull) this.skull.rotateZ(0.13 * this.open); if (this.want !== null) this.head = Town.steer(this.head, this.want, 7 * dt);
+            pivot.position.set(this.x, GROUND, this.z); if (!mixer && speed > 0.1) pivot.position.y += 0.05 * Math.abs(Math.sin(performance.now() / 110)); pivot.rotation.y = this.head;
+        },
+        leave() { scene.remove(pivot); },
+    };
+}
+
+// who you are: the avatar you starred, or one of the engine's
+const mind = createMind({ store: localStorage }), mine = slotModes(readSlots(localStorage), readFavorites()).map((m, i) => ({ url: m.url, label: (i === 0 && mind.now.name ? mind.now.name : m.title.replace(/^Favourite: /, "").split("/").pop().replace(/\.glb$/i, "")) + " \u2605" }));
+for (const c of [...mine, { url: "/GPU_Assets/RobotExpressive.glb", label: "Robot" }, { url: "/GPU_Assets/StickMan.glb", label: "Stick man" }, { url: "/GPU_Assets/StickWoman.glb", label: "Stick woman" }]) $("me").add(new Option(c.label, c.url));
+for (const p of PROVIDERS) $("ai").add(new Option(p, p)); { const was = keep("voxelengine.sttProvider"); $("ai").value = PROVIDERS.includes(was) ? was : "gemini"; } $("ai").onchange = () => keep("voxelengine.sttProvider", $("ai").value);
+let me = null, turn = 0; const spot = { ...Town.START };
+async function become(url) {
+    const n = ++turn; let g; try { g = await loader.loadAsync(url); } catch (e) { say("That avatar could not be loaded. You are the robot instead."); if (url === "/GPU_Assets/RobotExpressive.glb") throw e; $("me").value = "/GPU_Assets/RobotExpressive.glb"; return become($("me").value); }
+    if (n !== turn) return; const b = bodyOf(g, { height: 1.75 }); b.x = me ? me.x : spot.x; b.z = me ? me.z : spot.z; b.head = me ? me.head : Math.PI; if (me) me.leave(); me = b; data.me = url;
+}
+$("me").onchange = () => { become($("me").value); $("c").focus(); };
+
+// Ada and Bo
+let cast = null; try { cast = castOf(JSON.parse(keep("swek.duet.cast"))); } catch (e) { cast = castOf(null); }
+const folk = []; const tagOf = (cls, text) => { const d = document.createElement("div"); d.className = cls; d.textContent = text; document.body.append(d); return d; };
+async function people() {
+    const g = await loader.loadAsync("/vendor/emotes/pack/Emotes.glb"); cast.forEach((c, i) => { const b = bodyOf(g, { copy: true, tint: i ? 0x9cc4ff : 0xffd9ae }); Object.assign(b, Town.HOMES[i], { who: i, name: c.name, about: c.about, lines: [], met: false, tag: tagOf("tag", c.name), bubble: null }); b.head = Math.atan2(-b.x, -b.z); folk.push(b); });
+}
+let beside = null, talking = null, busy = false, ear = null, cut = null;
+function bubble(b, text) { if (b.bubble) b.bubble.remove(); b.bubble = null; if (!text) return; b.bubble = tagOf("bubble", ""); const n = document.createElement("b"); n.textContent = b.name; b.bubble.append(n, text); }
+/** Says a line: with a voice when there is one, and for as long as it takes to read when not. */
+function speak(b, text) {
+    bubble(b, text); const mouth = createTextMouth(text, 1.05); return new Promise((done) => {
+        let t = 0, over = false; const end = () => { if (over) return; over = true; clearInterval(t); clearTimeout(limit); b.open = 0; cut = null; done(); }, start = () => { mouth.start(performance.now()); clearInterval(t); t = setInterval(() => { b.open = mouth.level(performance.now()); }, 33); }; let limit = setTimeout(end, 900 + text.length * 62); cut = () => { try { speechSynthesis.cancel(); } catch (e) {} end(); };
+        const v = $("voice").checked && window.speechSynthesis ? speechSynthesis.getVoices().filter((x) => /^en/i.test(x.lang)) : []; if (!v.length) return start();
+        const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; u.pitch = b.who ? 0.8 : 1.25; u.voice = v[b.who ? v.length - 1 : 0]; u.onstart = start; u.onboundary = (e) => mouth.boundary(e.charIndex || 0, performance.now()); u.onend = u.onerror = end; clearTimeout(limit); limit = setTimeout(end, 4000 + text.length * 124); speechSynthesis.cancel(); speechSynthesis.speak(u);
+    });
+}
+const systemFor = (b) => `You are ${b.name}. ${b.about} You live in a small town with a fountain, some shops and a few trees, and ${folk[1 - b.who].name} is your friend and neighbour. ${mind.now.keep && mind.now.you ? mind.now.you : "A visitor"} has walked up to you and you are talking, face to face. ` + SYSTEM;
+function greet(b) { talking = b; $("talk").hidden = false; $("say").hidden = true; $("with").firstChild.textContent = "Talking with " + b.name; data.with = b.name; if (!b.met) { b.met = true; b.look("warm", "wave"); bubble(b, "Hello there!"); } $("words").focus(); }
+function leave() { if (!talking) return; const b = talking; talking = null; if (ear) ear.abort(); if (cut) cut(); $("talk").hidden = true; data.with = ""; b.look(null, null); setTimeout(() => { if (talking !== b) bubble(b, null); }, 1500); $("c").focus(); }
+async function tell(text) {
+    text = text.trim(); const b = talking; if (!text || !b || busy) return; busy = true; $("send").disabled = $("mic").disabled = true; if (cut) cut(); bubble(b, "\u2026"); const so = b.lines.slice(-8).map((l) => `Visitor: ${l.you}\nYou: ${l.ai}`).join("\n");
+    const p = $("ai").value, r = await askAi((so ? "So far:\n" + so + "\n\n" : "") + `Visitor: ${text}\n\nYour answer:`, { provider: p, model: p === "ollama" ? keep("voxelengine.sttOllamaModel") || undefined : undefined, system: systemFor(b), emit() {} });
+    busy = false; $("send").disabled = $("mic").disabled = false; if (r.ok) b.lines.push({ you: text, ai: r.text }); data.said = r.ok ? r.text : "\u26a0"; if (talking !== b) return bubble(b, null);
+    if (!r.ok) { bubble(b, null); $("with").firstChild.textContent = b.name + " cannot answer: " + r.error; return; } $("with").firstChild.textContent = "Talking with " + b.name; b.look(r.feeling, r.move); await speak(b, r.text);
+}
+$("talk").querySelector("form").onsubmit = (e) => { e.preventDefault(); const t = $("words").value; if (busy) return; $("words").value = ""; tell(t); }; $("bye").onclick = leave;
+$("mic").onclick = async () => {
+    if (ear) return ear.abort(); const mineEar = ear = new AbortController(); $("mic").setAttribute("aria-pressed", "true"); if (cut) cut(); try {
+        const which = await pickEar(); if (which.kind === "none") { $("with").firstChild.textContent = "I can't listen: " + which.why + "."; return; } $("with").firstChild.textContent = which.kind === "local" ? "Listening, with the Whisper server on this computer\u2026" : "Listening, with this browser's own speech recognition, which may send the sound to its maker\u2026";
+        const h = await hear(which, { signal: mineEar.signal, onText: (t) => { $("words").value = t; } }); $("words").value = ""; if (talking) $("with").firstChild.textContent = "Talking with " + talking.name; if (h.ok && h.text) tell(h.text); else if (!h.ok) $("with").firstChild.textContent = "I could not hear you: " + h.error + ".";
+    } finally { ear = null; $("mic").setAttribute("aria-pressed", "false"); }
+};
+
+// walking: keys, the round pad on a touch screen, or a drag that turns the view
+const down = new Set(), KEY = { ArrowUp: "f", KeyW: "f", ArrowDown: "b", KeyS: "b", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r", ShiftLeft: "run", ShiftRight: "run" }; const typing = (e) => /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== "checkbox";
+addEventListener("keydown", (e) => { if (e.code === "Escape") return leave(); if (typing(e)) return; if (KEY[e.code]) { down.add(KEY[e.code]); if (e.code.startsWith("Arrow")) e.preventDefault(); if (talking && KEY[e.code] !== "run") leave(); } else if (e.code === "Enter" && beside && !talking && e.target.tagName !== "BUTTON" && e.target.tagName !== "A") { e.preventDefault(); greet(beside); } });
+addEventListener("keyup", (e) => { if (KEY[e.code]) down.delete(KEY[e.code]); }); addEventListener("blur", () => down.clear());
+let view = 0, tilt = 0.32, drag = null, moved = 0; const pad = { x: 0, y: 0 };   // view 0 looks up the map from the south: the camera is behind you
+$("c").onpointerdown = (e) => { drag = [e.clientX, e.clientY]; moved = 0; $("c").setPointerCapture(e.pointerId); }; $("c").onpointermove = (e) => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy); view -= dx * 0.006; tilt = Math.max(0.08, Math.min(1.1, tilt + dy * 0.004)); drag = [e.clientX, e.clientY]; };
+$("c").onpointerup = $("c").onpointercancel = () => { if (drag && moved < 6 && beside && !talking) greet(beside); drag = null; };
+{ const P = $("pad"), k = P.firstElementChild, set = (e) => { const r = P.getBoundingClientRect(); let x = (e.clientX - r.left) / 60 - 1, y = (e.clientY - r.top) / 60 - 1; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } pad.x = x; pad.y = y; k.style.transform = `translate(${x * 36}px,${y * 36}px)`; }; P.onpointerdown = (e) => { P.setPointerCapture(e.pointerId); if (talking) leave(); set(e); }; P.onpointermove = (e) => { if (P.hasPointerCapture(e.pointerId)) set(e); }; P.onpointerup = P.onpointercancel = () => { pad.x = pad.y = 0; k.style.transform = ""; }; }
+
+const eye = new THREE.Vector3(), aim = new THREE.Vector3(), tmp = new THREE.Vector3(); let last = 0, size = "", close = 5.2;
+function tick(dt) {
+    const fx = (down.has("r") - down.has("l")) + pad.x, fz = (down.has("b") - down.has("f")) + pad.y, len = Math.hypot(fx, fz); let speed = 0;
+    if (len > 0.15 && !talking) { const v = (down.has("run") || Math.hypot(pad.x, pad.y) > 0.92 ? Town.RUN : Town.WALK) * Math.min(1, len), a = Math.atan2(fx, fz) + view, to = Town.move(me, Math.sin(a) * v * dt, Math.cos(a) * v * dt, folk); speed = Math.hypot(to.x - me.x, to.z - me.z) / Math.max(1e-4, dt); me.x = to.x; me.z = to.z; me.want = a; if (!down.has("l") && !down.has("r") && !drag && fz < 0 && !pad.x) view = Town.steer(view, a + Math.PI, 0.6 * dt); }
+    else if (talking) me.want = Math.atan2(talking.x - me.x, talking.z - me.z);
+    me.step(dt, speed); const n = Town.near(me, folk); for (const b of folk) { if (b === talking || b === n) b.want = Math.atan2(me.x - b.x, me.z - b.z); b.step(dt, 0); }
+    if (n !== beside) { beside = n; data.near = n ? n.name : ""; if (!talking) say(n ? `${n.name} is here. Press Enter, or tap, to talk.` : "Walk with the arrow keys or W A S D; Shift runs; drag to look around."); }
+}
+function draw(dt) {
+    const w = innerWidth, h = innerHeight; if (size !== w + "x" + h) { size = w + "x" + h; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    const k = dt ? 1 - Math.exp(-6 * dt) : 1; let far = talking ? 3.4 : 5.2; const at = talking ? [(me.x + talking.x) / 2, (me.z + talking.z) / 2] : [me.x, me.z], yaw = talking ? Math.atan2(talking.x - me.x, talking.z - me.z) + 1.25 : view; for (let d = 0.6; d < far; d += 0.25) if (Town.blocked(at[0] + Math.sin(yaw) * Math.cos(tilt) * d, at[1] + Math.cos(yaw) * Math.cos(tilt) * d, 0.25) && d * Math.sin(tilt) < 6) { far = Math.max(1, d - 0.25); break; }   // not inside a house
+    close += (far - close) * (far < close ? Math.min(1, 3 * k) : k); aim.lerp(tmp.set(at[0], GROUND + 1.35, at[1]), k); eye.set(aim.x + Math.sin(yaw) * Math.cos(tilt) * close, aim.y + Math.sin(tilt) * close, aim.z + Math.cos(yaw) * Math.cos(tilt) * close); cam.position.lerp(eye, dt ? 1 - Math.exp(-12 * dt) : 1); cam.lookAt(aim);
+    sun.target.position.set(me.x, 0, me.z); sun.position.set(me.x + 14, 24, me.z + 11); renderer.render(scene, cam);
+    for (const b of folk) { tmp.set(b.x, GROUND + b.tall + 0.22, b.z).project(cam); const seen = tmp.z < 1 && Math.abs(tmp.x) < 1.2, X = (tmp.x * 0.5 + 0.5) * w + "px", Y = (0.5 - tmp.y * 0.5) * h + "px"; for (const [e, on] of [[b.tag, !b.bubble && Math.hypot(b.x - me.x, b.z - me.z) < 22], [b.bubble, true]]) if (e) { e.style.display = seen && on ? "" : "none"; e.style.left = X; e.style.top = Y; } }
+}
+function frame(ms) { requestAnimationFrame(frame); const dt = Math.min(0.05, (ms - last) / 1000 || 0); last = ms; if (document.hidden) return; if (!frame.off) tick(dt); draw(dt); }
+Promise.all([build(), become($("me").value), people()]).then(() => { say("Walk with the arrow keys or W A S D; Shift runs; drag to look around."); aim.set(me.x, 1.7, me.z); tick(0); draw(0); requestAnimationFrame(frame); data.town = "ready"; $("c").focus(); window.town = { me: () => me, folk, frame, tick, draw, down, renderer, view: (v) => { if (v !== undefined) view = v; return view; } }; })
+    .catch((e) => { data.town = "failed"; say("The town could not be loaded: " + ((e && e.message) || e)); });
+</script>
+</body>
+</html>

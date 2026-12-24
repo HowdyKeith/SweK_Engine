@@ -111,3 +111,9 @@ export function rigGlb(bytes, { facing = null, mouth = null } = {}) {
         const data = new Uint8Array(size); for (const [o, b] of chunks) data.set(b, o); return { ok: true, bytes: closeGlb(out, data), fit, clips: Object.keys(CLIPS), mouth: !!lips };
     } catch (e) { return { ok: false, why: (e && e.message) || String(e) }; }
 }
+
+/** The same model turned to look toward +Z, as every page that shows an avatar expects. A node is put over the scene's roots, so skeleton, clips and points are untouched. */
+export function faceForward(bytes, facing) {
+    const y = { "-z": Math.PI, "+x": -Math.PI / 2, "-x": Math.PI / 2 }[facing]; if (!y) return bytes; const { json, bin } = openGlb(bytes), j = JSON.parse(JSON.stringify(json)), s = j.scenes[j.scene || 0];
+    j.nodes.push({ name: "facing", rotation: [0, Math.sin(y / 2), 0, Math.cos(y / 2)], children: s.nodes }); s.nodes = [j.nodes.length - 1]; return closeGlb(j, bin);
+}

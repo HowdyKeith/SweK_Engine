@@ -419,6 +419,7 @@ Promise.all([import("/ui/aiFeeling.mjs"), import("/ui/avatarFeelings.mjs")]).the
     show();
   });
   setInterval(show, 100);
+  import("/ui/avatarSees.mjs").then(({ attachSee }) => { let was = false; attachSee((x, y, here) => { if (here) api.look(x, y); else if (was) api.autoLook(true); state.toward = here ? x * 0.35 : 0; was = here; }); }).catch(() => {});   // 2026-12-24 -- looks at whoever the webcam sees
   document.body.dataset.ai = "ready";
 }).catch((e) => console.warn("[thead] the AI's feelings are unavailable:", e && e.message));
 
@@ -565,7 +566,7 @@ function frame(now){
   // gentle idle sway + breathing
   head.rotation.z = Math.sin(t*0.6)*0.02;
   head.position.y = Math.sin(t*1.1)*0.012;
-  if (state.shake <= 0) head.rotation.y += (0 - head.rotation.y)*0.05;
+  if (state.shake <= 0) head.rotation.y += ((state.toward || 0) - head.rotation.y)*0.05;
   torso.scale.y = 1 + Math.sin(t*1.1)*0.01;
 
   // color pulse when talking (feels alive)
