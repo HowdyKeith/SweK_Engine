@@ -139,6 +139,6 @@ Reading 2 asks for four at once, and GPU-LEAGUE and GPU-MIX are the nearest to a
 - Changing the page is Keith's call.
 
 **Also seen (no reading rests on it):**
-- **The practice seeds were 2 to 12 points off, to either side.** The furthest are the GPU Brain against the mix, 33 % for the ship there and 45 % here, and against the shipped pilot, 44 % for the attackers there and 36 % here.
+- **The practice seeds were 1 to 13 points off, and flattered the attackers in all eight.** The furthest are the GPU Brain against the mix, 33 % for the ship there and 45 % here, and against the shipped pilot, 44 % for the attackers there and 36 % here.
 
 **The expectations were right on all four** (90, 65, 95, 97).
