@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "4bf1f45d7974f1666819dde39d780f488b617426",
+ "head": "340236706320f6614a832b4aca18f95f1e252ba5",
  "bodies": {
   "abyssal-garden": [
    {
@@ -198,7 +198,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 41715,
-    "sha": "4bf1f45d7974f1666819dde39d780f488b617426"
+    "sha": "340236706320f6614a832b4aca18f95f1e252ba5"
    },
    {
     "path": "finger-layer.html",
@@ -730,7 +730,7 @@
    {
     "path": "tools/ship/avatarTown-selfcheck.mjs",
     "bytes": 8567,
-    "sha": "b1dd33c4b53084eeb74677bb1046905f85c3b4a5"
+    "sha": "340236706320f6614a832b4aca18f95f1e252ba5"
    },
    {
     "path": "tools/ship/makeAvatar-selfcheck.mjs",
@@ -1447,7 +1447,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 41715,
-    "sha": "4bf1f45d7974f1666819dde39d780f488b617426"
+    "sha": "340236706320f6614a832b4aca18f95f1e252ba5"
    },
    {
     "path": "avatarpreview.html",
@@ -2781,7 +2781,7 @@
    {
     "path": "tools/ship/townFish-selfcheck.mjs",
     "bytes": 24424,
-    "sha": null
+    "sha": "340236706320f6614a832b4aca18f95f1e252ba5"
    },
    {
     "path": "tools/ship/trainSubCircuits-selfcheck.mjs",
@@ -2796,12 +2796,12 @@
    {
     "path": "tools/ship/trainTownFish.mjs",
     "bytes": 4442,
-    "sha": null
+    "sha": "340236706320f6614a832b4aca18f95f1e252ba5"
    },
    {
     "path": "ui/townBrains.mjs",
     "bytes": 16532,
-    "sha": "4bf1f45d7974f1666819dde39d780f488b617426"
+    "sha": "340236706320f6614a832b4aca18f95f1e252ba5"
    }
   ],
   "zebrafish-vestibular": [
