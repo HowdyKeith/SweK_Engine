@@ -373,7 +373,8 @@ const R0 = { files: true, page: 10, pageOf: 10, sound: 20, soundOf: 20, median: 
 ok("at the bounds: every row holds (10 of 10, 20 of 20, the median 10 ms and the p95 20 ms)", eq(CP.rowsOf(R0), { FILES: true, PAGE: true, SOUND: true, "D3-COURT": true }));
 ok("past them, each misses", !CP.rowsOf({ ...R0, files: false }).FILES && !CP.rowsOf({ ...R0, files: "yes" }).FILES && !CP.rowsOf({ ...R0, page: 9 }).PAGE && !CP.rowsOf({ ...R0, pageOf: 9, page: 9 }).PAGE
     && !CP.rowsOf({ ...R0, sound: 19 }).SOUND && !CP.rowsOf({ ...R0, soundOf: 19, sound: 19 }).SOUND && !CP.rowsOf({ ...R0, median: 10.0001 })["D3-COURT"] && !CP.rowsOf({ ...R0, p95: 20.0001 })["D3-COURT"]
-    && !CP.rowsOf({ ...R0, median: null })["D3-COURT"] && !CP.rowsOf({ ...R0, p95: undefined })["D3-COURT"]);
+    && !CP.rowsOf({ ...R0, median: null })["D3-COURT"] && !CP.rowsOf({ ...R0, p95: undefined })["D3-COURT"]
+    && !CP.rowsOf({ ...R0, p95: null })["D3-COURT"]);   // null, unlike undefined, compares as 0 (null <= 20 is true), so only a number check refuses it
 {
     const all = CP.rowsOf(R0), c = CP.claimOf(all), b = CP.brierOf(all, c);
     ok("all hold: ON-PAGE SUPPORTED; Brier over 5, 0.03846 (worked here: (0.03² + 0.15² + 0.08² + 0.2² + 0.35²) / 5)", c.weighed && c["ON-PAGE"] === "SUPPORTED" && b.terms === 5 && Math.abs(b.score - 0.03846) < 1e-12);
