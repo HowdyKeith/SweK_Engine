@@ -3,6 +3,8 @@
 // The gate for talking with the AI out loud: ui/talkAloud.mjs (where a sentence ends, which ear, the turn-taking) and the microphone button in server.html's chat.
 // Run: node tools/ship/talkAloud-selfcheck.mjs (about 25 s; two headless pages at once). NO REAL MICROPHONE, RECOGNISER, VOICE OR AI: the browser's recogniser and
 // voice are stood in for, the microphone is a tone and then silence, and Whisper's answer is made up. What a real room does to the silence detector is not measured here.
+// Broken on copies 2026-12-23, each caught: listening while it speaks, the browser's ear first, a room not learned, log lines over the answer, a microphone kept,
+// noise marks read as words, no memory.
 "use strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

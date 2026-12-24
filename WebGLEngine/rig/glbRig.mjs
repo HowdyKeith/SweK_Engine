@@ -9,7 +9,7 @@
 // Pure: Uint8Array in, Uint8Array out. Gate: tools/ship/humanoidRig-selfcheck.mjs
 "use strict";
 
-import { fitHumanoid, BONES, PARENT } from "./humanoidFit.mjs";
+import { fitHumanoid, BONES as BODY, PARENT as BODY_PARENT } from "./humanoidFit.mjs";
 import { CLIPS, REST, quat } from "./stickRig.mjs";
 
 const TYPES = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }, FULL = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
@@ -45,8 +45,20 @@ export function stripRig(bytes) {
     return closeGlb(json, bin);
 }
 
-/** Rigs a GLB. { ok: true, bytes, fit, clips } or { ok: false, why }. facing as in fitHumanoid. */
-export function rigGlb(bytes, { facing = null } = {}) {
+/**
+ * A mouth for a face that has none to move: a dark slit laid on the front of the head, its lower lip on a "jaw" bone, which is what face/avatarStage.js
+ * turns with the voice. `height` is where, 0 at the neck and 1 at the crown. null where the front of the head has a hole or an edge there.
+ */
+function mouthOn(fit, idx, height) {
+    const P = fit.positions, H = fit.height, [cx, neck] = fit.joints.head, y = neck + (H - neck) * height; let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i + 1] - y) < 0.02 * H && Math.abs(P[i] - cx) < 0.3 * H && P[i + 1] > neck) { lo = Math.min(lo, P[i]); hi = Math.max(hi, P[i]); } const half = Math.min(hi - lo, 0.4 * H) * 0.17; if (!(half > 0.004 * H)) return null;
+    const front = (x) => { let z = -Infinity; for (let t = 0; t < idx.length; t += 3) { const [a, b, c] = [3 * idx[t], 3 * idx[t + 1], 3 * idx[t + 2]], d = (P[b + 1] - P[c + 1]) * (P[a] - P[c]) + (P[c] - P[b]) * (P[a + 1] - P[c + 1]); if (Math.abs(d) < 1e-14) continue; const u = ((P[b + 1] - P[c + 1]) * (x - P[c]) + (P[c] - P[b]) * (y - P[c + 1])) / d, v = ((P[c + 1] - P[a + 1]) * (x - P[c]) + (P[a] - P[c]) * (y - P[c + 1])) / d; if (u >= -1e-6 && v >= -1e-6 && u + v <= 1 + 1e-6) z = Math.max(z, u * P[a + 2] + v * P[b + 2] + (1 - u - v) * P[c + 2]); } return z; };
+    const N = 12, pos = [], ix = [], drop = []; let last = null; for (let i = 0; i <= N; i++) { const k = (2 * i) / N - 1, z = front(cx + k * half); if (!Number.isFinite(z) || (last !== null && Math.abs(z - last) > 0.03 * H)) return null; last = z; const lens = Math.sqrt(Math.max(0, 1 - k * k)), curve = 0.012 * H * k * k; pos.push(cx + k * half, y + 0.0025 * H * lens + curve, z + 0.006 * H, cx + k * half, y - 0.0025 * H * lens + curve, z + 0.006 * H); drop.push(0, 0.5 * lens); if (i) { const b = 2 * i; ix.push(b - 2, b - 1, b, b, b - 1, b + 1); } }
+    return { pos: Float32Array.from(pos), idx: Uint16Array.from(ix), drop, jaw: [cx, y + 0.02 * H, fit.joints.head[2]] };
+}
+
+/** Rigs a GLB. { ok: true, bytes, fit, clips, mouth } or { ok: false, why }. facing as in fitHumanoid; mouth: null for none, or its height on the head, 0 to 1. */
+export function rigGlb(bytes, { facing = null, mouth = null } = {}) {
     try {
         const src = openGlb(bytes), { json, bin } = src, used = json.extensionsRequired || [], packed = used.find((e) => /draco|meshopt/i.test(e));
         if (packed) return { ok: false, why: "it is compressed (" + packed + "); export it again without compression" }; if ((json.skins || []).length) return { ok: false, why: "it already has a skeleton" };
@@ -81,7 +93,10 @@ export function rigGlb(bytes, { facing = null } = {}) {
             attributes.JOINTS_0 = acc(fit.joint.slice(4 * first, 4 * (first + count)), "VEC4"); attributes.WEIGHTS_0 = acc(fit.weight.slice(4 * first, 4 * (first + count)), "VEC4");
             return { attributes, indices: acc(count < 65536 ? Uint16Array.from(ix) : ix, "SCALAR"), ...(p.material === undefined ? {} : { material: p.material }) };
         });
-        const at = (n) => fit.joints[n], up = (n) => PARENT[n], off = (n) => at(n).map((v, k) => v - (up(n) ? at(up(n))[k] : 0)), index = (n) => BONES.indexOf(n);
+        const lips = mouth === null ? null : mouthOn(fit, idx, Math.max(0.05, Math.min(0.9, mouth))), BONES = lips ? [...BODY, "jaw"] : BODY, PARENT = { ...BODY_PARENT, jaw: "head" }, mats = json.materials ? [...json.materials] : [];
+        if (lips) { const n = lips.pos.length / 3, min = [0, 1, 2].map((a) => Math.min(...lips.pos.filter((_, i) => i % 3 === a))), max = [0, 1, 2].map((a) => Math.max(...lips.pos.filter((_, i) => i % 3 === a))); mats.push({ name: "mouth", doubleSided: true, pbrMetallicRoughness: { baseColorFactor: [0.02, 0.004, 0.006, 1], metallicFactor: 0, roughnessFactor: 1 } });
+            primitives.push({ attributes: { POSITION: acc(lips.pos, "VEC3", { min, max }), NORMAL: acc(Float32Array.from({ length: 3 * n }, (_, i) => +(i % 3 === 2)), "VEC3"), JOINTS_0: acc(Uint8Array.from({ length: 4 * n }, (_, i) => (i % 4 === 0 ? BODY.indexOf("head") : i % 4 === 1 ? BODY.length : 0)), "VEC4"), WEIGHTS_0: acc(Float32Array.from({ length: 4 * n }, (_, i) => (i % 4 === 0 ? 1 - lips.drop[i >> 2] : i % 4 === 1 ? lips.drop[i >> 2] : 0)), "VEC4") }, indices: acc(lips.idx, "SCALAR"), material: mats.length - 1 }); }
+        const at = (n) => (n === "jaw" ? lips.jaw : fit.joints[n]), up = (n) => PARENT[n], off = (n) => at(n).map((v, k) => v - (up(n) ? at(up(n))[k] : 0)), index = (n) => BONES.indexOf(n);
         const nodes = BONES.map((n) => { const children = BONES.filter((c) => up(c) === n).map(index); return { name: n, translation: off(n), ...(children.length ? { children } : {}) }; });
         const inverse = acc(Float32Array.from(BONES.flatMap((n) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, ...at(n).map((v) => -v), 1])), "MAT4");
         const lean = {}; for (const s of ["L", "R"]) { const chain = ["upperArm." + s, "foreArm." + s, "hand." + s], ends = [at(chain[1]), at(chain[2]), fit.ends["hand." + s]]; chain.forEach((n, i) => { lean[n] = fromDown(ends[i].map((v, k) => v - at(n)[k])); }); }
@@ -89,10 +104,10 @@ export function rigGlb(bytes, { facing = null } = {}) {
             const n = Math.round(dur * 20) + 1, time = acc(Float32Array.from({ length: n }, (_, i) => (dur * i) / (n - 1)), "SCALAR", { min: [0], max: [dur] }), turns = Object.fromEntries(BONES.map((b) => [b, []])), lift = [], samplers = [], channels = [];
             for (let i = 0; i < n; i++) { const p = { ...REST, ...pose(i / (n - 1)) }, G = {}, W = {}; for (const b of BONES) { const u = up(b), g = quat(p[b] || [0, 0, 0]); G[b] = u ? mulQ(G[u], g) : g; W[b] = lean[b] ? mulQ(G[b], inv(lean[b])) : G[b]; const q = u ? mulQ(inv(W[u]), W[b]) : W[b], last = turns[b].slice(-4); turns[b].push(...(last.length && last.reduce((s, v, k) => s + v * q[k], 0) < 0 ? q.map((v) => -v) : q)); } lift.push(...off("hips").map((v, k) => v + (k === 1 ? ((p.lift || 0) * fit.height) / STICK_HEIGHT : 0))); }
             const track = (b, path, v, type) => { samplers.push({ input: time, output: acc(Float32Array.from(v), type), interpolation: "LINEAR" }); channels.push({ sampler: samplers.length - 1, target: { node: index(b), path } }); };
-            for (const b of BONES) if (b !== "root") track(b, "rotation", turns[b], "VEC4"); track("hips", "translation", lift, "VEC3"); return { name, samplers, channels };
+            for (const b of BONES) if (b !== "root" && b !== "jaw") track(b, "rotation", turns[b], "VEC4"); track("hips", "translation", lift, "VEC3"); return { name, samplers, channels };
         });
-        const { extensionsUsed, extensionsRequired, materials, textures, samplers, extensions } = json, keep = Object.fromEntries(Object.entries({ extensionsUsed, extensionsRequired, materials, textures, samplers, extensions, images }).filter(([, v]) => v !== undefined));
+        const materials = mats.length ? mats : undefined, { extensionsUsed, extensionsRequired, textures, samplers, extensions } = json, keep = Object.fromEntries(Object.entries({ extensionsUsed, extensionsRequired, materials, textures, samplers, extensions, images }).filter(([, v]) => v !== undefined));
         const out = { asset: { ...json.asset, version: "2.0", generator: "WebGLEngine/rig/glbRig.mjs" }, scene: 0, scenes: [{ nodes: [0, BONES.length] }], nodes: [...nodes, { name: "Body", mesh: 0, skin: 0 }], meshes: [{ name: "Body", primitives }], skins: [{ joints: BONES.map((_, i) => i), inverseBindMatrices: inverse, skeleton: 0 }], animations, ...keep, accessors, bufferViews: views, buffers: [{ byteLength: size }] };
-        const data = new Uint8Array(size); for (const [o, b] of chunks) data.set(b, o); return { ok: true, bytes: closeGlb(out, data), fit, clips: Object.keys(CLIPS) };
+        const data = new Uint8Array(size); for (const [o, b] of chunks) data.set(b, o); return { ok: true, bytes: closeGlb(out, data), fit, clips: Object.keys(CLIPS), mouth: !!lips };
     } catch (e) { return { ok: false, why: (e && e.message) || String(e) }; }
 }

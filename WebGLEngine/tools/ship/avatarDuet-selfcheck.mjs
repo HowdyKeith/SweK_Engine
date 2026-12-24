@@ -3,7 +3,7 @@
 // The gate for two avatars talking: ui/duet.mjs (who speaks, what they are told, when it ends), avatar-duet.html (the bodies) and its place in the panel.
 // Run: node tools/ship/avatarDuet-selfcheck.mjs (about 15 s; one headless page). No AI is asked and no voice is heard: /ai/chat is stood in for.
 // Broken on copies 2026-12-23, each caught: no end to a conversation, a tag left in, the pack's distance ignored, one AI for both, nobody answers, the mouth not
-// passed on, a stop not heard while one thinks.
+// passed on, a stop not heard while one thinks, a stale answer said, nobody waiting for the person, the named one not next.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
