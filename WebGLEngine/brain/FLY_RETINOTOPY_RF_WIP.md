@@ -6322,3 +6322,49 @@ From Part 130 this series was continued on two branches at once (2026-12-10 to 1
 - The figure: the two readings (`brain/ache2019FigS3B.json`, this line's; `brain/ache2019FigS3BLineB.json`, line B's; the same PDF) differ by at most 0.0067 mV on the control series, 0.0033 mV on LPLC2 silenced and 0.0047 mV on LPLC2's share, within the 0.005 to 0.009 mV per point each line gives as its reading error.
 - The model: the two builds differ in the disc's dtheta/dt as it pops on (here theta / step over one frame; line B 0), which moves only the LC4 term, and the LPLC2 share subtracts it out.
 - The verdict: this file's Part 137 and line B's Part 131 both read THEY DO NOT PART ON POP-ON DISCS, for the same reason -- the per-cell LPLC2 population gives nothing to a disc that pops on. That blind spot is the backlog item `fly-lplc2-pop-on-blind`, found by both lines.
+
+## Part 153. WHY THE CELLS ANSWER THE MIDDLE OF A DISC'S GROWTH AND LITTLE OF ITS BEGINNING OR END, REGISTERED (2026-12-24; backlog `fly-lplc2-partial-growths`; before its code and before any run)
+
+Keith, to a list of five suggested rounds whose first was this one: "Yes. Let's do all 5 items".
+
+**WHY.** Every percentage Klapoetke et al. give is of one growing disc, 5 to 60 degrees. Their Extended Data Figure 4 also gives four PARTIAL growths -- 5 to 20, 20 to 40, 40 to 60 and 60 to 80 degrees -- and the fly's cells end them at **40.44, 82.66, 42.46 and 1.98 %** of that whole growth's peak. The model's cells end them at **6.52, 75.20, 16.85 and 0.06 %**: the middle of the growth is nearly right and its beginning and end are not. Part 151 fitted an appearance response to panel h's circles while this was true underneath it, so nothing fitted to that figure can be trusted until the cells answer its growths as the fly's do. The question is whether ONE change to the cell mends it.
+
+**SEEN BEFORE THIS WAS WRITTEN:** the eight numbers above (the model's measured 2026-12-24 in an exploration, no response to things that appear, Part 151's committed band member, Part 151's 83 counted right cells centred on the stimulus); that the four sub-fields' offsets run 0.82 to 21.78 degrees and their radii 7.99 to 25.92, the largest offset plus radius being 38.35 against the cell window's 44.5; that the five stimuli take about 48 s on one core; and the arithmetic of a pure exponent, which wants about 0.66, 1.33, 0.96 and 1.14 for the four growths and so cannot fit them all. **Not seen:** any knob setting's answer, and no held-out reading.
+
+**THE FIT (fixed now).** The four ends above, each the mean over the cells of that cell's calcium at the motion's last frame as a per cent of its own peak to the growing disc, exactly as Part 151 measures `ends`. The score is the root-mean-square miss over the four: **FITS at 5.0 or less**, else **DOES NOT FIT**. (The four span 2 to 83 %, their spread about their mean is 29.9, and the figure's own scale is 0.71 % a pixel; 5.0 is about seven pixels and leaves at most a sixth of the spread unexplained.)
+
+**THE KNOBS, ONE AT A TIME (fixed now).** Each is a factor on what the cell already is, 1 being the model as it stands; the model's own output is the rectified sum squared.
+- **THE OUTPUT'S EXPONENT** p, the sum rectified then raised to p: 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, **2**, 2.5, 3.
+- **THE SUB-FIELDS' REACH**: every sub-field's offset from the cell's centre AND its radius times f: 0.5, 0.6, 0.7, 0.8, 0.9, **1**, 1.1. (1.16 is the largest the window allows and the run refuses any setting whose window does not fit.)
+- **THE SUB-FIELDS' OVERLAP**: the LPi territories' field times f: 0.5, 0.75, **1**, 1.25, 1.5.
+- **THE OPPOSING INHIBITION'S WEIGHT** (LPi): 0, 0.25, 0.5, 0.75, **1**, 1.5, 2.
+- **THE TANGENTIAL WEIGHT**: 0, 0.25, 0.5, 0.75, **1**, 1.5, 2.
+
+Each knob's own arm is its grid with everything else as it stands. **A FIFTH ARM, LABELLED AS TWO CHANGES AT ONCE AND NOT ONE:** the best (exponent, geometry knob) pair over the whole grid, which costs nothing because the cells' sums are kept per frame and every exponent and calcium is applied to them afterwards. Two free constants against four numbers is reported as such, and its held-out readings are what decide whether it means anything.
+
+**THE BAND.** Part 151's five calcium members, for the decay and rise alone (its fifth member's subtraction is of panel h's circles and has no meaning for a growth's end, so that member differs only by its decay of 1.870 s, making it the first member again; it is kept in the list so the band is Part 151's). The fit is read on the first member, and a reading the five do not agree on is **NOT SETTLED**, naming who differs.
+
+**HELD OUT (fixed now), for the settings that fit, at most the three whose miss is smallest.**
+1. **ARE THE SILENT STIMULI STILL SILENT?** Part 151's reading 2, unchanged: the five stimuli of panel b, none above the fly's highest cell (5.05, 4.56, 4.87, 5.79, 6.62 %).
+2. **IS THE LOOM'S TIMING KEPT?** Part 151's reading 5, unchanged: the Giant Fiber's four peak times against Figure 4b's, **KEPT** if the mean miss is at most 1.0 ms worse than the model as it stands.
+3. **ARE PANEL H'S CIRCLES STILL THERE TO BE FITTED?** The four circles at the setting, with no response to things that appear: the model gives 0 for all four, and a setting that gives anything above the fly's smallest circle (1.13 %) would answer a held disc by itself, which the cells do not.
+
+**THE CHECKS (nothing is written unless all hold).** At the knobs as they stand and p = 2: the four ends are the eight numbers' model half to all the digits Part 151's own code gives (the command recomputes them with `centred151`, not with this round's faster path, and compares bit for bit); and the five silent stimuli are `brain/lplc2OnsetRun.json`'s `without.silent` bit for bit. Every setting's cells must compile inside the window, and every run must be finite.
+
+**THE VERDICT.** `ENDS: <knob> AT <value> <FITS|DOES NOT FIT> (miss x) | NO SINGLE KNOB FITS; TWO AT ONCE: <FITS|DOES NOT FIT> (miss y); SILENCE <KEPT|LOST>; TIMING <KEPT|LOST>; CIRCLES <STILL EMPTY|ANSWERED>`.
+
+**WHAT EACH OUTCOME WOULD MEAN.**
+- A single knob FITS with all three held-out readings kept: the cells' answer to partial growths was one measured constant away, and that constant becomes the population's, with Part 151 re-asked on top of it.
+- NO SINGLE KNOB FITS but two at once do: the shape of the miss needs both a compressive output and a geometry change; it is reported as two constants fitted to four numbers and nothing is made the default on it.
+- NO SINGLE KNOB FITS and two at once do not: the model's cells are the wrong shape for partial growths in a way these five constants cannot mend, and Part 151's fit to panel h stands as a fit to one panel of a figure whose other panel the model misses. That is a stated limit, and the backlog keeps what is left.
+
+**EXPECTATIONS.**
+- The exponent alone FITS: 10 % (the arithmetic above).
+- The reach alone FITS: 35 %. Any single knob FITS: 45 %.
+- Two at once FIT: 60 %.
+- For the best setting: SILENCE KEPT 70 %, TIMING KEPT 60 %, CIRCLES STILL EMPTY 85 %.
+- The 60 to 80 growth is still under 1 % at the best setting: 65 %.
+
+**What it would not say.** Anything about the left population, about LC4, or about which of the cell's inputs a fitted constant stands for; and nothing about the fly's own spread, which the figure gives for ten cells on panel b alone.
+
+**The code, after this is committed:** `brain/lplc2Growth.mjs` (the knobs, the cells' sums kept per frame, the exponent and the calcium applied afterwards, the readings), `brain/lplc2Growth-selfcheck.mjs`, and `tools/ship/takeLplc2Growth.mjs [--write | --read]`, which writes `brain/lplc2GrowthRun.json` once.
