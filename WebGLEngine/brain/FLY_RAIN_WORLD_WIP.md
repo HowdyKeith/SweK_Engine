@@ -1668,3 +1668,63 @@ Lives of two minutes, wind 4 m/s, flowers a minute.
 **In the live page** (after the scoring; the trained fly set roaming, the rest as the page opens: rain 25 mm/h, wind 4 m/s, clouds 0.7, pond, birch, both eyes; on this machine's software card, no predator sent, no error). Through the look-round its compass stayed within a tenth of a degree of true, where in 17.6 the old fly's was 31 degrees off at the end of it. It came to the cream flower 7.6 s after it was set roaming with its reckoning 0.9 cm out (the old one 2.8), and then walked straight to the violet one, 12.1 s, 0.3 cm out, without searching. In the old fly's life, in which two predators were sent as well, that flower had not been found after 16.7 s. One life each, so it shows that the page does what the record's fly does, not how much better it is.
 
 **Tried afterwards, on practice gardens, and dropped** (not registered). What still leads STEADY astray might be the same on each way every time it walks it. So a fly was given a memory for that: for each way, from where to where, how far out its reckoning was at the end, and it aimed by that the next time. It found fewer flowers: 8.3 a minute against 8.9 under a clear sky (gardens 21 to 36: more in 6, fewer in 8), 8.1 against 8.7 under clouds of 0.7 (29 to 36: more in 2, fewer in 6). So most of what is left is not the same from one walk to the next. It was tried at one strength only, the whole of the last error.
+
+## 19. The birch in the pond (registered 2026-12-24, before its code and its run)
+
+Keith asked for it: **mirror the birch.** The pond of section 7 mirrors the sky and the predator. The birch stands right behind it, 11 cm from the far shore and two metres tall, and is missing from the water, where anyone looking at a still pond expects it.
+
+### 19.1 What is built
+
+**In the answer key.** Every ray that the water throws back is asked of every part of the tree, and of a flower if one stands there; what is nearer covers what is farther, the predator among them. Ripples lean the image up and down, not sideways, so a look is not simply blurred: it is followed at four places along its patch of water, each with the slope that the ripples have there, and the ripples too fine for it as twenty equal shares of a bell curve (the pond has five for its sky). A look wider than 0.015 radians, one of the many in a lens, is thrown back once for each of the pond's five shares, from the middle of its patch. Each thrown ray is a cone that is a little wider than its look, for what lies between the places followed.
+
+**On the card.** One more picture for every eye that looks: the tree from as far under the water as the eye is above it, which is just what still water shows. Only the parts that the pond can show go into it, with a margin for how steep its ripples are. The water looks its image up there, for every ray that its ripples throw back, in a coarser copy where the ray is wider.
+
+**An option,** `treeInPond`, of a scene and of the card's garden. Without it everything is drawn as before, bit for bit, so the older records hold.
+
+*Chosen, not measured:* the four places and the twenty shares; how much wider the cones are (0.2 of the lean that is lost, 0.5 of what a ripple turns from one place to the next), settled on practice looks against the mean of hair-thin rays; on the card, that what a ray meets is as far off as the trunk, or as high as the pictured parts are on average, whichever comes first. In still water nothing hangs on that. In ripples it shifts the fine detail of near and far twigs.
+
+*Left out:* puddles and wet soil show the sky alone. The streaks of the rain are not mirrored.
+
+### 19.2 Seen before this was written (practice, seeds 21 to 41)
+
+* *The key against the mean of 144 hair-thin rays a look*, what the image changes: the pixels of a picture 900 high r = 0.99 and a slope of 1.01 (4 m/s) and 1.06 (10 m/s). In still water it is the tree seen from under the water, to within 0.0002 of the light. The lenses of a fly at the water's edge, 32 looks each, five gardens: r = 0.98 to 1.00, slopes 0.88 to 0.98.
+* *The card against the key:* a person's picture of the pond, 150 by 100, at 0, 4, 10 and 15 m/s, in a flash, with the predator before and behind the tree: r = 0.99 or better, slopes 0.95 to 0.98, the whole colour 0.34 to 0.53 grey levels off on average (0.25 to 0.30 without the image). From under the crown, where next to nothing of it is to be seen, 0.90 and 1.00. At the page's own size, 900 by 600: 1.00 and 0.98 in still air, 0.91 and 0.91 at 4 m/s, where the fine detail tells. The 1,772 lenses at the water's edge: r = 0.99, slope 1.06.
+* *What it does to the view.* At home 9 to 26 of the fly's 1,772 lenses change by more than half a grey level, on the branch 4 at most, at the water's edge 122 to 196, by up to 25 levels in one.
+* *What it does to the fly:* 37 flights, each read with the image and without it, most of them at the water's edge facing the birch. Under the page's rule not one ended otherwise: no false alarm came or went, and in the 12 in which the predator came the first startle was in the same frame in 10, 3 frames earlier in one and 1 later in one. Nothing was tuned on them.
+* *What it costs* on this machine's software card: a page-sized view 1.11 s for 0.91, both eyes' faces 0.60 s for 0.50. It has not been timed on a graphics card.
+
+### 19.3 The runs
+
+66 flights, seeds 1013 to 1068, none used before. Each is drawn twice from the same garden, WITH the image and WITHOUT it, 32 looks a lens as in section 17, clouds of 0.7, both eyes. The page's rule reads them: HUSH where the fly stands, AFRESH where it walks.
+
+* **STILL**, nothing comes, 3 s. The fly stands where the image is largest to it: 1 cm from the water, on the straight line from its home to the birch, facing it. 4 m/s (1013 to 1018) and 10 m/s (1019 to 1024). 12. **STILL RAIN**, the same in the page's own weather, 4 m/s and 25 mm/h, with every ring (1025 to 1028). 4.
+* **LEAVE**, the same place: the predator hangs before the birch and leaves, or is suddenly gone. 4 m/s (1029 to 1033) and 10 m/s (1034 to 1038). 20.
+* **COME**, the same place: section 1's loom flight from straight ahead and 30 and 60 to either side of it and 90 to the right, level and from 30 up in turn. 4 m/s (1039 to 1044) and 10 m/s (1045 to 1050). 12. **COME RAIN**, in the page's weather (1051 to 1054). 4.
+* **ROAM**, the page's trained fly on its way, with STEADY's look-round and flowers there: 5 s with nothing coming, in the dry and in rain by turns (1055 to 1060). 6. **ROAM COME**: with a predator, from eight of section 17's ways (1061 to 1068). 8.
+
+A spike counts from frame 50 where the fly stands and from the hundredth where it walks, as in 16.3 and 17.3.
+
+### 19.4 Forecasts
+
+"False" is a counted startle in either eye by the page's rule; "in time" is a first one with the predator 10 to 70° wide.
+
+| id | forecast | how sure |
+|---|---|---|
+| M1 | At the water's edge the image changes at least 90 lenses by more than half a grey level, the mean over a flight, in every one of the 52 flights | 82 % |
+| M2 | For the walking fly fewer than 30, the mean of its 14 flights | 90 % |
+| Q1 | Nothing comes: false with the image in at most 1 of 22 | 90 % |
+| Q2 | It leaves or is gone: false with the image in at most 1 of 20 | 88 % |
+| Q3 | Of these 42, at most 1 is false with the image and not without it | 90 % |
+| C1 | It comes: in time with the image in at least 21 of 24 | 88 % |
+| C2 | And in at most 1 fewer than without it | 95 % |
+| C3 | Where both are in time, the first startle is in the same frame in at least 7 of 10 | 80 % |
+| C4 | And never more than 5 frames later with the image | 82 % |
+| S1 | By SURE, which startles more easily, LEAVE is false with the image in as many flights as without it, give or take 2 | 88 % |
+
+**What will be done with it, said now.**
+
+* If Q3 and C2 hold, the page's pond mirrors the birch from the start, for the person and for both the fly's eyes alike, and the backlog's item is closed.
+* If either fails, the image gets a box of its own on the page that starts empty, with what it costs the fly beside it, and the item stays open for that.
+* No other way of drawing the image will be tried on these flights.
+
+**What it will not say.** How a fly sees a mirror image: water polarises what it throws back, and the fruit fly sees that with a pathway of its own (Wernet et al. 2012, doi 10.1016/j.cub.2011.11.028); this eye does not. Nor what the image does to a fly that stands anywhere else than at the water's edge, or walks beside it for long.
