@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "a2b92f32795ef4c08697b1ee5af7b662830d4cc2",
+ "head": "2a323e95fadd1cf8eeb369a0c30699b0a232957e",
  "bodies": {
   "abyssal-garden": [
    {
@@ -264,8 +264,8 @@
   "flybody": [
    {
     "path": "tools/ship/flyReal-selfcheck.mjs",
-    "bytes": 53867,
-    "sha": "a2b92f32795ef4c08697b1ee5af7b662830d4cc2"
+    "bytes": 53837,
+    "sha": "2a323e95fadd1cf8eeb369a0c30699b0a232957e"
    },
    {
     "path": "tools/ship/flyRealBake.mjs",
@@ -671,7 +671,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 80109,
-    "sha": "41db2c3be996cb8162db100022840e954c11378a"
+    "sha": "2a323e95fadd1cf8eeb369a0c30699b0a232957e"
    }
   ],
   "hyparquet-compressors": [
@@ -783,7 +783,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 80109,
-    "sha": "41db2c3be996cb8162db100022840e954c11378a"
+    "sha": "2a323e95fadd1cf8eeb369a0c30699b0a232957e"
    }
   ],
   "male-cns": [
@@ -1340,7 +1340,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 80109,
-    "sha": "41db2c3be996cb8162db100022840e954c11378a"
+    "sha": "2a323e95fadd1cf8eeb369a0c30699b0a232957e"
    },
    {
     "path": "tools/ship/snowflowVendor-selfcheck.mjs",
@@ -1999,7 +1999,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 80109,
-    "sha": "41db2c3be996cb8162db100022840e954c11378a"
+    "sha": "2a323e95fadd1cf8eeb369a0c30699b0a232957e"
    },
    {
     "path": "tools/ship/pipboyWireframe-selfcheck.mjs",
@@ -2568,7 +2568,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 80109,
-    "sha": "41db2c3be996cb8162db100022840e954c11378a"
+    "sha": "2a323e95fadd1cf8eeb369a0c30699b0a232957e"
    },
    {
     "path": "tools/ship/threePatch.mjs",
@@ -2649,7 +2649,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 80109,
-    "sha": "41db2c3be996cb8162db100022840e954c11378a"
+    "sha": "2a323e95fadd1cf8eeb369a0c30699b0a232957e"
    },
    {
     "path": "tools/ship/seaPatch-selfcheck.mjs",

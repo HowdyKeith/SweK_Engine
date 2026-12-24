@@ -103,7 +103,7 @@ sec("0. THE REGISTER AS COMMITTED, AND THE SHAPE OF THESE FILES");
     const asks = (s) => [...bare(s).matchAll(/\bimport\s*(?:[\w$*{}\s,]+?\bfrom\s*)?["']([^"']+)["']|\bexport\s*[\w$*{}\s,]+?\bfrom\s*["']([^"']+)["']|\bimport\s*\(\s*["'`]([^"'`]+)["'`]/g)].map((m) => m[1] || m[2] || m[3]);
     const from = [...MINE, ...WITH_DOM].flatMap((f) => asks(text(f)).map((m) => [f, m])), other = from.filter(([, m]) => !/^\.\.?\//.test(m) || (/vendor\//.test(m) && !/vendor\/three\//.test(m)));
     ok("they import only each other, today's fly and the vendored three.js", other.length === 0 && from.length >= 10, wrong(other.map((x) => x.join(" imports "))) || `${from.length} imports`);
-    ok("and that scan sees an import wherever it stands in a line, and none in a comment", asks('import { a, b as c } from "./x.mjs"; import "node:fs"; export * from "./y.mjs"; const z = await import("./z.mjs"); // import "no"').join() === "./x.mjs,node:fs,./y.mjs,./z.mjs" && asks('export const NAME = "a"; /* import "no" */').length === 0);
+    ok("and that scan sees an import wherever it stands in a line, and none in a comment", asks('import { a, b as c } from "@x"; import "node:fs"; export * from "@y"; const z = await import("@z"); // import "no"').join() === "@x,node:fs,@y,@z" && asks('export const NAME = "a"; /* import "no" */').length === 0);
 }
 
 // ========================================================================================================================================================================

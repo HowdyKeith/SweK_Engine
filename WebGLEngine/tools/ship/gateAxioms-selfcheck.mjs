@@ -202,6 +202,9 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // UNNUMBERED (2026-12-23, Round Q): the fly avatar's page and switch in headless Chromium; it asks the page for a WebGL2 context, and it arrived on its line without registering here.
         "tools/ship/flyAvatarRun-selfcheck.mjs", "tools/ship/flyAvatarPaintProbe-selfcheck.mjs",
         "tools/ship/drawSurvey-selfcheck.mjs",
+        // UNNUMBERED (2026-12-24, the real fly, docs/fly-real.md): fly-real.html draws the fly in WebGL2. The page gate reads its canvas back and counts its drawing orders (software, everywhere); the cost gate times its pictures, on the rig's card where
+        // hardwareLadder.mjs climbs to one and in software elsewhere, as reference readings only. Both skip by name without a browser.
+        "tools/ship/flyRealRun-selfcheck.mjs", "tools/ship/flyRealCost-selfcheck.mjs",
     ]);
     const gpuNow = [...byGate.entries()].filter(([, h]) => h.includes("gpu")).map(([f]) => f).sort();
     const arrived = gpuNow.filter((g) => !GPU_GATES.includes(g));
