@@ -4095,6 +4095,13 @@ export const NEXT_ROUNDS = [
         why: "Every wide view ended in gray fog 112 units out.",
     },
     {
+        id: "open-the-pages",
+        blocker: "CLOSED -- 2026-12-23: a release opens the pages before it is verified. tools/ship/openPages.mjs starts the bridge of the tree, asks it for every script, style sheet and wasm file that any page loads, and opens the engine page and every page the round touched in a real browser; shipVerdict.mjs runs it first and does not ship on a fault, or when it could not run. --all opens all 510. On v4951 it names /tv/TVWall.js, /tv/TVScreenCamera.js and /tv/TVOverlay.js as not served and the engine page as never finished starting. THE FIRST FULL RUN FOUND THREE PAGES THAT HAD NOT WORKED FOR MONTHS, FIXED: pipboy-models.html read a variable before it was declared, so none of its screen, map, camera or overlay controls had been set up since v4119; sandbox-gpu.html asked for a Walk button that was never put on the page, which stopped the script before the blast, the crates, digging and the first frame (Save, Load, Export and Import were missing too); splat_viewer.html lacked postprocessing/Pass.js wherever Spark was installed, and behind that Spark's renderer was never put in the scene. indexPlus.html stands in tools/ship/page-open-known.json: its engine files are in no commit.",
+        what: "Open the pages in a real browser as a step of every release. v4951 went out with an engine page that could not start through the bridge, and every gate was green. Asked 2026-12-23.",
+        how: "Done. tools/ship/pageOpen-selfcheck.mjs is new and needs its gateSweep entry and its timing (about 30 s) when this ships, like the gates of distant-hills.",
+        why: "No gate and no step of a release had ever loaded a page through the bridge, so a fault between the two could not be seen.",
+    },
+    {
         id: "sand-glows-white",
         blocker: "OPEN",
         what: "Beaches and deserts are drawn about 2.2 times as bright as their color, like lamps: SAND's red (0.92) is over the ground shader's glow gate, smoothstep(0.85, 0.95, max channel). Snow and ice are over it too (render/hdrCost.mjs lists all five). With distant hills a desert now shines to the horizon.",

@@ -4697,6 +4697,9 @@ function _swekStore() {
 }
 
 const server = http.createServer((req, res) => {
+    // SWEK_READ_ONLY -- the page check of a release (tools/ship/pageOpen.mjs) opens every page only to see that it starts, and a page may ask for more as it opens: splat_viewer.html has the bridge
+    // download Spark into vendor/. In that mode whatever is not a plain question is refused here, before any route sees it.
+    if (process.env.SWEK_READ_ONLY && !["GET", "HEAD", "OPTIONS"].includes(req.method)) { req.resume(); res.writeHead(403, { "Content-Type": "application/json" }); res.end('{"ok":false,"error":"read only: this bridge was started to look at pages"}'); return; }
     // v1912 — register remote (through-tunnel) sessions for EVERY request, not only static-file
     // serves. Previously _noteRemote ran only inside serveStaticFile(), reached AFTER the API routes
     // return — so a remote client hitting API endpoints (or an idle browser only polling

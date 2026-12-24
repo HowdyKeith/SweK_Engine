@@ -321,6 +321,24 @@ export function labelRefusedTrailer(version, r) {
             `[ship] DO NOT SHIP -- NOT RUN: the label ${version} is not free; take the number versionPreflight --next names and bump again`].join("\n");
 }
 
+// *** UNNUMBERED (2026-12-23) -- THE PAGES, OPENED BEFORE THE SWEEP IS PAID FOR. *** v4951 was given a SHIP with an engine page that
+// could not start through the bridge: no gate and no step of a release had ever opened one. tools/ship/openPages.mjs now opens the
+// engine page and every page this round touched, a minute or a few, and what it cannot open, or could not run, is not shipped.
+// A stand-in verify opens nothing unless a check is passed, and neither does SWEK_QUICKSWEEP=0, as with the readiness check.
+export const openThePages = (eng, onChild) => runProcess(process.execPath, [path.join(eng, "tools", "ship", "openPages.mjs")], { cwd: eng, echo: true, onChild });
+export function chosenPages({ eng = ENG_HERE, verifyPath = null, pages, env = process.env } = {}) {
+    if (pages !== undefined) return pages;
+    return isRealVerify({ eng, verifyPath }) && env.SWEK_QUICKSWEEP !== "0" ? openThePages : null;
+}
+/** What the page check's exit status means: { ok, reason }. 0 passes only when its last line agrees; 3 is NOT RUN; anything else is a page that does not start, or a check that did not finish. */
+export function pagesVerdict({ code, tail }) {
+    const last = String(tail || "").split("\n").pop().replace(/^\[pages\]\s*/, "").trim();
+    if (code === 0) return /^ALL OPEN\b/.test(last) ? { ok: true, reason: last } : { ok: false, reason: "NO VERDICT: the page check exited 0 and its last line does not say ALL OPEN" };
+    if (code === 1) return { ok: false, reason: `a page does not start: ${last}` };
+    if (code === 3) return { ok: false, reason: `NOT RUN: the pages were not opened: ${last.replace(/^NOT RUN[^:]*:\s*/, "")}` };
+    return { ok: false, reason: `NO VERDICT: the page check did not finish (exit ${code})` };
+}
+
 export function notReadyTrailer(items) {
     return [
         ...items.map((n) => `[ship]   not ready  ${n.what}`),
@@ -334,7 +352,7 @@ export function notReadyTrailer(items) {
 // stand-in verify rather than a twenty-minute sweep. The CLI below passes none, so the tree's own verify.mjs runs and the
 // readiness check comes first; shipVerdict-selfcheck section 9 runs that CLI line itself from a stub tree. `preflight`,
 // `nextStep`, `env` and `scan` likewise (v4844: the in-process drives each read all 6,800 tracked files without `scan`).
-export async function main({ eng, argv = [], verifyPath = null, preflight = undefined, nextStep = undefined, labelCheck = undefined, env = process.env, scan = scanTracked,
+export async function main({ eng, argv = [], verifyPath = null, preflight = undefined, nextStep = undefined, labelCheck = undefined, pages = undefined, env = process.env, scan = scanTracked,
                              out = (m) => console.log(m), exit = (c) => process.exit(c) }) {
     const root = path.resolve(eng, "..");
     const t0 = Date.now();
@@ -374,6 +392,17 @@ export async function main({ eng, argv = [], verifyPath = null, preflight = unde
             return { ship: false, notRun: true, reason: `NOT RUN: the label ${version} is not free -- ${before.refusal}` };
         }
         out(`[ship] label ${version}: free on every branch${before.fetched ? " (every branch head fetched first)" : ""}`);
+    }
+    const openPages = chosenPages({ eng, verifyPath, pages, env });
+    if (openPages) {
+        const p = pagesVerdict(await openPages(eng, (c) => { child = c; }));
+        if (!p.ok) {
+            out(`\n[ship] verify exit=none  not run -- the pages come first, and what they show has to be put right anyway`);
+            out(`[ship] DO NOT SHIP -- ${p.reason}`);
+            exit(1);
+            return { ship: false, notRun: true, reason: p.reason };
+        }
+        out(`[ship] pages: ${p.reason}`);
     }
     const verify = await runProcess(process.execPath, [verifyPath || path.join(eng, "tools", "ship", "verify.mjs"), ...argv],
                                     { cwd: eng, echo: true, onChild: (p) => { child = p; } });

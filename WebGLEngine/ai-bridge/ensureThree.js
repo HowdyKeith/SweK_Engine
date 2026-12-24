@@ -89,6 +89,8 @@ const FILES = [
     ["jsm/libs/basis/basis_transcoder.wasm", "examples/jsm/libs/basis/basis_transcoder.wasm"],
     ["jsm/libs/basis/README.md", "examples/jsm/libs/basis/README.md"],
     ["jsm/utils/WorkerPool.js", "examples/jsm/utils/WorkerPool.js"],
+    // The one addon that Spark imports (ai-bridge/ensureSpark.js fetches Spark itself, for splat_viewer.html).
+    ["jsm/postprocessing/Pass.js", "examples/jsm/postprocessing/Pass.js"],
     // NOTE: jsm/libs/meshoptGltf.js is NOT in this list on purpose -- it is this engine's own code
     // (wires EXT_meshopt_compression into GLTFLoader), not an upstream file; there is nothing to
     // re-fetch it FROM. jsm/utils/TextureUtils.js was dropped from vendor/three entirely at the

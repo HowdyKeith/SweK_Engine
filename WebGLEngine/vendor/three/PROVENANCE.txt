@@ -16,6 +16,12 @@ this engine's own and was not touched. Measured before the swap: the 305 gates w
 this tree and on a worktree with 0.186.1, differ by this record (krbnCompareLive reads the revision from the line
 below's shape) and the orrery's bake -- nothing else.
 
+ADDED 2026-12-23: jsm/postprocessing/Pass.js, from the same three@0.186.1 tarball (examples/jsm/postprocessing/Pass.js,
+4218 bytes, sha256 444b409c235ead986893c472e720da1b779a56985c7d10b279c7944b52bd61c5). It is the one addon that Spark
+2.1.0 imports, and without it splat_viewer.html could not start on any machine where Spark had been installed. It imports
+only from 'three' (BufferGeometry, Float32BufferAttribute, OrthographicCamera, Mesh). On the same day the other vendored
+files were compared with that tarball again: each is byte for byte the published one.
+
 RE-VENDORED 2026-09-14: r160 -> 0.185.1, backlog "vendor-three-r160-stale" (tools/ship/nextRounds.mjs).
 Same version vendor/three-webgpu already re-vendored to on 2026-09-08 (see that directory's own
 PROVENANCE.txt/README.md, used as this record's template) -- reusing tools/ship/three-probe.json's
@@ -160,10 +166,9 @@ EVIDENCE:
 A scraper picking the commonest URL would still file three.js under KhronosGroup. That is why this
 record exists as an attestation with its reasoning, and not as a scan.
 
-NOT RE-VENDORED, STATED PLAINLY RATHER THAN LEFT IMPLICIT: examples/jsm/postprocessing/ was never
-vendored at r160 and still is not at 0.185.1 -- a pre-existing gap (ai-bridge/ensureSpark.js's own
-header already documents it, for a different reason: spark's postprocessing imports resolve against
-"/vendor/three/jsm/" and 404 there) that this round did not create and was not asked to close.
+NOT RE-VENDORED AT 0.185.1, STATED PLAINLY RATHER THAN LEFT IMPLICIT: examples/jsm/postprocessing/ was
+never vendored at r160 and was not then either -- a gap (spark's postprocessing import resolves against
+"/vendor/three/jsm/" and got a 404 there) that was closed on 2026-12-23, see the top of this record.
 
 ---- jsm/loaders/FBXLoader.js + its dependency closure -- vendored at r160, added for backlog
 "fbx-ingest-has-no-loader" (tools/ship/nextRounds.mjs, commit 48488938): .fbx is treated as a
