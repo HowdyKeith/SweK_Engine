@@ -10,7 +10,7 @@
   "job": "r102-test"
  },
  "since": "2026-12-24T01:20:12.513Z",
- "seen": "2026-12-24T07:20:22.140Z",
+ "seen": "2026-12-24T07:30:21.855Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
