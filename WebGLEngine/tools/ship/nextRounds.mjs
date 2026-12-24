@@ -5585,7 +5585,8 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "hand-metrics-consumers",
-        blocker: "OPEN",
+        blocker: "DONE 2026-12-23 (branch claude/tier-2-keys-patch-4lwhzk): render/handGrab.mjs and \"Things to pick up\" on finger-layer.html, gate tools/ship/handGrab-selfcheck.mjs, which plays a recorded hand track to the page. The pinch metric (or a fist) closes the character's hand on what its fingertips cover, asked by a ray from the viewer's eye through them. "
+            + "ONE CHANGE TO THE ROW: the ray does not go through the tracker's cursor, which is a point of the camera's picture; it goes through the character's fingertips, which is where the hand is seen to be. The character's arm now goes where your hand is in the picture (render/armPose.mjs, tools/ship/handPose-selfcheck.mjs), and that is what brings the fingertips to a thing. NOT tried with a live webcam.",
         what: "Read after v4928 (deferral tranche): still open in part. face/MediaPipeHandTracker.js l.20 defers consumer wiring of the hand metrics, naming cursor->raycast and pinch->grab. Neither exists; the hand-tracking demo, ui/gestureVfx.js and tools/roundhouse/handsBind.mjs consume the metrics in other ways.",
         how: "Wire cursor to a scene raycast and pinch to a grab on one page, with a gate that drives a recorded hand track.",
         why: "The two examples the tracker's header names are the ones nobody built.",
@@ -5633,7 +5634,11 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rigged-hands-from-handcraft",
-        blocker: "OPEN",
+        blocker: "DONE 2026-12-23 (branch claude/tier-2-keys-patch-4lwhzk). (a) and (b): vendor/handcraft, vendor/emotes, render/fingerLayer.mjs, finger-layer.html and tools/ship/fingerLayer-selfcheck.mjs. (c): render/handPose.mjs turns MediaPipe's 21 points a hand into the same 15 joints, "
+            + "the page has a camera button and sample hands for no camera, and tools/ship/handPose-selfcheck.mjs is the gate. Tried end to end with real MediaPipe and a film of its test photographs as the camera; NOT tried with a live webcam. 2026-12-23, asked for next: render/armPose.mjs raises the arm and turns the wrist as well, and fingerspell.html (render/fingerspell.mjs, tools/ship/fingerspell-selfcheck.mjs) spells words in the American manual alphabet on the same character. That is spelling, not signing, and NO FLUENT SIGNER HAS CHECKED IT. The same day: the page also reads the letters off your hand (render/letterReader.mjs, tools/ship/letterReader-selfcheck.mjs): 44 of 48 recorded hands it had not been fitted to, J and Z by the way the fingertip goes, and no person has tried those two. "
+            + "FOUND ON THE WAY: both webcam trackers had a rewritten address where the MediaPipe package and version belong, so no camera page could start; they are pinned to tasks-vision 0.10.21 now. "
+            + "ONE CORRECTION TO THE ROW: the joint names match and the hands do not. Handcraft's index side is +Y of the hand and the character's is +Z, so a clip bound by name bends the fingers sideways: 49 degrees off a bone on average, 92 at most, over all 128 finger clips. "
+            + "Its own retarget/adapter.js turns them right (0.3 on average, 3.3 at most) and then moves fingers apart where the character's thicker ones would meet (0.9 and 19).",
         what: "Hand movement for rigged characters. kevintngo/handcraft (MIT, read 2026-12-22 at af2c578e; the author of our vendor/nightglass-afterstrike) is 64 hand motions at 60 fps for either hand -- grips, gestures, catching a rope, passing a ball -- as "
             + "one plain glTF file: library/hands.glb, 8.7 MB, 256 clips (each motion left and right, fingers only and with the wrist), a wrist and 15 finger joints a hand. The same author's kevintngo/emotes (MIT, read at f5ee4b27) is a full-body character, 53 joints and "
             + "36 clips with finger tracks (pack/Emotes.glb, 11.5 MB); its 32 hand joints carry EXACTLY handcraft's names (hand_l, index_01_l ... thumb_03_r), so handcraft's finger clips should bind to it by name. Read, not run.",
