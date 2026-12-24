@@ -25,6 +25,7 @@
 //   V16 the row back to TAKEN 1 | V17 the overlap row's withdrawal gone 1 | V18 the library's even cut made the cut on OWN 11 | V19 the gate cutting the earlier homes on OWN twice 4 | V20 the flight after the
 //   reading on the other set's lives 1. V1 did not run at first (its target stood twice in the file, in the fly's record and its recheck) and was aimed again. Before the sabotages the row on the fifteen notes
 //   had found five of my own numbers rounded twice, each off by 0.001; they are the records' now.
+//   2026-12-24, the fresh-sets row widened to name BASES: V21 a base moved by one 2.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -51,7 +52,7 @@ console.log("flyGainEvenCut-selfcheck -- the overlap and the gain on 1,200 lives
 
 console.log("1. THE ROUND'S NUMBERS");
 section(() => {
-    ok("!! fresh sets: K9 = mixedLives(850000000, 1200), K10 = mixedLives(860000000, 1200), the 48 flies", J(W.K9) === J(mixedLives(850000000, 1200)) && J(W.K10) === J(mixedLives(860000000, 1200)) && J(W.SETS[9]) === J(W.K9) && J(W.SETS[10]) === J(W.K10) && W.N_LIVES === 1200 && W.ARMS.length * W.SEEDS.length === 48);
+    ok("!! fresh sets: K9 = mixedLives(850000000, 1200), K10 = mixedLives(860000000, 1200), the 48 flies", J(W.BASES) === J({ 9: 850000000, 10: 860000000 }) && J(W.K9) === J(mixedLives(850000000, 1200)) && J(W.K10) === J(mixedLives(860000000, 1200)) && J(W.SETS[9]) === J(W.K9) && J(W.SETS[10]) === J(W.K10) && W.N_LIVES === 1200 && W.ARMS.length * W.SEEDS.length === 48);
     const libs = fs.readdirSync(path.join(ENG, "tools", "ship")).filter((f) => f.endsWith(".mjs") && !f.startsWith("flyGainEvenCut") && !f.startsWith("takeFlyGainEvenCut") && f !== "nextRounds.mjs").filter((f) => /\b8[56]0000000\b/.test(src(path.join("tools", "ship", f))));
     ok("!! no other library uses either base (the lives are fresh)", libs.length === 0, libs.join(", "));
     ok("!! the seed 20261223, the tie 3 lives, the recheck 50, the results file, the four ways in order", W.SEED === 20261223 && W.TIE === 3 && W.RECHECK === 50 && W.RESULTS === "brain/flyGainEvenCutRound.jsonl" && J(W.WAYS) === J(["OWN", "BEFORE", "LEN", "DIR"]) && J(W.KEYS) === J(["own", "before", "len", "dir"]));

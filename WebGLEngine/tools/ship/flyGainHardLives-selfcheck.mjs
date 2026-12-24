@@ -24,7 +24,8 @@
 //   moved 1 | V4 the halves' table moved 1 | V5 a missed expectation called met 1 | V6 the other miss called met 1 | V7 the stop unsaid 1 | V8 hard less easy moved 1 | V9 what was seen after called a test 1 |
 //   V10 AFTER less CORR given a word 1 | V11 the earlier rounds' spread moved 1 | V12 the quarter not said to be picked after 1 | V13 the even-cut note's answer turned 1 | V14 its numbers turned 1 |
 //   V15 the row back to TAKEN 1 | V16 the power row says it was tested 1 | V17 the library sorts by the homes measured 9 | V18 Q3 reads the full correction 8 | V19 SORT flown in the measuring gusts 2 |
-//   V20 the flight after the reading on the other set's lives 2. All red the first time.
+//   V20 the flight after the reading on the other set's lives 2. All red the first time. With three rows widened on 2026-12-24 to name BASES, MEASURED and lifeIn: V21 lifeIn flies the next draw 3 |
+//   V22 the measured ways turned round 2. V21 was red at first by the older rows alone: the new one held lifeIn against flights lifeIn had flown; it is held against lives flown by hand now.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -54,12 +55,12 @@ console.log("flyGainHardLives-selfcheck -- the correction's gain on lives sorted
 
 console.log("1. THE ROUND'S NUMBERS");
 section(() => {
-    ok("!! fresh sets: K11 = mixedLives(870000000, 1200), K12 = mixedLives(880000000, 1200), the 48 flies; not the prototype's", J(W.K11) === J(mixedLives(870000000, 1200)) && J(W.K12) === J(mixedLives(880000000, 1200)) && J(W.SETS[11]) === J(W.K11) && J(W.SETS[12]) === J(W.K12) && W.N_LIVES === 1200 && W.ARMS.length * W.SEEDS.length === 48 && !OWN.some((L) => W.K11.includes(L) || W.K12.includes(L)));
+    ok("!! fresh sets: K11 = mixedLives(870000000, 1200), K12 = mixedLives(880000000, 1200), the 48 flies; not the prototype's", J(W.BASES) === J({ 11: 870000000, 12: 880000000 }) && J(W.K11) === J(mixedLives(870000000, 1200)) && J(W.K12) === J(mixedLives(880000000, 1200)) && J(W.SETS[11]) === J(W.K11) && J(W.SETS[12]) === J(W.K12) && W.N_LIVES === 1200 && W.ARMS.length * W.SEEDS.length === 48 && !OWN.some((L) => W.K11.includes(L) || W.K12.includes(L)));
     const libs = fs.readdirSync(path.join(ENG, "tools", "ship")).filter((f) => f.endsWith(".mjs") && !/^(take)?[fF]lyGainHardLives/.test(f) && f !== "nextRounds.mjs").filter((f) => /\b8[78]0000000\b/.test(src(path.join("tools", "ship", f))));
     ok("!! no other library uses either base (the lives are fresh)", libs.length === 0, libs.join(", "));
     const d = W.ARMS.flatMap((a) => W.SEEDS.map((s) => W.drawsOf(a, s))), all = d.flatMap((x) => [x.sort, x.measure]);
     ok("!! EVERY FLY SORTS AND MEASURES IN GUST DRAWS OF ITS OWN: 96 different ones, 1 to 96, the fly at place i in 2i + 1 and 2i + 2", new Set(all).size === 96 && Math.min(...all) === 1 && Math.max(...all) === 96 && d.every((x, i) => x.sort === 2 * i + 1 && x.measure === 2 * i + 2) && W.placeOf("HOMEP", 1) === 0 && W.placeOf("H16BYC", 12) === 47 && (() => { try { W.placeOf("X", 1); return false; } catch { return true; } })());
-    ok("!! the seed 20261224, the tie 3 lives, the recheck 50, the results file, the four flights in order, the three ways of the set-off round at tau 175", W.SEED === 20261224 && W.TIE === 3 && W.RECHECK === 50 && W.RESULTS === "brain/flyGainHardLivesRound.jsonl" && J(W.KEYS) === J(["sort", "own", "corr", "after"]) && J(W.WAYS) === J({ own: [0, 0], corr: [2, 2], after: [0, 2] }) && W.TAU === 175);
+    ok("!! the seed 20261224, the tie 3 lives, the recheck 50, the results file, the four flights in order, the three ways of the set-off round at tau 175", W.SEED === 20261224 && W.TIE === 3 && W.RECHECK === 50 && W.RESULTS === "brain/flyGainHardLivesRound.jsonl" && J(W.KEYS) === J(["sort", ...W.MEASURED]) && J(W.MEASURED) === J(["own", "corr", "after"]) && J(W.WAYS) === J({ own: [0, 0], corr: [2, 2], after: [0, 2] }) && W.TAU === 175);
     const s = "SORTED BY HOMES FLOWN IN OTHER GUSTS,", t = (x) => [`${s} ${x} HELPS THE HARD LIVES MORE THAN THE EASY ONES`, `${s} ${x} HELPS THE HARD LIVES LESS THAN THE EASY ONES`, `${s} ${x} CANNOT BE TOLD TO HELP EITHER MORE`];
     const q2 = ["ON THE EASY LIVES THE FULL CORRECTION FINDS HOME BETTER THAN THE FLY'S OWN TALLY", "ON THE EASY LIVES THE FULL CORRECTION FINDS HOME WORSE THAN THE FLY'S OWN TALLY", "ON THE EASY LIVES THE FULL CORRECTION CANNOT BE TOLD FROM THE FLY'S OWN TALLY"];
     ok("!! the words of the three questions: above, below, cannot", J(W.WORDS) === J({ Q1: t("THE FULL CORRECTION"), Q2: q2, Q3: t("CORRECTING ONLY ON THE WAY HOME") }));
@@ -104,6 +105,7 @@ section(() => {
     ok("!! THE TIE ON K11: K1's first 3 lives in the plain scene give the set-off mixed round's committed OWN, CORR and AFTER homes to the bit, three different flights", ["own", "corr", "after"].every((w) => J(t.tie[w]) === J(so[w].slice(0, 3))) && new Set(Object.values(t.tie).map(J)).size === 3 && Object.keys(t.tie).length === 3, J(t.tie.corr));
     const two = OWN.slice(0, 2), v = W.flyOne("COURSE64", 4, 12, F, two), d = W.drawsOf("COURSE64", 4), by = (w, draw) => two.map((L) => { const env = new GustDrawHomeEnv(draw), fly = flyOf("COURSE64", 4, w); let o = env.reset(L), done = false; while (!done) { const r = env.step(fly.act(o)); o = r.obs; done = r.done; } return env.score(); });
     ok("!! *** SORT IS THE FLY'S OWN TALLY IN ITS SORTING GUSTS, AND OWN, CORR AND AFTER ARE ALL IN ITS MEASURING GUSTS ***, flown again here", d.sort === 31 && d.measure === 32 && J(v.sort) === J(by("own", 31)) && J(v.own) === J(by("own", 32)) && J(v.corr) === J(by("corr", 32)) && J(v.after) === J(by("after", 32)) && J(v.sort) !== J(v.own), J([v.sort, v.own, v.corr, v.after].map((x) => x.map((y) => +y.toFixed(3)))));
+    ok("!! lifeIn flies one life in the gust draw it is given: the home of the same life flown here by hand in draw 31, and in draw 32", W.lifeIn(flyOf("COURSE64", 4, "own"), two[1], 31) === by("own", 31)[1] && W.lifeIn(flyOf("COURSE64", 4, "corr"), two[1], 32) === by("corr", 32)[1]);
     ok("!! no tie on K12; the record names its fly, its set and its committed weights", v.tie === undefined && v.kind === "fly" && v.set === 12 && v.weightsHash === N.committedOf("COURSE64", 4, F).weightsHash && SO.WAYS.after[1] === 2);
 });
 

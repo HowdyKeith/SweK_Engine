@@ -17579,6 +17579,17 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
             "node tools/ship/sweepRotation.mjs --gate <name> --cap-s 600 --write on 2026-12-23, one after another with the two rounds' own runs (three processes) going on the box, exit 0: letterReader 16846 ms, " +
             "handGrab 13078, flyEscapeLateJump 6667, flyGainEvenCut 76831, handPose 24851, fingerspell 13240. Sabotaged in their own headers: letterReader 31 ways, handGrab 21, all red.",
     }),
+    since674: Object.freeze({
+        at: "escape round 35 and the hard-lives compass round, 2026-12-24", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyEscapeAgain-selfcheck.mjs",
+            "tools/ship/flyGainHardLives-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gates of the two rounds' libraries and commands (and of brain/rl/gustDrawEnv.mjs, the homing scene with gusts of their own), each with its verdict, run alone through " +
+            "node tools/ship/sweepRotation.mjs --gate <name> --budget-s 300 --write on 2026-12-24, exit 0: flyEscapeAgain 5711 ms, flyGainHardLives 59977. Sabotaged in their own headers, all red.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

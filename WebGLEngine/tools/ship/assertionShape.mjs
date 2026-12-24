@@ -1098,8 +1098,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-23: +1 gate, tools/ship/handPose-selfcheck.mjs, the shared `(name, cond, detail)` spelling: 3097/3062/3011/2896 -> 3098/3063/3012/2897. Read off the gate's own DRIFTED line.
     // 2026-12-23: +1 gate, tools/ship/fingerspell-selfcheck.mjs, the same spelling: 3098/3063/3012/2897 -> 3099/3064/3013/2898. Read off the gate's own DRIFTED line.
     // 2026-12-23: +4 gates, flyEscapeLateJump, flyGainEvenCut, letterReader and handGrab -selfcheck, the same spelling: 3099/3064/3013/2898 -> 3103/3068/3017/2902. Read off the gate's own DRIFTED line.
-    gates: 3103, usesOk: 3068, definesOk: 3017, importsOk: 0,
-    distinctDefinitions: 67, nameFirst: 2902, condFirst: 100, unknownSignature: 66,
+    // 2026-12-24: +2 gates, flyEscapeAgain and flyGainHardLives -selfcheck, the same spelling: 3103/3068/3017/2902 -> 3105/3070/3019/2904. Read off the gate's own DRIFTED line.
+    gates: 3105, usesOk: 3070, definesOk: 3019, importsOk: 0,
+    distinctDefinitions: 67, nameFirst: 2904, condFirst: 100, unknownSignature: 66,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
