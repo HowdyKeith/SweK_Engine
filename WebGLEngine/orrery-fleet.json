@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "cb9fc94b23ac55037f03384cd557d52b63822164",
+ "head": "31bc59f06de4f71b96701166b60d51293884f979",
  "bodies": {
   "abyssal-garden": [
    {
@@ -198,7 +198,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 42358,
-    "sha": "340236706320f6614a832b4aca18f95f1e252ba5"
+    "sha": "31bc59f06de4f71b96701166b60d51293884f979"
    },
    {
     "path": "finger-layer.html",
@@ -1447,7 +1447,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 42358,
-    "sha": "340236706320f6614a832b4aca18f95f1e252ba5"
+    "sha": "31bc59f06de4f71b96701166b60d51293884f979"
    },
    {
     "path": "avatarpreview.html",
@@ -2801,7 +2801,7 @@
    {
     "path": "ui/townBrains.mjs",
     "bytes": 23630,
-    "sha": "340236706320f6614a832b4aca18f95f1e252ba5"
+    "sha": "31bc59f06de4f71b96701166b60d51293884f979"
    }
   ],
   "zebrafish-vestibular": [
