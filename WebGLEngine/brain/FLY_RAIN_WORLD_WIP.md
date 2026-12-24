@@ -1554,5 +1554,7 @@ Written 2026-12-24, before the run was started. No registered seed has been flow
 * *How far round it sees* (practice, seeds 1 to 3, a standing fly, level, dry): at 140 degrees it fires with the predator 22 to 29 degrees wide, at 145 with 37 to 40, at 150 with 50, on both sides. At 155 on its right with 62, on its left never. At 160 on its right in 2 of 3, with 70. At 170 never.
 * *How often that matters* (practice lives 41 to 48, a minute each, their headings alone): of predators sent from its right or left at any moment after the look-round, 10.7% arrive within 25 degrees of straight behind, 12.3% within 30.
 * So the page now says when a predator came and the fly did not run, and from which side, in the list of escapes; and its text names the strip behind.
+* Played once more as committed (e7364b52d), the left eye shut and the predator from the left: "2.12 s, 25 mm/h: the fly did not run from a predator on its left" appeared by itself.
+* *Speed.* Besides the drawing, the page computes 8.9 ms for each step of 10 ms with the trained fly and 7.2 without it (one thread of this machine). So real speed is about the most to expect of it; on a real graphics card it has not been timed. The page shows the speed it reaches.
 
 **What this does not say.** All that 17.4 says it will not. The numbers are for this garden's sky with one birch beside it, two flowers 9 cm apart and a walk of three minutes. How the page's fly fares when it leaps, and what the card's own rain and sight do to its compass over minutes, was not measured.
