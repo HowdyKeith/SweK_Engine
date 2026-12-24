@@ -4,6 +4,7 @@
 // GATES hardware-session.html and ui/hardwareStops.mjs: one sitting for everything only a real graphics card can answer. What must hold: the stops are real pages and answer real, open
 // backlog entries; an open HARDWARE entry about LOOKING at a page is on the list; and the page keeps an answer, moves on, and puts all of it in the text to paste. What it cannot
 // say from here is what the pages look like: that is the point of it.
+// Broken on copies, 2026-12-24, each caught: the slow frames read off the fast end; "wrong" written as right; a stop at a page that is not here.
 "use strict";
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 import { STOPS, frameStats, report } from "../../ui/hardwareStops.mjs"; import { openEntries } from "./nextRounds.mjs"; import { runInEngineOrigin } from "./webgpuHarness.mjs";

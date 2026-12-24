@@ -5,6 +5,7 @@
 // and never imported. A picker that misses a gate is worse than none, so what is held here is that each of the four reasons finds a gate the other three do not, on this tree and
 // on a made-up record; and that a red gate is run again by itself and still reported when it is red twice.
 //
+// Broken on copies, 2026-12-24, each caught: imports not followed; a gate that fails once counted as red; a new file unseen by a gate that lists its folder; the shortest gates first.
 "use strict";
 import { choose, loads, pagesLoading, runAll } from "./changed.mjs";
 import { affectedGates, buildGraph } from "./affected.mjs";

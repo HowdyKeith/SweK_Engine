@@ -3,6 +3,7 @@
 //
 // GATES ai-bridge/routes/: route families taken out of ai-bridge/server.js. A family that moved must answer every address it answered, with the same call, refuse a stranger where it
 // did, and let every other address through. Each route here is driven with a stand-in for githubBridge that writes down what was asked of it; nothing reaches GitHub.
+// Broken on copies, 2026-12-24, each caught: a stranger allowed at a folder; the routes never handed over.
 "use strict";
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import { createRequire } from "node:module";
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), handle = createRequire(import.meta.url)(path.join(ENG, "ai-bridge", "routes", "github.js")), server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");

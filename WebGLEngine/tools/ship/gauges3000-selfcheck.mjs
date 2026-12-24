@@ -1,6 +1,7 @@
 // WebGLEngine/tools/ship/gauges3000-selfcheck.mjs -- v3026
 //
 // Run: node tools/ship/gauges3000-selfcheck.mjs
+// Section 5 broken on copies, 2026-12-24, each caught: the panel not told to stand in; readings dropped; the front page line not sent; another site believed.
 // Gated by tools/ship/selfchecks.mjs (auto-discovered).
 //
 // GATES gauges3000.html -- a page called "gauges" where half the needles were sine waves.
@@ -77,13 +78,14 @@ const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  "
         const w = await until(() => f.contentWindow._avatarSwitch && f.contentWindow._serverDials && f.contentWindow), d = w.document, el = (i) => d.getElementById(i), box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom, b.width].map(Math.round); };
         await until(() => d.querySelector("#dialsRobot svg") && el("dials").children.length); await wait(400); const sets = () => ({ row: box(el("dialsRow")), dials: box(el("dials")), host: box(el("dialsRobot")) }), out = { before: sets() };
         await w._avatarSwitch.set("gauges3000"); w._serverDials.setStats({ cpu: 41, ram: 63, gpu: 7, swekpeers: 2, swekremotepeers: 1 }); el("tickText").textContent = "Peer Kitchen joined"; await wait(300);
-        const g = () => d.querySelector("#dialsRobot iframe"), page = () => g().contentDocument.body.dataset; out.full = { ...sets(), frame: box(g()) }; out.gauges = await until(() => /CPU=41/.test(page().gauges) && page().gauges);
+        const g = () => d.querySelector("#dialsRobot iframe"), page = () => g().contentDocument.body.dataset; out.full = { ...sets(), frame: box(g()) }; out.gauges = await until(() => /CPU=41/.test(page().gauges) && page().gauges); { const w = g().contentWindow; w.dispatchEvent(new w.MessageEvent("message", { origin: "https://elsewhere.example", data: { type: "swek:panel", gauges: { cpu: 99 }, line: "not ours" } })); out.foreign = [page().gauges, page().ticker || ""].join(); }
         const T = await until(() => g().contentWindow._ticker3d); out.backend = T && T.backend; out.ticker = page().ticker; if (T) { T.say("Peer Kitchen joined"); const a = await until(() => T.letters && T.state()[0][0] < 1.2 && T.state(), 25000); await wait(800); const b = T.state();
             const on = b.filter((q) => q[1] < 1); out.letters = { n: on.length, moved: a && b[0][0] - a[0][0], order: on.every((q, i) => !i || q[0] > on[i - 1][0]), lean: Math.max(...b.slice(0, 5).map((q) => q[2])), low: Math.min(...on.map((q) => q[1])) }; out.next = await until(() => /Kitchen/.test(T.text) && T.text, 25000); }
         await w._avatarSwitch.set("svg"); await wait(500); out.after = sets(); out.svg = !!d.querySelector("#dialsRobot svg") && !d.querySelector("#dialsRobot iframe"); return out; }` });
     const o = r.ok ? r.result : null, gone = (b) => b && b[4] === 0, near = (a, b, t = 3) => Math.abs(a - b) <= t; if (!o) ok("the front page opens in a browser", false, String(r.reason || r.error).slice(0, 200)); else {
         ok("!! choosing it puts ONE panel where the gauges and the avatar were, across the whole row", !gone(o.before.dials) && gone(o.full.dials) && near(o.full.frame[0], o.full.row[0]) && near(o.full.frame[1], o.full.row[1]), JSON.stringify(o.full));
         ok("!! ...and choosing another brings the gauges back on the left and the avatar on the right, as they were", o.svg && JSON.stringify(o.after) === JSON.stringify(o.before) && o.after.dials[1] <= o.after.host[0], JSON.stringify(o.after));
+        ok("!! what another site sends it is not shown", /CPU=41/.test(o.foreign || "") && !/99|not ours/.test(o.foreign || "99"), String(o.foreign));
         ok("!! its six gauges are the six it stands in for, with their readings and nothing decorative", /^CPU=41,RAM=63,GPU=7,PEERS=2,REMOTES=1,BATTERY=/.test(o.gauges || ""), String(o.gauges));
         ok("!! the ticker is the 3-D one: letters upright on the floor, in reading order, running right to left", o.ticker === "3d" && o.letters && o.letters.n > 8 && o.letters.moved < -0.2 && o.letters.order && o.letters.lean < 0.35 && o.letters.low > -0.1, o.backend + " " + JSON.stringify(o.letters));
         ok("...and it takes the front page's own line next", /Peer Kitchen joined/.test(o.next || ""), String(o.next)); }
