@@ -51,7 +51,7 @@ vec3 placed(vec3 v) { return vec3(dot(row0, vec4(v, 1.0)), dot(row1, vec4(v, 1.0
 const FRAGMENT_HEAD = `
 varying vec4 vPaint, vShine; varying vec3 vMeta, vHere, vRound, vWorld;
 uniform highp sampler3D noiseBlock;
-uniform float uLive; uniform vec3 uSky; uniform vec4 uSoft; uniform mat3 uLamp[3]; uniform vec2 uDeep; uniform vec2 uGlance; uniform vec3 uBeats; uniform vec4 uBalls[6];
+uniform float uLive; uniform vec3 uSky; uniform vec4 uSoft; uniform mat3 uLamp[3]; uniform vec2 uDeep; uniform vec2 uGlance; uniform vec3 uBeats; uniform float uFlat; uniform vec4 uBalls[6];
 vec4 noiseAt(vec3 p) { vec4 t = texture(noiseBlock, p * ${(1 / NOISE.cells).toFixed(6)}) * 2.007874 - 1.007874; return vec4(t.xyz * ${NOISE.slope.toFixed(2)}, t.w * ${NOISE.height.toFixed(2)}); }
 // what an open sky with a cosine fall-off gives a surface whose normal is at cosine c from straight up: 2/3 facing up, 0.212 upright, 0 facing down
 float skyOn(float c) { c = clamp(c, -1.0, 1.0); float a = acos(c); return 0.2122066 * (sqrt(1.0 - c * c) + (PI - a) * c); }
@@ -65,15 +65,15 @@ float lampShadow(sampler2D map, vec2 size, float bias, float soft, vec4 coord, v
   float z = p.z + bias;
   if (soft == 0.0) {
     vec2 q = p.xy * size - 0.5, f = fract(q), b = (floor(q) + 0.5) / size, e = vec2(1.0 / size.x, 0.0);
-    vec4 s = vec4(step(z, texture2D(map, b).r), step(z, texture2D(map, b + e.xy).r), step(z, texture2D(map, b + e.yx).r), step(z, texture2D(map, b + e.xx).r));
+    vec4 s = vec4(step(z, textureLod(map, b, 0.0).r), step(z, textureLod(map, b + e.xy, 0.0).r), step(z, textureLod(map, b + e.yx, 0.0).r), step(z, textureLod(map, b + e.xx, 0.0).r));
     return mix(mix(s.x, s.y, f.x), mix(s.z, s.w, f.x), f.y);
   }
   // the surface leans: how much its depth changes across the filter
   vec2 lean = uDeep.x * n.xy / max(abs(n.z), 0.25) * sign(n.z); float turn = grain(gl_FragCoord.xy) * PI2, reach = soft * uDeep.y, sum = 0.0, hits = 0.0;
-  for (int i = 0; i < 18; i++) { vec2 o = crowd(i, 18.0, turn) * reach; float d = texture2D(map, p.xy + o).r, r = z + dot(lean, o) - 0.0008; if (d < r) { sum += d; hits += 1.0; } }
+  for (int i = 0; i < 18; i++) { vec2 o = crowd(i, 18.0, turn) * reach; float d = textureLod(map, p.xy + o, 0.0).r, r = z + dot(lean, o) - 0.0008; if (d < r) { sum += d; hits += 1.0; } }
   if (hits < 0.5) return 1.0;
   float w = clamp(soft * (z - sum / hits), 1.2 / size.x, reach), lit = 0.0;
-  for (int i = 0; i < 24; i++) { vec2 o = disk(i, 24.0, turn) * w; lit += step(z + dot(lean, o) - 0.0006 - 0.10 * w, texture2D(map, p.xy + o).r); }
+  for (int i = 0; i < 24; i++) { vec2 o = disk(i, 24.0, turn) * w; lit += step(z + dot(lean, o) - 0.0006 - 0.10 * w, textureLod(map, p.xy + o, 0.0).r); }
   return lit / 24.0;
 }`;
 const LAMPS = T.ShaderChunk.lights_fragment_begin.replace(/getShadow\( directionalShadowMap\[ i \], directionalLightShadow\.shadowMapSize, directionalLightShadow\.shadowIntensity, directionalLightShadow\.shadowBias, directionalLightShadow\.shadowRadius, vDirectionalShadowCoord\[ i \] \)/,
@@ -113,7 +113,7 @@ vec3 flyUp = inverseTransformDirection(normal, viewMatrix);`)
 // the sky's own gleam, which the still picture gets from its many sky samples
 { vec3 r = inverseTransformDirection(reflect(-geometryViewDir, normal), viewMatrix); float g = smoothstep(-0.35, 1.0, r.z) * max(r.z + 0.2, 0.0); reflectedLight.indirectSpecular += uLive * uSky * 0.27 * g * vMeta.x * EnvironmentBRDF(normal, geometryViewDir, material.specularColor, material.specularF90, material.roughness); }`);
         }
-        s.fragmentShader = f;
+        s.fragmentShader = f.replace("#include <dithering_fragment>", "#include <dithering_fragment>\nif (uFlat > 0.5) gl_FragColor = vec4(1.0);");
     };
     material.customProgramCacheKey = () => `flyreal-${wings ? "wings" : "skin"}`;
     return material;
@@ -130,9 +130,10 @@ export function createLook({ canvas, parts, bodies, wingBodies }) {
     const boneTex = new T.DataTexture(new Float32Array((bodies + BEATS * 2) * 12), 3, bodies + BEATS * 2, T.RGBAFormat, T.FloatType); boneTex.magFilter = boneTex.minFilter = T.NearestFilter; boneTex.generateMipmaps = false;
     const block = new T.Data3DTexture(parts.noise, NOISE.size, NOISE.size, NOISE.size); block.format = T.RGBAFormat; block.type = T.UnsignedByteType; block.wrapS = block.wrapT = block.wrapR = T.RepeatWrapping; block.magFilter = T.LinearFilter; block.minFilter = T.LinearMipmapLinearFilter; block.generateMipmaps = true; block.needsUpdate = true;
     const sky = new T.Color(SKY.colour).multiplyScalar(SKY.power);
-    const U = { bones: { value: boneTex }, noiseBlock: { value: block }, uLive: { value: 1 }, uSky: { value: new T.Vector3(sky.r, sky.g, sky.b) }, uSoft: { value: new T.Vector4(0, 0, -1, 0) }, uLamp: { value: [new T.Matrix3(), new T.Matrix3(), new T.Matrix3()] }, uDeep: { value: new T.Vector2() }, uGlance: { value: new T.Vector2() }, uBeats: { value: new T.Vector3(1, 1, 0) }, uBalls: { value: Array.from({ length: 6 }, () => new T.Vector4()) }, uSlide: { value: new T.Vector2() } };
+    const U = { bones: { value: boneTex }, noiseBlock: { value: block }, uLive: { value: 1 }, uSky: { value: new T.Vector3(sky.r, sky.g, sky.b) }, uSoft: { value: new T.Vector4(0, 0, -1, 0) }, uLamp: { value: [new T.Matrix3(), new T.Matrix3(), new T.Matrix3()] }, uDeep: { value: new T.Vector2() }, uGlance: { value: new T.Vector2() }, uBeats: { value: new T.Vector3(1, 1, 0) }, uFlat: { value: 0 }, uBalls: { value: Array.from({ length: 6 }, () => new T.Vector4()) }, uSlide: { value: new T.Vector2() } };
 
-    const geometryOf = (p, instanced = false) => { const g = instanced ? new T.InstancedBufferGeometry() : new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(p.position, 3)); g.setAttribute("normal", new T.BufferAttribute(p.normal, 4, true)); g.setAttribute("paint", new T.BufferAttribute(p.paint, 4, true)); g.setAttribute("shine", new T.BufferAttribute(p.shine, 4, true)); g.setAttribute("meta", new T.BufferAttribute(p.meta, 4)); g.setAttribute("round", new T.BufferAttribute(p.round, 4, true)); g.setIndex(new T.BufferAttribute(p.index, 1)); g.boundingSphere = new T.Sphere(new T.Vector3(), 10); return g; };
+    const drop = function () { this.array = null; }, attr = (a, n, unit = false) => new T.BufferAttribute(a, n, unit).onUpload(drop);   // once the card has them the page keeps no copy
+    const geometryOf = (p, instanced = false) => { const g = instanced ? new T.InstancedBufferGeometry() : new T.BufferGeometry(); g.setAttribute("position", attr(p.position, 3)); g.setAttribute("normal", attr(p.normal, 4, true)); g.setAttribute("paint", attr(p.paint, 4, true)); g.setAttribute("shine", attr(p.shine, 4, true)); g.setAttribute("meta", attr(p.meta, 4)); g.setAttribute("round", attr(p.round, 4, true)); g.setIndex(attr(p.index, 1)); g.boundingSphere = new T.Sphere(new T.Vector3(), 10); return g; };
     const skinM = patch(new T.MeshPhysicalMaterial({ clearcoat: 1, sheen: 0.55, sheenRoughness: 0.38, sheenColor: new T.Color("#d8b57c") }), U);
     const wingM = patch(new T.MeshPhysicalMaterial({ iridescence: 1, iridescenceIOR: 1.56, iridescenceThicknessRange: [150, 520], specularIntensity: 0, side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor }), U, { wings: true, bodies, wingRight: wingBodies.right });
     // the lamps see only depth: the same bones, nothing else
@@ -230,11 +231,17 @@ void main() {
         return count;
     }
     function show(share = 0, fade = 1) { outM.uniforms.a.value = fine.texture; outM.uniforms.b.value = sum.texture; outM.uniforms.share.value = count ? share : 0; outM.uniforms.fade.value = fade; pass(outM, null); }
+    /** Where the fly is in this view: one byte a pixel, bottom row first, 255 where its solid body (or, with `wings`, any of it) covers the pixel's middle. For the gates. */
+    function cover(view, { wings: all = false } = {}) {
+        pose(view); const back = scene.background, was = [ground.visible, clear.visible, veins.visible]; scene.background = new T.Color(0, 0, 0); ground.visible = false; clear.visible = all; veins.visible = all && view.fan < 1; U.uFlat.value = 1;
+        rd.setRenderTarget(one); rd.render(scene, camera); const px = new Uint16Array(W * H * 4), out = new Uint8Array(W * H); rd.readRenderTargetPixels(one, 0, 0, W, H, px); for (let i = 0; i < out.length; i++) out[i] = px[i * 4] > 0x3000 ? 255 : 0;
+        scene.background = back; [ground.visible, clear.visible, veins.visible] = was; U.uFlat.value = 0; count = 0; return out;
+    }
     /** Compiles the shaders without holding the page up, where the browser can. */
     async function ready(view) { pose(view); aim(lamps[0], new T.Vector3(...KEY.dir).normalize(), 1, centre, view.spread, 0); rd.setRenderTarget(fine); try { await rd.compileAsync(scene, camera); } catch { /* the first picture compiles them instead */ } rd.setRenderTarget(null); }
 
     return {
-        renderer: rd, scene, camera, resize, live, settle, show, ready, restart() { count = 0; }, get samples() { return count; }, get drawn() { return drawn; }, get size() { return [W, H, fine ? fine.width : 0, fine ? fine.height : 0]; },
+        renderer: rd, scene, camera, resize, live, settle, show, cover, ready, restart() { count = 0; }, get samples() { return count; }, get drawn() { return drawn; }, get size() { return [W, H, fine ? fine.width : 0, fine ? fine.height : 0]; },
         bristles(on) { if (hair) hair.visible = on; }, get info() { return { calls: rd.info.render.calls, triangles: rd.info.render.triangles, programs: rd.info.programs ? rd.info.programs.length : 0 }; },
         dispose() { for (const t of [fine, one, sum, spare]) if (t) t.dispose(); boneTex.dispose(); block.dispose(); rd.dispose(); },
     };

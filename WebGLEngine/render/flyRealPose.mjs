@@ -57,7 +57,7 @@ function lifeOf(seed, k) { let c = pick(seed, k * 3 + 1), i = 0; while (i < LIFE
 
 const TO_GROUND = Object.freeze(new Set(["rest", "groom", "walk", "feed", "freeze", "sing"])), IN_AIR = Object.freeze(new Set(["takeoff", "flight", "caught"]));
 /** How long a change of state takes: a start is quick, a landing is not. */
-export const blendTime = (from, to) => (to === "takeoff" ? (TO_GROUND.has(from) ? 0.10 : 0.26) : IN_AIR.has(from) && TO_GROUND.has(to) ? 0.46 : to === "caught" ? 0.34 : 0.26);
+export const blendTime = (from, to) => (to === "takeoff" ? (from === "groom" ? 0.18 : TO_GROUND.has(from) ? 0.10 : 0.26) : IN_AIR.has(from) && TO_GROUND.has(to) ? 0.46 : to === "caught" ? 0.34 : 0.26);
 
 export function makePoser(rig) {
     const J = rig.jointIndex, zero = restAngles(rig), P0 = placeBodies(rig, zero), legs = LEGS.map((l) => legOf(rig, l)), sideOf = (i) => (i < 3 ? 1 : -1);
@@ -149,15 +149,15 @@ export function makePoser(rig) {
         w.wings = w.beats[0]; w.body.roll = -0.035; w.body.y -= 0.03; w.body.yaw = 0.05 * Math.sin(TAU * 0.23 * t); w.set.head_abduct = -0.08 + 0.05 * Math.sin(TAU * 0.31 * t); w.set.head_twist = -0.10; w.set.haltere_left = 0.15 * Math.sin(TAU * 7 * t);
         for (const n of ["abdomen", "abdomen_2", "abdomen_3", "abdomen_4", "abdomen_5", "abdomen_6"]) w.set[n] = -0.05 + 0.006 * Math.sin(TAU * 1.15 * t); return w;
     }
-    const SING_BEATS = 7, TUCK = legs.map((L) => L.joints.map((j) => SPRING[j]));
-    /** The legs of a flying fly: the authors' own tucked places, hanging a little loose. */
+    const SING_BEATS = 7, TUCK = legs.map((L, i) => L.joints.map((j, k) => SPRING[j] + (i % 3 === 2 && k === 1 ? 0.10 : 0)));
+    /** The legs of a flying fly: the authors' own tucked places, hanging a little loose, the hind pair turned out just enough to clear the abdomen. */
     const tucked = (i, t) => TUCK[i].map((a, k) => a + (k === 4 || k === 5 ? 0.05 * Math.sin(TAU * 0.9 * t + i * 1.3) : 0));
     function fly(t, o, w = stand()) {
         const turnAt = (k) => (pick(o.seed, 900 + k) - 0.5) * 0.7, n = Math.floor(t / 1.3), into = smooth((t - n * 1.3 - 0.9) / 0.14), yaw = lerp(n ? turnAt(n) : 0, turnAt(n + 1), into), lean = bump((t - n * 1.3 - 0.86) / 0.26) * Math.sign(turnAt(n + 1) - (n ? turnAt(n) : 0));   // a flying fly holds its course and then turns all at once, banking into it
-        w.body.z = HEIGHT + 0.95 + 0.05 * Math.sin(TAU * 0.9 * t) + 0.02 * Math.sin(TAU * 2.3 * t); w.body.x = 0.05 * Math.sin(TAU * 0.37 * t); w.body.y = 0.06 * Math.sin(TAU * 0.53 * t); w.body.pitch = 0.70 + 0.03 * Math.sin(TAU * 0.9 * t + 1); w.body.yaw = yaw; w.body.roll = -0.30 * lean;
+        w.body.z = HEIGHT + 1.08 + 0.05 * Math.sin(TAU * 0.9 * t) + 0.02 * Math.sin(TAU * 2.3 * t); w.body.x = 0.05 * Math.sin(TAU * 0.37 * t); w.body.y = 0.06 * Math.sin(TAU * 0.53 * t); w.body.pitch = 0.70 + 0.03 * Math.sin(TAU * 0.9 * t + 1); w.body.yaw = yaw; w.body.roll = -0.30 * lean;
         const phase = (t * WING_HZ) % 1; w.beats = Array.from({ length: BEATS }, (_, k) => { const s = strokeAt((k + phase) / BEATS), l = [s[0] + 0.08 * lean, s[1], s[2]], r = [s[0] - 0.08 * lean, s[1], s[2]]; return [l, r]; }); w.wings = w.beats[0]; w.legs = legs.map((_, i) => ({ angles: tucked(i, t) }));
         w.set.head = -0.34; w.set.head_abduct = 0.12 * lean; w.set.head_twist = 0.22 * lean; w.set.antenna_abduct_left = w.set.antenna_abduct_right = 0.16; w.set.haltere_left = 0.18 * Math.sin(TAU * 11 * t); w.set.haltere_right = 0.18 * Math.sin(TAU * 11 * t + 0.4);
-        for (const n2 of ["abdomen", "abdomen_2", "abdomen_3", "abdomen_4"]) w.set[n2] = -0.05 + 0.012 * Math.sin(TAU * 0.9 * t + 2); return w;
+        for (const n2 of ["abdomen", "abdomen_2", "abdomen_3", "abdomen_4"]) w.set[n2] = -0.02 + 0.012 * Math.sin(TAU * 0.9 * t + 2); return w;
     }
     function takeoff(t, o) {
         // the order is today's fly's (TAKEOFF): the wings go up, the legs push, the first stroke comes down, and it is away
@@ -175,11 +175,15 @@ export function makePoser(rig) {
     const LYING = { roll: 2.72, pitch: -0.1, z: 0.474 };                            // the thorax and both wings touch the ground at this turn
     const NINE = { rest, walk, freeze, feed, groom, sing, flight: fly, takeoff, caught };
 
+    /** A leg that goes by its angles does not know where the ground is: if a foot would be under it, the whole fly is that much higher. */
+    const clear = { p: new Float64Array(rig.n * 3), q: new Float64Array(rig.n * 4) };
+    function aboveGround(p) { placeBodies(rig, p.q, p.root, clear); let low = 0; legs.forEach((L, i) => { if (!p.feet[i]) low = Math.min(low, pointOn(clear, L.foot.body, L.foot.point)[2]); }); if (low < 0) p.root = { p: [p.root.p[0], p.root.p[1], p.root.p[2] - low], q: p.root.q }; return p; }
+
     function poseOf(state, t, { gait = 1, seed = 0 } = {}) {
         const f = NINE[state]; if (!f) throw new Error(`flyRealPose.poseOf: ${JSON.stringify(state)} is not one of ${STATES.join(", ")}`);
         const w = f(t, { gait, seed }); if (w.leave === undefined || w.leave === 0) return settle(w);
         // a leg on its way from the ground to its tucked place: both are worked out, and the angles go from one to the other
-        const p = settle(w); legs.forEach((L, i) => { const a = tucked(i, t); L.joints.forEach((j, k) => { p.q[j] = lerp(p.q[j], a[k], w.leave); }); p.feet[i] = null; }); clampAngles(rig, p.q); return p;
+        const p = settle(w); legs.forEach((L, i) => { const a = tucked(i, t); L.joints.forEach((j, k) => { p.q[j] = lerp(p.q[j], a[k], w.leave); }); p.feet[i] = null; }); clampAngles(rig, p.q); return aboveGround(p);
     }
 
     function mix(a, b, u) {
@@ -192,7 +196,7 @@ export function makePoser(rig) {
             solveLeg(rig, L, q, at, { root, steps: 7, last: 7, keep: 0 }); return at;
         });
         const n = Math.max(a.beats.length, b.beats.length), beats = Array.from({ length: n }, (_, k) => { const x = a.beats[a.beats.length === 1 ? 0 : k % a.beats.length], y = b.beats[b.beats.length === 1 ? 0 : k % b.beats.length]; return x.map((v, j) => lerp(v, y[j], s)); });
-        return { q, root, feet, beats, slide: b.slide };
+        const p = { q, root, feet, beats, slide: b.slide }; return feet.includes(null) ? aboveGround(p) : p;
     }
 
     function stillUntil(state, t, { seed = 0 } = {}) {
@@ -209,20 +213,21 @@ export function makePoser(rig) {
         // how open the fan of a beating wing is: a wing that is only about to beat still has solid veins, and one in full beat (`fan` 1) is a haze without any
         let open = 0; for (let k = 1; k < n; k++) for (let j = 0; j < 6; j++) open = Math.max(open, Math.abs(pose.beats[k][j] - pose.beats[0][j]));
         const balls = BALLS.map((b) => [...pointOn(places, b.body, b.at), b.r]), lift = Math.max(0, pose.root.p[2] - HEIGHT);
-        return { rows, wingRows, beats: n, open: Math.min(1, open / 0.25), fan: clamp01((open - 0.7) / 0.7), balls, middle: [pose.root.p[0] - 0.35, pose.root.p[1], Math.max(0.6, pose.root.p[2] - 0.5)], lift, slide: pose.slide, places };
+        return { rows, wingRows, beats: n, open: Math.min(1, open / 0.04), fan: clamp01((open - 0.7) / 0.7), balls, middle: [pose.root.p[0] - 0.35, pose.root.p[1], Math.max(0.6, pose.root.p[2] - 0.5)], lift, slide: pose.slide, places };
     }
     return { poseOf, mix, stillUntil, partsOf, stand: { height: HEIGHT, feet: STAND, legs }, head: HEAD };
 }
 
 /** The page's own: remembers what was on the screen when the state changed, and goes on from there. */
 export function createMover(poser) {
-    let now = null, key = "", from = null, since = 0, long = 0, base = 0, last = null;
+    let now = null, key = "", from = null, since = 0, long = 0, gone = 0, was = 0, last = null;
     return {
         /** `id` names this stretch of a state (the state, when it began and its gait); `t` is seconds since it began, `clock` seconds of the page. */
         update(state, t, clock, { gait = 1, seed = 0, id = state } = {}) {
-            if (id !== key) { long = now ? blendTime(last, state) : 0; if (now) base = now.slide; from = now; since = clock; key = id; }
-            const p = poser.poseOf(state, t, { gait, seed }), u = from && long > 0 ? (clock - since) / long : 1; now = u >= 1 ? p : poser.mix(from, p, u); if (u >= 1) from = null; now = { ...now, slide: base + p.slide }; last = state; return now;
+            const p = poser.poseOf(state, t, { gait, seed }); if (id !== key) { long = now ? blendTime(last, state) : 0; from = now; since = clock; key = id; was = p.slide; }
+            const u = from && long > 0 ? (clock - since) / long : 1; gone += (p.slide - was) * (u >= 1 ? 1 : smooth(u)); was = p.slide;   // the ground gathers speed as the feet do
+            now = { ...(u >= 1 ? p : poser.mix(from, p, u)), slide: gone }; if (u >= 1) from = null; last = state; return now;
         },
-        get blending() { return from !== null; }, get pose() { return now; }, reset() { now = null; key = ""; from = null; base = 0; },
+        get blending() { return from !== null; }, get pose() { return now; }, reset() { now = null; key = ""; from = null; gone = 0; },
     };
 }
