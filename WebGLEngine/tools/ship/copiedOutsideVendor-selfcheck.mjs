@@ -107,7 +107,7 @@ console.log("1. *** THE GAP IS STRUCTURAL, and both halves of it are asserted ag
 console.log("\n2. *** THE POPULATION, and every entry's evidence is greppable in the file it names ***");
 {
     ok("the register holds " + C.COPIED.length + " copies and " + C.DERIVED.length + " derived works",
-        C.COPIED.length === 2 && C.DERIVED.length === 12);   // v4301: ui/qrDecode.mjs joined DERIVED; v4935: render/splatSortGPU.mjs (PlayCanvas's WGSL, notice in file); 2026-12-22: render/tsncDecode.js (Intel's TSNC, notice beside it)
+        C.COPIED.length === 2 && C.DERIVED.length === 14);   // 2026-12-24: brain/flyPlume.mjs and tools/plumeOctaveRef.m (the fly day's plume model, notice in file); v4301: ui/qrDecode.mjs joined DERIVED; v4935: render/splatSortGPU.mjs (PlayCanvas's WGSL, notice in file); 2026-12-22: render/tsncDecode.js (Intel's TSNC, notice beside it)
     for (const c of C.COPIED) {
         const src = read(c.path);
         ok("  " + c.path + " exists and contains the evidence recorded for it",
@@ -184,10 +184,12 @@ console.log("\n3. *** A POINTER IS NOT AN INCLUSION: what the copies carried bef
     // vendor/hyparquet entry renamed -> 4 red by name in vendoredLicences-selfcheck (declared, exists, grant file on disk x2).
     // 2026-12-22 -- thirty-six: vendor/nightglass-afterstrike/LICENSE (MIT) arrived with the bomber's effects at v4951, under vendor/ and in world/vendoredLicences.mjs. This gate was red from that
     // ship until the slow gates were read (brain/SLOW_POOL_READ_2026-12-22.md): it is over the quick sweep's budget and the ship's after-verdict plan did not name it.
+    // 2026-12-24 -- thirty-nine: vendor/handcraft/LICENSE, vendor/emotes/LICENSE and vendor/visi/LICENSE (all MIT) arrived with the hand motions and the avatars merged for v4952, under vendor/ and in
+    // world/vendoredLicences.mjs. The merge also brought two files that carry a notice outside vendor/ (brain/flyPlume.mjs, tools/plumeOctaveRef.m): registered as noticeInFile, so they are not in this count.
     ok("the tree held " + preexisting.length + " MIT permission notices (15 before v4263, plus vendor/three-webgpu at v4319, vendor/three-webgpu-r185 at v4805, vendor/web-ocean at v4880, vendor/snowflow at v4895, vendor/smaa at v4933, vendor/atlantis and vendor/abyssal-garden at v4939, and vendor/hyparquet and vendor/hyparquet-compressors at v4950), quoters and in-file copies aside",
-        preexisting.length === 36, preexisting.join(" ").slice(0, 120) + "...");
-    ok("*** and 35 of those 36 are under vendor/ -- the 36th is a packaged dependency, not engine code ***",
-        underVendor.length === 35 && preexisting.filter((f) => !f.startsWith("vendor/")).join("") ===
+        preexisting.length === 39, preexisting.join(" ").slice(0, 120) + "...");
+    ok("*** and 38 of those 39 are under vendor/ -- the 39th is a packaged dependency, not engine code ***",
+        underVendor.length === 38 && preexisting.filter((f) => !f.startsWith("vendor/")).join("") ===
         "tools/strict-libm-pkg/LICENSE",
         underVendor.length + " under vendor/, plus " + preexisting.filter((f) => !f.startsWith("vendor/")).join(" "));
     ok("  so NO engine-source copy outside vendor/ carried one",

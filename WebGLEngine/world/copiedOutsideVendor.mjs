@@ -132,6 +132,12 @@ export const DERIVED = Object.freeze([
     // Intel's format document, so it is DERIVED; tools/ship/copiedOutsideVendor-selfcheck.mjs went red on the notice, and nothing at that ship ran it.
     { path: "render/tsncDecode.js", upstream: "intel/tsnc", spdx: "MIT", evidence: "Written from Intel's published file-format document",
       noticeFile: "render/tsnc-LICENSE.txt" },
+    // 2026-12-24: the fly day's plume model (stage 11a, merged at v4952). Its trial loop is a port of the authors' MATLAB, and the Octave cross-check is a transcription of the same file; each carries their
+    // MIT notice in its header, and neither was named here, so tools/ship/copiedOutsideVendor-selfcheck.mjs went red on the merged tree.
+    { path: "brain/flyPlume.mjs", upstream: "nagellab/AlvarezSalvado_ElementaryTransformations", spdx: "MIT", evidence: "runTrial is a port of navigation_model_vec.m",
+      noticeInFile: true },
+    { path: "tools/plumeOctaveRef.m", upstream: "nagellab/AlvarezSalvado_ElementaryTransformations", spdx: "MIT", evidence: "MY TRANSCRIPTION of navigation_model_vec.m",
+      noticeInFile: true },
 ]);
 
 /** The MIT sentence this round turned on, so a gate can assert against the words rather than a paraphrase. */

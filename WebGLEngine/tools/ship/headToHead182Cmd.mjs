@@ -13,6 +13,7 @@ import { makeDatGpu } from "../../physics/learned/datWgsl.mjs";
 import { makeNedoResident } from "../../physics/learned/nedoResident.mjs";
 import { makeNedoGpuTiled } from "../../physics/learned/nedoWgslTiled.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2), SMOKE = args.includes("--allow-software");
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && SMOKE ? args[i + 1] : d; }, steps = Number(opt("--steps", 0)), only = opt("--only", null), wants = (k) => !only || only.split(",").includes(k);
@@ -31,11 +32,11 @@ async function read() {
     const o = { manifest, bytes: new Uint8Array(fs.readFileSync(path.join(dir, "nedo-2026-12-08.f32.bin"))), BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage }, T = makeNedoGpuTiled(dev, o);
     const buf = { BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode }, networks = { tiled: (i, p, g) => T.forward(i, p, g) }, dat = makeDatGpu(dev, buf);
     const parts = { ...Object.fromEntries(H.FORMS.map((edgeForm) => [edgeForm, { networks, dat, residents: { tiled: makeNedoResident(dev, { ...o, network: "tiled", edgeForm }) } }])), force: Object.fromEntries(H.FORMS.map((edgeForm) => [edgeForm, makePairCheck(dev, { ...buf, edgeForm })])) };
-    const t0 = Date.now(), say = (m) => console.log(`[h182] ${((Date.now() - t0) / 1000).toFixed(0)} s: ${m}`), r = { round: "H182", adapter: name, smoke: SMOKE, landings: {}, paired: {}, forms: {} }, o2 = steps ? { steps } : {};
+    const card = await startCard(), t0 = Date.now(), say = (m) => console.log(`[h182] ${((Date.now() - t0) / 1000).toFixed(0)} s: ${m}`), r = { round: "H182", adapter: name, smoke: SMOKE, landings: {}, paired: {}, forms: {} }, o2 = steps ? { steps } : {};
     if (wants("landings")) for (const l of H.LANDINGS) { r.landings[l.key] = await H.runLanding(l, parts, o2); say("landing " + l.key + " done"); }
     for (const s of H179.SHEETS) if (wants("paired-" + s)) { r.paired[s] = await H179.runPaired(s, parts.cross, o2); say("paired " + s + " done"); }
     for (const s of H.TIMED) if (wants("forms-" + s)) { r.forms[s] = await H.runForms(s, parts, o2); say("forms " + s + " done"); }
-    r.seconds = (Date.now() - t0) / 1000; r.checks = H.checks(r); r.moves = H.moves(r); r.verdict = H.verdictOf(r); write(r); exitCleanly(0);
+    r.seconds = (Date.now() - t0) / 1000; r.card = await card.end(); console.log(r.card.line); r.checks = H.checks(r); r.moves = H.moves(r); r.verdict = H.verdictOf(r); write(r); exitCleanly(0);
 }
 if (args[0] === "read") await read();
 else { console.log("usage: node tools/ship/headToHead182Cmd.mjs read [--allow-software [--steps N] [--only landings,paired-DRAPE,forms-FOLD,...]]"); process.exitCode = 2; }

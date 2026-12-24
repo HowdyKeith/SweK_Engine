@@ -26,6 +26,7 @@
 //   V21 reading 3 on the attack from behind            -> 1 red (the readings)
 //   A control copy with nothing broken stayed green. V5 went 0 RED THE FIRST TIME: in every planted world the attack from behind and head-on moved together. Two worlds now part them.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

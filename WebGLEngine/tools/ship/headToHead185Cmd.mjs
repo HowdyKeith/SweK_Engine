@@ -11,6 +11,7 @@ import { adapterIsHardware } from "./headToHead139.mjs";
 import { makeNedoResident } from "../../physics/learned/nedoResident.mjs";
 import { makeNedoGpuTiled } from "../../physics/learned/nedoWgslTiled.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), LEARNED = path.join(ENG, "physics/learned"), args = process.argv.slice(2), SMOKE = args.includes("--allow-software");
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && SMOKE ? args[i + 1] : d; };
@@ -40,7 +41,7 @@ async function read() {
     if (!stampable && !SMOKE) { write({ round: "H185", adapter: name, notRun: "the adapter offers no timestamp-query, and every part but one reads the GPU's clock" }); return exitCleanly(0); }
     const dir = path.join(LEARNED, "nedo"), manifest = JSON.parse(fs.readFileSync(path.join(dir, "nedo-2026-12-08.manifest.json"), "utf8"));
     const o = { manifest, bytes: new Uint8Array(fs.readFileSync(path.join(dir, "nedo-2026-12-08.f32.bin"))), BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage };
-    const T = makeNedoGpuTiled(dev, o), makeOld = await oldResident(), clock = await readClock(), t0 = Date.now(), say = (m) => console.log(`[h185] ${((Date.now() - t0) / 1000).toFixed(0)} s: ${m}`);
+    const T = makeNedoGpuTiled(dev, o), makeOld = await oldResident(), clock = await readClock(), card = await startCard(), t0 = Date.now(), say = (m) => console.log(`[h185] ${((Date.now() - t0) / 1000).toFixed(0)} s: ${m}`);
     const parts = { stampable, networks: { tiled: (i, p, g) => T.forward(i, p, g) }, residents: { new: makeNedoResident(dev, { ...o, network: "tiled", edgeForm: "cross" }), old: makeOld && makeOld(dev, { ...o, network: "tiled", edgeForm: "gram" }) } };
     const io = { now: () => performance.now(), sleep: (ms) => new Promise((f) => setTimeout(f, ms)), read: readClock }, r = { round: "H185", adapter: name, smoke: SMOKE, clock: !!clock, old: !!makeOld, cells: {} };
     say(`clock ${clock ? JSON.stringify(clock) : "not readable"}, older tree ${makeOld ? "loaded" : "missing"}`);
@@ -54,7 +55,7 @@ async function read() {
             say(`${c.key} ${m}: ${d.steps} steps, pass ${d.gpu && d.gpu.toFixed(2)} ms`);
         }
     }
-    r.seconds = (Date.now() - t0) / 1000; r.checks = H.checks(r); r.parts = H.partsOf(r); r.verdict = H.verdictOf(r); write(r); exitCleanly(0);
+    r.seconds = (Date.now() - t0) / 1000; r.card = await card.end(); console.log(r.card.line); r.checks = H.checks(r); r.parts = H.partsOf(r); r.verdict = H.verdictOf(r); write(r); exitCleanly(0);
 }
 if (args[0] === "read") await read();
 else { console.log("usage: node tools/ship/headToHead185Cmd.mjs read [--allow-software [--seconds N] [--settle N] [--only \"HANG 5\"] [--mixes \"BUSY,GAP30\"]]"); process.exit(2); }

@@ -7,6 +7,7 @@
 //   T3 the arms built from the head-on line-up arena, not the direction round's  -> 2 red (the direction-arena row, seed 15)
 //   T4 reading 5 against no bar (any extra jet lost)              -> 2 red (the readings row, the source row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

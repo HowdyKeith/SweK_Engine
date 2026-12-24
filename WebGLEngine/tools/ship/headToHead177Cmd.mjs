@@ -11,6 +11,7 @@ import { makeNedoResident } from "../../physics/learned/nedoResident.mjs";
 import { makeNedoGpuFused } from "../../physics/learned/nedoWgslFused.mjs";
 import { makeNedoGpuTiled } from "../../physics/learned/nedoWgslTiled.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2), SMOKE = args.includes("--allow-software");
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && SMOKE ? args[i + 1] : d; }, steps = Number(opt("--steps", H.STEPS)), only = opt("--only", null), wants = (k) => !only || only.split(",").includes(k);
@@ -30,10 +31,10 @@ async function read() {
     const F = makeNedoGpuFused(dev, o), T = makeNedoGpuTiled(dev, o);
     const parts = { networks: { fused: (i, p, g) => F.forward(i, p, g), tiled: (i, p, g) => T.forward(i, p, g) }, dat: makeDatGpu(dev, { BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode }),
                     residents: { fused: makeNedoResident(dev, { ...o, network: "fused" }), tiled: makeNedoResident(dev, { ...o, network: "tiled" }) } };
-    const t0 = Date.now(), say = (m) => console.log(`[h177] ${((Date.now() - t0) / 1000).toFixed(0)} s: ${m}`), r = { round: "H177", adapter: name, smoke: SMOKE, scenes: {}, paired: {} };
+    const card = await startCard(), t0 = Date.now(), say = (m) => console.log(`[h177] ${((Date.now() - t0) / 1000).toFixed(0)} s: ${m}`), r = { round: "H177", adapter: name, smoke: SMOKE, scenes: {}, paired: {} };
     for (const s of Object.keys(H.SCENE_ARMS)) if (wants(s)) { r.scenes[s] = await H.runScene(s, parts, { steps }); say(s + " timed"); }
     for (const s of H.CONTACT_SCENES) if (wants("PAIRED-" + s)) { r.paired[s] = await H.runPaired(s, parts, { steps }); say(s + " paired: " + JSON.stringify(r.paired[s])); }
-    r.seconds = (Date.now() - t0) / 1000; r.checks = H.checks(r); r.verdict = H.verdictOf(r); write(r); exitCleanly(0);
+    r.seconds = (Date.now() - t0) / 1000; r.card = await card.end(); console.log(r.card.line); r.checks = H.checks(r); r.verdict = H.verdictOf(r); write(r); exitCleanly(0);
 }
 if (args[0] === "read") await read();
 else { console.log("usage: node tools/ship/headToHead177Cmd.mjs read [--allow-software [--steps N] [--only DRAPE,PAIRED-DRAPE,...]]"); process.exitCode = 2; }

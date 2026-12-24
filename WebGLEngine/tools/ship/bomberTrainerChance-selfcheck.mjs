@@ -12,6 +12,7 @@
 //   K8 reading 5's 3 raised to 10                    -> 1 red (the readings)
 //   K9 a share's seeds dropped                       -> 1 red (the arms row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

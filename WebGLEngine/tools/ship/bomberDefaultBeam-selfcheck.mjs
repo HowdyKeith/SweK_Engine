@@ -5,6 +5,7 @@
 //   G1 NEW-S2 flown head-on -> 2 red (conditions, seed 15)
 //   G2 reading 3 at 8 fewer -> 1 red (the readings row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

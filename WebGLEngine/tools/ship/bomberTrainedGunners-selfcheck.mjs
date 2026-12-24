@@ -24,6 +24,7 @@
 //   H20 rammed bombers counted as survivors            -> 1 red (the rammed row)
 //   H21 the refusal to fly twice commented out         -> 1 red (the refusal row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

@@ -31,6 +31,7 @@
 //   P26 the page's lead not carried on                 -> 1 red (the page row)
 //   A control copy with nothing broken stayed green.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

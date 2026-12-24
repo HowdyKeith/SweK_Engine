@@ -9,6 +9,7 @@
 //   G5 the 32-fights-per-arm check dropped from VOID           -> 1 red (the readings)
 // definitionGates went red on the first draft: KINDS was exported and unnamed here; the constants row now holds it.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

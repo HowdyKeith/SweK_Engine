@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/spriteStackL-selfcheck.mjs",
- "at": "2026-12-20",
+ "at": "2026-12-24",
  "tables": [
   {
    "title": "Arm B: the stack path's unclipped quad fragments per frame pixel (pure arithmetic; one quad is 16 x 16 texels at V5)",

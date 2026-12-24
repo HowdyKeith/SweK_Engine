@@ -9,6 +9,7 @@
 //   S3 the first pass's rounds counted as the first dive's (the bug this gate was written beside) -> 2 red
 //   S4 reading 2 counts trainers firing in ONE dive or more           -> 1 red
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";

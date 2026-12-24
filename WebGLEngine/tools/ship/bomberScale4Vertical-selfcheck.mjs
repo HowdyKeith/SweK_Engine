@@ -7,6 +7,7 @@
 //   V3 the pass moves the heading as well                         -> 2 red (only the altitude moves, seed 15)
 //   V4 OVER flown with the slide (no pass)                        -> 1 red (seed 15 as flown)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

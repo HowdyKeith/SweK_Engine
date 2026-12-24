@@ -1,0 +1,86 @@
+{
+ "gate": "tools/ship/vpxLoopTRun-selfcheck.mjs",
+ "at": "2026-12-24",
+ "tables": [
+  {
+   "title": "A: Round T's loop against the stand-in (release mode; NOT VPX), one run each",
+   "columns": [
+    "run",
+    "ended",
+    "T0",
+    "TF",
+    "TK",
+    "TN",
+    "balls",
+    "pulses",
+    "asks",
+    "kicks"
+   ],
+   "rows": [
+    [
+     "default",
+     "balls",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "MISSED",
+     3,
+     0,
+     0,
+     0
+    ],
+    [
+     "kicker",
+     "hard stop",
+     "HELD",
+     "HELD",
+     "HELD",
+     "MISSED",
+     4,
+     17,
+     4,
+     4
+    ],
+    [
+     "multiball",
+     "balls",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "MISSED",
+     3,
+     0,
+     0,
+     0
+    ],
+    [
+     "nounpause",
+     "no unpause within 30 s",
+     "MISSED",
+     "NOT READ",
+     "NOT READ",
+     "NOT READ",
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     "holdall",
+     "hard stop",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "MISSED",
+     2,
+     0,
+     0,
+     0
+    ]
+   ],
+   "note": "The stand-in is our simulator behind round I's plumbing; nothing here is evidence about VPX."
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

@@ -1358,7 +1358,7 @@
    "f": "fly-day.html",
    "t": "SweK A Day in the Life: the Threat",
    "d": "A predator flies at a sitting fly. Every 10 ms the fly's compound eye renders the world on the GPU, the connectome's looming circuit (LPLC2 to the Giant Fiber) reads it, and the fly jumps when the Giant Fiber spikes. Stage 1 of the fly day demo.",
-   "g": "",
+   "g": "flybrain",
    "p": 0
   },
   {

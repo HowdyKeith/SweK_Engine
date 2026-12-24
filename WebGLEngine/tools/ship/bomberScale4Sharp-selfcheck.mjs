@@ -6,6 +6,7 @@
 //   X2 the base pilot never replaced in the line-up arena          -> 1 red (seed 15)
 //   X3 SHARP UNDER flown over (+25 m)                              -> 2 red (seed 15, the UNDER-pass source row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

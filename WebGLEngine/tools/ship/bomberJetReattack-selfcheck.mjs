@@ -9,6 +9,7 @@
 //   K4 check 1 never voids                               -> 1 red
 //   K5 (2026-12-09, the geometry argument) the extension point ignores the given geometry -> 1 red
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";

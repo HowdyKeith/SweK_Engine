@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "5f14329ca6c82308c3e81285d06b6a1710991a24",
+ "head": "2fb23318fdf677f7dd2d2626d6ec298a95172a58",
  "bodies": {
   "abyssal-garden": [
    {
@@ -145,8 +145,8 @@
    },
    {
     "path": "tools/ship/copiedOutsideVendor-selfcheck.mjs",
-    "bytes": 27817,
-    "sha": "ea847e88b98722e0e75e9b5a95ecbfca6d764330"
+    "bytes": 28330,
+    "sha": "7e6fe9ccf0182ef8131fcaa883512bc520fb096e"
    },
    {
     "path": "tools/ship/jointDrive-selfcheck.mjs",
@@ -626,8 +626,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 965566,
-    "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
+    "bytes": 966164,
+    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -967,8 +967,8 @@
    },
    {
     "path": "tools/ship/flyDayDirection-selfcheck.mjs",
-    "bytes": 49444,
-    "sha": "faf6d82b38cdc834defc125b1148c1b3974b88d1"
+    "bytes": 49462,
+    "sha": "7e6fe9ccf0182ef8131fcaa883512bc520fb096e"
    },
    {
     "path": "tools/ship/flyDayEscape-selfcheck.mjs",
@@ -992,8 +992,8 @@
    },
    {
     "path": "tools/ship/flyEar-selfcheck.mjs",
-    "bytes": 77981,
-    "sha": "c195cec28f0f0ae3d639a1057a1547255eff0b7a"
+    "bytes": 78008,
+    "sha": "7e6fe9ccf0182ef8131fcaa883512bc520fb096e"
    },
    {
     "path": "tools/ship/flyEscapeVision-selfcheck.mjs",
@@ -1013,7 +1013,7 @@
    {
     "path": "tools/ship/flyJoOut-selfcheck.mjs",
     "bytes": 72315,
-    "sha": "7c4a25e1b512d823bcc4be7a7b83d4e032e47fa5"
+    "sha": "1f03624253de5f5286a7c77b6ce524c912a7f1d4"
    },
    {
     "path": "tools/ship/flyMushroom-selfcheck.mjs",
@@ -1706,8 +1706,8 @@
    },
    {
     "path": "render/subAquarium3dMarks-selfcheck.mjs",
-    "bytes": 16484,
-    "sha": "5fd137be3c15f6b629dff50e9471e426abb7f503"
+    "bytes": 16714,
+    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
     "path": "render/subBallastCues-selfcheck.mjs",
@@ -1766,8 +1766,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 965566,
-    "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
+    "bytes": 966164,
+    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
     "path": "shipavatar.html",
@@ -1831,8 +1831,8 @@
    },
    {
     "path": "sprite-stack-ties.html",
-    "bytes": 5126,
-    "sha": "b74e8657060cb0ab44ee514b806eaa125f87ce59"
+    "bytes": 5137,
+    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
     "path": "sprite-stack-tight.html",
@@ -2016,8 +2016,8 @@
    },
    {
     "path": "tools/ship/spriteStackL-selfcheck.mjs",
-    "bytes": 39260,
-    "sha": "2aac54404730650cf9d6b1d82364fef73ec34704"
+    "bytes": 39447,
+    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
     "path": "tools/ship/spriteStackLRun-selfcheck.mjs",
@@ -2027,7 +2027,7 @@
    {
     "path": "tools/ship/spriteStackM-selfcheck.mjs",
     "bytes": 41697,
-    "sha": "5c90f397a66ac9c2e19a682adf7c593e942ac563"
+    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
     "path": "tools/ship/spriteStackMRun-selfcheck.mjs",
@@ -2071,8 +2071,8 @@
    },
    {
     "path": "tools/ship/spriteStackTRun-selfcheck.mjs",
-    "bytes": 16173,
-    "sha": "39f2e7de6ac488efa963875c45ca9ebc8eb9119b"
+    "bytes": 16685,
+    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
     "path": "tools/ship/threeImportmap-selfcheck.mjs",

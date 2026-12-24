@@ -141,7 +141,7 @@ import { render as renderCpu } from "./pathTracer.mjs";
 // lcgConstants.mjs, not pathTracerWgsl.mjs -- see that file's header. render/rtViewer.mjs (RTX round 3) is the
 // first caller to import this module from inside a browser page rather than from Node.
 import { LCG } from "./lcgConstants.mjs";
-import { metalColour, MU_BAR_TERM } from "./conductorFresnel.mjs";   // 2026-12-23: coloured metals
+import { metalColour, MU_BAR_TERM, conductorF, f82TintFromTint, cosineAverage, scatterColour } from "./conductorFresnel.mjs";   // 2026-12-23: coloured metals
 import { VIEW, MAX_DEPTH, EPS, notExactInF32, dyadic, powerOfTwo } from "./pathTracerGpu.mjs";
 import { MeshBVH, trianglesFrom, baryAt } from "../../mesh/meshBVH.mjs";   // baryAt: the shade probe's twin (PROBES, below)
 // RTX round 7 -- dirToFaceW is imported VERBATIM (a JS string constant, not hand-retyped) because it is
@@ -2434,4 +2434,15 @@ export const PROBES = Object.freeze([Object.freeze({
         cpu: () => { const out = new Float32Array(3 * PROBE_CUBE.indices.length);
             PROBE_CUBE.materialIndex.forEach((m, t) => out.fill(PROBE_CUBE.records[m].albedo, 3 * t, 3 * t + 3)); return out; },
         key: () => ({ tris: PROBE_CUBE.indices.length, records: PROBE_CUBE.records.length }) }),
+    // 2026-12-24 -- a metal's reflectance alone: the corpus's six cases, exact, by its tint and flat. Its CPU twin is conductorFresnel.mjs, whose average over angle takes
+    // 256 points where the shader takes 8, so the two outputs have two tolerances and the gate that holds each is named.
+    Object.freeze({ id: "rtPipeline.metalProbeWgsl", code: (a) => metalProbeWgsl(a.cases.length / 4), entryPoint: "main",
+        args: Object.freeze({ cases: new Float32Array([0.25, 0.143, 3.983, 1, 0.25, 0.143, 3.983, 0.2, 0.5, 0.9, 0.95, 0.7, 0.5, 0.9, 0.95, 0.1, 0.75, 0.6, 0, 1, 0.75, 0.6, 0, 0.3]) }),
+        pack: () => null, inputs: (a) => [{ binding: 6, data: a.cases }], outCount: (a) => a.cases.length / 2, workgroups: (a) => Math.ceil(a.cases.length / 4 / 64),
+        cpu: (a) => { const n = a.cases.length / 4, out = new Float32Array(2 * n);
+            for (let i = 0; i < n; i++) { const [form, p, q, mu] = a.cases.subarray(4 * i, 4 * i + 4), F = form > 0.6 ? () => p : form > 0.4 ? (m) => f82TintFromTint(m, p, q) : (m) => conductorF(m, p, q);
+                out[2 * i] = F(mu); out[2 * i + 1] = scatterColour(cosineAverage(F), 0.8); }
+            return out; },
+        graded: "physics/render/metalDevice-selfcheck.mjs -- 12 metal channels, three forms and 65 angles: the reflectance within 2e-5, the kept share within 1e-3",
+        key: () => ({ cases: 6, gold: conductorF(1, 0.143, 3.983) }) }),
 ]);

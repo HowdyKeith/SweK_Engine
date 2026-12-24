@@ -8,6 +8,7 @@
 //   P3 reading 2's 0.7 lowered to 0.3                          -> 1 red (the readings). FIRST 0 red: no plant sat between 0.3 and 0.7; the share-0.5 plant
 //                                                                 (the first swing plant, wrong for a swing at baseline) is now the "neither" row
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

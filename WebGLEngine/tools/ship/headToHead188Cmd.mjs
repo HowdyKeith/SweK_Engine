@@ -13,6 +13,7 @@ import { adapterIsHardware } from "./headToHead139.mjs";
 import { loadWeights } from "../../physics/learned/nedoNet.mjs";
 import { makeNedoResident } from "../../physics/learned/nedoResident.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), DIR = path.join(ENG, "physics/learned/nedo"), args = process.argv.slice(2), SMOKE = args.includes("--allow-software");
 const manifest = JSON.parse(fs.readFileSync(path.join(DIR, "nedo-2026-12-08.manifest.json"), "utf8")), bytes = new Uint8Array(fs.readFileSync(path.join(DIR, "nedo-2026-12-08.f32.bin"))), weights = { released: loadWeights(manifest, bytes) };
@@ -38,7 +39,7 @@ async function read() {
     const adapter = await inst.requestAdapter({ powerPreference: "high-performance" }), info = (adapter && adapter.info) || {}, name = [info.vendor, info.architecture, info.description].filter(Boolean).join(" / ") || "unnamed";
     if (!adapterIsHardware(name) && !SMOKE) { write({ round: "H188", adapter: name }); return exitCleanly(0); }
     const dev = await adapter.requestDevice(), resident = makeNedoResident(dev, { manifest, bytes, network: "tiled", BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage });
-    const steps = Number(opt("--steps", H.STEPS)), repeats = Number(opt("--repeats", H.REPEATS)), only = opt("--only", null), jobs = [], r = { round: "H188", adapter: name, smoke: SMOKE, cpu: os.cpus()[0].model, node: process.version, agreement: {}, cells: {} };
+    const steps = Number(opt("--steps", H.STEPS)), repeats = Number(opt("--repeats", H.REPEATS)), only = opt("--only", null), jobs = [], card = await startCard(), r = { round: "H188", adapter: name, smoke: SMOKE, cpu: os.cpus()[0].model, node: process.version, agreement: {}, cells: {} };
     for (const c of H.CELLS) {
         if (only && !only.split(",").includes(c.key)) continue;
         const model = H.modelOf(c), nets = softForwards(model, weights), d = r.cells[c.key] = { n: model.n, tets: model.volume.length, same: true, finite: true, times: {}, curve: [], equal: {}, arms: {} };
@@ -56,7 +57,7 @@ async function read() {
     }
     await gradeAll(jobs, r.cells);
     for (const d of Object.values(r.cells)) d.arms = Object.fromEntries(H.ARMS.map((id) => [id, d.arms[id]]));
-    r.seconds = (Date.now() - t0) / 1000; if (!SMOKE) { r.checks = H.checks(r); r.parts = H.partsOf(r); r.verdict = H.verdictOf(r); } write(r); exitCleanly(0);
+    r.seconds = (Date.now() - t0) / 1000; r.card = await card.end(); console.log(r.card.line); if (!SMOKE) { r.checks = H.checks(r); r.parts = H.partsOf(r); r.verdict = H.verdictOf(r); } write(r); exitCleanly(0);
 }
 if (!isMainThread) parentPort.on("message", (j) => { if (!j) return process.exit(0); parentPort.postMessage({ key: j.key, id: j.id, out: H.grade(H.CELLS.find((c) => c.key === j.key), weights, j) }); });
 else if (args[0] === "read") await read();

@@ -6,6 +6,7 @@
 //   O2 the reference flown at scale 2                          -> 3 red (conditions, the recorder row, seed 15)
 //   O3 reading 2's "twice" made "once"                         -> 1 red (the readings row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

@@ -11,6 +11,7 @@
 //   S7 reading 4's 5 more jets raised to 10                         -> 1 red (the readings)
 // A planted-reading error was fixed before the sabotages: the "not shown" world planted 5 more jets lost where its row said 6.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

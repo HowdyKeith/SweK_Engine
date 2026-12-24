@@ -10,6 +10,7 @@ import { forward, loadWeights } from "../../physics/learned/nedoNet.mjs";
 import { makeNedoResident } from "../../physics/learned/nedoResident.mjs";
 import { makeNedoGpuWide } from "../../physics/learned/nedoWgslWide.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2), i = args.indexOf("--steps"), steps = i >= 0 ? Number(args[i + 1]) : H.STEPS, smoke = steps !== H.STEPS;
 
@@ -21,10 +22,11 @@ async function read() {
     globalThis.__h180Instance = inst;
     const adapter = await inst.requestAdapter({ powerPreference: "high-performance" }), info = (adapter && adapter.info) || {}, dev = await adapter.requestDevice();
     const dir = path.join(ENG, "physics/learned/nedo"), manifest = JSON.parse(fs.readFileSync(path.join(dir, "nedo-2026-12-08.manifest.json"), "utf8")), bytes = new Uint8Array(fs.readFileSync(path.join(dir, "nedo-2026-12-08.f32.bin"))), weights = loadWeights(manifest, bytes);
-    const o = { manifest, bytes, BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage }, wide = makeNedoGpuWide(dev, o), S = sceneFor("DRAPE"), t0 = Date.now();
+    const o = { manifest, bytes, BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage }, wide = makeNedoGpuWide(dev, o), S = sceneFor("DRAPE"), card = await startCard(), t0 = Date.now();
     const P = H.pathsOf(S, { network: (a, p, g) => wide.forward(a, p, g), network64: async (a, p, g) => forward(weights, a, p, g), dat: makeDatGpu(dev, { BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode }), resident: makeNedoResident(dev, o) });
     const got = await H.readOn(P, S.sc.rest, { steps, say: (m) => console.log(`[h180] ${((Date.now() - t0) / 1000).toFixed(0)} s: ${m}`) });
-    const r = { round: "H180", adapter: [info.vendor, info.architecture, info.description].filter(Boolean).join(" / ") || "unnamed", smoke, ...got, seconds: (Date.now() - t0) / 1000 };
+    const r = { round: "H180", adapter: [info.vendor, info.architecture, info.description].filter(Boolean).join(" / ") || "unnamed", smoke, ...got, seconds: (Date.now() - t0) / 1000, card: await card.end() };
+    console.log(r.card.line);
     r.checks = H.checks(r); r.verdict = H.verdictOf(r);
     for (const l of H.report(r)) console.log("[h180] " + l);
     if (!smoke) { const out = path.join(ENG, "brain/rig-results/head-to-head180.json"); fs.writeFileSync(out, JSON.stringify(r, null, 1) + "\n"); console.log("[h180] written " + path.relative(ENG, out).replace(/\\/g, "/")); }

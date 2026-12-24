@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import { SECURE_HOST } from "./webgpuHarness.mjs";
 import { exitCleanly } from "./headlessGpu.mjs";
+import { gateReport } from "./gateReport.mjs";
 import { WEBGL_FLAGS, SOFT, hardwareLadder, climb, probeRenderer } from "./hardwareLadder.mjs";
 import { tieRows, tieWords, POLICY_IDS, LOOKS } from "../../render/spriteStackTie.mjs";
 
@@ -88,12 +89,14 @@ const door = (chromium, args) => withPage(chromium, args, async (page, base) => 
     return { error, a, b, a2, before, fixed, moved, picks, end };
 });
 
+const REPORT = gateReport("tools/ship/spriteStackTRun-selfcheck.mjs");
 const FIX3 = ["off", "tie", "both"], sum = (list, k) => list.reduce((t, p) => t + p[k], 0);
 const mechanics = (r, tag, frames) => {
     ok(`${tag}: no page error, and the shader was given the walk's origin and the policy's range at every frame of all twelve walks`, r.pageErrors.length === 0 && FIX3.every((x) => POLICY_IDS.every((p) => r[x][p].usedBad === 0 && r[x][p].drawn === frames && r[x][p].covered > 100000)), r.pageErrors[0]);
     ok(`${tag}: with both fixes, eight frames drawn twice are the same bytes, and the eight differ from one another`, r.identical === 8 && r.distinct === 8, `${r.identical} identical, ${r.distinct} distinct`);
     ok(`${tag}: where the tie-break changes a picture and the CPU's answer is steady within 1/16 of a pixel, the picture shows the CPU's winner, every time`, sum(r.pictures, "steady") > 1000 && sum(r.pictures, "won") === sum(r.pictures, "steady"), `${sum(r.pictures, "won")} of ${sum(r.pictures, "steady")} steady, of ${sum(r.pictures, "differ")} changed`);
     for (const p of POLICY_IDS) say(`${p.padEnd(5)} ` + FIX3.map((x) => { const v = r[x][p]; return `${x}: ${v.unexplained} (${v.ties} ties, ${v.edges} edges, ${v.blinks} blinks, worst pair ${v.maxPair})`; }).join("; "));
+    REPORT.table(`${tag}, ${frames} frames: pixels whose colour changed between two frames, by what explains the change`, ["walk", "fix", "unexplained", "ties", "edges", "blinks", "worst pair"], POLICY_IDS.flatMap((p) => FIX3.map((x) => { const v = r[x][p]; return [p, x, v.unexplained, v.ties, v.edges, v.blinks, v.maxPair]; })), "taken on the box the report was written on");
     for (const p of POLICY_IDS) for (const o of r.both[p].odd) say(`!! both fixes, ${p}, an unexplained pixel (again = of 5 more drawings, how many showed the same colour before and after): ${JSON.stringify(o)}`);
     say(`stacks 30 texels apart: ${r.spread.unexplained} without a fix (${r.spread.edges} edges), ${r.spreadPixel.unexplained} with the pixel texel`);
     say(`both fixes against the CPU: ${r.whole.map((p) => `frame ${p.f}: ${p.wrong} wrong of ${p.pixels}${p.first ? " " + JSON.stringify(p.first) : ""}`).join("; ")}`);
@@ -141,6 +144,6 @@ else {
         } catch (e) { ok("the hardware launch ran to its end", false, String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ")); }
     } else say("TC1 to TC4, TU2, TV4 and TV5 NOT READ here: not the rig, and SWEK_STACK_HW is not 1");
 }
-finished = true;
+finished = true; REPORT.write();
 console.log(`\n${n - fails}/${n} checks pass`);
 if (fails) { console.log(`${fails} FAILED`); exitCleanly(1); } else exitCleanly(0);

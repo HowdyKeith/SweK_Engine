@@ -17526,7 +17526,8 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
             "`node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 300 --write` on this box (linux-x64-4c-16gb-46f962, which does not own the shared record, so the " +
             "readings went to its local file and then to its per-box record through boxTimings): every one exit 0. Milliseconds: subFleetFrontier 6083, subFleetHold 2538, subFleetLate 27124, subFleetRoute 4495, subFleetShort 7006, subFleetSweep 6451, subFleetVertical 4179, subFleetWatchdog 11162, subRoughFloor 677, subTurnFilter 4396, tsncDecode 906, afterstrikeBomber 8312, headToHead169 79, headToHead170 75, openUltronOrb 3058, tsncRig 36, vpxLoop 153, vpxLoopR 97, vpxLoopRRun 263261, vpxLoopRun 142769, vpxLoopS 100, vpxLoopSRun 153647.",
     }),
-    since670: Object.freeze({
+    // 2026-12-24, at the ship: since670 until now; two branches still going (ccr-6c3eeb7c-pxz6kx, claude/tier-2-keys-patch-4lwhzk) spend that key on rounds of their own.
+    since692: Object.freeze({
         at: "the native Windows path shim, 2026-12-22", swept: 1, green: 1, red: 0,
         added: Object.freeze([
             "tools/ship/winPathNative-selfcheck.mjs",
@@ -17535,7 +17536,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the gate of tools/ship/winPathNative.mjs, the shim that spells every path as Windows does (brain/WIN_PATH_PROBE_2026-12-22.md): exit 0 alone, 26 sabotages red by name, one of them only after its row was tightened.",
     }),
-    since671: Object.freeze({
+    since693: Object.freeze({
         at: "the card's state at GPU timing runs, 2026-12-22", swept: 1, green: 1, red: 0,
         added: Object.freeze([
             "tools/ship/cardState-selfcheck.mjs",
@@ -17544,7 +17545,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the gate of tools/ship/cardState.mjs, which reads the graphics card before and after every GPU timing run (brain/CARD_STATE_2026-12-22.md): exit 0, 27 sabotages red, one of them a crash of the gate and the other 26 by the row named.",
     }),
-    since672: Object.freeze({
+    since694: Object.freeze({
         at: "LPLC2's onset term, 2026-12-22", swept: 1, green: 1, red: 0,
         added: Object.freeze([
             "brain/lplc2FlashOnset-selfcheck.mjs",
@@ -17553,7 +17554,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the gate of brain/lplc2FlashOnset.mjs, T5's flash response as an onset input for the fly page's LPLC2, tried once and NOT SUPPORTED (brain/FLY_LPLC2_ONSET_2026-12-22.md): exit 0, 46 sabotages red by the row named.",
     }),
-    since673: Object.freeze({
+    since695: Object.freeze({
         at: "Round Q, 2026-12-23", swept: 2, green: 2, red: 0,
         added: Object.freeze([
             "tools/ship/flyAvatar-selfcheck.mjs",
@@ -17563,7 +17564,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the 2 gates Round Q added (the fly avatar: its pure gate for the body, the painter, the activity rule and the drive; its Run gate for the page in headless Chromium and the real switch), each run ALONE and serially on 2026-12-23 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (both exit 0, neither over its cap: 4770 and 24593 ms in the order flyAvatar, flyAvatarRun; the Run gate's page paints with a 2D canvas and needs no GPU, so a rig read adds nothing to it). Each was sabotage-swept in its own header: the pure gate by a mutation harness over its four modules (1610 mutations; after the rows the survivors are 5 in the drive, 5 in the activity rule, 7 in the body and 69 in the painter, every one judged one by one in the header), the Run gate by 22 hand sabotages of the page, the drive, the switch and the painter, three of them 0 red on the first pass and mended with rows, one of them a real bug in the drive (a replay dropped when a frame's clock precedes its start). Recorded by me, not on Keith's direction.",
     }),
-    since674: Object.freeze({
+    since696: Object.freeze({
         at: "Round T, 2026-12-23", swept: 2, green: 2, red: 0,
         added: Object.freeze([
             "tools/ship/spriteStackT-selfcheck.mjs",
@@ -17572,6 +17573,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
         verdict: "the 2 gates Round T added (sprite stacking's flicker floor, docs/sprite-stacking.md section 21: the pure gate of the tie finder, the fixes' shaders and the rows; the Run gate of the walk under each fix and of the page Keith answers on): both exit 0 on the sandbox, swept as their headers log. The Run gate's graphics-card rows are read on the rig.",
+    }),
+    since698: Object.freeze({
+        at: "v4952 (what the rig's verify found), 2026-12-24", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/recordedPow-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of tools/ship/recordedPow.mjs, node 22's Math.pow written out, which the gates that hold a recorded flight now fly on, because node 24 takes pow from the operating system and 31 of them read red on the rig: exit 0 on node 22 and on node 24, every sabotage of its log red by the row named or said to change nothing.",
     }),
     since675: Object.freeze({
         at: "LPLC2's sudden-change term, 2026-12-23", swept: 1, green: 1, red: 0,

@@ -10,6 +10,7 @@ import { adapterIsHardware } from "./headToHead139.mjs";
 import { makeNedoResident } from "../../physics/learned/nedoResident.mjs";
 import { makeNedoGpuTiled } from "../../physics/learned/nedoWgslTiled.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2), SMOKE = args.includes("--allow-software");
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && SMOKE ? args[i + 1] : d; };
@@ -40,7 +41,7 @@ async function read() {
     // one module per edge form: "cross" is H182's and the lab's, "gram" is what H181 and H179 ran
     const parts = { networks: { tiled: (i, p, g) => T.forward(i, p, g) },
                     residents: { cross: makeNedoResident(dev, { ...o, network: "tiled", edgeForm: "cross" }), gram: makeNedoResident(dev, { ...o, network: "tiled", edgeForm: "gram" }) } };
-    const t0 = Date.now(), say = (m) => console.log(`[h184] ${((Date.now() - t0) / 1000).toFixed(0)} s: ${m}`);
+    const card = await startCard(), t0 = Date.now(), say = (m) => console.log(`[h184] ${((Date.now() - t0) / 1000).toFixed(0)} s: ${m}`);
     const r = { round: "H184", adapter: name, smoke: SMOKE, stampable, cells: {} };
     const run = steps ? { steps, keep: Math.min(H.HALF, steps) } : {};
     const cells = H.CELLS.filter((c) => wantCell(c.key));
@@ -55,7 +56,7 @@ async function read() {
         say(`load phase ${r.load.seconds.toFixed(0)} s, ${r.load.steps} steps`);
         for (const c of cells) for (const id of after) { r.cells[c.key].mixes[id] = await H.runMix(c, id, parts, { ...run, stamp: stampable }); say(`${c.key} ${id} done`); }
     }
-    r.seconds = (Date.now() - t0) / 1000;
+    r.seconds = (Date.now() - t0) / 1000; r.card = await card.end(); console.log(r.card.line);
     r.checks = H.checks(r); r.parts = H.partsOf(r); r.verdict = H.verdictOf(r);
     write(r);
     for (const k of Object.keys(parts.residents)) parts.residents[k].destroy();
