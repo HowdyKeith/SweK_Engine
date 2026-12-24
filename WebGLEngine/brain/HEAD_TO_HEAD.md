@@ -9089,9 +9089,11 @@ If the checks pass and NOT WAITING NEVER COSTS reads YES, the lab can take five 
 | SOFT8 (729) | 2.79 ms | 3.0e-4 | 5 it, 3.06 ms | 0.3395 | |
 | SOFT12 (2,197) | 3.80 ms | 0.0019 | 5 it, 9.87 ms | 0.3867 | |
 
-- Unweighed, every part but one would have read YES: **NeDO ahead at equal time on all four blocks** (its gap 10 to 1,000 times smaller), and **real time** (2.62 and 2.38 ms against the 3.33 ms a step of 1/300 s allows).
+- Unweighed, every part but one would have read YES: **NeDO ahead at equal time on all four blocks** (at the 10 iterations the parts ask about, its gap was 21 to 1,150 times smaller), and **real time** (2.62 and 2.38 ms against the 3.33 ms a step of 1/300 s allows).
 - **SAFE would have read NO.** On SOFT12 the least det F over NeDO's 10-iteration run is **-0.0241**: a tetrahedron of the 2,197-vertex block turned inside out. SOFT8's least is 0.1382 and the small blocks' 0.54 and 0.88.
 - **The card's step is about 45 times faster than the CPU's** on the same block and count: 2.62 ms against 117.3 on SOFT, 2.38 against 122.5 on STIFF.
+
+**Corrected 2026-12-24.** The first point above said "10 to 1,000 times smaller", a loose range for the table's own numbers. It also left out what no part asked about: at 5 iterations on SOFT, L-BFGS was the closer one (a gap of 0.0225 against NeDO's 0.0311).
 
 **Predictions, graded.** Checks pass 75%: **no**. The four AHEAD parts (80, 65, 88, 88%), REAL TIME (80%) and SAFE (92%) are not read, the round being unweighed; of what the numbers show, the four AHEAD and REAL TIME are on the side predicted and SAFE is not.
 
@@ -9221,3 +9223,18 @@ All five checks held, and the third is the one that matters: **EACH and TOGETHER
 **WHAT IT CANNOT SAY.** Anything about a card other than the GTX 1080, or a CPU other than the rig's; whether L-BFGS with a better start (warm from the step before) would do better, which is not what H178's reference does; anything about cloth, whose equal-time question H136 answered separately.
 
 **EXPECTATIONS.** The reference converges above 99.5% on all four cells 60% (the fallback is what mended H99 and H171, but SOFT12's 95.56% is a long way down); NEDO AHEAD on SOFT and STIFF 75% each; on SOFT8 85%; on SOFT12 90% (its L-BFGS floor is 3.7 times NeDO's step); REAL TIME 70%; SAFE 10% (H188 saw -0.0241 and nothing here changes the 10-iteration run); THE INVERSION MENDS 55%; every OVER arm found 85%.
+
+## Round H193, AMENDED BEFORE ITS RUN (2026-12-24; nothing of it has been timed or graded on the rig)
+
+Building the round meant reading its registration beside H188's record and H178's code. Six things in it were wrong or loose. No arm, block, count or grading rule moves; one bar does, because it was the wrong number for what it names.
+
+1. **What H188 found was misquoted.** The registration says "10 to 1,000 times closer ... on all four blocks", which is roughly its 10-iteration arms and not the rest. Its record says L-BFGS's median gap was this many times NeDO's, at 5, 10 and 20 iterations: SOFT **0.7**, 25, 2,054; STIFF 3.0, 21, 50; SOFT8 29, 1,150, 13,149; SOFT12 11, 204, 33,955. **At 5 iterations on SOFT, L-BFGS was the closer one**, and `NEDO AHEAD` asks for all three counts, so it will probably read NOT there.
+2. **The bar of `REAL TIME`.** A step of these blocks simulates **1/300 s, 3.33 ms** (H178's), not 16.7 ms, which is a frame of the lab's. The part keeps its words, "inside the simulated step", and gets the right number. H188 already timed NeDO at 20 iterations at 4.45 to 6.98 ms on all four blocks, so the part will read NOT; the report therefore says, block by block, which of the three counts do fit.
+3. **The reference's history.** H99 and H171 were re-graded on H101's reference. H116's was registered for H115. What it adds is as registered (memory 400, 20 restarts, stall 2000), but it runs when neither CONVERGED (largest gradient above 1e-8), which is H116's own trigger, and not when neither reached the tolerance of 1e-10. An unknown reference name is an error.
+4. **`SAFE` is read over NeDO's twelve arms.** L-BFGS's least determinants are reported beside them and decide nothing. `THE INVERSION MENDS` needs an inversion to mend: a least determinant below -1e-6 in this run's own NEDO-10 on SOFT12.
+5. **Check 6's "rises" could not fail.** The settled curve gives each count the least time of any count from it up, so it rises by construction. The check is now that it at least doubles from its first count to its last. Check 4 also asks that NeDO's repeats end bit for bit alike and that all three ways of the inversion ran.
+6. **The CPU path is compiled before the curve,** by one untimed run at 20 iterations: a rehearsal timed the first count slower than the fifth.
+
+**WHAT WAS RUN BEFORE THIS AMENDMENT, all of it here and none of it on the rig.** Whether the reference finishes, on this box's CPU: under H101's, two of H188's own arms miss as they did on the rig (SOFT8 at 7 iterations 29 of 30, SOFT12 at 5 iterations 14 of 15); under H116's they do not (30 of 30, 15 of 15). Under H116's again, on arms this round may grade: SOFT8 at 2 iterations 30 of 30; NeDO at 20 iterations on SOFT12, with the network on the CPU, 15 of 15; SOFT12 at 1 iteration 15 of 15, eight of them by the fallback, which took 51 to 390 s a step (so the rig's grading may take most of an hour on that arm alone). Those last three printed only whether the reference finished, not a gap or a determinant. Two rehearsals on an emulated card, of 4 steps on SOFT and 6 on SOFT12, showed that every arm runs.
+
+**EXPECTATIONS, where these change them.** The reference converges above 99.5% on all four blocks 85% (was 60%). NEDO AHEAD on SOFT 10% (was 75%), on STIFF 85% (75%), on SOFT8 97% (85%), on SOFT12 97% (90%). REAL TIME 2% (was 70%). SAFE 1% (was 10%): the same card took the same steps to -0.0241 last time. THE INVERSION MENDS and every OVER arm found: 55% and 85%, as registered.

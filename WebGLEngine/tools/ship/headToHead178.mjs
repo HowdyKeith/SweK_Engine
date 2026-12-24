@@ -33,15 +33,15 @@ export const softContext = (x) => ({ dt: SOFT_DT, gravity: G, planes: B.floorPla
 /** A converged minimum: L-BFGS as in H101, then again from where that ended with steps judged by gradients, E(a) - E(b) = (g(a) + g(b)).(a - b)/2,
  *  because near the bottom an energy difference is mostly rounding. bench: { evaluate, difference }. */
 function minimise(model, ctx, from, bench, reference = "h101") {
-    const base = REFERENCES[reference] || REFERENCES.h101;
+    const base = REFERENCES[reference]; if (!base) throw new Error(`minimise: no reference called ${reference}`);
     const first = lbfgs(model, ctx, from, { ...base, stall: 30 }, bench); if (first.atTolerance) return first;
     const seen = [], at = (x) => { let e = seen.find((s) => s.x.every((v, i) => v === x[i])); if (!e) { e = { x: Float64Array.from(x), v: bench.evaluate(x) }; seen.unshift(e); seen.length = Math.min(seen.length, 3); } return e.v; };
     const flat = (a, b) => { const g = at(a).grad, h = at(b).grad; let t = 0; for (let i = 0; i < a.length; i++) if (!model.pinned[Math.floor(i / 3)]) t += 0.5 * (g[i] + h[i]) * (a[i] - b[i]); return t; };
     const second = lbfgs(model, ctx, first.x, { ...base, stall: 60, maxIterations: 2000 }, { evaluate: at, difference: flat });
     let best = second.gmax < first.gmax ? second : first;
-    // H193: a reference with a fallback (H116's: memory 400, 20 restarts, stall 2000) tries it from the best of the two when neither reached the tolerance.
-    // H178's own reference has none, so every round recorded before H193 minimises exactly as it did.
-    if (!best.atTolerance && base.fallback) { const third = lbfgs(model, ctx, best.x, { ...base.fallback }, { evaluate: at, difference: flat }); if (third.gmax < best.gmax) best = third; }
+    // H193: when neither CONVERGED (H116's own trigger), a reference with a fallback (H116's: memory 400, 20 restarts, stall 2000) goes on from the better of
+    // the two. H101's reference has none and is the default, so every round recorded before H193 minimises exactly as it did.
+    if (!best.converged && base.fallback) { const third = lbfgs(model, ctx, best.x, base.fallback, { evaluate: at, difference: flat }); if (third.gmax < best.gmax) best = { ...third, rescued: third.converged }; }
     return best;
 }
 // H188: without surface contact the flat energy answers, the same numbers bit for bit
@@ -74,7 +74,7 @@ function softArm(model, nets, id, watch, reference = "h101") {
             const { ctx, inertial, bench } = softAdvance(model, nets, state, kind, Number(k)); if (watch) watch(state); if (!grade) return { finite: state.positions.every(Number.isFinite) };
             least = Math.min(least, B.leastVolume(model, state.positions));
             const ref = [model.touch ? ctx.current : inertial, state.positions].map((s) => minimise(model, ctx, s, bench, reference)).reduce((a, b) => (bench.difference(b.x, a.x) < 0 ? b : a));
-            return { above: bench.difference(state.positions, ref.x), room: bench.difference(inertial, ref.x), converged: ref.converged, gmax: ref.gmax, finite: state.positions.every(Number.isFinite), ref: ref.x };
+            return { above: bench.difference(state.positions, ref.x), room: bench.difference(inertial, ref.x), converged: ref.converged, gmax: ref.gmax, rescued: !!ref.rescued, finite: state.positions.every(Number.isFinite), ref: ref.x };
         },
         sound: () => ({ least }), end: () => Array.from(state.positions),
     };
@@ -123,7 +123,7 @@ export function runScene(scene, weights, opts = {}) {
     const steps = opts.steps ?? STEPS[scene], arms = {}, model = opts.model ?? (isSoft(scene) ? blockModel(SOFT.young[scene]) : null), stride = opts.stride ?? 1, nets = model && { ...softForwards(model, weights), replay: opts.replay };
     for (const id of opts.arms ?? armsOf(scene)) {
         const watch = opts.watch && opts.watch(id), arm = model ? softArm(model, nets, id, watch, opts.reference) : rigidArm(opts.world ? opts.world() : worldOf(scene), weights, id, watch), o = { gaps: [], solves: 0, converged: 0, gmax: 0, finite: true };
-        for (let n = 0; n < steps && o.finite; n++) { const grade = n % stride === stride - 1, s = arm.step(grade); o.finite = s.finite; if (!grade) continue; o.solves++; o.gmax = Math.max(o.gmax, s.gmax); if (s.converged) o.converged++; o.gaps.push(gapOf(s)); }
+        for (let n = 0; n < steps && o.finite; n++) { const grade = n % stride === stride - 1, s = arm.step(grade); o.finite = s.finite; if (!grade) continue; o.solves++; o.gmax = Math.max(o.gmax, s.gmax); if (s.converged) o.converged++; if (s.rescued) o.rescued = (o.rescued || 0) + 1; o.gaps.push(gapOf(s)); }
         arms[id] = { ...o, sound: arm.sound(), end: arm.end() }; if (opts.log) opts.log(`${scene} ${id} median gap ${medianGap(arms[id])} converged ${o.converged}/${o.solves} worst gradient ${o.gmax.toExponential(1)}`);
     }
     return { scene, steps, arms };
