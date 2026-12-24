@@ -1411,21 +1411,92 @@ No forecast, bound or set has moved. Written before the run:
 
 **What this does not say.** How a fly's cells tell a thing that goes from one that comes, or that they would be right here. Nothing about a light thing that goes, which HUSH does not mend, nor about light predators as light as the usual one is dark. A predator that only passes was not flown again; HUSH cannot startle where SURE does not. One predator size, one speed when it leaves, one tree.
 
-## 17. The trained flies roam the garden (practice so far, 2026-12-24; NOTHING REGISTERED YET)
+## 17. The trained flies roam the garden (registered 2026-12-24, before its code and its run)
 
-Kept here because work paused. All of it is practice, on seeds 1 to 40; the registration will replace this section, on fresh seeds from 921.
+This garden was asked for so that the flies this repo trains could live in it. So far a fly has stood in it, sat on a branch, or walked a circle. Now a trained one walks about in it by itself: it goes to flowers, learns which one to feed at, goes home, and flees.
 
-**What is being built.** A fly that walks between two flowers and its home in this garden, using two circuits this repo already trained, their files not edited: the compass (`brain/rl/compassFly.mjs`, PLASTIC, draw 7) and the mushroom body (`brain/rl/mushroomRecoverFly.mjs`, REV RECOV, draw 7), each the draw with the best score on its own round's audit. The compass reads the garden's sky through the page's own lenses and steers; the mushroom body says at each flower whether to go in. Where to go next, the home vector's use, the search on arrival, the leap when startled: plain rules, stand-ins, no fly circuit. Flight, courtship and plume-following are the fly chat's.
+### 17.1 What is built
 
-**Seen in practice.**
-- *Its own turns startle it.* Along eight real stretches of roaming (4.5 s each, both eyes, wind 4 m/s, clouds 0.7, birch, pond, a pale and a violet flower, no rain) HUSH alone fired in 8 of 8, each time while the fly was turning itself. With the looming cells started afresh in every tick in which the fly turns itself by more than 2 degrees (their calm level kept): 0 of 8. Neither fired on walking up to a flower, landing or feeding. In rain at 25 mm/h, one turn on two seeds at 16, 32 and 64 looks a lens: HUSH fired in all six, the new rule in none.
-- *Predators sent at the roaming fly*, twelve: HUSH 6 in time and 6 early; the new rule 11 in time and 1 early (seed 4, in a stretch with no fast turn of its own; not looked into yet).
-- *The trained compass wears out.* It never recovers its weights, so on a long life it slowly loses its map. Ending its learning after the 5 s look-round keeps it.
-- *A shortcut that misled.* Three-minute lives were first run on a quick picture of the sky, drawn from home on a 3-degree grid. Flowers a minute: told its heading 12.2; eyes shut, counting its own turns, 3.5; reading the sky 9.6 (clear), 9.7 (clouds 0.7), 11.7 (full cloud), and 6.5, 6.8, 8.6 with learning left on. Under one clear sky that picture picked another landmark than the page's own lenses do, so the clear-sky numbers are not to be trusted.
-- *A steadier reading of the sky.* On the page's own lenses, 16 skies for each amount of cloud and 24 headings under each: how well one landmark holds as the fly turns (1 is always the same). "What stands out most", used above: 0.85 clear, 0.95 at 0.7, 1.00 full, the worst sky 0.27. "What is darker than its surroundings", pooled over 20-degree fields: 0.94, 0.96, 0.99, the worst 0.77. With it, one-minute lives on six clear skies, every view drawn from where the fly stands: 6.2 flowers a minute, 0.7 cm from home when it thought it was there (worst 1.3).
+**Two trained circuits, their files not edited.** Of each round's twelve trained flies the one with the best score on that round's own audit: draw 7 in both.
 
-**Settings so far.** 2 cm/s; a 5 s look-round of ten headings, each 108 degrees on from the last; flowers 4.5 cm ahead and 4.5 cm to either side, smelled from 1.5 cm; 0.5 s at a good flower, 1 s at home, home after every four flowers; on arriving and smelling nothing, an outward spiral 2.4 cm between turns for up to 15 s; after two such failures in a row it is put back at home and looks round again; gusts turn it without its knowing (0.4 rad at 15 m/s, in proportion, over 0.1 s, every 0.40 to 0.79 s); it keeps 1 cm from the pond; a leap is 5 cm in 0.3 s, then 0.5 s still. The reading: lenses 5 to 80 degrees up, each against the mean of its own 10-degree row, power 4.
+* **The compass** (`brain/rl/compassFly.mjs`, the compass round's PLASTIC arm). Ring neurons onto compass neurons, connected as in the male fly. It learns to tie what it sees to its heading, and steers. In training it saw made-up landmarks. Here it sees this garden's sky.
+* **The mushroom body** (`brain/rl/mushroomRecoverFly.mjs`, the recovery round's REV, RECOV). In training it met two odours, one bad, whose meanings swap after the fifteenth of thirty trials. Here each of two flowers has one of them, and at every visit it says whether to go in.
 
-**Left before registering.** The same lives at 0.7 and full cloud, and the two controls (told its heading; eyes shut), with every view drawn from where the fly stands; the early alarm of seed 4.
+**What the compass gets from the eye** (`createSkyRing`). 800 of the 1,772 lenses, those that look 5 to 80 degrees up. Half of the ring neurons answer to what is DARK (a lens against the mean of its own 10-degree row), half to DETAIL (a lens against what lies round it, a field 10 degrees wide). In each kind what stands out most wins by far (16th power, 8th power), and what wins is laid in the ring as a landmark was in training, 4 strong in all; one there was 0.5 to 1.5 strong, two at a time. That ring neurons answer to particular features of a scene, and that one thing seen can weaken their answer to another, is published (Kim et al. 2019, doi 10.1038/s41586-019-1767-1; Sun et al. 2017, doi 10.1038/nn.4581). These two kinds and these powers are ours, chosen on practice.
 
-**For the fly chat's flight stage, from this garden's code.** *What the fly takes as input:* every 10 ms, 1,772 numbers, one a lens (886 an eye, the right eye's first), each a grey from 0 to 1, for a pose made by `brain/flyEngineView.mjs`'s `makePose` (cm, +y up, the eye 2 cm above the ground). 88 looming cells on the right and 93 on the left read them, each side on its own even screen of 255 by 255, under HUSH, with one Giant Fiber a side. *What draws it:* not the engine's scene renderer. `render/rainGardenGpu.mjs` has its own WebGPU passes and hands over six cube faces in the form the eye's own pass already reads. Without a graphics card, `world/rainGarden.mjs` and `brain/flyRain.mjs` give the same lens values.
+**When it learns.** LEARNS: always, as it was trained to. Its connections only ever weaken (the trained recovery rate is 0), so in a long life they wear out. KEEPS: only while it stands and looks round, the first 5 s; what it has learned then stays. In the fly, dopamine neurons that make such learning stronger are active when it turns, "allowing learning rates to be low at other times to protect stored information" (Fisher et al. 2022, doi 10.1038/s41586-022-05485-4). Ending it altogether is our short cut.
+
+**Rules, no fly circuit.** Stand-ins, said here so that nobody takes them for trained:
+
+* It stands and looks round for 5 s: ten headings, half a second each, each 108 degrees on from the last. Then it walks at 2 cm/s. Two flowers, 4.5 cm ahead and 4.5 to either side; it smells one from 1.5 cm. It goes from one to the other, stands half a second at a good one, and goes home after every fourth and rests a second.
+* It counts its steps along the heading its compass gives. At each flower it smells it sets its reckoning by that flower. Flies re-zero their path integrator where they find food, and between two such places settle on the middle (Behbahani et al. 2021, doi 10.1016/j.cub.2021.08.006), so correcting it at each of two is a stand-in.
+* Where it arrives and smells nothing it searches: an outward spiral, 2.4 cm between its turns, for 15 s at most. That flies search round a remembered food site is published (Corfas et al. 2019, doi 10.1016/j.cub.2019.03.004); the spiral is ours. After two failures in a row it is put back at home, and looks round again.
+* Gusts turn it as it walks, without its knowing: 0.4 radian (sd) at 15 m/s, as in the compass's training, and in proportion; over 0.1 s, every 0.40 to 0.79 s.
+* It keeps 1 cm from the pond. When a Giant Fiber fires it leaps 5 cm in 0.3 s, away from that side (from both: backwards), and stands for half a second. The leap counts in its reckoning as if it had been walked.
+
+**AFRESH: its own turns.** When the fly turns, the whole picture sweeps over its eyes, and HUSH takes that for something coming (17.2). In a real fly some motion-sensitive cells get a signal, as it turns by itself, that cancels what the turn makes them see (Kim, Fitzgerald and Maimon 2015, doi 10.1038/nn.4083; Kim et al. 2017, doi 10.1016/j.cell.2016.12.005), in turns that change its course and not in those that keep it (Fenk, Kim and Maimon 2021, doi 10.1016/j.cub.2021.09.068); and some cells for small objects are turned down during fast turns (Turner et al. 2022, doi 10.7554/eLife.82587). For the looming cells used here that has not been shown. The rule: in every 10 ms step in which the fly turns itself by more than 3 degrees the looming cells start afresh; what they have got used to is kept, and the Giant Fiber runs on. A quick turn, then, and not a curve.
+
+**The flowers** (`world/gardenFlowers.mjs`): a stem, two leaves, eight petals, a middle, 1.2 cm high, one cream, one violet, made of the birch's own parts, so the card draws them with it. They stand still, throw no shadow and are not mirrored in the pond. They are below the horizon, so the compass cannot see them.
+
+**How a life is run fast.** What a lens sees is summed from a map of the garden drawn from where the fly stands by the answer key's own rules, directions half a degree apart, each weighed as the answer key weighs its looks. The birch on it is drawn again every quarter of a second or when the fly has gone 0.5 cm, the sky every second. There is no rain, flower or predator in these lives. The looming cells are tested apart, on the answer key itself with all of that (17.3).
+
+**Another fly can be the guest.** The garden's loop (`brain/flyRainLife.mjs`) gets a place for a fly model that moves itself, `setGuest`: every 10 ms it is handed what its eyes last saw, which side's Giant Fiber fired on that, and the wind, and answers with the pose of its eye and the turn it has just made. The roaming fly is one such guest. It is there for the fly chat's flight stage.
+
+### 17.2 Seen before this was written (practice, seeds 1 to 40)
+
+* *Its own turns startle it.* Twelve dry stretches of roaming with nothing coming, 5 s each: HUSH false in 4, each time while the fly was turning itself; four in rain: 2. With the cells started afresh in every step in which it turns itself by more than a limit, dry and rain: 0 and 0 at half a degree and at 1 degree, 1 and 0 at 1.5, 2 and 0 at 2, 3 and 4 degrees.
+* *Predators sent at it as it walks,* eleven in the dry and eleven in rain: HUSH in time in 9 and 10; afresh in 10 and 11, whatever the limit.
+* *But one that comes while it curves,* turning 1.1 to 2.5 degrees a step as on its spiral search, eight of them: HUSH in time in 7, afresh in none at half a degree and at 1 degree, 1 at 1.5, 6 at 2, 8 at 3 and at 4. A limit low enough to end every false alarm makes the fly blind whenever it curves. Hence 3 degrees. In the lives below it turns by more than 2 degrees in 4 of 100 steps.
+* *Lives of 3 minutes,* gardens 21 to 26, flowers a minute: TOLD 12.1, SHUT 4.6. KEEPS 7.4 under a clear sky, 8.0 under clouds of 0.7, 11.7 under full cloud; LEARNS 5.2, 7.3, 9.6. Wind 10 m/s: SHUT 2.2, KEEPS 7.3. KEEPS found more than SHUT in 5, 6, 6 and 6 of the 6 gardens. How well it had its heading in the third minute: KEEPS 0.96, 0.98, 0.99, LEARNS 0.79, 0.86, 0.96, SHUT 0.61. KEEPS was 0.6, 0.5 and 0.4 cm from home, the middle one, when it thought it was there; SHUT 1.9.
+* *The same six gardens on a coarser map,* directions 1.5 degrees apart, looked at first: KEEPS 9.4, 8.9, 11.8, LEARNS 6.1, 6.4, 9.6. That map was given up: what the compass got from it was up to 122 degrees off what it gets when each lens is sampled finely. From the map used now, 72 views from three places in 24 gardens: 0.1 to 0.7 degrees off in the middle one, the two worst 17 and 12, under a clear sky. There two things can stand out alike, and a hair decides which one wins. The page's own eye, on the card: 0.2 to 1.3, the worst 29.
+* *The right choice at a flower* (KEEPS): 155 of 183 of a day's flowers 6 to 15, 31 of 80 of 16 to 20 (the smells have just swapped), 66 of 106 of 21 to 30.
+* *Other ways to read the sky,* 18 of them and six strengths, by how well the trained compass knew its heading a while later and elsewhere, 36 skies: none was better than this one both at staying right and at getting right again after a push.
+* *Rain on the lenses* moves the reading by less than a degree at 25 mm/h.
+* *On the page's own loop,* fed by the answer key in rain, four predators: each seen at 35 to 43 degrees wide, one leap each, no spike after the leap, and the fly went on.
+
+### 17.3 The runs
+
+183 runs, seeds from 921, none used before. Every garden is the page's own: the birch 70 cm to the fly's right with the sun behind it, the pond, the wind in the seed's direction.
+
+* **FIND**, 96 lives of 3 minutes, seeds 921 to 932, wind 4 m/s, the nose on: TOLD (given its true heading) and SHUT (eyes shut, it counts its own turns), 12 each; KEEPS and LEARNS under a clear sky, cloud cover 0.7 and full cloud, 12 each.
+* **WIND**, 24 lives, the same gardens at 10 m/s: SHUT, and KEEPS under 0.7. 12 each.
+* **CALM**, 30 stretches of KEEPS lives with nothing coming, 1 s to settle and 5 s that count: in the dry seeds 941 to 950, in rain (25 mm/h, the page's own, drops, rings and wet ground) 941 to 960; they begin at 1, 4, 7 ... 22 s, so the first are part of the look-round. Wind 4, clouds 0.7, the birch, the pond, the flowers; the answer key with 32 looks a lens; both eyes.
+* **COME**, 22 stretches of the same kind with a predator on section 1's loom flight, at where the fly is in every frame: seeds 961 to 971 in the dry and again in rain, from section 16's eleven ways that are not straight behind (against how the fly is turned when the predator is 20 degrees wide), level and from 30 degrees up in turn.
+* **CURVE**, 11 stretches in the dry, seeds 972 to 982, from the same eleven ways: the predator is sent at the first moment after 6.2 s of the life from which the fly will be turning itself by 1.05 to 3 degrees in every step from its 180th frame to its 206th.
+
+In CALM, COME and CURVE the fly walks on whatever its cells say, so that HUSH and AFRESH are read from the same frames. A spike counts from the hundredth frame.
+
+### 17.4 Forecasts
+
+"More flowers" counts every flower it finds, good or bad. The heading is kept as well as the mean cosine of how far it has slipped since the look-round: 1 is not at all. "False" and "in time" are as in 16.4: a counted spike in either eye; the first one with the predator 10 to 70 degrees wide.
+
+| | forecast | how sure |
+|---|---|---|
+| K1 | Under a clear sky KEEPS finds more flowers than SHUT in at least 10 of the 12 gardens | 75 % |
+| K2 | So it does under clouds of 0.7 | 88 % |
+| K3 | And under full cloud | 97 % |
+| K4 | And in a wind of 10 m/s, clouds 0.7 | 92 % |
+| K5 | Under each of the three skies it finds at least half as many as TOLD | 85 % |
+| K6 | Under each it finds more than LEARNS | 85 % |
+| K7 | In the third minute it has its heading at 0.9 or better, on average, under each | 92 % |
+| K8 | When it thinks it is home it is within 1.5 cm, the middle one, under each | 92 % |
+| N1 | It chooses right at 75 % or more of a day's flowers 6 to 15 | 92 % |
+| N2 | At fewer than half of 16 to 20, the smells having swapped | 90 % |
+| N3 | At 55 % or more of 21 to 30 | 80 % |
+| A1 | With nothing coming HUSH is false in at least 5 of the 30 stretches | 85 % |
+| A2 | AFRESH in at most 4 | 80 % |
+| A3 | AFRESH in at least 3 fewer than HUSH | 80 % |
+| A4 | Of the 22 predators of COME, AFRESH is in time in at least 18 | 80 % |
+| A5 | In no fewer than HUSH | 88 % |
+| A6 | Of the 11 of CURVE, AFRESH is in time in at least 8 | 75 % |
+
+**What will be done with it, said now.**
+
+* The page's roaming fly KEEPS what it learned if K6 holds; else it is the one of the two that finds more flowers over the three skies.
+* The page's guest gets AFRESH if in CALM it is false in fewer stretches than HUSH, and in COME and in CURVE it is in time in at most one fewer each; else HUSH as it stands.
+* The page says that the fly finds its way by the sky if K1 to K4 hold. If one fails it says for which sky it does not.
+* No other reading of the sky, rule or number will be tried on these flights.
+
+**What it will not say.** That a fly's compass reads a sky like this, or that its looming cells are held down when it turns: both are published in part, for other cells or simpler scenes. Nothing here flies. The lives are run without rain, flowers to see, or a predator; on the page the compass gets the rain too, and its sight is the card's. The fly that leaps on the page is not tested here, only the frames that would make it leap.
+
+**For the fly chat's flight stage, from this garden's code.** *What the fly takes as input:* every 10 ms, 1,772 numbers, one a lens (886 an eye, the right eye's first), each a grey from 0 to 1, for a pose made by `brain/flyEngineView.mjs`'s `makePose` (cm, +y up, the eye 2 cm above the ground). 88 looming cells on the right and 93 on the left read them, each side on its own even screen of 255 by 255, under HUSH, with one Giant Fiber a side. *What draws it:* not the engine's scene renderer. `render/rainGardenGpu.mjs` has its own WebGPU passes and hands over six cube faces in the form the eye's own pass already reads. Without a graphics card, `world/rainGarden.mjs` and `brain/flyRain.mjs` give the same lens values. *How a fly model gets in:* `setGuest` of 17.1, once this round's code is here; `brain/flyRoam.mjs`'s `createGuest` is an example.
