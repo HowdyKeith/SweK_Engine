@@ -13,6 +13,7 @@ export const TREE = Object.freeze({
     air: 1.2, drag: 0.3, woodDrag: 1, vogel: -0.7, foldFrom: 3, rough: 0.5, windAt: 200, gusts: 0.3, waves: 24, slowest: 0.1, fastest: 10,   // kg/m3; m/s from which leaves fold; cm; cm; share of the mean wind; Hz
     most: 1.2, lap: 0.3, flutter: 0.87, flutterAt: 6, flutterSlow: 2.5, flutterFast: 7, eyeOver: 0.5, perchHigh: 0.45,                                // rad, no piece turns further than this from rest; how far, in its own half widths, wood reaches past its end into the next piece; rad; m/s; Hz; cm over the bark; share of the height
     bark: Object.freeze([Object.freeze([0.36, 0.34, 0.31]), Object.freeze([0.17, 0.12, 0.09]), Object.freeze([0.12, 0.08, 0.055])]), leaf: Object.freeze([0.075, 0.17, 0.035]),   // linear albedo of trunk, limb, twig; of a leaf
+    petal: Object.freeze([Object.freeze([0.75, 0.72, 0.55]), Object.freeze([0.38, 0.22, 0.62]), Object.freeze([0.8, 0.6, 0.1])]),   // of a flower's petals, cream and violet, and its middle (world/gardenFlowers.mjs): a leaf whose word 14 is 1, 2 or 3
 });
 /** Words a part takes: centre and half length; axis and half width; a leaf's normal and a piece of wood's taper; what it is (0 leaf, 1 trunk, 2 limb, 3 twig), its share of the daylight, two spare. */
 export const PART = 16;
@@ -147,7 +148,7 @@ export function coverPart(p, o, eye, d, ang, h) {
     const wide = p[o + 7] * (1 - (a + b) / 8 - (a * a + a * b + b * b) / 3 + ((a + b) * (a * a + b * b)) / 16); h.s = s; h.ny = Math.abs(ny); return ((b - a) / fu) * inside(v + lean * ((a + b) / 2 - u), wide, fv);
 }
 /** A part's stored colour where its surface faces up by ny (coverPart's), under the overcast sky times `lit`. */
-export function partColour(p, o, ny, lit = 1) { const e = G.zenith * (7 / 9) * lit * p[o + 13], k = p[o + 12]; if (k < 0.5) return T.leaf.map((c) => encode(c * e * (0.6 + 0.4 * ny))); return T.bark[Math.min(2, Math.round(k) - 1)].map((c) => encode(c * e * (0.5 + 0.5 * ny))); }
+export function partColour(p, o, ny, lit = 1) { const e = G.zenith * (7 / 9) * lit * p[o + 13], k = p[o + 12]; if (k < 0.5) return (p[o + 14] > 0.5 ? T.petal[Math.min(2, Math.round(p[o + 14]) - 1)] : T.leaf).map((c) => encode(c * e * (0.6 + 0.4 * ny))); return T.bark[Math.min(2, Math.round(k) - 1)].map((c) => encode(c * e * (0.5 + 0.5 * ny))); }
 /** One look through a whole tree: the stored colour `under` (what is behind it) with every part laid over it, far to near. order: orderParts'. A ball hides what is behind it, and so does the ground. */
 export function treeOver(order, eye, d, ang, under, { ball = null, lit = 1 } = {}) {
     const p = order.words, h = { s: 0, ny: 0 }, b = hitBall(ball, eye, d), g = d[1] < 0 ? -eye[1] / d[1] : Infinity, stop = b > 0 ? Math.min(b, g) : g; let c = under;

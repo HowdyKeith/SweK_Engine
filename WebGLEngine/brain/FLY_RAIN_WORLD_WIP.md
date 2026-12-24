@@ -1500,3 +1500,11 @@ In CALM, COME and CURVE the fly walks on whatever its cells say, so that HUSH an
 **What it will not say.** That a fly's compass reads a sky like this, or that its looming cells are held down when it turns: both are published in part, for other cells or simpler scenes. Nothing here flies. The lives are run without rain, flowers to see, or a predator; on the page the compass gets the rain too, and its sight is the card's. The fly that leaps on the page is not tested here, only the frames that would make it leap.
 
 **For the fly chat's flight stage, from this garden's code.** *What the fly takes as input:* every 10 ms, 1,772 numbers, one a lens (886 an eye, the right eye's first), each a grey from 0 to 1, for a pose made by `brain/flyEngineView.mjs`'s `makePose` (cm, +y up, the eye 2 cm above the ground). 88 looming cells on the right and 93 on the left read them, each side on its own even screen of 255 by 255, under HUSH, with one Giant Fiber a side. *What draws it:* not the engine's scene renderer. `render/rainGardenGpu.mjs` has its own WebGPU passes and hands over six cube faces in the form the eye's own pass already reads. Without a graphics card, `world/rainGarden.mjs` and `brain/flyRain.mjs` give the same lens values. *How a fly model gets in:* `setGuest` of 17.1, once this round's code is here; `brain/flyRoam.mjs`'s `createGuest` is an example.
+
+### 17.5 Between the registration and the run
+
+Written 2026-12-24, before the run was started. No registered seed has been flown or looked at.
+
+* *One rule that 17.1 does not name.* After a leap a fly that was on its way somewhere goes on there; one that was at a flower or at home goes on to its next. Without it the fly walked back to the flower it had just lost. No registered run has a leap in it: in CALM, COME and CURVE it walks on whatever its cells say, and the lives have nothing to flee from. It matters on the page only.
+* *The gate* (`tools/ship/flyRoam-selfcheck.mjs`): 73 checks. Of 58 faults put in one at a time all 58 are noticed, two of them only after a check was made sharper; the log is at its foot. The garden's own gate has three new checks for the guest, and notices 10 of 10.
+* Nothing in 17.3 or 17.4 has changed.

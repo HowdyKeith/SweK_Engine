@@ -214,6 +214,7 @@ fn inside(x: f32, p: f32, w: f32) -> f32 { return max(0.0, min(x + w / 2.0, p) -
         let b = cross(o.n.xyz, o.a.xyz); let bd = dot(b, d); let u = (ma + s * ad) / H; let v = dot(m, b) + s * bd; let along = 1.0 + (ad / dn) * (ad / dn); let fu = V.ang * s / H * sqrt(along); let p = max(-1.0, u - fu / 2.0); let q = min(1.0, u + fu / 2.0); if (q <= p) { discard; }
         let lean = H * ad * bd / (dn * dn * along); let across = V.ang * s / (abs(dn) * sqrt(along)); let fv = sqrt(across * across + lean * (q - p) * lean * (q - p));
         let wide = o.a.w * (1.0 - (p + q) / 8.0 - (p * p + p * q + q * q) / 3.0 + (p + q) * (p * p + q * q) / 16.0); share = (q - p) / fu * inside(v + lean * ((p + q) / 2.0 - u), wide, fv); ny = 0.6 + 0.4 * abs(o.n.y);
+        if (o.k.z > 0.5) { col = ${v3(TREE.petal[0])}; } if (o.k.z > 1.5) { col = ${v3(TREE.petal[1])}; } if (o.k.z > 2.5) { col = ${v3(TREE.petal[2])}; }
     }
     if (share <= 0.0 || (d.y < 0.0 && s >= -V.eye.y / d.y)) { discard; } let h = hitBall(V.ball, d); if (h > 0.0 && h <= s) { discard; } for (var i = 0; i < i32(V.bodies); i++) { let g = hitBall(V.body[i].at, d); if (g > 0.0 && g <= s) { discard; } }
     return vec4f(encode(col * (${f(G.zenith * (7 / 9))} * (1.0 + V.light.y) * o.k.y * ny)), share);
