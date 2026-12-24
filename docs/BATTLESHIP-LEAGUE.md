@@ -94,3 +94,51 @@ These numbers were seen before registering, and the setups below were chosen fro
 **What it will not say.** Other gunners, the trained hands, other numbers of attackers, two ships, escorts, rocks and the page's other options are not flown. Whether the trim helps this pilot against other fighters, on this page or another, is not measured; it was found against this ship.
 
 **Cost:** 3584 fights, most of them about 25 s long, about five minutes. The tool will be `tools/ship/battleshipLeague.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/battleship-league.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-24 (read once, `node tools/ship/battleshipLeague.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The tool flies the practice fights exactly (112 of 112 compared). Forty-three sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 3584 fights.** Nobody was rammed. Wins of 128, the ship's and the attackers', by start, against `regular` gunners:
+
+| setup | bow | beam | stern | swarm | the ship, of 512 | the attackers | neither | fair? |
+|---|---|---|---|---|---|---|---|---|
+| **LEAGUE-7** (as it is) | 128, 0 | 128, 0 | 127, 0 | 128, 0 | 511 | **0** | 1 | no |
+| **TRIM-7** | 61, 67 | 58, 70 | 43, 84 | 45, 83 | **207** | **304** | 1 | **yes** |
+| LESS-7 (0.8 of it) | 115, 13 | 106, 22 | 89, 38 | 101, 27 | 411 | 100 | 1 | **no** |
+| MORE-7 (1.2 of it) | 68, 60 | 67, 61 | 44, 83 | 61, 67 | 240 | 271 | 1 | yes |
+| TRIM-8 | 14, 113 | 14, 114 | 5, 123 | 12, 116 | 45 | 466 | 1 | no |
+| **MIX** (the page's) | 126, 2 | 125, 3 | 123, 3 | 127, 1 | 501 | **9** | 2 | no |
+| **MIX-TRIM** | 75, 52 | 78, 50 | 55, 73 | 66, 61 | **274** | **236** | 2 | **yes** |
+
+| setup | rounds fired by an attacker | attackers that never fired | attackers shot down, median by start | ship's hit points left, of 1500, median by start | length, median by start |
+|---|---|---|---|---|---|
+| **LEAGUE-7** | 3.2 | 115 of 3584 | 7 | 1140 to 1176 | 23 to 24 s |
+| **TRIM-7** | 11.8 | 99 | 3 to 5 | 0 | 20 to 21 |
+| LESS-7 | 11.2 | 99 | 7 | 114 to 186 | 23 to 24 |
+| MORE-7 | 11.7 | 100 | 3 to 7 | 0 to 15 | 20 to 22 |
+| TRIM-8 | 10.9 | 91 of 4096 | 2 to 3 | 0 | 19 |
+| **MIX** | 8.2 | 116 | 8 | 312 to 384 | 24 to 25 |
+| **MIX-TRIM** | 10.1 | 110 | 4 to 8 | 0 to 60 | 21 to 23 |
+
+In the mixes a fighter fired, by its pilot: the autopilot's 10.3 and 9.8, the shipped pilot's 9.5 and 9.4, and the league pilot's **3.3 without the trim and 11.8 with it.**
+
+**THE READINGS:**
+1. **SEVEN TRIMMED ARE A FAIR FIGHT:** 304 wins to the ship's 207. Closest: the ship's 43 from astern, where 12 are asked.
+2. **THE TRIMMED MIX IS A FAIR FIGHT:** 236 wins to the ship's 274. Closest: 50 from the beam.
+3. **THE TRIM IS WHAT DOES IT:** without it seven win none of 512 and the mix 9, and with it seven fire 42,355 rounds against 11,577, 3.7 times as many.
+4. "Not on a knife's edge": **NOT SHOWN.** With 0.8 of the trim the attackers win 100 of 512, where 128 are asked. With 1.2 of it the fight is fair.
+5. **EIGHT ARE TOO MANY:** they win 466 of 512.
+
+**What it means (per the meaning written first).**
+- **1 and 3 are shown:** the page could fly its league-trained pilot with the trim and set seven fighters when it is picked, and a fight the ship always wins would be one either side can win, against the gunners the page opens with.
+- **2 and 3 are shown:** the page could fly the mix's league fighters with the trim, and the mix would be a fair fight with its eight. No pass is near a limit.
+- **4 is not shown:** the amount matters to a fifth of it, on the side of less. Any change to the ship, its gunners or the fighters would call for it to be looked at again.
+- **5 is shown:** the number has to go with the pilot.
+- Changing the page is Keith's call.
+
+**Also seen (no reading rests on it):**
+- **The practice seeds flattered both a little:** 66 % there and 59 % here for the seven, 55 % and 46 % for the mix. Both came nearer to even.
+- **Once trimmed the league pilot fires the most in the mix:** 11.8 rounds a fighter, where the autopilot and the shipped pilot beside it fire 9.8 and 9.4. Hits were not recorded.
+
+**The expectations were right on four of five.** Reading 4 failed at 80.
