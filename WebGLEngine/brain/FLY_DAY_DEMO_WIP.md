@@ -4234,6 +4234,75 @@ No value of the file has been read or printed. No trial of the model has been ru
 
 **NOT CHECKED:** the deposit's values in any way (their units, a mirror, whether the run is the one the code read); all of 19.6 and 19.8.
 
+### 19.10 The registered read: the port finds the source of the measured plume about as often as the paper's model, and not without the odour, the wind terms or the ON response
+
+**Said first:** before the read, these were seen:
+- the converter's lines: the file's bytes and sha256, its dataset, shape and type, and the raw file's sha256. No value;
+- the run's log: each condition's trials and time, and no row;
+- the run file's bytes and sha256.
+
+No try-out was run on the measured plume (19.9). Between the build and the read, only the run file was committed.
+
+**Done, in order:**
+1. The build was committed (5733cf775), with the 19 note gates green.
+2. The deposit's file was converted once, from 22:15:32 to 22:16:26 UTC.
+3. The registered run ran once, from 5733cf775 with a clean tree and nothing else running: `node tools/flyPlumeRun.mjs --plume <dir> --registered --out brain/flyDay-stage11a.node.json`. It took 25 s, from 22:16:26 to 22:16:51 UTC, against 19.5's few minutes. The 1-minute load was 0.70 before the conversion and 0.92 after the run, on 4 cores.
+   - The file is 4,234,735 bytes, sha256 d1968e2d…. It was committed unread (1bdde2827).
+4. The read ran once: `node tools/flyDayStage11aAgg.mjs brain/flyDay-stage11a.node.json`, the reader of 5733cf775.
+
+| row | result | forecast | Brier term |
+|---|---|---|---|
+| AXES | **HOLDS.** The time-mean was 1.0039 at the source, 0.2145 at 10 cm and 0.0931 at 25 cm | 92% | 0.0064 |
+| PORT | **HOLDS.** FULL found the source on 1214 of 2000 by 3 min (60.7%), in 1180 to 1460 | 65% | 0.1225 |
+| NO-ODOUR | **HOLDS.** 0 of 2000, against at most 20 | 97% | 0.0009 |
+| WIND-OFF | **HOLDS.** 7 of 2000, against at most 100 | 88% | 0.0144 |
+| ON×0 | **HOLDS.** 0 of 2000, against at most 100 | 93% | 0.0049 |
+| OFF×0 | **HOLDS, by 2 trials.** 1152 of 2000, 62 fewer than FULL, against at least 60 | 70% | 0.0900 |
+| SUPPORTED (the verdict) | **SUPPORTED** | 33% | 0.4489 |
+
+**The verdict: SUPPORTED** (19.3: the port reproduces the published model in the measured plume). AXES holds, and so do the other five rows.
+
+**The forecasts' score:** Brier **0.0983 over 7** (sum 0.6880). All six rows went the forecast's way. The verdict did not: it came true against its own 33%, which is the product of the six rows' (0.3323, computed), and gave 65% of the sum (computed). 13b's score was 0.0385, 13a's 0.1094 and 12a″'s 0.0308.
+
+**Reported** (from the reader's lines):
+
+| condition | found by 3 min | found by 4 min | FAILED | MISSED | median time to find it |
+|---|---|---|---|---|---|
+| FULL | 1214 (60.7%) | 1319 (66.0%) | 25.1% | 14.2% | 72.4 s |
+| NO-ODOUR | 0 | 0 | 0.5% | 99.5% | none |
+| WIND-OFF | 7 (0.35%) | 14 (0.7%) | 62.9% | 36.8% | 145.7 s |
+| ON×0 | 0 | 0 | 1.2% | 98.8% | none |
+| OFF×0 | 1152 (57.6%) | 1237 (61.9%) | 25.0% | 17.4% | 68.1 s |
+
+- FAILED and MISSED are at 3 min, by 19.2's rules. The paper's model gave 66%, 17% "searched but failed" and 17% "missed"; it does not define those classes, or say how long its trials ran.
+- **FULL by time:** 0.1% by 40 s, 29.1% by 70 s, 49.4% by 110 s, 60.7% by 180 s.
+- **ON and OFF by distance from the midline** (FULL, 1-cm bins):
+  - ON was highest within 1 cm (0.55) and fell to 0.16 at 7 to 8 cm;
+  - OFF was lowest within 1 cm (0.018), highest at 1 to 2 cm (0.049), then fell to 0.028.
+  - Figure 6J–K found ON highest along the centre, and OFF at the edges. ON's matches. OFF's peak lies just off the midline.
+- **The whole trials kept:** of the first ten, 6 found it, 1 failed and 3 missed.
+- **The plume's values:** 9.6% are below 0, which the model takes as 0 (19.2). None is NaN or infinite.
+
+**Looked at after the read** (by scratch scripts on the run file and the raw file; no row reads these):
+- **OFF×0 passed by 2 trials, and that is close to luck.** The difference is 3.1 points, with a paired SE of 1.32. With new seeds at the same rates, the row would hold about 54% of the time (a normal approximation).
+  - That OFF helps at all is better founded: the 95% interval for its gain runs from 0.5 to 5.7 points by 3 min, and from 1.6 to 6.6 by 4 min.
+  - Sharing the seeds narrowed that SE less than 19.3 expected, from 1.55 to 1.32 points. Without OFF, 698 of the 2000 flies changed outcome: 380 lost the source, and 318 found it only then.
+- **PORT is 34 trials above its lower bound,** 1.6 of its SEs (computed). With new seeds it would hold about 94% of the time. By 4 min the port's rate is the paper's, 66.0%, though nothing says that the paper counted to 4 min.
+- **The units** (19.8's worry): the values run from −0.02 to 1.29, and the time-mean at the source is 1.02 to 1.09. That is a concentration scaled to the source's (an inference). It is the scale 19.8 assumed for the code's file.
+- **The mirror** (19.8's other one): near the source, the plume's middle is at column 107, where the code has 108 and the README 109. Read as a mirror, it would be 110. So the file is more likely the right way round for the code (a weak inference).
+- **The plume leans.** Its middle moves to column 85 at 30 cm, 1.6 cm toward lower x (computed). Flies starting on that side found the source more often: 64.0% against 57.1%, a difference of 6.9 points with an SE of 2.2.
+
+**What it says, and does not:**
+- The port does in the deposit's plume what the paper says its model does in the measured plume. It reproduces a published model; it is not new biology, and no real fly is compared (the paper's 37 of 66 are its flies).
+- The odour alone is not enough: without the wind terms, 7 flies of 2000 found the source. Without the ON response, the flies did much as they did with no odour.
+- It is the walker that stage 11b would put into the day.
+
+**NOT CHECKED:**
+- that this run of the plume is the one the code read, and the code's own file;
+- the authors' MATLAB (the port was checked against my Octave transcription of it, 19.5);
+- OFF's gain in other plumes, and whether other starting places would change the rates;
+- all of 19.6, stage 11b with it.
+
 ## 21. STAGE 12a REGISTRATION: the ear's wiring in the male CNS, against a female brain's (2026-12-23, written before any stage-12 code exists and before the weights it tests are fetched; Keith: "start hearing in 1 hour")
 
 **Stage 12 is defined here, and this reading is mine.** As with stages 7 to 11, Keith can redirect it.
