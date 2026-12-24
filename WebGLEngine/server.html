@@ -517,6 +517,7 @@ window.addEventListener("load", function () {
             <select id="chatTo" title="who to send to" style="background:#0c1410;color:var(--ink);border:1px solid var(--line);border-radius:5px;font:11px ui-monospace,monospace;padding:3px 5px;cursor:pointer;"><option value="all">All peers</option><option value="ai">&#129302; The AI</option></select>
             <select id="chatAi" aria-label="Which AI answers" title="which AI answers (the engine's voice chat uses the same choice)" style="display:none;background:#0c1410;color:var(--ink);border:1px solid var(--line);border-radius:5px;font:11px ui-monospace,monospace;padding:3px 5px;cursor:pointer;"></select>
             <input id="chatText" placeholder="message&#8230;" maxlength="500" style="flex:1;min-width:120px;background:#0c1410;color:var(--ink);border:1px solid var(--line);border-radius:5px;font:11px ui-monospace,monospace;padding:4px 7px;">
+            <button id="chatMic" type="button" aria-pressed="false" title="Talk with the AI out loud. It listens until you pause, answers, and listens again. Press while it speaks to cut in, or while it listens to stop" style="font-size:14px;padding:1px 6px;background:#0c1410;color:var(--dim);border:1px solid var(--line);border-radius:5px;cursor:pointer;">&#127908;</button>
             <button id="chatAttach" title="Attach files (up to 3, 8 MB each&#10;LAN peers fetch direct; cloud relay used when rendezvous is live)" style="font-size:14px;padding:1px 6px;background:#0c1410;color:var(--dim);border:1px solid var(--line);border-radius:5px;cursor:pointer;">&#128206;</button>
             <!-- v3812 -- DO NOT PUT AN `accept` MIME-WILDCARD ATTRIBUTE BACK ON THIS INPUT (the star-slash-star
                  form). A browser reads it as "any file". tools/ship/sourceScan.mjs's noComments() reads the
@@ -3510,14 +3511,17 @@ A password fetches a token from the list server; an unregistered callsign needs 
   window._swekPush = push;   // v1776 — expose for other script blocks (peer panel, etc.)
   // v1683 — debug ticker across the top of the gauges/avatar, with an optional local-voice readout.
   var _tickMuted = true; try{ window._swekMuted = true; }catch(e){}
+  // 2026-12-23 -- while the person is talking with the AI out loud (window._swekTalking, the microphone in the chat) its answers are heard even
+  // on a muted page, and the ticker keeps still on an unmuted one: a log line would cut the answer off.
+  function _quiet(){ return _tickMuted && !window._swekTalking; }
   // hard guarantee: while muted, silence EVERY voice on this page (ticker, peer cameos, kpop, ...) - speechSynthesis is one global queue
-  setInterval(function(){ try{ if(window._swekMuted && _wav) _wav.stop(); if(window._swekMuted && window.speechSynthesis && (window.speechSynthesis.speaking||window.speechSynthesis.pending)) window.speechSynthesis.cancel(); }catch(e){} }, 250);
+  setInterval(function(){ try{ if(_quiet() && _wav) _wav.stop(); if(_quiet() && window.speechSynthesis && (window.speechSynthesis.speaking||window.speechSynthesis.pending)) window.speechSynthesis.cancel(); }catch(e){} }, 250);
   function _tickStrip(s){ try { return String(s||"").replace(/[\u2190-\u21FF\u2300-\u27BF\u2B00-\u2BFF\uFE0F\u{1F000}-\u{1FAFF}]/gu," ").replace(/\s+/g," ").trim(); } catch(e){ return String(s||""); } }
   var _tickQ = [], _tickX = 0, _tickW = 0, _tickCur = "";
   function tickShow(line){
     var msg = (line && (line.msg!=null?line.msg:(""+line))) || "";
     if(msg){ _tickQ.push(msg); if(_tickQ.length>40) _tickQ.shift(); }
-    if(!_tickMuted && msg){ speakAloud(msg); }
+    if(!_tickMuted && !window._swekTalking && msg){ speakAloud(msg); }
   }
   // speak text aloud with the robot's mouth moving (shared by the ticker + the voice-on toggle)
   var _mouthM=null, _lips=false, _wav=null, _wavN=0, _lipKey="swek.server.measuredVoice";
@@ -3525,20 +3529,21 @@ A password fetches a token from the list server; an unregistered callsign needs 
   import("/ui/mouthLevel.mjs").then(function(m){ _mouthM=m; }).catch(function(){});
   function _sayMouth(v){ try{ window.dispatchEvent(new CustomEvent("swek:mouth",{detail:{level:v}})); }catch(e){} }
   // the measured voice: /tts/speak renders the line on this computer, it plays through an analyser. `otherwise` speaks it with the browser's voice.
-  function _speakMeasured(text,otherwise){
+  function _speakMeasured(text,otherwise,over){
     if(_wav) _wav.stop(); var n=++_wavN; window.speechSynthesis.cancel();   // stopped first, so its end is still announced
     var say=function(on){ try{ window.dispatchEvent(new CustomEvent("swek:talking",{detail:{on:on}})); }catch(e){} };
     fetch("/tts/speak",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:text,wav:true,live:true})}).then(function(r){ return r.json(); }).then(function(j){
       var url=j&&j.ok&&(j.wav||j.url); if(!url) throw new Error((j&&j.error)||"no sound came back");
-      if(n!==_wavN||_tickMuted) return null;
-      return _mouthM.playMeasured(url,{onLevel:function(v){ if(n===_wavN) _sayMouth(v); },onEnd:function(){ if(n===_wavN){ _wav=null; say(false); } }});
-    }).then(function(p){ if(!p) return; if(n!==_wavN||_tickMuted){ p.stop(); return; } _wav=p; say(true); })
+      if(n!==_wavN||_quiet()) return null;
+      return _mouthM.playMeasured(url,{onLevel:function(v){ if(n===_wavN) _sayMouth(v); },onEnd:function(){ if(n===_wavN){ _wav=null; say(false); if(over) over(); } }});
+    }).then(function(p){ if(!p) return; if(n!==_wavN||_quiet()){ p.stop(); return; } _wav=p; say(true); })
       .catch(function(e){ if(n!==_wavN) return; console.warn("[voice] this computer's voice could not be used, so the browser's speaks:", e&&e.message); otherwise(); });
   }
   var _talkU=null;   // the utterance swek:talking was last sent for, so an old one ending cannot silence a new one
-  function speakAloud(text){
-    if(!window.speechSynthesis || !text) return;
-    if(_tickMuted || _isNoise(String(text))) return;          // never speak when muted, never speak scan-spam
+  // over() is called when the line has ended, however it ended. Returns false when nothing will be said.
+  function speakAloud(text,over){
+    if(!window.speechSynthesis || !text) return false;
+    if(_quiet() || _isNoise(String(text))) return false;          // never speak when muted, never speak scan-spam
     try {
       var clean=_tickStrip(text); if(clean.length>240) clean=clean.slice(0,240);   // no monster utterances (the 0x1fffffe8 line)
       var u=new SpeechSynthesisUtterance(clean); u.rate=1.05; var _bnd=false;
@@ -3550,14 +3555,15 @@ A password fetches a token from the list server; an unregistered callsign needs 
       var _mouth=_mouthM&&_mouthM.createTextMouth(clean,u.rate), _mt=0;
       function _mouthRun(on){ clearInterval(_mt); _mt=0; if(on&&_mouth){ _mouth.start(performance.now()); _mt=setInterval(function(){ if(_talkU!==u){ clearInterval(_mt); return; } _sayMouth(_mouth.level(performance.now())); },33); } else _sayMouth(0); }
       function _talk(on){ if(on) _talkU=u; else if(_talkU!==u) return; else _talkU=null; try{ window.dispatchEvent(new CustomEvent("swek:talking",{detail:{on:on}})); }catch(e){} _mouthRun(on); }
-      u.onerror=function(){ _bot(function(b){ b.setTalking&&b.setTalking(false); }); _talk(false); };
-      u.onstart=function(){ if(_tickMuted){ try{window.speechSynthesis.cancel();}catch(e){} return; } _talk(true); _bot(function(b){ b.setTalking&&b.setTalking(true); }); };
-      u.onboundary=function(ev){ if(_tickMuted) return; if(_mouth&&ev&&(!ev.name||ev.name==="word")) _mouth.boundary(ev.charIndex||0,performance.now()); if(!_bnd){ _bnd=true; _bot(function(b){ b.setTalking&&b.setTalking(false); }); } _bot(function(b){ b.mouthPulse&&b.mouthPulse(130); }); };
-      u.onend=function(){ _bot(function(b){ b.setTalking&&b.setTalking(false); }); _talk(false); };
-      if(_lips&&_mouthM){ _speakMeasured(clean,function(){ if(_tickMuted) return; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); }); return; }
-      if(_wav) _wav.stop(); _wavN++; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
-    } catch(e){}
+      u.onerror=function(){ _bot(function(b){ b.setTalking&&b.setTalking(false); }); _talk(false); if(over) over(); };
+      u.onstart=function(){ if(_quiet()){ try{window.speechSynthesis.cancel();}catch(e){} return; } _talk(true); _bot(function(b){ b.setTalking&&b.setTalking(true); }); };
+      u.onboundary=function(ev){ if(_quiet()) return; if(_mouth&&ev&&(!ev.name||ev.name==="word")) _mouth.boundary(ev.charIndex||0,performance.now()); if(!_bnd){ _bnd=true; _bot(function(b){ b.setTalking&&b.setTalking(false); }); } _bot(function(b){ b.mouthPulse&&b.mouthPulse(130); }); };
+      u.onend=function(){ _bot(function(b){ b.setTalking&&b.setTalking(false); }); _talk(false); if(over) over(); };
+      if(_lips&&_mouthM){ _speakMeasured(clean,function(){ if(_quiet()) return; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); },over); return true; }
+      if(_wav) _wav.stop(); _wavN++; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); return true;
+    } catch(e){ return false; }
   }
+  window._hushAloud = function(){ if(_wav) _wav.stop(); _wavN++; try{ window.speechSynthesis.cancel(); }catch(e){} };   // 2026-12-23 -- stops the line being said
   window.speakAloud = speakAloud;   // 2026-12-23 -- the chat block below asks `typeof speakAloud`, and this one is private to its own block: no chat message was ever spoken
   function _tickScroll(){
     var clip=document.getElementById("tickClip"), txt=document.getElementById("tickText");
@@ -6592,6 +6598,27 @@ t:Date.now(),level:"info",msg:"📡 RustDesk view request sent — accept the in
         if(r.ok && typeof speakAloud==="function") speakAloud(r.text);
       }).catch(function(e){ addLog({scope:"in",fromName:"AI",text:"\u26a0 "+((e&&e.message)||e)}); }).then(function(){ _aiBusy=false; });
     }
+    // 2026-12-23 -- the same AI, out loud: ui/talkAloud.mjs hears, asks through askAi (so the avatar thinks and feels as it does for typing) and speaks.
+    var _talk=null, _earTold=false;
+    function talkOff(){ window._swekTalking=false; var b=$("chatMic"), t=$("chatText"); if(b){ b.textContent="\ud83c\udfa4"; b.setAttribute("aria-pressed","false"); b.style.borderColor="var(--line)"; } if(t) t.placeholder="message\u2026"; }
+    function talkPress(){
+      if(_talk){ if(_talk.state==="off"&&_aiBusy) return; _talk.press(); return; }
+      var b=$("chatMic"); if(b.disabled) return; b.disabled=true;
+      Promise.all([import("/ui/talkAloud.mjs"),import("/ui/aiFeeling.mjs")]).then(function(M){ var T=M[0], A=M[1]; return T.pickEar().then(function(ear){
+        b.disabled=false; if(ear.kind==="none"){ addLog({scope:"in",fromName:"AI",text:"\u26a0 I can't listen: "+ear.why+"."}); return; }
+        if(!_earTold){ _earTold=true; addLog({scope:"in",fromName:"AI",text:ear.kind==="local"?"Listening with the Whisper server on this computer; the sound stays here.":"Listening with this browser's own speech recognition, which may send the sound to the browser's maker. With a Whisper server running on this computer it would stay here."}); }
+        var said=function(ty,d){ window.dispatchEvent(new CustomEvent(ty,{detail:d})); }, t=$("chatText"), who=function(){ return ($("chatAi")&&$("chatAi").value)||_ls(_aiKey,"gemini"); };
+        var talk=T.createTalk({ emit:said, hear:function(sig,onText){ return T.hear(ear,{signal:sig,onText:onText}); },
+          ask:function(text,hist){ var p=who(); return A.askAi(T.withHistory(text,hist),{provider:p,model:p==="ollama"?_ls("voxelengine.sttOllamaModel",""):undefined}); },
+          say:function(piece){ var fin, done=new Promise(function(r){ fin=r; }), lim=setTimeout(fin,6000+piece.length*120); done.then(function(){ clearTimeout(lim); }); if(speakAloud(piece,fin)===false) fin(); return {done:done,stop:function(){ window._hushAloud&&window._hushAloud(); fin(); }}; },
+          on:function(s,d){
+            if(s==="hearing"){ if(t) t.placeholder=d||"listening\u2026"; return; } if(s==="heard"){ addLog({scope:"out",to:"ai",text:d}); return; } if(s==="reply"){ addLog({scope:"in",fromName:"AI ("+who()+")",text:d}); return; }
+            if(s==="off"){ talkOff(); _aiBusy=false; _talk=null; if(d) addLog({scope:"in",fromName:"AI",text:"\u26a0 "+d}); return; }
+            window._swekTalking=true; _aiBusy=true; b.setAttribute("aria-pressed","true"); b.style.borderColor=s==="listening"?"#e05555":"#4a8f6a"; b.textContent=s==="speaking"?"\u270b":"\ud83c\udfa4"; if(t) t.placeholder=s==="listening"?"listening\u2026":s==="thinking"?"thinking\u2026":"speaking \u2014 press \u270b to cut in"; } });
+        _talk=talk; var sel=$("chatTo"); if(sel){ sel.value="ai"; if(sel.onchange) sel.onchange(); } window._hushAloud&&window._hushAloud(); talk.press(); }); })
+      .catch(function(e){ b.disabled=false; addLog({scope:"in",fromName:"AI",text:"\u26a0 "+((e&&e.message)||e)}); });
+    }
+    (function(){ var b=$("chatMic"); if(b) b.onclick=talkPress; document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&_talk) _talk.stop(); }); })();
     function send(){
       var t=$("chatText"), sel=$("chatTo"); if(!t) return;
       var text=(t.value||"").trim();
