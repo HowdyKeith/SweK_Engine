@@ -11,6 +11,9 @@
 // the league pilot, a mix of three; the close-quarters pilot is off), the ship's behaviour and cruise -- are the fight that runs: every one is checked against brain/battleshipFight.fight() run here, to the bit in every count. The stack scrolls when the craft do not fit and a window half out of it is cut at its
 // edge. The exact state is read through window.__battleship (a hook the page exposes, whose step(n) is the gate's clock: no waiting on frames).
 //
+// SABOTAGED 2026-12-24 (Keith: "Fix the fight log": the log under the bar and clear of the cards), on temporary copies of the page beside a control copy that stayed green, each 1 red, by name: L1 128 px down whatever the bar, as it was |
+//   L2 the bar's height read once | L3 the cards' height read only with the bar's | L4 the cards not asked about | L5 the newest lines cut, not the oldest | L6 cut through the middle of a line | L7 up under a short bar too | L8 hidden |
+//   L9 a padding, where a cut line shows. L2 went 0 red the first time, every new size of the page being a new height of the cards too, and the bar's one more row, which nothing else moves with, is there for it.
 // SABOTAGED 2026-12-24 (Keith: "Put it on the page": the autopilot aims 0.6 s ahead while it strafes), on temporary copies of the page beside a control copy that stayed green, each by name: Q1 the page's autopilot the arena's own 32 |
 //   Q2 so alone and not in the mix 4 | Q3 not where it stands in for a pilot not loaded 1 | Q4 not where it stands in for one that is off 1 | Q5 0.55 s 32 | Q6 its brain window shown the ship as it is 2 | Q7 the networks shown the
 //   point ahead 1 | Q8 its commands shown as the arena's own autopilot's 1 | Q10 the navigation layer set aside for it 3 | Q11 the roster not saying it 1 | Q12 the gunners' note as it was 1 | Q13 the pilots' note as it was 1 |
@@ -530,6 +533,20 @@ else {
             // ---- pause ----
             const pb = doc.getElementById("pauseBtn"); out.pause = [B.paused, pb.textContent]; pb.click(); out.pause.push(B.paused, pb.textContent); pb.click(); out.pause.push(B.paused, pb.textContent);
 
+            // ---- 2026-12-24 (Keith: "Fix the fight log"): the log under the bar and clear of the cards, at several sizes of the page, on a finished fight (fourteen lines) and on one with a second ship and escorts at the size before it (taller cards, the page no different) ----
+            {
+              const wide = f.style.width, high = f.style.height, box = (e) => { const q = e.getBoundingClientRect(); return [q.top, q.bottom]; }; out.logAt = {};
+              const lay = async (name, w, h) => {
+                f.style.width = w + "px"; f.style.height = h + "px"; await wait(350);
+                const L = doc.getElementById("log"), t = L.firstChild, all = t.data.split("\\n"); let at = 0; const rows = all.map((l) => { const g = doc.createRange(); g.setStart(t, at); g.setEnd(t, at + l.length); at += l.length + 1; return box(g); });
+                out.logAt[name] = { hud: box(doc.getElementById("hud")), log: box(L), cards: box(doc.getElementById("board")), rows, shown: [box(L)[0] + L.clientTop, box(L)[0] + L.clientTop + L.clientHeight] };   // shown: inside the border, where a line is drawn
+              };
+              B.newFight({ ...base }); B.step(3700, false); B.step(0);
+              await lay("2600x1000", 2600, 1000); await lay("1400x860", 1400, 860); await lay("1100x900", 1100, 900); await lay("1024x768", 1024, 768); await lay("800x900", 800, 900); await lay("1100x760", 1100, 760);
+              const more = doc.createElement("div"); more.style.cssText = "flex:0 0 100%; height:40px"; doc.getElementById("hud").append(more); await lay("one more row", 1100, 760); more.remove();   // the bar grows and nothing else does
+              B.newFight({ ...base, ships: 2, escorts: 6 }); B.step(900, false); B.step(0); await lay("two ships", 1100, 760); f.style.width = wide; f.style.height = high; await wait(300);
+            }
+
             // ---- the stack scrolls: a short page, the nine windows do not fit ----
             f.style.height = "560px"; await wait(400); B.newFight({ ...base }); B.step(3); await wait(200);
             const sr = B.stackRect(), ws = B.windows(), sc = B.scissors();
@@ -989,6 +1006,12 @@ else {
         const dist = (cam, p) => Math.hypot(cam.look[0] - p[0], cam.look[1] - p[1], cam.look[2] - p[2]);
         ok("!! THE CAMERA MODES GO WHERE THEY SAY: 'chase battleship' looks at a point within 30 units of the ship and sits within 100 units of it (the page's draw spec), 'chase fighter 1' looks within 15 units of the first fighter and sits within 25 of it", dist(r.chase0.cam, r.chase0.state.crafts[0].pos) < 30 && Math.hypot(...r.chase0.cam.pos.map((v, i) => v - r.chase0.state.crafts[0].pos[i])) < 100 && dist(r.chase1.cam, r.chase1.state.crafts[1].pos) < 15 && Math.hypot(...r.chase1.cam.pos.map((v, i) => v - r.chase1.state.crafts[1].pos[i])) < 25, `${dist(r.chase0.cam, r.chase0.state.crafts[0].pos).toFixed(1)}, ${dist(r.chase1.cam, r.chase1.state.crafts[1].pos).toFixed(1)}`);
         ok("the pause button toggles: playing, then paused with the button saying Play, then playing again", r.pause[0] === false && r.pause[2] === true && /Play/.test(r.pause[3]) && r.pause[4] === false && /Pause/.test(r.pause[5]), JSON.stringify(r.pause));
+
+        // ---- 10b the log ----
+        const LA = r.logAt, whole = (q) => q.rows.filter(([t, b2]) => t >= q.shown[0] - 0.5 && b2 <= q.shown[1] + 0.5).length, cutLines = (q) => q.rows.filter(([t, b2]) => b2 > q.shown[0] + 0.5 && t < q.shown[0] - 0.5).length;
+        ok("!! THE LOG IS NOT BEHIND THE BAR (2026-12-24, Keith: \"Fix the fight log\"): at every size of the page tried it starts under the bar, however many rows that has wrapped onto, also when only the bar grows (one more row) or only the cards do (a second ship), and ends above the cards; its newest line is always whole; where all fourteen fit all are there, and where they do not (800 px wide, or a second ship's cards) the oldest are cut, by whole lines; on a page wide enough for a short bar it starts where it always did, 128 px down",
+            Object.keys(LA).length === 8 && Object.values(LA).every((q) => q.log[0] >= q.hud[1] + 4 && q.log[1] <= q.cards[0] - 4 && q.rows.length === 14 && q.rows[13][1] <= q.shown[1] + 0.5 && q.rows[13][0] >= q.shown[0] - 0.5 && cutLines(q) === 0) && ["2600x1000", "1400x860", "1100x900", "1100x760"].every((k) => whole(LA[k]) === 14) && LA["2600x1000"].log[0] === 128 && LA["2600x1000"].hud[1] < 122 && LA["1100x900"].hud[1] > 250 && LA["one more row"].hud[1] > LA["1100x760"].hud[1] + 20 && LA["one more row"].cards[0] === LA["1100x760"].cards[0] && ["800x900", "two ships"].every((k) => whole(LA[k]) < 14 && whole(LA[k]) >= 4),
+            Object.entries(LA).map(([k, q]) => `${k}: bar to ${Math.round(q.hud[1])}, log ${Math.round(q.log[0])}-${Math.round(q.log[1])}, cards from ${Math.round(q.cards[0])}, ${whole(q)} of ${q.rows.length} lines`).join("; "));
 
         // ---- 11 the stack scrolls ----
         const sc = r.scroll;

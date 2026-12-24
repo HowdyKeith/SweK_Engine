@@ -41,7 +41,9 @@
   .card .row { color:#9fb6cf; white-space:pre-wrap; }
   .card.e { border-color:#3f8fe0; } .card.e b { color:#6fc2ff; }
   .bar { height:6px; background:#26354f; border-radius:3px; margin:3px 0; } .bar > i { display:block; height:100%; background:#7fb069; border-radius:3px; } .bar.wave > i { background:#5ad6ff; }
-  #log { position:fixed; top:128px; left:10px; z-index:1; color:#f6a623; background:#0a1220b3; border-radius:6px; padding:3px 9px; white-space:pre; min-width:260px; }
+  /* the log sits under the bar however many rows that wraps onto (--bar), and stops short of the cards (--cards): with no room for all of it the OLDEST lines are cut, at the top, whole lines where the browser can round */
+  #log { --top:max(128px, calc(var(--bar, 0px) + 6px)); position:fixed; top:var(--top); --room:calc(100vh - var(--top) - var(--cards, 0px) - 20px); max-height:calc(var(--room) + 6px); line-height:14px; box-sizing:border-box; overflow:hidden; flex-direction:column; justify-content:flex-end; left:10px; z-index:1; color:#f6a623; background:#0a1220b3; border-radius:6px; border:solid transparent; border-width:3px 0; padding:0 9px; white-space:pre; min-width:260px; }   /* a clear border, not a padding: a line cut off would show in a padding */
+  @supports (max-height:round(down, 1px, 1px)) { #log { max-height:calc(round(down, var(--room), 14px) + 6px); } }
   #note { position:fixed; top:112px; right:300px; z-index:1; color:#cfe0f5; background:#0a1220b3; border-radius:6px; padding:2px 8px; text-align:right; max-width:560px; }
 </style>
 </head>
@@ -660,7 +662,7 @@ function updateBoard() {
   if (escs.length) el("card3").innerHTML = `<b>${escs.length} escorts</b> · ${ESCORT_PILOT.label} · ${escs.filter((c) => !c.dead).length} flying, ${escs.filter((c) => c.status === "destroyed").length} lost` +
     escs.map((c) => `<div class="row">${c.status === "flying" ? "●" : "○"} ${c.name}  ${Math.max(0, Math.round(c.hp)).toString().padStart(3)} hp  ${c.status === "flying" ? c.mode : c.status}  fired ${c.gun.fired}  hits ${c.hits}${arena.friendlyFire ? `  friendly ${c.friendlyHits}/${c.friendlyTaken}  held ${c.held}` : ""}</div>`).join("");
   el("stat").textContent = `${fight.scenario.kind} ${fight.scenario.seed} · t ${arena.t.toFixed(1)} s · ${t.killed + t.rammed + (t.struck || 0)} of ${fs.length} fighters down${arena.done ? ` · OVER (${t.winner === "none" ? "no winner" : t.winner + " win"})` : ""}`;
-  el("log").textContent = log.join("\n"); el("log").style.display = log.length ? "block" : "none";
+  el("log").textContent = log.join("\n"); el("log").style.display = log.length ? "flex" : "none";
 }
 
 // ---- controls ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -689,6 +691,9 @@ el("pilotF").onchange = () => {
 el("pauseBtn").onclick = () => { paused = !paused; el("pauseBtn").textContent = paused ? "▶ Play" : "❚❚ Pause"; };
 el("stepBtn").onclick = () => { paused = true; el("pauseBtn").textContent = "▶ Play"; if (!arena.done) tickOnce(); };
 addEventListener("keydown", (e) => { if (e.code === "Space" && !/^(INPUT|SELECT|BUTTON)$/.test((e.target && e.target.tagName) || "")) { e.preventDefault(); el("pauseBtn").click(); } });
+// 2026-12-24 (Keith: "Fix the fight log"): it stood 128 px down whatever the bar's height, so the bar covered its first lines, and at 1100 px wide most of them. The bar's height and the cards' are read as they change: a narrower window, a second ship's card
+const underBar = () => { const s = document.documentElement.style, h = el("hud"); s.setProperty("--bar", `${h.offsetTop + h.offsetHeight}px`); s.setProperty("--cards", `${el("board").offsetHeight}px`); };
+const barWatch = new ResizeObserver(underBar); barWatch.observe(el("hud")); barWatch.observe(el("board")); underBar();
 addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); if (arena) buildWindows(); });
 
 let last = performance.now(), acc = 0;
