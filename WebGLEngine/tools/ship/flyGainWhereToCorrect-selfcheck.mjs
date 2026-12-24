@@ -20,6 +20,11 @@
 // red by the section throwing: the reading weighed a set it should have refused.
 // Before them the row on the other half's sorting was red on the untouched code: its planted halves moved a fly's own sorting by 0.0013, against a bar of 0.004. They now move it by over 0.03. The trap was
 // drawn once and is now drawn 40 times.
+// SABOTAGED AGAIN 2026-12-24, the verdict section, after the reading, 22 ways the same way, every one red the first time: V1 a record's first home changed (7); V2 Q1's word made BETTER in the
+// note (1); V3 a number of Q1's row moved (1); V4 the hard lives' row moved (1); V5 an arm's number moved (1); V6 Q1's miss called met (1); V7 the hair's miss called met (1); V8 the stop unsaid
+// (1); V9 the question left open (1); V10 the bad sentence not owned (1); V11 CANNOT read as no difference (1); V12 pooling given a word (1); V13 the pooled number moved (1); V14 the after-seen
+// part called tested (1); V15 the chance of both moved (1); V16 flies ahead on both moved (1); V17 the hard-lives note's answer turned (1); V18 the set-off note's number moved (1); V19 the row
+// still taken (1); V20 the old row left asking (1); V21 one set enough (6); V22 the choice sold as a verdict (1).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
