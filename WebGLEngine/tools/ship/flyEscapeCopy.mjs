@@ -12,6 +12,8 @@
 //   HAND                                 the hand rule: jump when the size reads 1
 //   lessonsOf(delay, seeds)              { X: [size, looming][] as the pupil is told them, Y: the model's word (1 jump) }, a tick each, from a fly that never jumps
 //   passOf(net, th, x, G, d)             the read-out before its tanh; with G, adds its gradient times d(read-out)
+//   lifeMark(lives), lessonMark(lessons)  what a record says it was made with: how many, and a number every one of them is in
+//   registeredLessons()                  the marks of the registered lessons, COPY's and DCOPY's
 //   learn(net, lessons, seed, teach?)    the taught weights (Float32Array): the last point, nothing chosen
 //   filesOf(read, sha), drawJob(k, files, o?), trainJob(k, files, o?), checkRecords(lines, files), reading(lines, files), readingLines(R), parseArgs(argv)
 "use strict";
@@ -69,6 +71,11 @@ export function lessonsOf(delay, seeds = mixedLives(TEACH.base, TEACH.lives)) {
     }
     return { X, Y };
 }
+/** See the header: a record carries these, so that which lives and which lessons it was made with is read from it and not taken on trust. */
+export const lifeMark = (lives) => ({ n: lives.length, key: lives.reduce((a, x) => (Math.imul(a, 31) + x) >>> 0, 7) });
+export const lessonMark = ({ X, Y }) => ({ ticks: Y.length, jumps: Y.reduce((a, b) => a + b, 0), hash: hashWeights(Float32Array.from([...X.flat(), ...Y])) });
+let marks = null; const own = new Map(), ownLives = (k) => { if (!own.has(k)) own.set(k, J(lifeMark(livesOf(k)))); return own.get(k); };
+export const registeredLessons = () => (marks ??= { COPY: lessonMark(lessonsOf(0)), DCOPY: lessonMark(lessonsOf(DELAY)) });
 /** See the header. `net` is a MaskedCircuitPolicy told the size and the looming rate alone; th its weights in its own order, in doubles; x = [size, looming]. */
 export function passOf(net, th, x, G = null, of = null) {
     const nI = net.Win.length, U = net.units, nE = net.Wrec.length, nO = net.out.length, at = { b: nI, e: nI + U, o: nI + U + nE, b2: nI + U + nE + nO }, H = [new Float64Array(U)], live = (h) => { for (let u = 0; u < U; u++) if (!(h[u] > 0)) h[u] = 0; };
@@ -119,12 +126,12 @@ export function drawJob(k, files, { teach = TEACH, lives = livesOf(k), lessons =
     const from = ON.startOf(k, files.r35), w = unpackWeights(from.weights), s = from.s, L = on36("LONGER", k, files), F = on36("FINER", k, files), told = lessons || { COPY: lessonsOf(0), DCOPY: lessonsOf(DELAY) };
     const taught = Object.fromEntries(["COPY", "DCOPY"].map((way) => [way, learn(netOf(s, w), told[way], teach.seed + s, teach)]));
     const acts = { MODEL: gfFly(ON.MODEL.volts, ON.MODEL.tick), CAP: HAND, BEFORE: plain(s, w), LONGER: plain(s, unpackWeights(L.weights)), FINER: plain(s, unpackWeights(F.weights)), COPY: plain(s, taught.COPY), DELAYED: behind(s, w), DCOPY: behind(s, taught.DCOPY) };
-    return { kind: "draw", k, s, from: from.weightsHash, longer: L.weightsHash, finer: F.weightsHash, teach: { ...teach }, lessons: { ticks: told.COPY.Y.length, jumps: told.COPY.Y.reduce((a, b) => a + b, 0) }, taught: { COPY: packed(taught.COPY), DCOPY: packed(taught.DCOPY) }, flights: Object.fromEntries(DRAW_WAYS.map((way) => [way, flown(acts[way], lives)])) };
+    return { kind: "draw", k, s, from: from.weightsHash, longer: L.weightsHash, finer: F.weightsHash, teach: { ...teach }, lessons: { COPY: lessonMark(told.COPY), DCOPY: lessonMark(told.DCOPY) }, lives: lifeMark(lives), taught: { COPY: packed(taught.COPY), DCOPY: packed(taught.DCOPY) }, flights: Object.fromEntries(DRAW_WAYS.map((way) => [way, flown(acts[way], lives)])) };
 }
 /** A draw's DTRAINED record: round 36's finer training behind the delay, flown on the draw's lives. */
 export function trainJob(k, files, { recipe = ON.RECIPES.FINER, lives = livesOf(k) } = {}) {
     const from = ON.startOf(k, files.r35), w = unpackWeights(from.weights), res = ON.carryOn(() => new DelayedPolicy(netOf(from.s, w)), recipe, ON.SEED_ON + from.s), itself = !ON.isAbove(res.own.best, res.own.itself), u = itself ? w : res.params;
-    return { kind: "train", k, s: from.s, from: from.weightsHash, delay: DELAY, recipe: { ...recipe }, own: res.own, itself, ...packed(u), history: res.history, flight: flown(behind(from.s, u), lives) };
+    return { kind: "train", k, s: from.s, from: from.weightsHash, delay: DELAY, recipe: { ...recipe }, own: res.own, itself, ...packed(u), history: res.history, lives: lifeMark(lives), flight: flown(behind(from.s, u), lives) };
 }
 
 const flightOk = (f) => !!f && Number.isFinite(f.score) && f.score >= 0 && f.score <= 1 && Number.isInteger(f.caught) && f.caught >= 0 && f.lives === LIVES_EACH && (f.dist === null || Number.isFinite(f.dist)) && Number.isFinite(f.jumps?.pass);
@@ -140,7 +147,8 @@ export function checkRecords(lines, files) {
         const id = `draw ${r.k}`, from = ON.startOf(r.k, files.r35);
         if (r.s !== from.s || r.from !== from.weightsHash || r.longer !== on36("LONGER", r.k, files).weightsHash || r.finer !== on36("FINER", r.k, files).weightsHash) bad.push(`${id} is not of its committed flies`);
         if (J(r.teach) !== J(TEACH)) bad.push(`${id} was taught another way`);
-        if (!(r.lessons && r.lessons.jumps > 0 && r.lessons.ticks > r.lessons.jumps) || J(r.lessons) !== J(of("draw")[0].lessons)) bad.push(`${id} had other lessons`);
+        if (J(r.lessons) !== J(registeredLessons())) bad.push(`${id} had other lessons`);
+        if (J(r.lives) !== ownLives(r.k)) bad.push(`${id} is not flown on its own lives`);
         for (const way of ["COPY", "DCOPY"]) if (!r.taught?.[way] || !weightsOk(r.taught[way])) bad.push(`${id}: ${way}'s weights are not ${WEIGHT} finite numbers with their hash`);
         if (J(Object.keys(r.flights || {})) !== J(DRAW_WAYS) || !DRAW_WAYS.every((way) => flightOk(r.flights[way]))) bad.push(`${id} is not flown ${DRAW_WAYS.length} ways on ${LIVES_EACH} lives`);
     }
@@ -150,6 +158,7 @@ export function checkRecords(lines, files) {
         if (J(r.recipe) !== J(ON.RECIPES.FINER) || r.delay !== DELAY) bad.push(`${id} was trained another way`);
         if (!weightsOk(r)) bad.push(`${id}'s weights are not ${WEIGHT} finite numbers with their hash`);
         if (!r.own || !Number.isFinite(r.own.itself) || !Number.isFinite(r.own.best) || r.itself !== !ON.isAbove(r.own.best, r.own.itself) || (r.itself && r.weightsHash !== r.from)) bad.push(`${id} did not keep the fly its own returns choose`);
+        if (J(r.lives) !== ownLives(r.k)) bad.push(`${id} is not flown on its own lives`);
         if (!flightOk(r.flight)) bad.push(`${id} is not flown on ${LIVES_EACH} lives`);
     }
     for (const [again, kind] of [["redraw", "draw"], ["retrain", "train"]]) { const a = of(again), first = of(kind).find((r) => r.k === KS[0]); if (a.length !== 1 || !first || J({ ...a[0], kind }) !== J(first)) bad.push(`${kind} ${KS[0]} done a second time is not there once, the same`); }
