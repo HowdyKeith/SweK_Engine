@@ -11,7 +11,27 @@
 //      ready flag and 0.4 s, instrumented WITHOUT being changed (an init script wraps requestAnimationFrame, ImageData and putImageData). Per load and per 5 s window (eight): painted frames, ms painting, the share of the
 //      window's wall time, the mean, the fastest and the slowest frame. The first window is QC4's; the LATE window is 25 s to 35 s together, the 30 s mark.
 //
-// SABOTAGES, BY HAND, BEFORE THIS GATE WAS BELIEVED: filled in below as each is run (docs/fly-avatar-probe-30s.md, LD3). None run yet.
+// SABOTAGES, BY HAND, BEFORE THIS GATE WAS BELIEVED (docs/fly-avatar-probe-30s.md, LD3): a harness in the scratchpad copied this gate to a throw-away name (the G rows) or edited the page in place and put it back (the P rows, restored by
+// md5, IDENTICAL), ran the gate (84 s each), and listed its reds BY NAME. Sixteen runs, every one red by name on its first pass, none 0 red:
+//   G1  the frame callback's total is halved in the wrapper               2 red  (LA1, the counter row, once for each load)
+//   G2  the putImageData wrapper never records a call                     6 red  (LA1, the wrappers-saw-the-frames row and the counter row, for each load)
+//   G3  the wrapper records no source per frame                           2 red  (LA1, each load: the sources row)
+//   G4  the gate's size is 160, the page's is 143                         2 red  (LA1, each load)
+//   G5  the register's pinned sha off by one digit                        1 red  (the register as committed)
+//   G6  one pinned file hash (the page) off by one digit                  1 red  (LD1)
+//   G7  a non-ASCII character in the gate                                 1 red  (the ASCII row)
+//   G8  the bare page fetches a file                                      1 red  (the bare page imports the two modules and fetches nothing)
+//   G9  the bare page paints the walk pose, not the rest pose             1 red  (the bare page's picture is the modules' picture)
+//   G10 the reference is 300 hot paints, not 400                          1 red  (the reference ran what was asked)
+//   G11 a window's milliseconds carry 10 percent the frames do not        2 red  (the windows-partition row, each load)
+//   G12 the rhythm row looks for gaps near 155 ms                         2 red  (the page's two rhythms, each load)
+//   G13 the requestAnimationFrame wrapper never calls the page's callback 2 red  (the instrumented page became ready, by name; and the catch-all handler's line)
+//   G14 the frame-count row wants 500 frames, not 140                     2 red  (LA1, each load)
+//   P1  PAGE: the moving paint gap is 33 ms, not 66                       3 red  (LD1, and the page's two rhythms for each load: the gate reads the page's rhythm, not only its bytes)
+//   P2  PAGE: the paint counter counts twice what the page paints         3 red  (LD1, and the counter row for each load)
+// THE TWO FIXES BEFORE THIS LOG, found by the gate's own reads and not by sabotage: the first read failed the row that asked for the resting cadence for 40 s (the page does not rest that long), and the second read failed the row that
+// allowed the idle source only (the page's own code starts an automatic replay after about 20 s). Both were my reading of what the page does, wrong; the rows now say what the page does. The registered readings (LA2, LB1 to LB3, LC1,
+// LC2, LD2) are printed and never turn this gate red; no sabotage can make them go red, by design, and none was run against them.
 //
 // Run: node tools/ship/flyAvatarPaintLong-selfcheck.mjs      (about 100 s; a peer job on the rig runs it the same way, with no arguments)
 "use strict";
