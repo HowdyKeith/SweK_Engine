@@ -6101,6 +6101,13 @@ export const NEXT_ROUNDS = [
         why: "The page's fights are hardly ever in doubt, and the bomber's page was mended by a setting of this kind.",
     },
     {
+        id: "battleship-autopilot-aim",
+        blocker: "OPEN -- REGISTERED 2026-12-24 (docs/BATTLESHIP-AIM.md): the PD autopilot's fighters against the space battleship's regular gunners, as they are and with their noses aimed 0.6 s ahead of where they see the ship while they strafe (and 0.55 and 0.65 s, and in the page's mix), all four attacks; seeds 14301-14428; not yet flown",
+        what: "space-battleship.html opens on the autopilot's fighters, which hardly fire and never win. Their controller trails a turning bearing by 0.8 s, so the nose is off the ship while they pass it. On practice seeds aiming 0.6 s ahead makes the opening fight even, 60 wins to the ship's 68 of 128.",
+        how: "Registered: twenty arms at 128 seeds, no engine or page change; whether that fight is fair, whether it ends, whether the fighters fire, and whether a twentieth of a second either way spoils it, by rules written first.",
+        why: "It is the fight a visitor to the page sees first, and it is hardly ever in doubt.",
+    },
+    {
         id: "bomber-trainer-gunner-survival",
         blocker: "DONE -- read 2026-12-06 (docs/BOMBER-ATTACK-DIRECTION.md RESULT): HEAD-ON LIVES LONGER (52 to the gunners against STERN's 80) by passing once and leaving (40 still flying, 1 of them fired); its hits are the same with the gunners silent (6 fights); BEAM never fired with the gunners firing and lost all 96; reading 2 NOT SHOWN both ways. 2026-12-08: THE PARTS TRIGGER IS NOW THE DEFAULT (Keith): bomberFight.build puts it on every fighter (partsTrigger false is the span trigger); the finished bomber rounds' tools pin the span trigger and reproduce their committed results (only the timestamp differs)",
         what: "Two rounds on 2026-12-05 (docs/BOMBER-PARTS-TRIGGER.md, docs/BOMBER-FIGHTER-SPACING.md): a trigger that asks the bomber's parts lands 85-96 % of its rounds (the span trigger 4 %) and, with the gunners silent, brings down every bomber; aiming the fighters at different parts cuts their collisions from 12 to 4 of 48. With the gunners firing, neither shows: the gunners shoot down 39-44 of 48 trainers astern. Both options (partsTrigger, aimPart) are in dogfightArena, off by default.",
