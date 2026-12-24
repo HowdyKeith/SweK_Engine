@@ -9,56 +9,56 @@
   PASS  the instrumented page became ready (window.__flyReady) within 30 s, so the series below is the page's and not a timeout's
   PASS  PA1: the instrumented page at rest reproduces QC4's setup: at least 15 painted frames in the 5 s window, painted at size 143, at rest and from the idle source throughout, no page error, nothing outside the origin   20 frames, size 143, rest/idle, 0 errors, 0 outside
   PASS  the wrappers saw exactly the page's own frames: one frame record, one ImageData and one putImageData for every frame the page counted (nothing missed, nothing double-counted)   page 22, records 22, ImageData 22, putImageData 22
-  PASS  PA2: the probe is honest about the page's counter: over the window the sum of the frame callbacks' totals is within 15 percent of the page's own paintMs counter, and the frame counts agree   sum of callbacks 399.90 ms, the page's counter 398.90 ms (0.25 percent)
+  PASS  PA2: the probe is honest about the page's counter: over the window the sum of the frame callbacks' totals is within 15 percent of the page's own paintMs counter, and the frame counts agree   sum of callbacks 363.70 ms, the page's counter 362.70 ms (0.28 percent)
   PASS  the real page painted at its resting cadence: the median gap between painted frames in the window is 250 to 300 ms (a resting fly paints every 250 ms), so the series is the QC4 regime and not a faster or slower one   median gap 250.20 ms over 19 gaps
-  PASS  the three parts add to the mean (steady painter + steady write + cold excess = mean per frame, to 1e-9), so what is printed as 'where the time went' is a decomposition and not three numbers   19.99 against 19.99
-  ----  QC4's own reading in this run: 7.95 percent (20 frames in 5.02 s, 398.90 ms painting)
+  PASS  the three parts add to the mean (steady painter + steady write + cold excess = mean per frame, to 1e-9), so what is printed as 'where the time went' is a decomposition and not three numbers   18.18 against 18.18
+  ----  QC4's own reading in this run: 7.24 percent (20 frames in 5.01 s, 362.70 ms painting)
 
     frame   callback ms   ImageData ms   putImageData ms   rest ms (pose, camera, painter, the callback's own bookkeeping)
-        1         24.80           0.00              0.10     24.70
-        2         20.00           0.00              0.00     20.00
-        3         30.60           0.00              0.00     30.60
-        4         22.90           0.00              0.00     22.90
-        5         26.60           0.00              0.10     26.50
-        6         20.60           0.00              0.10     20.50
-        7         25.70           0.10              0.00     25.60
-        8         20.10           0.20              0.10     19.80
-        9         36.50           0.00              0.10     36.40
-       10         23.80           0.00              0.00     23.80
-       11         22.50           0.10              0.00     22.40
-       12         19.50           0.00              0.10     19.40
-       13         13.30           0.10              0.10     13.10
-       14         10.20           0.00              0.10     10.10
-       15         10.70           0.00              0.00     10.70
-       16         10.00           0.10              0.00      9.90
-       17         11.70           0.00              0.10     11.60
-       18         17.80           0.00              0.10     17.70
-       19         17.30           0.00              0.10     17.20
-       20         15.30           0.00              0.10     15.20
+        1         34.60           0.00              0.00     34.60
+        2         10.50           0.00              0.10     10.40
+        3         13.80           0.00              0.10     13.70
+        4         15.10           0.00              0.00     15.10
+        5          9.10           0.00              0.00      9.10
+        6         22.80           0.00              0.00     22.80
+        7         24.40           0.00              0.00     24.40
+        8         23.80           0.00              0.00     23.80
+        9         23.10           0.10              0.00     23.00
+       10         18.90           0.00              0.00     18.90
+       11         20.80           0.10              0.00     20.70
+       12         19.30           0.00              0.00     19.30
+       13         14.70           0.10              0.00     14.60
+       14         18.80           0.00              0.10     18.70
+       15          8.00           0.00              0.00      8.00
+       16         19.50           0.10              0.00     19.40
+       17         20.40           0.00              0.00     20.40
+       18         17.90           0.00              0.00     17.90
+       19         14.30           0.00              0.00     14.30
+       20         13.90           0.00              0.10     13.80
 
-  ----  the page's mean per painted frame 19.99 ms = steady painter 15.20 + steady canvas write 0.10 + cold excess 4.70;  first frame 24.80 ms, steady total 15.30 ms (median of the last ten)
-  ----  THIS MACHINE'S READING (printed, not asserted): the largest part of the page's mean per frame is the steady painter, 15.20 ms of 19.99 ms (76.02 percent)
+  ----  the page's mean per painted frame 18.18 ms = steady painter 18.70 + steady canvas write 0.10 + cold excess -0.61;  first frame 34.60 ms, steady total 18.80 ms (median of the last ten)
+  ----  THIS MACHINE'S READING (printed, not asserted): the largest part of the page's mean per frame is the steady painter, 18.70 ms of 18.18 ms (102.83 percent)
   ----  environment: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36 | hardwareConcurrency 12 | deviceMemory 32 | devicePixelRatio 1 | 2D context attributes {"alpha":true,"colorSpace":"srgb","colorType":"unorm8","desynchronized":false,"toneMapping":{"mode":"standard"},"willReadFrequently":false} | WebGL renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) | launch args ["--use-angle=swiftshader","--enable-unsafe-swiftshader"]
 
 2 AND 3. THE SAME MODULES IN A BARE PAGE: COLD AT THE CADENCE, HOT BACK TO BACK, AND AT THE CADENCE AGAIN
   PASS  the bare page ran what was asked: 19 cold paints, 200 hot paints, 19 more at the cadence and 19 with the gap spun, every time finite and not negative, and each paint's four parts add to its total   19/200/19/19
-  PASS  the bare page's two cadence runs are at the cadence: the median gap between paints is 250 to 300 ms in each   280.30 and 263.20 ms
+  PASS  the bare page's two cadence runs are at the cadence: the median gap between paints is 250 to 300 ms in each   294.30 and 263.20 ms
   PASS  the three parts of each bare series add to its mean to 1e-9
   PASS  the bare page paints the modules' picture: its hash at t = 0.5 is the hash node's painter gives for the same pose and camera at 143   8c136a9a / 8c136a9a
   PASS  no page error and nothing outside the origin in the bare page
-  ----  the real page at rest        mean  19.99 ms | first  24.80 | steady total  15.30 = painter  15.20 + write  0.10 | cold excess   4.70 | write share  0.45 percent
-  ----  bare page, cold, cadence     mean  35.83 ms | first 111.30 | steady total  23.60 = painter  23.50 + write  0.10 | cold excess  12.23 | write share  0.40 percent
-  ----  bare page, hot (200)         mean   5.78 ms | first   9.80 | steady total   3.30 = painter   3.30 + write  0.00 | cold excess   2.48 | write share  0.92 percent
-  ----  bare page, cadence again     mean   8.00 ms | first   6.30 | steady total   9.30 = painter   9.20 + write  0.10 | cold excess  -1.30 | write share  0.99 percent
-  ----  bare page, spin cadence (X1) mean   6.40 ms | first   2.10 | steady total   9.00 = painter   9.00 + write  0.00 | cold excess  -2.60 | write share  1.15 percent
-  ----  IDLE PENALTY (printed ratios of the steady painter, not asserted): the real page's steady painter at the cadence is 3.30 times the hot loop's median (15.20 against 4.60 ms); the bare page's second cadence run is 2.00 times it; with the gap spun instead of slept (X1, added after the register, no forecast) 1.96 times it
-  ----  hot loop in the page: median pose + camera + paintFly 4.60 ms; the same in node 3.42 ms (median of 200 after 30 warm-up paints)
-  READ  PB1 MISSED  the bare page's cold cadence mean 35.83 ms against the real page's 19.99 ms: ratio 1.79 (registered 0.67 to 1.5)
-  READ  PB2 HELD    the bare page's first cold paint 111.30 ms against the median of its last ten 23.60 ms: 4.72 times (registered 3 or more)
-  READ  PB3 HELD    the cadence run after the hot loop has a mean of 8.00 ms against the first's 35.83 ms: 0.22 times (registered 0.6 or less)
-  READ  PB4 HELD    the page's hot paint 4.60 ms against node's 3.42 ms: ratio 1.34 (registered 0.5 to 2)
-  READ  PC1 HELD    the canvas write is 0.45 percent of the real page's mean per frame (ImageData plus putImageData 0.09 ms of 19.99 ms; registered 15 percent or less)
-  READ  PR1 MISSED  the real page's mean per painted frame at rest is 19.99 ms on this (win32) machine, the rig (registered: at least 20 ms)
-  READ  PH2 HELD    this gate took 25.1 s on this win32 machine (registered: 60 s or less on the sandbox, 120 s or less on the rig, which is win32)
+  ----  the real page at rest        mean  18.18 ms | first  34.60 | steady total  18.80 = painter  18.70 + write  0.10 | cold excess  -0.61 | write share  0.22 percent
+  ----  bare page, cold, cadence     mean  36.01 ms | first 116.50 | steady total  25.40 = painter  25.30 + write  0.10 | cold excess  10.61 | write share  0.61 percent
+  ----  bare page, hot (200)         mean   5.85 ms | first   9.00 | steady total   3.50 = painter   3.50 + write  0.00 | cold excess   2.35 | write share  0.85 percent
+  ----  bare page, cadence again     mean   7.98 ms | first   7.10 | steady total   9.00 = painter   9.00 + write  0.00 | cold excess  -1.02 | write share  0.53 percent
+  ----  bare page, spin cadence (X1) mean   5.49 ms | first   5.60 | steady total   3.60 = painter   3.60 + write  0.00 | cold excess   1.89 | write share  1.15 percent
+  ----  IDLE PENALTY (printed ratios of the steady painter, not asserted): the real page's steady painter at the cadence is 4.25 times the hot loop's median (18.70 against 4.40 ms); the bare page's second cadence run is 2.05 times it; with the gap spun instead of slept (X1, added after the register, no forecast) 0.82 times it
+  ----  hot loop in the page: median pose + camera + paintFly 4.40 ms; the same in node 3.05 ms (median of 200 after 30 warm-up paints)
+  READ  PB1 MISSED  the bare page's cold cadence mean 36.01 ms against the real page's 18.18 ms: ratio 1.98 (registered 0.67 to 1.5)
+  READ  PB2 HELD    the bare page's first cold paint 116.50 ms against the median of its last ten 25.40 ms: 4.59 times (registered 3 or more)
+  READ  PB3 HELD    the cadence run after the hot loop has a mean of 7.98 ms against the first's 36.01 ms: 0.22 times (registered 0.6 or less)
+  READ  PB4 HELD    the page's hot paint 4.40 ms against node's 3.05 ms: ratio 1.44 (registered 0.5 to 2)
+  READ  PC1 HELD    the canvas write is 0.22 percent of the real page's mean per frame (ImageData plus putImageData 0.04 ms of 18.18 ms; registered 15 percent or less)
+  READ  PR1 MISSED  the real page's mean per painted frame at rest is 18.18 ms on this (win32) machine, the rig (registered: at least 20 ms)
+  READ  PH2 HELD    this gate took 37.2 s on this win32 machine (registered: 60 s or less on the sandbox, 120 s or less on the rig, which is win32)
 
-all checks pass   (15 passed, 25.1 s; 5 of 7 registered readings held)
+all checks pass   (15 passed, 37.2 s; 5 of 7 registered readings held)
