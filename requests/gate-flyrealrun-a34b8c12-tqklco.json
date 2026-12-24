@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flyrealrun-a34b8c12-tqklco",
+ "kind": "gate",
+ "gate": "tools/ship/flyRealRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-24T22:05:12Z",
+ "commit": "a34b8c120c0477c3b9a03669aa3650c8ba45d7d4",
+ "by": "vm",
+ "timeoutS": 600,
+ "note": "Real fly page gate on Windows: a check before the release, not a scored row. About a minute."
+}
