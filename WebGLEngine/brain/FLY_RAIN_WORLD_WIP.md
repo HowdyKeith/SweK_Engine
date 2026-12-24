@@ -1558,3 +1558,66 @@ Written 2026-12-24, before the run was started. No registered seed has been flow
 * *Speed.* Besides the drawing, the page computes 8.9 ms for each step of 10 ms with the trained fly and 7.2 without it (one thread of this machine). So real speed is about the most to expect of it; on a real graphics card it has not been timed. The page shows the speed it reaches.
 
 **What this does not say.** All that 17.4 says it will not. The numbers are for this garden's sky with one birch beside it, two flowers 9 cm apart and a walk of three minutes. How the page's fly fares when it leaps, and what the card's own rain and sight do to its compass over minutes, was not measured.
+
+## 18. It looks round twice, or with its compass held (registered 2026-12-24, before its code and its run)
+
+Keith picked, from what section 17 left open: **let it look round twice.** Under a clear sky the roaming fly starts badly (17.6), and eight practice gardens had said that a second look-round, with what the first had taught it wiped, helps. More practice (18.2) says that it helps little there and does harm under full cloud, and shows a likelier cure. So the fly that was asked for is tested here, and the other beside it.
+
+### 18.1 What is built
+
+Three flies. They differ only in how they look round before they set off, and again whenever one that was lost is put back at home. Everything else is section 17's.
+
+* **ONCE.** The page's fly, 17's KEEPS: one look-round of 5 s, ten headings, half a second each. It learns the sky, and the sky pulls its compass while it learns.
+* **TWICE.** What was asked for. After the first look-round it looks round again, the same ten ways. What the first taught it is wiped; its heading is kept. It sets off after 10 s.
+* **STEADY.** One look-round. While it lasts the fly learns the sky, but the sky does not move its compass: its heading goes by its own turns alone. When it sets off the sky has its hold back.
+
+The trained weights are not touched. STEADY sets one of the compass's three trained rates, the sky's pull, to nought for the look-round, as KEEPS sets the rate of learning to nought after it.
+
+*What is published.* A model of the insect's compass learned its scenes in two turns, with sight and own turns both on (Stentiford et al. 2024, doi 10.1371/journal.pcbi.1011913). In the fly, pairing dopamine with a sight strengthens that sight's hold on the compass (Fisher et al. 2022, doi 10.1038/s41586-022-05485-4), so one not yet learned has less. That it has none at all until the look-round is over is our short cut.
+
+**Where its compass settles.** A new reading, taken when a fly's first look-round ends. Standing at home and turned each of 24 ways, its compass right at first, it is left to the sky for 4 s with no more learning: how far does the compass go? Its *lean* is the mean of the 24, with their signs; how *rough* it is, their root mean square. A lean cannot be walked off: the fly fixed its bearings as it stood then, and every way it walks is off by that much. The other flower is 9 cm away and it smells one from 1.5 cm, so 10 degrees is a miss.
+
+### 18.2 Seen before this was written (practice, seeds 21 to 36)
+
+Lives of two minutes, wind 4 m/s, flowers a minute.
+
+* *Clear sky, sixteen gardens:* ONCE 6.9 (5.3 in the first minute), TWICE 7.4 (6.6), STEADY 8.9 (8.4). TWICE found more than ONCE in 7 gardens and fewer in 7, STEADY more in 12 and fewer in 3. Searches given up: 20, 8, 9. The eight gardens that had spoken for the second look were 21 to 28, 7.9 against 6.9; 29 to 36 gave 7.0 against 6.9. SHUT 4.2 (4.9 in the first minute), TOLD 11.9.
+* *Clouds of 0.7 and full cloud, gardens 29 to 36:* ONCE 7.3 and 11.6, TWICE 7.8 and 9.1, STEADY 8.7 and 11.7. Under full cloud TWICE found fewer than ONCE in all eight.
+* *Why.* Where the compass settles, gardens 21 to 26, clear sky: ONCE leans 5 to 13 degrees, always to the same side, 9 on average; TWICE 3; STEADY 2 at most, 0 on average. The second look-round is dragged round like the first, by 24 to 75 degrees more, so it mends little. Under full cloud it learns with its heading already 25 to 31 degrees round, on other connections of the wiring, and that map is worse: off by 8 to 12 degrees in most of the ways it walks, and 11 of 33 flowers had to be searched for against ONCE's 2 of 45 (gardens 29 to 32, the first minute).
+* *From other starts,* the fly turned 45 degrees further to its left from one garden to the next, clear sky, sixteen gardens: ONCE 7.9, TWICE 6.5, STEADY 8.0. So the page's start, facing ahead with the birch to its right, is a poor one for ONCE, and it is that which STEADY mends. From the others it gives nothing.
+* *Not registered, no better than STEADY's one look* (clear sky): two looks, both held, 8.0; the first held and the second not, 8.1; three, each wiping the last, 8.1 (gardens 29 to 36). By where the compass settles alone: turning slowly instead of in steps, no change; half as long, worse; a second look the other way round, no better.
+
+### 18.3 The runs
+
+218 runs, seeds from 983, none used before; lives of two minutes, the look-round included; wind 4 m/s, the nose on; every garden as in 17.3.
+
+* **PAGE**, 176 lives, seeds 983 to 998, the fly facing ahead as on the page: ONCE, TWICE and STEADY under a clear sky, clouds of 0.7 and full cloud, 16 each; SHUT and TOLD, 16 each.
+* **TURNED**, 42 lives under a clear sky, seeds 999 to 1012: the fly begins turned to its left by 45, 90, ... 315 degrees, two gardens each: ONCE, TWICE, STEADY, 14 each.
+
+### 18.4 Forecasts
+
+"More flowers" counts every flower it finds, good or bad. "In all" is all the set's gardens added up.
+
+| | forecast | how sure |
+|---|---|---|
+| W1 | PAGE, clear sky: STEADY finds more flowers than ONCE in at least 10 of the 16 gardens | 78 % |
+| W2 | And at least a tenth more in all | 85 % |
+| W3 | Under clouds of 0.7 it finds more than ONCE in all | 82 % |
+| W4 | Under full cloud at least nine tenths as many | 96 % |
+| W5 | In its first minute under a clear sky it finds more than SHUT in all | 95 % |
+| T1 | TWICE finds more than ONCE under a clear sky, in all | 65 % |
+| T2 | And fewer under full cloud | 95 % |
+| T3 | And fewer than STEADY, the three skies added up | 94 % |
+| F1 | TURNED: STEADY finds at least nine tenths as many as ONCE in all | 88 % |
+| F2 | But less than a tenth more | 85 % |
+| F3 | TWICE finds fewer than ONCE there | 80 % |
+| M1 | PAGE, clear sky: ONCE's compass leans by 5 degrees or more, the mean size of the 16 | 92 % |
+| M2 | STEADY's by 3 or less | 93 % |
+
+**What will be done with it, said now.**
+
+* The page's fly looks round the way that finds the most flowers in PAGE, the three skies added up. TWICE or STEADY must also find more than ONCE under a clear sky, at least nine tenths as many under each of the other two, and at least nine tenths as many in TURNED. If the best one does not, the next that does; if neither does, ONCE stays.
+* If the page's fly changes, the numbers in the page's text are this round's.
+* No other way of looking round will be tried on these flights.
+
+**What it will not say.** That a fly's compass is let go while it learns: that is a rule of ours. The flies walk; they do not flee, and there is no rain, as in 17's lives. How each fares under clouds from other starts is not flown.
