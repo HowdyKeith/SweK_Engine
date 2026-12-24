@@ -1,0 +1,11 @@
+{
+ "id": "verify-fba107ee-tqk71d",
+ "peer": "Greener",
+ "status": "failed",
+ "exit": -1,
+ "seconds": 22.023,
+ "files": [],
+ "skipped": [],
+ "finished": "2026-12-24T17:34:42.364Z",
+ "note": "failed 3 times: git clone failed: error: bad packed object CRC for e5b39dc29b2c6ee7a32ffb54ee6ba0eeb6774f50 | error: bad packed object CRC for e5b39dc29b2c6ee7a32ffb5"
+}
