@@ -231,6 +231,10 @@ void main() {
             // Round 33 — procedural surface texture (skipped on water + emissive)
             float maxC = max(vColor.r, max(vColor.g, vColor.b));
             float emissive = smoothstep(0.85, 0.95, maxC);
+            // Sand passes that test by its red alone and is no lamp, so its own color does not glow (the owner's choice,
+            // 2026-12-24). The fade is for smooth terrain, whose colors run from sand into the block beside it: a hard
+            // limit there would draw a bright ring round every beach. Checked in render/groundLight-selfcheck.mjs.
+            emissive *= smoothstep(0.03, 0.14, distance(vColor, vec3(${PALETTE[4].join(", ")})));
             vec3 baseColor;
             vec3 lit;
             if (isWater) {
@@ -284,7 +288,7 @@ void main() {
                 bool isSnow  = (vColor.r > 0.85 && vColor.g > 0.85 && vColor.b > 0.85);
                 bool isStone = (!isSnow && abs(vColor.r - vColor.g) < 0.06
                                 && abs(vColor.g - vColor.b) < 0.06 && maxC < 0.75);
-                bool isSand  = (vColor.r > 0.72 && vColor.g > 0.60 && vColor.b < 0.55 && !isStone);
+                bool isSand  = (vColor.r > 0.72 && vColor.g > 0.60 && vColor.b < 0.56 && !isStone);   // 0.56, because sand's own blue is 0.55
                 bool isGrass = (vColor.g > 0.45 && vColor.r < 0.55 && vColor.b < 0.45);
                 bool isDirt  = (vColor.r > 0.32 && vColor.r < 0.65 && vColor.g > 0.20
                                 && vColor.g < 0.50 && vColor.b < 0.40 && !isGrass && !isSand);

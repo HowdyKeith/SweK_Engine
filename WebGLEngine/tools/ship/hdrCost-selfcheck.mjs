@@ -13,8 +13,9 @@
 // *** AND SECTION 1 IS THE ONE THAT MATTERS MOST. *** Every constant in SHIPPED is a SECOND COPY of one living
 // in render/bloomPass.js or render/voxelrenderer.js. A model of a pass that silently drifts from the pass is
 // worse than no model at all -- it is a confident wrong answer. So the blur weights, the luma vector, the soft
-// threshold width, the threshold, the intensity, the exposure, the five ACES coefficients, the emissive gate and
-// the emissive boost are all parsed out of the shipping sources and held against the copy.
+// threshold width, the threshold, the intensity, the exposure, the five ACES coefficients, the emissive gate, the
+// one color kept out of it (SAND) and the emissive boost are all parsed out of the shipping sources and held
+// against the copy.
 //
 // *** SECTION 5 CALLS THE GETTER RATHER THAN GREPPING FOR IT. *** v4480's finding, in this tree's words: an
 // assertion about where text sits is satisfied by a branch that is present and dead. bloomPass.hdrEnabled is
@@ -83,6 +84,11 @@ const VOX = read("render", "voxelrenderer.js");
         !!g && near(+g[1], H.SHIPPED.emissiveGate[0], 1e-9) && near(+g[2], H.SHIPPED.emissiveGate[1], 1e-9) &&
         near(boost, H.SHIPPED.emissiveBoost, 1e-9),
         g ? `smoothstep(${g[1]}, ${g[2]}, maxC), boost ${boost}` : "gate not found in voxelrenderer.js");
+    const keep = VOX.match(/^\s*emissive \*= smoothstep\(([0-9.]+), ([0-9.]+), distance\(vColor, vec3\(\$\{PALETTE\[4\]\.join\(", "\)\}\)\)\);/m);
+    const sand = VOX.match(/^\s*p\[4\]\s*=\s*\[([0-9.]+), ([0-9.]+), ([0-9.]+)\];\s*\/\/ SAND/m);
+    ok("...and so is the one color the shader keeps out of that gate: SAND's own, with the same fade around it",
+        !!keep && !!sand && H.SHIPPED.sandFade.every((v, i) => near(+keep[i + 1], v, 1e-9)) && H.SHIPPED.sandColor.every((v, i) => near(+sand[i + 1], v, 1e-9)),
+        keep && sand ? `smoothstep(${keep[1]}, ${keep[2]}, distance to ${sand.slice(1, 4).join(", ")})` : "not found in voxelrenderer.js");
     if (missing.length) say("could not parse: " + missing.join(", "));
 }
 
@@ -174,7 +180,8 @@ const VOX = read("render", "voxelrenderer.js");
         "is long gone and no downstream format can bring it back");
 }
 
-// ---- 4. THE CONSUMER: SIX OF TWELVE PALETTE ENTRIES EXCEED 1.0, SO THIS IS A FIX AND NOT A DECORATION ---------
+// ---- 4. THE CONSUMER: FIVE OF THIRTEEN PALETTE ENTRIES EXCEED 1.0, SO THIS IS A FIX AND NOT A DECORATION ------
+// (six of twelve at v4481. SAND left them on 2026-12-24, when the owner had its glow turned off.)
 {
     const pal = [];
     const PAL = read("world", "chunkMesherCore.js");
@@ -185,8 +192,8 @@ const VOX = read("render", "voxelrenderer.js");
         say(`${r.name.padEnd(15)} maxC ${r.maxC.toFixed(2)}  x${r.mul.toFixed(3)}  peak ${r.peak.toFixed(3)}${r.overOne ? "   OVER 1.0" : ""}`);
     REPORT.table("each palette entry: its brightest channel, the emissive multiplier the shader gives it, and the peak after the boost", ["entry", "max channel", "multiplier", "peak", "over 1.0"], c.rows.map((r) => [r.name, +r.maxC.toFixed(2), +r.mul.toFixed(3), +r.peak.toFixed(3), String(!!r.overOne)]));
 
-    ok("!! #133's rule is satisfied: the consumer is real and it is about half the palette",
-        c.total === M.paletteEntries && c.overOne === M.paletteOverOne && c.overOne * 2 >= c.total - 1 &&
+    ok("!! #133's rule is satisfied: the consumer is real and it is more than a third of the palette",
+        c.total === M.paletteEntries && c.overOne === M.paletteOverOne && c.overOne * 3 > c.total &&
         near(c.peak, M.palettePeak, 1e-9),
         `${c.overOne} of ${c.total} entries land above 1.0 after the boost, peaking at ${c.peak}. Measuring ` +
         "before building was the task's instruction, and the measurement says build it");
@@ -202,11 +209,16 @@ const VOX = read("render", "voxelrenderer.js");
         "The one thing named emissive in the data is the one thing the shader does not boost");
 
     const boostedUnnamed = c.rows.filter((r) => r.mul > 1 && !/emissive/i.test((pal.find((p) => p.name === r.name) || {}).note || "")).map((r) => r.name);
-    ok("...and the five it DOES boost emit nothing at all -- the gate is a saturation test wearing the word",
+    ok("...and the four others it DOES boost emit nothing at all -- the gate is a saturation test wearing the word",
         boostedUnnamed.length === M.boostedWithoutBeingNamed.length &&
         M.boostedWithoutBeingNamed.every((n) => boostedUnnamed.includes(n)),
         boostedUnnamed.join(", ") + " are boosted 2.0x to 2.5x because their max channel is high, which is " +
         "saturation and not emission. A grep for emissive adoption reads the opposite of the truth");
+
+    const sand = c.rows.find((r) => r.name === "SAND");
+    ok("SAND would pass that test by its red and is kept out of it: the owner had its glow turned off",
+        !!sand && sand.maxC > H.SHIPPED.emissiveGate[0] && sand.mul === 1 && !sand.overOne,
+        sand ? `max channel ${sand.maxC}, multiplier ${sand.mul}. render/groundLight-selfcheck.mjs draws it` : "no SAND in the palette");
 }
 
 // ---- 5. *** THE TWO WIRINGS, ONE CALLED AND ONE READ *** ------------------------------------------------------

@@ -59,6 +59,7 @@
 //
 // #133's rule is to find the consumer before taking the solver, so: SIX OF TWELVE palette entries exceed 1.0 after
 // the voxel shader's emissive boost, peaking at 2.5. The consumer is real and the fix is not a decoration.
+// (FIVE OF THIRTEEN since 2026-12-24: REBAR joined the palette, and SAND no longer glows. See the next note.)
 //
 // *** BUT THE SHADER'S `emissive` IS NOT THE PALETTE'S `emissive`. *** #144's family, fourth entry. The shader
 // gates on smoothstep(0.85, 0.95, MAX CHANNEL) -- a saturation test, not an emission test -- so SNOW, ICE,
@@ -67,6 +68,10 @@
 // and receives A BOOST OF ZERO. The one thing named emissive in the data is the one thing the shader does not
 // treat as emissive. That is recorded here and not silently repaired: moving the gate would change the colour of
 // every snowfield in the tree, which is Keith's call and not a side effect of a measurement round.
+//
+// SAND LEFT THAT LIST ON 2026-12-24, by the owner's choice: with ground out to the horizon a desert shone like a lamp
+// all the way there. The gate itself did not move. The shader multiplies its result by how far a color is from SAND's
+// own, so snow, ice, flowing water and screens are as they were, and emissiveMultiplier below does the same.
 // ---- WHAT THIS EXPORTS ----------------------------------------------------------------------------------------
 //
 // The storage behaviours: F16_MAX, toHalfBits, fromHalfBits, f16, unorm8, FORMATS. The shipped constants this
@@ -134,6 +139,8 @@ export const SHIPPED = Object.freeze({
     exposure: 1.05,
     aces: Object.freeze({ a: 2.51, b: 0.03, c: 2.43, d: 0.59, e: 0.14 }),            // COMPOSITE_FS aces()
     emissiveGate: Object.freeze([0.85, 0.95]),           // voxelrenderer smoothstep(0.85, 0.95, maxC)
+    sandColor: Object.freeze([0.92, 0.85, 0.55]),        // voxelrenderer PALETTE[4], the one color kept out of the gate
+    sandFade: Object.freeze([0.03, 0.14]),               // ...smoothstep(0.03, 0.14, distance(vColor, SAND))
     emissiveBoost: 2.5,                                  // renderer.emissiveBoost ?? 2.5
 });
 
@@ -152,12 +159,13 @@ export const brightWeight = (rgb, threshold = SHIPPED.threshold) =>
     smoothstep(threshold, threshold + SHIPPED.softWidth, luminance(rgb));
 
 /**
- * The voxel shader's lit multiplier, mix(1.0, boost, smoothstep(gate, maxC)).
- * *** IT KEYS ON THE MAX CHANNEL, WHICH IS SATURATION AND NOT EMISSION. *** See the header.
+ * The voxel shader's lit multiplier, mix(1.0, boost, smoothstep(gate, maxC) * smoothstep(fade, distance to SAND)).
+ * *** IT KEYS ON THE MAX CHANNEL, WHICH IS SATURATION AND NOT EMISSION. *** See the header, also for SAND.
  */
 export function emissiveMultiplier(rgb) {
     const [g0, g1] = SHIPPED.emissiveGate;
-    const e = smoothstep(g0, g1, Math.max(rgb[0], rgb[1], rgb[2]));
+    const s = SHIPPED.sandColor, toSand = Math.hypot(rgb[0] - s[0], rgb[1] - s[1], rgb[2] - s[2]);
+    const e = smoothstep(g0, g1, Math.max(rgb[0], rgb[1], rgb[2])) * smoothstep(...SHIPPED.sandFade, toSand);
     return 1 + (SHIPPED.emissiveBoost - 1) * e;
 }
 
@@ -308,12 +316,12 @@ export const MEASURED_AT_V4481 = Object.freeze({
     stageMaxUnorm8At4: Object.freeze({ scene: 1, bright: 1, blurH: 0.9804, blurV: 0.9176 }),
     // The consumer, from world/chunkMesherCore.js through the voxel shader's boost.
     paletteEntries: 13,   // v4880: was 12 at v4481; main added a palette entry (WATER or SCREEN) that the shader does not boost, so six of thirteen
-    paletteOverOne: 6, palettePeak: 2.5,
+    paletteOverOne: 5, palettePeak: 2.5,   // 2026-12-24: was 6; the owner had SAND's glow turned off
     // #144's family, fourth entry: the palette says emissive, the shader means saturated.
     paletteSaysEmissive: 2,            // LAVA and MEMORY
     memoryMaxChannel: 0.85,             // exactly the smoothstep's lower edge
     memoryBoost: 1,                     // *** ZERO EXTRA. The named emissive gets none. ***
-    boostedWithoutBeingNamed: Object.freeze(["SAND", "SNOW", "FLOWING_WATER", "ICE", "SCREEN"]),
+    boostedWithoutBeingNamed: Object.freeze(["SNOW", "FLOWING_WATER", "ICE", "SCREEN"]),   // 2026-12-24: SAND was the first of them
     // The flag this round gave a reader.
     hdrEnabledWritesBefore: 2, hdrEnabledReadsBefore: 0,
 });

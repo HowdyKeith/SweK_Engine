@@ -25653,7 +25653,8 @@ _schema.push({ id: "lava", label: "Lava", icon: "🌋", controls: [
     // v4481 -- THE HINT SAID "(and memory blocks)" AND MEMORY BLOCKS GET NONE OF IT. The voxel shader gates the
     // boost on smoothstep(0.85, 0.95, MAX CHANNEL), and MEMORY is [0.85, 0.35, 0.85] -- max channel exactly 0.85,
     // exactly the smoothstep's lower edge, so its multiplier is 1.0. The gate is a SATURATION test wearing the
-    // word "emissive" (#144's family), which is why it boosts SAND, SNOW, FLOWING_WATER, ICE and SCREEN instead.
+    // word "emissive" (#144's family), which is why it boosts SNOW, FLOWING_WATER, ICE and SCREEN instead. (SAND was
+    // the fifth until 2026-12-24, when the owner had its glow turned off.)
     { id: "lavaGlow", label: "Glow brightness", hint: "Emissive boost for lava and other fully saturated blocks (NOT memory: its max channel is 0.85, the gate's lower edge)", type: "slider", min: 1, max: 6, step: 0.1,
       get: () => { try { return renderer.emissiveBoost ?? 2.5; } catch { return 2.5; } },
       set: (v) => { try { renderer.emissiveBoost = v; } catch {} } },

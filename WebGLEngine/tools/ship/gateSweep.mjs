@@ -15398,7 +15398,8 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
                  "not emission, *** so it boosts SAND, SNOW, FLOWING_WATER, ICE and SCREEN, and MEMORY -- one " +
                  "of the two entries the palette itself labels emissive -- sits at max channel 0.85, EXACTLY " +
                  "the smoothstep's lower edge, and gets a boost of ZERO. Recorded, not silently repaired: " +
-                 "moving that gate would recolour every snowfield in the tree. Sixteen sabotages, ALL RED BY " +
+                 "moving that gate would recolour every snowfield in the tree. (Since 2026-12-24 SAND is kept out " +
+                 "of it, by the owner's choice, and it is FIVE OF THIRTEEN.) Sixteen sabotages, ALL RED BY " +
                  "NAME, plus one CONTROL that edits only a comment and correctly costs nothing. *** ONE COST " +
                  "ZERO RED AND IT WAS commentFalsePass's OWN RULE, FOR THE THIRD TIME IN ONE ROUND: *** the " +
                  "sabotage that deleted main.js's reader left the comment naming it, and a grep of raw source " +

@@ -4265,10 +4265,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "sand-glows-white",
-        blocker: "OPEN",
-        what: "Beaches and deserts are drawn about 2.2 times as bright as their color, like lamps: SAND's red (0.92) is over the ground shader's glow gate, smoothstep(0.85, 0.95, max channel). Snow and ice are over it too (render/hdrCost.mjs lists all five). With distant hills a desert now shines to the horizon.",
-        how: "For sand alone, in render/voxelrenderer.js: let isSand take SAND's own blue (0.55; the test is `< 0.55`) and follow it with `if (isSand) emissive = 0.0;`. Tried 2026-12-23: near and far sand then look like sand at every hour, and hdrCost stays green because the gate itself is untouched.",
-        why: "It changes the look of every beach and desert, so it is the owner's choice; hdrCost says the same of the snowfields. Asked 2026-12-23.",
+        blocker: "CLOSED -- 2026-12-24: the owner said yes, and sand's own color no longer glows. render/voxelrenderer.js multiplies the glow by how far a color is from SAND's, smoothstep(0.03, 0.14, distance), so the gate itself did not move: snow, ice and lava glow as they did (2.5 times their color), and so does the yellow of an imported Doom palette, which the simpler rule first written here (`if (isSand) emissive = 0.0`) would have put out. The fade is for smooth terrain, where a hard limit draws a ring round every beach. Near sand is now also taken for sand: its blue is 0.55 and the test was `< 0.55`, so it wore the grain of no block in particular. Sand in the noon sun went from 2.16 times its color to 0.97, near and far alike.",
+        what: "Beaches and deserts were drawn about 2.2 times as bright as their color, like lamps: SAND's red (0.92) is over the ground shader's glow gate, smoothstep(0.85, 0.95, max channel). With distant hills a desert shone to the horizon.",
+        how: "Done. Drawn with the real shader and read back in render/groundLight-selfcheck.mjs, section 3; render/hdrCost.mjs carries the same rule. 14 sabotages red. Snow and ice are over the gate as well and were left alone on purpose.",
+        why: "It changes the look of every beach and desert, so it was the owner's choice. Asked 2026-12-23, answered 2026-12-24.",
     },
     {
         id: "flat-ground-streaks",
