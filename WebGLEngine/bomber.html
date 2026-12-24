@@ -38,7 +38,7 @@
   .card b { color:#2fd6b0; } .card.f b { color:#f6a623; } .card .bad { color:#ff6b6b; } .card .good { color:#7fb069; }
   .card .row { color:#9fb6cf; white-space:pre-wrap; }
   .bar { height:6px; background:#26354f; border-radius:3px; margin:3px 0; } .bar > i { display:block; height:100%; background:#7fb069; border-radius:3px; }
-  #log { position:fixed; top:128px; left:10px; z-index:1; color:#f6a623; background:#0a1220b3; border-radius:6px; padding:3px 9px; white-space:pre; min-width:260px; }
+  #log { position:fixed; top:128px; line-height:14px; box-sizing:border-box; overflow:hidden; flex-direction:column; justify-content:flex-end; left:10px; z-index:1; color:#f6a623; background:#0a1220b3; border-radius:6px; border:solid transparent; border-width:3px 0; padding:0 9px; white-space:pre; min-width:260px; }   /* render/underBar.mjs stands it under the bar; the oldest lines are cut, at the top, and a clear border, not a padding, keeps a cut one out of sight */
   #note { position:fixed; top:112px; right:286px; z-index:1; color:#cfe0f5; background:#0a1220b3; border-radius:6px; padding:2px 8px; text-align:right; max-width:560px; }
 </style>
 </head>
@@ -107,6 +107,7 @@ import * as PB from "/brain/peerBrain.mjs";
 import * as V from "/render/flightViews.mjs";
 import * as AC from "/render/afterstrikeCues.mjs";   // 2026-12-21: which Afterstrike attack plays on which fight event
 import { weightsHash } from "/brain/drivePolicy.mjs";
+import { layUnderBar } from "/render/underBar.mjs";
 
 const R2D = 180 / Math.PI, FIGHTER_COLORS = [0xf6a623, 0xe8734a, 0xd4a017, 0xff8c42, 0xc97b2a], BOMBER_COLOR = 0x2fd6b0;
 
@@ -514,6 +515,13 @@ function syncScene(dt) {
 }
 
 // ---- the board ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// 2026-12-24 (Keith: "Fix the fight log", "Fix those too"): under the bar however many rows that wraps onto, and clear of the cards and of the note; laid again when the text changes, for its width
+let layLog = null, logShown = null;
+function showLog() {
+  const text = log.join("\n"); if (text === logShown) return;
+  logShown = text; el("log").textContent = text; el("log").style.display = log.length ? "flex" : "none";
+  layLog ??= layUnderBar({ bar: el("hud"), log: el("log"), cards: el("board"), logTop: 128, note: el("note"), noteTop: 112 }); layLog();
+}
 function renderNote() { el("note").textContent = wins.length ? "click a window to switch it: plane · pilot · gun seats (the bomber) · gunner (a fighter) · brain" : ""; }
 function updateBoard() {
   const board = el("board");
@@ -529,7 +537,7 @@ function updateBoard() {
   });
   const t = BF.tally(arena);
   el("stat").textContent = `${fight.scenario.kind} ${fight.scenario.seed} · t ${arena.t.toFixed(1)} s · ${t.killed} of ${arena.crafts.length - 1} fighters down${arena.done ? ` · OVER (${t.winner === "none" ? "no winner" : t.winner + " win"})` : ""}`;
-  el("log").textContent = log.join("\n"); el("log").style.display = log.length ? "block" : "none";
+  showLog();
 }
 
 // ---- controls ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
