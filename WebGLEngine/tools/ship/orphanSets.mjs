@@ -439,6 +439,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberTrainerHeadon.mjs",
         "tools/ship/bomberTrainedGunners.mjs",   // 2026-12-22 -- the bomber line's trained-gunners round command (docs/BOMBER-TRAINED-GUNNERS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberTrainedConfirm.mjs",   // 2026-12-23 -- the bomber line's trained-gunners confirmation command (docs/BOMBER-TRAINED-CONFIRM.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/battleshipAim.mjs",   // 2026-12-24 -- the autopilot-aim round's one command (docs/BATTLESHIP-AIM.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/battleshipMiddle.mjs",   // 2026-12-24 -- the middle-gunners round's one command (docs/BATTLESHIP-MIDDLE.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberSharpPass.mjs",   // 2026-12-24 -- the sharp-pass round's one command (docs/BOMBER-SHARP-PASS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberHeldSpeed.mjs",   // 2026-12-24 -- the held-speed round's one command (docs/BOMBER-HELD-SPEED.md), the same class: run as its registration names, its exports for its own gate
@@ -942,6 +943,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberTrainerHeadon.mjs",
         "tools/ship/bomberTrainedGunners.mjs",   // 2026-12-22 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
         "tools/ship/bomberTrainedConfirm.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
+        "tools/ship/battleshipAim.mjs",   // 2026-12-24 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/battleshipMiddle.mjs",   // 2026-12-24 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberSharpPass.mjs",   // 2026-12-24 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberHeldSpeed.mjs",   // 2026-12-24 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
