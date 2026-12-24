@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flyrealcost-a34b8c12-tqklcl",
+ "kind": "gate",
+ "gate": "tools/ship/flyRealCost-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-24T22:05:09Z",
+ "commit": "a34b8c120c0477c3b9a03669aa3650c8ba45d7d4",
+ "by": "vm",
+ "timeoutS": 400,
+ "note": "Real fly cost: 40 s of the avatar panel, then the larger view at 1920x1080. Reads FD1 to FD6 once. About 100 s; please leave the rig idle meanwhile."
+}
