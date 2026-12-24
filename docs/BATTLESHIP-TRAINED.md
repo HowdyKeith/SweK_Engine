@@ -93,3 +93,52 @@ Reading 2 asks for four at once, and GPU-LEAGUE and GPU-MIX are the nearest to a
 **What it will not say.** A trained hand in the turrets, the mounts or single seats alone, an imported one, `ace` and `regular` sights but where named, two ships, escorts, rocks and the page's other options are not flown. Why a sharper sight hurts the fruit fly is not measured.
 
 **Cost:** 5120 fights, most of them about 25 s long, about eight minutes. The tool will be `tools/ship/battleshipTrained.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/battleship-trained.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-24 (read once, `node tools/ship/battleshipTrained.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The tool flies the practice fights exactly (160 of 160 compared). Thirty-nine sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 5120 fights.** Nobody was rammed. Wins of 128, the ship's and the attackers', by start:
+
+| setup | bow | beam | stern | swarm | the ship, of 512 | the attackers | neither | fair? |
+|---|---|---|---|---|---|---|---|---|
+| **FLY-PD** (7, `middle`) | 78, 37 | 93, 29 | 85, 34 | 84, 37 | 340 | 137 | 35 | **yes** |
+| **FLY-MIX** (7, `middle`) | 68, 50 | 90, 33 | 68, 48 | 85, 39 | 311 | 170 | 31 | **yes** |
+| **FLY-LEAGUE** (6, `middle`) | 82, 41 | 94, 32 | 76, 48 | 90, 38 | 342 | 159 | 11 | **yes** |
+| **FLY-SHIPPED** (8, `middle`) | 60, 52 | 98, 26 | 73, 40 | 77, 45 | 308 | 163 | 41 | **yes** |
+| **GPU-PD** (8, `middle`) | 57, 65 | 75, 52 | 51, 71 | 60, 66 | 243 | 254 | 15 | **yes** |
+| **GPU-MIX** (8, `middle`) | 53, 74 | 71, 51 | 49, 78 | 56, 71 | 229 | 274 | 9 | **yes** |
+| **GPU-LEAGUE** (7, `middle`) | 46, 81 | 54, 73 | 33, 95 | 44, 84 | 177 | 333 | 2 | **yes** |
+| **GPU-SHIPPED** (9, `regular`) | 89, 38 | 84, 44 | 71, 57 | 85, 43 | 329 | 182 | 1 | **yes** |
+| FLY-GREEN | 0, 110 | 1, 110 | 0, 114 | 0, 116 | 1 | 450 | 61 | no |
+| GPU-GREEN | 0, 109 | 3, 105 | 0, 115 | 2, 115 | 5 | 444 | 63 | no |
+
+| setup | rounds fired by an attacker | attackers shot down, median by start | ship's hit points left, of 1500, median by start | length, median by start |
+|---|---|---|---|---|
+| **FLY-PD** | 10.9 | 7 | 96 to 150 | 29 to 35 s |
+| **FLY-MIX** | 11.2 | 7 | 78 to 114 | 28 to 31 s |
+| **FLY-LEAGUE** | 13.1 | 6 | 60 to 114 | 25 to 27 s |
+| **FLY-SHIPPED** | 9.8 | 7 to 8 | 60 to 132 | 48 to 60 s |
+| **GPU-PD** | 10.2 | 3 to 8 | 0 to 42 | 21 to 25 s |
+| **GPU-MIX** | 10.3 | 2 to 8 | 0 to 24 | 20 to 25 s |
+| **GPU-LEAGUE** | 12.0 | 2 to 3 | 0 | 20 to 21 s |
+| **GPU-SHIPPED** | 8.7 | 9 | 24 to 114 | 23 to 24 s |
+| FLY-GREEN | 10.8 | 1 | 0 | 19 to 20 s |
+| GPU-GREEN | 10.8 | 1 | 0 | 19 to 20 s |
+
+**THE READINGS:**
+1. **THE FRUIT FLY'S FOUR ARE FAIR FIGHTS.** Closest: the autopilot's seven win 137, where 128 are asked, and the shipped pilot's eight 26 from the beam, where 12 are.
+2. **THE GPU BRAIN'S FOUR ARE FAIR FIGHTS.** Closest: the league-trained pilot's seven win 333, where 384 are the most.
+3. **NEARLY EVERY FIGHT HAS A WINNER:** at most 41 of 512 have none (the fruit fly against the shipped pilot), where 64 were allowed.
+4. **GREEN IS NOT THEIR SIGHT HERE:** at it the ship wins 1 of 512 with the fruit fly and 5 with the GPU Brain.
+
+**What it means (per the meaning written first).**
+- **1 and 2 are shown:** every choice of attackers the page offers has a fair fight with either trained hand at all the guns. The page could set that sight and that number when a hand and its attackers are picked together. No pass is within 2 of a limit.
+- **3 is shown:** none of the eight ends undecided too often.
+- **4 is shown:** the list's "for the green sight" says how the two were trained and not what suits them, and the page should say so or drop it.
+- Changing the page is Keith's call.
+
+**Also seen (no reading rests on it):**
+- **The practice seeds were 2 to 12 points off, to either side.** The furthest are the GPU Brain against the mix, 33 % for the ship there and 45 % here, and against the shipped pilot, 44 % for the attackers there and 36 % here.
+
+**The expectations were right on all four** (90, 65, 95, 97).
