@@ -19,7 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { FarGround, buildTile, farHeightAt, cellAt, RINGS, REACH, HAZE, SEA, TILE_CHUNKS } from "./farGround.mjs";
+import { FarGround, buildTile, farHeightAt, cellAt, RINGS, REACH, HAZE, SEA, TILE_CHUNKS, Quads, QuadIndex, quadMesh, word } from "./farGround.mjs";
 import { voxelColor } from "./voxelrenderer.js";
 import { VoxelWorld, WATER_LEVEL } from "../world/world.js";
 import { buildSettingsSchema } from "../ui/settingsHub.js";
@@ -97,6 +97,12 @@ function recorder() {
         vertexAttribPointer: (l, size, type, norm, stride, offset) => { Object.assign(vao.at[l], { size, type, norm, stride, offset, buffer: array }); },
         drawElements: (_m, count, type, offset) => { const list = vao.index.data.subarray(offset / 4, offset / 4 + count), v = vao.at[0].buffer.data; if (!live.has(vao) || !live.has(vao.at[0].buffer) || type !== 7 || list.length !== count) throw new Error("bad draw"); for (let i = 0; i < count; i += 6) { const q = list[i] / 4; if ([0, 1, 2, 0, 2, 3].some((c, k) => list[i + k] !== q * 4 + c)) throw new Error("bad index"); sent.push([v[q * 16], v[q * 16 + 2], v[q * 16 + 8], v[q * 16 + 10], v[q * 16 + 1], v[q * 16 + 9]]); } } };
     return gl;
+}
+{
+    const gl = recorder(), index = new QuadIndex(gl), quads = new Quads(), fill = (n) => { for (let i = 0; i < n * 4; i++) quads.corner(i, 1, 2, word([1, 0.5, 0], 0.2)); const count = quads.count, data = quads.take(); return { count, data, mesh: quadMesh(gl, data, count, index) }; }, right = (n) => { const l = index.buffer.data; for (let q = 0; q < n; q++) if ([0, 1, 2, 0, 2, 3].some((c, k) => l[q * 6 + k] !== q * 4 + c)) return false; return l.length >= n * 6; };
+    const none = index.buffer, some = fill(3), list = index.buffer, up = gl.uploads, more = fill(9), once = gl.uploads - up, many = fill(6000);
+    ok("quads are kept corner for corner, each with its color and light in one word, and the list is empty again after", some.count === 3 && some.data.length === 48 && [...new Uint8Array(some.data.buffer, 11 * 16, 16)].slice(12).join() === "255,128,0,51" && [...some.data.slice(44, 47)].join() === "11,1,2" && many.count === 6000 && many.data[23999 * 4] === 23999 && quads.count === 0);
+    ok("...and all share one list of corners, made when it is first needed and again only when it is too short", none === null && once === 1 && index.buffer === list && right(6000) && [some, more, many].every((m) => m.mesh.vao.index === list && m.mesh.vao.at[0].buffer === m.mesh.vbo && m.mesh.vbo.data === m.data));
 }
 {
     const gl = recorder(), far = new FarGround(gl, world, { colorOf: voxelColor }), at = { x: 8, y: 40, z: 8 }, near = (t, c) => Math.max(t * SPAN - c, c - (t + 1) * SPAN, 0), dist = (t, p) => Math.hypot(near(t.tx, p.x), near(t.tz, p.z)), order = [];

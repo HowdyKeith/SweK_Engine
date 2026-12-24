@@ -4286,7 +4286,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "local-models-from-a-lan-address",
-        blocker: "NONE -- open. The remedy is known; it touches who may talk to the user's own programs, so it wants a round of its own.",
+        blocker: "OPEN -- the remedy is known; it touches who may talk to the user's own programs, so it wants a round of its own.",
         what: "index.html moves itself from 127.0.0.1 to the PC's network address (the '127 -> LAN' redirect), and the page there calls Ollama, llama-server, Dory and ComfyUI at 127.0.0.1. Chrome lets a plain-http page do that only from an address it counts as a home network's, and its guide to local network access lists home-network pages among those that are to need the user's permission, which plain http cannot ask for. When that lands, every local model goes silent on the page the user opens by default.",
         how: "Pass the calls through the bridge, as /comfyui/* already does, and accept them from this PC only. Until then the way out is the page at 127.0.0.1, opened with ?no127, which switches the redirect off.",
         why: "Measured on 2026-12-24 with Chromium 159: from an address counted as public the call is refused ('more-private address space `loopback`'), from one counted as home network ('local') it goes through, so nothing is broken today. Guide: https://developer.chrome.com/blog/local-network-access",

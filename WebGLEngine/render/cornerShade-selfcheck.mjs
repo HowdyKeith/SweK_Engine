@@ -27,7 +27,7 @@ console.log("cornerShade-selfcheck -- a floor, a wall and a pillar, and the shad
 const { chromium, from } = resolvePlaywright(createRequire(import.meta.url)), skip = browserSkipReason(chromium, from, HEADLESS_SHELL);
 if (skip) { console.log("  ----  SKIPPED, and that is not a pass: " + skip); process.exit(0); }
 
-const types = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".wasm": "application/wasm" };
+const types = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json" };
 const server = http.createServer((req, res) => {
     const u = decodeURIComponent(req.url.split("?")[0]), f = path.join(ENG, u);
     if (u === "/__corner.html") { res.writeHead(200, { "Content-Type": "text/html" }); return res.end("<!doctype html><meta charset=utf-8><body></body>"); }

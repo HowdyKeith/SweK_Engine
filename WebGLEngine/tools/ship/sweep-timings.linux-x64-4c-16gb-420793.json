@@ -141,7 +141,11 @@
   "tools/ship/swekTvLauncher-selfcheck.mjs": 2496,
   "render/farGround-selfcheck.mjs": 1747,
   "render/groundLight-selfcheck.mjs": 1619,
-  "tools/ship/pageOpen-selfcheck.mjs": 21209
+  "tools/ship/pageOpen-selfcheck.mjs": 21209,
+  "simulation/pictureTint-selfcheck.mjs": 153,
+  "render/cornerShade-selfcheck.mjs": 6459,
+  "world/placeNames-selfcheck.mjs": 1268,
+  "render/landTrees-selfcheck.mjs": 5247
  },
  "at": {
   "tools/ship/cloneProvision-selfcheck.mjs": "2026-09-25T03:35:16.858Z",
@@ -282,7 +286,11 @@
   "tools/ship/swekTvLauncher-selfcheck.mjs": "2026-11-05T18:55:06.044Z",
   "render/farGround-selfcheck.mjs": "2026-12-24T08:46:18.723Z",
   "render/groundLight-selfcheck.mjs": "2026-12-24T08:46:18.723Z",
-  "tools/ship/pageOpen-selfcheck.mjs": "2026-12-24T08:46:18.723Z"
+  "tools/ship/pageOpen-selfcheck.mjs": "2026-12-24T08:46:18.723Z",
+  "simulation/pictureTint-selfcheck.mjs": "2026-12-24T15:49:08.173Z",
+  "render/cornerShade-selfcheck.mjs": "2026-12-24T15:49:14.815Z",
+  "world/placeNames-selfcheck.mjs": "2026-12-24T15:49:16.266Z",
+  "render/landTrees-selfcheck.mjs": "2026-12-24T15:49:21.695Z"
  },
  "kinds": {
   "tools/ship/cloneProvision-selfcheck.mjs": "alone",
@@ -423,7 +431,11 @@
   "tools/ship/swekTvLauncher-selfcheck.mjs": "alone",
   "render/farGround-selfcheck.mjs": "alone",
   "render/groundLight-selfcheck.mjs": "alone",
-  "tools/ship/pageOpen-selfcheck.mjs": "alone"
+  "tools/ship/pageOpen-selfcheck.mjs": "alone",
+  "simulation/pictureTint-selfcheck.mjs": "alone",
+  "render/cornerShade-selfcheck.mjs": "alone",
+  "world/placeNames-selfcheck.mjs": "alone",
+  "render/landTrees-selfcheck.mjs": "alone"
  },
  "codes": {
   "tools/ship/cloneProvision-selfcheck.mjs": 0,
@@ -564,7 +576,11 @@
   "tools/ship/swekTvLauncher-selfcheck.mjs": 0,
   "render/farGround-selfcheck.mjs": 0,
   "render/groundLight-selfcheck.mjs": 0,
-  "tools/ship/pageOpen-selfcheck.mjs": 0
+  "tools/ship/pageOpen-selfcheck.mjs": 0,
+  "simulation/pictureTint-selfcheck.mjs": 0,
+  "render/cornerShade-selfcheck.mjs": 0,
+  "world/placeNames-selfcheck.mjs": 0,
+  "render/landTrees-selfcheck.mjs": 0
  },
  "serialRing": {
   "tools/ship/frozenRecords-selfcheck.mjs": [
@@ -1228,6 +1244,18 @@
    20652,
    20505,
    21209
+  ],
+  "simulation/pictureTint-selfcheck.mjs": [
+   153
+  ],
+  "render/cornerShade-selfcheck.mjs": [
+   6459
+  ],
+  "world/placeNames-selfcheck.mjs": [
+   1268
+  ],
+  "render/landTrees-selfcheck.mjs": [
+   5247
   ]
  }
 }

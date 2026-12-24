@@ -13,7 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { TINT, NO_TINT, PictureTint, tintOfHour, tintColor, stackTints } from "./pictureTint.mjs";
+import { TINT, NO_TINT, PictureTint, tintOfHour, tintColor, stackTints, mixTint } from "./pictureTint.mjs";
 import { DayNightCycle } from "./DayNightCycle.js";
 import { WeatherSystem } from "./WeatherSystem.js";
 import { Weather } from "./Weather.js";
@@ -48,6 +48,7 @@ console.log("1. *** COLORS ***");
     ok("!! *** over a whole day, evening rain and morning mist included, no block turns pink or purple ***", wrong.length === 0 && looked > 20000 && seen.has("rain") && seen.has("mist"), `${blocks.length} colors, ${looked} looks${wrong.length ? ", wrong: " + wrong.slice(0, 3).join(", ") : ""}`);
     ok("grass is always clearly green, and never dimmed to less than half by the tint", grass > 1.3 && dim > 0.5, `green over the next strongest color: ${grass.toFixed(2)} at the least; ${(100 * dim).toFixed(0)}% of its light left at the least`);
     ok("the tint comes and goes gently: rain at 5 in the evening does not switch on", jump > 0 && jump < 0.12, `it changes by ${jump.toFixed(3)} a second at the most`);
+    const half = mixTint(TINT.rain, TINT.snow, 0.5); ok("...because one tint passes into the next in a straight line, from the first to the second", mixTint(TINT.rain, TINT.snow, 0).join() === TINT.rain.join() && mixTint(TINT.rain, TINT.snow, 1).every((v, i) => Math.abs(v - TINT.snow[i]) < 1e-12) && half.every((v, i) => Math.abs(v - (TINT.rain[i] + TINT.snow[i]) / 2) < 1e-12) && half.join() !== TINT.rain.join());
     // the control: the old filter, as the browser works it out (Filter Effects 1, hueRotate)
     const a = 200 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), M = [[0.213 + c * 0.787 - s * 0.213, 0.715 - c * 0.715 - s * 0.715, 0.072 - c * 0.072 + s * 0.928], [0.213 - c * 0.213 + s * 0.143, 0.715 + c * 0.285 + s * 0.140, 0.072 - c * 0.072 - s * 0.283], [0.213 - c * 0.213 - s * 0.787, 0.715 - c * 0.715 + s * 0.715, 0.072 + c * 0.928 + s * 0.072]];
     const turned = (rgb) => M.map((row) => row.reduce((sum, m, i) => sum + m * rgb[i], 0));

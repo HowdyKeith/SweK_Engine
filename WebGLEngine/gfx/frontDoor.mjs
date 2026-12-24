@@ -419,6 +419,11 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "render/wetGround.mjs", why: "2026-12-23 -- reached from main.js, render/voxelrenderer.js and render/rainbowScene.js: the ground darkens and shines while it is wet (Round WG)." }),
     Object.freeze({ module: "render/groundCover.mjs", why: "2026-12-23, UNNUMBERED until the ship -- reached directly from main.js, and through render/vegetation.js, render/mossPatches.js and render/rootArchLandmark.js: grass, moss, trees, decor and the root arch are drawn only where the ground under them is drawn. Measured against the walk of main.js before it (785 -> 786), the one module in the difference." }),
     Object.freeze({ module: "render/farGround.mjs", why: "2026-12-23, UNNUMBERED until the ship -- reached directly from main.js: the ground past the loaded chunks, in big blocks out to the horizon, worked out from the world's own height formula. Measured against the walk of main.js before it (786 -> 787), the one module in the difference." }),
+    Object.freeze({ module: "simulation/pictureTint.mjs", why: "2026-12-24, UNNUMBERED until the ship -- reached from main.js and through simulation/Weather.js, simulation/DayNightCycle.js and simulation/SwimMode.js: the gentle tint of rain, snow, night and water, in place of a filter that turned grass pink. The walk of main.js grew 797 -> 802 with this and the next four, and they are the whole difference." }),
+    Object.freeze({ module: "world/places.mjs", why: "2026-12-24, UNNUMBERED until the ship -- reached from main.js: which mountains, deserts, lakes and cities lie near the camera." }),
+    Object.freeze({ module: "world/placeNames.mjs", why: "2026-12-24, UNNUMBERED until the ship -- reached from main.js: what they are called, by the local AI or by the engine itself." }),
+    Object.freeze({ module: "ui/placeTitle.mjs", why: "2026-12-24, UNNUMBERED until the ship -- reached from main.js: the name on the screen when you arrive." }),
+    Object.freeze({ module: "render/landTrees.mjs", why: "2026-12-24, UNNUMBERED until the ship -- reached from main.js, and through render/voxelrenderer.js and render/farGround.mjs: the trees on the engine's own land, near and far." }),
 ]);
 export const REACH_LOST_SINCE_V4407 = Object.freeze([]);
 

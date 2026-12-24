@@ -95,7 +95,7 @@ console.log("\n4. *** IN THE REAL RENDERER ***");
 const { chromium, from } = resolvePlaywright(createRequire(import.meta.url)), skip = browserSkipReason(chromium, from, HEADLESS_SHELL);
 if (skip) console.log("  ----  SKIPPED, and that is not a pass: " + skip);
 else {
-    const types = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".wasm": "application/wasm" }, errors = [];
+    const types = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json" }, errors = [];
     const server = http.createServer((req, res) => { const u = decodeURIComponent(req.url.split("?")[0]), f = path.join(ENG, u); if (u === "/__trees.html") { res.writeHead(200, { "Content-Type": "text/html" }); return res.end("<!doctype html><meta charset=utf-8><body></body>"); }
         if (f.startsWith(ENG) && fs.existsSync(f) && fs.statSync(f).isFile()) { res.writeHead(200, { "Content-Type": types[path.extname(f)] || "text/plain" }); return res.end(fs.readFileSync(f)); } res.writeHead(404); res.end("not found"); });
     await new Promise((r) => server.listen(0, "127.0.0.1", r)); const browser = await chromium.launch({ executablePath: HEADLESS_SHELL, args: webglLaunchArgs().args }); let r;

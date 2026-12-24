@@ -254,6 +254,8 @@ for (const l of reachLines(r)) console.log("        " + l);
     //          nedoResidentTets (a soft block's elasticity in the device step), named in headToHead188-selfcheck. Growth only, live work.
     //   616 -> 2026-12-23 (H190's build) -- compare(), read BEFORE writing, reported GREW, 1 ADDED, 0 REMOVED, reconciles:true: physics/learned +1,
     //          nedoResidentChain (the card forming a cloth step's next start), named in headToHead190-selfcheck. Growth only, live work.
+    //   617 -> 2026-12-24 (the evening's colors) -- compare(), read BEFORE writing, reported GREW, 1 ADDED, 0 REMOVED, reconciles:true: simulation +1,
+    //          pictureTint (the gentle tint of rain, snow, night and water), checked by its own pictureTint-selfcheck. Growth only, live work.
     //
     // *** AND THE ROW HAD A DEFECT OF ITS OWN, WHICH IS WHY IT NOW ASKS THE MODULE RATHER THAN THE DISK. ***
     // It read the record with fs.readFileSync("tools/ship/population-census.json") -- A RELATIVE PATH -- so

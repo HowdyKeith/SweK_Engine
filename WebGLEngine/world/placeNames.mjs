@@ -14,7 +14,7 @@ import { rng } from "./procPlanet.js";
 
 // ---- the built-in namer --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 /** A number from a text: FNV-1a. */
-export function hashOf(text) { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193); return h >>> 0; }
+function hashOf(text) { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193); return h >>> 0; }
 
 const LAND = Object.freeze({      // the last word of such a place's name, what goes before it, what it looks like, and what it is
     mountain:  [["Ridge", "Horn", "Peaks", "Crown", "Spires", "Tor", "Heights", "Teeth"], ["Silent", "Broken", "Iron", "Raven", "Thunder", "Old", "Gray", "Cloud", "Hollow", "Wolf", "Winter", "Long"], "a range of steep gray mountains", "mountain range"],
@@ -42,7 +42,7 @@ export function nameFor(kind, seed) {
 const compass = (from, to) => ["east", "southeast", "south", "southwest", "west", "northwest", "north", "northeast"][(Math.round(Math.atan2(to.z - from.z, to.x - from.x) / (Math.PI / 4)) + 8) % 8];      // north is -z
 
 /** What there is to say about a place, in plain words. */
-export function describe(p) {
+function describe(p) {
     const size = p.kind === "mountain" ? `, the highest ${p.y} blocks up` : p.kind === "city" ? ` of ${p.buildings} buildings, the tallest ${p.tallest} blocks high` : p.kind === "planet" ? "" : `, about ${2 * p.radius} blocks wide`;
     return (LAND[p.kind]?.[2] ?? TELL[p.kind] ?? "open land") + size;
 }

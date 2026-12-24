@@ -207,6 +207,8 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // UNNUMBERED (2026-12-23): the sun's shadow map, the three cascades and the outline over flat ground, drawn by the engine's own passes in headless Chromium and read back. That a shadow map answers a compare at all is
         // decided by the driver (a LINEAR depth texture reads as 0 in WebGL2), which no arithmetic can stand in for; skips by name without a browser.
         "render/groundLight-selfcheck.mjs",
+        // UNNUMBERED (2026-12-24): what a shader and a depth buffer do to a floor, a pillar and a tree, drawn by the engine's own passes in headless Chromium and read back as pixels; both skip by name without a browser.
+        "render/cornerShade-selfcheck.mjs", "render/landTrees-selfcheck.mjs",
     ]);
     const gpuNow = [...byGate.entries()].filter(([, h]) => h.includes("gpu")).map(([f]) => f).sort();
     const arrived = gpuNow.filter((g) => !GPU_GATES.includes(g));

@@ -31,8 +31,6 @@ function _roll(wx, wz, seed, salt) {
     return (h >>> 0) / 4294967295;
 }
 
-export const roll = _roll, pickWeighted = (kinds, r) => _pickWeighted(kinds, r);      // render/landTrees.mjs plants from the same table, at a spacing of its own
-
 function _pickWeighted(kinds, r) {
     let total = 0; for (const [, w] of kinds) total += w;
     let acc = 0; const target = r * total;

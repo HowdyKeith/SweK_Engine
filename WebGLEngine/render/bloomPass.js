@@ -138,7 +138,7 @@ void main() {
     float turn = float(k.x + k.y * 4), bit = fract(turn * 0.4375 + 0.03125), occ = 0.0;
     for (int i = 0; i < 8; i++) {
         float r = (float(i) + bit) / 8.0, a = turn * 0.39269908 + float(i) * 2.3999632;
-        ivec2 t = c + ivec2(round(vec2(cos(a), sin(a)) * r * reach * size / uViewport));
+        ivec2 t = c + ivec2(floor(vec2(cos(a), sin(a)) * r * reach * size / uViewport + 0.5));
         if (t == c || any(lessThan(t, first)) || any(greaterThan(t, last))) continue;
         vec3 v = at(t, size) - P;
         float vv = dot(v, v), up = -dot(v, N) - uBias, near = max(1.0 - vv / (uRadius * uRadius), 0.0);

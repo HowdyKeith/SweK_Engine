@@ -8,7 +8,7 @@
 // on its own blocks: dig under one and it sinks with the ground, dig the ground away or build on it and the tree is gone. All of it goes through the voxel renderer's own program, so light, shadows and fog
 // are the same. Nothing bumps into them. Off unless Settings > World > Trees is on. Checked by render/landTrees-selfcheck.mjs.
 "use strict";
-import { BIOME_SPAWNS, roll, pickWeighted } from "../world/biomeSpawns.js";
+import { BIOME_SPAWNS } from "../world/biomeSpawns.js";
 import { biomeAt } from "../world/worleyBiomes.js";
 import { VOXEL } from "../world/voxelFormat.js";
 import { farHeightAt, Quads, QuadIndex, quadMesh, word, SEA } from "./farGround.mjs";
@@ -16,6 +16,19 @@ import { farHeightAt, Quads, QuadIndex, quadMesh, word, SEA } from "./farGround.
 export const SPACING = 6;                           // at most one tree in a square this wide
 const PLAIN = 16;                                   // the far ground's block size from which there are no trees: past 640 units the haze hides them
 const HIGHLAND = Object.freeze({ treeDensity: 0.07, treeKinds: [["tree_pine", 5], ["tree_oak", 1]] });      // the default land has no climates, only plains, deserts and mountains; the table has no mountains
+
+/** A number from 0 to 1 for a square, always the same one. (world/biomeSpawns.js has this and the next to itself, and tools/ship/spriteStackP-selfcheck.mjs holds that file to its bytes.) */
+function roll(x, z, seed, salt) {
+    let h = (Math.imul(x, 374761393) ^ Math.imul(z, 668265263) ^ Math.imul(seed, 982451653) ^ Math.imul(salt, 2246822519)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+
+/** One of [[name, weight], ...], for r from 0 to 1. */
+function pick(kinds, r) {
+    let left = r * kinds.reduce((sum, [, weight]) => sum + weight, 0);
+    return (kinds.find(([, weight]) => (left -= weight) < 0) ?? kinds.at(-1))[0];
+}
 
 /** Smooth noise, 0 to 1, with bumps `size` units apart. */
 function bumps(x, z, size, seed) {
@@ -28,7 +41,7 @@ export function treeAt(world, gx, gz) {
     const seed = world.biomeSeed, x = gx * SPACING + Math.floor(roll(gx, gz, seed, 11) * 5), z = gz * SPACING + Math.floor(roll(gx, gz, seed, 12) * 5);
     const land = world.useWorleyBiomes ? biomeAt(x, z, seed).primary : world._biomeKind(world._biomeAt(x, z)), t = land === "mountain" ? HIGHLAND : BIOME_SPAWNS[land];
     if (!t || roll(gx, gz, seed, 14) >= t.treeDensity * 9 * (0.25 + 6 * Math.max(0, bumps(x, z, 48, seed) - 0.42 + 1.5 * t.treeDensity))) return null;      // the table counts per column, and 9 is a quarter of a square's; the more trees, the smaller the clearings
-    return { x, z, kind: pickWeighted(t.treeKinds, roll(gx, gz, seed, 15)), size: roll(gx, gz, seed, 16) };
+    return { x, z, kind: pick(t.treeKinds, roll(gx, gz, seed, 15)), size: roll(gx, gz, seed, 16) };
 }
 
 /** Does a tree of this kind grow on this block? */
