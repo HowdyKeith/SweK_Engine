@@ -9192,3 +9192,32 @@ All five checks held, and the third is the one that matters: **EACH and TOGETHER
 **WHAT IT CANNOT SAY.** Whether a card other than the GTX 1080 pays the same per-buffer cost; whether the remaining host time is the dispatch calls themselves (this round bounds it but does not take a step's forty dispatches apart); anything about the lab page's own frame pacing, which H190 already measured separately.
 
 **EXPECTATIONS, before the run.** ONE BUFFER COSTS LESS 45% (the cost may be per dispatch rather than per buffer, and four buffers a batch is a small part of forty dispatches a step); ONE BUFFER IS NO SLOWER 85%; THE CARD IS KEPT BUSY 40% (H190 measured 58 to 79% and this round removes at most a few per cent of host time); REAL TIME AT THE LAB'S ITERATIONS 25%; the empty-buffer reading under 0.1 ms 70%; every arm bit for bit with ONE 90%.
+
+## Round H193, REGISTERED 2026-12-24 -- a soft block, NeDO's step on the card against L-BFGS given the same milliseconds, asked so it can be answered
+
+**WHY.** H188 asked this and weighed nothing: its own reference converged on 99.44% of SOFT8's graded solves and 95.56% of SOFT12's against a bar of 99.5%, and two of its equal-time arms took more than 15% less time than the NeDO arm they were matched to. Unweighed, its numbers say NeDO's device step is 10 to 1,000 times closer to the exact answer at equal time on all four blocks. That is worth asking properly.
+
+**WHAT H188 GOT WRONG, AND WHAT THIS ROUND DOES INSTEAD.** Three things, each from its own recorded reading.
+1. **The reference.** H178's soft reference is H101's L-BFGS, twice, with stall limits of 30 and 60. H193 passes it **H116's reference**, which is H101's plus the fallback H99 and H171 were re-graded on (memory 400, 20 restarts, stall 2000) when neither pass reaches the tolerance. H178's own default is unchanged, so every round recorded before this one minimises exactly as it did.
+2. **The equal-time arm could not exist.** H188's cost curve for L-BFGS started at **5 iterations**, and on SOFT8 and SOFT12 five iterations already cost more than NeDO's whole step (SOFT12: 9.54 ms against 2.55 ms). Its `edge: "below"` arms were not a mismatch to mend but a grid that could not reach. **H193 times counts 1, 2, 3 and 4 as well**, in the same pass as the arms, so the curve is this run's own and reaches below NeDO's time where it can.
+3. **Matching to 15% is the wrong bar.** An iteration is a coarse unit: on SOFT12 one costs about 1.9 ms, so NeDO-5's 2.55 ms buys between one and two, and no count can land within 15% of it. **H193 grades NeDO against the count that costs AT LEAST as much as NeDO's step** -- L-BFGS is given more time than NeDO had, not less -- and reports the count below it too. A verdict won on that footing cannot have been bought with a rounding.
+
+**THE CELLS, as H188's.** SOFT (125 cells, Young 3e4), STIFF (125, 6e5), SOFT8 (512), SOFT12 (1,728). 90 steps, five repeats of each timing, the medians taken step by step.
+
+**THE ARMS.** For each of 5, 10 and 20 iterations: `NEDO-k`, the whole step on the card; `OVER-k`, L-BFGS on the CPU at the smallest count whose measured time is at least NeDO-k's. The count below it (`UNDER-k`) is recorded and reported but not graded.
+
+**THE INVERTED TETRAHEDRON, its own arm on SOFT12.** H188's 10-iteration NeDO run drove one tetrahedron's determinant to **-0.0241** (against 0.1382 on SOFT8 and 0.5362 on SOFT). This round finds the first step at which any determinant goes negative, and asks whether it goes away at 20 iterations, at 40, or with the step halved (two half steps for one). Each is one run of the block, reported as the least determinant over the run.
+
+**THE CHECKS (any one failing means NOT WEIGHED).**
+1. The adapter is hardware (H103's rule).
+2. **The reference converges on at least 99.5% of every cell's graded solves**, under H116's reference.
+3. The device step agrees with the CPU's released step to 2e-6 m on SOFT and STIFF, over ten states nine steps apart.
+4. Every arm finite at every step, and every graded gap at or above -1e-6.
+5. **Every OVER arm's measured time is at least its NEDO arm's**, which is what the arm means; and where no count reaches it, the cell says so rather than grading.
+6. The cost curve rises with the count once settled, and was timed in this run.
+
+**THE VERDICT.** `NEDO AHEAD AT EQUAL TIME ON <cell>` for each of the four, true when NeDO's median gap is at or below the OVER arm's at all three iteration counts; `REAL TIME`, true when every NEDO arm's step is inside the simulated step (16.7 ms); `SAFE`, true when no arm's least determinant is below -1e-6; and `THE INVERSION MENDS`, true when 20 iterations, 40, or the halved step takes SOFT12's least determinant back above -1e-6.
+
+**WHAT IT CANNOT SAY.** Anything about a card other than the GTX 1080, or a CPU other than the rig's; whether L-BFGS with a better start (warm from the step before) would do better, which is not what H178's reference does; anything about cloth, whose equal-time question H136 answered separately.
+
+**EXPECTATIONS.** The reference converges above 99.5% on all four cells 60% (the fallback is what mended H99 and H171, but SOFT12's 95.56% is a long way down); NEDO AHEAD on SOFT and STIFF 75% each; on SOFT8 85%; on SOFT12 90% (its L-BFGS floor is 3.7 times NeDO's step); REAL TIME 70%; SAFE 10% (H188 saw -0.0241 and nothing here changes the 10-iteration run); THE INVERSION MENDS 55%; every OVER arm found 85%.
