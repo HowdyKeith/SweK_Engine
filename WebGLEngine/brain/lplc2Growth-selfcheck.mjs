@@ -154,11 +154,13 @@ let noRows = null; try { G.pickBest153([]); } catch (e) { noRows = e.message; }
 ok("10b pickBest153 refuses an empty list", /no rows/.test(String(noRows)), String(noRows).slice(0, 40));
 
 // 11. the verdict's words
-const v1 = G.verdict153({ single: { knob: "reach", f: 0.6, miss: 4, word: "FITS" }, pair: { miss: 2, word: "FITS" }, silence: "SILENCE KEPT", timing: "KEPT", circles: "STILL EMPTY" });
-const v2 = G.verdict153({ single: { knob: "reach", f: 0.6, miss: 9, word: "DOES NOT FIT" }, pair: { miss: 7, word: "DOES NOT FIT" }, silence: "SILENCE LOST", timing: "LOST", circles: "ANSWERED" });
-ok("11 the verdict reads as Part 153 registered it, and says NO SINGLE KNOB FITS when none does",
+const v1 = G.verdict153({ single: { knob: "reach", f: 0.6, expo: 2, miss: 4, word: "FITS" }, pair: { miss: 2, word: "FITS" }, silence: "SILENCE KEPT", timing: "KEPT", circles: "STILL EMPTY" });
+const v3 = G.verdict153({ single: { knob: "as it stands", f: 1, expo: 0.25, miss: 12.33, word: "DOES NOT FIT" }, pair: { miss: 12.1, word: "DOES NOT FIT" }, silence: "NOT RUN", timing: "NOT RUN", circles: "NOT RUN" });
+const v2 = G.verdict153({ single: { knob: "reach", f: 0.6, expo: 2, miss: 9, word: "DOES NOT FIT" }, pair: { miss: 7, word: "DOES NOT FIT" }, silence: "SILENCE LOST", timing: "LOST", circles: "ANSWERED" });
+ok("11 the verdict reads as Part 153 registered it, says NO SINGLE KNOB FITS when none does, and names the exponent when the best arm is the geometry as it stands",
    v1 === "ENDS: REACH AT 0.6 FITS (miss 4.00); TWO AT ONCE: FITS (miss 2.00); SILENCE SILENCE KEPT; TIMING KEPT; CIRCLES STILL EMPTY"
-   && /^ENDS: NO SINGLE KNOB FITS \(best REACH at 0\.6, miss 9\.00\); TWO AT ONCE: DOES NOT FIT \(miss 7\.00\)/.test(v2), v2.slice(0, 70));
+   && /^ENDS: NO SINGLE KNOB FITS \(best REACH AT 0\.6, miss 9\.00\); TWO AT ONCE: DOES NOT FIT \(miss 7\.00\)/.test(v2)
+   && /^ENDS: NO SINGLE KNOB FITS \(best THE OUTPUT'S EXPONENT AT 0\.25, miss 12\.33\)/.test(v3), v3.slice(0, 80));
 
 // 12. the report reads a run of the round's own shape
 const madeRows = [];

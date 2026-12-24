@@ -118,7 +118,10 @@ export function armRows153(rows, knob, g = GROWTH153) {
 }
 /** The round's verdict, in the registration's words. */
 export function verdict153({ single, pair, silence, timing, circles }) {
-    const one = single && single.word === "FITS" ? `ENDS: ${single.knob.toUpperCase()} AT ${single.f} FITS (miss ${single.miss.toFixed(2)})` : `ENDS: NO SINGLE KNOB FITS (best ${single.knob.toUpperCase()} at ${single.f}, miss ${single.miss.toFixed(2)})`;
+    // 2026-12-24, after Part 153's data and changing no word of the verdict: the exponent's own arm is the geometry AS IT STANDS, so a best that is an
+    // exponent used to be named "AS IT STANDS at 1" -- which reads as "no change is best" when no change misses by 21.60 and p 0.25 misses by 12.33.
+    const named = (r) => (r.knob === "as it stands" ? `THE OUTPUT'S EXPONENT AT ${r.expo}` : `${r.knob.toUpperCase()} AT ${r.f}`);
+    const one = single && single.word === "FITS" ? `ENDS: ${named(single)} FITS (miss ${single.miss.toFixed(2)})` : `ENDS: NO SINGLE KNOB FITS (best ${named(single)}, miss ${single.miss.toFixed(2)})`;
     return `${one}; TWO AT ONCE: ${pair.word} (miss ${pair.miss.toFixed(2)}); SILENCE ${silence}; TIMING ${timing}; CIRCLES ${circles}`;
 }
 /** A run (brain/lplc2GrowthRun.json) in lines. */

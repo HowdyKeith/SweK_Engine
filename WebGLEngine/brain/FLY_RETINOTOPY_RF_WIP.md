@@ -6368,3 +6368,38 @@ Each knob's own arm is its grid with everything else as it stands. **A FIFTH ARM
 **What it would not say.** Anything about the left population, about LC4, or about which of the cell's inputs a fitted constant stands for; and nothing about the fly's own spread, which the figure gives for ten cells on panel b alone.
 
 **The code, after this is committed:** `brain/lplc2Growth.mjs` (the knobs, the cells' sums kept per frame, the exponent and the calcium applied afterwards, the readings), `brain/lplc2Growth-selfcheck.mjs`, and `tools/ship/takeLplc2Growth.mjs [--write | --read]`, which writes `brain/lplc2GrowthRun.json` once.
+
+## Part 154. WHY THE CELLS ANSWER THE MIDDLE OF A DISC'S GROWTH AND LITTLE OF ITS BEGINNING OR END, RESULT OF PART 153 (2026-12-24; `brain/lplc2GrowthRun.json`, run once in 646 s, committed unread at `c9fc12f32`, read once)
+
+**VERDICT: `ENDS: NO SINGLE KNOB FITS (best THE OUTPUT'S EXPONENT AT 0.25, miss 12.33); TWO AT ONCE: DOES NOT FIT (miss 12.10); SILENCE NOT RUN; TIMING NOT RUN; CIRCLES NOT RUN`.** Nothing came within twice the bar, so the held-out readings were not run, as Part 153 registered.
+
+**THE CHECKS HELD.** At the knobs as they stand and exponent 2 the four ends are **6.52, 75.20, 16.85, 0.06 %**, computed again through Part 151's own `centred151` and equal to this round's faster path bit for bit; the five silent stimuli are `brain/lplc2OnsetRun.json`'s committed ones bit for bit; all 23 settings compile inside the cell's window; and every one of the 1,150 readings is finite.
+
+**EVERY ARM (83 cells, the first calcium; the fly's 40.44, 82.66, 42.46, 1.98).**
+
+| Arm | Best | The four ends | Miss |
+|---|---|---|---|
+| The model as it stands | p 2 | 6.52, 75.20, 16.85, 0.06 | 21.60 |
+| **The output's exponent** | **p 0.25** | **30.31, 62.11, 33.34, 1.43** | **12.33** |
+| The sub-fields' reach | f 1.1 | 4.50, 63.02, 32.13, 0.48 | 21.13 |
+| The sub-fields' overlap | f 0.5 | 6.48, 74.66, 19.69, 0.27 | 20.85 |
+| The opposing inhibition | f 0 | 6.51, 75.19, 16.91, 0.06 | 21.59 |
+| The tangential weight | f 0 | 6.06, 73.63, 20.76, 0.25 | 20.84 |
+| Two at once | p 0.25, overlap 0.5 | 29.88, 61.22, 39.14, 3.95 | 12.10 |
+
+- **The exponent is the only knob that moves anything, and it is monotone over the whole grid:** miss 23.84 at p 3, 21.60 at 2, 17.17 at 1, 12.33 at 0.25. **The best value is the edge of the registered grid**, so a smaller exponent would very likely do better still -- that is a limit of the grid Part 153 fixed, not a measurement, and the round does not say where the exponent's own best lies.
+- **The four geometry knobs are worth almost nothing on their own:** the largest move any of them makes is 0.76 of miss (the tangential weight taken to 0), and switching the opposing inhibition off entirely moves it by 0.01. On these stimuli the cell's inhibition is nearly idle.
+- **Two constants bought 0.23 of miss** over the better one alone. The geometry adds essentially nothing even beside a compressive output.
+- **THE REAL SHAPE OF THE MISS, which no knob here addresses.** The fly's cells answer a 5-to-20-degree growth **95 %** as strongly as a 40-to-60 one (40.44 against 42.46); the model's answer **39 %** (6.52 against 16.85). A compressive output lifts both towards one another but cannot change which is larger, and it pays for the lift by pulling the middle growth -- the one the model nearly had right, 75.20 against 82.66 -- down to 61. The model is not mis-scaled; it answers the FIRST part of a growth too weakly compared with the third, and these five constants cannot reorder that.
+- **The last growth is hard for everything:** 10 of 230 settings reach the fly's 1.98 % on 60 to 80 degrees, and the two best arms overshoot it (1.43 and 3.95) while still missing the first growth by ten points.
+- **The band agrees** -- all five calciums read DOES NOT FIT -- but their values differ widely at the best setting: 12.10 as registered, **8.36 with the faster decay (1.323 s)**, 13.76 with the slower, 19.20 with a 0.2 s rise. The decay matters about as much as any knob tested, and Part 153 did not fit it.
+
+**A CORRECTION MADE AFTER THE DATA, which changes no word of the verdict.** `verdict153` named the best single arm by its row's knob, and the exponent's arm is the geometry as it stands, so the line first read `best AS IT STANDS at 1` -- which would say the best single change is no change, when the model as it stands misses by 21.60 and the exponent at 0.25 misses by 12.33. The line now names the exponent and its value. No number, word or bar moved; the gate has a row for it.
+
+**PREDICTIONS, GRADED (the three held-out ones were NOT RUN and are not graded).** The exponent alone FITS 10 %: no. The reach alone FITS 35 %: no. Any single knob FITS 45 %: no. **Two at once FIT 60 %: no** -- the miss stayed at 12.10, two and a half times the bar. **The 60 to 80 growth is still under 1 % at the best setting 65 %: no** -- it is 1.43 at the best single and 3.95 at the best pair. So 3 of 5 fell on the likelier side, and both misses were optimism about what two constants could do.
+
+**WHAT THIS MEANS FOR PART 151.** Its fit to panel h's circles stands as it was read, and this round did not touch it: the circles stay empty at every setting tested (0.000 % at the best, so no setting answers a held disc by itself). But the figure those circles come from also shows the four growths, and the model misses them by 12 at best and by 21.60 as it stands, with the first growth's weakness unexplained. Anything fitted to that figure carries that.
+
+**WHAT IT DOES NOT SAY.** Where the exponent's own best lies (the grid's edge won); whether a smaller cell answers a small growth better once the exponent is free of the grid; anything about the calcium's decay, which moved the miss as much as the knobs did and was not fitted; anything about the left population, LC4, or the fly's own spread.
+
+**WHAT IS LEFT, in the backlog.** `fly-lplc2-partial-growths` closes on this reading and two take its place: the exponent past the grid's edge together with the decay (two constants the figure itself gives, fitted properly, with the growths' whole time courses rather than their ends), and the first growth's weakness as its own question -- what in the cell makes a 5-to-20 growth a third of a 40-to-60 one, when the fly's are equal.
