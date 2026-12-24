@@ -60,3 +60,47 @@ Each row is read once, on this sandbox first, and the rig rows once on the rig a
 * Any change to the page, a module or a bound; any fix. The probe says where the time goes and Keith decides.
 * A GPU read: the page paints with a 2D canvas and the gate asks for no GPU; whether the rig's Chromium accelerates the 2D canvas is printed (the context attributes and the renderer string) and not forced either way.
 * The pinned hashes, the painter's work counts and the pure gates, which are the same on the rig (docs/fly-avatar-r.md section 7, RE3).
+
+## 6. Score (written 2026-12-24, after the sandbox read, sixteen sabotage runs, the rig job and afterVerdict)
+
+**Where each number was read.** This sandbox: Linux, 4 cores, HeadlessChrome 158.0.8127.88. The rig (Greener, win32, 12 cores, job gate-flyavatarpaintprobe-548b0bc1-tqinpm at 548b0bc19): HeadlessChrome 161.0.8219.4, exit 0, 71.4 s as a job, 0 failing rows. THE TWO MACHINES RUN DIFFERENT CHROMIUM MAJORS, 158 AND 161; I did not know that when I registered (section 1 says I did not know the rig's build) and it is a confound for every sandbox-to-rig comparison below. The sandbox reading of record is the FIRST run of the gate (before any edit after it was committed unread); the gate was then run seven more times here after its own mistakes were fixed, and those later runs are quoted only to show the spread.
+
+| row | forecast | read | held |
+|---|---|---|---|
+| PA1 | 95 | 20 frames, size 143, rest from the idle source, 0 errors, 0 outside the origin, on both machines | held |
+| PA2 | 85 | the sum of the callbacks against the page's own counter: 0.74 percent here (first read), 0.25 percent on the rig | held |
+| PB1 | 70 | FIRST READ HERE: the bare page's cold cadence mean 10.95 ms against the real page's 6.76 ms, ratio 1.62, registered 0.67 to 1.5. Later runs here read 1.34, 1.21 and 1.30; the rig printed 1.79 (a sandbox row, so not scored there) | MISSED |
+| PB2 | 60 | the bare page's first cold paint was 40.2 ms against 4.4 ms for the median of its last ten, 9.14 times (rig printed 111.3 against 23.6, 4.72 times) | held |
+| PB3 | 55 | the cadence run after 200 hot paints averaged 0.43 times the first cadence run (rig printed 0.22) | held |
+| PB4 | 75 | the page's hot paint 2.70 ms against node's 3.04 ms, ratio 0.89 (rig printed 4.60 against 3.42, ratio 1.34) | held |
+| PC1 | 80 | the canvas write was 0.89 percent of the page's mean per frame here (0.06 ms of 6.76) and 0.45 percent on the rig (0.09 ms of 19.99) | held |
+| PR1 | 75 | the rig's mean per painted frame at rest was 19.99 ms, registered at least 20 ms: MISSED BY 0.01 ms. QC4's own share in the same run was 7.95 percent (20 frames, 398.9 ms in 5.02 s) | MISSED |
+| PR2 | 60 | against the first sandbox read the rig's mean per frame is 13.23 ms higher (19.99 against 6.76). By the three named parts: the steady painter 10.00 ms (15.20 against 5.20), the cold excess 3.14 ms (4.70 against 1.56), the canvas write 0.10 ms. The painter is 75.6 percent of the difference, registered 50 or more | held |
+| PR3 | 40 | the canvas write's share of the mean per frame is 0.45 percent on the rig and 0.89 percent here, 0.51 times, registered 2 or more | MISSED |
+| PH1 | 92 | the page and the six modules it imports are byte-identical to the commit before the round, on this sandbox and on the rig (the same row in the same gate); no bound was moved | held |
+| PH2 | 80 | 17.4 s on the first read here, 25.1 s on the rig (71.4 s as a job) | held |
+| PH3 | 55 | SIXTEEN RUNS, NONE 0 RED, but not every one went red BY NAME on its first pass: G12 (the page never paints) was red only through the gate's catch-all handler, a thrown 30 s timeout. A named row was added and G12 re-run (2 red). Fifteen of sixteen by name first | NOT HELD as registered |
+| PH4 | 60 | afterVerdict at 12 of 122 gates read was cut short (the process was gone when I came back; I do not know why), so it was run again whole: 122 gates, 11 RED. Each of the 11 reads the same red rows on the tree as it was BEFORE the probe's first commit (a throw-away checkout of the commit before it: frontDoor, budgetExile, gateReport, importHealth, inputSets, orphanScan, orreryEjecta, orreryFleet, pageSections, recordDrift, timingKind; inputSets moved 792 to 794 skippable of 1,024 needed, the same red, the gate's count one gate better). None is caused by the probe | held |
+
+**10 held of 14 (PH4 with the caveat in its row), 4 not held (PB1, PR1, PR3, PH3).** Expected before the reads: 9.82 of 14. So the forecast total was about right and the misses were where I said I was least sure (PR3, PB1, PH3) plus PR1, which was missed by a hundredth of a millisecond: forecasting a threshold of 20 ms from a reading of 28 ms in one earlier job was optimistic.
+
+**Added after the register, said here and in the gate's header.** (1) A spun-gap run, X1: the same 19 paints 250 ms apart with the gap filled by a busy loop instead of slept, no forecast, not scored. (2) Rows: the real page's resting cadence, the identity of the three parts, the bare page's cadence, the named readiness row, and PR1 and PH2 choosing their limit by platform. (3) Idle-penalty lines (printed ratios). No registered threshold moved.
+
+**Mistakes of mine in this round.** The gate's own import-check row read the imports inside the bare page's template string (first fix) and then matched its own regex text (second fix). G12 was found only by the sabotage run (above). The first afterVerdict run was cut short and I did not notice until I came back: it had read 12 of 122 gates.
+
+### What the probe says, and where it stops
+
+1. **It is not the canvas.** The write (the ImageData and the putImageData) is 0.05 to 0.1 ms a frame, under 1 percent of a frame, on both machines (PC1). Anything done about the canvas write cannot matter here.
+2. **The painter is the cost, and on the rig it costs about three times what it does here at the page's rhythm.** The rig's page mean is 19.99 ms against 6.76 here (2.96 times); the node painter is 1.12 times (3.42 against 3.04 ms), and the hot loop in the page 1.7 times (4.60 against 2.70 ms). The machines are not three times apart in raw speed; the page's resting rhythm costs three times more there.
+3. **It is not the thread sleeping between frames, on the rig.** With the gap SPUN instead of slept the rig's steady painter is 9.0 ms against 9.2 ms slept (1.96 against 2.00 times the hot loop's median). On this sandbox the spun gap did bring the cost down (1.03 times the hot loop against 1.5 times slept, on a later run), so a sleeping core explains the sandbox's own gap and does not explain the rig's.
+4. **Warm-up is part of it, and not all.** The bare page needs far fewer ms once it has painted 200 times (35.8 ms mean at the cadence, then 8.0 after the hot loop on the rig, PB3), and its first paint on the rig took 111 ms. In the real page on the rig the 12 frames of the first 3.3 s average 24.5 ms and the next four 11.1 ms, then the last four 15.5 ms, so the cost is not a clean fall to a steady value (frames 17 to 20 are higher again). The lowest stretch, about 10 ms, is still more than twice the hot loop's median.
+5. **QC4 on the rig is near its bound and moves.** QC4's two rig readings so far are 10.58 percent (Round R's job) and 7.95 percent (this job's own window): one over the 10 percent bound, one under, on the same machine. The per-frame time inside one 5 s window ranged from 10.0 to 36.5 ms. A bound at 10 percent sits inside this machine's own run-to-run range.
+
+**What this probe cannot say.** (a) Why the painter is slower at the rhythm on the rig: JIT tiering at the Chromium 161 build, the build difference itself, power or scheduler state, and memory allocation are all open; the spun-gap result rules out only the sleeping core. (b) What the cost is after the first 5 s: the gate's window is QC4's, 5 s after load, which is the part that costs most; the real avatar runs for minutes and the probe has not looked at the 30 s mark. (c) Whether any one reading on the rig repeats: this is one job. (d) PR2 is scored by the three parts as the gate defines them; "steady" is the median of the last ten frames, and on the rig those ten frames ran from 10.0 to 22.5 ms, so the label is looser there than on the sandbox.
+
+**Not changed:** the page, the six modules, the 10 percent bound, QC4. The reds in the tree that are not this round's are listed in PH4 and left as they were.
+
+### What I want Keith's words on
+
+1. QC4: extend the probe to read the page at the 30 s mark as well as the first 5 s (a second rig job), or raise QC4's bound for the rig (its two readings straddle 10 percent), or have the page paint less at rest. Section 6 point 5 is the reason the first option is the careful one: if the cost falls after the first seconds, QC4 is measuring warm-up and not idle cost.
+2. The still-open words from Round R: RB7 (tick "circuit glow" on the standalone page); QB4 keep timing or make work counts the gate (this probe's spread is another reading for it); whether to record the placement adapter in orphanScan's baseline or wait for the fly world.
