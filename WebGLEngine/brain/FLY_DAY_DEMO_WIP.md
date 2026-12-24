@@ -4157,6 +4157,49 @@ Stage 10 is closed, and no stage 11 is registered. A plume model (odour) and hea
 
 **As 19.5 says, the stage stops here, before any run.** Going on needs an amendment, registered before any value is read. For example: accept `/dataset2` at (3600, 406, 216), read the value at row y, column x, frame t from h5py's [t − 1, y − 1, x − 1], and have the converter write the code's order. AXES, as registered, would then test the rows' direction. Whether to amend is Keith's call.
 
+### 19.8 AMENDMENT: the deposit's file, read in its own layout (2026-12-24, written after 19.7's stop and before any code for it; no value of the file has been read; Keith: "Amend and run 11a")
+
+**Seen before this amendment (said first):** what 19.7 says of the file, and nothing more:
+- its name, its size, its sha256 and its README;
+- the converter's lines: its one dataset, `/dataset2`, h5py's shape (3600, 406, 216), float64.
+
+No value of the file has been read or printed. No trial of the model has been run on it.
+
+**What changes:**
+- **The file** is the one that came on 2026-12-23: `10302017_10cms_bounded_2.h5`, 2,525,646,200 bytes, sha256 `a45d85c0f43f1d7f4a75e27b873b2d3b0438044b6f31d68724e94009db19cea7`. The registered run refuses any other.
+- **The dataset** is `/dataset2`, which h5py shows as (3600, 406, 216), in place of `/dataset_1` at (3600, 216, 406).
+- **The value at row y, column x, frame t** (1-based) is h5py's [t − 1, y − 1, x − 1], in place of 19.2's [t − 1, x − 1, y − 1].
+  - The README supports this (an inference). It gives the field as 216 × 406 pixels, x by y, and MATLAB would show this dataset as [216 406 3600], x then y. It puts the source at pixel (109, 1), so y = 1 is the source's row, as row 1 is the code's.
+- **The converter** writes the values in the code's order, with each frame's rows and columns swapped, as it would have written the code's file. The port, the trials and the reader then take the same array as before. The converter still accepts the code's file, for the gate's tests; the registered run does not.
+- **19.2's test of the extents** becomes: `/dataset2` at (3600, 406, 216). No infinite value, and float32 or float64, as before.
+
+**What does not change:**
+- **19.2 and 19.3:** the model, its values and quirks, the draws, the seeds, the trials, the conditions, the classes, the rows, their bounds, the verdict and what is reported. The values are used as stored, as 19.2 says.
+- **19.4's forecasts.** They stand and are scored as written (the precedent of 11.7 and 21.9). Two things are known now that they did not name, or named as a risk:
+  - **AXES's 92%** named one risk, that the file is laid out otherwise. It is, and the stage stopped on it. AXES now tests the amended reading: whether row 1 is at the source.
+  - **PORT's 65%** did not name this risk: the deposit's values may be in other units than the code's file's. Its README gives none. The model compares the odour with a fixed constant (its β, 0.01), so its answers depend on the scale.
+
+**What AXES cannot tell:**
+- **A left-right mirror.** AXES's boxes lie on the midline, which a mirror moves by one column.
+  - The README puts the source at column 109, and 19.1 at column 108, from the code. Those are the same column if one of the two axes runs the other way (217 − 109 = 108). So the code's file may be this one mirrored. This is an inference, and nothing here can tell it from a pixel's difference in how the two number their columns.
+  - A mirror would change single trials. It should not change the rates much (an inference): the starts are uniform over ±8 cm, the headings are uniform, and the turns' signs are random.
+- **The units.** AXES compares the plume with itself, so any scale passes it.
+
+**What a miss would also say now:**
+- **AXES:** the rows run the other way, or the file is not laid out as its README says. Nothing would be weighed.
+- **PORT, with AXES holding:** 19.3's reasons, or the units. AXES's three time-means are reported, and their size would show a scale unlike a concentration from 0 to 1. That the code's file is such a concentration is my assumption: 19.1 saw no plume data.
+
+**The build (after this commit):**
+- `tools/plumeToRaw.py`: the two layouts, the swap, and the stored shape in the header;
+- `brain/flyPlume.mjs`: the deposit's file beside the code's;
+- `tools/flyPlumeRun.mjs`: the registered run refuses any plume that is not the deposit's file, read this way;
+- `tools/flyDayStage11aAgg.mjs`: the plume line's words;
+- `tools/ship/flyPlume-selfcheck.mjs`: the new layout's order, header and refusals, on made-up files; and this section's words;
+- `tools/flyPlumeSweep.mjs`: mutants for the lines that change. Then every mutant is run again.
+- **Then,** as 19.5 says: the conversion and the registered run, committed unread, and the one read (19.10). 19.9 says the build, and what was seen before the run.
+
+**NOT CHECKED (planned):** the units; the mirror; whether the deposit's run is the one the code read (19.7); and all of 19.6.
+
 ## 21. STAGE 12a REGISTRATION: the ear's wiring in the male CNS, against a female brain's (2026-12-23, written before any stage-12 code exists and before the weights it tests are fetched; Keith: "start hearing in 1 hour")
 
 **Stage 12 is defined here, and this reading is mine.** As with stages 7 to 11, Keith can redirect it.
