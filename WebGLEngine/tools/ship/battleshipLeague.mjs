@@ -11,10 +11,11 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { aimAhead } from "../../brain/fighterAimAhead.mjs";
+import { TRIM, trimAim } from "../../brain/fighterTrimAim.mjs";   // the trim was written here and moved there on 2026-12-24, when the page took it
 import * as BS from "../../brain/battleshipFight.mjs";
 import * as SA from "../../brain/spaceArena.mjs";
 import * as P6 from "../../brain/pilot6dofPolicy.mjs";
-import { rotateByQuat, setOrientationDefault } from "../../physics/mechanics/rigidBody6dof.mjs";
+import { setOrientationDefault } from "../../physics/mechanics/rigidBody6dof.mjs";
 import { PILOT_FILES } from "./battleshipGuns.mjs";
 import { rowOf } from "./battleshipMiddle.mjs";
 import { parseOrExit } from "./cliArgs.mjs";
@@ -23,14 +24,6 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), BRAIN = path.join(HER
 export const OUT = path.join(BRAIN, "rig-results", "battleship-league.json");
 export const SEEDS = Object.freeze(Array.from({ length: 128 }, (_, i) => 14501 + i)), SHARES = 4, SECONDS = 120;
 
-/** The angle E, rad, about the fighter's own axes. */
-export const TRIM = Object.freeze([0, -0.03, -0.055]);
-/** The pilot `fly` with its aim trimmed by `trim` while it strafes; at any other time that pilot to the bit. */
-export const trimAim = (fly, trim = TRIM) => (body, target, opts = {}) => {
-    const today = fly(body, target, opts); if (!(opts.standoff > SA.STRAFE_RANGE)) return today;
-    const r = target.pos.map((v, k) => v - body.pos[k]), e = rotateByQuat(body.q, trim), moved = [e[1] * r[2] - e[2] * r[1], e[2] * r[0] - e[0] * r[2], e[0] * r[1] - e[1] * r[0]];
-    return { ...fly(body, { ...target, pos: target.pos.map((v, k) => v + moved[k]) }, opts), firing: today.firing };
-};
 const pilotOf = (id) => P6.pilotFor(Float32Array.from(JSON.parse(fs.readFileSync(path.join(BRAIN, PILOT_FILES[id]), "utf8")).weights)), LEAGUE = pilotOf("league"), SHIPPED = pilotOf("shipped"), AUTOPILOT = aimAhead(), times = (k) => TRIM.map((v) => v * k);
 /** Each setup's attackers: how many, and the pilots dealt to them in turn. */
 export const FLOWN = Object.freeze({ league7: [7, [LEAGUE]], trim7: [7, [trimAim(LEAGUE)]], less7: [7, [trimAim(LEAGUE, times(0.8))]], more7: [7, [trimAim(LEAGUE, times(1.2))]], trim8: [8, [trimAim(LEAGUE)]], mix: [8, [AUTOPILOT, SHIPPED, LEAGUE]], mixtrim: [8, [AUTOPILOT, SHIPPED, trimAim(LEAGUE)]] });

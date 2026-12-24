@@ -142,3 +142,16 @@ In the mixes a fighter fired, by its pilot: the autopilot's 10.3 and 9.8, the sh
 - **Once trimmed the league pilot fires the most in the mix:** 11.8 rounds a fighter, where the autopilot and the shipped pilot beside it fire 9.8 and 9.4. Hits were not recorded.
 
 **The expectations were right on four of five.** Reading 4 failed at 80.
+
+## KEITH'S CALL 2026-12-24: "Put it on the page"
+
+**On `space-battleship.html` the league-trained pilot flies with the trim,** alone and in the mix. The rule is `brain/fighterTrimAim.mjs`, which this round's tool now flies too, so the page and the round cannot drift apart.
+- **Picking that pilot sets seven fighters,** and leaving it puts back the number that was there. A number picked by hand while it flies stays.
+- **Only where the round flew it:** nothing is set while a trained or an imported hand works any of the guns, or under the navigation layer, which sets the pilot aside. The two networks on hand weights are the rule written out, and count as the rule. The trim itself is that pilot's always, whoever works the guns.
+- **A link that names the pilot and no number** (`?f=league`) opens with seven too. One that names a number gets it.
+- **The mix keeps its eight fighters.** Two of them are this pilot's.
+- **Nobody else is trimmed:** not the shipped pilot, whose nose is on the ship, nor an imported one, which flies as it comes.
+- **The brain window** shows a trimmed fighter's network what it is shown: the point a little to one side of the ship for its turning, and its trigger's word on the ship as it is.
+- **The list and the hover notes** say that its aim is trimmed, that picking it sets seven, and that `regular` gunners are the fair fight for it and for the mix. They had said that those two hardly ever destroy the ship.
+- **The page opens as it did,** on the autopilot, eight fighters and `regular` gunners.
+- **Nothing else flies it:** the 6DOF page's own league-trained pilot, fighter against fighter, flies as it did.

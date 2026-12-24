@@ -10,7 +10,7 @@
      the ship's brain window has the network's features, hidden layer and outputs after the seats'. A GUN SEAT'S GUNNER IS THE HAND GUNNER'S RULE OR A NETWORK AS ITS HAND behind the same sight (the fruit fly's escape circuit or the GPU Brain's plain network: brain/seatGunnerPolicy.mjs and seatGunnerMlp.mjs): the hand control puts one in every seat, the turrets' and the point defence's controls
      put another in those groups and the seats field in single seats (battleshipFight.build's seatNetworks, the seat's own beating its group's beating the hand), and a seat that has a network shows its twelve features, its hidden layer and its three outputs in the ship's brain window and says which hand it has in its own.
 
-     THE GUNNERS' SKILL IS A SETTING I CHOSE (perfect, ace, regular, middle, green -- brain/battleshipFight.mjs says what each is), not a measurement of any gunner. THE FIGHTERS' PILOTS are the 6DOF page's roster (the PD autopilot, here with its nose 0.6 s ahead of the ship while it strafes, docs/BATTLESHIP-AIM.md; the PD written into the network's weights; the pilot it ships; the league-trained one; or a mix of three in turn). Its close-quarters pilot is listed and OFF: here it spins its fighters out of control (docs/BATTLESHIP-GUNS.md).
+     THE GUNNERS' SKILL IS A SETTING I CHOSE (perfect, ace, regular, middle, green -- brain/battleshipFight.mjs says what each is), not a measurement of any gunner. THE FIGHTERS' PILOTS are the 6DOF page's roster (the PD autopilot, here with its nose 0.6 s ahead of the ship while it strafes, docs/BATTLESHIP-AIM.md; the PD written into the network's weights; the pilot it ships; the league-trained one, its aim trimmed onto the ship, docs/BATTLESHIP-LEAGUE.md; or a mix of three in turn). Its close-quarters pilot is listed and OFF: here it spins its fighters out of control (docs/BATTLESHIP-GUNS.md).
      NOTHING WAS TRAINED FOR A CAPITAL SHIP: the fighters fly a hand doctrine (approach a point to one side of the ship, strafe past) and the learned pilots answer the same call. EVERY NUMBER OF THE SHIP IS INVENTED and the wave-motion cannon is a fiction (capitalShip.mjs says so in full).
 
      WHAT IS NOT HERE: a formation of more than two ships, a TRAINED pilot for the ship's helm (a second ship KEEPS A STATION on the first with the formation box, and the two ships' hulls collide with the ships-collide box; without them each faces its own enemy and the pair pass through each other), and a ship drawn like the real one -- it is a hull, a tower, turrets and pods
@@ -56,14 +56,14 @@
   <label title="fighters of the ship's own side (blue), 100-160 units out toward the attackers, flown by the PD autopilot at the nearest enemy fighter">escorts <input id="nesc" type="number" min="0" max="12" value="0"></label>
   <label title="the second ship KEEPS A STATION on the first (brain/spaceArena.mjs behaviour 'station'): it holds the 140 units abeam it started at, thrusting along its nose and tilting it a little, instead of turning to its own enemy -- it needs two ships, and it costs gunnery (the second ship's turrets point where the first's do)"><input id="formation" type="checkbox"> formation</label>
   <label title="the two ships' hull boxes collide (25 hit points to each at a contact -- the fighters' cap, said plainly); without this they pass through each other"><input id="collide" type="checkbox"> ships collide</label>
-  <label title="how good the gunners are. Middle is a fifth of the way from regular to green, the fair fight for the shipped pilot, so picking that pilot sets it while the hand gunner's rule works the guns; the gunners can still be changed after, and leaving that pilot puts back the ones that were there. Regular is the fair fight for the autopilot, which the page opens with; it beats middle and green ones nearly every time. The league-trained pilot and the mix hardly ever destroy the ship whatever the gunners' skill (docs/BATTLESHIP-MIDDLE.md, docs/BATTLESHIP-AIM.md)">gunners <select id="gunners"><option value="perfect">perfect</option><option value="ace">ace</option><option value="regular" selected>regular</option><option value="middle">middle</option><option value="green">green</option></select></label>
+  <label title="how good the gunners are. Middle is a fifth of the way from regular to green, the fair fight for the shipped pilot, so picking that pilot sets it while the hand gunner's rule works the guns; the gunners can still be changed after, and leaving that pilot puts back the ones that were there. Regular is the fair fight for the autopilot, which the page opens with; it beats middle and green ones nearly every time. It is the mix's fair fight too, and that of seven fighters flown by the league-trained pilot (docs/BATTLESHIP-MIDDLE.md, docs/BATTLESHIP-AIM.md, docs/BATTLESHIP-LEAGUE.md)">gunners <select id="gunners"><option value="perfect">perfect</option><option value="ace">ace</option><option value="regular" selected>regular</option><option value="middle">middle</option><option value="green">green</option></select></label>
   <label title="who works each gun seat's HAND (the aim error and the trigger) behind that gunner's sight: the hand gunner's rule, or a network in every seat -- the fruit fly's escape circuit or the GPU Brain's plain network, on weights that ARE the rule (hand weights) or trained"> hand <select id="hand" style="max-width:230px"></select></label>
   <label title="a different hand in the THREE MAIN TURRETS than the one on the left ("as the hand on the left" keeps it) -- the rule, or a network, in those seats alone">turrets <select id="handMain" style="max-width:190px"></select></label>
   <label title="a different hand in the TEN POINT-DEFENCE MOUNTS than the one on the left ("as the hand on the left" keeps it)">point defence <select id="handPd" style="max-width:190px"></select></label>
   <label title="a hand for single seats, which wins over the two above: seat id, a colon and a hand id, separated by spaces -- e.g. main-a:fly pd-p1:rule pd-d2:mlphand. Seats: main-a main-b main-c pd-p1 pd-p2 pd-p3 pd-s1 pd-s2 pd-s3 pd-v1 pd-v2 pd-d1 pd-d2. Hands: rule flyhand mlphand fly mlp (the last two when their files are shipped)">seats <input id="handSeats" type="text" size="26" spellcheck="false" placeholder="main-a:fly pd-p1:rule"></label><span id="handNote" class="bad" style="font-size:11px"></span>
   <label title="who works each capital ship's HELM (the torque that turns the hull and the throttle): the rule (face the nearest enemy at the hull's torque limit, cruise), or a network that CORRECTS the rule -- a fruit fly's escape circuit, on weights that ARE the rule (they correct nothing). NO HELM NETWORK WAS TRAINED FOR THIS FIGHT (one was, for a ship against a ship: space-duel.html; its file can be put in with Import a brain, and it was not trained for fighters)">helm <select id="helm" style="max-width:230px"></select></label>
   <button id="importBtn" title="load a peer's brain file (swek-brain-v1 JSON): a fighters' pilot, a gun seat's hand (the fruit fly's or the GPU brain's) or a ship's helm. It is added to that control's list ('6DOF pilot, imported' and the like) and NOT chosen for you; a file that is refused is said, and what the page held before is kept">Import a brain&hellip;</button><input id="importFile" type="file" accept="application/json,.json" style="display:none"><button id="clearImported" disabled title="forget every imported brain (a fight that asked for one then has the rule, or the PD autopilot)">Clear imported</button><span id="importNote" style="font-size:11px"></span>
-  <label title="who flies the fighters. The autopilot, which aims ahead of the ship as it passes, has a fair fight with regular gunners (docs/BATTLESHIP-AIM.md). Picking the shipped pilot sets middle ones, the fair fight for it (docs/BATTLESHIP-MIDDLE.md). The league-trained one and the mix hardly ever destroy the ship">fighters fly <select id="pilotF" style="max-width:210px"></select></label>
+  <label title="who flies the fighters. The autopilot, which aims ahead of the ship as it passes, has a fair fight with regular gunners (docs/BATTLESHIP-AIM.md). Picking the shipped pilot sets middle ones, the fair fight for it (docs/BATTLESHIP-MIDDLE.md). Picking the league-trained one, its aim trimmed onto the ship, sets seven fighters, its fair fight with regular gunners; the number can still be changed after, and leaving that pilot puts back the one that was there. The mix has a fair fight with eight (docs/BATTLESHIP-LEAGUE.md)">fighters fly <select id="pilotF" style="max-width:210px"></select></label>
   <label title="face: the hull turns toward the nearest enemy at its own limit; hold: it keeps its heading">ship <select id="behaviour"><option value="face" selected>faces the enemy</option><option value="hold">holds its heading</option></select></label>
   <label title="a fraction of the ship's thrust to cruise at, 0-1">cruise <input id="cruise" type="number" min="0" max="1" step="0.1" value="0.3"></label>
   <label title="rounds hit every craft but their owner: a team-mate in the line, and the ship's own hull (off: they hit the other side only, as the 6DOF page's do)"><input id="ff" type="checkbox"> friendly fire</label>
@@ -100,6 +100,7 @@ import * as GS from "/physics/mechanics/gunSeats.mjs";
 import * as CS from "/physics/mechanics/capitalShip.mjs";
 import * as AP from "/brain/autopilot6dof.mjs";
 import * as AA from "/brain/fighterAimAhead.mjs";   // 2026-12-24 (Keith: "Put it on the page", docs/BATTLESHIP-AIM.md)
+import * as TA from "/brain/fighterTrimAim.mjs";   // 2026-12-24 (Keith: "Put it on the page", docs/BATTLESHIP-LEAGUE.md)
 import * as P6 from "/brain/pilot6dofPolicy.mjs";
 import * as SA from "/brain/spaceArena.mjs";
 import * as BS from "/brain/battleshipFight.mjs";
@@ -116,7 +117,7 @@ import { bakeStarCubemap } from "/render/proceduralStar.js";
 import { layUnderBar } from "/render/underBar.mjs";
 
 const R2D = 180 / Math.PI, FIGHTER_COLORS = [0xff9a4f, 0xf6a623, 0xe8734a, 0xd4a017, 0xff8c42, 0xc97b2a], ESCORT_COLORS = [0x4fa8ff, 0x6fc2ff, 0x3f8fe0, 0x8ad0ff, 0x5a9cf0, 0x2f7fd0], SHIP_COLOR = 0x6f8fa0;
-const MAX_FIGHTERS = 12;
+const MAX_FIGHTERS = 12, LEAGUE_PILOT = "league", LEAGUE_FIGHTERS = 7;   // 2026-12-24 (docs/BATTLESHIP-LEAGUE.md): eight of the league-trained pilot's win 466 of 512, seven 304
 
 // ---- the pilots: a choice resolves to { id, label, list: [{ id, fn, weights, label }] } -- the list is dealt to the fighters in turn (a "mix" has several) ---------------------------------------------------------------------
 const DESC = PB.describePolicy("pilot6dofPolicy", P6);
@@ -124,7 +125,7 @@ const CHOICES = [
   { id: "pd", label: "PD autopilot (the 6DOF page's, aiming ahead)", policy: false },
   { id: "hand", label: "network, hand weights (the PD written into the net, not aiming ahead)", hand: () => P6.handWeights() },
   { id: "shipped", label: "6DOF pilot, shipped", file: "/brain/pilot6dofWeightsDefault-d18.json" },
-  { id: "league", label: "6DOF pilot, league-trained", file: "/brain/pilot6dofWeightsLeague-d18.json" },
+  { id: "league", label: "6DOF pilot, league-trained, its aim trimmed", file: "/brain/pilot6dofWeightsLeague-d18.json", trim: true },   // 2026-12-24 (docs/BATTLESHIP-LEAGUE.md): its nose settled 0.06 rad off the ship while it strafed, so its fighters hardly fired; trimmed, seven of them win 304 of 512 fights against regular gunners and the ship 207, and the mix 236 to 274. The trim is this file's: an imported pilot flies as it comes
   { id: "close", label: "6DOF pilot, close-quarters", file: "/brain/pilot6dofWeightsClose-d18.json", off: "spins its fighters out of control" },   // 2026-12-24 (Keith: "Make all three", docs/BATTLESHIP-GUNS.md): 4096 of 4096 of its fighters left the simulation and 239 of its 256 fights against regular gunners had no winner, so it is not offered here, nor in the mix; a link that asks for it gets the autopilot, with the reason
   { id: "imported", label: "6DOF pilot, imported", file: "(a file you chose)" },
   { id: "mix", label: "a mix: PD, shipped, league in turn", mix: ["pd", "shipped", "league"] },
@@ -147,7 +148,7 @@ function single(c) {
   const w = c.hand ? c.hand() : loaded.get(c.id) && loaded.get(c.id).weights;
   if (!w) return PD(`PD autopilot (${c.label}: ${errors.get(c.id) || "not loaded"})`);
   const meta = loaded.get(c.id) && loaded.get(c.id).meta;
-  return { id: c.id, fn: P6.pilotFor(w), weights: w, label: c.label + (c.file ? ` ${weightsHash(w)}` : "") + (meta && meta.score != null ? ` (held-out ${meta.score})` : "") };
+  return { id: c.id, fn: c.trim ? TA.trimAim(P6.pilotFor(w)) : P6.pilotFor(w), weights: w, trim: !!c.trim, label: c.label + (c.file ? ` ${weightsHash(w)}` : "") + (meta && meta.score != null ? ` (held-out ${meta.score})` : "") };
 }
 function resolvePilot(id) {
   const c = CHOICES.find((x) => x.id === id) || CHOICES[0];
@@ -396,6 +397,7 @@ const clearFight = () => {
 };
 const ROCK_MAT = new THREE.MeshStandardMaterial({ color: 0x6b6258, roughness: 0.95, metalness: 0.05, flatShading: true });
 const makeRocks = (rocks) => rocks.map((q) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(q.radius, 1), ROCK_MAT); m.position.set(...q.pos); scene.add(m); return m; });
+let numberBefore = null;   // the number of fighters to put back when the league-trained pilot leaves, while the seven the page set for it stand
 let gunsBefore = null;   // the gunners to put back when the shipped pilot leaves, while the middle ones the page set for it stand
 function newFight({ navsig = el("navsig").checked, navcap = el("navcap").checked, nav = el("rocknav").checked, rocks = el("rocks").checked, kind = el("kind").value, seed = Number(el("seed").value) || 1, fighters = Number(el("nfight").value) || 8, gunners = el("gunners").value, f = el("pilotF").value, behaviour = el("behaviour").value, cruise = el("cruise").value === "" ? 0.3 : Number(el("cruise").value), friendlyFire = el("ff").checked, holdFire = el("hold").checked, wrecks = el("wrecks").checked, impact = el("impact").checked ? SA.ROUND_MASS : 0, crew = el("crew").checked, hand = el("hand").value, handMain = el("handMain").value, handPd = el("handPd").value, handSeats = el("handSeats").value, helm = el("helm").value, ships = Number(el("nships").value) || 1, escorts = Number(el("nesc").value) || 0, formation = el("formation").checked, shipCollisions = el("collide").checked } = {}) {
   clearFight();
@@ -419,6 +421,7 @@ function newFight({ navsig = el("navsig").checked, navcap = el("navcap").checked
   el("kind").value = kind; el("seed").value = String(fight.scenario.seed); el("nfight").value = String(fighters); el("gunners").value = typeof gunners === "string" ? gunners : "regular"; el("pilotF").value = pilots.id; el("hand").value = handNow.id; el("handMain").value = handMain && [...el("handMain").options].some((o) => o.value === handMain && !o.disabled) ? handMain : ""; el("handPd").value = handPd && [...el("handPd").options].some((o) => o.value === handPd && !o.disabled) ? handPd : ""; el("handSeats").value = handSeats; el("helm").value = helmNow.id; el("handNote").textContent = handsNow.problems.length ? " " + handsNow.problems.join("; ") : ""; el("behaviour").value = behaviour; el("cruise").value = String(cruise); el("ff").checked = !!friendlyFire; el("hold").checked = !!holdFire; el("wrecks").checked = !!wrecks; el("impact").checked = arena.impact > 0; el("crew").checked = !!crew; el("nships").value = String(ships); el("nesc").value = String(escorts); el("formation").checked = !!formation; el("collide").checked = !!shipCollisions;
   buildWindows(); camPos.set(...arena.crafts[0].body.pos).add(new THREE.Vector3(-120, -160, 70)); camLook.set(...arena.crafts[0].body.pos);
   if (pilots.id !== MIDDLE_PILOT || el("gunners").value !== "middle") gunsBefore = null;   // gunners picked by hand are nobody's to put back
+  if (pilots.id !== LEAGUE_PILOT || fighters !== LEAGUE_FIGHTERS) numberBefore = null;   // nor is a number
   renderNote(); renderFrame(0, true);
 }
 function tickOnce() {
@@ -485,9 +488,9 @@ const clamp1 = (v) => (v < -1 ? -1 : v > 1 ? 1 : v);
 function fighterRows(c, p) {
   const foe = SA.nearestFoe(arena, c);
   if (!foe) return [{ who: "pilot", layer: "features", names: P6.FEATURE_NAMES, values: P6.FEATURE_NAMES.map(() => 0) }, { who: "pilot", layer: "outputs", names: P6.OUTPUT_NAMES, values: P6.OUTPUT_NAMES.map(() => 0) }];
-  const aim = SA.fighterAim(arena, c, foe), own = !p.weights && !navOn && p.fn, x = P6.features(c.body, own ? AA.aheadOf(c.body, aim.target, aim.opts) : aim.target, aim.opts);   // the page's autopilot is shown the point it steers its nose for
+  const aim = SA.fighterAim(arena, c, foe), own = !p.weights && !navOn && p.fn, trim = p.trim && !navOn, x = P6.features(c.body, own ? AA.aheadOf(c.body, aim.target, aim.opts) : trim ? TA.trimmedPoint(c.body, aim.target, aim.opts) : aim.target, aim.opts);   // the page's autopilot is shown the point it steers its nose for, and so is the league-trained pilot
   let act;
-  if (p.weights) act = V.pilotActivations(P6, p.weights, x);
+  if (p.weights) { act = V.pilotActivations(P6, p.weights, x); if (trim) act.output[4] = V.pilotActivations(P6, p.weights, P6.features(c.body, aim.target, aim.opts)).output[4]; }   // whether a trimmed one fires is its word on the ship as it is
   else { const d = (own || AP.decide)(c.body, aim.target, aim.opts); act = { input: Float32Array.from(x), output: Float32Array.of(clamp1(d.torqueBody[0] / (c.body.I[0] * P6.TORQUE_GAIN)), clamp1(d.torqueBody[1] / (c.body.I[1] * P6.TORQUE_GAIN)), clamp1(d.torqueBody[2] / (c.body.I[2] * P6.TORQUE_GAIN)), d.thrust > 0 ? 1 : -1, d.firing ? 1 : -1) }; }
   return V.pilotRows({ who: "pilot", act, featureNames: P6.FEATURE_NAMES, outputNames: P6.OUTPUT_NAMES });
 }
@@ -688,10 +691,14 @@ for (const id of ["kind", "hand", "handMain", "handPd", "handSeats", "gunners", 
 // sets them, and leaving it puts back the gunners that were there; gunners picked after are nobody's to put back. Flown with the rule at the guns, so not where a trained or an imported hand works any of them, nor under the navigation layer, which
 // sets the pilot aside. The page opens as it did, on the autopilot and regular gunners, which since the autopilot aims ahead (above) is a fair fight too.
 const MIDDLE_PILOT = "shipped", RULE_HANDS = new Set(["", "rule", "flyhand", "mlphand"]), ruleOnly = (...hands) => hands.every((h) => RULE_HANDS.has(h));   // the two hand-weight networks are the rule written out; "" is a group with no hand of its own
+// The league-trained pilot's number goes with it in the same way: picking it sets seven fighters, where eight are too many, and leaving it puts back the number that was there. The mix, which carries two of that pilot's, keeps its eight.
+const ruleGuns = () => !navOn && !el("handSeats").value.trim() && ruleOnly(el("hand").value, el("handMain").value, el("handPd").value);
 el("pilotF").onchange = () => {
-  const id = el("pilotF").value, now = el("gunners").value;
-  if (id === MIDDLE_PILOT) { if (pilots.id !== MIDDLE_PILOT && now !== "middle" && !navOn && !el("handSeats").value.trim() && ruleOnly(el("hand").value, el("handMain").value, el("handPd").value)) { gunsBefore = now; el("gunners").value = "middle"; } }
+  const id = el("pilotF").value, now = el("gunners").value, many = el("nfight").value;
+  if (id === MIDDLE_PILOT) { if (pilots.id !== MIDDLE_PILOT && now !== "middle" && ruleGuns()) { gunsBefore = now; el("gunners").value = "middle"; } }
   else if (gunsBefore) { el("gunners").value = gunsBefore; gunsBefore = null; }
+  if (id === LEAGUE_PILOT) { if (pilots.id !== LEAGUE_PILOT && Number(many) !== LEAGUE_FIGHTERS && ruleGuns()) { numberBefore = many; el("nfight").value = String(LEAGUE_FIGHTERS); } }
+  else if (numberBefore) { el("nfight").value = numberBefore; numberBefore = null; }
   newFight();
 };
 el("pauseBtn").onclick = () => { paused = !paused; el("pauseBtn").textContent = paused ? "▶ Play" : "❚❚ Pause"; };
@@ -739,9 +746,10 @@ const ready = Promise.allSettled([...CHOICES.filter((c) => c.file && c.file[0] =
   fillRosters();
   const pick = (k, dflt) => { const v = params.get(k); return CHOICES.some((c) => c.id === v && (available(c) || c.off)) ? v : dflt; }, pickHand = (v) => (HANDS.some((h) => h.id === v && handAvailable(h)) ? v : "rule"), pickGroupHand = (v) => (HANDS.some((h) => h.id === v && handAvailable(h)) ? v : "");
   const linkSeats = params.get("seats") || "", linkNav = params.get("nav") === "1" && params.get("rocks") === "1", f = pick("f", "pd"), named = BS.GUNNERS[params.get("gunners")] ? params.get("gunners") : null;
-  const pair = !named && f === MIDDLE_PILOT && !linkNav && !linkSeats.trim() && ruleOnly(pickHand(params.get("hand")), pickGroupHand(params.get("main")), pickGroupHand(params.get("pd")));   // a link that names the shipped pilot and no gunners gets the ones the box would set
+  const linkRule = !linkNav && !linkSeats.trim() && ruleOnly(pickHand(params.get("hand")), pickGroupHand(params.get("main")), pickGroupHand(params.get("pd"))), pair = !named && f === MIDDLE_PILOT && linkRule, seven = !Number(params.get("fighters")) && f === LEAGUE_PILOT && linkRule;   // a link that names the shipped pilot and no gunners gets the ones the box would set, and one that names the league-trained pilot and no number its seven
   if (pair) gunsBefore = BS.DEFAULT_GUNNERS;
-  newFight({ navsig: params.get("navsig") === "1", navcap: params.get("navcap") === "1", nav: params.get("nav") === "1", rocks: params.get("rocks") === "1", kind: BS.KINDS.includes(params.get("kind")) ? params.get("kind") : "beam", seed: Number(params.get("seed")) || 1, fighters: Number(params.get("fighters")) || BS.FIGHTERS, gunners: named ?? (pair ? "middle" : BS.DEFAULT_GUNNERS),
+  if (seven) numberBefore = String(BS.FIGHTERS);
+  newFight({ navsig: params.get("navsig") === "1", navcap: params.get("navcap") === "1", nav: params.get("nav") === "1", rocks: params.get("rocks") === "1", kind: BS.KINDS.includes(params.get("kind")) ? params.get("kind") : "beam", seed: Number(params.get("seed")) || 1, fighters: Number(params.get("fighters")) || (seven ? LEAGUE_FIGHTERS : BS.FIGHTERS), gunners: named ?? (pair ? "middle" : BS.DEFAULT_GUNNERS),
     f, hand: pickHand(params.get("hand")), handMain: pickGroupHand(params.get("main")), handPd: pickGroupHand(params.get("pd")), handSeats: linkSeats, helm: HELMS.some((h) => h.id === params.get("helm")) ? params.get("helm") : "rule", ships: Number(params.get("ships")) === 2 ? 2 : 1, escorts: Number(params.get("escorts")) || 0, formation: params.get("formation") === "1", shipCollisions: params.get("collide") === "1", behaviour: params.get("behaviour") === "hold" ? "hold" : "face", friendlyFire: params.get("ff") === "1", holdFire: params.get("hold") !== "0", wrecks: params.get("wrecks") === "1", impact: params.get("impact") === "1" ? SA.ROUND_MASS : 0, crew: params.get("crew") === "1", cruise: params.get("cruise") === null || params.get("cruise") === "" || !Number.isFinite(Number(params.get("cruise"))) ? 0.3 : Number(params.get("cruise")) });
   requestAnimationFrame(frame);
 });

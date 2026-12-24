@@ -148,3 +148,4 @@ These numbers were seen before registering, and the setups below were chosen fro
 - **Both boxes say it:** that the shipped pilot is the one that can destroy the ship, and that the other pilots cannot whatever the gunners' skill.
 - **The ship-against-ship page** (`space-duel.html`) lists the same module's settings and keeps its four: this one was found against fighters.
 - **Later the same day the autopilot's fighters aim ahead on the page** (`docs/BATTLESHIP-AIM.md`), so the page's opening fight is no longer nearly always the ship's, and both boxes say so. Everything measured above is the autopilot as it was.
+- **And the league-trained pilot's aim is trimmed there** (`docs/BATTLESHIP-LEAGUE.md`), with seven fighters when it is picked, so it and the mix have a fair fight with `regular` gunners. That neither wins against any gunners, above, is the pilot as it was.
