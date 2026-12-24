@@ -1,0 +1,86 @@
+{
+ "gate": "tools/ship/vpxLoopZRun-selfcheck.mjs",
+ "at": "2026-12-24",
+ "tables": [
+  {
+   "title": "A: Round Z's loop against the stand-in (release mode; NOT VPX), one run each (chordW is Round W's loop)",
+   "columns": [
+    "run",
+    "ended",
+    "balls",
+    "UNASKED"
+   ],
+   "rows": [
+    [
+     "whole",
+     "balls",
+     3,
+     0
+    ],
+    [
+     "link20",
+     "hard stop",
+     0,
+     0
+    ],
+    [
+     "chordW",
+     "balls",
+     3,
+     "-"
+    ],
+    [
+     "chordZ",
+     "balls",
+     3,
+     0
+    ],
+    [
+     "sound",
+     "balls",
+     3,
+     0
+    ],
+    [
+     "stuck",
+     "the mended link loses a flipper",
+     0,
+     0
+    ],
+    [
+     "later",
+     "balls",
+     3,
+     2
+    ],
+    [
+     "kicker",
+     "balls",
+     3,
+     0
+    ],
+    [
+     "deadleft",
+     "balls",
+     3,
+     0
+    ],
+    [
+     "noflip",
+     "the flippers did not answer",
+     0,
+     0
+    ],
+    [
+     "nounpause",
+     "no unpause within 30 s",
+     0,
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

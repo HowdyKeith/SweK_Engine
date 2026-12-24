@@ -721,6 +721,8 @@ export const SECTIONS = [
               "voxel-home.html",
               // 2026-11-15 -- fly-escape.html: a fly runs home from what looms, in 3D and through its own eye (brain/flyEscapeShow.mjs)
               "fly-escape.html",
+              // 2026-12-24 -- fly-day.html: a day in the life of a fly, its eye on the card and its circuits from the connectome (brain/flyDay*.mjs)
+              "fly-day.html",
               // 2026-11-16 -- fly-ram.html: two 6-DOF craft joust, one with a collision reflex over its pilot (brain/flyRamShow.mjs)
               "fly-ram.html"] },
     // FSR, KEITH'S CALL: "Let's separate fsr into a link bucket." fsr.html and fsr-three.html sat in UNPLACED since

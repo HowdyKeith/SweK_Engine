@@ -67,6 +67,7 @@ import { fileURLToPath } from "node:url";
 import * as AV from "./afterVerdict.mjs";
 import { reach } from "./recordReach.mjs";
 import { enumerateGates } from "./gateSweep.mjs";
+import { gateReport } from "./gateReport.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ROOT = path.resolve(ENG, "..");
@@ -145,6 +146,9 @@ console.log("\n3. the plan holds the two gates v4819 shipped red past its verdic
         !f2 || !f2.why.some((x) => x.startsWith("the only guard")), f2 ? f2.why.join("; ") : "not on the plan");
     const cost = p.reduce((s, x) => s + (T.timings[x.gate] || 0), 0);
     say(`the step on this tree: ${p.length} gates, ${(cost / 60000).toFixed(1)} minutes by the shared record's newest readings`);
+    gateReport("tools/ship/afterVerdict-selfcheck.mjs").table("the step on this tree, by why a gate is on it (a gate with two reasons counts under each)", ["reason", "gates"],
+        Object.entries(p.reduce((n, x) => { for (const w of x.why) { const k = w.replace(/^the only guard of .*/, "the only guard of a record, and over the sweep's line").replace(/[:(].*$/, "").trim(); n[k] = (n[k] || 0) + 1; } return n; }, {})).sort((a, b) => b[1] - a[1]),
+        `${p.length} gates, ${(cost / 60000).toFixed(1)} minutes by the shared record's newest readings`).write();
 }
 
 console.log("\n3b. v4846 -- a tree-wide count a merge moves is graded whenever the sweep does not run its gate");

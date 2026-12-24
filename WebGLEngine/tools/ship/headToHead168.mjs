@@ -57,7 +57,9 @@ export async function defaults({ T = H165.TESTNET } = {}) {
 
 /** A round registered after this one (headToHead169 on): new code is meant to use the main library, so C3 does not call it a stray.
  *  Added at H169, after H168's result; it changes no recorded verdict (H168's own record held no such file). */
-export function laterRound(f) { const m = /^tools\/ship\/headToHead(\d+)(Cmd|-selfcheck)?\.mjs$/.exec(f); return !!m && Number(m[1]) > 168; }
+export function laterRound(f) { const m = /^tools\/ship\/headToHead(\d+)(Cmd|-selfcheck)?\.mjs$/.exec(f); return LATER_BY_NAME.includes(f) || (!!m && Number(m[1]) > 168); }
+/** 2026-12-24 (the v4952 merge): later work with no round number in its name that uses the main library, as meant: the fly day's song (its stage 12b) and its gate. */
+export const LATER_BY_NAME = Object.freeze(["brain/flyDaySong.mjs", "tools/ship/flyDaySong-selfcheck.mjs"]);
 
 export function checks(r) {
     const four = (s) => s.stepCpu && s.stepCpuActive && s.makeLifCpu && s.lifWgsl;
