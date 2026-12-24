@@ -196,7 +196,7 @@
    "f": "avatar-duet.html",
    "t": "SweK &middot; Two Avatars Talking",
    "d": "Two rigged figures hold a conversation, each voiced by an AI you pick, with gestures and moves they do together: a high five, a duel, a spar.",
-   "g": "recentnew",
+   "g": "avatars",
    "p": 0
   },
   {
@@ -217,7 +217,7 @@
    "f": "avatar-touch.html",
    "t": "SweK &middot; High Five an Avatar",
    "d": "Hold your palm or your fist up to a webcam and a rigged figure holds out its own. Push forward to touch, take it away to leave it hanging, or wave and it waves back.",
-   "g": "recentnew",
+   "g": "avatars",
    "p": 0
   },
   {
@@ -2324,7 +2324,7 @@
    "f": "paint-model.html",
    "t": "SweK &middot; Paint a Model",
    "d": "Describe a look and have it painted onto a .glb you already have, by the image generator on this computer, or paint its four sides yourself. A skeleton and its moves are kept.",
-   "g": "recentnew",
+   "g": "avatars",
    "p": 0
   },
   {
@@ -2737,7 +2737,7 @@
    "f": "rig-avatar.html",
    "t": "SweK &middot; Rig a Model",
    "d": "Give a standing figure that has no skeleton one of its own: joints found from its shape, eight moves to try, then save it as an avatar.",
-   "g": "recentnew",
+   "g": "avatars",
    "p": 0
   },
   {
@@ -3535,7 +3535,7 @@
    "f": "visi-avatar.html",
    "t": "- Visi face",
    "d": "",
-   "g": "recentnew",
+   "g": "avatars",
    "p": 0
   },
   {
