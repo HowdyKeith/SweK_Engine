@@ -75,12 +75,13 @@ export function surfaceOfHim(name, mat, u) {
     return { ...f, rgb: dark(COLOURS.abdomen, k < 7 ? 0.96 : 0.89), thin: 0 };
 }
 
-/** Ten teeth in one row along the last third of the first foot piece of each front leg, on the side that faces forward and inward when he stands, leaning toward the foot's end. */
+/** Ten teeth in one row along the last third of the first foot piece of each front leg, leaning toward the foot's end. They grow out of its front lower side: a front leg leans forward and out, so when he stands that side faces inward, a little
+ *  forward and a little down. */
 export function combTeeth(json, fly) {
     const rig = makeRig(json), at = placeBodies(rig, restAngles(rig)), out = [];
     for (const leg of ["L1", "R1"]) {
         const bone = legOf(rig, leg).bodies[3], back = qconj([0, 1, 2, 3].map((k) => at.q[bone * 4 + k])), m = fly.meshes.find((x) => x.bone === bone && /^tarsus_T1_1_/.test(x.name)), left = leg[0] === "L" ? 1 : -1, P = fly.pos;
-        const ends = [m.lo[1], m.lo[1] + m.size[1]], far = Math.abs(ends[1]) > Math.abs(ends[0]) ? ends[1] : ends[0], a = [0, Math.sign(far), 0], want = qrot(back, [0.78, -0.62 * left, 0]), front = unit([want[0], 0, want[2]]);
+        const ends = [m.lo[1], m.lo[1] + m.size[1]], far = Math.abs(ends[1]) > Math.abs(ends[0]) ? ends[1] : ends[0], a = [0, Math.sign(far), 0], want = qrot(back, [0.38, -0.80 * left, -0.45]), front = unit([want[0], 0, want[2]]);
         const round = [a[1] * front[2] * left, 0, -a[1] * front[0] * left];       // square to both the leg and `front`, toward the ground
         // the leg cut across at ten places: the middle of each cut, and how far the skin reaches from there toward `front`; then a straight line through each of these numbers, so that the teeth stand in a row
         const ys = Array.from({ length: TEETH }, (_, i) => far * (0.60 + 0.335 * i / (TEETH - 1))), seen = ys.map((y) => {
