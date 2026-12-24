@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-24T03:03:42.233Z",
+ "at": "2026-12-24T14:03:10.609Z",
  "poolAt": "2026-12-18T14:11:14.315Z",
  "poolHorizon": "2026-11-27T17:58:53.294Z",
  "budgetMs": 3000,
@@ -4337,6 +4337,18 @@
    "at": "2026-10-20T02:45:16.880Z"
   },
   {
+   "gate": "tools/ship/avatarMind-selfcheck.mjs",
+   "ms": 2557,
+   "code": 0,
+   "at": "2026-12-24T14:01:14.255Z"
+  },
+  {
+   "gate": "tools/ship/avatarSees-selfcheck.mjs",
+   "ms": 34777,
+   "code": 0,
+   "at": "2026-12-24T14:01:49.219Z"
+  },
+  {
    "gate": "tools/ship/avatarServerViews-selfcheck.mjs",
    "ms": 20302,
    "code": 0,
@@ -4348,6 +4360,12 @@
    "ms": 1166,
    "code": 0,
    "at": "2026-12-24T03:03:28.700Z"
+  },
+  {
+   "gate": "tools/ship/avatarTown-selfcheck.mjs",
+   "ms": 3578,
+   "code": 0,
+   "at": "2026-12-24T14:03:10.609Z"
   },
   {
    "gate": "tools/ship/avatarVoice-selfcheck.mjs",
@@ -7241,6 +7259,12 @@
    "at": "2026-10-21T15:44:43.973Z"
   },
   {
+   "gate": "tools/ship/makeAvatar-selfcheck.mjs",
+   "ms": 49274,
+   "code": 0,
+   "at": "2026-12-24T14:03:06.806Z"
+  },
+  {
    "gate": "tools/ship/markerSingleSource-selfcheck.mjs",
    "ms": 2705,
    "code": 0,
@@ -8647,6 +8671,12 @@
    "code": 0,
    "priorMs": 58892,
    "at": "2026-11-24T02:47:34.528Z"
+  },
+  {
+   "gate": "tools/ship/solidMaterials-selfcheck.mjs",
+   "ms": 27911,
+   "code": 0,
+   "at": "2026-12-24T14:02:17.333Z"
   },
   {
    "gate": "tools/ship/solidTexture-selfcheck.mjs",

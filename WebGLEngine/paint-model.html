@@ -43,6 +43,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "/vendor/three/jsm/controls/OrbitControls.js";
 import { openModel, layOut, drawSheet, paintFrom, writeModel } from "/rig/paintGlb.mjs";
+import { faceForward } from "/rig/glbRig.mjs";
 import { findPainters, repaint } from "/ai/sheetPainter.mjs";
 import { MATERIALS, paintSolid } from "/rig/solidMaterials.mjs";
 import { pictures, blobOf, canvasOf, pngOf } from "/rig/paintDom.mjs";
@@ -95,7 +96,7 @@ addEventListener("dragover", (e) => { e.preventDefault(); document.body.classLis
 $("down").onclick = () => give(new Blob([made], { type: "model/gltf-binary" }), base() + "_painted.glb");
 $("save").onclick = async () => {
     $("save").disabled = true; const out = base() + "_painted.glb";
-    try { const res = await fetch("/avatar/import-glb?name=" + encodeURIComponent(out), { method: "POST", body: made }); if (!res.ok) throw new Error("the bridge answered HTTP " + res.status); const r = await res.json(); if (!r.ok) throw new Error(r.error || "the bridge refused it"); const url = r.url || "/GPU_Assets/" + out; addFavorite(url, name.replace(/\.glb$/i, "") + " painted"); writeSlots(localStorage, promote(readSlots(localStorage), url)); data.saved = url; say("Saved. It is the starred choice in the avatar panel the next time server.html loads."); }
+    try { const res = await fetch("/avatar/import-glb?name=" + encodeURIComponent(out), { method: "POST", body: faceForward(made, $("facing").value) }); if (!res.ok) throw new Error("the bridge answered HTTP " + res.status); const r = await res.json(); if (!r.ok) throw new Error(r.error || "the bridge refused it"); const url = r.url || "/GPU_Assets/" + out; addFavorite(url, name.replace(/\.glb$/i, "") + " painted"); writeSlots(localStorage, promote(readSlots(localStorage), url)); data.saved = url; say("Saved. It is the starred choice in the avatar panel the next time server.html loads."); }
     catch (e) { say("It was not saved: " + ((e && e.message) || e), true); } ready();
 };
 let why = []; const hint = () => (painters.length ? "Say how it should look and press Paint." : "No image generator is running (" + why.join("; ") + "). You can save the four sides, paint them in any program and load them back, or pick one of the ready-made materials.");

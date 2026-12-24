@@ -1116,8 +1116,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-23 (the ship's last merge: the bomber line's 88 gates, two avatars', the plants' and six of rounds 2 to 4): +97 gates, 3185/3150/3091/2976 -> 3282/3247/3188/3073; distinctDefinitions 74 -> 77. Read off the gate.
     // 2026-12-24 (the fly avatar's second paint probe): +1 gate, flyAvatarPaintLong, the shared spelling: 3282/3247/3188/3073 -> 3283/3248/3189/3074; distinctDefinitions 77 held. Read off recordDrift, which on the tree at this commit names only this gate.
     // 2026-12-24 (the avatar line's rounds 3 to 7): +3 gates, talkAloud, avatarTouch and paintGlb: 3283/3248/3189/3074 -> 3286/3251/3192/3077; distinctDefinitions 77 -> 78. Read off the gate.
-    gates: 3286, usesOk: 3251, definesOk: 3192, importsOk: 0,
-    distinctDefinitions: 78, nameFirst: 3077, condFirst: 100, unknownSignature: 74,
+    // 2026-12-24 (the avatar line's second rounds 3 to 8): +5 gates, avatarMind, avatarSees, solidMaterials, makeAvatar and avatarTown, the shared spelling: 3286/3251/3192/3077 -> 3291/3256/3197/3082; distinctDefinitions 78 held. Read off the gate.
+    gates: 3291, usesOk: 3256, definesOk: 3197, importsOk: 0,
+    distinctDefinitions: 78, nameFirst: 3082, condFirst: 100, unknownSignature: 74,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

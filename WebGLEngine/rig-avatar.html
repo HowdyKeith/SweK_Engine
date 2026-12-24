@@ -36,7 +36,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "/vendor/three/jsm/controls/OrbitControls.js";
-import { rigGlb, stripRig, openGlb } from "/rig/glbRig.mjs";
+import { rigGlb, stripRig, openGlb, faceForward } from "/rig/glbRig.mjs";
 import "/ui/kpopFavorites.js";
 import { addFavorite, promote, readSlots, writeSlots } from "/ui/avatarFavorites.js";
 
@@ -72,7 +72,7 @@ const outName = () => name.replace(/\.glb$/i, "").replace(/[^\w-]+/g, "_") + "_r
 $("down").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([made.bytes], { type: "model/gltf-binary" })); a.download = outName(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 $("save").onclick = async () => {
     $("save").disabled = true;
-    try { const res = await fetch("/avatar/import-glb?name=" + encodeURIComponent(outName()), { method: "POST", body: made.bytes }); if (!res.ok) throw new Error("the bridge answered HTTP " + res.status); const r = await res.json(); if (!r.ok) throw new Error(r.error || "the bridge refused it"); const url = r.url || "/GPU_Assets/" + outName(); addFavorite(url, name.replace(/\.glb$/i, "")); writeSlots(localStorage, promote(readSlots(localStorage), url)); data.saved = url; say("Saved. It is the starred choice in the avatar panel the next time server.html loads."); }
+    try { const res = await fetch("/avatar/import-glb?name=" + encodeURIComponent(outName()), { method: "POST", body: faceForward(made.bytes, made.fit.facing) }); if (!res.ok) throw new Error("the bridge answered HTTP " + res.status); const r = await res.json(); if (!r.ok) throw new Error(r.error || "the bridge refused it"); const url = r.url || "/GPU_Assets/" + outName(); addFavorite(url, name.replace(/\.glb$/i, "")); writeSlots(localStorage, promote(readSlots(localStorage), url)); data.saved = url; say("Saved. It is the starred choice in the avatar panel the next time server.html loads."); }
     catch (e) { say("It was not saved: " + ((e && e.message) || e), true); } $("save").disabled = false;
 };
 let last = 0, framed = 0;
