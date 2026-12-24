@@ -975,3 +975,16 @@ export const COMMIT_BELT_DRIFT_20261223 = Object.freeze({
             why: "arrived as server.html's \"visi\" avatar choice (20db0480: the face's twenty-two core modules, types erased, with LICENSE and PROVENANCE)" }),
     }),
 });
+// 2026-12-24 -- one move on top of 2026-12-23's record: vendor/three gained the one addon that Spark imports, without which splat_viewer.html did not start. No body arrived.
+export const COMMIT_BELT_DRIFT_20261224 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261223,
+    at: "2026-12-24",
+    movedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261223.movedSince4475,
+        three: Object.freeze({
+            recorded: COMMIT_BELT_DRIFT_20261223.movedSince4475.three.recorded,
+            now: Object.freeze(["4250ee8c", ...COMMIT_BELT_DRIFT_20261223.movedSince4475.three.now]),
+            why: COMMIT_BELT_DRIFT_20261223.movedSince4475.three.why + "; 2026-12-24 then added jsm/postprocessing/Pass.js from the same tarball and its PROVENANCE entry (4250ee8c), the one addon that Spark 2.1.0 imports and splat_viewer.html could not start without",
+        }),
+    }),
+});
