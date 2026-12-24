@@ -6047,3 +6047,90 @@ That made the gate 151 checks, in about 10 seconds.
 **The note's gates** become 18 with this one (155 checks).
 
 **Not checked by the build:** the runner's worker loop and the reader's command line are not in the gate. The try-out ran the first, and the second refused the try-out's file (above).
+
+### 25.8 The registered read: she hears his song and slows, and he stays in front of her; her Giant Fiber fires on every courtship, and more often with the two-step cells
+
+**Said first:** before the read, these were seen:
+- the try-out (25.7): on its 20 lives, STAYS and TWO-LESS would miss and every other row would hold;
+- the run's printed line (100 courtships, three ways each, no row printed), its time and load, and the file's bytes and sha256.
+
+Nothing else of the file was seen. Between the build and the read, only the record was committed.
+
+**Done, in order:**
+1. The build was committed (88baf7d63), with the 18 note gates green.
+2. The registered run ran once, with nothing else running: `node tools/flyDayCourtRun.mjs --registered --out brain/flyDay-stage13a.node.json`, on 4 workers. It took 586 s, from 04:04:47 to 04:14:33 UTC. The 1-minute load was 0.46 before it and 3.50 after, from its own 4 workers.
+   - The file is 9,555,016 bytes, sha256 96f94cfc…. It was committed unread (f8c411031).
+   - **The run took longer than 25.5 said:** 586 s, against 5 to 8 minutes and 25.7's 455 s. That is about 11.7 s a courtship and circuit (computed: 586 s × 4 workers / 200, with the song-off ways counted in), against 25.5's 6 to 8 s. The size is inside 25.5's 5 to 10 MB.
+3. The read ran once: `node tools/flyDayStage13aAgg.mjs brain/flyDay-stage13a.node.json`, the reader of 88baf7d63 (348 ms). It named no module whose file had changed since the run.
+
+**NET and CHASE-SAME HOLD,** so the rows are weighed:
+- NET: (a) 865 cells and 10,483 edges, (b) 1,182 and 17,532, with 317 added; 337 and 564 negative edges.
+- CHASE-SAME: on all 100, the courtship without the song is stage 4a's chase over its first 800 ticks, and her step was 0.02 cm throughout.
+
+| row | result | forecast | Brier term |
+|---|---|---|---|
+| NET | **HOLDS** | 97% | 0.0009 |
+| CHASE-SAME | **HOLDS** | 95% | 0.0025 |
+| FOLLOW | **HOLDS.** On (b) he was in front on 570,063 of 580,000 scored ticks: 0.9829 (bound 0.85) | 75% | 0.0625 |
+| HEARD | **HOLDS.** On (b) her relay spiked on 100 of 100 (bound 95) | 92% | 0.0064 |
+| SLOWS | **HOLDS.** On (b) her mean step over ticks 5000 to 5999: 0.018279 cm (bound 0.019) | 60% | 0.1600 |
+| STAYS | **MISSES.** On (b) neither GF spiked on 0 of 100 (bound 95) | 10% | 0.0100 |
+| SINGS | **HOLDS.** On (b) he sang on 577,843 of 580,000 scored ticks: 0.9963 (bound 0.5) | 90% | 0.0100 |
+| GF-12A | **HOLDS.** On (a) a GF spiked on 100 of 100 (bound 95) | 95% | 0.0025 |
+| TWO-LESS | **MISSES.** The GFs' spikes summed: (b) 195,917, (a) 170,571 | 85% | 0.7225 |
+| SAME-PATH | **HOLDS.** The relay spiked on the same ticks on (a) and (b) on 100 of 100 | 90% | 0.0100 |
+| SAD109 | **HOLDS.** On (b) SAD109 spiked on 100 of 100 (bound 95) | 65% | 0.1225 |
+| PC1-QUIET | **HOLDS.** On (b) no pC1 cell spiked on 100 of 100 (bound 95) | 90% | 0.0100 |
+| COURTED (claim) | **SUPPORTED** | 45% | 0.3025 |
+
+**The claims:**
+- **COURTED is SUPPORTED:** FOLLOW, HEARD and SLOWS hold.
+- **UNDISTURBED is NOT SUPPORTED:** STAYS misses. Her GF fired on every courtship.
+
+**The forecasts' score:** Brier **0.1094 over 13 terms**, from the reader's line. By code, from 25.4's forecasts and the verdicts: 1.4223 / 13 (computed).
+- 11 of the 13 went the forecast's way. TWO-LESS (85%) missed, and COURTED (45%) was supported.
+- TWO-LESS gave 0.7225 of the sum (51%, computed), and COURTED 0.3025 (21%).
+- Stage 12a″'s score was 0.0308, 12b's 0.0216, 12a′'s 0.1996, and 12a's second read's 0.2363.
+- **The try-out came first** (25.7), and it showed both misses. The forecasts were written before any stage-13 code (25.4) and were not changed, so the score is theirs as written. What 25.7 said the try-out's rows "would" do was not a forecast, and is not scored.
+
+**Reported** (from the reader's lines; the ratios and shares by code from them):
+- **Her GF fired on every courtship, the left GF only:**
+  - on (a), 1,517 to 1,732 spikes a courtship (median 1,717); on (b), 1,740 to 2,048 (median 1,965.5). The right GF never spiked.
+  - (b) over (a): 1.149 summed, and 1.145 by the medians (computed).
+  - A minute of song holds about 1,765 pips (computed: 60 s / 34 ms). So on (a) the left GF fired about once a pip. On (b), on at least half the courtships (its median is 1,965.5), it fired more times than there were pips, so it fired twice in some pips (an inference: the song is the model's only drive).
+  - Its first spike came at tick 51 to 793 (median 82) on both circuits, while he sang, on all 100. He was 0.58 to 1.00 cm away on (a), and 0.51 to 1.00 on (b).
+  - Those distances' ranges, and those of her bearing of him, differ between the two circuits, though each courtship's two ways are one path. So on some courtships the first spike came on another tick on (b) (an inference from the ranges).
+- **Her relay** spiked 1,644 to 2,033 times a courtship (median 1,907), on the left only, on 973 to 1,198 ticks (median 1,133). Both are the same on (a) and (b).
+- **Her slowing:** H at the end was 0.162 to 0.200 (median 0.189), the relay's ticks over 6000 as 25.2 defines it (computed: 973 / 6000 and 1,198 / 6000). Her pooled mean step fell in each 10 s: 0.01988, 0.01956, 0.01924, 0.01892, 0.01860 and 0.01828 cm, the same on (a) and (b). In the last 10 s she was 8.6% slower than 0.02 cm (computed), inside 25.4's 4% to 12%.
+- **His in-front share** in each 10 s was 0.936, 0.978, 0.984, 0.981, 0.987 and 0.987. Without the song, when she keeps her step, it was 0.935, 0.975, 0.978, 0.973, 0.977 and 0.974 (0.9757 pooled, against 0.9829).
+- **The ticks sung:** 0.884 of the first 10 s, and all of each other 10 s (1.000 to three places), on both circuits. Without the song he would have sung on 0.9963 of the scored ticks, as with it.
+- **The least distance** over the scored ticks was 0.178 to 0.295 cm (median 0.293). He stood on 375 to 532 ticks (median 490.5).
+- **AMMC-A1, vPN1, pC1 and DNa02** never spiked, on either circuit.
+- **The added cells on (b):** 59 of the 317 spiked on some courtship, and 45 to 53 on each (median 49). The 20 most active types were the try-out's 20, in the same order (spikes over the 100; cells): CB0758 187,318 (3); SAD103 172,481 (1); SAD064 171,794 (6); WED196 166,944 (1); SAD108 166,378 (1); SAD112_b 157,319 (2); SAD053 156,673 (2); CB0307 155,706 (2); SAD107 151,198 (2); SAD112_c 147,704 (2); WED190 137,191 (1); SAD096 126,127 (1); DNg24 121,902 (1); SAD111 105,704 (2); CB1076 98,435 (5); SAD055 96,848 (2); CB2153 86,251 (4); SAD109 74,730 (1); SAD052 59,308 (4); CB3024 57,000 (6).
+  - SAD109, JO-A's largest two-step cell by 24.8's measure, was 18th, with about 747 spikes a courtship (computed).
+- **Courtships 0 and 1, by the 10 s window:** (a) and (b) agree in every window, and differ only in the GF's spikes: 1,726 and 1,963 on courtship 0, and 1,712 and 1,942 on courtship 1. The relay's ticks were 1,157 and 1,121. Without the song he was in front on fewer ticks in 11 of their 12 windows, and on as many in the other (computed).
+
+**What it says** (25.3's fixed readings, and the inferences labelled):
+- **COURTED supported** (25.3's reading): the chase's circuit keeps the singing male on a slowing female, and her ear, run on the male CNS's circuit, hears him often enough for 25.2's rule to slow her. The rule's numbers are chosen, so the size of her slowing says nothing about a real fly.
+- **STAYS missing, without TWO-LESS** (25.3's reading): the two-step cells do not hold the GF back. Here it went further: with them, the GF fired about 15% more (computed).
+  - So in this model, the inhibition that 24.8 found in the wiring does not keep the GF quiet (an inference). By the try-out's scratch sum (25.7), the added inhibitory cells' spikes times their synapses onto the left GF outweighed the excitatory cells', and still the GF fired more. Why is not checked.
+- **Either way** (25.3): this is the male CNS standing in for her, without the two-step cells' other wiring.
+- **For 12b's finding** (an inference): in this model, the song sets off her GF on every courtship, with the two-step cells or without them. So 12b's finding does not come from leaving out the two-step cells. It still rests on the male CNS standing in for her (25.6).
+- **SAME-PATH held, as 25.4 reasoned:** AMMC-A1 never spiked, so the GF's extra spikes on (b) never reached the relay, and her path did not change.
+
+**NOT CHECKED (the read):** as 25.6 planned:
+- her ear is the male CNS's;
+- the two-step cells' other wiring, and paths of three steps or more;
+- the transmitters as signs;
+- the song's mode and amplitude;
+- his own hearing of his song, and the arousal that starts a courtship;
+- her receptivity;
+- her slowing's gain, window and input;
+- a takeoff by her GF, which is recorded only;
+- the page, which is 13b.
+
+And from this read:
+- why the GF fires more with the two-step cells: which added cells add its spikes, and when in each pip their spikes arrive;
+- whether it fires twice in some pips on (b): inferred above from the counts, not counted;
+- on which courtships its first spike came on another tick on (b);
+- why the run took longer than 25.5 said.
