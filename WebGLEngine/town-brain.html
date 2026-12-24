@@ -3,47 +3,55 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SweK &middot; A Fly for the Town</title>
-<meta name="demo:title" content="A Fly for the Town" />
-<meta name="demo:desc" content="Open this on another computer and it runs a fly's brain there: the fly joins your Avatar Town as a guest, and jumps when somebody rushes at it." />
+<title>SweK &middot; A Guest for the Town</title>
+<meta name="demo:title" content="A Guest for the Town" />
+<meta name="demo:desc" content="Open this on another computer and it runs a guest's brain there: a fly that jumps when somebody rushes at it, or a car that drives round the streets of your Avatar Town." />
 <style>
-  * { box-sizing:border-box; } body { margin:0; min-height:100vh; background:#0d1522; color:#eaf1fb; font:15px/1.45 system-ui,sans-serif; } [hidden] { display:none !important; } main { max-width:900px; margin:0 auto; padding:20px 16px; }
-  h1 { font-size:22px; margin:0 0 4px; } p { margin:0 0 12px; color:#b5c6dc; } #now { color:#eaf1fb; font-size:18px; min-height:27px; } a { color:#9fd0ff; } form,.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0; }
-  input,button { font:inherit; color:#eaf1fb; background:#1b2a40; border:1px solid #3a5273; border-radius:7px; padding:7px 11px; } button { cursor:pointer; } #link { flex:1; min-width:220px; } :focus-visible { outline:2px solid #ffd479; outline-offset:1px; }
-  #two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:14px; } @media (max-width:640px) { #two { grid-template-columns:1fr; } } figure { margin:0; background:#101a28; border:1px solid #2d425f; border-radius:11px; padding:10px; } canvas { width:100%; display:block; } figcaption { color:#b5c6dc; font-size:13px; margin-top:7px; }
+  * { box-sizing:border-box; } body { margin:0; min-height:100vh; background:#0d1522; color:#eaf1fb; font:15px/1.45 system-ui,sans-serif; } [hidden] { display:none !important; } main { max-width:960px; margin:0 auto; padding:20px 16px; }
+  h1 { font-size:22px; margin:0 0 4px; } p { margin:0 0 12px; color:#b5c6dc; } #now { color:#eaf1fb; font-size:18px; min-height:27px; margin-bottom:10px; } a { color:#9fd0ff; } form,.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0; }
+  input,button { font:inherit; color:#eaf1fb; background:#1b2a40; border:1px solid #3a5273; border-radius:7px; padding:7px 11px; } button { cursor:pointer; } button[aria-pressed=true] { background:#ffd479; border-color:#ffd479; color:#1a1405; } #link { flex:1; min-width:220px; } :focus-visible { outline:2px solid #ffd479; outline-offset:2px; }
+  #two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.55fr); gap:14px; align-items:start; } @media (max-width:640px) { #two { grid-template-columns:1fr; } } figure { margin:0; background:#101a28; border:1px solid #2d425f; border-radius:11px; padding:10px; } canvas { width:100%; display:block; } figcaption { color:#b5c6dc; font-size:13px; margin-top:7px; } #truth { margin-top:14px; }
 </style>
 </head>
 <body><main>
-<h1>A fly for the town</h1>
-<p>The fly's brain runs on this computer. The fly itself walks about in somebody's <a href="/avatar-town.html">Avatar Town</a>.</p>
-<form id="join" hidden><input id="link" placeholder="Paste the link from Invite friends in the town" aria-label="The town's link" autocomplete="off"><button>Join</button></form>
-<div class="row"><label>its name <input id="name" maxlength="24" value="Fly" size="12"></label><button id="stop" type="button" hidden>Take it home</button></div>
-<div id="now" role="status">Not in a town yet.</div>
-<div id="two"><figure><canvas id="map" width="560" height="560" role="img" aria-label="The town from above, with the fly and everybody it can see"></canvas><figcaption>The town from above. The fly is gold, people are blue.</figcaption></figure>
-<figure><canvas id="fiber" width="760" height="440" role="img" aria-label="How strongly each Giant Fiber is driven"></canvas><figcaption>Its two Giant Fibers, the neurons that make a fly jump, one for each eye. When either passes the dashed line, it jumps. Something that grows slowly it gets used to.</figcaption></figure></div>
-<p style="margin-top:14px">How strongly each neuron is driven comes from a published measurement in real flies (Ache and others, 2019). Getting used to things, the height of the dashed line, and all it does between frights are rules written for this town.</p>
+<h1>A guest for the town</h1>
+<p>Its brain runs on this computer. The guest itself is in somebody's <a href="/avatar-town.html">Avatar Town</a>.</p>
+<form id="join" hidden><input id="link" placeholder="Paste the link from Invite friends in the town" aria-label="The town's link" autocomplete="off"><button>Use this town</button></form>
+<div class="row" id="who" role="group" aria-label="Who to send"></div>
+<div class="row" id="its" hidden><label>its name <input id="name" maxlength="24" size="12"></label><button id="stop" type="button">Take it home</button></div>
+<div id="now" role="status"></div>
+<div id="two" hidden><figure><canvas id="map" role="img" aria-label="The town from above, with this guest and everybody it can see"></canvas><figcaption>The town from above. This guest is gold, everybody else is blue.</figcaption></figure>
+<figure><canvas id="mind" role="img"></canvas><figcaption id="caption"></figcaption></figure></div>
+<p id="truth"></p>
 </main>
 <script type="module">
-// town-brain.html -- 2026-12-24. world/townFly.mjs is the brain; this gives it a town (ui/townFriends.mjs) and shows it thinking. Gate: tools/ship/townBrain-selfcheck.mjs.
-import * as Fly from "/world/townFly.mjs"; import { MAP, TILE } from "/world/avatarTown.mjs"; import { joinTown, roomIn, EVERY } from "/ui/townFriends.mjs";
-const $ = (i) => document.getElementById(i), data = document.body.dataset, WORDS = { rest: "Sitting still.", groom: "Washing its face.", walk: "Having a walk.", feed: "Eating.", freeze: "It has seen something coming, and holds still.", sing: "Singing. It has got used to somebody.", takeoff: "Jumping!", flight: "Flying off." };
-let town = null, fly = null, last = 0, sent = 0, lost = "", trace = [];
-const others = () => [...town.folk.values()].map((p) => ({ n: p.n, ...town.at(p), half: Fly.isFly(p) ? 0.35 : Fly.PERSON }));
-function join(room) { fly = Fly.newFly({ x: 3 + 2 * Math.random(), z: 9 + 3 * Math.random() }); trace = []; lost = ""; last = performance.now(); town = joinTown({ room, every: 2e9, where: () => Fly.tells(fly, $("name").value.trim() || "Fly"), on: { trouble: (why) => { lost = why; } } }); data.room = room; $("join").hidden = true; $("stop").hidden = false; }
-function home() { if (!town) return; town.leave(); town = null; data.room = ""; data.state = ""; $("now").textContent = "The fly is home. The town goes on without it."; $("stop").hidden = true; $("join").hidden = false; }
-/** The clock is a worker's, because a browser all but stops the timers of a page nobody is looking at, and the fly would leave the town. */
-const clock = new Worker(URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 33)"], { type: "text/javascript" })));
-function think(dt) { const did = Fly.live(fly, others(), dt, Math.random); trace.push([fly.eyes.left.v, fly.eyes.right.v, did === "jumped"]); if (trace.length > 300) trace.shift(); data.state = fly.state; data.jumps = fly.jumps; }
-clock.onmessage = () => { if (!town) return; const t = performance.now(), dt = Math.min(0.25, (t - last) / 1000); last = t; think(dt); if (t - sent >= EVERY * (lost ? 10 : 1)) { sent = t; town.step(); } };
-function draw() {
-    requestAnimationFrame(draw); if (!fly) return; const n = town ? town.folk.size : 0; if (town) $("now").textContent = lost ? "The town does not answer: " + lost : (n ? "" : "Nobody else is here yet. ") + (WORDS[fly.state] || "") + (fly.jumps ? ` Jumped ${fly.jumps} time${fly.jumps > 1 ? "s" : ""} so far.` : ""); data.seen = n;
-    { const c = $("map"), g = c.getContext("2d"), k = c.width / MAP.length, at = (p) => [(p.x / TILE + MAP.length / 2) * k, (p.z / TILE + MAP.length / 2) * k]; MAP.forEach((r, j) => [...r].forEach((q, i) => { g.fillStyle = "abcdg".includes(q) ? "#5a6c85" : "|-=L+".includes(q) ? "#2c394c" : q === "F" ? "#3d7f9d" : "tT.".includes(q) ? "#28502f" : "#46566c"; g.fillRect(i * k, j * k, k + 1, k + 1); }));
-        if (town) for (const p of others()) { const [x, y] = at(p); g.fillStyle = "#8cc8ff"; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); } const [x, y] = at(fly), h = fly.head; g.fillStyle = "#ffd479"; g.beginPath(); g.moveTo(x + 15 * Math.sin(h), y + 15 * Math.cos(h)); g.lineTo(x + 8 * Math.cos(h) - 9 * Math.sin(h), y - 8 * Math.sin(h) - 9 * Math.cos(h)); g.lineTo(x - 8 * Math.cos(h) - 9 * Math.sin(h), y + 8 * Math.sin(h) - 9 * Math.cos(h)); g.fill(); }
-    { const c = $("fiber"), g = c.getContext("2d"), W = c.width, H = c.height, Y = (v) => H * 0.86 - v * H * 0.36, X = (i) => W - (trace.length - i) * W / 300; g.fillStyle = "#101a28"; g.fillRect(0, 0, W, H); g.font = "22px system-ui"; g.strokeStyle = "#ff9d8a"; g.lineWidth = 2; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(0, Y(Fly.JUMPS)); g.lineTo(W, Y(Fly.JUMPS)); g.stroke(); g.setLineDash([]); g.fillStyle = "#ff9d8a"; g.fillText("it jumps", 10, Y(Fly.JUMPS) - 10);
-        [["#ffd479", "left eye"], ["#8cc8ff", "right eye"]].forEach(([col, word], e) => { g.strokeStyle = g.fillStyle = col; g.lineWidth = 3; g.setLineDash(e ? [6, 4] : []); g.beginPath(); trace.forEach((v, i) => g[i ? "lineTo" : "moveTo"](X(i), Math.max(4, Math.min(H - 4, Y(v[e]))))); g.stroke(); g.fillText(word, 10 + e * 120, H - 12); }); g.setLineDash([]); }
+// town-brain.html -- 2026-12-24. ui/townBrains.mjs has the brains; this gives one of them a town (ui/townFriends.mjs) and shows it thinking. Gates: tools/ship/townBrain-selfcheck.mjs and townCar-selfcheck.mjs.
+import { BRAINS, whoIn } from "/ui/townBrains.mjs"; import { MAP, TILE } from "/world/avatarTown.mjs"; import { sizeOf } from "/world/townGuests.mjs"; import { joinTown, roomIn, EVERY } from "/ui/townFriends.mjs";
+const $ = (i) => document.getElementById(i), data = document.body.dataset; let town = null, guest = null, who = "", room = roomIn(location.search), last = 0, sent = 0, lost = "", turn = 0, note = "";
+const others = () => [...town.folk.values()].map((p) => { const s = sizeOf(p); return { n: p.n, ...town.at(p), half: s.half, wide: s.wide }; });
+/** Sends one of them to the town. Another may be there already: it comes home first. */
+async function send(kind) {
+    if (guest) home(); const mine = ++turn, B = BRAINS[kind]; who = kind; for (const b of $("who").children) b.setAttribute("aria-pressed", String(b.dataset.who === kind)); if (!room) return tell(); note = `Waking the ${kind}\u2019s brain\u2026`; tell(); let g = null; try { g = await B.make(Math.random); } catch (e) { if (mine === turn) { note = `The ${kind}\u2019s brain did not start: ${(e && e.message) || e}`; tell(); } return; } if (mine !== turn) return;
+    guest = g; note = lost = ""; last = performance.now(); $("name").value = B.name; $("caption").textContent = B.caption; $("mind").setAttribute("aria-label", B.alt); $("truth").textContent = B.truth; $("two").hidden = $("its").hidden = false; $("join").hidden = true; guest.live([], 0.05); town = joinTown({ room, every: 2e9, where: () => guest.tells($("name").value.trim() || B.name), on: { trouble: (why) => { lost = why; } } }); data.room = room; data.who = kind; tell();
 }
-$("join").onsubmit = (e) => { e.preventDefault(); const t = $("link").value.trim(); let url = null; try { url = new URL(t); } catch (x) {} const room = roomIn(url ? url.search : "?room=" + t); if (!room) { $("now").textContent = "That is not a town's link. In the town, press Invite friends and copy the link for a brain."; return; } if (url && url.host !== location.host) { location.href = url.origin + "/town-brain.html?room=" + room; return; } join(room); };
-$("stop").onclick = home; addEventListener("pagehide", () => { if (town) town.leave(); }); { const r = roomIn(location.search); if (r) join(r); else $("join").hidden = false; } draw(); window.townBrain = { fly: () => fly, town: () => town, think, home, join };
+function home() { turn++; if (!town) return; town.leave(); town = guest = null; note = `The ${who} is home. The town goes on without it.`; data.room = data.state = data.who = ""; $("its").hidden = true; for (const b of $("who").children) b.setAttribute("aria-pressed", "false"); who = ""; tell(); }
+const tell = () => { const n = town ? town.folk.size : 0, t = note || (!room ? "First, whose town? Paste its link." : !guest ? "Who shall go to the town?" : lost ? "The town does not answer: " + lost : (n ? "" : "Nobody else is there yet. ") + guest.words()); if ($("now").textContent !== t) $("now").textContent = t; data.seen = n; $("join").hidden = !!room; };
+/** The clock is a worker's, because a browser all but stops the timers of a page nobody is looking at, and the guest would leave the town. */
+const clock = new Worker(URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 33)"], { type: "text/javascript" })));
+function think(dt) { const did = guest.live(others(), dt); data.state = guest.state; Object.assign(data, guest.count()); if (did) data.did = did; return did; }
+clock.onmessage = () => { if (!town) return; const t = performance.now(), dt = Math.min(0.25, (t - last) / 1000); last = t; think(dt); if (t - sent >= EVERY * (lost ? 10 : 1)) { sent = t; town.step(); } };
+/** A canvas as sharp as the screen, drawn in the page's own pixels. */
+function fit(c, shape) { const W = Math.max(200, c.clientWidth), H = Math.round(shape(W)), d = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); } const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.globalAlpha = 1; g.setLineDash([]); return [g, W, H]; }
+function draw() {
+    requestAnimationFrame(draw); if (!guest || !town) return; tell(); { const [g, W] = fit($("map"), (w) => w), k = W / MAP.length, at = (x, z) => [(x / TILE + MAP.length / 2) * k, (z / TILE + MAP.length / 2) * k], S = W / 560; MAP.forEach((r, j) => [...r].forEach((q, i) => { g.fillStyle = "abcdg".includes(q) ? "#5a6c85" : "|-=L+".includes(q) ? "#2c394c" : q === "F" ? "#3d7f9d" : "tT.".includes(q) ? "#28502f" : "#46566c"; g.fillRect(i * k, j * k, k + 1, k + 1); }));
+        if (guest.line) { g.strokeStyle = "#ffd47955"; g.lineWidth = 2; g.beginPath(); guest.line().forEach(([x, z], i) => g[i ? "lineTo" : "moveTo"](...at(x, z))); g.closePath(); g.stroke(); }
+        for (const p of others()) { const [x, y] = at(p.x, p.z); g.fillStyle = "#8cc8ff"; g.beginPath(); g.arc(x, y, Math.max(4, 8 * S) * (p.wide > 1 ? 1.5 : 1), 0, 7); g.fill(); }
+        const p = guest.where(), [x, y] = at(p.x, p.z), h = p.head, r = Math.max(7, 13 * S); g.fillStyle = "#ffd479"; g.beginPath(); g.moveTo(x + 1.2 * r * Math.sin(h), y + 1.2 * r * Math.cos(h)); g.lineTo(x + 0.7 * r * Math.cos(h) - 0.8 * r * Math.sin(h), y - 0.7 * r * Math.sin(h) - 0.8 * r * Math.cos(h)); g.lineTo(x - 0.7 * r * Math.cos(h) - 0.8 * r * Math.sin(h), y + 0.7 * r * Math.sin(h) - 0.8 * r * Math.cos(h)); g.fill(); }
+    guest.draw(...fit($("mind"), guest.shape));
+}
+for (const [k, B] of Object.entries(BRAINS)) { const b = Object.assign(document.createElement("button"), { type: "button", textContent: B.label, onclick: () => send(k) }); b.dataset.who = k; b.setAttribute("aria-pressed", "false"); $("who").append(b); }
+$("join").onsubmit = (e) => { e.preventDefault(); const t = $("link").value.trim(); let url = null; try { url = new URL(t); } catch (x) {} const r = roomIn(url ? url.search : "?room=" + t); if (!r) { note = "That is not a town's link. In the town, press Invite friends and copy the link for a brain."; return tell(); } if (url && url.host !== location.host) { location.href = url.origin + "/town-brain.html?room=" + r + (who ? "&who=" + who : ""); return; } room = r; note = ""; if (who) send(who); else tell(); };
+$("stop").onclick = home; addEventListener("pagehide", () => { if (town) town.leave(); }); tell(); if (whoIn(location.search)) send(whoIn(location.search)); draw(); window.townBrain = { guest: () => guest, town: () => town, think, home, send };
 </script>
 </body>
 </html>

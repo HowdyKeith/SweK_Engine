@@ -3933,8 +3933,8 @@
   },
   {
    "f": "town-brain.html",
-   "t": "SweK &middot; A Fly for the Town",
-   "d": "Open this on another computer and it runs a fly's brain there: the fly joins your Avatar Town as a guest, and jumps when somebody rushes at it.",
+   "t": "SweK &middot; A Guest for the Town",
+   "d": "Open this on another computer and it runs a guest's brain there: a fly that jumps when somebody rushes at it, or a car that drives round the streets of your Avatar Town.",
    "g": "",
    "s": "avatars",
    "p": 0

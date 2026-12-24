@@ -51,6 +51,5 @@ export function live(fly, folk, dt, rand) {
     if (fly.state === "walk") { fly.head = steer(fly.head, fly.want, 1.5 * dt); const to = move(fly, Math.sin(fly.head) * WALKS * dt, Math.cos(fly.head) * WALKS * dt, folk); if (Math.hypot(to.x - fly.x, to.z - fly.z) < 0.3 * WALKS * dt) fly.want += 1.2 * dt * 3; fly.x = to.x; fly.z = to.z; }
     if (fly.left <= 0) { const r = rand(), s = r < 0.45 ? "walk" : r < 0.65 ? "groom" : r < 0.8 ? "feed" : "rest"; be(s, 2 + 4 * rand()); if (s === "walk") fly.want = fly.head + 2.4 * (rand() - 0.5); } return "";
 }
-/** What the room is told: the bridge knows nothing of flies, so the kind travels in the word for what a guest is doing. */
+/** What the room is told: the bridge knows nothing of flies, so the kind travels in the word for what a guest is doing (world/townGuests.mjs). */
 export const tells = (fly, name) => ({ name, avatar: "", x: fly.x, y: fly.y, z: fly.z, head: fly.head, doing: KIND + fly.state, aboard: false });
-export const isFly = (p) => String((p && p.doing) || "").startsWith(KIND);

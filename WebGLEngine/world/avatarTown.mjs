@@ -31,6 +31,12 @@ export function pieces() {
         out.push({ name: PIECE[c], tile: c, x: (i + 0.5 - HALF) * TILE, z: (j + 0.5 - HALF) * TILE, turn });
     } return out;
 }
+/** How high the ground is, in metres. 2026-12-24: the asphalt of a street tile lies 0.4 m under its pavement (measured on the models: 0 inside 0.375 of a tile from the middle, 0.05 of a tile outside 0.4), and people had been walking on the air above it. */
+export const PAVEMENT = 0.4, ASPHALT = 0.375;
+export function heightAt(x, z) {
+    const c = tileAt(x, z); if (!c || !"|-=L+".includes(c) || onPier(x, z, 0)) return PAVEMENT; const off = (v) => Math.abs((((v / TILE + HALF) % 1) + 1) % 1 - 0.5), u = c === "+" ? Math.min(off(x), off(z)) : c === "-" || c === "=" ? off(z) : off(x);
+    return u <= ASPHALT ? 0 : u >= 0.4 ? PAVEMENT : PAVEMENT * (0.5 + 0.5 * (u - ASPHALT) / 0.025);
+}
 const WALLS = pieces().filter((p) => SOLID[p.tile]).map((p) => ({ x: p.x, z: p.z, h: SOLID[p.tile] * TILE })), EDGE = HALF * TILE - 0.6;
 // 2026-12-24 -- the road south goes on over the water: world/townPlaces.mjs has the pier
 export const blocked = (x, z, r = BODY) => !onPier(x, z, r) && (Math.abs(x) > EDGE || Math.abs(z) > EDGE || WALLS.some((w) => Math.abs(x - w.x) < w.h + r && Math.abs(z - w.z) < w.h + r));

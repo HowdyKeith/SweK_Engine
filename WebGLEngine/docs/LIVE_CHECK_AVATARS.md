@@ -74,7 +74,8 @@ It is in order of what matters most. Stop wherever you like.
 - [ ] Go through each of the three doors and come back. Press **What is this?** and ask a question about the page.
 - [ ] Press **Show me round** and listen to the whole tour.
 - [ ] Press **Invite friends** and open the link on a phone or second computer. You see each other move, and what you type appears.
-- [ ] In the same panel, copy the link for a fly and open it on another computer. The fly walks about in your town. Run at it: it jumps. Hold **C** and creep up: it lets you. Leave that page in the background for ten minutes: the fly is still there.
+- [ ] In the same panel, copy the link for a guest with a brain, open it on another computer and press **A fly**. The fly walks about in your town. Run at it: it jumps. Hold **C** and creep up: it lets you. Leave that page in the background for ten minutes: the fly is still there.
+- [ ] On the other computer press **A car**. A car drives round the ring road, on the right, and stays on it for ten minutes. Step into the road: it stops, beeps after a few seconds, and then goes round you. Its brake lights come on. Stand near a corner instead: it cannot pass, waits, and goes home after three quarters of a minute.
 
 ## 11. Hardware session, `/hardware-session.html`, about 10 minutes
 - [ ] Press start and answer at each of the ten stops. Save the results at the end and send them.

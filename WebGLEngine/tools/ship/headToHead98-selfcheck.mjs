@@ -46,7 +46,7 @@ import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly }
 const FX = JSON.parse(fs.readFileSync(new URL("./nedo-fixtures.json", import.meta.url), "utf8"));
 const MANIFEST = JSON.parse(fs.readFileSync(new URL("../../physics/learned/nedo/nedo-2026-12-08.manifest.json", import.meta.url), "utf8"));
 const BYTES = new Uint8Array(fs.readFileSync(new URL("../../physics/learned/nedo/nedo-2026-12-08.f32.bin", import.meta.url)));
-const HTML = fs.readFileSync(new URL("../../physics-lab.html", import.meta.url), "utf8");
+const HTML = fs.readFileSync(new URL("../../physics-lab.html", import.meta.url), "utf8"), BENCH = fs.readFileSync(new URL("../../physics/labBench.mjs", import.meta.url), "utf8");   // 2026-12-24: the scenes moved to the second
 const W = NN.loadWeights(MANIFEST, BYTES);
 console.log("headToHead98-selfcheck -- Round H98\n");
 
@@ -199,11 +199,11 @@ sec("5. THE LAB SCENE");
 // SABOTAGE (2026-12-16, scratch worktree): P1 the page put back on makeNedoGpu (import and call) -> the real-page row red.
 sec("6. THE PAGE");
 {
-    const w = H.pageWiring(HTML);
+    const w = H.pageWiring(HTML, BENCH);
     ok("!! check 4 on the real page: imported, in SCENES, loading the weights and asking for WebGPU", w.imported && w.inScenes && w.loader);
-    const cut = (from, to = "") => H.pageWiring(HTML.replace(from, to));
+    const cut = (from, to = "") => H.pageWiring(HTML, BENCH.replace(from, to));
     ok("!! and each half removed is seen: the import, the SCENES entry, the WebGPU request",
-        !cut('import { labSceneDef } from "./physics/learned/nedoLabScene.mjs";').imported && !cut("  cloth: labSceneDef(loadNedo),\n").inScenes && !cut("makeNedoGpuTiled(dev, { manifest, bytes })", "null").loader && !cut("makeNedoGpuTiled } from \"./physics/learned/nedoWgslTiled.mjs\"", "makeNedoGpuFused } from \"./physics/learned/nedoWgslFused.mjs\"").imported);
+        !cut('import { labSceneDef } from "./learned/nedoLabScene.mjs";').imported && !H.pageWiring(HTML.replace("./physics/labBench.mjs", "./physics/other.mjs"), BENCH).imported && !cut("  cloth: labSceneDef(loadNedo),\n").inScenes && !cut("makeNedoGpuTiled(dev, { manifest, bytes })", "null").loader && !cut("makeNedoGpuTiled } from \"./learned/nedoWgslTiled.mjs\"", "makeNedoGpuFused } from \"./learned/nedoWgslFused.mjs\"").imported);
 }
 
 sec("7. THE BROWSER RESULT");

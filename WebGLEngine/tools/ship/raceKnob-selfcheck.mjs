@@ -67,7 +67,7 @@ sec("1. THE CONTRACT: registered, joined, on the page, and honest about the wasm
         !!p && p.instrument === "drive-policy" && p.knobs.join() === R.KNOB && typeof p.replay === "function" && typeof p.ready === "function" && p.tier === "propose");
     const row = L.joinRegistered(P.listProposers()).find((r) => r.scene === "race");
     ok("the triage row is a candidate, MEASURED, responds yes, and joins to race-speed", !!row && row.eligible === "candidate" && row.provenance === L.PROVENANCE.MEASURED && row.responds === "yes" && row.registered && row.proposerIds.join() === "race-speed" && row.knob === R.KNOB);
-    const page = fs.readFileSync(path.join(ENG, "physics-lab.html"), "utf8"), body = page.slice(page.indexOf("const SCENES = {"));
+    const page = fs.readFileSync(path.join(ENG, "physics/labBench.mjs"), "utf8"), body = page.slice(page.indexOf("export const SCENES = {"));   // 2026-12-24: physics-lab.html imports its scenes from there
     const m = /\n  race: \{[\s\S]*?params: \[([\s\S]*?)\],\n/.exec(body);
     ok("physics-lab.html's race scene exposes exactly the knob the row names, and says NOT REAL TIME", !!m && [...m[1].matchAll(/name: "([^"]+)"/g)].map((x) => x[1]).join() === R.KNOB && /NOT REAL TIME/.test(body.slice(m.index, m.index + 3000)));
     ok("the proposer offers both failure modes (below 0.5 and from 2 up) as well as the good band", R.propose().includes(0.15) && R.propose().includes(8) && R.propose().includes(0.5) && !R.propose({ current: 0.5 }).includes(0.5));

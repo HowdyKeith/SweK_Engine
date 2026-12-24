@@ -24,7 +24,9 @@ const report = (l, n = "") => console.log(`  ----  ${l}${n ? "   " + n : ""}`);
 
 const PAGE = fs.readFileSync(path.join(ENG, "physics-lab.html"), "utf8");
 // the page's own scene table, parsed rather than restated
-const BODY = PAGE.slice(PAGE.indexOf("const SCENES = {"));
+// 2026-12-24: the table moved to physics/labBench.mjs, which the page and the lab's yard in avatar-town.html both import; it is still parsed, and section 1 holds that the page has no other
+const BENCH = fs.readFileSync(path.join(ENG, "physics/labBench.mjs"), "utf8");
+const BODY = BENCH.slice(BENCH.indexOf("export const SCENES = {"));
 const pageScenes = new Map();
 {
     // v4586 -- *** THE PARSER SAW 13 OF 25 SCENES, AND "EVERY SCENE ON THE PAGE HAS A TRIAGE ROW" HELD OVER THE 13. ***
@@ -59,7 +61,7 @@ console.log("1. THE THREE FACTS THAT ANSWER THE QUESTION");
     // here: the page's own comment EXPLAINING that a proposer needs an adjudicator contains the word, and the
     // check fired on its own explanation. A file that says where its logic lives should not be punished for it.
     ok("!! physics-lab.html registers no proposer of its own",
-        !/registerProposer\s*\(/.test(PAGE),
+        !/registerProposer\s*\(/.test(PAGE + BENCH) && /import \{ SCENES, FORMULAS \} from "\.\/physics\/labBench\.mjs";/.test(PAGE) && !/\bSCENES = \{/.test(PAGE),
         "*** THE PAGE CONTAINED ZERO REFERENCES TO THE ROUNDHOUSE, TO PROPOSERS, OR TO ANY AI WORKER -- not " +
         "hidden, not disabled, ABSENT. *** The question 'where is the Initiate button' had no answer because " +
         "there was no button.");

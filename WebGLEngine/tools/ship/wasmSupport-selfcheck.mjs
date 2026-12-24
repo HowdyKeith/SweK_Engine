@@ -147,14 +147,15 @@ console.log("1. *** THE ITEM SAID '82 FILES TOUCH WASM'. THAT WAS THE LOOSEST RE
     // (physics/learned/nedoNetSimd.mjs, which compiles its own wasm module) and its H129 gate, both calling WebAssembly.Module/Instance.
     // Read off this gate's measured lines on the v4949 tree, not set.
     // 2026-12-23 -- 141 -> 142 (113 -> 114 in code): tools/ship/drawSurveyCmd.mjs, whose page server sends a content type for .wasm.
-    ok("!! 142 files mention .wasm or the WebAssembly API -- the item's number, and it is the loose one",
-        mentions === 142, `${mentions} mention it`);
+    // 2026-12-24 (the car in Avatar Town, and the lab's experiments in a file of their own): 142 -> 143; 114 -> 115 in code, 28 -> 28 comment-only. Read off this gate.
+    ok("!! 143 files mention .wasm or the WebAssembly API -- the item's number, and it is the loose one",
+        mentions === 143, `${mentions} mention it`);
     // *** AND THIS ROW'S TITLE CARRIED A NUMBER ITS ASSERTION DOES NOT CHECK. *** It said "24 of those are
     // comments" while asserting only `inCode === 94`, so when comment-only went to 25 the row kept passing and
     // kept saying 24 -- a title reporting a moving quantity as a fixed one, beside a detail line printing the
     // true value. Both halves are asserted now, so the title cannot drift away from the check underneath it.
-    ok("!! ...but 28 of those are comments and prose only; 114 mention it in live code",
-        inCode === 114 && mentions - inCode === 28, `${inCode} in code, ${mentions - inCode} comment-only`);
+    ok("!! ...but 28 of those are comments and prose only; 115 mention it in live code",
+        inCode === 115 && mentions - inCode === 28, `${inCode} in code, ${mentions - inCode} comment-only`);
     // *** AND MY OWN GREP GAVE 12, WHICH WAS WRONG, FOR THE FOURTH TIME IN THIS CLASS. *** A raw search for
     // /WebAssembly\./ matched wasm-demo.html, where the text is a SENTENCE -- "executed by the bridge's own
     // Node WebAssembly. No Docker" -- and the full stop matched the escaped dot. Same shape as the licence
