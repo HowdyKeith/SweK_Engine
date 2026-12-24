@@ -3296,7 +3296,8 @@
   "tools/ship/tunnelLogin-selfcheck.mjs": 4643,
   "tools/ship/townCar-selfcheck.mjs": 46990,
   "tools/ship/townLab-selfcheck.mjs": 66216,
-  "tools/ship/townFish-selfcheck.mjs": 27000
+  "tools/ship/townFish-selfcheck.mjs": 27000,
+  "tools/ship/townCrab-selfcheck.mjs": 52000
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6474,7 +6475,8 @@
   "tools/ship/tunnelLogin-selfcheck.mjs": 0,
   "tools/ship/townCar-selfcheck.mjs": 0,
   "tools/ship/townLab-selfcheck.mjs": 0,
-  "tools/ship/townFish-selfcheck.mjs": 0
+  "tools/ship/townFish-selfcheck.mjs": 0,
+  "tools/ship/townCrab-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9652,7 +9654,8 @@
   "tools/ship/tunnelLogin-selfcheck.mjs": "2026-12-24T15:13:24.962Z",
   "tools/ship/townCar-selfcheck.mjs": "2026-12-24T19:40:40.000Z",
   "tools/ship/townLab-selfcheck.mjs": "2026-12-24T20:44:59.000Z",
-  "tools/ship/townFish-selfcheck.mjs": "2026-12-24T21:21:52.000Z"
+  "tools/ship/townFish-selfcheck.mjs": "2026-12-24T21:21:52.000Z",
+  "tools/ship/townCrab-selfcheck.mjs": "2026-12-24T21:57:58.000Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12748,7 +12751,8 @@
   "tools/ship/tunnelLogin-selfcheck.mjs": 60000,
   "tools/ship/townCar-selfcheck.mjs": 60000,
   "tools/ship/townLab-selfcheck.mjs": 60000,
-  "tools/ship/townFish-selfcheck.mjs": 60000
+  "tools/ship/townFish-selfcheck.mjs": 60000,
+  "tools/ship/townCrab-selfcheck.mjs": 60000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15921,7 +15925,8 @@
   "tools/ship/tunnelLogin-selfcheck.mjs": true,
   "tools/ship/townCar-selfcheck.mjs": true,
   "tools/ship/townLab-selfcheck.mjs": true,
-  "tools/ship/townFish-selfcheck.mjs": true
+  "tools/ship/townFish-selfcheck.mjs": true,
+  "tools/ship/townCrab-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -19458,7 +19463,8 @@
   "tools/ship/tunnelLogin-selfcheck.mjs": 4643,
   "tools/ship/townCar-selfcheck.mjs": 46990,
   "tools/ship/townLab-selfcheck.mjs": 66216,
-  "tools/ship/townFish-selfcheck.mjs": 27000
+  "tools/ship/townFish-selfcheck.mjs": 27000,
+  "tools/ship/townCrab-selfcheck.mjs": 52000
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -22532,7 +22538,8 @@
   "tools/ship/tunnelLogin-selfcheck.mjs": "2026-12-24T15:13:24.962Z",
   "tools/ship/townCar-selfcheck.mjs": "2026-12-24T19:40:40.000Z",
   "tools/ship/townLab-selfcheck.mjs": "2026-12-24T20:44:59.000Z",
-  "tools/ship/townFish-selfcheck.mjs": "2026-12-24T21:21:52.000Z"
+  "tools/ship/townFish-selfcheck.mjs": "2026-12-24T21:21:52.000Z",
+  "tools/ship/townCrab-selfcheck.mjs": "2026-12-24T21:57:58.000Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -37097,6 +37104,10 @@
   "tools/ship/townFish-selfcheck.mjs": [
    16498,
    27000
+  ],
+  "tools/ship/townCrab-selfcheck.mjs": [
+   16498,
+   52000
   ]
  },
  "contended": {
@@ -40171,7 +40182,8 @@
   "tools/ship/tunnelLogin-selfcheck.mjs": false,
   "tools/ship/townCar-selfcheck.mjs": false,
   "tools/ship/townLab-selfcheck.mjs": false,
-  "tools/ship/townFish-selfcheck.mjs": false
+  "tools/ship/townFish-selfcheck.mjs": false,
+  "tools/ship/townCrab-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -43349,7 +43361,8 @@
   "tools/ship/tunnelLogin-selfcheck.mjs": "alone",
   "tools/ship/townCar-selfcheck.mjs": "alone",
   "tools/ship/townLab-selfcheck.mjs": "alone",
-  "tools/ship/townFish-selfcheck.mjs": "alone"
+  "tools/ship/townFish-selfcheck.mjs": "alone",
+  "tools/ship/townCrab-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

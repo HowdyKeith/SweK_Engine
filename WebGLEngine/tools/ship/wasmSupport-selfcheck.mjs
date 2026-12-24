@@ -150,14 +150,15 @@ console.log("1. *** THE ITEM SAID '82 FILES TOUCH WASM'. THAT WAS THE LOOSEST RE
     // 2026-12-24 (the car in Avatar Town, and the lab's experiments in a file of their own): 142 -> 143; 114 -> 115 in code, 28 -> 28 comment-only. Read off this gate.
     // 2026-12-24 (the physics lab's yard in Avatar Town (world/labYard.mjs, world/labYardScene.mjs, world/townControls.mjs, ui/townLab.mjs, ui/labWorker.mjs), the lab's AI and the curriculum in threads of their own (ai-bridge/labRun.js, labRunWorker.mjs, curriculumWorker.mjs), and their gate): 143 -> 144; 115 -> 116 in code, 28 -> 28 comment-only. Read off this gate.
     // 2026-12-24 (the pond and the fish of Avatar Town): 144 -> 145; 116 -> 117 in code, 28 -> 28 comment-only. Read off this gate.
-    ok("!! 145 files mention .wasm or the WebAssembly API -- the item's number, and it is the loose one",
-        mentions === 145, `${mentions} mention it`);
+    // 2026-12-24 (the beach and the crab of Avatar Town): 145 -> 146; 117 -> 118 in code, 28 -> 28 comment-only. Read off this gate.
+    ok("!! 146 files mention .wasm or the WebAssembly API -- the item's number, and it is the loose one",
+        mentions === 146, `${mentions} mention it`);
     // *** AND THIS ROW'S TITLE CARRIED A NUMBER ITS ASSERTION DOES NOT CHECK. *** It said "24 of those are
     // comments" while asserting only `inCode === 94`, so when comment-only went to 25 the row kept passing and
     // kept saying 24 -- a title reporting a moving quantity as a fixed one, beside a detail line printing the
     // true value. Both halves are asserted now, so the title cannot drift away from the check underneath it.
-    ok("!! ...but 28 of those are comments and prose only; 117 mention it in live code",
-        inCode === 117 && mentions - inCode === 28, `${inCode} in code, ${mentions - inCode} comment-only`);
+    ok("!! ...but 28 of those are comments and prose only; 118 mention it in live code",
+        inCode === 118 && mentions - inCode === 28, `${inCode} in code, ${mentions - inCode} comment-only`);
     // *** AND MY OWN GREP GAVE 12, WHICH WAS WRONG, FOR THE FOURTH TIME IN THIS CLASS. *** A raw search for
     // /WebAssembly\./ matched wasm-demo.html, where the text is a SENTENCE -- "executed by the bridge's own
     // Node WebAssembly. No Docker" -- and the full stop matched the escaped dot. Same shape as the licence

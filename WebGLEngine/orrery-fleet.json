@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "340236706320f6614a832b4aca18f95f1e252ba5",
+ "head": "cb9fc94b23ac55037f03384cd557d52b63822164",
  "bodies": {
   "abyssal-garden": [
    {
@@ -197,7 +197,7 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 41715,
+    "bytes": 42358,
     "sha": "340236706320f6614a832b4aca18f95f1e252ba5"
    },
    {
@@ -1446,7 +1446,7 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 41715,
+    "bytes": 42358,
     "sha": "340236706320f6614a832b4aca18f95f1e252ba5"
    },
    {
@@ -2800,7 +2800,7 @@
    },
    {
     "path": "ui/townBrains.mjs",
-    "bytes": 16532,
+    "bytes": 23630,
     "sha": "340236706320f6614a832b4aca18f95f1e252ba5"
    }
   ],
