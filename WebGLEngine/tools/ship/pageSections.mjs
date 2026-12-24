@@ -395,7 +395,7 @@ export const SECTIONS = [
       // v4642 -- three-probe.html JOINS, out of System Tools, which was one over MAX_PER_PANEL from v4590.
       // It is the vendored three.js/WebGPU compatibility probe: "the two that owe the rig a number" in this
       // drawer's own note, and the same reading that brought ai-presence-orb.html here.
-      pages: ["tsl-probe.html", "tsl-rig.html", "orrery-gpu.html", "gpu-rig-check.html", "ai-presence-orb.html",
+      pages: ["hardware-session.html", "tsl-probe.html", "tsl-rig.html", "orrery-gpu.html", "gpu-rig-check.html", "ai-presence-orb.html",
               "three-probe.html"] },
     { id: "renders", tab: "renders", label: "Renders", note: "the TECHNIQUE: passes, effects, and how a frame is made",
       pages: ["path-tracer.html", "pom-demo.html", "sphere-impostor.html", "krbn.html", "amplified-diff.html",
@@ -667,7 +667,7 @@ export const SECTIONS = [
               // 2026-12-22 -- finger-layer.html: a rigged character playing a body clip while a hand motion takes over its fingers (vendor/emotes and vendor/handcraft, MIT).
               "finger-layer.html",
               // 2026-12-23 -- the avatar line's own pages, out of Recent New Pages, which was full: Visi, two avatars talking, rigging, a high five by webcam, painting.
-              "visi-avatar.html", "rig-avatar.html", "avatar-duet.html", "paint-model.html", "avatar-touch.html", "make-avatar.html", "avatar-town.html", "hardware-session.html",
+              "visi-avatar.html", "rig-avatar.html", "avatar-duet.html", "paint-model.html", "avatar-touch.html", "make-avatar.html", "avatar-town.html",
               // 2026-12-23 -- fingerspell.html: the same character spelling words in the American manual alphabet.
               "fingerspell.html"] },
 

@@ -420,7 +420,7 @@ export const NEXT_ROUNDS = [
         what: "Vendor lovisdotio/cloud-lab's engine/ (MIT, ~3.5 MB, WebGL 2, no build step) into vendor/cloud-lab/ with its LICENSE, and give the rain scenes a cloud sky: cumulonimbus / mammatus / supercell with the `storm` light for a thunderstorm, stratocumulus for drizzle.",
         how: "(a) copy engine/ unmodified plus LICENSE and the tests; run its `node --test tests/*.test.mjs` as a gate row; (b) a thin adapter that renders into its OWN canvas and hands it to the scene as a background texture (its README says that is the supported way to sit beside another renderer); "
             + "(c) map a weather code or rain rate to a family, a density and a wind; (d) MEASURE per-frame cost before wiring it in (SwiftShader in the sandbox, the GTX 1080 on the rig) and say so if it is too heavy for a scene that also draws rain; (e) register the vendored folder with whatever census gate needs it. cells.dat (3,538,944 bytes) must be served beside the modules.",
-        why: "It is the cleanest lift in the review: MIT, self-contained, and the one piece that gives a lightning bolt a cloud to come out of. It was READ, not RUN, in the review -- whether it runs under SwiftShader at all is UNCHECKED.",
+        why: "2026-12-24: avatar-town.html has a cloud sky of its own (world/townScene.mjs, a 2-D noise dome whose cover and darkness follow the weather). It is not cloud-lab's: the vendor and the timing are still to do. It is the cleanest lift in the review: MIT, self-contained, and the one piece that gives a lightning bolt a cloud to come out of. It was READ, not RUN, in the review -- whether it runs under SwiftShader at all is UNCHECKED.",
     },
     {
         id: "rain-scene-rainbow-geometry",
@@ -437,7 +437,7 @@ export const NEXT_ROUNDS = [
         blocker: "OPEN for the sandbox physics; HARDWARE for the GPU solver's speed. Several rounds, not one.",
         what: "A lightning bolt for the rain scenes built from the published physics -- a Laplace field solve, dielectric-breakdown growth with a branching exponent, the Heidler return-stroke current, MTLE decay along the channel, thunder delayed by the speed of sound -- NOT from diluuuu10/triggered-discharge's code (no licence file).",
         how: "Start from physics/discharge/heidler.mjs and render/heidlerWgsl.mjs, which already hold the Heidler current and its 5 percent eta discrepancy. Round 1: a CPU 2-D or small-3-D dielectric-breakdown walk with a seed, gated for determinism and for the branching exponent's effect on the fractal dimension. Round 2: the Laplace solve (Jacobi) on a grid. Round 3: a GPU port and a bolt that starts from the cloud base of rain-scene-cloud-lab-sky. Round 4: thunder from the segment list.",
-        why: "Keith asked whether the triggered-discharge lightning could be triggered in the rain scenes: it cannot be lifted (no licence) and has no embed API, so the route is to re-derive the physics. The live demo is linked from server.html in the meantime.",
+        why: "2026-12-24: ROUND 1 IS DONE for avatar-town.html: world/townWeather.mjs grows a seeded 2-D dielectric-breakdown bolt, lights it with the Heidler current and delays its thunder. Still open: three dimensions, MTLE decay along the channel, the GPU solver, and the other rain scenes. Keith asked whether the triggered-discharge lightning could be triggered in the rain scenes: it cannot be lifted (no licence) and has no embed API, so the route is to re-derive the physics. The live demo is linked from server.html in the meantime.",
     },
     {
         id: "rain-scene-monsoon-sky-and-stream",
@@ -452,7 +452,7 @@ export const NEXT_ROUNDS = [
         blocker: "OPEN for the loader side; the export step needs the hosted studio in a browser (HARDWARE here), and whether its generator runs headless under node is UNCHECKED.",
         what: "Real trees with wind in the rain scenes: export a few species from TreeGen Studio (samg-coder/ProcThreeTree, MIT; https://samg-coder.github.io/ProcThreeTree/) as GLB and let world/treeSpawner.js load them under the names it already asks for (tree_oak, tree_pine, tree_palm), with a wind uniform tied to the storm.",
         how: "(a) Export three species as GLB from the studio and commit them under the asset folder treeSpawner reads, with their licence note; (b) check the textures: ProcThreeTree's assets/michigan/LICENSES.json lists CC0 and CC BY sources per image, so a CC BY image carries attribution -- read it before committing any texture; (c) only if wanted: its threejs-tree-gen module targets three ^0.187.0 and we vendor r186, so test before assuming it loads.",
-        why: "treeSpawner falls back to cube placeholders when no GLB is loaded; this fills that gap without a code lift. Repo is ~106 MB, so take GLBs and not the repo.",
+        why: "2026-12-24: the Kenney trees of avatar-town.html now sway with the wind (world/townScene.mjs swayWith). TreeGen's trees, and world/treeSpawner.js, are still to do. treeSpawner falls back to cube placeholders when no GLB is loaded; this fills that gap without a code lift. Repo is ~106 MB, so take GLBs and not the repo.",
     },
     {
         id: "outcome-contract-for-acting-bridges",

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SweK &middot; Avatar Town</title>
 <meta name="demo:title" content="Avatar Town" />
-<meta name="demo:desc" content="Walk about a small town as your own avatar. Ada and Bo live by the fountain: go up to them and talk, and the AI you pick answers for them." />
+<meta name="demo:desc" content="Walk about a small town as your own avatar: talk with Ada and Bo, sail from the pier, step through a door to a race or a dogfight, call up a storm, and invite friends." />
 <script type="importmap">
 { "imports": { "three": "/vendor/three/three.module.js" } }
 </script>
@@ -16,15 +16,19 @@
   input,select,button { font:inherit; color:#eaf1fb; background:#1b2a40; border:1px solid #3a5273; border-radius:7px; padding:6px 10px; } button { cursor:pointer; } button:disabled { opacity:.5; cursor:default; } button[aria-pressed=true] { border-color:#ff8a8a; } :focus-visible { outline:2px solid #ffd479; outline-offset:1px; }
   #say { position:absolute; left:50%; bottom:26px; transform:translateX(-50%); padding:8px 14px; max-width:min(560px,92vw); text-align:center; } #talk { position:absolute; left:50%; bottom:22px; transform:translateX(-50%); width:min(560px,94vw); padding:12px; } #talk form { display:flex; gap:7px; } #words { flex:1; min-width:0; } #with { color:#b5c6dc; margin-bottom:7px; display:flex; justify-content:space-between; gap:8px; align-items:center; }
   .bubble { position:absolute; transform:translate(-50%,-100%); max-width:280px; padding:7px 11px; background:#fdfefe; color:#152131; border-radius:12px; pointer-events:none; } .bubble b { display:block; font-size:12px; color:#54708f; } .tag { position:absolute; transform:translate(-50%,-100%); font-weight:600; color:#fff; text-shadow:0 1px 4px #0009; pointer-events:none; }
-  #pad { position:absolute; left:20px; bottom:20px; width:120px; height:120px; border-radius:50%; background:#101a2888; border:1px solid #ffffff44; touch-action:none; display:none; } #pad i { position:absolute; left:40px; top:40px; width:40px; height:40px; border-radius:50%; background:#ffffffbb; } @media (pointer:coarse) { #pad { display:block; } #say { bottom:155px; } #talk { bottom:155px; } }
+  #pad { position:absolute; left:20px; bottom:20px; width:120px; height:120px; border-radius:50%; background:#101a2888; border:1px solid #ffffff44; touch-action:none; display:none; } #away { position:absolute; inset:0; background:#0b1220; display:flex; flex-direction:column; z-index:5; } #away iframe { flex:1; border:0; width:100%; } #away .bar { display:flex; gap:9px; align-items:center; padding:8px 12px; flex-wrap:wrap; } #away .bar b { flex:1; } #what { padding:10px 14px; border-top:1px solid #2d425f; max-height:38vh; overflow:auto; } #what form { display:flex; gap:7px; margin-top:8px; } #ask { flex:1; min-width:0; }
+  #guests { position:absolute; left:12px; top:64px; padding:12px; width:min(390px,calc(100vw - 24px)); z-index:3; } #guests p { margin:0 0 8px; color:#b5c6dc; } #guests label { display:flex; gap:7px; align-items:center; margin-bottom:8px; } #guests input { flex:1; min-width:0; } #hello { position:absolute; right:12px; bottom:84px; padding:8px; display:flex; gap:6px; z-index:2; } @media (max-width:900px) { #top a { display:none; } }
+  #pad i { position:absolute; left:40px; top:40px; width:40px; height:40px; border-radius:50%; background:#ffffffbb; } @media (pointer:coarse) { #pad { display:block; } #say { bottom:155px; } #talk { bottom:155px; } }
 </style>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="The town. Arrow keys or W A S D walk, Shift runs, Enter talks to whoever is near"></canvas>
-<div id="top" class="card"><strong>Avatar Town</strong><label>you are <select id="me"></select></label><label>they think with <select id="ai"></select></label><label><input id="voice" type="checkbox" checked /> voices</label><a href="/make-avatar.html" style="color:#9fd0ff">make an avatar</a></div>
+<div id="top" class="card"><strong>Avatar Town</strong><label>you are <select id="me"></select></label><label>they think with <select id="ai"></select></label><label><input id="voice" type="checkbox" checked /> voices</label><label>weather <select id="sky"></select></label><button id="round" type="button">Show me round</button><button id="invite" type="button" aria-expanded="false">Invite friends</button><a href="/make-avatar.html" style="color:#9fd0ff">make an avatar</a></div>
+<div id="guests" class="card" hidden></div><form id="hello" class="card" hidden><input id="hi" maxlength="200" placeholder="Say something to your friends" aria-label="Say something to your friends" autocomplete="off"><button>Say</button></form>
 <div id="say" class="card" role="status">Loading the town&hellip;</div>
 <div id="talk" class="card" hidden><div id="with"><span></span><button id="bye" type="button">Leave</button></div><form><input id="words" type="text" maxlength="400" autocomplete="off" aria-label="Say something" /><button id="mic" type="button" aria-pressed="false" aria-label="Say it out loud" title="Say it out loud">&#127908;</button><button id="send">Say</button></form></div>
 <div id="pad" aria-hidden="true"><i></i></div>
+<div id="away" hidden><div class="bar"><b></b><button id="explain" type="button">What is this?</button><button id="home" type="button">Back to town</button></div><iframe title="Somewhere else"></iframe><div id="what" hidden><div role="status"></div><form><input id="ask" maxlength="300" placeholder="Ask about it" aria-label="Ask about it" autocomplete="off"><button>Ask</button></form></div></div>
 <script type="module">
 // avatar-town.html -- 2026-12-24. world/avatarTown.mjs is the town and the walking; this draws it with Kenney's pieces (vendor/kenney-city, CC0) and puts people in it: you, as the
 // avatar you starred, and Ada and Bo as avatar-duet.html knows them, characters and all (ui/duet.mjs, kevintngo's figure, MIT). Talking goes through ui/aiFeeling.mjs, one question
@@ -33,6 +37,11 @@ import * as THREE from "three";
 import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
 import { clone } from "/vendor/three/jsm/utils/SkeletonUtils.js";
 import * as Town from "/world/avatarTown.mjs";
+import * as Places from "/world/townPlaces.mjs";
+import { KINDS } from "/world/townWeather.mjs";
+import { createPlaces, createWeather, swayWith, weatherSound } from "/world/townScene.mjs";   // 2026-12-24 -- the sea, the doors and the weather
+import { joinTown, roomIn, newRoom } from "/ui/townFriends.mjs";   // friends, through this bridge (ai-bridge/routes/town.js)
+import { tour, factsFor, screenOf, screenFacts, sayScreen } from "/ui/guide.mjs";
 import { rigLook, feelingRgb } from "/ui/avatarFeelings.mjs";
 import { askAi, SYSTEM, PROVIDERS } from "/ui/aiFeeling.mjs";
 import { createMind } from "/ui/avatarMind.mjs";
@@ -44,16 +53,16 @@ import "/ui/kpopFavorites.js";
 import { readSlots, readFavorites, slotModes } from "/ui/avatarFavorites.js";
 
 const $ = (id) => document.getElementById(id), data = document.body.dataset, say = (t) => { $("say").textContent = t || ""; $("say").hidden = !t || !$("talk").hidden; }, keep = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
-const renderer = new THREE.WebGLRenderer({ canvas: $("c"), antialias: true }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(46, 1, 0.1, 160); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-scene.background = new THREE.Color(0x9cc7e6); scene.fog = new THREE.Fog(0x9cc7e6, 45, 110); scene.add(new THREE.HemisphereLight(0xeaf5ff, 0x6d7a5a, 1.7)); const sun = new THREE.DirectionalLight(0xfff1d6, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, far: 60 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
-{ const g = new THREE.Mesh(new THREE.CircleGeometry(150, 40), new THREE.MeshLambertMaterial({ color: 0x86b36a })); g.rotation.x = -Math.PI / 2; g.position.y = -0.05; scene.add(g); }
-const loader = new GLTFLoader(), GROUND = 0.4;   // the tiles are 6 cm thick on a 1 m tile
+const renderer = new THREE.WebGLRenderer({ canvas: $("c"), antialias: true }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(46, 1, 0.1, 700); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+scene.background = new THREE.Color(0x9cc7e6); scene.fog = new THREE.Fog(0x9cc7e6, 45, 110); const hemi = new THREE.HemisphereLight(0xeaf5ff, 0x6d7a5a, 1.7); scene.add(hemi); const sun = new THREE.DirectionalLight(0xfff1d6, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, far: 60 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const loader = new GLTFLoader(), GROUND = 0.4, places = createPlaces(scene, GROUND), weather = createWeather(scene, { sun, hemi, still: calm }), noise = weatherSound(); let boat = Places.newBoat();   // the tiles are 6 cm thick on a 1 m tile
 
 async function build() {
     const all = Town.pieces(), names = [...new Set(all.map((p) => p.name))], model = Object.fromEntries(await Promise.all(names.map(async (n) => [n, (await loader.loadAsync(`/vendor/kenney-city/models/${n}.glb`)).scene])));
     for (const n of names) {   // one draw a mesh of a piece, however many of it there are
         const at = all.filter((p) => p.name === n), m = model[n], place = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), big = new THREE.Vector3(Town.TILE, Town.TILE, Town.TILE); m.updateMatrixWorld(true);
-        m.traverse((o) => { if (!o.isMesh) return; const inst = new THREE.InstancedMesh(o.geometry, o.material, at.length); at.forEach((p, i) => { place.compose(new THREE.Vector3(p.x, 0, p.z), q.setFromAxisAngle(up, p.turn), big).multiply(o.matrixWorld); inst.setMatrixAt(i, place); }); inst.castShadow = !/^(road|grass$|pavement$)/.test(n); inst.receiveShadow = true; inst.frustumCulled = false; scene.add(inst); });
+        m.traverse((o) => { if (!o.isMesh) return; if (/trees/.test(n)) swayWith(o.material, weather.wind); const inst = new THREE.InstancedMesh(o.geometry, o.material, at.length); at.forEach((p, i) => { place.compose(new THREE.Vector3(p.x, 0, p.z), q.setFromAxisAngle(up, p.turn), big).multiply(o.matrixWorld); inst.setMatrixAt(i, place); }); inst.castShadow = !/^(road|grass$|pavement$)/.test(n); inst.receiveShadow = true; inst.frustumCulled = false; scene.add(inst); });
     }
 }
 /** A body in the town, 1.7 m tall, that walks if it has a clip for it. */
@@ -70,7 +79,7 @@ function bodyOf(gltf, { height = 1.7, copy = false, tint = null } = {}) {
         step(dt, speed) {
             if (mixer) { const pace = speed > 3 ? gait.run : speed > 0.1 ? gait.walk : null; if (pace) { until = 0; if (was !== pace) start(pace, false); now.timeScale = Math.max(0.6, speed / (pace === gait.run && gait.run !== gait.walk ? 4.2 : 1.7)); was = pace; } else if (performance.now() > until && (was || until)) { if (gait.stand) start(gait.stand, false); else if (held && now !== held) { held.reset(); held.paused = true; held.setEffectiveWeight(1).play(); now.crossFadeTo(held, 0.25, false); now = held; } if (now) now.timeScale = now === held ? 0 : 1; was = null; until = 0; } mixer.update(dt); }
             if (this.jaw) this.jaw.rotation.x = 0.4 * this.open; if (this.skull) this.skull.rotateZ(0.13 * this.open); if (this.want !== null) this.head = Town.steer(this.head, this.want, 7 * dt);
-            pivot.position.set(this.x, GROUND, this.z); if (!mixer && speed > 0.1) pivot.position.y += 0.05 * Math.abs(Math.sin(performance.now() / 110)); pivot.rotation.y = this.head;
+            pivot.position.set(this.x, this.y === undefined ? GROUND : this.y, this.z); if (!mixer && speed > 0.1 && this.y === undefined) pivot.position.y += 0.05 * Math.abs(Math.sin(performance.now() / 110)); pivot.rotation.y = this.head;
         },
         leave() { scene.remove(pivot); },
     };
@@ -108,7 +117,7 @@ function greet(b) { talking = b; $("talk").hidden = false; $("say").hidden = tru
 function leave() { if (!talking) return; const b = talking; talking = null; if (ear) ear.abort(); if (cut) cut(); $("talk").hidden = true; data.with = ""; b.look(null, null); setTimeout(() => { if (talking !== b) bubble(b, null); }, 1500); $("c").focus(); }
 async function tell(text) {
     text = text.trim(); const b = talking; if (!text || !b || busy) return; busy = true; $("send").disabled = $("mic").disabled = true; if (cut) cut(); bubble(b, "\u2026"); const so = b.lines.slice(-8).map((l) => `Visitor: ${l.you}\nYou: ${l.ai}`).join("\n");
-    const p = $("ai").value, r = await askAi((so ? "So far:\n" + so + "\n\n" : "") + `Visitor: ${text}\n\nYour answer:`, { provider: p, model: p === "ollama" ? keep("voxelengine.sttOllamaModel") || undefined : undefined, system: systemFor(b), emit() {} });
+    const p = $("ai").value, r = await askAi((so ? "So far:\n" + so + "\n\n" : "") + `Visitor: ${text}\n\nYour answer:`, { provider: p, model: p === "ollama" ? keep("voxelengine.sttOllamaModel") || undefined : undefined, system: factsFor(text, await pages()) + systemFor(b), emit() {} });
     busy = false; $("send").disabled = $("mic").disabled = false; if (r.ok) b.lines.push({ you: text, ai: r.text }); data.said = r.ok ? r.text : "\u26a0"; if (talking !== b) return bubble(b, null);
     if (!r.ok) { bubble(b, null); $("with").firstChild.textContent = b.name + " cannot answer: " + r.error; return; } $("with").firstChild.textContent = "Talking with " + b.name; b.look(r.feeling, r.move); await speak(b, r.text);
 }
@@ -122,30 +131,75 @@ $("mic").onclick = async () => {
 
 // walking: keys, the round pad on a touch screen, or a drag that turns the view
 const down = new Set(), KEY = { ArrowUp: "f", KeyW: "f", ArrowDown: "b", KeyS: "b", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r", ShiftLeft: "run", ShiftRight: "run" }; const typing = (e) => /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== "checkbox";
-addEventListener("keydown", (e) => { if (e.code === "Escape") return leave(); if (typing(e)) return; if (KEY[e.code]) { down.add(KEY[e.code]); if (e.code.startsWith("Arrow")) e.preventDefault(); if (talking && KEY[e.code] !== "run") leave(); } else if (e.code === "Enter" && beside && !talking && e.target.tagName !== "BUTTON" && e.target.tagName !== "A") { e.preventDefault(); greet(beside); } });
+addEventListener("keydown", (e) => { if (!$("away").hidden) return; if (e.code === "Escape") { showing = 0; return leave(); } if (typing(e)) return; if (KEY[e.code]) { down.add(KEY[e.code]); if (e.code.startsWith("Arrow")) e.preventDefault(); if (talking && KEY[e.code] !== "run") leave(); } else if (e.code === "Enter" && !talking && e.target.tagName !== "BUTTON" && e.target.tagName !== "A" && act()) e.preventDefault(); });
 addEventListener("keyup", (e) => { if (KEY[e.code]) down.delete(KEY[e.code]); }); addEventListener("blur", () => down.clear());
-let view = 0, tilt = 0.32, drag = null, moved = 0; const pad = { x: 0, y: 0 };   // view 0 looks up the map from the south: the camera is behind you
+let view = 0, tilt = 0.2, drag = null, moved = 0; const pad = { x: 0, y: 0 };   // view 0 looks up the map from the south: the camera is behind you
 $("c").onpointerdown = (e) => { drag = [e.clientX, e.clientY]; moved = 0; $("c").setPointerCapture(e.pointerId); }; $("c").onpointermove = (e) => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy); view -= dx * 0.006; tilt = Math.max(0.08, Math.min(1.1, tilt + dy * 0.004)); drag = [e.clientX, e.clientY]; };
-$("c").onpointerup = $("c").onpointercancel = () => { if (drag && moved < 6 && beside && !talking) greet(beside); drag = null; };
+$("c").onpointerup = $("c").onpointercancel = () => { if (drag && moved < 6 && !talking) act(); drag = null; };
 { const P = $("pad"), k = P.firstElementChild, set = (e) => { const r = P.getBoundingClientRect(); let x = (e.clientX - r.left) / 60 - 1, y = (e.clientY - r.top) / 60 - 1; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } pad.x = x; pad.y = y; k.style.transform = `translate(${x * 36}px,${y * 36}px)`; }; P.onpointerdown = (e) => { P.setPointerCapture(e.pointerId); if (talking) leave(); set(e); }; P.onpointermove = (e) => { if (P.hasPointerCapture(e.pointerId)) set(e); }; P.onpointerup = P.onpointercancel = () => { pad.x = pad.y = 0; k.style.transform = ""; }; }
 
 const eye = new THREE.Vector3(), aim = new THREE.Vector3(), tmp = new THREE.Vector3(); let last = 0, size = "", close = 5.2;
+let clockT = 0, hint = "", door = null, showing = 0, look = null;
+const WALKING = "Walk with the arrow keys or W A S D; Shift runs; drag to look around.";
+/** Enter, or a tap: whatever is at hand, the nearest person first. */
+function act() {
+    if (boat.aboard) { const to = Places.ashore(boat); if (!to) return false; boat = { ...boat, ...Places.newBoat() }; Object.assign(me, to); me.y = undefined; view = 0; data.at = "town"; return true; }
+    if (beside) { greet(beside); return true; } if (door) { goTo(door); return true; }
+    if (Places.canBoard(me, boat)) { boat = { ...boat, aboard: true, v: 0 }; view = boat.head + Math.PI; data.at = "sea"; return true; } return false;
+}
 function tick(dt) {
-    const fx = (down.has("r") - down.has("l")) + pad.x, fz = (down.has("b") - down.has("f")) + pad.y, len = Math.hypot(fx, fz); let speed = 0;
-    if (len > 0.15 && !talking) { const v = (down.has("run") || Math.hypot(pad.x, pad.y) > 0.92 ? Town.RUN : Town.WALK) * Math.min(1, len), a = Math.atan2(fx, fz) + view, to = Town.move(me, Math.sin(a) * v * dt, Math.cos(a) * v * dt, folk); speed = Math.hypot(to.x - me.x, to.z - me.z) / Math.max(1e-4, dt); me.x = to.x; me.z = to.z; me.want = a; if (!down.has("l") && !down.has("r") && !drag && fz < 0 && !pad.x) view = Town.steer(view, a + Math.PI, 0.6 * dt); }
+    clockT += dt; const wx = weather.now, R = down.has("r") - down.has("l") + pad.x, F = down.has("f") - down.has("b") - pad.y, fx = R, fz = -F, len = Math.hypot(fx, fz); let speed = 0;
+    if (boat.aboard) { const was = boat.head; boat = Places.sail(boat, Math.max(-1, Math.min(1, F)), -Math.max(-1, Math.min(1, R)), dt); if (!drag) view += boat.head - was; }
+    boat = Places.sit(boat, places.sea, clockT, wx.swell);
+    if (boat.aboard) { const s = Math.sin(boat.head), c = Math.cos(boat.head); me.x = boat.x - 1.1 * s; me.z = boat.z - 1.1 * c; me.y = boat.y + 0.6 + 1.1 * Math.sin(boat.pitch); me.head = boat.head; me.want = null; }
+    else if (len > 0.15 && !talking) { const v = (down.has("run") || Math.hypot(pad.x, pad.y) > 0.92 ? Town.RUN : Town.WALK) * Math.min(1, len), a = Math.atan2(fx, fz) + view, to = Town.move(me, Math.sin(a) * v * dt, Math.cos(a) * v * dt, folk); speed = Math.hypot(to.x - me.x, to.z - me.z) / Math.max(1e-4, dt); me.x = to.x; me.z = to.z; me.want = a; if (!down.has("l") && !down.has("r") && !drag && fz < 0 && !pad.x) view = Town.steer(view, a + Math.PI, 0.6 * dt); }
     else if (talking) me.want = Math.atan2(talking.x - me.x, talking.z - me.z);
-    me.step(dt, speed); const n = Town.near(me, folk); for (const b of folk) { if (b === talking || b === n) b.want = Math.atan2(me.x - b.x, me.z - b.z); b.step(dt, 0); }
-    if (n !== beside) { beside = n; data.near = n ? n.name : ""; if (!talking) say(n ? `${n.name} is here. Press Enter, or tap, to talk.` : "Walk with the arrow keys or W A S D; Shift runs; drag to look around."); }
+    me.step(dt, speed); const n = boat.aboard ? null : Town.near(me, folk); for (const b of folk) { if (b === talking || b === n) b.want = Math.atan2(me.x - b.x, me.z - b.z); b.step(dt, 0); }
+    if (n !== beside) { beside = n; data.near = n ? n.name : ""; } door = n || boat.aboard ? null : Places.doorNear(me); data.door = door ? door.id : "";
+    const h = n ? `${n.name} is here. Press Enter, or tap, to talk.` : door ? `The ${door.name.toLowerCase()}. Press Enter, or tap, to go in.` : boat.aboard ? (Places.ashore(boat) ? "Up sails on, left and right steer. Press Enter to step ashore." : "Up sails on, left and right steer. Come back to the end of the pier to step ashore.") : Places.canBoard(me, boat) ? "The boat. Press Enter, or tap, to take it out." : WALKING;
+    if (h !== hint) { hint = h; if (!talking && !showing) say(h); }
+    if (town9) for (const p of town9.folk.values()) if (p.body) { const q = town9.at(p); Object.assign(p.body, { x: q.x, z: q.z, y: p.aboard ? q.y : undefined, want: q.head }); p.body.step(dt, p.aboard ? 0 : q.speed); }
 }
 function draw(dt) {
     const w = innerWidth, h = innerHeight; if (size !== w + "x" + h) { size = w + "x" + h; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-    const k = dt ? 1 - Math.exp(-6 * dt) : 1; let far = talking ? 3.4 : 5.2; const at = talking ? [(me.x + talking.x) / 2, (me.z + talking.z) / 2] : [me.x, me.z], yaw = talking ? Math.atan2(talking.x - me.x, talking.z - me.z) + 1.25 : view; for (let d = 0.6; d < far; d += 0.25) if (Town.blocked(at[0] + Math.sin(yaw) * Math.cos(tilt) * d, at[1] + Math.cos(yaw) * Math.cos(tilt) * d, 0.25) && d * Math.sin(tilt) < 6) { far = Math.max(1, d - 0.25); break; }   // not inside a house
-    close += (far - close) * (far < close ? Math.min(1, 3 * k) : k); aim.lerp(tmp.set(at[0], GROUND + 1.35, at[1]), k); eye.set(aim.x + Math.sin(yaw) * Math.cos(tilt) * close, aim.y + Math.sin(tilt) * close, aim.z + Math.cos(yaw) * Math.cos(tilt) * close); cam.position.lerp(eye, dt ? 1 - Math.exp(-12 * dt) : 1); cam.lookAt(aim);
-    sun.target.position.set(me.x, 0, me.z); sun.position.set(me.x + 14, 24, me.z + 11); renderer.render(scene, cam);
-    for (const b of folk) { tmp.set(b.x, GROUND + b.tall + 0.22, b.z).project(cam); const seen = tmp.z < 1 && Math.abs(tmp.x) < 1.2, X = (tmp.x * 0.5 + 0.5) * w + "px", Y = (0.5 - tmp.y * 0.5) * h + "px"; for (const [e, on] of [[b.tag, !b.bubble && Math.hypot(b.x - me.x, b.z - me.z) < 22], [b.bubble, true]]) if (e) { e.style.display = seen && on ? "" : "none"; e.style.left = X; e.style.top = Y; } }
+    const k = dt ? 1 - Math.exp(-6 * dt) : 1; let far = talking ? 3.4 : look ? 7 : boat.aboard ? 11 : 5.2; const at = talking ? [(me.x + talking.x) / 2, (me.z + talking.z) / 2] : look ? [look.x, look.z] : [me.x, me.z], yaw = look ? (look.z > 30 ? 0.5 : 0.35 * Math.sin(clockT * 0.4)) : talking ? Math.atan2(talking.x - me.x, talking.z - me.z) + 1.25 : view; for (let d = 0.6; d < far; d += 0.25) if (at[1] < 30 && !look && Town.blocked(at[0] + Math.sin(yaw) * Math.cos(tilt) * d, at[1] + Math.cos(yaw) * Math.cos(tilt) * d, 0.25) && d * Math.sin(tilt) < 6) { far = Math.max(1, d - 0.25); break; }   // not inside a house
+    close += (far - close) * (far < close ? Math.min(1, 3 * k) : k); aim.lerp(tmp.set(at[0], (!look && me.y !== undefined ? me.y : GROUND) + 1.35, at[1]), look && !calm ? 0.45 * k : k); eye.set(aim.x + Math.sin(yaw) * Math.cos(tilt) * close, aim.y + Math.sin(tilt) * close, aim.z + Math.cos(yaw) * Math.cos(tilt) * close); cam.position.lerp(eye, dt ? 1 - Math.exp(-12 * dt) : 1); cam.lookAt(aim);
+    sun.target.position.set(me.x, 0, me.z); sun.position.set(me.x + 14, 24, me.z + 11); const ear = { x: me.x, y: 1.6, z: me.z, yaw: view }, sky = weather.step(dt, clockT, cam.position, ear); places.step(clockT, boat, { swell: sky.swell, wind: sky.wind, near: door && door.id, x: me.x, z: me.z }); noise.rain(weather.now.rain, $("voice").checked && !document.hidden && $("away").hidden);
+    renderer.render(scene, cam); const labelled = town9 ? [...folk, ...[...town9.folk.values()].map((p) => p.body).filter(Boolean)] : folk;
+    for (const b of labelled) { tmp.set(b.x, (b.y === undefined ? GROUND : b.y) + b.tall + 0.22, b.z).project(cam); const seen = tmp.z < 1 && Math.abs(tmp.x) < 1.2, X = (tmp.x * 0.5 + 0.5) * w + "px", Y = (0.5 - tmp.y * 0.5) * h + "px"; for (const [e, on] of [[b.tag, !b.bubble && Math.hypot(b.x - me.x, b.z - me.z) < 22], [b.bubble, true]]) if (e) { e.style.display = seen && on ? "" : "none"; e.style.left = X; e.style.top = Y; } }
 }
-function frame(ms) { requestAnimationFrame(frame); const dt = Math.min(0.05, (ms - last) / 1000 || 0); last = ms; if (document.hidden) return; if (!frame.off) tick(dt); draw(dt); }
-Promise.all([build(), become($("me").value), people()]).then(() => { say("Walk with the arrow keys or W A S D; Shift runs; drag to look around."); aim.set(me.x, 1.7, me.z); tick(0); draw(0); requestAnimationFrame(frame); data.town = "ready"; $("c").focus(); window.town = { me: () => me, folk, frame, tick, draw, down, renderer, view: (v) => { if (v !== undefined) view = v; return view; } }; })
+// 2026-12-24 -- somewhere else: the page opens over the town, which waits, and is where you left it when you come back
+let pageList = null; const pages = async () => { if (!pageList) { try { pageList = (await (await fetch("/page-index.json")).json()).pages.map((p) => ({ name: p.f, title: p.t, about: p.d })); } catch (e) { return []; } } return pageList; };
+const gone = $("away").querySelector("iframe"), told = $("what").querySelector("[role=status]");
+function goTo(d) { down.clear(); $("away").querySelector("b").textContent = d.name; $("what").hidden = true; told.textContent = ""; $("away").hidden = false; data.at = d.id; gone.src = d.page; gone.focus(); noise.rain(0, false); }
+function comeBack() { if ($("away").hidden) return; if (cut) cut(); gone.src = "about:blank"; $("away").hidden = true; data.at = "town"; last = performance.now(); if (me) { me.z += me.z < 10 ? 1.2 : 0; } $("c").focus(); }
+$("home").onclick = comeBack; const screenNow = async () => { const p = (await pages()).find((q) => gone.contentWindow.location.pathname === "/" + q.name); return screenOf(gone.contentDocument, p || null); };
+$("explain").onclick = async () => { $("what").hidden = false; try { const seen = await screenNow(), d = Places.DOORS.find((q) => q.id === data.at); told.textContent = sayScreen(d && gone.contentWindow.location.pathname === d.page ? { ...seen, title: "the " + d.name.toLowerCase(), about: d.about } : seen); } catch (e) { told.textContent = "It has not finished loading yet. Try again in a moment."; } $("ask").focus(); };
+$("what").querySelector("form").onsubmit = async (e) => { e.preventDefault(); const q = $("ask").value.trim(), p = $("ai").value; if (!q || busy) return; busy = true; $("ask").value = ""; told.textContent = "\u2026"; let facts = ""; try { facts = screenFacts(await screenNow()); } catch (x) {}
+    const r = await askAi(`They ask: ${q}\n\nYour answer:`, { provider: p, model: p === "ollama" ? keep("voxelengine.sttOllamaModel") || undefined : undefined, system: `You are ${folk[0].name}, showing a friend round the SweK Engine. ` + facts + SYSTEM, emit() {} }); busy = false; told.textContent = r.ok ? r.text : "I cannot answer: " + r.error; };
+
+// the round of the town: the view goes from place to place and Ada says what is there, with no AI
+$("round").onclick = async () => { if (showing) { showing = 0; if (cut) cut(); return; } if (talking) leave(); const mineNow = showing = Math.random() || 1; $("round").textContent = "Stop"; $("round").setAttribute("aria-pressed", "true"); for (const t of tour(folk[0].name)) { if (showing !== mineNow) break; look = t; data.tour = t.say.slice(0, 40); say(t.say); await speak(folk[0], t.say); } bubble(folk[0], null); showing = 0; look = null; data.tour = ""; $("round").textContent = "Show me round"; $("round").setAttribute("aria-pressed", "false"); hint = ""; $("c").focus(); };
+
+for (const [k, v] of Object.entries(KINDS)) $("sky").add(new Option(v.label, k)); $("sky").onchange = () => { weather.set($("sky").value); data.sky = $("sky").value; noise.start(); $("c").focus(); }; weather.onThunder = (b) => { data.thunder = String(+(data.thunder || 0) + 1); if ($("voice").checked) noise.thunder(b); };
+
+// friends: nothing is sent until you invite somebody, or come by an invitation
+let town9 = null; const friendBody = async (p) => { let g = null; for (const u of [p.avatar, "/GPU_Assets/RobotExpressive.glb"]) if (u && !g) try { g = await loader.loadAsync(u); } catch (e) {} if (!g || !town9 || town9.folk.get(p.n) !== p) return; p.body = Object.assign(bodyOf(g, { copy: true, height: 1.75 }), { name: p.name, x: p.x, z: p.z, head: p.head, tag: tagOf("tag", p.name), bubble: null }); p.body.n = p.n; data.friends = String([...town9.folk.values()].filter((q) => q.body).length); };
+const myName = () => (keep("swek.town.name") || (mind.now.keep && mind.now.you) || "Friend").slice(0, 24);
+function join(room) {
+    if (town9) return; data.room = room; $("hello").hidden = false; $("invite").textContent = "Friends"; town9 = joinTown({ room, where: () => ({ name: myName(), avatar: data.me || "", x: me.x, y: me.y || 0, z: me.z, head: me.head, doing: "", aboard: boat.aboard }), on: { came: friendBody, left(p) { if (p.body) { bubble(p.body, null); p.body.tag.remove(); p.body.leave(); p.body = null; } data.friends = String([...(town9 ? town9.folk.values() : [])].filter((q) => q.body).length); },
+        said(p, t) { data.heard = t; if (p.body) { p.body.name = p.name; bubble(p.body, t); clearTimeout(p.body.hush); p.body.hush = setTimeout(() => bubble(p.body, null), 2500 + t.length * 70); } }, trouble(why) { say(why ? "Your friends cannot be reached: " + why : hint); } } });
+}
+$("hello").onsubmit = (e) => { e.preventDefault(); const t = $("hi").value.trim(); $("hi").value = ""; if (t && town9) town9.say(t); $("c").focus(); }; addEventListener("pagehide", () => { if (town9) town9.leave(); });
+$("invite").onclick = async () => {
+    const G = $("guests"); G.hidden = !G.hidden; $("invite").setAttribute("aria-expanded", String(!G.hidden)); if (G.hidden) return; G.style.top = $("top").getBoundingClientRect().bottom + 8 + "px"; if (!town9) join(roomIn(location.search) || newRoom()); G.replaceChildren(); const add = (tag, text, more = {}) => { const e = Object.assign(document.createElement(tag), more); if (text) e.textContent = text; G.append(e); return e; };
+    const l = add("label", "Your name "), nm = Object.assign(document.createElement("input"), { value: myName(), maxLength: 24 }); l.append(nm); nm.onchange = () => keep("swek.town.name", nm.value.trim()); let links = {}; try { links = await (await fetch("/town/invite")).json(); } catch (e) {} const path = "/avatar-town.html?room=" + town9.room, own = /^(localhost|127\.|\[::1\])/.test(location.host);
+    const show = (what, base) => { add("p", what); const row = add("label", ""), box = Object.assign(document.createElement("input"), { value: base + path, readOnly: true }), b = Object.assign(document.createElement("button"), { type: "button", textContent: "Copy" }); b.onclick = async () => { try { await navigator.clipboard.writeText(box.value); b.textContent = "Copied"; } catch (e) { box.select(); } }; row.append(box, b); };
+    if (!own) show("Send this link. Whoever opens it walks in, eight at most.", location.origin); else { if (links.near) show("For someone on your own network:", links.near); if (links.far) show("For someone anywhere, through your open tunnel:", links.far); else add("p", "For someone further away, open a tunnel on the front page first, then press this again."); }
+    add("p", "Friends see your avatar, your name and what you type to them. Your talks with Ada and Bo stay with you.");
+};
+function frame(ms) { requestAnimationFrame(frame); const dt = Math.min(0.05, (ms - last) / 1000 || 0); last = ms; if (document.hidden || !$("away").hidden) return; if (!frame.off) tick(dt); draw(dt); }
+Promise.all([build(), become($("me").value), people()]).then(() => { if (roomIn(location.search)) join(roomIn(location.search)); say(WALKING); aim.set(me.x, 1.7, me.z); tick(0); draw(0); requestAnimationFrame(frame); data.at = "town"; data.town = "ready"; $("c").focus(); window.town = { places, weather, act, comeBack, boat: (b) => (b ? (boat = b) : boat), friends: () => town9, me: () => me, folk, frame, tick, draw, down, renderer, view: (v) => { if (v !== undefined) view = v; return view; } }; })
     .catch((e) => { data.town = "failed"; say("The town could not be loaded: " + ((e && e.message) || e)); });
 </script>
 </body>

@@ -2022,6 +2022,7 @@ const workbookBridge = require("./workbookBridge.js");     // v1124 — assemble
 const packagerBridge = require("./packagerBridge.js");     // v1125 — Gmail-safe copy of the whole engine
 const githubBridge = require("./githubBridge.js");         // v1126 — manage your GitHub repos + publish releases
 const githubRoutes = require("./routes/github.js");           // 2026-12-24 -- /github/*
+const townRoutes = require("./routes/town.js");               // 2026-12-24 -- /town/*: friends in avatar-town.html
 const sourceChainBridge = require("./sourceChainBridge.js"); // v3964 — clone -> verify -> STOP; publish is a second, gated press
 const rustdeskBridge = require("./rustdeskBridge.js");
 const tailremoteBridge = require("./tailremoteBridge.js");   // v4944 -- TailRemote noticed, never installed: /node/caps `tailremote`
@@ -16422,6 +16423,7 @@ ${text.replace(/'/g, "''")}
     if (req.method === "POST" && req.url === "/package/gmailsafe-from-zip") { readJson(d => packagerBridge.makeGmailSafeFromZip(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
     // v1126 -- the GitHub manager. 2026-12-24 -- all 38 of its routes are in ai-bridge/routes/github.js: the first family taken out of this file, which is one request handler of 1 MB.
     if (githubRoutes(req, res, { sendJson, readJson, githubBridge, _isTrustedReq })) return;
+    if (townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq, links: () => { let far = null; try { far = require("./tunnelHealth.js").shareableTunnelUrl(hostingBridge.tunnelStatus()) || null; } catch {} return { near: lanBaseUrl(), far }; } })) return;
     // v1983 — headless render QA (tools/render-qa). Trusted/local-only: it spawns a browser + reads local
     // screenshots of this machine's pages, so keep it off the public tunnel.
     if (req.method === "GET" && req.url === "/render-qa/pages") { if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only" }, 403); return; } Promise.resolve(renderQaBridge.pages()).then((r) => sendJson(r)).catch((e) => sendJson({ ok: false, error: String(e && e.message || e) }, 500)); return; }

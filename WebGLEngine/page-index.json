@@ -254,7 +254,7 @@
   {
    "f": "avatar-town.html",
    "t": "SweK &middot; Avatar Town",
-   "d": "Walk about a small town as your own avatar. Ada and Bo live by the fountain: go up to them and talk, and the AI you pick answers for them.",
+   "d": "Walk about a small town as your own avatar: talk with Ada and Bo, sail from the pier, step through a door to a race or a dogfight, call up a storm, and invite friends.",
    "g": "avatars",
    "s": "avatars",
    "p": 0
@@ -1871,8 +1871,8 @@
    "f": "hardware-session.html",
    "t": "Hardware Session",
    "d": "One sitting that shows everything never yet seen on a real graphics card, times each one, asks if it looks right, and saves the answers.",
-   "g": "avatars",
-   "s": "avatars",
+   "g": "rendertsl",
+   "s": "render",
    "p": 0
   },
   {

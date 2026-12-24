@@ -7,10 +7,13 @@
 "use strict";
 import { askAi, SYSTEM } from "./aiFeeling.mjs";
 import { systemOf, promptOf, LIMITS } from "./avatarMind.mjs";
+import { factsFor } from "./guide.mjs";
 import { ACTIONS_SYSTEM, wishOf, carryOut, isYes, isNo } from "./avatarActions.mjs";
 
 /** ask(text, { spoken, ...askAi's options }) -> { ok, text, more, buttons } or { ok: false, error }. `more` is what came of the wish, `buttons` what to press. */
 export function createChat({ mind, hands, ask = askAi }) {
+    // 2026-12-24 -- a guide: the pages that bear on what was said, in their own words, so that "what is there about the sea?" is answered from what is here
+    const known = async (text) => { try { return factsFor(text, await hands.pages()); } catch (e) { return ""; } };
     let waits = null, here = [];   // here: this visit's lines, all there is when nothing is to be kept
     return {
         get waiting() { return !!waits; },
@@ -21,7 +24,7 @@ export function createChat({ mind, hands, ask = askAi }) {
             const w = waits; waits = null;
             if (w && isYes(text)) return { ok: true, text: "Running it now.", more: "", buttons: [], later: w.run() };
             if (w && isNo(text)) return { ok: true, text: "All right, I won't.", more: "", buttons: [] };
-            const m = mind.reload(), r = await ask(promptOf(text, m.keep ? m.lines : here, spoken), { ...opts, system: systemOf(m) + ACTIONS_SYSTEM + SYSTEM }); if (!r.ok) return r;
+            const m = mind.reload(), r = await ask(promptOf(text, m.keep ? m.lines : here, spoken), { ...opts, system: systemOf(m) + (await known(text)) + ACTIONS_SYSTEM + SYSTEM }); if (!r.ok) return r;
             const did = await carryOut(wishOf(r.wish), hands); waits = did.waits;
             here = [...here, { you: text, ai: r.text }].slice(-LIMITS.lines); mind.said(text, r.text); const learned = mind.learn(r.remember || []);
             return { ok: true, text: r.text, more: did.text, buttons: did.buttons, learned };

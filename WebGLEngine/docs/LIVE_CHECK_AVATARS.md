@@ -69,3 +69,11 @@ It is in order of what matters most. Stop wherever you like.
 - [ ] In the town you are that avatar. It walks the way it faces, and its feet do not slide badly.
 - [ ] Talk to Ada, walk away, come back. She remembers what you said, until the page is reloaded.
 - [ ] It draws smoothly. If not, note the graphics card and the size of the window.
+- [ ] Walk south to the end of the pier and take the boat out. She rises and falls with the waves you see.
+- [ ] Pick **Thunderstorm**. Rain, bolts over the houses, and thunder a moment after each. Note if the storm slows it down.
+- [ ] Go through each of the three doors and come back. Press **What is this?** and ask a question about the page.
+- [ ] Press **Show me round** and listen to the whole tour.
+- [ ] Press **Invite friends** and open the link on a phone or second computer. You see each other move, and what you type appears.
+
+## 11. Hardware session, `/hardware-session.html`, about 10 minutes
+- [ ] Press start and answer at each of the ten stops. Save the results at the end and send them.

@@ -3285,7 +3285,13 @@
   "tools/ship/avatarSees-selfcheck.mjs": 34777,
   "tools/ship/solidMaterials-selfcheck.mjs": 27911,
   "tools/ship/makeAvatar-selfcheck.mjs": 49274,
-  "tools/ship/avatarTown-selfcheck.mjs": 3578
+  "tools/ship/avatarTown-selfcheck.mjs": 3578,
+  "tools/ship/townWorld-selfcheck.mjs": 10935,
+  "tools/ship/townFriends-selfcheck.mjs": 3320,
+  "tools/ship/frontDoor-selfcheck.mjs": 3574,
+  "tools/ship/changed-selfcheck.mjs": 9233,
+  "tools/ship/hardwareSession-selfcheck.mjs": 3679,
+  "tools/ship/bridgeRoutes-selfcheck.mjs": 161
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6452,7 +6458,13 @@
   "tools/ship/avatarSees-selfcheck.mjs": 0,
   "tools/ship/solidMaterials-selfcheck.mjs": 0,
   "tools/ship/makeAvatar-selfcheck.mjs": 0,
-  "tools/ship/avatarTown-selfcheck.mjs": 0
+  "tools/ship/avatarTown-selfcheck.mjs": 0,
+  "tools/ship/townWorld-selfcheck.mjs": 0,
+  "tools/ship/townFriends-selfcheck.mjs": 0,
+  "tools/ship/frontDoor-selfcheck.mjs": 0,
+  "tools/ship/changed-selfcheck.mjs": 0,
+  "tools/ship/hardwareSession-selfcheck.mjs": 0,
+  "tools/ship/bridgeRoutes-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9619,7 +9631,13 @@
   "tools/ship/avatarSees-selfcheck.mjs": "2026-12-24T14:01:49.219Z",
   "tools/ship/solidMaterials-selfcheck.mjs": "2026-12-24T14:02:17.333Z",
   "tools/ship/makeAvatar-selfcheck.mjs": "2026-12-24T14:03:06.806Z",
-  "tools/ship/avatarTown-selfcheck.mjs": "2026-12-24T14:03:10.609Z"
+  "tools/ship/avatarTown-selfcheck.mjs": "2026-12-24T14:03:10.609Z",
+  "tools/ship/townWorld-selfcheck.mjs": "2026-12-24T14:53:42.696Z",
+  "tools/ship/townFriends-selfcheck.mjs": "2026-12-24T14:53:46.409Z",
+  "tools/ship/frontDoor-selfcheck.mjs": "2026-12-24T14:53:50.447Z",
+  "tools/ship/changed-selfcheck.mjs": "2026-12-24T14:54:00.157Z",
+  "tools/ship/hardwareSession-selfcheck.mjs": "2026-12-24T14:54:04.222Z",
+  "tools/ship/bridgeRoutes-selfcheck.mjs": "2026-12-24T14:54:04.776Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12704,7 +12722,13 @@
   "tools/ship/avatarSees-selfcheck.mjs": 60000,
   "tools/ship/solidMaterials-selfcheck.mjs": 60000,
   "tools/ship/makeAvatar-selfcheck.mjs": 60000,
-  "tools/ship/avatarTown-selfcheck.mjs": 60000
+  "tools/ship/avatarTown-selfcheck.mjs": 60000,
+  "tools/ship/townWorld-selfcheck.mjs": 60000,
+  "tools/ship/townFriends-selfcheck.mjs": 60000,
+  "tools/ship/frontDoor-selfcheck.mjs": 60000,
+  "tools/ship/changed-selfcheck.mjs": 60000,
+  "tools/ship/hardwareSession-selfcheck.mjs": 60000,
+  "tools/ship/bridgeRoutes-selfcheck.mjs": 60000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15866,7 +15890,13 @@
   "tools/ship/avatarSees-selfcheck.mjs": true,
   "tools/ship/solidMaterials-selfcheck.mjs": true,
   "tools/ship/makeAvatar-selfcheck.mjs": true,
-  "tools/ship/avatarTown-selfcheck.mjs": true
+  "tools/ship/avatarTown-selfcheck.mjs": true,
+  "tools/ship/townWorld-selfcheck.mjs": true,
+  "tools/ship/townFriends-selfcheck.mjs": true,
+  "tools/ship/frontDoor-selfcheck.mjs": true,
+  "tools/ship/changed-selfcheck.mjs": true,
+  "tools/ship/hardwareSession-selfcheck.mjs": true,
+  "tools/ship/bridgeRoutes-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -19392,7 +19422,13 @@
   "tools/ship/avatarSees-selfcheck.mjs": 34777,
   "tools/ship/solidMaterials-selfcheck.mjs": 27911,
   "tools/ship/makeAvatar-selfcheck.mjs": 49274,
-  "tools/ship/avatarTown-selfcheck.mjs": 3578
+  "tools/ship/avatarTown-selfcheck.mjs": 3578,
+  "tools/ship/townWorld-selfcheck.mjs": 10935,
+  "tools/ship/townFriends-selfcheck.mjs": 3320,
+  "tools/ship/frontDoor-selfcheck.mjs": 3574,
+  "tools/ship/changed-selfcheck.mjs": 9233,
+  "tools/ship/hardwareSession-selfcheck.mjs": 3679,
+  "tools/ship/bridgeRoutes-selfcheck.mjs": 161
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -22455,7 +22491,13 @@
   "tools/ship/avatarSees-selfcheck.mjs": "2026-12-24T14:01:49.219Z",
   "tools/ship/solidMaterials-selfcheck.mjs": "2026-12-24T14:02:17.333Z",
   "tools/ship/makeAvatar-selfcheck.mjs": "2026-12-24T14:03:06.806Z",
-  "tools/ship/avatarTown-selfcheck.mjs": "2026-12-24T14:03:10.609Z"
+  "tools/ship/avatarTown-selfcheck.mjs": "2026-12-24T14:03:10.609Z",
+  "tools/ship/townWorld-selfcheck.mjs": "2026-12-24T14:53:42.696Z",
+  "tools/ship/townFriends-selfcheck.mjs": "2026-12-24T14:53:46.409Z",
+  "tools/ship/frontDoor-selfcheck.mjs": "2026-12-24T14:53:50.447Z",
+  "tools/ship/changed-selfcheck.mjs": "2026-12-24T14:54:00.157Z",
+  "tools/ship/hardwareSession-selfcheck.mjs": "2026-12-24T14:54:04.222Z",
+  "tools/ship/bridgeRoutes-selfcheck.mjs": "2026-12-24T14:54:04.776Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -36983,6 +37025,24 @@
   ],
   "tools/ship/avatarTown-selfcheck.mjs": [
    3578
+  ],
+  "tools/ship/townWorld-selfcheck.mjs": [
+   10935
+  ],
+  "tools/ship/townFriends-selfcheck.mjs": [
+   3320
+  ],
+  "tools/ship/frontDoor-selfcheck.mjs": [
+   3574
+  ],
+  "tools/ship/changed-selfcheck.mjs": [
+   9233
+  ],
+  "tools/ship/hardwareSession-selfcheck.mjs": [
+   3679
+  ],
+  "tools/ship/bridgeRoutes-selfcheck.mjs": [
+   161
   ]
  },
  "contended": {
@@ -40046,7 +40106,13 @@
   "tools/ship/avatarSees-selfcheck.mjs": false,
   "tools/ship/solidMaterials-selfcheck.mjs": false,
   "tools/ship/makeAvatar-selfcheck.mjs": false,
-  "tools/ship/avatarTown-selfcheck.mjs": false
+  "tools/ship/avatarTown-selfcheck.mjs": false,
+  "tools/ship/townWorld-selfcheck.mjs": false,
+  "tools/ship/townFriends-selfcheck.mjs": false,
+  "tools/ship/frontDoor-selfcheck.mjs": false,
+  "tools/ship/changed-selfcheck.mjs": false,
+  "tools/ship/hardwareSession-selfcheck.mjs": false,
+  "tools/ship/bridgeRoutes-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -43213,7 +43279,13 @@
   "tools/ship/avatarSees-selfcheck.mjs": "alone",
   "tools/ship/solidMaterials-selfcheck.mjs": "alone",
   "tools/ship/makeAvatar-selfcheck.mjs": "alone",
-  "tools/ship/avatarTown-selfcheck.mjs": "alone"
+  "tools/ship/avatarTown-selfcheck.mjs": "alone",
+  "tools/ship/townWorld-selfcheck.mjs": "alone",
+  "tools/ship/townFriends-selfcheck.mjs": "alone",
+  "tools/ship/frontDoor-selfcheck.mjs": "alone",
+  "tools/ship/changed-selfcheck.mjs": "alone",
+  "tools/ship/hardwareSession-selfcheck.mjs": "alone",
+  "tools/ship/bridgeRoutes-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

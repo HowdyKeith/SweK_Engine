@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-24T14:03:10.609Z",
+ "at": "2026-12-24T14:54:04.776Z",
  "poolAt": "2026-12-18T14:11:14.315Z",
  "poolHorizon": "2026-11-27T17:58:53.294Z",
  "budgetMs": 3000,
@@ -4666,6 +4666,12 @@
    "at": "2026-09-07T22:31:49.491Z"
   },
   {
+   "gate": "tools/ship/bridgeRoutes-selfcheck.mjs",
+   "ms": 161,
+   "code": 0,
+   "at": "2026-12-24T14:54:04.776Z"
+  },
+  {
    "gate": "tools/ship/budgetExile-selfcheck.mjs",
    "ms": 130537,
    "code": 0,
@@ -4753,6 +4759,12 @@
    "code": 0,
    "priorMs": 20055,
    "at": "2026-09-09T17:59:42.840Z"
+  },
+  {
+   "gate": "tools/ship/changed-selfcheck.mjs",
+   "ms": 9233,
+   "code": 0,
+   "at": "2026-12-24T14:54:00.157Z"
   },
   {
    "gate": "tools/ship/changedPaths-selfcheck.mjs",
@@ -6143,6 +6155,12 @@
    "at": "2026-09-28T19:08:42.810Z"
   },
   {
+   "gate": "tools/ship/frontDoor-selfcheck.mjs",
+   "ms": 3574,
+   "code": 0,
+   "at": "2026-12-24T14:53:50.447Z"
+  },
+  {
    "gate": "tools/ship/frozenRecords-selfcheck.mjs",
    "ms": 1717,
    "code": 0,
@@ -6453,6 +6471,12 @@
    "code": 0,
    "priorMs": 19120,
    "at": "2026-12-23T03:24:04.160Z"
+  },
+  {
+   "gate": "tools/ship/hardwareSession-selfcheck.mjs",
+   "ms": 3679,
+   "code": 0,
+   "at": "2026-12-24T14:54:04.222Z"
   },
   {
    "gate": "tools/ship/headToHead-selfcheck.mjs",
@@ -10087,6 +10111,18 @@
    "ms": 184768,
    "code": 0,
    "at": "2026-10-25T17:07:03.785Z"
+  },
+  {
+   "gate": "tools/ship/townFriends-selfcheck.mjs",
+   "ms": 3320,
+   "code": 0,
+   "at": "2026-12-24T14:53:46.409Z"
+  },
+  {
+   "gate": "tools/ship/townWorld-selfcheck.mjs",
+   "ms": 10935,
+   "code": 0,
+   "at": "2026-12-24T14:53:42.696Z"
   },
   {
    "gate": "tools/ship/traderGraph-selfcheck.mjs",
