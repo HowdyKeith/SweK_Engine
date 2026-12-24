@@ -89,72 +89,63 @@ void main() {
     outColor = vec4(sum, 1.0);
 }`;
 
-// Round 52 — SSAO. Half-res depth-only AO. 8 rotated samples within a
-// disc; samples with depth closer to camera than the current pixel
-// (within radius band) count as occluders. Output: single-channel 0..1
-// where 1 = unoccluded, 0 = fully occluded. Multiplied into scene
-// color in the composite step.
+// Round 52 — SSAO, the shading in corners. Half-res, from depth alone. 8 rotated samples within a
+// disc around the pixel, uRadius of the world wide. What shades a surface is what stands OUT of it:
+// each sample's height over the pixel's own plane, by its distance. (Until 2026-12-24 any nearer
+// neighbor did, and a floor is always nearer below than above: seen at an angle it shaded itself, in
+// stripes; and the disc was under a pixel wide, so a corner got next to nothing.) Output: how open the
+// pixel is (1 = open, 0 = closed in) and 1 / its distance, by which the composite blurs it.
 const SSAO_FS = `#version 300 es
 precision highp float;
+precision highp sampler2D;
 in vec2 vUV;
 out vec4 outColor;
 
 uniform sampler2D uSceneDepth;
 uniform vec2 uViewport;       // half-res pixel size (W/2, H/2)
-uniform float uRadius;        // world units of AO falloff
-uniform float uBias;          // ignore samples within this depth delta
+uniform float uRadius;        // world units: how far off a neighbor still shades
+uniform float uBias;          // world units a neighbor has to stand out before it does
+uniform vec4 uToView;         // uv * xy + zw: where the ray through a pixel is, one unit deep
+uniform vec2 uToInvZ;         // depth * x + y: 1 / distance
+uniform vec4 uEyeRect;        // (u0,v0,u1,v1) of this eye: past it lies the other eye's picture
 
-// 8 sample directions in unit disc — pre-distributed so they tile
-// well after per-pixel rotation
-const vec2 KERNEL[8] = vec2[](
-    vec2( 0.95,  0.0 ), vec2(-0.95,  0.0 ),
-    vec2( 0.0,   0.95), vec2( 0.0,  -0.95),
-    vec2( 0.65,  0.65), vec2(-0.65,  0.65),
-    vec2(-0.65, -0.65), vec2( 0.65, -0.65)
-);
+const float REACH = 0.3;      // of the picture's height, the widest disc: nearer than some five units it covers less than uRadius
 
-float linearizeDepth(float z) {
-    float n = 0.1, f = 500.0;
-    float ndc = z * 2.0 - 1.0;
-    return (2.0 * n * f) / (f + n - ndc * (f - n));
+vec3 at(ivec2 t, vec2 size) {      // the point of the world behind a depth texel, from the eye; z = 0 for the sky
+    float d = texelFetch(uSceneDepth, t, 0).r;
+    return d >= 0.999 ? vec3(0.0) : vec3((vec2(t) + 0.5) / size * uToView.xy + uToView.zw, 1.0) / (d * uToInvZ.x + uToInvZ.y);
 }
 
 void main() {
-    float depth = texture(uSceneDepth, vUV).r;
-    if (depth >= 0.999) { outColor = vec4(1.0); return; }
+    vec2 size = vec2(textureSize(uSceneDepth, 0));
+    ivec2 first = ivec2(uEyeRect.xy * size), last = ivec2(uEyeRect.zw * size) - 1;
+    ivec2 c = ivec2(floor(vUV * size - 0.25));      // a half-res pixel's middle is the corner of four texels: always the same one of them
+    vec3 P = at(c, size);
+    outColor = vec4(1.0, 0.0, 0.0, 1.0);
+    if (P.z == 0.0) return;
 
-    float lDepth = linearizeDepth(depth);
-    // Screen-space radius scales inversely with depth so far surfaces
-    // sample a smaller region (no AO halo on horizon).
-    vec2 step = (uRadius / max(1.0, lDepth)) / uViewport;
+    // The plane of the surface. Depth is linear in 1 / distance, and that is linear across a plane on the screen, so one step to each side
+    // tells it; of the two sides the one that bends less, or an edge would tilt it.
+    float iz = 1.0 / P.z;
+    vec4 n4 = vec4(at(max(c - ivec2(1, 0), first), size).z, at(min(c + ivec2(1, 0), last), size).z, at(max(c - ivec2(0, 1), first), size).z, at(min(c + ivec2(0, 1), last), size).z);
+    vec4 g4 = vec4(1.0, -1.0, 1.0, -1.0) * (iz - 1.0 / max(n4, 1e-6));
+    vec2 g = vec2(abs(g4.x) < abs(g4.y) ? g4.x : g4.y, abs(g4.z) < abs(g4.w) ? g4.z : g4.w) * size / uToView.xy;
+    vec3 N = normalize(vec3(g, iz - dot(g, P.xy * iz)));      // into the surface, away from the eye
 
-    // Per-pixel rotation — 4×4 tile of distinct angles to break up
-    // banding without a noise texture.
-    float idx = mod(gl_FragCoord.x, 4.0) + mod(gl_FragCoord.y, 4.0) * 4.0;
-    float angle = idx * (6.2831853 / 16.0);
-    float ca = cos(angle), sa = sin(angle);
-
-    float occ = 0.0;
+    float reach = min(uRadius * iz / uToView.y, REACH) * uViewport.y;      // in half-res pixels
+    // Each pixel of a 4x4 tile turns the disc another way and stretches it another bit; the composite takes the mean of a whole tile.
+    ivec2 k = ivec2(gl_FragCoord.xy) & 3;
+    float turn = float(k.x + k.y * 4), bit = fract(turn * 0.4375 + 0.03125), occ = 0.0;
     for (int i = 0; i < 8; i++) {
-        vec2 k = KERNEL[i];
-        vec2 r = vec2(ca * k.x - sa * k.y, sa * k.x + ca * k.y);
-        vec2 sUV = vUV + r * step;
-        if (sUV.x < 0.0 || sUV.x > 1.0 || sUV.y < 0.0 || sUV.y > 1.0) continue;
-        float sd = texture(uSceneDepth, sUV).r;
-        if (sd >= 0.999) continue;
-        float lSd = linearizeDepth(sd);
-        // Sample is in front (closer) → occluder. Window the contribution
-        // by uBias..uRadius so distant occluders don't dim the whole scene.
-        float diff = lDepth - lSd;
-        if (diff > uBias) {
-            float w = 1.0 - smoothstep(uBias, uRadius, diff);
-            occ += w;
-        }
+        float r = (float(i) + bit) / 8.0, a = turn * 0.39269908 + float(i) * 2.3999632;
+        ivec2 t = c + ivec2(round(vec2(cos(a), sin(a)) * r * reach * size / uViewport));
+        if (t == c || any(lessThan(t, first)) || any(greaterThan(t, last))) continue;
+        vec3 v = at(t, size) - P;
+        float vv = dot(v, v), up = -dot(v, N) - uBias, near = max(1.0 - vv / (uRadius * uRadius), 0.0);
+        if (v.z > -P.z) occ += near * near * max(up, 0.0) / sqrt(vv + 1e-6);
     }
-    occ /= 8.0;
-    // Output as multiplier — clamp to keep at most "halfway dark"
-    float ao = clamp(1.0 - occ * 0.85, 0.15, 1.0);
-    outColor = vec4(ao);
+    // Over 8 for the mean, times 3: the ground at the foot of a wall, half of whose sky is gone, comes out half open. It ends softly where the disc gets too small to see and where the depth buffer's own sky begins.
+    outColor = vec4(1.0 - clamp(occ * 0.375, 0.0, 1.0) * smoothstep(1.0, 3.0, reach) * smoothstep(0.011, 0.018, iz), iz, 0.0, 1.0);
 }`;
 
 // Round 54 — volumetric god rays / crepuscular rays / light shafts.
@@ -296,9 +287,15 @@ void main() {
 
     // Round 52 — SSAO multiplier.
     if (uSSAOStrength > 0.0) {
-        float ao = texture(uSSAO, sampleUV).r;
-        ao = mix(1.0, ao, uSSAOStrength);
-        col *= ao;
+        // the mean of 4x4 of its pixels, a whole tile of its turns: four taps, each on the corner of four pixels, and none from another distance (what stands before a corner is not in it)
+        vec2 half2 = vec2(textureSize(uSSAO, 0)), m = floor(sampleUV * half2 - 0.5);
+        float own = texelFetch(uSSAO, ivec2(sampleUV * half2), 0).g, sum = 0.0, all = 0.0;      // 1 / distance here, 0 in the sky
+        for (int i = 0; i < 4 && own > 0.0; i++) {
+            vec2 tap = texture(uSSAO, (m + vec2(i & 1, i >> 1) * 2.0) / half2).rg;
+            float w = max(1.0 - 6.0 * abs(tap.g / own - 1.0), 0.001);
+            sum += w * tap.r; all += w;
+        }
+        if (own > 0.0) col *= mix(1.0, sum / all, uSSAOStrength);
     }
 
     // Round 49 — Sobel on linearized depth.
@@ -366,6 +363,7 @@ export class BloomPass {
         // ~0.53 gets a faint warm glow which reads as desert haze.
         this.threshold = 0.55;
         this.intensity = 0.70;
+        this._enabled = true;    // Settings' Bloom switch and the quality presets: false leaves out the glow, not the picture -- apply() is the only way a frame reaches the screen
         // Round 48 — tone-mapping + vignette
         this.exposure = 1.05;
         // v3829 — sqrt-mean auto-exposure seam. If a host assigns a controller from render/autoExposure.js and
@@ -383,8 +381,9 @@ export class BloomPass {
         this.outlineColor = [0.05, 0.05, 0.08];
         // Round 52 — SSAO
         this.ssaoStrength = 0.85;       // 0 = off, 1 = full
-        this.ssaoRadius   = 1.4;        // world units
+        this.ssaoRadius   = 2.0;        // world units; half of the shade is within the first third
         this.ssaoBias     = 0.05;
+        this._view = null;              // setView(): the camera's, for the corner shading
         // Round 54 — god rays
         this.godRayStrength  = 0.7;     // composite multiplier
         this.godRayIntensity = 1.5;     // per-pass intensity
@@ -545,6 +544,20 @@ export class BloomPass {
         this.eyeRect = rect
             ? [rect.u0, rect.v0, rect.u1, rect.v1]
             : [0, 0, 1, 1];
+    }
+
+    /** The camera this frame was drawn with, as the matrix it was drawn with; null = the engine's own lens. One call per eye in a headset, after setEyeRect(). */
+    setView(viewProj) { this._view = viewProj; }
+
+    /** What the corner shading needs of it: where the ray through a uv goes (uv * xy + zw, one unit deep) and 1 / distance of a depth value (depth * x + y). */
+    _viewNow() {
+        const M = this._view, [u0, v0, u1, v1] = this.eyeRect, w = u1 - u0, h = v1 - v0;
+        let px, py, ox, oy, a, b;
+        if (M) {      // clip.w is the way forward, F; x and y of clip are the lens's scale times right and up, less its shift times F
+            const row = (i) => [M[i], M[4 + i], M[8 + i]], dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], F = row(3), X = row(0), Y = row(1);
+            ox = -dot(X, F); oy = -dot(Y, F); px = Math.sqrt(dot(X, X) - ox * ox); py = Math.sqrt(dot(Y, Y) - oy * oy); a = -dot(row(2), F); b = M[14] + a * M[15];
+        } else { py = 1 / Math.tan(35 * Math.PI / 180); px = py * this.height / this.width; ox = oy = 0; a = -1000.1 / 999.9; b = -200 / 999.9; }
+        return { toView: [2 / (w * px), 2 / (h * py), (ox - 1 - 2 * u0 / w) / px, (oy - 1 - 2 * v0 / h) / py], toInvZ: [2 / b, (a - 1) / b] };
     }
 
     resize(width, height) {
@@ -792,35 +805,38 @@ export class BloomPass {
         let sceneSrc = this.sceneTex;
         if (this.zoomBlurStrength > 0) sceneSrc = this._runZoomBlur(eyeScissor ? eyeScissor.full : null);
 
-        // Pass 1 — brightness extract: scene → brightTex (half res)
-        gl.bindFramebuffer(gl.FRAMEBUFFER, this.brightFBO);
-        gl.viewport(0, 0, this.halfW, this.halfH);
-        scissorHalf();
-        gl.useProgram(this.brightProg);
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, sceneSrc);
-        gl.uniform1i(gl.getUniformLocation(this.brightProg, "uScene"), 0);
-        gl.uniform1f(gl.getUniformLocation(this.brightProg, "uThreshold"), this.threshold);
         gl.bindVertexArray(this.vao);
         gl.disable(gl.DEPTH_TEST);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        scissorHalf();
+        const glow = this._enabled !== false;
+        if (glow) {
+            // Pass 1 — brightness extract: scene → brightTex (half res)
+            gl.bindFramebuffer(gl.FRAMEBUFFER, this.brightFBO);
+            gl.viewport(0, 0, this.halfW, this.halfH);
+            gl.useProgram(this.brightProg);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, sceneSrc);
+            gl.uniform1i(gl.getUniformLocation(this.brightProg, "uScene"), 0);
+            gl.uniform1f(gl.getUniformLocation(this.brightProg, "uThreshold"), this.threshold);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-        // Pass 2 — horizontal blur: brightTex → blurTexH
-        gl.bindFramebuffer(gl.FRAMEBUFFER, this.blurFBO_H);
-        gl.useProgram(this.blurProg);
-        gl.bindTexture(gl.TEXTURE_2D, this.brightTex);
-        gl.uniform1i(gl.getUniformLocation(this.blurProg, "uTex"), 0);
-        gl.uniform2f(gl.getUniformLocation(this.blurProg, "uTexel"), 1.0 / this.halfW, 1.0 / this.halfH);
-        gl.uniform4f(gl.getUniformLocation(this.blurProg, "uEyeRect"), this.eyeRect[0], this.eyeRect[1], this.eyeRect[2], this.eyeRect[3]);   // v4212
-        gl.uniform2f(gl.getUniformLocation(this.blurProg, "uDir"), 1, 0);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+            // Pass 2 — horizontal blur: brightTex → blurTexH
+            gl.bindFramebuffer(gl.FRAMEBUFFER, this.blurFBO_H);
+            gl.useProgram(this.blurProg);
+            gl.bindTexture(gl.TEXTURE_2D, this.brightTex);
+            gl.uniform1i(gl.getUniformLocation(this.blurProg, "uTex"), 0);
+            gl.uniform2f(gl.getUniformLocation(this.blurProg, "uTexel"), 1.0 / this.halfW, 1.0 / this.halfH);
+            gl.uniform4f(gl.getUniformLocation(this.blurProg, "uEyeRect"), this.eyeRect[0], this.eyeRect[1], this.eyeRect[2], this.eyeRect[3]);   // v4212
+            gl.uniform2f(gl.getUniformLocation(this.blurProg, "uDir"), 1, 0);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-        // Pass 3 — vertical blur: blurTexH → blurTexV
-        gl.bindFramebuffer(gl.FRAMEBUFFER, this.blurFBO_V);
-        gl.bindTexture(gl.TEXTURE_2D, this.blurTexH);
-        gl.uniform2f(gl.getUniformLocation(this.blurProg, "uDir"), 0, 1);
-        gl.uniform4f(gl.getUniformLocation(this.blurProg, "uEyeRect"), this.eyeRect[0], this.eyeRect[1], this.eyeRect[2], this.eyeRect[3]);   // v4212 -- re-uploaded: the vertical pass may follow a program change
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+            // Pass 3 — vertical blur: blurTexH → blurTexV
+            gl.bindFramebuffer(gl.FRAMEBUFFER, this.blurFBO_V);
+            gl.bindTexture(gl.TEXTURE_2D, this.blurTexH);
+            gl.uniform2f(gl.getUniformLocation(this.blurProg, "uDir"), 0, 1);
+            gl.uniform4f(gl.getUniformLocation(this.blurProg, "uEyeRect"), this.eyeRect[0], this.eyeRect[1], this.eyeRect[2], this.eyeRect[3]);   // v4212 -- re-uploaded: the vertical pass may follow a program change
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
 
         // Round 52 — Pass 3.5: SSAO at half-res from sceneDepth.
         // Safe to sample sceneDepth here because sceneFBO is not bound.
@@ -834,6 +850,10 @@ export class BloomPass {
             gl.uniform2f(gl.getUniformLocation(this.ssaoProg, "uViewport"), this.halfW, this.halfH);
             gl.uniform1f(gl.getUniformLocation(this.ssaoProg, "uRadius"), this.ssaoRadius);
             gl.uniform1f(gl.getUniformLocation(this.ssaoProg, "uBias"),   this.ssaoBias);
+            const v = this._viewNow();
+            gl.uniform4f(gl.getUniformLocation(this.ssaoProg, "uToView"), ...v.toView);
+            gl.uniform2f(gl.getUniformLocation(this.ssaoProg, "uToInvZ"), ...v.toInvZ);
+            gl.uniform4f(gl.getUniformLocation(this.ssaoProg, "uEyeRect"), this.eyeRect[0], this.eyeRect[1], this.eyeRect[2], this.eyeRect[3]);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
         }
 
@@ -871,7 +891,7 @@ export class BloomPass {
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, this.blurTexV);
         gl.uniform1i(gl.getUniformLocation(this.compositeProg, "uBloom"), 1);
-        gl.uniform1f(gl.getUniformLocation(this.compositeProg, "uBloomIntensity"), this.intensity);
+        gl.uniform1f(gl.getUniformLocation(this.compositeProg, "uBloomIntensity"), glow ? this.intensity : 0);
         // Round 48 — tone-mapping + vignette uniforms
         gl.uniform1f(gl.getUniformLocation(this.compositeProg, "uExposure"), this.autoExposureCtl ? this.autoExposureCtl.value : (this.exposure ?? 1.0));
         gl.uniform1f(gl.getUniformLocation(this.compositeProg, "uVignetteStrength"), this.vignetteStrength ?? 0.45);

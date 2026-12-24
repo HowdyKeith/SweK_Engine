@@ -7888,10 +7888,10 @@ console.log("[FRAMEDIRTY] content throttle is OFF by default (an unregistered an
 frameDirty.addSource("dayNight", () => {
     // *** dayNightCycle IS THE WORKED EXAMPLE OF WHY THE COST COMMENTS IN THIS FILE ARE NOT EVIDENCE. *** Its
     // tick is microseconds and it moves the sun every frame, so it animates. "Cheap" and "static" are
-    // different claims and only the second one matters here. (Since 2026-12-24 the sun moves it: one clock, whose _paused is the sun's.)
+    // different claims and only the second one matters here.
     // *** v4232 -- THIS LINE CALLED isRunning() ON TWO OBJECTS, NEITHER OF WHICH HAS EVER HAD THAT METHOD. ***
     // window.dayNight is a plain console helper (main.js:10253) whose keys are t/label/cycleSec/paused/setTime
-    // and the presets; DayNightCycle has pause(), resume() and _paused. Neither defines isRunning. So both
+    // and the presets; DayNightCycle has pause() and resume(). Neither defines isRunning. So both
     // `?.()` short-circuited to undefined and the `?? true` fallback answered for them: the probe was a
     // CONSTANT, not a measurement, and it was declared to cover FOUR animators.
     //
@@ -8236,7 +8236,7 @@ function _renderXRFrame(frame) {
         }
         bloomPass.outputFBO = layer.framebuffer;
         for (let i = 0; i < views.length; i++) {
-            bloomPass.setEyeRect(plan.perEye[i]);
+            bloomPass.setEyeRect(plan.perEye[i]); bloomPass.setView(views[i].camera.getViewProjMatrix());
             try { bloomPass.apply(views[i].viewport); } catch (e) {}
         }
         bloomPass.outputFBO = null;
@@ -10192,8 +10192,8 @@ csm._renderOn = false;
 // (round 52) already renders on by default at strength 0.85. Expose
 // runtime controls so it can be A/B-tested against the unlit baseline.
 //   window.ssao.setStrength(0..1)
-//   window.ssao.setRadius(0..3)      world-unit AO falloff
-//   window.ssao.setBias(0..0.1)      depth-delta threshold
+//   window.ssao.setRadius(0..3)      how far off a neighbor still shades, in world units
+//   window.ssao.setBias(0..0.1)      how far it has to stand out of the surface
 //   window.ssao.off() / on() / status()
 window.ssao = {
     setStrength: (v) => { bloomPass.ssaoStrength = Math.max(0, Math.min(1, v)); },
@@ -32018,7 +32018,9 @@ function loop(t, xrFrame) {
         renderer.smoothTerrain = gfxSettings.get("mc_terrain");   // v434
         profStart("postProcess.bloom");
         // v359 — quality preset can toggle bloom at runtime. _enabled
-        // is set on bloomPass by the QualityPresetPanel mount logic.
+        // is set on bloomPass by the QualityPresetPanel mount logic, and
+        // read by apply() itself.
+        bloomPass.setView(camera.getViewProjMatrix());
         const _phOn = !!(phosphorPass && phosphorPass.ok && phosphorPass.enabled);
         // screen-space anti-aliasing -- opt-in (ui/graphicsSettings.js "fxaa", default off; the retro/CRT
         // look this tree leans on often reads aliasing as in-theme rather than a defect).
@@ -32053,14 +32055,14 @@ function loop(t, xrFrame) {
                 bloomPass.outputFBO = null;
             }
             phosphorPass.render(performance.now());  // CRT shader -> screen
-        } else if (_fxOn && bloomPass._enabled !== false) {
+        } else if (_fxOn) {
             bloomPass.outputFBO = aaPass.inputFBO;
             bloomPass.apply();                           // composite the frame into the fxaa FBO
             bloomPass.outputFBO = null;
             aaPass.render();                             // FXAA or SMAA -> screen (outputFBO left null)
         } else {
             bloomPass.outputFBO = null;
-            if (bloomPass._enabled !== false) bloomPass.apply();
+            bloomPass.apply();                           // with Bloom switched off too: only the glow is left out. Skipped, as it was until v4952, the screen stayed black.
         }
         profEnd("postProcess.bloom");
         // Clear overlay when wall is off

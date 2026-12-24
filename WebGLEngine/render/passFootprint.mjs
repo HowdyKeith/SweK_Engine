@@ -23,6 +23,9 @@
 //     BLUR_FS (H)        4           4        CONSTANT -- a fixed apron works, and 4 is the kernel's reach
 //     GODRAYS_FS        15          31        DOUBLES WITH THE IMAGE
 //
+// (Since 2026-12-24 SSAO_FS doubles as well, 10 and 19: close up it reads 0.3 of the picture's height away. Everything below that
+// says "god rays" about joining a tile holds for both.)
+//
 // *** THE LAST ROW IS THE WHOLE FINDING. *** A footprint that grows with resolution cannot be covered by any
 // fixed apron, so god rays cannot join a tile-local dispatch at 8x8, at 32x32, or at any size. And the
 // numbers are not merely "big": 15 = 31 - 16 and 31 = 63 - 32, which is exactly the distance from the
@@ -149,17 +152,21 @@ export const FUSION = Object.freeze({
         evidence: "measured", why: "one texel; no neighbourhood at all" }),
     blur: Object.freeze({ pass: "BLUR_FS", footprint: "constant", radius: 4, fusable: true,
         evidence: "measured", why: "a nine-tap separable kernel reaches exactly 4 texels, at 32 and at 64" }),
-    ssao: Object.freeze({ pass: "SSAO_FS", footprint: "bounded-by-uniform", radius: null, fusable: true,
-        evidence: "measured", why: "eight disc samples at 0.95 * uRadius / max(1,depth) texels. MEASURED at " +
-             "uRadius 2, 5, 10 -> radius 2, 5, 9, tracking the uniform; at 20 it reads 16 because the 32px " +
-             "frame clips it, not the pass. An apron exists only once somebody bounds uRadius, and at " +
-             "uRadius 10 that apron is 9 -- larger than an 8x8 tile" }),
+    ssao: Object.freeze({ pass: "SSAO_FS", footprint: "scales-with-resolution", radius: null, fusable: false,
+        evidence: "measured", why: "eight samples on a disc uRadius of the WORLD wide, so near ground reaches " +
+             "far over the picture, until a share of its height (REACH, 0.3) stops it. MEASURED: where uRadius " +
+             "is 2, 5 and 10 pixels wide the radius is 1, 4 and 8 (the last pixel's share is under 1 of 255), " +
+             "and where it is wider than the picture 10 at N=32, 19 at N=64 and 38 at N=128: at 1080 lines the " +
+             "apron would be 162 half-res pixels, which is not an apron. (Until 2026-12-24 it was filed as " +
+             "bounded by uRadius; at the engine's radius it then reached one pixel, " +
+             "which is why it drew stripes on floors and no shade in corners.)" }),
     godRays: Object.freeze({ pass: "GODRAYS_FS", footprint: "scales-with-resolution", radius: null, fusable: false,
         evidence: "measured", why: "15 at N=32 and 31 at N=64: the read set is a LINE across the image, so " +
              "the apron would have to be the image, which is not an apron" }),
-    composite: Object.freeze({ pass: "COMPOSITE_FS", footprint: "bounded-by-literal", radius: 1, fusable: true,
-        evidence: "measured", why: "MEASURED per input with all five samplers bound separately: uBloom 0 and " +
-             "uSSAO 0, and uSceneDepth 1 with 8 pixels moved -- exactly the 3x3 outline Sobel -- but MINUS " +
+    composite: Object.freeze({ pass: "COMPOSITE_FS", footprint: "bounded-by-literal", radius: 2, fusable: true,
+        evidence: "measured", why: "MEASURED per input with all five samplers bound separately: uBloom 0, " +
+             "uSSAO 2 (the mean of 4x4 of its half-res pixels), " +
+             "and uSceneDepth 1 with 8 pixels moved -- exactly the 3x3 outline Sobel -- but MINUS " +
              "ONE with the outline switched off, because the Sobel never runs. A pass's footprint depends on " +
              "which features are enabled, so an apron must be sized for the FEATURE SET and not the shader. " +
              "It is fusable in itself AND it consumes god rays, which is not" }),

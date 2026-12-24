@@ -77,7 +77,9 @@ export function kernelSum(w = kernelWeights()) {
 // *** THE FIRST VERSION OF THIS TABLE SAID THE CHAIN WAS THREE DRAWS AND ITS OWN GATE SAID FIVE. ***
 // Between "Pass 1" and "Pass 4" render/bloomPass.js issues FIVE gl.drawArrays: bright, blur-H, blur-V, then
 // SSAO and god rays. The last two are CONDITIONAL -- guarded on ssaoStrength and godRayStrength -- and they
-// are not part of the bloom the fusion replaces, which is why they were easy to forget.
+// are not part of the bloom the fusion replaces, which is why they were easy to forget. (Since 2026-12-24 the
+// three of the bloom sit inside a guard as well, one for all three: the Bloom switch. `conditional` counts what
+// has a guard of its OWN, so that a fused pass still replaces three draws under one switch.)
 //
 // *** v4293 -- AND THEN EVERY NUMBER IN IT WAS TYPED BY HAND, WHICH IS HOW IT WENT WRONG THE FIRST TIME. ***
 // They are DERIVED now, by render/frameGraph.mjs, from the same bloomPass.js source this file already parses
@@ -98,13 +100,13 @@ export function deriveRoundTrips(src = readBloom()) {
     const { draws } = parsePasses(src);
     const fusable = spanOf(draws, SPANS.fusable.first, SPANS.fusable.last);
     const enclosing = spanOf(draws, SPANS.enclosing.first, SPANS.enclosing.last);
+    const others = enclosing.draws.filter((d) => d.conditional && d.guard !== fusable.draws[0].guard);
     return Object.freeze({
         glsl: Object.freeze({
             passes: fusable.count, intermediateTextures: intermediatesOf(fusable), roundTrips: fusable.count,
             names: Object.freeze(["bright", "blurH", "blurV"]),
-            drawsInSpan: enclosing.count, conditional: enclosing.conditional,
-            conditionalNames: Object.freeze(enclosing.draws.filter((d) => d.conditional)
-                                                           .map((d) => d.program.replace(/Prog$/, ""))),
+            drawsInSpan: enclosing.count, conditional: others.length,
+            conditionalNames: Object.freeze(others.map((d) => d.program.replace(/Prog$/, ""))),
             derivedFrom: BLOOM_SOURCE,
             spans: Object.freeze({ passes: "fusable", drawsInSpan: "enclosing" }),
         }),
