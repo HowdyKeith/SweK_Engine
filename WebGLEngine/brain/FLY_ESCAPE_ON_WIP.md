@@ -67,3 +67,50 @@ flies, ties left out (a fly that comes back unchanged is a tie).
 `node tools/ship/takeFlyEscapeOn.mjs run [--jobs N]` writes `brain/flyEscapeOnRound.jsonl`: the model's record, 128 trainings (2.5 minutes in
 LONGER, about 4 in FINER) and two rechecks, about 7 core-hours. It prints no score. The file is committed whole before it is read. Then
 `... read`. A resumed run is said in the result. The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-24, from `brain/flyEscapeOnRound.jsonl` as committed unread at df28ab321; sha256 ae38b3337844...)
+The checks held: round 35's file as committed and passing its checks, 64 flies in both arms once each from their committed weights, their
+committed audit flown again to the bit, draw 1 of each arm the same twice. The run was in one piece: 131 records in 171.1 minutes.
+
+* **Q1, LONGER against the same flies before**: 31 above, 7 below, 26 equal; exact two-sided p 1.2e-4.
+  `TRAINED ON AS LONG AGAIN, THE GOOD FLIES ESCAPE BETTER THAN BEFORE`
+* **Q2, FINER against the same flies before**: 51 above, 8 below, 5 equal; p 9.1e-9.
+  `TRAINED ON IN FINER STEPS, THE GOOD FLIES ESCAPE BETTER THAN BEFORE`
+* **Q3, LONGER against the model's 0.95748**: 0 above, 64 below; p 1.1e-19.
+  `TRAINED ON AS LONG AGAIN, THE GOOD FLIES ESCAPE WORSE THAN THE PUBLISHED GIANT FIBER MODEL`
+* **Q4, FINER against the model's 0.95748**: 0 above, 64 below; p 1.1e-19.
+  `TRAINED ON IN FINER STEPS, THE GOOD FLIES ESCAPE WORSE THAN THE PUBLISHED GIANT FIBER MODEL`
+
+**Described, not tested** (64 flies, 4,000 fresh lives each; no fly and not the model lost a life):
+
+| | mean | median | least | most | jumps at a strike, cells off | gap closed on the mean | came back unchanged |
+|---|---|---|---|---|---|---|---|
+| before | 0.95547 | 0.95519 | 0.95495 | 0.95658 | 2.95 | | |
+| LONGER | 0.95572 | 0.95572 | 0.95498 | 0.95658 | 2.81 | 12.4% | 26 |
+| FINER | 0.95614 | 0.95626 | 0.95510 | 0.95688 | 2.56 | 33.2% | 5 |
+| the model | 0.95748 | | | | 1.42 | | |
+
+**Against the expectations:** Q1 CANNOT (70): **did not come**; BETTER, given 22, did. Q2 BETTER (60): **came**. Q3 WORSE (97): **came**. Q4 WORSE
+(95): **came**. Neither arm closes half the gap on the mean (92): **came**. FINER closes more than LONGER (75): **came**. The model above every fly
+before (90): **came**. The miss is the pilot's: three flies had shown nothing at the same step, and three were too few to see an eighth of the gap.
+
+**What it says, and what it does not.**
+* **Training on helps, and does not close the gap.** Every one of the 64 flies is still below the model, both ways. At the same step an eighth
+  of the gap goes, in finer steps a third.
+* The gap is small to begin with: 0.64 of a feeding tick a life, out of 320. It is 0.56 after LONGER and 0.43 after FINER.
+* Q2 BETTER with the gap open fits section 1's guess, that the trainer's step makes the flies keep a margin. It does not prove it: FINER differs
+  in its step, its rate and the lives its point is chosen on, and which of the three did it was not asked.
+* Better than before was the easy side to land on. A fly comes back itself unless a new point beats it on the trainer's lives, so only a point
+  that won there and loses on fresh lives can score lower. 7 and 8 flies did.
+* Whether the circuit can carry the model's later jump is still not known. Showing it that jump would ask it.
+
+**Read after seeing the scores, and not tested:**
+* **Neither arm climbs.** On the trainer's own lives the last point of the walk is below the fly it began from on all 64 flies in LONGER
+  (median -0.00420) and on 58 of 64 in FINER (median -0.00067). What is gained is the best of 150 points of a walk that wanders, kept by
+  the trainer. So more iterations of the same kind would be more points to pick from, and not a way up.
+* **The score is the jump's distance, nearly all of it.** Over the 192 flights (64 before, 128 after) the two go together at r -0.985, and
+  a fly that jumps a cell later scores 0.0017 more. The line through them, carried on to the model's 1.42 cells, gives 0.9581, level with
+  the model or a little over. No fly is there to check it: the latest jumps at 2.11.
+* FINER ends above LONGER on 42 flies, below on 19 and equal on 3 (p 0.0044). The two were not asked against each other.
+* FINER closes more than half of a fly's own gap on 16 of the 64, LONGER on 5. The best fly of the round is FINER's draw 19, at 0.95688.
+Of this circuit in this scene and this trainer; none of it is of the animal.

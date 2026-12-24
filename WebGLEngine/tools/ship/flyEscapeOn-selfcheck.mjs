@@ -8,6 +8,7 @@
 //   2  TRAINING ON           the series' own trainer to the bit; from the committed weights; the fly itself kept when nothing new beats it on the trainer's lives, whatever the scoring lives say
 //   3  THE RECORDS           made here: every word each way, ties left out, broken sets refused
 //   4  THE COMMAND           it is this round's
+//   5  THE VERDICT           the reading from the committed file, and what the note and the backlog say of it
 //
 // SABOTAGED 2026-12-24 before the run, 47 ways in a private copy of the tree, every one red (rows red in brackets): E1 the lost draws kept in (5); E2 the first try whatever its return (3); E3 the
 // START arm's flies (6); E4 LONGER at half the step (1); E5 FINER at the old rate (1); E6 FINER chosen on 200 lives (1); E7 scored on the audit's lives (1); E8 400 scoring lives (3); E9 the try's
@@ -129,6 +130,56 @@ section(() => {
     ok("!! the command is this round's: the model, both rechecks of the first draw, every draw in both arms, round 35's file as committed, no score or return printed", /import \* as FP from "\.\/flyEscapeOn\.mjs"/.test(c) && /print\(FP\.trainJob\(args\.arm, args\.k, files\(\)\.r35\)\)/.test(c) && /print\(\{ \.\.\.FP\.trainJob\(args\.arm, FP\.KS\[0\], files\(\)\.r35\), kind: "recheck" \}\)/.test(c) && /print\(FP\.modelJob\(\)\)/.test(c) && /for \(const k of FP\.KS\) for \(const arm of FP\.ARMS\)/.test(c) && /if \(f\.r35sha !== FP\.C35_SHA256\) throw/.test(c) && /FP\.reading\(linesOf\(\), files\(\)\)/.test(c) && /no score or return is printed/.test(c));
     const whole = src("tools/ship/flyEscapeOn-selfcheck.mjs"), me = whole.split("// ==" + "= THE VERDICT")[0].replace(/\/\/.*$/gm, ""), jobs = [...me.matchAll(/O\.trainJob\((?:"[A-Z]+"), (?:\d+|k), (?:files\.r35|other)([^)]*)\)/g)].map((m) => m[1]);
     ok("!! BEFORE THE VERDICT THIS GATE TRAINS NO FLY BY A REGISTERED RECIPE, SCORES NONE ON THE ROUND'S LIVES, READS NO RECORD OF THE ROUND, and starts no process", jobs.length === 5 && jobs.every((x) => /recipe: /.test(x) && /lives: FEW/.test(x)) && FEW.every((x) => !O.LIVES.includes(x)) && !/ENG, O\.RESULTS|flightOf\([^)]*O\.LIVES|modelJob\(\)/.test(me.replace(/\/print[^/]*\//g, "").replace(/FP\\\.modelJob\\\(\\\)/g, "")) && !/import[^;]*child_process/.test(whole), J(jobs));
+});
+
+// === THE VERDICT (brain/FLY_ESCAPE_ON_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n5. THE VERDICT (the whole results file was committed at df28ab321 before it was read, and is read here from the file; six flights and the model's flown again)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, O.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = O.reading(lines, files), of = (a) => O.KS.map((k) => lines.find((r) => r.kind === "fly" && r.arm === a && r.k === k)), L = of("LONGER"), F = of("FINER"), mean = (v) => v.reduce((a, b) => a + b, 0) / v.length, f5 = (x) => x.toFixed(5);
+    ok("!! the results file is the one the run wrote: 131 records (the model, 128 flies, two rechecks), sha256 ae38b3337844...", lines.length === 131 && createHash("sha256").update(bytes).digest("hex") === "ae38b3337844e13eb8b102d8705d249e13b80921d3e87d01ef5ab4bba5836185");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(O.readingLines(R)) === J([
+        "the checks hold: round 35's file as committed and passing its checks; 64 flies in both arms once each from their committed weights, their committed audit flown again to the bit; draw 1 of each arm the same twice",
+        "Q1, LONGER against the same flies before: 31 above, 7 below, 26 equal; exact two-sided p 1.162e-4",
+        "  TRAINED ON AS LONG AGAIN, THE GOOD FLIES ESCAPE BETTER THAN BEFORE",
+        "Q2, FINER against the same flies before: 51 above, 8 below, 5 equal; exact two-sided p 9.052e-9",
+        "  TRAINED ON IN FINER STEPS, THE GOOD FLIES ESCAPE BETTER THAN BEFORE",
+        "Q3, LONGER against the model's 0.95748: 0 above, 64 below, 0 equal; exact two-sided p 1.084e-19",
+        "  TRAINED ON AS LONG AGAIN, THE GOOD FLIES ESCAPE WORSE THAN THE PUBLISHED GIANT FIBER MODEL",
+        "Q4, FINER against the model's 0.95748: 0 above, 64 below, 0 equal; exact two-sided p 1.084e-19",
+        "  TRAINED ON IN FINER STEPS, THE GOOD FLIES ESCAPE WORSE THAN THE PUBLISHED GIANT FIBER MODEL",
+        "described: mean, median, least, most on 4000 lives; above the model; a strike jump at how many cells; lives lost",
+        "  before 0.95547 0.95519 0.95495 0.95658; 0; 2.95; 0",
+        "  LONGER 0.95572 0.95572 0.95498 0.95658; 0; 2.81; 0; 12.4% of the gap closed on the mean, 26 flies back unchanged",
+        "  FINER  0.95614 0.95626 0.95510 0.95688; 0; 2.56; 0; 33.2% of the gap closed on the mean, 5 flies back unchanged",
+        "  model  0.95748; 1.42; 0"
+    ]), J(O.readingLines(R).filter((l) => l.startsWith("  TRAINED"))));
+    ok("!! *** Q1 AND Q2 BETTER THAN BEFORE, Q3 AND Q4 WORSE THAN THE MODEL ***: training on helps and does not close the gap", J(["Q1", "Q2", "Q3", "Q4"].map((q) => O.WORDS[q].indexOf(R.tests[q].word))) === J([0, 0, 1, 1]));
+    // the counts a second way, from the scores alone
+    const cnt = (v, g) => [v.filter((r) => g(r) > 1e-9).length, v.filter((r) => g(r) < -1e-9).length, v.filter((r) => Math.abs(g(r)) <= 1e-9).length], up = (r) => r.after.score - r.before.score, model = lines.find((r) => r.kind === "model");
+    ok("!! ... counted a second way from the scores alone, every tie a fly that came back itself", J([cnt(L, up), cnt(F, up)]) === J([[31, 7, 26], [51, 8, 5]]) && [...L, ...F].every((r) => (Math.abs(up(r)) <= 1e-9) === r.itself) && [...L, ...F].every((r) => r.after.score < model.score && r.before.score < model.score));
+    const again = [], act = (r, w) => { const p = R35.policyOf("NOSTART", r.s); p.setParams(unpackWeights(w)); return (o) => p.act(o); };
+    for (const v of [L, F]) for (const i of [0, 32, 63]) { const r = v[i], x = flightOf(act(r, r.weights), O.LIVES, { near: true }); again.push(x.score === r.after.score && x.dist === r.after.dist && x.caught === r.after.caught); }
+    const m = flightOf(gfFly(O.MODEL.volts, O.MODEL.tick), O.LIVES, { near: true });
+    ok("!! FLOWN AGAIN AFTER THE READING (chosen by place, not by score: the first, 33rd and last fly of each arm, and the model): the committed weights give the committed scores and distances on all 4,000 lives, to the bit", again.length === 6 && again.every(Boolean) && m.score === model.score && m.dist === model.dist, J(again));
+    const flat = src("brain/FLY_ESCAPE_ON_WIP.md").replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result")), T = R.tests, p1 = (x) => x.toExponential(1);
+    ok("the note's SECTION 7 carries the four words with their counts, the commit and the one unbroken run", /as committed unread at df28ab321; sha256 ae38b3337844/.test(res) && /in one piece: 131 records in 171\.1 minutes/.test(res) && Object.values(T).every((t) => res.includes(`\`${t.word}\``)) && ["Q1", "Q2"].every((q) => res.includes(`${T[q].above} above, ${T[q].below} below, ${T[q].ties} equal`)) && res.includes(`exact two-sided p ${p1(T.Q1.p)}`) && res.includes(`p ${p1(T.Q2.p)}.`) && ["Q3", "Q4"].every((q) => T[q].above === 0 && T[q].below === 64) && (res.match(/0 above, 64 below; p 1\.1e-19/g) || []).length === 2 && p1(T.Q3.p) === "1.1e-19");
+    const row = (n, x, more) => `| ${n} | ${[x.mean, x.median, x.least, x.most].map(f5).join(" | ")} | ${x.dist.toFixed(2)} |${more}`, arm = (x) => ` ${(100 * x.closed).toFixed(1)}% | ${x.unchanged} |`;
+    ok("!! ITS TABLE IS THE RECORDS', all four rows, and no life lost by any", res.includes(row("before", R.before, " | |")) && res.includes(row("LONGER", R.LONGER, arm(R.LONGER))) && res.includes(row("FINER", R.FINER, arm(R.FINER))) && res.includes(`| the model | ${f5(R.model.score)} | | | | ${R.model.dist.toFixed(2)} | | |`) && [R.before, R.LONGER, R.FINER, R.model].every((x) => x.caught === 0) && /no fly and not the model lost a life/.test(res));
+    const came = (b) => (b ? "**came**" : "**did not come**");
+    ok("!! EVERY EXPECTATION AGAINST WHAT CAME, the miss and where it came from", res.includes(`Q1 CANNOT (70): ${came(T.Q1.word === O.WORDS.Q1[2])}; BETTER, given 22, did.`) && res.includes(`Q2 BETTER (60): ${came(T.Q2.word === O.WORDS.Q2[0])}.`) && res.includes(`Q3 WORSE (97): ${came(T.Q3.word === O.WORDS.Q3[1])}.`) && res.includes(`Q4 WORSE (95): ${came(T.Q4.word === O.WORDS.Q4[1])}.`) && res.includes(`on the mean (92): ${came(R.LONGER.closed < 0.5 && R.FINER.closed < 0.5)}.`) &&
+        res.includes(`than LONGER (75): ${came(R.FINER.closed > R.LONGER.closed)}.`) && res.includes(`every fly before (90): ${came(R.before.aboveModel === 0)}.`) && /The miss is the pilot's: three flies/.test(res));
+    const ticks = (x) => ((R.model.score - x) * 320).toFixed(2);
+    ok("!! ... what it says: helps and does not close; the gap in feeding ticks; the guess fits and is not proved; better was the easy side; what the circuit can carry still not known", /\*\*Training on helps, and does not close the gap\.\*\*/.test(res) && res.includes(`${ticks(R.before.mean)} of a feeding tick a life, out of 320. It is ${ticks(R.LONGER.mean)} after LONGER and ${ticks(R.FINER.mean)} after FINER`) && /It does not prove it: FINER differs in its step, its rate and the lives its point is chosen on/.test(res) && /Better than before was the easy side to land on/.test(res) && /7 and 8 flies did/.test(res) && /is still not known\. Showing it that jump would ask it/.test(res));
+    // read after seeing
+    const last = (v) => v.map((r) => r.history.at(-1).ret - r.own.itself), med = (v) => { const s = [...v].sort((a, b) => a - b); return (s[31] + s[32]) / 2; }, dn = (v) => v.filter((x) => x < -1e-9).length, seen = res.slice(res.indexOf("**Read after seeing the scores, and not tested:**"));
+    ok("!! READ AFTER SEEING, AND SAID TO BE: neither walk climbs -- the last point against the fly it began from, on the trainer's own lives", seen.length < 2500 && dn(last(L)) === 64 && dn(last(F)) === 58 && seen.includes(`on all 64 flies in LONGER (median ${f5(med(last(L)))}) and on 58 of 64 in FINER (median ${f5(med(last(F)))})`) && /more points to pick from, and not a way up/.test(seen), J([dn(last(L)), dn(last(F))]));
+    const X = [...L.map((r) => r.before), ...L.map((r) => r.after), ...F.map((r) => r.after)], x = X.map((r) => r.dist), y = X.map((r) => r.score), mx = mean(x), my = mean(y), sxy = mean(x.map((v, i) => (v - mx) * (y[i] - my))), sx = mean(x.map((v) => (v - mx) ** 2)), sy = mean(y.map((v) => (v - my) ** 2)), slope = sxy / sx, r = sxy / Math.sqrt(sx * sy);
+    ok("!! ... the score is the jump's distance: r, the slope, the line carried on to the model's distance, and that no fly is there", X.length === 192 && seen.includes(`at r ${r.toFixed(3)}`) && seen.includes(`a cell later scores ${(-slope).toFixed(4)} more`) && seen.includes(`gives ${(my + slope * (model.dist - mx)).toFixed(4)}`) && seen.includes(`the latest jumps at ${Math.min(...x).toFixed(2)}`) && /No fly is there to check it/.test(seen), `${r.toFixed(4)} ${slope.toFixed(5)}`);
+    const t = O.signOf(F.map((q, i) => q.after.score - L[i].after.score), 0), half = (v) => v.filter((q) => up(q) > (model.score - q.before.score) / 2).length, top = [...L, ...F].reduce((a, q) => (q.after.score > a.after.score ? q : a));
+    ok("... the two arms beside each other, not asked; the flies past half their own gap; the best fly", seen.includes(`on ${t.above} flies, below on ${t.below} and equal on ${t.ties} (p ${t.p.toFixed(4)}). The two were not asked against each other`) && seen.includes(`on ${half(F)} of the 64, LONGER on ${half(L)}`) && seen.includes(`${top.arm}'s draw ${top.k}, at ${f5(top.after.score)}`), J([t, half(F), half(L), top.arm, top.k]));
+    ok("the row is DONE and carries the four words, the commit and the two shares; the page note says read", (() => { const q = src("tools/ship/nextRounds.mjs").split('id: "fly-escape-on"')[1].split("\n    },")[0]; return /blocker: "DONE -- read 2026-12-24/.test(q) && q.includes("results df28ab321") && Object.values(T).every((w) => q.includes(w.word)) && [R.LONGER, R.FINER].every((a) => q.includes(`${(100 * a.closed).toFixed(1)}%`)) && /"brain\/FLY_ESCAPE_ON_WIP\.md": "[^"]*as registered and then read/.test(src("page-notes.json")); })());
+    const post = src("tools/ship/flyEscapeOn-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("!! after the marker the gate trains nothing: it flies from committed weights and starts no process", !/O\.(?:trainJob|carryOn)\(/.test(post) && !new RegExp("child" + "_process|spa" + "wn\\(").test(post));
 });
 
 console.log(`\nflyEscapeOn-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
