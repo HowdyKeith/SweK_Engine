@@ -38,7 +38,7 @@ import { tiePlan, tieStepper } from "./render/spriteStackTieThree.js";
 import { LOOKS } from "./render/spriteStackTie.mjs";
 
 const $ = (id) => document.getElementById(id), stat = (t) => { $("stat").textContent = t; };
-const bit = () => crypto.getRandomValues(new Uint8Array(1))[0] & 1;
+const bit = () => globalThis.crypto.getRandomValues(new Uint8Array(1))[0] & 1;
 const state = { show: "a", f: 0, fixed: Array.from({ length: LOOKS }, () => (bit() ? "a" : "b")), picks: [], block: "" };   // fixed[i]: which of the two has the fix in question i
 let steppers = null, plan = null;
 

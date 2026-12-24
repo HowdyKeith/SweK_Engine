@@ -1292,3 +1292,7 @@ The gate is NOT loosened: red on Greener for this reason is a true report about 
 ### 21.13 Keith's look, and where the round ends (2026-12-23)
 Keith, on the Intel laptop: "i dont think i saw any flickering on the intel laptop". No answer line of the six questions came with it, so **TD1 is NOT READ** (the row needs all six), and the laptop is not the GTX 1080. It is still the only look there is since the page existed, and it gives no reason to pay for a fix. **Both fixes stay off unless asked for**: the tie-break for about 3 to 5 percent, both for about 21,
 in `render/spriteStackTieThree.js`, for a scene where someone does see it. After Round P's walk, with its red marks on by default, Keith's words were "i think there was flicker".
+
+### 21.14 One pinned file changed at the v4952 ship (2026-12-24)
+`tools/ship/spriteStackL-selfcheck.mjs` is `058d0716ac2e92d12ee79258442b6c86` now (17.1 has d7c052b4...). Its row LA2 (pure half) held the shared list `tools/ship/orphan-baseline.json` to Round L's own reading, 7; other chats' hand-run tools have joined that list since (22), so the row holds what Round L did to it: the five Round K modules are off it, and its count equals its length. No other row and no reading of Round L changed.
+`sprite-stack-ties.html` says `globalThis.crypto` where it said `crypto`, the same call; the ship's check for a name used without being imported could not tell it from node's module.

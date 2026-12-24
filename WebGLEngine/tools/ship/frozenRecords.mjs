@@ -902,7 +902,8 @@ export const PROBE_AT_V4536 = Object.freeze({
     // v4944 -- 197 / 102 / 537 -> 198 / 102 / 537 and excluding 193 / 98 / 502 -> 194 / 98 / 502: one more frozen record, COMMIT_BELT_DRIFT_V4944 in world/orreryFleet.mjs (santon2025's merged crab commits), built by spreading 2026-12-08's, no field of its own the census counts.
     // v4947 -- 198 / 102 / 537 -> 199 / 103 / 538 and excluding 194 / 98 / 502 -> 195 / 99 / 503: one more frozen record, COMMIT_BELT_DRIFT_V4947 in world/orreryFleet.mjs (drerup2025's arrival, read off git on a full clone), built by spreading v4944's, with one own field the census counts (bodiesNow 33). Read off the gate.
     // v4950 -- 199 / 103 / 538 -> 200 / 104 / 539 and excluding 195 / 99 / 503 -> 196 / 100 / 504: one more frozen record, COMMIT_BELT_DRIFT_V4950 in world/orreryFleet.mjs (hyparquet and hyparquet-compressors arriving, read off git on a full clone), built by spreading v4947's, with one own field the census counts (bodiesNow 35). Read off the gate.
-    currentIncludingModule: Object.freeze({ records: 200, withFields: 104, fields: 539 }),
+    // 2026-12-24 (v4952) -- 539 -> 540 and excluding 504 -> 505: ui/stageFlags.mjs MEASURED_AT_V4419 carries one more field on a line of its own (embedCallersBeforeStage3d, split off when the embed callers became seven).
+    currentIncludingModule: Object.freeze({ records: 200, withFields: 104, fields: 540 }),
     // *** RE-TAKEN AT v4547, AND THIS ROUND IS NOT THE ROUND THAT MOVED IT. *** 90/37/146 -> 91/38/147, one
     // record: BUDGET_DRIFT_V4536, added by commit 4817a29b -- the SWEEP BUDGET round, ten rounds back -- which
     // did not re-take this reading. Nine committed rounds then shipped ALL GREEN over a stale census.
@@ -1130,7 +1131,7 @@ export const PROBE_AT_V4536 = Object.freeze({
     // v4933 -- 190 / 95 / 499 -> 190 / 96 / 500: see currentIncludingModule above (the one new own field, bodiesNow, of COMMIT_BELT_DRIFT_V4932).
     // v4936 -- 190 / 96 / 500 -> 191 / 97 / 501 with COMMIT_BELT_DRIFT_V4936 (world/orreryFleet.mjs), read off the gate.
     // v4939 -- 191 / 97 / 501 -> 192 / 98 / 502 with COMMIT_BELT_DRIFT_V4939 (world/orreryFleet.mjs), see currentIncludingModule.
-    excluding: Object.freeze({ records: 196, withFields: 100, fields: 504 }),   // v4950: COMMIT_BELT_DRIFT_V4950; v4947: COMMIT_BELT_DRIFT_V4947; v4944: COMMIT_BELT_DRIFT_V4944; 2026-12-08: COMMIT_BELT_DRIFT_20261208; see currentIncludingModule
+    excluding: Object.freeze({ records: 196, withFields: 100, fields: 505 }),   // v4952: ui/stageFlags.mjs, one field; v4950: COMMIT_BELT_DRIFT_V4950; v4947: COMMIT_BELT_DRIFT_V4947; v4944: COMMIT_BELT_DRIFT_V4944; 2026-12-08: COMMIT_BELT_DRIFT_20261208; see currentIncludingModule
     // *** FOUR CLASSES, AND THEY MUST ADD UP. ***
     noticed: 83,
     unnoticed: 61,

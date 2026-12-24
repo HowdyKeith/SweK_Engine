@@ -1,0 +1,91 @@
+{
+ "gate": "tools/ship/vpxLoopVRun-selfcheck.mjs",
+ "at": "2026-12-24",
+ "tables": [
+  {
+   "title": "A: Round V's loop against the stand-in (release mode; NOT VPX), one run each",
+   "columns": [
+    "run",
+    "ended",
+    "V0",
+    "VK",
+    "VE",
+    "gravity",
+    "balls",
+    "escapes",
+    "kicks"
+   ],
+   "rows": [
+    [
+     "default",
+     "balls",
+     "HELD",
+     "NOT READ",
+     "NOT READ",
+     25.0373,
+     3,
+     0,
+     0
+    ],
+    [
+     "sticky",
+     "hard stop",
+     "HELD",
+     "HELD",
+     "HELD",
+     0,
+     4,
+     7,
+     3
+    ],
+    [
+     "multiball",
+     "balls",
+     "HELD",
+     "NOT READ",
+     "NOT READ",
+     24.6804,
+     3,
+     0,
+     0
+    ],
+    [
+     "nounpause",
+     "no unpause within 30 s",
+     "MISSED",
+     "NOT READ",
+     "NOT READ",
+     "-",
+     0,
+     0,
+     0
+    ],
+    [
+     "holdall",
+     "balls",
+     "HELD",
+     "NOT READ",
+     "NOT READ",
+     24.5402,
+     3,
+     0,
+     0
+    ],
+    [
+     "deadleft",
+     "hard stop",
+     "HELD",
+     "NOT READ",
+     "HELD",
+     24.4006,
+     4,
+     4,
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

@@ -473,7 +473,7 @@ ok("its arguments: --tables, and --python (python3 by default); anything else re
 const tabs = Object.fromEntries(TNAMES.map((k) => [k, { sha256: TABLES[k].sha256 }]));
 ok("tablesHeld: all three tables PROVENANCE.md's, none missing", FE.tablesHeld(tabs) && TNAMES.every((k) => !FE.tablesHeld({ ...tabs, [k]: { sha256: bad64 } }) && !FE.tablesHeld({ ...tabs, [k]: undefined })) && !FE.tablesHeld(null) && !FE.tablesHeld({}));
 ok("the extract's command: python -I, the three tables, the prefixes and the types, the name, the out", eq(FE.extractCommand("python3", "/t", "/t/out.json"), ["python3", ["-I", "tools/maleCnsEarExtract.py",
-    "--annotations", `/t/${TABLES.annotations.file}`, "--weights", `/t/${TABLES.weights.file}`, "--neurotransmitters", `/t/${TABLES.neurotransmitters.file}`, "--prefixes", "JO-,pC1_", "--types", TYPES.join(","), "--name", E.name, "--out", "/t/out.json"]]));
+    "--annotations", path.join("/t", TABLES.annotations.file), "--weights", path.join("/t", TABLES.weights.file), "--neurotransmitters", path.join("/t", TABLES.neurotransmitters.file), "--prefixes", "JO-,pC1_", "--types", TYPES.join(","), "--name", E.name, "--out", "/t/out.json"]]));
 const big = path.join(TMP, "big.bin"); fs.writeFileSync(big, Buffer.from(Array.from({ length: (5 << 19) + 77 }, (_, i) => (i * 7919) & 255)));
 ok("fileSha: SHA-256 of a file read a megabyte at a time (2.5 MiB here)", FE.fileSha(big) === shaFile(big));
 

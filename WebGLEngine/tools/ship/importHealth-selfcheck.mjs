@@ -98,7 +98,8 @@ export function exportsOf(file) {
     // unknowable here. Unknown, not empty -- see sabotage 4.
     if (/^\s*export\s*\*\s*from/m.test(src)) { exportsCache.set(file, null); return null; }
     const names = new Set();
-    for (const m of src.matchAll(/^\s*export\s+(?:async\s+)?(?:function|class)\s+([A-Za-z_$][\w$]*)/gm)) names.add(m[1]);
+    // 2026-12-24 -- `export function* name` TOO: the star hid a generator's name, and render/rainbow.mjs's bowTableSteps was accused at the v4952 verdict.
+    for (const m of src.matchAll(/^\s*export\s+(?:async\s+)?(?:function\s*\*\s*|function\s+|class\s+)([A-Za-z_$][\w$]*)/gm)) names.add(m[1]);
     // *** MULTI-DECLARATOR, AND ITS ABSENCE MADE THIRTY-SIX FALSE REDS ON THIS GATE'S FIRST RUN. ***
     // `export const RLE_SX = 32, RLE_SY = 256, RLE_SZ = 32, RLE_N = RLE_SX * RLE_SY * RLE_SZ;` exports FOUR
     // bindings; a regex that takes one identifier after the keyword sees RLE_SX and accuses every importer of
@@ -223,6 +224,7 @@ ok("...and the population is the real gate list, not an empty walk",
     try {
         const w = (name, body) => { const f = path.join(tmp, name); fs.writeFileSync(f, body); return f; };
         const plain = w("plain.mjs", "export const A = 1, B = 2;\nexport function C() {}\n");
+        const gen = w("gen.mjs", "export function* steps() {}\nexport function *more() {}\nexport async function* feed() {}\nexport class K {}\nfunction* own() {}\n");
         const star = w("star.mjs", "export * from './plain.mjs';\nexport const D = 4;\n");
         const cjs = w("dyn.cjs", "const o = {}; for (const k of ['x']) o[k] = 1;\nmodule.exports = o;\n");
         const cjsLit = w("lit.cjs", "function f(){}\nmodule.exports = { f, g: 1 };\n");
@@ -232,6 +234,9 @@ ok("...and the population is the real gate list, not an empty walk",
             "`export const A = 1, B = 2;` exports two bindings. Taking one identifier after the keyword " +
             "produced THIRTY-SIX false accusations on this gate's first run, voxelRLE-selfcheck (exit 0) " +
             "among them");
+        // SABOTAGE (2026-12-24): the star taken back out of the pattern -> 2 red, this row and the live one naming render/rainbow.mjs.
+        ok("!! an exported GENERATOR is an export, however its star is spaced, and one kept to itself is not",
+            (() => { const e = exportsOf(gen); return e && ["steps", "more", "feed", "K"].every((n) => e.has(n)) && e.size === 4; })());
         ok("!! *** a module that RE-EXPORTS answers `unknown`, not `nothing` ***",
             exportsOf(star) === null,
             "`export * from` republishes bindings no line of this file names, so its export set cannot be read " +

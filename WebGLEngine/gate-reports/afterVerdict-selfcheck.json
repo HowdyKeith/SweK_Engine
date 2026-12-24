@@ -1,0 +1,34 @@
+{
+ "gate": "tools/ship/afterVerdict-selfcheck.mjs",
+ "at": "2026-12-24",
+ "tables": [
+  {
+   "title": "the step on this tree, by why a gate is on it (a gate with two reasons counts under each)",
+   "columns": [
+    "reason",
+    "gates"
+   ],
+   "rows": [
+    [
+     "reads the timing record the verdict rewrote",
+     51
+    ],
+    [
+     "the only guard of a record, and over the sweep's line",
+     22
+    ],
+    [
+     "enumerates the gate list, so a merge that adds gates moves what it counts, and is over the sweep's line",
+     14
+    ],
+    [
+     "holds a tree-wide count a merge moves",
+     3
+    ]
+   ],
+   "note": "79 gates, 19.0 minutes by the shared record's newest readings"
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

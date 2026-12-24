@@ -12,6 +12,7 @@ import { makeBestForward } from "../../physics/learned/nedoNetSimd.mjs";
 import { makeNedoResident } from "../../physics/learned/nedoResident.mjs";
 import { makeNedoGpuWide } from "../../physics/learned/nedoWgslWide.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2);
 const at = args.indexOf("--steps"), steps = at >= 0 ? Number(args[at + 1]) : H.STEPS, SMOKE = steps !== H.STEPS;
@@ -32,7 +33,7 @@ async function read() {
     const o = { manifest, bytes, BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage };
     const wide = makeNedoGpuWide(dev, o), resident = makeNedoResident(dev, o);
     const arms = { network: (i, p, g) => wide.forward(i, p, g), resident, dat: makeDatGpu(dev, { BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode }) };
-    const t0 = Date.now();
+    const card = await startCard(), t0 = Date.now();
     const rows = await H.runPaired(arms, { steps, onStep: (r) => { if (r.step % 25 === 0) console.log(`[h173] paired ${r.step}: diff ${r.diff.toExponential(2)}, ${r.pairs} pairs`); } });
     const S = H35.sceneFor(H.SCENE), forward = makeBestForward(W, S.model.n, S.graph), runs = [];
     for (const p of H.PATHS) for (const seed of H.SEEDS) {
@@ -41,7 +42,8 @@ async function read() {
         runs.push(r);
     }
     const reading = { round: "H173", adapter: name, smoke: SMOKE, steps, paired: H.pairedSummary(rows), pairsPerStep: rows.map((r) => r.pairs), runs };
-    const full = { ...reading, checks: H.checks(reading), verdict: H.verdictOf(reading), seconds: (Date.now() - t0) / 1000 };
+    const full = { ...reading, checks: H.checks(reading), verdict: H.verdictOf(reading), seconds: (Date.now() - t0) / 1000, card: await card.end() };
+    console.log(full.card.line);
     fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(full) + "\n");
     for (const l of H.report(reading)) console.log(l);
     exitCleanly(0);
