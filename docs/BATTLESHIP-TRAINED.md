@@ -142,3 +142,15 @@ Reading 2 asks for four at once, and GPU-LEAGUE and GPU-MIX are the nearest to a
 - **The practice seeds were 1 to 13 points off, and flattered the attackers in all eight.** The furthest are the GPU Brain against the mix, 33 % for the ship there and 45 % here, and against the shipped pilot, 44 % for the attackers there and 36 % here.
 
 **The expectations were right on all four** (90, 65, 95, 97).
+
+## KEITH'S CALL 2026-12-24: "Put them on the page"
+
+**On `space-battleship.html` a trained hand at all the guns sets the gunners' skill and the number of fighters** of its pair with the fighters picked, the eight pairs above as they were flown.
+- **Whichever of the two is picked last,** the hand or the pilot. Changing either sets the new pair's.
+- **What was there comes back** when the pair is left: with the hand gunner's rule at the guns, or with a choice no pair is known for (the autopilot written into a network, an imported pilot or hand). With the rule at the guns the shipped pilot keeps its own `middle` gunners and the league-trained pilot its seven fighters.
+- **Gunners or a number picked by hand while a pair stands** stay, and are what the next pair gives back.
+- **Only where the round flew it:** a trained hand in the turrets alone, the mounts alone or a single seat sets nothing, and neither does anything under the navigation layer. One hand in both groups is a hand at all the guns.
+- **A link that names a trained hand** opens with its pair. One that names gunners or a number gets those.
+- **One table on the page holds every pair,** these eight and the two from `docs/BATTLESHIP-MIDDLE.md` and `docs/BATTLESHIP-LEAGUE.md`, and one rule applies it.
+- **The list calls the two "trained"** and no longer "for the green sight". The note on it says which sight suits each, that they were trained at the green one, and that with it the ship hardly ever wins here.
+- **The page opens as it did,** on the rule, the autopilot, eight fighters and `regular` gunners.

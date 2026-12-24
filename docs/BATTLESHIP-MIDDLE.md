@@ -149,3 +149,4 @@ These numbers were seen before registering, and the setups below were chosen fro
 - **The ship-against-ship page** (`space-duel.html`) lists the same module's settings and keeps its four: this one was found against fighters.
 - **Later the same day the autopilot's fighters aim ahead on the page** (`docs/BATTLESHIP-AIM.md`), so the page's opening fight is no longer nearly always the ship's, and both boxes say so. Everything measured above is the autopilot as it was.
 - **And the league-trained pilot's aim is trimmed there** (`docs/BATTLESHIP-LEAGUE.md`), with seven fighters when it is picked, so it and the mix have a fair fight with `regular` gunners. That neither wins against any gunners, above, is the pilot as it was.
+- **And a trained hand at all the guns sets a pair of its own there** (`docs/BATTLESHIP-TRAINED.md`), `middle` gunners for most of them. Before, nothing was set while one worked them.
