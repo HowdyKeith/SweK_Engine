@@ -5,7 +5,7 @@
 // new point's own return is above its own. Before, after and the published Giant Fiber model are scored on 4,000 fresh lives; four exact sign tests at alpha 0.01: each arm against the same flies
 // before, and against the model. The command is tools/ship/takeFlyEscapeOn.mjs; the gate tools/ship/flyEscapeOn-selfcheck.mjs.
 //
-//   C35 (round 35's library), C35_SHA256, KS, ARMS, RECIPES, LIVES, SEED_ON, RESULTS, ALPHA, WORDS, MODEL
+//   C35 (round 35's library), C35_SHA256, KS, ARMS, RECIPES, LIVES, SEED_ON, RESULTS, ALPHA, WORDS, MODEL, EPS, isAbove(a, b)
 //   filesOf(read, sha)                   { r35, r35sha, r23, r23sha }: the two committed files, by a reader and a hash of bytes
 //   startOf(k, r35lines)                 round 35's kept NOSTART record of draw k
 //   carryOn(start, recipe, seed)         { params, history, own: { itself, best } }: `start` makes the fly training goes on from
@@ -28,6 +28,8 @@ export const KS = Object.freeze(Array.from({ length: 66 }, (_, i) => i + 1).filt
 export const ARMS = Object.freeze(["LONGER", "FINER"]), MODEL = C35.C23.MODEL;
 export const RECIPES = Object.freeze({ LONGER: C35.RECIPE, FINER: Object.freeze({ ...C35.RECIPE, sigma: 0.07, lr: 0.0125, battery: 1000 }) });
 export const LIVES = Object.freeze(Array.from({ length: 4000 }, (_, k) => 95000003 + 7919 * k));
+/** Above, and not by a rounding: returns move in whole feeding ticks, 1 / (320 x lives), never under 7e-7. */
+export const EPS = 1e-9, isAbove = (a, b) => a > b + EPS;
 const lead = { LONGER: "TRAINED ON AS LONG AGAIN, THE GOOD FLIES", FINER: "TRAINED ON IN FINER STEPS, THE GOOD FLIES" };
 const three = (a, tail, than) => Object.freeze([`${lead[a]} ESCAPE BETTER THAN ${than}`, `${lead[a]} ESCAPE WORSE THAN ${than}`, `${lead[a]} CANNOT BE TOLD APART FROM ${tail}`]);
 const GF = "THE PUBLISHED GIANT FIBER MODEL";
@@ -54,7 +56,7 @@ const flown = (act, lives) => { const f = flightOf(act, lives, SCENE); return { 
 export function trainJob(arm, k, r35lines, { recipe = RECIPES[arm], lives = LIVES } = {}) {
     if (!ARMS.includes(arm)) throw new Error(`flyEscapeOn.trainJob: no arm ${arm}`);
     const r = startOf(k, r35lines), w = unpackWeights(r.weights), res = carryOn(() => { const p = ROUND.policyOf("NOSTART", r.s); p.setParams(w); return p; }, recipe, SEED_ON + r.s);
-    const itself = !(res.own.best > res.own.itself), u = itself ? w : res.params;
+    const itself = !isAbove(res.own.best, res.own.itself), u = itself ? w : res.params;
     return { kind: "fly", arm, k, s: r.s, from: r.weightsHash, recipe: { ...recipe }, audit: ROUND.auditScore(actOf(r.s, w)).score, own: res.own, itself, weightCount: u.length, weights: packWeights(u), weightsHash: hashWeights(u), before: flown(actOf(r.s, w), lives), after: flown(actOf(r.s, u), lives), history: res.history };
 }
 export function modelJob(lives = LIVES) { return { kind: "model", ...flown(gfFly(MODEL.volts, MODEL.tick), lives) }; }
@@ -76,7 +78,7 @@ export function checkRecords(lines, files) {
         if (J(r.recipe) !== J(RECIPES[r.arm])) bad.push(`${id} was trained with another recipe`);
         let w = null; try { w = unpackWeights(r.weights); } catch { /* said below */ }
         if (!w || w.length !== WEIGHT || r.weightCount !== WEIGHT || hashWeights(w) !== r.weightsHash || !w.every(Number.isFinite)) bad.push(`${id}'s weights are not ${WEIGHT} finite numbers with its hash`);
-        if (!r.own || !Number.isFinite(r.own.itself) || !Number.isFinite(r.own.best) || r.itself !== !(r.own.best > r.own.itself)) bad.push(`${id} did not keep the fly its own returns choose`);
+        if (!r.own || !Number.isFinite(r.own.itself) || !Number.isFinite(r.own.best) || r.itself !== !isAbove(r.own.best, r.own.itself)) bad.push(`${id} did not keep the fly its own returns choose`);
         if (r.itself === true && r.weightsHash !== r.from) bad.push(`${id} is said to come back unchanged and does not have its own weights`);
         if (!flightOk(r.before) || !flightOk(r.after)) bad.push(`${id} is not scored before and after on ${LIVES.length} lives`);
         else { if (r.itself === true && J(r.before) !== J(r.after)) bad.push(`${id} comes back unchanged and flies differently`); if (twin && J(twin.before) !== J(r.before)) bad.push(`draw ${r.k} flies differently before in the two arms`); }
@@ -89,7 +91,7 @@ export function checkRecords(lines, files) {
     return bad;
 }
 /** The exact sign test with the ties left out, as registered (the series' signTest counts them in n); nothing but ties is p 1. */
-export function signOf(v, ref) { const u = v.filter((x) => x !== ref), t = u.length ? signTest(u, ref) : { n: 0, above: 0, below: 0, p: 1 }; return { ...t, ties: v.length - u.length }; }
+export function signOf(v, ref) { const u = v.filter((x) => isAbove(x, ref) || isAbove(ref, x)), t = u.length ? signTest(u, ref) : { n: 0, above: 0, below: 0, p: 1 }; return { ...t, ties: v.length - u.length }; }
 const weigh = (v, ref, W) => { const t = signOf(v, ref); return { ...t, ref, word: W[t.p <= ALPHA && t.above > t.below ? 0 : t.p <= ALPHA && t.below > t.above ? 1 : 2] }; };
 const stats = (v) => { const s = [...v].sort((a, b) => a - b), m = s.length / 2; return { mean: meanOf(v), median: s.length % 2 ? s[Math.floor(m)] : (s[m - 1] + s[m]) / 2, least: s[0], most: s.at(-1) }; };
 /** See the header. A failed check leaves the tests null. */

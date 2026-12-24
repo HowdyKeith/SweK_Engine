@@ -29,6 +29,8 @@ this series, the row `fly-escape-on`. Keith chose it, to follow the compass roun
   share of the step), and the point chosen on the trainer's first 1,000 lives.
 * In both the fly itself stays in the running: when no new point's own return on those lives is above the fly's, the fly comes back
   unchanged. That is what one training of 300 iterations does. The scoring lives never choose.
+  **Added 2026-12-24, before any fly of the round was trained on:** above means above by more than a rounding (1e-9; returns move in whole
+  feeding ticks). The gate found a fly "beaten" by an equal return. The same holds for the ties of section 3.
 * The variations are drawn from a new stream (seed 20,000 + the try's seed). The training lives of iteration i are the ones every
   training has at i, so the second 150 iterations meet the first ones' lives again.
 
