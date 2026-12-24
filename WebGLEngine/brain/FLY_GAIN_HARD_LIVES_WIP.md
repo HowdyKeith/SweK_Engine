@@ -122,3 +122,8 @@ easy ones, and I leaned on it far too hard.
   and carries no word; two fresh sets of 1,200 to 1,500 lives would do to ask it.
 * The full correction's extra gain, if there is one, sits in the hardest quarter: hardest less easiest is +0.0240 (Welch's t 3.85) and
   +0.0264 (4.11). The quarter was picked out after seeing.
+
+**Added 2026-12-24, after `brain/FLY_GAIN_WHERE_TO_CORRECT_WIP.md` was read.** What was seen here after the reading was asked on two fresh sets
+of 1,500 lives. AFTER less CORR over all lives **cannot be told**: +0.0049 (t 2.48) on K13 and +0.0114 (t 5.90) on K14, one set of two. That
+AFTER's lead is **larger on the easy lives** is told on both, sorted by one half of the flies and measured on the other: +0.0199 and +0.0203
+there, -0.0100 and +0.0025 on the hard ones.

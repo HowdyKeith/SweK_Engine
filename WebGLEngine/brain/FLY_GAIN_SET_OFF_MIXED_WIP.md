@@ -76,3 +76,7 @@ would be the one to say whether AFTER is the better of the two or the same.
 described halves are cut on OWN. Cut on the mean of the two homes, BEFORE costs both halves (K1 LOW -0.019 HIGH -0.010, K2 -0.020
 and -0.016), and the full correction and AFTER harm neither. So the cost laid before the turn is not a cost on the homed lives,
 and the gain on the others is not made in both parts: it is made after the turn. The words above stay as they were read.
+
+**Added 2026-12-24, after `brain/FLY_GAIN_WHERE_TO_CORRECT_WIP.md` was read.** S1's question was asked once more, with gusts of its own for each fly
+and 1,500 fresh lives a set: AFTER less CORR is +0.0049 on K13 and +0.0114 on K14, and by the two-set rule it still **cannot be told** (K14
+alone tells it). It is closed with that. The lead sits on the lives that go well: about +0.020 there on both sets.

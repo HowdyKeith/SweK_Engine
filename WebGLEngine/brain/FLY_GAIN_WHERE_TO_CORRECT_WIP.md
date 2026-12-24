@@ -64,3 +64,53 @@ stream: Q1 K13, Q1 K14, Q2 K13, Q2 K14; a set's word needs both to agree) and a 
 `node tools/ship/takeFlyGainWhereToCorrect.mjs run [--jobs N]`: 96 jobs (48 flies on two sets, 3,000 flights each, about 10 minutes) and
 the recheck, about 16 core-hours, into `brain/flyGainWhereToCorrectRound.jsonl`, committed whole before `... read`. A resumed run is said in
 the result. The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-24, from `brain/flyGainWhereToCorrectRound.jsonl` as committed unread at 3bcf2e1a5; sha256 8b993198cc87...)
+**The run, said plainly: it was stopped once and resumed.** It began at 03:06 UTC on 2026-12-24. The container was taken away at 05:07 with
+45 of its 97 records written. The same command, started again at 08:19, ran the 52 that were missing in 176.2 minutes. The part file was
+whole and was not read. The checks held: the hard-lives file as committed, 48 flies on both sets once each with their committed weights,
+a home for every life both ways, the tie lives to the bit, HOMEP draw 1 the same twice.
+
+| AFTER less CORR (1,500 lives a set) | K13: mean, t, 99% | K14: mean, t, 99% |
+|---|---|---|
+| Q1, over all lives | +0.0049, 2.48, [-0.0003, +0.0100] | +0.0114, 5.90, [+0.0064, +0.0164] |
+| Q2, + on the easy lives and - on the hard (half the gap) | +0.0150, 8.02, [+0.0102, +0.0198] | +0.0089, 4.92, [+0.0042, +0.0136] |
+
+* **Q1**: `CORRECTING ONLY ON THE WAY HOME CANNOT BE TOLD FROM CORRECTING ALL THE WAY`
+* **Q2**: `THE LEAD OF CORRECTING ONLY ON THE WAY HOME IS LARGER ON THE EASY LIVES THAN ON THE HARD ONES`
+
+**Described, not tested.**
+
+| | K13 | K14 |
+|---|---|---|
+| mean home, CORR and AFTER | 0.6346, 0.6395 | 0.6338, 0.6452 |
+| AFTER less CORR on the hard lives | -0.0100 | +0.0025 |
+| AFTER less CORR on the easy lives | +0.0199 | +0.0203 |
+| by arm: HOMEP, COURSE64, HOME16, H16BYC | +0.0020 +0.0097 +0.0031 +0.0049 | +0.0080 +0.0156 +0.0089 +0.0130 |
+| flies on which AFTER is ahead | 33 of 48 | 40 of 48 |
+
+The two halves of the flies agree on what is a hard life: their scores correlate 0.853 and 0.861, and they call 1,218 and 1,238 of the 1,500
+lives the same.
+
+**Against the expectations:** Q1 BETTER (88): **did not come**; CANNOT, given 11, did. Q2 LARGER (95): **came**. AFTER less CORR between -0.010
+and +0.010 on the hard lives of both sets (88): **did not come**, by 0.00003 (K13's is -0.01003). AFTER ahead on more than 30 of the 48
+flies on both sets (70): **came**.
+
+**What it says.**
+* **Over all lives the round does not settle it.** K14 alone says correcting only on the way home is better; K13 leans the same way and falls
+  short (its interval reaches 0.0003 below nothing), and a word needs both. I had expected both sets to tell it.
+* **Section 5 says that this answer closes the question for good, and it does.** No third pair of sets is asked for. But that section's
+  "as alike as 3,000 lives can show" was badly put: K14 by itself tells them apart. CANNOT is a rule's answer here, not a sign of no
+  difference.
+* **Where the lead sits is told, on both sets.** On the lives that go well, correcting the way out as well costs about 0.020 of a home. On
+  the hard lives the two are about level, on one set a little behind and on the other a little ahead.
+* What a user of the tally can take from it: neither way is shown better over all lives, and correcting only on the way home is the one that
+  spares the lives that go well. That is a choice and not a verdict.
+* Hard and easy are this tally's own in this scene, and how a fly could know which life it is in is not asked. Nothing here is of the animal.
+
+**Seen after the reading, and not tested.**
+* The lead has the same sign on all four sets flown with gusts of each fly's own: K11 +0.0101 (t 4.75), K12 +0.0073 (3.49), K13 +0.0049
+  (2.48), K14 +0.0114 (5.90). K13 and K14 taken as one set of 3,000 lives give +0.0082 (t 5.88). The rule registered was two sets that each
+  tell it, and this is not that rule; pooling was thought of after K13 had fallen short, so it carries no word.
+* A true lead of 0.0082 with this spread is told on both sets 89 times in 100, by the same arithmetic. So the miss is of the ordinary kind.
+* 33 of the 48 flies are ahead on both sets and 8 are behind on both.
