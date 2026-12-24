@@ -7242,6 +7242,7 @@ import { KaijuSandbox }    from "./simulation/KaijuSandbox.js";      // round 25
 import { CityGen }         from "./world/CityGen.js";                // round 253
 import { PipAvatar }       from "./simulation/PipAvatar.js";         // round 257
 import { DayNightCycle }   from "./simulation/DayNightCycle.js";     // round 238
+import { PictureTint }     from "./simulation/pictureTint.mjs";
 import { Weather }         from "./simulation/Weather.js";           // round 245
 import { SwimMode }        from "./simulation/SwimMode.js";          // round 241
 import { TorchLighter }   from "./simulation/TorchLighter.js";    // round 227
@@ -7887,7 +7888,7 @@ console.log("[FRAMEDIRTY] content throttle is OFF by default (an unregistered an
 frameDirty.addSource("dayNight", () => {
     // *** dayNightCycle IS THE WORKED EXAMPLE OF WHY THE COST COMMENTS IN THIS FILE ARE NOT EVIDENCE. *** Its
     // tick is microseconds and it moves the sun every frame, so it animates. "Cheap" and "static" are
-    // different claims and only the second one matters here.
+    // different claims and only the second one matters here. (Since 2026-12-24 the sun moves it: one clock, whose _paused is the sun's.)
     // *** v4232 -- THIS LINE CALLED isRunning() ON TWO OBJECTS, NEITHER OF WHICH HAS EVER HAD THAT METHOD. ***
     // window.dayNight is a plain console helper (main.js:10253) whose keys are t/label/cycleSec/paused/setTime
     // and the presets; DayNightCycle has pause(), resume() and _paused. Neither defines isRunning. So both
@@ -21059,8 +21060,8 @@ console.log("[GRAVITY-WARP] type 'gravity.ceiling()' / .wallLeft() / .wallRight(
 // Round 241 — underwater swimming. Reads room.water depth; when the
 // player's eye drops below the water surface (depth >= 3 + submerged),
 // applies swim physics: buoyancy, Space=up, Shift=down, halved walk
-// speed, suppressed fall damage. Adds a blue tint via the CanvasFilter
-// "submerged" slot. Couples with SpaceSuit — submerged is treated as
+// speed, suppressed fall damage. Tints the picture blue-green (simulation/
+// pictureTint.mjs). Couples with SpaceSuit — submerged is treated as
 // vacuum for O2 drain ("holding breath").
 const swimMode = new SwimMode({
     camera,
@@ -21954,16 +21955,12 @@ window.pip = {
     }
 })();
 
-// Round 238 — day/night cycle. Full 24-hour rotation in 4 minutes by
-// default. Tints + darkens the canvas via the CanvasFilter "lighting"
-// slot so vision modes (NVG, flashlight) actually become essential
-// at night. Dungeons can pin a fixed hour via "time_of_day" in the
-// Ollama layout (e.g., "haunted catacombs at midnight").
-const dayNightCycle = new DayNightCycle({
-    ollamaLevelGen,
-    secondsPerDay: 240,
-    startHour: 12,
-});
+// Round 238 — the hour of the day, for everything that asks in hours.
+// It reads and sets the SUN's clock (weatherSystem, window.dayNight) and
+// has none of its own, tints the picture by the hour (blue at night), and
+// lets dungeons pin a fixed hour via "time_of_day" in the Ollama layout
+// (e.g., "haunted catacombs at midnight").
+const dayNightCycle = new DayNightCycle({ sun: weatherSystem, ollamaLevelGen });
 // Round 269 — expose for BotManager (which doesn't have a direct ref)
 // to read the current period for midnight-wander behavior.
 window._dayNight = dayNightCycle;
@@ -21981,9 +21978,10 @@ window.time = {
     hour:   () => dayNightCycle.getHour(),
     period: () => dayNightCycle.getPeriod(),
     stats:  () => dayNightCycle.getStats(),
+    getHour: () => dayNightCycle.getHour(), getDarkness: () => Math.max(0, -weatherSystem.sunDir[1]),   // 0 by day, 1 at midnight: the aquarium and the ocean demo have always asked for these two, so their fish and plankton never glowed at night
 };
 // v532 — match the engine sky to your real-world location: the device clock
-// sets time-of-day (sun position via DayNightCycle), and Open-Meteo current
+// sets time-of-day (the sun, via DayNightCycle), and Open-Meteo current
 // weather sets the weather state. Geolocation (HTTPS + permission) is only
 // needed for weather; daylight works from the device clock alone.
 window.irl = {
@@ -22904,8 +22902,7 @@ try { installWake(); } catch (e) { console.warn("[wake] install failed:", e?.mes
 
 // Round 245 — weather overlays. Tied to time-of-day by default (mist
 // at dawn, rain at dusk), can be overridden by Ollama via layout.weather.
-// Adds rain/snow particles and tint filters via the CanvasFilter
-// "weather" slot, composed between submerged and lighting.
+// Adds rain/snow particles and a tint (simulation/pictureTint.mjs).
 const weather = new Weather({
     camera, particles, ollamaLevelGen,
     kpop,
@@ -32244,11 +32241,13 @@ function loop(t, xrFrame) {
     kaijuMode.tick(dt);
     // Round 253 — kaiju sandbox (city destruction game mode)
     kaijuSandbox.tick(dt);
-    // Round 238 — day/night cycle (hour progression + filter + clock HUD)
-    dayNightCycle.tick(dt);
+    // Round 238 — the hour (a level's pin + tint + clock HUD)
+    dayNightCycle.tick();
     // Round 245 — weather (ticked after day/night so time.hour() is fresh
     // when Weather decides what kind to apply)
     weather.tick(dt);
+    // the tint of the hour, the weather and the water, for the last draw of the next frame
+    if (bloomPass.tintAway !== PictureTint.current()) { bloomPass.tintAway = PictureTint.current(); frameDirty.markDirty("tint"); }
     // Round 276 — tree regrowth (consumed trees re-sprout on a 25s timer)
     treeSpawner.tickRegrowth();
     // Round 280 — sapling growth animation (0.5 → 0.75 over 4s)

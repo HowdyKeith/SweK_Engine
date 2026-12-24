@@ -94,8 +94,8 @@ export class WeatherSystem {
     }
 
     tick(delta, camera) {
-        // Time-of-day advances continuously
-        this.timeOfDay = (this.timeOfDay + delta / this.cycleSeconds) % 1;
+        // Time-of-day advances continuously, unless a level holds the hour (simulation/DayNightCycle.js)
+        if (!this.timeHeld) this.timeOfDay = (this.timeOfDay + delta / this.cycleSeconds) % 1;
 
         // State machine — random transitions every 60-120s
         this._stateAge += delta;

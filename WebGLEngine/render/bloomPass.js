@@ -221,6 +221,7 @@ uniform vec3  uOutlineColor;
 uniform vec2  uTexelSize;
 uniform float uSSAOStrength;
 uniform float uGodRayStrength;       // round 54
+uniform vec4  uTintAway;             // simulation/pictureTint.mjs: how much red, green and blue is taken away, and how far toward gray. Zero = no tint
 
 // Round 13 — heat distortion uniforms
 uniform int   uHeatCount;            // 0..8
@@ -350,6 +351,9 @@ void main() {
     float vig = 1.0 - uVignetteStrength * smoothstep(0.10, 0.55, dist2);
     col *= vig;
 
+    // The tint of the night, the sunset, rain, being under water: the same two steps as tintColor() in simulation/pictureTint.mjs.
+    col = mix(col, vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), uTintAway.a) * (1.0 - uTintAway.rgb);
+
     outColor = vec4(col, 1.0);
 }`;
 
@@ -369,6 +373,7 @@ export class BloomPass {
         // manual exposure, unchanged behavior.
         this.autoExposureCtl = null;
         this.vignetteStrength = 0.45;
+        this.tintAway = [0, 0, 0, 0];   // PictureTint.current(), handed over by main.js
         // v4212 -- (u0, v0, u1, v1) of the region the CURRENT pass belongs to. The whole target unless a
         // stereo caller narrows it per eye; see setEyeRect(). Every shader that reads it reduces to its
         // pre-v4212 form for this value, so nothing on a monitor changes.
@@ -870,6 +875,7 @@ export class BloomPass {
         // Round 48 — tone-mapping + vignette uniforms
         gl.uniform1f(gl.getUniformLocation(this.compositeProg, "uExposure"), this.autoExposureCtl ? this.autoExposureCtl.value : (this.exposure ?? 1.0));
         gl.uniform1f(gl.getUniformLocation(this.compositeProg, "uVignetteStrength"), this.vignetteStrength ?? 0.45);
+        gl.uniform4fv(gl.getUniformLocation(this.compositeProg, "uTintAway"), this.tintAway);
         gl.uniform4f(gl.getUniformLocation(this.compositeProg, "uEyeRect"), this.eyeRect[0], this.eyeRect[1], this.eyeRect[2], this.eyeRect[3]);   // v4212 -- the vignette centres on THIS eye, not on the seam
         // Round 49 — outline uniforms + depth texture binding
         gl.activeTexture(gl.TEXTURE2);

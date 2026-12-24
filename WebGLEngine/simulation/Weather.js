@@ -35,14 +35,10 @@
 //   window.weather                — { kind, force, clear }
 // =============================================================================
 
-import { CanvasFilter } from "./CanvasFilter.js";
+import { PictureTint, TINT, NO_TINT, mixTint } from "./pictureTint.mjs";
 
-const FILTER_BY_KIND = {
-    clear: null,
-    rain:  "brightness(0.85) saturate(0.85) hue-rotate(200deg)",
-    mist:  "brightness(0.92) saturate(0.75) contrast(0.95)",
-    snow:  "brightness(1.05) saturate(0.80) hue-rotate(190deg)",
-};
+const TINT_BY_KIND = { clear: NO_TINT, rain: TINT.rain, mist: TINT.mist, snow: TINT.snow };
+const TINT_SECONDS = 3;      // a shower comes on, it does not switch on
 
 // Particle emission rates (particles/sec)
 const RATE_RAIN = 60;
@@ -57,6 +53,7 @@ export class Weather {
         this.kpop = kpop;
 
         this._kind = "clear";
+        this._tint = NO_TINT; this._tintFrom = NO_TINT; this._tintAge = TINT_SECONDS;
         this._spawnTimer = 0;
         this._lastAnnouncedKind = null;
         this._forcedKind = null;     // overrides level + time when set
@@ -68,7 +65,7 @@ export class Weather {
 
     // Manual override for testing / debug. Pass null to clear.
     force(kind) {
-        if (kind != null && !(kind in FILTER_BY_KIND)) return false;
+        if (kind != null && !(kind in TINT_BY_KIND)) return false;
         this._forcedKind = kind;
         return true;
     }
@@ -78,6 +75,11 @@ export class Weather {
         // Resolve current weather kind
         const newKind = this._resolveKind();
         if (newKind !== this._kind) this._setKind(newKind);
+        if (this._tintAge < TINT_SECONDS) {
+            this._tintAge = Math.min(TINT_SECONDS, this._tintAge + dt);
+            this._tint = mixTint(this._tintFrom, TINT_BY_KIND[this._kind], this._tintAge / TINT_SECONDS);
+            PictureTint.set("weather", this._tint);
+        }
         // Spawn particles for rain/snow
         if (this._kind === "rain") this._spawn(dt, RATE_RAIN, this._spawnRainDrop.bind(this));
         else if (this._kind === "snow") this._spawn(dt, RATE_SNOW, this._spawnSnowFlake.bind(this));
@@ -89,7 +91,7 @@ export class Weather {
         // Priority: forced > level.weather > time-of-day default
         if (this._forcedKind != null) return this._forcedKind;
         const explicit = this.ollamaLevelGen?._lastLevel?.weather;
-        if (explicit && explicit in FILTER_BY_KIND) return explicit;
+        if (explicit && explicit in TINT_BY_KIND) return explicit;
         return this._timeOfDayDefault();
     }
 
@@ -104,7 +106,7 @@ export class Weather {
 
     _setKind(kind) {
         this._kind = kind;
-        CanvasFilter.setSlot("weather", FILTER_BY_KIND[kind]);
+        this._tintFrom = this._tint; this._tintAge = 0;
         // Announce on change (skip the initial "clear" → "clear")
         if (kind !== this._lastAnnouncedKind && kind !== "clear") {
             this._lastAnnouncedKind = kind;

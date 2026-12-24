@@ -4279,10 +4279,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "night-filter-turns-grass-pink",
-        blocker: "OPEN",
-        what: "The older clock (window.time, simulation/DayNightCycle.js) lays a color filter over the picture whose night setting is hue-rotate(215deg), which turns grass pink. window.dayNight is the clock that moves the sun; the two do not know of each other.",
-        how: "Decide which clock is the engine's. If window.time stays, a night of less saturation and a blue tint does not need to turn the hue.",
-        why: "Met on 2026-12-23 while photographing hours of the day. Not touched.",
+        blocker: "CLOSED -- 2026-12-24: grass is green at every hour and in every weather, and there is one clock. simulation/pictureTint.mjs tints the picture in the last draw of the frame (render/bloomPass.js, uTintAway: how much red, green and blue is taken away, and how gray it gets) in place of the CSS hue-rotate(), which turns every color. simulation/DayNightCycle.js no longer counts hours of its own: it reads and sets the sun's (simulation/WeatherSystem.js), so window.time and window.dayNight cannot part. The night also lost its light from below: once the sun was down, the ground shaders lit walls and undersides from under the world, so walls stood as bright at midnight as by day among dark slopes; now the sky lights the ground from above, and by day not one of 129,600 pixels changed.",
+        what: "The old evening rain (hue-rotate 200 degrees), the night (215), snow and being under water turned grass pink and dirt purple. It began 50 seconds after the start, at 17:00 on a clock of its own whose day was 240 seconds beside the sun's 300: colors were wrong for 27 to 28 of 48 half hours, and ten minutes in, midnight met noon.",
+        how: "Done. simulation/pictureTint-selfcheck.mjs (no browser: a whole day with its rain and mist, every block color, one clock over ten minutes, a level that holds the hour) and render/groundLight-selfcheck.mjs, sections 4 and 5 (the real shaders at night, and the tint to within 1 of 255). 24 sabotages red. LEFT ALONE: the old weather still rains every evening by the clock and knows nothing of the newer weather's rain, clouds and wind; the vision modes still turn colors, as they are meant to.",
+        why: "Met on 2026-12-23 while photographing hours of the day; the owner asked for it on 2026-12-24.",
     },
     {
         id: "visi-feeling-tag-local-models",

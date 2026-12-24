@@ -3,87 +3,31 @@
 // ROUND: 238
 // =============================================================================
 //
-// Time-of-day cycle that drives a tinted darkening filter via the
-// CanvasFilter "lighting" slot. Pairs with v235 vision modes: at
-// night the world goes nearly black, and the player NEEDS the
-// flashlight or night-vision to see anything. Heat and soul-tracker
-// modes are still useful (their compass projections are independent
-// of world lighting).
+// The hour of the day, for everything that asks in hours: window.time, the clock in the corner, the bots, a level's
+// "time_of_day", the tint of the picture. It keeps NO time itself.
 //
-// Time model:
-//   • Hours are floats in [0, 24).
-//   • A full 24-hour cycle takes `secondsPerDay` real seconds (default
-//     240s = 4 minutes — long enough that you don't feel rushed, short
-//     enough that you see a full night during one dungeon).
-//   • Cycle can be paused / set to a fixed hour. OllamaLevelGenerator
-//     can pin a dungeon to a specific time of day for atmospheric
-//     fixed-lighting levels (e.g., "haunted catacombs at midnight").
+// *** THE SUN'S CLOCK IS THE ONLY ONE. *** This class used to count hours of its own, a day of 240 seconds beside the sun's 300
+// (simulation/WeatherSystem.js), so ten minutes after the start it was midnight here and noon in the sky. Now it reads and
+// sets the sun: setting the time either way moves both.
 //
-// Filter palette interpolation: 4 keyframe palettes (night/dawn/day/
-// dusk) lerped piecewise to produce smooth transitions. Each palette
-// has { brightness, saturate, hue, contrast }; the composed filter
-// string is a brightness+saturate+hue-rotate+contrast quad.
+// It pairs with the vision modes (v235): at night the flashlight and night vision are worth having. A level can hold the
+// hour ("haunted catacombs at midnight"): the sun then stands still until a level without one is loaded.
 //
-// HUD: top-right corner clock showing the current hour with a sun/
-// moon emoji that matches the period. Click-through (pointer-events:
-// none) so it never gets in the way.
+// HUD: top-right corner clock showing the hour with a sun/moon emoji that matches the period. Click-through
+// (pointer-events: none) so it never gets in the way.
 //
 // API:
-//   const dn = new DayNightCycle({ ollamaLevelGen, secondsPerDay: 240 });
-//   dn.tick(dt);
-//   dn.setHour(18.5);           — pin to a specific hour
-//   dn.setSecondsPerDay(120);   — half-speed cycle
+//   const dn = new DayNightCycle({ sun: weatherSystem, ollamaLevelGen });
+//   dn.tick();
+//   dn.setHour(18.5);           - or a name: "dusk", "midnight"
+//   dn.setSecondsPerDay(120);
 //   dn.pause() / dn.resume();
 //   dn.getHour();
-//   dn.getPeriod();             — "dawn" | "day" | "dusk" | "night"
+//   dn.getPeriod();             - "dawn" | "day" | "dusk" | "night"
 // =============================================================================
 
 import { CanvasFilter } from "./CanvasFilter.js";
-
-// Keyframe palettes. Hours below are the PEAK time for each palette;
-// interpolation between two neighbors covers the in-between hours.
-const PALETTES = {
-    // Round 259 — night brightness raised from 0.20 → 0.45 (more than
-    // doubled). User feedback: dark world was too dark to play through.
-    // Saturation and hue keep the night/blue feel intact.
-    night: { brightness: 0.45, saturate: 0.78, hue: 215, contrast: 1.05 },
-    // Round 259 — dawn lifted from 0.70 → 0.85 so the dawn-to-day
-    // transition isn't a sudden brightness jump.
-    dawn:  { brightness: 0.85, saturate: 1.15, hue:  -8, contrast: 1.00 },
-    day:   { brightness: 1.00, saturate: 1.00, hue:   0, contrast: 1.00 },
-    // Round 259 — dusk lifted from 0.60 → 0.80
-    dusk:  { brightness: 0.80, saturate: 1.20, hue:  22, contrast: 1.00 },
-};
-
-// Period boundaries chosen so dawn + dusk last ~2 hours each and
-// night/day fill the rest. Returns { name, t01 } where t01 is the
-// 0..1 position within the interpolation between this period's
-// palette and the next.
-function _periodAndLerp(hour) {
-    if (hour < 5)             return { from: "night", to: "night", t: 0 };
-    if (hour < 7)             return { from: "night", to: "dawn",  t: (hour - 5) / 2 };
-    if (hour < 10)            return { from: "dawn",  to: "day",   t: (hour - 7) / 3 };
-    if (hour < 16)            return { from: "day",   to: "day",   t: 0 };
-    if (hour < 18)            return { from: "day",   to: "dusk",  t: (hour - 16) / 2 };
-    if (hour < 20)            return { from: "dusk",  to: "night", t: (hour - 18) / 2 };
-    return                           { from: "night", to: "night", t: 0 };
-}
-
-function _lerp(a, b, t) { return a + (b - a) * t; }
-
-function _composeFilter(hour) {
-    const { from, to, t } = _periodAndLerp(hour);
-    const a = PALETTES[from], b = PALETTES[to];
-    const brightness = _lerp(a.brightness, b.brightness, t);
-    const saturate   = _lerp(a.saturate,   b.saturate,   t);
-    const hue        = _lerp(a.hue,        b.hue,        t);
-    const contrast   = _lerp(a.contrast,   b.contrast,   t);
-    // Pure noon is a no-op
-    if (brightness > 0.99 && Math.abs(hue) < 0.5 && Math.abs(saturate - 1) < 0.02 && Math.abs(contrast - 1) < 0.02) {
-        return null;
-    }
-    return `brightness(${brightness.toFixed(3)}) saturate(${saturate.toFixed(3)}) hue-rotate(${hue.toFixed(1)}deg) contrast(${contrast.toFixed(3)})`;
-}
+import { PictureTint, tintOfHour } from "./pictureTint.mjs";
 
 // Map an hour to a coarse-grained period label for the HUD + tests
 function _periodLabel(hour) {
@@ -122,70 +66,56 @@ export function resolveNamedTime(value) {
 }
 
 export class DayNightCycle {
-    constructor({ ollamaLevelGen = null, secondsPerDay = 240, startHour = 12 } = {}) {
+    constructor({ sun, ollamaLevelGen = null }) {
+        this.sun = sun;              // simulation/WeatherSystem.js: timeOfDay 0..1 (0 = midnight), cycleSeconds, _paused, timeHeld
         this.ollamaLevelGen = ollamaLevelGen;
-        this._secondsPerDay = Math.max(10, secondsPerDay);
-        this._hour = startHour;
-        this._paused = false;
         this._pinnedHour = null;     // set when a dungeon fixes time
         this._hudEl = null;
         this._lastSeenLayout = null;
+        CanvasFilter.apply();        // writes "none" on the canvas, as this clock did every frame: a page theme's own filter for #glCanvas has never shown
     }
 
-    tick(dt) {
+    tick() {
         // Read possible time pin from the current dungeon (only on
         // first tick after a new dungeon loads — detect via reference)
-        if (this.ollamaLevelGen) {
-            const layout = this.ollamaLevelGen._lastLevel;
-            if (layout !== this._lastSeenLayout) {
-                this._lastSeenLayout = layout;
-                const pinned = resolveNamedTime(layout?.time_of_day);
-                this._pinnedHour = pinned;
-                if (pinned != null) this._hour = pinned;
-            }
+        const layout = this.ollamaLevelGen?._lastLevel;
+        if (layout !== this._lastSeenLayout) {
+            this._lastSeenLayout = layout;
+            this._pinnedHour = resolveNamedTime(layout?.time_of_day);
+            this.sun.timeHeld = this._pinnedHour != null;
+            if (this.sun.timeHeld) this.setHour(this._pinnedHour);
         }
-
-        if (!this._paused && this._pinnedHour == null) {
-            const hoursPerSec = 24 / this._secondsPerDay;
-            this._hour = (this._hour + hoursPerSec * dt) % 24;
-        }
-
-        this._applyFilter();
+        PictureTint.set("time", tintOfHour(this.getHour()));
         this._renderClock();
     }
 
     setHour(h) {
         const resolved = resolveNamedTime(h);
-        if (resolved != null) this._hour = resolved;
+        if (resolved != null) this.sun.timeOfDay = resolved / 24;
     }
-    setSecondsPerDay(s) { this._secondsPerDay = Math.max(10, s); }
-    pause()  { this._paused = true; }
-    resume() { this._paused = false; }
+    setSecondsPerDay(s) { this.sun.cycleSeconds = Math.max(10, s); }
+    pause()  { this.sun._paused = true; }
+    resume() { this.sun._paused = false; }
 
-    getHour()   { return this._hour; }
-    getPeriod() { return _periodLabel(this._hour); }
+    getHour()   { return this.sun.timeOfDay * 24; }
+    getPeriod() { return _periodLabel(this.getHour()); }
     getStats()  {
         return {
-            hour: this._hour,
+            hour: this.getHour(),
             period: this.getPeriod(),
-            paused: this._paused,
+            paused: !!this.sun._paused,
             pinnedHour: this._pinnedHour,
-            secondsPerDay: this._secondsPerDay,
+            secondsPerDay: this.sun.cycleSeconds,
         };
     }
-    getFilterString() { return _composeFilter(this._hour); }
 
     dispose() {
-        CanvasFilter.setSlot("lighting", null);
+        PictureTint.set("time", null);
         if (this._hudEl?.parentNode) this._hudEl.parentNode.removeChild(this._hudEl);
         this._hudEl = null;
     }
 
     // ----- Internal -----------------------------------------------------
-
-    _applyFilter() {
-        CanvasFilter.setSlot("lighting", _composeFilter(this._hour));
-    }
 
     _renderClock() {
         if (typeof document === "undefined") return;
@@ -209,10 +139,9 @@ export class DayNightCycle {
             document.body.appendChild(el);
             this._hudEl = el;
         }
-        const period = _periodLabel(this._hour);
-        const emoji = PERIOD_EMOJI[period];
-        const hh = Math.floor(this._hour);
-        const mm = Math.floor((this._hour - hh) * 60);
+        const hour = this.getHour(), emoji = PERIOD_EMOJI[_periodLabel(hour)];
+        const hh = Math.floor(hour);
+        const mm = Math.floor((hour - hh) * 60);
         const pinTag = this._pinnedHour != null ? ' <span style="color:#fc6;">📌</span>' : "";
         this._hudEl.innerHTML = `${emoji} ${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}${pinTag}`;
     }

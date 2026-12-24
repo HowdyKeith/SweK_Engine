@@ -99,12 +99,28 @@ try {
         out.glow = { snow: floorOf(P[5]), ice: floorOf(P[13]), lava: floorOf(P[12]), yellow: floorOf([1, 1, 115 / 255]) }; out.plain = { stone: floorOf(P[1]), dirt: floorOf(P[2]), grass: floorOf(P[3]) };
         out.edge = { stone: steps.map((t) => floorOf(mix(sand, P[1], t))), dirt: steps.map((t) => floorOf(mix(sand, P[2], t))), grass: steps.map((t) => floorOf(mix(sand, P[3], t))) }; out.toSnow = steps.map((t) => floorOf(mix(sand, P[5], t))); out.error3 = gl.getError();
 
+        // 4. the night. The same three pieces of ground under a sun at any height: the floor (tops of blocks), the pillar's side toward the camera (a wall), and a slope as the slopes are drawn, lying flat and leaning.
+        put(VOXEL.STONE); await ready(); aim(14, -0.12); const stone = PALETTE[VOXEL.STONE], wallAt = [1, FLOOR + 4, -13.99], share = (img, p, rgb) => bright(px(img, ...p)) / bright(rgb);
+        const flat = (n) => { const q = [[-e, -e], [-e, e], [e, e], [-e, -e], [e, e], [e, -e]]; return renderer._buildSlopeVAOFromArrays(new Float32Array(q.flatMap(([x, z]) => [x, FLOOR, z])), new Float32Array(q.flatMap(() => n)), new Float32Array(q.flatMap(() => stone))); };
+        const lean = Math.SQRT1_2, slopes = { flat: flat([0, 1, 0]), lean: flat([0, lean, lean]) }, bare = { vao: slopes.flat.vao, count: 0 }, slopeOf = (k, dir) => { renderer.slopesEnabled = true; renderer.meshes.set("__slope", { ...bare, slopes: slopes[k] }); renderer.sunDir = unit(dir); bloom.bind(); renderer.shadowMap = renderer.shadowVP = renderer.csm = null;
+            const cull = renderer.frustumCullEnabled; renderer.frustumCullEnabled = false; renderer.render([{ _key: "__slope", dirty: false, _cwx: 0, _cwz: 0, _aabb: {} }], camera); renderer.frustumCullEnabled = cull; renderer.slopesEnabled = false; const hdr = new Float32Array(W * H * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, bloom.sceneFBO); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, hdr); return share(hdr, [-8, FLOOR, -20], stone); };
+        const spots = open.slice(0, 40), topOf = (img) => spots.reduce((sum, p) => sum + share(img, p, stone), 0) / spots.length, under = (y, extra) => frame({ sun: [Math.sqrt(1 - y * y) * 0.8, y, Math.sqrt(1 - y * y) * 0.6], ...extra }).hdr, dirAt = (y) => [Math.sqrt(1 - y * y) * 0.8, y, Math.sqrt(1 - y * y) * 0.6];
+        // the blocks at every height first and the slopes after them: a picture of a slope alone makes the renderer drop the meshes of the world
+        const heights = [1, -1, 0.1, 0.3, 0.6, 0.9, ...Array.from({ length: 21 }, (_, i) => (10 - i) / 40)], looks = heights.map((y) => { const img = under(y); return { y, top: topOf(img), wall: share(img, wallAt, stone) }; }), dark = under(-0.9), darkS = under(-0.9, { shadows: "map" });
+        out.nightShadow = Math.min(...spots.map((p) => ratio(darkS, dark, p))); for (const o of looks) { o.flat = slopeOf("flat", dirAt(o.y)); o.lean = slopeOf("lean", dirAt(o.y)); }
+        [out.noon, out.midnight] = looks; out.days = looks.slice(2, 6); out.evening = looks.slice(6); put(VOXEL.STONE); await ready(); out.error4 = gl.getError();
+
+        // 5. the tint. The last draw of the frame, with the same scene under it, against the same arithmetic done here.
+        const { TINT, tintColor, stackTints } = await import("/simulation/pictureTint.mjs"), untouched = frame({ sun }).out; bloom.tintAway = [0, 0, 0, 0]; const none = frame({ sun }).out; out.tint = { none: untouched.every((v, i) => v === none[i]), off: {} };
+        for (const [k, t] of [["night", TINT.night], ["rain", TINT.rain], ["under water at night", stackTints([TINT.underwater, TINT.night])]]) { bloom.tintAway = t; const got = frame({ sun }).out; let off = 0; for (let i = 0; i < got.length; i += 4) { const want = tintColor([untouched[i] / 255, untouched[i + 1] / 255, untouched[i + 2] / 255], t); for (let c = 0; c < 3; c++) off = Math.max(off, Math.abs(got[i + c] - want[c] * 255)); } out.tint.off[k] = off; }
+        bloom.tintAway = [0, 0, 0, 0]; out.error5 = gl.getError();
+
         return out;
     });
 } finally { await browser.close(); server.close(); }
 
 if (r.none) { console.log("  ----  SKIPPED, and that is not a pass: this browser has no WebGL2 here"); process.exit(0); }
-ok("the floor and the pillar are built and drawn, with no error from the page or the card", r.built && errors.length === 0 && r.sandBuilt && [r.error0, r.error1, r.error2, r.error3].every((e) => e === 0), errors.join(" | ").slice(0, 200) || `card: ${[r.error0, r.error1, r.error2, r.error3].join()}`);
+ok("the floor and the pillar are built and drawn, with no error from the page or the card", r.built && errors.length === 0 && r.sandBuilt && [r.error0, r.error1, r.error2, r.error3, r.error4, r.error5].every((e) => e === 0), errors.join(" | ").slice(0, 200) || `card: ${[r.error0, r.error1, r.error2, r.error3].join()}`);
 console.log("\n1. *** SHADOWS ***");
 for (const [name, m] of [["the shadow map", r.map], ["the three cascades", r.cascades]]) {
     ok(`!! *** ${name}: open floor in the sun has all of its light ***`, r.openSpots > 40 && m.open[0] > 0.97 && m.open[1] < 1.03, `${m.open.join(" to ")} of the light at ${r.openSpots} spots; it was 0.45 at all of them`);
@@ -120,5 +136,15 @@ ok("...and out where there is only the far ground it is the same sand, grain and
 ok("snow, ice and lava glow as they did, and so does the yellow of an imported palette", inside(r.glow, 2.2, 2.8), said(r.glow)); ok("...and stone, dirt and grass do not, as they never did", inside(r.plain, 0.75, 1.05), said(r.plain));
 const ring = Object.fromEntries(Object.entries(r.edge).map(([k, v]) => [k, Math.max(...v)])), jump = Math.max(...r.toSnow.slice(1).map((v, i) => Math.abs(v - r.toSnow[i])));
 ok("on smooth terrain, where sand runs into stone, dirt or grass, there is no bright ring between the two", inside(ring, 0.8, 1.1), "brightest on the way: " + said(ring)); ok("...and into snow the glow comes on bit by bit", jump < 0.6 && r.toSnow[0] < 1.05 && r.toSnow.at(-1) > 2.2, `at most ${jump.toFixed(2)} more from one twentieth of the way to the next`);
+console.log("\n4. *** THE NIGHT ***"); const pieces = (o) => `tops ${o.top.toFixed(2)}, walls ${o.wall.toFixed(2)}, slopes ${o.flat.toFixed(2)} flat and ${o.lean.toFixed(2)} leaning`, m = r.midnight, kinds = ["top", "wall", "flat", "lean"];
+ok("!! *** at midnight nothing is lit from below the ground: tops of blocks get the most light, and walls less than by day ***", m.top > m.wall && m.wall < 0.62 * r.noon.wall && m.top < 0.55 * r.noon.top, `${pieces(m)}; at noon ${pieces(r.noon)}`);
+ok("...the slopes laid over the blocks are as dark as the blocks, so no block shows through as a bright patch", Math.abs(m.flat / m.top / (r.noon.flat / r.noon.top) - 1) < 0.04 && m.lean < m.flat && m.lean > m.wall, `slope to block ${(m.flat / m.top).toFixed(3)}, at noon ${(r.noon.flat / r.noon.top).toFixed(3)}`);
+ok("...and nothing lies in a shadow that a sun under the world would cast", r.nightShadow > 0.98, `${r.nightShadow.toFixed(3)} of its light at the darkest spot`);
+const steps5 = Math.max(...r.evening.slice(1).flatMap((o, i) => kinds.map((k) => Math.abs(o[k] - r.evening[i][k]))));
+ok("the light goes down with the sun and does not switch off", steps5 < 0.1, `the largest step is ${steps5.toFixed(3)}, for a fortieth of the sun's way up`);
+const grain = r.days.map((o) => o.top / (0.45 + 0.55 * (o.y * 0.5 + 0.5)));   // the stone's own grain, the same at every hour
+ok("by day, from a sun 6 degrees up, blocks and slopes are lit by the same rule as ever", Math.max(...grain) - Math.min(...grain) < 0.004 && grain[0] > 0.9 && grain[0] < 1 && r.days.every((o) => Math.abs(o.flat - (0.35 + 0.65 * o.y)) < 0.004), r.days.map((o) => `sun ${o.y}: ${o.top.toFixed(3)} and ${o.flat.toFixed(3)}`).join("; "));
+console.log("\n5. *** THE TINT OF THE PICTURE ***"); const offs = Object.entries(r.tint.off);
+ok("no tint leaves the picture as it is, to the byte", r.tint.none); ok("!! *** and a tint does to every pixel what simulation/pictureTint.mjs says it does ***", offs.length === 3 && offs.every(([, v]) => v < 1.6), offs.map(([k, v]) => `${k}: ${v.toFixed(2)} of 255 at the most`).join(", "));
 console.log(`\ngroundLight-selfcheck: ${fails ? fails + " FAILURE(S)" : "all checks pass"}`);
 process.exit(fails ? 1 : 0);

@@ -23,8 +23,8 @@
 //   • SpaceSuit treats submerged as if vacuum — O2 drains, asphyxiation
 //     damage if O2 hits 0. The "hold your breath" loop the player feels
 //     comes for free from the existing O2 mechanic.
-//   • CanvasFilter "submerged" slot adds a blue tint that composes
-//     under day/night lighting.
+//   • A blue-green tint while the eye is under water (simulation/
+//     pictureTint.mjs), over which the time of day still reads.
 //
 // On entry to swim, the camera's gravity / walk speed are saved and
 // patched. On exit, they're restored. Same lifecycle pattern as
@@ -37,14 +37,13 @@
 //   swim.isSubmerged();          // boolean — SpaceSuit reads this
 // =============================================================================
 
-import { CanvasFilter } from "./CanvasFilter.js";
+import { PictureTint, TINT } from "./pictureTint.mjs";
 
 const WADE_WALK_SPEED   = 2.5;    // half the normal 5
 const SWIM_WALK_SPEED   = 3.0;    // slightly faster than wading
 const SWIM_GRAVITY      = -2;     // negative = buoyant rise per tick
 const SWIM_UP_VEL       =  6;     // velocity when Space held
 const SWIM_DOWN_VEL     = -6;     // velocity when Shift held
-const SUBMERGED_FILTER  = "hue-rotate(180deg) saturate(1.5) brightness(0.9)";
 
 export class SwimMode {
     constructor({ camera, fpsShooter, ollamaLevelGen, kpop = null, audio = null, particles = null } = {}) {
@@ -199,26 +198,26 @@ export class SwimMode {
             this.fpsShooter._fallStartY = null;
             this.fpsShooter._wasOnGround = true;
         }
-        CanvasFilter.setSlot("submerged", SUBMERGED_FILTER);
+        PictureTint.set("submerged", TINT.underwater);
     }
 
     _exitSubmergedPhysics() {
         if (!this.camera || !this._saved) return;
         this.camera._gravity = this._saved.gravity;
         // walk speed stays at wading values; restored fully in _exitWater
-        CanvasFilter.setSlot("submerged", null);
+        PictureTint.set("submerged", null);
     }
 
     _exitWater() {
         if (!this.camera || !this._saved) {
-            CanvasFilter.setSlot("submerged", null);
+            PictureTint.set("submerged", null);
             return;
         }
         this.camera._gravity      = this._saved.gravity;
         this.camera._fpWalkSpeed   = this._saved.walkSpeed;
         this.camera._fpSprintSpeed = this._saved.sprintSpeed;
         this._saved = null;
-        CanvasFilter.setSlot("submerged", null);
+        PictureTint.set("submerged", null);
     }
 
     _applySwimPhysics(_dt) {

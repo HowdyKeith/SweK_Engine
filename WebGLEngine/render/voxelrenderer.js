@@ -48,6 +48,13 @@ vec3 wetGround(vec3 lit, vec3 base, vec3 N) {
     return pow(lin, vec3(1.0 / 2.2));
 }`;
 
+// THE LIGHT OF THE NIGHT SKY, for the blocks and the slopes alike. The sun goes round under the world, and both shaders went on lighting the ground with it from there: at midnight the walls of blocks were as bright as by
+// day, their tops half that and the slopes over them a third, and the tops lay in the shadow of the ground below. sunShare() is 1 while the sun is more than 6 degrees up, and then nothing here changes a pixel; it is 0 once
+// it is as far down, and the light is then the sky's, a little stronger from above.
+const NIGHT_LIGHT_FS = `
+float sunShare() { return smoothstep(-0.10, 0.10, uSunDir.y); }
+float skyLight(vec3 N) { return mix(0.34, 0.46, N.y * 0.5 + 0.5); }`;
+
 export class VoxelRenderer {
 
     constructor(gl, canvas) {
@@ -216,7 +223,7 @@ export class VoxelRenderer {
             float w = after / max(1e-5, after - before);
             return mix(cur, prev, clamp(w, 0.0, 1.0));
         }
-${WET_GROUND_FS}
+${NIGHT_LIGHT_FS}${WET_GROUND_FS}
 void main() {
             vec3 ddx = dFdx(vWorld);
             vec3 ddy = dFdy(vWorld);
@@ -372,7 +379,8 @@ void main() {
                 // Half-Lambert lighting
                 float ndl = dot(N, uSunDir);
                 float diff = ndl * 0.5 + 0.5;
-                diff = mix(0.45, 1.0, diff);
+                float sunny = sunShare();
+                diff = mix(skyLight(N), mix(0.45, 1.0, diff), sunny);
                 // Round 136 — HDR emissive boost. With the scene FBO
                 // promoted to RGBA16F, values >1.0 survive into the
                 // bloom + tone-map stages. Lava and memory blocks now
@@ -393,7 +401,7 @@ void main() {
                     vec3 viewDir = normalize(uCamPos - vWorld);
                     vec3 halfVec = normalize(uSunDir + viewDir);
                     float specDot = max(0.0, dot(N, halfVec));
-                    float specStrength = isSnow ? 0.45 : 0.20;
+                    float specStrength = (isSnow ? 0.45 : 0.20) * sunny;
                     lit += vec3(pow(specDot, voxShin) * specStrength);
                 }
 
@@ -547,7 +555,7 @@ void main() {
                     }
                 }
                 if (inSomeCascade) {
-                    float shadowFactor = mix(1.0, 1.0 - uShadowDarken, shadowOcc);
+                    float shadowFactor = mix(1.0, 1.0 - uShadowDarken * sunShare(), shadowOcc);
                     lit *= mix(shadowFactor, 1.0, emissive);
                 }
             }
@@ -560,7 +568,7 @@ void main() {
                         + vec2(uTime * 0.012, uTime * 0.008);
                 float cov = cs_fbm(cp);
                 float sh = smoothstep(uCloudShadow.y - 0.12, uCloudShadow.y + 0.06, cov);
-                lit *= mix(1.0, 1.0 - uCloudShadow.w, sh);
+                lit *= mix(1.0, 1.0 - uCloudShadow.w * sunShare(), sh);
             }
 
             if (uWet.x > 0.0 && !isWater && emissive == 0.0) lit = wetGround(lit, baseColor, N);   // Round WG
@@ -727,12 +735,12 @@ void main() {
         uniform vec3 uFogColor;
         uniform float uFogNear;
         uniform float uFogFar;
-${WET_GROUND_FS}
+${NIGHT_LIGHT_FS}${WET_GROUND_FS}
         void main() {
             vec3 N = normalize(vNormal);
             float ndl = max(0.0, dot(N, normalize(uSunDir)));
             // Match main shader's lighting model roughly: ambient + N.L
-            vec3 lit = vColor * (0.35 + 0.65 * ndl);
+            vec3 lit = vColor * mix(skyLight(N), 0.35 + 0.65 * ndl, sunShare());
             if (uWet.x > 0.0) lit = wetGround(lit, vColor, N);   // Round WG
             // Round 134 — match main shader's aerial-perspective fog
             // so the stair-step overlay blends seamlessly into the
