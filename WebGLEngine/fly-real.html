@@ -108,7 +108,7 @@ async function begin() {
         const parts = await loadParts(); real.loadMs = performance.now() - T0;
         stage = real.stage = await createStage({ canvas, parts, soft, view: embed ? VIEWS.panel : VIEWS.whole, stateAt: doing, onTick });
         const fit = () => { const r = canvas.getBoundingClientRect(); if (r.width > 1 && r.height > 1) stage.resize(r.width, r.height, devicePixelRatio || 1); }; new ResizeObserver(fit).observe(canvas); addEventListener("resize", fit);
-        const first = () => { if (stage.stats.pictures > 0) { real.firstMs = performance.now() - T0; real.ready = true; window.__flyRealReady = true; document.body.dataset.fly = "ready"; el("controls").inert = false; say(""); } else requestAnimationFrame(first); }; requestAnimationFrame(first);
+        const first = () => { if (stage.stats.shown) { real.firstMs = performance.now() - T0; real.ready = true; window.__flyRealReady = true; document.body.dataset.fly = "ready"; el("controls").inert = false; say(""); } else requestAnimationFrame(first); }; requestAnimationFrame(first);
     } catch (e) { console.warn("fly-real: " + ((e && e.message) || e)); standIn("The fly could not be loaded: " + String((e && e.message) || e).slice(0, 160)); }
 }
 

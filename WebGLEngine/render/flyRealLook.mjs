@@ -218,12 +218,12 @@ void main() {
         for (const l of lamps) l.shadow.bias = -0.0002; for (const l of lamps) l.shadow.normalBias = 0.004;
         if (hair) hair.castShadow = false; rd.setRenderTarget(fine); rd.render(scene, camera); drawn++; count = 0;
     }
-    function settle(view, { lens = 0 } = {}) {
+    function settle(view, { lens = 0, fine: small = true } = {}) {
         if (count === 0) { pose(view); beatShadow(view); } const i = ++count, h = (b) => halton(i, b), wide = view.spread; U.uLive.value = 0; U.uSoft.value.set(0, 0, 0, 0);
         aim(lamps[0], around(KEY.dir, KEY.wide, h(2), h(3)), KEY.power, centre, wide, 0); aim(lamps[1], around(RIM.dir, RIM.wide, h(3), h(5)), RIM.power, centre, wide, 1);
         { const z = Math.sqrt(h(5)) * 0.98 + 0.02, r = Math.sqrt(1 - z * z), p = 6.283185307179586 * h(7); aim(lamps[2], new T.Vector3(r * Math.cos(p), r * Math.sin(p), z), SKY.power, centre, wide, 2); }
         for (const l of lamps) l.shadow.bias = -0.0006; for (const l of lamps) l.shadow.normalBias = 0.006;
-        if (hair) hair.castShadow = true;
+        if (hair) hair.castShadow = small;
         // the lens: a wide opening is many small ones side by side, all aimed at the same spot
         const out = away.copy(eye).sub(at), far = out.length(); out.normalize(); const right = new T.Vector3(0, 0, 1).cross(out).normalize(), up = out.clone().cross(right), r = lens * Math.sqrt(h(11)), p = 6.283185307179586 * h(13);
         camera.position.copy(eye).addScaledVector(right, r * Math.cos(p)).addScaledVector(up, r * Math.sin(p)); camera.lookAt(eye.clone().addScaledVector(out, -(far - (view.sharp || 0)))); camera.setViewOffset(W, H, h(17) - 0.5, h(19) - 0.5, W, H);

@@ -51,6 +51,18 @@ const LIFE = Object.freeze([
     { share: 0.16, s: 0.36, do: (w, x, r) => { const i = Math.min(5, Math.floor(r * 6)), g = bump(x / 0.36); w.legs[i].at[2] += 0.20 * g; w.legs[i].at[0] += 0.07 * g; w.legs[i].free = 0.8 * g; w.body.y += (i < 3 ? -1 : 1) * 0.022 * g; w.body.z -= 0.012 * g; w.body.roll += (i < 3 ? 1 : -1) * 0.014 * g; } },
     { share: 0.08, s: 0.42, do: (w, x) => { const g = bump(x / 0.17) + 0.7 * bump((x - 0.21) / 0.17); w.wings = [mixWing(FOLDED, [1.28, 0.42, -0.72], g), mixWing(FOLDED, [1.30, 0.44, -0.74], g)]; } },
 ]);
+// ---- a front leg over the head: its eleven angles before the face, over the top of the eye, across it, and below the mouth. A search looked for them once and kept each leg inside the published ranges, on its own side,
+//      with its foot brushing the head a few hundredths of a millimetre off the real skin. The left leg's, then the right leg's: the model is not quite a mirror image of itself
+const PASS = Object.freeze([
+    [[0, [-0.975, -0.044, -0.175, -0.98, 0.354, 0.369, -0.573, -0.327, -0.327, -0.333, -0.337]], [0.24, [-0.915, 0.488, 0.307, -0.98, -0.13, 0.085, 0.108, -0.34, -0.34, -0.34, -0.34]], [0.54, [-0.98, 0.374, -0.071, -0.98, -0.13, 0.211, -0.68, -0.34, -0.34, -0.34, -0.34]], [0.84, [-0.916, -0.245, 0.15, -0.941, 0.48, -0.054, -0.455, -0.34, -0.34, -0.34, -0.34]]],
+    [[0, [-0.922, -0.014, -0.147, -0.878, 0.334, 0.476, -0.594, -0.34, -0.34, -0.34, -0.34]], [0.24, [-0.957, 0.509, -0.045, -0.98, -0.13, 0.22, 0.049, -0.34, -0.34, -0.34, -0.34]], [0.54, [-0.98, 0.224, 0.106, -0.975, -0.13, 0.125, -0.583, -0.335, -0.337, -0.312, -0.333]], [0.84, [-0.857, -0.303, 0.234, -0.932, 0.485, -0.035, -0.418, -0.33, -0.333, -0.336, -0.34]]],
+]);
+/** The angles of one side's leg at f (0 to 1) of a pass: a smooth closed curve through the four. */
+function passAt(side, f) {
+    const keys = PASS[side], n = keys.length, key = (i) => { const j = ((i % n) + n) % n; return { f: keys[j][0] + Math.floor(i / n), a: keys[j][1] }; }; let i = n - 1; while (i > 0 && keys[i][0] > f) i--;
+    const [p, a, b, q] = [i - 1, i, i + 1, i + 2].map(key), h = b.f - a.f, u = (f - a.f) / h, u2 = u * u, u3 = u2 * u;
+    return a.a.map((x, k) => (2 * u3 - 3 * u2 + 1) * x + (u3 - 2 * u2 + u) * h * (b.a[k] - p.a[k]) / (b.f - p.f) + (3 * u2 - 2 * u3) * b.a[k] + (u3 - u2) * h * (q.a[k] - x) / (q.f - a.f));
+}
 const add = (w, name, by) => { w.set[name] = (w.set[name] || 0) + by; };
 /** What happens in slot k: which small movement, when it starts and how long it takes. */
 function lifeOf(seed, k) { let c = pick(seed, k * 3 + 1), i = 0; while (i < LIFE.length - 1 && (c -= LIFE[i].share) >= 0) i++; return { ...LIFE[i], at: 0.7 + 1.3 * pick(seed, k * 3 + 2), r: pick(seed, k * 3 + 3) }; }
@@ -65,7 +77,7 @@ export function makePoser(rig) {
     // the claw's root and the ankle, seen from the foot, in the authors' own standing pose: what a standing foot tries to keep
     const CLAW = legs.map((L, i) => { const b = L.bodies[7]; return { body: b, from: [0, 1, 2].map((k) => P0.p[b * 3 + k] - feet0[i][k]) }; }), ANKLE = legs.map((L, i) => { const b = L.bodies[3]; return { body: b, from: [0, 1, 2].map((k) => P0.p[b * 3 + k] - feet0[i][k]) }; });
     const SPRING = rig.joints.map((j) => Math.max(j.lo, Math.min(j.hi, j.spring))), MOUTH = { rostrum: SPRING[J.rostrum], haustellum: SPRING[J.haustellum] }, WING = [["wing_yaw_left", "wing_roll_left", "wing_pitch_left"], ["wing_yaw_right", "wing_roll_right", "wing_pitch_right"]].map((s) => s.map((n) => J[n]));
-    const W = [rig.index.wing_left, rig.index.wing_right], HEAD = rig.index.head;
+    const W = [rig.index.wing_left, rig.index.wing_right], HEAD = rig.index.head, AIR = Object.freeze([0, 0, 1]);   // AIR: a foot off the ground whose leg goes by its angles while the others stand
 
     /** Standing on all six, wings folded, mouth drawn in: what every state starts from. */
     const stand = () => ({ set: { ...MOUTH }, body: { x: 0, y: 0, z: HEIGHT, yaw: 0, pitch: 0, roll: 0 }, legs: STAND.map((p) => ({ at: p.slice(), free: 0 })), wings: [FOLDED, FOLDED], beats: null, slide: 0 });
@@ -77,7 +89,7 @@ export function makePoser(rig) {
     function settle(w) {
         const q = restAngles(rig), root = rootOf(w.body), feet = []; for (const k in w.set) { if (J[k] === undefined) throw new Error(`flyRealPose: no joint named ${k}`); q[J[k]] = w.set[k]; }
         legs.forEach((L, i) => {
-            const g = w.legs[i]; if (g.angles) { L.joints.forEach((j, k) => { q[j] = g.angles[k]; }); feet.push(null); return; }
+            const g = w.legs[i]; if (g.angles) { L.joints.forEach((j, k) => { q[j] = g.angles[k]; }); feet.push(g.air ? AIR : null); return; }
             if (g.start) L.joints.forEach((j, k) => { q[j] = g.start[k]; });
             const at = g.near ? intoWorld(root, g.at) : g.at, toe = g.ankle ? { body: ANKLE[i].body, point: [0, 0, 0], target: g.near ? intoWorld(root, g.ankle) : g.ankle, weight: g.weight ?? 0.5 } : { body: CLAW[i].body, point: [0, 0, 0], target: [at[0] + CLAW[i].from[0], at[1] + CLAW[i].from[1], at[2] + CLAW[i].from[2]], weight: 0.6 * (1 - (g.free || 0)) };
             solveLeg(rig, L, q, at, { root, steps: 22, last: 9, keep: g.keep ?? 0.3, toe }); feet.push(at.slice());
@@ -121,25 +133,24 @@ export function makePoser(rig) {
         for (let n = 0; n < 60; n++) { solveLeg(rig, L, q, at[0], { root, steps: 1, last: 1, keep: 0, foot: pts[0] }); solveLeg(rig, L, q, at[1], { root, steps: 1, last: 1, keep: 0, foot: pts[1] }); solveLeg(rig, L, q, at[2], { root, steps: 1, last: 1, keep: 0 }); }
         return { ankle: at[1], foot: at[2], angles: L.joints.map((j) => q[j]) };
     }
-    const both = (i, places) => [posture(i, places), posture(i + 3, places)], between = (a, b, u) => ({ ankle: [0, 1, 2].map((k) => lerp(a.ankle[k], b.ankle[k], u)), foot: [0, 1, 2].map((k) => lerp(a.foot[k], b.foot[k], u)), angles: a.angles.map((v, k) => lerp(v, b.angles[k], u)) });
-    // knee, ankle, foot of a front leg: rubbed together before the face; behind the top of the eye; over the face; below it. And of a hind leg, rubbed together under the end of the abdomen
-    const FRONT = { rub: both(0, [[0.86, 0.60, -0.60], [1.17, 0.21, -0.74], [1.70, 0.025, -1.04]]), top: both(0, [[0.62, 0.80, -0.25], [0.70, 0.72, 0.25], [0.68, 0.13, 0.37]]), mid: both(0, [[0.80, 0.76, -0.50], [1.03, 0.62, -0.08], [1.09, 0.07, 0.12]]), low: both(0, [[0.86, 0.68, -0.66], [1.14, 0.42, -0.36], [1.29, 0.04, -0.78]]) };
-    const HIND = { rub: both(2, [[-1.05, 0.58, -0.36], [-1.58, 0.34, -0.72], [-2.30, 0.03, -0.98]]) };
-    const GROOM_S = 2.4, SWEEP_AT = 1.02, SWEEP_S = 0.44;
+    const both = (i, places) => [posture(i, places), posture(i + 3, places)];
+    // knee, ankle, foot of a front leg rubbed against the other one before the face, and of a hind leg under the end of the abdomen
+    const FRONT = both(0, [[0.86, 0.60, -0.60], [1.17, 0.21, -0.74], [1.70, 0.025, -1.04]]), HIND = both(2, [[-1.05, 0.58, -0.36], [-1.58, 0.34, -0.72], [-2.30, 0.03, -0.98]]);
+    const GROOM_S = 2.4, SWEEP_AT = 1.02, SWEEP_S = 0.46;
     function groom(t, o) {
         const w = stand(), n = Math.floor(t / GROOM_S), c = t - n * GROOM_S, hind = pick(o.seed, 700 + n) < 0.32, ask = (i, g) => { w.legs[i] = { at: g.foot, ankle: g.ankle, start: g.angles, near: true, weight: 0.6, keep: 0.45 }; };
         // two legs slide along each other, in turn; the shoulders follow a little
         const rubbing = (P, first, dir, fast) => { const beat = Math.sin(TAU * fast * c); P.forEach((g, s) => { const by = 0.085 * beat * (s ? -1 : 1); ask(first + 3 * s, { ankle: [g.ankle[0] + dir[0] * by, g.ankle[1], g.ankle[2] + dir[2] * by], foot: [g.foot[0] + dir[0] * by, g.foot[1], g.foot[2] + dir[2] * by], angles: g.angles }); }); return beat; };
         if (hind) {
-            const beat = rubbing(HIND.rub, 2, [0.93, 0, 0.34], 4.6); w.body.x += 0.06; w.body.pitch = -0.055; w.body.z -= 0.02; w.body.roll = 0.006 * beat; w.set.head = 0.04; w.set.antenna_abduct_left = 0.10; w.set.antenna_abduct_right = 0.07;
+            const beat = rubbing(HIND, 2, [0.93, 0, 0.34], 4.6); w.body.x += 0.06; w.body.pitch = -0.055; w.body.z -= 0.02; w.body.roll = 0.006 * beat; w.set.head = 0.04; w.set.antenna_abduct_left = 0.10; w.set.antenna_abduct_right = 0.07;
             for (const k of ["abdomen", "abdomen_2", "abdomen_3", "abdomen_4"]) w.set[k] = 0.045 + 0.006 * beat; return w;
         }
         w.body.x -= 0.05; w.body.pitch = 0.07; w.body.z += 0.01; const x = c - SWEEP_AT;
-        if (x < 0) { const beat = rubbing(FRONT.rub, 0, [0.87, 0, -0.49], 5.2); w.set.head = -0.06 + 0.012 * beat; w.set.head_twist = 0.02 * beat; w.set.antenna_abduct_left = w.set.antenna_abduct_right = 0.04; w.body.roll = 0.005 * beat; return w; }
-        // over the head: from behind the top of the eyes forward and down, then off the face and back up; the head leans into each pass, a little to one side and then to the other
-        const k = Math.floor(x / SWEEP_S), f = x / SWEEP_S - k, down = f < 0.62 ? smooth(f / 0.62) : 1 - smooth((f - 0.62) / 0.38), off = f < 0.62 ? 0 : bump((f - 0.62) / 0.38), into = smooth(x / 0.16) * smooth((GROOM_S - c) / 0.16), side = (k & 1 ? -1 : 1) * Math.sin(Math.PI * f);
-        for (const s of [0, 1]) { const g = down < 0.5 ? between(FRONT.top[s], FRONT.mid[s], down * 2) : between(FRONT.mid[s], FRONT.low[s], down * 2 - 1); for (const v of [g.ankle, g.foot]) { v[0] += 0.16 * off; v[1] += 0.05 * off * (s ? -1 : 1); } ask(3 * s, between(FRONT.rub[s], g, into)); }
-        w.set.head = -0.06 - 0.10 * into * Math.sin(Math.PI * down); w.set.head_twist = 0.16 * into * side; w.set.head_abduct = 0.05 * into * side; w.set.antenna_abduct_left = w.set.antenna_abduct_right = 0.04 - 0.14 * into * bump(down); return w;
+        if (x < 0) { const beat = rubbing(FRONT, 0, [0.87, 0, -0.49], 5.2); w.set.head = -0.06 + 0.012 * beat; w.set.head_twist = 0.02 * beat; w.set.antenna_abduct_left = w.set.antenna_abduct_right = 0.04; w.body.roll = 0.005 * beat; return w; }
+        // over the head, three passes, each begun and ended below the mouth: away and up, over the eyes from the top down; the head bows into each pass, a little to one side and then to the other
+        const turn = x / SWEEP_S + 0.80, k = Math.floor(turn), f = turn - k, into = smooth(x / 0.15) * smooth((GROOM_S - c) / 0.15), side = (k & 1 ? -1 : 1) * Math.sin(Math.PI * f);
+        for (const s of [0, 1]) w.legs[3 * s] = { air: true, angles: passAt(s, f).map((v, j) => lerp(FRONT[s].angles[j], v, into)) };
+        w.set.head = -0.06 - 0.05 * into * Math.sin(Math.PI * f); w.set.head_twist = 0.05 * into * side; w.set.head_abduct = 0.03 * into * side; w.set.antenna_abduct_left = w.set.antenna_abduct_right = 0.04 - 0.14 * into * bump((f - 0.2) / 0.6); return w;
     }
     const LIFT = [0.30, 0.26, 0.24], WALK = STAND.map((p, i) => (i % 3 === 0 ? [p[0] - 0.06, p[1] - 0.05 * sideOf(i), 0] : i % 3 === 1 ? [p[0] - 0.12, p[1] - 0.10 * sideOf(i), 0] : [p[0] + 0.24, p[1] - 0.02 * sideOf(i), 0]));
     function sing(t) {
@@ -191,10 +202,12 @@ export function makePoser(rig) {
         const q = new Float64Array(rig.joints.length); for (let i = 0; i < q.length; i++) q[i] = lerp(a.q[i], b.q[i], s);
         let d = 0; for (let k = 0; k < 4; k++) d += a.root.q[k] * b.root.q[k]; const g = d < 0 ? -1 : 1, r = [0, 1, 2, 3].map((k) => lerp(a.root.q[k], g * b.root.q[k], s)), l = Math.hypot(...r), root = { p: [0, 1, 2].map((k) => lerp(a.root.p[k], b.root.p[k], s)), q: r.map((x) => x / l) };
         const feet = legs.map((L, i) => {
-            const A = a.feet[i], B = b.feet[i]; if (!A || !B) return null;
-            const far = Math.hypot(A[0] - B[0], A[1] - B[1]), low = Math.min(A[2], B[2]) < 0.05, at = [0, 1, 2].map((k) => lerp(A[k], B[k], s)); if (low && far > 0.02) at[2] += Math.min(0.20, 0.7 * far) * bump(u);
+            const A = a.feet[i], B = b.feet[i]; if (!A || !B) return null; if (Math.max(A[2], B[2]) >= 0.05) return AIR;
+            const far = Math.hypot(A[0] - B[0], A[1] - B[1]), at = [0, 1, 2].map((k) => lerp(A[k], B[k], s)); if (far > 0.02) at[2] += Math.min(0.20, 0.7 * far) * bump(u);
             solveLeg(rig, L, q, at, { root, steps: 7, last: 7, keep: 0 }); return at;
         });
+        // a leg that is in the air at either end goes by its angles, which cannot snap; it is only kept a little above the ground
+        if (feet.includes(AIR)) { placeBodies(rig, q, root, clear); legs.forEach((L, i) => { if (feet[i] !== AIR) return; const at = pointOn(clear, L.foot.body, L.foot.point), low = 0.03 * bump(u); if (at[2] < low) { at[2] = low; solveLeg(rig, L, q, at, { root, steps: 7, last: 7, keep: 0 }); } feet[i] = at; }); }
         const n = Math.max(a.beats.length, b.beats.length), beats = Array.from({ length: n }, (_, k) => { const x = a.beats[a.beats.length === 1 ? 0 : k % a.beats.length], y = b.beats[b.beats.length === 1 ? 0 : k % b.beats.length]; return x.map((v, j) => lerp(v, y[j], s)); });
         const p = { q, root, feet, beats, slide: b.slide }; return feet.includes(null) ? aboveGround(p) : p;
     }
@@ -222,9 +235,10 @@ export function makePoser(rig) {
 export function createMover(poser) {
     let now = null, key = "", from = null, since = 0, long = 0, gone = 0, was = 0, last = null;
     return {
-        /** `id` names this stretch of a state (the state, when it began and its gait); `t` is seconds since it began, `clock` seconds of the page. */
-        update(state, t, clock, { gait = 1, seed = 0, id = state } = {}) {
-            const p = poser.poseOf(state, t, { gait, seed }); if (id !== key) { long = now ? blendTime(last, state) : 0; from = now; since = clock; key = id; was = p.slide; }
+        /** `id` names this stretch of a state (the state, when it began and its gait); `t` is seconds since it began, `clock` seconds of the page. `step` is how long ago the last picture was: a change that began since then
+         *  has already gone on for that long, so the first picture of it moves, and a machine that needs half a second a picture does not spend one of them on standing still. */
+        update(state, t, clock, { gait = 1, seed = 0, id = state, step = 0 } = {}) {
+            const p = poser.poseOf(state, t, { gait, seed }); if (id !== key) { long = now ? blendTime(last, state) : 0; from = now; since = clock - Math.max(0, Math.min(t, step)); key = id; was = p.slide; }
             const u = from && long > 0 ? (clock - since) / long : 1; gone += (p.slide - was) * (u >= 1 ? 1 : smooth(u)); was = p.slide;   // the ground gathers speed as the feet do
             now = { ...(u >= 1 ? p : poser.mix(from, p, u)), slide: gone }; if (u >= 1) from = null; last = state; return now;
         },
