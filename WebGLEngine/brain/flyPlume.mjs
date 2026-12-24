@@ -39,10 +39,13 @@ import * as F from "./fixedMath.mjs";
 
 /** Section 19's fixed choices, rows and forecasts. */
 export const PLUME = Object.freeze({
-    note: "brain/FLY_DAY_DEMO_WIP.md", section: 19, registeredAt: "81f543b47",
+    note: "brain/FLY_DAY_DEMO_WIP.md", section: 19, registeredAt: "81f543b47", amendedIn: "19.8", amendedAt: "1a0db362a",
     code: Object.freeze({ repo: "github.com/nagellab/AlvarezSalvado_ElementaryTransformations", head: "46795a6", file: "Code/navigation_model_vec.m", lines: "177-255", licence: "MIT, (c) 2018 Katherine I Nagel" }),
     paper: Object.freeze({ cite: "Alvarez-Salvado et al. 2018, eLife 7:e37815 (PMC6103744)", success: 0.66, n: 500, failed: 0.17, missed: 0.17, flies: Object.freeze([37, 66]) }),
-    file: Object.freeze({ name: "10302017_10cms_bounded.hdf5", dataset: "/dataset_1", dryad: "doi:10.5061/dryad.g27mq71", h5pyShape: Object.freeze([3600, 216, 406]) }),
+    file: Object.freeze({ name: "10302017_10cms_bounded.hdf5", dataset: "/dataset_1", dryad: "doi:10.5061/dryad.g27mq71", h5pyShape: Object.freeze([3600, 216, 406]),
+        // the deposit's file, the registered run's only one (19.8): its rows before its columns
+        deposit: Object.freeze({ name: "10302017_10cms_bounded_2.h5", bytes: 2525646200, sha256: "a45d85c0f43f1d7f4a75e27b873b2d3b0438044b6f31d68724e94009db19cea7", dataset: "/dataset2",
+            h5pyShape: Object.freeze([3600, 406, 216]) }) }),
     frame: Object.freeze({ rows: 406, cols: 216, frames: 3600, midCol: 108, pxMm: 0.74, loop: 3600 }),   // loop: the code's mod(i-1, 3600)
     hz: 15, tscale: 15 / 50,
     trials: 2000, seed0: 770000001, tryoutSeed0: 870000001,

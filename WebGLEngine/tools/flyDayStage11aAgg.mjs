@@ -20,7 +20,7 @@ console.log(`  commit ${run.commit ? run.commit.slice(0, 9) : "?"}${run.dirty ? 
 
 // the plume
 const st = run.plume.stats, h = run.plume.header;
-console.log(`PLUME (${run.plume.kind})${h ? `: ${h.source}, ${h.sourceBytes} bytes, sha256 ${h.sourceSha256}; ${h.dataset} ${h.shape.join(" x ")} ${h.storedDtype}; raw sha256 ${h.rawSha256}` : ""}`);
+console.log(`PLUME (${run.plume.kind})${h ? `: ${h.source}, ${h.sourceBytes} bytes, sha256 ${h.sourceSha256}; ${h.dataset} stored ${h.storedShape.join(" x ")} ${h.storedDtype}${h.swapped ? `, each frame's rows and columns swapped to the code's ${h.shape.join(" x ")}` : ""}; raw sha256 ${h.rawSha256}` : ""}`);
 if (st.values !== null) console.log(`  values ${st.values}: below 0 ${st.negative} (${pct(st.negative, st.values)}), NaN ${st.nan}, infinite ${st.infinite}`);
 console.log(`  AXES boxes (time-mean as sampled, columns ${P.PLUME.axes.cols.join("-")}): source (rows ${P.PLUME.axes.source.join("-")}) ${f4(st.axes.source)}; 10 cm (rows ${P.PLUME.axes.cm10.join("-")}) ${f4(st.axes.cm10)}; 25 cm (rows ${P.PLUME.axes.cm25.join("-")}) ${f4(st.axes.cm25)}`);
 

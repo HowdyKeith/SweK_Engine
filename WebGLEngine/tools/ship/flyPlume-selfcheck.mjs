@@ -49,13 +49,17 @@ const node = (args, opts = {}) => spawnSync(process.execPath, args, { cwd: ENG, 
 
 sec("1. the constants (19.2 to 19.4) and the note's section 19");
 {
-    ok("the registration: section 19 of the note, committed at 81f543b47", PL.note === "brain/FLY_DAY_DEMO_WIP.md" && PL.section === 19 && PL.registeredAt === "81f543b47");
+    ok("the registration: section 19 of the note, committed at 81f543b47; amended in 19.8, committed at 1a0db362a", PL.note === "brain/FLY_DAY_DEMO_WIP.md" && PL.section === 19
+        && PL.registeredAt === "81f543b47" && PL.amendedIn === "19.8" && PL.amendedAt === "1a0db362a");
     ok("the code: nagellab's repository at 46795a6, navigation_model_vec.m lines 177 to 255, MIT", eq(PL.code, { repo: "github.com/nagellab/AlvarezSalvado_ElementaryTransformations", head: "46795a6",
         file: "Code/navigation_model_vec.m", lines: "177-255", licence: "MIT, (c) 2018 Katherine I Nagel" }));
     ok("the paper's figures: 66% of 500 within 2 cm, 17% failed, 17% missed; 37 of 66 flies", eq(PL.paper, { cite: "Alvarez-Salvado et al. 2018, eLife 7:e37815 (PMC6103744)", success: 0.66, n: 500,
         failed: 0.17, missed: 0.17, flies: [37, 66] }));
-    ok("the file: 10302017_10cms_bounded.hdf5, /dataset_1, Dryad g27mq71, h5py's shape (3600, 216, 406)", eq(PL.file, { name: "10302017_10cms_bounded.hdf5", dataset: "/dataset_1", dryad: "doi:10.5061/dryad.g27mq71",
+    const { deposit, ...codeFile } = PL.file;
+    ok("the code's file: 10302017_10cms_bounded.hdf5, /dataset_1, Dryad g27mq71, h5py's shape (3600, 216, 406)", eq(codeFile, { name: "10302017_10cms_bounded.hdf5", dataset: "/dataset_1", dryad: "doi:10.5061/dryad.g27mq71",
         h5pyShape: [3600, 216, 406] }));
+    ok("the deposit's file (19.8): its name, size and sha256, /dataset2, h5py's shape (3600, 406, 216)", eq(deposit, { name: "10302017_10cms_bounded_2.h5", bytes: 2525646200,
+        sha256: "a45d85c0f43f1d7f4a75e27b873b2d3b0438044b6f31d68724e94009db19cea7", dataset: "/dataset2", h5pyShape: [3600, 406, 216] }));
     ok("the frame: 406 rows by 216 columns, 3600 frames, the midline at column 108, 0.74 mm a pixel, looped every 3600 samples; 15 Hz, tscale 15/50",
         eq(PL.frame, { rows: 406, cols: 216, frames: 3600, midCol: 108, pxMm: 0.74, loop: 3600 }) && PL.hz === 15 && PL.tscale === 15 / 50);
     ok("the trials: 2000 registered from seed 770000001; the try-outs from 870000001, clear of the registered", PL.trials === 2000 && PL.seed0 === 770000001 && PL.tryoutSeed0 === 870000001
@@ -90,6 +94,13 @@ sec("1. the constants (19.2 to 19.4) and the note's section 19");
         "**2700 samples (3 min) is my choice,**",
         "SUCCESS; MISSED (no success, and at sample 2700 the fly is downwind of the frame, y < −30 cm); FAILED (the rest).",
         "**The try-outs:** seeds 870000001 + k, on synthetic plumes and on the measured one. No registered seed is run before the registered run."].every((r) => S19.includes(r)));
+    const i198 = NOTE.indexOf("### 19.8 AMENDMENT"), S198 = i198 >= 0 ? NOTE.slice(i198, NOTE.indexOf("\n## ", i198)) : "";
+    ok("the note's 19.8: the deposit's file, its size and sha256, the dataset and its shape, the value's place, the registered run's refusal; the rows and the forecasts stand", [
+        "`10302017_10cms_bounded_2.h5`, 2,525,646,200 bytes, sha256 `a45d85c0f43f1d7f4a75e27b873b2d3b0438044b6f31d68724e94009db19cea7`. The registered run refuses any other.",
+        "**The dataset** is `/dataset2`, which h5py shows as (3600, 406, 216), in place of `/dataset_1` at (3600, 216, 406).",
+        "**The value at row y, column x, frame t** (1-based) is h5py's [t − 1, y − 1, x − 1], in place of 19.2's [t − 1, x − 1, y − 1].",
+        "The converter still accepts the code's file, for the gate's tests; the registered run does not.",
+        "**19.4's forecasts.** They stand and are scored as written"].every((r) => S198.includes(r)));
 }
 
 sec("2. fixed arithmetic: the constants' words, the kernels and log against Math's (10^6 arguments each, within 2 ulps), sin and cos in degrees");
@@ -379,7 +390,8 @@ function mkRun({ n = PL.trials, seed0 = PL.seed0, samples = PL.samples, kind = "
         }) };
     }
     return { stage: "11a", kind, note: "scripted", seeds: { seed0, trials: n }, samples, scoreAt: PL.scoreAt,
-        plume: { kind: "measured", header: { source: "scripted.hdf5", sourceBytes: 1, sourceSha256: "s", dataset: "/dataset_1", shape: [3600, 216, 406], storedDtype: "float32", rawSha256: "r" },
+        plume: { kind: "measured", header: { source: "scripted.hdf5", sourceBytes: 1, sourceSha256: "s", dataset: "/dataset_1", storedShape: [3600, 216, 406], swapped: false, shape: [3600, 216, 406],
+            storedDtype: "float32", rawSha256: "r" },
             stats: { values: 315705600, negative: 1, nan: 2, infinite: 0, axes } },
         conditions, bins: { cm: 1, count: [1, 1, 1, 1, 1, 1, 1, 1], on: [0.5, 0.4, 0.3, 0.2, 0.1, 0, 0, 0], off: [0, 0.1, 0.2, 0.2, 0.1, 0, 0, 0] },
         whole: Array.from({ length: Math.min(PL.whole, n) }, (_, k) => ({ seed: seed0 + k })), loadMs: 1000, runMs: 20000, node: "v22", commit: "0123456789abcdef", dirty: false };
@@ -445,6 +457,15 @@ sec("9. the runner: loadPlume on small files, runAll, and its try-out end to end
     const taken = refusals.filter(([, f, re]) => !throws(f, re));
     ok("loadPlume refuses: a test file at the default, another shape, an int16 header, a test header at the code's extents, a header or raw file of the wrong size, another sha256", taken.length === 0,
         taken.map(([k]) => k).join(", "));
+    const D = PL.file.deposit, dep = { source: "a.h5", sourceBytes: D.bytes, sourceSha256: D.sha256, dataset: D.dataset, storedShape: [...D.h5pyShape], swapped: true };
+    const notDep = [["another sha256", { sourceSha256: "0".repeat(64) }, /reads the deposit's file only/], ["another size", { sourceBytes: D.bytes - 8 }, /reads the deposit's file only/],
+        ["the code's dataset", { dataset: "/dataset_1" }, /not read as 19\.8 reads it/], ["frames not swapped", { swapped: false }, /not read as 19\.8 reads it/], ["no word on the swap", { swapped: undefined }, /not read as 19\.8/],
+        ["columns before rows", { storedShape: [3600, 216, 406] }, /not read as 19\.8/], ["two of the three extents", { storedShape: [3600, 406] }, /not read as 19\.8/], ["no stored shape", { storedShape: undefined }, /not read as 19\.8/]]
+        .filter(([, f, re]) => !throws(() => RUN.depositOnly({ ...dep, ...f }), re));
+    ok("the registered run's header: the deposit's file by size and sha256, its /dataset2 stored (3600, 406, 216) and swapped, is taken; another sha256 or size, the code's dataset, no swap, other extents are refused",
+        !throws(() => RUN.depositOnly(dep), /./) && notDep.length === 0, notDep.map(([k]) => k).join(", "));
+    ok("loadPlume({ registered: true }) refuses a small file that it otherwise reads: not the deposit's", throws(() => RUN.loadPlume(writeDir("rr"), { shape: [3, 4, 5], registered: true }), /reads the deposit's file only/)
+        && RUN.loadPlume(path.join(TMP, "rr"), { shape: [3, 4, 5] }).plume.at(1, 1, 1) === 10101.25);
     const plume = P.synthPlume(900), seeds = RUN.seedsOf(PL.tryoutSeed0, 12), body = RUN.runAll(plume, { seeds, samples: 900 });
     ok("runAll: every condition on the seeds given, in order; FULL's first 10 whole (x, y, odour, ON, OFF at 9 digits, and the turns); the bins", PL.conditions.every((c) => body.conditions[c].trials.length === 12
         && body.conditions[c].trials.every((t, k) => t.seed === seeds[k] && t.cond === c && !("trace" in t))) && body.whole.length === 10 && body.whole.every((w, k) => w.seed === seeds[k] && w.x.length === 900
@@ -467,6 +488,13 @@ sec("9. the runner: loadPlume on small files, runAll, and its try-out end to end
     const again = node(["tools/flyPlumeRun.mjs", "--synth", "--tryout", "--trials", "2", "--samples", "2700", "--out", tryFile]), reg = node(["tools/flyPlumeRun.mjs", "--synth", "--registered", "--out", path.join(TMP, "reg.json")]);
     ok("the runner refuses to overwrite a run file, and refuses the registered run on the synthetic plume (writing nothing)", again.status !== 0 && /exists/.test(again.stderr) && reg.status !== 0
         && /registered run takes --plume/.test(reg.stderr) && !fs.existsSync(path.join(TMP, "reg.json")));
+    // a header at the code's extents and of another file, with no raw file beside it: nothing can be run on it, whatever the runner does
+    const other = path.join(TMP, "other"); fs.mkdirSync(other);
+    fs.writeFileSync(path.join(other, "header.json"), JSON.stringify({ ...dep, sourceSha256: "0".repeat(64), shape: [3600, 216, 406], dtype: "float64", raw: "plume.raw", rawBytes: 3600 * 216 * 406 * 8, rawSha256: "0" }));
+    const regOther = node(["tools/flyPlumeRun.mjs", "--plume", other, "--registered", "--out", path.join(TMP, "reg2.json")]), tryOther = node(["tools/flyPlumeRun.mjs", "--plume", other, "--tryout", "--out", path.join(TMP, "try2.json")]);
+    ok("the runner's registered run refuses another file at the code's extents before it opens the raw file; a try-out only finds no raw file there; neither writes", regOther.status !== 0
+        && /the registered run reads the deposit's file only, 10302017_10cms_bounded_2\.h5 \(19\.8\), not a\.h5/.test(regOther.stderr) && tryOther.status !== 0 && /ENOENT/.test(tryOther.stderr) && !/deposit's file only/.test(tryOther.stderr)
+        && !fs.existsSync(path.join(TMP, "reg2.json")) && !fs.existsSync(path.join(TMP, "try2.json")));
 }
 
 sec("10. the reader (tools/flyDayStage11aAgg.mjs) on scripted files and on the runner's try-out");
@@ -479,8 +507,12 @@ sec("10. the reader (tools/flyDayStage11aAgg.mjs) on scripted files and on the r
     ok("the reported lines: FULL's successes, classes and latency (20.0 s); the curve every 10 s; the bins; the whole trials; the plume's header and boxes",
         A.out.includes("  FULL      1300 of 2000 (65.0%) by 2700; 1340 (67.0%) by 3600; SUCCESS 65.0%, FAILED 23.4%, MISSED 11.7%; latency 20.0 s")
         && A.out.includes("FULL's success by time: 10s 0.0%, 20s 65.0%,") && A.out.includes("200s 67.0%") && A.out.includes("0-1 cm: ON 0.5000 OFF 0.0000 (n 1)")
-        && A.out.includes("FULL's whole trials: 770000001 SUCCESS at 300,") && A.out.includes("PLUME (measured): scripted.hdf5, 1 bytes, sha256 s; /dataset_1 3600 x 216 x 406 float32; raw sha256 r")
+        && A.out.includes("FULL's whole trials: 770000001 SUCCESS at 300,") && A.out.includes("PLUME (measured): scripted.hdf5, 1 bytes, sha256 s; /dataset_1 stored 3600 x 216 x 406 float32; raw sha256 r\n")
         && A.out.includes("source (rows 1-5) 0.3000; 10 cm (rows 134-138) 0.2000; 25 cm (rows 337-341) 0.1000"));
+    const dRun = mkRun({ counts: HOLD }); Object.assign(dRun.plume.header, { dataset: "/dataset2", storedShape: [3600, 406, 216], swapped: true, storedDtype: "float64" });
+    const DR = readOf(dRun, "deposit");
+    ok("the deposit's layout is said: its stored shape, and that each frame was swapped", DR.status === 0
+        && DR.out.includes("PLUME (measured): scripted.hdf5, 1 bytes, sha256 s; /dataset2 stored 3600 x 406 x 216 float64, each frame's rows and columns swapped to the code's 3600 x 216 x 406; raw sha256 r\n"));
     const B = readOf(mkRun({ counts: { ...HOLD, FULL: 1179, OFFx0: 1000 } }), "port");
     ok("PORT at 1179: it MISSES, the verdict is NOT SUPPORTED, Brier 0.0926", B.status === 0 && B.out.includes("FULL 1179 of 2000 by 2700, in 1180..1460: MISSES") && B.out.includes("\nVERDICT: NOT SUPPORTED\n")
         && B.out.includes("BRIER over 7: 0.0926"));
@@ -513,8 +545,10 @@ sec("11. tools/plumeToRaw.py (python3 -I) on small test files: the values' order
             "t = np.arange(1, T + 1)[:, None, None]; x = np.arange(1, X + 1)[None, :, None]; y = np.arange(1, Y + 1)[None, None, :]",
             "v = (t * 10000 + x * 100 + y + 0.25).astype(spec.get('dtype', 'float64'))",
             "for (a, b, c), val in spec.get('set', []): v[a, b, c] = {'nan': np.nan, 'inf': np.inf, '-inf': -np.inf}.get(val, val)",
+            "if spec.get('rowsFirst'): v = v.transpose(0, 2, 1)",
             "with h5py.File(out, 'w') as f:",
             "    f.create_dataset(spec.get('name', 'dataset_1'), data=v)",
+            "    if 'also' in spec: f.create_dataset(spec['also'], data=v)",
             "    f.create_dataset('other', data=np.arange(3))",
             ""].join("\n"));
         const make = (name, spec) => { const f = path.join(TMP, `${name}.hdf5`), r = spawnSync("python3", ["-I", mk, f, JSON.stringify(spec)], { encoding: "utf8" }); if (r.status !== 0) throw new Error(`mk.py: ${r.stderr}`); return f; };
@@ -522,7 +556,7 @@ sec("11. tools/plumeToRaw.py (python3 -I) on small test files: the values' order
         const f64 = make("t64", { shape: [3, 4, 5], set: [[[1, 2, 3], "nan"]] }), o64 = path.join(TMP, "o64"), c64 = conv(["--shape", "3,4,5", f64, o64]);
         const h = c64.status === 0 ? JSON.parse(fs.readFileSync(path.join(o64, "header.json"), "utf8")) : null, raw = h ? fs.readFileSync(path.join(o64, "plume.raw")) : null;
         ok("a float64 test file converts: exit 0; the header gives the shape (a test shape), the dtype, the sizes and both sha256s", !!h && eq(h.shape, [3, 4, 5]) && h.testShape === true && h.dtype === "float64"
-            && h.storedDtype === "float64" && h.dataset === "/dataset_1" && h.rawBytes === 480 && raw.length === 480 && h.rawSha256 === createHash("sha256").update(raw).digest("hex")
+            && h.storedDtype === "float64" && h.dataset === "/dataset_1" && eq(h.storedShape, [3, 4, 5]) && h.swapped === false && h.rawBytes === 480 && raw.length === 480 && h.rawSha256 === createHash("sha256").update(raw).digest("hex")
             && h.sourceSha256 === createHash("sha256").update(fs.readFileSync(f64)).digest("hex") && h.sourceBytes === fs.statSync(f64).size && h.source === "t64.hdf5", h ? "" : (c64.stdout + c64.stderr).slice(-300));
         ok("it prints the datasets' names, shapes and types, and the header: no value", !!h && c64.stdout.includes("  /dataset_1: dataset (3, 4, 5) float64") && c64.stdout.includes("  /other: dataset (3,) int64")
             && !/10203\.25|20304\.25/.test(c64.stdout));
@@ -532,17 +566,32 @@ sec("11. tools/plumeToRaw.py (python3 -I) on small test files: the values' order
         const f32 = make("t32", { shape: [3, 4, 5], dtype: "float32" }), o32 = path.join(TMP, "o32"), c32 = conv(["--shape", "3,4,5", f32, o32]);
         const L32 = c32.status === 0 ? RUN.loadPlume(o32, { shape: [3, 4, 5] }) : null;
         ok("a float32 test file is kept as float32", !!L32 && L32.header.dtype === "float32" && L32.header.rawBytes === 240 && L32.plume.data instanceof Float32Array && L32.plume.at(5, 4, 3) === Math.fround(30405.25));
+        // the deposit's layout (19.8): /dataset2, rows before columns; 205 frames cross the converter's two joins of 100
+        const d64 = make("d2", { shape: [3, 4, 5], name: "dataset2", rowsFirst: true, set: [[[1, 2, 3], "nan"]] }), od = path.join(TMP, "od"), cd = conv(["--shape", "3,4,5", d64, od]);
+        const hd = cd.status === 0 ? JSON.parse(fs.readFileSync(path.join(od, "header.json"), "utf8")) : null, rawD = hd ? fs.readFileSync(path.join(od, "plume.raw")) : null;
+        ok("the deposit's layout converts: /dataset2, stored (3, 5, 4), each frame swapped; the raw file is the code's layout's, byte for byte", !!hd && !!raw && hd.dataset === "/dataset2" && eq(hd.storedShape, [3, 5, 4])
+            && hd.swapped === true && eq(hd.shape, [3, 4, 5]) && hd.testShape === true && hd.dtype === "float64" && rawD.equals(raw) && cd.stdout.includes("  /dataset2: dataset (3, 5, 4) float64")
+            && !/10203\.25|20304\.25/.test(cd.stdout), hd ? "" : (cd.stdout + cd.stderr).slice(-300));
+        const long = make("long", { shape: [205, 2, 3], name: "dataset2", rowsFirst: true, dtype: "float32" }), ol = path.join(TMP, "ol"), cl = conv(["--shape", "205,2,3", long, ol]);
+        let off = -1;
+        if (cl.status === 0) { const L = RUN.loadPlume(ol, { shape: [205, 2, 3] }); off = 0; for (let t = 1; t <= 205; t++) for (let x = 1; x <= 2; x++) for (let y = 1; y <= 3; y++) if (L.plume.at(y, x, t) !== Math.fround(t * 10000 + x * 100 + y + 0.25)) off++; }
+        ok("205 frames of it, float32: at(y, x, t) is the file's [t - 1, y - 1, x - 1], in every frame", off === 0, off < 0 ? (cl.stdout + cl.stderr).slice(-300) : `${off} values out of place`);
         const stops = [
+            ["the deposit's extents, by default", () => conv([d64, path.join(TMP, "s8")]), /STOP: \/dataset2 is \(3, 5, 4\), not \(3600, 406, 216\)/, "s8"],
+            ["/dataset2 with its columns first", () => conv(["--shape", "3,4,5", make("cf", { shape: [3, 4, 5], name: "dataset2" }), path.join(TMP, "s9")]), /STOP: \/dataset2 is \(3, 4, 5\), not \(3, 5, 4\)/, "s9"],
+            ["/dataset_1 with its rows first", () => conv(["--shape", "3,4,5", make("rf", { shape: [3, 4, 5], rowsFirst: true }), path.join(TMP, "s10")]), /STOP: \/dataset_1 is \(3, 5, 4\), not \(3, 4, 5\)/, "s10"],
+            ["both datasets", () => conv(["--shape", "3,4,5", make("both", { shape: [3, 4, 5], also: "dataset2" }), path.join(TMP, "s11")]), /STOP: both \/dataset_1 and \/dataset2/, "s11"],
+            ["an infinite value in /dataset2", () => conv(["--shape", "3,4,5", make("dinf", { shape: [3, 4, 5], name: "dataset2", rowsFirst: true, set: [[[0, 3, 4], "inf"]] }), path.join(TMP, "s12")]), /STOP: \/dataset2 holds 1 infinite values/, "s12"],
             ["the code's extents, by default", () => conv([f64, path.join(TMP, "s1")]), /STOP: \/dataset_1 is \(3, 4, 5\), not \(3600, 216, 406\)/, "s1"],
             ["another shape than asked", () => conv(["--shape", "3,4,6", f64, path.join(TMP, "s2")]), /STOP: \/dataset_1 is \(3, 4, 5\), not \(3, 4, 6\)/, "s2"],
             ["an int16 dataset", () => conv(["--shape", "3,4,5", make("ti", { shape: [3, 4, 5], dtype: "int16" }), path.join(TMP, "s3")]), /STOP: \/dataset_1 is int16/, "s3"],
             ["an infinite value", () => conv(["--shape", "3,4,5", make("tinf", { shape: [3, 4, 5], set: [[[2, 0, 1], "-inf"]] }), path.join(TMP, "s4")]), /STOP: \/dataset_1 holds 1 infinite values/, "s4"],
-            ["no /dataset_1", () => conv(["--shape", "3,4,5", make("tname", { shape: [3, 4, 5], name: "dataset_2" }), path.join(TMP, "s5")]), /STOP: no dataset \/dataset_1/, "s5"],
+            ["neither dataset", () => conv(["--shape", "3,4,5", make("tname", { shape: [3, 4, 5], name: "dataset_2" }), path.join(TMP, "s5")]), /STOP: no dataset \/dataset_1 or \/dataset2/, "s5"],
             ["a directory not empty", () => conv(["--shape", "3,4,5", f64, o64]), /STOP: .* is not empty/, null],
             ["a bad --shape", () => conv(["--shape", "3,x,5", f64, path.join(TMP, "s7")]), /STOP: --shape takes T,X,Y/, "s7"],
             ["no arguments", () => conv([]), /STOP: usage/, null]];
         const missed = stops.filter(([, f, re, dir]) => { const r = f(); return !(r.status === 2 && re.test(r.stdout) && (dir === null || !fs.existsSync(path.join(TMP, dir, "plume.raw")))); });
-        ok("it stops (exit 2, writing no raw file) on: the code's extents missing, another shape than asked, an int16 dataset, an infinite value, no /dataset_1, a directory not empty, a bad --shape, no arguments",
+        ok("it stops (exit 2, writing no raw file) on: either layout's extents missing, either dataset in the other's layout, both datasets or neither, another shape than asked, an int16 dataset, an infinite value in either, a directory not empty, a bad --shape, no arguments",
             missed.length === 0, missed.map(([k]) => k).join(", "));
     }
 }

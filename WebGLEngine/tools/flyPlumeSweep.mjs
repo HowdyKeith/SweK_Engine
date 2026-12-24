@@ -1,4 +1,4 @@
-// WebGLEngine/tools/flyPlumeSweep.mjs -- the sabotage sweep of A Day in the Life, stage 11a (brain/FLY_DAY_DEMO_WIP.md section 19): MUTANTS against the pure gate tools/ship/flyPlume-selfcheck.mjs.
+// WebGLEngine/tools/flyPlumeSweep.mjs -- the sabotage sweep of A Day in the Life, stage 11a (brain/FLY_DAY_DEMO_WIP.md section 19, as 19.8 amends it): MUTANTS against the pure gate tools/ship/flyPlume-selfcheck.mjs.
 // Each mutant is one exact text replacement; the file is restored after each. Every mutant must apply once and turn the gate red.
 //   node tools/flyPlumeSweep.mjs [--dry (only check that every mutant applies once)] [--only 17,18 (those mutants)] [--part i/k (every k-th mutant from the i-th, 1-based: k copies of the engine can sweep
 //   at once, each its own)]
@@ -152,15 +152,47 @@ export const MUTANTS = [
     [AG, "pct(P.countBy(full, s))", "pct(P.countBy(full, s - 1))"],
     [AG, '(fc[k] - (out[k] ? 1 : 0)) ** 2', '(fc[k] - (out[k] ? 0 : 1)) ** 2'],
     // the plume's reader
-    [PY, 'SHAPE, DATASET, FRAMES_AT_ONCE = (3600, 216, 406), "/dataset_1", 100', 'SHAPE, DATASET, FRAMES_AT_ONCE = (3600, 406, 216), "/dataset_1", 100'],
+    [PY, "SHAPE, FRAMES_AT_ONCE = (3600, 216, 406), 100", "SHAPE, FRAMES_AT_ONCE = (3600, 406, 216), 100"],
     [PY, "        if infinite:\n", "        if infinite > 1:\n"],
     [PY, 'if ds.dtype.kind != "f" or ds.dtype.itemsize not in (4, 8):', "if ds.dtype.itemsize not in (2, 4, 8):"],
     [PY, "if os.path.exists(out) and os.listdir(out):", "if False:"],
     [PY, 'le = np.dtype("<f4" if width == 4 else "<f8")', 'le = np.dtype("<f8")'],
-    [PY, "block = np.ascontiguousarray(ds[t0:t0 + FRAMES_AT_ONCE], dtype=le)", "block = np.ascontiguousarray(ds[t0:t0 + FRAMES_AT_ONCE].transpose(0, 2, 1), dtype=le)"],
+    [PY, "                if swap:\n", "                if not swap:\n"],
     [PY, '**({} if shape == SHAPE else {"testShape": True}),', "**({}),"],
     [PY, "            os.remove(raw_path)\n", "            pass\n"],
-    [PY, "if tuple(ds.shape) != shape:", "if len(ds.shape) != len(shape):"],
+    [PY, "if tuple(ds.shape) != stored:", "if len(ds.shape) != len(stored):"],
+    // the deposit's layout (19.8): the converter's two datasets, the swap, the joins of 100 frames, the header's words
+    [PY, '{"/dataset_1": False, "/dataset2": True}', '{"/dataset_1": False, "/dataset2": False}'],
+    [PY, '{"/dataset_1": False, "/dataset2": True}', '{"/dataset_1": True, "/dataset2": True}'],
+    [PY, '{"/dataset_1": False, "/dataset2": True}', '{"/dataset_1": False, "/dataset_2": True}'],
+    [PY, "        if len(found) == 0:\n", "        if len(found) < 0:\n"],
+    [PY, "        if len(found) > 1:\n", "        if len(found) > 2:\n"],
+    [PY, "stored = (shape[0], shape[2], shape[1]) if swap else shape", "stored = shape"],
+    [PY, "                    block = block.transpose(0, 2, 1)\n", "                    block = block.reshape(block.shape[0], block.shape[2], block.shape[1])\n"],
+    [PY, "                    block = block.transpose(0, 2, 1)\n", "                    block = block[:, ::-1, :].transpose(0, 2, 1)\n"],
+    [PY, "                    block = block.transpose(0, 2, 1)\n", "                    block = block[:, :, ::-1].transpose(0, 2, 1)\n"],
+    [PY, "block = ds[t0:t0 + FRAMES_AT_ONCE]\n", "block = ds[t0:t0 + FRAMES_AT_ONCE - 1]\n"],
+    [PY, "block = ds[t0:t0 + FRAMES_AT_ONCE]\n", "block = ds[t0:t0 + FRAMES_AT_ONCE] if t0 == 0 else ds[t0 - 1:t0 - 1 + FRAMES_AT_ONCE]\n"],
+    [PY, '"storedShape": list(stored), "swapped": swap,', '"storedShape": list(shape), "swapped": swap,'],
+    [PY, '"storedShape": list(stored), "swapped": swap,', '"storedShape": list(stored), "swapped": False,'],
+    // the deposit's file, and the registered run's refusal of any other
+    [PL, 'amendedIn: "19.8", amendedAt: "1a0db362a"', 'amendedIn: "19.8", amendedAt: "81f543b47"'],
+    [PL, "bytes: 2525646200,", "bytes: 2525646208,"],
+    [PL, 'sha256: "a45d85c0', 'sha256: "a45d85c1'],
+    [PL, 'dataset: "/dataset2",', 'dataset: "/dataset_2",'],
+    [PL, "h5pyShape: Object.freeze([3600, 406, 216])", "h5pyShape: Object.freeze([3600, 216, 406])"],
+    [RN, "if (header.sourceSha256 !== d.sha256 || header.sourceBytes !== d.bytes)", "if (header.sourceBytes !== d.bytes)"],
+    [RN, "if (header.sourceSha256 !== d.sha256 || header.sourceBytes !== d.bytes)", "if (header.sourceSha256 !== d.sha256)"],
+    [RN, "if (header.dataset !== d.dataset || header.swapped !== true ||", "if (header.swapped !== true ||"],
+    [RN, "header.swapped !== true ||", "header.swapped === false ||"],
+    [RN, "header.swapped !== true ||", ""],
+    [RN, "!Array.isArray(s) || s.length !== 3 ||", "!Array.isArray(s) ||"],
+    [RN, "s.some((v, i) => v !== d.h5pyShape[i]))\n        throw", "false)\n        throw"],
+    [RN, "    if (registered) depositOnly(header);\n", ""],
+    [RN, "    if (registered) depositOnly(header);\n", "    depositOnly(header);\n"],
+    [RN, "loadPlume(resolve(dir), { registered })", "loadPlume(resolve(dir))"],
+    [AG, '${h.storedShape.join(" x ")}', '${h.shape.join(" x ")}'],
+    [AG, "${h.swapped ? `, each frame's", "${!h.swapped ? `, each frame's"],
 ];
 
 const dry = process.argv.includes("--dry"), oi = process.argv.indexOf("--only"), only = oi >= 0 ? new Set(String(process.argv[oi + 1]).split(",")) : null;

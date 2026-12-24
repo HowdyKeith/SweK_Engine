@@ -4200,6 +4200,40 @@ No value of the file has been read or printed. No trial of the model has been ru
 
 **NOT CHECKED (planned):** the units; the mirror; whether the deposit's run is the one the code read (19.7); and all of 19.6.
 
+### 19.9 The build for the deposit's layout, its gate and its sweep (2026-12-24, written before the conversion and the registered run)
+
+**Seen before the run (said first):** no value of the deposit's file has been read or printed. Every test below ran on made-up files. 19.2 allows try-outs on the measured plume; none was run, so nothing is known of how the model does in it.
+
+**What changed** (the port's equations, draws, trials and rows did not):
+- **`tools/plumeToRaw.py`** takes either layout, and only one of them in a file:
+  - `/dataset_1` stored as (3600, 216, 406), as before;
+  - `/dataset2` stored as (3600, 406, 216), with each frame's rows and columns swapped before it is written.
+  - `header.json` now says the stored shape and whether the frames were swapped. The raw file's order is the same for both.
+- **`brain/flyPlume.mjs`** holds the deposit's file (its name, size, sha256, dataset and shape) beside the code's, and the amendment's commit.
+- **`tools/flyPlumeRun.mjs`** refuses a registered run on any file but that one, read that way. It checks this before it opens the raw file.
+- **`tools/flyDayStage11aAgg.mjs`** says the stored shape and the swap in its plume line.
+
+**The gate** (`tools/ship/flyPlume-selfcheck.mjs`): 128 checks, 120 before. The new ones cover:
+- the deposit's constants, and 19.8's words in this note;
+- a small `/dataset2` file giving the same raw file, byte for byte, as the code's layout holding the same values;
+- 205 frames of it, so that the converter's joins every 100 frames are crossed (the older tests had 3 frames);
+- the refusals: either dataset in the other's layout, both in one file, neither, an infinite value in either;
+- the registered run's refusal of another file, another size, another dataset, no swap, or other extents; and the runner refusing one from the command line;
+- the reader's line for the deposit's layout.
+
+**The sweep** (`tools/flyPlumeSweep.mjs`): 159 mutants, 129 before. Three of the converter's were rewritten for its new lines, and 30 are new: 13 for the converter's two layouts, 5 for the deposit's constants, 10 for the registered run's refusal and 2 for the reader's line. **All 159 were run again** in three fresh copies of the engine, from 22:04:15 to 22:09:52 UTC, with each copy's gate green before its first mutant: **159 of 159 red.**
+
+**The whole size, on made-up values:** a file of the deposit's shape and type, (3600, 406, 216) float64, holding the gate's synthetic plume, was made, converted (8 s) and loaded (3.5 s).
+- **The try-out on it** (60 trials a condition, 3600 samples, seeds 870000001 + k) gave the same trials, ON and OFF by distance, whole trials and AXES means as the runner's own synthetic try-out, by their JSON text.
+- This tests the full-size file, its 36 blocks of 100 frames and its memory before the real one. The made-up file and its output were then deleted.
+
+**The registered run, next:**
+- the deposit's file, by its size and sha256, through `python3 -I tools/plumeToRaw.py <file> <new empty dir>`;
+- `node tools/flyPlumeRun.mjs --plume <dir> --registered --out brain/flyDay-stage11a.node.json`, with nothing else running and the load recorded before and after;
+- the run file committed unread, then read once with `tools/flyDayStage11aAgg.mjs` (19.10).
+
+**NOT CHECKED:** the deposit's values in any way (their units, a mirror, whether the run is the one the code read); all of 19.6 and 19.8.
+
 ## 21. STAGE 12a REGISTRATION: the ear's wiring in the male CNS, against a female brain's (2026-12-23, written before any stage-12 code exists and before the weights it tests are fetched; Keith: "start hearing in 1 hour")
 
 **Stage 12 is defined here, and this reading is mine.** As with stages 7 to 11, Keith can redirect it.

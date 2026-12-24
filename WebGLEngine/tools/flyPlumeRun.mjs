@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // WebGLEngine/tools/flyPlumeRun.mjs -- stage 11a's run (brain/FLY_DAY_DEMO_WIP.md 19.5).
-//   node tools/flyPlumeRun.mjs --plume <dir> --registered --out brain/flyDay-stage11a.node.json
+//   node tools/flyPlumeRun.mjs --plume <dir> --registered --out brain/flyDay-stage11a.node.json   (the deposit's file only: 19.8)
 //   node tools/flyPlumeRun.mjs --plume <dir> | --synth  --tryout [--trials n] [--samples n] --out <file>
 // --plume <dir>: tools/plumeToRaw.py's directory (header.json and plume.raw; the raw file's sha256 is checked against the header). --synth: the gate's synthetic plume (try-outs only).
 // Every condition (FULL, NO-ODOUR, WIND-OFF, ON×0, OFF×0) runs the same seeds: the registered 2000 from 770000001, or the try-outs' from 870000001. The run file holds each trial's summary, FULL's
@@ -15,12 +15,21 @@ import * as P from "../brain/flyPlume.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** tools/plumeToRaw.py's directory as a plume: { header, plume }. The header must give the code's extents (or `shape`, the gate's small files'), and the raw file its size and sha256. */
-export function loadPlume(dir, { shape = P.PLUME.file.h5pyShape } = {}) {
+/** Throws unless the header is of the deposit's file, by its size and sha256, read as 19.8 reads it: /dataset2, stored (3600, 406, 216), each frame's rows and columns swapped. */
+export function depositOnly(header) {
+    const d = P.PLUME.file.deposit, s = header.storedShape;
+    if (header.sourceSha256 !== d.sha256 || header.sourceBytes !== d.bytes) throw new Error(`flyPlumeRun: the registered run reads the deposit's file only, ${d.name} (19.8), not ${header.source}`);
+    if (header.dataset !== d.dataset || header.swapped !== true || !Array.isArray(s) || s.length !== 3 || s.some((v, i) => v !== d.h5pyShape[i]))
+        throw new Error(`flyPlumeRun: the deposit's file is not read as 19.8 reads it: ${header.dataset} stored ${s}, swapped ${header.swapped}`);
+}
+/** tools/plumeToRaw.py's directory as a plume: { header, plume }. The header must give the code's extents (or `shape`, the gate's small files'), and the raw file its size and sha256; a registered
+ *  run's header must also be the deposit's (depositOnly). */
+export function loadPlume(dir, { shape = P.PLUME.file.h5pyShape, registered = false } = {}) {
     const header = JSON.parse(readFileSync(join(dir, "header.json"), "utf8")), S = shape;
     if (!Array.isArray(header.shape) || header.shape.length !== 3 || header.shape.some((v, i) => v !== S[i])) throw new Error(`flyPlumeRun.loadPlume: the header's shape is ${header.shape}, not ${S}`);
     if (header.dtype !== "float32" && header.dtype !== "float64") throw new Error(`flyPlumeRun.loadPlume: the header's dtype is ${header.dtype}`);
     if (header.testShape && S === P.PLUME.file.h5pyShape) throw new Error("flyPlumeRun.loadPlume: the header is a test file's (--shape)");
+    if (registered) depositOnly(header);
     const width = header.dtype === "float32" ? 4 : 8, n = S[0] * S[1] * S[2], fd = openSync(join(dir, header.raw), "r");
     try {
         if (fstatSync(fd).size !== n * width || header.rawBytes !== n * width) throw new Error("flyPlumeRun.loadPlume: the raw file is not the header's size");
@@ -81,13 +90,13 @@ function main() {
     const t0 = Date.now(), log = (m) => process.stderr.write(`${m}\n`);
     let header = null, plume;
     if (synth) plume = P.synthPlume(samples);
-    else { const L = loadPlume(resolve(dir)); header = L.header; plume = L.plume; }
+    else { const L = loadPlume(resolve(dir), { registered }); header = L.header; plume = L.plume; }
     const loadMs = Date.now() - t0, stats = P.plumeStats(plume);
     log(`plume: ${synth ? "synthetic" : header.source} in ${loadMs} ms`);
     const body = runAll(plume, { seeds: seedsOf(seed0, trials), samples, log });
     const git = (a) => { try { return execFileSync("git", a, { cwd: ROOT, encoding: "utf8" }).trim(); } catch { return null; } };
     const run = {
-        stage: "11a", kind: registered ? "registered" : "tryout", note: `${P.PLUME.note} section ${P.PLUME.section} (registered at ${P.PLUME.registeredAt})`,
+        stage: "11a", kind: registered ? "registered" : "tryout", note: `${P.PLUME.note} section ${P.PLUME.section} (registered at ${P.PLUME.registeredAt}, amended in ${P.PLUME.amendedIn} at ${P.PLUME.amendedAt})`,
         seeds: { seed0, trials }, samples, scoreAt: P.PLUME.scoreAt, plume: { kind: synth ? "synth" : "measured", header, stats },
         ...body, loadMs, runMs: Date.now() - t0, node: process.version, commit: git(["rev-parse", "HEAD"]), dirty: !!git(["status", "--porcelain"]),
     };
