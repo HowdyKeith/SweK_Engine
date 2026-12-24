@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "id": "verify-eba6be6c-tqjbsd",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-24T05:41:01Z",
+ "commit": "eba6be6cbb7e015d10b0a62a7c3b98382ab3575e",
+ "by": "vm",
+ "shipVersion": "v4952",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "v4952 release build: verify then afterVerdict in a fresh clone. Do not run it beside a DOS verify on the same computer."
+}
