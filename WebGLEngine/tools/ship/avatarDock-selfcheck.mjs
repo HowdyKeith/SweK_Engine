@@ -161,6 +161,8 @@ const say = (m) => console.log("  ----  " + m);
     const probe = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 150000, script: `
         async () => {
             const f = document.createElement("iframe");
+            // 2026-12-24 -- with every control showing: folded, which is how the page opens now, the avatar has the whole width and is at its ceiling at every one of these.
+            localStorage.setItem("swek.front.all", "1");
             f.style.width = "1400px"; f.style.height = "1000px"; f.src = "/server.html";
             document.body.appendChild(f);
             await new Promise((r) => { f.onload = r; setTimeout(r, 25000); });
@@ -323,11 +325,10 @@ const say = (m) => console.log("  ----  " + m);
            `(row ${wide.row && wide.row.r}). The avatar's share is the row less the dials, NOT A TYPED WIDTH -- ` +
            "v4413's sizeFromHost still makes the box the authority, and this is the box");
         const tiny = r.tiny || {};
-        ok("!! ...and on a phone-width row the avatar WRAPS UNDER the dials rather than being squeezed past its floor",
-           !!tiny.dials && !!tiny.host && !!tiny.row && tiny.host.t >= tiny.dials.b - 2 && tiny.host.w / tiny.row.w > 0.98,
-           `the ${tiny.row && tiny.row.w} px row: dials ${tiny.dials && tiny.dials.w} wide, avatar below them at ` +
-           `${tiny.host && tiny.host.w}. Beside them it would have had ${tiny.row && tiny.dials ? tiny.row.w - tiny.dials.w : "?"} ` +
-           "px less the gap, against the mount's minSize of 120");
+        // 2026-12-24 -- INVERTED. Keith: "The robot avatar should be on the right of the gauges." It wrapped under them on a phone; now the dials are drawn smaller there.
+        ok("!! ...and on a phone-width row the avatar is STILL TO THE RIGHT of the dials, with its floor of 120",
+           beside(tiny) && tiny.host.l >= tiny.dials.r - 1 && tiny.host.w >= 0.8 * 120 - 1 && tiny.host.r <= tiny.row.r + 2,
+           `the ${tiny.row && tiny.row.w} px row: dials ${tiny.dials && tiny.dials.w} wide, avatar from ${tiny.host && tiny.host.l} at ${tiny.host && tiny.host.w}`);
 
         // *** v4451 -- THIS CHECK CHANGED SHAPE BECAUSE THE DESIGN DID, AND THE OLD FORM WOULD NOW PASS ON A
         // DEAD OBSERVER. *** v4413 asserted `wide.surface.w > narrow.surface.w + 20` at 1400 and 900. With

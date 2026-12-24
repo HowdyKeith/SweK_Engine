@@ -239,7 +239,8 @@ window.addEventListener("load", function () {
     header { gap:6px; }
     #gaugeBtnRow { gap:12px; }
     #gaugeAvatarCol { flex:1 1 100%; }
-    #dials { min-width:0; }
+    #dials { min-width:0; zoom:0.72; }   /* so that the avatar keeps its 120 px to the right of them */
+    #dialsRow { gap:8px !important; }
     #gaugeBtnRow .bigbtns { flex:1 1 100%; }
     .bigbtns button { min-height:46px; padding:4px 10px; font-size:13px; max-width:none; flex:1 1 44%; }
     #erRow > div, #netRow > div { flex:1 1 100%; min-width:0; }
@@ -497,7 +498,7 @@ window.addEventListener("load", function () {
              open; retiring them measured the row at 100 px tall where it had been 184, and an avatar that
              gained the whole width while losing half its height is not "filling the space". The constant
              now sits on the element it was actually sizing. -->
-        <div id="dialsRow" style="display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:20px;flex:1 1 auto;min-height:230px;">
+        <div id="dialsRow" style="display:flex;flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:20px;flex:1 1 auto;min-height:230px;">
           <!-- v4863 -- THE SVG DIALS ARE BACK IN THE ROW, BESIDE THE AVATAR. Keith: "when it loads, there
                should be gauges and avatar, but only avatar is appearing." v4413 hid them in a display:none
                wrapper so the avatar could take the whole row, on Keith's ask then to "extend the avatar and
@@ -509,6 +510,8 @@ window.addEventListener("load", function () {
                gaugeInfoPanel's show() writes `dialsEl.style.display = infoUp ? "none" : ""` and the empty
                string CLEARS THE INLINE STYLE -- an inline flex would be gone after the first trip to the
                info tab, and the dials would come back as a plain block. Cleared, it falls back to the sheet.
+               2026-12-24 -- IT DOES NOT WRAP ANY MORE. Keith: "The robot avatar should be on the right of the gauges." On a phone the dials are drawn smaller instead
+               (zoom, in the phone block of the stylesheet), which leaves the avatar its 120. What follows is why it used to.
                *** THE ROW WRAPS, AND THE AVATAR'S BASIS IS 120px RATHER THAN auto. *** On a phone the row is
                about 334 px and the dials take 285 of it, which would leave the avatar 29 px against the mount's
                minSize of 120 -- so it wraps under the dials instead. Its basis is that same 120 because a
