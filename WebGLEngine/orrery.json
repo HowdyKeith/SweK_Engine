@@ -303,6 +303,30 @@
    ]
   },
   {
+   "name": "flybody",
+   "arrived": "2026-12-24",
+   "sha": "622f38731ba619731747390cad1a3a1a90054954",
+   "bytes": 2534466,
+   "files": [
+    {
+     "path": "fly.bin",
+     "bytes": 2472457
+    },
+    {
+     "path": "fly.json",
+     "bytes": 48342
+    },
+    {
+     "path": "LICENSE",
+     "bytes": 11357
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 2310
+    }
+   ]
+  },
+  {
    "name": "fonts",
    "arrived": "2026-08-19",
    "sha": "66db97c45b5286d98d1c018506effca552f05a23",

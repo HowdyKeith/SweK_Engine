@@ -1117,8 +1117,10 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-24 (the fly avatar's second paint probe): +1 gate, flyAvatarPaintLong, the shared spelling: 3282/3247/3188/3073 -> 3283/3248/3189/3074; distinctDefinitions 77 held. Read off recordDrift, which on the tree at this commit names only this gate.
     // 2026-12-24 (what the rig's verify found): +1 gate, recordedPow, the shared spelling: 3282/3247/3188/3073 -> 3283/3248/3189/3074. Read off the gate.
     // 2026-12-24 (the two joined): both gates, 3284/3249/3190/3075.
-    gates: 3284, usesOk: 3249, definesOk: 3190, importsOk: 0,
-    distinctDefinitions: 77, nameFirst: 3075, condFirst: 100, unknownSignature: 74,
+    // 2026-12-24 (the real fly, docs/fly-real.md): +3 gates, flyReal and flyRealCost in the shared spelling and flyRealRun, whose parts run side by side and each get an ok() of their own (unknownSignature one more): 3284/3249/3190/3075/74 -> 3287/3252/3192/3077/75;
+    // distinctDefinitions 77 held. Read off the gate's own DRIFTED line.
+    gates: 3287, usesOk: 3252, definesOk: 3192, importsOk: 0,
+    distinctDefinitions: 77, nameFirst: 3077, condFirst: 100, unknownSignature: 75,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

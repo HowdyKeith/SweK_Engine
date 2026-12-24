@@ -12,9 +12,26 @@
 //   9  the entry in the switch and today's fly as it was (FC6)
 // The sums that judge the modules (turning a point, the depth inside a shape, the foot places) are written here again and not borrowed from them.
 //
-// SABOTAGES, BY HAND: see the log below, written after each was run.
+// SABOTAGES, BY HAND, 2026-12-24. A harness in the scratchpad planted one fault at a time in a throw-away copy of the tree, ran this gate there whole and listed its reds by name; the tree itself was never written. An unharmed copy is green.
+//   FIRST PASS, 41 faults, on the gate as committed at 440f8d835: 37 red by the row they were meant for, 2 red by another row (N32, N39), 2 red by none (N7, N40). There is no N22.
+//   the model       N3 one byte of fly.bin is another: 3 red, FA1. N27 the bake cuts places instead of rounding them: FA1. N28 one of MuJoCo's places a ten-thousandth of a millimetre off: 2, FA3. N12 a damaged file is read all the same: the
+//                   reader's row. N13 one claw is left out: every triangle once. N36 no roughness on the body: the surfaces' row. N14 the bristles' seed is not listened to: the bristles' row
+//   the skeleton    N1 every joint turns the other way: 8, FA3, FB3 to FB7. N2 every part hangs a hundredth of a micrometre forward: 2, FA3
+//   the poses       N4 a foot asked 0.03 mm beside its place: FB3. N5 the ground 3 percent faster than the feet: FB4. N6 feet 0.04 mm under the ground: 3, FB5. N9 a pose remembers the asking: 5, FB1. N11 the head past its range: 3, FB2.
+//                   N37 the swinging legs slide: the swing's row. N31 a resting fly is called still for a fifth of a second too long: still means still. N41 an unknown state is a rest: refused by name
+//   the changes     N8 a change takes 0.02 s: 4, FB7. N30 a change's first picture stands still: gone on since the last picture. N34 a claw in the air is not kept above the ground: the claws' row. N35 the ground at full speed at once: the
+//                   beginning of a walk. N38 an error's takeoff takes its time: within 0.18 s
+//   the pacing      N10 it looks at the clock itself: FB1. N15 a still fly is drawn for ever, N16 every picture a quick screen can show, N17 late pictures not noticed, N18 the average whole from its first sample, N33 every picture a new stretch,
+//                   N42 three pixels for one, N19 the camera stays down when the fly goes up: 1 each, by the rows of section 8
+//   the words       N20 the movements were measured, N21 a font from somewhere else, N23 server.html's door leads to the painted fly: 1 each. N29 a bound of the register moved: the register's row
+//   the switch      N24 another name: 2, FC6. N25 the painted fly's larger page stands in: the entry's row. N26 one blank more in today's painter: FC6
+//   red by another row: N32 the licence without its last lines and N39 fly.json without the words on what was changed were seen by the pins only, not by the rows about the licence and those words. Both rows now ask for them.
+//   red by none:        N7 the head bows a third of a radian while the front legs clean it. FB6 measures bones inside the head, and the bow takes the head AWAY from the legs, so nothing went in; but nothing said that the legs still touch it.
+//                       The row "brushes it" is new. N40 the poses import node:fs as the second statement of a line: the scan read whole lines. It now reads every import wherever it stands, and has a row of its own.
+//   SECOND PASS, on the mended gate: N7, N32, N39 and N40 red by the row they were meant for, and four new ones: N43 the front legs go half-way to the head, N44 they reach 0.12 rad further, into its skin: "brushes it", 1 each. N45 the skeleton
+//                       imports another vendored body, N46 the scan for imports sees none (2): the imports' row. (N45's first try named a file that does not exist and crashed the gate; it was planted again.)
 //
-// Run: node tools/ship/flyReal-selfcheck.mjs      (about 40 s with the clone, 25 s without)
+// Run: node tools/ship/flyReal-selfcheck.mjs      (about 22 s with the clone, 15 s without)
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -83,8 +100,10 @@ sec("0. THE REGISTER AS COMMITTED, AND THE SHAPE OF THESE FILES");
     const named = MINE.map((f) => [f, (bare(text(f)).match(NAMES) || [""])[0]]).filter((x) => x[1]);
     ok("!! FB1 (a hard row), first half: the modules that move the fly, paint it, pace it and speak for it name no clock, no random source and no page", named.length === 0 && MINE.every((f) => bare(text(f)).length > 500), wrong(named.map((x) => x.join(" names "))));
     ok("the scan sees such a name when it is there, and does not see one in a comment", NAMES.test(bare("const t = performance.now();")) && NAMES.test(bare("x = Math.random()")) && !NAMES.test(bare("// a clock: performance.now()\nconst a = 1; /* document */")));
-    const from = [...MINE, ...WITH_DOM].flatMap((f) => [...text(f).matchAll(/^import .* from "([^"]+)";|^import "([^"]+)";/gm)].map((m) => [f, m[1] || m[2]])).filter(([, m]) => !/^\.\.?\//.test(m) && m !== "three");
-    ok("they import only each other, today's fly and the vendored three.js", from.length === 0, wrong(from.map((x) => x.join(" imports "))));
+    const asks = (s) => [...bare(s).matchAll(/\bimport\s*(?:[\w$*{}\s,]+?\bfrom\s*)?["']([^"']+)["']|\bexport\s*[\w$*{}\s,]+?\bfrom\s*["']([^"']+)["']|\bimport\s*\(\s*["'`]([^"'`]+)["'`]/g)].map((m) => m[1] || m[2] || m[3]);
+    const from = [...MINE, ...WITH_DOM].flatMap((f) => asks(text(f)).map((m) => [f, m])), other = from.filter(([, m]) => !/^\.\.?\//.test(m) || (/vendor\//.test(m) && !/vendor\/three\//.test(m)));
+    ok("they import only each other, today's fly and the vendored three.js", other.length === 0 && from.length >= 10, wrong(other.map((x) => x.join(" imports "))) || `${from.length} imports`);
+    ok("and that scan sees an import wherever it stands in a line, and none in a comment", asks('import { a, b as c } from "./x.mjs"; import "node:fs"; export * from "./y.mjs"; const z = await import("./z.mjs"); // import "no"').join() === "./x.mjs,node:fs,./y.mjs,./z.mjs" && asks('export const NAME = "a"; /* import "no" */').length === 0);
 }
 
 // ========================================================================================================================================================================
@@ -93,8 +112,8 @@ const fly = M.decodeFly(json, bin);
 {
     const moved = Object.entries(PIN).filter(([f, h]) => sha(read(f)) !== h).map(([f]) => f), note = text("vendor/flybody/PROVENANCE.txt");
     ok("!! FA1 (a hard row), the pins: fly.json, fly.bin and upstream's LICENSE are the bytes this round committed (sha-256)", moved.length === 0, wrong(moved));
-    ok("the licence is the Apache License 2.0 whole, and PROVENANCE.txt says whose the model is, which commit, what was changed and what was left out", /Apache License\s+Version 2\.0/.test(text("vendor/flybody/LICENSE")) && /END OF TERMS AND CONDITIONS/.test(text("vendor/flybody/LICENSE")) && note.includes(BAKE.UPSTREAM.commit) && /flybody/i.test(note) && /DeepMind/.test(note) && /Janelia/.test(note) && /chang/i.test(note) && /not taken/i.test(note));
-    ok("fly.json says where it came from and what was changed, and its own numbers for fly.bin are right", json.upstream.commit === BAKE.UPSTREAM.commit && /Apache-2\.0/.test(json.licence) && /Every triangle is kept/.test(json.changed) && json.bin.sha256 === sha(binBuf) && json.bin.bytes === binBuf.length);
+    ok("the licence is the Apache License 2.0 whole, and PROVENANCE.txt says whose the model is, which commit, what was changed and what was left out", /Apache License\s+Version 2\.0/.test(text("vendor/flybody/LICENSE")) && /END OF TERMS AND CONDITIONS/.test(text("vendor/flybody/LICENSE")) && /limitations under the License\.\s*$/.test(text("vendor/flybody/LICENSE")) && note.includes(BAKE.UPSTREAM.commit) && /flybody/i.test(note) && /DeepMind/.test(note) && /Janelia/.test(note) && /chang/i.test(note) && /not taken/i.test(note));
+    ok("fly.json says where it came from and what was changed, and its own numbers for fly.bin are right", json.upstream.commit === BAKE.UPSTREAM.commit && /Apache-2\.0/.test(json.licence) && ["rounded to 16 bits", "equal corners welded", "`sky` and `feet` added", "Every triangle is kept"].every((w) => json.changed.includes(w)) && json.bin.sha256 === sha(binBuf) && json.bin.bytes === binBuf.length);
     const bytes = read("vendor/flybody/fly.json").length + binBuf.length; ok("FA4: what the page downloads for the model is at most 3.0 MB", bytes <= 3.0e6, `${(bytes / 1e6).toFixed(2)} MB`);
     ok("the whole fly is there: 67 bodies, 102 joints that turn, 85 meshes, 272,550 triangles, six feet", rig.n === 67 && rig.joints.length === 102 && json.meshes.length === 85 && fly.tris === 272550 && json.meshes.reduce((s, m) => s + m.tris, 0) === 272550 && R.LEGS.every((l) => rig.feet[l] && rig.feet[l].body >= 0), `${rig.n}, ${rig.joints.length}, ${json.meshes.length}, ${fly.tris}, ${Object.keys(rig.feet).length}`);
     const short = bin.slice(0, bin.byteLength - 1), hurt = bin.slice(0); new Uint8Array(hurt)[json.bin.sections.idx[0] + 5000] ^= 0x7f;
@@ -169,6 +188,18 @@ const deepIn = (i) => { const rows = NOSE.map((s) => rowsOf(P, s.b)); return alo
     let stirred = 0, stills = 0, long = 0; for (let seed = 0; seed < 6; seed++) for (let k = 0; k < 60; k++) { const t = k * 0.51, u = poser.stillUntil("rest", t, { seed }); if (u <= t) continue; stills++; long = Math.max(long, u - t); const a = poseName(poser.poseOf("rest", t, { seed })).name; for (let n = 1; n <= 8; n++) if (poseName(poser.poseOf("rest", t + (u - t) * n / 8.0001, { seed })).name !== a) stirred++; }
     ok("while the poser says a resting fly will be still, it is: the same pose to the last bit until the time it gave; a frozen one is still for good, a walking one never", stirred === 0 && stills > 100 && long > 1.5 && poser.stillUntil("freeze", 3) === Infinity && poser.stillUntil("walk", 3) === 3, `${stills} stretches, the longest ${long.toFixed(2)} s`);
     ok("a state nobody knows is refused by name", /not one of rest, groom/.test(thrown(() => poser.poseOf("swim", 0))));
+    // the front legs that clean the head: the middle line of each, from the knee to the claw, against the head's real skin (every vertex of its shell and of its eyes)
+    {
+        const CELL = 0.08, grid = new Map(), H = rig.index.head, code = (a, b, c) => ((a + 64) * 128 + b + 64) * 128 + c + 64, by = [[], []]; let cleaned = 0;
+        for (const m of fly.meshes) if (m.name === "head" || m.name === "head_red") for (let v = m.v0 * 3, e = v + m.verts * 3; v < e; v += 3) { const k = code(...[0, 1, 2].map((c) => Math.floor(fly.pos[v + c] / CELL))); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(v); }
+        const skinAt = (p) => { let best = 2 * CELL, side = 1; const c = p.map((x) => Math.floor(x / CELL)); for (let a = -2; a < 3; a++) for (let b = -2; b < 3; b++) for (let d = -2; d < 3; d++) for (const v of grid.get(code(c[0] + a, c[1] + b, c[2] + d)) || []) { const x = p[0] - fly.pos[v], y = p[1] - fly.pos[v + 1], z = p[2] - fly.pos[v + 2], l = Math.hypot(x, y, z); if (l < best) { best = l; side = x * fly.nrm[v] + y * fly.nrm[v + 1] + z * fly.nrm[v + 2] < 0 ? -1 : 1; } } return best * side; };
+        for (let seed = 0; seed < 8; seed++) {
+            if (!poser.poseOf("groom", 1.7, { seed }).feet[0] || poser.poseOf("groom", 1.7, { seed }).feet[0][2] !== 1) continue; cleaned++;   // this one cleans its hind end first
+            for (let k = 0; k < 30; k++) { const p = poser.poseOf("groom", 1.17 + 1.08 * (k + 0.5) / 30, { seed }); R.placeBodies(rig, p.q, p.root, P); const h = rowsOf(P, H); [0, 3].forEach((i, s) => { const c = [...legs[i].bodies.slice(2).map((b) => [P.p[b * 3], P.p[b * 3 + 1], P.p[b * 3 + 2]]), footAt(i)]; let m = 9; for (let j = 0; j + 1 < c.length; j++) for (let n = 0; n <= 6; n++) m = Math.min(m, skinAt(into(h, [0, 1, 2].map((x) => c[j][x] + (c[j + 1][x] - c[j][x]) * n / 6)))); by[s].push(m); }); }
+        }
+        const brushed = by.map((a) => a.filter((d) => d < 0.06).length / a.length), nearest = by.map((a) => Math.min(...a));
+        ok("a front leg that cleans the head brushes it: the middle line of the leg comes within 0.06 mm of the head's real skin in three of ten moments of its passes, and never into it", cleaned >= 3 && brushed.every((x) => x >= 0.3) && nearest.every((x) => x > 0.01), `left ${f3(nearest[0])} mm at the nearest and ${(100 * brushed[0]).toFixed(0)} percent of the time, right ${f3(nearest[1])} mm and ${(100 * brushed[1]).toFixed(0)} percent, over ${cleaned} seeds`);
+    }
 }
 
 // ========================================================================================================================================================================

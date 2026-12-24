@@ -12,9 +12,19 @@
 //
 // HOW A SOFTWARE BROWSER IS LET IN: the switch's entry has no `soft` flag and must not get one, so one of this gate's servers answers /fly-real.html with a redirect that adds it. The entry under test is the real one.
 //
-// SABOTAGES, BY HAND: see the log below, written after each was run.
+// SABOTAGES, BY HAND, 2026-12-24. A harness in the scratchpad planted one fault at a time in a throw-away copy of the tree, ran this gate there whole (about 50 s; up to 106 s where a page never got there) and listed its reds by name; the
+// tree itself was never written. An unharmed copy is green. 25 faults, every one red by the row it was meant for on its first pass, none 0 red:
+//   the page        P1 the panel shows its controls: 2, FC1. P2 it asks something of another host: 8, FC1. P24 it complains in the console: 7, FC1. P22 the panel has the larger view's camera: the picture is of the pose
+//                   P25 its controls stay locked: 2. P11 one button gives another state: 2. P12 one view button another view. P13 the fly turns against the hand. P14 the keys go into the fly. P19 a click opens nothing. P18 the canvas keeps
+//                   its first size. P20 it does not say what is a rule and what is not measured. P21 drawing anyway does not draw: 1 each, by the row that says so
+//   the picture     P3 every part is drawn where the part after it belongs: the picture is of the pose. P4 the moving fly's first lamp 1.35 times as bright (1.113 times as bright, 12.8 apart), P5 the finished average with twice the sky (0.948
+//                   and 10.4): FC3. P6 a still fly is drawn for ever: FC4
+//   where it cannot P7 the panel stays empty, P8 the painted fly's larger page stands in: 2 each, FC2. P17 the switch without the model mounts the page that needs it: the last row
+//   the host        P9 its messages are not heard: 5, FC5. P10 the page listens to anybody: another origin's message. P23 a second picture is begun before the messages are read: the very next picture
+//   the replays     P15 the stop button does nothing, P16 play acts out the episode after the chosen one (2): the rows of section 4
+// The row "none is begun between the host's word and the new state" was added after the registered read of 440f8d835 and before this sweep; the gate's 37 other rows are the ones that were read.
 //
-// Run: node tools/ship/flyRealRun-selfcheck.mjs
+// Run: node tools/ship/flyRealRun-selfcheck.mjs      (about 51 s)
 "use strict";
 import fs from "node:fs";
 import http from "node:http";
@@ -228,12 +238,17 @@ else {
         await readyIn(p, rec, () => { const f = document.querySelector("#box iframe"); return !!(f && f.contentWindow && f.contentWindow.__flyRealReady === true); });
         // the host speaks to a fly that has stood for a second. This gate sits on the frame's own `state` and `lift` and writes down when they change, so nothing waits for a reader; the time counts from this gate's wish to
         // speak, so it holds the wait for a picture that keeps the page busy. `seen` is when the first picture of the new state was finished: in software that is a picture later, and it is told and not judged.
-        await p.evaluate(() => { const s = document.querySelector("#box iframe").contentWindow.__flyReal.stats, at = () => performance.timeOrigin + performance.now(), spy = window.__spy = { marks: [], high: 0 }; for (const [k, note] of [["state", (v, was) => { if (v !== was) spy.marks.push([at(), v]); }], ["lift", (v) => { spy.high = Math.max(spy.high, v); }], ["pictures", (v) => { const m = spy.marks[spy.marks.length - 1]; if (m && m.length === 2) m.push(v); else if (m && m.length === 3 && v > m[2]) m.push(at()); }]]) { let cur = s[k]; Object.defineProperty(s, k, { get: () => cur, set(v) { note(v, cur); cur = v; } }); } });
-        const send = async (name, detail, want, limit) => { const from = performance.timeOrigin + performance.now(); if (name) await p.evaluate(([n, d]) => window.dispatchEvent(new CustomEvent(n, { detail: d })), [name, detail]); return { from, ...(await arrival(want, from, limit)) }; };
-        const arrival = async (want, from, limit) => { const got = await until(p, ([w, t]) => window.__spy.marks.some((m) => m[1] === w && m[0] >= t && m.length > 3), [want, from - 2], limit); return p.evaluate(([w, t, g]) => { const m = window.__spy.marks.find((x) => x[1] === w && x[0] >= t); return { ms: m ? m[0] - t : Infinity, seen: g && m ? m[3] - t : Infinity }; }, [want, from - 2, got]); };
+        await p.evaluate(() => {
+            const s = document.querySelector("#box iframe").contentWindow.__flyReal.stats, at = () => performance.timeOrigin + performance.now(), spy = window.__spy = { marks: [], high: 0, said: 0 }, last = () => spy.marks[spy.marks.length - 1];
+            const on = { state: (v, was) => { if (v !== was) spy.marks.push({ at: at(), state: v, begun: s.pictures - spy.said, first: 0, seen: 0 }); }, lift: (v) => { spy.high = Math.max(spy.high, v); }, pictures: (v) => { const m = last(); if (m && !m.first) m.first = v; else if (m && !m.seen && v > m.first) m.seen = at(); } };
+            for (const k of Object.keys(on)) { let cur = s[k]; Object.defineProperty(s, k, { get: () => cur, set(v) { on[k](v, cur); cur = v; } }); }
+        });
+        const arrival = async (want, from, limit) => { await until(p, ([w, t]) => window.__spy.marks.some((m) => m.state === w && m.at >= t && m.seen), [want, from - 2], limit); return p.evaluate(([w, t]) => { const m = window.__spy.marks.find((x) => x.state === w && x.at >= t); return { ms: m ? m.at - t : Infinity, seen: m && m.seen ? m.seen - t : Infinity, begun: m ? m.begun : -1 }; }, [want, from - 2]); };
+        const send = async (name, detail, want, limit) => { const from = performance.timeOrigin + performance.now(); await p.evaluate(([n, d]) => { window.__spy.said = document.querySelector("#box iframe").contentWindow.__flyReal.stats.pictures; window.dispatchEvent(new CustomEvent(n, { detail: d })); }, [name, detail]); return { from, ...(await arrival(want, from, limit)) }; };
         await sleep(1000); const show = (x) => (Number.isFinite(x.ms) ? `${Math.round(x.ms)} ms, and its first picture finished after ${Number.isFinite(x.seen) ? Math.round(x.seen) + " ms" : "never"}` : "never"), up = await send("swek:move", { move: "error" }, "takeoff", 5000), down = await arrival("rest", up.from, 9000), high = await p.evaluate(() => window.__spy.high);
         ok("FC5: an error from the host gives a takeoff within 0.6 s", up.ms <= 600, show(up)); ok("FC5: it leaves the ground, and is at rest again when today's fly is: 2.8 s after the error, and one picture", high > 0.5 && down.ms >= 2700 && down.ms <= 3800, `${f2(high)} mm up; at rest after ${show(down)}`);
         await sleep(1000); const on = await send("swek:talking", { on: true }, "sing", 5000); await sleep(1000); const off = await send("swek:talking", { on: false }, "rest", 5000); ok("FC5: talking gives a song within 0.6 s", on.ms <= 600, show(on)); ok("FC5: and rest within 1 s of the last word", off.ms <= 1000, show(off));
+        ok("and the fly answers with its very next picture: none is begun between the host's word and the new state", [up, on, off].every((x) => x.begun === 0), [up, on, off].map((x) => x.begun).join(", "));
         const away = await p.evaluate(async () => { await window.__sw.set("svg"); return [window.__sw.current, document.querySelectorAll("#box iframe").length]; }); ok("switching away takes the frame down", away.join() === "svg,0", away.join(", ")); ok("no error in the host or the frame, nothing missing, nothing from outside", quiet(rec), told(rec)); await ctx.close();
         const { ctx: c2, page: p2 } = await open(bare.origin, "/__host.html", { w: 460, h: 260 }); await until(p2, () => window.__hostReady === true, null, 30000); const stand = await p2.evaluate(async () => { await window.__sw.set("flyreal"); const f = document.querySelector("#box iframe"); return { current: window.__sw.current, src: f && f.getAttribute("src") }; }); ok("without the packed model the switch mounts today's fly under the same choice", stand.current === "flyreal" && stand.src === "/fly-avatar.html?embed=1", JSON.stringify(stand)); await c2.close();
         REPORT.table("FC5: from the host's event to the frame's state, ms", ["event", "state", "ms", "first picture finished", "bound"], [["swek:move error", "takeoff", up, 600], ["swek:talking on", "sing", on, 600], ["swek:talking off", "rest", off, 1000]].map(([e, w, x, n]) => [e, w, Math.round(x.ms), Math.round(x.seen), n]));

@@ -623,6 +623,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/drawSurveyCmd.mjs",
         "tools/ship/spriteStackT-selfcheck.mjs",
         "tools/ship/spriteStackTRun-selfcheck.mjs",
+        // 2026-12-24 -- ONE ARRIVAL (recorded by me, not on Keith's direction): the real fly's materials, lamps and passes (fly-real.html draws through it).
+        "render/flyRealLook.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
@@ -1003,6 +1005,14 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/aiFeeling-selfcheck.mjs",
         // 2026-12-23: the gate of the avatars' mouths.
         "tools/ship/avatarVoice-selfcheck.mjs",
+    ]),
+    // 2026-12-24 -- vendor/flybody (TuragaLab/flybody's fruit fly, Apache-2.0) arrived as the "flyreal" avatar choice: the switch that looks for it, the tool that packs it, and two of its gates.
+    // The page's own loader (ui/flyRealStage.mjs) takes the folder as a parameter, which this scan does not count, and the skeleton and skin modules only name it in their comments.
+    "flybody": Object.freeze([
+        "tools/ship/flyReal-selfcheck.mjs",
+        "tools/ship/flyRealBake.mjs",
+        "tools/ship/flyRealRun-selfcheck.mjs",
+        "ui/avatarSwitch.js",
     ]),
     "openultron": Object.freeze([
         "openultron-orb.html",

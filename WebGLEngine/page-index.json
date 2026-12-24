@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 540,
+ "count": 541,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -1344,7 +1344,7 @@
    "f": "fly-brain.html",
    "t": "SweK &middot; Fly Brain",
    "d": "The leaky integrate-and-fire model of the whole adult fruit-fly brain (Shiu et al. 2024, as flysim runs it) stepping live on WebGPU, spike by spike. Run a random brain of the real size (138,639 neurons, 15 million connections), or load FlyWire's real graph from files on your own machine and drive the sugar-sensing neurons to watch MN9, the feeding motor neuron, answer. Nothing is uploaded; the connectome is never shipped with the engine.",
-   "g": "recentnew",
+   "g": "",
    "p": 0
   },
   {
@@ -1380,6 +1380,13 @@
    "t": "SweK The Collision Reflex",
    "d": "Watch two 6-DOF craft joust: the fruit fly's close-quarters pilot with a collision reflex over it, against the autopilot, from outside (drag to turn) and from the craft's own nose. Reflexes written by hand, or the craft trained in the collision reflex round, played from the round's own results. Nothing is trained on the page.",
    "g": "flybrain",
+   "p": 0
+  },
+  {
+   "f": "fly-real.html",
+   "t": "SweK &middot; Real Fly (the published fruit fly model, moving)",
+   "d": "A lifelike fruit fly: the published flybody model with skin, bristles and clear wings, that stands, cleans itself, walks, feeds, sings and flies. It is also a choice in the avatar corner, where it does what the host says.",
+   "g": "recentnew",
    "p": 0
   },
   {

@@ -975,3 +975,15 @@ export const COMMIT_BELT_DRIFT_20261223 = Object.freeze({
             why: "arrived as server.html's \"visi\" avatar choice (20db0480: the face's twenty-two core modules, types erased, with LICENSE and PROVENANCE)" }),
     }),
 });
+
+// 2026-12-24 -- one arrival on top of 2026-12-23's record: vendor/flybody, the published fruit fly model of TuragaLab/flybody (Apache-2.0), packed for the browser: the body of server.html's "flyreal" avatar choice and of fly-real.html.
+export const COMMIT_BELT_DRIFT_20261224 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261223,
+    at: "2026-12-24",
+    bodiesNow: 41,   // 40 -> 41, flybody
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261223.arrivedSince4475,
+        flybody: Object.freeze({ now: Object.freeze(["622f3873"]),
+            why: "arrived as the body of server.html's \"flyreal\" avatar choice (622f3873: the published model's skeleton and skin, packed into fly.json and fly.bin, with LICENSE and PROVENANCE)" }),
+    }),
+});

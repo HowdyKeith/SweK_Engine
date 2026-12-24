@@ -1,0 +1,140 @@
+{
+ "gate": "tools/ship/flyRealRun-selfcheck.mjs",
+ "at": "2026-12-24",
+ "tables": [
+  {
+   "title": "FC1: the panel",
+   "columns": [
+    "what",
+    "value"
+   ],
+   "rows": [
+    [
+     "requests",
+     20
+    ],
+    [
+     "requests outside",
+     0
+    ],
+    [
+     "covered percent, wings and all",
+     12.1
+    ],
+    [
+     "covered percent, solid body",
+     8.2
+    ],
+    [
+     "warm pixels percent",
+     8.4
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "FC4: a frozen fly for 2 s",
+   "columns": [
+    "what",
+    "before",
+    "in the 2 s"
+   ],
+   "rows": [
+    [
+     "drawing orders",
+     553,
+     0
+    ],
+    [
+     "pictures",
+     35,
+     0
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "FC3: the moving picture against the finished one",
+   "columns": [
+    "over",
+    "brightness ratio",
+    "mean difference of 255"
+   ],
+   "rows": [
+    [
+     "the whole fly",
+     0.995,
+     7.96
+    ],
+    [
+     "its solid body",
+     1.012,
+     7.61
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "FC2: today's fly stands in",
+   "columns": [
+    "why",
+    "seconds",
+    "painted percent"
+   ],
+   "rows": [
+    [
+     "software drawing, not asked for",
+     0.5,
+     17.7
+    ],
+    [
+     "no WebGL2 in the browser",
+     0.4,
+     17.7
+    ],
+    [
+     "the model does not load",
+     0.5,
+     17.7
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "FC5: from the host's event to the frame's state, ms",
+   "columns": [
+    "event",
+    "state",
+    "ms",
+    "first picture finished",
+    "bound"
+   ],
+   "rows": [
+    [
+     "swek:move error",
+     "takeoff",
+     317,
+     1086,
+     600
+    ],
+    [
+     "swek:talking on",
+     "sing",
+     146,
+     811,
+     600
+    ],
+    [
+     "swek:talking off",
+     "rest",
+     248,
+     870,
+     1000
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

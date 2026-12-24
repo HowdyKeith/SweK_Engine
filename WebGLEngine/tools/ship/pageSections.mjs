@@ -783,8 +783,11 @@ export const SECTIONS = [
       // Round RB (2026-12-23): rainbow.html, linked beside the sprite-stack pages. Recorded by me, not on Keith's direction; here for its week, then it waits in UNPLACED for the drawer Keith picks (beside sky.html fits).
       // 2026-12-23: vpinball.html and pinball-brain.html left -- their week ran out (both added 2026-12-15). vpinball.html stays in its drawer (Opt-in) and Keith filed pinball-brain.html under Game Theory.
       // 2026-12-23: avatar-duet.html and rig-avatar.html too, by the same default.
-      added: { "avatar-duet.html": "2026-12-23", "rig-avatar.html": "2026-12-23", "visi-avatar.html": "2026-12-23", "fly-brain.html": "2026-12-17", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23" },
-      pages: ["avatar-duet.html", "rig-avatar.html", "visi-avatar.html", "fly-brain.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html"] },
+      // 2026-12-24: fly-real.html, the published fruit fly model as an avatar choice and as a page with a larger view (docs/fly-real.md), linked beside the painted fly; first committed 2026-12-24.
+      // Recorded by me, not on Keith's direction, because registerResidue names a new page. Here for its week, then it waits in UNPLACED for the drawer Keith picks (beside fly-avatar.html fits).
+      // 2026-12-24: fly-brain.html left -- its week ran out today (first committed 2026-12-17 17:37 UTC), and with fly-real.html this drawer would have held sixteen of fifteen. It waits in UNPLACED.
+      added: { "avatar-duet.html": "2026-12-23", "rig-avatar.html": "2026-12-23", "visi-avatar.html": "2026-12-23", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23", "fly-real.html": "2026-12-24" },
+      pages: ["avatar-duet.html", "rig-avatar.html", "visi-avatar.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html", "fly-real.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
@@ -816,6 +819,7 @@ export const MAX_PER_PANEL = 15;
  * look identical, and the second one gets placed by a guess.
  */
 export const UNPLACED = new Map([
+    ["fly-brain.html", "its week in Recent New Pages ran out (first committed 2026-12-17 17:37 UTC, moved here 2026-12-24) with no drawer chosen; which drawer is Keith's call (the fly brain run live in the browser; Fruit Fly Brain holds eleven of fifteen and is the nearest fit)."],
     ["sprite-stack-adapters-standalone.html", "the one-file build of sprite-stack-adapters.html (tools/ship/standalonePage.mjs, Round P), linked on server.html at v4951. It cannot take the Recent New Pages lease: git log --follow pairs it with vendor/three-webgpu/three.core.js, whose text it carries, and dates its first commit 2026-09-02 (without --follow, 2026-12-20). Which drawer, if any, is Keith's call."],
     ["lights-three.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (clustered lights on three.js)."],
     ["sub-vs-ship3d.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (the sub against the ship in 3D)."],

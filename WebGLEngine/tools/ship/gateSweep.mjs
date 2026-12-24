@@ -17800,6 +17800,17 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the gates two branches brought without a closing (the avatars that answer the AI, their mouths and moves, and the fly day's song), each run once on the merged tree, exit 0 and no red row. Sabotaged by the chats that wrote them, not swept again here.",
     }),
+    since699: Object.freeze({
+        at: "the real fly (docs/fly-real.md), 2026-12-24", swept: 3, green: 3, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyReal-selfcheck.mjs",
+            "tools/ship/flyRealCost-selfcheck.mjs",
+            "tools/ship/flyRealRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the 3 gates of the real fly, the published fruit fly model as an avatar choice: the model, its skeleton and its poses in node; the page, its larger view and the switch in headless Chromium without a card; and what it costs on a card (scored on the rig, here only reference readings). Each run ALONE and serially on 2026-12-24 with node tools/ship/sweepRotation.mjs --gate <gate> --cap-s 600 --write (exit 0; 23486, 55355 and 60967 ms, none over its cap). Sabotage-swept by a harness that plants one fault at a time in a throw-away copy of the tree; the logs are in their headers. First passes: 41, 25 and 13 faults, 74 red by the row meant, 3 red by another row's name, 2 red by none (a head that bows away from the legs that clean it, and an import that was not first on its line); each of the five led to a mended or a new row, and the second passes are red by name. Recorded by me, not on Keith's direction.",
+    }),
     since691: Object.freeze({
         at: "the fly avatar's second paint probe, 2026-12-24", swept: 1, green: 1, red: 0,
         added: Object.freeze([

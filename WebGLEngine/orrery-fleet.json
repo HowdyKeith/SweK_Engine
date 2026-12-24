@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "2fb23318fdf677f7dd2d2626d6ec298a95172a58",
+ "head": "440f8d835d70f25cf823a5acaa24cf5b5d51c02f",
  "bodies": {
   "abyssal-garden": [
    {
@@ -257,8 +257,30 @@
    },
    {
     "path": "ui/avatarSwitch.js",
-    "bytes": 36991,
-    "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
+    "bytes": 38066,
+    "sha": "440f8d835d70f25cf823a5acaa24cf5b5d51c02f"
+   }
+  ],
+  "flybody": [
+   {
+    "path": "tools/ship/flyReal-selfcheck.mjs",
+    "bytes": 53726,
+    "sha": "440f8d835d70f25cf823a5acaa24cf5b5d51c02f"
+   },
+   {
+    "path": "tools/ship/flyRealBake.mjs",
+    "bytes": 22450,
+    "sha": "622f38731ba619731747390cad1a3a1a90054954"
+   },
+   {
+    "path": "tools/ship/flyRealRun-selfcheck.mjs",
+    "bytes": 43448,
+    "sha": "440f8d835d70f25cf823a5acaa24cf5b5d51c02f"
+   },
+   {
+    "path": "ui/avatarSwitch.js",
+    "bytes": 38066,
+    "sha": "440f8d835d70f25cf823a5acaa24cf5b5d51c02f"
    }
   ],
   "fonts": [
@@ -626,8 +648,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 966164,
-    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
+    "bytes": 966890,
+    "sha": "440f8d835d70f25cf823a5acaa24cf5b5d51c02f"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -1635,6 +1657,11 @@
     "sha": "15111f3e265150c626861f6fdbf8203531c2be82"
    },
    {
+    "path": "render/flyRealLook.mjs",
+    "bytes": 30616,
+    "sha": "440f8d835d70f25cf823a5acaa24cf5b5d51c02f"
+   },
+   {
     "path": "render/gardenDepth-selfcheck.mjs",
     "bytes": 16781,
     "sha": "34938409af07d25e3804a714a52c66f99fd4d1c0"
@@ -1766,8 +1793,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 966164,
-    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
+    "bytes": 966890,
+    "sha": "440f8d835d70f25cf823a5acaa24cf5b5d51c02f"
    },
    {
     "path": "shipavatar.html",

@@ -1,0 +1,102 @@
+{
+ "gate": "tools/ship/flyRealCost-selfcheck.mjs",
+ "at": "2026-12-24",
+ "tables": [
+  {
+   "title": "the panel, 420 x 230",
+   "columns": [
+    "what",
+    "value"
+   ],
+   "rows": [
+    [
+     "seconds watched",
+     25.2
+    ],
+    [
+     "moving pictures",
+     18
+    ],
+    [
+     "thread, percent (browser)",
+     98
+    ],
+    [
+     "thread, percent (gate)",
+     0.4
+    ],
+    [
+     "card, ms, median",
+     748.46
+    ],
+    [
+     "gaps within 20 ms, percent",
+     0
+    ],
+    [
+     "first picture, s",
+     4.17
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "the larger view, 480 x 270",
+   "columns": [
+    "state",
+    "moving pictures",
+    "card, ms, median"
+   ],
+   "rows": [
+    [
+     "rest",
+     1,
+     961.03
+    ],
+    [
+     "groom",
+     1,
+     997
+    ],
+    [
+     "walk",
+     1,
+     1426.84
+    ],
+    [
+     "feed",
+     1,
+     911.95
+    ],
+    [
+     "freeze",
+     1,
+     995.55
+    ],
+    [
+     "sing",
+     1,
+     1427.18
+    ],
+    [
+     "takeoff",
+     1,
+     3495.87
+    ],
+    [
+     "flight",
+     1,
+     2929.03
+    ],
+    [
+     "caught",
+     1,
+     928.26
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}
