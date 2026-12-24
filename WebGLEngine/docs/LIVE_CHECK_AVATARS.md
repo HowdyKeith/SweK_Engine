@@ -74,6 +74,7 @@ It is in order of what matters most. Stop wherever you like.
 - [ ] Go through each of the three doors and come back. Press **What is this?** and ask a question about the page.
 - [ ] Press **Show me round** and listen to the whole tour.
 - [ ] Press **Invite friends** and open the link on a phone or second computer. You see each other move, and what you type appears.
+- [ ] In the same panel, copy the link for a fly and open it on another computer. The fly walks about in your town. Run at it: it jumps. Hold **C** and creep up: it lets you. Leave that page in the background for ten minutes: the fly is still there.
 
 ## 11. Hardware session, `/hardware-session.html`, about 10 minutes
 - [ ] Press start and answer at each of the ten stops. Save the results at the end and send them.

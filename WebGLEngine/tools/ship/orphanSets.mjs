@@ -123,9 +123,9 @@ export const RECORDED = Object.freeze({
     // graveyard-selfcheck: gate-only modules that are not analysis records, have no tools.html door, are not
     // an MCP server and carry no unwiredRegister entry. "These export functions and NOTHING calls them."
     orphanUtils: Object.freeze([
+        "ai-bridge/catalogSnapshot.mjs",
         // 2026-12-24 -- a command typed at a prompt (it runs the gates a change can affect); what it exports is there for its own gate, tools/ship/changed-selfcheck.mjs. By name, by me.
         "tools/ship/changed.mjs",
-        "ai-bridge/catalogSnapshot.mjs",
         "ai-bridge/scrapeRouter.mjs",
         "anim/reachIK.mjs",
         "brain/agent/dispatch.js",

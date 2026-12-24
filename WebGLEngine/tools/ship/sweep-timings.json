@@ -3292,6 +3292,7 @@
   "tools/ship/changed-selfcheck.mjs": 9233,
   "tools/ship/hardwareSession-selfcheck.mjs": 3679,
   "tools/ship/bridgeRoutes-selfcheck.mjs": 161,
+  "tools/ship/townBrain-selfcheck.mjs": 17153,
   "tools/ship/tunnelLogin-selfcheck.mjs": 4643
  },
  "codes": {
@@ -6466,6 +6467,7 @@
   "tools/ship/changed-selfcheck.mjs": 0,
   "tools/ship/hardwareSession-selfcheck.mjs": 0,
   "tools/ship/bridgeRoutes-selfcheck.mjs": 0,
+  "tools/ship/townBrain-selfcheck.mjs": 0,
   "tools/ship/tunnelLogin-selfcheck.mjs": 0
  },
  "at": {
@@ -9640,6 +9642,7 @@
   "tools/ship/changed-selfcheck.mjs": "2026-12-24T14:54:00.157Z",
   "tools/ship/hardwareSession-selfcheck.mjs": "2026-12-24T14:54:04.222Z",
   "tools/ship/bridgeRoutes-selfcheck.mjs": "2026-12-24T14:54:04.776Z",
+  "tools/ship/townBrain-selfcheck.mjs": "2026-12-24T15:59:22.000Z",
   "tools/ship/tunnelLogin-selfcheck.mjs": "2026-12-24T15:13:24.962Z"
  },
  "capAt": {
@@ -12732,6 +12735,7 @@
   "tools/ship/changed-selfcheck.mjs": 60000,
   "tools/ship/hardwareSession-selfcheck.mjs": 60000,
   "tools/ship/bridgeRoutes-selfcheck.mjs": 60000,
+  "tools/ship/townBrain-selfcheck.mjs": 60000,
   "tools/ship/tunnelLogin-selfcheck.mjs": 60000
  },
  "finished": {
@@ -15901,6 +15905,7 @@
   "tools/ship/changed-selfcheck.mjs": true,
   "tools/ship/hardwareSession-selfcheck.mjs": true,
   "tools/ship/bridgeRoutes-selfcheck.mjs": true,
+  "tools/ship/townBrain-selfcheck.mjs": true,
   "tools/ship/tunnelLogin-selfcheck.mjs": true
  },
  "crossings": {
@@ -19434,6 +19439,7 @@
   "tools/ship/changed-selfcheck.mjs": 9233,
   "tools/ship/hardwareSession-selfcheck.mjs": 3679,
   "tools/ship/bridgeRoutes-selfcheck.mjs": 161,
+  "tools/ship/townBrain-selfcheck.mjs": 17153,
   "tools/ship/tunnelLogin-selfcheck.mjs": 4643
  },
  "serialAt": {
@@ -22504,6 +22510,7 @@
   "tools/ship/changed-selfcheck.mjs": "2026-12-24T14:54:00.157Z",
   "tools/ship/hardwareSession-selfcheck.mjs": "2026-12-24T14:54:04.222Z",
   "tools/ship/bridgeRoutes-selfcheck.mjs": "2026-12-24T14:54:04.776Z",
+  "tools/ship/townBrain-selfcheck.mjs": "2026-12-24T15:59:22.000Z",
   "tools/ship/tunnelLogin-selfcheck.mjs": "2026-12-24T15:13:24.962Z"
  },
  "serialRing": {
@@ -37051,6 +37058,10 @@
   "tools/ship/bridgeRoutes-selfcheck.mjs": [
    161
   ],
+  "tools/ship/townBrain-selfcheck.mjs": [
+   16498,
+   17153
+  ],
   "tools/ship/tunnelLogin-selfcheck.mjs": [
    4643
   ]
@@ -40123,6 +40134,7 @@
   "tools/ship/changed-selfcheck.mjs": false,
   "tools/ship/hardwareSession-selfcheck.mjs": false,
   "tools/ship/bridgeRoutes-selfcheck.mjs": false,
+  "tools/ship/townBrain-selfcheck.mjs": false,
   "tools/ship/tunnelLogin-selfcheck.mjs": false
  },
  "kinds": {
@@ -43297,6 +43309,7 @@
   "tools/ship/changed-selfcheck.mjs": "alone",
   "tools/ship/hardwareSession-selfcheck.mjs": "alone",
   "tools/ship/bridgeRoutes-selfcheck.mjs": "alone",
+  "tools/ship/townBrain-selfcheck.mjs": "alone",
   "tools/ship/tunnelLogin-selfcheck.mjs": "alone"
  },
  "boxScale": {

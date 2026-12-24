@@ -134,7 +134,7 @@ const page = fs.readFileSync(path.join(ROOT, "page-index.html"), "utf8");
     // provenance, the same thing this tree refuses to do with a typed reference value or a guessed config.
     // 2026-12-24 -- *** THE LAST 270 WERE WRITTEN, ON KEITH'S WORD ("Let's do all 10", the second being "every page findable") AND ONE AT A TIME, so none is missing and this row can no longer
     // ask for a missing one. *** What it holds is the rule itself: a description in the index is the page's own, or one typed by hand in pageShelves.mjs, and anything else is a guess.
-    const missing = shipped.pages.filter((p) => !p.d).length, guessed = shipped.pages.filter((p) => p.d && p.d !== (descOf(path.join(ENG_ROOT_, p.f), p.f) || TYPED_DESC.get(p.f))).map((p) => p.f);
+    const missing = shipped.pages.filter((p) => !p.d).length, guessed = shipped.pages.filter((p) => p.d && p.d !== (descOf(path.join(ROOT, p.f), p.f) || TYPED_DESC.get(p.f))).map((p) => p.f);
     ok("!! the missing pages are REPORTED, never silently filled with a guess", guessed.length === 0,
         (guessed.length ? "GUESSED: " + guessed.slice(0, 5).join(", ") + ". " : "") + missing + " of " + shipped.count + " pages have no description and are left \"\" -- filling any one of " +
         "them is Keith's per-page judgement, not a script's; v3202 is this tree's own memory of what a scripted " +
