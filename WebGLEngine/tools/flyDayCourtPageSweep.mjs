@@ -14,7 +14,8 @@
 // from the ear's own drives in place of the ear's bytes (equal whenever the ear's samples are its drives' samples, which SOUND checks from the page's file); Object.is for !== and !(d <= tol) for
 // d > tol in compareWays (they differ only on -0 and NaN, which JSON carries as 0 and null); a whole-number field moved between "exactly" and "within 1e-9" (two integers within 1e-9 are equal);
 // FILES's "courtships, not 10" by < for !== (a longer list misses on its eleventh courtship's k); and the kit's files' sha256s from the list asked for in place of the bytes' own (equal once the
-// bytes' sha256 is checked against it).
+// bytes' sha256 is checked against it). And, found green in the first sweep (its M33): the try-outs' "every tick" by the registered rule alone, "tryout ? true :" dropped from courtshipsOf. The
+// try-outs are courtships 0 and 1, which the registered rule keeps in full too, so no run can tell the two apart. M33 is now "tryout ? false :" (the try-outs not kept in full) instead.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -58,7 +59,7 @@ export const MUTANTS = [
     [CPM, 'export const PATH_FIELDS = Object.freeze([...C.TRACE_FIELDS, "ph", "v"]);', 'export const PATH_FIELDS = Object.freeze([...C.TRACE_FIELDS, "ph"]);'],
     // the courtships (pure only: a try-out routed to the registered courtships is seen here, where nothing is run on them)
     [CPM, 'const lives = tryout ? C.DAY_CHASE.tryout : C.DAY_CHASE.lives,', 'const lives = C.DAY_CHASE.lives,'],
-    [CPM, 'full: tryout ? true : COURT_PAGE.full.includes(k) }));', 'full: COURT_PAGE.full.includes(k) }));'],
+    [CPM, 'full: tryout ? true : COURT_PAGE.full.includes(k) }));', 'full: tryout ? false : COURT_PAGE.full.includes(k) }));'],
     [CPM, 'lifSeed: K.courtSeedOf(lives[k]),', 'lifSeed: K.courtSeedOf(lives[k]) + 1,'],
     // the kit
     [CPM, 'if (!r.ok) throw new Error(`flyDayCourtPage.courtKitOf:', 'if (false) throw new Error(`flyDayCourtPage.courtKitOf:'],
