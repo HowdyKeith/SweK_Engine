@@ -137,3 +137,13 @@ These numbers were seen before registering, and the setups below were chosen fro
 - Changing the page is Keith's call.
 
 **The expectations were right on all five** (94, 95, 97, 93, 95).
+
+## KEITH'S CALL 2026-12-24: "Put middle on the page"
+
+**`space-battleship.html` offers `middle` gunners,** between `regular` and `green`, and picking the shipped pilot for the fighters sets them. They are `brain/battleshipFight.mjs`'s `GUNNERS.middle`; its other settings are as they were.
+- **Leaving that pilot puts back the gunners that were there.** Ones picked by hand while it flies stay.
+- **Only where the round flew it:** nothing is set while a trained or an imported hand works any of the guns, or under the navigation layer, which sets the pilot aside. The two networks on hand weights are the rule written out, and count as the rule.
+- **A link that names the shipped pilot and no gunners** (`?f=shipped`) opens on `middle` too. One that names gunners gets them.
+- **The page opens as it did,** on the autopilot and `regular` gunners, which the ship nearly always wins. Opening on this pair was offered beside it and not asked for.
+- **Both boxes say it:** that the shipped pilot is the one that can destroy the ship, and that the other pilots cannot whatever the gunners' skill.
+- **The ship-against-ship page** (`space-duel.html`) lists the same module's settings and keeps its four: this one was found against fighters.
