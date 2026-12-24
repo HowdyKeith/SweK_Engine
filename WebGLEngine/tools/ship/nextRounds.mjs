@@ -4543,6 +4543,13 @@ export const NEXT_ROUNDS = [
         why: "If carrying on rescues as well, a stuck wide-field training needs no restart; if starting again rescues more, the second draw is what helps, not the budget.",
     },
     {
+        id: "fly-escape-copy",
+        blocker: "TAKEN 2026-12-24 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_ESCAPE_COPY_WIP.md (escape round 37: round 36's 64 flies shown the published model's jump, as they are and with the model's own delay of two ticks, and trained on with that delay; each draw on 8,000 lives of its own; round 36's four questions asked again on them).",
+        what: "The last of the published Giant Fiber model's lead is when it jumps: at 1.42 cells, the trained flies at 2.1 to 3.2. Can the circuit make that jump when it is shown it?",
+        how: "Register first. The two numbers the circuit is told stop changing about 2.1 cells out and it keeps nothing between ticks, so show it the jump twice: as it is, and with the model's delay. The scoring lives never choose.",
+        why: "Round 36's training wandered and did not climb. This says whether the circuit cannot make the jump, is not told enough to, or is not taken there by the training.",
+    },
+    {
         id: "fly-escape-on",
         blocker: "DONE -- read 2026-12-24 (brain/FLY_ESCAPE_ON_WIP.md section 7, results df28ab321): TRAINED ON AS LONG AGAIN, THE GOOD FLIES ESCAPE BETTER THAN BEFORE (31 above, 7 below, 26 equal; 12.4% of the gap to the model); TRAINED ON IN FINER STEPS, THE GOOD FLIES ESCAPE BETTER THAN BEFORE (51 above, 8 below, 5 equal; 33.2%); TRAINED ON AS LONG AGAIN, THE GOOD FLIES ESCAPE WORSE THAN THE PUBLISHED GIANT FIBER MODEL and TRAINED ON IN FINER STEPS, THE GOOD FLIES ESCAPE WORSE THAN THE PUBLISHED GIANT FIBER MODEL (64 of 64 below, both). Seen after: neither walk climbs, and the score is the jump's distance -- was TAKEN 2026-12-24 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice -- REGISTERED as brain/FLY_ESCAPE_ON_WIP.md (escape round 36: round 35's kept flies on 64 draws trained on for 150 iterations at the same step and at half of it, scored on 4,000 fresh lives against themselves before and against the published model). Runs after the where-to-correct compass round.",
         what: "The start-again rule's flies end within 0.002 of the published Giant Fiber model, and on 2,000 other lives none of 128 reaches it: they jump at a strike 2.5 to 3.2 cells off, the model at 1.41. Does training them on close it, at the same step or at a finer one?",
