@@ -32,7 +32,7 @@ console.log("\n2. two pages that share only the bridge");
 let pw = {}; try { pw = resolvePlaywright(require); } catch (e) {} const chromium = pw.chromium, why = browserSkipReason(chromium, pw.from, HEADLESS_SHELL);
 if (why) console.log(`  ----  the browser rows were not run: ${why}`);
 else {
-    const TYPE = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".wasm": "application/wasm" }, srv = http.createServer((req, res) => {
+    const TYPE = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json" }, srv = http.createServer((req, res) => {
         const sendJson = (o, c = 200) => { res.writeHead(c, { "Content-Type": "application/json" }); res.end(J(o)); }, readJson = (f) => { let b = ""; req.on("data", (d) => { b += d; }); req.on("end", () => f(JSON.parse(b || "{}"))); };
         if (town(req, res, { sendJson, readJson, _isTrustedReq: () => true, links: () => ({ near: `http://127.0.0.1:${srv.address().port}`, far: null }) })) return; const p = path.join(ENG, decodeURIComponent(req.url.split("?")[0])); if (!p.startsWith(ENG) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { "Content-Type": TYPE[path.extname(p)] || "application/octet-stream" }); fs.createReadStream(p).pipe(res);
     }); await new Promise((r) => srv.listen(0, "127.0.0.1", r)); const base = `http://127.0.0.1:${srv.address().port}`, b = await chromium.launch({ executablePath: HEADLESS_SHELL, args: [...webglLaunchArgs().args] }), room = newRoom(), errs = [];
