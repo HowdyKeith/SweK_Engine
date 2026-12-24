@@ -59,7 +59,7 @@ export function presetButtons(PRESETS, scenes) {
 
 /** The device or peer that runs a scene's work: the hub's node process, plus the routed peers for the race. */
 export function whereItRuns(sceneId, routed) {
-    const hub = "this hub's node process (the bridge runs the proposer in-process)";
+    const hub = "this hub's node process (the bridge runs the proposer, in a thread of its own)";
     if (sceneId !== "race") return { device: hub, peers: [], line: hub };
     const peers = ((routed && routed.summary && routed.summary.peers) || []).filter((p) => p.kinds && (p.kinds.race || p.kinds.train));
     if (!peers.length) return { device: hub, peers: [], line: hub + "; no training or race ticks routed yet (POST /ai/brain/route fills the ledger)" };
@@ -131,6 +131,6 @@ export function liveStrip(runJson, row = null) {
 export function reportLines() {
     return [
         "labHome: the front door's buttons, sources lines, door sentence and live strip are DERIVED from physics/labPresets.js, labScenes.joinRegistered, proposers.listProposers, instruments.mjs and the v4584 routing ledger",
-        "the proposer runs in the bridge's node process; the race is the one scene whose work is routed to named peers, and they are named only from the ledger",
+        "the proposer runs in the bridge's node process, in a thread of its own (ai-bridge/labRun.js); the race is the one scene whose work is routed to named peers, and they are named only from the ledger",
     ];
 }

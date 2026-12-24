@@ -76,6 +76,12 @@ It is in order of what matters most. Stop wherever you like.
 - [ ] Press **Invite friends** and open the link on a phone or second computer. You see each other move, and what you type appears.
 - [ ] In the same panel, copy the link for a guest with a brain, open it on another computer and press **A fly**. The fly walks about in your town. Run at it: it jumps. Hold **C** and creep up: it lets you. Leave that page in the background for ten minutes: the fly is still there.
 - [ ] On the other computer press **A car**. A car drives round the ring road, on the right, and stays on it for ten minutes. Step into the road: it stops, beeps after a few seconds, and then goes round you. Its brake lights come on. Stand near a corner instead: it cannot pass, waits, and goes home after three quarters of a minute.
+- [ ] Walk to the physics lab's yard, in the block to the north-west. An experiment is running there, larger than you. Turn a knob on the desk with the mouse, press **Next**, and go through a few. Each moves smoothly.
+- [ ] Put the **Balloon** up and walk into it. It swings on its string. Do the same with the **Flag** and the **Pile**. A solar system or a hologram takes no notice of you.
+- [ ] Press the red button at the pile. The board on the left says what the lab's AI tried, and what it refused and why. Then try it on the **Cloth**, which takes minutes: friends and the fly keep moving meanwhile.
+- [ ] Open the **Physics Lab** page, choose an experiment, change it, and press **Open in Avatar Town**. It is in the yard as you left it.
+- [ ] With a friend in the town, both stand at the yard. You see the same thing at the same moment, near enough, and either can turn the knobs. Close the page of the one who started it: it goes on for the other.
+- [ ] On the computer with the fly, press **Send it to the physics lab**. It flies there and lands by the yard. Set the balloon small, then drag its knob to full at once: the fly jumps. Do it slowly over three seconds: it stays.
 
 ## 11. Hardware session, `/hardware-session.html`, about 10 minutes
 - [ ] Press start and answer at each of the ten stops. Save the results at the end and send them.

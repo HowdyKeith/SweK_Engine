@@ -13086,8 +13086,10 @@ ${text.replace(/'/g, "''")}
     // N -> N^2 -> ... and exhausting the ephemeral port pool (which starved even the local browser and gave
     // ERR_CONNECTION_REFUSED). A plain (non-probe) hit still enriches with the live-peer list, now 30s-cached.
     if (req.method === "GET" && req.url.split("?")[0] === "/fabric/whoami") {
-        if (/[?&]probe=1(&|$)/.test(req.url)) { try { sendJson(Object.assign({ ok: true }, fabric.identity())); } catch (e) { sendJson({ ok: false, error: String(e && e.message || e) }); } return; }
-        (async () => { try { const live = await fabric.livePeers(); sendJson(Object.assign({ ok: true }, fabric.identity(), { peers: live })); } catch (e) { sendJson({ ok: false, error: String(e && e.message || e) }); } })(); return;
+        // 2026-12-24 -- `doing`, the block /fingerprint publishes, comes with it: a fingerprint costs this box half a
+        // second of its one thread to compute, and what a box is running is asked for every few seconds.
+        const probe = /[?&]probe=1(&|$)/.test(req.url);
+        (async () => { try { const { activityOf } = await import("../tools/roundhouse/activity.mjs"), me = Object.assign({ ok: true }, fabric.identity(), { doing: activityOf(globalThis.__swekActiveRun || require("./labRun.js").doing()) }); sendJson(probe ? me : Object.assign(me, { peers: await fabric.livePeers() })); } catch (e) { sendJson({ ok: false, error: String(e && e.message || e) }); } })(); return;
     }
     if (req.url === "/fabric/compute" && req.method === "POST") { readJson(d => { try { d = d || {}; sendJson({ ok: true, hash: fabric.compute(d.input), by: fabric.identity().name }); } catch (e) { sendJson({ ok: false, error: String(e && e.message || e) }); } }); return; }
     if (req.url === "/fabric/peer-run" && req.method === "POST") { readJson(d => { (async () => { try { d = d || {}; sendJson(await fabric.runOnPeer(d.peer, d.input)); } catch (e) { sendJson({ ok: false, error: String((e && e.message) || e) }); } })(); }); return; }
@@ -17106,11 +17108,12 @@ ${text.replace(/'/g, "''")}
                 // not be offered a transcript link. Both are DECLARED here rather than guessed from the name.
                 unit: "phase", transcript: false };
             try {
-                const m = await import("../tools/roundhouse/curriculum.mjs");
-                const r = await m.propose({ slow, onPhase: (p) => {
+                // 2026-12-24 -- in a thread of its own: the slow census takes minutes, and until it was moved this box
+                // answered nobody while it ran, so the phase count below could not be read by the fleet it is for.
+                const r = await require("./labRun.js").curriculum(slow, (p) => {
                     const run = globalThis.__swekActiveRun;
                     if (run) { run.round = p.done; run.maxRounds = p.total; }
-                } });
+                });
                 sendJson({ ok: true, ms: Date.now() - started, ...r });
             } catch (e) { sendJson({ ok: false, error: String((e && e.message) || e) }, 500); }
             // CLEARED IN A finally SO A THROWN RUN DOES NOT LEAVE THE FLEET SHOWING A PHANTOM FOREVER. Without

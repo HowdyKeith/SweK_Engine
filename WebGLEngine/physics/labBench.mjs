@@ -57,8 +57,9 @@ import { makeNedoResident } from "./learned/nedoResident.mjs";
 // 2026-12-22: the stem names the weight set (physics/learned/nedoLabScene.WEIGHT_SETS): the released weights or Greener's (H114).
 async function nedoFiles(stem) {
   const base = new URL("./learned/nedo/" + stem, import.meta.url).href;
-  const manifest = await (await fetch(base + ".manifest.json")).json();
-  const bytes = new Uint8Array(await (await fetch(base + ".f32.bin")).arrayBuffer());
+  const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u.split("/").pop() + " answered " + r.status); return r; };   // 2026-12-24 -- a page that says "not found" is not a set of weights
+  const manifest = await (await get(base + ".manifest.json")).json();
+  const bytes = new Uint8Array(await (await get(base + ".f32.bin")).arrayBuffer());
   return { manifest, bytes, weights: nedoLoadWeights(manifest, bytes) };
 }
 const nedoWeights = async (stem) => (await nedoFiles(stem)).weights;
@@ -329,7 +330,7 @@ export const SCENES = {
     pointR: 5,
     build() {
       const s = { sys: makeFigureEight(), trails: [[], [], []], K: 220, cols: ["#ff5a5a", "#5affa0", "#5a9cff"] };
-      const maxPts = 3 + 3 * s.K;
+      const maxPts = 3 + 3 * 400;   // the Trail slider's longest: room for 220 only left a longer trail's points off the end of the array, not finite (2026-12-24)
       s.state = { pos: new Float64Array(3 * maxPts), vel: new Float64Array(3 * maxPts), invMass: new Float64Array(maxPts).fill(1) };
       s.n = 3; s.edges = []; s.colors = [...s.cols];
       return s;

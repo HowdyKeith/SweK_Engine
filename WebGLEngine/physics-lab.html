@@ -74,6 +74,7 @@
       <h3>View</h3>
       <div class="btns"><button class="lcars" id="playBtn">Pause</button><button id="resetBtn">Reset</button><button id="spinBtn" class="on">Spin: on</button><button id="skinBtn">Skin: off</button></div>
       <div class="btns" style="margin-top:8px"><button id="linkBtn" style="width:100%">&#128279; Copy scene link</button></div>
+      <div class="btns" style="margin-top:8px"><button id="townBtn" style="width:100%" title="The same experiment as large as life, in the lab's yard in Avatar Town: walk round it, push it, and show it to friends">&#127969; Open in Avatar Town</button></div>
       <label class="row">Yaw <input type="range" id="yaw" min="0" max="360" value="35" /><span class="val" id="yawv">35</span></label>
       <label class="row">Pitch <input type="range" id="pitch" min="-60" max="60" value="18" /><span class="val" id="pitchv">18</span></label>
     </div>
@@ -358,6 +359,10 @@ document.getElementById("linkBtn").onclick = () => {
 };
 
 refreshPresets();
+// 2026-12-24 -- THE LAB'S YARD IN AVATAR TOWN (ui/townLab.mjs) runs what this page last showed, and follows it while both are open in this browser: what is turned here moves there.
+const forTown = () => encodeScene({ scene: sel.value, params: { ...params } }); let toldTown = "";
+setInterval(() => { const c = forTown(); if (c === toldTown) return; toldTown = c; try { localStorage.setItem("swek.lab.last", c); } catch (e) {} }, 400);
+document.getElementById("townBtn").onclick = () => { try { localStorage.setItem("swek.lab.last", forTown()); if (top !== window && top.town && top.town.comeBack) return top.town.comeBack(); } catch (e) {} top.location.href = "/avatar-town.html?lab=" + encodeURIComponent(forTown()); };   // opened over the town: the town is already there behind it
 if (!restoreFromHash()) selectScene(Object.keys(SCENES)[0]);
 loop();
 </script>

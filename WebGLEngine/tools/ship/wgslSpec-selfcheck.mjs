@@ -173,7 +173,10 @@ const WGSL_FILES = [...walk(ENG)].filter((f) => f.endsWith(".wgsl") && !path.rel
         // v4950 -- the fly-brain line (merged): the live page and the H141, H142 and H143 commands and takeLifScale ask for the adapter's own maxStorageBufferBindingSize and
         // maxBufferSize, to hold the whole-brain network in storage buffers; storage only, no workgroup limit. Read off each file's requiredLimits; found UNNAMED by this row
         // at the v4950 verdict (UNNAMED: fly-brain.html, tools/ship/headToHead141Cmd.mjs, tools/ship/headToHead142Cmd.mjs, tools/ship/headToHead143Cmd.mjs, tools/ship/takeLifScale.mjs), named and re-run green.
-        "fly-brain.html", "tools/ship/headToHead141Cmd.mjs", "tools/ship/headToHead142Cmd.mjs", "tools/ship/headToHead143Cmd.mjs", "tools/ship/takeLifScale.mjs"]   /* v4880: fluid-webgpu-3d.html asks for 12 storage buffers per stage (its kernels bind up to 12; the default is 8) */;
+        "fly-brain.html", "tools/ship/headToHead141Cmd.mjs", "tools/ship/headToHead142Cmd.mjs", "tools/ship/headToHead143Cmd.mjs", "tools/ship/takeLifScale.mjs",
+        // 2026-12-24 -- the lab page's experiments moved to a file of their own (the town's lab yard runs them too), and the resident NeDO step's 8 storage buffers per stage went with them.
+        // UNNAMED by this row after the move, named and re-run green.
+        "physics/labBench.mjs"]   /* v4880: fluid-webgpu-3d.html asks for 12 storage buffers per stage (its kernels bind up to 12; the default is 8) */;
     const WORKGROUP_LIMIT = /maxComputeInvocationsPerWorkgroup|maxComputeWorkgroupSize[XYZ]|maxComputeWorkgroupStorageSize|maxComputeWorkgroupsPerDimension/;
     let workgroupRaises = 0; const storageSites = [];
     for (const f of walk(ENG)) {

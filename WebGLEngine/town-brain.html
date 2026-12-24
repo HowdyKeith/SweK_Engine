@@ -18,27 +18,28 @@
 <p>Its brain runs on this computer. The guest itself is in somebody's <a href="/avatar-town.html">Avatar Town</a>.</p>
 <form id="join" hidden><input id="link" placeholder="Paste the link from Invite friends in the town" aria-label="The town's link" autocomplete="off"><button>Use this town</button></form>
 <div class="row" id="who" role="group" aria-label="Who to send"></div>
-<div class="row" id="its" hidden><label>its name <input id="name" maxlength="24" size="12"></label><button id="stop" type="button">Take it home</button></div>
+<div class="row" id="its" hidden><label>its name <input id="name" maxlength="24" size="12"></label><button id="lab" type="button" hidden>Send it to the physics lab</button><button id="stop" type="button">Take it home</button></div>
 <div id="now" role="status"></div>
-<div id="two" hidden><figure><canvas id="map" role="img" aria-label="The town from above, with this guest and everybody it can see"></canvas><figcaption>The town from above. This guest is gold, everybody else is blue.</figcaption></figure>
+<div id="two" hidden><figure><canvas id="map" role="img" aria-label="The town from above, with this guest and everybody it can see"></canvas><figcaption>The town from above. This guest is gold, everybody else is blue, and what moves in the physics lab's yard is ringed in red.</figcaption></figure>
 <figure><canvas id="mind" role="img"></canvas><figcaption id="caption"></figcaption></figure></div>
 <p id="truth"></p>
 </main>
 <script type="module">
 // town-brain.html -- 2026-12-24. ui/townBrains.mjs has the brains; this gives one of them a town (ui/townFriends.mjs) and shows it thinking. Gates: tools/ship/townBrain-selfcheck.mjs and townCar-selfcheck.mjs.
-import { BRAINS, whoIn } from "/ui/townBrains.mjs"; import { MAP, TILE } from "/world/avatarTown.mjs"; import { sizeOf } from "/world/townGuests.mjs"; import { joinTown, roomIn, EVERY } from "/ui/townFriends.mjs";
+import { BRAINS, whoIn } from "/ui/townBrains.mjs"; import { MAP, TILE } from "/world/avatarTown.mjs"; import { sizeOf } from "/world/townGuests.mjs"; import { joinTown, roomIn, EVERY } from "/ui/townFriends.mjs"; import { createLabEyes } from "/ui/townLab.mjs"; import { seenFrom } from "/world/labYard.mjs";
 const $ = (i) => document.getElementById(i), data = document.body.dataset; let town = null, guest = null, who = "", room = roomIn(location.search), last = 0, sent = 0, lost = "", turn = 0, note = "";
 const others = () => [...town.folk.values()].map((p) => { const s = sizeOf(p); return { n: p.n, ...town.at(p), half: s.half, wide: s.wide }; });
+let eyes = createLabEyes(); const things = () => seenFrom(eyes.at(performance.now()), eyes.run);   // 2026-12-24 -- what is moving in the physics lab's yard (ui/townLab.mjs)
 /** Sends one of them to the town. Another may be there already: it comes home first. */
 async function send(kind) {
     if (guest) home(); const mine = ++turn, B = BRAINS[kind]; who = kind; for (const b of $("who").children) b.setAttribute("aria-pressed", String(b.dataset.who === kind)); if (!room) return tell(); note = `Waking the ${kind}\u2019s brain\u2026`; tell(); let g = null; try { g = await B.make(Math.random); } catch (e) { if (mine === turn) { note = `The ${kind}\u2019s brain did not start: ${(e && e.message) || e}`; tell(); } return; } if (mine !== turn) return;
-    guest = g; note = lost = ""; last = performance.now(); $("name").value = B.name; $("caption").textContent = B.caption; $("mind").setAttribute("aria-label", B.alt); $("truth").textContent = B.truth; $("two").hidden = $("its").hidden = false; $("join").hidden = true; guest.live([], 0.05); town = joinTown({ room, every: 2e9, where: () => guest.tells($("name").value.trim() || B.name), on: { trouble: (why) => { lost = why; } } }); data.room = room; data.who = kind; tell();
+    guest = g; note = lost = ""; last = performance.now(); $("name").value = B.name; $("caption").textContent = B.caption; $("mind").setAttribute("aria-label", B.alt); $("truth").textContent = B.truth; $("two").hidden = $("its").hidden = false; $("join").hidden = true; guest.live([], 0.05); eyes = createLabEyes(); town = joinTown({ room, every: 2e9, lab: { out: () => eyes.out(), in: (l) => eyes.in(l, performance.now()) }, where: () => guest.tells($("name").value.trim() || B.name), on: { trouble: (why) => { lost = why; } } }); data.room = room; data.who = kind; tell();
 }
 function home() { turn++; if (!town) return; town.leave(); town = guest = null; note = `The ${who} is home. The town goes on without it.`; data.room = data.state = data.who = ""; $("its").hidden = true; for (const b of $("who").children) b.setAttribute("aria-pressed", "false"); who = ""; tell(); }
 const tell = () => { const n = town ? town.folk.size : 0, t = note || (!room ? "First, whose town? Paste its link." : !guest ? "Who shall go to the town?" : lost ? "The town does not answer: " + lost : (n ? "" : "Nobody else is there yet. ") + guest.words()); if ($("now").textContent !== t) $("now").textContent = t; data.seen = n; $("join").hidden = !!room; };
 /** The clock is a worker's, because a browser all but stops the timers of a page nobody is looking at, and the guest would leave the town. */
 const clock = new Worker(URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 33)"], { type: "text/javascript" })));
-function think(dt) { const did = guest.live(others(), dt); data.state = guest.state; Object.assign(data, guest.count()); if (did) data.did = did; return did; }
+function think(dt) { const seen = things(), did = guest.live([...others(), ...seen], dt); data.things = seen.length; $("lab").hidden = !guest.visit || !seen.length; data.state = guest.state; Object.assign(data, guest.count()); if (did) data.did = did; return did; }
 clock.onmessage = () => { if (!town) return; const t = performance.now(), dt = Math.min(0.25, (t - last) / 1000); last = t; think(dt); if (t - sent >= EVERY * (lost ? 10 : 1)) { sent = t; town.step(); } };
 /** A canvas as sharp as the screen, drawn in the page's own pixels. */
 function fit(c, shape) { const W = Math.max(200, c.clientWidth), H = Math.round(shape(W)), d = Math.min(2, devicePixelRatio || 1); if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); } const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.globalAlpha = 1; g.setLineDash([]); return [g, W, H]; }
@@ -46,12 +47,13 @@ function draw() {
     requestAnimationFrame(draw); if (!guest || !town) return; tell(); { const [g, W] = fit($("map"), (w) => w), k = W / MAP.length, at = (x, z) => [(x / TILE + MAP.length / 2) * k, (z / TILE + MAP.length / 2) * k], S = W / 560; MAP.forEach((r, j) => [...r].forEach((q, i) => { g.fillStyle = "abcdg".includes(q) ? "#5a6c85" : "|-=L+".includes(q) ? "#2c394c" : q === "F" ? "#3d7f9d" : "tT.".includes(q) ? "#28502f" : "#46566c"; g.fillRect(i * k, j * k, k + 1, k + 1); }));
         if (guest.line) { g.strokeStyle = "#ffd47955"; g.lineWidth = 2; g.beginPath(); guest.line().forEach(([x, z], i) => g[i ? "lineTo" : "moveTo"](...at(x, z))); g.closePath(); g.stroke(); }
         for (const p of others()) { const [x, y] = at(p.x, p.z); g.fillStyle = "#8cc8ff"; g.beginPath(); g.arc(x, y, Math.max(4, 8 * S) * (p.wide > 1 ? 1.5 : 1), 0, 7); g.fill(); }
+        for (const p of things()) { const [x, y] = at(p.x, p.z); g.strokeStyle = "#ff9d8a"; g.lineWidth = 2; g.beginPath(); g.arc(x, y, Math.max(3, p.half * W / (MAP.length * TILE)), 0, 7); g.stroke(); }
         const p = guest.where(), [x, y] = at(p.x, p.z), h = p.head, r = Math.max(7, 13 * S); g.fillStyle = "#ffd479"; g.beginPath(); g.moveTo(x + 1.2 * r * Math.sin(h), y + 1.2 * r * Math.cos(h)); g.lineTo(x + 0.7 * r * Math.cos(h) - 0.8 * r * Math.sin(h), y - 0.7 * r * Math.sin(h) - 0.8 * r * Math.cos(h)); g.lineTo(x - 0.7 * r * Math.cos(h) - 0.8 * r * Math.sin(h), y + 0.7 * r * Math.sin(h) - 0.8 * r * Math.cos(h)); g.fill(); }
     guest.draw(...fit($("mind"), guest.shape));
 }
 for (const [k, B] of Object.entries(BRAINS)) { const b = Object.assign(document.createElement("button"), { type: "button", textContent: B.label, onclick: () => send(k) }); b.dataset.who = k; b.setAttribute("aria-pressed", "false"); $("who").append(b); }
 $("join").onsubmit = (e) => { e.preventDefault(); const t = $("link").value.trim(); let url = null; try { url = new URL(t); } catch (x) {} const r = roomIn(url ? url.search : "?room=" + t); if (!r) { note = "That is not a town's link. In the town, press Invite friends and copy the link for a brain."; return tell(); } if (url && url.host !== location.host) { location.href = url.origin + "/town-brain.html?room=" + r + (who ? "&who=" + who : ""); return; } room = r; note = ""; if (who) send(who); else tell(); };
-$("stop").onclick = home; addEventListener("pagehide", () => { if (town) town.leave(); }); tell(); if (whoIn(location.search)) send(whoIn(location.search)); draw(); window.townBrain = { guest: () => guest, town: () => town, think, home, send };
+$("stop").onclick = home; $("lab").onclick = () => { if (guest && guest.visit) guest.visit(); }; addEventListener("pagehide", () => { if (town) town.leave(); }); tell(); if (whoIn(location.search)) send(whoIn(location.search)); draw(); window.townBrain = { guest: () => guest, town: () => town, think, home, send };
 </script>
 </body>
 </html>

@@ -26,7 +26,7 @@ const PREFIX = "/roundhouse";
 // /lab-replay -- physics-lab.html's Initiate button, labHome and race-brain's replay button have been dead on the real server since they were written, and every gate
 // that "drove the route for real" called fingerprintBridge.handle directly and so never went through the router. owns() says no for them; the names are fingerprintBridge's
 // own (ai-bridge/tools/roundhouseRoutes-selfcheck.mjs boots the real server and asks, and compares this list with the routes that file declares).
-const ELSEWHERE = Object.freeze(["/roundhouse/lab-scenes", "/roundhouse/lab-scene-run", "/roundhouse/lab-replay"]);
+const ELSEWHERE = Object.freeze(["/roundhouse/lab-scenes", "/roundhouse/lab-scene-run", "/roundhouse/lab-replay", "/roundhouse/lab-last"]);
 function owns(url) {
     if (typeof url !== "string") return false;
     const p = url.split("?")[0];

@@ -31,15 +31,20 @@ export function landing(fly, folk, from, rand) {
         let walls = 0; for (let k = 1; k < 10; k++) if (blocked(fly.x + (x - fly.x) * k / 10, fly.z + (z - fly.z) * k / 10, 0.5)) walls++; const score = Math.min(12, near) + 8 * away - 4 * walls - 0.2 * d; if (score > top) { top = score; best = { x, z }; }
     } return best;
 }
-/** One moment of its life. folk: [{ n, x, z, half? }], everybody else in the room. Returns what it did, or "". */
-export function live(fly, folk, dt, rand) {
-    fly.t += dt; fly.left -= dt; const S = fly.seen, here = new Set(); let big = { left: [0, 0, null, false], right: [0, 0, null, false] }, close = 1e9;
-    for (const p of folk) { here.add(p.n); const d = Math.hypot(p.x - fly.x, p.z - fly.z), theta = sizeOf(d, p.half), e = eyeFor(fly, p), old = S.get(p.n), was = old && old.e === e ? old.theta : 0, grows = was && dt > 0 && !fly.to ? (theta - was) / dt : 0; S.set(p.n, { theta, e }); close = Math.min(close, d); if (theta > big[e][0]) big[e] = [theta, grows, p, !was]; }
+/** Off it goes, to land at `to`. */
+const leap = (fly, to, looks = false) => { fly.looks = looks; fly.to = { x: to.x, z: to.z, sx: fly.x, sz: fly.z, far: Math.max(1, Math.hypot(to.x - fly.x, to.z - fly.z)), gone: 0 }; fly.calm = 0; fly.state = "takeoff"; fly.t = 0; fly.left = 0.35; };
+/** Flies to somewhere open within `out` metres of a place, to see what is there. That it is curious is mine. */
+export function visit(fly, place, rand, out = 5) { if (fly.to) return false; for (let i = 0; i < 40; i++) { const a = 2 * Math.PI * rand(), d = out * (0.62 + 0.38 * rand()), x = place.x + d * Math.sin(a), z = place.z + d * Math.cos(a); if (!blocked(x, z, 0.6)) { leap(fly, { x, z }, true); return true; } } return false; }
+/** One moment of its life. all: [{ n, x, z, half?, thing?, y? }], everybody else in the room, and as `thing`s whatever the physics lab's yard is moving (world/labYard.mjs's seenFrom), which it
+ *  sees where they are in the air and neither sings to nor walks round. Returns what it did, or "". */
+export function live(fly, all, dt, rand) {
+    const folk = all.filter((p) => !p.thing); fly.t += dt; fly.left -= dt; const S = fly.seen, here = new Set(); let big = { left: [0, 0, null, false], right: [0, 0, null, false] }, close = 1e9;
+    for (const p of all) { here.add(p.n); const d = p.thing ? Math.max(p.half * 0.6, Math.hypot(p.x - fly.x, p.y - fly.y - 0.3, p.z - fly.z)) : Math.hypot(p.x - fly.x, p.z - fly.z), theta = sizeOf(d, p.half), e = eyeFor(fly, p), old = S.get(p.n), was = old && old.e === e ? old.theta : 0, grows = was && dt > 0 && !fly.to ? (theta - was) / dt : 0; S.set(p.n, { theta, e }); if (!p.thing) close = Math.min(close, d); if (theta > big[e][0]) big[e] = [theta, grows, p, !was]; }
     for (const n of S.keys()) if (!here.has(n)) S.delete(n); let scare = null;
     for (const k of ["left", "right"]) { const e = fly.eyes[k], v = driven(big[k][0], big[k][1]); e.theta = big[k][0]; if (big[k][3]) e.used = Math.max(e.used, v);   // what is suddenly there, or has passed from the other eye, has not grown
         e.v = v - e.used; e.used += (v - e.used) * (1 - Math.exp(-dt / USED_TO)); if (!fly.to && e.v > JUMPS && (!scare || e.v > scare[0])) scare = [e.v, big[k][2], k]; }
     const be = (s, secs) => { fly.state = s; fly.t = 0; fly.left = secs; };
-    if (scare) { const to = landing(fly, folk, scare[1], rand) || { x: 0, z: 14 }; fly.to = { ...to, sx: fly.x, sz: fly.z, far: Math.max(1, Math.hypot(to.x - fly.x, to.z - fly.z)), gone: 0 }; fly.jumps++; fly.calm = 0; fly.fled = scare[2]; be("takeoff", 0.35); return "jumped"; }
+    if (scare) { const to = landing(fly, folk, scare[1], rand) || { x: 0, z: 14 }; leap(fly, to); fly.jumps++; fly.fled = scare[2]; return "jumped"; }
     if (fly.to) {
         const T = fly.to, a = Math.atan2(T.x - fly.x, T.z - fly.z); fly.head = steer(fly.head, a, 9 * dt); if (fly.state === "takeoff") { if (fly.left > 0) return ""; be("flight", 1e9); }
         T.gone = Math.min(T.far, T.gone + FLIES * dt); const k = T.gone / T.far; fly.x = T.sx + (T.x - T.sx) * k; fly.z = T.sz + (T.z - T.sz) * k; fly.y = Math.min(7, 0.3 * T.far) * Math.sin(Math.PI * Math.sqrt(k));
@@ -49,6 +54,7 @@ export function live(fly, folk, dt, rand) {
     if (worried) { if (fly.state !== "freeze") be("freeze", 1); else fly.left = Math.max(fly.left, 0.4); return ""; }
     if (fly.calm > 3 && fly.state !== "sing") { be("sing", 4); fly.calm = -6; return "sang"; }
     if (fly.state === "walk") { fly.head = steer(fly.head, fly.want, 1.5 * dt); const to = move(fly, Math.sin(fly.head) * WALKS * dt, Math.cos(fly.head) * WALKS * dt, folk); if (Math.hypot(to.x - fly.x, to.z - fly.z) < 0.3 * WALKS * dt) fly.want += 1.2 * dt * 3; fly.x = to.x; fly.z = to.z; }
+    const lab = all.find((p) => p.thing); if (fly.left <= 0 && lab && Math.hypot(lab.x - fly.x, lab.z - fly.z) > 9 && rand() < 0.1 && visit(fly, lab, rand)) return "went to look";
     if (fly.left <= 0) { const r = rand(), s = r < 0.45 ? "walk" : r < 0.65 ? "groom" : r < 0.8 ? "feed" : "rest"; be(s, 2 + 4 * rand()); if (s === "walk") fly.want = fly.head + 2.4 * (rand() - 0.5); } return "";
 }
 /** What the room is told: the bridge knows nothing of flies, so the kind travels in the word for what a guest is doing (world/townGuests.mjs). */

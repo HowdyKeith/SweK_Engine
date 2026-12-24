@@ -72,8 +72,11 @@ section("2. THE ROUTE IS REGISTERED AND CANNOT APPLY A VALUE");
        /\/roundhouse\/lab-scenes/.test(code) && /joinRegistered/.test(code));
     // ASSERTED AS AN ABSENT MECHANISM, NOT AN ABSENT MENTION: applyKnobs is never imported or called, so no
     // request can reach it whatever the request says.
-    ok("*** applyKnobs is never called anywhere in the bridge ***", !/applyKnobs\s*\(/.test(code));
-    ok("it calls runProposer, which only reports", /runProposer\(/.test(code));
+    // 2026-12-24 -- the run moved out of the bridge's own thread, into the one ai-bridge/labRun.js starts for it, so
+    // both files are read here as well: the mechanism must be absent from wherever the work is done.
+    const thread = codeOnly(read("ai-bridge/labRun.js")) + codeOnly(read("ai-bridge/labRunWorker.mjs"));
+    ok("*** applyKnobs is never called anywhere in the bridge, nor in the thread it starts ***", !/applyKnobs\s*\(/.test(code) && !/applyKnobs\s*\(/.test(thread));
+    ok("it is run by runProposer, which only reports, in a thread of its own", /labRun\.js"\)/.test(code) && /runProposer\(/.test(thread) && !/runProposer\(/.test(code));
     ok("the response declares applied:false", /applied:\s*false/.test(code));
 }
 

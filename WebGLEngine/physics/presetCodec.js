@@ -7,13 +7,15 @@
 // round-trip is gated: whatever you encode you get back, and a malformed string is rejected rather than half-applied.
 
 const RESERVED = new Set(["scene", "yaw", "pitch", "skin", "spin"]);
+// 2026-12-24 -- a setting may share one of those names: the cloth scene's own `scene` says which sheet, and it was left out of every link and preset. It is written p.scene, and read back.
+const OWN = "p.";
 
 // Encode a scene-state object { scene, params:{...}, yaw, pitch, skin, spin } into "scene=..&k=v&.." form.
 export function encodeScene(st) {
     if (!st || !st.scene) return "";
     const parts = ["scene=" + st.scene];
     const params = st.params || {};
-    for (const k of Object.keys(params)) if (!RESERVED.has(k)) parts.push(k + "=" + params[k]);
+    for (const k of Object.keys(params)) parts.push((RESERVED.has(k) ? OWN : "") + k + "=" + params[k]);
     if (st.yaw !== undefined && st.yaw !== null) parts.push("yaw=" + st.yaw);
     if (st.pitch !== undefined && st.pitch !== null) parts.push("pitch=" + st.pitch);
     parts.push("skin=" + (st.skin ? 1 : 0));
@@ -28,7 +30,7 @@ export function decodeScene(str) {
     for (const pair of str.replace(/^#/, "").split("&")) { const eq = pair.indexOf("="); if (eq < 0) continue; q[pair.slice(0, eq)] = pair.slice(eq + 1); }
     if (!q.scene) return null;
     const params = {};
-    for (const k of Object.keys(q)) if (!RESERVED.has(k)) { const v = parseFloat(q[k]); if (Number.isFinite(v)) params[k] = v; }
+    for (const k of Object.keys(q)) if (!RESERVED.has(k)) { const v = parseFloat(q[k]); if (Number.isFinite(v)) params[k.startsWith(OWN) ? k.slice(OWN.length) : k] = v; }
     return {
         scene: q.scene,
         params,

@@ -1,9 +1,9 @@
 // WebGLEngine/ui/townBrains.mjs -- 2026-12-24 -- THE BRAINS town-brain.html CAN RUN: for each, what it is, what is really its own, and how it looks while it thinks.
 //
-// make(rand) -> a guest: { live(folk, dt) -> what it did, or ""; tells(name) -> what the bridge is told; words() -> the same for a reader; count: { word: n } for the page's data; draw(g, W, H);
+// make(rand) -> a guest: { live(folk, dt) -> what it did, or ""; visit() -> sends it to the physics lab's yard, if it would go; tells(name) -> what the bridge is told; words() -> the same for a reader; count: { word: n } for the page's data; draw(g, W, H);
 // shape(W) -> the height the drawing wants }. The thinking is world/townFly.mjs's and brain/townDriver.mjs's; nothing here decides anything. Gates: townBrain-selfcheck.mjs, townCar-selfcheck.mjs.
 "use strict";
-import * as Fly from "../world/townFly.mjs";
+import * as Fly from "../world/townFly.mjs"; import { YARD } from "../world/labYard.mjs";
 
 const GOLD = "#ffd479", BLUE = "#8cc8ff", CORAL = "#ff9d8a", MUTED = "#8fa3bd", INK = "#eaf1fb", getJson = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + " answered " + r.status); return r.json(); };
 const letters = (g, size) => { g.font = size + "px system-ui, sans-serif"; g.textBaseline = "middle"; };
@@ -12,8 +12,8 @@ const FLY_WORDS = { rest: "Sitting still.", groom: "Washing its face.", walk: "H
 const times = (n) => n + (n === 1 ? " time" : " times");
 function makeFly(rand) {
     const fly = Fly.newFly({ x: 3 + 2 * rand(), z: 9 + 3 * rand() }), trace = []; return {
-        fly, live(folk, dt) { const did = Fly.live(fly, folk, dt, rand); trace.push([fly.eyes.left.v, fly.eyes.right.v]); if (trace.length > 300) trace.shift(); return did; }, tells: (name) => Fly.tells(fly, name), where: () => fly, get state() { return fly.state; }, count: () => ({ jumps: fly.jumps }),
-        words: () => (FLY_WORDS[fly.state] || "") + (fly.jumps ? ` Jumped ${times(fly.jumps)} so far.` : ""), shape: (W) => Math.max(210, 0.58 * W),
+        fly, live(folk, dt) { const did = Fly.live(fly, folk, dt, rand); trace.push([fly.eyes.left.v, fly.eyes.right.v]); if (trace.length > 300) trace.shift(); return did; }, tells: (name) => Fly.tells(fly, name), where: () => fly, get state() { return fly.state; }, count: () => ({ jumps: fly.jumps }), visit: () => Fly.visit(fly, YARD, rand),
+        words: () => (fly.to && fly.looks ? "Flying over to see what the physics lab is doing." : FLY_WORDS[fly.state] || "") + (fly.jumps ? ` Jumped ${times(fly.jumps)} so far.` : ""), shape: (W) => Math.max(210, 0.58 * W),
         draw(g, W, H) {
             const Y = (v) => H * 0.86 - v * H * 0.36, X = (i) => W - (trace.length - i) * W / 300; letters(g, 14); g.strokeStyle = g.fillStyle = CORAL; g.lineWidth = 1.5; g.setLineDash([7, 5]); g.beginPath(); g.moveTo(0, Y(Fly.JUMPS)); g.lineTo(W, Y(Fly.JUMPS)); g.stroke(); g.fillText("it jumps", 6, Y(Fly.JUMPS) - 11);
             [[GOLD, "left eye"], [BLUE, "right eye"]].forEach(([col, word], e) => { g.strokeStyle = g.fillStyle = col; g.lineWidth = 2; g.setLineDash(e ? [5, 3] : []); g.beginPath(); trace.forEach((v, i) => g[i ? "lineTo" : "moveTo"](X(i), Math.max(3, Math.min(H - 3, Y(v[e]))))); g.stroke(); g.fillText(word, 6 + e * 76, H - 11); }); g.setLineDash([]);
@@ -28,7 +28,7 @@ async function makeCar(rand) {
     // each unit stands where its neuron ends in the strip of brain called the bridge: the left half's eight places on the left, the right half's on the right
     const place = Topo.NEURON_INSTANCES.map((n) => { const [, side, k] = /_([LR])(\d)$/.exec(n); return { side, k: +k }; }), spots = place.map((p, i) => { const mates = place.map((q, j) => [q, j]).filter(([q]) => q.side === p.side && q.k === p.k), m = mates.findIndex(([, j]) => j === i), a = (p.k - 0.5 + ((m + 0.5) / mates.length - 0.5) * 0.8) / 8 * Math.PI; return p.side === "L" ? -a : a; });
     const strong = weights.slice(Driver.SYNAPSES, Driver.SYNAPSES + Topo.EDGES.length); return {
-        car, live(folk, dt) { const did = car.step(dt, folk), p = car.pose, on = car.lap; if (home === null) home = on; last = on; if (did === "honked") count.honks++; if (car.state === "wait" && was !== "wait" && was !== "honk") count.waits++; was = car.state; count.rounds = Math.floor(Math.max(0, last - home)); void p; return did; },
+        car, live(all, dt) { const folk = all.filter((p) => !p.thing), did = car.step(dt, folk), p = car.pose, on = car.lap; if (home === null) home = on; last = on; if (did === "honked") count.honks++; if (car.state === "wait" && was !== "wait" && was !== "honk") count.waits++; was = car.state; count.rounds = Math.floor(Math.max(0, last - home)); void p; return did; },
         tells: (name) => car.tells(name), where: () => { const t = car.tells(""); return { x: t.x, z: t.z, head: t.head }; }, get state() { return car.state; }, count: () => ({ ...count }), line: () => Driver.townRoute(),
         words: () => (CAR_WORDS[car.state] || "") + (count.rounds ? ` Been round ${times(count.rounds)}.` : "") + (count.waits ? ` Stopped for somebody ${times(count.waits)}.` : ""), shape: (W) => (W < 430 ? W + 250 : 0.62 * W),
         draw(g, W, H) {

@@ -353,6 +353,7 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // 2026-12-24 -- the avatar pages and their gates, and the words in the air of Gauges 3000. Read off this gate.
         "tools/ship/avatarTown-selfcheck.mjs",
         "tools/ship/makeAvatar-selfcheck.mjs",
+        "tools/ship/townCar-selfcheck.mjs",
         "world/kenneyKit.mjs",
         // v4778 -- the rtx line, merged: rtx-viewer.html fetches /vendor/kenney-city/models/pavement.glb as its
         // default scene and its gate reads the same file off disk to trace it. Two genuine readers; that line

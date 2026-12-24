@@ -4,7 +4,7 @@
 // enough to talk to, and what a walk clip should be called. The pieces are Kenney's city kit (vendor/kenney-city, CC0), which the racing city uses; one tile is TILE metres.
 // Gate: tools/ship/avatarTown-selfcheck.mjs.
 "use strict";
-import { onPier } from "./townPlaces.mjs";
+import { onPier } from "./townPlaces.mjs"; import { YARD } from "./labYard.mjs";
 
 export const TILE = 8, REACH = 3.2, WALK = 1.9, RUN = 5, BODY = 0.35;   // metres, and metres a second
 // a b c d buildings, g garage, t T trees, . grass, p pavement, F fountain, and the roads: | - straight, + crossing, L a lit straight road going up and down, = one going across
@@ -34,6 +34,7 @@ export function pieces() {
 /** How high the ground is, in metres. 2026-12-24: the asphalt of a street tile lies 0.4 m under its pavement (measured on the models: 0 inside 0.375 of a tile from the middle, 0.05 of a tile outside 0.4), and people had been walking on the air above it. */
 export const PAVEMENT = 0.4, ASPHALT = 0.375;
 export function heightAt(x, z) {
+    if (Math.hypot(x - YARD.x, z - YARD.z) < YARD.pad) return PAVEMENT + YARD.step;   // 2026-12-24 -- the physics lab's pad
     const c = tileAt(x, z); if (!c || !"|-=L+".includes(c) || onPier(x, z, 0)) return PAVEMENT; const off = (v) => Math.abs((((v / TILE + HALF) % 1) + 1) % 1 - 0.5), u = c === "+" ? Math.min(off(x), off(z)) : c === "-" || c === "=" ? off(z) : off(x);
     return u <= ASPHALT ? 0 : u >= 0.4 ? PAVEMENT : PAVEMENT * (0.5 + 0.5 * (u - ASPHALT) / 0.025);
 }
