@@ -23,8 +23,15 @@
 // (1); K55 the recipe unchecked (1); K56 the second time unchecked (1); K57 the delay unchecked (1); K58 the command on 32 draws (1); K59 the command runs on another file (1); K60 an expectation
 // moved (1); K61 the shared lives unsaid (1); K62 chosen on the loss (1). ONE STAYED GREEN: K53 the choice unchecked. The only record of a fly kept against its own returns also had weights that
 // another check refuses. Looking for more of its kind found worse: a record said how many lives a way was flown on and not which, so every draw flown on draw 1's lives, the very fault of round 36
-// this round is to mend, would have passed. A record carries the marks of its lives and its lessons now, the gate works both out a second way, and eight broken sets are new. The second set of
-// sabotages, 50, is under way as this is committed; the run waits for it.
+// this round is to mend, would have passed. A record carries the marks of its lives and its lessons now, the gate works both out a second way, and eight broken sets are new. SABOTAGED AGAIN
+// 2026-12-24 before the run, 50 ways, every one red: 21 of the first whose code or rows had changed, K53 among them (K3, K4, K5, K16, K17, K18, K40, K43, K44, K45, K46, K47, K48, K50, K51, K52, K53,
+// K54, K55, K56, K57), and K63 every draw on draw 1's lives (1); K64 every training on draw 1's lives (1); K65 DCOPY taught on the lessons in time (1); K66 other lives for the lessons (3); K67 a
+// draw's lives unchecked (1); K68 a training's lives unchecked (1); K69 the lessons unchecked (1); K70 the mark is only a count (3); K71 the lessons' mark without the numbers (3); K72 the mark of
+// other lives than flown (1); K73 the training's mark of other lives than flown (1); K74 the lessons' marks the registered ones whatever was taught (1); K75 a tie taken as better in the check (1);
+// K76 lives lost read off the model (2); K77 lives lost not counted (2); K78 the pass jumps are the strike jumps (2); K79 the unchanged counted the other way (2); K80 the unchanged not counted (2);
+// K81 the interval printed turned (1); K82 the mean printed is another's (1); K83 records of any kind taken (1); K84 a score of any size taken (1); K85 draws not counted (1); K86 a draw not
+// registered taken (1); K87 a draw of another fly taken (1); K88 a training of another fly taken (1); K89 DTRAINED read off DELAYED (2); K90 the second time of draw 2 (1); K91 the command prints a
+// score (1). K85 goes red by the section throwing.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
