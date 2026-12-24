@@ -1,0 +1,13 @@
+{
+ "id": "gate-headtohead145-eba6be6c-tqjykg",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 46.235,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-24T13:56:37.211Z",
+ "note": "the gate exited 1; no FAIL row in its output"
+}
