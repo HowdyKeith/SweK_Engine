@@ -51,8 +51,8 @@
   <label title="who works each gun seat's HAND (the aim error and the trigger) behind the gunner's sight: the hand gunner's rule, or a network in every seat -- the fruit fly's escape circuit or the GPU Brain's plain network, on weights that ARE the rule (hand weights), trained IN THE SPACE BATTLESHIP, or trained FOR THIS BOMBER. Picking a trained one, for this bomber or in the battleship, sets the gunners to green, the sight it was trained behind, and leaving them sets them back to regular, or to middle while a pilot not trained to fight flies the trainers: behind the regular sight they leave trainers almost no chance (docs/BOMBER-TRAINED-GUNNERS.md, docs/BOMBER-SHIP-HANDS.md)">gunners' hand <select id="hand" style="max-width:230px"></select></label>
   <label title="2026-12-22: middle is halfway between regular and green in every number. It is the fair fight for three trainers flown by the PD autopilot, on hand weights or trained only to fly, which regular gunners stop nearly every time, so picking one of those pilots sets it, with the hand gunner's rule at the guns (docs/BOMBER-APART-PILOTS.md). The pilots trained to fight, which the page starts with, and the jets beat it nearly always, the fruit fly even with one trainer; for them regular is the fair fight or the harder one. One trainer flown by the GPU Brain trained to fight is a fair fight for middle, so picking the two together sets one. Ace gunners stop the trainers however many there are (docs/BOMBER-TRAINER-SKILLS.md), and two jets nearly every time, so picking ace against jets sets three. Against jets every gunner sees out to 900 m, against trainers to 450 (docs/BOMBER-JET-HEADON-GUNS.md), and all but the perfect ones, who know a target's speed, watch a jet for 1.5 s to judge it (docs/BOMBER-JETS-BEHIND.md). Green goes with a trained gunners' hand, and picking one sets it">gunners <select id="gunners"><option value="perfect">perfect</option><option value="ace">ace</option><option value="regular" selected>regular</option><option value="middle">middle (between regular and green)</option><option value="green">green</option></select></label>
   <label title="2026-12-22: the jet is brain/bomberFight.mjs's jet class at its default (the pitch gain and the level break, docs/BOMBER-JET-DEFAULT.md); it flies its own autopilot, so the pilot choice applies to the trainer. 2026-12-23: on this page its aim in a turn is corrected, which it needs from the beam and to come back for a second pass (docs/BOMBER-JETS-BEAM.md)">fighter class <select id="fclass"><option value="trainer" selected>trainer</option><option value="jet">jet</option></select></label>
-  <label title="who flies the trainers. The two trained to FIGHT are the strong ones. Picking any of the other five sets middle gunners on the hand gunner's rule, the fair fight for them; the gunners can still be changed after, and leaving those pilots puts back the ones that were there (docs/BOMBER-APART-PILOTS.md). The jet flies its own autopilot">fighters fly <select id="pilotF" style="max-width:190px"></select></label>
-  <label title="who flies the bomber. It is told to hold its heading, height and speed. The PD autopilot, the two on hand weights and the two trained to FLY do, and give nearly the same, fair fights. The fruit fly trained to FIGHT cannot: it sinks into the ground at 41 s, so it is not offered here. The GPU Brain trained to FIGHT can, but whether the bomber lives then hangs on where the attack starts (docs/BOMBER-OWN-PILOTS.md)">bomber flies <select id="pilotB" style="max-width:190px"></select></label>
+  <label title="who flies the trainers. The two trained to FIGHT are the strong ones; coming head-on the fruit fly is asked for a sharper turn, which it needs to bring its guns round in time (docs/BOMBER-SHARP-PASS.md). Picking any of the other five sets middle gunners on the hand gunner's rule, the fair fight for them; the gunners can still be changed after, and leaving those pilots puts back the ones that were there (docs/BOMBER-APART-PILOTS.md). The jet flies its own autopilot">fighters fly <select id="pilotF" style="max-width:190px"></select></label>
+  <label title="who flies the bomber. It is told to hold its heading, height and speed. The PD autopilot, the two on hand weights and the two trained to FLY do, and give nearly the same, fair fights. So does the fruit fly trained to FIGHT with its speed held: told only what the others are told it lets the bomber slow down until it sinks, so here it is asked for a little more speed, adjusted as it flies (docs/BOMBER-HELD-SPEED.md). The GPU Brain trained to FIGHT can fly it too, but whether the bomber lives then hangs on where the attack starts (docs/BOMBER-OWN-PILOTS.md)">bomber flies <select id="pilotB" style="max-width:190px"></select></label>
   <label title="a fighter holds its fire while a team-mate is in its line (without it the fighters shoot each other)"><input id="hold" type="checkbox" checked> hold fire</label>
   <label title="the spheres a round has to reach"><input id="spheres" type="checkbox"> hit spheres</label>
   <button id="newBtn" title="start this fight again from its first tick, with what is chosen">&#8635; New fight</button>
@@ -90,6 +90,8 @@ import * as BF from "/brain/bomberFight.mjs";
 import * as JL from "/brain/bomberJetLineup.mjs";
 import { GUIDE } from "/brain/dogfightTask.mjs";
 import * as KA from "/brain/bomberKeepApart.mjs";
+import * as SP from "/brain/bomberSharpPass.mjs";   // 2026-12-24 (Keith: "Make all three"): the fruit fly trainers' sharper turn on the head-on pass (docs/BOMBER-SHARP-PASS.md)
+import * as HS from "/brain/bomberHoldSpeed.mjs";   // and the same pilot's speed held when it flies the bomber (docs/BOMBER-HELD-SPEED.md)
 // 2026-12-23 (Keith: "Put it on the page", docs/BOMBER-JETS-BEAM.md): in a turn a jet's gun was half a second ahead of the swinging line to the bomber (leadTime 2.5) and low (all of the trim applied in a bank), so from the beam it hardly
 // fired on its first pass. Both corrected, two jets bring down 61 of 128 bombers from there and not 28, and more wherever they have to turn; neither correction does it alone. The module's jets keep their guide.
 const JET_AIM = Object.freeze({ leadTime: 2, alphaTrimBank: true });
@@ -128,18 +130,17 @@ function loadChoice(c, url = c.file) {
   }).catch((e) => { errors.set(c.id, "could not fetch it (" + (e && e.message) + ")"); return false; });
 }
 const available = (c) => !c.file || loaded.has(c.id);
-// 2026-12-23 (Keith: "Fix the bomber list", docs/BOMBER-OWN-PILOTS.md): at the BOMBER's controls the fruit fly trained to fight sinks from 500 m into the ground, at 41.4 s, hit or not (813 of 1024 fights; the others end sooner), and the page called
-// that a win for the fighters. So it is not offered there, and a link that asks for it gets the autopilot, with the reason. The GPU Brain trained to fight stays up and its fight is uneven (trainers bring it down 3 times in 128 head-on, jets once in
-// 128 from the beam), which its line in the box says. Both fly the trainers as before.
-const BOMBER_DROPS = Object.freeze({ dogfight: "flies the bomber into the ground" }), BOMBER_NOTES = Object.freeze({ gpuDogfight: "an uneven fight" });
+// 2026-12-24 (Keith: "Make all three", docs/BOMBER-HELD-SPEED.md): at the BOMBER's controls the fruit fly trained to fight lets it slow down and sinks into the ground (813 of 1024 fights, docs/BOMBER-OWN-PILOTS.md), so from 2026-12-23 it was not
+// offered there. With the speed it is asked for adjusted as it flies (brain/bomberHoldSpeed.mjs) none of 1024 bombers fell and its fights are fair and near the autopilot's, so it is offered again, flown that way, and its line in the box says
+// so. The GPU Brain trained to fight stays up and its fight is uneven (trainers bring it down 3 times in 128 head-on, jets once in 128 from the beam), which its line says. Both fly the trainers as they are.
+const SPEED_HELD = "dogfight", BOMBER_NOTES = Object.freeze({ [SPEED_HELD]: "its speed held", gpuDogfight: "an uneven fight" });
 function resolvePilot(id, bomber = false) {
   const c = CHOICES.find((x) => x.id === id) || CHOICES[0];
-  if (bomber && BOMBER_DROPS[c.id]) return { id: "pd", fn: (s, t, w) => AF.pilot(s, t, w), label: `PD autopilot (not the ${c.label}, which ${BOMBER_DROPS[c.id]})`, policy: null, weights: null };
   if (!c.policy) return { id: "pd", fn: (s, t, w) => AF.pilot(s, t, w), label: c.label, policy: null, weights: null };
   const w = c.hand ? c.hand() : loaded.get(c.id) && loaded.get(c.id).weights;
   if (!w) return { id: "pd", fn: (s, t, w2) => AF.pilot(s, t, w2), label: `PD autopilot (${c.label}: ${errors.get(c.id) || "not loaded"})`, policy: null, weights: null };
-  const meta = loaded.get(c.id) && loaded.get(c.id).meta;
-  return { id: c.id, fn: c.policy.pilotFor(w), label: c.label + (c.file ? ` ${weightsHash(w)}` : "") + (meta && meta.score != null ? ` (held-out ${meta.score})` : ""), policy: c.policy, weights: w };
+  const meta = loaded.get(c.id) && loaded.get(c.id).meta, held = bomber && c.id === SPEED_HELD, fly = c.policy.pilotFor(w);
+  return { id: c.id, fn: held ? HS.holdSpeed(fly) : fly, label: c.label + (c.file ? ` ${weightsHash(w)}` : "") + (meta && meta.score != null ? ` (held-out ${meta.score})` : "") + (held ? ", its speed held" : ""), policy: c.policy, weights: w };
 }
 
 // ---- the gunners' hand (2026-11-29, backlog bomber-gunner-network): the hand gunner's rule, or a network in every seat as the HAND behind the same sight (brain/bomberFight.mjs's `network`). The trained weights
@@ -308,6 +309,7 @@ function newFight({ kind = el("kind").value, seed = Number(el("seed").value) || 
   fight = BF.build(seed, kind, { fighters, gunners: sightOf(gunners, fc), fighterClass: fc, seconds: fc === "jet" ? JET_SECONDS : TRAINER_SECONDS, pilot: pilots.f.fn, bomberPilot: pilots.b.fn, holdFire: hold, network: gunnerHand.net });
   arena = fight.arena; bomberCfg = fight.bomber;
   if (fc === "trainer") { arena.crafts.slice(1).forEach((c) => { c.guide = TRIM_PILOTS.has(pilots.f.id) ? TRAINER_GUIDE : GUIDE; }); KA.wrapTrainers(arena); }   /* 2026-12-22 (Keith: "Put it on the page", docs/BOMBER-KEEP-APART.md): a trainer turns gently away from a team-mate within 30 m */
+  if (pilots.f.id === "dogfight") SP.wrapTrainers(arena);   /* 2026-12-24 (Keith: "Make all three", docs/BOMBER-SHARP-PASS.md): while it closes on the bomber fast, the fruit fly trained to fight is asked for twice the turn and leads the bomber by 2 s. Head-on against regular gunners three then bring down 48 of 128 bombers and not 13; from the beam and from behind nothing changes */
   if (pilots.f.id === "gpuDogfight") arena.crafts.slice(1).forEach((c, i) => { if (fight.scenario.fighters[i].kind === "beam") c.guide = GUIDE; });   /* 2026-12-22 (Keith: "Put it on for GPU", docs/BOMBER-GPU-BEAM.md): for the GPU Brain trained to fight the trim overshoots from the beam, so a trainer of its that starts there flies without it */
   if (fc === "jet") arena.crafts.slice(1).forEach((c) => { c.guide = Object.freeze({ ...c.guide, ...JET_AIM }); });
   if (fc === "jet") JL.wrapPage(arena, fight.scenario.fighters.map((q) => q.kind));   /* 2026-12-22 (Keith: "lets do the 3 decisions"): the line-up without the slide, and none for a jet that starts on the beam (docs/BOMBER-PAGE-BEAMFIX.md) */
@@ -411,9 +413,10 @@ function cameraOf(w, c) {
   return V.cameraFor(w.view, c.state, { spec: c.spec, draw });
 }
 const brainRowsOf = (c) => {
-  const p = c.bomber ? pilots.b : pilots.f, s = c.bomber ? c.bomber.scale : 1, guided = (c.last && c.last.target) || { altitude: c.state.pos[2], heading: F.attitude(c.state).heading, airspeed: 45 };
+  const p = c.bomber ? pilots.b : pilots.f, s = c.bomber ? c.bomber.scale : 1, told = (c.last && c.last.target) || { altitude: c.state.pos[2], heading: F.attitude(c.state).heading, airspeed: 45 };
+  const guided = !c.bomber && pilots.f.id === "dogfight" ? SP.askedOf(c.state, told, arena.crafts[0]) : told;   // with the sharper turn in it where that pilot flies a head-on pass
   const target = !c.bomber && fight.fighterClass === "trainer" ? KA.askedOf(c, arena.crafts.slice(1), guided) : guided;   // what the pilot is handed: the guidance's target with the turn away from a near team-mate in it
-  const st = s === 1 ? c.state : SC.scaleState(c.state, s), tg = s === 1 ? target : SC.scaleTarget(target, s), x = PF.features(st, tg);   // the bomber's pilot is shown the trainer's world, so the bars are that world's
+  const st = s === 1 ? c.state : SC.scaleState(c.state, s), own = s === 1 ? target : SC.scaleTarget(target, s), tg = p.fn && p.fn.asked ? p.fn.asked(own) : own, x = PF.features(st, tg);   // the bomber's pilot is shown the trainer's world, so the bars are that world's; a pilot whose speed is held is asked for more than the bomber is told
   const act = p.policy ? V.pilotActivations(p.policy, p.weights, x) : { input: Float32Array.from(x), output: Float32Array.of(c.last ? c.last.controls.pitch : 0, c.last ? c.last.controls.roll : 0, c.last ? c.last.controls.yaw : 0, c.last ? c.last.controls.throttle * 2 - 1 : 0) };
   const rows = V.pilotRows({ who: "pilot", act, featureNames: PF.FEATURE_NAMES, outputNames: PF.OUTPUT_NAMES });
   if (c.seats.length) rows.push(...V.seatRows(c.seats.map((s2) => ({ seat: s2.seat, state: s2.state, cmd: s2.last }))));
@@ -530,14 +533,14 @@ function updateBoard() {
 }
 
 // ---- controls ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-function fillSelect(sel, bomber = false) { const keep = sel.value; sel.textContent = ""; for (const c of CHOICES) { const o = document.createElement("option"), no = (bomber && BOMBER_DROPS[c.id]) || (available(c) ? "" : "not available"), note = no || (bomber && BOMBER_NOTES[c.id]); o.value = c.id; o.textContent = c.label + (note ? ` — ${note}` : ""); o.disabled = !!no; sel.appendChild(o); } if (keep) sel.value = keep; }
+function fillSelect(sel, bomber = false) { const keep = sel.value; sel.textContent = ""; for (const c of CHOICES) { const o = document.createElement("option"), no = available(c) ? "" : "not available", note = no || (bomber && BOMBER_NOTES[c.id]); o.value = c.id; o.textContent = c.label + (note ? ` — ${note}` : ""); o.disabled = !!no; sel.appendChild(o); } if (keep) sel.value = keep; }
 function fillRosters() { fillSelect(el("pilotF")); fillSelect(el("pilotB"), true); }
 el("newBtn").onclick = () => newFight();
 for (const id of ["kind", "fclass", "pilotF", "pilotB", "gunners", "nfight", "hold", "seed", "hand"]) el(id).onchange = () => newFight();
 const CLASS_FIGHTERS = Object.freeze({ jet: 2, trainer: 3 });   // 2026-12-22 (Keith: "Start with two jets", docs/BOMBER-JET-FAIR.md): three jets bring the bomber down nearly every time but from the beam, two leave it a fight from every start; the number can still be changed after
 const GREEN_HANDS = new Set(["flybomber", "mlpbomber", "fly", "mlp"]);   // 2026-12-23 (Keith: "Pair with green sight", docs/BOMBER-TRAINED-GUNNERS.md): the two hands trained for this bomber, behind the green sight. Behind the regular one the fruit fly's leaves three trainers 4 of 256 bombers; behind the green one, 94, and a fight from every start
 // 2026-12-23 (Keith: "Pair with green", docs/BOMBER-SHIP-HANDS.md): and the two trained in the battleship, behind a green sight too. Behind the regular one three fruit fly trainers bring down 9 and 4 of 512 bombers; behind the green one 179 and
-// 82 (fair, and too few), three GPU Brain trainers 241 and 249, two jets 273 and 305 (fair). "Trained" below is any of the four.
+// 82 (fair, and too few), three GPU Brain trainers 241 and 249 (fair, and an even fight but from the beam: docs/BOMBER-NARROW-PASSES.md), two jets 273 and 305 (fair). "Trained" below is any of the four.
 // 2026-12-23 (Keith: "Use three jets for ace", docs/BOMBER-JET-SKILLS.md): ace gunners stop two jets (31 of 512 bombers down) and have an even fight with three (246). Flown with the rule at the guns, so for it and for the two networks whose
 // weights are the rule written out; the trained hands behind the ace sight were not flown and keep two.
 // 2026-12-23 (Keith: "Set one for middle", docs/BOMBER-TRAINER-SKILLS.md): the GPU Brain trained to fight has a fair fight with middle gunners with ONE trainer (327 of 512 bombers down), with the same hands at the guns; two win nearly always.

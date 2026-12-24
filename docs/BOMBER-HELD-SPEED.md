@@ -115,3 +115,13 @@ These numbers were seen before registering, and the setups below were chosen fro
 **Also seen (no reading rests on it):** HELD keeps the bomber closer to its height than the autopilot does once an engine is gone, 4 m at most against 25.
 
 **The expectations were right on all five** (94, 90, 85, 93, 96).
+
+## KEITH'S CALL 2026-12-24: "Make all three"
+
+**On `bomber.html`, the "bomber flies" box offers the fruit fly trained to fight again,** marked "its speed held". It flies HELD: `brain/bomberHoldSpeed.mjs`, which this round's tool flies too.
+- **A link that asks for it** (`?b=dogfight`) gets it. Since the day before it had got the autopilot and a reason.
+- **The bomber's card says its speed is held,** and its brain window shows the speed the pilot is asked for, not the one the bomber is told.
+- **Each fight starts the amount afresh,** at 8 m/s.
+- **As a pilot for the trainers nothing about its speed changes.** There it flies the sharper turn of `docs/BOMBER-SHARP-PASS.md`, which came to the page the same day.
+- **The two together** were not flown in either round. On the practice seeds (21-52, head-on and mixed, 64 fights) no bomber fell, 15 of them with an engine out.
+- The GPU Brain trained to fight stays in the list as an uneven fight.

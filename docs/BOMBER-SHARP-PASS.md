@@ -132,3 +132,19 @@ The head-on pass, the first 20 s:
 **Today's page, on the same seeds,** is fair against `regular` gunners by one bomber: 13 down head-on where 12 are asked. With the four rounds before that is 33 of 352, 9.4 %, the rule's limit exactly. None of 32 on the practice seeds was bad luck.
 
 **The expectations were right on all five** (93, 92, 95, 97, 92).
+
+## KEITH'S CALL 2026-12-24: "Make all three"
+
+**On `bomber.html`, trainers flown by the fruit fly trained to fight now fly SHARP,** whatever gunners the boxes set. It is `brain/bomberSharpPass.mjs`, which this round's tool flies too.
+- **The page's opening fight has it.** From the beam and from behind nothing changes, so what a visitor sees first is the same fight as before.
+- **Their brain windows show the target with the sharper turn in it.**
+- **No other pilot flies it:** not the GPU Brain trained to fight, which practice showed it does not help, nor the other five.
+- **The numbers of trainers stay as they were.** Three of the page's pairs with this pilot were not flown in the round. On the practice seeds (21-52, 32 a start) each stays a fight either side can win:
+
+| gunners' hand, behind `green` | trainers | head-on: before, now | mixed: before, now |
+|---|---|---|---|
+| the GPU Brain's, trained for this bomber | 3 | 7, 10 | 11, 14 |
+| the fruit fly's, trained in the battleship | 3 | 6, 10 | 13, 14 |
+| the GPU Brain's, trained in the battleship | 4 | 13, 21 | 14, 15 |
+
+- The engine's own fights (`brain/bomberFight.mjs`) do not know it and are as they were.

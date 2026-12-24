@@ -133,3 +133,5 @@ Each with every pilot the page offers for the bomber: **PD** (the page's own), *
 - **It still flies the trainers,** in their own box and as the page's own choice.
 - **The GPU Brain trained to fight stays in the list,** marked "an uneven fight".
 - The other five are as they were, and the page's opening fight does not change.
+
+**2026-12-24 (Keith: "Make all three"):** it is offered again, with its speed held as it flies, which keeps the bomber up. See `docs/BOMBER-HELD-SPEED.md`.

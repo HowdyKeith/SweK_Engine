@@ -107,3 +107,11 @@ each flown twice, with the lead **AS** it is and carried on (**FULL**).
 - `brain/battleshipFight-selfcheck.mjs` gave this pilot's training as the reason it does the ship no damage. Its fighters are out of control before they are in range. The wording there now says so; what it checks has not changed.
 
 **The expectations were right on four of five.** Reading 1 failed at 97.
+
+## KEITH'S CALL 2026-12-24: "Make all three"
+
+**`space-battleship.html` no longer offers the close-quarters pilot for the fighters.** Its line is there, off, with the reason: "spins its fighters out of control".
+- **A link that asks for it** (`?f=close`) gets the PD autopilot, and the fighters' label says why.
+- **The mix is of three now,** the autopilot, the shipped pilot and the league-trained one, dealt out in turn. This round flew each pilot alone, not a mix.
+- **Its weights stay in the tree.** `brain/battleshipFight-selfcheck.mjs` still flies them, and `es-box3d-6dof.html` has its own copy, trained for its own world.
+- The lead calculation is as it was: this round found no reason to change it.

@@ -13,11 +13,10 @@ import { fileURLToPath } from "node:url";
 import * as A from "../../brain/dogfightArena.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
 import * as PF from "../../brain/pilotFlightPolicy.mjs";
-import { attitude } from "../../physics/mechanics/flightModel6dof.mjs";
 import { wrapTrainers } from "../../brain/bomberKeepApart.mjs";
+import * as SP from "../../brain/bomberSharpPass.mjs";   // the aim was written here and moved there on 2026-12-24, when the page took it
 import { PAGE_GUIDE } from "./bomberGpuBeam.mjs";
 import { KINDS, FELL } from "./bomberJetsBehind.mjs";
-import { closing } from "./bomberSmallLead.mjs";
 import { HANDS } from "./bomberTrainedGunners.mjs";
 import { PILOT_FILES } from "./bomberTrainerSkills.mjs";
 import { parseOrExit } from "./cliArgs.mjs";
@@ -25,38 +24,23 @@ import { parseOrExit } from "./cliArgs.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url)), BRAIN = path.join(HERE, "..", "..", "brain");
 export const OUT = path.join(BRAIN, "rig-results", "bomber-sharp-pass.json");
 const FLY = PF.pilotFor(Float32Array.from(JSON.parse(fs.readFileSync(path.join(BRAIN, PILOT_FILES.dogfight), "utf8")).weights));
-export const SEEDS = Object.freeze(Array.from({ length: 128 }, (_, i) => 13901 + i)), SHARES = 4, SECONDS = 240, FAST = 70, LEAD = 2, TURN = 2, EARLY = 20;
+export const SEEDS = Object.freeze(Array.from({ length: 128 }, (_, i) => 13901 + i)), SHARES = 4, SECONDS = 240, EARLY = 20;
 const GUNS = Object.freeze({ reg: Object.freeze({ sight: "regular", network: null }), open: Object.freeze({ sight: "green", network: HANDS.flynet }) }), AIMS = Object.freeze(["page", "sharp"]);
 export const SETUPS = Object.freeze(Object.fromEntries(Object.keys(GUNS).flatMap((guns) => AIMS.map((aim) => [`${guns}-${aim}`, Object.freeze({ guns, aim })]))));
 export const ARM_SPECS = Object.freeze(Object.fromEntries(Object.keys(SETUPS).flatMap((setup) => KINDS.map((kind) => [`${setup}-${kind}`, Object.freeze({ setup, kind, ...SETUPS[setup] })]))));
 export const ARMS = Object.freeze(Object.keys(ARM_SPECS));
 export const UNFLYABLE_AT = 8, LEAST = 12, TOTAL = Object.freeze([128, 384]), MORE = 16, RAMS = 6;
-export const PASS_GUIDE = Object.freeze({ ...PAGE_GUIDE, leadTime: LEAD });
-
-const wrapped = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-/** `pilot` asked for TURN times the turn it is told to make while its aircraft closes on `bomber` (a craft) faster than FAST from further than the guide's breakRange, and for what it is told at any other time. */
-export const sharpPilot = (pilot, bomber) => (state, target, wind) => {
-    if (bomber.status !== "airborne" || Math.hypot(...bomber.state.pos.map((v, k) => v - state.pos[k])) <= PAGE_GUIDE.breakRange || closing(state, bomber.state) <= FAST) return pilot(state, target, wind);
-    const h = attitude(state).heading;
-    return pilot(state, { ...target, heading: h + TURN * wrapped(target.heading - h) }, wind);
-};
 export function armArena(seed, name) {
     const S = ARM_SPECS[name]; if (!S) throw new Error(`bomberSharpPass: no arm ${name}`);
-    const g = GUNS[S.guns], b = BF.build(seed, S.kind, { gunners: { ...BF.GUNNERS[g.sight], fullLead: true }, network: g.network, fighters: 3, fighterClass: "trainer", seconds: SECONDS, pilot: FLY }), [bomber, ...trainers] = b.arena.crafts;
-    for (const c of trainers) c.guide = PAGE_GUIDE;
+    const g = GUNS[S.guns], b = BF.build(seed, S.kind, { gunners: { ...BF.GUNNERS[g.sight], fullLead: true }, network: g.network, fighters: 3, fighterClass: "trainer", seconds: SECONDS, pilot: FLY });
+    for (const c of b.arena.crafts.slice(1)) c.guide = PAGE_GUIDE;
     wrapTrainers(b.arena);
-    if (S.aim === "sharp") for (const c of trainers) c.pilot = sharpPilot(c.pilot, bomber);
+    if (S.aim === "sharp") SP.wrapTrainers(b.arena);
     return b;
 }
-/** One tick of an arm: with the sharp aim each trainer's guide is set from the states the tick starts with. */
-function stepArm(arena, aim) {
-    const [bomber, ...trainers] = arena.crafts;
-    if (aim === "sharp") for (const c of trainers) c.guide = closing(c.state, bomber.state) > FAST ? PASS_GUIDE : PAGE_GUIDE;
-    return A.stepArena(arena);
-}
 export function flyArm(seed, name) {
-    const { arena } = armArena(seed, name), [bomber, ...trainers] = arena.crafts, { aim } = ARM_SPECS[name]; let endAt = null, early = 0;
-    while (!arena.done) { stepArm(arena, aim); if (arena.t <= EARLY) early = trainers.reduce((n, c) => n + c.hits, 0); if (endAt === null && bomber.status !== "airborne") endAt = arena.t; }
+    const { arena } = armArena(seed, name), [bomber, ...trainers] = arena.crafts; let endAt = null, early = 0;
+    while (!arena.done) { A.stepArena(arena); if (arena.t <= EARLY) early = trainers.reduce((n, c) => n + c.hits, 0); if (endAt === null && bomber.status !== "airborne") endAt = arena.t; }
     const t = BF.tally(arena);
     return { seed, arm: name, bomber: bomber.status, endAt, fighters: trainers.map((c) => c.status), hits: t.hitsOnBomber, early, landed: t.bomber.hitsDealt, fired: t.bomber.seatRounds, tick: arena.i };
 }

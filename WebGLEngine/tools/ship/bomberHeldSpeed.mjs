@@ -13,32 +13,23 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as A from "../../brain/dogfightArena.mjs";
 import * as BF from "../../brain/bomberFight.mjs";
+import { askMore, holdSpeed } from "../../brain/bomberHoldSpeed.mjs";   // the correction was written here and moved there on 2026-12-24, when the page took it
 import { KINDS, FELL } from "./bomberJetsBehind.mjs";
 import * as OP from "./bomberOwnPilots.mjs";
 import { parseOrExit } from "./cliArgs.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const OUT = path.join(HERE, "..", "..", "brain", "rig-results", "bomber-held-speed.json");
-export const SEEDS = Object.freeze(Array.from({ length: 128 }, (_, i) => 13701 + i)), SHARES = 4, START = 8, RATE = 0.1, MOST = 20, TICK = 1 / 30;
+export const SEEDS = Object.freeze(Array.from({ length: 128 }, (_, i) => 13701 + i)), SHARES = 4;
 const PILOTS = Object.freeze(["pd", "fixed", "held"]), FIGHTS = Object.freeze(["open", "jets"]);
 export const SETUPS = Object.freeze(Object.fromEntries(PILOTS.flatMap((pilot) => FIGHTS.map((fight) => [`${pilot}-${fight}`, Object.freeze({ pilot, fight })]))));
 export const ARM_SPECS = Object.freeze(Object.fromEntries(Object.keys(SETUPS).flatMap((setup) => KINDS.map((kind) => [`${setup}-${kind}`, Object.freeze({ setup, kind, ...SETUPS[setup] })]))));
 export const ARMS = Object.freeze(Object.keys(ARM_SPECS));
 export const LEAST = 12, TOTAL = Object.freeze([128, 384]), SPARED = 2, NEAR = 48, SOME = 12, ENGINES = 4;
 
-/** `pilot` asked for `start` m/s more than it is told: the same all the way (rate 0), or raised while it flies slower than it was told and lowered while it flies faster, by `rate` of the difference per second, between 0 and `most`. One per
- * fight: it remembers the amount. */
-export function askMore(pilot, { start = START, rate = 0, most = MOST } = {}) {
-    let more = start;
-    return (state, target, wind = [0, 0, 0]) => {
-        const flown = Math.hypot(...state.vel.map((v, k) => v - wind[k]));
-        more = Math.min(most, Math.max(0, more + rate * (target.airspeed - flown) * TICK));
-        return pilot(state, { ...target, airspeed: target.airspeed + more }, wind);
-    };
-}
 export function armArena(seed, name) {
     const S = ARM_SPECS[name]; if (!S) throw new Error(`bomberHeldSpeed: no arm ${name}`);
-    const wrap = { fixed: (p) => askMore(p), held: (p) => askMore(p, { rate: RATE }) }[S.pilot];
+    const wrap = { fixed: (p) => askMore(p), held: holdSpeed }[S.pilot];
     return OP.armArena(seed, `${wrap ? "fighter" : "pd"}-${S.fight}-${S.kind}`, wrap);
 }
 export function flyArm(seed, name) {

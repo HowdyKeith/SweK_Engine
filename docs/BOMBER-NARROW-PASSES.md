@@ -82,6 +82,6 @@ The rule asks for 9.4 % from each start and 25 % in all.
 - **1 and 2 are not shown:** neither fight is to be called fair. `docs/BOMBER-FIVE-TRAINERS.md` and `docs/BOMBER-SHIP-HANDS.md` stand corrected by this round, and each says so now. The two miss differently. FLYER5 is the bomber's fight from everywhere, by a little. GBRAIN3 is an even fight in all, and hopeless only from the beam.
 - **The numbers stay,** five and three: the page has no better ones, and neither setting rested on this.
 - **3 is shown:** the beam is the start to look at, if anybody wants these fights evener.
-- Nothing on the page tells a visitor that either fight is fair. One line of its source does, a comment beside `GREEN_HANDS`, to be put right with the next change to the page.
+- Nothing on the page tells a visitor that either fight is fair. One line of its source does, a comment beside `GREEN_HANDS`, to be put right with the next change to the page (done 2026-12-24).
 
 **The expectations were right on three of four.** Reading 1 (33) was expected to fail and did; reading 3 (96) and no arm unflyable (97) held; reading 2 failed at 65.
