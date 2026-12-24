@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import * as AP from "../../brain/autopilot6dof.mjs";
+import { AHEAD, aimAhead } from "../../brain/fighterAimAhead.mjs";   // the aim was written here and moved there on 2026-12-24, when the page took it
 import * as BS from "../../brain/battleshipFight.mjs";
 import * as SA from "../../brain/spaceArena.mjs";
 import * as P6 from "../../brain/pilot6dofPolicy.mjs";
@@ -21,16 +21,8 @@ import { parseOrExit } from "./cliArgs.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), BRAIN = path.join(HERE, "..", "..", "brain");
 export const OUT = path.join(BRAIN, "rig-results", "battleship-aim.json");
-export const SEEDS = Object.freeze(Array.from({ length: 128 }, (_, i) => 14301 + i)), SHARES = 4, ATTACKERS = 8, SECONDS = 120, AHEAD = 0.6;
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], pilotOf = (id) => P6.pilotFor(Float32Array.from(JSON.parse(fs.readFileSync(path.join(BRAIN, PILOT_FILES[id]), "utf8")).weights));
-/** The autopilot aiming `ahead` s ahead of its target's bearing while it strafes: its nose is asked for the target moved by that many seconds of the part of its velocity, against the fighter, that is across the line of sight. Its trigger is judged
- * against the target as it is. spaceArena.fighterAim says a fighter strafes by a standoff past the strafing range, which cuts its thrust; asked for anything else it is the autopilot. */
-export const aimAhead = (ahead) => (body, target, opts = {}) => {
-    const today = AP.decide(body, target, opts);
-    if (!(opts.standoff > SA.STRAFE_RANGE)) return today;
-    const rel = target.pos.map((v, k) => v - body.pos[k]), vel = target.vel.map((v, k) => v - body.vel[k]), along = dot(vel, rel) / dot(rel, rel);
-    return { ...AP.decide(body, { ...target, pos: target.pos.map((v, k) => v + ahead * (vel[k] - along * rel[k])) }, opts), firing: today.firing };
-};
+export const SEEDS = Object.freeze(Array.from({ length: 128 }, (_, i) => 14301 + i)), SHARES = 4, ATTACKERS = 8, SECONDS = 120;
+const pilotOf = (id) => P6.pilotFor(Float32Array.from(JSON.parse(fs.readFileSync(path.join(BRAIN, PILOT_FILES[id]), "utf8")).weights));
 const PILOTS = Object.freeze({ page: undefined, ahead: aimAhead(AHEAD), ahead55: aimAhead(0.55), ahead65: aimAhead(0.65), mix: Object.freeze([aimAhead(AHEAD), pilotOf("shipped"), pilotOf("league")]) });   // undefined is the arena's default, the autopilot
 export const SETUPS = Object.freeze(Object.keys(PILOTS));
 export const ARM_SPECS = Object.freeze(Object.fromEntries(SETUPS.flatMap((setup) => BS.KINDS.map((kind) => [`${setup}-${kind}`, Object.freeze({ setup, kind })]))));

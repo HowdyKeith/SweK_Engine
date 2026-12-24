@@ -11,6 +11,11 @@
 // the league pilot, a mix of three; the close-quarters pilot is off), the ship's behaviour and cruise -- are the fight that runs: every one is checked against brain/battleshipFight.fight() run here, to the bit in every count. The stack scrolls when the craft do not fit and a window half out of it is cut at its
 // edge. The exact state is read through window.__battleship (a hook the page exposes, whose step(n) is the gate's clock: no waiting on frames).
 //
+// SABOTAGED 2026-12-24 (Keith: "Put it on the page": the autopilot aims 0.6 s ahead while it strafes), on temporary copies of the page beside a control copy that stayed green, each by name: Q1 the page's autopilot the arena's own 32 |
+//   Q2 so alone and not in the mix 4 | Q3 not where it stands in for a pilot not loaded 1 | Q4 not where it stands in for one that is off 1 | Q5 0.55 s 32 | Q6 its brain window shown the ship as it is 2 | Q7 the networks shown the
+//   point ahead 1 | Q8 its commands shown as the arena's own autopilot's 1 | Q10 the navigation layer set aside for it 3 | Q11 the roster not saying it 1 | Q12 the gunners' note as it was 1 | Q13 the pilots' note as it was 1 |
+//   Q14 shown ahead under the navigation layer 1. Q14 went 0 red the first time and has a row since. Q9, the escorts aiming ahead too, is no break: an escort flies at fighters, and only a ship is strafed.
+//   The rows that pin a fight of the autopilot as it was (friendly fire, the crew, impacts, wrecks, the cannon, the two ships that collide) fly the network written from it, which is that fight to the bit.
 // SABOTAGED 2026-12-24 (Keith: "Put middle on the page": middle gunners, set with the shipped pilot), on temporary copies of the page beside a control copy that stayed green, each by name: N1 middle not in the box 2 | N2 picking the
 //   shipped pilot setting nothing 1 | N3 leaving it keeping middle 2 | N4 leaving it setting regular whatever was there 1 | N5 gunners picked by hand put back too 1 | N6 set with a trained hand at the guns 1 | N7 set with one in the
 //   turrets 1 | N8 set with one in the mounts 1 | N9 set with one in a single seat 1 | N10 set under the navigation layer 1 | N11 the hand-weight networks not taken for the rule 1 | N12 the league pilot setting it too 2 | N13 a link
@@ -97,7 +102,8 @@ import { fileURLToPath } from "node:url";
 import * as PB from "../../brain/peerBrain.mjs";
 import * as P6 from "../../brain/pilot6dofPolicy.mjs";
 import * as AP from "../../brain/autopilot6dof.mjs";
-import * as BS from "../../brain/battleshipFight.mjs";
+import * as BF from "../../brain/battleshipFight.mjs";
+import * as AA from "../../brain/fighterAimAhead.mjs";
 import * as RN from "./rockNavStudy.mjs";
 import * as NV from "../../brain/spaceNav.mjs";   // 2026-11-26: the NAV block holds the page to the study's arm L
 import * as SA from "../../brain/spaceArena.mjs";
@@ -109,6 +115,8 @@ import * as SG from "../../brain/seatGunnerPolicy.mjs";
 import * as MG from "../../brain/seatGunnerMlp.mjs";
 import * as HP from "../../brain/helmPolicy.mjs";
 import { weightsHash } from "../../brain/drivePolicy.mjs";
+// 2026-12-24 (Keith: "Put it on the page", docs/BATTLESHIP-AIM.md): the page's autopilot aims ahead, so a fight built here with no pilot named is flown by that one, as the page's is
+const PAGE_PD = AA.aimAhead(), asPage = (o = {}) => ({ ...o, pilot: o.pilot === undefined ? PAGE_PD : o.pilot }), BS = { ...BF, build: (s, k, o) => BF.build(s, k, asPage(o)), fight: (s, k, o) => BF.fight(s, k, asPage(o)) };
 
 // a network that is NOT the hand gunner: it corrects each seat's yaw by the range feature (unit 0) and fires on the sight's flag through a unit of its own (unit 1) -- so the page's fight with it is a different fight, and a wiring mistake shows
 function rangeWeights(m) {
@@ -192,13 +200,13 @@ else {
                     back: pick("gunners", "regular"), weights: pick("hand", "mlphand"), withWeights: pick("pilotF", "shipped"), leave: pick("pilotF", "pd"), trained: pick("hand", "fly"), withTrained: pick("pilotF", "shipped"), leave2: pick("pilotF", "pd"), rule: pick("hand", "rule"), turrets: pick("handMain", "fly"), withTurrets: pick("pilotF", "shipped"), leave3: pick("pilotF", "pd"), noTurrets: pick("handMain", ""), mounts: pick("handPd", "mlp"), withMounts: pick("pilotF", "shipped"), leave4: pick("pilotF", "pd"), noMounts: pick("handPd", ""), seat: pick("handSeats", "main-a:fly"), withSeat: pick("pilotF", "shipped"), leave5: pick("pilotF", "pd"), noSeat: pick("handSeats", ""),
                     rocks: pick("rocks", true), nav: pick("rocknav", true), withNav: pick("pilotF", "shipped"), leave6: pick("pilotF", "pd"), noNav: pick("rocknav", false), noRocks: pick("rocks", false), last: pick("pilotF", "shipped"), end: pick("pilotF", "pd") });
                 return { seq, tally, choices: [...sel("gunners").options].map((q) => q.value) }; })();
-            out.opts.ffHold = fightOf({ ...base, kind: "beam", seed: 2, friendlyFire: true });
-            out.opts.ffNo = fightOf({ ...base, kind: "beam", seed: 2, friendlyFire: true, holdFire: false });
-            out.opts.ffOffHold = fightOf({ ...base, kind: "beam", seed: 2, holdFire: false });
-            out.opts.crewBow = fightOf({ ...base, kind: "bow", seed: 1, crew: true });
-            out.opts.impactBow = fightOf({ ...base, kind: "bow", seed: 1, impact: 0.002 });
-            out.opts.wreckBow = fightOf({ ...base, kind: "bow", seed: 1, wrecks: true });
-            out.opts.bowBase = fightOf({ ...base, kind: "bow", seed: 1 });
+            out.opts.ffHold = fightOf({ ...base, f: "hand", kind: "beam", seed: 2, friendlyFire: true });
+            out.opts.ffNo = fightOf({ ...base, f: "hand", kind: "beam", seed: 2, friendlyFire: true, holdFire: false });
+            out.opts.ffOffHold = fightOf({ ...base, f: "hand", kind: "beam", seed: 2, holdFire: false });
+            out.opts.crewBow = fightOf({ ...base, f: "hand", kind: "bow", seed: 1, crew: true });
+            out.opts.impactBow = fightOf({ ...base, f: "hand", kind: "bow", seed: 1, impact: 0.002 });
+            out.opts.wreckBow = fightOf({ ...base, f: "hand", kind: "bow", seed: 1, wrecks: true });
+            out.opts.bowBase = fightOf({ ...base, f: "hand", kind: "bow", seed: 1 });
 
             // ---- the windows: the layout, the click, the other windows, the views kept across a new fight ----
             B.newFight({ ...base, f: "mix" });
@@ -232,7 +240,7 @@ else {
 
             // ---- the brain window's rows for a MIX of pilots: fighter 1 the PD autopilot, 2 the shipped network, 3 league, 4 the autopilot again, 5 shipped (a mix of three since 2026-12-24) ----
             B.newFight({ ...base, kind: "swarm", seed: 2, f: "mix", fighters: 5 }); B.step(75);
-            out.mixRows = [1, 2, 3, 4, 5].map((i) => B.brainRows(i)); out.mixState = B.state();
+            out.mixRows = [1, 2, 3, 4, 5].map((i) => B.brainRows(i)); out.mixState = B.state(); B.step(480 - 75); out.mixLate = [1, 2, 3, 4, 5].map((i) => B.brainRows(i));
 
             // ---- the CONTROLS: every knob set on the page and the New fight button pressed is the fight that runs ----
             B.newFight({ ...base });
@@ -281,7 +289,7 @@ else {
             sel("spheres").checked = true; B.step(1); out.spheresOn = B.spheresShown(); sel("spheres").checked = false; B.step(1); out.spheresOff = B.spheresShown();
 
             // ---- the wave-motion cannon: the pinned fight in which it fires once (green gunners, a swarm, seed 3) ----
-            B.newFight({ ...base, kind: "swarm", seed: 3, gunners: "green" }); out.cannon = { start: B.cannonShown(), card: cards()[0] };
+            B.newFight({ ...base, f: "hand", kind: "swarm", seed: 3, gunners: "green" }); out.cannon = { start: B.cannonShown(), card: cards()[0] };
             B.step(300); out.cannon.mid = B.cannonShown(); out.cannon.midCard = cards()[0]; out.cannon.midState = B.state().crafts[0].charge;
             let firedAt = null; for (let t = 0; t < 3400 && firedAt === null && !B.state().done; t++) { B.step(1, false); if (B.state().crafts[0].waves > 0) firedAt = B.state().tick; }
             B.step(0);
@@ -302,7 +310,7 @@ else {
             out.fail.wrong = await B.roster.loadChoice("shipped", "/brain/pilotFlightWeightsDefault.json"); out.fail.wrongErr = B.roster.error("shipped"); out.fail.stillLoaded2 = B.roster.loaded("shipped");
             out.fail.good = await B.roster.loadChoice("shipped"); out.fail.goodErr = B.roster.error("shipped");
             B.roster.forget("league"); out.fail.choices = B.roster.choices;
-            B.newFight({ ...base, f: "league" }); out.fail.fallback = B.roster.label; out.fail.fallbackId = B.state().pilots.id; out.fail.state = B.state().pilots;
+            B.newFight({ ...base, f: "league" }); out.fail.fallback = B.roster.label; out.fail.fallbackId = B.state().pilots.id; out.fail.state = B.state().pilots; B.step(3700); out.fail.fallbackTally = B.tally();
             B.newFight({ ...base, f: "mix", fighters: 4 }); out.fail.mixList = B.state().pilots.list.map((p) => p.id);
             await B.roster.loadChoice("league"); B.newFight({ ...base, f: "mix", fighters: 4 }); out.fail.mixListAfter = B.state().pilots.list.map((p) => p.id);
 
@@ -391,7 +399,7 @@ else {
               out.form.off = grab2({ ships: 2 });
               out.form.on = grab2({ ships: 2, formation: true });
               out.form.one = grab2({ ships: 1, formation: true });
-              const G12 = { kind: "stern", seed: 8, fighters: 12, gunners: "green", ships: 2 };
+              const G12 = { f: "hand", kind: "stern", seed: 8, fighters: 12, gunners: "green", ships: 2 };
               out.form.pass = grab2(G12);
               out.form.hit = grab2({ ...G12, shipCollisions: true });
               out.form.both = grab2({ ...G12, shipCollisions: true, formation: true });
@@ -432,8 +440,8 @@ else {
               await new Promise((res) => { f6.onload = res; }); const t6 = performance.now(); while (performance.now() - t6 < 40000 && !f6.contentWindow.__battleship) await wait(200);
               const B6 = f6.contentWindow.__battleship; await B6.ready; B6.hold(true); const s6 = B6.state(), d6 = f6.contentWindow.document;
               out.rocks = { url: { rocks: s6.rocks, meshes: s6.rockMeshes, checked: d6.getElementById("rocks").checked, kind: s6.scenario.kind, seed: s6.scenario.seed } };
-              B6.step(3600, false); B6.step(0, true); const e6 = B6.state();   // one frame rendered, so the card shows the end of the fight
-              out.rocks.fight = { tally: B6.tally(), stopped: e6.roundsStopped, struckLog: e6.log.filter((l) => /STRUCK A ROCK/.test(l)).length, card: d6.getElementById("card1").textContent, done: e6.done };
+              const hit6 = new Set(); for (let k = 0; k < 240; k++) { B6.step(15, false); for (const l of B6.state().log) if (/STRUCK A ROCK/.test(l)) hit6.add(l); } B6.step(0, true); const e6 = B6.state();   // one frame rendered, so the card shows the end of the fight
+              out.rocks.fight = { tally: B6.tally(), stopped: e6.roundsStopped, struckLog: hit6.size, card: d6.getElementById("card1").textContent, done: e6.done };
               f6.remove();
               B.newFight({ ...base }); out.rocks.off = { rocks: B.state().rocks, meshes: B.state().rockMeshes, checked: sel("rocks").checked, struck: "struck" in B.tally() };
               set("rocks", true); sel("rocks").dispatchEvent(new win.Event("change", { bubbles: true })); out.rocks.on = { tick: B.state().tick, rocks: B.state().rocks, meshes: B.state().rockMeshes };
@@ -448,7 +456,7 @@ else {
               await new Promise((res) => { f7.onload = res; }); const t7 = performance.now(); while (performance.now() - t7 < 40000 && !f7.contentWindow.__battleship) await wait(200);
               const B7 = f7.contentWindow.__battleship; await B7.ready; B7.hold(true); const s7 = B7.state(), d7 = f7.contentWindow.document;
               out.nav = { url: { nav: s7.nav, field: s7.navField, checked: d7.getElementById("rocknav").checked, pilotDisabled: d7.getElementById("pilotF").disabled, logged: s7.log.some((l) => /NAVIGATION LAYER/.test(l)), rocks: s7.rocks } };
-              B7.step(3600, false); const e7 = B7.state();
+              B7.step(510, false); out.nav.rows = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => B7.brainRows(i)); B7.step(3600, false); const e7 = B7.state();
               out.nav.fight = { tally: B7.tally(), aimed: e7.navAimed, handBack: e7.navHandBack, done: e7.done };
               f7.remove();
               B.newFight({ ...base }); set("rocknav", true); sel("rocknav").dispatchEvent(new win.Event("change", { bubbles: true }));
@@ -552,7 +560,9 @@ else {
         const r = run.result;
         const blobOf = (f) => JSON.parse(fs.readFileSync(path.join(ENG, "brain", f), "utf8")), weightsOf = (f) => Float32Array.from(blobOf(f).weights);
         const WS = weightsOf("pilot6dofWeightsDefault-d18.json"), WL = weightsOf("pilot6dofWeightsLeague-d18.json"), WC = weightsOf("pilot6dofWeightsClose-d18.json"), WH = P6.handWeights();
-        const SHIPPED = P6.pilotFor(WS), LEAGUE = P6.pilotFor(WL), CLOSE = P6.pilotFor(WC), HAND = P6.pilotFor(WH), MIX = [undefined, SHIPPED, LEAGUE];   // 2026-12-24 (Keith: "Make all three"): without the close-quarters pilot, which spins its fighters out of control here (docs/BATTLESHIP-GUNS.md)
+        const SHIPPED = P6.pilotFor(WS), LEAGUE = P6.pilotFor(WL), CLOSE = P6.pilotFor(WC), HAND = P6.pilotFor(WH), MIX = [PAGE_PD, SHIPPED, LEAGUE];
+        const TWIN = { pilot: HAND };   // 2026-12-24: the autopilot written into the network does not aim ahead, and flies the fights the page's autopilot flew before it did; the rows about the page's options that pin those fly it (friendly fire, the crew, impacts, wrecks, the cannon, the two ships that collide)
+          // 2026-12-24 (Keith: "Make all three"): without the close-quarters pilot, which spins its fighters out of control here (docs/BATTLESHIP-GUNS.md)
         const DESC = PB.describePolicy("pilot6dofPolicy", P6), shipImp = PB.importBrain(DESC, blobOf("pilot6dofWeightsDefault-d18.json"));
         const SHIP = CS.createCapitalShip(), seatsOf = SHIP.seats;
         // the page's tally against battleshipFight.fight()'s, to the bit in every count it reports
@@ -598,15 +608,19 @@ else {
         const hold = BS.fight(1, "bow", { behaviour: "hold", cruise: 0.6 }), holdBase = BS.fight(1, "bow"), noCruise = BS.fight(1, "bow", { cruise: 0 });
         ok("!! THE SHIP'S BEHAVIOUR AND CRUISE ARE WIRED: a bow attack that the ship HOLDS its heading for at 0.6 of its thrust is the module's fight with those options (not the faced fight's), and a cruise of 0 is the module's with cruise 0 -- three different fights, the state naming the behaviour and the cruise", same(o.hold.tally, hold) && same(o.holdBase.tally, holdBase) && same(o.faceCruise.tally, noCruise) && !same(o.hold.tally, o.holdBase.tally) && !same(o.faceCruise.tally, o.holdBase.tally) && o.hold.state.behaviour === "hold" && o.hold.state.cruise === 0.6 && o.faceCruise.state.cruise === 0 && o.holdBase.state.behaviour === "face" && o.holdBase.state.cruise === 0.3,
             `hold ${line(o.hold.tally)} / ${line(hold)}; face ${line(o.holdBase.tally)}; cruise 0 ${line(o.faceCruise.tally)}`);
-        const ffHold = BS.fight(2, "beam", { friendlyFire: true }), ffNo = BS.fight(2, "beam", { friendlyFire: true, holdFire: false }), beam2 = BS.fight(2, "beam");
-        ok("!! FRIENDLY FIRE AND HOLD FIRE ARE WIRED: a beam attack (seed 2) with the friendly-fire box checked and the hold box on is battleshipFight.fight()'s with the option (the ship's seats hold fire 426 ticks, no friendly hit, the same 180 damage as the fight without it); with the hold box unchecked it is the module's fight in which the ship shoots itself (850 of its own hit points, 1,030 damage); with friendly fire off the hold box changes nothing (the module's fight without the option)",
+        const ffHold = BS.fight(2, "beam", { ...TWIN, friendlyFire: true }), ffNo = BS.fight(2, "beam", { ...TWIN, friendlyFire: true, holdFire: false }), beam2 = BS.fight(2, "beam", TWIN);
+        ok("!! FRIENDLY FIRE AND HOLD FIRE ARE WIRED: a beam attack (seed 2, the autopilot's network twin at the fighters) with the friendly-fire box checked and the hold box on is battleshipFight.fight()'s with the option (the ship's seats hold fire 426 ticks, no friendly hit, the same 180 damage as the fight without it); with the hold box unchecked it is the module's fight in which the ship shoots itself (850 of its own hit points, 1,030 damage); with friendly fire off the hold box changes nothing (the module's fight without the option)",
             same(o.ffHold.tally, ffHold) && o.ffHold.tally.friendlyHits === 0 && o.ffHold.tally.ship.held === 426 && o.ffHold.tally.damageOnShip === 180 && same(o.ffNo.tally, ffNo) && o.ffNo.tally.friendlyHits === 850 && o.ffNo.tally.damageOnShip === 1030 && same(o.ffOffHold.tally, beam2) && o.ffOffHold.state.friendlyFire === false && o.ffNo.state.friendlyFire === true && o.ffNo.state.crafts.every((c) => c.holdFire === false), `hold ${line(o.ffHold.tally)} / no hold ${line(o.ffNo.tally)}`);
-        const crewBow = BS.fight(1, "bow", { crew: true }), impactBow = BS.fight(1, "bow", { impact: 0.002 }), bowBase = BS.fight(1, "bow"), wreckBow = BS.fight(1, "bow", { wrecks: true });
-        ok("!! CREW, IMPACTS AND WRECKS ARE WIRED: a bow attack (seed 1) with the crew box checked is battleshipFight.fight()'s with the crew (main turret A's gunner killed, the fight otherwise the one without it), with impacts on is the module's with a round of 0.002 (658 ticks and 72 damage against the 680 and 180 without), and with the wrecks drifting it is the fight without them to the bit -- a wreck is no target and no shooter",
+        const crewBow = BS.fight(1, "bow", { ...TWIN, crew: true }), impactBow = BS.fight(1, "bow", { ...TWIN, impact: 0.002 }), bowBase = BS.fight(1, "bow", TWIN), wreckBow = BS.fight(1, "bow", { ...TWIN, wrecks: true });
+        ok("!! CREW, IMPACTS AND WRECKS ARE WIRED: a bow attack (seed 1, the autopilot's network twin at the fighters) with the crew box checked is battleshipFight.fight()'s with the crew (main turret A's gunner killed, the fight otherwise the one without it), with impacts on is the module's with a round of 0.002 (658 ticks and 72 damage against the 680 and 180 without), and with the wrecks drifting it is the fight without them to the bit -- a wreck is no target and no shooter",
             same(o.crewBow.tally, crewBow) && o.crewBow.tally.ship.crewDead.join() === "main turret A" && same(o.impactBow.tally, impactBow) && o.impactBow.tally.ticks === 658 && o.impactBow.tally.damageOnShip === 72 && o.bowBase.tally.ticks === 680 && o.bowBase.tally.damageOnShip === 180 && same(o.bowBase.tally, bowBase) && same(o.wreckBow.tally, wreckBow) && same(o.wreckBow.tally, o.bowBase.tally) && o.crewBow.state.crew === true && o.impactBow.state.impact === 0.002 && o.wreckBow.state.wrecks === true && o.bowBase.state.crew === false && o.bowBase.state.impact === 0 && o.bowBase.state.wrecks === false, `crew ${line(o.crewBow.tally)}; impact ${line(o.impactBow.tally)}`);
         const pilotRuns = { shipped: BS.fight(1, "swarm", { gunners: "green", pilot: SHIPPED }), league: BS.fight(2, "swarm", { pilot: LEAGUE }), hand: BS.fight(2, "bow", { pilot: HAND }), mix: BS.fight(2, "swarm", { pilot: MIX }) }, pdSwarm2 = BS.fight(2, "swarm");
         ok("!! A DIFFERENT PILOT FOR THE FIGHTERS IS A DIFFERENT FIGHT: the shipped pilot (against green gunners in a swarm), the league pilot, the network twin of the PD (hand weights) and a mix of the PD, the shipped and the league pilot in turn each fly the fight battleshipFight.fight() runs for that pilot, to the bit -- and the league and mix fights are not the PD autopilot's on the same seed",
             ["shipped", "league", "hand", "mix"].every((id) => same(o[id].tally, pilotRuns[id])) && ["league", "mix"].every((id) => !same(o[id].tally, pdSwarm2)) && same(o.pdBeside.tally, pdSwarm2), ["shipped", "league", "hand", "mix"].map((id) => `${id}: ${line(o[id].tally)}`).join("; "));
+        const own = Object.fromEntries(BS.KINDS.map((k) => [k, BF.fight(2, k)])), shots = (t) => t.fighters.reduce((n, f) => n + f.fired, 0), html = fs.readFileSync(path.join(ENG, "space-battleship.html"), "utf8"), tip = (id) => html.split("\n").find((l) => l.includes(`<select id="${id}"`)).match(/title="([^"]*)"/)[1];
+        ok("!! THE PAGE'S AUTOPILOT AIMS AHEAD WHILE IT STRAFES (2026-12-24, Keith: \"Put it on the page\"; docs/BATTLESHIP-AIM.md): the fight it opens with and the four of seed 2 are not the arena's own autopilot's, its fighters firing over three times the rounds in each of the four starts; so in the mix, and where it stands in for a pilot that is not here; the network written from the arena's own stays as that one flies; the roster says which aims ahead, and the hover notes which gunners are its fair fight",
+            !same(flyEnd, BF.fight(1, "beam")) && BS.KINDS.every((k) => !same(r.kinds[k], own[k]) && shots(r.kinds[k]) > 3 * shots(own[k])) && !same(o.mix.tally, BF.fight(2, "swarm", { pilot: [undefined, SHIPPED, LEAGUE] })) && same(r.fail.fallbackTally, dflt) && !same(o.hand.tally, r.kinds.bow) &&
+            b.choices.find((c) => c.id === "pd").text === "PD autopilot (the 6DOF page's, aiming ahead)" && /not aiming ahead\)$/.test(b.choices.find((c) => c.id === "hand").text) && b.label === "PD autopilot (the 6DOF page's, aiming ahead)" && /Regular is the fair fight for the autopilot, which the page opens with; it beats middle and green ones nearly every time\./.test(tip("gunners")) && /The autopilot, which aims ahead of the ship as it passes, has a fair fight with regular gunners/.test(tip("pilotF")), BS.KINDS.map((k) => `${k} ${shots(r.kinds[k])} rounds, the arena's own ${shots(own[k])}`).join("; "));
         const OM = o.middle, S5 = Object.fromEntries(Object.entries(OM.seq).map(([k, v]) => [k, v.replace(/ 0$/, "")])), REG = "regular 0.4 ", MID = "middle 0.44 shipped";
         ok("!! PICKING THE SHIPPED PILOT SETS MIDDLE GUNNERS (2026-12-24, Keith: \"Put middle on the page\"; docs/BATTLESHIP-MIDDLE.md), in the box and in the fight, which is the module's with them, beam, seed 15, and not regular's; leaving it puts back the gunners that were there; ones picked by hand while it flies stay, middle too; a fight each time from tick 0; and it sets nothing while a trained hand works all the guns, the turrets, the mounts or one seat, or the navigation layer flies the fighters; the two hand-weight networks are the rule; the box offers the module's settings in their order",
             JSON.stringify(OM.choices) === JSON.stringify(Object.keys(BS.GUNNERS)) && Object.values(OM.seq).every((v) => v.endsWith(" 0")) && same(OM.tally, BS.fight(15, "beam", { gunners: "middle", pilot: SHIPPED })) && !same(OM.tally, BS.fight(15, "beam", { pilot: SHIPPED })) &&
@@ -691,14 +705,18 @@ else {
             const weightsFor = [null, WS, WL, null, WS], rowsWant = [1, 2, 3, 4, 5].map((i) => { const c = refM.crafts[i], foe = SA.nearestFoe(refM, c), aim = SA.fighterAim(refM, c, foe), x = P6.features(c.body, aim.target, aim.opts), w = weightsFor[i - 1]; return { x, y: w ? P6.forward(w, x) : null, hidden: w ? V.pilotActivations(P6, w, x).hidden : null, pd: w ? null : AP.decide(c.body, aim.target, aim.opts) }; });
             const okRows = r.mixRows.every((rows, k) => { const w = rowsWant[k], isNet = weightsFor[k] !== null; return rows[0].layer === "features" && closeTo(rows[0].values, w.x, 1e-5) && (isNet ? rows.length === 3 && rows[1].layer === "hidden" && rows[1].n === 34 && closeTo(rows[1].values, Array.from(w.hidden), 1e-4) && rows[2].layer === "outputs" && closeTo(rows[2].values, w.y, 1e-5) : rows.length === 2 && rows[1].layer === "outputs" && rows[1].n === 5); });
             ok("!! IN A MIX EACH FIGHTER'S BRAIN WINDOW IS ITS OWN PILOT'S: at tick 75 fighters 1 and 4 are the PD autopilot (features and commands, no hidden row), 2 and 5 the shipped network and 3 the league network (features, 34 hidden activations, five outputs: P6.forward of its own weights on its own features, to 1e-5) -- the three dealt round again", okRows && r.mixState.pilots.list.map((p) => p.id).join() === "pd,shipped,league", `${r.mixRows.map((rows) => rows.map((q) => q.layer + q.n).join("/")).join(" | ")}`);
+            for (let i = 75; i < 480; i++) SA.stepSpaceArena(refM);
+            const late = [1, 2, 3, 4, 5].map((i) => { const c = refM.crafts[i], aim = SA.fighterAim(refM, c, SA.nearestFoe(refM, c)); return { c, now: P6.features(c.body, aim.target, aim.opts), ahead: P6.features(c.body, AA.aheadOf(c.body, aim.target, aim.opts), aim.opts), net: weightsFor[i - 1] !== null }; }).map((q, k) => ({ ...q, shown: r.mixLate[k][0].values })).filter((q) => !q.c.dead && q.c.mode === "strafe");
+            ok("!! ...and at tick 480, strafing, the autopilot's two are shown the point they steer for, 0.6 s ahead of the ship, and the networks' two the ship as it is, which is what each of them is flown by (2026-12-24, docs/BATTLESHIP-AIM.md)",
+                late.length === 4 && late.filter((q) => q.net).length === 2 && late.every((q) => closeTo(q.shown, q.net ? q.now : q.ahead, 1e-5) && !closeTo(q.shown, q.net ? q.ahead : q.now, 1e-3)), late.map((q) => `${q.c.name}: ${q.net ? "network" : "autopilot"}`).join(", "));
         }
 
         // the PD fighters' brain rows LATE in the fight, when they thrust and strafe, turn and fire: every fighter's five commands against the same fight run here
         {
             const lateRows = r.late.rows, refL = BS.build(1, "beam").arena; for (let i = 0; i < r.late.tick; i++) SA.stepSpaceArena(refL);
-            const want = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const c = refL.crafts[i], foe = SA.nearestFoe(refL, c), aim = SA.fighterAim(refL, c, foe), d = AP.decide(c.body, aim.target, aim.opts); return { x: P6.features(c.body, aim.target, aim.opts), y: [0, 1, 2].map((a) => clamp1(d.torqueBody[a] / (c.body.I[a] * P6.TORQUE_GAIN))).concat([d.thrust > 0 ? 1 : -1, d.firing ? 1 : -1]) }; });
-            ok("!! THE PD FIGHTERS' ROWS ARE THEIR OWN AT TICK 480 TOO, when the fight is under way: all eight fighters' twelve features and five commands (the torque about each axis over I x 40, the thrust at +1 or -1, the trigger at +1 or -1) are the module's to 1e-5 -- and in this fight some fighter has its thrust CUT (-1: it is strafing), some its engine on, some its trigger pulled, and the pitch and yaw torques are not zero (a row of zeros would pass anything; the PD's are small here, 0.01 and 0.04 of the network's full scale, and the row holds them to 1e-5)",
-                lateRows.every((rows, k) => rows.length === 2 && closeTo(rows[0].values, want[k].x, 1e-5) && closeTo(rows[1].values, want[k].y, 1e-5)) && want.some((q) => q.y[3] === -1) && want.some((q) => q.y[3] === 1) && want.some((q) => q.y[4] === 1) && want.some((q) => Math.abs(q.y[1]) > 0.005) && want.some((q) => Math.abs(q.y[2]) > 0.02), want.map((q) => q.y.map((v) => v.toFixed(2)).join("/")).join(" "));
+            const want = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const c = refL.crafts[i], foe = SA.nearestFoe(refL, c), aim = SA.fighterAim(refL, c, foe), d = PAGE_PD(c.body, aim.target, aim.opts), d0 = AP.decide(c.body, aim.target, aim.opts); return { x: P6.features(c.body, AA.aheadOf(c.body, aim.target, aim.opts), aim.opts), x0: P6.features(c.body, aim.target, aim.opts), y0: d0.torqueBody.map((v, a) => clamp1(v / (c.body.I[a] * P6.TORQUE_GAIN))), y: [0, 1, 2].map((a) => clamp1(d.torqueBody[a] / (c.body.I[a] * P6.TORQUE_GAIN))).concat([d.thrust > 0 ? 1 : -1, d.firing ? 1 : -1]) }; });
+            ok("!! THE PD FIGHTERS' ROWS ARE THEIR OWN AT TICK 480 TOO, when the fight is under way: all eight fighters' twelve features and five commands (the torque about each axis over I x 40, the thrust at +1 or -1, the trigger at +1 or -1) are the page's autopilot's to 1e-5, aiming ahead (2026-12-24): the point it steers for and the torque that takes it there, and not the arena's own autopilot's where a fighter strafes -- and in this fight some fighter has its thrust CUT (-1: it is strafing), some its engine on, some its trigger pulled, and the pitch and yaw torques are not zero (a row of zeros would pass anything; the PD's are small here, 0.01 and 0.04 of the network's full scale, and the row holds them to 1e-5)",
+                lateRows.every((rows, k) => rows.length === 2 && closeTo(rows[0].values, want[k].x, 1e-5) && closeTo(rows[1].values, want[k].y, 1e-5)) && lateRows.some((rows, k) => !closeTo(rows[0].values, want[k].x0, 1e-3) && !closeTo(rows[1].values.slice(0, 3), want[k].y0, 1e-3)) && want.some((q) => q.y[3] === -1) && want.some((q) => q.y[3] === 1) && want.some((q) => q.y[4] === 1) && want.some((q) => Math.abs(q.y[1]) > 0.005) && want.some((q) => Math.abs(q.y[2]) > 0.02), want.map((q) => q.y.map((v) => v.toFixed(2)).join("/")).join(" "));
         }
 
         // ---- 5b the interlock and the hold, on the page ----
@@ -735,8 +753,8 @@ else {
             sa.shown.map((s, k) => s.dead === (k === portSeat || k === mainSeat0)).every(Boolean) && sa.works.map((w, k) => w === !(k === portSeat || k === mainSeat0)).every(Boolean) && sa.partsOut.slice().sort().join() === "engine pod 2,main turret A,port PD 1" && /parts out: .*port PD 1/.test(sa.card) && /parts out: .*main turret A/.test(sa.card) && sa.log.some((l) => /port PD 1 OUT/.test(l)) && sa.log.some((l) => /main turret A OUT/.test(l)) && r.pdOutTexts.includes("SEAT OUT") && r.mainOutTexts.includes("SEAT OUT") && !r.pdWorksTexts.includes("SEAT OUT"), `${sa.partsOut}; ${sa.card.split("\n").slice(-1)[0].slice(0, 120)}`);
 
         // ---- 7 the wave-motion cannon ----
-        const cn = r.cannon, cannonRef = BS.fight(3, "swarm", { gunners: "green" });
-        ok("!! THE WAVE-MOTION CANNON IS DRAWN: its charge sphere starts small and grows as the cannon charges (the card says the percentage), a beam is drawn the tick it fires and is gone within a second, the log says it fired and how many craft were in it, the charge starts again from 0 -- in the pinned fight where it fires exactly once (green gunners, a swarm, seed 3)",
+        const cn = r.cannon, cannonRef = BS.fight(3, "swarm", { ...TWIN, gunners: "green" });
+        ok("!! THE WAVE-MOTION CANNON IS DRAWN: its charge sphere starts small and grows as the cannon charges (the card says the percentage), a beam is drawn the tick it fires and is gone within a second, the log says it fired and how many craft were in it, the charge starts again from 0 -- in the pinned fight where it fires exactly once (green gunners, a swarm, seed 3, the autopilot's network twin)",
             cn.firedAt !== null && cannonRef.ship.waves === 1 && cn.start.beam === false && cn.mid.charge > cn.start.charge * 3 && /[1-9]\d?% charged/.test(cn.midCard) && cn.afterFire.beam === true && cn.later.beam === false && cn.afterFire.charge < cn.mid.charge && cn.log.length === 1 && /WAVE-MOTION CANNON fires — \d+ craft in the beam \(400 each\)/.test(cn.log[0]) && cn.charge < 0.1 && /fired 1/.test(cn.cardAfter), `fired at tick ${cn.firedAt}; charge scale ${cn.start.charge.toFixed(2)} -> ${cn.mid.charge.toFixed(2)} -> ${cn.afterFire.charge.toFixed(2)}; ${cn.log[0]}`);
 
         // ---- 8 the markers, the dead ----
@@ -819,13 +837,13 @@ else {
 
         // ==== SHIPFORM-BEGIN (node): the second ship in station and the ships that collide ----
         {
-            const F = r.form, O = { fighters: 8, gunners: "regular", behaviour: "face", cruise: 0.3 }, G12 = { fighters: 12, gunners: "green" };
+            const F = r.form, O = { fighters: 8, gunners: "regular", behaviour: "face", cruise: 0.3 }, G12 = { pilot: P6.pilotFor(P6.handWeights()), fighters: 12, gunners: "green" };
             const lib = (kind, seed, o) => BS.fight(seed, kind, o), hpOf = (t) => t.ships.map((q) => Math.round(q.hpLeft)).join();
             const L = { off: lib("beam", 1, { ...O, ships: 2 }), on: lib("beam", 1, { ...O, ships: 2, formation: true }), one: lib("beam", 1, O), pass: lib("stern", 8, { ...G12, ships: 2 }), hit: lib("stern", 8, { ...G12, ships: 2, shipCollisions: true }), both: lib("stern", 8, { ...G12, ships: 2, shipCollisions: true, formation: true }) };
             ok("!! THE FORMATION BOX IS THE FIGHT THE MODULE FLIES: with two ships the second keeps its station -- battleshipFight.fight()'s tally with formation in every count, the state says so, the box is ticked and the second ship's card says 'keeps its station on the battleship: n units from its slot'; the fight without it is the one with both ships facing, and its card says nothing of a station",
                 same(F.on.tally, L.on) && F.on.formation === true && F.on.sel.join() === "true,false,2" && /keeps its station on the battleship: \d+\.\d units from its slot/.test(F.on.cards[2]) && same(F.off.tally, L.off) && F.off.formation === false && !F.off.cards.some((c) => /station/.test(c)) && !same(F.on.tally, F.off.tally) && hpOf(F.on.tally) === hpOf(L.on), `${F.on.tally.killed} down, ${hpOf(F.on.tally)} | ${F.off.tally.killed} down`);
             ok("!! A FORMATION WITH ONE SHIP IS NOTHING, AND THE PAGE DOES NOT FALL OVER: with the box ticked and one ship the fight is the one-ship fight (battleshipFight.fight() with no formation), the state says no formation although the box stays ticked, and no card speaks of a station", same(F.one.tally, L.one) && F.one.formation === false && F.one.ships === 1 && F.one.sel.join() === "true,false,1" && !F.one.cards.some((c) => /station/.test(c)));
-            ok("!! THE SHIPS-COLLIDE BOX IS THE FIGHT WHERE THEY MEET: the stern attack of seed 8 (twelve fighters, green gunners, two ships) ends the ships on 1,500 and 1,320 without it and 1,450 and 1,270 with it -- the tallies of battleshipFight.fight() with and without shipCollisions in every count -- and the page's log says THE SHIPS COLLIDED twice with it (55.9 s and 56.9 s, 25 each) and never without; with the formation as well they never meet (294 and 1,338 left, no log line)",
+            ok("!! THE SHIPS-COLLIDE BOX IS THE FIGHT WHERE THEY MEET: the stern attack of seed 8 (twelve fighters flown by the autopilot's network twin, green gunners, two ships) ends the ships on 1,500 and 1,320 without it and 1,450 and 1,270 with it -- the tallies of battleshipFight.fight() with and without shipCollisions in every count -- and the page's log says THE SHIPS COLLIDED twice with it (55.9 s and 56.9 s, 25 each) and never without; with the formation as well they never meet (294 and 1,338 left, no log line)",
                 same(F.pass.tally, L.pass) && F.pass.hp.join() === "1500,1320" && F.pass.seen.length === 0 && same(F.hit.tally, L.hit) && F.hit.hp.join() === "1450,1270" && F.hit.shipCollisions === true && F.hit.seen.length === 2 && /^55\.9 s  THE SHIPS COLLIDED: battleship and second ship \(-25 each\)$/.test(F.hit.seen[0]) && /^56\.9 s  THE SHIPS COLLIDED/.test(F.hit.seen[1])
                 && same(F.both.tally, L.both) && F.both.hp.join() === "294,1338" && F.both.seen.length === 0 && F.both.formation === true && F.both.sel.join() === "true,true,2", `${F.hit.seen.join(" | ")}`);
             ok("!! THE TWO BOXES START THE FIGHT THEY NAME, AND THE URL SETS THEM: ticking formation, then ships collide, each starts a new fight (the tick is back to 0) whose state says so; ?ships=2&formation=1&collide=1 starts a two-ship fight with both on and both boxes ticked",
@@ -842,7 +860,7 @@ else {
                 !!K && K.url.rocks === 24 && K.url.meshes === 24 && K.url.checked === true && K.off.rocks === 0 && K.off.meshes === 0 && K.off.checked === false && K.off.struck === false && K.on.tick === 0 && K.on.rocks === 24 && K.on.meshes === 24 && K.back.rocks === 0 && K.back.meshes === 0,
                 K ? JSON.stringify({ url: K.url, on: K.on, back: K.back }) : "no result");
             ok("!! THE PAGE FLIES THE ENGINE'S ROCK FIGHT: bow, seed 2, the page's tally equals battleshipFight.fight() with rocks 24 in every count, the struck fighters are logged and carded, and rounds were stopped by rocks",
-                !!K && K.fight.done && same(K.fight.tally, ref) && ref.struck > 0 && K.fight.struckLog >= ref.struck && new RegExp(ref.struck + " struck a rock").test(K.fight.card) && K.fight.stopped > 0,
+                !!K && K.fight.done && same(K.fight.tally, ref) && ref.struck > 0 && K.fight.struckLog === ref.struck && new RegExp(ref.struck + " struck a rock").test(K.fight.card) && K.fight.stopped > 0,
                 K ? `struck ${K.fight.tally.struck}, stopped ${K.fight.stopped}, logged ${K.fight.struckLog}` : "");
         }
         // ==== ROCKS-END (node)
@@ -867,6 +885,9 @@ else {
                 N ? `page struck ${N.fight.tally.struck}, damage ${N.fight.tally.damageOnShip}; study struck ${ref.struck}, damage ${ref.damageOnShip}; aimed ${N.fight.aimed}, hand-back ${N.fight.handBack}` : "");
         }
         {
+            let AN = null, GN = null; AN = BF.build(2, "bow", { rocks: 24, pilot: NV.navPilot(() => AN, () => GN) }).arena; GN = NV.buildField(AN.rocks, [...NV.shipOf(AN).body.pos], SA.STRAFE_RANGE, { lane: true }); for (let i = 0; i < 510; i++) SA.stepSpaceArena(AN);
+            const strafers = [1, 2, 3, 4, 5, 6, 7, 8].filter((i) => !AN.crafts[i].dead && AN.crafts[i].mode === "strafe").map((i) => { const c = AN.crafts[i], aim = SA.fighterAim(AN, c, SA.nearestFoe(AN, c)), d = AP.decide(c.body, aim.target, aim.opts); return { shown: r.nav.rows[i - 1], now: P6.features(c.body, aim.target, aim.opts), ahead: P6.features(c.body, AA.aheadOf(c.body, aim.target, aim.opts), aim.opts), torque: [0, 1, 2].map((a) => clamp1(d.torqueBody[a] / (c.body.I[a] * P6.TORQUE_GAIN))) }; });
+            ok("!! UNDER THE NAVIGATION LAYER, which sets the page's autopilot aside, a strafing fighter's brain window is the ship as it is and the arena's own autopilot's commands, not the point 0.6 s ahead (2026-12-24, docs/BATTLESHIP-AIM.md): the five strafing at tick 510", strafers.length === 5 && strafers.every((q) => closeTo(q.shown[0].values, q.now, 1e-5) && !closeTo(q.shown[0].values, q.ahead, 1e-3) && closeTo(q.shown[1].values.slice(0, 3), q.torque, 1e-5)), `${strafers.length} strafing`);
             const C = r.nav && r.nav.cap, refC = RN.flyOne({ seed: 2, kind: "bow", arm: "LC" });   // the study's arm LC: the lane with the doctrine's cap, on the same fight
             ok("!! ?nav=1&navcap=1 CAPS THE LAYER: the box ticked and the log saying so; the cap box does nothing (unticked, disabled) without the nav layer",
                 !!C && C.url.cap === true && C.url.checked === true && C.url.logged === true && C.noNav.cap === false && C.noNav.checked === false && C.noNav.disabled === true,

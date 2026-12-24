@@ -134,3 +134,26 @@ These numbers were seen before registering, and the setups below were chosen fro
 - **The mix stays the ship's fight:** 9 of 512, where it won none of 512 against weaker gunners in `docs/BATTLESHIP-MIDDLE.md`.
 
 **The expectations were right on four of five.** Reading 4 failed at 82.
+
+## KEITH'S CALL 2026-12-24: "Put it on the page"
+
+**On `space-battleship.html` the autopilot's fighters aim 0.6 s ahead while they strafe.** The rule is `brain/fighterAimAhead.mjs`, which this round's tool now flies too, so the page and the round cannot drift apart.
+- **Where:** where the page's autopilot flies the attackers alone, its place in the mix, and where it stands in for a pilot that is off or did not load.
+- **Not:** the escorts, which chase fighters and do not strafe; the navigation layer, which has its own steering; and the network written from the autopilot, which stays the autopilot as it was. The box says which of the two aims ahead.
+- **The page opens as it did,** on the autopilot, eight fighters and `regular` gunners. That fight is now one either side can win.
+- **The brain window** shows an autopilot's fighter the point it steers for, not the ship, while it strafes.
+- **The notes on the gunners and the pilots** had said that only the shipped pilot can destroy the ship. They now say `regular` gunners are the fair fight for the autopilot, and `middle` for the shipped pilot.
+- **Nothing else flies it:** `brain/spaceArena.mjs` and `brain/battleshipFight.mjs` are as they were, and so is every other page.
+
+**Against the page's other gunners it was only practised,** 32 fights each on practice seeds 21-28, for the wording of the notes. No round rests on it:
+
+| gunners | the attackers win | the ship | neither |
+|---|---|---|---|
+| `regular` | 16 | 16 | 0 |
+| `middle` | 29 | 2 | 1 |
+| `green` | 32 | 0 | 0 |
+| `ace` | 0 | 32 | 0 |
+| `regular`, the trained fruit fly at the guns | 22 | 10 | 0 |
+| `regular`, the trained GPU Brain at the guns | 5 | 27 | 0 |
+| `green`, the trained fruit fly | 29 | 0 | 3 |
+| `green`, the trained GPU Brain | 31 | 1 | 0 |
