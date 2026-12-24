@@ -1,0 +1,5 @@
+[study] denoise-r102-test (fly, 1 parts, 1 at once): Round 102's test (section 226): the history relit for the light's change against Bt, and U_TN and U_TQN on each, on 48 new scenes (R 117000-117023, C 118000-118023), each with its objects moving and with its lights moving -- one CPU harvest, nothing trained
+[study] denoise-r102-test part 1/1: node tools/denoiseStudy.mjs --harvest-upscale-temporal-test --round 102 --cache C:\Users\howdy\.swek\peerjobs\cache\denoise-r102-test
+[study] denoise-r102-test part 1/1 exit 0 in 37239.3 s
+[study] render/denoise-results-upscale-relight-r102.json: produced, 101727 bytes, returned as rig-out/denoise-r102-test--denoise-results-upscale-relight-r102.json
+[study] denoise-r102-test: FLOWN (37239 s on 12 cores, node v24.15.0, win32); wrote rig-out/denoise-r102-test-report.json

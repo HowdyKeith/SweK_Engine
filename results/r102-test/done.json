@@ -1,0 +1,16 @@
+{
+ "id": "r102-test",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 37280.089,
+ "files": [
+  "peerjob.log",
+  "rig-out/denoise-r102-test--denoise-results-upscale-relight-r102.json",
+  "rig-out/denoise-r102-test-part1.log",
+  "rig-out/denoise-r102-test-report.json"
+ ],
+ "skipped": [],
+ "finished": "2026-12-24T11:40:56.754Z",
+ "note": ""
+}
