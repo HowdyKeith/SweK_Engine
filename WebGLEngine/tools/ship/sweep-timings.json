@@ -3291,7 +3291,8 @@
   "tools/ship/frontDoor-selfcheck.mjs": 3574,
   "tools/ship/changed-selfcheck.mjs": 9233,
   "tools/ship/hardwareSession-selfcheck.mjs": 3679,
-  "tools/ship/bridgeRoutes-selfcheck.mjs": 161
+  "tools/ship/bridgeRoutes-selfcheck.mjs": 161,
+  "tools/ship/tunnelLogin-selfcheck.mjs": 4643
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6464,7 +6465,8 @@
   "tools/ship/frontDoor-selfcheck.mjs": 0,
   "tools/ship/changed-selfcheck.mjs": 0,
   "tools/ship/hardwareSession-selfcheck.mjs": 0,
-  "tools/ship/bridgeRoutes-selfcheck.mjs": 0
+  "tools/ship/bridgeRoutes-selfcheck.mjs": 0,
+  "tools/ship/tunnelLogin-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9637,7 +9639,8 @@
   "tools/ship/frontDoor-selfcheck.mjs": "2026-12-24T14:53:50.447Z",
   "tools/ship/changed-selfcheck.mjs": "2026-12-24T14:54:00.157Z",
   "tools/ship/hardwareSession-selfcheck.mjs": "2026-12-24T14:54:04.222Z",
-  "tools/ship/bridgeRoutes-selfcheck.mjs": "2026-12-24T14:54:04.776Z"
+  "tools/ship/bridgeRoutes-selfcheck.mjs": "2026-12-24T14:54:04.776Z",
+  "tools/ship/tunnelLogin-selfcheck.mjs": "2026-12-24T15:13:24.962Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12728,7 +12731,8 @@
   "tools/ship/frontDoor-selfcheck.mjs": 60000,
   "tools/ship/changed-selfcheck.mjs": 60000,
   "tools/ship/hardwareSession-selfcheck.mjs": 60000,
-  "tools/ship/bridgeRoutes-selfcheck.mjs": 60000
+  "tools/ship/bridgeRoutes-selfcheck.mjs": 60000,
+  "tools/ship/tunnelLogin-selfcheck.mjs": 60000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15896,7 +15900,8 @@
   "tools/ship/frontDoor-selfcheck.mjs": true,
   "tools/ship/changed-selfcheck.mjs": true,
   "tools/ship/hardwareSession-selfcheck.mjs": true,
-  "tools/ship/bridgeRoutes-selfcheck.mjs": true
+  "tools/ship/bridgeRoutes-selfcheck.mjs": true,
+  "tools/ship/tunnelLogin-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -19428,7 +19433,8 @@
   "tools/ship/frontDoor-selfcheck.mjs": 3574,
   "tools/ship/changed-selfcheck.mjs": 9233,
   "tools/ship/hardwareSession-selfcheck.mjs": 3679,
-  "tools/ship/bridgeRoutes-selfcheck.mjs": 161
+  "tools/ship/bridgeRoutes-selfcheck.mjs": 161,
+  "tools/ship/tunnelLogin-selfcheck.mjs": 4643
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -22497,7 +22503,8 @@
   "tools/ship/frontDoor-selfcheck.mjs": "2026-12-24T14:53:50.447Z",
   "tools/ship/changed-selfcheck.mjs": "2026-12-24T14:54:00.157Z",
   "tools/ship/hardwareSession-selfcheck.mjs": "2026-12-24T14:54:04.222Z",
-  "tools/ship/bridgeRoutes-selfcheck.mjs": "2026-12-24T14:54:04.776Z"
+  "tools/ship/bridgeRoutes-selfcheck.mjs": "2026-12-24T14:54:04.776Z",
+  "tools/ship/tunnelLogin-selfcheck.mjs": "2026-12-24T15:13:24.962Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -37043,6 +37050,9 @@
   ],
   "tools/ship/bridgeRoutes-selfcheck.mjs": [
    161
+  ],
+  "tools/ship/tunnelLogin-selfcheck.mjs": [
+   4643
   ]
  },
  "contended": {
@@ -40112,7 +40122,8 @@
   "tools/ship/frontDoor-selfcheck.mjs": false,
   "tools/ship/changed-selfcheck.mjs": false,
   "tools/ship/hardwareSession-selfcheck.mjs": false,
-  "tools/ship/bridgeRoutes-selfcheck.mjs": false
+  "tools/ship/bridgeRoutes-selfcheck.mjs": false,
+  "tools/ship/tunnelLogin-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -43285,7 +43296,8 @@
   "tools/ship/frontDoor-selfcheck.mjs": "alone",
   "tools/ship/changed-selfcheck.mjs": "alone",
   "tools/ship/hardwareSession-selfcheck.mjs": "alone",
-  "tools/ship/bridgeRoutes-selfcheck.mjs": "alone"
+  "tools/ship/bridgeRoutes-selfcheck.mjs": "alone",
+  "tools/ship/tunnelLogin-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

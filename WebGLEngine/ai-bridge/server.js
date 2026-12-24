@@ -2022,6 +2022,7 @@ const workbookBridge = require("./workbookBridge.js");     // v1124 — assemble
 const packagerBridge = require("./packagerBridge.js");     // v1125 — Gmail-safe copy of the whole engine
 const githubBridge = require("./githubBridge.js");         // v1126 — manage your GitHub repos + publish releases
 const githubRoutes = require("./routes/github.js");           // 2026-12-24 -- /github/*
+const tunnelVisitor = require("./tunnelVisitor.js");         // 2026-12-24 -- who came through a tunnel, and that they log in
 const townRoutes = require("./routes/town.js");               // 2026-12-24 -- /town/*: friends in avatar-town.html
 const sourceChainBridge = require("./sourceChainBridge.js"); // v3964 — clone -> verify -> STOP; publish is a second, gated press
 const rustdeskBridge = require("./rustdeskBridge.js");
@@ -4157,6 +4158,7 @@ function setPassword(pw) {
 function authLanExempt() { return !!(loadAuth() || {}).lanExempt; }
 function setLanExempt(on) { const a = loadAuth() || {}; a.lanExempt = !!on; saveAuth(a); return { ok: true, lanExempt: a.lanExempt }; }
 function _isLan(req) {
+    if (tunnelVisitor.viaTunnel(req)) return false;   // 2026-12-24 -- a tunnel pointed at this machine's own LAN address is still a tunnel
     const ip = String(req.socket.remoteAddress || "").replace(/^::ffff:/, "");
     return /^10\./.test(ip) || /^192\.168\./.test(ip) || /^172\.(1[6-9]|2\d|3[01])\./.test(ip) || /^169\.254\./.test(ip) || /^(fe80:|fc|fd)/i.test(ip);
 }
@@ -4179,7 +4181,8 @@ function reqAuthed(req) { if (!authEnabled()) return true; const t = _cookie(req
 // remoteAddress is the LAN IP (not 127.*). Without this, same-machine requests read as remote and
 // local-only features (the FS picker, the "faster engine" banner) misfire with "auth required".
 const _ownIPs = (() => { const s = new Set(["127.0.0.1", "::1"]); try { const ifs = os.networkInterfaces(); for (const name of Object.keys(ifs)) for (const ni of (ifs[name] || [])) if (ni && ni.address) s.add(String(ni.address).replace(/^::ffff:/, "")); } catch {} return s; })();
-function _isLocalReq(req) { const a = String(req.socket.remoteAddress || "").replace(/^::ffff:/, ""); return /^(::1|127\.)/.test(a) || _ownIPs.has(a); }
+// 2026-12-24 -- and never a tunnel's visitor, whose socket is cloudflared's or tailscale's own, on this machine
+function _isLocalReq(req) { if (tunnelVisitor.viaTunnel(req)) return false; const a = String(req.socket.remoteAddress || "").replace(/^::ffff:/, ""); return /^(::1|127\.)/.test(a) || _ownIPs.has(a); }
 // v1580 — "trusted" = the machine itself, OR a logged-in session, OR (when "allow my local network
 // without a password" is on) any private-LAN client. The Security checkbox sets auth.lanExempt and
 // the global page gate already honors it; this helper extends the SAME exemption to the per-feature
@@ -4699,6 +4702,8 @@ function _swekStore() {
 }
 
 const server = http.createServer((req, res) => {
+    // 2026-12-24 -- a tunnel's visitor is asked for the password HERE, before the thirty-odd bridges below that answer ahead of the auth gate
+    { const halt = tunnelVisitor.stop(req, { enabled: authEnabled, authed: reqAuthed, isPublic: (p) => AUTH_PUBLIC.has(p) }); if (halt) { res.writeHead(halt.status, halt.location ? { Location: halt.location } : { "Content-Type": "application/json" }); res.end(halt.location ? undefined : JSON.stringify({ ok: false, error: halt.error })); return; } }
     // v1912 — register remote (through-tunnel) sessions for EVERY request, not only static-file
     // serves. Previously _noteRemote ran only inside serveStaticFile(), reached AFTER the API routes
     // return — so a remote client hitting API endpoints (or an idle browser only polling
@@ -5075,6 +5080,8 @@ const server = http.createServer((req, res) => {
             // do, "has a session" decides whether the unlock button has anything to unlock. Collapsing them is
             // how this started.
             const it = _cookie(req, "ve_idle"); const iv = it && _idleValid(it); const is = it && _idleSessions.get(it); return J({ ok: true, enabled: authEnabled(), authed: _isTrustedReq(req), sessionAuthed: reqAuthed(req), lanExempt: authLanExempt(), local: _isLocalReq(req), idleUnlocked: !!iv, idleExpiresInMs: iv && is ? Math.max(0, is.exp - Date.now()) : 0 }); }
+        // 2026-12-24 -- with no password set reqAuthed says yes to everybody, so a tunnel's visitor could set the password, or open the LAN, for the machine's owner
+        if (req.method === "POST" && (ap === "/auth/setup" || ap === "/auth/lanexempt") && tunnelVisitor.viaTunnel(req) && !authEnabled()) return J({ ok: false, error: "set from the host machine" }, 403);
         if (req.method === "POST" && ap === "/auth/lanexempt") {
             if (!_isLocalReq(req) && !reqAuthed(req)) return J({ ok: false, error: "set from the host machine" }, 403);
             return body(d => J(setLanExempt(!!d.on)));

@@ -41,6 +41,8 @@
   </div>
 </div>
 <script>
+  // 2026-12-24 -- back to the page that was asked for (a friend's link to the town), and only to a page here: "//elsewhere" and "https:" are other sites
+  const next = (() => { try { const u = new URL(new URLSearchParams(location.search).get("next") || "/", location.origin); return u.origin === location.origin && u.pathname !== "/login.html" ? u.pathname + u.search + u.hash : "/"; } catch { return "/"; } })();
   const $ = id => document.getElementById(id);
   const msg = (t, cls) => { const m = $("msg"); m.textContent = t || ""; m.className = cls || ""; };
   async function status(){ try { return await fetch("/auth/status").then(r=>r.json()); } catch { return {}; } }
@@ -51,7 +53,7 @@
     msg("Signing in…");
     try {
       const r = await fetch("/auth/login", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ password, name }) }).then(x=>x.json());
-      if (r.ok) { msg("Welcome, " + (r.name || name) + " — redirecting…", "good"); location.href = "/"; }
+      if (r.ok) { msg("Welcome, " + (r.name || name) + " — redirecting…", "good"); location.href = next; }
       else msg(r.error || "Wrong password", "bad");
     } catch { msg("Bridge unreachable", "bad"); }
   }

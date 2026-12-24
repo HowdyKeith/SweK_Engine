@@ -1118,8 +1118,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-24 (the avatar line's rounds 3 to 7): +3 gates, talkAloud, avatarTouch and paintGlb: 3283/3248/3189/3074 -> 3286/3251/3192/3077; distinctDefinitions 77 -> 78. Read off the gate.
     // 2026-12-24 (the avatar line's second rounds 3 to 8): +5 gates, avatarMind, avatarSees, solidMaterials, makeAvatar and avatarTown, the shared spelling: 3286/3251/3192/3077 -> 3291/3256/3197/3082; distinctDefinitions 78 held. Read off the gate.
     // 2026-12-24 (the ten improvement rounds): +6 gates, frontDoor, changed, hardwareSession, bridgeRoutes, townWorld and townFriends: 3291/3256/3197/3082 -> 3297/3262/3198/3083, unknownSignature 74 -> 79 (five define ok mid-line, which this reader does not follow). Read off the gate.
-    gates: 3297, usesOk: 3262, definesOk: 3198, importsOk: 0,
-    distinctDefinitions: 78, nameFirst: 3083, condFirst: 100, unknownSignature: 79,
+    // 2026-12-24 (tunnel visitors log in): +1 gate, tunnelLogin: 3297/3262/3198/3083 -> 3298/3263/3199/3084, distinctDefinitions 78 -> 79. Read off the gate.
+    gates: 3298, usesOk: 3263, definesOk: 3199, importsOk: 0,
+    distinctDefinitions: 79, nameFirst: 3084, condFirst: 100, unknownSignature: 79,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
