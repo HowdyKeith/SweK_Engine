@@ -9157,3 +9157,36 @@ All five checks held, and the third is the one that matters: **EACH and TOGETHER
 **And a finding about this round's own tests, which is why both defects are written here.** Thirty deliberate breaks of the lab's real-time code left eight unanswered: the rate slider the page draws was never read (only its values, passed by hand), the ms a step was never checked, no sheet was asked for real time as its very first frame, and no sheet ran without a network. A new row was written for each of those and the stalled-batch total added to the old one; re-broken, all eight are red by name. Two others are equivalent and are logged with their reasons rather than chased: the owed-time `Math.max` moved out of its `if` cannot change a thing (when no step is due the clock is less than a step past the mark, so the max always picks the mark), and trimming the pace window by its oldest frame while keeping two is a variant of the same rule that nothing this round claims tells apart.
 
 **What it does not say.** Anything about the per-iteration path or about self-contact off, which were not run; anything about a card that is not parked (H189: with gaps the clock falls, and these batches have no gaps inside them); and nothing about ten or twenty steps at once, which were not asked.
+
+## Round H192, REGISTERED 2026-12-24 -- one command buffer for a whole batch of cloth steps, and what writing commands actually costs
+
+**WHY.** H190 sends five cloth steps without waiting for any of them, and what is left of the host's time is writing their commands: **0.64 to 2.21 ms a step** on Greener's GTX 1080, against 0.03 to 0.08 ms waiting for the answer. The card is busy 58 to 79% of the wall, so the 80% H190 asked for was not reached, and TWIST at 20 iterations and DRAPE at 10 miss a 16.7 ms frame by 4 to 6 ms a batch. All of what is left is now in one place.
+
+**A REFINEMENT OF THE BACKLOG'S IDEA, WRITTEN DOWN BEFORE THE RUN.** `nedo-cloth-step-encode` asks whether "one set can serve every step of a batch (the uniforms it differs by moved into a buffer the card reads)". A WebGPU command buffer **can be submitted once**, so one recorded set cannot be replayed for five steps however the uniforms are arranged, and moving the slot index to the card would not change that. What CAN be done without moving anything is to write all five steps' commands into **one encoder** and finish it once: the slots stay baked a step at a time inside the single buffer, so the answer must be the same bit for bit, and what is saved is four encoders and four `finish()` calls a batch. This round measures that, and measures the floor it is bounded by.
+
+**THE ARMS (300 steps a cell, from rest, a batch of five at a time, interleaved as H190 does so a drooping clock hits every arm alike).** Seven cells: HANG 5, HANG 10, TWIST 5, TWIST 20, DRAPE 5, DRAPE 10, FOLD 5.
+1. **ONE** -- a step a call, as the lab ran before H190.
+2. **EACH** -- five command buffers, five submissions (H190's EACH).
+3. **TOGETHER** -- five command buffers, one submission (H190's TOGETHER, and what the lab runs today).
+4. **ONEBUF** -- one command buffer holding all five steps, one submission (`chain.oneBuffer`, new in this round).
+
+**THE READING THAT BOUNDS IT.** Beside the arms, on the same device: the time to make an encoder, open and close an empty compute pass and finish it, over 300 goes -- **the cost of a command buffer that does nothing**. One buffer a batch can save at most four of those a batch, whatever else is true, so this reading is what says in advance how much of the 3.2 to 11 ms a batch is even reachable.
+
+**THE CHECKS (any one failing means NOT WEIGHED).**
+1. The adapter is hardware (H103's rule).
+2. Every arm took 300 steps, every position finite, every pin on target, every step stamped.
+3. **EACH, TOGETHER and ONEBUF end every step where ONE does, bit for bit** (positions and velocity), and the last start the card formed for itself is the host's word for word.
+4. Pairs in at least 10 steps of DRAPE 10 and FOLD 5, and none of HANG or TWIST.
+5. The commands written ahead were used in at least 95% of every arm's steps.
+6. **The arms differ in the thing being measured:** ONEBUF recorded one command buffer a batch and TOGETHER five (`stats.buffers`, new in this round), so 60 against 300 over 300 steps.
+7. The empty-buffer reading is finite and above zero.
+
+**THE VERDICT, in four parts.**
+- `ONE BUFFER COSTS LESS`: ONEBUF's encode and ahead time together is at most **0.8** of TOGETHER's in at least 5 of the 7 cells.
+- `ONE BUFFER IS NO SLOWER`: ONEBUF's milliseconds a step are at most **1.02** of TOGETHER's in every cell.
+- `THE CARD IS KEPT BUSY`: ONEBUF's card-busy share is at least **0.8** in at least 5 cells.
+- `REAL TIME AT THE LAB'S ITERATIONS`: every cell the lab would pick (HANG 5, TWIST 20, DRAPE 10, FOLD 5) takes at most 16.7 ms for its batch of five under ONEBUF.
+
+**WHAT IT CANNOT SAY.** Whether a card other than the GTX 1080 pays the same per-buffer cost; whether the remaining host time is the dispatch calls themselves (this round bounds it but does not take a step's forty dispatches apart); anything about the lab page's own frame pacing, which H190 already measured separately.
+
+**EXPECTATIONS, before the run.** ONE BUFFER COSTS LESS 45% (the cost may be per dispatch rather than per buffer, and four buffers a batch is a small part of forty dispatches a step); ONE BUFFER IS NO SLOWER 85%; THE CARD IS KEPT BUSY 40% (H190 measured 58 to 79% and this round removes at most a few per cent of host time); REAL TIME AT THE LAB'S ITERATIONS 25%; the empty-buffer reading under 0.1 ms 70%; every arm bit for bit with ONE 90%.
