@@ -52,3 +52,36 @@ No practice was flown for this round.
 **What it will not say.** Why the beam is thin is not measured. No other hand, sight, pilot or number is flown.
 
 **Cost:** 2048 fights of up to 240 s, about seven minutes. The tool will be `tools/ship/bomberNarrowPasses.mjs`, flying the seeds in parallel shares. Its output, `brain/rig-results/bomber-narrow-passes.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-24 (read once, `node tools/ship/bomberNarrowPasses.mjs --read`)
+
+**Pre-round notes.** Seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. Each of its fights is the one the tool that flew it first flies. Twenty-nine sabotages went red by name and are in the gate's header; one got through the first time and has a check now. The record was committed unread, then read once.
+
+**Valid: all 2048 fights.** No bomber fell. Five were rammed, all in FLYER5 head-on. Bombers shot down of 256 (survivors in brackets); 24 each way are asked from each start and 256 to 768 in all:
+
+| fight | beam | behind | head-on | mixed | down of 1024 | fair? |
+|---|---|---|---|---|---|---|
+| **FLYER5** | 26 (230) | 81 (175) | 79 (172) | 63 (193) | **249** | **no** |
+| **GBRAIN3** | **18** (238) | 145 (111) | 202 (54) | 110 (146) | 475 | **no** |
+
+**THE READINGS:**
+1. "Five of the fruit fly's are a fair fight": **NOT SHOWN.** 249 of 1024 down in all, 7 under the 256 asked.
+2. "Three of the GPU Brain's are a fair fight": **NOT SHOWN.** 18 of 256 down from the beam, where 24 are asked.
+3. **THE BEAM IS WHERE BOTH ARE THINNEST.**
+
+**Together with the rounds before, 384 seeds a start:**
+
+| fight | beam | behind | head-on | mixed | in all |
+|---|---|---|---|---|---|
+| **FLYER5** | 38 (9.9 %) | 120 (31 %) | 123 (32 %) | 96 (25 %) | 377 of 1536 (24.5 %) |
+| **GBRAIN3** | 32 (8.3 %) | 225 (59 %) | 299 (78 %) | 168 (44 %) | 724 of 1536 (47 %) |
+
+The rule asks for 9.4 % from each start and 25 % in all.
+
+**What it means (per the meaning written first).**
+- **1 and 2 are not shown:** neither fight is to be called fair. `docs/BOMBER-FIVE-TRAINERS.md` and `docs/BOMBER-SHIP-HANDS.md` stand corrected by this round, and each says so now. The two miss differently. FLYER5 is the bomber's fight from everywhere, by a little. GBRAIN3 is an even fight in all, and hopeless only from the beam.
+- **The numbers stay,** five and three: the page has no better ones, and neither setting rested on this.
+- **3 is shown:** the beam is the start to look at, if anybody wants these fights evener.
+- Nothing on the page tells a visitor that either fight is fair. One line of its source does, a comment beside `GREEN_HANDS`, to be put right with the next change to the page.
+
+**The expectations were right on three of four.** Reading 1 (33) was expected to fail and did; reading 3 (96) and no arm unflyable (97) held; reading 2 failed at 65.

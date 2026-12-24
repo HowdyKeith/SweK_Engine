@@ -6074,7 +6074,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-narrow-passes",
-        blocker: "OPEN -- REGISTERED 2026-12-23 (docs/BOMBER-NARROW-PASSES.md): the two fights against the battleship's GPU Brain hand that passed the fairness rule at its edge, five trainers of the fruit fly trained to fly and three of the GPU Brain trained to fight, on twice the seeds; seeds 13401-13656; not yet flown",
+        blocker: "DONE -- read 2026-12-24 (docs/BOMBER-NARROW-PASSES.md, RESULT): neither narrow pass held up on 256 fresh seeds a start. Five trainers of the fruit fly trained to fly bring down 249 of 1024 against the battleship's GPU Brain hand, 7 under what is asked; three of the GPU Brain trained to fight bring down 475 of 1024 but only 18 of 256 from the beam, where 24 are asked. The beam is the thinnest start in both. The two earlier results are corrected; the page's numbers stay, since neither rested on the fight being fair",
         what: "Two of the day's results passed at the very edge of the fairness rule, one of them on two limits at once.",
         how: "Registered: eight arms at 256 seeds, no engine or page change; whether each is fair by the same rule doubled, and whether the beam is where both are thinnest, by rules written first.",
         why: "By the rule kept in these rounds a pass within 2 of a limit is confirmed on fresh seeds before anybody leans on it.",
