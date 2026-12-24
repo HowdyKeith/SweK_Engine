@@ -2,7 +2,7 @@
 //
 // THE STAGE OF fly-real.html: skeleton, poses and picture put together, and the loop that runs only while there is something to draw (registered first: docs/fly-real.md).
 //
-//   loadParts({ base, bristles })      the finished arrays, built in a worker (render/flyRealWorker.mjs); throws if the model is not there
+//   loadParts({ base, bristles, fly }) the finished arrays, built in a worker (render/flyRealWorker.mjs), of the female or, with fly "male", of him; throws if the model is not there
 //   createStage({ canvas, parts, soft, view, stateAt, onTick })
 //      .wake()                         something may have changed: look at once
 //      .setView(view)                  another camera
@@ -21,11 +21,11 @@ import { createPace, createStretch, finenessOf, canvasOf, cameraOf, VIEWS } from
 
 export const POLL_MS = 120, LOAD_MS = 30000, SOFT_BEATS = 8;
 
-export function loadParts({ base = "/vendor/flybody/", bristles = {}, worker = "/render/flyRealWorker.mjs" } = {}) {
+export function loadParts({ base = "/vendor/flybody/", bristles = {}, worker = "/render/flyRealWorker.mjs", fly = "female" } = {}) {
     return new Promise((done, fail) => {
         const w = new Worker(worker, { type: "module" }), end = (f, x) => { clearTimeout(late); w.terminate(); f(x); }, late = setTimeout(() => end(fail, new Error("the model took too long to load")), LOAD_MS);
         w.onmessage = ({ data }) => (data.ok ? end(done, data) : end(fail, new Error(data.why))); w.onerror = (e) => end(fail, new Error(e.message || "the worker did not start"));
-        w.postMessage({ json: base + "fly.json", bin: base + "fly.bin", bristles });
+        w.postMessage({ json: base + "fly.json", bin: base + "fly.bin", bristles, fly });
     });
 }
 
@@ -38,7 +38,7 @@ export async function createStage({ canvas, parts, soft = false, view = VIEWS.pa
     const same = (a, b) => { if (!a || !b || a.slide !== b.slide || a.beats.length !== b.beats.length) return false; for (let i = 0; i < a.q.length; i++) if (a.q[i] !== b.q[i]) return false; for (let k = 0; k < 3; k++) if (a.root.p[k] !== b.root.p[k]) return false; for (let k = 0; k < 4; k++) if (a.root.q[k] !== b.root.q[k]) return false; return a.beats.every((x, i) => x.every((v, j) => v === b.beats[i][j])); };
     const sameCam = (a, b) => a && b && a.az === b.az && a.el === b.el && a.fov === b.fov && a.follow === b.follow && a.at.every((x, i) => x === b.at[i]);
     function viewOf(whole) {
-        const pose = soft && whole.beats.length > SOFT_BEATS ? { ...whole, beats: Array.from({ length: SOFT_BEATS }, (_, i) => whole.beats[Math.floor(i * whole.beats.length / SOFT_BEATS)]) } : whole, p = poser.partsOf(pose, out); out.rows = p.rows; out.wingRows = p.wingRows; const c = cameraOf(cam, W / H, p.lift); stats.lift = p.lift;
+        const pose = soft && whole.beats.length > SOFT_BEATS ? { ...whole, beats: Array.from({ length: SOFT_BEATS }, (_, i) => whole.beats[Math.floor(i * whole.beats.length / SOFT_BEATS)]) } : whole, p = poser.partsOf(pose, out); out.rows = p.rows; out.wingRows = p.wingRows; const c = cameraOf(cam, W / H, p.lift, rig.size); stats.lift = p.lift;
         return { ...p, ...c, turn: 0, ground: [p.slide, 0], spread: 3.4, sharp: 0 };
     }
     function size(level) { const f = finenessOf(W, H, level); if (f.scale !== stats.scale || f.hair !== stats.hair || look.size[0] !== W || look.size[1] !== H) { look.resize(W, H, f.scale); look.bristles(f.hair); drawn = null; } stats.scale = f.scale; stats.hair = f.hair; stats.level = level; }

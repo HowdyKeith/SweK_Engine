@@ -9,6 +9,7 @@
 //   3  the larger view: it stops when nothing moves (FC4); its buttons, views, hand and words
 //   4  its replays, and whose messages it listens to
 //   5  the host moves it, through the real switch (FC5)
+//   6  HIM: the male on the same page, rows MC1 to MC6 of docs/fly-real-male.md (the register, commit e5ee476eb): his panel, his outline, his moving picture, what he costs; the choice on the larger view; the switch
 //
 // HOW A SOFTWARE BROWSER IS LET IN: the switch's entry has no `soft` flag and must not get one, so one of this gate's servers answers /fly-real.html with a redirect that adds it. The entry under test is the real one.
 //
@@ -29,6 +30,7 @@
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import crypto from "node:crypto";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
@@ -38,6 +40,7 @@ import { gateReport } from "./gateReport.mjs";
 import * as R from "../../render/flyRealRig.mjs";
 import * as X from "../../render/flyRealPose.mjs";
 import * as M from "../../render/flyRealMesh.mjs";
+import * as MALE from "../../render/flyRealMale.mjs";
 import * as FA from "../../render/flyActivity.mjs";
 import * as FT from "../../ui/flyAvatarText.mjs";
 import { VIEWS, SAMPLES, cameraOf } from "../../ui/flyRealPace.mjs";
@@ -78,15 +81,15 @@ function serve({ soft = false, gone = "" } = {}) {
 }
 /** Every page of the run: what it complained of, what it asked for, and what it could not get. */
 function watch(page, origin) {
-    const out = { errors: [], thrown: [], outside: [], missing: [], urls: 0 };
+    const out = { errors: [], thrown: [], outside: [], missing: [], urls: 0, paths: new Set() };
     page.on("pageerror", (e) => { const m = String(e.message).slice(0, 300); out.errors.push(m); out.thrown.push(m); }); page.on("console", (m) => { if (m.type() === "error") out.errors.push(m.text().slice(0, 300)); });
-    page.on("request", (r) => { const u = r.url(); out.urls++; if (!u.startsWith(origin) && !/^(data|blob|about):/.test(u)) out.outside.push(u.slice(0, 160)); }); page.on("response", (r) => { if (r.status() >= 400) out.missing.push(`${r.status()} ${new URL(r.url()).pathname}`); });
+    page.on("request", (r) => { const u = r.url(); out.urls++; if (u.startsWith(origin)) out.paths.add(new URL(u).pathname); if (!u.startsWith(origin) && !/^(data|blob|about):/.test(u)) out.outside.push(u.slice(0, 160)); }); page.on("response", (r) => { if (r.status() >= 400) out.missing.push(`${r.status()} ${new URL(r.url()).pathname}`); });
     return out;
 }
 // counted by this gate and not by the page: animation frames it asked for and drawing orders it gave
 const COUNT = () => {
-    const c = window.__calls = { frames: 0, draws: 0, opened: [] }, raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => raf((t) => { c.frames++; f(t); }); window.open = (...a) => { c.opened.push(a); return null; };
-    const P = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype; if (P) for (const n of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) { const g = P[n]; P[n] = function (...a) { c.draws++; return g.apply(this, a); }; }
+    const c = window.__calls = { frames: 0, draws: 0, tris: 0, opened: [] }, raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => raf((t) => { c.frames++; f(t); }); window.open = (...a) => { c.opened.push(a); return null; };
+    const P = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype; if (P) for (const n of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) { const g = P[n]; P[n] = function (...a) { c.draws++; if (a[0] === 4) c.tris += (n.startsWith("drawElements") ? a[1] : a[2]) / 3 * (n.endsWith("Instanced") ? a[a.length - 1] : 1); return g.apply(this, a); }; }
 };
 const NO_WEBGL2 = () => { for (const C of [window.HTMLCanvasElement, window.OffscreenCanvas]) if (C) { const g = C.prototype.getContext; C.prototype.getContext = function (k, ...a) { return k === "webgl2" ? null : g.call(this, k, ...a); }; } };
 const READY = () => window.__flyRealReady === true || (window.__flyReal && window.__flyReal.why !== "");
@@ -96,14 +99,16 @@ const quiet = (rec) => rec.errors.length === 0 && rec.outside.length === 0 && re
 
 // ---- this gate's own picture of where the fly is: the model's corners, turned by its own sums and seen through its own camera ----
 const json = JSON.parse(fs.readFileSync(path.join(ENG, "vendor/flybody/fly.json"), "utf8")), bin = fs.readFileSync(path.join(ENG, "vendor/flybody/fly.bin")), rig = R.makeRig(json), poser = X.makePoser(rig), fly = M.decodeFly(json, bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length));
-function cornersOnScreen(state, t, view, w, h) {
-    const pose = poser.poseOf(state, t), P = R.placeBodies(rig, pose.q, pose.root), c = cameraOf(view, w / h, Math.max(0, pose.root.p[2] - poser.stand.height)), sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], one = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); };
+/** The two flies as this gate knows them: his numbers made here, in node, from hers. */
+const HER = { fly, rig, poser, size: 1 }, HIM = (() => { const made = MALE.maleOf(json, fly), r = R.makeRig(made.json); return { fly: made.fly, rig: r, poser: X.makePoser(r), size: MALE.SIZE, made }; })();
+function cornersOnScreen(state, t, view, w, h, { fly, rig, poser, size } = HER) {
+    const pose = poser.poseOf(state, t), P = R.placeBodies(rig, pose.q, pose.root), c = cameraOf(view, w / h, size * Math.max(0, pose.root.p[2] - poser.stand.height), size), sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], one = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); };
     const f = one(sub(c.at, c.eye)), r = one(cross(f, [0, 0, 1])), u = cross(r, f), k = h / 2 / Math.tan(c.fov * Math.PI / 360), out = [];
     for (const m of fly.meshes) {
         if (/^wing_/.test(m.name) && /membrane|brown/.test(m.name)) continue; const thin = /black|bristle|claw|antenna/.test(m.name), [qw, qx, qy, qz] = [0, 1, 2, 3].map((j) => P.q[m.bone * 4 + j]), p = [0, 1, 2].map((j) => P.p[m.bone * 3 + j]);
         for (let v = m.v0; v < m.v0 + m.verts; v++) {
             const a = fly.pos.subarray(v * 3, v * 3 + 3), tx = 2 * (qy * a[2] - qz * a[1]), ty = 2 * (qz * a[0] - qx * a[2]), tz = 2 * (qx * a[1] - qy * a[0]), at = [p[0] + a[0] + qw * tx + qy * tz - qz * ty, p[1] + a[1] + qw * ty + qz * tx - qx * tz, p[2] + a[2] + qw * tz + qx * ty - qy * tx];
-            const d = sub(at, c.eye), z = dot(d, f); out.push([w / 2 + k * dot(d, r) / z, h / 2 - k * dot(d, u) / z, thin ? 1 : 0]);   // from the top left corner of the picture
+            const d = sub(at.map((x) => x * size), c.eye), z = dot(d, f); out.push([w / 2 + k * dot(d, r) / z, h / 2 - k * dot(d, u) / z, thin ? 1 : 0]);   // from the top left corner of the picture
         }
     }
     return out;
@@ -133,7 +138,7 @@ const LAB = async ({ pictures, mask, w, h }) => {
 const require_ = createRequire(import.meta.url), { chromium, from: pwFrom } = resolvePlaywright(require_), skip = browserSkipReason(chromium, pwFrom, HEADLESS_SHELL);
 if (skip) say("no browser on this box, so this gate is NOT READ: " + skip);
 else {
-    const plain = await serve(), soft = await serve({ soft: true }), bare = await serve({ soft: true, gone: "/vendor/flybody/fly.bin" });
+    const plain = await serve(), soft = await serve({ soft: true }), bare = await serve({ soft: true, gone: "/vendor/flybody/fly.bin" }), alone = await serve({ soft: true, gone: "/render/flyRealMale.mjs" });
     /** A browser of its own for `f`: { open, lab } and closed afterwards. */
     const inBrowser = (f) => async (ok) => {
         const b = await chromium.launch({ executablePath: HEADLESS_SHELL, args: webglLaunchArgs().args });
@@ -143,6 +148,18 @@ else {
         } finally { await b.close(); }
     };
     const stats = (page) => page.evaluate(() => ({ ...window.__flyReal.stats, calls: { ...window.__calls } })), until = (page, f, arg, ms = 12000) => page.waitForFunction(f, arg, { timeout: ms, polling: 40 }).then(() => true, () => false);
+    /** Listens to the fly in the host's frame. The host speaks to a fly that has stood for a second. This gate sits on the frame's own `state` and `lift` and writes down when they change, so nothing waits for a reader; the time counts from
+     *  this gate's wish to speak, so it holds the wait for a picture that keeps the page busy. `seen` is when the first picture of the new state was finished: in software that is a picture later, and it is told and not judged. */
+    const ear = async (p) => {
+        await p.evaluate(() => {
+            const s = document.querySelector("#box iframe").contentWindow.__flyReal.stats, at = () => performance.timeOrigin + performance.now(), spy = window.__spy = { marks: [], high: 0, said: 0 }, last = () => spy.marks[spy.marks.length - 1];
+            const on = { state: (v, was) => { if (v !== was) spy.marks.push({ at: at(), state: v, begun: s.pictures - spy.said, first: 0, seen: 0 }); }, lift: (v) => { spy.high = Math.max(spy.high, v); }, pictures: (v) => { const m = last(); if (m && !m.first) m.first = v; else if (m && !m.seen && v > m.first) m.seen = at(); } };
+            for (const k of Object.keys(on)) { let cur = s[k]; Object.defineProperty(s, k, { get: () => cur, set(v) { on[k](v, cur); cur = v; } }); }
+        });
+        const arrival = async (want, from, limit) => { await until(p, ([w, t]) => window.__spy.marks.some((m) => m.state === w && m.at >= t && m.seen), [want, from - 2], limit); return p.evaluate(([w, t]) => { const m = window.__spy.marks.find((x) => x.state === w && x.at >= t); return { ms: m ? m.at - t : Infinity, seen: m && m.seen ? m.seen - t : Infinity, begun: m ? m.begun : -1 }; }, [want, from - 2]); };
+        const send = async (name, detail, want, limit) => { const from = performance.timeOrigin + performance.now(); await p.evaluate(([n, d]) => { window.__spy.said = document.querySelector("#box iframe").contentWindow.__flyReal.stats.pictures; window.dispatchEvent(new CustomEvent(n, { detail: d })); }, [name, detail]); return { from, ...(await arrival(want, from, limit)) }; };
+        return { arrival, send };
+    }, show = (x) => (Number.isFinite(x.ms) ? `${Math.round(x.ms)} ms, and its first picture finished after ${Number.isFinite(x.seen) ? Math.round(x.seen) + " ms" : "never"}` : "never");
     const press = (page, text, box = "#side") => page.evaluate(([t, q]) => { const e = [...document.querySelectorAll(`${q} button`)].find((x) => x.textContent === t); if (e) e.click(); return !!e; }, [text, box]);
 
     // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -236,16 +253,8 @@ else {
         const { ctx, page: p, rec } = await open(soft.origin, "/__host.html", { w: 460, h: 260 }); await readyIn(p, rec, () => window.__hostReady === true, 30000);
         const mounted = await p.evaluate(async () => { await window.__sw.set("flyreal"); const f = document.querySelectorAll("#box iframe"); return { current: window.__sw.current, n: f.length, src: f[0] && f[0].getAttribute("src") }; }); ok("the switch mounts the real fly: one frame, at /fly-real.html?embed=1", mounted.current === "flyreal" && mounted.n === 1 && mounted.src === "/fly-real.html?embed=1", JSON.stringify(mounted));
         await readyIn(p, rec, () => { const f = document.querySelector("#box iframe"); return !!(f && f.contentWindow && f.contentWindow.__flyRealReady === true); });
-        // the host speaks to a fly that has stood for a second. This gate sits on the frame's own `state` and `lift` and writes down when they change, so nothing waits for a reader; the time counts from this gate's wish to
-        // speak, so it holds the wait for a picture that keeps the page busy. `seen` is when the first picture of the new state was finished: in software that is a picture later, and it is told and not judged.
-        await p.evaluate(() => {
-            const s = document.querySelector("#box iframe").contentWindow.__flyReal.stats, at = () => performance.timeOrigin + performance.now(), spy = window.__spy = { marks: [], high: 0, said: 0 }, last = () => spy.marks[spy.marks.length - 1];
-            const on = { state: (v, was) => { if (v !== was) spy.marks.push({ at: at(), state: v, begun: s.pictures - spy.said, first: 0, seen: 0 }); }, lift: (v) => { spy.high = Math.max(spy.high, v); }, pictures: (v) => { const m = last(); if (m && !m.first) m.first = v; else if (m && !m.seen && v > m.first) m.seen = at(); } };
-            for (const k of Object.keys(on)) { let cur = s[k]; Object.defineProperty(s, k, { get: () => cur, set(v) { on[k](v, cur); cur = v; } }); }
-        });
-        const arrival = async (want, from, limit) => { await until(p, ([w, t]) => window.__spy.marks.some((m) => m.state === w && m.at >= t && m.seen), [want, from - 2], limit); return p.evaluate(([w, t]) => { const m = window.__spy.marks.find((x) => x.state === w && x.at >= t); return { ms: m ? m.at - t : Infinity, seen: m && m.seen ? m.seen - t : Infinity, begun: m ? m.begun : -1 }; }, [want, from - 2]); };
-        const send = async (name, detail, want, limit) => { const from = performance.timeOrigin + performance.now(); await p.evaluate(([n, d]) => { window.__spy.said = document.querySelector("#box iframe").contentWindow.__flyReal.stats.pictures; window.dispatchEvent(new CustomEvent(n, { detail: d })); }, [name, detail]); return { from, ...(await arrival(want, from, limit)) }; };
-        await sleep(1000); const show = (x) => (Number.isFinite(x.ms) ? `${Math.round(x.ms)} ms, and its first picture finished after ${Number.isFinite(x.seen) ? Math.round(x.seen) + " ms" : "never"}` : "never"), up = await send("swek:move", { move: "error" }, "takeoff", 5000), down = await arrival("rest", up.from, 9000), high = await p.evaluate(() => window.__spy.high);
+        const { arrival, send } = await ear(p);
+        await sleep(1000); const up = await send("swek:move", { move: "error" }, "takeoff", 5000), down = await arrival("rest", up.from, 9000), high = await p.evaluate(() => window.__spy.high);
         ok("FC5: an error from the host gives a takeoff within 0.6 s", up.ms <= 600, show(up)); ok("FC5: it leaves the ground, and is at rest again when today's fly is: 2.8 s after the error, and one picture", high > 0.5 && down.ms >= 2700 && down.ms <= 3800, `${f2(high)} mm up; at rest after ${show(down)}`);
         await sleep(1000); const on = await send("swek:talking", { on: true }, "sing", 5000); await sleep(1000); const off = await send("swek:talking", { on: false }, "rest", 5000); ok("FC5: talking gives a song within 0.6 s", on.ms <= 600, show(on)); ok("FC5: and rest within 1 s of the last word", off.ms <= 1000, show(off));
         ok("and the fly answers with its very next picture: none is begun between the host's word and the new state", [up, on, off].every((x) => x.begun === 0), [up, on, off].map((x) => x.begun).join(", "));
@@ -254,11 +263,73 @@ else {
         REPORT.table("FC5: from the host's event to the frame's state, ms", ["event", "state", "ms", "first picture finished", "bound"], [["swek:move error", "takeoff", up, 600], ["swek:talking on", "sing", on, 600], ["swek:talking off", "rest", off, 1000]].map(([e, w, x, n]) => [e, w, Math.round(x.ms), Math.round(x.seen), n]));
     });
 
+    // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    const himPanel = inBrowser(async (ok, open, labPage) => {
+        const { ctx, page, rec } = await open(soft.origin, "/fly-real.html?embed=1&fly=male"), lab = await labPage(); await readyIn(page, rec); const files = [...rec.paths], asked = rec.urls; await sleep(300);   // the files so far: an idle fly acts out a replay later on, and that asks for more
+        const info = await page.evaluate(() => { const vis = (e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 0 && r.height > 0; }, f = window.__flyReal; return { ready: f.ready && window.__flyRealReady === true && document.body.dataset.fly === "ready", embed: f.embed, fly: f.fly, why: f.why, load: f.loadMs, first: f.firstMs, size: [f.stats.width, f.stats.height], scale: f.stage.rig.size, state: f.stats.state, label: document.getElementById("fly").getAttribute("aria-label"), shown: [...document.querySelectorAll("select,button,input,textarea,a,pre,summary,h1,h2,#side,#note")].filter(vis).map((e) => e.tagName + (e.id ? "#" + e.id : "")), text: document.body.innerText.trim() }; });
+        ok("!! MC1 (a hard row): fly-real.html?embed=1&fly=male is ready at 420 x 230, drawn in software here, and the fly on it is him, at rest", info.ready === true && info.embed === true && info.fly === "male" && info.scale === MALE.SIZE && info.why === "" && info.state === "rest" && info.size.join() === `${W},${H}` && /, male\./.test(info.label), `the model was there after ${(info.load / 1000).toFixed(1)} s, the first picture finished after ${(info.first / 1000).toFixed(1)} s`);
+        ok("!! MC1: no page error, no console error, nothing missing and nothing requested from outside", quiet(rec) && rec.urls >= 9, told(rec) || `${rec.urls} requests`); ok("!! MC1: none of its controls, words or notes are shown", info.shown.length === 0 && info.text === "", `${info.shown.join(" ")} ${info.text.slice(0, 80)}`.trim());
+        const all = await maskOf(page, "rest", 0, true), body = await maskOf(page, "rest", 0, false), text = (m) => Buffer.from(m.mask).toString("base64"), whole = all.mask.reduce((a, v) => a + (v > 0), 0) / (W * H); ok("!! MC1: he covers 5 to 60 percent of the frame", whole >= 0.05 && whole <= 0.60, pct(whole));
+        // the same test as for her, with his corners by this gate's sums; and with her corners at his size, where only the abdomen is another, it has to fail
+        const where = []; for (const [state, t] of [["rest", 0], ["walk", 0.31], ["flight", 1.2], ["caught", 0.4]]) { const m = await maskOf(page, state, t, false), of = (who) => outline(m.mask, cornersOnScreen(state, t, VIEWS.panel, m.w, m.h, who), m.w, m.h, 1, 3); where.push({ state, his: of(HIM), hers: of({ ...HER, size: HIM.size }) }); }
+        ok("!! MC2 (a hard row): the picture is of him: in four states every corner of his solid skin has a covered pixel next to it (but for bristles, claws and feelers, thinner than a pixel), and every covered pixel a corner within 3 pixels, by this gate's own sums and camera", where.every(({ his: r }) => r.inside > 90000 && r.lost === 0 && r.stray === 0 && r.covered > 2000), where.map(({ state, his: r }) => `${state} ${r.lost} of ${r.inside} lost, ${r.stray} of ${r.covered} stray`).join("; "));
+        ok("!! MC2 (a hard row): with her corners in place of his the same test fails in each of the four", where.every(({ hers: r }) => r.lost > 0 || r.stray > 0), where.map(({ state, hers: r }) => `${state} ${r.lost} lost, ${r.stray} stray`).join("; "));
+        await page.evaluate(() => document.getElementById("fly").click()); const opened = await page.evaluate(() => window.__calls.opened); ok("a click on him opens the larger view of him", opened.length === 1 && opened[0].join() === "/fly-real.html?fly=male,_blank,noopener", JSON.stringify(opened));
+        // MC6
+        const [live, still] = await page.evaluate((n) => { const S = window.__flyReal.stage, p = S.poser.poseOf("rest", 0); return [S.still(p, { samples: 0 }), S.still(p, { samples: n })]; }, SAMPLES), rows = [];
+        for (const m of [all, body]) { const r = await lab.evaluate(LAB, { pictures: [live, still], mask: text(m), w: W, h: H }); rows.push({ over: m === all ? "all of him" : "his solid body", ratio: r.light[0] / r.light[1], diff: r.diff / r.n, live: r.light[0] / r.n, still: r.light[1] / r.n }); }
+        ok(`MC6: at rest one live picture against the average of ${SAMPLES}: the mean brightness over him is within 5 percent and the mean difference at most 10 of 255, with his wings and without`, rows.every((r) => Math.abs(r.ratio - 1) <= 0.05 && r.diff <= 10 && r.diff > 0.2 && r.live > 20 && r.still > 20), rows.map((r) => `${r.over}: ${f3(r.ratio)} times as bright, ${f2(r.diff)} apart`).join("; "));
+        // MC5: hers and his, the same questions
+        const { ctx: ctx2, page: page2, rec: rec2 } = await open(soft.origin, "/fly-real.html?embed=1"); await readyIn(page2, rec2); const files2 = [...rec2.paths], asked2 = rec2.urls; await sleep(300);
+        const cost = (p) => p.evaluate(() => { const S = window.__flyReal.stage, c = window.__calls, pose = S.poser.poseOf("rest", 0); S.look.bristles(true); return [0, 4].map((samples) => { const d = c.draws, t = c.tris; S.still(pose, { samples }); return [c.draws - d, c.tris - t]; }); }), hers = await cost(page2), his = await cost(page), more = his.map((x, i) => x[1] / hers[i][1] - 1), added = files.filter((x) => !files2.includes(x)), left = files2.filter((x) => !files.includes(x));
+        ok("MC5: he costs what she costs: the same number of drawing orders for a live picture and for a finished one, and at most 0.5 percent more triangles", his.every((x, i) => x[0] === hers[i][0] && x[0] > 4 && more[i] >= 0 && more[i] <= 0.005), `${his[0][0]} and ${his[1][0]} orders against ${hers[0][0]} and ${hers[1][0]}; ${(100 * more[0]).toFixed(3)} and ${(100 * more[1]).toFixed(3)} percent more triangles`);
+        ok("MC5: one more file is asked for, the module that makes him; and her page does not ask for it", added.join() === "/render/flyRealMale.mjs" && left.length === 0, `${added.join(" ")} ${left.join(" ")}; ${files.length} files in ${asked} requests against ${files2.length} in ${asked2}`.trim());
+        // what the worker hands over is what node makes of the same files, for both
+        const got = await page2.evaluate(async () => { const { loadParts } = await import("/ui/flyRealStage.mjs"), out = {}, name = async (o) => { const list = []; for (const k of Object.keys(o).sort()) if (ArrayBuffer.isView(o[k])) list.push(new TextEncoder().encode(k), new Uint8Array(o[k].buffer, o[k].byteOffset, o[k].byteLength)); const all = new Uint8Array(list.reduce((s, x) => s + x.length, 0)); let at = 0; for (const x of list) { all.set(x, at); at += x.length; } return [...new Uint8Array(await crypto.subtle.digest("SHA-256", all))].map((x) => x.toString(16).padStart(2, "0")).join(""); }; for (const fly of ["female", "male"]) { const p = await loadParts({ fly }); out[fly] = [await name(p.skin), await name(p.wings), await name(p.hair), await name({ noise: p.noise }), String(p.rig.size), JSON.stringify(p.rig.bodies)]; } return out; });
+        const nameOf = (o) => { const h = crypto.createHash("sha256"); for (const k of Object.keys(o).sort()) if (ArrayBuffer.isView(o[k])) { h.update(k); h.update(new Uint8Array(o[k].buffer, o[k].byteOffset, o[k].byteLength)); } return h.digest("hex"); }, want = { female: [M.buildSkin(json, fly), M.buildWings(json, fly), M.growBristles(json, fly), { noise: M.noiseBlock() }].map(nameOf).concat("undefined", JSON.stringify(json.bodies)), male: [M.buildSkin(HIM.made.json, HIM.fly, { surface: HIM.made.surface }), M.buildWings(HIM.made.json, HIM.fly), M.growBristles(HIM.made.json, HIM.fly, { extra: HIM.made.extra }), { noise: M.noiseBlock() }].map(nameOf).concat(String(MALE.SIZE), JSON.stringify(HIM.made.json.bodies)) };
+        ok("what the page's worker hands over is, byte for byte, what node makes of the same files: her as she is, and him with his surfaces, his combs and his size", ["female", "male"].every((k) => got[k].join() === want[k].join()), ["female", "male"].flatMap((k) => ["skin", "wings", "bristles", "noise", "size", "skeleton"].filter((_, i) => got[k][i] !== want[k][i]).map((n) => `${k}: ${n}`)).join(", "));
+        ok("neither page raised an error in any of this", quiet(rec) && quiet(rec2), `${told(rec)} ${told(rec2)}`.trim()); await ctx.close(); await ctx2.close();
+        REPORT.table("MC5: what he costs beside her", ["what", "hers", "his"], [["drawing orders, a live picture", hers[0][0], his[0][0]], ["triangles, a live picture", hers[0][1], his[0][1]], ["drawing orders, 4 samples", hers[1][0], his[1][0]], ["triangles, 4 samples", hers[1][1], his[1][1]], ["files", files2.length, files.length], ["requests", asked2, asked]]);
+        REPORT.table("MC6: his moving picture against the finished one", ["over", "brightness ratio", "mean difference of 255"], rows.map((r) => [r.over, +f3(r.ratio), +f2(r.diff)]));
+    });
+
+    // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    const choice = inBrowser(async (ok, open) => {
+        const { ctx, page: p, rec } = await open(soft.origin, "/fly-real.html", { w: 420, h: 440 }); await readyIn(p, rec);
+        const look = () => p.evaluate(() => { const F = window.__flyReal, S = F.stage, c = S.camera; return { fly: F.fly, size: S.rig.size, cam: JSON.stringify([c.az, c.el, c.fov, c.at, c.follow]), picture: S.still(S.poser.poseOf("rest", 0), { samples: 4 }), state: S.stats.state, t: S.stats.t, address: location.pathname + location.search, pressed: [...document.querySelectorAll('#flies [aria-pressed="true"]')].map((e) => e.textContent).join(), sheets: document.querySelectorAll("canvas").length, label: document.getElementById("fly").getAttribute("aria-label"), him: [...document.querySelectorAll("#about .him")].filter((e) => !e.hidden).map((e) => e.textContent), inert: document.getElementById("controls").inert, note: document.getElementById("note").hidden, w: S.stats.width, h: S.stats.height }; }), on = (f) => until(p, (x) => window.__flyReal.fly === x && window.__flyRealReady === true, f, 60000);
+        const words = await p.evaluate(() => [...document.querySelectorAll("#flies button")].map((e) => `${e.dataset.fly}:${e.textContent}:${e.getAttribute("aria-pressed")}`).join()); ok("the larger view shows her first and offers the two, by the names of ui/flyRealText.mjs", words === Object.entries(WORDS.FLY_WORDS).map(([f, w]) => `${f}:${w}:${f === "female"}`).join() && words.split(",").length === 2, words);
+        await press(p, "side", "#views"); await p.evaluate(() => { const c = document.getElementById("fly"); for (const key of ["ArrowLeft", "ArrowUp", "+"]) c.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })); }); await press(p, "walk", "#states"); await until(p, () => window.__flyReal.stats.state === "walk"); const one = await look();
+        await press(p, "male", "#flies"); const meanwhile = await p.evaluate(async () => { const F = window.__flyReal, n = F.stats.pictures, was = F.fly, sheets = document.querySelectorAll("canvas").length, T = performance.now(); while (F.fly === was && F.stats.pictures === n && performance.now() - T < 5000) await new Promise((r) => setTimeout(r, 5)); return { was, drew: F.fly === was ? F.stats.pictures - n : 0, sheets, note: document.getElementById("note").hidden }; }), there = await on("male"), two = await look();
+        ok("MC3: the choice changes the fly: he stands there, at his size, in another picture, on one canvas of the same size, and his button is pressed", there && two.fly === "male" && two.size === MALE.SIZE && one.fly === "female" && one.size === 1 && two.picture !== one.picture && two.sheets === 1 && two.w === one.w && two.h === one.h && two.pressed === "male" && two.inert === false && two.note, `${two.fly}, ${two.size}, ${two.pressed}, ${two.sheets} canvas`);
+        ok("MC3: the camera stays where it was, and the fly goes on with what it was doing", two.cam === one.cam && one.state === "walk" && two.state === "walk" && two.t > one.t, `${two.state}, ${f2(one.t)} s and then ${f2(two.t)} s into it`);
+        ok("MC3: the address says so, and so do the picture's name and the words about him", one.address === "/fly-real.html?soft=1" && two.address === "/fly-real.html?soft=1&fly=male" && /, female$/.test(one.label) && /, male$/.test(two.label) && one.him.length === 0 && two.him.join() === WORDS.ABOUT_HIM.join(), two.address);
+        ok("she stays on the screen, moving, until he is there", meanwhile.was === "female" && meanwhile.drew > 0 && meanwhile.note, JSON.stringify(meanwhile));
+        await p.mouse.move(100, 200); await p.mouse.down(); await p.mouse.move(130, 200, { steps: 2 }); await p.mouse.up(); const turned = await p.evaluate(() => window.__flyReal.stage.camera.az); await p.evaluate((c) => { const [az, el, fov, at, follow] = JSON.parse(c); window.__flyReal.stage.setView({ az, el, fov, at, follow }); }, one.cam); ok("the hand turns him too", Math.abs(turned - (JSON.parse(one.cam)[0] - 30 * 0.0075)) < 1e-6, f3(turned));
+        await press(p, "female", "#flies"); const back = await on("female"), three = await look(); ok("MC3: and back again her resting picture is the one from before, to the last byte", back && three.fly === "female" && three.picture === one.picture && three.cam === one.cam && three.address === one.address && three.him.length === 0 && three.sheets === 1 && three.pressed === "female", `${three.picture === one.picture ? "the same" : "another"} picture of ${three.picture.length} characters`);
+        await p.evaluate(() => { const b = document.querySelectorAll("#flies button"); b[1].click(); b[0].click(); }); await sleep(3000); const four = await look(); ok("chosen and taken back at once, she just stays: one canvas, the same picture, no note", four.fly === "female" && four.sheets === 1 && four.picture === one.picture && four.address === one.address && four.note);
+        ok("no error, nothing missing, nothing from outside", quiet(rec), told(rec)); await ctx.close();
+        const { ctx: c2, page: p2, rec: r2 } = await open(alone.origin, "/fly-real.html", { w: 420, h: 440 }); await readyIn(p2, r2); await press(p2, "male", "#flies"); const noted = await until(p2, () => !document.getElementById("note").hidden, null, 20000), bad = await p2.evaluate(() => ({ fly: window.__flyReal.fly, text: document.getElementById("noteText").textContent, address: location.search, pressed: [...document.querySelectorAll('#flies [aria-pressed="true"]')].map((e) => e.textContent).join(), sheets: document.querySelectorAll("canvas").length })); await press(p2, "close", "#noteRow"); const shut = await p2.evaluate(() => document.getElementById("note").hidden);
+        ok("when his module cannot be had the page says so, she stays, and the address and the buttons are hers again", noted && bad.fly === "female" && /^The male could not be loaded/.test(bad.text) && bad.address === "?soft=1" && bad.pressed === "female" && bad.sheets === 1 && shut, bad.text.slice(0, 120)); await c2.close();
+    });
+
+    // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    const himHost = inBrowser(async (ok, open) => {
+        const { ctx, page: p, rec } = await open(soft.origin, "/__host.html", { w: 460, h: 260 }), mount = (page) => page.evaluate(async () => { await window.__sw.set("flyrealmale"); const f = document.querySelectorAll("#box iframe"); return { current: window.__sw.current, n: f.length, src: f[0] && f[0].getAttribute("src") }; }); await readyIn(p, rec, () => window.__hostReady === true, 30000);
+        const mounted = await mount(p); ok("MC4: the switch mounts him: one frame, at /fly-real.html?embed=1&fly=male", mounted.current === "flyrealmale" && mounted.n === 1 && mounted.src === "/fly-real.html?embed=1&fly=male", JSON.stringify(mounted));
+        await readyIn(p, rec, () => { const f = document.querySelector("#box iframe"); return !!(f && f.contentWindow && f.contentWindow.__flyRealReady === true && f.contentWindow.__flyReal.fly === "male"); }); const { arrival, send } = await ear(p);
+        await sleep(1000); const up = await send("swek:move", { move: "error" }, "takeoff", 5000); await arrival("rest", up.from, 9000); await sleep(1000); const song = await send("swek:talking", { on: true }, "sing", 5000); await send("swek:talking", { on: false }, "rest", 5000);
+        ok("MC4: an error from the host gives a takeoff within 0.6 s, and talking his song", up.ms <= 600 && song.ms <= 600, `${show(up)}; ${show(song)}`); ok("no error in the host or his frame, nothing missing, nothing from outside", quiet(rec), told(rec)); await ctx.close();
+        const stand = []; for (const [what, server] of [["without the model", bare], ["without a graphics card", plain]]) { const { ctx: c, page: q } = await open(server.origin, "/__host.html", { w: 460, h: 260 }); await until(q, () => window.__hostReady === true, null, 30000); const m = await mount(q), there = await until(q, () => { const f = document.querySelector("#box iframe"); return !!f && f.contentWindow.location.pathname === "/fly-avatar.html" && f.contentWindow.__flyReady === true; }, null, 20000); stand.push({ what, current: m.current, n: m.n, there }); await c.close(); }
+        ok("MC4: without the packed model, and without a graphics card, the same choice shows today's painted fly", stand.every((x) => x.there && x.current === "flyrealmale" && x.n === 1), stand.map((x) => `${x.what}: ${x.there ? "the painted fly" : "not there"}`).join("; "));
+        REPORT.table("MC4: from the host's event to his state, ms", ["event", "state", "ms", "first picture finished", "bound"], [["swek:move error", "takeoff", up, 600], ["swek:talking on", "sing", song, 600]].map(([e, w, x, n]) => [e, w, Math.round(x.ms), Math.round(x.seen), n]));
+    });
+
     try {
         // two browsers side by side for what is not timed, then the replays and the host alone
         await Promise.all([part("1. THE PANEL (FC1), AND THE MOVING PICTURE AGAINST THE FINISHED ONE (FC3)", panel).then(() => part("2. WHERE IT CANNOT DRAW (FC2)", cannot)), part("3. THE LARGER VIEW: IT STOPS (FC4), AND WHAT ITS CONTROLS DO", larger)]);
-        await part("4. THE REPLAYS, AND WHO IS LISTENED TO", replays); await part("5. THE HOST MOVES IT, THROUGH THE REAL SWITCH (FC5)", host);
-    } finally { for (const s of [plain, soft, bare]) s.srv.close(); }
+        await Promise.all([part("6a. HIM IN THE PANEL (MC1, MC2, MC5, MC6)", himPanel), part("6b. THE CHOICE ON THE LARGER VIEW (MC3)", choice)]);
+        await part("4. THE REPLAYS, AND WHO IS LISTENED TO", replays); await part("5. THE HOST MOVES IT, THROUGH THE REAL SWITCH (FC5)", host); await part("6c. THE HOST MOVES HIM (MC4)", himHost);
+    } finally { for (const s of [plain, soft, bare, alone]) s.srv.close(); }
 }
 
 const secs = (performance.now() - t0) / 1000;

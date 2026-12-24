@@ -39,7 +39,7 @@ export function makeRig(json) {
         bodies.push({ name: b.name, parent, pos: b.pos.slice(), quat: qnorm(b.quat), joints: own });
     });
     const feet = {}; for (const l of Object.keys(json.feet || {})) feet[l] = { body: index[json.feet[l].body], point: json.feet[l].point.slice() };
-    return { n, bodies, joints, index, jointIndex, feet };
+    return { n, bodies, joints, index, jointIndex, feet, size: json.size ?? 1 };   // size: how large the fly is drawn (render/flyRealPose.mjs, partsOf); the skeleton itself is always at the published size
 }
 
 export const restAngles = (rig) => new Float64Array(rig.joints.length);

@@ -243,6 +243,6 @@ void main() {
     return {
         renderer: rd, scene, camera, resize, live, settle, show, cover, ready, restart() { count = 0; }, get samples() { return count; }, get drawn() { return drawn; }, get size() { return [W, H, fine ? fine.width : 0, fine ? fine.height : 0]; },
         bristles(on) { if (hair) hair.visible = on; }, get info() { return { calls: rd.info.render.calls, triangles: rd.info.render.triangles, programs: rd.info.programs ? rd.info.programs.length : 0 }; },
-        dispose() { for (const t of [fine, one, sum, spare]) if (t) t.dispose(); boneTex.dispose(); block.dispose(); rd.dispose(); },
+        dispose() { for (const t of [fine, one, sum, spare]) if (t) t.dispose(); boneTex.dispose(); block.dispose(); rd.dispose(); rd.forceContextLoss(); },   // a page that changes flies would otherwise keep a context for each
     };
 }

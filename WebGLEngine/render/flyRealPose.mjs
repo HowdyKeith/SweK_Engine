@@ -6,7 +6,7 @@
 //     .poseOf(state, t, { gait, seed })   the pose of a state at t seconds
 //     .mix(a, b, u)                   a pose between two poses, u 0 to 1; feet that stand in both stay on the ground, and one that has to move is lifted on the way
 //     .stillUntil(state, t, { seed })     the time up to which that state does not move at all (rest between its small movements, and freeze)
-//     .partsOf(pose)                  what the picture needs: every body's 3 x 4 rows, the wings' rows once per beat, and round numbers for the lights and the ground
+//     .partsOf(pose)                  what the picture needs: every body's 3 x 4 rows, the wings' rows once per beat, and round numbers for the lights and the ground, all at the fly's own size (rig.size)
 //   blendTime(from, to)               how long a change from one state to another takes, in seconds
 //   createMover(poser)                the page's own: hand it the state every frame and it blends from what was on the screen
 //
@@ -225,8 +225,10 @@ export function makePoser(rig) {
         const pq = pose.root.q; W.forEach((b, s) => { const B = rig.bodies[b], at = pointOn(places, B.parent, B.pos), base = qmul(pq, B.quat); one.p.set(at); for (let k = 0; k < n; k++) { let turn = base; for (let j = 0; j < 3; j++) turn = qmul(turn, axisTurn(rig.joints[WING[s][j]].axis, pose.beats[k][s * 3 + j])); one.q.set(turn); wingRows.set(boneRows(one), (k * 2 + s) * 12); } });
         // how open the fan of a beating wing is: a wing that is only about to beat still has solid veins, and one in full beat (`fan` 1) is a haze without any
         let open = 0; for (let k = 1; k < n; k++) for (let j = 0; j < 6; j++) open = Math.max(open, Math.abs(pose.beats[k][j] - pose.beats[0][j]));
-        const balls = BALLS.map((b) => [...pointOn(places, b.body, b.at), b.r]), lift = Math.max(0, pose.root.p[2] - HEIGHT);
-        return { rows, wingRows, beats: n, open: Math.min(1, open / 0.04), fan: clamp01((open - 0.7) / 0.7), balls, middle: [pose.root.p[0] - 0.35, pose.root.p[1], Math.max(0.6, pose.root.p[2] - 0.5)], lift, slide: pose.slide, places };
+        // a smaller fly: everything shrinks toward the ground's zero, so a foot on the ground stays on it, and the ground goes by as much more slowly
+        const k = rig.size; if (k !== 1) for (const a of [rows, wingRows]) for (let i = 0; i < a.length; i++) a[i] *= k;
+        const balls = BALLS.map((b) => [...pointOn(places, b.body, b.at), b.r].map((x) => x * k)), lift = k * Math.max(0, pose.root.p[2] - HEIGHT), middle = [pose.root.p[0] - 0.35, pose.root.p[1], Math.max(0.6, pose.root.p[2] - 0.5)].map((x) => x * k);
+        return { rows, wingRows, beats: n, open: Math.min(1, open / 0.04), fan: clamp01((open - 0.7) / 0.7), balls, middle, lift, slide: pose.slide * k, places };
     }
     return { poseOf, mix, stillUntil, partsOf, stand: { height: HEIGHT, feet: STAND, legs }, head: HEAD };
 }

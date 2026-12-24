@@ -5,9 +5,9 @@
 //
 //   decodeFly(json, buffer)      { verts, tris, pos, nrm, sky, bone, index }: positions in each vertex's own body frame, in mm; bone is the body's number
 //   surfaceOf(mesh, u)           the colour and the way of shining of a point: { rgb (linear), thin, rough, coat, coatRough, sheen, bump, eye }
-//   buildSkin(json, fly)         what is drawn as solid skin: one set of arrays for the whole fly but its wings
+//   buildSkin(json, fly, o)      what is drawn as solid skin: one set of arrays for the whole fly but its wings (o.surface: another fly's surfaceOf, render/flyRealMale.mjs)
 //   buildWings(json, fly)        the wings: clear membrane first, then the veins
-//   growBristles(json, fly, o)   the small bristles, the same ones every time (a counter with a fixed seed, no random source)
+//   growBristles(json, fly, o)   the small bristles, the same ones every time (a counter with a fixed seed, no random source); o.extra: hairs that are not grown but given, added after them
 //
 // *** THE COLOURS AND THE GROWN BRISTLES ARE CHOSEN BY EYE, not measured from a fly. *** The published model gives the shapes and one flat colour a part; the bands, the amber, how clear a leg is and
 // where the small bristles stand are rules written here. Pure: no I/O, no clock, no random source, no DOM. Runs in node and in a page.
@@ -71,12 +71,12 @@ const u16 = (x) => Math.round(clamp01(x) * 65535), u8 = (x) => Math.round(clamp0
 const blank = (n) => ({ n, position: new Float32Array(n * 3), normal: new Int16Array(n * 4), paint: new Uint16Array(n * 4), shine: new Uint8Array(n * 4), meta: new Uint8Array(n * 4), round: new Int8Array(n * 4) });
 
 /** The solid skin: every mesh but the wings', as one set of arrays and one list of triangles. */
-export function buildSkin(json, fly) {
+export function buildSkin(json, fly, { surface = surfaceOf } = {}) {
     const list = fly.meshes.filter((m) => !/^wing/.test(m.body)), n = list.reduce((s, m) => s + m.verts, 0), t = list.reduce((s, m) => s + m.tris, 0), o = blank(n), index = new Uint32Array(t * 3); let v0 = 0, i0 = 0;
     for (const m of list) {
         const eyes = m.mat === "red" ? eyeBalls(fly, m) : null;
         for (let v = 0; v < m.verts; v++) {
-            const s = m.v0 + v, d = v0 + v, u = [0, 1, 2].map((k) => fly.raw[s * 3 + k] / 65535), f = surfaceOf(m.name, m.mat, u);
+            const s = m.v0 + v, d = v0 + v, u = [0, 1, 2].map((k) => fly.raw[s * 3 + k] / 65535), f = surface(m.name, m.mat, u);
             for (let k = 0; k < 3; k++) { o.position[d * 3 + k] = fly.pos[s * 3 + k]; o.normal[d * 4 + k] = i16(fly.nrm[s * 3 + k]); o.paint[d * 4 + k] = u16(f.rgb[k]); }
             o.paint[d * 4 + 3] = u16(f.thin); o.shine.set([u8(f.rough), u8(f.coat), u8(f.coatRough), u8(f.sheen)], d * 4); o.meta.set([m.bone, fly.sky[s], u8(f.bump), u8(f.eye)], d * 4);
             if (eyes) { const r = eyes(fly.pos[s * 3], fly.pos[s * 3 + 1], fly.pos[s * 3 + 2]); o.round.set([i8(r[0]), i8(r[1]), i8(r[2]), 0], d * 4); }
@@ -120,7 +120,7 @@ const GROW = Object.freeze([
     [/^abdomen_\d$/, 210, 0.052, 0.0018, 0.26, 0, null, 0.08], [/^abdomen_\d$/, 60, 0.095, 0.0026, 0.24, 0, (u) => u[1] > 0.80, 0.06], [/^abdomen_\d_lower/, 46, 0.050, 0.0016, 0.30, 0, null, 0.12],
     [/^antenna_(left|right)$/, 420, 0.011, 0.0006, 1, 0, null, 0.35], [/^haltere/, 60, 0.011, 0.0006, 1, 0, null, 0.30], [/^head$/, 420, 0.016, 0.0008, 1, 0, null, 0.50], [/^head_red/, 1500, 0.012, 0.0006, 1, 0, null, 0.10],
 ]);
-export function growBristles(json, fly, { seed = 7, segments = 4, sides = 4, share = 1 } = {}) {
+export function growBristles(json, fly, { seed = 7, segments = 4, sides = 4, share = 1, extra = [] } = {}) {
     const next = counter(seed), hairs = [], unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, bell = () => Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(6.283185307179586 * next());
     for (const [which, count, length, width, lean, rows, only, untidy] of GROW) for (const m of fly.meshes) {
         if (!which.test(m.name)) continue;
@@ -139,16 +139,16 @@ export function growBristles(json, fly, { seed = 7, segments = 4, sides = 4, sha
             hairs.push({ bone: m.bone, sky: (fly.sky[v[0]] + fly.sky[v[1]] + fly.sky[v[2]]) / 3, root: root.map((x, k) => x - n[k] * width * 0.5), d, n, len: length * stretch, width, side });
         }
     }
-    const ring = segments + 1, per = ring * sides, o = blank(hairs.length * per), index = new Uint32Array(hairs.length * segments * sides * 6); let i = 0;
+    hairs.push(...extra); const ring = segments + 1, per = ring * sides, o = blank(hairs.length * per), index = new Uint32Array(hairs.length * segments * sides * 6); let i = 0;
     const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     hairs.forEach((h, k) => {
         const s1 = unit(cross(h.d, h.n.map((x, j) => x + 1e-3 * h.side[j]))), s2 = cross(h.d, s1); let bend = unit(cross(s1, h.d)); if (bend[0] * h.n[0] + bend[1] * h.n[1] + bend[2] * h.n[2] > 0) bend = bend.map((x) => -x);   // a hair curves back down toward the skin
         const v0 = k * per;
         for (let r = 0; r < ring; r++) {
-            const t = r / segments, c = [0, 1, 2].map((j) => h.root[j] + h.d[j] * h.len * t + bend[j] * 0.20 * h.len * t * t), rad = h.width * (1 - 0.93 * t);
+            const t = h.blunt ? 1 - (1 - r / segments) ** 2.2 : r / segments, c = [0, 1, 2].map((j) => h.root[j] + h.d[j] * h.len * t + bend[j] * 0.20 * h.len * t * t), rad = h.width * (h.blunt ? Math.sqrt(Math.max(0, 1 - t ** 10)) : 1 - 0.93 * t), rgb = h.rgb || C.hair;
             for (let q = 0; q < sides; q++) {
                 const a = q / sides * 6.283185307179586, n = [0, 1, 2].map((j) => Math.cos(a) * s1[j] + Math.sin(a) * s2[j]), v = v0 + r * sides + q;
-                for (let j = 0; j < 3; j++) { o.position[v * 3 + j] = c[j] + rad * n[j]; o.normal[v * 4 + j] = i16(n[j]); o.paint[v * 4 + j] = u16(C.hair[j]); }
+                for (let j = 0; j < 3; j++) { o.position[v * 3 + j] = c[j] + rad * n[j]; o.normal[v * 4 + j] = i16(n[j]); o.paint[v * 4 + j] = u16(rgb[j]); }
                 o.shine.set([u8(0.38), 0, 0, 0], v * 4); o.meta.set([h.bone, h.sky, 0, 0], v * 4);
                 if (r < segments) { const e = (q + 1) % sides, A = v, B = v + sides, D = v0 + (r + 1) * sides + e, E = v0 + r * sides + e; index.set([A, B, D, A, D, E], i); i += 6; }
             }

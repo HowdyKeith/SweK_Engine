@@ -11,7 +11,7 @@
 //   finenessOf(w, h, level)        { scale, hair }: how much finer than the canvas a moving fly is drawn, and whether its small bristles are
 //   canvasOf(cssW, cssH, dpr)      the canvas's size in its own pixels (never more than MOST of them)
 //   createStretch()                gives one stretch of a state a name, a start and a seed, whatever rounding does to the start the drive reports
-//   VIEWS, cameraOf(view, aspect, lift)   where the camera stands: { eye, at, fov }
+//   VIEWS, cameraOf(view, aspect, lift, size)   where the camera stands: { eye, at, fov }
 "use strict";
 
 export const SAMPLES = 32;            // light samples in a finished picture
@@ -64,8 +64,9 @@ export const VIEWS = Object.freeze({
     above: Object.freeze({ az: 0.42, el: 1.40, fov: 12.5, at: [-0.55, 0, 0.6], follow: 0.2 }),
 });
 export const EL = Object.freeze([0.02, 1.5]), FOV = Object.freeze([1.2, 24]);
-/** The camera of a view. A picture taller than it is wide is taken from further off, so that the whole width of the fly is in it; and the camera goes up with a flying fly, most of the way. */
-export function cameraOf(v, aspect, lift = 0) {
-    const at = [v.at[0], v.at[1], v.at[2] + v.follow * lift], c = Math.cos(v.el), d = [c * Math.cos(v.az), c * Math.sin(v.az), Math.sin(v.el)];
+/** The camera of a view. A picture taller than it is wide is taken from further off, so that the whole width of the fly is in it; and the camera goes up with a flying fly, most of the way. For a fly of another `size` it looks at the same
+ *  spot of its body and shows the same millimetres, so a smaller fly looks smaller. */
+export function cameraOf(v, aspect, lift = 0, size = 1) {
+    const at = [v.at[0] * size, v.at[1] * size, v.at[2] * size + v.follow * lift], c = Math.cos(v.el), d = [c * Math.cos(v.az), c * Math.sin(v.az), Math.sin(v.el)];
     return { eye: at.map((x, k) => x + d[k] * DISTANCE), at, fov: Math.min(40, v.fov * Math.max(1, 1.55 / Math.max(0.2, aspect))) };
 }
