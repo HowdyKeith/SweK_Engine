@@ -103,3 +103,83 @@ models usually fail), FC3 and FB5.
 * A world for it to stand in, other than a patch of ground.
 * A version with fewer triangles, unless section 4 calls for it.
 * Publishing: another chat does that when it is ready.
+
+
+## 6. The score
+
+### 6.1 Arms A, B, C and row FF3: read on 2026-12-24, on the first run of the committed gates over the committed modules (440f8d835)
+
+The node gate: 66 rows passed, none failed, 22.1 s. The page gate: 37 passed, none failed, 51.2 s. This sandbox: Linux, 4 cores, no graphics card.
+
+| row | forecast | what was read | |
+|---|---|---|---|
+| FA1 | 88 | the bake tool writes both files byte for byte as committed, and their sha-256 values are pinned | held |
+| FA2 | 85 | all 272,550 triangles; the worst corner is 0.0000216 mm off, the worst normal 0.017 degrees, none over 1 degree | held |
+| FA3 | 88 | against MuJoCo 4.2.0 the worst place is 7.95e-8 mm off and the worst turn 5.00e-8 | held |
+| FA4 | 88 | 2.52 MB | held |
+| FB1 | 90 | 18,000 poses of the nine states and 8,219 of the page's 20 episodes (the 18 the row names and 2 more), finite and the same twice to the last bit | held |
+| FB2 | 88 | nothing outside a published range, in those poses, in the 340 changes inside the episodes or in the 72 changes between states | held |
+| FB3 | 60 | the worst standing foot is 0.0057 mm from its place | held |
+| FB4 | 62 | the worst stance foot slips by 0.67 percent of the ground's speed | held |
+| FB5 | 50 | the lowest vertex is 0.0055 mm under the ground | held |
+| FB6 | 38 | the deepest leg is 0.0240 mm in (a hind leg in a walk) | held |
+| FB7 | 62 | the largest step between two pictures is 0.272 rad (the mouth, from feeding to takeoff) | held |
+| FC1 | 85 | ready after 3.4 s in software, no error, nothing from outside, no controls; the fly covers 12.1 percent with its wings and 8.2 without | held |
+| FC2 | 87 | today's fly after 0.4 s, painted | held |
+| FC3 | 45 | 0.995 times as bright, 7.96 of 255 apart; without the wings 1.012 and 7.61 | held |
+| FC4 | 80 | no picture and no drawing order in 2 s | held |
+| FC5 | 80 | takeoff after 29 ms, song after 85 ms, rest 40 ms after the last word, back at rest 3.12 s after the error | held |
+| FC6 | 92 | the switch has it once, after `fly`; the last three modes and the seven files are as they were | held |
+| FF3 | 58 | 22.1 s and 51.2 s | held |
+
+**This clean sheet is worth less than it looks, because I had seen most of it before.** The register said that I would work toward some of these rows while I built. I tried each gate out before committing it, and these rows were red there first:
+
+* **FB6** was red at 0.39 mm: a front leg went through the head while cleaning it, because the way from one side of the face to the other was a straight line. A search now looks for legs' angles that stay outside. Takeoff and flight were red at 0.036 and
+  0.051 mm; the tucked hind legs now stand a little further out.
+* **FB7** was red at 1.75 to 2.15 rad: a leg that is off the ground was steered by where its foot should be, and such a leg can snap from one bend to another. It now goes by its angles. On the way to a cleaning a claw was 0.031 mm under the ground; it is now lifted.
+* **FC5** was red twice: the error's takeoff came after 1,819 and then 778 ms (the bound is 600), the song after 661 and 869. **Two things changed, and one of them is the measuring.** The page now reads its messages between two pictures and counts a change from the
+  last picture on; in software it also draws moving pictures more simply. And the gate now writes the moment down inside the page, where before it asked for it from outside, which could not run while the page was busy. The time counts from the wish to speak to the new
+  state being on its way; the first finished picture of it comes about half a second later in software (550 and 599 ms), and the gate says so without judging it.
+* FA2 to FA4, FB3 to FB5, FC1 to FC4 were seen green in those try-outs. No bound of section 3 was moved, and nothing was changed after the read above.
+
+### 6.2 Row FF1: the hand sabotages
+
+| row | forecast | what was read | |
+|---|---|---|---|
+| FF1 | 42 | first pass: 79 faults, 74 red by the row meant, 3 red by another row's name, 2 red by none | **missed** |
+
+A harness outside the project planted one fault at a time in a throw-away copy of the tree, ran the whole gate there and listed its reds; the tree itself was never written. The node gate caught 37 of 41, the page gate 25 of 25, the cost gate
+12 of 13. The five that were not caught as meant, and what each one changed:
+
+* **A head that bows away from the legs that clean it: no red at all.** Every row about the legs asked that they do not go *into* the head. None asked that they still touch it. A new row does: the middle line of a cleaning leg comes within 0.06 mm of the head's
+  real skin in three of ten moments, and never into it.
+* **An import that is not the first thing on its line: no red at all.** The scan for what the page's modules ask for read whole lines. It now reads every import wherever it stands, and has a row that tests the scan.
+* **A licence cut short, and a model file that says nothing of what was changed in it:** red, but only by the checksum. The two rows that are about those words now ask for them.
+* **A page that asks another host for something, in the cost gate:** red as "did not draw", because the wait gave up at the first complaint. It now gives the page 15 s more, and the row about outside requests names it.
+
+Two more things were changed before the rig was asked, with no number of its own to steer by: the cost gate puts its own fence behind the first picture instead of trusting the page's word that it is finished, and one disturbance of the graphics
+card's clock (which can throw away five seconds of readings) is no longer a failure as long as at least half of the pictures have a time. The second passes, on the mended rows, were red by name every time (8 in the node gate, one of them at
+my second try because my first named a file that does not exist; 5 in the cost gate). Every unharmed copy and one control stayed green. The gates as they stand now, each run alone on the tree: 68 rows in 23.5 s, 38 rows in 55.4 s, and 11 rows with 6 reference readings in 61.0 s.
+
+### 6.3 Row FF2: the records
+
+| row | forecast | what was read | |
+|---|---|---|---|
+| FF2 | 38 | the first wide check after the records (a2b92f327 against the tip before the round): 97 gates, 94 green, 3 red, all three caused by this round | **missed** |
+
+Two causes. The tool that packs the model is a command run by hand that nothing but its gate calls, and two registers want such a tool by name; the same thing happened to the painted fly's tool a day earlier, and I did not think of it. And the
+node gate's report stored 21 numbers as text, which a gate for reports forbids since long. Both are fixed (2a323e95f) and the three gates are green. This is the third round in a row that misses this row.
+
+The quick gates (those under three seconds, which the wide check leaves out) then found **six more, again all from this round**: 1,072 ran on the tree that held the fixes above, 1,066 were green. Five were lists that a new file must enter or a date it must carry: two
+counts of files with shaders in them, the list of gates that open a graphics context, the date on the file with MuJoCo's numbers, and the painted fly's gate report, older than that gate's last edit. The sixth was an invented import inside a test's own text, which another
+scan took for a real one. All six are fixed (ae082b886) and green. So this row was wrong by nine, not by three, and a forecast for it should count both checks.
+
+### 6.4 Arms D and E: open
+
+Arm D is read once, from one run of the cost gate on the rig (asked for on 2026-12-24 at a34b8c120, waiting for Keith's approval). Arm E is Keith's words. Until then: 18 rows held, 2 missed, 8 open.
+
+### 6.5 Two questions that came while this was checked, and what was made for them outside the project
+
+Keith asked about a female and about a male fly. **This fly is a female:** the published model was built from microscope pictures of one. No published body of a male was found in one search. To show what a male could look like, a test male was made from her by rule, in
+a scratch folder: drawn 0.88 of her size, a shorter and blunter abdomen, the fifth and sixth back plates dark, ten blunt teeth on each front foot. None of it is measured and none of it is in this tree. A private page outside the project shows both flies live, so that Keith
+can look at arm E's fly on a screen of their own before the round is published; its small picture has the size and the camera of the avatar's panel, but it is not the panel.
