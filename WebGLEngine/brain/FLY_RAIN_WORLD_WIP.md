@@ -1428,7 +1428,7 @@ This garden was asked for so that the flies this repo trains could live in it. S
 
 **Rules, no fly circuit.** Stand-ins, said here so that nobody takes them for trained:
 
-* It stands and looks round for 5 s: ten headings, half a second each, each 108 degrees on from the last. Then it walks at 2 cm/s. Two flowers, 4.5 cm ahead and 4.5 to either side; it smells one from 1.5 cm. It goes from one to the other, stands half a second at a good one, and goes home after every fourth and rests a second.
+* It stands and looks round for 5 s: ten headings, half a second each, each 108 degrees on from the last. Then it walks at 2 cm/s. Two flowers, 4.5 cm to its left, the cream one 4.5 ahead and the violet one 4.5 behind (corrected 2026-12-24, with section 18: this said "4.5 cm ahead and 4.5 to either side"; the runs and the page always had them to its left); it smells one from 1.5 cm. It goes from one to the other, stands half a second at a good one, and goes home after every fourth and rests a second.
 * It counts its steps along the heading its compass gives. At each flower it smells it sets its reckoning by that flower. Flies re-zero their path integrator where they find food, and between two such places settle on the middle (Behbahani et al. 2021, doi 10.1016/j.cub.2021.08.006), so correcting it at each of two is a stand-in.
 * Where it arrives and smells nothing it searches: an outward spiral, 2.4 cm between its turns, for 15 s at most. That flies search round a remembered food site is published (Corfas et al. 2019, doi 10.1016/j.cub.2019.03.004); the spiral is ours. After two failures in a row it is put back at home, and looks round again.
 * Gusts turn it as it walks, without its knowing: 0.4 radian (sd) at 15 m/s, as in the compass's training, and in proportion; over 0.1 s, every 0.40 to 0.79 s.
@@ -1583,8 +1583,8 @@ Lives of two minutes, wind 4 m/s, flowers a minute.
 
 * *Clear sky, sixteen gardens:* ONCE 6.9 (5.3 in the first minute), TWICE 7.4 (6.6), STEADY 8.9 (8.4). TWICE found more than ONCE in 7 gardens and fewer in 7, STEADY more in 12 and fewer in 3. Searches given up: 20, 8, 9. The eight gardens that had spoken for the second look were 21 to 28, 7.9 against 6.9; 29 to 36 gave 7.0 against 6.9. SHUT 4.2 (4.9 in the first minute), TOLD 11.9.
 * *Clouds of 0.7 and full cloud, gardens 29 to 36:* ONCE 7.3 and 11.6, TWICE 7.8 and 9.1, STEADY 8.7 and 11.7. Under full cloud TWICE found fewer than ONCE in all eight.
-* *Why.* Where the compass settles, gardens 21 to 26, clear sky: ONCE leans 5 to 13 degrees, always to the same side, 9 on average; TWICE 3; STEADY 2 at most, 0 on average. The second look-round is dragged round like the first, by 24 to 75 degrees more, so it mends little. Under full cloud it learns with its heading already 25 to 31 degrees round, on other connections of the wiring, and that map is worse: off by 8 to 12 degrees in most of the ways it walks, and 11 of 33 flowers had to be searched for against ONCE's 2 of 45 (gardens 29 to 32, the first minute).
-* *From other starts,* the fly turned 45 degrees further to its left from one garden to the next, clear sky, sixteen gardens: ONCE 7.9, TWICE 6.5, STEADY 8.0. So the page's start, facing ahead with the birch to its right, is a poor one for ONCE, and it is that which STEADY mends. From the others it gives nothing.
+* *Why.* Where the compass settles, gardens 21 to 26, clear sky: ONCE leans 5 to 13 degrees, always to the same side, 9 on average; TWICE 3; STEADY 2 at most, 0 on average. The second look-round is dragged round like the first, by 30 to 75 degrees more, so it mends little. Under full cloud it learns with its heading already 25 to 31 degrees round, on other connections of the wiring, and that map is worse just where the fly walks: 12 degrees off on the way from the cream flower to the violet one and 8 on the way home from the cream one, where ONCE is within one; 11 of 33 flowers had to be searched for against ONCE's 2 of 45 (gardens 29 to 32, the first minute).
+* *From other starts,* the fly turned 45 degrees further to its left from one garden to the next, clear sky, sixteen gardens, two of them facing ahead: ONCE 7.9, TWICE 6.5, STEADY 8.0. So the page's start, facing ahead with the birch to its right, is a poor one for ONCE, and it is that which STEADY mends. From the others it gives nothing.
 * *Not registered, no better than STEADY's one look* (clear sky): two looks, both held, 8.0; the first held and the second not, 8.1; three, each wiping the last, 8.1 (gardens 29 to 36). By where the compass settles alone: turning slowly instead of in steps, no change; half as long, worse; a second look the other way round, no better.
 
 ### 18.3 The runs
@@ -1621,3 +1621,7 @@ Lives of two minutes, wind 4 m/s, flowers a minute.
 * No other way of looking round will be tried on these flights.
 
 **What it will not say.** That a fly's compass is let go while it learns: that is a rule of ours. The flies walk; they do not flee, and there is no rain, as in 17's lives. How each fares under clouds from other starts is not flown.
+
+### 18.5 Between the registration and the run
+
+* *Corrected before any code* (18 as first pushed is 643052622): two statements in 18.2, about practice. The second look's drag was given as 24 to 75 degrees more; it is 30 to 75. Its map under full cloud was said to be off by 8 to 12 degrees "in most of the ways it walks"; it is so on two of them. Also 17.1's words about where the flowers stand. No run, forecast or rule has changed.
