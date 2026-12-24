@@ -6392,3 +6392,71 @@ And from this read:
 - **Listen:** 2m checks that it starts and stops a WebAudio source, not what it sounds like;
 - **the act on (a), and on courtships other than 50:** not played in the page gate. Its words were checked in node for courtship 50 alone;
 - **the sweep's mutants** are one-line slips. A gate that catches them all can still miss others.
+
+### 26.8 The registered read: the page plays 13a's courtships as node ran them, with her sound, in real time
+
+**Said first:** before the read, these were seen:
+- the try-out (26.7): on its two courtships, PAGE's rule held on all three ways and SOUND on 4 of 4, and (b)'s ticks were well inside D3-COURT's bounds;
+- the run's printed line (10 page courtships, three ways each, no row printed), its time and load, and the file's bytes and sha256.
+
+Nothing else of the file was seen. Between the build and the read, only 26.7 and the record were committed.
+
+**Done, in order:**
+1. The build was committed (1f144f9ff to 9870b291b, then 26.7 at 556d54322), with the 19 note gates green.
+2. The registered run ran once, from 556d54322, with nothing else running: `node tools/ship/flyDay.mjs --stage 13b --out brain/flyDay-stage13b-page.json`. It took 295 s, from 18:59:17 to 19:04:12 UTC, inside 26.5's 4 to 6 minutes. The 1-minute load was 0.18 before it and 0.91 after, on 4 cores.
+   - The file is 13,510,226 bytes, sha256 35a21033…. It was committed unread (c517c769f).
+3. The read ran once: `node tools/flyDayStage13bAgg.mjs brain/flyDay-stage13a.node.json brain/flyDay-stage13b-page.json`, the reader of 1f144f9ff (1.5 s). It named no module whose file had changed since the run.
+
+**FILES HOLDS,** so the rows are weighed:
+- the page's three circuit files are 25.2's, by their sha256s: (a) 865 cells and 10,483 edges, (b) 1,182 and 17,532, with 317 added;
+- the node record is 13a's, by its sha256;
+- the file holds courtships 0 to 9 in order, three ways each, with every tick kept on 0 and 1. It is not a try-out.
+
+| row | result | forecast | Brier term |
+|---|---|---|---|
+| FILES | **HOLDS** | 97% | 0.0009 |
+| PAGE | **HOLDS.** On 10 of 10 courtships, all three ways held 26.3's rule | 85% | 0.0225 |
+| SOUND | **HOLDS.** On 20 of 20 ways with the song, the page's samples were the ones node computes from the page's own drives | 92% | 0.0064 |
+| D3-COURT | **HOLDS.** On (b), over 60,000 ticks, a whole tick took 1.7 ms (median) and 3.1 ms (p95), against bounds of 10 and 20 | 80% | 0.0400 |
+| ON-PAGE (claim) | **SUPPORTED** | 65% | 0.1225 |
+
+**The claim:** ON-PAGE is SUPPORTED, because PAGE, SOUND and D3-COURT all hold. On this machine, fly-day.html plays 13a's courtships 0 to 9 as node ran them, with her sound, in real time: at the median and at the p95, a tick on (b) took less than the fly's 10 ms.
+
+**The forecasts' score:** Brier **0.0385 over 5 terms**, from the reader's line. By code, from 26.4's forecasts and the verdicts: 0.1923 / 5 (computed).
+- All five went the forecast's way. ON-PAGE, the least sure of them, gave 0.1225 of the sum (64%, computed).
+- 13a's score was 0.1094, 12a″'s 0.0308 and 12b's 0.0216.
+- **The try-out came first** (26.7), and on its two courtships the three weighed rows would have held. The forecasts were written before any 13b code (26.4) and were not changed.
+
+**Reported** (from the reader's lines):
+- **Each field's largest difference from node,** over the 30 ways. PAGE allows 1e-9:
+  - the scores: the sum of |e| 3.07e-12 (courtship 6, no song), the least distance 5.88e-15, the share in front 0;
+  - her step's sums, the windows' step sums and H: 0;
+  - the first spikes: his distance 2.22e-16, her bearing of him 8.88e-16;
+  - on courtships 0 and 1, every tick: his bearing of her 4.00e-14, as he sees it 4.00e-14, his command 1.46e-13, his heading 4.66e-14, his place 1.69e-14 (x) and 1.42e-14 (y), hers 1.39e-17 and 1.78e-15, the distance 1.80e-14, her bearing of him 5.15e-14, her heading 0 and her step 0.
+  - The largest of all, 3.07e-12, is about 326 times smaller than PAGE allows (computed).
+- **The paths' sha256s equalled node's on 0 of 30 ways,** and over the first 800 ticks on 0 of 30. They hash the doubles' last bits, so PAGE does not compare them (26.3).
+- **The times,** each way over 60,000 ticks. The page's clock steps 0.1 ms, so 0.0 means under 0.1:
+
+| way | a whole tick: median / p95 / max (ms) | the ear's share: median / p95 / max (ms) |
+|---|---|---|
+| no song | 0.0 / 0.5 / 4.4 | none |
+| (a) | 1.3 / 2.4 / 6.0 | 1.2 / 2.2 / 5.4 |
+| (b) | 1.7 / 3.1 / 32.8 | 1.7 / 3.0 / 32.8 |
+
+- **The browser** was headless Chromium 159.0.8154.112 on 4 cores. WebGPU was present and not asked for.
+
+**Looked at after the read** (by scratch scripts on the committed files; no row reads these):
+- **The long ticks on (b):** 4 of the 60,000 ran over 10 ms. Two were tick 9 of courtships 5 and 7 (11.5 and 11.7 ms), the act's first drawing. The other two were courtship 8's ticks 2240 and 2490 (17.0 and 32.8 ms). Neither is a drawing (those are ticks 9, 19, 29 and so on), and nothing recorded says why they ran long. On (a) and without the song, no tick ran over 10 ms.
+- **A whole courtship on (b)** took 9.9 to 13.9 s of ticks (median 11.8 s), for 60 s of the fly's time. That is 4.3 to 6.0 times faster than the fly (computed), leaving out the yields between ticks. On (a) it took 7.0 to 10.7 s, and without the song 0.3 to 0.4 s.
+- **The file's size** is 1,487,016 bytes over 26.7's estimate of 12.0 MB (computed). Courtships 2 to 9 took 485,334 bytes each on average, against the 297,331 the estimate allowed: 429,736 for the tick times and 50,244 for the drives, where the estimate allowed about 292,000 for the two together. Most of the song ways' times are written with up to 18 characters, like 6.699999999254942, since a difference of two clock readings is rarely exactly a tenth of a ms. Every time is within 7.5e-10 ms of one.
+
+**What it adds to 25.8:** no biology. On these ten courtships, the page's act is the courtship 25.8 read: her relay on the same ticks, the same spike counts, the same steps, and the sound that goes with them.
+
+**Not checked:**
+- **courtships 10 to 99 on the page:** only courtship 50 was played there, by the page gate, and stopped early (26.7);
+- **the drives on courtships 2 to 9** against node's. 13a's record keeps the drives on courtships 0 and 1 alone, where they were node's exactly. On the others, her relay's ticks and the groups' spike counts were node's exactly;
+- **other browsers and machines, and a visible window:** the times are one run of headless Chromium on this container;
+- **the act at the fly's pace from start to end:** D3-COURT timed it unpaced. The page gate's paced play lasted 2.5 s, without the song (26.7);
+- **why the ticks were faster than in the try-out** ((b)'s median 1.7 ms against 1.9 to 2.0), and why two of them ran long;
+- **the sound as heard, and the pictures by eye;**
+- **all of 26.6's list:** her ear is still the male's, and her Giant Fiber is not wired to a takeoff.
