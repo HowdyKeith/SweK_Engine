@@ -6653,7 +6653,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "metal-colour-on-device",
-        blocker: "OPEN -- software only; its device rows want a real card",
+        blocker: "CLOSED",
+        closed: "2026-12-23 -- built (brain/METAL_FRESNEL_WIP.md, part 3): gold, copper, aluminium and silver on the graphics-card path, one pass a colour channel, held against the CPU tracer over 72 pictures (worst 0.81 standard errors) and 13 percent slower; a choice in the RTX viewer. All five registered lines held, three of four forecasts right. Measured in software drawing, not on a card.",
+        was: "OPEN -- software only; its device rows want a real card",
         what: "The GPU ray pipeline has no room in a material record for a coloured metal: it draws a rough surface white, or with one index of refraction. Since 2026-12-23 it refuses a metal by name, and before that it dropped the colour in silence.",
         how: "Give the microfacet record a second row (F0 and F82 per channel, the tint curve fitted to the exact one is within 0.006), carry three channels through the bounce, the sampled lamp and the compensation, and hold it against the CPU tracer as the other materials are.",
         why: "The CPU tracer draws gold as gold and the device cannot; every picture of a metal is a slow one until it can.",

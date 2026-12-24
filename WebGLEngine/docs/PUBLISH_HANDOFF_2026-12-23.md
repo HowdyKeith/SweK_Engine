@@ -1,4 +1,19 @@
-# For the chat that publishes the next release (2026-12-23)
+# The next release, v4952 (2026-12-23, brought up to date the same night)
+
+**This chat publishes it, on Keith's word** ("dory chat is suggesting that you do the publishing when we are ready").
+The note below was written for another chat earlier that evening and is kept as it was. What changed since:
+
+- In as well, since that note: this branch's rounds 2 to 4 (a way planned round the ridge, wet ground, coloured metals on the
+  graphics card); fly day stage 12b; upscale round 101; NeDO rounds 188 to 190 and the lab's rate slider; the avatars that
+  answer the AI, the two that talk, and the rigging page; the plants that wait for their ground; and code-review-nr3a0i at
+  `8b0084886`, the commit its own chat named.
+- Left out: wizardly-einstein-wr30pd (115 commits, still being worked on), inspiring-mayer's stage 11a (registered, not run),
+  and code-review-nr3a0i's three commits after the named one.
+- The version marker and the changelog are written. `main` has not moved.
+
+---
+
+## As written earlier: for the chat that publishes the next release (2026-12-23)
 
 Work branch: `claude/sweet-lovelace-8leivh`. Nothing here is published: no version number was chosen, no changelog
 entry was written, `main` was not moved, and no peer job was sent. Keith asked for the publish to be done by you.

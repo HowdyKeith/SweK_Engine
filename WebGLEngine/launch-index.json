@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 538,
+  "page": 540,
   "demo": 49,
   "builtin": 38
  },
@@ -240,6 +240,14 @@
    "display": "Atlantis Host",
    "href": "/atlantis-host.html",
    "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "avatar-duet.html",
+   "display": "Avatar Duet",
+   "href": "/avatar-duet.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -3120,6 +3128,14 @@
    "display": "Report",
    "href": "/report.html",
    "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "rig-avatar.html",
+   "display": "Rig Avatar",
+   "href": "/rig-avatar.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
