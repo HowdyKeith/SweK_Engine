@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-headtohead148-eba6be6c-tqjykj",
+ "kind": "gate",
+ "gate": "tools/ship/headToHead148-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-24T13:53:07Z",
+ "commit": "eba6be6cbb7e015d10b0a62a7c3b98382ab3575e",
+ "by": "vm",
+ "timeoutS": 600,
+ "note": "Why this gate died in the v4952 verify: its whole output is wanted. About a minute."
+}
