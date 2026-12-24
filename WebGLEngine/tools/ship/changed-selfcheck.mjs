@@ -1,0 +1,26 @@
+// WebGLEngine/tools/ship/changed-selfcheck.mjs -- 2026-12-24
+// Run: node tools/ship/changed-selfcheck.mjs
+//
+// GATES tools/ship/changed.mjs, which runs the tests a change can break. The defect it answers: affected.mjs, asked about server.html, chose 0 of 3,292 gates, because a page is opened
+// and never imported. A picker that misses a gate is worse than none, so what is held here is that each of the four reasons finds a gate the other three do not, on this tree and
+// on a made-up record; and that a red gate is run again by itself and still reported when it is red twice.
+//
+"use strict";
+import { choose, loads, pagesLoading, runAll } from "./changed.mjs";
+import { affectedGates, buildGraph } from "./affected.mjs";
+let fails = 0; const ok = (n, c, d = "") => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + String(d).slice(0, 300) : "")); if (!c) fails++; };
+const graph = buildGraph(), pick = (f, o = {}) => choose([].concat(f), { graph, ...o }).why, none = { gates: {} }, others = (m) => [...m.keys()].filter((g) => !g.endsWith("/changed-selfcheck.mjs")).length;   // this file names what it asks about
+
+const imports = affectedGates(["server.html"], graph).gates.length, page = pick("server.html");
+ok("!! a page brings the gates that open or name it, where the import graph brings none", imports === 0 && page.size > 100 && page.has("tools/ship/avatarDock-selfcheck.mjs"), `${imports} by imports, ${page.size} now`);
+const stage = pick("face/avatarStage.js", { record: none }), byPage = [...stage].filter(([, r]) => r === "page"); ok("!! a module only a page loads brings the gates that open the page", affectedGates(["face/avatarStage.js"], graph).gates.length === 0 && byPage.length > 10, `${byPage.length}, such as ${byPage[0]}`);
+const why = new Set(["server.html", "ui/avatarFeelings.mjs", "face/avatarStage.js"].flatMap((f) => [...pick(f).values()])); ok("all four reasons are in use", ["imports", "opened", "names", "page"].every((r) => why.has(r)), [...why].join());
+const G = "tools/ship/cliArgs-selfcheck.mjs", rec = { gates: { [G]: { reads: ["docs/zz-made-up.bin"], dirs: ["zz/made"] } } };
+ok("!! a recorded read is enough by itself, and a new file reaches a gate that lists its folder", pick("docs/zz-made-up.bin", { record: rec }).get(G) === "opened" && pick("zz/made/new.txt", { record: rec, fresh: ["zz/made/new.txt"] }).get(G) === "opened" && !pick("zz/made/new.txt", { record: rec }).has(G));
+ok("a file nothing knows brings nothing", others(pick("zz/nobody-knows-this.bin", { record: none })) === 0);
+ok("a name is matched whole: server.html is not in my-server.html, nor in server.html5", others(pick("rver.html", { record: none })) === 0);
+const L = loads("a/p.html", `<script src="/ui/x.js?v=1"></script> import "../b/y.mjs"; fetch("z.json"); "https://x.org/q.js"`); ok("what a page loads: from the root, beside it, and not from another site", ["ui/x.js", "b/y.mjs", "a/z.json"].every((f) => L.has(f)) && L.size === 3, [...L].join());
+const P = pagesLoading(["render/slugTicker.mjs"]); ok("a module two steps down is still loaded by the page, and a link to a page is not a load", P.has("gauges3000.html") && !P.has("page-index.html"), [...P].join());
+{ const seen = [], one = async (g) => { seen.push(g); const n = seen.filter((x) => x === g).length; return { gate: g, code: g === "bad" || (g === "shy" && n === 1) ? 1 : 0, ms: 1, out: "" }; }, r = await runAll(["fine", "bad", "shy", "long"], { workers: 2, cap: 1, times: { long: 9000 }, one });
+  ok("!! a red gate is run again by itself: red twice is red, red once is not, and the longest goes first", r.red.map((x) => x.gate).join() === "bad" && r.ran === 4 && seen[0] === "long" && seen.length === 6, seen.join()); }
+console.log(fails ? `\n${fails} FAIL` : "\nall checks pass"); process.exit(fails ? 1 : 0);

@@ -114,6 +114,9 @@ window.addEventListener("load", function () {
   /* v4863 -- the SVG dials beside the avatar in #dialsRow. HERE AND NOT INLINE because gaugeInfoPanel clears the
      element's inline display every time the gauges tab is shown; cleared, it falls back to this. */
   #dials { display:flex; gap:14px; align-items:flex-start; flex:0 0 auto; }
+  /* 2026-12-24 -- Gauges 3000 is the gauges AND the avatar in one panel, so the dials fold away while it is the one chosen and come back with any other (ui/avatarSwitch.js, `full`). */
+  #dialsRow:has(> #dialsRobot[data-full]) > #dials { display:none !important; }
+  #dialsRow:has(> #dialsRobot[data-full]) { min-height:360px !important; }
   /* v4868 -- THE AVATAR'S HOST IS A FLEX BOX FROM THE SHEET, FOR THE SAME REASON, AND HERE IT STOPS A RUNAWAY.
      gaugeInfoPanel clears #dialsRobot's inline inline-flex too, so the host fell back to BLOCK and the surface sat
      on a text line, with the line's descender space under it: the host measured 6 px taller than the surface.
@@ -4523,6 +4526,9 @@ A password fetches a token from the list server; an unregistered callsign needs 
     const set = mountSvgGaugeSet(dialsEl, { pollMs: 2000, scale: 2, columns: 3, gauges: SERVER_GAUGES, values: brainValues });
     set.start();
     window._serverDials = set;
+    // 2026-12-24 -- and the one panel that stands in for these dials shows the same readings and the same ticker line, from this poll and not one of its own.
+    setInterval(() => { const h = document.getElementById("dialsRobot"); if (!h || !h.dataset.full) return; const t = document.getElementById("tickText");
+      window.dispatchEvent(new CustomEvent("swek:panel", { detail: { gauges: set.readings(), line: t ? t.textContent : "" } })); }, 1000);
 
     // v3770 -- ADAPTIVE WEATHER SLOT. Keith: "if a computer does not have a GPU, could the gpu gauge be
     // replaced by a temperature gauge? if not, pull the weather now panel in." A temperature gauge was the
