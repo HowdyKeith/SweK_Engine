@@ -1,0 +1,21 @@
+  PASS  1 seeds 0-4, 10,000 steps, settings 90 / 900 / Fastest timed from 2,000 to 32,000 steps; bars 2x, real time, 20 fps; the command launches with HARDWARE_ARGS, exports nothing; rig-h148 needs a GPU   {"gpu":"required"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+browserType.launch: Executable doesn't exist at C:\Users\howdy\AppData\Local\ms-playwright\chromium_headless_shell-1228\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at Module.drivePage (C:\Users\howdy\AppData\Local\Temp\swek-peerjob-gate-headtohead148-eba6be6c-tqjykj\WebGLEngine\tools\ship\headToHead148.mjs:30:58)
+    at async file:///C:/Users/howdy/AppData/Local/Temp/swek-peerjob-gate-headtohead148-eba6be6c-tqjykj/WebGLEngine/tools/ship/headToHead148-selfcheck.mjs:48:9 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v24.15.0
