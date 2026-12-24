@@ -9,6 +9,16 @@
 //   3  THE CROSSED SORT      the trap: flies that sort the lives they are measured on make a lead on the easy ones out of chance; the other half's sorting does not, and still tells a real one
 //   4  THE RECORDS           made here on committed files: every word each way; broken sets refused
 //   5  THE COMMAND           it is this round's
+//
+// SABOTAGED 2026-12-24, 32 ways in a private copy of the tree, every one red (rows red in brackets): W1 the hard-lives round's lives (1); W2 1,200 lives (5); W3 every fly in one gust draw (2); W4
+// the halves by draw 1-6 and 7-12 (3); W5 AFTER is corrected on the way out (3); W6 CORR is the fly's own (3); W7 AFTER in gusts of its own (1); W8 the tie flown in the sorting gusts (1); W9 each
+// half on its own sorting (4); W10 + on the hard lives (5); W11 one half only (3); W12 the described halves on their own sorting (3); W13 sorted by AFTER alone (2); W14 the difference turned (5);
+// W15 one set enough (1); W16 another seed (1); W17 Q2 before Q1 in the stream (3); W18 the tie unchecked (1); W19 only CORR of the tie checked (1); W20 weights unchecked (1); W21 any length of
+// record (1); W22 the recheck unchecked (1); W23 the committed file unchecked (1); W24 Q1's words turned (1); W25 AFTER ahead counted where it is behind (2); W26 the arms all one (1); W27 the
+// recheck with a tie (1); W28 the command on one set (1); W29 an expectation moved (1); W30 what was seen called a test (1); W31 the look's number moved (1); W32 TAU another (3). W21 and W22 go
+// red by the section throwing: the reading weighed a set it should have refused.
+// Before them the row on the other half's sorting was red on the untouched code: its planted halves moved a fly's own sorting by 0.0013, against a bar of 0.004. They now move it by over 0.03. The trap was
+// drawn once and is now drawn 40 times.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
