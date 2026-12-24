@@ -3500,9 +3500,9 @@ export const NEXT_ROUNDS = [
     {
         id: "fsr4-relit-device",
         blocker: "OPEN",
-        what: "The relit history (section 227) as a device pass: the direct light now and a frame ago, the ratio on the reprojected history, the movers' vectors and the 3-frame cap; matched to the CPU rule and timed on the GTX 1080 and the Intel. Not yet registered.",
-        how: "Its own registration fixes the frame-time limit first. The shadow test is up to five rays a light a pixel; keeping the last frame's direct light beside the history saves the second set. To settle there: whether metal movers keep the vectors (the five losing scenes), and how the Intel affords it at half or quarter size.",
-        why: "Section 226 fixed this as the next round if either net's hypothesis held with no HARM cell. Both did.",
+        what: "Round 103 (section 228), CODED, AWAITING THE RIG: the relit history on the device -- the relight pass plain and bounded, the relit accumulation -- matched to render/relightHistory.mjs on SwiftShader; H103 asks each GPU whether its own chain with it costs at most 1.10 x, with the objects moving and with everything moving.",
+        how: "realGpuRun --only denoise on the GTX 1080 and the Intel: a warm-up w, then a and b (denoise-rig-s228-{w,a,b}-{gtx1080,intel}.json). readH103 and h103 read them; section 229 is the verdict.",
+        why: "Section 227: the relit history takes 18 % off U_TN's error and 17 % off U_TQN's when objects move, and its cost on a GPU was unknown. Still open after it: metal movers and their vectors, meshes, and any live page.",
     },
     {
         id: "fsr4-motion-default-nets",

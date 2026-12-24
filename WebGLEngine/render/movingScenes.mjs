@@ -71,3 +71,10 @@ export function lightMotion(S) {
     });
     return Object.freeze(out);
 }
+
+/** Round 103 (section 228): the two motions the relit history is timed under -- the objects' (section 176), and the objects' and the lights' (section 188)
+ *  together -- each { then: the spheres one frame before the measured one, vel: the velocities by scene object }. */
+export function relightTiming(S) {
+    const o = sceneMotion(S), of = (m) => Object.freeze({ then: sceneAt(S, m, FRAMES - 2), vel: velocities(S, m) });
+    return Object.freeze({ objects: of(o), all: of([...o, ...lightMotion(S)]) });
+}

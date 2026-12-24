@@ -126,6 +126,7 @@ import { decodeNet, createDeviceDenoiser, timingLadder, TIMED_SETS, PAGE_KERNELS
 import { VARIANTS, jobFor, measure } from "/render/denoiseCompile.mjs";
 import { describeWebGPU, showOriginBanner } from "/ui/webgpuProbe.mjs";
 import { requestDevice } from "/gfx/device.js";
+import { relightTiming } from "/render/movingScenes.mjs";
 import { createGpuTimer, timerLines } from "/render/gpuTimer.mjs";
 import { timeHalfChain } from "/render/denoiseUpscaleGPU.mjs";
 import { uthFor, UTH_NET, UTQ_NET, UTN_NET, UTQN_NET, utNetFor } from "/render/learnedUpscaleTemporalGPU.mjs";
@@ -305,7 +306,9 @@ $("chain").onclick = async () => {
         const utLabel = utNet === UTQ_NET ? "U_TQ" : utNet === UTQN_NET ? "U_TQN" : utNet === UTN_NET ? "U_TN" : "U_TH";
         let ut = null;
         if (useAny) { const ur = await fetch("/" + utNet); if (!ur.ok) throw new Error(`${utLabel} did not load: ${ur.status} ${ur.statusText}`); const tr = await ur.json(); ut = decodeNet(tr.runs.find((x) => x.seed === tr.candidate).net); }
-        const r = await timeHalfChain({ device, net, newAdapter: () => navigator.gpu.requestAdapter(), kernels, S: makeScene(...CHAIN_SCENE), w, h, W, H, maxRings: CHAIN_RINGS, ut });
+        // section 228 (round 103): ?relit=1 times the relit history's passes too, with the objects moving and with everything moving; nothing else on the page runs them
+        const chainS = makeScene(...CHAIN_SCENE), useRelit = new URLSearchParams(location.search).get("relit") === "1";
+        const r = await timeHalfChain({ device, net, newAdapter: () => navigator.gpu.requestAdapter(), kernels, S: chainS, w, h, W, H, maxRings: CHAIN_RINGS, ut, relit: useRelit ? relightTiming(chainS) : null });
         const f = (x) => (x ? `${x.ms.toFixed(2)} (${x.clock || x.clocks.join(" + ")})` : "not measured");
         const st = r.chain.steps, rows = [[`the network at ${W} x ${H}`, f(r.networkFull)], [`the network at ${w} x ${h}`, f(r.networkHalf)],
             [`coverage at ${w} x ${h}, bounded (${r.chain.boundCheck ? r.chain.boundCheck.half : "?"} pixels traced)`, f(st.covHalfB)], [`coverage at ${W} x ${H}, bounded (${r.chain.boundCheck ? r.chain.boundCheck.full : "?"} pixels traced)`, f(st.covFullB)], [`the fill in tiles over the lights' tiles, ${CHAIN_RINGS} rings (${r.chain.rings} filled anything; ${r.chain.ltileCheck ? `${r.chain.ltileCheck.tiles} of ${r.chain.ltileCheck.of}` : "?"} tiles)`, f(st.fillLTile)],
@@ -341,7 +344,11 @@ $("chain").onclick = async () => {
             ...(r.temporalUT ? [[`${utLabel} after the history: the unclamped twin, the pack, four layers, the upsample-hold-composite`, ["accumU", "packH", "ut0", "ut1", "ut2", "ut3", "upholdC"].map((k) => f(st[k])).join(" / ")],
                                 [`the half-size chain with its history and ${utLabel}, in all`, f(r.temporalUT)],
                                 // round 76 (section 174): the coalesced pack in round 75's pack's place
-                                ["...with the coalesced pack (round 76) in place of the pack, in all", `${f(st.packHF)} pack; ${f(r.temporalUTF)} in all`]] : [["U_TH after the history", useUT ? "not measured" : `off on this adapter (${key || "no key"}; ?ut=1 asks for it)`]])];
+                                ["...with the coalesced pack (round 76) in place of the pack, in all", `${f(st.packHF)} pack; ${f(r.temporalUTF)} in all`]] : [["U_TH after the history", useUT ? "not measured" : `off on this adapter (${key || "no key"}; ?ut=1 asks for it)`]]),
+            // section 228 (round 103): the relit history, where ?relit=1 asks
+            ...(r.relit ? [["the history relit for the light's change: the pass bounded / plain, the relit accumulation" + (ut ? " / its twin" : "") + ", the objects moving", ["relitO", "relitPO", "accumRO", ...(ut ? ["accumRUO"] : [])].map((k) => f(st[k])).join(" / ")],
+                           ["...with the objects and the lights moving", ["relitA", "relitPA", "accumRA", ...(ut ? ["accumRUA"] : [])].map((k) => f(st[k])).join(" / ")],
+                           [`the half-size chain with its history${ut ? ` and ${utLabel}` : ""}, in all / relit, the objects moving / everything moving`, [r.relit.without, r.relit.objects, r.relit.all].map(f).join(" / ")]] : [])];
         $("chainTable").querySelector("thead").innerHTML = `<tr style="color:#8fc"><th style="padding:2px 10px;text-align:left">step</th><th style="padding:2px 10px;text-align:right">ms</th></tr>`;
         $("chainTable").querySelector("tbody").innerHTML = rows.map(([k, v]) => `<tr><td style="padding:2px 10px">${k}</td><td style="padding:2px 10px;text-align:right">${v}</td></tr>`).join("");
         $("chainTable").style.display = "";
