@@ -274,7 +274,7 @@ export function contourSlide(wishX, wishZ, n) {
  * rather than always the same one, and the fan runs ONLY when the direct wish moved nothing -- a slide that
  * is making progress is not overridden, because it is already the better answer.
  */
-export const DETOUR_FAN = Object.freeze([30, -30, 60, -60, 90, -90]);
+const DETOUR_FAN = Object.freeze([30, -30, 60, -60, 90, -90]);
 
 export function stepTerrainFan(opts = {}) {
     const { fan = DETOUR_FAN, ...rest } = opts;

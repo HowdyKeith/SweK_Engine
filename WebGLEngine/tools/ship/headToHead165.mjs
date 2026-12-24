@@ -9,7 +9,9 @@ import * as F from "../../brain/flywireData.mjs";
 import { armOf } from "./headToHead151.mjs";
 
 export const STEPS = 10000, HZ = 150, SUGAR_SEEDS = Object.freeze([...Array(30).keys()]), SEEDS = Object.freeze([...Array(10).keys()]);
-export const ONE = "720575940629884119", FOUND = Object.freeze({ sugar: 20, one: 21, alone: 12 }), RUNAWAY_X = 5, REPRODUCED_HZ = 20;
+export const ONE = "720575940629884119", FOUND = Object.freeze({ sugar: 20, one: 21, alone: 12 });
+const RUNAWAY_X = 5;
+export const REPRODUCED_HZ = 20;
 export const SPIKES_TOL = 0.05, MN9_TOL = 0.10;
 export const BRIAN2 = Object.freeze({ sugar: { spikes: 12754.4, shiu: 80.4 }, one: { spikes: 50701.5, shiu: 75.7, runaways: 2 }, alone: { spikes: 430639.8, shiu: 0 } });
 export const TESTNET = Object.freeze({ n: 300, synapses: 6000, seed: 7, maxCount: 60, inhibitory: 0.2, driven: 15, hz: 150, steps: 5000, poissonSeed: 3 });
@@ -137,7 +139,7 @@ export function readOn(graph, { rightLB3b, steps = STEPS, hz = HZ, sugarSeeds = 
     return { n, sugar, one: arm("one", one === undefined ? sug : [...sug, one], seeds), alone: arm("alone", rB, seeds) };
 }
 
-export const mn9Mean = (arm, steps = STEPS) => arm.trials.reduce((q, t) => q + t[0] + t[1], 0) * 1e4 / steps / (2 * (arm.trials.length || 1));
+const mn9Mean = (arm, steps = STEPS) => arm.trials.reduce((q, t) => q + t[0] + t[1], 0) * 1e4 / steps / (2 * (arm.trials.length || 1));
 export const runaways = (arm, base) => arm.perTrial.filter((x) => x > RUNAWAY_X * base).length;
 const rel = (x, ref) => Math.abs(x - ref) / ref;
 

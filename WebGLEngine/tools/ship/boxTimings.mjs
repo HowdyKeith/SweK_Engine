@@ -167,7 +167,7 @@ export function recordLocal(gates, { root = ENG, id = boxId(), capMs = 200000, r
         const r = run ? run(g, capMs)
                       : spawnSync(process.execPath, [g], { cwd: root, timeout: capMs, stdio: "ignore" });
         const ms = Date.now() - t0;
-        const capped = !!(r && r.signal);
+        const capped = !!(r && (r.signal || r.error?.code === "ETIMEDOUT"));   // 2026-12-23: a gate that catches the stop leaves by its own exit code, with no signal; three runs cut at 200 s were filed as `alone`
         rec.timings[g] = ms;
         rec.at[g] = stamp;
         rec.kinds[g] = capped ? "capped" : "alone";
@@ -209,12 +209,12 @@ export function saveBoxFiles(root = ENG, dir = profileBoxDir()) {
 
 // *** RIG RUN 2 -- A COMMAND FOR IT. *** recordLocal had no front door, so a box whose readings a gate wants (recordReach's
 // margin row reads this box's own ring wherever another box measured the shared one) had no way to give them but code.
-//     node tools/ship/boxTimings.mjs --record <gate>,<gate>[,...] [--times N]
+//     node tools/ship/boxTimings.mjs --record <gate>,<gate>[,...] [--times N] [--cap-s 200]   (a gate that needs longer than 200 s: raise the cap)
 //     node tools/ship/boxTimings.mjs --record missing [--times N]     (v4943: every gate neither record has a reading of)
 // runs each gate alone N times (default 3, the ring's depth) and writes this box's per-box record. Parsed by cliArgs, the
 // tree's one parser (rig run 3: the first draft read argv by hand and cliArgs-selfcheck counted it, 13 -> 14).
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-    const CLI = { values: { "--record": "string", "--times": "number" }, flags: [] };
+    const CLI = { values: { "--record": "string", "--times": "number", "--cap-s": "number" }, flags: [] };
     const cli = parseArgs(process.argv.slice(2), CLI);
     if (cli.errors.length) { for (const l of refusalLines("boxTimings", cli.errors, CLI)) console.error(l); process.exit(2); }
     let gates = String(cli.values["--record"] || "").split(",").map((g) => g.trim().split(path.sep).join("/")).filter(Boolean);
@@ -229,14 +229,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
         console.log(`boxTimings: ${gates.length} gate(s) with no reading in the shared record or this box's (${boxId()})`);
         if (!gates.length) process.exit(0);
     }
-    if (!gates.length) { console.log("boxTimings: usage: node tools/ship/boxTimings.mjs --record <gate>,<gate>[,...] [--times N]"); process.exit(2); }
+    if (!gates.length) { console.log("boxTimings: usage: node tools/ship/boxTimings.mjs --record <gate>,<gate>[,...] [--times N] [--cap-s 200]"); process.exit(2); }
     // v4943: a name that is not a file was timed as a failed launch (~35 ms) and written as if it were the gate's cost. Refuse it.
     const missing = gates.filter((g) => !fs.existsSync(path.join(ENG, g)));
     if (missing.length) { console.log("boxTimings: no such gate (give the path from WebGLEngine/): " + missing.join(", ")); process.exit(2); }
     const times = cli.values["--times"] || 3;
     let res = null;
     for (let k = 0; k < times; k++) {
-        res = recordLocal(gates);
+        res = recordLocal(gates, { capMs: (cli.values["--cap-s"] || 200) * 1000 });
         console.log(`boxTimings: pass ${k + 1}/${times} -> ` + res.wrote.map((w) => `${path.basename(w.gate)} ${w.ms} ms${w.capped ? " (CAPPED)" : ""}`).join(", "));
     }
     console.log(`boxTimings: wrote ${res.file} for ${res.host}`);

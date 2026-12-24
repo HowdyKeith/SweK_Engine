@@ -10,7 +10,7 @@
 // turning. And the intercept must know when it CANNOT catch up -- a threat outrunning the projectile has no solution, and
 // the honest answer is to say so, not to fake an aim point. The sabotage forgets to lead -- aims where the threat is now --
 // and the hits become misses, which the gate refuses.
-import { threatAt, predictLinear, predictQuadratic, leadIntercept, missDistance, _sub, _len } from "./predict.js";
+import { threatAt, predictLinear, predictQuadratic, leadIntercept, missDistance, _sub, _len, _add as add, _mul as mul, _dot as dot, _sub as sub, _len as len } from "./predict.js";
 
 let fails = 0;
 const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  ") + name + (detail ? "   " + detail : "")); if (!cond) fails++; };
@@ -53,5 +53,9 @@ const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  "
        "a threat outrunning the projectile and moving away gives no solution (correctly null), while a catchable one returns a positive intercept time -- the honest answer when the shot cannot reach.");
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: predict.js "a[0] * b[0] + a[1] * b[1]" made "a[0] * b[0] - a[1] * b[1]".
+{ const a = [3, -4], b = [-1, 2], q = (x, y) => x[0] === y[0] && x[1] === y[1];
+  ok("the plane's own arithmetic: add, sub, mul, dot and len on numbers done by hand, and |a + b|^2 = |a|^2 + 2 a.b + |b|^2", q(add(a, b), [2, -2]) && q(sub(a, b), [4, -6]) && q(mul(a, -2), [-6, 8]) && dot(a, b) === -11 && len(a) === 5 && dot(add(a, b), add(a, b)) === 25 - 22 + 5); }
 console.log(fails ? "\npredict-selfcheck: " + fails + " FAILED" : "\npredict-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);

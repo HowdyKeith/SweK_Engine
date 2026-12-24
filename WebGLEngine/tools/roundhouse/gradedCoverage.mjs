@@ -31,7 +31,7 @@ import path from "node:path";
 export const PHYSICS_ROOTS = ["physics", "simulation", "fluid"];
 
 /** Every physics module that has its own selfcheck beside it -- "proven" in this tree's sense. */
-export function provenModules(engRoot) {
+function provenModules(engRoot) {
     const out = [];
     const walk = (d) => {
         let ents; try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
@@ -69,7 +69,7 @@ export function provenModules(engRoot) {
  * names -- v3194 found that 'ct' lives in tomographyBind.mjs and 'windtunnel' is exported as fluidDevice, so
  * A NAME IS NOT A LOCATION and a name-based scan misses real wiring.
  */
-export function importedByBinds(engRoot) {
+function importedByBinds(engRoot) {
     const dir = path.join(engRoot, "tools", "roundhouse");
     const hit = new Set();
     for (const f of fs.readdirSync(dir).filter((x) => /Bind\.mjs$/.test(x))) {

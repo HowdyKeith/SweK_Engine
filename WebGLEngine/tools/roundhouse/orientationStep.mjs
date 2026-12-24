@@ -194,7 +194,7 @@ export function cKey() {
     for (const id of STEP_IDS) { let s = RB.createBody({ mass: m, I, w: w0 }); const acc = RB.createAccumulator(), opt = optOf(id); for (let n = 0, N = Math.round(KEY.T / KEY.dt); n < N; n++) s = RB.step(s, acc, KEY.dt, opt); off[id] = angleBetween(s.q, exact); }
     return { axis: ax, off, ok: off.Q4 <= KEY.q4Within && off.Q0 > KEY.q0Beyond };
 }
-export function cReference(m2r) {
+function cReference(m2r) {
     const checked = m2r.duels.filter((d) => d.q0 > REFERENCE.floor);
     return { checked: checked.length, of: m2r.duels.length, worstRatio: Math.max(0, ...checked.map((d) => d.q0fine / d.q0)), ok: checked.every((d) => d.q0fine <= REFERENCE.ratio * d.q0) };
 }

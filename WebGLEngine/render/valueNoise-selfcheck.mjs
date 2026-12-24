@@ -26,7 +26,7 @@
 // Run: node render/valueNoise-selfcheck.mjs   (exit 0 all-pass, 1 on any fail)
 
 import crypto from "node:crypto";
-import { hash3, valueNoise, fbm } from "./valueNoise.js";
+import { hash3, valueNoise, fbm, lerp } from "./valueNoise.js";
 import { valueNoise3, fbm3 } from "../world/procPlanet.js";
 
 let pass = 0, fail = 0;
@@ -153,5 +153,8 @@ const sha = (s) => crypto.createHash("sha256").update(Buffer.from(s)).digest("he
     ok(Math.abs(cubic(0.25) - cubic(0.25)) < 1e-12, "SABOTAGE a fade compared with itself agrees -- 5b's gap is real");
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: valueNoise.js "a + (b - a) * t" made "a + (b - a) * t * t".
+ok(lerp(2, 6, 0) === 2 && lerp(2, 6, 1) === 6 && lerp(2, 6, 0.25) === 3 && lerp(6, 2, 0.25) === 5 && lerp(2, 6, 1.5) === 8, "lerp: both ends exact, a quarter of the way from either side, and past the end it goes on in a straight line");
 if (fail) { console.error(`\nvalueNoise-selfcheck: ${pass} pass, ${fail} FAIL`); process.exit(1); }
 console.log(`valueNoise-selfcheck: all ${pass} pass`);

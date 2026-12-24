@@ -60,8 +60,9 @@ export function boxSum(I, w, h, x0, x1, y0, y1) {
 /**
  * The model of layers 1 and 2. `opts`: { w, h (the frame size), units (a list of { x, y } unit centres in pixels; default every pixel), params (overrides of PARAMS) }.
  * Returns { step(frame) -> { nAct, active (the units' 0/1, in `units` order), L } , reset() }: frames are { w, h, data: Float32Array } of luminance 0..1, one per 10 ms. The first frame sets the filters' rest state and activates nothing.
+ * `keepMaps` returns the frame's motion maps; `keepFlicker` (with it, Part 151) adds `maps.q`: per pixel, what a half-detector would give if both its inputs saw that pixel. Nothing else changes with either.
  */
-export function createModel({ w, h, units = null, params = {}, keepMaps = false }) {
+export function createModel({ w, h, units = null, params = {}, keepMaps = false, keepFlicker = false }) {
     const P = { ...PARAMS, ...params };
     if (!(w > 3 && h > 3)) throw new Error(`flyEmdLplc2Gf.createModel: a frame at least 4 x 4, got ${w} x ${h}`);
     if (P.downGain !== null && !(P.downGain >= 0)) throw new Error(`flyEmdLplc2Gf.createModel: downGain is null or a number at least 0, got ${P.downGain}`);
@@ -94,6 +95,7 @@ export function createModel({ w, h, units = null, params = {}, keepMaps = false 
                 if (xx < w - 1) { const j = i + 1; const hr = onLp[i] * on[j] + offLp[i] * off[j], hl = on[i] * onLp[j] + off[i] * offLp[j]; dh[i] = hr - hl; }
                 if (y < h - 1) { const j = i + w; const vd = onLp[i] * on[j] + offLp[i] * off[j], vu = on[i] * onLp[j] + off[i] * offLp[j]; dv[i] = vd - vu; }
             }
+            let q = null; if (keepFlicker) { q = new Float64Array(n); for (let i = 0; i < n; i++) q[i] = onLp[i] * on[i] + offLp[i] * off[i]; }   // PART 151: the same delayed arm as above, before it is updated
             for (let i = 0; i < n; i++) { onLp[i] += aLP * (on[i] - onLp[i]); offLp[i] += aLP * (off[i] - offLp[i]); }
             const Ih = integral(dh, w, h), Iv = integral(dv, w, h);
             let Ie = null;
@@ -114,7 +116,7 @@ export function createModel({ w, h, units = null, params = {}, keepMaps = false 
                 }
                 if (v > 0) { active[k] = 1; nAct++; }
             }
-            return { nAct, active, L: null, maps: keepMaps ? { dh: Float64Array.from(dh), dv: Float64Array.from(dv) } : null };
+            return { nAct, active, L: null, maps: keepMaps ? { dh: Float64Array.from(dh), dv: Float64Array.from(dv), ...(q ? { q } : {}) } : null };
         },
     };
 }

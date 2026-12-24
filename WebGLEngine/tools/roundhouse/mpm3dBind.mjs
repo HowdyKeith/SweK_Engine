@@ -12,7 +12,7 @@
 import { makeGrid3, p2g3, g2p3, quadWeights, spinningBlock3,
          particleMomentum3, gridMomentum3, particleAngular3, gridAngular3 } from "../../physics/mpm/transfer3d.mjs";
 
-export const MPM3D_OBSERVABLES = [
+const MPM3D_OBSERVABLES = [
     "unityWorst", "unityHolds", "linearErr", "linearHolds",
     "angularParticles", "angularGrid", "angularLostPerAxis", "angularWorstFrac", "angularHolds",
     "roundTripVelErr", "particles", "nodes", "stencil",
@@ -22,7 +22,7 @@ export const MPM3D_MODES = ["conserve", "unity", "roundtrip", "pic"];
 
 const DEF = { nx: 12, ny: 12, nz: 12, h: 1, n: 4, spacing: 0.4, mass: 0.5 };
 
-export function mpm3dDefaults(hyp) {
+function mpm3dDefaults(hyp) {
     const h = { mode: "conserve", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

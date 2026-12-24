@@ -44,4 +44,4 @@ function check(root) {
     }
     return { gaps, joltMethods: [...joltM].sort(), pages: pages.length };
 }
-export { check, methodsOf, calledOnWorld };
+export { check };

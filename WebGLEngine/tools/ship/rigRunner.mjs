@@ -13,13 +13,14 @@
 //   --selftest       run H63's smoke search (a few seconds, writes only to the temp directory) and print its output, so its numbers can be compared with another machine's
 //
 // Output: brain/rig-results/head-to-headNN*.json[l] (what the round commands write), brain/rig-results/rig-timings.jsonl (one JSON line per phase: round, phase, start, seconds,
-// exit code, workers, cores, cpu model, platform, node, host) and rig-out/HNN-<phase>.log (everything the phase printed).
+// exit code, workers, cores, cpu model, platform, node, host, and the graphics card before and after: cardState.mjs) and rig-out/HNN-<phase>.log (everything the phase printed).
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { startCard } from "./cardState.mjs";
 
 const eng = fileURLToPath(new URL("../../", import.meta.url)), RR = path.join(eng, "brain", "rig-results"), OUT = path.join(eng, "rig-out");
 const args = process.argv.slice(2), val = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] && !args[i + 1].startsWith("--") ? args[i + 1] : d; }, has = (k) => args.includes(k);
@@ -45,7 +46,8 @@ function offers(n) {
     return { search: /args\[0\] === "search"/.test(t), fly: /args\[0\] === "fly"/.test(t), read: /args\[0\] === "read"/.test(t) };
 }
 /** Runs one phase of a round, tees its output to rig-out/HNN-phase.log and to the console, records the timing. Resolves to the exit code. */
-function phase(n, name, cmdArgs) {
+async function phase(n, name, cmdArgs) {
+    const card = await startCard();   // brain/CARD_STATE_2026-12-22.md: before and after, never during
     return new Promise((resolve) => {
         const start = Date.now(), log = fs.createWriteStream(path.join(OUT, `H${n}-${name}.log`), { flags: "a" });
         log.write(`\n=== ${stamp()} node ${cmdArgs.join(" ")}\n`);
@@ -53,12 +55,12 @@ function phase(n, name, cmdArgs) {
         const child = spawn(process.execPath, cmdArgs, { cwd: eng, stdio: ["ignore", "pipe", "pipe"] });
         const tee = (d) => { process.stdout.write(d); log.write(d); };
         child.stdout.on("data", tee); child.stderr.on("data", tee);
-        child.on("close", (code) => {
-            const seconds = Math.round((Date.now() - start) / 1000);
-            log.end();
-            const rec = { round: `H${n}`, phase: name, start: new Date(start).toISOString(), seconds, code, workers, cores: os.cpus().length, cpu: os.cpus()[0] && os.cpus()[0].model, platform: `${os.platform()} ${os.release()}`, node: process.version, host: os.hostname() };
+        child.on("close", async (code) => {
+            const seconds = Math.round((Date.now() - start) / 1000), was = await card.end();
+            log.end(was.line + "\n");
+            const rec = { round: `H${n}`, phase: name, start: new Date(start).toISOString(), seconds, code, workers, cores: os.cpus().length, cpu: os.cpus()[0] && os.cpus()[0].model, platform: `${os.platform()} ${os.release()}`, node: process.version, host: os.hostname(), card: was };
             fs.appendFileSync(path.join(RR, "rig-timings.jsonl"), JSON.stringify(rec) + "\n");
-            console.log(`[rig] H${n} ${name} finished in ${seconds} s (exit ${code})`);
+            console.log(`[rig] H${n} ${name} finished in ${seconds} s (exit ${code}); ${was.line}`);
             resolve(code);
         });
     });

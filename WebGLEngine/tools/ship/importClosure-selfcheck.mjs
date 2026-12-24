@@ -9,7 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ENG, analyse, shortfall, resolveSpec, OUTSIDE } from "./importClosure.mjs";
+import { ENG, analyse, shortfall, resolveSpec, OUTSIDE, reportLines } from "./importClosure.mjs";
 import { readRecord, whyRun, firstMoved, FLAGS } from "./inputSets.mjs";
 import { treePaths } from "./treeRead.mjs";
 
@@ -120,7 +120,7 @@ sec("2. *** THE PROPERTY THAT IS PROVEN: NO GATE MISSES A STATIC IMPORT ***");
     // The classification itself, driven on two fixtures: a stale entry is EXCLUDED, a current one is ASSERTED
     // OVER. Between them they are what the two 0-red sabotages were reaching for.
     {
-        const v = gates[0], e = rec.gates[v];
+        const v = gates.find((x) => whyRun(x, rec) === null) || gates[0], e = rec.gates[v];   // 2026-12-22: a current one; the first by name went stale when its module was edited, and this row went red for that
         const bent = { ...e, hashes: { ...e.hashes, [v]: "0000000000000000" } };
         ok("!! *** the classification is driven: a STALE entry is excluded and a CURRENT one is asserted over ***",
            EXCLUDED(bent) === true && EXCLUDED(e) === false,
@@ -227,5 +227,12 @@ sec("v4683. THE PER-FILE CACHE IS A SPEED-UP, NOT A SECOND ANSWER");
        sample.length > 0 && warm.every((w, i) => w === cold[i]), `${sample.length} gates compared, static and dynamic halves both`);
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: importClosure.mjs "if (s.dynMiss.length) dMiss++;" made "if (s.dynMiss.length) sMiss++;".
+{ const d = fs.mkdtempSync(path.join(os.tmpdir(), "closure-")), w = (f, t) => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), t); }; const none = reportLines(d);
+  w("a.mjs", "export const a = 1;\n"); w("whole-selfcheck.mjs", 'import { a } from "./a.mjs";\n'); w("short-selfcheck.mjs", 'import { a } from "./a.mjs";\n'); w("late-selfcheck.mjs", 'const m = await import("./a.mjs");\n');
+  w("tools/ship/input-sets.json", JSON.stringify({ paths: ["whole-selfcheck.mjs", "short-selfcheck.mjs", "late-selfcheck.mjs", "a.mjs"], gates: { "whole-selfcheck.mjs": { r: [0, 3] }, "short-selfcheck.mjs": { r: [1] }, "late-selfcheck.mjs": { r: [2] } } }));
+  const t = reportLines(d), n = t.map((l) => Number((l.match(/\] (\d+)/) || [])[1])); fs.rmSync(d, { recursive: true, force: true });
+  ok("reportLines counts the gates whose record covers what they reach, and those missing a static and a dynamic import, on a made-up tree; with no record it says how to make one", n.join() === "3,1,1,0" && /3 recorded gates: 1 whose set covers/.test(t[0]) && none.length === 1 && /no input-sets record/.test(none[0]), t[0]); }
 if (fails) { console.log("\n[importClosure-selfcheck] FAILED " + fails); process.exit(1); }
 console.log("\n[importClosure-selfcheck] all passed");

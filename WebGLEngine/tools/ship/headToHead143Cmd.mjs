@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import * as H from "./headToHead143.mjs";
 import { ensureData, loadLocal } from "./flywireFetch.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2);
 const at = args.indexOf("--steps"), steps = at >= 0 ? Number(args[at + 1]) : H.STEPS, SMOKE = args.includes("--allow-software") || steps !== H.STEPS;
@@ -28,9 +29,10 @@ async function read() {
     try { got = await ensureData({ repoRoot: path.resolve(ENG, ".."), log: (l) => console.log(l) }); graph = await loadLocal(got); }
     catch (e) { write({ round: "H143", notRun: "the FlyWire data: " + e.message, smoke: SMOKE }); exitCleanly(0); return; }
     const dev = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize, maxBufferSize: adapter.limits.maxBufferSize } });
-    const t0 = Date.now(), reading = await H.readOn(dev, graph, { steps, BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode });
-    const full = { round: "H143", adapter: name, smoke: SMOKE, ...reading }, cks = H.checks(full, { adapterName: name, hardware: hw, data: { hashesOk: true, wholeCounts: true } });
+    const card = await startCard(), t0 = Date.now(), reading = await H.readOn(dev, graph, { steps, BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode });
+    const full = { round: "H143", adapter: name, smoke: SMOKE, ...reading, card: await card.end() }, cks = H.checks(full, { adapterName: name, hardware: hw, data: { hashesOk: true, wholeCounts: true } });
     write({ ...full, checks: cks, verdict: H.verdictOf(full, cks), seconds: (Date.now() - t0) / 1000 });
+    console.log(full.card.line);
     exitCleanly(0);
 }
 if (args[0] === "read") await read();

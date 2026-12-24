@@ -37,7 +37,7 @@ export const READING = path.join(HERE, "takeSubShipPairMate.reading.json");
 const pairs = (first, n) => Object.freeze(Array.from({ length: n }, (_, i) => first + i));
 export const SEEDS = pairs(2171001, 128);
 /** Each fight: [the station that leads, the station it is measured against]. */
-export const LEADS = Object.freeze({ A: Object.freeze(["ahead", "abeam"]), B: Object.freeze(["abeam", "ahead"]) });
+const LEADS = Object.freeze({ A: Object.freeze(["ahead", "abeam"]), B: Object.freeze(["abeam", "ahead"]) });
 /** One seed, your mate abeam and ahead, the same stand-in. */
 export function pairOf(seed, standIn) { const a = fight(seed, standIn, "abeam"), b = fight(seed, standIn, "ahead"); return { abeam: a.value, ahead: b.value, abeamSunk: a.sunk, aheadSunk: b.sunk, abeamLost: a.lost, aheadLost: b.lost }; }
 /** The rule: credited if the pooled z >= 2 and no stand-in's z <= -2. Pure. */

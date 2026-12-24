@@ -14,7 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ENG, SHAPE_FILE, shapeOf, census, compare, readShapes, recordsGatesRead, DROPPED_ON_PURPOSE }
+import { ENG, SHAPE_FILE, shapeOf, census, compare, readShapes, reportLines, recordsGatesRead, DROPPED_ON_PURPOSE }
     from "./recordShape.mjs";
 
 let fails = 0;
@@ -211,5 +211,8 @@ console.log("  ----  case 2 was a rename, which is a vanish and an appearance to
 console.log("  ----  NOR THAT THE RECORD IS CORRECT. A field can be present and hold a wrong value, which is");
 console.log("  ----  tools/ship/frozenRecords.mjs's subject and measured there by corrupting fields and");
 console.log("  ----  seeing what notices. Present-and-wrong and absent are different failures.");
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+{ const same = { live: 9, records: 9, lost: [], gained: ["x"], vanished: [], appeared: [] }, t = reportLines(same), u = reportLines({ ...same, lost: [{ record: "a.json", field: "top:when" }, { record: "b.json", field: "entry:ms" }] }), none = reportLines({ reason: "no shapes recorded" });
+  ok("reportLines names every lost field with its record, raises no alarm when none is lost, and says why it could not compare", t.length === 2 && / 0 LOST field\(s\), 1 gained/.test(t[1]) && u.filter((l) => /^      LOST  /.test(l)).map((l) => l.trim().split(/ +/).slice(1).join(" ")).join("; ") === "a.json top:when; b.json entry:ms" && u.some((l) => /A FIELD LEFT A RECORD/.test(l)) && none.join() === "[recordShape] no shapes recorded", u[1]); }
 if (fails) { console.log("\n[recordShape-selfcheck] FAILED " + fails); process.exit(1); }
 console.log("\n[recordShape-selfcheck] all passed");

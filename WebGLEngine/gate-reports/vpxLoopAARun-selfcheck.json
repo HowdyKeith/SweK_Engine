@@ -1,0 +1,128 @@
+{
+ "gate": "tools/ship/vpxLoopAARun-selfcheck.mjs",
+ "at": "2026-12-24",
+ "tables": [
+  {
+   "title": "A: Round AA's loop against the stand-in (release mode; NOT VPX), one run each (laneZ and playZ are Round Z's loop)",
+   "columns": [
+    "run",
+    "ended",
+    "balls",
+    "void"
+   ],
+   "rows": [
+    [
+     "whole",
+     "balls",
+     3,
+     0
+    ],
+    [
+     "lane",
+     "balls",
+     3,
+     0
+    ],
+    [
+     "play",
+     "balls",
+     4,
+     1
+    ],
+    [
+     "escape",
+     "balls",
+     4,
+     1
+    ],
+    [
+     "back",
+     "balls",
+     4,
+     1
+    ],
+    [
+     "inLink",
+     "balls",
+     3,
+     0
+    ],
+    [
+     "gap",
+     "balls",
+     4,
+     1
+    ],
+    [
+     "laneZ",
+     "stuck in the lane",
+     1,
+     "-"
+    ],
+    [
+     "playZ",
+     "balls",
+     3,
+     "-"
+    ],
+    [
+     "open",
+     "hard stop",
+     1,
+     0
+    ],
+    [
+     "lateLane",
+     "balls",
+     3,
+     0
+    ],
+    [
+     "latePlay",
+     "balls",
+     4,
+     1
+    ],
+    [
+     "openTest",
+     "hard stop",
+     0,
+     0
+    ],
+    [
+     "pulse",
+     "balls",
+     4,
+     1
+    ],
+    [
+     "thrice",
+     "paused in the tests",
+     0,
+     0
+    ],
+    [
+     "stuck",
+     "the mended link lost a flipper",
+     0,
+     0
+    ],
+    [
+     "noflip",
+     "the flippers did not answer",
+     0,
+     0
+    ],
+    [
+     "nounpause",
+     "no unpause within 30 s",
+     0,
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

@@ -50,6 +50,8 @@ ok("4 the checks: all pass on a clean record; a stray import or an unmoved file 
    C(good) === "true,true,true,true" && C(stray) === "true,true,false,true" && C(later) === "true,true,false,true" && H.laterRound("tools/ship/headToHead169Cmd.mjs") && H.laterRound("tools/ship/headToHead200-selfcheck.mjs") && !H.laterRound("tools/ship/headToHead151.mjs") && !H.laterRound("tools/ship/headToHead168.mjs") && C(unmoved) === "true,true,false,true" && C(red) === "true,true,true,false" && C(few) === "true,true,true,false"
    && C(badDef) === "false,true,true,true" && H.verdictOf(H.checks(good)).verdict === "DEFAULT SWITCHED" && H.verdictOf(H.checks(red)).verdict === "NOT SWITCHED (C4)",
    [C(good), C(stray), C(red), C(badDef)].join(" | "));
+// SABOTAGES (2026-12-24, in a copy): LATER_BY_NAME emptied -> 3 red (this row, 3 and 4); a prefix read as the name (startsWith) -> 1 red, this row.
+ok("4b later work named in LATER_BY_NAME (the fly day's song and its gate) is not a stray; its neighbours are", H.LATER_BY_NAME.length === 2 && H.LATER_BY_NAME.every((f) => fs.existsSync(path.join(ENG, f)) && (im[f] || []).includes("Wgsl") && H.laterRound(f)) && !H.laterRound("brain/flyDaySong.mjs.bak") && !H.laterRound("brain/flyDayChase.mjs"));
 const fg = H.flyGates(ENG);
 ok("5 C4 runs the port's gate, the page's gate and every existing headToHead141-167 gate, not this one", fg[0] === "brain/lifShiuWgsl-selfcheck.mjs" && fg[1] === "brain/flyBrainPage-selfcheck.mjs"
    && fg.length >= 25 && fg.includes("tools/ship/headToHead145-selfcheck.mjs") && fg.includes("tools/ship/headToHead167-selfcheck.mjs") && !fg.some((g) => /168/.test(g)), `${fg.length} gates`);

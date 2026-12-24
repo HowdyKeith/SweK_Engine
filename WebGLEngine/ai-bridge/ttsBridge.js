@@ -127,4 +127,15 @@ async function detect() {
     return out;
 }
 
-module.exports = { speak, listVoices, setConfig, status, detect };
+// 2026-12-23 -- d.live: a WAV a page plays once and never asks for again (server.html's measured voice). It is renamed live_*, and those are
+// deleted five minutes later, on the next one. Every other render is kept, as before.
+async function speakLive(d) {
+    const r = await speak(d); if (!d || !d.live || !r || !r.ok || !r.wav) return r;
+    const from = path.basename(r.wav), to = "live_" + from;
+    try {
+        for (const f of fs.readdirSync(OUT_DIR)) if (/^live_/.test(f)) { const p = path.join(OUT_DIR, f); if (Date.now() - fs.statSync(p).mtimeMs > 300000) fs.unlinkSync(p); }
+        fs.renameSync(path.join(OUT_DIR, from), path.join(OUT_DIR, to)); return { ...r, wav: OUT_URL + "/" + to };
+    } catch { return r; }
+}
+
+module.exports = { speak: speakLive, listVoices, setConfig, status, detect };

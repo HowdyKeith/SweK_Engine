@@ -198,6 +198,11 @@ sec("7. THE ADAPTER AND THE SOURCE");
     ok("the tool names no seed outside the module's DECIDER_AUDITS (the sets are read from one place)", !/\b13[0-9]{2}\b/.test(code));
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: deciderAudit.mjs "verdictFor(audits, arm, { weighed:" made "verdictFor(audits, "DECIDER-T80", { weighed:"; deciderAudit.mjs "allOk ? v.bottom : "NOT WEIGHED (a check failed)"" made "v.bottom".
+{ const mk = (s) => ({ res: { score: s, runs: Array.from({ length: 12 }, (_, i) => ({ kind: T.KINDS[i % 4], score: s + (((i * 7) % 5) - 2) / 1000 })), crashed: 0 }, stats: { surface: 2 }, model: {} }), arms = { ALONE: 0.5, "CAP-0.50": 0.4, "CAP-0.65": 0.45, "CAP-0.75": 0.4, "RULE-GF": 0.8, "RULE-G": 0.5, "DECIDER-T50": 0.7, "DECIDER-T80": 0.42 }, audit = () => Object.fromEntries(Object.entries(arms).map(([k, v]) => [k, mk(v)]));
+  const audits = { D1: audit(), D2: audit(), D3: audit() }, tr = { entries: new Map() }, say = (okd) => X.reportLines({ id: "made-up", tr, audits, idc: { ok: true, rows: [{ ok: true, name: "same", text: "t" }] }, checks: [{ ok: okd, name: "CHECK", text: "c" }] }), good = say(true), bad = say(false), line = (t, k) => t.find((l) => l.startsWith(k)) || "";
+  ok("reportLines prints each arm's verdict as verdictFor gives it, and weighs none of them when a check failed", line(good, "DECIDER BOTTOM LINE (DECIDER-T50)") === "DECIDER BOTTOM LINE (DECIDER-T50): " + X.verdictFor(audits, "DECIDER-T50").bottom && /^DECIDER BOTTOM LINE \(DECIDER-T80\): HURTS$/.test(line(good, "DECIDER BOTTOM LINE (DECIDER-T80)")) && good.filter((l) => /strongest fixed cap per audit: CAP-0\.65 \| CAP-0\.65 \| CAP-0\.65/.test(l)).length === 2 && good.some((l) => /surface 6,/.test(l)) && bad.filter((l) => /BOTTOM LINE .*: NOT WEIGHED \(a check failed\)$/.test(l)).length === 2 && bad.some((l) => /\[FAILED\] +CHECK: c/.test(l)) && good.some((l) => /CONFIDENCE.*WORSE on every audit$/.test(l)), line(good, "DECIDER BOTTOM LINE (DECIDER-T50)")); }
 fs.rmSync(tmp, { recursive: true, force: true });
 finished = true;
 console.log("\ndeciderAudit-selfcheck: " + (fails ? fails + " FAILED" : "all checks pass"));

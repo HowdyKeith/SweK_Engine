@@ -15,13 +15,16 @@ import * as X41 from "./headToHead41.mjs";
 
 export const IDS = Object.freeze({ from: 85200, to: 85399 }), SECONDS = X27.SECONDS, WEIGHT_COUNT = X27.WEIGHT_COUNT, LAW_C02 = X27.LAW_C02, PRICE = 0.02;
 export const HELD = X32.HELD, SIGMA = X30.SIGMA, MAXK = X30.MAXK;
-export const ITERS = X32.ITERS, CHECKPOINTS = X32.CHECKPOINTS, STATE_EVERY = X32.STATE_EVERY, STATE_VERSION = X32.STATE_VERSION;
+export const ITERS = X32.ITERS, CHECKPOINTS = X32.CHECKPOINTS, STATE_EVERY = X32.STATE_EVERY;
+const STATE_VERSION = X32.STATE_VERSION;
 export const TRAIN_OF = Object.freeze({ R144: X41.TRAIN_OF.D144 });
 export const SIZES = Object.freeze({ R144: 144 });
 export const GROUPS = Object.freeze(["R144"]), SEEDS = Object.freeze({ R144: [26071, 26072, 26073, 26074] });
 export const S_IDS = Object.freeze(X32.SEEDS.S02.map((s) => "s02_" + s)), D144_IDS = Object.freeze(X41.SEEDS.D144.map((s) => "d144_" + s)), R144_IDS = Object.freeze(SEEDS.R144.map((s) => "r144_" + s));
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q02", ...S_IDS, ...D144_IDS, ...R144_IDS]);
-export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm, flyPen = X32.flyPen, saveStateAtomic = X32.saveStateAtomic, generatorAfter = X32.generatorAfter;
+export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT;
+const netArm = X27.netArm;
+export const flyPen = X32.flyPen, saveStateAtomic = X32.saveStateAtomic, generatorAfter = X32.generatorAfter;
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
 const wOk = (w) => (Array.isArray(w) || ArrayBuffer.isView(w)) && w.length === WEIGHT_COUNT && Array.from(w).every(Number.isFinite);
 const isInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
@@ -93,8 +96,12 @@ export function audit(wip, h27, s32, s41, fresh, { range = IDS, seconds = SECOND
 /** Wip's penalised value at 0.02 on the group's train set (the first parent of every search): `startVal(wip)` or with `train` ranges. */
 export const startVal = (wip, { train = null, seconds = SECONDS, flyFn = flyPen } = {}) => X30.netObj(wip, train || TRAIN_OF.R144, PRICE, seconds, flyFn);
 export const fixtureOf = X27.fixtureOf;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
-export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
+export const gainOf = H15.gainOf, extraKw = H15.extraKw;
+const kwOf = H15.kwOf;
+export const scoreMean = H15.meanOf;
+const extraPower = X27.extraPower;
+export const penGainAt = X27.penGainAt, penPair = X27.penPair;
+const unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 const pen = (au, a, b, p = PRICE) => penPair(au, a, b, p);
 /** An arm's mean penalised priced score at a price (default 0.02) over the audit ids. */
@@ -109,7 +116,7 @@ const sv = (xs) => { const m = avg(xs); return xs.reduce((p, q) => p + (q - m) *
  * The group comparisons of the audit means at 0.02 (each the mean over a group's four networks, `penMean`): { newM, h41M, s02M, d41, se41, w41, d72, se72, w72 } with d41 = new minus H41's four, d72 = new minus H32's four;
  * se = sqrt(var_a / 4 + var_b / 4) from the sample variances over the four networks of each group; within = |difference| <= 2 se.
  */
-export function groupsOf(au) {
+function groupsOf(au) {
     const m = (ids) => ids.map((a) => penMean(au, a)), n = m(R144_IDS), h = m(D144_IDS), o = m(S_IDS), se = (a, b) => Math.sqrt(sv(a) / 4 + sv(b) / 4);
     const d41 = avg(n) - avg(h), d72 = avg(n) - avg(o), s41 = se(n, h), s72 = se(n, o);
     return { n, h, o, d41, se41: s41, w41: Math.abs(d41) <= 2 * s41, d72, se72: s72, w72: Math.abs(d72) <= 2 * s72 };

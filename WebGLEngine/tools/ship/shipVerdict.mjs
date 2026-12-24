@@ -51,7 +51,7 @@ export function conflictMarkers(src) {
 // on 28 MB, which is cheaper than maintaining an exclusion list that could hide the one file that matters.
 const SKIP_DIR = /(^|\/)(node_modules|\.git)(\/|$)/;
 
-export function trackedFiles(root) {
+function trackedFiles(root) {
     const out = execFileSync("git", ["ls-files", "-z"], { cwd: root, maxBuffer: 64 << 20 });
     return out.toString("utf8").split("\0").filter((f) => f && !SKIP_DIR.test(f));
 }

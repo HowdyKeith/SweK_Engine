@@ -17,7 +17,7 @@
 import { phantomField, radon, filteredBackProjection, scoreRecon, angleSet } from "../../physics/tomography/ct.js";
 import { fanHalfAngle, fanAngles, betaSet, fanProjection, rebinToParallel, sinoDivergence } from "../../physics/tomography/fanbeam.js";
 
-export const CT_OBSERVABLES = ["fbpCorr", "bpCorr", "rampGain", "nAngles", "fanCorr", "fanNoRebinCorr",
+const CT_OBSERVABLES = ["fbpCorr", "bpCorr", "rampGain", "nAngles", "fanCorr", "fanNoRebinCorr",
     "rebinGain", "sourceDistance", "halfFanDeg", "rebinDivergence",
     // v3732 -- the ABSOLUTE half. Everything above is a CORRELATION, and corr is Pearson.
     "absoluteGain", "absoluteOffset", "gainViewSpread", "gainViews", "gainAtViews", "corrAtViews"];
@@ -25,7 +25,7 @@ export const CT_OBSERVABLES = ["fbpCorr", "bpCorr", "rampGain", "nAngles", "fanC
 const PHANTOM = [{ cx: 0, cy: 0, a: 0.7, b: 0.5, rho: 1 }, { cx: 0.25, cy: 0.15, a: 0.2, b: 0.15, rho: 0.6 }, { cx: -0.3, cy: -0.2, a: 0.12, b: 0.12, rho: -0.4 }];
 const DEF = { N: 96, nDet: 96, nAngles: 120, D: 200 };
 
-export function ctDefaults(hyp) {
+function ctDefaults(hyp) {
     const h = { mode: "parallel", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);

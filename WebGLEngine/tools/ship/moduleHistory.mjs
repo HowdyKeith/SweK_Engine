@@ -143,7 +143,7 @@ export function removeArchiveDir(dir) {
  * Every SweK_Engine_vNNNN.zip in a directory, newest last.
  * Returns [{ version, n, file }]. Sorted NUMERICALLY -- a string sort puts v999 after v3158.
  */
-export function indexArchive(dir) {
+function indexArchive(dir) {
     let names = [];
     try { names = fs.readdirSync(dir); } catch { return []; }
     const found = [];
@@ -182,7 +182,7 @@ export function entryNames(zipFile) {
     return readCentralDirectory(fs.readFileSync(zipFile)).map((e) => String(e.name || "").replace(/\\/g, "/"));
 }
 
-export function pathsIn(zipFile) {
+function pathsIn(zipFile) {
     const buf = fs.readFileSync(zipFile);
     const entries = readCentralDirectory(buf);
     const out = new Set();
@@ -197,7 +197,7 @@ export function pathsIn(zipFile) {
 }
 
 /** An engine-relative path ("ui/PerfHUD.js") as it appears inside a zip ("WebGLEngine/ui/PerfHUD.js"). */
-export function asArchivePath(engineRel) {
+function asArchivePath(engineRel) {
     const clean = String(engineRel).replace(/\\/g, "/").replace(/^\.?\//, "");
     return clean.startsWith("WebGLEngine/") ? clean : "WebGLEngine/" + clean;
 }

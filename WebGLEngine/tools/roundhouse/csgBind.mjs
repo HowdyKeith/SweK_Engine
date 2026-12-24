@@ -29,7 +29,7 @@ const len3 = (v) => Math.hypot(v[0], v[1], v[2]);
 // The module's own anti-pattern: the cheap box that is only a bound, wrong at the corners.
 const boxMax = (c, h) => ({ f: (p) => Math.max(Math.abs(p[0] - c[0]) - h[0], Math.abs(p[1] - c[1]) - h[1], Math.abs(p[2] - c[2]) - h[2]) });
 
-export const CSG_OBSERVABLES = [
+const CSG_OBSERVABLES = [
     "cornerErr", "eikonalErr", "crossingErr", "idempotenceErr",
     "boxExactAtCorner", "unitGradient", "crossingOnSurface", "idempotent", "unionMembership", "planted",
 ];

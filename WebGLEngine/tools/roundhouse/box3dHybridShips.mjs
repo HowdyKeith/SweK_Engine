@@ -23,7 +23,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HE
 const range = (a, n) => Object.freeze(Array.from({ length: n }, (_, i) => a + i)), J = JSON.stringify;
 export const REGISTRATION = "physics/mechanics/BOX3D_HYBRID_SHIPS_WIP.md";
 export const DEFAULT_RESULTS = path.join(ENG, "physics", "mechanics", "box3dHybridShipsResults.json");
-export const SCENARIOS = OS.SCENARIOS, DUEL_DT = 1 / 30;
+export const SCENARIOS = OS.SCENARIOS;
+const DUEL_DT = 1 / 30;
 /** 100 fresh seeds of each scenario; E' moves A's start 1e-9 m in y. */
 export const FIGHT = Object.freeze({ seeds: range(85001, 100), nudge: 1e-9 });
 export const WAYS = Object.freeze(["E", "H", "E'"]);
@@ -50,7 +51,7 @@ export const SCENES = Object.freeze({
 
 // ---- a fight ------------------------------------------------------------------------------------------------------------------
 /** The engine's own resolver through duel()'s hook, watched: resolveShipCollisions itself, with the ticks it touched noted. */
-export function engineContacts(watch = null) {
+function engineContacts(watch = null) {
     return (ships, half, ctx) => { const ev = SC.resolveShipCollisions(ships, half); if (watch && ev.length) for (const e of ev) watch.push({ tick: ctx.tick, impulse: e.impulse, dmg: e.dmg }); return ev; };
 }
 const read = (r, watch) => ({ outcome: OS.outcomeOf(r), fingerprint: r.fingerprint, ticks: r.ticks, rams: r.rams, ramTicks: r.ramTicks, ramHp: r.ramHp,
@@ -92,7 +93,7 @@ const bodyOf = (s) => RB.createBody({ mass: P6.SHIP_MASS, I, pos: s.pos, vel: s.
 const sub = (a, b) => a.map((x, i) => x - b[i]), add = (a, b) => a.map((x, i) => x + b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 /** The pair's linear momentum, angular momentum about its centre of mass, and kinetic energy. */
-export function pairState([a, b]) {
+function pairState([a, b]) {
     const m = a.mass + b.mass, c = a.pos.map((x, i) => (a.mass * x + b.mass * b.pos[i]) / m);
     const spin = (x) => RB.rotateByQuat(x.q, [x.I[0] * x.w[0], x.I[1] * x.w[1], x.I[2] * x.w[2]]);
     const p = add(a.vel.map((v) => v * a.mass), b.vel.map((v) => v * b.mass));
@@ -150,7 +151,7 @@ export function cFree(cells) {
     return { ok: n > 0 && hookSame === n && noContactSame === noContact && firstSame === withContact, flights: n, hookSame, noContact, noContactSame, withContact, firstSame };
 }
 /** C-box3d: a contact tick's world holds both ships with the coefficients set and the damping zero by its effect, and box3d reports the contact. */
-export function cBox3d(b3) {
+function cBox3d(b3) {
     const free = [bodyOf({ pos: [-10, 0, 0], vel: [2, 0.5, 0], q: [1, 0, 0, 0], w: [0, 0.4, 0] }), bodyOf({ pos: [10, 0, 0], vel: [-1, 0, 0.25], q: [1, 0, 0, 0], w: [0.3, 0, 0] })];
     const coast = HC.flyPair(b3, P6.HALF, free, [ZERO(), ZERO()], DUEL_DT), keeps = coast.bodies.every((b, k) => Math.hypot(...sub(b.vel, free[k].vel)) < 1e-6);
     // the report is asked of a pair that already overlaps at the tick's start -- S1 one engine step on (the second correction: box3d sees a
@@ -167,7 +168,7 @@ export function cMomentum(sceneRows) {
     return { ok: rows.every((r) => r.rel <= (r.way === "E" ? 1e-9 : 1e-5)), rows };
 }
 export const chaosHolds = (cells, alpha = ALPHA) => cells.length > 0 && cells.every((c) => c.chaos.p >= alpha);
-export function cDeterminism(b3, pilots, seed = FIGHT.seeds[0]) {
+function cDeterminism(b3, pilots, seed = FIGHT.seeds[0]) {
     const off = pilots.filter((p) => J(fight(b3, p.pilot, seed, "joust", "H")) !== J(fight(b3, p.pilot, seed, "joust", "H"))).map((p) => p.id);
     return { flights: pilots.length * 2, ok: off.length === 0, off };
 }

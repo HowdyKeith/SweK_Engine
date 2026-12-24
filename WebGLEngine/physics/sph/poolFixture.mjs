@@ -86,7 +86,8 @@ import { createSphWorld } from "./sph.js";
 import { LATTICE, packedDensity } from "./materialKnobs.mjs";
 
 import { pathToFileURL } from "node:url";
-export const G = 9.81, TALL_LID = 6.0;
+export const G = 9.81;
+const TALL_LID = 6.0;
 export const SHIPPED_FLOOR = 0.6;
 
 /**

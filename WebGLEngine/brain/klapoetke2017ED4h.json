@@ -1,0 +1,14 @@
+{
+ "schema": 1,
+ "source": "Klapoetke et al. 2017, Nature 551:237 (doi 10.1038/nature24626; PMC7457385), Extended Data Figure 4h: single LPLC2 axons, discs centred on the receptive field, dF as a share of the cell's own peak to a dark disc growing from 5 to 60 degrees at 10 degrees/s",
+ "readFrom": "nihms-912463-f0009.jpg, 1050 x 958 pixels, sha256 a70680edaf8dc894b419bb7e7d6d049cbe0602801fec1111d6905f17e00a75ff (kept outside the repository)",
+ "how": "the centre of each open circle's dark pixels against the y axis ticks (0 % at row 631, 50 % at 596, 100 % at 561) and the x axis ticks (0 at column 69, 80 degrees at 326.5); half a pixel is 0.7 %",
+ "staticDisk": [
+  { "deg": 5, "pct": 2.1 },
+  { "deg": 20, "pct": 5.0 },
+  { "deg": 40, "pct": 2.1 },
+  { "deg": 60, "pct": 0.7 }
+ ],
+ "expansionMaxPct": 82.9,
+ "registered": "brain/FLY_LPLC2_SUDDEN_2026-12-23.md"
+}

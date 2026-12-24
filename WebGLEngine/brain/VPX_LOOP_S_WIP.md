@@ -72,3 +72,34 @@
 7. The record read ONCE, every row scored, wrong forecasts reported, appended here as section 6.
 
 Nothing above this line is edited after the code exists.
+## 6. The read (2026-12-21, read ONCE; nothing above this section was edited)
+
+**The job:** `gate-vpxloopsrun-5655da19-tqelsh` on Greener at 5655da195, exit 0 in 1,097 s (section A, the stand-in, 16 of 16; section B, the real VPX 10.9.0 Beta rev 7328 BGFX 64-bit, read, not asserted). The record is the line `VPXLOOPS_JSON`. The play ended **`stalled` at 921 s**, 51 balls played and one booked `still`.
+
+**THE WORDS: TOO FEW BALLS WERE PLAYED TO ASK (L600 17, NONE 17, SCRIPTED 17; ended: stalled).**
+
+| row | read | status | forecast |
+|---|---|---|---|
+| S0 | unpause 5.8 s after start; median tick 11.7 ms | HELD | 90 |
+| SF | 10 of 10 stage-F presses reached 0.9 within 250 ms (35 to 56 ms) | HELD | 85 |
+| SL | 55 of 55 launches left the lane within 3 presses (every one on the first) | HELD | 80 |
+| SM | 283 of 286 presses in play reached 0.9 within 250 ms | HELD | 80 |
+| SD | 3 of 28 pulses read freed the ball within 2 s (1 not read) | MISSED | 50 |
+| SN | L600 17, NONE 17, SCRIPTED 17 (20 needed) | MISSED | 50 |
+| SS | SN missed | NOT READ | 65 |
+| S1 | SN missed | NOT READ | 10 / 45 / 45 |
+| S2 | SN missed | NOT READ | 35 |
+| ST | 921 s against 3,600 | HELD | 85 |
+
+**Wrong forecasts, said plainly.** SD and SN were each priced at 50 and both missed. S0, SF, SL, SM and ST held as priced. The question (S1) was not reached for the third round running.
+
+**What the record shows.**
+* **The plumbing holds again, on more balls.** 51 balls in about 14 minutes of play, all 51 ended by `drain` until the last; no ball was unlaned, none hit its 60 s limit. Records 91,007, none empty; 3,502 of 3,504 datagrams acknowledged; the longest coil hold on the script clock 1,508 ms a side; the speed ratio median 95.9 (Round R 97.7).
+* **The dead spot at the right flipper's base is freed by the pulse.** A ball lay at (585, 1753), Round R's spot, twice in the job (script times 42,831 and 43,354), and both pulses freed it. Those are two of the three pulses marked freed.
+* **The multiball is kept with its player.** Ball 51 (SCRIPTED) had two drains inside a multiball (n=2, then n=3), and the ball played on through both. Every one of the 53 drains had an n equal to the number of balls in the record before it (GetBalls and our records agree).
+* **What stopped the job.** After the n=3 drain, two balls stayed on the table and neither moved again. The lowest lay at (449, 959) from script time 43,418.9 to the end. The pulse fired there 27 times, every 5 s: the first is marked freed (below), the next 25 not freed, and the last was pending when the job stopped. All 25 pulses not freed in the job are at that one spot. The ball was booked `still` at 10 s (SCRIPTED, 30.3 s in play). No drain followed, and the stall rule stopped the job 120 s later. I have NOT checked what is at (449, 959) on the table. From section 1's reading of the table (`Kicker1_Hit` holds a ball), a held ball is the likely reading, but it is a guess. The record does not say where the second still ball lay (the trace keeps the lowest ball only).
+* **SD, then, is mostly one spot.** Away from (449, 959), the pulse freed 2 of 2 (the flipper's base). The third pulse marked freed is the first one at (449, 959), yet the trace puts the lowest ball at the same whole VP units on every point before and after it; what moved above 50 for that reading is not in the record. The row is scored as registered: MISSED.
+
+**Descriptive only (17 balls a player, below the registered minimum, not a test and offered as none):** median seconds in play L600 10.5, NONE 8.2, SCRIPTED 10.7.
+
+**What this says, per section 3.** "SN missed again: ... The next round is about the table, not the brain." The pulse settled the flipper's base, which ended Round R. What ended Round S is a place a flipper cannot reach, with two balls on the table and no drain to come. The next round should find out what (449, 959) is on the example table, and should say, before any code, what the loop does when every ball on the table has stopped where the flippers cannot reach. The brain, the question and the test are unchanged.

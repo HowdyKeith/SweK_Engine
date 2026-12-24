@@ -18,7 +18,7 @@ import { makeGrid } from "../../physics/mpm/transfer.mjs";
 import { lame, strainEnergy } from "../../physics/mpm/constitutive.mjs";
 import { restBlock, centreOfMass, step } from "../../physics/mpm/step.mjs";
 
-export const MPMCOL_OBSERVABLES = [
+const MPMCOL_OBSERVABLES = [
     "worstRise", "energyFalls", "totalStart", "totalEnd", "dissipatedFrac",
     "keEnd", "cameToRest", "comStart", "comEnd", "collapsed", "creepPerStep", "samples",
 ];
@@ -34,7 +34,7 @@ export const MPMCOL_MODES = ["energy", "settle", "elastic", "noelastic"];
 // WRONG AND IS CORRECTED HERE. ***
 const DEF = { steps: 720, dt: 1 / 240, gy: -9.81, E: 500, nu: 0.3, n: 6, spacing: 0.2, x0: 3, y0: 2.2, lo: 3 };
 
-export function mpmColDefaults(hyp) {
+function mpmColDefaults(hyp) {
     const h = { mode: "energy", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

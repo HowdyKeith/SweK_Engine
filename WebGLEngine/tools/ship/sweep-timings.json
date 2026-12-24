@@ -3038,7 +3038,7 @@
   "tools/ship/flyEscapeRfPositions-selfcheck.mjs": 2868,
   "tools/ship/flyGainOracleSignal-selfcheck.mjs": 39358,
   "tools/ship/headToHead118-selfcheck.mjs": 3208,
-  "tools/ship/headToHead119-selfcheck.mjs": 1080,
+  "tools/ship/headToHead119-selfcheck.mjs": 1904,
   "tools/ship/headToHead120-selfcheck.mjs": 3497,
   "tools/ship/headToHead121-selfcheck.mjs": 5634,
   "tools/ship/headToHead123-selfcheck.mjs": 16447,
@@ -3126,7 +3126,7 @@
   "tools/ship/headToHead131-selfcheck.mjs": 1939,
   "tools/ship/headToHead132-selfcheck.mjs": 144,
   "tools/ship/headToHead133-selfcheck.mjs": 45019,
-  "tools/ship/headToHead134-selfcheck.mjs": 792,
+  "tools/ship/headToHead134-selfcheck.mjs": 1461,
   "tools/ship/headToHead135-selfcheck.mjs": 58342,
   "tools/ship/headToHead136-selfcheck.mjs": 2165,
   "tools/ship/headToHead137-selfcheck.mjs": 1594,
@@ -3198,7 +3198,85 @@
   "tools/ship/spriteStackM-selfcheck.mjs": 148,
   "tools/ship/spriteStackMRun-selfcheck.mjs": 15760,
   "tools/ship/spriteStackP-selfcheck.mjs": 1285,
-  "tools/ship/spriteStackPRun-selfcheck.mjs": 72011
+  "tools/ship/spriteStackPRun-selfcheck.mjs": 72011,
+  "tools/ship/winPathNative-selfcheck.mjs": 353,
+  "tools/ship/flyAvatar-selfcheck.mjs": 4770,
+  "tools/ship/flyAvatarRun-selfcheck.mjs": 24593,
+  "tools/ship/flyAvatarR-selfcheck.mjs": 16829,
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": 26006,
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 78040,
+  "tools/ship/fingerLayer-selfcheck.mjs": 23231,
+  "tools/ship/handPose-selfcheck.mjs": 24851,
+  "tools/ship/fingerspell-selfcheck.mjs": 13240,
+  "tools/ship/letterReader-selfcheck.mjs": 16846,
+  "tools/ship/handGrab-selfcheck.mjs": 13078,
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": 37991,
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": 69894,
+  "tools/ship/visiAvatar-selfcheck.mjs": 3636,
+  "tools/ship/aiFeeling-selfcheck.mjs": 2720,
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": 22729,
+  "brain/lplc2FlashOnset-selfcheck.mjs": 1420,
+  "gfx/float64Wgsl-selfcheck.mjs": 4404,
+  "brain/lplc2Onset-selfcheck.mjs": 8368,
+  "tools/ship/flyDay-selfcheck.mjs": 4172,
+  "tools/ship/flyDayBinocular-selfcheck.mjs": 26257,
+  "tools/ship/flyDayChase-selfcheck.mjs": 12854,
+  "tools/ship/flyDayDirection-selfcheck.mjs": 11551,
+  "tools/ship/flyDayCompass-selfcheck.mjs": 29526,
+  "tools/ship/flyDayStealth-selfcheck.mjs": 4126,
+  "tools/ship/flyDayForage-selfcheck.mjs": 22305,
+  "tools/ship/flyEar-selfcheck.mjs": 7873,
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": 6492,
+  "tools/ship/flyDayWhole-selfcheck.mjs": 30075,
+  "tools/ship/flyDayCpu-selfcheck.mjs": 25491,
+  "tools/ship/flyGfScale-selfcheck.mjs": 2796,
+  "tools/ship/flyGainHardLives-selfcheck.mjs": 48827,
+  "tools/ship/flyPlume-selfcheck.mjs": 1808,
+  "tools/ship/flyJoOut-selfcheck.mjs": 7903,
+  "tools/ship/headToHead172-selfcheck.mjs": 109,
+  "tools/ship/headToHead173-selfcheck.mjs": 1193,
+  "tools/ship/headToHead175-selfcheck.mjs": 122,
+  "tools/ship/headToHead174-selfcheck.mjs": 4628,
+  "tools/ship/headToHead176-selfcheck.mjs": 17427,
+  "tools/ship/headToHead178-selfcheck.mjs": 12915,
+  "tools/ship/headToHead177-selfcheck.mjs": 35249,
+  "tools/ship/flyDayCpuDay-selfcheck.mjs": 58208,
+  "tools/ship/headToHead179-selfcheck.mjs": 39136,
+  "tools/ship/flyDayEscape-selfcheck.mjs": 45028,
+  "tools/ship/headToHead180-selfcheck.mjs": 53001,
+  "tools/ship/headToHead181-selfcheck.mjs": 33979,
+  "tools/ship/headToHead183-selfcheck.mjs": 36637,
+  "tools/ship/headToHead184-selfcheck.mjs": 23131,
+  "tools/ship/headToHead185-selfcheck.mjs": 24014,
+  "tools/ship/headToHead186-selfcheck.mjs": 51527,
+  "tools/ship/headToHead182-selfcheck.mjs": 194332,
+  "tools/ship/headToHead187-selfcheck.mjs": 62983,
+  "tools/ship/headToHead189-selfcheck.mjs": 5756,
+  "tools/ship/headToHead188-selfcheck.mjs": 23873,
+  "tools/ship/headToHead191-selfcheck.mjs": 34067,
+  "tools/ship/pinballX-selfcheck.mjs": 10038,
+  "tools/ship/headToHead190-selfcheck.mjs": 108754,
+  "tools/ship/vpxLoopAA-selfcheck.mjs": 704,
+  "tools/ship/vpxLoopBB-selfcheck.mjs": 1544,
+  "tools/ship/vpxLoopBBRun-selfcheck.mjs": 182531,
+  "tools/ship/vpxLoopT-selfcheck.mjs": 292,
+  "tools/ship/vpxLoopAARun-selfcheck.mjs": 192277,
+  "tools/ship/vpxLoopU-selfcheck.mjs": 17457,
+  "tools/ship/vpxLoopTRun-selfcheck.mjs": 160342,
+  "tools/ship/vpxLoopV-selfcheck.mjs": 13168,
+  "tools/ship/flyDayRun-selfcheck.mjs": 763139,
+  "tools/ship/vpxLoopURun-selfcheck.mjs": 225171,
+  "tools/ship/vpxLoopW-selfcheck.mjs": 19134,
+  "tools/ship/vpxLoopVRun-selfcheck.mjs": 154033,
+  "tools/ship/vpxLoopY-selfcheck.mjs": 35535,
+  "tools/ship/vpxLoopYRun-selfcheck.mjs": 14451,
+  "tools/ship/vpxLoopZ-selfcheck.mjs": 540,
+  "tools/ship/vpxLoopWRun-selfcheck.mjs": 130374,
+  "tools/ship/vpxLoopZRun-selfcheck.mjs": 128684,
+  "tools/ship/avatarBodies-selfcheck.mjs": 6770,
+  "tools/ship/avatarVoice-selfcheck.mjs": 6602,
+  "tools/ship/avatarDuet-selfcheck.mjs": 9488,
+  "tools/ship/humanoidRig-selfcheck.mjs": 17799
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6278,7 +6356,85 @@
   "tools/ship/spriteStackM-selfcheck.mjs": 0,
   "tools/ship/spriteStackMRun-selfcheck.mjs": 0,
   "tools/ship/spriteStackP-selfcheck.mjs": 0,
-  "tools/ship/spriteStackPRun-selfcheck.mjs": 0
+  "tools/ship/spriteStackPRun-selfcheck.mjs": 0,
+  "tools/ship/winPathNative-selfcheck.mjs": 0,
+  "tools/ship/flyAvatar-selfcheck.mjs": 0,
+  "tools/ship/flyAvatarRun-selfcheck.mjs": 0,
+  "tools/ship/flyAvatarR-selfcheck.mjs": 0,
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": 0,
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 0,
+  "tools/ship/fingerLayer-selfcheck.mjs": 0,
+  "tools/ship/handPose-selfcheck.mjs": 0,
+  "tools/ship/fingerspell-selfcheck.mjs": 0,
+  "tools/ship/letterReader-selfcheck.mjs": 0,
+  "tools/ship/handGrab-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": 0,
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": 0,
+  "tools/ship/visiAvatar-selfcheck.mjs": 0,
+  "tools/ship/aiFeeling-selfcheck.mjs": 0,
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": 0,
+  "brain/lplc2FlashOnset-selfcheck.mjs": 0,
+  "gfx/float64Wgsl-selfcheck.mjs": 0,
+  "brain/lplc2Onset-selfcheck.mjs": 0,
+  "tools/ship/flyDay-selfcheck.mjs": 0,
+  "tools/ship/flyDayBinocular-selfcheck.mjs": 0,
+  "tools/ship/flyDayChase-selfcheck.mjs": 0,
+  "tools/ship/flyDayDirection-selfcheck.mjs": 0,
+  "tools/ship/flyDayCompass-selfcheck.mjs": 0,
+  "tools/ship/flyDayStealth-selfcheck.mjs": 0,
+  "tools/ship/flyDayForage-selfcheck.mjs": 0,
+  "tools/ship/flyEar-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": 0,
+  "tools/ship/flyDayWhole-selfcheck.mjs": 0,
+  "tools/ship/flyDayCpu-selfcheck.mjs": 0,
+  "tools/ship/flyGfScale-selfcheck.mjs": 0,
+  "tools/ship/flyGainHardLives-selfcheck.mjs": 0,
+  "tools/ship/flyPlume-selfcheck.mjs": 0,
+  "tools/ship/flyJoOut-selfcheck.mjs": 0,
+  "tools/ship/headToHead172-selfcheck.mjs": 0,
+  "tools/ship/headToHead173-selfcheck.mjs": 0,
+  "tools/ship/headToHead175-selfcheck.mjs": 0,
+  "tools/ship/headToHead174-selfcheck.mjs": 0,
+  "tools/ship/headToHead176-selfcheck.mjs": 0,
+  "tools/ship/headToHead178-selfcheck.mjs": 0,
+  "tools/ship/headToHead177-selfcheck.mjs": 0,
+  "tools/ship/flyDayCpuDay-selfcheck.mjs": 0,
+  "tools/ship/headToHead179-selfcheck.mjs": 0,
+  "tools/ship/flyDayEscape-selfcheck.mjs": 0,
+  "tools/ship/headToHead180-selfcheck.mjs": 0,
+  "tools/ship/headToHead181-selfcheck.mjs": 0,
+  "tools/ship/headToHead183-selfcheck.mjs": 0,
+  "tools/ship/headToHead184-selfcheck.mjs": 0,
+  "tools/ship/headToHead185-selfcheck.mjs": 0,
+  "tools/ship/headToHead186-selfcheck.mjs": 0,
+  "tools/ship/headToHead182-selfcheck.mjs": 0,
+  "tools/ship/headToHead187-selfcheck.mjs": 0,
+  "tools/ship/headToHead189-selfcheck.mjs": 0,
+  "tools/ship/headToHead188-selfcheck.mjs": 0,
+  "tools/ship/headToHead191-selfcheck.mjs": 0,
+  "tools/ship/pinballX-selfcheck.mjs": 0,
+  "tools/ship/headToHead190-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopAA-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopBB-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopBBRun-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopT-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopAARun-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopU-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopTRun-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopV-selfcheck.mjs": 0,
+  "tools/ship/flyDayRun-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopURun-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopW-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopVRun-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopY-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopYRun-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopZ-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopWRun-selfcheck.mjs": 0,
+  "tools/ship/vpxLoopZRun-selfcheck.mjs": 0,
+  "tools/ship/avatarBodies-selfcheck.mjs": 0,
+  "tools/ship/avatarVoice-selfcheck.mjs": 0,
+  "tools/ship/avatarDuet-selfcheck.mjs": 0,
+  "tools/ship/humanoidRig-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9198,7 +9354,7 @@
   "tools/ship/flyEscapeRfPositions-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
   "tools/ship/flyGainOracleSignal-selfcheck.mjs": "2026-12-11T20:06:00.079Z",
   "tools/ship/headToHead118-selfcheck.mjs": "2026-12-11T20:02:34.678Z",
-  "tools/ship/headToHead119-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
+  "tools/ship/headToHead119-selfcheck.mjs": "2026-12-22T17:52:39.190Z",
   "tools/ship/headToHead120-selfcheck.mjs": "2026-12-11T20:02:34.678Z",
   "tools/ship/headToHead121-selfcheck.mjs": "2026-12-11T20:02:34.678Z",
   "tools/ship/headToHead123-selfcheck.mjs": "2026-12-11T20:02:34.678Z",
@@ -9286,7 +9442,7 @@
   "tools/ship/headToHead131-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
   "tools/ship/headToHead132-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
   "tools/ship/headToHead133-selfcheck.mjs": "2026-12-18T15:45:04.785Z",
-  "tools/ship/headToHead134-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
+  "tools/ship/headToHead134-selfcheck.mjs": "2026-12-22T17:52:40.870Z",
   "tools/ship/headToHead135-selfcheck.mjs": "2026-12-18T15:46:04.157Z",
   "tools/ship/headToHead136-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
   "tools/ship/headToHead137-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9358,7 +9514,85 @@
   "tools/ship/spriteStackM-selfcheck.mjs": "2026-12-20T16:36:49.308Z",
   "tools/ship/spriteStackMRun-selfcheck.mjs": "2026-12-20T16:37:05.250Z",
   "tools/ship/spriteStackP-selfcheck.mjs": "2026-12-21T04:25:46.155Z",
-  "tools/ship/spriteStackPRun-selfcheck.mjs": "2026-12-21T04:26:58.361Z"
+  "tools/ship/spriteStackPRun-selfcheck.mjs": "2026-12-21T04:26:58.361Z",
+  "tools/ship/winPathNative-selfcheck.mjs": "2026-12-22T17:52:37.061Z",
+  "tools/ship/flyAvatar-selfcheck.mjs": "2026-12-23T05:54:58.668Z",
+  "tools/ship/flyAvatarRun-selfcheck.mjs": "2026-12-23T05:55:23.437Z",
+  "tools/ship/flyAvatarR-selfcheck.mjs": "2026-12-23T17:36:41.492Z",
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": "2026-12-23T17:37:07.718Z",
+  "tools/ship/spriteStackTRun-selfcheck.mjs": "2026-12-23T19:01:19.465Z",
+  "tools/ship/fingerLayer-selfcheck.mjs": "2026-12-22T23:47:38.392Z",
+  "tools/ship/handPose-selfcheck.mjs": "2026-12-23T03:24:04.160Z",
+  "tools/ship/fingerspell-selfcheck.mjs": "2026-12-23T03:24:52.619Z",
+  "tools/ship/letterReader-selfcheck.mjs": "2026-12-23T03:24:21.262Z",
+  "tools/ship/handGrab-selfcheck.mjs": "2026-12-23T03:24:34.579Z",
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": "2026-12-23T12:42:19.041Z",
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": "2026-12-23T12:43:29.110Z",
+  "tools/ship/visiAvatar-selfcheck.mjs": "2026-12-23T17:17:55.029Z",
+  "tools/ship/aiFeeling-selfcheck.mjs": "2026-12-23T17:48:28.899Z",
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": "2026-12-23T20:58:53.223Z",
+  "brain/lplc2FlashOnset-selfcheck.mjs": "2026-12-23T20:40:08.817Z",
+  "gfx/float64Wgsl-selfcheck.mjs": "2026-12-23T20:40:13.225Z",
+  "brain/lplc2Onset-selfcheck.mjs": "2026-12-23T20:40:15.929Z",
+  "tools/ship/flyDay-selfcheck.mjs": "2026-12-23T20:44:14.293Z",
+  "tools/ship/flyDayBinocular-selfcheck.mjs": "2026-12-23T20:44:40.617Z",
+  "tools/ship/flyDayChase-selfcheck.mjs": "2026-12-23T20:44:53.517Z",
+  "tools/ship/flyDayDirection-selfcheck.mjs": "2026-12-23T20:45:05.073Z",
+  "tools/ship/flyDayCompass-selfcheck.mjs": "2026-12-23T20:45:19.133Z",
+  "tools/ship/flyDayStealth-selfcheck.mjs": "2026-12-23T20:45:23.261Z",
+  "tools/ship/flyDayForage-selfcheck.mjs": "2026-12-23T20:45:27.377Z",
+  "tools/ship/flyEar-selfcheck.mjs": "2026-12-23T20:45:35.269Z",
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": "2026-12-23T20:45:41.765Z",
+  "tools/ship/flyDayWhole-selfcheck.mjs": "2026-12-23T20:45:53.329Z",
+  "tools/ship/flyDayCpu-selfcheck.mjs": "2026-12-23T20:47:09.353Z",
+  "tools/ship/flyGfScale-selfcheck.mjs": "2026-12-23T20:47:10.585Z",
+  "tools/ship/flyGainHardLives-selfcheck.mjs": "2026-12-23T20:47:13.889Z",
+  "tools/ship/flyPlume-selfcheck.mjs": "2026-12-23T20:47:15.701Z",
+  "tools/ship/flyJoOut-selfcheck.mjs": "2026-12-23T20:47:18.489Z",
+  "tools/ship/headToHead172-selfcheck.mjs": "2026-12-23T20:47:18.609Z",
+  "tools/ship/headToHead173-selfcheck.mjs": "2026-12-23T20:47:19.801Z",
+  "tools/ship/headToHead175-selfcheck.mjs": "2026-12-23T20:47:21.137Z",
+  "tools/ship/headToHead174-selfcheck.mjs": "2026-12-23T20:47:24.429Z",
+  "tools/ship/headToHead176-selfcheck.mjs": "2026-12-23T20:47:38.541Z",
+  "tools/ship/headToHead178-selfcheck.mjs": "2026-12-23T20:47:51.457Z",
+  "tools/ship/headToHead177-selfcheck.mjs": "2026-12-23T20:47:59.677Z",
+  "tools/ship/flyDayCpuDay-selfcheck.mjs": "2026-12-23T20:48:07.537Z",
+  "tools/ship/headToHead179-selfcheck.mjs": "2026-12-23T20:48:30.537Z",
+  "tools/ship/flyDayEscape-selfcheck.mjs": "2026-12-23T20:48:52.605Z",
+  "tools/ship/headToHead180-selfcheck.mjs": "2026-12-23T20:48:52.689Z",
+  "tools/ship/headToHead181-selfcheck.mjs": "2026-12-23T20:49:04.617Z",
+  "tools/ship/headToHead183-selfcheck.mjs": "2026-12-23T20:49:41.261Z",
+  "tools/ship/headToHead184-selfcheck.mjs": "2026-12-23T20:50:04.409Z",
+  "tools/ship/headToHead185-selfcheck.mjs": "2026-12-23T20:50:28.413Z",
+  "tools/ship/headToHead186-selfcheck.mjs": "2026-12-23T20:51:19.961Z",
+  "tools/ship/headToHead182-selfcheck.mjs": "2026-12-23T20:52:07.005Z",
+  "tools/ship/headToHead187-selfcheck.mjs": "2026-12-23T20:52:22.949Z",
+  "tools/ship/headToHead189-selfcheck.mjs": "2026-12-23T20:52:28.741Z",
+  "tools/ship/headToHead188-selfcheck.mjs": "2026-12-23T20:52:30.905Z",
+  "tools/ship/headToHead191-selfcheck.mjs": "2026-12-23T20:53:04.933Z",
+  "tools/ship/pinballX-selfcheck.mjs": "2026-12-23T20:53:51.289Z",
+  "tools/ship/headToHead190-selfcheck.mjs": "2026-12-23T20:54:17.481Z",
+  "tools/ship/vpxLoopAA-selfcheck.mjs": "2026-12-23T20:54:24.017Z",
+  "tools/ship/vpxLoopBB-selfcheck.mjs": "2026-12-23T20:54:28.209Z",
+  "tools/ship/vpxLoopBBRun-selfcheck.mjs": "2026-12-23T20:57:30.717Z",
+  "tools/ship/vpxLoopT-selfcheck.mjs": "2026-12-23T20:57:31.041Z",
+  "tools/ship/vpxLoopAARun-selfcheck.mjs": "2026-12-23T20:57:36.301Z",
+  "tools/ship/vpxLoopU-selfcheck.mjs": "2026-12-23T20:57:53.769Z",
+  "tools/ship/vpxLoopTRun-selfcheck.mjs": "2026-12-23T21:00:11.413Z",
+  "tools/ship/vpxLoopV-selfcheck.mjs": "2026-12-23T21:00:24.581Z",
+  "tools/ship/flyDayRun-selfcheck.mjs": "2026-12-23T21:01:35.769Z",
+  "tools/ship/vpxLoopURun-selfcheck.mjs": "2026-12-23T21:01:38.953Z",
+  "tools/ship/vpxLoopW-selfcheck.mjs": "2026-12-23T21:01:58.081Z",
+  "tools/ship/vpxLoopVRun-selfcheck.mjs": "2026-12-23T21:02:58.621Z",
+  "tools/ship/vpxLoopY-selfcheck.mjs": "2026-12-23T21:03:34.165Z",
+  "tools/ship/vpxLoopYRun-selfcheck.mjs": "2026-12-23T21:03:48.597Z",
+  "tools/ship/vpxLoopZ-selfcheck.mjs": "2026-12-23T21:03:49.169Z",
+  "tools/ship/vpxLoopWRun-selfcheck.mjs": "2026-12-23T21:04:08.465Z",
+  "tools/ship/vpxLoopZRun-selfcheck.mjs": "2026-12-23T21:05:57.845Z",
+  "tools/ship/avatarBodies-selfcheck.mjs": "2026-12-23T21:52:58.670Z",
+  "tools/ship/avatarVoice-selfcheck.mjs": "2026-12-23T22:29:11.614Z",
+  "tools/ship/avatarDuet-selfcheck.mjs": "2026-12-23T22:29:21.280Z",
+  "tools/ship/humanoidRig-selfcheck.mjs": "2026-12-23T22:29:39.249Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12253,7 +12487,7 @@
   "tools/ship/flyEscapeRfPositions-selfcheck.mjs": 20000,
   "tools/ship/flyGainOracleSignal-selfcheck.mjs": 200000,
   "tools/ship/headToHead118-selfcheck.mjs": 20000,
-  "tools/ship/headToHead119-selfcheck.mjs": 20000,
+  "tools/ship/headToHead119-selfcheck.mjs": 300000,
   "tools/ship/headToHead120-selfcheck.mjs": 20000,
   "tools/ship/headToHead121-selfcheck.mjs": 20000,
   "tools/ship/headToHead123-selfcheck.mjs": 20000,
@@ -12341,7 +12575,7 @@
   "tools/ship/headToHead131-selfcheck.mjs": 20000,
   "tools/ship/headToHead132-selfcheck.mjs": 20000,
   "tools/ship/headToHead133-selfcheck.mjs": 600000,
-  "tools/ship/headToHead134-selfcheck.mjs": 20000,
+  "tools/ship/headToHead134-selfcheck.mjs": 300000,
   "tools/ship/headToHead135-selfcheck.mjs": 600000,
   "tools/ship/headToHead136-selfcheck.mjs": 20000,
   "tools/ship/headToHead137-selfcheck.mjs": 20000,
@@ -12414,7 +12648,27 @@
   "tools/ship/spriteStackM-selfcheck.mjs": 600000,
   "tools/ship/spriteStackMRun-selfcheck.mjs": 600000,
   "tools/ship/spriteStackP-selfcheck.mjs": 600000,
-  "tools/ship/spriteStackPRun-selfcheck.mjs": 600000
+  "tools/ship/spriteStackPRun-selfcheck.mjs": 600000,
+  "tools/ship/winPathNative-selfcheck.mjs": 300000,
+  "tools/ship/flyAvatar-selfcheck.mjs": 600000,
+  "tools/ship/flyAvatarRun-selfcheck.mjs": 600000,
+  "tools/ship/flyAvatarR-selfcheck.mjs": 600000,
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": 600000,
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 600000,
+  "tools/ship/fingerLayer-selfcheck.mjs": 600000,
+  "tools/ship/handPose-selfcheck.mjs": 600000,
+  "tools/ship/fingerspell-selfcheck.mjs": 600000,
+  "tools/ship/letterReader-selfcheck.mjs": 600000,
+  "tools/ship/handGrab-selfcheck.mjs": 600000,
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": 600000,
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": 600000,
+  "tools/ship/visiAvatar-selfcheck.mjs": 60000,
+  "tools/ship/aiFeeling-selfcheck.mjs": 60000,
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": 600000,
+  "tools/ship/avatarBodies-selfcheck.mjs": 60000,
+  "tools/ship/avatarVoice-selfcheck.mjs": 60000,
+  "tools/ship/avatarDuet-selfcheck.mjs": 60000,
+  "tools/ship/humanoidRig-selfcheck.mjs": 60000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15489,7 +15743,85 @@
   "tools/ship/spriteStackM-selfcheck.mjs": true,
   "tools/ship/spriteStackMRun-selfcheck.mjs": true,
   "tools/ship/spriteStackP-selfcheck.mjs": true,
-  "tools/ship/spriteStackPRun-selfcheck.mjs": true
+  "tools/ship/spriteStackPRun-selfcheck.mjs": true,
+  "tools/ship/winPathNative-selfcheck.mjs": true,
+  "tools/ship/flyAvatar-selfcheck.mjs": true,
+  "tools/ship/flyAvatarRun-selfcheck.mjs": true,
+  "tools/ship/flyAvatarR-selfcheck.mjs": true,
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": true,
+  "tools/ship/spriteStackTRun-selfcheck.mjs": true,
+  "tools/ship/fingerLayer-selfcheck.mjs": true,
+  "tools/ship/handPose-selfcheck.mjs": true,
+  "tools/ship/fingerspell-selfcheck.mjs": true,
+  "tools/ship/letterReader-selfcheck.mjs": true,
+  "tools/ship/handGrab-selfcheck.mjs": true,
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": true,
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": true,
+  "tools/ship/visiAvatar-selfcheck.mjs": true,
+  "tools/ship/aiFeeling-selfcheck.mjs": true,
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": true,
+  "brain/lplc2FlashOnset-selfcheck.mjs": true,
+  "gfx/float64Wgsl-selfcheck.mjs": true,
+  "brain/lplc2Onset-selfcheck.mjs": true,
+  "tools/ship/flyDay-selfcheck.mjs": true,
+  "tools/ship/flyDayBinocular-selfcheck.mjs": true,
+  "tools/ship/flyDayChase-selfcheck.mjs": true,
+  "tools/ship/flyDayDirection-selfcheck.mjs": true,
+  "tools/ship/flyDayCompass-selfcheck.mjs": true,
+  "tools/ship/flyDayStealth-selfcheck.mjs": true,
+  "tools/ship/flyDayForage-selfcheck.mjs": true,
+  "tools/ship/flyEar-selfcheck.mjs": true,
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": true,
+  "tools/ship/flyDayWhole-selfcheck.mjs": true,
+  "tools/ship/flyDayCpu-selfcheck.mjs": true,
+  "tools/ship/flyGfScale-selfcheck.mjs": true,
+  "tools/ship/flyGainHardLives-selfcheck.mjs": true,
+  "tools/ship/flyPlume-selfcheck.mjs": true,
+  "tools/ship/flyJoOut-selfcheck.mjs": true,
+  "tools/ship/headToHead172-selfcheck.mjs": true,
+  "tools/ship/headToHead173-selfcheck.mjs": true,
+  "tools/ship/headToHead175-selfcheck.mjs": true,
+  "tools/ship/headToHead174-selfcheck.mjs": true,
+  "tools/ship/headToHead176-selfcheck.mjs": true,
+  "tools/ship/headToHead178-selfcheck.mjs": true,
+  "tools/ship/headToHead177-selfcheck.mjs": true,
+  "tools/ship/flyDayCpuDay-selfcheck.mjs": true,
+  "tools/ship/headToHead179-selfcheck.mjs": true,
+  "tools/ship/flyDayEscape-selfcheck.mjs": true,
+  "tools/ship/headToHead180-selfcheck.mjs": true,
+  "tools/ship/headToHead181-selfcheck.mjs": true,
+  "tools/ship/headToHead183-selfcheck.mjs": true,
+  "tools/ship/headToHead184-selfcheck.mjs": true,
+  "tools/ship/headToHead185-selfcheck.mjs": true,
+  "tools/ship/headToHead186-selfcheck.mjs": true,
+  "tools/ship/headToHead182-selfcheck.mjs": true,
+  "tools/ship/headToHead187-selfcheck.mjs": true,
+  "tools/ship/headToHead189-selfcheck.mjs": true,
+  "tools/ship/headToHead188-selfcheck.mjs": true,
+  "tools/ship/headToHead191-selfcheck.mjs": true,
+  "tools/ship/pinballX-selfcheck.mjs": true,
+  "tools/ship/headToHead190-selfcheck.mjs": true,
+  "tools/ship/vpxLoopAA-selfcheck.mjs": true,
+  "tools/ship/vpxLoopBB-selfcheck.mjs": true,
+  "tools/ship/vpxLoopBBRun-selfcheck.mjs": true,
+  "tools/ship/vpxLoopT-selfcheck.mjs": true,
+  "tools/ship/vpxLoopAARun-selfcheck.mjs": true,
+  "tools/ship/vpxLoopU-selfcheck.mjs": true,
+  "tools/ship/vpxLoopTRun-selfcheck.mjs": true,
+  "tools/ship/vpxLoopV-selfcheck.mjs": true,
+  "tools/ship/flyDayRun-selfcheck.mjs": true,
+  "tools/ship/vpxLoopURun-selfcheck.mjs": true,
+  "tools/ship/vpxLoopW-selfcheck.mjs": true,
+  "tools/ship/vpxLoopVRun-selfcheck.mjs": true,
+  "tools/ship/vpxLoopY-selfcheck.mjs": true,
+  "tools/ship/vpxLoopYRun-selfcheck.mjs": true,
+  "tools/ship/vpxLoopZ-selfcheck.mjs": true,
+  "tools/ship/vpxLoopWRun-selfcheck.mjs": true,
+  "tools/ship/vpxLoopZRun-selfcheck.mjs": true,
+  "tools/ship/avatarBodies-selfcheck.mjs": true,
+  "tools/ship/avatarVoice-selfcheck.mjs": true,
+  "tools/ship/avatarDuet-selfcheck.mjs": true,
+  "tools/ship/humanoidRig-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -18764,7 +19096,7 @@
   "tools/ship/flyEscapeRfPositions-selfcheck.mjs": 2868,
   "tools/ship/flyGainOracleSignal-selfcheck.mjs": 39358,
   "tools/ship/headToHead118-selfcheck.mjs": 3208,
-  "tools/ship/headToHead119-selfcheck.mjs": 1080,
+  "tools/ship/headToHead119-selfcheck.mjs": 1904,
   "tools/ship/headToHead120-selfcheck.mjs": 3497,
   "tools/ship/headToHead121-selfcheck.mjs": 5634,
   "tools/ship/headToHead123-selfcheck.mjs": 16447,
@@ -18842,7 +19174,7 @@
   "tools/ship/headToHead129-selfcheck.mjs": 1489,
   "tools/ship/headToHead130-selfcheck.mjs": 1643,
   "tools/ship/headToHead133-selfcheck.mjs": 45019,
-  "tools/ship/headToHead134-selfcheck.mjs": 792,
+  "tools/ship/headToHead134-selfcheck.mjs": 1461,
   "tools/ship/headToHead135-selfcheck.mjs": 58342,
   "tools/ship/headToHead136-selfcheck.mjs": 2165,
   "tools/ship/headToHead137-selfcheck.mjs": 1594,
@@ -18928,7 +19260,85 @@
   "tools/ship/spriteStackM-selfcheck.mjs": 148,
   "tools/ship/spriteStackMRun-selfcheck.mjs": 15760,
   "tools/ship/spriteStackP-selfcheck.mjs": 1285,
-  "tools/ship/spriteStackPRun-selfcheck.mjs": 72011
+  "tools/ship/spriteStackPRun-selfcheck.mjs": 72011,
+  "tools/ship/winPathNative-selfcheck.mjs": 353,
+  "tools/ship/flyAvatar-selfcheck.mjs": 4770,
+  "tools/ship/flyAvatarRun-selfcheck.mjs": 24593,
+  "tools/ship/flyAvatarR-selfcheck.mjs": 16829,
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": 26006,
+  "tools/ship/spriteStackTRun-selfcheck.mjs": 78040,
+  "tools/ship/fingerLayer-selfcheck.mjs": 23231,
+  "tools/ship/handPose-selfcheck.mjs": 24851,
+  "tools/ship/fingerspell-selfcheck.mjs": 13240,
+  "tools/ship/letterReader-selfcheck.mjs": 16846,
+  "tools/ship/handGrab-selfcheck.mjs": 13078,
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": 37991,
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": 69894,
+  "tools/ship/visiAvatar-selfcheck.mjs": 3636,
+  "tools/ship/aiFeeling-selfcheck.mjs": 2720,
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": 22729,
+  "brain/lplc2FlashOnset-selfcheck.mjs": 1420,
+  "gfx/float64Wgsl-selfcheck.mjs": 4404,
+  "brain/lplc2Onset-selfcheck.mjs": 8368,
+  "tools/ship/flyDay-selfcheck.mjs": 4172,
+  "tools/ship/flyDayBinocular-selfcheck.mjs": 26257,
+  "tools/ship/flyDayChase-selfcheck.mjs": 12854,
+  "tools/ship/flyDayDirection-selfcheck.mjs": 11551,
+  "tools/ship/flyDayCompass-selfcheck.mjs": 29526,
+  "tools/ship/flyDayStealth-selfcheck.mjs": 4126,
+  "tools/ship/flyDayForage-selfcheck.mjs": 22305,
+  "tools/ship/flyEar-selfcheck.mjs": 7873,
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": 6492,
+  "tools/ship/flyDayWhole-selfcheck.mjs": 30075,
+  "tools/ship/flyDayCpu-selfcheck.mjs": 25491,
+  "tools/ship/flyGfScale-selfcheck.mjs": 2796,
+  "tools/ship/flyGainHardLives-selfcheck.mjs": 48827,
+  "tools/ship/flyPlume-selfcheck.mjs": 1808,
+  "tools/ship/flyJoOut-selfcheck.mjs": 7903,
+  "tools/ship/headToHead172-selfcheck.mjs": 109,
+  "tools/ship/headToHead173-selfcheck.mjs": 1193,
+  "tools/ship/headToHead175-selfcheck.mjs": 122,
+  "tools/ship/headToHead174-selfcheck.mjs": 4628,
+  "tools/ship/headToHead176-selfcheck.mjs": 17427,
+  "tools/ship/headToHead178-selfcheck.mjs": 12915,
+  "tools/ship/headToHead177-selfcheck.mjs": 35249,
+  "tools/ship/flyDayCpuDay-selfcheck.mjs": 58208,
+  "tools/ship/headToHead179-selfcheck.mjs": 39136,
+  "tools/ship/flyDayEscape-selfcheck.mjs": 45028,
+  "tools/ship/headToHead180-selfcheck.mjs": 53001,
+  "tools/ship/headToHead181-selfcheck.mjs": 33979,
+  "tools/ship/headToHead183-selfcheck.mjs": 36637,
+  "tools/ship/headToHead184-selfcheck.mjs": 23131,
+  "tools/ship/headToHead185-selfcheck.mjs": 24014,
+  "tools/ship/headToHead186-selfcheck.mjs": 51527,
+  "tools/ship/headToHead182-selfcheck.mjs": 194332,
+  "tools/ship/headToHead187-selfcheck.mjs": 62983,
+  "tools/ship/headToHead189-selfcheck.mjs": 5756,
+  "tools/ship/headToHead188-selfcheck.mjs": 23873,
+  "tools/ship/headToHead191-selfcheck.mjs": 34067,
+  "tools/ship/pinballX-selfcheck.mjs": 10038,
+  "tools/ship/headToHead190-selfcheck.mjs": 108754,
+  "tools/ship/vpxLoopAA-selfcheck.mjs": 704,
+  "tools/ship/vpxLoopBB-selfcheck.mjs": 1544,
+  "tools/ship/vpxLoopBBRun-selfcheck.mjs": 182531,
+  "tools/ship/vpxLoopT-selfcheck.mjs": 292,
+  "tools/ship/vpxLoopAARun-selfcheck.mjs": 192277,
+  "tools/ship/vpxLoopU-selfcheck.mjs": 17457,
+  "tools/ship/vpxLoopTRun-selfcheck.mjs": 160342,
+  "tools/ship/vpxLoopV-selfcheck.mjs": 13168,
+  "tools/ship/flyDayRun-selfcheck.mjs": 763139,
+  "tools/ship/vpxLoopURun-selfcheck.mjs": 225171,
+  "tools/ship/vpxLoopW-selfcheck.mjs": 19134,
+  "tools/ship/vpxLoopVRun-selfcheck.mjs": 154033,
+  "tools/ship/vpxLoopY-selfcheck.mjs": 35535,
+  "tools/ship/vpxLoopYRun-selfcheck.mjs": 14451,
+  "tools/ship/vpxLoopZ-selfcheck.mjs": 540,
+  "tools/ship/vpxLoopWRun-selfcheck.mjs": 130374,
+  "tools/ship/vpxLoopZRun-selfcheck.mjs": 128684,
+  "tools/ship/avatarBodies-selfcheck.mjs": 6770,
+  "tools/ship/avatarVoice-selfcheck.mjs": 6602,
+  "tools/ship/avatarDuet-selfcheck.mjs": 9488,
+  "tools/ship/humanoidRig-selfcheck.mjs": 17799
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -21740,7 +22150,7 @@
   "tools/ship/flyEscapeRfPositions-selfcheck.mjs": "2026-12-18T21:19:01.539Z",
   "tools/ship/flyGainOracleSignal-selfcheck.mjs": "2026-12-11T20:06:00.079Z",
   "tools/ship/headToHead118-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
-  "tools/ship/headToHead119-selfcheck.mjs": "2026-12-18T21:19:01.539Z",
+  "tools/ship/headToHead119-selfcheck.mjs": "2026-12-22T17:52:39.190Z",
   "tools/ship/headToHead120-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
   "tools/ship/headToHead121-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
   "tools/ship/headToHead123-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -21818,7 +22228,7 @@
   "tools/ship/headToHead129-selfcheck.mjs": "2026-12-18T21:19:01.539Z",
   "tools/ship/headToHead130-selfcheck.mjs": "2026-12-18T21:19:01.539Z",
   "tools/ship/headToHead133-selfcheck.mjs": "2026-12-18T15:45:04.785Z",
-  "tools/ship/headToHead134-selfcheck.mjs": "2026-12-18T21:19:01.539Z",
+  "tools/ship/headToHead134-selfcheck.mjs": "2026-12-22T17:52:40.870Z",
   "tools/ship/headToHead135-selfcheck.mjs": "2026-12-18T15:46:04.157Z",
   "tools/ship/headToHead136-selfcheck.mjs": "2026-12-18T21:19:01.539Z",
   "tools/ship/headToHead137-selfcheck.mjs": "2026-12-18T21:19:01.539Z",
@@ -21904,7 +22314,85 @@
   "tools/ship/spriteStackM-selfcheck.mjs": "2026-12-20T16:36:49.308Z",
   "tools/ship/spriteStackMRun-selfcheck.mjs": "2026-12-20T16:37:05.250Z",
   "tools/ship/spriteStackP-selfcheck.mjs": "2026-12-21T04:25:46.155Z",
-  "tools/ship/spriteStackPRun-selfcheck.mjs": "2026-12-21T04:26:58.361Z"
+  "tools/ship/spriteStackPRun-selfcheck.mjs": "2026-12-21T04:26:58.361Z",
+  "tools/ship/winPathNative-selfcheck.mjs": "2026-12-22T17:52:37.061Z",
+  "tools/ship/flyAvatar-selfcheck.mjs": "2026-12-23T05:54:58.668Z",
+  "tools/ship/flyAvatarRun-selfcheck.mjs": "2026-12-23T05:55:23.437Z",
+  "tools/ship/flyAvatarR-selfcheck.mjs": "2026-12-23T17:36:41.492Z",
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": "2026-12-23T17:37:07.718Z",
+  "tools/ship/spriteStackTRun-selfcheck.mjs": "2026-12-23T19:01:19.465Z",
+  "tools/ship/fingerLayer-selfcheck.mjs": "2026-12-22T23:47:38.392Z",
+  "tools/ship/handPose-selfcheck.mjs": "2026-12-23T03:24:04.160Z",
+  "tools/ship/fingerspell-selfcheck.mjs": "2026-12-23T03:24:52.619Z",
+  "tools/ship/letterReader-selfcheck.mjs": "2026-12-23T03:24:21.262Z",
+  "tools/ship/handGrab-selfcheck.mjs": "2026-12-23T03:24:34.579Z",
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": "2026-12-23T12:42:19.041Z",
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": "2026-12-23T12:43:29.110Z",
+  "tools/ship/visiAvatar-selfcheck.mjs": "2026-12-23T17:17:55.029Z",
+  "tools/ship/aiFeeling-selfcheck.mjs": "2026-12-23T17:48:28.899Z",
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": "2026-12-23T20:58:53.223Z",
+  "brain/lplc2FlashOnset-selfcheck.mjs": "2026-12-23T20:40:08.817Z",
+  "gfx/float64Wgsl-selfcheck.mjs": "2026-12-23T20:40:13.225Z",
+  "brain/lplc2Onset-selfcheck.mjs": "2026-12-23T20:40:15.929Z",
+  "tools/ship/flyDay-selfcheck.mjs": "2026-12-23T20:44:14.293Z",
+  "tools/ship/flyDayBinocular-selfcheck.mjs": "2026-12-23T20:44:40.617Z",
+  "tools/ship/flyDayChase-selfcheck.mjs": "2026-12-23T20:44:53.517Z",
+  "tools/ship/flyDayDirection-selfcheck.mjs": "2026-12-23T20:45:05.073Z",
+  "tools/ship/flyDayCompass-selfcheck.mjs": "2026-12-23T20:45:19.133Z",
+  "tools/ship/flyDayStealth-selfcheck.mjs": "2026-12-23T20:45:23.261Z",
+  "tools/ship/flyDayForage-selfcheck.mjs": "2026-12-23T20:45:27.377Z",
+  "tools/ship/flyEar-selfcheck.mjs": "2026-12-23T20:45:35.269Z",
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": "2026-12-23T20:45:41.765Z",
+  "tools/ship/flyDayWhole-selfcheck.mjs": "2026-12-23T20:45:53.329Z",
+  "tools/ship/flyDayCpu-selfcheck.mjs": "2026-12-23T20:47:09.353Z",
+  "tools/ship/flyGfScale-selfcheck.mjs": "2026-12-23T20:47:10.585Z",
+  "tools/ship/flyGainHardLives-selfcheck.mjs": "2026-12-23T20:47:13.889Z",
+  "tools/ship/flyPlume-selfcheck.mjs": "2026-12-23T20:47:15.701Z",
+  "tools/ship/flyJoOut-selfcheck.mjs": "2026-12-23T20:47:18.489Z",
+  "tools/ship/headToHead172-selfcheck.mjs": "2026-12-23T20:47:18.609Z",
+  "tools/ship/headToHead173-selfcheck.mjs": "2026-12-23T20:47:19.801Z",
+  "tools/ship/headToHead175-selfcheck.mjs": "2026-12-23T20:47:21.137Z",
+  "tools/ship/headToHead174-selfcheck.mjs": "2026-12-23T20:47:24.429Z",
+  "tools/ship/headToHead176-selfcheck.mjs": "2026-12-23T20:47:38.541Z",
+  "tools/ship/headToHead178-selfcheck.mjs": "2026-12-23T20:47:51.457Z",
+  "tools/ship/headToHead177-selfcheck.mjs": "2026-12-23T20:47:59.677Z",
+  "tools/ship/flyDayCpuDay-selfcheck.mjs": "2026-12-23T20:48:07.537Z",
+  "tools/ship/headToHead179-selfcheck.mjs": "2026-12-23T20:48:30.537Z",
+  "tools/ship/flyDayEscape-selfcheck.mjs": "2026-12-23T20:48:52.605Z",
+  "tools/ship/headToHead180-selfcheck.mjs": "2026-12-23T20:48:52.689Z",
+  "tools/ship/headToHead181-selfcheck.mjs": "2026-12-23T20:49:04.617Z",
+  "tools/ship/headToHead183-selfcheck.mjs": "2026-12-23T20:49:41.261Z",
+  "tools/ship/headToHead184-selfcheck.mjs": "2026-12-23T20:50:04.409Z",
+  "tools/ship/headToHead185-selfcheck.mjs": "2026-12-23T20:50:28.413Z",
+  "tools/ship/headToHead186-selfcheck.mjs": "2026-12-23T20:51:19.961Z",
+  "tools/ship/headToHead182-selfcheck.mjs": "2026-12-23T20:52:07.005Z",
+  "tools/ship/headToHead187-selfcheck.mjs": "2026-12-23T20:52:22.949Z",
+  "tools/ship/headToHead189-selfcheck.mjs": "2026-12-23T20:52:28.741Z",
+  "tools/ship/headToHead188-selfcheck.mjs": "2026-12-23T20:52:30.905Z",
+  "tools/ship/headToHead191-selfcheck.mjs": "2026-12-23T20:53:04.933Z",
+  "tools/ship/pinballX-selfcheck.mjs": "2026-12-23T20:53:51.289Z",
+  "tools/ship/headToHead190-selfcheck.mjs": "2026-12-23T20:54:17.481Z",
+  "tools/ship/vpxLoopAA-selfcheck.mjs": "2026-12-23T20:54:24.017Z",
+  "tools/ship/vpxLoopBB-selfcheck.mjs": "2026-12-23T20:54:28.209Z",
+  "tools/ship/vpxLoopBBRun-selfcheck.mjs": "2026-12-23T20:57:30.717Z",
+  "tools/ship/vpxLoopT-selfcheck.mjs": "2026-12-23T20:57:31.041Z",
+  "tools/ship/vpxLoopAARun-selfcheck.mjs": "2026-12-23T20:57:36.301Z",
+  "tools/ship/vpxLoopU-selfcheck.mjs": "2026-12-23T20:57:53.769Z",
+  "tools/ship/vpxLoopTRun-selfcheck.mjs": "2026-12-23T21:00:11.413Z",
+  "tools/ship/vpxLoopV-selfcheck.mjs": "2026-12-23T21:00:24.581Z",
+  "tools/ship/flyDayRun-selfcheck.mjs": "2026-12-23T21:01:35.769Z",
+  "tools/ship/vpxLoopURun-selfcheck.mjs": "2026-12-23T21:01:38.953Z",
+  "tools/ship/vpxLoopW-selfcheck.mjs": "2026-12-23T21:01:58.081Z",
+  "tools/ship/vpxLoopVRun-selfcheck.mjs": "2026-12-23T21:02:58.621Z",
+  "tools/ship/vpxLoopY-selfcheck.mjs": "2026-12-23T21:03:34.165Z",
+  "tools/ship/vpxLoopYRun-selfcheck.mjs": "2026-12-23T21:03:48.597Z",
+  "tools/ship/vpxLoopZ-selfcheck.mjs": "2026-12-23T21:03:49.169Z",
+  "tools/ship/vpxLoopWRun-selfcheck.mjs": "2026-12-23T21:04:08.465Z",
+  "tools/ship/vpxLoopZRun-selfcheck.mjs": "2026-12-23T21:05:57.845Z",
+  "tools/ship/avatarBodies-selfcheck.mjs": "2026-12-23T21:52:58.670Z",
+  "tools/ship/avatarVoice-selfcheck.mjs": "2026-12-23T22:29:11.614Z",
+  "tools/ship/avatarDuet-selfcheck.mjs": "2026-12-23T22:29:21.280Z",
+  "tools/ship/humanoidRig-selfcheck.mjs": "2026-12-23T22:29:39.249Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -35516,9 +36004,9 @@
    3208
   ],
   "tools/ship/headToHead119-selfcheck.mjs": [
-   1067,
    1182,
-   1080
+   1080,
+   1904
   ],
   "tools/ship/headToHead120-selfcheck.mjs": [
    3431,
@@ -35842,9 +36330,9 @@
    45019
   ],
   "tools/ship/headToHead134-selfcheck.mjs": [
-   889,
    851,
-   792
+   792,
+   1461
   ],
   "tools/ship/headToHead135-selfcheck.mjs": [
    20024,
@@ -36166,6 +36654,245 @@
   ],
   "tools/ship/spriteStackPRun-selfcheck.mjs": [
    72011
+  ],
+  "tools/ship/winPathNative-selfcheck.mjs": [
+   353
+  ],
+  "tools/ship/flyAvatar-selfcheck.mjs": [
+   4770
+  ],
+  "tools/ship/flyAvatarRun-selfcheck.mjs": [
+   24593
+  ],
+  "tools/ship/flyAvatarR-selfcheck.mjs": [
+   16829
+  ],
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": [
+   26006
+  ],
+  "tools/ship/spriteStackTRun-selfcheck.mjs": [
+   78040
+  ],
+  "tools/ship/fingerLayer-selfcheck.mjs": [
+   23231
+  ],
+  "tools/ship/handPose-selfcheck.mjs": [
+   14326,
+   19120,
+   24851
+  ],
+  "tools/ship/fingerspell-selfcheck.mjs": [
+   12102,
+   13240
+  ],
+  "tools/ship/letterReader-selfcheck.mjs": [
+   16846
+  ],
+  "tools/ship/handGrab-selfcheck.mjs": [
+   13078
+  ],
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": [
+   6667,
+   37991
+  ],
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": [
+   76831,
+   69894
+  ],
+  "tools/ship/visiAvatar-selfcheck.mjs": [
+   3636
+  ],
+  "tools/ship/aiFeeling-selfcheck.mjs": [
+   2720
+  ],
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": [
+   22729
+  ],
+  "brain/lplc2FlashOnset-selfcheck.mjs": [
+   1420
+  ],
+  "gfx/float64Wgsl-selfcheck.mjs": [
+   4404
+  ],
+  "brain/lplc2Onset-selfcheck.mjs": [
+   8368
+  ],
+  "tools/ship/flyDay-selfcheck.mjs": [
+   4172
+  ],
+  "tools/ship/flyDayBinocular-selfcheck.mjs": [
+   26257
+  ],
+  "tools/ship/flyDayChase-selfcheck.mjs": [
+   12854
+  ],
+  "tools/ship/flyDayDirection-selfcheck.mjs": [
+   11551
+  ],
+  "tools/ship/flyDayCompass-selfcheck.mjs": [
+   29526
+  ],
+  "tools/ship/flyDayStealth-selfcheck.mjs": [
+   4126
+  ],
+  "tools/ship/flyDayForage-selfcheck.mjs": [
+   22305
+  ],
+  "tools/ship/flyEar-selfcheck.mjs": [
+   7873
+  ],
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": [
+   6492
+  ],
+  "tools/ship/flyDayWhole-selfcheck.mjs": [
+   30075
+  ],
+  "tools/ship/flyDayCpu-selfcheck.mjs": [
+   25491
+  ],
+  "tools/ship/flyGfScale-selfcheck.mjs": [
+   2796
+  ],
+  "tools/ship/flyGainHardLives-selfcheck.mjs": [
+   48827
+  ],
+  "tools/ship/flyPlume-selfcheck.mjs": [
+   1808
+  ],
+  "tools/ship/flyJoOut-selfcheck.mjs": [
+   7903
+  ],
+  "tools/ship/headToHead172-selfcheck.mjs": [
+   109
+  ],
+  "tools/ship/headToHead173-selfcheck.mjs": [
+   1193
+  ],
+  "tools/ship/headToHead175-selfcheck.mjs": [
+   122
+  ],
+  "tools/ship/headToHead174-selfcheck.mjs": [
+   4628
+  ],
+  "tools/ship/headToHead176-selfcheck.mjs": [
+   17427
+  ],
+  "tools/ship/headToHead178-selfcheck.mjs": [
+   12915
+  ],
+  "tools/ship/headToHead177-selfcheck.mjs": [
+   35249
+  ],
+  "tools/ship/flyDayCpuDay-selfcheck.mjs": [
+   58208
+  ],
+  "tools/ship/headToHead179-selfcheck.mjs": [
+   39136
+  ],
+  "tools/ship/flyDayEscape-selfcheck.mjs": [
+   45028
+  ],
+  "tools/ship/headToHead180-selfcheck.mjs": [
+   53001
+  ],
+  "tools/ship/headToHead181-selfcheck.mjs": [
+   33979
+  ],
+  "tools/ship/headToHead183-selfcheck.mjs": [
+   36637
+  ],
+  "tools/ship/headToHead184-selfcheck.mjs": [
+   23131
+  ],
+  "tools/ship/headToHead185-selfcheck.mjs": [
+   24014
+  ],
+  "tools/ship/headToHead186-selfcheck.mjs": [
+   51527
+  ],
+  "tools/ship/headToHead182-selfcheck.mjs": [
+   194332
+  ],
+  "tools/ship/headToHead187-selfcheck.mjs": [
+   62983
+  ],
+  "tools/ship/headToHead189-selfcheck.mjs": [
+   5756
+  ],
+  "tools/ship/headToHead188-selfcheck.mjs": [
+   23873
+  ],
+  "tools/ship/headToHead191-selfcheck.mjs": [
+   34067
+  ],
+  "tools/ship/pinballX-selfcheck.mjs": [
+   10038
+  ],
+  "tools/ship/headToHead190-selfcheck.mjs": [
+   108754
+  ],
+  "tools/ship/vpxLoopAA-selfcheck.mjs": [
+   704
+  ],
+  "tools/ship/vpxLoopBB-selfcheck.mjs": [
+   1544
+  ],
+  "tools/ship/vpxLoopBBRun-selfcheck.mjs": [
+   182531
+  ],
+  "tools/ship/vpxLoopT-selfcheck.mjs": [
+   292
+  ],
+  "tools/ship/vpxLoopAARun-selfcheck.mjs": [
+   192277
+  ],
+  "tools/ship/vpxLoopU-selfcheck.mjs": [
+   17457
+  ],
+  "tools/ship/vpxLoopTRun-selfcheck.mjs": [
+   160342
+  ],
+  "tools/ship/vpxLoopV-selfcheck.mjs": [
+   13168
+  ],
+  "tools/ship/flyDayRun-selfcheck.mjs": [
+   763139
+  ],
+  "tools/ship/vpxLoopURun-selfcheck.mjs": [
+   225171
+  ],
+  "tools/ship/vpxLoopW-selfcheck.mjs": [
+   19134
+  ],
+  "tools/ship/vpxLoopVRun-selfcheck.mjs": [
+   154033
+  ],
+  "tools/ship/vpxLoopY-selfcheck.mjs": [
+   35535
+  ],
+  "tools/ship/vpxLoopYRun-selfcheck.mjs": [
+   14451
+  ],
+  "tools/ship/vpxLoopZ-selfcheck.mjs": [
+   540
+  ],
+  "tools/ship/vpxLoopWRun-selfcheck.mjs": [
+   130374
+  ],
+  "tools/ship/vpxLoopZRun-selfcheck.mjs": [
+   128684
+  ],
+  "tools/ship/avatarBodies-selfcheck.mjs": [
+   6770
+  ],
+  "tools/ship/avatarVoice-selfcheck.mjs": [
+   6602
+  ],
+  "tools/ship/avatarDuet-selfcheck.mjs": [
+   9488
+  ],
+  "tools/ship/humanoidRig-selfcheck.mjs": [
+   17799
   ]
  },
  "contended": {
@@ -39142,7 +39869,85 @@
   "tools/ship/spriteStackM-selfcheck.mjs": false,
   "tools/ship/spriteStackMRun-selfcheck.mjs": false,
   "tools/ship/spriteStackP-selfcheck.mjs": false,
-  "tools/ship/spriteStackPRun-selfcheck.mjs": false
+  "tools/ship/spriteStackPRun-selfcheck.mjs": false,
+  "tools/ship/winPathNative-selfcheck.mjs": false,
+  "tools/ship/flyAvatar-selfcheck.mjs": false,
+  "tools/ship/flyAvatarRun-selfcheck.mjs": false,
+  "tools/ship/flyAvatarR-selfcheck.mjs": false,
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": false,
+  "tools/ship/spriteStackTRun-selfcheck.mjs": false,
+  "tools/ship/fingerLayer-selfcheck.mjs": false,
+  "tools/ship/handPose-selfcheck.mjs": false,
+  "tools/ship/fingerspell-selfcheck.mjs": false,
+  "tools/ship/letterReader-selfcheck.mjs": false,
+  "tools/ship/handGrab-selfcheck.mjs": false,
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": false,
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": false,
+  "tools/ship/visiAvatar-selfcheck.mjs": false,
+  "tools/ship/aiFeeling-selfcheck.mjs": false,
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": false,
+  "brain/lplc2FlashOnset-selfcheck.mjs": false,
+  "gfx/float64Wgsl-selfcheck.mjs": false,
+  "brain/lplc2Onset-selfcheck.mjs": false,
+  "tools/ship/flyDay-selfcheck.mjs": false,
+  "tools/ship/flyDayBinocular-selfcheck.mjs": false,
+  "tools/ship/flyDayChase-selfcheck.mjs": false,
+  "tools/ship/flyDayDirection-selfcheck.mjs": false,
+  "tools/ship/flyDayCompass-selfcheck.mjs": false,
+  "tools/ship/flyDayStealth-selfcheck.mjs": false,
+  "tools/ship/flyDayForage-selfcheck.mjs": false,
+  "tools/ship/flyEar-selfcheck.mjs": false,
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": false,
+  "tools/ship/flyDayWhole-selfcheck.mjs": false,
+  "tools/ship/flyDayCpu-selfcheck.mjs": false,
+  "tools/ship/flyGfScale-selfcheck.mjs": false,
+  "tools/ship/flyGainHardLives-selfcheck.mjs": false,
+  "tools/ship/flyPlume-selfcheck.mjs": false,
+  "tools/ship/flyJoOut-selfcheck.mjs": false,
+  "tools/ship/headToHead172-selfcheck.mjs": false,
+  "tools/ship/headToHead173-selfcheck.mjs": false,
+  "tools/ship/headToHead175-selfcheck.mjs": false,
+  "tools/ship/headToHead174-selfcheck.mjs": false,
+  "tools/ship/headToHead176-selfcheck.mjs": false,
+  "tools/ship/headToHead178-selfcheck.mjs": false,
+  "tools/ship/headToHead177-selfcheck.mjs": false,
+  "tools/ship/flyDayCpuDay-selfcheck.mjs": false,
+  "tools/ship/headToHead179-selfcheck.mjs": false,
+  "tools/ship/flyDayEscape-selfcheck.mjs": false,
+  "tools/ship/headToHead180-selfcheck.mjs": false,
+  "tools/ship/headToHead181-selfcheck.mjs": false,
+  "tools/ship/headToHead183-selfcheck.mjs": false,
+  "tools/ship/headToHead184-selfcheck.mjs": false,
+  "tools/ship/headToHead185-selfcheck.mjs": false,
+  "tools/ship/headToHead186-selfcheck.mjs": false,
+  "tools/ship/headToHead182-selfcheck.mjs": false,
+  "tools/ship/headToHead187-selfcheck.mjs": false,
+  "tools/ship/headToHead189-selfcheck.mjs": false,
+  "tools/ship/headToHead188-selfcheck.mjs": false,
+  "tools/ship/headToHead191-selfcheck.mjs": false,
+  "tools/ship/pinballX-selfcheck.mjs": false,
+  "tools/ship/headToHead190-selfcheck.mjs": false,
+  "tools/ship/vpxLoopAA-selfcheck.mjs": false,
+  "tools/ship/vpxLoopBB-selfcheck.mjs": false,
+  "tools/ship/vpxLoopBBRun-selfcheck.mjs": false,
+  "tools/ship/vpxLoopT-selfcheck.mjs": false,
+  "tools/ship/vpxLoopAARun-selfcheck.mjs": false,
+  "tools/ship/vpxLoopU-selfcheck.mjs": false,
+  "tools/ship/vpxLoopTRun-selfcheck.mjs": false,
+  "tools/ship/vpxLoopV-selfcheck.mjs": false,
+  "tools/ship/flyDayRun-selfcheck.mjs": false,
+  "tools/ship/vpxLoopURun-selfcheck.mjs": false,
+  "tools/ship/vpxLoopW-selfcheck.mjs": false,
+  "tools/ship/vpxLoopVRun-selfcheck.mjs": false,
+  "tools/ship/vpxLoopY-selfcheck.mjs": false,
+  "tools/ship/vpxLoopYRun-selfcheck.mjs": false,
+  "tools/ship/vpxLoopZ-selfcheck.mjs": false,
+  "tools/ship/vpxLoopWRun-selfcheck.mjs": false,
+  "tools/ship/vpxLoopZRun-selfcheck.mjs": false,
+  "tools/ship/avatarBodies-selfcheck.mjs": false,
+  "tools/ship/avatarVoice-selfcheck.mjs": false,
+  "tools/ship/avatarDuet-selfcheck.mjs": false,
+  "tools/ship/humanoidRig-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -42222,7 +43027,85 @@
   "tools/ship/spriteStackM-selfcheck.mjs": "alone",
   "tools/ship/spriteStackMRun-selfcheck.mjs": "alone",
   "tools/ship/spriteStackP-selfcheck.mjs": "alone",
-  "tools/ship/spriteStackPRun-selfcheck.mjs": "alone"
+  "tools/ship/spriteStackPRun-selfcheck.mjs": "alone",
+  "tools/ship/winPathNative-selfcheck.mjs": "alone",
+  "tools/ship/flyAvatar-selfcheck.mjs": "alone",
+  "tools/ship/flyAvatarRun-selfcheck.mjs": "alone",
+  "tools/ship/flyAvatarR-selfcheck.mjs": "alone",
+  "tools/ship/flyAvatarRRun-selfcheck.mjs": "alone",
+  "tools/ship/spriteStackTRun-selfcheck.mjs": "alone",
+  "tools/ship/fingerLayer-selfcheck.mjs": "alone",
+  "tools/ship/handPose-selfcheck.mjs": "alone",
+  "tools/ship/fingerspell-selfcheck.mjs": "alone",
+  "tools/ship/letterReader-selfcheck.mjs": "alone",
+  "tools/ship/handGrab-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeLateJump-selfcheck.mjs": "alone",
+  "tools/ship/flyGainEvenCut-selfcheck.mjs": "alone",
+  "tools/ship/visiAvatar-selfcheck.mjs": "alone",
+  "tools/ship/aiFeeling-selfcheck.mjs": "alone",
+  "tools/ship/flyAvatarPaintProbe-selfcheck.mjs": "alone",
+  "brain/lplc2FlashOnset-selfcheck.mjs": "alone",
+  "gfx/float64Wgsl-selfcheck.mjs": "alone",
+  "brain/lplc2Onset-selfcheck.mjs": "alone",
+  "tools/ship/flyDay-selfcheck.mjs": "alone",
+  "tools/ship/flyDayBinocular-selfcheck.mjs": "alone",
+  "tools/ship/flyDayChase-selfcheck.mjs": "alone",
+  "tools/ship/flyDayDirection-selfcheck.mjs": "alone",
+  "tools/ship/flyDayCompass-selfcheck.mjs": "alone",
+  "tools/ship/flyDayStealth-selfcheck.mjs": "alone",
+  "tools/ship/flyDayForage-selfcheck.mjs": "alone",
+  "tools/ship/flyEar-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeAgain-selfcheck.mjs": "alone",
+  "tools/ship/flyDayWhole-selfcheck.mjs": "alone",
+  "tools/ship/flyDayCpu-selfcheck.mjs": "alone",
+  "tools/ship/flyGfScale-selfcheck.mjs": "alone",
+  "tools/ship/flyGainHardLives-selfcheck.mjs": "alone",
+  "tools/ship/flyPlume-selfcheck.mjs": "alone",
+  "tools/ship/flyJoOut-selfcheck.mjs": "alone",
+  "tools/ship/headToHead172-selfcheck.mjs": "alone",
+  "tools/ship/headToHead173-selfcheck.mjs": "alone",
+  "tools/ship/headToHead175-selfcheck.mjs": "alone",
+  "tools/ship/headToHead174-selfcheck.mjs": "alone",
+  "tools/ship/headToHead176-selfcheck.mjs": "alone",
+  "tools/ship/headToHead178-selfcheck.mjs": "alone",
+  "tools/ship/headToHead177-selfcheck.mjs": "alone",
+  "tools/ship/flyDayCpuDay-selfcheck.mjs": "alone",
+  "tools/ship/headToHead179-selfcheck.mjs": "alone",
+  "tools/ship/flyDayEscape-selfcheck.mjs": "alone",
+  "tools/ship/headToHead180-selfcheck.mjs": "alone",
+  "tools/ship/headToHead181-selfcheck.mjs": "alone",
+  "tools/ship/headToHead183-selfcheck.mjs": "alone",
+  "tools/ship/headToHead184-selfcheck.mjs": "alone",
+  "tools/ship/headToHead185-selfcheck.mjs": "alone",
+  "tools/ship/headToHead186-selfcheck.mjs": "alone",
+  "tools/ship/headToHead182-selfcheck.mjs": "alone",
+  "tools/ship/headToHead187-selfcheck.mjs": "alone",
+  "tools/ship/headToHead189-selfcheck.mjs": "alone",
+  "tools/ship/headToHead188-selfcheck.mjs": "alone",
+  "tools/ship/headToHead191-selfcheck.mjs": "alone",
+  "tools/ship/pinballX-selfcheck.mjs": "alone",
+  "tools/ship/headToHead190-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopAA-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopBB-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopBBRun-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopT-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopAARun-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopU-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopTRun-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopV-selfcheck.mjs": "alone",
+  "tools/ship/flyDayRun-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopURun-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopW-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopVRun-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopY-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopYRun-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopZ-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopWRun-selfcheck.mjs": "alone",
+  "tools/ship/vpxLoopZRun-selfcheck.mjs": "alone",
+  "tools/ship/avatarBodies-selfcheck.mjs": "alone",
+  "tools/ship/avatarVoice-selfcheck.mjs": "alone",
+  "tools/ship/avatarDuet-selfcheck.mjs": "alone",
+  "tools/ship/humanoidRig-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

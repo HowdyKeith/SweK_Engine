@@ -107,7 +107,7 @@ import { surfaceCells, levelness, volumeHeight, occupancy } from "../../fluid/fr
 import { Flip2D } from "../../fluid/flip2d.mjs";
 
 import { pathToFileURL } from "node:url";
-export const FREESURFACE_MODES = ["vessels", "depth", "mincell"];
+const FREESURFACE_MODES = ["vessels", "depth", "mincell"];
 
 export const FREESURFACE_OBSERVABLES = [
     "gapInitial", "gapInitialExact", "sdInitial",

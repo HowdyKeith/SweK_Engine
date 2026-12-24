@@ -33,6 +33,7 @@ import { triNormal, baryAt } from "../../mesh/meshBVH.mjs";
 // three times over. This is the round that gives them one.
 import { sampleHalfVector, bounceWeight, bsdfEval, sampleDirPdf, misWeight, D, G2 } from "./microfacet.mjs";
 import { fresnel } from "./fresnel.mjs";
+import { metalColour, scatterColour } from "./conductorFresnel.mjs";   // 2026-12-23: a metal's own colour, by angle
 import { albedoAt, msLobe } from "./energyCompensation.mjs";
 // v4282 -- THE DIFFUSE LOBE THAT SHIPPED AT v4275 AND HAD NO CALLER UNTIL NOW. See the block above the
 // Lambertian bounce for why `sigma` is opt-in and why absent means bit-identical rather than merely similar.
@@ -58,6 +59,17 @@ const col = (x) => (typeof x === "number" ? [x, x, x] : x);
 const cmul = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
 const cscale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
 const cadd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+
+// 2026-12-23 -- A METAL'S COLOUR (brain/METAL_FRESNEL_WIP.md). `metal` or `tint82` on a rough entry is a reflectance that
+// changes with the angle at the micro-normal; `F0` alone is one number at every angle, as it always was. The average the
+// compensation lobe needs is a quadrature, so the answer is kept per entry and made again when a field of it is replaced.
+const _colours = new WeakMap();
+function colourOf(s) {
+    if (s.metal === undefined && s.tint82 === undefined && !s.F0) return null;
+    let c = _colours.get(s);
+    if (!c || c.metal !== s.metal || c.F0 !== s.F0 || c.tint82 !== s.tint82 || c.ior !== s.ior) _colours.set(s, c = { metal: s.metal, F0: s.F0, tint82: s.tint82, ior: s.ior, value: metalColour(s) });
+    return c.value;
+}
 
 /**
  * Nearest hit among the scene's entries, or null. Uses v3469's intersection -- the one with the `t > 0` test --
@@ -253,6 +265,11 @@ export function trace(orig, dir, scene, rand, { maxDepth = 8, rrQ = null, sky = 
             const cosO = dot(wo, hit.N);
             if (cosO <= 0) return out(radiance);
             const a = hit.sphere.roughness, T = hit.sphere.msTable || null;
+            // The metal's colour, read in ALL THREE places light leaves this surface: the bounce, the sampled light and the
+            // compensation lobe. Until 2026-12-23 only the bounce read it, and gold showed a lamp as a white mirror does.
+            const metal = colourOf(hit.sphere);
+            const grey = (c) => (plantMeanAlbedo ? col((c[0] + c[1] + c[2]) / 3) : c);
+            const msTint = metal && T ? grey(metal.average.map((Fa) => scatterColour(Fa, T.Eavg))) : null;
             // *** v3499 -- THE REFUSAL v3495 PUT HERE IS CLOSED. It said next-event estimation evaluated the
             // SINGLE-SCATTERING lobe only, so a compensation table with "nee" or "mis" would collect the
             // specular light directly and leave the compensation lobe's share to a down-weighted route. BOTH
@@ -296,7 +313,11 @@ export function trace(orig, dir, scene, rand, { maxDepth = 8, rrQ = null, sky = 
                 const pB = plantOneLobePdf ? sampleDirPdf(cosH, dotOH, a)
                                            : (1 - p) * sampleDirPdf(cosH, dotOH, a) + p * (cosI / Math.PI);
                 const w = direct === "mis" ? misWeight(pL, pB) : 1;
-                radiance = cadd(radiance, cscale(cmul(throughput, col(L.emit)), (fSpec + fMs) * cosI * w / pL));
+                if (!metal) radiance = cadd(radiance, cscale(cmul(throughput, col(L.emit)), (fSpec + fMs) * cosI * w / pL));
+                else {
+                    const f = cscale(grey(metal.at(dotOH)), fSpec);
+                    radiance = cadd(radiance, cscale(cmul(cmul(throughput, col(L.emit)), fMs ? cadd(f, cscale(msTint, fMs)) : f), cosI * w / pL));
+                }
             }
             // TWO LOBES, CHOSEN BY A COIN WHOSE BIAS IS THE SHORTFALL ITSELF: p = 1 - E(cos_o) is exactly the
             // energy the single-scattering lobe fails to return (v3492), so the compensation is sampled exactly
@@ -307,7 +328,7 @@ export function trace(orig, dir, scene, rand, { maxDepth = 8, rrQ = null, sky = 
                 d = toWorld(cosineSampleHemisphere(a1, a2), hit.N, Nt, Nb);
                 const cosI = Math.max(0, dot(d, hit.N));
                 // f_ms cos / (cos/pi) = f_ms pi, then divided by the branch probability.
-                throughput = cscale(throughput, msLobe(T, cosO, cosI) * Math.PI / p);
+                throughput = cscale(metal ? cmul(throughput, msTint) : throughput, msLobe(T, cosO, cosI) * Math.PI / p);
                 // v3499 -- the compensation lobe now HAS a direct term, so a bounce from it must be weighted
                 // like any other, and with THE SAME MIXTURE PDF the NEE side used.
                 // *** MY FIRST VERSION WROTE `(1 - p) * 0` HERE -- the specular lobe's share of the mixture,
@@ -342,8 +363,8 @@ export function trace(orig, dir, scene, rand, { maxDepth = 8, rrQ = null, sky = 
                 // *** ONE PLANT REACHES BOTH PATHS AND IT HAS TO, because the per-channel quantity is
                 // `albedo` on the Lambertian path and `F0` HERE: a plant that averaged only one of them would
                 // be caught by a fixture nobody had to think about choosing. Same defect, two homes. ***
-                let tint = hit.sphere.F0 ? col(hit.sphere.F0) : [1, 1, 1];
-                if (plantMeanAlbedo) tint = col((tint[0] + tint[1] + tint[2]) / 3);
+                // 2026-12-23: with `metal` or `tint82` it is read at the micro-normal's angle, like F above.
+                const tint = grey(metal ? metal.at(dotOH) : [1, 1, 1]);
                 throughput = cscale(cmul(throughput, tint), w / (1 - p));
                 // RECORDED FOR THE NEXT HIT: the pdf of the direction just chosen, and where it was chosen from.
                 // *** SET FOR **EVERY** MICROFACET BOUNCE INCLUDING "bsdf", AND MY FIRST VERSION SET IT ONLY

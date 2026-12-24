@@ -100,3 +100,10 @@ tally reads on those lives that makes it, this round does not say. Nothing here 
 **Next** (backlog `fly-gain-homed-cost`): on the lives the fly homes well on, what does the correction change in the
 tally -- does the corrected tally's end error grow there while the own tally's is small, and is the cost on the lives
 where the compass's correction is largest? A registered round on fresh lives, the tally's own readings recorded.
+
+**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).** The halves here are cut on OWN, and T1 and
+T2 are both differences from OWN: a life high in OWN partly by chance loses by chance when flown another way. The registered split
+of the flies does not remove it, since both halves of the flies meet the same gusts. Cut on the mean of the two homes, the flies
+split as here, the HIGH half **gains** +0.0120 (G3) and +0.0115 (G4) where T1 read -0.0733 and -0.0851. **THE CORRECTION COSTS THE
+LIVES IT FINDS HOMED is therefore not something this round can bear.** The mean gain over all lives stands. The words above stay
+as they were read.

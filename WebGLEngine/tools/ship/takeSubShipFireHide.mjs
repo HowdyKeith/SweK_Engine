@@ -42,7 +42,7 @@ export const READING = path.join(HERE, "takeSubShipFireHide.reading.json");
 const pairs = (first, n) => Object.freeze(Array.from({ length: n }, (_, i) => first + i));
 export const SEEDS = pairs(2181001, 64);
 export const attackerTheta = () => JSON.parse(fs.readFileSync(path.join(HERE, "..", "..", "brain", "subShipAttacker.json"), "utf8")).theta;
-export const SUBS = Object.freeze({ fireHide: (A) => makeFireHide(A), wary: () => makeWary(TA.makeTactician()) });
+const SUBS = Object.freeze({ fireHide: (A) => makeFireHide(A), wary: () => makeWary(TA.makeTactician()) });
 /** One game: `sub` against you (stood in for by `standIn`), with your mate ahead (`mate` true) or alone. Returns the duel's result. */
 export function gameOf(seed, standIn, sub, A, mate = true) {
     const sc = mate ? scenarioOf(seed, "ahead") : D.scenario(seed, { cls: "corvette", helm: "hedgehog" });

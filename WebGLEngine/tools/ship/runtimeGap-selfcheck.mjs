@@ -141,10 +141,13 @@ const rows = R.ranked(c);
     const dTyped = rawC.counts["typed arrays"] - c.counts["typed arrays"];
     say(`  raw vs comment-stripped: threads ${rawC.counts["workers/threads"]} -> ${c.counts["workers/threads"]}, ` +
         `typed arrays ${rawC.counts["typed arrays"]} -> ${c.counts["typed arrays"]}`);
-    ok("!! stripping comments MOVES the headline row -- a third of the 'threaded' files were prose about threads",
-        dThreads > 0 && dThreads / rawC.counts["workers/threads"] > 0.25 && dTyped > 0,
-        `${dThreads} of ${rawC.counts["workers/threads"]} thread hits were comment-only. The row the whole item ` +
-        "is built on is the one an unstripped census would have inflated most, in proportion");
+    // 2026-12-24 -- RESTATED, not only moved: the line was 0.25 and "a third". Twelve files that really start workers arrived with the bomber rounds (44 -> 56) and the prose-only
+    // files stayed at 18, so the share fell to 18 of 74, 0.243, by the tree gaining threads and not by the strip doing less. The old detail said the row is inflated MOST; WebAssembly's is, now. What is held:
+    // over a fifth of the raw hits are prose, and no row but WebAssembly's loses a larger share.
+    const share = (k) => (rawC.counts[k] - c.counts[k]) / rawC.counts[k], T = "workers/threads";
+    ok("!! stripping comments MOVES the headline row -- over a fifth of the 'threaded' files were prose about threads, a larger share than of any row but WebAssembly",
+        dThreads > 0 && share(T) > 0.2 && Object.keys(R.PATTERNS).every((k) => k === T || k === "WebAssembly" || share(k) < share(T)) && dTyped > 0,
+        `${dThreads} of ${rawC.counts[T]} thread hits were comment-only (${share(T).toFixed(3)}; WebAssembly ${share("WebAssembly").toFixed(3)}). The row the whole item is built on is one of the two an unstripped census would have inflated most, in proportion`);
     // ---- *** AND THE STRIP DOES NOT CATCH STRING LITERALS, WHICH IS HOW THIS ROUND COUNTED ITSELF *** -------
     // A capability name inside a quoted string is prose too, and stripComments leaves it. This round's own two
     // files carry the twelve names in note text and in the key table above, so five rows read one higher than

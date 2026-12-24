@@ -97,4 +97,4 @@ export function lzCurve({ Ds = [0.4, 0.6, 0.8, 1.0, 1.2], v = 4, coupling = coup
         return { D, v, measured: r.pDiabatic, exact: lzExact(D, v), norm: r.norm }; });
 }
 
-export { couplingCorrect, couplingWRONG };
+export { couplingWRONG };

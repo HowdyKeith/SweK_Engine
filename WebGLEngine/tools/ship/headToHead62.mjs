@@ -10,10 +10,14 @@ import * as X27 from "./headToHead27.mjs";
 import * as X32 from "./headToHead32.mjs";
 import * as X51 from "./headToHead51.mjs";
 
-export const IDS = Object.freeze({ from: 900000, to: 900199 }), SECONDS = X27.SECONDS, WEIGHT_COUNT = X27.WEIGHT_COUNT, LAW_C02 = X27.LAW_C02, PRICE = 0.02;
+export const IDS = Object.freeze({ from: 900000, to: 900199 }), SECONDS = X27.SECONDS;
+const WEIGHT_COUNT = X27.WEIGHT_COUNT;
+export const LAW_C02 = X27.LAW_C02, PRICE = 0.02;
 export const OLD_IDS = X51.OLD_IDS, ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q02", ...OLD_IDS]);
 export const STORED_PICK = "s02_26011";
-export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm, flyPen = X32.flyPen, netsOf = X51.netsOf;
+export const fingerprint = X27.fingerprint;
+const WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm;
+export const flyPen = X32.flyPen, netsOf = X51.netsOf;
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
 const wOk = (w) => (Array.isArray(w) || ArrayBuffer.isView(w)) && w.length === WEIGHT_COUNT && Array.from(w).every(Number.isFinite);
 /** The arms as { id: arm }: `h27` = { laws: [q02] }; `old` = netsOf's eight networks. */
@@ -33,8 +37,10 @@ export function fly(h27, old, { range = IDS, seconds = SECONDS, arms = ARM_IDS, 
     return { dark, lit };
 }
 export const fixtureOf = X27.fixtureOf;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
-export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
+const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
+export const penGainAt = X27.penGainAt, penPair = X27.penPair;
+const lostBoth = X27.lostBoth;
+export const penRunsAt = X27.penRunsAt;
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 const pen = (au, a, b) => penPair(au, a, b, PRICE);
 /** An arm's mean penalised priced score at 0.02 over the far ids. */

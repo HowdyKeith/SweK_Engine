@@ -48,7 +48,7 @@
 // THAT is a real Kelvin slider. It is real BECAUSE the scenario is stated, not because a viscosity was guessed.
 // Every SCENARIO below names its length scale, time scale, viscosity, and what the blob is being MODELLED as.
 export const K_BOLTZMANN = 1.380649e-23;   // J/K, exact (SI 2019)
-export const ETA_WATER_20C = 1.0016e-3;    // Pa*s
+const ETA_WATER_20C = 1.0016e-3;    // Pa*s
 
 // ---- pure Stokes-Einstein, both directions, strict SI --------------------------------------------------------------
 /** D (m^2/s) from temperature. */
@@ -64,7 +64,7 @@ export function stokesEinsteinT(D_si, eta, r_metres, dragK = STICK_DRAG) {
 // 6*pi*eta*r under a STICK (no-slip) boundary condition and 4*pi*eta*r under a SLIP one. Both are real physics;
 // STICK is right for a particle in water and is what every number in this file was calibrated against. A
 // scenario may override it with `dragK`, which is where the planted error lives -- see blobKelvinBind. ***
-export const STICK_DRAG = 6;
+const STICK_DRAG = 6;
 export const SLIP_DRAG = 4;
 
 /**

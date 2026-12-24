@@ -14,6 +14,7 @@ import { loadWeights } from "../../physics/learned/nedoNet.mjs";
 import { makeNedoGpuWide } from "../../physics/learned/nedoWgslWide.mjs";
 import { makeNedoResident } from "../../physics/learned/nedoResident.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const args = process.argv.slice(2);
@@ -54,11 +55,14 @@ async function read() {
     r.steps = await H.stepAgreement(bind, W);
     console.log(`[h125] steps: largest ${Math.max(...r.steps.flatMap((s) => s.maxDiff)).toExponential(2)} m`);
     r.timing = [];
+    const card = await startCard();
     for (const s of SIDES) for (const k of H.ITERS) {
         r.timing.push(await H.timingAt({ bind, network: (i, p, g) => gw.forward(i, p, g), W }, s, k, REPS));
         console.log(`[h125] timed ${s}x${s} at ${k}`);
     }
+    r.card = await card.end();
     write(r);
+    console.log(r.card.line);
     exitCleanly(0);
 }
 

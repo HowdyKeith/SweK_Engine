@@ -42,7 +42,7 @@ async function read() {
     const full = { ...reading, checks: H.checks(reading), verdict: H.verdictOf(reading), seconds: (Date.now() - t0) / 1000 };
     fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(full, null, 1) + "\n");
     for (const l of H.report(reading)) console.log(l);
-    console.log("[h138] wrote " + path.relative(ENG, OUT));
+    console.log("[h138] wrote " + path.relative(ENG, OUT).replace(/\\/g, "/"));
     exitCleanly(0);
 }
 if (args[0] === "read") await read();

@@ -11,7 +11,8 @@ import * as H155 from "./headToHead155.mjs";
 import * as H157 from "./headToHead157.mjs";
 import * as H163 from "./headToHead163.mjs";
 
-export const PARTS = Object.freeze(["A", "151", "154", "155", "157", "163"]), DEFAULT_TEST_SPIKES = 19378, CONNECTOME_STEPS = 1000;
+export const PARTS = Object.freeze(["A", "151", "154", "155", "157", "163"]);
+const DEFAULT_TEST_SPIKES = 19378, CONNECTOME_STEPS = 1000;
 export const ORIGINAL = Object.freeze({ 151: "DOES NOT HOLD", 154: "CARRIES MOST", 155: "DIRECT INPUTS", 157: "IN THE DRIVE",
                                         163: Object.freeze(["ONSET k = 1", "RUNAWAY ALONE", "RUNAWAY AT 75", "H158 RUNAWAY"]) });
 /** The Brian2-rule active-set step every Part B arm runs on. */
@@ -63,7 +64,7 @@ export function run163(graph, ann, { order, log = null } = {}) {
 const allOk = [{ ok: true }];
 const label = (v) => String(v).split(":")[0].trim();
 /** Grading: each round's own verdict rule (its validity checks replaced by H166's), and SAME / CHANGED against its recorded label. */
-export function gradeParts(p) {
+function gradeParts(p) {
     const out = {};
     if (p["151"]) { const v = H151.verdictOf(p["151"], allOk); out[151] = { verdict: v.verdict, same: label(v.verdict) === ORIGINAL[151], strongCut: v.strongCut, rows: v.rows.map((x) => ({ id: x.id, hz: x.hz, cut: x.cut })) }; }
     if (p["154"] && p["151"]) {

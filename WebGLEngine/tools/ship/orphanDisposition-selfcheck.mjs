@@ -11,7 +11,7 @@ import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { classify, ENG } from "./orphanTriage.mjs";
-import { RECORDED, undecided, gateConsumers, nonGateMentions, guaranteedQuestion,
+import { RECORDED, undecided, gateConsumers, nonGateMentions, guaranteedQuestion, reportLines,
          MEASURED_V3601 } from "./orphanDisposition.mjs";
 
 let pass = 0, fail = 0;
@@ -138,5 +138,9 @@ section("7. WHAT IS NOT CLAIMED");
        /GRAVEYARD'S RESOLVER IS RIGHT/.test(MEASURED_V3601.control));
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: orphanDisposition.mjs "const m of undecided(pile)) {" made "const m of undecided(pile).slice(1)) {".
+{ const pile = classify().split.unclassified, t = reportLines(), from = (k) => t.findIndex((l) => l.startsWith(k)), part = t.slice(from("2. ") + 1, from("3. ") - 1).map((l) => l.trim().split(/ {2,}|(?<=js)(?=\d)/)[0]);
+  ok("reportLines lists the pile as classify() finds it: its size, every undecided member once and no other, and every recorded decision still where it says", t.some((l) => l.includes(`THE PILE IS ${pile.length} `)) && part.length > 0 && part.join() === undecided(pile).join() && t.filter((l) => /\[still there\]$/.test(l)).length === RECORDED.length && !t.some((l) => /THE SENTENCE IS GONE|AN IMPORT EXISTS/.test(l)), `${pile.length} in the pile, ${part.length} undecided`); }
 console.log("\n" + (fail ? "FAILED " + fail + " of " + (pass + fail) : "ALL " + pass + " CHECKS PASS"));
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) process.exit(fail ? 1 : 0);

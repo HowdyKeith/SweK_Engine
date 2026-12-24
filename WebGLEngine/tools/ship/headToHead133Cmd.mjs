@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as H from "./headToHead133.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2), SMOKE = args.includes("--allow-software");
 const OUT = path.join(ENG, "brain/rig-results", SMOKE ? "head-to-head133-smoke.json" : "head-to-head133.json");
@@ -22,8 +23,9 @@ async function read() {
     const name = [info.vendor, info.architecture, info.description].filter(Boolean).join(" / ") || "unnamed";
     if (!H.adapterIsHardware(name) && !SMOKE) { write({ round: "H133", adapter: name, smoke: false }); exitCleanly(0); return; }
     const dev = await adapter.requestDevice({ requiredLimits: { maxStorageBuffersPerShaderStage: 8 } });
-    const t0 = Date.now(), reading = await H.readOn(dev, G, ENG);
-    write({ round: "H133", adapter: name, smoke: SMOKE, ...reading, checks: H.checks(reading, name), verdict: H.verdictOf(reading), seconds: (Date.now() - t0) / 1000 });
+    const card = await startCard(), t0 = Date.now(), reading = await H.readOn(dev, G, ENG), after = await card.end();
+    write({ round: "H133", adapter: name, smoke: SMOKE, ...reading, checks: H.checks(reading, name), verdict: H.verdictOf(reading), seconds: (Date.now() - t0) / 1000, card: after });
+    console.log(after.line);
     exitCleanly(0);
 }
 if (args[0] === "read") await read();

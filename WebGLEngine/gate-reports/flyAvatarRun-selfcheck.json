@@ -1,0 +1,88 @@
+{
+ "gate": "tools/ship/flyAvatarRun-selfcheck.mjs",
+ "at": "2026-12-23",
+ "tables": [
+  {
+   "title": "QC2: the embedded page",
+   "columns": [
+    "what",
+    "value"
+   ],
+   "rows": [
+    [
+     "requests",
+     6
+    ],
+    [
+     "outside this origin",
+     0
+    ],
+    [
+     "visible controls",
+     0
+    ],
+    [
+     "covered percent",
+     17.6
+    ],
+    [
+     "canvas",
+     "143 x 143"
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "QC4: idle cost over 5 s",
+   "columns": [
+    "window",
+    "frames",
+    "painting ms",
+    "wall ms",
+    "share percent"
+   ],
+   "rows": [
+    [
+     "5 s at rest",
+     19,
+     160.1,
+     5004,
+     3.2
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "QC3: the real relay, milliseconds from the host's event to the frame's state",
+   "columns": [
+    "event",
+    "state",
+    "ms",
+    "bound"
+   ],
+   "rows": [
+    [
+     "swek:move error",
+     "takeoff",
+     41,
+     300
+    ],
+    [
+     "swek:talking on",
+     "sing",
+     14,
+     300
+    ],
+    [
+     "swek:talking off",
+     "rest",
+     14,
+     1000
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

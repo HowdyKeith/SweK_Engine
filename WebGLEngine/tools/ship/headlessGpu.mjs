@@ -116,7 +116,7 @@ export const WEBGPU_PATHS = Object.freeze([
 // so this imports it rather than writing a fourth copy, which is the exact warning that file's own header
 // gives about itself.
 /** Where a Playwright browser bundle keeps its Vulkan driver -- every root shellRoots() knows, not one. */
-export function icdRoots(env = process.env) { return shellRoots(env); }
+function icdRoots(env = process.env) { return shellRoots(env); }
 
 /** Back-compat single root: the first candidate, same value this always returned when PLAYWRIGHT_BROWSERS_PATH
  * was set (which every gate here runs with) or on a box whose only root is /opt/pw-browsers. */
@@ -188,6 +188,19 @@ export function configureVulkanIcd(root) {
  */
 export const WEBGPU_ENV = "SWEK_WEBGPU";
 
+/**
+ * 2026-12-23 -- EVERY INSTANCE A CALLER MAKES IS HELD UNTIL THE PROCESS ENDS. v4691 (below) held the helpers' own instance; the fifty-odd gates and commands that call `mod.create` themselves were told to keep theirs
+ * reachable, and most wrote `const gpu = mod.create([])` with that in the comment. A local is not reachable after its last use: V8 may collect it while the function still runs. render/snowCoarse-selfcheck crashed in
+ * 6 of 12 runs that way (SIGSEGV, SIGABRT "The futex facility returned an unexpected error code", one hang) and in 0 of 12 with the instance on globalThis. So the module handed out keeps what it makes, and no caller has to
+ * remember. SWEK_GPU_INSTANCE_PER_CALL=1 lets go again, for the gate's control.
+ */
+const HELD = [], HOLDING = new Map();
+function holding(mod) {
+    if (process.env.SWEK_GPU_INSTANCE_PER_CALL === "1") return mod;
+    if (!HOLDING.has(mod)) HOLDING.set(mod, { ...mod, create: (...a) => { const g = mod.create(...a); HELD.push(g); return g; } });
+    return HOLDING.get(mod);
+}
+
 /** Resolve node-webgpu the way the tree resolves playwright: a list, in order, and report which one answered. */
 export function resolveWebgpu(requireFn, env = process.env) {
     const req = requireFn || createRequire(import.meta.url);
@@ -196,11 +209,11 @@ export function resolveWebgpu(requireFn, env = process.env) {
         // children run from the engine root -- so a parent and its children could load two packages (review of section 64)
         if (!path.isAbsolute(env[WEBGPU_ENV])) return { mod: null, from: "", refused: `${WEBGPU_ENV}=${env[WEBGPU_ENV]} is not an absolute path; give the package directory in full` };
         const m = path.join(env[WEBGPU_ENV], "index.js");
-        try { const mod = req(m); if (mod && typeof mod.create === "function") return { mod, from: m }; } catch { /* refused below */ }
+        try { const mod = req(m); if (mod && typeof mod.create === "function") return { mod: holding(mod), from: m }; } catch { /* refused below */ }
         return { mod: null, from: "", refused: `${WEBGPU_ENV}=${env[WEBGPU_ENV]} holds no node-webgpu package (tried ${m}); unset it to use the list` };
     }
     for (const m of WEBGPU_PATHS) {
-        try { const mod = req(m); if (mod && typeof mod.create === "function") return { mod, from: m }; }
+        try { const mod = req(m); if (mod && typeof mod.create === "function") return { mod: holding(mod), from: m }; }
         catch { /* next */ }
     }
     return { mod: null, from: "" };
@@ -341,7 +354,7 @@ export function exitCleanly(code) {
 export const EXIT_HAZARD = Object.freeze({
     signal: "SIGABRT or SIGSEGV -- NOT STABLE, both observed", code: 134,
     message: "terminate called after throwing an instance of 'std::system_error'  what(): Invalid argument",
-    condition: "a GPUDevice is still REACHABLE when the process exits",
+    condition: "a GPUDevice is still REACHABLE when the process exits, and the instance it came from is not (2026-12-23: 40 of 40 against 0 of 40 with the instance held, which resolveWebgpu now does)",
     signalVaries: "a sabotage run produced SIGSEGV where the clean run produced SIGABRT, so a check may only assert a non-zero exit",
     notMerely: "requesting a device -- an adapter alone is fine, and a device that goes out of scope is fine",
     afterWorkCompletes: true,

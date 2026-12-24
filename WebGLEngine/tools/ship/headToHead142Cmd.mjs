@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import * as H from "./headToHead142.mjs";
 import { ensureData, loadLocal } from "./flywireFetch.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2);
 const at = args.indexOf("--trials"), trials = at >= 0 ? Number(args[at + 1]) : H.TRIALS, SMOKE = trials !== H.TRIALS;
@@ -29,11 +30,12 @@ async function read() {
     const adapter = await inst.requestAdapter({ powerPreference: "high-performance" }), info = (adapter && adapter.info) || {};
     const name = [info.vendor, info.architecture, info.description].filter(Boolean).join(" / ") || "unnamed";
     const dev = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize, maxBufferSize: adapter.limits.maxBufferSize } });
-    const t0 = Date.now(), reading = await H.readOn(dev, graph, { trials, BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode });
+    const card = await startCard(), t0 = Date.now(), reading = await H.readOn(dev, graph, { trials, BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode });
     // the loader refuses a file off its pin and a weight that is not whole, so reaching here means both held
-    const full = { round: "H142", adapter: name, smoke: SMOKE, data: { dir: got.dir, files: Object.fromEntries(Object.entries(got.files).map(([k, f]) => [k, { sha256: f.sha256, downloaded: f.downloaded }])) }, ...reading };
+    const full = { round: "H142", adapter: name, smoke: SMOKE, card: await card.end(), data: { dir: got.dir, files: Object.fromEntries(Object.entries(got.files).map(([k, f]) => [k, { sha256: f.sha256, downloaded: f.downloaded }])) }, ...reading };
     const cks = H.checks(full, { hashesOk: true, wholeCounts: true });
     write({ ...full, checks: cks, verdict: H.verdictOf(full, cks), seconds: (Date.now() - t0) / 1000 });
+    console.log(full.card.line);
     exitCleanly(0);
 }
 if (args[0] === "read") await read();

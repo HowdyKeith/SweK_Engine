@@ -1,9 +1,9 @@
 {
  "gate": "tools/ship/runtimeGap-selfcheck.mjs",
- "at": "2026-12-10",
+ "at": "2026-12-24",
  "tables": [
   {
-   "title": "what 7102 runtime source files actually use",
+   "title": "what 8135 runtime source files actually use",
    "columns": [
     "capability",
     "files",
@@ -12,62 +12,62 @@
    "rows": [
     [
      "ES modules",
-     "6749",
-     "95.0%"
+     "7771",
+     "95.5%"
     ],
     [
      "closures as values",
-     "6489",
-     "91.4%"
+     "7492",
+     "92.1%"
     ],
     [
      "async/await",
-     "2738",
-     "38.6%"
+     "3274",
+     "40.2%"
     ],
     [
      "typed arrays",
-     "2001",
-     "28.2%"
+     "2462",
+     "30.3%"
     ],
     [
      "Promises",
-     "825",
-     "11.6%"
+     "1032",
+     "12.7%"
     ],
     [
      "performance.now",
-     "303",
-     "4.3%"
+     "480",
+     "5.9%"
     ],
     [
      "fetch/XHR",
-     "276",
-     "3.9%"
+     "288",
+     "3.5%"
     ],
     [
      "WebGL",
-     "218",
-     "3.1%"
-    ],
-    [
-     "requestAnimationFrame",
-     "148",
-     "2.1%"
+     "239",
+     "2.9%"
     ],
     [
      "WebGPU",
-     "111",
-     "1.6%"
+     "182",
+     "2.2%"
+    ],
+    [
+     "requestAnimationFrame",
+     "155",
+     "1.9%"
     ],
     [
      "workers/threads",
-     "34",
-     "0.5%"
+     "56",
+     "0.7%"
     ],
     [
      "WebAssembly",
-     "28",
+     "32",
      "0.4%"
     ]
    ],

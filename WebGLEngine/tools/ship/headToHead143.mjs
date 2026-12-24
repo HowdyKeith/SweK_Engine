@@ -15,7 +15,7 @@ export function spikeDiff(x, y) {
     const key = (s) => s[0] * 4294967296 + s[1], a = new Set(x.map(key)), b = new Set(y.map(key));
     let d = 0; for (const k of a) if (!b.has(k)) d++; for (const k of b) if (!a.has(k)) d++; return d;
 }
-export const sameBits = (x, y) => { if (x.length !== y.length) return false; const a = new Uint32Array(x.buffer, x.byteOffset, x.length), b = new Uint32Array(y.buffer, y.byteOffset, y.length); for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+const sameBits = (x, y) => { if (x.length !== y.length) return false; const a = new Uint32Array(x.buffer, x.byteOffset, x.length), b = new Uint32Array(y.buffer, y.byteOffset, y.length); for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
 
 /** The GPU arms' kernel options, as registered. */
 export const GPU_ARMS = Object.freeze([["A", Object.freeze({})], ["B", Object.freeze({ skipLoad: true })], ["C", Object.freeze({ skipLoad: true, eps: EPS })]]);

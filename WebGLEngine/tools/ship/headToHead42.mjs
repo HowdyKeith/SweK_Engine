@@ -8,7 +8,9 @@ import * as X27 from "./headToHead27.mjs";
 import * as X30 from "./headToHead30.mjs";
 import * as X32 from "./headToHead32.mjs";
 
-export const PRICE = 0.02, SECONDS = X27.SECONDS, WEIGHT_COUNT = X27.WEIGHT_COUNT, CHECKPOINTS = X32.CHECKPOINTS, LAST = CHECKPOINTS[CHECKPOINTS.length - 1];
+export const PRICE = 0.02, SECONDS = X27.SECONDS;
+const WEIGHT_COUNT = X27.WEIGHT_COUNT;
+export const CHECKPOINTS = X32.CHECKPOINTS, LAST = CHECKPOINTS[CHECKPOINTS.length - 1];
 export const SETS = Object.freeze({ HO: X32.HELD, HA: Object.freeze({ from: 52000, to: 52039 }), HB: Object.freeze({ from: 52100, to: 52299 }) });
 export const SET_IDS = Object.freeze(["HO", "HA", "HB"]);
 export const SEEDS = Object.freeze({ S02: Object.freeze([26011, 26012, 26013, 26014]), T02: Object.freeze([26031, 26032, 26033, 26034]) });

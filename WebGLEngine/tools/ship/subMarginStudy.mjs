@@ -71,11 +71,11 @@ export function table(cells, title) {
     for (const c of M.CELLS) { const nm = M.cellName(c), x = cells[nm]; if (!x) continue; lines.push(`${nm.padEnd(7)} ${M.ladderFor(c.top).join().padEnd(14)} | ${(`${x.reached}/${x.n} ${pct(x.reached / x.n)}`).padEnd(12)} | ${String(x.collided).padStart(8)} ${String(x.left).padStart(4)} ${String(x.timeout).padStart(7)} ${String(x.other).padStart(5)} | ${String(x.noRoute).padStart(8)} | ${f2s(x.medianTime).padStart(15)} | ${String((x.byKind["hard-islands"] || { reached: "-" }).reached).padStart(7)} ${String((x.byKind["hard-gaps"] || { reached: "-" }).reached).padStart(4)}`); }
     return lines.join("\n");
 }
-export function devText(j, chosen) {
+function devText(j, chosen) {
     const yn = (v) => (v ? "HELD" : "MISSED");
     return [`chosen (the best non-incumbent cell): ${chosen}`, `M1 some non-incumbent cell reaches at least ${THRESH.devGain} more than ${INC} on DEV: ${yn(j.m1)}`, `M3 the chosen cell's top rung is above ${M.INCUMBENT.top}: ${yn(j.m3)}`, `M4 the chosen cell's vertical margin is above ${M.INCUMBENT.vert}: ${yn(j.m4)}`, `M5 the thinnest cell T8V2 reaches fewer than ${INC} on DEV: ${yn(j.m5)}`].join("\n");
 }
-export function heldText(j, chosen) {
+function heldText(j, chosen) {
     const yn = (v) => (v ? "HELD" : "MISSED");
     return [`${chosen} against ${INC}: pooled gain ${j.gain} (at least ${THRESH.gain} to count), no kind loses more than ${THRESH.kindLoss}: ${yn(j.kindsOk)} => ${j.verdict}`, `M2 the verdict is NOT SUPPORTED (the incumbent stands): ${yn(j.m2)}`, `M6 the chosen cell reaches at least as many as ${INC}: ${yn(j.m6)}`].join("\n");
 }

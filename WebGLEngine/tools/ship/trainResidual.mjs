@@ -13,7 +13,8 @@ let FLIGHT = {};
 export const setFlight = (o) => { FLIGHT = { ...o }; };
 
 export const RECIPE = Object.freeze({ runs: 3, iters: 300, sigma: 0.3, maxK: 4, checkpointEvery: 30 });
-export const SEARCH_BASE = 62000, MARGIN_MIN = 0.02, SD_FACTOR = 2;
+export const SEARCH_BASE = 62000;
+const MARGIN_MIN = 0.02, SD_FACTOR = 2;
 export const TRAIN = T.setOf(T.KINDS, 241, 246), VALIDATION = T.setOf(T.KINDS, 271, 282);
 export const AUDIT_RANGES = Object.freeze({ R1: [301, 312], R2: [321, 332], R3: [341, 352] }), AUDIT_NAMES = Object.freeze(["R1", "R2", "R3"]);
 export const ARMS = Object.freeze(["ALONE", "CAP-0.50", "CAP-0.65", "CAP-0.75", "RULE-GF", "RULE-G", "RESIDUAL", "RESIDUAL-ZERO", "SHUFFLED-RESIDUAL"]);

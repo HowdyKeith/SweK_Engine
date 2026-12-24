@@ -12,14 +12,21 @@ import * as X27 from "./headToHead27.mjs";
 import * as X30 from "./headToHead30.mjs";
 import * as X32 from "./headToHead32.mjs";
 
-export const IDS = Object.freeze({ from: 56200, to: 56399 }), HX = Object.freeze({ from: 55000, to: 55199 }), SECONDS = X27.SECONDS, WEIGHT_COUNT = X27.WEIGHT_COUNT, LAW_C02 = X27.LAW_C02, PRICE = 0.02;
-export const TRAIN = X32.TRAIN, HELD = X32.HELD, SIGMA = X30.SIGMA, MAXK = X30.MAXK, ITERS = X32.ITERS, STATE_EVERY = X32.STATE_EVERY, STATE_VERSION = X32.STATE_VERSION;
+export const IDS = Object.freeze({ from: 56200, to: 56399 }), HX = Object.freeze({ from: 55000, to: 55199 }), SECONDS = X27.SECONDS;
+const WEIGHT_COUNT = X27.WEIGHT_COUNT;
+export const LAW_C02 = X27.LAW_C02, PRICE = 0.02;
+export const TRAIN = X32.TRAIN, HELD = X32.HELD;
+const SIGMA = X30.SIGMA, MAXK = X30.MAXK;
+export const ITERS = X32.ITERS, STATE_EVERY = X32.STATE_EVERY;
+const STATE_VERSION = X32.STATE_VERSION;
 export const CHECKPOINTS = Object.freeze([200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800]), LAST = 1800;
 export const GROUPS = Object.freeze(["W02"]), SEEDS = Object.freeze({ W02: Object.freeze([28001, 28002, 28003, 28004]) });
 export const netId = (seed, iter) => `w02_${seed}_${iter}`;
 export const NET_IDS = Object.freeze(SEEDS.W02.flatMap((s) => CHECKPOINTS.map((c) => netId(s, c))));
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q02", ...NET_IDS]);
-export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm, flyPen = X32.flyPen, saveStateAtomic = X32.saveStateAtomic, generatorAfter = X32.generatorAfter;
+export const fingerprint = X27.fingerprint;
+const WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm;
+export const flyPen = X32.flyPen, saveStateAtomic = X32.saveStateAtomic, generatorAfter = X32.generatorAfter;
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
 const wOk = (w) => (Array.isArray(w) || ArrayBuffer.isView(w)) && w.length === WEIGHT_COUNT && Array.from(w).every(Number.isFinite);
 const isInt = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
@@ -79,12 +86,15 @@ export function audit(h27, fresh, { range = IDS, seconds = SECONDS, arms = ARM_I
 /** Wip's penalised value on the 72 train ids at 0.02 (the first scored candidate of every search). */
 export const startVal = (wip, { seconds = SECONDS, flyFn = flyPen, train = TRAIN } = {}) => X30.netObj(wip, train, PRICE, seconds, flyFn);
 export const fixtureOf = X27.fixtureOf;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
-export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
+const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
+export const penGainAt = X27.penGainAt;
+const penPair = X27.penPair;
+const lostBoth = X27.lostBoth;
+export const penRunsAt = X27.penRunsAt;
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 const pen = (au, a, b) => penPair(au, a, b, PRICE);
 /** An arm's mean penalised priced score at 0.02 over the audit ids. */
-export const penMean = (au, a) => avg(penRunsAt(au, a, PRICE).map((r) => r.score));
+const penMean = (au, a) => avg(penRunsAt(au, a, PRICE).map((r) => r.score));
 const ranks = (xs) => xs.map((x) => { const lt = xs.filter((y) => y < x).length, eq = xs.filter((y) => y === x).length; return lt + (eq + 1) / 2; });
 /** Spearman's rho: the Pearson correlation of the ranks, ties averaged (NaN for a constant list). */
 export function spearman(a, b) { const ra = ranks(a), rb = ranks(b), ma = avg(ra), mb = avg(rb); let sab = 0, saa = 0, sbb = 0; ra.forEach((x, i) => { sab += (x - ma) * (rb[i] - mb); saa += (x - ma) ** 2; sbb += (rb[i] - mb) ** 2; }); return saa === 0 || sbb === 0 ? NaN : sab / Math.sqrt(saa * sbb); }

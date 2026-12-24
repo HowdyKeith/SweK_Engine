@@ -12,10 +12,12 @@
 //     engine:voiceTranscript -> thinking
 //     engine:voiceReply      -> speaking, for REPLY_MS, then the success beat
 //     engine:voiceError      -> the error beat
-//   relayed into the frame by ui/avatarSwitch.js (it carries only these two, by design -- see its relay block):
+//   relayed into the frame by ui/avatarSwitch.js (it carries only these three, by design -- see its relay block):
 //     swek:talking on/off    -> speaking while on; on -> off is the success beat
 //     swek:move              error -> the error beat; cheer -> the success beat; wave or nod -> the wake beat;
 //                            idle -> idle; spin and dance change nothing (the orb has no move for them)
+//     swek:ai                -> the AI's thinking, listening and idle (ui/aiFeeling.mjs). The feeling it names is a colour,
+//                            which is the page's (ui/avatarFeelings.mjs's createOrbTint), not this drive's
 //
 // Effort stays "normal" and no tool ever runs: SweK sends neither, and inventing them would be drawing a
 // state nothing caused. The voice level while speaking is synthetic, upstream's own formula for browser voices
@@ -43,6 +45,11 @@ export function createUltronDrive() {
             settle(now);
             if (on) { s.talking = true; s.phase = "speaking"; s.replyUntil = -Infinity; }
             else if (s.talking) { s.talking = false; s.phase = "idle"; s.doneAt = now; }
+        },
+        ai(activity, now) {
+            settle(now);
+            if (s.phase === "speaking" && s.talking) return;
+            if (activity === "thinking" || activity === "listening" || activity === "idle") s.phase = activity;
         },
         move(name, now) {
             settle(now);

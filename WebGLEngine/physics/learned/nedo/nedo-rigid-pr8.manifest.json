@@ -1,0 +1,224 @@
+{
+ "source": "github.com/newton-physics/newton-neural/pull/8 newton_neural/_src/nedo/weights/nedo_rigid.pt",
+ "upstreamCommit": "64911417bcb9b3fcd5105087c52ba47da4ac3733",
+ "licence": "Apache-2.0",
+ "kind": "rigid bodies",
+ "checkpointSha256": "1fd90fe10844e9aa858500e9fa2243c9273fc727d7dcd8e10f8027f074fad4be",
+ "binSha256": "f96fb83f41f533109f7ca07226c665425dd3c30416dd6cb365cdaf298ae51560",
+ "config": {
+  "input_size": 42,
+  "width": 192,
+  "vector_size": 6,
+  "scale_size": 2,
+  "depth": 1,
+  "initial_scale": 0.0001,
+  "history_window": 3,
+  "initial_rotational_scale": 0.0001,
+  "scale_carry_ratio": 100000000.0,
+  "scale_response": "log_reciprocal"
+ },
+ "parameters": 455048,
+ "tensors": [
+  {
+   "name": "input_encoder.0.weight",
+   "shape": [
+    192,
+    42
+   ],
+   "offset": 0,
+   "count": 8064
+  },
+  {
+   "name": "input_encoder.0.bias",
+   "shape": [
+    192
+   ],
+   "offset": 8064,
+   "count": 192
+  },
+  {
+   "name": "input_encoder.2.weight",
+   "shape": [
+    192,
+    192
+   ],
+   "offset": 8256,
+   "count": 36864
+  },
+  {
+   "name": "input_encoder.2.bias",
+   "shape": [
+    192
+   ],
+   "offset": 45120,
+   "count": 192
+  },
+  {
+   "name": "blocks.0.norm1.weight",
+   "shape": [
+    192
+   ],
+   "offset": 45312,
+   "count": 192
+  },
+  {
+   "name": "blocks.0.norm1.bias",
+   "shape": [
+    192
+   ],
+   "offset": 45504,
+   "count": 192
+  },
+  {
+   "name": "blocks.0.projection.weight",
+   "shape": [
+    192,
+    192
+   ],
+   "offset": 45696,
+   "count": 36864
+  },
+  {
+   "name": "blocks.0.projection.bias",
+   "shape": [
+    192
+   ],
+   "offset": 82560,
+   "count": 192
+  },
+  {
+   "name": "blocks.0.norm2.weight",
+   "shape": [
+    192
+   ],
+   "offset": 82752,
+   "count": 192
+  },
+  {
+   "name": "blocks.0.norm2.bias",
+   "shape": [
+    192
+   ],
+   "offset": 82944,
+   "count": 192
+  },
+  {
+   "name": "blocks.0.mlp.0.weight",
+   "shape": [
+    768,
+    192
+   ],
+   "offset": 83136,
+   "count": 147456
+  },
+  {
+   "name": "blocks.0.mlp.0.bias",
+   "shape": [
+    768
+   ],
+   "offset": 230592,
+   "count": 768
+  },
+  {
+   "name": "blocks.0.mlp.2.weight",
+   "shape": [
+    192,
+    768
+   ],
+   "offset": 231360,
+   "count": 147456
+  },
+  {
+   "name": "blocks.0.mlp.2.bias",
+   "shape": [
+    192
+   ],
+   "offset": 378816,
+   "count": 192
+  },
+  {
+   "name": "output_norm.weight",
+   "shape": [
+    192
+   ],
+   "offset": 379008,
+   "count": 192
+  },
+  {
+   "name": "output_norm.bias",
+   "shape": [
+    192
+   ],
+   "offset": 379200,
+   "count": 192
+  },
+  {
+   "name": "direction_head.0.weight",
+   "shape": [
+    192,
+    192
+   ],
+   "offset": 379392,
+   "count": 36864
+  },
+  {
+   "name": "direction_head.0.bias",
+   "shape": [
+    192
+   ],
+   "offset": 416256,
+   "count": 192
+  },
+  {
+   "name": "direction_head.2.weight",
+   "shape": [
+    6,
+    192
+   ],
+   "offset": 416448,
+   "count": 1152
+  },
+  {
+   "name": "direction_head.2.bias",
+   "shape": [
+    6
+   ],
+   "offset": 417600,
+   "count": 6
+  },
+  {
+   "name": "scale_head.0.weight",
+   "shape": [
+    192,
+    192
+   ],
+   "offset": 417606,
+   "count": 36864
+  },
+  {
+   "name": "scale_head.0.bias",
+   "shape": [
+    192
+   ],
+   "offset": 454470,
+   "count": 192
+  },
+  {
+   "name": "scale_head.2.weight",
+   "shape": [
+    2,
+    192
+   ],
+   "offset": 454662,
+   "count": 384
+  },
+  {
+   "name": "scale_head.2.bias",
+   "shape": [
+    2
+   ],
+   "offset": 455046,
+   "count": 2
+  }
+ ]
+}

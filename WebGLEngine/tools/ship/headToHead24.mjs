@@ -40,17 +40,17 @@ export function audit({ range = IDS, seconds = SECONDS, arms = ARM_IDS, flyFn = 
 }
 // ---- the readings
 const avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, efficiencyOf = H15.efficiencyOf, scoreMean = H15.meanOf;
+const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, efficiencyOf = H15.efficiencyOf, scoreMean = H15.meanOf;
 /** The per-id PRICED score of an arm: (dark + lit score)/2 - PRICE x (dark + lit kW)/2. */
 export const pricedRuns = (au, a) => au.dark[a].map((r, i) => ({ key: r.key, score: 0.5 * (r.score + au.lit[a][i].score) - PRICE * 0.5 * (r.watts + au.lit[a][i].watts) / 1000, bad: false }));
 /** The per-id DARK priced score of an arm: the dark score - PRICE x the dark kW. */
 export const darkPricedRuns = (au, a) => au.dark[a].map((r) => ({ key: r.key, score: r.score - PRICE * r.watts / 1000, bad: false }));
 export const pricedGain = (au, a) => { const p = pricedRuns(au, a), q = pricedRuns(au, "autopilot"); return avg(p.map((r, i) => r.score - q[i].score)); };
 const mk = (p) => ({ ...p, reading: B.readingOf(p) });
-export const pairP = (au, a, b) => mk(B.paired(pricedRuns(au, a), pricedRuns(au, b)));
-export const pairDarkScore = (au, a, b) => H15.pairOf(au, a, b, "dark");
-export const pairDarkPriced = (au, a, b) => mk(B.paired(darkPricedRuns(au, a), darkPricedRuns(au, b)));
-export const pairLitScore = (au, a, b) => H15.pairOf(au, a, b, "lit");
+const pairP = (au, a, b) => mk(B.paired(pricedRuns(au, a), pricedRuns(au, b)));
+const pairDarkScore = (au, a, b) => H15.pairOf(au, a, b, "dark");
+const pairDarkPriced = (au, a, b) => mk(B.paired(darkPricedRuns(au, a), darkPricedRuns(au, b)));
+const pairLitScore = (au, a, b) => H15.pairOf(au, a, b, "lit");
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 /** The arm among `ids` with the largest priced gain, the first of a tie in the order given. */
 export function bestOf(au, ids) { let b = null, bg = -Infinity; for (const a of ids) { const g = pricedGain(au, a); if (g > bg) { b = a; bg = g; } } return b; }

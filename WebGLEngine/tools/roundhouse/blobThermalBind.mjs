@@ -37,7 +37,7 @@
 import { lcg, jitterCentres, peakFloor, measureAquariumD, EINSTEIN_AXIS_FACTOR } from "../../physics/blobThermal.js";
 import { blobFieldAt, blobRadonAt } from "../../simulation/tomo/blobPhantom.js";
 
-export const BLOB_OBSERVABLES = [
+const BLOB_OBSERVABLES = [
     "dMeasured", "dErrFrac", "schemeD", "dConsistencyFrac", "fieldPeak", "peakFloorValue", "peakAboveFloor",
     // v2895 -- DISPERSION. The blobarium as the thing a pulsar signal passes THROUGH.
     "dmCentral", "dmCentralExact", "dmErrFrac", "dmProfileExponent", "dmProfileExponentExact", "dmProfileErrFrac",

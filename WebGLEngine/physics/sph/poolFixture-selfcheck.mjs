@@ -11,7 +11,7 @@
 "use strict";
 import { settlePool, poolSurface, settledDensity, interiorNumberDensity, fullCellSplit,
          cellIndex, perCellFullDeclared, perCellFullLattice, makeFixture,
-         SHIPPED_FLOOR, MEASURED_V3543, REFUSED_FIX, REFUTED_ROUTES } from "./poolFixture.mjs";
+         SHIPPED_FLOOR, MEASURED_V3543, REFUSED_FIX, REFUTED_ROUTES, G } from "./poolFixture.mjs";
 import { LATTICE } from "./materialKnobs.mjs";
 import { reportLines } from "./poolFixture.mjs";
 
@@ -202,5 +202,10 @@ console.log("\n7. THE FIX IS REFUSED, AND THE REASON IS THE CONTRACT");
        L.length + " lines, self-named");
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: poolFixture.mjs "-G * Math.cos" made "-0.99 * G * Math.cos"; poolFixture.mjs "export const G = 9.81" made "export const G = 9.8".
+{ const one = settlePool({ targetN: 27, steps: 1, viscosity: 0, dt: 1e-4 });
+  const fall = one.w.particles.reduce((s, q) => s + q.vy, 0) / one.w.particles.length / 1e-4;
+  ok("G is standard gravity to three figures, and it is what the pool falls at: after one step the mean speed of a pool in the air is -G dt", G === 9.81 && Math.abs(fall + G) < 1e-6, `mean acceleration ${fall.toFixed(6)}`); }
 console.log(`\npoolFixture-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);
 process.exit(fails === 0 ? 0 : 1);

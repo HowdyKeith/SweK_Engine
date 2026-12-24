@@ -18,32 +18,34 @@ export const OUT = path.join(HERE, "..", "..", "brain", "rig-results", "bomber-j
 export const SEEDS = Object.freeze(Array.from({ length: 32 }, (_, i) => 1601 + i));
 export const SLIDE_RANGE = 350, OFFSET = 40, SLIDE_CLOSING = 40, SECONDS = 300, SLID_SHARE = 0.5;
 export const ARMS = Object.freeze(["jet", "jet-slide", "silent+jet", "silent+jet-slide"]);
+/** 2026-12-21 (docs/BOMBER-SCALE4-RAMS.md): the slide's range and offset as an argument; this is this round's, and every default. */
+export const SLIDE = Object.freeze({ range: SLIDE_RANGE, offset: OFFSET });
 export const BARS = JB.BARS;
 
 /** The slide's heading for a jet at `pos` moving `vel` against a bomber at `q` moving `qv`, or null outside the slide (range >= SLIDE_RANGE or closing <= SLIDE_CLOSING). */
-export function slideHeading(pos, vel, q, qv) {
+export function slideHeading(pos, vel, q, qv, geo = SLIDE) {
     const d = [q[0] - pos[0], q[1] - pos[1], q[2] - pos[2]], r = Math.hypot(...d);
     if (!(r > 1e-9)) return null;
     const closing = -((qv[0] - vel[0]) * d[0] + (qv[1] - vel[1]) * d[1] + (qv[2] - vel[2]) * d[2]) / r;
-    if (r >= SLIDE_RANGE || closing <= SLIDE_CLOSING) return null;
+    if (r >= geo.range || closing <= SLIDE_CLOSING) return null;
     const los = Math.atan2(-d[1], d[0]), h = Math.atan2(-vel[1], vel[0]), f = [Math.cos(h), -Math.sin(h)];
     const left = f[0] * d[1] - f[1] * d[0] > 0;   // (forward x line of sight).z > 0: the bomber is on the jet's left -> pass it on the left, aiming right of it (heading up)
     const side = left ? 1 : f[0] * d[1] - f[1] * d[0] < 0 ? -1 : 1;
-    return AF.wrapAngle(los + side * Math.atan(OFFSET / r));
+    return AF.wrapAngle(los + side * Math.atan(geo.offset / r));
 }
 /** The pilot wrapper: the slide's heading when it applies, the pursuit's target otherwise. Records on the craft how many ticks it slid. */
-export function slidePilot(pilot, bomber, craft) {
+export function slidePilot(pilot, bomber, craft, geo = SLIDE) {
     let ticks = 0;
     craft.extra = () => ({ slideTicks: ticks });
     return (state, target, wind) => {
-        const h = slideHeading(state.pos, state.vel, bomber.state.pos, bomber.state.vel);
+        const h = slideHeading(state.pos, state.vel, bomber.state.pos, bomber.state.vel, geo);
         if (h === null) return pilot(state, target, wind);
         ticks += 1;
         return pilot(state, { ...target, heading: h }, wind);
     };
 }
 export function armArena(seed, arm) {
-    const b = BF.build(seed, "head-on", { fighterClass: "jet", scale: 2, gunners: "regular", seconds: SECONDS }), bomber = b.arena.crafts[0];
+    const b = BF.build(seed, "head-on", { bomberRadiusScale: null, fighterClass: "jet", jet: "fighting", scale: 2, gunners: "regular", seconds: SECONDS }), bomber = b.arena.crafts[0];
     if (b.partsTrigger !== true) throw new Error("bomberJetSlide: the registered fight flies the parts trigger, the default");
     if (arm.endsWith("slide")) for (const c of b.arena.crafts.slice(1)) c.pilot = slidePilot(c.pilot, bomber, c);
     if (arm.startsWith("silent+")) for (const st of bomber.seats) { const d = st.decide; st.decide = (...a) => ({ ...d(...a), fire: false }); st.silenced = true; }

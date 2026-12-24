@@ -97,3 +97,9 @@ scratch's split (+0.054 kept, the cost down to -0.007) did not hold on fresh liv
 on 150 lives, as section 1 said; this is what that disclosure was for, and I expected it to hold at 75 and it did not. The
 length of the tally before the turn against after it marks lives where the correction is taken, not lives where it helps.
 Of these flies in this scene; nothing here is of the animal.
+
+**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).** D1 and D2 are over all lives and stand. The
+described halves are cut on OWN, and the help on one and the cost on the other that the gate was built to separate are mostly the
+cut's. Cut on the mean of the two homes, BEFORE costs both halves (LOW -0.020 and -0.028, HIGH -0.011 and -0.009) and so does GATE
+(-0.010 and -0.010, -0.014 and -0.005). These numbers show no split between the halves for a signal to find. The words above stay
+as they were read.

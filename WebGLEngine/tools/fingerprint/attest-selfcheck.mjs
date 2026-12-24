@@ -9,7 +9,7 @@
 // the localisation a master-versus-master glance cannot do; and a peer missing a subsystem is flagged as missing rather
 // than silently passed. The sabotage makes the compare look only at the master and stop localising, and the divergence
 // check fails, because "the masters differ" is not the same tool as "thermal-diffusion differs."
-import { attestation, compareAttestations } from "./attest.mjs";
+import { attestation, compareAttestations, verdict } from "./attest.mjs";
 
 let fails = 0;
 const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  ") + name + (detail ? "   " + detail : "")); if (!cond) fails++; };
@@ -56,5 +56,9 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
        "two attestations on this machine carry identical hashes -- the thing a peer compares against does not drift between runs.");
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: attest.mjs ""only in " + labelB" made ""only in " + labelA".
+{ const same = verdict({ identical: true, agreed: 9, diverged: [], onlyA: [], onlyB: [] }, "rig", "mac"), off = verdict({ identical: false, agreed: 7, diverged: ["cloth", "sph"], onlyA: [], onlyB: ["gjk"] }, "rig", "mac"), bare = verdict({ identical: false, agreed: 8, diverged: [], onlyA: ["x"], onlyB: [] });
+  ok("verdict says IDENTICAL only for an identical pair, and otherwise names every subsystem that differs and whose it is", /^IDENTICAL -- rig and mac agree on all 9/.test(same) && off === "DIVERGENT -- 7 agree; diverged: cloth, sph; only in mac: gjk." && bare === "DIVERGENT -- 8 agree; only in A: x.", off); }
 console.log(fails ? "\nattest-selfcheck: " + fails + " FAILED" : "\nattest-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);

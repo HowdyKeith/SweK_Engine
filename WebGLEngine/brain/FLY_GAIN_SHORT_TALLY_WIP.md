@@ -99,3 +99,8 @@ The scratch's 4 flies on 150 lives (DIR +0.077, LEN +0.011) was one draw of a sp
 **What it does not say.** It does not say why the corrected direction turns some lives toward home. The lives are the
 first 600 of each of the set-off round's arithmetic sets (the way-out round's exception, kept). Of these flies in this
 scene; nothing here is of the animal.
+
+**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).** The halves here are cut on OWN, and LEN and
+DIR are read as differences from OWN. Cut on the mean of the two homes (at the middle of these 600 lives), the corrected direction
+does not help the poorly homed half: DIR is -0.033 (J1) and +0.001 (J2) there, LEN +0.010 and -0.005. The words above stay as they
+were read.

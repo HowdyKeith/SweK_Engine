@@ -15,6 +15,7 @@ import { weightsCheck } from "./headToHead97.mjs";
 import { loadWeights } from "../../physics/learned/nedoNet.mjs";
 import { makeNedoGpu } from "../../physics/learned/nedoWgsl.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const args = process.argv.slice(2);
@@ -51,8 +52,11 @@ async function read() {
     r.forward = await H98.forwardCompare(fixtures, W, network);
     r.solver = await H98.solverCompare(fixtures, W, network);
     r.timing = [];
+    const card = await startCard();
     for (const s of H.SIDES) { r.timing.push(await H.timingAt(W, network, s)); console.log(`[h103] timed ${s}x${s}`); }
+    r.card = await card.end();
     write(r);
+    console.log(r.card.line);
     exitCleanly(0);
 }
 

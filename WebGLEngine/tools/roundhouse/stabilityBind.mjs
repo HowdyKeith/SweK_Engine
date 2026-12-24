@@ -33,7 +33,7 @@
 
 import { energyRatio, mechanicalEnergy, MEASURED_V3542 } from "../../physics/sph/stability.mjs";
 
-export const STABILITY_OBSERVABLES = [
+const STABILITY_OBSERVABLES = [
     "ratio", "createsEnergy", "viscosity", "horizon",
     "ratioLadder", "respondsToViscosity", "monotoneInViscosity", "spanAcrossViscosity",
     "ratioShort", "ratioLong", "horizonDrift", "driftsWithHorizon",

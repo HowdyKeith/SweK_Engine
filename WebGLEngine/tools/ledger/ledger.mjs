@@ -95,7 +95,7 @@ export function mergeLedgers(a, b) {
 }
 
 // This machine's fresh results: run the fingerprint NOW, key each subsystem by content. (Computes -- never cached.)
-export function currentResults() {
+function currentResults() {
     return computeFingerprint().subsystems.map((s) => ({ key: keyFor(s.name), name: s.name, resultHash: s.hash }));
 }
 

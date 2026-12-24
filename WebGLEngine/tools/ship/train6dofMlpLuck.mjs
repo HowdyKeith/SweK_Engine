@@ -49,7 +49,7 @@ export function deltaOf(brain, w) {
 }
 export function expand(brain, d) { const w = netOf(brain).handWeights(); d.i.forEach((k, j) => { w[k] = d.v[j]; }); return w; }
 /** A pilot function for either brain's weights (pilot6dofPolicy.duel() takes one). */
-export const pilotOf = (brain, w) => netOf(brain).pilotFor(w);
+const pilotOf = (brain, w) => netOf(brain).pilotFor(w);
 
 /** Parse `--name value` / `--flag` argv, REFUSING an option it does not know. */
 export function parseArgs(argv) {
@@ -77,7 +77,7 @@ export function searchOne({ brain, seed, iters = RECIPE.iters, sigma = RECIPE.si
  * THE ROUND ROBIN: every pair of `entrants` ({ brain, weights }) on `seeds`, from both sides (pilot6dofPolicy.evaluate() with the other as the league's one opponent), each pair once. `pairings` are
  * [a, b, wins, losses, draws] from a's side, a < b; a pilot's record sums its pairings (b's wins are a's losses), and its score is wins minus losses.
  */
-export function roundRobin(entrants, seeds = RR_SEEDS) {
+function roundRobin(entrants, seeds = RR_SEEDS) {
     const pilots = entrants.map((e) => pilotOf(e.brain, e.weights)), n = pilots.length, pairings = [], rec = Array.from({ length: n }, () => ({ wins: 0, losses: 0, draws: 0 }));
     for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
         const r = P6.evaluate(pilots[a], seeds, { opponent: [pilots[b]], ...DOPTS });
@@ -95,7 +95,7 @@ export function roundRobin(entrants, seeds = RR_SEEDS) {
 export const placesAbove = (lead, records, brains, brain) => { const total = lead.reduce((a, b) => a + b, 0); return brains.filter((b, k) => b === brain && total - lead[k] > records[k].score).length; };
 
 /** A shipped pilot against the field: its lead over each entrant (wins minus losses over their games, from both sides), its record, and how many of each brain's searches it places above (placesAbove()). */
-export function againstField(ref, entrants, records, seeds = RR_SEEDS) {
+function againstField(ref, entrants, records, seeds = RR_SEEDS) {
     const me = pilotOf(ref.brain, ref.weights), each = entrants.map((e) => compact(P6.evaluate(me, seeds, { opponent: [pilotOf(e.brain, e.weights)], ...DOPTS })));
     const lead = each.map((r) => r.wins - r.losses), brains = entrants.map((e) => e.brain);
     return { wins: each.reduce((a, r) => a + r.wins, 0), losses: each.reduce((a, r) => a + r.losses, 0), draws: each.reduce((a, r) => a + r.draws, 0), score: lead.reduce((a, b) => a + b, 0), lead,

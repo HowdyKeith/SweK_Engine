@@ -2,6 +2,7 @@
 // VERSION: v41 - PALETTE INDEXED BY VOXEL ID (was off-by-one, terrain rendered grey)
 import { Frustum } from "./frustum.js";   // round 43p
 import { getMaterialRegistry } from "../engine/MaterialRegistry.js";   // v398
+import { WET, WET_GLSL } from "./wetGround.mjs";   // Round WG
 import { meshChunkMC, isMcSolidId } from "../world/chunkMarchingCubes.js";   // v434 — smooth terrain
 //
 // v41 fix: PALETTE was indexed by position [1..3] with comments saying
@@ -34,6 +35,18 @@ const PALETTE = (() => {
 
 /** The color a voxel id is drawn in, [r, g, b]. The far ground asks for the same ones (render/farGround.mjs). */
 export const voxelColor = (id) => getMaterialRegistry().getColor(id) || PALETTE[id] || [1, 1, 1];
+
+// Round WG -- WET GROUND (render/wetGround.mjs), for the blocks and the slopes alike: ground that looks up darkens and mirrors the sky while water lies on it. uWet: x = mm of water (0 = dry, the default, and then never called), y = how much of the sun is out, z = a pixel's angle; uWetSky, uWetFar: the sky's colour overhead and at the horizon, in linear light. At WET.most every patch is soaked, whatever its share, so the share is not worked out.
+const WET_GROUND_FS = `
+uniform vec3 uWet; uniform vec3 uWetSky; uniform vec3 uWetFar;
+${WET_GLSL}
+vec3 wetGround(vec3 lit, vec3 base, vec3 N) {
+    if (N.y <= 0.5) return lit;
+    vec3 toEye = uCamPos - vWorld; float eyeD = max(length(toEye), 0.001); toEye /= eyeD;
+    float mm = uWet.x; if (mm < ${(2 * WET.film).toFixed(4)}) mm *= wetShare(vWorld.xz, eyeD * uWet.z / max(dot(N, toEye), 0.05));
+    vec3 lin = wetLook(pow(max(lit, vec3(0.0)), vec3(2.2)), pow(clamp(base, 0.0, 1.0), vec3(2.2)), N, toEye, mm, uWetFar, uWetSky, uSunDir, uWet.y);
+    return pow(lin, vec3(1.0 / 2.2));
+}`;
 
 export class VoxelRenderer {
 
@@ -203,7 +216,7 @@ export class VoxelRenderer {
             float w = after / max(1e-5, after - before);
             return mix(cur, prev, clamp(w, 0.0, 1.0));
         }
-
+${WET_GROUND_FS}
 void main() {
             vec3 ddx = dFdx(vWorld);
             vec3 ddy = dFdy(vWorld);
@@ -546,6 +559,8 @@ void main() {
                 lit *= mix(1.0, 1.0 - uCloudShadow.w, sh);
             }
 
+            if (uWet.x > 0.0 && !isWater && emissive == 0.0) lit = wetGround(lit, baseColor, N);   // Round WG
+
             // Round 134 — AERIAL PERSPECTIVE FOG. Three upgrades over
             // the previous linear-smoothstep fog:
             //   1. Exponential-squared falloff (1 - exp(-(d/far)^2 * k))
@@ -597,6 +612,7 @@ void main() {
         this.uTime      = gl.getUniformLocation(this.program, "uTime");
         this.uEmissiveBoost = gl.getUniformLocation(this.program, "uEmissiveBoost");
         this.uCloudShadow = gl.getUniformLocation(this.program, "uCloudShadow");   // v1278
+        this.uWet = gl.getUniformLocation(this.program, "uWet"); this.uWetSky = gl.getUniformLocation(this.program, "uWetSky"); this.uWetFar = gl.getUniformLocation(this.program, "uWetFar");   // Round WG
         this.uFogColor  = gl.getUniformLocation(this.program, "uFogColor");
         this.uFogNear   = gl.getUniformLocation(this.program, "uFogNear");
         this.uFogFar    = gl.getUniformLocation(this.program, "uFogFar");
@@ -707,11 +723,13 @@ void main() {
         uniform vec3 uFogColor;
         uniform float uFogNear;
         uniform float uFogFar;
+${WET_GROUND_FS}
         void main() {
             vec3 N = normalize(vNormal);
             float ndl = max(0.0, dot(N, normalize(uSunDir)));
             // Match main shader's lighting model roughly: ambient + N.L
             vec3 lit = vColor * (0.35 + 0.65 * ndl);
+            if (uWet.x > 0.0) lit = wetGround(lit, vColor, N);   // Round WG
             // Round 134 — match main shader's aerial-perspective fog
             // so the stair-step overlay blends seamlessly into the
             // voxel terrain at distance. Same formula, same constants.
@@ -738,6 +756,7 @@ void main() {
         this.uFogColor_slope = gl.getUniformLocation(this.slopeProgram, "uFogColor");
         this.uFogNear_slope  = gl.getUniformLocation(this.slopeProgram, "uFogNear");
         this.uFogFar_slope   = gl.getUniformLocation(this.slopeProgram, "uFogFar");
+        this.uWet_slope = gl.getUniformLocation(this.slopeProgram, "uWet"); this.uWetSky_slope = gl.getUniformLocation(this.slopeProgram, "uWetSky"); this.uWetFar_slope = gl.getUniformLocation(this.slopeProgram, "uWetFar");   // Round WG
         // Toggle via gfxSettings.set("slopes", false) - default ON
         this.slopesEnabled = true;
 
@@ -1641,6 +1660,12 @@ void main() {
         }
     }
 
+    /** Round WG: the water on the ground for the program in use. `this.wet` = { mm, shine, zenith }, or null (dry). */
+    _setWet(at, skyAt, farAt) {
+        const w = this.wet, gl = this.gl; gl.uniform3f(at, w ? w.mm : 0, w ? w.shine : 0, 1.1 / Math.max(1, gl.drawingBufferHeight)); if (!w) return;
+        const far = this.fogColor, up = w.zenith; gl.uniform3f(skyAt, up[0] ** 2.2, up[1] ** 2.2, up[2] ** 2.2); gl.uniform3f(farAt, far[0] ** 2.2, far[1] ** 2.2, far[2] ** 2.2);
+    }
+
     render(chunks, camera, opts = {}) {
 
         const gl = this.gl;
@@ -1677,6 +1702,7 @@ void main() {
         gl.uniform3fv(this.uSunDir,   this.sunDir);
         if (this.uTime) gl.uniform1f(this.uTime, performance.now() * 0.001);
         if (this.uCloudShadow) { const c = this.cloudShadow || {}; gl.uniform4f(this.uCloudShadow, c.on ? 1 : 0, c.coverage ?? 0.5, c.scale ?? 0.0035, c.darken ?? 0.45); }
+        this._setWet(this.uWet, this.uWetSky, this.uWetFar);
         if (this.uEmissiveBoost) gl.uniform1f(this.uEmissiveBoost, this.emissiveBoost ?? 2.5);
         gl.uniform3fv(this.uFogColor, this.fogColor);
         gl.uniform1f(this.uFogNear,   this.fogNear);
@@ -1893,6 +1919,7 @@ void main() {
             gl.uniform3fv(this.uFogColor_slope, this.fogColor);
             gl.uniform1f(this.uFogNear_slope,   this.fogNear);
             gl.uniform1f(this.uFogFar_slope,    this.fogFar);
+            this._setWet(this.uWet_slope, this.uWetSky_slope, this.uWetFar_slope);
             // Pull slope geometry slightly toward camera so it wins
             // z-fights at edges shared with cube faces.
             gl.enable(gl.POLYGON_OFFSET_FILL);

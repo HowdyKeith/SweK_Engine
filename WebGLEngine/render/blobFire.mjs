@@ -182,12 +182,12 @@ export const GRID = Object.freeze({ w: 64, h: 40 });
  * can reach, so the left edge becomes an ordinary boundary instead of a wrap to the far right. See the
  * header for the three-point measurement that says 1 is too narrow.
  */
-export function blobFireField(w, h, gutter = MAX_DECAY) {
+function blobFireField(w, h, gutter = MAX_DECAY) {
     return buildField(w, h, (x) => (x < gutter ? [0, 0] : UP));
 }
 
 /** The rect a fire grid covers, in the CALLER's coordinates. y increases upward here and downward in the grid. */
-export const DEFAULT_RECT = Object.freeze({ x0: -8, x1: 8, y0: 0, y1: 8, z: 0 });
+const DEFAULT_RECT = Object.freeze({ x0: -8, x1: 8, y0: 0, y1: 8, z: 0 });
 
 /** Grid cell -> caller coordinates. Split out so the gate can check the mapping round-trips. */
 export function cellToWorld(gx, gy, { w = GRID.w, h = GRID.h, rect = DEFAULT_RECT } = {}) {

@@ -80,7 +80,7 @@ import { constraintResidual, momentumResidual } from "./scheduleKey.mjs";
 
 export const DT = 0.016, GRAVITY = [0, -10, 0];
 export const SHIPPED_ITERATIONS = 5;            // clothFrame's own default
-export const SHIPPED_STIFF = { structural: 0.0, shear: 0.001, bending: 0.01 };
+const SHIPPED_STIFF = { structural: 0.0, shear: 0.001, bending: 0.01 };
 
 export function scene(W = 5, H = 5, stiff = SHIPPED_STIFF) {
     const { cons, adj } = buildClothConstraints(W, H, 0.3, stiff);

@@ -29,7 +29,7 @@
 import { voxelize, meshVolume, voxelVolume, isClosed } from "../../physics/mesh/voxelize.mjs";
 import { sphereMesh } from "../../physics/mesh/glb.mjs";
 
-export const VOXELIZE_OBSERVABLES = [
+const VOXELIZE_OBSERVABLES = [
     "analyticVolume", "meshVolumeAt", "deficit", "order", "orderRatios", "secondOrder",
     "voxelVolumeAt", "voxelAgreement", "voxelMonotone", "voxelBounded", "closed", "boundaryEdges", "nonManifoldEdges",
     "radius", "segments", "gridN",
@@ -42,7 +42,7 @@ export const VOXELIZE_MODES = ["order", "agreement", "closure", "oneaxis"];
 
 const DEF = { radius: 1, segments: 32, gridN: 32 };
 
-export function voxelizeDefaults(hyp) {
+function voxelizeDefaults(hyp) {
     const h = { mode: "order", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

@@ -119,7 +119,7 @@ export function clampLimits() {
 export const MEASURED_PEAKS = { mass: 0.8046, mom: 5.595, force: 57.51 };
 
 /** The cell size those peaks were measured at. Everything below scales away from this. */
-export const H_REF = 0.5;
+const H_REF = 0.5;
 
 /**
  * *** THE PEAKS ARE A FUNCTION OF CELL SIZE AND THE FIRST VERSION OF THIS FILE FORGOT IT. ***
@@ -138,7 +138,7 @@ export const H_REF = 0.5;
  * collapse is a maximum of a transient -- and comfortably inside the headroom below, which is the point of
  * having headroom rather than a fit.
  */
-export const PEAK_EXPONENT = { mass: 2, mom: 2, force: 1 };
+const PEAK_EXPONENT = { mass: 2, mom: 2, force: 1 };
 
 /** How much bigger than the worst expected value the accumulator's range must be. */
 export const HEADROOM = 32;

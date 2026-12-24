@@ -26,7 +26,7 @@
 // the function's body must call NOTHING but string and regex operations or another predicate.
 "use strict";
 
-export const PREDNAME = /^(is|has|looks|should|can|needs|counts|reads)[A-Z]/;
+const PREDNAME = /^(is|has|looks|should|can|needs|counts|reads)[A-Z]/;
 
 const ALLOWED = new Set(["test", "String", "split", "pop", "toLowerCase", "toUpperCase", "includes", "startsWith",
     "endsWith", "replace", "trim", "match", "indexOf", "exec", "Boolean", "charAt", "normalize",

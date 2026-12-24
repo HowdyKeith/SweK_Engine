@@ -110,3 +110,10 @@ The direction's share of the LOW half's gain is 0.653 on K1 and 0.721 on K2, so 
   said the parts were above the whole on every half.)
 * On the well homed half, both parts cost, and the direction costs most.
 * Of this circuit and these lives. Nothing here is of the animal.
+
+**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).** The halves here are cut on OWN, and both
+questions are differences from OWN on the LOW half, so chance alone pushes both up. Cut on the mean of the two homes, DIR on the
+LOW half is **-0.030** (K1, t -3.15) and **-0.023** (K2, t -2.42), and LEN is +0.009 (t 2.49) and +0.003 (t 0.72). **So neither of
+this round's two words can be borne by it, and the corrected direction laid on the way out costs the poorly homed lives if it does
+anything.** Over all lives DIR is -0.020 (t -3.36) and -0.019 (t -3.29), LEN +0.004 and +0.000. The words above stay as they were
+read.

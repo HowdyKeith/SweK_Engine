@@ -30,7 +30,7 @@ import { extractZip } from "./safeExtract.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-export function findStaged(policy) {
+function findStaged(policy) {
     const p = readPolicy(policy);
     const roots = [path.join(process.env.HOME || here, "storage", "downloads", p.stagingDir), path.join(here, p.stagingDir)];
     for (const r of roots) {

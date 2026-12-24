@@ -85,7 +85,8 @@ await section(async () => {
     const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript" };
     const srv = http.createServer((q, r) => { const f = path.join(ENG, decodeURIComponent(q.url.split("?")[0])); if (f.startsWith(ENG) && fs.existsSync(f) && fs.statSync(f).isFile()) { r.writeHead(200, { "Content-Type": types[path.extname(f)] || "application/octet-stream" }); return r.end(fs.readFileSync(f)); } r.writeHead(404); r.end(); });
     await new Promise((res) => srv.listen(0, "127.0.0.1", res));
-    const { chromium } = resolvePlaywright(require), browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"], ...(HEADLESS_SHELL ? { executablePath: HEADLESS_SHELL } : {}) });
+    // 2026-12-22: Chromium 158 offers EXT_disjoint_timer_query_webgl2 on SwiftShader only with --enable-webgl-developer-extensions (153 offered it without), so every timed row here read no time at all.
+    const { chromium } = resolvePlaywright(require), browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--enable-webgl-developer-extensions"], ...(HEADLESS_SHELL ? { executablePath: HEADLESS_SHELL } : {}) });
     const open = async (q) => { const p = await browser.newPage({ viewport: { width: 320, height: 200 } }), errors = []; p.on("pageerror", (e) => errors.push(e.message));
         await p.goto(`http://127.0.0.1:${srv.address().port}/splat-gpu.html?n=10000&still=6&backend=webgl2${q}`);
         await p.waitForFunction(() => window.__splatGpu && (window.__splatGpu.gpuDrained || window.__splatGpu.error), null, { timeout: 90000 }).catch(() => {});
