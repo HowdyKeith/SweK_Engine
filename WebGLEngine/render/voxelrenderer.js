@@ -32,6 +32,9 @@ const PALETTE = (() => {
     return p;
 })();
 
+/** The color a voxel id is drawn in, [r, g, b]. The far ground asks for the same ones (render/farGround.mjs). */
+export const voxelColor = (id) => getMaterialRegistry().getColor(id) || PALETTE[id] || [1, 1, 1];
+
 export class VoxelRenderer {
 
     constructor(gl, canvas) {
@@ -1574,7 +1577,7 @@ void main() {
         // path is what enables PLAYPAL ids 100..355, sector-light
         // tints, and atlas materials to render with the right color
         // without changing how voxels are stored.
-        const col = getMaterialRegistry().getColor(absCode) || PALETTE[absCode] || [1,1,1];
+        const col = voxelColor(absCode);
         const sign = code > 0 ? 1 : -1;
 
         // Round 43j - corner AO with per-corner offset patterns.
@@ -1870,6 +1873,10 @@ void main() {
         this.stats.chunksTotal  = chunks.length;
         this.stats.chunksDrawn  = drawn;
         this.stats.chunksCulled = culled;
+
+        // The ground past the loaded chunks, and under the ones that are still being built, in big blocks
+        // (render/farGround.mjs). Same program, so the same light and fog. main.js sets it, or null for none.
+        this.stats.farGround = this.farGround ? this.farGround.draw(this.frustumCullEnabled ? this.frustum : null, (key) => this.hasGround(key)) : null;
 
         // Round 54 - stair-step smoothing overlay pass. Renders slope
         // quads after cubes using the separate slope program + polygon

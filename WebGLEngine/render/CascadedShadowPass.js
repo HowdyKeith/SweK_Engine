@@ -60,8 +60,8 @@ export class CascadedShadowPass {
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24,
                 this.size, this.size, 0,
                 gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);   // LINEAR reads as 0; see shadowPass.js
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
             gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT,
@@ -197,12 +197,14 @@ export class CascadedShadowPass {
         v[15] = 1;
 
         // 8. Ortho projection (column-major). Maps [minX..maxX] → [-1..1] etc.
+        //    Row 3 of the view above is +forward, so z already grows away from the sun and is not negated here:
+        //    with -2/d the surface farthest from the sun won the depth test, and nothing could cast a shadow.
         const w = maxX - minX, h = maxY - minY, d = maxZ - minZ;
         if (w <= 0 || h <= 0 || d <= 0) return;
         const p = _PROJ_SCRATCH;
         p[0]  = 2 / w;       p[1] = 0;            p[2] = 0;             p[3] = 0;
         p[4]  = 0;           p[5] = 2 / h;        p[6] = 0;             p[7] = 0;
-        p[8]  = 0;           p[9] = 0;            p[10] = -2 / d;       p[11] = 0;
+        p[8]  = 0;           p[9] = 0;            p[10] = 2 / d;        p[11] = 0;
         p[12] = -(maxX+minX)/w; p[13] = -(maxY+minY)/h; p[14] = -(maxZ+minZ)/d; p[15] = 1;
 
         // 9. vp = p * v

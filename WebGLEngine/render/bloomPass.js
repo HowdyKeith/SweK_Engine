@@ -305,18 +305,25 @@ void main() {
         float dC = texture(uSceneDepth, vUV).r;
         if (dC < 0.999) {
             float lC = linearizeDepth(dC);
-            float lTL = linearizeDepth(texture(uSceneDepth, vUV + vec2(-uTexelSize.x, -uTexelSize.y)).r);
-            float lT  = linearizeDepth(texture(uSceneDepth, vUV + vec2( 0.0,         -uTexelSize.y)).r);
-            float lTR = linearizeDepth(texture(uSceneDepth, vUV + vec2( uTexelSize.x, -uTexelSize.y)).r);
-            float lL  = linearizeDepth(texture(uSceneDepth, vUV + vec2(-uTexelSize.x,  0.0       )).r);
-            float lR  = linearizeDepth(texture(uSceneDepth, vUV + vec2( uTexelSize.x,  0.0       )).r);
-            float lBL = linearizeDepth(texture(uSceneDepth, vUV + vec2(-uTexelSize.x,  uTexelSize.y)).r);
-            float lB  = linearizeDepth(texture(uSceneDepth, vUV + vec2( 0.0,          uTexelSize.y)).r);
-            float lBR = linearizeDepth(texture(uSceneDepth, vUV + vec2( uTexelSize.x,  uTexelSize.y)).r);
+            float dTL = texture(uSceneDepth, vUV + vec2(-uTexelSize.x, -uTexelSize.y)).r;
+            float dT  = texture(uSceneDepth, vUV + vec2( 0.0,         -uTexelSize.y)).r;
+            float dTR = texture(uSceneDepth, vUV + vec2( uTexelSize.x, -uTexelSize.y)).r;
+            float dL  = texture(uSceneDepth, vUV + vec2(-uTexelSize.x,  0.0       )).r;
+            float dR  = texture(uSceneDepth, vUV + vec2( uTexelSize.x,  0.0       )).r;
+            float dBL = texture(uSceneDepth, vUV + vec2(-uTexelSize.x,  uTexelSize.y)).r;
+            float dB  = texture(uSceneDepth, vUV + vec2( 0.0,          uTexelSize.y)).r;
+            float dBR = texture(uSceneDepth, vUV + vec2( uTexelSize.x,  uTexelSize.y)).r;
+            float lTL = linearizeDepth(dTL), lT = linearizeDepth(dT), lTR = linearizeDepth(dTR), lL = linearizeDepth(dL);
+            float lR = linearizeDepth(dR), lBL = linearizeDepth(dBL), lB = linearizeDepth(dB), lBR = linearizeDepth(dBR);
             // Sobel kernels
             float gx = -lTL - 2.0 * lL - lBL + lTR + 2.0 * lR + lBR;
             float gy = -lTL - 2.0 * lT - lTR + lBL + 2.0 * lB + lBR;
             float grad = length(vec2(gx, gy));
+            // A flat floor seen at a low angle has a steep depth gradient and no edge in it, and was painted over as
+            // if it were all outline. Depth as stored is a straight line across any flat surface, so how far the
+            // pixel lies off the line between opposite neighbours is 0 there; at a real step it is the step.
+            float bend = max(max(abs(dL + dR - 2.0 * dC), abs(dT + dB - 2.0 * dC)), max(abs(dTL + dBR - 2.0 * dC), abs(dTR + dBL - 2.0 * dC)));
+            grad = min(grad, 4.0 * bend * lC * lC * 10.0);   // stored depth back to world units at this distance (near plane 0.1)
             // Threshold scaled by depth so distant outlines don't drown
             // the screen; curve = 1.5% of linear-depth range.
             float threshold = lC * 0.015 + 0.04;

@@ -44,8 +44,10 @@ export class ShadowPass {
             size, size, 0,
             gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null
         );
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        // NEAREST, not LINEAR: a depth texture read without a compare mode is incomplete with LINEAR in WebGL2 and
+        // every read gives 0, which put all ground inside this box in full shadow. The shader averages 9 taps itself.
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
         // Clamp + light grey "no-shadow" past edge — fragments outside
         // the light frustum get treated as fully lit.
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);

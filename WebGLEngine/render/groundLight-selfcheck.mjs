@@ -1,0 +1,98 @@
+// WebGLEngine/render/groundLight-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time).
+//
+// Run: node render/groundLight-selfcheck.mjs   (about 5 s, one headless browser)
+//
+// *** A FLAT FLOOR IN THE SUN IS AS BRIGHT AS THE SUN MAKES IT. *** It was not, twice over, and nothing had ever looked:
+//   the shadow maps were filtered LINEAR, and WebGL2 gives 0 for every read of a depth texture filtered that way without a compare mode, so all ground within 90 units of the camera was in full shadow
+//   (45% of its light) at every hour, and no shadow was ever cast by anything;
+//   the outline pass took the steep depth gradient of a floor seen at a low angle for an edge, and painted the floor with the outline's color out to 91 units.
+//
+// The real VoxelWorld, VoxelRenderer, ShadowPass, CascadedShadowPass, BloomPass and Camera draw a flat floor with one pillar on it, and the pixels are read back. Each row about the floor stands beside a row
+// about the pillar, which must still cast its shadow and still have its outline: switching either of them off would light the floor as well.
+//
+// NOT HERE: a real graphics card (software drawing), and how the shadows look at every hour over real hills (pictures were taken of the real page).
+"use strict";
+import fs from "node:fs";
+import path from "node:path";
+import http from "node:http";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "../tools/ship/playwrightResolve.mjs";
+
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+let fails = 0;
+const ok = (n, c, d = "") => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
+console.log("groundLight-selfcheck -- a flat floor in the sun, with one pillar on it\n");
+const { chromium, from } = resolvePlaywright(createRequire(import.meta.url)), skip = browserSkipReason(chromium, from, HEADLESS_SHELL);
+if (skip) { console.log("  ----  SKIPPED, and that is not a pass: " + skip); process.exit(0); }
+
+const types = { ".html": "text/html", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".wasm": "application/wasm" };
+const server = http.createServer((req, res) => {
+    const u = decodeURIComponent(req.url.split("?")[0]), f = path.join(ENG, u);
+    if (u === "/__light.html") { res.writeHead(200, { "Content-Type": "text/html" }); return res.end("<!doctype html><meta charset=utf-8><body></body>"); }
+    if (f.startsWith(ENG) && fs.existsSync(f) && fs.statSync(f).isFile()) { res.writeHead(200, { "Content-Type": types[path.extname(f)] || "text/plain" }); return res.end(fs.readFileSync(f)); }
+    res.writeHead(404); res.end("not found");
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const browser = await chromium.launch({ executablePath: HEADLESS_SHELL, args: webglLaunchArgs().args }), errors = [];
+let r;
+try {
+    const page = await (await browser.newContext()).newPage(); page.on("pageerror", (e) => errors.push(String(e.message)));
+    await page.goto(`http://127.0.0.1:${server.address().port}/__light.html`);
+    r = await page.evaluate(async () => {
+        const [{ VoxelRenderer }, { ShadowPass }, { CascadedShadowPass }, { BloomPass }, { VoxelWorld }, { VOXEL }, { Camera }] = await Promise.all(["render/voxelrenderer.js", "render/shadowPass.js", "render/CascadedShadowPass.js", "render/bloomPass.js", "world/world.js", "world/voxelFormat.js", "camera/camera.js"].map((m) => import("/" + m)));
+        const W = 320, H = 200, cv = document.createElement("canvas"); cv.width = W; cv.height = H; document.body.appendChild(cv);
+        const gl = cv.getContext("webgl2", { antialias: false }); if (!gl) return { none: true };
+        gl.getExtension("EXT_color_buffer_float"); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+        const log = console.log; console.log = () => {};
+        const world = new VoxelWorld(), renderer = new VoxelRenderer(gl, cv), shadow = new ShadowPass(gl, 512), csm = new CascadedShadowPass(gl, { numCascades: 3, size: 1024, nearPlane: 0.1, farPlane: 250, lambda: 0.5 }), bloom = new BloomPass(gl, W, H), camera = new Camera(cv); console.log = log;
+        const FLOOR = 10, put = (floorVoxel) => { console.log = () => {}; world.gridRadius = 6; world.flatten({ floorY: FLOOR - 1, floorVoxel }); console.log = log; for (let y = 0; y < 8; y++) for (const x of [0, 1]) for (const z of [-15, -16]) world.setVoxel(x, FLOOR + y, z, VOXEL.STONE); renderer.meshes.clear(); };
+        const aim = (y, pitch) => { Object.assign(camera.position, { x: 0, y, z: 0 }); camera.yaw = 0; camera.pitch = pitch; camera.shakeAmp = 0; camera.keys && Object.keys(camera.keys).forEach((k) => { camera.keys[k] = false; }); camera.update(); Object.assign(camera.position, { x: 0, y, z: 0 }); };
+        const unit = (v) => { const l = Math.hypot(...v); return v.map((e) => e / l); };
+        Object.assign(bloom, { ssaoStrength: 0, godRayStrength: 0, sunVisibility: 0, vignetteStrength: 0, intensity: 0, exposure: 1 }); Object.assign(renderer, { slopesEnabled: false, fogFar: 1e6, fogNear: 1e5 });
+        const frame = ({ sun, shadows, outline = 0 }) => {
+            const visible = world.getVisibleChunks(); renderer.sunDir = unit(sun); renderer.shadowMap = renderer.shadowVP = renderer.csm = null;
+            if (shadows) { const vp = shadow.buildLightMatrix(camera, renderer.sunDir); shadow.bind(); renderer.renderDepth(visible, vp); shadow.unbind(); renderer.shadowVP = vp; renderer.shadowMap = shadow.getDepthTexture(); }
+            if (shadows === "cascades") { csm._renderOn = true; csm.buildLightMatrices({ position: camera.position, fovY: camera.fov, aspect: W / H, forward: { x: 0, y: 0, z: -1 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 } }, renderer.sunDir); for (let i = 0; i < 3; i++) if (csm.bind(i)) { renderer.renderDepth(visible, csm.getLightVP(i)); csm.unbind(); } renderer.csm = csm; renderer.camForward = { x: 0, y: 0, z: -1 }; }
+            bloom.outlineStrength = outline; bloom.bind(); renderer.render(visible, camera);
+            const hdr = new Float32Array(W * H * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, bloom.sceneFBO); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, hdr);
+            gl.disable(gl.DEPTH_TEST); bloom.apply(); gl.enable(gl.DEPTH_TEST); const out = new Uint8Array(W * H * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, out); return { hdr, out };
+        };
+        const ready = async () => { for (let i = 0; i < 400; i++) { frame({ sun: [0, 1, 0] }); if ([...world.chunks.keys()].every((k) => renderer.meshes.get(k)?.count > 0)) return true; await new Promise((d) => setTimeout(d, 10)); } return false; };
+        // where a point of the world lands on the picture (row 0 is the bottom row, as readPixels gives it), and the other way round for the floor
+        const at = (x, y, z) => { const m = camera.getViewProjMatrix(), w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [((m[0] * x + m[4] * y + m[8] * z + m[12]) / w * 0.5 + 0.5) * W, ((m[1] * x + m[5] * y + m[9] * z + m[13]) / w * 0.5 + 0.5) * H, w]; };
+        const px = (img, x, y, z) => { const [u, v] = at(x, y, z), i = (Math.floor(v) * W + Math.floor(u)) * 4; return [img[i], img[i + 1], img[i + 2]]; }, bright = (c) => (c[0] + c[1] + c[2]) / 3;
+        const out = {}; put(VOXEL.STONE); aim(14, -0.12); out.built = await ready(); out.error0 = gl.getError();
+
+        // 1. shadows. The sun stands to the left and in front; the pillar's shadow falls to the right and toward the camera.
+        const sun = [-0.6, 0.6, -0.35], lit = frame({ sun }), S = frame({ sun, shadows: "map" }), C = frame({ sun, shadows: "cascades" }), len = 5 / 0.6, spot = [1 + 0.6 * len, FLOOR, -15.5 + 0.35 * len];
+        const open = []; for (let z = -8; z >= -84; z -= 4) for (const x of [-12, -8, -5]) { const [u, v, w] = at(x, FLOOR, z); if (w > 0 && u > 1 && u < W - 1 && v > 1 && v < H - 1) open.push([x, FLOOR, z]); }
+        const ratio = (img, ref, p) => bright(px(img, ...p)) / bright(px(ref, ...p)), range = (list) => [Math.min(...list), Math.max(...list)].map((v) => +v.toFixed(3));
+        out.openSpots = open.length; out.map = { open: range(open.map((p) => ratio(S.hdr, lit.hdr, p))), pillar: +ratio(S.hdr, lit.hdr, spot).toFixed(3), other: +ratio(S.hdr, lit.hdr, [-spot[0], FLOOR, spot[2]]).toFixed(3) };
+        out.cascades = { open: range(open.map((p) => ratio(C.hdr, lit.hdr, p))), pillar: +ratio(C.hdr, lit.hdr, spot).toFixed(3), other: +ratio(C.hdr, lit.hdr, [-spot[0], FLOOR, spot[2]]).toFixed(3) };
+        const low = [-0.98, 0.17, 0.05], L0 = frame({ sun: low }), L1 = frame({ sun: low, shadows: "map" }); out.low = range(open.map((p) => ratio(L1.hdr, L0.hdr, p))); out.error1 = gl.getError();
+
+        // 2. outline. Every pixel below the horizon that is not at the pillar, by how much the outline darkens it.
+        const plain = frame({ sun }), drawn = frame({ sun, outline: 0.85 }), base = at(2, FLOOR, -14), tip = at(2, FLOOR + 8, -14), left = at(0, FLOOR, -14), horizon = at(0, FLOOR, -90)[1];
+        let worst = 0, floorPixels = 0, darkened = 0; const pillarDark = [];
+        for (let v = 2; v < horizon - 1; v++) for (let u = 2; u < W - 2; u++) { const i = (v * W + u) * 4, d = 1 - (drawn.out[i] + drawn.out[i + 1] + drawn.out[i + 2]) / Math.max(1, plain.out[i] + plain.out[i + 1] + plain.out[i + 2]), byPillar = u > left[0] - 4 && u < base[0] + 4 && v > base[1] - 4; if (byPillar) continue; floorPixels++; worst = Math.max(worst, d); if (d > 0.05) darkened++; }
+        for (let v = Math.ceil(base[1]) + 3; v < tip[1] - 3; v++) { let most = 0; for (let u = Math.floor(left[0]) - 3; u <= base[0] + 3; u++) { const i = (v * W + u) * 4; most = Math.max(most, 1 - (drawn.out[i] + drawn.out[i + 1] + drawn.out[i + 2]) / Math.max(1, plain.out[i] + plain.out[i + 1] + plain.out[i + 2])); } pillarDark.push(most); }
+        out.outline = { floorPixels, darkened, worst: +worst.toFixed(3), pillarRows: pillarDark.length, pillarOutlined: pillarDark.filter((d) => d > 0.5).length }; out.error2 = gl.getError();
+
+        return out;
+    });
+} finally { await browser.close(); server.close(); }
+
+if (r.none) { console.log("  ----  SKIPPED, and that is not a pass: this browser has no WebGL2 here"); process.exit(0); }
+ok("the floor and the pillar are built and drawn, with no error from the page or the card", r.built && errors.length === 0 && [r.error0, r.error1, r.error2].every((e) => e === 0), errors.join(" | ").slice(0, 200) || `card: ${[r.error0, r.error1, r.error2].join()}`);
+console.log("\n1. *** SHADOWS ***");
+for (const [name, m] of [["the shadow map", r.map], ["the three cascades", r.cascades]]) {
+    ok(`!! *** ${name}: open floor in the sun has all of its light ***`, r.openSpots > 40 && m.open[0] > 0.97 && m.open[1] < 1.03, `${m.open.join(" to ")} of the light at ${r.openSpots} spots; it was 0.45 at all of them`);
+    ok("...and where the pillar's shadow falls it does not, and opposite it does", m.pillar < 0.6 && m.other > 0.97, `${m.pillar} in the shadow, ${m.other} on the other side`);
+}
+ok("...and a sun just over the horizon draws no pattern of false shadows on the floor", r.low[0] > 0.97 && r.low[1] < 1.03, r.low.join(" to "));
+console.log("\n2. *** THE OUTLINE ***");
+ok("!! *** no pixel of the floor is taken for an edge, near or far ***", r.outline.floorPixels > 10000 && r.outline.darkened === 0 && r.outline.worst < 0.05, `${r.outline.darkened} of ${r.outline.floorPixels} pixels, the worst by ${r.outline.worst}`);
+ok("...and the pillar keeps its outline all the way up", r.outline.pillarRows > 20 && r.outline.pillarOutlined === r.outline.pillarRows, `${r.outline.pillarOutlined} of ${r.outline.pillarRows} rows`);
+console.log(`\ngroundLight-selfcheck: ${fails ? fails + " FAILURE(S)" : "all checks pass"}`);
+process.exit(fails ? 1 : 0);

@@ -46,8 +46,9 @@ const k = censusConsumers(ROOT);
     // 146 controls, 43 values. SABOTAGED, restored byte-identical: the entry removed from the Graphics tab -> 2 red over this gate and
     // ui/upscalerSwitch-selfcheck.mjs (that one's U11).
     // 2026-12-23: 147 controls, 44 values -- the LLM tab's "Dory: think before answering" switch.
-    ok("!! ...and 147 controls are NOT 147 settings",
-        c.values === 44 && c.actions === 47 && c.views === 56,
+    // 2026-12-23, later: 148 controls, 45 values -- the World tab's "Distant hills" switch.
+    ok("!! ...and 148 controls are NOT 148 settings",
+        c.values === 45 && c.actions === 47 && c.views === 56,
         settingsReceipt(c) + " A BUTTON IS AN ACTION AND A PANEL IS A VIEW; neither has a value a JSON document " +
         "could carry, and any 'settings coverage' figure that counts them is describing nothing");
 

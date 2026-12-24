@@ -15,6 +15,19 @@ import { initTerrainWasm, wasmTerrainReady, wasmGenerateChunk, wasmHeightAt, was
 // v2798 — terrain gen Web Worker (pre-bakes chunks off the main thread; same wasm binary → bit-identical)
 import { initTerrainWorker, workerReady, workerCapacity, workerHasOrPending, workerRequestChunk, workerTakeChunk, workerTrimTiles, workerStats } from "./terrainWorkerClient.js";
 
+export const WATER_LEVEL = 8;          // AIR cells below this become ocean
+
+// What a column can be made of: its top block, and the blocks just under it.
+const COLUMN = Object.freeze({
+    desert:   Object.freeze({ surface: VOXEL.SAND,  sub: VOXEL.SAND }),
+    bareRock: Object.freeze({ surface: VOXEL.STONE, sub: VOXEL.STONE }),
+    rockDirt: Object.freeze({ surface: VOXEL.DIRT,  sub: VOXEL.STONE }),
+    rockTurf: Object.freeze({ surface: VOXEL.GRASS, sub: VOXEL.STONE }),
+    beach:    Object.freeze({ surface: VOXEL.SAND,  sub: VOXEL.DIRT }),
+    dirt:     Object.freeze({ surface: VOXEL.DIRT,  sub: VOXEL.DIRT }),
+    turf:     Object.freeze({ surface: VOXEL.GRASS, sub: VOXEL.DIRT }),
+});
+
 export class VoxelWorld {
 
     constructor(noise = null) {
@@ -39,6 +52,7 @@ export class VoxelWorld {
         this.gridRadius = 7;
 
         this.chunks = new Map();
+        this.flat = false;          // flatten() made this world: a bare floor, with nothing of the landscape in it
 
         // --------------------------------------------------------
         // v2797 — WASM TERRAIN GENERATION (optional fast path)
@@ -237,6 +251,7 @@ export class VoxelWorld {
     // edits. Marks every chunk dirty so the renderer rebuilds meshes.
     regenerate() {
         this.chunks.clear();
+        this.flat = false;
         this._invalidateVisibleCache();   // round 43p
         for (let cx = -this.gridRadius; cx <= this.gridRadius; cx++) {
             for (let cz = -this.gridRadius; cz <= this.gridRadius; cz++) {
@@ -267,6 +282,7 @@ export class VoxelWorld {
     // empty room you can walk around instead of over procedural terrain.
     flatten({ floorY = 0, floorVoxel = VOXEL.STONE } = {}) {
         this.chunks.clear();
+        this.flat = true;
         this._invalidateVisibleCache();
         const S = this.chunkSize;
         for (let cx = -this.gridRadius; cx <= this.gridRadius; cx++) {
@@ -773,6 +789,26 @@ export class VoxelWorld {
         return { ...wasmStats(), tilesOwned: this._wasmTiles.size, worker: workerStats() };
     }
 
+    // Per-biome surface + mid-layer choice. Mountains expose stone at their peaks; deserts are sand all the way
+    // down; plains keep the slope-aware grass/dirt/sand mix from the previous terrain function. `slope` is the
+    // largest height difference to a neighbour. generateChunk builds with this, and render/farGround.mjs colors
+    // the ground past the loaded chunks with it, so the two stay the same.
+    columnMaterials(wx, wz, height, slope) {
+        if (this.useWorleyBiomes) {
+            // v2780 - 2-axis Worley biome drives surface + subsurface materials (with elevation overrides)
+            // v4149 - _biomeOverride(wx,wz) lets a stamp name the biome per column instead of the noise
+            // choosing it, the same way _heightOverride already names the height. Returning a falsy value
+            // (which is what everywhere outside the stamped region returns) leaves the noise in charge,
+            // so the border between a stamped repo and the procedural world needs no special case.
+            const forcedBiome = this._biomeOverride ? this._biomeOverride(wx, wz) : null;
+            return biomeColumnMaterials(wx, wz, this.biomeSeed, height, { slope, waterLevel: WATER_LEVEL, biome: forcedBiome || undefined });
+        }
+        const kind = this._biomeKind(this._biomeAt(wx, wz));
+        if (kind === "desert") return COLUMN.desert;
+        if (kind === "mountain") return height > 36 ? COLUMN.bareRock : slope >= 2 ? COLUMN.rockDirt : COLUMN.rockTurf;   // less dirt under a peak, bare rock on it
+        return height <= 10 ? COLUMN.beach : slope >= 2 ? COLUMN.dirt : COLUMN.turf;                                       // plains -- original logic
+    }
+
     generateChunk(cx, cz) {
 
         const chunk = new Chunk(cx, cz, this.chunkSize, this.chunkHeight);
@@ -786,7 +822,6 @@ export class VoxelWorld {
 
         const S = this.chunkSize;
         const H = this.chunkHeight;
-        const WATER_LEVEL         = 8;     // AIR cells below this become ocean
         const CAVE_THRESHOLD      = 0.3;   // lower = sparser caves; ~7% of stone at 0.3
         const CAVE_CEILING_BUFFER = 4;     // keep caves this far below the surface
 
@@ -797,8 +832,6 @@ export class VoxelWorld {
                 const wz = cz * S + z;
 
                 const height = this._heightAt(wx, wz);
-                const biome  = this._biomeAt(wx, wz);
-                const kind   = this._biomeKind(biome);
 
                 // Slope = max abs height delta to any 4-neighbour.
                 const dN = Math.abs(this._heightAt(wx,   wz - 1) - height);
@@ -807,36 +840,9 @@ export class VoxelWorld {
                 const dW = Math.abs(this._heightAt(wx - 1, wz)   - height);
                 const slope = Math.max(dN, dS, dE, dW);
 
-                // Per-biome surface + mid-layer choice. Mountains expose
-                // stone at their peaks; deserts are sand all the way
-                // down; plains keep the slope-aware grass/dirt/sand mix
-                // from the previous terrain function.
-                let surfaceType;
-                let midLayer = VOXEL.DIRT;
-                if (this.useWorleyBiomes) {
-                    // v2780 - 2-axis Worley biome drives surface + subsurface materials (with elevation overrides)
-                    // v4149 - _biomeOverride(wx,wz) lets a stamp name the biome per column instead of the noise
-                    // choosing it, the same way _heightOverride already names the height. Returning a falsy value
-                    // (which is what everywhere outside the stamped region returns) leaves the noise in charge,
-                    // so the border between a stamped repo and the procedural world needs no special case.
-                    const forcedBiome = this._biomeOverride ? this._biomeOverride(wx, wz) : null;
-                    const bm = biomeColumnMaterials(wx, wz, this.biomeSeed, height, { slope, waterLevel: WATER_LEVEL, biome: forcedBiome || undefined });
-                    surfaceType = bm.surface;
-                    midLayer    = bm.sub;
-                } else if (kind === "desert") {
-                    surfaceType = VOXEL.SAND;
-                    midLayer    = VOXEL.SAND;
-                } else if (kind === "mountain") {
-                    midLayer = VOXEL.STONE;          // less dirt under peak
-                    if (height > 36)      surfaceType = VOXEL.STONE;  // bare rock
-                    else if (slope >= 2)  surfaceType = VOXEL.DIRT;
-                    else                  surfaceType = VOXEL.GRASS;
-                } else {
-                    // plains — original logic
-                    if (height <= 10)     surfaceType = VOXEL.SAND;
-                    else if (slope >= 2)  surfaceType = VOXEL.DIRT;
-                    else                  surfaceType = VOXEL.GRASS;
-                }
+                const made = this.columnMaterials(wx, wz, height, slope);
+                const surfaceType = made.surface;
+                const midLayer    = made.sub;
 
                 for (let y = 0; y < H; y++) {
 

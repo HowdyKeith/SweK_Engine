@@ -7076,7 +7076,7 @@ import { BiomeDecorPool } from "./world/biomeDecorPool.js"; // round 214
 import { CaveCarver } from "./world/caveCarver.js";
 import { getWorldSeed, ensureSeeded } from "./engine/worldSeed.js";   // round 359
 import { RuinPlacer } from "./world/ruinPlacer.js";
-import { VoxelRenderer }  from "./render/voxelrenderer.js";
+import { VoxelRenderer, voxelColor }  from "./render/voxelrenderer.js";
 import { acquireGL, probeGpuString, showGLUnavailable } from "./render/glBootstrap.js";   // v2777 - defensive GL + leak-free GPU probe
 import { Vegetation }     from "./render/vegetation.js";       // v418 — instanced grass
 import { MossPatches }    from "./render/mossPatches.js";      // v4076 — instanced moss, on stone/dirt tops
@@ -7211,6 +7211,7 @@ import { AquariumDemo }      from "./simulation/AquariumDemo.js";       // v1378
 import { OpenSeaDemo }       from "./simulation/OpenSeaDemo.js";        // v1380 — open-water reuse of AquaticLife
 import { DungeonKit }       from "./simulation/DungeonKit.js";        // v1388 — modular-model dungeon (KayKit/Kenney)
 import { onDrawnGround } from "./render/groundCover.mjs";   // what stands on the ground is drawn only where the ground is
+import { FarGround, HAZE } from "./render/farGround.mjs";   // the ground past the loaded chunks, out to the horizon
 import { makeKitScatter }   from "./simulation/KitScatter.js";       // v1403 — folder-driven prop scatter
 import { gridFromAscii, gridFromImage } from "./simulation/DungeonLayout.js";   // v1405 — import map layouts
 import { blendMorphPositions, listMorphTargets, weightsFromMap, applyMorphToVBO, resetMorphVBO } from "./gpu/morphTargets.js";   // v1391/1394 — blendshapes
@@ -9712,25 +9713,36 @@ chunkStreamer.onChunkUnloaded = (key) => { try { renderer.removeChunkMesh(key); 
 // fades into the horizon right at the load edge (hides the pop-in wall) and the
 // fade follows the grid as it grows on idle (gridGrow). Recomputes only when the
 // radius changes; the other renderers already mirror renderer.fogFar/fogNear.
+// With distant hills there is no edge to hide, and the haze belongs to them.
 window.autoFog = {
     isOn: () => { try { return localStorage.getItem("voxelengine.autoFog") !== "0"; } catch { return true; } },
-    set:  (on) => { try { localStorage.setItem("voxelengine.autoFog", on ? "1" : "0"); } catch {} _lastFogRadius = -1; },
+    set:  (on) => { try { localStorage.setItem("voxelengine.autoFog", on ? "1" : "0"); } catch {} _lastFogFar = -1; },
 };
 window.drawDistance = {
     get: () => world.gridRadius,
     // growGrid takes how many rings to ADD. Given the radius itself, picking 8 loaded 15 rings and picking 6 loaded 13.
-    set: (chunks) => { const r = Math.max(3, Math.min(48, Math.round(chunks))), more = r - world.gridRadius; if (more > 0) { try { world.growGrid?.(more); } catch {} } world.gridRadius = r; _lastFogRadius = -1; return r; },
+    set: (chunks) => { const r = Math.max(3, Math.min(48, Math.round(chunks))), more = r - world.gridRadius; if (more > 0) { try { world.growGrid?.(more); } catch {} } world.gridRadius = r; _lastFogFar = -1; return r; },
 };
-let _lastFogRadius = -1;
+// The ground past the loaded chunks, in big blocks out to the horizon (render/farGround.mjs). Not on a stage that
+// hides the ground, not round a world that was flattened (hills would stand at the edge of its floor), and not under a
+// moon or space sky.
+const farGround = new FarGround(gl, world, { colorOf: voxelColor });
+const _hillsShown = () => farGround.enabled && !world.flat && !_stageHidesBackground() && !skyRenderer.mode;   // mode 1 is a sky seen from space
+window.distantHills = {
+    isOn:  () => { try { return localStorage.getItem("voxelengine.distantHills") !== "0"; } catch { return true; } },
+    set:   (on) => { try { localStorage.setItem("voxelengine.distantHills", on ? "1" : "0"); } catch {} farGround.enabled = !!on; },
+    state: () => ({ on: farGround.enabled, shown: _hillsShown(), tiles: farGround.tiles.size, waiting: farGround._todo.length, built: farGround.built, buildMs: farGround.buildMs, drawn: renderer.stats.farGround }),
+};
+farGround.enabled = window.distantHills.isOn();
+let _lastFogFar = -1;
 setInterval(() => {
     try {
         if (!window.autoFog.isOn()) return;
-        const r = world.gridRadius, cs = world.chunkSize || 16;
-        if (r === _lastFogRadius) return;
-        _lastFogRadius = r;
-        const edge = r * cs;
-        renderer.fogFar  = edge * 0.95;
-        renderer.fogNear = edge * 0.45;
+        const far = _hillsShown() ? HAZE : world.gridRadius * (world.chunkSize || 16) * 0.95;
+        if (far === _lastFogFar) return;
+        _lastFogFar = far;
+        renderer.fogFar  = far;
+        renderer.fogNear = far * 0.45 / 0.95;
     } catch {}
 }, 750);
 // v877 — expose so external overlay modules (cape-shield, magic carpet)
@@ -30366,6 +30378,8 @@ function loop(t, xrFrame) {
 
     // v332 — chunk streaming. Cheap early-return when disabled, and while a stage hides the ground.
     chunkStreamer.tick(!_stageHidesBackground());
+    renderer.farGround = _hillsShown() ? farGround : null;
+    if (renderer.farGround) farGround.update(camera.position);
 
     // v430 — spread hydraulic-erosion tile generation across frames,
     // ahead of the camera, so crossing into a new 128-unit tile no longer
@@ -31599,7 +31613,7 @@ function loop(t, xrFrame) {
                     up.y = right.z * fwd.x - right.x * fwd.z;
                     up.z = right.x * fwd.y - right.y * fwd.x;
                     _csmParm.position = camera.position;               // buildLightMatrices consumes synchronously
-                    _csmParm.fovY   = camera.fovY ?? Math.PI / 4;
+                    _csmParm.fovY   = camera.fov ?? Math.PI / 4;
                     _csmParm.aspect = canvas.width / canvas.height;
                     csm.buildLightMatrices(_csmParm, renderer.sunDir);
                     for (let i = 0; i < csm.getNumCascades(); i++) {

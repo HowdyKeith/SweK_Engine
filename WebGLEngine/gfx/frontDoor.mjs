@@ -408,6 +408,7 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "ui/dockNotify.js", why: "v4943 -- reached through ui/peerRequestNotify.js, which imports it: the dock's generic notification card the peer request card is built on." }),
     Object.freeze({ module: "ui/peerKeyNotify.js", why: "v4945 -- reached through ui/dockedGauges.js's lazy import (ccr-ca830954-770ho4, merged for this publish): the dock card for a new SweK box asking this one for its signing key, shown only to a browser on this computer. Measured against origin/main's walk of main.js (784 -> 785), the one module in the difference. Found by this gate in the ship skill's step 4b run." }),
     Object.freeze({ module: "render/groundCover.mjs", why: "2026-12-23, UNNUMBERED until the ship -- reached directly from main.js, and through render/vegetation.js, render/mossPatches.js and render/rootArchLandmark.js: grass, moss, trees, decor and the root arch are drawn only where the ground under them is drawn. Measured against the walk of main.js before it (785 -> 786), the one module in the difference." }),
+    Object.freeze({ module: "render/farGround.mjs", why: "2026-12-23, UNNUMBERED until the ship -- reached directly from main.js: the ground past the loaded chunks, in big blocks out to the horizon, worked out from the world's own height formula. Measured against the walk of main.js before it (786 -> 787), the one module in the difference." }),
 ]);
 export const REACH_LOST_SINCE_V4407 = Object.freeze([]);
 
