@@ -5601,10 +5601,12 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-garden-tree-in-the-pond",
-        blocker: "OPEN",
-        what: "The pond mirrors the sky and the predator but not the birch behind it.",
-        how: "In still air a second copy of the tree's parts, turned upside down, drawn only where there is water, would do for a person. In ripples the image must be broken up by the slopes, for the key as well as the card.",
-        why: "A person looking at the still pond expects the tree in it.",
+        blocker: "OPEN -- half done and handed over on 2026-12-24 (section 19.5 of the note): the image is built and checked, its 66 registered flights are not flown, and the page does not show it yet. About an hour of flights on four cores, then the page.",
+        what: "The pond on rain-garden.html mirrors the sky and the predator but not the birch behind it. world/pondMirror.mjs now does, for the answer key and the card, broken up by the ripples; it is an option, treeInPond, that nothing on the page turns on. "
+            + "Whether it goes on for everybody hangs on whether it startles the fly or hides a predator from it: ten forecasts and the rule for the page stand in section 19.4, written before any flight.",
+        how: "Section 19.5 has it step by step: put the 63 faults listed at the foot of tools/ship/pondMirror-selfcheck.mjs into it one at a time; run tools/ship/flyRoamRun.mjs --round 19 once, commit brain/fly_mirror.json unread, read it, score every forecast in 19.6; then the page as the rule says, and take this entry out. "
+            + "All on the branch claude/wizardly-einstein-wr30pd.",
+        why: "Keith asked for it, and a person looking at the still pond expects the tree in it.",
     },
     {
         id: "rain-garden-roaming-flies",
