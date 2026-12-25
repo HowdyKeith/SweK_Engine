@@ -153,3 +153,18 @@ These numbers were seen before registering, and the setups below were chosen fro
 - Changing the page is Keith's call.
 
 **The expectations were on the right side but for one:** reading 3 was given 42 and is shown.
+
+## KEITH'S CALL 2026-12-25: "Put seven on the page"
+
+**On `bomber.html`, with either hand trained in the battleship, picking a sharper sight than `green` now sets the number this round found fair:**
+
+| sight | the fruit fly's hand | the GPU Brain's hand |
+|---|---|---|
+| `middle` | 4 fruit fly trainers, 5 GPU Brain trainers, 2 jets | 5 fruit fly trainers, 5 GPU Brain trainers, 2 jets |
+| `regular` | 5 fruit fly trainers, 2 jets | 3 jets |
+| `ace` | 5 fruit fly trainers, 2 jets | no fair number is known: 3 trainers or 2 jets, as before |
+
+- **Whichever of the hand, the sight, the class and the pilot is picked last,** and by a link that names them and no number. The number can still be changed after.
+- **Where the table names no trainers at `regular` or `ace`,** three are sent as before and are nearly no fight: the GPU Brain's against either hand, and any against the GPU Brain's.
+- Behind `green` nothing changes, and the page's opening fight is the same.
+- The tooltips of the number and of the gunners say it.
