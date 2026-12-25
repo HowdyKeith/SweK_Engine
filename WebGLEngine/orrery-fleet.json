@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "b14527680e396e758684cc05d9d63700a6148a38",
+ "head": "006d250b16bb90c30a94e8df3494550590dd0320",
  "bodies": {
   "abyssal-garden": [
    {
@@ -25,8 +25,8 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1509781,
-    "sha": "4250ee8c2898e92f32bff47b72a74b7f8c25bfff"
+    "bytes": 1510159,
+    "sha": "86792a9c10e6fa4136814be912a7b6e8477ba366"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -616,8 +616,8 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1509781,
-    "sha": "4250ee8c2898e92f32bff47b72a74b7f8c25bfff"
+    "bytes": 1510159,
+    "sha": "86792a9c10e6fa4136814be912a7b6e8477ba366"
    },
    {
     "path": "clients.html",
@@ -1361,8 +1361,8 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1509781,
-    "sha": "4250ee8c2898e92f32bff47b72a74b7f8c25bfff"
+    "bytes": 1510159,
+    "sha": "86792a9c10e6fa4136814be912a7b6e8477ba366"
    },
    {
     "path": "aquarelle.html",
@@ -1546,8 +1546,8 @@
    },
    {
     "path": "gpu/gpuAssetLoader.js",
-    "bytes": 97116,
-    "sha": "b147dee5786cceae9dc54f76bbd00c9f3d577116"
+    "bytes": 97750,
+    "sha": "056d249d74040df7530042388bf4f9a1ea9d8f97"
    },
    {
     "path": "graph_viewer.html",
@@ -1596,8 +1596,8 @@
    },
    {
     "path": "main.js",
-    "bytes": 3887796,
-    "sha": "7b039ed26ba912e2c1d2eda62295b4021b00d53a"
+    "bytes": 3895157,
+    "sha": "2b71539376266d6ce37fd3a40fe1afe934645fba"
    },
    {
     "path": "mpm3d.html",
@@ -2131,8 +2131,8 @@
    },
    {
     "path": "view.html",
-    "bytes": 22104,
-    "sha": "ce276dffd8af8c9e2308cb1fc8ea21f515a03eb2"
+    "bytes": 22113,
+    "sha": "86792a9c10e6fa4136814be912a7b6e8477ba366"
    },
    {
     "path": "voxearth.html",
