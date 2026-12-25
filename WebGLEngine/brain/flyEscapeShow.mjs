@@ -11,7 +11,8 @@
 //
 // THE PICTURES ARE RAY-CAST FROM THE EPISODE'S OWN VOXELS: a ray a pixel, through the house's blocks (the plan's cells, the same the environment stamped into its world), the ground, the mover (a
 // sphere of the environment's radius at the height of the fly's eye) and, in the outside view, the fly. No GPU: the page is to open anywhere, and the gate holds the pictures without a browser.
-//   view3d(ep, k, cam, w, h)   from a camera that orbits the site: { az, el, dist } (radians, cells)
+//   view3d(ep, k, cam, w, h)   from a camera that orbits the site: { az, el, dist } (radians, cells); `at` [x, y, z] orbits another point (2026-12-25, brain/flyEscapeJump.mjs), and a frame's `lift` is how
+//                              high the fly is drawn
 //   eyeView(ep, k, w, h)       FROM THE FLY'S EYE, ALL THE WAY ROUND: a column of the picture is a bearing (the middle is straight ahead, the two edges are behind), a row an elevation
 //                              (EYE_ELEV: 30 degrees below the horizon to 60 above). A fly's two eyes see nearly the whole sphere at once, coarsely; this is that, one lens a pixel.
 //                              THE MOVER'S DISC IN THIS PICTURE IS WHAT THE ENVIRONMENT CALLS ITS ANGULAR SIZE, and how fast it grows is the looming rate.
@@ -154,7 +155,7 @@ function cast(ep, f, ox, oy, oz, dx, dy, dz, withFly, eye, out) {
     // the mover and the fly: spheres
     const sphere = (sx0, sy0, sz0, rad) => { const lx = sx0 - ox, ly = sy0 - oy, lz = sz0 - oz, tc = lx * dx + ly * dy + lz * dz, d2 = lx * lx + ly * ly + lz * lz - tc * tc; if (d2 > rad * rad) return Infinity; const th = Math.sqrt(rad * rad - d2), t = tc - th; return t > 1e-4 ? t : (tc + th > 1e-4 && !eye ? tc + th : Infinity); };
     if (f.mover) { const t = sphere(f.mover.x, EYE_HEIGHT, f.mover.z, BIRD_RADIUS); if (t < best) { const col = eye ? COLOURS.mover : f.mover.kind === "strike" ? COLOURS.strike : COLOURS.pass, s = eye ? 1 : 0.75 + 0.25 * Math.max(0, (oy + dy * t - EYE_HEIGHT) / BIRD_RADIUS); best = t; what = "mover"; r = col[0] * s; g = col[1] * s; b = col[2] * s; } }
-    if (withFly) { const t = sphere(f.x, FLY_RADIUS, f.z, FLY_RADIUS); if (t < best) { best = t; what = "fly"; r = COLOURS.fly[0]; g = COLOURS.fly[1]; b = COLOURS.fly[2]; } }
+    if (withFly) { const t = sphere(f.x, FLY_RADIUS + (f.lift || 0), f.z, FLY_RADIUS); if (t < best) { best = t; what = "fly"; r = COLOURS.fly[0]; g = COLOURS.fly[1]; b = COLOURS.fly[2]; } }
     if (what === "sky") { const k = Math.max(0, Math.min(1, dy * 1.6)); r = COLOURS.horizon[0] + (COLOURS.sky[0] - COLOURS.horizon[0]) * k; g = COLOURS.horizon[1] + (COLOURS.sky[1] - COLOURS.horizon[1]) * k; b = COLOURS.horizon[2] + (COLOURS.sky[2] - COLOURS.horizon[2]) * k; }
     out[0] = r; out[1] = g; out[2] = b;
     return what;
@@ -166,7 +167,7 @@ const finish = (width, height, data, counts) => { let h = 0x811c9dc5; for (let i
 /** See the header. `counts` is how many pixels met each thing. */
 export function view3d(ep, k, cam = CAM, width = 320, height = 220) {
     const f = frameOf(ep, k); sizeOf(width, height);
-    const az = cam.az ?? CAM.az, el = Math.max(0.05, Math.min(1.5, cam.el ?? CAM.el)), dist = cam.dist ?? CAM.dist, fov = cam.fov ?? CAM.fov, tx = SITE / 2, ty = 1, tz = SITE / 2;
+    const az = cam.az ?? CAM.az, el = Math.max(0.05, Math.min(1.5, cam.el ?? CAM.el)), dist = cam.dist ?? CAM.dist, fov = cam.fov ?? CAM.fov, [tx, ty, tz] = cam.at || [SITE / 2, 1, SITE / 2];
     const ox = tx + dist * Math.cos(el) * Math.cos(az), oy = ty + dist * Math.sin(el), oz = tz + dist * Math.cos(el) * Math.sin(az);
     let fx = tx - ox, fy = ty - oy, fz = tz - oz; const fl = Math.hypot(fx, fy, fz); fx /= fl; fy /= fl; fz /= fl;
     let rx = -fz, rz = fx; const rl = Math.hypot(rx, rz); rx /= rl; rz /= rl;                       // right = forward x up, flat

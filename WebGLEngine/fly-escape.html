@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="demo:title" content="The Fly Escapes">
-<meta name="demo:desc" content="Watch a fly feed in the yard of its voxel house and run home from what flies at it, in 3D (drag to turn) and through the fly's own eye, all the way round: the mover is a disc that looms. Flies written by hand, or trained flies from the escape rounds played from the rounds' own results. Nothing is trained on the page.">
+<meta name="demo:desc" content="Watch a fly feed in the yard of its voxel house and run home from what flies at it, in 3D (drag to turn) and through the fly's own eye, all the way round: the mover is a disc that looms. Flies written by hand, or trained flies from the escape rounds played from the rounds' own results. Or watch the jump: three flies meet the same strike in slow motion, and you see when each takes off. Nothing is trained on the page.">
 <title>SweK The Fly Escapes</title>
 <!-- fly-escape.html -- UNNUMBERED (the version is chosen at ship time). The episode and both pictures are brain/flyEscapeShow.mjs's: episode() plays one episode of brain/rl/escapeEnv.mjs with a fly,
-     view3d() and eyeView() ray-cast a tick from the episode's own voxels. The trained flies' weights are read from the rounds' committed results files. Gate: tools/ship/flyEscapeShow-selfcheck.mjs. -->
+     view3d() and eyeView() ray-cast a tick from the episode's own voxels. The trained flies' weights are read from the rounds' committed results files. Gate: tools/ship/flyEscapeShow-selfcheck.mjs.
+     2026-12-25, "Watch the jump" (#jump): three flies and one strike, slowed down, with a chart of when each jumps. The flies, the meeting, the camera and the words are brain/flyEscapeJump.mjs's.
+     Gate: tools/ship/flyEscapeJump-selfcheck.mjs. -->
 <style>
   :root { --ink:#dbe6f5; --dim:#7e93ad; --edge:#243247; --bg:#080b11; }
   html,body { margin:0; background:var(--bg); color:var(--ink); font:13px system-ui,sans-serif; }
@@ -28,19 +30,64 @@
   .bar i { position:absolute; top:0; bottom:0; background:#8fd0ff; }
   .val { font:11px ui-monospace,monospace; color:var(--ink); text-align:right; }
   #choice { font:600 12px ui-monospace,monospace; margin:6px 0 10px; }
+  /* the second view: three flies, one strike (brain/flyEscapeJump.mjs) */
+  .controls { display:contents; } [hidden] { display:none !important; }
+  .tabs { display:flex; gap:6px; } .tabs button[aria-selected="true"] { background:#20405e; border-color:#8fd0ff; color:#fff; }
+  #jump { display:block; --trained:#338ced; --shown:#e76624; --model:#00a888; }
+  .three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; max-width:1180px; }
+  @media (max-width:760px) { .three { grid-template-columns:1fr; } }
+  .three figure { margin:0; min-width:0; } .three canvas { aspect-ratio:264/198; }
+  .three figcaption { display:grid; grid-template-columns:10px 1fr; gap:1px 7px; align-items:center; margin:0 0 5px; font-weight:600; } .three figcaption small { grid-column:2; font-weight:400; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .key { flex:none; width:10px; height:10px; border-radius:3px; display:inline-block; } .key.trained { background:var(--trained); } .key.shown { background:var(--shown); } .key.model { background:var(--model); }
+  .state { margin:5px 0 0; min-height:2.8em; line-height:1.4; color:var(--ink); } #jstats { margin:0 0 10px; min-height:1.4em; }
+  .under { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:8px 22px; max-width:1180px; margin-top:6px; } @media (max-width:900px) { .under { grid-template-columns:1fr; } }
+  #stay { aspect-ratio:180/45; } #chart { position:relative; } #chart svg { display:block; width:100%; height:auto; cursor:ew-resize; touch-action:none; }
+  #chart text { font:11px system-ui,sans-serif; fill:var(--dim); } #chart text.lane { fill:var(--ink); }
+  #tip { position:absolute; pointer-events:none; background:#131c28; border:1px solid var(--edge); border-radius:7px; padding:6px 9px; font-size:12px; line-height:1.45; white-space:nowrap; } #tip b { color:#fff; }
+  #time { width:100%; box-sizing:border-box; padding:0; margin:6px 0 2px; }
+  #jump table { border-collapse:collapse; width:100%; font-size:12px; font-variant-numeric:tabular-nums; } #jump th, #jump td { text-align:right; padding:4px 6px; border-bottom:1px solid var(--edge); } #jump th { font-weight:600; color:var(--dim); } #jump th:first-child, #jump td:first-child { text-align:left; }
+  #said2 { color:var(--dim); line-height:1.5; } #said2 p { margin:0 0 9px; }
 </style>
 </head>
 <body>
 <header>
   <h1>The Fly Escapes</h1>
+  <nav class="tabs" role="tablist" aria-label="What to watch"><button id="tab-life" role="tab" aria-selected="true" aria-controls="life">One fly, a whole life</button><button id="tab-jump" role="tab" aria-selected="false" aria-controls="jump">Watch the jump: three flies, one strike</button></nav>
+  <div class="controls" id="life-controls">
   <label>fly <select id="kind"></select></label>
   <label>from <select id="round"></select></label>
   <label>draw <select id="draw"></select></label>
   <label>episode <input id="seed" type="number" min="1" max="99999999" value="900001"></label>
   <button id="play">Pause</button><button id="one">Step</button><button id="again">Restart</button>
   <label>speed <select id="speed"><option value="4">slow</option><option value="8" selected>steady</option><option value="20">fast</option></select></label>
+  </div>
+  <div class="controls" id="jump-controls" hidden>
+  <label id="set-label">eye <select id="set"></select></label>
+  <label>trained flies, draw <select id="jdraw"></select></label>
+  <button id="prev" aria-label="the strike before">&#8249;</button><label>strike <select id="strike"></select></label><button id="next">Next strike</button>
+  <button id="jplay">Pause</button><button id="jstep">Step</button><button id="jagain">Again</button>
+  <label>speed <select id="jspeed"><option value="1.5">very slow</option><option value="3" selected>slow</option><option value="8">quicker</option></select></label>
+  </div>
 </header>
-<main>
+<main id="jump" role="tabpanel" aria-labelledby="tab-jump" hidden>
+  <p id="jstats" class="state">reading the flies...</p>
+  <div class="three" id="three"></div>
+  <div class="under">
+    <section>
+      <h2>How big the strike looks from where the fly sits, and when each fly jumps</h2>
+      <div id="chart"></div>
+      <input id="time" type="range" min="0" max="1" step="0.05" value="0" aria-label="time in the strike">
+      <h2>What a fly that stays put would see, all the way round</h2>
+      <canvas id="stay" width="720" height="180"></canvas>
+    </section>
+    <section>
+      <h2 id="table-title">This strike, and all of them</h2>
+      <table><thead><tr><th>fly</th><th>jumps at (cells)</th><th>ticks to spare</th><th>looks (degrees)</th><th id="mean-head">mean of all (cells)</th></tr></thead><tbody id="rows"></tbody></table>
+      <div id="said2" style="margin-top:12px"></div>
+    </section>
+  </div>
+</main>
+<main id="life" role="tabpanel" aria-labelledby="tab-life">
   <div class="views">
     <h2>From outside (drag to turn)</h2>
     <canvas id="out" width="320" height="220"></canvas>
@@ -59,6 +106,7 @@
 </main>
 <script type="module">
 import * as S from "/brain/flyEscapeShow.mjs";
+import * as Jm from "/brain/flyEscapeJump.mjs";
 
 const el = (id) => document.getElementById(id), out = el("out"), g = out.getContext("2d"), eye = el("eye"), ge = eye.getContext("2d"), files = new Map(), TRAINED = new Set([...S.ARMS, ...S.VISION_ARMS, ...S.DEGREE_ARMS, ...S.SPLIT_ARMS]);
 const small = document.createElement("canvas"); small.width = 180; small.height = 45; const gs = small.getContext("2d");
@@ -125,7 +173,109 @@ out.addEventListener("pointermove", (e) => { if (!drag) return; cam.az = drag.az
 for (const type of ["pointerup", "pointercancel"]) out.addEventListener(type, () => { drag = null; });
 window.swekEscapeSeek = (tick) => { if (!ep) return; setPlaying(false); k = Math.max(0, Math.min(ep.ticks, Math.round(tick))); paint(); };
 window.swekEscapeTurn = (az, elv) => { cam.az = az; cam.el = elv; if (ep) paint(); };
-start();
+
+// ---- the second view: three flies meet the same strike, in slow motion. The flies, the strike and the camera are brain/flyEscapeJump.mjs's; here they are painted and played ----
+const JW = 264, JH = 198, UP = 2, STRIKES = 40, SVG = "http://www.w3.org/2000/svg", jrecords = new Map(), panels = new Map(), stay = el("stay"), gst = stay.getContext("2d");
+let M = null, jcam = null, u = 0, jplaying = !matchMedia("(prefers-reduced-motion: reduce)").matches, jtoken = 0, frame = 0, clock = 0, lives = null, line = null;
+const draw = (tag, attrs, parent, text) => { const n = document.createElementNS(SVG, tag); for (const [a, v] of Object.entries(attrs)) n.setAttribute(a, v); if (text !== undefined) n.textContent = text; parent.appendChild(n); return n; };
+const make = (tag, parent, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; parent.appendChild(n); return n; };
+const ticks = (n) => `${n} tick${n === 1 ? "" : "s"}`, away = (m, t) => { const f = Jm.between(m, t); return f.mover ? Math.hypot(f.mover.x - f.x, f.mover.z - f.z) : null; };
+for (const [id, set] of Object.entries(Jm.SETS)) option(el("set"), id, set.label);
+el("set-label").hidden = Object.keys(Jm.SETS).length < 2;
+
+function fillPanels(set) {
+  el("three").textContent = ""; panels.clear();
+  for (const fly of Jm.SETS[set].flies) {
+    const fig = make("figure", el("three")), cap = make("figcaption", fig); make("i", cap, "", "key " + fly.id); make("b", cap, fly.short); make("small", cap, fly.label);
+    const c = make("canvas", fig), tiny = document.createElement("canvas"); c.width = JW * UP; c.height = JH * UP; c.id = "see-" + fly.id; tiny.width = JW; tiny.height = JH;
+    panels.set(fly.id, { c, g: c.getContext("2d"), tiny, t: tiny.getContext("2d"), state: make("p", fig, "", "state") });
+  }
+}
+/** What a fly is doing at time u, in words. */
+function stateOf(m) {
+  const f = Jm.between(m, u), j = m.jump, d = away(m, u);
+  if (m.caught && u >= m.over) return "CAUGHT.";
+  if (!j || u <= j.t) return f.mover ? `feeding; the strike is ${d.toFixed(1)} cells away` : "feeding";
+  const how = `jumped with the strike ${j.dist.toFixed(2)} cells away, ${ticks(M.contact - j.t)} before it would have been caught`;
+  return f.away === 0 && u > j.t + 1 ? "back at its food; it " + how : "OFF! It " + how;
+}
+function paintJump() {
+  const views = [];
+  for (const m of M.meets) {
+    const p = panels.get(m.fly.id), v = S.view3d(Jm.lookAt(m, u), 0, jcam, JW, JH); views.push(v.hash);
+    p.t.putImageData(new ImageData(v.data, v.width, v.height), 0, 0); p.g.imageSmoothingEnabled = false; p.g.drawImage(p.tiny, 0, 0, p.c.width, p.c.height);
+    const f = M.stay.frames[0]; p.g.strokeStyle = "rgba(255,255,255,0.8)"; p.g.lineWidth = 2; p.g.setLineDash([7, 5]); p.g.beginPath();   // how near a strike must come to catch it
+    for (let i = 0; i <= 48; i++) { const a = i / 24 * Math.PI, q = Jm.spotOn(jcam, p.c.width, p.c.height, [f.x + Jm.CATCH * Math.cos(a), 0, f.z + Jm.CATCH * Math.sin(a)]); if (q) p.g[i ? "lineTo" : "moveTo"](q[0], q[1]); }
+    p.g.stroke(); p.g.setLineDash([]); p.state.textContent = stateOf(m);
+  }
+  const e = S.eyeView(Jm.lookAt(M.stay, Math.min(u, M.contact)), 0, small.width, small.height); gs.putImageData(new ImageData(e.data, e.width, e.height), 0, 0); gst.imageSmoothingEnabled = false; gst.drawImage(small, 0, 0, stay.width, stay.height);
+  const left = M.contact - u, d = u <= M.contact ? away(M.stay, u) : null;
+  el("jstats").textContent = left > 0 ? `${left.toFixed(1)} ticks before the catch; the strike is ${d.toFixed(1)} cells away and fills ${Jm.sizeOf(d).toFixed(0)} degrees of the view` : "a fly that had stayed would have been caught by now";
+  el("time").value = u; if (line) { const x = line.x(u); line.head.setAttribute("x1", x); line.head.setAttribute("x2", x); }
+  window.swekJump = { set: M.set, k: M.k, seed: M.seed, contact: M.contact, from: M.from, to: M.to, u, playing: jplaying, done: u >= M.to, jumps: Object.fromEntries(M.meets.map((m) => [m.fly.id, m.jump])), caught: M.meets.map((m) => m.caught), views, stay: e.hash, cam: { az: jcam.az, el: jcam.el }, means: el("rows").dataset.means || null, error: null };
+}
+/** The chart: how big the strike looks against time, and under it a lane a fly: feeding, the jump, away. */
+function drawChart() {
+  const box = el("chart"); box.textContent = ""; const W = Math.max(330, Math.min(680, Math.round(box.clientWidth) || 680)), H = 300, L = 112, R = 14, top = 14, base = 180, lane = 24, svg = draw("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "How big the strike looks in degrees against ticks before the catch, and when each fly jumps. The table beside it has the numbers." }, box);
+  const x = (t) => L + (t - M.from) / (M.to - M.from) * (W - L - R), y = (deg) => base - deg / 90 * (base - top), set = Jm.SETS[M.set];
+  for (const deg of [0, 30, 60, 90]) { draw("line", { x1: L, x2: W - R, y1: y(deg), y2: y(deg), stroke: "#243247" }, svg); draw("text", { x: L - 8, y: y(deg) + 4, "text-anchor": "end" }, svg, deg + "\u00b0"); }
+  for (let t = Math.ceil((M.from - M.contact) / 4) * 4; t <= M.to - M.contact; t += 4) { const at = x(M.contact + t); draw("text", { x: at, y: H - 20, "text-anchor": "middle" }, svg, t > 0 ? "+" + t : String(t)); draw("line", { x1: at, x2: at, y1: base, y2: base + 5, stroke: "#243247" }, svg); }
+  draw("text", { x: W < 560 ? W - R : (L + W - R) / 2, y: H - 4, "text-anchor": W < 560 ? "end" : "middle" }, svg, "ticks before and after a fly that stayed would be caught (0)");
+  if (set.stops) { const at = y(180 / Math.PI / 2); draw("line", { x1: L, x2: W - R, y1: at, y2: at, stroke: "#7e93ad", "stroke-width": 1.5, "stroke-dasharray": "6 4" }, svg); draw("text", { x: W - R, y: at - 6, "text-anchor": "end" }, svg, "told no more from here: 29\u00b0"); }
+  const pts = []; for (let t = M.from; t <= M.contact; t += 0.25) { const d = away(M.stay, t); if (d) pts.push(`${x(t).toFixed(1)},${y(Jm.sizeOf(d)).toFixed(1)}`); }
+  const cut = draw("clipPath", { id: "plot" }, svg); draw("rect", { x: L, y: top, width: W - L - R, height: base - top }, cut);   // in the last tick before the catch it fills more than 90 degrees
+  draw("polyline", { points: pts.join(" "), "clip-path": "url(#plot)", fill: "none", stroke: "#dbe6f5", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  M.meets.forEach((m, i) => { const at = base + 24 + i * lane, c = `var(--${m.fly.id})`, j = m.jump ? m.jump.t : null, back = j === null ? null : m.frames.findIndex((f) => f.t > j + 1 && f.away === 0), end = M.to;
+    draw("text", { x: L - 8, y: at + 4, "text-anchor": "end", class: "lane" }, svg, m.fly.short);
+    const bar = (a, b) => { if (b > a) draw("rect", { x: x(a), y: at - 4, width: Math.max(1, x(b) - x(a)), height: 8, rx: 3, fill: c }, svg); };
+    bar(M.from, j ?? (m.caught ? m.over : end)); if (j === null) return;
+    draw("line", { x1: x(j), x2: x(back > 0 ? back : end), y1: at, y2: at, stroke: c, "stroke-width": 2, opacity: 0.45 }, svg); if (back > 0) bar(back, end);
+    draw("line", { x1: x(j), x2: x(j), y1: y(Jm.sizeOf(m.jump.dist)), y2: at, stroke: c, opacity: 0.6 }, svg); draw("circle", { cx: x(j), cy: at, r: 6, fill: c, stroke: "#080b11", "stroke-width": 2 }, svg); });
+  const cross = draw("line", { y1: top, y2: H - 34, x1: 0, x2: 0, stroke: "#7e93ad", visibility: "hidden" }, svg), head = draw("line", { y1: top, y2: H - 34, x1: 0, x2: 0, stroke: "#fff", "stroke-width": 1.5 }, svg);
+  const tip = make("div", box); tip.id = "tip"; tip.hidden = true;
+  const at = (e) => { const b = svg.getBoundingClientRect(); return Math.max(M.from, Math.min(M.to, M.from + ((e.clientX - b.left) / b.width * W - L) / (W - L - R) * (M.to - M.from))); }; let held = false;
+  svg.addEventListener("pointermove", (e) => { const t = Math.round(at(e)), d = t <= M.contact ? away(M.stay, t) : null, n = M.contact - t; cross.setAttribute("x1", x(t)); cross.setAttribute("x2", x(t)); cross.setAttribute("visibility", "visible");
+    tip.textContent = ""; make("b", tip, d === null ? `${ticks(-n)} after` : d.toFixed(2) + " cells"); make("div", tip, d === null ? "the strike is gone" : `${n === 0 ? "the catch" : ticks(n) + " before the catch"}; looks ${Jm.sizeOf(d).toFixed(0)} degrees`); for (const m of M.meets) if (m.jump && m.jump.t === t) make("div", tip, m.fly.short + " jumps"); tip.hidden = false;
+    const b = svg.getBoundingClientRect(), px = x(t) / W * b.width; tip.style.top = "4px"; tip.style.left = Math.min(px + 10, b.width - tip.offsetWidth - 2) + "px"; if (held) seekJump(at(e)); });
+  svg.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+  svg.addEventListener("pointerdown", (e) => { held = true; svg.setPointerCapture(e.pointerId); seekJump(at(e)); }); for (const type of ["pointerup", "pointercancel"]) svg.addEventListener(type, () => { held = false; });
+  line = { x, head };
+}
+function fillTable(means) {
+  const rows = el("rows"); rows.textContent = ""; rows.dataset.means = means ? means.map((q) => `${q.id} ${q.dist === null ? "none" : q.dist.toFixed(3)} ${q.caught}`).join("; ") : "";
+  M.meets.forEach((m, i) => { const tr = make("tr", rows), name = make("td", tr), q = means && means[i]; make("i", name, "", "key " + m.fly.id); name.appendChild(document.createTextNode(" " + m.fly.short));
+    make("td", tr, m.jump ? m.jump.dist.toFixed(2) : "never"); make("td", tr, m.jump ? String(M.contact - m.jump.t) : "caught"); make("td", tr, m.jump ? Jm.sizeOf(m.jump.dist).toFixed(0) : ""); make("td", tr, !q ? "..." : q.dist === null ? "never" : q.dist.toFixed(2) + (q.caught ? `, ${q.caught} caught` : "")); });
+  el("mean-head").textContent = `mean of all ${STRIKES} (cells)`; el("table-title").textContent = `This strike, and all ${STRIKES}`;
+}
+function playJump(now) { if (!M || !jplaying) return; u = Math.min(M.to, u + Math.min(0.1, (now - clock) / 1000) * Number(el("jspeed").value)); clock = now; if (u >= M.to) { jplaying = false; el("jplay").textContent = "Play"; } paintJump(); if (jplaying) frame = requestAnimationFrame(playJump); }
+function setJump(on) { jplaying = on; el("jplay").textContent = on ? "Pause" : "Play"; cancelAnimationFrame(frame); if (!M) return; if (on) { if (u >= M.to) u = M.from; clock = performance.now(); frame = requestAnimationFrame(playJump); } else paintJump(); }
+function seekJump(t) { if (!M) return; u = Math.max(M.from, Math.min(M.to, t)); setJump(false); }
+let meansOf = null, shownSet = null;
+async function startJump() {
+  const mine = ++jtoken, set = el("set").value, D = Jm.SETS[set]; cancelAnimationFrame(frame); if (shownSet !== set) { fillPanels(set); shownSet = set; }
+  try {
+    for (const f of Jm.filesOf(set)) if (!jrecords.has(f)) { const res = await fetch("/" + f); if (!res.ok) throw new Error(`/${f} answered ${res.status}`); jrecords.set(f, (await res.text()).split("\n").filter(Boolean).map((l) => JSON.parse(l))); }
+    if (mine !== jtoken) return;
+    if (!lives) { lives = Jm.strikeLives(STRIKES); lives.forEach((s, i) => option(el("strike"), s, `${i + 1} of ${STRIKES}`)); }
+    if (el("jdraw").dataset.set !== set) { el("jdraw").textContent = ""; for (const k of Jm.drawsIn(set, jrecords)) option(el("jdraw"), k, String(k)); el("jdraw").value = String(D.draw); el("jdraw").dataset.set = set; el("said2").textContent = ""; for (const t of Jm.saidJump(set)) make("p", el("said2"), t); }
+    const k = Number(el("jdraw").value); M = Jm.meeting(set, jrecords, k, Number(el("strike").value)); jcam = Jm.cameraFor(M); u = M.from; el("time").min = M.from; el("time").max = M.to; drawChart(); const key = `${set} ${k}`; fillTable(meansOf && meansOf.key === key ? meansOf.v : null); paintJump();
+    if (!meansOf || meansOf.key !== key) setTimeout(() => { if (mine !== jtoken) return; meansOf = { key, v: Jm.over(set, jrecords, k, lives) }; fillTable(meansOf.v); paintJump(); }, 30);
+    if (jplaying) setJump(true);
+  } catch (e) { if (mine !== jtoken) return; M = null; el("jstats").textContent = "the flies could not be shown: " + e.message; window.swekJump = { set, error: String(e.message) }; }
+}
+function show(which) {
+  const jump = which === "jump"; el("jump").hidden = !jump; el("jump-controls").hidden = !jump; el("life").hidden = jump; el("life-controls").hidden = jump; el("tab-jump").setAttribute("aria-selected", String(jump)); el("tab-life").setAttribute("aria-selected", String(!jump));
+  if (jump) { clearTimeout(timer); token++; startJump(); } else { jtoken++; cancelAnimationFrame(frame); start(); }
+  history.replaceState(null, "", jump ? "#jump" : location.pathname + location.search);
+}
+el("tab-life").addEventListener("click", () => show("life")); el("tab-jump").addEventListener("click", () => show("jump"));
+el("jplay").addEventListener("click", () => setJump(!jplaying)); el("jstep").addEventListener("click", () => { if (M) seekJump(Math.floor(u + 1e-9) + 1); }); el("jagain").addEventListener("click", () => { if (M) { u = M.from; setJump(true); } });
+const strikeBy = (n) => { const sel = el("strike"); if (!lives) return; sel.selectedIndex = (sel.selectedIndex + n + STRIKES) % STRIKES; jplaying = true; startJump(); };
+el("prev").addEventListener("click", () => strikeBy(-1)); el("next").addEventListener("click", () => strikeBy(1)); for (const id of ["set", "jdraw", "strike"]) el(id).addEventListener("change", () => { jplaying = true; startJump(); });
+el("time").addEventListener("input", () => seekJump(Number(el("time").value)));
+window.addEventListener("resize", () => { if (M && !el("jump").hidden) { drawChart(); paintJump(); } });
+window.swekJumpSeek = seekJump;
+show(location.hash === "#jump" ? "jump" : "life");
 </script>
 </body>
 </html>
