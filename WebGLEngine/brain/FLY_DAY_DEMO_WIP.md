@@ -7612,3 +7612,21 @@ node tools/flyDayStage15bAgg.mjs brain/flyDay-stage15b.node.json brain/flyDay-st
 **The registration stands as written:** nothing in 29.2, 29.3 or 29.4 was amended for this build. The fetch and the one read follow (29.8), with the file and its record committed unread first.
 
 **NOT CHECKED at this step:** everything 29.6 lists, and the extract against the real tables -- its three passes have only ever run on 29 made-up rows, not on 25,568,639.
+
+### 29.8 THE ONE READ (2026-12-25, `node tools/flyDayStage16Agg.mjs vendor/male-cns/gf-outputs.json brain/flyDay-stage16.fetch.json`, run once; load 1.03 before and after, nothing else running)
+
+**FETCH (integrity) MISSED, so by 29.3's own rule nothing was read.** Sixteen of its seventeen checks held; one did not:
+
+```
+  MISSED the extract ran twice and gave the same file (07f3e9e3 and 5309f87f)
+```
+
+**BRIER over 1 (FETCH alone: it missed, and nothing is read): 0.8100** (FETCH 0.90 -> 0).
+
+The sixteen that held: the file parses, 12a's circuit and 12a″'s inputs parse, all three tables are the release's by sha256, the weights table's 25,568,639 rows, the file is this section's (`DNp01`, via `PSI`), the record is this section's (`fly-day-stage16`, section 29), the record names the three tables the file does, the two Giant Fibers are 12a's bodies typed `DNp01` on 12a's sides (10001 R, 10010 L), every one of the 655 rows is out of a Giant Fiber onto a target of the file's with a weight of at least 1, the rows and the targets and the via cells are sorted, the counts are the rows' (655 rows, 548 targets, 2 via), every target's own input holds what the Giant Fibers give it, the via cells are the targets whose type matches the key and all of them, and every via row is out of a via cell onto a target the file holds.
+
+**Why it missed: the check asked for more than 29.3 registered, and the fetch is sound.** 29.3 registered "the extract run twice and **equal but for `fetchedAt`**". `tools/flyGfJumpFetch.mjs` tested exactly that and found it true: both runs' canonical hashes (the file without `fetchedAt`) are `0309341f89f3e9a1...`. But `fetchCheck` in `brain/flyGfJump.mjs` demanded that the two runs' **raw** sha256 be equal as well -- and they never can be, because each file carries the second it was written: `07f3e9e3...` and `5309f87f...`. The check was impossible to satisfy, and 29.7's own sweep round could not see it, because the gate's made-up record gave both extracts the same raw hash, which no real record ever has.
+
+**So this is a fault in the reader's own check, not a fault in the data**, and 0.8100 is what it cost: FETCH was forecast at 90%, and the first read of this stage missed it. Nothing of the file was read: the only numbers above that come from it are counts the extract itself printed at the fetch (655 rows, 548 targets, 2 via cells), the two Giant Fibers' bodyIds, types and sides, and the tables' hashes. **No synapse count, no type list, no measure and no row has been read.**
+
+What follows is 12a's path when its FETCH missed (21.8 to 21.11): the check is corrected to the rule 29.3 registered, the gate is made to hold a realistic record so that the old behaviour cannot pass again, the sweep is re-run, and the file is read a second time (29.10), which carries its own Brier score. **29.4's forecasts are not changed, and this read's 0.8100 stands.**
