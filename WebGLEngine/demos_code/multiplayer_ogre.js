@@ -277,6 +277,9 @@ function flashBombOverlay() {
 
 export default {
     id:    "multiplayer_ogre",
+    terrain: true,          // its creatures walk on the land, so the land is on show
+    isolation: "quiet",
+    view: { ground: 12, pitch: -0.2 },   // down among them: they come from all around the place where you start
     label: "MULTIPLAYER OGRE WAVES (FULL ARC)",
     hint:  "Server-authoritative waves with player HP, death/respawn, auto-progression, session leaderboard",
     controls: [

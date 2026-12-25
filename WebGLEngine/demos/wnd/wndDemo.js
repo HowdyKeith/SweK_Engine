@@ -33,7 +33,7 @@ export class WndDemo {
         if (this.entityId !== null) this.renderer.remove(this.entityId);
         this.entityId = this.renderer.add({
             wnd: this.wnd,
-            position: [(this.camera.position?.x ?? 0), 8, (this.camera.position?.z ?? 0) - 14],
+            position: [(this.camera.position?.x ?? 0), (this.camera.position?.y ?? 8), (this.camera.position?.z ?? 0) - 14],
             scale: 8,
             mode: this.mode,
             steps: this.steps,
@@ -174,7 +174,7 @@ export class WndDemo {
             if (this.entityId !== null) this.renderer.remove(this.entityId);
             this.entityId = this.renderer.add({
                 wnd, mode: this.mode, steps: this.steps, density: this.density,
-                position: [(this.camera.position?.x ?? 0), 8, (this.camera.position?.z ?? 0) - 14],
+                position: [(this.camera.position?.x ?? 0), (this.camera.position?.y ?? 8), (this.camera.position?.z ?? 0) - 14],
                 scale: 8,
             });
             this._setStatus(`imported ${file.name} · ${wnd.width}×${wnd.height}×${wnd.depth}`);

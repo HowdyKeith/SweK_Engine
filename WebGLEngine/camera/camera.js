@@ -719,6 +719,11 @@ export class Camera {
         this._fovKickAmp = 0; this._fovKickUntilT = 0; this._fovKickDuration = 1;
         this._fovSprint = 0; this._sprinting = false; this._fovLastT = 0;
         this.viewProj = new Float32Array(16);
+        // The two halves of viewProj, for the renderers whose shaders take them apart (the .p3d, .ovm, .mol, .mto and .wnd
+        // ones, the splats, and the radiance cache and flow demos). They read these from the day they were written, and
+        // the camera had neither, so each of them threw on its first frame and drew nothing.
+        this.viewMatrix = new Float32Array(16);
+        this.projMatrix = new Float32Array(16);
 
         this._attachInput();
     }
@@ -808,7 +813,7 @@ export class Camera {
         this._fovSprint += (_sprTarget - this._fovSprint) * Math.min(1, _fdt * 8);
         const _fovEff = this.fov + _fovK + this._fovSprint;
         buildViewProj(this.viewProj, { x: camX, y: camY, z: camZ }, this.yaw, this.pitch,
-                      _fovEff, this.near, this.far, aspect);
+                      _fovEff, this.near, this.far, aspect, this.viewMatrix, this.projMatrix);
     }
 
     // Round 28 — trigger camera shake. amp = world units, durationMs.
@@ -1052,6 +1057,14 @@ export class Camera {
 
     setWorld(world) {
         this.world = world;
+    }
+
+    /** Turn to face a point. Demos have always asked for this (ctx.lookAt, the centipede arcade) and nothing answered:
+     *  the method was not there, and every caller skips it when it is missing. */
+    lookAt(x, y, z) {
+        const dx = x - this.position.x, dy = y - this.position.y, dz = z - this.position.z;
+        this.yaw = Math.atan2(dx, -dz);
+        this.pitch = Math.max(-1.5, Math.min(1.5, Math.atan2(dy, Math.hypot(dx, dz))));
     }
 
     setMode(mode) {

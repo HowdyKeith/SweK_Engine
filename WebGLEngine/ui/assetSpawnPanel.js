@@ -180,7 +180,7 @@ export function mountAssetSpawnPanel(carrySpawn) {
         glbStatus = "loading...";
         glbItems = [];
         renderRows();
-        fetch("/assets/list", { cache: "no-cache" })
+        fetch("/assets/list?meshes=1", { cache: "no-cache" })
             .then(r => r.json())
             .then(j => {
                 const names = (j && j.ok && Array.isArray(j.assets)) ? j.assets

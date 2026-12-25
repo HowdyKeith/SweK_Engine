@@ -326,6 +326,14 @@ void main() {
             // the screen; curve = 1.5% of linear-depth range.
             float threshold = lC * 0.015 + 0.04;
             float edge = smoothstep(threshold, threshold * 2.0, grad);
+            // Grass (render/vegetation.js writes 0 into the picture's unused alpha): a line round every blade turns a meadow
+            // into black sticks. The step in depth shows on both sides of a blade, so the ground next to it counts too.
+            if (edge > 0.0) {
+                ivec2 size = textureSize(uScene, 0), top = size - 1, at = ivec2(vUV * vec2(size));
+                float keep = 1.0;
+                for (int i = 0; i < 9; i++) keep = min(keep, texelFetch(uScene, clamp(at + ivec2(i % 3, i / 3) - 1, ivec2(0), top), 0).a);
+                if (keep < 0.02) edge = 0.0;
+            }
             // Outline color blends OVER scene; never makes pixels
             // brighter than they should be.
             col = mix(col, uOutlineColor, edge * uOutlineStrength);

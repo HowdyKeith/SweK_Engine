@@ -147,7 +147,7 @@ export class MtoDemo {
             if (this.entityId !== null) this.renderer.remove(this.entityId);
             this.entityId = this.renderer.add({
                 mto, colorMode: this.colorMode,
-                position: [(this.camera.position?.x ?? 0), 5, (this.camera.position?.z ?? 0) - 18],
+                position: [(this.camera.position?.x ?? 0), (this.camera.position?.y ?? 5), (this.camera.position?.z ?? 0) - 18],
             });
             this._setStatus(`imported ${file.name} · ${mto.count} samples`);
         } catch (e) {

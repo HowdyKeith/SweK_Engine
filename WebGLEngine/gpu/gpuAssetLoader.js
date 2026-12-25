@@ -106,7 +106,7 @@ export class GPUAssetLoader {
         if (this._listCachePending) return this._listCachePending;
         this._listCachePending = (async () => {
             try {
-                const r = await fetch(`${this.basePath.replace(/GPU_Assets\/?$/, "")}assets/list`);
+                const r = await fetch(`${this.basePath.replace(/GPU_Assets\/?$/, "")}assets/list?meshes=1`);
                 const j = await r.json();
                 this._listCache = j.ok ? (j.formats || {}) : {};
             } catch {

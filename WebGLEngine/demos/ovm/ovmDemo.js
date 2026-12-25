@@ -602,7 +602,7 @@ void main() {
 
         // ---- PASS 1: shadow depth from light's POV ----
         if (this.shadowsEnabled) {
-            const prevViewport = gl.getParameter(gl.VIEWPORT);
+            const prevViewport = gl.getParameter(gl.VIEWPORT), prevTarget = gl.getParameter(gl.FRAMEBUFFER_BINDING);
             gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFBO);
             gl.viewport(0, 0, SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
             gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -614,7 +614,9 @@ void main() {
             gl.uniform3f(this.u_shadow_orig, this._origin[0], this._origin[1], this._origin[2]);
             gl.drawElementsInstanced(gl.TRIANGLES, this.indexCount, gl.UNSIGNED_SHORT, 0, this.instanceCount);
             gl.bindVertexArray(null);
-            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            // Back to the target the frame is being drawn into, which is not the canvas: the finished picture is painted
+            // over whatever is drawn there, and this mesh with it.
+            gl.bindFramebuffer(gl.FRAMEBUFFER, prevTarget);
             gl.viewport(prevViewport[0], prevViewport[1], prevViewport[2], prevViewport[3]);
         }
 

@@ -9,8 +9,11 @@
 //   forward = (sin(yaw)*cos(pitch),  sin(pitch),  -cos(yaw)*cos(pitch))
 // At yaw=0, pitch=0 the camera looks down -Z (standard OpenGL).
 // Positive pitch tilts up. World up axis is +Y.
+//
+// viewOut and projOut, when given, get the two halves by themselves: a shader that lights or sizes things in
+// camera space takes them apart. They come from the same numbers as the product, so the three always agree.
 
-export function buildViewProj(out, position, yaw, pitch, fov, near, far, aspect) {
+export function buildViewProj(out, position, yaw, pitch, fov, near, far, aspect, viewOut = null, projOut = null) {
     const cy = Math.cos(yaw);
     const sy = Math.sin(yaw);
     const cp = Math.cos(pitch);
@@ -56,6 +59,19 @@ export function buildViewProj(out, position, yaw, pitch, fov, near, far, aspect)
     const p10 = 0,          p11 = f,           p12 = 0,                       p13 = 0;
     const p20 = 0,          p21 = 0,           p22 = (far + near) * nf,       p23 = -1;
     const p30 = 0,          p31 = 0,           p32 = 2 * far * near * nf,     p33 = 0;
+
+    if (viewOut) {
+        viewOut[0]  = v00; viewOut[1]  = v01; viewOut[2]  = v02; viewOut[3]  = v03;
+        viewOut[4]  = v10; viewOut[5]  = v11; viewOut[6]  = v12; viewOut[7]  = v13;
+        viewOut[8]  = v20; viewOut[9]  = v21; viewOut[10] = v22; viewOut[11] = v23;
+        viewOut[12] = v30; viewOut[13] = v31; viewOut[14] = v32; viewOut[15] = v33;
+    }
+    if (projOut) {
+        projOut[0]  = p00; projOut[1]  = p01; projOut[2]  = p02; projOut[3]  = p03;
+        projOut[4]  = p10; projOut[5]  = p11; projOut[6]  = p12; projOut[7]  = p13;
+        projOut[8]  = p20; projOut[9]  = p21; projOut[10] = p22; projOut[11] = p23;
+        projOut[12] = p30; projOut[13] = p31; projOut[14] = p32; projOut[15] = p33;
+    }
 
     // out = P * V (column-major multiply, hand-unrolled)
     out[0]  = p00 * v00 + p10 * v01 + p20 * v02 + p30 * v03;

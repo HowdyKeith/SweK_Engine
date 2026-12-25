@@ -55,8 +55,13 @@ export const SPAWN = { x: 0, y: -SPHERE_RADIUS + 5, z: 0, yaw: 0 };
 // consumes both directly) -- only colour and rotation need fabricating. An identity rotation is not an
 // approximation standing in for a discarded real one: sphereCloud()'s own scale is equal on all three axes
 // (isotropic), so a sphere-shaped splat renders identically under any rotation, identity included.
+// The look of the room's wall seen from inside: one smooth color all round gives the eye nothing to move against, so
+// the wall is checkered, sectors around by bands from floor to ceiling. `size` draws the splats smaller than the ones that
+// are walked on, which overlap so much that the pattern would blur away.
+export const SPLAT_WALL_LOOK = { colorLow: [40, 70, 140], colorHigh: [170, 200, 235], checker: { sectors: 12, bands: 8, dim: 0.45 }, size: 0.45 };
+
 export function cloudToParsedSplats(cloud, opts = {}) {
-    const { colorLow = [120, 150, 210], colorHigh = [225, 235, 255] } = opts;
+    const { colorLow = [120, 150, 210], colorHigh = [225, 235, 255], checker = null, size = 1 } = opts;
     const { count, positions, scales, opacities } = cloud;
     const colors = new Uint8Array(count * 4);
     const rotations = new Float32Array(count * 4);
@@ -69,13 +74,16 @@ export function cloudToParsedSplats(cloud, opts = {}) {
     const spanY = Math.max(1e-6, maxY - minY);
     for (let i = 0; i < count; i++) {
         const t = (positions[i * 3 + 1] - minY) / spanY;
-        colors[i * 4 + 0] = Math.round(colorLow[0] + (colorHigh[0] - colorLow[0]) * t);
-        colors[i * 4 + 1] = Math.round(colorLow[1] + (colorHigh[1] - colorLow[1]) * t);
-        colors[i * 4 + 2] = Math.round(colorLow[2] + (colorHigh[2] - colorLow[2]) * t);
+        let k = 1;
+        if (checker) {
+            const around = Math.floor((Math.atan2(positions[i * 3 + 2], positions[i * 3]) / (2 * Math.PI) + 0.5) * checker.sectors);
+            if ((around + Math.floor(t * checker.bands)) & 1) k = checker.dim;
+        }
+        for (let c = 0; c < 3; c++) colors[i * 4 + c] = Math.round((colorLow[c] + (colorHigh[c] - colorLow[c]) * t) * k);
         colors[i * 4 + 3] = Math.max(0, Math.min(255, Math.round((opacities[i] ?? 1) * 255)));
         rotations[i * 4] = 1;   // identity quaternion component -- irrelevant for an isotropic splat, see above
     }
-    return { count, positions, colors, scales, rotations, sh1: null, format: "sphereCloud" };
+    return { count, positions, colors, scales: size === 1 ? scales : scales.map((s) => s * size), rotations, sh1: null, format: "sphereCloud" };
 }
 
 export function buildSplatWalkWorld(opts = {}) {

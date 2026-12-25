@@ -106,7 +106,7 @@ export class AssetMenu {
     async _refresh() {
         try {
             const [aRes, mRes] = await Promise.all([
-                fetch("/assets/list"),
+                fetch("/assets/list?meshes=1"),
                 fetch("/models/list?dir=scene"),
             ]);
             const aJson = await aRes.json();

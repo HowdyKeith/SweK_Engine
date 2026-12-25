@@ -31,6 +31,8 @@ export default {
     id:    "pinball",
     label: "PINBALL",
     hint:  "drop-in code-demo example",
+    terrain: true,          // the table is built from blocks, and without this they are hidden
+    isolation: "quiet",
     controls: [
         "Mouse / WASD — look around the table",
         "Space — relaunch ball if it falls off",
@@ -41,7 +43,7 @@ export default {
     start({ world, renderer, camera, router, persistence, toaster }) {
         // Wipe whatever was on screen
         try {
-            world.regenerate();
+            world.flatten({ floorY: 0 });      // an empty room: the hills here reach the height of the table
             renderer.meshes.clear();
             persistence.clear();
         } catch (e) {
@@ -91,10 +93,10 @@ export default {
             kind: "ball",
         });
 
-        // Camera: overhead, slightly behind
-        camera.x = 0;
-        camera.y = baseY + 22;
-        camera.z = -TABLE_D/2 - 16;
+        // Camera: overhead, slightly behind the open end, where a player stands. A yaw of 0 looks toward -Z, the launcher.
+        camera.position.x = 0;
+        camera.position.y = baseY + 22;
+        camera.position.z = TABLE_D/2 + 16;
         camera.yaw = 0;
         camera.pitch = -0.65;
 

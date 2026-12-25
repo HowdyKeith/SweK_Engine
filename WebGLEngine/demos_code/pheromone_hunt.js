@@ -157,6 +157,9 @@ function renderViz() {
 
 export default {
     id:    "pheromone_hunt",
+    terrain: true,          // its creatures walk on the land, so the land is on show
+    isolation: "quiet",
+    view: { ground: 12, pitch: -0.2 },   // down among them: they come from all around the place where you start
     label: "PHEROMONE HUNT (TRACKING AI)",
     hint:  "Hunter aliens follow your scent trail — no line-of-sight, only smell",
     controls: [

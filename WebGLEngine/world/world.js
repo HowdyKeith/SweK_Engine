@@ -53,6 +53,7 @@ export class VoxelWorld {
 
         this.chunks = new Map();
         this.flat = false;          // flatten() made this world: a bare floor, with nothing of the landscape in it
+        this.flatFloor = null;      // and that floor: { y, voxel }
 
         // --------------------------------------------------------
         // v2797 — WASM TERRAIN GENERATION (optional fast path)
@@ -283,22 +284,28 @@ export class VoxelWorld {
     flatten({ floorY = 0, floorVoxel = VOXEL.STONE } = {}) {
         this.chunks.clear();
         this.flat = true;
+        this.flatFloor = { y: floorY, voxel: floorVoxel };
         this._invalidateVisibleCache();
-        const S = this.chunkSize;
         for (let cx = -this.gridRadius; cx <= this.gridRadius; cx++) {
             for (let cz = -this.gridRadius; cz <= this.gridRadius; cz++) {
-                const chunk = new Chunk(cx, cz, this.chunkSize, this.chunkHeight);   // all AIR
-                if (floorY >= 0 && floorY < this.chunkHeight) {
-                    for (let x = 0; x < S; x++)
-                        for (let z = 0; z < S; z++)
-                            chunk.set(x, floorY, z, floorVoxel);
-                }
-                chunk.dirty = true;
-                this.chunks.set(`${cx},${cz}`, chunk);
+                this.chunks.set(`${cx},${cz}`, this._flatChunk(cx, cz));
             }
         }
         if (this._regenListeners) for (const fn of this._regenListeners) { try { fn(); } catch {} }
         console.log(`[World] flattened — clean floor at y=${floorY}`);
+    }
+
+    // One chunk of a flattened world: air, and the one floor. generateChunk hands these out too while the world is flat,
+    // so the ground that streams in around the camera is more of the same floor. It used to be the hills again.
+    _flatChunk(cx, cz) {
+        const chunk = new Chunk(cx, cz, this.chunkSize, this.chunkHeight), S = this.chunkSize, { y, voxel } = this.flatFloor;   // all AIR
+        if (y >= 0 && y < this.chunkHeight) {
+            for (let x = 0; x < S; x++)
+                for (let z = 0; z < S; z++)
+                    chunk.set(x, y, z, voxel);
+        }
+        chunk.dirty = true;
+        return chunk;
     }
 
     // Round 90 — subscribe to terrain regenerate events. Used by
@@ -558,6 +565,18 @@ export class VoxelWorld {
         return Math.max(1, Math.min(this.chunkHeight - 1, Math.floor(h)));
     }
 
+    // The ground's height at ANY position: each block's own height at its middle, sloping to its neighbors in between.
+    // _heightAt answers only at whole positions, the eroded tiles being a grid, and gives NaN anywhere else. It has to
+    // stay that way: the walkers (terrainWalk's autoGround) and the camera's ground clamps ask it between blocks to
+    // find out which kind of world this is. Things that glide over the ground ask here.
+    groundAt(x, z) {
+        if (this.flat) return this.flatFloor.y;
+        const u = x - 0.5, v = z - 0.5, x0 = Math.floor(u), z0 = Math.floor(v), fx = u - x0, fz = v - z0;
+        const near = this._heightAt(x0, z0) * (1 - fx) + this._heightAt(x0 + 1, z0) * fx;
+        const far = this._heightAt(x0, z0 + 1) * (1 - fx) + this._heightAt(x0 + 1, z0 + 1) * fx;
+        return near * (1 - fz) + far * fz;
+    }
+
     // Round 133 — domain warping + ridged multifractal for natural
     // terrain shapes. Round 135 — this is now the BASE function
     // (un-eroded). The public _heightAt above queries an erosion cache
@@ -810,6 +829,7 @@ export class VoxelWorld {
     }
 
     generateChunk(cx, cz) {
+        if (this.flat) return this._flatChunk(cx, cz);
 
         const chunk = new Chunk(cx, cz, this.chunkSize, this.chunkHeight);
 

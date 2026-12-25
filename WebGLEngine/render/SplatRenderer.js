@@ -127,8 +127,12 @@ void main() {
 
     // Compute perspective Jacobian J at viewCenter
     float z = max(-viewCenter.z, 0.001);
-    float fx = uViewport.x / (2.0 * uTanFov);
+    float fx = uViewport.y / (2.0 * uTanFov);   // the angle is the vertical one and pixels are square: from the width, every splat came out stretched sideways
     float fy = uViewport.y / (2.0 * uTanFov);
+    // Near the edge of the view and close by, the footprint below grows without end and one splat beside the camera covered
+    // the whole picture. The slant is held to 1.3 times the view's own, as in the original 3D Gaussian Splatting renderer.
+    float limY = 1.3 * uTanFov * z, limX = limY * uViewport.x / uViewport.y;
+    viewCenter.xy = clamp(viewCenter.xy, vec2(-limX, -limY), vec2(limX, limY));
     mat3 J = mat3(
         fx / z,    0.0,        0.0,
         0.0,      -fy / z,     0.0,
@@ -156,7 +160,7 @@ void main() {
     Cyy += 0.3;
     float det = Cxx * Cyy - Cxy * Cxy;
     float aaCompensation = sqrt(max(0.001, det_unfilt / det));
-    if (det <= 0.0) {
+    if (det <= 0.0 || -viewCenter.z < max(effScale.x, max(effScale.y, effScale.z))) {   // or the camera is inside it: its flat footprint would be the whole picture
         // Degenerate — emit zero-area quad to discard
         gl_Position = vec4(0.0, 0.0, 0.0, 0.0);
         vConicXY = vec2(0.0); vConicZ = 0.0; vQuadPx = vec2(0.0);
@@ -176,7 +180,7 @@ void main() {
     float radius = ceil(3.0 * sqrt(max(lambda1, lambda2)));
 
     // Splat center in pixel coords (NDC → pixels)
-    vec4 clipCenter = uProj * viewCenter;
+    vec4 clipCenter = uProj * uView * vec4(aPos, 1.0);
     vec2 ndcCenter = clipCenter.xy / clipCenter.w;
     vec2 pxCenter = (ndcCenter * 0.5 + 0.5) * uViewport;
 

@@ -6162,7 +6162,10 @@ const server = http.createServer((req, res) => {
         }
         // v799 — Universal Asset Library routes
         if (req.method === "GET" && sp === "/assets/status") { reply(Promise.resolve(assetLibraryBridge.status())); return; }
-        if (req.method === "GET" && sp === "/assets/list") {
+        // Two lists share this address. The engine's own, the model files in GPU_Assets/, is asked for with ?meshes=1 and
+        // answered further down. Before that this one, the library's, answered for both, without the names and formats the
+        // engine reads, so it took every model in the folder for missing.
+        if (req.method === "GET" && sp === "/assets/list" && !/[?&]meshes=1(&|$)/.test(req.url)) {
             const u = new URL(req.url, "http://x");
             const filter = {
                 source: u.searchParams.get("source") || undefined,
@@ -19404,14 +19407,14 @@ function _refreshGpuAsync() {
         return;
     }
 
-    // GET /assets/list — enumerate GPU_Assets/ for available meshes.
+    // GET /assets/list?meshes=1 — enumerate GPU_Assets/ for available meshes.
     // Three lookup paths in order of precedence:
     //   1. <name>.glb  (round 17 — direct GLB with embedded textures)
     //   2. <name>/mesh.json  (folder format — VBA-exported JSON+BIN)
     //   3. <name>.json  (older flat format)
     // Returns the union, deduplicated. The client passes names directly
     // to assetLoader.loadAsset() which tries .glb first internally.
-    if (req.method === "GET" && req.url === "/assets/list") {
+    if (req.method === "GET" && req.url === "/assets/list?meshes=1") {
         const assetsDir = path.join(ENGINE_ROOT, "GPU_Assets");
         const found = new Set();
         // Round 193 — also return a per-asset formats map so the client

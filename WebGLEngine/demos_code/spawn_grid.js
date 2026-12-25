@@ -200,6 +200,9 @@ function renderViz(ctx) {
 
 export default {
     id:    "spawn_grid",
+    terrain: true,          // its creatures walk on the land, so the land is on show
+    isolation: "quiet",
+    view: { ground: 12, pitch: -0.2 },   // down among them: they come from all around the place where you start
     label: "SPAWN ZONES (CA → ENEMY SPAWNING)",
     hint:  "Conway-style CA decides where enemies emerge — Day & Night ruleset",
     controls: [

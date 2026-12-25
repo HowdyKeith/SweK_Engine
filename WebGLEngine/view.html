@@ -434,7 +434,7 @@ async function initQueueMode() {
     if (entries === "__async_all_glb__") {
         setStatus("scanning /assets/list…");
         try {
-            const r = await fetch("/assets/list", { cache: "no-store" });
+            const r = await fetch("/assets/list?meshes=1", { cache: "no-store" });
             if (!r.ok) { setStatus("/assets/list unreachable", true); return; }
             const j = await r.json();
             const formats = j?.formats || {};

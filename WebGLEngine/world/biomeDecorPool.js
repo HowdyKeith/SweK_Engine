@@ -145,6 +145,7 @@ export class BiomeDecorPool {
         const clearFirst = opts.clearFirst !== false;     // default true
 
         if (clearFirst) this.clear();
+        const turn = this._turn;
 
         const t0 = (typeof performance !== "undefined") ? performance.now() : Date.now();
         const r = region >> 1;
@@ -188,6 +189,10 @@ export class BiomeDecorPool {
             if (tiles.length === 0) resolveAll();
             else trySchedule();
         });
+
+        // The workers took a while. If the pool was cleared meanwhile, this plan is for ground that is no longer there: its
+        // props went on top of the next plan's, or into a demo that had asked for a bare floor.
+        if (turn !== this._turn) return { placed: 0, skipped: "superseded" };
 
         // Apply results on main thread
         let totalPlaced = 0;
@@ -249,6 +254,7 @@ export class BiomeDecorPool {
 
     // Despawn everything this pool placed (for re-plan on regen)
     clear() {
+        this._turn = (this._turn || 0) + 1;   // plans still with the workers are for the old ground
         if (!this.router) return;
         for (const id of this.placedEntities) {
             try { this.router.exec({ type: "entity:despawn", id }); } catch {}

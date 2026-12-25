@@ -63,6 +63,7 @@ export default {
     label: "SKIRMISH PROTOTYPE (mech tactics \u2014 scalable board)",
     hint: "Digital front-end prototype for a tabletop mech skirmish — AI vs AI, vs AI, or hot-seat",
     isolation: "exclusive",
+    view: { x: 0, y: 24, z: 27, pitch: -0.72 },   // across the table, from side B's end
     displayOrder: 6,
     controls: [
         "AI vs AI auto-plays on start — mechs maneuver, fire, push, ram, and die",
@@ -73,9 +74,12 @@ export default {
 
     start() {
         const stage = (typeof window !== "undefined") ? window._stage : null;
-        const router = window.router;
-        if (stage) try { stage.enter({ floor: true }); } catch {}
-        if (!router) { console.warn("[skirmish] router not ready"); return; }
+        if (!window.router) { console.warn("[skirmish] router not ready"); return; }
+        // The board is its own floor. The stage's plate lies five below the camera, which is above the board.
+        if (stage) try { stage.enter({ floor: false }); } catch {}
+        // An empty stage draws only what is registered with it, so every piece is, as it is set down. The board, the units
+        // and the dice used to be there and hidden.
+        const router = { exec(c) { const r = window.router.exec(c); if (c.type === "entity:spawnMesh" && r && r.id != null) { try { stage?.add(r.id); } catch {} } return r; } };
 
         const S = {
             game: null, mode: "aivai", room: "skirmish1", net: { seq: 0 }, boardSize: 8,

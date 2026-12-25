@@ -575,8 +575,10 @@ export class SplatScene {
         // per-layer draw path) reads the same world transform.
         this._resolveWorldMatrices();
 
-        const view = camera.view ?? camera._view ?? null;
-        const proj = camera.proj ?? camera.projection ?? camera._proj ?? null;
+        // The engine's camera calls them viewMatrix and projMatrix. Without them every cloud fell back to loose points
+        // of four pixels over the distance, less than a pixel from fifteen units away.
+        const view = camera.view ?? camera._view ?? camera.viewMatrix ?? null;
+        const proj = camera.proj ?? camera.projection ?? camera._proj ?? camera.projMatrix ?? null;
 
         // Count visible layers for merged-path eligibility
         let visibleCount = 0;

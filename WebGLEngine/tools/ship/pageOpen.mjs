@@ -113,6 +113,64 @@ export async function openPages({ browser, base, pages, seconds = 4, workers = 3
     return out;
 }
 
+/** Below this many pixels that differ from the one beside or under them, a picture shows nothing: a sky has none, five small cubes have a few hundred. Of a picture 640 by 360. */
+export const SCENE_EDGES = 60;
+
+/** What one line of the console says about the demo that is running, or null: what the engine itself reports when a demo's code throws or its drawing fails. */
+export function demoFaultOf(line) {
+    const t = String(line || "").split("\n")[0].trim().slice(0, 200);
+    return /\[demos_code:[^\]]+\] (start|stop|tick):|\brender failed\b|\bdemo\b.*\bfailed\b|GL_INVALID|shader.*(error|failed)/i.test(t) && !/fetch|\b40\d\b|not reachable/i.test(t) ? "drawing: " + t : null;
+}
+
+/**
+ * Pick every demo of the engine page's menu, as a person would, and look at the picture. A demo has a fault when an error comes with it, when another demo is running afterwards, when the camera is lost, or when
+ * the picture stays empty for `seconds`: until v4952 no check looked, and fifteen of ninety showed an empty sky or their panel alone. Only the engine's own picture counts, and canvases that cover a quarter of
+ * the window, not panels. Each worker has a page of its own and goes through its share in it, one after another, because what a demo leaves behind is a fault of the next one's picture.
+ * Demos that are pages of their own (external) are openPages' business. Results as from openPages, with "demo:<id>" for the url; a name that two demos share is a fault of "demos".
+ */
+export async function openDemos({ browser, base, only = null, seconds = 25, workers = 3, onPage = () => {} }) {
+    const out = [], errors = new Map(); let ids = null, waiting;
+    const listed = new Promise((r) => { waiting = r; });
+    const work = async (w) => {
+        const ctx = await browser.newContext({ viewport: { width: 640, height: 360 }, proxy: { server: "http://127.0.0.1:9", bypass: `127.0.0.1,localhost,${Object.values(os.networkInterfaces()).flat().filter((i) => i && i.family === "IPv4").map((i) => i.address).join(",")}` } });
+        try {
+            await holdFrames(ctx);
+            await ctx.addInitScript(() => { for (const [k, v] of Object.entries({ "voxelengine.firstRunSetup": "1", "voxelengine.welcomeSeen": "1", "voxelengine.placeNames": "0", "swek.assetsFolderPrompt": "done" })) try { localStorage.setItem(k, v); } catch { /* no storage */ } window.open = () => null; });
+            const page = await ctx.newPage(), eye = await ctx.newPage(); let now = "demos"; await page.bringToFront();
+            const note = (f) => { if (f) errors.set(now, (errors.get(now) || new Set()).add(f)); };
+            page.on("pageerror", (e) => note("error: " + String((e && e.message) || e).split("\n")[0].slice(0, 200))); page.on("console", (m) => { if (/error|warning/.test(m.type())) note(demoFaultOf(m.text())); }); page.on("dialog", (d) => d.dismiss().catch(() => {}));
+            await page.goto(`${base}/${ENGINE_PAGE}`, { waitUntil: "domcontentloaded", timeout: 60000 });
+            await page.waitForFunction(() => window._engineBooting === false && window.demoManager?.list, null, { timeout: 120000, polling: 250 });
+            // the demos of demos_code/ come in one by one after the start: wait until no more do
+            const menu = await page.evaluate(async () => { let last = -1, same = 0, l = []; while (same < 6) { l = window.demoManager.list(); same = l.length === last ? same + 1 : 0; last = l.length; await new Promise((r) => setTimeout(r, 500)); } return l; });
+            if (w === 0) {
+                const twice = menu.map((m) => m.id).filter((id, i, all) => all.indexOf(id) !== i); ids = menu.filter((m) => !m.external && (!only || only.includes(m.id))).map((m) => m.id);
+                if (twice.length) { out.push({ url: "demos", faults: twice.map((id) => `two demos are called ${id}`), ms: 0 }); onPage(out.at(-1)); }
+                ids = [...new Set(ids)]; waiting();
+            } else await listed;
+            for (let id; (id = ids.shift());) {
+                const t0 = Date.now(), faults = new Set(); let edges = 0; now = "demo:" + id;
+                try {
+                    const threw = await page.evaluate((id) => { try { window.demoManager.setById(id); return ""; } catch (e) { return String((e && e.message) || e); } }, id); if (threw) faults.add("error: " + threw.slice(0, 200));
+                    for (let first = true; first || (edges < SCENE_EDGES && Date.now() - t0 < seconds * 1000); first = false) {
+                        await page.waitForTimeout(first ? 2000 : 1000);
+                        await page.evaluate(() => { const own = window.renderer?.gl?.canvas, all = innerWidth * innerHeight; if (!document.getElementById("only-pictures")) { const st = document.createElement("style"); st.id = "only-pictures"; st.textContent = "body *{visibility:hidden!important} canvas.is-picture{visibility:visible!important}"; document.head.append(st); } for (const c of document.querySelectorAll("canvas")) { const r = c.getBoundingClientRect(); c.classList.toggle("is-picture", c === own || r.width * r.height * 4 >= all); } });
+                        const png = (await page.screenshot({ timeout: 30000 })).toString("base64");
+                        edges = await eye.evaluate(async (png) => { const im = await createImageBitmap(await (await fetch("data:image/png;base64," + png)).blob()), c = new OffscreenCanvas(im.width, im.height), x = c.getContext("2d"); x.drawImage(im, 0, 0); const { data: d, width: w, height: h } = x.getImageData(0, 0, im.width, im.height), y = (i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; let n = 0; for (let j = 0; j < h - 1; j++) for (let k = 0; k < w - 1; k++) { const i = (j * w + k) * 4, v = y(i); if (Math.abs(v - y(i + 4)) > 10 || Math.abs(v - y(i + w * 4)) > 10) n++; } return n; }, png);
+                    }
+                    const at = await page.evaluate(() => { const c = window.camera, p = c.position; return { id: window.demoManager.current?.id, lost: ![p.x, p.y, p.z, c.yaw, c.pitch].every(Number.isFinite) }; });
+                    if (at.id !== id) faults.add(`${at.id} is running instead`); if (at.lost) faults.add("the camera is lost"); if (edges < SCENE_EDGES) faults.add(`the picture is empty after ${seconds} s`);
+                } catch (e) { faults.add("did not answer: " + String((e && e.message) || e).split("\n")[0].replaceAll(base, "").slice(0, 120)); }
+                for (const f of errors.get(now) || []) faults.add(f);
+                out.push({ url: now, faults: [...faults], ms: Date.now() - t0, edges }); onPage(out.at(-1));
+            }
+        } catch (e) { out.push({ url: "demos", faults: ["the engine page did not start: " + String((e && e.message) || e).split("\n")[0].replaceAll(base, "").slice(0, 160)], ms: 0 }); onPage(out.at(-1)); ids ??= []; waiting(); }
+        finally { await Promise.race([ctx.close().catch(() => {}), new Promise((r) => setTimeout(r, 5000))]); }
+    };
+    await Promise.all(Array.from({ length: workers }, (_, w) => work(w)));
+    return out.sort((a, b) => (a.url < b.url ? -1 : 1));
+}
+
 /** The faults that are known and left as they are, the record's `pages`: { "page.html": [{ fault: "text in it", why: "reason" }] }, "*" for any page. */
 export function readKnown(root) { const f = path.join(root, KNOWN_FILE); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")).pages : {}; }
 

@@ -372,8 +372,8 @@ export class CSBotManager {
         bot.x = nx; bot.z = nz;
 
         // Y follows the world height (steps onto heaven stairs etc.)
-        if (this.world?._heightAt) {
-            bot.y = this.world._heightAt(bot.x, bot.z) + 1;
+        if (this.world?.groundAt) {
+            bot.y = this.world.groundAt(bot.x, bot.z) + 1;   // _heightAt answers only at whole positions, NaN between them
         }
 
         // Reflect to renderer

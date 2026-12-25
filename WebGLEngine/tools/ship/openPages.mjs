@@ -5,6 +5,7 @@
 //   node tools/ship/openPages.mjs --all                every page: about a quarter of an hour
 //   node tools/ship/openPages.mjs --only a.html,b.html
 //   node tools/ship/openPages.mjs --since <commit>     changed since another commit
+//   node tools/ship/openPages.mjs --demos              every demo of the engine page's own menu, in place of the pages: about five minutes (with --only a,b the demos named)
 //
 // Whatever is opened, the bridge is also asked for every script, style sheet and wasm file that any page loads (pageOpen.mjs, which holds the rules). Nothing is installed, saved or sent by this: the bridge
 // it starts only answers questions, and the pages reach nothing else.
@@ -19,15 +20,17 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { parseOrExit } from "./cliArgs.mjs";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
-import { ENGINE_PAGE, KNOWN_FILE, pageFiles, listPages, pagesToOpen, checkServed, openPages, readKnown, sortFaults, startBridge } from "./pageOpen.mjs";
+import { ENGINE_PAGE, KNOWN_FILE, pageFiles, listPages, pagesToOpen, checkServed, openPages, openDemos, readKnown, sortFaults, startBridge } from "./pageOpen.mjs";
 
-const cli = parseOrExit("openPages", { values: { "--only": "string", "--since": "string", "--workers": "number", "--seconds": "number" }, flags: ["--all"] });
+const cli = parseOrExit("openPages", { values: { "--only": "string", "--since": "string", "--workers": "number", "--seconds": "number" }, flags: ["--all", "--demos"] });
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), t0 = Date.now(), say = (m) => console.log("[pages] " + m), since = cli.values["--since"] || "origin/main";
 const notRun = (why) => { say("NOT RUN, and that is not a pass: " + why); process.exit(3); };
 
 const { open, left } = listPages(ENG);
+const demos = cli.flags.has("--demos"), named = (cli.values["--only"] || "").split(",").map((s) => s.trim()).filter(Boolean);
 let pages = open, picked = "every page";
-if (cli.values["--only"]) { const want = cli.values["--only"].split(",").map((s) => s.trim()).filter(Boolean); pages = open.filter((p) => want.includes(p.url) || want.includes(p.file)); picked = "the pages named"; const none = want.filter((w) => !pages.some((p) => p.url === w || p.file === w)); if (none.length) notRun("there is no such page to open: " + none.join(", ")); }
+if (demos) pages = [];
+else if (cli.values["--only"]) { const want = cli.values["--only"].split(",").map((s) => s.trim()).filter(Boolean); pages = open.filter((p) => want.includes(p.url) || want.includes(p.file)); picked = "the pages named"; const none = want.filter((w) => !pages.some((p) => p.url === w || p.file === w)); if (none.length) notRun("there is no such page to open: " + none.join(", ")); }
 else if (!cli.flags.has("--all")) {
     let changed;
     try {
@@ -49,10 +52,22 @@ say(`the bridge was asked for the ${served.asked} scripts, style sheets and wasm
 for (const f of served.faults) say(`  FAULT  /${f.file}  ${f.fault}`);
 
 const workers = cli.values["--workers"] || 3;
-say(`opening ${pages.length} of ${open.length} pages: ${picked}`);
+if (!demos) say(`opening ${pages.length} of ${open.length} pages: ${picked}`);
 const launch = (gpu) => chromium.launch({ executablePath: HEADLESS_SHELL, args: [...webglLaunchArgs().args, ...gpu, "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] }), known = readKnown(ENG), seconds = cli.values["--seconds"] ?? 4; let done = 0;
 const shut = (b) => Promise.race([b.close(), new Promise((r) => setTimeout(r, 5000))]), tell = (r, word) => { const { fresh, known: old } = sortFaults([r], known); return `  ${fresh.length ? word : old.length ? "known" : "ok   "}  ${r.url}  ${(r.ms / 1000).toFixed(0)} s${fresh.map((f) => "\n[pages]           " + f.fault).join("")}`; }, wrongNow = (r) => sortFaults([r], known).fresh.length > 0;
 let browser = await launch(["--enable-unsafe-webgpu"]);
+if (demos) {
+    // As with the pages, only what is wrong the second time, alone and with longer to show itself, counts.
+    say(named.length ? `picking ${named.length} demos: ${named.join(", ")}` : "picking every demo of the engine page's menu");
+    const onPage = (word) => (r) => say(tell(r, word)), first = await openDemos({ browser, base: bridge.base, workers, only: named.length ? named : null, onPage: onPage("again") }), wrong = first.filter(wrongNow).map((r) => r.url.replace(/^demo:/, "")), had = new Set(first.map((r) => r.url));
+    const missing = named.filter((id) => !had.has("demo:" + id)); if (missing.length) { await shut(browser); say(`no demo is called ${missing.join(", ")}`); say("NOT RUN, and that is not a pass: a demo that is not there was asked for"); await end(3); }
+    let bad = first.filter((r) => r.url === "demos" && wrongNow(r)); const again = wrong.filter((id) => id !== "demos");
+    if (again.length) { say(`picking ${again.length} of them once more, one at a time`); bad = [...bad, ...(await openDemos({ browser, base: bridge.base, workers: 1, seconds: 60, only: again, onPage: onPage("FAULT") })).filter((r) => r.url !== "demos" && wrongNow(r))]; }
+    await shut(browser);
+    const n = first.filter((r) => r.url !== "demos").length;
+    say(`${bad.length || served.faults.length ? "FAULTS" : "ALL SHOW"} -- ${n - bad.filter((r) => r.url !== "demos").length} of ${n} demos show their scene with nothing new wrong${bad.length ? `; not these: ${bad.map((r) => r.url).join(", ")}` : ""}${served.faults.length ? `; ${served.faults.length} files are not served as themselves` : ""}; ${Math.round((Date.now() - t0) / 1000)} s`);
+    await end(!n ? 3 : bad.length || served.faults.length ? 1 : 0);
+}
 const results = await openPages({ browser, base: bridge.base, pages, workers, seconds, onPage: (r) => { done++; if (wrongNow(r) || r.url === ENGINE_PAGE || pages.length <= 40) say(tell(r, "again")); else if (done % 25 === 0) say(`  ${done} of ${pages.length}, ${Math.round((Date.now() - t0) / 1000)} s`); } });
 await shut(browser);
 const again = results.filter(wrongNow), once = [];

@@ -441,15 +441,19 @@ export function dxcAdvice(text) {
 export const FRAME_HOLD_MS = 100;
 export function frameHold(ms) {
     const raf = window.requestAnimationFrame.bind(window);
-    let last = -Infinity, queue = [], driving = false;
+    const caf = window.cancelAnimationFrame.bind(window), FIRST = 1e9;   // ids of its own, well away from the browser's
+    let last = -Infinity, queue = [], driving = false, next = FIRST;
     window.__heldFrames = 0;
     const drive = (t) => {
         if (t - last < ms) return raf(drive);
         last = t; driving = false; window.__heldFrames++;
         const run = queue; queue = [];
-        for (const cb of run) { try { cb(t); } catch (e) { setTimeout(() => { throw e; }); } }
+        for (const [, cb] of run) { try { cb?.(t); } catch (e) { setTimeout(() => { throw e; }); } }
     };
-    window.requestAnimationFrame = (cb) => { queue.push(cb); if (!driving) { driving = true; raf(drive); } return queue.length; };
+    window.requestAnimationFrame = (cb) => { queue.push([next, cb]); if (!driving) { driving = true; raf(drive); } return next++; };
+    // A loop the page has cancelled must stay cancelled: without this the centipede game went on holding the camera in
+    // every demo opened after it, here and not in a browser of one's own.
+    window.cancelAnimationFrame = (id) => { if (id >= FIRST) { const q = queue.find((e) => e[0] === id); if (q) q[1] = null; } else caf(id); };
 }
 /** Hold the frame loop of every page `target` (a Page or a BrowserContext) loads from now on. */
 export async function holdFrames(target, ms = FRAME_HOLD_MS) { await target.addInitScript(frameHold, ms); }

@@ -1156,7 +1156,8 @@ ${NIGHT_LIGHT_FS}${WET_GROUND_FS}
         this._pendingMesh.delete(key);
         // Build the VAO regardless (the alternative is re-dispatching;
         // a brief flash of slightly-stale mesh is acceptable).
-        if (pendingId === msg.id) {
+        // Not when the ground was replaced meanwhile: the hills of the demo before stood in the next one's flat city.
+        if (pendingId === msg.id && entry.chunkMap?.get(key) === entry.chunk) {
             // PATCH-VR2/VR3: the old path built a NEW vao+3 buffers and then
             // deleted only the old VAOs -- deleting a VAO does not delete its
             // attached buffers, so every worker remesh leaked 3-6 VBOs (the
@@ -1193,6 +1194,7 @@ ${NIGHT_LIGHT_FS}${WET_GROUND_FS}
             const idle = this._idleMeshWorker();
             if (!idle) return;
             const next = this._meshQueue.shift();
+            if (next.chunkMap.get(next.chunk._key) !== next.chunk) continue;   // that ground has been replaced since
             this._dispatchMesh(next.chunk, next.chunkMap, idle);
         }
     }
@@ -1208,6 +1210,7 @@ ${NIGHT_LIGHT_FS}${WET_GROUND_FS}
         const id = this._nextMeshId++;
         this._pendingMesh.set(chunk._key, id);
         entry.busy = true;
+        entry.chunk = chunk; entry.chunkMap = chunkMap;
 
         // Gather neighbor voxel buffers — 8 surrounding chunks. Copy
         // (not transfer) so the main thread retains its buffer.
