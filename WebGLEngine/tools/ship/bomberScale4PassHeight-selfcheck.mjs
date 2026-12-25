@@ -10,6 +10,7 @@
 //   H5 the late-ram credit removed (the first run's defect)       -> 1 red (the first run's defect is gone)
 //   H3 re-planted on the corrected code (an open pass's ram not recorded) -> 3 red (the check, seed 15, the reading)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

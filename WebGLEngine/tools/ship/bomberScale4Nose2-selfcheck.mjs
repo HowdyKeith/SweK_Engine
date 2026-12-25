@@ -8,6 +8,7 @@
 //   M4 the agreement bar lowered to 90%                       -> 2 red (the constants row, the readings row)
 //   M5 reading 3's "twice" made "once"                        -> 1 red (the readings row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

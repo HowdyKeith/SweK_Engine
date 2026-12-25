@@ -7,6 +7,7 @@
 //   R3 reading 1 compares against the treatment's own rams       -> 1 red (at the bars)
 //   R4 the checks never void                                     -> 1 red (at the bars: VOID)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

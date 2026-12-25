@@ -33,6 +33,7 @@
 // THE PAGE ROW READS THE NUMBER AS THE PAGE SETS IT SINCE 2026-12-23 (Keith: "Set five trainers"), on temporary copies of the page beside a control copy that stayed green: ace setting four, ace never setting three, the number not asking the
 //   pairs, another skill counted as ace -> 1 red each (the page row). None went 0 red.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

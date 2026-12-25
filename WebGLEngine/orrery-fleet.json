@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "9264d12f830c8e4609a618e2c542068911ad3afe",
+ "head": "b04513bef408b8c2d67cd6b92a50be3ef72aec1b",
  "bodies": {
   "abyssal-garden": [
    {
@@ -26,7 +26,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1509197,
-    "sha": "f031c3a5ba73fda302af191d282bb4b63b58c2df"
+    "sha": "8c81fc6909612f1f3791a61cbaf47e7595125dfd"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -111,7 +111,7 @@
    {
     "path": "tools/roundhouse/angularImpulseCensus.mjs",
     "bytes": 26690,
-    "sha": "3a3005f361d8a4ebecc3195aaa4f994e8d1604e8"
+    "sha": "ecd3da3375da489555ee0b79935e6e66c006536f"
    },
    {
     "path": "tools/roundhouse/backendRotation.mjs",
@@ -126,7 +126,7 @@
    {
     "path": "tools/roundhouse/box3dBind.mjs",
     "bytes": 10664,
-    "sha": "c13e3f54c343d8c9a1f792582ef0641ba3381a8f"
+    "sha": "ecd3da3375da489555ee0b79935e6e66c006536f"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -146,7 +146,7 @@
    {
     "path": "tools/ship/copiedOutsideVendor-selfcheck.mjs",
     "bytes": 28330,
-    "sha": "90135d9f6490619c6bbf5747fbf13ab262a45a06"
+    "sha": "7e6fe9ccf0182ef8131fcaa883512bc520fb096e"
    },
    {
     "path": "tools/ship/jointDrive-selfcheck.mjs",
@@ -188,7 +188,7 @@
    {
     "path": "avatar-duet.html",
     "bytes": 14224,
-    "sha": null
+    "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
    },
    {
     "path": "finger-layer.html",
@@ -203,22 +203,22 @@
    {
     "path": "rig-avatar.html",
     "bytes": 9742,
-    "sha": null
+    "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
    },
    {
     "path": "tools/ship/avatarBodies-selfcheck.mjs",
     "bytes": 11187,
-    "sha": null
+    "sha": "5b6505f668c51f9e7c4e2c5701dd09b1768072a7"
    },
    {
     "path": "tools/ship/avatarDuet-selfcheck.mjs",
     "bytes": 8552,
-    "sha": null
+    "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
    },
    {
     "path": "tools/ship/avatarVoice-selfcheck.mjs",
     "bytes": 15349,
-    "sha": null
+    "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
    },
    {
     "path": "tools/ship/fingerLayer-selfcheck.mjs",
@@ -243,7 +243,7 @@
    {
     "path": "tools/ship/humanoidRig-selfcheck.mjs",
     "bytes": 13627,
-    "sha": null
+    "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
    },
    {
     "path": "tools/ship/letterReader-selfcheck.mjs",
@@ -253,12 +253,12 @@
    {
     "path": "ui/avatarOrientation.js",
     "bytes": 5499,
-    "sha": "66db97c45b5286d98d1c018506effca552f05a23"
+    "sha": "5b6505f668c51f9e7c4e2c5701dd09b1768072a7"
    },
    {
     "path": "ui/avatarSwitch.js",
     "bytes": 36991,
-    "sha": "87e5351920aca0c01cf183ce86cb780358c691df"
+    "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
    }
   ],
   "fonts": [
@@ -458,7 +458,7 @@
    {
     "path": "heerich-avatar.html",
     "bytes": 14683,
-    "sha": "cc2293510dd6de403175380275e7a76a7a4ececf"
+    "sha": "3acf534fb422883822b6b2420de2895569b59ee1"
    }
   ],
   "hemibrain": [
@@ -505,7 +505,7 @@
    {
     "path": "render/subAquariumSim-selfcheck.mjs",
     "bytes": 60561,
-    "sha": "fc04f599be3832e7bdc437e023a2372f5523f56d"
+    "sha": "5f14329ca6c82308c3e81285d06b6a1710991a24"
    },
    {
     "path": "render/switchboardView-selfcheck.mjs",
@@ -515,7 +515,7 @@
    {
     "path": "sub-aquarium.html",
     "bytes": 68177,
-    "sha": "938ef52f8fbf7a8cf6d57339ea045611aac9515e"
+    "sha": "c58b785f0f03a73142d2c78fdcc74cc7c5469588"
    },
    {
     "path": "switchboard.html",
@@ -575,7 +575,7 @@
    {
     "path": "tools/ship/takeReservoirGpu.mjs",
     "bytes": 6733,
-    "sha": "7781aea0987370e472803910700cf8799ed8949e"
+    "sha": "68c38c8028cb4173d19336943acda20cae7fff00"
    },
    {
     "path": "tools/ship/takeSwitchboard.mjs",
@@ -605,7 +605,7 @@
    {
     "path": "tools/tankFlyCxBench.mjs",
     "bytes": 16017,
-    "sha": "70d12d8be420fd1c89f0fa014a4deb1668303400"
+    "sha": "ecd3da3375da489555ee0b79935e6e66c006536f"
    }
   ],
   "htmx": [
@@ -617,7 +617,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1509197,
-    "sha": "f031c3a5ba73fda302af191d282bb4b63b58c2df"
+    "sha": "8c81fc6909612f1f3791a61cbaf47e7595125dfd"
    },
    {
     "path": "clients.html",
@@ -627,7 +627,7 @@
    {
     "path": "server.html",
     "bytes": 966164,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -649,7 +649,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 79328,
-    "sha": "1bd3cbebd7a41254a64d1f71e27626b3e2ca8934"
+    "sha": "41db2c3be996cb8162db100022840e954c11378a"
    }
   ],
   "hyparquet-compressors": [
@@ -690,12 +690,12 @@
    {
     "path": "rtx-viewer.html",
     "bytes": 20791,
-    "sha": "3e049a1c36bd792fbd75fc5fcf98eccc0b9cd956"
+    "sha": "39e4efaa91c52fc4b495a8598f4bc29bbdeac2fd"
    },
    {
     "path": "tools/ship/rtViewer-selfcheck.mjs",
     "bytes": 178993,
-    "sha": "3e049a1c36bd792fbd75fc5fcf98eccc0b9cd956"
+    "sha": "39e4efaa91c52fc4b495a8598f4bc29bbdeac2fd"
    },
    {
     "path": "world/kenneyKit.mjs",
@@ -721,7 +721,7 @@
    {
     "path": "krbn-avatar.html",
     "bytes": 15358,
-    "sha": "cc2293510dd6de403175380275e7a76a7a4ececf"
+    "sha": "3acf534fb422883822b6b2420de2895569b59ee1"
    },
    {
     "path": "krbn-compare.html",
@@ -761,7 +761,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 79328,
-    "sha": "1bd3cbebd7a41254a64d1f71e27626b3e2ca8934"
+    "sha": "41db2c3be996cb8162db100022840e954c11378a"
    }
   ],
   "male-cns": [
@@ -778,27 +778,27 @@
    {
     "path": "brain/flyDayDirection.mjs",
     "bytes": 21940,
-    "sha": null
+    "sha": "faf6d82b38cdc834defc125b1148c1b3974b88d1"
    },
    {
     "path": "brain/flyDayEscape.mjs",
     "bytes": 24515,
-    "sha": null
+    "sha": "e62bc73fe89950f9d676d318aacf581d47cc8277"
    },
    {
     "path": "brain/flyDayForage.mjs",
     "bytes": 18316,
-    "sha": null
+    "sha": "8c3b39e58a388f171b6601f4472b554c6d710cf5"
    },
    {
     "path": "brain/flyDaySong.mjs",
     "bytes": 27313,
-    "sha": null
+    "sha": "89bbd57e391d88732eb81fcb4374585b9a3095e4"
    },
    {
     "path": "brain/flyEar.mjs",
     "bytes": 18597,
-    "sha": null
+    "sha": "c195cec28f0f0ae3d639a1057a1547255eff0b7a"
    },
    {
     "path": "brain/flyEmdLplc2Gf-selfcheck.mjs",
@@ -808,7 +808,7 @@
    {
     "path": "brain/flyJoOut.mjs",
     "bytes": 17176,
-    "sha": null
+    "sha": "7c4a25e1b512d823bcc4be7a7b83d4e032e47fa5"
    },
    {
     "path": "brain/flyLatticeCalibration-selfcheck.mjs",
@@ -873,7 +873,7 @@
    {
     "path": "fly-day.html",
     "bytes": 52507,
-    "sha": null
+    "sha": "89bbd57e391d88732eb81fcb4374585b9a3095e4"
    },
    {
     "path": "tools/bakeCompassRingTopology.mjs",
@@ -898,37 +898,37 @@
    {
     "path": "tools/flyDayBinocularRun.mjs",
     "bytes": 9689,
-    "sha": null
+    "sha": "4532daceecb2fea3c6b0b16e247ebe65dc0ee72c"
    },
    {
     "path": "tools/flyDayCpuDayRun.mjs",
     "bytes": 10779,
-    "sha": null
+    "sha": "9c296aa9e7ba54a8dba618072b3dc2ce6d5b6299"
    },
    {
     "path": "tools/flyDayCpuRun.mjs",
     "bytes": 7985,
-    "sha": null
+    "sha": "e159747c2c4f8666bb72255a53d2ec75b9816a7f"
    },
    {
     "path": "tools/flyDayDirectionRun.mjs",
     "bytes": 5463,
-    "sha": null
+    "sha": "faf6d82b38cdc834defc125b1148c1b3974b88d1"
    },
    {
     "path": "tools/flyDayStealthRun.mjs",
     "bytes": 7675,
-    "sha": null
+    "sha": "941db2ab5bb52d234709a62172d0c611669ae3a1"
    },
    {
     "path": "tools/flyEarSweep.mjs",
     "bytes": 27761,
-    "sha": null
+    "sha": "b165afd41ca72d47bd946bd44dc83e5e88f5ade0"
    },
    {
     "path": "tools/flyJoOutSweep.mjs",
     "bytes": 36147,
-    "sha": null
+    "sha": "b165afd41ca72d47bd946bd44dc83e5e88f5ade0"
    },
    {
     "path": "tools/maleCnsBake.mjs",
@@ -958,42 +958,42 @@
    {
     "path": "tools/ship/flyDayBinocular-selfcheck.mjs",
     "bytes": 63038,
-    "sha": null
+    "sha": "7bff35671b17bf8565c080c4616b1ed68aa97dbc"
    },
    {
     "path": "tools/ship/flyDayCpuDay-selfcheck.mjs",
     "bytes": 76552,
-    "sha": null
+    "sha": "416cb66ee4c788cf9bdf896af94dc21708e5be4d"
    },
    {
     "path": "tools/ship/flyDayDirection-selfcheck.mjs",
     "bytes": 49462,
-    "sha": null
+    "sha": "7e6fe9ccf0182ef8131fcaa883512bc520fb096e"
    },
    {
     "path": "tools/ship/flyDayEscape-selfcheck.mjs",
     "bytes": 112052,
-    "sha": null
+    "sha": "18cbc0c420d8a1b2e44537a3f0f7391d85e5d72f"
    },
    {
     "path": "tools/ship/flyDayRun-selfcheck.mjs",
     "bytes": 128098,
-    "sha": null
+    "sha": "89bbd57e391d88732eb81fcb4374585b9a3095e4"
    },
    {
     "path": "tools/ship/flyDaySong-selfcheck.mjs",
     "bytes": 93106,
-    "sha": null
+    "sha": "89bbd57e391d88732eb81fcb4374585b9a3095e4"
    },
    {
     "path": "tools/ship/flyDayStealth-selfcheck.mjs",
     "bytes": 54078,
-    "sha": null
+    "sha": "e159747c2c4f8666bb72255a53d2ec75b9816a7f"
    },
    {
     "path": "tools/ship/flyEar-selfcheck.mjs",
     "bytes": 78008,
-    "sha": null
+    "sha": "7e6fe9ccf0182ef8131fcaa883512bc520fb096e"
    },
    {
     "path": "tools/ship/flyEscapeVision-selfcheck.mjs",
@@ -1013,7 +1013,7 @@
    {
     "path": "tools/ship/flyJoOut-selfcheck.mjs",
     "bytes": 72315,
-    "sha": null
+    "sha": "1f03624253de5f5286a7c77b6ce524c912a7f1d4"
    },
    {
     "path": "tools/ship/flyMushroom-selfcheck.mjs",
@@ -1089,7 +1089,7 @@
    {
     "path": "bomber.html",
     "bytes": 83067,
-    "sha": "3f4e99e3df377cf5e3f14ab102ac784aea450a9a"
+    "sha": "8b008488666e3fd74f9f54aaf4a4cf17c8d4258e"
    },
    {
     "path": "tools/ship/afterstrikeBomber-selfcheck.mjs",
@@ -1101,7 +1101,7 @@
    {
     "path": "openultron-orb.html",
     "bytes": 8901,
-    "sha": "87e5351920aca0c01cf183ce86cb780358c691df"
+    "sha": "3acf534fb422883822b6b2420de2895569b59ee1"
    },
    {
     "path": "tools/ship/openUltronOrb-selfcheck.mjs",
@@ -1318,7 +1318,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 79328,
-    "sha": "1bd3cbebd7a41254a64d1f71e27626b3e2ca8934"
+    "sha": "41db2c3be996cb8162db100022840e954c11378a"
    },
    {
     "path": "tools/ship/snowflowVendor-selfcheck.mjs",
@@ -1328,7 +1328,7 @@
    {
     "path": "tools/ship/wgslCorpus.mjs",
     "bytes": 174686,
-    "sha": "1bd3cbebd7a41254a64d1f71e27626b3e2ca8934"
+    "sha": "5f14329ca6c82308c3e81285d06b6a1710991a24"
    }
   ],
   "taichi-js": [
@@ -1362,7 +1362,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1509197,
-    "sha": "f031c3a5ba73fda302af191d282bb4b63b58c2df"
+    "sha": "8c81fc6909612f1f3791a61cbaf47e7595125dfd"
    },
    {
     "path": "aquarelle.html",
@@ -1372,7 +1372,7 @@
    {
     "path": "ascii-avatar.html",
     "bytes": 19211,
-    "sha": "cc2293510dd6de403175380275e7a76a7a4ececf"
+    "sha": "3acf534fb422883822b6b2420de2895569b59ee1"
    },
    {
     "path": "ascii-object.html",
@@ -1387,7 +1387,7 @@
    {
     "path": "avatar-duet.html",
     "bytes": 14224,
-    "sha": null
+    "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
    },
    {
     "path": "avatarpreview.html",
@@ -1417,7 +1417,7 @@
    {
     "path": "bomber.html",
     "bytes": 83067,
-    "sha": "3f4e99e3df377cf5e3f14ab102ac784aea450a9a"
+    "sha": "8b008488666e3fd74f9f54aaf4a4cf17c8d4258e"
    },
    {
     "path": "box3d-blobs.html",
@@ -1557,7 +1557,7 @@
    {
     "path": "heerich-avatar.html",
     "bytes": 14683,
-    "sha": "cc2293510dd6de403175380275e7a76a7a4ececf"
+    "sha": "3acf534fb422883822b6b2420de2895569b59ee1"
    },
    {
     "path": "index.html",
@@ -1567,7 +1567,7 @@
    {
     "path": "krbn-avatar.html",
     "bytes": 15358,
-    "sha": "cc2293510dd6de403175380275e7a76a7a4ececf"
+    "sha": "3acf534fb422883822b6b2420de2895569b59ee1"
    },
    {
     "path": "krbn-compare.html",
@@ -1597,7 +1597,7 @@
    {
     "path": "main.js",
     "bytes": 3882090,
-    "sha": "1bd3cbebd7a41254a64d1f71e27626b3e2ca8934"
+    "sha": "03916d965b9282851a564852f646430860669423"
    },
    {
     "path": "mpm3d.html",
@@ -1707,7 +1707,7 @@
    {
     "path": "render/subAquarium3dMarks-selfcheck.mjs",
     "bytes": 16714,
-    "sha": "5fd137be3c15f6b629dff50e9471e426abb7f503"
+    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
     "path": "render/subBallastCues-selfcheck.mjs",
@@ -1747,7 +1747,7 @@
    {
     "path": "rig-avatar.html",
     "bytes": 9742,
-    "sha": null
+    "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
    },
    {
     "path": "rle-mesh-demo.html",
@@ -1767,7 +1767,7 @@
    {
     "path": "server.html",
     "bytes": 966164,
-    "sha": "633dc1b7b5b3ecc67f9b6d5740aa60ec1a1664aa"
+    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
     "path": "shipavatar.html",
@@ -1832,7 +1832,7 @@
    {
     "path": "sprite-stack-ties.html",
     "bytes": 5137,
-    "sha": null
+    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
     "path": "sprite-stack-tight.html",
@@ -1852,12 +1852,12 @@
    {
     "path": "sub-aquarium.html",
     "bytes": 68177,
-    "sha": "938ef52f8fbf7a8cf6d57339ea045611aac9515e"
+    "sha": "c58b785f0f03a73142d2c78fdcc74cc7c5469588"
    },
    {
     "path": "sub-vs-ship3d.html",
     "bytes": 164765,
-    "sha": "9b6cfc5677bc5e0633c8d631b97a56d43180ef10"
+    "sha": "3acf534fb422883822b6b2420de2895569b59ee1"
    },
    {
     "path": "svg-forge.html",
@@ -1867,7 +1867,7 @@
    {
     "path": "thead.html",
     "bytes": 38885,
-    "sha": "27332a7234321c2162109bef307a74ccd8d39caa"
+    "sha": "3acf534fb422883822b6b2420de2895569b59ee1"
    },
    {
     "path": "thermal3d-cells.html",
@@ -1902,7 +1902,7 @@
    {
     "path": "tools/ship/bomberModels-selfcheck.mjs",
     "bytes": 18314,
-    "sha": "d91cce26ae17e45cccfa023432add571a86f840d"
+    "sha": "439027ef78e412c20211af6cd1f7aa62c8b4513c"
    },
    {
     "path": "tools/ship/boundaryLint-selfcheck.mjs",
@@ -1927,7 +1927,7 @@
    {
     "path": "tools/ship/drawSurveyCmd.mjs",
     "bytes": 6471,
-    "sha": null
+    "sha": "e6a01da011136b2ff99f733436fed7de88e90af0"
    },
    {
     "path": "tools/ship/fbxIngest-selfcheck.mjs",
@@ -1962,7 +1962,7 @@
    {
     "path": "tools/ship/humanoidRig-selfcheck.mjs",
     "bytes": 13627,
-    "sha": null
+    "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
    },
    {
     "path": "tools/ship/letterReader-selfcheck.mjs",
@@ -1972,7 +1972,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 79328,
-    "sha": "1bd3cbebd7a41254a64d1f71e27626b3e2ca8934"
+    "sha": "41db2c3be996cb8162db100022840e954c11378a"
    },
    {
     "path": "tools/ship/pipboyWireframe-selfcheck.mjs",
@@ -2017,7 +2017,7 @@
    {
     "path": "tools/ship/spriteStackL-selfcheck.mjs",
     "bytes": 39447,
-    "sha": "2aac54404730650cf9d6b1d82364fef73ec34704"
+    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
     "path": "tools/ship/spriteStackLRun-selfcheck.mjs",
@@ -2027,7 +2027,7 @@
    {
     "path": "tools/ship/spriteStackM-selfcheck.mjs",
     "bytes": 41697,
-    "sha": "5c90f397a66ac9c2e19a682adf7c593e942ac563"
+    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
     "path": "tools/ship/spriteStackMRun-selfcheck.mjs",
@@ -2067,12 +2067,12 @@
    {
     "path": "tools/ship/spriteStackT-selfcheck.mjs",
     "bytes": 19146,
-    "sha": null
+    "sha": "a1800380c85202f500cd08cfa65746da5cc5a247"
    },
    {
     "path": "tools/ship/spriteStackTRun-selfcheck.mjs",
     "bytes": 16685,
-    "sha": null
+    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
     "path": "tools/ship/threeImportmap-selfcheck.mjs",
@@ -2164,7 +2164,7 @@
    {
     "path": "ai-presence-orb.html",
     "bytes": 13125,
-    "sha": "7338fb6ff11ccea964e72cea567fa3a0193b65de"
+    "sha": "11fbf68c46b6ae8d6b8f1912d28889c040af8d67"
    },
    {
     "path": "fsr-three.html",
@@ -2541,7 +2541,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 79328,
-    "sha": "1bd3cbebd7a41254a64d1f71e27626b3e2ca8934"
+    "sha": "41db2c3be996cb8162db100022840e954c11378a"
    },
    {
     "path": "tools/ship/threePatch.mjs",
@@ -2558,22 +2558,22 @@
    {
     "path": "tools/ship/aiFeeling-selfcheck.mjs",
     "bytes": 19906,
-    "sha": null
+    "sha": "3acf534fb422883822b6b2420de2895569b59ee1"
    },
    {
     "path": "tools/ship/avatarVoice-selfcheck.mjs",
     "bytes": 15349,
-    "sha": null
+    "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
    },
    {
     "path": "tools/ship/visiAvatar-selfcheck.mjs",
     "bytes": 9474,
-    "sha": null
+    "sha": "20db0480fdc119f0ed3a9d554208ce6fffc74fed"
    },
    {
     "path": "visi-avatar.html",
     "bytes": 6679,
-    "sha": null
+    "sha": "3acf534fb422883822b6b2420de2895569b59ee1"
    }
   ],
   "wasm": [
@@ -2622,7 +2622,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 79328,
-    "sha": "1bd3cbebd7a41254a64d1f71e27626b3e2ca8934"
+    "sha": "41db2c3be996cb8162db100022840e954c11378a"
    },
    {
     "path": "tools/ship/seaPatch-selfcheck.mjs",

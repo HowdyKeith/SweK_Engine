@@ -7,6 +7,7 @@
 //   H3 HIGH applies at any range                                 -> 3 red (the stand-in row, seed 15, the source row)
 //   H4 the counting wrapper (H = 0) changes the target           -> 1 red (seed 15's tallies: + 0 is counted as a change; the fight itself does not move, so the "changes nothing" row stays green, as it should)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

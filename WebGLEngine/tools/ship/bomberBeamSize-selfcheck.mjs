@@ -10,6 +10,7 @@
 //   Z5 reading 1's 8 more bombers lowered to 2                 -> 1 red (the readings)
 // With the options unset, the bomber, gun-seat, fight, page and earlier round gates stay green; the split round's source row was loosened to allow the new options.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

@@ -9,6 +9,7 @@
 //   H5 the 32-fights-per-arm rule dropped                      -> 2 red (seed 15, the readings)
 // The first draft's "none" plant had REF at 16, +8 on HIGH, which rightly shows size; it is now 15.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

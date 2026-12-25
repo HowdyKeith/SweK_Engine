@@ -7,6 +7,7 @@
 //   F3 the offset lowers the target                             -> 2 red (the stand-in row, seed 15)
 //   F4 the 2,000 m start dropped                                -> 2 red (the stand-in row, seed 15)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

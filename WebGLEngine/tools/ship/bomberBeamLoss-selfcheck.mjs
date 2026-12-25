@@ -8,6 +8,7 @@
 //   Q4 reading 1's half lowered to three tenths                -> 1 red (the readings)
 //   Q5 the 32-fights-per-arm rule dropped                      -> 2 red (seed 15, the readings)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

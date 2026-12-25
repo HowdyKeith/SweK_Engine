@@ -9,6 +9,7 @@
 //   L3 SMALL changes the range, not the height                  -> 4 red (constants, the guides, the asks, seed 15)
 //   L4 reading 4's "three times SHARP's" made "once"            -> first 0 red: the planted SMALL fell short of half BASE's too, so "once" changed nothing; the plant now puts SMALL at half BASE's and 2.5 times SHARP's -> 1 red (the readings row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
