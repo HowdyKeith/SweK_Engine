@@ -11,5 +11,6 @@
  "commit": "a34b8c120c0477c3b9a03669aa3650c8ba45d7d4",
  "by": "vm",
  "timeoutS": 400,
- "note": "Real fly cost: 40 s of the avatar panel, then the larger view at 1920x1080. Reads FD1 to FD6 once. About 100 s; please leave the rig idle meanwhile."
+ "note": "Real fly cost: 40 s of the avatar panel, then the larger view at 1920x1080. Reads FD1 to FD6 once. About 100 s; please leave the rig idle meanwhile.",
+ "sig": "48c8be502898653e68f0366c377781cb43d126d3d7ee8eb09f58cdbb27df2d83"
 }
