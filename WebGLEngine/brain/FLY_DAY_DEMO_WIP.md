@@ -7444,3 +7444,37 @@ For the build this meant `ACTS6` in the module (the day without the walk upwind)
 - **(computed) what the registered runs should cost,** from the try-out's own rates and 15a's registered walk lengths: node's **13 s** (28.5 estimated 10 s); the page's **5.2 min** (28.5 estimated 9 min), from 21,432 samples to show in the act and 21,432 in the ten days at 4.06 ms a shown sample, 40 computed-only walks at 69 ms, and the other acts at the try-out's times.
 
 **NOT CHECKED in this section.** The registered runs have not been made; SAME-15a, WALKS, DAY, MEMORY and D3-FOLLOW are graded on the registered files alone, in 28.8. The try-out above cannot test SAME-15a at all, because 15a's committed record holds no try-out walk. Nothing here says the act is right about a fly: it says the page and node agree, and that the memory the day's forage act leaves is the memory 15a's forage act leaves.
+
+### 28.8 The one read: IN-DAY-15b SUPPORTED
+
+The two registered runs were committed unread -- node's at **69afb5972** (93,662 bytes, 100 days and 140 walks in **2 s** on four workers), the page's at **73f10813d** (6,399,921 bytes, 50 walks and ten days with both walks in them, in **297 s** of headless Chromium with no WebGPU device asked for, unpaced, the machine to itself: load 1.84 before, 1.39 after on four cores). The one reader, `tools/flyDayStage15bAgg.mjs`, was committed at **7f2019f14** and amended at **d8c0abdca**, both before either run. It was then run once:
+
+```
+node tools/flyDayStage15bAgg.mjs brain/flyDay-stage15b.node.json brain/flyDay-stage15b-page.json
+```
+
+| row | 28.4 | read |
+| --- | --- | --- |
+| **FILES** | 96% | **HOLDS** -- both registered runs, in order: node's 100 days and 140 walks, 20 of the days with the seven-act clock and 80 with the six-act day 11b's committed record allows (28.7's amendment), the page's 50 walks and ten days, days 0 and 1 whole; the four held records are the committed ones |
+| **SAME-15a** | 90% | **HOLDS** -- **190 of 190** walks are 15a's committed walk for their day and arm, on all of n, who, found, sniffs, through (140 in node, 50 on the page) |
+| **WALKS** | 90% | **HOLDS** -- **50 of 50** of the page's walks are node's, bit for bit (the sha256 over every sample's six columns, the turns and the sniff bytes) |
+| **DAY** | 88% | **HOLDS** -- **10 of 10** days: the seven-act clock whole from tick 0, the five old acts stage 8's committed day, the walk upwind 11b's committed walk, this act's walk node's |
+| **MEMORY** | 92% | **HOLDS** -- **10 of 10** days kept the forage act's record and every connection, and sniffed as 15a did |
+| **D3-FOLLOW** | 92% | **HOLDS** -- over **21,432** samples, a sample's drawing with its share of the walk's computing took **0.30 ms** (median) and **0.46 ms** (p95), against bounds of 6.67 and 13.3 |
+| **IN-DAY-15b (claim)** | 67% | **SUPPORTED** (all five of its rows hold) |
+
+**BRIER over the seven: 0.0225** (every forecast was below 1 and every row held; the claim's own 0.67 -> 1 is the largest single loss).
+
+**The claim stands as registered:** the day's own fly, after its own forage act, walks to the source of the smell it learned, on the page as in node, in the day it was already. The page's 50 walks are node's bit for bit, each day's follow walk is the walk 15a's own act makes from the same memory, and not one connection moved during a walk.
+
+**Reported (not graded).**
+- Over node's **100 days**, the day's own fly reached a source on **36 walks and the food's on 32 of them (0.889)**; 27.8 read 0.855 over its 166 reaching walks at END. The other four arms, on days 0 to 9: FROZEN 3 of 10 reached, 2 at the food's; RECOVOFF 0 of 10; PPL1 6 of 10, 5 at the food's; OPEN 8 of 10, 3 at the food's.
+- The sniffs and the share the memory let through: LEARNED 816 a walk, **53.5%**; FROZEN 1,203, 48.5%; RECOVOFF 323, **1.4%**; PPL1 1,011, **88.7%**; OPEN 815, **100%**.
+- **The day, act by act** (the page's day 0): morning 3.0%, the walk upwind 53.7%, forage 17.0%, **this act 21.8%**, the threat 0.6%, the chase 2.4%, the evening 1.5%. On day 1, whose walk upwind was short and whose follow walk ran the full three minutes: 2.9, 22.5, 18.1, **52.1**, 0.6, 2.3, 1.4%.
+- **The day's length** on the ten page days: **36,956 ticks** of 10 ms with both walks (6 min 10 s of the fly's time), 22,668 without this act, **9,067 with neither walk**. The two walks are four fifths of the fly's day.
+- Day 0's walk reached the east source, which carried the food, in 73.3 s of the fly's time; days 1 and 2 reached neither in 180 s.
+- The browser: HeadlessChrome/159.0.8154.112 on four cores. **The runs' modules that differ from the files as they are now: none.**
+
+**Found by this read, not fixed.** The words of a walk that reached neither source read "it ended **-** cm from them": 15a's `walkWords` prints the two distances from `left`, and this stage's record keeps the five fields SAME-15a compares and not that pair, so the dash stands in for them -- on the page as in the read. No row reads `left`, and both registered runs hold what 28.2 asked for, so neither run was made again for it; the next stage to touch this record should carry the pair.
+
+**NOT CHECKED, still** (28.6 stands, and the two reads above do not touch it). Nothing here says the fly's own brain decides to go walking after it has eaten: the clock is a script, the walker is behavioural, and one day's memory still does not reach the next. The 80 days without the walk upwind carry the six-act day by 28.7's amendment, not a measured walk of their own. D3-FOLLOW is this container's headless Chromium on four cores, with no WebGPU device asked for; no hardware adapter has drawn this act.
