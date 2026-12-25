@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 540,
+ "count": 541,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -617,6 +617,13 @@
    "t": "- Subsystem Catalog",
    "d": "",
    "g": "physicslab",
+   "p": 0
+  },
+  {
+   "f": "catch-the-fly.html",
+   "t": "SweK Catch the Fly Yourself",
+   "d": "You are the strike: move your hand over the table with a mouse, a finger, the arrow keys or a camera, and try to catch a fly before its own small circuit makes it jump. Choose a fly trained by trial and error, one that was shown the jump, or the published Giant Fiber model.",
+   "g": "recentnew",
    "p": 0
   },
   {

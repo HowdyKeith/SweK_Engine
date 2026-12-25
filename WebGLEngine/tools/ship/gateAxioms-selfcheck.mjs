@@ -205,6 +205,9 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // UNNUMBERED (2026-12-25) -- one more: tools/ship/flyEscapeJump-selfcheck.mjs opens fly-escape.html in headless Chromium and reads the pixels of the jump section's six 2D canvases, to hold that the three pictures and
         // the three eyes are the ones worked out in node; its first four sections are arithmetic and need no context. The pictures are ray-cast in JavaScript: no GPU is asked for.
         "tools/ship/flyEscapeJump-selfcheck.mjs",
+        // UNNUMBERED (2026-12-25) -- one more: tools/ship/flyCatchGame-selfcheck.mjs opens catch-the-fly.html in headless Chromium and reads its 2D canvas, to hold that the fly and the hand are drawn where
+        // the game has them; its first three sections are arithmetic. No GPU is asked for.
+        "tools/ship/flyCatchGame-selfcheck.mjs",
     ]);
     const gpuNow = [...byGate.entries()].filter(([, h]) => h.includes("gpu")).map(([f]) => f).sort();
     const arrived = gpuNow.filter((g) => !GPU_GATES.includes(g));

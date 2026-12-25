@@ -14,6 +14,10 @@
 //   S46 a fly that never jumps counts (1); S47 told one-sided (1); S48 the share of lives (2); S49 draws that lost none counted (2); S50 a line without its share (1); S51 draw 12 taken (1);
 //   S52 the command prints a count (1); S53 the redraw is not marked (1); S54 draws done again on a resume (1); S55 the note says another base (1); S56 the note's word changed (1);
 //   S57 an expectation changed after (1); S58 the note's geometry (1); S59 the gate reads the results (1).
+// SABOTAGES OF THE VERDICT, 2026-12-25: V1 a life more lost in the records (3); V2 fewer and more changed over in the reading (9); V3 a word swapped in the note (1); V4 a count in the note (1);
+//   V5 a p in the note (1); V6 a cell of the table (1); V7 a miss called a hit (1); V8 an expectation left out (1); V9 the finer steps' cost (1); V10 the held eye's strikes (1); V11 the best at 1.2 (1);
+//   V12 the safe draws (1); V13 a limit claimed (1); V14 the commit (1); V15 the row open (1); V16 the page note as it was (1); V17 round 38's note without it (1); V18 one eye for all (1);
+//   V19 the wrong fly for OPEN2 (2); V20 more noise in the scene (2).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -120,6 +124,80 @@ section(() => {
     ok("!! the command is this round's: what the file does not hold yet, draw 1 again, the files hashed as read, nothing printed of what a job found", /import \* as SP from "\.\/flyEscapeSpeeds\.mjs"/.test(c) && /print\(SP\.drawJob\(args\.k, files\(\)\)\)/.test(c) && /print\(\{ \.\.\.SP\.drawJob\(FIRST, files\(\)\), kind: "redraw" \}\)/.test(c) && /SP\.KS\.filter\(\(k\) => !held\("draw", k\)\)/.test(c) && /held\("redraw", FIRST\) \? \[\] : \[\["redraw"\]\]/.test(c) && /createHash\("sha256"\)\.update\(b\)\.digest\("hex"\)/.test(c) && logged.length === 6 && logged.every((x) => !/\br\b|\brecs?\b|flight|caught|\bmet\b|argv/.test(x)), J(logged.filter((x) => /\br\b|\brecs?\b|flight|caught|\bmet\b|argv/.test(x))));
     const me = src("tools/ship/flyEscapeSpeeds-selfcheck.mjs").split("// ==" + "= THE VERDICT")[0].replace(/\/\/.*$/gm, "").split("const me = ")[0];
     ok("!! BEFORE THE VERDICT THIS GATE FLIES NONE ON THE ROUND'S LIVES, READS NO RECORD OF THE ROUND, and starts no process", !/flightOf\([^\n]*C\.livesOf|C\.drawJob\(\w+, files\)|ENG, C\.RESULTS|src\(C\.RESULTS\)/.test(me) && (me.match(/C\.drawJob\(/g) || []).length === 2 && !/node:child_process/.test(me), String((me.match(/C\.drawJob\(/g) || []).length));
+});
+
+// === THE VERDICT (brain/FLY_ESCAPE_SPEEDS_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n6. THE VERDICT (the whole results file was committed at 4678edf02 before it was read, and is read here from the file; four flights flown again)");
+section(() => {
+    const bytes = fs.readFileSync(path.join(ENG, C.RESULTS)), lines = bytes.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), R = C.reading(lines, files), D = lines.filter((r) => r.kind === "draw").sort((a, b) => a.k - b.k), at = (w, i) => D.map((r) => r.flights[w][i]), add = (v) => v.reduce((a, b) => a + b, 0), i4 = [0, 1, 2, 3];
+    ok("!! the results file is the one the run wrote: 65 records (64 draws and the first done again), sha256 884bd7da66e5...", lines.length === 65 && createHash("sha256").update(bytes).digest("hex") === "884bd7da66e5af4b5f2c3be8f095172c292dfb10c88a1e302070ce39abe59f18");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(C.readingLines(R)) === J([
+        "the checks hold: rounds 35's, 36's and 38's files as committed; 64 draws, each flown 8 ways at 4 speeds on 2000 lives of its own at each; draw 1 done twice the same",
+        "Q1, OPEN2 at 1.2 against MODELOPEN at 1.2 on the lives lost: fewer on 64, more on 0, equal on 0; exact two-sided p 1.084e-19",
+        "  AT FAST STRIKES THE TRAINED CIRCUIT LOSES FEWER LIVES THAN THE MODEL",
+        "Q2, OPEN2 at 0.15 against MODELOPEN at 0.15 on the lives lost: fewer on 0, more on 63, equal on 1; exact two-sided p 2.168e-19",
+        "  AT SLOW STRIKES THE TRAINED CIRCUIT LOSES MORE LIVES THAN THE MODEL",
+        "Q3, SHOWN at 1.2 against OPEN2 at 1.2 on the lives lost: fewer on 2, more on 59, equal on 3; exact two-sided p 1.641e-15",
+        "  AT FAST STRIKES THE CIRCUIT SHOWN THE JUMP LOSES MORE LIVES THAN THE TRAINED ONE",
+        "Q4, SHOWN at 0.15 against OPEN2 at 0.15 on the lives lost: fewer on 63, more on 0, equal on 1; exact two-sided p 2.168e-19",
+        "  AT SLOW STRIKES THE CIRCUIT SHOWN THE JUMP LOSES FEWER LIVES THAN THE TRAINED ONE",
+        "Q5, OPEN2 at 0.15 against OPEN1 at 0.15 on the lives lost: fewer on 2, more on 57, equal on 5; exact two-sided p 6.144e-15",
+        "  AT SLOW STRIKES THE TRAINED CIRCUIT LOSES MORE LIVES THAN BEFORE ITS FINER STEPS",
+        "Q6, OPEN2 at 1.2 against OPEN2 at 0.6 on the distance of the jump: sooner on 64, later on 0, equal on 0; exact two-sided p 1.084e-19",
+        "  AT FAST STRIKES THE TRAINED CIRCUIT JUMPS SOONER THAN AT THE ONES IT LEARNED ON",
+        "described, at each speed: lives lost, of the strikes met (the share); draws that lost one; jumps at how many cells; the score; jumps at passes a life",
+        "  MODEL     at 0.15 0 of 68942 (0.00%); 0; 2.29; 0.98739; 0.0000",
+        "  MODEL     at 0.3  0 of 144439 (0.00%); 0; 1.99; 0.97366; 0.0000",
+        "  MODEL     at 0.6  0 of 256719 (0.00%); 0; 1.30; 0.95353; 0.0000",
+        "  MODEL     at 1.2  125352 of 125352 (100.00%); 64; never; 0.16041; 0.0000",
+        "  HELD1     at 0.15 0 of 67629 (0.00%); 0; 1.86; 0.98752; 0.0000",
+        "  HELD1     at 0.3  0 of 147294 (0.00%); 0; 2.47; 0.97312; 0.0000",
+        "  HELD1     at 0.6  0 of 267987 (0.00%); 0; 3.02; 0.95137; 0.0000",
+        "  HELD1     at 1.2  0 of 419553 (0.00%); 0; 3.40; 0.91559; 0.3416",
+        "  HELD2     at 0.15 0 of 67470 (0.00%); 0; 1.77; 0.98753; 0.0000",
+        "  HELD2     at 0.3  0 of 146690 (0.00%); 0; 2.38; 0.97321; 0.0000",
+        "  HELD2     at 0.6  0 of 265068 (0.00%); 0; 2.57; 0.95189; 0.0000",
+        "  HELD2     at 1.2  0 of 412175 (0.00%); 0; 2.51; 0.92257; 0.1115",
+        "  MODELOPEN at 0.15 0 of 67318 (0.00%); 0; 1.63; 0.98755; 0.0000",
+        "  MODELOPEN at 0.3  0 of 140907 (0.00%); 0; 1.48; 0.97432; 0.0000",
+        "  MODELOPEN at 0.6  0 of 255824 (0.00%); 0; 1.17; 0.95372; 0.0000",
+        "  MODELOPEN at 1.2  116774 of 172286 (67.78%); 64; 0.91; 0.24060; 0.0000",
+        "  OPEN1     at 0.15 8107 of 66866 (12.12%); 11; 1.29; 0.94543; 0.0000",
+        "  OPEN1     at 0.3  599 of 142923 (0.42%); 8; 1.83; 0.97065; 0.0000",
+        "  OPEN1     at 0.6  0 of 264476 (0.00%); 0; 2.52; 0.95204; 0.0000",
+        "  OPEN1     at 1.2  204 of 419498 (0.05%); 6; 3.34; 0.92052; 0.0933",
+        "  OPEN2     at 0.15 45225 of 64747 (69.85%); 63; 0.76 (63 draws); 0.75254; 0.0000",
+        "  OPEN2     at 0.3  2333 of 136855 (1.70%); 32; 1.06; 0.96225; 0.0000",
+        "  OPEN2     at 0.6  0 of 257308 (0.00%); 0; 1.50; 0.95336; 0.0000",
+        "  OPEN2     at 1.2  999 of 405592 (0.25%); 18; 1.94; 0.92085; 0.0000",
+        "  SHOWN     at 0.15 0 of 67226 (0.00%); 0; 1.36; 0.98755; 0.0000",
+        "  SHOWN     at 0.3  0 of 140558 (0.00%); 0; 1.46; 0.97438; 0.0000",
+        "  SHOWN     at 0.6  0 of 256891 (0.00%); 0; 1.38; 0.95346; 0.0000",
+        "  SHOWN     at 1.2  44868 of 331796 (13.52%); 59; 1.25; 0.68024; 0.0000",
+        "  RULE      at 0.15 0 of 67295 (0.00%); 0; 1.34; 0.98755; 0.0000",
+        "  RULE      at 0.3  0 of 139474 (0.00%); 0; 1.27; 0.97457; 0.0000",
+        "  RULE      at 0.6  0 of 255456 (0.00%); 0; 1.12; 0.95380; 0.0000",
+        "  RULE      at 1.2  94015 of 239741 (39.22%); 64; 1.08; 0.39630; 0.0000",
+    ]));
+    // the counts and the exact p a second way, from the flights alone
+    const pair = (w, i, v, j, on) => { const x = at(w, i).map((f) => (on === "dist" ? -f.dist : f.caught)), y = at(v, j).map((f) => (on === "dist" ? -f.dist : f.caught)), less = x.filter((a, n) => a < y[n]).length, more = x.filter((a, n) => a > y[n]).length, n = less + more; let c = 0, t = 1; for (let q = 0; q <= Math.min(less, more); q++) { c += t; t = t * (n - q) / (q + 1); } return { less, more, even: 64 - n, p: Math.min(1, 2 * c / 2 ** n) }; };
+    const P = { Q1: pair("OPEN2", 3, "MODELOPEN", 3), Q2: pair("OPEN2", 0, "MODELOPEN", 0), Q3: pair("SHOWN", 3, "OPEN2", 3), Q4: pair("SHOWN", 0, "OPEN2", 0), Q5: pair("OPEN2", 0, "OPEN1", 0), Q6: pair("OPEN2", 3, "OPEN2", 2, "dist") }, word = Object.fromEntries(Object.keys(P).map((q) => [q, R.tests[q].word]));
+    ok("!! *** EACH FAILS WHERE THE OTHER HOLDS ***: at fast strikes the trained circuit loses fewer lives than the model and at slow ones more; the one shown the jump the other way round; counted a second way, with the exact p", J(Object.values(P).map((x) => [x.less, x.more, x.even])) === J([[64, 0, 0], [0, 63, 1], [2, 59, 3], [63, 0, 1], [2, 57, 5], [64, 0, 0]]) && Object.entries(P).every(([q, x]) => Math.abs(x.p / R.tests[q].p - 1) < 1e-9) && J(Object.keys(P).map((q) => R.tests[q].i)) === J([0, 1, 1, 0, 1, 0]));
+    const flat = src("brain/FLY_ESCAPE_SPEEDS_WIP.md").replace(/\s+/g, " "), res = flat.slice(flat.indexOf("## 7. The result")), says = (q, name, a = "fewer", b = "more", lead = "p") => res.includes(`**${name}**: ${a} on ${P[q].less}, ${b} on ${P[q].more}${P[q].even ? `, equal on ${P[q].even}` : ""}; ${lead} ${P[q].p.toExponential(1)}. \`${word[q]}\``);
+    ok("the note's SECTION 7 carries the six words with their counts, and the commit", flat.split("## 7. The result").length === 2 && /as committed unread at 4678edf02; sha256 884bd7da66e5/.test(res) && says("Q1", "Q1, at 1.2, OPEN2 against MODELOPEN, lives lost", "fewer", "more", "exact two-sided p") && says("Q2", "Q2, at 0.15, OPEN2 against MODELOPEN, lives lost") && says("Q3", "Q3, at 1.2, SHOWN against OPEN2, lives lost") && says("Q4", "Q4, at 0.15, SHOWN against OPEN2, lives lost") && says("Q5", "Q5, at 0.15, OPEN2 against OPEN1, lives lost") && says("Q6", "Q6, OPEN2 at 1.2 against itself at 0.6, the distance of a jump", "sooner", "later"));
+    // the table a second way
+    const T = Object.fromEntries(C.WAYS.map((w) => [w, i4.map((i) => { const F = at(w, i), far = F.map((f) => f.dist).filter((d) => d !== null); return { lost: add(F.map((f) => f.caught)), met: add(F.map((f) => f.met)), draws: F.filter((f) => f.caught).length, dist: far.length ? add(far) / far.length : null, score: add(F.map((f) => f.score)) / 64 }; })])), pc = (w, i) => 100 * T[w][i].lost / T[w][i].met, row = (w) => `| ${w} | ${T[w].map((x, i) => `${x.lost} of ${x.met} (${pc(w, i).toFixed(2)}%), ${x.dist === null ? "never" : x.dist.toFixed(2)}`).join(" | ")} |`;
+    ok("!! ITS TABLE IS THE RECORDS', all eight rows, worked out here a second way", C.WAYS.length === 8 && C.WAYS.every((w) => res.includes(row(w))) && D.every((r) => C.WAYS.every((w) => r.flights[w].every((f) => f.lives === 2000))), C.WAYS.filter((w) => !res.includes(row(w))).map(row).join(" "));
+    const came = (b) => (b ? "**came**" : "**did not come**"), i = Object.fromEntries(Object.keys(P).map((q) => [q, R.tests[q].i])), in100 = (x, a, b) => x >= a && x <= b, all = C.WAYS.every((w) => pc(w, 2) <= 0.1), E = [["Q1 FEWER (97)", i.Q1 === 0], ["Q2 MORE (92)", i.Q2 === 1], ["Q3 MORE (95)", i.Q3 === 1], ["Q4 FEWER (92)", i.Q4 === 0], ["Q5 MORE (88)", i.Q5 === 1], ["Q6 SOONER (95)", i.Q6 === 0], ["Slow strikes catch OPEN2 at 10 to 80 percent (75)", in100(pc("OPEN2", 0), 10, 80)], ["More than half of its draws lose a life there (75)", T.OPEN2[0].draws > 32], ["Fast strikes catch the open-eyed model at more than half (97)", pc("MODELOPEN", 3) > 50],
+        ["Fast strikes catch SHOWN at 15 to 40 percent (85)", in100(pc("SHOWN", 3), 15, 40)], ["Fast strikes catch the hand rule at 35 to 45 percent (95)", in100(pc("RULE", 3), 35, 45)], ["HELD1 and HELD2 under 1 in 1,000 at every speed (85)", i4.every((n) => pc("HELD1", n) < 0.1 && pc("HELD2", n) < 0.1)], ["At 0.6 no way over 1 in 1,000 (90)", all]];
+    ok("!! EVERY EXPECTATION AGAINST WHAT CAME, all thirteen", E.length === 13 && E.every(([x, b]) => res.includes(`${x}: ${came(b)}.`)) && res.includes(`Fast strikes catch SHOWN at ${pc("SHOWN", 3).toFixed(2)} percent, just under what was written.`), E.filter(([, b]) => !b).map(([x]) => x).join("; "));
+    const d2 = (w, n) => T[w][n].dist.toFixed(2), best = C.WAYS.map((w) => [w, T[w][3].score]).sort((a, b) => b[1] - a[1]), safe = (w) => D.filter((r) => r.flights[w].every((f) => f.caught === 0)), held = ["HELD1", "HELD2"];
+    ok("!! ... what it says: which cue each goes by, what the finer steps cost, the one shown the jump, and no word of a limit or of the animal", res.includes(`(${d2("OPEN2", 0)} cells at 0.15, ${d2("OPEN2", 3)} at 1.2)`) && T.OPEN2.every((x, n) => !n || x.dist > T.OPEN2[n - 1].dist) && res.includes(`took the lives lost at 0.15 from ${pc("OPEN1", 0).toFixed(2)}% of strikes to ${pc("OPEN2", 0).toFixed(2)}%`) && T.SHOWN[0].lost + T.SHOWN[1].lost === 0 && Math.abs(pc("SHOWN", 3) / pc("MODELOPEN", 3) - 0.2) < 0.005 && res.includes("this is not a limit of the circuit or of the trainer. None of it is of the animal."));
+    ok("!! ... read after seeing: the flies whose eye stops lose none, how soon they go, the best two at 1.2, and the draws that are safe at all four", held.every((w) => T[w].every((x) => x.lost === 0)) && res.includes(`none of the ${add(held.flatMap((w) => T[w].map((x) => x.met)))} strikes the 128 of them met`) && Math.min(...held.flatMap((w) => T[w].map((x) => x.dist))).toFixed(2) === "1.77" && held.every((w) => T[w].every((x, n) => x.dist > T.OPEN2[n].dist)) && best[0][0] === "HELD2" && best[1][0] === "OPEN2" && res.includes(`HELD2 scores best of the eight ways, ${best[0][1].toFixed(5)}, and OPEN2 next, ${best[1][1].toFixed(5)}.`) && T.HELD2[2].score < T.OPEN2[2].score && [0, 1, 3].every((n) => T.HELD2[n].score > T.OPEN2[n].score) && J(safe("OPEN2").map((r) => r.k)) === "[11]" && res.includes(`(draw 11), of the 64 shown the jump ${safe("SHOWN").length}.`));
+    // four flights again, chosen by place
+    const [a, z] = [D[32], D[63]], again = [[a, "OPEN2", 0], [a, "MODELOPEN", 3], [z, "SHOWN", 3], [z, "HELD2", 1]].map(([r, w, n]) => { const f = flightOf(C.fliesOf(r.k, files).acts[w](), mixedLives(1800000000 + 10000 * r.k + 2000 * n, 2000), { near: true, ...(w === "HELD2" ? {} : { open: true }), speeds: [C.SPEEDS[n], C.SPEEDS[n]] }), g = r.flights[w][n]; return f.caught === g.caught && f.dist === g.dist && f.score === g.score; });
+    ok("!! FLOWN AGAIN AFTER THE READING (chosen by place, not by score): the 33rd draw's trained fly at slow strikes and the open model at fast ones, the last draw's fly shown the jump at fast ones and its held-eyed fly at 0.3: the same to the bit", J(again) === "[true,true,true,true]", J(again));
+    const br = src("tools/ship/nextRounds.mjs"), at0 = br.indexOf('id: "fly-escape-speeds"'), b = br.slice(at0, br.indexOf("what:", at0)); ok("the backlog's row is DONE, with the six words, the commit and the shares, and the page note says it is read; round 38's note points here", b.includes('blocker: "DONE -- read 2026-12-25') && b.includes("results 4678edf02") && Object.values(word).every((w) => b.includes(w)) && [["OPEN2", 3], ["MODELOPEN", 3], ["OPEN2", 0], ["SHOWN", 3]].every(([w, n]) => b.includes(pc(w, n).toFixed(2) + "%")) && /as registered and then read: a registration and its result;/.test(JSON.parse(src("page-notes.json")).notes?.["brain/FLY_ESCAPE_SPEEDS_WIP.md"] ?? src("page-notes.json").split("\n").find((l) => l.includes("FLY_ESCAPE_SPEEDS_WIP"))) && src("brain/FLY_ESCAPE_OPEN_EYE_WIP.md").replace(/\s+/g, " ").includes(`Strikes at 0.15 cells a tick catch it ${pc("OPEN2", 0).toFixed(2)}% of the time, and the flies with the eye that stops never.`));
 });
 
 console.log(`\nflyEscapeSpeeds-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);

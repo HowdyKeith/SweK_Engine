@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-25T15:41:13.780Z",
+ "captured": "2026-12-25T16:22:43.511Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -447,7 +447,8 @@
   "tools/ship/bomberFiveTrainers-selfcheck.mjs": 11207,
   "tools/ship/bomberOwnPilots-selfcheck.mjs": 6495,
   "tools/ship/flyEscapeCopy-selfcheck.mjs": 79721,
-  "tools/ship/flyEscapeSpeeds-selfcheck.mjs": 16220
+  "tools/ship/flyEscapeSpeeds-selfcheck.mjs": 17472,
+  "tools/ship/flyCatchGame-selfcheck.mjs": 2513
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -894,7 +895,8 @@
   "tools/ship/bomberFiveTrainers-selfcheck.mjs": "2026-12-23T21:11:49.330Z",
   "tools/ship/bomberOwnPilots-selfcheck.mjs": "2026-12-23T22:35:10.871Z",
   "tools/ship/flyEscapeCopy-selfcheck.mjs": "2026-12-25T00:54:25.679Z",
-  "tools/ship/flyEscapeSpeeds-selfcheck.mjs": "2026-12-25T15:41:13.780Z"
+  "tools/ship/flyEscapeSpeeds-selfcheck.mjs": "2026-12-25T16:22:25.994Z",
+  "tools/ship/flyCatchGame-selfcheck.mjs": "2026-12-25T16:22:43.511Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1341,7 +1343,8 @@
   "tools/ship/bomberFiveTrainers-selfcheck.mjs": "alone",
   "tools/ship/bomberOwnPilots-selfcheck.mjs": "alone",
   "tools/ship/flyEscapeCopy-selfcheck.mjs": "alone",
-  "tools/ship/flyEscapeSpeeds-selfcheck.mjs": "alone"
+  "tools/ship/flyEscapeSpeeds-selfcheck.mjs": "alone",
+  "tools/ship/flyCatchGame-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1788,7 +1791,8 @@
   "tools/ship/bomberFiveTrainers-selfcheck.mjs": 0,
   "tools/ship/bomberOwnPilots-selfcheck.mjs": 0,
   "tools/ship/flyEscapeCopy-selfcheck.mjs": 0,
-  "tools/ship/flyEscapeSpeeds-selfcheck.mjs": 0
+  "tools/ship/flyEscapeSpeeds-selfcheck.mjs": 0,
+  "tools/ship/flyCatchGame-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -3681,7 +3685,11 @@
    79721
   ],
   "tools/ship/flyEscapeSpeeds-selfcheck.mjs": [
-   16220
+   16220,
+   17472
+  ],
+  "tools/ship/flyCatchGame-selfcheck.mjs": [
+   2513
   ]
  }
 }

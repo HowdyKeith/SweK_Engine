@@ -145,3 +145,5 @@ MODELOPEN on the mean (75): **came**. OPEN2 loses more lives than HELD2 (85): **
   are under it on all 64 draws.
 * **A bad beginning is bad with either eye.** The 15 draws whose first training ended low here are 15 of the 16 that ended low with the held eye; draw 6
   alone came good.
+* **Added after round 39** (brain/FLY_ESCAPE_SPEEDS_WIP.md, section 7): the late jump OPEN2 found here holds at the speeds it was trained on. Strikes at 0.15
+  cells a tick catch it 69.85% of the time, and the flies with the eye that stops never.

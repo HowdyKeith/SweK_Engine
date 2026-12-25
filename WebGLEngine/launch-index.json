@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 540,
+  "page": 541,
   "demo": 49,
   "builtin": 38
  },
@@ -728,6 +728,14 @@
    "display": "Catalog",
    "href": "/catalog.html",
    "section": "Physics Lab",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "catch-the-fly.html",
+   "display": "Catch The Fly",
+   "href": "/catch-the-fly.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -1559,7 +1567,7 @@
    "id": "fly-brain.html",
    "display": "Fly Brain",
    "href": "/fly-brain.html",
-   "section": "Recent New Pages",
+   "section": "Fruit Fly Brain",
    "collision": false
   },
   {
