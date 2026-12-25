@@ -9,9 +9,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as W from "./tsncWebgpuPsnr.mjs";
 import { runInEngineOrigin, HARDWARE_ARGS } from "./webgpuHarness.mjs";
+import { parseOrExit } from "./cliArgs.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+const cli = parseOrExit("tsncWebgpuPsnrStudy", { values: { "--cache": "path", "--limit": "number", "--which": "string" } }), arg = (k, d) => cli.values[k] ?? d;
 const root = path.join(os.homedir(), ".swek", "peerjobs", "cache"), cache = arg("--cache", path.join(root, "tsnc-webgpu-psnr")), which = arg("--which", "both"), limit = Number(arg("--limit", "0")) || 0;
 if (!["low", "high", "both"].includes(which)) { console.error("tsncWebgpuPsnrStudy: --which needs low, high or both"); process.exit(2); }
 const sources = W.SOURCES.filter((s) => which === "both" || s.preset === which).map((s) => ({ preset: s.preset, dir: process.env.SWEK_TSNC_BUNDLES || path.join(root, s.study) }));

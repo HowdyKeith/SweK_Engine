@@ -835,6 +835,13 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // 2026-12-23: the fly day's song (stage 12b) and its gate.
         "brain/flyDaySong.mjs",
         "tools/ship/flyDaySong-selfcheck.mjs",
+        // 2026-12-25 -- 61 -> 67, with the rain garden (named by orreryEjecta-selfcheck): its page reads the looming cells' places and the Kenyon cells, four gates and one command read a circuit file each.
+        "rain-garden.html",
+        "tools/ship/flyBothEyes-selfcheck.mjs",
+        "tools/ship/flyMirror-selfcheck.mjs",
+        "tools/ship/flyRoam-selfcheck.mjs",
+        "tools/ship/flyRoamLooks-selfcheck.mjs",
+        "tools/ship/flyRoamRun.mjs",
     ]),
     // v4936 -- vendor/santon2025 (Santon et al. 2025's crab treadmill data) arrived with no entry, which importPosition-selfcheck's "every vendored body has an entry"
     // turned red on. dependantsOf run, not typed: the stealth line's three crab aggregation scripts read Treadmill_data.csv.

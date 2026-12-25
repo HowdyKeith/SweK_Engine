@@ -15,8 +15,9 @@ import * as Y from "../../brain/flyRain.mjs";
 import * as T from "../../brain/flySway.mjs";
 import { loadUnits } from "./flyEyeLattice.mjs";
 import { runInEngineOrigin } from "./webgpuHarness.mjs";
+import { parseOrExit } from "./cliArgs.mjs";
 
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), argv = process.argv.slice(2), arg = (k) => { const i = argv.indexOf(k); return i < 0 ? null : argv[i + 1]; }, say = (s) => console.log("[flySwayRun] " + s), round = (x) => Math.round(x * 1000) / 1000;
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), cli = parseOrExit("flySwayRun", { values: { "--out": "path", "--read": "path", "--rays": "number" }, flags: ["--no-card"] }), arg = (k) => cli.values[k] ?? null, say = (s) => console.log("[flySwayRun] " + s), round = (x) => Math.round(x * 1000) / 1000;
 
 if (process.env.SWEK_FLYSWAY_WORKER) {
     let kit = null; process.on("message", (m) => { if (m === "end") { process.disconnect(); return; } if (!kit) kit = T.makeSwayKit(loadUnits("R"), m.rays); process.send({ i: m.i, row: T.runSway(kit, m.job) }); }); process.send("ready");
@@ -25,7 +26,7 @@ if (process.env.SWEK_FLYSWAY_WORKER) {
     say(`${rec.flights.length} flights at ${rec.rays} rays a cell, ${rec.date}`); for (const [id, r] of Object.entries(all)) say(`${id.padEnd(3)} ${r.held === null ? "NOT READ" : r.held ? "HELD" : "MISSED"}   ${r.said}`);
 } else {
     const out = arg("--out"), rays = Number(arg("--rays") ?? T.SWAY_RUNS.rays); if (!out || !Number.isInteger(rays) || rays < 4) { say("--out <file> is needed, and --rays a whole number at least 4"); process.exit(2); }
-    const t0 = Date.now(), jobs = T.swayJobs(), [flights, card] = await Promise.all([flyAll(jobs, rays), argv.includes("--no-card") ? null : cardPart()]);
+    const t0 = Date.now(), jobs = T.swayJobs(), [flights, card] = await Promise.all([flyAll(jobs, rays), cli.flags.has("--no-card") ? null : cardPart()]);
     fs.writeFileSync(path.resolve(ENG, out), JSON.stringify({ what: "the rain garden with a swaying tree: brain/FLY_RAIN_WORLD_WIP.md section 4", date: new Date().toISOString().slice(0, 10), rays, flights, card }, null, 0).replace(/\},\{"set"/g, "},\n{\"set\"") + "\n");
     say(`${flights.length} of ${jobs.length} flights ran, card part ${card ? "ran" : "not run"}, ${Math.round((Date.now() - t0) / 1000)} s; written to ${out}, not read here`);
 }

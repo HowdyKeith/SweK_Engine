@@ -11,10 +11,11 @@ import { HOOK, merge, read } from "./textureMemory.mjs";
 import { SECURE_HOST } from "./webgpuHarness.mjs";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL } from "./playwrightResolve.mjs";
 import { PRESENT_ARGS } from "./presentArgs.mjs";
+import { parseOrExit } from "./cliArgs.mjs";
 
 const { chromium, from } = resolvePlaywright(createRequire(import.meta.url)), why = browserSkipReason(chromium, from, HEADLESS_SHELL);
 if (why) { console.error("takeTextureMemory: " + why); process.exit(2); }
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), cli = parseOrExit("takeTextureMemory", { values: { "--jobs": "number", "--settle": "number", "--only": "string", "--out": "path", "--root": "path" } }), arg = (k, d) => cli.values[k] ?? d;
 const jobs = Number(arg("--jobs", "4")), settle = Number(arg("--settle", "6000")), only = arg("--only", ""), out = path.resolve(ENG, arg("--out", "brain/texture_memory.json"));
 const ROOT = path.resolve(arg("--root", ENG)), pages = only ? only.split(",") : fs.readdirSync(ROOT).filter((f) => f.endsWith(".html")).sort();
 const MIME = { ".js": "text/javascript", ".mjs": "text/javascript", ".html": "text/html", ".json": "application/json", ".wgsl": "text/plain", ".wasm": "application/wasm", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };

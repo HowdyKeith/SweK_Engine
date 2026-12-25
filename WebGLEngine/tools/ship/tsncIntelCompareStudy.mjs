@@ -10,9 +10,10 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as W from "./tsncIntelCompare.mjs";
 import { runInEngineOrigin, HARDWARE_ARGS } from "./webgpuHarness.mjs";
+import { parseOrExit } from "./cliArgs.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+const cli = parseOrExit("tsncIntelCompareStudy", { values: { "--cache": "path", "--limit": "number", "--which": "string" } }), arg = (k, d) => cli.values[k] ?? d;
 const root = path.join(os.homedir(), ".swek", "peerjobs", "cache"), cache = arg("--cache", path.join(root, "tsnc-intel-compare")), which = arg("--which", "both"), limit = Number(arg("--limit", "0")) || 0;
 if (!["low", "high", "both"].includes(which)) { console.error("tsncIntelCompareStudy: --which needs low, high or both"); process.exit(2); }
 const sources = W.SOURCES.filter((s) => which === "both" || s.preset === which).map((s) => ({ preset: s.preset, dir: process.env.SWEK_TSNC_BUNDLES || path.join(root, s.study) }));

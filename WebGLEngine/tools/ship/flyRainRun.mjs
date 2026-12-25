@@ -18,8 +18,9 @@ import * as B from "../../brain/flyEyeToFrame.mjs";
 import * as R from "../../world/rainGarden.mjs";
 import { loadUnits } from "./flyEyeLattice.mjs";
 import { runInEngineOrigin } from "./webgpuHarness.mjs";
+import { parseOrExit } from "./cliArgs.mjs";
 
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), argv = process.argv.slice(2), arg = (k) => { const i = argv.indexOf(k); return i < 0 ? null : argv[i + 1]; }, say = (s) => console.log("[flyRainRun] " + s);
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), cli = parseOrExit("flyRainRun", { values: { "--out": "path", "--read": "path", "--rays": "number" }, flags: ["--no-card"] }), arg = (k) => cli.values[k] ?? null, say = (s) => console.log("[flyRainRun] " + s);
 const round = (x, k = 1000) => Math.round(x * k) / k;
 
 if (process.env.SWEK_FLYRAIN_WORKER) {
@@ -31,7 +32,7 @@ if (process.env.SWEK_FLYRAIN_WORKER) {
     say(`${rec.flights.length} flights at ${rec.rays} rays a cell, ${rec.date}`); for (const [id, r] of Object.entries(S)) say(`${id.padEnd(4)} ${r.held === null ? "NOT READ" : r.held ? "HELD" : "MISSED"}   ${r.said}`);
 } else {
     const out = arg("--out"), rays = Number(arg("--rays") ?? Y.RAIN_RUNS.rays); if (!out || !Number.isInteger(rays) || rays < 4) { say("--out <file> is needed, and --rays a whole number at least 4"); process.exit(2); }
-    const t0 = Date.now(), jobs = Y.registeredJobs(), [flights, card] = await Promise.all([flyAll(jobs, rays), argv.includes("--no-card") ? null : cardPart()]);
+    const t0 = Date.now(), jobs = Y.registeredJobs(), [flights, card] = await Promise.all([flyAll(jobs, rays), cli.flags.has("--no-card") ? null : cardPart()]);
     fs.writeFileSync(path.resolve(ENG, out), JSON.stringify({ what: "the rain garden, stage 1: brain/FLY_RAIN_WORLD_WIP.md section 1", date: new Date().toISOString().slice(0, 10), rays, flights, card }, null, 0).replace(/\},\{/g, "},\n{") + "\n");
     say(`${flights.length} of ${jobs.length} flights ran, card part ${card ? "ran" : "not run"}, ${Math.round((Date.now() - t0) / 1000)} s; written to ${out}, not read here`);
 }

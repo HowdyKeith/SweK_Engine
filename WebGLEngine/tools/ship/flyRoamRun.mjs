@@ -15,8 +15,9 @@ import { fileURLToPath } from "node:url";
 import * as Q from "../../brain/flyRoamRuns.mjs";
 import * as K from "../../brain/flyRoamLooks.mjs";
 import * as I from "../../brain/flyMirror.mjs";
+import { parseOrExit } from "./cliArgs.mjs";
 
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), read = (...p) => fs.readFileSync(path.join(ENG, ...p), "utf8"), argv = process.argv.slice(2), arg = (k) => { const i = argv.indexOf(k); return i < 0 ? null : argv[i + 1]; }, say = (s) => console.log("[flyRoamRun] " + s);
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), read = (...p) => fs.readFileSync(path.join(ENG, ...p), "utf8"), cli = parseOrExit("flyRoamRun", { values: { "--out": "path", "--read": "path", "--part": "path", "--round": "string" } }), arg = (k) => cli.values[k] ?? null, say = (s) => console.log("[flyRoamRun] " + s);
 const NOTE = "brain/FLY_RAIN_WORLD_WIP.md section ", ROUNDS = {
     17: { what: "the trained flies roam the garden: " + NOTE + 17, head: { rays: Q.ROAM_RUNS.rays }, jobs: Q.roamJobs, run: Q.runRoam, score: Q.scoreRoam },
     18: { what: "the roaming fly looks round once, twice, or with its compass held: " + NOTE + 18, head: {}, jobs: K.lookJobs, run: K.runLook, score: K.scoreLooks },

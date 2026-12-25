@@ -9,9 +9,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as W from "./tsncSphere.mjs";
 import { runInEngineOrigin, HARDWARE_ARGS } from "./webgpuHarness.mjs";
+import { parseOrExit } from "./cliArgs.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+const cli = parseOrExit("tsncSphereStudy", { values: { "--cache": "path", "--limit": "number", "--frame": "string" } }), arg = (k, d) => cli.values[k] ?? d;
 const root = path.join(os.homedir(), ".swek", "peerjobs", "cache"), cache = arg("--cache", path.join(root, "tsnc-sphere")), limit = Number(arg("--limit", "0")) || 0;
 const frame = /^(\d+)x(\d+)$/.exec(arg("--frame", "")), settings = frame ? { ...W.SETTINGS, W: Number(frame[1]), H: Number(frame[2]) } : W.SETTINGS;
 const sources = W.SOURCES.map((s) => ({ preset: s.preset, dir: process.env.SWEK_TSNC_BUNDLES || path.join(root, s.study) }));

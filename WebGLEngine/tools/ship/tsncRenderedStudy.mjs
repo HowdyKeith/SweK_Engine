@@ -13,8 +13,9 @@ import * as R from "./tsncRendered.mjs";
 import { bundleFiles, SOURCES } from "./tsncWebgpuDecode.mjs";
 import { decodePNG } from "./pngCoverage.mjs";
 import { parseTsnc, decodeCpu } from "../../render/tsncDecode.js";
+import { parseOrExit } from "./cliArgs.mjs";
 
-const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; }, N = isMainThread ? Number(arg("--size", R.N)) : workerData.N;      // --size is for the gate's small pictures; the report says it
+const cli = isMainThread ? parseOrExit("tsncRenderedStudy", { values: { "--cache": "path", "--limit": "number", "--jobs": "number", "--size": "number", "--decoded": "path", "--sets": "path", "--out": "path" } }) : null, arg = (k, d) => cli.values[k] ?? d, N = isMainThread ? Number(arg("--size", R.N)) : workerData.N;      // --size is for the gate's small pictures; the report says it. --cache is taken because the study runner hands one to every study; nothing is kept in it here
 const png = (f) => { const p = decodePNG(fs.readFileSync(f)); if (p.width !== N || p.height !== N) throw new Error(`${path.basename(f)} is ${p.width}x${p.height}, not ${N}`); return { data: p.data, ch: p.channels }; };
 const maps = (pre) => Object.fromEntries(R.CHANNELS.map((c) => [c, png(`${pre}${c}.png`)]));
 const bundle = (f) => { const b = parseTsnc(fs.readFileSync(f)); if (b.images !== 3) throw new Error(`${path.basename(f)} holds ${b.images} images, not 3`); const o = decodeCpu(b, N); return Object.fromEntries(R.CHANNELS.map((c, i) => [c, { data: o[i], ch: 4 }])); };

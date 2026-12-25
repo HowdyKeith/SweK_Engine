@@ -16,8 +16,9 @@ import { makeKit } from "../../brain/flyRain.mjs";
 import { cloudLine } from "../../brain/flyClouds.mjs";
 import { loadUnits } from "./flyEyeLattice.mjs";
 import { runInEngineOrigin } from "./webgpuHarness.mjs";
+import { parseOrExit } from "./cliArgs.mjs";
 
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), argv = process.argv.slice(2), arg = (k) => { const i = argv.indexOf(k); return i < 0 ? null : argv[i + 1]; }, say = (s) => console.log("[flyShadowRun] " + s);
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), cli = parseOrExit("flyShadowRun", { values: { "--out": "path", "--read": "path", "--rays": "number" }, flags: ["--no-card"] }), arg = (k) => cli.values[k] ?? null, say = (s) => console.log("[flyShadowRun] " + s);
 
 if (process.env.SWEK_FLYSHADOW_WORKER) {
     const kits = new Map(), kitOf = (n) => { if (!kits.has(n)) kits.set(n, makeKit(loadUnits("R"), { rays: n })); return kits.get(n); }; process.on("message", (m) => { if (m === "end") { process.disconnect(); return; } process.send({ i: m.i, row: T.runShadow(kitOf(m.rays), m.job) }); }); process.send("ready");
@@ -26,7 +27,7 @@ if (process.env.SWEK_FLYSHADOW_WORKER) {
     say(`${rec.flights.length} flights at ${rec.rays} rays a cell, ${rec.date}`); for (const [id, r] of Object.entries(all)) say(`${id.padEnd(3)} ${r.held === null ? "NOT READ" : r.held ? "HELD" : "MISSED"}   ${r.said}`);
 } else {
     const out = arg("--out"), rays = Number(arg("--rays") ?? T.SHADOW_RUNS.rays); if (!out || !Number.isInteger(rays) || rays < 4) { say("--out <file> is needed, and --rays a whole number at least 4"); process.exit(2); }
-    const t0 = Date.now(), jobs = T.shadowJobs(), [flights, card] = await Promise.all([flyAll(jobs, rays), argv.includes("--no-card") ? null : cardPart()]);
+    const t0 = Date.now(), jobs = T.shadowJobs(), [flights, card] = await Promise.all([flyAll(jobs, rays), cli.flags.has("--no-card") ? null : cardPart()]);
     fs.writeFileSync(path.resolve(ENG, out), JSON.stringify({ what: "the fly and the predator's shadow: brain/FLY_RAIN_WORLD_WIP.md section 8", date: new Date().toISOString().slice(0, 10), rays, flights, card }, null, 0).replace(/\},\{"set"/g, "},\n{\"set\"") + "\n");
     say(`${flights.length} of ${jobs.length} flights ran, card part ${card ? "ran" : "not run"}, ${Math.round((Date.now() - t0) / 1000)} s; written to ${out}, not read here`);
 }

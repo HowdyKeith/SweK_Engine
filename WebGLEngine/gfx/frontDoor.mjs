@@ -418,6 +418,7 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "ui/logMoves.mjs", why: "2026-12-23 -- reached through ui/swekRobot.js: the engine's own events that move an avatar, merged with the avatars that answer the AI." }),
     Object.freeze({ module: "render/wetGround.mjs", why: "2026-12-23 -- reached from main.js, render/voxelrenderer.js and render/rainbowScene.js: the ground darkens and shines while it is wet (Round WG)." }),
     Object.freeze({ module: "render/groundCover.mjs", why: "2026-12-23, UNNUMBERED until the ship -- reached directly from main.js, and through render/vegetation.js, render/mossPatches.js and render/rootArchLandmark.js: grass, moss, trees, decor and the root arch are drawn only where the ground under them is drawn. Measured against the walk of main.js before it (785 -> 786), the one module in the difference." }),
+    Object.freeze({ module: "render/solidWood.mjs", why: "2026-12-25 (the rain garden, after main was merged in) -- reached through world/kenneyKit.mjs, which colours the kit's timber with it (loaded on ogre.brainSubs()'s console call, like the kit itself, not at boot). Measured against the walk of main.js on main's own tree (796 -> 797), the one module in the difference." }),
 ]);
 export const REACH_LOST_SINCE_V4407 = Object.freeze([]);
 

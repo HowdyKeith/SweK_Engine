@@ -713,7 +713,7 @@ export const SECTIONS = [
     // A text match followed through imports also finds index, orrery, orrery-gpu, instruments, lab-home, method-lab,
     // panel-brain, race-car, es-box3d-6dof and es-aircraft, and every one of those is a COMMENT or a catalogue string
     // naming the module (main.js, orreryFleet, instruments, brainTrail, raceCar, autopilot6dof), not an import.
-    { id: "flybrain", tab: "flybrain", label: "Fruit Fly Brain", note: "pages built on Janelia's male-cns connectome: the connectome, and the brains that drive, shoot and fly through it (a helicopter and a quadrotor among them, beside their hand autopilots)",
+    { id: "flybrain", tab: "flybrain", label: "Fruit Fly Brain", note: "pages built on Janelia's male-cns connectome: the connectome, and the brains that drive, shoot and fly through it (a helicopter and a quadrotor among them, beside their hand autopilots); and a whole brain run neuron by neuron, on FlyWire's wiring once its files are loaded and on made-up wiring of the same size until then",
       pages: ["fly-connectome.html", "race-brain.html", "es-box3d-fly3d.html", "es-flight6dof.html", "rotorcraft-demo.html", "rotor-league.html",
               // 2026-11-13 -- fly-portrait.html: one duel's record of the circuit's 34 neurons, drawn (brain/flyPortrait.mjs). Renders, where the brushes' own page is, was full (15)
               "fly-portrait.html",
@@ -726,7 +726,9 @@ export const SECTIONS = [
               // 2026-11-16 -- fly-ram.html: two 6-DOF craft joust, one with a collision reflex over its pilot (brain/flyRamShow.mjs)
               "fly-ram.html",
               // 2026-12-22 -- rain-garden.html: a fly in the rain, from outside and through its own eye (brain/flyRainLife.mjs)
-              "rain-garden.html"] },
+              "rain-garden.html",
+              // 2026-12-25 -- fly-brain.html: a whole fly's brain, every neuron, live on the graphics card (Shiu et al. 2024). Its week in Recent New Pages ran out and Keith picked this drawer
+              "fly-brain.html"] },
     // FSR, KEITH'S CALL: "Let's separate fsr into a link bucket." fsr.html and fsr-three.html sat in UNPLACED since
     // v4623 waiting on exactly this: the temporal/FSR arc gave fsr.html an adapter path, so it belonged in the WebGPU
     // drawer, which is at MAX_PER_PANEL, as is the techniques drawer (Renders) it used to sit in -- "a drawer decision,
@@ -771,7 +773,7 @@ export const SECTIONS = [
       // v4949: pinball-brain.html, the pinball round's original table (merged from claude/tier-2-keys-patch-4lwhzk), linked on server.html in the ship that published it;
       // first committed 2026-12-15. Here for its week, then it waits in UNPLACED for the drawer Keith picks.
       // v4950: fly-brain.html, the fly brain run live in the browser (merged from claude/wizardly-einstein-wr30pd), linked on server.html in this ship (pageReach found it unlinked on the merged tree);
-      // first committed 2026-12-17. Here for its week, then it waits in UNPLACED for the drawer Keith picks.
+      // first committed 2026-12-17. Here for its week, then it waits in UNPLACED for the drawer Keith picks. 2026-12-25: its week ran out and it left; Keith filed it under Fruit Fly Brain.
       // Round C: sprite-stack.html, sprite stacking built natively in three.js (docs/sprite-stacking.md), linked on server.html beside the voxel viewer; first committed 2026-12-19.
       // Recorded by me, not on Keith's direction, because pageReach and pageIndex name a new page. Here for its week, then it waits in UNPLACED for the drawer Keith picks.
       // 2026-12-20: tsnc-demo.html (decode an Intel TSNC texture bundle in WGSL and look at it), first committed today; ours, with Intel's MIT licence in vendor/tsnc/. No drawer decided yet.
@@ -785,8 +787,8 @@ export const SECTIONS = [
       // Round RB (2026-12-23): rainbow.html, linked beside the sprite-stack pages. Recorded by me, not on Keith's direction; here for its week, then it waits in UNPLACED for the drawer Keith picks (beside sky.html fits).
       // 2026-12-23: vpinball.html and pinball-brain.html left -- their week ran out (both added 2026-12-15). vpinball.html stays in its drawer (Opt-in) and Keith filed pinball-brain.html under Game Theory.
       // 2026-12-23: avatar-duet.html and rig-avatar.html too, by the same default.
-      added: { "avatar-duet.html": "2026-12-23", "rig-avatar.html": "2026-12-23", "visi-avatar.html": "2026-12-23", "fly-brain.html": "2026-12-17", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23" },
-      pages: ["avatar-duet.html", "rig-avatar.html", "visi-avatar.html", "fly-brain.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html"] },
+      added: { "avatar-duet.html": "2026-12-23", "rig-avatar.html": "2026-12-23", "visi-avatar.html": "2026-12-23", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23" },
+      pages: ["avatar-duet.html", "rig-avatar.html", "visi-avatar.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
