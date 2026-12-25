@@ -24,6 +24,8 @@
 //   V4 the cutoff 0.93 5 | V5 the last try kept when all are low 4 | V6 Q3's words turned 1 | V7 the missed expectation called met 1 | V8 the level means called a lead 1 |
 //   V9 a number of the note's table 1 | V10 the lost draws misnamed 1 | V11 what was read after seeing said as tested 1 | V12 the results commit 1 | V13 the row not DONE 1 |
 //   V14 a training after the marker 1 | V15 a stored fly's weights changed 3. All red the first time.
+// 2026-12-25: escape round 38 trains 64 of these draws again on purpose, so its library is named as a later one and not searched. SABOTAGED again, two ways (rows red in brackets): N1 an earlier library's list holds a
+//   draw (1); N2 an earlier library names a draw (1).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -38,7 +40,8 @@ function ok(name, cond, detail = "") { console.log(`  ${cond ? "PASS" : "FAIL"} 
 function section(fn) { try { fn(); } catch (e) { ok(`!! the section THREW instead of answering: ${e.message}`, false, String(e.stack).split("\n").slice(1, 3).join(" | ")); } }
 const J = JSON.stringify, src = (f) => fs.readFileSync(path.join(ENG, f), "utf8"), OWN = 900, TINY = Object.freeze({ ...C.RECIPE, iters: 10, pop: 16, trainEps: 4, battery: 24 }), AUD = Object.freeze([900001, 907920, 915839]);
 const parse = (b) => b.toString("utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), r23bytes = fs.readFileSync(path.join(ENG, C.C23.RESULTS)), r23sha = createHash("sha256").update(r23bytes).digest("hex"), r23 = parse(r23bytes), r34 = parse(fs.readFileSync(path.join(ENG, C.C34.RESULTS)));
-const libs = fs.readdirSync(path.join(ENG, "tools", "ship")).filter((f) => /^flyEscape.*\.mjs$/.test(f) && !/Again|-selfcheck/.test(f)), others = [];
+const LATER = ["flyEscapeOpenEye.mjs"];   // 2026-12-25: escape round 38 trains 64 of these draws again on purpose, with an eye that does not stop, so its list holds their seeds; it is not earlier
+const libs = fs.readdirSync(path.join(ENG, "tools", "ship")).filter((f) => /^flyEscape.*\.mjs$/.test(f) && !/Again|-selfcheck/.test(f) && !LATER.includes(f)), others = [];
 for (const f of libs) others.push([f, await import(pathToFileURL(path.join(ENG, "tools", "ship", f)).href)]);
 
 console.log("flyEscapeAgain-selfcheck -- escape round 35 of this series (start again when a training's own return is low): the numbers, the rule, the arms, the records, the command\n");
