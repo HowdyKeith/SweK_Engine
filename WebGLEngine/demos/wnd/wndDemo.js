@@ -78,7 +78,7 @@ export class WndDemo {
             </div>
             <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
                 <span style="color:#889; min-width:80px;">Field:</span>
-                <select id="wnd-gen" style="flex:1; background:#06060c; border:1px solid #333; color:#cfd; padding:3px; font-family:monospace;">
+                <select id="wnd-gen" style="flex:1; min-width:0; background:#06060c; border:1px solid #333; color:#cfd; padding:3px; font-family:monospace;">
                     <option value="tornado" selected>tornado vortex</option>
                     <option value="jetStream">jet stream</option>
                     <option value="turbulence">turbulence (multi-octave noise)</option>
@@ -91,12 +91,12 @@ export class WndDemo {
             </div>
             <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
                 <span style="color:#889; min-width:80px;">Steps:</span>
-                <input id="wnd-steps" type="range" min="16" max="128" value="48" style="flex:1;"/>
+                <input id="wnd-steps" type="range" min="16" max="128" value="48" style="flex:1; min-width:0;"/>
                 <span id="wnd-steps-val" style="color:#cfd; min-width:30px;">48</span>
             </div>
             <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
                 <span style="color:#889; min-width:80px;">Density:</span>
-                <input id="wnd-density" type="range" min="20" max="300" value="100" style="flex:1;"/>
+                <input id="wnd-density" type="range" min="20" max="300" value="100" style="flex:1; min-width:0;"/>
                 <span id="wnd-density-val" style="color:#cfd; min-width:40px;">1.00</span>
             </div>
             <div style="font-size:10px; margin-bottom:10px;">
@@ -108,12 +108,12 @@ export class WndDemo {
                 <label style="cursor:pointer;"><input id="wnd-rotate" type="checkbox" checked/> Auto-rotate</label>
             </div>
             <div style="display:flex; gap:6px; margin-bottom:10px;">
-                <button id="wnd-regen"  style="flex:1; background:#48c; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">🔄 Regenerate</button>
-                <button id="wnd-export" style="flex:1; background:#a64; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">💾 Export .wnd</button>
-                <button id="wnd-import" style="flex:1; background:#2a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📂 Import .wnd</button>
+                <button id="wnd-regen"  style="flex:1; min-width:0; background:#48c; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">🔄 Regenerate</button>
+                <button id="wnd-export" style="flex:1; min-width:0; background:#a64; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">💾 Export .wnd</button>
+                <button id="wnd-import" style="flex:1; min-width:0; background:#2a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📂 Import .wnd</button>
             </div>
             <div style="display:flex; gap:6px; margin-bottom:10px;">
-                <button id="wnd-place" style="flex:1; background:#6a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📍 Place in world (window.wnd.add)</button>
+                <button id="wnd-place" style="flex:1; min-width:0; background:#6a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📍 Place in world (window.wnd.add)</button>
             </div>
             <input id="wnd-file" type="file" accept=".wnd" style="display:none"/>
             <div id="wnd-status" style="background:#06060c; padding:6px 10px; border-radius:4px; font-size:11px; color:#9cf;">— loading —</div>

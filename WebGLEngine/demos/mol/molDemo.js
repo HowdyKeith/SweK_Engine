@@ -93,7 +93,7 @@ export class MolDemo {
             </div>
             <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
                 <span style="color:#889; min-width:80px;">Structure:</span>
-                <select id="mol-gen" style="flex:1; background:#06060c; border:1px solid #333; color:#cfd; padding:3px; font-family:monospace;">
+                <select id="mol-gen" style="flex:1; min-width:0; background:#06060c; border:1px solid #333; color:#cfd; padding:3px; font-family:monospace;">
                     <option value="alphaHelix" selected>α-helix segment</option>
                     <option value="waterCluster">water cluster</option>
                     <option value="dnaDuplex">DNA duplex</option>
@@ -106,20 +106,20 @@ export class MolDemo {
             </div>
             <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
                 <span style="color:#889; min-width:80px;">Atom size:</span>
-                <input id="mol-atom-scale" type="range" min="10" max="100" value="40" style="flex:1;"/>
+                <input id="mol-atom-scale" type="range" min="10" max="100" value="40" style="flex:1; min-width:0;"/>
                 <span id="mol-atom-scale-val" style="color:#cfd; min-width:30px;">0.40</span>
             </div>
             <div style="display:flex; gap:12px; margin-bottom:10px; align-items:center;">
                 <label style="cursor:pointer;"><input id="mol-rotate" type="checkbox" checked/> Auto-rotate</label>
             </div>
             <div style="display:flex; gap:6px; margin-bottom:10px;">
-                <button id="mol-regen"  style="flex:1; background:#48c; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">🔄 Regenerate</button>
-                <button id="mol-export" style="flex:1; background:#a64; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">💾 Export .mol</button>
-                <button id="mol-import-mol" style="flex:1; background:#2a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📂 Import .mol</button>
-                <button id="mol-import-pdb" style="flex:1; background:#28a; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📂 Import .pdb</button>
+                <button id="mol-regen"  style="flex:1; min-width:0; background:#48c; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">🔄 Regenerate</button>
+                <button id="mol-export" style="flex:1; min-width:0; background:#a64; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">💾 Export .mol</button>
+                <button id="mol-import-mol" style="flex:1; min-width:0; background:#2a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📂 Import .mol</button>
+                <button id="mol-import-pdb" style="flex:1; min-width:0; background:#28a; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📂 Import .pdb</button>
             </div>
             <div style="display:flex; gap:6px; margin-bottom:10px;">
-                <button id="mol-place" style="flex:1; background:#6a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📍 Place in world (window.mol.add)</button>
+                <button id="mol-place" style="flex:1; min-width:0; background:#6a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📍 Place in world (window.mol.add)</button>
             </div>
             <input id="mol-file-mol" type="file" accept=".mol" style="display:none"/>
             <input id="mol-file-pdb" type="file" accept=".pdb,.txt" style="display:none"/>

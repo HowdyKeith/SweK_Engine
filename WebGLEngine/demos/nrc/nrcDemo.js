@@ -186,8 +186,8 @@ void main() {
                 The grid shows the network's "imagined" RGB output for each (x,y,z).
             </div>
             <div style="display:flex; gap:8px; margin-bottom:10px;">
-                <button id="nrc-randomize" style="flex:1; background:#2a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">🎲 Randomize</button>
-                <button id="nrc-train" style="flex:1; background:#48c; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">🏋 Train on sin·cos·sin</button>
+                <button id="nrc-randomize" style="flex:1; min-width:0; background:#2a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">🎲 Randomize</button>
+                <button id="nrc-train" style="flex:1; min-width:0; background:#48c; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">🏋 Train on sin·cos·sin</button>
             </div>
             <div id="nrc-status" style="background:#06060c; padding:6px 10px; border-radius:4px; font-size:11px; color:#9cf;">ready · click randomize to seed new weights</div>
         `;

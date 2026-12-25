@@ -6858,6 +6858,20 @@ export const NEXT_ROUNDS = [
         how: "ui/avatarSwitch.js already relays swek:ai (activity and feeling, closed lists), swek:talking and swek:move into every framed avatar; ui/avatarFeelings.mjs has the shared timing (createFeelingHold). The page has no listener. Its raymarched material takes an 80-byte uniform block, which is where a colour or an agitation would go. Extend tools/ship/aiFeeling-selfcheck.mjs section 6, which mounts each avatar in the real switch.",
         why: "Keith asked (2026-12-23) for the avatars to react to the AI's own signal, had Visi, the Ultron orb, the talking head, the AI presence orb and the SVG robot done, and put the rest on the backlog.",
     },
+    {
+        id: "demos-empty-scenes",
+        blocker: "CLOSED -- 2026-12-25: every demo of the engine page's menu shows its scene, and a release now picks each one and looks at the picture (tools/ship/openPages.mjs --demos, step 3e of the ship guide). 94 of 94.",
+        what: "Fifteen of the ninety demos inside index.html showed an empty sky or their panel alone, and the new check found more: blocks hidden behind demos that are built of blocks, viewers asking the camera for a method it did not have, a camera lost by one demo and kept lost for the next, board games whose pieces the stage hid.",
+        how: "Done. Demos made of blocks ask for isolation 'quiet' and may lay a flat floor; Camera.buildViewProj serves the seven viewers; window._stage.router() registers what a demo spawns. A text model (OBJ) had lost its triangle list on its way to the graphics card and was drawn as stray triangles: gpu/gpuAssetLoader.js.",
+        why: "The owner asked for it on 2026-12-24. No check had opened a demo before.",
+    },
+    {
+        id: "splat-depth-term-signs",
+        blocker: "OPEN -- read in the code on 2026-12-25, not yet measured.",
+        what: "In both splat renderers the depth column of the projection's Jacobian looks to have the wrong sign, and SplatRenderer.js builds its rotation matrix transposed compared with its WebGPU twin. Splats seen well off the middle of the picture would be stretched the wrong way.",
+        how: "Draw one long, thin, tilted splat near the edge of the picture with both renderers and hold it against its true outline, projected point by point. Fix whichever differs.",
+        why: "Found while making Splat Walk show its scene. It draws, so it was left alone.",
+    },
 ];
 
 // *** v4549 -- THIS REPORT WAS HIDING THREE OF ITS OWN OPEN ITEMS, AND HAD BEEN FOR SEVERAL ROUNDS. ***
