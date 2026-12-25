@@ -7658,6 +7658,8 @@ The new check closes a hole the old one left: nothing before it tied **the file 
 
 **29.4's forecasts are unchanged, and 29.8's 0.8100 stands.** The second read (29.10) carries its own Brier score over FETCH and the rows it can weigh.
 
+*(Added 2026-12-25, when section 30 was registered: the gate's check that section 29 is the note's last section was narrowed to read section 29 alone, since a later stage now follows it. The sweep was run again whole after that change -- **207 mutants, all red, 800 s** -- because a gate change is a gate change, even one no mutant can reach.)*
+
 ### 29.10 THE SECOND READ (2026-12-25, `node tools/flyDayStage16Agg.mjs vendor/male-cns/gf-outputs.json brain/flyDay-stage16.fetch.json`, run once; load 0.34 before and after, nothing else running)
 
 **FETCH (integrity) HOLDS -- all eighteen checks**, the two corrected ones among them: "the extract ran twice and gave the same file but for fetchedAt (07f3e9e3 (0309341f) and 5309f87f (0309341f))" -- two raw hashes, one canonical hash -- and "the file read here is the one the record names, and the first run's (07f3e9e3 against 07f3e9e3)". The file is the one committed unread at 0c6b720a9; nothing about it was touched by 29.9.
