@@ -61,25 +61,34 @@ function sortBalls(ball, n) {
 
 // ---- the card's picture --------------------------------------------------------------------------------------------------------------------------------------------
 
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 /** How steeply the water at [x, z] must lean to throw what is at p into the eye. */
-export function leanFor(eye, p, x, z) { const a = unit([eye[0] - x, eye[1], eye[2] - z]), b = unit([p[0] - x, p[1], p[2] - z]); return Math.hypot(a[0] + b[0], a[2] + b[2]) / Math.max(1e-9, a[1] + b[1]); }
-/** The least lean anywhere on the pond, as near as three places tell: where still water would show p, if that is on the pond (0), else the pond's place nearest to it, and both ends of the way from the eye to p across the pond. */
-export function leastLean(eye, p, { at, half } = POND, grow = Q.grow) {
-    const a = half[0] * grow, b = half[1] * grow, y = Math.max(0, p[1]), k = eye[1] / (eye[1] + y), X = [eye[0] + k * (p[0] - eye[0]) - at[0], eye[2] + k * (p[2] - eye[2]) - at[1]], m = Math.hypot(X[0] / a, X[1] / b); if (m <= 1) return 0; let least = leanFor(eye, p, at[0] + X[0] / m, at[1] + X[1] / m);
-    const u = [(p[0] - eye[0]) / a, (p[2] - eye[2]) / b], v = [(eye[0] - at[0]) / a, (eye[2] - at[1]) / b], A = u[0] * u[0] + u[1] * u[1], B = u[0] * v[0] + u[1] * v[1], D = B * B - A * (v[0] * v[0] + v[1] * v[1] - 1); if (D > 0) for (const s of [(-B - Math.sqrt(D)) / A, (-B + Math.sqrt(D)) / A]) if (s > 0 && s < 1) least = Math.min(least, leanFor(eye, p, eye[0] + s * (p[0] - eye[0]), eye[2] + s * (p[2] - eye[2]))); return least;
+export function leanFor(eye, p, x, z) {
+    const ax = eye[0] - x, az = eye[2] - z, bx = p[0] - x, bz = p[2] - z, a = Math.hypot(ax, eye[1], az) || 1, b = Math.hypot(bx, p[1], bz) || 1; return Math.hypot(ax / a + bx / b, az / a + bz / b) / Math.max(1e-9, eye[1] / a + p[1] / b);
+}
+/**
+ * The least lean anywhere on the pond, as near as three places tell: where still water would show p, if that is on the pond (0), else the pond's place nearest to it, and both ends of the way from the eye to p across the pond.
+ * `enough`: a lean no greater than this will do; the places after the first such one are not asked.
+ */
+export function leastLean(eye, p, { at, half } = POND, grow = Q.grow, enough = 0) {
+    const a = half[0] * grow, b = half[1] * grow, dx = p[0] - eye[0], dz = p[2] - eye[2], k = eye[1] / (eye[1] + Math.max(0, p[1])), X = eye[0] + k * dx - at[0], Z = eye[2] + k * dz - at[1], m = Math.hypot(X / a, Z / b); if (m <= 1) return 0; let least = leanFor(eye, p, at[0] + X / m, at[1] + Z / m); if (least <= enough) return least;
+    const ux = dx / a, uz = dz / b, vx = (eye[0] - at[0]) / a, vz = (eye[2] - at[1]) / b, A = ux * ux + uz * uz, B = ux * vx + uz * vz, D = B * B - A * (vx * vx + vz * vz - 1); if (!(D > 0)) return least; const w = Math.sqrt(D), s = (-B - w) / A, t = (-B + w) / A;
+    if (s > 0 && s < 1) least = Math.min(least, leanFor(eye, p, eye[0] + s * dx, eye[2] + s * dz)); if (least > enough && t > 0 && t < 1) least = Math.min(least, leanFor(eye, p, eye[0] + t * dx, eye[2] + t * dz)); return least;
 }
 /**
  * The camera of the card's picture: as far under the water as `eye` is over it, turned to the parts the pond can show when its water leans by `steep` at most. Returns { eye, fwd, right, up (each as long as half the picture), at (the trunk's place, and how high those parts
  * are on average: how far off the image is taken to be), words (those parts) }, or null when there are none or the eye is in the water.
  */
 export function paneFrame(parts, eye, steep) {
-    if (!(eye[1] > 0)) return null; const E = [eye[0], -eye[1], eye[2]], take = [], aim = [0, 0, 0], p = [0, 0, 0]; let high = 0, stem = -1;
+    if (!(eye[1] > 0)) return null; const [ex, ey, ez] = eye, take = new Uint32Array(parts.length / PART), p = [0, 0, 0]; let n = 0, X = 0, Y = 0, Z = 0, high = 0, stem = -1;   // thousands of parts for every eye of every step: numbers by themselves, no lists
     for (let o = 0; o < parts.length; o += PART) {
-        if (parts[o + 12] > 0.5 && (stem < 0 || parts[o + 7] > parts[stem + 7])) stem = o; for (let k = 0; k < 3; k++) p[k] = parts[o + k]; const away = Math.hypot(p[0] - E[0], p[1] - E[1], p[2] - E[2]), size = parts[o + 3] + parts[o + 7]; if (leastLean(eye, p) > steep + size / away) continue;
-        take.push(o); for (let k = 0; k < 3; k++) aim[k] += (p[k] - E[k]) / away; high += p[1];
+        if (parts[o + 12] > 0.5 && (stem < 0 || parts[o + 7] > parts[stem + 7])) stem = o; p[0] = parts[o]; p[1] = parts[o + 1]; p[2] = parts[o + 2]; const x = p[0] - ex, y = p[1] + ey, z = p[2] - ez, away = Math.hypot(x, y, z), most = steep + (parts[o + 3] + parts[o + 7]) / away; if (leastLean(eye, p, POND, Q.grow, most) > most) continue;
+        take[n++] = o; X += x / away; Y += y / away; Z += z / away; high += p[1];
     }
-    if (!take.length) return null; const fwd = unit(aim), r = unit(cross(fwd, Math.abs(fwd[1]) > 0.999 ? [1, 0, 0] : [0, 1, 0])), u = cross(r, fwd), words = new Float32Array(PART * take.length); let half = 0.01;
-    take.forEach((o, i) => { words.set(parts.subarray(o, o + PART), PART * i); const thick = parts[o + 7] + Math.abs(parts[o + 11]), long = parts[o + 3] + TREE.lap * parts[o + 7]; for (const s of [-long, long]) { const q = [0, 1, 2].map((k) => parts[o + k] + s * parts[o + 4 + k] - E[k]), w = dot(q, fwd) - thick; half = w > 0.3 * Math.hypot(...q) ? Math.max(half, (Math.max(Math.abs(dot(q, r)), Math.abs(dot(q, u))) + thick) / w) : Q.widest; } });
-    half = Math.min(Q.widest, 1.01 * half); const s = stem < 0 ? take[0] : stem; return { eye: E, fwd, right: r.map((x) => x * half), up: u.map((x) => x * half), at: [parts[s], Math.max(1, high / take.length), parts[s + 2]], words };
+    if (!n) return null; const fwd = unit([X, Y, Z]), r = unit(cross(fwd, Math.abs(fwd[1]) > 0.999 ? [1, 0, 0] : [0, 1, 0])), u = cross(r, fwd), words = new Float32Array(PART * n), [fx, fy, fz] = fwd, [rx, ry, rz] = r, [ux, uy, uz] = u; let half = 0.01;
+    for (let i = 0; i < n; i++) {
+        const o = take[i], thick = parts[o + 7] + Math.abs(parts[o + 11]), long = parts[o + 3] + TREE.lap * parts[o + 7]; for (let k = 0; k < PART; k++) words[PART * i + k] = parts[o + k];
+        for (let e = -1; e <= 1; e += 2) { const s = e * long, x = parts[o] + s * parts[o + 4] - ex, y = parts[o + 1] + s * parts[o + 5] + ey, z = parts[o + 2] + s * parts[o + 6] - ez, w = x * fx + y * fy + z * fz - thick; half = w > 0.3 * Math.hypot(x, y, z) ? Math.max(half, (Math.max(Math.abs(x * rx + y * ry + z * rz), Math.abs(x * ux + y * uy + z * uz)) + thick) / w) : Q.widest; }
+    }
+    half = Math.min(Q.widest, 1.01 * half); const s = stem < 0 ? take[0] : stem; return { eye: [ex, -ey, ez], fwd, right: r.map((x) => x * half), up: u.map((x) => x * half), at: [parts[s], Math.max(1, high / n), parts[s + 2]], words };
 }

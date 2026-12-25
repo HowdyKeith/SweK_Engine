@@ -5591,22 +5591,13 @@ export const NEXT_ROUNDS = [
         how: "Wire cursor to a scene raycast and pinch to a grab on one page, with a gate that drives a recorded hand track.",
         why: "The two examples the tracker's header names are the ones nobody built.",
     },
-    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. The steep dive is mended up to 45 degrees: 8 of 10. The dive from overhead is mended up to 75: 9 of 11, then 11 of 11, and from straight above: 11 of 13. The tree's shade is done: 8 of 9, and on its own leaves: 8 of 8. The attacks it missed in that shade are mended and it has its left eye: 15 of 16. A predator that leaves no longer startles it, beside the pond's ripples, in the shade, on the branch or in rain: 11 of 11. A trained fly roams it, finds its way by the sky and does not startle itself: 17 of 17. Looking round twice does not help it, holding its compass while it looks round does: 12 of 13. What is left:
+    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. The steep dive is mended up to 45 degrees: 8 of 10. The dive from overhead is mended up to 75: 9 of 11, then 11 of 11, and from straight above: 11 of 13. The tree's shade is done: 8 of 9, and on its own leaves: 8 of 8. The attacks it missed in that shade are mended and it has its left eye: 15 of 16. A predator that leaves no longer startles it, beside the pond's ripples, in the shade, on the branch or in rain: 11 of 11. A trained fly roams it, finds its way by the sky and does not startle itself: 17 of 17. Looking round twice does not help it, holding its compass while it looks round does: 12 of 13. The pond mirrors the birch, which neither startles it nor hides a predator from it: 10 of 10. What is left:
     {
         id: "rain-garden-adapting-eye",
         blocker: "OPEN",
         what: "What the clouds left out (section 6 of the note): the fly's eye does not get used to bright and dim.",
         how: "It needs a published time course of a fly's photoreceptors or lamina cells getting used to a new light level; look that up first, then register.",
         why: "Going from sun into cloud changes the light on the ground threefold, and a real eye makes most of that go away.",
-    },
-    {
-        id: "rain-garden-tree-in-the-pond",
-        blocker: "OPEN -- half done and handed over on 2026-12-24 (section 19.5 of the note): the image is built and checked, its 66 registered flights are not flown, and the page does not show it yet. About an hour of flights on four cores, then the page.",
-        what: "The pond on rain-garden.html mirrors the sky and the predator but not the birch behind it. world/pondMirror.mjs now does, for the answer key and the card, broken up by the ripples; it is an option, treeInPond, that nothing on the page turns on. "
-            + "Whether it goes on for everybody hangs on whether it startles the fly or hides a predator from it: ten forecasts and the rule for the page stand in section 19.4, written before any flight.",
-        how: "Section 19.5 has it step by step: put the 63 faults listed at the foot of tools/ship/pondMirror-selfcheck.mjs into it one at a time; run tools/ship/flyRoamRun.mjs --round 19 once, commit brain/fly_mirror.json unread, read it, score every forecast in 19.6; then the page as the rule says, and take this entry out. "
-            + "All on the branch claude/wizardly-einstein-wr30pd.",
-        why: "Keith asked for it, and a person looking at the still pond expects the tree in it.",
     },
     {
         id: "rain-garden-roaming-flies",

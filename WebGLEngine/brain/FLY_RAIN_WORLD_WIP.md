@@ -1748,3 +1748,40 @@ Written 2026-12-24. Keith asked to stop here, so that another chat can go on. **
 4. *The backlog.* Take `rain-garden-tree-in-the-pond` out of `tools/ship/nextRounds.mjs` and add its sentence to the comment above the garden's entries.
 
 **For whoever goes on.** The work is on the branch `claude/wizardly-einstein-wr30pd` alone; main is published by another chat, which will take this branch when Keith says so. The files of the chat that trains the flies (`brain/flyDay*`, `tools/flyDay*`, `tools/ship/flyDay*`, `fly-day.html`) are not to be edited, and `brain/flyModelFast.mjs`, `brain/flyEmdLplc2Gf.mjs`, `brain/flyEyeToFrame.mjs`, `brain/flyEyeView.mjs` and `brain/rl/` are only read. Gardens for practice: 21 to 48. The next that nobody has used for a registered run: 1069. What earlier sections promised still holds: no third scale (12.4), no third rule (15.4), and no other number, reading or way of looking round on the flights of 16, 17 and 18.
+
+### 19.6 RESULT (one run, 2026-12-25, `brain/fly_mirror.json`, committed unread at 04fbbd7f0)
+
+66 of 66 runs, 41 minutes. **10 of 10 held.**
+
+| id | result | what came out |
+|---|---|---|
+| M1 | **HELD** | at the water's edge the image changes 123 to 210 lenses, 169 in the middle one of 52 flights |
+| M2 | **HELD** | for the walking fly 6.6, the mean of 14 flights |
+| Q1 | **HELD** | nothing comes: false with the image in 0 of 22, without it in 0 |
+| Q2 | **HELD** | it leaves or is gone: false with the image in 0 of 20, without it in 0 |
+| Q3 | **HELD** | false with the image and not without it in 0 of 42, the other way round in 0 |
+| C1 | **HELD** | it comes: in time with the image in 24 of 24 |
+| C2 | **HELD** | and without it in 24 |
+| C3 | **HELD** | the first startle in the same frame in 21 of 24 |
+| C4 | **HELD** | in the other three 1, 1 and 2 frames later with the image, in none earlier |
+| S1 | **HELD** | by SURE, it leaves or is gone: false with the image in 12 of 20, without it in 13 |
+
+The runner's last sentence: the page's pond mirrors the birch from the start: true.
+
+**What it means.** *The birch in the pond does not startle this fly and hides no predator from it.* At the water's edge the image is no small thing: it changes a tenth of the fly's 1,772 lenses, by up to 25 grey levels in one. Yet by the page's rule all 66 flights ended as they did without it, and where the fly fled it fled at most 0.02 s later.
+
+**What was done with it, as 19.4 said.** Q3 and C2 hold, so the page's pond mirrors the birch from the start, for the person and for both the fly's eyes, and the item is out of the backlog. The pond's words on the page say so, with this round's numbers. "Look at the pond" looks down more steeply, 0.45 radians instead of 0.3: in still air 11 % of the birch's parts then have their image in the water, where it was 3 %.
+
+**Seen in the record, not forecast:**
+
+* *Where the image shifted a startle it was later, never earlier.* By the page's rule in 3 of 24 flights, by 1 and 2 frames; by SURE in 4 of the 11 false alarms that came both ways, by 1, 1, 3 and 16. That is what one would expect of an eye that turns itself down where more is moving. It was not forecast, so it is a hint and no more.
+* By SURE one false alarm came with the image (garden 1036) and two went (1031, 1035).
+* Rain and a faster wind changed little: 177 lenses at 4 m/s, 190 at 10, 178 in rain. In the flights in which the predator hangs before the birch and leaves there were fewer, 135.
+
+**What this does not say.** All that 19.4 says it will not. And none in 42 is not never: a false alarm in up to 7 of 100 such flights could still hide behind it (95 %).
+
+**Found while the faults were put in** (19.5, step 1: 64 faults, 63 noticed, one that cannot matter; ten checks more). The card takes what a thrown ray meets to be no higher than the pictured parts are on average (19.1). So something low with nothing tall beside it, a log or a ladder alone, would come out up to half too faint in ripples. A birch is not such a thing.
+
+**The page's own time.** On this machine the page computes 7 to 9 ms for every step of 10 ms (18's list), so what the image adds counts. Most of it was the choosing and framing of the pictured parts. That now takes 0.4 ms for the fly's eyes where it took 0.9, and 0.65 for a person's picture where it took 2.3; the numbers are the same bit for bit (800 views). All told the image adds 0.8 to 1.0 ms to a step and 0.9 to 1.1 to a person's picture; by the same measure it was 1.0 to 1.4 and 1.7 to 2.3. Half of what is left is putting the parts in order for the eye. Another way of sorting them saved 0.15 ms of that and was not worth its code.
+
+**In the live page** (as it opens: rain 25 mm/h, wind 4 m/s, clouds 0.7; on this machine's software card). In still air the trunk, the boughs and single leaves stand upside down in the water, sharp but for the rings of the drops. In the page's 4 m/s the ripples break them up: the trunk is a dark, torn streak below its foot, the leaves are specks. From the view the page opens with, close behind the fly, that streak lies between it and the far shore. The pond can come and go at once: on eight practice gardens (21 to 28), 128 times with the image in it, that set nothing off, calm or not.
