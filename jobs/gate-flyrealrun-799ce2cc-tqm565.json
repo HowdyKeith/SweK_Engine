@@ -11,5 +11,6 @@
  "commit": "799ce2cc7159471edc0e5d013143da82232877f0",
  "by": "vm",
  "timeoutS": 1200,
- "note": "Real flies page gate, 69 rows. Last time 68 green, 1 red: the gate's own stopwatch, mended at 55d722903. Expect 69 green, about 5 minutes. Draws in software, no window."
+ "note": "Real flies page gate, 69 rows. Last time 68 green, 1 red: the gate's own stopwatch, mended at 55d722903. Expect 69 green, about 5 minutes. Draws in software, no window.",
+ "sig": "331d995368e4d392446de1b9cbfefa529372ac8e57c59b97f72a44e14b4a63da"
 }
