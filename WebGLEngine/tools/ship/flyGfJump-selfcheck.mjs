@@ -74,8 +74,10 @@ sec("2. PROVENANCE.md and the note's section 29");
 const PROV = read("vendor/male-cns/PROVENANCE.md");
 for (const k of TNAMES) ok(`PROVENANCE.md records the ${k} table and its sha256`, PROV.includes(TABLES[k].file) && PROV.includes(TABLES[k].sha256));
 ok("PROVENANCE.md records the release bucket", PROV.includes(TABLES.url));
-const NOTE = read("brain/FLY_DAY_DEMO_WIP.md"), S29 = NOTE.slice(NOTE.indexOf("## 29. STAGE 16 REGISTRATION"));
-ok("the note has section 29, and it is the last section", S29.startsWith("## 29. STAGE 16 REGISTRATION") && !S29.slice(10).includes("\n## 3"), S29.slice(0, 60));
+const NOTE = read("brain/FLY_DAY_DEMO_WIP.md"), FROM29 = NOTE.slice(NOTE.indexOf("## 29. STAGE 16 REGISTRATION")), NEXT = FROM29.slice(10).search(/\n## \d/),
+    S29 = NEXT < 0 ? FROM29 : FROM29.slice(0, NEXT + 10);                                          // section 29 alone: later sections (30 on) are another stage's, and this gate does not read them
+ok("the note has section 29, and this gate reads that section alone", S29.startsWith("## 29. STAGE 16 REGISTRATION") && !S29.slice(10).includes("\n## ")
+    && S29.includes("### 29.1") && (NEXT < 0 || FROM29.slice(NEXT + 10).startsWith("\n## 3")), `${S29.slice(0, 40)} … ${S29.length} characters`);
 ok("29.1 says first that the tables are not on this machine, and the download's size", /not on this machine/.test(S29) && S29.includes("560"));
 ok("29.1 says the weights are chemical synapses and the classic synapse is mixed", /chemical synapses/.test(S29) && /mixed/.test(S29));
 ok("29.1 says no output row of the Giant Fiber has been read", /not one output row/i.test(S29));

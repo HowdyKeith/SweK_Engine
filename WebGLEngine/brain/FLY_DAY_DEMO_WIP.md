@@ -7687,3 +7687,92 @@ The new check closes a hole the old one left: nothing before it tied **the file 
 - **There is no verdict and no claim**: this is a wiring check, like 12a′ and 12a″.
 
 **NOT CHECKED:** the electrical half of the first synapse (the release has no gap junctions); whether DLMn is reached by any route other than PSI; whether the cells the release calls PSI are the PSI of the classic account; the female brain, any other release, and any animal; whether 90 chemical synapses are enough to fire TTMn; the muscles themselves; anything in the day's demo (nothing on the page changed in this stage).
+
+## 30. STAGE 17 REGISTRATION: wind from the antenna (2026-12-25, written after 16's second read (29.10) and before any code for it; not one wind cell has been looked up, and not one page of the four papers Keith sent has been read; Keith: "register stage 17")
+
+**Stage 17 is the backlog's** (`brain/BACKLOG_2026-12-24_FLY_DAY.md`, "past stage 15", written 2026-12-24 as an idea with no forecast): "**wind from the antenna.** The plume act's upwind direction from the JO cells that sense the antenna's deflection, not handed to it." Keith asked for it by name, and sent four papers with the request.
+
+Every plume walk in this day so far has been **handed** the wind: 11a's port, 11b's act, 15a's two-source walk and 15b's follow all take the upwind direction as a given. A fly is not given it. It feels its two antennae bend, and works it out. Stage 17 takes the gift away in two halves:
+
+- **17a, the wiring** (the release's tables, already fetched for 16): does the release name the JO cells that carry wind, how many on each side, and do they reach the cell that steers walking in this tree (DNa02) better in two steps than in one?
+- **17b, the walk** (the model): a wind sense built from two antennal deflections, and nothing else, replaces the handed wind in 11a's walker; the same seeds are walked twice, with the true wind and with the estimate, and the two are compared.
+
+### 30.1 What was read or seen before this registration (said first)
+
+- **The walker is handed the wind in every run this day has made.** 19.10, 20.8, 27.8 and 28.8 all ran with the upwind direction given. Nothing in this tree estimates wind from anything.
+- **The ear's JO cells that have been read are the hearing ones.** 12a's `ear-circuit.json` is built on **JO-A** (21.9's 24 song-relay cells); 12a′ read where JO-A's synapses go (section 23); 12a″ read the two-step route onto the Giant Fiber (section 24). 21.1 counted **534 other JO cells** in the circuit without typing them. **JO-C and JO-E have never been looked up in this tree, by name or by count.**
+- **The three release tables are on this machine**, in a scratch directory, from 16's download: `body-annotations-male-cns-v1.0-minconf-0.5.feather` (14,483,314 bytes, sha256 `2177e246…`), `body-neurotransmitters-male-cns-v1.0.feather` (43,282,834, `95c92892…`), `connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather` (502,169,298, `5c536423…`, 25,568,639 rows), all three matched against `vendor/male-cns/PROVENANCE.md` at 29.7. Stage 17 checks all three by sha256 again before it extracts anything, and downloads them again if scratch has been cleared.
+- **The four papers Keith sent are hashed and unread.** Their names, sizes, pages and hashes are in `vendor/papers-stage17/PROVENANCE.md`, written for this registration. **Not one page, title, abstract, figure or caption of any of them has been read**, here or anywhere in this branch. What is known of them is what their file names carry: two Nature Communications articles (`41467_2022_Article_32247`, 21 pages, and `41467_2024_Article_46225`, **1 page**), and eLife 85756 in two files (the article, 32 pages, and its figures, 27 pages). They are what was asked for in 27's context -- Aso et al. 2023 eLife 12:e85756, and Matheson et al. 2022 with its 2024 addendum -- but **whether any of them is about wind is unchecked**, and the eLife pair was asked for about learning, not wind.
+- **From memory, not read, nothing checked:** JO-C and JO-E carry wind and gravity, JO-A and JO-B carry sound; a walking fly turns upwind while it has an odour and casts across the wind when it loses it; between antenna and leg sit the wedge projection neurons (WPN) and the fan-shaped body's hΔC, with PFL3 steering. **None of those cells has been looked for in this release**, and none is in this tree.
+- **No code for this exists.** No wind cell, count, row or weight has been computed for this section.
+
+### 30.2 Fixed choices (before any of it is read)
+
+- **The group rules.** A type name is normalised as in 29.2: upper-cased, with spaces, hyphens and underscores dropped (`JO-C` becomes `JOC`). A name **matches a key** when it starts with the key and what follows is nothing, digits, or a single letter (`JOC`, `JOC1`, `JOCL` match `JOC`; `JOCELYN` and `xJOC` do not).
+  - **WIND** = matches `JOC` or `JOE`.
+  - **HEAR** = matches `JOA` or `JOB` (for contrast only).
+  - **The steering target** = the normalised type is exactly `DNA02`, the turning descending neuron stage 4a's chase already drives.
+  - Reported, never a row, because their names in this release are unchecked: `PFL3`, `HDELTAC`, `WPN`.
+- **The measures**, as 24.2 fixed them: **D1(g→G)** is g's own synapses onto G's cells; **D2(g→G)** is the two-step sum Σ over every cell x that g reaches of w(g→x) × w(x→G) / in(x), where in(x) is x's whole input in the release; the sign of each middle cell comes from `consensus_nt` (E for acetylcholine, I for GABA and glutamate, O for the rest).
+- **The wind sense (17b), fixed now.** The walker is given **two numbers and nothing else**: the deflection of the left antenna and of the right. Each is `cos(wind angle − antenna angle) × speed`, with the two antennae at **±45°** from the fly's heading, plus Gaussian noise of **σ = 0.2 × speed** on each, from the run's own seed. The estimate is the angle those two numbers imply. **The true wind angle is never passed into the walker**, and the gate must show that it is not: in a made-up world where the true wind is turned 180° with the two deflections held, the walker must behave the same.
+  - σ = 0.2 is **a model's choice, not a measurement**. A second value, σ = 0.4, is run and **reported**, never scored.
+- **The papers' reading is bounded now, to four items and nothing else:**
+  1. which JO subgroups a paper calls wind-sensitive (any spelling);
+  2. what a walking fly does with wind while it has an odour and after it loses it;
+  3. any number a paper gives for how well a fly, or a model, recovers wind direction;
+  4. the cells a paper names between the antenna and the walking command.
+  Each item is recorded in the note **with its file and page**. Nothing else from the four files enters this stage, and nothing of them is read before this section is committed.
+- **If NAMED misses**, 17b's wind sense is built from the papers' account instead of the release's cells, and the note says so plainly; ESTIMATE and FINDS stand either way, with the forecasts written below. No row is re-forecast after any of it is read.
+- **The files the build will write:** `vendor/male-cns/wind-outputs.json` (the extract, committed unread), `brain/flyDay-stage17.fetch.json` (its record), `brain/flyWindAnt.mjs` (this registration as code), `tools/maleCnsWindExtract.py`, `tools/flyWindAntFetch.mjs`, `tools/flyDayStage17Agg.mjs` (the one reader), `tools/ship/flyWindAnt-selfcheck.mjs` (the gate) and `tools/flyWindAntSweep.mjs` (its sabotage sweep). 17b adds `brain/flyWindWalk.mjs`, `tools/flyWindWalkRun.mjs`, `tools/flyDayStage17bAgg.mjs` and their gate and sweep.
+
+### 30.3 Rows
+
+Each row is weighed once, in the read that can weigh it. **A row that needs a group the release does not name is NOT WEIGHED** (29.3's rule), and nothing is read at all if FETCH misses.
+
+| row | the question | it comes when | half |
+|---|---|---|---|
+| **FETCH** | is the file the one the fetch wrote, from the release's own tables? | every integrity check holds (the three tables are PROVENANCE's, the row count is 25,568,639, the file is this section's, the extract ran twice and gave the same file but for `fetchedAt`, and the file read is the record's first run) | 17a |
+| **NAMED** | does the release name the wind JO cells? | at least one WIND cell on each side, by 30.2's rule | 17a |
+| **SIDES** | are there as many on one side as the other? | the smaller side's count is at least 80% of the larger's | 17a |
+| **WIND-2** | does the wind reach the steering cell through something, rather than itself? | onto DNa02, D2 > D1 | 17a |
+| **SPLIT** | are the wind cells a different set from the hearing cells, and closer to steering? | no body is in both WIND and HEAR, **and** WIND's D2 onto DNa02 is at least HEAR's | 17a |
+| **ESTIMATE** | can two bent antennae say where the wind comes from? | the mean absolute error of the estimate over the registered trials is **at most 30°** | 17b |
+| **FINDS** | does the walker still find the source without being told the wind? | it reaches the source in **at least two thirds** as many of the same seeded trials as the walker that is handed the wind | 17b |
+| **PAPER-JO** | is my memory of the wind subgroups right? | a paper names JO-C and/or JO-E as wind-sensitive. NOT WEIGHED if no paper names any wind-sensitive subgroup | papers |
+| **PAPER-WALK** | is my memory of the behaviour right? | a paper reports upwind turning while the odour is on and casting or across-wind turning after it stops. NOT WEIGHED if no paper reports what a walking fly does in wind | papers |
+
+### 30.4 Forecasts (written now, before any code for this and before any page is read)
+
+| row | forecast | why that number |
+|---|---|---|
+| FETCH | **0.90** | 16's fetch of the same tables held all eighteen checks, and the extract is the same shape; the download may have to be repeated |
+| NAMED | **0.70** | the release names JO-A, so it names JO subgroups; whether it carries C and E is unchecked, and the release's own naming may use one word for all of them |
+| SIDES | **0.80** | 16's TTMn and PSI were L 1 + R 1, and 12a's JO-A was near-even; a sense organ's cells are counted on both sides |
+| WIND-2 | **0.80** | a sensory neuron reaching a descending neuron directly would be a surprise; 16's DLM-2 was the same shape and would have come |
+| SPLIT | **0.65** | the first half is near-certain if both are named; the second is a real claim and could fail either way -- the ear's own route to the Giant Fiber is short (24.8), and hearing may sit no further from steering than wind does |
+| ESTIMATE | **0.70** | two cosines at ±45° determine the angle, so the bar is really about the noise: σ = 0.2 is a sixth of the full swing, and 30° is generous |
+| FINDS | **0.65** | the walk is a surge-and-cast that leans on the wind at every step; a noisy estimate should cost it something, and two thirds is a low bar, but the plume is a real one and the walker is not robust |
+| PAPER-JO | **0.70** | this is a memory test: the subgroup letters are the part I am least sure of |
+| PAPER-WALK | **0.85** | upwind-then-cast is the oldest result in this field as I recall it |
+
+**Two scores, kept apart.** The release and model rows carry one Brier score, in the read that weighs them; the two paper rows carry their own. Neither is mixed into the other, and a paper row is never used to excuse a model row.
+
+### 30.5 The build (after this commit), the fetch, the read, the cost
+
+1. This section is committed **before any of stage 17's code**, and before any page of the four papers is read. The module carries this commit's id as `registeredAt`.
+2. **17a's build**: the extract, the module, the fetch tool, the reader, the gate and the sweep. The gate runs on a made-up world only; every mutant must be red before the release is touched.
+3. **17a's fetch**: all three tables checked by sha256, the extract run twice, the file and its record committed **unread**.
+4. **17a's one read**: the reader, run once, its Brier over the rows it can weigh.
+5. **The papers, read once**, for 30.2's four items only, each recorded with its file and page, and the paper Brier.
+6. **17b's build**: the wind sense, the two walks on the same seeds, its gate and sweep; the run committed unread; one read with its own score.
+7. **The cost**: the extract is three streamed passes over 25.6 million rows, about the same as 16's (3 s a run); the download, if scratch has been cleared, is about 560 MB; 17b's two walks are 11a's walker twice over, on the plume copy in `vendor/plume/`.
+
+### 30.6 NOT CHECKED (planned)
+
+- **The electrical half again**: the release counts chemical synapses only. A small count onto or out of the wind cells says nothing about gap junctions.
+- **The JO cells' tuning**: no connectome says what deflection a cell answers to. 30.2's cosine and its σ are a model, and the stage's ESTIMATE row is a test of that model, not of the fly.
+- **Whether the release's wind cells are the fly's wind cells**: a name match is not a function.
+- **The middle cells**: WPN, hΔC and PFL3 are reported if the release names them, and nothing is claimed about them.
+- **One plume, one release, one animal**: the deposit of 11a, the male CNS v1.0, no female and no second lab.
+- **The papers are four files**: what they say is not what every lab finds, and two of them were asked for about learning.
+- **Nothing on the page changes in 17a**; the day's acts are untouched until 17b.
