@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "80667f4afafda2b0b0554cb48fa82e2237ab83f5",
+ "head": "49974851606809048ee1300e109cf39265678b35",
  "bodies": {
   "abyssal-garden": [
    {
@@ -198,7 +198,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 54394,
-    "sha": "80667f4afafda2b0b0554cb48fa82e2237ab83f5"
+    "sha": "49974851606809048ee1300e109cf39265678b35"
    },
    {
     "path": "finger-layer.html",
@@ -288,7 +288,7 @@
    {
     "path": "tools/ship/townHands-selfcheck.mjs",
     "bytes": 34040,
-    "sha": null
+    "sha": "49974851606809048ee1300e109cf39265678b35"
    },
    {
     "path": "ui/avatarOrientation.js",
@@ -1467,7 +1467,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 54394,
-    "sha": "80667f4afafda2b0b0554cb48fa82e2237ab83f5"
+    "sha": "49974851606809048ee1300e109cf39265678b35"
    },
    {
     "path": "avatarpreview.html",
@@ -2177,7 +2177,7 @@
    {
     "path": "tools/ship/townHands-selfcheck.mjs",
     "bytes": 34040,
-    "sha": null
+    "sha": "49974851606809048ee1300e109cf39265678b35"
    },
    {
     "path": "tools/ship/treeRead-selfcheck.mjs",
@@ -2272,7 +2272,7 @@
    {
     "path": "world/townHands.mjs",
     "bytes": 23716,
-    "sha": "80667f4afafda2b0b0554cb48fa82e2237ab83f5"
+    "sha": "49974851606809048ee1300e109cf39265678b35"
    },
    {
     "path": "world/townReach.mjs",
@@ -2282,12 +2282,12 @@
    {
     "path": "world/townThrift.mjs",
     "bytes": 4789,
-    "sha": null
+    "sha": "49974851606809048ee1300e109cf39265678b35"
    },
    {
     "path": "world/townTouch.mjs",
     "bytes": 9872,
-    "sha": "80667f4afafda2b0b0554cb48fa82e2237ab83f5"
+    "sha": "49974851606809048ee1300e109cf39265678b35"
    }
   ],
   "three-webgpu": [
