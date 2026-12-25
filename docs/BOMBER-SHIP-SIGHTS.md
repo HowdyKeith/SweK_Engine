@@ -95,3 +95,61 @@ These numbers were seen before registering, and the setups below were chosen fro
 **What it will not say.** The five pilots not trained to fight, `perfect`, a pilot other than the autopilot in the bomber, and a link that names its own numbers are not flown at these sights. Where no bold number stands in the table of the practice, no fair number is known, and none is claimed. SHIPFLY's own correction to its aim, which the battleship's page takes out, is left in here, as `bomber.html` has it.
 
 **Cost:** 20480 fights, about twenty-five minutes in four parallel shares. The tool will be `tools/ship/bomberShipSights.mjs`. Its output, `brain/rig-results/bomber-ship-sights.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-25 (read once, `node tools/ship/bomberShipSights.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The tool flies the practice fights exactly (160 of 160 compared). Fifty-one sabotages: fifty went red by name, and one changes no number and stays. They are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 20480 fights.** No arm was unflyable, no bomber fell, and fourteen were rammed, all head-on. Bombers shot down of 256 (survivors in brackets), each new number and today's under it:
+
+| setup | beam | behind | head-on | mixed | down of 1024 | fair? |
+|---|---|---|---|---|---|---|
+| **SF-FLY4-MIDDLE** | 100 (156) | 123 (133) | 135 (120) | 108 (148) | **466** | **yes** |
+| SF-FLY3-MIDDLE | 25 (231) | 45 (211) | 86 (168) | 49 (207) | 205 | no |
+| **SF-GPU5-MIDDLE** | 138 (118) | 194 (62) | 188 (66) | 157 (99) | **677** | **yes** |
+| SF-GPU3-MIDDLE | 10 (246) | 92 (164) | 52 (203) | 39 (217) | 193 | no |
+| **SF-FLY5-REGULAR** | 82 (174) | 105 (151) | 171 (85) | 90 (166) | **448** | **yes** |
+| SF-FLY3-REGULAR | 3 (253) | 2 (254) | 80 (174) | 6 (250) | 91 | no |
+| **SF-FLY5-ACE** | 170 (86) | 152 (104) | 168 (88) | 134 (122) | **624** | **yes** |
+| SF-FLY3-ACE | 13 (243) | 4 (252) | 78 (177) | 4 (252) | 99 | no |
+| **SG-FLY5-MIDDLE** | 61 (195) | 96 (160) | 173 (83) | 87 (169) | **417** | **yes** |
+| SG-FLY3-MIDDLE | 5 (251) | 12 (244) | 82 (172) | 24 (232) | 123 | no |
+| **SG-GPU5-MIDDLE** | 40 (216) | 139 (117) | 183 (71) | 115 (141) | **477** | **yes** |
+| SG-GPU3-MIDDLE | 4 (252) | 71 (185) | 61 (194) | 37 (219) | 173 | no |
+| **SG-JET3-REGULAR** | 192 (64) | 130 (126) | 204 (52) | 162 (94) | **688** | **yes** |
+| SG-JET2-REGULAR | 92 (164) | 28 (228) | 43 (213) | 75 (181) | 238 | no |
+| SF-JET3-REGULAR | 176 (80) | 200 (56) | 204 (52) | 180 (76) | 760 | **yes** |
+| SF-JET2-REGULAR | 77 (179) | 75 (181) | 55 (201) | 84 (172) | 291 | **yes** |
+| SF-JET3-ACE | 169 (87) | 210 (46) | 192 (64) | 183 (73) | 754 | **yes** |
+| SF-JET2-ACE | 75 (181) | 118 (138) | 32 (224) | 99 (157) | 324 | **yes** |
+| SF-JET2-MIDDLE | 95 (161) | 121 (135) | 84 (172) | 124 (132) | 424 | **yes** |
+| SG-JET2-MIDDLE | 141 (115) | 87 (169) | 85 (171) | 145 (111) | 458 | **yes** |
+
+| setup / today's number | attackers lost a fight | hits per hundred rounds | length, median by start |
+|---|---|---|---|
+| SF-FLY4-MIDDLE / 3 | 3.06 / 2.61 | 3.28 / 2.94 | 11 to 40 s / 29 to 33 s |
+| SF-GPU5-MIDDLE / 3 | 3.54 / 2.69 | 3.93 / 3.19 | 26 to 159 s / 25 to 160 s |
+| SF-FLY5-REGULAR / 3 | 3.85 / 2.78 | 4.26 / 3.73 | 9 to 36 s / 12 to 31 s |
+| SF-FLY5-ACE / 3 | 3.66 / 2.78 | 4.13 / 3.72 | 9 to 48 s / 11 to 32 s |
+| SG-FLY5-MIDDLE / 3 | 3.78 / 2.71 | 4.51 / 3.62 | 9 to 36 s / 29 to 32 s |
+| SG-GPU5-MIDDLE / 3 | 3.78 / 2.70 | 4.63 / 3.83 | 26 to 159 s / 26 to 162 s |
+| SG-JET3-REGULAR / 2 | 1.86 / 1.73 | 4.36 / 4.26 | 15 to 181 s / 15 to 109 s |
+| SF-JET3-REGULAR / 2 | 1.68 / 1.67 | 2.88 / 3.00 | 14 to 109 s / 15 to 108 s |
+| SF-JET3-ACE / 2 | 1.64 / 1.61 | 2.99 / 3.10 | 14 to 109 s / 16 to 103 s |
+| SF-JET2-MIDDLE, SG-JET2-MIDDLE | 1.50, 1.44 | 2.62, 3.62 | 16 to 185 s, 15 to 184 s |
+
+**THE READINGS:**
+1. **THE SEVEN NEW NUMBERS ARE FAIR FIGHTS.** Closest: SG-GPU5-MIDDLE, 40 down from the beam, where 24 are needed; and SG-JET3-REGULAR, 688 down in all, where 768 is the most.
+2. **TODAY'S SEVEN ARE NOT.** The nearest is SG-JET2-REGULAR, 238 down in all, where 256 are needed.
+3. **TWO JETS SUIT SHIPFLY AT REGULAR AND ACE:** 291 and 324 of 1024. Closest: 32 down head-on at `ace`, where 24 are needed.
+4. **TWO JETS SUIT THE MIDDLE SIGHT:** 424 and 458 of 1024, and no start is near a limit.
+5. **ACE IS NO BETTER THAN REGULAR FOR SHIPFLY:** five trainers bring down 624 at `ace` and 448 at `regular`.
+
+**What it means (per the meaning written first).**
+- **1 and 2 are shown:** the page could set all seven. This round has a confirmation's seeds, so no pass waits for another.
+- **3 is shown:** against SHIPFLY today's two jets stay at `regular` and `ace`. Three are fair there too, but only just, 760 and 754 where 768 is the most, and the page would gain nothing by a change.
+- **4 is shown:** at `middle` the two jets stay.
+- **5 is shown:** between `regular` and `ace` the skill box does not do for SHIPFLY what it says, as for the bomber's own fruit fly hand.
+- Changing the page is Keith's call.
+
+**The expectations were on the right side but for one:** reading 3 was given 42 and is shown.
