@@ -7657,3 +7657,33 @@ The new check closes a hole the old one left: nothing before it tied **the file 
 **Said plainly, because it is a risk the rounds here are built to avoid:** this code was changed **after** the data was fetched and committed and after the registered read. Three things hold it honest. The change makes the code say what 29.3 already said, in 29.3's own words ("equal but for `fetchedAt`"), and 29.3 is committed at 4000c34c7, before the extract existed. The change only **adds** a condition (the file's own hash) and removes one the registration never asked for. And **no row, count, type or weight of `gf-outputs.json` was read while it was made**: the only numbers of the file anyone has seen are 29.8's -- 655 rows, 548 targets, 2 via cells -- which the extract printed at the fetch, before the first read.
 
 **29.4's forecasts are unchanged, and 29.8's 0.8100 stands.** The second read (29.10) carries its own Brier score over FETCH and the rows it can weigh.
+
+### 29.10 THE SECOND READ (2026-12-25, `node tools/flyDayStage16Agg.mjs vendor/male-cns/gf-outputs.json brain/flyDay-stage16.fetch.json`, run once; load 0.34 before and after, nothing else running)
+
+**FETCH (integrity) HOLDS -- all eighteen checks**, the two corrected ones among them: "the extract ran twice and gave the same file but for fetchedAt (07f3e9e3 (0309341f) and 5309f87f (0309341f))" -- two raw hashes, one canonical hash -- and "the file read here is the one the record names, and the first run's (07f3e9e3 against 07f3e9e3)". The file is the one committed unread at 0c6b720a9; nothing about it was touched by 29.9.
+
+**What came out of the two Giant Fibers:** 655 rows onto 548 targets, **2543 synapses** (10001 right: 1186 onto 313 targets; 10010 left: 1357 onto 342), and 2 via cells (PSI) with 289 rows onto 258 targets.
+
+| row | forecast | what the file says | verdict |
+|---|---|---|---|
+| FETCH | 0.90 | all 18 checks hold | **CAME** |
+| NAMED | 0.80 | the release names TTM and PSI among the Giant Fibers' targets, **not DLM** | **DID NOT COME** |
+| TTM | 0.70 | TTMn takes **90** synapses from the Giant Fibers (right 70, left 20); 2 cells, L 1 + R 1, glutamate | **CAME** |
+| PSI | 0.55 | PSI takes **16** (right 5, left 11); the rule asked at least 10 from each | **DID NOT COME** |
+| DLM-2 | 0.80 | D2 through PSI **0.653** against the direct D1 **0** -- but DLM is not named among the Giant Fibers' own targets | **NOT WEIGHED** |
+| SPREAD | 0.75 | the three groups' 4 cells take **106 of 2543** output synapses (**4.2%**) | **NOT WEIGHED** |
+
+**BRIER over 4 (FETCH and three of the five rows): 0.2606** (computed; FETCH 0.9 -> 1, NAMED 0.8 -> 0, TTM 0.7 -> 1, PSI 0.55 -> 0). 29.8's 0.8100 for the first read stands on its own; this score is this read's.
+
+**No credit is taken for DLM-2 or SPREAD.** Both would have come had they been weighed -- the two-step sum beats the direct one (0.653 against 0) and the three groups take 4.2% of the output, far under half -- and 29.3's rule, fixed before the fetch, says a row needing an unnamed group is not weighed. That is how they are left.
+
+**What the read can say (29.3's rules; inferences, not verdicts):**
+- **The shape of the classic escape circuit is in the release, one step further out than 29.2's NAMED rule looked.** The Giant Fibers reach **TTMn** themselves (90 synapses) and reach the wing muscles' motor neurons **through PSI**: the via cells' largest targets are **DLMn c-f (406 synapses onto 8 cells)** and **DLMn a, b (43 onto 2)** -- 449 of the 1223 synapses the two PSI cells put out, **36.7%** (computed). NAMED asked for all three groups among the Giant Fibers' **own** targets, and DLM is not there. That is a fact about the rule as much as about the fly: the direct contact DLMn does not have is exactly what the classic account says it does not have.
+- **The first synapse: TTM came and PSI did not.** The Giant Fiber puts 16 chemical synapses onto the two PSI cells, under the 10-from-each the rule asked for (right 5, left 11). **This says nothing about the electrical synapse the classic account rests on** -- these tables count chemical synapses only, which 29.2 said before the fetch.
+- **The two PSI cells are small receivers of the Giant Fiber and large senders.** 802401 PSI L takes 12 synapses from the Giant Fibers, 0.2% of its own 5550 inputs, and puts out 540; 903327 PSI R takes 4, 0.1% of 5302, and puts out 683.
+- **The Giant Fibers' biggest partners are their own GFC cells**, as the literature has them: GFC2 144 synapses onto 8 cells, GFC4 112 onto 8, DNp11 107 onto 2, IN06B008 101 onto 4, GFC3 97 onto 11; TTMn is sixth at 90.
+- **The output is mostly onto cells that feed the Giant Fibers back**: 2126 of 2543 synapses (83.6%) land on cells that are also in 12a″'s input file. Onto 12a's ear circuit: 32 (1.3%).
+- By the target's own predicted transmitter: acetylcholine 1519 (59.7%) onto 332 cells, gaba 740 (29.1%) onto 151, glutamate 231 (9.1%) onto 49, unclear 52 (2.0%), serotonin 1.
+- **There is no verdict and no claim**: this is a wiring check, like 12a′ and 12a″.
+
+**NOT CHECKED:** the electrical half of the first synapse (the release has no gap junctions); whether DLMn is reached by any route other than PSI; whether the cells the release calls PSI are the PSI of the classic account; the female brain, any other release, and any animal; whether 90 chemical synapses are enough to fire TTMn; the muscles themselves; anything in the day's demo (nothing on the page changed in this stage).
