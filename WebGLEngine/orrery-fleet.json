@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "54b85a75353c4bb64d0bc9c10c8b13a45cd8e246",
+ "head": "130f8e6133c1b1feff99f9df81e30cc95be9bcd7",
  "bodies": {
   "abyssal-garden": [
    {
@@ -26,7 +26,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1496985,
-    "sha": "cc5a25eced9396fc8645df6849d711fa748583e4"
+    "sha": "130f8e6133c1b1feff99f9df81e30cc95be9bcd7"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -667,7 +667,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1496985,
-    "sha": "cc5a25eced9396fc8645df6849d711fa748583e4"
+    "sha": "130f8e6133c1b1feff99f9df81e30cc95be9bcd7"
    },
    {
     "path": "clients.html",
@@ -1442,7 +1442,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1496985,
-    "sha": "cc5a25eced9396fc8645df6849d711fa748583e4"
+    "sha": "130f8e6133c1b1feff99f9df81e30cc95be9bcd7"
    },
    {
     "path": "aquarelle.html",
