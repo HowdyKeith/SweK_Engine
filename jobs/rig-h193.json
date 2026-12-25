@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h193",
+ "kind": "rounds",
+ "rounds": [
+  "193"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-25T04:17:31Z",
+ "commit": "77366e2b5b50d9294006f58079e8194df42c09d3",
+ "by": "Greener",
+ "note": "H193: four soft blocks, L-BFGS timed from one iteration up, three ways asked of the inverted tetrahedron. Close other GPU programs. About 10 min on the card, then up to an hour grading on the CPU.",
+ "sig": "0496228bfff85d972c8ad1b1a0c040acc7cae3ec9f4f18de52e832928907488e"
+}
