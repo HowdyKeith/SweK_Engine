@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "7959e274760b4cf4314c80adcaf5584ab9d73fd1",
+ "head": "54b85a75353c4bb64d0bc9c10c8b13a45cd8e246",
  "bodies": {
   "abyssal-garden": [
    {
@@ -25,7 +25,7 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1496498,
+    "bytes": 1496985,
     "sha": "cc5a25eced9396fc8645df6849d711fa748583e4"
    },
    {
@@ -197,8 +197,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 57660,
-    "sha": "7959e274760b4cf4314c80adcaf5584ab9d73fd1"
+    "bytes": 66599,
+    "sha": "786435540680ca5512ffbf1280735301198228a1"
    },
    {
     "path": "finger-layer.html",
@@ -289,6 +289,11 @@
     "path": "tools/ship/townHands-selfcheck.mjs",
     "bytes": 34046,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
+   },
+   {
+    "path": "tools/ship/townTv-selfcheck.mjs",
+    "bytes": 54369,
+    "sha": "54b85a75353c4bb64d0bc9c10c8b13a45cd8e246"
    },
    {
     "path": "ui/avatarOrientation.js",
@@ -661,7 +666,7 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1496498,
+    "bytes": 1496985,
     "sha": "cc5a25eced9396fc8645df6849d711fa748583e4"
    },
    {
@@ -1436,7 +1441,7 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1496498,
+    "bytes": 1496985,
     "sha": "cc5a25eced9396fc8645df6849d711fa748583e4"
    },
    {
@@ -1471,8 +1476,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 57660,
-    "sha": "7959e274760b4cf4314c80adcaf5584ab9d73fd1"
+    "bytes": 66599,
+    "sha": "786435540680ca5512ffbf1280735301198228a1"
    },
    {
     "path": "avatarpreview.html",
@@ -2226,8 +2231,8 @@
    },
    {
     "path": "ui/townFilm.mjs",
-    "bytes": 30654,
-    "sha": "0e2a01ebb2c7afb43b8b12f7484955d7643125d2"
+    "bytes": 35192,
+    "sha": "786435540680ca5512ffbf1280735301198228a1"
    },
    {
     "path": "universal-viewer.html",
@@ -2286,8 +2291,13 @@
    },
    {
     "path": "world/townReach.mjs",
-    "bytes": 7430,
-    "sha": "80667f4afafda2b0b0554cb48fa82e2237ab83f5"
+    "bytes": 7487,
+    "sha": "786435540680ca5512ffbf1280735301198228a1"
+   },
+   {
+    "path": "world/townStroll.mjs",
+    "bytes": 10615,
+    "sha": "786435540680ca5512ffbf1280735301198228a1"
    },
    {
     "path": "world/townThrift.mjs",
@@ -2852,6 +2862,11 @@
     "path": "tools/ship/townFish-selfcheck.mjs",
     "bytes": 24424,
     "sha": "340236706320f6614a832b4aca18f95f1e252ba5"
+   },
+   {
+    "path": "tools/ship/townTv-selfcheck.mjs",
+    "bytes": 54369,
+    "sha": "54b85a75353c4bb64d0bc9c10c8b13a45cd8e246"
    },
    {
     "path": "tools/ship/trainSubCircuits-selfcheck.mjs",

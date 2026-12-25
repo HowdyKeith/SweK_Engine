@@ -16,6 +16,7 @@ const os = require("os");
 const path = require("path");
 const zlib = require("zlib");
 const buildName = require("./buildName.js");
+const keptPrivate = require("./keptPrivate.js");
 const VM = require("../tools/ship/versionMarker.js");   // v4556 -- one definition of how to read a version marker
 
 const ENGINE_ROOT = path.resolve(__dirname, "..");      // WebGLEngine/
@@ -125,6 +126,7 @@ function _copyTree(src, dest) {
                 walk(path.join(s, e.name), path.join(d, e.name));
             } else if (e.isFile()) {
                 if (_skipFile(e.name)) continue;
+                if (keptPrivate.secret(path.join(s, e.name))) continue;   // 2026-12-25 -- and whatever the bridge keeps beside its code. The list above lacked the files of Home Assistant, Govee, Kaggle, the Xbox and the solar panels, keys and all
                 try { fs.copyFileSync(path.join(s, e.name), path.join(d, e.name)); copied++; } catch {}
             }
         }

@@ -44,6 +44,23 @@ doc_env/
 **/ha.config.json
 *app*password*
 *apppw*
+# 2026-12-25 -- AND A RULE IN PLACE OF LUCK FOR ALL THE OTHERS. The bridge keeps some sixty files beside its code: keys for Govee, Kaggle, Meshy and Discord, the Xbox's password, its certificate, its log.
+# This list knew three of them, and a `git add -A` where the bridge has run would have put the rest into a public repository. It never happened: none is in any commit. What belongs to the project is
+# named here and in WebGLEngine/ai-bridge/keptPrivate.js, by which the page server and the packers go; tools/ship/keptPrivate-selfcheck.mjs holds the two together.
+/WebGLEngine/ai-bridge/*.json
+/WebGLEngine/ai-bridge/*.json.*
+/WebGLEngine/ai-bridge/*.flag
+/WebGLEngine/ai-bridge/*.log
+/WebGLEngine/ai-bridge/*.log.*
+/WebGLEngine/ai-bridge/*.xlsx
+/WebGLEngine/ai-bridge/certs/
+!/WebGLEngine/ai-bridge/asset-heights.seed.json
+!/WebGLEngine/ai-bridge/catalog-snapshot.json
+!/WebGLEngine/ai-bridge/drive.example.json
+!/WebGLEngine/ai-bridge/ha.config.example.json
+!/WebGLEngine/ai-bridge/install_catalog.json
+!/WebGLEngine/ai-bridge/package.json
+!/WebGLEngine/ai-bridge/rgb.config.example.json
 
 # Build artifacts + working forks
 EngineProject_*/

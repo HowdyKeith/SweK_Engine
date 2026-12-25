@@ -2633,6 +2633,7 @@ const aiUsageBridge = require("./aiUsageBridge.js");
 const tvs = require("./tvs.js").createTvs({ tvpipe: require("./tvpipeBridge.js"), roku: rokuTv });   // SweK to a TV: /tv/*. 2026-12-25 -- every TV under one name: tvpipe's (AirPlay, Chromecast), and a Roku without AirPlay
 const codemapBridge = require("./codemapBridge.js");   // v2519 -- the tree as a 3D city, coloured by the vNNNN markers it already carries   // /export/mp4 : webm clip -> YouTube-ready mp4 + description sidecar   // v2221 — POST /fleet/announce : when a peer sails into/out of the fleet, fan the event out to peers as an announcement. Trusted requests only: it broadcasts.
 const httpRange = require("./httpRange.js");   // v2208 — RFC 7233 byte ranges: seeking in a <video>, a page out of a CBZ, a television.
+const keptPrivate = require("./keptPrivate.js");   // 2026-12-25 -- what the page server never gives out
 const jellyfinBridge = require("./jellyfinBridge.js");   // v2209 — detect + link a media LIBRARY. Not a transport: live LAN streams go through go2rtc.
 const okfBridge = require("./okfBridge.js");              // v2624 — serve the engine's OKF self-knowledge bundle at /okf/ (read-only, public).
 const servicesBridge = require("./servicesBridge.js");   // v2629 — peer-services registry at /services (self + LAN, read-only, public).
@@ -3432,6 +3433,8 @@ function serveStaticFile(req, res) {
         res.writeHead(403); res.end("forbidden");
         return true;
     }
+    // 2026-12-25 -- ...and what the bridge keeps for itself beside its code: tokens, keys, passwords (keptPrivate.js). /ai-bridge/ha.config.json came back with the Home Assistant token in it, to whoever asked.
+    if (keptPrivate.isPrivate(abs)) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" }); res.end("the engine keeps this file to itself"); return true; }
 
     let stat;
     try { stat = fs.statSync(abs); }
