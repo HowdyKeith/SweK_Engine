@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { YARD, listOf, edgesOf } from "./labYard.mjs";
 import { plate, wrap, slider, button, INK, DIM, GOLD } from "./townControls.mjs";
+import { weld } from "./townThrift.mjs";
 
 const lamb = (color, more = {}) => new THREE.MeshLambertMaterial({ color, ...more }), A = new THREE.Vector3(), B = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), GLASS = () => new THREE.MeshPhongMaterial({ color: 0xcfe8ff, transparent: true, opacity: 0.16, shininess: 90, side: THREE.DoubleSide, depthWrite: false });
 const stick = (x1, y1, z1, x2, y2, z2, r, color = 0x8c98a8) => { A.set(x1, y1, z1); B.set(x2, y2, z2); const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, Math.max(1e-3, A.distanceTo(B)), 14), lamb(color)); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(UP, B.sub(A).normalize()); m.castShadow = true; return m; };
@@ -56,6 +57,7 @@ export function createLabYard(scene, { ground = YARD.ground } = {}) {
     const desk = new THREE.Group(), top = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.06, 1.3), lamb(0x3a4a63)); top.castShadow = true; desk.position.set(0, 0.98, 4.75); desk.rotation.x = 0.42; desk.add(top); for (const s of [-1, 1]) root.add(stick(s * 1.2, -0.15, 4.72, s * 1.2, 0.95, 4.72, 0.06, 0x5a6c85)); root.add(desk);
     let knobs = [], deskFor = "", act = {}; const put = (c, x, z) => { c.group.position.set(x, 0.045, z); desk.add(c.group); return c; };
     const keys = [["last", "Previous", 0x4c7fc4], ["next", "Next", 0x4c7fc4], ["again", "Start again", 0x3f9f6b], ["test", "AI, test it", 0xd8433b]].map(([name, label, color], i) => put(button({ name, label, color, onPress: () => act[name] && act[name]() }), 0.7 * (i - 1.5), 0.3));
+    weld(run.group); weld(root, { keep: [run.group] });   // before there is any experiment here, so nothing that moves is in it
     return {
         root, look: () => look, made: () => made, shape, place, controls: () => [...knobs, ...keys],
         clear() { look = null; balls = drop(balls); bars = drop(bars); skin = drop(skin); skinFor = ""; stands = drop(stands); standsFor = ""; },

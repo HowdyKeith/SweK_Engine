@@ -1,0 +1,33 @@
+// WebGLEngine/tools/ship/fakeHeadset.mjs -- 2026-12-25 -- A PRETEND HEADSET FOR TESTS: as much of WebXR as three.js and ui/townHeadset.mjs ask for, and no more.
+//
+// fakeHeadset is given to playwright's addInitScript, so it runs in the page before any of the page's own scripts and may use nothing from outside itself. It puts a headset at navigator.xr that shows its
+// two pictures side by side on the page's own canvas and draws a frame only when it is told to: headsetDev.frame(ms). Everything about it is in window.headsetDev:
+//   at, turned            the head, in metres and as a quaternion, in the headset's own room, whose floor is y = 0
+//   hand(side, joints, ray) a bare hand, "l" or "r": 25 places in WebXR's order, or null for the ones it cannot see; ray { at, turned }. joints null: it does not see the hand
+//   controller(side, { at, turned, axes, buttons })
+//   select(side, on)      the pinch, or the trigger
+//   asked, rate, space, layer, buzzed   what the page has asked of it
+// It is no judge of a real headset: it has none of its delays, lenses, permissions or mistakes.
+"use strict";
+export function fakeHeadset({ width = 400, height = 420, rates = [72, 80, 90, 120] } = {}) {
+    if (window.top !== window) return; const NAMES = ["wrist", "thumb-metacarpal", "thumb-phalanx-proximal", "thumb-phalanx-distal", "thumb-tip"]; for (const f of ["index", "middle", "ring", "pinky"]) for (const j of ["metacarpal", "phalanx-proximal", "phalanx-intermediate", "phalanx-distal", "tip"]) NAMES.push(`${f}-finger-${j}`);
+    const matrix = ([x, y, z], [a, b, c, d]) => new Float32Array([1 - 2 * (b * b + c * c), 2 * (a * b + c * d), 2 * (a * c - b * d), 0, 2 * (a * b - c * d), 1 - 2 * (a * a + c * c), 2 * (b * c + a * d), 0, 2 * (a * c + b * d), 2 * (b * c - a * d), 1 - 2 * (a * a + b * b), 0, x, y, z, 1]);
+    const pose = (w) => (w ? { transform: { position: { x: w.at[0], y: w.at[1], z: w.at[2], w: 1 }, orientation: { x: w.turned[0], y: w.turned[1], z: w.turned[2], w: w.turned[3] }, matrix: matrix(w.at, w.turned) }, radius: 0.008, emulatedPosition: false } : null), STILL = [0, 0, 0, 1];
+    const dev = window.headsetDev = { at: [0, 1.63, 0], turned: STILL, asked: null, rate: 0, space: "", layer: null, buzzed: 0, session: null, lost: false, refuse: "", with: { l: null, r: null } };
+    window.XRWebGLLayer = class { constructor() { this.framebuffer = null; this.framebufferWidth = 2 * width; this.framebufferHeight = height; this.fixedFoveation = 0; this.ignoreDepthValues = true; dev.layer = this; } getViewport(v) { return { x: v.eye === "right" ? width : 0, y: 0, width, height }; } }; delete window.XRWebGLBinding; window.WebGL2RenderingContext.prototype.makeXRCompatible = async () => {};
+    class Session extends EventTarget {
+        constructor(init) { super(); this.renderState = { depthNear: 0.1, depthFar: 1000, baseLayer: null }; this.enabledFeatures = [...(init.requiredFeatures || []), ...(init.optionalFeatures || [])]; this.visibilityState = "visible"; this.environmentBlendMode = "opaque"; this.supportedFrameRates = new Float32Array(rates); this.waiting = new Map(); this.n = 0; }
+        get inputSources() { return [dev.with.l, dev.with.r].filter(Boolean); } updateRenderState(s) { Object.assign(this.renderState, s); } async updateTargetFrameRate(r) { dev.rate = r; } async requestReferenceSpace(type) { dev.space = type; return { type }; }
+        requestAnimationFrame(f) { this.waiting.set(++this.n, f); return this.n; } cancelAnimationFrame(n) { this.waiting.delete(n); } async end() { if (dev.session !== this) throw new DOMException("this session is over", "InvalidStateError"); dev.session = null; this.waiting.clear(); this.dispatchEvent(new Event("end")); }
+    }
+    const lens = (near, far) => { const f = 1 / Math.tan((96 * Math.PI) / 360); return new Float32Array([(f * height) / width, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]); };
+    const viewer = () => { const m = matrix(dev.at, dev.turned), { depthNear, depthFar } = dev.session.renderState; return { ...pose(dev), views: ["left", "right"].map((eye) => { const s = eye === "left" ? -0.032 : 0.032; return { eye, projectionMatrix: lens(depthNear, depthFar), ...pose({ at: [0, 1, 2].map((i) => dev.at[i] + s * m[i]), turned: dev.turned }) }; }) }; };
+    dev.frame = (ms) => { const s = dev.session; if (!s) return false; const frame = { session: s, getViewerPose: () => (dev.lost ? null : viewer()), getPose: (space) => pose(space.where()), getJointPose: (space) => pose(space.where()) }, all = [...s.waiting.values()]; s.waiting.clear(); for (const f of all) f(ms, frame); return true; };
+    const source = (side, now, more) => ({ handedness: side === "l" ? "left" : "right", targetRayMode: "tracked-pointer", profiles: ["pretend"], targetRaySpace: { where: () => now.ray }, gripSpace: { where: () => now.ray }, now, ...more }), buzz = [{ pulse: () => { dev.buzzed++; } }];
+    dev.hand = (side, joints, ray = null) => { const was = dev.with[side], now = { joints: joints || [], ray }; if (!joints) dev.with[side] = null; else if (was && was.hand) Object.assign(was.now, now); else dev.with[side] = source(side, now, { gamepad: { axes: [], buttons: [{ value: 0, pressed: false }], hapticActuators: [] }, hand: { size: 25, get(n) { const i = NAMES.indexOf(n), of = this.of; return i < 0 ? undefined : { where: () => of.joints[i] && { at: of.joints[i], turned: STILL } }; }, of: now } }); if (joints && dev.with[side].hand) dev.with[side].hand.of = dev.with[side].now; };
+    dev.controller = (side, c) => { dev.with[side] = c && source(side, { ray: { at: c.at, turned: c.turned || STILL } }, { gamepad: { axes: [0, 0, ...(c.axes || [0, 0])], buttons: (c.buttons || [0, 0]).map((value) => ({ value, pressed: value > 0.5 })), hapticActuators: buzz } }); };
+    dev.select = (side, on) => dev.session.dispatchEvent(Object.assign(new Event(on ? "selectstart" : "selectend"), { inputSource: dev.with[side] }));
+    const xr = { isSessionSupported: async (mode) => mode === "immersive-vr", async requestSession(mode, init = {}) { dev.asked = { mode, ...init }; if (dev.refuse) throw new DOMException("no", dev.refuse); return (dev.session = new Session(init)); }, addEventListener() {}, removeEventListener() {} }; Object.defineProperty(navigator, "xr", { value: xr, configurable: true });
+}
+/** The 25 places a headset gives, from the 21 of world/townHands.mjs handShape(), each [x, y, z]: the four bones inside the palm lie between the wrist and the knuckles. */
+export const joints25 = (p) => [p[0], ...p.slice(1, 5), ...[5, 9, 13, 17].flatMap((b) => [p[0].map((x, i) => x + 0.3 * (p[b][i] - x)), ...p.slice(b, b + 4)])];

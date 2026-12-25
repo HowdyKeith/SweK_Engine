@@ -641,6 +641,11 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "ui/townFilm.mjs",
         "world/townCamera.mjs",
         "world/townReach.mjs",
+        // 2026-12-25 -- Avatar Town in a headset: your own hands, what they do, and fewer things to draw. They name the file, so that their gate can load them in Node.
+        "tools/ship/townHands-selfcheck.mjs",
+        "world/townHands.mjs",
+        "world/townThrift.mjs",
+        "world/townTouch.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
@@ -1023,6 +1028,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/avatarVoice-selfcheck.mjs",
         // 2026-12-24 -- the camera an avatar holds: its gate moves the rigged person's arm.
         "tools/ship/townCamera-selfcheck.mjs",
+        // 2026-12-25 -- the pair of hands seen in a headset is cut from the rigged person.
+        "tools/ship/townHands-selfcheck.mjs",
         "ui/avatarOrientation.js",
         "ui/avatarSwitch.js",
     ]),

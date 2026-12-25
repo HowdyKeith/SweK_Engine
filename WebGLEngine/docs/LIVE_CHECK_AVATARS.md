@@ -110,3 +110,18 @@ It is in order of what matters most. Stop wherever you like.
 - [ ] Press **Save**. Note whether the file ends in `.mp4` or `.webm`, and whether your phone plays it.
 - [ ] Press **Film another**, then **Show it live on a TV**. Note how far the TV is behind, and whether the town still draws smoothly.
 - [ ] Open **Sound and size**, tick **my voice**, and film yourself talking. Your voice is on the film and you do not hear yourself while filming.
+
+## 15. Avatar Town in a Meta Quest 3, with your own hands, about 15 minutes
+None of this has met a real headset: it was built against a pretend one.
+- [ ] Open your tunnel on the front page, and open Avatar Town in the headset's browser through that link. (A headset lets a page in only over a secure link. On your own network the bridge's own certificate will do: start it with `HTTPS=1`, see `docs/https-and-webgpu.md`.) **Enter VR** is in the bar at the top. The headset may ask whether the page may follow your hands: say yes.
+- [ ] Put the controllers down and hold up your hands. They are the rigged ones. Bend each finger, make a fist, point, turn them over: every joint follows, and they are as large as your own.
+- [ ] Look round quickly, at the fountain, from the pier and beside the lab. Say if it stutters anywhere, and where. This is what could not be tried at all.
+- [ ] Pinch and hold: a ring stands on the ground. Turn your wrist, and the arrow in it turns. Let go, and you are there. Point at a house: it goes red, and you stay.
+- [ ] Walk a few steps in your room. You walk in the town too, and not through a wall.
+- [ ] Go to the lab's yard, to the desk. Slide a knob with a fingertip. The experiment follows, and your finger rests on the knob and does not sink into it.
+- [ ] Go to the open room east of the fountain. Press a lamp's switch with a fingertip, then point at another from a few steps off and pinch. Through the tunnel you count as a friend: on the computer that runs SweK, tick **Friends in my town may use these too** first.
+- [ ] Stand before Ada and hold up an open palm. She raises hers. Meet it.
+- [ ] With a friend on an ordinary computer in the same town: they see your arms and fingers move. Hold up a palm to a friend who wears a headset as well.
+- [ ] Sit down, leave VR and enter again. You are as tall as somebody standing.
+- [ ] Pick the controllers up. The left stick walks, the right one turns you, the trigger pinches.
+- [ ] Press **Leave VR**, or the headset's own button. The page is as it was.

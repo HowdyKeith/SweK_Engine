@@ -46,7 +46,7 @@ export function pointAt(caster, from, dir, desks, far = 7) { caster.ray.origin.c
  * free(x, z) whether a person could. It is over walls that it passes, not through them: `over` is as high as it must be to clear one.
  */
 export function throwTo(from, dir, { ground, solid, free, speed = 8.5, over = 3.2 }) {
-    const path = [], p = from.clone(), v = dir.clone().normalize().multiplyScalar(speed), T = 1 / 45; for (let i = 0; i < 130; i++) { p.addScaledVector(v, T); v.y -= 9.8 * T; const g = ground(p.x, p.z); if (p.y <= g) { p.y = g; path.push(p.clone()); return { path, at: { x: p.x, y: g, z: p.z }, ok: !!free(p.x, p.z) }; } path.push(p.clone()); if (p.y < g + over && solid(p.x, p.z)) return { path, at: null, ok: false }; } return { path, at: null, ok: false };
+    const path = [], p = from.clone(), v = dir.clone().normalize().multiplyScalar(speed), T = 1 / 45; for (let i = 0; i < 130; i++) { v.y -= 4.9 * T; p.addScaledVector(v, T); v.y -= 4.9 * T; const g = ground(p.x, p.z); if (p.y <= g) { p.y = g; path.push(p.clone()); return { path, at: { x: p.x, y: g, z: p.z }, ok: !!free(p.x, p.z) }; } path.push(p.clone()); if (p.y < g + over && solid(p.x, p.z)) return { path, at: null, ok: false }; } return { path, at: null, ok: false };
 }
 /** How a hand is rolled about the way it points, in radians: 0 with the index finger's side up, more as it turns like a key to the right. */
 export function rollOf(h, dir) { const u = V(0, 1, 0).addScaledVector(dir, -dir.y); if (u.lengthSq() < 1e-4) return null; u.normalize(); const w = V().crossVectors(dir, u), y = V(0, 1, 0).applyQuaternion(h.palm); return Math.atan2(y.dot(w), y.dot(u)); }

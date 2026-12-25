@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "6735a1dd78a01c7958466575e197c004fa4f1c52",
+ "head": "80667f4afafda2b0b0554cb48fa82e2237ab83f5",
  "bodies": {
   "abyssal-garden": [
    {
@@ -197,8 +197,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 50985,
-    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
+    "bytes": 54394,
+    "sha": "80667f4afafda2b0b0554cb48fa82e2237ab83f5"
    },
    {
     "path": "finger-layer.html",
@@ -284,6 +284,11 @@
     "path": "tools/ship/townCamera-selfcheck.mjs",
     "bytes": 43194,
     "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
+   },
+   {
+    "path": "tools/ship/townHands-selfcheck.mjs",
+    "bytes": 34040,
+    "sha": null
    },
    {
     "path": "ui/avatarOrientation.js",
@@ -1461,8 +1466,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 50985,
-    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
+    "bytes": 54394,
+    "sha": "80667f4afafda2b0b0554cb48fa82e2237ab83f5"
    },
    {
     "path": "avatarpreview.html",
@@ -2170,6 +2175,11 @@
     "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
+    "path": "tools/ship/townHands-selfcheck.mjs",
+    "bytes": 34040,
+    "sha": null
+   },
+   {
     "path": "tools/ship/treeRead-selfcheck.mjs",
     "bytes": 20981,
     "sha": "94d2f6ae2ab9c3bcafa04ffcb24510ae9ad198ab"
@@ -2260,9 +2270,24 @@
     "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
+    "path": "world/townHands.mjs",
+    "bytes": 23716,
+    "sha": "80667f4afafda2b0b0554cb48fa82e2237ab83f5"
+   },
+   {
     "path": "world/townReach.mjs",
-    "bytes": 5892,
-    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
+    "bytes": 7430,
+    "sha": "80667f4afafda2b0b0554cb48fa82e2237ab83f5"
+   },
+   {
+    "path": "world/townThrift.mjs",
+    "bytes": 4789,
+    "sha": null
+   },
+   {
+    "path": "world/townTouch.mjs",
+    "bytes": 9872,
+    "sha": "80667f4afafda2b0b0554cb48fa82e2237ab83f5"
    }
   ],
   "three-webgpu": [

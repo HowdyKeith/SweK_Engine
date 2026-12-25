@@ -3310,7 +3310,9 @@
   "tools/ship/townFriends-selfcheck.mjs": 1275,
   "tools/ship/townPinball-selfcheck.mjs": 15000,
   "tools/ship/townHome-selfcheck.mjs": 45000,
-  "tools/ship/townCamera-selfcheck.mjs": 39600
+  "tools/ship/townCamera-selfcheck.mjs": 39600,
+  "tools/ship/townHands-selfcheck.mjs": 700,
+  "tools/ship/townHeadset-selfcheck.mjs": 18500
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6502,7 +6504,9 @@
   "tools/ship/townFriends-selfcheck.mjs": 0,
   "tools/ship/townPinball-selfcheck.mjs": 0,
   "tools/ship/townHome-selfcheck.mjs": 0,
-  "tools/ship/townCamera-selfcheck.mjs": 0
+  "tools/ship/townCamera-selfcheck.mjs": 0,
+  "tools/ship/townHands-selfcheck.mjs": 0,
+  "tools/ship/townHeadset-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9694,7 +9698,9 @@
   "tools/ship/townFriends-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
   "tools/ship/townPinball-selfcheck.mjs": "2026-12-25T01:00:36.000Z",
   "tools/ship/townHome-selfcheck.mjs": "2026-12-25T01:29:17.000Z",
-  "tools/ship/townCamera-selfcheck.mjs": "2026-12-25T02:19:25.000Z"
+  "tools/ship/townCamera-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
+  "tools/ship/townHands-selfcheck.mjs": "2026-12-25T06:22:22.000Z",
+  "tools/ship/townHeadset-selfcheck.mjs": "2026-12-25T06:22:22.000Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12804,7 +12810,9 @@
   "tools/ship/townFriends-selfcheck.mjs": 60000,
   "tools/ship/townPinball-selfcheck.mjs": 60000,
   "tools/ship/townHome-selfcheck.mjs": 60000,
-  "tools/ship/townCamera-selfcheck.mjs": 60000
+  "tools/ship/townCamera-selfcheck.mjs": 60000,
+  "tools/ship/townHands-selfcheck.mjs": 60000,
+  "tools/ship/townHeadset-selfcheck.mjs": 60000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15991,7 +15999,9 @@
   "tools/ship/townFriends-selfcheck.mjs": true,
   "tools/ship/townPinball-selfcheck.mjs": true,
   "tools/ship/townHome-selfcheck.mjs": true,
-  "tools/ship/townCamera-selfcheck.mjs": true
+  "tools/ship/townCamera-selfcheck.mjs": true,
+  "tools/ship/townHands-selfcheck.mjs": true,
+  "tools/ship/townHeadset-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -19542,7 +19552,9 @@
   "tools/ship/townFriends-selfcheck.mjs": 1275,
   "tools/ship/townPinball-selfcheck.mjs": 15000,
   "tools/ship/townHome-selfcheck.mjs": 45000,
-  "tools/ship/townCamera-selfcheck.mjs": 39600
+  "tools/ship/townCamera-selfcheck.mjs": 39600,
+  "tools/ship/townHands-selfcheck.mjs": 700,
+  "tools/ship/townHeadset-selfcheck.mjs": 18500
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -22630,7 +22642,9 @@
   "tools/ship/townFriends-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
   "tools/ship/townPinball-selfcheck.mjs": "2026-12-25T01:00:36.000Z",
   "tools/ship/townHome-selfcheck.mjs": "2026-12-25T01:29:17.000Z",
-  "tools/ship/townCamera-selfcheck.mjs": "2026-12-25T02:19:25.000Z"
+  "tools/ship/townCamera-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
+  "tools/ship/townHands-selfcheck.mjs": "2026-12-25T06:22:22.000Z",
+  "tools/ship/townHeadset-selfcheck.mjs": "2026-12-25T06:22:22.000Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -37248,6 +37262,14 @@
   "tools/ship/townCamera-selfcheck.mjs": [
    16498,
    39600
+  ],
+  "tools/ship/townHands-selfcheck.mjs": [
+   16498,
+   700
+  ],
+  "tools/ship/townHeadset-selfcheck.mjs": [
+   16498,
+   18500
   ]
  },
  "contended": {
@@ -40336,7 +40358,9 @@
   "tools/ship/townFriends-selfcheck.mjs": false,
   "tools/ship/townPinball-selfcheck.mjs": false,
   "tools/ship/townHome-selfcheck.mjs": false,
-  "tools/ship/townCamera-selfcheck.mjs": false
+  "tools/ship/townCamera-selfcheck.mjs": false,
+  "tools/ship/townHands-selfcheck.mjs": false,
+  "tools/ship/townHeadset-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -43528,7 +43552,9 @@
   "tools/ship/townFriends-selfcheck.mjs": "alone",
   "tools/ship/townPinball-selfcheck.mjs": "alone",
   "tools/ship/townHome-selfcheck.mjs": "alone",
-  "tools/ship/townCamera-selfcheck.mjs": "alone"
+  "tools/ship/townCamera-selfcheck.mjs": "alone",
+  "tools/ship/townHands-selfcheck.mjs": "alone",
+  "tools/ship/townHeadset-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {
