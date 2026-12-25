@@ -6971,3 +6971,186 @@ Nothing else of the file was seen. Between the build and the read, only 26.7 and
 - **why the ticks were faster than in the try-out** ((b)'s median 1.7 ms against 1.9 to 2.0), and why two of them ran long;
 - **the sound as heard, and the pictures by eye;**
 - **all of 26.6's list:** her ear is still the male's, and her Giant Fiber is not wired to a takeoff.
+
+## 27. STAGE 15a REGISTRATION: the smell it learned chooses the plume it follows (2026-12-25, written after 11b's read (20.8) and before any stage-15 code exists; Keith: "Register stage 15")
+
+**Stage 15 is defined here, and this reading is mine.** The backlog (`brain/BACKLOG_2026-12-24_FLY_DAY.md`) offered three, and Keith picked the first: "**Learning that links forage and plume:** the mushroom body learns which odour is food in the forage act, and the plume act then follows only that odour's plume." Keith can redirect it.
+
+**Stage 15 is split in two,** as stages 4, 11, 12 and 13 were:
+- **15a (this section):** in node. Two sources in one wind, each carrying one of the forage act's two odours, and the fly's own forage memory deciding which smell reaches the walker. The rows.
+- **15b (registered after 15a's read):** the walk after forage in the day, and on the page (fly-day.html), where 11b's walk comes before forage and uses nothing it learned.
+
+**Where things stand:**
+- **Stage 3 (10.8):** in the forage act the mushroom body learns which of the life's two odours is bad, and relearns after the meanings swap at the 16th of 30 visits. The day's fly is RECOV draw 9 (12.2).
+- **11a (19.10) and 11b (20.8):** the published walker finds the source of the measured plume, in the 2.5 GB file and in the 3.5 MB copy, in node and on the page.
+- **Nothing joins them.** 11b's walk is before forage, in one plume, and the fly's memory has no say in what it smells. The day's acts share nothing but the clock and the record (12.2).
+
+**The question:** does the fly that learned in the forage act which smell means food then walk up that smell's plume and not the other's, and does a fly that learned nothing choose between the two sources at chance?
+
+### 27.1 What was read, computed or seen before this registration (said first)
+
+**Read, nothing run:** section 10 and 10.8 (stage 3's registration and read), sections 12.2, 12.8, 19, 20 and 25, `brain/flyDayForage.mjs`, `brain/flyDayWhole.mjs`, `brain/flyDayLesion.mjs`, `brain/flyPlume.mjs`, `brain/rl/odorEnv.mjs`, `brain/rl/mushroomFly.mjs`, `brain/rl/mushroomRecoverFly.mjs`, and `brain/FLY_MUSHROOM_ODOURS_WIP.md`.
+
+**A design study, by scratch scripts that are not committed.** It ran on **no registered seed of any stage**: its forage lives are 9000001 + 7919 k and stage 3's try-out lives (630000001 + 7919 k), and its walks are 11a's try-out walks (870000001 + k) and this section's try-out walks (1810000001 + j). Four parts:
+
+- **(a) What one sniff says, after the day.** The memory was read by a sniff: the Kenyon cells of one odour drawn as the forage act draws them, and the fly's drive on them. 200 lives (seeds 9000001 + 7919 k, which are neither the day's registered lives nor its try-out ones), 100 sniffs of each odour, at the swap and at the day's end, with the last visit's lesson taught as the fly's next act would teach it.
+
+  | the fly | at the swap: a sniff says go, on the food's odour / on the other's | at the day's end |
+  |---|---|---|
+  | **RECOV, the 12 draws** | 0.860 / 0.121 | 0.627 / 0.135 |
+  | RECOV with recovery off | 0.862 / 0.018 | 0.041 / 0.066 |
+  | PLASTIC | 0.820 / 0.014 | 0.022 / 0.022 |
+  | FROZEN | 0.538 / 0.554 | 0.553 / 0.538 |
+  | RECOV, PPL1 silenced | 0.882 / 0.722 | 0.890 / 0.814 |
+  | RECOV, PAM silenced | 0.628 / 0.112 | 0.433 / 0.108 |
+  | the hand rule | 0.988 / 0.002 | 0.004 / 0.120 |
+  | the recovery hand rule | 0.991 / 0.137 | 0.900 / 0.146 |
+
+  RECOV's draws 1 and 6 end the day with a difference of 0.01 between the two odours, as 10.8 found: they do not relearn. The other ten lie from 0.52 to 0.67.
+
+- **(b) Two sources, ideal judges.** 11a's walker, unchanged, in two plumes 2.5 cm either side of the midline, with the smell of each source admitted at its own fixed rate, drawn afresh every sample. 1000 try-out walks a cell, 81 cells. With only the food's smell admitted, 42% of walks ended at the food's source and 0.3% at the other's; with both admitted, 39% and 40%; with neither, none. With only one source's smell admitted, the west source is reached on 36% of walks and the east on 48%; with both admitted, on 38% and 41%. So **the two sources are not equally easy to find.**
+
+- **(c) One plume, part of the smell blocked.** In one plume, letting each sample's smell through with probability p: the source is found on 0% of walks at p ≤ 0.1, 11% at 0.3, 40% at 0.5, 60% at 0.8 and 63% at 1. **Blocking half of the samples costs about a third of the arrivals.** Letting a whole whiff through or blocking it, rather than each sample, is gentler: 7% at p = 0.1, 32% at 0.5.
+
+- **(d) The real mushroom body in the two-source world,** on stage 3's try-out lives (5 of them) and 100 try-out walks an arm at each time, with the day's fly and the controls:
+
+  | arm | at the swap: ends at the food's source / at the other's / the food's share | at the day's end | both walks ended at a source |
+  |---|---|---|---|
+  | **LEARNED** (RECOV-9) | 30% / 7% / 0.811 | 39% / 6% / **0.867** | 15%, of which 40% differed |
+  | FROZEN-9 | 23% / 25% / 0.479 | 25% / 23% / 0.521 | 48%, 0% differed |
+  | RECOVOFF-9 | 30% / 0% / 1.000 | **0% / 0%** | 0% |
+  | PLASTIC-9 | 37% / 0% / 1.000 | **0% / 0%** | 0% |
+  | RECOV-9, PPL1 silenced | 29% / 36% / 0.446 | 39% / 30% / 0.565 | 52%, 13% differed |
+  | every sniff admitted | 47% / 38% / 0.553 | 38% / 47% / 0.447 | 85%, 0% differed |
+
+  About half of the learned fly's sniffs got through (50.5%), against 76.6% with PPL1 silenced and 32.8% with recovery off. A walk cost 42 to 71 ms.
+
+- **(e) The build's plan, checked.** The same thing again through a **wrapper plume**, with 11a's `runTrial` and `odourAt` untouched and the sources at whole pixel offsets: on 100 other try-out walks (1810000001 + j), the food's share was 0.750 at the swap and 0.909 at the day's end, with 50.2% of sniffs through, at 58 ms a walk. **So no 11a module has to be changed.**
+
+**Searched for, not read:** **Aso et al. 2023** (eLife 12:e85756) describe a cluster of "UpWiNs" that drive upwind steering and take inhibition from appetitive and excitation from aversive mushroom-body output neurons — read in a search's summary of the paper and its reviews; the paper itself is behind a bot check, which was not worked around. **Matheson et al. 2022** (Nat Commun 13:4613) put odour and wind together in the fan-shaped body, and a 2024 addendum corrects which cell type their driver line labelled; read in a search's summary. **Sehdev et al. 2019** (iScience 13:113–124) report that flies separate an attractive from an aversive odorant by an onset difference of a few milliseconds; read in a search's summary and its preprint's abstract. **None of these is in this stage's model, and whether the male-CNS tables name the UpWiNs was not checked.**
+
+**Not run or seen:** no registered stage-15 seed, and no part of this in the day or on the page.
+
+### 27.2 Fixed choices
+
+**The world:** the copy of the measured plume (`vendor/plume/`, 20.2, CC0, Dryad g27mq71), read by `brain/flyPlumeCopy.mjs` as 11b reads it.
+- **Two sources, 34 pixels either side of the frame's midline:** ±2.516 cm, the nearest whole pixel to the forage act's 2.5 cm (10.2). Whole pixels so that a source's plume is the recording's own cells, nothing interpolated.
+- **Source 0 (west) carries the life's odour 0, source 1 (east) its odour 1,** as the forage act's flowers do.
+- **Source 1's plume is the recording as 11a reads it. Source 0's is the same recording 900 frames (60 s) later,** wrapped at 3600. One wind, one wind speed, one gas.
+- **A walk ends** at the first sample at which the fly is within 2 cm of either source, or at sample 2700 (3 min), as 11a scores a trial. Which source it reached is the walk's outcome; a walk that reaches neither has none.
+
+**The sniff,** at every sample at which either plume has odour above 0 at the fly:
+- the Kenyon cells of the **stronger** plume's odour fire, as the forage act draws a presentation: each cell of that odour's set with probability 0.8, every other cell with 0.01 (`odorEnv`'s P_ON and P_BG), from the walk's own sniff stream (`odorEnv.stream`);
+- the fly's **drive** on those cells, with its connections as the forage act left them — bias + Σ_m v_m (s_m / base_m − 1), the fly's own sum — decides: **above 0 the walker receives that plume's odour at the fly; otherwise it receives 0.**
+- **Nothing is taught and nothing drifts during a walk.** There is no food in the plume, and the fly's memory does not change while it walks.
+- With no odour from either plume there is no sniff, and the walker receives 0.
+
+**The memory, at two times:**
+- **NOON:** the fly's connections as they stand when the day's 15th visit begins — after visits 0 to 14, the meanings about to swap. The food's source is then the life's flower 1 − bad.
+- **END:** the connections as the forage act leaves them, after all 30 visits. The food's source is then flower bad.
+- At neither time has the last visit's lesson been taught: the fly teaches a visit's lesson at the start of its next decision (10.2), and the forage act makes no further decision. This is the memory the day itself leaves.
+
+**The five arms,** each its own forage day on the same life, then the walks:
+
+| arm | the fly | what it is |
+|---|---|---|
+| **LEARNED** | RECOV-9 | the day's fly (12.2): it learns and it recovers |
+| **FROZEN** | FROZEN-9 | the same weights, never taught |
+| **RECOVOFF** | RECOVOFF-9 | it learns and never recovers (p_b = 0) |
+| **PPL1** | RECOV-9, the 16 PPL1 dopamine neurons silenced | 12.2's lesion rule (`flyDayLesion.teachLesioned`) |
+| **OPEN** | none | every sniff gets through: the world without a mushroom body |
+
+**The run:** days k = 0 to 99, the day's own forage lives (`DAY_FORAGE.lives[k]` = 530000001 + 7919 k) and the alternating order, five walks a day a time — **day k takes walks 5k to 5k + 4** — so 500 walks an arm at each of the two times.
+- **Walk j's seed is 1820000001 + j and its sniff stream's seed is 1850000001 + j.** A day's NOON and END walks use the same two seeds, so they differ only in the fly's memory.
+- **Reported, not weighed:** all 12 RECOV draws on days 0 to 19, both times, five walks a day.
+- **The try-out (`--tryout`):** stage 3's try-out lives (630000001 + 7919 k, k 0 to 19), walks 1810000001 + j and sniffs 1860000001 + j.
+
+**The record,** for each arm, day and time: the outcome of each walk (which source, at which sample), its sniffs and how many got through, the life's bad flower, and the forage day's 30 decisions. Days 0 and 1 of the LEARNED arm carry their first walk at each time in full: every sample's x, y, heading, the odour the walker received, ON, OFF, and whether the fly sniffed and let it through.
+
+**Held to:** `brain/flyDay-stage3.key.json` (the committed forage days) and `vendor/plume/`'s sha256s, as 20.2 fixes them.
+
+### 27.3 Rows
+
+| row | kind | rule |
+|---|---|---|
+| **FILES** | integrity | The three forage files and the plume copy are the committed ones, by their sha256s (10.2 and 20.2). The record holds five arms × 100 days × 2 times × 5 walks, in order, none a try-out. Each arm whose fly stage 3 ran -- LEARNED (RECOV-9), FROZEN (FROZEN-9) and RECOVOFF (RECOVOFF-9) -- has, on each of the 100 days, the same 30 decisions as that record holds for that fly and life, bit for bit (10.3's C1). PPL1's fly is lesioned and is in no committed record, so its day is not checked against one |
+| **SAME-DRIVE** | integrity | The walk's read-out is the fly's own. On the FROZEN arm, whose connections never change, the drive it returns on a visit's firing cells equals the drive the fly's own `act` returned at that visit, bit for bit, at all 3,000 visits; and on the LEARNED arm at the first visit of each of the 100 days (where nothing has been taught yet), 100 of 100 |
+| **CHOOSES** | weighed | LEARNED at END: of the walks that ended at a source, the share that ended at the **food's** source is **at least 0.70** |
+| **NOON** | weighed | LEARNED at NOON, by the same rule, against the **other** flower, which is the food's before the swap: **at least 0.70** |
+| **CHANCE** | weighed | FROZEN at END: that share is **0.40 to 0.60** |
+| **STUCK** | weighed | RECOVOFF at END: it ends at a source on **at most 2%** of its 500 walks |
+| SWITCH | predicted | Of the days' walks whose NOON and END walk both ended at a source, **more than half** ended at different sources |
+| PPL1 | predicted | PPL1 at END: the share is 0.40 to 0.60 |
+| OPEN | predicted | OPEN at both times: the share is 0.40 to 0.60 (the world itself does not favour the food's source) |
+| FEWER | predicted | LEARNED ends at a source on fewer of its walks than OPEN does |
+| reported | - | Each arm's walks by outcome at each time, and the share, with its standard error; how often each source is reached, west and east; the sniffs a walk and how many got through; how long an arriving walk took; D in 10.3's four windows for each arm's forage days; the 12 RECOV draws on days 0 to 19; the two days kept in full; the seconds and the workers |
+
+**The claim, FOLLOWS** ("the fly follows the smell it learned was food, and a fly that learned nothing does not"):
+- **SUPPORTED** if CHOOSES, NOON, CHANCE and STUCK hold;
+- **NOT SUPPORTED** if one misses;
+- **not weighed** if FILES or SAME-DRIVE misses.
+
+**What each miss would say:**
+- **CHOOSES:** the relearned memory does not steer the walk. Either it lets the wrong smell through too often (the day's fly approached good and bad at 0.509 and 0.152 late in the day, 10.1), or the geometry decides the walk whatever the smell is.
+- **NOON:** the memory before the swap does not steer it, though (a) says one sniff then says go on the food's odour 0.86 of the time and on the other's 0.12.
+- **CHANCE:** a fly that never learned still favours one source. That would be the world, not the fly: with one smell admitted, (b) found the east source reached on 48% of walks and the west on 36%.
+- **STUCK:** a fly that cannot recover still reaches a source. After the swap its drive is below 0 on both odours ((a): 0.041 and 0.066), so it should let almost nothing through.
+- **SWITCH:** the paired walks do not swap sides, though the shares at the two times do. Both walks reach a source on few days, and on those few the fly may be close enough to one source for the geometry to carry it there either way.
+- **FEWER:** the memory costs the fly no arrivals, which would mean it blocks almost nothing.
+
+**The Brier score:** over the ten rows and FOLLOWS (11 terms). If FILES or SAME-DRIVE misses, over those two alone.
+
+### 27.4 Forecasts (written now, before any stage-15 code)
+
+| row | forecast |
+|---|---|
+| FILES | 96% |
+| SAME-DRIVE | 92% |
+| CHOOSES | 92% |
+| NOON | 88% |
+| CHANCE | 90% |
+| STUCK | 93% |
+| SWITCH | 40% |
+| PPL1 | 85% |
+| OPEN | 88% |
+| FEWER | 95% |
+| FOLLOWS (claim) | 68% |
+
+**These forecasts stand on 27.1's try-out study, so they are high by construction.** What the registered run can still do is miss on the day's own 100 lives, where the study used 5 and 20.
+
+**The reasons** (inferences):
+- **FILES:** the forage act is not changed, and stage 3's days are committed. The risk is a slip in the new record's shape.
+- **SAME-DRIVE:** the read-out is a new sum over the same connections, and FROZEN's never change, so the two must agree to the last bit or the sum is wrong. The risk is the bias and the base: the fly's drive counts only output neurons with a non-zero weight and a positive base.
+- **CHOOSES:** the study measured 0.867 and 0.909 on 100 try-out walks each, about 45 of which ended at a source: a standard error of about 0.05, so the bound of 0.70 is three to four errors away. Against it: the day's 100 lives are other lives, draws are not at issue (only draw 9 is weighed), and the east source is the easier one, which at END is the food's on only the lives whose bad flower is 1.
+- **NOON:** 0.750 and 0.811 in the study, on fewer arrivals (30% and 24%). One sniff is sharper before the swap than after ((a): 0.86/0.12 against 0.63/0.14), but the fly reaches a source less often, so the share rests on fewer walks.
+- **CHANCE:** 0.479 and 0.521 in the study, on about 240 arrivals at the registered size: a standard error of about 0.032, so ±0.10 is three errors. The risk is the world's own lopsidedness, which FROZEN inherits.
+- **STUCK:** 0 of 100 in the study, twice (RECOVOFF and PLASTIC). At END its drive is below 0 on both odours, so only a run of lucky background firings lets a whiff through, and (c) says a few whiffs are worth 2 to 4% of arrivals. The bound allows 10 of 500.
+- **SWITCH:** 40% and 47% of 15 such walks in the study, against the bound of half. If each walk's side were the memory's alone, both walks following the food would be about 0.87 × 0.81 ≈ 0.70 of pairs; the measured 0.4 says the pairs that both arrive are the ones the geometry carries. So this is near a coin, and I expect it to miss.
+- **PPL1 and OPEN:** 0.446 to 0.565 in the study, with the same ±0.032 at the registered size. PPL1's risk is that silencing the punishment teachers leaves the PAM teachers a small preference; OPEN's is the world's lopsidedness, which is what this row measures.
+- **FEWER:** 45% against 85% in the study. Half the learned fly's sniffs are blocked, and (c) says that costs about a third of the arrivals.
+- **FOLLOWS:** CHOOSES × NOON × CHANCE × STUCK (computed: 0.678).
+
+### 27.5 The build (after this commit), the run, the cost
+
+- **New:**
+  - `brain/flyDayLearnedPlume.mjs` (pure): 27.2's constants; the two-source wrapper plume; the sniff rule; the drive read-out; the walk (11a's `runTrial` on the wrapper, the arrival in `onSample`); the arms and the two times; 27.3's rows, the claim and the Brier score;
+  - `tools/flyDayLearnedPlumeRun.mjs --registered | --tryout [--workers n] [--out file]`: node's run. It prints no row;
+  - `tools/flyDayStage15aAgg.mjs <record>`: the one reader, committed before the run;
+  - `tools/ship/flyDayLearnedPlume-selfcheck.mjs`: the pure gate, on made-up plumes, made-up circuits and made-up records, with the reader end to end and this section's words. It checks the read-out against the fly's own `act` on every visit of a FROZEN fly, and that a walk with every sniff blocked reaches no source;
+  - `tools/flyDayLearnedPlumeSweep.mjs`: the mutation sweep.
+- **Changed: nothing.** No 11a module, no forage module, no day module and no page file is touched. 15b changes the day and the page.
+- **Then:** the try-out (said in 27.7, before the registered run), the registered run (committed unread), and the one read (27.8).
+- **Estimated cost:** 5,000 walks at about 60 ms and 500 forage days: about 5 minutes on one core, about 90 seconds on four workers. The reported 12 draws add 2,400 walks, about 40 seconds on four. The record about 1 to 2 MB, most of it the two days kept in full. Nothing is fetched.
+- **The note's gates** gain this one, making 21.
+
+### 27.6 NOT CHECKED (planned)
+
+- **The two plumes are one recording,** the west one 60 s later: they are not independent, they carry the same wind, and a real pair of sources would not be.
+- **A mixture.** The fly sniffs the stronger plume only, so it never has to tell two smells apart in one breath. Real flies do, and separate them by an onset difference of a few milliseconds (Sehdev et al. 2019, read in a summary only).
+- **No wiring from the mushroom body to the walk.** The memory gates the smell by a rule I chose, not through neurons. Aso et al. 2023's UpWiNs take inhibition from appetitive and excitation from aversive output neurons, which is the shape this rule stands in for; that paper was not read, and whether the male-CNS tables name those cells was not checked. Nor was Matheson et al. 2022's fan-shaped body.
+- **The walker is still a behavioural model** (19.6), and the wind's direction is handed to it.
+- **The sources are 2.516 cm either side,** not the forage act's 2.5, and they stand where the flowers do only in that spacing.
+- **Only RECOV draw 9 is weighed.** Draws 1 and 6 do not relearn (10.8, and 27.1's (a)), and the other ten are reported on 20 days only.
+- **The forage act's odours are random Kenyon-cell sets,** not odours through the projection neurons; the odours round found the real projection-neuron wiring codes random glomerular odours no better than a degree-keeping shuffle.
+- **Nothing in the day and nothing on the page:** that is 15b.
+- **The fly's own reason to walk** — its hunger, what it does on arrival, and whether it would walk at all after a day of being punished.
