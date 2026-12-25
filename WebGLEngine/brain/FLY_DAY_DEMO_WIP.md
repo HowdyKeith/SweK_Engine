@@ -7989,3 +7989,153 @@ The model walks on after it finds the source, so the last line is where the walk
 - **The cells:** nothing here ties 17a's 49 wind cells to this sense. 17a read the wiring and 17b tried the idea, and neither tests the other.
 
 **Stage 17 is closed:** the papers in 30.7, the wiring in 30.9, the walk here.
+
+## 31. STAGE 19 REGISTRATION: sugar, bitter and the proboscis on the male's wiring (2026-12-25, written after 17b's read (30.12) and before any code for it; not one taste cell of the male has been looked up; Keith: "Register stage 19")
+
+**Stage 19 is the backlog's** (`brain/BACKLOG_2026-12-24_FLY_DAY.md`, "past stage 15", written 2026-12-24 as an idea with no forecast), "taste and feeding": "Shiu et al. (Nature 2024, from memory) ran the LIF model this tree runs (`brain/lifShiuWgsl.mjs`) on the FlyWire brain and found sugar-sensing neurons drive the proboscis motor neuron MN9 and bitter ones hold it back. The same test on the male CNS would test the model on a second animal's wiring."
+
+**The row left something out: the female's half is done.** Rounds H142 to H168 (`brain/HEAD_TO_HEAD.md`, 2026-12-17 and 18) ran the published test in this tree, on FlyWire's brain, which is a female's. Nobody here has run it on the male.
+
+**The question:** with the same model, the same constants and the same drive, do the male's sugar cells drive his MN9, and do his bitter cells hold it back? One number has to be settled first. The two connectomes do not count synapses alike, so the stage needs a value for one of his synapses, and 31.2 sets it by a rule that never looks at taste.
+
+- **19a, the cells:** does the release name them, what is the scale, and does the wiring point the right way?
+- **19b, the run:** the model on his brain, beside hers.
+- **Not registered here:** the meal in the day and on the page. It waits for 19b's read, and needs its own section.
+
+### 31.1 What was read or seen before this registration (said first)
+
+- **The published test on the female, from the earlier rounds.**
+  - On the model's present rule (Brian2's, H166), Shiu's 20 sugar cells at 150 Hz drive the two MN9 cells at 57.7 Hz (left) and 77.2 Hz (right).
+  - On the older rule only (H146): bitter alone gave 0.0 Hz, sugar with bitter 0.10 times sugar alone, and water 6.9 Hz, which missed its bar of 20.
+  - Silencing the CB0553 pair cut MN9 by 74.5%, with the sugar at 100 Hz (H154, re-graded in H166).
+  - The twelve LB3b cells on her right side tip her whole brain into runaway firing (H162, H163), and they do it in Shiu's own Brian2 code too (H164).
+- **Her arms again, run for this registration** in scratch and not committed: Shiu's v783 files (by hash), this tree's own reader and stepper. The runner gave H166's ten trials to the spike, so it is the same model. LB3c is the type her table calls plain "sugar"; LB1a to LB1d are the four it calls "bitter".
+
+  | arm, each driven cell at 150 Hz | cells | seeds | left MN9 | right MN9 | MN9's rate | spikes a trial |
+  |---|---|---|---|---|---|---|
+  | Shiu's 20 sugar cells | 20 | 10 | 57.7 | 77.2 | 67.5 Hz | 12,848 |
+  | **sugar: LB3c, both sides** | 32 | 5 | 50.6 | 71.8 | 61.2 Hz | 15,493 |
+  | LB3c, left only | 20 | 5 | 48.0 | 77.6 | 62.8 Hz | 11,959 |
+  | LB3c, right only | 12 | 5 | 9.4 | 6.4 | 7.9 Hz | 3,050 |
+  | **bitter: LB1a to LB1d, both sides** | 42 | 5 | 0.0 | 0.0 | 0.0 Hz | 9,250 |
+  | **sugar with bitter** | 74 | 5 | 0.0 | 3.0 | 1.5 Hz | 17,499 |
+  | **sugar, the CB0553 pair silenced** | 32 | 5 | 0.2 | 2.4 | 1.3 Hz | 11,870 |
+  | water: LB3a, both sides | 30 | 5 | 0.0 | 0.2 | 0.1 Hz | 6,575 |
+  | Shiu's 20 bitter cells | 20 | 5 | 0.0 | 0.0 | 0.0 Hz | 4,316 |
+  | Shiu's sugar and bitter lists together | 40 | 5 | 14.2 | 3.6 | 8.9 Hz | 12,904 |
+
+- **How far off the synapse weight can be** (LB3c on both sides; 3 seeds each, ×1 has 5):
+
+  | weight | ×0.5 | ×0.6 | ×0.65 | ×0.7 | ×0.75 | ×1 | ×1.25 | ×1.5 | ×1.6 | ×1.7 | ×1.8 | ×1.9 | ×2 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | MN9, Hz | 0.0 | 1.3 | 5.3 | 15.7 | 32.5 | 61.2 | 76.2 | 77.5 | 81.2 | 80.7 | 77.8 | 47.0 | 21.3 |
+  | spikes a trial | 6,129 | 6,709 | 7,057 | 7,686 | 8,986 | 15,493 | 19,312 | 22,327 | 22,952 | 24,679 | 72,505 | 493,492 | 858,732 |
+
+  - Below about ×0.7 MN9 goes quiet, and from about ×1.9 her whole brain runs away. **So a wrong scale alone could decide this stage, either way.**
+- **Her wiring.** LB3c makes no synapse on MN9 or on the CB0553 pair. By 31.2's signed two-step sum, sugar's wiring comes to +24.1 synapses' worth onto the pair, bitter's to −9.1 and water's to +1.6. CB0553 gives MN9 7.8% of its input synapses, the most of any exciting central type.
+- **Shiu's lists and her types do not match everywhere.** Of the 20 sugar cells, 9 are LB3c, 5 LB3d, 4 LB4b and 2 LB3b, all on the left. Seven of the 18 water cells are LB3c as well.
+- **Of the male, no cell.** What has been seen is the annotation table's column names, how many bodies each `superclass` has (211,577 bodies: 44,877 with none, and 20,429 of the nerve cord alone), and one total: PROVENANCE's 124,039,080 synapses are 744.1 a classed body, against her 393.1 a neuron, 1.89 times (computed).
+- **Three of his circuits already in this tree were set beside hers**, to judge the scale:
+  - the mushroom body's twelve largest pathways: 2.31 times her synapses together, 0.85 to 3.71 times one by one;
+  - all input to the two Giant Fibers: 3.88 times;
+  - the LC10a tracking circuit's main steps: 1.25 (AOTU025 onto DNa02) to 6.05 (LC10a onto LC10a).
+- **A warning from the ear** (section 23): 22 of his 50 JO-A cells have no output synapse in this release. Some of his taste cells may be blank in the same way.
+- **Not opened:** his taste cells, his MN9 and his relay, by any name, class, subclass or receptor value. The only cells of his whose names have been read are the ones in the earlier stages' circuits. A search of this branch, main and the other fly branch found no earlier look.
+- **From memory, not read for this:** Shiu et al. 2024, and Tastekin et al. 2026, whose taste types and sub-classes her table carries. No paper was opened.
+- **No code for this exists.**
+
+### 31.2 Fixed choices (before any of it is read)
+
+- **The name rule.** A name is normalised: upper-cased, with spaces, hyphens and underscores dropped. A body **is T** when its `type` or its `flywireType` is exactly T and the other column does not name a different type of this list: LB1A to LB1E, LB2A to LB2C, LB3A to LB3D, LB4A, LB4B, MN9 or CB0701 (two names for one cell), CB0553. A body whose two columns name two different types of the list is a CLASH: left out, counted and printed.
+- **The groups.**
+  - **SUGAR** = LB3c. **BITTER** = LB1a, LB1b, LB1c and LB1d.
+  - **MN9** = the bodies of superclass `cb_motor` that are MN9 or CB0701.
+  - **RELAY** = CB0553. If neither column names it, RELAY is the `cb_intrinsic` type with the most exciting synapses onto the two MN9 cells. That rule picks CB0553 in the female. The note will say which way it was found.
+  - Reported, never a row: LB3a (water), LB3b, LB3d and LB4b.
+  - A taste cell's side is its `rootSide`, any other cell's its `somaSide` (12a's rule).
+- **Why types, and not Shiu's list.** The list is 20 ids on one side of one animal, so a second animal needs a rule. LB3c drives her MN9 about as well as the list does (61.2 against 67.5 Hz), and it leaves out LB3b, which tips her into runaway.
+- **His brain.** Every body with a superclass, except those whose superclass starts with `vnc_` (cells of the nerve cord alone): 146,271 bodies by 31.1's counts, against her 138,639. The edges are the significant-only weights between them. An edge is negative when its source's `consensus_nt` is GABA or glutamate, and positive otherwise (22.2's rule, and Shiu's).
+- **The scale, k.** One number, worked out by the extract, fixed before any run and never tuned.
+  - Take each type name (her table's `cell_type`, or `hemibrain_type` where that is empty) that she has in central-brain cells only, on both sides, with a mean of at least 100 input synapses a cell. That is 6,418 names, after leaving out 130 that are several names joined by commas.
+  - Keep those he has on both sides too, a body counting as T when either of his two name columns is T as written. For each, r is his mean input synapses a cell over hers, each in that animal's own graph.
+  - **k is the median of r.** CB0553 is left out. The taste cells and MN9 are not central types, so they are out already.
+  - One of his synapses then weighs 0.275 / k mV. The drive's kick stays 0.275 × 250 = 68.75 mV, so his driven cells fire as hers do.
+  - With fewer than 500 such types there is no scale, and SCALE is NOT WEIGHED.
+  - How good the rule is: her right side over her left, by the same rule, gives 1.10 where 1 would be exact (quartiles 0.96 to 1.27).
+- **The two-step sum**, 24.2's D2 with its signs kept: the sum over every cell x of w(g → x) × w(x → G) / in(x), each w signed by its source, with in(x) all of x's input synapses in that animal's graph.
+- **The model.** `brain/lifShiuWgsl.mjs`'s `stepCpuActive` on its default rule (Brian2's, H168) and its constants, only `w_syn` scaled as above. A trial is 1 s from rest, 10,000 steps of 0.1 ms. Each driven cell gets 150 Hz, as in H142 and H146. **MN9's rate** is the mean of the two MN9 cells over an arm's seeds.
+- **The arms.**
+  - The four main arms, his and hers, seeds 0 to 9: sugar; bitter; sugar with bitter; sugar with RELAY silenced. Every SUGAR or BITTER body in the graph is driven, on both sides, blank or not. RELAY silenced means every RELAY body.
+  - His sugar arm unscaled (k = 1), seeds 0 to 4.
+  - Reported, never a row, seeds 0 to 4: his sugar cells on the left only, and on the right only; water; LB3b; sugar at 50, 100 and 200 Hz; sugar at ×0.5, ×0.75, ×1.25, ×1.5 and ×2 of the scaled weight; sugar, and sugar with bitter, on his whole nervous system (every body with a superclass, 166,700).
+  - **The check, not a row:** her arm with Shiu's 20 cells must give H166's ten trials to the spike, or nothing of 19b is read.
+- **The bars are the earlier rounds'** where there is one: 20 Hz (H142), 2 Hz and 0.8 times (H146), and runaway at 5 times the sugar arm's spikes a trial (H162; here the female's sugar arm, about 77,000). SAME-PAIR's half and LIKE-HERS's "half to twice" are new.
+- **Reported by 19a, never a row:** for each taste type, in both animals, its cells on each side, how many have no output, its output a cell, its transmitters, the release's own class, subclass and receptor labels, and its two-step sums onto RELAY and MN9; k's quartiles and number of types; k over all classes, and over the types that SUGAR or BITTER cells synapse on; his right side over his left; RELAY's share of MN9's input; the clashes.
+- **What may still change, and when.** If NAMED misses, or there is no scale, 19b waits for an amendment that settles only that, written after 19a's read and before any run. The bars, the arms and the forecasts do not move either way.
+- **The files the build will write:** `tools/maleCnsTasteExtract.py`, `brain/flyTaste.mjs` (this registration as code), `tools/flyTasteFetch.mjs`, `tools/flyTasteRun.mjs`, `tools/flyDayStage19aAgg.mjs` and `tools/flyDayStage19bAgg.mjs` (the two readers), `tools/ship/flyTaste-selfcheck.mjs` (the gate) and `tools/flyTasteSweep.mjs` (its sabotage sweep). The data: `vendor/male-cns/taste-circuit.json`, `brain/flyDay-stage19.fetch.json` and `brain/flyDay-stage19.run.json`.
+- **FlyWire's data stays out of the repo** (`brain/FLYSIM_REVIEW.md`): the files here hold only his cells, type names and computed numbers of hers. Cite Shiu et al. 2024, Schlegel et al. 2024, Dorkenwald et al. 2024, Matsliah et al. 2024, Berg et al. 2026 and Tastekin et al. 2026.
+
+### 31.3 Rows
+
+Each row is weighed once, in the read that can weigh it. **A row that needs a group the release does not name is NOT WEIGHED**, and nothing is read at all if FETCH misses.
+
+| row | the question | it comes when | half |
+|---|---|---|---|
+| **FETCH** | is the file the one the fetch wrote, from the release's own tables? | every integrity check holds: his three tables are PROVENANCE's with 25,568,639 weight rows, her three files are at their pins, the extract ran twice and gave the same file but for `fetchedAt`, and the file read is the record's | 19a |
+| **NAMED** | does the release name the sugar, bitter and MN9 cells? | at least 3 SUGAR and 3 BITTER cells on each side, and exactly one MN9 on each side | 19a |
+| **SCALE** | is one of his synapses worth about half of one of hers? | k is between 1.5 and 3.0 | 19a |
+| **PATH-SUGAR** | does the sugar cells' wiring push the relay? | SUGAR's two-step sum onto RELAY is above 0 | 19a |
+| **PATH-BITTER** | does the bitter cells' wiring hold it back? | BITTER's two-step sum onto RELAY is below 0 | 19a |
+| **CALM** | does his brain stay out of runaway at this scale? | each of his four main arms fires at most 5 times the spikes a trial of her sugar arm | 19b |
+| **DRIVES** | do his sugar cells drive the proboscis motor neuron? | MN9's rate in the sugar arm is at least 20 Hz, and that arm is calm | 19b |
+| **LIKE-HERS** | as hard as hers do? | that rate is between half and twice hers in the same arm, and that arm is calm | 19b |
+| **SILENT** | do his bitter cells alone leave it silent? | MN9's rate in the bitter arm is under 2 Hz | 19b |
+| **HOLDS** | do his bitter cells hold sugar back? | sugar with bitter gives at most 0.8 times the sugar arm's rate. NOT WEIGHED if DRIVES misses | 19b |
+| **SAME-PAIR** | does the drive go through the same pair? | with RELAY silenced the rate is at most half the sugar arm's. NOT WEIGHED if DRIVES misses | 19b |
+| **RAW** | did he need a scale at all? | unscaled, his sugar arm fires more than 5 times the spikes a trial of her sugar arm | 19b |
+
+**What the read can say.**
+
+- **DRIVES, SILENT and HOLDS all come:** the published result holds on a second animal's wiring, with one number set by a rule that never looked at taste.
+- **DRIVES misses while CALM comes:** at this scale the model does not carry sugar to his MN9. The reported scales show how far off it was. They do not rescue the row.
+- **CALM misses:** at this scale the model tips over on his brain, and the arms that ran away say nothing about taste.
+- **None of it is a test of a fly.** It asks whether two animals' wiring gives one model the same answer.
+
+### 31.4 Forecasts (written now, before any code for this and before any of his taste cells is looked at)
+
+| row | forecast | why that number |
+|---|---|---|
+| FETCH | **0.93** | 16's and 17's fetches of the same tables held every check. This one adds her files, which are here and match their pins |
+| NAMED | **0.78** | the two tables are made to be matched (his has a `flywireType` column), so the taste types should be in it. MN9 is the weaker half: her own table calls it CB0701, not MN9. A name can also be missing outright: 17a's rule found no JO-E cell |
+| SCALE | **0.80** | 1.89 by totals and 2.31 in the mushroom body. Below 1.5 is the likelier miss: some steps between central cells run low (MBON onto MBON 1.31, AOTU025 onto DNa02 1.25) |
+| PATH-SUGAR | **0.88** | +24.1 in the female, far from 0 |
+| PATH-BITTER | **0.80** | −9.1 in the female. Nearer to 0, and one wrong transmitter on a strong middle cell could turn it |
+| CALM | **0.72** | she stays calm up to ×1.8, but one number cannot fit every circuit: his counts run from 0.85 to 6 times hers, so some loops stay stronger than hers after scaling |
+| DRIVES | **0.50** | it needs the calm, and the weight right to within about ×0.7 to ×1.8 on this one path. Blank taste cells would halve the drive, and her twelve right-side cells alone gave only 7.9 Hz |
+| LIKE-HERS | **0.38** | DRIVES with a higher floor, about 30 Hz. The ceiling hardly matters: her rate flattens near 80 Hz as the weight rises, well under twice 61 |
+| SILENT | **0.88** | not one spike in any of her bitter arms. A runaway in his is the main way to miss |
+| HOLDS | **0.90** | 0.02 times in the female by these types, 0.13 by Shiu's lists |
+| SAME-PAIR | **0.75** | the cut was 98% by these types and 74.5% by Shiu's cells at 100 Hz. His sugar may lean on another cell |
+| RAW | **0.60** | her brain tips over between ×1.8 and ×1.9, and his k is likely to be near that |
+
+**Two Brier scores, kept apart:** 19a's five rows at its read, 19b's seven at its own. A row that is NOT WEIGHED enters neither.
+
+### 31.5 The build (after this commit), the fetch, the runs, the reads, the cost
+
+1. This section is committed **before any of stage 19's code**. The module carries this commit's id as `registeredAt`.
+2. **The build**, both halves at once: the extract, the module, the fetch tool, the runner, the two readers, the gate and the sweep. The gate runs on made-up brains only, and every mutant must be red before the release is touched.
+3. **19a's fetch:** the tables checked by sha256, the extract run twice, the file and its record committed **unread**. His brain's graph is too big for the repo: it is cached outside it, and its sha256 goes in the record.
+4. **19a's one read.** If NAMED comes and there is a scale, 19b follows with no further choice to make.
+5. **19b's run**, committed **unread**, with nothing else running and the load written down before and after. Then its one read.
+6. **The cost:** the release's tables and her files are on this machine already, about 560 MB and 136 MB. 19b is 115 trials of his and 50 of hers; at her 6.15 core-seconds a trial that is about 4 minutes on four cores (computed), and longer if an arm runs away.
+
+### 31.6 NOT CHECKED (planned)
+
+- **The scale is a rule, not a measurement.** One number stands for his whole brain. k over the types next to the taste cells is reported, and sets nothing.
+- **Who calls a cell "sugar" or "bitter":** the annotators, by type. How they decided is not checked here, and Shiu's own lists disagree with the types in places (31.1).
+- **Male or merely different:** one male and one female, imaged and segmented by different methods. A difference could be the sex, the animal or the method, and this stage cannot tell which.
+- **Electrical synapses, neuromodulators and hunger:** none is in the model.
+- **The transmitters** are the release's predictions, and a wrong sign on one strong cell could turn a row.
+- **Cord synapses:** neurons that cross the neck keep the synapses they make on each other in the cord, which her brain does not have. The whole-nervous-system arms are the only look at that.
+- **Water** is reported, not weighed: the model misses it in the female.
+- **Nothing on the page changes.**
