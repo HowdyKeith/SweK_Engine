@@ -1,0 +1,71 @@
+
+=== 2026-12-25T04:37:34.074Z node tools/ship/headToHead194Cmd.mjs read
+[h194] 3 s: 6 bodies: device 1.146 ms, CPU 3.589 ms
+[h194] 3 s: 12 bodies: device 1.158 ms, CPU 4.164 ms
+[h194] 3 s: 24 bodies: device 1.599 ms, CPU 8.144 ms
+[h194] 3 s: 48 bodies: device 1.843 ms, CPU 16.243 ms
+[h194] 4 s: 96 bodies: device 2.918 ms, CPU 31.927 ms
+[h194] 4 s: 192 bodies: device 4.773 ms, CPU 69.062 ms
+[h194] 5 s: 384 bodies: device 8.540 ms, CPU 129.887 ms
+[h194] 6 s: the flat energy is within 2.6e-13; H178's own path unchanged
+[h194] 35 s: CHAIN timed: NeDO 3.94 / 7.77 / 16.43 ms, L-BFGS gets no count / no count / no count iterations
+[h194] 38 s: CHAIN step 60 of 240: the reference finished 0 of 10 graded steps
+[h194] 41 s: CHAIN step 120 of 240: the reference finished 0 of 20 graded steps
+[h194] 44 s: CHAIN step 180 of 240: the reference finished 0 of 30 graded steps
+[h194] 46 s: CHAIN step 240 of 240: the reference finished 0 of 40 graded steps
+[h194] 46 s: CHAIN graded: the reference finished 0 of 40, 0 by its fallback
+[h194] 77 s: HEAP timed: NeDO 4.16 / 8.38 / 16.51 ms, L-BFGS gets no count / no count / no count iterations
+[h194] 79 s: HEAP step 60 of 240: the reference finished 6 of 10 graded steps
+[h194] 81 s: HEAP step 120 of 240: the reference finished 6 of 20 graded steps
+[h194] 83 s: HEAP step 180 of 240: the reference finished 6 of 30 graded steps
+[h194] 86 s: HEAP step 240 of 240: the reference finished 6 of 40 graded steps
+[h194] 86 s: HEAP graded: the reference finished 6 of 40, 0 by its fallback
+[h194] 169 s: CHAIN48 timed: NeDO 8.54 / 17.91 / 35.92 ms, L-BFGS gets 112 / no count / no count iterations
+[h194] 195 s: CHAIN48 step 60 of 240: the reference finished 0 of 10 graded steps
+[h194] 212 s: CHAIN48 step 120 of 240: the reference finished 0 of 20 graded steps
+[h194] 228 s: CHAIN48 step 180 of 240: the reference finished 0 of 30 graded steps
+[h194] 242 s: CHAIN48 step 240 of 240: the reference finished 0 of 40 graded steps
+[h194] 242 s: CHAIN48 graded: the reference finished 0 of 40, 0 by its fallback
+[h194] adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h194]   6 bodies: device 1.146 ms, CPU 3.589 ms, within 1.9e-6
+[h194]  12 bodies: device 1.158 ms, CPU 4.164 ms, within 3.2e-6
+[h194]  24 bodies: device 1.599 ms, CPU 8.144 ms, within 3.5e-6
+[h194]  48 bodies: device 1.843 ms, CPU 16.243 ms, within 3.9e-6
+[h194]  96 bodies: device 2.918 ms, CPU 31.927 ms, within 3.8e-6
+[h194] 192 bodies: device 4.773 ms, CPU 69.062 ms, within 3.9e-6
+[h194] 384 bodies: device 8.540 ms, CPU 129.887 ms, within 5.0e-6
+[h194] CHAIN (6 bodies): NeDO 3.94 / 7.77 / 16.43 ms a step; L-BFGS gets no count / no count / no count iterations
+[h194]   NEDO-5: median gap 4.254e-2
+[h194]   NEDO-10: median gap 2.480e-2
+[h194]   NEDO-20: median gap 8.432e-3
+[h194] HEAP (6 bodies): NeDO 4.16 / 8.38 / 16.51 ms a step; L-BFGS gets no count / no count / no count iterations
+[h194]   NEDO-5: median gap 2.880e-2
+[h194]   NEDO-10: median gap 2.960e-3
+[h194]   NEDO-20: median gap 2.806e-4
+[h194] CHAIN48 (48 bodies): NeDO 8.54 / 17.91 / 35.92 ms a step; L-BFGS gets 112 / no count / no count iterations
+[h194]   NEDO-5: median gap 3.339e-2
+[h194]   OVER-5: median gap 4.069e-6
+[h194]   NEDO-10: median gap 1.486e-2
+[h194]   NEDO-20: median gap 4.662e-3
+[h194] CHAIN: energy 6.4e-14, gradient 1.7e-13, difference 8.4e-14, pressed on 0 of 120
+[h194] TUMBLE: energy 3.4e-14, gradient 2.0e-13, difference 4.5e-14, pressed on 74 of 120
+[h194] STACK: energy 2.1e-14, gradient 1.9e-13, difference 2.3e-14, pressed on 106 of 120
+[h194] HEAP: energy 2.3e-14, gradient 9.5e-14, difference 3.7e-14, pressed on 89 of 120
+[h194] KNOCK: energy 6.0e-14, gradient 1.6e-13, difference 5.7e-14, pressed on 65 of 120
+[h194] PILE: energy 7.9e-14, gradient 2.6e-13, difference 1.0e-13, pressed on 33 of 120
+[h194] HEAP unlagged: energy 6.0e-14, gradient 1.3e-13, difference 4.5e-14, pressed on 84 of 120
+[h194] HEAP cubic: energy 5.4e-14, gradient 2.2e-13, difference 8.5e-14, pressed on 88 of 120
+[h194] check 1: adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h194] CHECK FAILED 2: the reference finished 99.5% of each cell's graded steps (CHAIN 0.00%, HEAP 15.00%, CHAIN48 0.00%)
+[h194] check 3: the agreement was read at 3 poses of every cell (CHAIN 3, HEAP 3, CHAIN48 3)
+[h194] check 4: every arm finite over 240 steps with no gap below -0.000001, the same bodies in every arm, and the sweep finite at all 7 sizes
+[h194] check 5: every equal-time arm cost at least its NeDO arm, or no count up to the curve's last did
+[h194] check 6: the curve was timed in this run from 1 iteration up and at least doubles from its first count to its last
+[h194] check 7: the flat energy was read in all 8 worlds, and every world that presses reached contact (TUMBLE 74 of 120, STACK 106 of 120, HEAP 89 of 120, KNOCK 65 of 120, PILE 33 of 120, HEAP unlagged 84 of 120, HEAP cubic 88 of 120)
+[h194] YES DEVICE AGREES -- the worst difference is 6.97e-6, the bar 0.00001
+[h194] YES THE CARD WINS BY 48 -- the device pass costs less from 6 bodies up
+[h194] NO  NEDO AHEAD AT EQUAL TIME ON CHAIN -- 5: 4.25e-2 against no count, 10: 2.48e-2 against no count, 20: 8.43e-3 against no count
+[h194] NO  NEDO AHEAD AT EQUAL TIME ON HEAP -- 5: 2.88e-2 against no count, 10: 2.96e-3 against no count, 20: 2.81e-4 against no count
+[h194] NO  NEDO AHEAD AT EQUAL TIME ON CHAIN48 -- 5: 3.34e-2 against 4.07e-6 at 112, 10: 1.49e-2 against no count, 20: 4.66e-3 against no count
+[h194] YES THE FLAT ENERGY IS THE SAME ENERGY -- the worst difference is 2.55e-13, the bar 1e-11; H178's own path unchanged
+[h194] VERDICT: NOT WEIGHED (check 2: the reference finished 99.5% of each cell's graded steps (CHAIN 0.00%, HEAP 15.00%, CHAIN48 0.00%))
