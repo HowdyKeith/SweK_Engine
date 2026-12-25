@@ -1,10 +1,12 @@
-# Four papers for stage 17 (wind from the antenna) -- HASHED UNREAD, 2026-12-25
+# Four papers for stage 17 (wind from the antenna) -- hashed unread, then read once, 2026-12-25
 
 Keith uploaded these four PDFs with the words "register stage 17" (fly day, note section 30). They were copied into a scratch
-directory of their own, hashed, and their page counts read from the PDF index. **Not one page, title line, abstract, figure or
-caption of any of them has been read**, and nothing in this tree reads them. The registration that says what may be taken from
-them -- four items, each to be recorded with its file and page -- is section 30.2 of `brain/FLY_DAY_DEMO_WIP.md`, committed
-before any of them is opened.
+directory of their own, hashed, and their page counts read from the PDF index. **At that point not one page, title line,
+abstract, figure or caption of any of them had been read**, and the hashes below were written before any was opened. The
+registration that says what may be taken from them -- four items, each to be recorded with its file and page -- is section 30.2
+of `brain/FLY_DAY_DEMO_WIP.md`, committed at dcfc7fdcb before the reading. **They were then read once**, within that bound,
+and what was found is recorded in section 30.7 (the text was pulled out with `pdftotext -layout` into a directory of its own;
+the PDFs were not changed, and their hashes still match).
 
 | file as uploaded | bytes | pages | sha256 |
 |---|---|---|---|
@@ -16,15 +18,24 @@ before any of them is opened.
 The uploads carry a per-session prefix (`2f9eae28-`, `efee2211-`, `d51daa22-`, `e361e9e8-`); the hashes above are of the files
 as uploaded, prefix stripped from the name only.
 
-**What is known about them, and no more.** The file names carry the publishers' own article ids: two Nature Communications
-articles (10.1038/s41467-022-32247-7 and 10.1038/s41467-024-46225-8, the second a single page, so probably a short notice) and
-eLife 12:e85756 in two files, the article and its figure supplement. They are the files asked for in note section 27's context
--- Aso et al. 2023 eLife 12:e85756, and Matheson et al. 2022 with its 2024 addendum -- and the eLife pair was asked for about
-**learning**, not wind. **Whether any of the four is about wind is unchecked.**
+**What they are** (read 2026-12-25, after the registration at dcfc7fdcb; the reading is recorded in note section 30.7, and was
+bounded to four items fixed before any page was opened):
 
-**The PDFs are not in this repository.** They stay in scratch until their own licence lines are read (step 5 of 30.5); eLife
-publishes under CC-BY 4.0 and Nature Communications under CC-BY 4.0 for most research articles, by the publishers' stated
-policies, but neither licence line has been read from these files, so neither is asserted here. Keith holds the originals.
+1. `41467_2022_Article_32247.pdf` -- Matheson AMM, Lanz AJ, Medina AM, Licata AM, Currier TA, Syed MH, Nagel KI (2022), "A
+   neural circuit for wind-guided olfactory navigation", Nature Communications, doi 10.1038/s41467-022-32247-7.
+2. `41467_2024_Article_46225.pdf` -- "Addendum: A neural circuit for wind-guided olfactory navigation", Nat Commun (2024)
+   15:1903, doi 10.1038/s41467-024-46225-8. One page: the Gal4 line VT062617 may label hΔK rather than hΔC.
+3. `elife-85756-v3.pdf` -- Aso Y, Yamada D, Bushey D, Hibbard KL, Sammons M, Otsuna H, Shuai Y, Hige T (2023), "Neural circuit
+   mechanisms for transforming learned olfactory valences into wind-oriented movement", eLife 12:e85756.
+4. `elife-85756-figures-v3.pdf` -- the same article's figures and figure supplements.
+
+**Licences, read in the files themselves:** both Nature Communications files carry "a Creative Commons Attribution 4.0
+International License" (2022 article p21, addendum p1); the eLife article carries the "Creative Commons Attribution License,
+which permits unrestricted use and redistribution provided that the original author and source are credited" (p1); the figures
+file states no licence of its own.
+
+**The PDFs are still not in this repository.** The licences allow it with credit, but this tree holds no PDF at all and its
+history is already 1.1 GB, so they stay in scratch with the hashes above. Keith holds the originals.
 
 NOT ESTABLISHED here: that these are the published versions of record, that the hashes match the publishers' own files, or that
 any of them says anything in particular. Only the bytes above were seen.

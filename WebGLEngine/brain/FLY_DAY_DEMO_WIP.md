@@ -7778,3 +7778,49 @@ Each row is weighed once, in the read that can weigh it. **A row that needs a gr
 - **One plume, one release, one animal**: the deposit of 11a, the male CNS v1.0, no female and no second lab.
 - **The papers are four files**: what they say is not what every lab finds, and two of them were asked for about learning.
 - **Nothing on the page changes in 17a**; the day's acts are untouched until 17b.
+
+### 30.7 THE PAPERS, READ ONCE (2026-12-25, after the registration at dcfc7fdcb; Keith: "read papers and build 17a")
+
+**The order was changed, and nothing else was.** 30.5 put the papers at step 5, after 17a's build and read; Keith asked for them first. **30.2's rules and 30.4's forecasts are untouched**, and both were committed at dcfc7fdcb before any page was opened. The text was pulled out with `pdftotext -layout` into a directory of its own and read there; the PDFs themselves are untouched, and their hashes are 29 lines of `vendor/papers-stage17/PROVENANCE.md`.
+
+**What the four files are**, from their own first pages:
+
+1. `41467_2022_Article_32247.pdf` -- Matheson AMM, Lanz AJ, Medina AM, Licata AM, Currier TA, Syed MH, Nagel KI (2022), "**A neural circuit for wind-guided olfactory navigation**", *Nature Communications*, doi 10.1038/s41467-022-32247-7. 21 pages, CC-BY 4.0 (its own licence line, p21).
+2. `41467_2024_Article_46225.pdf` -- "**Addendum: A neural circuit for wind-guided olfactory navigation**", *Nat Commun* (2024) 15:1903, doi 10.1038/s41467-024-46225-8. 1 page, CC-BY 4.0 (p1).
+3. `elife-85756-v3.pdf` -- Aso Y, Yamada D, Bushey D, Hibbard KL, Sammons M, Otsuna H, Shuai Y, Hige T (2023), "**Neural circuit mechanisms for transforming learned olfactory valences into wind-oriented movement**", *eLife* 12:e85756. 32 pages, Creative Commons Attribution License (p1).
+4. `elife-85756-figures-v3.pdf` -- the same article's figures and figure supplements. 27 pages; its own text carries no licence line.
+
+**Said first: my memory of what these were was partly wrong, in the stage's favour.** 30.1 recorded, before reading, that "the eLife pair was asked for about **learning**, not wind". It is about both: its title ends "**into wind-oriented movement**", and its screen names a cluster it calls **UpWiNs** -- "a cluster of neurons postsynaptic to the mushroom body output neurons (MBONs) that can trigger robust upwind steering" (p1). The caution was right to write; it fell the lucky way.
+
+**Item 1 -- which JO subgroups a paper calls wind-sensitive. NONE OF THE FOUR NAMES ONE.**
+- Aso p18: "Airflow is detected by displacement of aristae and the Johnston organ sensory neurons (Kamikouchi et al., 2006; Yorozu et al., 2009), and left-right asymmetry is computed by the downstream neurons to represent wind direction in the central complex (Matheson et al., 2022; Okubo et al., 2020; Suver et al., 2019)."
+- Aso p13-14 ablate "the right side or both sides of aristae", calling the arista "the wind-sensing organ in Drosophila (Yorozu et al., 2009)", and report that bilateral ablation "impaired" the response while UpWiN activation "still initiated turning".
+- **Matheson's text never writes "JO" at all**; its wind pathway starts downstream of the antenna.
+**PAPER-JO is NOT WEIGHED** by 30.3's own rule, and **my memory of JO-C and JO-E is untested by these files.** 17a's NAMED row is unaffected: it asks what the release names, not what a paper names.
+
+**Item 2 -- what a walking fly does with wind during odour and after it stops. BOTH PAPERS REPORT IT.**
+- Aso p18: "Both flying and walking flies turn upwind and increase locomotion speed when they encounter an attractive odor (Álvarez-Salvado et al., 2018; Steck et al., 2012; van Breugel and Dickinson, 2014)."
+- Matheson measures exactly two things (p2): **upwind velocity** in the "0-5 s after stimulus ON", and **curvature** (angular over forward velocity) in the "0-2 s after stimulus OFF", which the paper calls "**OFF search**". p3: silencing the olfactory receptor neurons "abolished both upwind and search responses to odor", and the two come apart -- odour without wind gives "OFF search without upwind orientation".
+- Matheson p11 fixes the behavioural window for upwind: "probability of orienting upwind (**±10°**)".
+**PAPER-WALK CAME**, with one qualification said plainly: **neither paper uses the word "casting"**. What a walking fly does here after the odour stops is turn more sharply in place -- a local search -- which 30.3's row allows as "casting or across-wind turning after it stops". The crosswind casting of flying flies (van Breugel and Dickinson 2014) is cited by both, not measured in either.
+
+**Item 3 -- any number for how well wind direction is recovered. NO ACCURACY FIGURE IN ANY OF THEM.** What there is:
+- Matheson p8: "wind-sensitive PFNs (PFNa, PFNp, and PFNm, tuned to **45° left and right** respectively)"; p9: "45° ipsilateral".
+- Matheson p5 and p12: classifiers trained on the wind pathway's responses (PFNa, or "the difference between left and right LNa neurons") can "decode if wind was presented from the left, right, or center relative to the fly" significantly better than shuffled labels, while classifiers trained on mushroom-body and lateral-horn responses "performed no better than shuffled controls". **No percentage is given**, only the comparison against shuffled labels.
+- p11's ±10° upwind window, above.
+**So 30.3's ESTIMATE bar (a mean error of at most 30°) has no published counterpart in these files to be measured against.** It stays a test of this tree's own model, as 30.6 said before the reading.
+
+**Item 4 -- the cells between the antenna and the walking command.** The chain these papers draw, in their words:
+**aristae and Johnston's organ** (Aso p18) → "left-right asymmetry is computed by the downstream neurons" (Aso p18) → the lateral accessory lobe "via **LNa** neurons" (Matheson p3) → the columnar **PFNs**, which "provide wind direction input to the FB" (p2), tuned ±45° (p8) → **fan-shaped body local neurons** that combine wind with odour, the odour arriving through **FB5AB**, "the only FB input that receives at least one direct synaptic input from each of the MBON lines with wind navigation phenotypes" (p5) → **PFL3**, whose "heading representation … is shifted by −90° for right PFL3s and +90° for left PFL3s. This allows PFL3 neurons to determine whether a left or right turn will bring the fly in line with the heading specified by the hΔC bump" (p9). Aso adds **UpWiNs**, downstream of the mushroom body, for the learned side (p1).
+
+**The addendum cuts against the 2022 paper's own headline cell, and stage 17 must carry it.** Its single page says the Gal4 line **VT062617**, which the 2022 article took to label **hΔC**, "additionally or perhaps predominantly labels a different fan-shaped body interneuron type known as **hΔK**", so "the sensory responses (Figure 5E-I) and behavioral effects (Figure 6) that we described in the original Article may arise from hΔK rather than hΔC interneurons"; and hΔK, unlike hΔC, does "not receive direct projections from these two neuron types" (FB5AB and PFNa), "although they do receive indirect inputs from them". The connectome half of the 2022 paper (hΔC receiving PFNa and FB5AB) stands; the **recordings and the behaviour** may belong to another cell.
+
+**What this changes in stage 17: nothing in the rules, two things in the reading.**
+- **A tension, named before 17a is built:** 30.2 fixed the steering target as **DNa02**, the turning descending neuron this tree already drives in the chase (stage 4a). These papers put **PFL3** at the walking command instead, closer to the fan-shaped body. 30.2 already lists PFL3 as a **reported** group, so 17a's read will report the wind cells' reach onto PFL3, and PFL3's own reach onto DNa02, beside the WIND-2 row. **The row stands exactly as registered**, and if it misses because DNa02 is the wrong target, that is what it will say.
+- **A coincidence, said as one:** 30.2 put this tree's two antennae at **±45°** from the heading, chosen and committed before any page was read; Matheson p8 reports the wind-sensitive PFNs tuned to 45° left and right. **They are not the same quantity** -- an antenna's axis is not a neuron's preferred wind direction -- and nothing was changed to match.
+
+**THE PAPER BRIER: 0.0225 over one row** (computed; PAPER-WALK 0.85 → 1, PAPER-JO not weighed). It is kept apart from the release and model rows, as 30.4 fixed.
+
+**The PDFs stay out of the tree.** All four carry Creative Commons Attribution licences, read in the files themselves, so they could be committed with credit; this repository holds no PDF at all and its history is already 1.1 GB, so they stay in scratch with their hashes recorded. Keith holds the originals.
+
+**NOT CHECKED in this reading:** everything outside 30.2's four items -- the papers' figures, statistics, methods and model equations; Aso's learning results (section 27's business, not this stage's); the UpWiNs' own cell types in any connectome; and Hamid et al. 2024, the paper the addendum rests on, which is not in hand.
