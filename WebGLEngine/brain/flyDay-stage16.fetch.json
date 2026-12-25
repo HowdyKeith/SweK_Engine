@@ -1,0 +1,45 @@
+{
+ "round": "fly-day-stage16",
+ "section": 29,
+ "what": "the fetch of vendor/male-cns/gf-outputs.json (29.2)",
+ "when": "2026-12-25T15:30:10.488Z",
+ "tables": {
+  "annotations": {
+   "file": "body-annotations-male-cns-v1.0-minconf-0.5.feather",
+   "bytes": 14483314,
+   "sha256": "2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2"
+  },
+  "weights": {
+   "file": "connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather",
+   "bytes": 502169298,
+   "sha256": "5c536423a62a688e59e7b441f9c04d6272c9a1f017e35814cf561f8c275d9e9e"
+  },
+  "neurotransmitters": {
+   "file": "body-neurotransmitters-male-cns-v1.0.feather",
+   "bytes": 43282834,
+   "sha256": "95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621"
+  }
+ },
+ "url": "https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/",
+ "extracts": [
+  {
+   "sha256": "07f3e9e3b64861626163d728e549b5086fcac8611d51ec1be591ccd9842b1d6d",
+   "canonical": "0309341f89f3e9a14f82546df9c991b6108a8b35e7c8fd8ebbe3c25cd1da4eb6",
+   "seconds": 2.888,
+   "printed": "[maleCnsGfOutputsExtract] /tmp/claude-0/s/819397319243/scratchpad/male-cns-v1/gf-outputs-1.json: 2 Giant Fibers (DNp01), 655 rows out of them onto 548 targets (0 not in the annotations); 2 via cells (PSI) with 289 rows onto 258 targets, of 25568639 rows read three times"
+  },
+  {
+   "sha256": "5309f87f6ca528896fe648eafaf1dc5a2028feabb34a7b571a8cddaa036ac927",
+   "canonical": "0309341f89f3e9a14f82546df9c991b6108a8b35e7c8fd8ebbe3c25cd1da4eb6",
+   "seconds": 3.282,
+   "printed": "[maleCnsGfOutputsExtract] /tmp/claude-0/s/819397319243/scratchpad/male-cns-v1/gf-outputs-2.json: 2 Giant Fibers (DNp01), 655 rows out of them onto 548 targets (0 not in the annotations); 2 via cells (PSI) with 289 rows onto 258 targets, of 25568639 rows read three times"
+  }
+ ],
+ "outputs": {
+  "path": "vendor/male-cns/gf-outputs.json",
+  "sha256": "07f3e9e3b64861626163d728e549b5086fcac8611d51ec1be591ccd9842b1d6d"
+ },
+ "command": "python -I tools/maleCnsGfOutputsExtract.py --annotations <tables>/body-annotations-male-cns-v1.0-minconf-0.5.feather --weights <tables>/connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather --neurotransmitters <tables>/body-neurotransmitters-male-cns-v1.0.feather --gf DNp01 --via PSI --name every output row of the two Giant Fibers, and of the PSI cells they reach (fly day stage 16, section 29) --out <out>",
+ "python": "Python 3.13.18",
+ "pyarrow": "27.0.0"
+}
