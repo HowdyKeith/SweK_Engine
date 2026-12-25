@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "771a3de2e01bf164c36c386fb7e811543da05a12",
+ "head": "6735a1dd78a01c7958466575e197c004fa4f1c52",
  "bodies": {
   "abyssal-garden": [
    {
@@ -26,7 +26,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1501359,
-    "sha": "8b466895b3af109b4c3628d1ce7fe6eee90b6a4f"
+    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -198,7 +198,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 50985,
-    "sha": "8b466895b3af109b4c3628d1ce7fe6eee90b6a4f"
+    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
     "path": "finger-layer.html",
@@ -283,7 +283,7 @@
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
     "bytes": 43194,
-    "sha": null
+    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
     "path": "ui/avatarOrientation.js",
@@ -657,7 +657,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1501359,
-    "sha": "8b466895b3af109b4c3628d1ce7fe6eee90b6a4f"
+    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
     "path": "clients.html",
@@ -1427,7 +1427,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1501359,
-    "sha": "8b466895b3af109b4c3628d1ce7fe6eee90b6a4f"
+    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
     "path": "aquarelle.html",
@@ -1462,7 +1462,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 50985,
-    "sha": "8b466895b3af109b4c3628d1ce7fe6eee90b6a4f"
+    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
     "path": "avatarpreview.html",
@@ -2167,7 +2167,7 @@
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
     "bytes": 43194,
-    "sha": null
+    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
     "path": "tools/ship/treeRead-selfcheck.mjs",
@@ -2207,7 +2207,7 @@
    {
     "path": "ui/townFilm.mjs",
     "bytes": 27558,
-    "sha": null
+    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
     "path": "universal-viewer.html",
@@ -2257,12 +2257,12 @@
    {
     "path": "world/townCamera.mjs",
     "bytes": 11057,
-    "sha": null
+    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
     "path": "world/townReach.mjs",
     "bytes": 5892,
-    "sha": null
+    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    }
   ],
   "three-webgpu": [
@@ -2673,7 +2673,7 @@
    {
     "path": "tools/ship/visiAvatar-selfcheck.mjs",
     "bytes": 9793,
-    "sha": "20db0480fdc119f0ed3a9d554208ce6fffc74fed"
+    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
     "path": "visi-avatar.html",
