@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flyrealrun-9d631a22-tql0jl",
+ "kind": "gate",
+ "gate": "tools/ship/flyRealRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-25T03:33:21Z",
+ "commit": "9d631a226a042fb02529faae66a62493c4824b1f",
+ "by": "vm",
+ "timeoutS": 900,
+ "note": "both lifelike flies in the page, drawn in software; the gate is mended after its 3 reds here; unscored"
+}
