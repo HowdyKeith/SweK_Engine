@@ -87,3 +87,8 @@ It is in order of what matters most. Stop wherever you like.
 
 ## 11. Hardware session, `/hardware-session.html`, about 10 minutes
 - [ ] Press start and answer at each of the ten stops. Save the results at the end and send them.
+
+## 12. Town Pinball, `/town-pinball.html`, on Windows with Visual Pinball X, about 5 minutes
+- [ ] Press **Download the table** and open the file with Visual Pinball X (`/vpinball.html` installs it). It shows the town: two houses, the fountain, a fly on a flower, and a lit sign.
+- [ ] Press **T** before a game. The sign counts to 76 in about half a minute and ends on **ALL GOOD**. If it says how many went wrong, send `swek-town-table-test.txt`, from the folder `user` beside the table.
+- [ ] Press **1** and play a ball. The sounds come, the flippers feel right, and nothing looks too dark or too bright. The fly jumps from a slow ball, and a flipper shot can catch it.

@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- town-pinball.html -- 2026-12-24 -- AVATAR TOWN ON A PINBALL TABLE: makes the small test table (vpx/townTable.mjs) in the browser and hands it over as a file for Visual Pinball X, a separate program
+     (vpinball.html installs it). Nothing of Visual Pinball is in the file or on this page; the picture is the table running in it. Gate: tools/ship/townPinball-selfcheck.mjs. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SweK &middot; Town Pinball</title>
+<meta name="demo:title" content="Town Pinball">
+<meta name="demo:desc" content="Avatar Town as a small pinball table for Visual Pinball: the fountain, two houses, and a fly that sees the ball coming. Download it, play it, or press T and it tests itself.">
+<style>
+  :root { --bg:#0b1016; --ink:#dbe7f5; --dim:#9db2c9; --line:#243246; --go:#7fd88f; }
+  body { margin:0 auto; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, sans-serif; padding:18px; max-width:900px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,340px); gap:8px 26px; align-items:start; }
+  header, main { grid-column:1; } h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:17px; margin:22px 0 6px; } p { margin:6px 0; } a { color:var(--go); } #pic { grid-column:2; grid-row:1 / span 2; width:100%; border-radius:12px; display:block; }
+  button { background:#123020; color:var(--go); border:1px solid #2a6; border-radius:9px; padding:12px 18px; font:600 16px system-ui; cursor:pointer; margin:12px 0 4px; } button:disabled { opacity:.6; cursor:default; } #say { min-height:1.55em; color:var(--dim); } #say.bad { color:#ffb4a8; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; margin:6px 0; } dt { font-weight:600; } dd { margin:0; } .small { color:var(--dim); font-size:14px; } kbd { font:600 14px ui-monospace, Menlo, monospace; border:1px solid var(--line); border-radius:5px; padding:1px 7px; background:#14202c; }
+  @media (max-width:680px) { body { display:block; } #pic { margin:12px 0; } }
+</style>
+</head>
+<body>
+<header><h1>&#127920; Town Pinball</h1><p>Avatar Town as a small table for Visual Pinball: the fountain, Ada's and Bo's houses, and a fly that sees the ball coming.</p></header>
+<img id="pic" src="/vpx/town-table.jpg" width="756" height="960" alt="The table in Visual Pinball: streets round a garden with flowers and a fly, two houses and a fountain at the top, two flippers, and a lit sign that says SPLASH! 50">
+<main>
+  <button id="make">Download the table</button><p id="say" role="status">Open the file with Visual Pinball X. <a href="/vpinball.html">I don't have it yet</a></p>
+  <h2>Play</h2>
+  <dl><dt><kbd>1</kbd></dt><dd>start: three balls</dd><dt><kbd>Enter</kbd></dt><dd>hold, then let go, to send the ball off</dd><dt><kbd>Shift</kbd></dt><dd>the left one and the right one work the flippers</dd></dl>
+  <p>Hit both houses to light their lamps, then the fountain. The fly jumps away from a ball that rolls at it, so shoot it with a flipper.</p>
+  <h2>Try it on your computer</h2>
+  <p>Press <kbd>T</kbd> before a game. For about half a minute the table shoots balls at the houses, the fountain and the fly, and tries its own plunger and drain. The sign ends on <b>ALL GOOD</b>, or says how many went wrong. The details are in <b>swek-town-table-test.txt</b>, in a folder called <b>user</b> beside the table (older versions keep it in Visual Pinball's own <b>User</b> folder).</p>
+  <p class="small">Tried in Visual Pinball 10.9 on Linux, without a graphics card: all good. Not yet on Windows. Made for 10.7.2 and newer.</p>
+  <p class="small">The buildings and streets are <a href="https://github.com/KenneyNL/Starter-Kit-City-Builder" rel="noopener">Kenney's</a>, under the MIT License, which travels inside the table. Everything else on it was made here, so you can pass it on.</p>
+</main>
+<script type="module">
+import { townTable } from "/vpx/townTable.mjs"; import { vpxFile } from "/vpx/vpxFile.mjs"; import { deflate, decodePng } from "/vpx/pictures.mjs";
+const $ = (id) => document.getElementById(id), KIT = "/vendor/kenney-city/models/", NAME = "SweK Town Table.vpx"; let made = null;
+const say = (words, bad = false) => { $("say").textContent = words; $("say").className = bad ? "bad" : ""; };
+async function bytes(url) { const r = await fetch(url); if (!r.ok) throw new Error(url.split("/").pop() + " is missing (" + r.status + ")"); return new Uint8Array(await r.arrayBuffer()); }
+async function make() { const model = (name) => bytes(KIT + name + ".glb"); model.colours = await decodePng(await bytes(KIT + "Textures/colormap.png")); model.licence = new TextDecoder().decode(await bytes("/vendor/kenney-city/LICENSE.md")); const design = await townTable({ model }); return { design, file: await vpxFile(design, { deflate }) }; }
+$("make").onclick = async () => {
+  $("make").disabled = true; say("Making it. This takes a few seconds.");
+  try { made = made || await make(); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([made.file], { type: "application/octet-stream" })); a.download = NAME; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); say(`Saved as "${NAME}" (${(made.file.length / 1e6).toFixed(1)} MB). Open it with Visual Pinball X.`); }
+  catch (e) { say("It could not be made: " + e.message, true); }
+  $("make").disabled = false; window.townPinball = made;
+};
+</script>
+</body>
+</html>

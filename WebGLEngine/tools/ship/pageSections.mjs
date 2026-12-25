@@ -818,6 +818,7 @@ export const MAX_PER_PANEL = 15;
  * look identical, and the second one gets placed by a guess.
  */
 export const UNPLACED = new Map([
+    ["town-pinball.html", "Avatar Town as a table for Visual Pinball (2026-12-24). On the Play shelf (pageShelves.mjs); the drawer is Keith's call."],
     ["town-brain.html", "A guest's page for Avatar Town (2026-12-24): opened from the town's Invite friends on another computer. On the Avatars shelf (pageShelves.mjs); the drawer is Keith's call."],
     ["sprite-stack-adapters-standalone.html", "the one-file build of sprite-stack-adapters.html (tools/ship/standalonePage.mjs, Round P), linked on server.html at v4951. It cannot take the Recent New Pages lease: git log --follow pairs it with vendor/three-webgpu/three.core.js, whose text it carries, and dates its first commit 2026-09-02 (without --follow, 2026-12-20). Which drawer, if any, is Keith's call."],
     ["lights-three.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (clustered lights on three.js)."],

@@ -23,7 +23,7 @@ export const SHELVES = Object.freeze([
 
 /** The pages in no drawer, and those in Recent New Pages, whose week ends. A page that later gets a drawer takes the drawer's shelf and may stay listed here. */
 const TYPED = {
-    play: "RobotExpressive asteroids blob-gravity blob-herd bzflag bzflag-info bzflag-test cellular-automata counter-strike jolt-arena living-box muster rocket-league rps spellbook sub-vs-ship3d sprite-raycast mods-library",
+    play: "town-pinball RobotExpressive asteroids blob-gravity blob-herd bzflag bzflag-info bzflag-test cellular-automata counter-strike jolt-arena living-box muster rocket-league rps spellbook sub-vs-ship3d sprite-raycast mods-library",
     avatars: "town-brain avatar-push avatar-server avatarpreview avatarstage blob-avatar blob-selfie blob-stage diorama-composer face openultron-orb shipavatar thead fly-avatar",
     worlds: "atlantis-host biome-map-demo boids garden-host little-planet ocean-default ocean-readings ocean-sea ocean-spike office-floor rainbow realterrain sea-host sky snow-deform snow-gpu song-globe voxearth water water-2d weather",
     space: "blueprint cockpit cosmic-web gauges-spacetime nebula-device nebula-live orrery star_gas starfield tactical-scan universe-gpu x4 dock-hazards",
