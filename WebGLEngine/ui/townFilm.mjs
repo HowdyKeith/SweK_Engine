@@ -4,7 +4,7 @@
 // THE PICTURE is the town drawn once more from the lens, in a corner of the same canvas, and taken from there; nothing on the page over the town (names, buttons) is on it. What people say is written
 // at its foot. THE SOUND is the town's own weather and horns, your voice if you tick the box, and, where this computer has a voice of its own (/tts/speak), Ada and Bo: a browser's voice cannot be
 // recorded by the page that uses it, which is why their words are on the picture as well.
-// TO A TV, TWO WAYS, both through ui/tvOut.js and ai-bridge/tvpipeBridge.js (Apple TV and AirPlay, Chromecast and Google Cast): a finished film goes to this engine's own computer
+// TO A TV, TWO WAYS, both through ui/tvOut.js and ai-bridge/tvpipeBridge.js (Apple TV and AirPlay, Chromecast and Google Cast; 2026-12-25: ai-bridge/rokuTv.js for a Roku without AirPlay, and several TVs at once): a finished film goes to this engine's own computer
 // (ai-bridge/townClips.js), which plays it to the TV; with no ffmpeg there this page plays it to the TV itself. Or live, as you film.
 // WHO: only this computer and its own network may put something on the TV. A friend who came by a tunnel can film and save.
 // Gate: tools/ship/townCamera-selfcheck.mjs.
@@ -100,21 +100,29 @@ export function createTownFilm({ scene, renderer, panel, button, data, me, view,
     addEventListener("beforeunload", (e) => { if (rec || (clip && !clip.safe)) e.preventDefault(); });
     // ---- the TV
     const trying = async (what, f) => { if (busy) return; busy = what; paint(); try { await f(); } catch (e) { tell(String((e && e.message) || e)); } busy = ""; paint(); };
-    const which = async (t, by) => { tell("Looking for TVs on this network\u2026"); const to = await t.pickTv(by); if (!to) tell(""); return to; }, called = (to) => (to === "browser" ? "the player page of this engine's computer" : to), open = (s) => { link.hidden = !(local && s && s.playerUrl); if (!link.hidden) link.href = s.playerUrl; };
-    /** Follows what is on the TV until it is over. */
-    function follow(t, session, to, how) {
-        open(session); onTv = { id: session ? session.id : "", state: "playing", to, how }; tell(`Your film is playing on ${called(to)}.` + (how ? " This page is playing it, so leave it open." : "")); if (clip) clip.safe = true; paint(); if (!session) return; const mineNow = onTv, halt = t.watch((d, st) => { if (onTv !== mineNow) return halt(); const s = (st.sessions || []).find((x) => x.id === session.id); if (s && (s.state === "playing" || s.state === "starting")) return; halt(); onTv = null; link.hidden = true; tell(s && s.state === "failed" ? `${called(to)} stopped: ${(s.error && s.error.message) || "no reason was given"}.` : `The film on ${called(to)} is over.`); paint(); }, { intervalMs: 1500 });
+    let named = (to) => String(to); const which = async (t, by) => { tell("Looking for TVs on this network\u2026"); const to = await t.pickTv(by, { several: true, roku: true }); if (t.nameOf) named = t.nameOf; if (!to) tell(""); return to; }, called = (to) => named(to), open = (s) => { link.hidden = !(local && s && s.playerUrl); if (!link.hidden) link.href = s.playerUrl; };
+    const isOn = (s) => s && (s.state === "playing" || s.state === "starting"), whyOf = (s) => (s.error && s.error.message) || "no reason was given", both = (l) => named(l.map((s) => s.to[0]));
+    /** Follows what is on the TV, or on each of several, until it is over. `failed` are those that would not take it. A Roku opens its channel first, and says so until it plays. */
+    function follow(t, sessions, to, how, failed = []) {
+        const all = sessions.filter(Boolean), ids = all.map((s) => s.id), gone = new Set(), no = failed.map((f) => ` ${called(f.to)} did not take it: ${f.error || "no reason was given"}.`).join(""), here = how ? " This page is playing it, so leave it open." : "", rest = (Array.isArray(to) ? to : [to]).filter((x) => !failed.some((f) => [].concat(f.to).includes(x))), on9 = rest.length === 1 ? rest[0] : rest;
+        const saying = (l) => (l.some((s) => s.state === "starting" && s.id.startsWith("roku-")) ? `${both(l.filter((s) => s.state === "starting"))} is getting your film\u2026` : `Your film is playing on ${l === all ? called(on9) : both(l)}.`) + here;
+        open(all[0]); onTv = { ids, state: "playing", to: on9, how }; let last = saying(all) + no; tell(last); if (clip) clip.safe = true; paint(); if (!ids.length) return;
+        const mineNow = onTv, halt = t.watch((d, st) => {
+            if (onTv !== mineNow) return halt(); const l = (st.sessions || []).filter((x) => ids.includes(x.id)), going = l.filter(isOn), bad = l.filter((x) => x.state === "failed" && !gone.has(x.id)); for (const b of bad) gone.add(b.id); const stopped = bad.map((s) => `${both([s])} stopped: ${whyOf(s)}.`).join(" ");
+            if (going.length) { const now = (stopped ? stopped + " " : "") + saying(going.length === all.length ? all.map((s) => going.find((x) => x.id === s.id)) : going); if (stopped || (now !== last && !no)) tell((last = now)); return; }
+            halt(); onTv = null; link.hidden = true; tell(stopped || `The film on ${called(on9)} is over.`); paint();
+        }, { intervalMs: 1500 });
     }
     const toTv = () => trying("tv", async () => {
         if (!clip) return; const t = await tv(), to = await which(t, send); if (!to) return; const film9 = clip; tell("Getting the film ready\u2026"); const up = await upload(film9.blob, (p) => tell(`Getting the film ready: ${Math.round(100 * p)}%`)); if (!up.ok) throw new Error("The film could not be handed over: " + (up.error || "no reason was given") + ".");
-        tell(`Asking ${called(to)}\u2026`); const pins = t.watchPins(); let r; try { r = await post("/tv/play", { to, url: up.url }); } finally { pins(); } if (r.ok) return follow(t, r.session, to, ""); if (r.code !== "ffmpeg-missing") throw new Error(`${called(to)} did not take it: ${r.error || "no reason was given"}.`); await playHere(t, film9, to);
+        tell(`Asking ${called(to)}\u2026`); const pins = t.watchPins(); let r; try { r = await post("/tv/play", { to, url: up.url }); } finally { pins(); } if (r.ok) return follow(t, r.sessions || [r.session], to, "", r.failed); if (r.code !== "ffmpeg-missing") throw new Error(`${called(to)} did not take it: ${r.error || "no reason was given"}.`); await playHere(t, film9, to);
     });
     /** With no ffmpeg on the engine's computer this page plays the film and sends what it shows, as it goes. */
     async function playHere(t, film9, to) {
         const v = el("video", { src: film9.url, playsInline: true }); await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error("This page could not play the film.")); }); const c = el("canvas", { width: v.videoWidth & ~1, height: v.videoHeight & ~1 }), q = c.getContext("2d"); noise.start(); const ac = noise.context, d = ac && ac.createMediaStreamDestination(); if (ac) ac.createMediaElementSource(v).connect(d);
-        q.drawImage(v, 0, 0, c.width, c.height); const l = await t.startLive(to, { canvas: c, fps: 30, audio: !!d, audioStream: d && d.stream }), timer = setInterval(() => { q.drawImage(v, 0, 0, c.width, c.height); if (l.stats().ended) end(); }, 33), end = () => { clearInterval(timer); v.pause(); l.stop(); }; v.onended = () => setTimeout(end, 1200); await v.play(); follow(t, l.stats().session, to, "here"); onTv.end = end;
+        q.drawImage(v, 0, 0, c.width, c.height); const l = await t.startLive(to, { canvas: c, fps: 30, audio: !!d, audioStream: d && d.stream }), timer = setInterval(() => { q.drawImage(v, 0, 0, c.width, c.height); if (l.stats().ended) end(); }, 33), end = () => { clearInterval(timer); v.pause(); l.stop(); }; v.onended = () => setTimeout(end, 1200); await v.play(); follow(t, [l.stats().session], to, "here"); onTv.end = end;
     }
-    async function endTv() { const o = onTv; if (!o) return; onTv = null; link.hidden = true; tell("Stopped."); paint(); if (o.end) o.end(); else await post("/tv/stop", { id: o.id }).catch(() => {}); }
+    async function endTv() { const o = onTv; if (!o) return; onTv = null; link.hidden = true; tell("Stopped."); paint(); if (o.end) o.end(); else for (const id of o.ids) await post("/tv/stop", { id }).catch(() => {}); }
     const goLive = () => trying("live", async () => {
         const t = await tv(), to = await which(t, lively); if (!to) return; if (!way) use("hand"); tell(`Asking ${called(to)}\u2026`); big(); live = { stats: () => ({}) }; let l; try { const track = sound(); l = await t.startLive(to, { canvas: shown, fps: 30, bitrate: SIZES[size.value].bits, audio: track.length > 0, audioStream: track.length ? new MediaStream(track) : null }); } catch (e) { live = null; little(); hush(); throw new Error(`${called(to)} did not take it: ${(e && e.message) || e}.`); }
         live = l; open(l.stats().session); tell(`What your camera sees is live on ${called(to)}.` + (l.stats().audioWhy ? " Without sound: " + l.stats().audioWhy + "." : ""));

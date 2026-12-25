@@ -1,0 +1,129 @@
+// WebGLEngine/ui/townScreen.mjs -- 2026-12-25 -- WHAT IS ON THE BIG SCREEN IN AVATAR TOWN: your webcam, a window of this computer or a film, and who else may see it.
+//
+// Keith: "we could capture Webcam and play them On a screen in avatar town, or share a window view in there?" world/townScreen.mjs is where it stands, world/townScreenScene.mjs draws it, ui/screenLink.mjs
+// carries it to friends. NOTHING IS ON UNTIL YOU PRESS, and the browser asks as well. Only you see it until you tick the box, and the box is empty again for whatever you show next. A red lamp burns while a
+// webcam or a window is on, and one button at the top of the page stops it from anywhere in the town.
+// THE SOUND: a film, and what a friend shows, sound from the screen, quieter the further off you are. A window you share yourself is heard where it is anyway, so here it goes to your friends and onto a
+// film of the town only. Your microphone goes to your friends, if you tick it, and to nobody else.
+// WHAT IT CANNOT DO: be clicked in; show a film service that forbids it, which arrives black; and a phone or a headset may have no window to share. Gate: tools/ship/townScreen-selfcheck.mjs.
+"use strict";
+import { SCREEN, SHOWS, beforeScreen, fromScreen, loudAt, sayBoard } from "../world/townScreen.mjs";
+import { createTownScreenScene } from "../world/townScreenScene.mjs";
+import { createScreenLink, SLOW } from "./screenLink.mjs";
+import { controlAt } from "../world/townControls.mjs"; import { createSteadyClock } from "./steadyClock.mjs";
+
+export const VOLUME = "swek.town.screen.loud", CAMERA = Object.freeze({ width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }), WINDOW = Object.freeze({ width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 30, max: 30 } });
+const el = (tag, more = {}, ...kids) => { const { cls, on, ...rest } = more, e = Object.assign(document.createElement(tag), rest); if (cls) e.className = cls; for (const [k, f] of Object.entries(on || {})) e.addEventListener(k, f); e.append(...kids); return e; };
+export const clock = (s) => { const n = Math.max(0, Math.floor(s || 0)); return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); };
+/** Why a browser gave no picture, in words. "" when somebody only changed their mind. */
+export function whyNot(e, what) {
+    const n = (e && e.name) || ""; if (n === "AbortError") return ""; if (n === "NotAllowedError") return what === "window" ? "" : "The browser was not allowed to use your webcam. You can allow it beside the page's address."; if (n === "NotFoundError") return what === "window" ? "There was nothing to share." : "No webcam was found."; if (n === "NotReadableError") return what === "window" ? "This computer did not let the browser see that window." : "Your webcam is in use by another program.";
+    return `It did not work: ${(e && e.message) || e || "no reason was given"}`.replace(/[.\s]*$/, ".");
+}
+
+/**
+ * panel, button: where it is on the page. me() -> your avatar; live(): the town is before you; busy(): you are talking, or at sea; go(): takes you before the screen; back(): gives the keys back to the town. noise: world/townScene.mjs's
+ * sounds. clip(): the film the town's camera has just made, { blob, name }, or null. room(): the town you share with friends (ui/townFriends.mjs), or null.
+ */
+export function createTownScreen({ scene, panel, button, data = {}, me, noise, live = () => true, busy = () => false, go = () => {}, back = () => {}, clip = () => null, room = () => null, store = null, ground = 0.4, media = globalThis.navigator && navigator.mediaDevices, post = (...a) => fetch(...a), link: more = {} }) {
+    const keep = (v) => { try { return v === undefined ? store && store.getItem(VOLUME) : store && store.setItem(VOLUME, v); } catch (e) { return null; } }, room3 = createTownScreenScene(scene, { ground, onStop: () => stop(), onPause: () => pause(), onLoud: (v) => loudly(v) });
+    let mine = null, theirs = null, near = false, volume = Math.max(0, Math.min(100, Number(keep() ?? 80))), bus = null, gain = null, voice = null, mic = null, held = null, turn = 0, trouble = "", said = "", seeking = false, heard = null, canvas = null, sized = "";
+    const steady = createSteadyClock(), link = createScreenLink({ pause: steady.pause, onTheirs: (s) => friend(s), onMine: () => paint(), grab, ...more,
+        send: async ({ id, blob }) => { const r = room(); if (!r) return {}; const a = await post("/town/screen", { method: "POST", headers: { "Content-Type": "image/jpeg", "X-Town-Room": r.room, "X-Town-Key": r.key, "X-Town-Show": id }, body: blob }); return a.json(); },
+        next: async ({ id, after }) => { const r = room(); if (!r) throw new Error("no town"); const a = await post("/town/screen/next", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ room: r.room, key: r.key, id, after }) }); if (a.status === 410) return { over: true }; if (!a.ok) throw new Error("it answered " + a.status); return /^image\//.test(a.headers.get("Content-Type") || "") ? { picture: await a.blob(), n: +a.headers.get("X-Town-N") } : { none: true }; } });
+
+    // ---- the panel
+    const title = el("summary"), note = el("p", { cls: "note" }), file = el("input", { type: "file", accept: "video/*,.mkv", hidden: true, on: { change: () => { const f = file.files[0]; file.value = ""; if (f) film(f, f.name.replace(/\.[a-z0-9]{2,4}$/i, "")); back(); } } }), ways = el("div", { cls: "row" }, ...[["webcam", "My webcam", () => webcam()], ["window", "A window", () => win()], ["film", "A film", () => choose()]].map(([k, t, f]) => el("button", { type: "button", textContent: t, value: k, on: { click: f } })));
+    const which = el("div", { cls: "row", hidden: true }, el("button", { type: "button", textContent: "The one I just filmed", on: { click: () => { const c = clip(); which.hidden = true; if (c) film(c.blob, "Your film"); back(); } } }), el("button", { type: "button", textContent: "Another one\u2026", on: { click: () => { which.hidden = true; file.click(); } } }));
+    const play = el("button", { type: "button", on: { click: () => { pause(); back(); } } }), seek = el("input", { type: "range", min: 0, max: 1000, step: 1, value: 0, ariaLabel: "Where the film is", on: { input: () => { seeking = true; if (mine && mine.film && mine.video.duration > 0 && Number.isFinite(mine.video.duration)) mine.video.currentTime = (seek.value / 1000) * mine.video.duration; }, change: () => { seeking = false; back(); } } }), at = el("output"), player = el("div", { cls: "play", hidden: true }, play, seek, at);
+    const loud = el("input", { type: "range", min: 0, max: 100, step: 1, value: volume, on: { input: () => loudly(+loud.value), change: back } }), sound = el("label", { cls: "wide" }, "Sound", loud), share = el("input", { type: "checkbox", on: { change: () => { sharing(share.checked); back(); } } }), hear = el("input", { type: "checkbox", on: { change: () => { useMic(hear.checked); back(); } } }), who = el("label", {}, share, el("span", { textContent: "Friends in my town can see it" })), ear = el("label", {}, hear, el("span", { textContent: "and hear me, by my microphone" })), small = el("p", { cls: "note" });
+    const off = el("button", { type: "button", cls: "go", textContent: "Stop the screen", on: { click: () => { stop(); back(); } } }), full = el("button", { type: "button", textContent: "See it full size", on: { click: () => large(true) } }), deaf = el("button", { type: "button", on: { click: () => { if (link.refused) link.watch(); else link.refuse(); paint(); back(); } } }), all = el("details", { open: innerWidth >= 700 }, title, note, player, sound, who, ear, small, el("div", { cls: "row" }, full, off, deaf), ways, which, file); note.setAttribute("role", "status"); panel.replaceChildren(all);
+    const big = el("div", { id: "big", hidden: true }), shut = el("button", { type: "button", textContent: "Back to the town", on: { click: () => large(false) } }); panel.after(big); addEventListener("keydown", (e) => { if (!big.hidden && e.code === "Escape") { e.stopImmediatePropagation(); large(false); } }, true); document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && !big.hidden) large(false); });
+    /** The picture alone, over the whole page: to read a window by. A <video> taken off a page is stopped by the browser a moment later, so it is started again after that. */
+    function large(on) { const v = room3.source; if (on && !v) return; if (on) { big.replaceChildren(v, shut); big.hidden = false; if (big.requestFullscreen) big.requestFullscreen().catch(() => {}); shut.focus(); return; } const was = big.firstChild, played = was && was.play && !was.paused; big.hidden = true; big.replaceChildren(); if (played) setTimeout(() => { if (room3.source === was) was.play().catch(() => {}); }, 0); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); back(); }
+    button.addEventListener("click", () => { if (mine) stop(); else { go(); all.open = true; } back(); });
+
+    /** Writes on the page and on the board what is so. */
+    function paint() {
+        const S = mine ? { what: mine.what, name: mine.name, paused: !!mine.film && mine.video.paused, shared: link.shared, taken: link.taken } : null, b = sayBoard({ mine: S, theirs: S ? null : theirs, seen: link.watching }), film9 = !!(mine && mine.film), sounds = film9 || !!(theirs && !mine && theirs.way !== "slow");
+        room3.say(b, { stop: !!mine, pause: film9, paused: !!(S && S.paused), loud: sounds }); title.textContent = b.title; const words = trouble || (mine || theirs ? b.small : link.refused ? "A friend is showing something. You are not watching." : "Your webcam, a window of this computer or a film. Only you see it until you let your friends."); if (words !== said) note.textContent = said = words;
+        player.hidden = !film9; sound.hidden = !sounds; who.hidden = !mine; ear.hidden = !(mine && link.shared); off.hidden = !mine; full.hidden = !(mine || theirs && theirs.way && theirs.way !== "lost"); deaf.hidden = !!mine || !(theirs || link.refused); if (!big.hidden && big.firstChild !== room3.source) large(false); deaf.textContent = link.refused ? "Watch it" : "Stop watching"; share.checked = link.shared; hear.checked = !!mic; play.textContent = S && S.paused ? "Play" : "Pause"; for (const w of ways.children) w.setAttribute("aria-pressed", String(!!mine && mine.what === w.value));
+        small.textContent = !mine || !link.shared ? "" : !room() ? "Press Invite friends to get a link for them." : "They get it straight from this computer, so theirs can see its internet address."; small.hidden = !small.textContent; button.textContent = mine ? "Stop the screen" : "Big screen"; button.setAttribute("aria-pressed", String(!!mine)); button.classList.toggle("live", !!(mine && SHOWS[mine.what].live));
+        data.screen = mine ? mine.what : theirs ? "theirs:" + theirs.what : ""; data.screenWay = theirs && !mine ? theirs.way : ""; data.screenSeen = String(link.watching); data.screenShared = String(link.shared);
+    }
+
+    // ---- what is on it
+    const videoOf = (more9) => { const v = el("video", { playsInline: true, ...more9 }); for (const e of ["play", "pause", "ended"]) v.addEventListener(e, paint); return v; }, track = (s, kind) => (s ? s.getTracks().filter((t) => t.kind === kind) : []);
+    /** Sounds of yours for your friends: one track that is always there, silent or not. */
+    function busOf() { noise.start(); if (!bus && noise.context) bus = noise.context.createMediaStreamDestination(); return bus; }
+    async function begin(what, get) {
+        const n = ++turn; trouble = ""; which.hidden = true; let got = null; try { got = await get(); } catch (e) { if (n === turn) { trouble = whyNot(e, what); paint(); } return false; } if (n !== turn) { got.end(); return false; } if (mine) end(); mine = { what, name: "", film: false, ...got }; if (innerWidth < 700) all.open = false; /* on a small screen the panel lies over the picture */ room3.show(mine.video); link.show({ what, stream: null }); paint(); return true;
+    }
+    const needs = (f) => { if (!media) throw new Error("a page may use a webcam or a window only on the computer that runs SweK, or over a secure link (https)"); if (!media[f]) throw new Error("this browser has no window to share. A browser on a computer does"); };
+    const webcam = () => begin("webcam", async () => { needs("getUserMedia"); return lively(await media.getUserMedia({ video: CAMERA, audio: false }), "motion"); });
+    const win = () => begin("window", async () => { needs("getDisplayMedia"); let controller; try { controller = new CaptureController(); controller.setFocusBehavior("no-focus-change"); } catch (e) {}   // the town stays in front of you
+        return lively(await media.getDisplayMedia({ video: WINDOW, audio: true, selfBrowserSurface: "exclude", surfaceSwitching: "include", systemAudio: "include", ...(controller ? { controller } : {}) }), "detail"); });
+    /** A webcam or a window: it lasts until you, or the browser, or the camera's plug, ends it. */
+    async function lively(stream, hint) {
+        const v = videoOf({ muted: true, autoplay: true, srcObject: stream }), sounds = []; for (const t of stream.getVideoTracks()) { t.contentHint = hint; t.addEventListener("ended", () => { if (mine && mine.stream === stream) { stop(); trouble = "It was ended outside the town."; paint(); } }); }
+        if (track(stream, "audio").length) { const b = busOf(); if (b) { const s = noise.context.createMediaStreamSource(new MediaStream(track(stream, "audio"))); s.connect(b); if (noise.side) s.connect(noise.side); sounds.push(s); } } v.play().catch(() => {});
+        return { stream, video: v, tracks: () => track(stream, "video"), end() { for (const s of sounds) s.disconnect(); for (const t of stream.getTracks()) t.stop(); v.srcObject = null; } };
+    }
+    function choose() { if (clip()) { which.hidden = !which.hidden; return; } file.click(); }
+    const film = (blob, name) => begin("film", async () => {
+        const url = URL.createObjectURL(blob), v = videoOf({ src: url, preload: "auto" }); try { await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error("this browser cannot play that film")); }); } catch (e) { URL.revokeObjectURL(url); throw e; }
+        noise.start(); const ac = noise.context, b = busOf(); let from = null; if (ac) { if (ac.state === "suspended") ac.resume(); from = ac.createMediaElementSource(v); from.connect(gainOf()); if (b) from.connect(b); } const copy = copyOf(v); v.play().catch(() => paint());
+        return { name, film: true, video: v, tracks: copy.tracks, copy, end() { v.pause(); if (from) from.disconnect(); copy.end(); v.onerror = null; v.removeAttribute("src"); v.load(); URL.revokeObjectURL(url); } };
+    });
+    /** A film's pictures as a track for friends: the browser's own where there is one, for that goes on behind another tab, and else drawn. The browser's own is over when the film is, and there is a new one when it is played
+     *  once more; in between whoever comes is sent the last picture, drawn. */
+    function copyOf(v) {
+        const drawn = (ms) => { const c = el("canvas"), k = Math.min(1, 1280 / v.videoWidth), g = c.getContext("2d"); c.width = Math.max(2, Math.round(v.videoWidth * k) & ~1); c.height = Math.max(2, Math.round(v.videoHeight * k) & ~1); const f = () => { if (v.readyState >= 2) g.drawImage(v, 0, 0, c.width, c.height); }; f(); const s = c.captureStream(), timer = setInterval(f, ms); return { tracks: () => track(s, "video"), end() { clearInterval(timer); for (const t of s.getTracks()) t.stop(); } }; };
+        let s = null, still = null; if (!v.captureStream) return { tracks: () => (still = still || drawn(33)).tracks(), end() { if (still) still.end(); } };
+        return { tracks() { if (!s) { s = v.captureStream(); s.addEventListener("addtrack", (e) => { if (e.track.kind !== "video") return; swap(e.track); if (still) still.end(); still = null; }); } const own = track(s, "video").filter((t) => t.readyState === "live"); return own.length ? own : (still = still || drawn(400)).tracks(); }, end() { if (still) still.end(); if (s) for (const t of s.getTracks()) t.stop(); } };
+    }
+    /** What friends are sent: the picture there is now, and your one sound track. */
+    const sent = () => new MediaStream([...mine.tracks(), ...(busOf() ? track(bus.stream, "audio") : [])]);
+    function swap(t) { if (!mine || !link.shared) return; for (const { pc } of link.peers.values()) for (const s of pc.getSenders()) if (s.track && s.track.kind === "video") s.replaceTrack(t).catch(() => {}); }
+    function sharing(on) { if (!mine) return; if (on) link.stream(sent); link.share(on); if (!on) useMic(false); paint(); }
+    async function useMic(on) {
+        if (!on) { if (voice) voice.disconnect(); if (mic) for (const t of mic.getTracks()) t.stop(); voice = mic = null; return paint(); } const mineNow = mine; try { needs("getUserMedia"); const s = await media.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); if (mine !== mineNow || !link.shared || !busOf()) { for (const t of s.getTracks()) t.stop(); return paint(); } if (mic) for (const t of mic.getTracks()) t.stop(); mic = s; voice = noise.context.createMediaStreamSource(s); voice.connect(bus); trouble = ""; } catch (e) { trouble = ((e && e.name) === "NotAllowedError" ? "The browser was not allowed to use your microphone." : "Your microphone could not be used: " + ((e && e.message) || e) + "."); } paint();
+    }
+    function end() { const m = mine; mine = null; link.show(null); if (voice || mic) useMic(false); if (m) m.end(); room3.show(null); seen(theirs); }
+    function stop() { turn++; trouble = ""; end(); paint(); }
+    function pause() { if (!mine || !mine.film) return; const v = mine.video; if (v.paused) v.play().catch(() => {}); else v.pause(); paint(); }
+    function loudly(v) { volume = Math.max(0, Math.min(100, v)); loud.value = volume; room3.loud.set(volume); keep(String(volume)); }
+    function gainOf() { if (!gain && noise.context) { gain = noise.context.createGain(); gain.gain.value = 0; gain.connect(noise.out); } return gain; }
+
+    // ---- what a friend shows
+    let watch = null, drawing = false; const hush = () => { if (heard) { heard.disconnect(); heard = null; } };
+    function friend(s) { if (!s || !theirs || s.stream !== theirs.stream || s.id !== theirs.id) hush(); theirs = s ? { ...s } : null; seen(theirs); paint(); }
+    /** Puts it on the screen, unless something of yours is there. */
+    function seen(s) {
+        if (mine) return; if (!s || !(s.stream || s.picture)) { if (watch) { watch.srcObject = null; watch = null; } room3.show(null); return; }
+        if (s.stream) { if (!watch || watch.srcObject !== s.stream) { watch = videoOf({ muted: true, autoplay: true, srcObject: s.stream }); watch.play().catch(() => {}); } room3.show(watch); return; }
+        if (watch) { watch.srcObject = null; watch = null; } if (drawing) return; drawing = true; createImageBitmap(s.picture).then((b) => { if (!canvas) canvas = el("canvas"); if (canvas.width !== b.width || canvas.height !== b.height) { canvas.width = b.width; canvas.height = b.height; } canvas.getContext("2d").drawImage(b, 0, 0); b.close(); if (theirs && !mine && !theirs.stream) { room3.show(canvas); room3.fresh(); } }).catch(() => {}).finally(() => { drawing = false; });
+    }
+    /** One picture of what you show, as small as the slow way needs it. */
+    let shot = null, eye = null; async function grab() {
+        if (!mine) return null; let from = mine.video, w = from.videoWidth, h = from.videoHeight; const t = mine.film ? null : mine.tracks()[0]; if (document.hidden && t && globalThis.ImageCapture) { if (!eye || eye.track !== t) eye = new ImageCapture(t); from = await eye.grabFrame(); w = from.width; h = from.height; }   // behind another tab a <video> stands still
+        if (!(w > 0 && h > 0)) return null; const k = Math.min(1, SLOW.wide / w); shot = shot || el("canvas"); shot.width = Math.round(w * k); shot.height = Math.round(h * k); shot.getContext("2d").drawImage(from, 0, 0, shot.width, shot.height); return new Promise((done) => shot.toBlob(done, "image/jpeg", SLOW.quality));
+    }
+
+    loudly(volume); paint();
+    return {
+        room: room3, link, large, webcam, win, film, stop, pause, share: sharing, useMic, loudly, get mine() { return mine; }, get theirs() { return theirs; }, get near() { return near; }, get video() { return mine ? mine.video : watch; }, get level() { return gain ? gain.gain.value : 0; }, /** Whether there is anything to hear, for which a browser wants a key or a click first. */ get sounds() { return !!(theirs && theirs.stream && !heard); },
+        /** How many pixels of the right side the open panel covers. */ get covers() { return near && all.open && innerWidth >= 700 ? 322 : 0; },
+        step(dt) {
+            const p = me(), here = live(); near = here && !busy() && beforeScreen(p); panel.hidden = !near; const ac = noise.context;
+            if (theirs && theirs.stream && !heard && !mine && ac && track(theirs.stream, "audio").length) { heard = ac.createMediaStreamSource(new MediaStream(track(theirs.stream, "audio"))); heard.connect(gainOf()); } else if (heard && mine) hush();
+            if (gain) gain.gain.setTargetAtTime(here ? (volume / 100) ** 2 * loudAt(fromScreen(p)) : 0, ac.currentTime, 0.12);
+            if (mine && mine.film && near) { const v = mine.video, long = Number.isFinite(v.duration) ? v.duration : 0, t = `${clock(v.currentTime)} / ${long ? clock(long) : "?"}`; if (at.textContent !== t) at.textContent = t; if (!seeking && long) { const x = Math.round((1000 * v.currentTime) / long); if (+seek.value !== x) seek.value = x; } }
+            room3.root.visible = fromScreen(p) < 90; room3.step(dt, { fine: fromScreen(p) < SCREEN.wake });
+        },
+        controls: () => (near ? room3.controls() : []), press(caster) { if (!near) return false; held = controlAt(room3.controls(), caster); if (held) held.take(caster.ray); return !!held; }, over: (caster) => near && !!controlAt(room3.controls(), caster), drag(caster) { if (held) held.drag(caster.ray); return !!held; }, drop() { const was = held; held = null; if (was) was.drop(); return !!was; },
+        focus() { if (!near) return false; all.open = true; const f = panel.querySelector("button:not([hidden])"); if (f) f.focus(); return true; },
+        hint: () => (!near ? "" : mine ? "The big screen. The panel stops it, or shares it with your friends." : theirs ? `${sayBoard({ theirs }).title} is on the big screen.` : "The big screen. Put your webcam, a window or a film on it with the panel."),
+        leave() { stop(); link.leave(); steady.stop(); room3.leave(); panel.replaceChildren(); panel.hidden = true; },
+    };
+}

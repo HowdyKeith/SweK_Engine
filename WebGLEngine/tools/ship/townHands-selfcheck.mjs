@@ -20,7 +20,8 @@ import path from "node:path";
 import { registerHooks } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), AT = (f) => pathToFileURL(path.join(ENG, f)).href, THREE_URL = AT("vendor/three/three.module.js"); globalThis.self ??= globalThis;
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const AT = (f) => pathToFileURL(path.join(ENG, f)).href, THREE_URL = AT("vendor/three/three.module.js"); globalThis.self ??= globalThis;
 registerHooks({ resolve: (s, c, next) => (s === "three" ? { url: THREE_URL, shortCircuit: true } : next(s, c)) });   // the page has an import map for this
 { const quiet = new Proxy({}, { get: (o, k) => (k === "measureText" ? (t) => ({ width: 9 * t.length }) : k === "createImageData" ? (w, h) => ({ data: new Uint8ClampedArray(4 * w * h) }) : () => {}), set: () => true }); globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => quiet }) }; }   // the controls write on canvases, which nobody reads here
 const THREE = await import(THREE_URL), { GLTFLoader } = await import(AT("vendor/three/jsm/loaders/GLTFLoader.js")), H = await import(AT("world/townHands.mjs")), T = await import(AT("world/townTouch.mjs")), R = await import(AT("world/townReach.mjs")), C = await import(AT("world/townControls.mjs")), HS = await import(AT("world/townHeadsetScene.mjs")), W = await import(AT("world/townThrift.mjs")), { palmFrame } = await import(AT("render/armPose.mjs"));

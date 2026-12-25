@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "49974851606809048ee1300e109cf39265678b35",
+ "head": "0e6efe0ac11f755eacfc2c7875759c48c2d61676",
  "bodies": {
   "abyssal-garden": [
    {
@@ -25,7 +25,7 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1501359,
+    "bytes": 1496631,
     "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
@@ -197,7 +197,7 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 54394,
+    "bytes": 57621,
     "sha": "49974851606809048ee1300e109cf39265678b35"
    },
    {
@@ -282,7 +282,7 @@
    },
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
-    "bytes": 43194,
+    "bytes": 43212,
     "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
@@ -661,7 +661,7 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1501359,
+    "bytes": 1496631,
     "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
@@ -1431,7 +1431,7 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1501359,
+    "bytes": 1496631,
     "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
@@ -1466,7 +1466,7 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 54394,
+    "bytes": 57621,
     "sha": "49974851606809048ee1300e109cf39265678b35"
    },
    {
@@ -2171,7 +2171,7 @@
    },
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
-    "bytes": 43194,
+    "bytes": 43212,
     "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {
@@ -2216,7 +2216,7 @@
    },
    {
     "path": "ui/townFilm.mjs",
-    "bytes": 27558,
+    "bytes": 28952,
     "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
    },
    {

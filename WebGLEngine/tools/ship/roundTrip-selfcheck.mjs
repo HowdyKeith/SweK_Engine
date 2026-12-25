@@ -140,7 +140,9 @@ const mod = noComments(modRaw);
     // pages, which is the v3202 shape this file's whole second half already warns against.
     // 2026-12-24 -- RAISED 88 -> 90, READ AND NOT ASSUMED: three controls arrived and none holds a setting that a failed fetch could write over. paint-model.html's facing and by are choices
     // for this visit, never loaded from anywhere; hardware-session.html's note is read back from this browser's own storage. There is no saved config behind any of them to guard.
-    const UNGUARDED_BASELINE = 90;   // v3243 measured 103 distinct / 3 guarded; v3455 arrival.html; v3670 doorbell.html; v3846 spacedesk.html; v4084 86 (drift, see above); v4906 RAISED 86 -> 88, MEASURED: sub-aquarium.html pumpChk and repairChk (v4905 follow-up) are live simulation switches, not a saved config -- nothing loads or posts them -- and the census counts any checkbox with a handler; raised by hand, named, not computed.
+    // 2026-12-25 -- RAISED 90 -> 92, READ AND NOT ASSUMED: avatar-town.html's me is which figure you are on this visit, and its words is the line you are typing or have just said aloud. Neither is loaded from a saved
+    // setting, and neither is ever posted back as one.
+    const UNGUARDED_BASELINE = 92;   // v3243 measured 103 distinct / 3 guarded; v3455 arrival.html; v3670 doorbell.html; v3846 spacedesk.html; v4084 86 (drift, see above); v4906 RAISED 86 -> 88, MEASURED: sub-aquarium.html pumpChk and repairChk (v4905 follow-up) are live simulation switches, not a saved config -- nothing loads or posts them -- and the census counts any checkbox with a handler; raised by hand, named, not computed.
     const unguarded = r.distinct - r.guarded;
 
     // THE CONVERTED FILES ARE NAMED, NOT JUST COUNTED. v3420's rule: a tally lets one file gain a guard while

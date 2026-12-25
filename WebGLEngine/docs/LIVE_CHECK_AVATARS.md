@@ -106,7 +106,7 @@ It is in order of what matters most. Stop wherever you like.
 ## 14. The camera, and a film on your TV, in Avatar Town, about 10 minutes
 - [ ] Press **Camera**. Your avatar holds one, and the panel shows what it sees. Drag to aim it, turn the wheel to zoom, and try **Selfie** and **On its stand**.
 - [ ] Press **Film**, walk up to Ada, talk with her, and press **Stop**. Play the film: it moves smoothly, her words are written on it, and you hear the town. Where this computer has a voice of its own you hear her too.
-- [ ] Press **Send to a TV**. Your TV is in the list. Choose it: some ask for a PIN the first time. The film plays there, with its sound. If your TV is not in the list, note its make and model: only TVs with AirPlay or Google Cast can be reached so far.
+- [ ] Press **Send to a TV**. Your TV is in the list. Choose it: some ask for a PIN the first time. The film plays there, with its sound. If your TV is not in the list, note its make and model: only TVs with AirPlay or Google Cast and Rokus can be reached so far.
 - [ ] Press **Save**. Note whether the file ends in `.mp4` or `.webm`, and whether your phone plays it.
 - [ ] Press **Film another**, then **Show it live on a TV**. Note how far the TV is behind, and whether the town still draws smoothly.
 - [ ] Open **Sound and size**, tick **my voice**, and film yourself talking. Your voice is on the film and you do not hear yourself while filming.
@@ -125,3 +125,16 @@ None of this has met a real headset: it was built against a pretend one.
 - [ ] Sit down, leave VR and enter again. You are as tall as somebody standing.
 - [ ] Pick the controllers up. The left stick walks, the right one turns you, the trigger pinches.
 - [ ] Press **Leave VR**, or the headset's own button. The page is as it was.
+
+## 16. The big screen, and a film on a Roku without AirPlay, in Avatar Town, about 15 minutes
+None of this has met a real webcam, a real window or a real Roku: they were pretended.
+- [ ] Press **Big screen**. You stand before it. Press **My webcam**, and let the browser use it. You see yourself, a red lamp burns, and the panel says that only you see it.
+- [ ] Press **A window**, and pick one. Its letters can be read. A tab is offered with its sound; a film from a paid service shows as black.
+- [ ] Press **A film** and choose one from your disk. It plays with its sound. Walk to the fountain: it is quieter there.
+- [ ] Look down before the screen: the stand has **Stop**, **Pause** and a slider for the sound. Press one. In the headset, press it with a fingertip.
+- [ ] With a friend in the same town, on another computer: tick **Friends in my town can see it**. They see it, and hear it if it is a film or a tab with sound. Your own voice goes to them only when you tick that too. Note how sharp it is, how far behind, and whether their panel says that it comes **through SweK**: that is the slow way, a few pictures a second and without sound, and should only be needed on some networks.
+- [ ] Press the button in the top bar from the other end of the town. It stops, your webcam's own light goes out, and the friend's screen is dark.
+- [ ] Press **Camera**, aim at the screen, and film it, or show it live on a TV.
+- [ ] A Roku without AirPlay: on the Roku, open its channel store, search for **Media Assistant** (free, by another developer) and add it. If it cannot be found, say so: whether the store still has it could not be checked from here.
+- [ ] Film something in the town, press **Send to a TV**, and choose the Roku. Its channel opens and the film plays with its sound. If the page names a setting on the Roku, change that and try again; if it says the Roku never came for the film, let the engine's port in through this computer's firewall.
+- [ ] Choose **More than one TV** and tick two. The film plays on both, and **Stop** ends both.

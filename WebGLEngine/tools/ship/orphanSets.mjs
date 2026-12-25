@@ -126,6 +126,8 @@ export const RECORDED = Object.freeze({
         "ai-bridge/catalogSnapshot.mjs",
         // 2026-12-24 -- a command typed at a prompt (it runs the gates a change can affect); what it exports is there for its own gate, tools/ship/changed-selfcheck.mjs. By name, by me.
         "tools/ship/changed.mjs",
+        // 2026-12-25 -- a pretend headset, handed to a page before its own scripts run: a stand-in for tests has no other user than a test, and tools/ship/townHeadset-selfcheck.mjs is it. By name, by me.
+        "tools/ship/fakeHeadset.mjs",
         "ai-bridge/scrapeRouter.mjs",
         "anim/reachIK.mjs",
         "brain/agent/dispatch.js",

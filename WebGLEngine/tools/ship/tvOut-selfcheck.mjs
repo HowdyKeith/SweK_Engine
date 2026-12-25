@@ -99,7 +99,7 @@ await section(() => {
     ok("!! each button imports ui/tvOut.js on its click: TV OFF stops, TO TV mirrors the page, LIVE TV streams the canvas; LIVE TV is disabled on a page with no canvas", /cfg\.action === "tv" \|\| cfg\.action === "tvlive" \|\| cfg\.action === "tvoff"/.test(sg) && /await import\("\.\/tvOut\.js"\)/.test(sg) && /tv\.stopTv\(\)/.test(sg) && /tv\.sharePage\(to\)/.test(sg) && /tv\.startLive\(to, \{ audio: !!pick\.audio \}\)/.test(sg) && /tv\.pickTv\(btn, \{ audioOption: cfg\.action === "tvlive" \}\)/.test(sg)
         && /cfg\.action === "tvlive" && typeof document !== "undefined" && !document\.querySelector\("canvas"\)\) disable/.test(sg));
     const i = srv.indexOf('wss.on("connection", (ws, req) => {');
-    ok("!! the bridge takes /tv/live FIRST inside its one WebSocketServer (whose verifyClient applies the trust rule), not with a second upgrade listener", i > 0 && /if \(String\(req\.url \|\| ""\)\.split\("\?"\)\[0\] === "\/tv\/live"\) \{ tvpipeBridge\.attachLive\(ws\); return; \}/.test(srv.slice(i, i + 700)) && /verifyClient: \(info, cb\) => \{ try \{ cb\(_isTrustedReq\(info\.req\)/.test(srv));
+    ok("!! the bridge takes /tv/live FIRST inside its one WebSocketServer (whose verifyClient applies the trust rule), not with a second upgrade listener", i > 0 && /if \(String\(req\.url \|\| ""\)\.split\("\?"\)\[0\] === "\/tv\/live"\) \{ if \(tunnelVisitor\.viaTunnel\(req\) && !authEnabled\(\)\) ws\.close\(\); else tvpipeBridge\.attachLive\(ws\); return; \}/.test(srv.slice(i, i + 900)) && /verifyClient: \(info, cb\) => \{ try \{ cb\(_isTrustedReq\(info\.req\)/.test(srv));
 });
 
 await section(async () => {

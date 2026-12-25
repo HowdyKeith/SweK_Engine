@@ -1129,8 +1129,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-24 (the owner's real lamps in Avatar Town): gates 3305 -> 3306, usesOk 3270 -> 3271, definesOk 3200 -> 3201, nameFirst 3085 -> 3086. Read off the gate.
     // 2026-12-24 (a camera to hold in Avatar Town and its film on a TV): gates 3306 -> 3307, usesOk 3271 -> 3272, unknownSignature 85 -> 86. Read off the gate.
     // 2026-12-24 (Avatar Town in a headset, with your own hands): gates 3307 -> 3309, usesOk 3272 -> 3274, unknownSignature 86 -> 88. Read off the gate.
-    gates: 3309, usesOk: 3274, definesOk: 3201, importsOk: 0,
-    distinctDefinitions: 79, nameFirst: 3086, condFirst: 100, unknownSignature: 88,
+    // 2026-12-25 (the big screen in Avatar Town, and films on a Roku without AirPlay): gates 3309 -> 3312, usesOk 3274 -> 3277, unknownSignature 88 -> 91. Read off the gate.
+    gates: 3312, usesOk: 3277, definesOk: 3201, importsOk: 0,
+    distinctDefinitions: 79, nameFirst: 3086, condFirst: 100, unknownSignature: 91,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

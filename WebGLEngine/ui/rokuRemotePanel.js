@@ -279,7 +279,7 @@ export function mountRokuRemotePanel() {
     // ECP /input. Roku has no browser, but it'll play an HTTP video stream natively.
     root.appendChild(el("div", H, "Cast video → Roku"));
     const castHint = el("div", { ...DIM, fontSize: "9.5px", lineHeight: "1.45", marginBottom: "3px" },
-        "Plays an HLS/MP4 stream on the TV (H.264 + AAC). Use a go2rtc camera or paste any URL. Wake the TV with ⏻ first.");
+        "Plays an HLS/MP4 stream on the TV (H.264 + AAC), through the free Media Assistant channel: add it once from the Roku's channel store. Use a go2rtc camera or paste any URL.");
     root.appendChild(castHint);
     const g2Row = el("div", { display: "flex", gap: "4px", alignItems: "center" });
     const g2Base = el("input", { flex: "1", padding: "3px 5px", background: "#0b1422", border: "1px solid #356", color: "#cde", fontSize: "10px" });
@@ -327,9 +327,9 @@ export function mountRokuRemotePanel() {
         const ipv = ip.value.trim(); if (!ipv) { setStatus("enter Roku IP first", "#f88"); return; }
         const url = castUrl.value.trim(); if (!url) { setStatus("pick a camera or paste a URL", "#fa8"); return; }
         setStatus("casting to Roku…", "#9cf"); castGo.style.opacity = "0.5";
-        const j = await jpost("/roku/cast", { ip: ipv, url, format: fmtSel.value, via: viaChk.checked ? "dev" : "input" }).catch(() => null);
+        const j = await jpost("/roku/cast", { ip: ipv, url, format: fmtSel.value, via: viaChk.checked ? "dev" : "auto" }).catch(() => null);
         castGo.style.opacity = "1";
-        if (j && j.ok) setStatus("▶ casting (" + (j.format || "?") + ") — use ⏯/⏹ to control", "#9f8");
+        if (j && j.ok) setStatus("▶ casting (" + (j.format || "?") + (j.channel ? ", " + j.channel : "") + ") — use ⏯/⏹ to control", "#9f8");
         else setStatus("cast failed: " + ((j && j.error) || "?"), "#f88");
     });
 

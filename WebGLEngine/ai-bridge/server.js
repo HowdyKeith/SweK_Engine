@@ -2154,6 +2154,7 @@ const wledBridge = require("./wledBridge.js");           // v1115 — WLED HTTP 
 const goveeBridge = require("./goveeBridge.js");         // v1286 — Govee cloud-API smart-light control
 const townHome = require("./townHome.js").createTownHome({ ha: haBridge, govee: goveeBridge, wled: wledBridge, rgb: rgbBridge });   // 2026-12-24 -- /town/home: the owner's real lamps, in one plain list
 const townClips = require("./townClips.js").createTownClips({ self: () => `${USE_HTTPS ? "https" : "http"}://127.0.0.1:${PORT}` });   // 2026-12-24 -- a film from Avatar Town, on its way to a TV
+const rokuTv = require("./rokuTv.js").createRokuTv({ clips: townClips, bun: _isBunRuntime, cache: path.join(__dirname, "discovery-cache.json"), off: process.env.SWEK_ROKU === "off", door: () => (appScheme === "https" ? 0 : PORT) });   // 2026-12-25 -- a Roku without AirPlay as a TV
 const xboxBridge = require("./xboxBridge.js");           // v1298 — Xbox Device Portal (Dev Mode) REST control
 const presenceWatch = require("./presenceWatchBridge.js"); // v1302 — bridge presence routing + room-occupancy rules
 const airWatch = require("./airWatchBridge.js"); // v1313 — watch a PM2.5 sensor; haze feed + bad-air reactions
@@ -2629,6 +2630,7 @@ const subAquariumBridge = require("./subAquariumBridge.js"); // UNNUMBERED -- th
 const subAquarium = subAquariumBridge.createBridge({ root: path.resolve(__dirname, "..") });
 const exportBridge = require("./exportBridge.js");
 const aiUsageBridge = require("./aiUsageBridge.js");
+const tvs = require("./tvs.js").createTvs({ tvpipe: require("./tvpipeBridge.js"), roku: rokuTv });   // 2026-12-25 -- every TV under one name: tvpipe's, and a Roku without AirPlay
 const tvpipeBridge = require("./tvpipeBridge.js");   // SweK to a TV (AirPlay, Chromecast) through tvpipe: /tv/*   // the dock's AI usage-limit gauges: GET /ai/usage
 const codemapBridge = require("./codemapBridge.js");   // v2519 -- the tree as a 3D city, coloured by the vNNNN markers it already carries   // /export/mp4 : webm clip -> YouTube-ready mp4 + description sidecar   // v2221 — POST /fleet/announce : when a peer sails into/out of the fleet, fan the event out to peers as an announcement. Trusted requests only: it broadcasts.
 const httpRange = require("./httpRange.js");   // v2208 — RFC 7233 byte ranges: seeking in a <video>, a page out of a CBZ, a television.
@@ -4706,6 +4708,7 @@ function _swekStore() {
 const server = http.createServer((req, res) => {
     // 2026-12-24 -- a tunnel's visitor is asked for the password HERE, before the thirty-odd bridges below that answer ahead of the auth gate
     { const halt = tunnelVisitor.stop(req, { enabled: authEnabled, authed: reqAuthed, isPublic: (p) => AUTH_PUBLIC.has(p) }); if (halt) { res.writeHead(halt.status, halt.location ? { Location: halt.location } : { "Content-Type": "application/json" }); res.end(halt.location ? undefined : JSON.stringify({ ok: false, error: halt.error })); return; } }
+    if (rokuTv.serve(req, res)) return;   // 2026-12-25 -- a Roku coming for the film it was given: it cannot type a password, and the address is one nobody can guess (ai-bridge/rokuTv.js)
     // v1912 — register remote (through-tunnel) sessions for EVERY request, not only static-file
     // serves. Previously _noteRemote ran only inside serveStaticFile(), reached AFTER the API routes
     // return — so a remote client hitting API endpoints (or an idle browser only polling
@@ -10079,7 +10082,8 @@ ${text.replace(/'/g, "''")}
                 });
                 if (!reachable) return reply({ ok: false, error: "source URL not reachable — start the stream first (or pass check:false to skip the pre-flight)" });
             }
-            const path = String(j.via || "input") === "dev"
+            if (String(j.via || "auto") === "auto") { rokuTv.cast(rip, url, fmt).then(reply, (e) => reply({ ok: false, error: String((e && e.message) || e), code: (e && e.code) || undefined })); return; }   // 2026-12-25 -- through the channel that is on it: Roku's own player is said to be closed to other programs since 2022
+            const path = String(j.via) === "dev"
                 ? `/launch/dev?contentId=${encodeURIComponent(url)}&mediaType=${encodeURIComponent(fmt)}`   // deep-link the sideloaded VoxelCaster channel
                 : `/input/${encodeURIComponent(fmt)}?url=${encodeURIComponent(url)}`;                        // native ECP media player
             const r2 = await new Promise((resolve) => {
@@ -10180,100 +10184,10 @@ ${text.replace(/'/g, "''")}
         return;
     }
 
-    // v733 — Roku SSDP discovery. Sends M-SEARCH UDP multicast and listens
-    // for responses for ~2 seconds, returning {ip, name?, model?} for each
-    // device found. Roku devices respond to ST: roku:ecp specifically.
-    //
-    // v741 — robustness pass for "no Rokus found" reports:
-    //   • setMulticastTTL(4) — some routers drop TTL=1 packets at the gateway
-    //   • addMembership() to explicitly join the 239.255.255.250 group
-    //   • send M-SEARCH 3 times spaced 600ms apart (some Rokus only ACK once)
-    //   • timeout bumped from 2.5s to 4.5s
-    //   • log responses to bridge console so user can see if packets arrive
-    // v733/v1110 — Roku discovery. SSDP M-SEARCH is unreliable on dev machines
-    // with multiple adapters (Hyper-V/WSL/VPN), because the multicast goes out
-    // the OS default interface, not necessarily the LAN with the Rokus. So we
-    // (a) blast M-SEARCH out EVERY local IPv4 interface, AND (b) directly scan
-    // each /24 on port 8060 (Roku ECP) for /query/device-info — the scan finds
-    // Rokus even when multicast is blocked. Results from both are merged.
+    // v733/v741/v1110 -- Roku discovery: called aloud (SSDP) out of every interface, since the default one is often not the home's, and knocked at on port 8060 across each /24, which finds a
+    // Roku where multicast is blocked. 2026-12-25: moved as it stood into ai-bridge/rokuTv.js, where the list of TVs asks the same.
     if (req.method === "GET" && req.url.startsWith("/roku/discover")) {
-        (async () => {
-            const os = require("os");
-            const http = require("http");
-            const dgram = require("dgram");
-            const startMs = Date.now();
-            const noScan = /[?&]scan=0/.test(req.url);
-            const found = new Map();   // ip -> { ip, name?, model?, via }
-
-            // local non-internal IPv4 interfaces
-            const ifaces = [];
-            try {
-                const nis = os.networkInterfaces();
-                for (const name of Object.keys(nis)) for (const a of (nis[name] || []))
-                    if (a.family === "IPv4" && !a.internal && a.address) ifaces.push({ name, address: a.address });
-            } catch {}
-
-            // confirm a Roku at ip + pull its name/model
-            const probe = (ip) => new Promise(r2 => {
-                const rq = http.request({ host: ip, port: 8060, path: "/query/device-info", method: "GET", timeout: 1000 }, rs => {
-                    if (rs.statusCode !== 200) { rs.resume(); return r2(null); }
-                    let body = ""; rs.on("data", c => body += c); rs.on("end", () => {
-                        if (!/<device-info|roku/i.test(body)) return r2(null);
-                        const fm = body.match(/<friendly-device-name>([^<]+)</) || body.match(/<user-device-name>([^<]+)</);
-                        const mm = body.match(/<model-name>([^<]+)</);
-                        r2({ ip, name: fm ? fm[1].trim() : "(roku)", model: mm ? mm[1].trim() : "" });
-                    });
-                });
-                rq.on("error", () => r2(null));
-                rq.on("timeout", () => { rq.destroy(); r2(null); });
-                rq.end();
-            });
-
-            // 1) SSDP M-SEARCH out every interface (skipped on Bun — dgram panic;
-            //    the /24 scan below still finds Rokus reliably)
-            const ssdp = _isBunRuntime ? Promise.resolve() : new Promise(resolve => {
-                let sock; try { sock = dgram.createSocket({ type: "udp4", reuseAddr: true }); } catch { return resolve(); }
-                const hits = new Set();
-                sock.on("message", (msg, rinfo) => {
-                    const m = msg.toString().match(/LOCATION:[^\r\n]*?\/\/([\d.]+)/i);
-                    hits.add(m ? m[1] : rinfo.address);
-                });
-                sock.on("error", () => {});
-                sock.bind(0, () => {
-                    try { sock.setBroadcast(true); } catch {}
-                    try { sock.setMulticastTTL(4); } catch {}
-                    try { sock.addMembership("239.255.255.250"); } catch {}
-                    const buf = Buffer.from("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: roku:ecp\r\n\r\n");
-                    const blast = () => { for (const itf of (ifaces.length ? ifaces : [{ address: "0.0.0.0" }])) { try { sock.setMulticastInterface(itf.address); } catch {} try { sock.send(buf, 0, buf.length, 1900, "239.255.255.250"); } catch {} } };
-                    blast(); setTimeout(blast, 600); setTimeout(blast, 1500);
-                    setTimeout(() => { try { sock.close(); } catch {} hits.forEach(ip => { if (!found.has(ip)) found.set(ip, { ip, via: "ssdp" }); }); resolve(); }, 3000);
-                });
-            });
-
-            // 2) direct /24 scan on port 8060 (the reliable path)
-            const scan = (async () => {
-                if (noScan) return;
-                const bases = []; const seen = new Set();
-                for (const itf of ifaces) { const m = itf.address.match(/^(\d+\.\d+\.\d+)\.\d+$/); if (m && !seen.has(m[1])) { seen.add(m[1]); bases.push(m[1]); } }
-                const targets = [];
-                for (const base of bases.slice(0, 4)) for (let i = 1; i <= 254; i++) targets.push(`${base}.${i}`);
-                let idx = 0; const CONC = 96;
-                await Promise.all(Array.from({ length: Math.min(CONC, targets.length) }, async () => {
-                    while (idx < targets.length) { const ip = targets[idx++]; const d = await probe(ip); if (d) found.set(ip, Object.assign({ via: "scan" }, d)); }
-                }));
-            })();
-
-            await Promise.all([ssdp, scan]);
-            // v1180 — on Bun the SSDP half was skipped; fold in any Node-primed Rokus.
-            if (_isBunRuntime) { try { const cache = JSON.parse(fs.readFileSync(path.join(__dirname, "discovery-cache.json"), "utf8")); if (cache && Array.isArray(cache.roku) && (Date.now() - (cache.ts || 0) < 30 * 60 * 1000)) for (const rk of cache.roku) { if (rk && rk.ip && !found.has(rk.ip)) found.set(rk.ip, { ip: rk.ip, name: rk.name, model: rk.model, via: "primed" }); } } catch {} }
-            // enrich SSDP-only hits that have no name yet
-            await Promise.all([...found.values()].filter(d => !d.name).map(async d => { const info = await probe(d.ip); if (info) Object.assign(d, info); }));
-
-            const devices = [...found.values()].map(d => ({ ip: d.ip, name: d.name || "(roku)", model: d.model || "", via: d.via || "ssdp" }));
-            const subnets = [...new Set(ifaces.map(i => (i.address.match(/^(\d+\.\d+\.\d+)\./) || [])[1]).filter(Boolean))];
-            res.writeHead(200, { "Content-Type": "application/json" });
-            res.end(JSON.stringify({ ok: true, count: devices.length, devices, scannedSubnets: subnets.slice(0, 4), elapsedMs: Date.now() - startMs }));
-        })();
+        rokuTv.find({ scan: !/[?&]scan=0/.test(req.url) }).then((r) => sendJson({ ok: true, count: r.devices.length, devices: r.devices.map((d) => ({ ip: d.ip, name: d.name || "(roku)", model: d.model || "", via: d.via === "before" ? "ssdp" : d.via || "ssdp" })), scannedSubnets: r.subnets, elapsedMs: r.elapsedMs }), (e) => sendJson({ ok: false, error: String((e && e.message) || e), devices: [] }));
         return;
     }
 
@@ -12569,11 +12483,11 @@ ${text.replace(/'/g, "''")}
     if (req.url.split("?")[0].startsWith("/tv/") && !/\.\w+$/.test(req.url.split("?")[0])) {
         const p = req.url.split("?")[0];
         if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only: this puts a picture on a television" }, 403); return; }
-        if (p === "/tv/status" && req.method === "GET") { sendJson(tvpipeBridge.status()); return; }
-        if (p === "/tv/devices" && req.method === "GET") { const t = new URL(req.url, "http://x").searchParams.get("timeout"); tvpipeBridge.devices({ timeout: t ? Number(t) : undefined }).then(sendJson, (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); return; }
-        if (req.method === "POST" && (p === "/tv/share" || p === "/tv/play" || p === "/tv/pattern")) { readJson((d) => { tvpipeBridge.start(p.slice(4), d || {}).then(sendJson, (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); }); return; }
-        if (req.method === "POST" && p === "/tv/stop") { readJson((d) => { tvpipeBridge.stop(d && d.id).then((ids) => sendJson({ ok: true, stopped: ids }), (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); }); return; }
-        if (req.method === "POST" && p === "/tv/pin") { readJson((d) => sendJson(tvpipeBridge.answerPin(d && d.id, d && d.pin))); return; }
+        if (p === "/tv/status" && req.method === "GET") { sendJson(tvs.status()); return; }
+        if (p === "/tv/devices" && req.method === "GET") { const t = new URL(req.url, "http://x").searchParams.get("timeout"); tvs.devices({ timeout: t ? Number(t) : undefined }).then(sendJson, (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); return; }
+        if (req.method === "POST" && (p === "/tv/share" || p === "/tv/play" || p === "/tv/pattern")) { readJson((d) => { tvs.start(p.slice(4), d || {}).then(sendJson, (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); }); return; }
+        if (req.method === "POST" && p === "/tv/stop") { readJson((d) => { tvs.stop(d && d.id).then((ids) => sendJson({ ok: true, stopped: ids }), (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); }); return; }
+        if (req.method === "POST" && p === "/tv/pin") { readJson((d) => sendJson(tvs.answerPin(d && d.id, d && d.pin))); return; }
         sendJson({ ok: false, error: "no such /tv/ route" }, 404); return;
     }
     // GET /ai/usage -- how much of the Claude Code and Codex subscription limits is used (five-hour session and week), for the dock's
@@ -20060,7 +19974,8 @@ wss.on("connection", (ws, req) => {
     // /tv/live -- the page's canvas, encoded in the page, to a TV through tvpipe (ai-bridge/tvpipeBridge.js). Taken here, inside the one WebSocketServer,
     // rather than by a second "upgrade" listener: ws answers every upgrade on the port, so a second listener would fight it for the socket. The
     // server's verifyClient has already applied the bridge's trust rule to this socket.
-    if (String(req.url || "").split("?")[0] === "/tv/live") { tvpipeBridge.attachLive(ws); return; }
+    // 2026-12-25 -- and as with the lamps: nobody through a tunnel until there is a password.
+    if (String(req.url || "").split("?")[0] === "/tv/live") { if (tunnelVisitor.viaTunnel(req) && !authEnabled()) ws.close(); else tvpipeBridge.attachLive(ws); return; }
     // v1234 — swallow per-client WS errors (client dropped off network, etc.) so
     // they don't bubble to uncaughtException. Without this, a phone leaving wifi
     // mid-send raises an unhandled 'error' on the ws.

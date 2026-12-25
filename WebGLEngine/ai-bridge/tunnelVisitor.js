@@ -8,7 +8,7 @@
 // WITH NO PASSWORD SET there is nothing to log in with, so the pages stay open as they were; only the terminal, and setting the password, are kept for this computer.
 // ...AND, SINCE THE SAME DAY, THE HOUSE: what works real lamps, plugs, blinds, valves and locks is not done for a tunnel's visitor while there is no password, for then nobody knows who asks.
 // Gate: tools/ship/tunnelLogin-selfcheck.mjs.
-const HOUSE = /^\/(ha|govee|wled|rgb|water)\//;
+const HOUSE = /^\/(ha|govee|wled|rgb|water|tv|roku)\//;   // 2026-12-25 -- and the televisions
 const MARKS = Object.freeze(["cf-connecting-ip", "cf-ray", "tailscale-funnel-request", "x-forwarded-for", "x-forwarded-host", "forwarded"]);
 const viaTunnel = (req) => { const h = (req && req.headers) || {}; return MARKS.some((k) => h[k] !== undefined); };
 /** null to let the request on, or how to answer it: { status, location } for somebody opening a page, { status, error } for anything else. */

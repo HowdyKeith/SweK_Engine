@@ -84,28 +84,35 @@ export function watchPins(ask = (name) => window.prompt(`Enter the PIN shown on 
     return () => { on = false; };
 }
 
-/** A small list of the TVs tvpipe can see, under `anchor`; resolves to the name picked, or null. */
-export async function pickTv(anchor, { audioOption = false } = {}) {
-    const d = await json("/tv/devices");   // tvpipe's discovery; not installed, or no SDK, comes back as { ok: false, error } naming how to install it
+const NAMES = new Map([["browser", "the player page of this engine's computer"]]);
+/** What a TV is called, for whoever reads it: a Roku without AirPlay is picked by its address on the network ("roku:192.168.1.20"). Several are named together. */
+export const nameOf = (to) => { const l = (Array.isArray(to) ? to : [to]).map((t) => NAMES.get(t) || String(t)); return l.length < 2 ? l[0] || "" : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]; };
+/** A small list of the TVs that can be reached, under `anchor`; resolves to the one picked, or null. With `several` more than one can be ticked, and then a list comes back. With `roku` those without AirPlay are
+ *  offered too (ai-bridge/rokuTv.js): they take a film or the live picture, never a whole page. */
+export async function pickTv(anchor, { audioOption = false, several = false, roku = false } = {}) {
+    const d = await json("/tv/devices");   // both ways of looking (ai-bridge/tvs.js); tvpipe not installed, and no Roku either, comes back as { ok: false, error } naming how to install it
     if (!d.ok) throw new Error(d.error || "tvpipe could not look for TVs");
-    const list = [...(d.devices || []).filter((x) => x.video), { name: "browser", protocols: ["browser"], model: "a player page on this computer" }];
+    const video = (d.devices || []).filter((x) => x.video), only = video.filter((x) => String(x.to || "").startsWith("roku:")), tvs = roku ? video : video.filter((x) => !only.includes(x)), list = [...tvs, ...(d.note ? [] : [{ name: "browser", protocols: ["browser"], model: "a player page on this computer" }])];
+    for (const x of tvs) NAMES.set(x.to || x.name, x.name);
     return new Promise((resolve) => {
         const box = document.createElement("div"), r = anchor.getBoundingClientRect();
-        Object.assign(box.style, { position: "fixed", left: Math.max(8, Math.min(window.innerWidth - 248, r.left)) + "px", top: Math.min(window.innerHeight - 40, r.bottom + 6) + "px", width: "240px", zIndex: 99999,
+        Object.assign(box.style, { position: "fixed", left: Math.max(8, Math.min(window.innerWidth - 248, r.left)) + "px", top: Math.min(window.innerHeight - 40, r.bottom + 6) + "px", width: "240px", maxHeight: "calc(100vh - 16px)", overflowY: "auto", boxSizing: "border-box", zIndex: 99999,
             background: "rgba(10,14,22,0.96)", border: "1px solid #2a3a52", borderRadius: "8px", padding: "6px", font: "12px system-ui, sans-serif", color: "#e8eefc" });
-        let cb = null;
-        const close = (v) => { box.remove(); removeEventListener("keydown", esc); resolve(v == null ? null : audioOption ? { to: v, audio: !!(cb && cb.checked) } : v); }, esc = (e) => { if (e.key === "Escape") close(null); };
-        const head = document.createElement("div"); head.textContent = list.length > 1 ? "Send to which TV?" : "No TVs found -- only this computer's player page:"; head.style.cssText = "padding:4px 6px;color:#8c98ad";
-        box.appendChild(head);
+        let cb = null, many = null;   // `many`: those ticked, once more than one is wanted
+        const close = (v) => { box.remove(); removeEventListener("keydown", esc); resolve(v == null ? null : audioOption ? { to: v, audio: !!(cb && cb.checked) } : v); }, esc = (e) => { if (e.key === "Escape") close(null); }, say = (text) => { const p = document.createElement("div"); p.textContent = text; p.style.cssText = "padding:4px 6px;color:#8c98ad"; box.appendChild(p); return p; }, press = (text, how, f) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.style.cssText = how; b.onclick = f; return b; };
+        const ROW = "display:block;width:100%;text-align:left;padding:6px;margin:2px 0;background:#141c28;color:inherit;border:1px solid #24304a;border-radius:6px;cursor:pointer", place = () => { const r2 = box.getBoundingClientRect(); if (r2.bottom > window.innerHeight - 8) box.style.top = Math.max(8, window.innerHeight - 8 - r2.height) + "px"; };   // 2026-12-24 -- the whole list is on the screen when the button is low on it
+        const head = say(tvs.length ? "Send to which TV?" : list.length ? "No TVs found -- only this computer's player page:" : "No TVs found."), rows = [];
         for (const dev of list) {
-            const b = document.createElement("button"); b.type = "button";
-            b.textContent = `${dev.name}${dev.protocols.length ? "  (" + dev.protocols.join(", ") + (dev.pin && !dev.paired ? ", asks for a PIN" : "") + ")" : ""}`;
-            b.style.cssText = "display:block;width:100%;text-align:left;padding:6px;margin:2px 0;background:#141c28;color:inherit;border:1px solid #24304a;border-radius:6px;cursor:pointer";
-            b.onclick = () => close(dev.name); box.appendChild(b);
+            const v = dev.to || dev.name, how = dev.to ? "Roku" + (dev.airplay ? "; faster with AirPlay switched on" : "") : dev.protocols.join(", ") + (dev.pin && !dev.paired ? ", asks for a PIN" : ""), text = dev.name + (how ? `  (${how})` : "");
+            const b = press(text, ROW, () => { if (!many) return close(v); if (many.has(v)) many.delete(v); else many.add(v); mark(); }); rows.push([b, v, text]); box.appendChild(b);
         }
+        const all = press("", ROW + ";background:#1d3a5c;text-align:center;font-weight:600", () => { const l = [...many]; close(l.length === 1 ? l[0] : l); });
+        const mark = () => { for (const [b, v, text] of rows) { b.setAttribute("aria-pressed", String(many.has(v))); b.textContent = (many.has(v) ? "\u2611 " : "\u2610 ") + text; } all.textContent = many.size > 1 ? `Send to these ${many.size}` : many.size ? "Send to this one" : "Tick the TVs you want"; all.disabled = !many.size; };
+        if (several && tvs.length > 1) { const more = press("More than one TV\u2026", "display:block;margin-top:4px;padding:4px 6px;background:none;color:#9cc4ff;border:none;cursor:pointer", () => { many = new Set(); head.textContent = "Send to which TVs?"; more.replaceWith(all); mark(); place(); rows[0][0].focus(); }); box.appendChild(more); }
+        if (only.length && !roku) say(`${only.map((x) => x.name).join(", ")}: a Roku without AirPlay cannot show a whole page.`); if (d.note) say(`Other TVs were not looked for: ${d.note}`);
         if (audioOption) { const lab = document.createElement("label"); lab.style.cssText = "display:flex;gap:6px;align-items:center;padding:4px 6px;color:#c8d2e2;cursor:pointer"; cb = document.createElement("input"); cb.type = "checkbox"; lab.appendChild(cb); lab.appendChild(document.createTextNode("with this tab's sound (the browser asks once)")); box.appendChild(lab); }
-        const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.style.cssText = "margin-top:4px;padding:4px 8px;background:none;color:#8c98ad;border:none;cursor:pointer"; cancel.onclick = () => close(null);
-        box.appendChild(cancel); document.body.appendChild(box); addEventListener("keydown", esc); { const r2 = box.getBoundingClientRect(); if (r2.bottom > window.innerHeight - 8) box.style.top = Math.max(8, window.innerHeight - 8 - r2.height) + "px"; const b1 = box.querySelector("button"); if (b1) b1.focus(); }   // 2026-12-24 -- the whole list is on the screen when the button is low on it, and the keys go to it
+        box.appendChild(press("Cancel", "margin-top:4px;padding:4px 8px;background:none;color:#8c98ad;border:none;cursor:pointer", () => close(null)));
+        document.body.appendChild(box); addEventListener("keydown", esc); place(); const b1 = box.querySelector("button"); if (b1) b1.focus();   // ...and the keys go to it
     });
 }
 
