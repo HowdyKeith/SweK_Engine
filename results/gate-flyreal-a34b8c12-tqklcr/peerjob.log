@@ -1,0 +1,108 @@
+
+0. THE REGISTER AS COMMITTED, AND THE SHAPE OF THESE FILES   [0.0 s]
+  PASS  the register (docs/fly-real.md, everything before a score section) is as it was committed before the code (sha-256), with its 28 rows   28 rows, 18.82 expected
+  PASS  the 14 files of the round are there and plain ASCII
+  PASS  !! FB1 (a hard row), first half: the modules that move the fly, paint it, pace it and speak for it name no clock, no random source and no page
+  PASS  the scan sees such a name when it is there, and does not see one in a comment
+  PASS  they import only each other, today's fly and the vendored three.js   10 imports
+  PASS  and that scan sees an import wherever it stands in a line, and none in a comment
+
+1. THE PACKED MODEL (FA1, FA4)   [0.1 s]
+  PASS  !! FA1 (a hard row), the pins: fly.json, fly.bin and upstream's LICENSE are the bytes this round committed (sha-256)
+  PASS  the licence is the Apache License 2.0 whole, and PROVENANCE.txt says whose the model is, which commit, what was changed and what was left out
+  PASS  fly.json says where it came from and what was changed, and its own numbers for fly.bin are right
+  PASS  FA4: what the page downloads for the model is at most 3.0 MB   2.52 MB
+  PASS  the whole fly is there: 67 bodies, 102 joints that turn, 85 meshes, 272,550 triangles, six feet   67, 102, 85, 272550, 6
+  PASS  the reader refuses a file that is one byte short, and one whose triangles were damaged   flyRealMesh.decodeFly: thorax points at vertex -1 of 9158
+
+2. THE SKELETON AND THE SKIN AGAINST MUJOCO'S OWN NUMBERS (FA3)   [0.2 s]
+  PASS  the reference holds MuJoCo's numbers for the same bodies, joints and meshes in the same order, in eight poses   MuJoCo 4.2.0
+  PASS  !! FA3 (a hard row): in eight poses drawn at random inside the published ranges all 67 bodies are where MuJoCo puts them, to 1e-5 mm, and turned as it turns them, to 1e-5   worst place 7.95e-8 mm, worst turn 5.00e-8
+  PASS  the skin hangs on them as MuJoCo hangs it: one triangle of each of the 85 meshes in four of those poses, every corner within 0.1 micrometre   1020 corners, worst 2.14e-5 mm
+  PASS  each leg's foot point is the lowest point of its claw when the fly stands   6.25e-6 mm
+
+3. THE NINE STATES (FB1, FB2, FB3, FB5, FB6)   [0.2 s]
+  PASS  the nine states are today's fly's nine, and the depth is known for every shape the authors gave the head, thorax and abdomen   10 shapes
+    rest      252 different poses   feet miss 0.0000 mm   on the ground at least 5   lowest -0.0000 mm   deepest leg 0.0000 mm 
+    groom    1273 different poses   feet miss 0.0000 mm   on the ground at least 4   lowest -0.0011 mm   deepest leg 0.0000 mm L1 point 0 in thorax_collision at 14.96 s
+    walk     1990 different poses   feet miss 0.0007 mm   on the ground at least 3   lowest -0.0053 mm   deepest leg 0.0240 mm R3 point 12 in abdomen_2_collision at 19.95 s
+    feed     1998 different poses   feet miss 0.0057 mm   on the ground at least 6   lowest -0.0055 mm   deepest leg 0.0000 mm 
+    freeze      1 different poses   feet miss 0.0039 mm   on the ground at least 6   lowest -0.0035 mm   deepest leg 0.0000 mm 
+    sing     2000 different poses   feet miss 0.0000 mm   on the ground at least 6   lowest -0.0001 mm   deepest leg 0.0103 mm R3 point 11 in abdomen_3_collision at 1.49 s
+    takeoff  2000 different poses   feet miss   -    mm   on the ground at least -   lowest    -    mm   deepest leg 0.0007 mm L1 point 1 in thorax_collision at 0.20 s
+    flight   2000 different poses   feet miss   -    mm   on the ground at least -   lowest    -    mm   deepest leg 0.0000 mm R1 point 0 in thorax_collision at 4.40 s
+    caught   2000 different poses   feet miss   -    mm   on the ground at least -   lowest    -    mm   deepest leg 0.0071 mm R3 point 12 in abdomen_3_collision at 9.81 s
+  PASS  !! FB1 (a hard row): every number of the nine states at 2,000 times each is finite
+  PASS  !! FB1 (a hard row): asked again in the opposite order, all 18,000 poses are the same to the last bit
+  PASS  !! FB2 (a hard row): in all of them no joint and no beat of a wing is outside the range the model's authors published
+  PASS  FB3: every standing foot is within 0.02 mm of its place on the ground, in rest, freeze, feed, sing, the standing legs of a groom and the stance of a walk   worst 0.0057 mm
+  PASS  and enough of them stand: all six when feeding, freezing and singing, five or more at rest, four when cleaning, three or more in a walk
+  PASS  FB5: in the states that stand on the ground no vertex of the model is more than 0.03 mm below it   lowest -0.0055 mm
+  PASS  FB6: no leg goes through the body: no point along a leg's bones is more than 0.03 mm deeper in the authors' shapes of head, thorax and abdomen than in their own standing pose, in all nine states   deepest 0.0240 mm
+  PASS  the states move, but freeze: each of the other eight shows more than 100 different poses, freeze one   rest 252, groom 1273, walk 1990, feed 1998, freeze 1, sing 2000, takeoff 2000, flight 2000, caught 2000
+  PASS  while the poser says a resting fly will be still, it is: the same pose to the last bit until the time it gave; a frozen one is still for good, a walking one never   306 stretches, the longest 8.88 s
+  PASS  a state nobody knows is refused by name
+  PASS  a front leg that cleans the head brushes it: the middle line of the leg comes within 0.06 mm of the head's real skin in three of ten moments of its passes, and never into it   left 0.028 mm at the nearest and 43 percent of the time, right 0.028 mm and 37 percent, over 4 seeds
+
+4. THE WALK AGAINST THE GROUND (FB4)   [8.4 s]
+    gait 0.5   ground  1.32 mm/s   worst slip 0.62 percent over 1821 pairs of moments   the lowest swing rises 0.24 mm
+    gait 0.75  ground  1.98 mm/s   worst slip 0.67 percent over 1797 pairs of moments   the lowest swing rises 0.24 mm
+    gait 1     ground  2.65 mm/s   worst slip 0.66 percent over 1725 pairs of moments   the lowest swing rises 0.24 mm
+    gait 1.5   ground  3.97 mm/s   worst slip 0.55 percent over 1725 pairs of moments   the lowest swing rises 0.24 mm
+    gait 2     ground  5.29 mm/s   worst slip 0.43 percent over 1629 pairs of moments   the lowest swing rises 0.22 mm
+    gait 2.5   ground  6.62 mm/s   worst slip 0.31 percent over 1437 pairs of moments   the lowest swing rises 0.22 mm
+    gait 3     ground  7.94 mm/s   worst slip 0.24 percent over 1437 pairs of moments   the lowest swing rises 0.23 mm
+  PASS  FB4: a standing foot moves against the moving ground at no more than 2 percent of the ground's speed, at gaits 0.5 to 3   worst 0.67 percent
+  PASS  the ground goes by faster the faster it steps, in step with the gait, and every swinging leg leaves the ground
+
+5. THE 72 CHANGES OF STATE, AS THE PAGE MAKES THEM (FB7, FB2)   [9.1 s]
+  PASS  FB7: over the 72 changes between states, 60 times a second, no joint but a beating wing's turns more than 0.5 rad between two pictures   the most is 0.272: feed to takeoff, haustellum 0.05 s in
+  PASS  !! FB2 (a hard row), in the changes: no joint is outside its published range on the way from one state to another
+  PASS  no claw goes more than 0.03 mm under the ground on the way   lowest -0.0075 mm, rest to groom
+  PASS  0.8 s after a change the fly is in the new state's own pose, to the last bit
+  PASS  a change takes from a tenth of a second to half of one, and an error's takeoff starts within 0.18 s
+  PASS  a change has gone on since the last picture: a slow page is there at once, one that slept starts with a small step, and a change that has just begun has not moved yet   1.000, 0.012, 0.001, 0.000
+  PASS  when a walk begins the ground gathers speed with the feet, and never runs backward   2.324 of 2.646 mm in the first second
+
+6. THE RECORDED EPISODES, THROUGH THE DRIVE BOTH FLIES SHARE (FB1, FB2)   [10.7 s]
+  PASS  !! FB1 (a hard row): all the episodes the page can play (12 of the hand-written flies, 6 of the trained ones and the 2 picked after looking) give finite poses, in the state the recording says at every moment   8219 poses, 340 changes, states feed, freeze, walk, caught
+  PASS  !! FB1 (a hard row): played a second time they are the same to the last bit
+  PASS  !! FB2 (a hard row): no joint is outside its published range in any of them
+
+7. WHAT IS HANDED TO THE GRAPHICS CARD   [13.5 s]
+  PASS  every triangle is drawn once: the solid skin and the wings together are the 272,550, with every index inside its list   259094 and 13456, and 342848 of the bristles
+  PASS  the wings' clear membranes come first and the veins after them, split where the list says   1000 of 13456
+  PASS  the small bristles are the same ones every time: 10,714 of them, none of a wing, each on the body it grew on
+  PASS  no grown bristle is longer than 0.13 mm, and another seed grows others   the longest 0.121 mm
+  PASS  the baked sky goes from hidden creases to open skin   0 to 255 of 255
+  PASS  every mesh has a colour and a surface
+  PASS  the roughness block is centred on nothing and has no seam where it repeats   mean 128.0, the biggest step at the seam 23, inside 49
+
+8. WHEN THE PAGE DRAWS, HOW FINELY AND FROM WHERE; ITS WORDS; ITS SHAPE   [14.8 s]
+  PASS  a moving fly is drawn every frame; a still one gets its 32 light samples and then nothing more   10 live, 32 samples, 68 times nothing
+  PASS  the average comes in slowly: not at all for the first samples, all of it by the sixteenth, never less than before
+  PASS  anything that moves starts the average again
+  PASS  and so does the page when its size or view changes
+  PASS  a screen of 144 pictures a second gets no more than about 85   100 of 200 frames in 1.39 s
+  PASS  late pictures make it draw more simply, one step at a time and never back; pictures in time change nothing; a fixed level stays
+  PASS  one late picture in twenty does not make it simpler
+  PASS  the panel is drawn at twice its size, the largest view at its own; every step down is coarser or drops the bristles, and nothing goes under half   2, 1.5, 1
+  PASS  the canvas has the frame's own pixels, twice as many a side at most, and never more than two and a half million   2108 x 1186 for a 4K screen
+  PASS  a stretch of a state goes on over a few milliseconds of rounding, and a new gait, state or start begins a new one
+  PASS  the camera stands 20 mm off, above the ground in every view, takes a tall picture from further off and goes up with a flying fly
+  PASS  the words: a button and a present for each of the nine states, a name for each view but the panel's, the credit with its licence and two links
+  PASS  the page says plainly that every movement is a rule and not measured, that no brain drives it, that colours and small bristles are by eye, and that the replays are not a fly's
+  PASS  the page asks nothing of the outside: its imports are this tree's, and the only other addresses are the two links the reader may follow   /ui/flyAvatarDrive.mjs /ui/flyAvatarText.mjs /render/flyActivity.mjs /render/flyRealLook.mjs /ui/flyRealStage.mjs /ui/flyRealPace.mjs /ui/flyRealText.mjs
+  PASS  in the avatar's frame it hides its controls and its note, and hands the frame to today's painted fly when it cannot draw
+  PASS  server.html has one door to the page, right after today's fly's
+
+9. THE SWITCH, AND TODAY'S FLY AS IT WAS (FC6)   [14.8 s]
+  PASS  !! FC6 (a hard row): the switch has `flyreal` once, right after `fly`, and its last three choices are the ones that were asked for   svg,rigged,stickwoman,robotexpressive2,stickman,person,blob,orb,ultron,visi,thead,krbn,ascii,heerich,fly,flyreal,duet,stage3d,gauges3000,blobgpu
+  PASS  !! FC6 (a hard row): the seven files of today's fly are the bytes they were before this round (sha-256)
+  PASS  the entry is a frame that needs the packed model, and names today's painted fly as what stands in without it
+
+10. THE UPSTREAM CLONE (FA1, FA2)   [14.9 s]
+  ----  NOT READ HERE: there is no clone of TuragaLab/flybody beside this tree, so FA1 stands on its pins and FA2 on the 1,020 corners of section 2
+
+all checks pass   (66 passed, 14.9 s)
+[peerjobs] CARD QUIET; before 1% in use, 1700 of 8192 MiB, 139 MHz P8; after 0.5% in use, 1700 of 8192 MiB, 139 MHz P8
