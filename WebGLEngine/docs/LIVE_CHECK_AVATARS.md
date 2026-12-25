@@ -88,10 +88,12 @@ It is in order of what matters most. Stop wherever you like.
 ## 11. Hardware session, `/hardware-session.html`, about 10 minutes
 - [ ] Press start and answer at each of the ten stops. Save the results at the end and send them.
 
-## 12. Town Pinball, `/town-pinball.html`, on Windows with Visual Pinball X, about 5 minutes
+## 12. Town Pinball, `/town-pinball.html`, on Windows with Visual Pinball X, about 10 minutes
 - [ ] Press **Download the table** and open the file with Visual Pinball X (`/vpinball.html` installs it). It shows the town: two houses, the fountain, a fly on a flower, and a lit sign.
 - [ ] Press **T** before a game. The sign counts to 76 in about half a minute and ends on **ALL GOOD**. If it says how many went wrong, send `swek-town-table-test.txt`, from the folder `user` beside the table.
 - [ ] Press **1** and play a ball. The sounds come, the flippers feel right, and nothing looks too dark or too bright. The fly jumps from a slow ball, and a flipper shot can catch it.
+- [ ] Press **B**. A brain plays: it sends the ball off by itself, works both flippers and hits the houses and the fountain. Let it play a game or two and note its scores. Press **B** again: the flippers are yours.
+- [ ] On `/town-pinball.html` press **Watch a brain play**, then **Sound on**. The ball rolls smoothly, and the cells beside the table light up as it nears the flippers.
 
 ## 13. My home, in Avatar Town, with real lamps, about 10 minutes
 - [ ] Walk into the open room east of the fountain. With nothing connected its lamps are pretend ones and it says so. Press a few switches, the wheel, the dial.
@@ -131,6 +133,7 @@ None of this has met a real webcam, a real window or a real Roku: they were pret
 - [ ] Press **Big screen**. You stand before it. Press **My webcam**, and let the browser use it. You see yourself, a red lamp burns, and the panel says that only you see it.
 - [ ] Press **A window**, and pick one. Its letters can be read. A tab is offered with its sound; a film from a paid service shows as black.
 - [ ] Press **A film** and choose one from your disk. It plays with its sound. Walk to the fountain: it is quieter there.
+- [ ] Press **Pinball**. After a few seconds a brain plays the town's own table on the screen, and you hear it. Walk about: the town still draws smoothly. Try it in the headset too.
 - [ ] Look down before the screen: the stand has **Stop**, **Pause** and a slider for the sound. Press one. In the headset, press it with a fingertip.
 - [ ] With a friend in the same town, on another computer: tick **Friends in my town can see it**. They see it, and hear it if it is a film or a tab with sound. Your own voice goes to them only when you tick that too. Note how sharp it is, how far behind, and whether their panel says that it comes **through SweK**: that is the slow way, a few pictures a second and without sound, and should only be needed on some networks.
 - [ ] Press the button in the top bar from the other end of the town. It stops, your webcam's own light goes out, and the friend's screen is dark.

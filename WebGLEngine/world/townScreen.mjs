@@ -1,7 +1,7 @@
 // WebGLEngine/world/townScreen.mjs -- 2026-12-25 -- THE BIG SCREEN IN AVATAR TOWN: where it stands, how a picture sits in it, how loud it is from where you are, and what its board says.
 //
 // Keith, 2026-12-24: "we could capture Webcam and play them On a screen in avatar town, or share a window view in there?" No picture and no network in here: world/townScreenScene.mjs draws the screen,
-// ui/townScreen.mjs puts your webcam, a window or a film on it, ui/screenLink.mjs carries that to your friends, and ai-bridge/routes/town.js is where they meet.
+// ui/townScreen.mjs puts your webcam, a window, a film or a brain's game of pinball on it, ui/screenLink.mjs carries that to your friends, and ai-bridge/routes/town.js is where they meet.
 // Gates: tools/ship/screenLink-selfcheck.mjs, tools/ship/townScreen-selfcheck.mjs.
 "use strict";
 
@@ -21,7 +21,7 @@ export function fitIn(w, h, W = SCREEN.wide, H = SCREEN.high) { if (!(w > 0 && h
 export const loudAt = (d) => (d >= 60 ? 0 : (1 / (1 + (Math.max(0, d - 6) / 11) ** 2)) * Math.min(1, (60 - d) / 15));
 
 /** What can be on it. live: it shows what is happening now, so a red light burns. */
-export const SHOWS = Object.freeze({ webcam: { yours: "Your webcam", theirs: "webcam", live: true }, window: { yours: "Your window", theirs: "window", live: true }, film: { yours: "Your film", theirs: "film", live: false } });
+export const SHOWS = Object.freeze({ webcam: { yours: "Your webcam", theirs: "webcam", live: true }, window: { yours: "Your window", theirs: "window", live: true }, film: { yours: "Your film", theirs: "film", live: false }, pinball: { yours: "A brain plays pinball", theirs: "pinball", live: false } });
 export const isShow = (w) => Object.hasOwn(SHOWS, w);
 const count = (n) => (n === 1 ? "1 friend is" : `${n} friends are`);
 /**

@@ -7,12 +7,13 @@
 // THE TEST shoots a ball at each target from eight sides at three speeds and watches it: was it felt, how deep was it then, how fast did it come off, did it
 // stay on the table. Then one ball rolls at the fly and one is shot at it, the plunger sends one into town, and one is left alone until it finds the drain.
 "use strict";
+import { brainScript } from "./townBrainScript.mjs";
 
 export const SPEEDS = Object.freeze([8, 25, 50]), SIDES = 8, SHOTS = 3 * SIDES * SPEEDS.length + 4, DEEPEST = 10, PUSH = 45, JUMPS = 1.15, USED_TO = 1.4, REPORT = "swek-town-table-test.txt", ASK = "swek-town-table-test-now.txt";
 const n1 = (v) => String(Math.round(v * 10) / 10), list = (dots) => dots.map(([x, y]) => `${n1(x)}, ${n1(y)}`).join(", ");
 const middle = (dots) => [0, 1].map((k) => (Math.min(...dots.map((d) => d[k])) + Math.max(...dots.map((d) => d[k]))) / 2);
 
-export function tableScript({ ada, bo, fountain, flowers, signs }) {
+export function tableScript({ ada, bo, fountain, flowers, signs, brain }) {
     const targets = [ada, bo, fountain], known = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:!?-'%+";
     return `' SweK Town Table. This script is written by vpx/townScript.mjs in the SweK Engine: change it there.
 Option Explicit
@@ -89,9 +90,11 @@ Sub Idle()
 End Sub
 
 Sub Sleep_Timer()
-    Which = 1 - Which
+    Which = (Which + 1) Mod 3
     If Which = 0 Then
         Say 1, "PRESS 1 TO PLAY"
+    ElseIf Which = 1 Then
+        Say 1, "B: BRAIN PLAYS"
     Else
         Say 1, "T: TEST ITSELF"
     End If
@@ -120,8 +123,12 @@ Sub NewGame()
 End Sub
 
 Sub NewBall()
-    Plunger.CreateBall
-    Show "BALL " & (4 - BallsLeft) & " OF 3"
+    Serve Plunger.CreateBall
+    If Brains Then
+        Show "BRAIN: BALL " & (4 - BallsLeft)
+    Else
+        Show "BALL " & (4 - BallsLeft) & " OF 3"
+    End If
 End Sub
 
 Sub Rest_Timer()
@@ -147,6 +154,7 @@ Sub Drain_Hit()
     If Not Playing Then
         Exit Sub
     End If
+    BallIn = False
     PlaySound "drain"
     BallsLeft = BallsLeft - 1
     If BallsLeft > 0 Then
@@ -155,7 +163,7 @@ Sub Drain_Hit()
     Else
         Show "GAME OVER"
         Playing = False
-        Which = 1
+        Which = 2
         Sleep.Interval = 4000
         Sleep.Enabled = True
     End If
@@ -256,6 +264,13 @@ Sub Table1_KeyDown(ByVal keycode)
     End If
     If keycode = 20 Then
         StartChecks
+    End If
+    If keycode = 48 Then
+        If Brains Then
+            BrainOff
+        Else
+            BrainOn
+        End If
     End If
 End Sub
 
@@ -358,7 +373,7 @@ Sub Sprites_Timer()
             Fly.RotX = 0
             If Not Testing Then
                 PlaySound "catch"
-                Win 5000, "YOU GOT THE FLY!"
+                Win 500, "YOU GOT THE FLY!"
             End If
             Exit Sub
         End If
@@ -387,7 +402,7 @@ Sub Sprites_Timer()
             Caught = Caught + 1
             If Not Testing Then
                 PlaySound "catch"
-                Win 5000, "YOU GOT THE FLY!"
+                Win 500, "YOU GOT THE FLY!"
             End If
             Exit Sub
         End If
@@ -430,7 +445,7 @@ Sub Sprites_Timer()
     End Select
 End Sub
 
-' ================================================================ the table tests itself
+${brainScript(brain)}' ================================================================ the table tests itself
 Dim Alone, B, Shot, Target, ShotAt, ShotSpeed, ShotFrom, Struck, Deep, High, Low, Back, Good, Told, Before, Swept, Gone
 Alone = False
 Swept = 0
@@ -493,6 +508,9 @@ End Function
 Sub StartChecks()
     If Playing Or Testing Then
         Exit Sub
+    End If
+    If Brains Then
+        BrainOff
     End If
     Sleep.Enabled = False
     Testing = True

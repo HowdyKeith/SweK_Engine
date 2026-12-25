@@ -15,7 +15,7 @@
 // them, and passes on to that page what the others would like turned. `lab` in a step: { see, take?, own?, ask? }; in the answer: { by, run, id, set, status, q, quiet, things, look?, frames, asks?, has? }.
 // Everything in it is held to numbers, a few short words and a size, because the others draw it; a look that does not add up is refused whole, so that no page is asked to draw a billion dots.
 //
-// 2026-12-25 -- THE BIG SCREEN (world/townScreen.mjs, ui/screenLink.mjs). One page at a time shows its webcam, a window or a film to the others: the first who does, until it stops or leaves. The picture goes
+// 2026-12-25 -- THE BIG SCREEN (world/townScreen.mjs, ui/screenLink.mjs). One page at a time shows its webcam, a window, a film or a game of pinball to the others: the first who does, until it stops or leaves. The picture goes
 // from browser to browser. Here they only find each other: `screen` in a step is { show: { id, what } or null, mail: [{ to, id, kind, sdp }] }, and in the answer { on: { by, id, what, name } or null, mail: [{ from,
 // id, kind, sdp }] }. Only whoever shows may offer a picture, and only to people in the town; everybody else may write to them alone, so no page can be made to call another by a third. Where a network lets no
 // direct link through, the page that shows hands in single pictures (JPEG) and the others fetch them: the newest one is kept, in memory, until the next.
@@ -57,7 +57,7 @@ function labOut(r, p, see, now) {
 }
 
 // ---- the big screen
-const SCREEN = { MAIL: 8, BOX: 24, SDP: 16000, PICTURE: 400000, EVERY: 90, WAIT: 4000 }, SHOWN = new Set(["webcam", "window", "film"]), sdpOf = (v) => (typeof v === "string" && v.length <= SCREEN.SDP && /^v=0\r?\n[\x20-\x7e\r\n]*$/.test(v) ? v : ""), manOf = (r, n) => [...r.folk.values()].find((q) => q.n === n) || null;
+const SCREEN = { MAIL: 8, BOX: 24, SDP: 16000, PICTURE: 400000, EVERY: 90, WAIT: 4000 }, SHOWN = new Set(["webcam", "window", "film", "pinball"]), sdpOf = (v) => (typeof v === "string" && v.length <= SCREEN.SDP && /^v=0\r?\n[\x20-\x7e\r\n]*$/.test(v) ? v : ""), manOf = (r, n) => [...r.folk.values()].find((q) => q.n === n) || null;
 /** Whoever shows something and has gone shows nothing any more; those who wait for its next picture are told. */
 function screenOff(r) { const S = r.screen; r.screen = null; if (S) for (const w of [...S.waiting]) w(null); }
 /** One page's word about the screen: what it shows to everybody, and its letters. */

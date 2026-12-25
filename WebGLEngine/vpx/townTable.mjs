@@ -8,10 +8,10 @@
 // all 24 on the ground (28 at most) and sent the fastest off at 17 to 21. So both have the wall.
 //
 // WHOSE IS WHAT: the buildings, the fountain, the streets and the trees are Kenney's (MIT, vendor/kenney-city/LICENSE.md, whose notice the table carries); the fly is this engine's, and what makes it
-// jump is the published model of a real fly's Giant Fiber (Ache et al. 2019, brain/flyGfLoomModel.mjs) with the same rule round it as the town's fly has (world/townFly.mjs). The rest, script and
+// jump is the published model of a real fly's Giant Fiber (Ache et al. 2019, brain/flyGfLoomModel.mjs) with the rule round it that the town's fly had until 2026-12-25 (world/townFly.mjs; that one has a trained circuit now). The rest, script and
 // sounds included, was made here. Nothing of Visual Pinball's own tables or scripts is in it.
 //
-//   townTable({ model })      model(name) gives a .glb's bytes, model.colours the picture that colours them. Gives what vpx/vpxFile.mjs writes, and beside it `plan`: where everything stands.
+//   townTable({ model })      model(name) gives a .glb's bytes, model.colours the picture that colours them. Gives what vpx/vpxFile.mjs writes, and beside it `plan`: where everything stands, and `floor` and `paints`: the pictures, for world/townPinballScene.mjs.
 // Lengths: 50 to a ball (27 mm). x to the right, y toward the player. Gate: tools/ship/townPinball-selfcheck.mjs.
 "use strict";
 import { above, below, depth, flyModel, joined, outline, placed, plate, readModel } from "./shapes.mjs";
@@ -19,6 +19,8 @@ import { encodePng, flower, fromAbove, letter, LETTERS } from "./pictures.mjs";
 import { poseAt } from "../render/flyBody.mjs";
 import { sounds } from "./sounds.mjs";
 import { tableScript } from "./townScript.mjs";
+import { THINK } from "./townBrainScript.mjs";
+import { NUMBERS } from "../brain/townPinballWeights.mjs";
 
 export const WIDE = 952, LONG = 2162, TILE = 166, LEFT = 22, RIGHT = 852, MID = 437, LANE = [866, 922], BALL = 25, SLAB = 0.06, FLY = 28;
 /** The ground, a tile to a letter, from the far end to the player: - and | streets, 1 and 2 their corners, < and > where one runs into another, p paving, F the fountain's square, . grass. The columns' middles are at x = 105, 271, 437, 603, 769. */
@@ -34,7 +36,7 @@ const credit = (licence) => { const words = String(licence || "").replace(/\s+/g
 const P = (...list) => list.map(([x, y]) => ({ x, y })), mirror = (points) => points.map((p) => ({ x: 2 * MID - p.x, y: p.y })).reverse();
 /** The arch over the far end: what is outside a half circle of 450 round (472, 470). */
 const ARCH = [...P([922, 470], [WIDE, 470], [WIDE, 0], [0, 0], [0, 470], [LEFT, 470]), ...Array.from({ length: 47 }, (_, i) => { const a = Math.PI * (1 - (i + 1) / 48); return { x: 472 + 450 * Math.cos(a), y: 470 - 450 * Math.sin(a) }; })];
-const LAWN = P([LEFT, 1628], [250, 1762], [250, 1842], [402, 2040], [402, LONG], [LEFT, LONG]);   // the corner under a street's end: down it the ball rolls to its flipper, and under the flipper to the drain
+const LAWN = P([LEFT, 1628], [266, 1771.4], [256, 1790], [250, 1842], [402, 2040], [402, LONG], [LEFT, LONG]);   // the corner under a street's end: down it the ball rolls to its flipper, and under the flipper to the drain. It reaches that far so that a ball held on a raised flipper lies past the pivot and rolls on when the flipper is let down: until 2026-12-25 it ended 16 sooner, and such a ball lay in the notch for good
 export const WALLS = Object.freeze({ Arch: ARCH, LeftSide: P([0, 470], [LEFT, 470], [LEFT, LONG], [0, LONG]), RightSide: P([LANE[1], 470], [WIDE, 470], [WIDE, LONG], [LANE[1], LONG]), Divider: P([RIGHT, 504], [LANE[0], 494], [LANE[0], LONG], [RIGHT, LONG]), LeftLawn: LAWN, RightLawn: mirror(LAWN), Bottom: P([402, 2132], [472, 2132], [472, LONG], [402, LONG]), LeftHedge: P([LEFT, 520], [58, 584], [58, 610], [LEFT, 674]), RightHedge: P([RIGHT, 520], [RIGHT, 674], [816, 610], [816, 584]) });
 
 export const SIGN = Object.freeze({ letters: 16, rows: 2, step: 42, tall: 63, lean: 28, x: MID, y: 1990, z: 76 });
@@ -69,10 +71,10 @@ export async function townTable({ model }, { scale = 4096 / LONG } = {}) {
     add("plunger", { name: "Plunger", at: [(LANE[0] + LANE[1]) / 2, 2105], stroke: 155, pullSpeed: 0.25, fireSpeed: 100, look: 3, realStrength: 100, real: 1, park: 0.1667, material: "Metal", springTurns: 16 });
     add("gate", { name: "LaneGate", at: [(LANE[0] + LANE[1]) / 2, 466], wide: 58, turn: -22, material: "Metal", bounce: 0.2 });
     add("kicker", { name: "Drain", at: [AT.drain.x, AT.drain.y], radius: 28, accuracy: 0.9 });
-    for (const [name, every] of [["Rest", 700], ["Sprites", 15], ["Splashes", 20], ["Checks", 1], ["Sleep", 400]]) add("timer", { name, at: [40, 2140], every, timer: name === "Sprites" ? 1 : 0 });
+    for (const [name, every] of [["Rest", 700], ["Sprites", 15], ["Splashes", 20], ["Checks", 1], ["Sleep", 400], [THINK.name, THINK.every]]) add("timer", { name, at: [40, 2140], every, timer: name === "Sprites" ? 1 : 0 });
     const signs = []; for (let r = 0; r < SIGN.rows; r++) for (let i = 0; i < SIGN.letters; i++) { const c = Math.cos(SIGN.lean * Math.PI / 180), s = Math.sin(SIGN.lean * Math.PI / 180), k = (r - (SIGN.rows - 1) / 2) * SIGN.tall; signs.push(add("model", { name: `Letter${r * SIGN.letters + i}`, at: [SIGN.x + (i - (SIGN.letters - 1) / 2) * SIGN.step, SIGN.y + k * c, SIGN.z - k * s], picture: nameOf(" "), material: "Model", unlitOld: 210, mirrored: 0 }, { mesh: plate(SIGN.step, SIGN.tall, SIGN.lean) })); }
 
-    const plan = { ada: houses.ada.round, bo: houses.bo.round, fountain: Array.from({ length: 24 }, (_, i) => [AT.fountain.x + 58 * Math.cos(i * Math.PI / 12), AT.fountain.y + 58 * Math.sin(i * Math.PI / 12)]), flowers: FLOWERS, signs };
-    return { info: { TableName: "SweK Town Table", AuthorName: "SweK Engine", TableVersion: "0.1", TableBlurb: "Avatar Town on a pinball table: a small one to test with", TableDescription: "The fountain, two houses and a fly that jumps out of the way. Press T and the table tests itself. " + credit(model.licence), TableRules: "Hit both houses to light their lamps, then the fountain. Catch the fly: it sees a slow ball coming." }, table: { wide: WIDE, long: LONG, picture: "ground", material: "Ground", light: 1, lamps: 12, sky: 5, behind: 0x05080c, stand: [10, -60] }, materials: MATERIALS, pictures, sounds: sounds(), parts, script: tableScript(plan), plan, floor };
+    const plan = { ada: houses.ada.round, bo: houses.bo.round, fountain: Array.from({ length: 24 }, (_, i) => [AT.fountain.x + 58 * Math.cos(i * Math.PI / 12), AT.fountain.y + 58 * Math.sin(i * Math.PI / 12)]), flowers: FLOWERS, signs, brain: NUMBERS };
+    return { info: { TableName: "SweK Town Table", AuthorName: "SweK Engine", TableVersion: "0.1", TableBlurb: "Avatar Town on a pinball table: a small one to test with", TableDescription: "The fountain, two houses and a fly that jumps out of the way. Press T and the table tests itself, or B and a brain plays it. " + credit(model.licence), TableRules: "Hit both houses to light their lamps, then the fountain. Catch the fly: it sees a slow ball coming. B: a brain plays, and B again gives you the table back." }, table: { wide: WIDE, long: LONG, picture: "ground", material: "Ground", light: 1, lamps: 12, sky: 5, behind: 0x05080c, stand: [10, -60] }, materials: MATERIALS, pictures, sounds: sounds(), parts, script: tableScript(plan), plan, floor, paints: { kenney: paint, fly: sits.picture, flying: flies.picture } };
 }
 export { depth };

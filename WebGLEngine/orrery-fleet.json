@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "01928822446213c80a3ac04b119853969d0af8d6",
+ "head": "cc2528f4f83bf685e4c4cd8ad200d0b658938bce",
  "bodies": {
   "abyssal-garden": [
    {
@@ -197,7 +197,7 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 57621,
+    "bytes": 57660,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
@@ -759,13 +759,18 @@
    },
    {
     "path": "tools/ship/townPinball-selfcheck.mjs",
-    "bytes": 29683,
+    "bytes": 29822,
     "sha": "4c3fd264af1964568ed366a4276935b84ddb601c"
    },
    {
     "path": "town-pinball.html",
-    "bytes": 5466,
+    "bytes": 8557,
     "sha": "c473f6dcbb5a610453c4da0cff8919fcfd9d98fc"
+   },
+   {
+    "path": "ui/townPinballShow.mjs",
+    "bytes": 7289,
+    "sha": null
    },
    {
     "path": "world/kenneyKit.mjs",
@@ -1466,7 +1471,7 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 57621,
+    "bytes": 57660,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
@@ -2203,6 +2208,11 @@
     "path": "torrents.html",
     "bytes": 8793,
     "sha": "66db97c45b5286d98d1c018506effca552f05a23"
+   },
+   {
+    "path": "town-pinball.html",
+    "bytes": 8557,
+    "sha": "c473f6dcbb5a610453c4da0cff8919fcfd9d98fc"
    },
    {
     "path": "ui/seaDepthTint-selfcheck.mjs",

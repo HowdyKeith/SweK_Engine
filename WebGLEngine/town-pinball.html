@@ -1,19 +1,21 @@
 <!doctype html>
 <!-- town-pinball.html -- 2026-12-24 -- AVATAR TOWN ON A PINBALL TABLE: makes the small test table (vpx/townTable.mjs) in the browser and hands it over as a file for Visual Pinball X, a separate program
-     (vpinball.html installs it). Nothing of Visual Pinball is in the file or on this page; the picture is the table running in it. Gate: tools/ship/townPinball-selfcheck.mjs. -->
+     (vpinball.html installs it). Nothing of Visual Pinball is in the file or on this page; the picture is the table running in it. 2026-12-25: and a brain plays it here, without Visual Pinball
+     (ui/townPinballShow.mjs). Gates: tools/ship/townPinball-selfcheck.mjs, tools/ship/townPlaysPinball-selfcheck.mjs. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SweK &middot; Town Pinball</title>
 <meta name="demo:title" content="Town Pinball">
-<meta name="demo:desc" content="Avatar Town as a small pinball table for Visual Pinball: the fountain, two houses, and a fly that sees the ball coming. Download it, play it, or press T and it tests itself.">
+<meta name="demo:desc" content="Avatar Town as a small pinball table for Visual Pinball: the fountain, two houses, and a fly that sees the ball coming. Watch a brain play it here, or download it and play it yourself.">
 <style>
   :root { --bg:#0b1016; --ink:#dbe7f5; --dim:#9db2c9; --line:#243246; --go:#7fd88f; }
-  body { margin:0 auto; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, sans-serif; padding:18px; max-width:900px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,340px); gap:8px 26px; align-items:start; }
+  body { margin:0 auto; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, sans-serif; padding:18px; max-width:900px; display:grid; grid-template:auto 1fr / minmax(0,1fr) minmax(0,340px); gap:8px 26px; align-items:start; }
   header, main { grid-column:1; } h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:17px; margin:22px 0 6px; } p { margin:6px 0; } a { color:var(--go); } #pic { grid-column:2; grid-row:1 / span 2; width:100%; border-radius:12px; display:block; }
   button { background:#123020; color:var(--go); border:1px solid #2a6; border-radius:9px; padding:12px 18px; font:600 16px system-ui; cursor:pointer; margin:12px 0 4px; } button:disabled { opacity:.6; cursor:default; } #say { min-height:1.55em; color:var(--dim); } #say.bad { color:#ffb4a8; }
   dl { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; margin:6px 0; } dt { font-weight:600; } dd { margin:0; } .small { color:var(--dim); font-size:14px; } kbd { font:600 14px ui-monospace, Menlo, monospace; border:1px solid var(--line); border-radius:5px; padding:1px 7px; background:#14202c; }
+  #game { grid-column:1 / -1; margin-top:12px; } #game canvas { width:100%; border-radius:12px; display:block; } #game .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; } #game .row button { margin:10px 0 0; padding:9px 14px; } .quiet { background:#14202c; color:var(--ink); border-color:var(--line); }
   @media (max-width:680px) { body { display:block; } #pic { margin:12px 0; } }
 </style>
 </head>
@@ -21,15 +23,19 @@
 <header><h1>&#127920; Town Pinball</h1><p>Avatar Town as a small table for Visual Pinball: the fountain, Ada's and Bo's houses, and a fly that sees the ball coming.</p></header>
 <img id="pic" src="/vpx/town-table.jpg" width="756" height="960" alt="The table in Visual Pinball: streets round a garden with flowers and a fly, two houses and a fountain at the top, two flippers, and a lit sign that says SPLASH! 50">
 <main>
-  <button id="make">Download the table</button><p id="say" role="status">Open the file with Visual Pinball X. <a href="/vpinball.html">I don't have it yet</a></p>
+  <button id="make">Download the table</button> <button id="watch" class="quiet">Watch a brain play</button><p id="say" role="status">Open the file with Visual Pinball X. <a href="/vpinball.html">I don't have it yet</a></p>
   <h2>Play</h2>
-  <dl><dt><kbd>1</kbd></dt><dd>start: three balls</dd><dt><kbd>Enter</kbd></dt><dd>hold, then let go, to send the ball off</dd><dt><kbd>Shift</kbd></dt><dd>the left one and the right one work the flippers</dd></dl>
+  <dl><dt><kbd>1</kbd></dt><dd>start: three balls</dd><dt><kbd>Enter</kbd></dt><dd>hold, then let go, to send the ball off</dd><dt><kbd>Shift</kbd></dt><dd>the left one and the right one work the flippers</dd><dt><kbd>B</kbd></dt><dd>a brain plays; press it again to take over</dd></dl>
   <p>Hit both houses to light their lamps, then the fountain. The fly jumps away from a ball that rolls at it, so shoot it with a flipper.</p>
+  <h2>The brain</h2>
+  <p>Forty-two cells, wired like the circuit that makes a fruit fly jump, work the flippers. They learned by practice, on a copy of this table that runs in the browser. <b>Watch a brain play</b> shows that copy; the <kbd>B</kbd> key lets the same brain play in Visual Pinball.</p>
   <h2>Try it on your computer</h2>
   <p>Press <kbd>T</kbd> before a game. For about half a minute the table shoots balls at the houses, the fountain and the fly, and tries its own plunger and drain. The sign ends on <b>ALL GOOD</b>, or says how many went wrong. The details are in <b>swek-town-table-test.txt</b>, in a folder called <b>user</b> beside the table (older versions keep it in Visual Pinball's own <b>User</b> folder).</p>
   <p class="small">Tried in Visual Pinball 10.9 on Linux, without a graphics card: all good. Not yet on Windows. Made for 10.7.2 and newer.</p>
   <p class="small">The buildings and streets are <a href="https://github.com/KenneyNL/Starter-Kit-City-Builder" rel="noopener">Kenney's</a>, under the MIT License, which travels inside the table. Everything else on it was made here, so you can pass it on.</p>
 </main>
+<section id="game" hidden aria-label="A brain plays the table"><div id="glass"></div><div class="row"><button id="sound" class="quiet" aria-pressed="false">Sound on</button><button id="stop" class="quiet">Stop</button></div></section>
+<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js" } }</script>
 <script type="module">
 import { townTable } from "/vpx/townTable.mjs"; import { vpxFile } from "/vpx/vpxFile.mjs"; import { deflate, decodePng } from "/vpx/pictures.mjs";
 const $ = (id) => document.getElementById(id), KIT = "/vendor/kenney-city/models/", NAME = "SweK Town Table.vpx"; let made = null;
@@ -42,6 +48,17 @@ $("make").onclick = async () => {
   catch (e) { say("It could not be made: " + e.message, true); }
   $("make").disabled = false; window.townPinball = made;
 };
+// the brain's game: made when it is asked for, and it rests while the page is out of sight
+let show = null, bells = null, ears = null, last = 0, turn = 0;
+function frame(now) { if (!show) return; show.step((now - last) / 1000); last = now; show.draw(); requestAnimationFrame(frame); }
+$("watch").onclick = async () => {
+  if (show) return $("game").scrollIntoView({ behavior: "smooth", block: "nearest" }); const mine = ++turn; $("watch").disabled = true; say("Setting up the table. This takes a few seconds.");
+  try { const P = await import("/ui/townPinballShow.mjs"), design = await P.designTable(); if (mine !== turn) return; show = P.createPinballShow({ design, onSound: (word) => { if (bells) bells.ring(word); } }); $("glass").replaceChildren(show.canvas); show.canvas.setAttribute("role", "img"); show.canvas.setAttribute("aria-label", "The pinball table, and beside it the 42 cells of the brain that plays it"); $("game").hidden = false; last = performance.now(); requestAnimationFrame(frame); $("game").scrollIntoView({ behavior: "smooth", block: "nearest" }); say("The brain is playing."); window.townShow = show; }
+  catch (e) { say("The game could not start: " + e.message, true); } finally { $("watch").disabled = false; }
+};
+$("stop").onclick = () => { turn++; if (show) show.leave(); show = window.townShow = null; $("glass").replaceChildren(); $("game").hidden = true; quiet(true); say("Stopped."); };
+function quiet(off) { if (off) { if (bells) bells.leave(); bells = null; if (ears) ears.close(); ears = null; } $("sound").setAttribute("aria-pressed", String(!off)); $("sound").textContent = off ? "Sound on" : "Sound off"; }
+$("sound").onclick = async () => { if (bells) return quiet(true); const P = await import("/ui/townPinballShow.mjs"); ears = new AudioContext(); bells = P.createBells(ears, [ears.destination]); quiet(false); };
 </script>
 </body>
 </html>
