@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "a23a87b43e5a1184c088d293523b9321f6fadf7c",
+ "head": "55ed9a09bc53c38b72ac2d4f3655c04083d3e01b",
  "bodies": {
   "abyssal-garden": [
    {
@@ -626,8 +626,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 966702,
-    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
+    "bytes": 966910,
+    "sha": "55ed9a09bc53c38b72ac2d4f3655c04083d3e01b"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -1062,8 +1062,8 @@
    },
    {
     "path": "tools/ship/flyRoamRun.mjs",
-    "bytes": 5481,
-    "sha": "9d7eec7269187dcd24779e10099479246e8f2f92"
+    "bytes": 5575,
+    "sha": "55ed9a09bc53c38b72ac2d4f3655c04083d3e01b"
    },
    {
     "path": "tools/ship/maleCnsCompassRing-selfcheck.mjs",
@@ -1796,8 +1796,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 966702,
-    "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
+    "bytes": 966910,
+    "sha": "55ed9a09bc53c38b72ac2d4f3655c04083d3e01b"
    },
    {
     "path": "shipavatar.html",
