@@ -5,7 +5,7 @@
 //   node tools/ship/openPages.mjs --all                every page: about a quarter of an hour
 //   node tools/ship/openPages.mjs --only a.html,b.html
 //   node tools/ship/openPages.mjs --since <commit>     changed since another commit
-//   node tools/ship/openPages.mjs --demos              every demo of the engine page's own menu, in place of the pages: about five minutes (with --only a,b the demos named)
+//   node tools/ship/openPages.mjs --demos              every demo of the engine page's own menu, in place of the pages: four to five minutes (with --only a,b the demos named)
 //
 // Whatever is opened, the bridge is also asked for every script, style sheet and wasm file that any page loads (pageOpen.mjs, which holds the rules). Nothing is installed, saved or sent by this: the bridge
 // it starts only answers questions, and the pages reach nothing else.
@@ -59,10 +59,10 @@ let browser = await launch(["--enable-unsafe-webgpu"]);
 if (demos) {
     // As with the pages, only what is wrong the second time, alone and with longer to show itself, counts.
     say(named.length ? `picking ${named.length} demos: ${named.join(", ")}` : "picking every demo of the engine page's menu");
-    const onPage = (word) => (r) => say(tell(r, word)), first = await openDemos({ browser, base: bridge.base, workers, only: named.length ? named : null, onPage: onPage("again") }), wrong = first.filter(wrongNow).map((r) => r.url.replace(/^demo:/, "")), had = new Set(first.map((r) => r.url));
+    const onPage = (word) => (r) => say(tell(r, word)), stay = cli.values["--seconds"] ?? 25, first = await openDemos({ browser, seconds: stay, base: bridge.base, workers, only: named.length ? named : null, onPage: onPage("again") }), wrong = first.filter(wrongNow).map((r) => r.url.replace(/^demo:/, "")), had = new Set(first.map((r) => r.url));
     const missing = named.filter((id) => !had.has("demo:" + id)); if (missing.length) { await shut(browser); say(`no demo is called ${missing.join(", ")}`); say("NOT RUN, and that is not a pass: a demo that is not there was asked for"); await end(3); }
     let bad = first.filter((r) => r.url === "demos" && wrongNow(r)); const again = wrong.filter((id) => id !== "demos");
-    if (again.length) { say(`picking ${again.length} of them once more, one at a time`); bad = [...bad, ...(await openDemos({ browser, base: bridge.base, workers: 1, seconds: 60, only: again, onPage: onPage("FAULT") })).filter((r) => r.url !== "demos" && wrongNow(r))]; }
+    if (again.length) { say(`picking ${again.length} of them once more, one at a time`); bad = [...bad, ...(await openDemos({ browser, base: bridge.base, workers: 1, seconds: stay * 2.4, only: again, onPage: onPage("FAULT") })).filter((r) => r.url !== "demos" && wrongNow(r))]; }
     await shut(browser);
     const n = first.filter((r) => r.url !== "demos").length;
     say(`${bad.length || served.faults.length ? "FAULTS" : "ALL SHOW"} -- ${n - bad.filter((r) => r.url !== "demos").length} of ${n} demos show their scene with nothing new wrong${bad.length ? `; not these: ${bad.map((r) => r.url).join(", ")}` : ""}${served.faults.length ? `; ${served.faults.length} files are not served as themselves` : ""}; ${Math.round((Date.now() - t0) / 1000)} s`);

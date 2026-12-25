@@ -27,7 +27,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { importClosure } from "../render-qa/pageFingerprint.mjs";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
-import { ENGINE_PAGE, KNOWN_FILE, pageFiles, listPages, pagesToOpen, servedFault, checkServed, faultOf, openPages, readKnown, sortFaults, startBridge } from "./pageOpen.mjs";
+import { ENGINE_PAGE, KNOWN_FILE, pageFiles, listPages, pagesToOpen, servedFault, checkServed, faultOf, openPages, openDemos, demoFaultOf, SCENE_EDGES, readKnown, sortFaults, startBridge } from "./pageOpen.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 let fails = 0;
@@ -52,6 +52,22 @@ put("reaches.html", page('<script>fetch("/lib/port.txt").then((r) => r.text()).t
 put("login.html", page('<script src="lib/login.mjs"></script>')); put("lib/login.mjs", "export const login = 1;\n");
 /** Stands in for the bridge: files as they are, but /tv/ is answered by a route of its own, as in v4951. `cured` takes that route out. */
 const serve = (root, cured) => (req, res) => { const u = decodeURIComponent(req.url.split("?")[0]), f = path.join(root, u), t = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json" }; if (u === "/slow") return void setTimeout(() => res.end("{}"), 1500); if (u === "/turn") return res.end(String(globalThis.turn = (globalThis.turn || 0) + 1)); if (u.startsWith("/tv/") && !cured()) { res.writeHead(200, { "Content-Type": "application/json" }); return res.end('{"ok":false}'); } if (!fs.existsSync(f) || !fs.statSync(f).isFile()) { res.writeHead(404, { "Content-Type": "application/json" }); return res.end("{}"); } res.writeHead(200, { "Content-Type": t[path.extname(f)] || "application/octet-stream" }); res.end(fs.readFileSync(f)); };
+// A stand-in for the engine page and its menu: each demo is broken in one of the ways that a demo can be, or only looks it. The last ones come in after the start, as those of demos_code/ do.
+const DEMOS = `
+const cv = document.createElement("canvas"); cv.width = 640; cv.height = 360; cv.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%"; document.body.append(cv); const g = cv.getContext("2d");
+const sky = () => { const s = g.createLinearGradient(0, 0, 0, 360); s.addColorStop(0, "#123"); s.addColorStop(0.5, "#9ab"); s.addColorStop(1, "#345"); g.fillStyle = s; g.fillRect(0, 0, 640, 360); }, cubes = () => { sky(); g.fillStyle = "#fff"; for (let i = 0; i < 5; i++) g.fillRect(100 + i * 90, 150, 20, 20); };
+const soft = () => { const s = g.createLinearGradient(0, 0, 640, 0); for (let i = 0; i <= 8; i++) s.addColorStop(i / 8, i % 2 ? "#eef" : "#126"); g.fillStyle = s; g.fillRect(0, 0, 640, 360); };
+const panel = () => { sky(); const p = document.createElement("div"); p.className = "panel"; p.style.cssText = "position:fixed;left:20px;top:20px;background:#fff"; p.innerHTML = "<h1>many words</h1><canvas width=100 height=60></canvas>"; const x = p.querySelector("canvas").getContext("2d"); for (let i = 0; i < 100; i += 4) x.fillRect(i, 0, 2, 60); document.body.append(p); };
+const layer = () => { sky(); const c = document.createElement("canvas"); c.className = "panel"; c.width = 640; c.height = 360; c.style.cssText = "position:fixed;inset:0;width:100%;height:100%"; const x = c.getContext("2d"); for (let i = 0; i < 640; i += 40) x.fillRect(i, 0, 20, 360); document.body.append(c); };
+window.renderer = { gl: { canvas: cv } }; window.camera = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0 }; let L = [];
+const add = (id, start, more = {}) => L.push({ id, start, external: false, random: false, ...more });
+add("good", cubes); add("empty", sky); add("only_panel", panel); add("own_layer", layer); add("soft", soft); add("late", () => { sky(); setTimeout(cubes, 2600); }); add("twice", cubes); add("twice", cubes);
+add("throws", () => { cubes(); throw new Error("no such model"); }); add("throws_later", () => { cubes(); setTimeout(() => { throw new Error("in the loop"); }, 100); }); add("says", () => { cubes(); console.error("[demos_code:says] tick: x is undefined"); }); add("grumbles", () => { cubes(); console.warn("a model is missing"); });
+add("lost", () => { cubes(); camera.yaw = NaN; }); add("other", () => { cubes(); dm.current = L[0]; }); add("dealer", () => { cubes(); setTimeout(() => { dm.current = L[0]; }, 0); }, { random: true }); add("a_page", () => { throw new Error("never picked"); }, { external: true });
+const dm = window.demoManager = { current: null, list: () => L.map(({ id, external, random }) => ({ id, external, random })), setById(id) { for (const e of document.querySelectorAll(".panel")) e.remove(); camera.yaw = 0; dm.current = L.find((d) => d.id === id); dm.current.start(); } };
+setTimeout(() => add("from_a_file", cubes), 900); window._engineBooting = false;
+`;
+put("demos/index.html", page('<script src="demos.js"></script>')); put("demos/demos.js", DEMOS);
 const names = (list) => list.map((p) => p.url).sort().join(" ");
 
 console.log("1. *** WHAT A PAGE LOADS, AND WHICH PAGES A CHANGE TOUCHES ***");
@@ -92,8 +108,8 @@ console.log("\n3. *** WHAT THE BROWSER SAYS ABOUT A PAGE ***");
     const row = { fault: "old trouble", why: "because" }, everywhere = { fault: "no camera", why: "none here" }, s = sortFaults([{ url: "a.html", faults: ["error: old trouble 7", "error: new trouble"] }, { url: "b.html", faults: ["error: old trouble 7", "error: no camera"] }, { url: "c.html", faults: [] }], { "a.html": [row], "c.html": [{ fault: "cured", why: "x" }], "d.html": [{ fault: "not opened", why: "x" }], "*": [everywhere] });
     ok("!! *** a known fault is known on its own page only, and a new one next to it is still new ***", JSON.stringify(s.fresh) === '[{"url":"a.html","fault":"error: new trouble"},{"url":"b.html","fault":"error: old trouble 7"}]' && s.known.length === 2 && s.known[0].why === "because" && s.known[1].why === "none here");
     ok("...and one that no longer happens is named, if its page was opened", JSON.stringify(s.gone) === '[{"page":"c.html","fault":"cured"}]');
-    const known = readKnown(ENG), rows = Object.entries(known).flatMap(([p, list]) => list.map((r) => [p, r])), pages = new Set(listPages(ENG).open.map((p) => p.url));
-    ok(`every row of ${KNOWN_FILE} names a page there is, a fault and a reason`, rows.every(([p, r]) => (p === "*" || pages.has(p)) && r.fault.length > 5 && r.why.length > 20) && !(ENGINE_PAGE in known), `${rows.length} known`);
+    const known = readKnown(ENG), rows = Object.entries(known).flatMap(([p, list]) => list.map((r) => [p, r])), pages = new Set(listPages(ENG).open.map((p) => p.url)), demos = fs.readdirSync(path.join(ENG, "demos_code")).filter((f) => f.endsWith(".js")).map((f) => fs.readFileSync(path.join(ENG, "demos_code", f), "utf8")).concat(fs.readFileSync(path.join(ENG, "main.js"), "utf8")), there = (p) => p.startsWith("demo:") && demos.some((t) => new RegExp(`\\bid:\\s*["']${p.slice(5)}["']`).test(t));
+    ok(`every row of ${KNOWN_FILE} names a page or a demo there is, a fault and a reason`, rows.every(([p, r]) => (p === "*" || pages.has(p) || there(p)) && r.fault.length > 5 && r.why.length > 20) && !(ENGINE_PAGE in known), `${rows.length} known`);
 }
 
 const { chromium, from } = resolvePlaywright(createRequire(import.meta.url)), skip = browserSkipReason(chromium, from, HEADLESS_SHELL);
@@ -117,6 +133,22 @@ else {
         put("main.js", 'import { one } from "./lib/one.mjs"; window._engineBooting = false; void one;\n');
     } finally { await browser.close(); for (const x of [srv, other]) { x.closeAllConnections(); x.close(); } }
 
+    console.log("\n4b. *** THE DEMOS OF THE MENU, PICKED ONE BY ONE ***");
+    {
+        ok("what the engine says when a demo's code or drawing fails is a fault, a model or a service that is not there is none", demoFaultOf("[demos_code:snake] tick: x is undefined\n at y") === "drawing: [demos_code:snake] tick: x is undefined" && /^drawing/.test(demoFaultOf("[Splat] render failed: bad")) && demoFaultOf("[OllamaClient] not reachable at http://localhost:11434") === null && demoFaultOf("model fetch failed: 404 in demo x failed") === null && demoFaultOf("") === null);
+        const srv = http.createServer(serve(ROOT, () => true)); await new Promise((r) => srv.listen(0, "127.0.0.1", r)); const base = `http://127.0.0.1:${srv.address().port}/demos`, browser = await chromium.launch({ executablePath: HEADLESS_SHELL, args: webglLaunchArgs().args });
+        try {
+            const told = [], res = await openDemos({ browser, base, seconds: 5, workers: 4, onPage: (r) => told.push(r.url) }), of = Object.fromEntries(res.map((r) => [r.url, r.faults.join(" + ")])), row = Object.fromEntries(res.map((r) => [r.url, r]));
+            ok("a demo that shows something has no fault: a few cubes, a soft picture, a canvas of its own over the engine's, one that comes in late", ["good", "soft", "own_layer", "late", "from_a_file"].every((id) => of["demo:" + id] === ""), ["good", "soft", "own_layer", "late", "from_a_file"].map((id) => `${id} ${row["demo:" + id]?.edges}`).join(", "));
+            ok("!! *** an empty sky is a fault, and so is one behind a panel full of words and a small picture ***", /the picture is empty after 5 s/.test(of["demo:empty"]) && /the picture is empty/.test(of["demo:only_panel"]) && row["demo:empty"].edges < SCENE_EDGES / 4, `${row["demo:empty"].edges} and ${row["demo:only_panel"].edges} of ${SCENE_EDGES}`);
+            ok("!! *** an error at the start, in the loop, or one that the engine caught and told of, names the demo it came from ***", of["demo:throws"] === "error: no such model" && of["demo:throws_later"] === "error: in the loop" && /tick: x is undefined/.test(of["demo:says"]) && of["demo:grumbles"] === "");
+            ok("!! *** a lost camera and another demo running in its place are faults; the entry that picks one at random is not ***", of["demo:lost"] === "the camera is lost" && of["demo:other"] === "good is running instead" && of["demo:dealer"] === "", `${of["demo:lost"]}; ${of["demo:other"]}`);
+            ok("!! *** two demos with one name are told of, since only the first can be picked ***", of.demos === "two demos are called twice", of.demos);
+            ok("each is picked once, and a demo that is a page of its own is left to the page check", told.length === new Set(told).size && !("demo:a_page" in of) && res.length === 16, `${res.length} results`);
+            const few = await openDemos({ browser, base, only: ["good", "lost"], seconds: 1, workers: 1 }); ok("asked for two, it picks two", few.filter((r) => r.url !== "demos").map((r) => r.url).join() === "demo:good,demo:lost");
+        } finally { await browser.close(); srv.closeAllConnections(); srv.close(); }
+    }
+
     console.log("\n5. *** THE COMMAND, AS A RELEASE RUNS IT ***");
     for (const f of importClosure(path.join(ENG, "tools", "ship", "openPages.mjs"), ENG)) put(path.relative(ENG, f).split(path.sep).join("/"), fs.readFileSync(f));
     put("ai-bridge/server.js", `const http = require("http"), fs = require("fs"), path = require("path"); const serve = ${serve.toString()}; const e = process.env; if (!e.SWEK_TEST_SERVER || !e.SWEK_READ_ONLY || e.HOME === ${JSON.stringify(os.homedir())} || require("os").tmpdir() !== e.HOME) process.exit(9); http.createServer(serve(path.join(__dirname, ".."), () => fs.existsSync(path.join(__dirname, "cured")))).listen(+process.env.PORT, "127.0.0.1");\n`);
@@ -133,6 +165,13 @@ else {
     const known = run("--since", "HEAD"); ok("...listed with a reason they pass, the reason is printed, and a row that is no longer needed is named", known.code === 0 && /known, and left as it is: ok\.html, ok\.html\?mode=2 -- left as it is for this test/.test(known.text) && /no longer happens, take it out of tools\/ship\/page-open-known\.json: index\.html -- was cured long ago/.test(known.text), `exit ${known.code}: ${known.last}`);
     const all = run("--all"), only = run("--only", "ok.html"); ok("--all opens every page and says which are left out, --only those that are named", all.code === 0 && /opening (\d+) of \1 pages: every page/.test(all.text) && /login\.html \(needs a session\)/.test(all.text) && only.code === 0 && /opening 2 of \d+ pages: the pages named/.test(only.text));
     ok("!! *** a page that is wrong the first time only is not held against the round, and is still told of ***", /again {2}first\.html/.test(all.text) && /opening 1 of them once more/.test(all.text) && /ok {5}first\.html/.test(all.text) && /wrong the first time only: first\.html -- error: only the first time/.test(all.text) && !/again|once more|first time/.test(only.text), all.last);
+    {
+        const was = fs.readFileSync(path.join(ROOT, "main.js"), "utf8"), old = fs.readFileSync(path.join(ROOT, KNOWN_FILE), "utf8"); put("main.js", DEMOS.replace('add("twice", cubes); add("twice", cubes);', ""));
+        const fine = run("--demos", "--only", "good,soft"), wrong = run("--demos", "--only", "good,lost,empty"), none = run("--demos", "--only", "good,no_such_demo"); put(KNOWN_FILE, JSON.stringify({ pages: { "demo:empty": [{ fault: "the picture is empty", why: "for this test" }] } })); const listed = run("--demos", "--only", "good,empty");
+        ok("--demos picks demos in place of pages: exit 0 when each shows its scene", fine.code === 0 && /ALL SHOW -- 2 of 2 demos/.test(fine.last), `exit ${fine.code}: ${fine.last}`);
+        ok("!! *** what is wrong is picked once more, then exit 1 and the last line names it; a known one passes ***", wrong.code === 1 && /picking 2 of them once more/.test(wrong.text) && /1 of 3 demos .*; not these: demo:empty, demo:lost/.test(wrong.last) && listed.code === 0 && /known {2}demo:empty/.test(listed.text), `exit ${wrong.code}: ${wrong.last}`);
+        ok("...and a demo that is not there is NOT RUN, exit 3", none.code === 3 && /no demo is called no_such_demo/.test(none.text)); put("main.js", was); put(KNOWN_FILE, old);
+    }
     const nope = [run("--only", "no-such.html"), run("--since", "no-such-commit"), run("--al")]; ok("!! *** what cannot be run is NOT RUN, exit 3, never a pass; a mistyped option is refused ***", nope[0].code === 3 && nope[1].code === 3 && nope.slice(0, 2).every((r) => /NOT RUN, and that is not a pass/.test(r.last)) && nope[2].code === 2, nope.map((r) => r.code).join());
     put("ai-bridge/server.js", 'console.log("the port is taken by a test"); process.exit(1);\n'); const dead = run("--since", "HEAD"); ok("...nor is a bridge that does not come up", dead.code === 3 && /the bridge did not come up \(exit 1\): the port is taken by a test/.test(dead.last), dead.last);
     const deaf = (more) => put("ai-bridge/server.js", `process.on("SIGTERM", () => {}); require("http").createServer((q, r) => r.end("here")).listen(+process.env.PORT, "127.0.0.1", () => {${more}});\n`), lives = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };

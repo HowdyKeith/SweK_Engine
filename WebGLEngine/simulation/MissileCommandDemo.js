@@ -34,6 +34,7 @@ const CITY_SPACING = 12;
 const CITY_ROW_Z = 0;
 const SKY_Y = 80;
 const GROUND_Y = 5;
+const AIM_Z = CITY_ROW_Z + 4;
 const LAUNCH_POS = { x: 0, y: GROUND_Y + 2, z: -40 };   // behind cities (defender position)
 
 const INCOMING_BASE_INTERVAL = 3.0;
@@ -104,8 +105,8 @@ export class MissileCommandDemo {
             this.camera.position.x = 0;
             this.camera.position.y = GROUND_Y + 22;
             this.camera.position.z = LAUNCH_POS.z - 12;
-            this.camera.yaw = 0;
-            this.camera.pitch = -0.35;
+            this.camera.yaw = Math.PI;      // toward +z, where the cities are: at 0 it looked away from them, at an empty sky
+            this.camera.pitch = 0.1;
         }
 
         document.addEventListener("keydown", this._onKey);
@@ -225,7 +226,7 @@ export class MissileCommandDemo {
         const xOffset = (Math.random() - 0.5) * 40;
         const startX = target.x + xOffset;
         const startY = SKY_Y;
-        const startZ = target.z - 30 - Math.random() * 15;
+        const startZ = target.z + 8 + Math.random() * 6;      // near the plane that the mouse aims on
         // Velocity toward target
         const dx = target.x - startX, dy = GROUND_Y - startY, dz = target.z - startZ;
         const dist = Math.hypot(dx, dy, dz);
@@ -326,27 +327,19 @@ export class MissileCommandDemo {
 
     _handleMouseMove(e) {
         if (!this.active) return;
-        // Project mouse position into world. Assume player is shooting
-        // at a horizontal plane at y=GROUND_Y+2.
-        // Simple inverse mapping using camera viewport.
-        const w = window.innerWidth, h = window.innerHeight;
-        const ndcX = (e.clientX / w) * 2 - 1;
-        const ndcY = -((e.clientY / h) * 2 - 1);
-        // World offset: ndc → world plane around aim target plane.
-        // Camera is at (0, +22, -52) looking forward at pitch -0.35.
-        // Approximate the world hit position on a plane at y=GROUND_Y+2.
-        const camY = this.camera?.position?.y ?? (GROUND_Y + 22);
-        const camZ = this.camera?.position?.z ?? (LAUNCH_POS.z - 12);
-        const groundY = GROUND_Y + 2;
-        // Ray from camera through (ndcX, ndcY) hits plane y=groundY at:
-        // World extents at the plane scale with distance + fov; use rough
-        // approximation suitable for arcade aim.
-        const halfRange = 50;
-        const aimX = ndcX * halfRange;
-        const aimZ = camZ + (ndcY + 1) * 0.5 * (camY * 2);   // crude depth
-        this._aim.x = Math.max(-halfRange, Math.min(halfRange, aimX));
-        this._aim.y = groundY;
-        this._aim.z = Math.max(camZ + 5, Math.min(60, aimZ));
+        // Where the mouse points, on the upright plane in which the missiles come down.
+        const cam = this.camera, w = window.innerWidth, h = window.innerHeight;
+        if (this._reticleEl) { this._reticleEl.style.left = `${e.clientX}px`; this._reticleEl.style.top = `${e.clientY}px`; }
+        if (!cam?.position) return;
+        const yaw = cam.yaw ?? 0, pitch = cam.pitch ?? 0, t = Math.tan((cam.fov ?? 1.22) / 2);
+        const right = ((e.clientX / w) * 2 - 1) * t * (w / h), up = (1 - (e.clientY / h) * 2) * t;
+        const ahead = Math.cos(pitch) - up * Math.sin(pitch), dy = Math.sin(pitch) + up * Math.cos(pitch);
+        const dx = Math.sin(yaw) * ahead + Math.cos(yaw) * right, dz = -Math.cos(yaw) * ahead + Math.sin(yaw) * right;
+        const far = (AIM_Z - cam.position.z) / dz;
+        if (!(far > 0)) return;                 // looking away from it
+        this._aim.x = Math.max(-90, Math.min(90, cam.position.x + dx * far));
+        this._aim.y = Math.max(GROUND_Y + 2, Math.min(SKY_Y, cam.position.y + dy * far));
+        this._aim.z = AIM_Z;
     }
 
     _handleClick(e) {
@@ -417,6 +410,7 @@ export class MissileCommandDemo {
         if (this._installed) return;
         if (!this.assetLoader?.installOBJText) return;
         // City: stocky building
+        // Faces run counter-clockwise seen from outside; the other way round they are lit from the wrong side.
         const cityOBJ = `# mc_city
 v -2.5 0 -2
 v  2.5 0 -2
@@ -426,12 +420,12 @@ v -2.5 5 -2
 v  2.5 5 -2
 v  2.5 5  2
 v -2.5 5  2
-f 1 4 3 2
-f 5 6 7 8
-f 1 2 6 5
-f 2 3 7 6
-f 3 4 8 7
-f 4 1 5 8
+f 2 3 4 1
+f 8 7 6 5
+f 5 6 2 1
+f 6 7 3 2
+f 7 8 4 3
+f 8 5 1 4
 `;
         // Incoming missile: elongated cone-ish (4-sided pyramid)
         const incomingOBJ = `# mc_incoming
@@ -440,11 +434,11 @@ v  0.5 -1.5 -0.5
 v  0.5 -1.5  0.5
 v -0.5 -1.5  0.5
 v 0 1.5 0
-f 1 4 3 2
-f 1 5 4
-f 4 5 3
-f 3 5 2
-f 2 5 1
+f 2 3 4 1
+f 4 5 1
+f 3 5 4
+f 2 5 3
+f 1 5 2
 `;
         // Counter-missile: smaller upright cone
         const counterOBJ = `# mc_counter
@@ -453,11 +447,11 @@ v  0.4 0 -0.4
 v  0.4 0  0.4
 v -0.4 0  0.4
 v 0 1.8 0
-f 1 4 3 2
-f 1 5 4
-f 4 5 3
-f 3 5 2
-f 2 5 1
+f 2 3 4 1
+f 4 5 1
+f 3 5 4
+f 2 5 3
+f 1 5 2
 `;
         await this.assetLoader.installOBJText("mc_city", cityOBJ);
         await this.assetLoader.installOBJText("mc_incoming", incomingOBJ);

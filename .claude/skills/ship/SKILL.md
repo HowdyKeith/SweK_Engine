@@ -143,6 +143,17 @@ meanwhile (`SWEK_READ_ONLY`), and a page reaches nothing but that bridge, so not
 which is not a pass); run it by hand first, so that the verdict is not where you find out. A fault that has to stay goes into
 `tools/ship/page-open-known.json` with the reason, never to get green, and never for the engine page.
 
+## 3e. Pick every demo
+
+    node tools/ship/openPages.mjs --demos; echo "exit=$?"               # every demo of the engine page's own menu; four to five minutes
+    node tools/ship/openPages.mjs --demos --only maze,world             # only these
+
+A page that starts can still have demos that show nothing: until v4952 a quarter of them did, an empty sky or a panel alone. Run it after a
+change to `main.js`, the camera, the renderers, the world, the stage or a demo. An empty picture, an error, a lost camera, another demo
+running in its place, or two demos with one name is a fault, and only what is wrong the second time counts. Exit codes, the list of known
+faults and what a page may reach are those of 3d. The verdict does not run this one, because of its length. It says that a picture is
+not empty, not that it is right: look at the demos that the round changed.
+
 ## 4. Verify
 
     node tools/ship/shipVerdict.mjs --version vNNNN --markers "SweK Dictate,/dictate/type"; echo "exit=$?"

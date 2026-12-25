@@ -16193,6 +16193,7 @@ const DEMO_MODES = [
         terrain: true,
         isolation: "quiet",       // no kaiju, no cities
         view: { ground: 16, pitch: -0.12 },
+        onFoot: true,
         hint: "just the land: fly or walk around",
         padControls: [ { id: "walk", label: "Walk / fly" }, { id: "trees", label: "Trees" } ],
         padAction(id) {
@@ -19434,7 +19435,7 @@ playerEnergy.setShakeHandler((dmg) => {
 
 // Show cockpit when entering FP, hide on observer
 camera._onModeChange = (mode) => {
-    if (mode === "fp") mechCockpit.show();
+    if (mode === "fp" && !demoManager.current?.onFoot) mechCockpit.show();   // a demo with onFoot walks as a person, not in a mech
     else mechCockpit.hide();
 };
 
@@ -20958,7 +20959,7 @@ console.log(`[showcase] first-run creature showcase is ${_showcaseEnabled ? "ON"
             window._navPad = np;
             // keyboard nav: mirrors the pad button titles. Ignored while typing or when a demo owns WASD (fp/kaiju drive).
             const KEYMAP = { KeyA:"left", ArrowLeft:"left", KeyD:"right", ArrowRight:"right", KeyR:"up", PageUp:"up",
-                KeyF:"down", PageDown:"down", Equal:"in", NumpadAdd:"in", Minus:"out", NumpadSubtract:"out",
+                PageDown:"down", Equal:"in", NumpadAdd:"in", Minus:"out", NumpadSubtract:"out",
                 KeyW:"rotUp", KeyS:"rotDown", KeyQ:"rotLeft", KeyE:"rotRight", Home:"recenter", Backspace:"orient" };
             window.addEventListener("keydown", (e) => {
                 const tgt = e.target;
