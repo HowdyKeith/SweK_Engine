@@ -9,6 +9,7 @@
 <!-- fly-escape.html -- UNNUMBERED (the version is chosen at ship time). The episode and both pictures are brain/flyEscapeShow.mjs's: episode() plays one episode of brain/rl/escapeEnv.mjs with a fly,
      view3d() and eyeView() ray-cast a tick from the episode's own voxels. The trained flies' weights are read from the rounds' committed results files. Gate: tools/ship/flyEscapeShow-selfcheck.mjs.
      2026-12-25, "Watch the jump" (#jump): three flies and one strike, slowed down, with a chart of when each jumps. The flies, the meeting, the camera and the words are brain/flyEscapeJump.mjs's.
+     Since escape round 38 there are two sets of three flies to choose from, one with an eye that stops telling them how big a strike looks at 29 degrees and one with an eye that does not.
      Gate: tools/ship/flyEscapeJump-selfcheck.mjs. -->
 <style>
   :root { --ink:#dbe6f5; --dim:#7e93ad; --edge:#243247; --bg:#080b11; }
@@ -62,7 +63,7 @@
   <label>speed <select id="speed"><option value="4">slow</option><option value="8" selected>steady</option><option value="20">fast</option></select></label>
   </div>
   <div class="controls" id="jump-controls" hidden>
-  <label id="set-label">eye <select id="set"></select></label>
+  <label id="set-label">the flies' eye <select id="set"></select></label>
   <label>trained flies, draw <select id="jdraw"></select></label>
   <button id="prev" aria-label="the strike before">&#8249;</button><label>strike <select id="strike"></select></label><button id="next">Next strike</button>
   <button id="jplay">Pause</button><button id="jstep">Step</button><button id="jagain">Again</button>

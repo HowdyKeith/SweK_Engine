@@ -1,8 +1,9 @@
 // WebGLEngine/brain/flyEscapeJump.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
 // WATCH THE JUMP: FLIES THAT TAKE OFF MEET THE SAME STRIKE, SIDE BY SIDE, IN SLOW MOTION (Keith, 2026-12-25). The second picture of fly-escape.html; the first, one fly for a whole life, is
-// brain/flyEscapeShow.mjs's. Nothing here trains or measures: the escape rounds did (tools/ship/flyEscapeOn.mjs, tools/ship/flyEscapeCopy.mjs), and this file plays their flies in their scene, the
-// take-off scene of brain/rl/escapeEnv.mjs, from the weights in the rounds' own committed results files.
+// brain/flyEscapeShow.mjs's. Nothing here trains or measures: the escape rounds did (tools/ship/flyEscapeOn.mjs, flyEscapeCopy.mjs and flyEscapeOpenEye.mjs), and this file plays their flies in their
+// scene, the take-off scene of brain/rl/escapeEnv.mjs, from the weights in the rounds' own committed results files. Two sets of three: the flies whose eye stops telling them how big a strike looks at 29 degrees,
+// and, since round 38, the flies whose eye does not.
 //
 // THE SAME STRIKE. What a fly does early in a life changes everything that comes after, so two flies in one life soon meet different things. The first thing that comes is the same for all of them, so the
 // lives shown are those whose first visitor is a strike (strikeLives), and only that meeting is shown. The scene lets a strike come through the house, where nobody could see it: those lives are left out.
@@ -34,15 +35,24 @@ import { VISION, view3d } from "./flyEscapeShow.mjs";
 
 export { CATCH };
 export const MAX_STEPS = 160, AFTER = 10, LEAD = 9, DEG = 180 / Math.PI;
-const ON = "brain/flyEscapeOnRound.jsonl", COPY = "brain/flyEscapeCopyRound.jsonl";
-/** See the header. The draw k is the rounds' own number of a training; `draw` is the one shown first, the middle one of the 64 by when its trained fly jumps in round 37 (the lower of the two middle ones). */
+const ON = "brain/flyEscapeOnRound.jsonl", COPY = "brain/flyEscapeCopyRound.jsonl", OPEN = "brain/flyEscapeOpenEyeRound.jsonl";
+/** See the header. The draw k is the rounds' own number of a training; `draw` is the one shown first, the middle one of the 64 by when its trained fly jumps (the lower of the two middle ones): in round 37 for the
+ *  held eye, in round 38 for the open one. A set's scene is the one its flies were trained in; the strike is the same strike in both, because the eye changes only what a fly is told. */
 export const SETS = Object.freeze({
     held: Object.freeze({
-        label: "an eye that stops at 29 degrees", scene: Object.freeze({ near: true }), stops: true, draw: 64,
+        label: "stops at 29 degrees", scene: Object.freeze({ near: true }), stops: true, draw: 64,
         flies: Object.freeze([
             Object.freeze({ id: "trained", short: "trained", label: "trained by trial and error (round 36)", file: ON, late: 0, pick: (R, k) => R.find((r) => r.kind === "fly" && r.arm === "FINER" && r.k === k)?.weights }),
             Object.freeze({ id: "shown", short: "shown the jump", label: "shown the model's jump, with the model's short delay (round 37)", file: COPY, late: 2, pick: (R, k) => R.find((r) => r.kind === "draw" && r.k === k)?.taught?.DCOPY?.weights }),
             Object.freeze({ id: "model", short: "the model", label: "the published Giant Fiber model", model: Object.freeze({ volts: 1.2, tick: 0.01 }) }),
+        ]),
+    }),
+    open: Object.freeze({
+        label: "does not stop", scene: Object.freeze({ near: true, open: true }), stops: false, draw: 36,
+        flies: Object.freeze([
+            Object.freeze({ id: "trained", short: "trained", label: "trained by trial and error, with this eye (round 38)", file: OPEN, late: 0, pick: (R, k) => R.find((r) => r.kind === "finer" && r.k === k)?.weights }),
+            Object.freeze({ id: "shown", short: "shown the jump", label: "shown the model's jump, with this eye and no delay (round 38)", file: OPEN, late: 0, pick: (R, k) => R.find((r) => r.kind === "draw" && r.k === k)?.shown?.weights }),
+            Object.freeze({ id: "model", short: "the model", label: "the published Giant Fiber model, tuned for this eye", model: Object.freeze({ volts: 2.3, tick: 0.02 }) }),
         ]),
     }),
 });
@@ -152,9 +162,11 @@ export function saidJump(set) {
     const S = SETS[set], m = S.flies.find((f) => f.model).model, ms = Math.round(m.tick * 1000);
     return [
         "Three flies in the same life, so the same strike comes at each of them, at the same speed and from the same side. Each takes off when its own circuit says so. The ring on the ground is how near a strike has to come to catch a fly.",
-        "A late jump is the better one, if it is in time. Every jump costs a fly eight ticks of feeding, and the next visitor sets out only when this one is gone, so a fly that waits longer has to jump fewer times in its life. The published model waits longest.",
-        "The dashed line is where the scene stops telling a fly how big the strike looks: at 29 degrees of its view, about two and a third cells away. From about there on the two numbers a fly is told do not change, and it remembers nothing, so a circuit has to jump as the strike crosses the line, if it is to jump at all. The model gets past that by hearing everything a moment late. The middle fly was given the same delay, two ticks, and shown the model's jump; the trained one has no delay.",
-        `Slowed down: the model takes a tick for ${ms === 10 ? "a hundredth of a second" : ms + " thousandths of a second"}.`,
+        "A late jump is the better one, if it is in time. Every jump costs a fly eight ticks of feeding, and the next visitor sets out only when this one is gone, so a fly that waits longer has to jump fewer times in its life. "
+            + (S.stops ? "The published model waits longest." : "On the mean the published model waits longest. Of the round's 64 trained flies 15 wait longer still, and 9 of those 15 are caught now and then."),
+        S.stops ? "The dashed line is where the scene stops telling a fly how big the strike looks: at 29 degrees of its view, about two and a third cells away. From about there on the two numbers a fly is told do not change, and it remembers nothing, so a circuit has to jump as the strike crosses the line, if it is to jump at all. The model gets past that by hearing everything a moment late. The middle fly was given the same delay, two ticks, and shown the model's jump; the trained one has no delay."
+            : "The strike is the same as with the other eye. Only what the flies are told is different: how big it looks, and how fast it grows, go on growing past 29 degrees until it is there. So a circuit that remembers nothing can wait for it. The trained fly learned with this eye from nothing, and neither of the two has a delay. Over the round's 64 draws the flies trained with this eye jump at 1.43 cells on the mean, where those trained with the other go at 2.56, and each of the 64 scores higher than the other eye's fly of the same draw on the same lives.",
+        `Slowed down: the model takes a tick for ${{ 10: "a hundredth of a second", 20: "two hundredths of a second" }[ms]}.`,
         "Drawn and not in the scene: how high a fly goes, and where the strike goes once the fly has left. The scene only knows that the fly is out of reach for eight ticks, and it takes the strike away. It also lets a strike come through the house; those are left out here, because nobody could see them coming.",
         "The trained fly and the one shown the jump are the same small network of 42 cells, wired as the fruit fly's Giant Fiber circuit, with different weights. None of this is a fly's nervous system at work.",
     ];
