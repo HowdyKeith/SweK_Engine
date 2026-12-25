@@ -1,0 +1,48 @@
+
+=== 2026-12-25T04:18:47.950Z node tools/ship/headToHead192Cmd.mjs read
+[h192] an empty command buffer: 0.0299 ms (median of 300)
+[h192] 8 s: HANG 5 done
+[h192] 13 s: HANG 10 done
+[h192] 15 s: TWIST 5 done
+[h192] 22 s: TWIST 20 done
+[h192] 26 s: DRAPE 5 done
+[h192] 32 s: DRAPE 10 done
+[h192] 35 s: FOLD 5 done
+[h192] adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h192] check 1 ok: adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h192] check 2 ok: every arm took 300 steps, finite, on its pins, stamped
+[h192] check 3 ok: EACH, TOGETHER and ONEBUF end every step where ONE does, bit for bit, and the last start the card formed is the host's word for word
+[h192] check 4 ok: pairs in at least 10 steps of DRAPE 10 and FOLD 5, none of HANG and TWIST
+[h192] check 5 ok: commands written ahead used in at least 95% of the chances to use them (a step's, or a batch's under ONEBUF)
+[h192] check 6 ok: ONEBUF recorded at most a quarter of TOGETHER's command buffers, which is the thing being measured
+[h192] check 7 ok: the empty command buffer was timed 300 times and cost something
+[h192] an empty command buffer: 0.0299 ms (median of 300); four a batch is 0.120 ms, the most one buffer a batch can save
+[h192] HANG 5 ONE: 2.75 ms a step, 13.8 ms for 5 (1.09 of TOGETHER); pass 1.57 ms, card busy 54% | writing 1.05 ms (1.01 of TOGETHER) | pack 0.15, encode 0.00, submit 0.89, ahead 1.05, wait 0.57, post 0.05 | 301 buffers, 300 submissions, 299 ahead, 0 pairs at most in 0 steps
+[h192] HANG 5 EACH: 2.09 ms a step, 10.4 ms for 5 (0.83 of TOGETHER); pass 1.64 ms, card busy 74% | writing 1.05 ms (1.01 of TOGETHER) | pack 0.04, encode 0.00, submit 0.92, ahead 1.05, wait 0.03, post 0.03 | 305 buffers, 300 submissions, 295 ahead, 0 steps off, 0 start words off
+[h192] HANG 5 TOGETHER: 2.52 ms a step, 12.6 ms for 5 (1.00 of TOGETHER); pass 1.64 ms, card busy 63% | writing 1.04 ms (1.00 of TOGETHER) | pack 0.04, encode 0.00, submit 0.81, ahead 1.04, wait 0.60, post 0.03 | 305 buffers, 60 submissions, 295 ahead, 0 steps off, 0 start words off
+[h192] HANG 5 ONEBUF: 2.52 ms a step, 12.6 ms for 5 (1.00 of TOGETHER); pass 1.64 ms, card busy 63% | writing 1.03 ms (0.99 of TOGETHER) | pack 0.04, encode 0.00, submit 0.82, ahead 1.03, wait 0.60, post 0.03 | 61 buffers, 60 submissions, 59 ahead, 0 steps off, 0 start words off
+[h192] HANG 10 ONE: 3.97 ms a step, 19.9 ms for 5 (1.06 of TOGETHER); pass 2.42 ms, card busy 60% | writing 1.54 ms (1.01 of TOGETHER) | pack 0.15, encode 0.00, submit 1.26, ahead 1.53, wait 0.97, post 0.05 | 301 buffers, 300 submissions, 299 ahead, 0 pairs at most in 0 steps
+[h192] HANG 10 EACH: 2.97 ms a step, 14.8 ms for 5 (0.79 of TOGETHER); pass 2.49 ms, card busy 85% | writing 1.51 ms (0.99 of TOGETHER) | pack 0.04, encode 0.00, submit 1.30, ahead 1.50, wait 0.04, post 0.04 | 305 buffers, 300 submissions, 295 ahead, 0 steps off, 0 start words off
+[h192] HANG 10 TOGETHER: 3.76 ms a step, 18.8 ms for 5 (1.00 of TOGETHER); pass 2.49 ms, card busy 66% | writing 1.52 ms (1.00 of TOGETHER) | pack 0.04, encode 0.00, submit 1.19, ahead 1.52, wait 0.99, post 0.03 | 305 buffers, 60 submissions, 295 ahead, 0 steps off, 0 start words off
+[h192] HANG 10 ONEBUF: 3.78 ms a step, 18.9 ms for 5 (1.01 of TOGETHER); pass 2.56 ms, card busy 66% | writing 1.51 ms (0.99 of TOGETHER) | pack 0.04, encode 0.00, submit 1.21, ahead 1.51, wait 1.01, post 0.03 | 61 buffers, 60 submissions, 59 ahead, 0 steps off, 0 start words off
+[h192] TWIST 5 ONE: 1.86 ms a step, 9.3 ms for 5 (1.13 of TOGETHER); pass 0.92 ms, card busy 51% | writing 0.67 ms (1.09 of TOGETHER) | pack 0.15, encode 0.00, submit 0.58, ahead 0.67, wait 0.42, post 0.06 | 301 buffers, 300 submissions, 299 ahead, 0 pairs at most in 0 steps
+[h192] TWIST 5 EACH: 1.36 ms a step, 6.8 ms for 5 (0.83 of TOGETHER); pass 0.98 ms, card busy 77% | writing 0.65 ms (1.06 of TOGETHER) | pack 0.04, encode 0.00, submit 0.60, ahead 0.65, wait 0.03, post 0.04 | 305 buffers, 300 submissions, 295 ahead, 0 steps off, 0 start words off
+[h192] TWIST 5 TOGETHER: 1.65 ms a step, 8.2 ms for 5 (1.00 of TOGETHER); pass 0.98 ms, card busy 63% | writing 0.62 ms (1.00 of TOGETHER) | pack 0.04, encode 0.00, submit 0.49, ahead 0.62, wait 0.45, post 0.04 | 305 buffers, 60 submissions, 295 ahead, 0 steps off, 0 start words off
+[h192] TWIST 5 ONEBUF: 1.66 ms a step, 8.3 ms for 5 (1.00 of TOGETHER); pass 0.98 ms, card busy 63% | writing 0.64 ms (1.03 of TOGETHER) | pack 0.04, encode 0.00, submit 0.49, ahead 0.64, wait 0.46, post 0.04 | 61 buffers, 60 submissions, 59 ahead, 0 steps off, 0 start words off
+[h192] TWIST 20 ONE: 5.53 ms a step, 27.7 ms for 5 (1.02 of TOGETHER); pass 3.47 ms, card busy 65% | writing 2.09 ms (1.02 of TOGETHER) | pack 0.13, encode 0.00, submit 1.71, ahead 2.08, wait 1.55, post 0.04 | 301 buffers, 300 submissions, 299 ahead, 0 pairs at most in 0 steps
+[h192] TWIST 20 EACH: 4.16 ms a step, 20.8 ms for 5 (0.77 of TOGETHER); pass 3.60 ms, card busy 88% | writing 2.07 ms (1.01 of TOGETHER) | pack 0.04, encode 0.00, submit 1.76, ahead 2.06, wait 0.27, post 0.02 | 305 buffers, 300 submissions, 295 ahead, 0 steps off, 0 start words off
+[h192] TWIST 20 TOGETHER: 5.41 ms a step, 27.0 ms for 5 (1.00 of TOGETHER); pass 3.60 ms, card busy 68% | writing 2.06 ms (1.00 of TOGETHER) | pack 0.04, encode 0.00, submit 1.67, ahead 2.05, wait 1.62, post 0.03 | 305 buffers, 60 submissions, 295 ahead, 0 steps off, 0 start words off
+[h192] TWIST 20 ONEBUF: 5.39 ms a step, 27.0 ms for 5 (1.00 of TOGETHER); pass 3.60 ms, card busy 68% | writing 2.08 ms (1.01 of TOGETHER) | pack 0.04, encode 0.00, submit 1.65, ahead 2.08, wait 1.62, post 0.03 | 61 buffers, 60 submissions, 59 ahead, 0 steps off, 0 start words off
+[h192] DRAPE 5 ONE: 2.60 ms a step, 13.0 ms for 5 (1.07 of TOGETHER); pass 1.18 ms, card busy 52% | writing 1.05 ms (1.00 of TOGETHER) | pack 0.14, encode 0.00, submit 0.90, ahead 1.05, wait 0.44, post 0.05 | 301 buffers, 300 submissions, 299 ahead, 1150 pairs at most in 196 steps
+[h192] DRAPE 5 EACH: 2.17 ms a step, 10.8 ms for 5 (0.89 of TOGETHER); pass 1.38 ms, card busy 73% | writing 1.05 ms (1.00 of TOGETHER) | pack 0.04, encode 0.00, submit 0.92, ahead 1.04, wait 0.04, post 0.03 | 305 buffers, 300 submissions, 295 ahead, 0 steps off, 0 start words off
+[h192] DRAPE 5 TOGETHER: 2.43 ms a step, 12.2 ms for 5 (1.00 of TOGETHER); pass 1.31 ms, card busy 61% | writing 1.05 ms (1.00 of TOGETHER) | pack 0.04, encode 0.00, submit 0.82, ahead 1.05, wait 0.51, post 0.03 | 305 buffers, 60 submissions, 295 ahead, 0 steps off, 0 start words off
+[h192] DRAPE 5 ONEBUF: 2.51 ms a step, 12.6 ms for 5 (1.03 of TOGETHER); pass 1.38 ms, card busy 60% | writing 1.03 ms (0.99 of TOGETHER) | pack 0.04, encode 0.00, submit 0.83, ahead 1.03, wait 0.49, post 0.03 | 61 buffers, 60 submissions, 59 ahead, 0 steps off, 0 start words off
+[h192] DRAPE 10 ONE: 4.12 ms a step, 20.6 ms for 5 (1.05 of TOGETHER); pass 2.29 ms, card busy 61% | writing 1.51 ms (1.02 of TOGETHER) | pack 0.12, encode 0.00, submit 1.26, ahead 1.51, wait 1.11, post 0.04 | 301 buffers, 300 submissions, 299 ahead, 1141 pairs at most in 255 steps
+[h192] DRAPE 10 EACH: 3.12 ms a step, 15.6 ms for 5 (0.80 of TOGETHER); pass 2.42 ms, card busy 86% | writing 1.52 ms (1.03 of TOGETHER) | pack 0.04, encode 0.00, submit 1.28, ahead 1.52, wait 0.21, post 0.02 | 305 buffers, 300 submissions, 295 ahead, 0 steps off, 0 start words off
+[h192] DRAPE 10 TOGETHER: 3.92 ms a step, 19.6 ms for 5 (1.00 of TOGETHER); pass 2.42 ms, card busy 67% | writing 1.48 ms (1.00 of TOGETHER) | pack 0.04, encode 0.00, submit 1.17, ahead 1.48, wait 1.24, post 0.02 | 305 buffers, 60 submissions, 295 ahead, 0 steps off, 0 start words off
+[h192] DRAPE 10 ONEBUF: 3.92 ms a step, 19.6 ms for 5 (1.00 of TOGETHER); pass 2.42 ms, card busy 67% | writing 1.52 ms (1.03 of TOGETHER) | pack 0.04, encode 0.00, submit 1.19, ahead 1.52, wait 1.23, post 0.02 | 61 buffers, 60 submissions, 59 ahead, 0 steps off, 0 start words off
+[h192] FOLD 5 ONE: 2.85 ms a step, 14.2 ms for 5 (1.19 of TOGETHER); pass 1.31 ms, card busy 52% | writing 1.08 ms (1.03 of TOGETHER) | pack 0.13, encode 0.00, submit 0.91, ahead 1.07, wait 0.59, post 0.04 | 303 buffers, 301 submissions, 299 ahead, 2063 pairs at most in 139 steps
+[h192] FOLD 5 EACH: 2.13 ms a step, 10.7 ms for 5 (0.89 of TOGETHER); pass 1.38 ms, card busy 71% | writing 1.05 ms (1.01 of TOGETHER) | pack 0.04, encode 0.00, submit 0.92, ahead 1.05, wait 0.03, post 0.02 | 315 buffers, 305 submissions, 295 ahead, 0 steps off, 0 start words off
+[h192] FOLD 5 TOGETHER: 2.39 ms a step, 12.0 ms for 5 (1.00 of TOGETHER); pass 1.38 ms, card busy 61% | writing 1.04 ms (1.00 of TOGETHER) | pack 0.04, encode 0.00, submit 0.80, ahead 1.04, wait 0.46, post 0.02 | 315 buffers, 61 submissions, 295 ahead, 0 steps off, 0 start words off
+[h192] FOLD 5 ONEBUF: 2.34 ms a step, 11.7 ms for 5 (0.98 of TOGETHER); pass 1.38 ms, card busy 61% | writing 1.04 ms (0.99 of TOGETHER) | pack 0.04, encode 0.00, submit 0.82, ahead 1.04, wait 0.47, post 0.02 | 63 buffers, 61 submissions, 59 ahead, 0 steps off, 0 start words off
+[h192] VERDICT: NOT: ONE BUFFER COSTS LESS; NOT: ONE BUFFER IS NO SLOWER; NOT: THE CARD IS KEPT BUSY; NOT: REAL TIME AT THE LAB'S ITERATIONS
