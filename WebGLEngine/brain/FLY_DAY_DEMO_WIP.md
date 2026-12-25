@@ -4465,6 +4465,133 @@ No try-out was run on the measured plume (19.9). Between the build and the read,
 - **What the fly would do after a miss:** in the script, forage follows all the same.
 - **Learning which smell is food:** stage 15's first idea, in the backlog.
 
+### 20.7 The build, the gates, the sweep and the try-out (said first)
+
+**Between the registration and the build:** nothing else was committed. The build followed 2a9b226e3, and no word of 20 to 20.6 was changed. f10de8f16, 274df5535 and 6bf902a2d hold the build as work in progress, before its sweep was done.
+
+**No 11a module is changed** (20.5): `git diff 1bdde2827` of `brain/flyPlume.mjs`, `brain/fixedMath.mjs`, `tools/flyPlumeRun.mjs`, `tools/flyDayStage11aAgg.mjs`, `tools/plumeToRaw.py` and 11a's gate is empty.
+
+**Seen for the build:**
+- the code of 11a's port, runner and reader; stage 8's page day, runner and reader; 12b's and 13b's page parts; 13b's gate and sweep, to reuse their forms; and the registers of the vendored folders, with their gates;
+- **stage 8's two committed records,** once more, for how near its page came to node on the registered days: φ within 5.49e-10 (day 5) and the six fields within 5.33e-10, in the same browser as this container's (159.0.8154.112). 16.8 had said the first;
+- the dev checks and the try-out below. **No registered walk was run in the copy, and no registered day with a walk in it.**
+
+**Built** (20.5's list):
+- **`brain/flyPlumeCopy.mjs`** (pure): COPY, 20.2's format with the file's two sizes and sha256s; the cells, the levels, the frame-to-frame differences and their undoing; and the copy as a plume the walker reads.
+- **`tools/flyPlumeCopy.mjs`:** makes the copy twice from the deposit's file, compares the two, and says whether it is the committed one. It also reads and checks the copy for node.
+- **`vendor/plume/`:** `plume-10cms-6x6.bin` (3,526,098 bytes, sha256 77e97987b956960d…; 8,812,800 levels unpacked, sha256 3e590f234f3350bb…) and its PROVENANCE.md.
+- **`brain/flyDayPlume.mjs`** (pure): 20.2's choices, 20.3's rows and 20.4's forecasts; a walk (11a's trial, cut at its end), its ticks, its record and its sha256's bytes; the six-act clock; the strip's line and a walk's words; COPY's rules, the rows, the claim and the Brier score.
+- **`brain/flyDayPlumePage.mjs`** (page code, no node import): the copy fetched, checked and unpacked, each part timed; the three views; the pace; the act; and the day's walk.
+- **The day's switch,** `walk`, off by default: in `brain/flyDayCpuDay.dayOnCpu` and `brain/flyDayWholePage.dayOnCard`.
+- **fly-day.html:** the act "the walk upwind (stage 11b)", between the day and the courtship; the day's switch, on; the words; and the strip's line.
+- **`tools/flyDayPlumeRun.mjs`:** node's run. It refuses to write if a walk is not its own trial, cut at its end.
+- **`tools/ship/flyDay.mjs --stage 11b [--tryout]`:** the page's run.
+- **`tools/flyDayStage11bAgg.mjs`:** the one reader, committed before the runs.
+- **`tools/ship/flyDayPlume-selfcheck.mjs`:** the pure gate, 175 checks.
+- **The page gate** (`tools/ship/flyDayRun-selfcheck.mjs`) gains 1o (the command's try-out against node) and 2n (the act, and the day with its walk, on the CPU and on the card). `--11b-only` runs the two, `--11b-only=1o` or `=2n` one of them, and `--11b-only=2n-A` to `=2n-D` one of 2n's four pages. `--base-only` runs the sections that had no flag of their own, so that the whole gate can be run in parts, side by side.
+- **`tools/flyDayPlumeSweep.mjs`:** the sweep, 574 mutants.
+
+**Settled in the build, where 20 did not say.** Each was settled before any registered run:
+- **FILES also asks that the records are whole,** so that a broken file misses FILES, and nothing is weighed, rather than breaking the read:
+  - each file is stage 11b's own: its round, section, path and registration;
+  - the page asked for no device and reported no error, and each part of the copy's loading has a time;
+  - every walk's numbers agree with one another: its samples, outcome, ticks, last distance and sha256. Each of node's is its own trial's;
+  - each shown walk has every sample shown and timed, and the other four ways none. Walks 0 and 1 have every sample, and its bytes give the walk's sha256;
+  - every day is whole by stage 8's own check, and has a whole walk in it. Whether the day's clock is right is DAY's, not FILES's.
+- **A sample's time** (D3-PLUME) is its three drawings' calls: a browser may paint later. The first sample's also holds the views' setting up. Its share of the computing is the walk's computing time over its samples.
+- **A sample's whole time on the page,** with the page's own turn after each, is reported beside it.
+- **The view from above widens** to keep the whole path in sight, and never narrows. On 200 of the try-out seeds, 19% of the whole walker's samples would have been outside a fixed view, and 69% of those of the walker that smells nothing.
+- **The scales of the three traces and of the distance** are fixed for each walk, at the least of 0.1 to 0.6 by tenths, 0.8 and 1 (times a power of ten) that holds it. Each is written on its row.
+- **Upwind is to the right** in the view from above. The smell is pink, the fly and its responses blue, the source yellow. Each trace has its name on its own row, so nothing rests on colour alone.
+- **The day's walk** is given Stop, the pace and the clock of the day it is in. A day stopped in its walk ends there, and the clock's walk is then the ticks of the samples shown.
+- **`?walks=tryout`** in the page's address plays the try-out seeds (870000001 + k), and the page says so. The page gate uses it, so that no gate runs a registered walk.
+- **The act has no Measure button:** the registered walks are the command's.
+- **The try-out's DAY:** the page gate says φ's difference and does not grade it, as 1j does for stage 8's try-out. On try-out day 1, φ is 1.24e-8 rad from node's, without a walk as with one (16.7 recorded the same). The registered row is unchanged: it holds φ to 1e-9.
+
+**The dev checks (said first),** by scratch scripts:
+- **The copy:** made twice, the same bytes. A second maker, in Python and numpy, written apart, gave the same 8,812,800 levels.
+- **The walker in the copy as committed,** on 11a's 2000 try-out seeds, by 3 and by 4 min: FULL 1248 and 1332, OFF×0 1141 and 1231, WIND-OFF 7 and 20, ON×0 0 and 0. By 3 min these are the study's own figures (20.1).
+- **Ranges,** over the five ways on 200 of the try-out seeds: the strongest smell at a fly 0.58, ON 0.87, OFF 0.40, the farthest fly 75 cm from the source.
+- **The try-outs' two walks** (seeds 870000001 and 870000002) by the whole walker found the source at samples 1809 and 993. Without its OFF, one found it at 2401 and the other did not. No walk without smell, wind or ON found it.
+- **The pictures,** looked at in the page and corrected: the source's name and the distance's number are now kept inside their frames, and the smell's colour was changed from a violet too close to the fly's blue.
+
+**The try-out (said first).** This is `flyDay.mjs --stage 11b --tryout`, run by hand once and by the page gate's 1o since:
+- **Every time, the page's 10 walks were node's,** bit for bit, on both seeds and all five ways.
+- **Both days** were node's same days with node's walk in them: the clock moved by the walk, forage by C1, the threat by SAME, the chase by C1′, the six fields within 1e-9. φ was within 2.34e-12 rad on day 0 and 1.24e-8 on day 1 (said, not graded: above).
+- **The clocks:** day 0's walk took ticks 1000 to 13059 and its evening ended at 20748. Day 1's took 1000 to 7619, and its evening ended at 15046.
+- **The times,** each run over 2,802 shown samples:
+
+| run | a sample's drawing, with its share of the computing: median / p95 / max (ms) | the copy ready (ms) | the command (s) |
+|---|---|---|---|
+| 1, by hand | 0.21 / 0.31 / 8.1 | 125.9 | 43 |
+| 2, the gate's first | 0.21 / 0.51 / 13.2 | 126.4 | 43 |
+| 3, the gate's second | 0.20 / 0.40 / 7.3 | 106.2 | 52 |
+| 4, the whole page gate's, beside two other parts of it | 0.21 / 0.31 / 9.1 | 148.3 | 45 |
+
+  - D3-PLUME's bounds are 6.67 ms, 13.3 ms and 2000 ms. If the registered walks take as long to draw, it will hold (inference: other walks, and ten times as many).
+  - Run 1's loading by part: fetched in 30.9 ms, its sha256 in 6.2, unpacked in 71.3, its levels' sha256 in 17.5.
+  - Run 1's two walks were shown in 5.0 and 2.1 s: 2.78 and 2.12 ms a sample, the page's own turns with them. So the drawing calls are a small part of a sample's whole time.
+  - Run 1's file is 2,705,058 bytes. The 1-minute load was 0.17 before it and 0.66 after.
+- **Node's runner** was tried by hand too: 40 trials of each condition on the try-out seeds, in under a second.
+- **The reader refuses both try-out files,** for the right reasons. Its row functions, asked for the try-outs' walks and days, take them (the page gate's 1o).
+- **20.4's forecasts** are not changed. None of this was known when they were written.
+
+**Found before the sweep,** and fixed:
+- **a sha256 in the first draft of COPY was a guess.** It was replaced by the values read from the files, and the gate hashes both;
+- **seven mutants of the older sweeps no longer applied.** Six had lost their place to this stage's edits, and those edits were moved. The seventh, M171 of `tools/flyDayChaseSweep.mjs`, had matched twice since stage 13b. Its text is repaired. It then stayed green: the line it breaks, the chase act's seed, has had a twin in the courtship act since 13b, and the chase gate was content with either. The gate now asks for the chase act's own line (89 checks, as before), and M171 is red.
+  - **No other older gate was found with such a twin from this stage,** by a search of their quoted texts and patterns: none is met once in the four shared files before this stage and more often after it, but for one that is not used on those files. The older sweeps themselves were not run again;
+- **stage 12b's gate pins the song's switch as the last of the day's controls.** The walk's switch now stands before it;
+- **two gates of the vendored folders named `plume` until it was declared:** `vendoredLicences` and `importPosition`. It is now in `world/vendoredLicences.mjs`, `world/licenceBodies.mjs` and `world/orreryEjecta.mjs`.
+
+**The gates:**
+- **The pure gate** runs walks only in a plume made up there, on 11a's try-out seeds. The committed copy is hashed, and not unpacked. The runner's try-out runs end to end in a small engine of its own whose copy is the made-up one. The reader reads made-up files of the registered size. The command runs only on a scripted page.
+  - Its first run passed 162 of 168. Five of the six misses were the gate's own expectations, and one was its clock, whose steps were not exact in binary. All were corrected in the gate. No module changed.
+  - Planning the mutants showed gaps, and 6 checks were added before the sweep, with parts added to others: the maker's settings on a plume long enough for them to show; a walk's record, field by field; the view's following of each sample; the browser's own canvas; and a day with a tick of φ missing.
+- **The page gate's 1o and 2n:** the first run passed 19 of 20. The miss was φ on try-out day 1, which was being graded (above). It passed 20 of 20 since. 2n's slowest page, the day on the card, was then split into two pages that run side by side.
+- **The whole page gate,** in its parts, three at a time, in a copy of the final tree: **every check passed.** The parts hold 33 (`--base-only`), 20 (4b), 13 (5), 25 (6), 37 (8), 16 (10), 17 (12b), 19 (13b) and 20 (11b) checks. Section 1 is in two of them, and 2g in two. It took under 10 min, from 03:39:50 to 03:49:22 (computed).
+- **The 19 older gates that read this note:** 18 passed with the counts they had before the stage. `flyDaySong` missed 1 of 143, the song's switch (above). All 19 pass since, with the same counts.
+- **The vendored folders' 11 gates** were run before the stage and after it.
+  - Six pass: `vendoredLicences`, `licenceBodies`, `provenanceRecord`, `licenceSweep`, `recordProvenance` and `importPosition`.
+  - Five were red before it and still are: `copiedOutsideVendor`, `orreryEjecta`, `orrery` and `orreryAuthor`, with the same FAIL lines, and `orreryFleet`, on the same rows. Two of those rows now also name `plume`'s importers and the new size of `vendoredLicences`'s gate.
+
+**The sweep:** 574 mutants, each applying once: 547 against the pure gate and 27 against the page gate's 1o and 2n.
+- **No mutant makes a gate run a registered walk or day.** Those that could route a try-out to the registered seeds, walks or days are in the pure list alone, where every walk is in the made-up plume.
+- **The first sweep** ran the pure list, then of 548, in four new tar copies of the engine, one part each, with the gate green unmutated in each first (174 of 174). It took 25 min. **535 were red and 13 stayed green.**
+  - **11 were gaps in the gate,** and it was made stronger for each: an act whose end is not its ticks'; the view widening upwind of the source; a far sample passed over between two drawings; the showing's whole time, to the clock step; a module that is only passed on (`export … from`); a walk whose samples are not a whole number, with its ticks right for them; a walk said not found where its trial found the source; a try-out's flag and a page's errors, which stage 8's own day check also caught, in the same words (3); and PORT's own verdict beside the whole row's.
+  - **2 changed nothing,** and are among those left out below. One of them, base64 pieces a byte short, was replaced by pieces half as long, which would lose bytes of a 2700-sample walk.
+- **The second sweep** ran all of the pure list again, against the gate as committed (175 checks), in four new copies, the gate green unmutated in each first. **547 of 547 were red** (137, 137, 137 and 136). It took 22 min, from 00:53:41 to 01:16:03 (computed).
+- **The page list's first run** was stopped by hand after 11 of its 27. 10 were red, and **P8 stayed green:** the walk act without its pace. The gate held that walk to 150 samples a second, and with two sweeps running, the page showed fewer than that unpaced. The gate now plays that walk at 5 times slower than the fly, 30 samples a second.
+  - The gate was also split then, so that one of 2n's four pages can run alone, and each mutant names the page that must see it. That cut a mutant's time from about 100 s to 10 to 45.
+- **All 27 ran again,** in two new copies, each part a copy uses green unmutated there first. **27 of 27 were red** (14 and 13). It took 12 min, from 03:27:06 to 03:38:58 (computed).
+- **So all 574 are red against the gates as committed.** No module changed for any of them: every gap was in a gate.
+
+**Left out of the sweep,** as no different on any real use (by reading the code):
+- **partsOf's byte offset:** a walk's columns are slices, whose offset is 0;
+- **the found flag in the runner's check of a walk against its trial:** the walk's samples already say it;
+- **the 49 bytes a sample asked for beside their sha256** in the page file's walks 0 and 1;
+- **the runner's "wx" flag:** a file that exists has already been refused;
+- **the check that a walk's `found` is true or false:** the next condition on the same line holds it to one of the two, strictly;
+- **the browser record's base64 made in pieces a byte short of 32,768:** no part of a walk's bytes is longer than 21,600;
+- **sizes and sha256s copied from COPY** in place of the ones found, once each has been held to COPY's;
+- **stage 8's clock put back for its own day check** in the reader: the three parts used do not read it;
+- **clockOk6's length asked as "at least":** a seventh act has no name to match;
+- **what no check reads:** line joins, the picture's smoothing quality, the path's opacity, the sizes of the dots.
+
+**The note's gates** become 20 with this one (175 checks).
+
+**For whoever ships this** (nothing below is needed for the runs):
+- `"plume"` in `NON_GITHUB_UPSTREAM_AT_V4778` of `tools/ship/provenanceRecord-selfcheck.mjs`. That gate reads the baked `orrery.json`, so it must land with the bake;
+- the bakes of `orrery.json` and `orrery-fleet.json`, and the lists in `world/orreryFleet.mjs` and `world/universeWire.mjs`. `orreryFleet` names `plume` beside the `male-cns` it already named before this stage;
+- the gates that were already red before this stage stay red, for the same reasons but for `orreryFleet`'s: `copiedOutsideVendor`, `orrery`, `orreryAuthor`, `orreryEjecta`.
+
+**Not checked by the build (beyond 20.6):**
+- **the page gate's walks and days are try-outs.** Nothing there says how the registered ones will do;
+- **the act's pictures** are checked for geometry on recording canvases (the pure gate), for ink and change in the page (2n), and by eye on a few samples of try-out walk 1;
+- **the pace:** 2n checks that a walk played at 5 times slower than the fly is shown no faster than that, not that a walk at the fly's time keeps up on a slow machine;
+- **the other walkers in the page act:** 2n plays the whole one and the one without its OFF. The other three are run by the command, not played;
+- **the day on the card with both the walk and the song:** not played. Each was played there without the other;
+- **the sweep's mutants** are one-line slips. A gate that catches them all can still miss others.
+
 ## 21. STAGE 12a REGISTRATION: the ear's wiring in the male CNS, against a female brain's (2026-12-23, written before any stage-12 code exists and before the weights it tests are fetched; Keith: "start hearing in 1 hour")
 
 **Stage 12 is defined here, and this reading is mine.** As with stages 7 to 11, Keith can redirect it.

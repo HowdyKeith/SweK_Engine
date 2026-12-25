@@ -1,6 +1,6 @@
 // WebGLEngine/tools/flyDayPlumeSweep.mjs -- the sabotage sweep of A Day in the Life, stage 11b, the walk up the plume in the day and on the page (brain/FLY_DAY_DEMO_WIP.md section 20): MUTANTS against the
-// pure gate tools/ship/flyDayPlume-selfcheck.mjs, PAGE_MUTANTS against the page gate's stage-11b sections (tools/ship/flyDayRun-selfcheck.mjs --11b-only=1o, the command's try-out, or --11b-only=2n, the
-// page; they need a browser, and are skipped with a note where there is none). Each mutant is one exact text replacement; the file is restored after each. Every mutant must apply once and turn its gate red.
+// pure gate tools/ship/flyDayPlume-selfcheck.mjs, PAGE_MUTANTS against the page gate's stage-11b sections (tools/ship/flyDayRun-selfcheck.mjs --11b-only=1o, the command's try-out, or --11b-only=2n-A to
+// 2n-D, one of 2n's four pages; they need a browser, and are skipped with a note where there is none). Each mutant is one exact text replacement; the file is restored after each. Every mutant must apply once and turn its gate red.
 // Before any mutant, each gate swept is run unmutated and must be green.
 //   node tools/flyDayPlumeSweep.mjs [--dry (only check that every mutant applies once)] [--only 17,P3 (those mutants)] [--pure | --page (one list only)] [--part i/k (every k-th mutant from the i-th,
 //   1-based: k copies of the engine can sweep at once, each its own)]
@@ -586,30 +586,30 @@ export const MUTANTS = [
     [HTML, 'el("dayWalk").onchange = showAct;', 'el("dayWalk").onchange = null;'],
     [HTML, 'if (el("act").value === "walk") return;', ''],
 ];
-/** [file, from, to, the page gate's part that must see it]. */
+/** [file, from, to, the page gate's part that must see it: 1o, or 2n's page A (the act and the one-eyed day, on the CPU), B (two eyes), C (the card's day, stopped) or D (the card's day, whole)]. */
 export const PAGE_MUTANTS = [
     // fly-day.html in Chromium (2n): its parts, its words, the walk by itself, the walk in the day
-    [HTML, 'for (const id of ["walkText", "walkStrip"]) el(id).style.display', 'for (const id of ["walkText"]) el(id).style.display', "2n"],
-    [HTML, 'el("walkControls").style.display = a === "walk" ? "" : "none";', 'el("walkControls").style.display = walks ? "" : "none";', "2n"],
-    [HTML, 'if (a === "walk") el("measure").style.display = "none";', '', "2n"],
-    [HTML, 'el("dayWalk").onchange = showAct;', 'el("dayWalk").onchange = null;', "2n"],
-    [HTML, 'el("walkTry").style.display = walks && tryWalks ? "" : "none";', 'el("walkTry").style.display = walks ? "" : "none";', "2n"],
-    [HTML, 'let plumeKit = null;', 'let plumeKit = null; WP.loadCopy();', "2n"],
-    [HTML, 'seed: WD.walkSeed(k, tryWalks), cond }], canvases,', 'seed: WD.walkSeed(k, tryWalks), cond: "FULL" }], canvases,', "2n"],
-    [HTML, 'pace: WP.paceOf(Number(el("slow").value)), stop: () => stopped }), w =', 'stop: () => stopped }), w =', "2n"],
-    [HTML, 'pace: WP.paceOf(Number(el("slow").value)), stop: () => stopped }), w =', 'pace: WP.paceOf(Number(el("slow").value)) }), w =', "2n"],
-    [HTML, 'if (el("act").value === "walk") return;', '', "2n"],
-    [HTML, 'picture: true, song, walk, onAct:', 'picture: true, song, onAct:', "2n"],
-    [HTML, 'if (el("dayWalk").checked) {', 'if (true) {', "2n"],
-    [HTML, 'if (r.walk) lines.push("the walk upwind: " + WD.walkWords(r.walk));', '', "2n"],
-    [HTML, 'keyCheck: false, ...(two ? { eyes: "both", both: await bothOfPage() } : {}) })', 'keyCheck: false })', "2n"],
-    [WP, 'drawDistance(g[2], { ...size[2], walk, i, far, top });', '', "2n"],
+    [HTML, 'for (const id of ["walkText", "walkStrip"]) el(id).style.display', 'for (const id of ["walkText"]) el(id).style.display', "2n-A"],
+    [HTML, 'el("walkControls").style.display = a === "walk" ? "" : "none";', 'el("walkControls").style.display = walks ? "" : "none";', "2n-A"],
+    [HTML, 'if (a === "walk") el("measure").style.display = "none";', '', "2n-A"],
+    [HTML, 'el("dayWalk").onchange = showAct;', 'el("dayWalk").onchange = null;', "2n-A"],
+    [HTML, 'el("walkTry").style.display = walks && tryWalks ? "" : "none";', 'el("walkTry").style.display = walks ? "" : "none";', "2n-A"],
+    [HTML, 'let plumeKit = null;', 'let plumeKit = null; WP.loadCopy();', "2n-A"],
+    [HTML, 'seed: WD.walkSeed(k, tryWalks), cond }], canvases,', 'seed: WD.walkSeed(k, tryWalks), cond: "FULL" }], canvases,', "2n-A"],
+    [HTML, 'pace: WP.paceOf(Number(el("slow").value)), stop: () => stopped }), w =', 'stop: () => stopped }), w =', "2n-A"],
+    [HTML, 'pace: WP.paceOf(Number(el("slow").value)), stop: () => stopped }), w =', 'pace: WP.paceOf(Number(el("slow").value)) }), w =', "2n-A"],
+    [HTML, 'if (el("act").value === "walk") return;', '', "2n-A"],
+    [HTML, 'picture: true, song, walk, onAct:', 'picture: true, song, onAct:', "2n-A"],
+    [HTML, 'if (el("dayWalk").checked) {', 'if (true) {', "2n-B"],
+    [HTML, 'if (r.walk) lines.push("the walk upwind: " + WD.walkWords(r.walk));', '', "2n-A"],
+    [HTML, 'keyCheck: false, ...(two ? { eyes: "both", both: await bothOfPage() } : {}) })', 'keyCheck: false })', "2n-B"],
+    [WP, 'drawDistance(g[2], { ...size[2], walk, i, far, top });', '', "2n-A"],
     // the day on the card, which only the page gate runs (2n)
-    [CARD, 'const u = await walk.act({ k, canvases, stop, now });', 'const u = await walk.act({ k, canvases, now });', "2n"],
-    [CARD, 'out.walk = u.walk; clock.push(', 'clock.push(', "2n"],
-    [CARD, 'clock.push(Wh.spanOf("walk", at, u.ticks)); at += u.ticks;', 'clock.push(Wh.spanOf("walk", at, u.ticks));', "2n"],
-    [CARD, 'if (onAct) await onAct("walk", u.walk);', '', "2n"],
-    [CARD, 'if (u.walk.early) { halted = true; return; }', '', "2n"],
+    [CARD, 'const u = await walk.act({ k, canvases, stop, now });', 'const u = await walk.act({ k, canvases, now });', "2n-C"],
+    [CARD, 'out.walk = u.walk; clock.push(', 'clock.push(', "2n-D"],
+    [CARD, 'clock.push(Wh.spanOf("walk", at, u.ticks)); at += u.ticks;', 'clock.push(Wh.spanOf("walk", at, u.ticks));', "2n-D"],
+    [CARD, 'if (onAct) await onAct("walk", u.walk);', '', "2n-D"],
+    [CARD, 'if (u.walk.early) { halted = true; return; }', '', "2n-C"],
     // the command's page script and the CPU's day, whole (1o: the try-out's walks and days, fewer parts of them, never others)
     [CMD, 'walks: a.walks, canvases, onWalk:', 'walks: a.walks, onWalk:', "1o"],
     [CMD, 'canvases, keyCheck: true, walk, onAct:', 'canvases, keyCheck: false, walk, onAct:', "1o"],
