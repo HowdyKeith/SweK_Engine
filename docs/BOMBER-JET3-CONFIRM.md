@@ -55,3 +55,33 @@ No practice was flown for this round.
 **What it will not say.** No other hand, sight, number or attacker is flown. Three jets against this hand at `ace` brought down 6 of 32 on practice seeds and are not flown again.
 
 **Cost:** 2048 fights of up to 300 s, about two and a half minutes. The tool will be `tools/ship/bomberJet3Confirm.mjs`, flying the seeds in parallel shares through that round's own `armArena`. Its output, `brain/rig-results/bomber-jet3-confirm.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-25 (read once, `node tools/ship/bomberJet3Confirm.mjs --read`)
+
+**Pre-round notes.** Seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The fights are flown by the sharper-sights round's own tool. Thirty-one sabotages went red by name, none got through, and they are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 2048 fights.** No arm was unflyable; one bomber fell and two were rammed. Bombers shot down of 256 (survivors in brackets):
+
+| fight | beam | behind | head-on | mixed | down of 1024 | fair? |
+|---|---|---|---|---|---|---|
+| **JET3** | 128 (128) | 140 (116) | **215 (40)** | 134 (122) | **617** | **yes** |
+| JET2, today's | 42 (214) | **23** (233) | 31 (223) | 45 (211) | **141** | no: from behind and in all |
+
+| fight | jets lost a fight | hits per hundred rounds | length, median by start |
+|---|---|---|---|
+| **JET3** | 1.97 | 3.10 | 15 to 184 s |
+| JET2 | 1.84 | 3.12 | 14 to 108 s |
+
+**With the round before, over 384 seeds:** three jets bring down 198, 206, 329 and 210 (943 of 1536, 61 %), and head-on 54 bombers survive, 14.1 %, where the limit is 9.4 %. Two bring down 68, 33, 51 and 74 (226, 15 %).
+
+**THE READINGS:**
+1. **THREE JETS ARE A FAIR FIGHT.** Closest: 40 bombers survive head-on, where 24 are needed.
+2. **TODAY'S TWO ARE NOT:** 141 of 1024 bombers down, where 256 are needed, and 23 from behind, where 24 are.
+3. **HEAD-ON IS WHERE THE BOMBER IS THINNEST:** 40 survive there and 116 or more from every other start.
+
+**What it means (per the meaning written first).**
+- **1 and 2 are shown:** the page could send three jets when the GPU Brain's gunners trained for the bomber, the `regular` sight and the jets are picked. The pass is confirmed, and this time it is not narrow.
+- **3 is shown:** if anybody wants the three evener, head-on is the start to look at.
+- Changing the page is Keith's call.
+
+**The expectations were right on all four** (78, 98, 98, 97).

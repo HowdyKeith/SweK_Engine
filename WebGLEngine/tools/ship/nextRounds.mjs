@@ -6686,7 +6686,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bomber-jet3-confirm",
-        blocker: "OPEN -- REGISTERED 2026-12-25 (docs/BOMBER-JET3-CONFIRM.md): three jets, and bomber.html's two beside them, against the GPU Brain's gunners trained for the bomber behind the regular sight; beam, stern, head-on and mixed; seeds 15301-15556; not yet flown",
+        blocker: "DONE -- read 2026-12-25 (docs/BOMBER-JET3-CONFIRM.md, RESULT): confirmed. Three jets are a fair fight for the GPU Brain's gunners trained for the bomber behind the regular sight: 617 of 1024 bombers down, and head-on 40 of 256 survive where 24 are needed. The two bomber.html sends are not: 141 of 1024. The page is not changed",
         what: "The sharper-sights round found three jets a fair fight there and today's two not one (326 and 85 of 512 bombers down), but head-on 14 bombers of 128 survived the three where 12 are needed.",
         how: "Registered: eight arms at 256 seeds, no engine or page change; whether three are fair by the same rule doubled, whether two are not, and whether head-on is where the bomber is thinnest, by rules written first.",
         why: "By the rule kept in these rounds a pass within 2 of a limit is confirmed on fresh seeds before the page rests on it. It is the one usable number of that round the page does not have.",
