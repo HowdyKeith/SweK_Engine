@@ -112,6 +112,7 @@ export async function createTownLab({ scene, panel, me, folk, who = () => "", go
         },
         /** For the bridge: ui/townFriends.mjs calls these in every step. */
         out: () => share.out(), in(l, you, room) { const gone = l && l.quiet > QUIET ? l.by : 0, others = [...room.values()].filter((p) => p.n !== gone && !p.kind && !/^[a-z]+\//.test(p.doing || "")), close = [{ n: you, ...me() }, ...others].filter((p) => away(p) < YARD.wake).map((p) => p.n); share.in(l, you, clock(), !!SCENES && live() && close.length > 0 && Math.min(...close) === you); },
+        /** What a real fingertip can press (world/townTouch.mjs). */ controls: () => (away(me()) < YARD.reach ? yard.controls() : []),
         /** A press in the picture: takes hold of whichever control is under it. */
         press(caster) { if (away(me()) > YARD.reach + 3) return false; held = controlAt(yard.controls(), caster); if (held) held.take(caster.ray); return !!held; }, over: (caster) => near && !!controlAt(yard.controls(), caster), drag(caster) { if (held) held.drag(caster.ray); return !!held; }, drop() { const was = held; held = null; if (was) was.drop(); return !!was; },
         focus() { if (!near) return false; all.open = true; pick.focus(); return true; },

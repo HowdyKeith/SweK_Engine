@@ -61,6 +61,7 @@ export async function createTownHome({ scene, panel, me, data = {}, live = () =>
             const now = clock(), d = fromHome(me()), here = live(), close = d < HOME.wake; near = here && !busy() && d < HOME.near && !!home.heard; panel.hidden = !near; room.root.visible = d < 60;
             if (here && (close || !home.heard) && (now - asked > (near ? EVERY : AWAY) || (due.length && now > due[0]))) { while (due.length && now > due[0]) due.shift(); look(); } home.step(now); if (home.heard && (close || !shown) && now - shown > (home.waiting ? 90 : 220)) { shown = now; show(now); } if (close) room.step(dt);
         },
+        controls: () => (near ? room.controls() : []),   // what a real fingertip can press (world/townTouch.mjs)
         press(caster) { if (!near && fromHome(me()) > HOME.near + 2) return false; held = controlAt(room.controls(), caster); if (held) held.take(caster.ray); return !!held; }, over: (caster) => near && !!controlAt(room.controls(), caster), drag(caster) { if (held) held.drag(caster.ray); return !!held; }, drop() { const was = held; held = null; if (was) was.drop(); return !!was; },
         focus() { if (!near) return false; all.open = true; const f = panel.querySelector("button,input"); if (f) f.focus(); return true; },
         hint: () => (!near ? "" : home.about.pretend ? "My home, with pretend lamps. Press the switches on the wall, or use the panel." : home.about.yours || home.about.shared ? "My home. The switches on the wall work the real lamps." : "A private home. Its owner can let friends use the switches."),
