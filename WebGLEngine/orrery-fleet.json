@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "f962e918fb445502f373c890ead769a05c9f8e16",
+ "head": "a23a87b43e5a1184c088d293523b9321f6fadf7c",
  "bodies": {
   "abyssal-garden": [
    {
@@ -145,7 +145,7 @@
    },
    {
     "path": "tools/ship/copiedOutsideVendor-selfcheck.mjs",
-    "bytes": 28330,
+    "bytes": 28427,
     "sha": "7e6fe9ccf0182ef8131fcaa883512bc520fb096e"
    },
    {
@@ -626,7 +626,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 966164,
+    "bytes": 966702,
     "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
@@ -699,15 +699,15 @@
    },
    {
     "path": "world/kenneyKit.mjs",
-    "bytes": 21884,
-    "sha": "822cce6c5cb67f5cf6d5ad4eae573b3e7023ccb2"
+    "bytes": 22614,
+    "sha": "7a37183e1edebb2c56c233b57e0aaebae327c739"
    }
   ],
   "kenney-racing": [
    {
     "path": "world/kenneyKit.mjs",
-    "bytes": 21884,
-    "sha": "822cce6c5cb67f5cf6d5ad4eae573b3e7023ccb2"
+    "bytes": 22614,
+    "sha": "7a37183e1edebb2c56c233b57e0aaebae327c739"
    }
   ],
   "keyhunt": [
@@ -876,6 +876,11 @@
     "sha": "89bbd57e391d88732eb81fcb4374585b9a3095e4"
    },
    {
+    "path": "rain-garden.html",
+    "bytes": 29853,
+    "sha": "a23a87b43e5a1184c088d293523b9321f6fadf7c"
+   },
+   {
     "path": "tools/bakeCompassRingTopology.mjs",
     "bytes": 4618,
     "sha": "eb4afa887b8056245804d567b580065deca4e6f8"
@@ -944,6 +949,11 @@
     "path": "tools/ship/drivePolicy-selfcheck.mjs",
     "bytes": 37142,
     "sha": "5638cbe47b9844b08c29dab76eba4337cd917427"
+   },
+   {
+    "path": "tools/ship/flyBothEyes-selfcheck.mjs",
+    "bytes": 23242,
+    "sha": "0d58d186183b2b8a54e19a7b494c8cd055bb2a6b"
    },
    {
     "path": "tools/ship/flyCompass-selfcheck.mjs",
@@ -1016,6 +1026,11 @@
     "sha": "1f03624253de5f5286a7c77b6ce524c912a7f1d4"
    },
    {
+    "path": "tools/ship/flyMirror-selfcheck.mjs",
+    "bytes": 28370,
+    "sha": "f6e371ff2961603171a948b94ccd08f57c3fa0d9"
+   },
+   {
     "path": "tools/ship/flyMushroom-selfcheck.mjs",
     "bytes": 40159,
     "sha": "83c23ec44dfcf8785e7138a6461de2cce11cd8e2"
@@ -1034,6 +1049,21 @@
     "path": "tools/ship/flyMushroomOdours.mjs",
     "bytes": 17663,
     "sha": "f098718fc084982ca574e78197538d2df9d1df7e"
+   },
+   {
+    "path": "tools/ship/flyRoam-selfcheck.mjs",
+    "bytes": 58460,
+    "sha": "114002424754794db49929eb44ec9133d0f254af"
+   },
+   {
+    "path": "tools/ship/flyRoamLooks-selfcheck.mjs",
+    "bytes": 24886,
+    "sha": "3f9672bf3c87db6db26c651577962737de9528ea"
+   },
+   {
+    "path": "tools/ship/flyRoamRun.mjs",
+    "bytes": 5481,
+    "sha": "9d7eec7269187dcd24779e10099479246e8f2f92"
    },
    {
     "path": "tools/ship/maleCnsCompassRing-selfcheck.mjs",
@@ -1327,8 +1357,8 @@
    },
    {
     "path": "tools/ship/wgslCorpus.mjs",
-    "bytes": 174686,
-    "sha": "5f14329ca6c82308c3e81285d06b6a1710991a24"
+    "bytes": 179050,
+    "sha": "a23a87b43e5a1184c088d293523b9321f6fadf7c"
    }
   ],
   "taichi-js": [
@@ -1766,7 +1796,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 966164,
+    "bytes": 966702,
     "sha": "21567dd51d88d932f83eb4471e72afe397de9911"
    },
    {
@@ -2616,8 +2646,8 @@
    },
    {
     "path": "tools/ship/oceanSrcRebuild-selfcheck.mjs",
-    "bytes": 11194,
-    "sha": "73795feb626921ab015e3c9b64dd55387c7f7b24"
+    "bytes": 11833,
+    "sha": "a23a87b43e5a1184c088d293523b9321f6fadf7c"
    },
    {
     "path": "tools/ship/orphanSets.mjs",
