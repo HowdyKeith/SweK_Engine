@@ -34,7 +34,7 @@ export const NX_SWEEP_PREDICTION = {
 };
 
 /** Which branch does a pair support? Both candidate lengths are computed, never just the convenient one. */
-export function branchForNx(a, b, probeX = 118) {
+function branchForNx(a, b, probeX = 118) {
     const fRatio = b.fWake / a.fWake;
     return {
         fRatio,

@@ -87,5 +87,5 @@ function makeStudio(opts = {}) {
     return { step, verifySeating, speakers, seats: speakers.map((s) => s.seat.slice()), count: n };
 }
 
-export { makeStudio, defaultSeats, DEFAULT_PERSONAS };
+export { makeStudio, defaultSeats };
 if (typeof module !== "undefined" && module.exports) module.exports = { makeStudio, defaultSeats, DEFAULT_PERSONAS };

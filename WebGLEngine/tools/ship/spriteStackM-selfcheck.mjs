@@ -92,7 +92,7 @@ const PINS = {
 };
 const PINS_L = {
     "render/spriteStackTableThree.js": "68dbf467c85ed1efb16ad33128647e54", "render/spriteStackOverdraw.mjs": "29e0eb2fa0aeb9695873cfa49cc52de0", "render/spriteStackLab.mjs": "9f992f105b53136058248938216e5d43",
-    "sprite-stack-lab.html": "38687e53fee9299a64b434d7c5def315", "tools/ship/spriteStackL-selfcheck.mjs": "d7c052b45c7c6dfe8d5f9173ff7c6f20", "tools/ship/spriteStackLRun-selfcheck.mjs": "726dd16d58ca37399c4405c9d69b9b00",
+    "sprite-stack-lab.html": "38687e53fee9299a64b434d7c5def315", "tools/ship/spriteStackL-selfcheck.mjs": "058d0716ac2e92d12ee79258442b6c86", "tools/ship/spriteStackLRun-selfcheck.mjs": "726dd16d58ca37399c4405c9d69b9b00",
     "tools/ship/spriteStackOvRun-selfcheck.mjs": "c812231a32afccbc9eda01b1d91298be", "tools/ship/spriteStackL-preround.json": "5b41b200ee8cc2d1fa8e68eb43d246c0",
 };
 {

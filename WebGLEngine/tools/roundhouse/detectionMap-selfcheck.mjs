@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 // BEEN SEEN TO FIRE MIGHT NOT FIRE (v3142), and a census whose interesting category is empty is exactly where
 // that goes unnoticed.
 "use strict";
-import { deviceDetection, detectionMap } from "./detectionMap.mjs";
+import { deviceDetection, detectionMap, OUT } from "./detectionMap.mjs";
 import * as D from "./devices.mjs";
 
 let failed = 0;
@@ -137,6 +137,10 @@ const engRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..",
             "category can be reached, so an empty list here means the lab is clean rather than the check being asleep");
     }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: detectionMap.mjs "OUT = "detection-map.json"" made "OUT = "detection_map.json"".
+    { const RT = await import("../ship/reportingTools.mjs"), row = Object.values(RT).filter(Array.isArray).flat().find((t) => t && t.rel === "tools/roundhouse/detectionMap.mjs");
+      ok("OUT is the file the reporting page looks for after running this tool", row && row.artefact === "/" + OUT && row.args.includes("--write"), row ? row.artefact : "the tool is not listed"); }
     console.log(failed ? `\n[detectionMap-selfcheck] ${failed} FAILED` : "\n[detectionMap-selfcheck] all checks pass");
     process.exit(failed ? 1 : 0);
 }

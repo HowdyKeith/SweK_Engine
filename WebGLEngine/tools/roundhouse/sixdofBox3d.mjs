@@ -52,9 +52,9 @@ export async function box3dReady() {
     if (!st || !st.ready) throw new Error("box3d did not load: " + ((st && (st.reason || st.via)) || "no status"));
     return (_b3 = BOX3D);
 }
-export const stepperOf = (b3, opts = {}) => box3dStepper(b3, { half: [...SHIP.half], mass: SHIP.mass, ...opts });
+const stepperOf = (b3, opts = {}) => box3dStepper(b3, { half: [...SHIP.half], mass: SHIP.mass, ...opts });
 /** The ship's body in a world of its own, for the controls that read box3d directly: `fn({ world, idx, density })`, the world destroyed after. */
-export function withShipWorld(b3, fn) { const sw = shipWorld(b3, { half: [...SHIP.half], mass: SHIP.mass }); try { return fn(sw); } finally { sw.world.destroy(); } }
+function withShipWorld(b3, fn) { const sw = shipWorld(b3, { half: [...SHIP.half], mass: SHIP.mass }); try { return fn(sw); } finally { sw.world.destroy(); } }
 export const shipI = () => RB.boxInertia({ m: SHIP.mass, hx: SHIP.half[0], hy: SHIP.half[1], hz: SHIP.half[2] });
 const engineStep = (orientation) => (b, a, h) => (orientation ? RB.step(b, a, h, { orientation }) : RB.step(b, a, h));
 /** Run `fn(stepper)` on a fresh stepper, and destroy whatever world it keeps, whatever happens (box3d keeps one world at a time). */

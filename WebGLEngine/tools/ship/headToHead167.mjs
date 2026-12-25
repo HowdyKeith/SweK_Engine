@@ -15,7 +15,7 @@ import * as H161 from "./headToHead161.mjs";
 import * as H162 from "./headToHead162.mjs";
 
 export const PARTS = Object.freeze(["149", "150", "152", "158", "159", "160", "161", "162"]);
-export const MOD = Object.freeze({ 149: H149, 150: H150, 152: H152, 158: H158, 159: H159, 160: H160, 161: H161, 162: H162 });
+const MOD = Object.freeze({ 149: H149, 150: H150, 152: H152, 158: H158, 159: H159, 160: H160, 161: H161, 162: H162 });
 /** Which parts a part's references come from (they must be read first). */
 export const DEPENDS = Object.freeze({ 152: ["150"], 160: ["159"], 161: ["159", "160"], 162: ["159"] });
 export const NEEDS_ANN = Object.freeze(["158", "159", "160", "161", "162"]);

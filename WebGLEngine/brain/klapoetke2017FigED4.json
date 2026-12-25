@@ -1,0 +1,111 @@
+{
+ "source": "Klapoetke et al. 2017, Nature 551:237-241, doi 10.1038/nature24626, Extended Data Figure 4, panels b, g and h",
+ "image": "41586_2017_Article_BFnature24626_Fig9_ESM.jpg",
+ "sha256": "d8e513ec3e524420157233205d67099f592792fada06bb208ddc9b4bd7d3abf9",
+ "tool": "tools/klapoetke2017FigED4.py",
+ "what": "LPLC2 single axons, GCaMP6s, dark discs centred on the cell's receptive field; per cent of the same cell's response to a dark disc growing from 5 to 60 degrees (edge 10 degrees/s)",
+ "sizesDeg": [
+  5,
+  20,
+  40,
+  60
+ ],
+ "staticPct": [
+  3.603,
+  6.468,
+  3.021,
+  1.132
+ ],
+ "rings": [
+  {
+   "at": 5.052,
+   "radiusPct": 7.449,
+   "tallLessWidePx": -0.182
+  },
+  {
+   "at": 20.018,
+   "radiusPct": 7.507,
+   "tallLessWidePx": 0.174
+  },
+  {
+   "at": 40.027,
+   "radiusPct": 7.49,
+   "tallLessWidePx": -0.025
+  },
+  {
+   "at": 60.032,
+   "radiusPct": 7.457,
+   "tallLessWidePx": -0.334
+  }
+ ],
+ "expansionEndPct": {
+  "5 to 20": 40.44,
+  "20 to 40": 82.66,
+  "40 to 60": 42.46,
+  "60 to 80": 1.98
+ },
+ "expansionEndReadFrom": [
+  "line",
+  "line",
+  "line",
+  "band"
+ ],
+ "decay": [
+  {
+   "expansion": "5 to 20",
+   "peakPct": 51.32,
+   "tauS": 1.87,
+   "points": 21,
+   "largestLogResidual": 0.097
+  },
+  {
+   "expansion": "20 to 40",
+   "peakPct": 81.1,
+   "tauS": 2.234,
+   "points": 24,
+   "largestLogResidual": 0.071
+  },
+  {
+   "expansion": "40 to 60",
+   "peakPct": 43.98,
+   "tauS": 1.323,
+   "points": 14,
+   "largestLogResidual": 0.018
+  }
+ ],
+ "bumpAt20": {
+  "largestPct": 7.82,
+  "medianPct": 3.49
+ },
+ "peakOfTenCells": {
+  "b contracting dark disc": {
+   "highestPct": 5.05,
+   "lowestPct": 1.17
+  },
+  "d contracting bright disc": {
+   "highestPct": 4.56,
+   "lowestPct": -0.17
+  },
+  "e darkening disc": {
+   "highestPct": 4.87,
+   "lowestPct": 1.53
+  },
+  "g contracting dark ring": {
+   "highestPct": 5.79,
+   "lowestPct": -0.76
+  },
+  "i contracting bright ring": {
+   "highestPct": 6.62,
+   "lowestPct": 0.56
+  }
+ },
+ "eRead": {
+  "yTicksPct": 0.173,
+  "panelBTicksPct": 0.017,
+  "panelBPctPerPixel": 0.373,
+  "xTicksDeg": 0.037,
+  "pctPerPixel": 0.71,
+  "gPctPerPixel": 1.35,
+  "gSecondsPerPixel": 0.132
+ }
+}

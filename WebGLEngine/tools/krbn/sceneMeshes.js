@@ -100,7 +100,7 @@ export function fleshMesh(n = 40) {
 }
 
 // --- the scenes --------------------------------------------------------------------------------------
-export function blobMesh() { return blobMeshInput(makeBlobs(), { n: 24 }); }
+function blobMesh() { return blobMeshInput(makeBlobs(), { n: 24 }); }
 
 // The Gaussian-splat cloud: same LCG, same anisotropic ellipsoids, same seed as swek-splat.krbn.ts.
 export function splatMesh() {

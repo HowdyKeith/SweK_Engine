@@ -16,11 +16,11 @@
 //   h.metrics();                           // latest gesture metrics
 //   h.stop();                              // release camera, dispose
 //
-// First-round scope is data plumbing only — cursor→raycast, pinch→grab,
-// etc. are consumer wiring for a later round (same as the face tracker did).
+// This file is data plumbing only. What its pinch takes hold of is
+// render/handGrab.mjs's business, on finger-layer.html ("Things to pick up").
 
 const DEFAULT_OPTS = {
-    cdnBase:    "https://cdn.jsdelivr.net/npm/@mediapipe/[email protected]",
+    cdnBase:    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21",
     // Mirrors the face model path convention; bump /1/ -> /latest/ if Google
     // retires the pin. This is the "full" hand model (most accurate).
     modelUrl:   "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
@@ -51,6 +51,7 @@ const DEFAULT_OPTS = {
     minHandPresenceConfidence:  0.5,
     minTrackingConfidence:      0.5,
     mirror: true,           // webcam is a mirror; flip X so right feels right
+    previewSide: "right",   // the bottom corner showPreview() starts in: "left" for a page with a panel on the right
     // v3850 -- A DECLARED DEFECT KNOB, OFF BY DEFAULT, for tools/roundhouse/handsBind.mjs's plant mode.
     // Dropping the z term is the most tempting real edit to this file (MediaPipe's z is by far its noisiest
     // coordinate, and every metric here would still "work"), so it is the defect the gate should be able to
@@ -130,6 +131,9 @@ export class MediaPipeHandTracker {
             console.warn("[MediaPipeHand] already started");
             return;
         }
+        // stop() while this is still loading lets go of the camera at once, and what is left of start() gives up at its next step
+        this._wanted = true;
+        const gone = () => { if (!this._wanted) this._cleanup(); return !this._wanted; };
         try {
             this._stream = await navigator.mediaDevices.getUserMedia({
                 video: {
@@ -143,6 +147,7 @@ export class MediaPipeHandTracker {
             console.error("[MediaPipeHand] webcam denied or unavailable:", e?.message ?? e);
             throw e;
         }
+        if (gone()) return;
 
         this._videoEl = document.createElement("video");
         this._videoEl.style.cssText = "position:absolute; left:-9999px; top:-9999px;";
@@ -153,6 +158,7 @@ export class MediaPipeHandTracker {
         document.body.appendChild(this._videoEl);
         await new Promise(res => this._videoEl.addEventListener("loadeddata", res, { once: true }));
         await this._videoEl.play();
+        if (gone()) return;
 
         let visionModule;
         try {
@@ -163,6 +169,7 @@ export class MediaPipeHandTracker {
             this._cleanup();
             throw e;
         }
+        if (gone()) return;
         const { HandLandmarker, FilesetResolver } = visionModule;
 
         try {
@@ -184,6 +191,7 @@ export class MediaPipeHandTracker {
             throw e;
         }
 
+        if (gone()) return;
         this._enabled = true;
         this._tick();
         console.log("[MediaPipeHand] started — running at ~" + this.opts.targetHz + "Hz");
@@ -191,6 +199,7 @@ export class MediaPipeHandTracker {
 
     stop() {
         this._enabled = false;
+        this._wanted = false;
         if (this._rafId) cancelAnimationFrame(this._rafId);
         this._rafId = 0;
         this._cleanup();
@@ -266,6 +275,9 @@ export class MediaPipeHandTracker {
 
     metrics() { return this._lastMetrics; }
 
+    /** The size of the camera's picture in pixels, or null before it runs. The landmarks are fractions of it, so a shape needs both. */
+    frameSize() { const v = this._videoEl; return v && v.videoWidth ? { width: v.videoWidth, height: v.videoHeight } : null; }
+
     onUpdate(fn) {
         if (typeof fn !== "function") return () => {};
         this._listeners.add(fn);
@@ -278,9 +290,9 @@ export class MediaPipeHandTracker {
         if (on) {
             if (this._previewEl) return;
             const el = document.createElement("canvas");
-            el.width = 192; el.height = 144;
+            el.width = 192; el.height = 144; el.className = "mediapipe-hand-preview";   // for a page that has to move it
             el.style.cssText =
-                "position:fixed; right:16px; bottom:16px; width:192px; height:144px;" +
+                "position:fixed; " + (this.opts.previewSide === "left" ? "left" : "right") + ":16px; bottom:16px; width:192px; height:144px;" +
                 "border:1px solid rgba(255,255,255,0.25); border-radius:8px; z-index:99999;" +
                 "background:#000; cursor:grab; transform:scaleX(-1);"; // mirror to match user
             document.body.appendChild(el);
@@ -408,7 +420,7 @@ export function computeHandMetrics(landmarksArray, result = null, opts = {}) {
         const handedness = result?.handedness?.[i]?.[0]?.categoryName ?? null;
 
         hands.push({
-            handedness,                  // raw MediaPipe label (mirror-flipped vs user; see notes)
+            handedness,                  // raw MediaPipe label: at the pinned version the user's own left or right hand, read from the unmirrored picture
             cursor: { x: mx(indexTip.x), y: indexTip.y },  // index-tip pointer, mirrored
             // v4485 -- `limit`, `span`, `ratio` and `relative` are ADDITIVE, so no existing reader breaks.
             // `ratio` is the scale-free quantity: pinchDist expressed in palms, the number that means the same

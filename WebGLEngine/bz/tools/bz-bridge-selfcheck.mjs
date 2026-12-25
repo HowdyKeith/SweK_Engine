@@ -17,12 +17,17 @@ import { prose } from "../../tools/ship/sourceScan.mjs";
 import { setTimeout as sleep } from "timers/promises";
 import { createRequire } from "module";
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 
 const require = createRequire(import.meta.url);
 const ENGINE = path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url))));
 const bridge = require(path.join(ENGINE, "ai-bridge", "bzBridge.js"));
+
+// 2026-12-22: the rendezvous server saves its rooms beside itself unless SWEK_STATE_DIR says where, so every run of this gate rewrote cloud/swek-rendezvous/rendezvous-state.json in the tree.
+const STATE = path.join(path.dirname(ENGINE), "cloud", "swek-rendezvous", "rendezvous-state.json"), stateOf = () => { try { return fs.readFileSync(STATE, "utf8") + fs.statSync(STATE).mtimeMs; } catch { return null; } }, stateWas = stateOf();
+process.env.SWEK_STATE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "bz-rooms-"));
 
 let pass = 0, fail = 0;
 const ok = (n, c, extra) => c ? (pass++, console.log("  ok   " + n)) : (fail++, console.log("  FAIL " + n + (extra ? "  " + extra : "")));
@@ -352,6 +357,8 @@ await shutdownServer(srv);
 // help a process the operating system has not reaped. On this box they are gone before the check; on Keith's
 // Windows rig the same gate reported "STILL LIVE: Socket, Socket, ChildProcess" after 115/0.
 await drainChildren();
+ok("the server this gate starts keeps its rooms in a folder of its own, not in the tree", stateOf() === stateWas && fs.readdirSync(process.env.SWEK_STATE_DIR).includes("rendezvous-state.json"), fs.readdirSync(process.env.SWEK_STATE_DIR).join(" "));
+fs.rmSync(process.env.SWEK_STATE_DIR, { recursive: true, force: true });
 console.log("");
 console.log(`${pass} passed, ${fail} failed`);
 {

@@ -34,7 +34,7 @@
 // merely happen to be non-negative on today's runs -- a Doppler shift, a refraction angle, a mass-discrepancy
 // FACTOR, a count -- are quantities, not magnitudes; a signed one would be a false fault, so shift/angle/factor/
 // discrepancy stay out.
-export const ERR_NAME = /err|residual|deviation|drift|spread|excess/i;
+const ERR_NAME = /err|residual|deviation|drift|spread|excess/i;
 export const isErrorObservable = (k) => ERR_NAME.test(k);
 
 // The lab's not-applicable sentinel for a numeric observable a mode does not compute.

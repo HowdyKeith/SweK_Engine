@@ -1,7 +1,7 @@
 // WebGLEngine/render/tsncDecode.js -- a reader and decoder for Intel TSNC (Texture Set Neural Compression) bundles.
 //
 // Written from Intel's published file-format document (docs/programming_guide/file_format.md in github.com/intel/tsnc, MIT,
-// Copyright (C) 2026 Intel Corporation -- the notice is below) and their decode shader's behaviour (tools/tsnc_decoder:
+// Copyright (C) 2026 Intel Corporation -- see render/tsnc-LICENSE.txt) and their decode shader's behaviour (tools/tsnc_decoder:
 // point-sample each BC1 latent at the output pixel centre, round to 8 bits, run the three-layer MLP, saturate and quantise).
 // No HLSL is copied. Two decoders that must agree: decodeCpu (JavaScript, the oracle) and the WGSL in tsncDecodeWgsl().
 //
@@ -9,28 +9,6 @@
 // (width x height per layer; weights stored COLUMN-MAJOR: element (row r, column c) at c*rowStride + r), ReLU/SiLU/GELU between
 // layers, 9 or 12 outputs = 3 or 4 RGB images. The per-latent shiftX/shiftY fields are NOT used by Intel's decoder and the
 // two shipped test bundles hold garbage there; we ignore them as it does.
-//
-// Intel's licence, whole:
-//
-//   Copyright (C) 2026 Intel Corporation
-//
-//   Permission is hereby granted, free of charge, to any person obtaining a copy
-//   of this software and associated documentation files (the "Software"),
-//   to deal in the Software without restriction, including without limitation
-//   the rights to use, copy, modify, merge, publish, distribute, sublicense,
-//   and/or sell copies of the Software, and to permit persons to whom
-//   the Software is furnished to do so, subject to the following conditions:
-//
-//   The above copyright notice and this permission notice shall be included
-//   in all copies or substantial portions of the Software.
-//
-//   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
-//   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-//   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
-//   THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
-//   OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
-//   ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
-//   OR OTHER DEALINGS IN THE SOFTWARE.
 "use strict";
 
 const f16 = (h) => {

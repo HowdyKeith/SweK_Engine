@@ -49,7 +49,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runInEngineOrigin, webgpuSkipReason } from "../../tools/ship/webgpuHarness.mjs";
-import { FURNACE_WGSL, packFurnaceParams, estimateFrom, faultBits } from "./furnaceWgsl.mjs";
+import { FURNACE_WGSL, packFurnaceParams, estimateFrom, faultBits, FAULT } from "./furnaceWgsl.mjs";
 import { furnace, EXPECTED, EXPECTED_COSINE } from "./furnace.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -208,4 +208,8 @@ console.log("unchecked here: THE TRACER, as above. A REAL card's f32 against Swi
     "lobes, which furnace.mjs's own white-furnace test can grade and this port does not carry yet: radiance() is " +
     "the constant 1 here, which is the furnace's simplest form. And SPEED, which nothing here times, on a software " +
     "rasteriser where a millisecond would be a fact about a CPU pretending to be a GPU.");
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: furnaceWgsl.mjs "cosine: 8, wrongPdf: 16" made "cosine: 16, wrongPdf: 8".
+{ const bits = Object.values(FAULT), at = Object.fromEntries([...FURNACE_WGSL.matchAll(/let (\w+) += \(P\.faults & (\d+)u\)/g)].map((m) => [m[1], Number(m[2])]));
+  ok("FAULT: five separate bits, each the one the shader tests under that fault's name, and faultBits sets no other", bits.length === 5 && bits.reduce((a, b) => a | b) === 31 && bits.reduce((a, b) => a + b) === 31 && at.noPdf === FAULT.noPdf && at.noCosine === FAULT.noCosine && at.badSampler === FAULT.badSampler && at.useCosine === FAULT.cosine && at.wrongPdf === FAULT.wrongPdf && ["noPdf", "noCosine", "badSampler", "wrongPdf"].every((k) => faultBits({ [k]: true }) === FAULT[k]) && faultBits({ strategy: "cosine" }) === FAULT.cosine && faultBits({}) === 0, JSON.stringify(at)); }
 process.exit(fails ? 1 : 0);

@@ -228,7 +228,7 @@ export function readOnce(p) {
 export function readOnceStats() { return { reads: _onceReads, hits: _onceHits, files: _once.size }; }
 
 /** What the last walk of `root` cost, for a gate that wants to report it rather than guess. */
-export function walkCost(root = ENG) {
+function walkCost(root = ENG) {
     const c = _cache.get(root);
     return c ? { files: c.files.length, walkMs: c.walkMs } : null;
 }

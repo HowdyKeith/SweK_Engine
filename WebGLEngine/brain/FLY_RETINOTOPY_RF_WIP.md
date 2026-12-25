@@ -6217,6 +6217,103 @@ Each model cell is control / silenced / share. The control peak times are Part 1
 - **Why the model's LPLC2 share is short of the fly's.** The population's L, scale and W_LPLC2 were set on peak TIMES (Parts 97 and 121), never on Figure 2E's heights. Whether a scale fitted to one r/v's share holds at the other three would be a registered fit with a held-out r/v.
 - **A stimulus where L passes 2.4** would let DIV and SUB part (Part 122's backlog named two looms at once, or a loom after a long dim). Each would need the fly's numbers to compare with.
 
+## Part 151. A RESPONSE TO THINGS THAT APPEAR, FITTED TO LPLC2'S OWN CALCIUM (KLAPOETKE 2017) AND TESTED ON FIGURE S3B, REGISTERED (2026-12-23; backlog `fly-lplc2-pop-on-blind`; before its code and before any run)
+
+Keith, to a list of five suggested rounds whose fifth was "Give the fly model a sense of things appearing suddenly": "Let's do all 5 items". (140 to 150 are line B's numbers, so this file skips them: one number, one round.)
+
+**WHY.** The model's LPLC2 cells read motion only, and a disc that pops on and holds has none, so they give exactly nothing (Part 137). In the fly, silencing LPLC2 takes 1.1 to 1.7 mV off the Giant Fiber's answer to popped discs of 20 degrees and up (Ache 2019 Figure S3B). The backlog asked for a front end that answers an appearance, fitted to a fly figure other than S3B, with S3B kept as the test.
+
+**THE FLY'S NUMBERS (fixed now, `brain/klapoetke2017FigED4.json`, read by `tools/klapoetke2017FigED4.py`, committed with this registration).** Klapoetke et al. 2017 (Nature 551:237), Extended Data Figure 4: calcium in single LPLC2 axons, ten cells of seven flies, each disc centred on the cell's own receptive field, dark on a 50 % background and held 2 s before it moves; every number is a per cent of the same cell's peak to a dark disc growing from 5 to 60 degrees (edge 10 degrees/s).
+- **THE FIT (panel h's circles, the disc that has just appeared): 3.60, 6.47, 3.02 and 1.13 % at 5, 20, 40 and 60 degrees** (reading error about 0.2). The circle at 20 is near the largest value (7.8) of panel g's mean trace while that disc is held, not its middle (3.5), so a circle is taken as the peak during the hold. A circle hides its own error bar, so the 95 % interval is known only to be shorter than the circle's radius, 7.5.
+- **HELD OUT, THE SAME TEN CELLS (panel b):** five stimuli that none of them answered. The highest single cell gave 5.05 % (a dark disc contracting), 4.56 (a bright disc contracting), 4.87 (a 60 degree disc that darkens in place as much as the growing one does), 5.79 (a dark ring contracting) and 6.62 (a bright ring contracting).
+- **HELD OUT, ANOTHER LAB'S MEASUREMENT:** Figure S3B's LPLC2 share, -0.01, -0.09, 1.09, 1.48, 1.32, 1.74 mV at 5, 10, 20, 30, 60 and 90 degrees (Part 137's numbers, unchanged).
+- The calcium's decay, off panel g's three mean traces: 1.870, 2.234 and 1.323 s.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all the numbers above (the figure was looked at, then read); Parts 1 to 139 and line B's Part 131; and a sum on paper, of how much of a circle of each size lies inside the cell's four sub-fields, which favoured the form EDGE below over AREA. **Not seen:** any run of either form.
+
+**THE TWO FORMS (fixed now), one free constant each.** Layer 1 gets one new map, q: at each pixel, the product a half-detector would give if both its inputs saw that same pixel (the delayed arm times the undelayed one, the ON path's plus the OFF path's, the low-pass of the step before, as in the detector itself). It is the detector's own answer to a change at one place: after a disc appears it peaks at about 70 ms and is under 5 % of that peak after half a second.
+- **EDGE.** The motion maps get g (q here - q at the next pixel), along x and along y, before the cell reads them. This is what Gruntman et al. measured in T4 (2018) and T5 (2019) with bars flashed in place: excitation on the side motion comes from, inhibition on the side it goes to. Inside a large disc the two cancel; at its edge they do not, and the edge looks for a moment as if it moved outwards. Nothing else in the cell changes: its sub-fields, its opposing and tangential inhibitions and its squaring read the new maps as they read the old.
+- **AREA.** Each of the cell's four sub-fields gets g times the sum of q over it, with no inhibition: a plain response to darkening (or brightening) anywhere in the sub-field. This is the backlog's "luminance-change" response taken literally.
+
+**THE CELLS.** The right population's 83 counted cells at Ache's position, each with its own sub-fields (Parts 76, 85, 102). For Klapoetke's stimuli each cell sees the disc centred on itself, as in the experiment; the four sizes' percentages are each cell's own, then averaged over the cells. For S3B and the looms the cells sit where Part 122 put them.
+
+**THE CALCIUM.** The cell's output through one exponential decay, 1.870 s (the middle of the three), no rise time (none can be read off the figure). A percentage is a peak over the same cell's peak to the growing disc, which is run with the same g. 1 ms steps; one uniform frame, then the disc for 2 s, then the motion, then 1 s more.
+
+**THE FIT.** g is the least-squares value over the four circles: with the growing disc's peaks held, the static peaks go as g squared, so it is a closed form, repeated with the growing disc rerun at the new g until g moves by less than 1 part in 10,000.
+
+**THE BAND.** Four more fits, one constant changed at a time: the decay 1.323 s; the decay 2.234 s; a rise of 0.2 s (assumed, not read) before the decay; and 1.13 % taken off every circle (the 60 degree circle's own value, the most noise a peak could have added to all four). Readings 3 and 4 are given only if all five fits agree; if not, the word is NOT SETTLED and the odd ones are named.
+
+**THE READINGS (fixed now).**
+1. **DOES IT FIT THE CELLS?** For each form, the root-mean-square miss over the four circles: **FITS** at 1.0 or less (the circles' own spread about their mean is 1.91, so a fit explains at least about three quarters of it), else **DOES NOT FIT**. The form with the smaller miss is **the better form**, and readings 2 to 5 are its; the other's are printed beside them, not read.
+2. **ARE THE SILENT STIMULI STILL SILENT?** The model's mean peak from the motion's start to 1 s after its end, for the five stimuli of panel b: **SILENCE KEPT** if none is above the fly's highest cell. A stimulus that is above it with g = 0 as well is set aside and named. Else **SILENCE LOST**, naming them.
+3. **DOES IT MAKE THE GIANT FIBER'S SHARE?** Part 122's popped discs through the default coupling (BASE, Part 97's, with the population's scale set again by Part 44's rule on its own r/v 40 ms loom): the mean of the model's LPLC2 share over 20, 30, 60 and 90 degrees against the fly's (1.41 mV). **TOO SMALL** below half of it, **THE FLY'S SIZE** from half to one and a half, **TOO LARGE** above.
+4. **WHAT WOULD S3B ASK OF THE CELLS?** g fitted instead to S3B's six shares by least squares. If the miss that is left is above 0.5 mV (root-mean-square; with no response at all it is 1.17): **NO SIZE OF IT MAKES S3B'S SHARES**. Otherwise the circles that g implies are compared with the fly's: **THE TWO MEASUREMENTS CANNOT BOTH HOLD** if any is more than 7.5 above (the circle's radius, the widest error bar it could hide), else **THEY CAN BOTH HOLD**.
+5. **IS THE LOOM'S TIMING KEPT?** The Giant Fiber's four peak times against the fly's (Figure 4b): **KEPT** if the mean miss is at most 1.0 ms worse than with g = 0, else **LOST**.
+
+**WHAT EACH OUTCOME WOULD MEAN.**
+- FITS, SILENCE KEPT, THE FLY'S SIZE, KEPT: the model has an appearance response measured in the cells themselves that also makes the Giant Fiber's. It becomes an option of the population. The default stays as it is until Keith says otherwise.
+- TOO SMALL, with NO SIZE or CANNOT BOTH HOLD: what LPLC2's cells were seen to do when a disc appears is not enough, in this model, for what silencing LPLC2 does to the Giant Fiber. The gap is then between two fly measurements as this model joins them, not a missing front end, and it is recorded as a stated limit.
+- Anything else is reported as read, and the backlog entry keeps what is left.
+
+**THE CHECKS (nothing is written unless all hold).** With g = 0: the r/v 10 ms loom is Part 102's at Ache's position and the six popped discs are Part 122's committed traces, frame for frame; and the four Giant Fiber peak times are Part 97's.
+
+**EXPECTATIONS.**
+- EDGE is the better form: 85 %. It FITS: 35 % (on paper the 5 degree circle is too high for it).
+- SILENCE KEPT: 75 %. AREA loses it on the disc that darkens in place: 80 %.
+- Reading 3: TOO SMALL 55 %, THE FLY'S SIZE 15 %, TOO LARGE 10 %, NOT SETTLED 20 %.
+- Reading 4: NO SIZE 60 %, CANNOT BOTH HOLD 20 %, THEY CAN 10 %, NOT SETTLED 10 %. The reason: at 60 and 90 degrees a disc's edge lies 30 and 45 degrees from its centre. A cell in the middle does not reach it, and a cell sitting on it is pulled one way by one sub-field and the other way by the opposite one.
+- KEPT: 80 %.
+
+**What it would not say.** That T4 and T5 are where the fly's appearance response comes from (LPLC2 has other inputs, and the calcium cannot tell); anything about LC4, whose term is untouched and is most of the fly's answer to popped discs; anything about the left side. The figure's cells and S3B's flies were measured in different experiments, one by calcium and one by voltage, and this model is the only bridge between them here.
+
+**The code, after this is committed:** `brain/lplc2Onset.mjs` (the two forms, the calcium, the fit, the readings), an option of layer 1 that hands out q (`brain/flyEmdLplc2Gf.mjs`, off by default), `brain/lplc2Onset-selfcheck.mjs`, and `tools/ship/takeLplc2Onset.mjs [--write | --read]`, which writes `brain/lplc2OnsetRun.json` once, committed unread, then read once.
+
+## Part 152. A RESPONSE TO THINGS THAT APPEAR, RESULT OF PART 151 (2026-12-23; `brain/lplc2OnsetRun.json`, run once, committed unread at `078f0dc22`, then read ONCE): **NEITHER FORM FITS THE FLY'S CELLS, SO THE MODEL'S LPLC2 STAYS BLIND TO A DISC THAT POPS ON.** THE BETTER FORM IS EDGE (IT DOES NOT FIT, 3.14; AREA 3.72); SILENCE KEPT; TOO SMALL; NO SIZE OF IT MAKES S3B'S SHARES; THE LOOM'S TIMING LOST
+
+**The checks held** before anything was written: at g = 0 the r/v 10 ms loom and the six popped discs are the committed traces frame for frame, and the four peak times are Part 97's. 83 cells, 31 minutes on four threads.
+
+**1. Neither form has the cells' shape.** A disc held after it appears, per cent of the same cell's growing disc:
+
+| Disc, degrees | 5 | 20 | 40 | 60 | miss |
+|---|---|---|---|---|---|
+| The fly's cells | 3.60 | 6.47 | 3.02 | 1.13 | |
+| No response (the model as it is) | 0 | 0 | 0 | 0 | 4.04 |
+| EDGE, g 0.358 | 0.01 | 1.74 | 4.77 | 0.07 | 3.14 |
+| AREA, g 0.00662 | 0.00 | 0.24 | 1.83 | 2.56 | 3.72 |
+
+The bar was 1.0. The fly's cells answer a 5 degree disc as strongly as a 40 degree one and prefer 20. EDGE peaks at 40, where a centred disc's edge lies inside the sub-fields, and gives a hundredth of a per cent at 5; AREA only grows with the disc.
+
+**2. The five silent stimuli stay silent.** EDGE's largest is 0.05 % (the contracting discs), AREA's 1.07 %; the fly's highest single cells are 4.6 to 6.6 %. The disc that darkens in place moves AREA by 0.02 %, where I had expected it to break it: q multiplies a pixel's change a moment ago by its change now, and a darkening spread over 2.75 s makes almost none of it.
+
+**3. The Giant Fiber's share is 0.00 mV at all six sizes** (the fly's mean over 20 to 90 degrees is 1.41), in all five fits of the band. AREA: 0.03 mV at 90 degrees, 0 elsewhere.
+
+**4. No size of either form makes S3B's shares.** EDGE at its best (g 2.33) gives 0, 0, 0.77, 1.64, 0, 0 mV, 0.90 off; AREA (g 0.0149) gives 0, 0, 0, 0, 0.76, 1.97, 0.79 off; the bar was 0.5. EDGE reaches the middle sizes and AREA the large ones, and each would need cells that answer far more than the fly's do: 97.7 % at 40 degrees for EDGE (the fly 3.02), 11.5 % at 60 for AREA (1.13).
+
+**5. EDGE moves the looms' peaks away from the fly's:** -1.3, -23.6, -74.2, -178.4 ms at r/v 10, 20, 40, 80 ms, against -1.3, -22.6, -70.2, -168.4 without it and the fly's -2.0, -17.8, -64.1, -163.0. The mean miss goes from 4.26 to 8.01 ms (1.0 worse was allowed). AREA would have brought them closer (2.30), but it is not the better form.
+
+**WHAT IT MEANS, AND A CORRECTION TO THE REGISTRATION.** By its letter (TOO SMALL with NO SIZE) this is recorded as a stated limit: the population's cells give nothing to a disc that pops on and holds, and neither registered response mends that. The default is unchanged. But the registration also gave the reason it would mean, that "what LPLC2's cells were seen to do when a disc appears is not enough" for the Giant Fiber's share, a gap "between two fly measurements". **That does not follow, and I no longer hold it.** It took for granted that a fitted form carries the cells' response, and neither does. So, after the read and not graded, the cells' own circles were handed to the coupling with no form at all: every model cell given the fly's per cent of its own growing-disc calcium as one brief response.
+
+| Response peaks at (spread) | 20 ms (10) | 50 ms (20) | 70 ms (30) | 100 ms (50) | 150 ms (100) |
+|---|---|---|---|---|---|
+| Share of the 83 cells that must answer as if centred, to make the fly's share at 20 degrees | 4 % | 8 % | 12 % | 19 % | 37 % |
+| at 30 degrees | 7 % | 15 % | 22 % | 36 % | 68 % |
+| at 60 degrees | 26 % | 62 % | 93 % | more than all | more than all |
+| at 90 degrees | 33 % | 99 % | more than all | more than all | more than all |
+
+So a brief response of the size the cells showed could make the fly's share at 20 and 30 degrees with a modest part of the population, and at 60 and 90 only with most of it. (Between the figure's sizes the circles are read off straight lines, and 90 degrees takes the 60 degree circle.) Whether it does turns on two things neither figure gives: **how long a cell's response lasts** (calcium adds it up and cannot tell) and **how many cells answer a disc that is not centred on them** (Klapoetke's were all centred). Two more cautions. In this model's own geometry only about one cell in thirty has S3B's disc near enough to its centre (EDGE's popped discs at 20 and 30 degrees drive the population to 0.06 and 0.11 % of its growing-disc calcium, against 1.6 and 5.2 % for centred discs of 20 and 40), and that few cells, peaking at 70 ms, would make about 0.15 mV at 20 degrees and nothing at 30. And whatever part of the population makes the share at 20 degrees also makes one at 5 and 10, where the fly has none: with a fifth of the cells and a peak at 70 ms, 1.2 and 1.6 mV.
+
+**Also seen after the read, and worth more than another form: the cells miss the fly's before anything appears.** With no appearance response at all, the model's four partial growths (5 to 20, 20 to 40, 40 to 60, 60 to 80 degrees) end at 6.5, 75.2, 16.9 and 0.1 % of the whole one; the fly's at 40.4, 82.7, 42.5 and 2.0. The model's cells answer the middle of a growth and too little of its beginning and end. The squaring of the output is part of it (without it: 14.4, 70.3, 23.8, 0.3) and not all of it. Every circle above is a per cent of that same growing disc, so this comes first.
+
+**EXPECTATIONS, GRADED.** On the likelier side five times of seven. EDGE the better form (85 %): yes. It fits (35 %): no. SILENCE KEPT (75 %): yes. AREA loses it on the disc that darkens in place (80 %): **no**, it gives 0.02 %. TOO SMALL (55 %): yes. NO SIZE (60 %): yes. The timing KEPT (80 %): **no**.
+
+**Said plainly.**
+- The contracting rings are 5 degrees wide. The paper's text gives no width; its drawing measures 4.9 degrees against the 60 degree circle beside it. Set before any run.
+- Before the run the command was rehearsed on five central cells with every duration ten times shorter, and part of its printout was seen: EDGE better but not fitting (2.12), TOO SMALL, NO SIZE, the timing LOST. The registration was already committed and nothing in it changed.
+- A held disc's rim leaves a motion of at most 0.62 beside a flicker of 7,740, so the peaks do not go exactly as g squared. Every number above is from discs run at the fitted g; only reading 4's search uses the square.
+- The two tables' extra rows (no response; no form) and the partial growths without the square were computed after the read by scratch scripts and are not in the run's file.
+
+**Backlog:** `fly-lplc2-pop-on-blind` is closed as this stated limit. What is left is split in two: `fly-lplc2-partial-growths` (the cells' answer to a growth's beginning and end, which the figure in hand can test here) and `fly-lplc2-onset-reach` (how long and how far off-centre a cell answers a popped disc, which needs a measurement this repository does not have).
+
 ## LINE B: a parallel series of Parts 131 to 150, kept in its own file (v4948)
 
 From Part 130 this series was continued on two branches at once (2026-12-10 to 12-13). This file holds main's continuation. The other, from branch `claude/epic-cori-2hm1my`, is in **`brain/FLY_PVLP011_LINE_B_WIP.md`**, with its code in `brain/lplc2PopulationB.mjs`, `tools/ship/takeLplc2PopulationB.mjs` and `brain/lplc2PopulationB-selfcheck.mjs`. **Its Part numbers are its own**: its Parts 131 to 150 are not this file's Parts 131 to 139. It went from Part 122 to Ache 2019 Figures S3C and S4A, found that the fly has an inhibition LPLC2 does not drive (its Part 139), and left a registration open against a figure not yet in hand (its Part 150). Its open thread is the backlog item `fly-pvlp011-line-b`.

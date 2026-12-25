@@ -1,0 +1,435 @@
+{
+ "gate": "tools/ship/flyAvatarR-selfcheck.mjs",
+ "at": "2026-12-23",
+ "tables": [
+  {
+   "title": "RA3: what the eight trained episodes do, tick counts by state (flee is a walk at twice the pace)",
+   "columns": [
+    "seed",
+    "ticks",
+    "feed",
+    "walk",
+    "flee",
+    "freeze",
+    "caught",
+    "which"
+   ],
+   "rows": [
+    [
+     1,
+     160,
+     14,
+     33,
+     80,
+     34,
+     0,
+     "FLY/1"
+    ],
+    [
+     2,
+     160,
+     34,
+     16,
+     12,
+     99,
+     0,
+     "FLY/2"
+    ],
+    [
+     3,
+     20,
+     8,
+     0,
+     10,
+     2,
+     1,
+     "FLY/3"
+    ],
+    [
+     4,
+     160,
+     26,
+     31,
+     42,
+     62,
+     0,
+     "FLY/4 (picked after looking)"
+    ],
+    [
+     1,
+     160,
+     36,
+     11,
+     30,
+     84,
+     0,
+     "GF/1"
+    ],
+    [
+     2,
+     160,
+     34,
+     16,
+     12,
+     99,
+     0,
+     "GF/2"
+    ],
+    [
+     3,
+     20,
+     8,
+     0,
+     10,
+     2,
+     1,
+     "GF/3"
+    ],
+    [
+     4,
+     160,
+     26,
+     31,
+     46,
+     58,
+     0,
+     "GF/4 (picked after looking)"
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "RA5: the baked file",
+   "columns": [
+    "what",
+    "value"
+   ],
+   "rows": [
+    [
+     "bytes",
+     55299
+    ],
+    [
+     "limit in bytes",
+     61440
+    ],
+    [
+     "episodes",
+     8
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "RB3: the left eye lit to 1: mean change of its pixels (0 to 255 per channel)",
+   "columns": [
+    "pixels",
+    "red",
+    "green",
+    "blue"
+   ],
+   "rows": [
+    [
+     230,
+     -88.887,
+     156.626,
+     165.248
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "RB4: the eye glow with and without a mover, and each glow's span, over the four GF episodes",
+   "columns": [
+    "seed",
+    "ticks with a mover",
+    "ticks without",
+    "mean eye glow with",
+    "mean eye glow without",
+    "left eye span",
+    "thorax span",
+    "which"
+   ],
+   "rows": [
+    [
+     1,
+     114,
+     47,
+     0.527,
+     0.546,
+     0.52,
+     0.603,
+     "GF/1"
+    ],
+    [
+     2,
+     111,
+     50,
+     0.734,
+     0.802,
+     0.266,
+     0.389,
+     "GF/2"
+    ],
+    [
+     3,
+     12,
+     9,
+     0.495,
+     0.324,
+     0.758,
+     0.801,
+     "GF/3"
+    ],
+    [
+     4,
+     104,
+     57,
+     0.348,
+     0.339,
+     0.761,
+     0.794,
+     "GF/4"
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "RC2: the placed body against the environment's moves",
+   "columns": [
+    "episodes",
+    "moves",
+    "worst dot",
+    "worst axis error"
+   ],
+   "rows": [
+    [
+     20,
+     825,
+     0.9999999999999996,
+     1.0780605716696936e-14
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "RD1: the painter's work counts, nine states, 192 x 192, default camera, t = 0.5",
+   "columns": [
+    "state",
+    "primitives",
+    "ray tests",
+    "hits"
+   ],
+   "rows": [
+    [
+     0,
+     35,
+     84504,
+     8515
+    ],
+    [
+     1,
+     35,
+     85390,
+     8640
+    ],
+    [
+     2,
+     35,
+     84254,
+     8406
+    ],
+    [
+     3,
+     36,
+     85553,
+     8853
+    ],
+    [
+     4,
+     35,
+     82290,
+     8205
+    ],
+    [
+     5,
+     35,
+     88091,
+     9837
+    ],
+    [
+     6,
+     39,
+     138628,
+     14002
+    ],
+    [
+     7,
+     39,
+     136090,
+     11367
+    ],
+    [
+     8,
+     35,
+     79015,
+     6373
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "the 28 registered rows and where each is read",
+   "columns": [
+    "id",
+    "price",
+    "where it is read"
+   ],
+   "rows": [
+    [
+     "RA1",
+     88,
+     "this gate"
+    ],
+    [
+     "RA2",
+     90,
+     "this gate"
+    ],
+    [
+     "RA3",
+     55,
+     "this gate"
+    ],
+    [
+     "RA4",
+     80,
+     "the Run gate (headless Chromium)"
+    ],
+    [
+     "RA5",
+     80,
+     "this gate"
+    ],
+    [
+     "RA6",
+     90,
+     "this gate"
+    ],
+    [
+     "RB1",
+     88,
+     "this gate"
+    ],
+    [
+     "RB2",
+     85,
+     "this gate"
+    ],
+    [
+     "RB3",
+     85,
+     "this gate"
+    ],
+    [
+     "RB4",
+     55,
+     "records and other gates"
+    ],
+    [
+     "RB5",
+     80,
+     "the Run gate (headless Chromium)"
+    ],
+    [
+     "RB6",
+     75,
+     "this gate"
+    ],
+    [
+     "RB7",
+     50,
+     "a person's words"
+    ],
+    [
+     "RC1",
+     88,
+     "this gate"
+    ],
+    [
+     "RC2",
+     65,
+     "this gate"
+    ],
+    [
+     "RC3",
+     70,
+     "this gate"
+    ],
+    [
+     "RC4",
+     80,
+     "this gate"
+    ],
+    [
+     "RD1",
+     80,
+     "this gate"
+    ],
+    [
+     "RD2",
+     60,
+     "this gate"
+    ],
+    [
+     "RD3",
+     50,
+     "this gate"
+    ],
+    [
+     "RE1",
+     65,
+     "peer jobs on the rig"
+    ],
+    [
+     "RE2",
+     80,
+     "peer jobs on the rig"
+    ],
+    [
+     "RE3",
+     85,
+     "peer jobs on the rig"
+    ],
+    [
+     "RH1",
+     50,
+     "records and other gates"
+    ],
+    [
+     "RH2",
+     80,
+     "this gate"
+    ],
+    [
+     "RH3",
+     75,
+     "records and other gates"
+    ],
+    [
+     "RH4",
+     75,
+     "records and other gates"
+    ],
+    [
+     "RH5",
+     95,
+     "this gate"
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

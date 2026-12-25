@@ -239,7 +239,8 @@ sec("8. THE COMMAND'S PURE PARTS");
         // it exists and named as not graded where it does not.
         const linF = X.findVpx(path.join(tmp, "lin"), "linux");
         ok("off Windows an executable VPinballX file with no extension is taken, and a folder whose only VPinballX file has an extension finds nothing", linF && linF.rel === "VPinballX_BGFX" && X.findVpx(path.join(tmp, "lin3"), "linux") === null, linF && linF.rel);
-        if (process.platform === "win32") console.log("  ----  NOT GRADED on win32: that a VPinballX file without the execute bit is refused off Windows -- this box has no execute bit (fs.accessSync X_OK reads as existence here); every POSIX box grades it");
+        // asked of the file system as well as of process.platform: a 0o755 file that reads back without an execute bit says this box has none (win32, and the native Windows-path shim that probes gates here)
+        if (process.platform === "win32" || (fs.statSync(path.join(tmp, "lin/VPinballX_BGFX")).mode & 0o111) === 0) console.log("  ----  NOT GRADED here: that a VPinballX file without the execute bit is refused off Windows -- this box has no execute bit (fs.accessSync X_OK reads as existence); every POSIX box grades it");
         else ok("...and one without the execute bit is not taken (read from the real file mode, on this POSIX box)", X.findVpx(path.join(tmp, "lin2"), "linux") === null);
         mk("tab/assets/exampleTable.vpz/script.vbs"); mk("tab2/deep/a/b/c/d/exampleTable.vpz", "x");
         ok("the example table is found, as a pack folder, within 4 folders, and not beyond", X.findTable(path.join(tmp, "tab")) === path.join(tmp, "tab", "assets", "exampleTable.vpz") && X.findTable(path.join(tmp, "tab2")) === null && X.findTable(path.join(tmp, "nope")) === null);

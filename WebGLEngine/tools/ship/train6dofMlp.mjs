@@ -27,7 +27,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BRAIN = path.resolve(HERE, "..", "..", "brain");
 export const DEFAULT_OUT = path.join(BRAIN, "pilot6dofMlpWeightsDefault.json");
 export const DEFAULT_RESULTS = path.join(BRAIN, "sixdofGpuBrainResults.json");
-export const FLY_DEFAULT_FILE = path.join(BRAIN, "pilot6dofWeightsDefault.json");
+const FLY_DEFAULT_FILE = path.join(BRAIN, "pilot6dofWeightsDefault.json");
 export const FLY_DEFAULT_HASH = "215e26d9";
 export const POLICY_ID = "pilot6dofMlp";
 /** The fruit fly's recipe, with fresh search seeds and nothing else changed. */

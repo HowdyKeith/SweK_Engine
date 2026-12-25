@@ -21,7 +21,7 @@ export const BARS = Object.freeze({ ramShare: 0.25, ramFewer: 5, shotSlack: 2, s
 
 /** The arena for an arm: the jet class, head-on, the default fight; BREAK arms' fighters fly GUIDE_BREAK; silent arms' seats never fire. */
 export function armArena(seed, arm) {
-    const b = BF.build(seed, "head-on", { fighterClass: "jet", scale: 2, gunners: "regular", seconds: SECONDS });
+    const b = BF.build(seed, "head-on", { bomberRadiusScale: null, fighterClass: "jet", jet: "fighting", scale: 2, gunners: "regular", seconds: SECONDS });
     if (b.partsTrigger !== true) throw new Error("bomberJetBreak: the registered fight flies the parts trigger, the default");
     if (arm.endsWith("break400")) for (const c of b.arena.crafts.slice(1)) c.guide = GUIDE_BREAK;
     if (arm.startsWith("silent+")) for (const st of b.arena.crafts[0].seats) { const d = st.decide; st.decide = (...a) => ({ ...d(...a), fire: false }); st.silenced = true; }

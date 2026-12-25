@@ -80,7 +80,7 @@ export function qRotate(q, v) {
             vz + w * tz + (x * ty - y * tx)];
 }
 /** Rotate v by the conjugate of q -- world into body. */
-export const qRotateInv = (q, v) => qRotate([-q[0], -q[1], -q[2], q[3]], v);
+const qRotateInv = (q, v) => qRotate([-q[0], -q[1], -q[2], q[3]], v);
 
 /**
  * A plain-JS mirror of one rigid body. The module never imports a physics engine: the caller fills this from

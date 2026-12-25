@@ -146,6 +146,23 @@ console.log("\n2. AN INFERENCE IS NAMED AS ONE, ALL 1,620 OF THEM");
         "render/threeWorkarounds-selfcheck.mjs",
     ]);
     const carriedIn = (g) => MERGED_IN_V4819.includes(g) && Date.parse((S.at || {})[g] || "") < Date.parse(S.captured || "");
+    // 2026-12-24 (v4952) -- TEN MORE, timed alone by another chat's box on 2026-12-23 while the branches were gathered. No committed ledger holds their rows (all 35 revisions since 2026-12-19 were
+    // read), so a merge folded them away, as at v4641. Each is accounted ONLY while it still carries the stamp named here: the next reading of any of them moves the stamp and ends it.
+    const FOLDED_AT_V4952 = Object.freeze({
+        "brain/lplc2FlashOnset-selfcheck.mjs": "2026-12-23T20:40:08.817Z",
+        "tools/ship/flyGfScale-selfcheck.mjs": "2026-12-23T20:47:10.585Z",
+        "tools/ship/flyPlume-selfcheck.mjs": "2026-12-23T20:47:15.701Z",
+        "tools/ship/headToHead172-selfcheck.mjs": "2026-12-23T20:47:18.609Z",
+        "tools/ship/headToHead173-selfcheck.mjs": "2026-12-23T20:47:19.801Z",
+        "tools/ship/headToHead175-selfcheck.mjs": "2026-12-23T20:47:21.137Z",
+        "tools/ship/vpxLoopAA-selfcheck.mjs": "2026-12-23T20:54:24.017Z",
+        "tools/ship/vpxLoopBB-selfcheck.mjs": "2026-12-23T20:54:28.209Z",
+        "tools/ship/vpxLoopT-selfcheck.mjs": "2026-12-23T20:57:31.041Z",
+        "tools/ship/vpxLoopZ-selfcheck.mjs": "2026-12-23T21:03:49.169Z",
+    });
+    const foldedAway = (g) => FOLDED_AT_V4952[g] !== undefined && FOLDED_AT_V4952[g] === (S.at || {})[g];
+    // SABOTAGE (2026-12-24): one stamp here moved by a millisecond -> 1 red, naming that gate.
+    const byName = (g) => HAND_OBSERVED_V4641.includes(g) || carriedIn(g) || foldedAway(g);
     // SABOTAGE v4641: one of the three names removed, so a real entry falls out of the accounted set --
     // 1 RED, by name, printing the gate it could not account for. The row it replaces would have passed
     // that mutation at any count below fifty, which is the argument for the shape rather than for the list.
@@ -200,7 +217,7 @@ console.log("\n2. AN INFERENCE IS NAMED AS ONE, ALL 1,620 OF THEM");
         arrivals: entries.filter((g) => !inLedger(g) && !named(g) && arrival(g)),
     });
     const ACC = accountFor(observedElsewhere, (g) => rotated.has(g),
-                           (g) => HAND_OBSERVED_V4641.includes(g) || carriedIn(g), arrivedSinceRotation);
+                           byName, arrivedSinceRotation);
     const unaccounted = ACC.unaccounted, arrivals = ACC.arrivals;
     ok(`*** an entry's kind is INFERRED unless the run that took its millisecond watched it, and kindsInferred is exactly that set ***`,
         inferred.size > 0 && observed.length > 0 && sweptButInferred.length === 0 &&
@@ -208,7 +225,7 @@ console.log("\n2. AN INFERENCE IS NAMED AS ONE, ALL 1,620 OF THEM");
         `${swept.length} entries carry the capture stamp and ${sweptButInferred.length} of them are still called inferred; ` +
         `${observedElsewhere.length} observed entries carry an earlier stamp -- ` +
         `${observedElsewhere.filter((g) => rotated.has(g)).length} of them are in the rotation's own ledger, ` +
-        `${observedElsewhere.filter((g) => HAND_OBSERVED_V4641.includes(g) || carriedIn(g)).length} are the named hand-observed few or carried in by the v4819 merge, ` +
+        `${observedElsewhere.filter(byName).length} are the named hand-observed few, carried in by the v4819 merge or folded away at v4952, ` +
         `${arrivals.length} are over-budget arrivals since the last rotation (${arrivals.join(", ") || "none"}), ` +
         `and ${unaccounted.length} are unaccounted for` +
         (unaccounted.length ? ": " + unaccounted.join(", ") : "") +
@@ -264,10 +281,10 @@ console.log("\n2. AN INFERENCE IS NAMED AS ONE, ALL 1,620 OF THEM");
     // and the arithmetic wrong. This adds up rather than subtracting.
     ok("  ...and the four categories PARTITION the observed-elsewhere set, so nothing is double-counted or dropped",
        observedElsewhere.filter((g) => rotated.has(g)).length +
-       observedElsewhere.filter((g) => !rotated.has(g) && (HAND_OBSERVED_V4641.includes(g) || carriedIn(g))).length +
+       observedElsewhere.filter((g) => !rotated.has(g) && byName(g)).length +
        arrivals.length + unaccounted.length === observedElsewhere.length,
        `${observedElsewhere.filter((g) => rotated.has(g)).length} + ` +
-       `${observedElsewhere.filter((g) => !rotated.has(g) && (HAND_OBSERVED_V4641.includes(g) || carriedIn(g))).length} + ` +
+       `${observedElsewhere.filter((g) => !rotated.has(g) && byName(g)).length} + ` +
        `${arrivals.length} + ${unaccounted.length} against ${observedElsewhere.length}`);
 
     // ---- POSITIVE CONTROLS FOR THE ARRIVAL RULE, one per clause ----------------------------------------

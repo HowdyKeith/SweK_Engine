@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SweK -- Visi face</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0c0f14; color: #d6dde6; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #hud { position: fixed; left: 10px; top: 10px; max-width: 34em; background: rgba(8, 11, 16, 0.82); padding: 10px 12px; border: 1px solid #26303c; }
+  #hud .row { margin: 6px 0; }
+  .dim { color: #8b98a6; }
+  button, select { background: #111820; color: #a9d2ff; border: 1px solid #2d3b4a; border-radius: 3px; padding: 4px 9px; margin: 2px 4px 2px 0; font: inherit; }
+  button { cursor: pointer; }
+  a { color: #a9d2ff; }
+  #why { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 16px; color: #a3b0bd; }
+  /* embed=1 is ui/avatarSwitch.js's frame: the face alone */
+  body.embed #hud { display: none; }
+  /* standalone, the face stands beside the controls (below them on a phone) rather than behind them */
+  body:not(.embed) #stage { left: 490px; width: calc(100% - 490px); }
+  @media (max-width: 800px) { #hud { right: 10px; max-width: none; } body:not(.embed) #stage { left: 0; width: 100%; top: 310px; height: calc(100% - 310px); } }
+</style>
+</head>
+<body>
+<!--
+  joshkim456/visi's face for an agent (MIT): eleven feelings that blend into one another, five activities, gestures,
+  and eyes that follow the pointer. Upstream ships it as a React component; vendor/visi is the core under that
+  component, with only its TypeScript types erased (see LICENSE and PROVENANCE.txt there).
+
+  This page is the "Visi" choice in ui/avatarSwitch.js (embed=1). What moves the face is ui/visiDrive.mjs: the voice
+  layer's engine:* events on this window when the page is opened by itself, and in the avatar panel the three messages
+  ui/avatarSwitch.js relays into its frame (swek:talking, swek:move, and swek:ai, the feeling the AI named for its reply). Standalone, the buttons below set each one by
+  hand; the character picked here is the one the avatar panel shows next time it opens this choice.
+-->
+<canvas id="stage" role="img" aria-label="A figure with two glowing eyes"></canvas>
+<div id="why"></div>
+<div id="hud">
+  <div class="row"><b>Visi</b> &mdash; <span id="now">starting&hellip;</span></div>
+  <div class="row"><span class="dim">feeling</span><br><span id="feelings"></span></div>
+  <div class="row"><span class="dim">activity</span><br><span id="activities"></span></div>
+  <div class="row"><label>character <select id="figure"></select></label></div>
+  <div class="row dim">From <a href="https://github.com/joshkim456/visi" target="_blank" rel="noopener">joshkim456/visi</a>, MIT &mdash; see <a href="/vendor/visi/LICENSE" target="_blank">LICENSE</a>.</div>
+</div>
+<script type="module">
+import { mount } from "/vendor/visi/render.mjs";
+import { createVisi } from "/vendor/visi/state.mjs";
+import { FEELING_NAMES } from "/vendor/visi/feelings.mjs";
+import { nearestFeeling } from "/vendor/visi/pad.mjs";
+import { FIGURE_NAMES } from "/vendor/visi/parts/figure.mjs";
+import { createVisiDrive } from "/ui/visiDrive.mjs";
+import { cleanSignal } from "/ui/aiFeeling.mjs";
+
+if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embed");
+const $ = (id) => document.getElementById(id);
+const FIGURE_KEY = "swek.visiFigure";
+let figure = "visitor";
+try { const f = localStorage.getItem(FIGURE_KEY); if (FIGURE_NAMES.includes(f)) figure = f; } catch (e) {}
+
+const visi = createVisi({ figure });
+let view = null;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+try {
+    view = mount($("stage"), visi, { still: reduced.matches });
+} catch (e) {
+    document.body.dataset.visi = "unavailable";
+    $("why").style.display = "flex";
+    $("why").textContent = "The Visi face needs WebGL, and this browser could not start it.";
+    $("now").textContent = "unavailable";
+    console.warn("[visi]", e);
+}
+if (view) {
+    document.body.dataset.visi = "running";
+    // reduced motion gets each state as a still, as upstream's component does
+    reduced.addEventListener("change", () => view.update({ still: reduced.matches }));
+    const drive = createVisiDrive(visi);
+
+    // the voice layer's own events, when something on this page fires them
+    addEventListener("engine:wakeState", (e) => drive.wakeState(e.detail && e.detail.state));
+    addEventListener("engine:voiceTranscript", () => drive.transcript());
+    addEventListener("engine:voiceReply", () => drive.reply(performance.now()));
+    addEventListener("engine:voiceError", () => drive.error());
+    // ui/avatarSwitch.js's relay: same origin only, three message types: a move name, a boolean, or words from ui/aiFeeling.mjs's lists
+    addEventListener("message", (e) => {
+        if (e.origin !== location.origin || !e.data || typeof e.data !== "object") return;
+        if (e.data.type === "swek:talking") drive.talking(!!e.data.on);
+        else if (e.data.type === "swek:mouth") drive.mouth(e.data.level, performance.now());
+        else if (e.data.type === "swek:move" && typeof e.data.move === "string") drive.move(e.data.move);
+        else if (e.data.type === "swek:ai") { const sig = cleanSignal(e.data); if (sig) drive.ai(sig, performance.now()); }
+    });
+    setInterval(() => drive.tick(performance.now()), 100);
+
+    const show = () => {
+        const s = visi.state;
+        document.body.dataset.activity = s.activity;
+        document.body.dataset.feeling = nearestFeeling(s.feeling || s.restingMood);
+        $("now").textContent = document.body.dataset.feeling + ", " + s.activity;
+    };
+    visi.subscribe(show); show();
+
+    const button = (box, label, fn) => { const b = document.createElement("button"); b.textContent = label; b.addEventListener("click", fn); $(box).appendChild(b); };
+    for (const name of FEELING_NAMES) button("feelings", name, () => visi.feel(name));
+    for (const [name, call] of [["idle", "idle"], ["listening", "listen"], ["thinking", "think"], ["speaking", "speak"], ["working", "work"]]) button("activities", name, () => visi[call]());
+    for (const name of FIGURE_NAMES) { const o = document.createElement("option"); o.value = o.textContent = name; $("figure").appendChild(o); }
+    $("figure").value = figure;
+    $("figure").addEventListener("change", (e) => { visi.character({ figure: e.target.value }); try { localStorage.setItem(FIGURE_KEY, e.target.value); } catch (err) {} });
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
  "note": "WHO the bytes say wrote each vendored body, read from the copyright line in its licence and from a PROVENANCE.md where one records an upstream. Baked by tools/ship/orreryAuthorScan.mjs. A body whose author cannot be read is in `unattributed` -- never dropped, never given a placeholder.",
- "built": "2026-12-21",
+ "built": "2026-12-23",
  "bodies": [
   {
    "name": "abyssal-garden",
@@ -99,6 +99,22 @@
    "bytes": 23483
   },
   {
+   "name": "emotes",
+   "kind": "person",
+   "who": "Kevin Ngo",
+   "line": "Copyright (c) 2026 Kevin Ngo",
+   "licenceFile": "LICENSE",
+   "licences": 1,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://github.com/kevintngo/emotes",
+    "owner": "kevintngo",
+    "repo": "emotes"
+   },
+   "bytes": 11557138
+  },
+  {
    "name": "fonts",
    "kind": "collective",
    "who": "The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)",
@@ -142,6 +158,22 @@
    "alsoHolders": [],
    "upstream": null,
    "bytes": 1064
+  },
+  {
+   "name": "handcraft",
+   "kind": "person",
+   "who": "Kevin Ngo",
+   "line": "Copyright (c) 2026 Kevin Ngo",
+   "licenceFile": "LICENSE",
+   "licences": 1,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://github.com/kevintngo/handcraft",
+    "owner": "kevintngo",
+    "repo": "handcraft"
+   },
+   "bytes": 8880199
   },
   {
    "name": "heerich",
@@ -506,6 +538,22 @@
    "bytes": 3653275
   },
   {
+   "name": "visi",
+   "kind": "person",
+   "who": "joshkim456",
+   "line": "Copyright (c) 2026 joshkim456",
+   "licenceFile": "LICENSE",
+   "licences": 1,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://github.com/joshkim456/visi",
+    "owner": "joshkim456",
+    "repo": "visi"
+   },
+   "bytes": 230460
+  },
+  {
    "name": "wasm",
    "kind": "person",
    "who": "Fabrice Bellard",
@@ -600,6 +648,16 @@
  ],
  "systems": [
   {
+   "author": "Kevin Ngo",
+   "kind": "person",
+   "bodies": [
+    "emotes",
+    "handcraft",
+    "nightglass-afterstrike"
+   ],
+   "bytes": 20807592
+  },
+  {
    "author": "three.js authors",
    "kind": "collective",
    "bodies": [
@@ -686,14 +744,6 @@
    "bytes": 436554
   },
   {
-   "author": "Kevin Ngo",
-   "kind": "person",
-   "bodies": [
-    "nightglass-afterstrike"
-   ],
-   "bytes": 370255
-  },
-  {
    "author": "Jonathan Young",
    "kind": "person",
    "bodies": [
@@ -708,6 +758,14 @@
     "draco"
    ],
    "bytes": 258392
+  },
+  {
+   "author": "joshkim456",
+   "kind": "person",
+   "bodies": [
+    "visi"
+   ],
+   "bytes": 230460
   },
   {
    "author": "meodai",
@@ -827,13 +885,13 @@
   }
  ],
  "counts": {
-  "bodies": 37,
-  "attributed": 27,
-  "authors": 21,
-  "covered": 27,
+  "bodies": 40,
+  "attributed": 30,
+  "authors": 22,
+  "covered": 30,
   "missing": 10,
-  "withUpstream": 28,
-  "person": 19,
+  "withUpstream": 31,
+  "person": 22,
   "collective": 8,
   "disclaimed": 9,
   "prose": 1,

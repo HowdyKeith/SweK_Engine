@@ -128,9 +128,17 @@ export const DERIVED = Object.freeze([
     // v4935: the splat GPU sort (main's PlayCanvas line, v4933) carries PlayCanvas's WGSL with their full MIT notice in its header; the copy census found it unregistered.
     { path: "render/splatSortGPU.mjs", upstream: "playcanvas/engine", spdx: "MIT", evidence: "The WGSL below is theirs",
       noticeInFile: true },
-    // 2026-12-22: two notices that had arrived as render/<name>-LICENSE.txt, which no register covers, moved into the files they are about, as splatSortGPU's is
+    // 2026-12-22: Intel's TSNC reader (arrived at v4951) carries Intel's notice in a file of its own, like the two copies above, and no register named it. It is a reader written from
+    // Intel's format document, so it is DERIVED; tools/ship/copiedOutsideVendor-selfcheck.mjs went red on the notice, and nothing at that ship ran it.
     { path: "render/tsncDecode.js", upstream: "intel/tsnc", spdx: "MIT", evidence: "Written from Intel's published file-format document",
+      noticeFile: "render/tsnc-LICENSE.txt" },
+    // 2026-12-24: the fly day's plume model (stage 11a, merged at v4952). Its trial loop is a port of the authors' MATLAB, and the Octave cross-check is a transcription of the same file; each carries their
+    // MIT notice in its header, and neither was named here, so tools/ship/copiedOutsideVendor-selfcheck.mjs went red on the merged tree.
+    { path: "brain/flyPlume.mjs", upstream: "nagellab/AlvarezSalvado_ElementaryTransformations", spdx: "MIT", evidence: "runTrial is a port of navigation_model_vec.m",
       noticeInFile: true },
+    { path: "tools/plumeOctaveRef.m", upstream: "nagellab/AlvarezSalvado_ElementaryTransformations", spdx: "MIT", evidence: "MY TRANSCRIPTION of navigation_model_vec.m",
+      noticeInFile: true },
+    // 2026-12-22: the rain garden's birch: a port of tsl-textures' wood, with its notice moved from render/solidWood-LICENSE.txt, which no register covered, into the file it is about, as splatSortGPU's is
     { path: "render/solidWood.mjs", upstream: "boytchev/tsl-textures", spdx: "MIT", evidence: "The licence of the ported formula, whole",
       noticeInFile: true },
 ]);

@@ -37,7 +37,7 @@ export function makeTaskStream(seed, { nTasks = 120, nKinds = 4 } = {}) {
 export const taskTime = (fleet, brain, task) => task.size / fleet.speed[brain][task.kind];
 
 // ---- the schedulers (each returns a stateful instance: pick(task, load, i) + observe(brain, task, time)) ----
-export function schedRandom(fleet, opts = {}) { const rng = makeRng(opts.seed ?? 1); return { pick: () => Math.floor(rng() * fleet.nBrains), observe() {} }; }
+function schedRandom(fleet, opts = {}) { const rng = makeRng(opts.seed ?? 1); return { pick: () => Math.floor(rng() * fleet.nBrains), observe() {} }; }
 export function schedRoundRobin(fleet) { return { pick: (task, load, i) => i % fleet.nBrains, observe() {} }; }
 export function schedGreedyLoad(fleet) { return { pick: (task, load) => argmin(load), observe() {} }; }        // balances queue length, capability-blind
 

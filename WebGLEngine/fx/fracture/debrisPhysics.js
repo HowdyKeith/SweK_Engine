@@ -83,4 +83,4 @@ function applyXf(d, v) {
     const ix = qw * x + qy * z - qz * y, iy = qw * y + qz * x - qx * z, iz = qw * z + qx * y - qy * x, iw = -qx * x - qy * y - qz * z;
     return [ix * qw + iw * -qx + iy * -qz - iz * -qy + d.p[0], iy * qw + iw * -qy + iz * -qx - ix * -qz + d.p[1], iz * qw + iw * -qz + ix * -qy - iy * -qx + d.p[2]];
 }
-export { makePhysicsDebris, addGround, readDebris, applyXf, fragBounds, capSpin, MAX_SPIN, SPIN_SLACK };
+export { makePhysicsDebris, addGround, readDebris, applyXf, MAX_SPIN, SPIN_SLACK };

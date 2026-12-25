@@ -23,7 +23,7 @@
 import { makeGrid, p2g, g2p, quadWeights, rotatingBlock,
          particleMomentum, gridMomentum, particleAngularMomentum, gridAngularMomentum } from "../../physics/mpm/transfer.mjs";
 
-export const MPM_OBSERVABLES = [
+const MPM_OBSERVABLES = [
     "unityWorst", "unityHolds", "linearErr", "linearHolds",
     "angularParticles", "angularGrid", "angularLostFrac", "angularHolds",
     "roundTripVelErr", "particles", "nodes", "h",
@@ -33,7 +33,7 @@ export const MPM_MODES = ["conserve", "unity", "roundtrip", "pic"];
 
 const DEF = { nx: 12, ny: 12, h: 1, blockN: 6, spacing: 0.5, omega: 1.3, mass: 0.7 };
 
-export function mpmDefaults(hyp) {
+function mpmDefaults(hyp) {
     const h = { mode: "conserve", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

@@ -233,7 +233,7 @@ export function workerSpecifiers(src) {
  * property access. CHECKING ONLY WHAT CAN BE CHECKED is the difference between a gate people keep and one they
  * switch off.
  */
-export function namedImportsIn(src) {
+function namedImportsIn(src) {
     const code = noComments(src);
     const out = [];
     const take = (clause, spec) => {

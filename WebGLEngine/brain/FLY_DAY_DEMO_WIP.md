@@ -1,0 +1,5494 @@
+# A Day in the Life: the fly demo (design, and the registration of stage 1)
+
+**Written 2026-12-21, before any code of this demo exists.** Keith asked for a fresh look at the fly parts and "the ultimate fly demo". This note is the design. Section 6 registers stage 1 (its questions, forecasts and verdict rules), committed before any stage-1 code. Every later stage gets its own registration here before its code. Every number in this note comes from an earlier note, cited by file and section, unless it is marked as a forecast.
+
+## 1. The idea in one paragraph
+
+One fly lives one day in the engine's own scene, and each thing it does is driven by the circuit that does it in a real fly, wired as the connectome wires it:
+- it finds its heading with the compass ring;
+- it forages between odour sources and learns which one is bad with the mushroom body;
+- it escapes a looming predator through the eye → EMD → LPLC2 → Giant Fiber chain on the GPU;
+- it follows a passing fly with the tracking circuit;
+- it gets back to its home with its home vector;
+- at the end of the day the Giant Fiber circuit paints what it did.
+
+The viewer can watch in 3D or through the fly's eye, see the neurons work, and switch neuron classes off to watch a behaviour break. An honesty strip says, for each behaviour, whether it is a published model, connectome-wired, or learned in our rounds, and what our rounds found about it.
+
+## 2. What exists (the parts, on main at d46faf49)
+
+| Part | Module(s) | Status in our notes |
+|---|---|---|
+| Fly-eye frame from the engine scene (GPU, six faces, one luminance pass) | `brain/flyEyeFrame.mjs`, `flyEngineView.mjs`, `flyMovingField.mjs`, `tools/ship/flyEyeLattice.mjs` | Built and gated; pipelined frame 1.00 ms median on the rig (FLY_ENGINE_VIEW_WIP section 33) |
+| The chain: eye frame → bridge → connectome looming model | `brain/flyChain.mjs`, `flyChainFast.mjs`, `flyBridgeFast.mjs`, `flyModelFast.mjs` | The reference chain had a lone median of 3.8 ms (mosaic) and 5.1 ms (smooth), with the model step 2.0 ms (section 47.6). The fast model is bit-equal to the reference (section 48). Section 49 measured the fast chain; I have not read its result for this note |
+| Looming model: EMD → LPLC2 at lattice positions → Giant Fiber | `brain/flyEmdLplc2Gf.mjs` (Zhao et al. 2023) | LOOM fires and RECEDE and PASS stay silent, through the card's frame as well (sections 11 to 13, 47) |
+| Published Giant Fiber models | `brain/flyGfLoomModel.mjs` (Ache et al. 2019), `brain/vonReynGf.mjs` (von Reyn et al. 2017) | Ports, gated |
+| LPLC2 population and topology | `brain/lplc2Population.mjs`, `lplc2Topology.mjs`, `gfVisualTopology.mjs` | Baked from male-cns; FLY_RETINOTOPY_RF_WIP |
+| Compass that learns the scene | `brain/rl/compassFly.mjs`, `compassEnv.mjs`, `compassRingTopology.mjs` | SUPPORTED: the learning fly beats turn-counting (p 0.00049) and frozen wiring (p 7.4e-7) (FLY_COMPASS_LEARNS_WIP section 11) |
+| Home vector | `brain/rl/homingFly.mjs`, `homeEnv.mjs` | SUPPORTED: the learning fly on the real wiring finds home better than path integration alone (FLY_FINDS_HOME_WIP section 11) |
+| Mushroom body, dopamine-taught odour learning | `brain/rl/mushroomFly.mjs`, `odorEnv.mjs` | SUPPORTED: the real teachers beat no teaching (p 7.4e-7) and mixed teachers (FLY_MUSHROOM_BODY_WIP section 11) |
+| Steering helm (central complex) | `brain/flySteering.mjs`, `helmCompassPolicy.mjs`, `cxInputsTopology.mjs` | Connectome weights doing the work; STEERING_READOUT_WIP |
+| Target tracking (LC10/LC11 pathways) | `brain/flyTracking.mjs` | Gunner policies on the fly's tracking wiring |
+| Lesion switchboard | `brain/lesionFlyCx.mjs`, `brain/lesion.mjs` | Built; LESION_TOGGLE_WIP |
+| Self-portrait | `brain/flyPortrait.mjs`, `fly-portrait.html` | Built (PAINTING_FLY_WIP) |
+| Whole-brain graph | `brain/flywireData.mjs`, `fly-brain.html` | FlyWire v783 as packaged by Shiu et al. 2024 |
+| Pages to borrow from | `fly-escape.html` (3D and eye views), `fly-ram.html`, `fly-portrait.html`, `fly-connectome.html` | Built |
+
+**Findings the demo must respect.**
+- Training the escape circuit did not help: in the escape round PLAIN, SHUF and FISH scored 0.5173, 0.5176 and 0.5178 (FLY_ESCAPE_WIP section 11). The collision reflex trained on the fly's circuit was indistinguishable from the pilot alone in all 12 draws (FLY_RAM_REFLEX_WIP section 10). So escape in the demo is the REFLEX of the chain and the Giant Fiber, not a learned policy. The honesty strip says so.
+- The stealth series (STEALTH_ROUNDS_WIP, 104 rounds) found that no loom model reproduces the crabs' moving-stripe effect in an established held-out way. So the striped-predator toggle in act 3 shows a model prediction, labelled as one.
+
+## 3. The scenario (one day, about 3 to 5 minutes of viewing)
+
+1. **Morning: orient.** The fly sits at its home, a marked spot on the ground of the engine scene. The scene has a sun and landmarks. It turns in place, and the compass ring's bump settles as the ring-to-compass connections learn the scene (compassFly, plastic).
+2. **Forage.** Two odour sources (flowers) stand in the scene, each an odour (a set of Kenyon cells, as odorEnv draws them). The fly visits them. One is paired with punishment, and halfway through the day the pairing swaps. The mushroom body learns the bad odour and relearns it after the swap, with the dopamine teachers and the output neurons shown live.
+3. **Threat.** A predator (a dark disc or ellipse, optionally with the cuttlefish's moving stripes) approaches on a collision course. The chain runs on every frame: the engine renders the fly-eye frame, the bridge gives the model its frame, EMD → LPLC2 → Giant Fiber, and a Giant Fiber spike triggers the takeoff. A control flight that passes or recedes must not trigger it (the three flights of FLY_ENGINE_VIEW_WIP section 47).
+4. **Chase.** A second fly crosses, and the tracking circuit turns the fly after it for a while.
+5. **Evening: return.** The home vector takes it back, and the drift between where it thinks home is and where home really is is drawn.
+6. **Night: portrait.** The day's Giant Fiber circuit activity becomes the fly's painting (flyPortrait's rule).
+
+## 4. Architecture
+
+- **One world, one clock.** A new `brain/flyDay.mjs` holds the world state: fly pose, home, odour sources, predator, second fly, sun. It also holds a fixed simulation step (10 ms, the looming model's step) and a script of the day's events (seeded, so a day replays bit-for-bit).
+- **One adapter per circuit, nothing about the circuit changed.** Each circuit keeps its own module and its own interface. The compass, homing and mushroom flies take an observation and return an action (`act(o)`). The chain takes the eye frame. The tracking circuit takes its features. Each adapter turns the world state into that circuit's observation and the circuit's output into a motor request. The circuits' modules are imported, never edited: their gates stay as they are.
+- **Who moves the fly.** One arbiter, written as plain rules and labelled as such: a Giant Fiber spike overrides everything (takeoff); otherwise the active act's circuit steers. The arbiter is a stand-in, not a fly circuit, and the honesty strip says so.
+- **Motion.** The fly walks or glides on the ground plane (2D pose plus a takeoff hop). The repo has no 6-DOF fly flight; borrowing `physics/mechanics/flightModel6dof.mjs` is a later option, not part of the first stages.
+- **Smell.** There is no rendering of odour. Each source has a radius; inside it the fly "smells" that source's Kenyon-cell set. It is drawn as a soft glow, and the strip calls it a stand-in.
+- **Page.** `fly-day.html`, built from `fly-escape.html`'s views. It has the 3D view, the eye view, a neuron panel (compass bump, LPLC2 map, Giant Fiber trace, Kenyon-cell and output activity), the lesion switches, and the honesty strip. Desktop with WebGPU first; a CPU fallback for the chain is a later question.
+
+## 5. Stages (each registered here before its code, gated, with a mutation sweep of its gate)
+
+1. **Stage 1: the threat act alone.** The chain and the Giant Fiber reflex in the engine scene with the eye view: a fly that takes off from a looming predator and not from a passing or receding one, in real time. Registered in section 6.
+2. **Stage 2: orient and return.** The compass and home vector in the same world: does the compass fly, moved into the engine scene's landmarks, still lock its bump to the scene, and does the home vector bring it home within a stated error?
+3. **Stage 3: forage.** Odour sources and the mushroom body: does it learn and relearn the bad odour within the day's visits?
+4. **Stage 4: chase and portrait,** then the full day, the lesion switches and the honesty strip.
+5. **Stage 5 (optional): the stealth toggle,** the cuttlefish-striped predator in the engine scene, with the chain's prediction shown beside the stealth series' verdicts.
+
+## 6. STAGE 1 REGISTRATION: the threat act in the engine scene (registered 2026-12-21, before any of its code exists)
+
+**The question.** The chain gives the right answer for three flights in a measuring page (FLY_ENGINE_VIEW_WIP section 47). Does it still give it when the flights happen in a world, with the fly's own takeoff closing the loop? And does a whole simulated frame (world step, render, chain, arbiter, both views drawn) keep up with real time on the rig?
+
+**What I will build.**
+- `brain/flyDay.mjs`: the world, the clock and the threat act only.
+- `fly-day.html`: the 3D and eye views and the Giant Fiber trace.
+- A gate `tools/ship/flyDay-selfcheck.mjs` with a CPU part and a page part.
+
+The predator flights are section 47's three: LOOM on a collision course, RECEDE, and PASS. The fly sits still until the Giant Fiber spikes, then hops away (a scripted takeoff of fixed speed). The chain is used through `flyChainFast` with the MOSAIC variant (the smaller cost in section 47.6).
+
+**What I have seen (said before registering).** The section 47.6 numbers quoted in section 2: lone median 3.8 / 5.1 ms, model step 2.0 ms. Section 48: the fast model is bit-equal to the reference. Section 49's forecasts: F5, the fast step at 0.45 to 1.0 ms, at 70%; F7, the fast lone chain at 2.0 to 3.2 ms mosaic, at 60%. I have NOT read section 49's result, run the chain in a world, or timed anything for this note.
+
+**Questions and verdict rules.**
+- **D1 (the answer survives the world).** In the world, LOOM makes the Giant Fiber spike and the fly take off before contact, and RECEDE and PASS do not, on all 10 seeds of each flight. Seeds vary the predator's start azimuth and speed within section 47's range. HELD if 30 of 30 runs are right.
+- **D2 (the world adds nothing to the answer).** For a LOOM run in the world with the takeoff disabled, the Giant Fiber's spike train is bit-equal to the same flight run through the measuring path (`flyChain`'s own runner) with the same frames. HELD if bit-equal.
+- **D3 (real time).** On the rig, the median wall-clock time of a whole simulated frame (world step, eye frame, bridge, model step, arbiter, both views) is at most 16.7 ms (60 fps), and its 95th percentile at most 33 ms. Measured over the 30 runs in the page.
+- **D4 (the takeoff closes the loop).** After takeoff, the predator's angular size on the fly's eye stops growing at the looming rate within 200 ms, for 10 of 10 LOOM runs. This checks that the eye view follows the moved fly, not the old pose.
+
+**Forecasts.** D1 85% (section 47's flights work through the card; the risk is the world's geometry differing from the measuring page's). D2 75% (the risk is any per-frame difference in how the world hands frames over). D3 70% for the median and 55% for the 95th percentile (forecast from 47.6 and 49's F7, plus my guess of 3 to 8 ms for drawing the two views). D4 90%. Stage 1 SUPPORTED (D1 and D2 and D3): 45%.
+
+**Verdict.** Stage 1 is SUPPORTED if D1, D2 and D3 all hold; D4 is reported. Otherwise NOT SUPPORTED, and the failing row says which link to fix before stage 2.
+
+**NOT CHECKED in stage 1:** the SMOOTH variant, the reference (slow) chain in the world, SwiftShader or CPU fallbacks, phones, the striped predator, more than one predator, the other acts, the arbiter's behaviour beyond the takeoff.
+
+### 6.1 Choices fixed before any stage-1 code runs (written 2026-12-21, after reading the chain's code and before writing stage 1's)
+
+Reading `brain/flyChain.mjs`, `brain/flyEyeFrame.mjs`, `brain/flyEyeToFrame.mjs` and `tools/ship/flyChain.mjs` settled details that section 6 left open. They are fixed here before any stage-1 code exists. None of the rows or bounds of section 6 are moved.
+- **The Giant Fiber runs online.** The chain runs the Giant Fiber over the whole series AFTER the flight (`gfSimulate` over the N_act series). A takeoff needs it frame by frame, so `brain/flyDay.mjs` gets an online stepper. It must be bit-equal to `gfSimulate` on every series (a gate row): the LIF is causal, so the online run must give the same spikes.
+- **The seeds' range.** Section 47 ran one geometry (azimuth 60, elevation 0, 30 cm/s). Section 6 said "within section 47's range", which is a single value, so I fix a narrow band around it now: azimuth uniform from 50 to 70 degrees, elevation from -5 to +5, speed from 25 to 35 cm/s, drawn from seeds 1 to 10 for each flight (a fixed generator, mulberry32). The flights are `flyEyeToFrame.stimulus(kind, { az, el, speed })`.
+- **The world.** The predator's world path is the measuring flight's ball centres from the fly's first pose (`flyEngineView.bodyAt(P0, az, el, dist, r)`), so with the takeoff disabled the scene of every frame is the measuring path's scene (a gate row checks that). After the takeoff the predator keeps its world path and the fly's eye moves.
+- **The takeoff.** From the frame after the first Giant Fiber spike, the eye moves at 60 cm/s, away from the predator's horizontal direction at the spike, climbing at 30 degrees; the body's orientation is unchanged. This is a scripted stand-in for the jump, labelled as one.
+- **Where each row is read.** D1 and D4 are read on the card through `createFlyEyeFrame` in a page (here SwiftShader, on the rig the card). D2 is read in node on the answer key's path (`keyEyeView`, panorama 512, as `flyEyeLattice.keyValues` makes it), at section 47's own geometry (azimuth 60, elevation 0, 30 cm/s), with the world's values computed from the world's own scene and pose. D2 is therefore a check of the world's plumbing (scene, pose, bridge, model and the online Giant Fiber), and it is close to equal by construction. **D3 is a hardware row:** on a software adapter it prints NOT READ, so stage 1's verdict needs a run on the rig. This container has only SwiftShader, so its D3 numbers are printed for information only.
+- **D4 made precise.** For each LOOM run with the takeoff, within 20 frames after the takeoff frame there is a frame k with theta_world[k] - theta_world[k-1] <= 0.5 x (theta_loom[k] - theta_loom[k-1]). Here theta_loom is the angle the predator would have had without the takeoff.
+- **The whole frame of D3:** the world step, the card's frame, the bridge (MOSAIC), the model's step (`flyModelFast.createFastModel`, bit-equal to the reference by section 48), the online Giant Fiber, and both views drawn on 2D canvases of 480 x 270 pixels, measured on `performance.now()` over every frame of the 30 runs.
+
+### 6.2 Stage 1 built (2026-12-21): what exists, and what I saw before the registered run (said first)
+
+**Files.**
+- `brain/flyDay.mjs`: the world, the seeds, the online Giant Fiber, the takeoff, runThreat, d1Of, d4Of. It is pure.
+- `brain/flyDayShow.mjs`: the three pictures, drawn on any 2D context.
+- `brain/flyDayPage.mjs`: threatActOnCard, which the page and the gate both run.
+- `fly-day.html`: the page.
+- `tools/ship/flyDay.mjs`: the command. It writes the raw run and prints no row.
+- `tools/flyDayStage1Agg.mjs`: the one reader of the raw run.
+- `tools/ship/flyDay-selfcheck.mjs`: the pure gate, 57 checks.
+- `tools/flyDaySweep.mjs`: the gate's sabotage sweep, 43 mutants over the five files, **43/43 red**. Two mutants were green on the first sweep (the online Giant Fiber's first-frame rule, and the command's re-run scale), and two checks were added to kill them.
+- `tools/ship/flyDayRun-selfcheck.mjs`: the page gate, 10 checks here. It runs the command's try-out, loads fly-day.html in the engine's origin and plays it, and on a hardware adapter it makes the registered run and prints it whole on a `DAY_JSON` line. **The rig is asked for D3 by a peer job naming this gate.**
+
+No circuit module was edited.
+
+**Not done here, left for ship time:** the tree's gate registers (`tools/ship/observed-gates.json`, `sweep-rotation.json`, the knowledge index) do not list the two new gates. I do not ship.
+
+**A fix made during the build, found by a try-out.** My first world drove the Giant Fiber with the raw N_act. The chain drives it with N_act x w h / nUnits (`flyChain.readNAct`, the lattice's count as the paper's unit density). The world is now `gf.step(nAct * scale)` with readNAct's arithmetic, and a gate row checks the spikes against `gfSimulate(nAct * scale)`.
+
+**What I saw before the registered run.** Every try-out was on section 47's own geometry (seed null), which is not one of the 30 registered runs, on SwiftShader:
+- Cube 64, without the scale: LOOM gave 0 spikes, N_act peak 10. A PASS also gave 0 spikes.
+- Cube 256, without the scale: LOOM gave 0 spikes, N_act peak 10.
+- Cube 256, with the scale: LOOM gave 20 spikes, the first at 1.5205 s, so the takeoff came at frame 152 (the key path's first-spike frame in section 47 is also 152). The predator's angle fell from 50.5 to 47.2 degrees on the next frame, so D4 would hold at frame 153.
+- The whole frame on SwiftShader was about 125 to 180 ms: the card's frame took almost all of it, and drawing took 2.5 to 3.4 ms.
+- The page gate's section 2 plays LOOM seed 1 (a registered run) in fly-day.html. Its text is checked against a pattern and never printed. I have not seen its result.
+
+**What this means for the registered rows (an inference).** The LOOM spike comes late in the flight (frame 152 of 157 at 30 cm/s, the ball at 50 degrees, close to contact). D1 needs every LOOM seed to spike before its flight's last frame, so a seed whose first spike falls on the last frame or later misses D1. I had not looked at that when I gave D1 85 percent. D2 is close to equal by construction (6.1): it compares the world's plumbing (scene, pose, the fast model and the online Giant Fiber) against the chain's on the same key values.
+
+**The registered run is made next:** `node tools/ship/flyDay.mjs --out brain/flyDay-stage1.swiftshader.json` (SwiftShader, hearing off, cube 256). It is committed unread, then read once with `node tools/flyDayStage1Agg.mjs`. On this adapter D3 prints NOT READ, so the stage can be at best OPEN until the rig's run comes in.
+
+### 6.3 The registered read (2026-12-21, SwiftShader; the run committed unread at 30d553b3, read once with tools/flyDayStage1Agg.mjs from fe120ff7)
+
+`node tools/flyDayStage1Agg.mjs brain/flyDay-stage1.swiftshader.json` gives:
+
+| row | registered | forecast | result |
+|---|---|---|---|
+| D1 | 30/30: LOOM takes off before contact; RECEDE and PASS silent | 85% | **MISSED, 28/30.** LOOM took off in 10/10 and RECEDE was silent in 10/10. PASS seeds 1 and 9 fired, 5 spikes each, with an N_act peak of 1 |
+| D2 | the world's spike train is bit-equal to flyChain's on the same frames | 75% | **HELD.** 90 spikes in both, first at 1.5205 s; the N_act series are equal; the eye stayed put |
+| D3 | on the rig, whole frame median <= 16.7 ms and p95 <= 33 ms | 70% / 55% | **NOT READ** (software adapter). For information only: median 141.8 ms, p95 170.5 ms over 4770 frames; the card's frame is 137.8 ms of it |
+| D4 (reported) | after the takeoff, the predator's angle stops growing at the looming rate within 200 ms, 10/10 | 90% | **HELD, 10/10.** The step fell to half or less on the first frame after the takeoff in every run |
+
+**Verdict: NOT SUPPORTED** (D1 missed; stage forecast 45%). D3 being unread does not change this: SUPPORTED needed D1, D2 and D3 to hold. The integrity checks passed: the 30 registered runs, each once, and node's re-run of the Giant Fiber equal to the page's in every run.
+
+LOOM takeoffs, from the reader's lines: first-spike frames 129 to 164, the predator at 33.8 to 50.4 degrees at the takeoff, 5 spikes in every LOOM run.
+
+**What the miss is (a look after the read, labelled as such).** In all 30 runs, the burst comes from **a single frame in which a single LPLC2 unit is active** (N_act = 1 on one frame, 0 elsewhere before the burst):
+- Through the chain's scale (N_act x 30000/57 = x 526.3), one unit on for one frame gives the Giant Fiber 5 spikes. The same frame unscaled gives 0. Both computed in node with `gfSimulate`.
+- So, at this scale, the chain's Giant Fiber is **a one-unit, one-frame detector**. It has no graded response to how many units are active.
+- In LOOM, the first active frame is the takeoff frame: the first unit to turn on, late in the flight.
+- In PASS seeds 1 and 9 (azimuth 51.8 and 53.7, the low end of the band), one unit turned on at frames 5 and 3. That is at the start of the flight, when the ball (already 30 degrees across at frame 0) begins to move.
+- **Inference, NOT CHECKED:** this is the model's onset transient. The flight starts with the ball already in the frame, with no blank frames before it, and the high-pass filters start on that picture.
+- Section 47 ran one geometry (azimuth 60), where PASS made no unit active, so section 47 could not have seen this. This is a property of the chain stage 1 inherits, not of the world's plumbing (D2 held bit for bit).
+
+**What it says for the demo (an inference).** The fly's reflex in the demo is as good as the chain's Giant Fiber, and that Giant Fiber fires on any one unit's flicker. A demo predator that only passes by would make the fly jump in about 2 seeds in 10 at the low end of the azimuth band.
+
+**For D3 (an inference, not a row):** on SwiftShader the frame's non-card parts are bridge 0.2, step 0.8, Giant Fiber 0.0 and drawing 2.8 ms (medians). The card's lone frame on the rig (section 47.6) was part of a 3.8 ms chain. So D3 should hold on the rig, but it is read only from the rig's run: a peer job naming `tools/ship/flyDayRun-selfcheck.mjs` makes it (section 3 of that gate) and prints it whole on a `DAY_JSON` line, to be committed unread and read with the same reader.
+
+**Forecasts scored:** D1 85% missed, D2 75% held, D4 90% held, D3 not read, stage SUPPORTED 45% did not happen.
+
+**NOT CHECKED** (beyond section 6's list):
+- whether blank warm-up frames before each flight would remove the PASS transient;
+- whether the one-unit sensitivity holds at other cube sizes, and on the card (SwiftShader only here);
+- the unscaled Giant Fiber, or any other scale;
+- which unit flickered in PASS 1 and 9;
+- the rig's D3;
+- whether the page's played flights look right to a person (the gate checks only that pixels are drawn).
+
+**What I would register next (not started; Keith's call):** either (a) stage 1b, the same rows with a registered warm-up of blank-sky frames before each flight (a fix to the world, not the circuit); or (b) a chain round on the Giant Fiber's scale, a one-unit detector against a graded one, which is a question about section 47's chain rather than the demo. Either needs its predictions written first.
+
+## 7. STAGE 1b REGISTRATION (2026-12-22, written before any stage-1b code; Keith chose "stage 1b and then the Giant Fiber scale round")
+
+**Why there are two arms.** In 6.3 I guessed that the PASS flicker was an onset transient because "the high-pass filters start on that picture". Reading the model's step (`flyModelFast.createFastModel`, the same as the reference) before writing this shows how the start works:
+- The first frame only stores the picture (`xprev`) and returns N_act 0. A still picture after that gives zero high-pass output, so the filters start **settled** on the opening picture.
+- What starts abruptly is the motion: the ball goes from rest to full speed between frame 0 and frame 1. So the candidate cause is a **velocity step**.
+- Blank-sky frames before the flight, which I offered as option (a), would make the ball appear suddenly on the first flight frame, on top of the same velocity step. A still pattern that appears gives the EMD (motion-detector array) a time-separable response, which is nearly zero except where the rectifier's cut acts. So it may not remove the flicker.
+
+Stage 1b therefore runs two lead-ins, each registered with its own verdict:
+- **Arm S (sky):** 50 frames of blank sky before the flight. The ball is hidden at azimuth -120, elevation 0, 1000 cm: 102 degrees from the eye's nearest cell and beyond the card's far plane (400 cm). On the key path this scene's values equal an empty scene's bit for bit, checked once before this registration.
+- **Arm R (run-up):** the predator is already moving for 50 frames before the flight, on the same path at the same speed. LOOM comes from 50 x speed x 10 ms further along its line. PASS comes from 50 azimuth steps further back on its circle. RECEDE cannot run up, because its path would pass through the fly. Its lead is the ball **held still** at its first place for 50 frames, which by the model's code leaves the model exactly as in stage 1. The pure gate holds that the N_act series after a held-still lead equals the series with no lead.
+
+Everything else is stage 1: the world, the card, MOSAIC, the fast model, the scaled online Giant Fiber, the takeoff, cube 256, and the same reader rules. The 50 lead frames are part of each run: a spike in them counts for D1, and a LOOM takeoff during them counts as before contact. 50 frames is 500 ms, which is 2 tauHP and 10 tauLP.
+
+**Runs, blind.** Fresh seeds **11 to 20** for every kind (30 runs an arm), drawn from the same band and generator. Also **two extra runs an arm: PASS seeds 1 and 9**. These are the two that fired in stage 1, so they are not blind. They are read only in row E.
+
+**Rows, for each arm:**
+- **D1b:** on seeds 11 to 20, LOOM takes off before its last frame (10/10), and RECEDE and PASS do not spike at all (20/20). HELD if 30/30.
+- **D2b:** on the key path, section 47's LOOM with this arm's lead and the takeoff off: the world's spike train equals the chain's (`flyChain.readingsOfValues` on `flyEyeLattice.keyValues` of the same rows, lead rows included), bit for bit, and the eye stays put.
+- **D3b:** as D3, on the rig only. NOT READ here.
+- **D4b (reported):** as D4, 10/10 LOOM runs.
+- **E (reported, not blind):** PASS seeds 1 and 9 with this arm's lead give no spike.
+
+**Verdict, each arm:** SUPPORTED if D1b, D2b and D3b hold; OPEN if D1b and D2b hold and D3b is not read; NOT SUPPORTED else. Here on SwiftShader, at best OPEN.
+
+**Forecasts:**
+
+| | arm S (sky) | arm R (run-up) |
+|---|---|---|
+| LOOM 10/10 take off | 85% | 85% |
+| RECEDE 10/10 silent | 75% (an 80-degree disc appears, then contracts) | 95% (the same as stage 1 by construction) |
+| PASS 10/10 silent | 45% | 55% |
+| D1b | 30% | 45% |
+| D2b | 90% | 90% |
+| D4b | 85% | 90% |
+| E | 35% | 60% |
+| arm OPEN or better here | 27% | 40% |
+
+**What a result would mean (an inference, written now):**
+- If R's PASS is silent and S's is not, the flicker is the velocity step, and the demo should start the predator already moving.
+- If both PASS arms fire on fresh seeds during the steady part of the pass (after frame 50 + 10), it is not an onset, and the Giant Fiber scale round (next) is the place to look.
+- Which frame each PASS spike is on is printed by the reader, so these can be told apart.
+
+**NOT CHECKED in 1b:** other lead lengths; a speed ramp instead of a run-up; RECEDE with a real run-up; the card's view of the hidden ball (the page gate checks that two hidden places give the same card values, which is weaker than equality with an empty sky).
+
+### 7.1 Stage 1b built (2026-12-22): what exists, and what I saw before the registered runs (said first)
+
+**Code.**
+- `brain/flyDay.mjs` gains `leadRows`, `threatPath(spec, P0, lead)` and `runThreat({ lead })`. With no lead, every path is stage 1's exactly (a gate row).
+- `brain/flyDayPage.mjs` passes the lead through and hides the sky lead's ball in the outside view.
+- `fly-day.html` gains a lead-in selector, and seeds run 1 to 20.
+- The command takes `--stage 1b --lead sky|runup`: one arm a file, 30 fresh runs, the two extras, and D2 with the lead.
+- The new reader is `tools/flyDayStage1bAgg.mjs`, which reuses stage 1's reader helpers.
+
+**Gates.**
+- Pure gate: **79/79**. New checks: the lead rows; a held-still lead leaves the model's half-detector maps on frames 1 to 20 bit-equal to no lead's (PASS, with the ball in view, motion in 19 of 20 frames); a blank-sky lead does change those maps; on the key path the hidden ball equals an empty sky bit for bit; the command's 1b options; the 1b reader on scripted runs.
+- Sweep: **66/66 red**, with 23 new mutants. One was green on the first try (`runThreat` not passing the lead to the path), and a check was added to kill it.
+- Page gate: **12/12**. New checks: the run-up try-out, and on the card, the hidden ball's words equal those of a ball hidden elsewhere, while a ball in view changes them. That last check first failed because of my own error: it read the first n of the card's 3n words. Fixed to compare every word.
+
+**What I saw before the runs:**
+- In the pure gate's point-sampled check (one ray a cell, not the card), **the blank-sky lead gave the same N_act series as no lead on section 47's LOOM**. The reason is that the 3.5-degree LOOM ball falls between the cells' axes at the start, so its first frames equal the blank sky to that eye. This says nothing about PASS or about the card's cone-gathered eye, where the ball is seen from frame 0.
+- The 1b try-out (section 47's LOOM, run-up, cube 64) ran; I checked only its shape (frames, lead, re-run equal), not its spikes.
+- I have seen no run of seeds 11 to 20, and no lead-in run of PASS 1 or 9.
+
+**The registered runs, in order, each committed unread:**
+- `node tools/ship/flyDay.mjs --stage 1b --lead sky --out brain/flyDay-stage1b-sky.swiftshader.json`
+- `node tools/ship/flyDay.mjs --stage 1b --lead runup --out brain/flyDay-stage1b-runup.swiftshader.json`
+
+Each is then read once with `node tools/flyDayStage1bAgg.mjs` on both files.
+
+## 8. THE GIANT FIBER SCALE ROUND: REGISTRATION (2026-12-22, written while stage 1b's runs were running and before either was read; no code for it exists yet)
+
+**The question.** The chain (section 47, `flyChain.readNAct`, from `flyEmdLplc2Gf.runLattice`) drives the Giant Fiber with the 57-unit lattice count x 30000/57 (= 526.3). That is an estimate of the dense count the paper's Giant Fiber was tuned for. After stage 1's read (6.3), one unit for one frame gives 5 spikes. Is the chain's Giant Fiber, as built, a one-unit detector? And does a graded readout pass the threat rows where the chain's missed?
+
+**Known before this registration (said first):**
+- Stage 1's read (6.3): every burst came from one unit on one frame.
+- In node, the dense model (`flyModelFast.createFastModel` with `units: null`, a unit at every pixel) on the paper's looming square at r/v 0.05 s peaks at N_act 2704, and `loomAnalysis(0.05)` first spikes at 48.3 degrees. I ran both to learn the cost (1.8 ms a frame) before writing this.
+
+**Data.** The answer key's path in node, not the card:
+- the values are `flyEngineView.keyEyeView`, panorama 512 x 256, ss 2, as `flyEyeLattice.keyValues`; the MOSAIC bridge; the eye fixed (no world, no takeoff);
+- fresh seeds **21 to 30** for each kind (the band and generator of 6.1), plus section 47's own geometry (seed null) for each kind, as an integrity check;
+- every frame feeds one frame to two models: the lattice model (57 units) and the dense model (units null), both the fast model;
+- recorded: both N_act series, a flight each.
+
+**Three readouts, on the same series:**
+- **G0:** `gfSimulate(N_act57 x 30000/57)`, the chain's.
+- **G1:** `gfSimulate(N_act57)`, the lattice count unscaled.
+- **G2:** `gfSimulate(N_act_dense)`, the paper's dense readout, unscaled.
+
+**Integrity.** G0 on section 47's LOOM (seed null) must give the chain's key-path reading: 90 spikes, the first at 1.5205 s (stage 1's D2, the same values and the same arithmetic). Otherwise the round is NOT READ.
+
+**Rows (all on seeds 21 to 30):**
+- **H1, a one-unit trigger (G0):** (a) in every flight where G0 spikes, the first spike's frame (floor(t / 10 ms)) is the first frame with N_act57 >= 1; and (b) N_act57 is exactly 1 on that frame in at least 80 percent of those flights. HELD if (a) and (b) both hold.
+- **H2, the threat rows per readout:** LOOM spikes at least once in 10/10, and RECEDE and PASS give 0 spikes in 20/20. Read for G0, G1 and G2 separately.
+- **H3, the unscaled lattice is deaf (G1):** LOOM spikes in 0 of 10.
+- **H4, the dense readout's timing (G2):** for each LOOM, the first spike's angle is within 10 degrees of `loomAnalysis(r / speed)`'s first-spike angle (the paper's square at that flight's r/v). HELD if at least 8/10.
+- **H5 (reported):** under G0, which PASS and RECEDE flights spike, and where: onset (flight frames 0 to 10) or later.
+
+**Forecasts:**
+
+| row | forecast |
+|---|---|
+| H1 | 75% |
+| H2 G0 | 15% (stage 1's card fired in 2 of 10 PASS seeds; the key path may differ in a one-unit flicker) |
+| H2 G1 | 3% |
+| H2 G2 | 40% |
+| H3 | 85% |
+| H4 | 45% |
+| H5 | 1 to 4 PASS flights fire under G0, all at onset: 40% |
+
+**Claims and verdicts:**
+- "The chain's Giant Fiber, as built, is a one-unit detector": SUPPORTED if H1 holds.
+- "The paper's dense readout passes the threat rows on the key path": SUPPORTED if H2 holds for G2.
+- A reading for the demo, written now: if G2 passes, stage 2 should drive the demo's Giant Fiber from a dense model on the same frame (a second model step a frame, about 1.8 ms). If it does not, the readout question stays open, and the demo keeps the chain's.
+
+**NOT CHECKED:** the card's values (key path only; section 47's C4 is the card-to-key link); other scales between 1 and 526; a denser lattice, or lattice units with receptive fields matched to the dense ones; the left eye; any timing.
+
+**Order.** This round's code and gate are written after stage 1b's runs finish (so as not to load the CPU under them), then the round runs, is committed unread and is read once with its reader. Stage 1b's read comes first.
+
+### 8.1 The scale round's code (written while stage 1b ran; not run)
+
+The code:
+- `tools/flyGfScaleRun.mjs`: the runner. It prints no row, and runs four worker processes on the key path.
+- `tools/flyGfScaleAgg.mjs`: the one reader. It takes the registered reference (90 spikes, first at 1.5205 s) by default, and a gate may pass a scripted one.
+- `tools/ship/flyGfScale-selfcheck.mjs`: the pure gate, **27/27**.
+- `tools/flyGfScaleSweep.mjs`: the sweep, **30/30 red**. Eight mutants were green on the first sweep (the key path's settings, G1's scale, frameOf's rounding, the cut-flight and reference-time checks, H3's bound, the two claims), and one did not apply. Checks were added for each.
+
+The gate's runner check uses point-sampled values, plus one key-path frame that is bit-equal to `flyEyeLattice.keyValues` (PASS, the ball in view). No registered flight has been run. The run waits for stage 1b's runs to finish.
+
+### 7.2 Stage 1b, the registered read (2026-12-22; both arms committed unread at 4501a657e and aafd70328, read once with tools/flyDayStage1bAgg.mjs from 10c3654ea)
+
+| row | arm S (sky) | forecast | arm R (run-up) | forecast |
+|---|---|---|---|---|
+| LOOM 10/10 take off | 10/10 | 85% | 10/10 | 85% |
+| RECEDE 10/10 silent | 10/10 | 75% | 10/10 | 95% |
+| PASS 10/10 silent | 10/10 | 45% | 10/10 | 55% |
+| **D1b** | **HELD 30/30** | 30% | **HELD 30/30** | 45% |
+| **D2b** | **HELD** (90 spikes, first at 2.0205 s = stage 1's 1.5205 + the 0.5 s lead; N_act equal; the eye put) | 90% | **HELD** (the same) | 90% |
+| D3b | NOT READ (software); info only: median 164.2, p95 215.6 ms over 6777 frames | - | NOT READ; info only: median 157.5, p95 182.6 ms | - |
+| D4b (reported) | HELD 10/10, one frame after every takeoff | 85% | HELD 10/10 | 90% |
+| E (reported, not blind) | HELD: PASS 1 and 9 silent | 35% | HELD: silent | 60% |
+
+**Verdict: both arms OPEN** (D1b and D2b held; D3b is read on the rig). Forecast 27% for S and 40% for R.
+
+**What else the reader printed:**
+- Every fresh RECEDE and PASS run in both arms had N_act 0 on every frame, lead included.
+- The ten LOOM runs are the same in both arms, line for line: first-spike flight frames 130 to 172, the predator at 33.8 to 50.7 degrees at the takeoff, N_act peak 1 (8 runs) or 2 (2 runs).
+- As in stage 1, every takeoff is a one-unit (or two-unit) event.
+
+**What this says, and what it does not (inferences, after the read):**
+- The registered meaning written before the run ("R silent and S not, then the cause is the velocity step") **did not happen**: both arms are silent.
+- The sky arm keeps the abrupt start of motion and adds a sudden appearance, yet PASS 1 and 9 went quiet. That weakens my velocity-step explanation.
+- What the two arms share is that the card rendered 50 frames of this run, and the model stepped 50 frames, before the flight's first frame.
+- In stage 1, each run's first frame followed the previous run's last frame on the same card: PASS 1 followed RECEDE 10, and PASS 9 followed PASS 8.
+- So a **carry-over or start-of-run effect on the card** is now a live candidate alongside a model onset. The data here cannot separate them.
+- The scale round (section 8) runs on the key path with a fresh model a flight, so no carry-over is possible there. Its H5 shows whether fresh PASS flights flicker at onset without any lead.
+
+**For the demo (an inference):** a 0.5 s lead-in of either kind gives the registered threat rows on SwiftShader. Arm R (the predator already moving) is the natural one for a demo. D3b waits for the rig.
+
+**NOT CHECKED:** whether the lead helps through carry-over or through the model's onset (7.3 registers a check); other lead lengths; the card on hardware.
+
+### 7.3 Where did stage 1's PASS flicker come from? A small check, registered after 7.2's read and before any of its runs (2026-12-22)
+
+All the runs have no lead, and are stage 1's PASS seeds 1 and 9 (not blind: both fired in stage 1). Each card sequence runs in a **fresh page**, through `flyDayPage.threatActOnCard`, with its usual 8-frame warm-up, cube 256 on SwiftShader. The script is `tools/flyDayCarry73.mjs`, committed before its run; it writes `brain/flyDay-carry73.swiftshader.json` and reads it with `--read`.
+- **K1:** the key path in node (a fresh lattice model a flight, no card): N_act57 > 0 on a flight frame <= 10, for PASS 1 and for PASS 9.
+- **K2:** the card, PASS 1 alone in a fresh page. Does it spike?
+- **K3:** the card, RECEDE 10 then PASS 1 in one page (stage 1's order). Does PASS 1 spike?
+- **K4:** the card, PASS 8 then PASS 9 in one page (stage 1's order). Does PASS 9 spike?
+- **K5:** the card, PASS 9 alone in a fresh page. Does it spike?
+
+**Forecasts:** K3 reproduces stage 1, 75%; K4 reproduces it, 75%; K2 spikes, 40%; K5 spikes, 40%; K1 flickers for both, 30%.
+
+**Readings, written now:**
+- K3 and K4 spike while K2 and K5 do not: the flicker is a **carry-over from the previous run on the card**.
+- All four spike: it is a start-of-flight effect on the card, and K1 says whether the key path's model shares it.
+- K3 and K4 silent: stage 1's flicker did not reproduce, so the card is not deterministic here. That would itself be a finding to chase.
+
+### 8.2 The scale round, the registered read (2026-12-22; the run committed unread at b4b21ae8a, read once with tools/flyGfScaleAgg.mjs from c112083d8)
+
+Integrity passed: 33 flights, whole, and G0 on section 47's LOOM gives the chain's 90 spikes, the first at 1.5205 s.
+
+| row | forecast | result |
+|---|---|---|
+| H1, G0 a one-unit trigger | 75% | **HELD.** 13 flights spike under G0. (a) The first spike is on the first frame with N_act57 >= 1 in 13/13; (b) N_act57 is exactly 1 there in 12/13 |
+| H2 G0 | 15% | **MISSED.** LOOM 10/10, but PASS 23, 24 and 26 fire (17/20 silent) |
+| H2 G1 | 3% | **MISSED.** LOOM 0/10 |
+| H2 G2 | 40% | **MISSED.** LOOM 10/10, but PASS 23 and 26 fire, one spike each (18/20 silent) |
+| H3, G1 deaf | 85% | **HELD.** LOOM 0/10, with N_act57 peaking at 10 to 12 |
+| H4, G2's timing within 10 degrees of the paper's square | 45% | **MISSED, 6/10.** G2 fires at 36.8 to 40.3 degrees against the paper's square at 46.7 to 50.7 at the same r/v, about 10 degrees earlier in every flight |
+| H5 (reported) | 1 to 4 PASS, all at onset: 40% | **It happened.** PASS 23, 24 and 26 fire under G0, first at flight frames 5, 3 and 3: all at onset |
+
+**Claims:**
+- "The chain's Giant Fiber, as built, is a one-unit detector": **SUPPORTED.**
+- "The paper's dense readout passes the threat rows on the key path": **NOT SUPPORTED.**
+
+**What it says (inferences, after the read):**
+- **The PASS flicker is in the model, not only on the card.** On the key path, with a fresh model for every flight and nothing carried over, 3 of 10 fresh PASS flights fire at onset (frames 3 to 5). All three are at the low end of the azimuth band (52.4, 55.1, 53.4 degrees), as stage 1's PASS 1 and 9 were (51.8, 53.7). The dense model sees the same onsets (dense N_act 353, 124, 234), so the flicker is a real response of the EMD array to a 30-degree ball that starts moving abruptly near the front of the eye. It is not an artefact of the 57-unit sample.
+- This **weakens the carry-over candidate of 7.2**. 7.3 (registered before this read, still running) tests it directly on the card.
+- **Why both 1b leads silence it is still unexplained.** The run-up removes the abrupt start. The sky lead does not, but it changes what the model saw just before the start (sky, rather than the still ball as on its first frame). NOT CHECKED which part of that matters.
+- **The dense readout is graded but not a fix.** It ignores N_act57's one-unit steps, yet it still spikes once on two of the onsets. It also fires about 10 degrees earlier than the paper's square at the same r/v (38 against 49 degrees). Read as a property of this eye and bridge against a crisp square, that is an inference.
+- **For the demo:** keep the chain's readout (G0), whose LOOM takeoffs are right in every run so far, and start every threat with the predator already moving (arm R of 1b). The dense readout brings no gain on these rows, and costs a second model step a frame.
+
+**NOT CHECKED:**
+- the card (key path only);
+- scales between 1 and 526, or a dense readout with a threshold;
+- why the azimuth band's low end flickers (the units near the front of the frame, the frame's edge, or the bridge's mosaic);
+- the onset with a speed ramp instead of a run-up.
+
+### 7.4 The 7.3 check, read (2026-12-22; the run committed unread, read once with `node tools/flyDayCarry73.mjs --read`)
+
+| row | forecast | result |
+|---|---|---|
+| K1: the key path flickers by frame 10, for both | 30% | **Yes, for both.** PASS 1 has N_act57 > 0 on flight frames 5 to 10; PASS 9 on frames 3 to 9 |
+| K2: PASS 1 alone on the card spikes | 40% | **Yes**, 5 spikes, first at frame 5 |
+| K3: RECEDE 10 then PASS 1 reproduces stage 1 | 75% | **Yes**, 5 spikes, first at frame 5 |
+| K4: PASS 8 then PASS 9 reproduces stage 1 | 75% | **Yes**, 5 spikes, first at frame 3 |
+| K5: PASS 9 alone on the card spikes | 40% | **Yes**, 5 spikes, first at frame 3 |
+
+**Reading (registered):** a start-of-flight effect on the card, which the key path's model shares (K1). **Not a carry-over.** My 7.2 candidate is ruled out.
+
+**What else this shows:**
+- Stage 1's two PASS flickers reproduce exactly on the card: same frames, same spike counts, whether a run comes first in a fresh page or follows another run. The card is deterministic here.
+- On the key path the same flights are active for 6 or 7 frames, against one frame on the card. That is a card-to-key difference near the units' threshold. Read as the cone gather's small errors (section 47's C4) moving a unit across its threshold, that is an inference, NOT CHECKED.
+
+**Where the three rounds leave the threat act:**
+1. The chain's Giant Fiber is a **one-unit detector** (8.2, H1). Every takeoff so far, in all 30 LOOM runs, came on the first frame any of the 57 units was active.
+2. A 30-degree ball that **starts to move abruptly** near the low end of the azimuth band (about 51 to 55 degrees) makes one unit flicker 3 to 5 frames after the start, in the model itself (8.2, 7.4), and so fires the Giant Fiber. The dense readout sees the same onsets.
+3. **Either 0.5 s lead-in removes it on the card**: 1b, both arms 30/30, with PASS 1 and 9 silent. The run-up, a predator already moving, is the one a demo should use.
+4. Still owed: **D3 on the rig**, for stage 1 and both 1b arms.
+
+### 7.5 What the rig is asked for
+
+One peer job naming `tools/ship/flyDayRun-selfcheck.mjs` makes, on a hardware adapter, all four registered sets:
+- stage 1, on the `DAY_JSON` line, read with `tools/flyDayStage1Agg.mjs`;
+- stage 1b arm S, on the `DAY1B_SKY_JSON` line, read with `tools/flyDayStage1bAgg.mjs`;
+- stage 1b arm R, on the `DAY1B_RUNUP_JSON` line, read with `tools/flyDayStage1bAgg.mjs`;
+- stage 2's card, on the `DAY2_JSON` line (added with stage 2's build, a6c0faeab), read with `tools/flyDayStage2Agg.mjs` beside the key-path file: T, and a hardware C1 beside SwiftShader's.
+
+Each line is committed unread, then read once. The rows not read here (D3, D3b) are read from those lines. D1, D2, D4 and E on the rig are a second, hardware reading of the same registered rows, and are reported beside the SwiftShader ones.
+
+Section 3 of that gate was extended to the 1b arms after 7.4's read. Only what the gate runs changed; no row or bound did. The page gate still passes 12/12 here, where section 3 is skipped (software).
+
+## 9. STAGE 2 REGISTRATION: orient and return in the engine scene (2026-12-22, written before any stage-2 code exists; Keith chose "Register stage 2")
+
+**The question (section 5's stage 2).**
+- The compass round's flies learn, in each life, a map from what their 282 ring neurons see to their heading (FLY_COMPASS_LEARNS_WIP section 11).
+- The homing round showed that the compass they learn carries them back toward their door better than path integration alone (FLY_FINDS_HOME_WIP section 11).
+- In both rounds the ring neurons' activity came from a formula: each landmark was an azimuth and a strength, and each ring neuron had a drawn tuning (brain/rl/compassEnv.mjs).
+- Stage 2 moves the same flies, unchanged and untrained, into the engine's own scene. The two landmarks become bodies in the field, the fly walks on the ground, and its ring neurons' activity is read from the rendered scene.
+- It asks:
+  - does the compass still lock to the scene (O)?
+  - does the home vector still bring the fly back, within a stated error (R, R3)?
+  - does the card see what the answer key sees (C1)?
+- A second arm, with the landmarks near (NEAR), asks what parallax does.
+
+### 9.1 What was computed before this registration (said first)
+Everything below is the abstract life only, on the homing round's own audit lives, which were already run and read. Nothing of the stage-2 world exists. The scratch scripts are not committed.
+- **How far the fly walks**, in ticks' walks: PLASTIC draw 1 on the 200 lives 50000001 + 7919 k.
+  - The farthest it gets in a life: median 212, p90 372, max 603.
+  - At tick 1000: median 160, p90 320.
+- **On the first 100 of those lives:**
+  - The orient score (defined in 9.3): PLASTIC draw 1 0.718 (per-life sd 0.229), vision off 0.671, the hand rule 0.736. PLASTIC draw 1 is above vision off in 64 of 100 lives.
+  - Home: PLASTIC draw 1 0.522, vision off 0.436, the hand rule 0.528. PLASTIC draw 1 is above vision off in 60 of 100 lives.
+  - PLASTIC draw 1's home-score quartiles: 0.03, 0.23, 0.59, 0.80, 0.91.
+  - PLASTIC draws 1 and 2 differ per life by sd 0.012 (orient) and 0.022 (home).
+- **Cost:** the answer key's ray cast costs about 0.2 to 0.35 µs a ray in node.
+
+**What these fixed:**
+- the scale (9.2);
+- the number of lives and of draws;
+- the rows' design. Against vision off, 100 lives give only a weak per-life test (64 and 60 of 100). So the rows compare each world life with the abstract life on the same seed, where two draws differ by only 0.01 to 0.02 a life.
+
+### 9.2 Fixed choices
+
+**The life.**
+- The life is the homing round's (brain/rl/homeEnv.mjs, unchanged): 1,500 ticks, a new goal every 50, gusts from tick 500, home from tick 1,000.
+- Its draws (the landmarks' azimuths and strengths, the goals, the gusts) come from the life's seed exactly as homeEnv draws them. So a world life and its abstract life share every draw, and differ only in what the ring neurons see.
+- One tick is one world step of 10 ms, the demo's one clock. A life is 15 s of world time.
+
+**The world.**
+- The fly walks **0.02 cm a tick** (2 cm/s) along its true heading, its eye 2 cm up (FIELD.eye's height), from its door at FIELD.eye. With 9.1's walks, its farthest point is 4.2 cm in a median life and 12.1 cm at most.
+- Frames: homeEnv's heading θ (counterclockwise from above) gives forward (cos θ, 0, −sin θ) in the engine's world, with up +y. The life's position (x, y) puts the eye at the door + 0.02 (x, 0, −y).
+- **The landmarks:**
+  - They are the life's two, drawn as white markers (emissive).
+  - A landmark at compass azimuth az has its centre at the door + D (cos e cos az, sin e, −cos e sin az).
+  - e is 10° for the first and 25° for the second, so the two never touch as seen from the door.
+  - Strength s sets the angular radius α at the door, by cos α = 1 − s (1 − cos 5°). Its solid angle there is then s times that of a disk of 5° radius.
+- **FAR:** D 300 cm, inside the card's far plane of 400. **NEAR:** D 20 cm, about 1.7 times the farthest any life of 9.1 got.
+- No other body. The ground is drawn on the card for the 3D view, but the ring view never reaches it: its band starts above the horizon.
+
+**The ring view.** It is the same on the key path and on the card.
+- **The band:** elevation 1° to 89°, all 360° of azimuth, 1° pixels, 4 × 4 samples a pixel.
+- **Each sample:**
+  - its luminance L (the key path: flyEngineView.lumaAlong; the card: its captured cube through cubeSampler);
+  - its contrast, max(0, L − L_sky), with L_sky 0.68448, the clear colour's;
+  - times its solid angle, added into its column's sum.
+- **Ring neuron j's activity:** the sum over columns of (the column's sum) × exp(3 (cos(ego − PREF_j) − 1)), divided by (1 − L_sky) Ω_ref.
+  - Ω_ref is the solid angle of a 5°-radius disk.
+  - ego is the column centre's azimuth counterclockwise, which is minus the fly frame's azimuth.
+  - PREF and the tuning of 3 are compassEnv's.
+  - So a small marker of strength s, seen from the door, gives s exp(3 (cos(az − θ − PREF_j) − 1)): the formula.
+- **Skipping:** samples that can only be sky (outside a conservative box around each landmark's disk) are skipped. The gate checks the skipping version against the whole band.
+- **The observation:** the 282 activities, then the goal, then the clock (homeEnv's layout).
+
+**The flies.** All are as committed; nothing is trained.
+- PLASTIC draws 1 to 4 (brain/flyCompassRound.jsonl, its sha256 checked as tools/ship/flyHome.mjs checks it), each in brain/rl/homingFly.mjs's wrapper.
+- Why 4 draws, not 12: in 9.1 two draws differ by only 0.012 and 0.022 a life. The lives, not the draws, carry the spread.
+- The hand rule: a 0.01, b 0, c 1e-5, on the real wiring.
+- Vision off: c 0. It never reads its ring neurons.
+- Told: the vision-off fly given its true heading before each tick, so it never reads its ring neurons either. **This differs from flyHome.mjs's told floor**, which was the start fly with vision on.
+
+**The lives.**
+- 100 fresh lives, seeds 520000001 + 7919 k for k from 0 to 99.
+- No committed file holds any of these numbers (checked by an exact search).
+- The same 100 lives are used for FAR, NEAR and the abstract life.
+
+**The card.**
+- The field and the two markers are built once a life.
+- Each tick, a cube at 256 is captured through the engine's own capture (render/liveCubeCapture.mjs), and the band is read from it.
+
+### 9.3 Rows
+
+**Scores.**
+- The **orient score** of a life: the mean of cos(true heading − goal) over ticks 500 to 999, the windy half before the fly turns for home. It is 2 × homeEnv's return at tick 1,000.
+- The **home score**: homeEnv's score(), which is 1 less the closest the fly comes to its door after tick 1,000, over how far it was at tick 1,000.
+
+| row | what | rule |
+|---|---|---|
+| **S1** (integrity) | Fed the formula's ring activities, the world's life code gives every fly's orient and home scores bit-equal to homeEnv's on all 100 lives. Vision off and told are also bit-equal across the abstract life, FAR and NEAR | Must hold, or nothing is weighed |
+| S2 (reported) | The ring view at the door (each life's first tick, FAR) against the formula | Max abs difference ≤ 0.03 on every life |
+| **O** | FAR: the world's orient score, as the mean over PLASTIC 1 to 4 and the 100 lives, against the abstract life's on the same lives | HOLDS if world ≥ abstract − 0.02 |
+| **R** | FAR: the same comparison for the home score | HOLDS if world ≥ abstract − 0.02 |
+| **R3** (the stated error) | FAR: the median home score over PLASTIC 1 to 4 × 100 lives | HOLDS if ≥ 0.5: in at least half its lives the fly gets within half its distance out. The abstract life's median is printed beside it, so a miss can be put on the move or on the model |
+| **C1** | The card (SwiftShader allowed): PLASTIC draw 1, FAR, lives k 0 and 1, each life run on the card's ring view. Every tick, the key path's ring view is computed at the card's own pose | HOLDS if the median over ticks of the per-tick max abs difference is ≤ 0.05, and on every 100th tick the whole band equals the skipping band within 1e-9 |
+| T (rig only) | C1's per-tick time on a hardware adapter: the capture, the read, the band, the ring and the fly's step (not the key path) | Median ≤ 10 ms and p95 ≤ 20 ms, so the act runs at the 10 ms clock in real time. NOT READ on a software adapter |
+| O_N, R_N, R3_N | The same rows with D 20 cm | The same rules, reported against the forecasts. No demo verdict rests on them |
+| L (reported) | The heading error, phi − θ, over ticks 500 to 999: each life's circular mean (offset) and circular spread (wobble), world against abstract, FAR and NEAR | - |
+| G (reported) | The world's PLASTIC against vision off (orient and home), the hand rule's world against its abstract, and the closest approach in cm | - |
+
+**The verdict for FAR (the demo's world):**
+- **SUPPORTED:** S1, O, R, R3 and C1 hold, and T holds on the rig.
+- **OPEN:** all of those hold here, and T waits for the rig.
+- **NOT SUPPORTED:** S1 holds, and any of O, R, R3 or C1 misses.
+
+**NEAR's registered prediction:** near landmarks cost more than 0.02, so O_N or R_N misses.
+
+### 9.4 Forecasts (written now, before any stage-2 code)
+
+| row | forecast |
+|---|---|
+| S1 | 95% |
+| S2 | 85% |
+| O | 90% |
+| R | 90% |
+| R3 | 85% (9.1's abstract median of 0.59 was seen) |
+| C1 | 70% |
+| T | 50% |
+| FAR OPEN or better here | 50% |
+| O_N holds | 50% |
+| R_N holds | 45% |
+| R3_N holds | 65% |
+| NEAR's prediction (O_N or R_N misses) | 60% |
+| L: FAR's wobble within 2° of the abstract's | 85% |
+| G: FAR's world PLASTIC above vision off, on both the orient and home means | 90% |
+
+**Why these numbers (inferences).**
+- FAR's world differs from the abstract life by:
+  - parallax of at most 2.3°;
+  - a change in landmark size of at most 9% (Ω goes as 1/d², and d stays within 300 ± 12.1 cm; corrected from "8%" in the same hour, before any stage-2 code);
+  - the band's sampling, about 1 to 2% of a landmark's area.
+- Each of these should cost well under 0.02.
+- NEAR's parallax is 6 to 11° in a typical windy half, and up to about 30° at the farthest. A near landmark also grows as the fly walks toward it, and then dominates the drive.
+- A constant heading error would cancel on the way home, but these depend on where the fly is, so they need not cancel.
+
+### 9.5 The build (after this commit), the runs, the cost
+
+**Files to build:**
+- `brain/flyDayCompass.mjs` (pure): the landmarks, the ring view from either source, the world life (an advance and observe loop on homeEnv's draws), and the scores.
+- `tools/flyDayOrientRun.mjs`: the key-path run in node, on four workers. It writes raw JSON and prints no row.
+- `tools/flyDayStage2Agg.mjs`: the one reader.
+- The card: an orient-and-return act in fly-day.html. `tools/ship/flyDay.mjs --stage 2` runs C1, and the page gate's hardware section adds T.
+- A pure gate and its mutation sweep, and the page gate extended.
+
+**Cost:**
+- 1,000 rendered lives (5 flies × 100 lives × 2 arms) at about 1 to 4 ms a tick: about 7 to 25 minutes on four workers.
+- The card's two lives: about 5 to 8 minutes on SwiftShader.
+
+Each run is committed unread, then read once with the reader committed before it.
+
+### 9.6 NOT CHECKED (planned)
+- **The fly's own field of view.** The ring view sees the whole sky above the horizon, while the generic eye pair covers about ±138° of azimuth.
+- **What ring neurons respond to.** Here they respond to brightness above the sky's, anywhere above the horizon. Real ring neurons have small excitatory-inhibitory fields, and some see the sky's polarisation.
+- **Richer scenes:** more than two bright spheres, a sky gradient, a sun, clouds, the ground's texture.
+- **The compass neurons' ring attractor.** The bump is an angle, as in the compass round.
+- **Other walking speeds and distances**, and flies trained in the world.
+- **The home vector** is kept by a sum, not by the fan-shaped body (FLY_FINDS_HOME_WIP section 8).
+- **The card on hardware**, except T.
+
+### 9.7 Stage 2 built (2026-12-22): what exists, and what I saw before the registered runs (said first)
+
+**Code.**
+- `brain/flyDayCompass.mjs` (pure) has the landmarks, the pose, the ring view from either source, the life, the flies and the scores, as 9.2 fixes them.
+  - The ring view: `keyView` (the answer key) and `cardRing` (a captured cube) share one band and one ring code.
+  - The skipping box has a margin of 0.5°. That is a code choice; 9.2 says only "conservative".
+  - The life: `OrientLife` is homeEnv with its observation taken after the move. `runLife` is node's loop and `runLifeAsync` is the page's, the same loop with an async view. `abstractLife` is homeEnv's own loop, the reference.
+  - The told fly is told as `flyHome.homeScore` tells it: `phi` is set to the true heading before each tick.
+- `tools/flyDayOrientRun.mjs` is the key-path runner: four workers, raw JSON, no row printed. It checks the committed weights' sha256 and decodes them twice.
+  - **It renders 7 flies, not the 5 that 9.5's cost assumed.** OFF and TOLD are run on the FAR and NEAR views too, so S1's second half is checked on the views themselves. That makes 1,400 rendered lives, not 1,000. This changes the cost, not a row.
+- `tools/flyDayStage2Agg.mjs` is the one reader. It fixes these choices, which 9.3 leaves open:
+  - If the key file fails a check (try-out, lives, flies, compass sha256, weights, job order, whole lives, S2), nothing is weighed.
+  - If the card file fails a check, C1 and T are not read, and the verdict is INCOMPLETE. With no card file the verdict is also INCOMPLETE.
+  - S1 rules on the orient and home scores, as registered. The other four fields (out, closest, offset, wobble) are compared and reported, not ruled.
+  - T is NOT READ on a software adapter. If T misses on the rig while everything else holds, the reader says "NOT NAMED BY 9.3" rather than invent a verdict.
+  - L reports, over the 400 PLASTIC lives:
+    - the mean signed offset;
+    - the median size of the offset;
+    - the mean wobble. The forecast's test is FAR's mean wobble within 2° of the abstract's.
+  - G gives means over the PLASTIC lives, and closest approach and distance out in cm (0.02 cm a tick's walk).
+- The card:
+  - `brain/flyDayOrientPage.orientActOnCard` builds the field once a life and captures a cube at 256 every tick through `render/liveCubeCapture.mjs`.
+  - The life runs on the card's ring view. The key path's view is computed outside the clock at the same pose, and the whole band every 100th tick.
+  - The clock covers the capture, the read, the band, the ring and the fly's step. It excludes the key path and the drawing.
+  - `brain/flyDayOrientShow.mjs` draws three pictures:
+    - the field from above, with the trail, the true and believed headings, where the fly thinks its door is, and the landmarks' directions;
+    - the compass rose with the ring neurons;
+    - the heading error and the distance from the door.
+  - fly-day.html gains an act switch with an orient act:
+    - fly PLASTIC 1 to 4, HAND or OFF (not TOLD);
+    - landmarks far or near;
+    - life 0 to 99 (a registered life by its number);
+    - Play, Stop, and "Measure the 2 card lives".
+  - `tools/ship/flyDay.mjs --stage 2` runs the two registered card lives and writes raw JSON. With `--tryout` it runs one unregistered life, cut to 30 ticks.
+
+**Gates.**
+- Pure gate `tools/ship/flyDayCompass-selfcheck.mjs`: **89/89**, about 27 s. It checks:
+  - the constants against 9.2 and 9.3;
+  - the landmark geometry (120 lives' worth, worst error 2e-14);
+  - the pose and frame conventions;
+  - the tuning table;
+  - the ring view against the formula at the door, and the skipping against the whole band on 8 poses (random, the seam behind the fly, near the zenith, the band's foot, near landmarks);
+  - the skipping box's margin directly: directions 0.45° outside each landmark's disk fall in kept pixels (0 of 1,440 outside);
+  - the card's sampler against `flyEngineView.cubeSampler` bit for bit, and its sky;
+  - homeEnv bit for bit, all 7 flies;
+  - the orient score, offset and wobble recomputed on homeEnv itself, and the home score against `flyHome.homeScore`;
+  - the weights through node's and the page's decoders;
+  - that OFF and TOLD never read the view, and PLASTIC and HAND do;
+  - the page's loop on stand-ins for the device: a lazily cast answer-key cube at 256, and a fake clock that shows the key path is outside T's span;
+  - the runner, including its own try-out;
+  - the reader on scripted files;
+  - the command's stage-2 options on a scripted page;
+  - fly-day.html's text.
+  Every life it runs is unregistered (610000001 + 7919 k).
+- Sweep `tools/flyDayCompassSweep.mjs`: **68/68 red**, with one fix on the way.
+  - **M17 (the box's margin set to 0) was green on the first pass.** On the key path the box is the disk's exact bounding box, rounded out to whole pixels, so the skipping stays exact without the margin. Only the card's nearest texel needs it, and no check tested that.
+  - The direct check of the margin above was added while the sweep ran, and M17 was re-run red (`--only 17`).
+  - M18 to M68 ran with that check in the gate, M1 to M16 without it. Adding a check can only turn a mutant red.
+- The stage-1 pure gate used `--stage 2` as its example of a refused stage. Stage 2 now exists, so it uses `--stage 3`.
+  - After all the edits: stage-1 pure gate **79/79**, its sweep **66/66 red**, the scale gate **27/27**.
+- Page gate `tools/ship/flyDayRun-selfcheck.mjs`: **19/19**, with three new sections:
+  - **1c**, the stage-2 try-out's file;
+  - **2b**, the page's orient act, Play then Stop;
+  - **3**, a DAY2_JSON line for T on a hardware adapter. Its stage-2 line has never run, since no hardware adapter is here.
+
+**What I saw before the runs.** Every life named here is unregistered unless said.
+- **The runner's try-out printed scores while I checked the command.** Lives 610000001 and 610007920, PLASTIC-1 and OFF, orient / home:
+
+  | | 610000001 | 610007920 |
+  |---|---|---|
+  | abstract = formula | 0.778 / 0.900 | 0.772 / 0.409 |
+  | FAR | 0.779 / 0.883 | 0.778 / 0.431 |
+  | NEAR | 0.799 / 0.688 | 0.844 / 0.990 |
+
+  OFF was equal in all four on both lives. S2 at the doors was 0.0087 and 0.0046.
+  - Two lives say little about a mean over 400, and 9.4's forecasts were written before this.
+  - But it was seen. *Inference:* it leans toward O and R holding, and toward NEAR moving the home score a long way in both directions.
+- **The card's try-out** (610000001, 30 ticks, SwiftShader, cube 256):
+  - per-tick max difference from the key path: median 0.0057, max 0.0273;
+  - the whole band equal to the skipping band at tick 0;
+  - the tick's clock: median 40.2 ms (software). *Inference:* C1's 0.05 looks within reach. T can only be read on the rig.
+- **The gate's stand-in cube.** On a cube made from the answer key, the skipping band is exact only when a texel is small next to the box's margin.
+  - At 32 texels a face (610000001, 120 ticks): whole band against skipping 0.0038; per-tick difference from the key median 0.086, max 0.264.
+  - At 64: 0, and median 0.020, max 0.065.
+  - At the registered 256, a texel's half-diagonal is about 0.32°, inside the 0.5° margin, and the gate's checks there are exact.
+  - So C1's second clause (the whole band within 1e-9 of the skipping band) depends on the cube being 256. It also assumes the card's markers are drawn no larger than the true disks plus that margin. *Inference:* a sphere mesh drawn inside its true sphere is.
+- **Other try-outs on the key path:**
+  - lives 11 to 15 and two of the 610000001 lives: the ring view at the door against the formula, 0.0012 to 0.0127; the skipping band equal to the whole band, exactly;
+  - one rendered life of 610015839: 3.5 s FAR, 3.6 s NEAR, about 2.3 ms a tick.
+- **The page gate's 2b plays registered life 0** (520000001, PLASTIC-1, FAR) on the page for a few ticks and stops it.
+  - No score is made, and its text is checked for shape only.
+  - The gate prints only counts of light pixels in the three pictures.
+  - I did not look at the pictures.
+- **No registered life has been run to its end.** No registered score, S2 or card difference has been computed.
+
+**The registered runs, in order, each committed unread:**
+- `node tools/flyDayOrientRun.mjs --out brain/flyDay-stage2.key.json --workers 4`
+- `node tools/ship/flyDay.mjs --stage 2 --out brain/flyDay-stage2-card.swiftshader.json`
+
+Then both are read once with `node tools/flyDayStage2Agg.mjs brain/flyDay-stage2.key.json brain/flyDay-stage2-card.swiftshader.json`.
+
+### 9.8 The registered read (2026-12-22; the key-path run committed unread at 6ef033870 and the card run at f9764dce5, read once with tools/flyDayStage2Agg.mjs from a6c0faeab)
+
+**The checks held.** Both files are the registered ones:
+- the key file: 700 whole jobs on the 100 registered lives, with the committed compass file and weights;
+- the card file: the two registered lives, whole, 1,500 ticks each.
+
+An earlier start of the key run was killed by a container restart before it wrote anything. It printed nothing, and nothing of it was seen.
+
+| row | forecast | result |
+|---|---|---|
+| S1 | 95% | **HELD.** Fed the formula, every fly's orient and home scores are homeEnv's bit for bit on all 700 lives, and OFF and TOLD are bit-equal across the abstract life, FAR and NEAR. All six fields are equal, not only the two scores |
+| S2 (reported) | 85% | **HELD.** At the door the max abs difference is 0.0141 (life 520197976, peak 1.41), against a bound of 0.03 |
+| O | 90% | **HOLDS.** FAR 0.7228 against the abstract 0.7236: −0.0008, against a bound of −0.02 |
+| R | 90% | **HOLDS.** FAR 0.5858 against 0.5875: −0.0017 |
+| R3 | 85% | **HOLDS.** FAR's median home score is 0.6522 (bound 0.5); the abstract's is 0.6594 |
+| C1 | 70% | **HOLDS.** The per-tick max difference from the key path has a median of 0.0066 over 3,000 ticks (bound 0.05), p95 0.0149, max 0.0250. The whole band equals the skipping band on all 30 checked ticks (max 0) |
+| T (rig only) | 50% | **NOT READ.** On SwiftShader, for information only: median 30.1 ms, p95 39.0 ms a tick |
+| FAR OPEN or better here | 50% | **Came: OPEN** |
+| O_N holds | 50% | **Came.** NEAR 0.7135 against 0.7236: −0.0101 |
+| R_N holds | 45% | **Did not come: R_N MISSES.** NEAR 0.5585 against 0.5875: −0.0290 |
+| R3_N holds | 65% | **Came.** NEAR's median home score is 0.6218 |
+| NEAR's prediction (O_N or R_N misses) | 60% | **Came** (through R_N) |
+| L: FAR's wobble within 2° of the abstract's | 85% | **Came.** Abstract / FAR / NEAR: mean wobble 20.1° / 20.1° / 20.4°; mean offset −9.0° / −9.1° / −9.5°; median size of the offset 21.5° / 21.5° / 21.1° |
+| G: FAR's PLASTIC above vision off on both means | 90% | **Came.** +0.0333 on orient, +0.1543 on home |
+
+Over the 13 rows read (T aside), 12 came, and the Brier score is 0.090.
+
+**VERDICT for FAR, the demo's world: OPEN.** S1, O, R, R3 and C1 hold here; T waits for the rig.
+
+**The rest of the read:**
+- **The card's two lives** (key path's same life in brackets):
+
+  | life | orient | home |
+  |---|---|---|
+  | 520000001 | 0.8360 (0.8360) | 0.6947 (0.6944) |
+  | 520007920 | 0.8071 (0.8071) | 0.7118 (0.7130) |
+
+- **The hand rule, abstract / FAR / NEAR:** orient 0.7599 / 0.7595 / 0.7548; home 0.5668 / 0.5674 / 0.5531.
+- **The told fly's home score:** 0.9969.
+- **Distances, abstract / FAR / NEAR:**
+  - the closest approach after tick 1,000, median (p90): 0.94 cm (2.83) / 0.96 (2.81) / 0.99 (3.12);
+  - the distance out at tick 1,000, median: 3.06 / 3.06 / 3.08 cm.
+
+**What it says (inferences, after the read):**
+- **At FAR's scale, the compass and the home vector survive the move into the engine's scene.**
+  - On the same 400 lives, the world's means are within 0.002 of the abstract life's on both scores, ten times inside the bound.
+  - The heading error's spread and offset do not change: about 20° and −9° in both.
+  - The card's ring view agrees with the answer key's to a median of 0.0066. The card's own lives score as the key path's do, differing by 0.0003 and 0.0012 on home.
+  - The fly's homing is imperfect because of its compass (a wobble of about 20°), not because of the world. Told its true heading, the same home vector scores 0.9969.
+- **NEAR costs the home vector more than the heading.** The orient score lost 0.010 (inside the bound), the home score 0.029 (outside it), and the wobble rose only 0.3°.
+  - *Inference:* parallax makes the heading error depend on where the fly is, so the error does not cancel on the way home. This is 9.4's reasoning, and NOT CHECKED here.
+- **For the demo:**
+  - The orient act runs in the engine scene with landmarks at 300 cm, unchanged.
+  - Near landmarks can be shown as the parallax case, labelled.
+  - Real time needs T on the rig: on SwiftShader a tick takes 30 ms, three times the 10 ms clock.
+
+**Changed after the read (pictures only).** No row, life or clock reads the pictures; the pure gate still passes 89/89.
+- The top view now follows the walk: whole centimetres, at least 3, on a 1 cm grid. At a fixed 15 cm, the walk (about 3 cm out) was a scribble.
+- The legends were shortened to fit.
+
+**Seen on the page after the read:** registered life 0 played to its end gives the card run's scores (orient 0.836, home 0.695), with no page error.
+
+**NOT CHECKED:**
+- T, and the card, on hardware (the rig, 7.5).
+- The fly's own field of view: the ring view sees the whole sky above the horizon.
+- What ring neurons respond to: here, brightness above the sky's anywhere above the horizon.
+- Richer scenes: more landmarks, a sky gradient, a sun, the ground's texture.
+- The compass neurons' ring attractor: the bump is an angle.
+- Other walking speeds and distances, and flies trained in the world.
+- The home vector kept by the fan-shaped body: here it is a sum.
+- Why NEAR's cost falls on the home score (the inference above).
+
+## 10. STAGE 3 REGISTRATION: forage (2026-12-22, written before any stage-3 code exists; Keith: "We can also do stage 3 and 4 after stage 2 is completed")
+
+**The question (section 5's stage 3): does the fly learn and relearn the bad odour within the day's visits?**
+- In the mushroom round, flies on the real wiring learned within each 30-trial life which of two odours is bad (FLY_MUSHROOM_BODY_WIP section 11). When the meanings swapped halfway (the task REV), they did much worse: PLASTIC scored 0.7757 on ONE and 0.2524 on REV.
+- The recovery round gave the fly one more weight: a rate at which its taught connections drift back to their synapse counts (FLY_MUSHROOM_RECOVER_WIP section 10).
+  - On REV it scored 0.3785, above the mushroom round's fly (p 0.00086).
+  - Two of its twelve REV flies trained the rate to 0.
+- In both rounds a trial was abstract: an odour drawn at random, presented, then approached or not.
+- Stage 3 puts the flies, unchanged and untrained, into the demo's world:
+  - two flowers stand on the ground, each with one of the life's two odours;
+  - the fly walks between them, and at each flower its mushroom body decides whether to land or turn away;
+  - halfway through the day the pairing swaps.
+- It asks:
+  - does the recovery round's fly learn the bad flower before the swap (LEARN), and relearn it after (RELEARN)?
+  - does the page replay the key path exactly (C1)?
+- It also reports, against registered predictions:
+  - whether the relearning comes from the recovery (UNDO);
+  - whether the mushroom round's fly learns but does not relearn (P0);
+  - what the walk's order of visits does (W);
+  - the controls.
+
+### 10.1 What was computed before this registration (said first)
+- **Where:** all of it ran on the mushroom round's audit lives (9000001 + 7919 k, k 0..199), which both rounds already ran and read, in odorEnv's own order (a coin each trial).
+- Nothing of the stage-3 world exists. The scratch script is not committed.
+- **D** in a window of trials is the approach rate on good trials minus the approach rate on bad trials. Each rate is pooled over the 200 lives; an arm's D is the mean over its draws.
+
+| fly (REV weights) | trials 1–5 | 6–15 | 16–20 | 21–30 | mean return |
+|---|---|---|---|---|---|
+| RECOV (12 draws) | 0.385 | 0.699 | −0.233 | 0.357 | 0.379 |
+| RECOV with b set to 0 | 0.391 | 0.784 | −0.454 | −0.068 | 0.228 |
+| PLASTIC (12) | 0.392 | 0.770 | −0.370 | −0.023 | 0.252 |
+| FROZEN (12) | −0.017 | −0.015 | 0.017 | 0.012 | 0.003 |
+| the hand rule | 0.520 | 0.970 | −0.739 | −0.200 | 0.222 |
+| the hand rule with a recovery of 0.1 | 0.520 | 0.840 | −0.256 | 0.521 | 0.500 |
+
+- **Approach rates, good / bad:**
+  - RECOV: 0.822 / 0.124 in trials 6–15; 0.509 / 0.152 in trials 21–30.
+  - PLASTIC in trials 21–30: 0.017 / 0.040. After the swap it approaches neither odour.
+- **The least D of any single draw:**
+  - RECOV: 0.648 in trials 6–15, −0.019 in trials 21–30.
+  - PLASTIC: 0.617 and −0.047.
+- **The returns match the rounds' committed scores:** 0.3785, 0.2282 and 0.2524; the hand rules 0.2220 and 0.5000.
+- **Read from the committed recovery file:**
+  - REV draws 1 and 6 have b 0; the other ten have b from 0.062 to 0.108.
+  - Draw 1's REV score is the lowest of the twelve (0.2053).
+- **Seeds:** an exact search finds no committed file holding 530000001 + 7919 k for k 0..199, nor 630000001 + 7919 k for k 0..19.
+
+**What these fixed:**
+- **The lead fly:** RECOV, the only trained fly that relearns at all.
+- **The windows.**
+- **The bounds:** set well inside what was seen, since the world changes only the order of visits.
+- **The card's draw:** not draw 1, which cannot relearn.
+
+### 10.2 Fixed choices
+
+**The world.** Lengths are in cm, in the life's frame (x, y). The door is at (0, 0), as in stage 2 (9.2): FIELD.eye's ground point, with θ counterclockwise from above.
+- **The flowers:**
+  - Flower 0 is at (−2.5, 2) and flower 1 at (2.5, 2). Each has an odour radius of 0.75.
+  - Flower i carries the life's odour i (one of odorEnv's two Kenyon-cell sets). odorEnv's draw says which flower is bad.
+- **The walk:**
+  - The fly walks 0.02 cm a tick (stage 2's speed; one tick is 10 ms), straight at its target. It turns at once.
+  - It starts at the door and walks to its first flower.
+  - The walk uses only adds, multiplies and square roots, so node and the browser make the same ticks.
+- **The decision:**
+  - On the first tick the fly is within the odour radius of the flower it is walking to, it smells. The Kenyon cells fire as odorEnv draws a presentation: each of the flower's cells with P_ON 0.8, every other cell with P_BG 0.01.
+  - Its mushroom body decides on that one draw. That is one decision a visit, as odorEnv has one a trial.
+- **What follows:**
+  - **Approach** (the drive above 0): the fly walks to the flower's centre and lands. On a good flower it is fed and stays 50 ticks. On a bad one it is punished and leaves at once. Either way it then walks to the other flower.
+  - **Away** (the drive 0 or below): it turns at once and walks to the other flower.
+- **The order of visits:**
+  - The first flower is the one odorEnv presents first (the life's first coin).
+  - After that the fly always goes to the other flower. So it alternates, and each flower gets 15 of the day's 30 visits.
+- **The swap:** from the 16th visit on (t ≥ 15), the meanings swap, as in odorEnv's REV. The fly is told nothing.
+- **The end:** the forage ends after the 30th visit's outcome or turn.
+- **What the fly sees and gets:** odorEnv's observation, {t (the visit, from 0), x (the firing cells), us (the last visit's outcome)}, and odorEnv's reward of ±1/15 on an approach.
+- **The draws:**
+  - They are the life's seed's own stream, used exactly as odorEnv uses it: the two odours, the bad one, then for each visit a coin and the nk firing draws. After the first visit the coin is drawn but not used.
+  - So a world life and odorEnv's life on the same seed share the odours, the bad flower, the first flower and every firing draw. They differ only in which flower each later visit is at.
+  - **That order is the only way the world enters what the fly does. The geometry sets only the time.**
+- **The arbiter** (where to walk, how long to stay) is plain rules, labelled as a stand-in, not a fly circuit (section 4).
+
+**The coin order** is the same world code with each visit's flower set by that visit's coin, as odorEnv presents it. It is the abstract life, and its decisions must equal odorEnv's bit for bit.
+
+**The flies.** All are as committed; nothing is trained.
+- **RECOV:** the recovery round's REV draws 1–12 (brain/flyMushroomRecoverRound.jsonl, sha256 f49dca61697f1407…), each in brain/rl/mushroomRecoverFly.mjs on the real teachers.
+- **RECOV with b off:** the same weights with p_b 0 (flyMushroomRecover.mjs's recoveryOff).
+- **PLASTIC and FROZEN:** the mushroom round's REV draws 1–12 (brain/flyMushroomRound.jsonl, sha256 b4d8db8d81395987…), in brain/rl/mushroomFly.mjs.
+- **The hand rules:** the mushroom round's (HAND), and the recovery round's with a recovery of 0.1 (HAND_B).
+- **The circuit:** vendor/male-cns/mushroom-body-circuit.json (sha256 24b7da49e9c74e9f…).
+  - A new pure function reads it, so the page can too.
+  - The gate checks it against flyMushroom.mjs's CIRCUIT, teachers and hand rules.
+  - No circuit module is edited.
+
+**The lives.**
+- 200 fresh lives, seeds 530000001 + 7919 k for k 0..199. They are the same for every fly and both orders.
+- Try-outs use 630000001 + 7919 k for k 0..19, never the registered lives.
+
+**The card.**
+- The page's forage act runs lives k 0 and 1 with RECOV **draw 9**.
+  - Draw 9 has the lower of the two middle committed REV scores (0.3880; b 0.079).
+  - The rule was chosen because draw 1 has b 0.
+- **Nothing is rendered.** The act draws three things on 2D canvases:
+  - a top view;
+  - the mushroom body: the output neurons' responses and their teachers;
+  - the visit trace.
+- The forage's 3D view in the engine scene belongs to stage 4 (the full day).
+
+### 10.3 Rows
+
+**The score.**
+- For a fly and a window of visits, D is the approach rate on good visits minus the approach rate on bad visits. Each rate is pooled over the 200 lives; an arm's D is the mean over its draws.
+- The windows are visits 1–5, **6–15 (PRE)**, 16–20 and **21–30 (POST)**.
+- In the alternating order, every window of 10 holds 5 visits to each flower in every life.
+
+| row | what | rule |
+|---|---|---|
+| **S1** (integrity) | The coin order against odorEnv: every fly's drives, decisions, outcomes and return, on all 200 lives | Bit-equal, or nothing is weighed |
+| **LEARN** | RECOV's D in PRE, in the world | HOLDS if ≥ 0.5 |
+| **RELEARN** | RECOV's D in POST, in the world | HOLDS if ≥ 0.25 |
+| **C1** | The page, on any adapter, on the card's two lives | HOLDS if every visit's decision tick, flower, drive, decision and outcome, and the return, equal the key path's bit for bit |
+| UNDO | RECOV's D in POST less that of RECOV with b off | Predicted ≥ 0.2 |
+| P0 | PLASTIC's D in PRE and in POST | Predicted PRE ≥ 0.5 and POST < 0.1 |
+| W | RECOV's mean return, the world's order against the coin's, on the same lives | Predicted world ≥ coin − 0.02 |
+| N | How many RECOV draws have D in POST ≥ 0.1 | Predicted 10: the ten with b above 0 |
+| F0 | FROZEN's D in PRE and in POST | Predicted both within ±0.05 |
+| H | The hand rules in the world | Predicted: HAND's PRE ≥ 0.5 and POST < 0.1; HAND_B's POST ≥ 0.25 |
+| reported | Every arm's four windows in both orders; the returns; RECOV's D in POST for each draw, beside its b; the ticks a day; the card lives' visit traces | - |
+
+**The verdict:**
+- **SUPPORTED:** S1, LEARN, RELEARN and C1 hold.
+- **NOT SUPPORTED:** S1 holds, and LEARN, RELEARN or C1 misses.
+- There is no rig row: nothing in this act depends on the adapter.
+
+### 10.4 Forecasts (written now, before any stage-3 code)
+
+| row | forecast |
+|---|---|
+| S1 | 95% |
+| LEARN | 95% |
+| RELEARN | 85% |
+| C1 | 90% |
+| SUPPORTED | 70% |
+| UNDO | 90% |
+| P0 | 85% |
+| W | 80% |
+| N | 55% |
+| F0 | 80% |
+| H | 85% |
+
+**Why these numbers (inferences).**
+- The world changes only the order of visits.
+- Alternating removes runs of one odour. With a recovery of about 0.08 a visit, a lesson fades by about 15% over a gap of two visits, so the order's effect should be a few hundredths at most.
+- FROZEN's D swings with the 200 lives' bad flowers, and the twelve draws share those lives. So its spread does not shrink with the draws.
+- N: a fly with b above 0 may still fall short of 0.1 in POST. The lowest committed REV score among the ten is 0.3610.
+
+### 10.5 The build (after this commit), the runs, the cost
+
+**Files to build:**
+- `brain/flyDayForage.mjs` (pure): the world and the life in both orders, the circuit reader, the weight decoding, the scores.
+- `tools/flyDayForageRun.mjs`: the key path in node. It writes raw JSON and prints no row.
+- `tools/flyDayStage3Agg.mjs`: the one reader.
+- The card: a forage act in fly-day.html. `tools/ship/flyDay.mjs --stage 3` runs C1.
+- A pure gate and its mutation sweep, and the page gate extended.
+
+**Cost:**
+- About 50 flies × 200 lives × 2 orders, plus S1's odorEnv runs: a minute or two.
+- The card's two lives: under a minute.
+
+Each run is committed unread, then read once with the reader committed before it.
+
+### 10.6 NOT CHECKED (planned)
+- **Odour plumes.** There is no gradient, wind or mixing: inside a flower's radius the fly smells its whole odour, and outside it nothing.
+- **The decision.** It is one draw at the odour's edge. Real flies sample as they walk, and their output neurons bias their steering.
+- **The arbiter's rules:** alternation, straight walks, instant turns, 50 ticks of feeding, an immediate flight from punishment.
+- **Other orders** (a fly that returns to a good flower, a random walk), other day lengths, and a swap set by the clock rather than by visits.
+- **Flies trained in the world.**
+- **How the animal undoes a lesson.** FLY_MUSHROOM_RECOVER_WIP section 10's caveat holds.
+- **The dopamine neurons.** They are drawn from the teaching rule (which family taught, and when), not modelled.
+- **The forage's 3D view in the engine scene** (stage 4).
+
+### 10.7 Stage 3 built: what exists, and what I saw before the registered runs (said first)
+
+**What exists** (committed with this section, before either registered run):
+- `brain/flyDayForage.mjs` (pure):
+  - the world, and the life in both orders (`ForageLife`);
+  - the circuit read from the vendored file (`circuitOf`, `teachOf`, the hand rules);
+  - the committed weights (`decodeWeights`, `weightsOf`, and `kitOf`, which refuses a file whose sha256 is not 10.2's);
+  - the 50 flies (`flyOf`);
+  - odorEnv's own life as the same data (`runOdorEnv`);
+  - the scores (`countsOf`, `dOfCounts`).
+- `brain/flyDayForagePage.mjs`:
+  - `loadKit` fetches the three committed files from the engine's origin and checks their sha256s with crypto.subtle;
+  - `forageActOnPage` plays a day one tick at a time with the same `ForageLife`.
+- `brain/flyDayForageShow.mjs`: the three pictures, on 2D canvases. They are the ground from above, the 91 output neurons' responses grouped by teacher, and the visit trace.
+- `fly-day.html`: a third act, "forage (stage 3)".
+  - It has a fly menu (RECOV-9 first, then the other 49) and a day number from 0 to 199 (the registered lives).
+  - Play and Stop play a day.
+  - Measure plays the two card days and prints their returns. C1 itself is read by the reader, from the command's file.
+- `tools/flyDayForageRun.mjs`: the key path (50 flies × 200 lives × three runs: the world, the coin order and odorEnv) and the card block. It prints no row.
+- `tools/flyDayStage3Agg.mjs`: the one reader.
+- `tools/ship/flyDay.mjs --stage 3`: the card's two days on the page.
+
+**Where the code's words differ from 10.2's** (said before the runs):
+- 10.2 says the walk uses only adds, multiplies and square roots. The code also divides: the heading is the step over its length.
+  - Division is correctly rounded, as the others are, so node and the browser still make the same ticks.
+  - C1 tests exactly that.
+- "Within the odour radius" is taken as distance² ≤ radius², so the edge counts.
+- When the fly is within one step of a flower's centre, its last step snaps to the centre. So a landing fly is exactly at the centre.
+- Fed, the fly stays at the centre for the landing tick and the 50 ticks after it, and walks on the next tick. Punished or turned away, it walks on the next tick.
+- In the coin order, two visits in a row can be at the same flower.
+  - Then the fly is still inside the radius when it sets off, and it smells on the very next tick.
+  - This only sets the time, and no row reads the coin order's time.
+- RECOV with b off is set exactly as `flyMushroomRecover.recoveryOff` sets it. The gate checks this weight for weight.
+
+**What I saw before the registered runs.** All of it was on try-out days (630000001 + 7919 k), never on a registered life.
+- **The scratch check** (not committed), on 3 try-out lives × 50 flies:
+  - the coin order equals odorEnv bit for bit (150 of 150);
+  - the world's days took 5310 to 8137 ticks (median 6318).
+- **The card's try-out** (day 630000001, RECOV-9): 30 visits in 6166 ticks. The page equals node on every field, the return and the ticks.
+- **Two days of RECOV-9 in the world, seen in the pictures.** I played them to check the layout.
+  - Day 630000001, stopped at tick 2600: the fly was at visit 15, and its last decision was to turn away (drive −5.932).
+  - Day 630007920, whole: before the swap it landed on 0 of 8 good visits and 2 of 7 bad ones; after it, on 4 of 8 good and 1 of 7 bad.
+  - So on that one day, RECOV-9 did not prefer the good flower before the swap. In the coin order on the audit lives (10.1), RECOV's pooled rates in trials 6–15 were 0.822 on good trials and 0.124 on bad ones.
+  - It is one day of one draw, and it says little about a mean over 12 draws and 200 lives. It points against LEARN.
+  - The forecasts in 10.4 stand as committed (5e63b42b2). I computed no D on try-out lives.
+- **One sweep mutant ran registered days, unseen.**
+  - In the first full sweep, mutant 6 set the try-out seeds to the registered lives. Under it, the gate ran its try-out days on registered lives 0–19, and the runner's try-out on lives 0 and 1.
+  - They ran in memory and in a temporary file that the gate deleted. Nothing of them was printed or kept: the sweep prints only each mutant's first failing line, and for M6 that was the constants check.
+  - M6 now shifts the try-out seeds along their own sequence, and was re-run alone (below).
+- **What the gates print**, on try-out or scripted days: RECOV's b per draw (already in 10.1), the gaps between smells for a fly that never lands (176 to 185 ticks), and call and yield counts. None of these is a row.
+
+**The gates** (all green before the runs):
+- `tools/ship/flyDayForage-selfcheck.mjs`, the pure gate: 111 of 111. It checks:
+  - the constants against the text of 10.2 and 10.3;
+  - the circuit, teachers and hand rules against flyMushroom's and flyMushroomRecover's;
+  - the weights, decoded both ways;
+  - the flies: their classes, weights, `recoveryOff` and b;
+  - the coin order against odorEnv: 50 flies × 6 try-out lives, and `flyMushroom.auditScore`;
+  - the alternation and its shared draws;
+  - the walk's rules;
+  - the scores;
+  - the runner's try-out;
+  - the reader on scripted files: every verdict, each row's edge, and each prediction coming and not coming;
+  - the page's half in node, and the command on a scripted page;
+  - the html's text and the pictures.
+- `tools/flyDayForageSweep.mjs`: 107 of 107 mutants red.
+  - The full run (51 minutes) gave 106 red and 1 green.
+  - The green one, M60, stopped the reader's alternation check from looking at visits 1–11. The gate's only broken-alternation file broke at visit 11, and that is still caught at visit 12.
+  - I added one check, with breaks at visits 4 and 26, and changed no other. M60 re-run alone is red.
+  - M6 was replaced (above) and re-run alone: red.
+- `tools/ship/flyDayRun-selfcheck.mjs`, the page gate (on SwiftShader here): 26 of 26, run alone. Its new sections are:
+  - 1d: the command's stage-3 try-out day, equal to node's same day on every field;
+  - 2c: the forage act plays registered day 0 and is stopped early, so no return is made.
+- The older gates, re-run after the changes:
+  - stage 1's `flyDay-selfcheck`: 79 of 79, and its sweep 66 of 66 red;
+  - stage 2's `flyDayCompass-selfcheck`: 89 of 89; its sweep's 68 mutants all still apply, and the 7 of them on the two files I changed (`tools/ship/flyDay.mjs`, `fly-day.html`) are 7 of 7 red when re-run.
+  - Their bad-stage examples now use "9", since "3" is now a stage.
+
+**The runs, in order** (each committed unread, then read once):
+1. `node tools/flyDayForageRun.mjs --out brain/flyDay-stage3.key.json`
+2. `node tools/ship/flyDay.mjs --stage 3 --out brain/flyDay-stage3-card.swiftshader.json`
+3. `node tools/flyDayStage3Agg.mjs brain/flyDay-stage3.key.json brain/flyDay-stage3-card.swiftshader.json`
+
+### 10.8 Stage 3 read: the registered runs, read once with the reader committed before them
+
+**The runs:**
+- **Key path:** `brain/flyDay-stage3.key.json` (commit c8bc82ac0, sha256 2d384186e1632ce7…), 43 s on 4 workers.
+- **Card:** `brain/flyDay-stage3-card.swiftshader.json` (commit 2d86b07e6, sha256 bc8fa0a25260f252…), SwiftShader, 6 s. Only its shape was looked at before the read.
+- **Read once:** `node tools/flyDayStage3Agg.mjs brain/flyDay-stage3.key.json brain/flyDay-stage3-card.swiftshader.json`, the reader of 8c3b39e58.
+
+**VERDICT: SUPPORTED.** S1, LEARN, RELEARN and C1 all hold.
+
+| row | forecast | result | |
+|---|---|---|---|
+| S1 | 95% | HELD: the coin order equals odorEnv's life bit for bit on all 10,000 fly-days | came |
+| LEARN | 95% | HOLDS: RECOV's D in visits 6–15, in the world, 0.696 (bound 0.5); the coin order's 0.698 | came |
+| RELEARN | 85% | HOLDS: RECOV's D in visits 21–30, in the world, 0.309 (bound 0.25); the coin order's 0.340 | came |
+| C1 | 90% | HOLDS: both card days equal the key path bit for bit on every visit field and the return; their ticks are equal too | came |
+| SUPPORTED | 70% | yes | came |
+| UNDO | 90% | 0.309 − (−0.058) = 0.367 (predicted ≥ 0.2) | came |
+| P0 | 85% | PLASTIC 0.758 in visits 6–15 and −0.012 in 21–30 | came |
+| W | 80% | RECOV's mean return: world 0.3502, coin order 0.3814, a difference of −0.0312 (predicted ≥ −0.02) | **did not come** |
+| N | 55% | 10 of 12 draws | came |
+| F0 | 80% | FROZEN 0.009 and −0.012 | came |
+| H | 85% | HAND 0.965 and −0.165; HAND_B 0.423 in visits 21–30 | came |
+
+- **10 of 11 forecasts came. Brier score 0.0968** (computed by code from the table).
+
+**Reported** (the reader's lines): each arm's D in visits 1–5, 6–15, 16–20 and 21–30, then its mean return, as world / coin order.
+
+| arm | 1–5 | 6–15 | 16–20 | 21–30 | mean return |
+|---|---|---|---|---|---|
+| RECOV | 0.361 / 0.401 | 0.696 / 0.698 | −0.268 / −0.208 | 0.309 / 0.340 | 0.3502 / 0.3814 |
+| RECOV with b off | 0.371 / 0.406 | 0.790 / 0.782 | −0.448 / −0.429 | −0.058 / −0.071 | 0.2309 / 0.2373 |
+| PLASTIC | 0.341 / 0.389 | 0.758 / 0.755 | −0.350 / −0.336 | −0.012 / −0.016 | 0.2465 / 0.2594 |
+| FROZEN | 0.019 / 0.032 | 0.009 / 0.019 | −0.006 / −0.029 | −0.012 / −0.018 | 0.0005 / 0.0035 |
+| HAND | 0.499 / 0.522 | 0.965 / 0.933 | −0.739 / −0.685 | −0.165 / −0.190 | 0.2260 / 0.2247 |
+| HAND_B | 0.487 / 0.516 | 0.827 / 0.810 | −0.336 / −0.229 | 0.423 / 0.467 | 0.4410 / 0.4767 |
+
+- **RECOV's draws, D in visits 21–30 in the world:**
+  - Draws 1 and 6 (b 0): −0.003 and 0.007.
+  - The other ten: 0.301 to 0.462. Draw 7, with the largest b (0.108), has the largest D (0.462).
+- **The card days (RECOV-9):**
+  - Day 530000001: a return of −0.0667, landing on 5 of 30 visits.
+  - Day 530007920: a return of 0.3333, landing on 9 of 30.
+- **The world's days:** a median of 6368 ticks (63.7 s), from 5236 to 8211.
+
+**What this says (inferences, labelled):**
+- **The world.** In the world, the recovery round's fly learns the bad flower before the swap and relearns it after, much as in the abstract life.
+- **The relearning comes from the recovery.** With b off, D after the swap is −0.058, and the two draws with b 0 do not relearn.
+- **What alternation costs.** It cost the arms that recover the most return:
+  - RECOV −0.031 and HAND_B −0.036;
+  - against PLASTIC −0.013, RECOV with b off −0.006, FROZEN −0.003 and HAND +0.001.
+  - For RECOV the cost is after the swap: D in visits 16–20 is 0.060 lower in the world, and in 21–30 0.031 lower. Before the swap the two orders are within 0.002 in visits 6–15.
+- **One explanation, not tested:**
+  - In the alternating order the gap between two visits to the same flower is always 2. In the coin order it varies, with a mean of 2.
+  - A lesson that fades by (1 − b) a visit keeps (1 − b)^gap of itself. That is convex in the gap, so a varying gap keeps more on average (Jensen).
+  - I have not worked out which lessons that helps or hurts after the swap.
+- **The forecast that missed.** 10.4's inference ("a few hundredths at most") was right in size, but W's bound of 0.02 was tighter than a few hundredths.
+- **The try-out glimpse** (0 of 8 good visits before the swap, one day; 10.7) was not typical of the pooled rows. It is consistent with RECOV-9 landing rarely on some days: the first registered card day lands on 5 of 30 visits.
+
+**NOT CHECKED:**
+- Why the alternating order costs the recovering flies. The Jensen idea above is untested.
+- RECOV's per-draw D before the swap. The reader reports each draw's D after it only.
+- The card on a hardware adapter. C1 does not depend on the adapter, so no rig run is owed for stage 3.
+- Everything in 10.6:
+  - odour plumes;
+  - the one-draw decision;
+  - the arbiter's rules;
+  - other orders and day lengths;
+  - flies trained in the world;
+  - how the animal undoes a lesson;
+  - the dopamine neurons as models;
+  - the forage's 3D view (stage 4).
+
+## 11. STAGE 4a REGISTRATION: the chase (2026-12-22, written before any stage-4a code exists; Keith: "We can also do stage 3 and 4 after stage 2 is completed")
+
+**Stage 4 is split in two.** Section 5's stage 4 is "chase and portrait, then the full day, the lesion switches and the honesty strip". The portrait paints the day's activity, so it belongs with the full day.
+- **4a (this section):** the chase act alone.
+- **4b (section 12, registered after 4a's read):** the full day in one world and one clock, the portrait, the lesion switches and the honesty strip.
+
+**The question (section 3's act 4): a second fly crosses. Does the tracking circuit, wired as the fly wires it, turn the fly after it and keep it in front?**
+- **The circuit** is brain/flyTracking.mjs's:
+  - the 275 LC10a cells of the two eyes, onto AOTU019 and AOTU025, onto the steering neurons DNa02 (281 neurons, 6589 edges), with the connectome's signed weights;
+  - a target's bearing drives the cells at its place on the dendritic sheet;
+  - the read-out S(e) is DNa02 right less left, odd in the bearing, over its own peak.
+- **In the ships' gunnery study** (tools/ship/takeFlyWiredGunner.mjs, as flyTracking.mjs's header reads it):
+  - the fly-wired gunner led the hand gunner either way round, and could not be told from the sine;
+  - the cells' places were worth +0.101 (z 2.7) over the same circuit with none (flat).
+- **Stage 4a puts the circuit, unchanged, on the walking fly:** its command turns the fly, and a plain rule walks it.
+- **It asks:**
+  - does the fly on the fly's wiring keep the passer in front (CHASE), while a fly with no command does not (NULL)?
+  - does the page replay the key path exactly (C1)?
+- **It also reports, against registered predictions:** the switch (flat), the sine, the places scrambled, the orientation, the shuffled targets, the delay, and the time to acquire.
+
+### 11.1 What was computed before this registration (said first)
+- **Where:** scratch scripts, not committed, on throwaway lives 700000001 + 7919 k (k 0..199), never to be registered. Nothing of the stage-4a world exists.
+- **The score:** IN FRONT, as 11.3 defines it, over ticks 200–799. "Other world" below is the passer at 0.01 cm a tick with no stop rule.
+
+| world tried | fly:medial | fly:lateral | flat | sine | scrambled | shuffled with IN FRONT ≥ 0.5 | none |
+|---|---|---|---|---|---|---|---|
+| a straight passer, both flies 0.01 cm a tick, no delay, no stop rule | 0.998 | 0.997 | 0.998 | 0.997 | 0.998 (each of 12) | 5 of 12 | 0.000 |
+| the other world: meander 0.2, no delay | 0.954 | 0.953 | 0.972 | 0.925 | 0.966 to 0.969 | 5 of 12 | 0.007 |
+| the other world, 30 ms | 0.920 | 0.920 | 0.878 | 0.899 | 0.912 to 0.920 | 5 of 12 | 0.007 |
+| the other world, 50 ms | 0.848 | 0.846 | 0.627 | 0.853 | 0.702 to 0.768 | 5 of 12 | 0.007 |
+| both flies 0.02 cm a tick, meander 0.2, 30 ms, no stop rule | 0.888 | – | 0.828 | 0.863 | 0.884 (seed 1) | – | 0.000 |
+| **the registered world: as above with the stop rule at 0.3 cm** | **0.975** | – | **0.918** | **0.927** | **0.994 (seed 1)** | – | **0.001** |
+| the same with meander 0.1 | 1.000 | – | 0.986 | 1.000 | 1.000 (seed 1) | – | 0.000 |
+| both flies 0.01 cm a tick, meander 0.2, 30 ms, stop rule 0.3 | 0.994 | – | 0.990 | 0.992 | 0.995 (seed 1) | – | 0.008 |
+
+- **The other world's delays, 0 / 10 / 20 / 30 / 40 / 50 ms:**
+  - fly:medial 0.954 0.948 0.937 0.920 0.893 0.848;
+  - flat 0.972 0.966 0.941 0.878 0.760 0.627;
+  - sine 0.925 0.919 0.911 0.899 0.881 0.853;
+  - scrambled:1 0.966 0.961 0.949 0.920 0.865 0.765.
+- **Shuffled, in the other world:** seeds 3, 4, 5, 9 and 11 chase (about 0.95); seeds 10 and 12 reach 0.29; the other five 0.000.
+- **The registered world on the throwaway lives:**
+  - per-life spread of IN FRONT (sd over the 200 lives): fly:medial 0.028, flat 0.032, sine 0.053, scrambled:1 0.014, none 0.005. The standard error of a 200-life mean is about 0.002.
+  - paired differences: fly:medial − flat +0.057 (se 0.002); − sine +0.048 (se 0.002); − scrambled:1 −0.019 (se 0.002).
+  - the median first in-front tick is 26 for fly:medial, flat, sine and scrambled:1; the median ticks standing are 23, 24, 18 and 29; the median least distance is 0.30 cm.
+- **Other variants tried, the fly at 0.01 cm a tick and no delay** (seven arms each: the four wirings, scrambled:1 and 2, shuffled:3):
+  - a straight passer at twice the fly's speed: every wiring 1.000, none 0.015;
+  - the same with the turn cap at 90°/s: 0.870 to 0.888;
+  - meander 0.3 with the passer at 1.5 times the fly's speed: 0.946 to 0.972 at a cap of 360°/s, 0.813 to 0.881 at 180°/s.
+- **What these fixed:**
+  - **The meander.** With a straight passer, every wiring but none and some shuffled seeds tracks at 0.998, so nothing would be told apart.
+  - **The stop rule.** Without it, at the day's speed, the chaser closes to a median least distance of 0.18 cm, less than a body.
+  - **The delay was chosen after seeing that it turns the order of flat and the fly's wiring.**
+    - Without a delay, the switch tracks best: flat's slope near straight ahead is 4.9 per radian.
+    - At 30 ms and more, the switch overshoots.
+    - So the whole grid of delays is reported beside the card's one delay. 11.2 says where the 30 ms comes from.
+  - **Not seen in the registered world:** fly:lateral; scrambled seeds 2–12; the shuffled seeds; any delay but 30 ms; the mean first in-front ticks.
+- **Read from the code** (pure calls, no life). Each wiring's slope of S near straight ahead (S(0.25°) over 0.25°, per radian), and the turning it gives at the turn cap Ω = 2π rad/s with |g| = 3 (2π × 3 × slope, in °/s per degree):
+
+| wiring | slope per radian | turning (°/s per degree) |
+|---|---|---|
+| fly:medial | 0.883 | 16.6 |
+| fly:lateral | 0.941 | 17.7 |
+| flat | 4.865 | 91.7 |
+| sine | 1.000 | 18.8 |
+| scrambled:1 | 1.651 | 31.1 |
+| shuffled:3 | 0.752 | 14.2 |
+
+  - fly:medial's S at 175° is 0.293, so a passer straight behind gets tanh(3 × 0.293) = 0.706 of the cap.
+- **Seeds:** an exact whole-word search finds no committed file holding 540000001 + 7919 k for k 0..199, nor 640000001 + 7919 k for k 0..19.
+- **Read in the literature for the delay and the gain:**
+  - **Varennes, Krapp and Viollet 2020** ("Two pursuit strategies for a single sensorimotor control task in blowfly", Scientific Reports; read on PMC, PMC7695743, through a fetching agent: about 40% of the page verbatim). Male blowflies pursue a dummy.
+    - Horizontally: "The maximum correlation (R = 0.75) is for ΩP=kp·θE(t-Δt) with kp = 17.4 s-1 and Δt = 10 ms". Vertically: kp 15.6 s⁻¹ and Δt 21 ms.
+    - "The fastest trajectory adjustments in the range of 20 ms observed so far were reported for male dipteran flies when pursuing a female conspecific on the wing" (their reference 5).
+    - They describe Land and Collett's 1974 housefly model as a proportional-derivative controller with a time delay.
+  - **Land and Collett 1974** (J. Comp. Physiol. 89, 331–357). Its page could not be fetched from here. A web search's summary of its abstract gives about 20°/s of turning per degree of error, best correlated at a lag of about 30 ms. **Not read, and not relied on.**
+  - **Hindmarsh Sten et al. 2021** (Nature; PMC8973426), the LC10a courtship paper: no lag or gain between the female's angle and the male's turning in the part read.
+
+### 11.2 Fixed choices
+
+**The world.** Lengths are in cm and a tick is 10 ms, in the life's frame (x, y), with θ counterclockwise from above, as in stages 2 and 3.
+- **The chaser** (the day's fly) starts at the door (0, 0) facing θ = π/2.
+- **The passer** (a second fly) is a path. It does not react to the chaser.
+  - From the life's stream it draws a = 2π r, then d = (2 r − 1) π/4. Each r is one draw of odorEnv's `stream(seed)`.
+  - It starts at (3 cos a, 3 sin a), heading φ = a + π + d: toward the door, give or take 45°.
+- **Each tick t = 0..799, in this order:**
+  1. **The bearing** e_t = wrap(atan2(py − y, px − x) − θ), with wrap(α) = atan2(sin α, cos α); positive is to the left. The distance r_t = √(dx² + dy²).
+  2. **The circuit sees the bearing of 3 ticks before** (the delay, 30 ms): e_{t−3}. Before tick 3 it sees nothing and the command is 0.
+  3. **The turn:** θ ← θ + (2π/100) tanh(g S(e_{t−3})), with g = −3. The cap is Ω = 2π rad/s, a full turn a second.
+  4. **The walk:** if r_t > 0.3, the chaser steps 0.02 cm along its new heading; otherwise it stands.
+  5. **The passer:** φ ← φ + 0.2 (2 r − 1), one draw; then it steps 0.02 cm along φ.
+- **The chase lasts 800 ticks (8 s).** The score counts ticks 200–799.
+- **The draws:** a, d, then one a tick. The passer's path is the life's alone, so it is the same for every fly.
+- **Where the numbers come from:**
+  - **30 ms: chosen.** It is longer than the fastest flying pursuits read (10 ms and about 20 ms, 11.1), because this fly walks. A walking fly's own delay is not known here. The grid of 0 to 50 ms is reported.
+  - **Ω: chosen** (a full turn a second) before the literature was read. With |g| = 3, fly:medial turns at 16.6°/s per degree near straight ahead, near the blowfly's kp of 17.4 s⁻¹. That is a comparison, not a fit.
+  - **g = −3:** the shipped gunner's gain (flyTracking's SHIPPED9). As there, tanh(g S) is the share of the full rate.
+  - **0.02 cm a tick:** the day's walking speed (stage 2's), for both flies.
+  - **0.3 cm (about a body), the meander of 0.2 rad, the 3 cm start, the ±45°, and the 800 and 200 ticks: chosen.**
+- **The walk-or-stand rule and the passer's path are plain rules**, a stand-in, not a fly circuit (section 4).
+
+**The flies (the arms).** Every one is a wiring of flyTracking.wiringOf, unchanged:
+- **fly:medial:** the lead; the shipped gunner's wiring.
+- **fly:lateral.**
+- **flat:** no places, so the command is a switch.
+- **sine:** no circuit; S = −sin e to a quarter turn, held beyond it.
+- **scrambled:1..12:** each eye's cells trade places. This is the control for the places.
+- **shuffled:1..12:** each pathway's targets shuffled within their type.
+- **none:** no command, so the fly walks straight.
+
+**The circuit on the page.**
+- The page cannot cheaply import flyTracking.mjs: its gunner's imports pull in the ships' and the race's modules.
+- So `brain/flyDayChase.mjs` carries a pure reader of the same circuit, from lc10Topology, lc10Synapses and lc10Places.
+- The gate checks the reader against flyTracking.wiringOf for every arm, at the 721 grid bearings and between them, bit for bit.
+- The key path uses flyTracking.wiringOf itself.
+
+**The delays.** The registered rows use 3 ticks. The grid runs every arm at 0, 1, 2, 3, 4 and 5 ticks (0–50 ms) on the same lives.
+
+**The lives.**
+- 200 fresh lives: seeds 540000001 + 7919 k for k 0..199, the same for every arm and delay.
+- Try-outs use 640000001 + 7919 k for k 0..19, never the registered lives.
+
+**The card.**
+- The page's chase act runs lives k 0 and 1 with fly:medial at 30 ms.
+- **Nothing is rendered.** It draws on 2D canvases:
+  - the top view: both flies, their trails, and the chaser's ±15° overlap;
+  - the circuit: the 275 LC10a cells of each eye by place, then AOTU019, AOTU025 and DNa02;
+  - the bearing trace, with the ±15° band.
+- The chase's 3D view in the engine scene belongs to 4b.
+
+### 11.3 Rows
+
+**The score.**
+- **IN FRONT:** the share of the scored ticks with |e_t| ≤ 15° (flyTracking's OVERLAP: where the bearing drives both eyes).
+- It is pooled over the 200 lives. Every life has 600 scored ticks, so it equals the mean of the lives' shares.
+- An arm of 12 seeds scores the mean over its seeds.
+- **The first in-front tick** of a life is the first t with |e_t| ≤ 15°, or 800 if there is none.
+
+| row | what | rule |
+|---|---|---|
+| **S1** (integrity) | For every arm, every delay and every tick of every life, the page's circuit reader against flyTracking.wiringOf at the bearing the circuit sees | Bit-equal, or nothing is weighed |
+| **CHASE** | fly:medial's IN FRONT at 30 ms | HOLDS if ≥ 0.85 |
+| **NULL** | none's IN FRONT at 30 ms | HOLDS if ≤ 0.05 |
+| **C1** | The page, on any adapter, on the card's two lives | HOLDS if each of the following equals the key path's bit for bit: every tick's bearing, seen bearing, command, heading, walk or stand, and both flies' positions; and each life's scores |
+| FLAT | fly:medial − flat, 30 ms | Predicted ≥ +0.03 |
+| SINE | fly:medial − sine, 30 ms | Predicted ≥ +0.02 |
+| SCR | scrambled (the mean of 12) − fly:medial, 30 ms | Predicted ≥ 0: the fly's arrangement of places buys nothing over a scramble of it |
+| ORI | fly:medial − fly:lateral, 30 ms | Predicted within ±0.01 |
+| SHUF | How many shuffled seeds have IN FRONT ≥ 0.5, 30 ms | Predicted 5 of 12 |
+| DELAY | The grid | Predicted: flat ≥ fly:medial at 0 ms, and fly:medial − flat ≥ 0.1 at 50 ms |
+| ACQ | The mean first in-front tick, fly:medial − flat, 30 ms | Predicted ≥ +1 tick: flat acquires a passer behind sooner |
+| reported | Every arm at every delay: IN FRONT, mean \|e\|, mean first in-front tick, lives never in front, mean ticks standing, median least distance. Each scrambled and shuffled seed at 30 ms. The card lives' traces and scores | - |
+
+**The verdict:**
+- **SUPPORTED:** S1, CHASE, NULL and C1 hold.
+- **NOT SUPPORTED:** S1 holds, and CHASE, NULL or C1 misses.
+- There is no rig row: nothing in this act depends on the adapter.
+
+### 11.4 Forecasts (written now, before any stage-4a code)
+
+| row | forecast |
+|---|---|
+| S1 | 97% |
+| CHASE | 95% |
+| NULL | 97% |
+| C1 | 90% |
+| SUPPORTED | 80% |
+| FLAT | 85% |
+| SINE | 80% |
+| SCR | 75% |
+| ORI | 90% |
+| SHUF | 75% |
+| DELAY | 60% |
+| ACQ | 60% |
+
+**Why these numbers (inferences).**
+- **CHASE, NULL, FLAT and SINE** were seen in this world on the throwaway lives: 0.975, 0.001, +0.057 and +0.048. Fresh lives should move each by about ±0.006 (three standard errors), and the bounds sit well inside that.
+- **SCR:**
+  - in this world only scrambled:1 was seen, +0.019 over the fly's;
+  - in the other world at 30 ms, the 12 seeds sat between 0.912 and 0.920, against the fly's 0.920.
+  - The scrambles' steeper slopes (1.7 per radian for seed 1) suit a 30 ms delay at least as well.
+- **ORI:** the orientations' slopes differ by 7%. In the other world they were within 0.002 at every delay.
+- **SHUF:** which shuffled seeds chase depends on the sign of the wiring's command at large bearings. So the same five should chase, though the two that reached 0.29 could cross 0.5 here.
+- **DELAY:** the order flipped between 20 and 30 ms in the other world. The stop rule changes the close range, so 0 ms is the less certain half.
+- **ACQ:** a passer straight behind gets 0.706 of the cap from fly:medial and 0.995 from flat. Over the lives that should average about a tick or two, but the medians were equal.
+
+### 11.5 The build (after this commit), the runs, the cost
+
+**Files to build:**
+- `brain/flyDayChase.mjs` (pure, no node import): the constants, the circuit reader, the world, the life, the scores.
+- `tools/flyDayChaseRun.mjs`: the key path in node, on flyTracking.wiringOf. It writes raw JSON, with S1's count of mismatches, and prints no row.
+- `tools/flyDayStage4aAgg.mjs`: the one reader.
+- The card: a chase act in fly-day.html (`brain/flyDayChasePage.mjs`, `brain/flyDayChaseShow.mjs`). `tools/ship/flyDay.mjs --stage 4a` runs C1.
+- A pure gate and its mutation sweep, and the page gate extended.
+
+**Cost:**
+- 29 arms × 6 delays × 200 lives × 800 ticks is about 28 million ticks: a minute or less in node.
+- The card's two lives take seconds.
+
+Each run is committed unread, then read once with the reader committed before it.
+
+### 11.6 NOT CHECKED (planned)
+- **The passer is a path, not a fly.** It does not react, flee or court. Its meander is chosen, not measured.
+- **The circuit sees one bearing only:** no size, no distance, no motion. flyTracking's header says so: "A real LC10a cell answers a small MOVING object; nothing here moves".
+- **The delay** is chosen from flying flies' pursuits and put on a walking Drosophila.
+- **Other turn caps, gains and stop distances.** Only the delay is varied.
+- **Forward speed.** DNa02 is a steering neuron. The walk is the arbiter's rule, and so is the instant turn.
+- **The state that gates the pathway.** Hindmarsh Sten et al. 2021's title is "Sexual arousal gates visual processing during Drosophila courtship". Here nothing gates the pathway, and the gain is fixed.
+- **Other cells:** other LC10 subtypes, LC9, and the LC11 pathway.
+- **The 3D view in the engine scene, and the passer in the eye view** (4b).
+
+### 11.7 Before any registered run is read: two things to say, and an amendment to C1 (2026-12-22)
+
+**1. The registered run was started once by mistake.**
+- **What happened.** I meant to run a try-out. The command `node tools/flyDayChaseRun.mjs --out <scratch file>` lacked `--tryout`, so it ran the registered lives: 174 arm-delays × 200 lives, 18.7 s, a file of 3,631,677 bytes.
+- **What was printed and seen:**
+  - the file's top-level keys and its byte size;
+  - 174 arm-delay entries;
+  - S1's counts: **27,753,000 bearings compared, 0 mismatches**;
+  - the card block's shape: 2 lives, the fields e, seen, c, th, walk, x, y, px and py, 800 ticks each.
+- **What was not seen:** any arm's scores, and any value of the card block. The file was deleted at once, unread beyond that.
+- **So S1 is not blind.** Its forecast stands as written (97%) and is scored as it comes.
+- **The fix.** The runner now needs `--registered` or `--tryout` to start.
+
+**2. What the try-outs showed** (lives 640000001 and 640007920, never registered):
+- **On the key path:** fly:medial on 640000001 had the passer in front on all 600 scored ticks, first in front at tick 48, 2 ticks standing, least distance 0.299 cm. The try-out file's other values were not printed.
+- **The page against node on 640000001:** 2,741 of the 7,200 continuous values differ (e, seen, c, th, x, y; the walk and the passer's positions never do), first in the command at tick 7.
+  - The largest difference: 2.0e-14 (the command), 5.8e-15 (the bearing), 5.3e-15 (the heading), 1.8e-15 (a position).
+  - The in-front ticks, scored ticks, first in-front tick, never and ticks standing are equal. The sum of |e| differs by 5.0e-14; the least distance is equal.
+- **Why (a probe, no life involved).** The harness's Chromium (159.0.8154.112) and node (v22.24.0) give different last bits for some arguments of Math.atan2, sin, cos, tanh and exp. Over 20,000 random arguments the counts that differ are 3,545, 665, 576, 1,421 and 1,866. Math.sqrt and Math.hypot never differ.
+  - Stage 3's world used only adds, multiplies, divides and square roots for exactly this reason (10.2).
+  - **11.3's C1 assumed the two engines' maths agree bit for bit, and they do not.** I took stage 2's C1 holding as proof of that, but stage 2's C1 has a tolerance (9.3).
+  - The chase's world cannot avoid angles, and flyTracking's read-out uses Math.exp and Math.atan2 itself. So no page on this harness can replay the key path bit for bit.
+
+**3. The amendment** (written now, before any registered run is read; the key path and S1 are unchanged).
+- **C1 as first registered** (every tick's fields and every score bit for bit) **stays as a reported row.** Its forecast of 90% is scored as written: it will almost surely miss.
+- **C1′** carries the verdict in its place. On each card life, it HOLDS if:
+  - **exactly equal:** every tick's walk or stand and in-front call (|e| ≤ 15°), and each life's in-front ticks, scored ticks, first in-front tick, never and ticks standing;
+  - **within 1e-9:** every tick's bearing, seen bearing, command, heading and both positions, and each life's sum of |e| and least distance. (1e-9 cm or rad. The try-out's largest difference was 2.0e-14.)
+- **The verdict:** SUPPORTED if S1, CHASE, NULL and C1′ hold. The reader also prints the verdict under the rule first registered, with C1 bit for bit.
+- **Forecast for C1′: 93%**, written after the try-out. The risk is a call that flips when a bearing or a distance falls within about 1e-14 of 15° or 0.3 cm on one of the 1,600 card ticks.
+
+### 11.8 Stage 4a built (2026-12-22): what exists, and what I saw before the registered runs (said first)
+
+**What exists.**
+
+| part | file | what it does |
+|---|---|---|
+| the world, the circuit reader, the life, the scores | `brain/flyDayChase.mjs` | 11.2's world and life (`ChaseLife`, `runChase`); `wiringOf`, a pure reader of `brain/flyTracking.mjs`'s circuit (the page cannot import flyTracking: its gunner pulls in the ships' modules); `scoresOf` |
+| the key path | `tools/flyDayChaseRun.mjs --registered \| --tryout` | every arm, delay and registered life on flyTracking's own read-out, the page's reader asked on every seen bearing (S1's counts); the card block; prints no row |
+| the reader | `tools/flyDayStage4aAgg.mjs <key> [<card>]` | the integrity checks, S1, CHASE, NULL, C1′ and C1 (11.7), the predictions, the reported table, the verdict under 11.7's rule and under the rule first registered |
+| the page's half | `brain/flyDayChasePage.mjs`, `brain/flyDayChaseShow.mjs` | the chase act, one tick at a time on the page's reader, with three pictures: from above, the circuit, the bearing |
+| the card command | `tools/ship/flyDay.mjs --stage 4a [--tryout]` | the two card lives on the page; every tick for C1′ |
+| the page | `fly-day.html`, act "the chase (stage 4a)" | seven wirings, the six delays, a registered life 0 to 199; Play, Stop, Measure |
+| the pure gate | `tools/ship/flyDayChase-selfcheck.mjs` | **89/89.** Only try-out lives (640000001 + 7919 k) are run. It covers the constants against 11.2's text, the reader against flyTracking for every wired arm, the life against 11.2's words written again, the runner, the reader on scripted files, the page's half in node, the command on a scripted page, the page's text and the pictures |
+| the page gate | `tools/ship/flyDayRun-selfcheck.mjs` (sections 1e and 2d added) | **33/33.** 1e: the command's try-out against node by C1′. 2d: the chase act played on a registered life and stopped early (no score is made) |
+| the sweep | `tools/flyDayChaseSweep.mjs` | **175 mutants, all red.** The first full run gave 174 red and 1 green, M73 (`never: life.first < 0` → `<= 0`). It differs only for a life in front at tick 0, and no gate life was. A new check on try-out 18, which is in front at tick 0, closed it: the gate is 89/89, and M73 re-run alone is red |
+
+The older gates, re-run after `tools/ship/flyDay.mjs` changed: flyDay-selfcheck 79/79, flyDayCompass-selfcheck 89/89, flyDayForage-selfcheck 111/111.
+
+**Where the code says more than 11.2 and 11.3 did** (fixed now, before any registered run is read):
+- **S1** compares every bearing the circuit sees, so it starts at the delay: 200 × (800 − delay) bearings an arm. Before the delay the circuit sees nothing and the command is 0.
+- **In the reported table:**
+  - "mean |e|" is the pooled sum of |e| over the scored ticks, in degrees;
+  - "mean ticks standing" counts all 800 ticks;
+  - "median least distance" is each life's least distance over the scored ticks (200–799), and the median over lives.
+- **The trace:**
+  - `walk` is true or false;
+  - the seen bearing is null before the delay;
+  - the heading and both positions are those after the tick's moves;
+  - the bearing and the distance are from before them.
+- **The turn per tick** is written `2 * Math.PI / 100`.
+- **The gain** is flyTracking's SHIPPED9 gain, −3. The gate checks it against flyTracking's export.
+- **The runner refuses to start** unless exactly one of `--registered` and `--tryout` is named (11.7). The refusal is a pure function, `argsOf`, which the gate checks without starting anything. The one command the gate spawns names both flags: a broken refusal there would run the try-out, never the registered lives.
+
+**What I saw before the registered runs** (all on try-out lives, 640000001 + 7919 k, never registered), beyond 11.7's list:
+- **fly:medial at 30 ms, ticks standing per try-out life.** I looked these up to choose a gate life that stands:
+
+  | k | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | ticks standing | 2 | 11 | 35 | 11 | 46 | 0 | 23 | 32 | 35 | 5 | 15 | 36 | 0 | 19 | 32 | 26 | 10 | 22 | 32 | 23 |
+
+- **Life 640007920 (k = 1):** fly:medial at 30 ms had 581 of 600 scored ticks in front.
+- **Try-out 18 (fly:medial, 30 ms)** is in front at tick 0, so its first in-front tick is 0. I looked for such a life to close M73.
+- **No command at all** (S = 0, the same as the arm "none"): 19 of the 20 try-out lives were never in front; the one that was in front at some tick is k = 18. This bears on NULL; its forecast stays as written (97%).
+- **The page gate's try-out on Chromium:** the largest page-node difference was 5.0e-14 (the sum of |e|), and 2,741 values were not bit-equal, as 11.7 said.
+- **No registered life's score has been seen**, apart from what 11.7 said of the early start: its file's shape and S1's counts.
+
+**The runs, next, each committed unread and read once with `node tools/flyDayStage4aAgg.mjs brain/flyDay-stage4a.key.json brain/flyDay-stage4a-card.swiftshader.json`:**
+
+```
+node tools/flyDayChaseRun.mjs --registered --out brain/flyDay-stage4a.key.json
+node tools/ship/flyDay.mjs --stage 4a --out brain/flyDay-stage4a-card.swiftshader.json
+```
+
+### 11.9 Stage 4a read (2026-12-22): the registered runs, read once with the reader committed before them
+
+**The files:**
+- **The key path:** `brain/flyDay-stage4a.key.json`, committed unread at f3c9f6ef0.
+- **The card:** `brain/flyDay-stage4a-card.swiftshader.json`, committed unread at a8ef4846c.
+- Both were read once with `node tools/flyDayStage4aAgg.mjs brain/flyDay-stage4a.key.json brain/flyDay-stage4a-card.swiftshader.json`, committed at 00a631474.
+
+**The verdict:**
+- **SUPPORTED, by 11.7's rule** (S1, CHASE, NULL and C1′).
+- **NOT SUPPORTED, by the rule first registered in 11.3** (C1 bit for bit). The page's last bits differ from node's, as 11.7 found on the try-out before any registered run was read.
+
+| row | forecast | result |
+|---|---|---|
+| S1 | 97% | **HELD.** 27,753,000 seen bearings compared, 0 mismatches. (Not blind: 11.7, item 1) |
+| CHASE | 95% | **HOLDS.** fly:medial at 30 ms: 0.980 (bound 0.85) |
+| NULL | 97% | **HOLDS.** none at 30 ms: 0.000 (bound 0.05) |
+| C1 (as first registered, bit for bit) | 90% | **MISSED.** 5,281 values differ across the two card lives (e, seen, c, th, x, y); the largest difference is 4.3e-14 |
+| C1′ (11.7, the verdict's) | 93% | **HOLDS.** Every walk or stand, every in-front call and every integer score is equal; every continuous value is within 1e-9 (largest 4.3e-14) |
+| SUPPORTED (as first registered) | 80% | **DID NOT COME** (C1) |
+| FLAT | 85% | **CAME.** fly:medial − flat: 0.980 − 0.923 = +0.057 |
+| SINE | 80% | **CAME.** 0.980 − 0.938 = +0.042 |
+| SCR | 75% | **CAME.** The scrambles' mean − fly:medial: 0.995 − 0.980 = +0.015 |
+| ORI | 90% | **CAME.** fly:medial − fly:lateral: 0.980 − 0.980 = −0.000 |
+| SHUF | 75% | **CAME.** Exactly 5 of 12 shuffled seeds reach 0.5: seeds 3, 4, 5, 9 and 11 |
+| DELAY | 60% | **CAME.** At 0 ms, flat − fly:medial = +0.005. At 50 ms, fly:medial − flat = +0.249 |
+| ACQ | 60% | **DID NOT COME.** Mean first in-front tick, fly:medial − flat: 27.5 − 26.9 = +0.57 ticks (predicted ≥ +1) |
+
+**The forecasts' score (Brier, by code from the reader's lines and 11.4's table):**
+- 0.1810 over 11.4's 12 rows, of which 9 came.
+- 0.1674 with C1′ added (13 rows, 10 came).
+- Stage 3's was 0.0968. Most of the cost here is C1 and the verdict that rested on it: two confident forecasts that came to nothing over the engines' last bits.
+
+**Reported (from the reader's table; IN FRONT at each delay, 0 to 50 ms):**
+
+| arm | 0 ms | 10 ms | 20 ms | 30 ms | 40 ms | 50 ms |
+|---|---|---|---|---|---|---|
+| fly:medial | 0.995 | 0.993 | 0.990 | 0.980 | 0.943 | 0.830 |
+| fly:lateral | 0.994 | 0.993 | 0.990 | 0.980 | 0.942 | 0.827 |
+| flat | 1.000 | 1.000 | 1.000 | 0.923 | 0.724 | 0.581 |
+| sine | 0.970 | 0.964 | 0.954 | 0.938 | 0.903 | 0.835 |
+| scrambled (12) | 0.999 | 0.999 | 0.999 | 0.995 | 0.874 | 0.667 |
+| shuffled (12) | 0.479 | 0.478 | 0.478 | 0.473 | 0.454 | 0.398 |
+| none | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+
+More from the same table:
+- **The shuffled seeds at 30 ms:**
+  - five chase (0.970 to 0.983);
+  - seeds 10 and 12 reach 0.39;
+  - the other five reach 0.000 to 0.001.
+- **Lives never in front:** none 170 of 200; shuffled 92.9 of 200 on average; 0 for every other arm.
+- **Median least distance:** about 0.297 cm for the chasing arms, so they close to the 0.3 cm stop and stand. Shuffled 2.39 cm; none 4.37 cm.
+- **The card lives:**
+  - 540000001: in front on 0.993 of its scored ticks, first in front at tick 35;
+  - 540007920: 1.000, first in front at tick 63.
+
+**Inferences (not rows; for the next round to test, if anyone wants to):**
+- **The fly's graded read-out trades a little at short delays for a lot at long ones.**
+  - The switch (flat) is perfect to 20 ms, then falls to 0.58 at 50 ms. The fly's read-out falls only to 0.83.
+  - The scrambles, whose read-outs are steeper (scrambled:1 turns 31 degrees a second per degree against the fly's 16.6), beat the fly at 30 ms. They lose to it at 40 and 50 ms (0.874 and 0.667 against 0.943 and 0.830).
+  - So "the fly's arrangement of places buys nothing over a scramble" (SCR) is true at 30 ms only. Across the grid it reads as a gentler gain that tolerates delay.
+  - The same pattern appears in any proportional controller with a lag, where a higher gain leaves less phase margin. It is **not** evidence that the fly's LC10a places were arranged for this.
+- **ACQ.** The switch reaches a passer behind only about half a tick sooner on average. A passer starts 3 cm out, and the first tens of ticks are spent turning at or near the cap in both arms (the fly's read-out gives 0.706 of the cap at 175 degrees), so the head start is small.
+- **NULL.** With no command, 30 of 200 lives are in front at some tick, for example at tick 0 when the passer starts ahead. None is in front in the scored window: the passer, aimed near the door, crosses and leaves.
+
+**NOT CHECKED:**
+- **The delay and the gain:**
+  - delays beyond 50 ms;
+  - any gain other than flyTracking's −3;
+  - a delay in the passer's path or the circuit's own time constants (the circuit is three steps of rate units).
+- **The passer and the fly:**
+  - a passer that reacts to the chaser;
+  - a second chaser;
+  - flight (both flies walk);
+  - courtship context (LC10a is the male's courtship-pursuit pathway; the passer here is a path, not a female fly).
+- **The engines:** whether other Chromium or node versions differ in more than the last bits. One version of each was probed.
+- **The rig:** nothing in this act depends on the adapter.
+
+Stage 4a is closed. Stage 4b (the full day, the portrait, the lesion switches and the honesty strip) is registered next, as section 12, before any of its code.
+
+## 12. STAGE 4b REGISTRATION: the day, the lesion switches, the portrait and the honesty strip (2026-12-22, written before any stage-4b code exists; Keith: "We can also do stage 3 and 4 after stage 2 is completed")
+
+Stage 4a (section 11) was the chase. Stage 4b is the rest of stage 4 in section 5:
+- **the day:** the acts in order on one clock;
+- **the lesion switches:** silencing a named class against matched random sets;
+- **the portrait:** the night, the day's record drawn by a rule;
+- **the honesty strip.**
+
+This section is committed before any of its code.
+
+### 12.1 What was computed before this registration (said first)
+
+The lesion questions below were tried on throwaway lives, 700000001 + 7919k (60 lives for the chase, 40 for forage). Those lives are not registered anywhere. The scratch code was a copy of flyDayChase's circuit with silenced cells, plus 12.2's teacher rule. It is not committed. **So the lesion rows' forecasts are informed by what follows; they are not blind.** The registered lives are new.
+
+**The chase.** fly:medial at 30 ms. The read-out here was the raw read-out over the intact peak, which is not 12.2's rule (12.2 also subtracts the intact fly's offset).
+
+| lesion | IN FRONT |
+|---|---|
+| none (stage 4a's fly; this read-out: 0.969) | 0.972 |
+| the left eye's LC10a | 0.071 |
+| the right eye's LC10a | 0.054 |
+| AOTU019 | 0.940 |
+| AOTU025 | 0.562 |
+| DNa02, left | 0.061 |
+| DNa02, right | 0.063 |
+| both AOTU types | 0.001 |
+| random 135 of the 275 LC10a (6 draws) | 0.750 to 0.798 |
+| the medial places (place > 0.7, 83 cells) | 0.558 |
+| random 83 (3 draws) | 0.873 to 0.897 |
+| the lateral places (< 0.3, 83 cells) | 0.969 |
+| the middle places (109 cells) | 0.930 |
+| random 109 | 0.823 to 0.848 |
+| one AOTU019 | 0.955 |
+| one AOTU025 | 0.618 and 0.716 |
+
+**Re-calibrating the read-out hides a lesion.** If the lesioned read-out is made odd again and divided by its own peak (stage 4a's read-out recomputed on the lesioned circuit), the one-eye lesions read 0.977 and 0.964. So 12.2 fixes the read-out stage at the intact fly's.
+
+**Forage.** RECOV draws 1 to 12, the alternating order, teachers silenced as 12.2 says:
+
+| lesion | D in PRE | D in POST |
+|---|---|---|
+| none | 0.679 | 0.307 |
+| PPL1 (16 cells) | 0.136 | 0.022 |
+| PAM (316 cells) | 0.486 | 0.183 |
+| random 16 of the 340 dopamine neurons (5 draws) | 0.667 to 0.678 | 0.302 to 0.306 |
+| random 316 (3 draws) | 0.018 to 0.116 | 0.009 to 0.033 |
+
+**Also computed.**
+- The chase circuit's cells: left eye 135, right eye 140, AOTU019 275 and 276, AOTU025 277 and 278, DNa02 280 (left) and 279 (right).
+- 92 LC10a have place ≥ 2/3 (45 left, 47 right), and 92 have place ≤ 1/3.
+- The mushroom body circuit's dopamine neurons: 16 PPL1, 316 PAM and 8 others. 52 output neurons are PPL1-taught, 36 PAM-taught and 3 neither.
+- Stage 1b's sky file holds the LOOM flights at seeds 11 to 20 on the card (57 LPLC2 units, 212 frames, 50 of them the lead-in).
+
+### 12.2 Fixed choices
+
+**The day (day k, k = 0..99; stage 2 has 100 lives).**
+1. **Morning.** Stage 2's orient life DAY_ORIENT.lives[k]: PLASTIC draw 1 with its committed weights, the FAR landmarks, ticks 0 to 999 (up to homeEnv's HOME_AT).
+2. **Forage.** Stage 3's day DAY_FORAGE.lives[k], with RECOV draw 9 in the alternating order, the whole day (30 visits).
+3. **Threat.** A LOOM at seed 11 + (k mod 10), with stage 1b's sky lead-in (arm S), on the page's card chain. **Node has no threat act** (no GPU). In node the day goes from forage straight to the chase, and the record says so.
+4. **Chase.** Stage 4a's life DAY_CHASE.lives[k], fly:medial at 30 ms.
+5. **Evening.** The orient life's ticks 1000 to 1499 (its homeward half). Then the night.
+
+How the day runs:
+- **The clock.** One counter of 10 ms ticks runs through the acts in order. Each act starts on the tick after the last one ended, and the record keeps each act's first and last tick.
+- **Nothing carries between acts except the clock and the record.** Each act is its own world with its own seed. The fly's place in one act is not its place in the next. The orient life is held at HOME_AT while the middle acts run, and resumes unchanged.
+- **The order is a script** (plain rules, a stand-in), not a fly circuit.
+- **On the page**, the morning, the threat and the evening run on the GPU card, as in stages 2 and 1b. Forage and the chase are the pure acts.
+
+**The chase lesions** (flyDayChase.CELLS, 281 cells).
+- **The classes:**
+  - the left eye's 135 LC10a, and the right eye's 140;
+  - FRONT, the 92 LC10a with place ≥ 2/3 (they answer targets near the front), and BACK, the 92 with place ≤ 1/3;
+  - AOTU019 (both cells) and AOTU025 (both cells);
+  - DNa02 left and DNa02 right.
+- **Silencing is exact.** The cell's activity is 0 at the input and after each of the three steps, before the next step reads it.
+- **The read-out stage is the intact fly's and is not recalibrated.**
+  - S_les(e) = (odd(e) + raw_les(e) − raw(e)) / A, where odd, raw and A are stage 4a's fly:medial (its odd table, its raw read-out and its peak).
+  - It is computed on the 1,441 bearings πk/720, k = −720..720, linear between them.
+  - With nothing silenced it is stage 4a's S bit for bit. The gate checks this on every grid bearing and between them.
+- **Matched random sets.**
+  - Each set has the same number of cells, of the same role. The left eye, the right eye, FRONT and BACK each draw from the 275 LC10a of both eyes.
+  - Each class gets 19 draws: Fisher–Yates shuffles of the pool in ascending order, by mulberry(seed), taking the first n. The seeds are 4100 + j (left eye), 4200 + j (right eye), 4300 + j (FRONT) and 4400 + j (BACK), j = 1..19.
+  - AOTU019, AOTU025 and the DNa02 have no matched set worth the name: their role holds 4 cells, or 2. They are compared with each other or with a bound.
+- **The cost** is IN FRONT intact minus IN FRONT lesioned: stage 4a's score, pooled over the lives, fly:medial at 30 ms.
+- **p** = (1 + draws costing at least as much as the class) / (1 + draws). With 19 draws the least p is 0.05.
+
+**The forage lesions.**
+- **The classes:** PPL1 (16 dopamine neurons) and PAM (316).
+- **Silencing a dopamine neuron** removes its synapses from the numerators of its output neurons' teacher shares. Each share's denominator stays the intact total of that output neuron's dopamine synapses: a silenced teacher teaches nothing, and the others teach as before. With nothing silenced it is teachOf bit for bit (the gate checks).
+- **Matched random sets:** the same number drawn from the 340 dopamine neurons (one role: all teach), 19 draws each, by mulberry(4500 + j) for PPL1 and (4600 + j) for PAM.
+- **The cost** is RECOV's D in PRE (LEARN's measure: the mean over the 12 draws of D pooled over the lives), intact minus lesioned. The same in POST is reported.
+
+**Lives and the threat switch.**
+- **The lesion rows' lives (new):** 550000001 + 7919k, k < 200, for the chase and forage both.
+- **Try-outs (the gates only):** 650000001 + 7919k, k < 20.
+- **The threat switch.** "The Giant Fiber's output cut" stops the takeoff. The Giant Fiber still spikes, but its spikes move nothing. There is no row: this is a switch on the page.
+
+**The portrait (the night).** The day's record drawn by a rule. flyPortrait's rule draws the 34-unit record of a 6-DOF duel. This rule is that one generalised, and flyPortrait itself is not used.
+- **Bands.** Five bands from the centre outward, one per act in the day's order. The radius runs from 0.08 to 0.46 of the canvas in five equal bands: the morning innermost, the evening outermost.
+- **Spokes.** In each band, the act's recorded cells are one spoke each, evenly spaced from −90 degrees:
+  - **morning and evening:** the 46 compass neurons' bump, B_k = exp(3(cos(angle_k − φ) − 1)), after each tick;
+  - **forage:** the 91 output neurons' responses at each visit's decision, 0 on other ticks;
+  - **threat:** the 57 LPLC2 units' 0/1 per frame, and the Giant Fiber (1 on a frame with a spike);
+  - **chase:** the 281 cells' activities at the seen bearing, 0 before the delay.
+- **Time** runs outward within the band, from the act's first tick to its last. A spoke has at most 120 points: one every m ticks, m = ceil(ticks / 120). A point carries the largest activity over its m ticks.
+- **Activity is the swing of the line's wave**, as in flyPortrait: up to 1.25 places either side of the spoke at the act's largest activity, as the square root of the share, one swing every 9 points. A cell that never fires is a straight spoke.
+- **Brushes**, with flyPortrait's BRUSH_OPTS: ribbon for the morning and evening, fur for forage, sketchy for the threat, shaded for the chase. Each act has its own colour.
+- **The hash** is FNV-1a over the segments' float32s (flyPortrait.hashFloats).
+- **Not the fly expressing itself:** this rule from activity to ink was chosen by a person.
+
+**The honesty strip** has one line per act, and lines for the arbiter, the day and the portrait. Each line says:
+- what drives it: a published model, connectome-wired, learned in our rounds, or a stand-in;
+- that act's registered verdict in this note, quoted. The gate holds each quote to this note's verdict line.
+
+### 12.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **DAY** (integrity, node) | Days k = 0..99. Each act is held against the committed key file of its stage, for the same life and fly: the orient life's six fields against stage 2's FAR record; the forage day's decisions, return and ticks against stage 3's RECOV-9 alternating record; the chase's scores against stage 4a's fly:medial record at 3 ticks | Bit-equal on all 100 days, or nothing is weighed |
+| **CARD** (the page) | The day on the page, days k = 0 and 1. Each act by its own registered rule against node: the morning and evening by 9.3's C1; forage by 10.3's C1; the chase by 11.7's C1′; the threat by node's re-run of the Giant Fiber on the page's N_act (equal spikes), and the fly takes off | HOLDS if all hold, on both days |
+| **EYE** | Each eye's LC10a: its cost against its 19 matched random sets | HOLDS if p = 0.05 for both eyes |
+| **PPL1** | PPL1's cost on D in PRE against its 19 matched random sets | HOLDS if p = 0.05 |
+| REPLAY | The day's acts on the page against the committed card files of stages 2, 3, 4a and 1b (sky). These are the same lives, flies and flights. Every field but the clock readings is compared | Predicted: all equal |
+| FRONT | FRONT's cost against its 19 random sets | Predicted p = 0.05 |
+| BACK | BACK's cost against its 19 random sets | Predicted p = 1 (every draw costs at least as much) |
+| AOTU | AOTU025's cost against AOTU019's | Predicted AOTU025's ≥ AOTU019's + 0.2 |
+| DNA | Each DNa02 silenced alone | Predicted IN FRONT < 0.2 for both |
+| PAM | PAM's cost on D in PRE against its 19 random sets | Predicted p = 1 |
+| PORTRAIT | Node's portrait of the page's own day record against the page's portrait | Predicted: the same segment count, and every segment's floats within 1e-6 px. Hash equality reported |
+| T (rig only) | The day's per-tick time on a hardware adapter (the card's ticks and frames) | NOT READ here |
+| reported | Each class's cost and its draws' costs; D in POST for the forage classes; the day's clock act by act; the portraits' hashes | - |
+
+**The verdict:**
+- **SUPPORTED:** DAY, CARD, EYE and PPL1 hold.
+- **NOT SUPPORTED:** DAY holds, and CARD, EYE or PPL1 misses.
+- If DAY misses, nothing is weighed.
+
+### 12.4 Forecasts (written now, before any stage-4b code)
+
+| row | forecast | why |
+|---|---|---|
+| DAY | 95% | The day calls the acts as they are. The risk is the composition itself: holding the orient life at HOME_AT, and state shared between acts (the wiring cache, the streams) |
+| CARD | 85% | Each act held its own C1 on these lives alone (sections 9.8, 10.8, 11.9). The new risk is one page and one device for every act |
+| EYE | 95% | Informed: on the throwaway lives one eye costs about 0.9, and random halves about 0.2 |
+| PPL1 | 95% | Informed: about 0.54 against about 0.005 |
+| SUPPORTED | 70% | The product of the four, lifted a little because they are not independent |
+| REPLAY | 70% | Whether the card repeats to the bit across page loads has not been tried here |
+| FRONT | 90% | Informed (83 cells: 0.41 against about 0.1) |
+| BACK | 85% | Informed (about 0 against about 0.1) |
+| AOTU | 90% | Informed (0.41 against 0.03) |
+| DNA | 90% | Informed (about 0.06) |
+| PAM | 85% | Informed: random 316 take about 15 of the 16 PPL1 |
+| PORTRAIT | 65% | The rule uses cos, sin and sqrt, whose last bits differ between the page and node (11.7). A brush that links points closer than a radius can flip a link. Hash equal: 30% |
+
+### 12.5 The build (after this commit), the runs, the cost
+
+- **The pure modules.**
+  - `brain/flyDayLesion.mjs`: the chase circuit with silenced cells, its fixed read-out stage, the classes and the draws, and the forage teachers silenced.
+  - `brain/flyDayWhole.mjs`: the day's order, clock and record, the portrait rule and the strip.
+- **The page half:** `brain/flyDayWholePage.mjs`, the day on the card. The demo's own page modules may get hooks that change nothing when absent: an orient tick hook, and the threat's per-frame state. The circuits' modules are not edited.
+- **The key path:** `tools/flyDayWholeRun.mjs` runs the 100 days (DAY) and the lesion rows into one key file, `brain/flyDay-stage4b.key.json`.
+- **The card:** `tools/ship/flyDay.mjs --stage 4b` runs days 0 and 1 into `brain/flyDay-stage4b-card.swiftshader.json`.
+- **The reader:** `tools/flyDayStage4bAgg.mjs`, committed before either file.
+- **The page:** a new act on `fly-day.html`, "the day (stage 4b)", with the lesion switches, the portrait and the strip.
+- **The gates:** `tools/ship/flyDayWhole-selfcheck.mjs` (pure) and `tools/ship/flyDayRun-selfcheck.mjs` (the page), with a mutation sweep of both.
+- **Order:** both runs are committed unread, then read once.
+- **Estimated cost:** the key file 20 to 30 minutes in one thread, the card about 3 minutes on SwiftShader.
+
+### 12.6 NOT CHECKED (planned)
+
+- **The lesions:**
+  - lesions in the morning, the evening or the threat (only the Giant Fiber's output switch, with no row);
+  - lesions of the Kenyon cells or the output neurons;
+  - a delay other than 30 ms under a lesion;
+  - sparing or partial silencing (every silencing here is total).
+- **The day:**
+  - any carrying of state between acts (by design there is none, and the strip says so);
+  - the arbiter as a circuit;
+  - the threat in node.
+- **The portrait:**
+  - whether a viewer can tell a lesioned day's portrait from an intact one (no row asks it);
+  - any portrait rule but 12.2's.
+- **The rig's time** (T), here.
+
+### 12.7 Stage 4b built (2026-12-22): what exists, and what I saw before the registered runs (said first)
+
+**What exists.**
+
+| part | file | what it does |
+|---|---|---|
+| the lesions | `brain/flyDayLesion.mjs` | 12.2's chase circuit with silenced cells and its fixed read-out stage (`chaseLibOf`), the classes and the matched draws, p; forage's teachers silenced (`teachLesioned`) and its classes |
+| the day, the portrait, the strip | `brain/flyDayWhole.mjs` | 12.2's day in node (`dayInNode`: the orient life held at HOME_AT while forage and the chase run; node has no threat act), the clock and the record, the portrait rule (`portraitOf`), the strip |
+| the key path | `tools/flyDayWholeRun.mjs --registered \| --tryout` | the 100 days (DAY) and the lesion rows into one key file, in forked workers; node's whole forage day and chase trace for the two card days (CARD's node side); prints no row |
+| the reader | `tools/flyDayStage4bAgg.mjs <key> <card>` | the integrity checks, DAY, CARD, EYE, PPL1, the predictions, the reported figures, the verdict |
+| the page's half | `brain/flyDayWholePage.mjs` | the day on the card: the orient life on the GPU card, held at the middle tick while forage, the threat (the card chain) and the chase run, then the evening; the record; the night's portrait, drawn |
+| the card command | `tools/ship/flyDay.mjs --stage 4b [--tryout]` | the two card days whole; the page's segments kept for PORTRAIT |
+| the page | `fly-day.html`, act "the day (stage 4b)" | a registered day 0 to 99; the switches (a chase class, a forage teacher, the Giant Fiber's output); the portrait, the strip; Play, Stop, Measure |
+| the pure gate | `tools/ship/flyDayWhole-selfcheck.mjs` | **95/95.** Only try-out lives are run. It covers the constants against 12.2's and 12.3's text, the silenced circuit and the read-out written again, the teachers and the draws, the day in node against each act's own module, the portrait rule written again, the strip against this note, the runner, the reader on scripted files, the page's half in node, the command on a scripted page, the page's text |
+| the page gate | `tools/ship/flyDayRun-selfcheck.mjs` (sections 1f, 1g and 2e added) | **47/47** (all sections; the stage-4b ones alone, `--4b-only`, 20/20). 1f: the command's try-out day against node by each act's own rule, and the page's record and stored segments. 1g: the lesion switches on the card (below). 2e: the day act played on a registered day and stopped in its morning (no act's score is made) |
+| the sweep | `tools/flyDayWholeSweep.mjs` | **137 mutants, all red, in the first full run:** 121 against the pure gate and 16 against the page gate's stage-4b sections (`--4b-only`: 1f, 1g and 2e). They include the four hooks below and the page's lesion path. No mutant makes a gate run a registered life |
+
+**The older gates**, re-run after the hooks below and after the last edit of `tools/ship/flyDay.mjs`: flyDay-selfcheck 79/79, flyDayCompass-selfcheck 89/89, flyDayForage-selfcheck 111/111, flyDayChase-selfcheck 89/89.
+
+**The older sweeps.** flyDaySweep was re-run in full: 66/66 red. The compass, forage and chase sweeps were checked to apply, not re-run: each mutant still applies once. One mutant text in flyDayChaseSweep (M151) followed stage 4b's edit of the command's stage list. M151 was re-run alone and is red.
+
+**The hooks** in the earlier acts' page modules change nothing when absent:
+- flyDayOrientPage's `onStep`: after each tick, the fly as it now stands;
+- flyDayPage's `onState`: each frame's state, the LPLC2 units' 0/1;
+- flyDayForagePage's `onEvent`: each smell and landing, with the responses drawn;
+- flyDayChasePage's `lib`: a given read-out stage (the lesioned one).
+
+The sweep's page mutants cover each hook.
+
+**Where the code says more than 12.2 and 12.3 did** (fixed now, before any registered run is read):
+- **The middle tick.** The orient life's ticks are counted from 1. The morning is the ticks t ≤ 1000 (1000 entries in the record), the evening the 500 after.
+- **The record.**
+  - Forage records its smells only (the 30 decisions), each with the 91 output neurons' responses.
+  - The threat records the 57 units' 0/1 per frame and the frames on which the Giant Fiber spiked.
+  - The chase records the seen bearing per tick, null before the delay. Its cells are the read-out stage's: the lesioned one on a lesioned day.
+- **A point's time** within a band is the tick × 16, as in flyPortrait (12.2 did not name it). The gate holds it to flyPortrait's text.
+- **PORTRAIT's tolerance**, 1e-6, is applied to all six numbers of a segment (x1, y1, x2, y2, alpha, width), not to the positions alone. Alpha and width are not px.
+- **CARD's rules** are the earlier readers' own code:
+  - stage 2's C1 (`tools/flyDayStage2Agg.cardRows`);
+  - stage 3's (`tools/flyDayStage3Agg.cardRows`: the visits' seven fields and the return, bit for bit);
+  - stage 4a's C1′ (`tools/flyDayStage4aAgg.cardNear`, 1e-9);
+  - the threat: node's re-run of the Giant Fiber on the page's N_act (`rerunGf`, equal spikes) and a whole-numbered takeoff frame.
+- **REPLAY** compares every field but the clock readings at the top of each act (ms, msMedian, msP95).
+- **The card file** keeps the page's segments (float64, base64). The reader checks them against the page's own hash and count.
+- **The strip** has seven lines.
+  - The acts: the morning and the evening share one line (one fly, one circuit), then forage, the threat and the chase.
+  - Then the arbiter (a stand-in), the day (the acts as they are, on one clock) and the night's portrait (a rule chosen by a person).
+  - The arbiter, the day and the portrait have no registered verdict, so their lines quote none.
+- **The lesion switches on the page** are checked by the page gate's 1g, on a try-out day:
+  - The switches: the left eye's LC10a, PPL1 and the Giant Fiber's output.
+  - Each act is held against node's same lesioned day by its own rule.
+  - The Giant Fiber still spikes, and nothing takes off.
+  - `tools/ship/flyDay.mjs` passes a lesion to the page on a try-out only. The registered card run refuses one, and the reader refuses a lesioned card day.
+- **The page gate's hardware section** (3) also runs stage 4b's two card days whole, onto one `DAY4B_JSON` line. This is T. It has no registered bound and no row reads it.
+- **A slip, said:**
+  - I imported the sweep module to count its mutants, and importing it ran the sweep in the working tree. I stopped it during its second mutant: M2, which moves the try-out lesion lives along their own sequence.
+  - That file was restored from a copy taken before, and every swept file was compared with two copies. No registered life was run.
+  - The sweep itself was then run in three parts, in the working tree and in two hard-link copies of the engine. Each swept file was a real copy in each. Before any mutant ran there, the pure gate passed in one copy (95/95) and the page gate's stage-4b sections in the other (20/20).
+
+**What I saw before the registered runs** (beyond 12.1):
+- **DAY on registered days 0 and 1.** I checked the composition on them in node during the build. Every act was bit-equal to its stage's committed record. DAY's forecast (95%) was written before this.
+- **The try-out day on the card** (1f; each stage's try-out lives, the LOOM at seed 21, the middle acts at tick 20, the orient life cut at 40):
+  - each act held its own rule against node;
+  - PORTRAIT, said, not graded: the same count (113,396 segments, 522 strokes) and 6,692 segments not bit-equal. The largest difference was 6.13e-4, in the chase's alpha. The positions differed by at most 1.71e-13 px. The hashes: page ba3deff4, node 930bc61f.
+- **Why the portrait differs** (an inference, tested once). The shaded brush (the chase's) gives a point's alpha as base × (1 − d/r), with base = alpha / sqrt(the number of neighbours within r = 24). A neighbour at the radius flips in or out with a last-bit difference in a position (11.7: the page's and node's atan2, sin and cos differ in the last bits).
+  - Nudging the positions by 1e-15 changed 66 alphas.
+  - 77 pairs lie within 1e-9 of the radius.
+  - **So I expect PORTRAIT to miss on the card days.** Its forecast stays as registered (65%).
+- **The lesioned try-out day on the card** (1g; the same day):
+  - in node, the left eye silenced moves the chase from 600 of 600 scored ticks in front to 139;
+  - PPL1 silenced changes forage's choice at 9 of the 30 visits.
+- **The lesion try-outs in the key path** (the runner's try-out, 4 lives, 650000001 + 7919k, k < 4; one draw each):
+  - **The chase, IN FRONT pooled:**
+
+    | condition | IN FRONT |
+    |---|---|
+    | intact | 0.978 |
+    | the left eye | 0.510 |
+    | the left eye's first matched draw | 0.799 |
+    | DNa02 left | 0.066 |
+
+  - **Forage, D in PRE:**
+
+    | condition | D in PRE |
+    |---|---|
+    | intact | 0.633 |
+    | PPL1 | 0.121 |
+    | PPL1's first draw | 0.617 |
+
+  - **EYE's forecast rested on a different read-out.** Its "why" (one eye costs about 0.9) came from 12.1's raw read-out. On the registered read-out, one eye costs about 0.47 on these four lives, against 0.18 for one draw. The forecasts stay as written.
+- **No registered lesion life's score has been seen,** and no registered card day.
+
+**The runs, next, each committed unread and read once with `node tools/flyDayStage4bAgg.mjs brain/flyDay-stage4b.key.json brain/flyDay-stage4b-card.swiftshader.json`:**
+
+```
+node tools/flyDayWholeRun.mjs --registered --out brain/flyDay-stage4b.key.json
+node tools/ship/flyDay.mjs --stage 4b --out brain/flyDay-stage4b-card.swiftshader.json
+```
+
+### 12.8 Stage 4b read (2026-12-22): the registered runs, read once with the reader committed before them
+
+**The files:**
+- **The key path:** `brain/flyDay-stage4b.key.json`, made by `node tools/flyDayWholeRun.mjs --registered --workers 3 --out brain/flyDay-stage4b.key.json` (525 s). 12.7's runs block named no `--workers`; three were used, which changes how the lives are split between processes, not what any life computes.
+- **The card:** `brain/flyDay-stage4b-card.swiftshader.json`, `node tools/ship/flyDay.mjs --stage 4b` on SwiftShader (402 s). 16.5 MB, most of it the page's portrait segments.
+- Both were committed unread at 1f1227797 (sha256 9f8833cf… and 1ff2abd5…) and read once with `node tools/flyDayStage4bAgg.mjs brain/flyDay-stage4b.key.json brain/flyDay-stage4b-card.swiftshader.json`, the reader of 55341aea7.
+
+**VERDICT: SUPPORTED.** DAY, CARD, EYE and PPL1 all hold.
+
+| row | forecast | result |
+|---|---|---|
+| DAY | 95% | **HOLDS.** 100 of 100 days bit-equal to the committed key files of stages 2, 3 and 4a. (Not blind for days 0 and 1: 12.7) |
+| CARD | 85% | **HOLDS** on both days. The orient life by 9.3's C1 (median per-tick difference 0.0085 and 0.0055, bound 0.05). Forage by 10.3's C1. The chase by 11.7's C1′ (largest difference 3.6e-14 and 4.3e-14). The threat: node's re-run of the Giant Fiber gives the page's 5 spikes, and the fly takes off (frames 206 and 200) |
+| EYE | 95% | **HOLDS.** IN FRONT intact 0.976. The left eye's 135 LC10a cost 0.586, the right eye's 140 cost 0.965; p = 0.05 for both (no draw costs as much) |
+| PPL1 | 95% | **HOLDS.** D in PRE intact 0.716; PPL1's 16 cost 0.552 (p = 0.05) |
+| SUPPORTED | 70% | **came** |
+| REPLAY | 70% | **CAME.** Every act on both days equals the committed card files of stages 2, 3, 4a and 1b (sky), every field but the clock readings |
+| FRONT | 90% | **CAME.** Cost 0.547, p = 0.05 |
+| BACK | 85% | **CAME.** Cost 0.001, p = 1 |
+| AOTU | 90% | **CAME.** AOTU025 0.388 against AOTU019 0.038: +0.351 (predicted ≥ +0.2) |
+| DNA | 90% | **CAME.** DNa02 left silenced 0.064, right 0.063 (predicted < 0.2) |
+| PAM | 85% | **CAME.** Cost 0.185 on D in PRE, p = 1: every one of the 19 random sets of 316 cost more (0.339 to 0.663) |
+| PORTRAIT | 65% | **DID NOT COME,** as 12.7 expected before the runs. The same segment counts (124,795 and 122,197), but 7,490 and 7,396 segments not bit-equal, the largest difference 1.09e-3 and 5.88e-4 |
+| hash equal | 30% | **did not come** (day 0 node f14eb8e4, page 835c82b5; day 1 node c615e584, page 00e02e88) |
+| T | - | NOT READ here (12.3) |
+
+**The forecasts' score** (Brier, by code from the reader's lines and 12.4's table): **0.0613 over 13 rows, of which 11 came.** Stage 2's was 0.090, stage 3's 0.0968, stage 4a's 0.1674 (with C1′). PORTRAIT is scored at its registered 65%, though 12.7 said before the runs that I expected it to miss.
+
+**Reported (from the reader's lines):**
+
+| chase class | IN FRONT silenced | cost | its 19 draws' costs |
+|---|---|---|---|
+| the left eye (135) | 0.391 | +0.586 | 0.139 to 0.242 |
+| the right eye (140) | 0.011 | +0.965 | 0.122 to 0.298 |
+| FRONT (92) | 0.429 | +0.547 | 0.050 to 0.153 |
+| BACK (92) | 0.976 | +0.001 | 0.058 to 0.124 |
+| AOTU019 | 0.939 | +0.038 | - |
+| AOTU025 | 0.588 | +0.388 | - |
+| DNa02 left | 0.064 | +0.912 | - |
+| DNa02 right | 0.063 | +0.914 | - |
+
+| forage | D in PRE | D in POST | cost in PRE / POST | its 19 draws' costs in PRE |
+|---|---|---|---|---|
+| intact | 0.716 | 0.308 | - | - |
+| PPL1 (16) | 0.164 | 0.001 | +0.552 / +0.307 | 0.000 to 0.030 |
+| PAM (316) | 0.531 | 0.214 | +0.185 / +0.095 | 0.339 to 0.663 |
+
+- **Node's day clock over the 100 days:** the morning 1,000 ticks, forage 5,376 to 7,471 (median 6,516), the chase 800, the evening 500. Node has no threat act.
+- **The page's two days:**
+  - day 0: morning 0–999, forage 1000–6706, the threat 6707–6918, the chase 6919–7718, the evening 7719–8218;
+  - day 1: morning 0–999, forage 1000–7251, the threat 7252–7459, the chase 7460–8259, the evening 8260–8759.
+- **Node's portraits of node's own days** (no threat ring): day 0 0e42d08c (113,467 segments), day 1 a7dde544 (111,230).
+
+**Inferences (not rows; untested here):**
+- **The two eyes are not equal under this read-out.** Silencing the right eye's LC10a leaves the fly in front on 0.011 of the scored ticks; silencing the left eye's leaves 0.391. Both are far beyond any draw. Why the right eye costs more was not checked. Two candidates, neither tested:
+  - the passer's paths may favour one side;
+  - with one eye silent, the read-out's odd (left minus right) term is the other eye's alone, a turn bias that helps on one side.
+- **PAM is p = 1 because the draws take PPL1 with them.** A random 316 of the pool, the 340 dopamine neurons, silences about 15 of the 16 PPL1 (316/340 of them on average; 12.4's "why"), and PPL1 is the larger cost. PAM's own +0.185 is still a cost. Whether PAM matters more in a task with more reward than punishment was not checked.
+- **PORTRAIT.** On the try-out day 12.7 traced the difference to the shaded brush (the chase's). On days 0 and 1 the reader reports only the largest difference, not which brush holds it, so that cause is not confirmed here.
+
+**What REPLAY says.** The page's acts repeat bit for bit across page loads: this run's orient lives, forage days, chase lives and LOOM flights equal the files committed by stages 2, 3, 4a and 1b, each from its own earlier page load. That is one Chromium and one SwiftShader, on two dates.
+
+**NOT CHECKED (beyond 12.6):**
+- why the right eye costs more than the left;
+- which brush carries the portrait's differences on the card days;
+- a lesioned day on the card in a registered run (the page gate's 1g ran one on a try-out day);
+- T on the rig.
+
+**The strip** quotes no stage-4b verdict yet: its lines quote the acts' own stages. A line quoting this verdict is a text change for the next stage's build, held by its gate.
+
+Stage 4b is closed, and with it stage 4. Stage 5 (the stealth toggle) is registered next, as section 13, before any of its code.
+
+## 13. STAGE 5 REGISTRATION: the stealth toggle (2026-12-22, written before any stage-5 code exists; Keith: "after stage 4, lets do stage 5 and stage 6")
+
+Section 5's stage 5 (optional): "the stealth toggle, the cuttlefish-striped predator in the engine scene, with the chain's prediction shown beside the stealth series' verdicts." Section 2 already said what the toggle may claim: no loom model in the stealth series reproduced the crabs' moving-stripe effect, so the toggle shows a model's prediction, labelled as one. This section is committed before any of its code.
+
+**The question.**
+- **What the series found.** The stealth series' Round 3 (`brain/STEALTH_ROUNDS_WIP.md`) drove Zhao et al.'s model with screen pixels: a dark ellipse looming in a 200 × 150 frame over 118 × 103 degrees, about 0.6 degrees a pixel, with stripes 3 cycles down its height moving down at 4 cycles a second.
+  - On the 57-unit lattice (its detector D), the moving stripes halved the Giant Fiber's spikes at r/v 50 ms (30 to 15) and left them at 45 at 100 ms.
+  - The first spike came at the same angle on the plain and the moving ellipse: 70.0 and 63.1 degrees on D, 57.3 on the paper's array (A), from the raw table `brain/stealthRound3-results.txt`.
+  - Round 3's verdict was NOT SUPPORTED: the stripes do not mask the loom from the LPLC2 array. The series summary (`brain/STEALTH_SERIES_SUMMARY.md`, section 4, item 1): "The fly's looming array is not fooled by the stripes the way the crabs are."
+- **What is different in the demo.** The same model sees through the fly's own eye: 757 cells about 5 degrees apart, each a cone of 5 degrees FWHM, through the MOSAIC bridge.
+  - A dark band (below) is 10 degrees of the sphere. Near the face's centre it spans about 4 degrees when the ball subtends 34 degrees and about 7.5 at 51 (the range of stage 1b's sky-arm takeoffs), so the eye's cells partly resolve it there. Toward the top and bottom of the face the bands narrow.
+  - At the start of RECEDE (80 degrees) a central band spans about 18 degrees: the eye resolves it.
+- **So: does the stealth toggle change the fly's escape, in the engine scene, seen through the fly's own eye?** The hypothesis carried over from the series is that it does not.
+
+### 13.1 What was computed before this registration (said first)
+
+Both probes, and a check of the band arithmetic, are scratch scripts, not committed. The probes used one throwaway LOOM (seed 41, which no registered or try-out flight below uses), with stage 1b's sky lead and no takeoff.
+
+- **Probe 1: what the eye sees of the bands** (the answer key's ray casting, 1024 × 512 at ss 2, plain against striped, at the frames where the ball subtends about 15, 25, 35 and 45 degrees):
+
+  | the ball | cells changed by the stripes | the largest change | the mean of those | the moving bands' largest change in one frame |
+  |---|---|---|---|---|
+  | 15.0° | 42 | 0.046 | 0.005 | 0.001 |
+  | 25.4° | 73 | 0.043 | 0.006 | 0.012 |
+  | 36.3° | 94 | 0.092 | 0.010 | 0.014 |
+  | 46.2° | 127 | 0.094 | 0.012 | 0.025 |
+
+  The ball's edge against the sky is a step of about 0.35 to 0.5 (the ball's luma 0.336 × its shading, the sky 0.684). Through the eye, the stripes are a small dimming of the ball and a weak flicker.
+  - Probe 1's bands moved UP as the phase grew (a sign slip; it measured sizes, which the sign does not change). The design below moves them down, and the gate checks the direction.
+- **Probe 2: the striped ball on the card** (SwiftShader, size 256; the field below passed to flyEyeFrame through `pieces.buildMovingFields`; the answer key 512 × 256 at ss 2, as stage 1's key path; every 10th frame after the lead, 15 frames × 757 cells):
+  - It renders, with no device or page error.
+  - The card against the key, by section 47's C4 measure (100 × |card − key|): moving stripes median 0.000, p95 0.001, max 1.078 (the band mesh at 5 degrees); 1.071 at 2.5 degrees; the plain ball 1.063. C4's bound is 0.02, 1.5 and 4.0.
+  - The stripes' change on the card has the key's sign at every cell where the key's change exceeds 0.005 (2, 1, 2, 4 and 14 cells at 3.5 to 18.9 degrees).
+  - A frame took 165 ms with the 5-degree mesh, 175 ms with the 2.5-degree mesh and 169 ms for the plain ball (medians, no other load).
+  - The probe's own check: its plain key equals `flyEngineView.keyEyeView` to 2.8e-17.
+- **Not run before this registration:** the chain (the bridge, the model, the Giant Fiber) on any striped ball, any flight below, and anything in node beyond the probes' pictures. **The forecasts on the chain's behaviour (13.4) are not informed by a run.**
+
+### 13.2 Fixed choices
+
+- **The predator** is stage 1's ball: r 1.5 cm, its red [255, 40, 40], lit by FIELD.lamp, the ground off.
+- **The bands** are black (Weber contrast 1 against the ball), a stand-in for the cuttlefish's display:
+  - **The axis** is horizontal and perpendicular to the line of sight: los = unit(eye − c), ax = unit(up × los), up = world +y, e3 = ax × up (the horizontal toward the eye).
+  - **The pattern.** A point of the ball with unit normal n is dark iff frac(6 φ / 2π + phase) < 1/6, with φ = atan2(n · up, n · e3). That is 6 cycles a turn (3 across the half the fly sees), dark a sixth of a cycle.
+  - **The phase** is in cycles: STATIC 0; MOVING 0.04 × k, with k the frame index, lead frames included. That is 4 cycles a second at 10 ms a frame, Santon's rate. As the phase grows the bands move to lower φ: DOWN across the face the fly sees.
+  - **The frame follows the eye.** ax and e3 are recomputed every frame from the current eye, so after the takeoff the bands still sweep down as the fly sees them.
+  - **Why meridians.** A rigid sphere cannot carry latitude bands that move. These bands converge at the left and right limbs. Santon's stripes run across an ellipse body, 3 cycles down its height.
+- **The three arms:**
+  - PLAIN: stage 1's ball, kind "ball", drawn by the field's own ball fleet;
+  - STATIC: the bands still;
+  - MOVING: the bands sweeping down (the cuttlefish's).
+- **The flights:**
+  - seeds 51 to 60 for LOOM, RECEDE and PASS (threatSpec's draws), stage 1b's sky lead, the takeoff on: 30 flights an arm, 90 in all;
+  - on the card in the order PLAIN, STATIC, MOVING; within an arm by kind (loom, recede, pass), seeds ascending;
+  - the MOSAIC bridge, the fast model (flyModelFast) with the 57 right-side units, the online Giant Fiber, size 256, the ring 2, hearing off on SwiftShader (stage 1's settings).
+  - **Seeds 31 to 40 were avoided.** A stage-4b sweep mutant wrote 31 + i into a try-out list; the pure gate it ran against flies no threat (node has no threat act), but I left them out anyway. 41 is the probes' throwaway.
+  - The try-outs are seeds 61 to 65.
+- **On the card.** A fourth fleet in the eye frame's field: the band mesh.
+  - **The mesh:** a unit sphere gridded every 5 degrees, in the angle from the mesh's x axis and in the angle about it, with four vertices a quad. Each quad is one flat colour: black on the dark bands, the ball's red elsewhere, so every band edge lies on a grid line. That is 5,184 triangles, against the plain ball's 5,120.
+  - **Its pipeline:** litSphere's "quat" pipeline. The record's extra is the quaternion that takes the mesh's x, y, z to ax, up, e3 and then turns it about ax by 2π × phase / 6. It is computed in the page each frame in float64 and uploaded as float32.
+  - **How it reaches the eye frame:** through `createFlyEyeFrame`'s `pieces.buildMovingFields`. That docstring calls `pieces` a gate's, so this is the first page to pass it.
+  - flyEyeFrame, flyMovingField, gpuDriven and litSphere are not edited.
+- **The answer key.** radianceAlong's arithmetic, with the band at the hit point:
+  - the hit's unit normal is turned into the mesh's frame by the inverse of the same quaternion;
+  - it is dark iff frac(6 atan2(m_y, m_z) / 2π) < 1/6. The scratch check of the arithmetic: this agrees with the world-frame test above on 20,000 random normals and phases, and an edge on the face's centre line moves down 0.042 radians per 0.04 of phase (2π × 0.04 / 6).
+  - A lit point is shaded as the plain ball's (shadeAt, emissive 0); a dark point is 0.
+  - The eye's values are taken from a panorama of 512 × 256 at ss 2, as stage 1's key path.
+- **The scene each frame.** `brain/flyDay.runThreat` builds each frame's scene with `worldScene(c)`. Stage 5 adds an option `sceneOf(c, k, P)`; absent, the scene is `worldScene(c)` as now. Stage 1's gates are re-run after it, and flyDaySweep in full.
+- **The key path in node:** the same 90 flights through the answer key's eye, the same bridge, model and online Giant Fiber, the takeoff on.
+- **What the card file keeps.**
+  - Every flight's N_act series, spikes, first-spike and takeoff frames, and eye positions.
+  - For the STATIC and MOVING arms' LOOM flights: the page's 757 cell values (float32, base64) at every 10th frame from the end of the lead (k = 50, 60, ...) and at the takeoff frame, with the eye at each.
+
+### 13.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **GF** (integrity) | Node's re-run of the Giant Fiber on the page's own N_act, every card flight (`rerunGf`) | Equal spikes on all 90, or nothing is weighed |
+| **PLAIN** (integrity) | The PLAIN arm on the card: stage 1's D1 rule (`d1Of`): LOOM takes off before the flight's last frame, RECEDE and PASS do not spike | 30 of 30, or nothing is weighed |
+| **PICTURE** | The card's cell values against the striped key's, at the stored frames of the MOVING arm's 10 LOOMs, for the card's own views (its eye at each frame) | Section 47's C4: 100 × \|card − key\| over every stored value, median ≤ 0.02, p95 ≤ 1.5, max ≤ 4.0 |
+| **STRIPE** | The MOVING arm on the card, by D1's rule | 30 of 30 |
+| **SHIFT** | Each LOOM's takeoff frame on the card, MOVING minus PLAIN | \|difference\| ≤ 2 frames on all 10 |
+| STATIC | The STATIC arm on the card, by D1's rule | Predicted 30 of 30 |
+| STILL | Each LOOM's takeoff frame on the card, STATIC minus PLAIN | Predicted \|difference\| ≤ 2 on all 10 |
+| KEY | The key path's D1 outcome against the card's, every flight of every arm | Predicted equal on all 90 |
+| reported | Spikes, the N_act peak, the first-spike angle and the takeoff frame per flight and arm, card and key; STATIC's PICTURE numbers; the key path's SHIFT | - |
+| T (rig only) | The striped frame's time on a hardware adapter | NOT READ here |
+
+**The verdict:**
+- **SUPPORTED** (the fly's chain is not fooled by the toggle): GF, PLAIN, PICTURE, STRIPE and SHIFT all hold.
+- **NOT SUPPORTED:** GF, PLAIN and PICTURE hold, and STRIPE or SHIFT misses. The cuttlefish's moving stripes then change the chain's escape through the fly's own eye: a prediction Round 3's pixels did not make.
+- **If PICTURE misses** (GF and PLAIN holding), STRIPE and SHIFT are not weighed. The card does not show the stripes as the key does, so its answer is not the stripes' answer. The key path's rows are reported.
+- If GF or PLAIN misses, nothing is weighed.
+
+**What each miss would say:**
+- **STRIPE** missing by a false alarm: the moving bands alone drive the LPLC2 array, likely where the eye resolves them (RECEDE's first frames).
+- **STRIPE** missing by a lost takeoff: the stripes mask the loom.
+- **SHIFT** missing: the stripes move the takeoff by more than 2 frames. The direction is reported. An earlier takeoff would point to the bands' black edges driving the units harder than the ball's own edge; that would be a question for a later round, not a finding of this one.
+
+### 13.4 Forecasts (written now, before any stage-5 code)
+
+| row | forecast | why |
+|---|---|---|
+| GF | 97% | Equal in every card run so far (stages 1, 1b and 4b) |
+| PLAIN | 88% | Stage 1b's sky arm was 30 of 30 on seeds 11 to 20, and the two extras were silent. These are fresh seeds |
+| PICTURE | 85% | Probe 2 gave max 1.08 against the bound's 4.0 on one flight. Untested: the views after a takeoff, and nine more flights |
+| STRIPE | 75% | No chain has seen a striped ball yet. Zhao's units multiply their four arms' outward motion (Round 3's registration: "the unit needs all four arms"), and the bands move one way, so bands alone should not drive a unit. The risk is where the eye resolves them: RECEDE starts at 80 degrees, where a central band spans about 18 degrees, and the ball appears there out of the sky lead |
+| SHIFT | 70% | Through the eye the stripes are a small dimming (probe 1: at most 0.094 a cell, a flicker of at most 0.025 a frame). Round 3's fine pixels did not move the first spike on its looming detectors (A, C and the lattice D); only the additive control B fired earlier, being a motion detector. In the engine view series, changing the ball's contrast (its colour channel) moved the first spike by 0 to 1 frames (FLY_ENGINE_VIEW_WIP section 13, C2 and C5) |
+| SUPPORTED | 50% | The product of the five is about 0.38. It is lifted because STRIPE and SHIFT both say "the stripes change little" and are not independent |
+| STATIC | 80% | As STRIPE without the motion; static bands only dim the ball |
+| STILL | 75% | As SHIFT |
+| KEY | 75% | The card and the key gave the same verdicts in section 47's flights, but 90 flights on fresh seeds have not been compared. A borderline flight (stage 1's PASS fired with an N_act peak of 1) can go either way |
+
+### 13.5 The build (after this commit), the runs, the cost
+
+- **The one edit of an older module:** `brain/flyDay.mjs`, runThreat's `sceneOf` option (above), which changes nothing when absent.
+- **The pure module:** `brain/flyDayStealth.mjs`. It holds:
+  - the bands: the frame, the phase and the quaternion;
+  - the band mesh;
+  - the striped answer key: radiance and the eye's values;
+  - each arm's `sceneOf`;
+  - the registered and try-out flights.
+- **The page half:** `brain/flyDayStealthPage.mjs`. It holds the striped field and the threat act with an arm (`stealthActOnCard`): stage 1's act, with the arm's field and scenes, keeping the stored frames. The gate holds its PLAIN arm equal to `brain/flyDayPage.threatActOnCard` on try-out flights.
+- **The key path:** `tools/flyDayStealthRun.mjs --registered | --tryout`, in forked workers, into `brain/flyDay-stage5.key.json`.
+- **The card:** `tools/ship/flyDay.mjs --stage 5 [--tryout]`, into `brain/flyDay-stage5-card.swiftshader.json`.
+- **The reader:** `tools/flyDayStage5Agg.mjs <key> <card>`, committed before either file. It computes PICTURE's key values itself, for the card's stored views.
+- **The page:** `fly-day.html`.
+  - The threat act gets the toggle: plain (stage 1), static stripes, moving stripes (the cuttlefish).
+  - Beside the toggle go the series' verdicts, quoted: Round 3's (NOT SUPPORTED: the stripes do not mask the loom from the LPLC2 array), the summary's section 4, item 1, and section 2's note that the toggle shows a model's prediction. This section's verdict follows once it is read.
+  - The strip's day line quotes 12.8's verdict, as 12.8 said.
+- **The gates:** `tools/ship/flyDayStealth-selfcheck.mjs` (pure) and new sections of `tools/ship/flyDayRun-selfcheck.mjs` (the page), with a mutation sweep of both. The older gates and sweeps are re-run or re-checked after the edits.
+- **Order:** both runs are committed unread, then read once.
+- **Estimated cost:**
+  - the card: 90 flights of about 200 frames at about 0.17 s a frame, about 50 minutes on SwiftShader;
+  - the key path: about 0.15 s a frame in node, about 45 minutes in one thread, or 12 on four workers;
+  - the reader: about a minute (PICTURE's key frames).
+
+### 13.6 NOT CHECKED (planned)
+
+- **The stripes:**
+  - latitude bands on a body that is not rigid;
+  - Santon's ellipse body, or any light predator (the demo's ball is darker than the sky);
+  - contrasts other than black bands;
+  - bands moving up or sideways;
+  - other rates, such as one tuned to the approach.
+- **The animals:**
+  - the crab model in the engine scene (the series' crab results stay where they are);
+  - any claim about a real fly or cuttlefish: this is the model's prediction through a model eye.
+- **The scene:**
+  - the ground on;
+  - more than one predator;
+  - leads other than the sky lead.
+- **The model:**
+  - SMOOTH (only MOSAIC);
+  - the Giant Fiber after the takeoff, beyond the spike count reported;
+  - Zhao's own eye map (the generic eye only, as stage 1).
+- **The rig's time** (T), here.
+
+### 13.7 Stage 5 built (2026-12-22): what exists, and what I saw before the registered runs (said first)
+
+**What exists.**
+
+| part | file | what it does |
+|---|---|---|
+| the bands, the mesh, the key | `brain/flyDayStealth.mjs` | 13.2's constants; the bands' frame, phase and rule; the quaternion that takes the mesh's frame to the bands' (`bandQuat`); the band mesh; the striped answer key (`radianceStriped`, `keyEyeStriped`); each arm's `sceneOf`; the flights, the stored frames, PICTURE's measure |
+| the scene option | `brain/flyDay.mjs` (runThreat's `sceneOf`) | frame k's scene from `sceneOf(c, k, P)` when it is given; `worldScene(c)` otherwise, as before |
+| the words | `brain/flyDayStealthText.mjs` | the lines beside the toggle, with the series' verdicts quoted, and the check that each quote is in its section of its file. Stage 5's own verdict is null until 13.8 |
+| the page's half | `brain/flyDayStealthPage.mjs` | the striped field (the band mesh as a fourth fleet on litSphere's quat pipeline, its quaternion each frame) and `stealthActOnCard`: stage 1's act with an arm, keeping 13.2's stored frames |
+| the key path | `tools/flyDayStealthRun.mjs --registered \| --tryout` | the 90 flights through the striped key, in forked workers, into one key file; prints no row |
+| the reader | `tools/flyDayStage5Agg.mjs <key> <card>` | the integrity checks, GF, PLAIN, PICTURE (its key values computed here, for the card's stored views), STRIPE, SHIFT, the predictions, the reported figures, the verdict |
+| the card command | `tools/ship/flyDay.mjs --stage 5 [--tryout]` | the 90 flights on the card (the try-out: four) |
+| the page | `fly-day.html`, the threat act's "predator" toggle | plain (stage 1), still stripes, moving stripes (the cuttlefish); Play runs one flight, Measure the arm's 30 registered flights; the quoted words beside it |
+| the pure gate | `tools/ship/flyDayStealth-selfcheck.mjs` | **112/112 checks, about 5 s.** Only try-out flights are run. It covers the constants against 13.2's and 13.3's text, the bands and the quaternions written again, the mesh, the striped key against radianceAlong, the scenes and runThreat's `sceneOf`, the flights and stored frames, PICTURE's measure, the quotes against their files, the page's half in node, the page's text, the runner, the reader on scripted files, the command on a scripted page |
+| the page gate | `tools/ship/flyDayRun-selfcheck.mjs` (sections 1h and 2f added, stage 5 in section 3) | **60/60 over all its sections (651 s)**, run after both stage-5 sweeps (the stage-5 sections alone, `--5-only`: 13/13). 1h: the command's try-out against the striped key (below), the PLAIN arm against stage 1's act, the key runner's try-out. 2f: the toggle played on MOVING's LOOM 61 |
+| the sweep | `tools/flyDayStealthSweep.mjs` | **141 mutants, every one red on its first full run, none green, none failing to apply:** 127 against the pure gate (about 10 minutes) and 14 against the page gate's stage-5 sections (`--page`: the gate with `--5-only`, about 6.6 minutes a mutant, 92 minutes in all) |
+
+**The older gates** were run after the last edits of `tools/ship/flyDay.mjs`, `brain/flyDayWhole.mjs` and `fly-day.html`, and again after both stage-5 sweeps. The second run: flyDay 79/79 (2 s), flyDayCompass 89/89 (35 s), flyDayForage 111/111 (27 s), flyDayChase 89/89 (10 s), flyDayWhole 95/95 (36 s). The sha256 of all 14 changed and new files was the same before and after it and mutant 151's run below.
+
+**The older sweeps.**
+- flyDaySweep in full, since `brain/flyDay.mjs` changed: 66/66 red.
+- The others with `--dry` (every mutant still applies once to the edited files): flyDayCompassSweep 68/68, flyDayForageSweep 107/107, flyDayChaseSweep 175/175, flyDayWholeSweep 137/137.
+- flyDayChaseSweep's mutant 151, whose text changed with the command's stage list, run alone: red.
+
+**Where the code says more than 13.2 and 13.3** (fixed now, before any registered run is read):
+- **A stored frame's view.** A stored frame keeps the fly's eye at that frame. PICTURE's key for it is the flight's scene at that frame, rebuilt from the flight and the stored eye (`viewScene`), seen from the pose of that eye. After a takeoff, runThreat makes the pose from the moved eye with the default orientation, so this is the card's own view.
+- **PICTURE's numbers** are flyEngineView's `errorStats` (100 × |card − key|) over every value of every stored frame of the arm's 10 LOOMs, pooled, as section 47's C4.
+- **The integrity checks** (any failure: nothing is weighed):
+  - the files' rounds and section, neither a try-out;
+  - the key's constants equal to 13.2's (`STEALTH`), 57 units, the card at 256 with 757 cells;
+  - every flight in 13.2's order, on its registered path (its frames and lead), with whole series and its own D1 the rule's;
+  - the stored frames exactly 13.2's, with the flight's eye and 757 values each, and none on the other flights;
+  - no page error, and a sha256 recorded for each module the key path is made of.
+- **The key file's module hashes are reported against the files, not checked.** A later edit of a module (such as 13.8's text line) does not unmake the run; the reader names the modules that differ.
+- **The band mesh's colours** are flat per quad, by the mesh's own rule at the quad's middle. The 5° grid divides the bands' 10°, so every band edge is a grid line. The mesh is still facets against the key's true sphere, which shows in PICTURE at the silhouette and the band edges.
+- **The page gate's 1h** grades PICTURE on the try-out's two striped LOOMs (the try-out is no registered flight), and holds the card's MOVING minus STATIC to the key's: correlation at least 0.9 over the cells where either differs.
+  - Its first version was a sign test per cell where the key's two arms differ by more than 0.005. That is finer than the card's own error per value. It failed on 1 cell of 137: frame 70, cell 406. There, the key's arms differ by 0.0054 and the card's by −0.0026, and the card's STATIC value is 0.0082 off the key.
+  - At twice the card's error, a sign test is implied by PICTURE. So I replaced it with the correlation, before any registered run. This is a change to a gate, not to a row.
+- **The gates as first written.** The pure gate's first run failed 8 of its 109 checks. Each was an error in the gate's own arithmetic: a quad's middle at the poles, `/1.5` against `*(1/1.5)`, the base64 length, the stored-frame counts, a tampered flight that never spiked, and an ill-posed test of small differences. While writing the sweep's mutants I then strengthened the pure gate in seven places, before the sweep's first run: the quote check's negative test, the two refusal messages (an arm's and `sceneOf`'s), a module hash that is not hex, the mesh's winding, the marker's size in the key test, and the worker's text with the try-out's takeoff required. The page gate's first `--5-only` run failed its sign test (above).
+- **The page's seed box** now goes to 65 (it went to 20), so the try-out seeds 61 to 65 can be played. That reaches stage 1's plain act too; the page is a viewer, and none of its plays is a run of record.
+- **The page gate's section 3** (hardware only) also runs stage 5's 90 card flights, onto one `DAY5_JSON` line. This is T. It is not read here.
+- **An older module edited beyond 13.5's "one edit"** (said). 13.5's page item listed it, but its "one edit" line did not:
+  - `brain/flyDayWhole.mjs`'s strip: the day's line now quotes 12.8's verdict ("VERDICT: SUPPORTED."), as 12.8 said. The edit is text only. The stage-4b key file recorded this module's earlier sha256; stage 4b's reader checks that the hashes are there, not their values, so its reading stands.
+  - Three gate files followed: flyDayWhole-selfcheck (its strip rows, seven quotes with 12.8's last, and its refused-stage example, `--stage 6` now that 5 is a stage), flyDayChaseSweep (its mutant of the command's stage list) and flyDayRun-selfcheck (its older sections, skipped under `--5-only` as under `--4b-only`).
+
+**What I saw before the registered runs** (beyond 13.1):
+- **The key's try-out** (`node tools/flyDayStealthRun.mjs --tryout --workers 4`, 59 s):
+  - PLAIN, STATIC and MOVING on LOOM 61: 187 frames (50 of them the lead), 20 spikes, the first spike and the takeoff at frame 181, D1 met, N_act's peak 2. The three arms gave the same numbers.
+  - MOVING on RECEDE 62: 192 frames, no spike, D1 met.
+- **The card's try-out** (`node tools/ship/flyDay.mjs --stage 5 --tryout`, 137 s for the four flights):
+  - each flight equal to the key's in its spikes (20 on the LOOMs, none on the RECEDE), the N_act peak (2), the first-spike angle (45.18°) and the takeoff frame (181);
+  - node's re-run of the Giant Fiber equal on all four;
+  - PICTURE: STATIC median 3.0e-6, p95 6.6e-5, max 1.198 over 15 frames; MOVING median 3.0e-6, p95 7.4e-5, max 1.198;
+  - the card's STATIC and MOVING differ by up to 0.055 a cell at frame 181, as the key's do (correlation 0.998), and not at all at frames 50 and 150, where MOVING's phase is a whole number of cycles.
+- **So on the try-out seed 61, the stripes changed nothing the rows read.** All three arms took off at the same frame. The forecasts stay as written (13.4).
+- **The pure gate's one key-path flight** (MOVING's LOOM 61 at a 64 × 32 panorama): 20 spikes, takeoff at 183. Said; it is no row.
+- **No registered flight has been run**, on the card or the key path.
+- **The cost, measured on the try-outs:** the card about 34 s a flight (about 51 minutes for the 90; 13.5 said 50); the key path about 54 s of CPU a flight (about 20 minutes on four workers; 13.5 said 12).
+
+**NOT CHECKED (added):** the page's Measure with stripes (it would run 30 registered flights; the gate plays one try-out flight); the card on a hardware adapter; hearing on.
+
+**The runs, next, each committed unread and read once with `node tools/flyDayStage5Agg.mjs brain/flyDay-stage5.key.json brain/flyDay-stage5-card.swiftshader.json`:**
+
+```
+node tools/flyDayStealthRun.mjs --registered --workers 4 --out brain/flyDay-stage5.key.json
+node tools/ship/flyDay.mjs --stage 5 --out brain/flyDay-stage5-card.swiftshader.json
+```
+
+### 13.8 Stage 5 read (2026-12-22): the registered runs, read once with the reader committed before them
+
+**The files:**
+- **The key path:** `brain/flyDay-stage5.key.json`, made by `node tools/flyDayStealthRun.mjs --registered --workers 4 --out brain/flyDay-stage5.key.json` (1,298 s; 13.7 said about 20 minutes). Committed unread at c76169561 (sha256 8ea80e59…).
+- **The card:** `brain/flyDay-stage5-card.swiftshader.json`, `node tools/ship/flyDay.mjs --stage 5` on SwiftShader (3,187 s, 35.4 s a flight; 13.7 measured about 34 on the try-outs). 5.3 MB. Committed unread at 40abf2d47 (sha256 b7938b56…).
+- Read once with `node tools/flyDayStage5Agg.mjs brain/flyDay-stage5.key.json brain/flyDay-stage5-card.swiftshader.json`, the reader of 941db2ab5 (72 s).
+
+**VERDICT: SUPPORTED.** GF, PLAIN, PICTURE, STRIPE and SHIFT all hold.
+
+| row | forecast | result |
+|---|---|---|
+| GF | 97% | **HOLDS.** Node's re-run of the Giant Fiber on each card flight's own N_act gives its spikes on 90 of 90 |
+| PLAIN | 88% | **HOLDS.** 30 of 30 by D1's rule |
+| PICTURE | 85% | **HOLDS.** MOVING's 10 LOOMs, 172 stored frames, 130,204 values, the card against the striped key: median 0.000, p95 0.000, max 1.185 (bounds 0.02, 1.5 and 4.0) |
+| STRIPE | 75% | **HOLDS.** MOVING 30 of 30 by D1's rule |
+| SHIFT | 70% | **HOLDS.** MOVING minus PLAIN: 0 frames on all 10 LOOMs |
+| SUPPORTED | 50% | **came** |
+| STATIC | 80% | **CAME.** 30 of 30 |
+| STILL | 75% | **CAME.** STATIC minus PLAIN: 0 frames on all 10 |
+| KEY | 75% | **CAME.** The key path's D1 outcome equals the card's on 90 of 90 |
+| T | - | NOT READ here (13.3) |
+
+**The forecasts' score** (Brier, by code from the reader's lines and 13.4's table): **0.0673 over 9 rows, all 9 came.** Stage 2's was 0.090, stage 3's 0.0968, stage 4a's 0.1674, stage 4b's 0.0613. With every row coming, the score is the forecasts' own doubt; SUPPORTED's 50% is its largest term.
+
+**Reported (from the reader's lines):**
+- STATIC's PICTURE: 172 stored frames, 130,204 values: median 0.000, p95 0.000, max 1.359.
+- The key path by D1's rule: PLAIN, STATIC and MOVING 30 of 30 each; MOVING minus PLAIN and STATIC minus PLAIN 0 frames on all 10 LOOMs.
+- The key file's modules are the files as they are now (sha256).
+- Each flight's line, card | key (its spikes, N_act peak, first-spike angle and takeoff frame): the card's equals the key's on all 90 (by code from the lines). On each of the 30 kind-and-seed pairs, the three arms' lines are equal (by code).
+- The LOOMs, the same in all three arms and on both paths:
+
+| seed | spikes | N_act peak | first spike | takeoff frame |
+|---|---|---|---|---|
+| 51 | 5 | 1 | 36.15° | 177 |
+| 52 | 20 | 3 | 51.42° | 190 |
+| 53 | 20 | 3 | 52.22° | 192 |
+| 54 | 5 | 1 | 34.30° | 205 |
+| 55 | 5 | 1 | 41.80° | 185 |
+| 56 | 5 | 1 | 39.51° | 220 |
+| 57 | 5 | 1 | 38.58° | 223 |
+| 58 | 5 | 1 | 39.85° | 202 |
+| 59 | 20 | 2 | 51.05° | 230 |
+| 60 | 20 | 2 | 53.30° | 210 |
+
+- RECEDE and PASS: no spike in any arm, on either path.
+
+**What it says.** Through the fly's own model eye (the card's, held to the striped key by PICTURE), neither still nor moving stripes changed the chain's escape on these 90 flights. This agrees with the series' summary ("The fly's looming array is not fooled by the stripes the way the crabs are"), now through the engine's scene and the fly's eye rather than Round 3's fine pixels. It is the model's prediction, not a claim about a real fly or cuttlefish. The flights are stage 1's approach: Round 3's partial effect at its fast approach (50 ms) was not tested here.
+
+**Inferences (not rows; untested here):**
+- The reader compares the flights' integer summaries. Whether the stripes changed any frame's N_act, or any unit's response below those summaries, was not read.
+- Why nothing moved: through the eye the bands are a small dimming (13.4's probe 1: at most 0.094 a cell). Whether wider bands, a slower ball or a nearer start would show an effect was not checked.
+
+**Said before the reading** (in the card file's commit, 40abf2d47):
+- For about two minutes of the card run (1797945586 to 1797945719), a stray process ran beside it: the stage-1 sweep (`tools/flyDaySweep.mjs`, which has no `--dry`), started by mistake in a scratch copy of the tree, with a copy of the tree (970 MB) just before it.
+- It mutated and restored only the copy's files; git status showed the repository untouched. One gate process ran at a time, on one of the four cores.
+- Stage 5's frame times are information only, and no row reads them. At the run's mean pace that window is about flights 35 to 39 (an inference).
+
+**NOT CHECKED (beyond 13.6):**
+- the N_act series and the units' responses between arms, frame by frame;
+- Round 3's fast approach through the engine's eye;
+- other band widths, counts or speeds than 13.2's;
+- the striped predator in the day act;
+- the card on a hardware adapter (T).
+
+**The page's words now quote this verdict.** `brain/flyDayStealthText.mjs`'s `STAGE5_VERDICT` is the sentence below, quoted from this section. The edit is text only, and the module is outside the key file's modules (13.7).
+
+> SUPPORTED: through the fly's own model eye, neither still nor moving stripes changed the escape. On every seed the striped predator gave the plain one's spikes, peak, first-spike angle and takeoff frame, and no striped RECEDE or PASS spiked.
+
+Its gates hold it to this section: the stealth gate's section 9 (the quote is in 13.8 and not in 13.7, and the page's last line quotes it) and the page gate's 2f (the page's box shows it).
+
+After the edit: the stealth gate 112/112 (5 s); the page gate's stage-5 sections (`--5-only`) 13/13 (342 s). The sweep's mutant 73 now unquotes the verdict, and a new mutant 128 changes a word of the quote. Both are red, and all 142 of the sweep's mutants apply once.
+
+Stage 5 is closed. Stage 6 (the CPU eye) was registered before it was read, as section 14.
+
+## 14. STAGE 6 REGISTRATION: the CPU eye, the threat act without WebGPU (2026-12-22, written before any stage-6 code exists; Keith: "after stage 4, lets do stage 5 and stage 6")
+
+**Stage 6 is defined here.** Section 5 lists five stages, and Keith asked for a sixth. None was written down, so this section takes the item section 4 left open: "Desktop with WebGPU first; a CPU fallback for the chain is a later question." Stage 1's NOT CHECKED list also named "SwiftShader or CPU fallbacks". This reading of "stage 6" is mine, not Keith's. If he meant another stage, this one stands on its own and the other gets its own section.
+
+**Where things stand.**
+- fly-day.html's threat act needs a WebGPU device, because the card renders the eye's view. A page with no device gets no threat act.
+- On this container's software WebGPU (SwiftShader), a card frame is slow. Stage 5's try-out gave a median of 172 ms for the whole frame, 167 ms of it the eye.
+- The views are drawn on 2D canvases. Only the eye needs WebGPU.
+
+**The question.** Can the threat act, with stage 5's toggle, run on the CPU in real time, while showing the fly exactly the eye the answer key shows it?
+
+**The CPU eye** is the answer key made fast: flyEngineView.keyEyeView (for PLAIN) and flyDayStealth.keyEyeStriped (for STATIC and MOVING), at stage 1's key settings of 512 × 256, ss 2.
+- With the ground off (the threat act's scenes), every ray that misses the predator returns the sky. A pixel whose sub-samples all miss holds the sky's value, by panoramaFromFunction's own sum.
+- So only the pixels near the predator need their rays: those whose centre lies within the ball's angular radius, plus the largest angle from a pixel's centre to one of its sub-samples, plus a margin.
+- Each cell's value is flyEyeView's gather: a fixed weighted sum over a fixed list of pixels, in a fixed order. The lists and the weights can be computed once.
+
+### 14.1 What was computed before this registration (said first)
+
+The probes are scratch scripts, not committed.
+- **Where they ran.** In a copy of the engine's code taken before stage 5's page sweep, on throwaway flights of seed 66, which no registered or try-out flight below uses. All used stage 1b's sky lead with the takeoff on.
+- **Their times are high.** They were measured while stage 5's page sweep or page gate ran on the same four cores.
+
+- **Probe 1: smaller panoramas instead.** keyEyeView at smaller sizes against 512 × 256 at ss 2, on every third frame of LOOM 66 (the flight driven by the full key), by section 47's C4 measure. That measure is 100 × |cpu − key|, with the bounds median 0.02, p95 1.5 and max 4.0:
+
+  | panorama | median | p95 | max |
+  |---|---|---|---|
+  | 64 × 32, ss 1 | 0.000 | 0.000 | 34.4 |
+  | 96 × 48, ss 1 | 0.000 | 0.000 | 19.4 |
+  | 128 × 64, ss 1 | 0.000 | 0.000 | 11.7 |
+  | 128 × 64, ss 2 | 0.000 | 0.000 | 6.0 |
+  | 192 × 96, ss 1 | 0.000 | 0.000 | 7.3 |
+  | 256 × 128, ss 1 | 0.000 | 0.000 | 5.6 |
+
+  Most cells see only sky, so the median and p95 are 0. Near the ball every size misses C4's max, because a far, small ball is point-sampled. **So the CPU eye keeps the key's own panorama.**
+- **Probe 2: the CPU eye against keyEyeView on PLAIN's LOOM 66.**
+  - It was bit-equal on all 54 frames compared (every fourth frame). The flight, driven by the CPU eye's own values, had 213 frames, 5 spikes and the takeoff at 203.
+  - Its setup took 201 ms. The largest centre-to-sub-sample angle was 0.2486 degrees (measured); the margin was 0.02 radians.
+  - Its time a frame (contended): median 4.18 ms, p95 10.42, max 30.16. Pixels traced: median 102, max 2,584.
+- **Probe 3: the page's arithmetic against node's.** 200,000 random inputs each, in this container's headless Chromium and in node (V8 12.4):
+
+  | function | outputs that differ | the largest relative difference |
+  |---|---|---|
+  | acos | 15,109 | 2.2e-16 |
+  | asin | 11,925 | 2.2e-16 |
+  | atan2 | 35,727 | 2.2e-16 |
+  | sin | 6,622 | 2.2e-16 |
+  | cos | 6,555 | 2.2e-16 |
+  | exp | 19,268 | 2.2e-16 |
+  | pow | 20,013 | 2.2e-16 |
+  | sqrt, hypot | 0 | - |
+
+  Each difference is the last bit. **So the page's CPU eye cannot be bit-equal to node's**, and the page is compared with node by outcomes (14.3).
+- **Probe 4: the CPU eye with the striped kind** (flyDayStealth.lumaStriped, MOVING's LOOM 66): bit-equal to keyEyeStriped on all 36 frames compared (every sixth). The flight took off at 203. Time a frame (contended): median 4.94 ms, p95 15.97, max 51.64.
+- **Probe 5: the work by kind, PLAIN and MOVING on seed 66** (contended):
+
+  | flight | frames | pixels traced: median / p95 / max | frames over 2,000 | ms a frame, PLAIN: median / p95 / max | MOVING |
+  |---|---|---|---|---|---|
+  | LOOM | 213 | 102 / 1,542 / 2,584 | 5 | 5.17 / 14.19 / 35.55 | 4.81 / 15.29 / 21.50 |
+  | RECEDE | 201 | 100 / 2,075 / 14,336 | 11 | 5.48 / 11.29 / 100.40 | 5.50 / 18.11 / 103.03 |
+  | PASS | 198 | 1,711 / 1,720 / 1,721 | 0 | 9.28 / 14.48 / 25.36 | 14.39 / 19.63 / 23.55 |
+
+  - RECEDE starts near: 14,336 pixels at its first frame after the lead, 2,330 by its tenth.
+  - PASS 66 circles the fly at 5.8 cm (the ball 30 degrees across), from azimuth 95 degrees through the panorama's seam at 180. During the sky lead, 14 pixels are traced (the hidden ball, DAY_THREAT.hide).
+  - **Against keyEyeView (PLAIN):** bit-equal at PASS 66's frames 0, 40, 60, 80, 120 and 160, at all 18 of its frames 180 to 197 (the seam), and at all 10 of RECEDE 66's frames 50 to 59.
+- **The page's other parts**, from stage 5's card try-out file (753 frames, this container's Chromium):
+  - the three views drawn: median 3.40 ms (p95 5.00, max 25.6);
+  - the model step: 1.0 ms (p95 1.6);
+  - the bridge: 0.2 ms;
+  - the Giant Fiber: at most 0.2 ms.
+- **Not run before this registration:** the CPU eye in a page, any flight below, and the CPU eye with nothing else running. **The forecast on D3-CPU (14.4) is informed by the probes' contended times.**
+- **Stage 5's registered runs** were running while this section was written. None of their results had been read, and nothing here depends on them.
+
+### 14.2 Fixed choices
+
+- **The CPU eye** (`brain/flyDayCpuEye.mjs`, new):
+  - **Built once per eye:**
+    - each cell's gather list (pixel indices and weights) in flyEyeView.gatherDetail's order and arithmetic, with its weight sum;
+    - each pixel's sub-sample directions, as panoramaFromFunction computes them.
+  - **Each frame:**
+    1. The panorama is filled with the sky's pixel value: panoramaFromFunction's mean of ss × ss sky lumas.
+    2. A pixel is traced if its centre is within asin(r / d) + the largest centre-to-sub-sample angle + 0.02 radians of the ball's centre direction, where d is the eye's distance from the ball's centre. A traced pixel's value is panoramaFromFunction's mean of its ss × ss sub-samples, by the arm's luma: flyEngineView.lumaAlong for PLAIN, flyDayStealth.lumaStriped for STATIC and MOVING.
+    3. Every cell is gathered from its list. A cell may instead take a value computed once from an all-sky panorama by the same loop, when none of its pixels was traced.
+  - An eye within a ball traces every pixel. A scene with the ground on, or more than one ball, is refused.
+- **The page** (`brain/flyDayCpuPage.mjs`, new): stage 5's act (13.2's arms, the MOSAIC bridge, flyModelFast on the 57 right-side units, the online Giant Fiber, the takeoff on, stage 1b's sky lead, the views drawn as stage 1's), with its values from the CPU eye instead of the card.
+  - It needs no device and no warm-up. The CPU eye is built before the first flight's clock is read. The card's settings (its size, ring and hearing) do not apply.
+  - **fly-day.html** offers the eye as a switch on the threat act (the card or the CPU). With no WebGPU device it uses the CPU, and says so. The other acts still need the card. Its seed box goes to 85, so the try-outs can be played.
+- **The flights:**
+  - PLAIN, STATIC and MOVING × LOOM, RECEDE and PASS × seeds 71 to 80, in stage 5's order: 90 flights.
+  - The try-outs are seeds 81 to 85. Seed 66 is the probes' throwaway, and 67 to 70 are not used.
+- **The page run:** `tools/ship/flyDay.mjs --stage 6`, in headless Chromium on this container, with no WebGPU device requested.
+  - **Stored frames:** every flight's every 10th frame from the end of the lead (k = 50, 60, ...) and its takeoff frame.
+  - **The page's own key:** after all 90 flights are run and timed, the page computes the answer key (keyEyeView or keyEyeStriped, 512 × 256 at ss 2) at each stored frame's view, in the same page, and compares it bit for bit with the CPU eye's values there.
+  - **The file keeps** every flight's N_act series, spikes, first-spike and takeoff frames, eyes and frame times. It also keeps the CPU eye's values at the stored frames (float64, base64), and the page's key comparison at each.
+- **The node run:** `tools/flyDayCpuRun.mjs --registered`, the same 90 flights on the CPU eye in node, in forked workers.
+  - At every frame it also computes the answer key and compares it with the CPU eye's values bit for bit.
+  - Each flight is driven by the CPU eye's values.
+- **The whole frame** of D3-CPU is stage 1's: the world step, the eye, the bridge, the model's step, the online Giant Fiber and the views drawn, on performance.now(). It covers every frame of the 90 flights, with no slow motion.
+  - **The machine is this container**: four cores, the page's main thread, nothing else running.
+  - It is a CPU, so this is not the rig's T. Its result belongs to this machine and is labelled so.
+
+### 14.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **GF** (integrity) | Node's re-run of the Giant Fiber on the page's own N_act, every page flight (`rerunGf`) | Equal spikes on all 90, or nothing is weighed |
+| **EXACT** | In node, the CPU eye's values against the answer key's, at every frame of every flight | Bit-equal at every frame of all 90 |
+| **EXACT-PAGE** | In the page, the CPU eye's values against the page's own answer key, at the stored frames | Bit-equal at every stored frame of all 90 |
+| **D3-CPU** | The page's whole frame on the CPU eye | Median ≤ 16.7 ms and p95 ≤ 33 ms (stage 1's D3; the nearest rank, `flyDayStage1Agg.nearestRank`), over every frame of the 90 flights |
+| SAME | The page's N_act series against node's run of the same flight | Predicted: equal at every frame of all 90 |
+| D1-SAME | The page's D1 outcome (stage 1's rule, `d1Of`) against node's | Predicted: equal on all 90 |
+| reported | the page's stored values against node's CPU eye at the same views (the largest difference); the CPU eye's own time a frame, by arm and kind; the frames over 16.7 ms; D1 by arm, page and node; the setup's time | - |
+
+**The verdict:**
+- **SUPPORTED** (the threat act and its toggle run without WebGPU in real time on this machine, showing the fly the answer key's eye): GF, EXACT, EXACT-PAGE and D3-CPU all hold.
+- **NOT SUPPORTED:** GF holds, and EXACT, EXACT-PAGE or D3-CPU misses.
+- If GF misses, nothing is weighed.
+
+**What each miss would say:**
+- **EXACT or EXACT-PAGE** missing: the CPU eye's shortcut leaves out something the key sees. The frames and cells are reported. That would be a fault of this build, not a finding about the fly.
+- **D3-CPU** missing: the eye is exact but too slow on this machine. The frames over the budget are reported by kind.
+
+### 14.4 Forecasts (written now, before any stage-6 code)
+
+| row | forecast | why |
+|---|---|---|
+| GF | 97% | Equal in every page run so far |
+| EXACT | 90% | The probes were bit-equal on all 124 frames compared, the seam and RECEDE's near frames among them. Untested: about 18,000 frames, the views after each takeoff, STATIC's bands |
+| EXACT-PAGE | 92% | The same code on both sides, in one page's arithmetic. The risk is a step of the key that the CPU eye computes in another order |
+| D3-CPU | 80% | The probes' eye times (contended) were a median of about 5 ms on LOOM and RECEDE, and 9 to 14 on PASS. The page's other parts are about 4.6 ms (median) and 7 (p95). PASS is about a quarter of all frames, so the p95 should fall among PASS's frames, about 15 to 25 ms. RECEDE's near frames (100 ms in probe 5) are under 2% of frames. The risks: the page's JS slower than node's, its garbage collector, and the time being this machine's |
+| SAME | 85% | The page's values differ from node's in last bits (probe 3). The chain's integer outcomes held through larger differences before: the card against the key (about 1e-2 a value) in stage 5's try-out, and stage 4a's page against node |
+| D1-SAME | 95% | A flipped frame rarely changes a flight's outcome |
+| SUPPORTED | 65% | 0.97 × 0.90 × 0.92 × 0.80 is 0.64; EXACT and EXACT-PAGE are not independent |
+
+### 14.5 The build (after this commit), the runs, the cost
+
+- **Older files edited:** `fly-day.html` (the eye's switch and the fallback) and `tools/ship/flyDay.mjs` (`--stage 6`). Their gates are re-run after.
+- **New:**
+  - `brain/flyDayCpuEye.mjs`, the CPU eye (above);
+  - `brain/flyDayCpuPage.mjs`, the act on the CPU eye;
+  - `tools/flyDayCpuRun.mjs --registered | --tryout`, the node run;
+  - `tools/flyDayStage6Agg.mjs <node> <page>`, the reader, committed before either file;
+  - `tools/ship/flyDayCpu-selfcheck.mjs`, the pure gate;
+  - new sections of `tools/ship/flyDayRun-selfcheck.mjs`, the page gate, among them the page with WebGPU taken away;
+  - a mutation sweep of both gates.
+- **The files:** `brain/flyDay-stage6.node.json` and `brain/flyDay-stage6-page.json`. Both are committed unread, then read once.
+- **Estimated cost:**
+  - the node run computes the full key at every frame: about 18,000 frames at about 0.3 s each, 90 minutes in one thread, about 25 on four workers;
+  - the page: the 90 flights at about 10 ms a frame (about 3 minutes), then the page's key at about 1,500 stored frames (about 9 minutes).
+  - They are run one after the other, so the page has the machine to itself.
+
+### 14.6 NOT CHECKED (planned)
+
+- the ground on (the CPU eye refuses it), more than one predator;
+- the other acts (orient, forage, the chase, the day) without WebGPU;
+- other machines, phones, other browsers;
+- the CPU eye in a worker thread;
+- the card's time on the rig (stage 1's T).
+
+### 14.7 Stage 6 built (2026-12-22): what exists, and what I saw before the registered runs (said first)
+
+**What exists.**
+
+| part | file | what it does |
+|---|---|---|
+| the CPU eye | `brain/flyDayCpuEye.mjs` | 14.2's constants (`CPU_EYE`), the flights (`flights6Of`), the answer key's values for a scene (`keyValuesFor`), the bit-for-bit comparison (`compareBits`: equal, the cells that differ, the largest difference, the first), float64 to base64 and back, and `makeCpuEye`, 14.2's eye |
+| the act | `brain/flyDayCpuPage.mjs` | `cpuActOnPage`: stage 5's act with its values from the CPU eye; the stored frames; the page's own key at them after every flight is run and timed; the setup's time |
+| the node run | `tools/flyDayCpuRun.mjs --registered \| --tryout [--workers n]` | the 90 flights on the CPU eye in forked workers, the answer key at every frame beside it, into one file with each module's sha256; prints no row |
+| the reader | `tools/flyDayStage6Agg.mjs <node> <page>` | the integrity checks, GF, EXACT, EXACT-PAGE, D3-CPU, SAME, D1-SAME, the reported figures, the verdict |
+| the page command | `tools/ship/flyDay.mjs --stage 6 [--tryout]` | the 90 flights in headless Chromium with no device asked for (the try-out: four); `--lead`, `--size` and `--hardware` are refused (14.2 fixes them) |
+| the page | `fly-day.html` | the threat act's eye switch (the card or the CPU); with the CPU, Play runs one flight and Measure the arm's 30 registered flights on the CPU eye; with no device, or with `?webgpu=off`, the page starts on the CPU eye and says why |
+| the pure gate | `tools/ship/flyDayCpu-selfcheck.mjs` | **85/85 checks, about 35 s.** Only try-out flights are run (seeds 81 to 85) |
+| the page gate | `tools/ship/flyDayRun-selfcheck.mjs` (sections 1i, 2g and 2h added; `--6-only` runs them alone) | **85/85 over all its sections (673 s)**, run before the sweep; the stage-6 sections alone (`--6-only`): 25/25 (92 s). 1i: the command's try-out and the node runner's try-out, with EXACT and EXACT-PAGE graded on them and SAME and D1-SAME said. 2g: the page with no device, by a launch without the WebGPU flag and by `?webgpu=off`, with forage played there. 2h: the eye switched to the CPU with a device, and back |
+| the sweep | `tools/flyDayCpuSweep.mjs` | **134 mutants**: 119 against the pure gate and 15 against the page gate's stage-6 sections (`--page`: the gate with `--6-only`). A gate that times out or is killed counts as STALLED, neither red nor green, and fails the sweep. **Every one red on its first full run, none green, none stalled, none failing to apply.** It ran in four copies of the tree at once: the 119 pure mutants split three ways (36 minutes), and the 15 page mutants in the fourth (36 minutes, about 2.4 a mutant under that load, a load average of about 4 to 7). Each red is on a check about the code mutated. Two ended the gate with an exception it does not catch (the base64 decoder refusing a short buffer, and a property missing from the command's file), which fails it as well. No red was a timeout. Each copy's six swept files came back as they were, and the tree's 13 changed and new files kept their sha256 throughout |
+
+**Where the code says more than 14.2 and 14.3, or differs from it** (fixed now, before any registered run):
+- **14.2's "The other acts still need the card" is wrong for two of them.** Forage and the chase render nothing on the card, so with no device they stay on. Only the orient act and the day are off. The page gate plays forage with no device (2g). It does not play the chase there (below).
+- **A device with no adapter.** Asked for WebGPU on a machine with no adapter, `gfx/device.requestDevice` does not throw. It answers with its null backend, which draws nothing.
+  - The page now takes only a device whose backend is `webgpu`. Anything else is no device, and the page says so.
+  - Before stage 6 the page took any device. Every earlier run had an adapter, so no earlier result is touched.
+  - The page gate's 2g found this. Its launch without the WebGPU flag got the null backend, and the page called itself ready on the card.
+- **The eye switch's id.** I first gave the switch the id `eye`, which the eye view's canvas already has. `el("eye")` then found the switch, and every act's eye view would have failed (`c.getContext is not a function`).
+  - The page gate's first run of 2g and 2h found it. The switch is now `eyeKind`.
+  - The pure gate now holds every id in the page to one element, and a mutant that brings the collision back is red.
+- **`?webgpu=off`.** The page's address can switch WebGPU off, so the fallback can be seen on a machine that has WebGPU. The page gate checks both ways in: the launch without the WebGPU flag, and the address.
+- **The yield.** After a frame's clock is read, the act yields once to the page's event loop by a message (`yieldTurn`; a timer would be clamped to 4 ms), so the page can paint. The yield is outside the timed frame. Without it, a flight on the CPU would hold the page for its whole length. The page gate holds a flight to at least 10 turns of a timer (2h).
+- **While the CPU is chosen, the lead is the sky and the jump is on, and both are held** (14.2: the flights are stage 5's). This is its own line, after stage 5's lines, which are kept word for word because older gates quote them.
+- **The machine.** The command records the cores and the load average before and after the page run. The reader reports them (`machineLine`). It is not a row.
+- **The test hooks.** A gate can script the act's CPU eye (`cpuOf`) and the node run's key (`keyOf`). The page's own key is never the CPU eye's. The pure gate uses `cpuOf` to make a CPU eye wrong in one cell: the page's key says so at every stored frame, in that cell only.
+- **The pure gate's stripe check, replaced.** Its first version required MOVING's PASS 83 to differ from PLAIN's in N_act, as proof that the runner sees the stripes.
+  - But the stripes do not change N_act (13.8), so that check could not catch a runner that drops the stripes. It failed on its first run for that reason, not for a fault in the code.
+  - It now logs every frame's scene, in node through the key and in the act through a scripted CPU eye. It holds each to the arm's scene, rebuilt from the flight and that frame's eye.
+  - Three new mutants are red under it: the act's `sceneOf` dropped, MOVING's scene swapped for STATIC's, and the runner's scene swapped. This is a change to a gate, not to a row.
+- **Older gates and sweeps followed the command's new stage** (as at 13.7):
+  - the stealth and whole gates' example of a refused stage is now `--stage 7`;
+  - flyDayChaseSweep's mutant 151 and flyDayStealthSweep's mutant 124, whose text is the command's stage list;
+  - `PAGE_SCRIPT_6`'s `onRun` is written without braces, so flyDayStealthSweep's mutant 123 still matches one place.
+- **The page run's start.** It starts after the node run, once the machine's 1-minute load average is under 1. The command records the load.
+
+**The older gates and sweeps** (after the last edits of `fly-day.html` and `tools/ship/flyDay.mjs`):
+- the pure gates: flyDay 79/79 (2 s), flyDayCompass 89/89 (35 s), flyDayForage 111/111 (30 s), flyDayChase 89/89 (10 s), flyDayWhole 95/95 (36 s), flyDayStealth 112/112 (5 s);
+- flyDaySweep in full, since `tools/ship/flyDay.mjs` changed: 66/66 red;
+- the others with `--dry`: Compass 68/68, Forage 107/107, Chase 175/175, Whole 137/137, Stealth 142/142;
+- the older mutants whose text changed, run alone: Chase 151 red; Stealth 123, 124 and 126 red.
+- **After this section was written** (the pure gates read the note), all seven pure gates again: flyDay 79/79 (2 s), flyDayCompass 89/89 (35 s), flyDayForage 111/111 (35 s), flyDayChase 89/89 (14 s), flyDayWhole 95/95 (45 s), flyDayStealth 112/112 (6 s), flyDayCpu 85/85 (37 s).
+
+**What I saw before the registered runs:**
+- **The command's try-out** (`node tools/ship/flyDay.mjs --stage 6 --tryout`), run by the page gate's 1i on each of three runs. The flights: PLAIN LOOM 81, STATIC RECEDE 82, MOVING PASS 83 and MOVING LOOM 84.
+  - EXACT-PAGE: 70 of 70 stored frames bit-equal. EXACT (the node runner's try-out): 867 of 867 frames bit-equal.
+  - SAME and D1-SAME: N_act equal and D1 met on all four, page and node. The takeoffs: PLAIN LOOM 81 at frame 212 and MOVING LOOM 84 at 201 on both; neither RECEDE 82 nor PASS 83 took off.
+  - The page's stored values against node's CPU eye at the same views: **70 of 70 frames not bit-equal**, as 14.1's probe 3 found. SAME holds through it here.
+  - **The whole frame on the try-out** (867 frames each time, nothing else of mine running): median 6.50, 6.30 and 3.60 ms; p95 14.90, 20.50 and 9.90 ms. So this machine's speed varies by about two between runs of the same flights. All six figures are inside D3-CPU's bounds. The try-out is no registered flight.
+- **The node runner's try-out** (`node tools/flyDayCpuRun.mjs --tryout --workers 4`, 61 s; its file is in my scratchpad, not committed):
+  - PLAIN LOOM 81: 218 frames (50 of them the lead), 20 spikes, the first spike and the takeoff at frame 212, N_act's peak 2;
+  - STATIC RECEDE 82: 238 frames, no spike; MOVING PASS 83: 203 frames, no spike;
+  - MOVING LOOM 84: 208 frames, 20 spikes, the first spike and the takeoff at 201, peak 2;
+  - D1 met on all four, and every frame bit-equal to the key.
+  - The pixels traced a frame: a median of 101 to 105 on the LOOMs and the RECEDE, and 1,714 on the PASS; at most 11,749 (on the RECEDE), of 131,072.
+- **The act in node, while the pure gate was being written** (MOVING PASS 83: 203 frames, 16 stored, no spike): the whole frame's median 11.08 ms and p95 14.11 ms, with other work running. Said; it is node, not the page.
+- **The forecasts stay as written** (14.4).
+- **No registered flight has been run**, in node or on the page.
+
+**NOT CHECKED (added):**
+- the chase played with no device (2g plays forage);
+- the page's Measure on the CPU eye (it would run 30 registered flights; the gate plays one try-out flight);
+- a browser that has WebGPU but no adapter for another reason (only this container's launch without the flag, and the address);
+- the page's time under another load, or a second page run.
+
+**The runs, next, each committed unread and read once with `node tools/flyDayStage6Agg.mjs brain/flyDay-stage6.node.json brain/flyDay-stage6-page.json`:**
+
+```
+node tools/flyDayCpuRun.mjs --registered --workers 4 --out brain/flyDay-stage6.node.json
+node tools/ship/flyDay.mjs --stage 6 --out brain/flyDay-stage6-page.json
+```
+
+### 14.8 Stage 6 read (2026-12-22): the registered runs, read once with the reader committed before them
+
+**The files:**
+- **The node run:** `brain/flyDay-stage6.node.json` (716,436 bytes, sha256 90a6d1cf…), made by `node tools/flyDayCpuRun.mjs --registered --workers 4 --out brain/flyDay-stage6.node.json`. It took 1,259 s; 14.5 said about 25 minutes on four workers.
+- **The page run:** `brain/flyDay-stage6-page.json` (15,989,445 bytes, sha256 b432d442…), made by `node tools/ship/flyDay.mjs --stage 6`. It took 526 s; 14.5 said about 12 minutes.
+  - It started after the node run, once the 1-minute load average was under 1 (14.7). The wait was 50 s, and the load then was 0.84.
+- Both were committed unread at 5fb56f424. They were read once with `node tools/flyDayStage6Agg.mjs brain/flyDay-stage6.node.json brain/flyDay-stage6-page.json`, the reader of e159747c2 (9 s).
+
+**VERDICT: SUPPORTED.** GF, EXACT, EXACT-PAGE and D3-CPU all hold.
+
+| row | forecast | result |
+|---|---|---|
+| GF | 97% | **HOLDS.** Node's re-run of the Giant Fiber on each page flight's own N_act gives its spikes on 90 of 90 |
+| EXACT | 90% | **HOLDS.** In node, the CPU eye against the answer key at every frame: 18,708 frames compared, 0 differ |
+| EXACT-PAGE | 92% | **HOLDS.** In the page, the CPU eye against the page's own key at the stored frames: 1,488 frames compared, 0 differ |
+| D3-CPU | 80% | **HOLDS.** The page's whole frame on this machine: median 5.30 ms (bound 16.7), p95 14.30 ms (bound 33), over 18,708 frames |
+| SUPPORTED | 65% | **came** |
+| SAME | 85% | **CAME.** The page's N_act series equals node's on 90 of 90 |
+| D1-SAME | 95% | **CAME.** The page's D1 outcome equals node's on 90 of 90 |
+
+**The forecasts' score** (Brier, by code from the reader's lines and 14.4's table): **0.0293 over 7 rows, all 7 came.** Stage 2's was 0.090, stage 3's 0.0968, stage 4a's 0.1674, stage 4b's 0.0613 and stage 5's 0.0673. With every row coming, the score is the forecasts' own doubt, and the largest share is SUPPORTED's 65%.
+
+**Reported (from the reader's lines):**
+- The node file's modules are the files as they are now (sha256).
+- **The page's stored values against node's CPU eye at the same views:** 1,488 frames, **all 1,488 not bit-equal**, the largest difference 9.10e-15. So the page's arithmetic and node's differ in the last bits at every stored frame, as 14.1's probe 3 found. Each side still equals its own key bit for bit, and the N_act series are equal.
+- **The eye's time a frame and the whole frame**, by arm and kind (ms, median / p95 / max):
+
+| arm, kind | eye | whole | frames |
+|---|---|---|---|
+| plain loom | 0.30 / 5.00 / 11.30 | 3.90 / 9.20 / 33.20 | 2,085 |
+| plain recede | 0.40 / 5.80 / 53.90 | 5.40 / 10.90 / 60.40 | 2,095 |
+| plain pass | 3.20 / 6.50 / 10.20 | 6.40 / 12.30 / 22.00 | 2,056 |
+| static loom | 0.40 / 7.10 / 19.30 | 4.40 / 10.90 / 24.70 | 2,085 |
+| static recede | 0.40 / 9.90 / 97.20 | 5.10 / 15.00 / 105.10 | 2,095 |
+| static pass | 5.00 / 10.30 / 11.50 | 8.20 / 16.40 / 21.50 | 2,056 |
+| moving loom | 0.40 / 6.70 / 22.40 | 3.50 / 10.40 / 28.70 | 2,085 |
+| moving recede | 0.40 / 7.50 / 60.60 | 3.60 / 11.80 / 64.90 | 2,095 |
+| moving pass | 5.20 / 9.80 / 15.20 | 8.50 / 15.60 / 29.00 | 2,056 |
+
+- **Frames over 16.7 ms**, by kind: LOOM 52 of 6,255, RECEDE 207 of 6,285, PASS 78 of 6,168.
+- **D1 by arm:** 30 of 30 in each arm, on the page and in node.
+- **The costs:** the CPU eye's build 199.90 ms in the page; the page's own key 388.71 s for 1,488 frames; the node run 1,258.18 s on 4 workers.
+- **The machine:** 4 cores, and the page saw 4. The load average (1 / 5 / 15 min) was 0.84 / 2.83 / 3.51 before and 1.08 / 1.36 / 2.44 after. The browser was HeadlessChrome 159.0.8154.112 on Linux x86_64.
+
+**What it says.** On this machine, with the page to itself, the threat act and its stealth toggle ran without WebGPU in real time: a median frame of 5.30 ms and a p95 of 14.30 ms, against stage 1's bounds of 16.7 and 33. And the CPU eye showed the fly the answer key's eye:
+- bit for bit at every one of the 18,708 frames in node;
+- bit for bit at every one of the 1,488 stored frames in the page, against the page's own key.
+
+The page and node gave the same N_act at every frame of every flight, and the same D1 outcome on all 90. That held although their CPU eyes differ in the last bits at every stored frame compared.
+
+**Inferences (not rows; untested here):**
+- **The slowest frames are RECEDE's near ones.** RECEDE's eye maximum (53.90 to 97.20 ms) and its 207 frames over 16.7 ms belong with the frames where the ball is close and the eye traces many pixels. The try-out's most traced was 11,749, on RECEDE 82 (14.7). Read from the times by kind, not by frame.
+- **The p95 falls among PASS's frames**, as 14.4 reasoned: PASS's whole-frame p95 is 12.30 to 16.40 ms, against LOOM's 9.20 to 10.90.
+- **D3-CPU's margin is this machine's, on this run.** The try-out's three runs of the same flights gave p95s from 9.90 to 20.50 ms (14.7), so a second registered run could differ by about that much. The bound's margin here is a little over two.
+
+**Said before the reading:**
+- **The run script's first start ran nothing.** It was not marked executable, and the shell refused it (exit 126). No file was written. It was started again through `bash`, and that is the run above.
+- **What else ran.** During the node run, I ran three small read-only node scripts for stage 7's registration: two reads of Part 48's run file, and the check of the lattice's sign. They took a few seconds of one core, and no file of stage 6 was touched. The node run's time is reported, and no row reads it. During the page run, nothing of mine ran except reading its log, the process list and the clock.
+
+**The page's words.** `fly-day.html`'s CPU text says the eye's values are "the key's to the last bit". It was written in the build. EXACT and EXACT-PAGE now support it on these 90 flights. The page quotes no verdict for stage 6, and it is not edited.
+
+**NOT CHECKED (beyond 14.6 and 14.7):**
+- a second page run, to measure D3-CPU's spread on the registered flights;
+- the frame times by frame (only by arm and kind are read);
+- the CPU eye's values against the card's (stage 6 runs no card).
+
+Stage 6 is closed. Stage 7 (the escape's direction) is registered next, as section 15, before any of its code and before the data it tests is fetched.
+
+## 15. STAGE 7 REGISTRATION: the escape's direction, forward or backward, from LC4 onto DNp11 and DNp02 (2026-12-22, written before any stage-7 code exists and before the data it tests is fetched; Keith: "Would we be able to to extend this into stage 7 and stage 8?")
+
+**What stage 7 is.** The model fly jumps when its Giant Fiber spikes, but the jump's direction is a shortcut: `takeoffVelocity` takes the threat's true position. Stage 7 asks whether the connectome can give the direction instead.
+- **The paper it rests on:** Dombrovski et al. 2023 (Nature 613:534–542, PMC9849133). Two descending neurons downstream of LC4 set the takeoff's direction: DNp11 forward and DNp02 backward. LC4's synapses onto them run in opposite gradients along the lobula's front-to-back axis.
+- **This changes my earlier sketch of stage 7**, which read the direction from the two eyes' LPLC2 activity onto the Giant Fiber. The paper says the Giant Fiber "is not expected to control the escape takeoff direction". So stage 7 is LC4 onto DNp11 and DNp02, and the Giant Fiber only says when. Stages 7 to 10 are my definitions; Keith can redirect them.
+- **Stage 7 is node only.** The day act takes the direction in stage 10.
+
+### 15.1 What was read and computed before this registration (said first)
+
+- **Read** (2026-12-22, PMC9849133): the article from its start through Figure 3's legend, word for word, with the references and the data statements. **Not read word for word:** the rest of Figure 3, Extended Data Figures 4 onward, Figures 4 to 6, the Discussion and the Methods.
+  - "Activation of DNp11 evoked forward takeoffs ... whereas activation of DNp02 and DNp04 together evoked a strong bias towards backward takeoffs."
+  - "As activation of DNp04 alone resulted in omnidirectional takeoffs ... we reasoned that DNp02 was the main contributor to the movements leading to backward takeoff."
+  - "antiparallel synaptic number gradients along the lobula anterior–posterior (A–P) axis for DNp02 and DNp11." "The orientation of these gradients corresponds to the backward- and forward-jumping motor outputs of DNp02 and DNp11, respectively."
+  - "A–P gradients were not seen in LC4 connectivity onto the GF and DNp04."
+  - "GF activation does not drive postural adjustments and is not expected to control the escape takeoff direction."
+  - "Flies orient their escape takeoff away from the direction of a looming stimulus" (its reference 28: Card and Dickinson 2008).
+  - The stimuli were looms from "the front (azimuth 0°), side (azimuth 90°), or back (azimuth 180°)", at elevation 45° in Extended Data Figure 2. The text read gives no mean takeoff angles, proportions or sample sizes.
+  - Its connectomes were FAFB (55 LC4 traced) and the hemibrain (71). **The male CNS, this repository's connectome, is not one of them.**
+- **Not read:** Card and Dickinson 2008. It is not on PMC, and its copies are on hosts this container does not allow.
+- **My reading of the gradients' direction** (an inference, not a quote): DNp02 makes backward jumps and flies jump away from the loom, so DNp02 should take more synapses from the LC4 cells that view the front. DNp11 should take more from those that view the rear.
+- **The data, checked without fetching anything:**
+  - `vendor/male-cns/` holds no LC4 synapse onto DNp02 or DNp11. `lc4-loom-circuit.json` is LC4 onto DNp04 only (LC11's rule chose DNp04).
+  - DNp02 and DNp11 appear only as Giant Fiber inputs (`giant-fiber-input-signs.json`) and in `lc-inhibition.json`. The Giant Fiber's type in the release is DNp01.
+  - The route for a new fetch is the one PROVENANCE.md records: the release's public flat tables (no token) through `tools/maleCnsFlatExtract.py`. With `--check` it reproduced the Neuprint fetches exactly.
+- **The geometry, computed** (no LC4-to-DN synapse was read, and no LC4 unit was run):
+  - Part 48's committed run (`brain/flyLatticeCalibration48Run.json`) gives every LC4 and LPLC2 cell a calibrated azimuth and elevation in Zhao's frame: azimuth positive to the fly's right, 0 at the front. Zhao's map itself is not committed. The 55 right LC4 cells lie at azimuth 4.4° to 141.1°, elevation −67.0° to 64.7°, and 52 of them are inside the map.
+  - **The sign.** Over the fly day's 57 right LPLC2 units, the day's placement (`flyEmdLplc2Gf.latticeUnits`) against Part 48's calibrated azimuth gives Spearman −0.999. Its elevation against Part 48's gives +0.967.
+    - So a larger lattice azimuth, a larger frame x, is more frontal.
+    - That is also the frame's own projection: `flyEyeToFrame.pixelDirections` puts a direction at azimuth 20° (on the horizon) at frame x 150, 60° at 99 and 100° at 49. So the two conventions agree.
+  - Placed by latticeUnits' own rule on their lobula centroids, about the right LPLC2 cells' lobula-plate centre, **31 of the 55 right LC4 cells fall inside the 200 × 150 frame** (x 10.8 to 187.4). Within 20° of the frame point of a loom at azimuth 20°, 60° and 100° (measured on the frame, at its 0.59° a pixel) lie 3, 3 and 4 of them.
+  - The frame is centred on the eye's axis (azimuth 60°, elevation 0: `flyEyeView.EYE`, "from memory") and is 118° wide. Stage 1's LOOMs all come from azimuth 50° to 70°.
+- **The probes** (stage 6's chain on the CPU eye: the PLAIN arm, the sky lead, the takeoff on; the LPLC2 units and the Giant Fiber only, with no LC4 unit; script in my scratchpad):
+  - On the throwaway seed 86 (elevation 0, speed 30), the Giant Fiber spiked at every azimuth tried: 10°, 15°, 20°, 25°, 30°, 40°, 60°, 80°, 90°, 95°, 100°, 105°, 110° and 115°. It gave 5 spikes, and 20 at 60°. The first spike came at frames 182 to 202 of 207.
+  - On the throwaway seeds 87 to 90 (their own LOOM elevation and speed), at azimuths 20°, 60° and 100°: it spiked on all 12, the first spike at frames 162 to 192.
+  - The fast model's units report only an on-or-off flag, and N_act's peak was 1 or 2 on every probe. That is why the read-out below uses the graded motion, not the flags.
+- **No stage-7 code exists**, and no LC4 unit has been run.
+
+### 15.2 Fixed choices
+
+- **The fetch** (new; recorded in PROVENANCE.md as the earlier ones were):
+  - from the release's flat tables, the same files and sha256 PROVENANCE.md records: `body-annotations-male-cns-v1.0-minconf-0.5.feather` and `connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather`;
+  - the types LC4, DNp01 (the Giant Fiber), DNp02, DNp04 and DNp11, with every connection among them, by `tools/maleCnsFlatExtract.py`, into `vendor/male-cns/lc4-direction-circuit.json`;
+  - it is run twice and must give the same bytes; its LC4-onto-DNp04 edges must equal `lc4-loom-circuit.json`'s.
+- **When it is fetched:** after the stage-7 code is built and gated, on made-up weights. It is committed unread. Nothing computes a gradient or a read-out on it before the registered run except the run and the reader.
+- **The weights:** w_k,i is right LC4 cell i's synapse count onto the DN type k on the right. It is summed over the type's cells with a right soma.
+- **The LC4 units:** the 31 right LC4 cells inside the frame, placed by latticeUnits' rule on their lobula centroids, about the right LPLC2 cells' lobula-plate centre (15.1).
+  - **Each unit's activity is LPLC2's motion measure standing in for LC4's.** It reads the LPLC2 model's own summed-area tables (`flyModelFast`'s `tables()`), after that model's step. It takes four boxes of an LPLC2 unit's size and shape at the LC4 cell's place (`boxCorners`, `boxAt`).
+  - a_i(t) = pos(Lr) + pos(Ll) + pos(Ld) + pos(Lu): each box's outward motion, rectified at 0, with no threshold.
+  - LC4's own tuning, to a looming edge's angular speed, is not modelled. The LPLC2 units, their model and the Giant Fiber are not changed.
+- **The read-out:** for k = DNp02 and DNp11, the drive is D_k = Σ_t Σ_i w_k,i a_i(t) / Σ_i w_k,i. It sums over the 31 units and over every frame from the lead's end to the Giant Fiber's first spike, inclusive.
+  - Each DN's weights are normalised over the 31 units, so a uniform activation drives both alike, and only where the activity is decides.
+  - **BACKWARD** if D_DNp02 > D_DNp11; **FORWARD** if D_DNp11 > D_DNp02. **NONE** if they are equal (all activity zero among them), or if the Giant Fiber does not spike.
+- **The flights:** each seed's LOOM (`flyDay.threatSpec("loom", seed)`: its elevation and speed) with its azimuth set to one of three:
+  - **FRONT** 20°, **SIDE** 60° (the frame's centre) and **REAR** 100°: 40° either side of the centre, on the frame by 15.1.
+  - The PLAIN arm, stage 6's sky lead and takeoff, on stage 6's CPU eye (14.8: the answer key's eye bit for bit).
+  - **The seeds:** 91 to 100, each flown FRONT, SIDE and REAR, so 30 flights. The try-outs are 101 to 105; 86 to 90 were the probes' throwaways and are not used again.
+- **The Giant Fiber is not touched:** the read-out only reads the model's tables. Each flight is also run without the read-out (GF-SAME).
+- **GRADIENT's cells:** the right LC4 cells inside Part 48's map (52), each at Part 48's calibrated azimuth. Spearman's ρ uses average ranks for ties.
+
+### 15.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **FETCH** (integrity) | The tables' sha256 against PROVENANCE.md's; the extract run twice; its LC4-onto-DNp04 edges against `lc4-loom-circuit.json`'s | All hold, or nothing is weighed |
+| **GF-SAME** (integrity) | Each flight's Giant Fiber spikes and takeoff frame, with the read-out and without it | Equal on all 30, or nothing is weighed |
+| **GRADIENT** | Spearman ρ between a right LC4 cell's calibrated azimuth and its synapses onto the right DNp02 (ρ02) and the right DNp11 (ρ11), over the 52 cells | ρ02 ≤ −0.3 and ρ11 ≥ +0.3 |
+| **FRONT** | The read-out on the 10 FRONT LOOMs | BACKWARD on at least 9 |
+| **REAR** | The read-out on the 10 REAR LOOMs | FORWARD on at least 9 |
+| FLAT | The same ρ for the Giant Fiber (DNp01) and DNp04 | Predicted: \|ρ\| < 0.3 for both ("A–P gradients were not seen") |
+| reported | the SIDE looms' read-outs; D_DNp02 and D_DNp11 on every flight; the Giant Fiber's first spike; ρ over the 31 frame cells by frame x; the left side's ρ (mirrored); each DN's total synapses from the right LC4 cells; what the Giant Fiber's and DNp04's weights would read | - |
+
+**The verdict:**
+- **SUPPORTED** (the male CNS carries the paper's gradients, and the model, reading them, jumps away from the loom): FETCH and GF-SAME hold, and GRADIENT, FRONT and REAR all hold.
+- **NOT SUPPORTED:** the integrity rows hold and any of GRADIENT, FRONT and REAR misses.
+- If an integrity row misses, nothing is weighed.
+
+**What each miss would say:**
+- **GRADIENT** missing: the male CNS does not show the gradients at this strength along Part 48's azimuth. That azimuth standing in for the lobula's A–P axis is my inference. It says nothing against the paper's two connectomes.
+- **FRONT or REAR** missing with GRADIENT holding: the stand-in units or the read-out lose the gradient. For example, the loom may cover much of the frame before the Giant Fiber spikes.
+
+### 15.4 Forecasts (written now, before any stage-7 code and before the fetch)
+
+| row | forecast | why |
+|---|---|---|
+| FETCH | 95% | The route reproduced two Neuprint circuits exactly, and the same tables are named |
+| GF-SAME | 99% | The read-out writes nothing the chain reads |
+| GRADIENT | 70% | The paper saw the gradients in two connectomes. The male CNS is a third animal, male, and Part 48's azimuth is a stand-in for the A–P axis. ±0.3 is a modest bar for 52 cells |
+| FRONT | 60% | It needs GRADIENT, and enough of the stand-in's motion near the loom before the first spike. By 15.1, 3 or 4 units lie within 20° of each loom's centre |
+| REAR | 60% | The same |
+| FLAT | 45% | Both must hold. The paper saw no A–P gradient, but a weak one may still cross 0.3 |
+| SUPPORTED | 45% | 0.70 × 0.65: FRONT and REAR given GRADIENT, and the two together |
+
+### 15.5 The build (after this commit), the runs, the cost
+
+- **New:**
+  - `brain/flyDayDirection.mjs`: the constants, the LC4 units' places, the LC4 layer on the model's tables, the read-out, the flights, Spearman's ρ;
+  - `tools/flyDayDirectionRun.mjs --registered | --tryout`: the 30 flights in node, each with and without the read-out, into `brain/flyDay-stage7.json`; prints no row;
+  - `tools/flyDayStage7Agg.mjs <run>`: the reader, committed before the run. It computes GRADIENT and FLAT from the circuit and Part 48's angles, and reads FETCH's records, GF-SAME, FRONT and REAR;
+  - `tools/ship/flyDayDirection-selfcheck.mjs`, the pure gate, on made-up weights and the try-out seeds;
+  - `tools/flyDayDirectionSweep.mjs`, its mutation sweep.
+- **Then the fetch:** the circuit and its PROVENANCE.md entry, committed unread.
+- **Then the run:** `node tools/flyDayDirectionRun.mjs --registered --out brain/flyDay-stage7.json`, committed unread, then read once with `node tools/flyDayStage7Agg.mjs brain/flyDay-stage7.json`.
+- **Estimated cost:** the fetch about 0.5 GB from the release bucket (`pyarrow` installed from PyPI); the run about 60 flights at about 2 s each; the sweep about an hour.
+
+### 15.6 NOT CHECKED (planned)
+
+- the takeoff's angle: only its sign, forward or backward, is read;
+- the left eye and the left DNs (the left side's ρ is only reported);
+- DNp04's part and the mix of DNs, and the posture (the centre of mass) that makes the direction;
+- LC4's own tuning: the stand-in is LPLC2's motion measure;
+- looms from outside the frame (0° and 180°), and elevations other than stage 1's ±5°;
+- inhibition onto the DNs;
+- the female connectomes' own numbers;
+- the page and the day act (stage 10).
+
+### 15.7 Stage 7 built (2026-12-22): what exists, and what I saw before the fetch and the registered run (said first)
+
+**What exists:**
+
+| file | what |
+|---|---|
+| `brain/flyDayDirection.mjs` | The constants (`DIRECTION`). The LC4 units (`placeAbout`, `lc4Units`) and the layer (`createLc4Layer`). The weights (`weightsOf`) and the read-out (`driveOf`, `callOf`, `readOut`). Spearman's ρ (`ranks`, `pearson`, `spearman`). The flights (`directionSpec`, `flights7Of`, `directionFlight`). The reader's arithmetic (`canonicalCircuit`, `lc4ToDnp04`, `fetchCheck`, `gfSameOf`, `gradientOf`, `rowsOf`) |
+| `tools/flyDayDirectionRun.mjs` | The runner: `--registered` or `--tryout`, one process. Each flight is run with the layer and without it. **It reads no circuit**: it records every frame's activities, and the reader applies the weights |
+| `tools/flyDayStage7Agg.mjs` | The reader, committed here, before the fetch and the run |
+| `tools/flyDayDirectionFetch.mjs` | The fetch. It hashes the two tables, runs the extract twice, and writes the circuit and its record (`brain/flyDay-stage7.fetch.json`). The tables are downloaded by hand, as PROVENANCE.md records for the earlier circuits |
+| `tools/ship/flyDayDirection-selfcheck.mjs` | The pure gate: 101 checks, about 18 s, every flight on the try-out seeds 101 to 105 |
+| `tools/flyDayDirectionSweep.mjs` | Its sweep: 133 mutants |
+
+**Where the code says more than the registration** (decided before the fetch):
+- **"The same bytes."** The extract writes the time it ran (`fetchedAt`), so two runs never give the same bytes. FETCH compares the two runs, and the committed circuit, without their `fetchedAt`: the JSON parsed, `fetchedAt` dropped, written again (`canonicalCircuit`).
+- **FETCH checks two more things than 15.3 names:** the circuit's types are the five, and its LC4 cells are exactly the retinotopy file's 126. Both make the row stricter.
+- **A DN whose weights over the 31 units sum to 0 gives no drive, and the call is NONE.** 15.2 does not say what happens then.
+- **A spike in the lead would give an empty window, and NONE.** With the sky lead the ball is hidden, so it should not happen.
+- **Each run records whether its layer was on**, and the reader refuses a file in which the second run had it on too. Without this, a runner that reused the first run would pass GF-SAME.
+- **GF-SAME compares** the spikes' times bit for bit, and the first-spike and takeoff frames.
+- **The left side's ρ** (reported) uses Part 48's 70 left LC4 cells inside the map, with the azimuth mirrored (−az), onto the DNs with a left soma.
+- **A ρ is null when one side does not vary** (for example, a DN with no synapse from any of the cells). Then GRADIENT misses, or FLAT does not come.
+- **The extract runs as `python3 -I`**, with pyarrow 27.0.0 installed from PyPI.
+
+**The layer's timing** (seen on the try-outs). The motion detector needs a frame of delay. So the layer's first activity comes on the frame after the ball appears, frame 51 (the lead is 50 frames), on all 15 try-outs. The window "from the lead's end" therefore loses nothing.
+
+**What I saw before the fetch** (the try-outs, made-up weights only):
+- **The layer against the reference.** On try-out 101 FRONT, the layer equals the reference model's own maps (`flyEmdLplc2Gf.createModel`'s half-detector maps, integrated, at each LC4 place) at every unit and frame, bit for bit: 189 of 189 frames.
+- **The Giant Fiber** spiked on all 15 try-out looms. The first spikes came at frames:
+  - FRONT 101 to 105: 170, 167, 196, 215, 169;
+  - SIDE: 184, 185, 212, 223, 181;
+  - REAR: 173, 174, 198, 208, 173.
+- **GF-SAME** held on all 15.
+- **With made-up weights rising linearly toward the front** (DNp02: frame x) **and toward the rear** (DNp11: 199 − x), the try-outs gave:
+  - FRONT: BACKWARD on 5 of 5;
+  - REAR: FORWARD on 5 of 5;
+  - SIDE: BACKWARD on 5 of 5.
+
+  So, given a clean gradient over frame x, the stand-in units and the read-out tell a loom at 20° from one at 100°. The real weights are not that clean gradient. The gate prints this line and does not check it.
+- **The forecasts stay as 15.4 wrote them.** An inference, not a row: had I seen the made-up weights' result first, FRONT and REAR given GRADIENT would have been forecast higher.
+
+**Seen after the registration and before the fetch: what the repository already said about FLAT** (said here, before the fetch).
+- While checking for this section which vendored files hold LC4 synapses, I found two things:
+  - `vendor/male-cns/giant-fiber-visual-circuit.json` (types DNp01, LC4, LPLC2) holds LC4's synapses onto the Giant Fiber. 15.1 missed this file: it named only `lc4-loom-circuit.json` as holding LC4 onto a DN. What 15.1 says of DNp02 and DNp11 stands, since no vendored file holds them.
+  - `brain/EVADE_SEAT_REGISTRATION_DRAFT.md` (committed at 14b3ee690, 2026-12-18) says, in its line 23: "Across their sheets: LC4 feeds DNp04 with NO gradient (+0.14 / -0.04: every cell feeds it); LPLC2 feeds the Giant Fiber a little more from the sheet's lateral end (-0.33 / -0.30)". Its line 22 says "LC4 gives DNp01 6,362".
+- So FLAT's DNp04 half was computed on the sheet's two axes four days before this registration, and in the repository: the DNp04 numbers are small. Those axes are not Part 48's calibrated azimuth, and the document gives no LC4-onto-Giant-Fiber gradient. **I had not read the document when I registered**, and FLAT's 45% was written without it. The forecast stays. I read lines 21 to 25 of it, and nothing else of it.
+- I computed neither of FLAT's two ρ from these files, and the gate's tests use made-up weights for every DN.
+
+**The gates** (all eight, after this section was written): flyDay 79/79 (3 s), flyDayCompass 89/89 (48 s), flyDayForage 111/111 (39 s), flyDayChase 89/89 (15 s), flyDayWhole 95/95 (50 s), flyDayStealth 112/112 (6 s), flyDayCpu 85/85 (47 s), flyDayDirection 101/101 (18 s).
+
+**The sweep** (133 mutants, in four tar copies of the tree, never in the working tree). Each copy's unmutated gate passed first (101 of 101).
+- **The first pass: 131 red and 2 green**, none stalled. The swept files in the working tree were unchanged (sha256). Both greens were gaps in the gate:
+  - **M117:** a reader that went on past a failed FETCH. Its verdict still said NOT WEIGHED, but it printed the rows of a circuit that had failed. The gate checked only the verdict. It now also checks that no row is printed past a failed integrity row.
+  - **M132:** a fetch with its comparison of the two extracts removed. The gate's order check still passed, because a missing step's position is −1, which comes before everything. The gate now checks that each step is there and in order.
+- **Both are red against the fixed gate. The whole sweep was then run again**, in four fresh copies, each copy's unmutated gate passing first: **133 of 133 red**, none green, none stalled, in 664 s. The swept files in the working tree were unchanged (sha256).
+
+**NOT CHECKED (added):**
+- the new circuit's LC4-onto-Giant-Fiber edges against `giant-fiber-visual-circuit.json`'s (not registered, so not added: FETCH checks DNp04's only);
+- the made-up weights' outcome for shapes other than a straight line over frame x;
+- the layer on the card's eye (stage 7 uses the CPU eye only).
+
+**The commands, in order:**
+1. The tables, by hand, into a new empty directory outside the repository:
+   ```
+   curl -sS --fail -o <dir>/<file> https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/<file>
+   ```
+   once for each of the two files.
+2. `node tools/flyDayDirectionFetch.mjs --tables <dir>`. Its circuit, its record and the PROVENANCE.md entry are committed unread.
+3. `node tools/flyDayDirectionRun.mjs --registered --out brain/flyDay-stage7.json`, committed unread.
+4. `node tools/flyDayStage7Agg.mjs brain/flyDay-stage7.json`, once.
+
+### 15.8 Stage 7 read (2026-12-22): the fetch and the registered run, read once with the reader committed before them
+
+**The files:**
+- **The circuit:** `vendor/male-cns/lc4-direction-circuit.json` (108,033 bytes, sha256 f26488eb…), with its record `brain/flyDay-stage7.fetch.json`.
+  - Made by `node tools/flyDayDirectionFetch.mjs --tables <dir>` (12 s; the two extracts 4.8 s and 5.3 s) from the two tables, which were fetched by hand: 14,483,314 and 502,169,298 bytes, in 4 s. Both tables' sha256 were PROVENANCE.md's.
+  - Committed unread at b9643f53d. Only the extract's own line was seen: 134 neurons (LC4 126, DNp01 2, DNp02 2, DNp04 2, DNp11 2) and 5,938 edges.
+- **The run:** `brain/flyDay-stage7.json` (992,738 bytes, sha256 bd55ab43…), made by `node tools/flyDayDirectionRun.mjs --registered --out brain/flyDay-stage7.json`.
+  - It took 30 s; 15.5 said about 60 flights at about 2 s each. The 1-minute load was 0.73 before it and 0.84 after.
+  - Committed unread at 3320347d2.
+- Read once with `node tools/flyDayStage7Agg.mjs brain/flyDay-stage7.json`, the reader of faf6d82b3 (under a second).
+
+**VERDICT: SUPPORTED.** FETCH and GF-SAME hold, and GRADIENT, FRONT and REAR all hold.
+
+| row | forecast | result |
+|---|---|---|
+| FETCH | 95% | **HOLDS.** All eight checks: the two tables are PROVENANCE.md's; the extract ran twice and gave the same circuit but for fetchedAt, and the committed circuit is that one; its types are the five; its LC4-onto-DNp04 edges are `lc4-loom-circuit.json`'s; its LC4 cells are the retinotopy file's 126 |
+| GF-SAME | 99% | **HOLDS.** The Giant Fiber's spikes, first-spike and takeoff frames with the LC4 layer equal those without it on 30 of 30 |
+| GRADIENT | 70% | **HOLDS.** Over the 52 right LC4 cells inside Part 48's map: ρ02 **−0.832** (bound ≤ −0.3) and ρ11 **+0.802** (bound ≥ +0.3) |
+| FRONT | 60% | **HOLDS.** BACKWARD on 10 of 10 FRONT looms (bound 9) |
+| REAR | 60% | **HOLDS.** FORWARD on 10 of 10 REAR looms (bound 9) |
+| FLAT | 45% | **CAME.** ρ for the Giant Fiber (DNp01) +0.103, for DNp04 −0.271 (predicted \|ρ\| < 0.3 for both) |
+| SUPPORTED | 45% | **came** |
+
+**The forecasts' score** (Brier, by code from the reader's lines and 15.4's table): **0.1454 over 7 rows, all 7 came.** Stage 2's was 0.090, stage 3's 0.0968, stage 4a's 0.1674, stage 4b's 0.0613, stage 5's 0.0673 and stage 6's 0.0293. With every row coming, the score is the forecasts' own doubt. Its largest shares are FLAT's and SUPPORTED's 45% (0.3025 each), and FRONT's and REAR's 60% (0.16 each).
+
+**Reported (from the reader's lines):**
+- The run's modules are the files as they are now (sha256). The run's 31 LC4 units are `lc4Units`' now.
+- **SIDE** (azimuth 60): BACKWARD on 10 of 10.
+- **Each flight's drives** (D for DNp02, DNp11, DNp01 and DNp04) are in the reader's output. By code from those lines, D_DNp02 / D_DNp11 is:
+  - FRONT: 4.51 to 5.12;
+  - SIDE: 1.19 to 1.38;
+  - REAR: 0.54 to 0.61.
+- **What the Giant Fiber's and DNp04's weights would read** (15.3's reported line): on all 30 flights, both drives lie strictly between DNp02's and DNp11's (by code from the reader's lines).
+- **Every window** runs from frame 50 (the lead's end) to the Giant Fiber's first spike: frames 163 to 211 (FRONT), 182 to 224 (SIDE) and 171 to 212 (REAR). The takeoff came on the first spike's frame on all 30.
+- **ρ over the 31 frame LC4 units by frame x** (larger x is more frontal): DNp02 +0.867, DNp11 −0.841, DNp01 +0.072, DNp04 +0.128.
+- **The left side** (mirrored: −az), over its 70 LC4 cells inside Part 48's map, onto the left DNs: DNp02 −0.758, DNp11 +0.754, DNp01 −0.069, DNp04 −0.106.
+- **The right DNs' synapses from the 55 right LC4 cells:**
+
+| DN | synapses | from cells | from the 52 in Part 48's map | from the 31 frame units |
+|---|---|---|---|---|
+| DNp01 | 2,580 | 55 | 2,427 (52) | 1,536 (31) |
+| DNp02 | 1,930 | 54 | 1,898 (51) | 1,159 (31) |
+| DNp04 | 4,786 | 55 | 4,470 (52) | 2,499 (31) |
+| DNp11 | 1,644 | 53 | 1,460 (50) | 826 (30) |
+
+- **The DN cells:** DNp01 10001 (`DNp01(GF)_R`) and 10010 (`DNp01(GF)_L`); DNp02 10117 (R) and 10197 (L); DNp04 11137 (R) and 531898 (L); DNp11 10106 (R) and 10259 (L).
+
+**What it says.**
+- **The connectome.** In the male CNS, LC4's synapses onto DNp02 fall from the front of the eye to the rear, and those onto DNp11 rise. This is what Dombrovski et al. found in two other connectomes (FAFB and the hemibrain). Here ρ is −0.832 and +0.802 along Part 48's calibrated azimuth, and the left eye shows the same (−0.758 and +0.754, reported).
+- **The model.** Reading those synapses through its stand-in LC4 units, it jumps backward from every loom at 20° and forward from every loom at 100°, on all 20 of those flights.
+- **The Giant Fiber and DNp04** show no such gradient (\|ρ\| < 0.3), as the paper saw in its two ("A–P gradients were not seen").
+- **The timing.** The Giant Fiber's timing was not changed by the read-out on any flight.
+
+**Inferences (not rows; untested here):**
+- **The read-out's neutral point is behind the frame's centre.** At 60°, the frame's centre, all 10 SIDE looms went BACKWARD, with D_DNp02 1.19 to 1.38 times D_DNp11. So the azimuth where the two drives are equal lies between 60° and 100° for these looms. Where exactly was not run, and neither was the paper's side loom at 90°.
+- **The margins are not symmetric.** FRONT's ratio is 4.5 to 5.1, while REAR's inverse is 1.6 to 1.9 (by code: 1 / 0.61 to 1 / 0.54). Why was not checked: the synapses' shape along the axis and where each loom's activity falls among the 31 units both enter.
+- **DNp04's ρ, −0.271, is near FLAT's bound.** On the sheet's two axes, the earlier document found +0.14 and −0.04 (15.7). Those axes are not Part 48's azimuth, so the numbers are not the same measure.
+- **The earlier document's "LC4 gives DNp01 6,362".** The 2,580 here are the right LC4 cells onto the right Giant Fiber only. Whether 6,362 counts both sides was not checked.
+- **What the result rests on.** The stand-in units (LPLC2's motion measure at LC4's places), and Part 48's calibrated azimuth standing in for the lobula's A–P axis (15.3). A model of LC4's own tuning could give other drives. GRADIENT itself is about the synapses alone and needs no model.
+
+**Said before the reading** (in 15.7 and the commits):
+- the earlier document's LC4-onto-DNp04 numbers, seen after the registration and before the fetch;
+- that `giant-fiber-visual-circuit.json` already held LC4 onto the Giant Fiber;
+- the extract's counts, seen at the fetch.
+
+**NOT CHECKED (beyond 15.6 and 15.7):**
+- the azimuth where the read-out turns from BACKWARD to FORWARD;
+- looms at 90° (the paper's side) or from outside the frame;
+- the new circuit's LC4-onto-Giant-Fiber edges against `giant-fiber-visual-circuit.json`'s;
+- why the margins are not symmetric.
+
+Stage 7 is closed. Stage 8 (the whole day without WebGPU) is registered next, as section 16, before any of its code.
+
+## 16. STAGE 8 REGISTRATION: the whole day without WebGPU (2026-12-22, written before any stage-8 code exists; Keith: "Would we be able to to extend this into stage 7 and stage 8?")
+
+**Stage 8 is defined here, and this reading is mine.** Stage 6 (section 14) ran the threat act on the CPU, and its NOT CHECKED list (14.6) left "the other acts (orient, forage, the chase, the day) without WebGPU". Stage 8 takes that up. If Keith meant another stage 8, this one stands on its own.
+
+**Where things stand.**
+- **The morning and the evening need the card.** Each of their ticks captures a cube on the GPU and reads the ring view from it (`flyDayOrientPage.orientActOnCard`). The day's threat runs on the card's chain (`flyDayPage.threatActOnCard`).
+- **With no WebGPU device, fly-day.html turns the orient act and the day off.** Only the threat act has a CPU switch (stage 6).
+- **Forage and the chase** render nothing. They are pure already.
+- **Node's day has no threat act.** 12.2 says "Node has no threat act (no GPU)", and node's clock marks the threat absent. Stage 6's CPU eye now gives node a threat.
+
+**The question.** Can the whole day run on a page with no WebGPU device, in real time on this machine, and give node's day? The whole day is the morning, forage, the threat, the chase, the evening and the night's portrait. And with the threat on the CPU eye, is node's day whole?
+
+**The CPU morning and evening** use the answer key's own ring view, as node computes it: `flyDayCompass.keyView`, which samples `flyEngineView.lumaAlong` on the skipping band. The orient act gets no new eye. The key is fast enough (16.1), so the page shows the fly the key's ring.
+
+### 16.1 What was computed or seen before this registration (said first)
+
+- **One probe** (a scratch script, not committed): node's time for the key's ring view.
+  - It used a throwaway orient life that no stage uses: seed 760000001, FAR, PLASTIC draw 1 with its committed weights.
+  - Over 1,500 ticks, the ring view took a median of 2.961 ms, a p95 of 3.210 and a max of 9.837.
+  - The whole tick (the ring view and the fly's step, no drawing) took a median of 3.176 ms, a p95 of 3.439 and a max of 15.337.
+  - The 1-minute load was 0.01 before it.
+- **Not run before this registration:** the page, any CPU orient act, and any day below.
+- **Read before, and known:**
+  - stage 4b's results, both node's 100 days (their orient, forage and chase records) and the card's days 0 and 1;
+  - stage 1b's sky file, the card's LOOM flights at seeds 11 to 20;
+  - stage 6's results: the CPU eye on PLAIN, STATIC and MOVING flights at seeds 71 to 80.
+- **The day's threat flights** (LOOM, seeds 11 to 20, the sky lead) **have never run on the CPU eye.**
+
+### 16.2 Fixed choices
+
+- **Node's whole day.** `flyDayWhole.dayInNode` gets a new option, `threat`. Absent, the day is stage 4b's, bit for bit.
+  - **The threat** is inserted between forage and the chase, as the page's day puts it. It is a LOOM at seed 11 + (k mod 10), PLAIN, with stage 1b's sky lead. The takeoff is on, unless the Giant Fiber's output is cut.
+  - It runs on the CPU eye (`flyDayCpuEye.makeCpuEye`), through `flyDay.runThreat`, with the MOSAIC bridge, `flyModelFast` on the 57 right-side LPLC2 units and the online Giant Fiber. This is the chain of stage 6's node flight (`flyDayCpuRun.cpuFlight`).
+  - **Its record** keeps the frames, each frame's 57 units' 0/1 (the portrait's threat band), the spike frames, the N_act series, and the first-spike and takeoff frames.
+  - **On the clock**, the threat's span is its frames, as the page's day counts them.
+- **The CPU day on the page** (`brain/flyDayCpuDay.mjs`, new): `dayOnCard`'s acts in its order, with its hooks, its record and its portrait, but no device.
+  - **The morning and evening** come from a new `orientActOnCpu`. It is `orientActOnCard` with the ring view `keyView(lands)(P)` in place of the card's cube, and no card. After each tick's clock is read, it yields one turn of the page's event loop.
+  - **The threat** is stage 6's `cpuActOnPage`: PLAIN, the day's LOOM. It gets two new options, and each changes nothing when absent:
+    - `takeoff`, the switch;
+    - `onState`, each frame's units.
+  - **Forage and the chase** run as `dayOnCard` runs them.
+- **fly-day.html.** The eye switch (the card or the CPU) applies to the orient act and the day, as well as to the threat.
+  - With no WebGPU device, every act runs on the CPU, and the page says so. No act is off.
+  - The card's settings (its size and hearing) do not apply on the CPU.
+- **The days.**
+  - **Node:** days 0 to 99, all of stage 4b's.
+  - **The page:** days 0 to 9, which run each of the ten LOOM seeds once. No lesion.
+  - **The try-outs** are stage 4b's try-out days (each stage's try-out lives, with the LOOM seeds 21 and 22), for the gates only.
+- **The node run:** `tools/flyDayCpuDayRun.mjs --registered`. It runs the 100 days in forked workers.
+  - **The key:** at every frame of days 0 to 9's threats, it also computes the answer key (`flyDayCpuEye.keyValuesFor`, 512 × 256 at ss 2) and compares it with the CPU eye's values bit for bit. Those are the ten flights; days 10 to 99 repeat them, and NODE-DAY checks that they do.
+  - **Days 0 to 9 are written in full**, for the page's comparison: every tick's φ, the forage visits and the chase's every tick.
+- **The page run:** `tools/ship/flyDay.mjs --stage 8`, in headless Chromium on this container.
+  - No WebGPU device is requested. The views are drawn, and the run is not paced.
+  - **Stored frames:** as stage 6 does, the threat's stored frames are compared with the page's own key after every clock (stage 6's EXACT-PAGE, reported here).
+  - **The file keeps, for each day:**
+    - the clock;
+    - the orient life's six fields, every tick's φ and every tick's time (morning and evening);
+    - the forage day and its tick times;
+    - the threat's N_act series, spikes, first-spike and takeoff frames, units, whole-frame times and stored-frame comparison;
+    - the chase's scores and every tick's trace;
+    - the portrait's hash and segment count.
+- **The machine:** this container, four cores, the page's main thread, nothing else running. The page runs after the node run, so it has the machine to itself. The result belongs to this machine and is labelled so.
+
+### 16.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **NODE-DAY** (integrity, node) | Node's whole day against stage 4b's key file (`brain/flyDay-stage4b.key.json`), days 0 to 99. Checked: the orient life's six fields; the forage day's decisions, flowers, bad flower, return and ticks; the chase's scores. The clock is 4b's with the threat's span (its frames) in place of the absent one, and the chase and the evening moved by that many ticks. Each threat flight is the same on every day that shares its seed | Bit-equal on all 100 days, or nothing is weighed |
+| **GF** (integrity, the page) | Node's re-run of the Giant Fiber on each page day's threat N_act (`rerunGf`) | Equal spikes on all 10, or nothing is weighed |
+| **EXACT-DAY** (node) | The CPU eye's values against the answer key's, at every frame of the ten threat flights | Bit-equal at every frame of all ten |
+| **SAME-DAY** (the page against node) | Each page day against node's same day. Forage by 10.3's C1: every visit's decision tick, flower, drive, decision and outcome, and the return, bit for bit. The chase by 11.7's C1′. The threat by stage 6's SAME: the N_act series at every frame, the spikes, and the first-spike and takeoff frames, equal. The clock, equal | Holds on all 10 days |
+| **ORIENT** (the page against node) | The morning and the evening against node's: the orient life's six fields and every tick's φ. `out` must be equal. orient, home, closest and wobble are compared by their difference. offset and φ are compared by the angle between them | Equal within 1e-9, in each field's own unit (degrees for offset and wobble, radians for φ), on all 10 days |
+| **D3-DAY** (the page's time) | The morning's and evening's whole ticks: the ring view, the fly's step and the views drawn. This is 9.3's T without the card, plus the drawing. The threat's whole frames, as stage 1's D3 | Ticks: median ≤ 10 ms and p95 ≤ 20 ms. Frames: median ≤ 16.7 ms and p95 ≤ 33 ms. Both over every tick or frame of the 10 days, by the nearest rank (`flyDayStage1Agg.nearestRank`) |
+| reported | the page's stored threat frames against its own key; forage's and the chase's tick times; each act's share of the day's time; the portrait's time; the CPU threat against the card's on the same seeds (stage 1b's sky file); D1 on node's 100 threats; the portraits' hashes and segment counts, node's against the page's; the CPU days 0 and 1 against stage 4b's card days; the largest difference in ORIENT's numbers; node's day clock | - |
+
+**The verdict:**
+- **SUPPORTED** (the whole day runs without WebGPU, in real time on this machine, and gives node's day): EXACT-DAY, SAME-DAY, ORIENT and D3-DAY all hold.
+- **NOT SUPPORTED:** NODE-DAY and GF hold, and one of the four misses.
+- If NODE-DAY or GF misses, nothing is weighed.
+
+**What each miss would say:**
+- **EXACT-DAY:** the CPU eye leaves out something the key sees on the day's flights. The frames and cells are reported. That would be a fault of this build, not a finding about the fly.
+- **SAME-DAY:** a pure act, or one of the threat's whole-number outcomes, differs between the page and node.
+- **ORIENT:** a last-bit difference between the page's maths and node's grew through the orient life past 1e-9, or a branch of the life flipped. The first tick that differs is reported.
+- **D3-DAY:** the day is exact, but too slow on this machine. The ticks and frames over the budget are reported by act.
+
+### 16.4 Forecasts (written now, before any stage-8 code)
+
+| row | forecast | why |
+|---|---|---|
+| NODE-DAY | 95% | The threat shares nothing with the other acts but the clock. The risk is state shared through a module's cache (the CPU eye's, the model's) within a worker |
+| GF | 97% | Equal in every page run so far |
+| EXACT-DAY | 93% | Stage 6 compared 18,708 frames of 90 flights, 10 of them PLAIN LOOMs, and all were bit-equal. These are ten new PLAIN LOOMs with the same lead |
+| SAME-DAY | 85% | Stage 6's SAME came on 90 of 90 flights, and stage 4b's CARD held forage and the chase on two days. Here there are ten days. C1′'s risk is a call within about 1e-14 of its threshold (11.7) |
+| ORIENT | 75% | The page's ring view and node's are the same code, but their sin, cos, exp and atan2 differ in last bits (14.1's probe 3). Untested: whether such differences stay under 1e-9 through 1,500 ticks of a plastic compass fly that walks. A wobble near 0 would magnify one through its square root |
+| D3-DAY | 85% | Node's ring view took a median of 2.96 ms and a p95 of 3.21 (16.1). The drawing is not in that. Stage 6's PLAIN LOOM frames were 3.90 ms (median) and 9.20 (p95) whole. The risks: the page slower than node, the garbage collector, and the drawing of a 1,500-point trail |
+| SUPPORTED | 50% | 0.93 × 0.85 × 0.75 × 0.85 is 0.50; the rows are not independent |
+
+### 16.5 The build (after this commit), the runs, the cost
+
+- **Older files edited.** The modules' changes do nothing when their option is absent, and the older gates are re-run after.
+  - `brain/flyDayWhole.mjs`: `dayInNode` gets `threat`.
+  - `brain/flyDayCpuPage.mjs`: `cpuActOnPage` gets `takeoff` and `onState`.
+  - `fly-day.html`: the switch on the orient act and the day, and the fallback.
+  - `tools/ship/flyDay.mjs`: `--stage 8`.
+- **New:**
+  - `brain/flyDayCpuDay.mjs`: the CPU orient act, the CPU day, and node's threat for the day;
+  - `tools/flyDayCpuDayRun.mjs --registered | --tryout`: the node run;
+  - `tools/flyDayStage8Agg.mjs <node> <page>`: the reader, committed before either file;
+  - `tools/ship/flyDayCpuDay-selfcheck.mjs`: the pure gate;
+  - new sections of `tools/ship/flyDayRun-selfcheck.mjs` (the page gate): the orient act and the day with WebGPU taken away;
+  - a mutation sweep of both gates.
+- **The files:** `brain/flyDay-stage8.node.json` and `brain/flyDay-stage8-page.json`. Both are committed unread, then read once.
+- **Estimated cost:**
+  - **the node run:** about 10 minutes on four workers. That is 100 days at about 5 s each, plus the key at about 2,100 frames at about 0.3 s each;
+  - **the page:** the 10 days at about 10 s each, then the page's key at about 160 stored frames (about 45 s).
+
+### 16.6 NOT CHECKED (planned)
+
+- other machines, phones and other browsers (the reason a CPU path matters, but only this container is run);
+- the day's lesion switches on the CPU (the page gate tries them; there is no row);
+- the NEAR landmarks on the CPU (the day uses FAR; the page gate tries NEAR on the orient act);
+- the CPU eye in a worker thread;
+- the card's day against the CPU day, beyond the reported lines;
+- the rig's time (stage 1's T).
+
+### 16.7 Stage 8 built (2026-12-22): what exists, and what I saw before the registered runs (said first)
+
+**What exists.**
+
+| part | file | what it does |
+|---|---|---|
+| the CPU day | `brain/flyDayCpuDay.mjs` | 16.2's and 16.3's constants (`CPU_DAY`, `REGISTRATION`). The day's threat in node (`dayThreat`): stage 6's chain, each frame's 57 units as a string of 0s and 1s, the frames the Giant Fiber spiked on, and the key beside it when asked. The CPU orient act (`orientActOnCpu`): `orientActOnCard` with the ring view `keyView(lands)(P)`, its clock, and one turn of the event loop a tick. The CPU day (`dayOnCpu`): `dayOnCard`'s acts, hooks, record and portrait, with no device |
+| node's day | `brain/flyDayWhole.mjs` | `dayInNode`'s `threat`. Absent, the day is stage 4b's, bit for bit. Present, the threat runs between forage and the chase, with its span on the clock. `threatOk` checks a threat before the day takes it |
+| the threat act | `brain/flyDayCpuPage.mjs` | `cpuActOnPage`'s `takeoff` (by default 14.2's) and `onState` (each frame's state, after the frame's clock is read) |
+| the node run | `tools/flyDayCpuDayRun.mjs --registered \| --tryout [--workers n]` | The ten flights on the CPU eye with the key at every frame, then the 100 days with their threats, days 0 to 9 in full. It runs in forked workers and writes one file, with each module's sha256 and the key file's. It prints no row |
+| the reader | `tools/flyDayStage8Agg.mjs <node> <page>` | the integrity checks, NODE-DAY, GF, EXACT-DAY, SAME-DAY, ORIENT, D3-DAY, the reported lines, the verdict |
+| the page command | `tools/ship/flyDay.mjs --stage 8 [--tryout]` | The 10 days in headless Chromium, with no device asked for. The try-out runs stage 4b's two try-out days. `--lead`, `--size` and `--hardware` are refused (16.2 fixes them) |
+| the page | `fly-day.html` | The eye switch now applies to the orient act and the day as well. On the CPU, Play runs one life or one day, and Measure runs the 2 card lives or the 10 days. With no device, every act is on, on the CPU |
+| the pure gate | `tools/ship/flyDayCpuDay-selfcheck.mjs` | **137/137 checks**: 86 s alone on the machine, 114 s beside the sweeps (135 before the sweep's three greens, below). Only try-out lives run: stage 4b's try-out days, asked for as day 100 (which `flyDayWhole.daySeeds` refuses), and the LOOM seeds 21 and 22 |
+| the page gate | `tools/ship/flyDayRun-selfcheck.mjs` (sections 1j, 1k, 2i and 2j added, 2g changed; `--8-only` runs them alone) | **`--8-only`: 43/43 (about 180 s). All sections: 110/110 (871 s, alone on the machine)**; its section 3, the registered runs on a hardware adapter, said it ran on SwiftShader and ran nothing, as it is written to. 1j: the command's try-out and the node runner's try-out, with GF, EXACT-DAY and SAME-DAY graded on them, and ORIENT and D3-DAY said. 1k: the lesion switches on the CPU, on one try-out day. 2i: with no device, the orient act and the day on the CPU, a registered life and a registered day each played and stopped early, so no score is made (as 2b to 2e do on the card). 2j: with a device, the eye switch on the orient act and the day, and life 50 with the landmarks NEAR, which no row reads, played on the CPU to its end |
+| the sweep | `tools/flyDayCpuDaySweep.mjs` | **204 mutants**: 184 against the pure gate and 20 against the page gate's stage-8 sections (`--page`: the gate with `--8-only`). `--part i/k` splits a list between copies of the tree. A gate that times out or is killed counts as STALLED, and fails the sweep. **On its first full run: 201 red, 3 green, none stalled, none failing to apply.** It ran in four copies of the tree at once. The pure list was split three ways (89 to 92 minutes, about 90 s a mutant under that load, a load average of about 5 to 7), and the page list ran in the fourth (74 minutes). The three greens were closed before any registered run (below) |
+
+**The sweep's three greens, and what was done** (each red afterwards, run alone in a fresh copy against the gate as it now is; a check added to a gate cannot turn a red mutant green):
+- **Mutant 56: the day's middle run one tick late.** `dayOnCpu` builds the clock and the record from `middleAt`, not from the tick the middle ran at, so no number moved, only the hooks' order. The pure gate now counts the orient act's paces until the morning act ends: 20 on its short day.
+- **Mutant 77: `threatOk` taking a threat of no frames.** The gate's no-frames case kept a spike frame, which `threatOk` refuses on its own. That case now has no spike frames.
+- **Mutant 131: the reader's GF re-run at one unit more. This mutant is equivalent.**
+  - The re-run gives the same spikes with 56, 57 or 58 units on both try-out flights, and on every single rise to 1 to 57 units (0 of 57 differ).
+  - Inference: the Giant Fiber's input is the count times its rise, about 1,108 at a rise of one unit with 57 units, so each climb to threshold falls on the same 0.5 ms step either way.
+  - A factor shows: flight 21 spikes 5 times with 57 units, once with 114, and 20 times with 28.
+  - So the mutant is now the count doubled, and the gate holds GF on flight 21 with 57 units and has it miss with 114 or with 28.
+- **Mutant 77's fix changed a case; it did not add one.** A changed case could free a mutant that only the old one caught. So the sweep's other mutants on `threatOk` and its call (66, 67, 71, 72, 73, 75 and 76) were run again, alone, against the gate as it now is. **All seven red.**
+- **The pure gate after the three: 137/137.**
+
+**Where the code says more than 16.2 and 16.3, or differs from them** (fixed now, before any registered run):
+- **ORIENT's `out` is read as written.** 16.3 says "`out` must be equal", and the four fields after it "are compared by their difference". `out` is the life's distance from its start at tick 1,000 (`HomeEnv.out`, in the world's units; section 9 gives it in cm), a float.
+  - The reader takes "equal" literally: bit-equal (`Object.is`). The other five fields are held within 1e-9, offset by the angle between.
+  - It also reports `out` by its difference, within 1e-9, as a line. That line is not the row.
+- **A frame can hold several spikes.** The Giant Fiber's spike times are in seconds, and several can fall in one frame. Flight 21's five spikes, at 2.161 to 2.169 s, are all in frame 216. So the day's record keeps each spiking frame once, in order. `threatOk` and the reader hold it to that.
+- **The threat's span on the clock is the path's length, takeoff or not.** A LOOM runs to the end of its path after a takeoff. N_act differs from the frame after the takeoff on (flight 22: 209 frames, the takeoff at 198). With the Giant Fiber's output cut, the frames are the same.
+- **NODE-DAY reads forage by the encoders that wrote stage 4b's key file** (`flyDayForage.goOf` and `flowersOf`, as `tools/flyDayWholeRun.mjs` does), so the comparison is like for like.
+- **Each frame's units are 57 characters.** The reader holds each string of the threat's units to the 57 units, as well as to 0s and 1s.
+- **Each act's time.** The CPU day records each act's wall time (`actMs`), for 16.3's reported "each act's share of the day's time".
+- **The eye switch moved.** It now has its own span (`eyeControls`), shown on the threat, the orient act and the day. Stage 6 had it inside the threat's controls.
+- **With no device, no act is off** (16.2). Stage 6's fallback switched the orient act and the day off. Stage 8's turns the eye to the CPU, switches the card's option off, and leaves every act on. The page gate's 2g now expects that.
+- **Older gates and sweeps followed these edits:**
+  - stage 6's pure gate: the refused stage's message now lists stage 8, and section 7 reads the moved switch and the new fallback;
+  - stage 4b's pure gate: its check on the day act's Play and Measure lines, which I found only after the sweep (below);
+  - stage 6's sweep: mutants 40, 95, 103, 106 and 116 (pure) and P14 (page), whose text changed;
+  - flyDayChaseSweep's mutant 151 and flyDayStealthSweep's 124, whose text is the command's stage list;
+  - flyDayCompassSweep's 68, flyDayForageSweep's 105, and flyDayWholeSweep's 107 and 114, whose old text now also appears in stage 8's code. Each now names a longer text, unique again, with the same sabotage.
+- **The page gate under `--8-only` skips stage 1's card try-out (section 1)**, as it does under `--5-only` and `--6-only`.
+- **The pure gate asks for its days as day 100.** `flyDayWhole.daySeeds` refuses a day outside 0 to 99, so a mutant that drops the try-out's seeds throws instead of running a registered day. The sweep's mutants that would send a try-out to the registered days in the page are in its pure list only.
+
+**The older gates and sweeps** (after the last edits of `fly-day.html`, `tools/ship/flyDay.mjs`, `brain/flyDayWhole.mjs` and `brain/flyDayCpuPage.mjs`):
+- **The ten pure gates**, one after another in the main tree, with four sweep copies running beside them (a load average of 6 to 8):
+  - flyDay 79/79 (3 s), flyDayCompass 89/89 (77 s), flyDayForage 111/111 (44 s), flyDayChase 89/89 (19 s), flyDayStealth 112/112 (8 s), flyDayCpu 85/85 (49 s), flyDayDirection 101/101 (23 s), flyDayCpuDay 137/137 (87 s), flyGfScale 27/27 (4 s);
+  - **flyDayWhole 94/95: stage 8 had broken one of stage 4b's checks, and I saw it only here.**
+- **What broke.** Section 11 of `tools/ship/flyDayWhole-selfcheck.mjs` pinned the day act's Play and Measure lines in `fly-day.html` word for word. Stage 8 rewrote both: they now take the CPU's day when the eye switch says "cpu", and the card's otherwise.
+  - My `--dry` checks of the older sweeps had shown that their mutants still apply, but `--dry` runs no gate.
+  - The check now pins the card's branch whole, the eye switch, and the Measure dispatch. flyDayWhole: 95/95 (52 s).
+- **Two retargeted mutants had been run against that failing gate.** The older sweeps make no run without a mutant first, so flyDayWholeSweep's 107 and 114 counted red whatever they did.
+  - They were run again against the fixed gate, with the sweep's six mutants on `fly-day.html` (116 to 121). The changed check reads only that file, so only those six could have been caught by it alone. **All eight red**, each on its own check:
+    - 117 (the day's stop dropped) and 118 (the registered card days cut to day 0) on the fixed check;
+    - 107 and 114 on the command's checks (the registered days whole at HOME_AT; a lesion refused on the registered run);
+    - 116, 119, 120 and 121 on the act's controls, the portrait's canvas and the switches' classes.
+- **The other retargeted mutants**, each run alone in a fresh copy against a gate that passes with no mutant: flyDayChaseSweep's 151, flyDayCompassSweep's 68, flyDayForageSweep's 105 and flyDayStealthSweep's 124. **All red.**
+- **flyDaySweep in full** (stage 1's sweep; `tools/ship/flyDay.mjs` changed): **66/66 red.**
+- **Stage 6's sweep in full** (stage 8 changed both its gates: `flyDayCpu-selfcheck` and the page gate's stage-6 sections), each list in a fresh copy:
+  - **the pure list: 119/119 red**, in three parts run side by side, about half an hour each;
+  - **the page list: 15/15 red** (55 minutes).
+
+**What I saw before the registered runs** (all on try-out days):
+- **The command's try-out** (`node tools/ship/flyDay.mjs --stage 8 --tryout`, run by the page gate's 1j): stage 4b's try-out days 0 and 1, whole, with no device.
+  - Each day's stored threat frames were equal to the page's own key. GF was equal on both days.
+  - EXACT-DAY (the node runner's try-out): 432 of 432 frames bit-equal.
+  - SAME-DAY held on both days.
+  - **ORIENT** (said, not graded):
+    - day 0: `out` 2.5e-12 apart, so not bit-equal. The other five fields were within 1e-9. φ's largest difference was 2.34e-12 rad.
+    - day 1: `out` 8.4e-13 apart, the other five within 1e-9. φ's largest difference was 1.24e-8 rad, first past 1e-9 at tick 1,336.
+  - **D3-DAY's numbers** (said, not graded): ticks median 3.90 ms and p95 5.80 ms over 3,000 ticks; frames median 5.90 ms and p95 10.50 ms over 432 frames. All inside the bounds. The try-out is no registered day.
+- **The node runner's try-out** (`node tools/flyDayCpuDayRun.mjs --tryout`; its file is in my scratchpad, not committed):
+  - flight 21: 223 frames, the takeoff at 216;
+  - flight 22: 209 frames, the takeoff at 198;
+  - every frame bit-equal to the key.
+- **The portraits** of the two try-out days: the page's hash differs from node's, with the same segment counts. The φ trails differ in their last bits (above), so the hash is not expected to match. It is a reported line, not a row.
+- **The lesioned try-out day** (1k): forage and the chase were node's, the Giant Fiber still spiked, nothing took off, and the orient life's 20 morning and 20 evening ticks were within 1e-9 of node's.
+- **What that says about the registered run, said now:** ORIENT will very likely miss.
+  - By 16.3's literal "`out` must be equal", it missed on both try-out days.
+  - By any reading, φ passed 1e-9 on try-out day 1.
+  - So the verdict will very likely be NOT SUPPORTED.
+  - **The forecasts stay as written** (16.4: ORIENT 75%, SUPPORTED 50%), and they will be scored as written.
+- **No registered day or flight has been run**, in node or on the page.
+
+**NOT CHECKED (added):**
+- the page's Measure on the CPU (it would run the 2 card lives or the 10 registered days; the gate checks only its words);
+- the day's lesion switches on the page beyond 1k's one try-out day;
+- a second page run, or the page under another load.
+
+**The runs, next, each committed unread and read once with `node tools/flyDayStage8Agg.mjs brain/flyDay-stage8.node.json brain/flyDay-stage8-page.json`.** The page run starts after the node run, once the machine's 1-minute load average is under 1:
+
+```
+node tools/flyDayCpuDayRun.mjs --registered --workers 4 --out brain/flyDay-stage8.node.json
+node tools/ship/flyDay.mjs --stage 8 --out brain/flyDay-stage8-page.json
+```
+
+### 16.8 Stage 8 read (2026-12-22): the two registered runs, read once with the reader committed before them
+
+**The files:**
+- **The page run:** `brain/flyDay-stage8-page.json` (4,875,455 bytes, sha256 b725863a…), made by `node tools/ship/flyDay.mjs --stage 8 --out brain/flyDay-stage8-page.json`.
+  - It took 147 s, with Chromium's launch. The 1-minute load was 0.13 before it (the file's own record) and 0.89 after.
+  - Committed unread at 05773f82a.
+  - **It ran before the node run, not after it as 16.7 said.** The machine was quiet then, and 16.7's condition was a 1-minute load under 1. Neither run reads the other's file; the reader reads both together.
+- **The node run:** `brain/flyDay-stage8.node.json` (3,145,384 bytes, sha256 78fb9394…), made by `node tools/flyDayCpuDayRun.mjs --registered --workers 4 --out brain/flyDay-stage8.node.json`.
+  - It took 249 s on 4 workers; 16.5 said about 10 minutes.
+  - Committed unread at 81a3fee28.
+- Only the commands' own lines were seen before the reading. The page's was read only to "10 page days on the CPU,"; the node's says "10 flights with the key at every frame and 100 days".
+- Read once with `node tools/flyDayStage8Agg.mjs brain/flyDay-stage8.node.json brain/flyDay-stage8-page.json`, the reader of 9c296aa9e (unchanged since).
+- Section 17, stage 9's registration, was committed before the runs (2f819e461).
+
+**VERDICT: NOT SUPPORTED.** NODE-DAY and GF hold, and EXACT-DAY, SAME-DAY and D3-DAY hold. ORIENT misses.
+
+| row | forecast | result |
+|---|---|---|
+| NODE-DAY | 95% | **HOLDS.** Node's 100 days against stage 4b's key file, the threat in its place: all bit-equal, and every threat its seed's flight |
+| GF | 97% | **HOLDS.** Node's re-run of the Giant Fiber on each page day's N_act gives its spikes on 10 of 10 |
+| EXACT-DAY | 93% | **HOLDS.** The CPU eye against the answer key at every frame of the ten flights: 2,065 frames, none differ |
+| SAME-DAY | 85% | **HOLDS.** Forage (10.3's C1), the chase (11.7's C1′), the threat and the clock equal node's on 10 of 10 days |
+| ORIENT | 75% | **MISSES.** `out` is bit-equal on 1 of 10 days (day 1). The other five fields are within 1e-9 on 10 of 10, and so is every tick's φ |
+| D3-DAY | 85% | **HOLDS.** The morning's and evening's whole ticks: median 2.30 ms (bound 10), p95 4.40 ms (bound 20), over 15,000. The threat's whole frames: median 3.60 ms (bound 16.7), p95 7.90 ms (bound 33), over 2,065 |
+| SUPPORTED | 50% | **did not come** |
+
+**The forecasts' score** (Brier, by code from the reader's lines and 16.4's table): **0.1237 over 7 rows, of which 5 came.**
+- Stage 2's was 0.090, stage 3's 0.0968, stage 4a's 0.1674, stage 4b's 0.0613, stage 5's 0.0673, stage 6's 0.0293 and stage 7's 0.1454.
+- ORIENT's 75% gives 0.5625 of the sum of 0.8658, and SUPPORTED's 50% gives 0.25. The other five give 0.0533 together.
+- 16.7 said before the runs that ORIENT would very likely miss on its literal reading, and kept the forecasts as written. They are scored as written.
+
+**Reported (from the reader's lines):**
+- The node run's modules are the files as they are now (sha256).
+- **ORIENT's largest differences over the 10 days:**
+  - orient 3.77e-15, home 1.32e-11, `out` 1.82e-12, closest 5.33e-10;
+  - offset 1.09e-12 and wobble 1.78e-13 (degrees);
+  - `out` within 1e-9 by its difference on 10 of 10 days (16.7's line, not the row).
+- **φ:** each day's largest angle runs from 3.55e-15 (day 8) to 5.49e-10 rad (day 5), and is never past 1e-9. Between 67 and 484 of each day's 1,500 ticks are not bit-equal. The six fields are bit-equal together on no day.
+- **The threat:**
+  - each day's stored frames (14 to 19 a day) equal the page's own key;
+  - the CPU threat equals the card's on all 10 seeds, in spikes, takeoff frame and frames (stage 1b's sky file);
+  - D1 holds on all 100 of node's threats;
+  - the takeoff frames run from 180 (seed 18) to 222 (seed 14); seeds 13 and 20 spiked 20 times, the other eight 5 times.
+- **The timing:**
+  - 4 of 15,000 ticks are over 10 ms (the largest 27.6 ms), and 18 of 2,065 frames over 16.7 ms (the largest 34.4 ms);
+  - the ring view and the step: median 2.00, p95 3.80, max 16.90 ms. The drawing: 0.30, 0.70 and 14.80 ms;
+  - each act's time, summed over the 10 days: morning 35.1 s (24.2%), forage 29.9 s (20.6%), the threat 49.8 s (34.3%, with the CPU eye's build and the page's key), the chase 3.9 s (2.7%), evening 23.1 s (16.0%), portrait 3.2 s (2.2%);
+  - the CPU eye's build 109 to 186 ms, the page's key 3.0 to 4.5 s, the portrait 260 to 425 ms.
+- **The portraits:** the page's hash equals node's on days 4 and 7 and differs on the other eight. The segment counts are the same on all 10.
+- **The CPU days 0 and 1 against stage 4b's card days:**
+  - forage the same by C1, the chase bit-equal, and the threat's spikes and takeoff equal;
+  - the orient life's home 0.69438 against the card's 0.69469 (day 0), and 0.71301 against 0.71180 (day 1).
+- **Node's day clock:** forage 5,376 to 7,471 ticks, the threat 188 to 230 frames, the day 7,865 to 10,001 ticks.
+- **The page's machine:** 4 cores, HeadlessChrome 159.
+
+**What it says.**
+- **The whole day runs in the page with no WebGPU device**, and it is node's day:
+  - the CPU eye equals the answer key on every frame of the ten flights;
+  - forage, the chase, the threat and the day's clock equal node's on every registered day;
+  - the timing bounds hold with room: the median tick is 2.3 ms against 10, and the median frame 3.6 ms against 16.7.
+- **The orient life is node's within 1e-9, but not bit for bit.** That holds on every field and every tick, the morning and the evening. `out` differs in its last bits on 9 of the 10 days.
+  - ORIENT's registered reading asked for `out` bit for bit, and that is the miss.
+  - 16.7 said so before the runs, from the try-out days.
+
+**Inferences (not rows; untested here):**
+- **Why the orient life's last bits differ.** Both lives take the key's ring view (`flyDayCompass.keyView`). Node's day runs the life with `flyDayCompass.runLife`, the page's with `runLifeAsync`, in the browser.
+  - So the bits part either between those two functions or in the two engines' arithmetic.
+  - Which operation first differs, and why, was not checked.
+- **The portraits' hashes differ** because the trails they draw differ in their last bits. The segment counts are the same.
+
+**Said before the reading** (in 16.7 and the commits):
+- ORIENT would very likely miss on its literal reading, and the verdict would very likely be NOT SUPPORTED. On the try-out days, `out` was 2.5e-12 and 8.4e-13 apart;
+- the try-outs' numbers for every row (16.7);
+- the commands' own lines (above).
+
+**NOT CHECKED (beyond 16.6 and 16.7):**
+- which operation makes the orient life's last bits differ;
+- ORIENT under the other reading as a row: `out` by its difference held on 10 of 10 as a reported line only, and no amendment was made;
+- a second page run, or the page on another machine, browser or load.
+
+Stage 8 is closed. Stage 9 (both eyes, both Giant Fibers) was registered as section 17, before any of its code, and is being built.
+
+## 17. STAGE 9 REGISTRATION: both eyes, both Giant Fibers (2026-12-22, written before any stage-9 code exists; Keith: "let's do a stage 9 and stage 10 too")
+
+**Stage 9 is defined here, and this reading is mine.** Stages 7 to 10 are my definitions (section 15); Keith can redirect them.
+
+**Where things stand.**
+- **The model fly has one eye and one Giant Fiber.**
+  - The eye is the generic right eye (`flyEyeView.makeEye`: axis at azimuth 60°, radius 78°, 757 cells).
+  - Its frame carries the 57 right LPLC2 units that fall inside it (`loadUnits("R")`).
+  - One fiber (`flyDay.createGfOnline`) takes their count, and the fly takes off at its first spike.
+- **Every looming ball in the day comes from the right** (azimuth 50° to 70°). A ball on the left would never be seen.
+- **The male CNS has two of each.** Its 311 LC4 and LPLC2 cells that synapse onto a Giant Fiber each synapse onto their own side's fiber only (17.1).
+
+**The question.** Add the left eye, its own 58 LPLC2 units and the left Giant Fiber, each side its own chain, with the fly taking off at the first spike of either fiber. Then:
+- is the right side's day unchanged?
+- does the fly escape a loom on its left, through the left fiber, as it escapes one on its right?
+- does each fiber stay silent for the other side's balls, including the part of a ball that crosses into its frame?
+- does it escape a loom from straight ahead, where the two frames meet?
+
+**Stage 9 is node only**, as stage 7 was. The day act takes both eyes, with stage 7's direction, in stage 10.
+
+### 17.1 What was computed or seen before this registration (said first)
+
+**A first draft of this section was wrong on the seam, and was corrected before it was committed.** It said a ball straight ahead "falls in a gap 2.3° wide" between the frames, and forecast CROSS at 93% because "the far frame never holds the ball". A second probe (below) showed that each frame's values see about 10° past the midline, and that the far frame sees the start of every PASS. The rows, the forecasts and BLIND (a new integrity row) were then rewritten. No flight had been run.
+
+- **The inputs onto the two fibers** (`vendor/male-cns/giant-fiber-input-signs.json`, its `lcCells`; GF_R is body 10001, GF_L is 10010):
+
+  | type, side | cells | synapses onto its own side's fiber | onto the other fiber |
+  |---|---|---|---|
+  | LC4, left | 71 | 3,782 | 0 |
+  | LC4, right | 55 | 2,580 | 0 |
+  | LPLC2, left | 94 | 2,642 | 0 |
+  | LPLC2, right | 91 | 2,220 | 0 |
+
+  All 11,224 synapses are onto the cell's own side's fiber. No cell has even one onto the other.
+- **Between the two fibers** (`vendor/male-cns/lc4-direction-circuit.json`, stage 7's fetch from the male CNS's significant-only weights, among LC4, DNp01, DNp02, DNp04 and DNp11): one synapse from GF_R onto GF_L, and one from GF_L onto GF_R.
+- **The units** (`tools/ship/flyEyeLattice.loadUnits`, by `flyEmdLplc2Gf.latticeUnits`' rule, in each side's 200 x 150 frame, +x toward the front):
+
+  | side | units | x | y | x ≥ 150 (the front quarter) | x ≤ 49 (the back quarter) | the most frontal unit looks at | can ever be active (below) |
+  |---|---|---|---|---|---|---|---|
+  | right | 57 | 11.3 to 184.3 | 1.6 to 144.8 | 12 | 12 | azimuth 5.42°, elevation 6.33° | 43 (x 18.3 to 180.4) |
+  | left | 58 | 12.4 to 187.1 | 6.9 to 148.6 | 11 | 12 | azimuth −4.48°, elevation −5.11° | 46 (x 19.0 to 182.8) |
+
+- **The units that can ever be active** (computed from the model's arm boxes):
+  - A unit's value (`flyEmdLplc2Gf`, multiplicative) is the product of its four arms, each over its threshold. Each arm is a box of the 100-pixel receptive field, clipped to the frame (`flyModelFast`'s boxes are the reference's).
+  - So a unit with an arm clipped wholly out of the frame can never be active: 14 of the right's 57, and 12 of the left's 58. Both most frontal units are among them.
+  - Near the front edge, the live units keep little of their front arm: the right's at x ≥ 150 keep 9% to 88% of it, the left's 3% to 100%.
+- **The left side's orientation.** `latticeUnits` uses one rule for both sides: front is (+1, −1)/√2 and up is (+1, +1)/√2 in lattice units.
+  - **Read in FLY_RETINOTOPY_RF_WIP.md Part 1:** LPLC2's four lobula-plate sub-fields lie at the same lattice offsets on both sides. Layer 1 (front-to-back) is at (−1.38, +1.37) on the right and (−1.28, +1.30) on the left, and so on.
+  - So the rule gives the same anatomical directions on both sides. That is my inference. Part 1 itself says only that the lattice is indexed the same way, not what that means in space.
+- **The left eye's geometry** (computed, by a scratch probe):
+  - `flyEyeView.mirrorEye(makeEye())`: every left cell's direction is the right cell's with y negated, exactly.
+  - The left frame's pixel directions (`flyEyeToFrame.pixelDirections`, whose +x is toward the front on either side) are the right's mirrored, exactly.
+  - So the left eye's mosaic map (`makeFrameMap(left, "mosaic")`) is the right's at all 30,000 pixels.
+  - The threat's world is a flat sky and the ball, with the ground off (`flyDay.worldScene`), so a flight with every azimuth negated is the mirror image of the original, up to rounding.
+- **The frames' reach** (computed, by a second scratch probe: one static ball at a time, at set places 0.25° apart, seen by one eye's CPU eye and frame; no model, and no flight's frame):
+  - Each frame's pixel centres run, at the middle row, from azimuth ±118.87° at x = 0 to ±1.13° at x = 199. No pixel centre lies within 1.13° of the midline.
+  - **But each frame's values see past the midline.** A frame changes when a ball's near edge comes within 10.0° to 10.7° of the midline from the other side, or crosses it. This holds at elevations −5° to 5°, for balls of 30° and 80°, with no gaps. Inference: the cells' acceptance reaches past the frame's front pixels. The cells themselves reach 18° past the midline.
+  - So a ball straight ahead shows in both frames: a 30° ball there changes 4,362 of each frame's 30,000 pixels.
+  - Checked on the mirror: the right frame on a mirrored ball changes as many pixels as the left frame on the original.
+- **What the far frame can see of each flight** (computed from `threatSpec` and `stimulus` only).
+  - g is the angle from the ball's near edge to the midline: asin(cos el · |sin az|) minus the ball's radius. By the reach above, g under 10° is seen, and g of 11° or more is not.
+  - **LOOM:** g stays at least 11.68° after any takeoff at up to 78°, on every LOOM of seeds 11 to 20 and 111 to 125, seen from the eye as `runThreat` moves it. So the far frame never sees a LOOM that takes off by then. Without a takeoff, the last frame of LOOM 112 (g 7.1°) would be seen, and of the day's 17 and 18.
+  - **RECEDE:** the far frame sees the first frame of RECEDE 115 (g 4.2°) and 118 (5.6°). 111's first frame is at the edge of the reach (10.9°). The other seven are never seen.
+  - **PASS: the far frame sees the start of all ten.** A PASS starts 45° in front of its azimuth, at 30°, and sweeps backward.
+    - Its first 10 to 33 frames are seen, with 1 or 2 more at the edge of the reach.
+    - On seven of the ten, the ball crosses the midline, by up to 9.6° (seed 117).
+  - The LEFT flights mirror these exactly, for the right frame.
+  - The try-outs: PASS 121 to 125 are seen for 13 to 26 frames, and RECEDE 123 for its first frame.
+- **The sky lead's hidden ball** (`DAY_THREAT.hide`: azimuth −120°, distance 1000, angular radius 0.086°):
+  - it is 180° from the right eye's axis but 60° from the left's, inside the left eye's 78°;
+  - on the CPU eye's panorama (512 x 256 at ss 2), the sub-sample nearest its centre is 0.185° away, so it covers none.
+- **The flights' azimuths** (`flyDay.threatSpec("loom", seed)`, computed, not flown):
+  - seeds 111 to 120: 63.6, 51.5, 65.1, 64.7, 60.1, 67.5, 64.2, 59.5, 56.9 and 65.0°;
+  - so AHEAD (each minus 60°): 3.6, −8.5, 5.1, 4.7, 0.1, 7.5, 4.2, −0.5, −3.1 and 5.0°. Two start within 1.13° of the midline (seeds 115 and 118);
+  - try-outs 121 to 125, AHEAD: −9.0, 9.3, −9.2, −8.3 and −7.6°.
+- **Each LOOM's centre against the units that can be active.** The centre's frame place is the pixel nearest its direction. The nearest live unit is measured by the larger of |dx| and |dy|; a unit's central square is ±16.7 px.
+  - The right's LOOMs that took off: stage 1b's (seeds 11 to 20), 7.1 to 14.1 px; stage 6's PLAIN (71 to 80), 8.6 to 13.1 px.
+  - RIGHT (111 to 120), with the right's units: 8.1 to 13.1 px.
+  - LEFT, with the left's units at the same frame places: 8.2 to 13.2 px.
+  - **AHEAD:**
+    - The centre falls in the right frame on 111, 113, 114, 116, 117 and 120. On 112 and 119 it falls in the left frame. 118's nearest pixel is on the left frame's front edge. 115 is in neither (its nearest pixels are 1.0° and 1.2° away).
+    - The nearest live unit is 5.1 to 15.6 px off on seven (111: 14.6, 112: 5.1, 113: 10.6, 114: 11.6, 116: 10.1, 117: 15.6, 120: 13.1). It is 19.2 px off on 119 and 26.2 on 118.
+    - Each of those units keeps only 12% to 30% of its front arm.
+- **Read before, and known:**
+  - FLY_RETINOTOPY_RF_WIP.md Parts 52 and 53: in Part 42's population model, at calibrated angles, the left LPLC2 population encodes the same looming size as the right (38.7° against 38.5°). That is another model.
+  - all on the right eye:
+    - stage 1b's sky-lead flights, seeds 11 to 20: LOOM took off 10 of 10 (at 33.8° to 50.7°, N_act peaking at 1 or 2), and RECEDE and PASS were silent (D1b, 30 of 30);
+    - stage 1's flights without a lead: PASS seeds 1 and 9 fired, 5 spikes each (D1, 28 of 30);
+    - stage 6's PLAIN flights, seeds 71 to 80: D1, 30 of 30;
+    - stage 8's try-out flights 21 and 22 (N_act peak 1; flight 21 spiked 5 times).
+- **Not run before this registration:** any model or fiber on any flight below, left or right, and any two-eyed flight.
+  - The probes rendered single static balls at set places, not a flight's frames.
+  - They read the model's arm boxes, but stepped no model.
+
+### 17.2 Fixed choices
+
+- **The left eye:** `flyEyeView.mirrorEye(flyEyeView.makeEye())`, the generic right eye's mirror image (axis at azimuth −60°).
+  - Its values come from stage 6's CPU eye (`flyDayCpuEye.makeCpuEye(left)`), on the same panorama: 512 x 256 at ss 2, the answer key's.
+- **The left frame:** `flyEyeToFrame.makeFrameMap(left, "mosaic")`, the bridge the right uses.
+- **The left units:** `loadUnits("L")`, the 58 left LPLC2 units inside the frame.
+- **The left model:** the right's model, with the 58 units.
+- **The left Giant Fiber:** `createGfOnline` with the right's parameters, driven by N_act × 200 · 150 / 58, the right's scale with the left's own count.
+  - Both fibers keep the same weight w. The left's 2,642 synapses against the right's 2,220 are reported, not used.
+- **The two fibers are independent.** Neither excites or inhibits the other (17.1: one chemical synapse each way).
+- **The takeoff:** at the first frame on which either fiber spikes. Both may spike on that frame, and the run records which did.
+  - Its velocity is still `takeoffVelocity`'s, away from the predator's true direction. The circuit's direction is stage 10's.
+- **The right side's chain is the day's, unchanged:** the same eye, frame, units, model and fiber, and the same frame order.
+- **Each side's sky frame** is its frame on a flight's first frame.
+  - Every flight starts with the sky lead, whose hidden ball covers no sub-sample on either eye (17.1), so this is the frame of an empty sky.
+  - Every frame records, per side, how many of its 30,000 pixels differ from it.
+- **The flights**, all on the PLAIN arm with the sky lead and the takeoff, as stage 6 flies them:
+  - **DAY:** the day's 10 LOOMs (seeds 11 to 20), each flown twice: one eye, by `flyDayCpuDay.dayThreat` as the day flies it, and both eyes.
+  - **RIGHT:** seeds 111 to 120, each LOOM, RECEDE and PASS as `threatSpec` draws it (azimuth 50° to 70°), so 30 flights.
+    - Each is flown with both eyes, and with the right eye alone.
+  - **LEFT:** the 30 RIGHT flights mirrored: every azimuth on the path negated, the lead's hidden ball's included (to +120°). Each is flown:
+    - with both eyes;
+    - **for MIRROR**, with the left eye alone carrying the RIGHT's 57 units at their places in the frame, and their fiber.
+  - **AHEAD:** seeds 111 to 120, each LOOM with its azimuth minus 60° (17.1), and the day's hidden ball. Flown with both eyes, so 10 flights.
+- **The seeds:**
+  - 111 to 120 are registered. The try-outs are 121 to 125.
+  - 106 to 110 are for the probes' throwaways. This registration's probes flew none.
+- **150 flights in all:** DAY 20, RIGHT 60, LEFT 60, AHEAD 10.
+
+### 17.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **DAY-SAME** (integrity) | The day's 10 LOOMs with both eyes, against one eye: the right's N_act at every frame, its fiber's spikes and the takeoff frame. And the left fiber | Equal on all 10, with the left fiber silent on all 10; or nothing is weighed |
+| **MIRROR** (integrity) | The left eye alone, with the right's 57 units, on each LEFT flight, against the right eye alone on its RIGHT flight | N_act at every frame, the spikes and the takeoff frame equal on all 30; or nothing is weighed |
+| **BLIND** (integrity) | Each side, on each of the 150 flights, whose frame equals its sky frame (17.2) on every frame | N_act 0 on every frame, and no spike; or nothing is weighed |
+| **LEFT** | The 10 LEFT LOOMs with both eyes | The fly takes off on all 10, each on a frame on which the left fiber spikes |
+| **CROSS** | Each fiber on the other side's flights, with both eyes: the left on the 30 RIGHT flights, the right on the 30 LEFT flights | No spike on any of the 60 |
+| **AHEAD** | The 10 AHEAD LOOMs with both eyes | The fly takes off on all 10 |
+| reported | see below | - |
+
+**Reported, not rows:**
+- RIGHT's 10 LOOMs: their takeoffs with one eye and with both;
+- the takeoffs on the 20 RECEDEs and PASSes, left against right;
+- each LOOM's takeoff frame and first-spike angle, left against right on the same seed;
+- each side's N_act peak;
+- for CROSS:
+  - on each of the 60 flights, the frames on which the far frame differs from its sky frame, and the far side's N_act on them;
+  - whether those are the flights 17.1's geometry names: every PASS, and RECEDEs 115 and 118, with 111 at the edge;
+- on AHEAD: which fiber spiked first, and whether both did;
+- for MIRROR: the largest difference between a left cell's value on a mirrored flight and the right cell's on the original.
+
+**The verdict:**
+- **SUPPORTED** (with both eyes, the fly escapes a loom on either side, each side by its own fiber, and the right side's day is unchanged): DAY-SAME, MIRROR and BLIND hold, and LEFT and CROSS hold.
+- **NOT SUPPORTED:** the integrity rows hold, and LEFT or CROSS misses.
+- If an integrity row misses, nothing is weighed.
+- **AHEAD is scored on its own.** It is not in the verdict.
+
+**What each miss would say:**
+- **BLIND** missing: a chain moved with no change in its frame. That is a slip in the code.
+- **LEFT** missing with MIRROR holding: the left eye's machinery is the right's mirror image, but the left's own 58 units, at their own places, do not drive its fiber to a spike on every loom. That is the left lattice's layout or its orientation (17.1's inference), not the mirror.
+- **CROSS** missing, with BLIND holding: the far fiber spiked on a flight whose far frame saw part of the ball.
+  - The far side's front units took the other side's ball, at its frame's edge, for a threat.
+  - On a PASS or a RECEDE, that is a false alarm by D1's rule.
+- **AHEAD** missing: a ball from straight ahead escapes the model on some flights.
+  - Its centre falls at or past each frame's front edge, where the units that can be active keep little of their front arm (17.1).
+  - The male CNS has no LPLC2 cell onto the other side's fiber, so a real fly would see such a ball with the two eyes' overlap. This model's frames do see about 10° past the midline, but their units there are cut short.
+
+### 17.4 Forecasts (written now, before any stage-9 code)
+
+| row | forecast | why |
+|---|---|---|
+| DAY-SAME | 97% | The right's chain is the day's code. The left frame cannot see a day LOOM while the fly takes off by 78° (17.1), and stage 1b's took off by 50.7° |
+| MIRROR | 88% | The left eye's cells, frame and pixel directions are the right's mirrored, exactly, and the threat's world has no ground (17.1). But the CPU eye sums a mirrored cell's pixels in the other order along a row, so its values may differ in the last bits. N_act counts units over thresholds, and moves only if a value sits on one |
+| BLIND | 99% | A frame that never changes gives the model nothing: its first frame only stores the picture, and a still picture gives no high-pass output (`flyDay.leadRows`' note). So a side that never sees the ball should count no unit, and drive its fiber not at all |
+| LEFT | 85% | The left's live units put one within 8.2 to 13.2 px of each LEFT LOOM's centre. That is as close as on the right's LOOMs that took off (7.1 to 14.1 px, in stages 1b and 6). But one or two units carry each takeoff (N_act peaked at 1 or 2 on stage 1b's LOOMs, and at 1 on stage 8's try-outs), and the left's are not at the right's places |
+| CROSS | 88% | The far frame sees part of the ball on 12 flights a side (17.1): the start of every PASS, and the first frame of two RECEDEs. Inference: what it sees shrinks toward its front edge as the ball leaves. Inward motion inhibits an arm, and a unit fires only with all four arms past threshold. The near eye saw the whole of such balls and stayed silent (stage 1b's and 6's sky-lead PASSes and RECEDEs, 40 of 40). But one unit's rise can fire a fiber (stage 8's try-out flight 21), and stage 1's PASSes without a lead fired 2 of 10 |
+| AHEAD | 40% | Both frames see each AHEAD ball from its first frame (17.1), and on seven of the ten a live unit lies within 16.7 px of its centre. But those units sit at the frames' front edges and keep only 12% to 30% of their front arm, which must pass its threshold too. 115's centre is in neither frame, and 118's and 119's nearest live units are 26.2 and 19.2 px off |
+| SUPPORTED | 63% | 0.97 × 0.88 × 0.99 × 0.85 × 0.88 = 0.63 |
+
+### 17.5 The build (after this commit), the runs, the cost
+
+- **New:**
+  - `brain/flyDayBinocular.mjs`:
+    - the constants and the flights;
+    - the mirrored path;
+    - the left side's chain;
+    - `runThreat2`: one flight with one side or two, each with its own fiber, and one takeoff;
+    - per side and frame, the pixels that differ from the side's sky frame;
+    - the rows' helpers.
+  - `tools/flyDayBinocularRun.mjs --registered | --tryout`: the 150 flights in node, into `brain/flyDay-stage9.json`. It prints no row.
+  - `tools/flyDayStage9Agg.mjs <run>`: the reader, committed before the run.
+  - `tools/ship/flyDayBinocular-selfcheck.mjs`: the pure gate, on the try-out seeds and on made-up series.
+  - `tools/flyDayBinocularSweep.mjs`: its mutation sweep. No mutant makes the gate fly a registered seed.
+- **Then the run:** `node tools/flyDayBinocularRun.mjs --registered --out brain/flyDay-stage9.json`, committed unread. It is read once, with `node tools/flyDayStage9Agg.mjs brain/flyDay-stage9.json`.
+- **Estimated cost:** the 150 flights at about 2 to 4 s each; the sweep about an hour.
+
+### 17.6 NOT CHECKED (planned)
+
+- the page and the day act (stage 10);
+- any coupling between the two fibers: electrical synapses are not in the connectome's tables, and the one chemical synapse each way is left out;
+- LC4's part: the fibers are driven by the LPLC2 units only, as before, though 6,362 of the 11,224 synapses are LC4's;
+- the left eye's own map: it is the generic right eye's mirror image;
+- the left lattice's orientation in space: 17.1's inference, and Part 49's left calibration, which reads IN PART;
+- the two sides' synapse counts: both fibers keep the same weight;
+- the eyes' overlap in front: here each frame's values see about 10° past the midline, and each eye's cells 18°. This was not compared with the fly's own binocular overlap;
+- the arms clipped at the frame's edges: the model's own rule, kept, which leaves 14 right and 12 left units that can never be active;
+- looms from behind, from above, or between 10° and 50° to the side;
+- a world with the ground on: the threat's world has none, so the mirror is exact;
+- the takeoff's direction (stage 10), and what one fiber's spike alone does to the legs.
+
+### 17.7 Stage 9 built (2026-12-22): what exists, and what I saw before the registered run (said first)
+
+**What I saw before the registered run** (all on try-outs: the day's try-out LOOM 21 and seed 123, and for paths only the try-outs 121 to 125 and the throwaways 106 to 110; no registered flight has been flown):
+1. **17.1's "a flight with every azimuth negated is the mirror image of the original, up to rounding", and 17.6's "so the mirror is exact", were wrong for the ball's light.** The scene's lamp (`flyEngineView.FIELD.lamp`) is a point light at [10, 30, 5], with ambient 0.25. That is 4.7 cm to the fly's right of the eye (z 0.3), so a mirrored ball is lit from another angle.
+   - Along the ray to its centre, a ball at azimuth 60° and elevation 0 has luma 0.2275 on the right at 30 cm, and 0.2562 mirrored. At 100 cm the two are 0.3242 and 0.3251, and at 300 cm both are 0.3349 (by code, a probe with the ball placed by hand at azimuth ±60°). The sky's luma is 0.6845.
+   - On the try-out's three mirrored flights (seed 123), the largest difference between a left cell's value and the right cell's was 0.0729 on the LOOM (frame 200), 0.0757 on the RECEDE (frame 54) and 0.0721 on the PASS (frame 159). On those frames the ball was 4.8, 3.2 and 5.8 cm from the eye; the LOOM's path runs from 49.1 to 2.1 cm, and the PASS keeps 5.8 cm.
+   - **MIRROR still held on all three:** N_act at every frame, the spikes and the takeoff frame were equal.
+   - The eyes, their frames and the world's geometry are exact mirrors. The left frame's map is the right's pixel for pixel (0 of 30,000 differ). The LEFT paths' centres are the RIGHT paths' mirrored about the eye's plane (z = 0.3) to within 1.1e-13 cm: over 6,311 centres, by code, on the try-outs and throwaways, the largest on the lead's hidden ball at 1,000 cm.
+   - This was not known when 17.4's MIRROR forecast (88%) was written. Its reason ("its values may differ in the last bits") was wrong in size.
+   - **The forecast and the row stay as written**, and they will be scored as written.
+2. **The try-out's rows** (15 flights; the try-out is no registered flight):
+   - DAY-SAME held on the 1 day LOOM, MIRROR on the 3 mirrored flights, BLIND on the 3 of 23 sides that never saw the ball, LEFT on the 1 LEFT LOOM, CROSS on all 6, and AHEAD on the 1.
+   - **DAY 21:** one eye and both alike, the takeoff at 216 by the right fiber. The left frame never changed.
+   - **LOOM 123:** RIGHT took off at 200 by the right fiber (the predator at 36.4°), with one eye and with both. LEFT took off at 203 by the left fiber (45.1°), 3 frames after its mirror flight's 200.
+   - **CROSS:** on both sides alike, the far frame differed from its sky frame on the RECEDE's first frame (50) and the PASS's first 18 frames (50 to 67), as 17.1 said, and never on the LOOM. The far N_act was 0 on every frame.
+   - **AHEAD 123** (azimuth −9.25°): the takeoff at 177 by the left fiber, with the predator at 14.9°. The right fiber never spiked.
+3. **What the try-outs cannot show:**
+   - **A fiber's scale.** AHEAD 123's left fiber spikes on the same 0.5 ms sub-steps (1.771 to 1.779 s) at 30,000 / 58 and at 30,000 / 57. One unit is active on one frame, and either drive crosses threshold at once. Stage 8's mutant 131 was equivalent for the same reason (16.7).
+   - **Spikes in two frames.** On every try-out side that spiked, its 5 spikes fell in one frame, the one frame on which N_act was above 0 (it was 1). So the takeoff kept at the first spiking frame, and the first spike frame kept first, are read in the code but not seen.
+   - **Both fibers on the takeoff frame.** No try-out flight had it, so the record of both is not seen either.
+4. **Time:** the runner's try-out flew its 15 flights in 11.0 s on 2 workers. So the registered 150 should take about 2 minutes on 2 workers, and less on 4.
+
+**What exists** (committed at 4532dacee, before any registered flight; the gate's added check is committed with this section):
+- **`brain/flyDayBinocular.mjs`:**
+  - `BINOCULAR`, 17.2 to 17.4's choices, rows, forecasts and 17.1's far-frame lists. Loading it throws if the day's threat is not 17.2's PLAIN LOOM with the sky lead.
+  - `flightsOf`, the 150 flights or the try-out's 15.
+  - `pathOf`, the paths:
+    - RIGHT and DAY are `threatPath`'s;
+    - LEFT has every row's azimuth negated (the hidden ball's to +120) and its centres placed again by `bodyAt`;
+    - AHEAD is the LOOM turned by −60°.
+  - `chainOf`, an eye with stage 6's CPU eye and the bridge's mosaic map. `sideOf`, a chain with its units and a label: R, L, or Lr (the left eye with the right's 57 units, for MIRROR).
+  - `runThreat2`, one flight with one side or two:
+    - each side keeps `runThreat`'s order on its own fast model and its own online fiber, driven by N_act × 30,000 / its own units;
+    - one takeoff, at the first frame on which a side spikes, with the sides that spiked on it;
+    - per side and frame, N_act and the pixels that differ from its sky frame.
+  - `dayThreatSeen`, `flyDayCpuDay.dayThreat` as the day flies it, with its CPU eye's values only watched.
+  - The rows' helpers and `verdictOf`.
+- **`tools/flyDayBinocularRun.mjs --registered | --tryout [--workers N]`:**
+  - fifty jobs in worker processes. A day job flies one eye, then both. A pair job flies RIGHT with both eyes and with the right eye alone, then LEFT with both and with the mirror, and records MIRROR's value difference. An AHEAD job flies both eyes;
+  - the file holds every flight whole, and the modules' and the units' file's sha256s. It prints no row.
+- **`tools/flyDayStage9Agg.mjs <run>`:** the one reader.
+  - The file's checks: every flight named in order, its sides, every series whole, the spikes in order and in their frames, the takeoff the first spike's and by its sides, the angles, the value difference.
+  - Then the six rows, the verdict and 17.3's reported lines.
+- **`tools/ship/flyDayBinocular-selfcheck.mjs`:** 111 checks in 19 s (the 111th was added after the sweep, below).
+  - It flies only the try-out's seeds.
+  - It stops before any flight if one of its checks of the constants, flights, paths, chains, rows, runner or reader fails.
+  - It runs the runner's try-out end to end with 2 workers.
+- **`tools/flyDayBinocularSweep.mjs`:** 117 mutants. It runs the gate unmutated first, and counts no mutant if that run is red.
+
+**Choices made in the build** (not in 17.2):
+- **The sky frame** is kept as the frame's own type (Float32). A NaN pixel counts as equal to a NaN.
+- **The one-eyed DAY flight** keeps no angles: `dayThreat` returns none.
+- **MIRROR's value difference** is the largest |left − right| over every cell and frame. Two NaNs count as 0 apart, and a NaN against a number as Infinity.
+- **When an integrity row misses,** the reader prints the integrity rows, NOT WEIGHED and the reported lines, but not LEFT, CROSS or AHEAD. Stage 8's reader stopped before its reported lines.
+- **A try-out mode in the reader**, for the gate. Its every line says TRYOUT, and the reader's command refuses a try-out file.
+
+**The gate and the sweep:**
+- **The gate's three first runs** (said here because two changed it):
+  1. Its first run failed its check that the left frame's map differs from the right's. They are the same, pixel for pixel. The check now asserts that they are the same, so a mutant giving the left chain the right eye's map is equivalent, and it is not in the sweep.
+  2. Its second run failed its check that AHEAD 123's left spikes at 30,000 / 57 differ from those at 30,000 / 58. They are the same (above). That check became a check of the runner's text: each side's drive is N_act × (w·h) / its own units, into its own fiber.
+  3. Its third run passed 110/110 in 20 s.
+- **The sweep:** 117 mutants, each applying once, in four tar copies of the engine, one part each. In each copy the gate unmutated was green first. The parts took 354 s together; 17.5 said about an hour.
+  - **116 red and 1 green: M80**, the mirror flight flown with the left's own 58 units in place of the right's 57.
+    - The gate compared the runner's mirror flight with its own on the PASS only, where no unit is ever active.
+    - It now does so on the mirrored LOOM 123 too (where a unit is active), keeping the PASS. An added check cannot turn a red mutant green.
+    - Against the gate as it now is (111/111 unmutated), M80 alone, in a fresh copy: **red**.
+  - No mutant made the gate fly a registered flight: the gate flies only the try-out's seeds, and it stops before any flight when one of its sections 1 to 6 fails. The mutants that move the try-out's seeds or flights are caught there.
+- **The older gates:** since they last passed (after 16.8), only stage 9's new files have changed.
+
+**NOT CHECKED (added):**
+- a flight on which both fibers spike on the takeoff frame, or whose spikes fall in two frames (above);
+- a fiber's scale changing its spikes;
+- how much of MIRROR's value differences the lamp makes. The probe compared the rays to the centre and along the disc's horizontal line only;
+- the left lattice's units against the right's mirrored places. They are `loadUnits("L")`'s, as 17.2 says.
+
+**The run, next.** It is committed unread and read once:
+
+```
+node tools/flyDayBinocularRun.mjs --registered --out brain/flyDay-stage9.json
+node tools/flyDayStage9Agg.mjs brain/flyDay-stage9.json
+```
+
+### 17.8 Stage 9 read (2026-12-22): the registered run, read once with the reader committed before it
+
+**The file:** `brain/flyDay-stage9.json` (849,570 bytes, sha256 b1685b6f…), made by `node tools/flyDayBinocularRun.mjs --registered --out brain/flyDay-stage9.json`.
+- It took 43 s on 4 workers (the file says 42.5 s). The 1-minute load was 0.74 before it and 2.57 after. 17.5 said about 2 to 4 s a flight.
+- Committed unread at 89ed9e6e1. Only the runner's own line was seen, and it prints no row.
+- Read once with `node tools/flyDayStage9Agg.mjs brain/flyDay-stage9.json`, the reader of 4532dacee (127 ms).
+
+**VERDICT: SUPPORTED.** DAY-SAME, MIRROR and BLIND hold, and LEFT and CROSS hold. AHEAD, scored on its own, holds too.
+
+| row | forecast | result |
+|---|---|---|
+| DAY-SAME | 97% | **HOLDS.** On the day's 10 LOOMs, both eyes against one: the right's N_act at every frame, its spikes and the takeoff frame were equal on 10 of 10, and the left fiber was silent on 10 |
+| MIRROR | 88% | **HOLDS.** The left eye alone with the right's 57 units, on the 30 LEFT flights, against the right eye alone on RIGHT's: N_act at every frame, the spikes and the takeoff frame were equal on 30 of 30 |
+| BLIND | 99% | **HOLDS.** 44 of the 230 sides never saw the ball, and every one had N_act 0 at every frame and no spike |
+| LEFT | 85% | **HOLDS.** The 10 LEFT LOOMs with both eyes took off on 10, each on a frame on which the left fiber spiked |
+| CROSS | 88% | **HOLDS.** No far fiber spiked on any of the 60 flights: the left on RIGHT's 30, the right on LEFT's 30 |
+| AHEAD | 40% | **HOLDS.** The 10 AHEAD LOOMs took off on 10 |
+| SUPPORTED | 63% | **came** |
+
+**The forecasts' score** (Brier, by code from the reader's lines and 17.4's table): **0.0785 over 7 rows, all 7 came.**
+- AHEAD's 40% gave 0.36 of the sum 0.5492, SUPPORTED's 63% 0.1369, and the other five 0.0523.
+- Stage 7's was 0.1454 and stage 8's 0.1237.
+
+**Reported** (from the reader's lines; the ranges, medians and counts by code from them):
+- **The run's modules** are the files as they are now (sha256).
+- **RIGHT's 10 LOOMs:** the takeoff frame with the right eye alone and with both eyes was the same on 10 of 10 (frames 179 to 221), by the right fiber.
+- **The RECEDEs and PASSes:** no takeoff on any of the 40, RIGHT or LEFT.
+- **Each LOOM, LEFT against RIGHT on the same seed:**
+  - LEFT took off by the left fiber at frames 181 to 223, with the predator at 43.0° to 52.0° (median 44.5°);
+  - RIGHT took off by the right fiber at frames 179 to 221, at 35.4° to 49.0° (median 46.65°);
+  - LEFT's frame less RIGHT's ran from −1 to 3, and was 0 on 114 and 120. LEFT's angle was the larger on 4 seeds, the same on 2 and the smaller on 4.
+- **N_act's peaks:**
+  - On every LOOM flight one side peaked at 1 or 2, and every other side at 0. On RIGHT's, LEFT's and AHEAD's, that side's fiber is the one the fly took off by.
+    - It was 2 on the day's LOOMs 13 and 20 (with one eye and with both) and on LEFT's 114 and 118.
+    - It was 1 on all the others: RIGHT's 10, the mirror's 10, AHEAD's 10 and the rest of the day's and LEFT's.
+  - On every RECEDE and PASS, every side peaked at 0.
+- **CROSS's far frames:**
+  - The far frame differed from its sky frame on 26 of the 60 flights. These are the 13 a side that 17.1's geometry names: every PASS, RECEDEs 115 and 118, and 111, which 17.1 put at the edge and which was seen on both sides.
+  - On the PASSes it differed on 11 to 33 frames, each time from frame 50 (the lead's end) on; on the RECEDEs on frame 50 alone. The two sides' counts were the same, seed by seed.
+  - The far N_act was 0 on every frame of all 60.
+- **AHEAD:**
+  - The right fiber spiked first on 6 (111, 113, 114, 116, 117, 120) and the left on 4 (112, 115, 118, 119). On every one only one fiber spiked at all.
+  - The first spikes came at frames 173 to 214, with the predator at 18.7° to 40.2° at the takeoff.
+  - The three 17.4 doubted most took off by the left fiber: 115, whose centre is in neither frame, at 214; 118 and 119, whose nearest live units are 26.2 and 19.2 px off, at 203 and 185.
+- **MIRROR's largest value difference:** 0.0782, on RECEDE 112, frame 52, cell 489. By kind, the LOOMs' was 0.0771, the RECEDEs' 0.0782 and the PASSes' 0.0742. The try-outs' was 0.0757 (17.7: the lamp).
+
+**What it says.**
+- **With both eyes, the model fly escapes a loom on either side, each side by its own Giant Fiber.** The right side's day is unchanged.
+- **Neither fiber fired for the other side's balls.** That includes the 26 flights on which part of the ball crossed into its frame. No side whose frame never changed counted a unit or spiked.
+- **The left side's machinery acts as the right's mirror image.** In N_act and in the fibers it did so on all 30 mirrored flights, though the lamp lights a mirrored ball differently.
+- **A loom from straight ahead escaped on all 10,** each by one fiber alone: the right on 6, the left on 4.
+
+**Inferences (not rows; untested here):**
+- **LEFT's differences from RIGHT come from the left units' own places.**
+  - With the right's units, the left eye gave RIGHT's N_act, spikes and takeoffs exactly (MIRROR).
+  - With its own 58 units, the takeoff moved by −1 to 3 frames.
+  - So, by the rows' design, the differences come from the left lattice's layout, not from the mirrored eye. Which units carried each LEFT takeoff was not read.
+- **AHEAD's 40% was too low.** 17.4 doubted the units at the frames' front edges, which keep 12% to 30% of their front arm. Every AHEAD loom drove one unit on one side to a spike anyway. Which units, and how much of their arms they kept, was not read.
+- **The lamp's largest difference came early in a RECEDE,** whose ball starts near (RECEDE is LOOM reversed). On the try-outs the largest came with the ball 3 to 6 cm from the eye (17.7). The registered flights' distances were not computed.
+
+**Said before the reading** (in 17.7 and the commits):
+- the try-out's flights and rows, which all held;
+- the lamp's effect on MIRROR's values, seen on the try-outs;
+- the sweep's one green mutant, and the gate's added check;
+- the gate's two corrections.
+
+**NOT CHECKED (beyond 17.6 and 17.7):**
+- which units carried each takeoff on either side, and how much of their arms AHEAD's kept;
+- a second run of the registered flights. The gate compared the try-out's flights in its own process with the runner's;
+- where on the registered flights the lamp's differences fall, beyond the largest's place;
+- looms between 10° and 50° to either side, or from behind (17.6).
+
+Stage 9 is closed. Stage 10 (the day act with both eyes and stage 7's direction) is registered next, as section 18, before any of its code.
+
+## 18. STAGE 10 REGISTRATION: the day's threat act with both eyes and the circuit's direction (2026-12-22, written before any stage-10 code exists; Keith: "let's do a stage 9 and stage 10 too")
+
+**Stage 10 is defined here, and this reading is mine.** Stages 7 to 10 are my definitions (section 15); Keith can redirect them.
+
+**Where things stand.**
+- **The day's threat act** (stages 4b and 8) flies one eye and one Giant Fiber. It jumps by `takeoffVelocity`: away from the predator's true direction, a shortcut.
+- **Stage 7** showed that the connectome can give the jump's fore-aft direction. LC4's synapses onto DNp02 (backward) and DNp11 (forward), read through stand-in units, called BACKWARD for every loom at 20° and FORWARD for every loom at 100° (15.8).
+- **Stage 9** showed that with both eyes, each with its own Giant Fiber, the fly escapes a loom on either side, and the right side's day is unchanged (17.8).
+- Both were node only.
+
+**The question.** Put both into the day:
+- the day's threat act flies both eyes and both fibers, as stage 9 does. The day's LOOM comes from the right on half the days and from the left on the other half;
+- the jump's direction is the LC4 read-out's call (stage 7), on the side whose fiber fired, in place of `takeoffVelocity`'s;
+- in node, and on the page (fly-day.html's day act), as stage 8 did for one eye.
+
+Then:
+- is the rest of the day unchanged?
+- does each side's read-out call the day's looms backward?
+- does the fly still escape, jumping that way?
+- does the page fly the same day as node, in real time?
+
+### 18.1 What was computed or seen before this registration (said first)
+
+- **The day's LOOMs** (`flyDay.threatSpec("loom", seed)`, seeds 11 to 20, computed as in every earlier stage):
+  - azimuth 50.51° to 69.31°, elevation −4.34° to 4.49°, speed 26.14 to 34.35 cm/s;
+  - seeds 15 (69.01°) and 20 (69.31°) are nearest the read-out's neutral point (below), and 12 is at 67.01°.
+- **Stage 7's neutral point, by a straight line** (by code from 15.8's reported ratios). D_DNp02 / D_DNp11 ran 1.19 to 1.38 at 60° (SIDE) and 0.54 to 0.61 at 100° (REAR). A straight line through the midpoints (1.285 and 0.575) crosses 1 at 76.06°.
+  - This is an inference: no loom between 60° and 100° was flown, and the day's LOOMs have their own elevations and speeds.
+- **The left LC4 units** (`flyDayDirection.lc4Units(retino, { side: "L" })`, computed):
+  - 42 of the 71 left LC4 cells fall inside the left frame (x 9.6 to 188.1), against the right's 31 of 55;
+  - their synapses onto the left DNs: DNp02 1,395 (from 42 units), DNp11 1,054 (from 41), DNp01 2,264 (42) and DNp04 3,659 (42). The right's 31 units give the right DNs 1,159, 826, 1,536 and 2,499 (15.8);
+  - they are placed by the right's rule, about the left LPLC2 cells' centre, as stage 9's left LPLC2 units are. 17.1 read that LPLC2's lobula-plate sub-fields lie at the same lattice offsets on both sides. Whether the lobula's lattice, where LC4's places come from, does the same was not read;
+  - **no gradient (ρ) was computed over the left frame's units**, and no read-out was run on any left flight.
+- **D4 under four jumps, on constructed looms** (a scratch probe: no chain, no fiber, no registered seed).
+  - 54 looms over the day's ranges: azimuth 50°, 60° and 70°; elevation −5°, 0° and 5°; speed 25 and 35 cm/s.
+  - The takeoff was placed where the loom's angle first reaches 35°, 45° or 55°, and the fly moved from the next frame on.
+  - **The true direction** (`takeoffVelocity`): D4 held on 54, on the first frame after the takeoff.
+  - **Straight BACKWARD** (the takeoff's speed and climb, along the body's axis): held on 54, on the first frame. The first frame's step was at most 0.441 of the loom's (D4's bound is 0.5).
+  - **Straight FORWARD:** held on 45, 3 to 6 frames after the takeoff. The 9 misses were every loom at 35 cm/s with the takeoff at 55°.
+  - **Straight up:** held on 54, 2 to 3 frames after the takeoff.
+  - For scale: the day's LOOMs took off at 33.8° to 50.7° in stage 1b (17.1), and stage 9's RIGHT and LEFT LOOMs at 35.4° to 52.0° (17.8).
+- **Stage 8's one-eyed day** (16.8): the page's threat frame took 3.60 ms at the median and 7.90 ms at p95, with the drawing.
+- **Not run before this registration:** the read-out on any day LOOM, on either side; any flight with a jump in the circuit's direction; any two-eyed day.
+
+### 18.2 Fixed choices
+
+- **The day's LOOM** (node's `dayInNode` and the page's `dayOnCpu`):
+  - day k's own (seed 11 + k mod 10, PLAIN, the sky lead);
+  - **on the right when ⌊k/10⌋ is even, and mirrored to the left when it is odd**, by stage 9's mirrored path (every azimuth negated, the hidden ball's included);
+  - so days 0 to 9 are on the right, 10 to 19 on the left, and so on: 50 days a side, each seed on 5 days a side.
+- **Both eyes**, as stage 9 flies them:
+  - the right chain is the day's: its eye, frame, 57 units, model and fiber;
+  - the left chain: `mirrorEye`, its frame, the 58 left units, their model and fiber;
+  - each on stage 6's CPU eye, with the takeoff at the first frame on which either fiber spikes.
+- **The read-out**, stage 7's, on each side:
+  - each side's LC4 units: the right's 31 (stage 7's) and the left's 42, by `lc4Units` on that side;
+  - their activity is read from that side's LPLC2 model's tables after its step: stage 7's stand-in (four boxes of an LPLC2 unit's size, outward motion rectified);
+  - the weights: each unit's synapses onto that side's DNp02 and DNp11, normalised over the side's units;
+  - each side's D_DNp02 and D_DNp11 sum over its units and over the frames from the lead's end to the takeoff frame, inclusive.
+- **The call**, at the takeoff frame, over the sides whose fiber spiked on it:
+  - D02 is the sum of their D_DNp02, and D11 the sum of their D_DNp11;
+  - BACKWARD if D02 > D11, FORWARD if D11 > D02, NONE if they are equal.
+- **The jump**, from the next frame on, at `takeoffVelocity`'s speed (60 cm/s) and climb (30°), along the fly's body axis:
+  - backward for BACKWARD, forward for FORWARD, straight up for NONE. In world terms (the fly faces +x, and up is +y): (−51.96, 30, 0), (+51.96, 30, 0) and (0, 60, 0) cm/s;
+  - it has no sideways part: no lateral DN is modelled.
+- **The lesion switch:** the Giant Fibers' output cut (`gfCut`) cuts both. Then there is no takeoff, and no call is used. The registered runs cut nothing.
+- **The day's record of the threat:**
+  - each frame's units on each side (57 and 58 characters of 0 and 1), and each fiber's spike frames;
+  - the call, with both sides' drives, and the side of the day's LOOM.
+  - The portrait draws both sides' units and both fibers in the threat's ring. The one-eyed day's record and portrait are unchanged.
+- **The page:** fly-day.html's day act gets an eyes switch: ONE (stage 8's day, the default, unchanged) or BOTH (stage 10's).
+  - BOTH runs on the CPU eye.
+  - It draws the left eye and its frame beside the right's, both fibers, the call with its drives, and the jump.
+  - The honesty strip's threat line says that the direction is the read-out's call and that the jump has no sideways part.
+- **The flights:**
+  - **node's day:** the 100 days, as stage 8's node run, with this threat act;
+  - **the 20 day flights** (10 seeds, each side) are also flown with stage 9's takeoff (`flyDayBinocular.runThreat2`: `takeoffVelocity`'s jump), for THREAT-SAME and the reported distances;
+  - **the page's day:** days 0 to 19 (10 right, 10 left), BOTH, through the card command, as stage 8's page run.
+- **The try-outs:** LOOM seeds 21 and 22, each on either side, in days given their lives, as stage 8's try-outs were. No registered day is flown before the registered runs.
+
+### 18.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **ACTS-SAME** (integrity) | Node's 100 days against stage 8's node run (`brain/flyDay-stage8.node.json`): the clock, and every act but the threat. That is the orient life's six fields, forage's and the chase's scores, and the full records of days 0 to 9 | Equal on 100 of 100; or nothing is weighed |
+| **THREAT-SAME** (integrity) | The 20 day flights with the read-out and the circuit's jump, against stage 9's on the same path: each side's N_act and spikes up to and including the takeoff frame, the first-spike frames, the takeoff frame and its fibers | Equal on 20 of 20; or nothing is weighed |
+| **CALL-R** | The right read-out on the 10 right day LOOMs | BACKWARD on at least 9 |
+| **CALL-L** | The left read-out on the 10 mirrored day LOOMs | BACKWARD on at least 9 |
+| **ESCAPE** | D4 (section 6) on the 20 day flights with the circuit's jump | Holds on 20 of 20 |
+| **PAGE** | The page's BOTH day on days 0 to 19, against node's same days | The threat's record (both sides' units at every frame, both fibers' spike frames), the call, its drives and the takeoff frame equal on 20 of 20 |
+| **D3-BOTH** | The page's whole threat frame with both eyes (both CPU eyes' values, bridges, models, fibers and LC4 layers, and the drawing), over the 20 page days | Median ≤ 16.7 ms and p95 ≤ 33 ms (16.3's bounds) |
+| reported | see below | - |
+
+**Reported, not rows:**
+- each flight's drives (D_DNp02 and D_DNp11 on each side), their ratio and the call;
+- for each of the 20 flights, with the circuit's jump and with stage 9's: D4's frame, the fly's closest approach to the ball after the takeoff, and their distance at the last frame;
+- the 100 days' sides and calls;
+- each two-eyed day's portrait (its hash and segments);
+- the page's other acts against node's (stage 8's ORIENT missed on `out`'s last bits);
+- the page's tick and frame times, beside stage 8's one-eyed ones.
+
+**The verdict:**
+- **SUPPORTED** (the day escapes by the circuit, with both eyes, in node and on the page, in real time): ACTS-SAME and THREAT-SAME hold, and CALL-R, CALL-L, ESCAPE, PAGE and D3-BOTH all hold.
+- **NOT SUPPORTED:** the integrity rows hold, and any of the five misses.
+- If an integrity row misses, nothing is weighed.
+
+**What each miss would say:**
+- **CALL-R** missing: some day LOOMs lie past the right read-out's neutral point. 18.1's line put it near 76°, and seeds 15 and 20 are at 69°.
+- **CALL-L** missing with CALL-R holding: the left read-out does not mirror the right's on these looms.
+  - The cause is the left LC4 cells' places in the left frame, or the left DNs' synapses over them.
+  - The left gradient along Part 48's azimuth was −0.758 and +0.754 (15.8), so the frame's places would be the first suspect.
+- **ESCAPE** missing: on that flight, a jump straight along the body's axis, with no sideways part, does not slow the loom's growth within 200 ms. 18.1's probe says that would most likely follow a FORWARD call on a fast loom caught late.
+- **PAGE** missing: the page's flight is not node's. That is a slip in the page's act.
+- **D3-BOTH** missing: two CPU eyes and two chains do not fit the frame's budget in this machine's browser.
+
+### 18.4 Forecasts (written now, before any stage-10 code)
+
+| row | forecast | why |
+|---|---|---|
+| ACTS-SAME | 97% | The other acts read nothing of the threat but its frame count, which is the path's length on either side. The risk is a slip in the day's new record |
+| THREAT-SAME | 98% | The read-out writes nothing the chain reads (stage 7's GF-SAME held 30 of 30), and the jump acts only after the takeoff frame |
+| CALL-R | 85% | Stage 7's SIDE looms (60°) went BACKWARD on 10 of 10 with D02/D11 1.19 to 1.38, and 18.1's line puts the neutral point near 76°. But seeds 15 and 20, at 69°, are nearest it, and the day's LOOMs differ from stage 7's in elevation and speed. One may miss |
+| CALL-L | 70% | It needs the left read-out to mirror the right's. The left gradient holds along Part 48's azimuth (15.8), and the left frame places its 42 units by the same rule. But no left read-out has been run, the lobula's lattice on the left was not read (18.1), and the left's neutral point may sit lower: three LOOMs are at 67° to 69° |
+| ESCAPE | 93% | With BACKWARD jumps, 18.1's probe held D4 on all 54 constructed looms on the first frame. FORWARD jumps held on 45 of 54; the misses were fast looms caught at 55°, and the day's took off at 33.8° to 52.0° |
+| PAGE | 95% | The page runs node's flight code with the drawing beside it, and stage 8's EXACT-DAY and SAME-DAY held |
+| D3-BOTH | 85% | Stage 8's one-eyed frame took 3.60 ms at the median and 7.90 ms at p95. Two eyes and two chains should about double that, still under the bounds. But the drawing doubles too, and the machine's load varies |
+| SUPPORTED | 42% | 0.97 × 0.98 × 0.85 × 0.70 × 0.93 × 0.95 × 0.85 = 0.42, the rows taken as independent |
+
+### 18.5 The build (after this commit), the runs, the cost
+
+- **New:**
+  - `brain/flyDayEscape.mjs`:
+    - the constants;
+    - the day's side;
+    - the left LC4 units and both sides' weights;
+    - `runThreat3`: stage 9's `runThreat2` with each side's LC4 layer and the circuit's jump;
+    - the call;
+    - the day's threat record;
+    - the rows' helpers.
+  - `brain/flyDayEscapePage.mjs`: the page's BOTH threat act.
+  - `tools/flyDayEscapeRun.mjs --registered | --tryout`: node's 100 days, and the 20 day flights with stage 9's jump, into `brain/flyDay-stage10.node.json`. It prints no row.
+  - `tools/flyDayStage10Agg.mjs <node> <page>`: the reader, committed before the runs.
+  - `tools/ship/flyDayEscape-selfcheck.mjs`: the pure gate. New sections go into the page gate (`tools/ship/flyDayRun-selfcheck.mjs`).
+  - `tools/flyDayEscapeSweep.mjs`: the mutation sweep.
+- **Changed** (the old paths kept bit for bit, which the older gates check):
+  - `brain/flyDayWhole.mjs`: `threatOk`, `dayInNode`'s record and `activityOf` take the two-eyed record;
+  - `brain/flyDayCpuDay.mjs`: `dayOnCpu`'s eyes option;
+  - `fly-day.html`: the eyes switch, the left eye's canvas, the call;
+  - `tools/ship/flyDay.mjs --stage 10`: the page's 20 days, into `brain/flyDay-stage10-page.json`.
+- **Then the runs**, each committed unread:
+  - node's: `node tools/flyDayEscapeRun.mjs --registered --out brain/flyDay-stage10.node.json`;
+  - the page's: `node tools/ship/flyDay.mjs --stage 10 --out brain/flyDay-stage10-page.json`.
+  - They are read once, together, with `node tools/flyDayStage10Agg.mjs brain/flyDay-stage10.node.json brain/flyDay-stage10-page.json`.
+- **Estimated cost:** node's 100 days in about 5 minutes on 4 workers (stage 8's took 249 s), and the page's 20 days in about 5 to 8 minutes (stage 8's 10 took 147 s).
+
+### 18.6 NOT CHECKED (planned)
+
+- a sideways part of the jump: no lateral DN is modelled, so a loom at 60° on the right is fled straight back, not back and to the left;
+- the DNs' own dynamics: the call sums the stand-in's activity over the whole window, with no DN model and no time constant;
+- looms from the front or from behind in the day: the day's are at 50° to 70° on either side;
+- the GPU card with both eyes: BOTH runs on the CPU eye only;
+- what the legs do when both fibers spike, or when the call is NONE;
+- LC4's synapses onto the Giant Fibers (as 17.6);
+- the portrait's two-eyed ring as a picture: only its hash and segments are recorded;
+- where the left read-out's neutral point lies, and the right's between 60° and 100° (15.8).
+
+### 18.7 Stage 10 built (2026-12-23): what exists, and what I saw before the registered runs (said first)
+
+**What I saw before the registered runs.** All of it is on try-outs: LOOM seeds 21 and 22, each on either side, in stage 4b's two try-out lives. They are asked for as days 100 and 101 (right) and 110 and 111 (left). No registered flight has been flown, and no registered day's threat. One registered day's morning was played on the page and stopped (item 7).
+
+1. **The calls** (node's try-out, the circuit's jump; by code from the try-out file):
+
+| flight | the LOOM's azimuth | takeoff (frame, fiber) | D_DNp02 | D_DNp11 | ratio | call | D4 |
+|---|---|---|---|---|---|---|---|
+| R 21 | 56.03° | 216, right | 267,534.2 | 192,008.3 | 1.393 | BACKWARD | held, frame 217 |
+| R 22 | 68.44° | 198, right | 93,102.8 | 81,104.9 | 1.148 | BACKWARD | held, 199 |
+| L 21 | 56.03°, mirrored | 216, left | 308,333.1 | 168,141.9 | 1.834 | BACKWARD | held, 217 |
+| L 22 | 68.44°, mirrored | 199, left | 169,094.3 | 132,217.6 | 1.279 | BACKWARD | held, 200 |
+
+   - The drives sum over frames 50 (the lead's end) to the takeoff frame. The side that did not spike had drives of 0 and 0, N_act 0 at every frame, and no spike.
+   - **LOOM 22 is at 68.44°**, near the day's seeds 15 (69.01°) and 20 (69.31°). Its right ratio, 1.148, is below stage 7's SIDE range at 60° (1.19 to 1.38), and still BACKWARD. On both seeds the left ratio was higher than the right's.
+   - **D4 held on all 8 flights** (4 with the circuit's jump, 4 with stage 9's), each on the frame after the takeoff.
+     - With stage 9's jump the ball's angle shrank on that frame on all 4 (by 1.62° to 3.26°).
+     - With the circuit's jump it shrank on LOOM 21 (by 0.82°, either side). On LOOM 22 it still grew, by 0.185 of the loom's own step on the right and 0.178 on the left. D4's bound is 0.5, and 18.1's probe of a straight-back jump put this first step at up to 0.441.
+   - **This was not known when 18.4 was written.** CALL-R (85%), CALL-L (70%) and ESCAPE (93%) stay as written, and will be scored as written.
+2. **One frame.** On every try-out flight, the side that spiked had N_act above 0 on one frame only, the takeoff frame (N_act 1). Its 5 spikes fell in that frame.
+   - So, as in 17.7, three cases are read in the code but not seen: the takeoff kept at the first spiking frame, a first spike after the takeoff, and a takeoff by both fibers.
+   - L 22 took off at 199, a frame after the unmirrored flight's 198. Stage 9's mirrored LOOM 123 did the same (200 and 203, 17.7).
+3. **THREAT-SAME's rule held on the try-out's 4 pairs.** N_act, the spikes, the first-spike frames and the takeoff were equal up to and including the takeoff frame.
+   - **After the takeoff, the circuit's jump let the ball come nearer** than stage 9's jump did. The circuit's jump goes straight back, climbing 30°; stage 9's goes away from the ball's centre. Distances are from the eye to the ball's centre:
+
+| flight | closest after the takeoff: circuit / stage 9 | at the last frame: circuit / stage 9 |
+|---|---|---|
+| R 21 | 3.84 / 4.04 cm | 5.02 / 5.58 cm |
+| R 22 | 5.03 / 5.33 cm | 7.02 / 7.94 cm |
+| L 21 | 3.84 / 4.04 cm | 5.02 / 5.58 cm |
+| L 22 | 4.73 / 5.03 cm | 6.44 / 7.35 cm |
+
+4. **The days in node** (4 days, whole):
+   - **The threat:** takeoffs at 216, 198, 216 and 199, each BACKWARD, and D4 held on each.
+   - **The side changes nothing else** (a gate check). Days 100 and 110 have the same seeds, clock, orient life, forage, chase and full records, and so do days 101 and 111.
+   - **The portraits cannot tell the sides apart on the try-outs.** Days 100 and 110 share one hash (240b1029, 127,539 segments), and days 101 and 111 share another (101c15b9, 133,415).
+     - In each, the threat's only activity is one unit and its fiber, at the takeoff frame.
+     - That frame's point on the ring is j = 108 (216 / 2) or 99 (198 / 2 and 199 / 2). Both are multiples of the wave's 9 points, where its sine is about 1e-15. So the stroke swings by about 1e-16 rad, which the hash's float32s do not hold.
+     - By code: with the threat's units and spikes removed, each try-out record's portrait keeps its hash.
+     - A takeoff on another point would swing its stroke (an inference; not seen).
+5. **The page's try-out:** the card command's `--stage 10 --tryout`, 4 days on the CPU with both eyes. It ran once alone, and five times in the page gate's 1l.
+   - **PAGE's rule held on 4 of 4.** Each day's threat record, its call with its window and drives, and its takeoff frame were node's to the bit.
+   - **The other acts:**
+     - the clock, forage (by C1) and the chase (by C1') were node's on 4 of 4;
+     - the orient life's `out` was not bit-equal on any day. Its other five fields were within 1e-9;
+     - φ's largest difference from node's was 2.34e-12 rad on days 100 and 110, and 1.24e-8 on days 101 and 111.
+     - Stage 8 saw the same (16.7's ORIENT). No stage-10 row reads these.
+   - **The page's whole threat frames** (said, not graded: D3-BOTH is the registered run's). Times are median / p95 / max:
+
+| run | whole frame | the frame's work | the drawing | frames over 16.7 ms |
+|---|---|---|---|---|
+| alone (load 0.26 before) | 8.10 / 15.70 / 40.80 ms | 3.10 ms median | 4.70 ms median | 37 of 864 |
+| the gate's five runs of 1l | 11.20 / 18.10 / 52.60, 9.90 / 23.20 / 44.10, 9.90 / 20.90 / 42.60, 11.80 / 21.90 / 44.80 and 9.95 / 22.80 / 75.50 ms (the last beside the sweeps) | - | - | - |
+| the whole page gate's 1l, beside two sweep copies | 12.60 / 28.80 / 54.70 ms | - | - | - |
+
+     - Every run was under the bounds (16.7 and 33 ms). Stage 8's one-eyed frame was 3.60 / 7.90 ms (16.8).
+     - **Beside two sweeps, the p95 came to 28.8 ms, near its bound.** The registered page run will be made with nothing else running, as stage 8's was.
+     - D3-BOTH's forecast (85%) was written before these were known. It stays as written.
+   - **The two CPU eyes' build**, before the first frame: 362.6 to 465.9 ms alone, and 306 to 833 ms in the gate's runs.
+   - **The portraits:** the page's hash differed from node's on all 4 days, with the same segment counts. Days 100 and 110 had 62a74c36 against node's 240b1029. Days 101 and 111 had 3aabbff4 against node's 101c15b9.
+6. **16.7 and 16.8 gave only part of the reason the portraits' hashes differ.** They said the hashes differ because the φ trails differ in their last bits. By code, on the page file's own records:
+   - **Days 101 and 111:** node's portrait of the page's record has the page's hash. With node's φ put in its place, it has node's hash. Here, the φ trails are the whole difference.
+   - **Days 100 and 110:** node's portrait of the page's record has node's hash, and the browser's portrait of the same record has the page's.
+     - One stroke of 581 differs, the chase's unit 244. Its first point's y is 209.90206838667618 in node and 209.90206838667615 in the browser.
+     - The page's `Math.sin` and `Math.cos` differ from node's in the last bit on some arguments. Over the 581 strokes' starting angles, sin differed on 15 and cos on 23. Node is 22.24.0 (V8 12.4); the page's browser is HeadlessChrome 159.
+   - I did not look at stage 8's registered days again.
+   - **What this means for PAGE** (an inference): PAGE compares the drives to the bit. Any arithmetic in the threat that met such an argument would make PAGE miss. On the try-outs none did: the 4 threats were node's to the bit, as stage 8's EXACT-DAY days were. PAGE's forecast (95%) stays as written.
+7. **One registered day's morning, on the page.** The page gate's 2k plays day 12 (LOOM 13, on the left) with both eyes and stops it in its morning. Its threat is never flown, and nothing of the day is kept.
+   - **The first two runs** played it at slow 1 (10 ms a tick). The gate waited up to 180 s for the drawing, and as long again for Stop, so a broken Stop would have let the day reach its threat.
+     - Stop worked both times. The day stopped in its morning, and the left eye's canvases stayed blank.
+   - **2k was then bounded**, before any sweep:
+     - slow 5, so the morning alone takes 50 s;
+     - Stop pressed within 8 s of Play;
+     - the page removed if the day has not stopped 15 s later.
+     - In my four runs since, the whole page gate's included, the day drew 159 to 367 ms after Play and stopped 210 to 417 ms after it (the longest beside the sweeps).
+   - **2k also ran in each of the page sweep's gate runs:** 25 with a mutant and 2 without. Each time, the bound would remove the page about 17 s after Play, and the morning alone takes 50 s. So none of these runs could reach day 12's threat, whatever its mutant did.
+8. **Time.** Node's try-out (8 flights and 4 whole days) took 14.2 s on 4 workers. The page's try-out days took 13.2 to 16.6 s each, with the acts' times summed; the threat act with the eyes' build was 2.4 to 3.5 s of that.
+   - So the page's 20 registered days should take about 5 minutes, at the low end of 18.5's estimate (5 to 8 minutes).
+   - Node's 100 days and 40 flights should take about 5 minutes on 4 workers (stage 8's 100 days took 249 s).
+
+**What exists** (committed at e62bc73fe and 13dfd0970, before any registered flight; the gates' added checks are committed with this section):
+- **`brain/flyDayEscape.mjs`:**
+  - `ESCAPE` and `REGISTRATION`: 18.2's choices, 18.3's rows and bounds, and 18.4's forecasts.
+  - `daySide(k)` and `pathFor(side, seed)`: stage 9's DAY path on the right, and its LEFT path on the left.
+  - Stage 7's read-out (`placeAbout`, `lc4Units`, `createLc4Layer`, `weightsOf`, `driveOf`).
+    - It is copied line for line so that the page can load it: `flyDayDirection` imports `node:crypto`.
+    - The gate holds each copy to stage 7's, bit for bit, on both sides.
+  - `readoutOf(side, retino, circuit)`: one side's LC4 units, their layer, and their synapses onto that side's DNp02 and DNp11. The right has 31 units (DNp02 1,159, DNp11 826) and the left 42 (1,395 and 1,054), as 18.1 said.
+  - `callOfSides` (the call) and `jumpOf` (the jump).
+  - `runThreat3`: stage 9's `runThreat2` frame loop, with each side's LC4 layer read off its own model's tables after the model's step (it writes nothing the chain reads). At the takeoff frame it makes the drives, the call and the jump: "circuit", or "true" (stage 9's).
+  - `dayThreat2`: the day's threat with both eyes, as the record `dayInNode` takes.
+  - The rows' helpers: `sameUntilTakeoff` and `threatSameRow`, `callRow`, `escapeRow`, `sameThreat` (PAGE's rule on one day) and `verdictOf`.
+- **`brain/flyDayEscapePage.mjs`:** `bothOf`, the BOTH act that `dayOnCpu` takes. It draws the world, both eyes and their frames, both fibers, and the call with its drives.
+- **`brain/flyDayWhole.mjs`:**
+  - `dayInNode` takes a two-eyed threat (`threat2` and `threatSide`), checked by `threatOk2`;
+  - `twoEyedRecordOf` makes the day's record of it;
+  - `activityOf` and the portrait's threat ring draw the right's units and fiber, then the left's.
+  - The one-eyed day is unchanged.
+- **`brain/flyDayCpuDay.mjs`:** `dayOnCpu`'s eyes option: "one" (stage 8's, the default) or "both".
+- **`fly-day.html`:** the day act's eyes switch (ONE, the default, or BOTH), with:
+  - the left eye's and fiber's canvases and their headings;
+  - BOTH's words and the strip's threat line;
+  - Play with both eyes;
+  - "Measure the 20 days with both eyes".
+- **`tools/ship/flyDay.mjs --stage 10 [--tryout]`:** the page's 20 days, written to `brain/flyDay-stage10-page.json`.
+- **`tools/flyDayEscapeRun.mjs --registered | --tryout [--workers N]`:** the 40 flights (20 with the circuit's jump, 20 with stage 9's) and the 100 days, written to `brain/flyDay-stage10.node.json`. It prints no row.
+- **`tools/flyDayStage10Agg.mjs <node> <page>`:** the one reader. It refuses a try-out file.
+- **`tools/ship/flyDayEscape-selfcheck.mjs`:** the pure gate, 166 checks (152 before the sweep), in 38 s alone before the sweep and up to 102 s under the sweeps' load.
+  - It flies only the try-outs.
+  - It stops before any flight if a check in its sections 1 to 7 fails.
+- **`tools/ship/flyDayRun-selfcheck.mjs`:** the page gate's new sections 1l and 2k, run alone with `--10-only` (16 checks in 92 to 112 s).
+- **`tools/flyDayEscapeSweep.mjs`:** 254 mutants against the pure gate and 22 against the page gate's `--10-only`. It runs each gate unmutated first, and counts no mutant if that run is red.
+
+**Choices made in the build** (not in 18.2):
+- **THREAT-SAME compares the first-spike frames only up to and including the takeoff frame K.**
+  - A first spike after K is reported (as the count of whole first spikes that are equal), not compared. After K the two jumps put the fly in different places, so a later spike on the other side can differ.
+  - 18.3's row says "the first-spike frames" with no window; this is my reading of it.
+  - On the try-outs, no first spike came after K.
+- **The call is NONE when a drive is null**, as in stage 7's `callOf`.
+  - A drive is null when a DN's weights over a side's units sum to 0, or when the takeoff came in the lead. 18.2 does not say what happens then.
+  - Neither happened on the try-outs, and the four weight sums are all over 800.
+- **The page's BOTH day has no answer-key check.**
+  - Stage 8's one-eyed day checks its CPU eye's values against the page's own key (stage 6's EXACT-PAGE). The BOTH act does not, for either eye.
+  - PAGE's comparison with node's threat stands in for it.
+- **`dayOnCpu` checks the two-eyed record against the side the record names** (`threatOk2` with the record's own side).
+  - The page's act takes the side from `daySide(k)`, and the reader checks each page day's side against `daySide(k)`.
+  - `flyDayCpuDay` does not import `flyDayEscape`.
+- **`runThreat3` keeps each side's LC4 activity per frame only when asked** (`keepActs`, used by the gate).
+- **The page's slow motion and its yield to the event loop come after the frame's clock is read.** So D3-BOTH times only the frame's work and its drawing, as in stage 8.
+- **The page gate says ORIENT and does not grade it,** as stage 8's 1j does. It grades the clock, forage and the chase.
+- **A wart in the command:** `tools/ship/flyDay.mjs`'s refusal of an unknown stage (e.g. `--stage 9`) still lists the stages up to 8, and not 10.
+  - Stage 10 is accepted by a line placed before the old list.
+  - The old list's line is kept as it was, because the older gates and mutants read it.
+
+**The gates' first runs** (said because they changed the gates):
+- **The page gate's first run passed 14 of 16:**
+  1. 1l required the page's orient life's `out` to be bit-equal to node's. It is not, on any try-out day (item 5). ORIENT is now said, not graded.
+  2. 2k's check of the left headings looked for "the left eye", but the heading reads "the fly's left eye". The headings are now returned and compared whole.
+- **Its second run passed 16 of 16.** 2k was then bounded (item 7), and the gate passed each run since, 16 of 16, in 92 to 112 s.
+- **The pure gate** had 129 checks before sections 6b and 6c and 152 with them. It passed all of them each time it was run, and so did each version since the sweep (up to 166 checks).
+
+**The sweep** (276 mutants, each applying once; the pure list in four parts in two tar copies of the engine, the page list in a third; in each copy the gate unmutated was green first):
+- **The first full run,** against the gates as they were (the pure gate's 152 checks, the page gate's 16): **248 of 276 red, 28 green**, none stalled, none that did not apply.
+  - The pure list: 227 of 254 red and 27 green, in four parts of 1,694, 1,697, 2,132 and 2,122 s. Each red's FAIL line fits its mutant. Six reds printed no FAIL of a check, and each fits:
+    - M7 (the try-out seeds 21 and 23): the runner refuses at import a try-out that is not 18.2's, so the gate stopped before its first check, with nothing flown;
+    - M96, M125, M201, M215 and M227 ended in an uncaught exception. Their mutants: a left read-out built for the right (`eyesOf` refuses it); a two-eyed portrait drawn as one-eyed; the reader going on past a stage-8 file of 99 days (two mutants); the page's day list frozen and then pushed to.
+  - The page list: 21 of 22 red, 1 green, none stalled, in 2,708 s. Each red's FAIL line fits its mutant. P20's red is an uncaught exception, and a fitting one: 2k's day with the fibers cut asks for the middle at tick 20 of 40, and with the command's middle fixed at 1000 the day never reaches its threat.
+- **The greens, and what closed each:**
+  - **M16**, the strip's last clause cut ("as no lateral DN is modelled"). The gate asked only for "no sideways part"; it now asks for the strip word for word.
+  - **M27**, `weightsOf` counting either side's DN. **Equivalent on the circuit's file:** no LC4 unit of either side's read-out has a synapse onto the other side's DNp02 or DNp11 (0 of each, by code). The gate now holds the side's filter on a scripted circuit, one LC4 onto both sides' DNp02 (3 on the right, 5 on the left).
+  - **M48**, the left fiber's input scaled by the right's unit count (57 for 58).
+    - The bit-for-bit comparison with stage 9's `runThreat2` was on LOOM 21, which the left eye never sees (its N_act is 0 throughout). It now runs on the mirrored LOOM 22 too.
+    - **M48 stayed green against that.** On LOOM 22 the left's N_act jumps from 0 to 1 on the takeoff frame alone, and a 1.7% larger input fires the fiber on the same sub-steps of its integrator, so the flight is the same.
+    - The gate now also compares each fiber's potential at every frame with a fresh fiber's, fed the side's N_act scaled by its own units. On the takeoff frame the left's is −59.252, and would be −58.875 with 57 units.
+  - **M50**, the sky frame taken again at frame 1. The lead's 50 frames are one image, so on every path with the sky lead nothing changes, and the changed pixels go to no file and no row. The gate now compares `runThreat3` with `runThreat2` on LOOM 21's frames with no lead, where the first two frames differ (by 342 pixels on the right).
+  - **M51**, the spike frames a frame late. Nothing tied them to the first spike's frame; the gate now asks that each side's begin there, at the takeoff frame on the side that fired.
+  - **M55**, the DNp02 drive's window begun a frame after the lead's end. On LOOM 21 the stand-in LC4 activities weigh exactly 0 on the lead's end frame (frame 50), so the drive was the same. The gate now also flies LOOM 21 with the window begun 10 frames before the takeoff, where the frame's DNp02 term is 5,637,945.5.
+  - **M63**, the circuit's D4 taken against the flight's own angles in place of the loom's. On LOOM 21 the angle shrinks after the takeoff, and D4 holds there against any step. The gate now checks D4 on the mirrored LOOM 22, where the angle still grows on that frame (by 0.4469°, against the loom's 2.5139°). Unlike M146, M63 is not equivalent.
+  - **M66**, `dayThreat2`'s own seed check removed. `threatSpec` still refuses 21.5 with "seed" in its message, which was all the gate asked; but it takes null, and flies section 47's geometry. The check now asks for `dayThreat2`'s own message.
+  - **M75**, N_act compared only up to the frame before the takeoff. No scripted pair differed on the takeoff frame alone; one now does.
+  - **M78**, THREAT-SAME held without the first-spike frames. On the runner's flights the first spike's frame follows from the spikes, but the reader's file checks do not hold it to them. The row's branches now include a circuit flight whose first spike is a frame earlier with its spikes unchanged: THREAT-SAME misses.
+  - **M95**, `bothOf`'s circuit check loosened to "a circuit given". The gate's `/circuit/` also matched the refusal of `weightsOf`, which `bothOf` then reaches. The checks now ask for `bothOf`'s own words.
+  - **M108**, `dayInNode` not handing back the two-eyed threat it was given. **No caller reads that field:** the runner keeps the day's record and its own flight. The gate now checks it anyway, on a scripted record.
+  - **M111**, `threatOk2` without its takeoff check. The record with the takeoff cut has a null call, so only its takeoff tells it apart, and no check asked for a takeoff on it; one now does.
+  - **M136**, the BOTH day's threat act given no wall time. The gate now asks each act of the node day for one.
+  - **M146**, stage 9's D4 computed against the flight's own angles in place of the loom's. **Equivalent on every stage-10 flight**, by the speeds (an argument, not a run):
+    - stage 9's jump moves the eye away from the ball's centre at 51.96 cm/s along the ground, faster than any day LOOM comes (26.14 to 34.35 cm/s, 18.1);
+    - so the ball's angle shrinks on the first frame after the takeoff (by 1.62° to 3.26° on the try-outs), and D4 holds there against any loom's step, the flight's own included.
+    - Stage 9's D4 is reported, not a row.
+  - **M167, M168, M169, M172, M173 and M177**, six of the reader's file checks loosened. The gate's scripted files had no refusal for any of them, and each now has one:
+    - a circuit flight's drive that is not a number;
+    - a day's forage flowers a visit short;
+    - a full day's chase trace of any length;
+    - a stage-9 flight's lead. The gate's one case of a wrong lead was on a circuit flight, whose call's window refuses it too;
+    - a flight with no takeoff that names its fibers;
+    - a stage-9 flight with a velocity.
+  - **M187, M196 and M199**, three more of the reader's day checks, each dropping a clause whose one scripted case another check also refused:
+    - a node day whose threat span is not its record's frames. The gate's case broke the clock too; the new one lengthens the span and moves the chase and the evening a tick later, so the clock stays whole;
+    - a page day whose threat is not on the day's side. The gate's case moved the threat alone, and the record's own side then refused it; the new one moves both;
+    - a page day whose record is shorter than its threat. The gate's case lengthened the record's frames alone, and its units then refused it; the new one shortens the record whole.
+  - **M210**, PAGE's row without its own count of days. The page file's checks already refuse a file without the 20 days, so the reading cannot tell; the gate now calls `pageRow` on 19 days itself.
+  - **M217**, the reported count of days whose threat is its flight's, without the call. The gate now counts a left day whose call's drive was changed at the same takeoff frame (49 of 100).
+  - **M221**, the reader's command taking stage 8's sha256 from the node file in place of the file's bytes. The gate now runs the command with a sha256 that is not the committed file's: stage 8's check refuses it.
+  - **P9**, the BOTH act not drawing the world. 2k's ink check counted the ink day 12's morning had left on the world's canvas. 2k now clears the five canvases before the act; the act's own ink is the same as before (8,189 bright pixels on the world).
+- **The greens again, against the gates as they now are,** in the same three copies. Each copy was first made equal to the main tree, file for file (17,822 tracked files compared), and each gate was green unmutated first:
+  - **26 of the 27 pure greens red**, each on the check written for it. Twenty-five were red against the gate's 165 checks. M48 was still green against those (above), and red against the 166th, the fibers' potentials.
+  - **M146 stayed green.** It is equivalent (above).
+  - **P7, P8 and P9 red** against the page gate's 16 checks, P9 on the canvases now cleared first.
+- **The first run's 248 reds stand** (an argument, with one re-run):
+  - an added check can only add a failure;
+  - each changed check asks more of the same thing (`dayThreat2`'s and `bothOf`'s own messages, the strip whole), so it fails wherever it failed before;
+  - the one changed check that measures is 2k's ink, now on cleared canvases. It was re-run on the two mutants it had caught, P7 and P8: red again.
+  - **So 275 of the 276 mutants are red against the gates committed with this section, and the one green, M146, is equivalent.**
+- **No mutant made a gate fly a registered flight.**
+  - The pure gate flies only the try-outs, and stops before any flight if a check in its sections 1 to 7 fails.
+  - The page mutants change neither the try-out's days nor Stop or the pace.
+  - 2k is the one place the page plays a registered day (day 12), and its bound (item 7) removes the page long before that day's threat, even under a mutant that broke Stop.
+
+**The older gates and sweeps** (after stage 10's edits of `fly-day.html`, `tools/ship/flyDay.mjs`, `brain/flyDayWhole.mjs` and `brain/flyDayCpuDay.mjs`):
+- **The eleven older pure gates**, one after another in the main tree, beside two sweep copies (a load average of 7 to 10). Each passed:
+  - flyDay 79/79 (3 s), flyDayCompass 89/89 (71 s), flyDayForage 111/111 (41 s), flyDayChase 89/89 (17 s), flyDayWhole 95/95 (60 s), flyDayStealth 112/112 (10 s);
+  - flyDayCpu 85/85 (61 s), flyDayDirection 101/101 (26 s), flyDayCpuDay 137/137 (108 s), flyDayBinocular 111/111 (37 s), flyGfScale 27/27 (6 s).
+- **The page gate, whole** (every section, its stage-10 sections included), in the main tree beside two sweep copies: **126/126 in 1,777 s.** Its section 3 found only a software adapter (SwiftShader) and made no registered run, as in the earlier stages.
+- **The older sweeps' mutants all still apply once.** Each `--dry` was run in a copy, after its source showed that `--dry` returns before any mutant is written:
+  - Compass 68/68, Forage 107/107, Chase 175/175, Whole 137/137, Stealth 142/142, Cpu 134/134, Direction 133/133, CpuDay 204/204, Binocular 117/117 (and stage 10's own 276/276).
+  - Stage 1's sweep has no `--dry`. Its 66 mutants were read as text by a short Python reader and counted in their files: 66 of 66 apply once. The same reader counts stage 10's 254 pure mutants as the sweep does.
+- `--dry` runs no gate (16.7), so this shows only that each older mutant still finds its text. The older gates passing shows that stage 10's edits broke none of their checks.
+
+**An accident while checking the older sweeps** (said in full):
+- **What happened.** After stage 10's changes to `tools/ship/flyDay.mjs`, I checked that every older sweep's mutants still apply, using each sweep's `--dry`.
+  - Stage 1's `tools/flyDaySweep.mjs` has no `--dry`. It ignored the flag and ran its sweep in the main tree, under a 120 s timeout.
+  - The timeout stopped it while its 57th mutant was applied. That mutant replaces stage 1b's registration field with the plain one in `tools/ship/flyDay.mjs`, so the file was left mutated.
+- **How it was put back.**
+  - About a minute later I read every one of the sweep's mutants on that file against the file and against HEAD, as text, without importing the sweep. That found the mutated line, and I put it back.
+  - Every mutant's text was then as at HEAD. `git status` showed no changed file but stage 10's own. Since the registration (84fdf0ec3), the only lines of `tools/ship/flyDay.mjs` changed or removed are stage 10's two (its usage line and the stage's dispatch).
+- **What was affected.**
+  - The 56 mutants before it were each applied and put back in turn. Their gate, stage 1's, runs no browser: its page is scripted.
+  - Nothing was committed while the file was mutated, and no stage-10 try-out or gate ran with it.
+- **Since then,** an older sweep's dry check runs only where the sweep's source shows a `--dry`, and only in a copy.
+
+**NOT CHECKED (added):**
+- why the browser's `Math.sin` and `Math.cos` differ from node's, and whether the orient life's last bits (16.7's ORIENT) come from the same difference;
+- stage 8's registered portraits against item 6's reason;
+- a takeoff by both fibers, a spike in two frames, and a first spike after the takeoff (as 17.7);
+- the portrait's ring telling the sides apart (on the try-outs it cannot: item 4);
+- stage 9's D4 on a flight whose ball still nears after the takeoff (M146 above: no stage-10 flight can be one);
+- the fibers' potentials against stage 9's own: `runThreat2` does not hand them out, so M48's check feeds a fresh fiber by stage 9's rule instead.
+
+**The runs, next.** Each is committed unread, and then the two are read once, together:
+
+```
+node tools/flyDayEscapeRun.mjs --registered --out brain/flyDay-stage10.node.json
+node tools/ship/flyDay.mjs --stage 10 --out brain/flyDay-stage10-page.json
+node tools/flyDayStage10Agg.mjs brain/flyDay-stage10.node.json brain/flyDay-stage10-page.json
+```
+
+### 18.8 Stage 10 read (2026-12-23): the registered runs, read once with the reader committed before them
+
+**The files:**
+- **Node's:** `brain/flyDay-stage10.node.json` (4,737,075 bytes, sha256 96c9763a…), made by `node tools/flyDayEscapeRun.mjs --registered --out brain/flyDay-stage10.node.json` from a clean tree at 18cbc0c42.
+  - It took 109 s on 4 workers (the file says 109.1 s). The 1-minute load was 0.41 before it and 3.47 after. 18.5 said about 5 minutes.
+  - Committed unread at cebcefebc.
+- **The page's:** `brain/flyDay-stage10-page.json` (6,872,280 bytes, sha256 c4aaa29c…), made by `node tools/ship/flyDay.mjs --stage 10 --out brain/flyDay-stage10-page.json` from a clean tree at cebcefebc, with nothing else running.
+  - It took 199 s. The 1-minute load was 0.51 before it and 1.10 after. 18.5 said 5 to 8 minutes.
+  - The session's machine restarted after the run and before the commit. The file's size and sha256, printed before the restart, were the same after it.
+  - Committed unread at 8aa2c8431.
+- Only each command's own line was seen, and neither prints a row.
+- Read once with `node tools/flyDayStage10Agg.mjs brain/flyDay-stage10.node.json brain/flyDay-stage10-page.json`, the reader of e62bc73fe (1,599 ms).
+
+**VERDICT: SUPPORTED.** ACTS-SAME and THREAT-SAME hold, and CALL-R, CALL-L, ESCAPE, PAGE and D3-BOTH all hold.
+
+| row | forecast | result |
+|---|---|---|
+| ACTS-SAME | 97% | **HOLDS.** Node's 100 days equal stage 8's node run on 100 of 100: the seeds, the clock, the orient life, forage, the chase, and days 0 to 9 in full |
+| THREAT-SAME | 98% | **HOLDS.** The 20 day flights with the circuit's jump equal stage 9's, up to and including the takeoff frame, on 20 of 20 |
+| CALL-R | 85% | **HOLDS.** BACKWARD on 10 of 10 right day LOOMs (bound 9) |
+| CALL-L | 70% | **HOLDS.** BACKWARD on 10 of 10 mirrored day LOOMs (bound 9) |
+| ESCAPE | 93% | **HOLDS.** D4 on 20 of 20 flights with the circuit's jump |
+| PAGE | 95% | **HOLDS.** The page's threat record, call, drives and takeoff equal node's on 20 of 20 days |
+| D3-BOTH | 85% | **HOLDS.** Median 6.00 ms (bound 16.7) and p95 12.90 ms (bound 33), over 4,130 frames. The longest took 24.70 ms, and 90 (2.2%) took over 16.7 ms |
+| SUPPORTED | 42% | **came** |
+
+**The forecasts' score** (Brier, from the reader's line, checked by code against 18.4's table): **0.0600 over 8 rows, all 8 came.**
+- SUPPORTED's 42% gave 0.3364 of the sum 0.4801, CALL-L's 70% gave 0.09, and the other six 0.0537.
+- Stage 7's was 0.1454, stage 8's 0.1237 and stage 9's 0.0785.
+
+**Reported** (from the reader's lines; the ranges, medians and counts by code from them):
+- **The calls:** BACKWARD on all 20 day flights, and on all 100 days (50 a side).
+  - The right's D_DNp02 / D_DNp11 ran from 1.0809 (seed 20) to 1.8883 (seed 17), median 1.2868. The two lowest were seeds 20 and 15, the two that 18.1 put nearest the neutral point (69.31° and 69.01°).
+  - The left's ran from 1.2924 (seed 15) to 2.1662 (seed 17), median 1.5996. It was the larger of the two on all 10 seeds, by 1.15 to 1.32 times.
+  - On every flight, the side that did not see the ball had both drives 0.
+- **The takeoffs:** each flight took off by its own side's fiber, the right's at frames 180 to 222 and the left's at 182 to 223.
+  - The left's frame less the right's, seed by seed, ran from −2 to 4. It was 0 on seeds 12, 15 and 19.
+  - The first-spike frames over the whole flights, past the takeoff too, were equal to stage 9's on 20 of 20.
+- **D4** held on the frame after the takeoff on all 20 flights, with the circuit's jump and with stage 9's.
+- **The distances**, from the eye to the ball's centre:
+  - With the circuit's jump, the closest after the takeoff was 3.35 to 5.21 cm, and the distance at the last frame 3.62 to 6.98 cm. With stage 9's jump, they were 3.67 to 5.39 cm and 4.34 to 7.52 cm.
+  - The circuit's jump left the fly nearer the ball on all 20: at the closest by 0.16 to 0.36 cm (median 0.235), and at the last frame by 0.42 to 0.91 cm (median 0.625).
+  - On seeds 12, 15 and 19, where the two sides took off on the same frame, the left's four distances were the right's to the reported digit. On the other 7 seeds they differed.
+- **The days:** each day's threat equals its seed's flight on its side (the takeoff frame, and the call with its drives) on 100 of 100.
+- **The portraits:** 100 hashes, all different, of 124,431 to 138,660 segments (median 132,121). None has its day's hash in stage 8's one-eyed run.
+- **The page's other acts**, against node's on days 0 to 9:
+  - forage and the chase were equal on 10 of 10;
+  - the orient life (16.7's ORIENT) was equal on 1, with `out` bit for bit on 1, as in stage 8 (16.8);
+  - φ's largest angle differed by 3.6e-15 to 5.5e-10.
+- **The times on the page:**
+  - the ticks of the morning and the evening: median 2.00 ms and p95 2.60 ms, over 30,000;
+  - the threat's frames: 6.00 / 12.90 ms over 4,130;
+  - the two CPU eyes' build: 282.8 to 401.3 ms.
+  - Stage 8's one-eyed page took 2.30 / 4.40 ms a tick over 15,000, and 3.60 / 7.90 ms a frame over 2,065. So the two-eyed frame took 1.67 times the one-eyed at the median and 1.63 times at p95.
+- **The machines:** 4 cores for both runs; the browser HeadlessChrome 159.0.8154.112.
+
+**What it says.**
+- **The model fly's day now escapes by its circuit, with both eyes.** Each of the 20 day LOOMs, 10 on the right and 10 mirrored on the left, was fled by the Giant Fiber of the side the ball came from.
+- **The jump's direction came from the circuit's read-out**, the LC4 cells' synapses onto DNp02 and DNp11: BACKWARD every time, in node and on the page.
+- **The left read-out made the right's call** on every mirrored LOOM. It is built from its own 42 LC4 units and the left DNs' synapses, not from the right's 31 (18.1).
+- **The straight-back jump slowed the ball's growth on the frame after the takeoff** on all 20, as stage 9's jump away from the ball did.
+- **The rest of the day did not change.** The other acts equal stage 8's on 100 of 100 days, and the flights equal stage 9's up to the takeoff on 20 of 20.
+- **The page plays the same day,** flight for flight, in real time, with both eyes on the CPU.
+
+**Inferences (not rows; untested here):**
+- **The left's larger ratios come from its own read-out.**
+  - Each drive divides out its DN's total weight. So a larger ratio means that, compared with the right, the left DNp02's weights sit more on the units the ball drives than DNp11's do.
+  - By the totals alone, the left's DNp02-to-DNp11 synapse ratio is the lower one: 1,395 to 1,054 (1.32), against the right's 1,159 to 826 (1.40) (18.1).
+  - Which units carried the drives was not read.
+- **CALL-L's 70% was too low.** 18.4 doubted the left read-out because none had been run. On these LOOMs its ratios were further from 1 than the right's.
+- **The circuit's jump gains less distance than stage 9's**, by the geometry:
+  - stage 9's moves the fly straight away from the ball, and the circuit's moves it straight back;
+  - these balls come from 50° to 69° off the nose, so only part of the backward jump is away from the ball.
+  - D4 asks only that the ball's growth slow on one frame, so it held anyway. A predator that kept coming after the takeoff would test the difference. None does here: the ball's path is fixed.
+- **The mirror is exact where the takeoff frames agree.** With no sideways part to the jump, a left flight that takes off on the right's frame is the right's mirror image, and seeds 12, 15 and 19 show it in the distances.
+- **The two-eyed frame cost less than 18.4's "about double"** (1.67 times at the median). The ticks, which are the same work in both runs, were also faster in this run (2.00 ms against 2.30). So part of the difference may be the machine's state.
+
+**Said before the reading** (in 18.7 and the commits):
+- the try-outs' calls: BACKWARD on all 4 circuit flights, with LOOM 22's right ratio at 1.148, near the neutral point;
+- D4 on all 8 try-out flights, and the frame it held on;
+- the one frame of N_act on every try-out flight;
+- the page's try-out timings, and that the registered page run would be made with nothing else running;
+- the sweep's one green, which is equivalent, and the gates' corrections;
+- the accident with stage 1's sweep, and how it was put right.
+
+**NOT CHECKED (beyond 18.6 and 18.7):**
+- which LC4 units carried each side's drives, and why the left's ratios are the larger;
+- a day LOOM past the right's neutral point. The day's go up to 69.31°, and the neutral point near 76° is an inference (18.1);
+- a predator that keeps coming after the takeoff;
+- which page day's orient life equals node's (the reader counts 1; in stage 8 it was day 1);
+- whether the portraits tell the sides apart. The 100 hashes differ, but every day has its own seeds for the other acts, so that says nothing about the sides (18.7 item 4);
+- the page's portraits against node's (the reader does not compare them);
+- why the registered page run's frames were faster than any of the gate's try-outs (18.7 item 5: medians 9.90 to 12.60 ms);
+- a second run of either registered run.
+
+Stage 10 is closed, and no stage 11 is registered. A plume model (odour) and hearing were offered to Keith as the next two; the choice is Keith's.
+
+## 19. STAGE 11a REGISTRATION: the published plume-navigation model, ported, in the measured plume (2026-12-23, written before any stage-11 code exists and before the plume it tests is fetched; Keith: "lets do plume and then hearing")
+
+**Stage 11 is defined here, and this reading is mine.** As with stages 7 to 10 (section 15), Keith can redirect it.
+
+**Where things stand.**
+- The day's only odour is the forage act's stand-in (section 4): each flower has a radius inside which the fly smells it. Nothing models how odour spreads.
+- Keith chose the plume next, then hearing. The plume I offered was one measured at a walking fly's scale, with a published, fitted model of how walking flies turn and surge in it.
+
+**The model and the plume.**
+- Álvarez-Salvado et al. 2018 (eLife 7:e37815; PMC6103744) fitted a model to how walking flies respond to odour in wind:
+  - an ON filter (odour arriving, adapting) drives upwind turning and speed, and suppresses random turns;
+  - an OFF filter (odour lost) drives random turns and slows the fly;
+  - a downwind drive acts all the time.
+- They ran it in a plume of acetone measured by PLIF in a wind tunnel at 10 cm/s: 4 min at 15 Hz, 0.74 mm a pixel, up to 30 cm downwind and 8 cm to either side, 6 mm above the floor.
+- With the fitted values, 66% of 500 model trials came within 2 cm of the source. Of real flies in a matching tunnel, 37 of 66 did (56%).
+- Their code holds the model and its fitted values: github.com/nagellab/AlvarezSalvado_ElementaryTransformations, MIT licence, © 2018 Katherine I Nagel.
+- The plume is on Dryad, doi:10.5061/dryad.g27mq71 (CC0).
+
+**The split.**
+- **Stage 11a (this section)** ports the model and runs it in the measured plume, in node only. Does the port reproduce the paper's model?
+- **Stage 11b** puts the port into the day, as a new act, and onto the page.
+  - It needs a copy of the plume small enough to commit and to load on the page, and that copy can only be designed from the data.
+  - So 11b is registered after 11a's read, as section 20, before any of its code.
+- **Hearing** is stage 12, after 11b.
+- **The steering is a behaviour model fitted to flies, not a connectome circuit.** The strip will say so.
+
+### 19.1 What was computed or seen before this registration (said first)
+
+- **Read, not run:** the authors' code at HEAD 46795a6 (2018-06-29):
+  - `Code/navigation_model_vec.m`, the model. Its 'Crimaldi' case is the measured plume;
+  - `Code/Elifenavmodel_bilateral.m` (Figure 7's bilateral variant) and `Code/runmodel.m` (its parameter sweeps);
+  - `Code/MODEL FITTED PARAMETERS Alvarez-Salvado et al. 2018.txt`: "THESE ARE THE FITTED VALUES USED FOR ALL COMPUTATIONAL MODEL SIMULATIONS DONE FOR THE ARTICLE". Its values are the model file's.
+  - The repository holds no plume data, and no script that sets Figure 6I's trial length.
+  - **The start:** the code draws x uniformly over ±8 cm (`x(1,:) = (rand(1,ntrials).*16)-8;`), but its comment says "gaussian distribution of initial X positions centered around 0, with sigma=4". A commented-out alternative on the same line draws over ±5 cm, and commented-out lines above it load a saved file of starting positions "IF RUNNING MULTIPLE SIMULATIONS TO COMPARE".
+- **Read:** the paper's text on PMC. elifesciences.org serves this container a script challenge, which was not worked around.
+  - The model: 66% came within 2 cm; 17% "searched but failed to locate the source"; 17% "'missed' the plume and moved downwind" (n = 500).
+  - With variable ON and OFF scaling: 45%, 27% and 28%.
+  - The SE of a success rate: √(p(1 − p)/n), which is 2.1 points at 66% of 500.
+  - On Figure 7D: "almost no flies find the source when the wind coefficients are set to zero".
+  - On Figure 6L: "performance increased with both functions, but that ON was more critical for success in the plume".
+  - Video 2: "The video shows 3 min long trial" of a model fly in the plume.
+- **Not found in the paper or the code:** the model's trial length for Figure 6I, and how its "failed" and "missed" trials were told apart.
+- **Read and not used:** Demir et al. 2020 (eLife 9:e57524; PMC7609052) and its code (emonetlab/fly-walk 6a9266e, fly-walk-sims be9bb7a). Their model is fitted to their own plumes, which are also on Dryad.
+- **Dryad refuses this container** (403, from both the page and the API). This was not worked around.
+- **No plume data has been seen:** no frame, no file listing, no size.
+- **Computed** (by code, from the model file):
+  - **the 15 Hz values:**
+    - τ_Aon 147, τ_Aoff 151.2, τ_ON 10.8, τ_OFF1 9.3 and τ_OFF2 72.6 samples;
+    - kup 16.667 and kdown 1.667 degrees a sample;
+    - turnbase 0.4, tmodON 0.1, tmodOFF 2.5;
+  - **the base speed:** 6 mm/s, or 0.04 cm a sample;
+  - **the frame:** 406 rows (y) by 216 columns (x), 30.04 by 15.98 cm.
+    - The source is at row 1, column 108.
+    - 10 cm downwind is row 136, and 25 cm is row 339.
+  - **the file's expected size:** 315,705,600 values, 1.26 GB as float32 or 2.53 GB as float64.
+- **Installed:** GNU Octave 8.4.0 (for the gate's cross-check, 19.5) and h5py 3.16.0 (to read the file). None of the authors' code has been run.
+- **No trial of the model has been run,** on any plume.
+
+### 19.2 Fixed choices
+
+- **The model:** `navigation_model_vec.m`'s 'Crimaldi' case, ported line for line into `brain/flyPlume.mjs`, with the MIT notice.
+  - **Its values:** the fitted ones, converted to 15 Hz as the code does (19.1).
+  - **Its loop:** as written (lines 177 to 255), with the order and indices kept:
+    - the ON compression C uses Aon(i), from before Aon's update;
+    - R and Rh are fed Coff(i), which was computed from odour(i − 1);
+    - OFF(i + 1) = max(0, Rh(i) − R(i));
+    - the turn probability, the wind terms and the speed use ON(i) and OFF(i);
+    - the step moves along heading(i), by v(i)/150 cm.
+  - **Its quirks, kept:**
+    - the wind index H = round(mod(heading, 359)) + 1;
+    - D(H) = −sin(H°);
+    - the odour is 0 outside the frame, and each sample is clipped at 0;
+    - a NaN sample is read as 0, because MATLAB's max(0, NaN) is 0. JavaScript's Math.max(0, NaN) is NaN, so the port does not use it there.
+  - MATLAB's round (halves away from zero) and mod (the divisor's sign), as MATLAB defines them.
+- **The random draws:** each trial has its own stream.
+  - **The stream:** xoshiro128**, seeded by splitmix32 from the trial's seed. Uniforms carry 53 bits (two 32-bit draws). Normals come from Marsaglia's polar method.
+  - **The start**, in the code's order: x = 16u − 8 cm, y = 5u − 30 cm, heading 360u degrees.
+  - **Each sample** draws the turn's uniform, then the sign's uniform, then one normal, whether or not the fly turns.
+  - MATLAB's streams are not reproduced; only the distributions are.
+- **The arithmetic:** + − × ÷, sqrt, floor, abs, max, min and comparisons, with my own pure-JS kernels for sin, cos and log (fdlibm's polynomials, with Sun's notice).
+  - This is so that 11b's page can repeat node's trials bit for bit.
+  - sin and cos are taken in degrees, after the angle is reduced to [0°, 360°). The code's cos and sin of (heading − 90)·2π/360 are the same up to the last bits.
+- **The plume:** the file the code reads, `10302017_10cms_bounded.hdf5` (dataset `/dataset_1`), to be uploaded by Keith from Dryad g27mq71.
+  - It goes into a new, empty directory as untrusted data, and is opened only by Python run with `-I`.
+  - It is read once, by `tools/plumeToRaw.py` (h5py), into a raw array in the dataset's own order. The sha256 of both is recorded.
+  - It is accepted only with the code's extents and no infinite value. The extents are MATLAB's [406 216 3600], which h5py shows as (3600, 216, 406). Otherwise the stage stops, and nothing is run.
+  - The value at row y, column x, frame t (1-based, as the code's h5read takes them) is h5py's [t − 1, x − 1, y − 1]. MATLAB's HDF5 reader lists the dimensions in the reverse of h5py's order.
+  - The values are kept as stored (float32 or float64). The file is not committed.
+- **The trials:**
+  - **2000 registered trials**, seeds 770000001 + k (k = 0 to 1999). Every condition below runs the same seeds.
+  - **Length:** each runs 3600 samples (4 min, the plume once through), from the plume's first frame, as the code does.
+  - **Success** (the rows'): a position at samples 1 to 2700 within 2 cm of the source, √(x² + y²) ≤ 2. The code's y / sin(atan2(y, x)) is the same distance, except at y = 0 exactly.
+  - **2700 samples (3 min) is my choice,** after Video 2's model trial: the paper gives no trial length for Figure 6I. Success by sample 3600 is reported beside it.
+  - **The classes are mine:** SUCCESS; MISSED (no success, and at sample 2700 the fly is downwind of the frame, y < −30 cm); FAILED (the rest). The paper names its classes but does not define them.
+- **The conditions:**
+  - **FULL:** the model as published;
+  - **NO-ODOUR:** every odour sample 0;
+  - **WIND-OFF:** kup = kdown = 0 (Figure 7D's wind coefficients set to zero);
+  - **ON×0:** scaleON = 0, and **OFF×0:** scaleOFF = 0 (Figure 6L's scaling factors at zero).
+- **The try-outs:** seeds 870000001 + k, on synthetic plumes and on the measured one. No registered seed is run before the registered run.
+- **Node only.** Nothing in the day or on the page changes in 11a.
+
+### 19.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **AXES** (integrity) | The plume's time-mean over its 3600 frames, as the model samples it (clipped at 0, NaN as 0), in 5 × 5-pixel boxes on the midline (columns 106 to 110): at the source (rows 1 to 5), 10 cm downwind (rows 134 to 138) and 25 cm downwind (rows 337 to 341) | source > 10 cm > 25 cm; or nothing is weighed |
+| **PORT** | FULL's success by sample 2700 | Within 7 points of the paper's 66%: 1180 to 1460 of 2000 |
+| **NO-ODOUR** | NO-ODOUR's success by sample 2700 | At most 1% (20 of 2000) |
+| **WIND-OFF** | WIND-OFF's success by sample 2700 | At most 5% (100 of 2000) |
+| **ON×0** | ON×0's success by sample 2700 | At most 5% (100 of 2000) |
+| **OFF×0** | OFF×0's success by sample 2700, against FULL's | Lower by at least 3 points (60 trials) |
+| reported | see below | - |
+
+**The bounds:**
+- PORT's 7 points are about three standard errors of the difference, 2.37 points: the paper's 2.12 (n = 500) and the port's 1.06 (n = 2000), at 66%.
+- OFF×0's 3 points are two standard errors of an unpaired difference at these rates (1.5 points). The conditions share their seeds, which narrows it.
+- The other three bounds are mine. The paper gives their direction, not numbers.
+
+**Reported, not rows:**
+- **the plume file:** its size, dtype and sha256, the share of its values below 0, its count of NaNs, and the time-means in the AXES boxes;
+- **each condition:** its success by sample 2700 and by 3600, its classes at 2700, and its median latency;
+- **FULL's success** by every 150 samples (10 s);
+- **FULL's mean ON and OFF** by distance from the midline. Figure 6J–K found ON highest along the centre, and OFF at the edges;
+- **10 of FULL's trials whole** (k = 0 to 9), for 11b's design;
+- **the run's time.**
+
+**The verdict:**
+- **SUPPORTED** (the port reproduces the published model in the measured plume): AXES holds, and PORT, NO-ODOUR, WIND-OFF, ON×0 and OFF×0 all hold.
+- **NOT SUPPORTED:** AXES holds, and any of the five misses.
+- **If AXES misses,** nothing is weighed: the file is not being read as the code reads it.
+
+**What each miss would say:**
+- **PORT below the band, with success by 3600 inside it:** the paper's trials were probably longer than my choice. That is an inference, and 11a would not test it.
+- **PORT missing otherwise:** the port is not the published model, or the paper's runs differed from its code in a way it does not state.
+- **NO-ODOUR missing:** the port's flies reach the source without odour, which is a bug.
+- **WIND-OFF or ON×0 missing:** the port's flies find the source without the wind terms, or without the ON response, against Figures 7D and 6L. Or my 5% is too tight.
+- **OFF×0 missing:** in the port, the OFF response does not help by 3 points in this plume at the fitted values.
+
+### 19.4 Forecasts (written now, before any stage-11 code)
+
+| row | forecast | why |
+|---|---|---|
+| AXES | 92% | The code's indexing is explicit, and the file is the one it reads. The risk is that the uploaded file is laid out otherwise |
+| PORT | 65% | The port is the published loop with the fitted values. But the paper does not state its trial length, and the code's start is in doubt (19.1): its comment names a Gaussian of σ 4 cm, which would start more flies in the plume than the uniform ±8 cm it draws (an inference). MATLAB's streams are not reproduced. A slip in MATLAB's round, mod or indices would show here too |
+| NO-ODOUR | 97% | Without odour, only the downwind drive steers. The flies start 25 to 30 cm downwind and drift away |
+| WIND-OFF | 88% | Figure 7D's "almost no flies" (read in the text; the figure was not seen). Without the wind terms nothing steers the flies upwind: they wander, and the odour changes only how often they turn and how fast they walk. A 2-cm circle 25 to 30 cm away is a small target in 3 min. That is an inference; nothing was computed |
+| ON×0 | 93% | Without ON there is no upwind drive, and the downwind drive carries the flies away |
+| OFF×0 | 70% | Figure 6L's text says OFF helps, but not by how much at the fitted values. A gain under 3 points would miss |
+| SUPPORTED | 33% | 0.92 × 0.65 × 0.97 × 0.88 × 0.93 × 0.70 = 0.33, the rows taken as independent |
+
+### 19.5 The build (after this commit), the runs, the cost
+
+- **New:**
+  - **`brain/fixedMath.mjs`** (pure): the kernels (sin and cos in degrees, and log), xoshiro128** with splitmix32 seeding, 53-bit uniforms and polar normals.
+  - **`brain/flyPlume.mjs`** (pure): the port. It holds the constants and the 15 Hz conversion, one sample's update, a trial on a plume, success and the classes, and the conditions. The plume comes in as an array with its extents.
+  - **`tools/plumeToRaw.py <hdf5> <dir>`:** the reader (h5py, run with python3 -I), with the extents check. It writes the raw array and a header (dtype, shape, the sha256s), and prints only those.
+  - **`tools/flyPlumeRun.mjs --plume <dir> --registered | --tryout --out <file>`:** the conditions' trials, into `brain/flyDay-stage11a.node.json`. It prints no row.
+  - **`tools/flyDayStage11aAgg.mjs <file>`:** the reader, committed before the run.
+  - **`tools/plumeOctaveRef.m`, with a node driver:** my own Octave transcription of the loop (lines 177 to 255). It is fed the port's draws on a synthetic plume, and its output is committed as `brain/flyPlume-octave-ref.json`.
+    - It is a transcription, by me, of code I have read. None of the authors' files is run.
+    - What it checks is MATLAB's own round, mod, indexing and pol2cart against the port's.
+  - **`tools/ship/flyPlume-selfcheck.mjs`:** the pure gate. It checks:
+    - the kernels against Math's on 10^6 arguments each, within 2 ulps;
+    - the streams: the same seed gives the same draws, and different seeds different ones;
+    - the 15 Hz values, and MATLAB's round, mod and max(0, NaN);
+    - each line of the update, on hand-made inputs;
+    - the port against the Octave fixture: every turn equal, and x and y within 1e-9 cm, on 20 try-out trials of 900 samples;
+    - the conditions' switches, the success rule and the classes;
+    - the run file's shape.
+  - **`tools/flyPlumeSweep.mjs --dry`:** the mutation sweep, on try-out seeds only.
+- **Then the run**, committed unread:
+  - `python3 -I tools/plumeToRaw.py <the upload> <a scratch dir>`;
+  - `node tools/flyPlumeRun.mjs --plume <the scratch dir> --registered --out brain/flyDay-stage11a.node.json`.
+  - It is read once, with `node tools/flyDayStage11aAgg.mjs brain/flyDay-stage11a.node.json`.
+- **Estimated cost:** the conversion in a few minutes. The run's 36 million samples (5 conditions × 2000 trials × 3600) should take a few minutes on one thread; that is an estimate.
+- **If the plume cannot be had** (the upload is too large, or the file is not the code's), the stage stops before any run, and I say so. A smaller copy made on Keith's side would need an amendment here first.
+
+### 19.6 NOT CHECKED (planned)
+
+- the bilateral model (Figure 7), and the variable ON and OFF scaling (45%, Figure 6I);
+- real flies: Dryad's behaviour data are not used, and the 56% is not compared;
+- Demir et al. 2020's model and plumes;
+- the paper's own trial length, starting positions and random streams, and its classes' definitions;
+- the model in its other environments: the 50 Hz odour pulses (Figure 5) and the Gaussian gradient without wind (Figure 6M);
+- other plumes (other heights and wind speeds), and the plume past its 4 minutes. The code loops it; 11a's trials end at sample 3600;
+- the day act and the page (stage 11b, section 20);
+- a connectome circuit for the steering: the ON and OFF filters and the wind drive are fitted to behaviour, not taken from neurons.
+
+### 19.7 The build, and what was computed or seen before the registered run (said first)
+
+**Built after 81f543b47, as 19.5 planned:**
+- **`brain/fixedMath.mjs`:**
+  - FreeBSD msun's `__kernel_sin` and `__kernel_cos` (with no tail) and its `log`, with Sun's notice;
+  - sin and cos in degrees: the angle is reduced to [0°, 360°), then to within 45° of a multiple of 90° (both steps exact), then turned to radians by one product;
+  - the streams: xoshiro128** seeded by a 32-bit splitmix, 53-bit uniforms, and polar normals.
+- **`brain/flyPlume.mjs`:** the port, with the MIT notice.
+- **`tools/plumeToRaw.py`, `tools/flyPlumeRun.mjs` and the reader `tools/flyDayStage11aAgg.mjs`.**
+- **The Octave cross-check:** `tools/plumeOctaveRef.m` (my transcription of lines 177 to 255, with the MIT notice) and its driver `tools/plumeOctaveRef.mjs`, which wrote `brain/flyPlume-octave-ref.json`.
+- **The gate and the sweep:** `tools/ship/flyPlume-selfcheck.mjs` (120 checks, about 5 s) and `tools/flyPlumeSweep.mjs` (129 mutants).
+
+**Changed from 19.5's plan, before any registered trial:**
+- **`plumeToRaw.py` takes `--shape T,X,Y`,** for the gate's small test files, and the header then says `testShape`.
+  - The registered command is unchanged.
+  - The runner refuses any header that does not give the code's extents, or that is a test file's.
+- **The rows' bounds are held in points of the trials** (PORT 59 to 73, NO-ODOUR 1, WIND-OFF 5, ON×0 5, OFF×0 3) and compared in whole numbers.
+  - At 2000 trials they are exactly 19.3's counts; the gate checks this.
+  - A try-out of another size is read by the same rule.
+- **The trace keeps each sample's heading too,** for the gate's line-by-line check.
+- **The run file's 10 whole trials** keep x, y, the odour, ON and OFF to 9 significant digits, and the turns as a string of 0s and 1s.
+- **`plumeToRaw.py` also prints the names, shapes and types of the file's top-level datasets,** besides the header. It prints no value.
+
+**Checked by the gate, unmutated (120 of 120):**
+- **The kernels:**
+  - kernelSin and kernelCos are within 1 ulp of Math.sin and Math.cos on 10^6 arguments in [−π/4, π/4];
+  - logFixed is within 0 ulps of Math.log on 10^6 arguments;
+  - all 22 constants are their words.
+- **Sin and cos in degrees:**
+  - exact at the multiples of 90°;
+  - within 1.3e−15 of Math's on 10^6 angles in [0°, 360°);
+  - the same bits for an angle 360k away.
+- **The streams:**
+  - The first values from five seeds equal an independent Python transcription's (the normals within 2e−15; they were equal).
+  - On 10^6 draws, the uniforms' mean was 0.49982 and their variance 0.08329. The normals' mean was −0.00002, their variance 0.99913 and their kurtosis 2.9881.
+- **MATLAB's arithmetic, against Octave 8.4.0:** round, mod and max(0, ·) on 26 values give Octave's answers (max(0, −0) aside, below), and the 15 Hz values are Octave's doubles.
+  - The port keeps two edges as Octave has them: mod(−1e−20, 359) is 359, so H can be 360; and round(−0.4) is −0.
+- **Where the port differs from MATLAB, in the last bits:**
+  - **max(0, −0)** is −0 in Octave and +0 in the port. The model only adds and divides the odour, and neither can tell them apart.
+  - **D(H):** the code takes −sin(2πH/360) and the port takes −sin(H°). They differ by at most 9.4e−16. At H = 180 the code's value is −1.2e−16 and the port's is 0.
+- **Each line of the update**, on 4 hand-made plumes × 5 conditions, 120 samples each, with hand-made draws. The port matches the gate's own statement of the loop, written in the code's array form with Math's sin and cos:
+  - every turn is equal;
+  - x, y and the heading are within 1e−11 (the largest gaps seen: 6.6e−15 cm and 2.6e−13°);
+  - the odour, ON and OFF are within 1e−12 (seen: equal).
+- **The Octave cross-check:** 20 try-out trials of 900 samples on the synthetic plume, with Octave fed the port's own draws.
+  - All 18,000 turns are equal.
+  - x and y agree within 1.87e−13 and 5.7e−14 cm.
+  - 131 lookups fell on NaN pixels, and each read 0 on both sides.
+  - Octave took 1.4 s.
+- **The success rule, the classes and the switches**, on hand-made walks and on try-out trials.
+- **The reader**, on scripted files: every row at its bounds, every verdict and the Brier lines.
+- **`plumeToRaw.py`**, on small test files: the order of the values, the header, and 8 refusals.
+  - Where python3 has no h5py, the gate skips this section and says so in its last line. The sweep refuses to count any mutant after an unmutated gate that skips.
+  - Here h5py was present, and nothing was skipped.
+
+**Found while building:**
+- **The code's x and y grow to T + 1 rows,** so its success search also covers position T + 1. Its loop writes x(i + 1) at i = T, and the rows are not trimmed.
+  - The rows score positions 1 to 2700 (19.2), which this does not touch.
+  - The reported "by 3600" covers positions 1 to 3600, one fewer than the code's would.
+
+**Run before the registered run** (try-out seeds only, and nothing on the measured plume):
+- **A smoke test**, on an earlier synthetic plume (NaN only where its hash was exactly 7):
+  - 200 FULL trials took 303 ms (421 ns a sample). 91 came within 2 cm by sample 2700 (SUCCESS 91, MISSED 79, FAILED 30).
+  - 100 trials of each condition, by sample 2700: FULL 45, NO-ODOUR 0, WIND-OFF 0, ON×0 0, OFF×0 38.
+- **The reader's try-out:** 200 trials of each condition on the synthetic plume.
+  - FULL: 82 by sample 2700, 90 by 3600. NO-ODOUR: 0. WIND-OFF: 0, and 1 by 3600. ON×0: 0. OFF×0: 76 and 80.
+  - The synthetic plume is a hash inside a cone, not a plume. Its AXES boxes read 0.4008, 0.4008 and 0.4009, so nothing on it is weighed. These counts say nothing about the measured plume.
+- **The gate's own try-outs** (12 to 40 trials of 900 or 2700 samples on the synthetic plume) print only PASS or FAIL lines, plus the reader's verdict on its try-out file.
+- **Two full-size test files** at the code's extents, holding synthAt's values: float64 (2.53 GB) and float32 (1.26 GB).
+  - Each converted in about 8 s and loaded in 3.4 s.
+  - On the float64 file, 150 trials were equal bit for bit to those on the synthetic plume. On the float32 file, 40 trials were equal to those on synthAt rounded to float32.
+  - Both files were deleted.
+- **One registered seed's stream was drawn.** Before the gate existed, I drew 10^6 uniforms and 10^6 normals, alternately, from seed 770000001's stream (k = 0), and printed only their moments: the uniforms' mean 0.50032 and variance 0.08319; the normals' mean −0.00036, variance 0.99918 and fourth moment 3.0008.
+  - No trial was run on that seed, and the draws were not taken in a trial's order. Raw draws say nothing about a trial without the plume.
+  - The gate's stream checks now use other seeds.
+
+**The sweep:** 129 mutants, each one exact replacement in fixedMath.mjs, flyPlume.mjs, the runner, the reader or plumeToRaw.py. It ran in two copies of the engine, after the gate ran green unmutated in each.
+- 127 turned the gate red on the first pass.
+- Two stayed green, and both were equivalent:
+  - kernelCos with u = 1 + hz. Its compensated sum u + ((1 − u) − hz) gives 1 − hz either way, to an ulp.
+  - A shorter decimal for Lg3 that is the same double.
+- Each was replaced (hz = 0.25 z, and a decimal 2 ulps away), and both replacements are red.
+- The sweep's header names these two, and the other mutants left out as equivalent.
+
+**The note's gates are now 13:** the twelve, and `flyPlume-selfcheck.mjs`, which reads section 19.
+
+**Still needed: the plume file.** Nothing has been run on it, and nothing about it has been seen.
+
+**Seen since, before the file (2026-12-23, said first).** Keith pasted the deposit's file list, from the Dryad page of g27mq71 (its version of 31 July 2019, 9.47 GB in all):
+
+| file | size |
+|---|---|
+| `10302017_10cms_bounded_2.h5` | 2.53 GB |
+| `10302017_10cms_bounded_README.txt` | 947 B |
+| `AlvarezSalvadoBehaviorData.zip` | 6.94 GB |
+| `README_for_AlvarezSalvadoBehaviorData.rtf` | 7.83 KB |
+
+- **The plume's name there is not the code's.** The code reads `10302017_10cms_bounded.hdf5`, the name 19.2 gives. The deposit's file is `10302017_10cms_bounded_2.h5`.
+  - No step checks the name. `tools/plumeToRaw.py` takes the path it is given and records the name in its header. 19.2's tests decide: `/dataset_1` with the code's extents, a float32 or float64 type, and no infinite value.
+  - What `_2` means is not known here. Its README (947 B) may say. It will be read when the file comes, and said before any run.
+- **Its size fits the code's extents as float64:** 3600 × 216 × 406 values × 8 bytes = 2,525,644,800 bytes (computed), about 2.53 GB. As float32 it would be half that. This is an inference from the listed size alone.
+- **Stage 11a uses neither the behaviour data (the zip) nor its README.**
+- **Keith's list also named two other Dryad deposits:** 4j0zpc87z (listed as Demir 2020) and 1ns1rn8xd (listed as Kadakia 2022). They are other plumes, and neither was opened. Stage 11a is registered on g27mq71's plume. Another plume would need a registration of its own.
+- **The GitHub repository the list gave with g27mq71, emonetlab/plume-temporal-navigation,** was cloned read-only (HEAD eba94d35d, 26 July 2021).
+  - It has 9 Python files, a README and a licence (132 KB), and no data. It has no download link, and does not name `10302017`.
+  - Its video run reads a video's frames, `2018_09_12_NA_3_3ds_5do_IS_1-frames.mat`, from a folder outside the repository. Its loader names folders under `mahmut_demir/analysis`, so these are probably Demir's (an inference).
+- Nothing was downloaded here: Dryad answers this container with 403. Nothing of the file's contents has been seen.
+
+## 21. STAGE 12a REGISTRATION: the ear's wiring in the male CNS, against a female brain's (2026-12-23, written before any stage-12 code exists and before the weights it tests are fetched; Keith: "start hearing in 1 hour")
+
+**Stage 12 is defined here, and this reading is mine.** As with stages 7 to 11, Keith can redirect it.
+
+**Why it comes before 11b.**
+- Section 19 put hearing after 11b. But 11a's registered run is waiting for the plume file, and 11b can only be registered after 11a's read.
+- Asked whether to start registering stage 12 now or to plan stages 13 and 14 first, Keith said "start hearing in 1 hour".
+- Section 20 stays 11b's, as 19 says, so this is section 21.
+
+**Where things stand.**
+- The model fly has no ears. The engine's "hear" option is a way of reading the GPU back sooner (FLY_ENGINE_VIEW_WIP section 28), not hearing.
+- The chase act (section 11) has a second fly, the passer. It makes no sound.
+- The Giant Fiber (DNp01) is the day's escape neuron, and every input it has in the day is visual.
+
+**The split, as with stage 11.**
+- **12a (this section):** the ear's first synapse, fetched from the male CNS and read in node. Is the male fly's ear wired the way Kim et al. 2020 found in a female brain?
+- **12b:** the song in the day. The passer sings, the ear hears it, and the page plays it.
+  - It needs 12a's circuit, so it is registered after 12a's read, as section 22, before any of its code.
+  - It will also take up whether the ear can steer the chase toward the singer, as walking flies turn toward a song (Batchelor and Wilson 2019).
+
+**The paper this rests on.** Kim et al. 2020 (J Comp Neurol 528:2068–2098; PMC7676477) traced the first auditory synapse on the right side of one female brain: 45 JO-A and 45 JO-B neurons of Johnston's organ (about half of each subgroup), 5 AMMC-B1 neurons and the Giant Fiber (GF).
+- **The song relay:** the low-frequency JO-B neurons gave the AMMC-B1 neurons 587 synapses, from 21 of the 45. JO-A gave them 3, from 2.
+- **The escape pathway:** the high-frequency JO-A neurons gave the GF 690 synapses, from 14 of the 45. JO-B gave it 251, from 24.
+- These are Table 9's totals, read in the page's text by a fetching agent. The cell counts are that agent's count of the table's rows (21.1).
+
+**The question.**
+- Does the male CNS show the same split? It is a second animal, of the other sex, with both sides typed.
+- Does each half of the song relay hear only its own side's ear? Recordings found that for the AMMC (Patella and Wilson 2018, as Batchelor and Wilson cite it).
+- **Why it matters for the day:** if the male's ear feeds the GF as the female's does, a singing passer reaches the escape neuron. 12b must weigh that before the passer sings.
+
+### 21.1 What was read and seen before this registration (said first)
+
+- **Read through fetching agents** (pmc.ncbi.nlm.nih.gov only; the quotes are as the agents gave them):
+  - **Batchelor and Wilson 2019** (J Exp Biol 222:jeb191213; PMC6381992), the whole text in two passes.
+    - Tethered flies walked on a ball. A speaker 22 cm away played "10 pips at 225 Hz, with an inter-pip interval of 34 ms", at 1.25 mm/s peak particle velocity.
+    - "sounds in the front hemifield elicited positive phonotaxis, whereas sounds in the back hemifield elicited negative phonotaxis." At 0°, 90° and 180° the turning was not consistent.
+    - "When a sound is in the front hemifield, it is the contralateral antenna that vibrates more."
+    - With one antenna's distal joint glued, "every fly steered away from the intact antenna". Their abstract: "the fly steers away from the antenna with the larger vibration amplitude".
+    - "phonotaxis was similar in males and females."
+    - "the AMMC is unresponsive to vibration of the contralateral antenna" (citing Patella and Wilson 2018); the wedge is "driven by both ipsilateral and contralateral antennae".
+    - "Data and analysis routines are available upon request."
+  - **Kim et al. 2020** (PMC7676477), the author manuscript: word for word up to Methods 2.7, and Table 9; the rest only as the fetching tool's summary.
+    - "We reconstructed neurons located on the right side of the brain." "We traced 45 JO-A and 45 JO-B neurons." "We traced 5 AMMC-B1 neurons." The GF was one neuron, traced by others.
+    - The abstract: "low-frequency tuned Johnston's organ (JO)-B neurons and high-frequency tuned JO-A neurons".
+    - Table 9's totals: JO-A onto the GF 690, JO-B onto the GF 251, JO-A onto AMMC-B1 3, and JO-B onto AMMC-B1 587 (140, 119, 107, 84 and 137 onto the five).
+    - "We did not attempt to identify electrical synapses (gap junctions)".
+    - From the summary only, not checked word for word: "no synapses between JO-A and JO-B neurons were observed"; "the AMMC-B1 and GF neurons had no synaptic output to JO neurons"; "8.6% of type-1 JO-A neuron output synapses were connected to the GF neuron"; and the data are "available from the corresponding author upon request".
+    - A second agent could not open the PDF (it got a placeholder page). It read Table 9 again in the HTML and found the same four totals.
+  - **Zhou et al. 2015** (eLife 4:e08477; PMC4575990), word for word up to Figure 5's legends; the rest only as a summary.
+    - "the aPN1-vPN1-pC1 pathway as a labeled line for the processing and transformation of courtship song in males".
+    - "vPN1 neurons likely target dsx+ pC1 neurons directly." In their response to review: "our data do not prove that aPN1-vPN1-pC1 neurons are mono-synaptically connected".
+    - Males' chaining was highest at a 35 ms inter-pulse interval.
+  - **Yamada et al. 2018** (J Neurosci 38:4329; PMC6596007), from Kim's lab: one sentence of the Introduction, "second-order AMMC-B1 (also known as aPN1) neurons".
+  - Web searches' summaries of these papers.
+- **The release's annotation table.** `body-annotations-male-cns-v1.0-minconf-0.5.feather` was fetched from the bucket into scratch, and its sha256 is PROVENANCE.md's. I read its column names, and the types whose names or synonyms match the ear's, with counts by side. Nothing else.
+  - **JO-A:** JO-A1 8, JO-A2 13, JO-A3 2, JO-A4 3 and JO-A-unclear 24. That is 50 cells, 18 with a left root and 32 with a right.
+  - **JO-B:** JO-B1_a 17, JO-B1_b 12, JO-B1_c 10, JO-B2 9, JO-B3 12, JO-B4_a 3, JO-B4_b 12 and JO-B-unclear 13. That is 88 cells, 59 left and 29 right.
+  - **All JO bodies** (subgroups A to F, mz and unclear): 348 left and 324 right, every one "RT Hard to trace". None has a soma side, and all enter by the antennal nerve.
+  - **The song relay:** no type is named AMMC-B1. The synonyms give "Vaughan 2014: aPN1" to four types: CB1078 (3 left, 3 right), CB1542 (1 right), SAD051_a (3 left, 1 right) and SAD051_b (3 left, 3 right). That is 17 cells, 9 left and 8 right.
+  - **The GF:** DNp01, one on each side. **DNa02:** one on each side.
+  - **Also named:** AMMC-A1 (3 and 3); vPN1, as "Zhou 2015: vPN1": AVLP761m, AVLP762m and AVLP763m; the pC1 types (pC1_10a onward); pC2l and pC2m types; aLN(al) (CB2380); and AMMC001 to AMMC038.
+- **`vendor/male-cns/giant-fiber-input-signs.json`** already holds every typed input of the two GFs, made from the same three tables (its sha256s are PROVENANCE.md's). So any JO lines in it are data this stage tests.
+  - I read only its layout: its keys, its tables' names and sha256, its two GFs (10001 on the right, 10010 on the left), and the fields of an entry that is not a JO's. That entry was LC4's: 6362 synapses onto the two, from 126 cells.
+  - Nothing else in it was read. Earlier sessions made it, and what they saw of its JO inputs is not in my context.
+- **Not opened:** the weights table and the neurotransmitter table.
+- **No stage-12 code exists.**
+
+### 21.2 Fixed choices
+
+**The fetch** (new, and recorded in PROVENANCE.md as the earlier ones were):
+- **The tables:** from the release bucket, the files and sha256 that PROVENANCE.md records, the ones stage 7 used:
+  - the annotations (2177e246…);
+  - the significant-only weights (`connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather`, 5c536423…);
+  - the neurotransmitters (`body-neurotransmitters-male-cns-v1.0.feather`, 95c92892…).
+- **The cells,** with every connection among them:
+  - **JO:** every body whose type begins "JO-". JO-A is the types beginning "JO-A", and JO-B those beginning "JO-B" (21.1's thirteen types);
+  - **the song relay:** CB1078, CB1542, SAD051_a and SAD051_b. They are the release's aPN1, standing in for Kim's AMMC-B1 on Yamada et al.'s "also known as";
+  - **the GF:** DNp01;
+  - **for the predicted and reported lines:** AMMC-A1; vPN1 (AVLP761m, AVLP762m and AVLP763m); every type beginning "pC1_"; and DNa02, the chase's steering neuron.
+- **The tool:** a new `tools/maleCnsEarExtract.py`, after `tools/maleCnsFlatExtract.py`. It also takes types by prefix, and it keeps each body's rootSide and predicted transmitter.
+- **The output:** `vendor/male-cns/ear-circuit.json`. The fetch runs twice, and the two must give the same bytes but for `fetchedAt`.
+- **When:** after the stage-12a code is built and gated on made-up tables. It is committed unread, and nothing reads it before the reader.
+
+**The sides.** A JO body's side is its rootSide, and any other cell's is its somaSide. A cell with neither, or with "M", counts in the pooled rows and is left out of the side rows.
+
+**The counts.**
+- Synapses are the weights table's weights, summed over a group's cells. The GF is both DNp01s and the song relay is all 17 cells, unless a row names a side.
+- **Per cell** means a group's synapses divided by its number of typed cells: 50 for JO-A and 88 for JO-B (21.1), counting every cell whether or not it makes the synapse. Kim's per-cell numbers divide by the 45 traced in each subgroup.
+
+### 21.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **FETCH** (integrity) | The three tables' sha256 against PROVENANCE.md's. The fetch run twice. Every named type has a cell, and JO-A, JO-B and the song relay have 50, 88 and 17 (21.1). For each JO type, its synapses onto each DNp01 against `giant-fiber-input-signs.json`'s `perGiantFiber`, where a type absent there must give none; the two DNp01s are that file's | All hold, or nothing is weighed |
+| **RELAY** | Per cell, JO-B's synapses onto the song relay against JO-A's | JO-B's ≥ 10 × JO-A's, and above 0 (Kim: 13.04 against 0.067, 196 to 1) |
+| **ESCAPE** | Per cell, JO-A's synapses onto the GF against JO-B's | JO-A's ≥ 1.5 × JO-B's, and above 0 (Kim: 15.33 against 5.58, 2.75 to 1) |
+| **B-SPLIT** | JO-B's synapses onto the song relay against onto the GF | The relay's ≥ the GF's, and above 0 (Kim: 587 against 251) |
+| **IPSI** | On each side, the share of the song relay's synapses from JO-A and JO-B that come from its own side's JO | ≥ 95% on both sides; a side with none misses |
+| A-SPLIT | JO-A's synapses onto the GF against onto the song relay | Predicted: the GF's ≥ 10 × the relay's (Kim: 690 against 3) |
+| NO-FEEDBACK | Synapses from the song relay and the GF onto JO-A and JO-B | Predicted: at most 5 in all (Kim: none) |
+| NO-AB | Synapses between JO-A and JO-B, either way | Predicted: at most 5 in all (Kim: none) |
+| GF-IPSI | Each GF's share of its synapses from JO-A and JO-B that come from its own side | Predicted: ≥ 95% for both |
+| A1 | AMMC-A1's share of its synapses from JO-A and JO-B that come from JO-A | Predicted: ≥ 50%, with the input above 0 |
+| ZHOU | The song relay onto vPN1, and vPN1 onto the pC1 types, both pooled | Predicted: at least 10 synapses each |
+| reported | each row's numbers on each side; Kim's own form of RELAY and ESCAPE, each target's input shares (Kim: 99.5% and 73.3%); how many cells make each connection; the other JO subgroups onto the song relay and the GF; anything onto DNa02 from these cells; each type's predicted transmitter | - |
+
+**The verdict:**
+- **SUPPORTED** (the male's ear makes the female's split): FETCH holds, and RELAY, ESCAPE, B-SPLIT and IPSI all hold.
+- **NOT SUPPORTED:** FETCH holds, and any of the four misses.
+- If FETCH misses, nothing is weighed.
+- The predicted rows are scored, but the verdict does not use them.
+
+**What each miss would say:**
+- **RELAY:** the release's aPN1 does not take its ear input from JO-B as Kim's AMMC-B1 did. Either the male differs, or aPN1 is not AMMC-B1 cell for cell: the stand-in rests on one sentence.
+- **ESCAPE:** a typed cell at a time, the male's JO-A does not favour the GF over JO-B by even half of Kim's margin. It is another animal and sex, and the release types JO-A and JO-B unevenly from side to side.
+- **B-SPLIT:** the male's JO-B gives the GF at least as many synapses as the song relay. A song would reach the escape neuron about as strongly as the relay.
+- **IPSI:** the song relay takes JO input from both ears directly, unlike the recordings of the AMMC.
+
+### 21.4 Forecasts (written now, before any stage-12 code and before the fetch)
+
+| row | forecast | why |
+|---|---|---|
+| FETCH | 92% | The route reproduced Neuprint circuits exactly before. New here: types by prefix, the rootSide, and the cross-check against a file made from the same tables |
+| RELAY | 80% | Kim's margin is about 200 to 1 a cell. The risk is the stand-in |
+| ESCAPE | 60% | Kim's margin is 2.75 to 1, and the bar is 1.5. The release types JO-A and JO-B unevenly (18 and 59 on the left, 32 and 29 on the right) |
+| B-SPLIT | 75% | Kim's 2.3 to 1 came from 5 AMMC-B1 cells; the male's relay has 17 over both sides |
+| IPSI | 80% | As I understand them (not read here), JO axons end in their own side's AMMC. A relay cell whose soma lies across from its dendrites would count against it |
+| A-SPLIT | 70% | Kim's 230 to 1, and the stand-in again |
+| NO-FEEDBACK | 85% | Kim saw none, by the summary |
+| NO-AB | 75% | Kim saw none, by the summary. But JO axons have postsynaptic sites, and the male's types may mix |
+| GF-IPSI | 85% | An inference: the GF's dendrites lie on its own soma's side |
+| A1 | 60% | An inference from the name: zone A of the AMMC is where JO-A ends |
+| ZHOU | 45% | Zhou's authors: "our data do not prove that aPN1-vPN1-pC1 neurons are mono-synaptically connected" |
+| SUPPORTED | 37% | 0.80 × 0.60 × 0.90 × 0.85: B-SPLIT given RELAY, and IPSI given the rest |
+
+### 21.5 The build (after this commit), the fetch, the read, the cost
+
+- **New:**
+  - `tools/maleCnsEarExtract.py`: the fetch's tool (21.2). It downloads nothing: the tables are fetched by hand and checked by sha256, as before;
+  - `brain/flyEar.mjs`: the constants (`EAR`: the types, Kim's numbers, the bounds), the groups and sides, the counts, the rows, the verdict and the Brier score;
+  - `tools/flyDayStage12aAgg.mjs <circuit> <record>`: the reader, committed before the fetch;
+  - `tools/ship/flyEar-selfcheck.mjs`: the pure gate, on made-up tables that pyarrow writes, never the release's;
+  - `tools/flyEarSweep.mjs`: its mutation sweep.
+- **Then the fetch:** the three tables into scratch, checked by sha256, and the tool run twice. The circuit, its record `brain/flyDay-stage12a.fetch.json` and its PROVENANCE.md entry are committed unread.
+- **Then the read:** `node tools/flyDayStage12aAgg.mjs vendor/male-cns/ear-circuit.json brain/flyDay-stage12a.fetch.json`, once, reported as 21.8.
+- **Estimated cost:** about 0.56 GB from the bucket; a few minutes an extract (the weights are 25 million rows); the sweep under an hour.
+
+### 21.6 NOT CHECKED (planned)
+
+- whether the release's aPN1 types are Kim's AMMC-B1 cell for cell: the stand-in rests on Yamada et al.'s one sentence;
+- the JO cells the release types "unclear" (102), and the other subgroups (C to F, and mz): only reported;
+- electrical synapses. The EM shows chemical synapses only, and Kim et al. cite Pézier et al. 2014 for mixed synapses from JO-A onto the GF;
+- what the ear hears: JO-A's and JO-B's tuning, and any sound. 12a plays none;
+- whether the significant-only table drops weak synapses that Kim counted;
+- Kim's numbers beyond Table 9 as the agents read it, and FlyWire's numbers from the same female brain;
+- where the two ears meet (the wedge, by Batchelor and Wilson), and the ear's reach to the steering neurons: 12b;
+- the song in the day, the page, and turning toward the singer: 12b.
+
+### 21.7 The build, and what was settled before the fetch (said first)
+
+**Built** (after 21's commit, a6d049ed7, and before any table but the annotations was fetched):
+- `tools/maleCnsEarExtract.py`: the fetch's tool, after `tools/maleCnsFlatExtract.py` (left as it is). It takes types by prefix as well as by name, keeps each body's rootSide and statusLabel, and joins the transmitter table. It stops, writing nothing, when a selector takes no cell or a body is in the annotations twice. It prints how many cells each selector took and the edge and row counts, no weight.
+- `brain/flyEar.mjs`: `EAR` (21's choices), the sides and groups, the counts, the rows, the verdict, the Brier score and FETCH.
+- `tools/flyDayStage12aAgg.mjs`: the reader, as 21.5 has it (`<circuit> <record>`). It reads `giant-fiber-input-signs.json` from its place, for FETCH's cross-check only.
+- `tools/flyEarFetch.mjs`: **new, not in 21.5's list.** It runs the fetch as stage 7's `tools/flyDayDirectionFetch.mjs` did:
+  1. it hashes the three tables and stops unless all three are PROVENANCE.md's;
+  2. it runs the extract twice and stops unless the two agree but for `fetchedAt`;
+  3. it copies the first extract to `vendor/male-cns/ear-circuit.json` and writes the record `brain/flyDay-stage12a.fetch.json`.
+  21.5 said the tool runs twice but named nothing to run it.
+- `tools/ship/flyEar-selfcheck.mjs`: the gate. `tools/flyEarSweep.mjs`: its mutation sweep.
+
+**Added to FETCH, before the fetch** (each makes FETCH stricter; 21.3's checks are all still there):
+- each table's file name is checked as well as its sha256;
+- all the weights' rows were read: 25,568,639, stage 7's count, already in `brain/flyDayDirection.mjs`;
+- the record is stage 12a's (its round and section);
+- the committed circuit is the extracts' circuit (its sha256 without `fetchedAt`);
+- the circuit's cells are 21.2's selectors: the two prefixes and the ten types, in order;
+- `giant-fiber-input-signs.json` was made from the same three tables (its sha256s are PROVENANCE.md's);
+- every JO type listed in that file is in the circuit. 21.3 asked only that a type absent from the file give no synapses; this asks the reverse too.
+
+So FETCH has 14 checks.
+
+**Settled now, where 21 did not say** (each choice was made before any weight was read):
+- **Per cell** is computed by cross-multiplying whole numbers: RELAY holds iff JO-B's synapses × 50 ≥ 10 × JO-A's × 88, and above 0, so a tie is a tie. The 50 and 88 are the circuit's own counts, and FETCH requires them.
+- **Sides:** a JO body's side is its rootSide, any other cell's its somaSide. Only "L" and "R" count; "M", anything else or none is no side. IPSI and GF-IPSI count only JO-A and JO-B cells with a side, in both the own-side and cross-side counts. A cell with none counts in the pooled rows only (21.2).
+- **A-SPLIT** has no "and above 0", as registered. If JO-A gave neither target any synapse, it would come (0 ≥ 0).
+- **GF-IPSI:** a GF with no side, or with no input from JO-A or JO-B cells that have a side, does not come. This is the same as IPSI's "a side with none misses".
+- **NO-FEEDBACK** counts the relay's and the GF's synapses onto JO-A and JO-B only, as 21.3 words it. Synapses onto the other JO subgroups are not counted.
+- **A1 and ZHOU** pool both sides and every cell of their types.
+- **The Brier score** follows 19's reader:
+  - FETCH held: FETCH, the ten rows and SUPPORTED, 12 terms;
+  - FETCH missed: FETCH's term alone.
+- **The reader also reports:** on each side, that side's JO-A and JO-B onto that side's relay and GF, per cell, and whether RELAY's, ESCAPE's and B-SPLIT's rules would hold there; the relay by type and by cell; the other JO subgroups by type; everything onto DNa02 by group; the transmitters by group; the circuit's size.
+
+**The gate** (`tools/ship/flyEar-selfcheck.mjs`): 108 checks, about 5 s.
+- **EAR:** against values written in the gate again, and against the note's 21.1 counts, 21.3 rules, 21.4 forecasts and Kim numbers, and PROVENANCE.md's sha256.
+- **Groups and sides:** the side rule, including misleading somaSides on JO cells and rootSides on others, and every group by its types.
+- **Rows and verdict:** every row at its bound and just past it; each row reading only its own numbers; every verdict; the Brier score.
+- **FETCH:** 33 changes, each making FETCH miss by the checks it should break and those alone (one check for 32 of them, two for the last: the circuit and the file with one GF each).
+- **The reader:** nine made-up worlds, and one where FETCH misses. The nine: all hold; RELAY, ESCAPE, B-SPLIT or IPSI missing; five predicted rows not coming; and three at the edges of the ratio and the per-side lines (JO-A giving the relay nothing; a side whose JO-B gives its own side nothing; a side under RELAY's bound by its own cells while the pooled row holds). In every world, the weighed rows' lines and each side's line are checked against the gate's own arithmetic, and in the first world every line.
+- **The extract:** `python3 -I` on Feather tables that pyarrow writes in the gate, with the weights in batches of 7 rows. Checked: every field; the edges, sorted, none with an untaken cell; every refusal.
+- **End to end:** copies of the fetch, the extract and the reader in a temporary directory. The copy of `flyEar.mjs` has EAR's sha256 set to the made-up tables'. The run:
+  - the fetch runs and writes the circuit and the record there;
+  - the reader reads them, its lines matching the gate's from THE CELLS on;
+  - the fetch refuses the real sha256, a missing table, two extracts that differ and an extract that fails.
+- **The made-up world:** 186 cells, of which the fetch takes 173, and 208 weight rows. Only the two GF bodyIds (10001 and 10010) come from the release, from `giant-fiber-input-signs.json`'s layout as 21.1 says.
+- **Never read:** nothing in the gate reads the release's tables, `ear-circuit.json` or `giant-fiber-input-signs.json`.
+
+**The sweep** (`tools/flyEarSweep.mjs`): 174 mutants across the five files, each one exact replacement, run in two copies of the engine with the gate green unmutated first.
+- **The first run, of 172, left 4 green:**
+  - three in the reader: the ratio's "against none" and two of the per-side rules. No world of the gate's reached those cases. The gate gained the three edge worlds above and the every-world check of the weighed and per-side lines;
+  - one equivalent, in the extract: `not isinstance(t, str)` against `t is None`. The type column is a string column, so a cell's type is a string or none and the two tests are one. It was replaced by a mutant that takes an untyped cell as JO.
+- **Two mutants were added** for the per-side guards that the new worlds reach (RELAY's and ESCAPE's "above 0" on a side).
+- **The rerun:** 174 of 174 red (87 and 87, one part in each copy), none green, none failing to apply, none stalled. The gate was green unmutated in each copy (108 of 108). The six mutants that are new or replaced each fail on the check meant for it.
+
+**Seen in building:** nothing from the release beyond 21.1. No weight was read. The only numbers from the release in the code are 21.1's counts, the two GF bodyIds, the tables' names and sha256 (PROVENANCE.md's) and stage 7's row count.
+
+**The note's gates are now 14:** the thirteen, and `flyEar-selfcheck.mjs`, which reads section 21.
+
+**Next:** the fetch.
+1. Fetch the weights and transmitter tables, each into its own new directory in scratch, and check each sha256 against PROVENANCE.md's. The annotations table fetched for 21.1 is reused.
+2. Link the three into one new directory.
+3. Run `node tools/flyEarFetch.mjs --tables <dir>` with nothing else running.
+4. Commit the circuit, the record and a PROVENANCE.md entry unread.
+5. Read once with `node tools/flyDayStage12aAgg.mjs vendor/male-cns/ear-circuit.json brain/flyDay-stage12a.fetch.json`, as 21.8.
+
+### 21.8 The registered read: NOT WEIGHED (FETCH missed on the song relay's count of cells)
+
+**Done, in order:**
+1. The build was committed (1d655271a).
+2. The weights and transmitter tables were fetched into new directories, and each sha256 and byte count was checked against PROVENANCE.md's. All three tables matched, the annotations included.
+3. `node tools/flyEarFetch.mjs --tables <dir>` ran with nothing else running (6 s). The two extracts were the same but for `fetchedAt`.
+4. The circuit, the record and the PROVENANCE.md entry were committed unread (ec55c54cf).
+5. The registered read ran once: `node tools/flyDayStage12aAgg.mjs vendor/male-cns/ear-circuit.json brain/flyDay-stage12a.fetch.json`.
+
+**Seen before the read:** the extract's own line. It gave the cells by selector: 865 neurons (JO- 672, pC1_ 148, CB1078 8, CB1542 2, SAD051_a 7, SAD051_b 7, DNp01 2, AMMC-A1 6, AVLP761m 4, AVLP762m 5, AVLP763m 2, DNa02 2) and 10,483 edges among them, of 25,568,639 rows read. The four relay types sum to 24 cells there, not 17. So FETCH's count was seen to miss before the read.
+
+**The reader's output, whole:**
+
+```
+[flyDayStage12aAgg] stage 12a (section 21): vendor/male-cns/ear-circuit.json, brain/flyDay-stage12a.fetch.json, vendor/male-cns/giant-fiber-input-signs.json
+FETCH (integrity) MISSES
+  held   the circuit's annotations table is PROVENANCE.md's (body-annotations-male-cns-v1.0-minconf-0.5.feather, 2177e246113e...)
+  held   the circuit's weights table is PROVENANCE.md's, all its rows read (connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather, 5c536423a62a... (25568639 rows))
+  held   the circuit's neurotransmitters table is PROVENANCE.md's (body-neurotransmitters-male-cns-v1.0.feather, 95c928922066...)
+  held   the fetch hashed the same three tables (2177e246113e, 5c536423a62a, 95c928922066)
+  held   the record is stage 12a's fetch (fly-day-stage12a, section 21)
+  held   the extract ran twice and gave the same circuit but for fetchedAt (78a518f641fe | 78a518f641fe)
+  held   the committed circuit is that circuit (78a518f641fe)
+  held   its cells are 21.2's: the types beginning JO- or pC1_, and the ten types (["JO-","pC1_"] ["CB1078","CB1542","SAD051_a","SAD051_b","DNp01","AMMC-A1","AVLP761m","AVLP762m","AVLP763m","DNa02"])
+  held   every named type has a cell
+  MISSED JO-A, JO-B and the song relay have 50, 88 and 17 cells (21.1) (50, 88, 24)
+  held   giant-fiber-input-signs.json was made from the same three tables
+  held   the two DNp01s are giant-fiber-input-signs.json's (10001, 10010 and 10001, 10010)
+  held   each JO type's synapses onto each DNp01 are giant-fiber-input-signs.json's (a type absent there gives none) (34 JO types)
+  held   every JO type there is in the circuit
+VERDICT: NOT WEIGHED (FETCH missed)
+BRIER over 1 (FETCH missed: nothing else is weighed): 0.8464 (FETCH 0.92 -> 0)
+```
+
+**The verdict, as registered: NOT WEIGHED.** FETCH missed on one check of its fourteen: the song relay has 24 cells, not 17. The other thirteen held:
+- the three tables are PROVENANCE.md's, and all the weights' rows were read;
+- the two extracts agree, and the committed circuit is theirs;
+- the cells are 21.2's selectors, and every named type has a cell;
+- the GF file was made from the same tables, its two DNp01s are the circuit's, all 34 JO types' synapses onto each DNp01 are the file's, and every JO type in the file is in the circuit.
+
+So none of the ten rows is weighed or reported, and no synapse count was printed. **The Brier score:** 0.8464 over one term (FETCH 0.92 -> 0), as 21.7 settled.
+
+**Why the count missed (read after the registered read, from the annotations alone).** A scratch script, not committed, read the annotations' bodyId, type, somaSide and synonyms for the four relay types. No weight was read. Of the 24 cells:
+
+| type | cells | carrying "Vaughan 2014: aPN1" (L, R) | carrying only "Cachero 2010: aDT-e" (L, R) |
+|---|---|---|---|
+| CB1078 | 8 | 6 (3, 3) | 2 (1, 1) |
+| CB1542 | 2 | 1 (0, 1) | 1 (1, 0) |
+| SAD051_a | 7 | 4 (3, 1) | 3 (1, 2) |
+| SAD051_b | 7 | 6 (3, 3) | 1 (1, 0) |
+| **all** | **24** | **17 (9, 8)** | **7 (4, 3)** |
+
+21.1's counts ("CB1078 (3 left, 3 right) ... That is 17 cells, 9 left and 8 right") are exactly the cells carrying the aPN1 synonym. 21.1's script counted the synonym hits, and I wrote them down as the types' cells. So 21 contradicted itself:
+- 21.2 names the song relay as the four types (24 cells);
+- 21.2's "the song relay is all 17 cells", 21.1's count and FETCH's 17 are only the cells labelled aPN1.
+
+FETCH caught the contradiction, as it is meant to. The error was mine, in the registration, not in the fetch.
+
+**What this leaves (inferences, not checked):**
+- The data is still unweighed: no synapse count of the circuit has been printed, summed or seen.
+- A new registration could weigh it. "Keith" decides whether to make one, and how; nothing is registered here. It would need to choose the song relay:
+  - **(a) the four types' 24 cells**, as 21.2 names them. Only FETCH's count changes, to 24. The circuit already committed holds them.
+  - **(b) the 17 cells labelled aPN1.** The circuit does not carry the synonyms, so the extract would have to keep that column, and the fetch would be run again.
+  - **(c) one of the two weighed, the other reported.**
+- A new registration would also break this note's rule that the data is read once, by a second read. The first read printed only FETCH's checks, so in substance nothing tested has been read. But that is the letter of the rule, and the choice is "Keith"'s.
+
+**NOT CHECKED (21.8):**
+- every row of 21.3: nothing was weighed;
+- whether the 7 cells without the aPN1 label are aPN1 by shape or by wiring (a question for the release's typing, or for Vaughan et al. 2014);
+- whether 21.1's other counts were the types' own: JO-A's 50 and JO-B's 88 held here, and the extract's JO- count (672) is not one 21.1 gave;
+- whether the other types 21.1 took from synonyms are whole: AMMC-A1's 6 in the extract's line match 21.1's "3 and 3" (and the GF's and DNa02's 2 match), but 21.1 named the vPN1 and pC1 types without counting them, so nothing checks those.
+
+### 21.9 RE-REGISTRATION: the song relay as its four types' 24 cells (2026-12-23, written after 21.8 and before any code for it; no synapse count of the circuit has been read; Keith: "Use all 24 cells")
+
+**Seen before this re-registration (said first):** what 21.8 lists, and nothing more:
+- the extract's own line (its cells by selector, its edge count);
+- the registered read's output, quoted whole in 21.8: FETCH's fourteen checks (the tables' hashes, the counts 50, 88 and 24, the 34 JO types, the two GF bodyIds), the verdict and the Brier score;
+- from the annotations alone, the 24 relay cells' types, soma sides and synonyms (21.8's table).
+
+No synapse count, sum or weight of the circuit has been printed or read.
+
+**The choice ("Keith"'s):** the song relay is every cell of CB1078, CB1542, SAD051_a and SAD051_b, as 21.2 names them. That is 24 cells, 13 left and 11 right: CB1078 8, CB1542 2, SAD051_a 7 and SAD051_b 7. Of them, 17 carry the synonym "Vaughan 2014: aPN1" and 7 carry only "Cachero 2010: aDT-e" (21.8). Where 21.2 says "the song relay is all 17 cells", read "all 24 cells".
+
+**What changes:**
+- **FETCH becomes FETCH′:** the same fourteen checks, with the song relay's count 24.
+- **FETCH′ is neither forecast nor scored.** It reads the same committed files as 21.8, where its thirteen other checks held and the count was seen to be 24. Its outcome is known before this registration.
+- **The Brier score:** the ten rows and SUPPORTED, eleven terms, with 21.4's forecasts. If FETCH′ missed, nothing would be weighed and there would be no score.
+- **The verdict:** as 21.3, with FETCH′ for FETCH:
+  - SUPPORTED iff FETCH′ holds and RELAY, ESCAPE, B-SPLIT and IPSI all hold;
+  - NOT SUPPORTED if FETCH′ holds and any of the four misses;
+  - NOT WEIGHED if FETCH′ misses.
+
+**What does not change:**
+- **The circuit and its record:** the same files, committed unread at ec55c54cf (sha256 `ef3fe637…` and `bdd920c1…`).
+- **Every row of 21.3:** its rule, its bound, its kind. Every choice of 21.2 and 21.7 stands but the count and 21.7's Brier rule.
+- **21.4's forecasts:** they were written for a relay of 17 cells, and they stand and are scored as written (the 11.7 precedent). No forecast is made or changed after the fetch.
+- **What the 7 more cells can do**, from the rules alone (no data):
+  - they can only add synapses onto the relay and from it, so they can only help B-SPLIT and ZHOU, and only hurt A-SPLIT and NO-FEEDBACK;
+  - they can move RELAY and IPSI either way;
+  - they cannot touch ESCAPE, NO-AB, GF-IPSI or A1.
+- **The reader and its command:** the same, `node tools/flyDayStage12aAgg.mjs vendor/male-cns/ear-circuit.json brain/flyDay-stage12a.fetch.json`. It reads EAR, whose count and Brier rule change.
+
+**The second read.** It breaks the letter of this note's rule that data is read once: the read below is the circuit's second. The first printed only FETCH's checks (21.8 quotes it whole), so nothing that a row tests has been read. "Keith" chose it.
+
+**The build (after this commit):**
+- `brain/flyEar.mjs`: EAR's relay count 24; FETCH's count check naming 21.9; the Brier score without FETCH; the registration recording 21.9.
+- `tools/flyDayStage12aAgg.mjs`: the Brier line's words.
+- `tools/ship/flyEar-selfcheck.mjs`: the made-up world's relay as 24 cells (8, 2, 7 and 7); the new count, Brier rule and 21.9's words.
+- `tools/flyEarSweep.mjs`: its mutants for the lines that change.
+- Then the gate, the sweep and the 14 note gates; 21.10, the build, said first; and the read, once more, as 21.11.
+
+**NOT CHECKED (21.9, planned):**
+- the 17 labelled cells against the 7: the circuit carries no synonyms, and the 24 are weighed together;
+- whether the 7 are aPN1 by shape or by wiring;
+- everything 21.6 lists.
+
+### 21.10 The build of 21.9 (said first)
+
+**Built after 21.9's commit (f86c0ee7a) and before the second read:**
+- **`brain/flyEar.mjs`:**
+  - EAR records the amendment (`amendedIn` "21.9", `amendedAt` "f86c0ee7a") and the song relay's count, 24;
+  - FETCH's count check is named "JO-A, JO-B and the song relay have 50, 88 and 24 cells (21.1; 21.9)";
+  - the Brier score is over the ten rows and SUPPORTED (11 terms), with no score when FETCH misses;
+  - EAR keeps 21.4's forecast for FETCH (0.92), unused, so that the gate still checks EAR's forecasts against 21.4's table.
+- **`tools/flyDayStage12aAgg.mjs`:** its head line names the amendment ("as 21.9 amends it"). Its Brier line says that FETCH is not forecast, or that there is no score.
+- **`tools/ship/flyEar-selfcheck.mjs`:** 109 checks, about 4 s.
+  - **The made-up world's relay is 24 cells:** CB1078 8, CB1542 2, SAD051_a 7 and SAD051_b 7; 12 left, 11 right and 1 with no side. The 7 new cells are made last and given no synapse. So the world's synapses are 21.7's: 202 edges among the 180 cells taken (of 193), of 208 rows.
+  - **New:** 21.9's words are checked in the note (its heading and "Keith"'s words, the 24 cells by side and type, FETCH not forecast, the eleven-term Brier score).
+  - **Changed:** the counts; the Brier score (all came: 1.3594 / 11; none when FETCH misses); the reader's head and Brier lines; the counts that the world's cells give.
+  - **One slip, caught by the gate before the sweep:** the gate also spelled out the cells by selector in its check of the extract's printed line, and the patch missed it. The gate's first run after the patch failed that check alone (108 of 109). I then changed it to the 24-cell relay's counts.
+- **`tools/flyEarSweep.mjs`:** 183 mutants.
+  - **Changed for 21.9:** the count's mutants (24 against 49, 89, the old 17, and 23); the Brier score's (FETCH's term put back when FETCH held, and when it missed; a score of 0 for none; the squares; the denominator); the reader's Brier lines and its head.
+  - **New:** the amendment's two constants, and FETCH's count check under its old name.
+  - **The run:** 183 of 183 red (92 and 91, one part in each of two fresh copies of the engine): none green, none failing to apply, none stalled. The gate was green unmutated in each copy (109 of 109). The mutants new or changed for 21.9 each failed on the check meant for it.
+
+**Seen in building:** nothing of the circuit or the weights. The build used 21.8's and 21.9's counts only.
+
+**The note's 14 gates** passed before this commit.
+
+**Next:** the second read, with nothing else running, reported as 21.11.
+
+### 21.11 The second read, as 21.9 amends 21: NOT SUPPORTED. The song relay is JO-B's, as in the female; the GF's ear input is JO-B's too, unlike hers
+
+**Done, in order:**
+1. The build was committed (c195cec28), with the 14 gates green.
+2. The circuit and its record were checked unchanged since ec55c54cf (sha256 `ef3fe637…` and `bdd920c1…`), with nothing else running.
+3. The read ran once more: `node tools/flyDayStage12aAgg.mjs vendor/male-cns/ear-circuit.json brain/flyDay-stage12a.fetch.json`.
+
+**The reader's output, whole:**
+
+```
+[flyDayStage12aAgg] stage 12a (section 21, as 21.9 amends it): vendor/male-cns/ear-circuit.json, brain/flyDay-stage12a.fetch.json, vendor/male-cns/giant-fiber-input-signs.json
+FETCH (integrity) HOLDS
+  held   the circuit's annotations table is PROVENANCE.md's (body-annotations-male-cns-v1.0-minconf-0.5.feather, 2177e246113e...)
+  held   the circuit's weights table is PROVENANCE.md's, all its rows read (connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather, 5c536423a62a... (25568639 rows))
+  held   the circuit's neurotransmitters table is PROVENANCE.md's (body-neurotransmitters-male-cns-v1.0.feather, 95c928922066...)
+  held   the fetch hashed the same three tables (2177e246113e, 5c536423a62a, 95c928922066)
+  held   the record is stage 12a's fetch (fly-day-stage12a, section 21)
+  held   the extract ran twice and gave the same circuit but for fetchedAt (78a518f641fe | 78a518f641fe)
+  held   the committed circuit is that circuit (78a518f641fe)
+  held   its cells are 21.2's: the types beginning JO- or pC1_, and the ten types (["JO-","pC1_"] ["CB1078","CB1542","SAD051_a","SAD051_b","DNp01","AMMC-A1","AVLP761m","AVLP762m","AVLP763m","DNa02"])
+  held   every named type has a cell
+  held   JO-A, JO-B and the song relay have 50, 88 and 24 cells (21.1; 21.9) (50, 88, 24)
+  held   giant-fiber-input-signs.json was made from the same three tables
+  held   the two DNp01s are giant-fiber-input-signs.json's (10001, 10010 and 10001, 10010)
+  held   each JO type's synapses onto each DNp01 are giant-fiber-input-signs.json's (a type absent there gives none) (34 JO types)
+  held   every JO type there is in the circuit
+THE CELLS (a JO body's side is its rootSide, any other cell's its somaSide): JO-A 50 (L 18, R 32, none 0); JO-B 88 (L 59, R 29, none 0); the other JO 534 (L 271, R 263, none 0); the song relay 24 (L 13, R 11, none 0); the GF 2 (L 1, R 1, none 0); AMMC-A1 6; vPN1 11; pC1 148; DNa02 2
+RELAY HOLDS: per cell, JO-B onto the song relay 1440 / 88 = 16.364 against JO-A's 18 / 50 = 0.360, 45.5 to 1 (bound: at least 10 to 1, and above 0; Kim 13.044 against 0.067, 195.7 to 1)
+ESCAPE MISSES: per cell, JO-A onto the GF 3 / 50 = 0.060 against JO-B's 695 / 88 = 7.898, 0.0 to 1 (bound: at least 1.5 to 1, and above 0; Kim 15.333 against 5.578, 2.75 to 1)
+B-SPLIT HOLDS: JO-B onto the song relay 1440 against onto the GF 695 (bound: the relay's at least the GF's, and above 0; Kim 587 against 251)
+IPSI HOLDS: the song relay's synapses from JO-A and JO-B cells with a side that come from its own side: left 1325 of 1325 (100.0%), right 133 of 133 (100.0%) (bound: at least 95.0% on both sides; a side with none misses)
+A-SPLIT (predicted) DID NOT COME: JO-A onto the GF 3 against onto the song relay 18 (predicted: the GF's at least 10 x the relay's; Kim 690 against 3)
+NO-FEEDBACK (predicted) DID NOT COME: the song relay and the GF onto JO-A and JO-B 11 (predicted: at most 5; Kim none)
+NO-AB (predicted) CAME: JO-A onto JO-B 0, JO-B onto JO-A 0, 0 in all (predicted: at most 5; Kim none)
+GF-IPSI (predicted) CAME: the GF 10001 (R) 30 of 30 (100.0%); the GF 10010 (L) 668 of 668 (100.0%) (predicted: at least 95.0% from its own side for both)
+A1 (predicted) DID NOT COME: AMMC-A1's synapses from JO-A and JO-B that come from JO-A 6 of 52 (11.5%) (predicted: at least 50.0%, the input above 0)
+ZHOU (predicted) CAME: the song relay onto vPN1 531, vPN1 onto pC1 1494 (predicted: at least 10 each)
+VERDICT: NOT SUPPORTED
+BRIER over 11 (the ten rows and SUPPORTED; FETCH is not forecast, 21.9): 0.2363 (RELAY 0.8 -> 1, ESCAPE 0.6 -> 0, B-SPLIT 0.75 -> 1, IPSI 0.8 -> 1, A-SPLIT 0.7 -> 0, NO-FEEDBACK 0.85 -> 0, NO-AB 0.75 -> 1, GF-IPSI 0.85 -> 1, A1 0.6 -> 0, ZHOU 0.45 -> 1, SUPPORTED 0.37 -> 0)
+REPORTED:
+  the left side, its JO cells onto its own side's (JO-A 18, JO-B 59, the relay 13, the GF 1): JO-B onto the relay 1307 (22.153 a cell), JO-A 18 (1.000); JO-A onto the GF 2 (0.111), JO-B 666 (11.288); RELAY's rule would hold, ESCAPE's would miss, B-SPLIT's would hold (reported)
+  the right side, its JO cells onto its own side's (JO-A 32, JO-B 29, the relay 11, the GF 1): JO-B onto the relay 133 (4.586 a cell), JO-A 0 (0.000); JO-A onto the GF 1 (0.031), JO-B 29 (1.000); RELAY's rule would hold, ESCAPE's would miss, B-SPLIT's would hold (reported)
+  Kim's form, the input shares: JO-B's share of the song relay's JO-A + JO-B input 98.8% (Kim 99.5%); JO-A's share of the GF's 0.4% (Kim 73.3%)
+  the cells that make each connection: JO-A onto the relay 9 of 50 (Kim 2 of 45), JO-B onto the relay 62 of 88 (Kim 21 of 45), JO-A onto the GF 2 of 50 (Kim 14), JO-B onto the GF 24 of 88 (Kim 24)
+  the song relay by type (cells, sides; JO-A and JO-B synapses onto it): CB1078 8 (L 4, R 4): JO-A 1, JO-B 178; CB1542 2 (L 1, R 1): JO-A 0, JO-B 214; SAD051_a 7 (L 4, R 3): JO-A 16, JO-B 479; SAD051_b 7 (L 4, R 3): JO-A 1, JO-B 569
+  the song relay by cell (JO-B onto each; Kim 140, 119, 107, 84, 137 onto his five): 11275 (L) 53, 11285 (R) 0, 12329 (R) 14, 12496 (R) 4, 13619 (L) 45, 16231 (L) 61, 375384 (L) 0, 512615 (R) 1, 12150 (R) 29, 12530 (L) 185, 10795 (L) 113, 11451 (R) 5, 12040 (R) 13, 12066 (L) 116, 12077 (R) 22, 13546 (L) 104, 522302 (L) 106, 10153 (L) 185, 10784 (R) 14, 11301 (R) 18, 12246 (R) 13, 12820 (L) 129, 13522 (L) 188, 516334 (L) 22
+  the other JO subgroups (21 types, 534 cells) onto the song relay 1301 and the GF 11; by type, where any: JO-CA1 (10) 30 and 10, JO-CA2 (9) 16 and 1, JO-CL (19) 208 and 0, JO-CM (30) 108 and 0, JO-DA (5) 68 and 0, JO-ED1 (18) 12 and 0, JO-ED2_a (38) 27 and 0, JO-ED2_b (21) 23 and 0, JO-ED2_c (14) 2 and 0, JO-EV1 (50) 75 and 0, JO-EV2 (36) 1 and 0, JO-EV3 (45) 45 and 0, JO-EV6 (21) 218 and 0, JO-FV (70) 5 and 0, JO-mz (11) 351 and 0, JO-unclear (102) 112 and 0
+  onto DNa02 (2 cells): JO-A 0, JO-B 0, the other JO 0, the song relay 0, the GF 0, AMMC-A1 0, vPN1 0, pC1 64
+  the predicted transmitters (the release's consensus, cells by transmitter): JO-A: acetylcholine 26, none 18, unclear 6; JO-B: acetylcholine 75, unclear 7, none 6; the other JO: acetylcholine 500, none 34; pC1_10a: acetylcholine 2; pC1_10b: acetylcholine 4; pC1_10c: acetylcholine 4; pC1_10d: acetylcholine 3; pC1_11a: acetylcholine 2; pC1_11b: acetylcholine 2; pC1_12a: acetylcholine 2; pC1_12b: acetylcholine 4; pC1_13a: acetylcholine 2; pC1_13b: acetylcholine 4; pC1_13c: acetylcholine 2; pC1_14a: acetylcholine 6; pC1_14b: acetylcholine 2; pC1_15a: acetylcholine 2; pC1_15b: acetylcholine 2; pC1_15c: acetylcholine 3; pC1_16a: acetylcholine 5; pC1_16b: acetylcholine 8; pC1_17a: acetylcholine 3; pC1_17b: acetylcholine 5; pC1_18a: acetylcholine 2; pC1_18b: acetylcholine 4; pC1_19: acetylcholine 7; pC1_1a: acetylcholine 7; pC1_1b: acetylcholine 2; pC1_2a: acetylcholine 4; pC1_2a/2b: acetylcholine 1; pC1_2b: acetylcholine 2; pC1_2c: acetylcholine 2; pC1_3a: acetylcholine 2; pC1_3b: acetylcholine 2; pC1_3c: acetylcholine 4; pC1_4a: acetylcholine 6; pC1_4b: acetylcholine 2; pC1_5a: acetylcholine 2; pC1_5b: acetylcholine 4; pC1_6a: acetylcholine 6; pC1_6b: acetylcholine 2; pC1_7a: acetylcholine 4; pC1_7b: acetylcholine 4; pC1_8a: acetylcholine 2; pC1_8b: acetylcholine 2; pC1_8c: acetylcholine 2; pC1_9a: acetylcholine 4; pC1_9b: acetylcholine 2; CB1078: acetylcholine 8; CB1542: acetylcholine 2; SAD051_a: acetylcholine 7; SAD051_b: acetylcholine 7; DNp01: acetylcholine 2; AMMC-A1: acetylcholine 6; AVLP761m: gaba 4; AVLP762m: gaba 5; AVLP763m: gaba 2; DNa02: acetylcholine 2
+  the circuit: 865 neurons, 10483 edges among them, of 25568639 rows read; fetched 2026-12-23T06:06:30.919927+00:00
+```
+
+**The verdict, as 21.9 registered it: NOT SUPPORTED.** FETCH′ held on all fourteen checks. Of the four weighed rows, three held and ESCAPE missed. The numbers are the reader's:
+
+| row | kind | result | the numbers | forecast (21.4) |
+|---|---|---|---|---|
+| RELAY | weighed | HOLDS | per cell, JO-B 16.364 against JO-A 0.360, 45.5 to 1 (Kim 195.7 to 1) | 80% |
+| ESCAPE | weighed | MISSES | per cell, JO-A 0.060 against JO-B 7.898 (Kim 15.333 against 5.578) | 60% |
+| B-SPLIT | weighed | HOLDS | JO-B onto the relay 1440 against onto the GF 695 (Kim 587 against 251) | 75% |
+| IPSI | weighed | HOLDS | from its own side: left 1325 of 1325, right 133 of 133 | 80% |
+| A-SPLIT | predicted | DID NOT COME | JO-A onto the GF 3 against onto the relay 18 (Kim 690 against 3) | 70% |
+| NO-FEEDBACK | predicted | DID NOT COME | the relay and the GF onto JO-A and JO-B: 11 | 85% |
+| NO-AB | predicted | CAME | 0 either way | 75% |
+| GF-IPSI | predicted | CAME | the right GF 30 of 30, the left 668 of 668 | 85% |
+| A1 | predicted | DID NOT COME | JO-A's share of AMMC-A1's JO input: 6 of 52 (11.5%) | 60% |
+| ZHOU | predicted | CAME | the relay onto vPN1 531, vPN1 onto pC1 1494 | 45% |
+| SUPPORTED | verdict | no | ESCAPE missed | 37% |
+
+**The Brier score:** 0.2363 over eleven terms. A forecast of 50% on every row would have scored 0.2500 (computed). This score and 21.8's (0.8464, FETCH's term alone) are separate, and neither replaces the other.
+
+**What it says (inferences, labelled as such):**
+- **The song relay is JO-B's, as in Kim's female.** JO-B gives 98.8% of its JO-A + JO-B input (Kim 99.5%). That input comes from the relay's own side on both sides. The relay reaches vPN1 (531) and vPN1 reaches pC1 (1494), so the aPN1 to vPN1 to pC1 chain is there in synapses in this male.
+- **ESCAPE's miss is a reversal, not a near miss.** The GF's JO-A + JO-B input is JO-B's: 695 of 698, 99.6%. In the female it was mostly JO-A's: 690 of 941 (73.3%). Here JO-A gives the GF 3 synapses, from 2 of its 50 cells; Kim's JO-A gave 690, from 14 cells.
+- **The amendment did not decide the verdict.** ESCAPE counts only JO-A's and JO-B's synapses onto the GF, so it is one of the four rows the 7 cells cannot touch (21.9). With the relay as the 17 labelled cells, ESCAPE would have missed the same, and so would SUPPORTED.
+- **Three readings, which this read cannot tell apart:**
+  1. the male's ear is wired unlike the female's;
+  2. the release's JO-A and JO-B are not Kim's A and B cell for cell (each was typed in its own volume, by its own team);
+  3. JO-A is under-built or under-typed in the release. For this: 18 of the 50 JO-A cells have no predicted transmitter (JO-B 6 of 88, the other JO 34 of 534), and JO-A reaches the relay (18), AMMC-A1 (6) and the GF (3) only weakly.
+- **The left side carries most of everything.** JO-B gives the left relay 1307 against the right's 133, and the left GF 666 against 29. The right GF has 30 synapses from typed JO-A and JO-B in all. 21.1 counted JO-B's cells 59 left and 29 right, but the counts do not explain it alone: per cell, JO-B gives the left relay 22.153 and the right 4.586, the left GF 11.288 and the right 1.000. Probably the ear is typed or proofread differently on the two sides.
+- **B-SPLIT held:** JO-B reaches the relay about twice as strongly as the GF (1440 against 695). But its path onto the GF is not small. For 12b, a song carried by JO-B would reach the escape neuron too, as the wiring stands.
+- **The relay takes almost as much from the other JO subgroups** (1301; JO-mz 351, JO-EV6 218, JO-CL 208) as from JO-B. 21.3 did not weigh it, and Kim's Table 9 counts only A and B.
+
+**NOT CHECKED (21.11):**
+- which of the three readings is right. It would take JO-A's own outputs (the circuit holds only 21.2's cells), or Kim's zones in this male;
+- where JO-A's synapses go, if not to the GF, the relay or AMMC-A1;
+- whether the significant-only table drops JO-A's weak synapses onto the GF (Kim counted each synapse);
+- the 17 labelled relay cells against the 7 (21.9): the circuit carries no synonyms;
+- the other JO subgroups' input to the relay: reported, not weighed;
+- vPN1's predicted transmitter. The release predicts GABA for all 11 cells, and what that means for the chain is not asked here;
+- electrical synapses, and what the ear hears (21.6).
+
+## 22. STAGE 12b REGISTRATION: the song in the day, through the ear's circuit (2026-12-23, written after 12a's read and before any stage-12b code exists; no model has been run on the ear's circuit; Keith: "Register stage 12b")
+
+**Stage 12b is defined here, and this reading is mine.** As with stages 7 to 12a, Keith can redirect it.
+
+**Where things stand.**
+- 12a's circuit (21.11) has two findings for the day:
+  - the song relay is JO-B's, as in Kim's female;
+  - the left Giant Fiber's ear input is JO-B's too: 666 synapses from the left JO-B cells, against 29 onto the right GF from the right's.
+- So a song carried by JO-B reaches the escape neuron as well as the relay. 21 asked that 12b weigh this before the passer sings.
+- The chase act's passer makes no sound, and the day's fly has no ears.
+
+**The question.** The passer sings during the chase, and the day's fly hears it through the male CNS's ear circuit, run spike by spike:
+- does the song reach the song relay?
+- does it leave the escape neuron silent?
+- does the page play it and give node's spikes, in real time?
+
+**The circuit's rule** is Shiu et al. 2024's whole-brain leaky integrate-and-fire model: one weight a synapse, signed by the source's transmitter. Its port is `brain/lifShiuWgsl.mjs`. The ear's own circuit is 12a's file, `vendor/male-cns/ear-circuit.json`.
+
+**Changed from 21's plan, and why.**
+- **21 gave 12b turning toward the singer** (Batchelor and Wilson 2019). 12a's circuit cannot do it.
+  - Nothing of the ear reaches DNa02, the chase's steering neuron: JO, the relay, the GF, AMMC-A1 and vPN1 give it 0 synapses (21.11).
+  - Only pC1 reaches it, with 64. pC1 gets the relay's song only through vPN1, which the release predicts is GABA.
+  - Steering toward the singer needs the wedge's wiring, where the two ears meet. That needs its own fetch. It is left to a later stage, **12c**, registered after this one's read. Here a predicted row (DNA02-QUIET) asks only that the song move DNa02 not at all.
+- **The ear's Giant Fiber is recorded and drawn, and it moves nothing.**
+  - The day's takeoff stays the threat act's: Zhao et al.'s Giant Fiber, on the eye's counts.
+  - The ear's circuit has its own two DNp01s. Wiring them into the takeoff is decided after this read: 12b asks first whether they would fire. Stage 7 did the same before stage 10 used its call.
+
+**Next, by Keith's request:** "then check where JO-A's synapses go". That is section 23, registered after this one. 12b's rows do not depend on it. 12b takes the release's labels as they stand: the song drives the cells the release calls JO-A and JO-B.
+
+### 22.1 What was read, computed or seen before this registration (said first)
+
+- **12a's read (21.11):** all its numbers. 12b uses these:
+  - **onto the left GF:** JO-B 666 and JO-A 2, from the left's 59 JO-B and 18 JO-A cells. **Onto the right GF:** JO-B 29 and JO-A 1, from the right's 29 and 32.
+  - **onto the relay:** left JO-B 1307 and JO-A 18, onto the 13 left cells; right JO-B 133 and JO-A 0, onto the 11 right cells.
+  - **the most any one relay cell gets from JO-B:** 188 (cell 13522), then 185 (12530 and 10153). On the right the most is 29.
+  - AMMC-A1 gets 52 from JO-A and JO-B, 46 of them from JO-B, over its 6 cells.
+  - the relay gives vPN1 531, and vPN1 gives pC1 1494. Every vPN1 cell (11) is predicted GABA. Onto DNa02: pC1 64, and nothing from the ear's other cells.
+  - the transmitters: every cell in the circuit is predicted acetylcholine, but vPN1 (GABA) and the JO cells with none (58) or unclear (13).
+- **Code read, none run:**
+  - `brain/lifShiuWgsl.mjs`'s header, its constants (`LIF_PARAMS`: dt 0.1 ms, v_0 and v_rst −52 mV, v_th −45 mV, t_mbr 20 ms, tau 5 ms, t_rfc 2.2 ms, t_dly 1.8 ms, w_syn 0.275 mV, f_poi 250) and its function names. Also `brain/lifShiuPort.mjs`, which defaults to flysim's refractory rule;
+  - `brain/flyEmdLplc2Gf.mjs`'s Giant Fiber (`gfInput`, `lifRun`), `brain/flyChain.mjs`'s `readNAct`;
+  - `brain/flyDayChase.mjs`'s exports and `brain/flyDayWhole.mjs`'s chase lines. Each day's chase is life `DAY_CHASE.lives[k]`, fly:medial at 3 ticks, and its trace keeps every tick's bearing e and both flies' positions.
+  - `tools/ship/takeLifScale.mjs` drives its neurons at 150 Hz.
+- **One estimate, by code, before this registration.** It is a mean-field estimate, not a run: no network, no spikes, no 12b code, no life.
+  - It used Shiu's constants, with every presynaptic JO-B cell firing at 150 Hz × s under each pip's envelope (22.2's song), and asked for the peak of v − v_0 over a period.
+
+| target, and its synapses from JO-B | peak at s = 1 | s at which the peak reaches 7 mV (v_th − v_0) |
+|---|---|---|
+| the left GF, 666 | 24.84 mV | 0.282: 1.36 cm away, straight ahead (by 22.2's law) |
+| the right GF, 29 | 1.08 mV | never |
+| a relay cell with 188 | 7.01 mV | 0.998: 0.89 cm away, straight ahead |
+| a relay cell with 129, 104 or 53 | 4.81, 3.88, 1.98 mV | never |
+| AMMC-A1, all 46 as if onto one cell | 1.72 mV | never |
+
+  - **So, by this estimate, the left GF is the ear's most excitable cell.** At full drive it is about 3.5 times over the bar, and the best-fed relay cell just reaches it. The estimate leaves out the spikes' scatter, which can carry a cell over the bar on some pips.
+  - The forecasts in 22.4 rest on it.
+- **The chase's distances, on its try-out lives** (a scratch script, `flyDayChase.runChase` on `DAY_CHASE.tryout`, fly:medial at 3 ticks; no ear, no circuit, no registered life):
+  - of the 16,000 ticks, 68.2% have the passer within 0.5 cm, 78.9% within 1 cm and 84.6% within 1.36 cm. It is in the front half on 98.3%;
+  - each life's median distance ran from 0.309 to 1.763 cm (median 0.313), and its least from 0.295 to 0.672 cm;
+  - every life had the passer within 1.36 cm and 45° of straight ahead by tick 42 to 505.
+  - So for most of a chase the song is at full drive: s₀ G is 23.7 at 0.31 cm straight ahead, against the saturation at 1.
+- **Not read:** any paper beyond 21.1's; any recording of the Giant Fiber's response to sound. Nothing of the circuit beyond 21.11's output.
+- **No stage-12b code exists**, and no model has been run on the ear's circuit.
+
+### 22.2 Fixed choices
+
+**The song** (the passer's):
+- **pips at 225 Hz, one every 34 ms:** Batchelor and Wilson's stimulus (21.1: "10 pips at 225 Hz, with an inter-pip interval of 34 ms"), sung all through the chase. The first pip starts at the chase's tick 0, and the interval runs from one pip's start to the next.
+- **a pip:** two cycles of a 225 Hz sine (8.89 ms) under a Hann window. **Chosen:** neither the paper's pip shape nor its length was read.
+- **its loudness at the chaser:** the near field of a dipole, falling as the cube of the distance r. Its scale is s₀(r) = (1 cm / r)³, with s₀ = 1 at 1 cm. **Chosen:** the song is as loud at 1 cm as the level at which the ear saturates (below).
+
+**The ear** (two antennae, a stand-in):
+- **each antenna moves with the component of the air's motion along its own axis:** a figure of eight. The left antenna's axis points 45° to the right of straight ahead, and the right's 45° to the left.
+  - With the bearing e positive to the left: G_L(e) = |cos(e + 45°)| and G_R(e) = |cos(e − 45°)|.
+  - **Why 45°:** the figure of eight gives Batchelor and Wilson's three quoted facts with any axis between 0° and 90°:
+    - in the front half, the far antenna moves more;
+    - in the back half, the near one does;
+    - the two are equal at 0°, 90° and 180°.
+  - 45° is the choice that makes the front and back halves mirror each other. The real axis is not known here.
+- **each side's drive:** s_side = min(1, s₀(r_t) G_side(e_t)), from the chase's tick: its distance r_t and its true bearing e_t. Saturating at 1 is chosen.
+
+**The ear's cells** (the release's labels, by rootSide, as in 21):
+- every JO-A and JO-B cell on a side fires as a Poisson process at 150 Hz × s_side × the pip's envelope at that step (0 to 1). That is 18 JO-A and 59 JO-B cells on the left, and 32 and 29 on the right.
+  - **150 Hz:** the rate at which this repo's LIF rounds drive a neuron (`tools/ship/takeLifScale.mjs`). I recall it as Shiu et al.'s default, but have not checked.
+  - **Chosen:** JO-A and JO-B are driven alike. Neither's tuning at 225 Hz is read here.
+- every other JO cell (534) is silent but for what the circuit gives it. **Chosen:** subgroups C to F, mz and unclear are not driven by the song.
+- every other cell is driven only by the circuit.
+
+**The circuit and its rule:**
+- **the network:** `vendor/male-cns/ear-circuit.json` (sha256 ef3fe637…), every cell (865) and every edge (10483), with its synapse count.
+- **the sign:** an edge is negative when its source is predicted GABA or glutamate, and positive otherwise (acetylcholine, none, unclear or any other). In this circuit only vPN1's 11 cells inhibit.
+  - This is `brain/flySteering.mjs`'s rule, but there every cell that is not acetylcholine is negative. Here, JO cells with no prediction excite: they are sensory neurons, and 601 of the 672 JO cells are predicted acetylcholine.
+- **the model:** `brain/lifShiuWgsl.mjs`'s CPU reference, `stepCpu`, with its constants and its default rule (Brian2's, as in Shiu et al.'s code). A JO cell's Poisson events are its "activation" (68.75 mV each). The state starts at rest at the chase's tick 0.
+- **the steps:** each tick of the chase is 100 steps of 0.1 ms. A tick's s_side holds over its 100 steps. The pip's envelope is taken at each step's start.
+- **the draws:** the model's counter hash, seed 1200000001 + 7919 k for day k.
+
+**What the song moves:** nothing.
+- The chase's turns and walk are the chase's own (11.2).
+- The ear's GF spikes are recorded and drawn, and no takeoff follows.
+- The day's other acts do not hear it.
+
+**The chases:** days 0 to 99, each day's own chase (`DAY_CHASE.lives[k]`, fly:medial at 3 ticks, 800 ticks).
+
+**The grid** (reported, but GF-FIRST reads it):
+- the singer held still for 1 s (100 ticks), from a fresh state at rest;
+- at the distances 0.3, 0.5, 0.75, 1, 1.25, 1.5, 2 and 3 cm, and the bearings 0°, ±45°, ±90°, ±135° and 180°: 64 cases, the distances outer;
+- seed 1400000001 + 7919 j for case j.
+
+**The try-outs:**
+- the chase's try-out lives (640000001 + 7919 k, k 0 to 19), with LIF seeds 1300000001 + 7919 k;
+- a grid with seeds 1500000001 + 7919 j.
+- No registered chase, day or grid case is run before the registered runs.
+
+**The record**, for each chase:
+- every tick's s_L and s_R;
+- the JO-A and JO-B spike counts on each side;
+- every spike of the relay (24), the GF (2), AMMC-A1 (6), vPN1 (11), pC1 (148) and DNa02 (2), as (cell, step);
+- each group's first spike on each side, with the tick's distance and bearing;
+- and, for the page, the sha256 of the song's samples (below).
+
+**The page** (fly-day.html):
+- **the chase, in the chase act and in the day act,** gets a song switch, on by default. The ear's panel draws:
+  - the two antennae's drives;
+  - the JO cells' firing by side;
+  - a raster of the relay, the GF, AMMC-A1, vPN1, pC1 and DNa02. A GF spike is marked "the ear's Giant Fiber: no takeoff (12b)".
+- **the sound:** the antennae's motion, as the fly would hear it. Left is s_L and right is s_R, times the pip's waveform, times 0.5, at 44.1 kHz.
+  - A Listen button plays it with WebAudio (a browser needs a click to start sound).
+  - The samples are computed whether or not they play, and their sha256 is kept.
+- **the honesty strip** gets a hearing line:
+  - the song is Batchelor and Wilson's synthetic pips;
+  - the ear is a stand-in (two figure-of-eight antennae, a near-field law, Poisson rates);
+  - the ear's circuit is the male CNS's (12a), run by Shiu et al.'s rule;
+  - its Giant Fiber is drawn and not wired to the takeoff.
+
+**The runs:**
+- **node:** `tools/flyDaySongRun.mjs --registered`: the 100 chases and the grid, written to `brain/flyDay-stage12b.node.json`.
+- **the page:** `tools/ship/flyDay.mjs --stage 12b`, in headless Chromium on this container:
+  - days 0 to 19, the BOTH day on the CPU eye (stage 10's page days), with the song, not paced;
+  - written to `brain/flyDay-stage12b-page.json`. The page runs after node's run, with the machine to itself.
+
+### 22.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **NET** (integrity) | The model's network against `ear-circuit.json`, counted again by the reader: the file's sha256 (21's), 865 cells and 10483 edges, and every edge's signed count by 22.2's rule | All hold, or nothing is weighed |
+| **CHASE-SAME** (integrity) | The 100 chases with the song against `brain/flyDay-stage10.node.json`: every chase's scores, and every tick of days 0 to 9's traces | Equal on all, or nothing is weighed |
+| **HEARS** | Days with at least one spike of the song relay (either side) during the chase | At least 95 of the 100 |
+| **SAFE** | Days with no spike of either GF during the chase | At least 95 of the 100 |
+| **PAGE** | The page's days 0 to 19 against node's same days: every tick's s_L and s_R, every recorded spike, the JO counts, and the song's sha256; and the chase's every tick, by 11.7's C1′ | Equal on 20 of 20 |
+| **D3-SONG** | The page's chase ticks with the song: the chase's step, the ear, the model's 100 steps, the samples and the drawing, over the 20 days | Median ≤ 10 ms and p95 ≤ 20 ms (16.3's tick bounds) |
+| GF-LEFT | The days on which a GF spikes | Predicted: on every one, the left GF spikes first, or alone |
+| GF-FIRST | The grid at 0° | Predicted: the left GF spikes at some distance, and no left relay cell spikes at a distance beyond the farthest at which the left GF does |
+| RIGHT-QUIET | The right relay (11 cells) | Predicted: no spike on any of the 100 days |
+| VPN1 | Days with a vPN1 spike | Predicted: at least 50 of the 100 |
+| PC1-QUIET | Days with no pC1 spike | Predicted: at least 95 |
+| DNA02-QUIET | Days with no DNa02 spike | Predicted: at least 95 |
+| A1-QUIET | Days with no AMMC-A1 spike | Predicted: at least 95 |
+| reported | see below | - |
+
+**Reported, not rows:**
+- for each day: each group's spikes by side, its first spike's tick, and that tick's distance and bearing; the JO cells' mean rates; the chase's least distance;
+- the grid: each group's spikes by side, in every case;
+- the page's tick times, with the song's share, beside stage 10's;
+- the song's loudness over the chase: the ticks with s_L or s_R at 1, and the median s.
+
+**Two claims, weighed apart** (as section 8 did):
+- **HEARD** ("the day's fly hears the song through its ear's circuit, in node and on the page, in real time"): **SUPPORTED** if HEARS, PAGE and D3-SONG hold.
+- **SAFE** ("a singing passer leaves the escape neuron silent"): **SUPPORTED** if SAFE holds.
+- **NOT SUPPORTED**, for each claim: the integrity rows hold and one of its rows misses.
+- If NET or CHASE-SAME misses, nothing is weighed.
+- The predicted rows are scored, and neither claim uses them.
+
+**What each miss would say:**
+- **HEARS:** by Shiu's rule, the relay's JO-B synapses are spread too thinly over its cells (at most 188 a cell) to fire any of them at the chase's loudness. The relay that 12a found to be JO-B's would not hear the song in this model.
+- **SAFE:** by Shiu's rule, the male's 666 JO-B synapses onto the left GF make a singer within about 1.4 cm, straight ahead, an escape trigger (22.1's estimate).
+  - Whether a real fly's Giant Fiber fires to a song is not checked here.
+  - It would say that the rule, the circuit, or the ear's stand-in lacks something the fly has. Candidates:
+    - inhibition from cells outside 12a's circuit;
+    - JO-A's electrical synapses, which Kim et al. cite (21.6), against the chemical count used here;
+    - what the release's labels mean (section 23).
+  - Wiring the ear's GF into the takeoff would then make the day's fly jump away from a singer. That would be decided after the read.
+- **PAGE:** the page's song act is not node's. That is a slip in this build.
+- **D3-SONG:** the song is exact but too slow on this machine.
+
+### 22.4 Forecasts (written now, before any stage-12b code)
+
+| row | forecast | why |
+|---|---|---|
+| NET | 97% | The network is built from the file the reader counts again. The risk is the sign rule's "none" and "unclear" |
+| CHASE-SAME | 97% | The song writes nothing the chase reads. The risk is a slip in the day's new record |
+| HEARS | 80% | By 22.1's estimate, only the best-fed relay cells reach the bar, and only at full drive: 7.01 mV against 7. But on the try-out lives the passer is within 1 cm on 79% of the ticks, about 180 pips a chase, so the spikes' scatter should fire them on nearly every day |
+| SAFE | 3% | By 22.1's estimate, the left GF crosses the bar at s = 0.28, 1.36 cm away straight ahead. On every try-out life the passer came that near, in front |
+| PAGE | 93% | The page runs node's code. New here: the model on the page, and the samples |
+| D3-SONG | 85% | A tick's 100 steps of 865 cells should take well under 2 ms. The drawing grows |
+| GF-LEFT | 95% | The right GF's 29 synapses never reach the bar by the estimate |
+| GF-FIRST | 90% | 666 against at most 188 |
+| RIGHT-QUIET | 85% | The right relay's best-fed cell gets 29 synapses from JO-B |
+| VPN1 | 15% | vPN1 has only the relay to drive it, and the relay should fire sparsely |
+| PC1-QUIET | 90% | pC1 gets vPN1's inhibition. Any excitation from the relay is not known here, and the relay is sparse |
+| DNA02-QUIET | 95% | DNa02's only input in the circuit is pC1's 64 |
+| A1-QUIET | 80% | AMMC-A1's whole JO input, put onto one cell, stays under the bar by the estimate |
+| HEARD (claim) | 65% | HEARS × PAGE × D3-SONG, about 0.80 × 0.93 × 0.88 (D3-SONG given the rest) |
+| SAFE (claim) | 3% | SAFE: the claim is the row |
+
+**The Brier score:** over the thirteen rows and HEARD (14 terms). The SAFE claim is its row, so it is counted once. If an integrity row misses, the score is over NET and CHASE-SAME alone.
+
+### 22.5 The build (after this commit), the runs, the cost
+
+- **New:**
+  - `brain/flyDaySong.mjs` (pure, no node import). It holds:
+    - `SONG`: 22's choices, the registration and the forecasts;
+    - the pips and their samples, the loudness, the antennae and the JO rates;
+    - the network from the circuit, by 22.2's sign rule;
+    - the chase's ear and model, tick by tick;
+    - the grid, the record, the rows, the claims and the Brier score.
+  - `tools/flyDaySongRun.mjs`: node's run (`--registered` or `--tryout`). It writes raw JSON and prints no row.
+  - `tools/flyDayStage12bAgg.mjs <node record> <page record>`: the one reader. It counts NET again from the circuit file.
+  - `brain/flyDaySongShow.mjs`: the ear's panel and the sound. The chase act and the day act of fly-day.html get the switch and the panel, and `tools/ship/flyDay.mjs --stage 12b` runs the page.
+  - `tools/ship/flyDaySong-selfcheck.mjs`: the pure gate, on made-up circuits and lives, never the registered ones. It checks:
+    - the antennae against Batchelor and Wilson's three facts;
+    - the model's steps against `lifShiuWgsl.stepCpu` called directly;
+    - the reader on made-up records;
+    - section 22's words in this note.
+  - `tools/flyDaySongSweep.mjs`: its mutation sweep. The page gate gets the song's checks.
+- **Then:** node's run, committed unread. Then the page's run, committed unread. Then the read, once, as 22.8.
+- **Cost:**
+  - node: 100 chases of 80,000 steps of 865 cells, about 7 billion cell steps. With the grid, a minute or two in forked workers;
+  - the page: stage 10's 20 days, with about a millisecond more a chase tick.
+- **The note's gates** gain this stage's.
+
+### 22.6 NOT CHECKED (planned)
+
+- **The song:**
+  - its real level and how it falls with distance;
+  - the pip's shape;
+  - sine song;
+  - a passer that sings all the time, whatever it does.
+- **The ear:**
+  - the antennae's real axes, and their pattern beyond the three facts;
+  - JO-A's and JO-B's real rates and tuning at 225 Hz;
+  - the antennae's own active amplification;
+  - the other JO subgroups' response to sound.
+- **The rule:**
+  - one weight per synapse, from a model of a female's brain, on a male's circuit;
+  - electrical synapses;
+  - the significant-only table's dropped weak synapses.
+- **What the circuit leaves out:**
+  - the GF's other inputs during the chase (the passer's image on the eye);
+  - the inhibition from cells outside 12a's circuit.
+- **Whether a real fly's Giant Fiber fires to a song,** or a fly jumps at one.
+- **The release's labels:** whether the cells it calls JO-B are the ones a song drives (section 23 asks where JO-A's synapses go).
+- **Turning toward the singer, and the wedge:** 12c.
+- **The ear's GF wired into the takeoff:** decided after this read.
+
+### 22.7 Stage 12b built (2026-12-23): what exists, and what I saw before the registered runs (said first)
+
+**What I saw before the registered runs.** All of it is on try-outs, and no registered day's song has been computed:
+- **node's try-out:** the chase's 20 try-out lives (`DAY_CHASE.tryout[k]`, LIF seeds 1300000001 + 7919 k; lives 0 and 1 in full) and the try-out grid (seeds 1500000001 + 7919 j);
+- **the page's try-out:** stage 10's try-out days 100 and 101, whose chases are the chase's try-out lives 0 and 1;
+- **the chase act's lives 150 and 151,** in the page gate's 2l (151 stopped early, point 7), and life 150 in two pictures of the ear's panel. The days' chases are lives 0 to 99, so no row reads either. 2l compares life 150's song's words with node's without printing them;
+- **one registered day, day 12,** played on the page with both eyes and the song and stopped in its morning, before its chase (2l, as 2k does).
+
+1. **Node's try-out** (`tools/flyDaySongRun.mjs --tryout`: 20 chases and 64 grid cases in 8.6 s on 4 workers; the numbers below by code from its file):
+   - **The model is 22.2's:**
+     - driven: left JO-A 18 and JO-B 59, right 32 and 29;
+     - the recorded groups by side (left / right): relay 13 / 11, GF 1 / 1, AMMC-A1 3 / 3, vPN1 6 / 5, pC1 74 / 74, DNa02 1 / 1, and none without a side;
+     - 337 edges are negative.
+   - **The left relay and the left GF spiked in all 20 chases:** the relay 45 to 259 spikes a chase, the GF 70 to 221.
+     - The GF's first spike came at ticks 28 to 375, at 0.99 to 2.82 cm and bearings −4.2° to 77.9°.
+     - The relay's first came at ticks 55 to 677, at 0.74 to 1.06 cm and −6.8° to 7.1°.
+     - On all 20, the GF's first spike came before the relay's.
+   - **No other recorded group spiked on any chase:** not the right relay, the right GF, AMMC-A1, vPN1, pC1 or DNa02.
+   - **The JO cells:** 791 to 2,752 spikes a chase for the left JO-A, 2,672 to 8,720 for the left JO-B, 1,464 to 4,759 and 1,300 to 4,377 on the right. The other JO cells, and the JO-A and JO-B cells with no side, never spiked.
+   - **The passer comes close:** its least distance was 0.29 to 0.67 cm. On 12,372 of the 16,000 ticks, s_L or s_R was at 1 (saturated), and both drives' lower medians were 1.
+2. **The try-out grid** (the singer held still for 1 s at each of the 64 places):
+   - **At 0°:**
+     - The left GF spiked at every distance out to 2 cm (30, 29, 30, 27, 13, 8 and 2 spikes from 0.3 to 2 cm), and not at 3 cm.
+     - The left relay spiked out to 1 cm (36, 30, 41 and 6), and not from 1.25 cm.
+     - So GF-FIRST's rule held on it (flyDaySong.gfFirstOf).
+   - **By the left drive** (by code):
+     - The left GF spiked in every case with s_L at 0.125 or more, in 2 of the 4 at 0.088 (2 cm at 0°, ±90° and 180°), and in none at 0.037 or less.
+     - The left relay spiked in all 24 cases with s_L at 0.707 or 1, in 1 of the 2 at 0.512 (1.25 cm at −45°), and in no other.
+   - **s_L is not 0 at +45° and −135°, nor s_R at −45° and 135°.** cos 90° in doubles is 6.1e-17, so those drives are 2.3e-18 to 2.3e-15.
+     - In those 32 cases, that side's JO cells never spiked.
+     - A chase's bearing is never exactly on those lines, so only the grid meets this (an inference).
+   - **Where s_L was near 0 and s_R up to 1** (+45° and −135°), no recorded cell spiked at any distance. The right JO cells did spike there, 1,204 times at 0.3 cm and +45°.
+     - So, by these 16 cases, the right side's JO input brings none of the recorded groups to a spike (an inference).
+3. **What these say of the forecasts.** By flyDaySong's dayFactsOf over the 20 try-out chases, and gfFirstOf over the try-out grid:
+
+| fact | try-out count |
+|---|---|
+| heard (a relay spike) | 20 of 20 |
+| safe (no GF spike) | 0 of 20 |
+| the left GF first | 20 of 20 |
+| the right relay spiked | 0 of 20 |
+| vPN1 spiked | 0 of 20 |
+| pC1 quiet | 20 of 20 |
+| DNa02 quiet | 20 of 20 |
+| AMMC-A1 quiet | 20 of 20 |
+| GF-FIRST's rule (the grid) | held |
+
+   - So on the try-out, SAFE and VPN1 would miss, and the other node rows would hold. This is an inference: the rows count 100 other chases. 22.4 forecast SAFE at 3% and VPN1 at 15%.
+   - **Two of 22.1's estimates, which 22.4's reasons use, set the bar too high:**
+     - The left GF: 22.1 put its crossing at s = 0.28 (1.36 cm straight ahead). On the grid it spiked at s_L 0.088 (2 cm) in 2 of 4 cases.
+     - The relay: 22.1 said its best-fed cells reach the bar only at full drive. On the grid it spiked at s_L 0.707 in 4 of 4 cases, and at 0.512 in 1 of 2.
+     - Both estimates left out the spikes' scatter, as 22.1 said.
+   - **None of this was known when 22.4 was written.** The forecasts stay as written, and will be scored as written.
+4. **The page's try-out** (`tools/ship/flyDay.mjs --stage 12b --tryout`: 19 s alone, and again in each run of the page gate's 1m):
+   - **The circuit:** the page hashed the ear's circuit as 12a's (sha256 ef3fe637...; 865 cells, 10,483 edges). There was no page error.
+   - **The reader's page checks:** 1m checks that they accept the file relabelled as a registered one, and refuse it as a try-out.
+   - **PAGE's rule held on both days.** Every tick's s_L and s_R, every spike, the JO counts and the samples' sha256 were node's, and the chase was node's by C1′. C1′'s largest difference was 4.97e-14 on day 100 and 1.37e-14 on day 101.
+   - **The page's whole chase ticks with the song** (said, not graded: D3-SONG is the registered run's). Median / p95 / max over the 1,600 ticks:
+
+| run | the whole tick | the song's share (median / p95) |
+|---|---|---|
+| the command alone | 1.00 / 1.50 / 9.00 ms | 1.00 / 1.30 ms |
+| 1m, before the sweeps | 1.00 / 1.30 / 6.30 ms | 1.00 / 1.10 ms |
+| 1m, twice beside two sweep copies | 1.60 / 2.50 / 16.40 and 1.50 / 2.40 / 10.60 ms | 1.60 / 2.10 and 1.50 / 2.10 ms |
+| the whole gate's first run, beside the sweep | 1.70 / 2.50 / 21.80 ms | 1.70 / 2.10 ms |
+| 1m with point 7's check, beside the sweep | 1.60 / 2.40 / 10.10 ms | 1.50 / 2.10 ms |
+| the whole gate's second run | 1.10 / 2.30 / 6.70 ms | 1.10 / 2.10 ms |
+
+     - The song's share is most of each tick. Its median is the whole tick's in six of the seven runs, and 0.10 ms less in the other (computed).
+     - The chase act's own line times the chase's step alone. For life 150 it said median 0.000 ms and p95 0.100 ms.
+   - **The chase act's life 150** (2l): 800 ticks with the song, as fast as it runs, the chase and the panel drawn every 10th tick.
+     - It took 1,168, 1,673, 1,684, 1,415, 1,932 and 1,543 ms in the six runs of the gate, in the table's order.
+     - Its song's words were node's.
+5. **WebAudio:** a probe in this container's headless Chromium. A button's click created an AudioContext at 44.1 kHz, its state "running", and a buffer started from it ran to its end (its onended fired).
+   - In 2l, pressing Listen turned its button to "Stop the sound" with no sound error, and pressing it again turned it back to "Listen".
+   - Nothing was heard: this container has no speaker.
+6. **Two faults in the page, found and fixed before the sweep:**
+   - **The song's words had the antennae's axes on the wrong side.** They said each antenna was "strongest 45 degrees to its own side".
+     - 22.2 says the left antenna's axis points 45° to the right of straight ahead, and the right's 45° to the left. The module computes that, and the try-out grid shows it: the left drive is near 0 at +45°.
+     - The words now give 22.2's axes. A check in each gate reads them, and a mutant that puts the old words back turns each gate red.
+   - **The ear's panel was hard to read at 480 × 200.** The JO cells' heading crossed the drives' curves, and the twelve lanes were 8 pixels high for 10-pixel labels.
+     - The panel is now 480 × 280. The heading has its own row, each lane is 13 pixels high, and the GF mark sits between the JO bars and the lanes.
+     - A layout check in the pure gate reads this, and three mutants undo it.
+     - I looked at life 150's panel, as a picture, before and after the fix. The pictures are not committed.
+7. **A fault in an older section of the page gate, found by its first full run** (beside the sweep: 141 of 142 checks in 1,022 s):
+   - Section 2d plays stage 4a's chase act and stops it early. Its check wanted the page's text to be "stopped after N ticks" and nothing more.
+   - With the song on by default, the song's words now follow that line, as choice 12 says they should. So the check failed, and the page was right.
+   - 2e, 2i and 2k passed with the song on: their days are stopped in the morning, before the chase is heard.
+   - The four older sections that play an act (2d, 2e, 2i and 2k) now turn the song off first, and play as they did before stage 12b (choice 16).
+   - 2l gained a check for the case 2d had hit: life 151 on the chase act, with the song, stopped 1.5 s after its Stop button was enabled.
+     - The page said "stopped after 122 ticks", then the song's words, with their own samples' hash, not life 150's.
+     - A page mutant that leaves the words out when a chase is stopped early is P22, in the sweep's rerun below.
+
+**What exists.**
+- `brain/flyDaySong.mjs` (pure): 22.2's choices; the timing and the tables; the near field and the two antennae; the cells, groups, sides and signs; the model; the ear; node's loops; and the rows, the claims and the Brier score.
+- `brain/flyDaySongShow.mjs` (the page's): the circuit fetched and hashed; the ear's panel; the song for the chase act (one hook per chase life); its words; the sound.
+- The song in `brain/flyDayChasePage.mjs` (an option, `song`; without it the chase record is stage 4a's), `brain/flyDayCpuDay.mjs` and `brain/flyDayWholePage.mjs` (which hand it to the chase act).
+- `tools/flyDaySongRun.mjs` (node's run: `--registered` or `--tryout`, in workers) and `tools/flyDayStage12bAgg.mjs` (the reader).
+- `tools/ship/flyDay.mjs --stage 12b` (the page run) and `fly-day.html`:
+  - the song's two switches, on by default: the chase act's and the day's;
+  - the ear's panel, 480 × 280, after the left Giant Fiber's;
+  - the song's words, the hearing line and a Listen button.
+- **The gates:**
+  - `tools/ship/flyDaySong-selfcheck.mjs` (pure; 143 checks in about 11 s). Every circuit, spike and record in it is made up; it reads no real circuit and no stage-12b run.
+  - The page gate's sections 1m and 2l (`tools/ship/flyDayRun-selfcheck.mjs --12b-only`; 17 checks, 49 s beside the sweep).
+  - The whole page gate (`tools/ship/flyDayRun-selfcheck.mjs`): its first run, beside the sweep, passed 141 of 142 checks in 1,022 s (point 7). After the fix, its second passed all 143 in 753 s, beside the end of the sweep and its rerun.
+  - The older gates that read the changed modules: flyDayChase (89), flyDayCpuDay (137), flyDayWhole (95) and flyDayEscape (166) all passed. They run again among the note's gates.
+  - No older sweep's mutant changed its count on the changed files (308 checked).
+- **The sweep** (`tools/flyDaySongSweep.mjs`): 268 mutants (247 against the pure gate, and 21 against the page gate's 1m and 2l), each an exact replacement of text.
+  - They ran in two copies of the tree, in 1,882 and 1,844 s, each part after its gates passed unmutated.
+  - 266 turned their gate red. None stalled, and each applied once.
+  - Two did not, both in the reader. They were gaps in the pure gate, not faults in the reader:
+    - M203 drops the reader's check of the cells' order. The gate's one order case swapped two cells' ids, which breaks 3 edges too, so the edge check caught it as well.
+    - M222 prints SAFE's verdict for HEARD. The gate read the claims' line only where both claims are SUPPORTED.
+    - Two checks were added (143): the order alone (two cells swapped, every edge renumbered to match, the one miss naming the order), and the claims' line where HEARD and SAFE differ.
+  - One mutant wrote a file in its copy of the tree: z.json, a stage-12b try-out record.
+    - The gate's --hardware case did not refuse writes, so the mutant that lets --hardware through wrote it. That it was M226 is an inference from what the file holds.
+    - It was red all the same. That case now refuses writes too.
+  - M203, M222, M226 and the new page mutant P22 then ran again, in a copy of the tree with these changes, each gate first passing unmutated (143 and 17 checks): all 4 red, in 181 s, and no file written.
+  - A first pass, on the files before point 6's fixes, ran 189 mutants, all red, and was stopped.
+- **The second sweep:** all 269 mutants (247 pure and 22 page) against the gates as they are committed, in two copies of the tree synced afresh, each part after its gates passed unmutated: **all 269 red** (135 of 135 and 134 of 134, in 1,610 and 1,675 s). None stalled, each applied once, and no file was written in either copy.
+
+**The note's gates** become 16 with this one (143 checks).
+
+**The build's choices** (none changes a row, a bound or a forecast):
+1. **The drives and the tables are float32.** Each side's drive is min(1, s₀ G) rounded to float32, and so are the envelope's and the waveform's tables.
+   - This is so that the page's and node's drives agree to the bit, although the two engines' doubles differ in their last bits: C1′'s largest difference on the try-out was 4.97e-14.
+   - The risk is a float32 rounding boundary falling between the two engines' doubles. At 4.97e-14 against float32's relative step of about 6e-8, that is about 1e-6 a drive (computed).
+   - The page has at most 32,000 drives (20 days × 800 ticks × 2 sides, computed). So the chance that one differs is up to about 3% (an estimate). A saturated drive is exactly 1 on both engines.
+   - PAGE would then miss on that day.
+   - The record's first spikes keep the chase's double r and e. PAGE compares the spikes as cell and step only.
+2. **The driven cells have no refractory period:** lifShiuWgsl.inputsOf's rule for activated cells, kept on the steps where their rate is 0 (between the pips).
+3. **The timing is in whole numbers,** so that the pips stay 34 ms apart in the model and in the sound, without drift:
+   - 340 model steps an interval, the envelope above 0 on steps 1 to 88;
+   - audio in units of 1/441,000 s: 14,994 units an interval, 3,920 a pip, 10 a sample, 441 samples a tick.
+4. **The grid's order:** the distances outer, the bearings inner as 0, 45, −45, 90, −90, 135, −135 and 180.
+5. **GF-LEFT** asks nothing on a day without a GF spike, so it holds when no day has one. "First" is strictly earlier: a tie on the same step is not first.
+6. **The model:**
+   - M = L + 1 ring slots;
+   - each chase's LIF seed from its chase seed (`lifSeedOf`);
+   - stepCpu called one step at a time, so the thresholds change every step.
+7. **The song is off by default in the modules** (chaseActOnPage, dayOnCpu, dayOnCard), and on by default only in fly-day.html's two switches.
+8. **D3-SONG's tick** runs from before the chase's step to after all of the tick's drawing (`song.ms.whole`).
+   - The song's share, the ear's tick and the panel's drawing, is `song.ms.song`.
+   - The pace's wait and the page's yield are outside both.
+9. **The record also keeps:**
+   - the other JO cells' counts (`joOther`);
+   - the JO-A and JO-B cells with no side, apart (`none`);
+   - on full days, the JO counts a tick.
+10. **The hearing line is its own paragraph,** beside the honesty strip, as stage 10's line is. A paragraph of the song's words goes with it.
+11. **fly-day.html's song paths are separate branches,** so the song-off lines stay as older gates and sweeps pin them.
+12. **Listen stays disabled** until a chase with samples has played. A chase stopped early keeps its samples so far, and its words are said.
+    - Play does not clear the last samples. During a chase, Listen plays the chase before it.
+13. **The ear's panel is 480 × 280,** laid out as point 6 of what I saw says. 22.2 fixes what it draws, not its size or layout.
+14. **The song's words count pC1's cells with no side, and leave out the other groups' such cells.** The real circuit has no recorded cell without a side (point 1 of what I saw), so nothing is left out of its words. The record keeps them all.
+15. **The reader's page checks are stage 10's:**
+    - the units 57 and 58;
+    - the day's middle;
+    - no cut;
+    - the threat with both eyes;
+    - each day's seeds, key by key.
+16. **The older page sections that play an act turn the song off first** (2d, 2e, 2i and 2k), so each plays as before stage 12b. 2l plays the song.
+
+**NOT CHECKED (the build).**
+- The card's day with the song (`dayOnCard` with a device): only its text is checked. No row reads it.
+- The one-eyed day with the song: only its text, because a registered day can be played only into its morning.
+- Stage 4a's, 4b's, 8's and 10's page sections with the song on: they turn it off (choice 16).
+- Whether the sound is heard as pips: the samples' bytes and hash are checked, not by ear.
+- Any browser but this container's headless Chromium.
+
+### 22.8 Stage 12b read (2026-12-23): the registered runs, read once with the reader committed before them
+
+**The files:**
+- **Node's:** `brain/flyDay-stage12b.node.json` (4,364,020 bytes, sha256 14cb3172…), made by `node tools/flyDaySongRun.mjs --registered --out brain/flyDay-stage12b.node.json` from a clean tree at 89bbd57e3, with nothing else running.
+  - It took 19.1 s on 4 workers. The 1-minute load was 0.48 before it and 1.48 after. 22.5 said a minute or two.
+  - Committed unread at 6340ef592.
+- **The page's:** `brain/flyDay-stage12b-page.json` (7,770,871 bytes, sha256 d9789e26…), made by `node tools/ship/flyDay.mjs --stage 12b --out brain/flyDay-stage12b-page.json` from a clean tree at 6340ef592, with nothing else running.
+  - It took 174.0 s. The 1-minute load was 0.32 before it and 0.69 after. Stage 10's page run, which 22.5 compared it with, took 199 s (18.8).
+  - Committed unread at 606747b7d.
+- Only each command's own line was seen, and neither prints a row.
+- Read once with `node tools/flyDayStage12bAgg.mjs brain/flyDay-stage12b.node.json brain/flyDay-stage12b-page.json`, the reader of 89bbd57e3 (262 ms). It names any module whose file differs from the node run's hash, and it named none.
+
+**VERDICT: HEARD SUPPORTED; SAFE NOT SUPPORTED.**
+- NET and CHASE-SAME hold. HEARS, PAGE and D3-SONG hold, so the fly's model hears the passer's song, and the page hears it as node does.
+- SAFE misses: the left Giant Fiber spiked on all 100 days.
+
+| row | forecast | result |
+|---|---|---|
+| NET | 97% | **HOLDS.** 12a's circuit (sha256 ef3fe637…; 865 cells, 10,483 edges), every edge's signed count by 22.2's rule. 337 edges are negative, from AVLP761m 148, AVLP762m 136 and AVLP763m 53 |
+| CHASE-SAME | 97% | **HOLDS.** The chases with the song equal stage 10's on 100 of 100 (the seven scores, and days 0 to 9's every tick) |
+| HEARS | 80% | **HOLDS.** A spike of the song relay on 100 of 100 days (bound 95) |
+| SAFE | 3% | **MISSES.** No Giant Fiber spike on 0 of 100 days (bound 95) |
+| PAGE | 93% | **HOLDS.** The page's days 0 to 19 equal node's on 20 of 20. C1′'s largest difference was 1.4e-13 |
+| D3-SONG | 85% | **HOLDS.** Median 1.20 ms (bound 10) and p95 1.70 ms (bound 20), over 16,000 ticks. The longest took 6.70 ms |
+| GF-LEFT | 95% | **HOLDS.** Of the 100 days with a GF spike, the left GF spiked first or alone on 100 |
+| GF-FIRST | 90% | **HOLDS.** At 0°, the left GF spiked out to 2 cm, and no left relay cell spiked beyond it |
+| RIGHT-QUIET | 85% | **HOLDS.** No day with a spike of the right relay (11 cells) |
+| VPN1 | 15% | **MISSES.** No day with a vPN1 spike (bound 50) |
+| PC1-QUIET | 90% | **HOLDS.** No pC1 spike on 100 of 100 days (bound 95) |
+| DNA02-QUIET | 95% | **HOLDS.** No DNa02 spike on 100 of 100 (bound 95) |
+| A1-QUIET | 80% | **HOLDS.** No AMMC-A1 spike on 100 of 100 (bound 95) |
+| HEARD (claim) | 65% | **SUPPORTED** |
+| SAFE (claim) | 3% | **NOT SUPPORTED** |
+
+**The forecasts' score** (Brier, from the reader's line, checked by code against 22.4's table): **0.0216 over 14 terms** (the thirteen rows and HEARD).
+- All 14 went as forecast. The twelve forecast above 50% held or came, and SAFE (3%) and VPN1 (15%) missed.
+- HEARD's 65% gave 0.1225 of the sum 0.3026. HEARS's 80% and A1-QUIET's 80% gave 0.04 each.
+- Stage 9's score was 0.0785 and stage 10's 0.0600. Stage 12a's second read scored 0.2363, and 12a′'s 0.1996.
+
+**Reported** (from the reader's lines; the ranges, medians and counts by code from them):
+- **The relay:** the left relay spiked on all 100 days, 2 to 289 spikes a chase (median 231.5). The right relay never spiked.
+  - Its first spike came at ticks 51 to 752 (median 82).
+  - The passer was then 0.36 to 1.22 cm away (median 0.88), within 10° of straight ahead (−10.0° to 9.8°).
+- **The Giant Fiber:** the left GF spiked on all 100 days, 68 to 225 spikes a chase (median 214). The right GF never spiked.
+  - Its first spike came at ticks 8 to 252 (median 55), with the passer 1.03 to 2.99 cm away (median 1.48), at bearings from −85.9° to 144.6°.
+- **Which came first:** the left GF's first spike came before the left relay's on all 100 days, by 3 to 500 ticks (median 22.5). No day had them on the same tick.
+- **No other recorded group spiked,** on any day: not AMMC-A1, vPN1, pC1 or DNa02.
+- **The JO cells' rates** over a chase:
+
+| JO cells | lowest | median | highest |
+|---|---|---|---|
+| left JO-A | 4.8 Hz | 17.8 Hz | 18.8 Hz |
+| left JO-B | 4.8 Hz | 17.8 Hz | 18.7 Hz |
+| right JO-A | 4.8 Hz | 17.7 Hz | 19.1 Hz |
+| right JO-B | 5.0 Hz | 17.65 Hz | 18.6 Hz |
+
+  - No other JO cell spiked.
+- **The passer:** its least distance was 0.178 to 0.966 cm (median 0.297). On 67,482 of the 80,000 ticks (84.35%, computed), s_L or s_R was at 1, and both medians were 1.
+- **The grid** (the singer held still for 1 s at each of the 64 places):
+  - **At 0°:** the left GF spiked 29, 30, 29, 27, 16, 4 and 2 times from 0.3 to 2 cm, and not at 3 cm. The left relay spiked 35, 23, 32 and 10 times from 0.3 to 1 cm, and not from 1.25 cm.
+  - **The left GF by the left drive:** it spiked in every case with s_L at 0.088 or more. It also spiked once in 1 of the 4 cases at 0.026, and once in 1 of the 2 at 0.037: at 3 cm, at 180° and at 135°.
+  - **The left relay by the left drive:** it spiked in every case with s_L at 0.707 or 1, in 1 of the 2 at 0.512, in 1 of the 4 at 0.362, and in none below.
+  - **In the 16 cases with s_L near 0** (+45° and −135°), the left JO cells never spiked, and no recorded cell spiked, whatever s_R was.
+  - Nowhere in the grid did the right relay, the right GF, AMMC-A1, vPN1, pC1 or DNa02 spike.
+- **The page's chase ticks with the song:** the song's share had a median of 1.10 ms and a p95 of 1.40 ms, over the same 16,000 ticks. The chase's step alone had a median of 0.000 ms on each of the 20 days, as on stage 10's page.
+
+**What it says** (the inferences labelled):
+- **The song is heard, by the left ear.** The relay answered on every chase, the page heard it as node did, and the song's share of a tick was about a millisecond (median 1.10 ms).
+- **But the circuit's first answer to the song is the Giant Fiber's.** On every chase the left GF spiked first, from as far as 3 cm away, at bearings from −86° to 145°. So, in this model, a singing passer this close would set off the escape if the ear's GF drove the takeoff (an inference: 12b draws the ear's GF and does not wire it to the jump, which is why CHASE-SAME holds).
+- **This is what 22.1 and 22.4 expected.** SAFE was forecast at 3%, and the try-out (22.7) had no safe chase in 20.
+- **The courtship side stayed silent.** vPN1, pC1 and DNa02 never spiked. The relay's spikes, as this model sends them, do not bring vPN1 to a spike (an inference from 100 chases and 64 places).
+- **The right ear's input moved nothing recorded.** The right JO cells fired at the left's rates, but the right relay and the right GF never spiked, and the 16 grid cases with the right ear alone moved no recorded cell. 22.4's reasons for RIGHT-QUIET (85%) and GF-LEFT (95%) were the right cells' few JO synapses: 29 from JO-B for the right relay's best-fed cell, and 29 for the right GF.
+- **Against the try-out:** its 20 chases had shown heard 20, safe 0 and vPN1 0, and the registered 100 agree.
+  - On the grid, the left GF spiked at lower drives here than on the try-out: at s_L 0.088 in 4 of 4 cases, against 2 of 4, and once each at 0.026 and 0.037, where the try-out had none.
+  - The grid's LIF seeds differ between the two, so this would be the spikes' scatter (an inference).
+
+**NOT CHECKED (the read):**
+- Whether a real fly's Giant Fiber answers a song this way. The model's GF is the connectome's cell, run with Shiu et al.'s LIF; it is not a measurement.
+- The jump: 12b draws the ear's GF and does not wire it to the takeoff.
+- The near field's falloff: 22.2 chose s₀ = (1 cm / r)³, and no other falloff was tried.
+- Where the relay's spikes go beyond the recorded groups.
+- Whether the sound is heard as pips (no speaker here), and any browser but this container's headless Chromium (as 22.7 says).
+
+## 23. STAGE 12a′ REGISTRATION: where JO-A's synapses go (2026-12-23, written after section 22 and before any code for it; nothing of the JO cells' outputs beyond 21.11's has been read; Keith: "then check where JO-A's synapses go")
+
+**What this is.** A follow-up of 12a, not a stage of the day. 21.11 left three readings of ESCAPE's reversal, which its read could not tell apart:
+1. the male's ear is wired unlike the female's;
+2. the release's JO-A and JO-B are not Kim's A and B cell for cell;
+3. JO-A is under-built or under-typed in the release.
+
+12a's circuit holds only 21.2's cells. In it, JO-A gives the relay 18 synapses, AMMC-A1 6 and the GF 3, from 50 cells. Where the rest of JO-A's synapses go, if there is a rest, is not known.
+
+**The question.** Every output synapse of every JO cell, to any body in the release: how many does JO-A make a cell, against JO-B and the other subgroups, and onto what?
+- **Reading 3** says JO-A makes few.
+- **Readings 1 and 2** say it makes them elsewhere. The targets would say where, but not which of the two is right.
+
+### 23.1 What was read or seen before this registration (said first)
+
+- **12a's read (21.11), whole.** Of JO-A's outputs, it showed only those onto 21.2's cells outside JO:
+  - the relay 18, from 9 of the 50 cells;
+  - the GF 3, from 2;
+  - AMMC-A1 6;
+  - JO-B 0 (NO-AB).
+- **The circuit file also holds every edge among the JO cells.** JO-A onto JO-A and onto the other subgroups is in it, but the reader printed none of it, and I have not read it.
+- **The transmitters** (21.11): of JO-A's 50 cells, 26 are predicted acetylcholine, 18 have none and 6 unclear. JO-B: 75, 6 and 7, of 88. The other JO: 500 and 34 none, of 534.
+- **`giant-fiber-input-signs.json`:** FETCH checked each JO type's synapses onto each DNp01 against it (21.11, check 13). Only "34 JO types" was printed, so no type's count onto the GF has been seen.
+- **The three tables** are in scratch as 12a's fetch left them, checked then against PROVENANCE.md's sha256. Nothing has been read from the weights table since 12a's extract.
+- **No code for this exists.**
+
+### 23.2 Fixed choices
+
+**The fetch** (new, recorded in PROVENANCE.md as 12a's was):
+- **the tables:** 12a's three (21.2), by file name and sha256;
+- **the cells:** every body whose type begins "JO-": 21.1's 672, with each one's type, rootSide, statusLabel and predicted transmitter;
+- **the edges:** every row of the weights table whose presynaptic body is one of them, onto any body, with its weight;
+- **the targets:** each target body's type (none if untyped), instance, somaSide and rootSide, from the annotations;
+- **the tool:** a new `tools/maleCnsJoOutExtract.py`, after `tools/maleCnsEarExtract.py` (left as it is). It downloads nothing, stops when a body is in the annotations twice, and prints counts, no weight;
+- **the output:** `vendor/male-cns/jo-outputs.json`. It runs twice, and the two must give the same bytes but for `fetchedAt`. It is committed unread with its record, `brain/flyDay-stage12a-jo.fetch.json`.
+
+**The groups.**
+- JO-A is the types beginning "JO-A", JO-B those beginning "JO-B", and the other JO every other type beginning "JO-" (21.2).
+- A target is **JO** if its type begins "JO-". It is **the circuit** if it is one of 12a's circuit cells that is not JO. Otherwise it is **elsewhere**.
+- A JO cell's side is its rootSide. A target's side is its somaSide, or its rootSide if it has none.
+
+**The counts.** A group's output is the sum of its cells' edge weights onto every target. Per cell divides by the group's number of cells: 50, 88 and 534, counting every cell, whether or not it has an edge. Comparisons are by cross-multiplied whole numbers, as in 21.7.
+
+### 23.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **FETCH** (integrity) | The three tables' names and sha256 against PROVENANCE.md's, and all 25,568,639 rows read. The extract run twice and equal but for `fetchedAt`, and the committed file is the extract. The record is this section's. The JO cells are the circuit's 672 JO cells: the same bodies, types and sides. Every edge from a JO cell onto a circuit cell is the circuit's, with its weight, and every circuit edge from a JO cell is here | All hold, or nothing is read |
+| FEW | Per cell, JO-A's output against JO-B's | Predicted: JO-A's is at most half of JO-B's |
+| NT-FEW | Per cell, the output of JO-A's cells with no predicted transmitter, against those predicted acetylcholine | Predicted: at most half |
+| TYPED | Per cell, JO-A-unclear's output (24 cells) against the typed JO-A cells' (26) | Predicted: at most half |
+| TOP-JO | JO-A's output onto JO targets, as a share of its whole output | Predicted: the largest of the three classes (JO, the circuit, elsewhere) |
+| B-TYPE | JO-B's synapses onto the GF (both DNp01s), by JO-B type | Predicted: one type gives at least half |
+| reported | see below | - |
+
+**Reported, not rows:**
+- every JO group's output per cell, pooled and by side, and each JO type's;
+- the share of each group's cells that have no output edge at all;
+- JO-A's 20 largest target types, with synapses, cells reached and share, and JO-B's beside them;
+- each group's output by class (JO, the circuit, elsewhere), and JO-A's onto JO by subgroup;
+- JO-B's synapses onto each GF by JO-B type, and JO-A's by JO-A type;
+- each JO-A type's output per cell, and by transmitter (acetylcholine, none, unclear).
+
+**What the read can say** (rules fixed now; inferences, not verdicts):
+- **Reading 3 gains** if FEW holds: JO-A makes few synapses a cell, so it makes few onto the GF too. **It loses** if FEW misses.
+- **If FEW misses,** JO-A makes its synapses, and the targets say where. Readings 1 and 2 gain, and this read cannot tell them apart.
+- **NT-FEW holding** would tie the missing transmitter predictions to missing synapses. Under-built cells make no presynapses to predict from (an inference).
+- **B-TYPE holding** would put most of JO-B's input to the GF in one type, which could be cells that Kim would call JO-A. It is a hint toward reading 2, not a test of it.
+- There is no verdict and no claim.
+
+### 23.4 Forecasts (written now, before any code for this)
+
+| row | forecast | why |
+|---|---|---|
+| FETCH | 95% | 12a's route on 12a's tables, with one change: the edges taken by their source alone. The cross-check is strict |
+| FEW | 65% | JO-A gives the relay, AMMC-A1 and the GF 27 synapses in all (0.54 a cell), and 36% of its cells have no predicted transmitter, against 7% of JO-B's. But JO-A may make its synapses onto other JO or elsewhere |
+| NT-FEW | 80% | A transmitter is predicted from a cell's presynapses. A cell with none predicted should have few |
+| TYPED | 65% | A cell left unclear is likely the less complete one. But 24 of JO-A's 50 are unclear, too many to be strays |
+| TOP-JO | 50% | JO axons run together in the antennal nerve and the AMMC. But NO-AB found no synapse between JO-A and JO-B |
+| B-TYPE | 40% | JO-B has eight types, and 24 of its 88 cells reach the GF (21.11) |
+
+**The Brier score:** over FETCH and the five rows (6 terms). If FETCH misses, nothing is read, and the score is FETCH's alone.
+
+### 23.5 The build (after this commit), the fetch, the read, the cost
+
+- **New:**
+  - `tools/maleCnsJoOutExtract.py`: the extract (23.2);
+  - `brain/flyJoOut.mjs`: the constants, the groups and classes, FETCH (with the cross-check against `ear-circuit.json`), the rows, the report and the Brier score;
+  - `tools/flyJoOutFetch.mjs`: it hashes the tables and stops unless all three are PROVENANCE.md's, runs the extract twice, compares the runs, copies the file and writes the record;
+  - `tools/flyDayStage12aJoAgg.mjs <outputs> <record>`: the one reader, committed before the fetch;
+  - `tools/ship/flyJoOut-selfcheck.mjs`: the pure gate, on made-up tables that pyarrow writes, never the release's. It also checks this section's words;
+  - `tools/flyJoOutSweep.mjs`: its mutation sweep.
+- **Then the fetch,** from the tables in scratch, checked by sha256. The file, its record and the PROVENANCE.md entry are committed unread.
+- **Then the read:** `node tools/flyDayStage12aJoAgg.mjs vendor/male-cns/jo-outputs.json brain/flyDay-stage12a-jo.fetch.json`, once, as 23.8.
+- **Cost:** nothing downloaded. A few minutes an extract (the 25 million rows). The file should be at most a few megabytes. The sweep under an hour.
+- **The note's gates** gain this one.
+
+### 23.6 NOT CHECKED (planned)
+
+- **Which of readings 1 and 2 is right.** Outputs alone cannot say. It would take the cells' shapes (the AMMC zones that Kim's names come from) or recordings.
+- **JO-A's inputs.**
+- **The weak synapses** that the significant-only table drops.
+- **Electrical synapses.**
+- **What the targets do.** Their types are reported by name only.
+- **Whether the right side is under-built** (21.11's left-heavy counts): reported by side, not weighed.
+
+### 23.7 The build, and what was settled before the fetch (said first)
+
+**Built** (after 23's commit, 61ff0b841; the fetch has not run, and nothing of the JO cells' outputs has been read):
+- `tools/maleCnsJoOutExtract.py`: the extract (23.2), after `tools/maleCnsEarExtract.py` (left as it is).
+  - It keeps a row of the weights table when its presynaptic body is a cell, whatever the target.
+  - It writes each target with its annotation, or with all four fields none when no annotation holds it, and counts those.
+  - It stops, writing nothing, on an empty prefix, a prefix with no cell, or a cell or a target in the annotations twice.
+  - It prints how many cells, edges, targets and rows: no weight.
+- `brain/flyJoOut.mjs`: `JOOUT` (23's choices), the groups, sides, transmitters and classes, the counts, the five rows, 23.3's rules for the readings, the Brier score and FETCH.
+- `tools/flyJoOutFetch.mjs`: the fetch, as 23.5 has it, after `tools/flyEarFetch.mjs`. It writes `vendor/male-cns/jo-outputs.json` and the record `brain/flyDay-stage12a-jo.fetch.json`.
+- `tools/flyDayStage12aJoAgg.mjs`: the reader (`<outputs> <record>`). It reads 12a's circuit from its place, for FETCH's cross-check and the target classes.
+- `tools/ship/flyJoOut-selfcheck.mjs`: the gate, 96 checks. `tools/flyJoOutSweep.mjs`: its sweep, 259 mutants.
+
+**Added to FETCH, before the fetch** (each makes it stricter; 23.3's checks are all there):
+- each table's file name is checked as well as its sha256, and the record must name the same three tables;
+- the outputs and 12a's circuit were made from the same three tables;
+- the outputs' prefix is "JO-", and every cell's type begins with it;
+- JO-A has 50 cells and JO-B 88, as well as the 672 in all;
+- every edge comes from one of the cells, once a pair, with a whole weight above 0, and the targets are exactly the edges' targets, each once;
+- every target that is a circuit cell has the circuit's type, instance, somaSide and rootSide, and the counts in the file's head are the file's own.
+
+So FETCH has 13 checks.
+
+**Settled now, where 23 did not say** (each choice was made before any of the outputs were read):
+- **A JO cell's side** is its rootSide, as in 21.7: only L and R count. In the by-side report, a cell with neither is counted apart, as "none".
+- **A target's side** (23.2): no row uses it, and nothing in 23.3's report does, so nothing computes it. The extract still writes each target's somaSide and rootSide.
+- **No predicted transmitter** (NT-FEW) means a cell with no consensus, as 21.11 counted them (18 of JO-A's 50). "Unclear" is its own value, and is on neither side of NT-FEW.
+- **TYPED:** the unclear cells are the type `JO-A-unclear`, and the typed cells are every other JO-A type.
+- **TOP-JO's "the largest"** is strict: a tie with either other class is not the largest.
+- **A type** is the release's type as it stands, so JO-B has eight, as 23.4 counts them: JO-B1_a, JO-B1_b and JO-B1_c are three types, not one.
+- **B-TYPE** sums each JO-B type over both GFs. The GFs are the two DNp01s of 12a's circuit.
+- **The report:**
+  - "JO-A's onto JO by subgroup" is given two ways: by group (JO-A, JO-B, the other JO), and by each JO type it reaches.
+  - "each JO-A type's output ... by transmitter" is given pooled and type by type.
+  - In the target-type lists, a target with no type, or with no annotation, counts as "(untyped)". A share is of the group's whole output. Ties go by name.
+- **The fetch's arguments:** a flag given without its value is refused. The gate caught that the pattern copied from `tools/flyEarFetch.mjs` took a bare `--python` as `python3`. That tool is left as it is.
+
+**The gate** works on a made-up world:
+- 672 JO cells: JO-A 50 (24 of them JO-A-unclear), JO-B 88, the other JO 534;
+- 12 circuit cells and 6 targets elsewhere, one of them in no annotation;
+- two bodies that neither extract may take (`CB10780` and `XJO-A1`).
+
+Every count it expects is written in it by hand. Among its checks:
+- each row at its bound, both ways;
+- 44 faults, each making FETCH miss exactly its own checks;
+- the reader's 30 lines after FETCH, one by one;
+- each of the five rows turned alone;
+- the extract on made-up Feather tables (pyarrow), and the five cases where it must stop (no prefix, an empty one, one with no cell, a cell or a target twice);
+- the fetch and the reader end to end in copies, where 12a's own extract makes the copy's circuit from the same tables.
+
+Its first run passed 94 of 95 checks: the failure was the `--python` case above. Planning the mutants then showed three FETCH sub-checks that no fault reached alone, so three faults and one argument case were added. The gate runs in about 8 seconds.
+
+**The sweep.** The first sweep (two copies of the engine, the gate green unmutated in each) turned 257 of the 259 mutants red. Two stayed green, and each showed a gap in the gate's made-up data:
+- **M185** swapped JO-A and JO-B in the reader's line of JO-A's output onto JO by subgroup. In the made-up world JO-A gives each of the two 3 synapses, so the swap printed the same line. The gate gained a check on a world where they differ (5 and 3).
+- **M239** made the extract read only the first 600 rows of the transmitter table. The made-up table held the world's cells alone, fewer than 600 rows. It now has 700 rows of other bodies first, as the release's table holds far more bodies than the cells.
+
+That made the gate 96 checks. The second sweep ran all 259 against the gate as committed, in two new copies, with the gate green unmutated in each. **All 259 were red** (130 of 130 and 129 of 129), M185 and M239 each on its new check. The two sweeps took 17 and 18 minutes, by their output files' times.
+
+**The note's gates** become 15 with this one (96 checks).
+
+**Not checked by the build:** the extract on the real tables (that is the fetch), and how long it takes on 25 million rows.
+
+### 23.8 The registered read: FEW did not come. The typed JO-A cells make many synapses, and almost none reach the GF
+
+**Said first:** before the read, the fetch's printed line was seen (672 cells, 51,059 edges, 3,282 targets, 0 not in the annotations, 25,568,639 rows read), as were the record's versions, hashes and times (PROVENANCE.md). Nothing else of the file was seen. 23.7's choices were all made before the fetch.
+
+**Done, in order:**
+1. The build was committed (7c4a25e1b), with the 15 note gates green.
+2. The fetch ran once, with nothing else running: 16 s, two extracts of 2.2 s each, the same but for `fetchedAt`. The file, its record and the PROVENANCE.md entry were committed unread (4694f68ad), with the six gates that read PROVENANCE.md green.
+3. The read ran once: `node tools/flyDayStage12aJoAgg.mjs vendor/male-cns/jo-outputs.json brain/flyDay-stage12a-jo.fetch.json`.
+
+**The reader's output, whole:**
+
+```
+[flyDayStage12aJoAgg] stage 12a′ (section 23): vendor/male-cns/jo-outputs.json, brain/flyDay-stage12a-jo.fetch.json, vendor/male-cns/ear-circuit.json
+FETCH (integrity) HOLDS
+  held   the outputs' annotations table is PROVENANCE.md's (body-annotations-male-cns-v1.0-minconf-0.5.feather, 2177e246113e...)
+  held   the outputs' weights table is PROVENANCE.md's, all its rows read (connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather, 5c536423a62a... (25568639 rows))
+  held   the outputs' neurotransmitters table is PROVENANCE.md's (body-neurotransmitters-male-cns-v1.0.feather, 95c928922066...)
+  held   the fetch hashed the same three tables (2177e246113e, 5c536423a62a, 95c928922066)
+  held   the record is stage 12a′'s fetch (fly-day-stage12a-jo, section 23)
+  held   the extract ran twice and gave the same outputs but for fetchedAt (28c1327306f2 | 28c1327306f2)
+  held   the committed outputs are those outputs (28c1327306f2)
+  held   the outputs and 12a's circuit were made from the same three tables
+  held   its cells are every body whose type begins JO- ("JO-", 672 cells)
+  held   they are 12a's circuit's JO cells, the same bodies, types and sides: 672, JO-A 50 and JO-B 88 (21.1) (672 (circuit 672), 50, 88)
+  held   every edge comes from one of its cells, once a pair, and its targets are its edges' targets, each once (51059 edges, 51059 pairs, 3282 targets)
+  held   every edge from a JO cell onto a circuit cell is the circuit's, with its weight, and every circuit edge from a JO cell is here (4545 here, 4545 in the circuit)
+  held   every target that is a circuit cell has the circuit's type, instance, somaSide and rootSide; the counts in the head are the file's (561 such targets)
+THE CELLS: JO-A 50 (L 18, R 32), JO-B 88 (L 59, R 29), the other JO 534 (L 271, R 263); 51059 edges out of them onto 3282 targets (0 not in the annotations)
+FEW (predicted) DID NOT COME: JO-A's output per cell 354.980 (17749 synapses, 50 cells) against JO-B's 252.284 (22201, 88) (predicted: at most half of JO-B's)
+NT-FEW (predicted) CAME: JO-A's cells with no predicted transmitter 0.000 a cell (0, 18 cells) against those predicted acetylcholine 682.500 (17745, 26) (predicted: at most half)
+TYPED (predicted) CAME: JO-A-unclear 0.167 a cell (4, 24 cells) against the typed JO-A cells' 682.500 (17745, 26) (predicted: at most half)
+TOP-JO (predicted) DID NOT COME: JO-A's output onto JO 225 (1.3%), the circuit 137 (0.8%), elsewhere 17387 (98.0%) (predicted: JO the largest of the three)
+B-TYPE (predicted) CAME: JO-B onto the GF (both DNp01s) 695; the largest type JO-B1_a 545 (78.4%); by type JO-B1_a 545, JO-B1_c 148, JO-B3 2 (predicted: one type gives at least half)
+WHAT THE READ CAN SAY (23.3's rules, fixed before the fetch; inferences, not verdicts):
+  reading 3 (JO-A under-built or under-typed in the release) LOSES (FEW did not come)
+  readings 1 and 2 (the male wired unlike the female; the release's JO-A and JO-B not Kim's A and B) GAIN: JO-A makes its synapses, and the targets say where; this read cannot tell the two apart
+  NT-FEW came: the missing transmitter predictions go with missing synapses (under-built cells make no presynapses to predict from: an inference)
+  B-TYPE came: most of JO-B's input to the GF is one type's, which could be cells Kim would call JO-A: a hint toward reading 2, not a test of it
+  there is no verdict and no claim
+BRIER over 6 (FETCH and the five rows): 0.1996 (FETCH 0.95 -> 1, FEW 0.65 -> 0, NT-FEW 0.8 -> 1, TYPED 0.65 -> 1, TOP-JO 0.5 -> 0, B-TYPE 0.4 -> 1)
+REPORTED (23.3; not rows):
+  output per cell, pooled and by side: JO-A 354.980 (L 937.167 over 18 cells, R 27.500 over 32); JO-B 252.284 (L 357.814 over 59 cells, R 37.586 over 29); the other JO 421.522 (L 588.557 over 271 cells, R 249.407 over 263)
+  each JO-A type's output per cell (cells): JO-A-unclear (24) 0.167, JO-A1 (8) 384.250, JO-A2 (13) 778.538, JO-A3 (2) 1818.500, JO-A4 (3) 304.333
+  each JO-B type's output per cell (cells): JO-B-unclear (13) 1.308, JO-B1_a (17) 261.059, JO-B1_b (12) 131.333, JO-B1_c (10) 296.000, JO-B2 (9) 310.111, JO-B3 (12) 311.667, JO-B4_a (3) 522.667, JO-B4_b (12) 425.917
+  each other JO type's output per cell (cells): JO-CA1 (10) 243.100, JO-CA2 (9) 435.444, JO-CL (19) 319.947, JO-CM (30) 437.600, JO-DA (5) 343.600, JO-DP (3) 257.000, JO-ED1 (18) 457.833, JO-ED2_a (38) 466.421, JO-ED2_b (21) 795.000, JO-ED2_c (14) 703.714, JO-EV1 (50) 577.380, JO-EV2 (36) 534.444, JO-EV3 (45) 751.756, JO-EV4 (1) 542.000, JO-EV5 (23) 632.957, JO-EV6 (21) 531.952, JO-FD1 (4) 554.000, JO-FD2 (4) 387.500, JO-FV (70) 268.114, JO-mz (11) 924.636, JO-unclear (102) 35.500
+  cells with no output edge: JO-A 22 of 50 (44.0%), JO-B 7 of 88 (8.0%), the other JO 57 of 534 (10.7%)
+  JO-A's output by class: JO 225 (1.3%), the circuit 137 (0.8%), elsewhere 17387 (98.0%)
+  JO-B's output by class: JO 870 (3.9%), the circuit 2181 (9.8%), elsewhere 19150 (86.3%)
+  the other JO's output by class: JO 6954 (3.1%), the circuit 1344 (0.6%), elsewhere 216795 (96.3%)
+  JO-A onto JO, by subgroup: JO-A 221, JO-B 0, the other JO 4; by target type: JO-A2 171, JO-A3 24, JO-A1 23, JO-A4 3, JO-mz 2, JO-DA 1, JO-EV3 1
+  JO-A's 20 largest target types (synapses, cells reached, share of its output): SAD108 798, 2, 4.5%; SAD097 717, 2, 4.0%; GNG301 711, 2, 4.0%; AN08B007 529, 2, 3.0%; SAD107 521, 2, 2.9%; CB4176 465, 6, 2.6%; CB0307 460, 2, 2.6%; DNg29 414, 2, 2.3%; CB0591 412, 4, 2.3%; SAD103 395, 1, 2.2%; CB3364 379, 3, 2.1%; WED196 370, 1, 2.1%; AVLP609 359, 2, 2.0%; WED190 345, 1, 1.9%; CB4248 323, 5, 1.8%; SAD096 320, 1, 1.8%; CB3024 307, 7, 1.7%; DNg24 301, 2, 1.7%; WED117 301, 7, 1.7%; SAD112_c 292, 2, 1.6%
+  JO-B's 20 largest target types (synapses, cells reached, share of its output): SAD001 991, 10, 4.5%; DNp01 695, 2, 3.1%; AMMC035 691, 9, 3.1%; GNG636 598, 4, 2.7%; CB1076 584, 6, 2.6%; SAD051_b 569, 7, 2.6%; SAD064 560, 6, 2.5%; AMMC034_a 489, 3, 2.2%; SAD051_a 479, 7, 2.2%; SAD057 479, 12, 2.2%; CB0758 413, 4, 1.9%; SAD053 404, 2, 1.8%; DNg29 388, 2, 1.7%; CB2789 386, 4, 1.7%; SAD052 339, 4, 1.5%; AMMC023 336, 4, 1.5%; DNge145 330, 4, 1.5%; WED025 303, 6, 1.4%; CB4094 293, 5, 1.3%; SAD103 279, 1, 1.3%
+  onto the GF 10001, by type: JO-A: JO-A-unclear 1; JO-B: JO-B1_a 27, JO-B1_c 2; the other JO: none
+  onto the GF 10010, by type: JO-A: JO-A2 2; JO-B: JO-B1_a 518, JO-B1_c 146, JO-B3 2; the other JO: JO-CA1 10, JO-CA2 1
+  JO-A by predicted transmitter (cells, output per cell): acetylcholine 26, 682.500; none 18, 0.000; unclear 6, 0.667
+  each JO-A type by predicted transmitter (cells, output per cell): JO-A-unclear: none 18, 0.000; unclear 6, 0.667 | JO-A1: acetylcholine 8, 384.250 | JO-A2: acetylcholine 13, 778.538 | JO-A3: acetylcholine 2, 1818.500 | JO-A4: acetylcholine 3, 304.333
+  the file: 672 cells, 51059 edges, 3282 targets (0 not in the annotations), of 25568639 rows read; fetched 2026-12-23T14:46:35.266500+00:00
+```
+
+**The rows:** FETCH held on all 13 checks. There is no verdict. The numbers are the reader's:
+
+| row | kind | result | the numbers | forecast (23.4) |
+|---|---|---|---|---|
+| FETCH | integrity | HOLDS | all 13 checks; the 4545 edges from JO cells onto 12a's circuit's cells are the circuit's own, with their weights | 95% |
+| FEW | predicted | DID NOT COME | per cell, JO-A 354.980 (17,749 synapses, 50 cells) against JO-B 252.284 (22,201, 88) | 65% |
+| NT-FEW | predicted | CAME | JO-A's 18 cells with no predicted transmitter make 0 synapses; its 26 acetylcholine cells make 682.500 a cell | 80% |
+| TYPED | predicted | CAME | JO-A-unclear 0.167 a cell (4 synapses, 24 cells) against the typed JO-A cells' 682.500 (17,745, 26) | 65% |
+| TOP-JO | predicted | DID NOT COME | JO-A's output onto JO 225 (1.3%), 12a's circuit 137 (0.8%), elsewhere 17,387 (98.0%) | 50% |
+| B-TYPE | predicted | CAME | JO-B onto the GF 695, JO-B1_a's 545 of it (78.4%) | 40% |
+
+**The Brier score:** 0.1996 over six terms (FETCH and the five rows). A forecast of 50% on every term would have scored 0.2500 (computed). TOP-JO's term is 0.25 either way, since its forecast was 50%.
+
+**What the read can say, by 23.3's rules (fixed before the fetch):**
+- **Reading 3** (JO-A under-built or under-typed in the release) **LOSES:** FEW did not come.
+- **Readings 1 and 2** (the male wired unlike the female; the release's JO-A and JO-B not Kim's A and B) **GAIN.** This read cannot tell them apart.
+- **NT-FEW came:** the missing transmitter predictions go with missing synapses. JO-A's 18 cells with no prediction have no output synapse in this table.
+- **B-TYPE came:** one type, JO-B1_a, gives most of JO-B's input to the GF. It could be cells that Kim would call JO-A. That is a hint toward reading 2, not a test of it.
+- There is no verdict and no claim.
+
+**What it says beyond the rules (inferences, labelled as such):**
+- **The release's JO-A is two sets of cells.**
+  - The 26 typed cells (JO-A1 to JO-A4) make 17,745 of JO-A's 17,749 synapses. That is 682.500 a cell, more than JO-B's 252.284.
+  - The 24 JO-A-unclear cells make 4 synapses in all, and 22 of the 50 JO-A cells have no output edge.
+  - 23.3's rule took reading 3 as a statement about JO-A as a whole, and on that it loses. As a statement about the unclear half alone, the numbers fit it: TYPED and NT-FEW came. The rule was fixed before the fetch, and it stands.
+- **12a's ESCAPE miss does not come from too few synapses.** The 26 typed JO-A cells give the two GFs 2 synapses (JO-A2, onto the left GF 10010), and the unclear cells give 1 (onto the right GF 10001). JO-B gives them 695. The typed cells make their synapses, and almost none of them reach the GF.
+- **Their synapses go elsewhere, spread wide.**
+  - 98.0% of JO-A's output goes to bodies that are neither JO cells nor 12a's circuit.
+  - The largest target type, SAD108, takes 4.5% and the 20th, SAD112_c, 1.6%.
+  - By name prefix, counted by code from the list of 20: six SAD types, six CB, three WED, two descending (DNg29, DNg24), and one each of GNG, AVLP and AN.
+  - What these targets do is not asked here (23.6).
+- **JO-A and JO-B share only two of their 20 largest target types:** DNg29 (JO-A 414, JO-B 388) and SAD103 (395 and 279). JO-B's list holds two of the song relay's four types (SAD051_a and SAD051_b) and the GF (DNp01, its second largest). JO-A's holds none of the relay's types and not the GF.
+- **JO-A's synapses onto JO are onto JO-A.** Of its 225 onto JO, 221 are onto JO-A cells (JO-A2 171), 4 onto the other JO, and none onto JO-B.
+- **Every group's output is lopsided by side.**
+  - Per cell, left against right: JO-A 937.167 against 27.500, JO-B 357.814 against 37.586, the other JO 588.557 against 249.407.
+  - Section 23 has no row on sides, and 23.6 left them unweighed. FEW does not turn on them: on each side alone, JO-A's output per cell is more than half of JO-B's (computed from these four numbers).
+  - With 21.11's finding that the left carries most of everything, this fits a right side less complete in the release. This read does not weigh that.
+- **For 12b** (section 22, registered, not built):
+  - Its circuit is 12a's 865 cells. It holds 2.0% of JO-A's output (225 + 137 of 17,749) and 13.7% of JO-B's (870 + 2181 of 22,201), both computed.
+  - A song in 12b would drive the GF through JO-B, as 21.11 said. Most of what both subgroups do in this male lies outside the circuit that 12b models.
+
+**The cost** (23.5 estimated a few minutes an extract, a file of at most a few megabytes, and a sweep under an hour):
+- the fetch took 16 s, with extracts of 2.2 s each;
+- the file is 1.3 MB;
+- the two sweeps took 17 and 18 minutes;
+- nothing was downloaded.
+
+**NOT CHECKED (23.8):**
+- which of readings 1 and 2 is right (23.6). It would take the cells' shapes (the AMMC zones that Kim's names come from) or recordings;
+- whether the typed JO-A cells reach the GF in two steps, through their targets. No path longer than one synapse was counted;
+- the weak synapses that the significant-only table drops (23.6). A JO-A to GF link made only of weak synapses would not be here;
+- electrical synapses (23.6): the tables count chemical synapses only;
+- JO-A's inputs (23.6);
+- what the targets do (23.6). They are reported by name only;
+- whether the right side is under-built (23.6): reported by side, not weighed;
+- JO-A's types by side. The report does not split them, so this read does not show which side the 24 unclear cells are on;
+- how many targets have no type. All 3,282 are in the annotations, and "(untyped)" is in neither list of 20, but the rest was not looked at.
+
+## 24. STAGE 12a″ REGISTRATION: does JO-A reach the Giant Fiber in two steps? (2026-12-23, written after 23.8's read and before any code for it; no input of any GF input has been computed for this; Keith: "register 2 step check and also build 12b")
+
+**Stage 12a″ is defined here, and this reading is mine.** Keith can redirect it.
+
+**Where things stand.**
+- 23.8 found that the release's typed JO-A cells make many synapses, 682.500 a cell, and give the two GFs 2. 98.0% of JO-A's output goes to bodies outside JO and 12a's circuit.
+- 23.8's NOT CHECKED asks whether JO-A reaches the GF in two steps, through its targets. That is this section's question.
+- 12b (section 22) is built as registered, and does not wait on this. 12b's circuit is 12a's cells, so a two-step route outside them is not in its model. 22.3 names inhibition from cells outside 12a's circuit as the first candidate if SAFE misses.
+
+**The question.** Through the GF's direct inputs, how strongly do JO-A and JO-B reach each GF in two steps, and with which sign?
+
+### 24.1 What was read or seen before this registration (said first)
+
+- **23.8's output, whole.** For this section:
+  - JO-A's direct synapses onto the GFs are 3: 2 onto the left (10010), 1 onto the right (10001). JO-B's are 695, and onto the left GF JO-A and JO-B give 668 together (21.11).
+  - JO-A's 20 largest target types include **CB0307 (460), SAD096 (320) and SAD107 (521)**.
+  - JO-B's include **SAD064 (560), SAD053 (404)**, the relay's SAD051_a and SAD051_b, and DNp01 itself (695).
+- **The visual work, read on 2026-11-30 and recalled now from `brain/FLY_VISUAL_INPUTS_WIP.md`** (the same three tables):
+  - **FOLLOW-UP 1:** the GFs' inputs are 1,455 rows from 1,261 cells, 36,735 synapses. By the input cell's transmitter: acetylcholine 23,468 (63.9%), GABA 11,191 (30.5%), glutamate 1,928 (5.2%). Its largest types include SAD064, 1,215 synapses, acetylcholine.
+  - **FOLLOW-UP 2:** the GABAergic input types with at least 200 synapses onto the GFs are SAD073, CL367, AN12B001, GNG300, SAD109, LHAD1g1, SAD091, **CB0307**, AVLP202, IN00A062, **SAD096**, SAD023, CB4179 and **SAD107**.
+  - FOLLOW-UP 2 also weighed what drives those inhibitory inputs, by their synapses onto the GFs. All sensory sources came to 3.7% ("Johnston's organ cells among the top sources of the SAD types"). The largest single sources were LC4, untyped cells, DNg40, SAD051, SAD053, AN19A038 and **JO-A2**.
+  - **So three of JO-A's 20 largest target types are GABAergic inputs of the GF, and JO-A2 is among the largest sources of the GF's inhibitory inputs.** The forecasts in 24.4 lean on this.
+- **`giant-fiber-input-signs.json`: its layout only, looked at for this registration to word FETCH,** as 21.1 did. Only its key names and its entries' field names were printed, no value. It holds:
+  - the two GFs;
+  - FOLLOW-UP 1's totals, its counts by transmitter and by type (`Q3`);
+  - one row for each of the 311 LC input cells (`lcCells`). It has no row for the other input cells.
+- **Not opened for this registration:** `giant-fiber-inhibition.json`, and `jo-outputs.json` beyond its reader's output (23.8).
+- **No code for this exists.** No GF input's total input has been computed for this section.
+
+### 24.2 Fixed choices
+
+- **The GFs:** 12a's two DNp01s, 10001 (right) and 10010 (left).
+- **An input of a GF:** a body with a row onto it in the significant-only weights (FOLLOW-UP 1's definition).
+- **The groups:** JO-A, JO-B and the other JO, by the release's types, as in 23.
+- **One step:** D1(S, g) is group S's synapses onto GF g.
+- **Two steps,** through each input x of g that is not a JO cell:
+  - D2(S, g) = Σ over x of w(x → g) × w(S → x) / in(x), where in(x) is x's input synapses in the table (all its rows). A term with in(x) = 0 is 0.
+  - The unit is synapses onto the GF, each weighted by the share of x's input that S gives. A direct synapse counts 1 in it.
+  - **Why this measure:** it is FOLLOW-UP 2's weighting ("weighted by synapses onto the Giant Fibers"), taken group by group. It puts a two-step path in the same unit as a direct one. It is a proxy from the wiring, not a model of activity.
+- **The sign of a two-step path** is x's predicted transmitter (consensus_nt):
+  - E2 through acetylcholine;
+  - I2 through GABA or glutamate;
+  - O2 through anything else, or none.
+  - D2 = E2 + I2 + O2. Unlike 22.2's rule for the ear's circuit, "none" does not count as exciting here: the intermediates are not sensory cells.
+- **"The GF"** without a side is both GFs summed.
+- **The data:**
+  - S → x: `vendor/male-cns/jo-outputs.json` (23's, committed).
+  - New: `vendor/male-cns/gf-two-step.json`. It holds every input row of the two GFs. For each input cell it gives the annotation (type, instance, somaSide, rootSide, statusLabel), the predicted transmitter, and the cell's input synapses and input rows in the table.
+  - It comes from the same three tables (in scratch, checked by sha256), by a new extract run twice.
+- **The numbers** are floating point; the reader prints them to 3 places.
+
+### 24.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **FETCH** (integrity) | The three tables' sha256 against PROVENANCE.md's, all the weights' rows read; the extract run twice and equal but for `fetchedAt`; the record this section's. The inputs: FOLLOW-UP 1's counts (1,455 rows, 1,261 cells, 36,735 synapses); the edges onto the GFs from JO cells are `jo-outputs.json`'s, both ways; those from 12a's circuit cells are `ear-circuit.json`'s, both ways; the inputs agree with `giant-fiber-input-signs.json` on its totals, on its counts by transmitter and by type (`Q3`), and on each of its 311 LC cells (the build settles the fields before the fetch). Every input's in(x) is at least its synapses from JO cells | All hold, or nothing is read |
+| **TWO-A** | JO-A's two-step drive onto the GF, all signs (D2) | Predicted: at least 10 times its direct drive (D1, 3 in 23.8) |
+| **A-INHIB** | JO-A's two-step drive onto the GF, by sign | Predicted: I2 greater than E2 |
+| **B-EXCITE** | JO-B onto the GF | Predicted: D1 + E2 greater than I2 |
+| **SONG-INHIB** | JO-A and JO-B together, onto the left GF (10010) | Predicted: I2 at least a quarter of their D1 onto it (668 in 21.11, so at least 167) |
+| **OUTSIDE** | JO-A's two-step drive onto the GF, by where x is | Predicted: at least half of D2 through cells that are not in 12a's circuit |
+| reported | see below | - |
+
+**Reported, not rows:**
+- D1, E2, I2 and O2 for each group onto each GF;
+- JO-A's and JO-B's 20 largest intermediates by their terms: type, transmitter, cells, synapses from the group, input, and synapses onto each GF;
+- D2 by sign for each JO-A type and each JO-B type;
+- the GFs' inputs by transmitter;
+- how much of each group's D2 passes through 12a's circuit cells, and through which.
+
+**What the read can say** (rules fixed now; inferences, not verdicts):
+- **TWO-A holding** says JO-A reaches the GF far more in two steps than in one. **If it misses,** JO-A has no strong route to the GF in two steps either.
+- **A-INHIB holding, with TWO-A,** says JO-A's two-step route to the GF runs mostly through inhibitory cells. GABA and glutamate are read as inhibitory by inference. As the wiring stands, JO-A would hold the escape neuron back in this male, not drive it. This read cannot say which of 23.8's readings 1 and 2 that fits.
+- **B-EXCITE holding** says JO-B's drive onto the GF is mostly excitatory, with its direct synapses (21.11) at its core.
+- **SONG-INHIB holding** says the song's two subgroups drive the left GF's inhibitory inputs at least a quarter as strongly as they drive the GF directly. 12b's SAFE row is then to be read with it: the inhibition 22.3 names as a candidate is in the wiring, at that size. The report says how much of it 12a's circuit holds.
+- **OUTSIDE holding** says most of JO-A's two-step route lies outside 12a's circuit, and so outside 12b's model.
+- There is no verdict and no claim.
+
+### 24.4 Forecasts (written now, before any code for this)
+
+| row | forecast | why |
+|---|---|---|
+| FETCH | 93% | A new extract on 12a's tables, checked against FOLLOW-UP 1's counts and three committed files. The risk is a definition of an input that differs from FOLLOW-UP 1's tool |
+| TWO-A | 85% | Three of JO-A's 20 largest targets are GABAergic GF inputs of at least 200 synapses a type (FOLLOW-UP 2). JO-A gives them 1,301 synapses (computed). A tenth of each type's input from JO-A would make about 20 apiece |
+| A-INHIB | 70% | The same three, and JO-A2 among the largest sources of the GF's inhibitory inputs. None of the largest input types that FOLLOW-UP 1 lists is among JO-A's 20 largest targets |
+| B-EXCITE | 95% | JO-B's direct 695 alone. JO-B also reaches SAD064, a cholinergic GF input of 1,215 |
+| SONG-INHIB | 25% | FOLLOW-UP 2 put every sensory source together at 3.7% of the GABAergic drive, about 414 weighted synapses onto both GFs (computed from 11,191). The row asks 167 from JO-A and JO-B onto the left GF alone |
+| OUTSIDE | 95% | JO-A gives 12a's circuit cells 137 synapses in all (23.8), and none of FOLLOW-UP 2's 14 inhibitory types is a type of 12a's circuit |
+
+**The Brier score:** over FETCH and the five rows (6 terms). If FETCH misses, nothing is read, and the score is FETCH's alone.
+
+### 24.5 The build (after Keith says go), the fetch, the read, the cost
+
+- **New:**
+  - `tools/maleCnsGfTwoStepExtract.py`: the extract (24.2);
+  - `brain/flyGfTwoStep.mjs`: the measures, the rows, the readings, the Brier score and FETCH;
+  - `tools/flyGfTwoStepFetch.mjs`: it hashes the tables and stops unless all three are PROVENANCE.md's, runs the extract twice, compares the runs, copies the file and writes the record;
+  - `tools/flyDayStage12aTwoAgg.mjs <inputs> <record>`: the one reader, committed before the fetch. It reads `jo-outputs.json`, `ear-circuit.json` and `giant-fiber-input-signs.json` from their places;
+  - `tools/ship/flyGfTwoStep-selfcheck.mjs`: the pure gate, on made-up tables, never the release's. It also checks this section's words;
+  - `tools/flyGfTwoStepSweep.mjs`: its mutation sweep.
+- **Then the fetch,** from the tables in scratch, checked by sha256. The file, its record and the PROVENANCE.md entry are committed unread.
+- **Then the read:** `node tools/flyDayStage12aTwoAgg.mjs vendor/male-cns/gf-two-step.json brain/flyDay-stage12a-two.fetch.json`, once, as 24.8.
+- **Cost:** nothing downloaded. Seconds an extract. The file well under a few megabytes (1,261 cells). The sweep under an hour.
+- **The note's gates** gain this one.
+
+### 24.6 NOT CHECKED (planned)
+
+- **Paths of three steps or more.** For example JO-B → the relay → an inhibitory input → the GF: FOLLOW-UP 2 named SAD051 and SAD053 among the inhibitors' largest sources.
+- **The sign.** GABA and glutamate are read as inhibitory and acetylcholine as exciting, by inference. The transmitters are predictions.
+- **The measure.** A share of a cell's input is not a share of its drive. It leaves out each cell's threshold, its other inputs' activity and timing. It is not a model.
+- **Electrical synapses,** and the weak synapses that the significant-only table drops.
+- **What the intermediates do.** They are reported by name only.
+- **Which of 23.8's readings 1 and 2 is right.**
+- **The female's two-step paths.** Kim et al. counted direct synapses.

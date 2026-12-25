@@ -69,7 +69,7 @@ const MIP_Y : array<f32, 4> = array<f32, 4>(${mipY.map(f6).join(", ")});
 const MIP_SIZE : array<f32, 4> = array<f32, 4>(${mipSize.map(f6).join(", ")});
 `;
 }
-export function atlasConstsGlsl(atlas) {
+function atlasConstsGlsl(atlas) {
     if (atlas.mipCount > 4) throw new Error(`specularProbeLit: ${atlas.mipCount} mips exceeds this material's cap of 4`);
     const mipY = atlas.mipYOffset.slice(); while (mipY.length < 4) mipY.push(mipY[mipY.length - 1] ?? 0);
     const mipSize = atlas.mipSize.slice(); while (mipSize.length < 4) mipSize.push(1);
@@ -251,7 +251,7 @@ vec2 sampleAtlasLutG(float mu, float alpha) {
 `;
 }
 
-export function specularProbeLitVertexGlsl() { return `#version 300 es
+function specularProbeLitVertexGlsl() { return `#version 300 es
 precision highp float;
 uniform mat4 viewProj;
 in vec3 p; in vec4 color; in vec4 rec; in vec3 n; in vec4 extra;

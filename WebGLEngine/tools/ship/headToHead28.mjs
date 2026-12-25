@@ -17,7 +17,9 @@ export const SEEDS = Object.freeze({ A005: [28001, 28002, 28003, 28004], A02: [2
 export const LAMBDAS = Object.freeze({ A005: 0.005, A02: 0.02, A04: 0.04, H005: 0.005, H02: 0.02, H04: 0.04 });
 /** The registered fingerprints (count, sum, sum of squares) of the three starts. */
 export const FINGERPRINTS = Object.freeze({ ACT: Object.freeze({ count: 963, sum: -2.21805099141784, sumsq: 289.3828709763427 }), HND: Object.freeze({ count: 963, sum: 0, sumsq: 248.71788106166872 }), WIP: X27.WIP_FINGERPRINT });
-export const A_IDS = Object.freeze(["a005", "a02", "a04"]), H_IDS = Object.freeze(["h005", "h02", "h04"]), Q_IDS = Object.freeze(["q005", "q02", "q04"]), M_IDS = Object.freeze(["m005", "m02", "m04"]);
+export const A_IDS = Object.freeze(["a005", "a02", "a04"]);
+const H_IDS = Object.freeze(["h005", "h02", "h04"]);
+export const Q_IDS = Object.freeze(["q005", "q02", "q04"]), M_IDS = Object.freeze(["m005", "m02", "m04"]);
 export const NEW_IDS = Object.freeze([...A_IDS, ...H_IDS]);
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "wip", ...Q_IDS, ...M_IDS, ...NEW_IDS]);
 export const fingerprint = X27.fingerprint, netArm = X27.netArm, penObjective = X27.penObjective, penScore = X27.penScore;

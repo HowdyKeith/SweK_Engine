@@ -76,7 +76,7 @@ import { reOf } from "./twoFExperiment.mjs";
 
 /** The measured sweep, recorded so the conclusion travels with its evidence and needs no re-run to be read. */
 /** WITHDRAWN v3345: these are inlet-probe measurements and do NOT describe wake stability. Kept as the record. */
-export const SWEEP_V3344_WITHDRAWN_INLET_PROBE = [
+const SWEEP_V3344_WITHDRAWN_INLET_PROBE = [
     { U: 0.080, re: 57.6, amps: [4.454, 1.949, 1.094, 0.665], factor: 0.5306 },
     { U: 0.090, re: 64.8, amps: [4.639, 1.886, 1.075, 0.643], factor: 0.5175 },
     { U: 0.095, re: 68.4, amps: [4.683, 1.862, 0.969, 0.592], factor: 0.5020 },

@@ -63,7 +63,7 @@ export function checkRecords(lines, prior) {
 }
 
 /** McNemar's exact test on paired fail flags: only the draws where exactly one fails (LONG alone above, TWO alone below). */
-export function mcnemar(a, b) {
+function mcnemar(a, b) {
     const d = a.map((x, i) => (x === b[i] ? null : x ? 1 : -1)).filter((x) => x !== null), t = d.length ? signTest(d, 0) : { above: 0, below: 0, ties: 0, p: 1 };
     return { longOnly: t.above, twoOnly: t.below, both: a.filter((x, i) => x && b[i]).length, neither: a.filter((x, i) => !x && !b[i]).length, p: t.p };
 }

@@ -38,7 +38,7 @@ export const PAGE_SITES = freeze(SITES.filter((s) => s.kind === "page").map((s) 
 /** Three pages give angularImpulse() to a JavaScript stand-in of their own and never reach box3d. */
 export const NOT_BOX3D = freeze(["box3d-demo.html:45", "es-hull-combat.html:44", "fluid-box3d.html:49"]);
 /** The pass-throughs' own lines in a file that also holds a site: a grep finds them, and they are not sites. */
-export const PASS_LINES = freeze(["physics/kaijuBox3d.js:76"]);
+const PASS_LINES = freeze(["physics/kaijuBox3d.js:76"]);
 /**
  * The files whose every line a grep for angularImpulse( finds is not a call on box3d: two pass-throughs (the facade, the slug ticker's
  * raw world), Jolt's own loader, text that names the function (main.js's and freeRotation.mjs's comments, the backlog), and this
@@ -159,7 +159,7 @@ export async function runPage(browser, origin, { page, steps }, { readyMs = 1000
     await ctx.close();
     return { run: page, page, box3dStarted, steps: done, completed: !error && done.length === steps.length, error, pageErrors: errors.slice(0, 5), ms: Date.now() - t0, tally: W.mergeTallies([tally && { ...tally, run: page }]) };
 }
-export async function runCorpusP(pages = PAGES, { root = ENG, extra = {} } = {}) {
+async function runCorpusP(pages = PAGES, { root = ENG, extra = {} } = {}) {
     const { srv, origin } = await serveTree(root, extra), browser = await launchBrowser(), out = [];
     try { for (const pg of pages) out.push(await runPage(browser, origin, pg)); }
     finally { await browser.close(); await shutdownServer(srv); }

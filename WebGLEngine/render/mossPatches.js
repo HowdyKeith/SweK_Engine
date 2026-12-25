@@ -38,6 +38,7 @@ import { VOXEL } from "../world/voxelFormat.js";
 import { terrainTopAt } from "../simulation/cameraGroundClamp.js";
 import { buildMossVoxel, slopeDensityMul } from "./mossField.js";
 import { biomeAt } from "../world/worleyBiomes.js";
+import { groupByChunk, inOrder, drawOverGround } from "./groundCover.mjs";   // drawn only over ground that is drawn, as the grass is
 
 // v4077 -- each real biome (world/worleyBiomes.js's BIOMES table) mapped to the species that actually fits it.
 // Cold/dry biomes and open desert are deliberately EXCLUDED rather than given a thin version of a wet species:
@@ -114,6 +115,8 @@ export class MossPatches {
         this.region  = opts.region  ?? 55;         // placement disk radius (world units)
         this.maxSlope = opts.maxSlope ?? 1.6;      // rise-over-run past which moss is fully derated to zero
         this._count  = 0;
+        this._drawn  = 0;                          // tufts in the last frame: the ones whose ground was drawn
+        this._layer  = null;                       // what render/groundCover.mjs draws from
         this._vao    = null;
         this._buffers = [];
         this._buildCenter = null;
@@ -165,7 +168,8 @@ export class MossPatches {
         if (this._vao) { try { gl.deleteVertexArray(this._vao); } catch {} this._vao = null; }
         for (const b of this._buffers) { try { gl.deleteBuffer(b); } catch {} }
         this._buffers = [];
-        this._count = 0;
+        this._layer = null;
+        this._count = this._drawn = 0;
     }
 
     /** Scatter moss patches on real terrain around (cx, cz), on stone/dirt only and slope-derated. */
@@ -222,21 +226,24 @@ export class MossPatches {
 
         const vao = gl.createVertexArray();
         gl.bindVertexArray(vao);
+        // Sent to the GPU chunk by chunk, so that the ones on a chunk that is not drawn can be left out.
+        const { order, groups } = groupByChunk(offs, world.chunkSize || 16);
+        this._layer = { count: this._count, groups, arrays: [], from: 0 };
         const mk = (data, loc, size, divisor) => {
             const b = gl.createBuffer();
             gl.bindBuffer(gl.ARRAY_BUFFER, b);
-            gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+            gl.bufferData(gl.ARRAY_BUFFER, divisor ? inOrder(data, order, size) : data, gl.STATIC_DRAW);
             gl.enableVertexAttribArray(loc);
             gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
-            if (divisor) gl.vertexAttribDivisor(loc, divisor);
+            if (divisor) { gl.vertexAttribDivisor(loc, divisor); this._layer.arrays.push({ buffer: b, loc, width: size }); }
             this._buffers.push(b);
         };
         mk(this._clump, 0, 3, 0);
-        mk(new Float32Array(offs),   1, 3, 1);
-        mk(new Float32Array(scl),    2, 1, 1);
-        mk(new Float32Array(rot),    3, 1, 1);
-        mk(new Float32Array(colTop), 4, 3, 1);
-        mk(new Float32Array(colBot), 5, 3, 1);
+        mk(offs,   1, 3, 1);
+        mk(scl,    2, 1, 1);
+        mk(rot,    3, 1, 1);
+        mk(colTop, 4, 3, 1);
+        mk(colBot, 5, 3, 1);
         gl.bindVertexArray(null);
         this._vao = vao;
         this._clumpVerts = this._clump.length / 3;
@@ -267,12 +274,12 @@ export class MossPatches {
         const cullWas = gl.isEnabled(gl.CULL_FACE);
         if (cullWas) gl.disable(gl.CULL_FACE);
         gl.bindVertexArray(this._vao);
-        gl.drawArraysInstanced(gl.TRIANGLES, 0, this._clumpVerts, this._count);
+        this._drawn = drawOverGround(gl, this._layer, this._clumpVerts, env.hasGround);
         gl.bindVertexArray(null);
         if (cullWas) gl.enable(gl.CULL_FACE);
     }
 
     setDensity(n) { this.patches = Math.max(0, n | 0); this._buildCenter = null; }
     setMaxSlope(s) { this.maxSlope = Math.max(0, +s || 0); this._buildCenter = null; }
-    getState() { return { enabled: this.enabled, patches: this.patches, count: this._count, maxSlope: this.maxSlope }; }
+    getState() { return { enabled: this.enabled, patches: this.patches, count: this._count, drawn: this._drawn, maxSlope: this.maxSlope }; }
 }

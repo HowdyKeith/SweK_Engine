@@ -15,6 +15,7 @@ import { loadWeights } from "../../physics/learned/nedoNet.mjs";
 import { makeNedoGpu } from "../../physics/learned/nedoWgsl.mjs";
 import { makeNedoGpuWide } from "../../physics/learned/nedoWgslWide.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const args = process.argv.slice(2);
@@ -54,8 +55,11 @@ async function read() {
     r.identity = await H.identity(fixtures, one, wide, SIDES);
     console.log(`[h119] identity: ${r.identity.filter((c) => c.identical).length} of ${r.identity.length} bit-identical`);
     r.timing = [];
+    const card = await startCard();
     for (const s of SIDES) { r.timing.push(await H.timingAt(W, one, wide, s)); console.log(`[h119] timed ${s}x${s}`); }
+    r.card = await card.end();
     write(r);
+    console.log(r.card.line);
     exitCleanly(0);
 }
 

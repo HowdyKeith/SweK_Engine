@@ -49,14 +49,14 @@ import { Flip2D, FLUID } from "../../fluid/flip2d.mjs";
 import { pathToFileURL } from "node:url";
 export const FLIP2D_MODES = ["hydrostatic", "forceslate"];
 
-export const FLIP2D_OBSERVABLES = [
+const FLIP2D_OBSERVABLES = [
     "slopePerCell", "slopeExact", "slopeErrFrac", "linearityR2",
     "topCellPressure", "topCellExact", "fluidCellsInColumn", "particles", "steps",
 ];
 
 const DEF = { nx: 16, ny: 32, h: 1, gravity: -9.81, dt: 1 / 60, steps: 400, iters: 120, seed: 1 };
 
-export function flip2dDefaults(hyp) {
+function flip2dDefaults(hyp) {
     const h = { mode: "hydrostatic", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);

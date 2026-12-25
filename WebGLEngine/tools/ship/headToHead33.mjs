@@ -30,8 +30,9 @@ export function reflyOf(wip, h27, h29, h30, fresh, { range = REFLY, seconds = SE
     return { range, seconds, dark: { c02: a.dark.c02, s02_1800: a.dark.s02_1800 }, lit: { c02: a.lit.c02, s02_1800: a.lit.s02_1800 } };
 }
 export const fixtureOf = X27.fixtureOf;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
-export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
+const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
+export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt;
+const lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 /** The audit as { dark, lit } of the pooled ids: H32's stored runs of the arms named, then this audit's, in that order. */
 export const pooledOf = (au, arms) => { const o = { dark: {}, lit: {} }; for (const a of [...new Set(["autopilot", ...arms])]) for (const c of ["dark", "lit"]) o[c][a] = [...au.prior[c][a], ...au[c][a]]; return o; };

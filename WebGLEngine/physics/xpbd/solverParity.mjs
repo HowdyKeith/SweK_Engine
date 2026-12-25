@@ -64,7 +64,8 @@ import { clothFrame } from "./clothLoop.js";
 import { findCollisionPairs } from "./selfCollide.js";
 import { drape, SPACING, coherenceCeiling, CLOSE_FRAMES } from "./clothSoak.mjs";
 
-export const DT = 0.016, GRAVITY = [0, -10, 0];
+const DT = 0.016;
+export const GRAVITY = [0, -10, 0];
 export const V3605_DEFAULT_PATH = { pos: "79fa2d70bee94487", vel: "a9360b138c81bad8" };
 
 /** The fixture clothLoop-selfcheck itself uses, rebuilt here so the vacuity is measured and not quoted. */

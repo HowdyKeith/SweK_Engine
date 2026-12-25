@@ -15,6 +15,7 @@ import * as H from "./headToHead98.mjs";
 import { loadWeights } from "../../physics/learned/nedoNet.mjs";
 import { makeNedoGpu } from "../../physics/learned/nedoWgsl.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ENG, "tools/ship/head-to-head98.json");
@@ -69,12 +70,15 @@ async function run() {
     const r = { steps, adapter: [info.vendor, info.architecture, info.description].filter(Boolean).join(" / ") || "unnamed" };
     r.forward = await H.forwardCompare(fixtures, W, network);
     r.solver = await H.solverCompare(fixtures, W, network);
+    const card = await startCard();
     r.timing = await H.timing(W, network);
+    r.card = await card.end();
     r.lab = H.labRuns(W, steps);
     r.page = H.pageWiring(fs.readFileSync(path.join(ENG, "physics-lab.html"), "utf8"));
     r.browser = flag("--no-browser") ? null : await browserRun();
     fs.writeFileSync(OUT, JSON.stringify(r, null, 1) + "\n");
     for (const l of H.report(r, { steps })) console.log(l);
+    console.log(r.card.line);
     exitCleanly(0);
 }
 

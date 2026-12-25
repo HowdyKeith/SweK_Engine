@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as H from "./headToHead141.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2), SMOKE = args.includes("--allow-software");
 const OUT = path.join(ENG, "brain/rig-results", SMOKE ? "head-to-head141-smoke.json" : "head-to-head141.json");
@@ -22,10 +23,11 @@ async function read() {
     const name = [info.vendor, info.architecture, info.description].filter(Boolean).join(" / ") || "unnamed", hw = H.adapterIsHardware(name);
     if (!hw && !SMOKE) { write({ round: "H141", adapter: name, smoke: false }); exitCleanly(0); return; }
     const dev = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize, maxBufferSize: adapter.limits.maxBufferSize } });
-    const t0 = Date.now();
+    const card = await startCard(), t0 = Date.now();
     const reading = await H.readOn(dev, { BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ...(SMOKE ? { size: { n: 20000, E: 1000000, seed: 1 }, warm: 36, timed: 180 } : {}) });
-    const full = { round: "H141", adapter: name, smoke: SMOKE, ...reading }, cks = H.checks(full, name, hw);
+    const full = { round: "H141", adapter: name, smoke: SMOKE, ...reading, card: await card.end() }, cks = H.checks(full, name, hw);
     write({ ...full, checks: cks, verdict: H.verdictOf(full, cks), seconds: (Date.now() - t0) / 1000 });
+    console.log(full.card.line);
     exitCleanly(0);
 }
 if (args[0] === "read") await read();

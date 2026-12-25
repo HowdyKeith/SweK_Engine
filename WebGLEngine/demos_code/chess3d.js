@@ -6,6 +6,7 @@
 // are voxel until you reassign them in the Customize-pieces panel. A floating class hat
 // (shape=class, color=side) can be toggled on to disambiguate when types share a model.
 import * as C from "../simulation/ChessGame.js";
+import { tellAvatars } from "../ui/engineMoods.mjs";
 import { buildVoxelMesh } from "../gpu/voxelCreature.js";
 
 const CELL = 4, FLOOR_Y = 1, N = 8, CTR = (N - 1) / 2;
@@ -225,6 +226,7 @@ export default {
                 status.textContent = msg; return;
             }
             const st = C.status(S.game);
+            if (S.game.winner) tellAvatars(S.game.winner === "draw" ? "gameDrawn" : S.game.winner === "w" ? "gameWon" : "gameLost", S.game);
             status.textContent = S.game.winner === "draw" ? "Stalemate \u2014 draw." : S.game.winner ? (S.game.winner === "w" ? "You win!" : "AI wins!") : (S.thinking ? "AI thinking\u2026" : (S.game.turn === "w" ? "Your move" : "Black") + (st === "check" ? " \u2014 check!" : ""));
         }
         respawnPieces(); render();

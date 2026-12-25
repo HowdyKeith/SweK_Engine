@@ -9,8 +9,11 @@ import { armOf } from "./headToHead151.mjs";
 import { RIG_H142 } from "./headToHead144.mjs";
 import { ofTypes, parseAnnotations, TYPES } from "./headToHead158.mjs";
 
-export const STEPS = 10000, HZ = 150, LOW_HZ = 75, SEEDS = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]), SUGAR_FOUND = 20, RIGHT_LB3B = 12, H158_R = 44;
-export const RUNAWAY_X = 5, SLICE = 1000, SHIU_MN9 = "720575940660219265";
+export const STEPS = 10000, HZ = 150, LOW_HZ = 75, SEEDS = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+const SUGAR_FOUND = 20;
+export const RIGHT_LB3B = 12, H158_R = 44;
+export const RUNAWAY_X = 5, SLICE = 1000;
+const SHIU_MN9 = "720575940660219265";
 export { RIG_H142, parseAnnotations };
 
 export function h162Reference(file = new URL("../../brain/rig-results/head-to-head162.json", import.meta.url)) {

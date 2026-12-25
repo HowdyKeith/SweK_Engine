@@ -40,7 +40,7 @@ import { vCirc, mIsothermal, mDisk, enclosedNumeric, massDiscrepancy, G_ASTRO } 
 // its own answer.
 const LIT_COEFF = 1.266932;
 
-export const ASTROPARTICLE_OBSERVABLES = [
+const ASTROPARTICLE_OBSERVABLES = [
     "unitarityErr", "amplitudeErr", "phaseErr", "coeffErr",
     "unitary", "amplitudeFromAngle", "phaseFromConstant", "constantDerived",
     "closureErr", "matterExponentErr", "radiationExponentErr", "matterAgeErr", "radiationAgeErr",

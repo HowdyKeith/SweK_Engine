@@ -15,6 +15,7 @@
 
 import { rootArch } from "../world/rootArch.js";
 import { findRootArchSite } from "../world/rootArchPlace.js";
+import { chunkKeyAt } from "./groundCover.mjs";
 
 const VS = `#version 300 es
 layout(location=0) in vec3 aPos;
@@ -150,6 +151,8 @@ export class RootArchLandmark {
             this._lastTryMs = now;
             if (!this.place()) return;
         }
+        // It stands on the ground, so it is drawn only when that ground is (render/groundCover.mjs).
+        if (env.hasGround && !env.hasGround(chunkKeyAt(this._placement.x, this._placement.z, this.world.chunkSize || 16))) return;
         const gl = this.gl;
         const mvp = camera.getViewProjMatrix?.();
         if (!mvp) return;

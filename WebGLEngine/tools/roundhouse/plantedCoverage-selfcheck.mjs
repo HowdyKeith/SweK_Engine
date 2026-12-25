@@ -12,7 +12,7 @@
 // ARE GOOD NEGATIVES AND THEY ARE NOT PLANTED ERRORS -- each is expressed in its own vocabulary, in its own
 // mode, so nothing in the tree can count them. TWO THINGS WEARING ONE LABEL, which is the most repeated shape
 // in this project's failure list, and the reason a derived census beats a remembered one.
-import { plantedCoverage, readsPlantedKnob, parseRegistry } from "./plantedCoverage.mjs";
+import { plantedCoverage, readsPlantedKnob, parseRegistry, declaredPlantMode } from "./plantedCoverage.mjs";
 import * as D from "./devices.mjs";
 import { ratchet } from "./coverage.mjs";
 import { codeOnly } from "../ship/sourceScan.mjs";
@@ -175,5 +175,9 @@ say(r.covered.length + " of " + r.registered + " binds carry a live planted erro
         "probed separately, reported separately, and kept out of the coverage total on purpose");
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: plantedCoverage.mjs "if (!(device.modes || []).includes(device.plantMode)) return null;" made "".
+{ const d = { modes: ["free", "bent"], plantMode: "bent", plantFlips: "precessed" }, r = declaredPlantMode(d);
+  ok("declaredPlantMode reads a plant only when the device names a mode it has and the observable that mode overturns", r && r.mode === "bent" && r.flips === "precessed" && [{ ...d, plantMode: "gone" }, { ...d, plantFlips: undefined }, { ...d, plantMode: undefined }, { ...d, modes: undefined }, null, {}].every((x) => declaredPlantMode(x) === null), JSON.stringify(r)); }
 console.log(failed ? "\n[plantedCoverage-selfcheck] FAILED " + failed : "\n[plantedCoverage-selfcheck] all checks pass");
 process.exit(failed ? 1 : 0);

@@ -13,7 +13,7 @@ import { HARDWARE_ARGS } from "./webgpuHarness.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2), SMOKE = args.includes("--smoke");
 const OUT = path.join(ENG, "brain/rig-results", SMOKE ? "head-to-head145-smoke.json" : "head-to-head145.json");
-const write = (r) => { fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(r, null, 1) + "\n"); for (const l of H.report(r)) console.log(l); console.log("[h145] written " + path.relative(ENG, OUT)); };
+const write = (r) => { fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(r, null, 1) + "\n"); for (const l of H.report(r)) console.log(l); console.log("[h145] written " + path.relative(ENG, OUT).replace(/\\/g, "/")); };
 
 if (args[0] === "read") {
     const { resolvePlaywright, browserSkipReason } = await import("./playwrightResolve.mjs");

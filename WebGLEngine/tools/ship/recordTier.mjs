@@ -97,7 +97,7 @@ export function tierGates({ root = ENG } = {}) {
  * SWEEP_CONTENTION_V4562 measured inflating a serial reading by a 2.41x median, and a tier that produced a
  * false red on its own parallelism would be worse than no tier.
  */
-export function runTier({ root = ENG, capMs = null, onProgress = null, write = true } = {}) {
+function runTier({ root = ENG, capMs = null, onProgress = null, write = true } = {}) {
     const gates = tierGates({ root });
     const prior = readFile();
     const cap = tierCapMs(prior, gates);

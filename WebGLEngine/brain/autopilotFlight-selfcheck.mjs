@@ -225,6 +225,9 @@ console.log("\n9. THE JET'S FRONT DOOR (the flights are brain/autopilotJet-selfc
     ok("!! jetPilot is decide() with the cruise gains on the jet's model and jetFightPilot the fighting gains on it (bit for bit), pilotFor(model, gains) is that same function for any model and any gains, and the two jet pilots are not the same pilot",
        same(cj, dj) && same(cf, df) && same(AF.pilotFor(jet, J)(s0, T), dj) && same(AF.pilotFor(jet, JF)(s0, T, [0, 0, 0]), df) && !same(cj, cf)
        && same(AF.pilotFor(model)(TRIM_AT(45), LEVEL), AF.pilot(TRIM_AT(45), LEVEL)));
+    const JB = AF.AUTOPILOT_JET_BOMBER, cb = AF.jetBomberPilot(s0, T), db = AF.decide(s0, T, [0, 0, 0], { ...JB, model: jet }).controls;
+    ok("!! AUTOPILOT_JET_BOMBER (2026-12-22, Keith's default for the bomber fight's jets, docs/BOMBER-JET-DEFAULT.md) is AUTOPILOT_JET_FIGHT with kVsPitch 0.36 and nothing else, frozen; jetBomberPilot is decide() with it on the jet's model, bit for bit, and is not jetFightPilot",
+       Object.isFrozen(JB) && Object.keys({ ...JF, ...JB }).filter((k) => JF[k] !== JB[k]).join() === "kVsPitch" && JB.kVsPitch === 0.36 && JF.kVsPitch === 0.12 && same(cb, db) && !same(cb, cf));
 }
 
 console.log(fails ? `\nautopilotFlight-selfcheck: ${fails} FAILED` : "\nautopilotFlight-selfcheck: all checks pass");

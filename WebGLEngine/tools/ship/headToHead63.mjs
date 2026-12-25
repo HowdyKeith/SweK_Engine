@@ -14,8 +14,10 @@ export const TRAIN = X32.TRAIN, HELD = X32.HELD, ITERS = 900, CHECKPOINTS = Obje
 export const GROUPS = Object.freeze(["Y02"]), SEEDS = Object.freeze({ S02: Object.freeze([26011, 26012, 26013, 26014]), T02: Object.freeze([26031, 26032, 26033, 26034]), Y02: Object.freeze(Array.from({ length: 8 }, (_, i) => 31001 + i)) });
 export const OLD_IDS = Object.freeze([...SEEDS.S02.map((s) => "s02_" + s), ...SEEDS.T02.map((s) => "t02_" + s)]), V_IDS = Object.freeze(SEEDS.Y02.map((s) => "y02_" + s)), NET_IDS = Object.freeze([...OLD_IDS, ...V_IDS]);
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q02", ...NET_IDS]);
-export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm, flyPen = X32.flyPen;
-export const STATE_VERSION = X32.STATE_VERSION, STATE_EVERY = X32.STATE_EVERY, saveStateAtomic = X32.saveStateAtomic;
+export const fingerprint = X27.fingerprint;
+const WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm;
+export const flyPen = X32.flyPen;
+export const STATE_EVERY = X32.STATE_EVERY, saveStateAtomic = X32.saveStateAtomic;
 export const LAST = CHECKPOINTS[CHECKPOINTS.length - 1];
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
 const wOk = (w) => (Array.isArray(w) || ArrayBuffer.isView(w)) && w.length === WEIGHT_COUNT && Array.from(w).every(Number.isFinite);
@@ -66,12 +68,15 @@ export function audit(h27, old, fresh, { range = IDS, seconds = SECONDS, arms = 
 /** Wip's penalised value on the 72 train ids at 0.02 (the first scored candidate of every search). */
 export const startVal = (wip, { seconds = SECONDS, flyFn = flyPen, train = TRAIN } = {}) => X32.startVal(wip, { seconds, flyFn, train });
 export const fixtureOf = X27.fixtureOf;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
-export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
+const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
+export const penGainAt = X27.penGainAt;
+const penPair = X27.penPair;
+const lostBoth = X27.lostBoth;
+export const penRunsAt = X27.penRunsAt;
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 const pen = (au, a, b) => penPair(au, a, b, PRICE);
 /** An arm's mean penalised priced score at 0.02 over the audit ids. */
-export const penMean = (au, a) => avg(penRunsAt(au, a, PRICE).map((r) => r.score));
+const penMean = (au, a) => avg(penRunsAt(au, a, PRICE).map((r) => r.score));
 /** The stored held-out values: the eight long networks at 1800 (from their stored rows, in the order s02, t02) and the eight short at 900 (from the Y02 search): { long: [8], short: [8] }. */
 export function hoValues(au) { return { long: au.old.map((n) => n.stored), short: SEEDS.Y02.map((s) => cpOf(au.search.find((r) => r.group === "Y02" && r.seed === s), LAST).heldScore) }; }
 /** The index of the best held-out value in a list (the first on a tie), restricted to the indexes given (default all). */
@@ -93,7 +98,7 @@ export function pickByN(au, sizesShort = [1, 2, 4, 8], sizesLong = [1, 2, 4, 8])
     return { short: one(h.short, V_IDS, sizesShort), long: one(h.long, OLD_IDS, sizesLong) };
 }
 /** The arm id of the short pick. */
-export const champArm = (au) => "y02_" + champion(au.search, LAST).seed;
+const champArm = (au) => "y02_" + champion(au.search, LAST).seed;
 /** The registered verdict, eight parts joined by "; " (part E holds a "; " inside), every reading at 0.02. */
 export function verdictOf(au) {
     const h = hoValues(au), g = groupsOf(au), c = champArm(au), p = picks(au), bestShort = V_IDS.reduce((b, a) => (penMean(au, a) > penMean(au, b) ? a : b), V_IDS[0]), rd = (a, b = "c02") => word(pen(au, a, b).reading);

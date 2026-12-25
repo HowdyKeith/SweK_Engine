@@ -6,6 +6,7 @@
 //   N2 the slide on whatever the closing speed        -> 1 red
 //   N3 the slide also replaces the target altitude    -> 1 red
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";

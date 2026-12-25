@@ -331,9 +331,16 @@ console.log("\n5. LOAD THE REAL PAGE AND CLICK THE BUTTON");
             // MATCH, and only then attribute a difference to the effect.
             await pg.click("#play");
             await pg.waitForTimeout(400);
-            const still1 = await shot("paused, first");
-            await pg.waitForTimeout(400);
-            const still2 = await shot("paused, second");
+            // 2026-12-23 -- WAIT FOR STILL, NOT FOR 400 ms: beside other gates the last drawn frame could land after the first
+            // capture (red once inside a run, green 4 of 4 alone). Up to six captures, 400 ms apart, until two in a row match;
+            // a page that is really moving never gives two, and is red below.
+            let still1 = await shot("paused, first"), still2 = null;
+            for (let i = 0; i < 5; i++) {
+                await pg.waitForTimeout(400);
+                still2 = await shot("paused, again");
+                if (Buffer.compare(Buffer.from(still1), Buffer.from(still2)) === 0 || i === 4) break;
+                still1 = still2;
+            }
             const before = await state();
             const imgOff = await shot("effect off");
             step = "the attach";
@@ -496,3 +503,4 @@ console.log("unchecked here: WHETHER THE EFFECT LOOKS RIGHT ON THE ORRERY. This 
     "PRESENTING to the page's canvas -- this shell loses the device on any canvas-targeted pass, so the WebGPU " +
     "route above rendered offscreen; section 5 loads the page without WebGPU and gets the WebGL2 fallback.");
 process.exit(fails ? 1 : 0);
+// 2026-12-23, after the wait for two matching captures: the pause button left playing -> 3 red, the CONTROL row first.

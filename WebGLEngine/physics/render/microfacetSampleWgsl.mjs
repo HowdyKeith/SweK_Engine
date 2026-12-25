@@ -412,7 +412,7 @@ export function estimateEmulated(alpha, cosO, { nStrat = 128, laneCount = 64, st
 }
 
 /** bounceWeight at binary32: G2 height-correlated, F = 1, and the analytic cancellation already taken. */
-export function weightEmulated(cosO, cosI, cosH, dotOH, alpha) {
+function weightEmulated(cosO, cosI, cosH, dotOH, alpha) {
     const fr = Math.fround;
     if (cosI <= 0 || cosO <= 0) return 0;
     const lo = lambdaEmulated(cosO, alpha), li = lambdaEmulated(cosI, alpha);

@@ -48,7 +48,7 @@ import { SCENE_TRIAGE } from "../../physics/labScenes.mjs";
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 /** Areas that are tooling rather than physics. Split out at v3582 for exactly this kind of question. */
-export const TOOLING_AREAS = new Set(["ship", "method"]);
+const TOOLING_AREAS = new Set(["ship", "method"]);
 export const isPhysics = (i) => !TOOLING_AREAS.has(i.area);
 
 const hasSplit = (gate) => {

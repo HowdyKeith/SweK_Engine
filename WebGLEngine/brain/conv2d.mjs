@@ -125,7 +125,7 @@ export function conv2dCpuF16Fma(x, H, W, layer) { return forward(x, H, W, layer,
 
 // ---- HALF-PRECISION STORAGE (the denoiser arc, round 57: pre-registration section 129) -----------------------------------
 /** The value of a binary16's 16 bits: the inverse of f16bits over every finite value, the infinities and NaN. */
-export function f16fromBits(b) {
+function f16fromBits(b) {
     const s = b & 0x8000 ? -1 : 1, e = (b >> 10) & 31, m = b & 1023;
     if (e === 31) return m ? NaN : s * Infinity;
     return e === 0 ? s * m * 2 ** -24 : s * (1 + m / 1024) * 2 ** (e - 15);

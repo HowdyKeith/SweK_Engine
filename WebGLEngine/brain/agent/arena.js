@@ -53,9 +53,9 @@ const MOVES = [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]];
 const nearestThreatDist = (pos, threats) => threats.reduce((m, tp) => Math.min(m, manhattan(pos, tp)), 99);
 
 // ---- the policies (a policy maps state -> a move) --------------------------------------------------
-export function randomPolicy(pos, arena, threats, rng) { const m = MOVES[Math.floor(rng() * 4)]; return m; }
+function randomPolicy(pos, arena, threats, rng) { const m = MOVES[Math.floor(rng() * 4)]; return m; }
 export function greedyPolicy(pos, arena, threats) { return stepToward(pos, arena.goal); }          // rush: straight at the goal
-export function reflexPolicy(pos, arena, threats) {                                                // reactive: dash, sidestep an adjacent threat
+function reflexPolicy(pos, arena, threats) {                                                // reactive: dash, sidestep an adjacent threat
     const want = stepToward(pos, arena.goal);
     const next = [clamp(pos[0] + want[0], 0, arena.size - 1), clamp(pos[1] + want[1], 0, arena.size - 1)];
     if (nearestThreatDist(next, threats) <= 1) {
@@ -66,7 +66,7 @@ export function reflexPolicy(pos, arena, threats) {                             
     return want;
 }
 // tactics the bandit chooses among
-export const flankTactic = (pos, arena, threats) => {                                              // proactive: progress that maximises threat distance
+const flankTactic = (pos, arena, threats) => {                                              // proactive: progress that maximises threat distance
     let best = [0, 0], bestScore = -1e9;
     for (const m of MOVES) {
         const n = [clamp(pos[0] + m[0], 0, arena.size - 1), clamp(pos[1] + m[1], 0, arena.size - 1)];
@@ -77,8 +77,8 @@ export const flankTactic = (pos, arena, threats) => {                           
     }
     return best;
 };
-export const holdTactic = (pos, arena, threats) => nearestThreatDist(pos, threats) <= 2 ? [0, 0] : stepToward(pos, arena.goal);  // wait out a close threat
-export const rushTactic = greedyPolicy;
+const holdTactic = (pos, arena, threats) => nearestThreatDist(pos, threats) <= 2 ? [0, 0] : stepToward(pos, arena.goal);  // wait out a close threat
+const rushTactic = greedyPolicy;
 export const TACTICS = { rush: rushTactic, flank: flankTactic, hold: holdTactic };
 
 // ---- one episode -----------------------------------------------------------------------------------

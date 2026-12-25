@@ -17,7 +17,11 @@ import { makeFastForward } from "../../physics/learned/nedoNetFast.mjs";
 import { createState, step } from "../../physics/learned/nedoSolver.mjs";
 import { STEP_WGSL } from "../../physics/learned/nedoResident.mjs";
 
-export const GRAD_TOL = H125.GRAD_TOL, STEP_TOL = H125.STEP_TOL, STEPS = 3, ITERS = 20, DIFFER = 100 * H125.GRAD_TOL;
+export const GRAD_TOL = H125.GRAD_TOL;
+const STEP_TOL = H125.STEP_TOL;
+export const STEPS = 3;
+const ITERS = 20;
+export const DIFFER = 100 * H125.GRAD_TOL;
 
 /** The step kernel without H131's block: what H125 shipped, for check 2's bitwise comparison. */
 export function withoutExactBlock(code = STEP_WGSL) {

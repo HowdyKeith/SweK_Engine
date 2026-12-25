@@ -373,6 +373,9 @@ export const INSCOPE_ARRIVALS_SINCE_V4435 = Object.freeze([
  * is a second list rather than a fudged total.
  */
 export const OUTOFSCOPE_ARRIVALS_SINCE_V4435 = Object.freeze([
+    Object.freeze({ file: "tools/ship/rtViewerMetal-selfcheck.mjs", at: "v4952",
+        why: "the gate of the path tracer's coloured metals: it packs a cube with bvhBuffersFromMesh and draws it through the viewer's own session. " +
+             "It uses mesh/meshBVH.mjs and builds none of its own, as rtViewer-selfcheck.mjs beside it does" }),
     // *** v4647q -- THE BRANCH'S OWN BVH BRIDGE, AND ITS GATE. ***
     Object.freeze({ file: "mesh/colliderFromGLB.mjs", at: "v4629",
         why: "the bridge from a parsed GLB to a MeshBVH, written for TASK BOARD #79. It lives in top-level " +
@@ -497,6 +500,7 @@ export const BVH_AT_V4435 = Object.freeze({
         "tools/ship/kaijuGroundCollider-selfcheck.mjs",   // v4778
         "tools/ship/meshBVH-selfcheck.mjs",
         "tools/ship/platformCarryWorld-selfcheck.mjs", "tools/ship/rtViewer-selfcheck.mjs",   // v4778
+        "tools/ship/rtViewerMetal-selfcheck.mjs",   // v4952
         "tools/ship/splatMesh-selfcheck.mjs",
         "tools/ship/splatWalkWorld-selfcheck.mjs", "tools/ship/wgslCorpus.mjs",
         "tools/ship/worldColliderBVH-selfcheck.mjs",   // v4778

@@ -15,7 +15,8 @@ import * as X32 from "./headToHead32.mjs";
 export const IDS = Object.freeze({ from: 45200, to: 45399 }), SECONDS = X27.SECONDS, WEIGHT_COUNT = X27.WEIGHT_COUNT, LAW_C02 = X27.LAW_C02, PRICE = 0.02;
 export const NEW_TRAIN = Object.freeze([Object.freeze({ from: 60000, to: 60023 }), Object.freeze({ from: 61000, to: 61047 })]), OLD_TRAIN = X32.TRAIN;
 export const HELD = X32.HELD, SIGMA = X30.SIGMA, MAXK = X30.MAXK;
-export const ITERS = X32.ITERS, CHECKPOINTS = X32.CHECKPOINTS, STATE_EVERY = X32.STATE_EVERY, STATE_VERSION = X32.STATE_VERSION;
+export const ITERS = X32.ITERS, CHECKPOINTS = X32.CHECKPOINTS, STATE_EVERY = X32.STATE_EVERY;
+const STATE_VERSION = X32.STATE_VERSION;
 export const GROUPS = Object.freeze(["N72"]), SEEDS = Object.freeze({ N72: [26011, 26012, 26013, 26014] });
 export const S_IDS = Object.freeze(X32.SEEDS.S02.map((s) => "s02_" + s)), T_IDS = Object.freeze([26031, 26032, 26033, 26034].map((s) => "t02_" + s)), N_IDS = Object.freeze(SEEDS.N72.map((s) => "n72_" + s));
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q02", ...S_IDS, ...T_IDS, ...N_IDS]);
@@ -84,7 +85,8 @@ export function audit(wip, h27, s32, t34, fresh, { range = IDS, seconds = SECOND
 /** Wip's penalised value at 0.02 on the train ids (the first parent of every search): the new 72 by default. */
 export const startVal = (wip, { seconds = SECONDS, flyFn = flyPen, train = NEW_TRAIN } = {}) => X30.netObj(wip, train, PRICE, seconds, flyFn);
 export const fixtureOf = X27.fixtureOf;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
+export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf;
+const extraPower = X27.extraPower;
 export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 const pen = (au, a, b, p = PRICE) => penPair(au, a, b, p);

@@ -25,7 +25,7 @@ import { denoise } from "./denoiseNet.mjs";
 import { cameraBasis } from "../physics/render/pathTracer.mjs";
 
 export const UP_CHANNELS = 12;
-export const UP_TAPS = 16;
+const UP_TAPS = 16;
 /** Three 3 x 3 layers of 16, then the 16-logit head as a 1 x 1 layer -- the denoiser's kernel network's shape at another width. */
 export const UP_SHAPE = Object.freeze([Object.freeze([UP_CHANNELS, 16, "relu"]), Object.freeze([16, 16, "relu"]), Object.freeze([16, 16, "relu"]), Object.freeze([16, UP_TAPS, "none", 1])]);
 /** Section 148's schedule: the denoiser's TRAIN (1500 steps, batches of 4 crops of 32), the crop at FULL size, on even corners. */

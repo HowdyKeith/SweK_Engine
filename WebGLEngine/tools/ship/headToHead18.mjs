@@ -15,8 +15,9 @@ export const SECONDS = 160, ITERS = 300, SIGMA_FRAC = 0.1, FULL_THROTTLE = 0.9, 
 export const LAMBDAS = Object.freeze([0.01, 0.02, 0.04]);
 export const SEEDS = Object.freeze({ "0.01": Object.freeze([18001, 18002, 18003, 18004]), "0.02": Object.freeze([18011, 18012, 18013, 18014]), "0.04": Object.freeze([18021, 18022, 18023, 18024]) });
 export const CHAMP_IDS = Object.freeze(["c01", "c02", "c04"]);
-export const BOX = H17.BOX, WEIGHT_NAMES = H17.WEIGHT_NAMES, H16_LAW = H17.H16_LAW, insideBox = H17.insideBox, edgeCount = H17.edgeCount, EDGE_FRAC = H17.EDGE_FRAC;
-export const NET_IDS = H15.NET_IDS, REFERENCE_ID = "sched*2", IDENT_ID = "law0", H16_ID = "h16";
+export const BOX = H17.BOX, WEIGHT_NAMES = H17.WEIGHT_NAMES, H16_LAW = H17.H16_LAW, insideBox = H17.insideBox, EDGE_FRAC = H17.EDGE_FRAC;
+export const NET_IDS = H15.NET_IDS;
+const REFERENCE_ID = "sched*2", IDENT_ID = "law0", H16_ID = "h16";
 export const ARM_IDS = Object.freeze(["autopilot", IDENT_ID, ...CHAMP_IDS, H16_ID, REFERENCE_ID, ...NET_IDS]);
 const clampTo = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const gauss = (rng) => { let u = 0, v = 0; while (!u) u = rng(); while (!v) v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };

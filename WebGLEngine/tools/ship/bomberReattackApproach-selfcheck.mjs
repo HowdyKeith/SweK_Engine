@@ -7,6 +7,7 @@
 //   P3 NOSE OFF's line at 0.02 rad, not 0.2                -> 4 red (the constants, the stops, seed 11, the reading)
 //   P4 the straight arm flown in the wide geometry         -> 2 red (STRAIGHT as flown, the source row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";

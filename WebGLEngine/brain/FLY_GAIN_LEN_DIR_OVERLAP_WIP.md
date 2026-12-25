@@ -86,3 +86,10 @@ added, in the direction of each half: on lives where the whole correction helps,
 have added, and on lives where it harms, a little of the other's harm. It is small (well under a tenth of the whole correction's
 gain or cost on each half) and it is not the reason the correction costs on HIGH lives: there DIR alone costs about as much as
 BEFORE. Of these flies on these lives in this scene; nothing here is of the animal.
+
+**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).** **This round's word is WITHDRAWN.** Its
+halves are cut on OWN, which is also in X. Flown again on 2,400 fresh lives, this round's own cut finds the overlap again (K9
++0.0094, t 4.71; K10 +0.0053, t 2.81) and a cut on the mean of all four ways finds none (-0.0009, t -0.42; -0.0007, t -0.38). So
+THE TWO PARTS OF THE CORRECTION ADD TO MORE THAN THE WHOLE was made by the cut, and the lopsidedness described above is what a
+small mean of X over all lives does to two halves that chance has pushed equally. The reading itself was done as registered; what
+was wrong was the question.

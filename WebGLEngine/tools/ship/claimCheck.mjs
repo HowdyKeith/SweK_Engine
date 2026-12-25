@@ -91,7 +91,7 @@ export const CLAIM_SHAPES = [
  * to notice quotation marks. A claim someone quotes without them is still read as a claim, and that is a
  * KNOWN LIMIT reported here rather than papered over.
  */
-export function quotedSpans(text) {
+function quotedSpans(text) {
     const spans = [];
     // *** THE QUOTE IS SPELLED \u0022 ON PURPOSE, AND IT IS NOT STYLE. sourceScan's lexer DESYNCS ON A REGEX
     // LITERAL CONTAINING A QUOTE -- a KNOWN LIMIT these notes name by name -- and the first version of this

@@ -15,6 +15,11 @@
 //   P4b the mirror (tI < 0 keeps t = tI)                            -> rows 2, 3, 4 red                              RED
 //   P5 pairGrad's cutoff dist <= R + 1e-3                           -> row 5 red                                     RED
 //   P6 packPairs: absolute positions, not relative                   -> rows 2, 3, 4 and 6 red                        RED
+// 2026-12-22 (H182), the second edge form, rows 7 and 8, scratch copy beside an unbroken control:
+//   E1 the check kernel ignores edgeForm                            -> row 8 red                                     RED
+//   E2 the numerator's sign turned                                  -> row 8 red                                     RED
+//   E3 the old denominator kept beside the new numerator             -> row 8 red                                     RED
+//   E4 an unknown form taken as "cross"                              -> row 7 red                                     RED
 // ---------------------------------------------------------------------------------------------------------------
 import { createRequire } from "node:module";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "../../tools/ship/headlessGpu.mjs";
@@ -134,6 +139,23 @@ else {
         let d = 0; for (let i = 0; i < farOut.length; i++) d = Math.max(d, Math.abs(farOut[i] - G06.exact[i]));
         ok("6 the same pairs 100 m from the origin give the same exact gradient (within 1e-4: float64 rounding of the shift)", d <= 1e-4, `largest difference ${d.toExponential(2)}`);
     }
+    // 8. H182: the "cross" edge form gives the same gradients on every case above, and holds where "gram" loses its digits: edges 1e-5 to 1e-3 rad
+    //    apart, coordinates that float32 holds exactly, so only the kernel's own arithmetic is measured
+    {
+        const cross = PW.makePairCheck(dev, { edgeForm: "cross", BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode }), rel = async (f, list, mode) => {
+            const out = await f(packAll(list), list.length, { ...consts, mu: 0.6 }, mode === "exact"); let w = 0;
+            list.forEach((c, p) => { const g = cpu(c, mode, 0.6), sc = Math.max(...g.map(Math.abs)); if (sc > 0) w = Math.max(w, Math.max(...g.map((v, i) => Math.abs(out[12 * p + i] - v))) / sc); }); return w; };
+        const F = Math.fround, near = Array.from({ length: 60 }, (_, k) => { const a = [1e-5, 1e-4, 1e-3][k % 3], h = F(0.0004 + 0.001 * rnd()), z = F((rnd() - 0.5) * 0.004), o = F((rnd() - 0.5) * 0.01);
+            return { kind: "ee", P: [[0, 0, 0], [0.025, 0, 0], [o, h, z], [o + 0.025, h, z - Math.sign(z) * a * 0.025]].map((q) => q.map(F)), D: Array.from({ length: 4 }, () => [0, 0, 0]) }; });
+        const same = Math.max(await rel(cross, cases, "nedo"), await rel(cross, cases, "exact")), good = await rel(cross, near, "nedo"), old = await rel(run, near, "nedo");
+        ok("8 the cross form is within 1e-5 of float64 on the cases above, and within 1e-4 on nearly parallel edges, where the gram form is off by over a tenth of the pair's force", same <= 1e-5 && good <= 1e-4 && old > 0.1, `cross ${same.toExponential(2)}, nearly parallel: cross ${good.toExponential(2)}, gram ${old.toExponential(2)}`);
+    }
+}
+// 7. the edge form is an option: "gram" is the code as it was, "cross" changes the two expressions and nothing else, anything else is refused
+{
+    const threw = (f) => { try { f(); return ""; } catch (e) { return e.message; } }, a = PW.PAIR_FNS.split("\n"), b = PW.withEdgeForm(PW.PAIR_FNS, "cross").split("\n"), moved = a.map((l, i) => i).filter((i) => a[i] !== b[i]);
+    ok("7 withEdgeForm: gram is the default and leaves the code alone, cross changes only the denominator and the quotient, an unknown form or moved code throws", PW.EDGE_FORMS.join() === "gram,cross" && PW.withEdgeForm(PW.PAIR_FNS) === PW.PAIR_FNS && PW.withEdgeForm(PW.PAIR_FNS, "gram") === PW.PAIR_FNS
+       && a.length === b.length && moved.length === 2 && /d3cross\(d1, d2\)/.test(b[moved[0]]) && /d3cross\(d2, r\)/.test(b[moved[1]]) && /no edge form/.test(threw(() => PW.withEdgeForm(PW.PAIR_FNS, "x"))) && /has moved/.test(threw(() => PW.withEdgeForm("fn f() {}", "cross"))), `${moved.length} lines differ`);
 }
 console.log(fails ? `clothPairsWgsl: ${fails} check(s) FAILED` : "clothPairsWgsl: all checks pass");
 exitCleanly(fails ? 1 : 0);

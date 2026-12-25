@@ -81,5 +81,10 @@ const realRef = H.h149Reference();
 ok("3e the reference is H149's committed control and screen: 5 trials each, all 14 neurons present", realRef.control.length === 5 && H.NEURONS.every((id) => (realRef.screen[id] || []).length === 5));
 const cmd = fs.readFileSync(path.join(ENG, "tools/ship/headToHead151Cmd.mjs"), "utf8");
 ok("4 the command exports nothing, reads the data only through the pinned fetcher, and writes H151's own file", !/^export /m.test(cmd) && /ensureData\(/.test(cmd) && /H\.readOn\(graph/.test(cmd) && /head-to-head151/.test(cmd) && !/14[0-9]|15[02-9]/.test(cmd));
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: headToHead151.mjs "(100 * x.cut).toFixed(1)}%" made "(100 * x.cut5).toFixed(0)}%"; headToHead151.mjs "SUGAR_FOUND = 20" made "SUGAR_FOUND = 21".
+{ const b = base(); b[0] = 31; const r = mk(b), c = H.checks(r, { ref: refOf(r) }), v = H.verdictOf(r, c), t = H.report({ ...r, checks: c, verdict: v }), few = mk(base()); few.sugarFound = H.SUGAR_FOUND - 1;
+  ok("5 report gives the control, every check, one line a neuron with its cut, and the verdict; not run says only that", /^\[h151\] control \(sugar 100 Hz, 30 trials\): Shiu's MN9 60\.0 Hz$/.test(t[0]) && t.length === 1 + c.length + 14 + 1 + 1 && t.includes(`    ${H.NEURONS[0]}: 31.0 Hz, cut 48.3% (5 trials: 48.3%)`) && t.at(-1) === "[h151] " + v.verdict && /^DOES NOT HOLD/.test(v.verdict) && H.report({ notRun: "no data" }).join() === "[h151] NOT RUN: no data", t.at(-1));
+  ok("5b SUGAR_FOUND is the 20 neurons check 1 asks for: 19 fail it", H.SUGAR_FOUND === 20 && c[0].ok && !H.checks(few, { ref: refOf(few) })[0].ok); }
 console.log(fails ? `headToHead151-selfcheck: ${fails} FAILED` : "headToHead151-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);

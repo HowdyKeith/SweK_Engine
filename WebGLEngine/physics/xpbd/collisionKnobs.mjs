@@ -48,7 +48,7 @@ import { scene, DT, GRAVITY } from "./kktResidual.mjs";
 
 export const DEFAULT_COLLISION_ITERATIONS = 1;      // what clothFrame shipped before v3603
 export const DEFAULT_COLLISION_COMPLIANCE = 0;      // rigid
-export const REFERENCE_RADIUS = 0.4;
+const REFERENCE_RADIUS = 0.4;
 
 // *** THE DEFAULTS ARE PROVEN BY A HASH CAPTURED FROM THE PRISTINE v3602 EXTRACT BEFORE THE EDIT, NOT BY
 // READING THE SOURCE. A source check would pass on a parameter that was exposed and then quietly re-defaulted. ***

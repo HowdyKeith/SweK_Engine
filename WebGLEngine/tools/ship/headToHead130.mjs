@@ -10,7 +10,7 @@
 // ---------------------------------------------------------------------------------------------------------------
 
 export const SHEETS = Object.freeze(["HANG", "DRAPE", "TWIST"]);
-export const POOLED_BAR = 0.995, SIG = 3;
+const POOLED_BAR = 0.995, SIG = 3;
 
 /** One sheet through the registry, as the route does. P, K: physics/proposers.mjs and physics/knobRegistry.mjs. */
 export async function runSheet(sheet, P, K, now = () => Date.now()) {

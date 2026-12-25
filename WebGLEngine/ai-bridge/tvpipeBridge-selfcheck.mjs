@@ -10,7 +10,8 @@
 //                             (a new session to it stops the old); stop one or all; a failure keeps tvpipe's error code and says it plainly; an Apple TV's PIN
 //                             waits for the page and reaches tvpipe; no SDK, or old Node, is a reason, not a crash
 //   3  THE REAL TVPIPE        when installed: its test pattern to tvpipe's own browser receiver, started, described and stopped, through this bridge
-//   4  THE ROUTES             /tv/status, /tv/devices, /tv/share, /tv/play, /tv/pattern, /tv/stop, /tv/pin on the bridge, trusted callers only
+//   4  THE ROUTES             /tv/status, /tv/devices, /tv/share, /tv/play, /tv/pattern, /tv/stop, /tv/pin on the bridge, trusted callers only; and the
+//                             engine's own modules in the tv/ folder are left to the static files (2026-12-23)
 //
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
@@ -118,6 +119,11 @@ await section(() => {
     const srv = fs.readFileSync(path.join(HERE, "server.js"), "utf8"), i = srv.indexOf('startsWith("/tv/")'), block = srv.slice(i, i + 2200);
     ok("!! the bridge loads it and serves every /tv/ route, trusted callers only, before anything else in the block", /require\("\.\/tvpipeBridge\.js"\)/.test(srv) && i > 0 && block.indexOf("_isTrustedReq(req)") > 0 && block.indexOf("_isTrustedReq(req)") < block.indexOf("/tv/status")
         && ["/tv/status", "/tv/devices", "/tv/share", "/tv/play", "/tv/pattern", "/tv/stop", "/tv/pin"].every((r) => block.includes(`"${r}"`)));
+    // 2026-12-23 -- the route's own condition, run: it took tv/TVWall.js too, so main.js could not load and the engine page never started from the bridge
+    const line = srv.slice(srv.lastIndexOf("\n", i) + 1, srv.indexOf("\n", i)).trim(), takes = new Function("req", `return ${line.replace(/^if /, "").replace(/ \{$/, "")};`);
+    const files = fs.readdirSync(path.join(HERE, "..", "tv")), taken = files.flatMap((f) => [f, f + "?v=1"]).filter((f) => takes({ url: "/tv/" + f }));
+    ok("!! THE ENGINE'S OWN tv/ FILES ARE NOT TAKEN BY THE ROUTE (main.js imports tv/TVWall.js; a 404 there stops the whole page), and every /tv/ route still is", files.includes("TVWall.js") && taken.length === 0
+        && ["status", "devices?timeout=1.5", "share", "play", "pattern", "stop", "pin"].every((r) => takes({ url: "/tv/" + r })), taken.length ? "TAKEN: " + taken.join(", ") : files.length + " files");
     const pkg = JSON.parse(fs.readFileSync(path.join(HERE, "package.json"), "utf8"));
     ok("!! @tvpipe/sdk is an OPTIONAL dependency of the bridge (the bridge starts without it)", !!(pkg.optionalDependencies && pkg.optionalDependencies["@tvpipe/sdk"]) && !(pkg.dependencies || {})["@tvpipe/sdk"]);
 });
@@ -135,3 +141,5 @@ process.exit(fails === 0 ? 0 : 1);
 // FIRST-USE INSTALL (2026-11-21): 6 more mutants, ALL RED (the registry entry installed with -g, made a devtool so it never auto-installs, spawning npm.cmd on
 // Windows; the bridge never asking the registry, not saying an install started, hiding npm's error). And run for real here: with @tvpipe/ moved out of
 // node_modules, autoInstall.run("tvpipe-sdk") took detect from "missing" to "installed" (sdk + linux-x64 in ai-bridge/node_modules, package.json untouched).
+// THE ENGINE'S OWN tv/ FILES (2026-12-23): the route as it was before the fix (no exemption) RED by name; the exemption widened to every /tv/ name RED;
+// an exemption for .js only RED (tvPackages.json, tvDebloat.mjs taken).

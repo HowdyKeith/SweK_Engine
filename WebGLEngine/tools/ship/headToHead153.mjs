@@ -11,7 +11,7 @@ export const ANNOT_PIN = Object.freeze({ annotations: Object.freeze({ file: "Sup
     url: `https://raw.githubusercontent.com/flyconnectome/flywire_annotations/${COMMIT}/supplemental_files/Supplemental_file1_neuron_annotations.tsv`,
     bytes: 31720298, sha256: "b214970b55d2fbe0853bba536fdcb9e28730f4eb7ab06f600491df795da683cd" }) });
 export const ROWS = 139248, COVER = 0.99, SHIU_MN9 = "720575940660219265", INHIB_NT = Object.freeze(["gaba", "glutamate"]);
-export const COLS = Object.freeze(["root_id", "side", "super_class", "cell_class", "cell_type", "top_nt"]);
+const COLS = Object.freeze(["root_id", "side", "super_class", "cell_class", "cell_type", "top_nt"]);
 
 /** The table as { rows, distinct, byId: Map(root_id -> { side, super_class, cell_class, cell_type, top_nt }) }. */
 export function parseTsv(text) {

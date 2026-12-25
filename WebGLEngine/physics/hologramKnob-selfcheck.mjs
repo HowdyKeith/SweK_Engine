@@ -35,5 +35,8 @@ console.log("\n2. *** IT SAYS NO ON ITS OWN SUBJECT ***");
     ok("the greedy pick (the widest fringes, score 1/sep) is sep = 4, so the search is told no first", (() => { const c = HK.propose(); const g = c.slice().sort((a, b) => HK.score(b) - HK.score(a))[0]; return g === 4 && !HK.adjudicate(g).pass; })());
     ok("a non-positive separation is refused with a reason", !HK.adjudicate(0).pass && /positive/.test(HK.adjudicate(0).evidence.reason));
 }
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: hologramKnob.mjs "HW = 60, N = 240" made "HW = 60, N = 241".
+ok("the screen is read at N points edge to edge, so the pitch is its width over N - 1 (240 points over 120: 0.502)", HK.N === 240 && Math.abs(HK.PITCH * (HK.N - 1) - 2 * HK.HW) < 1e-9 && Math.abs(HK.PITCH - 0.50209) < 1e-4, `pitch ${HK.PITCH.toFixed(5)}`);
 console.log(fails ? `\nhologramKnob-selfcheck: ${fails} FAILED` : "\nhologramKnob-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);
