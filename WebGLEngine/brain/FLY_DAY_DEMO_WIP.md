@@ -7154,3 +7154,54 @@ Nothing else of the file was seen. Between the build and the read, only 26.7 and
 - **The forage act's odours are random Kenyon-cell sets,** not odours through the projection neurons; the odours round found the real projection-neuron wiring codes random glomerular odours no better than a degree-keeping shuffle.
 - **Nothing in the day and nothing on the page:** that is 15b.
 - **The fly's own reason to walk** — its hunger, what it does on arrival, and whether it would walk at all after a day of being punished.
+
+### 27.7 The build, the gates, the sweep and the try-out (said first)
+
+**Between the registration and the build:** nothing else was committed. The build followed **19ecf90a0**, and no word of 27 to 27.6 was changed.
+
+**Changed: nothing** (27.5). `git diff --name-status 19ecf90a0 2ece845b8` adds five files and touches no other: no 11a module, no forage module, no day module and no page file. The whole of the two-source world is a **wrapper plume** handed to 11a's `runTrial`, which cannot tell it from the recording.
+
+**Seen for the build:** 11a's port and 11b's walk, runner, reader, gate and sweep, and 13a's forked runner, for their forms; `brain/rl/mushroomFly.mjs` and `brain/rl/mushroomRecoverFly.mjs` line by line, to copy the drive; `brain/flyDayForage.mjs` and `brain/flyDayLesion.mjs`, for the life and the lesioned teachers; and 27.1's design study, which ran before the registration. **No registered walk and no registered forage life was run before the registered run:** the try-out below is stage 3's try-out lives and this section's try-out walks.
+
+**Built** (27.5's list):
+- **`brain/flyDayLearnedPlume.mjs`** (pure, 255 lines): 27.2's choices, 27.3's rows and bounds, 27.4's forecasts; the five arms and the two times; the seeds and the lives; the sniff (`sniffCells`, `driveOf`) and whether a fly can change at all (`stillFly`); the two sources, the distances and the arrival; `sourceOdour` and `twoPlumeOf`; a walk and its record; the forage act with its two memories and the read-out check (`forageOf`, `walkerOf`); the counters, the rows, the claim, the Brier score and a walk's words.
+- **`tools/flyDayLearnedPlumeRun.mjs`** (140 lines): node's run, forked across workers, **a job an arm and a day**. It prints no row and overwrites no file.
+- **`tools/flyDayStage15aAgg.mjs`** (230 lines): the one reader, committed before the run.
+- **`tools/ship/flyDayLearnedPlume-selfcheck.mjs`** (501 lines): the pure gate.
+- **`tools/flyDayLearnedPlumeSweep.mjs`** (252 lines): the sabotage sweep.
+
+**Settled in the build, where 27 did not say.** Each was settled before any registered run:
+- **FILES also asks that the file is whole,** so that a broken one misses FILES, and nothing is weighed, rather than breaking the read: the file is stage 15a's own registered node run by its round, stage, section and registration; the 740 jobs are the registered ones **in order**; every walk's numbers agree with one another (its samples, which source, the food's source at its time, whether it found one, and its sniffs against its samples); OPEN has no forage day and the four others have one; FROZEN's connections never change and the other three flies' can; and **the four kept walks are whole** -- six columns of eight bytes a sample, a turn byte and a sniff byte each, the bytes counting the walk's own sniffs, the smell above 0 exactly where the sniff got through, and the last sample where the walk says it ended.
+- **A job is an arm and a day,** so each worker runs the forage act once and then its ten walks; 740 jobs across four workers.
+- **SAME-DRIVE asks for more than 27.3 said.** 27.3 asked for FROZEN's 3,000 visits and LEARNED's 100 first visits. The row as built asks for **every arm with a fly**: 100 x (30 + 1 + 1 + 1) = **3,300** visits, every one equal, worst difference 0. The read says so.
+- **The read-out is held bit for bit** (`Object.is`), not nearly. A fly whose drift is a millionth of a millionth is caught: the gate makes one.
+- **The first visit is the one checked** for a fly that learns. Measured over five flies and all 20 try-out lives: the earliest visit whose read-out can differ at all is **visit 2** -- at visit 0 the connections were just set back to the round's own, and at visit 1 no lesson has landed yet.
+- **A sniff is counted wherever either plume has odour above 0 at the fly,** blocked or not; a sample where neither has any is no sniff. `through` counts those the memory let through, and a kept walk's sniff byte says which of the three each sample was.
+- **The west source's frame wraps at 3600,** so the 900-frame shift is the recording 60 s later and never runs off its end.
+- **The reported RECOV draws are counted only** -- walks, food, other, neither at each time -- so that 240 extra days cost the file little.
+- **The run file keeps no walk's samples but the four kept ones** (LEARNED, days 0 and 1, the day's first walk, at each time), base64 from node's Buffer, which is why that lives in the runner and not in the pure module.
+
+**The gate** (`tools/ship/flyDayLearnedPlume-selfcheck.mjs`): **71 checks, green**, in 0.4 s. Every plume in it is made up (11a's synthetic one, and a pair of ribbons of steady odour, 30 pixels either side of each source's own column, which a fly can actually climb); every circuit, fly and record is made up; every life is one of stage 3's try-out lives. The only committed files it opens are **section 27, read as text**, and **stage 3's key record, which it hashes and never reads**. Among the checks: `driveOf` against the fly's own `act`, bit for bit, on 32 flies and cell sets and through a whole life of a still fly; that the sniff asks the memory about **the smell of the source it came from**, with a fly tuned so that one odour passes and the other does not; that a drive of exactly 0 is blocked; that a walk with every sniff blocked sniffs as often and reaches neither source; that the reader refuses **22 ways** the file can be wrong, each on a record built to be right in every other way.
+
+**The sweep** (`tools/flyDayLearnedPlumeSweep.mjs`): **178 mutants, every one red**, in four fresh copies of the engine, 38 s. Two rounds of strengthening were needed: the first sweep left 20 green, the second 1. **Two mutants were left out as equal,** with the reason in the sweep's header: SWITCH's `switches.both > 0` guard (`switchesOf` counts a differing pair only inside the branch that counts it as both, so `2 x 0 > 0` is already false), and `forageOf`'s first-visit check spelled `v.t === 1` instead of `v.t === 0` (the measured fact above: both spellings find the same one visit, equal).
+
+**The try-out** (`--tryout`, stage 3's 20 try-out lives, walks 1810000001 + j and sniffs 1860000001 + j): **3,400 walks in 38 s** on four workers of this container's four cores, load 1.09 -> 2.24, 783,360 bytes. It is **not** the registered run, and the one reader refuses it.
+
+| arm | NOON food/other/neither | NOON share | END food/other/neither | END share | sniffs a walk | through |
+| --- | --- | --- | --- | --- | --- | --- |
+| LEARNED | 27 / 4 / 69 | **0.871** | 27 / 9 / 64 | **0.750** | 970 | 49.5% |
+| FROZEN | 17 / 13 / 70 | 0.567 | 13 / 17 / 70 | **0.433** | 1,133 | 40.1% |
+| RECOVOFF | 21 / 0 / 79 | 1.000 | 0 / 0 / 100 | -- | 668 | 36.0% |
+| PPL1 | 27 / 32 / 41 | 0.458 | 45 / 28 / 27 | **0.616** | 1,123 | 73.7% |
+| OPEN | 39 / 38 / 23 | 0.506 | 38 / 39 / 23 | 0.494 | 969 | 100% |
+
+- **SAME-DRIVE: 660 of 660** visits equal, worst difference 0 (20 x 33, the registered run's 3,300 at a fifth of the days).
+- **SWITCH: 5 of 12** pairs ended at different sources (0.417; standard error 0.142 on 12). Only 12 of LEARNED's 100 pairs ended at a source at **both** times, which is the thin number 27.4 feared.
+- **FEWER:** LEARNED reached a source on 67 of its 200 walks, OPEN on 154.
+- **The 12 RECOV draws on days 0 to 19,** NOON/END share: 1: 0.966/--, 2: 0.769/0.865, 3: 0.786/0.771, 4: 0.768/0.813, 5: 0.907/0.778, 6: 0.941/1.000, 7: 0.833/0.709, 8: 0.881/0.795, 9: 0.871/0.750, 10: 0.837/0.886, 11: 0.907/0.905, 12: 0.977/0.647. Draw 1 reached no source at END at all (0 of 100) and draw 6 reached one twice, both at the food's (2 of 100): those are the two draws that do not relearn (10.8), and after the swap they behave like RECOVOFF.
+- **On the try-out the rows would read:** FILES, SAME-DRIVE, CHOOSES, NOON, CHANCE, STUCK, OPEN and FEWER hold; **SWITCH and PPL1 miss**; FOLLOWS SUPPORTED, Brier 0.0950 over 11.
+
+**What that does and does not say.** The try-out is a fifth of the registered days, on another family of seeds, so it is an estimate and not a rehearsal of the answer. Two things it does say, and they are said here before the run:
+- **CHOOSES is nearer its bound than 27.4 guessed.** 0.750 on 36 arrivals is 0.69 standard errors above 0.70 (computed), where the design study's 0.867 on 45 was 3.3. At five times the days the standard error falls to about 0.032 (computed) -- so if the true share is near 0.75, CHOOSES holds; if it is near 0.70, it is a coin flip. The forecast of 0.92 was too confident, and I am **not** changing it: 27.4 is registered.
+- **PPL1 missed, just.** 0.616 on 73 arrivals is 0.29 standard errors above 0.60 (computed). PPL1 was forecast at 0.85.
+- It says nothing about whether the day's own fly beats chance at the day's own lives, which is what CHOOSES asks and only the registered run answers.
