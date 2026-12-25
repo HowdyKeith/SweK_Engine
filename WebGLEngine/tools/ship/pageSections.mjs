@@ -713,7 +713,7 @@ export const SECTIONS = [
     // A text match followed through imports also finds index, orrery, orrery-gpu, instruments, lab-home, method-lab,
     // panel-brain, race-car, es-box3d-6dof and es-aircraft, and every one of those is a COMMENT or a catalogue string
     // naming the module (main.js, orreryFleet, instruments, brainTrail, raceCar, autopilot6dof), not an import.
-    { id: "flybrain", tab: "flybrain", label: "Fruit Fly Brain", note: "pages built on Janelia's male-cns connectome: the connectome, and the brains that drive, shoot and fly through it (a helicopter and a quadrotor among them, beside their hand autopilots)",
+    { id: "flybrain", tab: "flybrain", label: "Fruit Fly Brain", note: "pages built on a fruit fly's connectome: Janelia's male-cns, the brains that drive, shoot and fly through it (a helicopter and a quadrotor among them, beside their hand autopilots), and the whole brain run live on FlyWire's",
       pages: ["fly-connectome.html", "race-brain.html", "es-box3d-fly3d.html", "es-flight6dof.html", "rotorcraft-demo.html", "rotor-league.html",
               // 2026-11-13 -- fly-portrait.html: one duel's record of the circuit's 34 neurons, drawn (brain/flyPortrait.mjs). Renders, where the brushes' own page is, was full (15)
               "fly-portrait.html",
@@ -721,6 +721,9 @@ export const SECTIONS = [
               "voxel-home.html",
               // 2026-11-15 -- fly-escape.html: a fly runs home from what looms, in 3D and through its own eye (brain/flyEscapeShow.mjs)
               "fly-escape.html",
+              // 2026-12-25 -- fly-brain.html: the whole-brain model of Shiu et al. run live on the GPU; Keith filed it here, beside fly-escape.html, when its week in Recent New Pages was over. The one page here on
+              // another connectome (FlyWire's, loaded by the visitor), so the drawer's note names both
+              "fly-brain.html",
               // 2026-12-24 -- fly-day.html: a day in the life of a fly, its eye on the card and its circuits from the connectome (brain/flyDay*.mjs)
               "fly-day.html",
               // 2026-11-16 -- fly-ram.html: two 6-DOF craft joust, one with a collision reflex over its pilot (brain/flyRamShow.mjs)
@@ -783,8 +786,9 @@ export const SECTIONS = [
       // Round RB (2026-12-23): rainbow.html, linked beside the sprite-stack pages. Recorded by me, not on Keith's direction; here for its week, then it waits in UNPLACED for the drawer Keith picks (beside sky.html fits).
       // 2026-12-23: vpinball.html and pinball-brain.html left -- their week ran out (both added 2026-12-15). vpinball.html stays in its drawer (Opt-in) and Keith filed pinball-brain.html under Game Theory.
       // 2026-12-23: avatar-duet.html and rig-avatar.html too, by the same default.
-      added: { "avatar-duet.html": "2026-12-23", "rig-avatar.html": "2026-12-23", "visi-avatar.html": "2026-12-23", "fly-brain.html": "2026-12-17", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23" },
-      pages: ["avatar-duet.html", "rig-avatar.html", "visi-avatar.html", "fly-brain.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html"] },
+      // 2026-12-25: fly-brain.html left -- its week ran out (added 2026-12-17) and Keith filed it under Fruit Fly Brain.
+      added: { "avatar-duet.html": "2026-12-23", "rig-avatar.html": "2026-12-23", "visi-avatar.html": "2026-12-23", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23" },
+      pages: ["avatar-duet.html", "rig-avatar.html", "visi-avatar.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
