@@ -31805,8 +31805,8 @@ function loop(t, xrFrame) {
         // rendered at all ("is there grass?" — yes, it just wasn't shown).
         if (!_stageClean && !world.flat) {   // a flat floor laid for a demo is bare
             vegetation.render(camera, t / 1000, {
-                noOutline: true,
                 hasGround: _hasGround,
+                noOutline: true,
                 sunDir:   renderer.sunDir,
                 fogColor: renderer.fogColor,
                 fogNear:  renderer.fogNear,
@@ -31818,8 +31818,8 @@ function loop(t, xrFrame) {
             // v4076 — moss, same fog/sun as grass. See the primary-viewport call above for why this exists
             // as a second call site at all (v442's note): the normal single-view path renders here too.
             mossPatches.render(camera, t / 1000, {
-                noOutline: true,
                 hasGround: _hasGround,
+                noOutline: true,
                 sunDir:   renderer.sunDir,
                 fogColor: renderer.fogColor,
                 fogNear:  renderer.fogNear,
