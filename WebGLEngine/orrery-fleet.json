@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "0189b0af2cc97e2fb74c52be5fb38ed5c76086e3",
+ "head": "01928822446213c80a3ac04b119853969d0af8d6",
  "bodies": {
   "abyssal-garden": [
    {
@@ -233,7 +233,7 @@
    {
     "path": "tools/ship/avatarVoice-selfcheck.mjs",
     "bytes": 15620,
-    "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
+    "sha": "01928822446213c80a3ac04b119853969d0af8d6"
    },
    {
     "path": "tools/ship/fingerLayer-selfcheck.mjs",
@@ -672,7 +672,7 @@
    {
     "path": "server.html",
     "bytes": 981475,
-    "sha": "39b42b05b2696601a827fa6f87a1d46610eae136"
+    "sha": "01928822446213c80a3ac04b119853969d0af8d6"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -1857,7 +1857,7 @@
    {
     "path": "server.html",
     "bytes": 981475,
-    "sha": "39b42b05b2696601a827fa6f87a1d46610eae136"
+    "sha": "01928822446213c80a3ac04b119853969d0af8d6"
    },
    {
     "path": "shipavatar.html",
@@ -2693,7 +2693,7 @@
    {
     "path": "tools/ship/avatarVoice-selfcheck.mjs",
     "bytes": 15620,
-    "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
+    "sha": "01928822446213c80a3ac04b119853969d0af8d6"
    },
    {
     "path": "tools/ship/visiAvatar-selfcheck.mjs",
@@ -2861,7 +2861,7 @@
    {
     "path": "ui/townBrains.mjs",
     "bytes": 26591,
-    "sha": "31bc59f06de4f71b96701166b60d51293884f979"
+    "sha": "01928822446213c80a3ac04b119853969d0af8d6"
    }
   ],
   "zebrafish-vestibular": [
