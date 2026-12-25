@@ -1789,3 +1789,24 @@ The runner's last sentence: the page's pond mirrors the birch from the start: tr
 **The page's own time.** On this machine the page computes 7 to 9 ms for every step of 10 ms (17.6), so what the image adds counts. Most of it was the choosing and framing of the pictured parts. That now takes 0.4 ms for the fly's eyes where it took 0.9, and 0.65 for a person's picture where it took 2.3; the numbers are the same bit for bit (800 views). All told the image adds 0.8 to 1.0 ms to a step and 0.9 to 1.1 to a person's picture; by the same measure it was 1.0 to 1.4 and 1.7 to 2.3. Half of what is left is putting the parts in order for the eye. Another way of sorting them saved 0.15 ms of that and was not worth its code.
 
 **In the live page** (as it opens: rain 25 mm/h, wind 4 m/s, clouds 0.7; on this machine's software card). In still air the trunk, the boughs and single leaves stand upside down in the water, sharp but for the rings of the drops. In the page's 4 m/s the ripples break them up: the trunk is a dark, torn streak below its foot, the leaves are specks. In the view the page opens with, close behind the fly, the streak runs from the foot of the trunk towards whoever looks, and the fly stands before it. The pond can come and go at once: on eight practice gardens (21 to 28), 128 times with the image in it, that set nothing off, calm or not.
+
+## 20. Main is merged in (2026-12-25)
+
+Keith asked for this branch to be brought up to date. Since dc5bd3288 it carries main as released with v4952 (e4d19c53e). For the garden nothing changed: no flight, no record, no number. The 37 gates this branch brings are green on the merged tree.
+
+**Settled by hand.** Five files had changed on both sides: the list of what was copied from elsewhere, its gate, the backlog, and the two page indexes. Both sides' entries are kept, and the indexes were built again.
+
+**What the whole tree asked of this branch.** Its own gates never look at these things, so they were found by running every quick gate, and then every gate that a changed file concerns:
+
+* *The page.* Over plain http from another machine a browser hides WebGPU. `rain-garden.html` blamed the browser; now it names the address and offers a way round it, in the banner the other pages use. Where there is WebGPU but no graphics card it can use, it says that.
+* *The commands.* The nine runs, `takeTextureMemory` and the six texture studies let an option they did not know pass without a word, so a slip of the keyboard would have started a long run of something else. They refuse it now, before anything runs. A number has to be above 0: for all bundles leave `--limit` out. What they say when they read a record back is the same, line for line.
+* *Lists and counts.* The shaders, what the start page loads, who reads the male fly's wiring data, the notes, the counts of files: each got the garden's entries, with the date and the reason beside it.
+
+**The record of check times** belongs to one machine at a time. Keith moved it on 2026-12-25 to the one this session runs on (`linux-x64-4c-16gb-46f962`), and the 37 gates are timed in it. A chat that runs on another machine asks Keith, and adds a row to `RECORD_HANDOVERS` in `tools/ship/quickSweep.mjs`, before it writes a time.
+
+**Two things to know before the next merge.**
+
+* *Room for slow gates is short.* At most 33.0 % of all gates may be too slow for the quick sweep; the number is Keith's. 28 of this branch's 37 are, which made it 33.2 %. One rotation at the ship routine's own size (72 of the stalest, all green) brought it to 32.4 %, room for 19 more.
+* *`wasmTeardown-selfcheck` wavers on this machine*, alone and with nothing else running: red in 4 of 15 runs on this tree and in none of 12 on one without the garden. The bare measurement behind it falls short on both, 2 and 1 times in 20; nothing it loads was changed here; and its own header calls the row load-sensitive. So this looks like the check's own wavering, not the garden's doing. It was left as it is.
+
+**For whoever goes on:** as 19.5 says. Nothing was published and main was not touched; that is for the chat that publishes, when Keith says so.
