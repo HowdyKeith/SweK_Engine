@@ -7824,3 +7824,32 @@ Each row is weighed once, in the read that can weigh it. **A row that needs a gr
 **The PDFs stay out of the tree.** All four carry Creative Commons Attribution licences, read in the files themselves, so they could be committed with credit; this repository holds no PDF at all and its history is already 1.1 GB, so they stay in scratch with their hashes recorded. Keith holds the originals.
 
 **NOT CHECKED in this reading:** everything outside 30.2's four items -- the papers' figures, statistics, methods and model equations; Aso's learning results (section 27's business, not this stage's); the UpWiNs' own cell types in any connectome; and Hamid et al. 2024, the paper the addendum rests on, which is not in hand.
+
+### 30.8 17a BUILT (2026-12-25, after 30.7; nothing fetched and nothing read; Keith: "read papers and build 17a")
+
+**Written, in this order, with the gate green before anything was fetched:**
+
+| file | lines | what it is |
+| --- | --- | --- |
+| `tools/maleCnsWindExtract.py` | 173 | the extract: two streamed passes over the 25,568,639-row weights table -- the first over rows **out of** the named cells, the second over rows **into** every cell they reach and into the ends -- writing `vendor/male-cns/wind-outputs.json`. Eleven STOPs (exit 2, writing nothing). It prints counts and no weight. |
+| `brain/flyWindAnt.mjs` | 218 | section 30's fixed choices, the normal form and the match rule, the measures, the four rows, the readings, the Brier score and FETCH's 19 checks. |
+| `tools/flyWindAntFetch.mjs` | 71 | the fetch: hashes the three tables against `PROVENANCE.md`, runs the extract **twice**, compares the two but for `fetchedAt`, then writes the file and the record `brain/flyDay-stage17.fetch.json`. |
+| `tools/flyDayStage17Agg.mjs` | 87 | the one reader: FETCH first; if it misses, nothing is read and the score is FETCH's term alone. |
+| `tools/ship/flyWindAnt-selfcheck.mjs` | 522 | the pure gate: **193 checks**, every cell, type, count and synapse in it made up, the three tables' sha256 aside (it reads `PROVENANCE.md`, and nothing else of `vendor/male-cns`). Sections 10 and 11 write made-up Feather tables with pyarrow and run the extract itself, STOPs and all. |
+| `tools/flyWindAntSweep.mjs` | 205 mutants | the sabotage sweep: each mutant one exact text replacement, each must turn the gate red. |
+
+**The 24 note-reading gates were run after this was written: 24 of 24 pass**, the same counts as before but for the new one (193).
+
+
+**The one departure from 30.2, said plainly: a fourth reported group.** 30.2 registered `PFL3`, `hDeltaC` and `WPN` as reported-only. The build adds **`hDeltaK`**, because 30.7 read the 2024 addendum saying the line the 2022 article took for hΔC "additionally or perhaps predominantly labels" hΔK -- so reporting hΔC alone would report the cell the addendum doubts. It is a **reported group, never a row**: it changes no row, no bound, no forecast and no Brier term. The module keeps the three and the one apart (`reportedRegistered`, `reportedAdded`, with the reason in `reportedAddedWhy`), and the reader prints each reported group marked `30.2` or `added after 30.7`, so no later reading can mistake the fourth for a registered choice.
+
+**Two things the build found in 30.2's own rules. Neither was changed.**
+
+- **SPLIT's first half cannot fail with these keys.** The row asks for "no body in both groups AND wind's two-step sum at least hearing's". A normalised name cannot start with both `JOC`/`JOE` and `JOA`/`JOB`, so with 30.2's keys no body can be in both groups, and the first half is satisfied by the rule rather than by the data. The row therefore rests on its second half. It is **left exactly as registered** -- the forecast 0.65 stands and the term is scored as written -- and the gate still tests the first half on a made-up file where one body is put in both lists.
+- **The one-letter rule reaches further than a side suffix.** `JOC` matches `JOC`, `JOC1` and `JOCL`; it is the third form that lets a side letter through (`JO-C L`), which is what it was for. The same rule means the key `JO` alone would match every `JO-x` type -- the gate checks exactly that, on made-up cells -- but no key used here is `JO`.
+
+**The sweep found 29 holes in the gate, and they are closed.** The first round turned **176 of 205 mutants red and 29 GREEN** -- sabotage the gate could not see. Each was a check that was too loose, not a fault in the stage's own code: the groups' order and the `top` of 20 were never asserted; `matchesKey`'s empty-key guard, `groupsOf`'s direction and the input-not-a-number fallback had no case that could tell them apart; the made-up world had no cell whose soma side and root side differ, no type with an underscore (`WP_N`), none that merely holds `JOC` inside it (`xJO-C`), none with the key and two letters (`JO-Cab`), and no JO type with two cells on one side -- so eight of the extract's own rules were untested; the readings' own answers, the Brier where FETCH missed with rows in hand, the reader's group lines and its missed-FETCH score were printed but never read; and seven FETCH checks had no spoil that could isolate them (a hash wrong in the file *and* the record, a key spelled another way, neither run's canonical hash, a last row to a cell that is no end, the count of wind cells, a hearing type missing from the JO types, the same body twice in a list). The gate grew from 172 checks to **193**, with six cells added to the made-up world, and **every mutant was then run again from scratch in four fresh copies of the engine: 205 of 205 red, 0 green, 0 stalled** (two rounds, about 13 minutes each).
+
+**The gate was run before any mutant and is green: 193 of 193.** Three faults it caught in the building, all mine: FETCH walked `WIND.tables` with `Object.keys`, which includes the release bucket's `url`, and threw on `url.sha256`; the extract read transmitters only for the cells the groups reach, leaving the named cells' own `consensus_nt` null; and the reader printed the release's whole row count where it meant the rows this run read.
+
+**NOT CHECKED at this point:** nothing is fetched -- the three tables are not re-hashed here (the fetch does that), no release weight, cell or type has been read, and no row has a value. The four rows are read **once**, after the fetch is committed unread, as 30.5 fixed.
