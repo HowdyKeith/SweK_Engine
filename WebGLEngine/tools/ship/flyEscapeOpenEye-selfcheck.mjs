@@ -10,6 +10,7 @@
 //   4  THE JOBS              small ones: a try and a finer training in the open eye, worked out a second way; each way is the fly and the eye it says
 //   5  THE RECORDS           made here: which job comes next; every word each way; broken sets refused
 //   6  THE COMMAND           it is this round's
+//   7  THE VERDICT           written after the reading: the records' own hash, the five words and their counts, the note's table worked out a second way, four flights flown again, every expectation, what was seen after, the row
 // SABOTAGED 2026-12-25 before the run, 143 ways in private copies of the tree, each file put back and its hash checked (rows red in brackets): A1 Q1 asked of the fly before the finer steps (3); A2 Q2
 //   against the held model (3); A3 Q3 on the score (4); A4 Q4 the other way round (3); A5 Q5 against the hand rule (2); A6 better and worse swapped in the words (1); A7 sooner and later swapped (1); A8
 //   alpha 0.05 (2); A9 the word goes by the p alone (3); A10 a fly that never jumps counts as jumping at 0 (1); A11 every question on the score (2); A12 the gap from the finer held fly (2); A13 the part
@@ -46,6 +47,23 @@
 //   mover's size is ever 1.6 to the last bit.
 // 2026-12-25: rows for the names no row said (definitionGates found them). SABOTAGED four more ways: N1 a draw's tries come as the records lie (1); N2 the try done twice counts as a try (1); N3 another draw's tries are
 //   among them (2); N4 the held eye is the open one (2).
+// SABOTAGED AFTER THE READING, 2026-12-25, 57 ways, in what section 7 holds, in private copies (every one red): V1 a score of the records (1); V2 the note names another commit (1);
+//   V3 the note says it stopped a record later (1); V4 the note says three partial copies (1); V5 Q1's count in the note (1); V6 Q2's p in the note (1); V7 Q3's word in the note (1);
+//   V8 Q4's counts in the note (1); V9 Q5's p in the note (1); V10 the table's mean of the trained (1); V11 the table's interval of the held model (1); V12 the table's share of the held flies (1);
+//   V13 the table's lives lost by the first trainings (1); V14 the table's furthest jump of the hand rule (1); V15 the tries begun (1); V16 the low tries (1); V17 the flies the finer steps gave back (1);
+//   V18 the expectation Q1 BETTER (95) is said not to have come (1); V19 the expectation Q2 WORSE (92) is said not to have come (1); V20 the expectation Q3 LATER (97) is said not to have come (1);
+//   V21 the expectation Q4 WORSE (90) is said not to have come (1); V22 the expectation Q5 BETTER (97) is said not to have come (1);
+//   V23 the expectation OPEN2 closes more than half the gap (80) is said not to have come (1); V24 the expectation OPEN2 jumps at under 1.7 cells on the mean (75) is said not to have come (1);
+//   V25 the expectation OPEN1 above HELD1 on the mean (70) is said not to have come (1); V26 the expectation SHOWN closes more than 80 percent (80) is said not to have come (1);
+//   V27 the expectation SHOWN loses fewer lives than OPEN2 (75) is said not to have come (1); V28 the expectation RULE above MODELOPEN on the mean (75) is said not to have come (1);
+//   V29 the expectation OPEN2 loses more lives than HELD2 (85) is said not to have come (1); V30 the expectation 8 to 26 low first tries (85) is said not to have come (1);
+//   V31 what it says: the open eye's share (1); V32 what it says: where they wait until (1); V33 what it says: a tick in how many lives (1); V34 what it says: the earlier rounds' words (1);
+//   V35 what it says: the first trainings' share (1); V36 what it says: that two were not asked against each other (1); V37 what it says: the hand rule's lead (1); V38 what it says: of the animal (1);
+//   V39 a pass is said to be jumped at (1); V40 tick by tick: on the model's own tick (1); V41 tick by tick: sooner and later change places (1); V42 tick by tick: the rest (1);
+//   V43 tick by tick: how many a life's end cut off (1); V44 tick by tick: the first trainings (1); V45 who loses lives: how many wait (1); V46 who loses lives: the most (1);
+//   V47 level with the held model: the counts (1); V48 the bad beginnings: one more (1); V49 round 34's note: the share (1); V50 round 36's note: the held share (1);
+//   V51 round 37's note: the model's distance (1); V52 the row is still open (1); V53 the row's share of the shown (1); V54 the row's commit (1); V55 the row's word for Q5 (1);
+//   V56 the page note says registered (1); V57 a fly is trained after the marker (1).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

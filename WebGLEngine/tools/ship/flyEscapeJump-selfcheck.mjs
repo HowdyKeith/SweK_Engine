@@ -10,23 +10,23 @@
 //   3  THE PICTURES  where the fly and the strike are drawn; the camera; what brain/flyEscapeShow.mjs draws for the older view has not changed
 //   4  THE WORDS     what the page says against the scene, the flies and the committed results
 //   5  THE PAGE      fly-escape.html#jump in Chromium: pictures, chart, table, playing, stepping, other strikes and draws, a results file that does not arrive, a narrow window
-// SABOTAGED 2026-12-25, 84 ways in private copies of the tree, each file put back and its hash checked (rows red in brackets): J1 the trained fly is the coarse one (3);
-//   J2 the shown fly is the one with no delay's weights (4); J3 the shown fly hears one tick late (3); J4 the model's threshold is another (5); J5 the model's tick is another (4);
-//   J6 another draw first (1); J7 the delay is not cleared between lives (0, equivalent); J8 the size and the rate change places (2); J9 the jump is a tick late (5); J10 the distance is of the tick after (1);
-//   J11 the strike stops when the fly has gone (1); J12 the strike turns when the fly has gone (1); J13 a frame does not say the strike is gone (1); J14 slow motion jumps from tick to tick (1);
-//   J15 the height is not moved along (1); J16 strikes through the house are shown (2); J17 a pass counts as a strike (6); J18 only the strike's middle counts against a wall (1);
-//   J19 the catch is the first jump (1); J20 the fly is drawn on the ground (1); J21 the camera is behind the house (2); J22 a point is put on the wrong side (1); J23 the size is half the angle (2);
-//   J24 the mean takes in the strikes that caught it (1); J25 caught flies are not counted (1); J26 the draws are only those of the first file, unsorted (1);
-//   J27 the page does not say what is only drawn (1); J28 the page says 45 degrees (1); J29 the page says a hundredth is a tenth (1); J30 the page says it is a nervous system (1);
-//   J31 a set nobody made is taken for the first (1); J32 any life will do (1); J33 the fly is up before it jumps (2); J34 the heights come a tick late (2); J35 the fly goes up twice (1);
-//   Q1 opens on another strike (9); Q2 does not play by itself (1); Q3 plays although reduced motion is asked for (1); Q4 the answer's status is not looked at (1);
-//   Q5 the pictures are the fly's that stays (1); Q6 the pictures are a tick old (1); Q7 every panel has its own camera (1); Q8 the strip is of the first tick (1); Q9 the picture is not painted (1);
+// SABOTAGED 2026-12-25, 84 ways with the first set of flies, and all of them again with both sets, in private copies of the tree, each file put back and its hash checked (rows red in brackets, of the second time):
+//   J1 the trained fly is the coarse one (5); J2 the shown fly is the one with no delay's weights (5); J3 the shown fly hears one tick late (3); J4 the model's threshold is another (6);
+//   J5 the model's tick is another (4); J6 another draw first (1); J7 the delay is not cleared between lives (0, equivalent); J8 the size and the rate change places (6); J9 the jump is a tick late (9);
+//   J10 the distance is of the tick after (2); J11 the strike stops when the fly has gone (2); J12 the strike turns when the fly has gone (2); J13 a frame does not say the strike is gone (2);
+//   J14 slow motion jumps from tick to tick (1); J15 the height is not moved along (1); J16 strikes through the house are shown (3); J17 a pass counts as a strike (15);
+//   J18 only the strike's middle counts against a wall (1); J19 the catch is the first jump (4); J20 the fly is drawn on the ground (1); J21 the camera is behind the house (2);
+//   J22 a point is put on the wrong side (1); J23 the size is half the angle (2); J24 the mean takes in the strikes that caught it (1); J25 caught flies are not counted (1);
+//   J26 the draws are only those of the first file, unsorted (1); J27 the page does not say what is only drawn (1); J28 the page says 45 degrees (1); J29 the page says a hundredth is a tenth (1);
+//   J30 the page says it is a nervous system (1); J31 a set nobody made is taken for the first (1); J32 any life will do (1); J33 the fly is up before it jumps (2); J34 the heights come a tick late (2);
+//   J35 the fly goes up twice (1); Q1 opens on another strike (10); Q2 does not play by itself (2); Q3 plays although reduced motion is asked for (1); Q4 the answer's status is not looked at (1);
+//   Q5 the pictures are the fly's that stays (2); Q6 the pictures are a tick old (2); Q7 every panel has its own camera (2); Q8 the strip is of the first tick (1); Q9 the picture is not painted (1);
 //   Q10 the ring is not drawn (1); Q11 a fly that has gone is said to feed (1); Q12 a caught fly is not said (1); Q13 the ticks to spare are one too many (1);
 //   Q14 the line at the top says another distance (1); Q15 the curve is half as high (1); Q16 the dashed line is at 45 degrees (1); Q17 the dots stand a tick late (1);
-//   Q18 the lanes are in the other order (1); Q19 the white line does not move (1); Q20 the table counts from the start (2); Q21 the means are the first draw's whatever is chosen (1);
+//   Q18 the lanes are in the other order (1); Q19 the white line does not move (1); Q20 the table counts from the start (3); Q21 the means are the first draw's whatever is chosen (2);
 //   Q22 a step is half a tick (1); Q23 it does not stop at the end (2); Q24 Again goes on from where it was (1); Q25 the next strike is two on (1); Q26 nothing before the first strike (1);
-//   Q27 the draw chosen is not used (2); Q28 the older view stays on the page (1); Q29 the older view's controls stay (2); Q30 the older view goes on behind (1); Q31 this view goes on behind (1);
-//   Q32 the address does not say which view (1); Q33 the address is not read (1); Q34 this view is opened first (1); Q35 what it is and is not is left out (1); Q36 the pointer names nobody (1);
+//   Q27 the draw chosen is not used (3); Q28 the older view stays on the page (1); Q29 the older view's controls stay (2); Q30 the older view goes on behind (1); Q31 this view goes on behind (1);
+//   Q32 the address does not say which view (1); Q33 the address is not read (1); Q34 this view is opened first (1); Q35 what it is and is not is left out (2); Q36 the pointer names nobody (1);
 //   Q37 the pointer's distance is of the tick before (1); Q38 the box stays when the pointer leaves (1); Q39 dragging does nothing (1); Q40 the slider does nothing (1);
 //   Q41 the three stay side by side on a phone (1); Q42 the chart is as wide as ever on a phone (1); Q43 the chart is not drawn again when the window changes (1);
 //   Q44 the mean does not count the caught (1); Q45 Play at the end goes nowhere (1); Q46 Again does not play (1); V1 the older view turns round another point (1); V2 the point named is not used (3);
@@ -34,9 +34,18 @@
 // TWO WENT 0 RED THE FIRST TIME AND ARE ROWS NOW: J20 (the heights were held to the module's own table; they are held to this file's words, on every tick of the 120 meetings) and Q24 (Again was pressed at the
 //   end, where Play starts from the beginning too; it is pressed in the middle now, and J17, which crashed the gate, goes red by name). J7 IS EQUIVALENT: every life opens with nothing in the air, and that
 //   clears the delay as well.
-// AND 7 MORE the same day, for the names no row said (definitionGates found them): J36 a meeting begins eight ticks before the catch (1); J37 a fly's meeting ends nine ticks after its strike is gone (1); J38 a life is
-//   150 ticks (1); J39 a meeting begins two ticks before the first jump (1; IT WENT UNSEEN AT FIRST: on draw 64 the nine ticks before the catch always come first, so draw 1's flies on life 2 are in the row now);
+// AND 7 MORE the same day, for the names no row said (definitionGates found them): J36 a meeting begins eight ticks before the catch (2); J37 a fly's meeting ends nine ticks after its strike is gone (2); J38 a life is
+//   150 ticks (2); J39 a meeting begins two ticks before the first jump (2; IT WENT UNSEEN AT FIRST: on draw 64 the nine ticks before the catch always come first, so draw 1's flies on life 2 are in the row now);
 //   J40 the model says its potential and not how far it is from its threshold (1); J41 with nothing there the model says it is at its threshold (1); J42 a radian is another number of degrees (2).
+// AND 28 MORE for the second set of flies, the eye that does not stop: O1 the trained fly is the first try (2); O2 the fly shown the jump is the trained one (2);
+//   O3 the open eye's flies are flown with the held one (5); O4 the open eye's model at 1.2 mV (3); O5 the open eye's model at a hundredth of a second (5);
+//   O6 the fly shown the jump hears two ticks late (4); O7 another draw first with the open eye (1); O8 a tick is a hundredth of a second with either eye (1); O9 the held eye's words for both (3);
+//   O10 the fly that stays always has the held eye (2); O11 the flies always have the held eye (2); O12 the means are always flown with the held eye (1);
+//   O13 the open eye's words say 16 trained flies wait longer than the model (1); O14 they say 8 of those are caught now and then (1); O15 they say the trained flies jump at 1.53 cells (1);
+//   O16 they say the other eye's flies jump at 2.46 (1); O17 they say 63 of the 64 score higher (1); O18 they say the model always waits longest, as with the other eye (2);
+//   O19 with the eye that stops they say what the open eye's round found (1); P1 the line is in the chart with either eye (1); P2 the captions stay the first eye's (1);
+//   P3 the draws and the words stay the first eye's (1); P4 the words stay the first eye's (1); P5 the choice of an eye is hidden (1); P6 choosing an eye does nothing (1);
+//   P7 the means stay the other eye's on the same draw (1); P8 the eyes are listed the other way round (12); P9 a change of eye goes back to the first strike (1).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
