@@ -1,6 +1,6 @@
 {
  "version": 1,
- "name": "Greener",
+ "name": "greener",
  "host": "Greener",
  "cores": 12,
  "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
@@ -8,11 +8,11 @@
  "platform": "win32",
  "doing": null,
  "since": "2026-12-24T13:58:07.491Z",
- "seen": "2026-12-24T21:08:18.633Z",
+ "seen": "2026-12-25T00:21:00.877Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
   "software": false,
-  "at": "2026-12-24T20:55:58Z"
+  "at": "2026-12-25T00:20:57Z"
  }
 }
