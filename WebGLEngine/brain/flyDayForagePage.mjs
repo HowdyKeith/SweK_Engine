@@ -4,6 +4,8 @@
 // plays each life's day in the world (the alternating order, brain/flyDayForage.ForageLife, one tick at a time) and draws it (brain/flyDayForageShow.mjs) on every event and every `every` ticks. Nothing is
 // rendered by the GPU: no row of this stage depends on the adapter. Without a pace it yields to the page every `every` ticks, so the pictures paint and Stop is heard. The clock (performance.now) covers each
 // tick's advance only; it is reported, not a row. No node import.
+// STAGE 15b (section 28) added one field to what forageActOnPage returns: `ends`, each life's { fly, odors, bad } as the act leaves them, for the follow act, which is handed the fly this act taught. Nothing
+// of it reaches the life's record, nothing else about the act is changed, and an act with no one to hand it to simply builds the array and drops it.
 "use strict";
 import * as S from "./flyDayForage.mjs";
 import * as D from "./flyDayForageShow.mjs";
@@ -24,7 +26,7 @@ const nearest = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.len
 
 export async function forageActOnPage({ kit, fly = S.DAY_FORAGE.card.fly, lives = registeredCardLives(), canvases = null, every = 10, pace = null, stop = null, onLife = null, now = () => performance.now(),
     yieldNow = () => new Promise((r) => setTimeout(r, 0)), onEvent = null }) {
-    const g = canvases ? { top: canvases.world.getContext("2d"), mb: canvases.eye.getContext("2d"), trace: canvases.gf.getContext("2d") } : null, fam = S.familiesOf(kit.teach), out = [];
+    const g = canvases ? { top: canvases.world.getContext("2d"), mb: canvases.eye.getContext("2d"), trace: canvases.gf.getContext("2d") } : null, fam = S.familiesOf(kit.teach), out = [], ends = [];
     for (const seed of lives) {
         const f = S.flyOf(fly, kit), life = new S.ForageLife({ order: "alt", nk: kit.circuit.nk }).reset(seed), ms = [], trail = [[0, 0]];
         let early = false, ev = null, resp = null, drive = NaN, go = false;
@@ -43,7 +45,8 @@ export async function forageActOnPage({ kit, fly = S.DAY_FORAGE.card.fly, lives 
         }
         const day = S.dayOf(life), rec = { seed, early, bad: day.bad, visits: day.visits, ret: early ? null : day.ret, ticks: day.ticks, msMedian: nearest(ms, 0.5), msP95: nearest(ms, 0.95) };
         out.push(rec);
+        ends.push({ fly: f, odors: life.odors, bad: life.bad });   // stage 15b (section 28): what the act leaves, for an act that is handed it. Nothing of it is in the life's record
         if (onLife) await onLife(rec);
     }
-    return { fly, lives: out };
+    return { fly, lives: out, ends };
 }

@@ -48,7 +48,8 @@ export function drawPortrait(ctx, P, { background = "#0b0f14" } = {}) {
 }
 
 export async function dayOnCard({ device, units, weights, kit, k = 0, seeds = null, lesion = {}, size = W.DAY_ORIENT.card.size, hear = false, canvases = null, check = true,
-    middleAt = Wh.DAY_WHOLE.homeAt, ticks = null, pace = null, stop = null, onAct = null, portrait = true, keepSegments = false, picture = false, walk = null, now = () => performance.now(), song = null }) {   // song: stage 12b's (section 22); walk: stage 11b's (section 20), brain/flyDayPlumePage.dayWalkOf's act
+    middleAt = Wh.DAY_WHOLE.homeAt, ticks = null, pace = null, stop = null, onAct = null, portrait = true, keepSegments = false, picture = false, walk = null, now = () => performance.now(), song = null,
+    follow = null }) {   // song: stage 12b's (section 22); walk: stage 11b's (section 20), brain/flyDayPlumePage.dayWalkOf's act; follow: stage 15b's (section 28), brain/flyDayFollowPage.dayFollowOf's act
     const D = Wh.DAY_WHOLE, s = seeds ? { ...seeds } : Wh.daySeeds(k), les = Wh.lesionOf(lesion);
     const rec = { k, seeds: s, lesion: les, morning: { phi: [] }, threat: null, evening: { phi: [] } }, clock = [], out = { k, seeds: s, lesion: les, middleAt, ticksCut: ticks };
     let at = 0, evening = 0, reached = false, halted = false;
@@ -68,6 +69,12 @@ export async function dayOnCard({ device, units, weights, kit, k = 0, seeds = nu
         out.forage = f.lives[0]; rec.forage = { ticks: out.forage.ticks, events }; clock.push(Wh.spanOf("forage", at, out.forage.ticks)); at += out.forage.ticks;
         if (onAct) await onAct("forage", out.forage);
         if (out.forage.early) { halted = true; return; }
+        if (follow) {   // stage 15b (section 28): the walk it learned. The one act that is handed anything by another: the fly this day's forage act taught, whose connections gate its sniffs
+            const u = await follow.act({ k, kit: kitDay, end: f.ends[0], canvases, stop, now });
+            out.follow = u.walk; clock.push(Wh.spanOf("follow", at, u.ticks)); at += u.ticks;
+            if (onAct) await onAct("follow", u.walk);
+            if (u.walk.early) { halted = true; return; }
+        }
         // the threat, on the card chain: each frame's LPLC2 units and the frames the Giant Fiber spiked on
         const active = [], spikeFrames = []; let last = 0, fi = 0;
         const t = await P1.threatActOnCard({ device, units, size, hear, canvases, takeoff: !les.gfCut, runs: [{ kind: D.threat.kind, seed: s.threat }], lead: D.threat.lead, pace, now,

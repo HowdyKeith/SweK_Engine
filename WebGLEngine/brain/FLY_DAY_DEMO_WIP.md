@@ -7387,3 +7387,51 @@ Nothing else of the file was seen. Between the build and the read, only 26.7 and
 - **Nothing learns during the walk.** The memory is fixed when forage ends.
 - **One day's memory does not reach the next.** Each day's forage act starts from the same weights, as it did before.
 - **The clock is still a script.** Nothing in the fly decides to go walking after it has eaten.
+
+### 28.7 The build, the gates, the sweep and the try-out (said first)
+
+**Between the registration and the build:** nothing else was committed. The build followed **eb894d193**, and no word of 28 to 28.6 was changed.
+
+**Seen for the build:** 15a's module, runner, reader, gate and sweep (section 27), 11b's walk, page act and day switch (section 20), stage 8's `dayOnCpu` and page gate sections, and stage 3's forage act on the page, for their forms. **No registered walk and no registered forage life of 15a's own was run before the registered runs:** every walk below is on stage 3's try-out lives, 15a's try-out seeds, or made up in a gate.
+
+**Built** (28.5's list), six new files:
+- **`brain/flyDayFollow.mjs`** (pure, 168 lines): 28.2's choices, 28.3's rows and bounds, 28.4's forecasts and the four held records; the day's walk (`walkOfDay`, `dayWalk`) and the two runs' lists; the record, its bytes and the two comparisons (`partsOf`, `recordOf`, `sameAs15a`, `sameWalk`); the seven-act day (`actsOf`, `ACTS7`, `clockWithFollow`, `clockOkActs`, `walkTicks`); the honesty strip; the rows, the claim and the Brier score. **It imports 15a's walk and runs it unchanged.**
+- **`brain/flyDayFollowPage.mjs`** (190 lines): the three views (both plumes and both sources from above, four rows of what the fly took in, two distance lines), the act (`followActOnPage`), the memory it is handed (`memoryOf`, `memoryFromDay`, `memoryKeptOf`) and the day's act (`dayFollowOf`).
+- **`tools/flyDayFollowRun.mjs`** (134 lines): node's run, forked across workers, **a job a day**. It prints no row and overwrites no file.
+- **`tools/flyDayStage15bAgg.mjs`** (259 lines): the one reader, committed before the runs.
+- **`tools/ship/flyDayFollow-selfcheck.mjs`** (444 lines): the pure gate.
+- **`tools/flyDayFollowSweep.mjs`** (194 lines): the sabotage sweep.
+
+**Changed, six files** (`git diff --name-status eb894d193`, 280 lines added, 40 removed): `fly-day.html` (the act, its controls and the day's switch, on by default); `tools/ship/flyDay.mjs` (`--stage 15b [--tryout]`); `brain/flyDayCpuDay.mjs` and `brain/flyDayWholePage.mjs` (the `follow` switch, off unless a day is given one); `brain/flyDayForagePage.mjs` (**one field**: `forageActOnPage` now returns each life's fly and odours as well, so the day can hand them on); `tools/ship/flyDayRun-selfcheck.mjs` (the page gate's new sections). **No 11a, 11b or 15a module was touched.**
+
+**Settled in the build, where 28 did not say.** Each was settled before any registered run:
+- **The fourth row of the smell panel shows the memory's answer, not its drive.** 28.2 said "the drive the memory answered with at each sniff". A walk's record keeps the sniff bytes, not the drives, and 15a's module may not be changed to keep them, so the row shows what the sniff byte says: filled where the memory let the smell through, hollow where it blocked it. The panel's words say so.
+- **The memory is handed on as a copy.** `forageActOnPage` returns its flies; the follow act copies the connections into **a fresh fly of its own** (`walkerFor`), so nothing the walk does can reach the fly the forage act taught. Both the runner and the page then check every connection afterwards and keep `memoryKept` in the record; MEMORY reads it.
+- **The page hashes the three forage files itself.** `loadKit` refuses any file but the committed one but does not return their sha256s, so the page's script wraps its fetch and hashes the bytes it got. FILES holds both files' three sha256s to 10.2's.
+- **The seven-act clock is built from the two inserts, in either order.** `clockWithFollow(clockWithWalk(...))` is what the runner uses; the walk goes in after the morning and this act after forage, so neither moves the other's place (measured: the same clock on all 96 tick counts tried).
+- **The act's hidden Measure button does nothing,** as the walk upwind's does: one line in the page's dispatcher. The page gate caught that it was still running the threat's measurement.
+
+**The gate** (`tools/ship/flyDayFollow-selfcheck.mjs`): **61 checks, green**, in 1.3 s. Its plumes are a pair of ribbons made up in it, its circuits and flies are made up, its lives are stage 3's try-out lives, and the five records the reader reads are built in the gate itself. One committed file is opened, **section 28, read as text**; the four held records are **hashed and never read**. Among the checks: the act end to end on stand-in canvases, with and without a memory handed to it, and the walk the same either way; `memoryKeptOf` both ways, and that the fly handed on is a different object from the act's own; the seven-act clock, and a clock refused for a gap, an act out of order, an act too many, and an act too many with no act named at all; the reader refused **13 ways node's file can be wrong and 13 ways the page's can**, each on a record built to be right in every other way.
+
+**The sweep** (`tools/flyDayFollowSweep.mjs`): **128 mutants, every one red**, in four fresh copies of the engine, 53 s. Two rounds of strengthening were needed: the first sweep left 13 green, the second 1. **Three mutants were left out as equal,** with the reason in the sweep's header: `FRAMES` as the recording's `frame.loop` against its `frame.frames` (both are 3,600 in the committed plume); the order of the runner's two clock inserts (measured above); and the gate's own measurement that `clockOkActs`'s length guard spelled `<` instead of `!==` differs only for a clock with a nameless span -- which the gate now refuses, so that mutant is in the sweep and red.
+
+**The page gate** (`tools/ship/flyDayRun-selfcheck.mjs`), two new sections, both green: **1p** (8 checks) runs `--stage 15b --tryout` in the browser beside node's same walks and stage 8's same days; **2o** (9 checks) plays the act on fly-day.html with `?walks=tryout`. Its base sections are unchanged (33 of 33).
+
+**The try-out** (`--tryout`, stage 3's try-out lives 0 and 1, 15a's try-out seeds). It is **not** the registered run, and the one reader refuses both files.
+
+| | node | the page |
+| --- | --- | --- |
+| what ran | 2 days, 10 walks | 10 walks, then 2 days with both walks in them |
+| how long | **0.9 s** on 4 workers | **60 s** |
+| the file | 8,697 bytes | 1,453,577 bytes |
+
+- **The page's 10 walks are node's, bit for bit** (the sha256 over every sample): 10 of 10.
+- **Each day's own walk is the act's own walk for that day, bit for bit**, and node's: the fly the day's own forage act taught walks exactly as the arm's own forage act leaves it. On both days.
+- **Every walk kept its memory:** no connection moved, in node's 10 walks and in both the page's days.
+- **The two days' clocks** (ticks of 10 ms): day 0 morning 1000, walk 12060, forage 6166, **follow 18000**, threat 223, chase 800, evening 500 (38,749 ticks, 387 s of the fly's time); day 1 morning 1000, walk 6620, forage 5918, **follow 6040**, threat 209, chase 800, evening 500 (21,087 ticks, 211 s).
+- **What the page took, act by act:** day 0 morning 3.2 s, walk 4.1 s, forage 2.7 s, follow 12.1 s, threat 3.3 s, chase 0.4 s, evening 1.6 s, portrait 0.2 s; day 1 the same acts in 2.1, 1.7, 2.6, 2.8, 3.1, 0.4, 1.5, 0.2 s.
+- **D3-FOLLOW on the try-out** (said, not graded: the row is the registered run's): median **0.39 ms**, p95 **0.59 ms** over 3,606 samples, against bounds of 6.67 and 13.3. The largest single sample was 50.09 ms, the first one, which carries the three views' setting up. The page gate's own run of the same command measured median 0.25 ms, p95 0.45 ms, max 6.25 ms.
+- **The orient life's φ on the try-out days** (said, as 1j and 1o already say stage 8's and 11b's): 2.34e-12 rad on day 0 and 1.24e-8 on day 1. Try-out day 1 passes 1e-9 without any walk in it too (16.7); no registered day does (16.8, 20.8).
+- **(computed) what the registered runs should cost,** from the try-out's own rates and 15a's registered walk lengths: node's **13 s** (28.5 estimated 10 s); the page's **5.2 min** (28.5 estimated 9 min), from 21,432 samples to show in the act and 21,432 in the ten days at 4.06 ms a shown sample, 40 computed-only walks at 69 ms, and the other acts at the try-out's times.
+
+**NOT CHECKED in this section.** The registered runs have not been made; SAME-15a, WALKS, DAY, MEMORY and D3-FOLLOW are graded on the registered files alone, in 28.8. The try-out above cannot test SAME-15a at all, because 15a's committed record holds no try-out walk. Nothing here says the act is right about a fly: it says the page and node agree, and that the memory the day's forage act leaves is the memory 15a's forage act leaves.

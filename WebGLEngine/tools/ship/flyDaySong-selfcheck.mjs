@@ -263,7 +263,7 @@ ok("in the text: the song option, its hook after the step and after the drawing,
     && CP.includes("const ear = song ? song.life(seed) : null;") && CP.includes("            const t0 = now(), k = life.advance(lib.S); ms.push(now() - t0);\n            if (ear) ear.hear(k);\n")
     && CP.includes("            if (g && (life.tick % every === 0 || life.done)) draw();\n            if (ear) ear.drawn(!!g && (life.tick % every === 0 || life.done), t0);\n")
     && CP.includes('if (ear) { const s = await ear.done(); Object.assign(rec, { lifSeed: s.lifSeed, song: s.song, samples: s.samples }); Object.defineProperty(rec, "audio", { value: s.audio, enumerable: false }); }')
-    && CDs.includes('eyes = "one", both = null, song = null } = {}) {') && CDs.includes("lives: [s.chase], canvases, pace, stop, now, lib, song });") && WPs.includes("now = () => performance.now(), song = null }) {")
+    && CDs.includes('eyes = "one", both = null, song = null,\n    follow = null } = {}) {') && CDs.includes("lives: [s.chase], canvases, pace, stop, now, lib, song });") && WPs.includes("now = () => performance.now(), song = null,\n    follow = null }) {")
     && WPs.includes("lives: [s.chase], canvases, pace, stop, now, lib, song });"));
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

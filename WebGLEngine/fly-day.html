@@ -28,7 +28,10 @@
      with BOTH chosen, the day's "Measure" plays stage 10's twenty registered page days, each printing its side, call and takeoff and the threat's whole frame's clock on this machine: PAGE and
      D3-BOTH are read by tools/flyDayStage10Agg.mjs, not here). The walk upwind (section 20, stage 11b; brain/flyDayPlumePage.walkActOnPage, the same code tools/ship/flyDay.mjs --stage 11b runs): an act by
      itself, and in the day between the morning and forage, by a switch that is on here and off in the modules; it has no "Measure", the registered walks being the command's; COPY, WALKS, DAY and D3-PLUME
-     are read by tools/flyDayStage11bAgg.mjs, not here. With ?walks=tryout in the page's address, walk k is 11a's try-out seed's, and the page says so. Stage 1: The run is brain/flyDayPage.threatActOnCard, the same code the gate's
+     are read by tools/flyDayStage11bAgg.mjs, not here. With ?walks=tryout in the page's address, walk k is 11a's try-out seed's, and the page says so. The walk it learned (section 28, stage 15b;
+     brain/flyDayFollowPage.followActOnPage, the same code tools/ship/flyDay.mjs --stage 15b runs): an act by itself, and in the day straight after forage, by a switch that is on here and off in the
+     modules; it is handed the fly that day's forage act taught, which is the one thing in the day that carries between acts; it has no "Measure"; SAME-15a, WALKS, DAY, MEMORY and D3-FOLLOW are read by
+     tools/flyDayStage15bAgg.mjs, not here. Stage 1: The run is brain/flyDayPage.threatActOnCard, the same code the gate's
      page part runs (tools/ship/flyDayRun-selfcheck.mjs); the world and the online Giant Fiber are brain/flyDay.mjs's, the pictures brain/flyDayShow.mjs's. "Measure" plays the 30 registered runs and prints D1, D4 and
      the whole frame's clock (D3 is read on a hardware adapter only). -->
 <style>
@@ -50,7 +53,7 @@
 <body>
 <header>
   <h1>A Day in the Life</h1>
-  <label>act <select id="act"><option value="threat">the threat (stage 1)</option><option value="orient">orient and return (stage 2)</option><option value="forage">forage (stage 3)</option><option value="chase">the chase (stage 4a)</option><option value="day">the day (stage 4b)</option><option value="walk">the walk upwind (stage 11b)</option><option value="court">the courtship (stage 13)</option></select></label>
+  <label>act <select id="act"><option value="threat">the threat (stage 1)</option><option value="orient">orient and return (stage 2)</option><option value="forage">forage (stage 3)</option><option value="chase">the chase (stage 4a)</option><option value="day">the day (stage 4b)</option><option value="walk">the walk upwind (stage 11b)</option><option value="follow">the walk it learned (stage 15b)</option><option value="court">the courtship (stage 13)</option></select></label>
   <span id="eyeControls"><label>eye <select id="eyeKind"><option value="card">the card (WebGPU)</option><option value="cpu">the CPU (no WebGPU)</option></select></label></span>
   <span id="threatControls">
   <label>flight <select id="kind"><option value="loom">LOOM (straight at the fly)</option><option value="recede">RECEDE (flying away)</option><option value="pass">PASS (going by)</option></select></label>
@@ -82,6 +85,10 @@
   <label>walk <input id="walkK" type="number" min="0" max="99" value="0"></label>
   <label>the walker <select id="walkCond"><option value="FULL" selected>whole</option><option value="NO-ODOUR">no smell</option><option value="WIND-OFF">no steering by the wind</option><option value="ONx0">no response to smell arriving (ON×0)</option><option value="OFFx0">no response to losing it (OFF×0)</option></select></label>
   </span>
+  <span id="followControls" style="display:none">
+  <label>day <input id="followK" type="number" min="0" max="9" value="0"></label>
+  <label>the fly <select id="followArm"></select></label>
+  </span>
   <span id="dayControls" style="display:none">
   <label>day <input id="dayK" type="number" min="0" max="99" value="0"></label>
   <label>silence, in the chase <select id="dayChase"><option value="">nothing</option></select></label>
@@ -89,6 +96,7 @@
   <label><input id="dayGf" type="checkbox" style="width:auto"> cut the Giant Fiber's output</label>
   <label>eyes <select id="dayEyes"><option value="one">one, the right (stage 8)</option><option value="both">both, with the circuit's direction (stage 10)</option></select></label>
   <label><input id="dayWalk" type="checkbox" checked style="width:auto"> the walk upwind, before forage (stage 11b)</label>
+  <label><input id="dayFollow" type="checkbox" checked style="width:auto"> the walk it learned, after forage (stage 15b)</label>
   <label><input id="daySong" type="checkbox" checked style="width:auto"> the passer sings in the chase (stage 12b)</label>
   </span>
   <label>pace <select id="slow"><option value="0">as fast as it runs</option><option value="1">the fly's time</option><option value="5" selected>5 x slower</option><option value="20">20 x slower</option></select></label>
@@ -157,6 +165,14 @@
        source. The night's portrait keeps its five rings: the walk has no cells to record.</p>
     <p id="walkTry" style="display:none">The page's address asks for the try-out walks (?walks=tryout): walk k is seed 870000001 + k's here, not the registered 770000001 + k's.</p>
     <p id="walkStrip" style="display:none"></p>
+    <p id="followText" style="display:none">The walk it learned (stage 15b): the same walking fly, now with two sources 2.5 cm either side of it, each with one of the day's two smells. In the forage
+       act the fly learned which smell meant food and which meant a shock, and the meanings swapped halfway through; here the mushroom body it ended that act with stands at the door of its nose. At every
+       sample where either plume has something at the fly, the stronger smell's Kenyon cells fire and the fly's own read-out decides: above zero the walker takes the smell in, otherwise it takes in nothing
+       and walks on as though the air were clean. Nothing is taught during the walk, and the walker is 11a's, unchanged. In the day the act comes straight after forage, by its switch, and it is handed the
+       very fly that act taught -- the one thing in the whole day that carries from one act to the next. The two plumes are one recording twice, 60 s apart, so the east source is reached rather more often
+       than the west. The night's portrait keeps its five rings. Nothing wires the mushroom body to walking: the gate is a rule chosen in the note, not a circuit.</p>
+    <p id="followTry" style="display:none">The page's address asks for the try-out walks (?walks=tryout): the day is one of stage 3's try-out lives and the walk is 15a's try-out seed's, not the registered one.</p>
+    <p id="followStrip" style="display:none"></p>
     <p id="songText" style="display:none">With the song (stage 12b), the passer sings as it walks: pips at 225 Hz, one every 34 ms. The fly's two antennae hear it as a figure of eight, the left
        one strongest along an axis 45 degrees to the right of straight ahead and the right one along 45 degrees to the left, louder as the passer nears; their JO-A and JO-B cells fire at chance times at rates that follow, and the ear's circuit from the male connectome (865 cells, 12a's)
        runs spike by spike under Shiu et al.'s rule. The panel draws the antennae's drives, the JO cells' firing by side, and the relay, the Giant Fiber, AMMC-A1, vPN1, pC1 and DNa02. The ear's Giant
@@ -196,6 +212,8 @@ import * as CP from "/brain/flyDayCourtPage.mjs";
 import * as KC from "/brain/flyDayCourt.mjs";
 import * as WD from "/brain/flyDayPlume.mjs";
 import * as WP from "/brain/flyDayPlumePage.mjs";
+import * as FD from "/brain/flyDayFollow.mjs";
+import * as FP from "/brain/flyDayFollowPage.mjs";
 
 const el = (id) => document.getElementById(id), stats = el("stats");
 const canvases = { world: el("world"), eye: el("eye"), gf: el("gf") };
@@ -216,6 +234,8 @@ const ACT_TEXT = { threat: ["From outside", "Through the fly's right eye, and th
   day: ["The act, from outside", "The act's circuit", "The act's trace", "Measure the 2 card days"],
   court: ["The two flies, from above, with the 1 cm round her within which he sings", "His tracking circuit: LC10a to AOTU019 and AOTU025 to DNa02", "Her step over the courtship, and the ticks her song relay spiked", ""] };
 ACT_TEXT.walk = ["The walk, from above, upwind to the right", "What the fly smells, and its ON and OFF, over the last 20 s", "Its distance from the source", ""];   // stage 11b
+ACT_TEXT.follow = ["The walk, from above: two sources, two plumes, upwind to the right", "What the walker took in, its ON and OFF, and the memory's answer at each sniff",
+  "Its distance from each source", ""];   // stage 15b
 function showAct() {
   const a = el("act").value, t = ACT_TEXT[a];
   el("eyeControls").style.display = a === "threat" || a === "orient" || a === "day" ? "" : "none";
@@ -253,6 +273,12 @@ function showAct() {
   for (const id of ["walkText", "walkStrip"]) el(id).style.display = walks ? "" : "none";
   el("walkTry").style.display = walks && tryWalks ? "" : "none";
   if (a === "walk") el("measure").style.display = "none";
+  // stage 15b (section 28): the walk it learned, by itself or in the day (its switch, on by default); by itself it has no Measure (the registered walks are tools/ship/flyDay.mjs --stage 15b's)
+  const follows = a === "follow" || (a === "day" && el("dayFollow").checked);
+  el("followControls").style.display = a === "follow" ? "" : "none";
+  for (const id of ["followText", "followStrip"]) el(id).style.display = follows ? "" : "none";
+  el("followTry").style.display = follows && tryWalks ? "" : "none";
+  if (a === "follow") el("measure").style.display = "none";
   el("listen").disabled = !sound;
 }
 // the stealth toggle (section 13): the striped arms' flights have the sky lead and the jump on (13.2), so those two controls are set and held while stripes are chosen
@@ -395,6 +421,18 @@ async function playWalk() {
   stats.textContent = WD.walkWords(w) + `\ncomputed whole in ${w.computeMs.toFixed(1)} ms, then shown at ten times the pace chosen` +
     (ms.length ? `\na sample's drawing, with its share of the computing: median ${med(ms).toFixed(2)} ms, p95 ${q(ms, 0.95).toFixed(2)} ms (this machine)` : "");
 }
+// stage 15b (section 28): day k's forage act gives the memory, and the walk it gates is computed whole and then shown a sample at a time
+async function playFollow() {
+  stopped = false;
+  const arm = el("followArm").value, k = Math.max(0, Math.min(FD.DAY_FOLLOW.days.length - 1, Math.round(Number(el("followK").value) || 0)));
+  const plume = await plumeOfPage(), kit = await dayKit();
+  stats.textContent = `day ${k}'s forage act, then the walk it gates, shown at ten times the pace chosen...`;
+  const r = await FP.followActOnPage({ plume, kit, walks: [{ ...FD.dayWalk(k, { arm, tryout: tryWalks }), show: true }], canvases, pace: FP.paceOf(Number(el("slow").value)),
+    stop: () => stopped, tryout: tryWalks }), w = r.walks[0], ms = FD.drawOf(w);
+  stats.textContent = FD.walkWords(w) + `\n${w.sniffs} sniffs, ${w.through} of them through (${w.sniffs ? (100 * w.through / w.sniffs).toFixed(1) : "-"}%); the ${w.good === 0 ? "west" : "east"} source carried the food` +
+    `\nthe forage act took ${w.forageMs.toFixed(0)} ms, the walk was computed whole in ${w.computeMs.toFixed(1)} ms, then shown at ten times the pace chosen` +
+    (ms.length ? `\na sample's drawing, with its share of the computing: median ${med(ms).toFixed(2)} ms, p95 ${q(ms, 0.95).toFixed(2)} ms (this machine)` : "");
+}
 async function measureChase() {
   let done = 0;
   const r = await P4.chaseActOnPage({ canvases, onLife: () => { done++; stats.textContent = `measuring: ${done} of 2 card lives`; } });
@@ -411,6 +449,8 @@ function fillDay() {
   el("songStrip").textContent = "The hearing (stage 12b): " + SG.SONG.strip;
   el("courtStrip").textContent = "The courtship (stage 13): " + CP.COURT_PAGE.strip;
   el("walkStrip").textContent = "The walk upwind (stage 11b): " + WD.stripLine();
+  el("followStrip").textContent = "The walk it learned (stage 15b): " + FD.stripLine();   // stage 15b
+  for (const a of FD.ARMS) { const o = document.createElement("option"); o.value = a.name; o.textContent = a.name === FD.DAY_FOLLOW.arm ? "the day's own fly" : a.label; el("followArm").appendChild(o); }
 }
 // stage 10 (section 18): the BOTH act, its two read-outs built once from the retinotopy and the LC4 direction circuit
 async function bothOfPage() {
@@ -448,9 +488,11 @@ async function playDay() {
   const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * 10)) : null;
   const named = [ch && "the chase's " + ch, fo && "forage's " + fo, lesion.gfCut && "the Giant Fiber's output"].filter(Boolean);
   const song = el("daySong").checked ? await songOfPage() : null;   // stage 12b: the passer sings in the chase act
-  if (el("dayWalk").checked) {   // stage 11b: any of the days below with the walk upwind in it, between the morning and forage
-    const two = el("dayEyes").value === "both", cpu = two || el("eyeKind").value === "cpu", walk = WP.dayWalkOf({ plume: await plumeOfPage(), pace: WP.paceOf(slow), tryout: tryWalks });
-    const opts = { units, weights: weights["PLASTIC-1"], kit, k, lesion, pace, stop: () => stopped, picture: true, song, walk, onAct: (act) => { stats.textContent = `day ${k}${two ? " with both eyes" : ""}: the ${act} is done`; } };
+  if (el("dayWalk").checked || el("dayFollow").checked) {   // stage 11b and 15b: any of the days below with the walk upwind before forage, the walk it learned after it, or both
+    const two = el("dayEyes").value === "both", cpu = two || el("eyeKind").value === "cpu", plume = await plumeOfPage();
+    const walk = el("dayWalk").checked ? WP.dayWalkOf({ plume, pace: WP.paceOf(slow), tryout: tryWalks }) : null;
+    const follow = el("dayFollow").checked && k < FD.DAY_FOLLOW.days.length ? FP.dayFollowOf({ plume, kit, pace: FP.paceOf(slow), tryout: tryWalks }) : null;
+    const opts = { units, weights: weights["PLASTIC-1"], kit, k, lesion, pace, stop: () => stopped, picture: true, song, walk, follow, onAct: (act) => { stats.textContent = `day ${k}${two ? " with both eyes" : ""}: the ${act} is done`; } };
     const rw = cpu ? await CD.dayOnCpu({ ...opts, canvases: two ? bothCanvases : canvases, keyCheck: false, ...(two ? { eyes: "both", both: await bothOfPage() } : {}) }) : await PW.dayOnCard({ ...opts, canvases, device, check: false });
     if (rw.picture) PW.drawPortrait(el("portrait").getContext("2d"), rw.picture);
     stats.textContent = (rw.early ? `stopped (day ${k})` : `day ${k}${two ? " with both eyes" : ""}${cpu ? " on the CPU" : ""}${named.length ? ", silenced: " + named.join(", ") : ", nothing silenced"}`) + "\n" + daySummary(rw) + heard(rw.chase);
@@ -519,6 +561,7 @@ async function play() {
   if (el("act").value === "chase") { try { await playChase(); } catch (e) { stats.textContent = "the chase failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "day") { try { await playDay(); } catch (e) { stats.textContent = "the day failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "walk") { try { await playWalk(); } catch (e) { stats.textContent = "the walk failed: " + (e && e.message || e); } lock(false); return; }
+  if (el("act").value === "follow") { try { await playFollow(); } catch (e) { stats.textContent = "the walk it learned failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "court") { try { await playCourt(); } catch (e) { stats.textContent = "the courtship failed: " + (e && e.message || e); } lock(false); return; }
   try {
     const kind = el("kind").value, seed = Math.max(1, Math.min(85, Math.round(Number(el("seed").value) || 1))), arm = el("stealth").value;
@@ -535,7 +578,7 @@ async function play() {
 }
 
 async function measure() {
-  if (el("act").value === "walk") return;   // stage 11b: the registered walks are the command's
+  if (el("act").value === "walk" || el("act").value === "follow") return;   // stage 11b and 15b: the registered walks are the command's
   if (busy || el("act").value === "court") return; lock(true);
   if (el("act").value === "orient") { try { await (el("eyeKind").value === "cpu" ? measureOrientCpu() : measureOrient()); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
   if (el("act").value === "forage") { try { await measureForage(); } catch (e) { stats.textContent = "the measurement failed: " + (e && e.message || e); } lock(false); return; }
@@ -573,6 +616,7 @@ try {
   el("chaseSong").onchange = showAct; el("daySong").onchange = showAct; el("listen").onclick = listen;   // stage 12b
   el("courtWay").onchange = showAct;   // stage 13
   el("dayWalk").onchange = showAct;   // stage 11b
+  el("dayFollow").onchange = showAct;   // stage 15b
   if (!device) noCard();
   showAct(); lock(false);
 } catch (e) { stats.textContent = "The page could not start: " + (e && e.message || e); }

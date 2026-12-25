@@ -89,6 +89,7 @@ import { TRYOUT as TRY10 } from "../flyDayEscapeRun.mjs";
 import * as SG from "../../brain/flyDaySong.mjs";
 import * as CP from "../../brain/flyDayCourtPage.mjs";
 import * as WD from "../../brain/flyDayPlume.mjs";
+import * as FD from "../../brain/flyDayFollow.mjs";
 import { modulesOf } from "../flyDayPlumeRun.mjs";
 import { createHash } from "node:crypto";
 
@@ -105,6 +106,7 @@ export function readOptions(values, flags = new Set()) {
     let size = C.CHAIN_REGISTERED.size;
     if (v["--size"] !== undefined) { size = Number(v["--size"]); if (!Number.isInteger(size) || size < 8 || size > 1024) return bad(`--size ${v["--size"]} -- a whole number from 8 to 1024`); }
     const stage = v["--stage"] === undefined ? "1" : String(v["--stage"]);
+    if (stage !== "15b")   // stage 15b (section 28) is accepted here too
     if (stage !== "11b")   // stage 11b (section 20) is accepted here too
     if (stage !== "13b")   // stage 13b (section 26) is accepted here too
     if (stage !== "12b")   // stage 12b (section 22) is accepted here too
@@ -140,6 +142,9 @@ export function readOptions(values, flags = new Set()) {
     if (stage === "11b" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 11b's days have the day's lead-in, sky (20.2)");
     if (stage === "11b" && v["--size"] !== undefined) return bad("--size is the card's cube: stage 11b renders no cube (20.2)");
     if (stage === "11b" && flags.has("--hardware")) return bad("--hardware is the card's: stage 11b asks for no device (20.2)");
+    if (stage === "15b" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 15b's days have the day's lead-in, sky (28.2)");
+    if (stage === "15b" && v["--size"] !== undefined) return bad("--size is the card's cube: stage 15b renders no cube (28.2)");
+    if (stage === "15b" && flags.has("--hardware")) return bad("--hardware is the card's: stage 15b asks for no device (28.2)");
     if (stage === "2" && v["--size"] === undefined) size = W.DAY_ORIENT.card.size;
     if (stage === "1b" && lead !== "sky" && lead !== "runup") return bad(`--lead ${lead === null ? "(none)" : lead} -- stage 1b runs one arm a file: sky or runup`);
     return { ok: true, opts: { size, out: v["--out"], hardware: flags.has("--hardware"), tryout: flags.has("--tryout"), stage, lead: lead || "none" } };
@@ -499,6 +504,39 @@ export async function runDay11b({ tryout = false, kit = {}, engineRoot = ENG, wa
         nUnits: units.length, middleAt: d.middleAt, ticksCut: d.ticks, days: got.days, pageErrors: rr.pageErrors || [] };
 }
 
+/** Stage 15b's page script (section 28): the plume's copy and the forage kit loaded, the follow walks, and the days with both walks in them (stage 8's days: one-eyed, on the CPU, no song, with the page's key). */
+export const PAGE_SCRIPT_15B = `async (a) => {
+    const WP = await import("/brain/flyDayPlumePage.mjs"), FP = await import("/brain/flyDayFollowPage.mjs"), P = await import("/brain/flyDayCpuDay.mjs"), P3 = await import("/brain/flyDayForagePage.mjs");
+    const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; document.body.appendChild(c); return c; };
+    const canvases = { world: mk(480, 270), eye: mk(480, 270), gf: mk(480, 120) }, copy = await WP.loadCopy(), days = [], fetched = [];
+    const kit = await P3.loadKit({ fetchBytes: async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + " answered " + r.status); const b = await r.arrayBuffer(); fetched.push([u, b]); return b; } });
+    const hex = async (b) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].map((x) => x.toString(16).padStart(2, "0")).join("");
+    const forage = {};   // the three committed forage files as the page itself fetched them (loadKit refuses any other, and FILES holds these to 10.2's)
+    for (const [u, b] of fetched) { const rel = u.replace(/^\\//, ""), k = Object.keys(a.forageFiles).find((x) => a.forageFiles[x] === rel); if (k) forage[k] = { file: rel, sha256: await hex(b) }; }
+    const w = await FP.followActOnPage({ plume: copy.plume, kit, walks: a.walks, canvases, tryout: a.tryout, onWalk: (r) => { console.log("[swek-step] walk day " + r.k + " " + r.arm); } });
+    const walk = WP.dayWalkOf({ plume: copy.plume, tryout: a.tryout }), follow = FP.dayFollowOf({ plume: copy.plume, kit, tryout: a.tryout });
+    for (let i = 0; i < a.days.length; i++) days.push(await P.dayOnCpu({ units: a.units, weights: a.weights, kit, seeds: a.seeds ? a.seeds[i] : null, k: a.days[i], ticks: a.ticks, middleAt: a.middleAt,
+        canvases, keyCheck: true, walk, follow, onAct: (act) => { console.log("[swek-step] day " + a.days[i] + ": " + act); } }));
+    return { r: { copy: { gzip: copy.gzip, unpacked: copy.unpacked, ms: copy.ms }, forage, walks: w.walks, days },
+        browser: { userAgent: navigator.userAgent, cores: navigator.hardwareConcurrency, gpu: !!navigator.gpu } };
+}`;
+/** Stage 15b on the page (section 28's SAME-15a, WALKS, DAY, MEMORY and D3-FOLLOW): the copy, the ten days' walks five ways each, and stage 8's days 0 to 9 with both walks. No device is asked for.
+ *  `walks` and `days` (days8Of's shape) are the page gate's, on a try-out only. */
+export async function runDay15b({ tryout = false, kit = {}, engineRoot = ENG, walks = null, days = null } = {}) {
+    if (!tryout && (walks !== null || days !== null)) throw new Error("flyDay --stage 15b: other walks and days are a try-out's only (the registered ones are 28.2's)");
+    const K = { runPage: runInEngineOrigin, units: () => loadUnits("R"), weights: () => committedWeights().weights, loadavg: () => os.loadavg(), cores: () => os.cpus().length, read: (rel) => fs.readFileSync(path.join(engineRoot, rel)),
+        now: () => Date.now(), ...kit };
+    const units = K.units(), weights = K.weights()[S5.DAY_WHOLE.orient.fly], d = days || days8Of(tryout), load0 = K.loadavg(), t0 = K.now();
+    const modules = modulesOf(["tools/ship/flyDay.mjs", "tools/ship/webgpuHarness.mjs", "brain/flyDayFollowPage.mjs", "brain/flyDayPlumePage.mjs", "brain/flyDayCpuDay.mjs", "brain/flyDayForagePage.mjs"], { read: K.read });
+    const rr = await K.runPage({ engineRoot, timeoutMs: DAY_PAGE_TIMEOUT_MS, script: PAGE_SCRIPT_15B, args: { ...d, tryout, walks: walks || FD.pageWalks(tryout), forageFiles: S3.DAY_FORAGE.files, units: units.map((u) => ({ x: u.x, y: u.y })), weights } });
+    if (rr.skipped) return { skipped: true, reason: String(rr.reason || "no reason given") };
+    if (!rr.ok || !rr.result || !rr.result.r) return { failed: true, reason: String(rr.reason || rr.error || (rr.pageErrors || []).join(" | ") || "the page returned nothing").slice(0, 400) };
+    const got = rr.result.r;
+    return { skipped: false, failed: false, round: FD.DAY_FOLLOW.round, stage: "15b", section: FD.DAY_FOLLOW.registration.section, registration: FD.DAY_FOLLOW.registration, path: "page", tryout, device: null,
+        browser: rr.result.browser || null, machine: { cores: K.cores(), load: { before: load0, after: K.loadavg() } }, seconds: (K.now() - t0) / 1000, modules, copy: got.copy, forage: got.forage,
+        walks: got.walks, nUnits: units.length, middleAt: d.middleAt, ticksCut: d.ticks, days: got.days, pageErrors: rr.pageErrors || [] };
+}
+
 export async function main(argv, io) {
     const cli = parseArgs(argv, DAY_SPEC);
     if (cli.errors.length) { for (const l of refusalLines("flyDay", cli.errors, DAY_SPEC)) io.err(l); return 2; }
@@ -513,14 +551,22 @@ export async function main(argv, io) {
         : o.opts.stage === "8" ? await runDay8({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "10" ? await runDay10({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "11b" ? await runDay11b({ tryout: o.opts.tryout, kit: io.kit || {} })
+        : o.opts.stage === "15b" ? await runDay15b({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "13b" ? await runDay13b({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "12b" ? await runDay12b({ tryout: o.opts.tryout, kit: io.kit || {} }) : await runDay({ ...o.opts, kit: io.kit || {} });
     if (r.skipped && o.opts.stage === "11b") { io.err(`${TAG} no browser page here (stage 11b asks for no device): ${r.reason}`); return 3; }
+    if (r.skipped && o.opts.stage === "15b") { io.err(`${TAG} no browser page here (stage 15b asks for no device): ${r.reason}`); return 3; }
     if (r.skipped && o.opts.stage === "13b") { io.err(`${TAG} no browser page here (stage 13b asks for no device): ${r.reason}`); return 3; }
     if (r.skipped && o.opts.stage === "12b") { io.err(`${TAG} no browser page here (stage 12b asks for no device): ${r.reason}`); return 3; }
     if (r.skipped && o.opts.stage === "10") { io.err(`${TAG} no browser page here (stage 10 asks for no device): ${r.reason}`); return 3; }
     if (r.skipped) { io.err(`${TAG} ${o.opts.stage === "6" || o.opts.stage === "8" ? "no browser page here" : "no WebGPU page here"}: ${r.reason}`); return 3; }
     if (r.failed) { io.err(`${TAG} the page did not run: ${r.reason}`); return 3; }
+    if (o.opts.stage === "15b") {
+        try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
+        catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }
+        io.out(`${TAG} wrote ${o.opts.out}: ${r.walks.length} walks and ${r.days.length} page days with both walks in them${r.tryout ? " (TRYOUT: not the registered run)" : ""}, stage 15b, no device asked for; no row is printed here (tools/flyDayStage15bAgg.mjs reads it with the node file)`);
+        return 0;
+    }
     if (o.opts.stage === "11b") {
         try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
         catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }

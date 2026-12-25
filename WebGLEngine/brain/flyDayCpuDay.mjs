@@ -114,12 +114,15 @@ export async function orientActOnCpu({ weights = null, fly = "PLASTIC-1", lives 
  * the threat being cpuActOnPage's flight record and threatCpu its CPU eye's { n, maxOff, margin, setupMs, keySeconds }. keyCheck: the page's own key at the threat's stored frames (stage 6's EXACT-PAGE).
  */
 export async function dayOnCpu({ units, weights, kit, k = 0, seeds = null, lesion = {}, canvases = null, middleAt = DW.homeAt, ticks = null, pace = null, stop = null, onAct = null, portrait = true,
-    keepSegments = false, picture = false, now = () => performance.now(), keyCheck = true, yieldEach = true, cpuOf = Cpu.makeCpuEye, keyView = W.keyView, walk = null, eyes = "one", both = null, song = null } = {}) {
+    keepSegments = false, picture = false, now = () => performance.now(), keyCheck = true, yieldEach = true, cpuOf = Cpu.makeCpuEye, keyView = W.keyView, walk = null, eyes = "one", both = null, song = null,
+    follow = null } = {}) {
     if (!Array.isArray(units) || !units.length) throw new Error("flyDayCpuDay.dayOnCpu: units -- the LPLC2 units' { x, y }, at least one");
     // eyes and both: stage 10's (section 18): "one" is this stage's day, unchanged; "both" runs the threat act with both eyes and the circuit's jump (both: brain/flyDayEscapePage.bothOf's act)
     // song: stage 12b's (section 22): the chase act's song (brain/flyDaySongShow.songOf), heard by the ear's circuit; none, the chase is stage 8's and 10's, unchanged
     // walk: stage 11b's (section 20): the walk upwind, between the morning and forage (brain/flyDayPlumePage.dayWalkOf); none, the day is stage 8's, 10's and 12b's, unchanged
+    // follow: stage 15b's (section 28): the walk it learned, after forage (brain/flyDayFollowPage.dayFollowOf); none, the day is stage 8's, 10's, 11b's and 12b's, unchanged
     if (walk !== null && typeof walk.act !== "function") throw new Error("flyDayCpuDay.dayOnCpu: walk -- flyDayPlumePage.dayWalkOf's act, or null");
+    if (follow !== null && typeof follow.act !== "function") throw new Error("flyDayCpuDay.dayOnCpu: follow -- flyDayFollowPage.dayFollowOf's act, or null");
     if (eyes !== "one" && eyes !== "both") throw new Error(`flyDayCpuDay.dayOnCpu: eyes ${eyes} -- one or both`);
     if (eyes === "both" ? !(both && typeof both.act === "function") : both !== null) throw new Error("flyDayCpuDay.dayOnCpu: both -- flyDayEscapePage.bothOf's act, with eyes both (and only then)");
     if (!kit || !kit.circuit) throw new Error("flyDayCpuDay.dayOnCpu: kit -- flyDayForage's kit (the forage act's circuit and teachers)");
@@ -147,6 +150,12 @@ export async function dayOnCpu({ units, weights, kit, k = 0, seeds = null, lesio
         out.forage = f.lives[0]; rec.forage = { ticks: out.forage.ticks, events }; clock.push(Wh.spanOf("forage", at, out.forage.ticks)); at += out.forage.ticks;
         if (onAct) await onAct("forage", out.forage);
         if (out.forage.early) { halted = true; return; }
+        if (follow) {   // stage 15b: the walk it learned. The one act that is handed anything by another: the fly this day's forage act taught, whose connections gate its sniffs
+            const tf = now(), u = await follow.act({ k, kit: kitDay, end: f.ends[0], canvases, stop, now, yieldEach });
+            actMs.follow = now() - tf; out.follow = u.walk; clock.push(Wh.spanOf("follow", at, u.ticks)); at += u.ticks;
+            if (onAct) await onAct("follow", u.walk);
+            if (u.walk.early) { halted = true; return; }
+        }
         if (eyes === "both") {   // stage 10: the day's LOOM on its side, both eyes, the circuit's jump; the day keeps the two-eyed record (flyDayWhole.twoEyedRecordOf)
             const tb = now(), t2 = await both.act({ k, seed: s.threat, takeoff: !les.gfCut, canvases, now, pace, yieldEach });
             if (!Wh.threatOk2(t2.record, s.threat, !les.gfCut, t2.record.side)) throw new Error(`flyDayCpuDay.dayOnCpu: day ${k}'s two-eyed threat is not its LOOM at seed ${s.threat} with the takeoff as asked`);

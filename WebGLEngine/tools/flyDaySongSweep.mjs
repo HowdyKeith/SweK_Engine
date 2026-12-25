@@ -185,8 +185,8 @@ export const MUTANTS = [
     [CP, 'Object.defineProperty(rec, "audio", { value: s.audio, enumerable: false });', 'Object.defineProperty(rec, "audio", { value: s.audio, enumerable: true });'],
     [CP, 'lib: given = null, song = null } = {}) {', 'lib: given = null, song: _song = null } = {}) { const song = null;'],
     [WP, 'lives: [s.chase], canvases, pace, stop, now, lib, song });', 'lives: [s.chase], canvases, pace, stop, now, lib });'],
-    [WP, 'now = () => performance.now(), song = null }) {', 'now = () => performance.now(), song: _s = null }) { const song = null;'],
-    [CD, 'eyes = "one", both = null, song = null } = {}) {', 'eyes = "one", both = null, song: _s = null } = {}) { const song = null;'],
+    [WP, 'now = () => performance.now(), song = null,\n    follow = null }) {', 'now = () => performance.now(), song: _s = null,\n    follow = null }) { const song = null;'],
+    [CD, 'eyes = "one", both = null, song = null,\n    follow = null } = {}) {', 'eyes = "one", both = null, song: _s = null,\n    follow = null } = {}) { const song = null;'],
     // the runner
     [RN, '"brain/rl/odorEnv.mjs", "tools/flyDaySongRun.mjs", SG.SONG.circuit.file]);', '"brain/rl/odorEnv.mjs", "tools/flyDaySongRun.mjs"]);'],
     [RN, 'createHash("sha256").update(read(m)).digest("hex")]));', 'createHash("sha1").update(read(m)).digest("hex")]));'],
