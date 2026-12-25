@@ -63,12 +63,16 @@
 //   E6 subDropoutView's page set to RK4 before it loads 3
 //   E3 reddens only the register: a gate whose import comes second still flies the first-order step, the default being read at a body's first step, and
 //   the register is what holds the convention that it come first.
+// AND SEVEN FOR THE ONE FILE THAT MAY STAND BEFORE IT (2026-12-25; tools/ship/recordedPow.mjs, which loads nothing), every file restored byte-identical (md5), the reds by the row's name:
+//   H1 recordedPow.mjs loads a module 1 | H2 it passes a name on from another file 1 | H3 another module stands before the step import 1 | H4 the step import third, behind recordedPow and a module that steps 1 |
+//   H5 a file of the same name elsewhere stands first 1 | H6 the step import first and recordedPow second 0 here, by design: 1 in recordedPow-selfcheck, whose rule that is | H7 the exception taken out 1
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { fileURLToPath } from "node:url";
+import { noComments } from "../ship/sourceScan.mjs";
 import * as RB from "../../physics/mechanics/rigidBody6dof.mjs";
 import * as P6 from "../../brain/pilot6dofPolicy.mjs";
 import * as L from "./orientationStep.mjs";
@@ -290,7 +294,13 @@ try {
     // an IMPORT of it, static, is what is counted: a file that only names it (a note, the backlog) is not a user of it
     const staticImports = (f) => (fs.readFileSync(path.join(ENG, f), "utf8").match(/^import\s[^\n]*/gm) || []).filter((l) => l.includes("rigidBody6dofEuler.mjs"));
     const users = walk(ENG).map((f) => path.relative(ENG, f).split(path.sep).join("/")).filter((f) => !f.endsWith("rigidBody6dofEuler.mjs") && staticImports(f).length > 0);
-    const BROWSER = ["tools/ship/sixdofPageFight.mjs"], firstImport = (f) => { const m = fs.readFileSync(path.join(ENG, f), "utf8").match(/^import\s[^\n]*/m); return m ? m[0] : ""; };
+    const BROWSER = ["tools/ship/sixdofPageFight.mjs"], importLines = (f) => fs.readFileSync(path.join(ENG, f), "utf8").match(/^import\s[^\n]*/gm) || [];
+    // 2026-12-25 -- ONE FILE MAY STAND BEFORE IT. tools/ship/recordedPow.mjs (2026-12-24) asks, for its own reason, to be a recorded flight's first import, and brain/jetFight-selfcheck.mjs holds both a
+    // recorded flight and first-order numbers: no order of the two pleased both gates. This rule's reason is that no module that steps a body is loaded before the step is chosen, and recordedPow.mjs loads
+    // nothing: it puts a function in Math.pow's place. So it may stand first, that file alone, and only for as long as it loads nothing (powLoadsNothing); recordedPow-selfcheck holds that it does stand first.
+    const POW = "tools/ship/recordedPow.mjs", powLoadsNothing = !/\bimport\b|\brequire\s*\(|\bexport\b[^;\n]*\bfrom\b/.test(noComments(src(POW)));
+    const isPow = (f, line) => { const m = /^import "(\.[^"]+)";/.exec(line || ""); return !!m && path.posix.join(path.posix.dirname(f), m[1]) === POW; };
+    const firstImport = (f) => { const l = importLines(f); return (powLoadsNothing && isPow(f, l[0]) ? l[1] : l[0]) || ""; };
     // only gates import it; a library may name it inside the browser script it hands a page (BROWSER), never in an import of its own
     // v4925 -- TWO LIBRARIES ARE NAMED, AND ONLY TWO, BECAUSE THEIR ROUNDS REGISTERED IT. tools/ship/plainNetVariants.mjs
     // (Amendment A, 2026-11-07) and tools/ship/takeRighting.mjs (Amendment C, the same day) import the first-order step on
@@ -330,9 +340,9 @@ try {
     const MISSED_PLANNERS = ["tools/ship/plannerCap-selfcheck.mjs", "tools/ship/plannerEnsConfirm-selfcheck.mjs", "tools/ship/plannerEnsemble-selfcheck.mjs", "tools/ship/plannerEvents-selfcheck.mjs"];
     const MISSED = ["brain/pilotFlightTrain-selfcheck.mjs", "render/subDropoutView-selfcheck.mjs", "tools/ship/dogfightPage-selfcheck.mjs", "tools/ship/tournamentDogfightShipped-selfcheck.mjs",
         "tools/ship/trainDogfightPilotShipped-selfcheck.mjs", "tools/ship/trainDronePilot-selfcheck.mjs", "tools/ship/trainFlightPilotGpu-selfcheck.mjs", "tools/ship/trainSubPilot-selfcheck.mjs"];
-    ok("!! the gates that hold first-order numbers say so: 56 of them import rigidBody6dofEuler.mjs as their FIRST import (before any module that steps a body), no library or page does, the four page scripts import it first in the browser, and the one page a gate opens itself is given the step before it loads",
+    ok("!! the gates that hold first-order numbers say so: 56 of them import rigidBody6dofEuler.mjs as their FIRST import (before any module that steps a body; only recordedPow.mjs, which loads nothing, may stand before it), no library or page does, the four page scripts import it first in the browser, and the one page a gate opens itself is given the step before it loads",
         restated.length === 56 && MISSED_PLANNERS.every((f) => restated.includes(f)) && notFirst.length === 0 && others.length === 0 && pageScript && MISSED.every((f) => restated.includes(f)) && namedFound.length === Object.keys(DECLARED_LIBS).length,
-        `${restated.length} gates${notFirst.length ? "; not first in " + notFirst.join(", ") : ""}${others.length ? "; imported by " + others.join(", ") : ""}${pageScript ? "" : "; a page script does not import it first"}; the two libraries named for their registered amendments: ${namedFound.length} of 2 still import it, each saying why${namedFound.length < 2 ? " -- a named one no longer imports it: drop its name rather than keep a stale exception" : ""}`);
+        `${restated.length} gates${notFirst.length ? "; not first in " + notFirst.join(", ") : ""}${powLoadsNothing ? "" : "; recordedPow.mjs loads a module now, so it may no longer stand before the step"}${others.length ? "; imported by " + others.join(", ") : ""}${pageScript ? "" : "; a page script does not import it first"}; the two libraries named for their registered amendments: ${namedFound.length} of 2 still import it, each saying why${namedFound.length < 2 ? " -- a named one no longer imports it: drop its name rather than keep a stale exception" : ""}`);
     // every 6-DOF craft family, under both steps: the baseline each task pins, flown here with each step named
     const FT = await import("../../brain/flightTask.mjs"), AF = await import("../../brain/autopilotFlight.mjs"), DTk = await import("../../brain/droneTask.mjs"), AD = await import("../../brain/autopilotDrone.mjs");
     const RT = await import("../../brain/rotorTask.mjs"), AR = await import("../../brain/autopilotRotor.mjs"), STk = await import("../../brain/subTask.mjs"), AS = await import("../../brain/autopilotSub.mjs");
