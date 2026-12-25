@@ -9315,3 +9315,141 @@ H191 found loose boxes are where L-BFGS wins, and at equal time it now buys far 
    energy agreement (1.5e-13 at worst). It could not print an equal-time comparison: on a software adapter the device step costs 89 to 284 ms and no
    L-BFGS count up to 160 is that dear, so every cell read "no count". Nothing of the comparison the parts are about has been seen, and no bar has moved.
 
+
+## Round H192, RESULT (run 2026-12-25 on Greener, nvidia / pascal / D3D12 driver 32.0.15.8180, 38 s)
+
+**VERDICT: NOT: ONE BUFFER COSTS LESS; NOT: ONE BUFFER IS NO SLOWER; NOT: THE CARD IS KEPT BUSY; NOT: REAL TIME AT THE LAB'S ITERATIONS.** All seven
+checks pass, EACH, TOGETHER and ONEBUF end every step where ONE does bit for bit, and the last start the card formed is the host's word for word.
+
+**Putting a whole batch in one command buffer saves nothing, because there was nothing to save.** An empty command buffer costs **0.0299 ms** (median of
+300), so the four a batch that ONEBUF removes are **0.120 ms** -- the ceiling on the whole idea, against a step of 1.7 to 5.4 ms. Measured, ONEBUF is
+0.98 to 1.03 of TOGETHER in every cell: HANG 5 1.00, HANG 10 1.01, TWIST 5 1.00, TWIST 20 1.00, DRAPE 5 1.03, DRAPE 10 1.00, FOLD 5 0.98. The
+NO SLOWER part asked for at most 1.02 in EVERY cell and DRAPE 5 read 1.03, so even "no slower" is NO -- by one cell, at a hundredth.
+
+**And the arm that wins is the one the lab already runs.** EACH -- one submission a step, with the next step's commands written while the card is still
+busy -- is the fastest of all four in every cell, at 0.77 to 0.89 of TOGETHER:
+
+| cell | ONE | EACH | TOGETHER | ONEBUF | EACH's card busy | TOGETHER's wait | EACH's wait |
+|---|---|---|---|---|---|---|---|
+| HANG 5 | 2.75 | **2.09** | 2.52 | 2.52 | 74% | 0.60 ms | 0.03 ms |
+| HANG 10 | 3.97 | **2.97** | 3.76 | 3.78 | 85% | 0.99 | 0.04 |
+| TWIST 5 | 1.86 | **1.36** | 1.65 | 1.66 | 77% | 0.45 | 0.03 |
+| TWIST 20 | 5.53 | **4.16** | 5.41 | 5.39 | 88% | 1.62 | 0.27 |
+| DRAPE 5 | 2.60 | **2.17** | 2.43 | 2.51 | 73% | 0.51 | 0.04 |
+| DRAPE 10 | 4.12 | **3.12** | 3.92 | 3.92 | 86% | 1.24 | 0.21 |
+| FOLD 5 | 2.85 | **2.13** | 2.39 | 2.34 | 71% | 0.46 | 0.03 |
+
+Holding five steps back to send them together makes the card wait 0.45 to 1.62 ms a step; sending each as it is ready makes it wait 0.03 to 0.27. That is
+H190's ONE SUBMISSION IS WORSE again, at a finer grain and with the per-buffer cost now bounded rather than assumed. **The lab needs no change**: it has
+run one submission a step since H186, and this round says that is the right choice for a reason H190 could only infer.
+
+**The card is still only 60 to 68% busy under ONEBUF** (the bar was 80%), and under EACH 71 to 88%. **Real time**: of the four cells the lab picks,
+only FOLD 5 fits a batch of five inside 16.7 ms under ONEBUF (11.7); HANG 10 takes 18.9, DRAPE 10 19.6 and TWIST 20 27.0. Under EACH, FOLD 5 (10.7),
+HANG 5 (10.4) and TWIST 5 (6.8) fit and the rest do not. **A slip in the registration's own prose**: it named the lab's cells as "HANG 5, TWIST 20,
+DRAPE 10, FOLD 5"; the code's `lab` flags say HANG **10**, TWIST 20, DRAPE 10, FOLD 5, and the part was read off the flags. No number moved.
+
+**WHAT IT STILL CANNOT SAY.** Whether another card pays the same 0.03 ms a buffer. Where the remaining host time goes: this round bounds the per-buffer
+share at 0.120 ms a batch and leaves submit at 0.49 to 1.76 ms a step, which is the dispatch calls themselves and is not taken apart here.
+
+**Predictions, graded: 5 of 6 on the likelier side.** ONE BUFFER COSTS LESS 45%: no (right side). ONE BUFFER IS NO SLOWER 85%: **no** -- the one miss,
+and by a single cell at 1.03 against 1.02. THE CARD IS KEPT BUSY 40%: no (right side). REAL TIME AT THE LAB'S ITERATIONS 25%: no (right side). The
+empty-buffer reading under 0.1 ms 70%: yes, 0.0299. Every arm bit for bit with ONE 90%: yes.
+
+## Round H193, RESULT (run 2026-12-25 on Greener, nvidia / pascal / D3D12 driver 32.0.15.8180, 951 s)
+
+**VERDICT: NOT NEDO AHEAD AT EQUAL TIME ON SOFT; NOT ON STIFF; NEDO AHEAD AT EQUAL TIME ON SOFT8; NEDO AHEAD AT EQUAL TIME ON SOFT12; NOT REAL TIME;
+NOT SAFE; NOT THE INVERSION MENDS.** All six checks pass. **The reference converged on 100% of every block's graded steps** -- SOFT 90 of 90, STIFF 90,
+SOFT8 30, SOFT12 15 -- which is the failure that left H188 unweighed (99.44% and 95.56%), mended by H116's fallback: it rescued 3 steps on SOFT8 and 13
+on SOFT12, and on SOFT12 at one L-BFGS iteration it rescued 8 of 15 on its own.
+
+**This weighs the question H188 could only measure.** One device step ends within 6.4e-8 m of the CPU's.
+
+| block | NeDO 5 it | its equal-time L-BFGS | NeDO 10 it | its equal-time L-BFGS | NeDO 20 it | its equal-time L-BFGS |
+|---|---|---|---|---|---|---|
+| SOFT (216 vertices) | 2.11 ms, gap 3.11e-2 | 14 it, 3.46 ms, **1.51e-2** | 3.99 ms, 5.2e-4 | 20 it, 5.53 ms, 9.2e-3 | 5.76 ms, 3.5e-6 | 28 it, 11.82 ms, 1.6e-3 |
+| STIFF (216) | 2.60 ms, 1.46e-2 | 10 it, 2.77 ms, 4.83e-2 | 3.24 ms, 1.6e-3 | 20 it, 5.29 ms, **5.2e-4** | 5.41 ms, 4.2e-5 | 28 it, 7.27 ms, 8.1e-5 |
+| SOFT8 (729) | 1.61 ms, 1.16e-2 | 3 it, 1.68 ms, 5.76e-1 | 2.63 ms, 3.0e-4 | 7 it, 3.53 ms, 9.74e-2 | 4.74 ms, 7.4e-6 | 10 it, 5.06 ms, 1.38e-2 |
+| SOFT12 (2,197) | 2.29 ms, 3.46e-2 | 1 it, 2.51 ms, 9.96e-1 | 3.82 ms, 1.9e-3 | 2 it, 4.04 ms, 5.66e-1 | 7.01 ms, 1.1e-5 | 5 it, 8.44 ms, 3.87e-1 |
+
+**The bigger the block, the more decisively NeDO wins.** On the 729-vertex block L-BFGS's gap is 50, 330 and 1,860 times NeDO's; on the 2,197-vertex
+block, 29, 298 and **33,955** times. The reason is in the cost curves: L-BFGS costs 0.78 ms an iteration at SOFT8's size and 2.51 ms at SOFT12's, while
+NeDO's step is a fixed GPU pass that barely grows (1.61 to 2.29 ms at 5 iterations), so at equal milliseconds NeDO gets its ten or twenty iterations
+and L-BFGS gets one or two. **On the two 216-vertex blocks it is mixed and L-BFGS wins twice** -- at 5 iterations on SOFT (0.5x NeDO's gap) and at 10
+on STIFF (0.3x) -- which is why both parts read NO. At the two other counts on each small block NeDO is 1.9 to 462 times closer.
+
+**NOT SAFE, and L-BFGS is the worse offender.** The least determinant of the deformation goes below zero for L-BFGS at -0.0878 on SOFT8 (3 iterations),
+-0.0240 (7) and -2.3171 on SOFT12 (1 iteration); NeDO's worst is -0.0200 to -0.0256, on SOFT12 alone. On every other block NeDO stays between 0.12 and
+0.88. So neither is safe on the largest block, but L-BFGS at an equal-time count turns tetrahedra inside out by two orders more.
+
+**NOT THE INVERSION MENDS, and it is always the same tetrahedron.** On SOFT12, tetrahedron **7922** goes below zero at step 54 to 57 under every
+treatment tried: 10 iterations (-0.0241, first below at 54), 20 (-0.0256, at 55), 40 (**-0.0596**, at 57 -- worse, not better) and a half step
+(-0.0337, at 54). More iterations do not mend it and the longest run makes it worst. That points at the mesh or the model at that tetrahedron, not at
+how hard the solver is pushed.
+
+**NOT REAL TIME**: inside 3.33 ms a step, SOFT fits 5 iterations, STIFF 5 and 10, SOFT8 5 and 10, SOFT12 5 alone.
+
+**WHAT IT STILL CANNOT SAY.** Anything about a card other than the GTX 1080 or a CPU other than the rig's. Whether L-BFGS warmed from the step before
+would do better, which is not what H178's reference does. Why tetrahedron 7922 in particular -- it is now named, not explained.
+
+**Predictions, graded: 5 of 9 on the likelier side.** The reference converges above 99.5% on all four 60%: **yes**, 100% on all four. NEDO AHEAD on
+SOFT 75%: **no**. On STIFF 75%: **no**. On SOFT8 85%: yes. On SOFT12 90%: yes. REAL TIME 70%: **no**. SAFE 10%: no (right side). THE INVERSION MENDS
+55%: **no**. Every OVER arm found 85%: yes. The two misses that matter are the small blocks, where I put 75% on NeDO and L-BFGS won a count on each.
+
+## Round H194, RESULT (run 2026-12-25 on Greener, nvidia / pascal / D3D12 driver 32.0.15.8180, 242 s)
+
+**VERDICT: NOT WEIGHED (check 2: the reference finished 99.5% of each cell's graded steps -- CHAIN 0.00%, HEAP 15.00%, CHAIN48 0.00%).** Checks 1 and 3
+to 7 all pass. No part of the equal-time question can be read.
+
+**What the round does establish, both parts YES:**
+
+- **The card beats this CPU from six bodies up**, not from 48 as registered, and the lead widens with the count:
+
+| bodies | device pass | CPU pass | agreement |
+|---|---|---|---|
+| 6 | 1.146 ms | 3.589 ms | 1.9e-6 |
+| 12 | 1.158 | 4.164 | 3.2e-6 |
+| 24 | 1.599 | 8.144 | 3.5e-6 |
+| 48 | 1.843 | 16.243 | 3.9e-6 |
+| 96 | 2.918 | 31.927 | 3.8e-6 |
+| 192 | 4.773 | 69.062 | 3.9e-6 |
+| 384 | **8.540** | **129.887** | 5.0e-6 |
+
+  At 384 bodies the card is 15.2 times faster, and the worst difference against the float64 port anywhere in the round is 6.97e-6 against a 1e-5 bar.
+- **The rigid energy in flat arrays is the same energy**, to 2.55e-13 against a 1e-11 bar in all eight worlds, and H178's own default answer is unchanged
+  to the last bit. Every world that presses reached contact (TUMBLE 74 of 120, STACK 106, HEAP 89, KNOCK 65, PILE 33).
+
+**WHY IT IS NOT WEIGHED, AND PART OF IT IS A DEFECT OF MINE.** Two causes, both measured on this box after the run:
+
+1. **The fallback never ran.** The round registers REFERENCE "h116" -- the reference whose fallback (memory 400, 20 restarts, stall 2,000) rescued H99,
+   H171 and, in H193, three steps on SOFT8 and thirteen on SOFT12. But `referenceOf` calls `X.rigidLbfgs` directly, which hands its cfg to `lbfgs`, and
+   `lbfgs` knows nothing of `fallback`: the fallback lives in H178's `minimise` and H96's `runScene`. So the report's "0 by its fallback" is literally
+   true -- zero, because it was never asked. **I built the round that way and did not check it.**
+2. **And it would not have saved the round.** Run the way H193 runs it -- a third pass from where the base one stopped -- the fallback stops after 0 to
+   28 ms and improves the largest gradient by at most a factor of 3 (CHAIN48 step 6: 1.65e-5 to 6.42e-6). It converged on nothing.
+
+**What the reference actually does on a hinge chain** (H116's settings, tolerance 1e-10 on the largest gradient): it starts at |g| about 13 to 17,
+reaches **1.9e-6 to 9.4e-5** after 200 to 400 iterations, and stalls. That is six to eleven orders of progress and still four to six orders above the
+absolute tolerance it is asked for. **HEAP's 6 of 40 are not solved steps**: they are free-fall steps where nothing touches, |g| = 5.05e-13 at the
+start, CONVERGED in 0 iterations.
+
+**The structural difference from the worlds that do converge, measured by central differences on the flat gradient:** the chain's hinge springs make
+rotation about 66 times stiffer than translation -- curvature 1.52e7 against 2.29e5, a 160x spread over all unknowns -- where the heap's spread is 7.5x
+and the stack's 16x. Whether rescaling the rotation unknowns (they are carried in tenths of a metre) mends it is **untested**, and nothing here says the
+chain's minimum cannot be reached, only that this L-BFGS does not reach 1e-10 on it with any setting available.
+
+**WHAT THIS MEANS FOR THE EARLIER RIGID ROUNDS.** H194 is the first rigid round to ask the reference to converge. H178, H187 and H191 all grade against
+the same L-BFGS and none of them checked it, so their gaps say "how far from the best answer L-BFGS could find", not "how far from the exact answer".
+Where both arms of those rounds are graded against the same reference their ORDERING (which solver is closer) stands; the absolute gaps do not.
+
+**Unweighed, what the numbers show, with a caveat that matters.** NeDO's rigid step is not ahead at equal time in any cell. Only one equal-time
+comparison exists at all -- CHAIN48 at 5 iterations, where L-BFGS reached NeDO's 8.54 ms at 112 iterations and read a gap of 4.07e-6 against NeDO's
+3.34e-2, 8,200 times closer. Everywhere else the reading is "no count": L-BFGS never cost as much as NeDO's step even at the cost curve's last count,
+so the curve does not reach high enough to make the comparison. **But that one comparison is partly circular**: the reference IS L-BFGS, so an L-BFGS
+arm run longer resembles it by construction, and here the reference never converged, so the gap is a distance from a stalled answer rather than from the
+exact one. On cloth and on the soft blocks the reference does converge and the gap is a real distance; on these rigid worlds it is not. NeDO's own
+medians, which are not circular in the same way, fall as expected with iterations: CHAIN 4.25e-2 / 2.48e-2 / 8.43e-3, HEAP 2.88e-2 / 2.96e-3 / 2.81e-4,
+CHAIN48 3.34e-2 / 1.49e-2 / 4.66e-3.
+
+**Predictions, graded: 4 of 7 on the likelier side.** Checks pass 80%: **no**. DEVICE AGREES 85%: yes. THE CARD WINS BY 48 60%: yes, and from 6 rather
+than 48. THE FLAT ENERGY IS THE SAME ENERGY 90%: yes. The three AHEAD parts are not read, the round being unweighed; of what the numbers show, AHEAD ON
+CHAIN 70% no, ON HEAP 35% no (right side), ON CHAIN48 65% no.
