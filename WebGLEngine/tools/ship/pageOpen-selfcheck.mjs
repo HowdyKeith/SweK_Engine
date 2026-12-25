@@ -16,6 +16,8 @@
 //   does, using their home folder, doing what a real one does at a start; left running, not waited for, not killed when it will not listen, or its end not told; its folder left behind      the second look (4): not taken, not
 //   believed, not told of, taken for every page      the known list (7): not read, read without its pages, known on every page, hiding a page's other faults, a cured one not told of, the reason not printed or for one page only
 //   the exit status (4): faults, or files served wrongly, no reason to fail; no browser a pass; new files not counted as changed
+//   the demos (16, on 2026-12-25): an empty picture let pass, any picture or none a scene, panels counted as picture, never waited; another demo in its place or a lost camera fine, the random picker held to its own
+//   name; page errors or the engine's own reports not noted, or not put to the demo; two with one name not told, pages of their own picked too, --only not followed; no second look; --demos opening the pages
 //   FINDINGS: a script in a comment that was followed went unnoticed at first, and so did a page that asks for changes: the first full run had the bridge download Spark into vendor/, which is what SWEK_READ_ONLY is for.
 "use strict";
 import fs from "node:fs";
