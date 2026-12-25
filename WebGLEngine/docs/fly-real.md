@@ -202,7 +202,11 @@ down one level of its fineness. Over the whole 40 s, pauses included, the panel 
 itself from 6.0 to 8.4 s, so there the gate looked at a fly at work where it expected one at rest (two rows), and of the replay's 21 ticks it saw two where it wants four. The gate now says "idle" to the fly before it looks, as the host does, and plays the replay again until
 it has seen four ticks. The page is as it was. (It was changed later, for a reader who changes from one fly to the other without a graphics card: docs/fly-real-male.md, 6.4.)
 
-**Arm E is Keith's words and still open.** Until then: 21 rows held, 5 missed, 2 open.
+**Arm E: FE1 and FE2 held (Keith's words, 2026-12-25).** After looking, Keith wrote "flys look good". That does not say how she moves, so no row was scored from it, and the four open rows of the two flies were put as questions; hers were: she reads as a real fly, and she
+moves like a fly and not like a puppet. The answer: "yes to all 4. i will alert you if i notice anything off". Two things belong beside it. FE1 says "in the panel", and my question left those words out: what I had given Keith to look at is the private page of 6.5, and its
+small picture has the panel's size and camera but is not the panel. And it is one person's one-line word: it does not say which part of her convinces, or how she would look to someone who knows flies.
+
+**All 28 rows are read: 23 held, 5 missed.** The forecast was 18.82.
 
 ### 6.5 Two questions that came while this was checked, and what was made for them outside the project
 

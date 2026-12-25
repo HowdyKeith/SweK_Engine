@@ -189,6 +189,13 @@ page's own time. It now takes off the time a picture was being drawn wherever th
 red in 5 of 9 runs and the new one in none. Eight faults were planted with the new text, and all eight are red here. Six of them were planted in the rig's state as well: four are red there too, and two go unnoticed (his page hears the words 0.7 s late, and thirty light
 samples before a still fly can hear anybody), because both are over before a picture on that machine is. The whole gate with the new text, here: 69 passed, none failed, 126.0 s.
 
-### 6.5 Arm E: open
+**And with the mended stopwatch (unscored, at 799ce2cc7, 2026-12-25).** The page gate on the rig: **69 passed, none failed**, 232.8 s. Two songs came later than 600 ms there and count as heard in time, by the rule above: hers 808 ms after the gate's wish to speak, 799 of
+them a picture that was being drawn, and his 720 ms, 711 of them such a picture. The page's own part is 9 ms in both. One picture took 707 to 830 ms on that machine without a card. He stood there 9.7 s after he was chosen, and covers 8.9 percent of the panel.
 
-ME1 (beside her he reads as a male) and ME2 (he looks as real as she does) are Keith's words. Until then: 16 rows held, 2 missed, 2 open.
+### 6.5 Arm E: read on 2026-12-25
+
+ME1 (beside her he reads as a male) and ME2 (he looks as real as she does) are Keith's words, and both **held**. Keith first wrote "flys look good", which does not say that he reads as a male, so nothing was scored from it. Asked for each of the four open rows of the two
+flies, these two among them, Keith answered: "yes to all 4. i will alert you if i notice anything off". What I had given Keith to look at is the private page that shows both flies live (docs/fly-real.md, 6.5). It is one person's one-line word: his shape and his colours are
+by eye, and nobody who knows flies has judged them.
+
+**All 20 rows are read: 18 held, 2 missed.** The forecast was 14.37.
