@@ -123,7 +123,7 @@ export const dOf = (H) => D[H];
 /** One trial on `plume` under `cond`, `samples` long, from `seed`'s stream (or `draws`: { u(), z() }, used in the code's order). Returns { seed, cond, x0, y0, h0, found (the first sample, from 1,
  *  whose position is within 2 cm of the source; 0 if none), at (the position at sample 2700, or null), last (at the last sample), cls (at 2700, or null), trace (with `trace`: every sample's x, y,
  *  heading, odour, ON, OFF and turn) }. onSample(i, x, y, ON, OFF): every sample's position and the ON and OFF it uses. */
-export function runTrial(seed, { plume, cond = "FULL", samples = PLUME.samples, draws = null, trace = false, onSample = null } = {}) {
+export function runTrial(seed, { plume, cond = "FULL", samples = PLUME.samples, draws = null, trace = false, onSample = null, windOf = null } = {}) {
     if (!plume || typeof plume.at !== "function") throw new Error("flyPlume.runTrial: plume -- arrayPlume's or synthPlume's");
     if (!Number.isInteger(samples) || samples < 1) throw new Error(`flyPlume.runTrial: samples is a whole number from 1 (got ${samples})`);
     const p = paramsOf(cond), rng = draws || F.streamOf(seed), sc = new Float64Array(2);
@@ -150,8 +150,8 @@ export function runTrial(seed, { plume, cond = "FULL", samples = PLUME.samples, 
         const pturn = p.turnbase - p.tmodON * odorON + p.tmodOFF * odorOFF;
         const turn = rng.u() < pturn ? 1 : 0, sign = roundM(rng.u()) * 2 - 1, z = rng.z();
         const N = turn * p.tsigma * sign * (z * z);
-        // lines 236 to 240: the wind (ws is 1 in the plume)
-        const H = roundM(modM(heading, 359)) + 1, downwind = p.kdown * D[H], upwind = -p.kup * (D[H] * odorON);
+        // lines 236 to 240: the wind (ws is 1 in the plume). windOf (30.10, stage 17b) puts a sensed wind in the published table's place; null, the default of every run before it, is the table itself
+        const Dh = windOf ? windOf(heading, i) : windAt(heading), downwind = p.kdown * Dh, upwind = -p.kup * (Dh * odorON);
         // lines 243 and 244: the next heading, and the speed
         const headingN = heading + N + downwind + upwind, v = maxM0(p.vbase * (1 + p.vmodON * odorON - p.vmodOFF * odorOFF));
         // line 249: the step along heading(i), v/150 cm (pol2cart of (heading - 90) degrees)
@@ -168,6 +168,9 @@ export function runTrial(seed, { plume, cond = "FULL", samples = PLUME.samples, 
 }
 
 // ---- the scores ------------------------------------------------------------------------------------------------------------------------------------------
+/** Line 123's wind table at a heading, as lines 236 to 240 look it up: D[round(mod(heading, 359)) + 1]. 17b feeds it the heading its two antennae imply (30.10). */
+export const windAt = (headingDeg) => D[roundM(modM(headingDeg, 359)) + 1];
+
 /** A trial succeeded by sample n: its first position within 2 cm came at sample n or before. */
 export const successBy = (t, n = PLUME.scoreAt) => t.found >= 1 && t.found <= n;
 /** My classes at sample 2700 (19.2): SUCCESS; MISSED (no success, and downwind of the frame, y < -30 cm); FAILED (the rest). */

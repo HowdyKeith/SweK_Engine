@@ -7899,3 +7899,46 @@ Each row is weighed once, in the read that can weigh it. **A row that needs a gr
 - **The wind term the walker uses is 11a's own table, fed the heading the antennae imply**: `windAt(180 − θ̂)`, the same `D[round(mod(h, 359)) + 1]` lookup lines 236 to 240 make. The walker is handed **a function of the two deflections and nothing else**.
 - **One change to a registered module, said plainly.** `brain/flyPlume.mjs` gains an optional `windOf` hook to `runTrial` (default `null`, which keeps the published table) and exports `windAt`. **Nothing else of 11a changes**, and 11a's own gate -- which checks the port against the Octave reference run in `brain/flyPlume-octave-ref.json` -- is run again to show the default path did not move. Every earlier run of 11a, 11b, 13 and 15 used the default path and is unaffected.
 - **What is reported, never scored:** the σ = 0.4 pair of rows, the error's spread and its worst case, the sensed wind speed, the successes of each walk, and how far each walk ended from the source.
+
+### 30.11 17b BUILT (2026-12-25, after 30.10 was committed at 01c9bb5c9 and before any registered walk; Keith: "Build 17b")
+
+**Said first: what is known before the registered run.**
+
+- **A try-out was read.** On 11a's first 20 try-out seeds (870000001 on), the mean error was 9.28° at σ = 0.2 and 19.71° at 0.4. The told walker found the source in 12 of 20, the sensed one in 12 at σ = 0.2 and in 14 at 0.4. None of it is scored. Later the finished runner was tried on 200 try-out seeds; the reader refused that file, and its sensed walks were not read.
+- **The told half is already known.** 11b walked the same 2,000 seeds, told, in the same copy of the plume, and 20.8 read them: 1,239 found the source by 3 minutes. So **FINDS asks for 826 sensed successes** (computed).
+- **ESTIMATE cannot fail unless the code is wrong, and I should have seen that when I registered it.** The two antennae stand at right angles, so equal noise on each is the same in every direction. The estimate's error then depends on σ alone: not on the heading, the plume or the walk. Integrated, the mean error is **9.28° at σ = 0.2**, with a root mean square of 11.72°, and 19.72° at 0.4 (computed). The bound is 30°. The row tests the code, not whether the sense is a good one.
+- **FINDS is likely to come too.** An error that size weakens the walker's wind terms by the mean cosine of the error, which is 2% at σ = 0.2 and 10% at 0.4 (computed).
+- No row, bound or forecast changes for any of this. It is written here so that two rows that come are not taken for more than they are.
+
+**Where the build is not what was registered.**
+
+1. **The walker is handed a function of the two deflections and of how many whole turns the fly has made.** 30.2 said "two numbers and nothing else", and 30.10 said `windAt(180 − θ̂)`. 30.10 also asked that with σ = 0 the sensed walk be the told walk step for step, and both cannot hold. The published table is looked up mod 359, so each whole turn moves the look-up by one degree, and two deflections cannot say how often a fly has gone round. With 30.10's own formula and σ = 0, **none of 200 try-out walks is the told walk**: 75% of the look-ups land on another entry, by 0.17 at most. With the turns, **all 200 are, in each of 3.78 million values** (computed). I kept the step-for-step rule, because it is what makes the two walks comparable. Within a turn the heading changes nothing, and the true wind is not in it; the gate checks both.
+2. **Stage 13 does not use 11a's walker.** 30.10 named it among the stages that do. Only 11a, 11b, 15a and 15b do.
+
+**The first form of this build was wrong, though its gate and sweep were clean.** It had 190 checks, and all 189 of its mutants were red after a first round had found 19 holes. Then I read the gate over before committing. Nothing of that form was committed.
+
+- **The registered test could not fail.** The check named "the true wind never reaches it" compared a call with itself. It is now the test 30.2 describes: a walk's deflections are recorded, the true wind is turned 180° with those deflections held, and the walk must be the same in every sample, while every error the scorer sees becomes 180° less the old one. It holds on 8 seeds in the gate, and on 200 try-out seeds over all 2,700 samples in the real copy of the plume.
+- **The reader took its expectations from the file it was checking.** A run of 16 trials passed all nine shape checks. The trials, the samples and the σ values now come from the registration.
+- **Smaller faults:** the error's spread, which 30.10 lists as reported, was not kept; the runner's list of files left out the runner itself, and was hashed after the walks instead of before.
+
+| file | what it is |
+|---|---|
+| `brain/flyWindWalk.mjs` | 190 lines, pure: the constants, the two deflections, the estimate, the one number the walker is handed, the told and the sensed walk, the counts, the two rows, the Brier and the run file's shape |
+| `tools/flyWindWalkRun.mjs` | 82 lines: walks each seed told and then sensed at each σ, and writes the file raw, with no row, mean or verdict. It never writes over a file |
+| `tools/flyDayStage17bAgg.mjs` | 90 lines, **the one reader**: nine shape checks, and if one misses nothing else is read or scored. New since 30.10: each told walk must have found the source at the same sample as 11b's walk of that seed, or missed it as 11b's did |
+| `tools/ship/flyWindWalk-selfcheck.mjs` | 291 lines, **192 checks** in 13 sections, all green. It reads no plume and no run: the plume is 11a's synthetic one, and every run file is made up |
+| `tools/flyWindWalkSweep.mjs` | 626 lines, **387 mutants**, all red |
+| `brain/flyPlume.mjs` | 30.10's one change, 6 lines in and 3 out: `runTrial` takes `windOf`, and `windAt` is exported |
+
+**The sweep, written again with the code.** Its first round had 385 mutants: 378 red and **7 green**. One of the seven was the reader's old fault again: it could still take the walks' length from the file, and the made-up file meant to catch that did not agree with itself. The gate went from 184 to 192 checks, two mutants were added, and **all 387 were run again in four new copies of the engine: 387 red, 0 green, 0 stalled.** Six of them are leaks, a walker quietly handed the true wind. One of the six cannot be seen while the wind blows from 180°, as it does in every registered walk; only the turned wind shows it.
+
+**11a's walker did not move.** Its own gate is green at 128 of 128. 11b's committed run was walked again with the changed file: its 10,000 trials came out the same to the last digit, and so did every sample of its 100 kept walks. Five committed run files record the module's old hash (11b's two, 15a's one, 15b's two), so their readers will now report that it changed; they do not refuse for it.
+
+**Added at the build, reported and never scored:** how the two walks of each seed ended together (both found it, only one, neither), and the difference between them, paired by seed, with its 95% interval.
+
+**NOT CHECKED**
+
+- **Whether a fly senses wind like this.** The ±45°, the cosine and σ are a model's choices (30.2). None was measured, and 17a's wind cells are not in this walker.
+- **A harder sense.** The noise is fresh at every sample and has no lasting bias, lag or adaptation. The wind blows from one direction at one speed, so this fly never has to notice that it changed.
+- **The whole recording:** the walks are in the 3.5 MB copy only (20.8 compared the two).
+- **The page:** 17b is not on it, and no act of the day uses it.
