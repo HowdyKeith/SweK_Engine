@@ -32,7 +32,7 @@
 const DEFAULT_FPS    = 2;
 const DEFAULT_W      = 48;
 const DEFAULT_H      = 36;
-const DEFAULT_BRIDGE = "http://localhost:8787";
+const DEFAULT_BRIDGE = (typeof location !== "undefined" && /^http/.test(location.protocol || "")) ? location.origin : "http://localhost:8787";
 
 export class FrameStreamer {
     constructor(opts = {}) {

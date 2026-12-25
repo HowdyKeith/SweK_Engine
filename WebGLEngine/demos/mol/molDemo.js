@@ -74,15 +74,14 @@ export class MolDemo {
     _buildPanel() {
         const panel = document.createElement("div");
         Object.assign(panel.style, {
-            position: "fixed", top: "60px", left: "50%",
-            transform: "translateX(-50%)",
+            position: "fixed", top: "90px", left: "12px",   // at the side: what it is about is in the middle
             background: "rgba(8,14,20,0.94)",
             border: "1px solid #6ad",
             borderRadius: "8px",
             padding: "14px 20px",
             color: "#cfd",
             fontFamily: "monospace", fontSize: "12px",
-            minWidth: "540px",
+            width: "min(540px, 42vw)", boxSizing: "border-box",
             zIndex: "8800",
             boxShadow: "0 0 24px rgba(80,180,255,0.20)",
         });

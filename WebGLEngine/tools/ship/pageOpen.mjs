@@ -113,7 +113,7 @@ export async function openPages({ browser, base, pages, seconds = 4, workers = 3
     return out;
 }
 
-/** Below this many pixels that differ from the one beside or under them, a picture shows nothing: a sky has none, five small cubes have a few hundred. Of a picture 640 by 360. */
+/** Below this many pixels that differ from the one beside or under them, or softly from the one eight to the right, a picture shows nothing: a sky, which changes from top to bottom only, has none, five small cubes have a few hundred. Of a picture 640 by 360. */
 export const SCENE_EDGES = 60;
 
 /** What one line of the console says about the demo that is running, or null: what the engine itself reports when a demo's code throws or its drawing fails. */
@@ -156,10 +156,10 @@ export async function openDemos({ browser, base, only = null, seconds = 25, work
                         await page.waitForTimeout(first ? 2000 : 1000);
                         await page.evaluate(() => { const own = window.renderer?.gl?.canvas, all = innerWidth * innerHeight; if (!document.getElementById("only-pictures")) { const st = document.createElement("style"); st.id = "only-pictures"; st.textContent = "body *{visibility:hidden!important} canvas.is-picture{visibility:visible!important}"; document.head.append(st); } for (const c of document.querySelectorAll("canvas")) { const r = c.getBoundingClientRect(); c.classList.toggle("is-picture", c === own || r.width * r.height * 4 >= all); } });
                         const png = (await page.screenshot({ timeout: 30000 })).toString("base64");
-                        edges = await eye.evaluate(async (png) => { const im = await createImageBitmap(await (await fetch("data:image/png;base64," + png)).blob()), c = new OffscreenCanvas(im.width, im.height), x = c.getContext("2d"); x.drawImage(im, 0, 0); const { data: d, width: w, height: h } = x.getImageData(0, 0, im.width, im.height), y = (i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; let n = 0; for (let j = 0; j < h - 1; j++) for (let k = 0; k < w - 1; k++) { const i = (j * w + k) * 4, v = y(i); if (Math.abs(v - y(i + 4)) > 10 || Math.abs(v - y(i + w * 4)) > 10) n++; } return n; }, png);
+                        edges = await eye.evaluate(async (png) => { const im = await createImageBitmap(await (await fetch("data:image/png;base64," + png)).blob()), c = new OffscreenCanvas(im.width, im.height), x = c.getContext("2d"); x.drawImage(im, 0, 0); const { data: d, width: w, height: h } = x.getImageData(0, 0, im.width, im.height), y = (i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; let n = 0; for (let j = 0; j < h - 1; j++) for (let k = 0; k < w - 1; k++) { const i = (j * w + k) * 4, v = y(i); if (Math.abs(v - y(i + 4)) > 10 || Math.abs(v - y(i + w * 4)) > 10 || (k < w - 8 && Math.abs(v - y(i + 32)) > 14)) n++; } return n; }, png);
                     }
-                    const at = await page.evaluate(() => { const c = window.camera, p = c.position; return { id: window.demoManager.current?.id, lost: ![p.x, p.y, p.z, c.yaw, c.pitch].every(Number.isFinite) }; });
-                    if (at.id !== id) faults.add(`${at.id} is running instead`); if (at.lost) faults.add("the camera is lost"); if (edges < SCENE_EDGES) faults.add(`the picture is empty after ${seconds} s`);
+                    const at = await page.evaluate((asked) => { const c = window.camera, p = c.position; return { id: window.demoManager.current?.id, random: !!window.demoManager.list().find((d) => d.id === asked)?.random, lost: ![p.x, p.y, p.z, c.yaw, c.pitch].every(Number.isFinite) }; }, id);
+                    if (at.id !== id && !at.random) faults.add(`${at.id} is running instead`); if (at.lost) faults.add("the camera is lost"); if (edges < SCENE_EDGES) faults.add(`the picture is empty after ${seconds} s`);
                 } catch (e) { faults.add("did not answer: " + String((e && e.message) || e).split("\n")[0].replaceAll(base, "").slice(0, 120)); }
                 for (const f of errors.get(now) || []) faults.add(f);
                 out.push({ url: now, faults: [...faults], ms: Date.now() - t0, edges }); onPage(out.at(-1));

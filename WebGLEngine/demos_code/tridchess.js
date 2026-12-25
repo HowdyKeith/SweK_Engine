@@ -57,10 +57,11 @@ export default {
     id: "tridchess",
     label: "TRI-D CHESS \u2014 Star Trek 3-level chess vs the engine AI",
     hint: "chess r5c: tri-dimensional chess on 3 main + 4 attack boards",
+    view: { x: -8, y: 24, z: 27, pitch: -0.6 },   // over the player's side of the board
     start() {
-        const router = window.router, al = window.assetLoader, stage = window._stage;
+        const stage = window._stage, router = stage?.router?.() ?? window.router, al = window.assetLoader;
         if (!router || !al || !al.gl || !al._createMesh) { console.warn("[trid] renderer not ready"); return; }
-        if (stage) try { stage.enter({ floor: true }); } catch {}
+        if (stage) try { stage.enter({ floor: false }); } catch {}
         const S = this._S = {
             tileIds: [], glowIds: [], game: T.newGame(), sel: null, targets: new Set(), overlay: null, busy: false,
             ents: new Map() /* sqId -> {id,t,o,x,y,z,yaw} */, tweens: [], raf: 0,

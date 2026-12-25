@@ -190,6 +190,7 @@ const BOT_CAPSULE_RADIUS = 0.4;
 const BOT_CAPSULE_HEIGHT = 1.8;
 const BOT_GRAVITY = 18;
 
+import { buildVoxelMesh, CREATURE_PALETTE } from "../gpu/voxelCreature.js";
 import { KAIJU_BOT_KINDS, KAIJU_BOT_KIND_NAMES, isKaijuBotKind } from "./KaijuBotKinds.js";
 // Round 234 — king-tier kaiju bots (boss roster). 7 kings with promoted
 // attacks + multi-attack rotation. Merged into BOT_KINDS so spawn() and
@@ -226,6 +227,14 @@ const ALERT_DURATION_MS = 1500;
 const REPATH_ON_ENGAGE_MS = 1500;
 
 // Procedural bot mesh — humanoid silhouette, 3 boxes (body + head + legs).
+// Bodies made of blocks: boxes [x, y, z, width, height, length, color], facing +z; color 1 is the kind's own.
+const BLOCK_BODIES = {
+    soldier:    [[0, 0, 1, 1, 4, 2, 0], [3, 0, 1, 1, 4, 2, 0], [0, 4, 0, 4, 5, 3, 1], [-1, 5, 0, 1, 4, 2, 1], [4, 5, 0, 1, 4, 2, 1], [1, 9, 0, 2, 3, 3, 7], [4, 5, 2, 1, 1, 5, 0]],
+    bot_turret: [[0, 0, 0, 6, 2, 6, 0], [2, 2, 2, 2, 3, 2, 0], [1, 5, 0, 4, 3, 5, 1], [2, 6, 5, 1, 1, 5, 0], [3, 6, 5, 1, 1, 5, 0]],
+    bot_tank:   [[0, 0, 0, 2, 2, 10, 0], [6, 0, 0, 2, 2, 10, 0], [1, 2, 0, 6, 2, 10, 1], [2, 4, 2, 4, 2, 5, 1], [3, 4, 7, 2, 1, 7, 0]],
+    bot_plane:  [[4, 0, 0, 2, 2, 12, 1], [0, 1, 5, 10, 1, 3, 1], [2, 1, 0, 6, 1, 2, 1], [4, 2, 0, 2, 2, 2, 1], [4, 2, 7, 2, 1, 2, 5]],
+};
+
 const BOT_OBJ = `# bot
 v -0.4 0 -0.3
 v  0.4 0 -0.3
@@ -315,6 +324,23 @@ export class BotManager {
             await this.assetLoader.installOBJText(name, BOT_OBJ);
         }
         this._installedMesh = true;
+    }
+
+    /** A body for spawn(), which cannot wait and must not write files: only a level installs the bodies above, so a bot
+     *  that a demo or the console set down before any level had been played was there, walked and shot, and could not be
+     *  seen. A model of that name, loaded or on the engine's list, is left to come. */
+    _blockBody(kind, spec) {
+        const al = this.assetLoader;
+        if (!al?.gl || !al.cache || !al._createMesh || al.cache.get(kind) || al._knownAssets?.has(kind)) return;
+        const v = [], shape = BLOCK_BODIES[kind] || BLOCK_BODIES.soldier;
+        for (const [x, y, z, w, h, l, c] of shape) for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) for (let k = 0; k < l; k++) v.push([x + i, y + j, z + k, c]);
+        const g = buildVoxelMesh(v, { unit: 0.25 }), own = CREATURE_PALETTE[1], tint = spec?.color || own;
+        let low = Infinity;
+        for (let i = 1; i < g.positions.length; i += 3) low = Math.min(low, g.positions[i]);
+        for (let i = 1; i < g.positions.length; i += 3) g.positions[i] -= low;      // it stands on its feet, as the installed body does
+        for (let i = 0; i < g.colors.length; i += 3) if (Math.abs(g.colors[i] - own[0]) + Math.abs(g.colors[i + 1] - own[1]) + Math.abs(g.colors[i + 2] - own[2]) < 1e-3) g.colors.set(tint, i);
+        const mesh = al._createMesh(g.positions.buffer, g.indices.buffer, g.normals.buffer, g.colors.buffer, { name: kind, vertexCount: g.vertexCount, indexCount: g.indices.length, hasNormals: true, hasColors: true });
+        if (mesh) { al.cache.set(kind, mesh); al._ollamaRequested?.add?.(kind); }
     }
 
     // Spawn bots in each room of a WAD layout. density: 0..1 (per room)
@@ -430,6 +456,7 @@ export class BotManager {
         // v1374 — optional library-model body: keeps the logical kind (spec/hp/
         // behaviour) but renders a downloaded model when one is supplied + loaded.
         let useId = kind;
+        try { this._blockBody(kind, spec); } catch (e) { console.warn("[BotManager] no block body for", kind, e?.message); }
         if (assetId && this.assetLoader?.cache?.get(assetId)) useId = assetId;
         const r = this.router.exec({
             type: "entity:spawnMesh",

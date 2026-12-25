@@ -199,7 +199,8 @@ void main() {
         }
         if (maxMag === 0) maxMag = 1;
 
-        // Upload as a 3D RGBA32F texture
+        // Upload as a 3D texture of half floats. RGBA32F cannot be filtered without an extension that nothing here asks for:
+        // the texture was incomplete, every sample read as zero, and the volume was never seen.
         const tex = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_3D, tex);
         gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -208,7 +209,7 @@ void main() {
         gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE);
         gl.texImage3D(
-            gl.TEXTURE_3D, 0, gl.RGBA32F,
+            gl.TEXTURE_3D, 0, gl.RGBA16F,
             wnd.width, wnd.height, wnd.depth,
             0, gl.RGBA, gl.FLOAT, wnd.data
         );
@@ -325,9 +326,9 @@ void main() {
             const dx = camX - e.position[0];
             const dy = camY - e.position[1];
             const dz = camZ - e.position[2];
-            // R^-1 for yaw rotation has cos/sin swapped sign in [0][2] and [2][0]
-            const lx =  cos * dx - sin * dz;
-            const lz =  sin * dx + cos * dz;
+            // The model takes x to cos*x - sin*z and z to sin*x + cos*z; this is the way back.
+            const lx =  cos * dx + sin * dz;
+            const lz = -sin * dx + cos * dz;
             const camLocal = [lx / s, dy / s, lz / s];
 
             gl.uniformMatrix4fv(this.u_model, false, model);

@@ -34,6 +34,7 @@ export class NrcDemo {
         const gl = this.gl;
         this.nrc = new NeuralRadianceCache(gl, { dims: [3, 8, 8, 3], activations: ["relu", "relu", "sigmoid"] });
 
+        this._livelySeed();
         const nrcGLSL = this.nrc.getShaderGLSL("nrcEvaluate", "u_nrcWeights");
 
         const vsSrc = `#version 300 es
@@ -167,15 +168,14 @@ void main() {
     _buildPanel() {
         const panel = document.createElement("div");
         Object.assign(panel.style, {
-            position: "fixed", top: "60px", left: "50%",
-            transform: "translateX(-50%)",
+            position: "fixed", top: "90px", left: "12px",   // at the side: what it is about is in the middle
             background: "rgba(8,12,24,0.94)",
             border: "1px solid #4a8",
             borderRadius: "8px",
             padding: "14px 20px",
             color: "#cfd",
             fontFamily: "monospace", fontSize: "12px",
-            minWidth: "420px",
+            width: "min(420px, 42vw)", boxSizing: "border-box",
             zIndex: "8800",
             boxShadow: "0 0 24px rgba(80,255,180,0.20)",
         });
@@ -197,8 +197,18 @@ void main() {
         panel.querySelector("#nrc-train").addEventListener("click", () => this.trainOnTarget());
     }
 
+    /** Draw weights until the field has something to look at: some draws answer near black everywhere, an empty screen. */
+    _livelySeed() {
+        for (let i = 0; i < 30; i++) {
+            const at = [];
+            for (const x of [0, 0.5, 1]) for (const y of [0, 0.5, 1]) for (const z of [0, 0.5, 1]) { const c = this.nrc.evaluate([x, y, z]); at.push((c[0] + c[1] + c[2]) / 3); }
+            if (at.reduce((a, b) => a + b, 0) / at.length > 0.25 && Math.max(...at) - Math.min(...at) > 0.1) return;
+            this.nrc.randomize();
+        }
+    }
+
     randomize() {
-        this.nrc.randomize();
+        this.nrc.randomize(); this._livelySeed();
         this.nrc.upload();
         this._setStatus("randomized · new weight seed uploaded to GPU");
     }
@@ -259,13 +269,14 @@ void main() {
         gl.uniformMatrix4fv(this.u_view, false, this.camera.viewMatrix);
         gl.uniformMatrix4fv(this.u_proj, false, this.camera.projMatrix);
         gl.uniform1f(this.u_cubeSize, this.cubeSize);
-        // Position the grid roughly 10 units in front of the camera at first activation
+        // Put the whole grid in front of the camera at first activation. It used to be laid around it, with a cube's corner
+        // exactly on the eye: some starts showed one flat color or nothing.
         if (!this._origin) {
-            const fx = (Math.cos(this.camera.yaw ?? 0) * Math.sin(this.camera.pitch ?? 0));
+            const size = this.gridDim * this.spacing;
             this._origin = [
-                (this.camera.position?.x ?? 0) - this.gridDim * this.spacing / 2,
-                (this.camera.position?.y ?? 5),
-                (this.camera.position?.z ?? 0) - 15,
+                (this.camera.position?.x ?? 0) - size / 2,
+                (this.camera.position?.y ?? 5) - size / 2,
+                (this.camera.position?.z ?? 0) - size - 10,
             ];
         }
         gl.uniform3f(this.u_origin, this._origin[0], this._origin[1], this._origin[2]);

@@ -1,8 +1,7 @@
 // FILE: demos_code/sandbox.js
 // VERSION: v622 — interactive sandbox demo + compass for orientation.
 //
-// Builds on the blank_sandbox stage (flat floor + isolation:"exclusive" so
-// terrain/kaiju/civs stay paused) and adds the cursor-driven voxel picker
+// A flat floor of blocks (kaiju and civs stay paused) and the cursor-driven voxel picker
 // with hover-yellow + select-cyan highlights.
 //
 // Use this for:
@@ -21,7 +20,9 @@ export default {
     id:    "sandbox",
     label: "SANDBOX",
     hint:  "Blank stage + cursor-driven voxel picker. Hover any voxel for yellow box; click to select (cyan)",
-    isolation: "exclusive",
+    terrain: true,              // the picker works on blocks, so there have to be some: a flat floor of them
+    isolation: "quiet",
+    view: { y: 12, z: 14, pitch: -0.45 },
     controls: [
         "MOUSE: hover any voxel — yellow wireframe box highlights it",
         "CLICK: select the hovered voxel — cyan box stays until next click",
@@ -32,11 +33,11 @@ export default {
     ],
 
     start() {
-        // 1. flat stage + isolation (re-uses the blank_sandbox stage manager)
+        // 1. a flat floor of blocks. An empty stage, which this used to enter, hides every block there is.
         try {
-            const stage = window._stage;
-            if (stage) stage.enter({ floor: true });
-        } catch (e) { console.warn("[sandbox] stage.enter failed:", e?.message); }
+            window.world.flatten({ floorY: 0 });
+            window.renderer?.meshes?.clear();
+        } catch (e) { console.warn("[sandbox] flat floor failed:", e?.message); }
 
         // 2. install picker. Pull global refs (set by main.js):
         //    window.world, window.camera, window._hoverHighlight, window._selectionHighlight
@@ -63,7 +64,6 @@ export default {
 
     stop() {
         try { if (this._sb) this._sb.uninstall(); } catch {}
-        try { if (window._stage) window._stage.leave(); } catch {}
         // v1737 - no center compass to unmount (it lives in the peer radar now)
     },
 };

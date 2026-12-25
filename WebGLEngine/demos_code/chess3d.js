@@ -47,10 +47,11 @@ export default {
     id: "chess3d",
     label: "CHESS 3D \u2014 per-piece GLB/voxel models vs the engine AI",
     hint: "round 3: chess in 3D; assign a GLB or voxel model per piece type",
+    view: { x: -8, y: 27, z: 27, pitch: -0.78 },   // over the player's side of the board
     start() {
-        const router = window.router, al = window.assetLoader, stage = window._stage;
+        const stage = window._stage, router = stage?.router?.() ?? window.router, al = window.assetLoader;
         if (!router || !al || !al.gl || !al._createMesh) { console.warn("[chess3d] renderer not ready"); return; }
-        if (stage) try { stage.enter({ floor: true }); } catch {}
+        if (stage) try { stage.enter({ floor: false }); } catch {}
         const S = this._S = { pieceIds: [], tileIds: [], game: C.newGame(), sel: null, targets: new Set(), depth: 2, thinking: false, overlay: null, hats: false, models: { ...DEFAULT_MODELS }, libList: [], net: null, token: Math.random().toString(36).slice(2) + Date.now().toString(36) };
 
         const reg = (name, vox) => { if (al.cache.get(name)) return; try { const g = buildVoxelMesh(vox); const m = al._createMesh(g.positions.buffer, g.indices.buffer, g.normals.buffer, g.colors.buffer, { name, vertexCount: g.vertexCount, indexCount: g.indices.length, hasNormals: true, hasColors: true }); if (m) al.cache.set(name, m); } catch (e) { console.warn("[chess3d] kind", name, e && e.message); } };

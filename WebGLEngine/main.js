@@ -13803,6 +13803,11 @@ window._stage = {
     add(id) {
         if (id != null && window._isolationShowIds) { window._isolationShowIds.add(id); this._ids.push(id); }
     },
+    /** The engine's router, for a scene set up on this stage: every mesh it spawns is put on the show-list. An empty stage
+     *  draws only what is on it, and the board games never said so: their boards and pieces were there, and hidden. */
+    router() {
+        return { exec: (c) => { const r = router.exec(c); if (c?.type === "entity:spawnMesh") this.add(r?.id); return r; } };
+    },
     active() { return window._demoIsolation === "exclusive"; },
     _clear() {
         for (const id of this._ids) { try { router.exec({ type: "entity:despawn", id }); } catch {} }
@@ -16887,6 +16892,7 @@ const DEMO_MODES = [
         // demos like FPS / VOICE LAB / BUILD VIEWER opt out). This is also the
         // primitive the auto-start rotation will reuse.
         id: "dealer_choice",
+        handsOver: true,            // another demo is running a moment later
         autoplay: false,            // never picks itself
         label: "Dealer's Choice (random demo)",
         hint: "rolls the dice on a random demo",
@@ -18425,7 +18431,7 @@ const demoManager = {
     // demos load, and a place in it then named another demo. Its tick ran behind the title of the one that was picked.
     current: DEMO_MODES[0],
     /** What the menu holds now; the demos of demos_code/ come in after the start. */
-    list: () => DEMO_MODES.map((m) => ({ id: m.id, label: m.label, external: !!m.external })),
+    list: () => DEMO_MODES.map((m) => ({ id: m.id, label: m.label, external: !!m.external, random: !!m.handsOver })),
     cycle() {
         const prev = this.current;
         prev.stop();
@@ -31865,7 +31871,7 @@ function loop(t, xrFrame) {
             civMarkerRenderer.render(civManager, camera);
             kaijuMarkerRenderer.render(kaijuManager, camera);
         }
-        highlight.render(camera);
+        if (!_stageClean) highlight.render(camera);   // no box round a block that is not shown
         selectionHighlight.render(camera);   // v613 — persistent cyan box for clicked voxel
         // v401 — GPU particle system. Update + render alongside debris
         // so the same blend/depth-write state expectations hold. The
