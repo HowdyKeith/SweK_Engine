@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "cc8d1e3475efcec500e0ac242b0aef343c0ad9b8",
+ "head": "55d7229039aca409d6e8245bef4c4f2e1b4c9063",
  "bodies": {
   "abyssal-garden": [
    {
@@ -279,8 +279,8 @@
    },
    {
     "path": "tools/ship/flyRealRun-selfcheck.mjs",
-    "bytes": 82720,
-    "sha": "cc8d1e3475efcec500e0ac242b0aef343c0ad9b8"
+    "bytes": 85152,
+    "sha": "55d7229039aca409d6e8245bef4c4f2e1b4c9063"
    },
    {
     "path": "ui/avatarSwitch.js",
