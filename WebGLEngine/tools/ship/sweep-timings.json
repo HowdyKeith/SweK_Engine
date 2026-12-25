@@ -1,5 +1,5 @@
 {
- "host": "linux-x64-4c-16gb-142c0d",
+ "host": "linux-x64-4c-16gb-46f962",
  "note": "OBSERVED at the last quickSweep run: ms per gate (serial where a serial re-run happened) and exit code. *** `kinds` (v4579) SAYS WHICH QUANTITY EACH MS IS: `loaded` is a parallel reading taken with `workers` gates running at once, `alone` is a serial re-run, `capped` is the SIGKILL cap and not a runtime at all. The two real kinds sit about 1.93x apart (v4578), so comparing a ms against anything without knowing its kind is comparing two different quantities -- which is how nine entries came to hold the wrong one. *** Rewritten every run; used only to choose which gates are under the ship-time budget. Not a claim about the tree -- the register is. `at` is PER ENTRY (v4408): the capture that actually observed that gate. `captured` is this run's stamp and applies ONLY to entries whose `at` equals it -- the rest were not run and say so. `crossings` (v4536) counts CONSECUTIVE sweeps on which a gate came in over budget, and it takes two to evict: one crossing is a reading from one hour, and this box moves 12-36% between hours on unchanged code. A gate that comes back under loses its count entirely. `serial` (v4562) is the UNCONTENDED cost -- from a phase-2 run or from this sweep's rotating slice -- while `timings` is a sample taken while seven other gates fought for the box and runs a MEDIAN 2.41x above it. Ask costOf(), not timings[], for what a gate costs. `contended` (v4556) says WHICH of the two `timings[g]` is: true for a parallel sample, false for a serial reading filed there -- by a red re-run, a budget confirm, or sweepRotation. A ratio taken without it divides 164 measurements by themselves. Ask contentionPairs() for the population a contention ratio may be taken over. *** `boxScale` (v4672) IS HOW FAST THE BOX WAS DURING ONE CAPTURE PASS, and it is what a ms must be divided by before it is compared to a budget. Keyed by capture stamp -- both the `at` stamp and the `serialAt` stamp a sweep writes, which are one sweep -- and measured as the median of new/prior over the gates that pass re-ran which already had serialRing history, so the GATE cancels and the MACHINE is what is left. A pass with fewer than SCALE_MIN_N such gates gets NO ENTRY, which says `no scale was measured` rather than `the box was ordinary`. selectGates divides by max(1, min(SCALE_MAX, scale)): only a slow pass moves anything, and a gate readmitted this way had a raw reading of at most budgetMs * SCALE_MAX. ***",
  "kindsInferred": [
   "brain/rl/dock-hazard-selfcheck.mjs",
@@ -3286,7 +3286,44 @@
   "tools/ship/vpxLoopRRun-selfcheck.mjs": 270029,
   "tools/ship/vpxLoopRun-selfcheck.mjs": 120517,
   "tools/ship/vpxLoopSRun-selfcheck.mjs": 182092,
-  "tools/ship/wetGroundRun-selfcheck.mjs": 73906
+  "tools/ship/wetGroundRun-selfcheck.mjs": 73906,
+  "tools/ship/ballShadow-selfcheck.mjs": 15084,
+  "render/flip-selfcheck.mjs": 201,
+  "render/tsncMaterial-selfcheck.mjs": 51,
+  "tools/ship/cloudSky-selfcheck.mjs": 15376,
+  "tools/ship/crownShade-selfcheck.mjs": 54115,
+  "tools/ship/flyBothEyes-selfcheck.mjs": 65058,
+  "tools/ship/flyCalm-selfcheck.mjs": 37123,
+  "tools/ship/flyClouds-selfcheck.mjs": 19593,
+  "tools/ship/flyEven-selfcheck.mjs": 29801,
+  "tools/ship/flyHush-selfcheck.mjs": 57219,
+  "tools/ship/flyMirror-selfcheck.mjs": 30776,
+  "tools/ship/flyPond-selfcheck.mjs": 36983,
+  "tools/ship/flyRain-selfcheck.mjs": 9871,
+  "tools/ship/flyRainLife-selfcheck.mjs": 164038,
+  "tools/ship/flyRoam-selfcheck.mjs": 52007,
+  "tools/ship/flyRoamLooks-selfcheck.mjs": 16876,
+  "tools/ship/flyShadow-selfcheck.mjs": 21919,
+  "tools/ship/flyStorm-selfcheck.mjs": 24453,
+  "tools/ship/flySway-selfcheck.mjs": 83254,
+  "tools/ship/flyTallEye-selfcheck.mjs": 84428,
+  "tools/ship/flyTreeShade-selfcheck.mjs": 42800,
+  "tools/ship/flyWide-selfcheck.mjs": 29046,
+  "tools/ship/pondMirror-selfcheck.mjs": 42871,
+  "tools/ship/pondWater-selfcheck.mjs": 21729,
+  "tools/ship/rainGarden-selfcheck.mjs": 2166,
+  "tools/ship/rainGardenGpu-selfcheck.mjs": 17857,
+  "tools/ship/solidWood-selfcheck.mjs": 11785,
+  "tools/ship/stormLight-selfcheck.mjs": 9550,
+  "tools/ship/swayTree-selfcheck.mjs": 5127,
+  "tools/ship/textureMemory-selfcheck.mjs": 1330,
+  "tools/ship/treeShade-selfcheck.mjs": 2013,
+  "tools/ship/tsncIntelCompare-selfcheck.mjs": 705,
+  "tools/ship/tsncPackedDecode-selfcheck.mjs": 3782,
+  "tools/ship/tsncRendered-selfcheck.mjs": 1322,
+  "tools/ship/tsncSphere-selfcheck.mjs": 10696,
+  "tools/ship/tsncWebgpuDecode-selfcheck.mjs": 799,
+  "tools/ship/tsncWebgpuPsnr-selfcheck.mjs": 1036
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6454,7 +6491,44 @@
   "tools/ship/vpxLoopRRun-selfcheck.mjs": 0,
   "tools/ship/vpxLoopRun-selfcheck.mjs": 0,
   "tools/ship/vpxLoopSRun-selfcheck.mjs": 0,
-  "tools/ship/wetGroundRun-selfcheck.mjs": 0
+  "tools/ship/wetGroundRun-selfcheck.mjs": 0,
+  "tools/ship/ballShadow-selfcheck.mjs": 0,
+  "render/flip-selfcheck.mjs": 0,
+  "render/tsncMaterial-selfcheck.mjs": 0,
+  "tools/ship/cloudSky-selfcheck.mjs": 0,
+  "tools/ship/crownShade-selfcheck.mjs": 0,
+  "tools/ship/flyBothEyes-selfcheck.mjs": 0,
+  "tools/ship/flyCalm-selfcheck.mjs": 0,
+  "tools/ship/flyClouds-selfcheck.mjs": 0,
+  "tools/ship/flyEven-selfcheck.mjs": 0,
+  "tools/ship/flyHush-selfcheck.mjs": 0,
+  "tools/ship/flyMirror-selfcheck.mjs": 0,
+  "tools/ship/flyPond-selfcheck.mjs": 0,
+  "tools/ship/flyRain-selfcheck.mjs": 0,
+  "tools/ship/flyRainLife-selfcheck.mjs": 0,
+  "tools/ship/flyRoam-selfcheck.mjs": 0,
+  "tools/ship/flyRoamLooks-selfcheck.mjs": 0,
+  "tools/ship/flyShadow-selfcheck.mjs": 0,
+  "tools/ship/flyStorm-selfcheck.mjs": 0,
+  "tools/ship/flySway-selfcheck.mjs": 0,
+  "tools/ship/flyTallEye-selfcheck.mjs": 0,
+  "tools/ship/flyTreeShade-selfcheck.mjs": 0,
+  "tools/ship/flyWide-selfcheck.mjs": 0,
+  "tools/ship/pondMirror-selfcheck.mjs": 0,
+  "tools/ship/pondWater-selfcheck.mjs": 0,
+  "tools/ship/rainGarden-selfcheck.mjs": 0,
+  "tools/ship/rainGardenGpu-selfcheck.mjs": 0,
+  "tools/ship/solidWood-selfcheck.mjs": 0,
+  "tools/ship/stormLight-selfcheck.mjs": 0,
+  "tools/ship/swayTree-selfcheck.mjs": 0,
+  "tools/ship/textureMemory-selfcheck.mjs": 0,
+  "tools/ship/treeShade-selfcheck.mjs": 0,
+  "tools/ship/tsncIntelCompare-selfcheck.mjs": 0,
+  "tools/ship/tsncPackedDecode-selfcheck.mjs": 0,
+  "tools/ship/tsncRendered-selfcheck.mjs": 0,
+  "tools/ship/tsncSphere-selfcheck.mjs": 0,
+  "tools/ship/tsncWebgpuDecode-selfcheck.mjs": 0,
+  "tools/ship/tsncWebgpuPsnr-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9622,7 +9696,44 @@
   "tools/ship/vpxLoopRRun-selfcheck.mjs": "2026-12-24T16:40:44.987Z",
   "tools/ship/vpxLoopRun-selfcheck.mjs": "2026-12-24T16:42:45.734Z",
   "tools/ship/vpxLoopSRun-selfcheck.mjs": "2026-12-24T16:45:48.074Z",
-  "tools/ship/wetGroundRun-selfcheck.mjs": "2026-12-24T16:47:02.201Z"
+  "tools/ship/wetGroundRun-selfcheck.mjs": "2026-12-24T16:47:02.201Z",
+  "tools/ship/ballShadow-selfcheck.mjs": "2026-12-25T20:15:45.797Z",
+  "render/flip-selfcheck.mjs": "2026-12-25T20:16:28.084Z",
+  "render/tsncMaterial-selfcheck.mjs": "2026-12-25T20:16:28.321Z",
+  "tools/ship/cloudSky-selfcheck.mjs": "2026-12-25T20:16:43.872Z",
+  "tools/ship/crownShade-selfcheck.mjs": "2026-12-25T20:17:38.160Z",
+  "tools/ship/flyBothEyes-selfcheck.mjs": "2026-12-25T20:18:43.409Z",
+  "tools/ship/flyCalm-selfcheck.mjs": "2026-12-25T20:19:20.697Z",
+  "tools/ship/flyClouds-selfcheck.mjs": "2026-12-25T20:19:40.475Z",
+  "tools/ship/flyEven-selfcheck.mjs": "2026-12-25T20:20:10.445Z",
+  "tools/ship/flyHush-selfcheck.mjs": "2026-12-25T20:21:07.887Z",
+  "tools/ship/flyMirror-selfcheck.mjs": "2026-12-25T20:21:38.880Z",
+  "tools/ship/flyPond-selfcheck.mjs": "2026-12-25T20:22:16.036Z",
+  "tools/ship/flyRain-selfcheck.mjs": "2026-12-25T20:22:26.077Z",
+  "tools/ship/flyRainLife-selfcheck.mjs": "2026-12-25T23:14:43.622Z",
+  "tools/ship/flyRoam-selfcheck.mjs": "2026-12-25T23:15:35.778Z",
+  "tools/ship/flyRoamLooks-selfcheck.mjs": "2026-12-25T23:15:52.827Z",
+  "tools/ship/flyShadow-selfcheck.mjs": "2026-12-25T23:16:14.905Z",
+  "tools/ship/flyStorm-selfcheck.mjs": "2026-12-25T23:16:39.518Z",
+  "tools/ship/flySway-selfcheck.mjs": "2026-12-25T23:18:02.977Z",
+  "tools/ship/flyTallEye-selfcheck.mjs": "2026-12-25T23:19:27.575Z",
+  "tools/ship/flyTreeShade-selfcheck.mjs": "2026-12-25T23:20:10.572Z",
+  "tools/ship/flyWide-selfcheck.mjs": "2026-12-25T23:20:39.778Z",
+  "tools/ship/pondMirror-selfcheck.mjs": "2026-12-25T23:21:22.838Z",
+  "tools/ship/pondWater-selfcheck.mjs": "2026-12-25T23:21:44.744Z",
+  "tools/ship/rainGarden-selfcheck.mjs": "2026-12-25T23:21:47.072Z",
+  "tools/ship/rainGardenGpu-selfcheck.mjs": "2026-12-25T23:22:05.109Z",
+  "tools/ship/solidWood-selfcheck.mjs": "2026-12-25T23:22:17.087Z",
+  "tools/ship/stormLight-selfcheck.mjs": "2026-12-25T23:22:26.835Z",
+  "tools/ship/swayTree-selfcheck.mjs": "2026-12-25T23:22:32.119Z",
+  "tools/ship/textureMemory-selfcheck.mjs": "2026-12-25T23:22:33.634Z",
+  "tools/ship/treeShade-selfcheck.mjs": "2026-12-25T23:22:35.808Z",
+  "tools/ship/tsncIntelCompare-selfcheck.mjs": "2026-12-25T23:22:36.705Z",
+  "tools/ship/tsncPackedDecode-selfcheck.mjs": "2026-12-25T23:22:40.648Z",
+  "tools/ship/tsncRendered-selfcheck.mjs": "2026-12-25T23:22:42.172Z",
+  "tools/ship/tsncSphere-selfcheck.mjs": "2026-12-25T23:22:53.065Z",
+  "tools/ship/tsncWebgpuDecode-selfcheck.mjs": "2026-12-25T23:22:54.033Z",
+  "tools/ship/tsncWebgpuPsnr-selfcheck.mjs": "2026-12-25T23:22:55.258Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12708,7 +12819,44 @@
   "tools/ship/vpxLoopRRun-selfcheck.mjs": 400000,
   "tools/ship/vpxLoopRun-selfcheck.mjs": 400000,
   "tools/ship/vpxLoopSRun-selfcheck.mjs": 400000,
-  "tools/ship/wetGroundRun-selfcheck.mjs": 400000
+  "tools/ship/wetGroundRun-selfcheck.mjs": 400000,
+  "tools/ship/ballShadow-selfcheck.mjs": 600000,
+  "render/flip-selfcheck.mjs": 600000,
+  "render/tsncMaterial-selfcheck.mjs": 600000,
+  "tools/ship/cloudSky-selfcheck.mjs": 600000,
+  "tools/ship/crownShade-selfcheck.mjs": 600000,
+  "tools/ship/flyBothEyes-selfcheck.mjs": 600000,
+  "tools/ship/flyCalm-selfcheck.mjs": 600000,
+  "tools/ship/flyClouds-selfcheck.mjs": 600000,
+  "tools/ship/flyEven-selfcheck.mjs": 600000,
+  "tools/ship/flyHush-selfcheck.mjs": 600000,
+  "tools/ship/flyMirror-selfcheck.mjs": 600000,
+  "tools/ship/flyPond-selfcheck.mjs": 600000,
+  "tools/ship/flyRain-selfcheck.mjs": 600000,
+  "tools/ship/flyRainLife-selfcheck.mjs": 600000,
+  "tools/ship/flyRoam-selfcheck.mjs": 600000,
+  "tools/ship/flyRoamLooks-selfcheck.mjs": 600000,
+  "tools/ship/flyShadow-selfcheck.mjs": 600000,
+  "tools/ship/flyStorm-selfcheck.mjs": 600000,
+  "tools/ship/flySway-selfcheck.mjs": 600000,
+  "tools/ship/flyTallEye-selfcheck.mjs": 600000,
+  "tools/ship/flyTreeShade-selfcheck.mjs": 600000,
+  "tools/ship/flyWide-selfcheck.mjs": 600000,
+  "tools/ship/pondMirror-selfcheck.mjs": 600000,
+  "tools/ship/pondWater-selfcheck.mjs": 600000,
+  "tools/ship/rainGarden-selfcheck.mjs": 600000,
+  "tools/ship/rainGardenGpu-selfcheck.mjs": 600000,
+  "tools/ship/solidWood-selfcheck.mjs": 600000,
+  "tools/ship/stormLight-selfcheck.mjs": 600000,
+  "tools/ship/swayTree-selfcheck.mjs": 600000,
+  "tools/ship/textureMemory-selfcheck.mjs": 600000,
+  "tools/ship/treeShade-selfcheck.mjs": 600000,
+  "tools/ship/tsncIntelCompare-selfcheck.mjs": 600000,
+  "tools/ship/tsncPackedDecode-selfcheck.mjs": 600000,
+  "tools/ship/tsncRendered-selfcheck.mjs": 600000,
+  "tools/ship/tsncSphere-selfcheck.mjs": 600000,
+  "tools/ship/tsncWebgpuDecode-selfcheck.mjs": 600000,
+  "tools/ship/tsncWebgpuPsnr-selfcheck.mjs": 600000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15871,7 +16019,44 @@
   "tools/ship/vpxLoopRRun-selfcheck.mjs": true,
   "tools/ship/vpxLoopRun-selfcheck.mjs": true,
   "tools/ship/vpxLoopSRun-selfcheck.mjs": true,
-  "tools/ship/wetGroundRun-selfcheck.mjs": true
+  "tools/ship/wetGroundRun-selfcheck.mjs": true,
+  "tools/ship/ballShadow-selfcheck.mjs": true,
+  "render/flip-selfcheck.mjs": true,
+  "render/tsncMaterial-selfcheck.mjs": true,
+  "tools/ship/cloudSky-selfcheck.mjs": true,
+  "tools/ship/crownShade-selfcheck.mjs": true,
+  "tools/ship/flyBothEyes-selfcheck.mjs": true,
+  "tools/ship/flyCalm-selfcheck.mjs": true,
+  "tools/ship/flyClouds-selfcheck.mjs": true,
+  "tools/ship/flyEven-selfcheck.mjs": true,
+  "tools/ship/flyHush-selfcheck.mjs": true,
+  "tools/ship/flyMirror-selfcheck.mjs": true,
+  "tools/ship/flyPond-selfcheck.mjs": true,
+  "tools/ship/flyRain-selfcheck.mjs": true,
+  "tools/ship/flyRainLife-selfcheck.mjs": true,
+  "tools/ship/flyRoam-selfcheck.mjs": true,
+  "tools/ship/flyRoamLooks-selfcheck.mjs": true,
+  "tools/ship/flyShadow-selfcheck.mjs": true,
+  "tools/ship/flyStorm-selfcheck.mjs": true,
+  "tools/ship/flySway-selfcheck.mjs": true,
+  "tools/ship/flyTallEye-selfcheck.mjs": true,
+  "tools/ship/flyTreeShade-selfcheck.mjs": true,
+  "tools/ship/flyWide-selfcheck.mjs": true,
+  "tools/ship/pondMirror-selfcheck.mjs": true,
+  "tools/ship/pondWater-selfcheck.mjs": true,
+  "tools/ship/rainGarden-selfcheck.mjs": true,
+  "tools/ship/rainGardenGpu-selfcheck.mjs": true,
+  "tools/ship/solidWood-selfcheck.mjs": true,
+  "tools/ship/stormLight-selfcheck.mjs": true,
+  "tools/ship/swayTree-selfcheck.mjs": true,
+  "tools/ship/textureMemory-selfcheck.mjs": true,
+  "tools/ship/treeShade-selfcheck.mjs": true,
+  "tools/ship/tsncIntelCompare-selfcheck.mjs": true,
+  "tools/ship/tsncPackedDecode-selfcheck.mjs": true,
+  "tools/ship/tsncRendered-selfcheck.mjs": true,
+  "tools/ship/tsncSphere-selfcheck.mjs": true,
+  "tools/ship/tsncWebgpuDecode-selfcheck.mjs": true,
+  "tools/ship/tsncWebgpuPsnr-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -19398,7 +19583,44 @@
   "tools/ship/vpxLoopRRun-selfcheck.mjs": 270029,
   "tools/ship/vpxLoopRun-selfcheck.mjs": 120517,
   "tools/ship/vpxLoopSRun-selfcheck.mjs": 182092,
-  "tools/ship/wetGroundRun-selfcheck.mjs": 73906
+  "tools/ship/wetGroundRun-selfcheck.mjs": 73906,
+  "tools/ship/ballShadow-selfcheck.mjs": 15084,
+  "render/flip-selfcheck.mjs": 201,
+  "render/tsncMaterial-selfcheck.mjs": 51,
+  "tools/ship/cloudSky-selfcheck.mjs": 15376,
+  "tools/ship/crownShade-selfcheck.mjs": 54115,
+  "tools/ship/flyBothEyes-selfcheck.mjs": 65058,
+  "tools/ship/flyCalm-selfcheck.mjs": 37123,
+  "tools/ship/flyClouds-selfcheck.mjs": 19593,
+  "tools/ship/flyEven-selfcheck.mjs": 29801,
+  "tools/ship/flyHush-selfcheck.mjs": 57219,
+  "tools/ship/flyMirror-selfcheck.mjs": 30776,
+  "tools/ship/flyPond-selfcheck.mjs": 36983,
+  "tools/ship/flyRain-selfcheck.mjs": 9871,
+  "tools/ship/flyRainLife-selfcheck.mjs": 164038,
+  "tools/ship/flyRoam-selfcheck.mjs": 52007,
+  "tools/ship/flyRoamLooks-selfcheck.mjs": 16876,
+  "tools/ship/flyShadow-selfcheck.mjs": 21919,
+  "tools/ship/flyStorm-selfcheck.mjs": 24453,
+  "tools/ship/flySway-selfcheck.mjs": 83254,
+  "tools/ship/flyTallEye-selfcheck.mjs": 84428,
+  "tools/ship/flyTreeShade-selfcheck.mjs": 42800,
+  "tools/ship/flyWide-selfcheck.mjs": 29046,
+  "tools/ship/pondMirror-selfcheck.mjs": 42871,
+  "tools/ship/pondWater-selfcheck.mjs": 21729,
+  "tools/ship/rainGarden-selfcheck.mjs": 2166,
+  "tools/ship/rainGardenGpu-selfcheck.mjs": 17857,
+  "tools/ship/solidWood-selfcheck.mjs": 11785,
+  "tools/ship/stormLight-selfcheck.mjs": 9550,
+  "tools/ship/swayTree-selfcheck.mjs": 5127,
+  "tools/ship/textureMemory-selfcheck.mjs": 1330,
+  "tools/ship/treeShade-selfcheck.mjs": 2013,
+  "tools/ship/tsncIntelCompare-selfcheck.mjs": 705,
+  "tools/ship/tsncPackedDecode-selfcheck.mjs": 3782,
+  "tools/ship/tsncRendered-selfcheck.mjs": 1322,
+  "tools/ship/tsncSphere-selfcheck.mjs": 10696,
+  "tools/ship/tsncWebgpuDecode-selfcheck.mjs": 799,
+  "tools/ship/tsncWebgpuPsnr-selfcheck.mjs": 1036
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -22462,7 +22684,44 @@
   "tools/ship/vpxLoopRRun-selfcheck.mjs": "2026-12-24T16:40:44.987Z",
   "tools/ship/vpxLoopRun-selfcheck.mjs": "2026-12-24T16:42:45.734Z",
   "tools/ship/vpxLoopSRun-selfcheck.mjs": "2026-12-24T16:45:48.074Z",
-  "tools/ship/wetGroundRun-selfcheck.mjs": "2026-12-24T16:47:02.201Z"
+  "tools/ship/wetGroundRun-selfcheck.mjs": "2026-12-24T16:47:02.201Z",
+  "tools/ship/ballShadow-selfcheck.mjs": "2026-12-25T20:15:45.797Z",
+  "render/flip-selfcheck.mjs": "2026-12-25T20:16:28.084Z",
+  "render/tsncMaterial-selfcheck.mjs": "2026-12-25T20:16:28.321Z",
+  "tools/ship/cloudSky-selfcheck.mjs": "2026-12-25T20:16:43.872Z",
+  "tools/ship/crownShade-selfcheck.mjs": "2026-12-25T20:17:38.160Z",
+  "tools/ship/flyBothEyes-selfcheck.mjs": "2026-12-25T20:18:43.409Z",
+  "tools/ship/flyCalm-selfcheck.mjs": "2026-12-25T20:19:20.697Z",
+  "tools/ship/flyClouds-selfcheck.mjs": "2026-12-25T20:19:40.475Z",
+  "tools/ship/flyEven-selfcheck.mjs": "2026-12-25T20:20:10.445Z",
+  "tools/ship/flyHush-selfcheck.mjs": "2026-12-25T20:21:07.887Z",
+  "tools/ship/flyMirror-selfcheck.mjs": "2026-12-25T20:21:38.880Z",
+  "tools/ship/flyPond-selfcheck.mjs": "2026-12-25T20:22:16.036Z",
+  "tools/ship/flyRain-selfcheck.mjs": "2026-12-25T20:22:26.077Z",
+  "tools/ship/flyRainLife-selfcheck.mjs": "2026-12-25T23:14:43.622Z",
+  "tools/ship/flyRoam-selfcheck.mjs": "2026-12-25T23:15:35.778Z",
+  "tools/ship/flyRoamLooks-selfcheck.mjs": "2026-12-25T23:15:52.827Z",
+  "tools/ship/flyShadow-selfcheck.mjs": "2026-12-25T23:16:14.905Z",
+  "tools/ship/flyStorm-selfcheck.mjs": "2026-12-25T23:16:39.518Z",
+  "tools/ship/flySway-selfcheck.mjs": "2026-12-25T23:18:02.977Z",
+  "tools/ship/flyTallEye-selfcheck.mjs": "2026-12-25T23:19:27.575Z",
+  "tools/ship/flyTreeShade-selfcheck.mjs": "2026-12-25T23:20:10.572Z",
+  "tools/ship/flyWide-selfcheck.mjs": "2026-12-25T23:20:39.778Z",
+  "tools/ship/pondMirror-selfcheck.mjs": "2026-12-25T23:21:22.838Z",
+  "tools/ship/pondWater-selfcheck.mjs": "2026-12-25T23:21:44.744Z",
+  "tools/ship/rainGarden-selfcheck.mjs": "2026-12-25T23:21:47.072Z",
+  "tools/ship/rainGardenGpu-selfcheck.mjs": "2026-12-25T23:22:05.109Z",
+  "tools/ship/solidWood-selfcheck.mjs": "2026-12-25T23:22:17.087Z",
+  "tools/ship/stormLight-selfcheck.mjs": "2026-12-25T23:22:26.835Z",
+  "tools/ship/swayTree-selfcheck.mjs": "2026-12-25T23:22:32.119Z",
+  "tools/ship/textureMemory-selfcheck.mjs": "2026-12-25T23:22:33.634Z",
+  "tools/ship/treeShade-selfcheck.mjs": "2026-12-25T23:22:35.808Z",
+  "tools/ship/tsncIntelCompare-selfcheck.mjs": "2026-12-25T23:22:36.705Z",
+  "tools/ship/tsncPackedDecode-selfcheck.mjs": "2026-12-25T23:22:40.648Z",
+  "tools/ship/tsncRendered-selfcheck.mjs": "2026-12-25T23:22:42.172Z",
+  "tools/ship/tsncSphere-selfcheck.mjs": "2026-12-25T23:22:53.065Z",
+  "tools/ship/tsncWebgpuDecode-selfcheck.mjs": "2026-12-25T23:22:54.033Z",
+  "tools/ship/tsncWebgpuPsnr-selfcheck.mjs": "2026-12-25T23:22:55.258Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -36993,6 +37252,117 @@
   ],
   "tools/ship/wetGroundRun-selfcheck.mjs": [
    73906
+  ],
+  "tools/ship/ballShadow-selfcheck.mjs": [
+   15084
+  ],
+  "render/flip-selfcheck.mjs": [
+   201
+  ],
+  "render/tsncMaterial-selfcheck.mjs": [
+   51
+  ],
+  "tools/ship/cloudSky-selfcheck.mjs": [
+   15376
+  ],
+  "tools/ship/crownShade-selfcheck.mjs": [
+   54115
+  ],
+  "tools/ship/flyBothEyes-selfcheck.mjs": [
+   65058
+  ],
+  "tools/ship/flyCalm-selfcheck.mjs": [
+   37123
+  ],
+  "tools/ship/flyClouds-selfcheck.mjs": [
+   19593
+  ],
+  "tools/ship/flyEven-selfcheck.mjs": [
+   29801
+  ],
+  "tools/ship/flyHush-selfcheck.mjs": [
+   57219
+  ],
+  "tools/ship/flyMirror-selfcheck.mjs": [
+   30776
+  ],
+  "tools/ship/flyPond-selfcheck.mjs": [
+   36983
+  ],
+  "tools/ship/flyRain-selfcheck.mjs": [
+   9871
+  ],
+  "tools/ship/flyRainLife-selfcheck.mjs": [
+   164038
+  ],
+  "tools/ship/flyRoam-selfcheck.mjs": [
+   52007
+  ],
+  "tools/ship/flyRoamLooks-selfcheck.mjs": [
+   16876
+  ],
+  "tools/ship/flyShadow-selfcheck.mjs": [
+   21919
+  ],
+  "tools/ship/flyStorm-selfcheck.mjs": [
+   24453
+  ],
+  "tools/ship/flySway-selfcheck.mjs": [
+   83254
+  ],
+  "tools/ship/flyTallEye-selfcheck.mjs": [
+   84428
+  ],
+  "tools/ship/flyTreeShade-selfcheck.mjs": [
+   42800
+  ],
+  "tools/ship/flyWide-selfcheck.mjs": [
+   29046
+  ],
+  "tools/ship/pondMirror-selfcheck.mjs": [
+   42871
+  ],
+  "tools/ship/pondWater-selfcheck.mjs": [
+   21729
+  ],
+  "tools/ship/rainGarden-selfcheck.mjs": [
+   2166
+  ],
+  "tools/ship/rainGardenGpu-selfcheck.mjs": [
+   17857
+  ],
+  "tools/ship/solidWood-selfcheck.mjs": [
+   11785
+  ],
+  "tools/ship/stormLight-selfcheck.mjs": [
+   9550
+  ],
+  "tools/ship/swayTree-selfcheck.mjs": [
+   5127
+  ],
+  "tools/ship/textureMemory-selfcheck.mjs": [
+   1330
+  ],
+  "tools/ship/treeShade-selfcheck.mjs": [
+   2013
+  ],
+  "tools/ship/tsncIntelCompare-selfcheck.mjs": [
+   705
+  ],
+  "tools/ship/tsncPackedDecode-selfcheck.mjs": [
+   3782
+  ],
+  "tools/ship/tsncRendered-selfcheck.mjs": [
+   1322
+  ],
+  "tools/ship/tsncSphere-selfcheck.mjs": [
+   10696
+  ],
+  "tools/ship/tsncWebgpuDecode-selfcheck.mjs": [
+   799
+  ],
+  "tools/ship/tsncWebgpuPsnr-selfcheck.mjs": [
+   1036
   ]
  },
  "contended": {
@@ -40057,7 +40427,44 @@
   "tools/ship/vpxLoopRRun-selfcheck.mjs": false,
   "tools/ship/vpxLoopRun-selfcheck.mjs": false,
   "tools/ship/vpxLoopSRun-selfcheck.mjs": false,
-  "tools/ship/wetGroundRun-selfcheck.mjs": false
+  "tools/ship/wetGroundRun-selfcheck.mjs": false,
+  "tools/ship/ballShadow-selfcheck.mjs": false,
+  "render/flip-selfcheck.mjs": false,
+  "render/tsncMaterial-selfcheck.mjs": false,
+  "tools/ship/cloudSky-selfcheck.mjs": false,
+  "tools/ship/crownShade-selfcheck.mjs": false,
+  "tools/ship/flyBothEyes-selfcheck.mjs": false,
+  "tools/ship/flyCalm-selfcheck.mjs": false,
+  "tools/ship/flyClouds-selfcheck.mjs": false,
+  "tools/ship/flyEven-selfcheck.mjs": false,
+  "tools/ship/flyHush-selfcheck.mjs": false,
+  "tools/ship/flyMirror-selfcheck.mjs": false,
+  "tools/ship/flyPond-selfcheck.mjs": false,
+  "tools/ship/flyRain-selfcheck.mjs": false,
+  "tools/ship/flyRainLife-selfcheck.mjs": false,
+  "tools/ship/flyRoam-selfcheck.mjs": false,
+  "tools/ship/flyRoamLooks-selfcheck.mjs": false,
+  "tools/ship/flyShadow-selfcheck.mjs": false,
+  "tools/ship/flyStorm-selfcheck.mjs": false,
+  "tools/ship/flySway-selfcheck.mjs": false,
+  "tools/ship/flyTallEye-selfcheck.mjs": false,
+  "tools/ship/flyTreeShade-selfcheck.mjs": false,
+  "tools/ship/flyWide-selfcheck.mjs": false,
+  "tools/ship/pondMirror-selfcheck.mjs": false,
+  "tools/ship/pondWater-selfcheck.mjs": false,
+  "tools/ship/rainGarden-selfcheck.mjs": false,
+  "tools/ship/rainGardenGpu-selfcheck.mjs": false,
+  "tools/ship/solidWood-selfcheck.mjs": false,
+  "tools/ship/stormLight-selfcheck.mjs": false,
+  "tools/ship/swayTree-selfcheck.mjs": false,
+  "tools/ship/textureMemory-selfcheck.mjs": false,
+  "tools/ship/treeShade-selfcheck.mjs": false,
+  "tools/ship/tsncIntelCompare-selfcheck.mjs": false,
+  "tools/ship/tsncPackedDecode-selfcheck.mjs": false,
+  "tools/ship/tsncRendered-selfcheck.mjs": false,
+  "tools/ship/tsncSphere-selfcheck.mjs": false,
+  "tools/ship/tsncWebgpuDecode-selfcheck.mjs": false,
+  "tools/ship/tsncWebgpuPsnr-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -43225,7 +43632,44 @@
   "tools/ship/vpxLoopRRun-selfcheck.mjs": "alone",
   "tools/ship/vpxLoopRun-selfcheck.mjs": "alone",
   "tools/ship/vpxLoopSRun-selfcheck.mjs": "alone",
-  "tools/ship/wetGroundRun-selfcheck.mjs": "alone"
+  "tools/ship/wetGroundRun-selfcheck.mjs": "alone",
+  "tools/ship/ballShadow-selfcheck.mjs": "alone",
+  "render/flip-selfcheck.mjs": "alone",
+  "render/tsncMaterial-selfcheck.mjs": "alone",
+  "tools/ship/cloudSky-selfcheck.mjs": "alone",
+  "tools/ship/crownShade-selfcheck.mjs": "alone",
+  "tools/ship/flyBothEyes-selfcheck.mjs": "alone",
+  "tools/ship/flyCalm-selfcheck.mjs": "alone",
+  "tools/ship/flyClouds-selfcheck.mjs": "alone",
+  "tools/ship/flyEven-selfcheck.mjs": "alone",
+  "tools/ship/flyHush-selfcheck.mjs": "alone",
+  "tools/ship/flyMirror-selfcheck.mjs": "alone",
+  "tools/ship/flyPond-selfcheck.mjs": "alone",
+  "tools/ship/flyRain-selfcheck.mjs": "alone",
+  "tools/ship/flyRainLife-selfcheck.mjs": "alone",
+  "tools/ship/flyRoam-selfcheck.mjs": "alone",
+  "tools/ship/flyRoamLooks-selfcheck.mjs": "alone",
+  "tools/ship/flyShadow-selfcheck.mjs": "alone",
+  "tools/ship/flyStorm-selfcheck.mjs": "alone",
+  "tools/ship/flySway-selfcheck.mjs": "alone",
+  "tools/ship/flyTallEye-selfcheck.mjs": "alone",
+  "tools/ship/flyTreeShade-selfcheck.mjs": "alone",
+  "tools/ship/flyWide-selfcheck.mjs": "alone",
+  "tools/ship/pondMirror-selfcheck.mjs": "alone",
+  "tools/ship/pondWater-selfcheck.mjs": "alone",
+  "tools/ship/rainGarden-selfcheck.mjs": "alone",
+  "tools/ship/rainGardenGpu-selfcheck.mjs": "alone",
+  "tools/ship/solidWood-selfcheck.mjs": "alone",
+  "tools/ship/stormLight-selfcheck.mjs": "alone",
+  "tools/ship/swayTree-selfcheck.mjs": "alone",
+  "tools/ship/textureMemory-selfcheck.mjs": "alone",
+  "tools/ship/treeShade-selfcheck.mjs": "alone",
+  "tools/ship/tsncIntelCompare-selfcheck.mjs": "alone",
+  "tools/ship/tsncPackedDecode-selfcheck.mjs": "alone",
+  "tools/ship/tsncRendered-selfcheck.mjs": "alone",
+  "tools/ship/tsncSphere-selfcheck.mjs": "alone",
+  "tools/ship/tsncWebgpuDecode-selfcheck.mjs": "alone",
+  "tools/ship/tsncWebgpuPsnr-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {
