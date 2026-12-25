@@ -1126,8 +1126,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-24 (the pond and the fish of Avatar Town): gates 3301 -> 3302, usesOk 3266 -> 3267, unknownSignature 82 -> 83. Read off the gate.
     // 2026-12-24 (the beach and the crab of Avatar Town): gates 3302 -> 3303, usesOk 3267 -> 3268, unknownSignature 83 -> 84. Read off the gate.
     // 2026-12-24 (the pinball table made from Avatar Town, and main's last ten commits merged in): gates 3303 -> 3305, usesOk 3268 -> 3270, definesOk 3199 -> 3200, nameFirst 3084 -> 3085, unknownSignature 84 -> 85. Read off the gate.
-    gates: 3305, usesOk: 3270, definesOk: 3200, importsOk: 0,
-    distinctDefinitions: 79, nameFirst: 3085, condFirst: 100, unknownSignature: 85,
+    // 2026-12-24 (the owner's real lamps in Avatar Town): gates 3305 -> 3306, usesOk 3270 -> 3271, definesOk 3200 -> 3201, nameFirst 3085 -> 3086. Read off the gate.
+    gates: 3306, usesOk: 3271, definesOk: 3201, importsOk: 0,
+    distinctDefinitions: 79, nameFirst: 3086, condFirst: 100, unknownSignature: 85,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

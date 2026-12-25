@@ -121,6 +121,8 @@ async function states(domainFilter) {
             fan_mode: a.fan_mode, fan_modes: a.fan_modes,    // climate (AC fan speed)
             preset_mode: a.preset_mode, preset_modes: a.preset_modes,   // climate (eco/boost/sleep…)
             swing_mode: a.swing_mode, swing_modes: a.swing_modes,       // climate (louver swing)
+            current_position: a.current_position,            // cover 0 shut - 100 open (2026-12-24, townHome.js)
+            percentage: a.percentage,                        // fan speed 0-100
         };
     });
 }
@@ -327,6 +329,8 @@ function start() {
 // entities on the next restart; status/calls are live right away.
 function setConfig(opts) {
     opts = opts || {};
+    // 2026-12-24 -- a new address needs its own token. The old one went with the next question to whatever address had just been typed, so anybody who could reach this could have been sent it.
+    { const to = opts.url === undefined ? HA_URL : String(opts.url || "").trim().replace(/\/$/, ""); if (to && HA_TOKEN && to !== HA_URL && !String(opts.token || "").trim()) return { ok: false, error: "a new address needs its token too" }; }
     if (opts.url           !== undefined) HA_URL   = String(opts.url || "").trim().replace(/\/$/, "");
     if (opts.token         !== undefined) HA_TOKEN = String(opts.token || "").trim();
     if (opts.motionEntities !== undefined) MOTION_ENV = String(opts.motionEntities || "").split(",").map(s => s.trim()).filter(Boolean);

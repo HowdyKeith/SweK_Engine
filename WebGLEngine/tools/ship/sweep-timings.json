@@ -3308,7 +3308,8 @@
   "tools/ship/bridgeRoutes-selfcheck.mjs": 161,
   "tools/ship/hardwareSession-selfcheck.mjs": 3679,
   "tools/ship/townFriends-selfcheck.mjs": 3320,
-  "tools/ship/townPinball-selfcheck.mjs": 15000
+  "tools/ship/townPinball-selfcheck.mjs": 15000,
+  "tools/ship/townHome-selfcheck.mjs": 45000
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6498,7 +6499,8 @@
   "tools/ship/bridgeRoutes-selfcheck.mjs": 0,
   "tools/ship/hardwareSession-selfcheck.mjs": 0,
   "tools/ship/townFriends-selfcheck.mjs": 0,
-  "tools/ship/townPinball-selfcheck.mjs": 0
+  "tools/ship/townPinball-selfcheck.mjs": 0,
+  "tools/ship/townHome-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9688,7 +9690,8 @@
   "tools/ship/bridgeRoutes-selfcheck.mjs": "2026-12-24T14:54:04.776Z",
   "tools/ship/hardwareSession-selfcheck.mjs": "2026-12-24T14:54:04.222Z",
   "tools/ship/townFriends-selfcheck.mjs": "2026-12-24T14:53:46.409Z",
-  "tools/ship/townPinball-selfcheck.mjs": "2026-12-25T01:00:36.000Z"
+  "tools/ship/townPinball-selfcheck.mjs": "2026-12-25T01:00:36.000Z",
+  "tools/ship/townHome-selfcheck.mjs": "2026-12-25T01:29:17.000Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12796,7 +12799,8 @@
   "tools/ship/bridgeRoutes-selfcheck.mjs": 60000,
   "tools/ship/hardwareSession-selfcheck.mjs": 60000,
   "tools/ship/townFriends-selfcheck.mjs": 60000,
-  "tools/ship/townPinball-selfcheck.mjs": 60000
+  "tools/ship/townPinball-selfcheck.mjs": 60000,
+  "tools/ship/townHome-selfcheck.mjs": 60000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15981,7 +15985,8 @@
   "tools/ship/bridgeRoutes-selfcheck.mjs": true,
   "tools/ship/hardwareSession-selfcheck.mjs": true,
   "tools/ship/townFriends-selfcheck.mjs": true,
-  "tools/ship/townPinball-selfcheck.mjs": true
+  "tools/ship/townPinball-selfcheck.mjs": true,
+  "tools/ship/townHome-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -19530,7 +19535,8 @@
   "tools/ship/bridgeRoutes-selfcheck.mjs": 161,
   "tools/ship/hardwareSession-selfcheck.mjs": 3679,
   "tools/ship/townFriends-selfcheck.mjs": 3320,
-  "tools/ship/townPinball-selfcheck.mjs": 15000
+  "tools/ship/townPinball-selfcheck.mjs": 15000,
+  "tools/ship/townHome-selfcheck.mjs": 45000
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -22616,7 +22622,8 @@
   "tools/ship/bridgeRoutes-selfcheck.mjs": "2026-12-24T14:54:04.776Z",
   "tools/ship/hardwareSession-selfcheck.mjs": "2026-12-24T14:54:04.222Z",
   "tools/ship/townFriends-selfcheck.mjs": "2026-12-24T14:53:46.409Z",
-  "tools/ship/townPinball-selfcheck.mjs": "2026-12-25T01:00:36.000Z"
+  "tools/ship/townPinball-selfcheck.mjs": "2026-12-25T01:00:36.000Z",
+  "tools/ship/townHome-selfcheck.mjs": "2026-12-25T01:29:17.000Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -37219,6 +37226,10 @@
   "tools/ship/townPinball-selfcheck.mjs": [
    16498,
    15000
+  ],
+  "tools/ship/townHome-selfcheck.mjs": [
+   16498,
+   45000
   ]
  },
  "contended": {
@@ -40305,7 +40316,8 @@
   "tools/ship/bridgeRoutes-selfcheck.mjs": false,
   "tools/ship/hardwareSession-selfcheck.mjs": false,
   "tools/ship/townFriends-selfcheck.mjs": false,
-  "tools/ship/townPinball-selfcheck.mjs": false
+  "tools/ship/townPinball-selfcheck.mjs": false,
+  "tools/ship/townHome-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -43495,7 +43507,8 @@
   "tools/ship/bridgeRoutes-selfcheck.mjs": "alone",
   "tools/ship/hardwareSession-selfcheck.mjs": "alone",
   "tools/ship/townFriends-selfcheck.mjs": "alone",
-  "tools/ship/townPinball-selfcheck.mjs": "alone"
+  "tools/ship/townPinball-selfcheck.mjs": "alone",
+  "tools/ship/townHome-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

@@ -92,3 +92,13 @@ It is in order of what matters most. Stop wherever you like.
 - [ ] Press **Download the table** and open the file with Visual Pinball X (`/vpinball.html` installs it). It shows the town: two houses, the fountain, a fly on a flower, and a lit sign.
 - [ ] Press **T** before a game. The sign counts to 76 in about half a minute and ends on **ALL GOOD**. If it says how many went wrong, send `swek-town-table-test.txt`, from the folder `user` beside the table.
 - [ ] Press **1** and play a ball. The sounds come, the flippers feel right, and nothing looks too dark or too bright. The fly jumps from a slow ball, and a flipper shot can catch it.
+
+## 13. My home, in Avatar Town, with real lamps, about 10 minutes
+- [ ] Walk into the open room east of the fountain. With nothing connected its lamps are pretend ones and it says so. Press a few switches, the wheel, the dial.
+- [ ] On the computer that runs SweK, open **Connect your own home** in the panel and give it your Home Assistant's address and token, or set Govee up on `/govee.html`. Your own lamps come up on the wall.
+- [ ] Press a lamp's switch on the wall. The real one goes on, and then the globe beside it does. Note how long that takes.
+- [ ] Drag the brightness and the colour wheel. The lamp follows without lagging far behind, and ends where you let go.
+- [ ] Turn a lamp off at its real switch. Within a few seconds it goes dark in the town as well.
+- [ ] Read through the list. Nothing is on it that a slip of the finger should not reach: locks and garage doors must be missing, and a freezer or a heater must have a red cover. If something is there that should not be, send its name.
+- [ ] Press the star beside the ones you use most. They come first on the wall, also after a reload.
+- [ ] With a friend in the town through the link: they see a private home. Tick **Friends in my town may use these too**: they can switch a lamp. Untick it again.

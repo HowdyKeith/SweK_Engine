@@ -356,7 +356,6 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/townCar-selfcheck.mjs",
         "tools/ship/townPinball-selfcheck.mjs",
         "town-pinball.html",
-        "vpx/townTable.mjs",
         "world/kenneyKit.mjs",
         // v4778 -- the rtx line, merged: rtx-viewer.html fetches /vendor/kenney-city/models/pavement.glb as its
         // default scene and its gate reads the same file off disk to trace it. Two genuine readers; that line

@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "c473f6dcbb5a610453c4da0cff8919fcfd9d98fc",
+ "head": "4c3fd264af1964568ed366a4276935b84ddb601c",
  "bodies": {
   "abyssal-garden": [
    {
@@ -25,7 +25,7 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1500851,
+    "bytes": 1501146,
     "sha": "4bf1f45d7974f1666819dde39d780f488b617426"
    },
    {
@@ -197,7 +197,7 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 42358,
+    "bytes": 45566,
     "sha": "31bc59f06de4f71b96701166b60d51293884f979"
    },
    {
@@ -651,7 +651,7 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1500851,
+    "bytes": 1501146,
     "sha": "4bf1f45d7974f1666819dde39d780f488b617426"
    },
    {
@@ -750,7 +750,7 @@
    {
     "path": "tools/ship/townPinball-selfcheck.mjs",
     "bytes": 29683,
-    "sha": "c473f6dcbb5a610453c4da0cff8919fcfd9d98fc"
+    "sha": "4c3fd264af1964568ed366a4276935b84ddb601c"
    },
    {
     "path": "town-pinball.html",
@@ -1421,7 +1421,7 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1500851,
+    "bytes": 1501146,
     "sha": "4bf1f45d7974f1666819dde39d780f488b617426"
    },
    {
@@ -1456,7 +1456,7 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 42358,
+    "bytes": 45566,
     "sha": "31bc59f06de4f71b96701166b60d51293884f979"
    },
    {

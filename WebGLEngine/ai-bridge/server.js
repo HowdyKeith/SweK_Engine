@@ -2152,6 +2152,7 @@ try { winCredBridge.loadIntoEnv().then(r => { if (r && r.loaded && r.loaded.leng
 const gmailBridge = require("./gmailBridge.js");         // v1109 — dependency-free Gmail/IMAP unread reader
 const wledBridge = require("./wledBridge.js");           // v1115 — WLED HTTP JSON control (speculative-ready)
 const goveeBridge = require("./goveeBridge.js");         // v1286 — Govee cloud-API smart-light control
+const townHome = require("./townHome.js").createTownHome({ ha: haBridge, govee: goveeBridge, wled: wledBridge, rgb: rgbBridge });   // 2026-12-24 -- /town/home: the owner's real lamps, in one plain list
 const xboxBridge = require("./xboxBridge.js");           // v1298 — Xbox Device Portal (Dev Mode) REST control
 const presenceWatch = require("./presenceWatchBridge.js"); // v1302 — bridge presence routing + room-occupancy rules
 const airWatch = require("./airWatchBridge.js"); // v1313 — watch a PM2.5 sensor; haze feed + bad-air reactions
@@ -16432,7 +16433,7 @@ ${text.replace(/'/g, "''")}
     if (req.method === "POST" && req.url === "/package/gmailsafe-from-zip") { readJson(d => packagerBridge.makeGmailSafeFromZip(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
     // v1126 -- the GitHub manager. 2026-12-24 -- all 38 of its routes are in ai-bridge/routes/github.js: the first family taken out of this file, which is one request handler of 1 MB.
     if (githubRoutes(req, res, { sendJson, readJson, githubBridge, _isTrustedReq })) return;
-    if (townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq, links: () => { let far = null; try { far = require("./tunnelHealth.js").shareableTunnelUrl(hostingBridge.tunnelStatus()) || null; } catch {} return { near: lanBaseUrl(), far }; } })) return;
+    if (townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq, home: townHome, owner: (r) => !tunnelVisitor.viaTunnel(r) && (_isLocalReq(r) || _isLan(r)), links: () => { let far = null; try { far = require("./tunnelHealth.js").shareableTunnelUrl(hostingBridge.tunnelStatus()) || null; } catch {} return { near: lanBaseUrl(), far }; } })) return;
     // v1983 — headless render QA (tools/render-qa). Trusted/local-only: it spawns a browser + reads local
     // screenshots of this machine's pages, so keep it off the public tunnel.
     if (req.method === "GET" && req.url === "/render-qa/pages") { if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only" }, 403); return; } Promise.resolve(renderQaBridge.pages()).then((r) => sendJson(r)).catch((e) => sendJson({ ok: false, error: String(e && e.message || e) }, 500)); return; }

@@ -4,7 +4,7 @@
 // enough to talk to, and what a walk clip should be called. The pieces are Kenney's city kit (vendor/kenney-city, CC0), which the racing city uses; one tile is TILE metres.
 // Gate: tools/ship/avatarTown-selfcheck.mjs.
 "use strict";
-import { onPier } from "./townPlaces.mjs"; import { YARD } from "./labYard.mjs"; import { onLot, footing, tooDeep } from "./townPond.mjs"; import { onBeach, beachAt, EDGE as LAST } from "./townBeach.mjs";
+import { onPier } from "./townPlaces.mjs"; import { YARD } from "./labYard.mjs"; import { HOME, inHome, homeWall } from "./townHome.mjs"; import { onLot, footing, tooDeep } from "./townPond.mjs"; import { onBeach, beachAt, EDGE as LAST } from "./townBeach.mjs";
 
 export const TILE = 8, REACH = 3.2, WALK = 1.9, RUN = 5, BODY = 0.35;   // metres, and metres a second
 // a b c d buildings, g garage, t T trees, . grass, p pavement, F fountain, w the pond (2026-12-24, world/townPond.mjs draws its own ground), and the roads: | - straight, + crossing, L a lit straight road going up and down, = one going across
@@ -36,6 +36,7 @@ export const PAVEMENT = 0.4, ASPHALT = 0.375;
 export function heightAt(x, z) {
     if (Math.hypot(x - YARD.x, z - YARD.z) < YARD.pad) return PAVEMENT + YARD.step;   // 2026-12-24 -- the physics lab's pad
     if (onLot(x, z)) return footing(x, z);   // 2026-12-24 -- the pond
+    if (inHome(x, z)) return PAVEMENT + HOME.step;   // 2026-12-24 -- the floor of "my home"
     if (z > LAST && !onPier(x, z, 0)) return beachAt(x, z);   // 2026-12-24 -- the beach
     const c = tileAt(x, z); if (!c || !"|-=L+".includes(c) || onPier(x, z, 0)) return PAVEMENT; const off = (v) => Math.abs((((v / TILE + HALF) % 1) + 1) % 1 - 0.5), u = c === "+" ? Math.min(off(x), off(z)) : c === "-" || c === "=" ? off(z) : off(x);
     return u <= ASPHALT ? 0 : u >= 0.4 ? PAVEMENT : PAVEMENT * (0.5 + 0.5 * (u - ASPHALT) / 0.025);
@@ -43,7 +44,7 @@ export function heightAt(x, z) {
 const WALLS = pieces().filter((p) => SOLID[p.tile]).map((p) => ({ x: p.x, z: p.z, h: SOLID[p.tile] * TILE })), EDGE = HALF * TILE - 0.6;
 // 2026-12-24 -- the road south goes on over the water: world/townPlaces.mjs has the pier. And the beach on both sides of it is open (world/townBeach.mjs)
 export const walled = (x, z, r = 0) => WALLS.some((w) => Math.abs(x - w.x) < w.h + r && Math.abs(z - w.z) < w.h + r);   // in a house. The camera asks this on the beach and the pier, where it may hang over the sea
-export const blocked = (x, z, r = BODY) => !onPier(x, z, r) && (Math.abs(x) > EDGE || z < -EDGE || (z > EDGE && !onBeach(x, z, r)) || tooDeep(x, z, r) || walled(x, z, r));
+export const blocked = (x, z, r = BODY) => !onPier(x, z, r) && (Math.abs(x) > EDGE || z < -EDGE || (z > EDGE && !onBeach(x, z, r)) || tooDeep(x, z, r) || walled(x, z, r) || homeWall(x, z, r));
 /** One step for a walker at p, sliding along what it meets. others are { x, z } it cannot walk through. Returns the new place; never one that is blocked. */
 export function move(p, dx, dz, others = []) {
     const far = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(far / 0.2)); let { x, z } = p; const clash = (X, Z) => others.some((o) => { const d = Math.hypot(X - o.x, Z - o.z); return d < 2 * BODY + 0.1 && d < Math.hypot(x - o.x, z - o.z); });
