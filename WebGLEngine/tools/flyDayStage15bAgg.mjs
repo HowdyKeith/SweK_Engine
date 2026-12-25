@@ -71,7 +71,7 @@ const headWhy = (f, what, want) => {
     return why;
 };
 /** Node's file holds what 28.2 asked of it. */
-export function nodeWhy(node, want = WANT) {
+export function nodeWhy(node, want = WANT, { upDays = null } = {}) {
     const why = headWhy(node, "node's file", want);
     if (why.length && !node) return why;
     if (node.path !== "node") why.push(`node's file says path ${J(node.path)}`);
@@ -82,7 +82,13 @@ export function nodeWhy(node, want = WANT) {
     for (const d of jobs) for (const w of d.walks || []) got.set(`${w.k}:${w.arm}`, w);
     if (got.size !== want.nodeWalks.length) why.push(`node's file holds ${got.size} walks, not ${want.nodeWalks.length}`);
     for (const ask of want.nodeWalks) why.push(...walkWhy(got.get(`${ask.k}:${ask.arm}`), ask));
-    for (const d of jobs) if (!Y.clockOkActs(d.clock)) why.push(`node's day ${d.k} has no seven-act clock`);
+    for (const d of jobs) {
+        // 28.7's amendment: the seven-act clock where 11b's committed record holds that day's walk upwind, the six-act day without it elsewhere
+        const seven = !upDays || upDays.has(d.k);
+        if (!Y.clockOkActs(d.clock, seven ? Y.ACTS7 : Y.ACTS6)) why.push(`node's day ${d.k} has no ${seven ? "seven" : "six"}-act clock`);
+        const hasUp = (d.walkUp ?? null) !== null;
+        if (hasUp !== seven) why.push(`node's day ${d.k} says the walk upwind took ${J(d.walkUp ?? null)} ticks, and 11b's committed record ${seven ? "holds" : "has no"} that day's walk`);
+    }
     return why;
 }
 /** The page's file holds what 28.2 asked of it. `dayCheck` is stage 8's own wholeness check, which the gate replaces. */
@@ -121,7 +127,7 @@ export function heldWhy(sha) {
     return Object.entries(C.held).filter(([k, h]) => sha[k] !== h.sha256).map(([, h]) => `${h.file} is not the record committed at ${h.commit}`);
 }
 export function filesRow({ node, page, sha }, want = WANT, opts = {}) {
-    const why = [...nodeWhy(node, want), ...pageWhy(page, want, opts), ...heldWhy(sha)];
+    const why = [...nodeWhy(node, want, opts), ...pageWhy(page, want, opts), ...heldWhy(sha)];
     return { held: why.length === 0, why };
 }
 
@@ -209,9 +215,10 @@ const actShare = (d) => (d.clock || []).map((s) => `${s.act} ${pc(s.ticks, d.clo
 export function readStage15b({ node, page, node15a, node11b, node8, sha, bytes = {}, modulesNow = null, want = WANT, opts = {} }) {
     const lines = [], L = (s) => lines.push(s);
     L(`STAGE 15b (brain/FLY_DAY_DEMO_WIP.md section ${C.registration.section}, registered at ${C.registration.registeredAt}): the walk it learned, in the day and on the page`);
-    const files = filesRow({ node, page, sha }, want, opts);
+    const upDays = new Set((node11b.walks || []).filter((w) => w.cond === "FULL").map((w) => w.k));
+    const files = filesRow({ node, page, sha }, want, { upDays, ...opts });
     L(`FILES ${HOLD(files.held)} (integrity): ${files.held
-        ? `both registered runs, in order: node's ${c0(want.nodeDays)} days and ${c0(want.nodeWalks.length)} walks with their seven-act clocks, the page's ${c0(want.pageWalks.length)} walks and ${want.days.length} days, days ${C.kept.join(" and ")} whole; the four committed records are the committed ones`
+        ? `both registered runs, in order: node's ${c0(want.nodeDays)} days and ${c0(want.nodeWalks.length)} walks, ${c0(upDays.size)} of the days with the seven-act clock and ${c0(want.nodeDays - upDays.size)} with the six-act day 11b's committed record allows, the page's ${c0(want.pageWalks.length)} walks and ${want.days.length} days, days ${C.kept.join(" and ")} whole; the four committed records are the committed ones`
         : some(files.why)}`);
     const same = sameRow(node, page, node15a), walks = walksRow(node, page), day = dayRow(node, page, node8, node11b), mem = memoryRow(page, node8, node15a), d3 = d3Row(page);
     const rows = Y.rowsOf({ files: files.held, same: same.n, sameOf: same.of, walks: walks.n, walksOf: walks.of, days: day.n, daysOf: day.of, memory: mem.n, memoryOf: mem.of, median: d3.median, p95: d3.p95 });

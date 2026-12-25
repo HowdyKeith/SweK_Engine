@@ -61,8 +61,9 @@ export function runDay({ k, arms }, { kit, plume, tryout, clocks = null }) {
     if (clocks) {
         const w = out.walks.find((x) => x.arm === C.arm), c5 = clocks.five[k], up = clocks.walk[k];
         if (!c5) throw new Error(`flyDayFollowRun.runDay: no stage-8 clock for day ${k}`);
-        if (up === undefined) throw new Error(`flyDayFollowRun.runDay: no 11b walk for day ${k}`);
-        out.clock = Y.clockWithFollow(clockWithWalk(c5, up), Y.walkTicks(w));
+        // 11b's committed run walked days 0 to 19 only, so the days past it get the day without the walk upwind: six acts, the act still after forage (28.7's amendment)
+        out.walkUp = up === undefined ? null : up;
+        out.clock = Y.clockWithFollow(up === undefined ? c5 : clockWithWalk(c5, up), Y.walkTicks(w));
     }
     return out;
 }

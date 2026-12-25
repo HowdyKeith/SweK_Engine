@@ -271,7 +271,11 @@ sec("7. the runner: its jobs, a day end to end, its command line and its refusal
     parts("runDay with the two committed records' ticks: the seven-act clock", [["seven acts, in order", eq(dc.clock.map((s) => s.act), [...Y.ACTS7])], ["contiguous from 0", Y.clockOkActs(dc.clock) === true],
         ["the walk's own ticks are 11b's", dc.clock[1].ticks === 600], ["this act's are its walk's", dc.clock[3].ticks === Y.walkTicks(dc.walks[0])],
         ["a day with no stage-8 clock is refused", /no stage-8 clock for day 1/.test(why(() => RUN.runDay({ kind: "day", k: 1, arms: ["LEARNED"] }, { kit: KIT, plume: RIBBON, tryout: true, clocks })))],
-        ["a day with no 11b walk is refused", /no 11b walk for day 1/.test(why(() => RUN.runDay({ kind: "day", k: 1, arms: ["LEARNED"] }, { kit: KIT, plume: RIBBON, tryout: true, clocks: { five: [made5, made5], walk: [600] } })))]]);
+        ["the walk upwind's ticks are kept beside the clock", dc.walkUp === 600],
+        // 28.7's amendment: 11b's committed run walked days 0 to 19, so a day past it carries the six-act day, the act still after forage
+        ["a day with no 11b walk takes the six-act day, this act after forage", (() => { const d = RUN.runDay({ kind: "day", k: 1, arms: ["LEARNED"] }, { kit: KIT, plume: RIBBON, tryout: true, clocks: { five: [made5, made5], walk: [600] } });
+            return eq(d.clock.map((s) => s.act), [...Y.ACTS6]) && Y.clockOkActs(d.clock, Y.ACTS6) === true && Y.clockOkActs(d.clock) === false && d.walkUp === null
+                && d.clock[2].ticks === Y.walkTicks(d.walks[0]) && d.clock[1].act === "forage"; })()]]);
     const A = (s) => RUN.argsOf(s.split(" ").filter(Boolean));
     parts("argsOf: the command line, checked without running anything", [["the registered run", eq(A("--registered --out f.json"), { ok: true, out: "f.json", tryout: false, workers: Math.min(4, (await import("node:os")).cpus().length), days: 100 })],
         ["a try-out", A("--tryout --out f.json --days 3 --workers 2").days === 3], ["no --out", A("--registered").ok === false], ["--out with a flag after it", A("--registered --out --tryout").ok === false],
@@ -322,7 +326,9 @@ function madeNode(n11) {
     const up = new Map(n11.walks.filter((w) => w.cond === "FULL").map((w) => [w.k, w]));
     return { ...HEAD, path: "node", held: C.held, days: 100, act: "follow", after: "forage", acts: [...Y.ACTS7], arm: C.arm, arms: Y.ARM_NAMES, seconds: 11.3, workers: 4, modules: {},
         jobs: RUN.jobsOf().map(({ k, arms }) => { const walks = arms.map((a) => ({ ...byKA.get(`${k}:${a}`), memoryKept: true })), mine = walks.find((w) => w.arm === C.arm);
-            return { kind: "day", k, walks, drive: Object.fromEntries(arms.map((a) => [a, 0.5])), bad: k % 2 ? 0 : 1, clock: Y.clockWithFollow(Pl.clockWithWalk(five(5000 + 10 * (k % 10), 60 + (k % 10)), (up.get(k % 10) || {}).ticks || 6000), Y.walkTicks(mine)) }; }) };
+            const five5 = five(5000 + 10 * (k % 10), 60 + (k % 10)), w11 = up.get(k);   // 28.7's amendment: the walk upwind only where 11b's record holds that day's walk
+            return { kind: "day", k, walks, drive: Object.fromEntries(arms.map((a) => [a, 0.5])), bad: k % 2 ? 0 : 1, walkUp: w11 ? w11.ticks : null,
+                clock: Y.clockWithFollow(w11 ? Pl.clockWithWalk(five5, w11.ticks) : five5, Y.walkTicks(mine)) }; }) };
 }
 function madePage(node, n8, n11) {
     const up = new Map(n11.walks.filter((w) => w.cond === "FULL").map((w) => [w.k, w]));
@@ -360,7 +366,11 @@ const readOf = (f = null, o = {}) => { const nd = f ? JSON.parse(NODE_S) : NODE0
         ["more through than sniffs", /through of/.test(readOf((nd) => { nd.jobs[0].walks[1].through = nd.jobs[0].walks[1].sniffs + 1; }).parts.files.why.join(" "))],
         ["found and who at odds", /found .* with who/.test(readOf((nd) => { nd.jobs[0].walks[0].found = !nd.jobs[0].walks[0].found; }).parts.files.why.join(" "))],
         ["no sha256", /sha256/.test(readOf((nd) => { nd.jobs[0].walks[0].sha256 = "nope"; }).parts.files.why.join(" "))],
-        ["a six-act clock", /no seven-act clock/.test(readOf((nd) => { nd.jobs[0].clock = nd.jobs[0].clock.filter((s) => s.act !== "follow"); }).parts.files.why.join(" "))]]);
+        ["a six-act clock", /no seven-act clock/.test(readOf((nd) => { nd.jobs[0].clock = nd.jobs[0].clock.filter((s) => s.act !== "follow"); }).parts.files.why.join(" "))],
+        // 28.7's amendment: which clock a day must carry is 11b's committed record's to say, day by day
+        ["no walk upwind on a day 11b walked", /node's day 0 has no seven-act clock/.test(readOf((nd) => { nd.jobs[0].clock = nd.jobs[20].clock; nd.jobs[0].walkUp = null; }).parts.files.why.join(" "))],
+        ["a walk upwind on a day 11b never walked", /node's day 20 has no six-act clock/.test(readOf((nd) => { nd.jobs[20].clock = nd.jobs[0].clock; nd.jobs[20].walkUp = 600; }).parts.files.why.join(" "))],
+        ["the walk upwind's ticks dropped", /day 0 says the walk upwind took null ticks, and 11b's committed record holds/.test(readOf((nd) => { nd.jobs[0].walkUp = null; }).parts.files.why.join(" "))]]);
     parts("FILES: the page's file and the four held records", [["49 walks", /holds 49 walks, not 50/.test(readOf((nd, pg) => { pg.walks.pop(); }).parts.files.why.join(" "))],
         ["a walk shown short", /was shown \d+ of/.test(readOf((nd, pg) => { pg.walks[0].shown -= 1; pg.walks[0].early = true; }).parts.files.why.join(" "))],
         ["a shown walk with no time for a sample", /no time for every sample/.test(readOf((nd, pg) => { pg.walks[0].draw.pop(); }).parts.files.why.join(" "))],

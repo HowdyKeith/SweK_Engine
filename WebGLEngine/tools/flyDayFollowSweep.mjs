@@ -9,6 +9,8 @@
 // Left out as equal on every real use (2026-12-25, by reading the code):
 //   * clockWithFollow's copy of the acts up to and including forage (`.map((s) => ({ ...s }))`): nothing in the function writes to them, and the acts after forage are copied by the next map, so the clock
 //     it was given is unchanged either way;
+//   * the reader's filter of 11b's walks by cond ("FULL" against any): upDays is a set of day numbers, and both the gate's made-up record and the committed one hold all five
+//     conditions of each day they walked, so the set is the same either way;
 //   * memoryKeptOf's Object.is against ===: a connection is a float32 that is never NaN and never a signed zero here (the forage act's weights are sums of positive lessons), so the two agree;
 //   * the first shown sample's time (`shown ? now() : w0`), which only moves the views' setting-up cost into sample 0: D3-FOLLOW reads the samples a run kept, and no row reads where that cost sits;
 //   * tools/flyDayFollowRun.clocksOf, which only reads the two committed records: the pure gate may not open them, so nothing here mutates it (the reader's DAY row holds the same ticks to the files);
@@ -129,12 +131,20 @@ export const MUTANTS = [
     [A, 'if (!(int(w.through) && w.through >= 0 && w.through <= w.sniffs))', 'if (!(int(w.through) && w.through >= 0 && w.through <= w.n))'],
     [A, 'if (w.found !== (w.who >= 0))', 'if (w.found !== (w.who > 0))'],
     [A, 'if (!hex64(w.sha256))', 'if (!w.sha256)'],
+    [W, 'export const ACTS6 = actsOf({ follow: true });', 'export const ACTS6 = actsOf({ walk: true, follow: true });'],
+    [R, 'out.clock = Y.clockWithFollow(up === undefined ? c5 : clockWithWalk(c5, up), Y.walkTicks(w));', 'out.clock = Y.clockWithFollow(c5, Y.walkTicks(w));'],
+    [R, 'out.walkUp = up === undefined ? null : up;', 'out.walkUp = null;'],
     [A, 'if (f.tryout !== false) why.push', 'if (f.tryout === undefined) why.push'],
     [A, 'if (f.registration && f.registration.registeredAt !== C.registration.registeredAt)', 'if (f.registration && f.registration.registeredAt === C.registration.registeredAt)'],
     [A, 'if (!sameCopy(f.copy, want.copy))', 'if (false)'],
     [A, 'if (jobs.length !== want.nodeDays)', 'if (jobs.length > want.nodeDays)'],
     [A, 'jobs.forEach((d, i) => { if (d.k !== i)', 'jobs.forEach((d, i) => { if (false)'],
-    [A, 'for (const d of jobs) if (!Y.clockOkActs(d.clock))', 'for (const d of jobs) if (false)'],
+    [A, 'if (!Y.clockOkActs(d.clock, seven ? Y.ACTS7 : Y.ACTS6))', 'if (false)'],
+    [A, 'const seven = !upDays || upDays.has(d.k);', 'const seven = true;'],
+    [A, 'const seven = !upDays || upDays.has(d.k);', 'const seven = !upDays || !upDays.has(d.k);'],
+    [A, 'if (!Y.clockOkActs(d.clock, seven ? Y.ACTS7 : Y.ACTS6))', 'if (!Y.clockOkActs(d.clock, seven ? Y.ACTS7 : Y.ACTS7))'],
+    [A, 'if (hasUp !== seven) why.push', 'if (false) why.push'],
+    [A, 'const upDays = new Set((node11b.walks || []).filter((w) => w.cond === "FULL").map((w) => w.k));', 'const upDays = new Set();'],
     [A, 'if (walks.length !== want.pageWalks.length)', 'if (walks.length > want.pageWalks.length)'],
     [A, 'if (!(int(w.shown) && w.shown === w.n && w.early === false))', 'if (!(int(w.shown) && w.shown <= w.n))'],
     [A, 'if (!(Array.isArray(w.draw) && w.draw.length === w.n && w.draw.every((d) => fin(d) && d >= 0)))', 'if (!(Array.isArray(w.draw) && w.draw.length >= 1 && w.draw.every((d) => fin(d) && d >= 0)))'],

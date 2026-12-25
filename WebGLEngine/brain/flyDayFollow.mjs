@@ -95,6 +95,8 @@ export function actsOf({ walk = false, follow = false } = {}) {
 }
 /** The seven-act day: the morning, the walk upwind, forage, the walk it learned, the threat, the chase, the evening. */
 export const ACTS7 = actsOf({ walk: true, follow: true });
+/** The six-act day: the same without the walk upwind, which is a switch of its own and off by every module's default. */
+export const ACTS6 = actsOf({ follow: true });
 /** The clock of a day with the follow act: the clock without it, with the act after forage and every later act as many ticks later. */
 export function clockWithFollow(clock, ticks) {
     const i = clock.findIndex((s) => s.act === Y.after);
