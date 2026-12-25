@@ -339,8 +339,9 @@ function handle(req, res) {
                         try { return JSON.parse(fs.readFileSync(path.join(process.cwd(), "tools", "roundhouse", f), "utf8")); }
                         catch { return null; }
                     };
-                    known.roster = (readJson("lighthouse-roster.json") || {}).peers || [];
-                    known.ledger = (readJson("device-ledger.json") || {}).entries || [];
+                    // 2026-12-25 -- the roster's peers are an OBJECT by key: handed over as they were, classifyCandidates threw on the first one that ever checked in, and every address came back
+                    // unannotated. The device ledger keeps no address at all, so it cannot witness one.
+                    known.roster = m.rosterWitnesses(readJson("lighthouse-roster.json"));
                     const c = m.classifyCandidates(r.candidates || [], known);
                     r.candidates = c.rows;
                     r.known = { total: c.total, known: c.knownCount, unknown: c.unknownCount, stale: c.staleCount, note: c.note };

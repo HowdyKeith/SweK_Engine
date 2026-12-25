@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "0e2a01ebb2c7afb43b8b12f7484955d7643125d2",
+ "head": "bbd86576156bdafb826bd41ae431b3ea41669263",
  "bodies": {
   "abyssal-garden": [
    {
@@ -671,7 +671,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 981166,
+    "bytes": 981339,
     "sha": "c473f6dcbb5a610453c4da0cff8919fcfd9d98fc"
    },
    {
@@ -1856,7 +1856,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 981166,
+    "bytes": 981339,
     "sha": "c473f6dcbb5a610453c4da0cff8919fcfd9d98fc"
    },
    {

@@ -2551,7 +2551,7 @@ A password fetches a token from the list server; an unregistered callsign needs 
         <div class="gpanel" data-panel="roundhouse" hidden>
           <div style="font-size:11px;color:var(--dim);margin-bottom:6px;">
             This box and the fleet. <b>UNATTENDED</b> is a run nothing has updated &mdash; not a run in progress.
-            <b>Unknown</b> is a peer on a build too old to report it, which is not the same as idle.
+            <b>Unknown</b> is a peer on a build too old to report it, which is not the same as idle; so is one whose SweK was not running when it checked in.
           </div>
           <div id="rhBody" style="font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;">checking&hellip;</div>
           <div style="margin-top:6px;font-size:11px;">
@@ -8729,7 +8729,7 @@ import { FleetTracker } from "/brain/fleet/fleetTracker.js";
         let fleetNote="";
         try{
           const j=await (await fetch("/lighthouse",{cache:"no-store"})).json();
-          const rows=(j&&(j.roster||j.peers))||[];
+          const rows=(j&&j.summary&&j.summary.rows)||[];   // 2026-12-25: the roster is an object by key and not a list, so this box always said nobody had checked in
           if(rows.length){ const f=A.fleetActivity(rows);
             fleetNote=f.note;
             html+='<div style="margin-top:4px;color:'+(f.unattended?"#e6c877":"#6f8a7c")+'">fleet: '+esc(f.note)+"</div>"; }

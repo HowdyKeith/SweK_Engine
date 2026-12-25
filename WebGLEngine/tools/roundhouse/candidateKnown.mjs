@@ -24,6 +24,9 @@ export function ipOf(s) {
     return m ? m[1] : null;
 }
 
+/** The lighthouse roster (tools/roundhouse/lighthouse.mjs) as witnesses: where each peer checked in from, by what name and when. One that came through a tunnel left no address and says nothing here. */
+export const rosterWitnesses = (roster) => Object.values((roster && roster.peers) || {}).map((p) => ({ ip: ipOf(p.remoteHint), host: p.host || null, at: p.lastSeen || null })).filter((w) => w.ip);
+
 export const WITNESS = {
     ROSTER: "checked-in",
     PEER: "answered-a-pull",

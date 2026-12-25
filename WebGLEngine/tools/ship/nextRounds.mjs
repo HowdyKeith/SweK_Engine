@@ -6795,6 +6795,77 @@ export const NEXT_ROUNDS = [
         how: "ui/avatarSwitch.js already relays swek:ai (activity and feeling, closed lists), swek:talking and swek:move into every framed avatar; ui/avatarFeelings.mjs has the shared timing (createFeelingHold). The page has no listener. Its raymarched material takes an 80-byte uniform block, which is where a colour or an agitation would go. Extend tools/ship/aiFeeling-selfcheck.mjs section 6, which mounts each avatar in the real switch.",
         why: "Keith asked (2026-12-23) for the avatars to react to the AI's own signal, had Visi, the Ultron orb, the talking head, the AI presence orb and the SVG robot done, and put the rest on the backlog.",
     },
+    // ---- 2026-12-25 -- WHAT COMES AFTER AVATAR TOWN, by Keith's direction: all ten that were suggested. ----
+    {
+        id: "town-live-check",
+        blocker: "HARDWARE -- a Quest 3, a TV, a webcam, a microphone and real lamps, all of them Keith's.",
+        what: "Avatar Town meets real things for the first time: a headset, TVs, a Roku, a webcam, a voice, lamps, a graphics card. All of it was built against pretend ones.",
+        how: "docs/LIVE_CHECK_AVATARS.md is the list to walk through, sections 1 to 17; begin with 14 (the camera and the TV) and 15 (the Quest 3). The likeliest trouble is how smoothly the headset draws the town, and what a real TV makes of a live picture. Mend what it finds, and give each mend a row in the gate that should have caught it.",
+        why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
+    },
+    {
+        id: "town-publish-with-the-others",
+        blocker: "OPEN -- waits for Keith's word that the other chat is done; then it is published from the chat that built Avatar Town.",
+        what: "Avatar Town and every other chat's unpublished branch go onto main.",
+        how: "Merge main into the branch, then the others one at a time, settling each before the next: the generated records are rebuilt and never picked from one side, both sides' backlog rows, sweep entries and licences are kept. On 2026-12-25 a trial merge clashed in 6 files with claude/tier-2-keys-patch-4lwhzk, 1 with claude/inspiring-mayer-9mdcut, 10 with claude/focused-allen-haxlqm, 13 with claude/sweet-lovelace-8leivh, 3 with claude/fly-lplc2-growths and 3 with claude/code-review-nr3a0i. Owed by the town: its gateSweep.mjs entries and the observedGates record.",
+        why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
+    },
+    {
+        id: "town-voice-chat",
+        blocker: "OPEN",
+        what: "Friends in Avatar Town talk to each other by voice, louder the closer they stand, and somebody in the headset can talk to Ada and Bo as well.",
+        how: "Today friends type to each other (ui/townFriends.mjs, ai-bridge/routes/town.js), and typing is out of a headset's reach (ui/townHeadset.mjs says so). ui/screenLink.mjs already carries a picture with its sound straight from page to page, with a slower way through SweK where that is blocked: carry a microphone the same way, one to each friend. Give each voice a place in the town with the Web Audio panner and let it fade with distance. Ada and Bo listen through ui/talkAloud.mjs, which the chat's microphone button uses. The microphone is off until its owner turns it on, everybody can see whose is on, and one press ends it.",
+        why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
+    },
+    {
+        id: "town-tv-channel",
+        blocker: "OPEN",
+        what: "A town TV channel: the camera chooses its own shots, Ada and Bo talking, the fly jumping, the lab running, the pinball table in play, and sends a show with no end to one TV or several. With Keith's own account it could go to YouTube or Twitch too.",
+        how: "ui/townFilm.mjs holds the camera and ui/tvOut.js startLive sends its picture to several TVs at once, a Roku without AirPlay through ai-bridge/hlsLive.js. What is new is a director: something that hears what happens in the town, scores it, picks where the camera stands and how long it stays, and never cuts so fast that nobody can follow. Pure and seeded, so that a gate can watch an hour of it in a second.",
+        why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
+    },
+    {
+        id: "town-day-and-night",
+        blocker: "OPEN",
+        what: "Avatar Town keeps the hours: a real clock's sun, a sunset, lit windows and street lamps, which can follow the owner's real lights.",
+        how: "The town is lit once, for noon: avatar-town.html sets its sky, its fog, one HemisphereLight and one DirectionalLight and leaves them. Put the hour into one pure module (the sun's height and colour, the sky's two colours, how lit a window is), let world/townScene.mjs draw windows and lamps from it, and let ui/townHome.mjs say what the real lamps are doing. simulation/DayNightCycle.js is the engine's own cycle for its other worlds. The headset cannot afford many lights: lamps glow, and only the few nearest shine.",
+        why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
+    },
+    {
+        id: "town-make-it-yours",
+        blocker: "OPEN",
+        what: "Place your own models, signs and pictures in Avatar Town. They are still there next time, and friends see them.",
+        how: "world/townPlaces.mjs says what stands where and what can be walked through, and world/townScene.mjs draws it. A placed thing is a file, a place, a turn and a size: kept by the bridge beside the town's room (ai-bridge/routes/town.js) so that friends are sent the same list, with the models served from where Make My Avatar saves them. Only the town's owner places things, and a model from a friend is not taken in.",
+        why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
+    },
+    {
+        id: "town-brain-plays-the-table",
+        blocker: "OPEN",
+        what: "A small brain plays the town's own pinball table, and can be watched on the town's big screen.",
+        how: "vpx/ builds the table for Visual Pinball, whose program was built from source on 2026-12-24 and runs without a screen, so that the brain can be tested in the real thing. Simulate the town's table without Visual Pinball, from the same measures; write a scripted player first and record how long its balls live, which is the bar; train the brain against it on balls neither has met; put the finished network into the table's own script, behind a key, so that it plays on any computer; give the big screen (ui/townScreen.mjs) one more thing to show. Say plainly if the brain does not beat the script: on the tree's own table (swek-brains-play-pinball) it could not be told apart from it.",
+        why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
+    },
+    {
+        id: "town-smarter-fly",
+        blocker: "OPEN",
+        what: "The town's fly jumps when a trained escape circuit says so, and not at a level chosen by hand.",
+        how: "world/townFly.mjs takes the published Giant Fiber model's drive and jumps where it passes JUMPS, a number that was picked. Escape round 38 (brain/FLY_ESCAPE_OPEN_EYE_WIP.md, claude/tier-2-keys-patch-4lwhzk) trained the 42 traced cells of the circuit to find the late jump for themselves, with an eye that does not stop. Tell those cells what the town's fly sees, in the units they were trained in, let their answer be the jump, and say what of the result is the circuit's and what is still made up.",
+        why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
+    },
+    {
+        id: "split-the-giant-files",
+        blocker: "OPEN -- waits for the publish (town-publish-with-the-others), so that it is not done under six chats that are editing the same files.",
+        what: "main.js (3.9 MB) and ai-bridge/server.js (1.5 MB) are taken apart in steps, so that chats stop meeting in them.",
+        how: "server.js first: ai-bridge/routes/ holds the shape already (38 GitHub routes in github.js, and town.js), one group of routes a commit, each held by tests that start the real bridge before and after. main.js has parts that share hundreds of names, so begin by measuring who uses what, and move out only what can leave without taking half the file along. No behaviour changes in a step that moves code.",
+        why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
+    },
+    {
+        id: "front-page-peers-and-orientation",
+        blocker: "CLOSED 2026-12-25 -- both pages read summary.rows, a check-in keeps the build and the activity and the peer's script sends the second, the phone scan no longer throws on the first peer that checks in, and report.html takes its words from activity.describe. Held by tools/ship/peersCheckIn-selfcheck.mjs. orientationStep-selfcheck.mjs is the file of claude/code-review-nr3a0i, 5689a568c, as it is.",
+        what: "Two small repairs. The front page and the report page say that no peers have checked in even when some have, and tools/roundhouse/orientationStep-selfcheck.mjs fails on main.",
+        how: "GET /lighthouse answers { roster: { peers: { key: entry } }, summary: { rows } }; both pages take roster for a list, and it is an object, so the list is always empty. Read summary.rows. The rows drop the version and the activity that both pages then ask for, so tools/roundhouse/lighthouse.mjs has to keep what a peer said. The failing test is mended already on claude/code-review-nr3a0i (5689a568c): take that file as it is.",
+        why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
+    },
 ];
 
 // *** v4549 -- THIS REPORT WAS HIDING THREE OF ITS OWN OPEN ITEMS, AND HAD BEEN FOR SEVERAL ROUNDS. ***

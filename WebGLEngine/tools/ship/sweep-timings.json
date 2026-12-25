@@ -3312,7 +3312,8 @@
   "tools/ship/townHome-selfcheck.mjs": 45000,
   "tools/ship/townCamera-selfcheck.mjs": 39600,
   "tools/ship/townHeadset-selfcheck.mjs": 18500,
-  "tools/ship/townScreen-selfcheck.mjs": 45000
+  "tools/ship/townScreen-selfcheck.mjs": 45000,
+  "tools/ship/peersCheckIn-selfcheck.mjs": 7600
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6506,7 +6507,8 @@
   "tools/ship/townHome-selfcheck.mjs": 0,
   "tools/ship/townCamera-selfcheck.mjs": 0,
   "tools/ship/townHeadset-selfcheck.mjs": 0,
-  "tools/ship/townScreen-selfcheck.mjs": 0
+  "tools/ship/townScreen-selfcheck.mjs": 0,
+  "tools/ship/peersCheckIn-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9700,7 +9702,8 @@
   "tools/ship/townHome-selfcheck.mjs": "2026-12-25T01:29:17.000Z",
   "tools/ship/townCamera-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
   "tools/ship/townHeadset-selfcheck.mjs": "2026-12-25T06:22:22.000Z",
-  "tools/ship/townScreen-selfcheck.mjs": "2026-12-25T07:17:16.000Z"
+  "tools/ship/townScreen-selfcheck.mjs": "2026-12-25T07:17:16.000Z",
+  "tools/ship/peersCheckIn-selfcheck.mjs": "2026-12-25T15:30:57.000Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12812,7 +12815,8 @@
   "tools/ship/townHome-selfcheck.mjs": 60000,
   "tools/ship/townCamera-selfcheck.mjs": 60000,
   "tools/ship/townHeadset-selfcheck.mjs": 60000,
-  "tools/ship/townScreen-selfcheck.mjs": 60000
+  "tools/ship/townScreen-selfcheck.mjs": 60000,
+  "tools/ship/peersCheckIn-selfcheck.mjs": 60000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -16001,7 +16005,8 @@
   "tools/ship/townHome-selfcheck.mjs": true,
   "tools/ship/townCamera-selfcheck.mjs": true,
   "tools/ship/townHeadset-selfcheck.mjs": true,
-  "tools/ship/townScreen-selfcheck.mjs": true
+  "tools/ship/townScreen-selfcheck.mjs": true,
+  "tools/ship/peersCheckIn-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -19554,7 +19559,8 @@
   "tools/ship/townHome-selfcheck.mjs": 45000,
   "tools/ship/townCamera-selfcheck.mjs": 39600,
   "tools/ship/townHeadset-selfcheck.mjs": 18500,
-  "tools/ship/townScreen-selfcheck.mjs": 45000
+  "tools/ship/townScreen-selfcheck.mjs": 45000,
+  "tools/ship/peersCheckIn-selfcheck.mjs": 7600
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -22644,7 +22650,8 @@
   "tools/ship/townHome-selfcheck.mjs": "2026-12-25T01:29:17.000Z",
   "tools/ship/townCamera-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
   "tools/ship/townHeadset-selfcheck.mjs": "2026-12-25T06:22:22.000Z",
-  "tools/ship/townScreen-selfcheck.mjs": "2026-12-25T07:17:16.000Z"
+  "tools/ship/townScreen-selfcheck.mjs": "2026-12-25T07:17:16.000Z",
+  "tools/ship/peersCheckIn-selfcheck.mjs": "2026-12-25T15:30:57.000Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -37254,6 +37261,9 @@
   ],
   "tools/ship/townScreen-selfcheck.mjs": [
    45000
+  ],
+  "tools/ship/peersCheckIn-selfcheck.mjs": [
+   7600
   ]
  },
  "contended": {
@@ -40344,7 +40354,8 @@
   "tools/ship/townHome-selfcheck.mjs": false,
   "tools/ship/townCamera-selfcheck.mjs": false,
   "tools/ship/townHeadset-selfcheck.mjs": false,
-  "tools/ship/townScreen-selfcheck.mjs": false
+  "tools/ship/townScreen-selfcheck.mjs": false,
+  "tools/ship/peersCheckIn-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -43538,7 +43549,8 @@
   "tools/ship/townHome-selfcheck.mjs": "alone",
   "tools/ship/townCamera-selfcheck.mjs": "alone",
   "tools/ship/townHeadset-selfcheck.mjs": "alone",
-  "tools/ship/townScreen-selfcheck.mjs": "alone"
+  "tools/ship/townScreen-selfcheck.mjs": "alone",
+  "tools/ship/peersCheckIn-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {
