@@ -7253,3 +7253,137 @@ Nothing else of the file was seen. Between the build and the read, only 26.7 and
 - The reported D uses stage 3's committed flower order for the life, which is the same whatever fly walks it, so PPL1's D is comparable with the others' even though stage 3 never ran a lesioned fly.
 
 **Still not checked** (27.6 stands unchanged): no wiring from the mushroom body to the walk — the memory gates the smell by a rule chosen in 27.2, not through neurons; one recording standing for two sources; no mixture; the walker still behavioural; nothing of this in the day or on the page. **That last one is 15b.**
+
+## 28. STAGE 15b REGISTRATION: the walk it learned, in the day and on the page (2026-12-25, written after 15a's read (27.8) and before any stage-15b code exists; Keith: "Register 15b")
+
+**Stage 15b is defined here, and this reading is mine.** Section 27 named it: 15a's two-source walk as a new act in the day and on the page, after forage. Keith can redirect it.
+
+**Where things stand** (27.8):
+- In node, the day's fly walks to the source carrying the smell it learned was food on 0.855 of the walks that arrive at one, and the same weights never taught on 0.475: FOLLOWS SUPPORTED, every row held.
+- None of that is in the day or on the page. 15a ran the forage act itself, to get the memory, and threw the day's other acts away.
+- The day already has six acts it can run (11b's walk is the sixth, by a switch), and every one of them is held to a record committed before it existed.
+
+**The question:** does the day's own fly, after its own forage act, walk to the source of the smell it learned — on the page exactly as in node, in the day it was already, without changing it?
+
+### 28.1 What was read, computed or seen before this registration (said first)
+
+- **15a's whole read** (27.8), and the figures computed from it.
+- **For the build's plan, the code of:** `brain/flyDayWhole.mjs` (the clock, the portrait, the strip), `brain/flyDayCpuDay.dayOnCpu` and `brain/flyDayWholePage.dayOnCard` (where the walk's switch joins), `brain/flyDayPlume.mjs` and `brain/flyDayPlumePage.mjs` (11b's walk, its clock and its act), `brain/flyDayForagePage.forageActOnPage` (what the forage act returns), `brain/flyDayLearnedPlume.mjs` (15a's own module) and `tools/flyDayLearnedPlumeRun.mjs` (what its record keeps of each walk).
+- **Four things that bear on the forecasts, read in this note and in the code:**
+  - **Nothing in the sniff's arithmetic can differ between engines.** `driveOf` is additions and multiplications of doubles only; the walker (19.2) wrote its own sine, cosine and logarithm for exactly this reason, and uses `Math.sqrt` once, which IEEE 754 rounds exactly. No `exp`, `tanh`, `log` or `pow` is in the path (grepped).
+  - **11b's walks were node's, bit for bit, on 100 of 100** (20.8), and its days matched stage 8's on 10 of 10.
+  - **The day's forage act is already bit-equal to stage 3's committed record on all 100 days** (12.3's DAY, held), and the page's forage act is bit-equal to node's on 10 of 10 days (16.3's SAME-DAY, held). 15a's forage is bit-equal to the same record (27.8's FILES, held). So all four forage paths agree at every visit's decision — **the weights they end with ought to be the same weights.**
+  - **11b's drawing had room to spare:** a sample's drawing took 0.20 ms (median) and 0.30 ms (p95) against bounds of 6.67 and 13.3 (20.8), and a longer path did not slow it.
+- **16.8:** stage 8's ORIENT missed because it held `out` to the last bit, where Chromium's sine and cosine differ from node's. Its largest difference on a day was φ 5.49e-10 against the 1e-9 that 20.3's DAY allowed.
+- **Not run or seen:** no page has shown a two-source walk, and no day has had a seventh act.
+
+### 28.2 Fixed choices
+
+**The act is 15a's walk, unchanged.** `brain/flyDayLearnedPlume.mjs` is imported as it stands: the same two sources at ±34 px (±2.516 cm), the same wrapper plume, the same gate (a sniff gets through when the fly's read-out of that source's smell is above 0), the same 3-minute cut. **No 11a, 11b or 15a module is changed.**
+
+**Where it goes in the day:** a seventh act, **`follow`**, between forage and the threat, by a switch, "the walk it learned, after forage". On the page it is on by default, as 11b's walk and 12b's song are; by every module's default it is off, so the day registered before is the day that runs.
+- **Day k's follow walk is 15a's LEARNED walk 5k at END** — seed 1820000001 + 5k, sniffs 1850000001 + 5k — the first of that day's five walks, at the time after the day's whole forage act.
+- **On the day's clock,** it takes ⌈20n/3⌉ ticks of 10 ms, by 11b's own `ticksOf` (a sample is 1/15 s). With both walks on, the day is seven acts, each starting the tick after the last one ended.
+- **The threat, the chase and the evening follow unchanged,** whether or not it reached a source.
+
+**The one thing that carries.** Section 12 said: *nothing carries between the acts but the clock and the record.* **15b is the first act for which that is no longer true, and this is the point of it:** the fly the forage act taught is handed to the follow act, and its weights are what gate the sniffs. Nothing flows the other way — the follow act cannot teach, cannot move the fly's weights, and cannot change the forage act's record. The day's other acts still share nothing.
+
+**The act on the page** (fly-day.html): "the walk it learned (stage 15b)".
+- **Its controls:** the day k (0 to 9), whose forage act gates the walk, and the arm: the day's own fly (the default), the same weights never taught, it never recovers, its PPL1 dopamine neurons silenced, or no mushroom body at all. These are 15a's five arms.
+- **Its views,** on the three canvases every act draws on:
+  - **from above:** both sources and their 2 cm circles, each source's own plume at the fly's own frame (the second is the same recording 900 frames on), the wind, the fly, its heading and its path, turned so that upwind is to the right, in a view that widens to keep the whole path in sight;
+  - **what it smells,** over the last 20 s: the odour it took in, its ON and its OFF, a row each, and **a fourth row, the drive the memory answered with at each sniff,** marked where the sniff was blocked;
+  - **its distance from each source,** two lines over the walk.
+- **The walk is computed whole** (about 41 ms, computed from 27.8's 76 s for 7,400 walks on four workers) and only then shown, a sample at a time, at ten times the pace chosen, as 11b's is. Nothing on the page can change it once it has begun.
+- **The page says which source carries the food** and that the fly is not told.
+
+**The honesty strip** gets a line for the follow act:
+- the memory gates which smell reaches the walker by a rule chosen in 27.2, not through neurons: nothing wires the mushroom body to walking;
+- the two sources are one recording twice, 900 frames (60 s) apart, and the east source is reached more often than the west (27.8);
+- the walker is a published model fitted to walking flies' behaviour (Álvarez-Salvado et al. 2018);
+- this is the one act that is handed anything by another;
+- 27.8's verdict, quoted.
+
+**The portrait keeps its five rings.** The follow act has cells to show — the 91 output neurons answer at every sniff — but the portrait's rule is 12.2's and is not changed here. The page says the act is not in it.
+
+**Node's run:** `node tools/flyDayFollowRun.mjs --registered --out brain/flyDay-stage15b.node.json`:
+- the follow walk of each of days 0 to 99 by the day's own fly, and of days 0 to 9 by each of the other four arms (140 walks): 15a's record of a walk, and the sha256 of every sample's x, y, heading, odour, ON and OFF (float64), its turns and its sniff bytes;
+- the seven-act clock of days 0 to 99, from the committed records' ticks and the walks' own.
+
+**The page's run:** `node tools/ship/flyDay.mjs --stage 15b --out brain/flyDay-stage15b-page.json`, in headless Chromium on this container, with no WebGPU device asked for, unpaced, with the machine to itself:
+- the follow act on days 0 to 9, five arms each (50 walks), with node's fields. The day's own fly's are shown, every sample drawn and timed; the other four are computed only. Days 0 and 1 carry every sample's bytes, for the day's own fly;
+- days 0 to 9 of the whole day with both walks on: stage 8's page day, one-eyed, on the CPU, without the song.
+- **`--tryout`:** 15a's try-out seeds on stage 3's try-out days 0 and 1, and two try-out days with both walks.
+
+### 28.3 Rows
+
+| row | kind | rule |
+|---|---|---|
+| **FILES** | integrity | Both files are the registered runs, not try-outs, in order, and hold what they say: node's 140 walks and 100 clocks, the page's 50 walks and 10 days, with days 0 and 1 of the day's own fly whole. The five records they are held to are the committed ones, by sha256: stage 15a's (`brain/flyDay-stage15a.node.json`, 245d47320), 11b's (`brain/flyDay-stage11b.node.json`, bef80ff38), stage 8's (`brain/flyDay-stage8.node.json`, 81a3fee28), stage 3's key (`brain/flyDay-stage3.key.json`, c8bc82ac0) and the plume's copy |
+| **SAME-15a** | weighed | Every follow walk in both runs is 15a's committed walk for that day and arm: the same number of samples, the same source reached (or none), the same sample it was reached at, the same count of sniffs and the same count through. **HOLDS on 140 of 140 in node and 50 of 50 on the page** |
+| **WALKS** | weighed | The page's follow walks are node's, bit for bit: the sha256 over every sample's six columns, the turns and the sniff bytes. **HOLDS on 50 of 50** |
+| **DAY** | weighed | On days 0 to 9 with both walks on: the clock is seven acts, whole from tick 0, each starting the tick after the last ended; the five old acts are stage 8's committed node day (the morning and the evening within 1e-9, `out` included, by 16.8); the walk is 11b's committed walk k by the whole walker, bit for bit; the follow walk is node's, bit for bit. **HOLDS on 10 of 10** |
+| **MEMORY** | weighed | The memory that gates the day's follow walk is the day's own forage act's, and only that: at every visit the forage act's record is bit-identical with the follow act on and off (it cannot teach backwards), and at every sniff of the day's kept walks the read-out used is the fly's own, by 27.3's SAME-DRIVE check, run in the day. **HOLDS on 10 of 10 days and every sniff checked** |
+| **D3-FOLLOW** | weighed | Over every sample of the shown follow walks, a sample's drawing, with its share of the walk's computing, takes a median of at most 6.67 ms and a p95 of at most 13.3 ms: one and two samples, as shown at ten times the fly's time (20.3's bounds, unchanged) |
+| reported | - | Which source each day's walk reached and after how long; the sniffs a walk and the share through, by arm; each act's share of a day, and the day's length with neither walk, with one, and with both; how often the day's own fly reached the food's source over the 100 days, against 27.8's 0.855; the files' sizes; the browser |
+
+**The claim, IN-DAY-15b** ("the day's own fly, after its own forage act, walks to the source of the smell it learned, on the page as in node, in the day it was already"):
+- **SUPPORTED** if SAME-15a, WALKS, DAY, MEMORY and D3-FOLLOW hold;
+- **NOT SUPPORTED** if one misses;
+- **not weighed** if FILES misses.
+
+**What each miss would say:**
+- **SAME-15a:** the memory the day's forage act leaves is not the memory 15a's own forage left, though every visit's decision agrees. Then either the fly the act hands on is not the fly it taught, or 15a's forage and the day's differ somewhere no row has looked.
+- **WALKS:** the page's walk is not node's. Nothing in the arithmetic can differ (28.1), so that is a slip in this build — most likely in how the two plumes' frames are indexed.
+- **DAY:** the new act moves another, or the clock. The likeliest is the morning's `out` at 1e-9, which 16.8 showed is a close call on this browser, and which would miss with or without this act.
+- **MEMORY:** the follow act changes the forage act's record, which would mean it is teaching when it must not, or the read-out it uses is not the fly's own.
+- **D3-FOLLOW:** the walk is right, but two plumes and four rows are too much for this machine at ten times the fly's time.
+
+**The Brier score:** over the six rows and IN-DAY-15b (7 terms). If FILES misses, over FILES alone.
+
+### 28.4 Forecasts (written now, before any stage-15b code)
+
+| row | forecast |
+|---|---|
+| FILES | 96% |
+| SAME-15a | 90% |
+| WALKS | 90% |
+| DAY | 88% |
+| MEMORY | 92% |
+| D3-FOLLOW | 92% |
+| IN-DAY-15b (claim) | 67% |
+
+**The reasons** (inferences unless marked):
+- **FILES:** the house figure for an integrity row of two files. The risk is a slip in the page's record.
+- **SAME-15a:** the four forage paths already agree at every visit's decision on 100 days (28.1), and equal decisions with the same teacher ought to leave equal weights. It is not quite proven: no row has ever compared the weights themselves, only the decisions they produce, and a walk's 950 sniffs each ask a `> 0` question that a one-bit difference would flip into a wholly different walk. The risk is the build — getting the fly out of an act that does not hand it out today.
+- **WALKS:** 11b's walks were node's on 100 of 100, and nothing in the sniff's arithmetic can differ between engines (28.1). The new work on the page is indexing a second plume 900 frames on and wrapping at 3600. The risk is that slip, not the engine.
+- **DAY:** 11b's DAY held on 10 of 10 with the same 1e-9, and its two largest differences were the ones stage 8's own page already had (20.8). This adds a seventh act and a second place the clock can be got wrong. φ's 5.49e-10 against 1e-9 would tip on another browser version; this container's is still stage 8's.
+- **MEMORY:** the follow act is written not to teach, and a gate can check that in the day in both directions. The risk is that the act is handed the fly by reference and something in it writes to `fly.w`.
+- **D3-FOLLOW:** 11b measured 0.20 ms against a bound of 6.67 (20.8), 33 times under. This doubles the plume drawing, adds a fourth row and a second distance line, and spreads about 41 ms of computing over about 2,130 samples (0.02 ms a sample, computed). Even five times 11b's cost is 1 ms.
+- **IN-DAY-15b:** 0.90 × 0.90 × 0.88 × 0.92 × 0.92 = 0.603 (computed) if the five were independent. They are not: SAME-15a and WALKS share the build's one indexing risk, and a build that gets the fly out right is likelier to get the clock right. **67%** allows for that.
+
+### 28.5 The build (after this commit), the runs, the cost
+
+- **New:**
+  - `brain/flyDayFollow.mjs` (pure): the act's constants, the seven-act clock (`clockOk7`; `brain/flyDayWhole.clockOk` and `flyDayPlume.clockOk6` are not changed), the day's walk, the strip's line, the rows and the claim;
+  - `brain/flyDayFollowPage.mjs` (page code, no node import): the act shown, its four views, and `dayFollowOf`, what `dayOnCpu` and `dayOnCard` take as `follow`;
+  - `tools/flyDayFollowRun.mjs`: node's run. It prints no row;
+  - `tools/flyDayStage15bAgg.mjs`: the one reader, committed before the runs;
+  - `tools/ship/flyDayFollow-selfcheck.mjs`: the pure gate, on made-up plumes, circuits, flies and records, with the reader end to end and this section's words;
+  - `tools/flyDayFollowSweep.mjs`: the mutation sweep.
+- **Changed:** fly-day.html (the act and the day's switch); `tools/ship/flyDay.mjs` (`--stage 15b [--tryout]`); `dayOnCpu` and `dayOnCard` (the `follow` switch, off by default); `brain/flyDayForagePage.forageActOnPage` (it returns each life's fly as well — one field added, nothing else about it changed); the page gate (new sections: the command's try-out against node, the act played and stopped, and the day with both walks). **No 11a, 11b or 15a module is changed, and no forage module but that one field.**
+- **Then:** the try-out (said in 28.7, before the registered runs), node's run and the page's run (each committed unread), and the one read (28.8).
+- **Estimated cost** (computed from 27.8 and 20.8): node's run about **10 s** (100 forage lives and 140 walks at about 41 ms, on one core). The page's about **9 minutes**: ten days of about 40 s each (stage 8's 14.7 s, 11b's walk about 11 s, the follow walk about 14 s), the ten shown walks (142 s) and the other 40 computed (2 s). A follow walk averages about 2,130 samples, because 625 of 1,000 reach neither source and run the full 3 minutes (27.8). The files: about 200 KB for node's and about 8 MB for the page's (11b's page file is 7.6 MB, and two walks' bytes add 0.3 MB).
+- **The note's gates** gain this one, making 22.
+
+### 28.6 NOT CHECKED (planned)
+
+- **Nothing wires the mushroom body to walking.** The gate is still 27.2's rule: a sniff gets through when the read-out is above 0. No descending neuron carries it, and no published circuit says it should work this way. 15b moves the rule into the day; it does not justify it.
+- **One recording stands for two sources,** 60 s apart, and 27.8 measured the asymmetry it leaves: the east source is reached about 1.2 times as often as the west. A second measured plume would be the fix, and none is in hand.
+- **No mixture.** Where the two plumes overlap, the fly smells whichever is stronger, and the other is not there at all.
+- **The walker is behavioural,** not a circuit, and the wind's direction is handed to it.
+- **The forage act's flowers are not at the plume's sources.** The fly learns a smell in one world and follows it in another; only the memory joins them.
+- **The portrait does not show the act,** though it has cells that answer.
+- **Nothing learns during the walk.** The memory is fixed when forage ends.
+- **One day's memory does not reach the next.** Each day's forage act starts from the same weights, as it did before.
+- **The clock is still a script.** Nothing in the fly decides to go walking after it has eaten.
