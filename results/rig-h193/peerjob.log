@@ -1,0 +1,62 @@
+[rig] 2026-12-25T04:20:34.655Z host Greener, 12 cores (Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz), node v24.15.0, workers 12; rounds H193
+[rig] plan H193: read
+[rig] 2026-12-25T04:20:34.681Z H193 read: node tools/ship/headToHead193Cmd.mjs read
+[h193] 41 s: SOFT timed: NeDO 2.11 / 3.99 / 5.76 ms, L-BFGS gets 14 / 20 / 28 iterations
+[h193] 79 s: STIFF timed: NeDO 2.60 / 3.24 / 5.41 ms, L-BFGS gets 10 / 20 / 28 iterations
+[h193] 105 s: SOFT8 timed: NeDO 1.61 / 2.63 / 4.74 ms, L-BFGS gets 3 / 7 / 10 iterations
+[h193] 150 s: SOFT12 timed: NeDO 2.29 / 3.82 / 7.01 ms, L-BFGS gets 1 / 2 / 5 iterations
+[h193] 182 s: SOFT8 NEDO-10 graded: the reference converged on 30 of 30, 0 by its fallback
+[h193] 182 s: SOFT8 NEDO-5 graded: the reference converged on 30 of 30, 0 by its fallback
+[h193] 212 s: SOFT8 NEDO-20 graded: the reference converged on 30 of 30, 0 by its fallback
+[h193] 218 s: SOFT12 NEDO-10 graded: the reference converged on 15 of 15, 0 by its fallback
+[h193] 225 s: SOFT12 NEDO-5 graded: the reference converged on 15 of 15, 0 by its fallback
+[h193] 238 s: SOFT12 NEDO-20 graded: the reference converged on 15 of 15, 1 by its fallback
+[h193] 242 s: STIFF NEDO-5 graded: the reference converged on 90 of 90, 0 by its fallback
+[h193] 253 s: STIFF NEDO-10 graded: the reference converged on 90 of 90, 0 by its fallback
+[h193] 258 s: SOFT8 LBFGS-3 graded: the reference converged on 30 of 30, 1 by its fallback
+[h193] 258 s: STIFF NEDO-20 graded: the reference converged on 90 of 90, 0 by its fallback
+[h193] 259 s: SOFT8 LBFGS-10 graded: the reference converged on 30 of 30, 1 by its fallback
+[h193] 260 s: SOFT8 LBFGS-7 graded: the reference converged on 30 of 30, 1 by its fallback
+[h193] 274 s: STIFF LBFGS-10 graded: the reference converged on 90 of 90, 0 by its fallback
+[h193] 275 s: STIFF LBFGS-20 graded: the reference converged on 90 of 90, 0 by its fallback
+[h193] 275 s: STIFF LBFGS-28 graded: the reference converged on 90 of 90, 0 by its fallback
+[h193] 276 s: SOFT NEDO-5 graded: the reference converged on 90 of 90, 0 by its fallback
+[h193] 277 s: SOFT NEDO-10 graded: the reference converged on 90 of 90, 0 by its fallback
+[h193] 283 s: SOFT12 LBFGS-5 graded: the reference converged on 15 of 15, 1 by its fallback
+[h193] 289 s: SOFT LBFGS-20 graded: the reference converged on 90 of 90, 0 by its fallback
+[h193] 289 s: SOFT NEDO-20 graded: the reference converged on 90 of 90, 0 by its fallback
+[h193] 290 s: SOFT LBFGS-14 graded: the reference converged on 90 of 90, 0 by its fallback
+[h193] 291 s: SOFT LBFGS-28 graded: the reference converged on 90 of 90, 0 by its fallback
+[h193] 352 s: SOFT12 LBFGS-2 graded: the reference converged on 15 of 15, 3 by its fallback
+[h193] 951 s: SOFT12 LBFGS-1 graded: the reference converged on 15 of 15, 8 by its fallback
+[h193] adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h193] check 1 ok: adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h193] check 2 ok: the reference converges on 99.5% of each block's graded steps (SOFT 100.00%, STIFF 100.00%, SOFT8 100.00%, SOFT12 100.00%)
+[h193] check 3 ok: one device step ends within 0.000002 m of the CPU's (6.4e-8, 2.3e-7)
+[h193] check 4 ok: every arm finite over 90 steps with no gap below -0.000001, NeDO's repeats end bit for bit alike, and SOFT12 ran all 3 ways
+[h193] check 5 ok: every equal-time arm cost at least its NeDO arm, or no count up to the last did
+[h193] check 6 ok: the cost curve was timed in this run from 1 iteration up, and at least doubles from its first count to its last
+[h193] SOFT: 216 vertices, 625 tetrahedra; inside its 3.33 ms at 5 iterations; the reference's fallback rescued 0 steps; L-BFGS costs 0.61 ms at 1, 0.81 ms at 2, 0.74 ms at 3, 0.80 ms at 4, 0.84 ms at 5, 1.86 ms at 7, 1.70 ms at 10, 3.46 ms at 14, 5.53 ms at 20, 11.82 ms at 28
+[h193]   NeDO 5: 2.1116 ms, gap 0.0311, least determinant 0.5852 | L-BFGS 14: 3.4607 ms, gap 0.0151, least determinant 0.4630 (the count below, 10, costs 1.7024 ms) -- L-BFGS's gap is 0.5x NeDO's
+[h193]   NeDO 10: 3.9856 ms, gap 5.2e-4, least determinant 0.5362 | L-BFGS 20: 5.5271 ms, gap 0.0092, least determinant 0.5035 (the count below, 14, costs 3.4607 ms) -- L-BFGS's gap is 17.7x NeDO's
+[h193]   NeDO 20: 5.7624 ms, gap 3.5e-6, least determinant 0.5365 | L-BFGS 28: 11.8211 ms, gap 0.0016, least determinant 0.5220 (the count below, 20, costs 5.5271 ms) -- L-BFGS's gap is 462.4x NeDO's
+[h193] STIFF: 216 vertices, 625 tetrahedra; inside its 3.33 ms at 5, 10 iterations; the reference's fallback rescued 0 steps; L-BFGS costs 0.23 ms at 1, 0.37 ms at 2, 1.18 ms at 3, 0.78 ms at 4, 1.31 ms at 5, 1.00 ms at 7, 3.13 ms at 10, 2.77 ms at 14, 5.29 ms at 20, 7.27 ms at 28, 12.36 ms at 40
+[h193]   NeDO 5: 2.6028 ms, gap 0.0146, least determinant 0.8569 | L-BFGS 10: 2.7669 ms, gap 0.0483, least determinant 0.6975 (the count below, 7, costs 1.0027 ms) -- L-BFGS's gap is 3.3x NeDO's
+[h193]   NeDO 10: 3.2353 ms, gap 0.0016, least determinant 0.8751 | L-BFGS 20: 5.2890 ms, gap 5.2e-4, least determinant 0.8761 (the count below, 14, costs 2.7669 ms) -- L-BFGS's gap is 0.3x NeDO's
+[h193]   NeDO 20: 5.4085 ms, gap 4.2e-5, least determinant 0.8791 | L-BFGS 28: 7.2733 ms, gap 8.1e-5, least determinant 0.8800 (the count below, 20, costs 5.2890 ms) -- L-BFGS's gap is 1.9x NeDO's
+[h193] SOFT8: 729 vertices, 2560 tetrahedra; inside its 3.33 ms at 5, 10 iterations; the reference's fallback rescued 3 steps; L-BFGS costs 0.78 ms at 1, 1.27 ms at 2, 1.68 ms at 3, 2.14 ms at 4, 2.56 ms at 5, 3.53 ms at 7, 5.06 ms at 10, 7.05 ms at 14, 10.99 ms at 20
+[h193]   NeDO 5: 1.6098 ms, gap 0.0116, least determinant 0.1574 | L-BFGS 3: 1.6762 ms, gap 0.5761, least determinant -0.0878 (the count below, 2, costs 1.2721 ms) -- L-BFGS's gap is 49.7x NeDO's
+[h193]   NeDO 10: 2.6336 ms, gap 3.0e-4, least determinant 0.1382 | L-BFGS 7: 3.5270 ms, gap 0.0974, least determinant -0.0240 (the count below, 5, costs 2.5643 ms) -- L-BFGS's gap is 329.9x NeDO's
+[h193]   NeDO 20: 4.7360 ms, gap 7.4e-6, least determinant 0.1224 | L-BFGS 10: 5.0596 ms, gap 0.0138, least determinant 0.0102 (the count below, 7, costs 3.5270 ms) -- L-BFGS's gap is 1859.8x NeDO's
+[h193] SOFT12: 2197 vertices, 8640 tetrahedra; inside its 3.33 ms at 5 iterations; the reference's fallback rescued 13 steps; L-BFGS costs 2.51 ms at 1, 4.04 ms at 2, 5.33 ms at 3, 6.74 ms at 4, 8.44 ms at 5, 11.28 ms at 7, 15.78 ms at 10
+[h193]   NeDO 5: 2.2929 ms, gap 0.0346, least determinant -0.0200 | L-BFGS 1: 2.5067 ms, gap 0.9957, least determinant -2.3171 -- L-BFGS's gap is 28.8x NeDO's
+[h193]   NeDO 10: 3.8215 ms, gap 0.0019, least determinant -0.0241 | L-BFGS 2: 4.0398 ms, gap 0.5661, least determinant -0.8199 (the count below, 1, costs 2.5067 ms) -- L-BFGS's gap is 298.4x NeDO's
+[h193]   NeDO 20: 7.0079 ms, gap 1.1e-5, least determinant -0.0256 | L-BFGS 5: 8.4380 ms, gap 0.3867, least determinant -0.1534 (the count below, 4, costs 6.7448 ms) -- L-BFGS's gap is 33954.8x NeDO's
+[h193] SOFT12 at 10 iterations: least determinant -0.0241 at step 56 in tetrahedron 7922, first below zero at step 54
+[h193]   IT-20: least determinant -0.0256 at step 80 in tetrahedron 7922, first below zero at step 55
+[h193]   IT-40: least determinant -0.0596 at step 81 in tetrahedron 7922, first below zero at step 57
+[h193]   HALF: least determinant -0.0337 at step 56 in tetrahedron 7922, first below zero at step 54
+[h193] VERDICT: NOT NEDO AHEAD AT EQUAL TIME ON SOFT; NOT NEDO AHEAD AT EQUAL TIME ON STIFF; NEDO AHEAD AT EQUAL TIME ON SOFT8; NEDO AHEAD AT EQUAL TIME ON SOFT12; NOT REAL TIME; NOT SAFE; NOT THE INVERSION MENDS
+[rig] H193 read finished in 951 s (exit 0)
+[rig] wrote rig-out\H193.zip
+[rig] 2026-12-25T04:36:26.130Z done. Timings: brain/rig-results/rig-timings.jsonl
