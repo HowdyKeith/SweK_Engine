@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h192",
+ "kind": "rounds",
+ "rounds": [
+  "192"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-25T04:17:30Z",
+ "commit": "77366e2b5b50d9294006f58079e8194df42c09d3",
+ "by": "Greener",
+ "note": "H192: four ways of sending five cloth steps, on seven cells, and the cost of an empty command buffer. Close other GPU programs. About 25 minutes.",
+ "sig": "31dd6a39eb37a88caab036037d3ab14d13b1f48cd448efa235e71cef4ab26934"
+}
