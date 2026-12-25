@@ -42,7 +42,7 @@
    "rows": [
     [
      "drawing orders",
-     568,
+     564,
      0
     ],
     [
@@ -94,7 +94,7 @@
     ],
     [
      "the model does not load",
-     0.4,
+     0.5,
      17.7
     ]
    ],
@@ -175,22 +175,22 @@
     [
      "swek:move error",
      "takeoff",
-     345,
-     1096,
+     247,
+     1011,
      600
     ],
     [
      "swek:talking on",
      "sing",
-     225,
-     791,
+     90,
+     662,
      600
     ],
     [
      "swek:talking off",
      "rest",
-     314,
-     1107,
+     159,
+     815,
      1000
     ]
    ],
@@ -209,15 +209,15 @@
     [
      "swek:move error",
      "takeoff",
-     67,
-     567,
+     147,
+     710,
      600
     ],
     [
      "swek:talking on",
      "sing",
-     246,
-     835,
+     40,
+     503,
      600
     ]
    ],

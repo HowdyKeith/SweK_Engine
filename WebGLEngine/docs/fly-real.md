@@ -174,12 +174,38 @@ The quick gates (those under three seconds, which the wide check leaves out) the
 counts of files with shaders in them, the list of gates that open a graphics context, the date on the file with MuJoCo's numbers, and the painted fly's gate report, older than that gate's last edit. The sixth was an invented import inside a test's own text, which another
 scan took for a real one. All six are fixed (ae082b886) and green. So this row was wrong by nine, not by three, and a forecast for it should count both checks.
 
-### 6.4 Arms D and E: open
+### 6.4 Arm D: read once on 2026-12-25, from one run of the cost gate on the rig (at a34b8c120)
 
-Arm D is read once, from one run of the cost gate on the rig (asked for on 2026-12-24 at a34b8c120, waiting for Keith's approval). Arm E is Keith's words. Until then: 18 rows held, 2 missed, 8 open.
+The rig: Windows, GeForce GTX 1080, its card quiet before and after. The gate's 11 rows passed in 85.5 s.
+
+| row | forecast | what was read | |
+|---|---|---|---|
+| FD1 | 85 | drawn by the GeForce GTX 1080 (Direct3D 11) | held |
+| FD2 | 55 | the page's thread is busy with the fly 6.04 percent of 40 s; the bound is 5.7 | **missed** |
+| FD3 | 62 | 5.75 ms of the card for a moving picture at 420 x 230, the median of 1,091; the bound is 4 | **missed** |
+| FD4 | 52 | 6.28 ms at 1920 x 1080, the median of 813; the bound is 10 | held |
+| FD5 | 55 | 99.63 percent of 1,085 moving pictures came within 20 ms of the one before | held |
+| FD6 | 62 | 4.23 s from opening the page to the first finished picture in the panel, 3.28 s in the larger view; the bound is 2 | **missed** |
+
+**What the three misses say, in the words of section 4 where it has any:**
+
+* **FD2:** the real fly is not the cheap answer to the painted fly's cost, and the deferred question about the painted fly stays as it was. She takes a little more than half of what the painted fly takes (11.4 percent), where the row asked for half or less.
+* **FD3:** fewer triangles for the panel. The larger view is drawn with 5.4 times as many pixels (the panel's picture is drawn at twice its size and made smaller) and costs only 9 percent more, so most of the work is not in the picture's pixels. What stays the same is the
+  fly: her solid skin is drawn three times for every moving picture, once for the eye and once for the shadow of each of the two lamps. How the time splits between those was not measured. Section 5 left a version with fewer triangles out unless section 4 calls for it. It does
+  now; it is a round of its own and not part of this one.
+* **FD6:** no outcome was written down for it. The model was in memory 1.59 s after the page's script began. The rest is building the fly from it, getting the card's programs ready and the first picture, and how that splits was not measured.
+
+**Also read there, without a row:** the larger view's median hides two dear states. A takeoff costs 24.18 ms a picture and a flight 23.86, where the others cost 4 to 10, so on this card a fly in the air does not reach 60 pictures a second in the large view, and the page went
+down one level of its fineness. Over the whole 40 s, pauses included, the panel keeps the card busy 16.88 percent of the time.
+
+**The two other gates ran there too, unscored.** The node gate: 66 passed, none failed, 14.9 s. The page gate: 35 passed, **3 failed**, 88.6 s, and all three were the gate's own. In software the rig needs 6.9 s to its first picture, this sandbox 3.4. An idle fly cleans
+itself from 6.0 to 8.4 s, so there the gate looked at a fly at work where it expected one at rest (two rows), and of the replay's 21 ticks it saw two where it wants four. The gate now says "idle" to the fly before it looks, as the host does, and plays the replay again until
+it has seen four ticks. The page is as it was.
+
+**Arm E is Keith's words and still open.** Until then: 21 rows held, 5 missed, 2 open.
 
 ### 6.5 Two questions that came while this was checked, and what was made for them outside the project
 
 Keith asked about a female and about a male fly. **This fly is a female:** the published model was built from microscope pictures of one. No published body of a male was found in one search. To show what a male could look like, a test male was made from her by rule, in
-a scratch folder: drawn 0.88 of her size, a shorter and blunter abdomen, the fifth and sixth back plates dark, ten blunt teeth on each front foot. None of it is measured and none of it is in this tree. A private page outside the project shows both flies live, so that Keith
+a scratch folder: drawn 0.88 of her size, a shorter and blunter abdomen, the fifth and sixth back plates dark, ten blunt teeth on each front foot. None of it is measured, and that test is not in this tree; the male that is was built after it as a round of its own (docs/fly-real-male.md). A private page outside the project shows both flies live, so that Keith
 can look at arm E's fly on a screen of their own before the round is published; its small picture has the size and the camera of the avatar's panel, but it is not the panel.

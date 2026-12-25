@@ -91,3 +91,73 @@ MA5 (a round end made from a pointed one).
 * A measured male. If a scan of one is published under a licence that allows it, it takes this one's place.
 * A timing of him on the rig: MC5 says why he should cost what she costs, and her timing is already asked for.
 * Publishing: another chat does that when it is ready.
+
+## 6. The score
+
+### 6.1 Arms A, B, C and row MF3: read on 2026-12-24, on the first run of the committed gates over the committed modules (d0fffc2ce)
+
+His node gate: 34 rows passed, 4 failed, 10.1 s. The page's gate: 64 passed, none failed, 94.4 s. This sandbox: Linux, 4 cores, no graphics card.
+
+| row | forecast | what was read | |
+|---|---|---|---|
+| MA1 | 93 | her skin, wings, small bristles and roughness, the two packed files and the seven files of today's fly: the same bytes | held |
+| MA2 | 90 | the same to the last bit when made twice, nothing of hers changed, nothing named that it must not name | held |
+| MA3 | 92 | 70 of 70 other parts hers to the last bit, 272,550 triangles in her order | held |
+| MA4 | 60 | at most 0.0112 mm further apart than on her (plates 6 and 7, bent sideways), 1,870 pairs in 31 postures | held |
+| MA5 | 62 | mean angle 7.23 degrees against her 7.38, 99th percentile 59.11 against 55.70 | held |
+| MA6 | 80 | ten and ten, at most 0.0032 mm from the skin, 0.60 to 0.93 of the way along; **but on the front UPPER side of the foot** (0.12 to 0.20 of the way out is up), where the row says lower | **missed** |
+| MB1 | 92 | 18,000 poses, the same to the last bit | held |
+| MB2 | 75 | feet at most 0.0044 mm off the ground, the lowest corner 0.0048 mm under it, slip 0.67 percent | held |
+| MB3 | 70 | no point of a leg under his skin at all, in any of the nine states | held |
+| MC1 | 88 | ready after 3.5 s in software, no error, nothing from outside, no controls; he covers 8.9 percent | held |
+| MC2 | 78 | four states: none of 92,478 corners without a pixel, no pixel without a corner; with her corners 928 to 1,798 are lost | held |
+| MC3 | 62 | camera, doing and address as they should be; her resting picture back again to the last byte (read without her small bristles, see 6.2) | held |
+| MC4 | 75 | takeoff after 191 ms, song after 214 ms; the painted fly without the model and without a card | held |
+| MC5 | 88 | 12 and 80 drawing orders for both flies, 0.055 and 0.098 percent more triangles, one more file | held |
+| MC6 | 70 | 0.989 times as bright and 7.77 of 255 apart; without the wings 1.005 and 7.33 | held |
+| MF3 | 78 | 10.1 s and 94.4 s | held |
+
+**The miss, and what was wrong with the check.** The row about the comb's place was red at once, but for a reason of its own: it also wanted the teeth to end further forward than they start, which the register does not say, and on the right foot they ended 0.0002 mm further
+back. Measuring what the register does say showed that the row was missed anyway: the skin the teeth grew out of faced forward and slightly up. So my check had asked for something the register does not want and had not asked for something it does. The comb was turned after the
+read to the side that faces forward and down (0.34 to 0.51 forward, 0.08 to 0.16 down), and the row now measures that.
+
+**The three other reds were the gate's and not his:** it looked for the ground at the height of his body instead of under his feet; it expected the balls that throw the shadow of his abdomen where her longer abdomen has them; and it took the depth of a point under a
+plate as the distance to the nearest wall, which may be the plate's own inner one. No bound of section 3 was moved. All rows are green since 32c1d4c30.
+
+**What I had seen before this read:** MA1 many times, after every change to a module she shares; the behaviour of MC3 in one try-out of the real page; MC4's half without a page through the switch's own check; and, in a picture, that the teeth had vanished (a division by nothing), which
+was mended before the gate existed. MA4, MA5, MB2, MB3, MC2 and MC6 had not been measured on him. Both gates were tried on a stand-in only, her own body passed off as his, where every difference has to be nothing.
+
+### 6.2 Row MF1: the hand sabotages
+
+| row | forecast | what was read | |
+|---|---|---|---|
+| MF1 | 42 | first pass: 84 faults, 77 red by the row meant, 4 by another row or by a crash, 2 by none, 1 was no valid program | **missed** |
+
+The row meant for each fault was written down before the first pass. His node gate caught 41 of 47 by name, his part of the page's gate 36 of 37. What the others changed:
+
+* **An abdomen that is pushed together but neither widened nor curled: no red at all.** "It ends round" was only a width near the end. The row now also asks that her point has gone under: it lies 0.086 mm before his end and 0.153 mm lower.
+* **She comes back with other small bristles: no red at all.** The picture that has to be the same to the last byte was taken of a walking fly, and in software a walking fly is drawn without them. It is taken with them now. So the read of MC3 above did not see her small
+  bristles; read again with them, the picture is still the same to the last byte.
+* **One plate's joint left where hers is:** red only by the shadow, because the plates part by just 0.016 mm. A new row holds all six joints to the map.
+* **A tooth whose length is not a number:** the gate crashed before it could say so. It says so first now.
+* The other three were faults of mine and not of the gate: one was no valid program, one moved the teeth too little, one was about the size and not about the feet.
+
+In their mended form, with two more written for the feet and for MA4, all of them are red by name. The gates as they stand now: 40 rows in 10.9 s and 64 rows in 107.8 s, each run alone.
+
+### 6.3 Row MF2: the records
+
+| row | forecast | what was read | |
+|---|---|---|---|
+| MF2 | 22 | the first read after the records (8d25ba4ed against 81f67318c), on 2026-12-25: the wide check 92 gates, 92 green; the quick gates 1,074 ran, 1,074 green | held |
+
+The first time in four rounds. It held because I went and looked for lists before the checks were started: the list of files that read the published model did not have his gate, and the page index still had the page's old description. A gate looks after each of the two.
+
+### 6.4 What the rig said about the page's gate
+
+Not a row of this round, but his part of the gate had the same fault. The rig ran the gate as it was before him, and three rows were red for a reason of the gate's own: it took the machine to be as fast as this one (docs/fly-real.md, 6.4). His panel's first row made
+the same assumption. It is mended for both flies. The mended gate was tried here with the model 3.5 s late, and on one processor core with other gates running beside it. That try found one more row of the kind: once his first picture took more than 20 s, an idle fly had
+begun a replay of its own and asked for that one's files, and the two flies' lists of files were no longer the same. That is mended too, and tried with his module 21 s late. He himself has not been drawn on the rig yet.
+
+### 6.5 Arm E: open
+
+ME1 (beside her he reads as a male) and ME2 (he looks as real as she does) are Keith's words. Until then: 16 rows held, 2 missed, 2 open.

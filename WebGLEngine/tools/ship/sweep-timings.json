@@ -3289,7 +3289,7 @@
   "tools/ship/wetGroundRun-selfcheck.mjs": 73906,
   "tools/ship/flyAvatarPaintLong-selfcheck.mjs": 84043,
   "tools/ship/flyReal-selfcheck.mjs": 23486,
-  "tools/ship/flyRealRun-selfcheck.mjs": 103778,
+  "tools/ship/flyRealRun-selfcheck.mjs": 107792,
   "tools/ship/flyRealCost-selfcheck.mjs": 60967,
   "tools/ship/flyRealMale-selfcheck.mjs": 10932
  },
@@ -9635,7 +9635,7 @@
   "tools/ship/wetGroundRun-selfcheck.mjs": "2026-12-24T16:47:02.201Z",
   "tools/ship/flyAvatarPaintLong-selfcheck.mjs": "2026-12-24T01:15:47.725Z",
   "tools/ship/flyReal-selfcheck.mjs": "2026-12-24T20:33:36.355Z",
-  "tools/ship/flyRealRun-selfcheck.mjs": "2026-12-25T00:00:04.710Z",
+  "tools/ship/flyRealRun-selfcheck.mjs": "2026-12-25T03:28:57.867Z",
   "tools/ship/flyRealCost-selfcheck.mjs": "2026-12-24T20:35:33.086Z",
   "tools/ship/flyRealMale-selfcheck.mjs": "2026-12-24T23:58:20.726Z"
  },
@@ -19426,7 +19426,7 @@
   "tools/ship/wetGroundRun-selfcheck.mjs": 73906,
   "tools/ship/flyAvatarPaintLong-selfcheck.mjs": 84043,
   "tools/ship/flyReal-selfcheck.mjs": 23486,
-  "tools/ship/flyRealRun-selfcheck.mjs": 103778,
+  "tools/ship/flyRealRun-selfcheck.mjs": 107792,
   "tools/ship/flyRealCost-selfcheck.mjs": 60967,
   "tools/ship/flyRealMale-selfcheck.mjs": 10932
  },
@@ -22495,7 +22495,7 @@
   "tools/ship/wetGroundRun-selfcheck.mjs": "2026-12-24T16:47:02.201Z",
   "tools/ship/flyAvatarPaintLong-selfcheck.mjs": "2026-12-24T01:15:47.725Z",
   "tools/ship/flyReal-selfcheck.mjs": "2026-12-24T20:33:36.355Z",
-  "tools/ship/flyRealRun-selfcheck.mjs": "2026-12-25T00:00:04.710Z",
+  "tools/ship/flyRealRun-selfcheck.mjs": "2026-12-25T03:28:57.867Z",
   "tools/ship/flyRealCost-selfcheck.mjs": "2026-12-24T20:35:33.086Z",
   "tools/ship/flyRealMale-selfcheck.mjs": "2026-12-24T23:58:20.726Z"
  },
@@ -37036,8 +37036,9 @@
    23486
   ],
   "tools/ship/flyRealRun-selfcheck.mjs": [
-   55355,
-   103778
+   103778,
+   105181,
+   107792
   ],
   "tools/ship/flyRealCost-selfcheck.mjs": [
    60967

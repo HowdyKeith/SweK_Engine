@@ -6738,6 +6738,14 @@ export const NEXT_ROUNDS = [
         how: "When that world lands, read its pose fields against the interface document's fields before anything is wired; the adapter is the placement and the camera, nothing else. One known limit: the painter's light is fixed in the world, so a turned body is lit from a different side and a hash of a placed body is not a hash of the unplaced one.",
         why: "The avatar is meant to be the fly in that world; the interface is only worth what it meets there.",
     },
+    // ---- 2026-12-25 -- recorded by me from the rig's reading, not on Keith's direction; whether it is built is Keith's call. ----
+    {
+        id: "fly-real-light-panel",
+        blocker: "OPEN",
+        what: "The rig read the lifelike fly on 2026-12-25 (docs/fly-real.md, 6.4; GTX 1080): a moving picture in the 420 x 230 panel costs the card 5.75 ms where the row asked for 4; the first picture comes 4.23 s after the page opens where it asked for 2; and a fly in the air costs about 24 ms in the 1920 x 1080 view, which is under 60 pictures a second. The large view costs only 9 percent more than the panel with 5.4 times as many pixels, so the work is in the fly and not in the pixels: 272,550 triangles, drawn once for the eye and once for the shadow of each of two lamps. The male has the same triangles and the same drawing orders.",
+        how: "First measure how the two numbers split: the 5.75 ms between the picture and the two shadows, the 4.23 s between the building in the worker, the card's programs and the first picture (the model itself was in memory after 1.59 s). Then a fly with fewer triangles for the panel and for the shadows, checked against the full one by outline and by difference of the pictures; the large view keeps the full fly at least when it stands still. The bounds stay 4 ms and 2 s, and a round of its own registers its rows before any code.",
+        why: "Section 4 of the register says that a miss of the panel's row calls for this, and it would serve both flies at once.",
+    },
     // ---- 2026-12-23 -- THE REST OF THE AVATARS AND THE AI'S FEELING, by Keith's direction. Each is its own round and any can go first, except where its blocker says. ----
     {
         id: "avatar-ai-rigged",
