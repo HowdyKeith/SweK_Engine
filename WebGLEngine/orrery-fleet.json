@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "bbd86576156bdafb826bd41ae431b3ea41669263",
+ "head": "39b42b05b2696601a827fa6f87a1d46610eae136",
  "bodies": {
   "abyssal-garden": [
    {
@@ -672,7 +672,7 @@
    {
     "path": "server.html",
     "bytes": 981339,
-    "sha": "c473f6dcbb5a610453c4da0cff8919fcfd9d98fc"
+    "sha": "39b42b05b2696601a827fa6f87a1d46610eae136"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -1857,7 +1857,7 @@
    {
     "path": "server.html",
     "bytes": 981339,
-    "sha": "c473f6dcbb5a610453c4da0cff8919fcfd9d98fc"
+    "sha": "39b42b05b2696601a827fa6f87a1d46610eae136"
    },
    {
     "path": "shipavatar.html",
