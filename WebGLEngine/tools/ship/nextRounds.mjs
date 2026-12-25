@@ -6685,6 +6685,13 @@ export const NEXT_ROUNDS = [
         why: "They are the page's last choice for the guns without a fair fight, and its list points to the worst sight for them.",
     },
     {
+        id: "bomber-sharper-sights",
+        blocker: "OPEN -- REGISTERED 2026-12-25 (docs/BOMBER-SHARPER-SIGHTS.md): the two gunners' hands trained for the bomber behind the middle, regular and ace sights, against four or five trainers flown by the two pilots trained to fight or three jets, each beside the number bomber.html sends today, and two jets at middle; beam, stern, head-on and mixed; seeds 15101-15228; not yet flown",
+        what: "With a gunners' hand trained for the bomber, bomber.html sends three trainers or two jets whatever the sight. On practice seeds three trainers bring down 9 to 25 of 128 bombers when the sight is sharper than green, and four or five, in most pairings, 48 to 88. Mending the fruit fly's aim, which helped it in the battleship, changes the page's fights here hardly at all.",
+        how: "Registered: eighty arms at 128 seeds, no engine or page change; which of nine new numbers are fair, whether today's are not, whether two jets suit the middle sight and whether ace helps the fruit fly's hand, by rules written first.",
+        why: "The skill box can be changed after a trained hand is picked, and against trainers what it then gives is no fight.",
+    },
+    {
         id: "battleship-fly-aim",
         blocker: "DONE -- read 2026-12-24 (docs/BATTLESHIP-FLY-AIM.md, RESULT): all five readings shown. With the trained fruit fly's constant correction to the aim taken out, three weights, it has fair fights with each of the page's four choices of attackers at the GPU Brain's sights and numbers (the ship wins 267, 251, 212 and 349 of 512), and a sharper sight helps it: 267 at middle, 435 at regular, 512 at ace. As it is a sharper one hurts it, 209 at regular and 76 at ace; and the hand gunner's rule with that correction put in wins 28 where it wins 311. 2026-12-25 (Keith: Put it on the page): space-battleship.html flies it mended (brain/flyGunnerAim.mjs), and one set of pairs serves both trained hands",
         what: "With the trained fruit fly at the guns of space-battleship.html a sharper sight makes the ship lose more. It always points 0.03 rad above where its sight says, which the shaky sight it was trained behind hid. On practice seeds, with that out, a sharper sight helps it and it has fair fights at the settings the GPU Brain has.",
