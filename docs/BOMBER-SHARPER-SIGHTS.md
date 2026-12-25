@@ -165,3 +165,19 @@ These numbers were seen before registering, and the setups below were chosen fro
 - Changing the page is Keith's call.
 
 **The expectations were on the right side but for one:** F-JET3-ACE was given 72 for fair and is not, by 4 of 512. All nine fair was given 22, and all nine of today's unfair 22; neither is so.
+
+## KEITH'S CALL 2026-12-25: "Put six on the page"
+
+**On `bomber.html`, with a gunners' hand trained for this bomber, picking a sharper sight than `green` now sets the number of trainers** where this round found a fair one with room to spare:
+
+| sight | the fruit fly's hand | the GPU Brain's hand |
+|---|---|---|
+| `middle` | 4 fruit fly trainers, 5 GPU Brain trainers | 4 fruit fly trainers, 5 GPU Brain trainers |
+| `regular` | 5 fruit fly trainers | 3, as before |
+| `ace` | 5 fruit fly trainers | 3, as before |
+
+- **Whichever of the hand, the sight and the pilot is picked last,** and by a link that names them and no number. The number can still be changed after, and then stays until the page has another number for what is picked. `regular` and `ace` have the same, so between those two it stays.
+- **The page's opening fight is the same as before:** the `green` sight and three trainers.
+- **The jets keep two at every one of these sights.** Three against the GPU Brain's hand at `regular` wait for their confirmation; until then two bring down 85 of 512 there.
+- **Where the table says 3 as before, three are nearly no fight,** and no fair number is known. The same goes for the GPU Brain's trainers at `regular` and `ace`, against either hand.
+- The tooltips of the number, the gunners' hand and the gunners say it.
