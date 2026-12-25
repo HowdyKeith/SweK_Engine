@@ -1,0 +1,49 @@
+{
+ "gate": "tools/ship/townPlaysPinball-selfcheck.mjs",
+ "at": "2026-12-25",
+ "tables": [
+  {
+   "title": "Who plays the town's table how well, a minute a ball at most",
+   "columns": [
+    "who",
+    "balls",
+    "points a ball",
+    "seconds in play",
+    "part still in play after it"
+   ],
+   "rows": [
+    [
+     "the brain",
+     120,
+     8526,
+     54,
+     0.78
+    ],
+    [
+     "the player that aims",
+     120,
+     7294,
+     55.2,
+     0.83
+    ],
+    [
+     "the player that only reacts",
+     120,
+     7408,
+     57.3,
+     0.9
+    ],
+    [
+     "nobody",
+     40,
+     0,
+     3.4,
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

@@ -172,6 +172,7 @@
   "temporalLockGPU-selfcheck.json",
   "temporalTslCoverage-selfcheck.json",
   "timingProvenance-selfcheck.json",
+  "townPlaysPinball-selfcheck.json",
   "vorticity-selfcheck.json",
   "vpxLoopAARun-selfcheck.json",
   "vpxLoopBBRun-selfcheck.json",

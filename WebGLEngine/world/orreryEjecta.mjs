@@ -356,6 +356,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/townCar-selfcheck.mjs",
         "tools/ship/townPinball-selfcheck.mjs",
         "town-pinball.html",
+        // 2026-12-25 -- the same table on the big screen in Avatar Town, where a brain plays it
+        "ui/townPinballShow.mjs",
         "world/kenneyKit.mjs",
         // v4778 -- the rtx line, merged: rtx-viewer.html fetches /vendor/kenney-city/models/pavement.glb as its
         // default scene and its gate reads the same file off disk to trace it. Two genuine readers; that line
@@ -417,6 +419,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "avatar-town.html",
         "make-avatar.html",
         "paint-model.html",
+        // 2026-12-25 -- the pinball table draws itself now, for the brain that plays it
+        "town-pinball.html",
         // 2026-12-24 -- the two avatars that talk, and the page that rigs a model with no skeleton.
         "avatar-duet.html",
         "rig-avatar.html",
