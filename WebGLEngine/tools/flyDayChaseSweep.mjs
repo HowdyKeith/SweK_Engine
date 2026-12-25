@@ -191,7 +191,7 @@ export const MUTANTS = [
     [SH, "passer: \"#ffd27a\"", "passer: \"#8fd0ff\""],
     [SH, "let peak = 0; if (h) for", "let peak = 0; for"],
     [HTML, "<option value=\"chase\">the chase (stage 4a)</option>", ""],
-    [HTML, "seed = S4.DAY_CHASE.lives[k]", "seed = 640000001 + k"],
+    [HTML, "el(\"chaseLife\").value) || 0))), seed = S4.DAY_CHASE.lives[k]", "el(\"chaseLife\").value) || 0))), seed = 640000001 + k"],
     [HTML, "canvases, pace, every: pace ? 1 : 10, stop: () => stopped })", "canvases, pace, every: pace ? 1 : 10, stop: null })"],
     [HTML, "el(\"chaseControls\").style.display = a === \"chase\" ? \"\" : \"none\";", "el(\"chaseControls\").style.display = \"\";"],
     [HTML, "<option value=\"3\" selected>30 ms</option>", "<option value=\"3\">30 ms</option>"],

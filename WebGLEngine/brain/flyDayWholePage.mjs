@@ -48,13 +48,19 @@ export function drawPortrait(ctx, P, { background = "#0b0f14" } = {}) {
 }
 
 export async function dayOnCard({ device, units, weights, kit, k = 0, seeds = null, lesion = {}, size = W.DAY_ORIENT.card.size, hear = false, canvases = null, check = true,
-    middleAt = Wh.DAY_WHOLE.homeAt, ticks = null, pace = null, stop = null, onAct = null, portrait = true, keepSegments = false, picture = false, now = () => performance.now(), song = null }) {   // song: stage 12b's (section 22)
+    middleAt = Wh.DAY_WHOLE.homeAt, ticks = null, pace = null, stop = null, onAct = null, portrait = true, keepSegments = false, picture = false, walk = null, now = () => performance.now(), song = null }) {   // song: stage 12b's (section 22); walk: stage 11b's (section 20), brain/flyDayPlumePage.dayWalkOf's act
     const D = Wh.DAY_WHOLE, s = seeds ? { ...seeds } : Wh.daySeeds(k), les = Wh.lesionOf(lesion);
     const rec = { k, seeds: s, lesion: les, morning: { phi: [] }, threat: null, evening: { phi: [] } }, clock = [], out = { k, seeds: s, lesion: les, middleAt, ticksCut: ticks };
     let at = 0, evening = 0, reached = false, halted = false;
     const middle = async () => {
         reached = true; clock.push(Wh.spanOf("morning", 0, middleAt)); at = middleAt;
         if (onAct) await onAct("morning", null);
+        if (walk) {   // stage 11b (section 20): the walk upwind, between the morning and forage; none, the day is stage 4b's and 12b's, unchanged
+            const u = await walk.act({ k, canvases, stop, now });
+            out.walk = u.walk; clock.push(Wh.spanOf("walk", at, u.ticks)); at += u.ticks;
+            if (onAct) await onAct("walk", u.walk);
+            if (u.walk.early) { halted = true; return; }
+        }
         // forage, on the day's teachers
         const teach = les.forage.length ? L.teachLesioned(kit.circuit, les.forage) : kit.teach, kitDay = les.forage.length ? { ...kit, teach } : kit, events = [];
         const f = await P3.forageActOnPage({ kit: kitDay, fly: D.forage.fly, lives: [s.forage], canvases, pace, stop, now,

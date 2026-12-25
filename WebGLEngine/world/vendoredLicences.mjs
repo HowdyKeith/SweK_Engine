@@ -90,6 +90,12 @@ export const VENDORED = Object.freeze([
       upstream: "https://datadryad.org/dataset/doi:10.5061/dryad.280gb5n17 (Drerup, Herbert-Read, How 2025, Ecology and Evolution 15(5):e71426, doi:10.1002/ece3.71426)",
       pin: "Data_Experiment1.csv and Data_Experiment2.csv as deposited (version of 2025-05-05), from a zip Keith downloaded 2026-12-13; sha256 bd492722bbbc4579a67c0f6bf619d6fb8045f8e5d3440ad07526f442d30e50be and 7adb85faf8cadebe3b1e6cf3a8e2f05556859e37a4872067e688787df68b7578",
       note: "*** DATA, NOT CODE, AND THE GRANT IS CC0 AS A NAME IN PROVENANCE.md, BESIDE THE DRYAD DOI, NOT RE-READ FROM THE RECORD. *** Two CSVs of crab responses and the dataset's README, unchanged. CC0 asks nothing; the citation is carried anyway." },
+    // UNNUMBERED (fly day stage 11b, brain/FLY_DAY_DEMO_WIP.md section 20) -- a small copy of a measured odour plume, made here. DATA, NOT CODE; the grant is CC0 as NAMED in PROVENANCE.md beside the Dryad DOI, not re-read from the deposit's page.
+    { path: "vendor/plume", kind: KIND.THIRD_PARTY, spdx: "CC0-1.0", grant: GRANT.NAMED_OTHER, file: "PROVENANCE.md",
+      upstream: "https://doi.org/10.5061/dryad.g27mq71 (the Dryad deposit of Alvarez-Salvado et al. 2018, eLife 7:e37815, doi:10.7554/eLife.37815; its file 10302017_10cms_bounded_2.h5)",
+      pin: "the deposit's file, 2,525,646,200 bytes, sha256 a45d85c0f43f1d7f4a75e27b873b2d3b0438044b6f31d68724e94009db19cea7; the copy made from it here, 3,526,098 bytes, sha256 77e97987b956960dfe4001a14e42f726630440a57ad5d30bac0f1baff4a21812",
+      note: "*** DATA, NOT CODE, AND NOT THE DEPOSIT'S FILE BUT A SMALL COPY OF IT. *** One gzipped file: the plume's 3600 frames as means of 6 x 6 pixels, 8 bits each (tools/flyPlumeCopy.mjs makes it again, byte for byte). " +
+            "The grant is CC0 as a name in PROVENANCE.md, beside the DOI, not re-read from the record. CC0 asks nothing; the citation is carried anyway." },
     { path: "vendor/grass",     kind: KIND.THIRD_PARTY, spdx: "MIT",       grant: GRANT.LICENCE_FILE, file: "LICENSE" },
     // v4498 -- the core of guillermolg00/morphicons (three files, no DOM, no dependencies), vendored when physics/mesh/strokeMorph.mjs's
     // written refusal expired: font glyphs are closed multi-subpath outlines, which is the half that file said not to re-derive.

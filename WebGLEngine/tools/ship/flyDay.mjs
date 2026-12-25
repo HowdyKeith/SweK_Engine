@@ -52,6 +52,10 @@
 //   and (b); the three circuit files fetched and hashed by the page; his circuit, her step and her ear's panel drawn every 10 ticks; every tick timed whole; 0 and 1 with every tick). Read by
 //   tools/flyDayStage13bAgg.mjs with 13a's node file (brain/flyDay-stage13a.node.json). --size, --lead and --hardware are refused. With --tryout: 13a's try-out courtships 0 and 1 (the chase's
 //   try-out lives 0 and 1, LIF seeds 1700000001 and 1700007920), every tick.
+// --stage 11b (section 20) runs THE WALK UP THE PLUME on the page with no WebGPU device asked for: the plume's small copy (vendor/plume/, fetched, checked and unpacked by the page, each part timed);
+//   walks 0 to 19, each of the five ways (brain/flyDayPlumePage.walkActOnPage: the whole walker's shown, every sample drawn and timed, the other four computed only; 0 and 1 with every sample); and
+//   stage 8's days 0 to 9 with their walks in them (brain/flyDayCpuDay.dayOnCpu's `walk`). Read by tools/flyDayStage11bAgg.mjs with tools/flyDayPlumeRun.mjs's node file. --size, --lead and --hardware are
+//   refused. With --tryout: the walks of 11a's try-out seeds 870000001 and 870000002, and stage 4b's two try-out days with those walks.
 //
 // Exit status: 0 the file was written, 1 it could not be written, 2 a bad option, 3 no WebGPU page here (stages 6 and 8: no browser page here) or the page failed.
 "use strict";
@@ -84,6 +88,8 @@ import * as ES from "../../brain/flyDayEscape.mjs";
 import { TRYOUT as TRY10 } from "../flyDayEscapeRun.mjs";
 import * as SG from "../../brain/flyDaySong.mjs";
 import * as CP from "../../brain/flyDayCourtPage.mjs";
+import * as WD from "../../brain/flyDayPlume.mjs";
+import { modulesOf } from "../flyDayPlumeRun.mjs";
 import { createHash } from "node:crypto";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -99,6 +105,7 @@ export function readOptions(values, flags = new Set()) {
     let size = C.CHAIN_REGISTERED.size;
     if (v["--size"] !== undefined) { size = Number(v["--size"]); if (!Number.isInteger(size) || size < 8 || size > 1024) return bad(`--size ${v["--size"]} -- a whole number from 8 to 1024`); }
     const stage = v["--stage"] === undefined ? "1" : String(v["--stage"]);
+    if (stage !== "11b")   // stage 11b (section 20) is accepted here too
     if (stage !== "13b")   // stage 13b (section 26) is accepted here too
     if (stage !== "12b")   // stage 12b (section 22) is accepted here too
     if (stage !== "10")   // stage 10 (section 18) is accepted here; the list below is the older stages'
@@ -130,6 +137,9 @@ export function readOptions(values, flags = new Set()) {
     if (stage === "13b" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 13b is the courtship, which has no threat (26.2)");
     if (stage === "13b" && v["--size"] !== undefined) return bad("--size is the card's cube: stage 13b renders no cube (26.2)");
     if (stage === "13b" && flags.has("--hardware")) return bad("--hardware is the card's: stage 13b asks for no device (26.2)");
+    if (stage === "11b" && lead !== null) return bad("--lead is stage 1b's (section 7): stage 11b's days have the day's lead-in, sky (20.2)");
+    if (stage === "11b" && v["--size"] !== undefined) return bad("--size is the card's cube: stage 11b renders no cube (20.2)");
+    if (stage === "11b" && flags.has("--hardware")) return bad("--hardware is the card's: stage 11b asks for no device (20.2)");
     if (stage === "2" && v["--size"] === undefined) size = W.DAY_ORIENT.card.size;
     if (stage === "1b" && lead !== "sky" && lead !== "runup") return bad(`--lead ${lead === null ? "(none)" : lead} -- stage 1b runs one arm a file: sky or runup`);
     return { ok: true, opts: { size, out: v["--out"], hardware: flags.has("--hardware"), tryout: flags.has("--tryout"), stage, lead: lead || "none" } };
@@ -461,6 +471,34 @@ export async function runDay13b({ tryout = false, kit = {}, engineRoot = ENG, co
         circuits: got.circuits || null, courtships: got.courtships, pageErrors: rr.pageErrors || [] };
 }
 
+/** Stage 11b's page script (section 20): the plume's copy loaded and timed, the walks, and the days with their walks in them (stage 8's days: one-eyed, on the CPU, no song, with the page's key). */
+export const PAGE_SCRIPT_11B = `async (a) => {
+    const WP = await import("/brain/flyDayPlumePage.mjs"), P = await import("/brain/flyDayCpuDay.mjs"), P3 = await import("/brain/flyDayForagePage.mjs");
+    const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; document.body.appendChild(c); return c; };
+    const canvases = { world: mk(480, 270), eye: mk(480, 270), gf: mk(480, 120) }, copy = await WP.loadCopy(), days = [];
+    const w = await WP.walkActOnPage({ plume: copy.plume, walks: a.walks, canvases, onWalk: (r) => { console.log("[swek-step] walk " + r.k + " " + r.cond); } });
+    const kit = await P3.loadKit(), walk = WP.dayWalkOf({ plume: copy.plume, tryout: a.tryout });
+    for (let i = 0; i < a.days.length; i++) days.push(await P.dayOnCpu({ units: a.units, weights: a.weights, kit, seeds: a.seeds ? a.seeds[i] : null, k: a.days[i], ticks: a.ticks, middleAt: a.middleAt,
+        canvases, keyCheck: true, walk, onAct: (act) => { console.log("[swek-step] day " + a.days[i] + ": " + act); } }));
+    return { r: { copy: { gzip: copy.gzip, unpacked: copy.unpacked, ms: copy.ms }, walks: w.walks, days }, browser: { userAgent: navigator.userAgent, cores: navigator.hardwareConcurrency, gpu: !!navigator.gpu } };
+}`;
+/** Stage 11b on the page (section 20's WALKS, DAY and D3-PLUME): the copy, walks 0 to 19 five ways and stage 8's days with the walk, or the try-outs. No device is asked for. `walks` and `days` (days8Of's
+ *  shape) are the page gate's, on a try-out only. */
+export async function runDay11b({ tryout = false, kit = {}, engineRoot = ENG, walks = null, days = null } = {}) {
+    if (!tryout && (walks !== null || days !== null)) throw new Error("flyDay --stage 11b: other walks and days are a try-out's only (the registered ones are 20.2's)");
+    const K = { runPage: runInEngineOrigin, units: () => loadUnits("R"), weights: () => committedWeights().weights, loadavg: () => os.loadavg(), cores: () => os.cpus().length, read: (rel) => fs.readFileSync(path.join(engineRoot, rel)),
+        now: () => Date.now(), ...kit };
+    const units = K.units(), weights = K.weights()[S5.DAY_WHOLE.orient.fly], d = days || days8Of(tryout), load0 = K.loadavg(), t0 = K.now();
+    const modules = modulesOf(["tools/ship/flyDay.mjs", "tools/ship/webgpuHarness.mjs", "brain/flyDayPlumePage.mjs", "brain/flyDayCpuDay.mjs", "brain/flyDayForagePage.mjs"], { read: K.read });
+    const rr = await K.runPage({ engineRoot, timeoutMs: DAY_PAGE_TIMEOUT_MS, script: PAGE_SCRIPT_11B, args: { ...d, tryout, walks: walks || WD.pageWalks(tryout), units: units.map((u) => ({ x: u.x, y: u.y })), weights } });
+    if (rr.skipped) return { skipped: true, reason: String(rr.reason || "no reason given") };
+    if (!rr.ok || !rr.result || !rr.result.r) return { failed: true, reason: String(rr.reason || rr.error || (rr.pageErrors || []).join(" | ") || "the page returned nothing").slice(0, 400) };
+    const got = rr.result.r;
+    return { skipped: false, failed: false, round: WD.DAY_PLUME.round, stage: "11b", section: WD.DAY_PLUME.registration.section, registration: WD.DAY_PLUME.registration, path: "page", tryout, device: null,
+        browser: rr.result.browser || null, machine: { cores: K.cores(), load: { before: load0, after: K.loadavg() } }, seconds: (K.now() - t0) / 1000, modules, copy: got.copy, walks: got.walks,
+        nUnits: units.length, middleAt: d.middleAt, ticksCut: d.ticks, days: got.days, pageErrors: rr.pageErrors || [] };
+}
+
 export async function main(argv, io) {
     const cli = parseArgs(argv, DAY_SPEC);
     if (cli.errors.length) { for (const l of refusalLines("flyDay", cli.errors, DAY_SPEC)) io.err(l); return 2; }
@@ -474,13 +512,21 @@ export async function main(argv, io) {
         : o.opts.stage === "6" ? await runDay6({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "8" ? await runDay8({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "10" ? await runDay10({ tryout: o.opts.tryout, kit: io.kit || {} })
+        : o.opts.stage === "11b" ? await runDay11b({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "13b" ? await runDay13b({ tryout: o.opts.tryout, kit: io.kit || {} })
         : o.opts.stage === "12b" ? await runDay12b({ tryout: o.opts.tryout, kit: io.kit || {} }) : await runDay({ ...o.opts, kit: io.kit || {} });
+    if (r.skipped && o.opts.stage === "11b") { io.err(`${TAG} no browser page here (stage 11b asks for no device): ${r.reason}`); return 3; }
     if (r.skipped && o.opts.stage === "13b") { io.err(`${TAG} no browser page here (stage 13b asks for no device): ${r.reason}`); return 3; }
     if (r.skipped && o.opts.stage === "12b") { io.err(`${TAG} no browser page here (stage 12b asks for no device): ${r.reason}`); return 3; }
     if (r.skipped && o.opts.stage === "10") { io.err(`${TAG} no browser page here (stage 10 asks for no device): ${r.reason}`); return 3; }
     if (r.skipped) { io.err(`${TAG} ${o.opts.stage === "6" || o.opts.stage === "8" ? "no browser page here" : "no WebGPU page here"}: ${r.reason}`); return 3; }
     if (r.failed) { io.err(`${TAG} the page did not run: ${r.reason}`); return 3; }
+    if (o.opts.stage === "11b") {
+        try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
+        catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }
+        io.out(`${TAG} wrote ${o.opts.out}: ${r.walks.length} walks and ${r.days.length} page days with a walk in them${r.tryout ? " (TRYOUT: not the registered run)" : ""}, stage 11b, no device asked for; no row is printed here (tools/flyDayStage11bAgg.mjs reads it with the node file)`);
+        return 0;
+    }
     if (o.opts.stage === "13b") {
         try { (io.writeFile || fs.writeFileSync)(o.opts.out, JSON.stringify(r) + "\n"); }
         catch (e) { io.err(`${TAG} could not write --out ${o.opts.out}: ${String((e && e.message) || e).slice(0, 200)}`); return 1; }

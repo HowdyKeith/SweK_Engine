@@ -868,6 +868,11 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "fly-brain.html",
         "tools/ship/headToHead142-selfcheck.mjs",
     ]),
+    // UNNUMBERED (fly day stage 11b, brain/FLY_DAY_DEMO_WIP.md section 20) -- vendor/plume arrived (a small copy of a measured odour plume, one gzipped file), which importPosition-selfcheck's "every vendored body has an entry" named.
+    // dependantsOf run, not typed: the module that holds its path and both sha256s, through which node's tool and the page load it. It is data, and holds no code on disk.
+    "plume": Object.freeze([
+        "brain/flyPlumeCopy.mjs",
+    ]),
 });
 
 /** DERIVED from the list above, never typed. The old EJECTA_BASELINE shape, for readers that want a count. */
