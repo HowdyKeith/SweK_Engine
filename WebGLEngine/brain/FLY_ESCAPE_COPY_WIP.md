@@ -140,8 +140,9 @@ sooner than DELAYED (80): **came**.
 * None of it is of the animal. The delay is the model's own, and this fly needs it because the scene stops its two numbers at 1.
 
 **Read after seeing the scores, and not tested:**
-* **The jump tick by tick.** At 881 strikes at a fly that never jumps (1,000 other lives, 84,000,001 + 7,919 k), DCOPY says jump on the model's own
-  tick 83.1% of the time and one tick sooner the other 16.9%. It is never later and misses none. Fly by fly it agrees at 69.7% to 91.7% of strikes.
+* **The jump tick by tick.** At 881 strikes at a fly that never jumps (1,000 other lives, 84,000,001 + 7,919 k; the end of a life cut off 35 more),
+  DCOPY says jump on the model's own tick 83.1% of the time and one tick sooner the other 16.9%. It is never later and misses none. Fly by fly it
+  agrees at 69.7% to 91.7% of strikes.
   DTRAINED agrees at 6.5%. COPY never does: it is one tick sooner at 57.6% and two at 42.4%. The hand rule is one sooner at 716 strikes, two at 161,
   and on time at 4.
 * **The delay alone does much of it.** With nothing learned, 61 of the 64 flies score higher behind the delay than without it; the median over
