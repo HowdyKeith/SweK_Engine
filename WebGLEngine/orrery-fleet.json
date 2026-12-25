@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "130f8e6133c1b1feff99f9df81e30cc95be9bcd7",
+ "head": "df638a448da136dde006f59fe94432e8f65e4887",
  "bodies": {
   "abyssal-garden": [
    {
@@ -282,7 +282,7 @@
    },
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
-    "bytes": 48403,
+    "bytes": 48611,
     "sha": "0e2a01ebb2c7afb43b8b12f7484955d7643125d2"
    },
    {
@@ -292,7 +292,7 @@
    },
    {
     "path": "tools/ship/townTv-selfcheck.mjs",
-    "bytes": 54369,
+    "bytes": 69111,
     "sha": "54b85a75353c4bb64d0bc9c10c8b13a45cd8e246"
    },
    {
@@ -744,7 +744,7 @@
    },
    {
     "path": "tools/ship/avatarTown-selfcheck.mjs",
-    "bytes": 8567,
+    "bytes": 8822,
     "sha": "340236706320f6614a832b4aca18f95f1e252ba5"
    },
    {
@@ -2181,7 +2181,7 @@
    },
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
-    "bytes": 48403,
+    "bytes": 48611,
     "sha": "0e2a01ebb2c7afb43b8b12f7484955d7643125d2"
    },
    {
@@ -2231,7 +2231,7 @@
    },
    {
     "path": "ui/townFilm.mjs",
-    "bytes": 35192,
+    "bytes": 35196,
     "sha": "786435540680ca5512ffbf1280735301198228a1"
    },
    {
@@ -2865,7 +2865,7 @@
    },
    {
     "path": "tools/ship/townTv-selfcheck.mjs",
-    "bytes": 54369,
+    "bytes": 69111,
     "sha": "54b85a75353c4bb64d0bc9c10c8b13a45cd8e246"
    },
    {

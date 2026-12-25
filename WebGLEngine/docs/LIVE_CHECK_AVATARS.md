@@ -150,3 +150,14 @@ A Roku was only pretended here, by a program that asks for the live picture the 
 - [ ] Press **Show it live on a TV** again, then **More than one TV**, and tick the Roku and a Chromecast or AirPlay TV. Both show it; the Roku is the one that lags. The panel names both.
 - [ ] Switch one of them off with its own remote. The panel says that it has stopped, and the other goes on.
 - [ ] On another page with a picture, press **LIVE TV** in the gauge dock. The Roku and **More than one TV** are offered there too.
+
+## 18. Town TV, in Avatar Town, about 15 minutes
+It was only ever drawn by software here, and sent to a TV that was pretended. How smoothly it runs on a graphics card, and how it looks on a big screen, nobody has seen yet.
+- [ ] Press **Town TV**. It fills the window: a camera nobody holds picks its own shots, Ada and Bo walk about and talk, and a fly, a car, a fish and a crab come in with their own brains. Watch for five minutes. Note a shot that shows nothing, or a wall, or one that you would have cut sooner.
+- [ ] What they say is written at the bottom, and what each new scene is about at the top. Can you read both from the sofa?
+- [ ] Do Ada and Bo walk well, feet on the ground, and pass each other without touching?
+- [ ] After three seconds the buttons go away; move the mouse and they are back. **Another shot** gives another shot. Walk off with the keys, and you have the town, with Town TV small beside it.
+- [ ] Press **Show it live on a TV** and pick your TV. Then put another window in front of the browser and work on something else for ten minutes: the show goes on, on the TV. Note whether the picture ever stops, and whether the sound still goes with it at the end.
+- [ ] Look at the smart home wall when it comes into the picture on the TV: it is bare. On your own page the lamps are still there.
+- [ ] Bring a friend in, or a second browser. They are told that you are showing the town on TV.
+- [ ] Press **Switch Town TV off**. The guests leave, Ada and Bo walk home, and the TV is free again.

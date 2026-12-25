@@ -6819,10 +6819,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-tv-channel",
-        blocker: "OPEN",
+        blocker: "CLOSED 2026-12-25 -- Town TV, one press in Avatar Town: world/townDirector.mjs picks the shots (never through a wall or a head, no jump cuts, one side of a talk, and what happens gets a shot of its own); ui/townShow.mjs lets Ada and Bo walk about (world/townPaths.mjs, world/townStroll.mjs) and talk of what is there (ui/townLines.mjs, every number in it counted again by the gate), with a fly, a car, a fish and a crab living by their own brains, an experiment in the lab and a brain at pinball. It fills the window or goes live to one TV or several, and goes on while the page is behind another window. Held by tools/ship/townTv-selfcheck.mjs. Still nobody's real TV has shown it; YouTube and Twitch, with Keith's own key, are the row town-tv-for-everybody.",
         what: "A town TV channel: the camera chooses its own shots, Ada and Bo talking, the fly jumping, the lab running, the pinball table in play, and sends a show with no end to one TV or several. With Keith's own account it could go to YouTube or Twitch too.",
         how: "ui/townFilm.mjs holds the camera and ui/tvOut.js startLive sends its picture to several TVs at once, a Roku without AirPlay through ai-bridge/hlsLive.js. What is new is a director: something that hears what happens in the town, scores it, picks where the camera stands and how long it stays, and never cuts so fast that nobody can follow. Pure and seeded, so that a gate can watch an hour of it in a second.",
         why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
+    },
+    {
+        id: "town-tv-for-everybody",
+        blocker: "OPEN",
+        what: "Town TV, or what any camera in Avatar Town sees, live on YouTube or Twitch with Keith's own stream key.",
+        how: "ai-bridge/webLive.js speaks RTMP and RTMPS in plain Node and takes what ui/tvOut.js startLive sends already. The key stays in this computer's own folder and no page is ever given it back. Before anything is public the town must be looked through for what is not: friends' words and names, the smart home wall, a webcam or a window on the big screen; and friends are told where it goes. No gate may ever call the real services.",
+        why: "Promised with the town TV channel: \"With your account, it could go to YouTube or Twitch too\" (2026-12-25), to which Keith said \"And item 4\".",
     },
     {
         id: "town-day-and-night",

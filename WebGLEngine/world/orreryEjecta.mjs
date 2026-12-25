@@ -650,6 +650,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "world/townHands.mjs",
         "world/townThrift.mjs",
         "world/townTouch.mjs",
+        // 2026-12-25 -- Town TV: how Ada and Bo walk about the town, feet and all. It names the file, so that its gate can load it in Node.
+        "world/townStroll.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
@@ -917,6 +919,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/fishHmi.mjs",
         // 2026-12-24 -- the fish of Avatar Town's pond (its gate, its trainer and the page's brains), ARRIVED named by orreryEjecta-selfcheck.
         "tools/ship/townFish-selfcheck.mjs",
+        // 2026-12-25 -- Town TV: its gate lets the pond's fish into the picture with its own brain.
+        "tools/ship/townTv-selfcheck.mjs",
         "tools/ship/trainSubCircuits-selfcheck.mjs",
         "tools/ship/trainSubCircuits.mjs",
         "tools/ship/trainTownFish.mjs",
@@ -1034,6 +1038,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/townCamera-selfcheck.mjs",
         // 2026-12-25 -- the pair of hands seen in a headset is cut from the rigged person.
         "tools/ship/townHands-selfcheck.mjs",
+        // 2026-12-25 -- Town TV: its gate lets the rigged person walk, who came without a walk.
+        "tools/ship/townTv-selfcheck.mjs",
         "ui/avatarOrientation.js",
         "ui/avatarSwitch.js",
     ]),

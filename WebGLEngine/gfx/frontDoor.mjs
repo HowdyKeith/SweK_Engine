@@ -419,6 +419,7 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "render/wetGround.mjs", why: "2026-12-23 -- reached from main.js, render/voxelrenderer.js and render/rainbowScene.js: the ground darkens and shines while it is wet (Round WG)." }),
     Object.freeze({ module: "render/groundCover.mjs", why: "2026-12-23, UNNUMBERED until the ship -- reached directly from main.js, and through render/vegetation.js, render/mossPatches.js and render/rootArchLandmark.js: grass, moss, trees, decor and the root arch are drawn only where the ground under them is drawn. Measured against the walk of main.js before it (785 -> 786), the one module in the difference." }),
     Object.freeze({ module: "face/headTurn.mjs", why: "2026-12-24 -- reached through face/avatarStage.js: the 3-D avatars turn their heads to whoever the camera sees." }),
+    Object.freeze({ module: "ui/steadyClock.mjs", why: "2026-12-25 -- reached through ui/tvOut.js, which ui/dockedGauges.js imports: a clock that keeps its pace when the page is out of sight, so that a live picture on a TV does not drop to one a second (Town TV). Measured against the walk of the commit before it (797 -> 798), the one module in the difference." }),
 ]);
 export const REACH_LOST_SINCE_V4407 = Object.freeze([]);
 
