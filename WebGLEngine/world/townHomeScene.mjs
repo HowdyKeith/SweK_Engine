@@ -33,7 +33,7 @@ export function createHomeRoom(scene, { still = false } = {}) {
 
     // the light of all the lamps together, and a soft round glow for each globe
     const glowMap = (() => { const c = document.createElement("canvas"); c.width = c.height = 96; const g = c.getContext("2d"), r = g.createRadialGradient(48, 48, 2, 48, 48, 47); r.addColorStop(0, "rgba(255,255,255,.9)"); r.addColorStop(0.35, "rgba(255,255,255,.32)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 96, 96); return new THREE.CanvasTexture(c); })();
-    const all = new THREE.PointLight(0xffffff, 0, 9, 1.6); all.position.set(HOME.deep - 1.5, 2.1, 0); weld(root, { keep: [wall] }); root.add(all); const mix = { rgb: [0, 0, 0], much: 0 };
+    const all = new THREE.PointLight(0xffffff, 0, 9, 1.6); all.position.set(HOME.deep - 1.5, 2.1, 0); weld(root, { keep: [wall] }); root.add(all); const mix = { rgb: [0, 0, 0], much: 0 }; let bright = 0;
 
     /** One board. ask(what, value, more): what was done to it. */
     function board(l, ask) {
@@ -68,13 +68,15 @@ export function createHomeRoom(scene, { still = false } = {}) {
     sign.write("", (g, X, Y) => { g.fillStyle = GOLD; g.font = `700 ${Math.round(Y * 0.42)}px system-ui,sans-serif`; g.fillText("My home", 10, Y * 0.6); }); back.group.visible = on.group.visible = false;
     let boards = []; const place = (b, i) => { const c = i % ACROSS, r = Math.floor(i / ACROSS), x = (c - (ACROSS - 1) / 2) * (BOARD.w + BOARD.gap + 0.03), y = BOARD.low + BOARD.h / 2 + (1 - r) * (BOARD.h + BOARD.gap); b.group.position.set(x, y, 0.03); wall.add(b.group); }, clear = (b) => { wall.remove(b.group); b.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map && o.material.map !== glowMap) o.material.map.dispose(); o.material.dispose(); } }); };
     return {
+        /** 2026-12-25 -- for Town TV, which goes to whoever may be watching: what the owner's lamps are called and whether they are on is nobody else's business. While it is drawn the wall is bare and the lamps give no light. */
+        veil(hide) { wall.visible = !hide; all.intensity = hide ? 0 : bright; }, bare: () => !wall.visible,
         root, controls: () => [...boards.flatMap((b) => b.controls), ...(back.group.visible ? [back] : []), ...(on.group.visible ? [on] : [])], boards: () => boards, glow: () => mix,
         /** From afar a board is its name and its globe: false, and the switches on it are not drawn (nor pressed). */ fine(on) { for (const b of boards) for (const c of b.controls) c.group.visible = on; },
         /** page: up to six lamps as world/townHome.mjs's view gives them. every: all of them, whose light fills the room. */
         show({ page, every, title, small = "", more = false, ask, onTurn }) {
             turn = onTurn; back.group.visible = on.group.visible = more; sign.write(title + "|" + small, (g, X, Y) => { g.textBaseline = "alphabetic"; g.fillStyle = GOLD; g.font = `700 ${Math.round(Y * 0.42)}px system-ui,sans-serif`; g.fillText(wrap(g, title, X - 20, 1)[0] || "", 10, Y * 0.46); g.fillStyle = DIM; g.font = `500 ${Math.round(Y * 0.28)}px system-ui,sans-serif`; g.fillText(wrap(g, small, X - 20, 1)[0] || "", 10, Y * 0.84); });
             const next = page.map((l) => boards.find((b) => b.shape === shapeOf(l)) || board(l, (what, v, m) => ask(l.id, what, v, m))); for (const b of boards) if (!next.includes(b)) clear(b); boards = next; boards.forEach(place); page.forEach((l, i) => boards[i].show(l));
-            let much = 0, sum = [0, 0, 0]; for (const l of every) { const L = lightOf(l); much += L.much; sum = sum.map((x, i) => x + L.rgb[i] * L.much); } mix.much = much; mix.rgb = much ? sum.map((x) => x / much) : sum; all.color.setRGB(...mix.rgb, THREE.SRGBColorSpace); all.intensity = 7 * (1 - Math.exp(-0.5 * much));
+            let much = 0, sum = [0, 0, 0]; for (const l of every) { const L = lightOf(l); much += L.much; sum = sum.map((x, i) => x + L.rgb[i] * L.much); } mix.much = much; mix.rgb = much ? sum.map((x) => x / much) : sum; all.color.setRGB(...mix.rgb, THREE.SRGBColorSpace); all.intensity = bright = 7 * (1 - Math.exp(-0.5 * much));
         },
         step(dt) { for (const b of boards) b.step(dt); back.step(dt); on.step(dt); },
         leave() { for (const b of boards) clear(b); boards = []; scene.remove(root); }, join() { scene.add(root); },

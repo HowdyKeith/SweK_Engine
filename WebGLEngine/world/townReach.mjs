@@ -17,7 +17,9 @@ export function armsOf(root) {
     const out = { l: null, r: null }; root.traverse((o) => { if (!FORE.test(o.name) || FINGER.test(o.name) || /twist|roll|target|pole|ik$/i.test(o.name)) return; const side = sideOf(o.name); if (!side || out[side] || !o.parent || !o.parent.isBone) return; const under = o.children.filter((c) => c.isBone && !/twist|roll/i.test(c.name)), hand = under.find((c) => HAND.test(c.name)) || under[0]; if (hand) out[side] = { upper: o.parent, fore: o, hand, side }; }); return out;
 }
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), a = V(), b = V(), c = V(), dir = V(), bend = V(), elbow = V(), end = V(), from = V(), to = V(), q = Q(), up = Q(), was = [Q(), Q(), Q()];
-const N = V(), D = Q(), C = Q(); const turn = (bone, by) => { bone.parent.getWorldQuaternion(up); bone.quaternion.premultiply(q.copy(up).invert().multiply(by).multiply(up)); bone.updateMatrixWorld(true); }, by = Q();
+const N = V(), D = Q(), C = Q();
+/** Turns a bone by a turn given in the world. */
+export const turn = (bone, by) => { bone.parent.getWorldQuaternion(up); bone.quaternion.premultiply(q.copy(up).invert().multiply(by).multiply(up)); bone.updateMatrixWorld(true); }, by = Q();
 /**
  * 2026-12-24 -- turns a body that stands side-on in its file to the front, +z, and says by how much. Told from its shoulders, the left one on its left. The rigged person's file faces +x, and until
  * now Ada and Bo stood side-on to whoever they turned to. Half a turn is left alone: that is as often a rig whose left is called right.

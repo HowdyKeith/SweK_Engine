@@ -41,9 +41,10 @@ export function heightAt(x, z) {
     const c = tileAt(x, z); if (!c || !"|-=L+".includes(c) || onPier(x, z, 0)) return PAVEMENT; const off = (v) => Math.abs((((v / TILE + HALF) % 1) + 1) % 1 - 0.5), u = c === "+" ? Math.min(off(x), off(z)) : c === "-" || c === "=" ? off(z) : off(x);
     return u <= ASPHALT ? 0 : u >= 0.4 ? PAVEMENT : PAVEMENT * (0.5 + 0.5 * (u - ASPHALT) / 0.025);
 }
-const WALLS = pieces().filter((p) => SOLID[p.tile]).map((p) => ({ x: p.x, z: p.z, h: SOLID[p.tile] * TILE })), EDGE = HALF * TILE - 0.6;
+/** 2026-12-25 -- the fountain is round, and at the height of a head its rim stands out: 2.18 m below, 2.76 above, measured on the model. It was a square of 2.08, and people walked along it with their chests in the stone. */
+const RIM = 2.76, WALLS = pieces().filter((p) => SOLID[p.tile]).map((p) => ({ x: p.x, z: p.z, h: SOLID[p.tile] * TILE, round: p.tile === "F" ? RIM : 0 })), EDGE = HALF * TILE - 0.6;
 // 2026-12-24 -- the road south goes on over the water: world/townPlaces.mjs has the pier. And the beach on both sides of it is open (world/townBeach.mjs)
-export const walled = (x, z, r = 0) => WALLS.some((w) => Math.abs(x - w.x) < w.h + r && Math.abs(z - w.z) < w.h + r);   // in a house. The camera asks this on the beach and the pier, where it may hang over the sea
+export const walled = (x, z, r = 0) => WALLS.some((w) => (w.round ? Math.hypot(x - w.x, z - w.z) < w.round + r : Math.abs(x - w.x) < w.h + r && Math.abs(z - w.z) < w.h + r));   // in a house. The camera asks this on the beach and the pier, where it may hang over the sea
 export const blocked = (x, z, r = BODY) => !onPier(x, z, r) && (Math.abs(x) > EDGE || z < -EDGE || (z > EDGE && !onBeach(x, z, r)) || tooDeep(x, z, r) || walled(x, z, r) || homeWall(x, z, r) || screenWall(x, z, r));
 /** One step for a walker at p, sliding along what it meets. others are { x, z } it cannot walk through. Returns the new place; never one that is blocked. */
 export function move(p, dx, dz, others = []) {

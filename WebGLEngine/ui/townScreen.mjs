@@ -25,8 +25,9 @@ export function whyNot(e, what) {
 /**
  * panel, button: where it is on the page. me() -> your avatar; live(): the town is before you; busy(): you are talking, or at sea; go(): takes you before the screen; back(): gives the keys back to the town. noise: world/townScene.mjs's
  * sounds. clip(): the film the town's camera has just made, { blob, name }, or null. room(): the town you share with friends (ui/townFriends.mjs), or null.
+ * 2026-12-25 -- watched(): Town TV shows the town, and may show this; ear(): where it is heard from, which is your avatar unless Town TV is what you watch or send.
  */
-export function createTownScreen({ scene, panel, button, data = {}, me, noise, live = () => true, busy = () => false, go = () => {}, back = () => {}, clip = () => null, room = () => null, store = null, ground = 0.4, media = globalThis.navigator && navigator.mediaDevices, post = (...a) => fetch(...a), link: more = {} }) {
+export function createTownScreen({ scene, panel, button, data = {}, me, noise, live = () => true, busy = () => false, go = () => {}, back = () => {}, clip = () => null, room = () => null, watched = () => false, ear: earAt = me, store = null, ground = 0.4, media = globalThis.navigator && navigator.mediaDevices, post = (...a) => fetch(...a), link: more = {} }) {
     const keep = (v) => { try { return v === undefined ? store && store.getItem(VOLUME) : store && store.setItem(VOLUME, v); } catch (e) { return null; } }, room3 = createTownScreenScene(scene, { ground, onStop: () => stop(), onPause: () => pause(), onLoud: (v) => loudly(v) });
     let mine = null, theirs = null, near = false, volume = Math.max(0, Math.min(100, Number(keep() ?? 80))), bus = null, gain = null, voice = null, mic = null, held = null, turn = 0, trouble = "", said = "", seeking = false, heard = null, canvas = null, sized = "";
     const steady = createSteadyClock(), link = createScreenLink({ pause: steady.pause, onTheirs: (s) => friend(s), onMine: () => paint(), grab, ...more,
@@ -127,10 +128,10 @@ export function createTownScreen({ scene, panel, button, data = {}, me, noise, l
         step(dt) {
             const p = me(), here = live(); near = here && !busy() && beforeScreen(p); panel.hidden = !near; const ac = noise.context;
             if (theirs && theirs.stream && !heard && !mine && ac && track(theirs.stream, "audio").length) { heard = ac.createMediaStreamSource(new MediaStream(track(theirs.stream, "audio"))); heard.connect(gainOf()); } else if (heard && mine) hush();
-            if (gain) gain.gain.setTargetAtTime(here ? (volume / 100) ** 2 * loudAt(fromScreen(p)) : 0, ac.currentTime, 0.12);
+            if (gain) gain.gain.setTargetAtTime(here ? (volume / 100) ** 2 * loudAt(fromScreen(earAt())) : 0, ac.currentTime, 0.12);
             if (mine && mine.film && near) { const v = mine.video, long = Number.isFinite(v.duration) ? v.duration : 0, t = `${clock(v.currentTime)} / ${long ? clock(long) : "?"}`; if (at.textContent !== t) at.textContent = t; if (!seeking && long) { const x = Math.round((1000 * v.currentTime) / long); if (+seek.value !== x) seek.value = x; } }
-            if (mine && mine.game) playOn(dt, fromScreen(p) < 2 * SCREEN.wake || link.shared || !big.hidden);
-            room3.root.visible = fromScreen(p) < 90; room3.step(dt, { fine: fromScreen(p) < SCREEN.wake });
+            const seen9 = watched(); if (mine && mine.game) playOn(dt, seen9 || fromScreen(p) < 2 * SCREEN.wake || link.shared || !big.hidden);
+            room3.root.visible = seen9 || fromScreen(p) < 90; room3.step(dt, { fine: seen9 || fromScreen(p) < SCREEN.wake });
         },
         controls: () => (near ? room3.controls() : []), press(caster) { if (!near) return false; held = controlAt(room3.controls(), caster); if (held) held.take(caster.ray); return !!held; }, over: (caster) => near && !!controlAt(room3.controls(), caster), drag(caster) { if (held) held.drag(caster.ray); return !!held; }, drop() { const was = held; held = null; if (was) was.drop(); return !!was; },
         focus() { if (!near) return false; all.open = true; const f = panel.querySelector("button:not([hidden])"); if (f) f.focus(); return true; },

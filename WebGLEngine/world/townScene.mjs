@@ -71,6 +71,8 @@ void main(){ vec3 v = normalize(d); float up = max(v.y, 0.0); vec3 low = mix(vec
     let now = { ...KINDS.fine }, from = now, to = now, k = 1, kind = "fine", next = 4, bolt = null, seed = 1; const day = new THREE.Color(0x9cc7e6), grey = new THREE.Color(0x5f6b76), base = { sun: sun.intensity, hemi: hemi.intensity };
     return {
         wind, get kind() { return kind; }, get now() { return now; }, get bolt() { return bolt; }, onThunder: null,
+        /** 2026-12-25 -- the sky and the rain go with whoever looks. When the town is drawn from two places, they go to each in its turn. */
+        at(eye) { dome.position.copy(eye); rain.material.uniforms.eye.value.copy(eye); },
         set(id, { atOnce = false } = {}) { if (!KINDS[id]) return; from = now; to = KINDS[id]; kind = id; k = atOnce ? 1 : 0; if (atOnce) now = { ...to }; next = 3; },
         /** A bolt now, seen from `ear`. Answers when its thunder comes. */
         strike(ear, s = seed++) { const a = ear.yaw + (((s * 0.618) % 1) - 0.5) * 0.8, far = 150 + ((s * 37) % 11) * 11, pieces = placeBolt(growBolt(s), { x: ear.x - Math.sin(a) * far, z: ear.z - Math.cos(a) * far, top: 78, ground: 0 }); const trunk = pieces.filter((p) => p[6]); main.geometry.setAttribute("position", ribbon(trunk, ear, 0.95)); halo.geometry.setAttribute("position", ribbon(trunk, ear, 3.4)); side.geometry.setAttribute("position", ribbon(pieces.filter((p) => !p[6]), ear, 0.45));
@@ -79,7 +81,7 @@ void main(){ vec3 v = normalize(d); float up = max(v.y, 0.0); vec3 low = mix(vec
             if (k < 1) { k = Math.min(1, k + dt / 5); now = blend(from, to, k); } const w = gust(now.wind, t); wind.uWind.value = w; wind.uTime.value = t; let lit = 0;
             if (kind === "storm" && k > 0.6 && (next -= dt) < 0) { this.strike(ear); next = 6 + ((seed * 53) % 9); }
             if (bolt) { bolt.s += dt; const f = flash(bolt.s); lit = still ? 0.25 * f : f; for (const [m, a] of [[main, 1], [side, 0.8], [halo, 0.22]]) { m.visible = f > 0.02; m.material.opacity = a * f; } if (!bolt.heard && bolt.s >= bolt.after) { bolt.heard = true; if (this.onThunder) this.onThunder(bolt); } if (bolt.heard && bolt.s > 2) bolt = null; }
-            const u = dome.material.uniforms; u.t.value = t * (0.6 + now.wind); u.cover.value = now.cover; u.dark.value = now.dark; u.lit.value = lit; dome.position.copy(eye); rain.visible = now.rain > 0.01; const r = rain.material.uniforms; r.t.value = t; r.eye.value.copy(eye); r.wind.value = w; r.much.value = now.rain;
+            const u = dome.material.uniforms; u.t.value = t * (0.6 + now.wind); u.cover.value = now.cover; u.dark.value = now.dark; u.lit.value = lit; this.at(eye); rain.visible = now.rain > 0.01; const r = rain.material.uniforms; r.t.value = t; r.wind.value = w; r.much.value = now.rain;
             scene.fog.color.copy(day).lerp(grey, now.dark); scene.fog.near = now.fog[0]; scene.fog.far = now.fog[1]; sun.intensity = base.sun * (1 - 0.88 * now.dark); hemi.intensity = base.hemi * (1 - 0.42 * now.dark); light.intensity = 1.6 * lit; return { wind: w, swell: now.swell, lit };
         },
     };

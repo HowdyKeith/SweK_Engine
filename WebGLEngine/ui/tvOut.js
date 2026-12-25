@@ -18,6 +18,7 @@
 //
 // THE TV TALKS BACK: watch() polls /tv/status while something plays and describe() turns it into what TV OFF shows -- who is connected, who dropped out or
 // came back, and the TV's own user ending it -- coloured green, amber or red; a stream that ends tells the page why.
+import { createSteadyClock } from "./steadyClock.mjs";
 
 /** One live frame as the bridge reads it. Pure. */
 export function encodeLiveFrame(keyframe, ptsUs, au, audio = false) {
@@ -160,7 +161,7 @@ export async function startLive(to, { canvas = pickCanvas(), fps = 30, bitrate =
     // the frame is drawn into an even-sized canvas of the encoder's size, so any page canvas works
     const scratch = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(width, height) : Object.assign(document.createElement("canvas"), { width, height }), g = scratch.getContext("2d");
     const st = { audio: !!audioTrack, audioWhy, audioSent: 0, endedWhy: null, frames: 0, sent: 0, keys: 0, skipped: 0, bytes: 0, ended: false, error: null, codec: config.codec, width, height, session, sessions: begun.sessions || [session], refused: begun.failed || [], left: [] };
-    let wantKey = true, timer = 0;
+    let wantKey = true;
     const enc = new VideoEncoder({ output: (chunk) => { const au = new Uint8Array(chunk.byteLength); chunk.copyTo(au); if (ws.readyState === 1) { ws.send(encodeLiveFrame(chunk.type === "key", chunk.timestamp, au)); st.sent++; if (chunk.type === "key") st.keys++; st.bytes += au.byteLength; } }, error: (e) => { st.error = String(e.message || e); stop(); } });
     enc.configure(config);
     ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === "keyframe") wantKey = true; else if (m.type === "left") st.left.push({ to: m.to, why: m.why }); else if (m.type === "ended" || m.type === "error") { st.error = m.error || null; st.endedWhy = m.why || m.error || null; stop(); } };
@@ -183,9 +184,11 @@ export async function startLive(to, { canvas = pickCanvas(), fps = 30, bitrate =
         const frame = new VideoFrame(scratch, { timestamp: Math.round((performance.now() - t0) * 1000) });
         enc.encode(frame, { keyFrame: wantKey || st.frames % (fps * 2) === 0 }); frame.close(); wantKey = false; st.frames++;
     };
-    timer = setInterval(tick, 1000 / fps);
-    function stop() { if (st.ended) return; st.ended = true; clearInterval(timer); try { if (audioReader) audioReader.cancel(); if (audioTrack) audioTrack.stop(); } catch { /* gone */ } try { enc.close(); } catch { /* closed */ } try { ws.close(); } catch { /* closed */ } if (_live === ctl) _live = null; }
-    async function end() { if (st.ended) return; clearInterval(timer); try { await enc.flush(); if (ws.readyState === 1) ws.send(JSON.stringify({ type: "end" })); } catch { /* the encoder or the bridge has gone */ } stop(); }
+    // 2026-12-25 -- by a clock that goes on while the page is behind another (ui/steadyClock.mjs): a browser slows a hidden page's own timers to one a second, and the TV had one picture a second
+    const beat = createSteadyClock(); let off = null, next = performance.now(); (function go() { if (st.ended) return; tick(); const now = performance.now(); next = Math.max(next + 1000 / fps, now); off = beat.after(next - now, go); })();
+    const still = () => { if (off) off(); beat.stop(); };
+    function stop() { if (st.ended) return; st.ended = true; still(); try { if (audioReader) audioReader.cancel(); if (audioTrack) audioTrack.stop(); } catch { /* gone */ } try { enc.close(); } catch { /* closed */ } try { ws.close(); } catch { /* closed */ } if (_live === ctl) _live = null; }
+    async function end() { if (st.ended) return; still(); try { await enc.flush(); if (ws.readyState === 1) ws.send(JSON.stringify({ type: "end" })); } catch { /* the encoder or the bridge has gone */ } stop(); }
     const ctl = { stop, end, stats: () => ({ ...st }) };
     _live = ctl; window.__tvLive = ctl;
     return ctl;
