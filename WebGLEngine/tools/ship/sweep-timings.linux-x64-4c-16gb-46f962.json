@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-24T00:03:40.921Z",
+ "captured": "2026-12-25T05:55:01.813Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -296,7 +296,9 @@
   "tools/ship/rtViewerMetal-selfcheck.mjs": 4318,
   "tools/ship/subRidgePassStudy-selfcheck.mjs": 23030,
   "tools/ship/wetGround-selfcheck.mjs": 41,
-  "tools/ship/wetGroundRun-selfcheck.mjs": 74055
+  "tools/ship/wetGroundRun-selfcheck.mjs": 74055,
+  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": 23701,
+  "tools/ship/flyEscapeJump-selfcheck.mjs": 20276
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -592,7 +594,9 @@
   "tools/ship/rtViewerMetal-selfcheck.mjs": "2026-12-24T00:03:40.921Z",
   "tools/ship/subRidgePassStudy-selfcheck.mjs": "2026-12-24T00:03:40.921Z",
   "tools/ship/wetGround-selfcheck.mjs": "2026-12-24T00:03:40.921Z",
-  "tools/ship/wetGroundRun-selfcheck.mjs": "2026-12-24T00:03:40.921Z"
+  "tools/ship/wetGroundRun-selfcheck.mjs": "2026-12-24T00:03:40.921Z",
+  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": "2026-12-25T05:55:01.813Z",
+  "tools/ship/flyEscapeJump-selfcheck.mjs": "2026-12-25T05:55:01.813Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -888,7 +892,9 @@
   "tools/ship/rtViewerMetal-selfcheck.mjs": "alone",
   "tools/ship/subRidgePassStudy-selfcheck.mjs": "alone",
   "tools/ship/wetGround-selfcheck.mjs": "alone",
-  "tools/ship/wetGroundRun-selfcheck.mjs": "alone"
+  "tools/ship/wetGroundRun-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeJump-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -1184,7 +1190,9 @@
   "tools/ship/rtViewerMetal-selfcheck.mjs": 0,
   "tools/ship/subRidgePassStudy-selfcheck.mjs": 0,
   "tools/ship/wetGround-selfcheck.mjs": 0,
-  "tools/ship/wetGroundRun-selfcheck.mjs": 0
+  "tools/ship/wetGroundRun-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeJump-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -2413,6 +2421,12 @@
   ],
   "tools/ship/wetGroundRun-selfcheck.mjs": [
    74055
+  ],
+  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": [
+   23701
+  ],
+  "tools/ship/flyEscapeJump-selfcheck.mjs": [
+   20276
   ]
  }
 }

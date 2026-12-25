@@ -17929,6 +17929,18 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "the gate of the round that shows the escape circuit the published model's jump, with its verdict, run alone through node tools/ship/boxTimings.mjs --record <gate> --times 1 on 2026-12-25 (the box is " +
             "linux-x64-4c-16gb-142c0d, which does not own the shared record, so its own holds it), exit 0: flyEscapeCopy 79721 ms. Its sabotages are logged in its own header.",
     }),
+    since700: Object.freeze({
+        at: "escape round 38's registration and code, and the page of the jump, 2026-12-25", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyEscapeJump-selfcheck.mjs",
+            "tools/ship/flyEscapeOpenEye-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of the round that trains the escape circuit with an eye that does not stop, before its run, and the gate of fly-escape.html's second view (three flies meet one strike), timed through node " +
+            "tools/ship/boxTimings.mjs --record <gate>,<gate> --times 1 on 2026-12-25 (the box is linux-x64-4c-16gb-46f962, which does not own the shared record, so its own holds them), exit 0: flyEscapeOpenEye " +
+            "23701 ms, flyEscapeJump 20276. Their sabotages are logged in their own headers.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

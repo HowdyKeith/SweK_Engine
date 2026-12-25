@@ -1117,8 +1117,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-24 (what the rig's verify found): +1 gate, recordedPow, the shared spelling: 3282/3247/3188/3073 -> 3283/3248/3189/3074. Read off the gate.
     // 2026-12-24 (v4952 merged into the escape-and-tally branch): +2 gates, flyGainWhereToCorrect and flyEscapeOn -selfcheck, the shared spelling: 3282/3247/3188/3073 -> 3284/3249/3190/3075. Read off the gate's own DRIFTED line.
     // 2026-12-25 (main's v4952 release merged into the escape-and-tally branch, with escape round 37): recordedPow beside the two above, and flyEscapeCopy -selfcheck, the shared spelling: 3282/3247/3188/3073 -> 3286/3251/3192/3077. Read off the gate's own DRIFTED line.
-    gates: 3286, usesOk: 3251, definesOk: 3192, importsOk: 0,
-    distinctDefinitions: 77, nameFirst: 3077, condFirst: 100, unknownSignature: 74,
+    // 2026-12-25 (escape round 38 and the page of the jump): +2 gates, flyEscapeOpenEye and flyEscapeJump -selfcheck, the shared spelling: 3286/3251/3192/3077 -> 3288/3253/3194/3079. Read off the gate's own DRIFTED line.
+    gates: 3288, usesOk: 3253, definesOk: 3194, importsOk: 0,
+    distinctDefinitions: 77, nameFirst: 3079, condFirst: 100, unknownSignature: 74,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
