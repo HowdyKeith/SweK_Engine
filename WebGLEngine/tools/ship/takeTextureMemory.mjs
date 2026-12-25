@@ -12,8 +12,8 @@ import { SECURE_HOST } from "./webgpuHarness.mjs";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL } from "./playwrightResolve.mjs";
 import { PRESENT_ARGS } from "./presentArgs.mjs";
 
-const pw = resolvePlaywright(createRequire(import.meta.url)), why = browserSkipReason(pw && pw.chromium, null, HEADLESS_SHELL);
-if (!pw || why) { console.error("takeTextureMemory: " + (why || "playwright not resolvable")); process.exit(2); }
+const { chromium, from } = resolvePlaywright(createRequire(import.meta.url)), why = browserSkipReason(chromium, from, HEADLESS_SHELL);
+if (why) { console.error("takeTextureMemory: " + why); process.exit(2); }
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const jobs = Number(arg("--jobs", "4")), settle = Number(arg("--settle", "6000")), only = arg("--only", ""), out = path.resolve(ENG, arg("--out", "brain/texture_memory.json"));
 const ROOT = path.resolve(arg("--root", ENG)), pages = only ? only.split(",") : fs.readdirSync(ROOT).filter((f) => f.endsWith(".html")).sort();
@@ -21,7 +21,7 @@ const MIME = { ".js": "text/javascript", ".mjs": "text/javascript", ".html": "te
 const srv = http.createServer((q, s) => { const f = path.join(ROOT, decodeURIComponent(String(q.url).split("?")[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end("no"); } s.writeHead(200, { "Content-Type": MIME[path.extname(f)] || "application/octet-stream" }); s.end(fs.readFileSync(f)); });
 await new Promise((r) => srv.listen(0, SECURE_HOST, r));
 const base = `http://${SECURE_HOST}:${srv.address().port}/`, rows = [], queue = [...pages], t0 = Date.now();
-const launch = () => pw.chromium.launch({ executablePath: HEADLESS_SHELL, args: [...PRESENT_ARGS] });
+const launch = () => chromium.launch({ executablePath: HEADLESS_SHELL, args: [...PRESENT_ARGS] });
 const one = async (browser, page, patience = 25000) => {
     const row = { page, ok: false, missing: [] }, ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     try {

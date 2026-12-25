@@ -106,8 +106,10 @@ const cam = { turn: 4.2, tilt: 0.09, far: 12 }; let paused = false, busy = false
 out.addEventListener("pointerdown", (e) => { out.setPointerCapture(e.pointerId); const x0 = e.clientX, y0 = e.clientY, a = cam.turn, b = cam.tilt; out.onpointermove = (m) => { cam.turn = a - (m.clientX - x0) * 0.006; cam.tilt = Math.min(1.35, Math.max(-0.08, b + (m.clientY - y0) * 0.005)); }; out.onpointerup = out.onpointercancel = () => { out.onpointermove = null; }; });
 out.addEventListener("wheel", (e) => { e.preventDefault(); cam.far = Math.min(300, Math.max(4, cam.far * Math.exp(e.deltaY * 0.001))); }, { passive: false });
 try {
-  if (!navigator.gpu) throw new Error("This page draws with WebGPU, and this browser does not have it. A current Chrome, Edge or Safari does.");
-  const off = document.createElement("canvas"); off.width = off.height = 16; const dev = await requestDevice(off, { backend: "webgpu", offscreen: true }), gpu = dev.gpu, ctx = out.getContext("webgpu"), format = navigator.gpu.getPreferredCanvasFormat();
+  if (!navigator.gpu) { const P = await import("/ui/webgpuProbe.mjs"), why = P.describeWebGPU({ navigator, isSecureContext: window.isSecureContext, location }); P.showOriginBanner(why);   // over plain http from another machine it is the address, not the browser
+    throw new Error(why.reason === "insecure-origin" ? why.message : "This page draws with WebGPU, and this browser does not have it. A current Chrome, Edge or Safari does."); }
+  const off = document.createElement("canvas"); off.width = off.height = 16; const dev = await requestDevice(off, { backend: "webgpu", offscreen: true }), gpu = dev.gpu; if (!gpu) throw new Error("This page draws with WebGPU. This browser has it, but found no graphics card it can use for it.");
+  const ctx = out.getContext("webgpu"), format = navigator.gpu.getPreferredCanvasFormat();
   ctx.configure({ device: gpu, format, alphaMode: "opaque" }); gpu.addEventListener("uncapturederror", (e) => stop("The graphics card reported an error: " + e.error.message.slice(0, 300)));
   const units = M.latticeUnits(await load("/vendor/male-cns/giant-fiber-visual-retinotopy.json"), { side: "R" }).units, { eye, map, wide, left } = pageEyes(await load("/brain/flyLatticeCalibration48Run.json")), card = await createRainEye({ gpu, eye }), lenses = eye.n / 2, places = L.cellPlaces({ ...eye, n: lenses }, F.azelOf, F.tangentBasis);
   let draw = false, world = {}; const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;   // someone who asked for less motion gets a flash a third as bright
