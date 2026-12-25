@@ -7478,3 +7478,105 @@ node tools/flyDayStage15bAgg.mjs brain/flyDay-stage15b.node.json brain/flyDay-st
 **Found by this read, not fixed.** The words of a walk that reached neither source read "it ended **-** cm from them": 15a's `walkWords` prints the two distances from `left`, and this stage's record keeps the five fields SAME-15a compares and not that pair, so the dash stands in for them -- on the page as in the read. No row reads `left`, and both registered runs hold what 28.2 asked for, so neither run was made again for it; the next stage to touch this record should carry the pair.
 
 **NOT CHECKED, still** (28.6 stands, and the two reads above do not touch it). Nothing here says the fly's own brain decides to go walking after it has eaten: the clock is a script, the walker is behavioural, and one day's memory still does not reach the next. The 80 days without the walk upwind carry the six-act day by 28.7's amendment, not a measured walk of their own. D3-FOLLOW is this container's headless Chromium on four cores, with no WebGPU device asked for; no hardware adapter has drawn this act.
+
+## 29. STAGE 16 REGISTRATION: the jump's motor end (2026-12-25, written after 15b's read (28.8) and before any code for it; not one output row of the Giant Fiber has been read, and the three tables are not on this machine; Keith: "Register stage 16")
+
+**Stage 16 is the backlog's** (`brain/BACKLOG_2026-12-24_FLY_DAY.md`, "past stage 15", written 2026-12-24 as an idea with no forecast): "**the jump's motor end.** Does the Giant Fiber reach the jump muscle's motor neuron (TTMn) directly, and the flight muscles' (DLMn) through PSI, as the classic escape pathway has it? A wiring check like 12a′ and 12a″." Keith asked for it by name. It reads the **output** side of the two cells every threat act in this day already spikes.
+
+### 29.1 What was read or seen before this registration (said first)
+
+- **The Giant Fibers' output side has never been read in this tree.** Everything about them so far is their inputs: FOLLOW-UP 1 and 2 of `brain/FLY_VISUAL_INPUTS_WIP.md` (their 1,455 input rows from 1,261 cells, 36,735 synapses, by transmitter and by type), `giant-fiber-input-signs.json`, `giant-fiber-inhibition.json`, 12a's `ear-circuit.json` (the ear's route **into** them) and 12a″'s `gf-two-step.json` (every input row, and each input's own input). `giant-fiber-circuit.json` is the GFC1 to GFC4 types from a Neuprint fetch (34 neurons, 313 edges), not DNp01's targets. **Not one row out of a Giant Fiber has been read, here or anywhere in this branch.**
+- **The two cells:** 12a's DNp01 bodies, **10001 (right) and 10010 (left)** (21.2, 24.2). The threat act's Giant Fiber spikes (stages 1 to 10) are a model's, not these bodies' synapses.
+- **The nerve cord is in the tables.** 24.1 read that the Giant Fibers' input types include a nerve-cord interneuron (IN00A062) and ascending neurons (AN12B001, AN19A038), so cells of the nerve cord carry rows in these tables (an inference from those names, by the nerve cord's naming as I recall it).
+- **The three tables** (`vendor/male-cns/PROVENANCE.md`, read for this): `body-annotations-male-cns-v1.0-minconf-0.5.feather` (14,483,314 bytes, sha256 `2177e246…`), `body-neurotransmitters-male-cns-v1.0.feather` (43,282,834, `95c92892…`), `connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather` (502,169,298, `5c536423…`, 25,568,639 rows), from the public release bucket `https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/`, no token and no Neuprint query. **They are not on this machine:** the scratch copy that 12a to 12a″ used is gone (looked for by `find`, none, 2026-12-25), so this stage must download them again -- about **560 MB** -- and check all three by sha256 before anything is extracted. `pyarrow` 27.0.0 is installed (checked).
+- **The weights are chemical synapses.** The release's significant-only weights count chemical contacts; **the classic Giant Fiber route to the jump muscle is a mixed synapse, electrical and chemical** (from memory). A small count here would not say the path is weak, and no count here can say it is electrical.
+- **The classic escape pathway, from memory, not read:** the Giant Fiber drives **TTMn**, the tergotrochanteral ("jump") muscle's motor neuron, through a mixed synapse on each side; it drives **PSI**, the peripherally synapsing interneuron, which drives the **DLMn**, the dorsal longitudinal (wing downstroke) muscles' motor neurons; the Giant Fiber is not described as driving DLMn directly. No paper for this is in the tree, and nothing of it has been checked against any data.
+- **Whether the release names those cells at all is unchecked.** The nerve cord's own release names TTMn and PSI by those names as I recall it, and this release's nerve-cord types may or may not follow it.
+- **No code for this exists.** No output row, no type list and no count has been computed for this section.
+
+### 29.2 Fixed choices
+
+- **The Giant Fibers:** the two bodies whose type is DNp01, found as `tools/maleCnsGfInputs.py` finds them (24.2's rule). The extract stops unless the annotations hold exactly two.
+- **An output of a Giant Fiber:** a body with a row **from** one of them in the significant-only weights (FOLLOW-UP 1's definition, the other way round).
+- **The three groups, by the release's type names**, upper-cased, spaces and underscores dropped:
+  - **TTM:** a name that starts with `TTMN`;
+  - **PSI:** a name that is `PSI`, or starts with `PSI` followed by a digit or a letter that is not another letter of a word (`PSI1`, `PSIL`; not `PSILOCYBIN`-like names, which is why the match is reported in full);
+  - **DLM:** a name that contains `DLM`.
+  - **Every matched type is reported with its cells and sides,** so a wrong match is visible in the read, and so is a group with no match.
+- **One step:** D1(g → G) is the sum of the weights of g's rows onto group G's cells.
+- **Two steps through PSI:** D2(g → G) = Σ over x in PSI of w(g → x) × w(x → G) / in(x), where in(x) is x's input synapses in the table (every row onto it). A term with in(x) = 0 is 0. The unit is synapses onto G weighted by the share of x's input the Giant Fiber gives. **It is 24.2's measure in the other direction,** and the same proxy: it is wiring, not activity.
+- **The sign** of a step is the sender's predicted transmitter (`consensus_nt`), as 24.2 reads it: acetylcholine exciting, GABA and glutamate inhibiting, anything else or none neither.
+- **Sides:** each cell by `somaSide`, falling back to `rootSide`; "the Giant Fiber" without a side is both summed. A group's cells are reported by side.
+- **The data:** new **`vendor/male-cns/gf-outputs.json`**, from the same three tables by a new extract run twice. It holds:
+  - the two Giant Fibers, with their annotation and predicted transmitter;
+  - **every output row of the two**, with each target's annotation (type, instance, somaSide, rootSide, statusLabel), its `type_pre` fallback, its predicted transmitter, and its own input (`inSynapses`, `inRows`);
+  - **every output row of every PSI cell** among those targets, with the same fields for each of their targets, so that D2 can be made without a fourth pass.
+- **The numbers** are floating point; the reader prints them to 3 places.
+
+### 29.3 Rows
+
+| row | what | rule |
+|---|---|---|
+| **FETCH** (integrity) | The three tables' sha256 against PROVENANCE.md's; every output row of the two Giant Fibers read; the extract run twice and equal but for `fetchedAt`; the record this section's; the two Giant Fibers are 12a's bodies 10001 and 10010, typed DNp01 on the sides 12a gives them; every target's `inSynapses` is at least the synapses it takes from the Giant Fibers; the file's own counts agree with its rows | All hold, or nothing is read |
+| **NAMED** | The release names the three groups: at least one TTM type, at least one PSI type, at least one DLM type | Predicted: all three are named |
+| **TTM** | The Giant Fiber's chemical synapses onto TTM, direct | Predicted: at least one synapse from **each** Giant Fiber onto a TTM cell |
+| **PSI** | The Giant Fiber onto PSI, direct | Predicted: at least 10 synapses from **each** Giant Fiber onto a PSI cell |
+| **DLM-2** | The Giant Fiber onto DLM, direct against through PSI | Predicted: D2 through PSI is greater than D1 direct |
+| **SPREAD** | Where the Giant Fiber's chemical output goes | Predicted: TTM, PSI and DLM together take **less than half** of the Giant Fibers' output synapses |
+| reported | see below | - |
+
+**If NAMED misses on a group,** every row that needs that group is **NOT WEIGHED** and said so, as 21.8 did when FETCH missed; the Brier score is then over the rows that could be weighed, and the read says which.
+
+**Reported, not rows:**
+- the Giant Fibers' output: rows, targets, synapses, and the 20 largest target types with their cells, synapses and sides;
+- for each group: every matched type, its cells, their sides, and the synapses from each Giant Fiber;
+- D1 and D2 onto TTM, PSI and DLM, by Giant Fiber and by side, and by sign;
+- the PSI cells' 20 largest targets, and how much of each PSI cell's input the Giant Fiber gives;
+- the output by the targets' predicted transmitter, and how many targets the annotations do not type;
+- how much of the Giant Fibers' output goes to cells that are in 12a's circuit or in `gf-two-step.json`'s inputs (a cell that is both an input and a target).
+
+**What the read can say** (rules fixed now; inferences, not verdicts):
+- **TTM and PSI holding** says the classic first synapse is in this male's wiring as a chemical contact too, at a size the read reports. **If either misses, that says nothing about the electrical synapse** the classic account rests on: these tables cannot see it.
+- **DLM-2 holding** says the wing muscles' motor neurons are reached through PSI rather than straight from the Giant Fiber, as the classic account has it.
+- **SPREAD holding** says the jump's three cells are a small part of what the Giant Fiber's chemical synapses touch, and the report names the rest.
+- **NAMED missing** says only that this release does not use those names: the cells may be there under others, and the read would say which types its matches found.
+- There is no claim and no verdict: this is a wiring check, like 12a′ and 12a″.
+
+### 29.4 Forecasts (written now, before any code for this and before the download)
+
+| row | forecast | why |
+|---|---|---|
+| FETCH | 90% | 12a″'s machinery, which held twice, on the same tables; the new risk is the 560 MB download and an output row's definition |
+| NAMED | 80% | The nerve cord's own release names TTMn and PSI (from memory), and this release's nerve-cord cells carry its naming (24.1's IN00A062, AN12B001). The risk is DLM: the downstroke motor neurons may be named by hemilineage or as `MN` something |
+| TTM | 70% | The synapse is mixed, and the table counts only its chemical half, in a significant-only slice. The classic account is strong, so the contact should be annotated at all; **both** sides are asked for |
+| PSI | 55% | The same, with a threshold of 10 a side. I know of no count for it, and PSI's own synapse from the Giant Fiber is described as electrical first |
+| DLM-2 | 80% | If PSI is named and reached, its output to the downstroke muscles is its whole point; the direct route is not in the classic account |
+| SPREAD | 75% | The Giant Fiber is a large cell with thousands of output synapses in a nerve cord full of interneurons, and the three groups are a handful of cells |
+
+**The Brier score:** over FETCH and the five rows (6 terms). If FETCH misses, nothing is read and the score is FETCH's alone.
+
+### 29.5 The build (after this commit), the fetch, the read, the cost
+
+- **New:**
+  - `tools/maleCnsGfOutputsExtract.py`: the extract (29.2), three streamed passes over the weights;
+  - `brain/flyGfJump.mjs`: the groups' match rule, the measures, the rows, the readings, the Brier score and FETCH;
+  - `tools/flyGfJumpFetch.mjs`: it hashes the three tables and stops unless all three are PROVENANCE.md's, runs the extract twice, compares the runs, copies the file to `vendor/male-cns/gf-outputs.json` and writes the record `brain/flyDay-stage16.fetch.json`;
+  - `tools/flyDayStage16Agg.mjs <outputs> <record>`: the one reader, committed before the fetch;
+  - `tools/ship/flyGfJump-selfcheck.mjs`: the pure gate, on made-up tables that pyarrow writes, never the release's. It also checks this section's words;
+  - `tools/flyGfJumpSweep.mjs`: its mutation sweep.
+- **Changed:** `vendor/male-cns/PROVENANCE.md` gains this file's entry. No module of any earlier stage is touched.
+- **Then the download and the fetch,** the three tables to a directory of their own outside the repo, checked by sha256; the file, its record and the PROVENANCE.md entry committed unread.
+- **Then the read:** `node tools/flyDayStage16Agg.mjs vendor/male-cns/gf-outputs.json brain/flyDay-stage16.fetch.json`, once, as 29.8.
+- **Cost:** **about 560 MB downloaded** (the three tables), which 12a to 12a″ had in hand and this session does not; minutes for three streamed passes over 25.6 million rows; the file a few megabytes (the Giant Fibers' targets and the PSI cells'). The sweep in fresh copies, in parts.
+- **The note's gates** gain this one, making 23.
+
+### 29.6 NOT CHECKED (planned)
+
+- **Electrical synapses.** The classic route's core. Nothing in these tables sees a gap junction, and no row here can.
+- **The muscles.** No muscle is in a connectome: TTM and DLM are read through their motor neurons' names only.
+- **Whether the jump happens.** No model is run in this stage; the threat act's Giant Fiber spike (stages 1 to 10) is not connected to anything read here.
+- **The sign.** Transmitters are the release's predictions, read as 24.2 reads them.
+- **The measure.** A share of a cell's input is not a share of its drive: no threshold, no timing, no other input's activity.
+- **Paths of three steps or more,** and any route to the leg or neck motor neurons.
+- **The female.** This is the male CNS release only.
+- **The weak synapses** the significant-only table drops, and any target the annotations do not type.
