@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "4c3fd264af1964568ed366a4276935b84ddb601c",
+ "head": "8b466895b3af109b4c3628d1ce7fe6eee90b6a4f",
  "bodies": {
   "abyssal-garden": [
    {
@@ -26,7 +26,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1501146,
-    "sha": "4bf1f45d7974f1666819dde39d780f488b617426"
+    "sha": "8b466895b3af109b4c3628d1ce7fe6eee90b6a4f"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -198,7 +198,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 45566,
-    "sha": "31bc59f06de4f71b96701166b60d51293884f979"
+    "sha": "8b466895b3af109b4c3628d1ce7fe6eee90b6a4f"
    },
    {
     "path": "finger-layer.html",
@@ -652,7 +652,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1501146,
-    "sha": "4bf1f45d7974f1666819dde39d780f488b617426"
+    "sha": "8b466895b3af109b4c3628d1ce7fe6eee90b6a4f"
    },
    {
     "path": "clients.html",
@@ -1422,7 +1422,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1501146,
-    "sha": "4bf1f45d7974f1666819dde39d780f488b617426"
+    "sha": "8b466895b3af109b4c3628d1ce7fe6eee90b6a4f"
    },
    {
     "path": "aquarelle.html",
@@ -1457,7 +1457,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 45566,
-    "sha": "31bc59f06de4f71b96701166b60d51293884f979"
+    "sha": "8b466895b3af109b4c3628d1ce7fe6eee90b6a4f"
    },
    {
     "path": "avatarpreview.html",
