@@ -6,6 +6,10 @@
       "label": "KAIJU + TERRAIN"
     },
     {
+      "id": "world",
+      "label": "WORLD"
+    },
+    {
       "id": "real_terrain",
       "label": "REAL TERRAIN"
     },

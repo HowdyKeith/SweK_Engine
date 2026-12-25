@@ -459,13 +459,14 @@ console.log("\n9. A RESOLVED PLAYWRIGHT IS A PATH, AND THE LIST IS THE ONLY PLAC
 //   H4 a throwing callback swallowed                             -> 1 red here
 //   H5 heldFrames saying 0, not -1, for a page with no hold -> 1 red    H6 holdFrames ignoring the interval it is given -> 1 red
 //      (H5 and H6 were added after v4923's first verdict: definitionGates found holdFrames and heldFrames named by no gate)
+//   H7 cancelling does nothing, as until v4952 -> 1 red (the cancelled one runs)    H8 the browser's own ids not passed on -> 1 red
 //   G1-G4 the hold not installed in subAquariumPage, avatarFraming, seaThree, orreryPost -> 1 red in each, its own held row, reading -1
 // ---- v4923 -- THE FRAME HOLD, ON A FAKE CLOCK (no browser: the function is plain JavaScript run against a stand-in window) ----
 console.log("\nTHE FRAME HOLD -- frameHold() against a fake window and a clock this gate turns");
 {
     const { frameHold, FRAME_HOLD_MS } = await import("./playwrightResolve.mjs");
-    const pending = [], errs = [], ran = [];
-    const fakeWin = { requestAnimationFrame: (cb) => { pending.push(cb); return pending.length; } };
+    const pending = [], errs = [], ran = [], passedOn = [];
+    const fakeWin = { requestAnimationFrame: (cb) => { pending.push(cb); return pending.length; }, cancelAnimationFrame: (id) => { passedOn.push(id); } };
     const tick = (t) => { const run = pending.splice(0); for (const cb of run) cb(t); };     // the browser presenting one frame at time t
     const realWin = globalThis.window, realTimeout = globalThis.setTimeout;
     globalThis.window = fakeWin; globalThis.setTimeout = (f) => { try { f(); } catch (e) { errs.push(String(e.message)); } };
@@ -486,6 +487,10 @@ console.log("\nTHE FRAME HOLD -- frameHold() against a fake window and a clock t
         let after = 0; window.requestAnimationFrame(() => { throw new Error("planted"); }); window.requestAnimationFrame(() => { after++; });
         for (let t = 1201; t <= 1400; t += 1000 / 60) tick(t);
         ok("a callback that throws is re-thrown on a timer and does not stop the ones behind it", after === 1 && errs.includes("planted"), `after ${after}, errors ${JSON.stringify(errs)}`);
+        // a callback that is cancelled while it waits: it does not run, the one next to it does, and an id that is not the hold's goes to the browser
+        let gone = 0, kept = 0; const id = window.requestAnimationFrame(() => { gone++; }); window.requestAnimationFrame(() => { kept++; }); window.cancelAnimationFrame(id); window.cancelAnimationFrame(3);
+        for (let t = 1401; t <= 1600; t += 1000 / 60) tick(t);
+        ok("a callback cancelled while it waits does not run, the one behind it does, and an id of the browser's own is passed on to it", gone === 0 && kept === 1 && passedOn.join() === "3", `cancelled one ran ${gone} times, the other ${kept}, passed on: ${passedOn.join() || "none"}`);
     } finally { globalThis.window = realWin; globalThis.setTimeout = realTimeout; }
     // holdFrames installs frameHold, with its ms, on whatever it is handed (a Page or a BrowserContext); heldFrames reads the
     // count back and says -1 for a page the hold was never installed on, or one that cannot be asked.
