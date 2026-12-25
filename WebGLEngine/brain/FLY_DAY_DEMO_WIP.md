@@ -7630,3 +7630,30 @@ The sixteen that held: the file parses, 12a's circuit and 12a″'s inputs parse,
 **So this is a fault in the reader's own check, not a fault in the data**, and 0.8100 is what it cost: FETCH was forecast at 90%, and the first read of this stage missed it. Nothing of the file was read: the only numbers above that come from it are counts the extract itself printed at the fetch (655 rows, 548 targets, 2 via cells), the two Giant Fibers' bodyIds, types and sides, and the tables' hashes. **No synapse count, no type list, no measure and no row has been read.**
 
 What follows is 12a's path when its FETCH missed (21.8 to 21.11): the check is corrected to the rule 29.3 registered, the gate is made to hold a realistic record so that the old behaviour cannot pass again, the sweep is re-run, and the file is read a second time (29.10), which carries its own Brier score. **29.4's forecasts are not changed, and this read's 0.8100 stands.**
+
+### 29.9 The correction (2026-12-25, after 29.8's read and before the second read; the file in the tree was not touched)
+
+**What 29.8 found was wrong in the reader, and only there.** 29.3 registered "the extract run twice and **equal but for `fetchedAt`**". `fetchCheck` asked for that AND for the two runs' raw sha256 to be equal, which no pair of runs can give.
+
+**The check now reads the registered rule, and one more check was added, so FETCH is stronger than before, not weaker** (17 checks, now 18):
+
+```
+  the extract ran twice and gave the same file but for fetchedAt
+      -- two extracts, each with a 64-character raw sha256, and the same canonical hash (the file without fetchedAt)
+  the file read here is the one the record names, and the first run's            (NEW)
+      -- sha256 of the very text being read = the record's outputs.sha256 = the first extract's sha256
+```
+
+The new check closes a hole the old one left: nothing before it tied **the file the reader is reading** to the file the fetch wrote. It hashes the text with 12a's own `flyEar.sha256`, and the gate checks that this is the same hash the fetch tool uses.
+
+**What the gate gained, so that 29.8's fault cannot pass again:**
+- its made-up record now has the shape a real record has -- the two runs' raw hashes **differ** (`a...` and `b...`) and their canonical hashes are **the same** -- and a check of its own says so, naming 29.8;
+- the stale spoil "the two extracts differ" is gone, because a second run's own raw hash differing is not a fault; the gate's head says why it is not in the list;
+- eight new spoils: the record names another file's hash; the file read is not the one the record names (one blank added to the text); the record's file hash is not the first run's; an extract's raw hash is missing; an extract's raw hash is not a hash; the record was written with three extracts; and with none at all;
+- every spoiled file is now hashed again before FETCH sees it, as the fetch would, so each spoil still misses for its own reason and no other.
+
+**The gate: 167 checks pass** (43 spoiled files and records among them). **The sweep: 207 mutants, every one red** (673 s, in four parts in fresh copies of the engine), eight of them on the corrected check and the new one. It took three rounds. The first left one green -- a loosened count of the extracts, which no record could show, because the new check counted them a second time; the hash check now leaves the counting to the check whose job it is, and a record with three extracts is spoiled. The second left one green -- a guard on the first extract, which only a record with no extract at all could show; the check now reads that extract defensively, so there is no guard to loosen, and a record with no extract is spoiled too (the sweep's header says so).
+
+**Said plainly, because it is a risk the rounds here are built to avoid:** this code was changed **after** the data was fetched and committed and after the registered read. Three things hold it honest. The change makes the code say what 29.3 already said, in 29.3's own words ("equal but for `fetchedAt`"), and 29.3 is committed at 4000c34c7, before the extract existed. The change only **adds** a condition (the file's own hash) and removes one the registration never asked for. And **no row, count, type or weight of `gf-outputs.json` was read while it was made**: the only numbers of the file anyone has seen are 29.8's -- 655 rows, 548 targets, 2 via cells -- which the extract printed at the fetch, before the first read.
+
+**29.4's forecasts are unchanged, and 29.8's 0.8100 stands.** The second read (29.10) carries its own Brier score over FETCH and the rows it can weigh.

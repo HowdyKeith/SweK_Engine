@@ -3,6 +3,8 @@
 // row at its bound and NOT WEIGHED where a group is unnamed; the readings; the Brier score; FETCH and each of its checks), the reader tools/flyDayStage16Agg.mjs (made-up worlds: the rows both ways,
 // FETCH missed, its lines), the fetch tools/flyGfJumpFetch.mjs (its pure parts) and tools/maleCnsGfOutputsExtract.py (python3 -I, on made-up Feather tables that pyarrow writes here), and then the
 // extract's own file through the reader, end to end.
+// 29.8's FAULT, now a check of its own: a real record's two runs have DIFFERENT raw sha256 (each file carries the second it was written) and the SAME canonical hash, so the made-up record here has just
+// that shape, and a second run's own raw hash is NOT spoiled in the list below -- FETCH must hold on it.
 // NOTHING HERE READS THE RELEASE'S TABLES OR ANY FILE IN vendor/male-cns BUT PROVENANCE.md: every cell, type, count and synapse is made up, the two Giant Fiber bodyIds aside (10001 and 10010, flyEar's
 // gate's). The made-up world's via cells have 64 and 16 synapses of input, so every two-step term is exact. Sections 9 and 10 are skipped, and say so, where python3 has no pyarrow.
 // SABOTAGE LOG: tools/flyGfJumpSweep.mjs applies its mutants one at a time and runs this gate; every mutant must turn it red.
@@ -28,7 +30,7 @@ const finish = () => {
     finished = true; fs.rmSync(TMP, { recursive: true, force: true });
     console.log(`\n${n - fails}/${n} checks pass${skipped ? ` (${skipped} skipped: see above)` : ""}`); if (fails) console.log(`${fails} FAILED`); process.exit(fails ? 1 : 0);
 };
-const shaFile = (p) => createHash("sha256").update(fs.readFileSync(p)).digest("hex");
+const shaText = (s) => createHash("sha256").update(s).digest("hex"), shaFile = (p) => createHash("sha256").update(fs.readFileSync(p)).digest("hex");
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const near = (a, b) => typeof a === "number" && Math.abs(a - b) < 1e-12;
 
@@ -150,9 +152,10 @@ function fileOf(sources, { name = W.name } = {}) {
 const PROV_SOURCES = { annotations: { file: TABLES.annotations.file, sha256: TABLES.annotations.sha256 }, weights: { file: TABLES.weights.file, sha256: TABLES.weights.sha256, rows: TABLES.weights.rows },
     neurotransmitters: { file: TABLES.neurotransmitters.file, sha256: TABLES.neurotransmitters.sha256 } };
 const FILE = fileOf(PROV_SOURCES);
+// as a real record is (29.8): each run's own file carries the second it was written, so the two RAW hashes differ and only the canonical ones (the file without fetchedAt) are the same
 const RECORD = { round: "fly-day-stage16", section: 29, what: "made up for the gate", when: "2026-12-25T00:00:00.000Z", tables: PROV_SOURCES, url: TABLES.url,
-    extracts: [{ sha256: "a".repeat(64), canonical: "b".repeat(64), seconds: 1, printed: "made up" }, { sha256: "a".repeat(64), canonical: "b".repeat(64), seconds: 1, printed: "made up" }],
-    outputs: { path: FILES.outputs, sha256: "c".repeat(64) }, command: "made up", python: "Python 3.x", pyarrow: "27.0.0" };
+    extracts: [{ sha256: shaText(JSON.stringify(FILE)), canonical: "c".repeat(64), seconds: 1, printed: "made up" }, { sha256: "b".repeat(64), canonical: "c".repeat(64), seconds: 1, printed: "made up" }],
+    outputs: { path: FILES.outputs, sha256: shaText(JSON.stringify(FILE)) }, command: "made up", python: "Python 3.x", pyarrow: "27.0.0" };
 const CIRCUIT = JSON.stringify({ neurons: [{ bodyId: 20007 }, { bodyId: 20009 }], edges: [] });                                // 12a's circuit, made up: it holds two of the targets
 const TWOSTEP = JSON.stringify({ inputs: [{ bodyId: 20009 }, { bodyId: 20003 }] });                                            // 12a″'s inputs, made up: two targets are also inputs
 
@@ -230,12 +233,18 @@ ok("a row that is not weighed is left out of the score and named", bSkip.n === 3
 sec("7. FETCH (integrity) and each of its checks");
 const F0 = Jump.fetchCheck({ outputsText: JSON.stringify(FILE), record: RECORD, circuitText: CIRCUIT, twoStepText: TWOSTEP });
 ok("FETCH holds on the made-up file and record", F0.held, F0.checks.filter((c) => !c.held).map((c) => c.name).join(" | "));
-ok("it makes every check 29.3 asks of it", F0.checks.length === 17, `${F0.checks.length} checks`);
+ok("it makes every check 29.3 asks of it", F0.checks.length === 18, `${F0.checks.length} checks`);
+ok("the hash it checks the file with is 12a's own", Ear.sha256("x") === shaText("x"));
+ok("a record whose two runs have the same RAW hash is not what the fetch writes, and FETCH does not ask for it (29.8's fault)",
+    Jump.fetchCheck({ outputsText: JSON.stringify(FILE), record: RECORD, circuitText: CIRCUIT, twoStepText: TWOSTEP }).held && RECORD.extracts[0].sha256 !== RECORD.extracts[1].sha256
+    && RECORD.extracts[0].canonical === RECORD.extracts[1].canonical, `${RECORD.extracts[0].sha256.slice(0, 8)} and ${RECORD.extracts[1].sha256.slice(0, 8)}`);
 ok("a file that does not parse makes its own check miss, by name", eq(Jump.fetchCheck({ outputsText: "{", record: RECORD, circuitText: CIRCUIT, twoStepText: TWOSTEP }).checks,
     [{ name: "gf-outputs.json parses", held: false, detail: "" }, { name: "12a's circuit and 12a″'s inputs parse", held: true, detail: "" }]),
     JSON.stringify(Jump.fetchCheck({ outputsText: "{", record: RECORD, circuitText: CIRCUIT, twoStepText: TWOSTEP }).checks));
 const spoil = (f, rec = (r) => r) => { const file = clone(FILE), record = rec(clone(RECORD)); f(file, record);
-    return Jump.fetchCheck({ outputsText: JSON.stringify(file), record, circuitText: CIRCUIT, twoStepText: TWOSTEP }); };
+    const text = JSON.stringify(file);
+    if (record.outputs && record.outputs.sha256 === RECORD.outputs.sha256) { record.outputs.sha256 = shaText(text); if ((record.extracts || [])[0]) record.extracts[0].sha256 = shaText(text); }   // the fetch hashes the file it wrote
+    return Jump.fetchCheck({ outputsText: text, record, circuitText: CIRCUIT, twoStepText: TWOSTEP }); };
 const SPOILS = [
     ["the file does not parse", null, (x) => Jump.fetchCheck({ outputsText: "{", record: RECORD, circuitText: CIRCUIT, twoStepText: TWOSTEP })],
     ["12a's circuit does not parse", null, () => Jump.fetchCheck({ outputsText: JSON.stringify(FILE), record: RECORD, circuitText: "{", twoStepText: TWOSTEP })],
@@ -247,10 +256,19 @@ const SPOILS = [
     ["the file's name is another", (f) => { f.name = "something else"; }],
     ["the record is another round's", (f, r) => { r.round = "fly-day-stage12a-two"; }],
     ["the record is another section's", (f, r) => { r.section = 24; }],
-    ["the two extracts differ", (f, r) => { r.extracts[1].sha256 = "d".repeat(64); }],
     ["the two extracts differ beyond fetchedAt", (f, r) => { r.extracts[1].canonical = "d".repeat(64); }],
     ["the record holds no canonical hash", (f, r) => { for (const e of r.extracts) delete e.canonical; }],
+    ["an extract's raw hash is missing", (f, r) => { delete r.extracts[1].sha256; }],
+    ["an extract's raw hash is not a hash", (f, r) => { r.extracts[1].sha256 = "short"; }],
+    ["the record names another file's hash", null, () => Jump.fetchCheck({ outputsText: JSON.stringify(FILE), record: { ...RECORD, outputs: { ...RECORD.outputs, sha256: "e".repeat(64) } },
+        circuitText: CIRCUIT, twoStepText: TWOSTEP })],
+    ["the file read is not the one the record names", null, () => Jump.fetchCheck({ outputsText: `${JSON.stringify(FILE)} `, record: RECORD, circuitText: CIRCUIT, twoStepText: TWOSTEP })],
+    ["the record's file hash is not the first run's", null, () => Jump.fetchCheck({ outputsText: JSON.stringify(FILE),
+        record: { ...RECORD, extracts: [{ ...RECORD.extracts[1], canonical: RECORD.extracts[0].canonical }, { ...RECORD.extracts[0], canonical: RECORD.extracts[0].canonical }] },
+        circuitText: CIRCUIT, twoStepText: TWOSTEP })],
     ["the record was written with one extract", (f, r) => { r.extracts = [r.extracts[0]]; }],
+    ["the record was written with three extracts", (f, r) => { r.extracts = [...r.extracts, { ...r.extracts[0] }]; }],
+    ["the record was written with no extract at all", (f, r) => { r.extracts = []; }],
     ["the record names another table", (f, r) => { r.tables.neurotransmitters.sha256 = "0".repeat(64); }],
     ["a Giant Fiber is another body", (f) => { f.gfs[0].bodyId = 99999; }],
     ["a Giant Fiber is of another type", (f) => { f.gfs[1].type = "DNp02"; }],
@@ -282,10 +300,11 @@ for (const [what, f, own] of SPOILS) {
 }
 
 sec("8. the reader on the made-up world");
+const recordFor = (text) => ({ ...RECORD, extracts: [{ ...RECORD.extracts[0], sha256: shaText(text) }, RECORD.extracts[1]], outputs: { ...RECORD.outputs, sha256: shaText(text) } });
 const RD = AGG.readStage16({ outputsText: JSON.stringify(FILE), record: RECORD, circuitText: CIRCUIT, twoStepText: TWOSTEP, paths: { outputs: "made-up.json", record: "made-up-record.json" } });
 ok("it reads: FETCH holds and every row comes", RD.fetch.held && eq(RD.rows, rows0) && !!RD.measures, RD.lines.filter((l) => /MISSED/.test(l)).join(" | ").slice(0, 200));
 ok("its first line names the section and the files it read", /stage 16 \(section 29\): made-up\.json, made-up-record\.json/.test(RD.lines[0]), RD.lines[0]);
-ok("it prints FETCH (integrity) HOLDS and each of its 17 checks", RD.lines.includes("FETCH (integrity) HOLDS") && RD.lines.filter((l) => /^ {2}held {2}/.test(l)).length === 17,
+ok("it prints FETCH (integrity) HOLDS and each of its 18 checks", RD.lines.includes("FETCH (integrity) HOLDS") && RD.lines.filter((l) => /^ {2}held {2}/.test(l)).length === 18,
     `${RD.lines.filter((l) => /^ {2}held {2}/.test(l)).length} held lines`);
 ok("it prints the outputs' counts", RD.lines.some((l) => /^THE OUTPUTS: 11 rows out of the two Giant Fibers onto 10 targets \(1 not in the annotations\), 230 synapses/.test(l)),
     RD.lines.find((l) => l.startsWith("THE OUTPUTS")));
@@ -303,10 +322,12 @@ ok("it says what the read can say, and that the electrical synapse is not read",
 ok("it prints the Brier score over six terms", RD.lines.some((l) => l.startsWith(`BRIER over 6 (FETCH and 5 of the five rows): ${b6.brier.toFixed(4)}`)), RD.lines.find((l) => l.startsWith("BRIER")));
 ok("it reports the via cells, their share of input, and the overlap", RD.lines.some((l) => /the via cells \(PSI\): 20003 PSI R \(acetylcholine\): from the GF 40 .*its own input 64 \(62\.5% of it\), out 40 synapses in 4 rows/.test(l))
     && RD.lines.some((l) => /onto cells 12a's circuit holds: 159 synapses \(69\.1%\)/.test(l)), RD.lines.find((l) => /the via cells \(PSI\)/.test(l)));
-const RDmiss = AGG.readStage16({ outputsText: JSON.stringify({ ...FILE, gfType: "DNp02" }), record: RECORD, circuitText: CIRCUIT, twoStepText: TWOSTEP });
+const missText = JSON.stringify({ ...FILE, gfType: "DNp02" });
+const RDmiss = AGG.readStage16({ outputsText: missText, record: recordFor(missText), circuitText: CIRCUIT, twoStepText: TWOSTEP });
 ok("FETCH missing: nothing is read, and the score is FETCH's alone", !RDmiss.fetch.held && RDmiss.rows === null && RDmiss.measures === null && RDmiss.brier.n === 1
     && RDmiss.lines.includes("NOTHING IS READ (FETCH missed)") && RDmiss.lines.some((l) => /^BRIER over 1 \(FETCH alone/.test(l)));
-const RDskip = AGG.readStage16({ outputsText: JSON.stringify(clone(fileOf(PROV_SOURCES))).replace(/"MNdlm01"/g, '"Nothing"'), record: RECORD, circuitText: CIRCUIT, twoStepText: TWOSTEP });
+const skipText = JSON.stringify(clone(fileOf(PROV_SOURCES))).replace(/"MNdlm01"/g, '"Nothing"');
+const RDskip = AGG.readStage16({ outputsText: skipText, record: recordFor(skipText), circuitText: CIRCUIT, twoStepText: TWOSTEP });
 ok("with no DLM type named: NAMED misses, DLM-2 and SPREAD are not weighed, and the lines say so", RDskip.fetch.held && RDskip.rows.NAMED === false && RDskip.rows["DLM-2"] === null
     && RDskip.rows.SPREAD === null && RDskip.lines.some((l) => /NAMED \(predicted\) DID NOT COME/.test(l)) && RDskip.lines.some((l) => /DLM-2 \(predicted\) IS NOT WEIGHED/.test(l))
     && RDskip.lines.some((l) => /NOT WEIGHED: DLM-2, SPREAD/.test(l)), JSON.stringify(RDskip.rows));
@@ -419,8 +440,10 @@ sec("11. the extract's own file, end to end through the reader");
 const made = { round: "fly-day-stage16", section: 29, what: "made up for the gate", when: RECORD.when, tables: MADE, url: TABLES.url, extracts: RECORD.extracts, outputs: RECORD.outputs,
     command: RECORD.command, python: RECORD.python, pyarrow: RECORD.pyarrow };
 const asRelease = JSON.stringify({ ...X1, sources: PROV_SOURCES, name: W.name });                                              // the made-up tables' hashes swapped for PROVENANCE.md's, so FETCH can hold
-const RD2 = AGG.readStage16({ outputsText: asRelease, record: RECORD, circuitText: CIRCUIT, twoStepText: TWOSTEP });
+const asRecord = { ...RECORD, extracts: [{ ...RECORD.extracts[0], sha256: shaText(asRelease) }, RECORD.extracts[1]], outputs: { ...RECORD.outputs, sha256: shaText(asRelease) } };
+const RD2 = AGG.readStage16({ outputsText: asRelease, record: asRecord, circuitText: CIRCUIT, twoStepText: TWOSTEP });
 ok("the extract's own file reads as the gate's does: FETCH holds and every row comes", RD2.fetch.held && eq(RD2.rows, rows0) && near(RD2.measures.d2.DLM.both, 21) && RD2.measures.spread.synapses === 59,
     RD2.lines.filter((l) => /MISSED/.test(l)).join(" | ").slice(0, 200));
 ok("with the made-up tables' own hashes in the record, FETCH misses (they are not PROVENANCE.md's)", !AGG.readStage16({ outputsText: JSON.stringify(X1), record: made, circuitText: CIRCUIT, twoStepText: TWOSTEP }).fetch.held);
+ok("and a read of the extract's own file whose record names another file's hash misses too", !AGG.readStage16({ outputsText: asRelease, record: RECORD, circuitText: CIRCUIT, twoStepText: TWOSTEP }).fetch.held);
 finish();

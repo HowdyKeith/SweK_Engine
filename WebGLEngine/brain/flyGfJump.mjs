@@ -213,8 +213,12 @@ export function fetchCheck({ outputsText, record, circuitText, twoStepText }) {
     // the record of the fetch
     const r = record || {};
     add("the record is this section's", r.round === JUMP.round && r.section === JUMP.registration.section, `${r.round}, section ${r.section}`);
-    add("the extract ran twice and gave the same file", !!r.extracts && r.extracts.length === 2 && r.extracts[0].sha256 && r.extracts[0].sha256 === r.extracts[1].sha256
-        && !!r.extracts[0].canonical && r.extracts[0].canonical === r.extracts[1].canonical, (r.extracts || []).map((e) => (e.sha256 || "").slice(0, 8)).join(" and "));
+    // 29.3's rule is "the extract run twice and equal but for fetchedAt": the two runs' RAW hashes always differ, because each file carries the second it was written (29.8 read that wrong and missed)
+    const ex = Array.isArray(r.extracts) ? r.extracts : [];
+    add("the extract ran twice and gave the same file but for fetchedAt", ex.length === 2 && ex.every((e) => typeof e.sha256 === "string" && e.sha256.length === 64)
+        && !!ex[0].canonical && ex[0].canonical === ex[1].canonical, ex.map((e) => `${(e.sha256 || "").slice(0, 8)} (${(e.canonical || "none").slice(0, 8)})`).join(" and "));
+    add("the file read here is the one the record names, and the first run's", !!r.outputs && Ear.sha256(outputsText) === r.outputs.sha256 && r.outputs.sha256 === (ex[0] || {}).sha256,
+        `${Ear.sha256(outputsText).slice(0, 8)} against ${((r.outputs || {}).sha256 || "none").slice(0, 8)}`);
     add("the record names the three tables the file does", !!r.tables && ["annotations", "weights", "neurotransmitters"].every((k) => r.tables[k] && r.tables[k].file === T[k].file && r.tables[k].sha256 === T[k].sha256));
     // the two Giant Fibers
     const gfs = Array.isArray(file.gfs) ? file.gfs : [];

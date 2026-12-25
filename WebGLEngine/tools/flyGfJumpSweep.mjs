@@ -8,7 +8,8 @@
 // tables in a temporary directory, and reads nothing of vendor/male-cns but PROVENANCE.md.
 // LEFT OUT AS EQUAL: the ties in measuresOf's three sorts by name (the made-up world has no two types of the same synapse count); zeroG's "both" key (every reader of it names the key); the extract's
 // `if via:` guard (with no via cell the loop runs over an empty filter and writes the same file); groupsOf's `!n` guard (an empty type name matches no key either way, as every rule needs a non-empty key);
-// and which key viaOk reads the via cells by, when that key is PSI (FETCH's own check holds the file's viaKey to PSI, so no file can tell the file's key from the module's).
+// and which key viaOk reads the via cells by, when that key is PSI (FETCH's own check holds the file's viaKey to PSI, so no file can tell the file's key from the module's). A guard on the hash link's
+// first extract is left out too, and the code reads that extract defensively instead: with no extract in the record at all, the hash comparison misses on its own.
 // Run it in a copy of the engine, as the other sweeps are.
 "use strict";
 import fs from "node:fs";
@@ -157,10 +158,20 @@ export const MUTANTS = [
         'add("the file is this section\'s", file.dataset === "male-cns:v1.0" && file.viaKey === JUMP.via && file.name === JUMP.name,'],
     [TM, 'add("the record is this section\'s", r.round === JUMP.round && r.section === JUMP.registration.section,', 'add("the record is this section\'s", r.round === JUMP.round,'],
     [TM, 'add("the record is this section\'s", r.round === JUMP.round && r.section === JUMP.registration.section,', 'add("the record is this section\'s", r.section === JUMP.registration.section,'],
-    [TM, 'add("the extract ran twice and gave the same file", !!r.extracts && r.extracts.length === 2 && r.extracts[0].sha256 && r.extracts[0].sha256 === r.extracts[1].sha256',
-        'add("the extract ran twice and gave the same file", !!r.extracts && r.extracts[0].sha256 && r.extracts[0].sha256 === r.extracts[1].sha256'],
-    [TM, '&& !!r.extracts[0].canonical && r.extracts[0].canonical === r.extracts[1].canonical, (r.extracts || []).map', '&& !!r.extracts[0].canonical, (r.extracts || []).map'],
-    [TM, '&& !!r.extracts[0].canonical && r.extracts[0].canonical === r.extracts[1].canonical, (r.extracts || []).map', '&& r.extracts[0].canonical === r.extracts[1].canonical, (r.extracts || []).map'],
+    [TM, 'add("the extract ran twice and gave the same file but for fetchedAt", ex.length === 2 && ex.every((e) => typeof e.sha256 === "string" && e.sha256.length === 64)',
+        'add("the extract ran twice and gave the same file but for fetchedAt", ex.length === 2 && ex.every((e) => typeof e.sha256 === "string")'],
+    [TM, 'add("the extract ran twice and gave the same file but for fetchedAt", ex.length === 2 && ex.every((e) => typeof e.sha256 === "string" && e.sha256.length === 64)',
+        'add("the extract ran twice and gave the same file but for fetchedAt", ex.length >= 2 && ex.every((e) => typeof e.sha256 === "string" && e.sha256.length === 64)'],
+    [TM, '        && !!ex[0].canonical && ex[0].canonical === ex[1].canonical, ex.map', '        && ex[0].canonical === ex[1].canonical, ex.map'],
+    [TM, '        && !!ex[0].canonical && ex[0].canonical === ex[1].canonical, ex.map', '        && !!ex[0].canonical, ex.map'],
+    [TM, 'add("the file read here is the one the record names, and the first run\'s", !!r.outputs && Ear.sha256(outputsText) === r.outputs.sha256 && r.outputs.sha256 === (ex[0] || {}).sha256,',
+        'add("the file read here is the one the record names, and the first run\'s", !!r.outputs && r.outputs.sha256 === (ex[0] || {}).sha256,'],
+    [TM, 'add("the file read here is the one the record names, and the first run\'s", !!r.outputs && Ear.sha256(outputsText) === r.outputs.sha256 && r.outputs.sha256 === (ex[0] || {}).sha256,',
+        'add("the file read here is the one the record names, and the first run\'s", !!r.outputs && Ear.sha256(outputsText) === r.outputs.sha256,'],
+    [TM, 'add("the file read here is the one the record names, and the first run\'s", !!r.outputs && Ear.sha256(outputsText) === r.outputs.sha256 && r.outputs.sha256 === (ex[0] || {}).sha256,',
+        'add("the file read here is the one the record names, and the first run\'s", !!r.outputs && Ear.sha256(outputsText) === r.outputs.sha256 && r.outputs.sha256 === (ex[1] || {}).sha256,'],
+    [TM, '    const ex = Array.isArray(r.extracts) ? r.extracts : [];', '    const ex = Array.isArray(r.extracts) ? r.extracts.slice(0, 1) : [];'],
+    [TM, '&& r.outputs.sha256 === (ex[0] || {}).sha256,', '&& r.outputs.sha256 === (ex[0] || {}).canonical,'],
     [TM, 'add("the record names the three tables the file does", !!r.tables && ["annotations", "weights", "neurotransmitters"].every((k) => r.tables[k] && r.tables[k].file === T[k].file && r.tables[k].sha256 === T[k].sha256));',
         'add("the record names the three tables the file does", !!r.tables && ["annotations", "weights", "neurotransmitters"].every((k) => r.tables[k] && r.tables[k].file === T[k].file));'],
     [TM, 'gfs.length === 2 && GF_IDS.every((g) => gfs.some((x) => x.bodyId === g && x.type === JUMP.gf.type && sideOf(x).toLowerCase().startsWith(SIDE_OF[g][0])))',
