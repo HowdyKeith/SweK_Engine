@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "2a323e95fadd1cf8eeb369a0c30699b0a232957e",
+ "head": "2c4c4f251b9cdeb5fa7afe50f7f8b28e8dfac276",
  "bodies": {
   "abyssal-garden": [
    {
@@ -257,15 +257,15 @@
    },
    {
     "path": "ui/avatarSwitch.js",
-    "bytes": 38066,
-    "sha": "440f8d835d70f25cf823a5acaa24cf5b5d51c02f"
+    "bytes": 38926,
+    "sha": "d0fffc2ce7a5faa626a02578aee7cbee17ee792f"
    }
   ],
   "flybody": [
    {
     "path": "tools/ship/flyReal-selfcheck.mjs",
     "bytes": 53837,
-    "sha": "2a323e95fadd1cf8eeb369a0c30699b0a232957e"
+    "sha": "ae082b88686c5c71ea96e04b4f6789d73bdd2c16"
    },
    {
     "path": "tools/ship/flyRealBake.mjs",
@@ -273,14 +273,19 @@
     "sha": "622f38731ba619731747390cad1a3a1a90054954"
    },
    {
+    "path": "tools/ship/flyRealMale-selfcheck.mjs",
+    "bytes": 47432,
+    "sha": "2c4c4f251b9cdeb5fa7afe50f7f8b28e8dfac276"
+   },
+   {
     "path": "tools/ship/flyRealRun-selfcheck.mjs",
-    "bytes": 43448,
-    "sha": "a2b92f32795ef4c08697b1ee5af7b662830d4cc2"
+    "bytes": 64866,
+    "sha": "2c4c4f251b9cdeb5fa7afe50f7f8b28e8dfac276"
    },
    {
     "path": "ui/avatarSwitch.js",
-    "bytes": 38066,
-    "sha": "440f8d835d70f25cf823a5acaa24cf5b5d51c02f"
+    "bytes": 38926,
+    "sha": "d0fffc2ce7a5faa626a02578aee7cbee17ee792f"
    }
   ],
   "fonts": [
@@ -1658,8 +1663,8 @@
    },
    {
     "path": "render/flyRealLook.mjs",
-    "bytes": 30616,
-    "sha": "440f8d835d70f25cf823a5acaa24cf5b5d51c02f"
+    "bytes": 30710,
+    "sha": "d0fffc2ce7a5faa626a02578aee7cbee17ee792f"
    },
    {
     "path": "render/gardenDepth-selfcheck.mjs",

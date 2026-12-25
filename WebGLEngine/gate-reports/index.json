@@ -1,5 +1,5 @@
 {
- "built": "2026-12-24",
+ "built": "2026-12-25",
  "reports": [
   "afterVerdict-selfcheck.json",
   "backendRouting-selfcheck.json",
@@ -65,6 +65,7 @@
   "flyPipeline-selfcheck.json",
   "flyReal-selfcheck.json",
   "flyRealCost-selfcheck.json",
+  "flyRealMale-selfcheck.json",
   "flyRealRun-selfcheck.json",
   "flyRing-selfcheck.json",
   "flySched-selfcheck.json",

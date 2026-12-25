@@ -1011,6 +1011,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     "flybody": Object.freeze([
         "tools/ship/flyReal-selfcheck.mjs",
         "tools/ship/flyRealBake.mjs",
+        // 2026-12-25 -- the gate of the male, who is made from the same two files (recorded by me, not on Keith's direction).
+        "tools/ship/flyRealMale-selfcheck.mjs",
         "tools/ship/flyRealRun-selfcheck.mjs",
         "ui/avatarSwitch.js",
     ]),

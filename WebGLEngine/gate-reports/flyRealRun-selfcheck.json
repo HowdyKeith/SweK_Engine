@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/flyRealRun-selfcheck.mjs",
- "at": "2026-12-24",
+ "at": "2026-12-25",
  "tables": [
   {
    "title": "FC1: the panel",
@@ -42,12 +42,12 @@
    "rows": [
     [
      "drawing orders",
-     553,
+     568,
      0
     ],
     [
      "pictures",
-     35,
+     36,
      0
     ]
    ],
@@ -84,7 +84,7 @@
    "rows": [
     [
      "software drawing, not asked for",
-     0.5,
+     0.4,
      17.7
     ],
     [
@@ -94,8 +94,70 @@
     ],
     [
      "the model does not load",
-     0.5,
+     0.4,
      17.7
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "MC5: what he costs beside her",
+   "columns": [
+    "what",
+    "hers",
+    "his"
+   ],
+   "rows": [
+    [
+     "drawing orders, a live picture",
+     12,
+     12
+    ],
+    [
+     "triangles, a live picture",
+     1172028,
+     1172668
+    ],
+    [
+     "drawing orders, 4 samples",
+     80,
+     80
+    ],
+    [
+     "triangles, 4 samples",
+     11060516,
+     11071396
+    ],
+    [
+     "files",
+     18,
+     19
+    ],
+    [
+     "requests",
+     20,
+     22
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "MC6: his moving picture against the finished one",
+   "columns": [
+    "over",
+    "brightness ratio",
+    "mean difference of 255"
+   ],
+   "rows": [
+    [
+     "all of him",
+     0.989,
+     7.77
+    ],
+    [
+     "his solid body",
+     1.005,
+     7.33
     ]
    ],
    "note": null
@@ -113,23 +175,50 @@
     [
      "swek:move error",
      "takeoff",
-     317,
-     1086,
+     345,
+     1096,
      600
     ],
     [
      "swek:talking on",
      "sing",
-     146,
-     811,
+     225,
+     791,
      600
     ],
     [
      "swek:talking off",
      "rest",
-     248,
-     870,
+     314,
+     1107,
      1000
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "MC4: from the host's event to his state, ms",
+   "columns": [
+    "event",
+    "state",
+    "ms",
+    "first picture finished",
+    "bound"
+   ],
+   "rows": [
+    [
+     "swek:move error",
+     "takeoff",
+     67,
+     567,
+     600
+    ],
+    [
+     "swek:talking on",
+     "sing",
+     246,
+     835,
+     600
     ]
    ],
    "note": null

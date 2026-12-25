@@ -1,0 +1,291 @@
+{
+ "gate": "tools/ship/flyRealMale-selfcheck.mjs",
+ "at": "2026-12-24",
+ "tables": [
+  {
+   "title": "2: his abdomen beside hers, mm, before the size",
+   "columns": [
+    "what",
+    "hers",
+    "his"
+   ],
+   "rows": [
+    [
+     "length along its front axis",
+     1.636,
+     1.285
+    ],
+    [
+     "width",
+     0.848,
+     0.746
+    ],
+    [
+     "width 0.1 mm before the end",
+     0.203,
+     0.448
+    ],
+    [
+     "her point before the end",
+     0,
+     0.086
+    ],
+    [
+     "her point below the end",
+     0,
+     0.153
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "MA4: how much further apart than on her, mm",
+   "columns": [
+    "posture",
+    "at most"
+   ],
+   "rows": [
+    [
+     "straight",
+     0.0031
+    ],
+    [
+     "every joint at its lower end",
+     0.0083
+    ],
+    [
+     "every joint at its upper end",
+     0.0079
+    ],
+    [
+     "abdomen_abduct at its lower end",
+     0.0031
+    ],
+    [
+     "abdomen_abduct at its upper end",
+     0.0031
+    ],
+    [
+     "abdomen at its lower end",
+     0.0031
+    ],
+    [
+     "abdomen at its upper end",
+     0.0031
+    ],
+    [
+     "abdomen_abduct_2 at its lower end",
+     0.0031
+    ],
+    [
+     "abdomen_abduct_2 at its upper end",
+     0.0031
+    ],
+    [
+     "abdomen_2 at its lower end",
+     0.0031
+    ],
+    [
+     "abdomen_2 at its upper end",
+     0.0031
+    ],
+    [
+     "abdomen_abduct_3 at its lower end",
+     0.0031
+    ],
+    [
+     "abdomen_abduct_3 at its upper end",
+     0.0031
+    ],
+    [
+     "abdomen_3 at its lower end",
+     0.0031
+    ],
+    [
+     "abdomen_3 at its upper end",
+     0.0031
+    ],
+    [
+     "abdomen_abduct_4 at its lower end",
+     0.0031
+    ],
+    [
+     "abdomen_abduct_4 at its upper end",
+     0.0031
+    ],
+    [
+     "abdomen_4 at its lower end",
+     0.0031
+    ],
+    [
+     "abdomen_4 at its upper end",
+     0.0031
+    ],
+    [
+     "abdomen_abduct_5 at its lower end",
+     0.0046
+    ],
+    [
+     "abdomen_abduct_5 at its upper end",
+     0.0055
+    ],
+    [
+     "abdomen_5 at its lower end",
+     0.0031
+    ],
+    [
+     "abdomen_5 at its upper end",
+     0.0031
+    ],
+    [
+     "abdomen_abduct_6 at its lower end",
+     0.0076
+    ],
+    [
+     "abdomen_abduct_6 at its upper end",
+     0.0073
+    ],
+    [
+     "abdomen_6 at its lower end",
+     0.0018
+    ],
+    [
+     "abdomen_6 at its upper end",
+     0.0012
+    ],
+    [
+     "abdomen_abduct_7 at its lower end",
+     0.0105
+    ],
+    [
+     "abdomen_abduct_7 at its upper end",
+     0.0112
+    ],
+    [
+     "abdomen_7 at its lower end",
+     0.0031
+    ],
+    [
+     "abdomen_7 at its upper end",
+     0.0031
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "MA5: from a corner's normal to its own triangles, degrees",
+   "columns": [
+    "fly",
+    "mean",
+    "99th percentile"
+   ],
+   "rows": [
+    [
+     "hers",
+     7.38,
+     55.7
+    ],
+    [
+     "his",
+     7.23,
+     59.11
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "MA6: the combs",
+   "columns": [
+    "what",
+    "least",
+    "most"
+   ],
+   "rows": [
+    [
+     "from the skin mm",
+     0.0001,
+     0.0026
+    ],
+    [
+     "along the piece, 1 at its far end",
+     0.6,
+     0.935
+    ],
+    [
+     "above the ground mm",
+     0.358,
+     0.434
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "MB2 and MB3, mm",
+   "columns": [
+    "state",
+    "standing feet off the ground, at most",
+    "lowest corner",
+    "deepest leg point under the abdomen's skin"
+   ],
+   "rows": [
+    [
+     "rest",
+     0,
+     0,
+     0
+    ],
+    [
+     "groom",
+     0,
+     -0.0009,
+     0
+    ],
+    [
+     "walk",
+     0.0005,
+     -0.0046,
+     0
+    ],
+    [
+     "feed",
+     0.0044,
+     -0.0048,
+     0
+    ],
+    [
+     "freeze",
+     0.0031,
+     -0.0031,
+     0
+    ],
+    [
+     "sing",
+     0,
+     -0.0001,
+     0
+    ],
+    [
+     "takeoff",
+     "none",
+     "none",
+     0
+    ],
+    [
+     "flight",
+     "none",
+     "none",
+     0
+    ],
+    [
+     "caught",
+     "none",
+     "none",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

@@ -1119,8 +1119,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-24 (the two joined): both gates, 3284/3249/3190/3075.
     // 2026-12-24 (the real fly, docs/fly-real.md): +3 gates, flyReal and flyRealCost in the shared spelling and flyRealRun, whose parts run side by side and each get an ok() of their own (unknownSignature one more): 3284/3249/3190/3075/74 -> 3287/3252/3192/3077/75;
     // distinctDefinitions 77 held. Read off the gate's own DRIFTED line.
-    gates: 3287, usesOk: 3252, definesOk: 3192, importsOk: 0,
-    distinctDefinitions: 77, nameFirst: 3077, condFirst: 100, unknownSignature: 75,
+    // 2026-12-25 (the real fly, male, docs/fly-real-male.md): +1 gate, flyRealMale, the shared spelling: 3287/3252/3192/3077 -> 3288/3253/3193/3078. Read off the gate's own DRIFTED line.
+    gates: 3288, usesOk: 3253, definesOk: 3193, importsOk: 0,
+    distinctDefinitions: 77, nameFirst: 3078, condFirst: 100, unknownSignature: 75,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
