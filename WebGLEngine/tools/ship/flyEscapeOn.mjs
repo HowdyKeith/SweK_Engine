@@ -44,8 +44,8 @@ export function startOf(k, r35lines) {
     return C35.keptOf(C35.FIRSTS.map((_, t) => r35lines.find((r) => r.kind === "draw" && r.arm === "NOSTART" && r.s === C35.seedOf(k, t))).filter(Boolean));
 }
 /** The series' trainer in the round's scene, from the fly start() makes, its variations drawn from `seed`. */
-export function carryOn(start, recipe, seed) {
-    const mk = (o = {}) => new EscapeEnv({ maxSteps: recipe.maxSteps, report: ROUND.REPORT, takeoff: true, ...SCENE, ...o }), dims = { obsDim: ROUND.OBS_DIM, actDim: ACT_DIM };
+export function carryOn(start, recipe, seed, scene = SCENE) {   // 2026-12-25 (escape round 38): another scene; without it nothing changes
+    const mk = (o = {}) => new EscapeEnv({ maxSteps: recipe.maxSteps, report: ROUND.REPORT, takeoff: true, ...scene, ...o }), dims = { obsDim: ROUND.OBS_DIM, actDim: ACT_DIM };
     const res = trainDockES({ envFactory: mk, ...dims, maxSteps: recipe.maxSteps, iters: recipe.iters, pop: recipe.pop, sigma: recipe.sigma, lr: recipe.lr, trainEps: recipe.trainEps, seed, policyFactory: start, freshEpisodes: true, batteryEps: recipe.battery });
     const itself = evaluate(start().getParams(), { envFactory: mk, ...dims, maxSteps: recipe.maxSteps, policyFactory: start, episodes: recipe.battery }).avgReturn;
     return { params: res.params, history: res.history.map((h) => ({ it: h.it, ret: h.avgReturn })), own: { itself, best: res.best.avgReturn } };

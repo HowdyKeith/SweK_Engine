@@ -64,6 +64,9 @@ export const AWAY = 8;
 // tick) / (the size), through the looming rate's own noise draw, held to [-1, 1]; 0 whenever the looming rate is. For a small mover coming straight in it is NEAR_GAIN over the ticks left before contact, so
 // it goes on growing where the size has stopped at 1. It draws nothing new: the numbers before it are the same to the bit with the option on or off.
 export const NEAR_GAIN = 2;
+// 2026-12-25 (escape round 38, brain/FLY_ESCAPE_OPEN_EYE_WIP.md) -- THE OPEN EYE, an option off by default (`open: true`): the size and the looming rate are not held to 1 and go on growing as a mover nears
+// (at the catch the size reads 2.8 and the rate up to about 15). They stop growing about 2.1 cells out without it, which no eye does. Same gains and the same draws, so a number under 1 is the same to the
+// bit with the option on or off; the bearing rate and the time to contact are held as before.
 export const YARD_LO = -4, YARD = SITE + 8;                       // cells YARD_LO .. YARD_LO + YARD - 1 each way: the site and four cells around it
 export const FLY_SPEED = 0.5, BIRD_RADIUS = 0.6, CATCH = 0.7, P_STRIKE = 0.5, RATE_NOISE = 0.2;
 export const BIRD_SPEED = Object.freeze([0.4, 0.7]), BIRD_START = Object.freeze([12, 16]), PASS_MISS = Object.freeze([3, 6]), GAP = Object.freeze([6, 14]), FOOD_WAY = Object.freeze([3, 8]), PASS_BEYOND = 6;
@@ -91,6 +94,8 @@ export class EscapeEnv {
         this.fields = opts.fields === undefined ? null : Object.freeze(opts.fields.map(fieldOf));
         if (opts.near !== undefined && opts.near !== true) throw new Error(`escapeEnv.EscapeEnv: near is true or left out (got ${opts.near})`);
         this.near = opts.near === true;
+        if (opts.open !== undefined && opts.open !== true) throw new Error(`escapeEnv.EscapeEnv: open is true or left out (got ${opts.open})`);
+        this.open = opts.open === true;
         this.obsDim = (this.sides ? SIDED_OBS_DIM : OBS_DIM) + (this.fields ? this.fields.length : 0) + (this.near ? 1 : 0); this.actDim = ACT_DIM; this.maxSteps = opts.maxSteps || MAX_STEPS;
         this.world = opts.world || miniWorld(); this.at = opts.at || ORIGIN;
         if (opts.report !== undefined && opts.report !== "lived" && opts.report !== "return") throw new Error(`escapeEnv.EscapeEnv: report is "lived" or "return" (got ${opts.report})`);
@@ -129,11 +134,11 @@ export class EscapeEnv {
     _obs(before, now) {
         const o = new Float32Array(this.obsDim), [cx, cz] = this.cellOf();
         if (now) {
-            o[0] = 1; o[1] = clamp(now.size * 2, 0, 1); o[4] = Math.cos(now.bearing); o[5] = Math.sin(now.bearing);
+            const top = this.open ? Infinity : 1; o[0] = 1; o[1] = clamp(now.size * 2, 0, top); o[4] = Math.cos(now.bearing); o[5] = Math.sin(now.bearing);
             if (before) {
                 let turn = now.bearing - before.bearing; if (turn > Math.PI) turn -= 2 * Math.PI; else if (turn < -Math.PI) turn += 2 * Math.PI;
                 const seen = 1 + RATE_NOISE * (this._r() * 2 - 1);
-                o[2] = clamp((now.size - before.size) * 20 * seen, -1, 1);
+                o[2] = clamp((now.size - before.size) * 20 * seen, -top, top);
                 if (this.near) o[this.obsDim - 1] = clamp(NEAR_GAIN * (now.size - before.size) / now.size * seen, -1, 1);
                 o[3] = clamp(turn * 5 * (1 + RATE_NOISE * (this._r() * 2 - 1)), -1, 1);
             }

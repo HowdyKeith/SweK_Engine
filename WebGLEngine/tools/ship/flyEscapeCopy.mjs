@@ -63,10 +63,10 @@ export class DelayedPolicy {
 export const HAND = (o) => [o[0] > 0 && o[SIZE] >= 1 ? 1 : -1];
 
 /** See the header. The model is told the scene as it always is; the pupil's two numbers are `delay` ticks late. */
-export function lessonsOf(delay, seeds = mixedLives(TEACH.base, TEACH.lives)) {
-    const env = new EscapeEnv({ maxSteps: C35.RECIPE.maxSteps, takeoff: true, ...SCENE }), X = [], Y = [];
+export function lessonsOf(delay, seeds = mixedLives(TEACH.base, TEACH.lives), { scene = SCENE, model = ON.MODEL } = {}) {   // 2026-12-25 (escape round 38): another scene and the model's settings in it; without them nothing changes
+    const env = new EscapeEnv({ maxSteps: C35.RECIPE.maxSteps, takeoff: true, ...scene }), X = [], Y = [];
     for (const seed of seeds) {
-        const word = gfFly(ON.MODEL.volts, ON.MODEL.tick), late = new Late(delay); let o = env.reset(seed), done = false;
+        const word = gfFly(model.volts, model.tick), late = new Late(delay); let o = env.reset(seed), done = false;
         while (!done) { const told = late.see(o); X.push([told[SIZE], told[LOOM]]); Y.push(word(o)[0] > 0 ? 1 : 0); const r = env.step([-1]); o = r.obs; done = r.done; }
     }
     return { X, Y };
