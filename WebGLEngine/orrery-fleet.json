@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "0e6efe0ac11f755eacfc2c7875759c48c2d61676",
+ "head": "d8e43ca5cff85020cf0434ab9caec5e89b53f224",
  "bodies": {
   "abyssal-garden": [
    {
@@ -26,7 +26,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1496631,
-    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -198,7 +198,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 57621,
-    "sha": "49974851606809048ee1300e109cf39265678b35"
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
     "path": "finger-layer.html",
@@ -283,12 +283,12 @@
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
     "bytes": 43212,
-    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
     "path": "tools/ship/townHands-selfcheck.mjs",
-    "bytes": 34040,
-    "sha": "49974851606809048ee1300e109cf39265678b35"
+    "bytes": 34046,
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
     "path": "ui/avatarOrientation.js",
@@ -662,7 +662,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1496631,
-    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
     "path": "clients.html",
@@ -693,8 +693,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 79740,
-    "sha": "efe353ac9622f26da09711ed5144507a6b83972f"
+    "bytes": 79983,
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    }
   ],
   "hyparquet-compressors": [
@@ -830,8 +830,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 79740,
-    "sha": "efe353ac9622f26da09711ed5144507a6b83972f"
+    "bytes": 79983,
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    }
   ],
   "male-cns": [
@@ -1387,8 +1387,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 79740,
-    "sha": "efe353ac9622f26da09711ed5144507a6b83972f"
+    "bytes": 79983,
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
     "path": "tools/ship/snowflowVendor-selfcheck.mjs",
@@ -1432,7 +1432,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1496631,
-    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
     "path": "aquarelle.html",
@@ -1467,7 +1467,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 57621,
-    "sha": "49974851606809048ee1300e109cf39265678b35"
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
     "path": "avatarpreview.html",
@@ -2061,8 +2061,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 79740,
-    "sha": "efe353ac9622f26da09711ed5144507a6b83972f"
+    "bytes": 79983,
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
     "path": "tools/ship/pipboyWireframe-selfcheck.mjs",
@@ -2172,12 +2172,12 @@
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
     "bytes": 43212,
-    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
     "path": "tools/ship/townHands-selfcheck.mjs",
-    "bytes": 34040,
-    "sha": "49974851606809048ee1300e109cf39265678b35"
+    "bytes": 34046,
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
     "path": "tools/ship/treeRead-selfcheck.mjs",
@@ -2217,7 +2217,7 @@
    {
     "path": "ui/townFilm.mjs",
     "bytes": 28952,
-    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
     "path": "universal-viewer.html",
@@ -2670,8 +2670,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 79740,
-    "sha": "efe353ac9622f26da09711ed5144507a6b83972f"
+    "bytes": 79983,
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
     "path": "tools/ship/threePatch.mjs",
@@ -2751,8 +2751,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 79740,
-    "sha": "efe353ac9622f26da09711ed5144507a6b83972f"
+    "bytes": 79983,
+    "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
     "path": "tools/ship/seaPatch-selfcheck.mjs",
