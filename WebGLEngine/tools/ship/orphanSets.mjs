@@ -472,6 +472,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberTrainerHeadon.mjs",
         "tools/ship/bomberTrainedGunners.mjs",   // 2026-12-22 -- the bomber line's trained-gunners round command (docs/BOMBER-TRAINED-GUNNERS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberTrainedConfirm.mjs",   // 2026-12-23 -- the bomber line's trained-gunners confirmation command (docs/BOMBER-TRAINED-CONFIRM.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberSharperSights.mjs",   // 2026-12-25 -- the sharper-sights round's one command (docs/BOMBER-SHARPER-SIGHTS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/battleshipFlyAim.mjs",   // 2026-12-24 -- the fly-aim round's one command (docs/BATTLESHIP-FLY-AIM.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/battleshipTrained.mjs",   // 2026-12-24 -- the trained-gunners round's one command (docs/BATTLESHIP-TRAINED.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/battleshipLeague.mjs",   // 2026-12-24 -- the league-trim round's one command (docs/BATTLESHIP-LEAGUE.md), the same class: run as its registration names, its exports for its own gate
@@ -1044,6 +1045,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberTrainerHeadon.mjs",
         "tools/ship/bomberTrainedGunners.mjs",   // 2026-12-22 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
         "tools/ship/bomberTrainedConfirm.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
+        "tools/ship/bomberSharperSights.mjs",   // 2026-12-25 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/battleshipFlyAim.mjs",   // 2026-12-24 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/battleshipTrained.mjs",   // 2026-12-24 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/battleshipLeague.mjs",   // 2026-12-24 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
