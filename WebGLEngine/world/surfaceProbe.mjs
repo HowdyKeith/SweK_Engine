@@ -341,7 +341,7 @@ export function reportLines() {
         "[surfaceProbe] the terrain model against the voxels, for the two consumers that need the voxels",
         `  columns reporting a stand height INSIDE solid rock: ${Math.min(...V.insideSolid)}..` +
             `${Math.max(...V.insideSolid)} of ${M.sampled} (${V.insideSolidPct.min}..${V.insideSolidPct.max}%),` +
-            ` a different count in each of ${V.boots} boots`,
+            ` ${new Set(V.insideSolid).size} different counts in ${V.boots} boots`,
         `  the MODEL is identical every boot (heightAt sums to ${D.heightSum}); the VOXELS are not ` +
             `(${new Set(V.topSolidSum).size} distinct sums in ${V.boots} boots) -- the running sim edits them`,
         `  error (topSolid+1 - _heightAt): median ${D.error.median}, p90 ${D.error.p90}, max ${D.error.max}`,

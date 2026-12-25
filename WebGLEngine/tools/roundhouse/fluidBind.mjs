@@ -72,9 +72,9 @@
 import { makeLBM } from "../../simulation/lbm/lbm2d.js";
 import { solidForce, appliedBodyForce, solidForceBalance, coefficients } from "../../simulation/lbm/windTunnel.mjs";
 
-export const FLUID_MODES = ["balance", "drag", "sourceconfusion"];
+const FLUID_MODES = ["balance", "drag", "sourceconfusion"];
 
-export const FLUID_OBSERVABLES = ["balanceErr", "solidFx", "appliedFx", "massDrift", "cd", "cl", "liftToDragRatio", "reMeasured", "uMeasured", "steps"];
+const FLUID_OBSERVABLES = ["balanceErr", "solidFx", "appliedFx", "massDrift", "cd", "cl", "liftToDragRatio", "reMeasured", "uMeasured", "steps"];
 
 /**
  * *** THE PLANTED READER: solidForce WITH ITS SOURCE DIRECTION REVERSED. *** Character for character the

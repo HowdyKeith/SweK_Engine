@@ -15,7 +15,9 @@ export const TRAIN = X32.TRAIN, HELD = X32.HELD, CHECKPOINTS = X32.CHECKPOINTS, 
 export const GROUPS = Object.freeze(["T02"]), SEEDS = Object.freeze({ T02: [26031, 26032, 26033, 26034] });
 export const T_IDS = Object.freeze(SEEDS.T02.map((s) => "t02_" + s));
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q02", "s02_1800", ...T_IDS]);
-export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm, flyPen = X32.flyPen;
+export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT;
+const netArm = X27.netArm;
+export const flyPen = X32.flyPen;
 export const STATE_VERSION = X32.STATE_VERSION, STATE_EVERY = X32.STATE_EVERY, saveStateAtomic = X32.saveStateAtomic;
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
 const wOk = (w) => (Array.isArray(w) || ArrayBuffer.isView(w)) && w.length === WEIGHT_COUNT && Array.from(w).every(Number.isFinite);
@@ -54,12 +56,13 @@ export function audit(wip, h27, s32, fresh, { range = IDS, seconds = SECONDS, ar
 /** Wip's penalised value on the 72 train ids at 0.02 (the first scored candidate of every search). */
 export const startVal = (wip, { seconds = SECONDS, flyFn = flyPen, train = TRAIN } = {}) => X32.startVal(wip, { seconds, flyFn, train });
 export const fixtureOf = X27.fixtureOf;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
-export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
+const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
+export const penGainAt = X27.penGainAt, penPair = X27.penPair;
+const unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 const pen = (au, a, b) => penPair(au, a, b, PRICE);
 /** An arm's mean penalised priced score at 0.02 over the audit ids. */
-export const penMean = (au, a) => avg(penRunsAt(au, a, PRICE).map((r) => r.score));
+const penMean = (au, a) => avg(penRunsAt(au, a, PRICE).map((r) => r.score));
 /** The arm id of the group champion at 1800 (the best held-out value of the four searches). */
 export const champArm = (au) => "t02_" + champion(au.search, 1800).seed;
 /** The registered verdict, seven parts joined by "; ", every reading at 0.02. */

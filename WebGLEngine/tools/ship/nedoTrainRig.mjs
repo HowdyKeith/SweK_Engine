@@ -25,7 +25,9 @@ import * as X97 from "./headToHead97.mjs";
 
 export const NEDO_COMMIT = "5f9e94f", MIN_GPU_MIB = 10240, FULL_STEPS = 500000, PARAMETERS = 113574, WITHIN = 2;
 export const DATASETS = Object.freeze(["SMPL_python_v.1.1.0", "hood_data", "ccraft_data", "vto-dataset"]);
-export const CACHES = Object.freeze({ hood: 7, ccraft: 8, motions: 56 });   // train.yaml's garment lists; the README's 56 motion sequences
+export const CACHES = Object.freeze({ hood: 7, ccraft: 8, motions: 55 });   // train.yaml's garment lists; the 55 dress_shape01_*.pkl in vto-dataset
+// (commit 2386902), which prepare_data.py converts one for one. NeDO's README says 56; that repository has never held 56, so the
+// earlier 56 here was unreachable -- corrected 2026-12-19 after Greener's run read 55 of 56.
 export const REPRO_IDS = Object.freeze(X97.NEDO_ITERS.map((k) => `NEDO-REPRO-${k}`));
 export const ARM_IDS = Object.freeze([...X97.ARM_IDS, ...REPRO_IDS]);
 const XPBD_IDS = X97.NEDO_ITERS.map((k) => `XPBD-MATCHED-${k}`);

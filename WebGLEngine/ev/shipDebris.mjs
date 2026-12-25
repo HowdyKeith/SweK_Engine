@@ -62,7 +62,7 @@
 "use strict";
 
 /** The colour the draw call already used, now with a name so a census can hold it. r = h, g = 0.6h, b = 0.25h. */
-export const EXPLOSION_TINT = Object.freeze({ r: 1, g: 0.6, b: 0.25 });
+const EXPLOSION_TINT = Object.freeze({ r: 1, g: 0.6, b: 0.25 });
 export const explosionSample = (h) => [EXPLOSION_TINT.r * h, EXPLOSION_TINT.g * h, EXPLOSION_TINT.b * h];
 
 /** The fade the sprite has always used: 1 at birth, 0 at `life`, clamped. */

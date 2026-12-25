@@ -28,7 +28,7 @@ import { rank, det, solve, cholesky, transpose, ctrbMatrix, obsvMatrix, lyapunov
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ANSWER_FILE = path.join(HERE, "external-linalg-answers.json");
-export const PROBLEM_FILE = path.join(HERE, "external-linalg-problems.json");
+const PROBLEM_FILE = path.join(HERE, "external-linalg-problems.json");
 
 /** Machine epsilon for float64 -- derived, not typed, because the tolerance below is built from it. */
 export const EPS = (() => { let e = 1; while (1 + e / 2 !== 1) e /= 2; return e; })();
@@ -160,7 +160,7 @@ export function solveIsDiscriminating(p) {
  * it natively. Each side does the job it cannot get wrong.
  * Format: one problem per block -- name claim rows cols, then rows*cols doubles, whitespace-separated.
  */
-export function problemsText() {
+function problemsText() {
     const ps = problems();
     const L = [String(ps.length)];
     for (const p of ps) {
@@ -179,7 +179,7 @@ export function writeProblemsText(file = PROBLEM_FILE.replace(/\.json$/, ".txt")
     return file;
 }
 
-export function writeProblems(file = PROBLEM_FILE) {
+function writeProblems(file = PROBLEM_FILE) {
     fs.writeFileSync(file, JSON.stringify({ note: "written by externalLinalg.mjs -- feed to the Accelerate reference", problems: problems() }, null, 1));
     return file;
 }

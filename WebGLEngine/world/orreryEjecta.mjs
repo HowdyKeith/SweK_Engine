@@ -404,6 +404,27 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/smaaPass-selfcheck.mjs",
     ]),
     "three": Object.freeze([
+        // 2026-12-24 -- the two avatars that talk, and the page that rigs a model with no skeleton.
+        "avatar-duet.html",
+        "rig-avatar.html",
+        "tools/ship/humanoidRig-selfcheck.mjs",
+        // 2026-12-22 -- finger-layer.html, a hand motion laid over a moving character: the page, its module and its gate all load vendor/three. Read off this gate.
+        "finger-layer.html",
+        "render/fingerLayer.mjs",
+        "tools/ship/fingerLayer-selfcheck.mjs",
+        // 2026-12-23 -- the same page's camera half: the solver and its gate.
+        "render/handPose.mjs",
+        "tools/ship/handPose-selfcheck.mjs",
+        // 2026-12-23 -- the arm that carries the hand, and the character that fingerspells: its module, page and gate.
+        "render/armPose.mjs",
+        "render/fingerspell.mjs",
+        "fingerspell.html",
+        "tools/ship/fingerspell-selfcheck.mjs",
+        // 2026-12-23 -- the letters read off a camera's hand, and the things it picks up: two modules and their gates.
+        "render/letterReader.mjs",
+        "tools/ship/letterReader-selfcheck.mjs",
+        "render/handGrab.mjs",
+        "tools/ship/handGrab-selfcheck.mjs",
         // *** v4647p -- A FIXTURE, AND THE CENSUS CANNOT TELL IT FROM A REAL PATH DEPENDENCY. ***
         // This gate holds `const POSIX = "WebGLEngine/vendor/three/three.module.js"` and its Windows twin as
         // test data for the separator work at c00f2ec3. Nothing imports, loads or joins them; ejecting three
@@ -561,6 +582,47 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // vendored module and draws its run with it, and render/xmasPack.mjs, the Christmas pack's part table, loads three's GLTFLoader to read the downloaded pack.
         "render/xmasPack.mjs",
         "sleigh.html",
+        // Round C -- THREE ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): sprite-stack.html maps "three" to the vendored module and
+        // draws the stacks with it, and the two sprite-stack gates import it to voxelise the demo group (tools/ship/spriteStack-selfcheck.mjs) and to build the three.js geometry in node.
+        "sprite-stack.html",
+        "tools/ship/spriteStack-selfcheck.mjs",
+        "tools/ship/spriteStackRun-selfcheck.mjs",
+        // Round F -- TWO ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): the perspective stack's pure gate imports three to voxelise the demo group, and the scale Run gate does
+        // the same and draws N stacks with the three.js side in a headless page.
+        "tools/ship/spriteStackPersp-selfcheck.mjs",
+        "tools/ship/spriteStackScaleRun-selfcheck.mjs",
+        // Round J -- ONE ARRIVAL, by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): the sprite-stacking Run gate voxelises the Round C demo group with three, as the two Round F gates above do,
+        // and draws the depth-range ladder, the walk, the four models and the clock jobs with the three.js side in a headless page.
+        "tools/ship/spriteStackJRun-selfcheck.mjs",
+        // Round K -- FOUR ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): the pure gate voxelises the models and the stand-ins with three, the two Run gates voxelise the demo group and draw the visibility, perspective and
+        // ladder jobs with the three.js side in a headless page, and sprite-stack-table.html maps "three" to the vendored module and draws the pinball table both ways.
+        "sprite-stack-table.html",
+        "tools/ship/spriteStackK-selfcheck.mjs",
+        "tools/ship/spriteStackKSRun-selfcheck.mjs",
+        "tools/ship/spriteStackKVRun-selfcheck.mjs",
+        // Round L -- FOUR ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): sprite-stack-lab.html maps "three" to the vendored module and draws five panels of sprite stacking,
+        // the pure gate voxelises the models with three and reads the front door's panel logic, and the two Run gates voxelise the demo group with three and draw the table scene's cost cells and the lab page in a headless page.
+        "sprite-stack-lab.html",
+        "tools/ship/spriteStackL-selfcheck.mjs",
+        "tools/ship/spriteStackLRun-selfcheck.mjs",
+        "tools/ship/spriteStackOvRun-selfcheck.mjs",
+        // Round M -- THREE ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck): sprite-stack-tight.html maps "three" to the vendored module and draws the default and the tight sprite-stack scene side by side,
+        // the pure gate voxelises the models with three to read the tight rects of the merged atlas, and the Run gate voxelises the demo group with three and draws the tight and reversed-order scenes in a headless page.
+        "sprite-stack-tight.html",
+        "tools/ship/spriteStackM-selfcheck.mjs",
+        "tools/ship/spriteStackMRun-selfcheck.mjs",
+        // 2026-12-21 (Round P) -- FIVE ARRIVALS, each by name (recorded by me, not on Keith's direction; named by orreryFleet-selfcheck, which read three at 140 against 135 with no other body moved): sprite-stack-adapters.html and sprite-stack-world.html map "three" to the vendored module and draw the scale ladder, the flicker walk and the world scene,
+        // sprite-stack-adapters-standalone.html carries the vendored three.core.js and three.module.js inline as module text (the one-file page for Keith's laptop, built by the standalone tool), the pure gate voxelises the models with three, and the Run gate imports three inside its headless page to draw the ladder, the walk and the scene.
+        "sprite-stack-adapters-standalone.html",
+        "sprite-stack-adapters.html",
+        "sprite-stack-world.html",
+        "tools/ship/spriteStackP-selfcheck.mjs",
+        "tools/ship/spriteStackPRun-selfcheck.mjs",
+        // 2026-12-23 (branches merged): four files of this line's sprite-stack Rounds T and the draw survey; the gate named them.
+        "sprite-stack-ties.html",
+        "tools/ship/drawSurveyCmd.mjs",
+        "tools/ship/spriteStackT-selfcheck.mjs",
+        "tools/ship/spriteStackTRun-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
@@ -748,6 +810,31 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // v4948 -- 37 -> 38, ONE ARRIVED (named by orreryEjecta-selfcheck in afterVerdict): line B's take script, lifted from claude/epic-cori-2hm1my with
         // takeLplc2Population's preamble, reads giant-fiber-visual-retinotopy.json the same way. Its gate does not read the body.
         "tools/ship/takeLplc2PopulationB.mjs",
+        // 2026-12-23 (branches merged): the fly day's stages 5 to 12a and the ear (claude/swek-engine-upgrade-ugijhw), read off the fleet scan.
+        "brain/flyDayDirection.mjs",
+        "brain/flyDayEscape.mjs",
+        "brain/flyDayForage.mjs",
+        "brain/flyEar.mjs",
+        "brain/flyJoOut.mjs",
+        "fly-day.html",
+        "tools/flyDayBinocularRun.mjs",
+        "tools/flyDayCpuDayRun.mjs",
+        "tools/flyDayCpuRun.mjs",
+        "tools/flyDayDirectionRun.mjs",
+        "tools/flyDayStealthRun.mjs",
+        "tools/flyEarSweep.mjs",
+        "tools/flyJoOutSweep.mjs",
+        "tools/ship/flyDayBinocular-selfcheck.mjs",
+        "tools/ship/flyDayCpuDay-selfcheck.mjs",
+        "tools/ship/flyDayDirection-selfcheck.mjs",
+        "tools/ship/flyDayEscape-selfcheck.mjs",
+        "tools/ship/flyDayRun-selfcheck.mjs",
+        "tools/ship/flyDayStealth-selfcheck.mjs",
+        "tools/ship/flyEar-selfcheck.mjs",
+        "tools/ship/flyJoOut-selfcheck.mjs",
+        // 2026-12-23: the fly day's song (stage 12b) and its gate.
+        "brain/flyDaySong.mjs",
+        "tools/ship/flyDaySong-selfcheck.mjs",
     ]),
     // v4936 -- vendor/santon2025 (Santon et al. 2025's crab treadmill data) arrived with no entry, which importPosition-selfcheck's "every vendored body has an entry"
     // turned red on. dependantsOf run, not typed: the stealth line's three crab aggregation scripts read Treadmill_data.csv.
@@ -864,6 +951,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // brain/flywireData.mjs imports hyparquet; fly-brain.html and the head-to-head gate import hyparquet-compressors. Recorded here, not excused.
     "hyparquet": Object.freeze([
         "brain/flywireData.mjs",
+        // 2026-12-23: named by path in the orphan register, which is a mention and not a load; the scan counts it as it does for krbn, snowflow and web-ocean.
+        "tools/ship/orphanSets.mjs",
     ]),
     "hyparquet-compressors": Object.freeze([
         "fly-brain.html",
@@ -876,6 +965,44 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     "nightglass-afterstrike": Object.freeze([
         "bomber.html",
         "tools/ship/afterstrikeBomber-selfcheck.mjs",
+    ]),
+    // 2026-12-22 -- vendor/handcraft and vendor/emotes (kevintngo, MIT): the hand motions and the character of finger-layer.html, and their gate.
+    "handcraft": Object.freeze([
+        "finger-layer.html",
+        "render/fingerLayer.mjs",
+        "tools/ship/fingerLayer-selfcheck.mjs",
+        "render/handPose.mjs",
+        "tools/ship/handPose-selfcheck.mjs",
+        "render/armPose.mjs",
+        "tools/ship/fingerspell-selfcheck.mjs",
+    ]),
+    "emotes": Object.freeze([
+        // 2026-12-24 -- the two avatars that talk, and the page that rigs a model with no skeleton.
+        "avatar-duet.html",
+        "rig-avatar.html",
+        "tools/ship/avatarDuet-selfcheck.mjs",
+        "tools/ship/humanoidRig-selfcheck.mjs",
+        "finger-layer.html",
+        "tools/ship/fingerLayer-selfcheck.mjs",
+        "tools/ship/handPose-selfcheck.mjs",
+        "fingerspell.html",
+        "tools/ship/fingerspell-selfcheck.mjs",
+        "tools/ship/letterReader-selfcheck.mjs",
+        "tools/ship/handGrab-selfcheck.mjs",
+        // 2026-12-23: the avatars that answer the AI; the rigged person is this pack's.
+        "tools/ship/avatarBodies-selfcheck.mjs",
+        "tools/ship/avatarVoice-selfcheck.mjs",
+        "ui/avatarOrientation.js",
+        "ui/avatarSwitch.js",
+    ]),
+    // 2026-12-23 -- vendor/visi (joshkim456/visi's face, MIT) arrived as the "visi" avatar choice: the page that draws it, and its gate.
+    "visi": Object.freeze([
+        "tools/ship/visiAvatar-selfcheck.mjs",
+        "visi-avatar.html",
+        // 2026-12-23: the gate of the look the AI names.
+        "tools/ship/aiFeeling-selfcheck.mjs",
+        // 2026-12-23: the gate of the avatars' mouths.
+        "tools/ship/avatarVoice-selfcheck.mjs",
     ]),
     "openultron": Object.freeze([
         "openultron-orb.html",

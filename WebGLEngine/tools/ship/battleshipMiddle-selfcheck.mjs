@@ -38,6 +38,7 @@
 //   G13 got through at first: nobody is rammed on seed 15. The record of a fight is held on a planted tally now.
 // SABOTAGED 2026-12-24 (the setting went into brain/battleshipFight.mjs), on a temporary copy: H1 the module's middle halfway, as the bomber's 1.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

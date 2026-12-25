@@ -83,6 +83,13 @@ const ENGINE_VERSION = (() => {
     catch (e) { return null; }                       // genuinely absent: the only case this may hide
     return (VM.markerRe("ENGINE_VERSION").exec(src) || [])[1] || null;
 })();
+// 2026-12-22: THE TWO FILES ARE WRITTEN INTO THE TREE ONLY WITH --write. The numbers follow orrery.json (the bodies the ships trade between), and that file is re-baked
+// at most ships, so the first plain run after one rewrote both files: the slow-gate read found them changed. Checked: the tree of 74978e56f, which last wrote them, still gives its committed
+// numbers on another box (greedy 29579, learned 85102, held-out 168%); today's tree gives 18095 and 77341. Without --write each goes to a copy in a temp folder, and the run says whether it
+// reproduced what is committed.
+const WRITE = process.argv.includes("--write"), LIVE = ["tools/ship/trader-policy.json", "tools/ship/trader-policy-spread.json"], OUT_ROOT = WRITE ? ENG : fs.mkdtempSync(path.join(os.tmpdir(), "swek-trader-out-"));
+const textOf = (root, rel) => { try { return fs.readFileSync(path.join(root, rel), "utf8"); } catch { return null; } }, LIVE_WAS = LIVE.map((r) => textOf(ENG, r));
+if (!WRITE) { fs.mkdirSync(path.join(OUT_ROOT, "tools/ship"), { recursive: true }); LIVE.forEach((r, i) => { if (LIVE_WAS[i] !== null) fs.writeFileSync(path.join(OUT_ROOT, r), LIVE_WAS[i]); }); }
 let fails = 0;
 const ok = (label, cond, detail) => { if (!cond) fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${label}${detail ? "   " + detail : ""}`); };
 const report = (s) => console.log(`  ----  ${s}`);
@@ -128,7 +135,7 @@ console.log("\n2. THE NUMBER: the docking brain's ES over economies, against gre
     ok(`*** THE VERDICT, MEASURED ON HELD-OUT SEEDS: ${verdict} -- ${(ratio * 100).toFixed(0)}% of the greedy return over ${DAYS} days ***`, Number.isFinite(ratio) && learnedHeld.bankrupt === 0, "reported, not assumed; the gate does not require a win");
     const cheap = P.evaluateParams(mkEco, tr.params, { episodes: 1, seed0: 777, days: DAYS });
     ok("  and on a seed it never trained on it still trades (no bankruptcy, trips made)", cheap.avgTrips > 0 && cheap.bankrupt === 0, `return ${cheap.avgReturn.toFixed(0)} on seed 777`);
-    writeArtifact("tools/ship/trader-policy.json", "v4314", { days: DAYS, episodes: EPISODES, greedy: greedy.avgReturn, learned: learned.avgReturn, ratioTrain, heldOut: { greedy: greedyHeld.avgReturn, learned: learnedHeld.avgReturn, ratio }, iterations: tr.curve.length - 1, curve: tr.curve, params: tr.params, hidden: [8, 8], obsDim: P.OBS_DIM });
+    writeArtifact("tools/ship/trader-policy.json", "v4314", { days: DAYS, episodes: EPISODES, greedy: greedy.avgReturn, learned: learned.avgReturn, ratioTrain, heldOut: { greedy: greedyHeld.avgReturn, learned: learnedHeld.avgReturn, ratio }, iterations: tr.curve.length - 1, curve: tr.curve, params: tr.params, hidden: [8, 8], obsDim: P.OBS_DIM }, { root: OUT_ROOT });
     report("v4534: the trained parameters and numbers go to tools/ship/trader-policy.json, stamped with BOTH " +
         "the version its shape was fixed at and the version that measured it. NOTHING IN THE TREE READS IT " +
         "-- said plainly rather than left as 'for the page and the next round', which was true of neither.");
@@ -149,12 +156,14 @@ console.log("\n3. v4316 -- WOULD A BETTER LEARNER WIN? Three more trainings: a w
     const robust = lo >= 1 ? "EVERY training beats greedy" : hi < 1 ? "NO training beats greedy" : "the win is INSIDE THE SPREAD of trainings -- some beat greedy, some do not";
     ok(`*** THE ANSWER, MEASURED: ${robust} (${(100 * lo).toFixed(0)}% to ${(100 * hi).toFixed(0)}% of greedy across ${runs.length} trainings) ***`, ratios.every(Number.isFinite) && runs.every((r) => r.bankrupt === 0), "reported as the spread, not the best run");
     ok("  wider is not better here: the 417-parameter net does not beat the 145-parameter one by more than the spread", Math.abs(runs[2].ratio - runs[0].ratio) < (hi - lo) + 1e-9);
-    writeArtifact("tools/ship/trader-policy-spread.json", "v4316", { days: DAYS, greedy: greedyHeld.avgReturn, runs: runs.map(({ name, hidden, iters, pop, seed, ratio, heldReturn, params, ms }) => ({ name, hidden, iters, pop, seed, ratio, heldReturn, params, ms })), verdict: robust });
+    writeArtifact("tools/ship/trader-policy-spread.json", "v4316", { days: DAYS, greedy: greedyHeld.avgReturn, runs: runs.map(({ name, hidden, iters, pop, seed, ratio, heldReturn, params, ms }) => ({ name, hidden, iters, pop, seed, ratio, heldReturn, params, ms })), verdict: robust }, { root: OUT_ROOT });
 }
 
 console.log("\n4. v4534 -- THE ARTIFACTS THIS GATE WRITES: REPRODUCIBLE, STAMPED WITH BOTH VERSIONS, READ BY NOBODY");
 {
-    const rels = ["tools/ship/trader-policy.json", "tools/ship/trader-policy-spread.json"];
+    const rels = LIVE, now = LIVE.map((r) => textOf(ENG, r)), out = LIVE.map((r) => textOf(OUT_ROOT, r));
+    ok("a plain run leaves both files in the tree as it found them, and still writes what it measured, elsewhere", WRITE || (now.every((t, i) => t === LIVE_WAS[i]) && out.every((t) => t !== null && JSON.parse(t).changedAt)), WRITE ? "--write: written into the tree" : out.every((t, i) => t === LIVE_WAS[i]) ? "the committed numbers are reproduced" : "the committed numbers are of an older orrery.json; run with --write to take today's");
+    if (!WRITE) fs.rmSync(OUT_ROOT, { recursive: true, force: true });
     const docs = rels.map((r) => JSON.parse(fs.readFileSync(path.join(ENG, r), "utf8")));
 
     // *** THE MEASURED-AT IS DERIVED FROM main.js, SO IT CANNOT GO STALE THE WAY THE OLD ONE DID. *** The

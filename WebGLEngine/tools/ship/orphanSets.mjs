@@ -165,7 +165,6 @@ export const RECORDED = Object.freeze({
         "physics/optics/beerLambert.js",
         "physics/ragdollFromSkeleton.mjs",
         "physics/render/bssrdfSample.mjs",
-        "physics/render/conductorFresnel.mjs",
         "physics/soft/volume.js",
         "physics/voxelMassProps.js",
         "physics/wasmImports.js",
@@ -189,6 +188,11 @@ export const RECORDED = Object.freeze({
         "render/retroRaster.mjs",
         "render/ringFloor.mjs",
         "render/slugTsl.mjs",
+        // 2026-12-20 (Round K) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 244 -> 239, five ARRIVED and ten PAID DOWN. ARRIVED: the five modules Round K added whose only importers are their gates (docs/sprite-stacking.md section 13): spriteStackFlicker, spriteStackLadder, spriteStackPerspThree (the GPU adapter of the perspective path), spriteStackVox and spriteStackWall. Recorded by me, not on Keith's direction, and NOT wired: the census says wire it or delete it.
+        // PAID DOWN: render/spriteStackDepth.mjs, spriteStackModels.mjs and spriteStackScale.mjs (Round J's and Round F's modules, now imported by Round K's new modules, which are gate-only themselves, so this is a chain and not a wiring), and seven names that had already left the census BEFORE Round K: a worktree at the commit before the Round K register read 237 actionable against 244 recorded with the gate green, because a departure is not a red. Those seven are tools/export/glbConformance.mjs, tools/ship/bomberReattackLineup.mjs, subAvoidStudy.mjs, subNoiseStudy.mjs, takeTankDropout.mjs, tankNavRun.mjs and tools/tankFlyCxBench.mjs; their names are deleted here so a re-arrival is a red; the cause of their leaving is NOT established by me.
+        // 2026-12-21 (Round P) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 239 -> 236, two ARRIVED and five PAID DOWN. Re-taken on Keith's direction ("go ahead and re-take the orphan sets", 2026-12-21). PAID DOWN: render/spriteStackFlicker.mjs, spriteStackLadder.mjs, spriteStackPerspThree.js, spriteStackVox.mjs and spriteStackWall.mjs, deleted from this list so a re-arrival is a red. They left the census BEFORE Round P: a worktree at 09a948a1c (the commit before Round P's code) read 234 against 239 with this gate green, naming the same five, because a departure is not a red. Their importer there is render/spriteStackLab.mjs (Round L), which sprite-stack-lab.html loads, so this is a page wiring by Round L and not a chain through Round P. The two ARRIVED are below, beside tools/ship/spriteSheetImport.mjs.
+        // 2026-12-19 (Round F) -- ARRIVED: the three modules the round added whose only importers are their gates (docs/sprite-stacking.md section 9; the demo page is registered OUT of this round, 9.5, so wiring them there would be unregistered work). Recorded by me, not on Keith's direction, and NOT wired: the census says wire it or delete it.
+        "render/spriteStackPersp.mjs",
         "render/temporalLockSums.mjs",
         "render/texelProbe.mjs",
         "render/transitionModel.mjs",
@@ -201,7 +205,6 @@ export const RECORDED = Object.freeze({
         "tools/bench/meshPerf.mjs",
         "tools/emitStrictLibm.mjs",
         "tools/export/dracoEncode.mjs",
-        "tools/export/glbConformance.mjs",
         "tools/frame-budget.mjs",
         "tools/mac/xbarPlugin.mjs",
         "tools/macSession.mjs",
@@ -260,6 +263,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/gateReport.mjs",
         "tools/ship/genGateCalibrate.mjs",
         "tools/ship/genGateTransfer.mjs",
+        "tools/ship/hardwareLadder.mjs",
         "tools/ship/hookupState.mjs",
         "tools/ship/kernelReach.mjs",
         "tools/ship/launchIndex.mjs",
@@ -285,6 +289,9 @@ export const RECORDED = Object.freeze({
         "tools/ship/shadowedHelper.mjs",
         "tools/ship/spellCost.mjs",
         "tools/ship/spriteSheetImport.mjs",
+        // 2026-12-21 (Round P) -- ARRIVED: tools/ship/spriteStackBlock.mjs (the command that reads the laptop's pasted result block) and tools/ship/standalonePage.mjs (the command that builds the one-file page for the laptop); both are hand-run commands whose only importer is the pure gate spriteStackP-selfcheck, which drives them. Recorded by name on Keith's direction (2026-12-21) and NOT wired: the census says wire it or delete it, and a tools.html door would edit an existing page, which Round P's PH2 forbids.
+        "tools/ship/spriteStackBlock.mjs",
+        "tools/ship/standalonePage.mjs",
         "tools/ship/strandCensus.mjs",
         "tools/ship/substance.mjs",
         "tools/ship/textureBytes.mjs",
@@ -296,7 +303,6 @@ export const RECORDED = Object.freeze({
         "tools/ship/wgslAutoLayout.mjs",
         "tools/ship/wgslDeviceLimits.mjs",
         "tools/ship/wiringClaims.mjs",
-        "ui/avatarExpression.js",
         "ui/gazeDwell.mjs",
         "ui/precisionProbe.mjs",
         "ui/radarManager.js",
@@ -320,19 +326,12 @@ export const RECORDED = Object.freeze({
         "tools/ship/subSensedFollowStudy.mjs",
         "tools/ship/subSensedPool.mjs",
         // v4934 -- ARRIVED through the ship of this branch beside main: seven navigation study commands (series B of brain/SUB_FIELD_NAV_WIP.md), each run by the command its registration names and called by nothing but its own gate and the held-set record it writes; recorded by name rather than argued away, the same disposition the 2026-11-05 study commands above were given.
-        "tools/ship/subAvoidStudy.mjs",
         "tools/ship/subCurrentStudy.mjs",
-        "tools/ship/subFleetStudy.mjs",
         "tools/ship/subMarginStudy.mjs",
         "tools/ship/subMissionStudy.mjs",
         "tools/ship/subReactStudy.mjs",
-        "tools/ship/subTerrainStudy.mjs",
-        "tools/ship/takeTankDropout.mjs",
-        "tools/ship/tankNavRun.mjs",
-        "tools/tankFlyCxBench.mjs",
         // v4936 -- ARRIVED through the publish merge of the seven open branches: series B's FOLLOW-UP 13 and 14 commands (brain/SUB_FIELD_NAV_WIP.md), each run as the command its registration names and called by nothing but its own gate, and the fly line's two topology bakers, run once to write the brain modules' topology and named by those modules' headers as where it came from. RECORDED by name, a rise said as one; glbConformance, takeTankDropout and tankFlyCxBench left the census in the same merge and stay listed (a departure is never asserted on).
         "tools/ship/subReconcileStudy.mjs",
-        "tools/ship/subNoiseStudy.mjs",
         // 2026-12-02 (v4937) -- ARRIVED through the publish merge: series B's FOLLOW-UP 15 command (tools/ship/subSwitchStudy.mjs; brain/SUB_FIELD_NAV_WIP.md),
         // run as the command its registration names and called by nothing but its own gate, as FOLLOW-UP 13 and 14 above.
         "tools/ship/subSwitchStudy.mjs",
@@ -362,7 +361,6 @@ export const RECORDED = Object.freeze({
         // This line's own arrival (tools/ship/headToHead102Cmd.mjs) was not recorded: its one export moved into tools/ship/headToHead102.mjs instead.
         "tools/ship/bomberBoomZoom.mjs",
         "tools/ship/bomberReattackHeading.mjs",
-        "tools/ship/bomberReattackLineup.mjs",
         "tools/ship/bomberReattackRecord.mjs",
         "tools/ship/bomberScaleToday.mjs",
         "tools/ship/bomberShortDive.mjs",
@@ -384,6 +382,41 @@ export const RECORDED = Object.freeze({
         "tools/ship/subEnergyAdaptiveStudy.mjs",
         "tools/ship/subShipAwareStudy.mjs",
         "tools/ship/subShipRouteStudy.mjs",
+        // v4951 (the ship, 2026-12-21) -- RE-TAKEN FROM THE GATE'S OWN READING on the merged tree, nothing hand-adjusted: 236 -> 236, two ARRIVED and two PAID DOWN. ARRIVED: tools/ship/vpxLoopR.mjs and tools/ship/vpxLoopS.mjs (Rounds R and S's hand-run commands, merged from claude/swek-engine-upgrade-ugijhw; only their gates import them, and a gate is never a non-gate importer); recorded by name, by me at the ship, not on Keith's direction, and NOT wired. PAID DOWN, deleted above: tools/ship/subFleetStudy.mjs and tools/ship/subTerrainStudy.mjs, now imported by the keel-stall studies the merge brought (subFleetShortStudy, subRoughFloorStudy).
+        "tools/ship/vpxLoopR.mjs",
+        "tools/ship/vpxLoopS.mjs",
+        // 2026-12-23 (Round R, the fly avatar's second round) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 236 -> 239, three ARRIVED, none paid down. ARRIVED: render/flyPlace.mjs (the placement and camera
+        // adapter of the fly body interface, written against the escape environment's frames because the fly world the other chats are building is not in this tree: a module WAITING FOR ITS CALLER, not forgotten), and
+        // tools/ship/flyAvatarBake.mjs and tools/ship/flyAvatarCost.mjs (hand-run COMMANDS, called by their gate and by prose only). Recorded by name here, by me, not on Keith's direction, and NOT wired.
+        "render/flyPlace.mjs",
+        "tools/ship/flyAvatarCost.mjs",
+        // 2026-12-23 (seven chat branches merged into the work branch) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 239 -> 259, 22 ARRIVED and 2 PAID DOWN. ARRIVED: hand-run COMMANDS whose only callers are their gates and prose (the fly day's, the ear's and the plume's run, fetch and aggregate commands; pinball XR and the VPX loop's rounds T to BB): the shape of flyChainDelta.mjs above. NOT wired.
+        // PAID DOWN: physics/render/conductorFresnel.mjs (the path tracer reads it since brain/METAL_FRESNEL_WIP.md) and tools/ship/flyAvatarBake.mjs. Recorded by me, not on Keith's direction.
+        "tools/flyDayChaseRun.mjs",
+        "tools/flyDayDirectionFetch.mjs",
+        "tools/flyDayDirectionRun.mjs",
+        "tools/flyDayStage10Agg.mjs",
+        // 2026-12-23, later (the avatars and stage 12b merged): 2 ARRIVED, a reader and a maker run by hand; ui/avatarExpression.js PAID DOWN, the avatars read it. Off the gate's own reading.
+        "tools/flyDayStage12aAgg.mjs",
+        "tools/flyDayStage12bAgg.mjs",
+        "tools/stickFigures.mjs",
+        "tools/flyDayStage12aJoAgg.mjs",
+        "tools/flyDayStage1bAgg.mjs",
+        "tools/flyDayStage4bAgg.mjs",
+        "tools/flyDayStage5Agg.mjs",
+        "tools/flyDayStage6Agg.mjs",
+        "tools/flyDayStage7Agg.mjs",
+        "tools/flyDayStage9Agg.mjs",
+        "tools/flyGfScaleAgg.mjs",
+        "tools/flyJoOutFetch.mjs",
+        "tools/flyPlumeRun.mjs",
+        "tools/ship/pinballXR.mjs",
+        "tools/ship/vpxLoopAA.mjs",
+        "tools/ship/vpxLoopBB.mjs",
+        "tools/ship/vpxLoopT.mjs",
+        "tools/ship/vpxLoopU.mjs",
+        "tools/ship/vpxLoopY.mjs",
+        "tools/ship/vpxLoopZ.mjs",
         // 2026-12-22 -- ARRIVED over the bomber line's rounds since the v4951 ship took this line, at 3f4e99e3d on 2026-12-21 (verify runs this census and referenceKind's at a ship; the checks run between rounds left both out): forty-nine round commands. Checked before they were recorded:
         // every one is run as the command its registration names (docs/BOMBER-*.md), has its record committed in brain/rig-results and its RESULT written, refuses to fly again, and exports its rules for its own gate,
         // and only gates import it. The twelve of them that something else in the tree names are in proseRescued below too. Recorded by name, a rise said as one, the disposition v4943 and v4947 gave the same class. The
@@ -520,7 +553,6 @@ export const RECORDED = Object.freeze({
         "fx/paintGenerators.mjs",
         "fx/paintTransforms.mjs",
         "fx/polyBrush.mjs",
-        "gfx/gpuTimer.mjs",
         "gfx/pipelineGaps.mjs",
         "lib/derivedCache.js",
         "math/solverFit.mjs",
@@ -553,7 +585,6 @@ export const RECORDED = Object.freeze({
         "physics/optics/beerLambert.js",
         "physics/ragdollFromSkeleton.mjs",
         "physics/render/btdfDomain.mjs",
-        "physics/render/conductorFresnel.mjs",
         "physics/render/dielectricWalk.mjs",
         "physics/render/samplerCheck.mjs",
         "physics/render/transmission.mjs",
@@ -644,7 +675,6 @@ export const RECORDED = Object.freeze({
         "tools/rigWorklist.mjs",
         "tools/roundhouse/androidRunner.mjs",
         "tools/roundhouse/androidVerdict.mjs",
-        "tools/roundhouse/applyStaged.mjs",
         "tools/roundhouse/backendRotation.mjs",
         "tools/roundhouse/capabilityCard.mjs",
         "tools/roundhouse/claimTrace.mjs",
@@ -778,6 +808,9 @@ export const RECORDED = Object.freeze({
         "tools/ship/slowCensus.mjs",
         "tools/ship/spellCost.mjs",
         "tools/ship/spriteSheetImport.mjs",
+        // 2026-12-21 (Round P) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 427 -> 429, two ARRIVED and none PAID DOWN. ARRIVED: tools/ship/spriteStackBlock.mjs and tools/ship/standalonePage.mjs (only the Round P pure gate imports them, and a gate is never a non-gate importer; docs/sprite-stacking.md and the Round P hand-off name them). Recorded by name on Keith's direction ("go ahead and re-take the orphan sets", 2026-12-21), and NOT wired.
+        "tools/ship/spriteStackBlock.mjs",
+        "tools/ship/standalonePage.mjs",
         "tools/ship/strandCensus.mjs",
         "tools/ship/substance.mjs",
         "tools/ship/textureBytes.mjs",
@@ -794,7 +827,6 @@ export const RECORDED = Object.freeze({
         "tools/ship/wiringClaims.mjs",
         "tools/trainSubRobust.mjs",
         "tools/voxelToolSystem.js",
-        "ui/avatarExpression.js",
         "ui/gazeDwell.mjs",
         "ui/precisionProbe.mjs",
         "ui/radarManager.js",
@@ -836,11 +868,9 @@ export const RECORDED = Object.freeze({
         "tools/ship/subSensedPool.mjs",
         // v4934 -- ARRIVED in the prose-rescued population through the ship of this branch beside main: seven navigation study commands (series B of brain/SUB_FIELD_NAV_WIP.md), each run by the command its registration names and called by nothing but its own gate and the held-set record it writes; recorded by name rather than argued away, the same disposition the 2026-11-05 study commands above were given.
         "tools/ship/subCurrentStudy.mjs",
-        "tools/ship/subFleetStudy.mjs",
         "tools/ship/subMarginStudy.mjs",
         "tools/ship/subMissionStudy.mjs",
         "tools/ship/subReactStudy.mjs",
-        "tools/ship/subTerrainStudy.mjs",
         // 2026-11-27 -- ARRIVED through the publish merge of the open branches: series B's FOLLOW-UP 13 and 14 commands (tools/ship/subReconcileStudy.mjs and
         // subNoiseStudy.mjs; brain/SUB_FIELD_NAV_WIP.md), each run as the command its registration names and called by nothing but its own gate, and the fly
         // line's two topology bakers (tools/bakeCompassRingTopology.mjs and tools/bakeGfVisualTopology.mjs), run once to write the topology the brain modules
@@ -919,6 +949,74 @@ export const RECORDED = Object.freeze({
         "tools/ship/subEnergyAdaptiveStudy.mjs",
         "tools/ship/subShipAwareStudy.mjs",
         "tools/ship/subShipRouteStudy.mjs",
+        // 2026-12-19 (round B, register section 52) -- ARRIVED: the two hand-run COMMANDS this round added, whose only callers are their gates and the rig (the Run gates spawn them by a composed path the census cannot resolve, and a gate is never
+        // a non-gate importer): the same shape as flyBridgeStep.mjs and flyChainFast.mjs above, recorded by name here and NOT wired. Recorded by me, not on Keith's direction; teaching the census to resolve a composed spawn path is still the larger round.
+        "tools/ship/flyChainDelta.mjs",
+        // 2026-12-19 (backlog entries, commit 687f003f9, and Round H) -- ARRIVED in the prose-rescued population, found by afterVerdict --changed the first time it ran over them: the thirteen entries I added to tools/ship/nextRounds.mjs (Keith's direction) name
+        // render/spriteStackPersp.mjs and render/spriteStackScale.mjs (Round F's modules, already in orphanUtils above: a mention, not a wire) and tools/ship/flyBridgeCold.mjs (Round H's hand-run command, whose only callers are its Run gate and prose).
+        // Recorded by name here, by me, not on Keith's direction, and NOT wired.
+        "render/spriteStackPersp.mjs",
+        // 2026-12-20 (Round K) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 427 -> 427, one ARRIVED and one PAID DOWN. ARRIVED: tools/ship/hardwareLadder.mjs (Round K's two Run gates import it, and a gate is never a non-gate importer; prose names it); recorded by name, by me, not on Keith's direction, and NOT wired. PAID DOWN: render/spriteStackScale.mjs, now imported by a Round K module.
+        "tools/ship/hardwareLadder.mjs",
+        "tools/ship/flyBridgeCold.mjs",
+        // 2026-12-20 (Round I) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 427 -> 427, one ARRIVED and one PAID DOWN. ARRIVED: tools/ship/vpxProbe.mjs, Round I's hand-run COMMAND (the VPX probe), whose only
+        // callers are its two gates (the Run gate drives it by an imported function, and a gate is never a non-gate importer) and prose; recorded by name here, by me, not on Keith's direction, and NOT wired. PAID DOWN: tools/ship/flyBridgeSpread.mjs
+        // (round B's command), deleted from the set above so a re-arrival is a red. WHY the gate now reads it as imported is NOT established here: tools/ship/flyBridgeCold.mjs imports seriesBuffer from it and the same line has stood since round H,
+        // so the census read it as held off by a mention at the last afterVerdict and does not now; the set follows the reading, as at v4950.
+        // v4951 (the ship, 2026-12-21) -- RE-TAKEN FROM THE GATE'S OWN READING on the merged tree, nothing hand-adjusted: 429 -> 428, two ARRIVED and three PAID DOWN. ARRIVED: tools/ship/vpxLoopR.mjs and tools/ship/vpxLoopS.mjs, Rounds R and S's hand-run commands (merged from claude/swek-engine-upgrade-ugijhw), whose only callers are their gates and prose, as vpxProbe's were at Round I; recorded by name, by me at the ship, not on Keith's direction, and NOT wired. PAID DOWN, each by a real import the merge brought, deleted above so a re-arrival is a red: tools/ship/vpxProbe.mjs (vpxLoopR.mjs imports it), tools/ship/subFleetStudy.mjs (subFleetShortStudy.mjs and subFleetHoldStudy.mjs import it) and tools/ship/subTerrainStudy.mjs (subRoughFloorStudy.mjs imports it).
+        "tools/ship/vpxLoopR.mjs",
+        "tools/ship/vpxLoopS.mjs",
+        // 2026-12-23 (Round R, the fly avatar's second round) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 428 -> 429, two ARRIVED and one PAID DOWN. ARRIVED: tools/ship/flyAvatarBake.mjs (the command that bakes
+        // the trained flies' episodes into the file the page fetches) and tools/ship/flyAvatarCost.mjs (the command that reads the painter's cost against a reference loop), hand-run COMMANDS whose only callers are their
+        // gates and prose (a gate is never a non-gate importer); recorded by name here, by me, not on Keith's direction, and NOT wired. PAID DOWN: tools/roundhouse/applyStaged.mjs, deleted from the set so a re-arrival is a red;
+        // I did not touch it and do not know which change gave it its readers (it has non-gate importers under ai-bridge/ and tools/ship/); the set follows the reading, as at v4950.
+        "tools/ship/flyAvatarBake.mjs",
+        "tools/ship/flyAvatarCost.mjs",
+        // 2026-12-23 (seven chat branches merged into the work branch) -- RE-TAKEN FROM THE GATE'S OWN READING, nothing hand-adjusted: 429 -> 466, 39 ARRIVED and 2 PAID DOWN. ARRIVED: the same commands and the fly day's fifteen sabotage sweeps, hand-run and named by the gates they sweep; engine/shader.js and vendor/hyparquet/src/node.js did not change, a merged file's text now has their file names in it.
+        // PAID DOWN: physics/render/conductorFresnel.mjs (the path tracer reads it) and gfx/gpuTimer.mjs. NOT wired. Recorded by me, not on Keith's direction.
+        "engine/shader.js",
+        "tools/flyDayBinocularSweep.mjs",
+        "tools/flyDayChaseRun.mjs",
+        "tools/flyDayChaseSweep.mjs",
+        "tools/flyDayCompassSweep.mjs",
+        "tools/flyDayCpuDaySweep.mjs",
+        "tools/flyDayCpuSweep.mjs",
+        "tools/flyDayDirectionFetch.mjs",
+        "tools/flyDayDirectionRun.mjs",
+        "tools/flyDayDirectionSweep.mjs",
+        "tools/flyDayEscapeSweep.mjs",
+        "tools/flyDayForageSweep.mjs",
+        "tools/flyDayStage10Agg.mjs",
+        // 2026-12-23, later (the avatars and stage 12b merged): 2 ARRIVED, a reader and a maker run by hand; ui/avatarExpression.js PAID DOWN, the avatars read it. Off the gate's own reading.
+        "tools/flyDayStage12aAgg.mjs",
+        "tools/flyDayStage12bAgg.mjs",
+        "tools/stickFigures.mjs",
+        "tools/flyDayStage12aJoAgg.mjs",
+        "tools/flyDayStage1bAgg.mjs",
+        "tools/flyDayStage4bAgg.mjs",
+        "tools/flyDayStage5Agg.mjs",
+        "tools/flyDayStage6Agg.mjs",
+        "tools/flyDayStage7Agg.mjs",
+        "tools/flyDayStage9Agg.mjs",
+        "tools/flyDayStealthSweep.mjs",
+        "tools/flyDaySongSweep.mjs",   // 2026-12-23, later: ARRIVED with stage 12b, the same kind as the line below
+        "tools/flyDaySweep.mjs",
+        "tools/flyDayWholeSweep.mjs",
+        "tools/flyEarSweep.mjs",
+        "tools/flyGfScaleAgg.mjs",
+        "tools/flyGfScaleSweep.mjs",
+        "tools/flyJoOutFetch.mjs",
+        "tools/flyJoOutSweep.mjs",
+        "tools/flyPlumeRun.mjs",
+        "tools/flyPlumeSweep.mjs",
+        "tools/ship/pinballXR.mjs",
+        "tools/ship/vpxLoopAA.mjs",
+        "tools/ship/vpxLoopBB.mjs",
+        "tools/ship/vpxLoopT.mjs",
+        "tools/ship/vpxLoopU.mjs",
+        "tools/ship/vpxLoopY.mjs",
+        "tools/ship/vpxLoopZ.mjs",
+        "vendor/hyparquet/src/node.js",
         // 2026-12-22 -- ARRIVED over the bomber line's rounds since the v4951 ship took this line (verify runs this gate at a ship; the checks run between rounds left it out): twelve round commands, looked at one by one before they were recorded. Each is run as the
         // command its registration names (docs/BOMBER-*.md), has flown its round once with its record committed and its RESULT written, refuses to fly again, and exports its rules for its own gate, the one file that
         // imports it. Eleven are held by a later tool's header saying which fight it builds on, a mention and not a wire. The twelfth, tools/ship/bomberKeepApart.mjs, is named by NOTHING: the census matches a bare file
@@ -979,7 +1077,6 @@ export const RECORDED = Object.freeze({
         "gfx/pipelineGaps.mjs",
         "math/solverFit.mjs",
         "mesh/carve.mjs",
-        "physics/render/conductorFresnel.mjs",
         "physics/render/transmission.mjs",
         "physics/render/wgslArc.mjs",
         "render/dilate.mjs",

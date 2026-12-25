@@ -227,10 +227,12 @@ else {
     // 640x480 pick (measured: 30 picks across six page loads read 0-3, five of them 0 -- the fleets move, and a ship that is a pixel across is sometimes between pixels), so a
     // single pick at 6 s was a coin that landed tails about one run in eight on main and oftener under load. The claim is "the pick pipeline still names Chaos", not "it names
     // it at an instant"; a pick pipeline that never names Chaos is six zeros and still red (sabotage Q).
+    // 2026-12-23 -- UP TO FORTY PICKS, HALF A SECOND APART. The ships are smaller in the picture than they were at v4822: 25 pictures each on main (v4951) and on a tree with two
+    // more bodies named a Chaos ship in 4 and in 5, where v4822 read 25 in 30. At one in five, six picks miss about one run in four, on either tree; forty miss about one in ten thousand.
     const chaosIdx = RACES.findIndex((x) => x.name === "Chaos"), pickSeries = [];
     const pickOnce = () => pg.evaluate(async (CH) => { try { const pk = await window.__lifeScene.pickPicture(); let n = 0; for (const h of pk.hits) if (h && h.fleet === CH) n++; return n; } catch (e) { return "pick failed: " + e.message; } }, chaosIdx);
     let chaosPixels = await pickOnce(); pickSeries.push(chaosPixels);
-    for (let k = 0; k < 5 && !(chaosPixels > 0); k++) { await pg.waitForTimeout(1500); chaosPixels = await pickOnce(); pickSeries.push(chaosPixels); }
+    for (let k = 0; k < 39 && !(chaosPixels > 0); k++) { await pg.waitForTimeout(500); chaosPixels = await pickOnce(); pickSeries.push(chaosPixels); }
     // v4327 -- the same page with &soft=1: the Glyph race's look sampled through the shell's sampler instead of fetched
     const pg2 = await br.newPage({ viewport: { width: 640, height: 480 } }); const errs2 = []; pg2.on("pageerror", (e) => errs2.push(String(e).slice(0, 200)));
     await pg2.goto(`http://127.0.0.1:${srv.address().port}/?tsl=1&soft=1&history=0`, { waitUntil: "load" }); await pg2.waitForTimeout(6000);
@@ -663,6 +665,7 @@ else {
 //   Q  render/gpuDriven.mjs pickPicture(): every hit decoded as null (the pick names nothing) -> exit=1, 11 red: the page's "identity picture still names Chaos ships"
 //      with picks 0, 0, 0, 0, 0, 0 (six zeros are still red, so the retry reads a pipeline that is working late and not one that is not working), and the ten per-backend
 //      pick rows of sections 2, 4, 5 and 6 (Chaos, Pixel, Krbn on webgpu and webgl2). Unsabotaged, eight runs in a row were green, two of them needing the second pick.
+//      RUN AGAIN 2026-12-23 with up to forty picks: exit=1, 11 red, the page's row with forty zeros. Unsabotaged, three runs were green, at the sixth, the fifth and the first pick.
 //   FINDING (v4822): the row failed in about one run in eight on main with no change of mine in it, because the page's Chaos fleet is 1 to 3 pixels of the pick.
 //   No 0-RED.
 console.log(fails ? "\nFAIL -- " + fails + " check(s)" : "\nALL GREEN");

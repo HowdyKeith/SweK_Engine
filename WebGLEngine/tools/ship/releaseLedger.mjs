@@ -97,7 +97,7 @@ export function shippedVersions(root = ROOT) {
 // -- no count could tell them apart, so a check comparing counts was unfalsifiable on the very state it ran
 // in. That is v4435's family: a check that cannot fail on the thing it is about. With `read` injected, a gate
 // can hand in a main that DIFFERS from the tree and see which one the arithmetic used.
-export function mainVersions(root = ROOT, { read } = {}) {
+function mainVersions(root = ROOT, { read } = {}) {
     try {
         const out = read ? read() : execFileSync("git", ["show", "origin/main:docs/CHANGELOG.md"],
             { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });

@@ -155,6 +155,18 @@ with a reason; never widen the register to get green. `SWEK_QUICKSWEEP=0` skips 
 not a way to ship. The timings file is rewritten by the run and ships with the round (`git add -A WebGLEngine`
 covers it). Gates OVER the budget are still only covered by the full two-phase sweep.
 
+## 4a. Read the round's gates as Windows spells paths, before the rig is asked
+
+    git fetch origin main
+    node tools/ship/winPathLint.mjs --probe --native --changed --workers 3; echo "exit=$?"
+
+Every gate the round changed (against origin/main), run plain and then under `tools/ship/winPathNative.mjs`, which spells
+every path with backslashes. v4951 needed an extra rig verify for twelve gates and a laptop verdict for a thirteenth, all green
+here and all red on Windows over a separator or an execute bit; this turns all thirteen red in the sandbox. A gate listed as
+RED ONLY UNDER THE WIN32 SPELLING is read by hand: fix it, or say why Windows would not do that. Run it BEFORE main is
+fast-forwarded -- afterwards `--changed` has nothing to compare. It is NOT Windows (drive letters, file locks, process.platform,
+line endings are not reproduced), so a clean probe does not replace the rig. What it was measured at: brain/WIN_PATH_PROBE_2026-12-22.md.
+
 ## 4b. Grade what no ship-time step ran, before the rig is asked
 
     node tools/ship/afterVerdict.mjs; echo "exit=$?"      # --list prints the plan and runs nothing
@@ -177,6 +189,23 @@ writes nothing.
 *** A SHALLOW CLONE CANNOT GRADE TWO OF THESE GATES (v4838). *** The route the tree prints clones `--depth 1`. `orreryFleet-selfcheck` reads git history and `budgetExile-selfcheck` runs it live, so on such a clone
 both read RED whatever the tree holds (measured on v4837: both exit 1 shallow, both exit 0 after `git fetch --unshallow`). `afterVerdict` now says `NOT GRADED` for them and exits 3 -- run `git fetch --unshallow` and
 the command again; do not treat either as a defect in the round, and do not treat exit 3 as a pass.
+
+*** AND TWO MORE KINDS (2026-12-19). *** The plan also holds every gate whose code calls a gate-list walker
+(enumerateGates, gateFiles, walkGates, allGates, walkMjs) and sits over the line: a merge that adds gates moves what
+those count. And `node tools/ship/afterVerdict.mjs --changed [--base <ref>] [--cap-s N]` ADDS the gates the range itself
+touched that the verdict's sweep skipped for being over the line (default base origin/main; use the commit main was at
+BEFORE the merge, as origin/main is the commit you are on after a fast-forward). It is opt in because it can cost most of
+an hour: v4950's range was 35 gates, 1,513 s recorded and 2,336 s measured (the recorded costs of tree-walking gates run low: orphanScan is recorded at 31.5 s and took 433 s), and all of them read green. It prints the recorded cost first, and says so when a gate runs more than 3x its record. `--cap-s N` leaves
+off the gates recorded over N seconds and lists each NOT RUN with its cost -- exit 3, never a pass. A base it cannot
+resolve is refused (exit 2); on a shallow clone `--base HEAD` is the answer that always works.
+
+*** THE PLAIN RUN ASKS TWO MORE THINGS (2026-12-23), measured in brain/SHIP_STEPS_2026-12-23.md. *** (1) The slow gates whose code
+names a module this range changed, the most particular first, as many as fit in ten minutes of recorded time. It prints how many it
+left out and the `--range-min N` that runs them all; read that number after a round that edited many modules. The range starts at
+origin/main unless `--base <ref>` says otherwise, so run this BEFORE main moves. (2) Whether the browser's major version is the one the
+slow browser gates were last read on (tools/ship/browser-read.json, one entry a platform). If not, the run exits 3 and names the
+command: `node tools/ship/afterVerdict.mjs --browser --write`, over an hour, alone on the machine. Run it, mend or explain each red,
+and commit the record. A platform with no record is told so and nothing changes; do not start that hour on the rig without asking Keith.
 
 ### 4c. Fold the sweep's timings into the monotone ledger -- AFTER verify, not only before (carried from the orrery-seeded branch, where it was numbered 4b; renumbered at its merge into the line that already had a 4b)
 

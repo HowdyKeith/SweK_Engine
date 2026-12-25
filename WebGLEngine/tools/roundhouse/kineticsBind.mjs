@@ -139,7 +139,7 @@ function buildKinetics({ mode = "period", config = {} } = {}) {
 // that would declare an interface on somebody else's behalf" -- and that caution was right in general and
 // unnecessary here: THE DEVICE ALREADY SAID. The list below was sitting inline in the device object all along,
 // so nothing is being guessed; the two halves are simply being made to read from the same place.
-export const KINETICS_MODES = ["period", "scram", "prompt"];
+const KINETICS_MODES = ["period", "scram", "prompt"];
 
 export const kineticsDevice = {
     // KNOB PLANT: the perturbation replaces a physical constant upstream of every observable, so the whole path

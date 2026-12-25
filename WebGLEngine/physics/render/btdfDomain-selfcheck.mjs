@@ -41,7 +41,7 @@
 
 import {
     rawHalfVector, flipBoundary, classify, btdfDomain, domainSplit, vndfCeiling, walkBins,
-    DOMAIN, OVERCOUNT_AT_V4455 as REC,
+    DOMAIN, OVERCOUNT_AT_V4455 as REC, reportLines,
 } from "./btdfDomain.mjs";
 import { btdf, energySplit, LIMITS } from "./transmission.mjs";
 import { dielectricWalk } from "./dielectricWalk.mjs";
@@ -306,5 +306,9 @@ console.log("\n8. transmission.mjs's chiPlus and beta G2, graded against the Mon
     })(), "a fix that only lands at the one point it was tuned at is a fit");
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: btdfDomain.mjs "s.all > 0 ? s.impossible / s.all : 0" made "s.all > 0 ? s.flipped / s.all : 0".
+{ const t = reportLines(), rows = t.filter((l) => /^   (g2|separable|masking|none) +\d/.test(l)).map((l) => l.replace(/[()]/g, "").trim().split(/\s+/)), num = (k) => Number(t.find((l) => l.includes(k)).match(/\d\.\d+/)[0]);
+  ok("reportLines measures again: the half-vector mass is 1, each lobe's parts add up to its whole, and each impossible share is within 0.003 of the record", Math.abs(num("vndf mass") - 1) < 1e-6 && Math.abs(num("ceiling  ") - REC.ceiling) < 1e-5 && rows.length === 4 && rows.every((r) => { const [all, honest, flipped, back, both, share] = r.slice(1, 7).map(Number); return Math.abs(honest + flipped + back - both - all) < 5e-6 || Math.abs(honest + flipped + back + both - all) < 5e-6 ? Math.abs(share - REC.impossibleShareByG[r[0]]) < 0.003 && Math.abs((all - honest) / all - share) < 1e-4 : false; }), rows.map((r) => `${r[0]} ${r[6]}`).join(", ")); }
 console.log(`\nbtdfDomain-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILURE(S)"}`);
 process.exit(fails === 0 ? 0 : 1);

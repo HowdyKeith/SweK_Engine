@@ -101,7 +101,7 @@ export function zeroDiesAt(fwdOp, calleeOp, fwdValue) {
 }
 
 /** Every .js/.mjs under the engine, in a stable order so two runs pair the same sites. */
-export function sourceFiles(root = ENG) {
+function sourceFiles(root = ENG) {
     const out = [];
     (function walk(dir) {
         let ents; try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
@@ -116,7 +116,7 @@ export function sourceFiles(root = ENG) {
 }
 
 /** Read once, strip twice -- see the header. `code` for idioms, `text` for import specifiers. */
-export function readTree(files) {
+function readTree(files) {
     const code = new Map(), text = new Map();
     for (const f of files) {
         let raw; try { raw = fs.readFileSync(f, "utf8"); } catch { continue; }
@@ -171,7 +171,7 @@ function truncatedExpression(src, at, len) {
 }
 
 /** Every consuming default in one module, module-wide -- see the header on why that is the honest granularity. */
-export function consumingSites(file, code) {
+function consumingSites(file, code) {
     const out = [];
     const lines = (code.get(file) || "").split("\n");
     for (let i = 0; i < lines.length; i++) {
@@ -187,7 +187,7 @@ export function consumingSites(file, code) {
 }
 
 /** Consuming defaults whose value is a named constant. Not pairable, but the count is the blind spot's size. */
-export function namedConstantSites(file, code) {
+function namedConstantSites(file, code) {
     const out = [];
     const lines = (code.get(file) || "").split("\n");
     for (let i = 0; i < lines.length; i++) {
@@ -206,7 +206,7 @@ export function namedConstantSites(file, code) {
  * that never call one another. Requiring the callee to be a binding imported from the module that holds the
  * other default takes it to eighteen, and those eighteen are edges that actually exist.
  */
-export function forwardingSites(file, code, text) {
+function forwardingSites(file, code, text) {
     const bindings = importBindings(file, text, code);
     if (!bindings.size) return [];
     const src = code.get(file) || "";

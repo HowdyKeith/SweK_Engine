@@ -180,6 +180,11 @@ export const SHADER_SINHASH_V4578 = Object.freeze({
         "gl-timer-check.html",              // 2026-12-02: a LOAD, not a picture -- n steps of the hash a pixel accumulated so no compiler drops the loop; the timer check reads its cost, never its value
         "render/CloudVolume.js",            // a dithered ray start, averaged over up to 48 march steps
         "render/voxelrenderer.js",          // h1/h2/h3 surface tint and a +/-4% per-voxel colour jitter
+        // 2026-12-21 (sprite-stacking Round P): sprite-stack-adapters-standalone.html is the one-file build of sprite-stack-adapters.html and embeds
+        // vendor/three byte for byte, which this census skips as vendor; the copy is not under vendor/, so the walk finds three's own `rand()` in its
+        // `common` chunk. In three.js rand() is called only by dithering_pars_fragment under #ifdef DITHERING, and no Round P file turns dithering on:
+        // in this page it feeds nothing, and with dithering on it would add a small offset to a colour. GLSL only (one site), no CPU twin.
+        "sprite-stack-adapters-standalone.html",
     ]),
     // *** shaders/biome.frag.glsl SAYS IT MATCHES A JS HALF AND THE COMMENT IS "conceptually". *** Its
     // `// BIOME DETECTION (matches JS logic conceptually)` is the same claim holoFoilShader.js's "matching the

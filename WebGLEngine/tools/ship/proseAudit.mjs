@@ -192,7 +192,7 @@ export function assertionsIn(rawSrc) {
     return out;
 }
 
-export function auditGate(gatePath) {
+function auditGate(gatePath) {
     const src = fs.readFileSync(gatePath, "utf8");
     const asserts = assertionsIn(src);   // strings blanked inside; readTargets below needs the RAW source, since a path IS a string literal
     if (!asserts.length) return null;

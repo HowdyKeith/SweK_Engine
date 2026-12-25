@@ -19,3 +19,22 @@ Copyright (c) 2025-2026 The Newton Developers, Apache-2.0.
 Changes made in SweK: the weights are stored as float32 arrays instead of a PyTorch checkpoint;
 the formulas are re-expressed in JavaScript in float64; cloth self-contact and the fused GPU
 kernels are not ported.
+
+physics/learned/nedoWgslTiled.mjs ports the network stages of NeDO Web Sim (src/core/gpu/shaders/nnEncode.wgsl and
+nnUpdate.wgsl), itself derived from NeDO.
+Source:   https://github.com/scottstts/NeDO-Web-Sim, commit 574f9d99c3f1283480f7e383a054dbe2345ba957
+Licence:  Apache License 2.0
+Changes made in SweK: the shader text is generated from our weights' manifest; the pooled mean uses one slot per
+workgroup instead of atomics; solver groups and sleeping bodies are left out; the RMS and scale passes are our own.
+
+nedo-local-pr8.f32.bin and nedo-rigid-pr8.f32.bin hold the weights of two experimental NeDO networks for the Newton physics engine (particles
+in local frames; rigid bodies), converted to little-endian float32 arrays by tools/ship/nedoConvertBodies.py; nedo-bodies-parity.json holds
+that project's recorded reference tensors. physics/learned/nedoSoftBody.mjs and physics/learned/nedoRigid.mjs port the matching code
+(newton_neural/_src/nedo/deformable.py, rigid.py, network.py, kernels.py, optimizer_kernels.py and the rigid chain example).
+Source:   https://github.com/newton-physics/newton-neural, pull request 8, commit 64911417bcb9b3fcd5105087c52ba47da4ac3733
+Licence:  Apache License 2.0; Copyright (c) 2026 The Newton Developers
+Changes made in SweK: the formulas are re-expressed in JavaScript in float64; the local-frame network runs on our three-scale network with
+its one step scale repeated; the frames are fitted with Horn's quaternion instead of an SVD; the rigid energy (inertia, hinges, floor contact
+and friction) is our own scalar; contact between boxes (physics/learned/nedoBoxContact.mjs, our own search for the points) follows their scheme of
+points and normal held for the step and their load, with friction's load taken from the start of the step, and the box stack of
+example_nedo_box_stack.py is stackWorld in nedoRigid.mjs; joints other than hinges, truncation and the GPU kernels are not ported.

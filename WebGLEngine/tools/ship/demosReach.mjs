@@ -77,7 +77,7 @@ export function demoFunctionNames() {
 }
 
 /** Every name the SCANNED tree exports, for the collision comparison. */
-export function exportedNames(root = ENG) {
+function exportedNames(root = ENG) {
     const skip = new Set(["node_modules", ".git", "vendor", "GPU_Assets", "demos_code"]);
     const out = new Map();
     const walk = (d) => {

@@ -84,3 +84,7 @@ the animal.
 **Next** (backlog `fly-gain-ceiling`): the gain falls by about 0.4 for each unit of own home. Is that the ceiling (a
 life the fly already homes well on has little room to gain), or does the correction cost lives the own way was winning?
 A registered round that tells the two apart on fresh lives.
+
+**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).** The word (the corrected tally BETTER over
+all lives) has no cut in it and stands. The described slope on own home (-0.414, -0.379) does not say what this note says of it:
+own home is in the gain. Against the mean of the two homes it is -0.05 and -0.06. The words above stay as they were read.

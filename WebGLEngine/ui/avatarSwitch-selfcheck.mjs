@@ -1,6 +1,6 @@
 // WebGLEngine/ui/avatarSwitch-selfcheck.mjs — v3555
 //
-// Run: node ui/avatarSwitch-selfcheck.mjs   (~0.1s — MEASURED individually)
+// Run: node ui/avatarSwitch-selfcheck.mjs   (~0.04s -- re-measured at the v4951 ship: 31-35 ms alone on a 4-core box, the record's 36 ms agrees; it read ~0.1s, MEASURED individually)
 // Gated by tools/ship/selfchecks.mjs (tree walk).
 //
 // Three avatar surfaces in one box on server.html, rotated by a corner button: the SVG robot, RobotExpressive
@@ -63,9 +63,14 @@ const iframes = (host) => host.children.filter((c) => c.tagName === "IFRAME");
     // is pinned as a sequence rather than as an endpoint.
     // v4825 -- "orb" right after "blob", as asked: thirteen.
     // 2026-12-21 -- "ultron" (the OpenUltron neural orb) right after "orb", the two orbs together: fourteen.
-    const ORDER = "svg,rigged,stickwoman,robotexpressive2,blob,orb,ultron,thead,krbn,ascii,heerich,stage3d,gauges3000,blobgpu";
-    ok("!! fourteen surfaces, cheapest first: SVG robot, rigged GLB, StickWoman, RobotExpressive, Blobulator, presence orb, Ultron orb, talking head, Krbn pencil, ASCII, Heerich voxels, Full stage, Gauges 3000, WebGPU Blobulator",
-       MODES.length === 14 && MODES.map((m) => m.id).join(",") === ORDER,
+    // 2026-12-23 -- "fly" (Round Q, docs/fly-avatar.md) right after "heerich", among the other non-WebGL surfaces: fifteen.
+    // 2026-12-23 -- "visi" (joshkim456/visi's face) right after "ultron", before the heavy ones: fifteen.
+    //   Both arrived the same day on two branches; with the two of them: sixteen.
+    // 2026-12-23 -- "stickman" and "person" (vendor/emotes) after RobotExpressive, which stays choice 4: eighteen with the fly.
+    // The same day "duet" (two of them talking) came from another branch, before the full stage, whose place in the tail is asked for: nineteen.
+    const ORDER = "svg,rigged,stickwoman,robotexpressive2,stickman,person,blob,orb,ultron,visi,thead,krbn,ascii,heerich,fly,duet,stage3d,gauges3000,blobgpu";
+    ok("!! nineteen surfaces, cheapest first: SVG robot, rigged GLB, StickWoman, RobotExpressive, StickMan, the rigged person, Blobulator, presence orb, Ultron orb, Visi face, talking head, Krbn pencil, ASCII, Heerich voxels, Fly, two avatars, Full stage, Gauges 3000, WebGPU Blobulator",
+       MODES.length === 19 && MODES.map((m) => m.id).join(",") === ORDER,
        MODES.map((m) => m.id).join(" -> ") + " — the download-cost modes still sit after the cheap avatar " +
        "slots, so a stray click lands on something cheap rather than starting a 12 MB download");
     // *** THE CHAIN IS DERIVED FROM MODES RATHER THAN RETYPED, AND THAT IS NOT CIRCULAR. *** nextMode walks
@@ -221,23 +226,24 @@ const iframes = (host) => host.children.filter((c) => c.tagName === "IFRAME");
 {
     // Keith's box has no RobotWoman.glb (it is not in the repository). set("stickwoman") falls back to svg and records svg, so the corner button went rigged -> stickwoman -> svg -> rigged ... and
     // the orb, the blob and everything after them were unreachable. next() is what the button calls.
+    // 2026-12-23 -- StickWoman.glb now stands in for a missing RobotWoman.glb, so the walk is tried with both gone; the stand-in is held by tools/ship/avatarBodies-selfcheck.mjs.
     const host = mk("span");
-    const sw = mountAvatarSwitch({ host, makeSvg: () => ({ el: mk("span") }), probe: async (u) => !/RobotWoman/.test(u), store: { getItem: () => null, setItem: () => {} } });
+    const sw = mountAvatarSwitch({ host, makeSvg: () => ({ el: mk("span") }), probe: async (u) => !/(Robot|Stick)Woman/.test(u), store: { getItem: () => null, setItem: () => {} } });
     Object.defineProperty(globalThis, "navigator", { value: { gpu: {} }, configurable: true, writable: true });
     const seen = [];
     for (let i = 0; i < MODES.length + 2; i++) { seen.push(await sw.next()); }
     const want = MODES.map((m) => m.id).filter((id) => id !== "stickwoman");
-    ok("!! with RobotWoman.glb absent, pressing the button visits every OTHER mode in order and comes back round to the SVG robot (the orb among them)",
+    ok("!! with RobotWoman.glb and its stand-in absent, pressing the button visits every OTHER mode in order and comes back round to the SVG robot (the orb among them)",
        JSON.stringify(seen.slice(0, want.length)) === JSON.stringify(want.slice(1).concat("svg")) && seen.includes("orb") && seen.includes("blob") && seen.includes("blobgpu") && !seen.includes("stickwoman"),
        seen.join(" > "));
     await sw.set("svg"); await sw.next(); await sw.next();   // rigged, then past stickwoman
     const skipNote = host.children.find((c) => typeof c.textContent === "string" && /skipped/.test(c.textContent));
-    ok("!! ...and the note NAMES what was skipped (RobotWoman.glb not found) while the panel is showing the next mode, not the SVG robot",
-       sw.current === "robotexpressive2" && skipNote && /RobotWoman\.glb not found/.test(skipNote.textContent), skipNote ? '"' + skipNote.textContent + '"' : "no note");
+    ok("!! ...and the note NAMES what was skipped (StickWoman.glb not found) while the panel is showing the next mode, not the SVG robot",
+       sw.current === "robotexpressive2" && skipNote && /StickWoman\.glb not found/.test(skipNote.textContent), skipNote ? '"' + skipNote.textContent + '"' : "no note");
     // with WebGPU absent the GPU blob is skipped too, and the walk still closes
     Object.defineProperty(globalThis, "navigator", { value: {}, configurable: true, writable: true });
     const host2 = mk("span"), sw2 = mountAvatarSwitch({ host: host2, makeSvg: () => ({ el: mk("span") }), probe: async () => true, store: { getItem: () => null, setItem: () => {} } });
-    const seen2 = []; for (let i = 0; i < MODES.length - 1; i++) seen2.push(await sw2.next());   // twelve modes can be shown without WebGPU
+    const seen2 = []; for (let i = 0; i < MODES.length - 1; i++) seen2.push(await sw2.next());   // fourteen modes can be shown without WebGPU
     const gpuNote = host2.children.find((c) => typeof c.textContent === "string" && /no WebGPU/.test(c.textContent));
     ok("  without WebGPU the walk skips the GPU blob, SAYS so (blobgpu (no WebGPU)) and still closes on the SVG robot", !seen2.includes("blobgpu") && seen2[seen2.length - 2] === "gauges3000" && seen2[seen2.length - 1] === "svg" && !!gpuNote && /blobgpu \(no WebGPU\)/.test(gpuNote.textContent), seen2.join(" > ") + (gpuNote ? "  [" + gpuNote.textContent + "]" : ""));
     // nothing at all can be shown but the SVG: the walk ends there instead of looping

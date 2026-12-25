@@ -41,8 +41,8 @@ const RELW = { manifest: JSON.parse(rd("../../physics/learned/nedo/nedo-2026-12-
 console.log("nedoTrainRig-selfcheck -- Round H100\n");
 
 sec("1. CONSTANTS AND ARMS");
-ok("!! the registered numbers: NeDO at 5f9e94f, a GPU of 10 GB, 500000 steps, 113574 parameters, within 2x; the four datasets; train.yaml's 7 + 8 garments and the README's 56 motions",
-    J(X.constantsOf()) === J({ NEDO_COMMIT: "5f9e94f", MIN_GPU_MIB: 10240, FULL_STEPS: 500000, PARAMETERS: 113574, WITHIN: 2, DATASETS: ["SMPL_python_v.1.1.0", "hood_data", "ccraft_data", "vto-dataset"], CACHES: { hood: 7, ccraft: 8, motions: 56 }, REPRO_IDS: ["NEDO-REPRO-5", "NEDO-REPRO-10", "NEDO-REPRO-20"] }));
+ok("!! the registered numbers: NeDO at 5f9e94f, a GPU of 10 GB, 500000 steps, 113574 parameters, within 2x; the four datasets; train.yaml's 7 + 8 garments and vto-dataset's 55 motions (NeDO's README says 56)",
+    J(X.constantsOf()) === J({ NEDO_COMMIT: "5f9e94f", MIN_GPU_MIB: 10240, FULL_STEPS: 500000, PARAMETERS: 113574, WITHIN: 2, DATASETS: ["SMPL_python_v.1.1.0", "hood_data", "ccraft_data", "vto-dataset"], CACHES: { hood: 7, ccraft: 8, motions: 55 }, REPRO_IDS: ["NEDO-REPRO-5", "NEDO-REPRO-10", "NEDO-REPRO-20"] }));
 ok("!! ten arms: H97's seven then NEDO-REPRO at 5/10/20; ARMS builds the nine non-REF ones", J(X.ARM_IDS) === J([...X97.ARM_IDS, ...X.REPRO_IDS]) && J(X.ARMS(NN.loadWeights(RELW.manifest, RELW.bytes), NN.loadWeights(H99W.manifest, H99W.bytes)).map((a) => a.id)) === J(X.ARM_IDS.slice(1)));
 
 sec("2. THE GPU LIST");
@@ -59,7 +59,7 @@ function fullTree(home) {
     for (const d of X.DATASETS) fs.mkdirSync(path.join(home, "datasets", d), { recursive: true });
     for (let i = 0; i < 7; i++) touch(path.join(home, "datasets", "hood_data", "nedo_garments", `g${i}.pt`));
     for (let i = 0; i < 8; i++) touch(path.join(home, "datasets", "ccraft_data", "nedo_garments", `c${i}.pt`));
-    for (let i = 0; i < 56; i++) touch(path.join(home, "datasets", "vto-dataset", "motions_dress_shape01_30hz", `m${i}.npz`));
+    for (let i = 0; i < 55; i++) touch(path.join(home, "datasets", "vto-dataset", "motions_dress_shape01_30hz", `m${i}.npz`));
     touch(path.join(home, "datasets", "hood_data", "nedo_garments", "notes.txt"));
 }
 const GOOD = { gpus: [{ name: "NVIDIA GeForce RTX 4090", mib: 24564 }], python: { torch: "2.9.0+cu128", cuda: true, warp: "1.10.0", triton: "3.5.0", cc: "8.9", tritonRuns: true }, head: "5f9e94f583e08d7ce4c195ea3aca3c5883dafaa4" };
@@ -69,7 +69,7 @@ sec("3. THE FAKE TREE, EACH ITEM MISSING IN TURN");
 try {
     const home = path.join(tmp, "full"); fullTree(home);
     const t = X.treeProbe(home);
-    ok("!! a full tree: the four datasets present, 7 + 8 garments and 56 motions counted (a stray .txt is not a garment)", Object.values(t.datasets).every((v) => v === true) && J(t.caches) === J({ hood: 7, ccraft: 8, motions: 56 }));
+    ok("!! a full tree: the four datasets present, 7 + 8 garments and 55 motions counted (a stray .txt is not a garment)", Object.values(t.datasets).every((v) => v === true) && J(t.caches) === J({ hood: 7, ccraft: 8, motions: 55 }));
     const all = items({ ...GOOD, ...t });
     ok("!! with the GPU, the Python and the clone as well: five items, all present", all.length === 5 && all.every((i) => i.ok) && all.map((i) => i.id).join() === "1 GPU,2 PYTHON,3 NEDO,4 DATASETS,5 CACHES", all.map((i) => i.what).join(" | "));
     const miss = (edit) => okIds(items(edit({ ...GOOD, ...X.treeProbe(home) })));
@@ -86,7 +86,7 @@ try {
         J(treeRows) === J([["SMPL_python_v.1.1.0", "4"], ["hood_data", "4,5"], ["ccraft_data", "4,5"], ["vto-dataset", "4,5"]]), J(treeRows));
     const h5 = path.join(tmp, "few"); fullTree(h5); fs.rmSync(path.join(h5, "datasets", "vto-dataset", "motions_dress_shape01_30hz", "m0.npz")); fs.rmSync(path.join(h5, "datasets", "ccraft_data", "nedo_garments", "c0.pt"));
     const i5 = items({ ...GOOD, ...X.treeProbe(h5) });
-    ok("!! one motion and one garment short: item 5 missing alone, saying how many of each", okIds(i5) === "5" && i5[4].what === "7 of 7 HOOD garments, 7 of 8 ContourCraft garments, 55 of 56 motions", i5[4].what);
+    ok("!! one motion and one garment short: item 5 missing alone, saying how many of each", okIds(i5) === "5" && i5[4].what === "7 of 7 HOOD garments, 7 of 8 ContourCraft garments, 54 of 55 motions", i5[4].what);
     const none = items({ ...GOOD, ...X.treeProbe(null) }), empty = items({});
     ok("!! no <home> at all: 4 and 5 missing; an empty probe: all five missing, and nothing throws", okIds(none) === "4,5" && okIds(empty) === "1,2,3,4,5" && empty[0].what === "nvidia-smi lists no GPU" && empty[1].what === "no Python ran the probe");
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

@@ -95,3 +95,8 @@ information that the corrected direction carries on some lives and not on others
   tally-length signal kept about half the help and cut about 40% of the cost; it was not tracking this choice.
 It does not find the signal. The next round would look for what, at the turn, predicts the oracle's choice. Of these flies
 in this scene; nothing here is of the animal.
+
+**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).** O1 and O2 are over all lives and stand. The
+described halves are cut on BEFORE and hold a difference from BEFORE. Cut on LEN they turn round (LOW +0.057 HIGH +0.105 on H1,
++0.059 and +0.098 on H2); on the mean of the two they are +0.097 and +0.066, +0.095 and +0.062. So the oracle's room is somewhat
+larger on the poorly homed half, not three times as large. The words above stay as they were read.

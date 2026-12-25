@@ -10,6 +10,7 @@
 // definitionGates went red on the first draft: `report` and `ARM_SPECS` were unnamed here; the readings row now holds report against reading, the constants row ARM_SPECS.
 // The first draft had a wrong survivor count in one plant (42 for 26) and garbled row text; both fixed before sabotage.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

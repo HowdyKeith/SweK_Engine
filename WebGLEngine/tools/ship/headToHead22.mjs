@@ -12,7 +12,8 @@ import * as X from "./headToHead21.mjs";
 export const TRAIN = Object.freeze({ from: 22000, to: 22023 }), HELD = Object.freeze({ from: 22100, to: 22139 }), IDS = Object.freeze({ from: 22200, to: 22399 });
 export const SECONDS = 160, ITERS = 300, LAMBDA = X.LAMBDA, BASIN_C = Object.freeze([1.2, 4.0]), BASIN_D = 0.3, N_SEARCHES = 20;
 export const SEEDS = Object.freeze(Array.from({ length: N_SEARCHES }, (_, i) => 22001 + i));
-export const BOX = X.BOX, LAW_C02 = X.LAW_C02, LAW_H16 = X.LAW_H16, WEIGHT_NAMES = X.WEIGHT_NAMES;
+export const BOX = X.BOX, LAW_C02 = X.LAW_C02, LAW_H16 = X.LAW_H16;
+const WEIGHT_NAMES = X.WEIGHT_NAMES;
 export const PICK_IDS = Object.freeze(["best", "median", "worst"]), PICK_RANK = Object.freeze({ best: 1, median: 10, worst: 20 });
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "h16", ...PICK_IDS]);
 /** Whether a law is in c02's basin: c in [1.2, 4.0] and d at least 0.3. */

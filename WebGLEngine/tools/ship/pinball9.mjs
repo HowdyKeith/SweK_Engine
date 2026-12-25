@@ -18,7 +18,8 @@ import { TIME_LIMIT, LANE_X, W, R } from "../../brain/pinball/pinballSim.mjs";
 import * as P8 from "./pinball8.mjs";
 
 export const BASELINE = "brain/pinball9Baseline.json", RESULTS = "brain/pinball9Round.jsonl";
-export const PRIOR = P8.RESULTS, PRIOR_SHA = "d02521937f47798a655ff8d804ac59fe1630596c4115e7e334d21b95c5dc8b7c", PRIOR_CHAMP = 5;
+export const PRIOR = P8.RESULTS, PRIOR_SHA = "d02521937f47798a655ff8d804ac59fe1630596c4115e7e334d21b95c5dc8b7c";
+const PRIOR_CHAMP = 5;
 export const BRAIN_SEEDS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8]), RECIPE = P8.RECIPE, OBS_DIM = 7;
 export const VALID = Object.freeze(Array.from({ length: 100 }, (_, i) => 860001 + i)), validTable = (i) => 311 + (i % 10);
 export const AUDIT_TABLES = Object.freeze(Array.from({ length: 12 }, (_, i) => 213 + i)), AUDIT = Object.freeze(Array.from({ length: 1200 }, (_, j) => 990001 + j)), auditTable = (j) => 213 + Math.floor(j / 100);
@@ -31,7 +32,8 @@ export const WORDS = Object.freeze({
         "TELLING THE BRAIN WHERE THE FLIPPERS ARE CANNOT BE TOLD APART ON NEW TABLES"]),
 });
 const J = JSON.stringify;
-export const simHash = P8.simHash, hashWeights = P8.hashWeights, signTest = P8.signTest, tableHash = P8.tableHash, trainTable = P8.trainTable, MAX_STEPS = P8.MAX_STEPS;
+export const simHash = P8.simHash, hashWeights = P8.hashWeights, signTest = P8.signTest, tableHash = P8.tableHash;
+const trainTable = P8.trainTable, MAX_STEPS = P8.MAX_STEPS;
 
 const pivots = (table) => { const L = table.flippers.find((f) => f.side === "left"), Rt = table.flippers.find((f) => f.side === "right"); return [L, Rt]; };
 /** REL's seven numbers from a ball at (x, y) and round 8's last four (speeds and angles, as observe() gives them). */
@@ -39,8 +41,8 @@ export function relOf(table, x, y, rest4) { const [L, Rt] = pivots(table); retur
 /** The resting ball in the shooter lane, as round 8's resting observation places it. */
 export const restRel = (table) => relOf(table, LANE_X + W, 1.5 + R + 0.01, [0, 0, 0, 0]);
 /** REL's numbers from a running simulation. */
-export const simRel = (table, s) => relOf(table, s.x, s.y, s.observe().slice(2));
-export const ABS_REST = Object.freeze([(LANE_X + W) / 20 - 1, (1.5 + R + 0.01) / 20 - 1, 0, 0, 0, 0]);
+const simRel = (table, s) => relOf(table, s.x, s.y, s.observe().slice(2));
+const ABS_REST = Object.freeze([(LANE_X + W) / 20 - 1, (1.5 + R + 0.01) / 20 - 1, 0, 0, 0, 0]);
 
 /** One ball as round 5's environment plays it, with a view: "abs" gives round 8's six numbers (brainBallV to the bit), "rel" REL's seven. */
 export function ballOf(table, seed, act, view, maxSteps = RECIPE.maxSteps) {
@@ -60,7 +62,7 @@ export function relBall(params, table, seed) {
 }
 
 /** Round 8's PinballEnvV with REL's seven numbers. */
-export class PinballEnvR {
+class PinballEnvR {
     constructor(opts = {}) { this.maxSteps = opts.maxSteps || MAX_STEPS; this.tableOf = opts.tableOf || trainTable; this.obsDim = OBS_DIM; this.actDim = 3; this.sim = null; this.ret = 0; }
     reset(seed) { this.seed = seed; this.table = this.tableOf(seed); this.sim = null; this.ret = 0; return restRel(this.table); }
     step(a) {

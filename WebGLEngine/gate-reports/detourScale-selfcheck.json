@@ -1,6 +1,6 @@
 {
  "gate": "nav/detourScale-selfcheck.mjs",
- "at": "2026-09-09",
+ "at": "2026-12-23",
  "tables": [
   {
    "title": "moving the gap moves the excursion, and by exactly the geometry",

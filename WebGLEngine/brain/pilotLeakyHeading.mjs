@@ -96,7 +96,7 @@ export function leakyKind() {
 }
 
 /** The tank entry for the arm: { pilot: "leaky", circuit: "leaky", weights: [sigma, gain] } (a fresh array each call; the board spreads it into the tank's list). */
-export function leakyEntry(weights = DEFAULTS) {
+function leakyEntry(weights = DEFAULTS) {
     const w = checkWeights(weights);
     return { pilot: "leaky", circuit: CIRCUIT, weights: [w.sigma, w.gain] };
 }

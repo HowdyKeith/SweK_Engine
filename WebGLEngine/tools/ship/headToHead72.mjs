@@ -16,9 +16,14 @@ export const SCHEDULES = Object.freeze({
     D3: Object.freeze({ event: "dropout", spec: Object.freeze({ period: 40, darkFrom: 10, darkLen: 8 }) }), D4: Object.freeze({ event: "dropout", spec: Object.freeze({ period: 20, darkFrom: 5, darkLen: 8 }) }),
     D5: Object.freeze({ event: "dropout", spec: Object.freeze({ period: 80, darkFrom: 20, darkLen: 32 }) }), N1: Object.freeze({ event: "navigator", spec: Object.freeze({ period: 40, darkFrom: 10, darkLen: 16 }) }) });
 export const CONDITIONS = Object.freeze(["D1", "D2", "D3", "D4", "D5", "N1"]), OTHERS = Object.freeze(["D2", "D3", "D4", "D5", "N1"]);
-export const ARM_IDS = X68.ARM_IDS, NET_IDS = X68.NET_IDS, LAW_C02 = X68.LAW_C02, WEIGHT_COUNT = X68.WEIGHT_COUNT;
-export const netsOf = X68.netsOf, armsOf = X68.armsOf, fingerprint = X68.fingerprint, WIP_FINGERPRINT = X68.WIP_FINGERPRINT, flyPen = X68.flyPen, fixtureOf = X27.fixtureOf, spearman = X68.spearman, bestIdx = X68.bestIdx;
-export const penGainAt = X27.penGainAt, penPair = X27.penPair, penRunsAt = X27.penRunsAt, kwOf = H15.kwOf, scoreMean = H15.meanOf;
+export const ARM_IDS = X68.ARM_IDS, NET_IDS = X68.NET_IDS, LAW_C02 = X68.LAW_C02;
+const WEIGHT_COUNT = X68.WEIGHT_COUNT;
+export const netsOf = X68.netsOf, armsOf = X68.armsOf, fingerprint = X68.fingerprint;
+const WIP_FINGERPRINT = X68.WIP_FINGERPRINT;
+export const flyPen = X68.flyPen, fixtureOf = X27.fixtureOf, spearman = X68.spearman;
+const bestIdx = X68.bestIdx;
+export const penPair = X27.penPair, penRunsAt = X27.penRunsAt;
+const kwOf = H15.kwOf, scoreMean = H15.meanOf;
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length, near = (a, b) => Math.abs(a - b) < 1e-9;
 /** A tank maker whose setEvent hands the schedule of `cond` as the third argument (`spy`, when given, is called with (id, event, spec) on every setEvent: the gate and the command read what the tank was handed). */
 export function tankFor(cond, spy = null, makeTank = A.createTank) {

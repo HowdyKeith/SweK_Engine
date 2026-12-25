@@ -79,5 +79,5 @@ function transitionWidth({ L = 32, reps = 1200, seed = 500 } = {}) {
 // makes. Every cluster is still a real cluster; the crossing probability at p=1/2 is no longer 1/2.
 const neighborsWRONG = (x, y, dir) => !(dir === 0 && x === 10);
 
-export { makeRng, makeUF, crossesOnce, crossingProb, transitionWidth, neighborsWRONG };
+export { makeRng, makeUF, crossingProb, transitionWidth, neighborsWRONG };
 if (typeof module !== "undefined" && module.exports) module.exports = { makeRng, makeUF, crossesOnce, crossingProb, transitionWidth, neighborsWRONG };

@@ -205,12 +205,34 @@ export function looksLikeCondition(arg) {
     return /===|!==|==|!=|<=|>=|&&|\|\||\.test\(|\.includes\(|\.every\(|\.some\(|^!/.test(t);
 }
 
+// *** v4951 (the ship) -- A HELPER THAT CALLS A FUNCTION CONDITION IS READ, NOT ASSUMED AWAY. ***
+// The merge of claude/swek-engine-upgrade-ugijhw brought four gates (vpxLoop, vpxLoopR, vpxLoopS and
+// vpxLoopSRun -selfcheck) whose own ok() starts `if (typeof cond === "function") cond = cond();`: the helper
+// calls the arrow itself, so `ok(name, () => ...)` in those files IS evaluated, and is not a function object
+// standing in for true. The arrow scan below reads call sites only and assumed every helper is the plain one,
+// so the census came back with 79 arrowNotInvoked suspects, every one in those four files and none of them
+// async. A file's own definition decides now. When its helper calls whatever arrives in the condition slot, a
+// plain arrow there is not a suspect. An ASYNC arrow still is, as asyncIife: the helper is handed a promise,
+// which is always truthy. A helper written over several lines, or one that calls a different parameter, is
+// not recognised, and its arrows are still flagged: the reader errs toward reporting.
+export function helperInvokes(src, signature = SIG.nameFirst) {
+    if (signature !== SIG.nameFirst) return false;
+    const code = stripComments(src);
+    const def = code.match(/^[ \t]*(?:const|let)\s+ok\s*=\s*\(([^)]*)\)\s*=>[^\n]*|^[ \t]*function\s+ok\s*\(([^)]*)\)[^\n]*/m);
+    if (!def) return false;
+    const params = (def[1] ?? def[2]).split(",").map((p) => p.trim().replace(/\s*=[\s\S]*$/, ""));
+    const cond = params[1];
+    if (!cond || !/^[A-Za-z_]\w*$/.test(cond)) return false;
+    return new RegExp(`typeof\\s+${cond}\\s*===?\\s*["']function["'][^\\n]*?\\b${cond}\\s*=\\s*${cond}\\s*\\(\\s*\\)`).test(def[0]);
+}
+
 /**
  * Call sites where a non-boolean provably reaches the condition slot. `src` is passed in rather than read, so
  * the gate can hand this a fixture -- the whole point, given the tree's own answer today is zero.
  */
 export function suspectCalls(src, signature = SIG.nameFirst) {
     const code = stripComments(src);
+    const viaHelper = helperInvokes(src, signature);
     const found = [];
     if (signature === SIG.condFirst) {
         const re = /\bok\(\s*(["'`])(?:[^\\]|\\.)*?\1\s*,/g;
@@ -268,7 +290,10 @@ export function suspectCalls(src, signature = SIG.nameFirst) {
         }
         while (i < code.length && /\s/.test(code[i])) i++;
         const invoked = code[i] === "(";
-        if (!invoked) found.push({ shape: SHAPE.arrowNotInvoked, at: m.index, text: m[0].replace(/\s+/g, " ") });
+        if (!invoked && viaHelper) {                 // v4951: the file's own helper calls it (see helperInvokes)
+            if (isAsync) found.push({ shape: SHAPE.asyncIife, at: m.index, text: m[0].replace(/\s+/g, " ") });
+        }
+        else if (!invoked) found.push({ shape: SHAPE.arrowNotInvoked, at: m.index, text: m[0].replace(/\s+/g, " ") });
         else if (isAsync && !isAwait) found.push({ shape: SHAPE.asyncIife, at: m.index, text: m[0].replace(/\s+/g, " ") });
     }
     return found;
@@ -1059,8 +1084,39 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-15 (v4948): +3 gates, brain/lplc2PopulationB-selfcheck.mjs, tools/ship/headToHead117-selfcheck.mjs (line B, from epic-cori) and ui/vpinballInstall-selfcheck.mjs, the same shape: 2971/2940/2888/2774 -> 2974/2943/2891/2777. Read off the census.
     // 2026-12-16 (v4949): +16 gates, three fly-escape gates (merged), headToHead125-132 and pinball 1-5, the same shape: 2974/2943/2891/2777 -> 2990/2958/2906/2792; distinctDefinitions 61 -> 62 (one new gate spells its own ok). Read off the census.
     // v4950 (the merge of origin/main and four chat branches into the fly-eye line, and its round 49 to 51 gates): +58 gates, 2990/2958/2906/2792 -> 3048/3014/2963/2848; distinctDefinitions 62 -> 65 (three new gates spell their own ok). Read off the census.
-    gates: 3048, usesOk: 3014, definesOk: 2963, importsOk: 0,
-    distinctDefinitions: 65, nameFirst: 2848, condFirst: 100, unknownSignature: 66,
+    // 2026-12-19 (Round E): +7 gates, flyBridgeSpread, flyBridgeSpreadRun, flyChainDelta, flyChainDeltaRun, pinball11, spriteStack and spriteStackRun (Rounds B to D), the same shape: 3048/3014/2963/2848 -> 3055/3021/2970/2855; distinctDefinitions 65 held. Read off recordDrift's census (gates 3055, copies 2970) and off the gate's own DRIFTED line (nameFirst 2848 -> 2855, which my first edit had not moved).
+    // 2026-12-19 (Round F): +2 gates, spriteStackPersp and spriteStackScaleRun, the same shape: 3055/3021/2970/2855 -> 3057/3023/2972/2857; distinctDefinitions 65 held. Read off the gate's own DRIFTED line (gates 3055 -> 3057, usesOk 3021 -> 3023, definesOk 2970 -> 2972, nameFirst 2855 -> 2857).
+    // 2026-12-19 (Round G): +1 gate, pinball12, the same shape: 3057/3023/2972/2857 -> 3058/3024/2973/2858; distinctDefinitions 65 held. Read off the gate's own DRIFTED line (gates 3057 -> 3058, usesOk 3023 -> 3024, definesOk 2972 -> 2973, nameFirst 2857 -> 2858).
+    // 2026-12-19 (Rounds H and J): +4 gates, flyBridgeCold, flyBridgeColdRun, spriteStackJ and spriteStackJRun, the same shape: 3058/3024/2973/2858 -> 3062/3028/2977/2862; distinctDefinitions 65 held. Read off the gate's own DRIFTED line (gates 3058 -> 3062, usesOk 3024 -> 3028, definesOk 2973 -> 2977, nameFirst 2858 -> 2862), nothing hand-adjusted.
+    // 2026-12-20 (Round I): +2 gates, vpxProbe and vpxProbeRun, the same shape: 3062/3028/2977/2862 -> 3064/3030/2979/2864; distinctDefinitions 65 held. Read off the gate's own DRIFTED line (gates 3062 -> 3064, usesOk 3028 -> 3030, definesOk 2977 -> 2979, nameFirst 2862 -> 2864), nothing hand-adjusted.
+    // 2026-12-20 (Round K): +3 gates, spriteStackK, spriteStackKVRun and spriteStackKSRun, the same shape: 3064/3030/2979/2864 -> 3067/3033/2982/2867; distinctDefinitions 65 held. Read off the gate's own DRIFTED line (gates 3064 -> 3067, usesOk 3030 -> 3033, definesOk 2979 -> 2982, nameFirst 2864 -> 2867), nothing hand-adjusted.
+    // 2026-12-20 (Round L): +3 gates, spriteStackL, spriteStackOvRun and spriteStackLRun, the same shape: 3067/3033/2982/2867 -> 3070/3036/2985/2870; distinctDefinitions 65 held. Read off the gate's own DRIFTED line (gates 3067 -> 3070, usesOk 3033 -> 3036, definesOk 2982 -> 2985, nameFirst 2867 -> 2870), nothing hand-adjusted.
+    // 2026-12-20 (Round M): +2 gates, spriteStackM and spriteStackMRun, the same shape: 3070/3036/2985/2870 -> 3072/3038/2987/2872; distinctDefinitions 65 held. Read off the gate's own DRIFTED line (gates 3070 -> 3072, usesOk 3036 -> 3038, definesOk 2985 -> 2987, nameFirst 2870 -> 2872), nothing hand-adjusted
+    // 2026-12-21 (Round P): +2 gates, spriteStackP and spriteStackPRun: 3072/3038/2987/2872 -> 3074/3040/2989/2874, and distinctDefinitions 65 -> 66. The new definition is spriteStackP-selfcheck's own spelling of ok, `(label, cond, detail) => { if (cond) passes++; else fails++; ... }`, which no other gate uses (the Run gate uses the shared `(name, cond, detail) => { n++; ... }` spelling); it is name-first like the rest. Read off the gate's own DRIFTED line (gates 3072 -> 3074, usesOk 3038 -> 3040, definesOk 2987 -> 2989, distinctDefinitions 65 -> 66, nameFirst 2872 -> 2874), nothing hand-adjusted; recorded by me, not on Keith's direction.
+    // v4951 (the ship, 2026-12-21): +22 gates, five chat branches merged plus nothing of this branch's own: 3074/3040/2989/2874 -> 3096/3061/3010/2895 (one of the 22 calls no ok()), distinctDefinitions 66 -> 67 (the VPX gates' helper, which calls a function condition). The first census on the merged tree also said suspects 0 -> 79: every one an arrow in vpxLoop, vpxLoopR, vpxLoopS or vpxLoopSRun -selfcheck, whose own helper calls it, none async. That was the scan's mistake, not the gates': helperInvokes now reads the file's helper, gated by four rows and four sabotages, and suspects is 0 again. Read off the gate's own DRIFTED line, nothing hand-adjusted.
+    // 2026-12-23: +1 gate, aiFeeling, the same shape: 3097/3062/3011/2896 -> 3098/3063/3012/2897; distinctDefinitions 67 held. Read off the census.
+    // 2026-12-23: +1 gate, visiAvatar, the same shape: 3096/3061/3010/2895 -> 3097/3062/3011/2896; distinctDefinitions 67 held. Read off the census.
+    // 2026-12-23: +1 gate, avatarBodies, the same shape: 3098/3063/3012/2897 -> 3099/3064/3013/2898; distinctDefinitions 67 held. Read off the census.
+    // 2026-12-23: +3 gates, avatarVoice, avatarDuet and humanoidRig, the same shape: read off the census.
+    // 2026-12-22: +1 gate, tools/ship/fingerLayer-selfcheck.mjs, the shared `(name, cond, detail)` spelling: 3096/3061/3010/2895 -> 3097/3062/3011/2896. Read off the gate's own DRIFTED line.
+    // 2026-12-23: +1 gate, tools/ship/handPose-selfcheck.mjs, the shared `(name, cond, detail)` spelling: 3097/3062/3011/2896 -> 3098/3063/3012/2897. Read off the gate's own DRIFTED line.
+    // 2026-12-23: +1 gate, tools/ship/fingerspell-selfcheck.mjs, the same spelling: 3098/3063/3012/2897 -> 3099/3064/3013/2898. Read off the gate's own DRIFTED line.
+    // 2026-12-23: +4 gates, flyEscapeLateJump, flyGainEvenCut, letterReader and handGrab -selfcheck, the same spelling: 3099/3064/3013/2898 -> 3103/3068/3017/2902. Read off the gate's own DRIFTED line.
+    // 2026-12-22 (the native Windows path shim): +1 gate, winPathNative, the shared spelling: 3096/3061/3010/2895 -> 3097/3062/3011/2896; distinctDefinitions 67 held. Read off the gate's own DRIFTED line (gates 3096 -> 3097, usesOk 3061 -> 3062, definesOk 3010 -> 3011, nameFirst 2895 -> 2896).
+    // 2026-12-22 (the card's state at GPU timing runs): +1 gate, cardState, the shared spelling: 3097/3062/3011/2896 -> 3098/3063/3012/2897. Read off the gate's own DRIFTED line (gates 3097 -> 3098, usesOk 3062 -> 3063, definesOk 3011 -> 3012, nameFirst 2896 -> 2897).
+    // 2026-12-22 (LPLC2's onset term): +1 gate, lplc2FlashOnset, the shared spelling: 3098/3063/3012/2897 -> 3099/3064/3013/2898; distinctDefinitions 67 held. Read off the gate's own DRIFTED line.
+    // 2026-12-23 (Round Q, the fly avatar): +2 gates, flyAvatar and flyAvatarRun, the shared spelling: 3099/3064/3013/2898 -> 3101/3066/3015/2900; distinctDefinitions 67 held. Read off the gate's own DRIFTED line (gates 3099 -> 3101, usesOk 3064 -> 3066, definesOk 3013 -> 3015, nameFirst 2898 -> 2900).
+    // 2026-12-23 (Round R, the fly avatar's second round): +2 gates, flyAvatarR and flyAvatarRRun, the shared spelling: 3101/3066/3015/2900 -> 3103/3068/3017/2902; distinctDefinitions 67 held. Read off the gate's own DRIFTED line (gates 3101 -> 3103, usesOk 3066 -> 3068, definesOk 3015 -> 3017, nameFirst 2900 -> 2902).
+    // 2026-12-23 (the merge of the other chats' branch into Round R's): +5 gates that are the other chats' (brain/lplc2Sudden-selfcheck.mjs, tools/ship/rainbow-selfcheck.mjs, tools/ship/rainbowRun-selfcheck.mjs, tools/ship/spriteStackT-selfcheck.mjs, tools/ship/spriteStackTRun-selfcheck.mjs): 3103/3068/3017/2902/66 -> 3108/3073/3021/2906/67 (unknownSignature one more). Read off the gate's own DRIFTED line (gates 3103 -> 3108, usesOk 3068 -> 3073, definesOk 3017 -> 3021, nameFirst 2902 -> 2906, unknownSignature 66 -> 67); caught up to the merge, not mine.
+    // 2026-12-23 (the second merge of the other chats' branch): +1 gate that is theirs (tools/ship/subGoalRuleStudy-selfcheck.mjs, navigation FOLLOW-UP 44): 3108/3073/3021/2906, distinctDefinitions 67 -> 68. Read off the gate's own DRIFTED line (gates 3108 -> 3109, usesOk 3073 -> 3074, definesOk 3021 -> 3022, distinctDefinitions 67 -> 68, nameFirst 2906 -> 2907); caught up to the merge, not mine.
+    // 2026-12-23 (the fly avatar's paint probe): +1 gate, flyAvatarPaintProbe, the shared spelling: 3109/3074/3022/2907 -> 3110/3075/3023/2908; distinctDefinitions 68 held. THE OTHER CHATS' NEWER GATES ARE NOT IN THESE FIGURES (the gate reads five more on the tree that are theirs); this line is mine only.
+    // 2026-12-23 (seven chat branches merged into the work branch): +72 gates, 3110/3075/3023/2908 -> 3182/3147/3088/2973 (sixty-five define their own ok() with the name first); distinctDefinitions 68 -> 74 and
+    // unknownSignature 67 -> 74 are the merged gates' own spellings, counted and not judged. Read off the gate, not typed.
+    // 2026-12-23 (the four chats' newer work): +3 gates, avatarBodies, avatarVoice and flyDaySong, the shared spelling: 3182/3147/3088/2973 -> 3185/3150/3091/2976. Read off the gate.
+    // 2026-12-23 (the ship's last merge: the bomber line's 88 gates, two avatars', the plants' and six of rounds 2 to 4): +97 gates, 3185/3150/3091/2976 -> 3282/3247/3188/3073; distinctDefinitions 74 -> 77. Read off the gate.
+    // 2026-12-24 (what the rig's verify found): +1 gate, recordedPow, the shared spelling: 3282/3247/3188/3073 -> 3283/3248/3189/3074. Read off the gate.
+    gates: 3283, usesOk: 3248, definesOk: 3189, importsOk: 0,
+    distinctDefinitions: 77, nameFirst: 3074, condFirst: 100, unknownSignature: 74,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

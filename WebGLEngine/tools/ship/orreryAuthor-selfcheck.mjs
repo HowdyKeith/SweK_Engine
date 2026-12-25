@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/orreryAuthor-selfcheck.mjs
 //
-// Run: node tools/ship/orreryAuthor-selfcheck.mjs   (~5 s MEASURED by the sweep at v4931, 4.9-5.1 s on a 4-core box; was ~2.2s; browser section included)
+// Run: node tools/ship/orreryAuthor-selfcheck.mjs   (~3 s -- re-measured at the v4951 ship: 1.85-1.90 s alone on a 4-core linux box (its ring: 1911 ms) and 5.0 s in the rig's win32 record (5042 ms); one figure inside 2x of both, because a range is judged by its top; it read ~5 s, MEASURED by the sweep at v4931; browser section included)
 //
 // v4414 -- *** PAPERED IS NOT ATTRIBUTED, AND THE ORRERY HAS ONLY EVER KNOWN THE FIRST. ***
 //

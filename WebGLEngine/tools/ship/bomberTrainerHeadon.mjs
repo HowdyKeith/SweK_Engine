@@ -87,12 +87,12 @@ export const shareSeeds = (i) => SEEDS.filter((_, k) => k % SHARES === i);
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const cli = parseOrExit("bomberTrainerHeadon", { values: { "--share": "index" }, flags: ["--read"] }), at = cli.values["--share"];   // "index" and not "number": the parser's number refuses 0, the first share
     if (cli.flags.has("--read")) { const R = JSON.parse(fs.readFileSync(OUT, "utf8")), r = reading(R.fights, R.checks); for (const a of ARMS) console.log(`${a}: ${JSON.stringify(r.per[a])}`); const { per, ...rest } = r; console.log(JSON.stringify(rest)); process.exit(0); }
-    if (fs.existsSync(OUT)) { console.error(`${path.relative(process.cwd(), OUT)} exists -- the round is flown once and not flown again; --read reads it`); process.exit(1); }
+    if (fs.existsSync(OUT)) { console.error(`${path.relative(process.cwd(), OUT).split(path.sep).join("/")} exists -- the round is flown once and not flown again; --read reads it`); process.exit(1); }
     if (at !== undefined) { const S = shareSeeds(Number(at)); process.stdout.write(JSON.stringify({ fights: S.flatMap((s) => ARMS.map((a) => flyArm(s, a))), checks: S.filter((s) => CHECK_SEEDS.includes(s)).flatMap((s) => ARMS.map((a) => checkOf(s, a))) })); }
     else {
         const share = (i) => new Promise((done, fail) => { let out = ""; const p = spawn(process.execPath, [fileURLToPath(import.meta.url), "--share", String(i)], { stdio: ["ignore", "pipe", "inherit"] }); p.stdout.on("data", (d) => { out += d; }); p.on("error", fail); p.on("close", (code) => (code === 0 ? done(JSON.parse(out)) : fail(new Error(`share ${i} exited ${code}`)))); });
         const R = await Promise.all(Array.from({ length: SHARES }, (_, i) => share(i))), order = (x, y) => x.seed - y.seed || ARMS.indexOf(x.arm) - ARMS.indexOf(y.arm), fights = R.flatMap((r) => r.fights).sort(order), checks = R.flatMap((r) => r.checks).sort(order);
         fs.writeFileSync(OUT, JSON.stringify({ round: "bomber-trainer-headon", registered: "docs/BOMBER-TRAINER-HEADON.md", flownAt: new Date().toISOString(), fights, checks }) + "\n");
-        console.log(`wrote ${path.relative(process.cwd(), OUT)} (${fights.length} fights, ${checks.length} checks) -- unread; commit it, then --read once`);
+        console.log(`wrote ${path.relative(process.cwd(), OUT).split(path.sep).join("/")} (${fights.length} fights, ${checks.length} checks) -- unread; commit it, then --read once`);
     }
 }

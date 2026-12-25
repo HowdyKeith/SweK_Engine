@@ -7,6 +7,7 @@
 //   M3 the miss rebuilt with the cosine, not the sine        -> 3 red (the rebuilt miss, the checks, the reading)
 //   M4 the stop compares signed parts, not their sizes       -> 1 red (the stops)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

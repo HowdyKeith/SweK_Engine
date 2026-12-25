@@ -52,5 +52,8 @@ console.log("\n3. THE TOLERANCE IS DERIVED, NOT CHOSEN");
     const sweep = [0.04, 0.02, 0.01].map((dt) => A.adjudicateBlackHole(10, { dt }).evidence);
     ok("...and the dt sweep at r0 = 10 is a slope, the detector's: the residual FALLS with the step, each reading under the tolerance derived for that step", sweep.every((e, i) => e.rel <= e.tol && (i === 0 || e.rel < sweep[i - 1].rel)), sweep.map((e) => `${e.rel.toExponential(1)}/${e.tol.toExponential(1)}`).join(" "));
 }
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: apsidalKnob.mjs "G = 1" made "G = 1.01".
+ok("the scene is in geometric units, G = M = 1, so a radius reads in GM/c^2 and the horizon sits at 2", A.G === 1 && A.M === 1 && A.C === 1 && A.RS === 2);
 console.log(fails ? `\napsidalKnob-selfcheck: ${fails} FAILED` : "\napsidalKnob-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);

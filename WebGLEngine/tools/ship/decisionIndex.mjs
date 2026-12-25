@@ -32,7 +32,7 @@ import { gateFiles } from "./staleness.mjs";
  * Chosen to be narrow: each is a sentence somebody writes when they STOPPED, not when they explained. A looser
  * set ("not", "no", "cannot") would match every guard clause in the tree and the index would be noise.
  */
-export const CLOSURE_MARKS = [
+const CLOSURE_MARKS = [
     /measured my way out of it/i,
     /cannot help/i,
     /is not worth/i,

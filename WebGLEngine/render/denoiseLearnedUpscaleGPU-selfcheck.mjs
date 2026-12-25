@@ -40,6 +40,20 @@
 //   calling P2 missed, N5 it keeping U_TQ out of the chain, N6 its added time 95-101 (what I first wrote), N9 the page ignoring the class's
 //   net -> 1 red each; N1 run a with U_TQ typed 543.881 ms, N2 run c's chain typed 420.983 ms, N7 the Intel key out of UTH_BY_ADAPTER, N8 the
 //   Intel class's net U_TH -> 2 red each.
+// SECTION 216 (round 97's verdict rows, 2026-12-19, sabotaged in the committed reports, the registration and h97, each restored byte-identical):
+//   X3 run a's packed input typed 2.781e-5, X4 section 216 saying H97 fails, X5 it calling P2 held, X6 it naming the 1.106 U_TH's, X7 run b's
+//   ratio typed 1.206 in its table, X8 h97 without the parity -> 1 red each; X1 run a with U_TN typed 40.102 ms, X2 run b's chain typed
+//   30.983 ms -> 2 red each.
+// ROUND 99 (section 219), 2026-12-22, each in its own git worktree: A5 readH99's packed-input bound 1e-4, A6 what the two nets add inverted, A12
+//   readH99 reading any learned net's line -> 1 red each; A1 UTQN_NET round 87's file -> 1 red here (4 in denoiseUpscaleGPU-selfcheck).
+// SECTION 220 (round 99's verdict rows, 2026-12-22, each in its own git worktree beside a green control): C2 run b's U_TQ chain typed 400.821 ms, C3
+//   run a's packed input typed 6.917e-5, C4 section 220 saying H99 holds, C5 it calling P4 held, C6 its table reading U_TQ's default 1.245, C9 the
+//   red report's commit typed the fix's -> 1 red each; C7 the Intel key on U_TQN -> 2; C1 run a with U_TQN typed 664.241 ms (which would hold), C8
+//   the threshold 1.26 -> 3 each.
+// SECTION 222 (round 100's reader and rule, 2026-12-22): D6 the warm-up's slowest shape chosen, D8 h100 without the parity -> 1 red each; D7 one
+//   limit, 1.25, at every speed -> 2.
+// SECTION 223 (round 100's verdict rows, 2026-12-23): E2 the warm-up's tile 2 ms slower in one drive (pixel would be chosen), E3 the section calling P3
+//   held, E4 it calling a counting run slow, E5 run b's pixel under its tile -> 1 red each; E1 run a with tile typed 30 ms higher -> 2.
 // SECTION 194 (round 85's verdict rows, sabotaged in the committed reports and the registration, each restored byte-identical): X1 run e's
 //   U_TH8 typed 97.731 ms, X2 the 1080's crashed child typed exit 0, X4 the 1080's counting U_TH8 typed 3.959 ms, X5 run c's layer 0
 //   typed 29.408, X6 section 194 taking c and d alone, X7 it calling P5 held, X8 its layers typed 47-52 (what I first wrote), X9 it sending
@@ -134,6 +148,32 @@ console.log("1. ON THE CPU");
         G.h97([G.readH97(r97(l215))]) === "no verdict" && G.h97([G.readH97(r97(p215))]) === "no verdict" && G.h97([]) === "no verdict" &&
         G.readH97(r97("section 215: U_TN in the chain -- not asked (?ut=n)", p215)).ratio === null &&
         G.readH97(r97(l215.replace("; with U_TH 34.700 ms, U_TN over U_TH 1.006 x", "; U_TH not run on this adapter"), p215)).uth === null && G.UTN_NET === "render/upscale-net-r95n.json" && G.H75_RATIO === 1.25);
+    // round 99 (section 219): readH99 reads the chain gate's two U_TQN lines; h97 is its rule; what each net adds is read off its own drive
+    const l219 = "section 219: U_TQN in the chain -- accumU 23.500 ms (device); x; the half-size chain with its history and U_TQN 525.000 ms, with its history 430.000 ms, ratio 1.221 x; with U_TQ 524.000 ms over 426.000 ms on win32/intel/gen-9";
+    const p219 = "section 219: U_TQN's parity -- the packed input 2.100e-7, the image 3.400e-6", R99 = G.readH99(r97(l219, p219));
+    ok("!! readH99, section 219's rule: the chain with U_TQN (525) over its drive's chain (430), U_TQ's two sums beside it (98 added against 95), the parity's two errors; h97 holds at 1.221 with parity, fails past 1.25 or on either parity error, no verdict without either line; U_TN's lines are not read as U_TQN's; UTQN_NET round 98's net",
+        R99.withUT === 525 && R99.without === 430 && Math.abs(R99.ratio - 525 / 430) < 1e-12 && R99.adds === 95 && R99.addsUTQ === 98 && Math.abs(R99.overUTQ - 95 / 98) < 1e-12 && Math.abs(R99.ratioUTQ - 524 / 426) < 1e-12 &&
+        R99.input === 2.1e-7 && R99.image === 3.4e-6 && R99.parity === true && R99.counts === true &&
+        G.h97([R99, R99]) === "holds" && G.h97([R99, G.readH99(r97(l219.replace("525.000", "538.000"), p219))]) === "fails" &&
+        G.readH99(r97(l219, p219.replace("3.400e-6", "2.000e-4"))).parity === false && G.readH99(r97(l219, p219.replace("2.100e-7", "2.000e-5"))).parity === false && G.h97([G.readH99(r97(l219, p219.replace("2.100e-7", "2.000e-5")))]) === "fails" &&
+        G.h97([G.readH99(r97(l219))]) === "no verdict" && G.h97([G.readH99(r97(p219))]) === "no verdict" && G.readH99(r97("section 219: U_TQN in the chain -- not asked (?ut=qn)", p219)).ratio === null &&
+        G.readH99(r97(l215, p215)).ratio === null && G.readH99(r97(l215, p215)).parity === null && G.readH97(r97(l219, p219)).ratio === null &&
+        G.readH99(r97(l219.replace("; with U_TQ 524.000 ms over 426.000 ms", "; U_TQ not run"), p219)).overUTQ === null && G.UTQN_NET === "render/upscale-net-r98.json");
+    // round 100 (section 222): readH100 reads the three quarter-size drives' pack lines and the packs' parity; chooseH100 the warm-up's shape; h100 the rule
+    const line222 = (net, by, p, base, chain) => `section 222: the quarter pack, ${net} by ${by} -- packQF ${p[0].toFixed(3)} ms (device); packQP ${p[1].toFixed(3)} ms (device); packQS ${p[2].toFixed(3)} ms (device); packQT ${p[3].toFixed(3)} ms (device); the half-size chain with its history and ${net} with ` +
+        ["packQF", "packQP", "packQS", "packQT"].map((k, q) => `${k} ${(chain + base + p[q]).toFixed(3)} ms`).join(", ") + `; with its history ${chain.toFixed(3)} ms on Windows/intel/gen-9`;
+    const p222 = "section 222: the packs' parity, U_TQN -- packQP input 2.100e-7 image 3.400e-6; packQS input 2.200e-7 image 3.500e-6; packQT input 2.300e-7 image 3.600e-6; bit for bit packQF's: packQP yes, packQS yes, packQT no";
+    const run100 = (p, chain, par = p222, by3 = true) => G.readH100(r97(...(by3 ? [line222("U_TQ", "the default", p, 50, chain), line222("U_TQ", "?ut=q", p, 50, chain)] : []), line222("U_TQN", "?ut=qn", p, 50, chain), par));
+    const F1 = run100([42, 20, 25, 18], 410), S1 = run100([58, 30, 33, 28], 530);
+    ok("!! readH100, section 222's rule: each drive's four packs and four chains, the ?ut=qn drive H100's, each shape's time summed over the three drives, each shape's parity; chooseH100 takes the least sum, tile on a tie or without all three drives; h100Limit 1.22 under 450 ms and 1.25 from it",
+        F1.counts === true && F1.drives.length === 3 && F1.qn.net === "U_TQN" && F1.qn.without === 410 && F1.qn.packs.ref === 42 && F1.qn.packs.pixel === 20 && F1.qn.packs.source === 25 && F1.qn.packs.tile === 18 && F1.qn.withs.ref === 502 && F1.qn.withs.pixel === 480 && F1.qn.withs.source === 485 && F1.qn.withs.tile === 478 &&
+        F1.packSum.pixel === 60 && F1.packSum.source === 75 && F1.packSum.tile === 54 && F1.parity.pixel.input === 2.1e-7 && F1.parity.source.image === 3.5e-6 && F1.parity.tile.holds === true &&
+        G.chooseH100(F1) === "tile" && G.chooseH100(run100([42, 17, 25, 18], 410)) === "pixel" && G.chooseH100(run100([42, 19, 16, 18], 410)) === "source" && G.chooseH100(run100([42, 18, 18, 18], 410)) === "tile" &&
+        G.chooseH100(run100([42, 1, 25, 18], 410, p222, false)) === "tile" && G.chooseH100(null) === "tile" && G.h100Limit(449.9) === 1.22 && G.h100Limit(450) === 1.25);
+    ok("!! ...h100: holds with parity and both runs' ratios within their limits (1.166 at 410 ms, 1.147 at 530); a fast run at 1.23 fails where a slow one at 1.23 holds; past 1.25 fails; the chosen shape's parity error fails and another's does not; no verdict without the ?ut=qn line, the parity line, a run or a shape; and a red run's lines give none",
+        G.h100([F1, S1], "tile") === "holds" && G.h100([run100([42, 20, 25, 44.3], 410)], "tile") === "fails" && G.h100([run100([42, 20, 25, 44.3], 410)], "pixel") === "holds" && G.h100([run100([58, 30, 33, 72], 530)], "tile") === "holds" && G.h100([F1, run100([58, 30, 33, 83], 530)], "tile") === "fails" &&
+        G.h100([run100([42, 20, 25, 18], 410, p222.replace("2.300e-7", "2.000e-5"))], "tile") === "fails" && G.h100([run100([42, 20, 25, 18], 410, p222.replace("3.600e-6", "2.000e-4"))], "tile") === "fails" && G.h100([run100([42, 20, 25, 18], 410, p222.replace("2.300e-7", "2.000e-5"))], "pixel") === "holds" &&
+        G.h100([G.readH100(r97(line222("U_TQ", "?ut=q", [42, 20, 25, 18], 50, 410), p222))], "tile") === "no verdict" && G.h100([run100([42, 20, 25, 18], 410, "x")], "tile") === "no verdict" && G.h100([], "tile") === "no verdict" && G.h100([F1], "block") === "no verdict" && G.h100([{ ...F1, counts: false }], "tile") === "no verdict");
     ok("  U_TH's device buffers: its input at full size is the largest, 141,004,800 bytes at 1920 x 1080 -- over the default binding too, so temporalDevice raises it",
         G.temporalBytes(1080, 1920, true) === 1920 * 1080 * 17 * 4 && G.temporalBytes(1080, 1920, true) > 134217728 && /fn k_down/.test(G.DOWN_WGSL) && /fn k_uphold/.test(G.UPHOLD_WGSL));
     // section 164: the rig's first 1080 runs printed 0.000 ms from passes that failed on the default binding limit, and readH71 read it
@@ -474,7 +514,91 @@ console.log("\n9. SECTION 200: ROUND 90's VERDICT, RE-DERIVED FROM ITS COMMITTED
     const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i200 = reg.indexOf("## 200."), s200 = reg.slice(i200, reg.indexOf("\n## ", i200 + 1) > 0 ? reg.indexOf("\n## ", i200 + 1) : undefined);
     ok("  section 200 says H90 holds, which runs count and why, P1-P3 held, and that U_TQ goes into the Intel's chain through a net per GPU class -- which UTH_BY_ADAPTER and UT_NET_BY_ADAPTER now carry",
         i200 > 0 && /\*\*The verdict: H90 HOLDS\*\*/.test(s200) && /\*\*P1 HELD:\*\*/.test(s200) && /\*\*P2 HELD:\*\*/.test(s200) && /\*\*P3 HELD:\*\*/.test(s200) && /U_TQ goes into the Intel's chain/.test(s200) && /committed\s+unread/.test(s200) && /added 95-98 ms goes, in the counting runs/.test(s200) &&
-        G.uthFor("win32/intel/gen-9") && G.utNetFor("win32/intel/gen-9") === G.UTQ_NET && G.utNetFor("win32/nvidia/pascal") === G.UTH_NET);
+        G.uthFor("win32/intel/gen-9") && G.utNetFor("win32/intel/gen-9") === G.UTQN_NET && G.utNetFor("win32/nvidia/pascal") === G.UTN_NET); // U_TQ until section 223, U_TH until section 216
+}
+
+console.log("\n10. SECTION 216: ROUND 97's VERDICT, RE-DERIVED FROM ITS COMMITTED REPORTS");
+{
+    const TR = await imp("render/timingRule.mjs");
+    const rd = (k) => JSON.parse(fs.readFileSync(path.join(ENG, "render", `denoise-rig-s215-${k}-gtx1080.json`), "utf8")), near = (x, y, e = 5e-4) => Math.abs(x - y) < e;
+    const R = { w: rd("w"), a: rd("a"), b: rd("b") }, Q = Object.fromEntries(Object.keys(R).map((k) => [k, G.readH97(R[k])])), U = Object.fromEntries(Object.keys(R).map((k) => [k, G.readH76(R[k])]));
+    const C = TR.countRuns(["w", "a", "b"].map((k) => ({ letter: k, report: R[k] })));
+    ok("!! the three 1080 reports at 3670a72d on Chromium 160, every gate green; by section 209's rule w is the warm-up, a and b count, and the runs stop at b",
+        Object.keys(R).every((k) => R[k].commit.startsWith("3670a72d") && /Chromium 160\.0\.8195\.19/.test(R[k].browsers[0]) && R[k].gates.every((x) => x.ok) && TR.runOutcome(R[k]) === "counts" && Q[k].counts) &&
+        C.warmup === "w" && C.counting.join() === "a,b" && C.complete && C.stopAt === "b" && C.notCounting.length === 0);
+    ok("!! *** H97 HOLDS: the chain with U_TN over the chain 1.212 (39.102 / 32.254 ms) and 1.216 (38.905 / 31.983) in the counting runs, parity 1.781e-6 and 1.748e-7 in both; the warm-up's 1.213 does not count ***",
+        G.h97([Q.a, Q.b]) === "holds" && Q.a.withUT === 39.102 && Q.a.without === 32.254 && Q.b.withUT === 38.905 && Q.b.without === 31.983 && near(Q.a.ratio, 1.2123) && near(Q.b.ratio, 1.2164) && near(Q.w.ratio, 1.2129) &&
+        [Q.a, Q.b, Q.w].every((q) => q.input === 1.781e-6 && q.image === 1.748e-7 && q.parity === true) && Math.max(Q.a.ratio, Q.b.ratio) < G.H75_RATIO);
+    const addN = ["a", "b"].map((k) => Q[k].withUT - Q[k].without), addH = ["a", "b"].map((k) => U[k].withUT - U[k].without);
+    ok("  the description: U_TN adds 6.848 and 6.922 ms, U_TH 6.843 and 6.768 in the same runs (within 0.15 ms); U_TH's own ratio 1.219 and 1.213; the chain with U_TN over the chain with U_TH 1.028 and 1.009 (0.989 in w)",
+        near(addN[0], 6.848, 0.002) && near(addN[1], 6.922, 0.002) && near(addH[0], 6.843, 0.002) && near(addH[1], 6.768, 0.002) && addN.every((x, i) => Math.abs(x - addH[i]) < 0.16) &&
+        near(U.a.ratio, 1.2194) && near(U.b.ratio, 1.2128) && near(Q.a.overUTH, 1.0283) && near(Q.b.overUTH, 1.0087) && near(Q.w.overUTH, 0.9891),
+        addN.map((x) => x.toFixed(3)).join(", ") + " vs " + addH.map((x) => x.toFixed(3)).join(", "));
+    const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i216 = reg.indexOf("## 216."), s216 = reg.slice(i216, reg.indexOf("\n## ", i216 + 1) > 0 ? reg.indexOf("\n## ", i216 + 1) : undefined);
+    ok("  section 216 says H97 holds, which runs count, P1 held, P2 missed on U_TQ's figure (section 215's error, said), P3 missed in run a, and that the switch is Keith's call -- which he made on 2026-12-20: UT_NET_BY_ADAPTER names U_TN for the 1080 class",
+        i216 > 0 && /\*\*The verdict: H97 HOLDS\*\*/.test(s216) && /\*\*P1 HELD:\*\*/.test(s216) && /\*\*P2 MISSED:\*\*/.test(s216) && /\*\*P3 MISSED in one counting run:\*\*/.test(s216) && /That 1\.106 was U_TQ's ratio on the 1080/.test(s216) &&
+        /committed byte for\s+byte and unread \(129cc40a\)/.test(s216) && /The switch is Keith's\s+call/.test(s216) && /\| a \| 1\.781e-6 \| 1\.748e-7 \| 39\.102 ms \| 32\.254 ms \| \*\*1\.212\*\*/.test(s216) &&
+        /\| b \| 1\.781e-6 \| 1\.748e-7 \| 38\.905 ms \| 31\.983 ms \| \*\*1\.216\*\*/.test(s216) && G.utNetFor("win32/nvidia/pascal") === G.UTN_NET && G.utNetFor("Windows/nvidia/pascal") === G.UTN_NET && reg.indexOf("## 217.") > i216);
+}
+
+console.log("\n11. SECTION 220: ROUND 99's VERDICT, RE-DERIVED FROM ITS COMMITTED REPORTS");
+{
+    const TR = await imp("render/timingRule.mjs");
+    const rd = (f) => JSON.parse(fs.readFileSync(path.join(ENG, "render", `denoise-rig-${f}-intel.json`), "utf8")), near = (x, y, e = 5e-4) => Math.abs(x - y) < e;
+    const ks = ["w", "a", "b"], R = Object.fromEntries(ks.map((k) => [k, rd("s221-" + k)])), Q = Object.fromEntries(ks.map((k) => [k, G.readH99(R[k])])), D = Object.fromEntries(ks.map((k) => [k, G.readH90(R[k])]));
+    const C = TR.countRuns(ks.map((k) => ({ letter: k, report: R[k] }))), old = rd("s219-w");
+    ok("!! the three Intel reports at 006b7231 on Chromium 161, every gate green; by section 209's rule w is the warm-up, a and b count, and the runs stop at b; the report at 962b91d5 is red in the chain gate's three pilot rows alone (section 221)",
+        ks.every((k) => R[k].commit.startsWith("006b7231") && /Chromium 161\.0\.8219\.4/.test(R[k].browsers[0]) && R[k].adapters.every((x) => x.software === false && /intel gen-9/.test(x.name)) && TR.runOutcome(R[k]) === "counts" && Q[k].counts) &&
+        R.w.at < R.a.at && R.a.at < R.b.at && C.warmup === "w" && C.counting.join() === "a,b" && C.complete && C.stopAt === "b" && C.notCounting.length === 0 &&
+        old.commit.startsWith("962b91d5") && TR.runOutcome(old) === "red" && old.gates.filter((x) => !x.ok).map((x) => x.gate).join() === "render/denoiseUpscaleGPU-selfcheck.mjs" &&
+        old.gates.find((x) => !x.ok).fails.map((f) => (f.match(/round (\d+):/) || [])[1]).join() === "75,76,90");
+    ok("!! *** H99 FAILS, on cost alone: the chain with U_TQN over the chain 1.2519 in run a (666.241 / 532.175 ms), over 1.25, and 1.2234 in b (498.229 / 407.234); parity 6.917e-7 and 2.127e-7 holds in both; b alone would have held ***",
+        G.h97([Q.a, Q.b]) === "fails" && G.h97([Q.b]) === "holds" && Q.a.withUT === 666.241 && Q.a.without === 532.175 && Q.b.withUT === 498.229 && Q.b.without === 407.234 && near(Q.a.ratio, 1.25192, 1e-5) && near(Q.b.ratio, 1.22345, 1e-5) &&
+        Q.a.ratio > G.H75_RATIO && near(Q.w.ratio, 1.22957, 1e-5) && ks.every((k) => Q[k].input === 6.917e-7 && Q[k].image === 2.127e-7 && Q[k].parity === true));
+    ok("!! U_TQ in the same runs: 1.245 and 1.220 by ?ut=q, 1.254 and 1.217 by the page's default -- over 1.25 in one of run a's two drives; what U_TQN adds over what U_TQ adds 1.049 and 1.021 (P3, within 5 %); the warm-up between a and b (P4 missed)",
+        near(Q.a.ratioUTQ, 1.24527, 1e-5) && near(Q.b.ratioUTQ, 1.22010, 1e-5) && near(Q.w.ratioUTQ, 1.23507, 1e-5) && near(D.a.ratio, 1.25426, 1e-5) && near(D.b.ratio, 1.21705, 1e-5) && near(D.w.ratio, 1.24652, 1e-5) &&
+        near(Q.a.adds, 134.066, 2e-3) && near(Q.b.adds, 90.995, 2e-3) && near(Q.a.addsUTQ, 127.752, 2e-3) && near(Q.b.addsUTQ, 89.1, 2e-3) && near(Q.a.overUTQ, 1.0494, 1e-4) && near(Q.b.overUTQ, 1.0213, 1e-4) &&
+        [Q.a, Q.b].every((q) => Math.abs(q.overUTQ - 1) <= 0.05) && Q.b.withUT < Q.w.withUT && Q.w.withUT < Q.a.withUT);
+    // every drive of the two nets, off the section 199 and 219 lines: the ratio and the chain without a net, and each added pass
+    const drives = ks.flatMap((k) => R[k].gates.find((x) => x.gate === "render/denoiseUpscaleGPU-selfcheck.mjs").measured.map((l) => {
+        const m = l.match(/^section (?:199|219): (U_TQN?) in the chain -- (.*); the half-size chain with its history and U_TQN? ([\d.]+) ms, with its history ([\d.]+) ms/); if (!m) return null;
+        const v = Object.fromEntries([...m[2].matchAll(/(\w+) ([\d.]+) ms/g)].map((x) => [x[1], +x[2]])); return { k, net: m[1], chain: +m[4], ratio: +m[3] / +m[4], adds: +m[3] - +m[4], pack: v.packQF, layers: v.ut0 + v.ut1 + v.ut2 + v.ut3, twin: v.accumU, hold: v.upholdQC - v.final }; }).filter(Boolean));
+    const fast = drives.filter((x) => x.chain < 450), slow = drives.filter((x) => x.chain >= 450), P = (k) => drives.find((x) => x.k === k && x.net === "U_TQN");
+    ok("  the description: nine drives, 1.217-1.223 where the chain took 405-410 ms and 1.230-1.254 where it took 486-575; what U_TQN adds is the pack (57.9, 41.6 ms -- the largest), the layers (35.0, 23.2), the twin (30.1, 21.7) and the hold over the final pass (11.1, 4.5)",
+        drives.length === 9 && fast.length === 3 && slow.length === 6 && fast.every((x) => x.k === "b" && x.chain > 404 && x.chain < 411 && x.ratio > 1.2165 && x.ratio < 1.2235) && slow.every((x) => x.chain > 485 && x.chain < 576 && x.ratio > 1.2295 && x.ratio < 1.2545) &&
+        near(P("a").pack, 57.881) && near(P("b").pack, 41.624) && near(P("a").layers, 34.972) && near(P("b").layers, 23.215) && near(P("a").twin, 30.143) && near(P("b").twin, 21.685) && near(P("a").hold, 11.07) && near(P("b").hold, 4.471) &&
+        ["a", "b"].every((k) => { const x = P(k); return x.pack > x.layers && x.pack > x.twin && x.pack > x.hold && Math.abs(x.pack + x.layers + x.twin + x.hold - x.adds) < 0.01; }),
+        drives.map((x) => `${x.k} ${x.net} ${x.chain.toFixed(0)} ${x.ratio.toFixed(3)}`).join("; "));
+    const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i220 = reg.indexOf("\n## 220. ") + 1, s220 = reg.slice(i220, reg.indexOf("\n## ", i220 + 1));
+    ok("  section 220 says H99 fails on cost alone, that no run is added, U_TQ's two readings, P1 and P3 held, P2 and P4 missed, that U_TQN does not go in and the quarter pack is next (UT_NET_BY_ADAPTER kept U_TQ on the Intel until section 223)",
+        i220 > reg.indexOf("\n## 219. ") && i220 < reg.indexOf("\n## 221. ") && /\*\*The verdict: H99 FAILS\*\*/.test(s220) && /so no run is added to change it/.test(s220) && /\| a \| 1\.245 \| \*\*1\.254\*\* \| 134\.066 ms \| 127\.752 ms \| 1\.049 \|/.test(s220) &&
+        /\| a \| 6\.917e-7 \| 2\.127e-7 \| 666\.241 ms \| 532\.175 ms \| \*\*1\.252\*\* \(1\.2519\) \|/.test(s220) && /\| b \| 6\.917e-7 \| 2\.127e-7 \| 498\.229 ms \| 407\.234 ms \| \*\*1\.223\*\* \|/.test(s220) &&
+        /\*\*P1 HELD:\*\*/.test(s220) && /\*\*P2 MISSED:\*\*/.test(s220) && /\*\*P3 HELD, by a hair in a:\*\*/.test(s220) && /\*\*P4 MISSED:\*\*/.test(s220) && /\*\*U_TQN does not go in by this round\.\*\*/.test(s220) && /\*\*The cost to cut next is the quarter pack,\*\*/.test(s220));
+}
+
+console.log("\n12. SECTION 223: ROUND 100's VERDICT, RE-DERIVED FROM ITS COMMITTED REPORTS");
+{
+    const TR = await imp("render/timingRule.mjs"), near = (x, y, e = 5e-4) => Math.abs(x - y) < e, ks = ["w", "a", "b"];
+    const R = Object.fromEntries(ks.map((k) => [k, JSON.parse(fs.readFileSync(path.join(ENG, "render", `denoise-rig-s222-${k}-intel.json`), "utf8"))])), Q = Object.fromEntries(ks.map((k) => [k, G.readH100(R[k])]));
+    const C = TR.countRuns(ks.map((k) => ({ letter: k, report: R[k] }))), rt = (q, sh) => q.qn.withs[sh] / q.qn.without;
+    ok("!! the three Intel reports at 48f984d0 on Chromium 161, every gate green; w is the warm-up, a and b count, and the runs stop at b; each run's three quarter-size drives read back",
+        ks.every((k) => R[k].commit.startsWith("48f984d0") && /Chromium 161\.0\.8219\.4/.test(R[k].browsers[0]) && R[k].adapters.every((x) => x.software === false && /intel gen-9/.test(x.name)) && TR.runOutcome(R[k]) === "counts" && Q[k].drives.map((d) => d.net + " " + d.by).join() === "U_TQ the default,U_TQ ?ut=q,U_TQN ?ut=qn") &&
+        R.w.at < R.a.at && R.a.at < R.b.at && C.warmup === "w" && C.counting.join() === "a,b" && C.complete && C.stopAt === "b" && C.notCounting.length === 0);
+    ok("!! the choice, from the warm-up alone: tile, 42.625 ms over its three drives against pixel's 43.490 and source's 56.004 -- and pixel the faster in w's ?ut=qn drive",
+        G.chooseH100(Q.w) === "tile" && near(Q.w.packSum.tile, 42.625) && near(Q.w.packSum.pixel, 43.49) && near(Q.w.packSum.source, 56.004) && Q.w.qn.packs.pixel === 12.946 && Q.w.qn.packs.tile === 13.493);
+    ok("!! *** H100 HOLDS for tile: the chain with U_TQN over the chain 1.1494 in run a (467.977 / 407.145 ms) and 1.1413 in b (486.625 / 426.373), both under 450 ms and so held to 1.22; parity 6.917e-7 and 2.127e-7 in both; the old pack read 1.212 and 1.202 there, inside 1.22 too ***",
+        G.h100([Q.a, Q.b], "tile") === "holds" && Q.a.qn.withs.tile === 467.977 && Q.a.qn.without === 407.145 && Q.b.qn.withs.tile === 486.625 && Q.b.qn.without === 426.373 && near(rt(Q.a, "tile"), 1.14941, 1e-5) && near(rt(Q.b, "tile"), 1.14131, 1e-5) &&
+        [Q.a, Q.b].every((q) => G.h100Limit(q.qn.without) === 1.22 && q.parity.tile.input === 6.917e-7 && q.parity.tile.image === 2.127e-7) && near(rt(Q.a, "ref"), 1.21167, 1e-5) && near(rt(Q.b, "ref"), 1.20186, 1e-5) && near(rt(Q.w, "ref"), 1.2115, 1e-4) && near(rt(Q.w, "tile"), 1.14329, 1e-5));
+    const cd = [...Q.a.drives, ...Q.b.drives], uq = cd.filter((d) => d.net === "U_TQ").map((d) => d.withs.tile / d.without), rq = ["a", "b"].map((k) => Q[k].qn.packs.tile / Q[k].qn.packs.ref);
+    ok("!! tile the fastest in every drive of both counting runs, by 0.89 to 1.87 ms over pixel, the three shapes 0.277 to 0.441 of the old pack; 0.314 and 0.304 in the ?ut=qn drives (P3 missed, low); U_TQ with tile 1.144, 1.138, 1.145, 1.137 (P5); what U_TQN adds 60.8 and 60.3 ms against 86.2 and 86.1",
+        cd.length === 6 && cd.every((d) => d.packs.tile < d.packs.pixel && d.packs.pixel < d.packs.source && d.packs.source < d.packs.ref) && near(Math.min(...cd.map((d) => d.packs.pixel - d.packs.tile)), 0.893) && near(Math.max(...cd.map((d) => d.packs.pixel - d.packs.tile)), 1.872) &&
+        near(Math.min(...cd.map((d) => d.packs.tile / d.packs.ref)), 0.277) && near(Math.max(...cd.map((d) => d.packs.source / d.packs.ref)), 0.4412) && near(rq[0], 0.3144) && near(rq[1], 0.3039) && rq.every((x) => x < 0.35) &&
+        [1.14373, 1.13764, 1.1449, 1.13713].every((v, i) => near(uq[i], v, 1e-5)) && uq.every((x) => x < 1.22) && near(Q.a.qn.withs.tile - Q.a.qn.without, 60.832, 2e-3) && near(Q.b.qn.withs.tile - Q.b.qn.without, 60.252, 2e-3) && near(Q.a.qn.withs.ref - Q.a.qn.without, 86.182, 2e-3) && near(Q.b.qn.withs.ref - Q.b.qn.without, 86.066, 2e-3) &&
+        ks.every((k) => R[k].gates.some((x) => (x.measured || []).some((l) => /^section 222: the packs' parity, .*bit for bit packQF's: packQP yes, packQS yes, packQT yes$/.test(l)))));
+    const reg = fs.readFileSync(path.join(ENG, "render", "learned-denoiser-preregistration.md"), "utf8"), i223 = reg.indexOf("\n## 223. ") + 1, e223 = reg.indexOf("\n## ", i223 + 1), s223 = reg.slice(i223, e223 < 0 ? undefined : e223), UG = await imp("render/denoiseUpscaleGPU.mjs");
+    ok("  section 223 says H100 holds for tile and gives both runs, that the old pack was inside the limit there too, P1, P2 and P5 held, P3 missed and P4 its range, and that the switch to U_TQN is Keith's call -- which Keith made on 2026-12-23: UT_NET_BY_ADAPTER names U_TQN for the Intel class -- and tile is the quarter pack in the code",
+        i223 > reg.indexOf("\n## 222. ") && /\*\*The verdict: H100 HOLDS\*\* for tile/.test(s223) && /\| a \| 6\.917e-7 \| 2\.127e-7 \| 467\.977 ms \| 407\.145 ms \| \*\*1\.149\*\* \| 1\.212 \|/.test(s223) && /\| b \| 6\.917e-7 \| 2\.127e-7 \| 486\.625 ms \| 426\.373 ms \| \*\*1\.141\*\* \| 1\.202 \|/.test(s223) &&
+        /Neither counting run was a slow one, and in both the old pack would have been within 1\.22 as well/.test(s223) && ["P1 HELD:", "P2 HELD:", "P3 MISSED, low:", "P4 HELD as to the verdict and MISSED the range, low:", "P5 HELD:"].every((t) => s223.includes(`**${t}**`)) && /\*\*The\n  switch is Keith's call\.\*\*/.test(s223) && UG.QUARTER_PACK === "tile" && G.utNetFor("win32/intel/gen-9") === G.UTQN_NET && G.utNetFor("Windows/intel/gen-9") === G.UTQN_NET);
 }
 
 console.log(`\n${fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN"} (${Date.now() - t0} ms)` +

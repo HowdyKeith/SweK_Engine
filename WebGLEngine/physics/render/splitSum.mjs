@@ -186,7 +186,7 @@ export function reportLines() {
     for (let j = 0; j < lut.R; j++) for (let i = 0; i < lut.K; i++)
         worst = Math.max(worst, lut.A[j * lut.K + i] + lut.B[j * lut.K + i]);
     out.push(`  BRDF LUT        ${lut.K} x ${lut.R} over (n.v, roughness), ${lut.samples} samples per entry`);
-    out.push(`  worst A+B       ${worst.toFixed(6)}   (the directional albedo; must not exceed 1)`);
+    out.push(`  worst A+B       ${worst.toFixed(6)}   (the directional albedo; under 1 when converged, a little over at this sample count)`);
     const uniform = () => 1;
     out.push(`  uniform env     prefilters to ${prefilterEnv(uniform, [0, 0, 1], 0.4).toFixed(12)} (must be exactly 1)`);
     return out;

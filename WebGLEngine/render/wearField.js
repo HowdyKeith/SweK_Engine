@@ -15,7 +15,7 @@
 // Three, no DOM. Gated in render/wearField-selfcheck.mjs.
 
 export function wrapIndex(i, N) { return ((i % N) + N) % N; }
-export function cellSize(size, N) { return size / N; }
+function cellSize(size, N) { return size / N; }
 
 // The texel a world coordinate maps to on one axis -- floor(world/cell) folded toroidally. Center-independent:
 // the buffer is a fixed toroidal tiling of the world, which is what lets the window move without a copy.

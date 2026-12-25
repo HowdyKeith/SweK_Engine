@@ -146,8 +146,8 @@ export const CONVOY_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 3
 // score against the page's screen -- two hedgehog corvettes with the K-gun at the default numbers, as sub-vs-ship3d.html flies "screen-hh"; on its own seeds
 // THE HARD SUB (2026-12-03, "train the sub against the hard ship with its mate ahead"): from the co3 sub (the only stand-in that survives hard: 22 of 32), its score
 // against the hard ship (the credited numbers with the K-gun) alone and with its mate ahead; on its own seeds
-export const HARD_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 4001 + i)), HARD_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 4101 + i)), HARD_FIGHTS = Object.freeze(["alone", "pairAhead"]);
-export const HH_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 3801 + i)), HH_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 3901 + i));
+const HARD_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 4001 + i)), HARD_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 4101 + i)), HARD_FIGHTS = Object.freeze(["alone", "pairAhead"]);
+const HH_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 3801 + i)), HH_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 3901 + i));
 export const CO6_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 3401 + i)), CO6_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 3501 + i));
 export const CO5_TRAIN = Object.freeze(Array.from({ length: 16 }, (_, i) => 3001 + i)), CO5_HOLDOUT = Object.freeze(Array.from({ length: 48 }, (_, i) => 3101 + i)), CO5_FIGHTS = Object.freeze(["alone", "pair"]);
 // THE MATE TRAINED (2026-12-01, "a pair helm trained together"): the lead fixed (the hard ship), the MATE's numbers searched -- where it sails ([ahead, abeam], abeam on

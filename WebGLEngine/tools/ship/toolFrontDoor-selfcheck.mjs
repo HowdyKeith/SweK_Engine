@@ -378,12 +378,14 @@ const SHOULD_REPORT = REPORTING.map((t) => t.rel);
     // A SILENT TOOL TELLS YOU NOTHING; A CONFIDENT WRONG ONE SENDS YOU TO DELETE SOMETHING. So the arity is now
     // MECHANICALLY CHECKED rather than left to whoever writes the next main block -- fn.length is the count of
     // declared parameters before the first default, which is exactly "what this function requires".
-    const shortCalls = [];
+    const shortCalls = [], inMain = [];
     for (const t of REPORTING) {
         const mod = await import(pathToFileURL(path.join(ROOT, t.rel)).href);
-        const fn = Object.values(mod).find((v) => typeof v === "function" && v.length > 0);
+        const src = noComments(fs.readFileSync(path.join(ROOT, t.rel), "utf8")), at = src.lastIndexOf("import.meta.url ==="), main = at < 0 ? "" : src.slice(at);
+        // 2026-12-23: of the exported functions that take an argument, one the MAIN BLOCK calls comes first. It took the first by name, so a helper named before orphanScan was checked in its place.
+        const takes = Object.values(mod).filter((v) => typeof v === "function" && v.length > 0), fn = takes.find((v) => new RegExp("\\b" + v.name + "\\s*\\(").test(main)) || takes[0];
         if (!fn) continue;
-        const src = noComments(fs.readFileSync(path.join(ROOT, t.rel), "utf8"));
+        if (main.includes(fn.name + "(")) inMain.push(path.basename(t.rel, ".mjs") + ":" + fn.name);
         // the LAST call of that function in its own file is the main block's
         const calls = [...src.matchAll(new RegExp("\\b" + fn.name + "\\s*\\(([^)]*)\\)", "g"))];
         const last = calls[calls.length - 1];
@@ -391,6 +393,7 @@ const SHOULD_REPORT = REPORTING.map((t) => t.rel);
         const supplied = last[1].trim() ? last[1].split(",").length : 0;
         if (supplied < fn.length) shortCalls.push(t.rel + ": " + fn.name + " declares " + fn.length + ", main block passes " + supplied);
     }
+    ok("...and the function checked is one the main block calls, orphanScan's and baselineHygiene's own among them; for the rest the first by name stands in", inMain.includes("orphanScan:orphanScan") && inMain.includes("baselineHygiene:orphanBaselineHygiene"), inMain.length + " of " + REPORTING.length + " tools: " + inMain.join(" "));
     ok("!! *** every main block passes every argument its function DECLARES ***",
         shortCalls.length === 0,
         shortCalls.length ? shortCalls.join("; ") + " -- A MISSING ARGUMENT IS NOT AN ERROR IN JAVASCRIPT, it is " +

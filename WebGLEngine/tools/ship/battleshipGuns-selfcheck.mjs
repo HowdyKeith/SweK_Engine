@@ -36,6 +36,7 @@
 //   B32 a speed that is no number not gone             -> 1 red (the watch row)
 //   A control copy with nothing broken stayed green. B9, B10, B12 and B25 went 0 RED THE FIRST TIME and B26 crashed the gate: what is watched has a row on planted craft now, a fight counted twice with none missing is tried, and a reading that throws fails by name.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";

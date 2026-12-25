@@ -112,3 +112,7 @@ feeds while a strike closes in, and the scene, paced by the fly's own jumps, sen
 jumps early, which ends each strike sooner and brings the next mover sooner, so it jumps more often. Whether training could find the late jump is not asked here. A circuit whose
 jump cannot wait until the strike is near could not match the model in this scene, whatever its recipe. Of this circuit in
 this scene; the scene's pacing (a gap after each mover) is invented, and nothing here is of the animal.
+
+**Added 2026-12-23, from round 34 (`FLY_ESCAPE_LATE_JUMP_WIP.md` section 7).** The 8.9 cells quoted here for round 23's flies is the mean of
+two groups: 24 flies that jump at 13.46 cells and score 0.920 to 0.927, and 24 that jump at 4.39 and score 0.943 to 0.959. No group
+jumps at 8.9.

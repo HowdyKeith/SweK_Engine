@@ -17,8 +17,8 @@
 
 import { addCandidate, recordAttempt, retire, orderedCandidates } from "./tunnelCandidates.mjs";
 
-export const DEFAULT_ROTATE_HOURS = 6;      // quick tunnels are typically good for hours, not days
-export const KEEP_CANDIDATES = 12;          // beyond this, retire the least promising -- see pruneOldest
+const DEFAULT_ROTATE_HOURS = 6;      // quick tunnels are typically good for hours, not days
+const KEEP_CANDIDATES = 12;          // beyond this, retire the least promising -- see pruneOldest
 
 /** Is a rotation due? Pure: the caller supplies now and the last rotation time. */
 export function rotationDue({ lastRotatedAt = null, now = null, everyHours = DEFAULT_ROTATE_HOURS } = {}) {

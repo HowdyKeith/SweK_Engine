@@ -1,0 +1,1325 @@
+{
+"photo/brick_wall_005/diff": {
+"bc1/direct": {
+"psnr": 35.06,
+"ssim": 0.9693,
+"bytes": 2097152,
+"zstd19": 1632087
+},
+"bc7/direct": {
+"psnr": 44.51,
+"ssim": 0.9982,
+"bytes": 4194304,
+"zstd19": 3803311
+},
+"basis/etc1s->bc1": {
+"psnr": 31.74,
+"ssim": 0.8868,
+"bytes": 542016
+},
+"basis/etc1s->bc7": {
+"psnr": 31.86,
+"ssim": 0.8866,
+"bytes": 542016
+},
+"basis/uastc->bc1": {
+"psnr": 36.99,
+"ssim": 0.9731,
+"bytes": 4126234
+},
+"basis/uastc->bc7": {
+"psnr": 43.62,
+"ssim": 0.996,
+"bytes": 4126234
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 33.0,
+"ssim": 0.9157,
+"bytes": 3075458
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 34.43,
+"ssim": 0.9341,
+"bytes": 3075458
+}
+},
+"photo/brick_wall_005/arm": {
+"bc1/direct": {
+"psnr": 37.45,
+"ssim": 0.9681,
+"bytes": 2097152,
+"zstd19": 1342989
+},
+"bc7/direct": {
+"psnr": 46.99,
+"ssim": 0.9941,
+"bytes": 4194304,
+"zstd19": 2941253
+},
+"basis/etc1s->bc1": {
+"psnr": 31.45,
+"ssim": 0.8881,
+"bytes": 314170
+},
+"basis/etc1s->bc7": {
+"psnr": 31.77,
+"ssim": 0.8932,
+"bytes": 314170
+},
+"basis/uastc->bc1": {
+"psnr": 40.68,
+"ssim": 0.977,
+"bytes": 3534576
+},
+"basis/uastc->bc7": {
+"psnr": 47.7,
+"ssim": 0.9933,
+"bytes": 3534576
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 34.31,
+"ssim": 0.9318,
+"bytes": 1921804
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 34.81,
+"ssim": 0.9388,
+"bytes": 1921804
+}
+},
+"photo/brick_wall_005/norm": {
+"bc1/direct": {
+"psnr": 25.7,
+"ssim": 0.9012,
+"bytes": 2097152,
+"zstd19": 1676474,
+"ang": 7.72
+},
+"bc7/direct": {
+"psnr": 31.9,
+"ssim": 0.9829,
+"bytes": 4194304,
+"zstd19": 3898363,
+"ang": 3.4
+},
+"bc5/direct": {
+"psnr": 36.45,
+"ssim": 0.9915,
+"bytes": 4194304,
+"zstd19": 4026907,
+"ang": 1.75
+},
+"basis/etc1s->bc1": {
+"psnr": 25.34,
+"ssim": 0.8399,
+"bytes": 637913,
+"ang": 8.18
+},
+"basis/etc1s->bc7": {
+"psnr": 25.15,
+"ssim": 0.8238,
+"bytes": 637913,
+"ang": 8.38
+},
+"basis/uastc->bc1": {
+"psnr": 28.76,
+"ssim": 0.8863,
+"bytes": 4046100,
+"ang": 5.35
+},
+"basis/uastc->bc7": {
+"psnr": 33.87,
+"ssim": 0.9769,
+"bytes": 4046100,
+"ang": 2.75
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 27.74,
+"ssim": 0.8485,
+"bytes": 3402734,
+"ang": 6.21
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 30.28,
+"ssim": 0.9184,
+"bytes": 3402734,
+"ang": 4.37
+}
+},
+"photo/fabric_pattern_07/arm": {
+"bc1/direct": {
+"psnr": 29.42,
+"ssim": 0.8575,
+"bytes": 2097152,
+"zstd19": 836950
+},
+"bc7/direct": {
+"psnr": 49.02,
+"ssim": 0.9975,
+"bytes": 4194304,
+"zstd19": 2933365
+},
+"basis/etc1s->bc1": {
+"psnr": 28.93,
+"ssim": 0.8652,
+"bytes": 191810
+},
+"basis/etc1s->bc7": {
+"psnr": 29.04,
+"ssim": 0.8459,
+"bytes": 191810
+},
+"basis/uastc->bc1": {
+"psnr": 39.19,
+"ssim": 0.9774,
+"bytes": 3294737
+},
+"basis/uastc->bc7": {
+"psnr": 47.03,
+"ssim": 0.9948,
+"bytes": 3294737
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 33.21,
+"ssim": 0.9285,
+"bytes": 1662874
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 34.04,
+"ssim": 0.9429,
+"bytes": 1662874
+}
+},
+"photo/fabric_pattern_07/diff": {
+"bc1/direct": {
+"psnr": 31.56,
+"ssim": 0.9724,
+"bytes": 2097152,
+"zstd19": 1668207
+},
+"bc7/direct": {
+"psnr": 42.29,
+"ssim": 0.9985,
+"bytes": 4194304,
+"zstd19": 3914188
+},
+"basis/etc1s->bc1": {
+"psnr": 29.9,
+"ssim": 0.9422,
+"bytes": 645316
+},
+"basis/etc1s->bc7": {
+"psnr": 30.02,
+"ssim": 0.9415,
+"bytes": 645316
+},
+"basis/uastc->bc1": {
+"psnr": 32.97,
+"ssim": 0.9755,
+"bytes": 4129792
+},
+"basis/uastc->bc7": {
+"psnr": 40.49,
+"ssim": 0.9975,
+"bytes": 4129792
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 29.07,
+"ssim": 0.9313,
+"bytes": 3063338
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 30.63,
+"ssim": 0.9495,
+"bytes": 3063338
+}
+},
+"photo/fabric_pattern_07/norm": {
+"bc1/direct": {
+"psnr": 32.68,
+"ssim": 0.9467,
+"bytes": 2097152,
+"zstd19": 1425783,
+"ang": 3.88
+},
+"bc7/direct": {
+"psnr": 40.44,
+"ssim": 0.9909,
+"bytes": 4194304,
+"zstd19": 3558481,
+"ang": 1.5
+},
+"bc5/direct": {
+"psnr": 45.11,
+"ssim": 0.9945,
+"bytes": 4194304,
+"zstd19": 4068441,
+"ang": 0.91
+},
+"basis/etc1s->bc1": {
+"psnr": 32.1,
+"ssim": 0.9191,
+"bytes": 584666,
+"ang": 4.2
+},
+"basis/etc1s->bc7": {
+"psnr": 32.13,
+"ssim": 0.905,
+"bytes": 584666,
+"ang": 4.17
+},
+"basis/uastc->bc1": {
+"psnr": 36.01,
+"ssim": 0.9444,
+"bytes": 3865056,
+"ang": 2.64
+},
+"basis/uastc->bc7": {
+"psnr": 42.32,
+"ssim": 0.9856,
+"bytes": 3865056,
+"ang": 1.31
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 33.69,
+"ssim": 0.9043,
+"bytes": 2499259,
+"ang": 3.49
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 34.99,
+"ssim": 0.9251,
+"bytes": 2499259,
+"ang": 2.93
+}
+},
+"photo/rusty_metal_02/diff": {
+"bc1/direct": {
+"psnr": 36.83,
+"ssim": 0.9725,
+"bytes": 2097152,
+"zstd19": 1573006
+},
+"bc7/direct": {
+"psnr": 45.18,
+"ssim": 0.9982,
+"bytes": 4194304,
+"zstd19": 3587977
+},
+"basis/etc1s->bc1": {
+"psnr": 33.56,
+"ssim": 0.9067,
+"bytes": 467855
+},
+"basis/etc1s->bc7": {
+"psnr": 34.0,
+"ssim": 0.9085,
+"bytes": 467855
+},
+"basis/uastc->bc1": {
+"psnr": 38.78,
+"ssim": 0.9771,
+"bytes": 4093388
+},
+"basis/uastc->bc7": {
+"psnr": 44.67,
+"ssim": 0.9951,
+"bytes": 4093388
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 35.45,
+"ssim": 0.9358,
+"bytes": 2712193
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 36.92,
+"ssim": 0.948,
+"bytes": 2712193
+}
+},
+"photo/rusty_metal_02/arm": {
+"bc1/direct": {
+"psnr": 37.83,
+"ssim": 0.9704,
+"bytes": 2097152,
+"zstd19": 1431409
+},
+"bc7/direct": {
+"psnr": 47.13,
+"ssim": 0.9957,
+"bytes": 4194304,
+"zstd19": 2940701
+},
+"basis/etc1s->bc1": {
+"psnr": 31.35,
+"ssim": 0.8698,
+"bytes": 335193
+},
+"basis/etc1s->bc7": {
+"psnr": 31.51,
+"ssim": 0.8734,
+"bytes": 335193
+},
+"basis/uastc->bc1": {
+"psnr": 39.87,
+"ssim": 0.9745,
+"bytes": 3469375
+},
+"basis/uastc->bc7": {
+"psnr": 47.4,
+"ssim": 0.994,
+"bytes": 3469375
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 33.55,
+"ssim": 0.9138,
+"bytes": 1940725
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 34.09,
+"ssim": 0.9242,
+"bytes": 1940725
+}
+},
+"photo/wood_planks_grey/arm": {
+"bc1/direct": {
+"psnr": 39.96,
+"ssim": 0.9766,
+"bytes": 2097152,
+"zstd19": 1409921
+},
+"bc7/direct": {
+"psnr": 49.27,
+"ssim": 0.9978,
+"bytes": 4194304,
+"zstd19": 2801188
+},
+"basis/etc1s->bc1": {
+"psnr": 33.74,
+"ssim": 0.8938,
+"bytes": 301600
+},
+"basis/etc1s->bc7": {
+"psnr": 34.97,
+"ssim": 0.8945,
+"bytes": 301600
+},
+"basis/uastc->bc1": {
+"psnr": 43.45,
+"ssim": 0.9812,
+"bytes": 3248284
+},
+"basis/uastc->bc7": {
+"psnr": 49.61,
+"ssim": 0.9973,
+"bytes": 3248284
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 37.41,
+"ssim": 0.9043,
+"bytes": 1438579
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 37.73,
+"ssim": 0.9093,
+"bytes": 1438579
+}
+},
+"photo/wood_planks_grey/diff": {
+"bc1/direct": {
+"psnr": 35.7,
+"ssim": 0.9663,
+"bytes": 2097152,
+"zstd19": 1519671
+},
+"bc7/direct": {
+"psnr": 48.31,
+"ssim": 0.9985,
+"bytes": 4194304,
+"zstd19": 3256997
+},
+"basis/etc1s->bc1": {
+"psnr": 33.34,
+"ssim": 0.8949,
+"bytes": 498712
+},
+"basis/etc1s->bc7": {
+"psnr": 33.39,
+"ssim": 0.8944,
+"bytes": 498712
+},
+"basis/uastc->bc1": {
+"psnr": 38.07,
+"ssim": 0.9721,
+"bytes": 3855516
+},
+"basis/uastc->bc7": {
+"psnr": 47.21,
+"ssim": 0.9977,
+"bytes": 3855516
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 34.23,
+"ssim": 0.9204,
+"bytes": 2991532
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 36.05,
+"ssim": 0.9418,
+"bytes": 2991532
+}
+},
+"photo/rusty_metal_02/norm": {
+"bc1/direct": {
+"psnr": 39.9,
+"ssim": 0.9761,
+"bytes": 2097152,
+"zstd19": 1079255,
+"ang": 1.67
+},
+"bc7/direct": {
+"psnr": 45.92,
+"ssim": 0.9954,
+"bytes": 4194304,
+"zstd19": 2910761,
+"ang": 0.64
+},
+"bc5/direct": {
+"psnr": 46.89,
+"ssim": 0.9978,
+"bytes": 4194304,
+"zstd19": 3545305,
+"ang": 0.61
+},
+"basis/etc1s->bc1": {
+"psnr": 40.13,
+"ssim": 0.9669,
+"bytes": 408788,
+"ang": 1.6
+},
+"basis/etc1s->bc7": {
+"psnr": 40.05,
+"ssim": 0.9691,
+"bytes": 408788,
+"ang": 1.62
+},
+"basis/uastc->bc1": {
+"psnr": 42.61,
+"ssim": 0.9769,
+"bytes": 3250430,
+"ang": 1.15
+},
+"basis/uastc->bc7": {
+"psnr": 47.42,
+"ssim": 0.995,
+"bytes": 3250430,
+"ang": 0.51
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 40.14,
+"ssim": 0.9564,
+"bytes": 1538614,
+"ang": 1.58
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 40.9,
+"ssim": 0.9615,
+"bytes": 1538614,
+"ang": 1.41
+}
+},
+"proc/brick/arm": {
+"bc1/direct": {
+"psnr": 41.39,
+"ssim": 0.9778,
+"bytes": 2097152,
+"zstd19": 1110909
+},
+"bc7/direct": {
+"psnr": 47.44,
+"ssim": 0.9965,
+"bytes": 4194304,
+"zstd19": 2557990
+},
+"basis/etc1s->bc1": {
+"psnr": 37.03,
+"ssim": 0.9577,
+"bytes": 247018
+},
+"basis/etc1s->bc7": {
+"psnr": 39.8,
+"ssim": 0.9624,
+"bytes": 247018
+},
+"basis/uastc->bc1": {
+"psnr": 46.02,
+"ssim": 0.9878,
+"bytes": 2832051
+},
+"basis/uastc->bc7": {
+"psnr": 51.81,
+"ssim": 0.9982,
+"bytes": 2832051
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 42.03,
+"ssim": 0.9576,
+"bytes": 928810
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 41.78,
+"ssim": 0.9553,
+"bytes": 928810
+}
+},
+"photo/wood_planks_grey/norm": {
+"bc1/direct": {
+"psnr": 34.33,
+"ssim": 0.9497,
+"bytes": 2097152,
+"zstd19": 1361036,
+"ang": 2.79
+},
+"bc7/direct": {
+"psnr": 40.65,
+"ssim": 0.9904,
+"bytes": 4194304,
+"zstd19": 3313830,
+"ang": 1.21
+},
+"bc5/direct": {
+"psnr": 43.51,
+"ssim": 0.9961,
+"bytes": 4194304,
+"zstd19": 3947991,
+"ang": 0.78
+},
+"basis/etc1s->bc1": {
+"psnr": 32.78,
+"ssim": 0.9098,
+"bytes": 483811,
+"ang": 3.33
+},
+"basis/etc1s->bc7": {
+"psnr": 32.82,
+"ssim": 0.9081,
+"bytes": 483811,
+"ang": 3.36
+},
+"basis/uastc->bc1": {
+"psnr": 37.38,
+"ssim": 0.9393,
+"bytes": 3556703,
+"ang": 1.99
+},
+"basis/uastc->bc7": {
+"psnr": 42.32,
+"ssim": 0.9892,
+"bytes": 3556703,
+"ang": 0.96
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 35.11,
+"ssim": 0.9014,
+"bytes": 2018958,
+"ang": 2.73
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 36.22,
+"ssim": 0.9228,
+"bytes": 2018958,
+"ang": 2.38
+}
+},
+"proc/brick/diff": {
+"bc1/direct": {
+"psnr": 38.3,
+"ssim": 0.9801,
+"bytes": 2097152,
+"zstd19": 1306055
+},
+"bc7/direct": {
+"psnr": 49.01,
+"ssim": 0.9987,
+"bytes": 4194304,
+"zstd19": 2849007
+},
+"basis/etc1s->bc1": {
+"psnr": 37.32,
+"ssim": 0.953,
+"bytes": 340058
+},
+"basis/etc1s->bc7": {
+"psnr": 38.14,
+"ssim": 0.9532,
+"bytes": 340058
+},
+"basis/uastc->bc1": {
+"psnr": 41.28,
+"ssim": 0.9856,
+"bytes": 3347710
+},
+"basis/uastc->bc7": {
+"psnr": 47.36,
+"ssim": 0.9972,
+"bytes": 3347710
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 38.08,
+"ssim": 0.9483,
+"bytes": 1746186
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 39.55,
+"ssim": 0.9525,
+"bytes": 1746186
+}
+},
+"proc/cloth/diff": {
+"bc1/direct": {
+"psnr": 39.14,
+"ssim": 0.9779,
+"bytes": 2097152,
+"zstd19": 1319523
+},
+"bc7/direct": {
+"psnr": 53.47,
+"ssim": 0.9992,
+"bytes": 4194304,
+"zstd19": 2583163
+},
+"basis/etc1s->bc1": {
+"psnr": 38.76,
+"ssim": 0.9454,
+"bytes": 369730
+},
+"basis/etc1s->bc7": {
+"psnr": 39.5,
+"ssim": 0.9466,
+"bytes": 369730
+},
+"basis/uastc->bc1": {
+"psnr": 42.73,
+"ssim": 0.9842,
+"bytes": 2954207
+},
+"basis/uastc->bc7": {
+"psnr": 51.58,
+"ssim": 0.9981,
+"bytes": 2954207
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 37.95,
+"ssim": 0.9139,
+"bytes": 1275230
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 39.03,
+"ssim": 0.919,
+"bytes": 1275230
+}
+},
+"proc/cloth/arm": {
+"bc1/direct": {
+"psnr": 36.19,
+"ssim": 0.948,
+"bytes": 2097152,
+"zstd19": 1358506
+},
+"bc7/direct": {
+"psnr": 41.66,
+"ssim": 0.9854,
+"bytes": 4194304,
+"zstd19": 3043152
+},
+"basis/etc1s->bc1": {
+"psnr": 32.99,
+"ssim": 0.8714,
+"bytes": 309939
+},
+"basis/etc1s->bc7": {
+"psnr": 33.95,
+"ssim": 0.8885,
+"bytes": 309939
+},
+"basis/uastc->bc1": {
+"psnr": 39.09,
+"ssim": 0.9401,
+"bytes": 3488899
+},
+"basis/uastc->bc7": {
+"psnr": 44.4,
+"ssim": 0.987,
+"bytes": 3488899
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 34.82,
+"ssim": 0.8909,
+"bytes": 1906415
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 34.96,
+"ssim": 0.8923,
+"bytes": 1906415
+}
+},
+"proc/brick/norm": {
+"bc1/direct": {
+"psnr": 27.47,
+"ssim": 0.8986,
+"bytes": 2097152,
+"zstd19": 1482795,
+"ang": 7.3
+},
+"bc7/direct": {
+"psnr": 32.13,
+"ssim": 0.9733,
+"bytes": 4194304,
+"zstd19": 3624482,
+"ang": 3.94
+},
+"bc5/direct": {
+"psnr": 40.37,
+"ssim": 0.9898,
+"bytes": 4194304,
+"zstd19": 4159394,
+"ang": 1.63
+},
+"basis/etc1s->bc1": {
+"psnr": 27.04,
+"ssim": 0.8091,
+"bytes": 562059,
+"ang": 7.69
+},
+"basis/etc1s->bc7": {
+"psnr": 26.86,
+"ssim": 0.7901,
+"bytes": 562059,
+"ang": 7.89
+},
+"basis/uastc->bc1": {
+"psnr": 29.18,
+"ssim": 0.8179,
+"bytes": 3953795,
+"ang": 5.85
+},
+"basis/uastc->bc7": {
+"psnr": 36.5,
+"ssim": 0.9706,
+"bytes": 3953795,
+"ang": 2.68
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 27.41,
+"ssim": 0.7318,
+"bytes": 3332233,
+"ang": 7.11
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 29.34,
+"ssim": 0.8486,
+"bytes": 3332233,
+"ang": 5.06
+}
+},
+"proc/metal/arm": {
+"bc1/direct": {
+"psnr": 35.35,
+"ssim": 0.9404,
+"bytes": 2097152,
+"zstd19": 713126
+},
+"bc7/direct": {
+"psnr": 43.36,
+"ssim": 0.9958,
+"bytes": 4194304,
+"zstd19": 2156788
+},
+"basis/etc1s->bc1": {
+"psnr": 32.48,
+"ssim": 0.8687,
+"bytes": 231714
+},
+"basis/etc1s->bc7": {
+"psnr": 33.01,
+"ssim": 0.8662,
+"bytes": 231714
+},
+"basis/uastc->bc1": {
+"psnr": 39.95,
+"ssim": 0.968,
+"bytes": 2303575
+},
+"basis/uastc->bc7": {
+"psnr": 46.48,
+"ssim": 0.9928,
+"bytes": 2303575
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 36.41,
+"ssim": 0.9331,
+"bytes": 1773235
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 37.7,
+"ssim": 0.9491,
+"bytes": 1773235
+}
+},
+"proc/metal/diff": {
+"bc1/direct": {
+"psnr": 39.23,
+"ssim": 0.9791,
+"bytes": 2097152,
+"zstd19": 760526
+},
+"bc7/direct": {
+"psnr": 49.72,
+"ssim": 0.9993,
+"bytes": 4194304,
+"zstd19": 1981800
+},
+"basis/etc1s->bc1": {
+"psnr": 37.9,
+"ssim": 0.9515,
+"bytes": 322395
+},
+"basis/etc1s->bc7": {
+"psnr": 38.08,
+"ssim": 0.9513,
+"bytes": 322395
+},
+"basis/uastc->bc1": {
+"psnr": 41.47,
+"ssim": 0.9841,
+"bytes": 2367323
+},
+"basis/uastc->bc7": {
+"psnr": 48.91,
+"ssim": 0.9981,
+"bytes": 2367323
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 38.33,
+"ssim": 0.9459,
+"bytes": 1669432
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 40.06,
+"ssim": 0.9537,
+"bytes": 1669432
+}
+},
+"proc/cloth/norm": {
+"bc1/direct": {
+"psnr": 28.05,
+"ssim": 0.9049,
+"bytes": 2097152,
+"zstd19": 1504430,
+"ang": 6.81
+},
+"bc7/direct": {
+"psnr": 33.03,
+"ssim": 0.9768,
+"bytes": 4194304,
+"zstd19": 3651343,
+"ang": 3.56
+},
+"bc5/direct": {
+"psnr": 40.85,
+"ssim": 0.9906,
+"bytes": 4194304,
+"zstd19": 4166589,
+"ang": 1.53
+},
+"basis/etc1s->bc1": {
+"psnr": 27.46,
+"ssim": 0.8207,
+"bytes": 575515,
+"ang": 7.31
+},
+"basis/etc1s->bc7": {
+"psnr": 27.14,
+"ssim": 0.7849,
+"bytes": 575515,
+"ang": 7.63
+},
+"basis/uastc->bc1": {
+"psnr": 29.99,
+"ssim": 0.8374,
+"bytes": 3968202,
+"ang": 5.34
+},
+"basis/uastc->bc7": {
+"psnr": 37.07,
+"ssim": 0.973,
+"bytes": 3968202,
+"ang": 2.49
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 28.2,
+"ssim": 0.7693,
+"bytes": 3383882,
+"ang": 6.45
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 30.03,
+"ssim": 0.8702,
+"bytes": 3383882,
+"ang": 4.59
+}
+},
+"proc/rock/arm": {
+"bc1/direct": {
+"psnr": 40.67,
+"ssim": 0.9716,
+"bytes": 2097152,
+"zstd19": 1469614
+},
+"bc7/direct": {
+"psnr": 50.99,
+"ssim": 0.9984,
+"bytes": 4194304,
+"zstd19": 2978500
+},
+"basis/etc1s->bc1": {
+"psnr": 36.45,
+"ssim": 0.8696,
+"bytes": 434464
+},
+"basis/etc1s->bc7": {
+"psnr": 36.37,
+"ssim": 0.8649,
+"bytes": 434464
+},
+"basis/uastc->bc1": {
+"psnr": 42.8,
+"ssim": 0.9772,
+"bytes": 3532700
+},
+"basis/uastc->bc7": {
+"psnr": 49.93,
+"ssim": 0.998,
+"bytes": 3532700
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 36.0,
+"ssim": 0.8509,
+"bytes": 1830268
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 36.53,
+"ssim": 0.8602,
+"bytes": 1830268
+}
+},
+"proc/rock/diff": {
+"bc1/direct": {
+"psnr": 39.9,
+"ssim": 0.976,
+"bytes": 2097152,
+"zstd19": 1334531
+},
+"bc7/direct": {
+"psnr": 53.89,
+"ssim": 0.9991,
+"bytes": 4194304,
+"zstd19": 2621352
+},
+"basis/etc1s->bc1": {
+"psnr": 38.53,
+"ssim": 0.9282,
+"bytes": 373683
+},
+"basis/etc1s->bc7": {
+"psnr": 38.77,
+"ssim": 0.9274,
+"bytes": 373683
+},
+"basis/uastc->bc1": {
+"psnr": 42.86,
+"ssim": 0.9835,
+"bytes": 3030794
+},
+"basis/uastc->bc7": {
+"psnr": 51.98,
+"ssim": 0.998,
+"bytes": 3030794
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 37.96,
+"ssim": 0.8973,
+"bytes": 1368260
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 39.07,
+"ssim": 0.9013,
+"bytes": 1368260
+}
+},
+"proc/metal/norm": {
+"bc1/direct": {
+"psnr": 26.85,
+"ssim": 0.9513,
+"bytes": 2097152,
+"zstd19": 985856,
+"ang": 5.68
+},
+"bc7/direct": {
+"psnr": 32.72,
+"ssim": 0.9919,
+"bytes": 4194304,
+"zstd19": 2706696,
+"ang": 2.22
+},
+"bc5/direct": {
+"psnr": 39.31,
+"ssim": 0.9934,
+"bytes": 4194304,
+"zstd19": 2557379,
+"ang": 1.44
+},
+"basis/etc1s->bc1": {
+"psnr": 25.36,
+"ssim": 0.8832,
+"bytes": 419070,
+"ang": 8.22
+},
+"basis/etc1s->bc7": {
+"psnr": 25.02,
+"ssim": 0.8644,
+"bytes": 419070,
+"ang": 8.61
+},
+"basis/uastc->bc1": {
+"psnr": 29.21,
+"ssim": 0.9432,
+"bytes": 3116357,
+"ang": 4.34
+},
+"basis/uastc->bc7": {
+"psnr": 36.52,
+"ssim": 0.9895,
+"bytes": 3116357,
+"ang": 1.78
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 28.31,
+"ssim": 0.8944,
+"bytes": 2540078,
+"ang": 5.38
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 32.5,
+"ssim": 0.9331,
+"bytes": 2540078,
+"ang": 3.47
+}
+},
+"proc/wood/arm": {
+"bc1/direct": {
+"psnr": 38.14,
+"ssim": 0.9671,
+"bytes": 2097152,
+"zstd19": 1326874
+},
+"bc7/direct": {
+"psnr": 45.89,
+"ssim": 0.9954,
+"bytes": 4194304,
+"zstd19": 2972049
+},
+"basis/etc1s->bc1": {
+"psnr": 32.59,
+"ssim": 0.915,
+"bytes": 353080
+},
+"basis/etc1s->bc7": {
+"psnr": 33.38,
+"ssim": 0.9101,
+"bytes": 353080
+},
+"basis/uastc->bc1": {
+"psnr": 41.41,
+"ssim": 0.9716,
+"bytes": 3408539
+},
+"basis/uastc->bc7": {
+"psnr": 48.16,
+"ssim": 0.9935,
+"bytes": 3408539
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 37.09,
+"ssim": 0.9044,
+"bytes": 1757270
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 37.51,
+"ssim": 0.9079,
+"bytes": 1757270
+}
+},
+"proc/wood/diff": {
+"bc1/direct": {
+"psnr": 39.3,
+"ssim": 0.9799,
+"bytes": 2097152,
+"zstd19": 1338564
+},
+"bc7/direct": {
+"psnr": 53.28,
+"ssim": 0.9991,
+"bytes": 4194304,
+"zstd19": 2639209
+},
+"basis/etc1s->bc1": {
+"psnr": 38.74,
+"ssim": 0.9477,
+"bytes": 392188
+},
+"basis/etc1s->bc7": {
+"psnr": 38.65,
+"ssim": 0.9485,
+"bytes": 392188
+},
+"basis/uastc->bc1": {
+"psnr": 42.74,
+"ssim": 0.9853,
+"bytes": 3080466
+},
+"basis/uastc->bc7": {
+"psnr": 51.2,
+"ssim": 0.9982,
+"bytes": 3080466
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 38.29,
+"ssim": 0.9259,
+"bytes": 1454977
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 39.44,
+"ssim": 0.9295,
+"bytes": 1454977
+}
+},
+"proc/rock/norm": {
+"bc1/direct": {
+"psnr": 26.82,
+"ssim": 0.8969,
+"bytes": 2097152,
+"zstd19": 1474479,
+"ang": 7.88
+},
+"bc7/direct": {
+"psnr": 31.66,
+"ssim": 0.9742,
+"bytes": 4194304,
+"zstd19": 3634367,
+"ang": 4.17
+},
+"bc5/direct": {
+"psnr": 39.75,
+"ssim": 0.9895,
+"bytes": 4194304,
+"zstd19": 4153075,
+"ang": 1.75
+},
+"basis/etc1s->bc1": {
+"psnr": 26.46,
+"ssim": 0.8147,
+"bytes": 562018,
+"ang": 8.23
+},
+"basis/etc1s->bc7": {
+"psnr": 26.2,
+"ssim": 0.7882,
+"bytes": 562018,
+"ang": 8.54
+},
+"basis/uastc->bc1": {
+"psnr": 28.57,
+"ssim": 0.8099,
+"bytes": 3936307,
+"ang": 6.28
+},
+"basis/uastc->bc7": {
+"psnr": 35.88,
+"ssim": 0.97,
+"bytes": 3936307,
+"ang": 2.88
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 26.61,
+"ssim": 0.7072,
+"bytes": 3139319,
+"ang": 7.91
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 28.26,
+"ssim": 0.8235,
+"bytes": 3139319,
+"ang": 5.96
+}
+},
+"proc/wood/norm": {
+"bc1/direct": {
+"psnr": 25.42,
+"ssim": 0.8895,
+"bytes": 2097152,
+"zstd19": 1484951,
+"ang": 8.23
+},
+"bc7/direct": {
+"psnr": 31.52,
+"ssim": 0.9736,
+"bytes": 4194304,
+"zstd19": 3645235,
+"ang": 3.87
+},
+"bc5/direct": {
+"psnr": 38.34,
+"ssim": 0.9893,
+"bytes": 4194304,
+"zstd19": 4153988,
+"ang": 1.79
+},
+"basis/etc1s->bc1": {
+"psnr": 25.54,
+"ssim": 0.8002,
+"bytes": 586301,
+"ang": 8.32
+},
+"basis/etc1s->bc7": {
+"psnr": 25.13,
+"ssim": 0.7792,
+"bytes": 586301,
+"ang": 8.61
+},
+"basis/uastc->bc1": {
+"psnr": 28.33,
+"ssim": 0.8021,
+"bytes": 3933588,
+"ang": 5.93
+},
+"basis/uastc->bc7": {
+"psnr": 35.47,
+"ssim": 0.9701,
+"bytes": 3933588,
+"ang": 2.76
+},
+"basis/uastc_rdo4->bc1": {
+"psnr": 27.57,
+"ssim": 0.758,
+"bytes": 3621705,
+"ang": 6.54
+},
+"basis/uastc_rdo4->bc7": {
+"psnr": 31.43,
+"ssim": 0.9072,
+"bytes": 3621705,
+"ang": 3.92
+}
+}
+}

@@ -6,6 +6,7 @@
 "use strict";
 import * as L from "../../brain/lifShiuPort.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 import { parseOrExit } from "./cliArgs.mjs";   // v4950 -- converted at the ship from the silent indexOf reader: an option this tool does not know is refused, not read past
 
 const CLI = parseOrExit("takeLifScale", { values: { "--neurons": "number", "--synapses": "number", "--steps": "number", "--driven": "number" }, flags: ["--allow-software"] });
@@ -21,6 +22,7 @@ else {
     const software = /swiftshader|llvmpipe|software|basic render/i.test(`${info.vendor} ${info.architecture} ${info.device} ${info.description}`);
     if (software && !CLI.flags.has("--allow-software")) console.log("[lifScale] note: software adapter (" + (info.description || info.architecture || "?") + "); times say nothing about a real card");
     const dev = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize, maxBufferSize: adapter.limits.maxBufferSize } });
+    const card = await startCard();
     let t0 = performance.now();
     const net = L.randomNet(n, E, { seed: 1 });
     console.log(`[lifScale] built a random ${n}-neuron, ${net.E}-connection graph in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
@@ -37,5 +39,6 @@ else {
     console.log(`[lifScale] ${steps} steps (${(steps * 0.1).toFixed(1)} ms of model time), ${Math.round(n * driven)} neurons driven at 150 Hz: ${out.seen} spikes on the GPU, ${cpuSpikes.length} on the CPU`);
     console.log(`[lifScale] GPU ${gpuMs.toFixed(2)} ms/step, CPU ${cpuMs.toFixed(2)} ms/step on ${info.description || info.architecture || "this adapter"}`);
     console.log(same && dv < 1e-3 ? `[lifScale] AGREE: same spikes, step and neuron; voltages within ${dv.toExponential(2)} mV` : `[lifScale] DISAGREE: spikes same ${same}, max dv ${dv}`);
+    console.log("[lifScale] " + (await card.end()).line);
     exitCleanly(same && dv < 1e-3 ? 0 : 1);
 }

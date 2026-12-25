@@ -61,8 +61,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         for (const s of ["s3", "s4"]) console.log(`${s.toUpperCase()}: checks ${JSON.stringify(r[s].checks)}; R1 (harm): ${r[s].r1}; R2 (gunfire): ${r[s].r2}; R3 (the cost): ${r[s].r3}`);
         process.exit(0);
     }
-    if (fs.existsSync(OUT)) { console.error(`${path.relative(process.cwd(), OUT)} exists -- the round is flown once and not flown again; --read reads it`); process.exit(1); }
+    if (fs.existsSync(OUT)) { console.error(`${path.relative(process.cwd(), OUT).split(path.sep).join("/")} exists -- the round is flown once and not flown again; --read reads it`); process.exit(1); }
     const fights = SEEDS.flatMap((s) => ARMS.map((a) => flyArm(s, a)));
     fs.writeFileSync(OUT, JSON.stringify({ round: "bomber-levelbreak-scales", registered: "docs/BOMBER-LEVELBREAK-SCALES.md", flownAt: new Date().toISOString(), fights }) + "\n");
-    console.log(`wrote ${path.relative(process.cwd(), OUT)} (${fights.length} fights) -- unread; commit it, then --read once`);
+    console.log(`wrote ${path.relative(process.cwd(), OUT).split(path.sep).join("/")} (${fights.length} fights) -- unread; commit it, then --read once`);
 }

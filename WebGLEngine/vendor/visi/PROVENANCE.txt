@@ -1,0 +1,16 @@
+visi -- vendored (the framework-free core of it)
+https://github.com/joshkim456/visi
+author: joshkim456
+
+Recorded 2026-12-23, from a clone of the upstream at commit a33c738 (npm name visi-react, version 0.2.0).
+
+TAKEN: src/core/render.ts and src/core/state.ts and every module they import -- twenty-two files, the WebGL face, its
+eleven feelings, its activities and its gestures -- as .mjs in the same layout, types erased (each file's header says
+exactly what changed). Drawn by /visi-avatar.html, the Visi choice in ui/avatarSwitch.js.
+
+NOT TAKEN: src/react (the React component; this tree has no React), src/core/express.ts (the tool a language model
+calls to pick a feeling; nothing here calls one), src/core/types.ts (types only, so nothing is left of it), the tests
+and the README pictures.
+
+EVIDENCE:
+  - LICENSE is the MIT License, unmodified, copied from the upstream root.

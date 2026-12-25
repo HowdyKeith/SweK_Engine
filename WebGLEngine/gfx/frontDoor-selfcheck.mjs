@@ -422,4 +422,8 @@ console.log("unchecked here: WHETHER ANYTHING IS DRAWN. This round opens the dev
     "front door before saying that out loud would make the LAN worse to fix the localhost. Also unchecked: the " +
     "nine remaining modules, named above rather than counted; and whether a real GPU behaves as swiftshader " +
     "does, which nothing in this container can ask.");
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: frontDoor.mjs "nst status = () => _opened" made "nst status = () => _opened && { ..._opened }".
+{ const was = FD.status(), first = await FD.open(), kept = await FD.open(), told = FD.status(), next = await FD.open({ fresh: true });
+  ok("status gives back what the door last answered, opening nothing itself: null before the first open, the same answer after it, the new one after a fresh open", was === null && told === first && kept === first && next !== first && FD.status() === next && first.ready === true, `answered by ${first.backend}`); }
 process.exit(fails ? 1 : 0);

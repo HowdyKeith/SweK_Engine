@@ -36,7 +36,8 @@ export const GLYPHS_5x7 = {
     "M": [0b10001, 0b11011, 0b10101, 0b10101, 0b10001, 0b10001, 0b10001],
 };
 
-export const CELL_W = 5, CELL_H = 7, CELL_PX = CELL_W * CELL_H;
+const CELL_W = 5, CELL_H = 7;
+export const CELL_PX = CELL_W * CELL_H;
 
 /** Ink coverage of one glyph, in [0,1]. COUNTED, not asserted. */
 export function coverageOf(rows) {

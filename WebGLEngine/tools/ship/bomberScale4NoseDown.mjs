@@ -74,8 +74,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         console.log(`Dpath ${r.dPath}, Datt ${r.dAtt}; CHECK (tick by tick): ${r.valid}; READING 1 (path): ${r.r1}; READING 2 (attitude): ${r.r2}; READING 3 (the ask): ${r.r3}`);
         process.exit(0);
     }
-    if (fs.existsSync(OUT)) { console.error(`${path.relative(process.cwd(), OUT)} exists -- the round is flown once and not flown again; --read reads it`); process.exit(1); }
+    if (fs.existsSync(OUT)) { console.error(`${path.relative(process.cwd(), OUT).split(path.sep).join("/")} exists -- the round is flown once and not flown again; --read reads it`); process.exit(1); }
     const fights = SEEDS.flatMap((s) => ARMS.map((a) => flyArm(s, a)));
     fs.writeFileSync(OUT, JSON.stringify({ round: "bomber-scale4-nosedown", registered: "docs/BOMBER-SCALE4-NOSEDOWN.md", flownAt: new Date().toISOString(), fights }) + "\n");
-    console.log(`wrote ${path.relative(process.cwd(), OUT)} (${fights.length} fights) -- unread; commit it, then --read once`);
+    console.log(`wrote ${path.relative(process.cwd(), OUT).split(path.sep).join("/")} (${fights.length} fights) -- unread; commit it, then --read once`);
 }

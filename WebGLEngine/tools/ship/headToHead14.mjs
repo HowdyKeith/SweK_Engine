@@ -157,7 +157,7 @@ export function phaseSpeedUp(au, cond = "dark") {
     return mk(B.paired(rows.map((r) => ({ key: r.key, score: r.net, bad: false })), rows.map((r) => ({ key: r.key, score: r.ap, bad: false }))));
 }
 /** The solved regression of every network in the condition: { id: solveAcc }. */
-export const regOf = (au, cond = "dark") => Object.fromEntries(NET_IDS.map((a) => [a, solveAcc(au.reg[cond][a])]));
+const regOf = (au, cond = "dark") => Object.fromEntries(NET_IDS.map((a) => [a, solveAcc(au.reg[cond][a])]));
 /** { r2 (mean), lo, hi, leading (the feature index with the largest mean weight), top3: [{ i, w }] } over the networks in the dark. */
 export function regSummary(au) {
     const r = regOf(au), ids = NET_IDS, r2 = ids.map((a) => r[a].r2), w = Array.from({ length: FEATURES }, (_, i) => avg(ids.map((a) => r[a].weight[i])));

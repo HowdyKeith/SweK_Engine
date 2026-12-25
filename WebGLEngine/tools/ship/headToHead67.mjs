@@ -18,7 +18,9 @@ export const ITERS = X32.ITERS, CHECKPOINTS = X32.CHECKPOINTS, STATE_EVERY = X32
 export const GROUPS = Object.freeze(["F03", "G30"]), SEEDS = Object.freeze({ F03: [26011, 26012, 26013, 26014], G30: [26011, 26012, 26013, 26014] }), SIGMAS = Object.freeze({ F03: 0.03, G30: 3.0 });
 export const S_IDS = Object.freeze(SEEDS.F03.map((s) => "s02_" + s)), A_IDS = Object.freeze(X39.SEEDS.A02.map((s) => "a02_" + s)), B_IDS = Object.freeze(X39.SEEDS.B02.map((s) => "b02_" + s)), F_IDS = Object.freeze(SEEDS.F03.map((s) => "f03_" + s)), G_IDS = Object.freeze(SEEDS.G30.map((s) => "g30_" + s));
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q02", ...S_IDS, ...A_IDS, ...B_IDS, ...F_IDS, ...G_IDS]);
-export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm, flyPen = X32.flyPen, saveStateAtomic = X32.saveStateAtomic, generatorAfter = X32.generatorAfter;
+export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT;
+const netArm = X27.netArm;
+export const flyPen = X32.flyPen, saveStateAtomic = X32.saveStateAtomic, generatorAfter = X32.generatorAfter;
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
 const wOk = (w) => (Array.isArray(w) || ArrayBuffer.isView(w)) && w.length === WEIGHT_COUNT && Array.from(w).every(Number.isFinite);
 const need = (group) => { if (!GROUPS.includes(group)) throw new Error(`headToHead67: the group must be one of ${GROUPS.join(", ")}, got ${J(group)}`); return SIGMAS[group]; };
@@ -73,12 +75,16 @@ export function audit(wip, h27, s32, st39, fresh, { range = IDS, seconds = SECON
 /** Wip's penalised value on the 72 train ids at 0.02 (the first parent of every search). */
 export const startVal = (wip, { seconds = SECONDS, flyFn = flyPen, train = TRAIN } = {}) => X32.startVal(wip, { seconds, flyFn, train });
 export const fixtureOf = X27.fixtureOf;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
-export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
+export const gainOf = H15.gainOf, extraKw = H15.extraKw;
+const kwOf = H15.kwOf;
+export const scoreMean = H15.meanOf;
+const extraPower = X27.extraPower;
+export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt;
+const lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 const pen = (au, a, b) => penPair(au, a, b, PRICE);
 /** An arm's mean penalised priced score at 0.02 over the audit ids. */
-export const penMean = (au, a) => avg(penRunsAt(au, a, PRICE).map((r) => r.score));
+const penMean = (au, a) => avg(penRunsAt(au, a, PRICE).map((r) => r.score));
 /** The arm id of a group's champion at 1800 (f03_<seed> or g30_<seed>). */
 export const champArm = (au, group) => (group === "F03" ? "f03_" : "g30_") + champion(au.search, group, LAST).seed;
 /** The twin counts: each f03_<seed> (or g30_<seed>) against s02_<seed> at 0.02: { ahead, behind, tied }. */

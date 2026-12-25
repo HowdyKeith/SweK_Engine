@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sprite Stack Lab</title>
+<style>
+  html,body{margin:0;background:#0b0d14;color:#cdf;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.4}
+  header,main{max-width:1100px;margin:0 auto;padding:0 16px}
+  h1{font-size:20px;margin:14px 0 4px} h2{font-size:16px;margin:0 0 6px;color:#e8f0ff}
+  p{margin:4px 0;overflow-wrap:anywhere} .note{color:#9ab;font-size:13px}
+  section{border:1px solid #2a3150;border-radius:6px;background:#10131f;padding:10px 12px;margin:14px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:8px 0}
+  figure{margin:0} figcaption{font-size:12px;color:#9ab;margin-top:2px;overflow-wrap:anywhere}
+  canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#1a1f33}
+  .out{font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#bfe;margin:6px 0}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0;font-size:13px}
+  select,input,button{background:#0b0d14;color:#cdf;border:1px solid #2a3150;border-radius:4px;font-size:13px;padding:3px 6px;max-width:100%}
+  button{cursor:pointer} button:disabled{opacity:.5;cursor:default}
+  .bad{color:#f88}
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<header>
+  <h1>Sprite Stack Lab</h1>
+  <p class="note">Five small experiments on sprite stacking (docs/sprite-stacking.md, rounds C to L), each one a thing the technique was measured on and now shown running. The numbers are printed under each picture. Nothing here is a claim about how it looks to a person; that was not measured.</p>
+  <p class="note" id="adapter">starting...</p>
+</header>
+<main>
+  <section id="p-wall">
+    <h2>1. A thin wall, across and end-on</h2>
+    <p class="note">A wall one voxel thick, seen at lean 2 (the steepest view). Across it the stack slips between its slices and loses about half the wall; end-on the thin edge faces the camera and almost nothing is lost. Left of each pair: the stack. Right: the true voxels.</p>
+    <div class="grid">
+      <figure><canvas id="wall-across-stack" width="8" height="8"></canvas><figcaption>across (yaw 0): the stack</figcaption></figure>
+      <figure><canvas id="wall-across-truth" width="8" height="8"></canvas><figcaption>across (yaw 0): the voxels</figcaption></figure>
+      <figure><canvas id="wall-along-stack" width="8" height="8"></canvas><figcaption>end-on (yaw 90): the stack</figcaption></figure>
+      <figure><canvas id="wall-along-truth" width="8" height="8"></canvas><figcaption>end-on (yaw 90): the voxels</figcaption></figure>
+    </div>
+    <div class="out" id="wall-out">waiting...</div>
+  </section>
+
+  <section id="p-vox">
+    <h2>2. The engine's voxeliser against hand-built models</h2>
+    <p class="note">Four models built by hand (a shell, a block, a large sphere, a colour ball) and four three.js stand-ins run through the engine's own voxeliser. For each: the hand model, then the voxeliser's, drawn the same way, with their voxel counts and overlap.</p>
+    <div class="grid" id="vox-grid"></div>
+    <div class="out" id="vox-out">waiting...</div>
+  </section>
+
+  <section id="p-flicker">
+    <h2>3. Does the depth range flicker? (frame 0 of the walk)</h2>
+    <p class="note">3,000 stacks drawn with their own exact depth range and with the range of the whole 120-frame walk. Pixels that change between the two are marked on the dimmed picture. Whether a person can see them was not measured.</p>
+    <div class="grid">
+      <figure><canvas id="flicker-exact" width="16" height="9"></canvas><figcaption>drawn with the exact range</figcaption></figure>
+      <figure><canvas id="flicker-mask" width="16" height="9"></canvas><figcaption>changed pixels marked (each mark is enlarged to be seen)</figcaption></figure>
+    </div>
+    <div class="out" id="flicker-out">waiting...</div>
+  </section>
+
+  <section id="p-ladder">
+    <h2>4. How many stacks can one draw call take? (the ladder)</h2>
+    <p class="note">One instanced call of N stacks in a 1280 x 720 window, timed the way Round K timed it (2 warm-up frames, then 9 blocks of 20 frames, one read-back a block). The big rungs take a while on a machine without a graphics card.</p>
+    <div class="bar"><label>stacks <select id="ladder-n"></select></label><button id="ladder-run" disabled>run</button></div>
+    <canvas id="ladder-canvas" width="16" height="9"></canvas>
+    <div class="out" id="ladder-out">press run</div>
+  </section>
+
+  <section id="p-persp">
+    <h2>5. A perspective camera over a crowd of stacks</h2>
+    <p class="note">1,000 stacks drawn by a pinhole camera instead of the oblique view, one call. Drag the elevation or press orbit.</p>
+    <div class="bar"><label>elevation <input id="persp-elev" type="range" min="15" max="75" value="45"> <span id="persp-elev-v">45</span> deg</label><button id="persp-orbit" disabled>orbit</button></div>
+    <canvas id="persp-canvas" width="16" height="9"></canvas>
+    <div class="out" id="persp-out">waiting...</div>
+  </section>
+</main>
+<script type="module">
+// The front door of sprite stacking (docs/sprite-stacking.md section 15.2). Panel logic is render/spriteStackLab.mjs; this page only draws it. window.__labReady is set when the first four panels are drawn and
+// the ladder's button is live; window.__lab has the results and the functions the Run gate drives (runLadder, runPersp). It reads no file under brain/ and nothing outside this folder.
+import * as THREE from "three";
+import { voxelizeObject } from "./ui/assetVoxelizer.js";
+import * as LAB from "./render/spriteStackLab.mjs";
+import { LADDER_N } from "./render/spriteStackLadder.mjs";
+
+const $ = (id) => document.getElementById(id);
+const pc = (x) => (100 * x).toFixed(2);
+// lab.clock is null: the ladder button times with the Round K clock (2 warm-up frames, 9 blocks of 20). The Run gate sets it on a software renderer only, where one rung would take half an hour; it never touches it on a graphics card.
+const lab = window.__lab = { results: {}, ready: { wall: false, vox: false, flicker: false, ladder: false, persp: false }, errors: [], clock: null };
+const fail = (id, e) => { lab.errors.push(`${id}: ${String((e && e.message) || e).slice(0, 300)}`); const o = $(id + "-out"); if (o) { o.textContent = "this panel could not run: " + String((e && e.message) || e).slice(0, 300); o.classList.add("bad"); } };
+const paint = (canvas, r) => { canvas.width = r.width; canvas.height = r.height; canvas.getContext("2d").putImageData(new ImageData(Uint8ClampedArray.from(r.data), r.width, r.height), 0, 0); };
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+let stack = null, ctx = null, plan = null;
+function wall() {
+    const W = LAB.wallPanel();
+    paint($("wall-across-stack"), W.across.stackRaster); paint($("wall-across-truth"), W.across.truthRaster);
+    paint($("wall-along-stack"), W.along.stackRaster); paint($("wall-along-truth"), W.along.truthRaster);
+    const a = W.across.read, e = W.along.read;
+    lab.results.wall = { across: { miss: a.miss, covered: a.covered, missFraction: a.missFraction }, along: { miss: e.miss, covered: e.covered, missFraction: e.missFraction }, reads: W.reads.length };
+    $("wall-out").textContent = `across (yaw 0), lean 2: ${a.miss} of ${a.covered} pixels missed (${pc(a.missFraction)} percent)\nend-on (yaw 90), lean 2: ${e.miss} of ${e.covered} pixels missed (${pc(e.missFraction)} percent)\n(${W.reads.length} reads of the wall module in all: four views, three yaws, one and two slices a layer)`;
+    lab.ready.wall = true;
+}
+function vox() {
+    const R = LAB.voxPanel(THREE, voxelizeObject), grid = $("vox-grid"), lines = [];
+    for (const r of R) {
+        for (const [raster, what] of [[r.handRaster, "hand"], [r.voxRaster, "voxeliser"]]) {
+            const f = document.createElement("figure"), c = document.createElement("canvas"), cap = document.createElement("figcaption");
+            paint(c, raster); cap.textContent = `${r.title}: ${what}`; f.append(c, cap); grid.append(f);
+        }
+        lines.push(`${r.id} ${r.title}: hand ${r.handCount} voxels (${r.handDims.join(" x ")}), voxeliser ${r.voxCount} (${r.voxDims.join(" x ")}), overlap ${pc(r.iou)} percent`);
+    }
+    lab.results.vox = R.map((r) => ({ id: r.id, handCount: r.handCount, voxCount: r.voxCount, handDims: r.handDims, voxDims: r.voxDims, iou: r.iou }));
+    $("vox-out").textContent = lines.join("\n");
+    lab.ready.vox = true;
+}
+function flicker() {
+    plan = LAB.flickerPlan(stack);
+    const F = LAB.flickerRun(THREE, ctx, stack, plan);
+    paint($("flicker-exact"), F.exact);
+    const m = $("flicker-mask"); m.width = F.exact.width; m.height = F.exact.height;
+    const g = m.getContext("2d"), dim = new ImageData(Uint8ClampedArray.from(F.exact.data), F.exact.width, F.exact.height);
+    for (let i = 0; i < dim.data.length; i += 4) { dim.data[i] >>= 2; dim.data[i + 1] >>= 2; dim.data[i + 2] >>= 2; }
+    g.putImageData(dim, 0, 0); g.fillStyle = "#ff3030";
+    for (const [x, y] of F.changed.slice(0, 2000)) g.fillRect(x - 3, y - 3, 7, 7);
+    lab.results.flicker = { differ: F.differ, covered: F.covered, maskDiffer: F.maskDiffer, maxStep: F.maxStep, frames: plan.frames, q: plan.q, exactChanges: plan.exactChanges, stableChanges: plan.stableChanges };
+    $("flicker-out").textContent = `frame 0 of the walk, exact range against the walk-wide range: ${F.differ} of ${F.covered} covered pixels change (the largest colour step is ${F.maxStep} of 255; ${F.maskDiffer} pixels change whether they are covered at all)\nthe walk: ${plan.frames} frames, 3,000 stacks; the exact range changes on ${plan.exactChanges} frames and the stable range (Q = ${plan.q}) on ${plan.stableChanges}`;
+    lab.ready.flicker = true;
+}
+async function runLadder(N) {
+    const btn = $("ladder-run"); btn.disabled = true; $("ladder-out").textContent = `drawing ${N} stacks and timing them...`; await tick();
+    try {
+        const r = LAB.ladderRun(THREE, ctx, stack, N, lab.clock || undefined);
+        paint($("ladder-canvas"), r.frame);
+        lab.results.ladder = { N: r.N, stacks: r.stacks, calls: r.calls, triangles: r.triangles, median: r.median, min: r.min, max: r.max, blocks: r.thr.length, clocked: !!lab.clock };
+        $("ladder-out").textContent = `${r.stacks} stacks in ${r.calls} draw call(s), ${r.triangles} triangles: ` + (r.thr.length ? `${r.median.toFixed(3)} ms a frame (median of ${r.thr.length} blocks; fastest ${r.min.toFixed(3)}, slowest ${r.max.toFixed(3)})` : "drawn once, not timed") + "\nRound K measured 8.93, 16.13 and 29.92 ms at 50,000, 100,000 and 200,000 on a GTX 1080";
+        return lab.results.ladder;
+    } catch (e) { fail("ladder", e); return null; } finally { btn.disabled = false; }
+}
+function runPersp(elev, time) {
+    const r = LAB.perspRun(THREE, ctx, stack, { N: 1000, elev, time });
+    paint($("persp-canvas"), r.frame);
+    lab.results.persp = { N: r.N, elev: r.elev, stacks: r.stacks, calls: r.calls, triangles: r.triangles, covered: r.covered, blank: r.blank, median: r.median, blocks: r.thr.length };
+    $("persp-out").textContent = `${r.stacks} stacks at ${elev} degrees in ${r.calls} draw call(s), ${r.triangles} triangles; ${r.covered} pixels covered${r.blank ? " (BLANK)" : ""}${time ? `; ${r.median.toFixed(3)} ms a frame (median of ${r.thr.length} blocks)` : ""}`;
+    return lab.results.persp;
+}
+lab.runLadder = runLadder; lab.runPersp = runPersp;
+
+(async () => {
+    try {
+        stack = LAB.demoStack(THREE, voxelizeObject);
+        const sel = $("ladder-n"); for (const N of LADDER_N) { const o = document.createElement("option"); o.value = N; o.textContent = N.toLocaleString("en-US"); sel.append(o); } sel.value = String(LADDER_N[1]);
+        try { wall(); } catch (e) { fail("wall", e); } await tick();
+        try { vox(); } catch (e) { fail("vox", e); } await tick();
+        try {
+            ctx = LAB.glContext(THREE, document.createElement("canvas")); $("adapter").textContent = "drawing on: " + ctx.name;
+            lab.adapter = ctx.name;
+        } catch (e) { fail("flicker", e); fail("persp", e); }
+        if (ctx) {
+            await tick(); try { flicker(); } catch (e) { fail("flicker", e); }
+            await tick(); try { runPersp(45, true); lab.ready.persp = true; } catch (e) { fail("persp", e); }
+            $("ladder-run").disabled = false; $("ladder-run").onclick = () => runLadder(+$("ladder-n").value); lab.ready.ladder = true;
+            $("persp-elev").oninput = () => { const e = +$("persp-elev").value; $("persp-elev-v").textContent = e; try { runPersp(e, false); } catch (x) { fail("persp", x); } };
+            $("persp-orbit").disabled = false;
+            $("persp-orbit").onclick = () => { let k = 0; const step = () => { const e = 45 + 30 * Math.sin(k / 12); $("persp-elev").value = Math.round(e); $("persp-elev-v").textContent = Math.round(e); try { runPersp(e, false); } catch (x) { fail("persp", x); return; } if (++k <= 72) requestAnimationFrame(step); else runPersp(+$("persp-elev").value, false); }; step(); };
+        }
+    } catch (e) { lab.errors.push("page: " + String((e && e.message) || e).slice(0, 300)); }
+    lab.panels = Object.values(lab.ready).filter(Boolean).length;
+    window.__labReady = Object.values(lab.ready).every(Boolean);
+    window.__labDone = true;
+})();
+</script>
+</body>
+</html>

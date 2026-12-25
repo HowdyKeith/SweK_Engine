@@ -684,6 +684,13 @@ export function corpus() {
               return { code: R.bvhProbeWgsl(rayCount), outCount: rayCount * 2, workgroups: Math.ceil(rayCount / 64),
                        inputs: [...R.bvhInputs(bvh), { binding: 6, data: rays }] };
           })() },
+        // 2026-12-24 -- coloured metals (brain/METAL_FRESNEL_WIP.md part 3): the three forms of a metal's reflectance and the share of the compensation it keeps.
+        { id: "rtPipeline.metalProbeWgsl", from: "physics/render/rtPipeline.mjs",
+          why: "a metal's reflectance alone, exact, by its tint and flat, at two angles each -- graded against conductorFresnel.mjs over 12 channels and 65 angles by metalDevice-selfcheck.mjs; here for the second backend on the same cases",
+          opts: (() => {
+              const cases = new Float32Array([0.25, 0.143, 3.983, 1, 0.25, 0.143, 3.983, 0.2, 0.5, 0.9, 0.95, 0.7, 0.5, 0.9, 0.95, 0.1, 0.75, 0.6, 0, 1, 0.75, 0.6, 0, 0.3]);
+              return { code: R.metalProbeWgsl(6), outCount: 12, workgroups: 1, inputs: [{ binding: 6, data: cases }] };
+          })() },
         // v4918 -- the instance probe: what a ray hits among placed meshes and how many instances it entered, by the
         // list here (the tree is the same kernel with one option; rtPipeline-selfcheck section 17 holds the two together).
         { id: "rtPipeline.instanceProbeWgsl", from: "physics/render/rtPipeline.mjs",
@@ -977,6 +984,9 @@ export const EXCLUDED = Object.freeze([
     // These two are excluded because they are ALGORITHMS SPANNING DISPATCHES, and one dispatch of one entry
     // point does not grade them. That reason was checked: both runners issue several dispatches with
     // submission boundaries between them, and the boundary is the thing under test.
+    // 2026-12-24 -- the metal's two functions, pasted into rtPipeline's kernels; the probe that holds them alone is a corpus entry.
+    Object.freeze({ id: "rtPipeline.METAL_WGSL", kind: "source fragment",
+                    why: "two functions and no entry point (rtMetalF, rtMetalKept), pasted into pipelineWgsl({ metals: true }) and into metalProbeWgsl, which is in the corpus" }),
     Object.freeze({ id: "frameInterpWgsl.INTERP_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
                     why: "FOUR entry points and TWO atomic buffers, and the ORDER IS THE ALGORITHM: splatDepth settles which depth wins each pixel, splatOwner settles which block at that depth claims it, gather warps. Merged or reordered, splatOwner reads a key splatDepth is still writing -- the race the construction exists to remove -- so a single dispatch of any one of them grades nothing. render/frameInterpGPU-selfcheck.mjs runs the chain against interpolateFrameCPU on nine cases, and since v4687 runs all three device runners against interpolateFrameCPU({ fill })" }),
     Object.freeze({ id: "opticalFlowWgsl.OPTICAL_FLOW_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
@@ -1001,6 +1011,9 @@ export const EXCLUDED = Object.freeze([
     // harness cannot feed. They are graded on BOTH real backends, through gfx/device.js, by their own gate.
     // (`keeps` is reserved for the ONE shader that stays on the browser harness; these are graded on both real
     // backends by tools/ship/deviceFormats-selfcheck.mjs, which is named in `why` instead.)
+    // v4951 (the ship): the TSNC decoder arrived with claude/wizardly-einstein-wr30pd and crossBackend named it, on the merged tree, in neither list.
+    Object.freeze({ id: "tsncGpu.tsncWgsl", kind: "render pair, graded through the device",
+                    why: "render/tsncGpu.js's tsncWgsl(images) emits a vs+fs pass that samples four bc1-rgba-unorm latent textures (the texture-compression-bc feature) and writes one rgba8unorm attachment per image; the corpus dispatches compute over buffers and binds neither, and its header measured that a bc1 texture read from COMPUTE returns zeros under Dawn on SwiftShader. render/tsncDecode-selfcheck.mjs section 8 runs it on the device against decodeCpu, its CPU twin, at 64, 16 and 128 for three images, within 1 in 8 bits (worst 0 on this box's SwiftShader at v4951); it skips where the adapter lacks the feature" }),
     Object.freeze({ id: "texelProbe.FLOAT_PROBE_WGSL", kind: "render pair, graded through the device",
                     why: "a vs+fs pair reading an rgba16float texture; the corpus dispatches compute over buffers. tools/ship/deviceFormats-selfcheck.mjs reads its bits back on WebGPU and WebGL2" }),
     Object.freeze({ id: "texelProbe.TWO_TEXTURE_PROBE_WGSL", kind: "render pair, graded through the device",
@@ -1311,6 +1324,12 @@ export const EXCLUDED = Object.freeze([
     // round 90 (section 199) -- U_TQ in the chain: its pack and its upsample-hold-composite, first and last of its passes after the history
     Object.freeze({ id: "denoiseUpscaleGPU.PACKQ_FAST_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
         why: "U_TQ's quarter-size 17 channels built from the history's two accumulations, the shifted frame and the first hits, which only the chain's passes before it write; render/denoiseUpscaleGPU-selfcheck.mjs holds it to quarterInput(temporalInput(...)) within 1e-5" }),
+    Object.freeze({ id: "denoiseUpscaleGPU.PACKQ_PIXEL_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
+        why: "round 100 (section 222): the quarter pack reading each full-size value once, one thread a quarter-size pixel; it runs only between the accumulation and the first layer; its own gate holds its input to the CPU's quarterInput within 1e-5 and to PACKQ_FAST_WGSL bit for bit on a software adapter" }),
+    Object.freeze({ id: "denoiseUpscaleGPU.PACKQ_SOURCE_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
+        why: "round 100 (section 222): the quarter pack reading each full-size value once, one thread a source of a quarter-size pixel; it runs only between the accumulation and the first layer; its own gate holds its input to the CPU's quarterInput within 1e-5 and to PACKQ_FAST_WGSL bit for bit on a software adapter" }),
+    Object.freeze({ id: "denoiseUpscaleGPU.PACKQ_TILE_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
+        why: "round 100 (section 222): the quarter pack reading each full-size value once, one thread a quarter-size pixel, its values written through workgroup memory; it runs only between the accumulation and the first layer; its own gate holds its input to the CPU's quarterInput within 1e-5 and to PACKQ_FAST_WGSL bit for bit on a software adapter" }),
     Object.freeze({ id: "denoiseUpscaleGPU.UPHOLDQ_COMP_WGSL", kind: "ordered multi-dispatch chain, graded against a CPU twin",
         why: "the upsample by 4, the hold on Bt's light and the composite, reading U_TQ's head output; held with the chain to compositeEmitters(temporalUpscale(U_TQ, x)) within 1e-4" }),
     // round 88 (section 195) -- U_TQ's own two passes, by 4: first and last of its six

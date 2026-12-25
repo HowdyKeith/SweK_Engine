@@ -20,7 +20,7 @@ import { lame } from "../../physics/mpm/constitutive.mjs";
 import { alphaOf, yieldOf, dpReturn } from "../../physics/mpm/druckerPrager.mjs";
 import { svd2 } from "../../physics/mpm/plasticity.mjs";
 
-export const DP_OBSERVABLES = [
+const DP_OBSERVABLES = [
     "elasticUntouched", "yieldAfter", "landsOnSurface", "apexCase", "apexYield",
     "shearAt20", "shearAt40", "shearSpread", "angleMatters", "alpha20", "alpha40", "frictionDeg",
 ];
@@ -29,7 +29,7 @@ export const DP_MODES = ["angle", "surface", "tension", "deafangle"];
 
 const DEF = { E: 500, nu: 0.3, frictionDeg: 30 };
 
-export function dpDefaults(hyp) {
+function dpDefaults(hyp) {
     const h = { mode: "surface", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

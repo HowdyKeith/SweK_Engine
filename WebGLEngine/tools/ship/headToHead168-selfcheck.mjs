@@ -42,14 +42,16 @@ ok("3c H145's and H148's page drivers load fly-brain.html?rule=port", drv.every(
 // 4: the check logic on synthetic records.
 const good = { defaults: d, imports: { ...im }, gates: H.flyGates(ENG).map((g) => ({ gate: g, exit: 0, seconds: 1 })) };
 const C = (r) => H.checks(r).map((c) => c.ok).join();
-const stray = { ...good, imports: { ...im, "tools/ship/headToHead999.mjs": ["Wgsl"] } };
+const stray = { ...good, imports: { ...im, "tools/ship/someTool.mjs": ["Wgsl"] } }, later = { ...good, imports: { ...im, "tools/ship/headToHead999.mjs": ["Wgsl"], "tools/ship/headToHead168x.mjs": ["Wgsl"] } };
 const unmoved = { ...good, imports: { ...im, "tools/ship/headToHead151.mjs": ["Wgsl"] } };
 const red = { ...good, gates: good.gates.map((g, i) => (i === 3 ? { ...g, exit: 1 } : g)) }, few = { ...good, gates: good.gates.slice(0, 5) };
 const badDef = { ...good, defaults: { ...d, main: { ...d.main, stepCpuActive: false } } };
 ok("4 the checks: all pass on a clean record; a stray import or an unmoved file fails C3; a red gate or too few gates fail C4; a wrong default fails C1; the verdict names them",
-   C(good) === "true,true,true,true" && C(stray) === "true,true,false,true" && C(unmoved) === "true,true,false,true" && C(red) === "true,true,true,false" && C(few) === "true,true,true,false"
+   C(good) === "true,true,true,true" && C(stray) === "true,true,false,true" && C(later) === "true,true,false,true" && H.laterRound("tools/ship/headToHead169Cmd.mjs") && H.laterRound("tools/ship/headToHead200-selfcheck.mjs") && !H.laterRound("tools/ship/headToHead151.mjs") && !H.laterRound("tools/ship/headToHead168.mjs") && C(unmoved) === "true,true,false,true" && C(red) === "true,true,true,false" && C(few) === "true,true,true,false"
    && C(badDef) === "false,true,true,true" && H.verdictOf(H.checks(good)).verdict === "DEFAULT SWITCHED" && H.verdictOf(H.checks(red)).verdict === "NOT SWITCHED (C4)",
    [C(good), C(stray), C(red), C(badDef)].join(" | "));
+// SABOTAGES (2026-12-24, in a copy): LATER_BY_NAME emptied -> 3 red (this row, 3 and 4); a prefix read as the name (startsWith) -> 1 red, this row.
+ok("4b later work named in LATER_BY_NAME (the fly day's song and its gate) is not a stray; its neighbours are", H.LATER_BY_NAME.length === 2 && H.LATER_BY_NAME.every((f) => fs.existsSync(path.join(ENG, f)) && (im[f] || []).includes("Wgsl") && H.laterRound(f)) && !H.laterRound("brain/flyDaySong.mjs.bak") && !H.laterRound("brain/flyDayChase.mjs"));
 const fg = H.flyGates(ENG);
 ok("5 C4 runs the port's gate, the page's gate and every existing headToHead141-167 gate, not this one", fg[0] === "brain/lifShiuWgsl-selfcheck.mjs" && fg[1] === "brain/flyBrainPage-selfcheck.mjs"
    && fg.length >= 25 && fg.includes("tools/ship/headToHead145-selfcheck.mjs") && fg.includes("tools/ship/headToHead167-selfcheck.mjs") && !fg.some((g) => /168/.test(g)), `${fg.length} gates`);

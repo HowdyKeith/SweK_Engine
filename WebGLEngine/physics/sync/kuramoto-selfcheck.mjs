@@ -7,7 +7,7 @@
 // neither anywhere in the update rule. Finite N leaves an O(1/sqrt(N)) floor below threshold and small
 // deviations above; the tolerances carry that, and the sabotaged coupling misses them by far more.
 
-import { measureR, exactR, rCurve, couplingWRONG } from "./kuramoto.js";
+import { measureR, exactR, rCurve, couplingWRONG, step, couplingMeanField } from "./kuramoto.js";
 
 let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
@@ -60,5 +60,10 @@ const gamma = 0.5, Kc = 2 * gamma;   // the reference lives in the GATE
     ok("seeded runs are bit-identical (a failure reproduces)", a === b);
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: kuramoto.js "omega[i] + g2 * Math.sin(o2.psi - half[i])" made "omega[i] + g1 * Math.sin(o1.psi - theta[i])".
+{ const K = 1.3, d0 = 2, end = 2, run = (n) => { const s = { N: 2, omega: Float64Array.of(0.4, 0.4), theta: Float64Array.of(d0 / 2, -d0 / 2) }; let r; for (let i = 0; i < n; i++) r = step(s, K, end / n, couplingMeanField); return { d: s.theta[0] - s.theta[1], mean: (s.theta[0] + s.theta[1]) / 2, r }; };
+  const exact = 2 * Math.atan(Math.tan(d0 / 2) * Math.exp(-K * end)), e1 = Math.abs(run(20).d - exact), e2 = Math.abs(run(40).d - exact), fine = run(4000);
+  ok("step: two alike oscillators close in as tan(d/2) = tan(d0/2) exp(-K t), drift together at their own rate, and halving the step cuts the error four times", Math.abs(fine.d - exact) < 1e-6 && Math.abs(fine.mean - 0.4 * end) < 1e-9 && e1 / e2 > 3.5 && e1 / e2 < 4.6 && Math.abs(fine.r - Math.cos(exact / 2)) < 1e-3, `error ${e1.toExponential(2)} at 20 steps, ${e2.toExponential(2)} at 40`); }
 console.log(fails ? ("[kuramoto-selfcheck] FAILED " + fails) : "[kuramoto-selfcheck] all passed");
 process.exit(fails ? 1 : 0);

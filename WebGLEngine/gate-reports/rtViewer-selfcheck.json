@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/rtViewer-selfcheck.mjs",
- "at": "2026-12-13",
+ "at": "2026-12-24",
  "tables": [
   {
    "title": "accumulate kernel and the real mesh render, measured",
@@ -27,7 +27,7 @@
      "cube, microfacet+msComp",
      "unit cube",
      "6 frames",
-     "range [0.0000, 0.6611]"
+     "range [0.0141, 0.6611]"
     ],
     [
      "cube, envMap",
@@ -39,13 +39,13 @@
      "cube, direct:nee",
      "unit cube + light",
      "6 frames",
-     "mean 0.124229 vs bsdf 0.123277"
+     "mean 0.372686 vs bsdf 0.369830"
     ],
     [
      "cube, direct:mis",
      "unit cube + light",
      "6 frames",
-     "mean 0.124225 vs bsdf 0.123277"
+     "mean 0.372675 vs bsdf 0.369830"
     ],
     [
      "cube, sceneCapture",

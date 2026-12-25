@@ -377,6 +377,10 @@
   "tools/ship/pinball5-selfcheck.mjs": 58870,
   "tools/ship/cliArgs-selfcheck.mjs": 4090,
   "tools/ship/registerResidue-selfcheck.mjs": 1794,
+  "tools/ship/winPathNative-selfcheck.mjs": 387,
+  "tools/ship/headToHead119-selfcheck.mjs": 1899,
+  "tools/ship/headToHead134-selfcheck.mjs": 1415,
+  "tools/ship/subShipGame-selfcheck.mjs": 971934,
   "tools/ship/bomberScale4Rams-selfcheck.mjs": 2138,
   "tools/ship/bomberScale4Vertical-selfcheck.mjs": 488,
   "tools/ship/bomberScale4PassHeight-selfcheck.mjs": 621,
@@ -442,16 +446,16 @@
   "tools/ship/bomberShipHands-selfcheck.mjs": 9506,
   "tools/ship/bomberFiveTrainers-selfcheck.mjs": 11207,
   "tools/ship/bomberOwnPilots-selfcheck.mjs": 6495,
-  "tools/ship/battleshipGuns-selfcheck.mjs": 7540,
-  "tools/ship/bomberNarrowPasses-selfcheck.mjs": 5273,
-  "tools/ship/bomberHeldSpeed-selfcheck.mjs": 5292,
-  "tools/ship/bomberSharpPass-selfcheck.mjs": 4676,
-  "tools/ship/battleshipMiddle-selfcheck.mjs": 3894,
   "tools/ship/battleshipAim-selfcheck.mjs": 2405,
-  "tools/ship/underBar-selfcheck.mjs": 8493,
+  "tools/ship/battleshipFlyAim-selfcheck.mjs": 6230,
+  "tools/ship/battleshipGuns-selfcheck.mjs": 7540,
   "tools/ship/battleshipLeague-selfcheck.mjs": 4218,
+  "tools/ship/battleshipMiddle-selfcheck.mjs": 3894,
   "tools/ship/battleshipTrained-selfcheck.mjs": 7314,
-  "tools/ship/battleshipFlyAim-selfcheck.mjs": 6230
+  "tools/ship/bomberHeldSpeed-selfcheck.mjs": 5292,
+  "tools/ship/bomberNarrowPasses-selfcheck.mjs": 5273,
+  "tools/ship/bomberSharpPass-selfcheck.mjs": 4676,
+  "tools/ship/underBar-selfcheck.mjs": 8493
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -828,6 +832,10 @@
   "tools/ship/pinball5-selfcheck.mjs": "2026-12-16T15:34:57.231Z",
   "tools/ship/cliArgs-selfcheck.mjs": "2026-12-16T17:33:47.288Z",
   "tools/ship/registerResidue-selfcheck.mjs": "2026-12-16T17:33:47.288Z",
+  "tools/ship/winPathNative-selfcheck.mjs": "2026-12-22T17:52:48.490Z",
+  "tools/ship/headToHead119-selfcheck.mjs": "2026-12-22T17:52:48.490Z",
+  "tools/ship/headToHead134-selfcheck.mjs": "2026-12-22T17:52:48.490Z",
+  "tools/ship/subShipGame-selfcheck.mjs": "2026-12-23T11:47:38.496Z",
   "tools/ship/bomberScale4Rams-selfcheck.mjs": "2026-12-21T22:36:29.117Z",
   "tools/ship/bomberScale4Vertical-selfcheck.mjs": "2026-12-21T22:36:29.117Z",
   "tools/ship/bomberScale4PassHeight-selfcheck.mjs": "2026-12-21T22:45:53.072Z",
@@ -893,16 +901,16 @@
   "tools/ship/bomberShipHands-selfcheck.mjs": "2026-12-23T20:03:43.206Z",
   "tools/ship/bomberFiveTrainers-selfcheck.mjs": "2026-12-23T21:11:49.330Z",
   "tools/ship/bomberOwnPilots-selfcheck.mjs": "2026-12-23T22:35:10.871Z",
-  "tools/ship/battleshipGuns-selfcheck.mjs": "2026-12-23T23:33:00.863Z",
-  "tools/ship/bomberNarrowPasses-selfcheck.mjs": "2026-12-23T23:58:10.678Z",
-  "tools/ship/bomberHeldSpeed-selfcheck.mjs": "2026-12-24T00:10:49.077Z",
-  "tools/ship/bomberSharpPass-selfcheck.mjs": "2026-12-24T00:29:05.752Z",
-  "tools/ship/battleshipMiddle-selfcheck.mjs": "2026-12-24T03:34:39.802Z",
   "tools/ship/battleshipAim-selfcheck.mjs": "2026-12-24T04:17:57.823Z",
-  "tools/ship/underBar-selfcheck.mjs": "2026-12-24T05:23:36.679Z",
+  "tools/ship/battleshipFlyAim-selfcheck.mjs": "2026-12-24T15:55:32.268Z",
+  "tools/ship/battleshipGuns-selfcheck.mjs": "2026-12-23T23:33:00.863Z",
   "tools/ship/battleshipLeague-selfcheck.mjs": "2026-12-24T12:34:42.315Z",
+  "tools/ship/battleshipMiddle-selfcheck.mjs": "2026-12-24T03:34:39.802Z",
   "tools/ship/battleshipTrained-selfcheck.mjs": "2026-12-24T14:27:24.678Z",
-  "tools/ship/battleshipFlyAim-selfcheck.mjs": "2026-12-24T15:55:32.268Z"
+  "tools/ship/bomberHeldSpeed-selfcheck.mjs": "2026-12-24T00:10:49.077Z",
+  "tools/ship/bomberNarrowPasses-selfcheck.mjs": "2026-12-23T23:58:10.678Z",
+  "tools/ship/bomberSharpPass-selfcheck.mjs": "2026-12-24T00:29:05.752Z",
+  "tools/ship/underBar-selfcheck.mjs": "2026-12-24T05:23:36.679Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1279,6 +1287,10 @@
   "tools/ship/pinball5-selfcheck.mjs": "alone",
   "tools/ship/cliArgs-selfcheck.mjs": "alone",
   "tools/ship/registerResidue-selfcheck.mjs": "alone",
+  "tools/ship/winPathNative-selfcheck.mjs": "alone",
+  "tools/ship/headToHead119-selfcheck.mjs": "alone",
+  "tools/ship/headToHead134-selfcheck.mjs": "alone",
+  "tools/ship/subShipGame-selfcheck.mjs": "alone",
   "tools/ship/bomberScale4Rams-selfcheck.mjs": "alone",
   "tools/ship/bomberScale4Vertical-selfcheck.mjs": "alone",
   "tools/ship/bomberScale4PassHeight-selfcheck.mjs": "alone",
@@ -1344,16 +1356,16 @@
   "tools/ship/bomberShipHands-selfcheck.mjs": "alone",
   "tools/ship/bomberFiveTrainers-selfcheck.mjs": "alone",
   "tools/ship/bomberOwnPilots-selfcheck.mjs": "alone",
-  "tools/ship/battleshipGuns-selfcheck.mjs": "alone",
-  "tools/ship/bomberNarrowPasses-selfcheck.mjs": "alone",
-  "tools/ship/bomberHeldSpeed-selfcheck.mjs": "alone",
-  "tools/ship/bomberSharpPass-selfcheck.mjs": "alone",
-  "tools/ship/battleshipMiddle-selfcheck.mjs": "alone",
   "tools/ship/battleshipAim-selfcheck.mjs": "alone",
-  "tools/ship/underBar-selfcheck.mjs": "alone",
+  "tools/ship/battleshipFlyAim-selfcheck.mjs": "alone",
+  "tools/ship/battleshipGuns-selfcheck.mjs": "alone",
   "tools/ship/battleshipLeague-selfcheck.mjs": "alone",
+  "tools/ship/battleshipMiddle-selfcheck.mjs": "alone",
   "tools/ship/battleshipTrained-selfcheck.mjs": "alone",
-  "tools/ship/battleshipFlyAim-selfcheck.mjs": "alone"
+  "tools/ship/bomberHeldSpeed-selfcheck.mjs": "alone",
+  "tools/ship/bomberNarrowPasses-selfcheck.mjs": "alone",
+  "tools/ship/bomberSharpPass-selfcheck.mjs": "alone",
+  "tools/ship/underBar-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1730,6 +1742,10 @@
   "tools/ship/pinball5-selfcheck.mjs": 0,
   "tools/ship/cliArgs-selfcheck.mjs": 0,
   "tools/ship/registerResidue-selfcheck.mjs": 0,
+  "tools/ship/winPathNative-selfcheck.mjs": 0,
+  "tools/ship/headToHead119-selfcheck.mjs": 0,
+  "tools/ship/headToHead134-selfcheck.mjs": 0,
+  "tools/ship/subShipGame-selfcheck.mjs": 0,
   "tools/ship/bomberScale4Rams-selfcheck.mjs": 0,
   "tools/ship/bomberScale4Vertical-selfcheck.mjs": 0,
   "tools/ship/bomberScale4PassHeight-selfcheck.mjs": 0,
@@ -1795,16 +1811,16 @@
   "tools/ship/bomberShipHands-selfcheck.mjs": 0,
   "tools/ship/bomberFiveTrainers-selfcheck.mjs": 0,
   "tools/ship/bomberOwnPilots-selfcheck.mjs": 0,
-  "tools/ship/battleshipGuns-selfcheck.mjs": 0,
-  "tools/ship/bomberNarrowPasses-selfcheck.mjs": 0,
-  "tools/ship/bomberHeldSpeed-selfcheck.mjs": 0,
-  "tools/ship/bomberSharpPass-selfcheck.mjs": 0,
-  "tools/ship/battleshipMiddle-selfcheck.mjs": 0,
   "tools/ship/battleshipAim-selfcheck.mjs": 0,
-  "tools/ship/underBar-selfcheck.mjs": 0,
+  "tools/ship/battleshipFlyAim-selfcheck.mjs": 0,
+  "tools/ship/battleshipGuns-selfcheck.mjs": 0,
   "tools/ship/battleshipLeague-selfcheck.mjs": 0,
+  "tools/ship/battleshipMiddle-selfcheck.mjs": 0,
   "tools/ship/battleshipTrained-selfcheck.mjs": 0,
-  "tools/ship/battleshipFlyAim-selfcheck.mjs": 0
+  "tools/ship/bomberHeldSpeed-selfcheck.mjs": 0,
+  "tools/ship/bomberNarrowPasses-selfcheck.mjs": 0,
+  "tools/ship/bomberSharpPass-selfcheck.mjs": 0,
+  "tools/ship/underBar-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -3350,6 +3366,24 @@
    1820,
    1794
   ],
+  "tools/ship/winPathNative-selfcheck.mjs": [
+   377,
+   370,
+   387
+  ],
+  "tools/ship/headToHead119-selfcheck.mjs": [
+   2036,
+   1982,
+   1899
+  ],
+  "tools/ship/headToHead134-selfcheck.mjs": [
+   1462,
+   1296,
+   1415
+  ],
+  "tools/ship/subShipGame-selfcheck.mjs": [
+   971934
+  ],
   "tools/ship/bomberScale4Rams-selfcheck.mjs": [
    2258,
    2218,
@@ -3675,55 +3709,55 @@
    6670,
    6495
   ],
-  "tools/ship/battleshipGuns-selfcheck.mjs": [
-   7670,
-   7047,
-   7540
-  ],
-  "tools/ship/bomberNarrowPasses-selfcheck.mjs": [
-   5218,
-   5822,
-   5273
-  ],
-  "tools/ship/bomberHeldSpeed-selfcheck.mjs": [
-   4884,
-   5432,
-   5292
-  ],
-  "tools/ship/bomberSharpPass-selfcheck.mjs": [
-   4015,
-   4388,
-   4676
-  ],
-  "tools/ship/battleshipMiddle-selfcheck.mjs": [
-   3673,
-   3764,
-   3894
-  ],
   "tools/ship/battleshipAim-selfcheck.mjs": [
    2343,
    2492,
    2405
   ],
-  "tools/ship/underBar-selfcheck.mjs": [
-   8283,
-   7927,
-   8493
+  "tools/ship/battleshipFlyAim-selfcheck.mjs": [
+   6088,
+   6283,
+   6230
+  ],
+  "tools/ship/battleshipGuns-selfcheck.mjs": [
+   7670,
+   7047,
+   7540
   ],
   "tools/ship/battleshipLeague-selfcheck.mjs": [
    4212,
    4324,
    4218
   ],
+  "tools/ship/battleshipMiddle-selfcheck.mjs": [
+   3673,
+   3764,
+   3894
+  ],
   "tools/ship/battleshipTrained-selfcheck.mjs": [
    7430,
    7158,
    7314
   ],
-  "tools/ship/battleshipFlyAim-selfcheck.mjs": [
-   6088,
-   6283,
-   6230
+  "tools/ship/bomberHeldSpeed-selfcheck.mjs": [
+   4884,
+   5432,
+   5292
+  ],
+  "tools/ship/bomberNarrowPasses-selfcheck.mjs": [
+   5218,
+   5822,
+   5273
+  ],
+  "tools/ship/bomberSharpPass-selfcheck.mjs": [
+   4015,
+   4388,
+   4676
+  ],
+  "tools/ship/underBar-selfcheck.mjs": [
+   8283,
+   7927,
+   8493
   ]
  }
 }

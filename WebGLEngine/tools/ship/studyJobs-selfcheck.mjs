@@ -122,7 +122,7 @@ row("12 A FLY ENTRY IS ONE HARVEST: one part; its command one of FLY_COMMANDS an
         [{ produces: ["render/a.json", "render/b.json", "render/c.json", "render/d.json", "render/e.json"] }, /produces must/], [{ produces: undefined }, /produces must/]];
     const each = cases.map(([o, re]) => { const b = P1(o); return b.length === 1 && re.test(b[0]); });
     const c = SJ.flyCollect(FLY({ produces: ["render/upscale-net-r99.json", "render/denoise-results-x-r99.json"] }));
-    return { ok: P1({}).length === 0 && each.every(Boolean) && J(SJ.flyProblems({ mode: "replay" })) === J(["not a fly entry"]) && J(SJ.FLY_COMMANDS) === J(["tools/denoiseStudy.mjs"]) && Object.isFrozen(SJ.FLY_COMMANDS) &&
+    return { ok: P1({}).length === 0 && each.every(Boolean) && J(SJ.flyProblems({ mode: "replay" })) === J(["not a fly entry"]) && J(SJ.FLY_COMMANDS) === J(["tools/denoiseStudy.mjs", "tools/ship/tsncRigStudy.mjs"]) && Object.isFrozen(SJ.FLY_COMMANDS) &&
         J(c) === J([{ from: "render/upscale-net-r99.json", to: "denoise-r99-test--upscale-net-r99.json" }, { from: "render/denoise-results-x-r99.json", to: "denoise-r99-test--denoise-results-x-r99.json" }]) &&
         J(SJ.planOf(SJ.STUDIES[0].id, "d", "/the/cache")) === J(SJ.planOf(SJ.STUDIES[0].id, "d")) &&
         // Q26 (planOf dropping the cache) first went 0 red: only a replay, which takes no cache, went through it; planFor is now run on a fly fixture
@@ -176,6 +176,12 @@ row("18 ROUND 98's TWO FLY ENTRIES ARE THE ROUND's OWN: denoise-r98-train runs t
         J(at(te)) === J(["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "98", "--cache", "/c"]) &&
         R.round === 98 && J(tr.produces) === J(["render/upscale-net-r98.json"]) && J(tr.produces) === J(R.arms.map((a) => a.net)) &&
         J(te.produces) === J(["render/denoise-results-upscale-quarter-r98.json"]) && J(te.produces) === J([R.results]) && Object.isFrozen(tr.produces) && Object.isFrozen(te.produces);
+});
+row("19 ROUND 101's FLY ENTRY IS THE ROUND's OWN: denoise-r101-test runs the upscale-temporal test for round 101 and produces exactly its results file; the round trains nothing, so it has no training entry", () => {
+    const te = SJ.studyOf("denoise-r101-test"), R = LT93.temporalRound(101), at = (s) => (s ? SJ.planFor(s, "d", "/c")[0].argv : []);
+    return !!te && SJ.studyOf("denoise-r101-train") === null && R.testOnly === true && SJ.flyProblems(te).length === 0 &&
+        J(at(te)) === J(["tools/denoiseStudy.mjs", "--harvest-upscale-temporal-test", "--round", "101", "--cache", "/c"]) &&
+        R.round === 101 && J(te.produces) === J(["render/denoise-results-upscale-motion-r101.json"]) && J(te.produces) === J([R.results]) && Object.isFrozen(te.produces);
 });
 for (const r of rows) console.log(`  ${r.ok ? "PASS" : "FAIL"} ${r.name}${r.detail ? " -- " + r.detail : ""}`);
 const red = rows.filter((r) => !r.ok).length;

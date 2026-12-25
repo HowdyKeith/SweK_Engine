@@ -10,6 +10,7 @@
 //   B5 reading 3's 4 more bombers lowered to 2                 -> 1 red (the readings)
 // The first draft's |bank| 0.4 plant expected a banked median of -0.009; with no banked ticks it is null, and the plant now says so. With the option off, 12 gates that pin fights through pursuit stay green.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

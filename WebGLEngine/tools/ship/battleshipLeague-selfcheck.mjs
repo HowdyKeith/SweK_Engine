@@ -50,6 +50,7 @@
 //   other axis 4 | X3 in the world's frame 2 | X4 on the way in too 3 | X5 at the strafing range itself 2 | X6 whether to fire asked of the point 2 | X7 the amount not passed on 2 | X8 a copy where nothing changes 2 | X9 the point
 //   written on the ship 3 | X10 the ship's speed lost 3. The page's own breaks are in battleshipPage-selfcheck.mjs.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

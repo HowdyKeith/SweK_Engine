@@ -60,7 +60,7 @@ import { CAR } from "./raceCar.mjs";
 
 export const KNOB = "speedGain";
 export const CANDIDATES = Object.freeze([0.15, 0.3, 0.5, 0.8, 1.2, 2, 4, 8]);
-export const SCORE_SECONDS = 30;
+const SCORE_SECONDS = 30;
 export const KEY_SECONDS = 90;
 export const KEY_SEEDS = Object.freeze([...D.HELD_OUT_SEEDS, ...D.AUDIT_SEEDS]);   // [2, 3]: tracks the score never sees
 export const SCORE_SEED = D.TRAIN_SEEDS[0];                                        // 1

@@ -43,6 +43,7 @@
 //   M39 the refusal to fly twice commented out         -> 1 red (the refusal row)
 //   Thirty-seven went red the first time. M4 and M5 stopped the page row with a seat that has no network in it; it names them now.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

@@ -1,5 +1,5 @@
 {
- "note": "RIG RUN 2 -- NODE 24 ON WINDOWS. Keith's rig, Node v24.15.0 on win32, ran labResults against lab-results-baseline.node24.json (Node 24 on Linux) and read exactly 2 values moved, at the device default and at its spectrum pair (4 entries), and nothing vanished, appeared or left the roster of 130: blackbody.wienNuMax 2.8214393786846763 -> 2.821439378159087 and blackbody.wienNuAgreeRel 2.3259750416950115e-9 -> 2.139690922792343e-9. This file is the Linux Node 24 baseline with those four entries set to the rig's printed values, digit for digit -- NOT a freeze taken on the rig, which a Windows box can make with SWEK_FREEZE_LAB_RESULTS=1 (it writes this file) and should, once, to replace this provenance with its own. Why only those: wienPeakMaximise is a golden-section search on the flat top of x^3/(e^x - 1), so below about 1e-8 its answer is the platform's rounding. Every other rule in lab-results-baseline.json's note applies.",
+ "note": "RIG RUN 2 -- NODE 24 ON WINDOWS. Keith's rig, Node v24.15.0 on win32, ran labResults against lab-results-baseline.node24.json (Node 24 on Linux) and read exactly 2 values moved, at the device default and at its spectrum pair (4 entries), and nothing vanished, appeared or left the roster of 130: blackbody.wienNuMax 2.8214393786846763 -> 2.821439378159087 and blackbody.wienNuAgreeRel 2.3259750416950115e-9 -> 2.139690922792343e-9. This file is the Linux Node 24 baseline with those four entries set to the rig's printed values, digit for digit -- NOT a freeze taken on the rig, which a Windows box can make with SWEK_FREEZE_LAB_RESULTS=1 (it writes this file) and should, once, to replace this provenance with its own. Why only those: wienPeakMaximise is a golden-section search on the flat top of x^3/(e^x - 1), so below about 1e-8 its answer is the platform's rounding. Every other rule in lab-results-baseline.json's note applies.  2026-12-22: ONE VALUE SET FROM LINUX, optics/converge nearFarRms -> 0.0000012278408174040305 (Node v24.15.0 and v22 on Linux agree on it). NOT YET READ ON WINDOWS: the old value was the direct path's and is certainly stale; the next rig run of labResults says whether this one holds.",
  "captured": "v3446",
  "deviceCount": 130,
  "observables": 1269,
@@ -5341,7 +5341,7 @@
    "outputs": {
     "fresnelNumber": 0.010000000000000002,
     "quadratureEvals": 231840000,
-    "nearFarRms": 0.000001227843833700814
+    "nearFarRms": 0.0000012278408174040305
    }
   },
   "optics/radiusconfusion": {

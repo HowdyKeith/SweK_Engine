@@ -63,7 +63,7 @@ export const humanTypeable = (v) =>
  * is being compared, so they have no fixed dimension and CANNOT be declared. Units could never have cleared
  * them; excluding the device does.
  */
-export const NON_SCANNABLE = {
+const NON_SCANNABLE = {
     compose: "consumes other devices and republishes their observables -- every match is a copy, not a coincidence",
 };
 
@@ -355,7 +355,7 @@ export const ADJUDICATED = {
  * A metre per second cannot equal a mass ratio however many digits agree. This needs BOTH sides confidently
  * typed to rule anything out, so it only ever shrinks the human backlog and never hides a candidate.
  */
-export function dimensionallyRuledOut(matches) {
+function dimensionallyRuledOut(matches) {
     return matches.filter((h) => !comparable(h.a.dev, h.a.key, h.b.dev, h.b.key).comparable);
 }
 

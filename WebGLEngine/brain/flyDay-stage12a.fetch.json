@@ -1,0 +1,45 @@
+{
+ "round": "fly-day-stage12a",
+ "section": 21,
+ "what": "the fetch of vendor/male-cns/ear-circuit.json (21.2)",
+ "when": "2026-12-23T06:06:34.169Z",
+ "tables": {
+  "annotations": {
+   "file": "body-annotations-male-cns-v1.0-minconf-0.5.feather",
+   "bytes": 14483314,
+   "sha256": "2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2"
+  },
+  "weights": {
+   "file": "connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather",
+   "bytes": 502169298,
+   "sha256": "5c536423a62a688e59e7b441f9c04d6272c9a1f017e35814cf561f8c275d9e9e"
+  },
+  "neurotransmitters": {
+   "file": "body-neurotransmitters-male-cns-v1.0.feather",
+   "bytes": 43282834,
+   "sha256": "95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621"
+  }
+ },
+ "url": "https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/",
+ "extracts": [
+  {
+   "sha256": "ef3fe6370ebad6dab4c2f99a059f6f710331a5b2b79e0cc6c369efd5c2128e76",
+   "canonical": "78a518f641fe91a0f720bb58c44fb6a2f121122869c0e4227225f1aec0ff9315",
+   "seconds": 2.55,
+   "printed": "[maleCnsEarExtract] /tmp/claude-0/s/819397319243/scratchpad/s12/tables-xa3X0eKb/extract-1.json: 865 neurons (JO- 672, pC1_ 148, CB1078 8, CB1542 2, SAD051_a 7, SAD051_b 7, DNp01 2, AMMC-A1 6, AVLP761m 4, AVLP762m 5, AVLP763m 2, DNa02 2), 10483 edges among them, of 25568639 rows read"
+  },
+  {
+   "sha256": "5b3e4cb09bda4ea4c9f545f4f9b846e2156685eabccdd507f79ddafe3b5fb0c9",
+   "canonical": "78a518f641fe91a0f720bb58c44fb6a2f121122869c0e4227225f1aec0ff9315",
+   "seconds": 2.655,
+   "printed": "[maleCnsEarExtract] /tmp/claude-0/s/819397319243/scratchpad/s12/tables-xa3X0eKb/extract-2.json: 865 neurons (JO- 672, pC1_ 148, CB1078 8, CB1542 2, SAD051_a 7, SAD051_b 7, DNp01 2, AMMC-A1 6, AVLP761m 4, AVLP762m 5, AVLP763m 2, DNa02 2), 10483 edges among them, of 25568639 rows read"
+  }
+ ],
+ "circuit": {
+  "path": "vendor/male-cns/ear-circuit.json",
+  "sha256": "ef3fe6370ebad6dab4c2f99a059f6f710331a5b2b79e0cc6c369efd5c2128e76"
+ },
+ "command": "python -I tools/maleCnsEarExtract.py --annotations <tables>/body-annotations-male-cns-v1.0-minconf-0.5.feather --weights <tables>/connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather --neurotransmitters <tables>/body-neurotransmitters-male-cns-v1.0.feather --prefixes JO-,pC1_ --types CB1078,CB1542,SAD051_a,SAD051_b,DNp01,AMMC-A1,AVLP761m,AVLP762m,AVLP763m,DNa02 --name the ear's first synapse: Johnston's organ onto the song relay (aPN1) and the Giant Fiber (fly day stage 12a) --out <out>",
+ "python": "Python 3.13.18",
+ "pyarrow": "27.0.0"
+}

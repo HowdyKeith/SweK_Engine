@@ -233,7 +233,18 @@
         <option value="diffuse">Coloured diffuse &mdash; albedo [0.90, 0.18, 0.05]</option>
         <option value="metal">Tinted conductor &mdash; F0 [0.95, 0.64, 0.54]</option>
         <option value="grey">Grey &mdash; the check that cannot fail</option>
+        <option value="gold">Gold &mdash; measured n and k</option>
+        <option value="copper">Copper &mdash; measured n and k</option>
+        <option value="aluminium">Aluminium &mdash; measured n and k</option>
+        <option value="silver">Silver &mdash; measured n and k</option>
       </select>
+      <label>How the four metals reflect</label>
+      <select id="cform">
+        <option value="exact">Exact &mdash; the colour changes with the angle, white at the rim</option>
+        <option value="schlick">Schlick &mdash; the usual approximation</option>
+        <option value="flat">Flat &mdash; one colour at every angle (what this tracer did before)</option>
+      </select>
+      <label><input id="clamp" type="checkbox" /> a lamp and a dim sky, not the white furnace</label>
       <label><input id="cplant" type="checkbox" /> average the channels before multiplying (the plant)</label>
       <button id="cgo">Render in colour</button>
       <div id="cout" class="sub" style="margin-top:10px;white-space:pre;font-family:ui-monospace,monospace"></div>
@@ -321,8 +332,8 @@
     <p><button id="tlgo">Start</button> <button id="tlstop">Stop</button>
        <label style="display:inline"><input id="tlcpu" type="checkbox" /> run the net on the CPU even with WebGPU</label>
        <label style="display:inline">net <select id="tlnet">
-         <option value="uth" selected>U_TH (round 72): 5.44 % below Bt on 24 scenes, 6.95 % on round 95's 48</option>
-         <option value="utn">U_TN (round 95, the crop-normalised loss): 1.63 % per scene below U_TH on 48 scenes, 8.58 % below Bt (section 212)</option>
+         <option value="uth">U_TH (round 72): 5.44 % below Bt on 24 scenes, 6.95 % on round 95's 48</option>
+         <option value="utn" selected>U_TN (round 95, the crop-normalised loss): 1.63 % per scene below U_TH on 48 scenes, 8.58 % below Bt (section 212)</option>
        </select></label></p>
     <div id="tlprog" class="sub">idle</div>
     <div id="tlout" class="sub" style="margin-top:6px;white-space:pre;font-family:ui-monospace,monospace"></div>
@@ -379,6 +390,7 @@
 <script type="module">
 import { render, coverage } from "/physics/render/pathTracer.mjs";
 import { buildTable as mkT } from "/physics/render/energyCompensation.mjs";
+import { METALS, metalMaterial, oneChannel } from "/physics/render/conductorFresnel.mjs";
 // Built once at module load: the table is 24 quadratures and would stall the page if rebuilt per frame.
 const _tables = {}; const mkTable = (a) => (_tables[a] ||= mkT(a, { K: 24, N: 140, M: 140 }));
 import { scanRegion, gradeable } from "/tools/render-qa/referenceScan.mjs";
@@ -787,9 +799,14 @@ $("cgo").onclick = () => {
   const CAM = { w: 60, h: 60, spp: 48, seed: 5, eye: [0, 0, 4], look: [0, 0, 0], fovDeg: 40, maxDepth: 6, sky: () => 1 };
   const plant = $("cplant").checked;
   const kind = $("cscene").value;
-  const VALS = kind === "diffuse" ? [0.9, 0.18, 0.05] : kind === "metal" ? [0.95, 0.64, 0.54] : [0.42, 0.42, 0.42];
-  const sc = (v) => (kind === "metal" ? [{ centre: [0,0,0], radius: 1, roughness: 0.3, F0: v }]
-                                      : [{ centre: [0,0,0], radius: 1, albedo: v }]);
+  // 2026-12-23: the four metals carry a curve and not three numbers, so channel k is a material of its own.
+  const mat = METALS[kind] ? metalMaterial(kind, $("cform").value) : null, lamp = $("clamp").checked;
+  if (lamp) { CAM.sky = (d) => 0.12 + 0.35 * Math.max(0, d[1]); CAM.direct = "mis"; }
+  const VALS = mat ? [0, 1, 2].map((k) => oneChannel(mat, k)) : kind === "diffuse" ? [0.9, 0.18, 0.05] : kind === "metal" ? [0.95, 0.64, 0.54] : [0.42, 0.42, 0.42];
+  const sc = (v) => [mat ? { centre: [0,0,0], radius: 1, roughness: 0.3, ...(v === VALS ? mat : v) }
+                         : kind === "metal" ? { centre: [0,0,0], radius: 1, roughness: 0.3, F0: v }
+                                            : { centre: [0,0,0], radius: 1, albedo: v },
+                     ...(lamp ? [{ centre: [2.6, 3, 3], radius: 0.6, emit: 14 }] : [])];
   $("cprog").textContent = "rendering...";
   const rgb = render(sc(VALS), { ...CAM, rgb: true, plantMeanAlbedo: plant });
   const cv = $("ccv"), cx = cv.getContext("2d"), W = cv.width, H = cv.height;

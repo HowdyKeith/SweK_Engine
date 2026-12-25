@@ -21,6 +21,16 @@ import path from "node:path";
 
 export const BUILTINS = ["os", "path", "fs", "crypto", "http", "https", "url", "zlib", "net", "dns"];
 
+/** The named false positives, each with its reason -- ONE list, read by unboundBuiltin-selfcheck and by verify.mjs (v4951: they had a copy each, and the copies drifted). */
+const WHY_PAGE_CRYPTO = "crypto.subtle.digest inside pageScript, a function handed to page.evaluate and run IN THE BROWSER, where crypto is the Web Crypto global; node never evaluates it. The file is pinned by md5 in docs/sprite-stacking.md's registrations, so it is named here rather than edited (v4951: an edit to globalThis.crypto broke the pins and was reverted)";
+export const KNOWN = Object.freeze([{ file: "kpopFavorites.js", module: "url", why: "local variable named url, holding a string" },
+    // v4951 (the ship merge of the sprite-stack line) -- four Run gates whose `crypto` is the BROWSER's, each read before admitting it (the pageScript line and its page.evaluate call):
+    { file: "spriteStackKVRun-selfcheck.mjs", module: "crypto", why: WHY_PAGE_CRYPTO },
+    { file: "spriteStackMRun-selfcheck.mjs", module: "crypto", why: WHY_PAGE_CRYPTO },
+    { file: "spriteStackOvRun-selfcheck.mjs", module: "crypto", why: WHY_PAGE_CRYPTO },
+    { file: "spriteStackScaleRun-selfcheck.mjs", module: "crypto", why: WHY_PAGE_CRYPTO },
+]);
+
 // *** v3681 -- THIS FILE DECLARED ITS OWN codeOnly AND IT DID NOT STRIP LINE COMMENTS. *** The docstring it
 // carried said "Strip comments and string literals: prose that mentions os.homedir() is not a use of it" --
 // AND `// os.homedir()` SURVIVED IT INTACT, so the one thing it promised was the one thing it did not do.

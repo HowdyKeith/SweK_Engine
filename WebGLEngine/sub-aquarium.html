@@ -91,6 +91,7 @@
     <span title="v4912 -- the SURVEY: the selected sub is made a battery boat with a charge, given three stations in the tank and the survey seat (the twin planner of the needs-and-limits series) chooses the order it visits them in, rises to recharge and comes home by the end of 600 s. The profile is the planner's trade: standard (replan every 120 s), events (plan when it leaves the surface: the same gain for three quarters of the work), wide (five stations tried at a time), ensemble (plan against a charge a little high and a little low); and two SEATS of the decision-circuit rounds, not planners: rule (the tuned rule, nearest-first) and circuit (since Round 42 the planner circuit: a net whose residuals adjust the standard planner's decisions. Its training found nothing to keep on held-out dives, so its champion is the untrained start and it flies exactly as standard does; watch the rule against it to see what the planner adds, not which scores more: the tank's dynamics are not the task's). The stations are drawn amber, green once visited; the list line gives the score at the end. Press restore to end it."><button id="surveyBtn">survey</button> <select id="surveyProf" title="the planner's profile"><option value="standard">standard</option><option value="events">events</option><option value="wide">wide</option><option value="ensemble">ensemble</option><option value="rule">rule (nearest-first)</option><option value="circuit">circuit (planner circuit)</option></select></span>
     <button id="flyEstBtn" disabled title="The fly's heading-loop circuit as an estimator behind the autopilot, flown through the compass dropout (available once the page has loaded the circuit)">fly estimator</button> <button id="erEstBtn" disabled title="The best random wiring of the same size, fitted the same way, behind the autopilot (available once the page has loaded the circuit)">random-wiring estimator</button></span>
   <label title="Put a sea of islands, icebergs (with a keel: a sub passes beneath one that is shallower than it swims) and patrolling ships in the tank and send the subs to goals through it. The sub's own pilot flies; the guidance only replaces the wandering. Contact is counted, not punished. Standard 500 x 300 m tank only. 'plan ahead' is the arm that did best in the harder navigation test (brain/SUB_FIELD_NAV_WIP.md); 'straight' ignores the sea."><span>navigation</span> <select id="navSel"><option value="">off (wander)</option><option value="any+predict">plan ahead</option><option value="any+replan">re-plan</option><option value="any">plan once</option><option value="straight">straight at the goal</option></select></label> <button id="navSeaBtn" disabled title="Draw a new sea (the counters start again)">new sea</button>
+  <label title="The floor under the navigation sea. The ridge crosses the whole tank near its middle and rises to 15 to 24 m; every sub is kept 10 m off it (3 m close to its goal). '40 m ahead' reads the floor out to 40 m and starts to climb in time; '20 m ahead' is how the pilots did it before, and now and then one strikes the slope (a boat that touches the floor is lost and put back; the list counts it). With 'a pass' the ridge has a gap: the couriers plan a way through it ('round the ridge'), or go over as before; their goals then lie clear of the ridge."><span>floor</span> <select id="floorSel" disabled><option value="">flat</option><option value="ahead">ridge, seen 40 m ahead</option><option value="old">ridge, seen 20 m ahead</option><option value="over">ridge with a pass: over the ridge</option><option value="round">ridge with a pass: round the ridge</option></select></label>
   <label title="A steady current the whole tank swims in: every sub feels it and its pilot is told it (the explorer cruises at 3 m/s). Off by default, which is the tank as it always was. The direction is as the plan view shows it."><span>current</span> <select id="curSpeed"><option value="0" selected>off</option><option value="0.3">0.3 m/s</option><option value="0.6">0.6 m/s</option><option value="1">1.0 m/s</option><option value="1.5">1.5 m/s</option></select> <select id="curDir"><option value="right">&rarr; right</option><option value="left">&larr; left</option><option value="down">&darr; down</option><option value="up">&uarr; up</option></select></label>
   <span class="chip"><span class="dot" id="fishDot"></span><b>FISH BRAIN</b> <span id="fishWord">checking&hellip;</span></span>
   <label title="Fly the fly-circuit subs with their reservoir and readout on this machine's GPU (WebGPU). The tank's tick cannot wait for the GPU, so each such sub flies the newest controls that have come back: one tick late or more, and the PD autopilot until the first lands. Measured on 500 dives: four ticks late costs nothing that matters (brain/RESERVOIR_GPU_WIP.md). Off by default; the CPU pilot stays the default."><input type="checkbox" id="gpuFly" disabled> <span>fly circuit on the GPU</span></label>
@@ -137,6 +138,8 @@ import { createTank, LENGTH, WIDTH, DEPTH_MIN, DEPTH_MAX, KICK } from "/render/s
 import { ensureKinds, newKindState, pilotLabel } from "/render/subAquariumKinds.mjs";   // UNNUMBERED (backlog fly-kind-peer-registration): the kinds this repository ships are registered when a sub that waits for one arrives, and the list says what each sub is really flown by
 import { LABELS } from "/physics/mechanics/subHulls.mjs";
 import { createView3d } from "/render/subAquarium3d.mjs";
+import { CHOICES as FLOORS } from "/brain/subTankRidge.mjs";   // FOLLOW-UP 46: a ridge across the floor, and its look in the two flat views
+import { skyline, lineAt, shade } from "/render/subTankRidgeView.mjs";
 import { readout } from "/render/subBallastCues.mjs";
 import { seaAmbience } from "/audio/seaAmbience.mjs";   // 2026-12-05: the sea's sound (noniv/abyssal-garden, MIT), off until ticked
 import { LABELS as SEA_LABELS, GPU, DEFAULT_STYLE, isStyle, gpuSeaAvailable, GARDEN, GARDEN_LABEL, GARDEN_HOST, gardenBackdrop } from "/render/seaStyles.mjs";
@@ -242,14 +245,28 @@ const NAV_NAMES = { "any+predict": "plan ahead", "any+replan": "re-plan", any: "
 function applyNav() {
   const arm = $("navSel").value;
   try {
-    if (!arm) { tank.setScene(null); $("navSeaBtn").disabled = true; $("msg").textContent = "navigation off: the subs wander"; return; }
+    if (!arm) { tank.setScene(null); $("navSeaBtn").disabled = true; $("floorSel").disabled = true; $("floorSel").value = ""; $("msg").textContent = "navigation off: the subs wander"; return; }
     if (!tank.scene) tank.setScene(navSeed);
     let n = 0; for (const s of tank.snapshot()) { tank.setNav(s.id, arm); n++; }
-    $("navSeaBtn").disabled = false;
+    $("navSeaBtn").disabled = false; $("floorSel").disabled = false;
     $("msg").textContent = `navigation (${NAV_NAMES[arm] || arm}): sea ${tank.scene.seed}, ${n} sub${n === 1 ? "" : "s"} sent to goals`;
-  } catch (e) { $("navSel").value = ""; $("navSeaBtn").disabled = true; $("msg").textContent = String((e && e.message) || e).slice(0, 110); }
+  } catch (e) { $("navSel").value = ""; $("navSeaBtn").disabled = true; $("floorSel").disabled = true; $("floorSel").value = ""; $("msg").textContent = String((e && e.message) || e).slice(0, 110); }
 }
 $("navSel").onchange = applyNav;
+$("floorSel").onchange = () => {
+  const v = $("floorSel").value;
+  try { const r = tank.setRidge(FLOORS[v]); $("msg").textContent = r ? `a ridge ${r.crest.toFixed(0)} m deep at its top${r.pass ? `, a pass through it, plans ${r.round ? "through the pass" : "over the ridge"}` : ""}; the pilots read the floor ${r.look} m ahead (counters start again)` : "the flat floor"; }
+  catch (e) { $("floorSel").value = tank.ridge ? (tank.ridge.pass ? (tank.ridge.round ? "round" : "over") : tank.ridge.look === FLOORS.old.look ? "old" : "ahead") : ""; $("msg").textContent = String((e && e.message) || e).slice(0, 110); }
+};
+/** The ridge in the plan (contour steps) and the depth view (its skyline, and brighter the floor under the selected sub); worked out once a ridge. */
+let ridgeArt = null;
+function drawRidge(sx, sy, dx, dz, y) {
+  const floor = tank.ridgeFloor; if (!floor) { ridgeArt = null; return; }
+  const size = { length: tank.length, width: tank.width }; if (!ridgeArt || ridgeArt.floor !== floor) ridgeArt = { floor, cells: shade(floor, size), sky: skyline(floor, size) };
+  for (const c of ridgeArt.cells) { pg.fillStyle = `rgb(176 148 92 / ${(0.75 * c.up).toFixed(3)})`; pg.fillRect(c.x * sx, c.y * sy, c.size * sx + 0.5, c.size * sy + 0.5); }
+  const fill = (pts, style) => { sg.fillStyle = style; sg.beginPath(); sg.moveTo(0, side.height); for (const [x, d] of pts) sg.lineTo(x * dx, d * dz); sg.lineTo(side.width, side.height); sg.closePath(); sg.fill(); };
+  fill(ridgeArt.sky, "rgb(120 100 62 / .45)"); if (y !== null) fill(lineAt(floor, y, size), "rgb(176 148 92 / .75)");
+}
 // 2026-11-17: the tank's steady current (render/subAquariumSim.mjs setCurrent), off by default. Plan-view directions: x grows to the right, y downward.
 const CUR_DIRS = { right: [1, 0], left: [-1, 0], down: [0, 1], up: [0, -1] };
 function applyCurrent() {
@@ -335,7 +352,7 @@ function fillRows(snap) {
     if (cm && s.cmd) { const f = (v, w) => (v >= 0 ? "+" : "") + v.toFixed(w); cm.textContent = `pitch ${f(s.cmd.pitch, 2)} · yaw ${f(s.cmd.yaw, 2)} · thrust ${f(s.cmd.thrust, 2)} · ballast ${f(s.cmd.ballast, 2)}`; }
     const tk = document.getElementById("t_" + s.id); if (tk) tk.textContent = needsLine(s) || readout(s) || lineFor(s);
     const m = document.getElementById("m_" + s.id); if (!m) continue;
-    m.textContent = `${pilotLabel(s, kindState)} · ${s.local ? "this box" : "from " + s.from} · ${s.depth.toFixed(0)} m · ${s.speed.toFixed(1)} m/s` + (s.hull && s.hull !== "nominal" ? ` · ${LABELS[s.hull] || s.hull}` : "") + (s.nav ? ` · ${NAV_NAMES[s.nav.arm] || s.nav.arm}: ${s.nav.arrivals} arrival${s.nav.arrivals === 1 ? "" : "s"}, ${s.nav.hits} hit${s.nav.hits === 1 ? "" : "s"}` : "") + (s.lost ? ` · lost ${s.lost}×` : "");
+    m.textContent = `${pilotLabel(s, kindState)} · ${s.local ? "this box" : "from " + s.from} · ${s.depth.toFixed(0)} m · ${s.speed.toFixed(1)} m/s` + (s.hull && s.hull !== "nominal" ? ` · ${LABELS[s.hull] || s.hull}` : "") + (s.nav ? ` · ${NAV_NAMES[s.nav.arm] || s.nav.arm}: ${s.nav.arrivals} arrival${s.nav.arrivals === 1 ? "" : "s"}, ${s.nav.hits} hit${s.nav.hits === 1 ? "" : "s"}` : "") + (s.lost ? ` · lost ${s.lost}×${s.aground ? ` (${s.aground} aground)` : ""}` : "");
   }
 }
 
@@ -403,6 +420,7 @@ function render() {
   const dx = side.width / tank.length, dz = side.height / 50;
   sg.fillStyle = "#07243a"; sg.fillRect(0, DEPTH_MIN * dz, side.width, (DEPTH_MAX - DEPTH_MIN) * dz); sg.strokeStyle = "#1c2c44"; sg.strokeRect(0, 0, side.width, side.height);
   sg.fillStyle = "#7c93b8"; sg.font = "16px monospace"; sg.fillText("surface", 6, 12); sg.fillText("depth " + DEPTH_MIN + "–" + DEPTH_MAX + " m", 6, DEPTH_MIN * dz - 4); sg.fillText("floor 50 m", 6, side.height - 6);
+  drawRidge(sx, sy, dx, dz, (snap.find((s) => s.id === selected) || { y: null }).y);
   for (const o of tank.sceneNow()) {   // the sea (UNNUMBERED, FOLLOW-UP 4): islands are land to the floor, icebergs hang to their keel, ships to theirs
     const col = o.type === "island" ? "#3d6b3a" : o.type === "berg" ? "#bfe3ff" : "#f6a623";
     pg.fillStyle = col + "66"; pg.strokeStyle = col; pg.lineWidth = o.type === "berg" ? 1 : 2; pg.setLineDash(o.type === "berg" ? [6, 4] : []);
@@ -431,7 +449,7 @@ function render() {
     sg.strokeStyle = c; sg.lineWidth = 2; sg.beginPath(); sg.arc(q.x * dx, q.depth * dz, 4, 0, 6.2832); sg.stroke();
   }
   drawCompass(snap); drawBrain();
-  if (view3d) { view3d.setObstacles(tank.sceneNow()); view3d.render(snap, view3d.lit && view3d.lit.state.freeze ? (view3d.lit.heldT ??= performance.now() / 1000) : ((view3d.lit && (view3d.lit.heldT = null)), performance.now() / 1000)); }   // UNNUMBERED (tank-nav-3d, survey-3d-markers): the obstacles; goals and stations come with the snapshot
+  if (view3d) { view3d.setObstacles(tank.sceneNow()); view3d.setFloor(tank.ridgeFloor); view3d.render(snap, view3d.lit && view3d.lit.state.freeze ? (view3d.lit.heldT ??= performance.now() / 1000) : ((view3d.lit && (view3d.lit.heldT = null)), performance.now() / 1000)); }   // UNNUMBERED (tank-nav-3d, survey-3d-markers): the obstacles; goals and stations come with the snapshot
   updateStats(snap);
 }
 function frame(now) {

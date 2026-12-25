@@ -40,6 +40,7 @@
 //   U3 its closing speed not taken out 2 | U4 the ship's own speed 3 | U5 on the way in too 3 | U6 the trigger judged by the point ahead 2 | U7 the amount not passed on 2 | U8 a copy where nothing changes 1 | U9 written on the target 3 |
 //   U10 strafing at the range itself 1. The page's own breaks are in battleshipPage-selfcheck.mjs.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

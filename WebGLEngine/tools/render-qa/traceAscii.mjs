@@ -56,7 +56,7 @@ export function scenes() {
 
 /** Radiance -> RGBA. Normalised by the frame's own maximum, WHICH IS SAID rather than hidden: the glyph a
  *  pixel gets is relative to the brightest thing in ITS OWN frame, so two frames are not comparable by eye. */
-export function toRgba(buf, w, h) {
+function toRgba(buf, w, h) {
     let mx = 0; for (const v of buf) mx = Math.max(mx, v);
     const d = new Uint8ClampedArray(w * h * 4);
     for (let i = 0; i < w * h; i++) {

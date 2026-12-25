@@ -55,8 +55,14 @@ const KNOWN_CONTRAST = {
         "gpu/SplatLoader.js ... carryOnPlatform() ... is still not wired into any live caller'. The subject of " +
         "'not wired into' is carryOnPlatform (task #80, wired by the very next entry, #84); SplatLoader.js is " +
         "the loader a REAL capture would come through, named to say this cloud did not",
+    // *** v4951 (the ship merge of the sprite-stack line) -- ONE MORE, AND IT IS A DATED RECORD RATHER THAN A CONTRAST. *** Read before admitting it.
+    "render/spriteStackScale.mjs": "docs/sprite-stacking.md line 278 is Round F's RESULT, written when it was read: three arrivals 'which only gates and the " +
+        "demo page reach', and that nothing else used them. TRUE WHEN WRITTEN (the quoted clause is left out here, so this note does not match its own pattern). Later rounds wired it -- render/spriteStackLadder.mjs (Round K), " +
+        "render/spriteStackAdaptersThree.js (Round P) and render/spriteStackLab.mjs import it now -- so its subject is reachable today. A round's result is " +
+        "not rewritten after its read (that is the method), so it is adjudicated here by name; the other two it names (spriteStackPersp.mjs, " +
+        "hardwareLadder.mjs) are still reached by no real import, and the line stays true of them",
 };
-ok("!! *** every remaining hit is a CONTRAST LINE, adjudicated by name ***",
+ok("!! *** every remaining hit is a CONTRAST LINE (or, since v4951, one dated round record), adjudicated by name ***",
     claims.every((c) => KNOWN_CONTRAST[c.subject]),
     "a sentence that says 'A is unwired while B is live' names two modules and my extractor takes both. " +
     "REPORTED AS CANDIDATES, NOT FAILED -- and this check names the two rather than loosening the pattern, so " +

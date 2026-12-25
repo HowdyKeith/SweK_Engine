@@ -47,6 +47,7 @@
 //   Z1 the pitch left in | Z2 the yaw's bias | Z3 the yaw's weight | Z4 the trigger's bias taken too | Z5 half of it left | Z6 the weights it is given written on | Z7 the other's correction not given. The page's own breaks are in
 //   battleshipPage-selfcheck.mjs.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

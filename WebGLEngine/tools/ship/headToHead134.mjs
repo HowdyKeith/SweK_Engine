@@ -6,9 +6,9 @@
 //   B  ms per call, FUSED against WIDE, at each side
 // Opens no device: the command (headToHead134Cmd.mjs) hands the networks in.
 // ---------------------------------------------------------------------------------------------------------------
-import { identity, sheetInput, adapterIsHardware, SOFTWARE, SIDES } from "./headToHead119.mjs";
+import { identity, identityOn, withinPort, adapterName, sheetInput, adapterIsHardware, SOFTWARE, SIDES } from "./headToHead119.mjs";
 
-export { identity, sheetInput, adapterIsHardware, SOFTWARE, SIDES };
+export { identity, identityOn, withinPort, adapterName, sheetInput, adapterIsHardware, SOFTWARE, SIDES };
 export const REPS = 20, WARMUP = 3, FASTER = 0.9, AT = 21;
 export const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 

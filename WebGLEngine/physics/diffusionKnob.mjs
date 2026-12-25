@@ -47,8 +47,8 @@ import { warmthOfKelvin, kelvinOfWarmth, SCENARIOS } from "./blobKelvin.js";
 import { lcg } from "./blobThermal.js";
 
 export const SCEN = SCENARIOS.bacterium;
-export const DT = 1 / 60;
-export const SEED0 = 20260715;
+const DT = 1 / 60;
+const SEED0 = 20260715;
 // The tempK slider as physics-lab.html declares it. The half-range is what a knob search must be able to
 // resolve, and it is READ FROM THE SCENE rather than chosen here.
 export const KNOB = { min: 250, max: 373 };

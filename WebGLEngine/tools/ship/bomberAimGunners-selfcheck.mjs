@@ -16,6 +16,7 @@
 //   B12 reading 5 content with 64                -> 1 red (the readings)
 // B10 first went 0 red: no planted world had today's aim fair and asked that reading 1 leave it out. The readings row now does.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

@@ -45,6 +45,7 @@
 // SABOTAGED 2026-12-24 (the aim moved to brain/bomberSharpPass.mjs and the page took it; Q2 to Q11 were made in the tool, where it was then), on temporary copies: D1 a new object where nothing changes 1 | D2 the guide set once, not
 //   read afresh 2 | D3 the bomber on it too 1 | D4 the last trainer left off 2 | D5 the page's guide lost 2 | D6 the closing speed the other way 3 | D7 the pilot not on it 2.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

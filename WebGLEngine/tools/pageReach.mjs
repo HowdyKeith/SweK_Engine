@@ -57,7 +57,7 @@ export function allPages(root) {
 }
 
 /** Which of them does server.html actually mention? */
-export function linkedPages(root) {
+function linkedPages(root) {
     const src = fs.readFileSync(path.join(root, "server.html"), "utf8");
     return new Set(allPages(root).filter((p) => src.includes(p)));
 }

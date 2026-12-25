@@ -163,13 +163,21 @@ console.log();
 // v4834 -- a second emission of the table below stood here, arrived from the other line at a merge with the same
 // title and five of its thirteen columns; gateReport-selfcheck's identity row found two tables wearing one
 // (gate, title) once the report was re-taken. The fuller one is kept.
+// 2026-12-23 -- the material half (metalFresnel-selfcheck.mjs renders with it and holds the sabotages); here, its arithmetic.
+{
+    const M = await import("./conductorFresnel.mjs"), near = (a, b, e = 1e-12) => Math.abs(a - b) <= e, gold = M.metalMaterial("gold"), s = M.metalColour(M.metalMaterial("gold", "schlick")), F0 = METALS.gold.eta.map((e, k) => conductorF(1, e, METALS.gold.kappa[k]));
+    ok("a metal as a material: metalColour reads this file's curve per channel, metalMaterial gives its three forms, oneChannel one channel of it",
+       [0, 0.2, 1].every((mu) => M.metalColour(gold).at(mu).every((v, k) => v === conductorF(mu, METALS.gold.eta[k], METALS.gold.kappa[k])) && s.at(mu).every((v, k) => near(v, schlickF(mu, F0[k])))) &&
+       M.metalColour(M.metalMaterial("gold", "flat")).flat && M.oneChannel(gold, 1).metal.eta === METALS.gold.eta[1]);
+    ok("...cosineAverage of Schlick is F0 + (1 - F0)/21, and scatterColour is all for a white mirror, nothing for a black one",
+       near(M.cosineAverage((mu) => schlickF(mu, 0.3)), 0.3 + 0.7 / 21, 2e-5) && near(M.scatterColour(1, 0.3), 1) && M.scatterColour(0, 0.3) === 0);
+}
 console.log("  ----  WHAT THIS DOES NOT CLAIM");
 console.log("  ----  THAT THE METAL CONSTANTS ARE RIGHT. n and k here are the widely-circulated RGB samples of");
 console.log("  ----  measured spectra, and three numbers are not a spectrum. Section 5 is deliberately a sweep");
 console.log("  ----  over (eta, kappa) so the finding does not rest on them.");
-console.log("  ----  NOR THAT ANYTHING IN THE ENGINE USES THIS YET. pathTracer.mjs and microsurfaceWalk.mjs");
-console.log("  ----  still compute Schlick with a three-channel F0. Substituting is a separate round with a");
-console.log("  ----  picture to look at, and the safe default is already proven here: tint = 1 IS Schlick.");
+console.log("  ----  NOR THAT A RENDERER READS IT RIGHT. pathTracer.mjs reads it since 2026-12-23, by angle and in every");
+console.log("  ----  place light leaves a metal; metalFresnel-selfcheck.mjs holds that against a random walk.");
 // *** v4558 -- THE MODULE'S ARGUMENT WAS ALREADY A TABLE AND ALREADY UNREADABLE. *** gateReport-selfcheck's
 // ratchet named this gate as arguing in numbers and emitting nothing, and it reached that list through the
 // one line at the foot of this file that prints conductorFresnel.reportLines(). Those lines are the right

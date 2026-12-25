@@ -154,10 +154,16 @@ export function satelliteFor(body, importer, opts = {}) {
  * @param importers [{ path, bytes, sha }] -- the ejecta measurement for THIS body, with git and size attached
  */
 export function fleetFor(body, importers = [], opts = {}) {
+    // 2026-12-21 (Round P) -- BY CODE UNIT, NOT localeCompare. localeCompare orders by the host's collation, which is case-folding
+    // (it put tools/ship/spriteStackPersp-selfcheck.mjs before spriteStackPRun-selfcheck.mjs, 'e' before 'R') and differs between
+    // locales, so the fleet's order was a property of the machine -- the thing this sort exists to prevent. orreryFleetScan's bake and
+    // orreryFleet-selfcheck's ordering row already used the plain code-unit order; the row went red the day two paths differed only
+    // in case at the first differing letter. beltFor below sorts with localeCompare too; no path in any belt differs that way today,
+    // and it is left as it is (not changed by me, said here).
     return (importers || [])
         .filter((f) => f && f.path)
         .slice()
-        .sort((x, y) => String(x.path).localeCompare(String(y.path)))
+        .sort((x, y) => { const a = String(x.path), b = String(y.path); return a < b ? -1 : a > b ? 1 : 0; })
         .map((f) => satelliteFor(body, f, opts));
 }
 
@@ -939,5 +945,33 @@ export const COMMIT_BELT_DRIFT_20261221 = Object.freeze({
             why: "arrived as server.html's \"ultron\" avatar choice (87e53519: the neural orb's two files, types erased, with LICENSE, NOTICE and PROVENANCE)" }),
         "nightglass-afterstrike": Object.freeze({ now: Object.freeze(["0b8f261b"]),
             why: "arrived as bomber.html's Afterstrike effects (0b8f261b: kevintngo/nightglass-afterstrike's two effect libraries, MIT)" }),
+    }),
+});
+
+// 2026-12-22 -- two arrivals: vendor/handcraft (kevintngo's 64 hand motions and the code that fits them to another hand) and vendor/emotes (kevintngo's
+// rigged character and its body clips), both MIT, both for finger-layer.html.
+export const COMMIT_BELT_DRIFT_20261222 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261221,
+    at: "2026-12-22",
+    bodiesNow: 39,   // 37 -> 39, handcraft and emotes
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261221.arrivedSince4475,
+        handcraft: Object.freeze({ now: Object.freeze(["a6582129"]),
+            why: "arrived as finger-layer.html's hand motions (a6582129: the library, its catalog and retarget/, MIT)" }),
+        emotes: Object.freeze({ now: Object.freeze(["a6582129"]),
+            why: "arrived as finger-layer.html's character (a6582129: the character file and its catalog, MIT)" }),
+    }),
+});
+// 2026-12-23 -- one arrival on top of 2026-12-22's record (at the merge of the two branches; on its own branch it stood on 2026-12-21's and made 38): vendor/visi, joshkim456/visi's face (MIT), the server.html avatar choice "visi".
+export const COMMIT_BELT_DRIFT_20261223 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261222,
+    at: "2026-12-23",
+    bodiesNow: 40,   // 39 -> 40, visi
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261222.arrivedSince4475,
+        "male-cns": Object.freeze({ now: Object.freeze(["4694f68a", "ec55c54c", "b9643f53", ...COMMIT_BELT_DRIFT_20261222.arrivedSince4475["male-cns"].now]),
+            why: COMMIT_BELT_DRIFT_20261222.arrivedSince4475["male-cns"].why + "; 2026-12-22 and 23 then added the fly day's three circuits, each with its PROVENANCE entry: lc4-direction-circuit.json (b9643f53), ear-circuit.json (ec55c54c) and jo-outputs.json (4694f68a)" }),
+        visi: Object.freeze({ now: Object.freeze(["20db0480"]),
+            why: "arrived as server.html's \"visi\" avatar choice (20db0480: the face's twenty-two core modules, types erased, with LICENSE and PROVENANCE)" }),
     }),
 });

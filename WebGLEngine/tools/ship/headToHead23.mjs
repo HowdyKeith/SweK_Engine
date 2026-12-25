@@ -11,7 +11,8 @@ import * as H16 from "./headToHead16.mjs";
 import * as X from "./headToHead21.mjs";
 
 export const TRAIN = Object.freeze({ from: 23000, to: 23023 }), HELD = Object.freeze({ from: 23100, to: 23139 }), IDS = Object.freeze({ from: 23200, to: 23399 });
-export const SECONDS = 160, ITERS = 300, SIGMA_FRAC = 0.1, PRICE = 0.02, FULL_THROTTLE = 0.9, EDGE_FRAC = X.EDGE_FRAC, WEIGHT_NAMES = X.WEIGHT_NAMES;
+export const SECONDS = 160, ITERS = 300, SIGMA_FRAC = 0.1, PRICE = 0.02, FULL_THROTTLE = 0.9;
+const EDGE_FRAC = X.EDGE_FRAC, WEIGHT_NAMES = X.WEIGHT_NAMES;
 export const GROUPS = Object.freeze(["L02", "L00"]);
 export const SEEDS = Object.freeze({ L02: Object.freeze([23001, 23002, 23003, 23004, 23005, 23006]), L00: Object.freeze([23011, 23012, 23013, 23014, 23015, 23016]) });
 export const LAMBDAS = Object.freeze({ L02: 0.02, L00: 0 });
@@ -83,10 +84,10 @@ export const litPricedRuns = (au, a) => au.lit[a].map((r) => ({ key: r.key, scor
 export const litPricedGain = (au, a) => { const p = litPricedRuns(au, a), q = litPricedRuns(au, "autopilot"); return avg(p.map((r, i) => r.score - q[i].score)); };
 const mk = (p) => ({ ...p, reading: B.readingOf(p) });
 /** `a` minus `b` on the per-id lit priced score, paired by id. */
-export const pairL = (au, a, b) => mk(B.paired(litPricedRuns(au, a), litPricedRuns(au, b)));
+const pairL = (au, a, b) => mk(B.paired(litPricedRuns(au, a), litPricedRuns(au, b)));
 /** `a` minus `b` on the plain lit score, and on the dark score, paired by id. */
 export const pairLitScore = (au, a, b) => H15.pairOf(au, a, b, "lit");
-export const pairDark = (au, a, b) => H15.pairOf(au, a, b, "dark");
+const pairDark = (au, a, b) => H15.pairOf(au, a, b, "dark");
 /** The per-id mean over the 8 shipped networks of the lit priced score, as a run list; and `a` minus that mean. */
 export const netMeanRuns = (au) => litPricedRuns(au, "autopilot").map((r, i) => ({ key: r.key, score: avg(NET8.map((a) => litPricedRuns(au, a)[i].score)), bad: false }));
 export const pairNets = (au, a) => mk(B.paired(litPricedRuns(au, a), netMeanRuns(au)));

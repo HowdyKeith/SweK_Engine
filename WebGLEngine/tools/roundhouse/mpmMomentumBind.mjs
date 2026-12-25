@@ -21,7 +21,7 @@ import { makeGrid } from "../../physics/mpm/transfer.mjs";
 import { lame } from "../../physics/mpm/constitutive.mjs";
 import { restBlock, step } from "../../physics/mpm/step.mjs";
 
-export const MPMMOM_OBSERVABLES = [
+const MPMMOM_OBSERVABLES = [
     "pxStart", "pxEnd", "pxErrFrac", "momentumHolds",
     "massStart", "massEnd", "massHolds", "floorOffset", "steps", "landed",
 ];
@@ -31,7 +31,7 @@ export const MPMMOM_MODES = ["slide", "mass", "edgefloor"];
 // *** THE FLOOR SITS THREE CELLS IN, AND THAT IS THE POINT OF THE DEVICE RATHER THAN A TUNING CHOICE. ***
 const DEF = { steps: 480, dt: 1 / 240, gy: -9.81, E: 500, nu: 0.3, lo: 3, vx: 1.5, n: 5 };
 
-export function mpmMomDefaults(hyp) {
+function mpmMomDefaults(hyp) {
     const h = { mode: "slide", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

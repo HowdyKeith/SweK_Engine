@@ -7,6 +7,7 @@
 //   N3 every attack recorded, not only the first                      -> 2 red (seed 15, the source row)
 //   N4 reading 2's "twice" made "once"                                -> 1 red (the readings row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

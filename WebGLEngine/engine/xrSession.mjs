@@ -88,7 +88,8 @@ export function viewportFor(layer, view) {
 }
 
 /** Session states. Named rather than boolean, because "requesting" is a real state a double-click can hit. */
-export const XR_IDLE = "idle", XR_REQUESTING = "requesting", XR_ACTIVE = "active", XR_ENDING = "ending";
+export const XR_IDLE = "idle", XR_REQUESTING = "requesting", XR_ACTIVE = "active";
+const XR_ENDING = "ending";
 
 /**
  * Feature detection that fails SAFE and says why. Never throws: a browser without WebXR, an insecure origin,

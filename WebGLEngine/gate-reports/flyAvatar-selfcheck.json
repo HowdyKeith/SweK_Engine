@@ -1,0 +1,346 @@
+{
+ "gate": "tools/ship/flyAvatar-selfcheck.mjs",
+ "at": "2026-12-23",
+ "tables": [
+  {
+   "title": "QB4: milliseconds for one 192 x 192 frame, median of 60 (a state over 6 ms is read up to three times)",
+   "columns": [
+    "state",
+    "median ms",
+    "against 6"
+   ],
+   "rows": [
+    [
+     "rest",
+     4.707,
+     "inside"
+    ],
+    [
+     "groom",
+     4.794,
+     "inside"
+    ],
+    [
+     "walk",
+     3.468,
+     "inside"
+    ],
+    [
+     "feed",
+     3.763,
+     "inside"
+    ],
+    [
+     "freeze",
+     3.989,
+     "inside"
+    ],
+    [
+     "sing",
+     4.004,
+     "inside"
+    ],
+    [
+     "takeoff",
+     4.419,
+     "inside"
+    ],
+    [
+     "flight",
+     4.144,
+     "inside"
+    ],
+    [
+     "caught",
+     3.693,
+     "inside"
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "the 12 recorded episodes and what the replay shows (ticks per state; flee is a walk at twice the pace)",
+   "columns": [
+    "episode",
+    "ticks",
+    "hash",
+    "feed",
+    "freeze",
+    "flee",
+    "walk",
+    "caught"
+   ],
+   "rows": [
+    [
+     "reflex/1",
+     161,
+     "b09ab4e8",
+     36,
+     84,
+     30,
+     11,
+     0
+    ],
+    [
+     "fleeAll/1",
+     161,
+     "f0fc462d",
+     14,
+     5,
+     97,
+     45,
+     0
+    ],
+    [
+     "freeze/1",
+     42,
+     "7531e16f",
+     14,
+     27,
+     0,
+     0,
+     1
+    ],
+    [
+     "hide/1",
+     161,
+     "a824c1bd",
+     1,
+     0,
+     101,
+     59,
+     0
+    ],
+    [
+     "reflex/2",
+     161,
+     "0cd1da24",
+     34,
+     99,
+     12,
+     16,
+     0
+    ],
+    [
+     "fleeAll/2",
+     161,
+     "516060c6",
+     20,
+     7,
+     86,
+     48,
+     0
+    ],
+    [
+     "freeze/2",
+     40,
+     "187ae00d",
+     6,
+     33,
+     0,
+     0,
+     1
+    ],
+    [
+     "hide/2",
+     161,
+     "f645e4c6",
+     1,
+     0,
+     104,
+     56,
+     0
+    ],
+    [
+     "reflex/3",
+     21,
+     "fe23d3ca",
+     8,
+     2,
+     10,
+     0,
+     1
+    ],
+    [
+     "fleeAll/3",
+     21,
+     "7435ce1d",
+     8,
+     1,
+     11,
+     0,
+     1
+    ],
+    [
+     "freeze/3",
+     27,
+     "9a22aa5a",
+     8,
+     18,
+     0,
+     0,
+     1
+    ],
+    [
+     "hide/3",
+     161,
+     "3faa3a12",
+     1,
+     0,
+     98,
+     62,
+     0
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "the 27 registered rows and where each is read",
+   "columns": [
+    "id",
+    "price",
+    "where it is read"
+   ],
+   "rows": [
+    [
+     "QA1",
+     90,
+     "this gate"
+    ],
+    [
+     "QA2",
+     92,
+     "this gate"
+    ],
+    [
+     "QA3",
+     85,
+     "this gate"
+    ],
+    [
+     "QA4",
+     88,
+     "this gate"
+    ],
+    [
+     "QA5",
+     80,
+     "this gate"
+    ],
+    [
+     "QA6",
+     70,
+     "this gate"
+    ],
+    [
+     "QB1",
+     92,
+     "this gate"
+    ],
+    [
+     "QB2",
+     78,
+     "this gate"
+    ],
+    [
+     "QB3",
+     75,
+     "this gate"
+    ],
+    [
+     "QB4",
+     60,
+     "this gate"
+    ],
+    [
+     "QB5",
+     85,
+     "the Run gate (headless Chromium)"
+    ],
+    [
+     "QB6",
+     70,
+     "a person's words"
+    ],
+    [
+     "QC1",
+     92,
+     "the Run gate (headless Chromium)"
+    ],
+    [
+     "QC2",
+     88,
+     "the Run gate (headless Chromium)"
+    ],
+    [
+     "QC3",
+     85,
+     "the Run gate (headless Chromium)"
+    ],
+    [
+     "QC4",
+     70,
+     "the Run gate (headless Chromium)"
+    ],
+    [
+     "QC5",
+     80,
+     "the Run gate (headless Chromium)"
+    ],
+    [
+     "QD1",
+     90,
+     "this gate"
+    ],
+    [
+     "QD2",
+     85,
+     "this gate"
+    ],
+    [
+     "QD3",
+     65,
+     "this gate"
+    ],
+    [
+     "QD4",
+     80,
+     "the Run gate (headless Chromium)"
+    ],
+    [
+     "QD5",
+     55,
+     "a person's words"
+    ],
+    [
+     "QH1",
+     60,
+     "records and other gates"
+    ],
+    [
+     "QH2",
+     85,
+     "records and other gates"
+    ],
+    [
+     "QH3",
+     75,
+     "records and other gates"
+    ],
+    [
+     "QH4",
+     80,
+     "records and other gates"
+    ],
+    [
+     "QH5",
+     95,
+     "records and other gates"
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

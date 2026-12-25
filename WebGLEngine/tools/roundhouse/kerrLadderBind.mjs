@@ -64,7 +64,7 @@ import { kerrCircularE, kerrCircularL } from "../../physics/blackhole/kerrLadder
 import { isco, photonOrbits, outerHorizon } from "../../physics/blackhole/kerr.js";
 
 import { pathToFileURL } from "node:url";
-export const KERRLADDER_OBSERVABLES = [
+const KERRLADDER_OBSERVABLES = [
     "photonMeasured", "photonClosedForm", "photonErr", "photonWorstErr", "photonRows",
     "iscoMeasured", "iscoReference", "iscoRadiusErr", "iscoWorstRadiusErr",
     "energyAtIsco", "energyAnchor", "energyErr", "bindingFraction",

@@ -11,6 +11,7 @@
 // 2026-12-22 (docs/BOMBER-BEAM-SIZE.md): the source row now allows build's later layout options after bomberAltitude in the createBomber call.
 // The first draft's "none" plant gave REF +15, which counts as a winner for reading 4; it now gives +7. With the options unset, 8 gates that build bomber fights (bomberPage in the page included) stay green.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

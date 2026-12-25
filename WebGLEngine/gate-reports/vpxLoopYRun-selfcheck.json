@@ -1,0 +1,54 @@
+{
+ "gate": "tools/ship/vpxLoopYRun-selfcheck.mjs",
+ "at": "2026-12-24",
+ "tables": [
+  {
+   "title": "A: the reader on two modelled flights in Round W's shape (NOT VPX)",
+   "columns": [
+    "row",
+    "the left of every pair lost",
+    "nothing lost"
+   ],
+   "rows": [
+    [
+     "Y0",
+     "HELD",
+     "HELD"
+    ],
+    [
+     "YL",
+     "HELD",
+     "MISSED"
+    ],
+    [
+     "YR",
+     "HELD",
+     "NOT READ"
+    ],
+    [
+     "YS",
+     "HELD",
+     "HELD"
+    ],
+    [
+     "YE",
+     "HELD",
+     "MISSED"
+    ],
+    [
+     "YN",
+     "HELD",
+     "MISSED"
+    ],
+    [
+     "YP",
+     "HELD",
+     "MISSED"
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

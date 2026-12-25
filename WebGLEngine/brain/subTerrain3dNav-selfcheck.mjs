@@ -58,6 +58,12 @@ console.log("\n2. THE TERRAIN");
     ok("!! passable under: keel 40 on the ridge (floor 65 - 10 = 55 against need 45.6) is passable; keel 49.4 (need exactly 55.0) is; keel 49.5 (55.1) is not", T.passableUnder(ridge, berg(0, 0, 25, 40)) && T.passableUnder(ridge, berg(0, 0, 25, 49.4)) && !T.passableUnder(ridge, berg(0, 0, 25, 49.5)));
     ok("!! only a berg with a finite keel is passable: an island (keel Infinity), a ship and a wall are not, however deep the floor", !T.passableUnder(flat(500), { type: "island", x: 0, y: 0, r: 10, keel: Infinity }) && !T.passableUnder(flat(500), { type: "ship", x: 0, y: 0, r: 10, keel: 20 }) && !T.passableUnder(flat(500), { type: "wall", x: 0, y: 0, r: 10, keel: 20 }) && !T.passableUnder(flat(500), berg(0, 0, 10, Infinity)) && T.passableUnder(flat(500), berg(0, 0, 10, 20)));
 }
+{
+    // FOLLOW-UP 34: noisyFloor, the reading error (its own rows are in brain/subRoughFloor-selfcheck.mjs; the identity row here)
+    const t0 = (x, y) => 40 + 0 * x * y;
+    ok("noisyFloor with sd 0 reads the floor exactly", T.noisyFloor(t0, 1, 2, 0)(3, 4) === 40);
+}
+
 console.log("\n3. THE DIVE");
 {
     const n = (x, y, h, o) => safe(() => T.nearOrAhead(x, y, h, o), null), o = (x, y, r = 10) => berg(x, y, r, 20);
@@ -99,6 +105,14 @@ console.log("\n4. THE FLIGHT");
     const tr = T.terrainFor(5), pts = [[10, 20], [-300, 45], [777, -12]];
     ok("floorOf: a terrain in missionTask's form reads missionTask.seabedAt at the point, and a function terrain is called with (x, y)",
         pts.every(([x, y]) => T.floorOf(tr, x, y) === MT.seabedAt(tr, x, y)) && T.floorOf((x, y) => 10 * x + y, 3, 4) === 34 && T.floorOf(tr, 10, 20) !== T.floorOf(tr, 777, -12));
+}
+{   // FOLLOW-UP 44: the height to hold, and a flight without the rule is the flight before it
+    const g = { x: 3, y: 4 }, rule = { within: 5, altitude: 3 };
+    ok("heightToHold: ALTITUDE without a rule and outside it, the rule's own height from exactly its distance in", T.heightToHold(null, g, 3, 4) === T.ALTITUDE && T.heightToHold(rule, g, 0, 0) === 3 && T.heightToHold(rule, g, -0.1, 0) === T.ALTITUDE);
+}
+{   // FOLLOW-UP 45: how far ahead the floor is read
+    const ramp = (x) => 100 - x;
+    ok("shallowestAhead: 20 m ahead when nothing is said, further when told, never past the reach", T.shallowestAhead(ramp, 0, 0, 0) === 80 && T.shallowestAhead(ramp, 0, 0, 0, 80) === 20 && T.shallowestAhead(ramp, 0, 0, 0, 80, 50) === 60);
 }
 console.log(fails === 0 ? "\nall checks pass" : `\n${fails} FAIL`);
 process.exit(fails === 0 ? 0 : 1);
