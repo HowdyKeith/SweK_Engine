@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flyrealrun-eec52c99-tqla0z",
+ "kind": "gate",
+ "gate": "tools/ship/flyRealRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-25T06:58:11Z",
+ "commit": "eec52c99bbb536dce11ce4fcf2582569f13a9d0b",
+ "by": "vm",
+ "timeoutS": 1200,
+ "note": "real flies' page gate after the repair: 69 rows, software drawing, about 5 to 7 minutes here; unscored; best while the PC is otherwise quiet, but it need not be"
+}
