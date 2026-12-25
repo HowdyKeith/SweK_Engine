@@ -7205,3 +7205,51 @@ Nothing else of the file was seen. Between the build and the read, only 26.7 and
 - **CHOOSES is nearer its bound than 27.4 guessed.** 0.750 on 36 arrivals is 0.69 standard errors above 0.70 (computed), where the design study's 0.867 on 45 was 3.3. At five times the days the standard error falls to about 0.032 (computed) -- so if the true share is near 0.75, CHOOSES holds; if it is near 0.70, it is a coin flip. The forecast of 0.92 was too confident, and I am **not** changing it: 27.4 is registered.
 - **PPL1 missed, just.** 0.616 on 73 arrivals is 0.29 standard errors above 0.60 (computed). PPL1 was forecast at 0.85.
 - It says nothing about whether the day's own fly beats chance at the day's own lives, which is what CHOOSES asks and only the registered run answers.
+
+### 27.8 The one read: FOLLOWS SUPPORTED, and every row held
+
+`brain/flyDay-stage15a.node.json` was committed unread at **245d47320** (1,289,287 bytes, sha256 c92ccd2343d4be64…; 7,400 walks in 76 s on four workers, load 2.65 → 3.66). The reader was committed at **2ece845b8**, before the run existed. `node tools/flyDayStage15aAgg.mjs brain/flyDay-stage15a.node.json` was then run **once**. Its own last line: *the run's modules that differ from the files as they are now: none.*
+
+| row | what came | holds |
+| --- | --- | --- |
+| FILES | the registered node run; the plume's copy and the three forage files committed; 740 jobs in order; LEARNED's, FROZEN's and RECOVOFF's forage days bit-equal to stage 3's committed days for those flies; the four kept walks whole | **HOLDS** |
+| SAME-DRIVE | the read-out is the fly's own at **3,300 of 3,300** visits, worst difference **0** | **HOLDS** |
+| CHOOSES | LEARNED at END **0.855** (142 of 166, SE 0.027; 334 of 500 reached neither) — 5.69 SE above 0.70 (computed) | **HOLDS** |
+| NOON | LEARNED at NOON **0.842** (176 of 209, SE 0.025) — 5.63 SE above 0.70 (computed) | **HOLDS** |
+| CHANCE | FROZEN at END **0.475** (86 of 181, SE 0.037) — 0.67 SE below a half (computed) | **HOLDS** |
+| STUCK | RECOVOFF at END reached a source on **8 of 500** walks, against the bound of 10 | **HOLDS** |
+| SWITCH | of the **84** pairs that ended at a source at both times, **45** ended at different sources (0.536, SE 0.054; 0.66 SE above a half, computed) | **HOLDS** |
+| PPL1 | PPL1 at END **0.537** (172 of 320, SE 0.028) | **HOLDS** |
+| OPEN | **0.489** at NOON and **0.511** at END, summing to 1 as they must | **HOLDS** |
+| FEWER | LEARNED reached a source on **375 of 1,000** walks, OPEN on **786** | **HOLDS** |
+| **FOLLOWS (claim)** | CHOOSES, NOON, CHANCE and STUCK all hold | **SUPPORTED** |
+
+**Brier: 0.0496 over 11 terms** (computed; every forecast came true, so each term is (1 − p)², and the worst single term is SWITCH's 0.36, forecast at 0.40 and held).
+
+**The five arms, at both times** (food / other / neither of 500 walks, and the share):
+
+| arm | NOON | share | END | share | sniffs a walk | through | median arrival |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LEARNED | 176 / 33 / 291 | **0.842** | 142 / 24 / 334 | **0.855** | 950 | 52.7% | 79 s |
+| FROZEN | 95 / 86 / 319 | 0.525 | 86 / 95 / 319 | **0.475** | 1,121 | 45.2% | 87 s |
+| RECOVOFF | 165 / 8 / 327 | 0.954 | 8 / 0 / 492 | 1.000 | 639 | 38.3% | 76 s |
+| PPL1 | 159 / 154 / 187 | 0.508 | 172 / 148 / 180 | **0.537** | 1,017 | 78.8% | 67 s |
+| OPEN | 192 / 201 / 107 | 0.489 | 201 / 192 / 107 | 0.511 | 941 | 100% | 62 s |
+
+**What the numbers say.**
+- **The memory chooses the plume.** The day's fly walked to the source carrying the food on 0.855 of the walks that arrived at one, after a forage act in which the meanings had swapped at visit 15, and on 0.842 before the swap. The same weights never taught went to the food's source on 0.475 — a coin. **That is stage 15a's claim, and it held.**
+- **It costs arrivals.** LEARNED arrived on 375 of 1,000 walks and OPEN on 786: blocking half the whiffs (52.7% through) halves the arrivals, as 27.4's FEWER said it would. The memory buys the right source by giving up more than half the walks.
+- **The switch is real but thin.** Only 84 of LEARNED's 500 pairs ended at a source at **both** times, and 45 of those went to different sources. SWITCH held, with 2 walks to spare over "more than half" (43 of 84 would have done it). It was the row I forecast lowest (0.40), and the one that nearly fell.
+- **RECOVOFF is the sharpest learner and the most stuck.** Its forage days show the largest D before the swap (PRE 0.748, pooled over 100 days) and a reversed one after it (E2 −0.373); at NOON it reached the food's source on 0.954 of its arrivals, better than the day's own fly. After the swap it reached a source at all on 8 of 500 walks: it had learned both smells were bad and would not follow either. **A fly that cannot forget is the best navigator in the morning and almost housebound in the evening.**
+- **PPL1's walks look like chance and its forage days like nothing:** D of 0.084 in PRE, against LEARNED's 0.634 and FROZEN's 0.010, and a walk share of 0.537. It let 78.8% of its sniffs through — the most of any arm with a mushroom body — so it arrived most often (633 of 1,000) and chose worst. Silencing the punishment teachers does not make a fly ignore smells; it makes it follow both.
+- **FROZEN is flat in every window** (E1 −0.004, PRE 0.010, E2 −0.007, POST −0.050), which is what a fly that is never taught should look like, and is the check that D is measuring teaching and not the world.
+- **The east source is reached more often than the west:** LEARNED 224 east against 151 west, OPEN 434 against 352 (0.552 of its arrivals, computed). The west plume is the same recording 60 s later, and that one recording is not symmetric in time — 27.6's first entry, now measured.
+- **The four kept walks show the switch in one seed.** Day 0's walk 0 (seed 1820000001) reached nothing in its 3 minutes at NOON (2,492 sniffs, 230 through) and the east source in 73.3 s at END (1,099 sniffs, 717 through). Day 1's walk 5 reached the east source at NOON (113.3 s) and nothing at END. The same wind, the same sniff stream: only the memory differed.
+
+**The try-out was pessimistic** (27.7): it put CHOOSES at 0.750 on 36 arrivals and had SWITCH and PPL1 missing. The registered run, at five times the days and on the day's own lives, gave 0.855 on 166 and held both. The design study's 0.867 on 45 was the nearer guess.
+
+**Warts in the read, recorded and not fixed here:**
+- The kept lines print *"it ended - cm from them"* for a walk that reached neither source: `recordOf` keeps a walk's samples, outcome and sniffs but not its last two distances, so the reader has nothing to put there. The walk's own columns are in the file and give it, unread.
+- The reported D uses stage 3's committed flower order for the life, which is the same whatever fly walks it, so PPL1's D is comparable with the others' even though stage 3 never ran a lesioned fly.
+
+**Still not checked** (27.6 stands unchanged): no wiring from the mushroom body to the walk — the memory gates the smell by a rule chosen in 27.2, not through neurons; one recording standing for two sources; no mixture; the walker still behavioural; nothing of this in the day or on the page. **That last one is 15b.**
