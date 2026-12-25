@@ -102,3 +102,11 @@ It is in order of what matters most. Stop wherever you like.
 - [ ] Read through the list. Nothing is on it that a slip of the finger should not reach: locks and garage doors must be missing, and a freezer or a heater must have a red cover. If something is there that should not be, send its name.
 - [ ] Press the star beside the ones you use most. They come first on the wall, also after a reload.
 - [ ] With a friend in the town through the link: they see a private home. Tick **Friends in my town may use these too**: they can switch a lamp. Untick it again.
+
+## 14. The camera, and a film on your TV, in Avatar Town, about 10 minutes
+- [ ] Press **Camera**. Your avatar holds one, and the panel shows what it sees. Drag to aim it, turn the wheel to zoom, and try **Selfie** and **On its stand**.
+- [ ] Press **Film**, walk up to Ada, talk with her, and press **Stop**. Play the film: it moves smoothly, her words are written on it, and you hear the town. Where this computer has a voice of its own you hear her too.
+- [ ] Press **Send to a TV**. Your TV is in the list. Choose it: some ask for a PIN the first time. The film plays there, with its sound. If your TV is not in the list, note its make and model: only TVs with AirPlay or Google Cast can be reached so far.
+- [ ] Press **Save**. Note whether the file ends in `.mp4` or `.webm`, and whether your phone plays it.
+- [ ] Press **Film another**, then **Show it live on a TV**. Note how far the TV is behind, and whether the town still draws smoothly.
+- [ ] Open **Sound and size**, tick **my voice**, and film yourself talking. Your voice is on the film and you do not hear yourself while filming.

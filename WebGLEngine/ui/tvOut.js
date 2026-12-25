@@ -105,7 +105,7 @@ export async function pickTv(anchor, { audioOption = false } = {}) {
         }
         if (audioOption) { const lab = document.createElement("label"); lab.style.cssText = "display:flex;gap:6px;align-items:center;padding:4px 6px;color:#c8d2e2;cursor:pointer"; cb = document.createElement("input"); cb.type = "checkbox"; lab.appendChild(cb); lab.appendChild(document.createTextNode("with this tab's sound (the browser asks once)")); box.appendChild(lab); }
         const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel"; cancel.style.cssText = "margin-top:4px;padding:4px 8px;background:none;color:#8c98ad;border:none;cursor:pointer"; cancel.onclick = () => close(null);
-        box.appendChild(cancel); document.body.appendChild(box); addEventListener("keydown", esc);
+        box.appendChild(cancel); document.body.appendChild(box); addEventListener("keydown", esc); { const r2 = box.getBoundingClientRect(); if (r2.bottom > window.innerHeight - 8) box.style.top = Math.max(8, window.innerHeight - 8 - r2.height) + "px"; const b1 = box.querySelector("button"); if (b1) b1.focus(); }   // 2026-12-24 -- the whole list is on the screen when the button is low on it, and the keys go to it
     });
 }
 

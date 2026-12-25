@@ -87,11 +87,10 @@ const SCRIPT = `async () => {
         view.destroy(); c.remove();
         return { lit, corner: px[3], rgb: m.map((x) => Math.round(x / Math.max(1, lit))) };
     };
-    const angry = await drawn("angry"), calm = await drawn("calm");
     const f = document.createElement("iframe"); f.src = "/visi-avatar.html?embed=1"; f.style.cssText = "width:200px;height:200px"; document.body.appendChild(f);
-    await new Promise((r) => f.onload = r); await wait(300);
-    const b = f.contentDocument.body.dataset, start = [b.visi, b.activity, b.feeling].join();
-    f.contentWindow.postMessage({ type: "swek:talking", on: true }, location.origin); f.contentWindow.postMessage({ type: "swek:move", move: "error" }, location.origin); await wait(200);
+    const [angry, calm] = await Promise.all([drawn("angry"), drawn("calm"), new Promise((r) => f.onload = r)]);   // 2026-12-24 -- at once, and it waits for the face to say it is there and not for a fixed time
+    const b = f.contentDocument.body.dataset, until = async (ok) => { const t = performance.now(); while (!ok() && performance.now() - t < 9000) await wait(20); }; await until(() => b.visi && b.activity); const start = [b.visi, b.activity, b.feeling].join();
+    f.contentWindow.postMessage({ type: "swek:talking", on: true }, location.origin); f.contentWindow.postMessage({ type: "swek:move", move: "error" }, location.origin); await until(() => b.activity === "speaking" && b.feeling === "startled"); await wait(60);
     return { angry, calm, start, moved: [b.activity, b.feeling].join() };
 }`;
 const r = await runInEngineOrigin({ engineRoot: ENG, script: SCRIPT, timeoutMs: 90000 });

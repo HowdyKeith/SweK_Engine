@@ -3287,29 +3287,30 @@
   "tools/ship/vpxLoopRun-selfcheck.mjs": 120517,
   "tools/ship/vpxLoopSRun-selfcheck.mjs": 182092,
   "tools/ship/wetGroundRun-selfcheck.mjs": 73906,
-  "tools/ship/talkAloud-selfcheck.mjs": 5014,
+  "tools/ship/talkAloud-selfcheck.mjs": 2915,
   "tools/ship/townCrab-selfcheck.mjs": 52000,
   "tools/ship/avatarTouch-selfcheck.mjs": 1166,
   "tools/ship/townCar-selfcheck.mjs": 46990,
   "tools/ship/paintGlb-selfcheck.mjs": 13348,
   "tools/ship/avatarMind-selfcheck.mjs": 2557,
   "tools/ship/avatarSees-selfcheck.mjs": 34777,
-  "tools/ship/tunnelLogin-selfcheck.mjs": 4643,
-  "tools/ship/frontDoor-selfcheck.mjs": 3574,
+  "tools/ship/tunnelLogin-selfcheck.mjs": 1017,
+  "tools/ship/frontDoor-selfcheck.mjs": 1976,
   "tools/ship/solidMaterials-selfcheck.mjs": 27911,
-  "tools/ship/changed-selfcheck.mjs": 9233,
+  "tools/ship/changed-selfcheck.mjs": 2760,
   "tools/ship/townLab-selfcheck.mjs": 66216,
   "tools/ship/townBrain-selfcheck.mjs": 17153,
   "tools/ship/makeAvatar-selfcheck.mjs": 49274,
-  "tools/ship/avatarTown-selfcheck.mjs": 3578,
+  "tools/ship/avatarTown-selfcheck.mjs": 7552,
   "tools/ship/flyAvatarPaintLong-selfcheck.mjs": 84043,
   "tools/ship/townFish-selfcheck.mjs": 27000,
   "tools/ship/townWorld-selfcheck.mjs": 10935,
   "tools/ship/bridgeRoutes-selfcheck.mjs": 161,
-  "tools/ship/hardwareSession-selfcheck.mjs": 3679,
-  "tools/ship/townFriends-selfcheck.mjs": 3320,
+  "tools/ship/hardwareSession-selfcheck.mjs": 2727,
+  "tools/ship/townFriends-selfcheck.mjs": 1275,
   "tools/ship/townPinball-selfcheck.mjs": 15000,
-  "tools/ship/townHome-selfcheck.mjs": 45000
+  "tools/ship/townHome-selfcheck.mjs": 45000,
+  "tools/ship/townCamera-selfcheck.mjs": 39600
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6500,7 +6501,8 @@
   "tools/ship/hardwareSession-selfcheck.mjs": 0,
   "tools/ship/townFriends-selfcheck.mjs": 0,
   "tools/ship/townPinball-selfcheck.mjs": 0,
-  "tools/ship/townHome-selfcheck.mjs": 0
+  "tools/ship/townHome-selfcheck.mjs": 0,
+  "tools/ship/townCamera-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9669,29 +9671,30 @@
   "tools/ship/vpxLoopRun-selfcheck.mjs": "2026-12-24T16:42:45.734Z",
   "tools/ship/vpxLoopSRun-selfcheck.mjs": "2026-12-24T16:45:48.074Z",
   "tools/ship/wetGroundRun-selfcheck.mjs": "2026-12-24T16:47:02.201Z",
-  "tools/ship/talkAloud-selfcheck.mjs": "2026-12-24T03:03:27.341Z",
+  "tools/ship/talkAloud-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
   "tools/ship/townCrab-selfcheck.mjs": "2026-12-24T21:57:58.000Z",
   "tools/ship/avatarTouch-selfcheck.mjs": "2026-12-24T03:03:28.700Z",
   "tools/ship/townCar-selfcheck.mjs": "2026-12-24T19:40:40.000Z",
   "tools/ship/paintGlb-selfcheck.mjs": "2026-12-24T03:03:42.233Z",
   "tools/ship/avatarMind-selfcheck.mjs": "2026-12-24T14:01:14.255Z",
   "tools/ship/avatarSees-selfcheck.mjs": "2026-12-24T14:01:49.219Z",
-  "tools/ship/tunnelLogin-selfcheck.mjs": "2026-12-24T15:13:24.962Z",
-  "tools/ship/frontDoor-selfcheck.mjs": "2026-12-24T14:53:50.447Z",
+  "tools/ship/tunnelLogin-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
+  "tools/ship/frontDoor-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
   "tools/ship/solidMaterials-selfcheck.mjs": "2026-12-24T14:02:17.333Z",
-  "tools/ship/changed-selfcheck.mjs": "2026-12-24T14:54:00.157Z",
+  "tools/ship/changed-selfcheck.mjs": "2026-12-25T02:22:24.000Z",
   "tools/ship/townLab-selfcheck.mjs": "2026-12-24T20:44:59.000Z",
   "tools/ship/townBrain-selfcheck.mjs": "2026-12-24T15:59:22.000Z",
   "tools/ship/makeAvatar-selfcheck.mjs": "2026-12-24T14:03:06.806Z",
-  "tools/ship/avatarTown-selfcheck.mjs": "2026-12-24T14:03:10.609Z",
+  "tools/ship/avatarTown-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
   "tools/ship/flyAvatarPaintLong-selfcheck.mjs": "2026-12-24T01:15:47.725Z",
   "tools/ship/townFish-selfcheck.mjs": "2026-12-24T21:21:52.000Z",
   "tools/ship/townWorld-selfcheck.mjs": "2026-12-24T14:53:42.696Z",
   "tools/ship/bridgeRoutes-selfcheck.mjs": "2026-12-24T14:54:04.776Z",
-  "tools/ship/hardwareSession-selfcheck.mjs": "2026-12-24T14:54:04.222Z",
-  "tools/ship/townFriends-selfcheck.mjs": "2026-12-24T14:53:46.409Z",
+  "tools/ship/hardwareSession-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
+  "tools/ship/townFriends-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
   "tools/ship/townPinball-selfcheck.mjs": "2026-12-25T01:00:36.000Z",
-  "tools/ship/townHome-selfcheck.mjs": "2026-12-25T01:29:17.000Z"
+  "tools/ship/townHome-selfcheck.mjs": "2026-12-25T01:29:17.000Z",
+  "tools/ship/townCamera-selfcheck.mjs": "2026-12-25T02:19:25.000Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -12800,7 +12803,8 @@
   "tools/ship/hardwareSession-selfcheck.mjs": 60000,
   "tools/ship/townFriends-selfcheck.mjs": 60000,
   "tools/ship/townPinball-selfcheck.mjs": 60000,
-  "tools/ship/townHome-selfcheck.mjs": 60000
+  "tools/ship/townHome-selfcheck.mjs": 60000,
+  "tools/ship/townCamera-selfcheck.mjs": 60000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -15986,7 +15990,8 @@
   "tools/ship/hardwareSession-selfcheck.mjs": true,
   "tools/ship/townFriends-selfcheck.mjs": true,
   "tools/ship/townPinball-selfcheck.mjs": true,
-  "tools/ship/townHome-selfcheck.mjs": true
+  "tools/ship/townHome-selfcheck.mjs": true,
+  "tools/ship/townCamera-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -19514,29 +19519,30 @@
   "tools/ship/vpxLoopRun-selfcheck.mjs": 120517,
   "tools/ship/vpxLoopSRun-selfcheck.mjs": 182092,
   "tools/ship/wetGroundRun-selfcheck.mjs": 73906,
-  "tools/ship/talkAloud-selfcheck.mjs": 5014,
+  "tools/ship/talkAloud-selfcheck.mjs": 2915,
   "tools/ship/townCrab-selfcheck.mjs": 52000,
   "tools/ship/avatarTouch-selfcheck.mjs": 1166,
   "tools/ship/townCar-selfcheck.mjs": 46990,
   "tools/ship/paintGlb-selfcheck.mjs": 13348,
   "tools/ship/avatarMind-selfcheck.mjs": 2557,
   "tools/ship/avatarSees-selfcheck.mjs": 34777,
-  "tools/ship/tunnelLogin-selfcheck.mjs": 4643,
-  "tools/ship/frontDoor-selfcheck.mjs": 3574,
+  "tools/ship/tunnelLogin-selfcheck.mjs": 1017,
+  "tools/ship/frontDoor-selfcheck.mjs": 1976,
   "tools/ship/solidMaterials-selfcheck.mjs": 27911,
-  "tools/ship/changed-selfcheck.mjs": 9233,
+  "tools/ship/changed-selfcheck.mjs": 2760,
   "tools/ship/townLab-selfcheck.mjs": 66216,
   "tools/ship/townBrain-selfcheck.mjs": 17153,
   "tools/ship/makeAvatar-selfcheck.mjs": 49274,
-  "tools/ship/avatarTown-selfcheck.mjs": 3578,
+  "tools/ship/avatarTown-selfcheck.mjs": 7552,
   "tools/ship/flyAvatarPaintLong-selfcheck.mjs": 84043,
   "tools/ship/townFish-selfcheck.mjs": 27000,
   "tools/ship/townWorld-selfcheck.mjs": 10935,
   "tools/ship/bridgeRoutes-selfcheck.mjs": 161,
-  "tools/ship/hardwareSession-selfcheck.mjs": 3679,
-  "tools/ship/townFriends-selfcheck.mjs": 3320,
+  "tools/ship/hardwareSession-selfcheck.mjs": 2727,
+  "tools/ship/townFriends-selfcheck.mjs": 1275,
   "tools/ship/townPinball-selfcheck.mjs": 15000,
-  "tools/ship/townHome-selfcheck.mjs": 45000
+  "tools/ship/townHome-selfcheck.mjs": 45000,
+  "tools/ship/townCamera-selfcheck.mjs": 39600
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -22601,29 +22607,30 @@
   "tools/ship/vpxLoopRun-selfcheck.mjs": "2026-12-24T16:42:45.734Z",
   "tools/ship/vpxLoopSRun-selfcheck.mjs": "2026-12-24T16:45:48.074Z",
   "tools/ship/wetGroundRun-selfcheck.mjs": "2026-12-24T16:47:02.201Z",
-  "tools/ship/talkAloud-selfcheck.mjs": "2026-12-24T03:03:27.341Z",
+  "tools/ship/talkAloud-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
   "tools/ship/townCrab-selfcheck.mjs": "2026-12-24T21:57:58.000Z",
   "tools/ship/avatarTouch-selfcheck.mjs": "2026-12-24T03:03:28.700Z",
   "tools/ship/townCar-selfcheck.mjs": "2026-12-24T19:40:40.000Z",
   "tools/ship/paintGlb-selfcheck.mjs": "2026-12-24T03:03:42.233Z",
   "tools/ship/avatarMind-selfcheck.mjs": "2026-12-24T14:01:14.255Z",
   "tools/ship/avatarSees-selfcheck.mjs": "2026-12-24T14:01:49.219Z",
-  "tools/ship/tunnelLogin-selfcheck.mjs": "2026-12-24T15:13:24.962Z",
-  "tools/ship/frontDoor-selfcheck.mjs": "2026-12-24T14:53:50.447Z",
+  "tools/ship/tunnelLogin-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
+  "tools/ship/frontDoor-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
   "tools/ship/solidMaterials-selfcheck.mjs": "2026-12-24T14:02:17.333Z",
-  "tools/ship/changed-selfcheck.mjs": "2026-12-24T14:54:00.157Z",
+  "tools/ship/changed-selfcheck.mjs": "2026-12-25T02:22:24.000Z",
   "tools/ship/townLab-selfcheck.mjs": "2026-12-24T20:44:59.000Z",
   "tools/ship/townBrain-selfcheck.mjs": "2026-12-24T15:59:22.000Z",
   "tools/ship/makeAvatar-selfcheck.mjs": "2026-12-24T14:03:06.806Z",
-  "tools/ship/avatarTown-selfcheck.mjs": "2026-12-24T14:03:10.609Z",
+  "tools/ship/avatarTown-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
   "tools/ship/flyAvatarPaintLong-selfcheck.mjs": "2026-12-24T01:15:47.725Z",
   "tools/ship/townFish-selfcheck.mjs": "2026-12-24T21:21:52.000Z",
   "tools/ship/townWorld-selfcheck.mjs": "2026-12-24T14:53:42.696Z",
   "tools/ship/bridgeRoutes-selfcheck.mjs": "2026-12-24T14:54:04.776Z",
-  "tools/ship/hardwareSession-selfcheck.mjs": "2026-12-24T14:54:04.222Z",
-  "tools/ship/townFriends-selfcheck.mjs": "2026-12-24T14:53:46.409Z",
+  "tools/ship/hardwareSession-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
+  "tools/ship/townFriends-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
   "tools/ship/townPinball-selfcheck.mjs": "2026-12-25T01:00:36.000Z",
-  "tools/ship/townHome-selfcheck.mjs": "2026-12-25T01:29:17.000Z"
+  "tools/ship/townHome-selfcheck.mjs": "2026-12-25T01:29:17.000Z",
+  "tools/ship/townCamera-selfcheck.mjs": "2026-12-25T02:19:25.000Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -37156,7 +37163,8 @@
    73906
   ],
   "tools/ship/talkAloud-selfcheck.mjs": [
-   5014
+   16498,
+   2915
   ],
   "tools/ship/townCrab-selfcheck.mjs": [
    16498,
@@ -37179,16 +37187,19 @@
    34777
   ],
   "tools/ship/tunnelLogin-selfcheck.mjs": [
-   4643
+   16498,
+   1017
   ],
   "tools/ship/frontDoor-selfcheck.mjs": [
-   3574
+   16498,
+   1976
   ],
   "tools/ship/solidMaterials-selfcheck.mjs": [
    27911
   ],
   "tools/ship/changed-selfcheck.mjs": [
-   9233
+   16498,
+   2760
   ],
   "tools/ship/townLab-selfcheck.mjs": [
    16498,
@@ -37202,7 +37213,8 @@
    49274
   ],
   "tools/ship/avatarTown-selfcheck.mjs": [
-   3578
+   16498,
+   7552
   ],
   "tools/ship/flyAvatarPaintLong-selfcheck.mjs": [
    84043
@@ -37218,10 +37230,12 @@
    161
   ],
   "tools/ship/hardwareSession-selfcheck.mjs": [
-   3679
+   16498,
+   2727
   ],
   "tools/ship/townFriends-selfcheck.mjs": [
-   3320
+   16498,
+   1275
   ],
   "tools/ship/townPinball-selfcheck.mjs": [
    16498,
@@ -37230,6 +37244,10 @@
   "tools/ship/townHome-selfcheck.mjs": [
    16498,
    45000
+  ],
+  "tools/ship/townCamera-selfcheck.mjs": [
+   16498,
+   39600
   ]
  },
  "contended": {
@@ -40317,7 +40335,8 @@
   "tools/ship/hardwareSession-selfcheck.mjs": false,
   "tools/ship/townFriends-selfcheck.mjs": false,
   "tools/ship/townPinball-selfcheck.mjs": false,
-  "tools/ship/townHome-selfcheck.mjs": false
+  "tools/ship/townHome-selfcheck.mjs": false,
+  "tools/ship/townCamera-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -43508,7 +43527,8 @@
   "tools/ship/hardwareSession-selfcheck.mjs": "alone",
   "tools/ship/townFriends-selfcheck.mjs": "alone",
   "tools/ship/townPinball-selfcheck.mjs": "alone",
-  "tools/ship/townHome-selfcheck.mjs": "alone"
+  "tools/ship/townHome-selfcheck.mjs": "alone",
+  "tools/ship/townCamera-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

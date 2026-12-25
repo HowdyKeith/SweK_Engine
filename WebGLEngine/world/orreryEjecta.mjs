@@ -636,6 +636,11 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/drawSurveyCmd.mjs",
         "tools/ship/spriteStackT-selfcheck.mjs",
         "tools/ship/spriteStackTRun-selfcheck.mjs",
+        // 2026-12-24 -- the camera an avatar holds in Avatar Town: the arm that holds it, the camera, the film, and their gate. They name the file, so that Node can load them too. Read off this gate.
+        "tools/ship/townCamera-selfcheck.mjs",
+        "ui/townFilm.mjs",
+        "world/townCamera.mjs",
+        "world/townReach.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
@@ -1016,6 +1021,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // 2026-12-23: the avatars that answer the AI; the rigged person is this pack's.
         "tools/ship/avatarBodies-selfcheck.mjs",
         "tools/ship/avatarVoice-selfcheck.mjs",
+        // 2026-12-24 -- the camera an avatar holds: its gate moves the rigged person's arm.
+        "tools/ship/townCamera-selfcheck.mjs",
         "ui/avatarOrientation.js",
         "ui/avatarSwitch.js",
     ]),

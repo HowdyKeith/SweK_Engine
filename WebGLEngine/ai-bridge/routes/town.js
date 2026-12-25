@@ -6,6 +6,7 @@
 //   POST /town/step    { room, key, name, avatar, x, z, y, head, doing, aboard, since, say }  ->  { ok, you, folk, lines, at }
 //   GET  /town/invite  this computer only: the addresses a friend could open
 //   GET, POST /town/home   the owner's real lamps and switches: ai-bridge/townHome.js says what is on the list and who may use it
+//   GET, POST /town/clip, GET /town/clip/<name>   a film on its way to a TV (ai-bridge/townClips.js): this computer and its own network only
 // WHAT A STRANGER WITH THE LINK CAN DO: be seen, and say a line of text. What they send is held to numbers, short plain text and the path of a .glb on this bridge, and is only ever drawn.
 // `key` is a page's own secret, so that nobody can move somebody else; the others are given a number in its place. Gate: tools/ship/townFriends-selfcheck.mjs.
 //
@@ -61,11 +62,15 @@ function step(d, now = Date.now()) {
 }
 /** A wish for a real lamp comes from a page of this bridge: a page on any other site is refused, whoever has it open. */
 const fromHere = (req) => { const h = req.headers || {}; if (/^cross-/.test(h["sec-fetch-site"] || "") || h["sec-fetch-site"] === "same-site") return false; if (!h.origin) return true; try { return new URL(h.origin).host === h.host; } catch (e) { return false; } };
-module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, owner = () => false }) {
+module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false }) {
     const u = req.url.split("?")[0]; if (!u.startsWith("/town/")) return false;
     if (u === "/town/home" && home && (req.method === "GET" || req.method === "POST")) {
         const mine = owner(req), broke = (e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500); if (req.method === "GET") { home.list({ mine }).then((l) => sendJson(l)).catch(broke); return true; }
         if (!fromHere(req)) { sendJson({ ok: false, error: "not from this page" }, 403); return true; } readJson((d) => home.act(d && typeof d === "object" ? d : {}, { mine }).then(([o, code]) => sendJson(o, code)).catch(broke)); return true;
+    }
+    if (clips && (u === "/town/clip" || u.startsWith("/town/clip/"))) {
+        const mine = owner(req), get = req.method === "GET" || req.method === "HEAD"; if (u === "/town/clip" && get) { sendJson({ ok: true, yours: mine, largest: clips.largest }); return true; } if (!mine || (!get && !fromHere(req))) { sendJson({ ok: false, error: mine ? "not from this page" : "only the computer that runs this engine, and its own network" }, 403); return true; }
+        if (get) { clips.serve(req, res, u.slice(11)); return true; } if (req.method === "POST" && u === "/town/clip") { clips.take(req).then(([o, code]) => sendJson(o, code)).catch((e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500)); return true; } sendJson({ ok: false, error: "GET or POST" }, 405); return true;
     }
     if (u === "/town/step" && req.method === "POST") { readJson((d) => sendJson(...step(d && typeof d === "object" ? d : {}))); return true; }
     if (u === "/town/invite" && req.method === "GET") { if (_isRemoteReq(req) || !_isTrustedReq(req)) { // a tunnel's visitors arrive from this very computer, so being local is not enough

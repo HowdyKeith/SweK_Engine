@@ -29,19 +29,23 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), nameRe = (names) =>
 export function loads(file, text) {
     const out = new Set(), dir = path.posix.dirname(file); for (const m of text.matchAll(/["'`](\.{0,2}\/?[\w./-]+\.(?:mjs|js|json|html|css|wasm|glb))(?:[?#][^"'`]*)?["'`]/g)) { const p = m[1].startsWith("/") ? m[1].slice(1) : /^\.\.?\//.test(m[1]) ? path.posix.join(dir, m[1]) : file.endsWith(".html") ? path.posix.join(dir, m[1]) : null; if (p && !p.startsWith("..") && p !== file) out.add(p); } return out;
 }
+/** What has been read, for a caller that asks more than once about a tree that stands still: the gate asks sixteen times, and reading 3,300 files each time was half of its six seconds. */
+export const memory = () => ({ text: new Map(), loads: new Map(), opens: new Map() });
+const textIn = (seen, f) => { if (!seen) return read(f); let t = seen.text.get(f); if (t === undefined) seen.text.set(f, t = read(f)); return t; };
+const opensPage = (seen, f, s) => { if (!seen) return BROWSER.test(s); let t = seen.opens.get(f); if (t === undefined) seen.opens.set(f, t = BROWSER.test(s)); return t; };
 /** Every page that reaches one of `files`. A page does not pass through another page: a link is not a load. */
-export function pagesLoading(files, root = ENG) {
-    const pages = fs.readdirSync(root).filter((f) => f.endsWith(".html")), want = new Set(files), known = new Map(), out = new Set();
-    const of = (f) => { let l = known.get(f); if (!l) { l = /\.(html|mjs|js)$/.test(f) ? [...loads(f, read(f))].filter((x) => !x.endsWith(".html")) : []; known.set(f, l); } return l; };
-    for (const p of pages) { const seen = new Set([p]), todo = [p]; while (todo.length) { const f = todo.pop(); if (want.has(f)) { out.add(p); break; } for (const x of of(f)) if (!seen.has(x)) { seen.add(x); todo.push(x); } } } return out;
+export function pagesLoading(files, root = ENG, seen = null) {
+    const pages = fs.readdirSync(root).filter((f) => f.endsWith(".html")), want = new Set(files), known = seen ? seen.loads : new Map(), out = new Set();
+    const of = (f) => { let l = known.get(f); if (!l) { l = /\.(html|mjs|js)$/.test(f) ? [...loads(f, textIn(seen, f))].filter((x) => !x.endsWith(".html")) : []; known.set(f, l); } return l; };
+    for (const p of pages) { const been = new Set([p]), todo = [p]; while (todo.length) { const f = todo.pop(); if (want.has(f)) { out.add(p); break; } for (const x of of(f)) if (!been.has(x)) { been.add(x); todo.push(x); } } } return out;
 }
 /** gate -> why, for every gate one of `changed` (engine paths) can reach. `fresh` are those added or taken away, which a listing of their folder would show. */
-export function choose(changed, { fresh = [], graph = null, record = readRecordCached() } = {}) {
+export function choose(changed, { fresh = [], graph = null, record = readRecordCached(), seen = null } = {}) {
     const g = graph || buildGraph(), why = new Map(), add = (gate, r) => { if (g.deps.has(gate) && !why.has(gate)) why.set(gate, r); }, names = [...new Set(changed.map((f) => path.posix.basename(f)))].filter((n) => !["index", "main", "package", "README"].includes(path.posix.parse(n).name));
     for (const x of affectedGates(changed, g).gates) add(x, "imports"); const set = new Set(changed), dirs = new Set(fresh.map((f) => path.posix.dirname(f)));
     for (const [gate, v] of Object.entries(record.gates || {})) if ((v.reads || []).some((f) => set.has(f)) || (v.dirs || []).some((d) => dirs.has(d === "" ? "." : d))) add(gate, "opened");
-    const byName = names.length ? nameRe(names) : null, pages = pagesLoading(changed), byPage = pages.size ? nameRe([...pages]) : null;
-    for (const gate of g.deps.keys()) { if (why.has(gate)) continue; const s = read(gate); if (byName && byName.test(s)) add(gate, "names"); else if (byPage && BROWSER.test(s) && byPage.test(s)) add(gate, "page"); if (byName) byName.lastIndex = 0; if (byPage) byPage.lastIndex = 0; } return { why, total: g.deps.size };
+    const byName = names.length ? nameRe(names) : null, pages = pagesLoading(changed, ENG, seen), byPage = pages.size ? nameRe([...pages]) : null;
+    for (const gate of g.deps.keys()) { if (why.has(gate)) continue; const s = textIn(seen, gate); if (byName && byName.test(s)) add(gate, "names"); else if (byPage && opensPage(seen, gate, s) && byPage.test(s)) add(gate, "page"); if (byName) byName.lastIndex = 0; if (byPage) byPage.lastIndex = 0; } return { why, total: g.deps.size };
 }
 export function timesOf(t = JSON.parse(read("tools/ship/sweep-timings.json"))) { return Object.values(t).find((v) => v && typeof v === "object" && Object.keys(v).length > 1000 && typeof Object.values(v)[0] === "number") || {}; }
 const run = (gate, cap) => new Promise((done) => { const t = Date.now(), c = spawn(process.execPath, [gate], { cwd: ENG, stdio: ["ignore", "pipe", "pipe"], timeout: cap, killSignal: "SIGKILL" }); let out = ""; const keep = (b) => { out = (out + b).slice(-200000); }; c.stdout.on("data", keep); c.stderr.on("data", keep); c.on("close", (code, by) => { if (by) out += "\n  (stopped at " + cap / 1000 + " s, by " + by + ")"; done({ gate, code, ms: Date.now() - t, out }); }); });
