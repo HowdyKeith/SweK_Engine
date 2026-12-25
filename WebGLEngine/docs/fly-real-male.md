@@ -182,6 +182,13 @@ and the first hid the second; in one the row looked at a page that was too young
 picture takes 0.7 to 0.9 s, about what it takes on the rig: 69 passed, none failed, 613.3 s. At a third of a core its three stages ran side by side: 25, 24 and 20 passed,
 none failed.
 
+**Drawn on the rig once more (unscored, at eec52c99b, 2026-12-25).** The page gate: 68 passed, **1 failed**, 241.7 s. All of his rows were green there: MC1, MC2, MC5 and MC6, MC3 (he stood there 11.1 s after he was chosen) and MC4 (takeoff after 209 ms, song after 117).
+The one red was hers: her song came 948 ms after the gate's wish to speak, and the bound is 600. **That was the gate's stopwatch, not the page.** A word is acted on when the picture that is being drawn is finished, and a picture takes 711 to 730 ms there. The gate knew
+that and took the wait off, but it looked for it before the page had been handed the word. Here it always falls there, because the page stands still while it draws. On the rig the page goes on listening, so the wait came after the word, and the gate counted it as the
+page's own time. It now takes off the time a picture was being drawn wherever that falls, and nothing at all for a page that begins two or more pictures of the old state after the word. The bounds did not move. In the rig's state of affairs, made here, the old text went
+red in 5 of 9 runs and the new one in none. Eight faults were planted with the new text, and all eight are red here. Six of them were planted in the rig's state as well: four are red there too, and two go unnoticed (his page hears the words 0.7 s late, and thirty light
+samples before a still fly can hear anybody), because both are over before a picture on that machine is. The whole gate with the new text, here: 69 passed, none failed, 126.0 s.
+
 ### 6.5 Arm E: open
 
 ME1 (beside her he reads as a male) and ME2 (he looks as real as she does) are Keith's words. Until then: 16 rows held, 2 missed, 2 open.
