@@ -178,6 +178,6 @@ These numbers were seen before registering, and the setups below were chosen fro
 
 - **Whichever of the hand, the sight and the pilot is picked last,** and by a link that names them and no number. The number can still be changed after, and then stays until the page has another number for what is picked. `regular` and `ace` have the same, so between those two it stays.
 - **The page's opening fight is the same as before:** the `green` sight and three trainers.
-- **The jets keep two at every one of these sights.** Three against the GPU Brain's hand at `regular` wait for their confirmation; until then two bring down 85 of 512 there.
+- **The jets keep two at every one of these sights,** but for one: three against the GPU Brain's hand at `regular` waited for their confirmation. It came the same day (`docs/BOMBER-JET3-CONFIRM.md`), and the page sends three there (Keith: "Set three jets").
 - **Where the table says 3 as before, three are nearly no fight,** and no fair number is known. The same goes for the GPU Brain's trainers at `regular` and `ace`, against either hand.
 - The tooltips of the number, the gunners' hand and the gunners say it.

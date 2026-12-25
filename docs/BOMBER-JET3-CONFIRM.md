@@ -85,3 +85,9 @@ No practice was flown for this round.
 - Changing the page is Keith's call.
 
 **The expectations were right on all four** (78, 98, 98, 97).
+
+## KEITH'S CALL 2026-12-25: "Set three jets"
+
+**On `bomber.html`, with the jets as the attackers, the GPU Brain's gunners trained for the bomber and the `regular` sight, the page now sets three jets,** whichever of the three is picked last. The number can still be changed after.
+- **Two jets everywhere else, as before,** but for `ace` gunners on the hand gunner's rule, who have had three since 2026-12-23.
+- With this the page has all seven of the usable numbers of `docs/BOMBER-SHARPER-SIGHTS.md`.
