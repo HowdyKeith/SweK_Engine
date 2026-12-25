@@ -6,6 +6,7 @@
 //   W2 the low command applied outside an attack (extend, line-up) -> 2 red (the rule, seed 15)
 //   W3 LOW 30 flown at 20 m                                        -> 2 red (the constants, seed 15)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

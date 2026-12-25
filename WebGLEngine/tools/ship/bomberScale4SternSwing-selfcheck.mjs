@@ -9,6 +9,7 @@
 //   W3 reading 2 without "and STERN PITCH's is not"              -> 1 red (the readings row)
 //   W4 the check compares with the arena's trigger inverted      -> 1 red (seed 15)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

@@ -9,6 +9,7 @@
 //   Q5 reading 1's 4 more bombers lowered to 1                 -> 1 red (the readings)
 // Two plants were wrong on the first draft and fixed before sabotage: an engine share on the floating-point edge of 1.5x (now 0.16), and an unflyable arm whose 4 touchdowns did not fit beside 31 downs.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

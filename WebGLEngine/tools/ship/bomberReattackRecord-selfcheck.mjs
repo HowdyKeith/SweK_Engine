@@ -6,6 +6,7 @@
 //   J2 sliding read as more than a TENTH of the ticks      -> 3 red (the stops, seed 11, the reading)
 //   J3 the recorder starts at the first attack, not the second -> 1 red (seed 11: re-attacks only). First planted bare it crashed on the first attack's missing turn-in, 0 rows red; re-planted to run
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";

@@ -17586,7 +17586,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "three gates: the ground past the loaded chunks against the ground the world really builds; a flat floor in the sun and the shadow of a pillar on it, read back as pixels from a headless browser; and the check that opens the pages before a release, on a small tree of pages broken in the ways a page can be. Each run alone on the merged tree, exit 0, and swept as its header logs.",
     }),
-    since698: Object.freeze({
+    since699: Object.freeze({
         at: "the evening's colors, the corner shading, place names and trees, 2026-12-24", swept: 4, green: 4, red: 0,
         added: Object.freeze([
             "simulation/pictureTint-selfcheck.mjs",
@@ -17597,6 +17597,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
         verdict: "four gates: no hour and no weather turns grass pink, and there is one clock; corners go dark while flat ground stays as it was, and no quality setting leaves the picture black; a place keeps one name whoever gives it; and the same trees stand near and far, on the ground, with their shadows. Two of them read pixels back from a headless browser. Each run alone, exit 0, and swept as its header logs.",
+    }),
+    since698: Object.freeze({
+        at: "v4952 (what the rig's verify found), 2026-12-24", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/recordedPow-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of tools/ship/recordedPow.mjs, node 22's Math.pow written out, which the gates that hold a recorded flight now fly on, because node 24 takes pow from the operating system and 31 of them read red on the rig: exit 0 on node 22 and on node 24, every sabotage of its log red by the row named or said to change nothing.",
     }),
     since675: Object.freeze({
         at: "LPLC2's sudden-change term, 2026-12-23", swept: 1, green: 1, red: 0,

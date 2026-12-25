@@ -10,6 +10,7 @@
 //   T6 every trainer arm given regular gunners                    -> 2 red (the arms row, seed 15)
 //   T7 (2026-12-23) the PRE file deleted after the fights, as before -> 1 red (seed 15)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

@@ -8,6 +8,7 @@
 //   B4 reading 3 leaving the mixed start out                   -> 1 red (the readings)
 //   B5 reading 4's 12 survivors lowered to 1                   -> 1 red (the readings)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

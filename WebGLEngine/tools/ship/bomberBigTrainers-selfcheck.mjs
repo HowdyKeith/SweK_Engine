@@ -14,6 +14,7 @@
 //   F10 rammed bombers counted as survivors        -> 1 red (the rammed row)
 // A planted-reading error was fixed before the sabotages: two worlds expected a tie to keep scale 2, where the registration asks that 2 be closer.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

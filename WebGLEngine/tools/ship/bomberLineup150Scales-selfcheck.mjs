@@ -8,6 +8,7 @@
 //   S4 reading 2 compares against scale 2's LINE-UP          -> 1 red (per scale)
 //   S5 RULES reordered (so the arms reorder)                -> 2 red
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

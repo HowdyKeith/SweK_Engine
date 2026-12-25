@@ -9,6 +9,7 @@
 //   L5 the split check dropped (every tick agrees)             -> 1 red (the source row). FIRST 0 red: real ticks never fail the split; the condition is now held in the source
 // Two plants were wrong on the first draft and fixed before sabotage: an angle exactly half the other (the reading rightly shows), and a VOID plant that gave its agreement to all 32 fights.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

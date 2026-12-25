@@ -243,22 +243,27 @@ sec("4. THE EXIT HAZARD IS REAL, AND ITS EXACT CONDITION IS SPAWNED RATHER THAN 
     // run of this gate now and then, which the quick sweep's 20 s alone-cap reads as a red. A hang is the hazard too --
     // the row asserts "does not exit 0", and a child reaped at its cap has status null -- so this one child gets 10 s:
     // room for a GPU device start under load, and the WORK_OK row still requires its work to have finished first.
-    const [held, heldClean, local, heldBoth] = await Promise.all([
+    // *** 2026-12-24 (v4952) -- IT SOMETIMES EXITS 0 TOO, SO IT GETS UP TO FIVE ATTEMPTS, AS 4b's CONTROL GETS THREE. *** Greener's first reading of this row (win32, node 24.15, a sweep going on) was status 0, and so was one
+    // here on node 24 with three gates beside it; alone, 3 of 3 crashed on node 24 and all on node 22. The claim is that the shape CAN crash after a right answer, and one crash shows it. The children that must exit 0 get one attempt.
+    // SABOTAGE: every attempt answered by the child that lets its device go -> 2 RED, this row ("attempt 5 of at most 5: status=0") and "the two differ"; restored md5-identical.
+    const [first, heldClean, local, heldBoth] = await Promise.all([
         run(holds, "/* exit naturally, still holding the device */", 10000, LOOSE),
         run(holds, "HG.exitCleanly(0);", 180000, LOOSE),
         run(harness, "/* exit naturally; the harness released its device */"),
         run(holds, "/* exit naturally, holding the device; resolveWebgpu holds the instance */", 10000),
     ]);
 
+    const tries = [first]; while (tries[tries.length - 1].status === 0 && tries.length < 5) tries.push(await run(holds, "/* exit naturally, still holding the device */", 10000, LOOSE));
+    const held = tries[tries.length - 1];
     ok(/WORK_OK:true/.test(heldBoth.stdout) && heldBoth.status === 0, "*** and the same child with its INSTANCE held as well exits 0: that is what resolveWebgpu gives every caller ***", `status=${heldBoth.status} signal=${heldBoth.signal}`);
-    ok(/WORK_OK:true/.test(held.stdout), "the child holding a device COMPLETES ITS WORK",
+    ok(tries.every((r) => /WORK_OK:true/.test(r.stdout)), "the child holding a device COMPLETES ITS WORK",
        "which is the whole trap: the numbers are right and the process still dies");
     // NOT PINNED TO SIGABRT. Sabotage C caught this child dying with SIGSEGV instead, so the signal Dawn
     // happens to die by is not stable -- and a check that named one of them would flake on a clean run for a
     // reason having nothing to do with what it is testing. The claim that matters is that it does NOT exit 0.
     ok(held.status !== 0,
        "*** and a REACHABLE DEVICE at exit, its instance let go, CRASHES the process, after a correct result ***",
-       `status=${held.status} signal=${held.signal}${held.error && held.error.code === "ETIMEDOUT" ? " (hung; killed at 10 s)" : ""} -- the ending varies (SIGABRT, SIGSEGV and a hang all seen); the not-clean exit does not`);
+       `attempt ${tries.length} of at most 5: status=${held.status} signal=${held.signal}${held.error && held.error.code === "ETIMEDOUT" ? " (hung; killed at 10 s)" : ""} -- the ending varies (SIGABRT, SIGSEGV and a hang all seen); the not-clean exit does not`);
     ok(/WORK_OK:true/.test(heldClean.stdout) && heldClean.status === 0,
        "*** exitCleanly() ends that same shape with status 0 ***",
        `status=${heldClean.status} signal=${heldClean.signal}`);

@@ -9,6 +9,7 @@
 //   R3 PITCH arms flown with the fighting gains                      -> 2 red (seed 15, the source row)
 //   R4 each PITCH arm read against S2's BASE                         -> 1 red (the readings row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
