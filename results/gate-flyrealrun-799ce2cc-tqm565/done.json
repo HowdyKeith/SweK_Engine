@@ -1,0 +1,13 @@
+{
+ "id": "gate-flyrealrun-799ce2cc-tqm565",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 270.396,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-25T19:21:29.816Z",
+ "note": ""
+}
