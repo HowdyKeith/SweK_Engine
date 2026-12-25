@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flyrealrun-799ce2cc-tqm565",
+ "kind": "gate",
+ "gate": "tools/ship/flyRealRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-25T18:10:53Z",
+ "commit": "799ce2cc7159471edc0e5d013143da82232877f0",
+ "by": "vm",
+ "timeoutS": 1200,
+ "note": "Real flies page gate, 69 rows. Last time 68 green, 1 red: the gate's own stopwatch, mended at 55d722903. Expect 69 green, about 5 minutes. Draws in software, no window."
+}
