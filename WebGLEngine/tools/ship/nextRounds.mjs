@@ -6860,6 +6860,13 @@ export const NEXT_ROUNDS = [
         why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
     },
     {
+        id: "bridge-only-for-its-own-pages",
+        blocker: "OPEN -- needs Keith's word: which pages from elsewhere may go on using the bridge.",
+        what: "No other website that is open in the owner's browser can use the bridge. Today it does what any page asks, except for the terminal, the password, and the lamps and films of Avatar Town.",
+        how: "ai-bridge/fromHere.js tells a page of this bridge from a page of any other site; the terminal and the password ask it since 2026-12-25 (server.js), and so does routes/town.js. Asked at the very top of the request handler, beside tunnelVisitor.stop, for everything that is not a GET, and in the sockets' verifyClient, it would close the rest. What has to go on working is to be settled first and then held by a gate: programs, which name no page (VBA, curl, the Raycast extension, another SweK box); a page of another SweK box on the home network that asks this one from the browser; a page served on another port of this computer; and a page opened as a file, whose origin is \"null\", which any website can put on by means of a sandboxed frame, so that letting files in lets everybody in. Browsers have begun to ask before a public site may reach the home network; that is a second lock and not this one.",
+        why: "Found on 2026-12-25 while Town TV was made ready for YouTube: a socket knows no same-origin rule, so any site could have put its own picture on the owner's channel, and any site could switch the terminal on and type in it. Those two are closed; the rest is a decision.",
+    },
+    {
         id: "split-the-giant-files",
         blocker: "OPEN -- another chat takes this one (Keith, 2026-12-25: \"I want to have a different chat handle the round 9\"). Begin on main once two branches are published, the only unpublished ones that touch these files: claude/busy-wozniak-3g5zgb (server.js: the GitHub routes have left it) and claude/focused-allen-haxlqm (main.js and server.js).",
         what: "main.js (3.9 MB) and ai-bridge/server.js (1.5 MB) are taken apart in steps, so that chats stop meeting in them. Measured 2026-12-25: 2.1 of main.js's 3.9 MB are two blocks of comments at its top, lines 1 to 6590 and 6592 to 6893, which are the version notes; brain/brain.js (1.6 MB) carries the same notes once more. server.js is one request handler of 15,000 lines with some 685 routes in 152 families, by the first word of the path.",

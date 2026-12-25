@@ -95,7 +95,7 @@ function step(d, now = Date.now()) {
     return [{ ok: true, you: p.n, at: r.said - 1, lines: r.lines.filter((l) => l.id > since && l.n !== p.n).map(({ id: i, n, name, text: t }) => ({ id: i, n, name, text: t })), folk: [...r.folk.values()].filter((q) => q !== p).map(({ n, name, avatar, x, y, z, head, doing, aboard, hands }) => ({ n, name, avatar, x, y, z, head, doing, aboard, ...(hands ? { hands } : {}) })), ...(lab ? { lab: labOut(r, p, lab.see && typeof lab.see === "object" ? lab.see : {}, now) } : {}), ...(screen ? { screen: screenOut(r, p) } : {}) }, 200];
 }
 /** A wish for a real lamp comes from a page of this bridge: a page on any other site is refused, whoever has it open. */
-const fromHere = (req) => { const h = req.headers || {}; if (/^cross-/.test(h["sec-fetch-site"] || "") || h["sec-fetch-site"] === "same-site") return false; if (!h.origin) return true; try { return new URL(h.origin).host === h.host; } catch (e) { return false; } };
+const { fromHere } = require("../fromHere.js");
 module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false }) {
     const u = req.url.split("?")[0]; if (!u.startsWith("/town/")) return false;
     if (u === "/town/home" && home && (req.method === "GET" || req.method === "POST")) {

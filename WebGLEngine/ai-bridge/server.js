@@ -2012,6 +2012,7 @@ const autoInstall = require("./autoInstall.js");           // v1199 — Auto-Ins
 const mlxInstallBridge = require("./mlxInstallBridge.js"); // v1139 — Mac MLX server install/detect
 const gpuTaskManBridge = require("./gpuTaskManBridge.js"); // UNNUMBERED -- gputaskman.html: install, snapshot and an Ollama session for github.com/shanselman/gputaskman
 const keepAwakeBridge = require("./keepAwakeBridge.js");   // v1149 — hold the PC awake during long cloud jobs
+const { fromHere, atHome } = require("./fromHere.js");   // 2026-12-25 -- a page of this bridge, or another website that is open in the same browser
 const terminalBridge = require("./terminalBridge.js");     // v1154 — localhost-only opt-in shell (xterm.js terminal)
 const googleHomeBridge = require("./googleHomeBridge.js");  // v1162 — mint the ha-google-home master token
 const printingPressBridge = require("./printingPressBridge.js"); // v1136 — Printing Press agent-CLI catalog
@@ -5087,6 +5088,8 @@ const server = http.createServer((req, res) => {
             // do, "has a session" decides whether the unlock button has anything to unlock. Collapsing them is
             // how this started.
             const it = _cookie(req, "ve_idle"); const iv = it && _idleValid(it); const is = it && _idleSessions.get(it); return J({ ok: true, enabled: authEnabled(), authed: _isTrustedReq(req), sessionAuthed: reqAuthed(req), lanExempt: authLanExempt(), local: _isLocalReq(req), idleUnlocked: !!iv, idleExpiresInMs: iv && is ? Math.max(0, is.exp - Date.now()) : 0 }); }
+        // 2026-12-25 -- nor may another website that is open in the owner's browser: it asks from this computer too, and could have set the password, or switched it off and so let a tunnel's visitors in
+        if (req.method === "POST" && /^\/auth\/(setup|disable|lanexempt)$/.test(ap) && !(tunnelVisitor.viaTunnel(req) ? fromHere(req) : atHome(req))) return J({ ok: false, error: "only from this bridge's own pages" }, 403);
         // 2026-12-24 -- with no password set reqAuthed says yes to everybody, so a tunnel's visitor could set the password, or open the LAN, for the machine's owner
         if (req.method === "POST" && (ap === "/auth/setup" || ap === "/auth/lanexempt") && tunnelVisitor.viaTunnel(req) && !authEnabled()) return J({ ok: false, error: "set from the host machine" }, 403);
         if (req.method === "POST" && ap === "/auth/lanexempt") {
@@ -12309,6 +12312,8 @@ ${text.replace(/'/g, "''")}
     if (req.url.split("?")[0] === "/gputaskman/job" && req.method === "GET") { const q = new URLSearchParams(req.url.split("?")[1] || ""); sendJson(gpuTaskManBridge.jobStatus(q.get("id"))); return; }
     if (req.url === "/keepawake/status" && req.method === "GET") { sendJson(keepAwakeBridge.status()); return; }
     if (req.url === "/keepawake/config" && req.method === "POST") { readJson(d => sendJson(keepAwakeBridge.setEnabled(!!(d && d.enabled)))); return; }
+    // 2026-12-25 -- any website open in the owner's browser could switch the terminal on and then type in it: it comes from this computer, which was all that was asked. Now its own pages only.
+    if (req.url.startsWith("/terminal/") && !atHome(req)) { sendJson({ ok: false, error: "the terminal is worked from this bridge's own pages, opened as localhost or by this computer's address" }, 403); return; }
     if (req.url === "/terminal/status" && req.method === "GET") { sendJson(terminalBridge.status()); return; }
     if (req.url === "/terminal/config" && req.method === "POST") { readJson(d => { let r = { ok: true }; if (d && "enabled" in d) r = terminalBridge.setEnabled(!!d.enabled); if (d && "allowLan" in d) r = terminalBridge.setLanAllowed(!!d.allowLan); sendJson(Object.assign(r, terminalBridge.status())); }); return; }
     if (req.url === "/terminal/assets" && req.method === "GET") { sendJson(Object.assign({ ok: true }, terminalBridge.assetsStatus())); return; }
@@ -19983,6 +19988,7 @@ wss.on("connection", (ws, req) => {
     // mid-send raises an unhandled 'error' on the ws.
     ws.on("error", (err) => { const c = err && err.code; if (c && c !== "ECONNRESET" && c !== "EPIPE") { try { console.warn("[relay] ws client error (ignored):", c); } catch {} } });
     if (((req.url || "").split("?")[0]) === "/term") {   // v1154/v1156 — terminal socket (localhost always; LAN only with opt-in + password)
+        if (!atHome(req)) { ws.close(1008, "the terminal is opened from this bridge's own pages"); return; }   // 2026-12-25 -- a socket carries no other hint of which website opened it
         const local = _isLocalReq(req);
         const onLan = _isLan(req);
         const lanOk = terminalBridge.lanAllowed() && onLan && authEnabled() && reqAuthed(req);

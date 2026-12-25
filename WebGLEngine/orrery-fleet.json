@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "4bfb60d05d213293896e4256441668b2a4d42d73",
+ "head": "aee5dcd8c09f5a2dd48ed2c3c7163438d9edcad4",
  "bodies": {
   "abyssal-garden": [
    {
@@ -25,7 +25,7 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1496985,
+    "bytes": 1498155,
     "sha": "130f8e6133c1b1feff99f9df81e30cc95be9bcd7"
    },
    {
@@ -666,7 +666,7 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1496985,
+    "bytes": 1498155,
     "sha": "130f8e6133c1b1feff99f9df81e30cc95be9bcd7"
    },
    {
@@ -1441,7 +1441,7 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1496985,
+    "bytes": 1498155,
     "sha": "130f8e6133c1b1feff99f9df81e30cc95be9bcd7"
    },
    {
