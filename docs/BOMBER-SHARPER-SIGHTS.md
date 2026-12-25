@@ -106,3 +106,62 @@ These numbers were seen before registering, and the setups below were chosen fro
 **What it will not say.** The five pilots not trained to fight, the two hands trained in the battleship, a link that names its own numbers, a pilot other than the autopilot in the bomber, and `perfect` are not flown at these sights. Where no bold number stands in the table above, no fair number is known, and none is claimed.
 
 **Cost:** 10240 fights, about thirteen minutes in four parallel shares. The tool will be `tools/ship/bomberSharperSights.mjs`. Its output, `brain/rig-results/bomber-sharper-sights.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-25 (read once, `node tools/ship/bomberSharperSights.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The tool flies the practice fights exactly (160 of 160 compared). Forty-six sabotages: three got through the first time and two stopped the gate with an error, and rows were added for them; one more changes no number and stays. They are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 10240 fights.** No arm was unflyable, no bomber fell, and one was rammed. Bombers shot down of 128 (survivors in brackets), the new number and today's under it:
+
+| setup | beam | behind | head-on | mixed | down of 512 | fair? |
+|---|---|---|---|---|---|---|
+| **F-FLY4-MIDDLE** | 65 (63) | 63 (65) | 66 (62) | 61 (67) | **255** | **yes** |
+| F-FLY3-MIDDLE | 16 (112) | 25 (103) | 42 (86) | 17 (111) | 100 | no |
+| **F-GPU5-MIDDLE** | 78 (50) | 95 (33) | 98 (30) | 86 (42) | **357** | **yes** |
+| F-GPU3-MIDDLE | 8 (120) | 47 (81) | 25 (103) | 24 (104) | 104 | no |
+| **F-FLY5-REGULAR** | 53 (75) | 48 (80) | 76 (52) | 60 (68) | **237** | **yes** |
+| F-FLY3-REGULAR | 2 (126) | 4 (124) | 37 (91) | 7 (121) | 50 | no |
+| **F-JET3-REGULAR** | 81 (47) | 101 (27) | 113 (15) | 88 (40) | **383** | yes, by 1 in all |
+| F-JET2-REGULAR | 38 (90) | 39 (89) | 23 (105) | 52 (76) | 152 | **yes** |
+| **F-FLY5-ACE** | 85 (43) | 51 (77) | 75 (52) | 72 (56) | **283** | **yes** |
+| F-FLY3-ACE | 5 (123) | 1 (127) | 34 (94) | 5 (123) | 45 | no |
+| **F-JET3-ACE** | 87 (41) | 109 (19) | 104 (24) | 88 (40) | **388** | no, by 4 in all |
+| F-JET2-ACE | 44 (84) | 59 (69) | 12 (116) | 54 (74) | 169 | yes, with none to spare head-on |
+| **G-FLY4-MIDDLE** | 20 (108) | 44 (84) | 60 (68) | 39 (89) | **163** | **yes** |
+| G-FLY3-MIDDLE | 2 (126) | 13 (115) | 38 (90) | 15 (113) | 68 | no |
+| **G-GPU5-MIDDLE** | 32 (96) | 87 (41) | 81 (47) | 65 (63) | **265** | **yes** |
+| G-GPU3-MIDDLE | 1 (127) | 39 (89) | 15 (113) | 15 (113) | 70 | no |
+| **G-JET3-REGULAR** | 70 (58) | 66 (62) | 114 (14) | 76 (52) | **326** | yes, by 2 head-on |
+| G-JET2-REGULAR | 26 (102) | 10 (118) | 20 (108) | 29 (99) | 85 | no |
+| F-JET2-MIDDLE | 49 (79) | 52 (76) | 38 (90) | 60 (68) | 199 | **yes** |
+| G-JET2-MIDDLE | 47 (81) | 37 (91) | 38 (90) | 51 (77) | 173 | **yes** |
+
+| setup | attackers lost a fight | hits per hundred rounds | length, median by start |
+|---|---|---|---|
+| **F-FLY4-MIDDLE** / 3 | 3.05 / 2.66 | 3.32 / 2.95 | 31 to 42 s / 29 to 32 s |
+| **F-GPU5-MIDDLE** / 3 | 3.41 / 2.66 | 3.91 / 3.18 | 24 to 36 s, 159 s head-on / 26 to 27 s, 159 s |
+| **F-FLY5-REGULAR** / 3 | 3.81 / 2.78 | 4.33 / 3.75 | 10 to 35 s / 13 to 30 s |
+| **F-JET3-REGULAR** / 2 | 1.67 / 1.64 | 2.86 / 2.91 | 14 to 184 s / 15 to 109 s |
+| **F-FLY5-ACE** / 3 | 3.69 / 2.80 | 4.40 / 3.89 | 10 to 38 s / 11 to 31 s |
+| **F-JET3-ACE** / 2 | 1.59 / 1.57 | 2.94 / 2.96 | 14 to 183 s / 16 to 102 s |
+| **G-FLY4-MIDDLE** / 3 | 3.26 / 2.72 | 3.45 / 3.13 | 27 to 35 s / 26 to 31 s |
+| **G-GPU5-MIDDLE** / 3 | 3.80 / 2.76 | 4.13 / 3.44 | 25 to 31 s, 163 s head-on / 25 to 26 s, 158 s |
+| **G-JET3-REGULAR** / 2 | 1.95 / 1.80 | 3.09 / 3.04 | 15 to 183 s / 14 to 109 s |
+| F-JET2-MIDDLE, G-JET2-MIDDLE | 1.52, 1.60 | 2.58, 2.60 | 15 to 187 s |
+
+**THE READINGS:**
+1. "THE NINE NEW NUMBERS ARE FAIR FIGHTS": **NOT SHOWN.** Eight are. F-JET3-ACE is not: 388 of 512 bombers down, where 384 is the most.
+2. "TODAY'S NINE ARE NOT": **NOT SHOWN.** Seven are not. F-JET2-REGULAR and F-JET2-ACE are fair.
+3. **TWO JETS SUIT THE MIDDLE SIGHT:** 199 and 173 of 512, and no start is near a limit.
+4. **ACE IS NO BETTER THAN REGULAR FOR THE FRUIT FLY'S HAND:** five trainers bring down 283 at `ace` and 237 at `regular`.
+
+**What it means (per the meaning written first).**
+- **Fair where today's is not, with room to spare, so the page could set them:** four fruit fly trainers or five GPU Brain trainers at `middle`, against either hand; and five fruit fly trainers at `regular` and at `ace`, against the fruit fly's hand. Six numbers.
+- **Fair where today's is not, but close:** three jets at `regular` against the GPU Brain's hand. Head-on 14 bombers survive, where 12 are needed. That is within 2, so it is confirmed on fresh seeds before the page has it.
+- **Both fair:** three jets at `regular` against the fruit fly's hand, so today's two stay. The three passed by one bomber in all, and nothing rests on it.
+- **Not fair:** three jets at `ace` against the fruit fly's hand, so today's two stay. They are fair, with exactly the 12 down head-on that are needed.
+- **At `middle` the two jets stay.**
+- **4 is shown:** between `regular` and `ace` the skill box does not do for the fruit fly's hand what it says. The aim to one side that was left alone is the likely reason.
+- Changing the page is Keith's call.
+
+**The expectations were on the right side but for one:** F-JET3-ACE was given 72 for fair and is not, by 4 of 512. All nine fair was given 22, and all nine of today's unfair 22; neither is so.
