@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "dd7cf9b5e1ec0507da9dd8c1f210f5e85a7866a2",
+ "head": "0e2a01ebb2c7afb43b8b12f7484955d7643125d2",
  "bodies": {
   "abyssal-garden": [
    {
@@ -283,7 +283,7 @@
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
     "bytes": 48403,
-    "sha": "cc5a25eced9396fc8645df6849d711fa748583e4"
+    "sha": "0e2a01ebb2c7afb43b8b12f7484955d7643125d2"
    },
    {
     "path": "tools/ship/townHands-selfcheck.mjs",
@@ -2172,7 +2172,7 @@
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
     "bytes": 48403,
-    "sha": "cc5a25eced9396fc8645df6849d711fa748583e4"
+    "sha": "0e2a01ebb2c7afb43b8b12f7484955d7643125d2"
    },
    {
     "path": "tools/ship/townHands-selfcheck.mjs",
@@ -2217,7 +2217,7 @@
    {
     "path": "ui/townFilm.mjs",
     "bytes": 30654,
-    "sha": "cc5a25eced9396fc8645df6849d711fa748583e4"
+    "sha": "0e2a01ebb2c7afb43b8b12f7484955d7643125d2"
    },
    {
     "path": "universal-viewer.html",
