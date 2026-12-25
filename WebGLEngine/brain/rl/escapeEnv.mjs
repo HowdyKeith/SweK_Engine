@@ -70,9 +70,6 @@ export const NEAR_GAIN = 2;
 // 2026-12-25 (escape round 39, brain/FLY_ESCAPE_SPEEDS_WIP.md) -- STRIKES AT OTHER SPEEDS, an option off by default (`speeds: [least, most]`, cells a tick): every mover's speed is drawn from there and not from
 // BIRD_SPEED, with the same draw, so a life's first mover comes at the same tick, from the same place and of the same kind at any speed; [0.4, 0.7] by name is the scene without it, to the bit. A strike
 // nearer than one tick's way still ends on the fly and not past it.
-//
-// 2026-12-25 (escape round 41, brain/FLY_ESCAPE_POUNCE_WIP.md) -- STRIKES THAT STOP AND POUNCE, an option off by default (`pounce: { at, wait, dash }`): a strike comes at its own speed until it is `at` cells
-// off, stands there `wait` ticks, and goes the rest at `dash` cells a tick. A pass, the draws of chance and every number the fly is told of a mover where it is are as without it.
 export const YARD_LO = -4, YARD = SITE + 8;                       // cells YARD_LO .. YARD_LO + YARD - 1 each way: the site and four cells around it
 export const FLY_SPEED = 0.5, BIRD_RADIUS = 0.6, CATCH = 0.7, P_STRIKE = 0.5, RATE_NOISE = 0.2;
 export const BIRD_SPEED = Object.freeze([0.4, 0.7]), BIRD_START = Object.freeze([12, 16]), PASS_MISS = Object.freeze([3, 6]), GAP = Object.freeze([6, 14]), FOOD_WAY = Object.freeze([3, 8]), PASS_BEYOND = 6;
@@ -104,8 +101,6 @@ export class EscapeEnv {
         this.open = opts.open === true;
         if (opts.speeds !== undefined && !(Array.isArray(opts.speeds) && opts.speeds.length === 2 && opts.speeds.every((v) => Number.isFinite(v) && v > 0) && opts.speeds[0] <= opts.speeds[1])) throw new Error(`escapeEnv.EscapeEnv: speeds is [least, most] in cells a tick, above 0, or left out (got ${JSON.stringify(opts.speeds)})`);
         this.speeds = opts.speeds === undefined ? BIRD_SPEED : Object.freeze([...opts.speeds]);
-        const P = opts.pounce; if (P !== undefined && !(P && typeof P === "object" && Object.keys(P).sort().join() === "at,dash,wait" && Number.isFinite(P.at) && P.at > 0 && Number.isInteger(P.wait) && P.wait >= 0 && Number.isFinite(P.dash) && P.dash > 0)) throw new Error(`escapeEnv.EscapeEnv: pounce is { at (cells, above 0), wait (whole ticks), dash (cells a tick, above 0) } or left out (got ${JSON.stringify(P)})`);
-        this.pounce = P === undefined ? null : Object.freeze({ ...P });
         this.obsDim = (this.sides ? SIDED_OBS_DIM : OBS_DIM) + (this.fields ? this.fields.length : 0) + (this.near ? 1 : 0); this.actDim = ACT_DIM; this.maxSteps = opts.maxSteps || MAX_STEPS;
         this.world = opts.world || miniWorld(); this.at = opts.at || ORIGIN;
         if (opts.report !== undefined && opts.report !== "lived" && opts.report !== "return") throw new Error(`escapeEnv.EscapeEnv: report is "lived" or "return" (got ${opts.report})`);
@@ -166,13 +161,6 @@ export class EscapeEnv {
         if (d <= FLY_SPEED) { this.x = tx; this.z = tz; } else { this.x += dx / d * FLY_SPEED; this.z += dz / d * FLY_SPEED; }
         if (d > 0) this.facing = [dx / d, dz / d];   // the way it last walked
     }
-    /** How far a strike that pounces goes this tick from d cells off: at its own speed until it is `at` away, not a step for `wait` ticks, then `dash` a tick. */
-    _stalk(m, d) {
-        if (m.dash) return this.pounce.dash;
-        if (m.stood === undefined) { const left = d - this.pounce.at; if (left > 1e-9) return Math.min(m.speed, left); m.stood = 0; }
-        if (m.stood < this.pounce.wait) { m.stood++; m.life++; return 0; }   // the ticks it stands are not counted against its flight
-        m.dash = true; return this.pounce.dash;
-    }
     _spawn() {
         const r = this._r, strike = r() < P_STRIKE, speed = this.speeds[0] + r() * (this.speeds[1] - this.speeds[0]), bearing = r() * 2 * Math.PI, far = BIRD_START[0] + r() * (BIRD_START[1] - BIRD_START[0]);
         const m = { kind: strike ? "strike" : "pass", speed, x: this.x + far * Math.cos(bearing), z: this.z + far * Math.sin(bearing), age: 0, life: Math.ceil((far + (strike ? far : PASS_BEYOND)) / speed), fled: false };   // a pass is gone once it is PASS_BEYOND cells past where the fly was; a strike that has not ended by twice its flight is given up
@@ -189,7 +177,7 @@ export class EscapeEnv {
         let m = this.mover;
         if (m) {
             if (!this.atFood()) m.fled = true;
-            if (m.kind === "strike") { const dx = this.x - m.x, dz = this.z - m.z, d = Math.hypot(dx, dz) || 1, go = Math.min(this.pounce ? this._stalk(m, d) : m.speed, d); m.x += dx / d * go; m.z += dz / d * go; } else { m.x += m.dx * m.speed; m.z += m.dz * m.speed; }
+            if (m.kind === "strike") { const dx = this.x - m.x, dz = this.z - m.z, d = Math.hypot(dx, dz) || 1; m.x += dx / d * Math.min(m.speed, d); m.z += dz / d * Math.min(m.speed, d); } else { m.x += m.dx * m.speed; m.z += m.dz * m.speed; }
             m.age++;
             const d = Math.hypot(m.x - this.x, m.z - this.z), safe = this.inRoom();
             if (m.kind === "strike" && d < CATCH && !safe) this.caught = true;
