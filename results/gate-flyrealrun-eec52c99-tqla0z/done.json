@@ -1,0 +1,13 @@
+{
+ "id": "gate-flyrealrun-eec52c99-tqla0z",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 276.792,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-25T15:18:32.644Z",
+ "note": "the gate exited 1; 1 FAIL row(s), the first: FAIL FC5: talking gives a song within 0.6 s 948 ms, 7 of them a picture that was being drawn, and its first picture fini"
+}
