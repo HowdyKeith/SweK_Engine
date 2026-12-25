@@ -7580,3 +7580,35 @@ node tools/flyDayStage15bAgg.mjs brain/flyDay-stage15b.node.json brain/flyDay-st
 - **Paths of three steps or more,** and any route to the leg or neck motor neurons.
 - **The female.** This is the male CNS release only.
 - **The weak synapses** the significant-only table drops, and any target the annotations do not type.
+
+### 29.7 The build (2026-12-25, after the registration at 4000c34c7 and before any row of the release is read)
+
+**Six files, as 29.5 said, and nothing of any earlier stage changed.**
+
+| file | lines | what it is |
+|---|---|---|
+| `tools/maleCnsGfOutputsExtract.py` | 134 | the extract: the two DNp01 bodies, every row OUT of them with each target's annotation, `type_post`, predicted transmitter and own input, and every row out of the targets whose type matches `--via` (PSI). Three streamed passes over the weights, a record batch at a time. It STOPS (exit 2), writing nothing, on ten anomalies |
+| `brain/flyGfJump.mjs` | 261 | `JUMP` (29.2's choices), `normType`, `groupsOf` (the three match rules), `matchesKey` (the via key's), `measuresOf` (D1, D2, the spread and everything 29.3 reports), `rowsOf` (null where a group is not named), `readingsOf`, `brierOf`, `fetchCheck` (FETCH's 17 checks) |
+| `tools/flyGfJumpFetch.mjs` | 69 | hashes the three tables, stops unless all three are PROVENANCE.md's, runs the extract twice, compares the two without `fetchedAt`, copies the file and writes the record |
+| `tools/flyDayStage16Agg.mjs` | 97 | the one reader, committed before the fetch |
+| `tools/ship/flyGfJump-selfcheck.mjs` | 426 | the pure gate, on made-up Feather tables pyarrow writes in a temporary directory |
+| `tools/flyGfJumpSweep.mjs` | 307 | the sabotage sweep |
+
+**The gate: 158 of 158 checks pass** (about 6 s). It reads nothing of `vendor/male-cns` but PROVENANCE.md; every cell, type and synapse in it is made up (the two Giant Fiber bodyIds aside). It checks section 29's choices written out again, the note's own words, PROVENANCE.md's three hashes, the match rules (`TTMn` yes, `TTM` no, `PSI` yes, `PSILOCYBIN` no, `xPSI` no, `MNdlm01` yes), every measure on a made-up world worked out by hand (D1 TTM 3 and 2, PSI 40 and 12; D2 onto DLM 40 x 24 / 64 = 15 through PSI_R and 12 x 8 / 16 = 6 through PSI_L; the spread 59 of 230), every row at its bound both ways (PSI at ten and at nine a side; SPREAD at exactly half and just under), NOT WEIGHED where a group is unnamed, the readings, the Brier score, FETCH's 17 checks against 37 spoiled files and records, the reader's lines, the fetch tool's pure parts, the extract end to end on made-up tables (its file equal to the gate's own, field by field, all ten of its STOPs, and the same file twice but for `fetchedAt`), and then the extract's own file through the reader.
+
+**The sweep: 201 mutants, every one red.** 2 are left out as equal, with the reason in the sweep's header: `groupsOf`'s empty-name guard (no key matches an empty name either way), and which key `viaOk` reads the via cells by (FETCH's own check holds the file's `viaKey` to PSI, so no file can tell the file's key from the module's). It took three rounds in fresh copies of the engine, four parts at a time:
+- **round 1: 28 green.** The gate was strengthened on all 28 (the tables' identity, a name that only holds the key, two via rows onto one target, the side's fallback, a spread of none, the readings on a row that is not weighed, the parse check by name, six new FETCH spoils, the Brier line of a read with rows not weighed, the rows' bounds in the lines, a `--tables` value that is itself a flag, three probes of the via key's own normal form, a via target no Giant Fiber reaches, the time of the fetch, and a via row in the table's last record batch).
+- **round 2: 1 green** -- the extract's "one letter left over" rule, which no name in the made-up world and no probe reached. The gate gained a key that leaves one letter (`PS` finds the PSI cells, and still not PSILOCYBIN).
+- **round 3: 200 of 200 red** (583 s, four parts at once in cw74 to cw77, the gate green unmutated in each).
+- One mutant was added after that round, when the gate gained a check for the extract's tenth STOP (a via cell's target annotated twice, which no made-up table had reached): **it is red too**, run on its own in a fresh copy.
+
+**Two things the sweep found before any data was fetched, both now fixed:**
+1. **FETCH's "the extract ran twice" check compared a field the record never holds.** It asked that `extracts[0].bytes === extracts[1].bytes`, and the fetch tool writes no `bytes`: `undefined === undefined` held whatever the two runs gave. It now compares the `canonical` hash the record does hold (each extract's file without `fetchedAt`), and the gate spoils both that hash and its absence.
+2. **`viaOk` asked the same question twice.** `groupsOf(type).includes("PSI") || matchesKey(type, file.viaKey)` is one test written twice over, since the group's key is the via key. It now reads the file's own `viaKey` once.
+
+**Said first:** the three release tables were downloaded again in this session (29.1 said they are not on this machine), **about 560 MB**, and **nothing in them has been read**: the only thing taken from them so far is their size in bytes and their sha256, and all three are PROVENANCE.md's --
+`body-annotations-male-cns-v1.0-minconf-0.5.feather` 14,483,314 bytes `2177e246...`, `body-neurotransmitters-male-cns-v1.0.feather` 43,282,834 `95c92892...`, `connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather` 502,169,298 `5c536423...`. No row, no type and no weight of the release has been read by me or by any tool of this stage. The gate's Feather tables are its own, written by pyarrow in a temporary directory.
+
+**The registration stands as written:** nothing in 29.2, 29.3 or 29.4 was amended for this build. The fetch and the one read follow (29.8), with the file and its record committed unread first.
+
+**NOT CHECKED at this step:** everything 29.6 lists, and the extract against the real tables -- its three passes have only ever run on 29 made-up rows, not on 25,568,639.
