@@ -124,3 +124,7 @@ Of this circuit in this scene and this trainer; none of it is of the animal.
 * **Whether the circuit can carry the model's later jump has its answer.** As the scene tells it now, no: its two numbers stop changing about 2.1
   cells out. With the model's delay, and shown the jump, very nearly: 94.4% of the gap.
 * **Corrected above:** a life is 160 ticks and not 320, as this section first said. A tick of feeding is worth 1/320 of the score.
+
+**Added 2026-12-25, after round 38 was read** (`brain/FLY_ESCAPE_OPEN_EYE_WIP.md` section 7): what was left after FINER was for the most part in what
+the scene told the flies, and not in the trainer's step, as the list above guessed. The same 64 draws, trained again from nothing by the same rule and
+the same finer steps with an eye that does not stop at 29 degrees, close 86.7% of the gap where these close 23.7% on the same lives.

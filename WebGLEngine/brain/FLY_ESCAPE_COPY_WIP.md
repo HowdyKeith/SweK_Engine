@@ -149,3 +149,7 @@ sooner than DELAYED (80): **came**.
   all 64 is +0.00146. Four then lose lives, 1,087 between them (draws 17, 46, 53 and 65), and that takes the whole gain back on the mean.
 * **The training then goes the wrong way for most.** DTRAINED loses no life, so the four are mended; but it jumps sooner than the same fly with the
   delay alone on 49 of 64 draws and scores lower on 48. 32 of the 64 also came to jump at a pass now and then.
+
+**Added 2026-12-25, after round 38 was read** (`brain/FLY_ESCAPE_OPEN_EYE_WIP.md` section 7): "Trial and error does not find it" stands for this
+scene's eye only. With an eye that does not stop at 29 degrees, no delay and nothing shown, the same training from nothing finds most of it: 86.7% of
+the gap, jumping at 1.43 cells where the model, with its setting for that eye, goes at 1.22.

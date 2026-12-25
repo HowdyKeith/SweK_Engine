@@ -83,3 +83,65 @@ gives one difference; the exact sign test is over the 64 draws, ties left out.
 finer training of about six, then the teaching and the flights; three rechecks; about 11 core-hours. It prints no score, no return and no draw's number of tries. The file is committed whole before it is
 read. Partial copies may be committed on the way, unread, to be safe from a restart, and are said so. Then `... read`. A resumed run is said in the result. The verdict will be
 section 7, "The result".
+
+## 7. The result (read once, 2026-12-25, from `brain/flyEscapeOpenEyeRound.jsonl` as committed unread at 025107522; sha256 13fa54816f20...)
+The checks held: rounds 35's and 36's files as committed; 64 draws, each with the tries the rule asks for, trained on, shown the jump and flown eight
+ways on lives of its own; draw 1's first try, finer training and flights done twice the same. The run was stopped once, by a restart of the machine
+after 101 of its 212 records, and resumed, doing only what was missing. Four partial copies were committed on the way, unread, to be safe from a
+restart.
+
+* **Q1, OPEN2 against HELD2**: 64 above, 0 below; exact two-sided p 1.1e-19.
+  `WITH AN EYE THAT DOES NOT STOP, THE TRAINED CIRCUIT ESCAPES BETTER THAN WITH ONE THAT DOES`
+* **Q2, OPEN2 against MODELOPEN**: 8 above, 56 below; p 5.6e-10.
+  `WITH AN EYE THAT DOES NOT STOP, THE TRAINED CIRCUIT ESCAPES WORSE THAN THE MODEL`
+* **Q3, OPEN2 against HELD2, the distance of a jump**: 0 above, 64 below; p 1.1e-19.
+  `WITH AN EYE THAT DOES NOT STOP, THE TRAINED CIRCUIT JUMPS LATER THAN WITH ONE THAT DOES`
+* **Q4, SHOWN against MODELOPEN**: 6 above, 58 below; p 9.0e-12.
+  `WITH AN EYE THAT DOES NOT STOP, THE CIRCUIT SHOWN THE JUMP ESCAPES WORSE THAN THE MODEL`
+* **Q5, MODELOPEN against MODEL**: 63 above, 1 below; p 7.0e-18.
+  `WITH AN EYE THAT DOES NOT STOP, THE MODEL ESCAPES BETTER THAN WITH ONE THAT DOES`
+
+**Described, not tested** (64 draws, 8,000 lives each; the gap is HELD1's to the open-eyed model):
+
+| | mean | less the open-eyed model, 99% over draws | gap closed | jumps at a strike, cells off (flies from, to) | lives lost of 512,000 |
+|---|---|---|---|---|---|
+| MODEL | 0.95758 | -0.00034 [-0.00039, -0.00029] | 86.5% | 1.41 (1.41 to 1.42) | 14 |
+| HELD1 | 0.95540 | -0.00251 [-0.00269, -0.00234] | 0.0% | 2.95 (2.27 to 3.25) | 0 |
+| HELD2 | 0.95600 | -0.00192 [-0.00210, -0.00173] | 23.7% | 2.56 (2.11 to 3.24) | 0 |
+| MODELOPEN | 0.95792 | | 100.0% | 1.22 (1.22 to 1.22) | 7 |
+| OPEN1 | 0.95624 | -0.00168 [-0.00194, -0.00141] | 33.3% | 2.42 (1.17 to 2.87) | 26 |
+| OPEN2 | 0.95758 | -0.00033 [-0.00045, -0.00022] | 86.7% | 1.43 (1.13 to 2.14) | 70 |
+| SHOWN | 0.95769 | -0.00022 [-0.00028, -0.00017] | 91.1% | 1.40 (1.32 to 1.63) | 0 |
+| RULE | 0.95806 | +0.00014 [+0.00010, +0.00018] | 105.6% | 1.14 (1.14 to 1.15) | 0 |
+
+Tries begun 64, 15, 2; of them low 15, 2, 0; draws with none at the cut 0; the finer steps gave back the same fly on 4. No way ever jumps at a pass.
+
+**Against the expectations**, all thirteen: Q1 BETTER (95): **came**. Q2 WORSE (92): **came**. Q3 LATER (97): **came**. Q4 WORSE (90): **came**. Q5
+BETTER (97): **came**. OPEN2 closes more than half the gap (80): **came**. OPEN2 jumps at under 1.7 cells on the mean (75): **came**. OPEN1 above
+HELD1 on the mean (70): **came**. SHOWN closes more than 80 percent (80): **came**. SHOWN loses fewer lives than OPEN2 (75): **came**. RULE above
+MODELOPEN on the mean (75): **came**. OPEN2 loses more lives than HELD2 (85): **came**. 8 to 26 low first tries (85): **came**.
+
+**What it says, and what it does not.**
+* **Most of what the trained flies lacked was in what the scene told them.** The circuit, the trainer, the draws, the strikes and the lives are the
+  same; only two of the numbers a fly is told differ. With the eye that stops the trained flies close 23.7% of the gap, with the one that does not
+  86.7%, with no delay and nothing shown to them. They wait until 1.43 cells where the others go at 2.56.
+* **Not all of it.** 56 of the 64 are still under the model, by 0.00033 a life on the mean, one tick of feeding in 9 lives.
+* **Rounds 34 to 37 measured training with an eye that stops at 29 degrees.** Their words stand as words about that scene. What they say of the
+  trainer does not carry over: it was the scene that kept the late jump from it.
+* **The finer steps are needed.** The first trainings alone close 33.3% and go at 2.42 cells.
+* **Being shown the jump comes out a little ahead, and safer**: 91.1% of the gap and no life lost in 512,000. The two were not asked against each
+  other.
+* **The published model is a yardstick here and not the best there is.** The hand rule, jump when the size reads 1.6, ends 0.00014 above it and loses
+  no life. The model was fitted to a fly's giant fiber and not to this scene.
+* The open eye is nearer to an eye than one that stops at 29 degrees, and not the same as one (section 5). None of it is of the animal.
+
+**Read after seeing the scores, and not tested:**
+* **The jump tick by tick.** At 887 strikes at a fly that never jumps (1,000 other lives, 95,000,001 + 7,919 k; the end of a life cut off 33 more),
+  OPEN2 says jump on the model's own tick 52.9% of the time, one tick sooner 33.9% and one later 9.9%; the other 3.4% are two or three off. SHOWN is
+  on it 71.8% of the time and one sooner 28.1%. OPEN1 is on it 12.1% of the time and two or three sooner 77.9%. None of the three misses a strike.
+* **Every life lost is lost by a fly that waits past 1.25 cells.** On the mean of a draw 22 of the 64 trained flies do; 14 of them lose the 70 lives,
+  12 at most. The other 42 lose none.
+* **With this eye the trained flies score what the model scores with the other**: 32 above it, 31 below, 1 equal. The flies trained with the held eye
+  are under it on all 64 draws.
+* **A bad beginning is bad with either eye.** The 15 draws whose first training ended low here are 15 of the 16 that ended low with the held eye; draw 6
+  alone came good.
