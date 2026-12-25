@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-46f962",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-25T12:31:55.027Z",
+ "captured": "2026-12-25T13:06:49.161Z",
  "timings": {
   "brain/deciderAdvisor-selfcheck.mjs": 1094,
   "brain/pilot6dofMlp-selfcheck.mjs": 829,
@@ -298,7 +298,8 @@
   "tools/ship/wetGround-selfcheck.mjs": 41,
   "tools/ship/wetGroundRun-selfcheck.mjs": 74055,
   "tools/ship/hlsLive-selfcheck.mjs": 2349,
-  "tools/ship/rokuTv-selfcheck.mjs": 2006
+  "tools/ship/rokuTv-selfcheck.mjs": 2006,
+  "tools/ship/changed-selfcheck.mjs": 3122
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -596,7 +597,8 @@
   "tools/ship/wetGround-selfcheck.mjs": "2026-12-24T00:03:40.921Z",
   "tools/ship/wetGroundRun-selfcheck.mjs": "2026-12-24T00:03:40.921Z",
   "tools/ship/hlsLive-selfcheck.mjs": "2026-12-25T12:31:55.027Z",
-  "tools/ship/rokuTv-selfcheck.mjs": "2026-12-25T12:31:55.027Z"
+  "tools/ship/rokuTv-selfcheck.mjs": "2026-12-25T12:31:55.027Z",
+  "tools/ship/changed-selfcheck.mjs": "2026-12-25T13:06:49.161Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -894,7 +896,8 @@
   "tools/ship/wetGround-selfcheck.mjs": "alone",
   "tools/ship/wetGroundRun-selfcheck.mjs": "alone",
   "tools/ship/hlsLive-selfcheck.mjs": "alone",
-  "tools/ship/rokuTv-selfcheck.mjs": "alone"
+  "tools/ship/rokuTv-selfcheck.mjs": "alone",
+  "tools/ship/changed-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -1192,7 +1195,8 @@
   "tools/ship/wetGround-selfcheck.mjs": 0,
   "tools/ship/wetGroundRun-selfcheck.mjs": 0,
   "tools/ship/hlsLive-selfcheck.mjs": 0,
-  "tools/ship/rokuTv-selfcheck.mjs": 0
+  "tools/ship/rokuTv-selfcheck.mjs": 0,
+  "tools/ship/changed-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -2431,6 +2435,11 @@
    2019,
    2015,
    2006
+  ],
+  "tools/ship/changed-selfcheck.mjs": [
+   2923,
+   2898,
+   3122
   ]
  }
 }

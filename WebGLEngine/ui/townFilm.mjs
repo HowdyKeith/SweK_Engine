@@ -83,7 +83,8 @@ export function createTownFilm({ scene, renderer, panel, button, data, me, view,
     /** The town's sound as a stream of its own, for a film or for a TV. */
     function sound() { if (!mix) { noise.start(); mix = noise.tap(); if (mix && mic) mic.connect(mix.into); } return mix ? mix.stream.getAudioTracks().map((t) => t.clone()) : []; }
     function hush() { if (rolling() || !mix) return; if (mic) try { mic.disconnect(mix.into); } catch (e) {} mix.leave(); mix = null; }
-    const big = () => { const s = SIZES[size.value]; if (shown.width !== s.w) { shown.width = s.w; shown.height = s.h; } return s; }, little = () => { if (!rolling() && shown.width !== IDLE.w) { shown.width = IDLE.w; shown.height = IDLE.h; } };
+    /** A canvas that is given another size is emptied. The picture stays on it, so that a film does not begin black. */
+    const sized = (s) => { if (shown.width === s.w) return s; const was = el("canvas", { width: shown.width, height: shown.height }); was.getContext("2d").drawImage(shown, 0, 0); shown.width = s.w; shown.height = s.h; g.drawImage(was, 0, 0, s.w, s.h); return s; }, big = () => sized(SIZES[size.value]), little = () => { if (!rolling()) sized(IDLE); };
     // ---- the film
     function start() {
         const can = window.MediaRecorder && shown.captureStream, kind = can && kindFor((m) => MediaRecorder.isTypeSupported(m)); if (!kind) return tell("This browser cannot make a film."); if (!way) use("hand"); tell(""); const s = big(), stream = shown.captureStream(30); for (const t of sound()) stream.addTrack(t);
