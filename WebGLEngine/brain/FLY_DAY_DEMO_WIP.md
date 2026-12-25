@@ -7912,7 +7912,7 @@ Each row is weighed once, in the read that can weigh it. **A row that needs a gr
 
 **Where the build is not what was registered.**
 
-1. **The walker is handed a function of the two deflections and of how many whole turns the fly has made.** 30.2 said "two numbers and nothing else", and 30.10 said `windAt(180 − θ̂)`. 30.10 also asked that with σ = 0 the sensed walk be the told walk step for step, and both cannot hold. The published table is looked up mod 359, so each whole turn moves the look-up by one degree, and two deflections cannot say how often a fly has gone round. With 30.10's own formula and σ = 0, **none of 200 try-out walks is the told walk**: 75% of the look-ups land on another entry, by 0.17 at most. With the turns, **all 200 are, in each of 3.78 million values** (computed). I kept the step-for-step rule, because it is what makes the two walks comparable. Within a turn the heading changes nothing, and the true wind is not in it; the gate checks both.
+1. **The walker is handed a function of the two deflections and of how many whole turns the fly has made.** 30.2 said "two numbers and nothing else", and 30.10 said `windAt(180 − θ̂)`. 30.10 also asked that with σ = 0 the sensed walk be the told walk step for step, and both cannot hold. The published table is looked up mod 359, so each whole turn moves the look-up by one degree, and two deflections cannot say how often a fly has gone round. With 30.10's own formula and σ = 0, **none of 200 try-out walks is the told walk**: 75% of the look-ups land on another entry of the table, whose value differs by 0.17 at most. With the turns, **all 200 are, in each of 3.78 million values** (computed). I kept the step-for-step rule, because it is what makes the two walks comparable. Within a turn the heading changes nothing, and the true wind is not in it; the gate checks both.
 2. **Stage 13 does not use 11a's walker.** 30.10 named it among the stages that do. Only 11a, 11b, 15a and 15b do.
 
 **The first form of this build was wrong, though its gate and sweep were clean.** It had 190 checks, and all 189 of its mutants were red after a first round had found 19 holes. Then I read the gate over before committing. Nothing of that form was committed.
@@ -7942,3 +7942,50 @@ Each row is weighed once, in the read that can weigh it. **A row that needs a gr
 - **A harder sense.** The noise is fresh at every sample and has no lasting bias, lag or adaptation. The wind blows from one direction at one speed, so this fly never has to notice that it changed.
 - **The whole recording:** the walks are in the 3.5 MB copy only (20.8 compared the two).
 - **The page:** 17b is not on it, and no act of the day uses it.
+
+### 30.12 17b READ ONCE (2026-12-25, after the run was committed unread at 333e86e7b)
+
+**The read:** `node tools/flyDayStage17bAgg.mjs`, run once on `brain/flyDay-stage17b.run.json` (933,167 bytes, sha256 09b97ff1…). All nine shape checks hold. The told walks are 11b's: all 2,000 found the source at the sample 11b's did, or missed it as 11b's did.
+
+| row | result | forecast | term |
+|---|---|---|---|
+| **ESTIMATE** | **CAME.** The mean error is 9.27° over 5,400,000 samples; the bound is 30° | 0.70 | 0.0900 |
+| **FINDS** | **CAME.** The sensed walker found the source in **1,201 of 2,000** trials and the told walker in **1,239**; the bound is 826 | 0.65 | 0.1225 |
+
+**BRIER: 0.1063 over the two rows.** All seven of stage 17's release and model rows, 17a's five and these two, score 0.1593 (computed).
+
+**What it says**
+
+- **A fly that works the wind out from two noisy antennae finds the source about as often as a fly that is told the wind.** It found it 38 times fewer in 2,000, which is 1.90 points fewer (95% interval −4.30 to 0.50). This many flies cannot tell that from no difference.
+- **Twice the noise costs little more.** At σ = 0.4, reported and never scored, the mean error is 19.71° and the sensed walker found the source 1,195 times.
+- **The noise changes which flies find the source more than how many.** On 598 of the 2,000 seeds, 30%, only one of the two walks found it: the told one on 318, the sensed one on 280 (computed).
+- **Why so little is lost is an inference, not a result.** The noise is fresh at every sample, 15 times a second, so its errors may largely average out along the walk.
+
+**What it does not say**
+
+- **ESTIMATE was settled by arithmetic before the run** (30.11 worked out 9.28°). It shows that the code does what was meant, and nothing about flies.
+- **FINDS had a wide bound.** The sensed walker passed it by 375 (computed). The stage has not found how poor a wind sense this walker can live with.
+
+**Reported, never scored** (the wind's own speed is 1):
+
+| | σ = 0.2 | σ = 0.4 |
+|---|---|---|
+| the error: mean, root mean square, worst | 9.275°, 11.715°, 84.55° | 19.713°, 26.232°, 179.98° |
+| the sensed wind speed, on average | 1.0202 | 1.0845 |
+| found by both walks, the told only, the sensed only, neither | 921, 318, 280, 481 | 906, 333, 289, 472 |
+| the sensed less the told, paired by seed | −38 (−1.90 points, −4.30 to 0.50) | −44 (−2.20 points, −4.64 to 0.24) |
+| distance from the source at the end, on average (the told walk: 14.48 cm) | 14.70 cm | 14.73 cm |
+
+The model walks on after it finds the source, so the last line is where the walk ended, not how close it came.
+
+**The run:** node v22.24.0, 9.7 s. The load average was 2.25 before it and 2.06 after, left by the note gates; no other program was using more than 5% of a core when it started. Nothing in the walk reads a clock.
+
+**To read it again later:** the reader refuses the file once any of the 39 files it records has changed. Check out 333e86e7b and run it there.
+
+**NOT CHECKED**
+
+- 30.11's list stands: whether a fly senses wind like this, a sense with a lasting bias or a lag, a wind that shifts, the whole recording, and the page.
+- **One draw of the noise a seed at each σ:** another noise stream would give another count, and the interval above covers that only as chance between seeds.
+- **The cells:** nothing here ties 17a's 49 wind cells to this sense. 17a read the wiring and 17b tried the idea, and neither tests the other.
+
+**Stage 17 is closed:** the papers in 30.7, the wiring in 30.9, the walk here.
