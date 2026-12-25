@@ -135,3 +135,12 @@ These numbers were seen before registering, and the setups below were chosen fro
 - **As it is, the fruit fly at `regular` against the autopilot's eight is a fair fight too** (209 to 293). `docs/BATTLESHIP-TRAINED.md` passed it over for `middle` and seven.
 
 **The expectations were right on all five** (86, 97, 88, 96, 97).
+
+## KEITH'S CALL 2026-12-24: "Put it on the page"
+
+**On `space-battleship.html` the trained fruit fly flies with the fix,** wherever it is picked: at all the guns, in the turrets, the mounts or a single seat. The rule is `brain/flyGunnerAim.mjs`, which this round's tool now flies too, so the page and the round cannot drift apart.
+- **One set of pairs for both trained hands,** the GPU Brain's, which are this round's four. The fruit fly's own four from `docs/BATTLESHIP-TRAINED.md`, found with its aim as it was, are gone from the page with that aim.
+- **It is put on that file as the page loads it,** and on no other: an imported gunner flies as it comes, and so does the GPU Brain, whose own correction is small and did no harm in practice.
+- **The list says "its aim put right",** with the file's own hash and score, and the note on it says what was wrong.
+- **The page opens as it did,** on the rule, the autopilot, eight fighters and `regular` gunners.
+- **`bomber.html` offers this same file as the battleship's hand and flies it as it was.** The fix was not flown there.

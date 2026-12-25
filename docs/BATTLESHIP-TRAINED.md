@@ -154,3 +154,4 @@ Reading 2 asks for four at once, and GPU-LEAGUE and GPU-MIX are the nearest to a
 - **One table on the page holds every pair,** these eight and the two from `docs/BATTLESHIP-MIDDLE.md` and `docs/BATTLESHIP-LEAGUE.md`, and one rule applies it.
 - **The list calls the two "trained"** and no longer "for the green sight". The note on it says which sight suits each, that they were trained at the green one, and that with it the ship hardly ever wins here.
 - **The page opens as it did,** on the rule, the autopilot, eight fighters and `regular` gunners.
+- **2026-12-25: the fruit fly's aim is put right there** (`docs/BATTLESHIP-FLY-AIM.md`), and its four pairs above gave way to the GPU Brain's sights and numbers, which it was flown at. What is measured above is the fruit fly as it was trained.

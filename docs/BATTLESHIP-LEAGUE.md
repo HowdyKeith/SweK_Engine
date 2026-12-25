@@ -155,4 +155,4 @@ In the mixes a fighter fired, by its pilot: the autopilot's 10.3 and 9.8, the sh
 - **The list and the hover notes** say that its aim is trimmed, that picking it sets seven, and that `regular` gunners are the fair fight for it and for the mix. They had said that those two hardly ever destroy the ship.
 - **The page opens as it did,** on the autopilot, eight fighters and `regular` gunners.
 - **Nothing else flies it:** the 6DOF page's own league-trained pilot, fighter against fighter, flies as it did.
-- **Later the same day a trained hand at all the guns got pairs of its own** (`docs/BATTLESHIP-TRAINED.md`): with one, picking this pilot sets `middle` gunners and six or seven fighters, where nothing was set before.
+- **Later the same day a trained hand at all the guns got pairs of its own** (`docs/BATTLESHIP-TRAINED.md`): with one, picking this pilot sets `middle` gunners and seven fighters (six for the fruit fly, until `docs/BATTLESHIP-FLY-AIM.md`), where nothing was set before.

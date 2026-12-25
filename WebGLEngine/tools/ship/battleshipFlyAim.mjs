@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import * as BS from "../../brain/battleshipFight.mjs";
 import * as SA from "../../brain/spaceArena.mjs";
 import * as SG from "../../brain/seatGunnerPolicy.mjs";
+import { withAim } from "../../brain/flyGunnerAim.mjs";   // the fix was written here and moved there on 2026-12-25, when the page took it
 import { setOrientationDefault } from "../../physics/mechanics/rigidBody6dof.mjs";
 import { rowOf } from "./battleshipMiddle.mjs";
 import { HANDS as TRAINED, PILOTS } from "./battleshipTrained.mjs";
@@ -23,11 +24,6 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), BRAIN = path.join(HER
 export const OUT = path.join(BRAIN, "rig-results", "battleship-fly-aim.json");
 export const SEEDS = Object.freeze(Array.from({ length: 128 }, (_, i) => 14901 + i)), SHARES = 4, SECONDS = 120;
 
-const OUTS = SG.FEATURES * SG.HIDDEN + SG.HIDDEN + SG.REC_EDGES, BIAS = OUTS + SG.HIDDEN * SG.OUTPUTS;
-/** Where the correction is in the fruit fly's weights: from its first hidden unit to the yaw, and the biases of the yaw and the pitch. */
-export const AIM_WEIGHTS = Object.freeze([OUTS, BIAS, BIAS + 1]);
-/** `w` with those three taken from `from`, or nought: the trained network mended, or another one given its correction. */
-export const withAim = (w, from = null) => { const o = Float32Array.from(w); for (const i of AIM_WEIGHTS) o[i] = from ? from[i] : 0; return o; };
 const FLY = TRAINED.fly.weights;
 export const HANDS = Object.freeze({ fly: TRAINED.fly, fix: Object.freeze({ module: SG, weights: withAim(FLY) }), ruleoff: Object.freeze({ module: SG, weights: withAim(SG.handWeights(), FLY) }) });
 /** Each setup's hand, attackers, their number and the gunners' sight. */

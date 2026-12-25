@@ -57,7 +57,7 @@
   <label title="the second ship KEEPS A STATION on the first (brain/spaceArena.mjs behaviour 'station'): it holds the 140 units abeam it started at, thrusting along its nose and tilting it a little, instead of turning to its own enemy -- it needs two ships, and it costs gunnery (the second ship's turrets point where the first's do)"><input id="formation" type="checkbox"> formation</label>
   <label title="the two ships' hull boxes collide (25 hit points to each at a contact -- the fighters' cap, said plainly); without this they pass through each other"><input id="collide" type="checkbox"> ships collide</label>
   <label title="how good the gunners are. Middle is a fifth of the way from regular to green, the fair fight for the shipped pilot, so picking that pilot sets it while the hand gunner's rule works the guns, and a trained hand at all of them sets it for most fighters; the gunners can still be changed after, and leaving that pilot puts back the ones that were there. Regular is the fair fight for the autopilot, which the page opens with; it beats middle and green ones nearly every time. It is the mix's fair fight too, and that of seven fighters flown by the league-trained pilot (docs/BATTLESHIP-MIDDLE.md, docs/BATTLESHIP-AIM.md, docs/BATTLESHIP-LEAGUE.md)">gunners <select id="gunners"><option value="perfect">perfect</option><option value="ace">ace</option><option value="regular" selected>regular</option><option value="middle">middle</option><option value="green">green</option></select></label>
-  <label title="who works each gun seat's HAND (the aim error and the trigger) behind that gunner's sight: the hand gunner's rule, or a network in every seat -- the fruit fly's escape circuit or the GPU Brain's plain network, on weights that ARE the rule (hand weights) or trained. Picking a trained one for all the guns sets the gunners' skill and the number of fighters it has a fair fight with, against the fighters picked: middle for both, with one fighter fewer than usual for the fruit fly unless the shipped pilot flies them, and regular for the GPU brain against nine of the shipped pilot's. Both can still be changed after, and the rule puts back what was there. They were trained at the green sight, but with it the ship hardly ever wins here (docs/BATTLESHIP-TRAINED.md)"> hand <select id="hand" style="max-width:230px"></select></label>
+  <label title="who works each gun seat's HAND (the aim error and the trigger) behind that gunner's sight: the hand gunner's rule, or a network in every seat -- the fruit fly's escape circuit or the GPU Brain's plain network, on weights that ARE the rule (hand weights) or trained. Picking a trained one for all the guns sets the gunners' skill and the number of fighters it has a fair fight with, against the fighters picked: middle, and regular against nine of the shipped pilot's. Both can still be changed after, and the rule puts back what was there. They were trained at the green sight, but with it the ship hardly ever wins here (docs/BATTLESHIP-TRAINED.md). The fruit fly's aim is put right on this page: as it was trained it points a little above its sight, and a sharper one made it worse (docs/BATTLESHIP-FLY-AIM.md)"> hand <select id="hand" style="max-width:230px"></select></label>
   <label title="a different hand in the THREE MAIN TURRETS than the one on the left ("as the hand on the left" keeps it) -- the rule, or a network, in those seats alone">turrets <select id="handMain" style="max-width:190px"></select></label>
   <label title="a different hand in the TEN POINT-DEFENCE MOUNTS than the one on the left ("as the hand on the left" keeps it)">point defence <select id="handPd" style="max-width:190px"></select></label>
   <label title="a hand for single seats, which wins over the two above: seat id, a colon and a hand id, separated by spaces -- e.g. main-a:fly pd-p1:rule pd-d2:mlphand. Seats: main-a main-b main-c pd-p1 pd-p2 pd-p3 pd-s1 pd-s2 pd-s3 pd-v1 pd-v2 pd-d1 pd-d2. Hands: rule flyhand mlphand fly mlp (the last two when their files are shipped)">seats <input id="handSeats" type="text" size="26" spellcheck="false" placeholder="main-a:fly pd-p1:rule"></label><span id="handNote" class="bad" style="font-size:11px"></span>
@@ -100,6 +100,7 @@ import * as GS from "/physics/mechanics/gunSeats.mjs";
 import * as CS from "/physics/mechanics/capitalShip.mjs";
 import * as AP from "/brain/autopilot6dof.mjs";
 import * as AA from "/brain/fighterAimAhead.mjs";   // 2026-12-24 (Keith: "Put it on the page", docs/BATTLESHIP-AIM.md)
+import * as FA from "/brain/flyGunnerAim.mjs";   // 2026-12-25 (docs/BATTLESHIP-FLY-AIM.md)
 import * as TA from "/brain/fighterTrimAim.mjs";   // 2026-12-24 (Keith: "Put it on the page", docs/BATTLESHIP-LEAGUE.md)
 import * as P6 from "/brain/pilot6dofPolicy.mjs";
 import * as SA from "/brain/spaceArena.mjs";
@@ -161,7 +162,7 @@ const HANDS = [
   { id: "rule", label: "the hand gunner's rule" },
   { id: "flyhand", label: "fruit fly, hand weights (the rule written into the net)", mod: SG, policy: "seatGunnerPolicy", hand: true },
   { id: "mlphand", label: "GPU brain, hand weights (the rule written into the net)", mod: MG, policy: "seatGunnerMlp", hand: true },
-  { id: "fly", label: "fruit fly, trained", mod: SG, policy: "seatGunnerPolicy", file: "/brain/seatGunnerWeightsDefault.json" },
+  { id: "fly", label: "fruit fly, trained, its aim put right", mod: SG, policy: "seatGunnerPolicy", file: "/brain/seatGunnerWeightsDefault.json", mend: true },   // 2026-12-25 (Keith: "Put it on the page", docs/BATTLESHIP-FLY-AIM.md): as it was trained it always points 0.03 rad above where its sight says, and a sharper sight made it worse. The fix is this file's: an imported gunner flies as it comes
   { id: "mlp", label: "GPU brain, trained", mod: MG, policy: "seatGunnerMlp", file: "/brain/seatGunnerMlpWeightsDefault.json" },
   { id: "importedfly", label: "fruit fly gunner, imported", mod: SG, policy: "seatGunnerPolicy", file: "(a file you chose)" },
   { id: "importedmlp", label: "GPU brain gunner, imported", mod: MG, policy: "seatGunnerMlp", file: "(a file you chose)" },
@@ -170,7 +171,7 @@ const handLoaded = new Map(), handErrors = new Map();   // id -> { weights, meta
 function loadHand(h, url = h.file) {
   return fetch(url).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then((blob) => {
     const r = PB.importBrain(PB.describePolicy(h.policy, h.mod), blob);
-    if (r.ok) { handLoaded.set(h.id, { weights: r.weights, meta: r.meta }); handErrors.delete(h.id); } else handErrors.set(h.id, r.reason);   // a refused LATER load keeps the hand the page already holds, and says why
+    if (r.ok) { handLoaded.set(h.id, { weights: h.mend && url === h.file ? FA.withAim(r.weights) : r.weights, hash: weightsHash(r.weights), meta: r.meta }); handErrors.delete(h.id); } else handErrors.set(h.id, r.reason);   // a refused LATER load keeps the hand the page already holds, and says why
     return r.ok;
   }).catch((e) => { handErrors.set(h.id, "could not fetch it (" + (e && e.message) + ")"); return false; });
 }
@@ -179,7 +180,7 @@ function resolveHand(id) {
   const h = HANDS.find((x) => x.id === id && handAvailable(x)) || HANDS[0];
   if (!h.mod) return { id: h.id, label: h.label, net: null };
   const got = h.hand ? { weights: h.mod.handWeights(), meta: null } : handLoaded.get(h.id);
-  return { id: h.id, label: h.label + (h.file ? ` ${weightsHash(got.weights)}` : "") + (got.meta && got.meta.score != null ? ` (held-out ${got.meta.score})` : ""), net: { module: h.mod, weights: got.weights } };
+  return { id: h.id, label: h.label + (h.file ? ` ${got.hash ?? weightsHash(got.weights)}` : "") + (got.meta && got.meta.score != null ? ` (held-out ${got.meta.score})` : ""), net: { module: h.mod, weights: got.weights } };   // the hash is the file's, also where its aim is put right
 }
 
 // ---- a hand per GROUP of seats and per SEAT: `hand` is the hand in every seat; the turrets' and the point defence's controls name another for those seats ("" keeps `hand`), and the seats field another for single seats (main-a:fly pd-p1:rule), which wins over both -- the options of battleshipFight.build's `seatNetworks`. A seat the page cannot make sense of is SAID (handNote) and left out; it never stops the fight ----
@@ -690,11 +691,11 @@ for (const id of ["kind", "gunners", "nfight", "helm", "nships", "nesc", "format
 // THE FAIR PAIRS (2026-12-24): who works the guns, who flies the fighters, and the gunners' skill and the number of fighters the two have a fair fight with. Each was flown 512 times on seeds of its own. With the hand gunner's rule: the shipped pilot
 // with middle gunners, 191 wins to the ship's 236 where regular ones give it 116 to 392 (Keith: "Put middle on the page", docs/BATTLESHIP-MIDDLE.md), and seven of the league-trained pilot's, 304 to 207, where eight win 466 (Keith: "Put it on the
 // page", docs/BATTLESHIP-LEAGUE.md); the autopilot and the mix have theirs with what the page opens with, eight and regular (docs/BATTLESHIP-AIM.md). With a trained network at all the guns, either of the two and any of the four (Keith: "Put them on the
-// page", docs/BATTLESHIP-TRAINED.md): the attackers win between 137 and 333 of 512.
+// page", docs/BATTLESHIP-TRAINED.md), the attackers win between 163 and 333 of 512. The two had a set each until the fruit fly's aim was put right (docs/BATTLESHIP-FLY-AIM.md); the GPU Brain's suits both.
+const TRAINED_PAIRS = { pd: { gunners: "middle", fighters: 8 }, mix: { gunners: "middle", fighters: 8 }, league: { gunners: "middle", fighters: 7 }, shipped: { gunners: "regular", fighters: 9 } };
 const FAIR = Object.freeze({
   rule: { shipped: { gunners: "middle" }, league: { fighters: 7 } },
-  fly: { pd: { gunners: "middle", fighters: 7 }, mix: { gunners: "middle", fighters: 7 }, league: { gunners: "middle", fighters: 6 }, shipped: { gunners: "middle", fighters: 8 } },
-  mlp: { pd: { gunners: "middle", fighters: 8 }, mix: { gunners: "middle", fighters: 8 }, league: { gunners: "middle", fighters: 7 }, shipped: { gunners: "regular", fighters: 9 } },
+  fly: TRAINED_PAIRS, mlp: TRAINED_PAIRS,
 });
 const RULE_HANDS = new Set(["rule", "flyhand", "mlphand"]);   // the two hand-weight networks are the rule written out
 /** Who works ALL the guns, or null where they are not all worked by one (a group or a single seat has a hand of its own): that was not flown. */
