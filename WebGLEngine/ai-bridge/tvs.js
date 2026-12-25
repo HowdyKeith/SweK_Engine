@@ -5,8 +5,9 @@
 // both, with the same words as tvpipe's bridge: a TV called "roku:192.168.1.20" goes to the one, every other name to the other, and the lists and the sessions of both are read as one.
 //   A Roku WITH AirPlay is found by tvpipe, and that way is the better one (no channel to add, a fraction of a second behind), so it is not listed twice.
 //   What only tvpipe can do, mirroring a whole page and its test pattern, a Roku is not asked for, and that is said.
+//   What a page shows live (the socket /tv/live) goes to all it names at once: to tvpipe's as it always did, to the Rokus as short pieces they come for (hlsLive.js). One that ends does not stop the others.
 // SWEK_ROKU=off in the bridge's environment leaves the Rokus of the house alone (the gates that start a real bridge set it).
-// Gate: tools/ship/rokuTv-selfcheck.mjs.
+// Gates: tools/ship/rokuTv-selfcheck.mjs, and hlsLive-selfcheck.mjs for what is live.
 const isRoku = (t) => /^\s*roku:/i.test(String(t || ""));
 /** tvpipe's TVs and the Rokus as one list, a Roku that tvpipe also sees only once. Pure. */
 function together(tvs, rokus) { const there = new Set(tvs.filter((d) => d.video).flatMap((d) => (d.addresses || []).map((a) => String(a).replace(/^\[|\]?(:\d+)?$/g, "")))); return [...tvs, ...rokus.filter((r) => !r.addresses.some((a) => there.has(a)))]; }
@@ -24,6 +25,32 @@ function createTvs({ tvpipe, roku }) {
         if (!good.length) return all[0]; return { ok: true, session: good[0].session, sessions: good.map((r) => r.session), ...(good.length < all.length ? { failed: all.flatMap((r, i) => (r.ok ? [] : [{ to: jobs[i][0], error: r.error, code: r.code }])) } : {}) };
     }
     async function stop(id) { const [a, b] = await Promise.all([id && /^roku-/.test(String(id)) ? [] : tvpipe.stop(id), id && !/^roku-/.test(String(id)) ? [] : roku.stop(id && String(id))]); return [...a, ...b]; }
-    return { status, devices, start, stop, answerPin: tvpipe.answerPin };
+    /** tvpipe's TVs for a live picture, through the door they have (tvpipeBridge.js attachLive), which takes this for the page itself. `first` tells how it began, `gone(why, code)` that it is over. */
+    function piped(m, key, gone) {
+        const on = {}; let tell, begun = false; const first = new Promise((ok) => { tell = ok; });
+        tvpipe.attachLive({ on: (what, f) => { on[what] = f; }, close: () => {}, send: (text) => { const r = JSON.parse(text); if (r.type === "keyframe") key(); else if (r.type === "started") { begun = true; tell({ ok: true, session: r.session }); } else if (!begun) tell({ ok: false, error: r.error || r.why, code: r.code }); else gone(r.why || r.error, r.type === "error" ? r.code || "tv" : ""); } });
+        on.message(JSON.stringify(m), false); return { first, frame: (data) => on.message(data, true), close: () => { on.close(); tell({ ok: false, error: "the page has gone" }); } };
+    }
+    /** What a page shows live, for every TV it names (the socket /tv/live). First it says { type: "start", to, width, height, fps, audio, title }, then it sends its pictures and its sound. It hears `started` with the
+     *  sessions and with those that would not take it, `keyframe` when a whole picture is wanted, `left` when one of several is over, and `ended` when the last is. With { type: "end" } before it goes, a Roku, which is
+     *  some seconds behind, still shows the rest; when it only goes, that is Stop. */
+    function attachLive(ws) {
+        let begun = false, shut = false, out = false, pipe = null, live = null, left = 0; const send = (o) => { try { ws.send(JSON.stringify(o)); } catch (e) { /* the page has gone */ } }, key = () => send({ type: "keyframe" }), close = () => { shut = true; try { ws.close(); } catch (e) { /* gone */ } }, no = (error, code) => { send({ type: "error", error, code }); close(); };
+        const gone = (to, why, code) => { if (shut) return; if (--left > 0) return send({ type: "left", to, why }); send(code ? { type: "error", error: why, code } : { type: "ended", why }); close(); };
+        ws.on("close", () => { shut = true; if (pipe) pipe.close(); if (live && !out) live.stop(); });
+        ws.on("message", (data, isBinary) => {
+            if (!isBinary) return void said(data).catch((e) => no(String((e && e.message) || e), "tv")); if (pipe) pipe.frame(data); const f = live && tvpipe.parseLiveFrame(data); if (f) (f.audio ? live.pcm : live.video)(f.ptsUs, f.au);
+        });
+        async function said(data) {
+            let m; try { m = JSON.parse(String(data)); } catch (e) { return send({ type: "error", error: "not JSON" }); } if (m.type === "end" && live) { out = true; live.end(); return; }
+            if (m.type !== "start" || begun) return m.type === "end" ? undefined : send({ type: "error", error: begun ? "already started" : "the first message is { type: 'start', to, width, height, fps }" }); begun = true;
+            const T = tvpipe.checkTarget(m.to), L = tvpipe.checkLive(m), A = m.audio ? tvpipe.checkAudio(m.audio) : { ok: true, audio: null }; for (const c of [T, L, A]) if (!c.ok) return no(c.why); const [others, rokus] = split(T.to);
+            if (others.length) pipe = piped({ ...m, to: others }, key, (why, code) => gone(others, why, code));
+            const [a, b] = await Promise.all([pipe && pipe.first, rokus.length ? roku.live(rokus, { source: `canvas ${L.width}x${L.height}@${L.fps}`, audio: A.audio, title: String(m.title || "SweK, live").slice(0, 80), ask: key, gone: (s, why) => gone(s.to, why || `${s.to[0]} ended it (from the TV)`, s.state === "failed" ? "roku" : "") }) : null]);
+            if (a && !a.ok) pipe = null; const sessions = [...(a && a.ok ? [a.session] : []), ...(b ? b.good : [])], failed = [...(a && !a.ok ? [{ to: others, error: a.error, code: a.code }] : []), ...(b ? b.failed : [])];
+            if (shut) { if (b) b.stop(); return; } if (!sessions.length) return no(failed[0].error, failed[0].code); left = sessions.length; if (b && b.good.length) { live = b; b.go(); } send({ type: "started", session: sessions[0], sessions, failed });
+        }
+    }
+    return { status, devices, start, stop, answerPin: tvpipe.answerPin, attachLive };
 }
 module.exports = { createTvs, together, isRoku };

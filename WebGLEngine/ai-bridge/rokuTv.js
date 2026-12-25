@@ -12,9 +12,11 @@
 // WHO MAY COME FOR IT: the address has thirty-two letters that nobody can guess, and only this computer and its own network are answered, never a tunnel. A password on the engine does not stand in the way,
 // for a Roku cannot type one; nothing else is open to it. And only addresses of a home network are ever called, on the port of the remote control alone.
 //
+// WHAT A PAGE SHOWS LIVE goes the same way: the same channel is given the address of a list of short pieces that grows (hlsLive.js), and several Rokus may come for the same ones.
+//
 // NOT KNOWN: there was no Roku here. All of it is from Roku's own page on its remote control, that README, and a pretended Roku. Gate: tools/ship/rokuTv-selfcheck.mjs.
-const http = require("http"), os = require("os"), path = require("path"), fs = require("fs"), { spawn } = require("child_process");
-const { viaTunnel } = require("./tunnelVisitor.js"), { createTownClips } = require("./townClips.js");
+const http = require("http"), os = require("os"), path = require("path"), fs = require("fs"), { randomBytes } = require("crypto"), { spawn } = require("child_process");
+const { viaTunnel } = require("./tunnelVisitor.js"), { createTownClips } = require("./townClips.js"), { createHls } = require("./hlsLive.js");
 const ASSISTANT = "782875", ECP = 8060, OUT = "/tv/out/", KEEP = 8;
 const SHUT = "this Roku does not let other programs control it. On the Roku: Settings, System, Advanced system settings, Control by mobile apps, and choose Enabled. Then try again";
 const LACKS = "this Roku needs a free channel to play films from here: Media Assistant, by another developer. On the Roku, search its channel store for \u201cMedia Assistant\u201d and add it. That is needed only once. Then try again";
@@ -60,7 +62,7 @@ async function toMp4(from, to, { ffmpeg = _ffmpeg } = {}) {
 }
 
 /** The Rokus of this home. `dial` is where a Roku is called; `door` the engine's own port, or 0 when it speaks https with a certificate of its own, which no Roku accepts: then a small plain one is opened. */
-function createRokuTv({ door = () => 8787, clips = null, off = false, bun = false, cache = "", dial = (ip) => ({ host: ip, port: ECP }), nets = _nets, make = toMp4, dir = path.join(os.tmpdir(), "swek-tv-films"), every = 2000, patience = 25000, hear = 4000, now = Date.now } = {}) {
+function createRokuTv({ door = () => 8787, clips = null, off = false, bun = false, cache = "", dial = (ip) => ({ host: ip, port: ECP }), nets = _nets, make = toMp4, dir = path.join(os.tmpdir(), "swek-tv-films"), every = 2000, patience = 25000, hear = 4000, ffmpeg = _ffmpeg, hls = createHls, now = Date.now } = {}) {
     const known = new Map(), sessions = [], given = new Map(), store = createTownClips({ dir, now, keep: 3 }); let count = 0, looking = null, small = null;
     /** One word to a Roku. Resolves to { status, body, here }: `here` is this computer's address as that Roku sees it. */
     const ask = (ip, method, words, ms = hear) => new Promise((ok, no) => {
@@ -98,6 +100,8 @@ function createRokuTv({ door = () => 8787, clips = null, off = false, bun = fals
         if (!g || viaTunnel(req) || (req.method !== "GET" && req.method !== "HEAD") || !(isHome(from) || /^(127\.|::1$)/.test(from))) { res.writeHead(404, { "Content-Type": "application/json" }); res.end(JSON.stringify({ ok: false, error: "no such film" })); return true; }
         if (req.method === "GET") g.came = (g.came || 0) + 1; g.give(req, res, name); return true;
     }
+    /** The last few things given are kept, and what is live as long as it is. */
+    function keep(name, g) { given.set(name, g); const l = [...given].filter(([, x]) => !x.live); while (l.length > KEEP) given.delete(l.shift()[0]); }
     /** Where a Roku finds this computer: the engine's own door, or a plain one opened for it. */
     async function front(here) {
         const p = door(); if (p) return `http://${here}:${p}`; if (!small) small = new Promise((ok, no) => { const s = http.createServer((q, r) => { if (!serve(q, r)) { r.writeHead(404); r.end(); } }); s.on("error", no); s.listen(0, () => { s.unref(); ok(s.address().port); }); }); return `http://${here}:${await small}`;
@@ -108,7 +112,7 @@ function createRokuTv({ door = () => 8787, clips = null, off = false, bun = fals
         const local = /^(localhost|127\.[\d.]+|\[::1\])$/.test(u.hostname), m = /^\/town\/clip\/([0-9a-f]{32}\.(?:webm|mp4))$/.exec(u.pathname), film = m && clips && clips.films.find((f) => `${f.id}.${f.ext}` === m[1]);
         if (film) {
             let made, has = null; try { made = await store.add("mp4", async (to) => { has = await make(film.file, to); }); } catch (e) { if (e.code !== "ffmpeg-missing" || film.ext !== "mp4") throw e; made = null; }   // with no ffmpeg an MP4 goes as it is: it may well be one that a Roku plays
-            const name = made ? `${made.id}.mp4` : `${film.id}.mp4`, g = { came: 0, give: (q, r, n) => (made ? store : clips).serve(q, r, n) }; given.set(name, g); while (given.size > KEEP) given.delete(given.keys().next().value); return { address: `${await front(here)}${OUT}${name}`, format: "mp4", title: "Avatar Town", seconds: (has && has.seconds) || 0, came: () => g.came };
+            const name = made ? `${made.id}.mp4` : `${film.id}.mp4`, g = { came: 0, give: (q, r, n) => (made ? store : clips).serve(q, r, n) }; keep(name, g); return { address: `${await front(here)}${OUT}${name}`, format: "mp4", title: "Avatar Town", seconds: (has && has.seconds) || 0, came: () => g.came };
         }
         if (/\.webm$/i.test(u.pathname)) throw told("a Roku does not play WebM films"); if (local) { u.hostname = here; if (u.protocol === "https:") throw told("a Roku does not accept this computer's own certificate: give an http address"); } let title = u.pathname.split("/").pop() || "SweK"; try { title = decodeURIComponent(title); } catch (e) {} return { address: u.href, format: formatOf(u.href), title: title.slice(0, 80), seconds: 0, came: null };
     }
@@ -126,16 +130,16 @@ function createRokuTv({ door = () => 8787, clips = null, off = false, bun = fals
     const on = (s) => s.state === "starting" || s.state === "playing", note = (s, state, error) => { s.events.push({ at: new Date(now()).toISOString(), receiver: s.name, state, protocol: "roku", error: error || null }); if (s.events.length > 20) s.events.shift(); };
     /** It is over: `state` is ended, stopped or failed. */
     function over(s, state, why) { if (!on(s)) return; s.state = state; s.endedAt = new Date(now()).toISOString(); clearTimeout(s.timer); if (state === "failed") s.error = { code: "roku", message: why }; note(s, state === "stopped" ? "stopped" : state, state === "failed" ? why : null); if (s.done) s.done(why || ""); }
-    const shown = (s) => ({ id: s.id, kind: s.kind, to: [s.name], source: s.source, state: s.state, startedAt: s.startedAt, endedAt: s.endedAt || null, error: s.error || null, receivers: { [s.name]: { protocol: "roku", state: s.state === "playing" ? "connected" : s.state === "starting" ? "connecting" : s.state, error: s.error ? s.error.message : null } }, playerUrl: null, info: s.at === undefined ? null : { at: s.at, of: s.of }, frames: s.frames || 0, audioFrames: s.audioFrames || 0, backedUp: 0, events: s.events.slice(-10) });
+    const shown = (s) => ({ id: s.id, kind: s.kind, to: [s.name], source: s.source, state: s.state, startedAt: s.startedAt, endedAt: s.endedAt || null, error: s.error || null, receivers: { [s.name]: { protocol: "roku", state: s.state === "playing" ? "connected" : s.state === "starting" ? "connecting" : s.state, error: s.error ? s.error.message : null } }, playerUrl: null, info: s.at === undefined ? null : { at: s.at, of: s.of }, note: s.note || null, frames: s.count ? s.count.frames : 0, audioFrames: s.count ? s.count.audio : 0, backedUp: 0, events: s.events.slice(-10) });
     /** Looks what the Roku is doing, again and again, until it is over. A Roku that will not say is taken at its word: it was handed the film. */
     async function look(s) {
-        if (!on(s)) return; const r = await ask(s.ip, "GET", "/query/media-player").catch(() => null); if (!on(s)) return; const p = r && fine(r) ? playerOf(r.body) : null, ours = p && (!p.channel || p.channel === s.channel.id), gone = now() - s.since, came = s.came ? s.came() : 1, begun = () => { if (!s.seen) { s.seen = true; s.state = "playing"; note(s, "connected"); } }; let loading = false;
+        if (!on(s)) return; if (s.until && now() > s.until) { over(s, "ended"); return void home(s); } const r = await ask(s.ip, "GET", "/query/media-player").catch(() => null); if (!on(s)) return; const p = r && fine(r) ? playerOf(r.body) : null, ours = p && (!p.channel || p.channel === s.channel.id), gone = now() - s.since, came = s.came ? s.came() : 1, begun = () => { if (!s.seen) { s.seen = true; s.state = "playing"; note(s, "connected"); } }; let loading = false;
         if (!r) { if (++s.lost > 4) return over(s, "failed", "the Roku no longer answers"); } else { s.lost = 0;
             if (!p) { if (came) begun(); if (s.seen && s.seconds && gone > (s.seconds + 20) * 1000) return over(s, "ended"); }   /* it does not tell what it plays: it came for the film, and the film is so long, and there is no more to know */
             else if (ours && p.error && came) return over(s, "failed", "the Roku could not play it");
             else if (ours && /^(play|buffer|pause|open|startup)$/.test(p.state)) { s.quiet = 0; if (p.state === "play") begun(); else loading = p.state !== "pause"; s.at = p.at; s.of = p.of; }
             else if (s.seen && ++s.quiet > 1) return over(s, "ended"); }
-        if (r && !s.seen && gone > patience * (loading ? 3 : 1)) { if (came && s.seconds && s.seconds * 1000 < patience) return over(s, "ended"); /* so short that it was over between two looks */ return over(s, "failed", came ? `the Roku opened ${s.channel.name}, but it does not play` : "the Roku opened its channel but never came for the film. Most often this computer's firewall is in the way: let this engine's port in from your own network"); }
+        if (r && !s.seen && gone > patience * (loading ? 3 : 1)) { if (came && s.seconds && s.seconds * 1000 < patience) return over(s, "ended"); /* so short that it was over between two looks */ return over(s, "failed", came ? `the Roku opened ${s.channel.name}, but it does not play` : `the Roku opened its channel but never came for the ${s.kind === "live" ? "picture" : "film"}. Most often this computer's firewall is in the way: let this engine's port in from your own network`); }
         s.timer = setTimeout(() => look(s), every); if (s.timer.unref) s.timer.unref();
     }
     const list9 = (ip) => sessions.filter((s) => s.ip === ip && on(s));
@@ -143,16 +147,31 @@ function createRokuTv({ door = () => 8787, clips = null, off = false, bun = fals
     async function put(ip, kind, source, how) {
         if (off) throw told("Rokus are switched off here (SWEK_ROKU=off)"); if (!isHome(ip)) throw told("that is not an address on a home network"); const d = await awake(ip), c = await channel(ip), f = await how(c); for (const o of list9(ip)) over(o, "stopped");   /* a TV shows one thing: what comes now takes its place */
         const s = { id: "roku-" + ++count, kind, ip, name: called(d), source, state: "starting", startedAt: new Date(now()).toISOString(), since: now(), channel: c, came: f.came, seconds: f.seconds || 0, lost: 0, quiet: 0, events: [] }; sessions.push(s); while (sessions.length > KEEP) { const i = sessions.findIndex((x) => !on(x)); if (i < 0) break; sessions.splice(i, 1); }
-        if (f.wait) return s; try { await launch(ip, c, f.address, f.format, f.title); } catch (e) { over(s, "failed", e.message); throw e; } s.since = now(); s.timer = setTimeout(() => look(s), every); if (s.timer.unref) s.timer.unref(); return s;
+        s.film = f; return f.wait ? s : opened(s);
     }
+    /** Opens the channel with what it is to show, and follows it from then on. */
+    async function opened(s) { try { await launch(s.ip, s.channel, s.film.address, s.film.format, s.film.title); } catch (e) { over(s, "failed", e.message); throw e; } if (!on(s)) return s; s.since = now(); s.timer = setTimeout(() => look(s), every); if (s.timer.unref) s.timer.unref(); return s; }
     const ipOf = (to) => { const m = /^roku:\s*([\d.]+)$/i.exec(String(to || "").trim()); if (!m || !isHome(m[1])) throw told("a Roku is named by its address on this network: roku:192.168.1.20"); return m[1]; };
     /** Plays a film (an address) on the Roku `to`. Resolves to { ok, session } or { ok: false, error, code }. */
     async function play(to, url) { try { return { ok: true, session: shown(await put(ipOf(to), "play", String(url), (c) => ready(url, c.here))) }; } catch (e) { return { ok: false, error: e.message, code: e.code || "roku" }; } }
-    /** Stops one session, or all: Home is pressed on the remote, but only while it is our channel that is open. */
+    /** Home is pressed on the remote, but only while it is our channel that is open. */
+    async function home(s) { const a = await ask(s.ip, "GET", "/query/active-app").catch(() => null); if (a && fine(a) && /<app[\s>]/.test(a.body) && !appsOf(a.body).some((x) => x.id === s.channel.id)) return; const h = await ask(s.ip, "POST", "/keypress/Home").catch((e) => ({ status: 0, body: e.message })); if (!fine(h)) s.error = { code: "roku-shut", message: "the Roku would not close it: press Home on its remote" }; }
+    /** Stops one session, or all. */
     async function stop(id) {
-        const list = sessions.filter((s) => on(s) && (!id || s.id === id)); await Promise.all(list.map(async (s) => { over(s, "stopped"); const a = await ask(s.ip, "GET", "/query/active-app").catch(() => null); if (a && fine(a) && /<app[\s>]/.test(a.body) && !appsOf(a.body).some((x) => x.id === s.channel.id)) return; const h = await ask(s.ip, "POST", "/keypress/Home").catch((e) => ({ status: 0, body: e.message })); if (!fine(h)) s.error = { code: "roku-shut", message: "the Roku would not close it: press Home on its remote" }; })); return list.map((s) => s.id);
+        const list = sessions.filter((s) => on(s) && (!id || s.id === id)); for (const s of list) over(s, "stopped"); await Promise.all(list.map(home)); return list.map((s) => s.id);
     }
-    return { find, devices, serve, cast, play, stop, put, ask, ipOf, over, launch, look, front, give: (name, g) => { given.set(name, g); while (given.size > KEEP) given.delete(given.keys().next().value); }, ungive: (name) => given.delete(name), sessions: () => sessions.map(shown), all: sessions, off };
+    /** What a page shows live, on one Roku or on several, each by an address of its own. Resolves to { good, failed, go, video, pcm, end, stop }: the sessions, and those that would not take it; `go()` opens the channels,
+     *  once the page knows and has begun. `ask()` is called when it should send a whole picture, `gone(session, why)` when one of them is over. `end()` lets them show the rest, `stop()` does not. */
+    async function live(tos, { source = "", audio = null, title = "SweK, live", ask: whole = () => {}, gone = () => {} } = {}) {
+        const mine = [], failed = [], bin = (audio && ffmpeg()) || "", can = !!bin && (await run(bin, ["-hide_banner", "-version"], 8000).then((r) => r.code === 0, () => false)), hush = (why) => { for (const s of mine) s.note = "without sound: " + why; };
+        const stream = hls({ rate: audio ? audio.sampleRate : 48000, channels: audio ? audio.channels : 2, bin: can ? bin : "", ask: whole, lost: hush }), done = () => { if (!mine.some(on)) stream.stop(); };
+        await Promise.all(tos.map(async (to) => {
+            const id = randomBytes(16).toString("hex"), g = { came: 0, live: true, give: (q, r, n) => stream.serve(q, r, n.slice(id.length + 1)) };
+            try { const s = await put(ipOf(to), "live", source, async (c) => ({ wait: true, address: `${await front(c.here)}${OUT}${id}/live.m3u8`, format: "hls", title, came: () => g.came })); keep(id, g); s.count = stream; s.done = (why) => { given.delete(id); done(); gone(shown(s), why); }; mine.push(s); } catch (e) { failed.push({ to: [to], error: e.message, code: e.code || "roku" }); }
+        })); if (audio && !can) hush("that needs ffmpeg (the install panel's ffmpeg row)"); if (!mine.length) stream.stop();
+        return { good: mine.map(shown), failed, go: () => { for (const s of mine) if (on(s)) opened(s).catch(() => {}); }, video: stream.video, pcm: stream.pcm, stop: async () => { await Promise.all(mine.filter(on).map((s) => stop(s.id))); stream.stop(); }, end: () => { for (const s of mine) s.until = now() + 15 * every; return stream.end(); } };
+    }
+    return { find, devices, serve, cast, play, live, stop, ipOf, sessions: () => sessions.map(shown), off };
 }
 function _nets() { const out = []; try { for (const l of Object.values(os.networkInterfaces())) for (const a of l || []) if (a.family === "IPv4" && !a.internal && a.address) out.push({ address: a.address }); } catch (e) {} return out; }
 

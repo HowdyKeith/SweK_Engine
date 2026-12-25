@@ -126,8 +126,12 @@ export async function sharePage(to, url = location.href) {
 export async function stopTv() { if (_live) { _live.stop(); _live = null; } const r = await json("/tv/stop", {}); return r.stopped || []; }
 
 let _live = null;
-/** Stream `canvas` live to `to`. Resolves to a controller { stop(), stats() } once the TV is connected. */
-export async function startLive(to, { canvas = pickCanvas(), fps = 30, bitrate = 6e6, socketUrl = null, audio = false, audioStream = null } = {}) {
+/** The time of each piece of a sound track, in microseconds on the page's own clock, from what the browser stamped on it. A busy page reads its sound late and many pieces at once; what was read soonest after it had sounded
+ *  tells how the two clocks lie, and the rest follow from their stamps. `at(stamp, long, now)`: its stamp, how long it lasts, and the moment it was read. The times never go back, though a stamp may by a little. */
+export function soundClock() { let ahead = Infinity, last = -Infinity; return (stamp, long, now) => { const own = Number.isFinite(stamp); if (own) ahead = Math.min(ahead, now - long - stamp); return (last = Math.max(last + 1, Math.round(own ? stamp + ahead : now - long))); }; }
+/** Stream `canvas` live to `to`, a TV or a list of them. Resolves to a controller { stop(), end(), stats() } once one has taken it; `stats()` has their `sessions`, those that would not take it (`refused`) and those that have
+ *  stopped since (`left`). `end()` is for something that is over by itself: a Roku, which is some seconds behind, still shows the rest of it. `title` is what a Roku calls it. */
+export async function startLive(to, { canvas = pickCanvas(), fps = 30, bitrate = 6e6, socketUrl = null, audio = false, audioStream = null, title = "" } = {}) {
     if (!canvas) throw new Error("this page has no <canvas> to send");
     if (typeof VideoEncoder === "undefined") throw new Error("this browser has no WebCodecs encoder (it needs a secure page: localhost or https)");
     if (_live) _live.stop();
@@ -149,24 +153,27 @@ export async function startLive(to, { canvas = pickCanvas(), fps = 30, bitrate =
     const ws = new WebSocket(socketUrl || `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/tv/live`); ws.binaryType = "arraybuffer";
     const stopPins = watchPins();
     await new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error("the bridge's /tv/live socket did not open")); });
-    const started = new Promise((res, rej) => { ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === "started") res(m.session); else if (m.type === "error") rej(new Error(m.error)); }; ws.onclose = () => rej(new Error("the bridge closed the stream")); });
-    ws.send(JSON.stringify({ type: "start", to, width, height, fps, ...(audioTrack ? { audio: AUDIO } : {}) }));
-    let session; try { session = await started; } finally { stopPins(); }
+    const started = new Promise((res, rej) => { ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === "started") res(m); else if (m.type === "error") rej(new Error(m.error)); }; ws.onclose = () => rej(new Error("the bridge closed the stream")); });
+    ws.send(JSON.stringify({ type: "start", to, width, height, fps, ...(title ? { title } : {}), ...(audioTrack ? { audio: AUDIO } : {}) }));
+    let begun; try { begun = await started; } catch (e) { if (audioTrack) audioTrack.stop(); try { ws.close(); } catch { /* closed */ } throw e; } finally { stopPins(); }
+    const session = begun.session;
     // the frame is drawn into an even-sized canvas of the encoder's size, so any page canvas works
     const scratch = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(width, height) : Object.assign(document.createElement("canvas"), { width, height }), g = scratch.getContext("2d");
-    const st = { audio: !!audioTrack, audioWhy, audioSent: 0, endedWhy: null, frames: 0, sent: 0, keys: 0, skipped: 0, bytes: 0, ended: false, error: null, codec: config.codec, width, height, session };
+    const st = { audio: !!audioTrack, audioWhy, audioSent: 0, endedWhy: null, frames: 0, sent: 0, keys: 0, skipped: 0, bytes: 0, ended: false, error: null, codec: config.codec, width, height, session, sessions: begun.sessions || [session], refused: begun.failed || [], left: [] };
     let wantKey = true, timer = 0;
     const enc = new VideoEncoder({ output: (chunk) => { const au = new Uint8Array(chunk.byteLength); chunk.copyTo(au); if (ws.readyState === 1) { ws.send(encodeLiveFrame(chunk.type === "key", chunk.timestamp, au)); st.sent++; if (chunk.type === "key") st.keys++; st.bytes += au.byteLength; } }, error: (e) => { st.error = String(e.message || e); stop(); } });
     enc.configure(config);
-    ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === "keyframe") wantKey = true; else if (m.type === "ended" || m.type === "error") { st.error = m.error || null; st.endedWhy = m.why || m.error || null; stop(); } };
+    ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === "keyframe") wantKey = true; else if (m.type === "left") st.left.push({ to: m.to, why: m.why }); else if (m.type === "ended" || m.type === "error") { st.error = m.error || null; st.endedWhy = m.why || m.error || null; stop(); } };
     const t0 = performance.now();   // one clock for the frames and the sound
-    // the sound: AudioData from the track, mixed to AUDIO (48 kHz stereo s16) and sent with flag 2, timed on the same clock as the frames
+    // the sound: AudioData from the track, mixed to AUDIO (48 kHz stereo s16) and sent with flag 2, with the time of its first sample on the same clock as the frames. Two seconds of it may wait to be read (pieces of 10 ms):
+    // by itself the browser keeps ten of them, and a page that drew three pictures a second lost two thirds of its sound. Nothing is left out here: a busy browser stamps its
+    // sound a little unevenly, and whoever plays it (ai-bridge/hlsLive.js, tvpipe) puts it in order.
     let audioReader = null;
     if (audioTrack) {
-        audioReader = new MediaStreamTrackProcessor({ track: audioTrack }).readable.getReader();
+        audioReader = new MediaStreamTrackProcessor({ track: audioTrack, maxBufferSize: 200 }).readable.getReader(); const clock = soundClock();
         (async () => { while (!st.ended) { const { value: ad, done } = await audioReader.read(); if (done || !ad) break;
             try { const n = ad.numberOfFrames, planes = []; for (let c = 0; c < Math.min(2, ad.numberOfChannels); c++) { const p = new Float32Array(n); ad.copyTo(p, { planeIndex: c, format: "f32-planar" }); planes.push(p); }
-                const pcm = toStereoS16(planes, n, ad.sampleRate); if (ws.readyState === 1 && pcm.length) { ws.send(encodeLiveFrame(false, Math.round((performance.now() - t0) * 1000), new Uint8Array(pcm.buffer), true)); st.audioSent++; } } finally { ad.close(); } } })().catch(() => {});
+                const pcm = toStereoS16(planes, n, ad.sampleRate), at = clock(ad.timestamp, (1e6 * n) / ad.sampleRate, (performance.now() - t0) * 1000); if (ws.readyState === 1 && pcm.length && at >= 0) { ws.send(encodeLiveFrame(false, at, new Uint8Array(pcm.buffer), true)); st.audioSent++; } } finally { ad.close(); } } })().catch(() => {});
     }
     ws.onclose = () => stop();
     const tick = () => {
@@ -178,7 +185,8 @@ export async function startLive(to, { canvas = pickCanvas(), fps = 30, bitrate =
     };
     timer = setInterval(tick, 1000 / fps);
     function stop() { if (st.ended) return; st.ended = true; clearInterval(timer); try { if (audioReader) audioReader.cancel(); if (audioTrack) audioTrack.stop(); } catch { /* gone */ } try { enc.close(); } catch { /* closed */ } try { ws.close(); } catch { /* closed */ } if (_live === ctl) _live = null; }
-    const ctl = { stop, stats: () => ({ ...st }) };
+    async function end() { if (st.ended) return; clearInterval(timer); try { await enc.flush(); if (ws.readyState === 1) ws.send(JSON.stringify({ type: "end" })); } catch { /* the encoder or the bridge has gone */ } stop(); }
+    const ctl = { stop, end, stats: () => ({ ...st }) };
     _live = ctl; window.__tvLive = ctl;
     return ctl;
 }

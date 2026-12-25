@@ -2630,8 +2630,7 @@ const subAquariumBridge = require("./subAquariumBridge.js"); // UNNUMBERED -- th
 const subAquarium = subAquariumBridge.createBridge({ root: path.resolve(__dirname, "..") });
 const exportBridge = require("./exportBridge.js");
 const aiUsageBridge = require("./aiUsageBridge.js");
-const tvs = require("./tvs.js").createTvs({ tvpipe: require("./tvpipeBridge.js"), roku: rokuTv });   // 2026-12-25 -- every TV under one name: tvpipe's, and a Roku without AirPlay
-const tvpipeBridge = require("./tvpipeBridge.js");   // SweK to a TV (AirPlay, Chromecast) through tvpipe: /tv/*   // the dock's AI usage-limit gauges: GET /ai/usage
+const tvs = require("./tvs.js").createTvs({ tvpipe: require("./tvpipeBridge.js"), roku: rokuTv });   // SweK to a TV: /tv/*. 2026-12-25 -- every TV under one name: tvpipe's (AirPlay, Chromecast), and a Roku without AirPlay
 const codemapBridge = require("./codemapBridge.js");   // v2519 -- the tree as a 3D city, coloured by the vNNNN markers it already carries   // /export/mp4 : webm clip -> YouTube-ready mp4 + description sidecar   // v2221 — POST /fleet/announce : when a peer sails into/out of the fleet, fan the event out to peers as an announcement. Trusted requests only: it broadcasts.
 const httpRange = require("./httpRange.js");   // v2208 — RFC 7233 byte ranges: seeking in a <video>, a page out of a CBZ, a television.
 const jellyfinBridge = require("./jellyfinBridge.js");   // v2209 — detect + link a media LIBRARY. Not a transport: live LAN streams go through go2rtc.
@@ -19971,11 +19970,11 @@ broadcastSpectatorViewerCount = function() {
 })();
 
 wss.on("connection", (ws, req) => {
-    // /tv/live -- the page's canvas, encoded in the page, to a TV through tvpipe (ai-bridge/tvpipeBridge.js). Taken here, inside the one WebSocketServer,
+    // /tv/live -- the page's canvas, encoded in the page, to the TVs it names (ai-bridge/tvs.js attachLive). Taken here, inside the one WebSocketServer,
     // rather than by a second "upgrade" listener: ws answers every upgrade on the port, so a second listener would fight it for the socket. The
     // server's verifyClient has already applied the bridge's trust rule to this socket.
     // 2026-12-25 -- and as with the lamps: nobody through a tunnel until there is a password.
-    if (String(req.url || "").split("?")[0] === "/tv/live") { if (tunnelVisitor.viaTunnel(req) && !authEnabled()) ws.close(); else tvpipeBridge.attachLive(ws); return; }
+    if (String(req.url || "").split("?")[0] === "/tv/live") { if (tunnelVisitor.viaTunnel(req) && !authEnabled()) ws.close(); else tvs.attachLive(ws); return; }
     // v1234 — swallow per-client WS errors (client dropped off network, etc.) so
     // they don't bubble to uncaughtException. Without this, a phone leaving wifi
     // mid-send raises an unhandled 'error' on the ws.

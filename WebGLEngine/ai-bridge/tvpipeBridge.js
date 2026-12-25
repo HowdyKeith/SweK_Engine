@@ -216,6 +216,7 @@ function attachLive(ws, { importer } = {}) {
             sessions.set(rec.id, rec);
             try {
                 s = await sdk.stream({ to: T.to.length === 1 ? T.to[0] : T.to, video: { width: L.width, height: L.height, fps: L.fps, codec: "h264" }, ...(A.audio ? { audio: A.audio } : {}), onPin: (r) => _askPin(r, rec.id) });
+                if (ended) { try { await s.end(); } catch { try { await s.stop(); } catch { /* already over */ } } return; }   // 2026-12-25 -- the page went while the TV was still being asked
                 rec.session = s; rec.state = "playing"; rec.info = s.info || null; rec.audio = A.audio; noteEvent(rec, { state: "playing" });
                 if (s.on) {
                     s.on("keyframe", () => { waitingKey = true; send({ type: "keyframe" }); });

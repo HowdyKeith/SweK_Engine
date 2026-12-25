@@ -1,5 +1,5 @@
 {
- "built": "2026-12-24",
+ "built": "2026-12-25",
  "reports": [
   "afterVerdict-selfcheck.json",
   "backendRouting-selfcheck.json",
@@ -111,6 +111,7 @@
   "genGateTransfer-selfcheck.json",
   "gpuTimerAuto-selfcheck.json",
   "hdrCost-selfcheck.json",
+  "hlsLive-selfcheck.json",
   "holeFillGPU-selfcheck.json",
   "labHome-selfcheck.json",
   "letterReader-selfcheck.json",

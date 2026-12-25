@@ -1,0 +1,91 @@
+{
+ "gate": "tools/ship/hlsLive-selfcheck.mjs",
+ "at": "2026-12-25",
+ "tables": [
+  {
+   "title": "How long the pieces of a live picture are, by the pace of the page",
+   "columns": [
+    "the page's pace",
+    "pieces in a minute",
+    "shortest, s",
+    "longest, s",
+    "begin with a whole picture",
+    "asked for one"
+   ],
+   "rows": [
+    [
+     "thirty a second",
+     32,
+     1.2,
+     1.967,
+     1,
+     31
+    ],
+    [
+     "thirty, slow to answer",
+     32,
+     1.2,
+     2.067,
+     1,
+     31
+    ],
+    [
+     "sixty a second",
+     34,
+     1.2,
+     1.95,
+     1,
+     28
+    ],
+    [
+     "twelve",
+     31,
+     1.75,
+     2,
+     1,
+     30
+    ],
+    [
+     "three, slow to answer",
+     29,
+     1.333,
+     2.333,
+     0.931,
+     32
+    ],
+    [
+     "one a second",
+     30,
+     2,
+     2,
+     0.867,
+     31
+    ],
+    [
+     "20 to 400 ms",
+     30,
+     1.668,
+     2.42,
+     0.867,
+     30
+    ],
+    [
+     "200 to 1200 ms",
+     31,
+     1.379,
+     2.45,
+     0.71,
+     23
+    ]
+   ],
+   "note": "The list promises that none is longer than 2.5 s. The first three are shorter and not counted among the shortest."
+  }
+ ],
+ "notes": [],
+ "skipped": [
+  {
+   "what": "how far behind a real Roku is",
+   "why": "there is none here"
+  }
+ ]
+}

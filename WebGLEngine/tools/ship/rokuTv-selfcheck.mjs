@@ -1,7 +1,6 @@
 // WebGLEngine/tools/ship/rokuTv-selfcheck.mjs -- 2026-12-25 -- A FILM ON A ROKU WITHOUT AIRPLAY (ai-bridge/rokuTv.js), AND ALL THE TVS UNDER ONE NAME (ai-bridge/tvs.js).
 //
-// There is no Roku here, so one is pretended: a small server that answers as Roku's page on its remote control says a Roku does, opens the channel it is told to open, and then comes for the film itself, a piece
-// at a time, as a player does. The code under test calls it by an address of a home network, as it would call a real one; only the last step, the dialling, is turned to this computer.
+// There is no Roku here, so one is pretended (tools/ship/fakeRoku.mjs): it answers as Roku's page on its remote control says a Roku does, opens the channel it is told to open, and comes for the film itself.
 // Where ffmpeg is installed a real film of a second is made and turned into what a Roku plays. Run by hand: node tools/ship/rokuTv-selfcheck.mjs
 //
 // Broken on copies, 2026-12-25, each caught: anywhere called, not only the home; a name's signs left as they are; a router taken for a Roku; sleep, AirPlay, a trouble or whose player it is unread; the first
@@ -14,41 +13,19 @@
 // kept; the Roku made to log in.
 // NOT MEASURED: a real Roku; the real Media Assistant channel; whether the store still has it; what a Roku says of a film it does not like.
 import fs from "node:fs";
-import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
-const require = createRequire(import.meta.url), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), R = require(path.join(ENG, "ai-bridge/rokuTv.js")), { createTvs, together } = require(path.join(ENG, "ai-bridge/tvs.js")), { createTownClips } = require(path.join(ENG, "ai-bridge/townClips.js"));
-let fails = 0; const ok = (name, cond, detail) => { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + String(detail).slice(0, 420) : ""}`); if (!cond) fails++; }, J = JSON.stringify, wait = (ms) => new Promise((r) => setTimeout(r, ms)), TMP = fs.mkdtempSync(path.join(os.tmpdir(), "roku-"));
-const until = async (f, ms = 3000) => { const t = Date.now(); while (Date.now() - t < ms) { const v = await f(); if (v) return v; await wait(8); } return false; }, get = (url, h = {}, method = "GET") => new Promise((yes, no) => { const r = http.request(url, { method, headers: h }, (s) => { const b = []; s.on("data", (c) => b.push(c)); s.on("end", () => yes({ code: s.statusCode, h: s.headers, b: Buffer.concat(b) })); }); r.on("error", no); r.end(); });
+import { about, appsXml, roku, dialTo, house as house9, until, get } from "./fakeRoku.mjs";
+
+const require = createRequire(import.meta.url), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), R = require(path.join(ENG, "ai-bridge/rokuTv.js")), { createTvs, together } = require(path.join(ENG, "ai-bridge/tvs.js"));
+let fails = 0; const ok = (name, cond, detail) => { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + String(detail).slice(0, 420) : ""}`); if (!cond) fails++; }, J = JSON.stringify, TMP = fs.mkdtempSync(path.join(os.tmpdir(), "roku-"));
 console.log("rokuTv-selfcheck -- a film on a Roku without AirPlay\n");
 
-// ---- a pretended Roku
-const about = (name, more = "", power = "PowerOn") => `<?xml version="1.0" encoding="UTF-8" ?>\n<device-info>\n<udn>x</udn><model-name>Roku Express</model-name><friendly-device-name>${name}</friendly-device-name><user-device-name>${name}</user-device-name><power-mode>${power}</power-mode>${more}</device-info>`;
-const appsXml = (l) => `<?xml version="1.0"?><apps>${l.map(([id, name]) => `<app id="${id}" type="appl" version="1.3.0">${name}</app>`).join("")}</apps>`;
-async function roku({ name = "Den &amp; Bar", apps = [["12", "Netflix"], ["782875", "Media Assistant"]], more = "", shut = false, noQuery = false, comes = true, plays = 120, error = false, silent = false, power = "PowerOn" } = {}) {
-    const me = { log: [], open: "", state: "none", film: null, apps, comes, shut }; const xml = (r, s, code = 200) => { r.writeHead(code, { "Content-Type": "text/xml" }); r.end(s); };
-    const srv = http.createServer(async (q, r) => {
-        me.log.push(`${q.method} ${q.url}`); const p = q.url.split("?")[0]; if (silent) return; if (p === "/query/device-info") return xml(r, about(name, more, power)); if (me.shut) return xml(r, "", 403);
-        if (p === "/query/apps") return xml(r, appsXml(me.apps)); if (p === "/query/active-app") return xml(r, `<active-app>${me.open ? `<app id="${me.open}">x</app>` : "<app>Roku</app>"}</active-app>`);
-        if (p === "/query/media-player") return noQuery ? xml(r, "", 404) : xml(r, `<player error="${me.state === "bad"}" state="${me.state === "bad" ? "close" : me.state}">${me.open ? `<plugin bandwidth="1 bps" id="${me.other || me.open}" name="x"/>` : ""}<position>6916 ms</position><duration>40000 ms</duration><is_live>false</is_live></player>`);
-        if (p === "/keypress/Home") { me.open = ""; me.state = "none"; clearTimeout(me.t); return xml(r, ""); } const m = /^\/launch\/(\w+)$/.exec(p); if (!m) return xml(r, "", p.startsWith("/install/") || p.startsWith("/keypress/") ? 200 : 404);
-        if (!me.apps.some((a) => a[0] === m[1])) return xml(r, "", 404); xml(r, ""); me.open = m[1]; me.state = "buffer"; const u = new URL(q.url, "http://x").searchParams; me.film = Object.fromEntries(u); if (!me.comes) return;
-        // the channel opens, and comes for the film: its head first, then the rest
-        try { const at = u.get("u") || u.get("contentId"), a = await get(at, { range: "bytes=0-1" }), all = +String(a.h["content-range"] || "").split("/")[1] || 0, b = await get(at, { range: "bytes=2-" }); me.got = { code: a.code, all, bytes: Buffer.concat([a.b, b.b]), type: a.h["content-type"] }; me.state = error || a.code > 206 ? "bad" : "play"; if (me.state === "play" && plays) me.t = setTimeout(() => { me.state = "close"; }, plays); } catch (e) { me.state = "bad"; me.got = { code: 0, why: e.message }; }
-    });
-    await new Promise((y) => srv.listen(0, "127.0.0.1", y)); me.port = srv.address().port; me.end = () => { clearTimeout(me.t); srv.close(); srv.closeAllConnections(); }; return me;
-}
-const A = "192.168.77.20", B = "192.168.77.21", dialTo = (map) => (ip) => (map[ip] ? { host: "127.0.0.1", port: map[ip].port } : { host: "127.0.0.1", port: 1 });
-/** The engine's door, as ai-bridge/server.js has it: the Roku's own way in before anything else. */
-async function house(map, more = {}) {
-    const clips = createTownClips({ dir: path.join(TMP, "films"), self: () => "http://127.0.0.1:8787" }), h = { clips }; h.srv = http.createServer((q, r) => { if (h.tv.serve(q, r)) return; r.writeHead(401); r.end("log in"); }); await new Promise((y) => h.srv.listen(0, "127.0.0.1", y)); h.port = h.srv.address().port;
-    h.tv = R.createRokuTv({ clips, dial: dialTo(map), door: () => h.port, dir: path.join(TMP, "made"), nets: () => [], bun: true, every: 12, patience: 260, hear: 250, make: async (from, to) => { fs.writeFileSync(to, "MADE:" + fs.readFileSync(from, "utf8")); return { seconds: 0.4 }; }, ...more });
-    h.film = async (ext, text) => { const f = await clips.add(ext, async (p) => fs.writeFileSync(p, text)); return `http://127.0.0.1:8787/town/clip/${f.id}.${ext}`; }; h.at = (id) => h.tv.sessions().find((s) => s.id === id); h.end = () => { h.srv.close(); h.srv.closeAllConnections(); }; return h;
-}
+const A = "192.168.77.20", B = "192.168.77.21", house = (map, more) => house9(TMP, map, more);
 
 try {
     console.log("  what a Roku says, and what is said to it");

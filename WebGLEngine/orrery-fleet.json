@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "d8e43ca5cff85020cf0434ab9caec5e89b53f224",
+ "head": "09bdc0287469ee56493e2ec0cd5c015ae8c02dda",
  "bodies": {
   "abyssal-garden": [
    {
@@ -25,7 +25,7 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1496631,
+    "bytes": 1496498,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
@@ -282,7 +282,7 @@
    },
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
-    "bytes": 43212,
+    "bytes": 47636,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
@@ -661,7 +661,7 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1496631,
+    "bytes": 1496498,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
@@ -693,7 +693,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 79983,
+    "bytes": 80146,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    }
   ],
@@ -830,7 +830,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 79983,
+    "bytes": 80146,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    }
   ],
@@ -1387,7 +1387,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 79983,
+    "bytes": 80146,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
@@ -1431,7 +1431,7 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1496631,
+    "bytes": 1496498,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
@@ -2061,7 +2061,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 79983,
+    "bytes": 80146,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
@@ -2171,7 +2171,7 @@
    },
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
-    "bytes": 43212,
+    "bytes": 47636,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
@@ -2216,7 +2216,7 @@
    },
    {
     "path": "ui/townFilm.mjs",
-    "bytes": 28952,
+    "bytes": 30426,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
@@ -2670,7 +2670,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 79983,
+    "bytes": 80146,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
@@ -2751,7 +2751,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 79983,
+    "bytes": 80146,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
    },
    {
