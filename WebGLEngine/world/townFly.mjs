@@ -4,24 +4,34 @@
 // computer, joins the room, sees where everybody is (ui/townFriends.mjs), thinks here, and says where the fly has gone. The town only draws it (world/townFlyBody.mjs).
 //
 // WHAT OF THIS IS A FLY'S AND WHAT IS NOT, SAID PLAINLY:
-//   a fly's     how strongly its Giant Fiber, the neuron that makes a real fly jump, is driven by something of a given size growing at a given rate: the published model of Ache et al.
-//               2019 (brain/flyGfLoomModel.mjs), used as printed, once for each eye.
-//   mine        that it gets used to what grows slowly (USED_TO), the level at which it jumps (JUMPS), that each eye sees one half of the world, and everything it does when it is not
-//               escaping: walking, washing, eating, where it lands. The published model has no spike and no memory. It was fitted to a disk filling a fly's eye in a fraction of a second,
-//               and a person walking up to a fly as big as a dog is far outside that.
+//   a fly's     which cells decide a jump and which of them talks to which: 42 cells traced in a real fly, its Giant Fibers and those that tell them what is coming (brain/townFlyBrain.mjs).
+//   learned     how strong each of those connections is, and so when it jumps. The circuit found it out for itself, elsewhere, among things that flew at it and things that flew past it.
+//   mine        how long a tick of that place is here (TICK), that each eye sees one half of the world, that it is asked about one thing at a time, and everything it does when it is not escaping:
+//               walking, washing, eating, holding still, singing, where it lands. A person walking up to a fly as big as a dog is nothing its circuit ever met.
+// Until 2026-12-25 it jumped by the published model of the Giant Fiber (Ache et al. 2019) and two numbers of mine: a level, and how soon it got used to what grows slowly. Four hundred meetings of each kind, in
+// this town's own measures: both jump from everybody who runs at it. The model with my numbers also jumped from 10 in 100 who ran past, 11 who walked past, 27 cars and everybody who strolled up to it;
+// the circuit from none, none, none and 33. Neither jumps from somebody who creeps. Nothing here gets used to anything any more: the circuit minds how fast a thing grows, and hardly how big it is.
 // Pure: no picture, no clock, no Math.random (the caller gives one). Gate: tools/ship/townBrain-selfcheck.mjs.
 "use strict";
-import { gfPotential } from "../brain/flyGfLoomModel.mjs";
-import { blocked, move, steer, TILE, MAP } from "./avatarTown.mjs";
+import { blocked, move, steer, RUN, TILE, MAP } from "./avatarTown.mjs";
 
-export const JUMPS = 1.15, USED_TO = 1.4, PERSON = 0.85, FLIES = 7, WALKS = 0.45, KIND = "fly/";   // mV over what it is used to; seconds; half a person's height in metres; metres a second
-const DEG = 180 / Math.PI, HALF = MAP.length * TILE / 2 - 2;
-export const sizeOf = (d, half = PERSON) => 2 * Math.atan(half / Math.max(0.05, d)) * DEG;
+export const PERSON = 0.85, FLIES = 7, WALKS = 0.45, KIND = "fly/";   // half a person's height in metres; metres a second
+/** One tick of the place its circuit was trained in, in seconds of this one. What flew at it there was 0.6 cells in radius and came at 0.55 cells a tick: it covered its own radius in 1.09 ticks. Somebody who
+ *  runs here covers half their height in 0.17 s. So in 0.156 s they grow in its eye as those did in a tick, wherever they are. */
+export const TICK = (PERSON / RUN) / (0.6 / 0.55);
+const HALF = MAP.length * TILE / 2 - 2;
+/** How wide something looks from so far off, in radians. half: half its height. */
+export const looks = (d, half = PERSON) => 2 * Math.atan(half / Math.max(0.05, d));
+/** By how much something has grown in the eye over the last tick, from the looks it has had at it: `seen` is [when, how wide] in turn, and is kept up. 0 until it has been watched for a tick. */
+export function grownBy(seen, now, wide) {
+    seen.push([now, wide]); while (seen.length > 2 && seen[1][0] <= now - TICK) seen.shift(); const [t0, was] = seen[0], [t1, then] = seen[1] || seen[0]; if (now - t0 < TICK - 1e-9) return 0;
+    return wide - (was + (then - was) * (now - TICK - t0) / (t1 - t0));
+}
 /** Which eye sees it: heading h faces (sin h, cos h), and its left is (cos h, -sin h). */
 export const eyeFor = (fly, p) => ((p.x - fly.x) * Math.cos(fly.head) - (p.z - fly.z) * Math.sin(fly.head) >= 0 ? "left" : "right");
-/** The Giant Fiber's drive (mV) for something `theta` degrees across and growing by `grows` degrees a second, both held for longer than the model's delays. */
-export const driven = (theta, grows) => (theta > 0 ? gfPotential({ start: -9, theta: () => theta, thetaDot: () => Math.max(0, grows) }, 0) : 0);
-export const newFly = (at = { x: 3, z: 10 }) => ({ x: at.x, y: 0, z: at.z, head: 2, state: "rest", t: 0, left: 3, eyes: { left: { v: 0, used: 0 }, right: { v: 0, used: 0 } }, seen: new Map(), to: null, jumps: 0, calm: 0 });
+const eye = () => ({ near: 0, wide: 0, grown: 0 });
+/** brain: createFlyBrain's (brain/townFlyBrain.mjs). An eye's `near` is how near what it sees has it to a jump: 0 nothing in sight, above 1 it goes. */
+export const newFly = (at = { x: 3, z: 10 }, brain = null) => ({ x: at.x, y: 0, z: at.z, head: 2, state: "rest", t: 0, left: 3, clock: 0, brain, eyes: { left: eye(), right: eye() }, seen: new Map(), to: null, jumps: 0, calm: 0 });
 
 /** Somewhere to land: open ground, far from everybody, and away from what frightened it. */
 export function landing(fly, folk, from, rand) {
@@ -38,19 +48,21 @@ export function visit(fly, place, rand, out = 5) { if (fly.to) return false; for
 /** One moment of its life. all: [{ n, x, z, half?, thing?, y? }], everybody else in the room, and as `thing`s whatever the physics lab's yard is moving (world/labYard.mjs's seenFrom), which it
  *  sees where they are in the air and neither sings to nor walks round. Returns what it did, or "". */
 export function live(fly, all, dt, rand) {
-    const folk = all.filter((p) => !p.thing); fly.t += dt; fly.left -= dt; const S = fly.seen, here = new Set(); let big = { left: [0, 0, null, false], right: [0, 0, null, false] }, close = 1e9;
-    for (const p of all) { here.add(p.n); const d = p.thing ? Math.max(p.half * 0.6, Math.hypot(p.x - fly.x, p.y - fly.y - 0.3, p.z - fly.z)) : Math.hypot(p.x - fly.x, p.z - fly.z), theta = sizeOf(d, p.half), e = eyeFor(fly, p), old = S.get(p.n), was = old && old.e === e ? old.theta : 0, grows = was && dt > 0 && !fly.to ? (theta - was) / dt : 0; S.set(p.n, { theta, e }); if (!p.thing) close = Math.min(close, d); if (theta > big[e][0]) big[e] = [theta, grows, p, !was]; }
-    for (const n of S.keys()) if (!here.has(n)) S.delete(n); let scare = null;
-    for (const k of ["left", "right"]) { const e = fly.eyes[k], v = driven(big[k][0], big[k][1]); e.theta = big[k][0]; if (big[k][3]) e.used = Math.max(e.used, v);   // what is suddenly there, or has passed from the other eye, has not grown
-        e.v = v - e.used; e.used += (v - e.used) * (1 - Math.exp(-dt / USED_TO)); if (!fly.to && e.v > JUMPS && (!scare || e.v > scare[0])) scare = [e.v, big[k][2], k]; }
+    const folk = all.filter((p) => !p.thing); fly.t += dt; fly.left -= dt; fly.clock += dt; const S = fly.seen, here = new Set(), top = { left: eye(), right: eye() }; let close = 1e9, scare = null;
+    for (const p of all) {
+        here.add(p.n); const d = p.thing ? Math.max(p.half * 0.6, Math.hypot(p.x - fly.x, p.y - fly.y - 0.3, p.z - fly.z)) : Math.hypot(p.x - fly.x, p.z - fly.z), wide = looks(d, p.half); if (!p.thing) close = Math.min(close, d);
+        if (fly.to) continue; if (!S.has(p.n)) S.set(p.n, []); const grown = grownBy(S.get(p.n), fly.clock, wide), near = fly.brain.ask(wide, grown), k = eyeFor(fly, p); if (near > top[k].near) top[k] = { near, wide, grown, p };
+    }
+    for (const n of S.keys()) if (!here.has(n)) S.delete(n);
+    for (const k of ["left", "right"]) { const { p, ...e } = top[k]; fly.eyes[k] = e; if (e.near > 1 && (!scare || e.near > scare[0])) scare = [e.near, p, k]; }
     const be = (s, secs) => { fly.state = s; fly.t = 0; fly.left = secs; };
     if (scare) { const to = landing(fly, folk, scare[1], rand) || { x: 0, z: 14 }; leap(fly, to); fly.jumps++; fly.fled = scare[2]; return "jumped"; }
     if (fly.to) {
         const T = fly.to, a = Math.atan2(T.x - fly.x, T.z - fly.z); fly.head = steer(fly.head, a, 9 * dt); if (fly.state === "takeoff") { if (fly.left > 0) return ""; be("flight", 1e9); }
         T.gone = Math.min(T.far, T.gone + FLIES * dt); const k = T.gone / T.far; fly.x = T.sx + (T.x - T.sx) * k; fly.z = T.sz + (T.z - T.sz) * k; fly.y = Math.min(7, 0.3 * T.far) * Math.sin(Math.PI * Math.sqrt(k));
-        if (k < 1) return ""; fly.to = null; fly.y = 0; for (const e of Object.values(fly.eyes)) e.v = e.used = 0; S.clear(); be("rest", 2 + 2 * rand()); return "landed";   // it does not take fright at the ground coming up
+        if (k < 1) return ""; fly.to = null; fly.y = 0; S.clear(); be("rest", 2 + 2 * rand()); return "landed";   // it does not take fright at the ground coming up
     }
-    fly.calm = close < 1.9 ? fly.calm + dt : 0; const worried = Math.max(fly.eyes.left.v, fly.eyes.right.v) > 0.55 * JUMPS;
+    fly.calm = close < 1.9 ? fly.calm + dt : 0; const worried = Math.max(fly.eyes.left.near, fly.eyes.right.near) > 0.55;
     if (worried) { if (fly.state !== "freeze") be("freeze", 1); else fly.left = Math.max(fly.left, 0.4); return ""; }
     if (fly.calm > 3 && fly.state !== "sing") { be("sing", 4); fly.calm = -6; return "sang"; }
     if (fly.state === "walk") { fly.head = steer(fly.head, fly.want, 1.5 * dt); const to = move(fly, Math.sin(fly.head) * WALKS * dt, Math.cos(fly.head) * WALKS * dt, folk); if (Math.hypot(to.x - fly.x, to.z - fly.z) < 0.3 * WALKS * dt) fly.want += 1.2 * dt * 3; fly.x = to.x; fly.z = to.z; }

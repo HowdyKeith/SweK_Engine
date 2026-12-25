@@ -3563,7 +3563,7 @@ A password fetches a token from the list server; an unregistered callsign needs 
       var url=j&&j.ok&&(j.wav||j.url); if(!url) throw new Error((j&&j.error)||"no sound came back");
       if(n!==_wavN||_quiet()) return null;
       return _mouthM.playMeasured(url,{onLevel:function(v){ if(n===_wavN) _sayMouth(v); },onEnd:function(){ if(n===_wavN){ _wav=null; say(false); if(over) over(); } }});
-    }).then(function(p){ if(!p) return; if(n!==_wavN||_quiet()){ p.stop(); return; } _wav=p; say(true); })
+    }).then(function(p){ if(!p) return; if(n!==_wavN||_quiet()){ p.stop(); return; } _wav=p; _sayMouth(0); say(true); })   // the mouth first: a head told only that somebody talks moves it by a rhythm of its own until the first loudness comes
       .catch(function(e){ if(n!==_wavN) return; console.warn("[voice] this computer's voice could not be used, so the browser's speaks:", e&&e.message); otherwise(); });
   }
   var _talkU=null;   // the utterance swek:talking was last sent for, so an old one ending cannot silence a new one

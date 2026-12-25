@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "39b42b05b2696601a827fa6f87a1d46610eae136",
+ "head": "0189b0af2cc97e2fb74c52be5fb38ed5c76086e3",
  "bodies": {
   "abyssal-garden": [
    {
@@ -232,7 +232,7 @@
    },
    {
     "path": "tools/ship/avatarVoice-selfcheck.mjs",
-    "bytes": 15349,
+    "bytes": 15620,
     "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
    },
    {
@@ -671,7 +671,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 981339,
+    "bytes": 981475,
     "sha": "39b42b05b2696601a827fa6f87a1d46610eae136"
    },
    {
@@ -1856,7 +1856,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 981339,
+    "bytes": 981475,
     "sha": "39b42b05b2696601a827fa6f87a1d46610eae136"
    },
    {
@@ -2692,7 +2692,7 @@
    },
    {
     "path": "tools/ship/avatarVoice-selfcheck.mjs",
-    "bytes": 15349,
+    "bytes": 15620,
     "sha": "523c3f3ac2045307c9174b57fc4d840cc946a812"
    },
    {
@@ -2860,7 +2860,7 @@
    },
    {
     "path": "ui/townBrains.mjs",
-    "bytes": 23630,
+    "bytes": 26591,
     "sha": "31bc59f06de4f71b96701166b60d51293884f979"
    }
   ],

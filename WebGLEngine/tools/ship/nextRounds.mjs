@@ -6847,7 +6847,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-smarter-fly",
-        blocker: "OPEN",
+        blocker: "CLOSED 2026-12-25 -- brain/townFlyBrain.mjs is escape round 38's fly 36 (trained from nothing, open eye), and its answer is the jump: of a hundred meetings of each kind it goes from everybody who runs at it and from nobody who passes or creeps, and the level and the getting used to it that were made up are gone. Held by tools/ship/townBrain-selfcheck.mjs and the lab's rows of townLab-selfcheck.mjs. Still made up: that each eye sees half of the world, and everything it does between frights.",
         what: "The town's fly jumps when a trained escape circuit says so, and not at a level chosen by hand.",
         how: "world/townFly.mjs takes the published Giant Fiber model's drive and jumps where it passes JUMPS, a number that was picked. Escape round 38 (brain/FLY_ESCAPE_OPEN_EYE_WIP.md, claude/tier-2-keys-patch-4lwhzk) trained the 42 traced cells of the circuit to find the late jump for themselves, with an eye that does not stop. Tell those cells what the town's fly sees, in the units they were trained in, let their answer be the jump, and say what of the result is the circuit's and what is still made up.",
         why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",

@@ -255,7 +255,7 @@ export const STREAMED = Object.freeze({
 
 export const BUDGET = Object.freeze({
     at: "v4473",
-    files: 17, diskBytes: 388_000,
+    files: 17, diskBytes: 468_000,   // 388_000 until 2026-12-25, when the walk was made again: vpx/town-table.jpg, the pinball page's picture, had come (80 KB; a page's picture, not a texture)
     decodedRgbaBytes: 3_344_000, withMipsBytes: 4_456_000,
     etc1sBytes: 557_000, uastcBytes: 1_114_000,
     dominatedBy: "tools/RobotWoman_handsfeet_preview.png",
