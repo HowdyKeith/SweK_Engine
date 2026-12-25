@@ -4592,6 +4592,82 @@ No try-out was run on the measured plume (19.9). Between the build and the read,
 - **the day on the card with both the walk and the song:** not played. Each was played there without the other;
 - **the sweep's mutants** are one-line slips. A gate that catches them all can still miss others.
 
+### 20.8 The registered read: on the page, the day's fly walks the measured plume as it does in node, from a 3.5 MB copy
+
+**Said first:** before the read, these were seen:
+- the try-out (20.7): its 10 walks were node's, its two days were node's days, and a sample's drawing was far inside D3-PLUME's bounds;
+- each run's printed lines (how long, how many trials, walks and days, and no row), their times and loads, and the two files' bytes and sha256s.
+
+Nothing else of the two files was seen. Between the build and the read, only the two records were committed.
+
+**Done, in order:**
+1. The build was committed (f10de8f16 to 6bf902a2d, then 20.7 at 707621109), with the 20 note gates green.
+2. Node's run ran once, from 707621109, with nothing else running: `node tools/flyDayPlumeRun.mjs --registered --out brain/flyDay-stage11b.node.json`. It took 13 s, from 03:53:58 to 03:54:11 UTC. The 1-minute load was 0.84 before it and 0.88 after, on 4 cores.
+   - The file is 4,311,022 bytes, sha256 85922dba…. It was committed unread (bef80ff38).
+3. The page's run ran once, from bef80ff38, with nothing else running: `node tools/ship/flyDay.mjs --stage 11b --out brain/flyDay-stage11b-page.json`. It took 254 s, from 03:54:56 to 03:59:11 UTC, less than 20.5's 6 minutes. The load was 0.49 before it and 0.99 after.
+   - The file is 7,613,316 bytes, sha256 b3c4350b…. It was committed unread (e7e8dd7b9).
+4. The read ran once: `node tools/flyDayStage11bAgg.mjs brain/flyDay-stage11b.node.json brain/flyDay-stage11b-page.json`, the reader of f10de8f16 (about 1 s). It named no module whose file had changed since the runs.
+
+**FILES HOLDS,** so the rows are weighed:
+- the page's copy and node's are the committed one, by both sha256s;
+- node's 2000 NO-ODOUR trials are 11a's, every field equal;
+- both files are whole and in order, and neither is a try-out;
+- 11a's record and stage 8's are the committed ones.
+
+| row | result | forecast | Brier term |
+|---|---|---|---|
+| FILES | **HOLDS** | 96% | 0.0016 |
+| COPY | **HOLDS.** By 3 min, of 2000 trials: FULL 1239 (PORT's bounds are 1180 and 1460), WIND-OFF 4 and ON×0 0 (at most 100 each), and OFF×0 1140, 99 fewer than FULL (at least 60) | 80% | 0.0400 |
+| WALKS | **HOLDS.** 100 of the page's 100 walks were node's, bit for bit | 95% | 0.0025 |
+| DAY | **HOLDS.** 10 of 10 days | 90% | 0.0100 |
+| D3-PLUME | **HOLDS.** Over 32,210 samples, a sample's drawing, with its share of the computing, took 0.20 ms (median) and 0.30 ms (p95), against bounds of 6.67 and 13.3. The copy was ready in 92 ms, against 2000 | 88% | 0.0144 |
+| IN-DAY (claim) | **SUPPORTED** | 60% | 0.1600 |
+
+**The claim:** IN-DAY is SUPPORTED, because COPY, WALKS, DAY and D3-PLUME all hold. On this machine, the day's fly walks the measured plume on the page exactly as it does in node, from a copy of 3.5 MB. In that copy, the walker finds the source about as often as it did in the whole 2.5 GB file.
+
+**The forecasts' score:** Brier **0.0381 over 6 terms**, from the reader's line. By code, from 20.4's forecasts and the verdicts: 0.2285 / 6 (computed).
+- All six went the forecast's way. IN-DAY, the least sure of them, gave 0.1600 of the sum (70%, computed).
+- 13b's score was 0.0385, 13a's 0.1094 and 11a's 0.0983.
+- **The counts came near 20.4's:** it expected 1234 for FULL (SD 29), and 1239 came. It expected 93 for OFF×0's gain (SD 35), and 99 came.
+- **The try-out came first** (20.7), and on its walks and days WALKS, DAY and D3-PLUME would have held. The forecasts were written before any 11b code (20.4) and were not changed.
+
+**Reported** (from the reader's lines):
+- **FULL in the copy against the whole plume,** on the same 2000 seeds:
+
+| by | found in the copy | found in the whole plume (19.10) | trials that changed outcome | OFF×0's gain, copy and whole |
+|---|---|---|---|---|
+| 3 min | 1239 | 1214 | 579: 302 found it only in the copy, 277 only in the whole plume | 99 and 62 |
+| 4 min | 1320 | 1319 | 553: 277 and 276 | 106 and 82 |
+
+- **Walks 0 to 99,** by the whole walker: 67 find the source, after a median of 78.9 s of the fly's time (41.7 to 178.1).
+- **The copy's loading,** 91.8 ms: fetched in 17.5, its sha256 in 5.4, unpacked in 55.7, its levels' sha256 in 13.2. It came from this machine's own server.
+- **Each act's share of a day's time on the page,** unpaced, on average over the 10 days: the morning 2.86 s (17%), the walk 5.01 (29%), forage 2.94 (17%), the threat 3.99 (23%, the page's own key included), the chase 0.36 (2%), the evening 1.75 (10%), the portrait 0.26 (1%).
+- **A shown sample's whole time,** with the page's own turn after it: 2.49 ms on average.
+- **The days' largest differences from stage 8's node days,** where DAY allows 1e-9: φ 5.49e-10, the closest approach 5.33e-10, home 1.32e-11, `out` 1.82e-12, the offset 1.09e-12, the wobble 1.78e-13, the orient score 3.77e-15 and the chase's 9.95e-14. The two largest are the ones stage 8's own page had, without a walk (20.7).
+- **The browser** was headless Chromium 159.0.8154.112 on 4 cores. WebGPU was present and not asked for.
+
+**Looked at after the read** (by scratch scripts on the committed files, and in the page; no row reads these):
+- **The copy against the whole plume,** paired by seed: by 3 min FULL found the source 25 times more in the copy, 1.3 points (95% interval −1.1 to 3.6). By 4 min it was 1 more, 0.1 points (−2.3 to 2.4). On the try-out seeds it was 32 fewer (20.1). So nothing here says the copy helps or harms the walker.
+- **Why 29% of the trials changed outcome** (inference): the copy's smell differs a little from the whole plume's at every sample, and a small difference grows along a walk. The outcomes still go together: their correlation is 0.39, and 20.4 had assumed 0.4. With none, about 949 trials would have changed, not 579 (computed).
+- **OFF×0's gain** was 5.0 points in the copy (95% 2.4 to 7.5) and 3.1 in the whole plume (0.5 to 5.7). The 37 trials between them have an SE of 29, so that is within chance. Nothing here says the copy blurs the gaps in the plume that OFF answers to.
+- **Days 0 to 9:** the walk found the source on five of them (1, 5, 6, 8 and 9). With its walk, a day is 148 to 280 s of the fly's time, and without it 82 to 100. The walks take 60% of the ten days' ticks.
+- **The 20 shown walks:** 14 found the source. Walk 4 did not, and ended 2.30 cm from it.
+- **The long samples:** 5 of the 32,210 took over 6.67 ms (6.5 was the longest of the walks' first samples, where the views are set up). One was over 13.3 ms: walk 4's sample 625, at 25.9 ms. Nothing recorded says why.
+- **A longer path does not slow the drawing** in any way that shows: a walk's first quarter and its last both took a median of 0.2 ms a sample. The page's clock steps 0.1 ms.
+- **The page's file** is 1.6 MB over 20.5's estimate. The ten days' records are 5.29 MB of it, and the walks' 2.31.
+- **The act played on the page:** walks 1 and 3, and day 1 with its walk and the song. The words were the records' (walk 1 found the source at sample 1168, walk 3 ended 34.7 cm from it), the pictures were looked at and showed nothing wrong, and there was no page error.
+
+**What it adds to 19.10:** no biology. The walk up the plume is now in the day and on the page, and 19.10's result holds in a copy about 716 times smaller than the file (computed). By 3 min, a loss of more than 1.1 points is outside the 95% interval. So a later stage can use the copy in place of the file.
+
+**Not checked:**
+- **walks 20 to 99 on the page:** node ran them, and the page ran 0 to 19;
+- **the copy's loading over a network:** the 2 s were kept with this machine as its own server. At 10 Mbit/s the fetch alone would take 2.8 s (computed);
+- **a paced walk from start to end:** the registered walks were timed unpaced. The page gate plays one at 5 times slower than the fly, and stops it early (20.7);
+- **other browsers and machines, a visible window, and a registered day with its walk on a real graphics card:** the times are one run of headless Chromium on this container;
+- **why five samples ran long;**
+- **other plumes and other winds:** this is one recording, at 10 cm/s;
+- **all of 20.6's list:** the walker is still not a circuit, and the wind's direction is handed to it.
+
 ## 21. STAGE 12a REGISTRATION: the ear's wiring in the male CNS, against a female brain's (2026-12-23, written before any stage-12 code exists and before the weights it tests are fetched; Keith: "start hearing in 1 hour")
 
 **Stage 12 is defined here, and this reading is mine.** As with stages 7 to 11, Keith can redirect it.
