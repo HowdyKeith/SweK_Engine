@@ -7853,3 +7853,36 @@ Each row is weighed once, in the read that can weigh it. **A row that needs a gr
 **The gate was run before any mutant and is green: 193 of 193.** Three faults it caught in the building, all mine: FETCH walked `WIND.tables` with `Object.keys`, which includes the release bucket's `url`, and threw on `url.sha256`; the extract read transmitters only for the cells the groups reach, leaving the named cells' own `consensus_nt` null; and the reader printed the release's whole row count where it meant the rows this run read.
 
 **NOT CHECKED at this point:** nothing is fetched -- the three tables are not re-hashed here (the fetch does that), no release weight, cell or type has been read, and no row has a value. The four rows are read **once**, after the fetch is committed unread, as 30.5 fixed.
+
+### 30.9 17a READ ONCE (2026-12-25, after the fetch was committed unread at 86b79b548)
+
+**Said first, before any number of it.** Two things were seen before the read: **the fetch tool's own printed line** (it prints counts and no weight, as 30.2 fixed) -- 49 wind cells, 47 hearing, 0 in both, 1,802 cells reached, 2 target cells, 75 reported cells, 34 JO types, of 25,568,639 rows read twice -- and, in the same output, that the three tables matched `PROVENANCE.md` by sha256 and that the two extract runs agreed but for `fetchedAt`. **The reader was then run twice, on the same file, and this is said plainly:** the first run's output was piped through `head` and the pipeline killed it at line 43 of 47 (SIGPIPE), so it was run again whole. The reader is pure and takes the file and the record as text; the second run's first 43 lines are **identical** to the first's (checked by `diff`), and the four lines that were lost are reported items, not rows.
+
+**FETCH (integrity) HOLDS: 19 of 19.** The three tables are the release's by sha256, the weights' row count is the release's, the file carries this section's keys (`JO-C`, `JO-E` onto `DNa02`) and reported groups in order, the record is `fly-day-stage17` section 30, the two runs' canonical hashes agree while their raw hashes differ (the shape 29.9 corrected FETCH to expect), the file read is the one the record names and the first run's, every named cell's type matches its group's key, every target cell's type is exactly `DNa02`, every row a middle sends lands on an end, every middle takes at least one synapse from a group, the lists are sorted, and the counts are the file's own lists.
+
+| row | forecast | result | the numbers the read stands on |
+| --- | --- | --- | --- |
+| **FETCH** | 0.90 | **HELD** | 19 of 19 checks |
+| **NAMED** | 0.70 | **CAME** | 49 wind cells, **L 29 + R 20**; 47 hearing cells, L 35 + R 12; 0 in both |
+| **SIDES** | 0.80 | **DID NOT COME** | the smaller side is **69.0%** of the larger (20 of 29); the bound was 80% |
+| **WIND-2** | 0.80 | **CAME** | onto `DNa02`: two-step **D2 12.444** against the direct **D1 0.000** |
+| **SPLIT** | 0.65 | **CAME** | 0 cells in both groups; wind's D2 **12.444** against hearing's **6.664** |
+
+**BRIER: 0.1805 over five terms** (the reader's own figure; (0.01 + 0.09 + 0.64 + 0.04 + 0.1225) / 5 = 0.1805, computed). Nothing was NOT WEIGHED: every group the four rows need is named. 17b's two rows (ESTIMATE, FINDS) are not in it, and the papers' Brier (0.0225, 30.7) is kept apart, as 30.4 fixed.
+
+**What the registered match rule actually caught (computed from the read's own list of 34 JO types).** The annotations hold **672 JO cells in 34 types**. 30.2's rule -- the key, the key and digits, or the key and **one** letter -- matched:
+
+- **WIND, 49 cells in 2 types:** `JO-CL` 19 (L 13 + R 6) and `JO-CM` 30 (L 16 + R 14).
+- **HEAR, 47 cells in 6 types:** `JO-A1` 8, `JO-A2` 13, `JO-A3` 2, `JO-A4` 3, `JO-B2` 9, `JO-B3` 12.
+- **In no group, 576 cells in 26 types** -- among them **every single JO-E name**: `JO-ED1` 18, `JO-ED2_a` 38, `JO-ED2_b` 21, `JO-ED2_c` 14, `JO-EV1` 50, `JO-EV2` 36, `JO-EV3` 45, `JO-EV4` 1, `JO-EV5` 23, `JO-EV6` 21 -- **267 cells in 10 types, none matched**, because each carries two or more characters after `JOE`. The same rule also left out `JO-CA1` 10 and `JO-CA2` 9, and the subtyped hearing names `JO-B1_a/b/c` and `JO-B4_a/b`, and the 139 cells whose type ends in `-unclear`.
+
+**That is a fact about the rule meeting this release's names, and the rule is not changed here.** It was fixed at dcfc7fdcb before any name was looked up; this read is the first sight of the names. NAMED came on its own terms -- wind cells are named on both sides -- but it came on **49 of the 335 cells whose type name begins with JO-C or JO-E**, and on no JO-E cell at all. Any later stage that wants the JO-E cells must say so in its own registration; 17b's wind sense does not use them (it is built from two antennal deflections, 30.2).
+
+**Three more things the read says, none of them a row.**
+
+- **The wind cells make no direct chemical synapse onto `DNa02` at all: D1 is 0.000.** WIND-2 came, but it came against zero, which is weaker than a contest between two positive numbers. The two-step sum is 12.444 (L 8.888, R 3.556) carried by **70 cells**, and by the middle cell's transmitter it is E 10.819, I 1.625, O 0.000 -- mostly excitatory.
+- **The hearing cells reach `DNa02` too**, with a two-step sum of 6.664 through 43 cells. SPLIT came because wind's sum is the larger, not because hearing's is nothing.
+- **PFL3 is a large direct input to `DNa02`, and the wind cells barely reach it.** Among the target's own largest input types: `PFL3` **380** synapses onto 10360 and **356** onto 523769 (beside `AN03A008` 717/741, `PS049` 528/492, `PS059` 522/476). But from the wind cells, PFL3's two-step sum is **0.003** (hDeltaK 0.002, hDeltaC 0.000). So 30.7's papers put the command at a cell this release shows wired straight into `DNa02`, while the two-step route from these 49 wind cells to PFL3 is nothing. **`WPN` is NOT NAMED in this release** -- no type matches it.
+- The cells carrying the wind onto the target are the mechanosensory ones one would hope for by name: `DNg29` (609 synapses from the wind cells), `DNp33` 455, `WED203` 433 (the wedge), `DNg99` 424, `DNp73` 409, `SAD112_a/b/c`, `AMMC028` (the antennal mechanosensory and motor centre), `CB3320`. By type, the largest are `CB3320` 709 over 6 cells, `DNg29` 690 over 2, `AMMC028` 545 over 4, `WED203` 521 over 2, `DNp33` 516 over 2.
+
+**NOT CHECKED in this read.** Whether any of these cells answers to wind (the release carries no physiology, and a name match is not a function); the electrical synapses, which these tables do not count; the 576 JO cells in no group; every row of 17b (ESTIMATE, FINDS), which needs the walk; whether `JO-CL`/`JO-CM` are the same cells the papers call JO-C; and the sides' labels themselves, which are the release's `somaSide`, else `rootSide`.
