@@ -142,7 +142,7 @@ The row meant for each fault was written down before the first pass. His node ga
 * **A tooth whose length is not a number:** the gate crashed before it could say so. It says so first now.
 * The other three were faults of mine and not of the gate: one was no valid program, one moved the teeth too little, one was about the size and not about the feet.
 
-In their mended form, with two more written for the feet and for MA4, all of them are red by name. The gates as they stand now: 40 rows in 10.9 s and 64 rows in 107.8 s, each run alone.
+In their mended form, with two more written for the feet and for MA4, all of them are red by name. The gates as they stand now: 40 rows in 10.9 s and 64 rows in 107.8 s, each run alone (69 rows in 122.6 s since the changes told in 6.4).
 
 ### 6.3 Row MF2: the records
 
@@ -156,7 +156,31 @@ The first time in four rounds. It held because I went and looked for lists befor
 
 Not a row of this round, but his part of the gate had the same fault. The rig ran the gate as it was before him, and three rows were red for a reason of the gate's own: it took the machine to be as fast as this one (docs/fly-real.md, 6.4). His panel's first row made
 the same assumption. It is mended for both flies. The mended gate was tried here with the model 3.5 s late, and on one processor core with other gates running beside it. That try found one more row of the kind: once his first picture took more than 20 s, an idle fly had
-begun a replay of its own and asked for that one's files, and the two flies' lists of files were no longer the same. That is mended too, and tried with his module 21 s late. He himself has not been drawn on the rig yet.
+begun a replay of its own and asked for that one's files, and the two flies' lists of files were no longer the same. That is mended too, and tried with his module 21 s late.
+
+**Then he was drawn on the rig, in software (unscored, at 9d631a226, 2026-12-25).** His node gate: 40 passed, none failed, 20.7 s, and its 40 lines are the ones it prints here, number for number. The page gate: 61 passed, **3 failed**, 296.0 s. MC1, MC2, MC5 and MC6 were
+green there too (he covers 8.9 percent, no corner without a pixel, 0.989 times as bright and 7.77 apart). The three reds:
+
+* **MC3, two rows, and this one was the page's fault.** "Male" was pressed on the larger view and he did not come. Her button was pressed again and the address was hers again, which the page does only when it has given a fly up. The gate did not print why, so the reason is
+  worked out and not read: the page gave him 30 s to load, and with his module 33 s late the page here ends in the same state, value for value. He is slow there because she went on being drawn while he was prepared, and every step of his waited for a picture of hers.
+  **The page now lets her stand still meanwhile when there is no graphics card** (at a third of a processor core his model is there after 7.0 s and not 13.4, he himself after 20.8 s and not 29.8), it says that he is loading, she can still be turned, and a second fly has
+  120 s, because one is on the screen already. With a graphics card nothing changed but that limit.
+* **MC4, one row, and this one was the gate's.** His takeoff came 714 ms and his song 905 ms after the gate's wish to speak; the bound is 600. A word is heard when the picture that is being drawn is finished. Here 302 of 312 ms are such a picture and 10 are the page's
+  own. The gate now tells the two apart: a longer wait is let through only if that machine needs that long for a picture, and the page's own time has to be within the 600 all the same. The panel is never drawn in software for a reader; without a card it shows the
+  painted fly.
+
+**And one more fault of the page came out here, when the gate was run at half a processor core.** The larger view was told "frozen", and four minutes later the fly did
+not stand frozen. A fly that has been idle for 20 s loads an episode of its own to act out, and the page took that episode up when it came, whatever the reader had
+pressed in between. "Stop" and a second "play" were forgotten the same way, and so was a message of the host: after an error the fly took off, then acted the episode out,
+and was at rest after 22.8 s and not 2.8. The gap is short (in a browser that draws nothing an episode takes 40 ms to load the first time and 5 to 11 ms later), but it
+was there for her from the first day. The last wish counts now, and four rows of the gate hold it. In today's painted fly a pressed state is safe, because it has
+precedence over an episode; "stop", a second "play" and the host's message can be forgotten there in the same short gap. That page was left as it is.
+
+The scores of MC3 and MC4 in 6.1 stay what they were read as. After these changes 47 faults were planted in the four parts of the gate that changed: 43 red by the row
+meant on the first pass, the other four after the gate itself was mended (in two it waited minutes for what could not come; in one a new row did two things in one breath,
+and the first hid the second; in one the row looked at a page that was too young for the fault to show). And the whole gate was run here at half a processor core, where a
+picture takes 0.7 to 0.9 s, about what it takes on the rig: 69 passed, none failed, 613.3 s. At a third of a core its three stages ran side by side: 25, 24 and 20 passed,
+none failed.
 
 ### 6.5 Arm E: open
 

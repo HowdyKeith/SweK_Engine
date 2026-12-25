@@ -200,7 +200,7 @@ down one level of its fineness. Over the whole 40 s, pauses included, the panel 
 
 **The two other gates ran there too, unscored.** The node gate: 66 passed, none failed, 14.9 s. The page gate: 35 passed, **3 failed**, 88.6 s, and all three were the gate's own. In software the rig needs 6.9 s to its first picture, this sandbox 3.4. An idle fly cleans
 itself from 6.0 to 8.4 s, so there the gate looked at a fly at work where it expected one at rest (two rows), and of the replay's 21 ticks it saw two where it wants four. The gate now says "idle" to the fly before it looks, as the host does, and plays the replay again until
-it has seen four ticks. The page is as it was.
+it has seen four ticks. The page is as it was. (It was changed later, for a reader who changes from one fly to the other without a graphics card: docs/fly-real-male.md, 6.4.)
 
 **Arm E is Keith's words and still open.** Until then: 21 rows held, 5 missed, 2 open.
 

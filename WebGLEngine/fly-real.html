@@ -63,7 +63,7 @@ import { createDrive, REPLAY_TICK_MS } from "/ui/flyAvatarDrive.mjs";
 import { mappingLines, replayLines } from "/ui/flyAvatarText.mjs";
 import * as FA from "/render/flyActivity.mjs";
 import { graphicsCard } from "/render/flyRealLook.mjs";
-import { createStage, loadParts } from "/ui/flyRealStage.mjs";
+import { createStage, loadParts, LOAD_MS } from "/ui/flyRealStage.mjs";
 import { VIEWS, EL, FOV } from "/ui/flyRealPace.mjs";
 import { STATE_WORDS, VIEW_WORDS, FLY_WORDS, CREDIT, ABOUT, ABOUT_HIM, SLOW } from "/ui/flyRealText.mjs";
 
@@ -73,10 +73,11 @@ if (embed) document.body.classList.add("embed");
 const el = (id) => document.getElementById(id), drive = createDrive(), T0 = performance.now(), larger = () => (who === "male" ? "/fly-real.html?fly=male" : "/fly-real.html");
 let who = params.get("fly") === "male" ? "male" : "female", canvas = el("fly");      // the fly that is wanted; real.fly is the one on the screen
 const real = window.__flyReal = { ready: false, embed, soft, fly: "", card: null, painted: false, why: "", replay: "", replayError: "", loadMs: null, firstMs: null, stage: null, drive, get stats() { return this.stage ? this.stage.stats : null; } };
-let stage = null, held = null, gait = 1, replayTimer = 0, turn = 0;
+let stage = null, held = null, gait = 1, replayTimer = 0, turn = 0, wish = 0, coming = null;      // wish counts what the fly was asked for, by a reader or the host; coming is the wish whose episode is still being loaded
 
-// what the host says: the same two messages as today's fly, through the same drive (same origin only)
-addEventListener("message", (e) => { if (e.origin !== location.origin || !e.data || typeof e.data !== "object") return; if (drive.message(e.data, performance.now()) && stage) stage.wake(); });
+/** What the host says: the same two messages as today's fly, through the same drive (same origin only). One that gives the fly something to do ends an episode, and so it ends the loading of one. */
+function hear(msg) { const now = performance.now(), took = drive.message(msg, now); if (took && ["move", "talking"].includes(drive.stateAt(now).source)) wish++; if (took && stage) stage.wake(); return took; }
+addEventListener("message", (e) => { if (e.origin !== location.origin || !e.data || typeof e.data !== "object") return; hear(e.data); });
 
 /** Today's painted fly stands in: in the avatar's frame at once, on this page if the reader wants it. */
 function standIn(why) {
@@ -89,29 +90,33 @@ const doing = (now) => (held && !embed ? { state: held.state, t0: held.t0, gait:
 let saidAt = 0, saidWhat = "";
 function onTick(now) {
     // after a long idleness the fly acts out a recorded episode, as today's fly does
-    if (!held && drive.wantReplay(now)) { const all = [...FA.EPISODES, ...FA.TRAINED_PICKER]; startReplay(all[Math.floor(now / 1000) % all.length], now); }
+    if (!held && coming !== wish && drive.wantReplay(now)) { const all = [...FA.EPISODES, ...FA.TRAINED_PICKER]; startReplay(all[Math.floor(now / 1000) % all.length], now); }
     if (embed || !stage || now - saidAt < 200) return; saidAt = now; const s = stage.stats, what = `${(STATE_WORDS[s.state] || ["", s.state])[1]}${s.source === "replay" ? `, in the replay of ${real.replay.replace("/", ", seed ")}` : ""}`; if (what !== saidWhat) { saidWhat = what; el("now").textContent = `Now: ${what}`; for (const b of el("states").children) b.setAttribute("aria-pressed", String(!!held && b.dataset.state === held.state)); }
 }
 
 let baked = null;
 const readBaked = () => (baked ||= fetch(FA.TRAINED_FILE).then((r) => { if (!r.ok) throw new Error(`${FA.TRAINED_FILE}: ${r.status}`); return r.json(); }).catch((e) => { baked = null; throw e; }));
+/** Loads an episode and acts it out, unless something else was asked for while it was loading: the last wish counts. */
 async function startReplay({ kind, seed }) {
-    drive.stopReplay(performance.now()); clearTimeout(replayTimer);
+    const mine = coming = ++wish; drive.stopReplay(performance.now()); clearTimeout(replayTimer); real.replay = "";
     try {
-        const ep = FA.isTrained(kind) ? FA.trainedEpisode(await readBaked(), `${kind}/${seed}`) : await FA.recordEpisode(kind, seed), line = FA.timelineOf(ep); held = null; real.replay = `${kind}/${seed}`; real.replayError = "";
+        const ep = FA.isTrained(kind) ? FA.trainedEpisode(await readBaked(), `${kind}/${seed}`) : await FA.recordEpisode(kind, seed); if (mine !== wish) return 0;
+        const line = FA.timelineOf(ep); held = null; real.replay = `${kind}/${seed}`; real.replayError = "";
         drive.startReplay(line, performance.now()); replayTimer = setTimeout(() => { if (!drive.replaying(performance.now())) real.replay = ""; }, line.ticks * REPLAY_TICK_MS + 250); if (stage) stage.wake(); return line.ticks;
-    } catch (e) { real.replayError = String((e && e.message) || e).slice(0, 200); return 0; }
+    } catch (e) { if (mine === wish) real.replayError = String((e && e.message) || e).slice(0, 200); return 0; } finally { if (mine === wish) coming = null; }
 }
-real.replayNow = (kind, seed) => startReplay({ kind, seed }); real.hold = (state) => { held = state ? { state, t0: performance.now() } : null; if (stage) stage.wake(); }; real.send = (msg) => { const took = drive.message(msg, performance.now()); if (stage) stage.wake(); return took; };
+real.replayNow = (kind, seed) => startReplay({ kind, seed }); real.hold = (state) => { wish++; held = state ? { state, t0: performance.now() } : null; if (stage) stage.wake(); }; real.send = hear;
 
-const loaded = {}, partsOf = (fly) => (loaded[fly] ||= loadParts({ fly }).catch((e) => { delete loaded[fly]; throw e; }));
-/** Loads the fly that is wanted. A fly that is already on the screen stays there, and can be turned, until the first picture of the other is there; then the other takes its place, seen from the same spot and doing the same. */
+const loaded = {}, partsOf = (fly, limit) => (loaded[fly] ||= loadParts({ fly, limit }).catch((e) => { delete loaded[fly]; throw e; }));
+/** Loads the fly that is wanted. A fly that is already on the screen stays there, and can be turned, until the first picture of the other is there; then the other takes its place, seen from the same spot and doing the same. Without a card it
+ *  stands still meanwhile, because its pictures would keep the machine from preparing the other, and the page says what it is waiting for. The other has four times as long to load as a first fly has: nobody looks at an empty page. */
 async function begin() {
-    const mine = ++turn, fly = who, t0 = mine === 1 ? T0 : performance.now(), old = stage; let next = null, sheet = null; if (old && fly === real.fly) return say(""); if (!old) say(embed ? "" : "Loading the fly");
+    const mine = ++turn, fly = who, t0 = mine === 1 ? T0 : performance.now(), old = stage; let next = null, sheet = null; if (old && fly === real.fly) { old.rest(false); return say(""); } if (!old) say(embed ? "" : "Loading the fly");
     const late = () => { if (mine === turn) return false; if (next) next.stop(); if (sheet && sheet !== canvas) sheet.remove(); return true; };
     try {
         real.card = graphicsCard(); if (!real.card.webgl2) return standIn("This browser cannot draw the fly: it has no WebGL2."); if (real.card.software && !soft) return standIn(SLOW);
-        const parts = await partsOf(fly); if (late()) return; const loadMs = performance.now() - t0;
+        if (old && soft) { old.rest(true); say(`Loading the ${FLY_WORDS[fly]}`); }
+        const parts = await partsOf(fly, old ? 4 * LOAD_MS : LOAD_MS); if (late()) return; const loadMs = performance.now() - t0;
         if (old) { sheet = canvas.cloneNode(false); canvas.before(sheet); } else sheet = canvas; sheet.setAttribute("aria-label", `A lifelike fruit fly, ${FLY_WORDS[fly]}${embed ? ". Opens the larger view." : ""}`);
         next = await createStage({ canvas: sheet, parts, soft, view: old ? old.camera : embed ? VIEWS.panel : VIEWS.whole, stateAt: doing, onTick: (now) => { if (stage === next) onTick(now); } }); if (!old) stage = next;
         const first = () => {
@@ -121,7 +126,7 @@ async function begin() {
         }; requestAnimationFrame(first);
     } catch (e) {
         if (late()) return; const why = String((e && e.message) || e).slice(0, 160); console.warn("fly-real: " + why); if (!old) return standIn("The fly could not be loaded: " + why);
-        if (sheet) sheet.remove(); want(real.fly); say(`The ${FLY_WORDS[fly]} could not be loaded: ${why}`, [["close", () => say("")]]);
+        if (sheet) sheet.remove(); old.rest(false); want(real.fly); say(`The ${FLY_WORDS[fly]} could not be loaded: ${why}`, [["close", () => say("")]]);
     }
 }
 
@@ -156,7 +161,7 @@ if (embed) {
     for (const [v, w] of Object.entries(VIEW_WORDS)) el("views").append(button(w, { view: v }, () => { if (stage) stage.setView(VIEWS[v]); }));
     el("gait").addEventListener("input", (e) => { gait = Number(e.target.value); if (stage) stage.wake(); });
     for (const e of [...FA.EPISODES, ...FA.TRAINED_PICKER]) { const o = document.createElement("option"); o.value = `${e.kind}/${e.seed}`; o.textContent = `${e.kind}, seed ${e.seed}${FA.isTrained(e.kind) ? " (trained)" : ""}`; el("episode").append(o); }
-    el("play").addEventListener("click", () => { const [kind, seed] = el("episode").value.split("/"); held = null; saidWhat = ""; startReplay({ kind, seed: Number(seed) }); }); el("stop").addEventListener("click", () => { drive.stopReplay(performance.now()); real.replay = ""; held = null; saidWhat = ""; if (stage) stage.wake(); });
+    el("play").addEventListener("click", () => { const [kind, seed] = el("episode").value.split("/"); held = null; saidWhat = ""; startReplay({ kind, seed: Number(seed) }); }); el("stop").addEventListener("click", () => { wish++; drive.stopReplay(performance.now()); real.replay = ""; held = null; saidWhat = ""; if (stage) stage.wake(); });
     hands();
     const p = (text) => { const e = document.createElement("p"); e.textContent = text; return e; }, credit = p(`${CREDIT.line} ${CREDIT.paper} `); CREDIT.links.forEach(([t, href], i) => { const a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = t; if (i) credit.append(", "); credit.append(a); });
     const pre = document.createElement("pre"); pre.textContent = [...mappingLines(), "", ...replayLines()].join("\n"); const him = ABOUT_HIM.map(p); for (const e of him) e.className = "him";

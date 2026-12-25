@@ -2,10 +2,11 @@
 //
 // THE STAGE OF fly-real.html: skeleton, poses and picture put together, and the loop that runs only while there is something to draw (registered first: docs/fly-real.md).
 //
-//   loadParts({ base, bristles, fly }) the finished arrays, built in a worker (render/flyRealWorker.mjs), of the female or, with fly "male", of him; throws if the model is not there
+//   loadParts({ base, bristles, fly, limit }) the finished arrays, built in a worker (render/flyRealWorker.mjs), of the female or, with fly "male", of him; throws if the model is not there, or not within `limit` ms
 //   createStage({ canvas, parts, soft, view, stateAt, onTick })
 //      .wake()                         something may have changed: look at once
 //      .setView(view)                  another camera
+//      .rest(on)                       begin no picture until it is let go, but for a camera that moves or a canvas of another size: without a card the machine is wanted for the fly that is to take this one's place
 //      .resize(cssW, cssH, dpr)
 //      .stats                          counts for the page and its gates: pictures drawn, how many were live, samples in the picture on show, and what the fly is doing. `shown`: the first picture is finished
 //
@@ -21,9 +22,9 @@ import { createPace, createStretch, finenessOf, canvasOf, cameraOf, VIEWS } from
 
 export const POLL_MS = 120, LOAD_MS = 30000, SOFT_BEATS = 8;
 
-export function loadParts({ base = "/vendor/flybody/", bristles = {}, worker = "/render/flyRealWorker.mjs", fly = "female" } = {}) {
+export function loadParts({ base = "/vendor/flybody/", bristles = {}, worker = "/render/flyRealWorker.mjs", fly = "female", limit = LOAD_MS } = {}) {
     return new Promise((done, fail) => {
-        const w = new Worker(worker, { type: "module" }), end = (f, x) => { clearTimeout(late); w.terminate(); f(x); }, late = setTimeout(() => end(fail, new Error("the model took too long to load")), LOAD_MS);
+        const w = new Worker(worker, { type: "module" }), end = (f, x) => { clearTimeout(late); w.terminate(); f(x); }, late = setTimeout(() => end(fail, new Error("the model took too long to load")), limit);
         w.onmessage = ({ data }) => (data.ok ? end(done, data) : end(fail, new Error(data.why))); w.onerror = (e) => end(fail, new Error(e.message || "the worker did not start"));
         w.postMessage({ json: base + "fly.json", bin: base + "fly.bin", bristles, fly });
     });
@@ -31,7 +32,7 @@ export function loadParts({ base = "/vendor/flybody/", bristles = {}, worker = "
 
 export async function createStage({ canvas, parts, soft = false, view = VIEWS.panel, stateAt, onTick = () => {} }) {
     const rig = makeRig(parts.rig), poser = makePoser(rig), mover = createMover(poser), look = createLook({ canvas, parts, bodies: rig.n, wingBodies: { left: rig.index.wing_left, right: rig.index.wing_right } });
-    const pace = createPace({ fixed: soft ? 2 : null }), stretch = createStretch(), out = {}; let W = 2, H = 2, cam = { ...view }, drawn = null, camDrawn = null, raf = 0, timer = 0, dead = false, shown = null, compiled = false, fence = null, before = 0;
+    const pace = createPace({ fixed: soft ? 2 : null }), stretch = createStretch(), out = {}; let W = 2, H = 2, cam = { ...view }, drawn = null, camDrawn = null, raf = 0, timer = 0, dead = false, resting = false, shown = null, compiled = false, fence = null, before = 0;
     const soon = soft ? (f) => setTimeout(() => f(performance.now()), 6) : requestAnimationFrame.bind(globalThis), drop = soft ? clearTimeout : cancelAnimationFrame;
     const stats = { ready: false, shown: false, pictures: 0, live: 0, settled: 0, samples: 0, level: 0, scale: 1, hair: true, state: "", source: "", tick: -1, gait: 1, t: 0, still: false, asleep: false, wakes: 0, busyMs: 0, lastLiveMs: 0, width: 0, height: 0, lift: 0 };
 
@@ -48,7 +49,7 @@ export async function createStage({ canvas, parts, soft = false, view = VIEWS.pa
     const finished = () => { if (fence && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED && !gl.isContextLost()) return false; if (fence) { gl.deleteSync(fence); fence = null; stats.shown = true; } return true; };
 
     function frame(now) {
-        raf = 0; if (dead) return; if (fence) { finished(); if (soft) { raf = soon(frame); return; } }
+        raf = 0; if (dead) return; if (fence) { finished(); if (soft) { raf = soon(frame); return; } } if (resting && drawn && sameCam(cam, camDrawn)) return;
         const t0 = performance.now(), s = stateAt(now), k = stretch(s), t = Math.max(0, (now - k.t0) / 1000), since = Math.max(1 / 60, stats.asleep ? 0 : (now - before) / 1000), pose = mover.update(k.state, t, now / 1000, { gait: k.gait, seed: k.seed, id: k.id, step: since }); before = now;
         stats.state = k.state; stats.source = s.source; stats.tick = s.tick; stats.gait = k.gait; stats.t = t; stats.asleep = false; onTick(now);
         if (drawn && !sameCam(cam, camDrawn)) drawn = null;
@@ -77,6 +78,7 @@ export async function createStage({ canvas, parts, soft = false, view = VIEWS.pa
         /** One picture of any pose, for the page's gates: live, or the average of `samples`. The loop goes on afterwards as if nothing had been. */
         still(pose, { samples = 0 } = {}) { size(pace.level); const v = viewOf(pose); look.live(v); if (samples) for (let i = 0; i < samples; i++) look.settle(v); look.show(samples ? 1 : 0); drawn = null; pace.restart(); const url = canvas.toDataURL("image/png"); wake(); return url; },
         cover(pose, o) { size(pace.level); const m = look.cover(viewOf(pose), o); drawn = null; pace.restart(); wake(); return m; },
+        rest(on) { resting = on; if (!on) wake(); },
         stop() { dead = true; clearTimeout(timer); if (raf) drop(raf); look.dispose(); },
     };
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); dead = true; }); canvas.addEventListener("webglcontextrestored", () => location.reload());

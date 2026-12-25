@@ -33,27 +33,6 @@
    "note": null
   },
   {
-   "title": "FC4: a frozen fly for 2 s",
-   "columns": [
-    "what",
-    "before",
-    "in the 2 s"
-   ],
-   "rows": [
-    [
-     "drawing orders",
-     564,
-     0
-    ],
-    [
-     "pictures",
-     36,
-     0
-    ]
-   ],
-   "note": null
-  },
-  {
    "title": "FC3: the moving picture against the finished one",
    "columns": [
     "over",
@@ -94,8 +73,29 @@
     ],
     [
      "the model does not load",
-     0.5,
+     0.4,
      17.7
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "FC4: a frozen fly for 2 s",
+   "columns": [
+    "what",
+    "before",
+    "in the 2 s"
+   ],
+   "rows": [
+    [
+     "drawing orders",
+     564,
+     0
+    ],
+    [
+     "pictures",
+     36,
+     0
     ]
    ],
    "note": null
@@ -168,6 +168,7 @@
     "event",
     "state",
     "ms",
+    "of them a picture that was being drawn",
     "first picture finished",
     "bound"
    ],
@@ -175,22 +176,25 @@
     [
      "swek:move error",
      "takeoff",
-     247,
-     1011,
+     230,
+     219,
+     772,
      600
     ],
     [
      "swek:talking on",
      "sing",
-     90,
-     662,
+     134,
+     125,
+     655,
      600
     ],
     [
      "swek:talking off",
      "rest",
-     159,
-     815,
+     463,
+     454,
+     993,
      1000
     ]
    ],
@@ -209,15 +213,15 @@
     [
      "swek:move error",
      "takeoff",
-     147,
-     710,
+     159,
+     616,
      600
     ],
     [
      "swek:talking on",
      "sing",
-     40,
-     503,
+     222,
+     721,
      600
     ]
    ],
