@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 546,
+ "count": 547,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -1551,7 +1551,7 @@
    "f": "fly-brain.html",
    "t": "SweK &middot; Fly Brain",
    "d": "The leaky integrate-and-fire model of the whole adult fruit-fly brain (Shiu et al. 2024, as flysim runs it) stepping live on WebGPU, spike by spike. Run a random brain of the real size (138,639 neurons, 15 million connections), or load FlyWire's real graph from files on your own machine and drive the sugar-sensing neurons to watch MN9, the feeding motor neuron, answer. Nothing is uploaded; the connectome is never shipped with the engine.",
-   "g": "recentnew",
+   "g": "",
    "s": "brains",
    "p": 0
   },
@@ -3937,6 +3937,14 @@
    "d": "Open this on another computer and it runs a guest's brain there: a fly that jumps when somebody rushes at it, a car that drives round the streets, a fish that swims in the pond, or a crab that lives on the beach of your Avatar Town.",
    "g": "",
    "s": "avatars",
+   "p": 0
+  },
+  {
+   "f": "town-pinball.html",
+   "t": "SweK &middot; Town Pinball",
+   "d": "Avatar Town as a small pinball table for Visual Pinball: the fountain, two houses, and a fly that sees the ball coming. Download it, play it, or press T and it tests itself.",
+   "g": "",
+   "s": "play",
    "p": 0
   },
   {

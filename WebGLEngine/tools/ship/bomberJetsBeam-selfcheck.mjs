@@ -32,6 +32,7 @@
 //   A control copy with nothing broken stayed green. B16 and B17 went 0 RED THE FIRST TIME (no planted result had the beam move far, or the page as it is change) and B6 crashed the gate and named nothing: two results more, and the guide
 //   is now looked at before anything is flown.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

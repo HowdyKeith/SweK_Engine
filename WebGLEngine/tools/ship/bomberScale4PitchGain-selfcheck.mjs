@@ -7,6 +7,7 @@
 //   G3 the single-gain pilot never put on the fighters          -> 2 red (seed 15, the source row)
 //   G4 reading 4's "three times SHARP's" made "once"            -> 1 red (the readings row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

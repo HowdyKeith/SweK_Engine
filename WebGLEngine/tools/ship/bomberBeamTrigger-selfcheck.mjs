@@ -9,6 +9,7 @@
 //   T5 reading 5 counting the beam alone                       -> 1 red (the readings)
 // The first draft's cost plant summed to +6 jets with the other arms' differences, not +10; it is now exactly +10.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

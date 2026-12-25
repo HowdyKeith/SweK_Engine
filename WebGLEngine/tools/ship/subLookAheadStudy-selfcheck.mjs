@@ -7,6 +7,7 @@
 //   N16 a bad path unsaid: the command | N17 the seas from 44001: the seas | N11 the added time over lost arrivals too: 0 RED at first; the row on the third arrival's 7 s was written for it, and it is red there |
 //   N19 the lost seeds not printed: the row on the table
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import * as G from "./subLookAheadStudy.mjs";
 import * as G44 from "./subGoalRuleStudy.mjs";

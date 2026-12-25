@@ -7,6 +7,7 @@
 //   N3 reading 1 counts jets firing in ANY attack            -> 2 red (at the bars, report)
 //   N4 check 3 never voids                                   -> 1 red (at the bars: VOID)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

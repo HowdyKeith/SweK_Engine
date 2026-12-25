@@ -1114,6 +1114,7 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // unknownSignature 67 -> 74 are the merged gates' own spellings, counted and not judged. Read off the gate, not typed.
     // 2026-12-23 (the four chats' newer work): +3 gates, avatarBodies, avatarVoice and flyDaySong, the shared spelling: 3182/3147/3088/2973 -> 3185/3150/3091/2976. Read off the gate.
     // 2026-12-23 (the ship's last merge: the bomber line's 88 gates, two avatars', the plants' and six of rounds 2 to 4): +97 gates, 3185/3150/3091/2976 -> 3282/3247/3188/3073; distinctDefinitions 74 -> 77. Read off the gate.
+    // 2026-12-24 (what the rig's verify found): +1 gate, recordedPow, the shared spelling: 3282/3247/3188/3073 -> 3283/3248/3189/3074. Read off the gate.
     // 2026-12-24 (the fly avatar's second paint probe): +1 gate, flyAvatarPaintLong, the shared spelling: 3282/3247/3188/3073 -> 3283/3248/3189/3074; distinctDefinitions 77 held. Read off recordDrift, which on the tree at this commit names only this gate.
     // 2026-12-24 (the avatar line's rounds 3 to 7): +3 gates, talkAloud, avatarTouch and paintGlb: 3283/3248/3189/3074 -> 3286/3251/3192/3077; distinctDefinitions 77 -> 78. Read off the gate.
     // 2026-12-24 (the avatar line's second rounds 3 to 8): +5 gates, avatarMind, avatarSees, solidMaterials, makeAvatar and avatarTown, the shared spelling: 3286/3251/3192/3077 -> 3291/3256/3197/3082; distinctDefinitions 78 held. Read off the gate.
@@ -1124,8 +1125,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-24 (the physics lab's yard in Avatar Town (world/labYard.mjs, world/labYardScene.mjs, world/townControls.mjs, ui/townLab.mjs, ui/labWorker.mjs), the lab's AI and the curriculum in threads of their own (ai-bridge/labRun.js, labRunWorker.mjs, curriculumWorker.mjs), and their gate): gates 3300 -> 3301, usesOk 3265 -> 3266, unknownSignature 81 -> 82. Read off the gate.
     // 2026-12-24 (the pond and the fish of Avatar Town): gates 3301 -> 3302, usesOk 3266 -> 3267, unknownSignature 82 -> 83. Read off the gate.
     // 2026-12-24 (the beach and the crab of Avatar Town): gates 3302 -> 3303, usesOk 3267 -> 3268, unknownSignature 83 -> 84. Read off the gate.
-    gates: 3303, usesOk: 3268, definesOk: 3199, importsOk: 0,
-    distinctDefinitions: 79, nameFirst: 3084, condFirst: 100, unknownSignature: 84,
+    // 2026-12-24 (the pinball table made from Avatar Town, and main's last ten commits merged in): gates 3303 -> 3305, usesOk 3268 -> 3270, definesOk 3199 -> 3200, nameFirst 3084 -> 3085, unknownSignature 84 -> 85. Read off the gate.
+    gates: 3305, usesOk: 3270, definesOk: 3200, importsOk: 0,
+    distinctDefinitions: 79, nameFirst: 3085, condFirst: 100, unknownSignature: 85,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

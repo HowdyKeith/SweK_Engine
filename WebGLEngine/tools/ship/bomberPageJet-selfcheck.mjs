@@ -6,6 +6,7 @@
 //   P2 the beam arms flown head-on                            -> 2 red (conditions, seed 15)
 //   P3 reading 1's bar of 12 fewer jets lowered to 6          -> 1 red (the readings row; its planted mixed attack first crossed the kills bar and was corrected before these sabotages)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

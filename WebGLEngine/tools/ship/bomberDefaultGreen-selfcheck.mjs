@@ -5,6 +5,7 @@
 //   G1 NEW-S4 flown against regular gunners -> 1 red (the conditions row only: head-on on seed 15 the gunners change nothing, as the reach rounds found)
 //   G2 reading 1 at 2 fewer rams -> 1 red (the readings row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

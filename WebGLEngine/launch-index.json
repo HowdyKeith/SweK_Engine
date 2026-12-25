@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 546,
+  "page": 547,
   "demo": 49,
   "builtin": 38
  },
@@ -1575,7 +1575,7 @@
    "id": "fly-brain.html",
    "display": "Fly Brain",
    "href": "/fly-brain.html",
-   "section": "Recent New Pages",
+   "section": null,
    "collision": false
   },
   {
@@ -3959,6 +3959,14 @@
    "id": "town-brain.html",
    "display": "Town Brain",
    "href": "/town-brain.html",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "town-pinball.html",
+   "display": "Town Pinball",
+   "href": "/town-pinball.html",
    "section": null,
    "collision": false
   },

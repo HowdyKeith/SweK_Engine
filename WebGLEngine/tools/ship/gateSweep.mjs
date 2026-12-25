@@ -17574,6 +17574,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the 2 gates Round T added (sprite stacking's flicker floor, docs/sprite-stacking.md section 21: the pure gate of the tie finder, the fixes' shaders and the rows; the Run gate of the walk under each fix and of the page Keith answers on): both exit 0 on the sandbox, swept as their headers log. The Run gate's graphics-card rows are read on the rig.",
     }),
+    since698: Object.freeze({
+        at: "v4952 (what the rig's verify found), 2026-12-24", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/recordedPow-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of tools/ship/recordedPow.mjs, node 22's Math.pow written out, which the gates that hold a recorded flight now fly on, because node 24 takes pow from the operating system and 31 of them read red on the rig: exit 0 on node 22 and on node 24, every sabotage of its log red by the row named or said to change nothing.",
+    }),
     since675: Object.freeze({
         at: "LPLC2's sudden-change term, 2026-12-23", swept: 1, green: 1, red: 0,
         added: Object.freeze([

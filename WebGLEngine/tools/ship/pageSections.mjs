@@ -785,8 +785,9 @@ export const SECTIONS = [
       // Round RB (2026-12-23): rainbow.html, linked beside the sprite-stack pages. Recorded by me, not on Keith's direction; here for its week, then it waits in UNPLACED for the drawer Keith picks (beside sky.html fits).
       // 2026-12-23: vpinball.html and pinball-brain.html left -- their week ran out (both added 2026-12-15). vpinball.html stays in its drawer (Opt-in) and Keith filed pinball-brain.html under Game Theory.
       // 2026-12-23: avatar-duet.html and rig-avatar.html too, by the same default, and then avatar-touch.html and paint-model.html; that made 17, so all five of the avatar line's pages are in Avatars.
-      added: { "fly-brain.html": "2026-12-17", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23" },
-      pages: ["fly-brain.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html"] },
+      // 2026-12-24: fly-brain.html left -- its week ends today (added 2026-12-17). It waits in UNPLACED for the drawer Keith picks, as the note of v4950 says.
+      added: { "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23" },
+      pages: ["sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
@@ -818,6 +819,7 @@ export const MAX_PER_PANEL = 15;
  * look identical, and the second one gets placed by a guess.
  */
 export const UNPLACED = new Map([
+    ["fly-brain.html", "the fruit fly's whole brain running live (v4950). Its week in Recent New Pages ended on 2026-12-24; on the Brains shelf of the front page (pageShelves.mjs); the drawer is Keith's call."],
     ["town-pinball.html", "Avatar Town as a table for Visual Pinball (2026-12-24). On the Play shelf (pageShelves.mjs); the drawer is Keith's call."],
     ["town-brain.html", "A guest's page for Avatar Town (2026-12-24): opened from the town's Invite friends on another computer. On the Avatars shelf (pageShelves.mjs); the drawer is Keith's call."],
     ["sprite-stack-adapters-standalone.html", "the one-file build of sprite-stack-adapters.html (tools/ship/standalonePage.mjs, Round P), linked on server.html at v4951. It cannot take the Recent New Pages lease: git log --follow pairs it with vendor/three-webgpu/three.core.js, whose text it carries, and dates its first commit 2026-09-02 (without --follow, 2026-12-20). Which drawer, if any, is Keith's call."],

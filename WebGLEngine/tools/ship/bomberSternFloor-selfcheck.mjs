@@ -12,6 +12,7 @@
 // definitionGates went red on this gate's first draft: `report` was exported and unnamed here (the lists show only their first six); the readings row now holds report against reading.
 // Also: the first draft of the seed-15 row compared BASE's ticks with themselves; it now compares them, sorted, with the pitch round's tool on the same seed.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

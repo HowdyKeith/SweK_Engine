@@ -8,6 +8,7 @@
 //   Q3 WAIT_MAX 450 s, not 45                                                        -> 2 red
 //   Q4 check 2 never voids                                                           -> 1 red
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import { codeOnly } from "./sourceScan.mjs";   // v4943: the refusal row reads the CODE (comments and strings stripped), not the refusal message
 import path from "node:path";

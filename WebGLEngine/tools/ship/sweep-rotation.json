@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-24T15:13:24.962Z",
+ "at": "2026-12-24T16:47:02.201Z",
  "poolAt": "2026-12-18T14:11:14.315Z",
  "poolHorizon": "2026-11-27T17:58:53.294Z",
  "budgetMs": 3000,
@@ -1078,6 +1078,12 @@
    "code": 0,
    "priorMs": 3145,
    "at": "2026-11-19T17:14:00.540Z"
+  },
+  {
+   "gate": "brain/subFleetLate-selfcheck.mjs",
+   "ms": 37459,
+   "code": 0,
+   "at": "2026-12-24T16:34:45.618Z"
   },
   {
    "gate": "brain/subFleetNav-selfcheck.mjs",
@@ -4740,6 +4746,12 @@
    "at": "2026-10-10T15:19:26.055Z"
   },
   {
+   "gate": "tools/ship/cardState-selfcheck.mjs",
+   "ms": 23716,
+   "code": 0,
+   "at": "2026-12-24T16:35:09.549Z"
+  },
+  {
    "gate": "tools/ship/cartPolePage-selfcheck.mjs",
    "ms": 13625,
    "code": 0,
@@ -7913,6 +7925,12 @@
    "at": "2026-12-18T15:51:35.071Z"
   },
   {
+   "gate": "tools/ship/pinballXR-selfcheck.mjs",
+   "ms": 22317,
+   "code": 0,
+   "at": "2026-12-24T16:35:32.097Z"
+  },
+  {
    "gate": "tools/ship/pipeTruncation-selfcheck.mjs",
    "ms": 1728,
    "code": 0,
@@ -8238,6 +8256,12 @@
    "at": "2026-10-10T13:47:01.929Z"
   },
   {
+   "gate": "tools/ship/rainbowRun-selfcheck.mjs",
+   "ms": 19588,
+   "code": 0,
+   "at": "2026-12-24T16:35:51.861Z"
+  },
+  {
    "gate": "tools/ship/reactorPage-selfcheck.mjs",
    "ms": 4815,
    "code": 0,
@@ -8292,6 +8316,12 @@
    "code": 0,
    "priorMs": 3543,
    "at": "2026-12-11T18:51:05.814Z"
+  },
+  {
+   "gate": "tools/ship/recordedPow-selfcheck.mjs",
+   "ms": 1100,
+   "code": 0,
+   "at": "2026-12-24T14:11:59.415Z"
   },
   {
    "gate": "tools/ship/redAction-selfcheck.mjs",
@@ -9183,6 +9213,12 @@
    "code": 0,
    "priorMs": 35960,
    "at": "2026-12-18T17:42:11.342Z"
+  },
+  {
+   "gate": "tools/ship/subRidgePassStudy-selfcheck.mjs",
+   "ms": 22737,
+   "code": 0,
+   "at": "2026-12-24T16:36:14.776Z"
   },
   {
    "gate": "tools/ship/subSensedDetStudy-selfcheck.mjs",
@@ -10576,6 +10612,24 @@
    "at": "2026-12-18T14:11:14.315Z"
   },
   {
+   "gate": "tools/ship/vpxLoopRRun-selfcheck.mjs",
+   "ms": 270029,
+   "code": 0,
+   "at": "2026-12-24T16:40:44.987Z"
+  },
+  {
+   "gate": "tools/ship/vpxLoopRun-selfcheck.mjs",
+   "ms": 120517,
+   "code": 0,
+   "at": "2026-12-24T16:42:45.734Z"
+  },
+  {
+   "gate": "tools/ship/vpxLoopSRun-selfcheck.mjs",
+   "ms": 182092,
+   "code": 0,
+   "at": "2026-12-24T16:45:48.074Z"
+  },
+  {
    "gate": "tools/ship/vpxProbe-selfcheck.mjs",
    "ms": 58,
    "code": 0,
@@ -10630,6 +10684,12 @@
    "code": 0,
    "priorMs": 227,
    "at": "2026-10-11T17:19:32.977Z"
+  },
+  {
+   "gate": "tools/ship/wetGroundRun-selfcheck.mjs",
+   "ms": 73906,
+   "code": 0,
+   "at": "2026-12-24T16:47:02.201Z"
   },
   {
    "gate": "tools/ship/wgslSpec-selfcheck.mjs",

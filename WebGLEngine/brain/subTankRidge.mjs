@@ -21,7 +21,7 @@ export const PASS = Object.freeze({ w: 50, lo: 70, hi: 230, step: 4 }), ROUND = 
 export function tankRidge(seed, { length = 500, pass = null } = {}) {
     const r = mulberry((seed * 2246822519 + 46) >>> 0), u = (lo, hi) => lo + (hi - lo) * r(), R = RIDGE;
     const mid = length * u(R.midLo, R.midHi), crest = u(R.crestLo, R.crestHi), sway = u(R.swayLo, R.swayHi), wave = u(R.waveLo, R.waveHi), phase = u(0, 6.28);
-    const floor = (x, y) => { const a = 2 * Math.PI * y / wave + phase, top = crest + 1 + Math.sin(2.3 * a); return R.base - (R.base - top) * Math.exp(-((x - mid - sway * Math.sin(a)) ** 2) / (2 * R.sigma ** 2)) * (pass ? 1 - Math.exp(-(((y - pass.y) / pass.w) ** 4)) : 1); };
+    const floor = (x, y) => { const a = 2 * Math.PI * y / wave + phase, top = crest + 1 + Math.sin(2.3 * a); return R.base - (R.base - top) * Math.exp(-((x - mid - sway * Math.sin(a)) ** 2) / (2 * R.sigma ** 2)) * (pass ? 1 - Math.exp(-Math.pow((y - pass.y) / pass.w, 4)) : 1); };
     return Object.freeze({ seed, mid, crest, sway, wave, phase, pass, floor });
 }
 /** Where a ridge's pass goes in a sea: { y, w } at the one of the PASS places on its line farthest from the edges of the obstacles that do not move, the lower y on a tie. */

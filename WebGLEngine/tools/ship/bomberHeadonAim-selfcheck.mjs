@@ -14,6 +14,7 @@
 //   A10 reading 4 dropping its survivors                       -> 1 red (the readings)
 //   A11 reading 5's 2 raised to 3                              -> 1 red (the readings)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

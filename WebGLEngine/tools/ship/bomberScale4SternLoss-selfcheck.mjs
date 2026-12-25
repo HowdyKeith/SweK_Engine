@@ -7,6 +7,7 @@
 //   S3 every attack recorded, not only the first                           -> 1 red (the source row only: astern no jet leaves its first attack on seed 15, so the fight cannot show it)
 //   S4 reading 3's "half" made "the same"                                  -> 1 red (the readings row)
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

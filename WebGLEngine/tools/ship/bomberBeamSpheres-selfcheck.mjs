@@ -10,6 +10,7 @@
 //   R5 reading 3 counting the stern alone                      -> 1 red (the readings)
 // With the option unset, the bomber, gun-seat, fight, page and earlier round gates stay green.
 "use strict";
+import "./recordedPow.mjs";   // first: the recorded flights are node 22's, whose Math.pow this is
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

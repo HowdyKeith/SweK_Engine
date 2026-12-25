@@ -6,6 +6,7 @@
 // name at first: Y3 (drivePage picks "gpu" in the engine menu) timed out and crashed the gate -- drivePage now records the failed
 // switch as a page error, and Y3 re-sabotaged reads red at 2 by name; Y6 (the command launched without HARDWARE_ARGS) went 0 red because
 // row 1's pattern matched the report line instead of the launch -- the pattern now names the drivePage call, and Y6 reads red at 1.
+// v4952: the browser opened without the path the tree found -> 1b (row 1b came with the fix, after Greener died here at the launch).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -36,8 +37,13 @@ const drive = g.ids.slice(0, 20), rate = new Float64Array(g.net.n); for (const i
 const inp = L.inputsOf(g.net.n, { rate }), steps = 3000, ref = (seed) => { const st = L.makeState(g.net.n, 36); L.stepCpu(g.net, inp, st, steps, { seed }); return st.counts; };
 const c0 = ref(0), busiest = [...c0.keys()].filter((i) => i >= 20).sort((a, b) => c0[b] - c0[a]).slice(0, 2), watch = busiest.map((i) => g.ids[i]);
 const expect = (s) => { const c = ref(s); return busiest.map((i) => c[i]); };
-const { resolvePlaywright, browserSkipReason } = await import("./playwrightResolve.mjs");
+const { resolvePlaywright, browserSkipReason, HEADLESS_SHELL } = await import("./playwrightResolve.mjs");
 const { chromium, from } = resolvePlaywright(createRequire(import.meta.url)), why = browserSkipReason(chromium, from);
+// v4952: on the rig the two gates of this kind died here, looking for a build of the browser it did not have; every other browser gate uses the one the tree finds
+if (!why) {
+    const asked = []; await H.drivePage({ chromium: { launch: async (o) => { asked.push(o); return { newPage: async () => { throw new Error("no page"); }, close: async () => {} }; } }, launchArgs: ["--x"], engRoot: ENG }).catch(() => {});
+    ok("!! 1b drivePage opens the browser this box has been found to have, not the one build Playwright would download", !!HEADLESS_SHELL && asked.length === 1 && asked[0].executablePath === HEADLESS_SHELL && asked[0].args.join() === "--x", JSON.stringify(asked));
+}
 if (why) { console.log("  SKIP  " + why); console.log("  ----  *** NOT A PASS. ***"); fails++; }
 else {
     const seeds = { gpuSeeds: [0, 3], cpuSeeds: [1] };
