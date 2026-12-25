@@ -1,0 +1,45 @@
+{
+ "round": "fly-day-stage17",
+ "section": 30,
+ "what": "the fetch of vendor/male-cns/wind-outputs.json (30.2)",
+ "when": "2026-12-25T19:21:02.887Z",
+ "tables": {
+  "annotations": {
+   "file": "body-annotations-male-cns-v1.0-minconf-0.5.feather",
+   "bytes": 14483314,
+   "sha256": "2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2"
+  },
+  "weights": {
+   "file": "connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather",
+   "bytes": 502169298,
+   "sha256": "5c536423a62a688e59e7b441f9c04d6272c9a1f017e35814cf561f8c275d9e9e"
+  },
+  "neurotransmitters": {
+   "file": "body-neurotransmitters-male-cns-v1.0.feather",
+   "bytes": 43282834,
+   "sha256": "95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621"
+  }
+ },
+ "url": "https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/",
+ "extracts": [
+  {
+   "sha256": "d6cd2f2d914740f1e1c49d2e0d91dc0c6d9d6607628427d6749edc5f4bf03fb3",
+   "canonical": "4dbe894674443d2a03306334e59f22c62a6bdd9266d7187238c1320579a4912c",
+   "seconds": 4.296,
+   "printed": "[maleCnsWindExtract] /tmp/claude-0/s/819397319243/scratchpad/male-cns-v1/wind-outputs-1.json: 49 wind cells (JO-C,JO-E), 47 hearing (JO-A,JO-B), 0 in both; 1802 cells reached; 2 target cells (DNa02), 75 reported; 34 JO types in the annotations, of 25568639 rows read twice"
+  },
+  {
+   "sha256": "768155376ff5ca80fb641b6c31bda9999103c428954d0ece011c9fbf52c7eb3e",
+   "canonical": "4dbe894674443d2a03306334e59f22c62a6bdd9266d7187238c1320579a4912c",
+   "seconds": 4.426,
+   "printed": "[maleCnsWindExtract] /tmp/claude-0/s/819397319243/scratchpad/male-cns-v1/wind-outputs-2.json: 49 wind cells (JO-C,JO-E), 47 hearing (JO-A,JO-B), 0 in both; 1802 cells reached; 2 target cells (DNa02), 75 reported; 34 JO types in the annotations, of 25568639 rows read twice"
+  }
+ ],
+ "outputs": {
+  "path": "vendor/male-cns/wind-outputs.json",
+  "sha256": "d6cd2f2d914740f1e1c49d2e0d91dc0c6d9d6607628427d6749edc5f4bf03fb3"
+ },
+ "command": "python -I tools/maleCnsWindExtract.py --annotations <tables>/body-annotations-male-cns-v1.0-minconf-0.5.feather --weights <tables>/connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather --neurotransmitters <tables>/body-neurotransmitters-male-cns-v1.0.feather --wind JO-C,JO-E --hear JO-A,JO-B --target DNa02 --reported PFL3,hDeltaC,hDeltaK,WPN --name where the ear's wind cells send, and what reaches the turning descending neuron (fly day stage 17a, section 30) --out <out>",
+ "python": "Python 3.13.18",
+ "pyarrow": "27.0.0"
+}
