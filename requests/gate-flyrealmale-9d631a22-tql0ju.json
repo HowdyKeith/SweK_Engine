@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flyrealmale-9d631a22-tql0ju",
+ "kind": "gate",
+ "gate": "tools/ship/flyRealMale-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-25T03:33:30Z",
+ "commit": "9d631a226a042fb02529faae66a62493c4824b1f",
+ "by": "vm",
+ "timeoutS": 300,
+ "note": "the male fly without a page: is he the same to the last bit on Windows; unscored"
+}
