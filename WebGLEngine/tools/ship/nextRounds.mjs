@@ -6685,6 +6685,13 @@ export const NEXT_ROUNDS = [
         why: "They are the page's last choice for the guns without a fair fight, and its list points to the worst sight for them.",
     },
     {
+        id: "bomber-ship-sights",
+        blocker: "OPEN -- REGISTERED 2026-12-25 (docs/BOMBER-SHIP-SIGHTS.md): the two gunners' hands trained in the space battleship behind the bomber's middle, regular and ace sights, against four or five trainers flown by the two pilots trained to fight or three jets, each beside the number bomber.html sends today, and two jets at middle; beam, stern, head-on and mixed; seeds 15601-15856; not yet flown",
+        what: "With a hand trained in the battleship behind a sharper sight than green, bomber.html still sends three trainers or two jets. On practice seeds three trainers bring down 10 to 22 of 128 bombers, and four or five, where they are enough, 52 to 81.",
+        how: "Registered: eighty arms at 256 seeds, no engine or page change; which of seven new numbers are fair, whether today's are not, whether two jets suit the fruit fly's hand at regular and ace and both hands at middle, and whether ace helps the fruit fly's, by rules written first.",
+        why: "The hands trained for the bomber had the same fault and the page mended it the same day; these two are the rest of the box.",
+    },
+    {
         id: "bomber-jet3-confirm",
         blocker: "DONE -- read 2026-12-25 (docs/BOMBER-JET3-CONFIRM.md, RESULT): confirmed. Three jets are a fair fight for the GPU Brain's gunners trained for the bomber behind the regular sight: 617 of 1024 bombers down, and head-on 40 of 256 survive where 24 are needed. The two bomber.html sent are not: 141 of 1024. ON THE PAGE since the same day (Keith: \"Set three jets\")",
         what: "The sharper-sights round found three jets a fair fight there and today's two not one (326 and 85 of 512 bombers down), but head-on 14 bombers of 128 survived the three where 12 are needed.",
