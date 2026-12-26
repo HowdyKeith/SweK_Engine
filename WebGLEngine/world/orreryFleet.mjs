@@ -1003,7 +1003,7 @@ export const COMMIT_BELT_DRIFT_20261226 = Object.freeze({
             why: "arrived as the body of server.html's \"flyreal\" avatar choice (622f3873: the published model's skeleton and skin, packed into fly.json and fly.bin, with LICENSE and PROVENANCE)" }),
         plume: Object.freeze({ now: Object.freeze(["f10de8f1"]),
             why: "arrived with the fly day's stage 11b (f10de8f1: a small cut of a measured smell plume, one binary file and its PROVENANCE)" }),
-        "papers-stage17": Object.freeze({ now: Object.freeze(["002f3a62", "dcfc7fdc"]),
-            why: "arrived with the fly day's stage 17 (dcfc7fdc, then 002f3a62 once the papers had been read: a PROVENANCE.md that names four papers and holds none of them)" }),
+        "papers-stage17": Object.freeze({ now: Object.freeze(["e94cccf6", "002f3a62", "dcfc7fdc"]),
+            why: "arrived with the fly day's stage 17 (dcfc7fdc, then 002f3a62 once the papers had been read: a PROVENANCE.md that names four papers and holds none of them; e94cccf6 added their links)" }),
     }),
 });

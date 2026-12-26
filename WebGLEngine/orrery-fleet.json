@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "0e1ab41a5d3382281c8f32fc109823e99389b7e9",
+ "head": "e94cccf6573030864a6d0cd872de621c7a9cedcf",
  "bodies": {
   "abyssal-garden": [
    {
@@ -703,8 +703,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 984166,
-    "sha": "55ed9a09bc53c38b72ac2d4f3655c04083d3e01b"
+    "bytes": 984261,
+    "sha": "e94cccf6573030864a6d0cd872de621c7a9cedcf"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -791,8 +791,8 @@
    },
    {
     "path": "tools/ship/townCar-selfcheck.mjs",
-    "bytes": 19235,
-    "sha": "5a7d661fe7515123a56b89a75b5a9316626dd366"
+    "bytes": 19425,
+    "sha": "e94cccf6573030864a6d0cd872de621c7a9cedcf"
    },
    {
     "path": "tools/ship/townPinball-selfcheck.mjs",
@@ -1044,8 +1044,8 @@
    },
    {
     "path": "tools/flyDayCourtSweep.mjs",
-    "bytes": 40009,
-    "sha": "88baf7d6390af24cc00c589b5f7168be8e2501fe"
+    "bytes": 40260,
+    "sha": "e94cccf6573030864a6d0cd872de621c7a9cedcf"
    },
    {
     "path": "tools/flyDayCpuDayRun.mjs",
@@ -1074,13 +1074,13 @@
    },
    {
     "path": "tools/flyGfJumpSweep.mjs",
-    "bytes": 42060,
-    "sha": "19a0d0554dcc3e1277840c12728292b5e281c704"
+    "bytes": 42311,
+    "sha": "e94cccf6573030864a6d0cd872de621c7a9cedcf"
    },
    {
     "path": "tools/flyGfTwoStepSweep.mjs",
-    "bytes": 35682,
-    "sha": "cc1f5f4a5bc225e1e77c31867c08100a9f5f432c"
+    "bytes": 35933,
+    "sha": "e94cccf6573030864a6d0cd872de621c7a9cedcf"
    },
    {
     "path": "tools/flyJoOutSweep.mjs",
@@ -1089,13 +1089,13 @@
    },
    {
     "path": "tools/flyTasteSweep.mjs",
-    "bytes": 68297,
-    "sha": "d696b805a474424d983c7df3902f9fdf5b25eb86"
+    "bytes": 68548,
+    "sha": "e94cccf6573030864a6d0cd872de621c7a9cedcf"
    },
    {
     "path": "tools/flyWindAntSweep.mjs",
-    "bytes": 37726,
-    "sha": "74fa076bb29d239c23e144c54c77cdecb17efa90"
+    "bytes": 37977,
+    "sha": "e94cccf6573030864a6d0cd872de621c7a9cedcf"
    },
    {
     "path": "tools/maleCnsBake.mjs",
@@ -1356,8 +1356,8 @@
    },
    {
     "path": "tools/ship/flyDayPlume-selfcheck.mjs",
-    "bytes": 128974,
-    "sha": "7f2019f14d53274b18ac3ca6dd7d6d21f5867834"
+    "bytes": 128979,
+    "sha": "e94cccf6573030864a6d0cd872de621c7a9cedcf"
    },
    {
     "path": "tools/ship/flyDayRun-selfcheck.mjs",
@@ -1862,7 +1862,7 @@
    },
    {
     "path": "main.js",
-    "bytes": 3895157,
+    "bytes": 3900262,
     "sha": "2b71539376266d6ce37fd3a40fe1afe934645fba"
    },
    {
@@ -2047,8 +2047,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 984166,
-    "sha": "55ed9a09bc53c38b72ac2d4f3655c04083d3e01b"
+    "bytes": 984261,
+    "sha": "e94cccf6573030864a6d0cd872de621c7a9cedcf"
    },
    {
     "path": "shipavatar.html",

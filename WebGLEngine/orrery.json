@@ -2618,11 +2618,11 @@
    "name": "papers-stage17",
    "arrived": "2026-12-25",
    "sha": "dcfc7fdcb0ced3d4a3eeb2ced9e584fdd89ebb99",
-   "bytes": 3420,
+   "bytes": 3752,
    "files": [
     {
      "path": "PROVENANCE.md",
-     "bytes": 3420
+     "bytes": 3752
     }
    ]
   },
