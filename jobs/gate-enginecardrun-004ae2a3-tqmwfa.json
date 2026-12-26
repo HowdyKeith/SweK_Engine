@@ -14,5 +14,6 @@
  "commit": "004ae2a3a2fa003199041219597fd6aa5b87041c",
  "by": "vm",
  "timeoutS": 2400,
- "note": "The engine page on the GTX 1080: speed with hills and trees, 3D scans, all 94 demos. About 10 minutes, no window. Best while the PC is otherwise quiet."
+ "note": "The engine page on the GTX 1080: speed with hills and trees, 3D scans, all 94 demos. About 10 minutes, no window. Best while the PC is otherwise quiet.",
+ "sig": "ad2911f25d8bbfd52faa4f0400f0e82fd22f1928cfc86390c7d7e7a98ca53dea"
 }
