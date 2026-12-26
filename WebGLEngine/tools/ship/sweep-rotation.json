@@ -1,11 +1,11 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-26T08:57:06.964Z",
+ "at": "2026-12-26T09:18:27.591Z",
  "poolAt": "2026-12-25T23:49:09.451Z",
  "poolHorizon": "2026-11-27T17:58:53.294Z",
  "budgetMs": 3000,
- "lastRun": 216,
+ "lastRun": 1,
  "heldOutliers": {
   "tools/ship/pageSections-selfcheck.mjs": {
    "ms": 10180,
@@ -7980,10 +7980,10 @@
   },
   {
    "gate": "tools/ship/inputSets-selfcheck.mjs",
-   "ms": 1801,
-   "code": 1,
-   "priorMs": 3819,
-   "at": "2026-12-26T08:35:19.137Z"
+   "ms": 6721,
+   "code": 0,
+   "priorMs": 1801,
+   "at": "2026-12-26T09:18:27.591Z"
   },
   {
    "gate": "tools/ship/instruments-selfcheck.mjs",
@@ -8480,6 +8480,13 @@
    "code": 0,
    "priorMs": 3329,
    "at": "2026-09-09T12:57:13.333Z"
+  },
+  {
+   "gate": "tools/ship/observedGates-selfcheck.mjs",
+   "ms": 301,
+   "code": 0,
+   "priorMs": 307,
+   "at": "2026-12-26T09:18:20.398Z"
   },
   {
    "gate": "tools/ship/oceanDefaultPage-selfcheck.mjs",
@@ -11104,6 +11111,13 @@
    "code": 0,
    "priorMs": 3117,
    "at": "2026-09-22T14:16:25.274Z"
+  },
+  {
+   "gate": "tools/ship/timingKind-selfcheck.mjs",
+   "ms": 177,
+   "code": 0,
+   "priorMs": 182,
+   "at": "2026-12-26T09:18:20.721Z"
   },
   {
    "gate": "tools/ship/timingRecords-selfcheck.mjs",
