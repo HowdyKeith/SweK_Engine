@@ -645,6 +645,11 @@ console.log("\n13. ROUND 83 (section 188): MOVING LIGHTS");
         /Every light, and nothing else, moves/.test(s188) && /\*\*H83a:\*\* with moving lights, U_TH's chain beats Bt's/.test(s188) && /\*\*H83b:\*\* with moving lights, Bt beats B1/.test(s188) && /89000-89011/.test(s188) && /90000-90011/.test(s188) && s188.includes(R.results));
 }
 
+{
+    const TR = D.makeScene("R", 990000), tm = M.relightTiming(TR), lamps = TR.scene.map((s, i) => (s.emit ? i : -1)).filter((i) => i >= 0);
+    ok("  relightTiming (round 103, section 228): the spheres one frame before the measured one -- the objects moved and the lights still, then both -- and their velocities", tm.objects.then.every((s, i) => (i === 0 || lamps.includes(i) ? s === TR.scene[i] && !tm.objects.vel[i] : s !== TR.scene[i] && Math.abs(TR.scene[i].centre[0] - s.centre[0] - tm.objects.vel[i][0]) < 1e-12)) && lamps.length === 2 && lamps.every((i) => tm.all.then[i] !== TR.scene[i] && !!tm.all.vel[i]) && tm.all.then.every((s, i) => lamps.includes(i) || JSON.stringify(s) === JSON.stringify(tm.objects.then[i])));
+}
+
 console.log("\n14. SECTION 185: ROUND 81's VERDICT, RE-DERIVED FROM ITS COMMITTED FILE");
 {
     const R = LT.ROUND_UPSCALE_SPEED, r = JSON.parse(fs.readFileSync(path.join(ENG, R.results), "utf8")), H = r.verdict.hypotheses, T = r.tables, sec = r.secondary;

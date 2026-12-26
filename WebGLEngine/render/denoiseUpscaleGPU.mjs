@@ -57,6 +57,7 @@ import { EASU_WGSL } from "../fx/fsr/fsrKernels.js";
 import { cameraBasis } from "../physics/render/pathTracer.mjs";
 import { timingLadder } from "./denoiseDevice.mjs";
 import { conv2dFastWgsl, packFastUniforms, fastShape } from "../brain/conv2d.mjs";
+import { SKY_WEIGHT, LIGHT_POINTS, RATIO_EPS, RATIO_MAX, MOVER_CAP, relit } from "./relightHistory.mjs";
 
 /** Rays across a pixel are COVERAGE_GRID x COVERAGE_GRID (render/denoiseMask.mjs's). */
 export const COVERAGE_GRID_WGSL = 8;
@@ -778,6 +779,151 @@ export function accumTileWgsl(text = ACCUM_WGSL) {
 export const ACCUM_TILE_WGSL = accumTileWgsl();
 export { ACCUM_TILE_EDITS };
 
+// ---- ROUND 103 (section 228): THE HISTORY RELIT, ON THE DEVICE ---------------------------------------------------------------
+// render/relightHistory.mjs's rule as two passes. The relight pass writes three ratios a full-size pixel -- the direct light at its first hit now over
+// what it was a frame ago -- and the relit accumulation multiplies the history by them, with the movers' vectors and their cap (section 226's Bt_SV).
+/** What the bounded pass holds in a word and a small array: spheres a scene, lights a scene. packRelight refuses more by name. */
+export const RELIGHT_SPHERES = 32, RELIGHT_LIGHTS = 8;
+/** The bound's slack, world units, over a blocker's radius and the light points' reach (section 228). */
+export const RELIGHT_SLACK = 1e-3;
+/** The farthest a light point sits from its light's centre, in radii. */
+export const RELIGHT_REACH = Math.max(...LIGHT_POINTS.map((q) => Math.hypot(...q)));
+/** A sphere's flags in the relight table's fourth float: it moves with vectors, it is relit, its place or its emission differ from the last frame's. */
+export const RELIGHT_FLAGS = Object.freeze({ mover: 1, relit: 2, moved: 4 });
+const fl = (x) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
+const relightWgsl = (bounded) => /* wgsl */`
+struct R { w:u32, h:u32, nSph:u32, sky:u32, a:f32, b:f32, c:f32, pad:f32 };
+@group(0) @binding(0) var<storage,read> geo:array<f32>;
+@group(0) @binding(1) var<storage,read> sph:array<f32>;
+@group(0) @binding(2) var<storage,read> sphP:array<f32>;
+@group(0) @binding(3) var<storage,read> tab:array<vec4<f32>>;
+@group(0) @binding(4) var<storage,read_write> ratio:array<f32>;
+@group(0) @binding(5) var<uniform> u:R;
+const PTS = array<vec3<f32>, ${LIGHT_POINTS.length}>(${LIGHT_POINTS.map((q) => `vec3<f32>(${q.map(fl).join(", ")})`).join(", ")});
+
+// sphere k now, or a frame ago: its centre and radius, and its emission with its light flag
+fn ball(then:bool, k:u32) -> vec4<f32> { let b = k * ${SPHERE_STRIDE}u; if (then) { return vec4<f32>(sphP[b], sphP[b + 1u], sphP[b + 2u], sphP[b + 3u]); } return vec4<f32>(sph[b], sph[b + 1u], sph[b + 2u], sph[b + 3u]); }
+fn emis(then:bool, k:u32) -> vec3<f32> { let b = k * ${SPHERE_STRIDE}u + 4u; if (then) { return vec3<f32>(sphP[b], sphP[b + 1u], sphP[b + 2u]); } return vec3<f32>(sph[b], sph[b + 1u], sph[b + 2u]); }
+fn isLight(k:u32) -> bool { return sph[k * ${SPHERE_STRIDE}u + 7u] > 0.5; }
+fn skyAt(y:f32) -> f32 { if (u.sky == 1u) { return u.a + u.b * 0.5 * (y + 1.0); } if (u.sky == 2u) { return select(u.a, u.b, y > u.c); } return u.a; }
+// relightHistory.mjs's occluded, one sphere: does it stand between Q and the point r along l? The distance from the ray is taken from the
+// perpendicular itself, which loses less in f32 than a difference of squares
+fn blocks(s:vec4<f32>, Q:vec3<f32>, l:vec3<f32>, r:f32) -> bool {
+    let x = s.xyz - Q; let b = dot(x, l); let e = x - b * l; let h2 = s.w * s.w - dot(e, e);
+    if (h2 <= 0.0) { return false; }
+    let t = b - sqrt(h2);
+    return t > 0.0 && t < r;
+}
+${bounded ? `// the bound: could sphere s shadow any point of the light at C, radius rl, from Q? Its distance from the segment Q-C, against its radius and the points' reach
+fn may(s:vec4<f32>, Q:vec3<f32>, C:vec3<f32>, rl:f32) -> bool {
+    let d = C - Q; let o = s.xyz - Q; let t = clamp(dot(o, d) / dot(d, d), 0.0, 1.0);
+    return length(o - t * d) <= s.w + ${RELIGHT_REACH} * rl + ${RELIGHT_SLACK};
+}
+` : ""}// a light's light at P without its emission: the points' mean of max(0, N.L) (r / d)^2, a shadowed point 0
+fn lit(then:bool, P:vec3<f32>, N:vec3<f32>, L:u32${bounded ? ", mask:u32" : ""}) -> f32 {
+    let Q = P + 0.001 * N; let c = ball(then, L);
+    var g = 0.0;
+    for (var i = 0u; i < ${LIGHT_POINTS.length}u; i++) {
+        let x = c.xyz + PTS[i] * c.w - P; let r = length(x); let l = x / r; let k = dot(l, N);
+        if (k <= 0.0) { continue; }
+        var dark = false;
+${bounded ? `        for (var m = mask; m != 0u && !dark; m = m & (m - 1u)) { dark = blocks(ball(then, firstTrailingBit(m)), Q, l, r); }`
+          : `        for (var s = 1u; s < u.nSph && !dark; s++) { if (!isLight(s)) { dark = blocks(ball(then, s), Q, l, r); } }`}
+        if (!dark) { g += k * (c.w / r) * (c.w / r); }
+    }
+    return g / ${fl(LIGHT_POINTS.length)};
+}
+
+@compute @workgroup_size(8,8,1)
+fn main(@builtin(global_invocation_id) g:vec3<u32>) {
+    if (g.x >= u.w || g.y >= u.h) { return; }
+    let p = g.y * u.w + g.x; let go = p * ${GEO_STRIDE}u; let o = p * 3u; let obj = geo[go + 6u];
+    ratio[o] = 1.0; ratio[o + 1u] = 1.0; ratio[o + 2u] = 1.0;
+    if (obj < 0.0) { return; }
+    let me = tab[u32(obj)]; let fm = u32(me.w);
+    if ((fm & ${RELIGHT_FLAGS.relit}u) == 0u) { return; }
+    let P = vec3<f32>(geo[go], geo[go + 1u], geo[go + 2u]); let N = vec3<f32>(geo[go + 3u], geo[go + 4u], geo[go + 5u]); let P0 = P - me.xyz;
+${bounded ? `    // which spheres could shadow each light, now and then; and whether anything that moved can have changed the light here at all
+    var mN:array<u32, ${RELIGHT_LIGHTS}>; var mT:array<u32, ${RELIGHT_LIGHTS}>; var n = 0u;
+    var touched = (fm & ${RELIGHT_FLAGS.mover}u) != 0u;
+    for (var L = 0u; L < u.nSph; L++) {
+        if (!isLight(L)) { continue; }
+        if ((u32(tab[L].w) & ${RELIGHT_FLAGS.moved}u) != 0u) { touched = true; }
+        let cN = ball(false, L); let cT = ball(true, L); var a = 0u; var b = 0u;
+        for (var s = 1u; s < u.nSph; s++) {
+            if (isLight(s)) { continue; }
+            let hN = may(ball(false, s), P + 0.001 * N, cN.xyz, cN.w); let hT = may(ball(true, s), P0 + 0.001 * N, cT.xyz, cT.w);
+            if (hN) { a = a | (1u << s); }
+            if (hT) { b = b | (1u << s); }
+            if ((hN || hT) && (u32(tab[s].w) & ${RELIGHT_FLAGS.moved}u) != 0u) { touched = true; }
+        }
+        mN[n] = a; mT[n] = b; n++;
+    }
+    if (!touched) { return; }
+    n = 0u;
+` : ""}    var now = vec3<f32>(${fl(SKY_WEIGHT)} * skyAt(N.y)); var then = now;
+    for (var L = 0u; L < u.nSph; L++) {
+        if (!isLight(L)) { continue; }
+        now += emis(false, L) * lit(false, P, N, L${bounded ? ", mN[n]" : ""}); then += emis(true, L) * lit(true, P0, N, L${bounded ? ", mT[n]" : ""});
+${bounded ? "        n++;\n" : ""}    }
+    // the same light now and then is a ratio of exactly 1, not a division's near miss
+    let k = select(clamp((now + ${fl(RATIO_EPS)}) / (then + ${fl(RATIO_EPS)}), vec3<f32>(${fl(1 / RATIO_MAX)}), vec3<f32>(${fl(RATIO_MAX)})), vec3<f32>(1.0), now == then);
+    ratio[o] = k.x; ratio[o + 1u] = k.y; ratio[o + 2u] = k.z;
+}
+`;
+/** Section 228's relight pass, plain: every light point against every blocking sphere, now and then -- the reference. */
+export const RELIGHT_WGSL = relightWgsl(false);
+/** ...and bounded: only the spheres that could reach a light's points, and nothing at all where nothing that moved could. */
+export const RELIGHT_BOUND_WGSL = relightWgsl(true);
+/** The relight pass's two forms by name, and the runner's pipeline each is. */
+export const RELIGHT_FORMS = Object.freeze({ bounded: "relightB", plain: "relight" });
+
+// THE RELIT ACCUMULATION: the tiled accumulation's text with these replacements and no other -- a mover's point taken back by its velocity
+// (reproject's `vel`), the history times the ratio before the clamp, and a mover's length held at MOVER_CAP
+const ACCUM_RELIT_EDITS = Object.freeze([
+    ["@group(0) @binding(5) var<uniform> u:A;\n", "@group(0) @binding(5) var<uniform> u:A;\n@group(0) @binding(6) var<storage,read> ratio:array<f32>;\n@group(0) @binding(7) var<storage,read> tab:array<vec4<f32>>;\n"],
+    ["    let P = vec3<f32>(curGeo[go], curGeo[go + 1u], curGeo[go + 2u]);\n", "    let Pc = vec3<f32>(curGeo[go], curGeo[go + 1u], curGeo[go + 2u]);\n    let mv = tab[u32(obj)];\n    let P = Pc - mv.xyz;\n"],
+    ["    let dist = length(P - u.curEye.xyz);\n    let cosV = abs(dot(N, u.curEye.xyz - P) / dist);\n", "    let dist = length(Pc - u.curEye.xyz);\n    let cosV = abs(dot(N, u.curEye.xyz - Pc) / dist);\n"],
+    ["    np = np / wsum;\n", "    np = np / wsum;\n    hist = hist * vec3<f32>(ratio[p * 3u], ratio[p * 3u + 1u], ratio[p * 3u + 2u]);\n"],
+    ["    let nn = min(np + 1.0, f32(u.frames));\n", `    let nn = min(np + 1.0, select(f32(u.frames), ${fl(MOVER_CAP)}, (u32(mv.w) & ${RELIGHT_FLAGS.mover}u) != 0u));\n`],
+]);
+export function accumRelitWgsl(text = ACCUM_TILE_WGSL) {
+    let out = text;
+    for (const [a, b] of ACCUM_RELIT_EDITS) { const n = out.split(a).length - 1; if (n !== 1) throw new Error(`accumRelitWgsl: an edit's text occurs ${n} times in the accumulation, not once`); out = out.replace(a, () => b); }
+    return out;
+}
+export const ACCUM_RELIT_WGSL = accumRelitWgsl();
+
+/**
+ * A scene's sky as the relight pass's numbers, read from the function and checked against it over 257 heights: { kind: 0 uniform | 1 gradient | 2 band, a, b, c }
+ * -- a; a + b (y + 1) / 2; b above the height c and a at and below it. Any other sky is refused by name.
+ */
+export function skyNumbers(sky) {
+    const at = (y) => { const r = Math.sqrt(Math.max(0, 1 - y * y)), v = sky([r, y, 0]), w = sky([0, y, r]); return typeof v === "number" && v === w ? v : NaN; }, lo = at(-1), hi = at(1);
+    const fits = (f) => { for (let i = 0; i <= 256; i++) { const y = i / 128 - 1; if (!(Math.abs(at(y) - f(y)) <= 1e-9)) return false; } return true; };
+    if (fits(() => lo)) return { kind: 0, a: lo, b: 0, c: 0 };
+    if (fits((y) => lo + (hi - lo) * 0.5 * (y + 1))) return { kind: 1, a: lo, b: hi - lo, c: 0 };
+    if (Number.isFinite(lo) && Number.isFinite(hi)) {
+        let a = -1, b = 1; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (at(m) === lo) a = m; else b = m; }
+        if (fits((y) => (y > a ? hi : lo))) return { kind: 2, a: lo, b: hi, c: a };
+    }
+    throw new Error("denoiseUpscaleGPU: the relight pass reads a uniform sky, a gradient or a band -- this scene's is none of them");
+}
+/** The relight pass's three inputs for one frame: the spheres `now` and `then`, and the table of each sphere's velocity (`vel`, by scene object) and RELIGHT_FLAGS. */
+export function packRelight(now, then, vel = null) {
+    const lights = now.filter((s) => s.emit).length;
+    if (now.length !== then.length || now.some((s, k) => !s.emit !== !then[k].emit)) throw new Error("denoiseUpscaleGPU: the relight pass needs the same spheres and lights in both frames");
+    if (now.length > RELIGHT_SPHERES || lights > RELIGHT_LIGHTS) throw new Error(`denoiseUpscaleGPU: the relight pass holds ${RELIGHT_SPHERES} spheres and ${RELIGHT_LIGHTS} lights -- this scene has ${now.length} and ${lights}`);
+    const sph = packSpheres(now), sphP = packSpheres(then), tab = new Float32Array(now.length * 4), F = RELIGHT_FLAGS;
+    now.forEach((s, k) => {
+        const v = vel && vel[k]; let moved = false; for (let i = 0; i < SPHERE_STRIDE; i++) if (sph[k * SPHERE_STRIDE + i] !== sphP[k * SPHERE_STRIDE + i]) moved = true;
+        tab.set([...(v || [0, 0, 0]), (v ? F.mover : 0) + (relit(s) ? F.relit : 0) + (moved ? F.moved : 0)], k * 4);
+    });
+    return { sph, sphP, tab };
+}
+/** The relight pass's uniform: the frame, the spheres and the sky's numbers. */
+export function relightUniform(W, H, nSph, sky) { const b = new ArrayBuffer(32); new Uint32Array(b, 0, 4).set([W, H, nSph, sky.kind]); new Float32Array(b, 16, 4).set([sky.a, sky.b, sky.c, 0]); return new Uint8Array(b); }
+
 export const FINAL_WGSL = /* wgsl */`
 struct P { w:u32, h:u32, pad0:u32, pad1:u32 };
 @group(0) @binding(0) var<storage,read> hist:array<f32>;
@@ -1336,13 +1482,34 @@ export class DenoiseUpscaleGPU {
     _utLayer(pass, b, i) { const u = this.ut[i]; u.k.bind("Y", b.outs[i]).bind("F", b.uL[i]).bind("X", i ? b.outs[i - 1] : b.xh); pass.dispatch(u.k, [...groups(b.w, b.h), u.z]); }
     _utHold(pass, b, histC, cov, emis, dst) { const k = b.sc === 4 ? this.p.upholdQC : this.p.upholdC; k.bind("hist", histC).bind("R", b.outs[3]).bind("cov", cov).bind("emis", emis).bind("dst", dst).bind("u", b.uU); pass.dispatch(k, groups(b.sc * b.w, b.sc * b.h)); }
 
+    // round 103 (section 228): the relit history's three pipelines, compiled on first use, so a caller that does not relight builds what it did before
+    _relitPipes() {
+        for (const [k, wgsl] of [["relight", RELIGHT_WGSL], ["relightB", RELIGHT_BOUND_WGSL], ["accumR", ACCUM_RELIT_WGSL]]) {
+            if (this.p[k]) continue;
+            const p = this.device.compute({ wgsl }); if (p && p.error) throw new Error(`render/denoiseUpscaleGPU: the ${k} kernel did not compile -- ${p.error}`);
+            this.p[k] = p;
+        }
+    }
+    _relightBufs(now, then, vel, W, H, sky) {
+        const d = packRelight(now, then, vel), mk = (data) => this.device.buffer({ data, usage: ["storage"] });
+        return { sph: mk(d.sph), sphP: mk(d.sphP), tab: mk(d.tab), u: this.device.buffer({ data: relightUniform(W, H, now.length, sky), usage: "uniform" }) };
+    }
+    _relight(pass, form, b, geo, ratio, W, H) {
+        const k = this.p[RELIGHT_FORMS[form]];
+        k.bind("geo", geo).bind("sph", b.sph).bind("sphP", b.sphP).bind("tab", b.tab).bind("ratio", ratio).bind("u", b.u); pass.dispatch(k, groups(W, H));
+        return Object.keys(RELIGHT_FORMS).find((n) => this.p[RELIGHT_FORMS[n]] === k);   // the form dispatched
+    }
+
     /**
      * render/denoiseTemporalUpscale.mjs's accumulateUpscaled on the device, and the composite after it. `frames[f]` is { y (W x H
      * rgb), shift [dx, dy] }, `eyes[f]` the frame's eye in scene S; `geo` (optional) the CPU's first hits of every frame, else the
      * device traces them. With `full` ({ cov, E } at W x H) the result is composited as section 95's Bt is. `tile` (round 48) runs
      * ACCUM_TILE_WGSL -- since round 55 by default; `{ tile: false }` runs ACCUM_WGSL, the reference. Returns { A, n, y, kernel }, kernel naming the accumulation it dispatched.
+     * Round 103 (section 228): `relight` = { scenes, vel, sky, form } relights the history: frame f's spheres are scenes[f] (its own first hits are traced from
+     * them), `vel` the movers' velocities by scene object, `sky` skyNumbers' answer (S.sky read where it is not given), `form` "bounded" (the default) or
+     * "plain". The result then carries relit { form, ratio (the last frame's, three a pixel) }.
      */
-    async accumulate(S, eyes, frames, W, H, { clamp = true, geo = null, full = null, tile = true, ut = false, pack = null } = {}) {
+    async accumulate(S, eyes, frames, W, H, { clamp = true, geo = null, full = null, tile = true, ut = false, pack = null, relight = null } = {}) {
         // section 223 (round 100): asked nothing, a quarter-size net packs with QUARTER_PACK and a half-size one with round 76's coalesced pack
         if (pack === null) pack = ut && this.utScale === 4 ? QUARTER_PACK : "fast";
         // section 175: the coalesced pack (round 76) by default; round 75's loop pack, the reference it is held to, by name
@@ -1353,10 +1520,21 @@ export class DenoiseUpscaleGPU {
         if (ut && !this.ut) throw new Error("render/denoiseUpscaleGPU.accumulate: { ut: true } needs setUT(net) first");
         if (ut && (W % 2 || H % 2 || !clamp)) throw new Error("render/denoiseUpscaleGPU.accumulate: U_TH runs on Bt's clamped history at an even size");
         if (ut && this.utScale === 4 && (W % 4 || H % 4)) throw new Error("render/denoiseUpscaleGPU.accumulate: U_TQ runs at a size that divides by 4");
-        const acc = tile ? this.p.accumT : this.p.accum;   // round 48: the clamp read from a workgroup tile; round 55: by default
+        const rlForm = relight ? relight.form || "bounded" : null;
+        if (relight) {
+            if (!Object.hasOwn(RELIGHT_FORMS, rlForm)) throw new Error(`render/denoiseUpscaleGPU.accumulate: the relight pass is "bounded" or "plain" -- got ${JSON.stringify(rlForm)}`);
+            if (!tile) throw new Error("render/denoiseUpscaleGPU.accumulate: the relit accumulation is the tiled one's -- { relight } does not run with { tile: false }");
+            if (!relight.scenes || relight.scenes.length !== frames.length) throw new Error(`render/denoiseUpscaleGPU.accumulate: { relight } needs each frame's spheres -- ${relight.scenes ? relight.scenes.length : 0} for ${frames.length} frames`);
+            this._relitPipes();
+        }
+        const acc = relight ? this.p.accumR : tile ? this.p.accumT : this.p.accum;   // round 48: the clamp read from a workgroup tile; round 55: by default
         const dev = this.device, n = W * H, F = frames.length;
         if (eyes.length !== F || (geo && geo.length !== F)) throw new Error(`denoiseUpscaleGPU.accumulate: ${F} frames against ${eyes.length} eyes and ${geo ? geo.length : 0} first-hit buffers`);
         const bS = dev.buffer({ data: packSpheres(S.scene), usage: ["storage"] }), mk = (k) => dev.buffer({ data: new Float32Array(k), usage: ["storage"] });
+        // round 103: each frame's own spheres for its first hits, and its relight inputs against the frame before (the first against itself: its ratio is 1)
+        const bSf = relight ? relight.scenes.map((sc) => dev.buffer({ data: packSpheres(sc), usage: ["storage"] })) : null, rlSky = relight ? relight.sky || skyNumbers(S.sky) : null;
+        const rlB = relight ? relight.scenes.map((sc, f) => this._relightBufs(sc, relight.scenes[Math.max(f - 1, 0)], relight.vel || null, W, H, rlSky)) : null, ratio = relight ? mk(n * 3) : null;
+        let rlRan = null; const own = (k, f) => (relight ? k.bind("ratio", ratio).bind("tab", rlB[f].tab) : k);
         const G = eyes.map((_, f) => (geo ? dev.buffer({ data: packGeometry(geo[f], n), usage: ["storage"] }) : mk(n * GEO_STRIDE)));
         const uCam = eyes.map((eye) => dev.buffer({ data: cameraUniform({ ...S, eye }, W, H, S.scene.length), usage: "uniform" }));
         const src = frames.map((fr) => dev.buffer({ data: Float32Array.from(fr.y), usage: ["storage"] })), cur = mk(n * 3);
@@ -1372,15 +1550,16 @@ export class DenoiseUpscaleGPU {
         const skyG = new Float32Array(n * GEO_STRIDE); for (let p = 0; p < n; p++) skyG[p * GEO_STRIDE + 6] = -1;
         const sky = dev.buffer({ data: skyG, usage: ["storage"] });
         dev.frame(({ pass }) => {
-            if (!geo) for (let f = 0; f < F; f++) { this.p.hits.bind("sph", bS).bind("geo", G[f]).bind("c", uCam[f]); pass.dispatch(this.p.hits, groups(W, H)); }
+            if (!geo) for (let f = 0; f < F; f++) { this.p.hits.bind("sph", bSf ? bSf[f] : bS).bind("geo", G[f]).bind("c", uCam[f]); pass.dispatch(this.p.hits, groups(W, H)); }
             let a = H0, b = H1, ua = U0, ubb = U1;
             for (let f = 0; f < F; f++) {
                 this.p.shift.bind("src", src[f]).bind("dst", cur).bind("u", uSh[f]); pass.dispatch(this.p.shift, groups(W, H));
+                if (relight) rlRan = this._relight(pass, rlForm, rlB[f], G[f], ratio, W, H);
                 // the first frame starts every pixel at its own value: its "previous" geometry is a buffer of sky, which no tap matches
-                acc.bind("prevGeo", f ? G[f - 1] : sky).bind("curGeo", G[f]).bind("prevHist", a).bind("cur", cur).bind("outHist", b).bind("u", uAc[f]);
+                own(acc, f).bind("prevGeo", f ? G[f - 1] : sky).bind("curGeo", G[f]).bind("prevHist", a).bind("cur", cur).bind("outHist", b).bind("u", uAc[f]);
                 pass.dispatch(acc, groups(W, H));
                 [a, b] = [b, a];
-                if (ut) { acc.bind("prevGeo", f ? G[f - 1] : sky).bind("curGeo", G[f]).bind("prevHist", ua).bind("cur", cur).bind("outHist", ubb).bind("u", uAcU[f]); pass.dispatch(acc, groups(W, H)); [ua, ubb] = [ubb, ua]; }
+                if (ut) { own(acc, f).bind("prevGeo", f ? G[f - 1] : sky).bind("curGeo", G[f]).bind("prevHist", ua).bind("cur", cur).bind("outHist", ubb).bind("u", uAcU[f]); pass.dispatch(acc, groups(W, H)); [ua, ubb] = [ubb, ua]; }
             }
             last = a; lastU = ua;
             this.p.final.bind("hist", a).bind("cov", fc).bind("emis", fE).bind("dst", dst).bind("u", uF); pass.dispatch(this.p.final, groups(W, H));
@@ -1397,9 +1576,11 @@ export class DenoiseUpscaleGPU {
             utOut = { y: Float64Array.from(new Float32Array(await dev.read(dstU))), xh: new Float32Array(await dev.read(ub.xh)), rh: new Float32Array(await dev.read(ub.outs[3])), Au, pack: ranShape || (ub.sc === 4 ? "quarter" : pack), scale: ub.sc };
             for (const bb of [U0, U1, dstU, ...uAcU]) bb.destroy(); this._utFree(ub);
         }
+        const relitOut = relight ? { form: rlRan, ratio: Float64Array.from(new Float32Array(await dev.read(ratio))) } : null;
+        if (relight) for (const bb of [ratio, ...bSf, ...rlB.flatMap((x) => [x.sph, x.sphP, x.tab, x.u])]) bb.destroy();
         for (const bb of [bS, ...G, ...uCam, ...src, cur, ...uSh, ...uAc, H0, H1, dst, uF, fc, fE, sky]) bb.destroy();
         // round 48: which accumulation ran, so a run asked for the tile is held to having dispatched it
-        return { A, n: N, y, kernel: acc === this.p.accumT ? "accumT" : "accum", ...(utOut ? { ut: utOut } : {}) };
+        return { A, n: N, y, kernel: relight ? "accumR" : acc === this.p.accumT ? "accumT" : "accum", ...(relitOut ? { relit: relitOut } : {}), ...(utOut ? { ut: utOut } : {}) };
     }
     /**
      * Round 31: THE CHAIN'S STEPS TIMED, apart from the denoise, on scene S's geometry with the w x h frame upscaled to W x H.
@@ -1420,10 +1601,13 @@ export class DenoiseUpscaleGPU {
      *   accumT             round 48: the accumulation with its clamp read from a workgroup tile (ACCUM_TILE_WGSL), one pass;
      *                      the history's by default since round 55
      *   restF              round 54: the chain's rest by default -- the transfer and the fused EASU and composite, one frame
+     *   relitO, relitA, relitPO, relitPA, accumRO, accumRUO, accumRA, accumRUA   round 103 (section 228), only with `relit` (movingScenes.relightTiming(S)):
+     *                      the relight pass bounded and plain, and the relit accumulation and its unclamped twin, with the objects moving (O) and with
+     *                      everything moving (A), each against first hits traced from the frame before's spheres
      * A step is on the device's clock where the device grants timestamps and the step has 30 passes or fewer, else the wall
      * clock (performance.now() around the frame and the queue's onSubmittedWorkDone). Each row says which. Returns medians.
      */
-    async time(S, w, h, W, H, maxRings, { reps = 5 } = {}) {
+    async time(S, w, h, W, H, maxRings, { reps = 5, relit: rlT = null } = {}) {
         const dev = this.device, gpu = dev.gpu, stamps = !!(dev.capabilities && dev.capabilities.timestamps), now = () => performance.now();
         const sph = packSpheres(S.scene), mk = (n) => dev.buffer({ data: new Float32Array(n), usage: ["storage"] });
         const bS = dev.buffer({ data: sph, usage: ["storage"] }), cH = mk(w * h), eH = mk(w * h * 3), cF = mk(W * H), eF = mk(W * H * 3);
@@ -1481,12 +1665,25 @@ export class DenoiseUpscaleGPU {
         });
         // round 90 (section 199): U_TQ's steps are its own -- the twin, the quarter pack, four layers at quarter size, the upsample by 4
         const UT_STEPS = !this.ut ? [] : this.utScale === 4 ? ["accumU", "packQF", "packQP", "packQS", "packQT", "ut0", "ut1", "ut2", "ut3", "upholdQC"] : ["accumU", "packH", "packHF", "ut0", "ut1", "ut2", "ut3", "upholdC"];
-        const step = { covHalf: [], covFull: [], fill: [], rest: [], whole: [], hits: [], shift: [], accum: [], final: [], fillList: [], wholeList: [], fillTile: [], wholeTile: [], fillLTile: [], wholeLTile: [], covHalfB: [], covFullB: [], restToT: [], restEasu: [], restComp: [], restToTFree: [], restEasuQ: [], restEasuComp: [], accumT: [], restF: [], ...Object.fromEntries(UT_STEPS.map((k) => [k, []])) }, clock = {};
+        // round 103 (section 228): the relit history's passes under each motion -- one pass each, as the history's are
+        const RELIT_STEPS = [], rlFree = [];
+        if (rlT) {
+            this._relitPipes(); const sky = rlT.sky || skyNumbers(S.sky);
+            for (const [T, M] of [["O", rlT.objects], ["A", rlT.all]]) {
+                const b = this._relightBufs(S.scene, M.then, M.vel, W, H, sky), ratio = mk(W * H * 3), gP = mk(W * H * GEO_STRIDE), hR = mk(W * H * 4); rlFree.push(b.sph, b.sphP, b.tab, b.u, ratio, gP, hR);
+                dev.frame(({ pass }) => { this.p.hits.bind("sph", b.sphP).bind("geo", gP).bind("c", uF); pass.dispatch(this.p.hits, groups(W, H)); pass.clear([0, 0, 0, 1]); }, { offscreen: true });
+                const accR = (hist, un) => (pass) => { this.p.accumR.bind("prevGeo", gP).bind("curGeo", geoB).bind("prevHist", hist).bind("cur", curB).bind("outHist", hR).bind("u", un).bind("ratio", ratio).bind("tab", b.tab); pass.dispatch(this.p.accumR, groups(W, H)); };
+                Object.assign(histOps, { ["relitP" + T]: (pass) => this._relight(pass, "plain", b, geoB, ratio, W, H), ["relit" + T]: (pass) => this._relight(pass, "bounded", b, geoB, ratio, W, H),
+                                         ["accumR" + T]: accR(hA, uAc), ...(this.ut ? { ["accumRU" + T]: accR(hU, uAcU) } : {}) });
+                RELIT_STEPS.push("relitP" + T, "relit" + T, "accumR" + T, ...(this.ut ? ["accumRU" + T] : []));
+            }
+        }
+        const step = { covHalf: [], covFull: [], fill: [], rest: [], whole: [], hits: [], shift: [], accum: [], final: [], fillList: [], wholeList: [], fillTile: [], wholeTile: [], fillLTile: [], wholeLTile: [], covHalfB: [], covFullB: [], restToT: [], restEasu: [], restComp: [], restToTFree: [], restEasuQ: [], restEasuComp: [], accumT: [], restF: [], ...Object.fromEntries([...UT_STEPS, ...RELIT_STEPS].map((k) => [k, []])) }, clock = {};
         // round 42 (section 110): the rest steps record which of this runner's pipelines they dispatched, so a split step is held to its
         // one kernel -- through a thin wrapper on those steps alone, so no other step's timing changes
         const nameOf = (pipe) => Object.keys(this.p).find((n) => this.p[n] === pipe) || "?", dispatched = {};
         const run = async (k, ops, passes) => {
-            const dc = stamps && passes <= 30, seen = /^rest|^accumT$|^packQ/.test(k) ? [] : null;   // round 48: and the tiled accumulation; round 100: and the quarter packs, whose outputs are the same bits
+            const dc = stamps && passes <= 30, seen = /^rest|^accumT$|^packQ|^relit|^accumR/.test(k) ? [] : null;   // round 48: and the tiled accumulation; round 100: and the quarter packs, whose outputs are the same bits
             await gpu.queue.onSubmittedWorkDone();
             const t0 = now(), res = dev.frame(({ pass }) => {
                 ops(seen ? { dispatch: (pipe, wg) => { seen.push(nameOf(pipe)); pass.dispatch(pipe, wg); } } : pass);
@@ -1518,7 +1715,7 @@ export class DenoiseUpscaleGPU {
                 this.p.easuC.bind("src", filled).bind("dst", dst).bind("u", uE).bind("cov", cF).bind("emis", eF).bind("tMax", tMax); pass.dispatch(this.p.easuC, groups(w + 1, h + 1));
             }, 2);
             reset(); await run("whole", (pass) => { covOps(pass, cH, eH, uH, w, h); covOps(pass, cF, eF, uF, W, H); restOps(pass, this._fillOps(pass, bufs, w, h, maxRings)); }, 31);
-            for (const k of ["hits", "shift", "accum", "final", "accumT", ...UT_STEPS]) await run(k, histOps[k], 1);
+            for (const k of ["hits", "shift", "accum", "final", "accumT", ...UT_STEPS, ...RELIT_STEPS]) await run(k, histOps[k], 1);
             // round 34: the list fill alone, and the chain's steps in one frame with it -- by the wall clock, as the fill is
             reset(); await run("fillList", (pass) => { this._fillListOps(pass, bufs, w, h, maxRings); }, 31);
             reset(); await run("wholeList", (pass) => { covOps(pass, cH, eH, uH, w, h); covOps(pass, cF, eF, uF, W, H); restOps(pass, this._fillListOps(pass, bufs, w, h, maxRings)); }, 31);
@@ -1535,7 +1732,7 @@ export class DenoiseUpscaleGPU {
         // round 39: the bounded coverage's last frames against round 31's, float for float, read back outside every time
         const eq = async (x, y) => { const a = new Uint32Array(await dev.read(x)), b = new Uint32Array(await dev.read(y)); return a.length === b.length && a.every((v, i) => v === b[i]); };
         const sameHalf = (await eq(cH, cHb)) && (await eq(eH, eHb)), sameFull = (await eq(cF, cFb)) && (await eq(eF, eFb));
-        for (const b of [bS, cH, eH, cF, eF, uH, uF, tMax, uT, up, uE, dst, uC, geoB, curB, hA, hB, outB, uSh, uAc, cHb, eHb, cFb, eFb, bTr]) b.destroy();
+        for (const b of [bS, cH, eH, cF, eF, uH, uF, tMax, uT, up, uE, dst, uC, geoB, curB, hA, hB, outB, uSh, uAc, cHb, eHb, cFb, eFb, bTr, ...rlFree]) b.destroy();
         if (utB) { this._utFree(utB); hU.destroy(); hU2.destroy(); uAcU.destroy(); }
         const th = (await this.coverage(S, w, h, { bound: true })).traced, tf = (await this.coverage(S, W, H, { bound: true })).traced;
         const boundCheck = { half: th, full: tf, ofHalf: w * h, ofFull: W * H, sameHalf, sameFull };
@@ -1582,16 +1779,22 @@ export class DenoiseUpscaleGPU {
  * The ladder's cap is 5000 ms a pass, not its default 1500: the Intel gen-9's page pass at 1920 x 1080 is 1.2-1.4 s (rounds 27
  * and 28), close enough to 1500 that a prediction from the smaller size could skip the very row being compared.
  */
-export async function timeHalfChain({ device, net, newAdapter, kernels, S, w, h, W, H, maxRings, reps = 5, totalMs = 300000, capMs = 5000, ut = null }) {
+export async function timeHalfChain({ device, net, newAdapter, kernels, S, w, h, W, H, maxRings, reps = 5, totalMs = 300000, capMs = 5000, ut = null, relit = null }) {
     const ladder = await timingLadder(net, newAdapter, { sizes: [[w, h], [W, H]], sets: [kernels], totalMs, capMs });
     const pick = (x) => (x.skipped ? null : { ms: x.gpu ? x.gpu.median : x.wall.median, clock: x.gpu ? "device" : "wall" });
     const [networkHalf, networkFull] = ladder.rows[kernels].map(pick);
     // section 172: `ut` (round 72's U_TH) adds its passes after the history, and temporalUT -- the chain with U_TH in the final pass's place
     const g = new DenoiseUpscaleGPU(device); if (ut) g.setUT(ut);
-    const chain = await g.time(S, w, h, W, H, maxRings, { reps });
+    const chain = await g.time(S, w, h, W, H, maxRings, { reps, relit });
     const st = chain.steps, sum = (parts) => (parts.every((x) => x && x.ms != null)
         ? { ms: parts.reduce((a, x) => a + x.ms, 0), clocks: [...new Set(parts.map((x) => x.clock))] } : null);
+    // round 103 (section 228): the class's own chain -- with its net's default pack where there is one -- then the same with the relit history: both
+    // accumulations relit and the bounded relight pass added, under each motion; `plain` the same with the plain pass
+    const base = [networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift], after = !ut ? [st.final]
+        : ut.scale === 4 ? [st[PACKQ_SHAPES[QUARTER_PACK]], st.ut0, st.ut1, st.ut2, st.ut3, st.upholdQC] : [st.packHF, st.ut0, st.ut1, st.ut2, st.ut3, st.upholdC];
+    const relitSum = (T, pass) => sum([...base, st[pass + T], st["accumR" + T], ...(ut ? [st["accumRU" + T]] : []), ...after]);
     return { ladder, chain, kernels, networkHalf, networkFull,
+             ...(relit ? { relit: { without: sum([...base, st.accumT, ...(ut ? [st.accumU] : []), ...after]), objects: relitSum("O", "relit"), all: relitSum("A", "relit"), plain: { objects: relitSum("O", "relitP"), all: relitSum("A", "relitP") } } } : {}),
              fill: "listedTile", coverage: "bound", rest: "fused", accumulation: "tiled", full: sum([networkFull, st.covFullB]), half: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF]),
              // round 33: the chain with round 32's history -- its four passes a frame added to the half-size chain
              temporal: sum([networkHalf, st.covHalfB, st.covFullB, st.fillLTile, st.restF, st.hits, st.shift, st.accumT, st.final]),

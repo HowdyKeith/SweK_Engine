@@ -399,6 +399,35 @@ export function h100(runs, shape) {
     if (!runs.length || !H100_SHAPES.includes(shape) || !runs.every((r) => r.counts && r.qn && r.parity[shape])) return "no verdict";
     return runs.every((r) => r.parity[shape].holds && r.qn.withs[shape] / r.qn.without <= h100Limit(r.qn.without)) ? "holds" : "fails";
 }
+/** Section 228's limit: the chain with the relit history over the same chain without it. */
+export const H103_RATIO = 1.1;
+/**
+ * SECTION 228's RULE (H103) over a realGpuRun report, off the denoiseUpscaleGPU gate's two section 228 lines: the class's chain with its net (`without`), relit
+ * with the objects moving and with everything moving, each pass's time (`steps`), the chain with its history alone (`chain`, descriptive); and the parity
+ * figures (`par`), which hold where the bounded pass is the plain one's within 1e-6, the ratios within 1e-4 off the edge pixels, those at most 2 %, each image at
+ * least 99 % within 1e-4 with a mean difference of at most 1e-4, and the still sequence within 1e-6. `ratio` is the worse motion's.
+ */
+export function readH103(rep) {
+    const base = readH63(rep), g = (rep.gates || []).find((x) => x.gate === "render/denoiseUpscaleGPU-selfcheck.mjs");
+    let t = { net: null, without: null, objects: null, all: null, chain: null, key: null, steps: null }, par = null, parity = null;
+    for (const l of (g && g.measured) || []) {
+        const m = l.match(/^section 228: the relit history, (U_T\w+) -- (.*); the half-size chain with its history and U_T\w+ ([\d.]+) ms, relit with the objects moving ([\d.]+) ms, with everything moving ([\d.]+) ms; with its history ([\d.]+) ms on (.*)$/);
+        if (m && t.net === null && [3, 4, 5, 6].every((i) => +m[i] > 0)) t = { net: m[1], without: +m[3], objects: +m[4], all: +m[5], chain: +m[6], key: m[7], steps: Object.fromEntries([...m[2].matchAll(/(\w+) ([\d.]+) ms \(/g)].map((x) => [x[1], +x[2]])) };
+        const q = l.match(/^section 228: the relit history's parity -- objects: (.*); all: (.*); still ([\d.e+-]+)$/);
+        if (q && par === null) {
+            const one = (s) => { const v = s.match(/^bounded ([\d.e+-]+) edge ([\d.]+) ratio ([\d.e+-]+) light ([\d.]+) ([\d.e+-]+) U_TN ([\d.]+) ([\d.e+-]+) U_TQN ([\d.]+) ([\d.e+-]+)$/); return v && { bound: +v[1], edge: +v[2], ratio: +v[3], light: { share: +v[4], mean: +v[5] }, nets: { U_TN: { share: +v[6], mean: +v[7] }, U_TQN: { share: +v[8], mean: +v[9] } } }; };
+            const o = one(q[1]), a = one(q[2]);
+            if (o && a) { par = { objects: o, all: a, still: +q[3] }; const im = (x) => x.share >= 0.99 && x.mean <= 1e-4;
+                parity = par.still <= 1e-6 && [o, a].every((x) => x.bound <= 1e-6 && x.edge <= 0.02 && x.ratio <= 1e-4 && im(x.light) && im(x.nets.U_TN) && im(x.nets.U_TQN)); }
+        }
+    }
+    return { commit: base.commit, counts: base.counts, ...t, ratios: t.without ? { objects: t.objects / t.without, all: t.all / t.without } : null, ratio: t.without ? Math.max(t.objects, t.all) / t.without : null, par, parity };
+}
+/** H103 for one GPU, whose class's net is `net`, over its runs that count: "holds" when in every run the parity holds and the worse motion's ratio is within H103_RATIO; "no verdict" without a full reading or on another net. */
+export function h103(runs, net) {
+    if (!runs.length || !runs.every((r) => r.counts && r.net === net && r.ratio !== null && r.parity !== null)) return "no verdict";
+    return runs.every((r) => r.parity === true && r.ratio <= H103_RATIO) ? "holds" : "fails";
+}
 /** SECTION 169's RULE (H74): round 74's line, U_TH with the coalesced down pass, against the same T. */
 export function readH74(rep) {
     const base = readH63(rep), g = (rep.gates || []).find((x) => x.gate === "render/denoiseLearnedUpscaleGPU-selfcheck.mjs");

@@ -236,7 +236,7 @@ import { COVERAGE_WGSL, FILL_RING_WGSL, FILL_LEFT_WGSL, FILL_LIST_WGSL, FILL_ARG
 import { fillEmitters, fillEmittersBounded, emitterAwareUpscale, GAMMA } from "./denoiseUpscale.mjs";
 import { emitterRadiance, COVERAGE_GRID } from "./denoiseMask.mjs";
 import { makeScene } from "./denoiseScenes.mjs";
-import { readH100, utNetFor } from "./learnedUpscaleTemporalGPU.mjs";
+import { readH100, readH103, utNetFor } from "./learnedUpscaleTemporalGPU.mjs";
 import { gateReport } from "../tools/ship/gateReport.mjs";
 const REPORT = gateReport("render/denoiseUpscaleGPU-selfcheck.mjs");
 
@@ -731,6 +731,12 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
             if (!net || !X.temporalUTQ || !X.temporalUTQPacks || !PACK222.every(([k, sh]) => fine(X.chain.steps[k]) && X.temporalUTQPacks[sh])) return null;
             return `section 222: the quarter pack, ${net} by ${by} -- ` + PACK222.map(([k]) => `${k} ${X.chain.steps[k].ms.toFixed(3)} ms (${X.chain.steps[k].clock})`).join("; ") +
                 `; the half-size chain with its history and ${net} with ` + PACK222.map(([k, sh]) => `${k} ${X.temporalUTQPacks[sh].ms.toFixed(3)} ms`).join(", ") + `; with its history ${X.temporal.ms.toFixed(3)} ms on ${X.pageKey || "no key"}`; };
+        // round 103 (section 228): a ?relit=1 drive's passes, and its chain with its net, plain and relit under each motion -- the line readH103 reads
+        const RELIT = ["relitO", "relitA", "relitPO", "relitPA", "accumRO", "accumRUO", "accumRA", "accumRUA", "accumT", "accumU"], NETS = { "render/upscale-net-r72.json": "U_TH", "render/upscale-net-r87.json": "U_TQ", "render/upscale-net-r95n.json": "U_TN", "render/upscale-net-r98.json": "U_TQN" };
+        const relitLine = (X) => X && X.relit && NETS[X.ut] && RELIT.every((k) => fine(X.chain.steps[k])) && X.relit.without && X.relit.objects && X.relit.all && X.temporal
+            ? `section 228: the relit history, ${NETS[X.ut]} -- ` + RELIT.map((k) => `${k} ${X.chain.steps[k].ms.toFixed(3)} ms (${X.chain.steps[k].clock})`).join("; ") +
+              `; the half-size chain with its history and ${NETS[X.ut]} ${X.relit.without.ms.toFixed(3)} ms, relit with the objects moving ${X.relit.objects.ms.toFixed(3)} ms, with everything moving ${X.relit.all.ms.toFixed(3)} ms; with its history ${X.temporal.ms.toFixed(3)} ms on ${X.pageKey || "no key"}`
+            : null;
         ok("!! the page timed every step of the chain and both networks at its pilot size -- each a positive time on a named clock, the table shown, no page error",
             pg.ok && !!st && keys.every((k) => fine(st[k])) && fine(J.networkFull) && fine(J.networkHalf) && !!J.full && !!J.half && !!J.temporal && !!J.halfRing && !!J.temporalRing && !!J.halfTile && !!J.temporalTile && !!J.halfList && !!J.temporalList && !J.halfLTile && !J.temporalLTile && !!J.fullUnbound && !!J.halfUnbound && !!J.temporalUnbound && !J.fullBound && !J.halfBound && !J.temporalBound && J.fill === "listedTile" && J.coverage === "bound" && J.rest === "fused" && !!J.halfTwoPass && !!J.temporalTwoPass && J.accumulation === "tiled" && !!J.temporalUntiled && J.network === "shipped (asked by ?net=)" && J.params === 33329 && pg.result.shown && pg.result.rows === 34 && !pg.pageErrors.length,
             pg.ok ? (pg.result?.status || "").slice(0, 200) : pg.reason);
@@ -879,6 +885,19 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
                     PACK222.slice(1).every(([k, sh]) => fine(xs[k]) && xs[k].clock === xs.hits.clock && (xs[k].kernels || []).join() === k && Math.abs(X.temporalUTQPacks[sh].ms - (X.temporalUTQ.ms - xs.packQT.ms + xs[k].ms)) < 1e-9 && d.packs[sh] === at3(xs[k]) && d.withs[sh] === at3(X.temporalUTQPacks[sh])); }) &&
                 rep222.qn && rep222.qn.by === "?ut=qn" && rep222.packSum === null && packLine(J, "?ut=h") === null && packLine(JN, "?ut=n") === null && packLine(null, "?ut=q") === null,
                 lines222.join(" | "));
+            // round 103 (section 228): the pilot with ?ut=n&relit=1 -- the relit history's passes beside the chain with U_TN, and with a quarter-size net the same
+            for (const [q2, net2, sumKey, afterK] of [["n", "U_TN", "temporalUTF", ["packHF", "ut0", "ut1", "ut2", "ut3", "upholdC"]], ["qn", "U_TQN", "temporalUTQ", ["packQT", "ut0", "ut1", "ut2", "ut3", "upholdQC"]]]) {
+                const pr = await drive("128x72", 540000, `&ut=${q2}&relit=1`);
+                let JR = null; try { JR = JSON.parse(pr.result?.json || "null"); } catch {}
+                const sr = JR && JR.chain && JR.chain.steps, l228 = relitLine(JR), rd = readH103({ gates: [{ gate: "render/denoiseUpscaleGPU-selfcheck.mjs", ok: true, measured: [String(l228)] }] });
+                const swap = (T, pass) => JR[sumKey].ms - sr.accumT.ms - sr.accumU.ms + sr[pass + T].ms + sr["accumR" + T].ms + sr["accumRU" + T].ms, near = (a, b) => Math.abs(a - b) < 1e-9;
+                ok(`!! round 103: with ?ut=${q2}&relit=1 the page times the relight pass both ways and the relit accumulations under both motions, one pass each of its own kernel on the history's clock; the relit chain is the chain with ${net2}, the relight pass in and both accumulations relit; readH103 reads the section 228 line back`,
+                    pr.ok && !!JR && !!l228 && RELIT.every((k) => fine(sr[k]) && sr[k].clock === sr.hits.clock) && ["O", "A"].every((T) => sr["relit" + T].kernels.join() === "relightB" && sr["relitP" + T].kernels.join() === "relight" && sr["accumR" + T].kernels.join() === "accumR" && sr["accumRU" + T].kernels.join() === "accumR") &&
+                    near(JR.relit.without.ms, JR[sumKey].ms) && near(JR.relit.objects.ms, swap("O", "relit")) && near(JR.relit.all.ms, swap("A", "relit")) && near(JR.relit.plain.objects.ms, swap("O", "relitP")) && near(JR.relit.plain.all.ms, swap("A", "relitP")) &&
+                    rd.net === net2 && rd.without === at3(JR.relit.without) && rd.objects === at3(JR.relit.objects) && rd.all === at3(JR.relit.all) && rd.chain === at3(JR.temporal) && rd.steps.relitO === at3(sr.relitO) && rd.steps.accumRUA === at3(sr.accumRUA) &&
+                    pr.result.rows === (q2 === "n" ? 37 : 39), pr.ok ? `${l228 || (pr.result?.status || "").slice(0, 200)} (${pr.result?.rows} rows)` : pr.reason);
+            }
+            ok("  round 103: a drive that did not ask for the relit history times none of its passes and prints no line", relitLine(J) === null && !J.relit && !RELIT.slice(0, 8).some((k) => k in st) && relitLine(null) === null);
             ok("  round 55: the chain with its history on the plain accumulation (temporalUntiled) is the default's sum with accum in accumT's place, and the rig's section 126 line carries accum, accumT and both chains",
                 !!J.temporalUntiled && Math.abs(J.temporalUntiled.ms - (J.temporal.ms - st.accumT.ms + st.accum.ms)) < 1e-9 && Math.abs(J.temporalUntiled.ms - (hb + hist.reduce((a, k) => a + st[k].ms, 0))) < 1e-9 &&
                 /^section 126: /.test(l126 || "") && n(/accum ([0-9.]+) ms/, l126) === at3(st.accum) && n(/accumT ([0-9.]+) ms/, l126) === at3(st.accumT) &&
@@ -933,6 +952,12 @@ console.log("\n4. THE CALLER: denoise.html's \"Time the half-size chain\", at it
             ok("!! section 219: at 1920 x 1080 with ?ut=qn the page ran U_TQN in the chain -- round 98's net, its seven passes timed -- and printed the line readH99 reads, U_TQ's sums beside it",
                 rp.ok && !!KP && KP.ut === "render/upscale-net-r98.json" && !!KP.temporalUTQ && ["accumU", "packQT", "ut0", "ut1", "ut2", "ut3", "upholdQC"].every((k) => fine(KP.chain.steps[k])) && /with its history and U_TQN [0-9.]+ ms, with its history [0-9.]+ ms.*; with U_TQ [0-9.]+ ms over [0-9.]+ ms/.test(lp || ""),
                 rp.ok ? (lp || (rp.result?.status || "").slice(0, 200)) : rp.reason);
+            // round 103 (section 228): the rig's size once more with ?ut=1&relit=1 -- the relit history beside this GPU class's own chain and net, the line readH103 reads
+            const rr = await drive("1920x1080", 1500000, "&ut=1&relit=1");
+            let KR = null; try { KR = JSON.parse(rr.result?.json || "null"); } catch {}
+            const lr = relitLine(KR); if (lr) say(lr);
+            ok("!! section 228: at 1920 x 1080 with ?ut=1&relit=1 the page ran this GPU class's own net (U_TH on a class without one), timed the relit history's passes and printed the line readH103 reads",
+                rr.ok && !!lr && KR.ut === (utNetFor(KR.pageKey) || "render/upscale-net-r72.json"), rr.ok ? (lr || (rr.result?.status || "").slice(0, 200)) : rr.reason);
             // round 100 (section 222): both named quarter-size drives gave their four packs, and the default drive too where its net is a quarter-size one
             ok("!! section 222: at 1920 x 1080 every quarter-size drive timed the quarter pack and its three shapes and printed the line readH100 reads",
                 !!lq222 && !!lp222 && [lq222, lp222].every((l) => (l.match(/packQ[FPST] [0-9.]+ ms/g) || []).length === 8) && (!!K && !!packLine(K, "the default")) === (!!K && !!K.temporalUTQ), `${lq222 || "none by ?ut=q"} | ${lp222 || "none by ?ut=qn"}`);
@@ -1291,7 +1316,125 @@ console.log("\n6b. SECTION 172: U_TH AFTER THE HISTORY, ON THE DEVICE, AGAINST r
     ok("!! section 215: ?ut=n is read from the URL before the upscaler switch, as ?ut=q is, and runs UTN_NET -- round 95's U_TN; since section 216 it is the 1080 class's net, and every label names the net that runs",
         TG.UTN_NET === "render/upscale-net-r95n.json" && /askUT = urlUT === "q" \|\| urlUT === "n" \|\| urlUT === "qn" \|\| urlUT === "h" \? urlUT : sw === "uth"/.test(dh) && TG.utNetFor("win32/nvidia/pascal") === TG.UTN_NET &&
         Object.entries(TG.UT_NET_BY_ADAPTER).filter(([, v]) => v === TG.UTN_NET).map(([k]) => k).join() === "win32/nvidia/pascal,Windows/nvidia/pascal" &&
-        /const utLabel = utNet === UTQ_NET \? "U_TQ" : utNet === UTQN_NET \? "U_TQN" : utNet === UTN_NET \? "U_TN" : "U_TH";/.test(dh) && (dh.match(/\$\{utLabel\}/g) || []).length === 5 && !/askUT === "n" \? "U_TN"/.test(dh));
+        /const utLabel = utNet === UTQ_NET \? "U_TQ" : utNet === UTQN_NET \? "U_TQN" : utNet === UTN_NET \? "U_TN" : "U_TH";/.test(dh) && (dh.match(/\$\{utLabel\}/g) || []).length === 6 && !/askUT === "n" \? "U_TN"/.test(dh));
+}
+
+// SECTION 228 (round 103), 46 sabotages in worktrees of the runner, the readers, the timing's motions and the page; the controls 0 red. The relight pass R1-R18,
+// the relit accumulation A1-A5, accumulate D1-D3, the packing K1-K3, the timed passes M1-M3 T1-T5 (M1 and M2 in render/movingScenes-selfcheck.mjs), the page H1-H2, readH103 / h103 L1-L7 (those in
+// render/denoiseLearnedUpscaleGPU-selfcheck.mjs). First pass 0 red, a row added for each: R4 a blocker beyond the light, R6 then's emission read from now, R10 a
+// blocker gone since, R12 then's light with now's mask (the three hand scenes); R13 the early return, R14 the exact 1, A3 the depth at the point then (off the
+// texts). K3 (any sky let by) hung this section's own search for a seed, which is bounded now. EQUIVALENT: R8, a mover not counted as touched -- its own
+// surface point always lies within the bound of its own moved sphere, so it touches itself.
+console.log("\n6c. SECTION 228 (ROUND 103): THE RELIT HISTORY ON THE DEVICE, AGAINST render/relightHistory.mjs");
+{
+    const im = (f) => import(pathToFileURL(path.join(ENG, ...f.split("/"))).href), T0 = await im("render/denoiseTemporal.mjs"), TU = await im("render/denoiseTemporalUpscale.mjs"), RL = await im("render/relightHistory.mjs"), M = await im("render/movingScenes.mjs");
+    const T = await im("render/learnedUpscaleTemporal.mjs"), TG = await im("render/learnedUpscaleTemporalGPU.mjs"), DD = await im("render/denoiseDevice.mjs"), UG = await im("render/denoiseUpscaleGPU.mjs"), { compositeEmitters } = await im("render/denoiseUpscale.mjs"), { guideBuffers } = await im("render/denoiseScenes.mjs"), { cameraBasis } = await im("physics/render/pathTracer.mjs");
+    const N = 64, S = makeScene("C", 990001), eyes = T0.cameraPath(S).eyes, F = eyes.length, full = emitterRadiance(S, N, N), A = (q) => Array.from(q), B = cameraBasis(S), g = guideBuffers(S, N, N);
+    const shipped = DD.decodeNet(JSON.parse(fs.readFileSync(path.join(ENG, DD.networkFile("shipped")), "utf8")).net), netOf = (f) => { const t = JSON.parse(fs.readFileSync(path.join(ENG, f), "utf8")); return DD.decodeNet(t.runs.find((r) => r.seed === t.candidate).net); };
+    const nets = { U_TN: netOf(TG.UTN_NET), U_TQN: netOf(TG.UTQN_NET) }, enc = (n) => ({ scale: T.scaleOfT(n), layers: n.layers.map((L) => ({ Cin: L.Cin, Cout: L.Cout, k: L.k, act: L.act, W: A(L.W), b: A(L.b) })) });
+    // section 228's edge pixel: for some light point, now or then, a blocker's edge or its distance from the light within 1e-4 of turning, or N.L within 1e-5 of 0
+    const edge = (scenes, vel, f, gg, p) => {
+        const o = gg.obj[p]; if (o < 0 || !RL.relit(scenes[f][o])) return false;
+        const Nn = [0, 1, 2].map((c) => gg.nrm[p * 3 + c]), v = (vel && vel[o]) || [0, 0, 0];
+        for (const [sc, P] of [[scenes[f], [0, 1, 2].map((c) => gg.pos[p * 3 + c])], [scenes[f - 1], [0, 1, 2].map((c) => gg.pos[p * 3 + c] - v[c])]]) {
+            const Q = P.map((x, i) => x + 1e-3 * Nn[i]);
+            for (const L of sc) if (L.emit) for (const q of RL.LIGHT_POINTS) {
+                const d = P.map((x, i) => L.centre[i] + q[i] * L.radius - x), r = Math.hypot(...d), l = d.map((x) => x / r), c = l[0] * Nn[0] + l[1] * Nn[1] + l[2] * Nn[2];
+                if (Math.abs(c) < 1e-5) return true; if (c <= 0) continue;
+                for (let i = 1; i < sc.length; i++) { const s = sc[i]; if (s.emit) continue;
+                    const x = s.centre.map((w, k) => w - Q[k]), b = x[0] * l[0] + x[1] * l[1] + x[2] * l[2], off = Math.hypot(x[0] - b * l[0], x[1] - b * l[1], x[2] - b * l[2]);
+                    if (Math.abs(off - s.radius) < 1e-4) return true; if (off < s.radius) { const t = b - Math.sqrt(s.radius ** 2 - off ** 2); if (Math.abs(t) < 1e-4 || Math.abs(t - r) < 1e-4) return true; } }
+            }
+        }
+        return false;
+    };
+    const om = M.sceneMotion(S), cases = { objects: om, all: [...om, ...M.lightMotion(S)] }, X = {};
+    for (const [k, motion] of Object.entries(cases)) {
+        const frames = T.exampleFrames(S, shipped, { W: N, sppIn: 4, motion }), scenes = eyes.map((_, f) => M.sceneAt(S, motion, f)), vel = M.velocities(S, motion), geo = eyes.map((e, f) => T0.firstHits({ ...S, scene: scenes[f] }, e, N, N)), rel = RL.relighter({ scenes, sky: S.sky, vel });
+        const o = { relight: rel, vel, moverCap: RL.MOVER_CAP }, a = TU.accumulateUpscaled(frames, geo, N, N, o), au = TU.accumulateUpscaled(frames, geo, N, N, { ...o, clamp: false }), bt = TU.accumulateUpscaled(frames, geo, N, N), C = TU.shiftResample(frames[F - 1].y, N, N, ...frames[F - 1].shift), hl = geo[F - 1], depth = new Float64Array(N * N).fill(1e9);
+        for (let p = 0; p < N * N; p++) if (hl.obj[p] >= 0) depth[p] = [0, 1, 2].reduce((q, c) => q + (hl.pos[p * 3 + c] - S.eye[c]) * B.fwd[c], 0);
+        const x = T.temporalInput(a.A, au.A, C, a.n, g.albedo, g.normal, depth, N, N), ratio = new Float64Array(N * N * 3).fill(1), edges = new Uint8Array(N * N);
+        for (let p = 0; p < N * N; p++) { const q = rel(F - 1, hl, p); if (q) ratio.set(q, p * 3); edges[p] = edge(scenes, vel, F - 1, hl, p) ? 1 : 0; }
+        X[k] = { frames, scenes, vel, geo, ratio, edges, light: compositeEmitters(a.A, full), n: a.n, bt: compositeEmitters(bt.A, full), nets: Object.fromEntries(Object.entries(nets).map(([m, net]) => [m, compositeEmitters(T.temporalUpscale(net, x, N, N).y, full)])) };
+    }
+    // family C's sky is uniform; the shader's other two are run on family R, its ratios alone: the first seeds from 990000 with a gradient and with a band
+    const skies = [1, 2].map((kind) => { const seed = Array.from({ length: 40 }, (_, i) => 990000 + i).find((q) => UG.skyNumbers(makeScene("R", q).sky).kind === kind) ?? 990000, Sr = makeScene("R", seed), sky = UG.skyNumbers(Sr.sky), motion = [...M.sceneMotion(Sr), ...M.lightMotion(Sr)], fs2 = [F - 2, F - 1], ey = T0.cameraPath(Sr).eyes.slice(-2), scenes = fs2.map((f) => M.sceneAt(Sr, motion, f)), vel = M.velocities(Sr, motion), geo = ey.map((e, i) => T0.firstHits({ ...Sr, scene: scenes[i] }, e, N, N)), rel = RL.relighter({ scenes, sky: Sr.sky, vel });
+        const ratio = new Float64Array(N * N * 3).fill(1), edges = new Uint8Array(N * N); for (let p = 0; p < N * N; p++) { const q = rel(1, geo[1], p); if (q) ratio.set(q, p * 3); edges[p] = edge(scenes, vel, 1, geo[1], p) || (kind === 2 && Math.abs(geo[1].nrm[p * 3 + 1] - sky.c) < 1e-5) ? 1 : 0; }
+        return { kind, seed, sky, ratio, edges, wire: { S: { scene: Sr.scene, eye: Sr.eye, look: Sr.look, up: Sr.up, fovDeg: Sr.fovDeg }, eyes: ey, scenes, vel, sky, geo: geo.map((h) => ({ pos: A(h.pos), nrm: A(h.nrm), obj: A(h.obj) })) } }; });
+    // three hand scenes for what the drawn ones never meet: a blocker arriving beyond the light (it shades nothing), a blocker gone since the frame before, and a
+    // light half as bright then
+    const floor = { centre: [0, -100, 0], radius: 100, albedo: 0.5 }, lamp = (e) => ({ centre: [0, 4, 0], radius: 0.5, albedo: 0, emit: e }), block = (c) => ({ centre: c, radius: 0.8, albedo: 0.5 });
+    const hand = [["beyond the light", [floor, lamp(10), block([0, 6.5, 0])], [floor, lamp(10), block([60, 6.5, 0])]], ["gone since", [floor, lamp(10), block([60, 2, 0])], [floor, lamp(10), block([0, 2, 0])]], ["brighter", [floor, lamp(10), block([0, 2, 0])], [floor, lamp(5), block([0, 2, 0])]]].map(([name, now, then]) => {
+        const Sr = { scene: now, eye: [0, 3, 7], look: [0, 0.5, 0], up: [0, 1, 0], fovDeg: 60 }, sky = { kind: 0, a: 0.2, b: 0, c: 0 }, scenes = [then, now], ey = [Sr.eye, Sr.eye], geo = scenes.map((sc) => T0.firstHits({ ...Sr, scene: sc }, Sr.eye, N, N)), rel = RL.relighter({ scenes, sky: () => 0.2, vel: null });
+        const ratio = new Float64Array(N * N * 3).fill(1), edges = new Uint8Array(N * N); for (let p = 0; p < N * N; p++) { const q = rel(1, geo[1], p); if (q) ratio.set(q, p * 3); edges[p] = edge(scenes, null, 1, geo[1], p) ? 1 : 0; }
+        return { name, ratio, edges, wire: { S: Sr, eyes: ey, scenes, vel: null, sky, geo: geo.map((h) => ({ pos: A(h.pos), nrm: A(h.nrm), obj: A(h.obj) })) } }; });
+    const wire = (q) => ({ frames: q.frames.map((f) => ({ y: A(f.y), shift: f.shift })), scenes: q.scenes, vel: q.vel, geo: q.geo.map((h) => ({ pos: A(h.pos), nrm: A(h.nrm), obj: A(h.obj) })) });
+    const pl = { S: { scene: S.scene, eye: S.eye, look: S.look, up: S.up, fovDeg: S.fovDeg }, sky: UG.skyNumbers(S.sky), eyes, N, full: { cov: A(full.cov), E: A(full.E) }, nets: { U_TN: enc(nets.U_TN), U_TQN: enc(nets.U_TQN) }, cases: { objects: wire(X.objects), all: wire(X.all) }, skies: [...skies, ...hand].map((k) => k.wire) };
+    const q = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 600000, args: { pl }, script: `async (a) => {
+        const P = a.pl, { requestDevice } = await import("/gfx/device.js"), { DenoiseUpscaleGPU } = await import("/render/denoiseUpscaleGPU.mjs");
+        const cv = document.createElement("canvas"); cv.width = 8; cv.height = 8;
+        const dev = await requestDevice(cv, { backend: "webgpu", offscreen: true }), errs = [];
+        if (dev.gpu && dev.gpu.addEventListener) dev.gpu.addEventListener("uncapturederror", (e) => errs.push(String(e.error && e.error.message).slice(0, 200)));
+        const gp = new DenoiseUpscaleGPU(dev), before = Object.keys(gp.p).length, A = (x) => Array.from(x), full = { cov: Float64Array.from(P.full.cov), E: Float64Array.from(P.full.E) }, f64 = (n) => ({ scale: n.scale, layers: n.layers.map((L) => ({ ...L, W: Float64Array.from(L.W), b: Float64Array.from(L.b) })) }), out = {}, refuse = async (f) => { try { await f(); return null; } catch (e) { return e.message; } };
+        for (const [k, c] of Object.entries(P.cases)) {
+            const fr = c.frames.map((f) => ({ y: Float64Array.from(f.y), shift: f.shift })), geo = c.geo.map((x) => ({ pos: Float64Array.from(x.pos), nrm: Float64Array.from(x.nrm), obj: Int32Array.from(x.obj) })), relight = { scenes: c.scenes, vel: c.vel, sky: P.sky };
+            const run = (o) => gp.accumulate(P.S, P.eyes, fr, P.N, P.N, { geo, full, ...o }), b = await run({ relight }), pn = await run({ relight: { ...relight, form: "plain" } }), own = await run({ relight, geo: null }), r = { light: A(b.y), n: A(b.n), kernel: b.kernel, form: b.relit.form, ratio: A(b.relit.ratio), plain: { light: A(pn.y), form: pn.relit.form, ratio: A(pn.relit.ratio) }, own: A(own.y), nets: {} };
+            for (const [m, net] of Object.entries(P.nets)) { gp.setUT(net.scale === 4 ? f64(net) : { layers: f64(net).layers }); r.nets[m] = A((await run({ relight, ut: true })).ut.y); }
+            if (k === "objects") {
+                const still = { scenes: c.scenes.map(() => P.S.scene), vel: null, sky: P.sky }, s = await run({ relight: still }), bt = await run({}); r.still = A(s.y); r.stillRatio = A(s.relit.ratio); r.bt = A(bt.y);
+                r.bad = [await refuse(() => run({ relight: { ...relight, form: "half" } })), await refuse(() => run({ relight, tile: false })), await refuse(() => run({ relight: { ...relight, scenes: c.scenes.slice(1) } }))];
+            }
+            out[k] = r;
+        }
+        const skies = []; for (const c of P.skies) { const g2 = c.geo.map((x) => ({ pos: Float64Array.from(x.pos), nrm: Float64Array.from(x.nrm), obj: Int32Array.from(x.obj) })), fr = c.eyes.map(() => ({ y: new Float64Array(P.N * P.N * 3).fill(0.5), shift: [0, 0] }));
+            const [b, pn] = [await gp.accumulate(c.S, c.eyes, fr, P.N, P.N, { geo: g2, relight: { scenes: c.scenes, vel: c.vel, sky: c.sky } }), await gp.accumulate(c.S, c.eyes, fr, P.N, P.N, { geo: g2, relight: { scenes: c.scenes, vel: c.vel, sky: c.sky, form: "plain" } })]; skies.push({ ratio: A(b.relit.ratio), plain: A(pn.relit.ratio) }); }
+        return { ...out, skies, before, after: Object.keys(gp.p).length, software: /swiftshader/i.test(JSON.stringify(dev.adapterInfo || {})), errs };
+    }` });
+    if (q.skipped) console.log("  SKIP  " + q.reason);
+    else if (!q.ok || !q.result) ok("!! section 228: the device ran the relit history", false, `${q.reason || "no result"} ${JSON.stringify(q.pageErrors || []).slice(0, 400)}`);
+    else {
+        // an image's difference is |a - b| / (1 + |b|), this gate's measure since round 75; a ratio's is over the ratio itself
+        const Q = q.result, imgs = (u, v) => { let far = 0, d = 0, m = 0, w = 0; for (let i = 0; i < v.length; i++) { const e = Math.abs(u[i] - v[i]); if (!(e / (1 + Math.abs(v[i])) <= 1e-4)) far++; w = Math.max(w, e); d += e; m += Math.abs(v[i]); } return { share: 1 - far / v.length, mean: d / m, worst: w }; }, worst = (u, v) => { let w = 0; for (let i = 0; i < v.length; i++) w = Math.max(w, Math.abs(u[i] - v[i])); return w; };
+        const P = {};
+        for (const k of Object.keys(cases)) {
+            let r = 0, off = 0; const c = X[k], d = Q[k], e = c.edges.reduce((a, v) => a + v, 0) / (N * N);
+            for (let p = 0; p < N * N; p++) for (let i = 0; i < 3; i++) { const v = c.ratio[p * 3 + i]; if (Math.abs(v - 1) > 0.01 && i === 0) off++; if (!c.edges[p]) r = Math.max(r, Math.abs(d.ratio[p * 3 + i] - v) / v); }
+            P[k] = { bound: worst(d.ratio, d.plain.ratio), edge: e, ratio: r, off: off / (N * N), light: imgs(d.light, c.light), nets: Object.fromEntries(Object.keys(nets).map((m) => [m, imgs(d.nets[m], c.nets[m])])), own: imgs(d.own, c.light), moved: imgs(c.bt, c.light) };
+        }
+        const still = Math.max(worst(Q.objects.still, Q.objects.bt), worst(Q.objects.stillRatio, new Float64Array(N * N * 3).fill(1))), IM = [["light", (x) => x.light], ["U_TN", (x) => x.nets.U_TN], ["U_TQN", (x) => x.nets.U_TQN]];
+        // the line readH103 reads
+        const l228 = "section 228: the relit history's parity -- " + Object.entries(P).map(([k, x]) => `${k}: bounded ${x.bound.toExponential(3)} edge ${x.edge.toFixed(5)} ratio ${x.ratio.toExponential(3)} ` + IM.map(([m, f]) => `${m} ${f(x).share.toFixed(5)} ${f(x).mean.toExponential(3)}`).join(" ")).join("; ") + `; still ${still.toExponential(3)}`;
+        say(l228);
+        const rd = readH103({ gates: [{ gate: "render/denoiseUpscaleGPU-selfcheck.mjs", ok: true, measured: [l228] }] });
+        ok("!! section 228: the bounded relight pass is the plain one's within 1e-6 at every pixel, with the objects moving and with everything moving, each form dispatched as asked; no WebGPU error", !Q.errs.length && ["objects", "all"].every((k) => P[k].bound <= 1e-6 && worst(Q[k].light, Q[k].plain.light) <= 1e-6 && Q[k].form === "bounded" && Q[k].plain.form === "plain" && Q[k].kernel === "accumR"), `${P.objects.bound.toExponential(2)}, ${P.all.bound.toExponential(2)}; ${Q.errs.join("; ")}`);
+        ok("!! ...its ratios are relighter's within 1e-4 at every pixel that is not an edge pixel, those at most 2 % of the frame; the ratio is off 1 by over 1 % on more than 5 % of it", ["objects", "all"].every((k) => P[k].ratio <= 1e-4 && P[k].edge <= 0.02 && P[k].off > 0.05), Object.entries(P).map(([k, x]) => `${k}: worst ${x.ratio.toExponential(2)}, edges ${(100 * x.edge).toFixed(2)} %, off 1 ${(100 * x.off).toFixed(1)} %`).join("; "));
+        ok("!! *** Bt_SV's light, U_TN's image and U_TQN's on it are the CPU's: at least 99 % of values within 1e-4, the mean difference at most 1e-4 of the mean -- and the light is not Bt's ***", ["objects", "all"].every((k) => IM.every(([, f]) => f(P[k]).share >= 0.99 && f(P[k]).mean <= 1e-4) && P[k].moved.share < 0.9),
+            Object.entries(P).map(([k, x]) => `${k}: ` + IM.map(([m, f]) => `${m} ${(100 * f(x).share).toFixed(2)} % ${f(x).mean.toExponential(1)} (worst ${f(x).worst.toExponential(1)})`).join(", ")).join("; "));
+        ok("  ...the history lengths too: a mover's at most 3, every pixel's the CPU's within 1e-4 on 99 % of the frame", ["objects", "all"].every((k) => { const hl = X[k].geo[F - 1]; let far = 0; for (let p = 0; p < N * N; p++) { if (Math.abs(Q[k].n[p] - X[k].n[p]) > 1e-4) far++; if (hl.obj[p] >= 0 && X[k].vel[hl.obj[p]] && Q[k].n[p] > 3) return false; } return far <= 0.01 * N * N; }));
+        ok("  ...and with the device's own first hits, each frame's traced from its own spheres, the light is the CPU's on 97 % of values", ["objects", "all"].every((k) => P[k].own.share >= 0.97), Object.entries(P).map(([k, x]) => `${k} ${(100 * x.own.share).toFixed(2)} %`).join(", "));
+        ok("!! section 228: with nothing moving every ratio is 1 and the relit light is Bt's within 1e-6", still <= 1e-6, still.toExponential(2));
+        const sk2 = [...skies, ...hand].map((k, i) => { let w = 0, n = 0; for (let p = 0; p < N * N; p++) { if (k.edges[p]) { n++; continue; } for (let c = 0; c < 3; c++) w = Math.max(w, Math.abs(Q.skies[i].ratio[p * 3 + c] - k.ratio[p * 3 + c]) / k.ratio[p * 3 + c]); } return { w, e: n / (N * N), b: worst(Q.skies[i].ratio, Q.skies[i].plain), off: k.ratio.filter((v) => Math.abs(v - 1) > 0.01).length / (3 * N * N) }; });
+        ok("!! ...and under family R's other two skies, a gradient and a band, the ratios are relighter's within 1e-4 off the edge pixels, bounded and plain the same within 1e-6", sk2.slice(0, 2).every((x) => x.w <= 1e-4 && x.e <= 0.03 && x.b <= 1e-6 && x.off > 0.02), sk2.slice(0, 2).map((x, i) => `${["gradient", "band"][i]} (R ${skies[i].seed}): worst ${x.w.toExponential(2)}, edges ${(100 * x.e).toFixed(2)} %, off 1 ${(100 * x.off).toFixed(1)} %`).join("; "));
+        ok("!! ...and on three hand scenes: a blocker beyond the light leaves every ratio 1, one gone since the frame before and a light half as bright then do not -- relighter's ratios, bounded and plain alike", sk2.slice(2).every((x) => x.w <= 1e-4 && x.e <= 0.05 && x.b <= 1e-6) && sk2[2].off === 0 && sk2[3].off > 0.01 && sk2[4].off > 0.2,
+            sk2.slice(2).map((x, i) => `${hand[i].name}: worst ${x.w.toExponential(2)}, bounded ${x.b.toExponential(1)}, edges ${(100 * x.e).toFixed(2)} %, off 1 ${(100 * x.off).toFixed(1)} %`).join("; "));
+        ok("  readH103 reads the parity line back, and holds it", rd.parity === true && rd.par.objects.edge === +P.objects.edge.toFixed(5) && rd.par.all.nets.U_TQN.mean === +P.all.nets.U_TQN.mean.toExponential(3));
+        ok("  a runner that does not relight compiles nothing new (the three pipelines are built on first use); a form it does not have, the untiled accumulation and a missing frame are refused by name", Q.after === Q.before + 3 && /"bounded" or "plain"/.test(Q.objects.bad[0] || "") && /tile: false/.test(Q.objects.bad[1] || "") && /7 for 8 frames/.test(Q.objects.bad[2] || ""));
+    }
+    // on the CPU: the sky's numbers, the packing, the texts
+    const thr = (f) => { try { f(); return null; } catch (e) { return e.message; } }, sk = UG.skyNumbers, ball = (c, r, o = {}) => ({ centre: c, radius: r, albedo: 0.5, ...o });
+    const three = ["R", "C"].flatMap((f) => Array.from({ length: 40 }, (_, i) => makeScene(f, 990000 + i))), val = (n, y) => (n.kind === 1 ? n.a + n.b * 0.5 * (y + 1) : n.kind === 2 && y > n.c ? n.b : n.a);
+    ok("!! skyNumbers reads the three skies the scenes draw as functions of the height, within 1e-9 at 101 other heights over 80 scenes, all three kinds met, and refuses any other by name",
+        three.every((s) => { const n = sk(s.sky); return Array.from({ length: 101 }, (_, i) => -0.997 + i * 0.0199).every((y) => Math.abs(val(n, y) - s.sky([Math.sqrt(1 - y * y), y, 0])) < 1e-9); }) && new Set(three.map((s) => sk(s.sky).kind)).size === 3 && /none of them/.test(thr(() => sk((d) => d[1] * d[1])) || "") && /none of them/.test(thr(() => sk((d) => [1, d[1], 0])) || ""));
+    const now = [ball([0, -10, 0], 10), ball([0, 1, 0], 0.5), ball([1, 1, 0], 0.5, { F0: [1, 1, 1] }), ball([0, 4, 0], 0.5, { emit: 5 })], then = [now[0], ball([0.1, 1, 0], 0.5), now[2], now[3]], pk = UG.packRelight(now, then, [null, [-0.1, 0, 0], null, null]), fg = [3, 7, 11, 15].map((i) => pk.tab[i]), fl = UG.RELIGHT_FLAGS;
+    ok("  packRelight: each sphere's velocity and flags -- mover 1, relit 2, moved 4 -- off the two frames; too many spheres or lights, or a light in one frame only, refused by name", fg.join() === [fl.relit, fl.mover + fl.relit + fl.moved, 0, 0].join() && fg[1] === 7 && UG.RELIGHT_SPHERES === 32 && UG.RELIGHT_LIGHTS === 8 && UG.packRelight(Array(UG.RELIGHT_SPHERES).fill(now[1]), Array(UG.RELIGHT_SPHERES).fill(now[1])).tab.length === 128 && pk.tab[4] === Math.fround(-0.1) && pk.sph.length === 32 && /holds 32 spheres and 8 lights/.test(thr(() => UG.packRelight(Array(33).fill(now[1]), Array(33).fill(now[1]))) || "") && /holds 32/.test(thr(() => UG.packRelight(Array(9).fill(now[3]), Array(9).fill(now[3]))) || "") && /same spheres and lights/.test(thr(() => UG.packRelight(now, [...then.slice(0, 3), ball([0, 4, 0], 0.5)])) || ""));
+    const ru = UG.relightUniform(64, 48, 9, { kind: 2, a: 0.1, b: 0.5, c: -0.2 });
+    ok("  the three texts validate and say the rule's own constants; the relit accumulation is the tiled one's with its replacements, which a changed text refuses; the uniform is the frame, the spheres and the sky",
+        [UG.RELIGHT_WGSL, UG.RELIGHT_BOUND_WGSL, UG.ACCUM_RELIT_WGSL].every((t) => validateWgsl(t).length === 0) && UG.RELIGHT_REACH === 0.7 && UG.RELIGHT_BOUND_WGSL.includes(`<= s.w + ${UG.RELIGHT_REACH} * rl + ${UG.RELIGHT_SLACK}`) && !UG.RELIGHT_WGSL.includes("fn may(") && UG.accumRelitWgsl(UG.ACCUM_TILE_WGSL) === UG.ACCUM_RELIT_WGSL && /occurs 0 times/.test(thr(() => UG.accumRelitWgsl("x")) || "") &&
+        [...new Uint32Array(ru.buffer, 0, 4)].join() === "64,48,9,2" && [...new Float32Array(ru.buffer, 16, 3)].every((v, i) => v === Math.fround([0.1, 0.5, -0.2][i])) && Object.keys(UG.RELIGHT_FORMS).join() === "bounded,plain");
+    const src = fs.readFileSync(path.join(ENG, "render", "denoiseUpscaleGPU.mjs"), "utf8"), tb = src.slice(src.indexOf("const RELIT_STEPS = []"), src.indexOf("const step = { covHalf"));
+    ok("  the timed passes read the frame before: its first hits traced from the frame before's spheres and given to the accumulation as prevGeo, and each motion its own spheres (read off the source: no time says which hits a pass was given)", tb.includes('this.p.hits.bind("sph", b.sphP).bind("geo", gP)') && tb.includes('bind("prevGeo", gP).bind("curGeo", geoB)') && tb.includes("this._relightBufs(S.scene, M.then, M.vel, W, H, sky)") && tb.includes('[["O", rlT.objects], ["A", rlT.all]]'));
+    ok("  what no figure here shows, off the texts: the bounded pass stops where nothing that moved reaches, both write exactly 1 where the light is the same (a GPU's x / x may miss it), and the relit accumulation measures the depth and the angle at the point now",
+        UG.RELIGHT_BOUND_WGSL.includes("if (!touched) { return; }") && [UG.RELIGHT_WGSL, UG.RELIGHT_BOUND_WGSL].every((t) => t.includes("vec3<f32>(1.0), now == then)")) && UG.ACCUM_RELIT_WGSL.includes("let dist = length(Pc - u.curEye.xyz);") && UG.ACCUM_RELIT_WGSL.includes("dot(N, u.curEye.xyz - Pc) / dist"));
 }
 
 console.log("\n7. SECTION 98: ROUND 33'S VERDICT, RE-DERIVED FROM THE FOUR REPORTS AS COMMITTED");

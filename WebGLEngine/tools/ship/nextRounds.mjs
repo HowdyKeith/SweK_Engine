@@ -3509,6 +3509,20 @@ export const NEXT_ROUNDS = [
         why: "Section 217 fixed it: a qualifying U_TQN replaces U_TQ once its chain and page check passes. U_TQ's own ratio there was 1.221-1.230 against 1.25, so the margin is measured, not assumed.",
     },
     {
+        id: "fsr4-relit-history",
+        blocker: "CLOSED",
+        what: "CLOSED, ALL FOUR HOLD (section 227, 2026-12-24): with the objects moving, the history multiplied by the change in direct light at its surface point is 8.87 % ahead of Bt (47 of 48); with the movers' vectors and a 3-frame cap, U_TN on it is 17.98 % ahead of U_TN on Bt and U_TQN 17.14 % (43 of 48 each). All eight cells are CLEAR. Five scenes lose, all R, on the movers: the worst by 36 %.",
+        how: "Job r102-test at 4bd166c2 on Greener; render/denoise-results-upscale-relight-r102.json (sha-256 aa08c014...7a05a6deb) committed unread at f7da4ee1. Re-derived by render/relightHistory-selfcheck.mjs section 4.",
+        why: "With the objects moving Bt was no better than one frame (section 225), and rounds 79 and 80 only ever changed the mover pixels.",
+    },
+    {
+        id: "fsr4-relit-device",
+        blocker: "OPEN",
+        what: "Round 103 (section 228), CODED, AWAITING THE RIG: the relit history on the device -- the relight pass plain and bounded, the relit accumulation -- matched to render/relightHistory.mjs on SwiftShader; H103 asks each GPU whether its own chain with it costs at most 1.10 x, with the objects moving and with everything moving.",
+        how: "realGpuRun --only denoise on the GTX 1080 and the Intel: a warm-up w, then a and b (denoise-rig-s228-{w,a,b}-{gtx1080,intel}.json). readH103 and h103 read them; section 229 is the verdict.",
+        why: "Section 227: the relit history takes 18 % off U_TN's error and 17 % off U_TQN's when objects move, and its cost on a GPU was unknown. Still open after it: metal movers and their vectors, meshes, and any live page.",
+    },
+    {
         id: "fsr4-motion-default-nets",
         blocker: "CLOSED",
         what: "CLOSED, BOTH NETS STAY (section 225, 2026-12-23): on 48 scenes with the objects or the lights moving, all eight cells of the harm rule are CLEAR. One hypothesis of four holds: U_TN over U_TH with the lights moving, +1.10 % (p 0.0037); with the objects moving +0.83 % (p 0.0056) is under the 1 % rule. U_TQN over U_TQ is not shown: +0.40 % with the lights, -0.08 % with the objects. Still, on the same scenes, U_TN is +1.04 % and U_TQN +0.43 %, less than the 1.63 % and 1.30 % that chose them.",

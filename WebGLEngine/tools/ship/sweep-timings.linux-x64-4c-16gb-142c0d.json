@@ -461,7 +461,8 @@
   "tools/ship/underBar-selfcheck.mjs": 8493,
   "tools/ship/bomberSharperSights-selfcheck.mjs": 6525,
   "tools/ship/bomberJet3Confirm-selfcheck.mjs": 3110,
-  "tools/ship/bomberShipSights-selfcheck.mjs": 6159
+  "tools/ship/bomberShipSights-selfcheck.mjs": 6159,
+  "render/relightHistory-selfcheck.mjs": 50942
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -922,7 +923,8 @@
   "tools/ship/underBar-selfcheck.mjs": "2026-12-24T05:23:36.679Z",
   "tools/ship/bomberSharperSights-selfcheck.mjs": "2026-12-25T02:37:13.963Z",
   "tools/ship/bomberJet3Confirm-selfcheck.mjs": "2026-12-25T03:30:08.154Z",
-  "tools/ship/bomberShipSights-selfcheck.mjs": "2026-12-25T04:33:30.446Z"
+  "tools/ship/bomberShipSights-selfcheck.mjs": "2026-12-25T04:33:30.446Z",
+  "render/relightHistory-selfcheck.mjs": "2026-12-24T14:48:18.194Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1383,7 +1385,8 @@
   "tools/ship/underBar-selfcheck.mjs": "alone",
   "tools/ship/bomberSharperSights-selfcheck.mjs": "alone",
   "tools/ship/bomberJet3Confirm-selfcheck.mjs": "alone",
-  "tools/ship/bomberShipSights-selfcheck.mjs": "alone"
+  "tools/ship/bomberShipSights-selfcheck.mjs": "alone",
+  "render/relightHistory-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1844,7 +1847,8 @@
   "tools/ship/underBar-selfcheck.mjs": 0,
   "tools/ship/bomberSharperSights-selfcheck.mjs": 0,
   "tools/ship/bomberJet3Confirm-selfcheck.mjs": 0,
-  "tools/ship/bomberShipSights-selfcheck.mjs": 0
+  "tools/ship/bomberShipSights-selfcheck.mjs": 0,
+  "render/relightHistory-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -3807,6 +3811,11 @@
    6439,
    6100,
    6159
+  ],
+  "render/relightHistory-selfcheck.mjs": [
+   53248,
+   48410,
+   50942
   ]
  }
 }

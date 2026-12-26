@@ -303,7 +303,8 @@
   "tools/ship/keptPrivate-selfcheck.mjs": 1253,
   "tools/ship/peersCheckIn-selfcheck.mjs": 2114,
   "tools/ship/flyEscapeOpenEye-selfcheck.mjs": 23701,
-  "tools/ship/flyEscapeJump-selfcheck.mjs": 20276
+  "tools/ship/flyEscapeJump-selfcheck.mjs": 20276,
+  "render/relightHistory-selfcheck.mjs": 13726
  },
  "at": {
   "brain/deciderAdvisor-selfcheck.mjs": "2026-11-05T13:21:59.994Z",
@@ -606,7 +607,8 @@
   "tools/ship/keptPrivate-selfcheck.mjs": "2026-12-25T22:17:53.657Z",
   "tools/ship/peersCheckIn-selfcheck.mjs": "2026-12-26T00:35:28.201Z",
   "tools/ship/flyEscapeOpenEye-selfcheck.mjs": "2026-12-25T05:55:01.813Z",
-  "tools/ship/flyEscapeJump-selfcheck.mjs": "2026-12-25T05:55:01.813Z"
+  "tools/ship/flyEscapeJump-selfcheck.mjs": "2026-12-25T05:55:01.813Z",
+  "render/relightHistory-selfcheck.mjs": "2026-12-24T01:14:05.530Z"
  },
  "kinds": {
   "brain/deciderAdvisor-selfcheck.mjs": "alone",
@@ -909,7 +911,8 @@
   "tools/ship/keptPrivate-selfcheck.mjs": "alone",
   "tools/ship/peersCheckIn-selfcheck.mjs": "alone",
   "tools/ship/flyEscapeOpenEye-selfcheck.mjs": "alone",
-  "tools/ship/flyEscapeJump-selfcheck.mjs": "alone"
+  "tools/ship/flyEscapeJump-selfcheck.mjs": "alone",
+  "render/relightHistory-selfcheck.mjs": "alone"
  },
  "codes": {
   "brain/deciderAdvisor-selfcheck.mjs": 0,
@@ -1212,7 +1215,8 @@
   "tools/ship/keptPrivate-selfcheck.mjs": 0,
   "tools/ship/peersCheckIn-selfcheck.mjs": 0,
   "tools/ship/flyEscapeOpenEye-selfcheck.mjs": 0,
-  "tools/ship/flyEscapeJump-selfcheck.mjs": 0
+  "tools/ship/flyEscapeJump-selfcheck.mjs": 0,
+  "render/relightHistory-selfcheck.mjs": 0
  },
  "serialRing": {
   "brain/deciderAdvisor-selfcheck.mjs": [
@@ -2472,6 +2476,11 @@
   ],
   "tools/ship/flyEscapeJump-selfcheck.mjs": [
    20276
+  ],
+  "render/relightHistory-selfcheck.mjs": [
+   13421,
+   13422,
+   13726
   ]
  }
 }

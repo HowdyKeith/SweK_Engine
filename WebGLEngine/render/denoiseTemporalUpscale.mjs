@@ -84,13 +84,17 @@ export function shiftResample(img3, W, H, dx, dy) {
  * luminance of the current frame's 3 x 3 neighbourhood (the clamp's window); the current frame's blend weight is max(1 / n', min(1, r / lumTau)), n' Bt's
  * capped length, and the stored length is 1 / that weight -- so a pixel whose shading changed by lumTau or more restarts from the current frame. With it the
  * result also carries `restarted`, the share of valid pixel-frames that restarted (weight 1 where n' > 1). Without it, Bt exactly.
+ * Round 102 (section 226): `relight` (render/relightHistory.mjs's relighter) multiplies a valid pixel's history by the light's change at its surface point,
+ * before the clamp; the result then carries `relitShare`, the share of the last frame's pixels whose ratio is off 1 by more than 1 %. `moverCap`, with
+ * `vel`, holds the history length on a mover pixel at that many frames.
  */
 export const LUM_W = Object.freeze([0.2126, 0.7152, 0.0722]);
 export const LUM_EPS = 1e-4;
-export function accumulateUpscaled(frames, geo, W, H, { clamp = true, vel = null, moverGamma = null, lumTau = null } = {}) {
+export function accumulateUpscaled(frames, geo, W, H, { clamp = true, vel = null, moverGamma = null, lumTau = null, relight = null, moverCap = null } = {}) {
     if (frames.length !== geo.length || !frames.length) throw new Error(`denoiseTemporalUpscale: ${frames.length} frames against ${geo.length} first-hit buffers`);
     if (lumTau !== null && !(clamp && Number.isFinite(lumTau) && lumTau > 0)) throw new Error(`denoiseTemporalUpscale: the luminance rejection is a positive tau after the clamp -- got ${lumTau}${clamp ? "" : " with no clamp"}`);
-    let restartedN = 0, validN = 0;
+    if (moverCap !== null && !(vel && Number.isInteger(moverCap) && moverCap >= 1 && moverCap <= FRAMES)) throw new Error(`denoiseTemporalUpscale: the movers' cap is 1 to ${FRAMES} frames with the movers' velocities -- got ${moverCap}${vel ? "" : " with no velocities"}`);
+    let restartedN = 0, validN = 0, relitN = 0;
     const N = W * H;
     let A = shiftResample(frames[0].y, W, H, frames[0].shift[0], frames[0].shift[1]), n = new Float64Array(N).fill(1);
     for (let f = 1; f < frames.length; f++) {
@@ -101,6 +105,7 @@ export function accumulateUpscaled(frames, geo, W, H, { clamp = true, vel = null
             if (!valid[p]) { n2[p] = 1; for (let c = 0; c < 3; c++) A2[p * 3 + c] = cur[p * 3 + c]; continue; }
             let np = 0; const hist = [0, 0, 0];
             for (let k = 0; k < 4; k++) { const q = taps[4 * p + k]; if (q < 0) continue; const wk = wts[4 * p + k]; np += wk * n[q]; for (let c = 0; c < 3; c++) hist[c] += wk * A[q * 3 + c]; }
+            if (relight) { const k = relight(f, geo[f], p); if (k) { for (let c = 0; c < 3; c++) hist[c] *= k[c]; if (f === frames.length - 1 && k.some((v) => Math.abs(v - 1) > 0.01)) relitN++; } }
             if (clamp) for (let c = 0; c < 3; c++) {
                 let lo = Infinity, hi = -Infinity;
                 for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -120,7 +125,7 @@ export function accumulateUpscaled(frames, geo, W, H, { clamp = true, vel = null
                 const mu = s1 / k, sd = Math.sqrt(Math.max(0, s2 / k - mu * mu));
                 hist[c] = Math.min(Math.max(hist[c], mu - moverGamma * sd), mu + moverGamma * sd);
             }
-            const nn = Math.min(np + 1, FRAMES);
+            const nn = Math.min(np + 1, moverCap !== null && vel[geo[f].obj[p]] ? moverCap : FRAMES);
             if (lumTau !== null) {
                 let mu = 0, k = 0;
                 for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -140,6 +145,7 @@ export function accumulateUpscaled(frames, geo, W, H, { clamp = true, vel = null
         }
         A = A2; n = n2;
     }
+    if (relight) return { A, n, relitShare: relitN / N };
     return lumTau === null ? { A, n } : { A, n, restarted: validN ? restartedN / validN : 0 };
 }
 
