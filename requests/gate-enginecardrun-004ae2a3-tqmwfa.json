@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-enginecardrun-004ae2a3-tqmwfa",
+ "kind": "gate",
+ "gate": "tools/ship/engineCardRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-26T03:59:34Z",
+ "commit": "004ae2a3a2fa003199041219597fd6aa5b87041c",
+ "by": "vm",
+ "timeoutS": 2400,
+ "note": "The engine page on the GTX 1080: speed with hills and trees, 3D scans, all 94 demos. About 10 minutes, no window. Best while the PC is otherwise quiet."
+}
