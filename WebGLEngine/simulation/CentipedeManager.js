@@ -274,20 +274,20 @@ export class CentipedeManager {
             const b2 = ((i + 1) % SIDES) + 1;
             const t1 = SIDES + i + 1;
             const t2 = SIDES + ((i + 1) % SIDES) + 1;
-            // CCW from outside: b1, b2, t2, t1
-            fLines.push(`f ${b1} ${b2} ${t2} ${t1}`);
+            // CCW from outside: b1, t1, t2, b2 (the ring runs clockwise seen from above)
+            fLines.push(`f ${b1} ${t1} ${t2} ${b2}`);
         }
         // Bottom triangle fan (CCW from below = outward facing)
         for (let i = 0; i < SIDES; i++) {
             const b1 = i + 1;
             const b2 = ((i + 1) % SIDES) + 1;
-            fLines.push(`f ${botCenter} ${b2} ${b1}`);
+            fLines.push(`f ${botCenter} ${b1} ${b2}`);
         }
         // Top triangle fan (CCW from above = outward facing)
         for (let i = 0; i < SIDES; i++) {
             const t1 = SIDES + i + 1;
             const t2 = SIDES + ((i + 1) % SIDES) + 1;
-            fLines.push(`f ${topCenter} ${t1} ${t2}`);
+            fLines.push(`f ${topCenter} ${t2} ${t1}`);
         }
         const obj = `# centipede_leg (v738 stick)\n${vLines.join("\n")}\n${fLines.join("\n")}\n`;
         try {

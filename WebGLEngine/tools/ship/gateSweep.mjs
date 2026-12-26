@@ -17586,6 +17586,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "three gates: the ground past the loaded chunks against the ground the world really builds; a flat floor in the sun and the shadow of a pillar on it, read back as pixels from a headless browser; and the check that opens the pages before a release, on a small tree of pages broken in the ways a page can be. Each run alone on the merged tree, exit 0, and swept as its header logs.",
     }),
+    since701: Object.freeze({
+        at: "the built-in models the right way out, 2026-12-25", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "gpu/builtinModels-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "one gate: every model written into the engine's files, and every one its code makes, has each face turned outward and names only corners it has. 11 sabotages, all red.",
+    }),
     since700: Object.freeze({
         at: "the city of blocks, 2026-12-25", swept: 1, green: 1, red: 0,
         added: Object.freeze([

@@ -1119,8 +1119,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-24 (the evening's colors, the corner shading, place names and trees): +4 gates, pictureTint, cornerShade, placeNames and landTrees, the shared spelling: 3285/3250/3191/3076 -> 3289/3254/3195/3080. Read off the gate.
     // 2026-12-25 (the two joined): 3290/3255/3196/3081. Read off the gate.
     // 2026-12-25 (the city of blocks): +1 gate, cityBlocks, the shared spelling: 3290/3255/3196/3081 -> 3291/3256/3197/3082. Read off the gate.
-    gates: 3291, usesOk: 3256, definesOk: 3197, importsOk: 0,
-    distinctDefinitions: 77, nameFirst: 3082, condFirst: 100, unknownSignature: 74,
+    // 2026-12-25 (the models the right way out): +1 gate, builtinModels, the shared spelling: 3291/3256/3197/3082 -> 3292/3257/3198/3083. Read off the gate.
+    gates: 3292, usesOk: 3257, definesOk: 3198, importsOk: 0,
+    distinctDefinitions: 77, nameFirst: 3083, condFirst: 100, unknownSignature: 74,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

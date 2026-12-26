@@ -782,12 +782,12 @@ v -0.3  0.3 -0.3
 v  0.3  0.3 -0.3
 v  0.3  0.3  0.3
 v -0.3  0.3  0.3
-f 1 4 3 2
-f 5 6 7 8
-f 1 2 6 5
-f 2 3 7 6
-f 3 4 8 7
-f 4 1 5 8
+f 1 2 3 4
+f 5 8 7 6
+f 1 5 6 2
+f 2 6 7 3
+f 3 7 8 4
+f 4 8 5 1
 `;
         tasks.push(this.assetLoader.installOBJText("asteroids_bullet", bulletOBJ));
         // v737 — UFO mesh: classic flying-saucer disc. Vertices form a
@@ -802,18 +802,18 @@ v -0.75 0 1.30
 v -1.5 0 0
 v -0.75 0 -1.30
 v 0.75 0 -1.30
-f 1 3 4
-f 1 4 5
-f 1 5 6
-f 1 6 7
-f 1 7 8
-f 1 8 3
-f 2 4 3
-f 2 5 4
-f 2 6 5
-f 2 7 6
-f 2 8 7
-f 2 3 8
+f 1 4 3
+f 1 5 4
+f 1 6 5
+f 1 7 6
+f 1 8 7
+f 1 3 8
+f 2 3 4
+f 2 4 5
+f 2 5 6
+f 2 6 7
+f 2 7 8
+f 2 8 3
 `;
         tasks.push(this.assetLoader.installOBJText("asteroids_ufo", ufoOBJ));
         // v737 — UFO bullet: small cube (engine renders with kind color)
@@ -826,12 +826,12 @@ v -0.25  0.25 -0.25
 v  0.25  0.25 -0.25
 v  0.25  0.25  0.25
 v -0.25  0.25  0.25
-f 1 4 3 2
-f 5 6 7 8
-f 1 2 6 5
-f 2 3 7 6
-f 3 4 8 7
-f 4 1 5 8
+f 1 2 3 4
+f 5 8 7 6
+f 1 5 6 2
+f 2 6 7 3
+f 3 7 8 4
+f 4 8 5 1
 `;
         tasks.push(this.assetLoader.installOBJText("asteroids_ufobullet", ufoBulletOBJ));
         await Promise.all(tasks);

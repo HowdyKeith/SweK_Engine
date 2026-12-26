@@ -146,7 +146,8 @@
   "render/cornerShade-selfcheck.mjs": 6459,
   "world/placeNames-selfcheck.mjs": 1268,
   "render/landTrees-selfcheck.mjs": 5247,
-  "world/cityBlocks-selfcheck.mjs": 639
+  "world/cityBlocks-selfcheck.mjs": 639,
+  "gpu/builtinModels-selfcheck.mjs": 309
  },
  "at": {
   "tools/ship/cloneProvision-selfcheck.mjs": "2026-09-25T03:35:16.858Z",
@@ -292,7 +293,8 @@
   "render/cornerShade-selfcheck.mjs": "2026-12-24T15:49:14.815Z",
   "world/placeNames-selfcheck.mjs": "2026-12-24T15:49:16.266Z",
   "render/landTrees-selfcheck.mjs": "2026-12-24T15:49:21.695Z",
-  "world/cityBlocks-selfcheck.mjs": "2026-12-26T03:09:06.000Z"
+  "world/cityBlocks-selfcheck.mjs": "2026-12-26T03:09:06.000Z",
+  "gpu/builtinModels-selfcheck.mjs": "2026-12-26T03:25:34.000Z"
  },
  "kinds": {
   "tools/ship/cloneProvision-selfcheck.mjs": "alone",
@@ -438,7 +440,8 @@
   "render/cornerShade-selfcheck.mjs": "alone",
   "world/placeNames-selfcheck.mjs": "alone",
   "render/landTrees-selfcheck.mjs": "alone",
-  "world/cityBlocks-selfcheck.mjs": "alone"
+  "world/cityBlocks-selfcheck.mjs": "alone",
+  "gpu/builtinModels-selfcheck.mjs": "alone"
  },
  "codes": {
   "tools/ship/cloneProvision-selfcheck.mjs": 0,
@@ -584,7 +587,8 @@
   "render/cornerShade-selfcheck.mjs": 0,
   "world/placeNames-selfcheck.mjs": 0,
   "render/landTrees-selfcheck.mjs": 0,
-  "world/cityBlocks-selfcheck.mjs": 0
+  "world/cityBlocks-selfcheck.mjs": 0,
+  "gpu/builtinModels-selfcheck.mjs": 0
  },
  "serialRing": {
   "tools/ship/frozenRecords-selfcheck.mjs": [
@@ -1263,6 +1267,9 @@
   ],
   "world/cityBlocks-selfcheck.mjs": [
    639
+  ],
+  "gpu/builtinModels-selfcheck.mjs": [
+   309
   ]
  }
 }

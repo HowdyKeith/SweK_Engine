@@ -6881,10 +6881,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "models-wound-inward",
-        blocker: "OPEN -- counted on 2026-12-25 by the signed volume of each model.",
-        what: "Twenty-nine built-in text (OBJ) models have their faces wound inward and bring no normals, so the light falls on the wrong side of them: fifteen in world/OllamaLevelGenerator.js (pickups, chest, throne, altar, ...), three in simulation/AsteroidsDemo.js, three in simulation/CruiseDemo.js, the four default creatures in gpu/defaultMeshes.js, two in world/carrierAssets.js, and the cube in world/birthTestBench.js. OGRE_BOAT_OBJ could not be read: one of its faces may name a corner that is not there.",
-        how: "Reverse each face line of those models, and add a check that takes the signed volume of every built-in text model. Look at the pickups and the Asteroids UFO before and after.",
-        why: "The owner asked for it to be kept here on 2026-12-25.",
+        blocker: "CLOSED -- 2026-12-25: every built-in model is the right way out, and gpu/builtinModels-selfcheck.mjs looks at each face of each.",
+        what: "Twenty-nine built-in text (OBJ) models had faces wound inward and brought no normals, so the light fell on the wrong side of them: props, pickups, carriers, the default creatures, and the models of Asteroids and Cruise. Four makers of models had the same fault: the centipede's legs, the ball and the cone of an AI's build script, and the top and bottom of every shape made of voxels.",
+        how: "Done, face by face: the creatures were half right and half wrong, so turning whole models round would not have done. The boat carrier's bow named a corner that was not there, the throne's back had no front, and the key had one face twice; mended too.",
+        why: "The owner asked for it on 2026-12-25.",
     },
     {
         id: "block-city-colors",
