@@ -46,8 +46,8 @@ const post = (o) => fetch(AT + "/lighthouse/checkin", { method: "POST", headers:
 // ---- 1. THE SCRIPT A PEER RUNS, AGAINST THE BRIDGE'S OWN HANDLER ----
 {
     console.log("1. a peer checks in");
-    fs.writeFileSync(path.join(HOME, "quick.mjs"), `import { register } from "node:module"; register("data:text/javascript," + encodeURIComponent('export async function resolve(name, more, next) { if (name.endsWith("/peerReport.mjs")) throw new Error("left out by this gate"); return next(name, more); }'));\n`);
-    const said = await new Promise((done) => { let out = ""; const p = spawn(process.execPath, ["--import", pathToFileURL(path.join(HOME, "quick.mjs")).href, path.join(ENG, "tools/roundhouse/lighthouse_checkin.mjs"), AT], { cwd: HOME, env: { ...process.env, PORT: String(PORT), SWEK_LIGHTHOUSE_MEMO: path.join(HOME, "memo") } }); p.stdout.on("data", (d) => out += d); p.stderr.on("data", (d) => out += d); p.on("close", (code) => done({ code, out })); });
+    const quick = pathToFileURL(path.join(HOME, "quick.mjs")).href; fs.writeFileSync(new URL(quick), `import { register } from "node:module"; register("data:text/javascript," + encodeURIComponent('export async function resolve(name, more, next) { if (name.endsWith("/peerReport.mjs")) throw new Error("left out by this gate"); return next(name, more); }'));\n`);
+    const said = await new Promise((done) => { let out = ""; const p = spawn(process.execPath, ["--import", quick, path.join(ENG, "tools/roundhouse/lighthouse_checkin.mjs"), AT], { cwd: HOME, env: { ...process.env, PORT: String(PORT), SWEK_LIGHTHOUSE_MEMO: path.join(HOME, "memo") } }); p.stdout.on("data", (d) => out += d); p.stderr.on("data", (d) => out += d); p.on("close", (code) => done({ code, out })); });
     const j = await list(), r = (j.summary.rows || [])[0] || {};
     ok("the script gets in, and the list has one peer", said.code === 0 && j.summary.peerCount === 1 && r.host === os.hostname(), said.code === 0 ? "" : said.out.slice(-300));
     ok("!! the list says which build the peer runs", r.engineVersion === VERSION, String(r.engineVersion));

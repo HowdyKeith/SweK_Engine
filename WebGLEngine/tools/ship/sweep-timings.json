@@ -3313,7 +3313,6 @@
   "tools/ship/townCamera-selfcheck.mjs": 39600,
   "tools/ship/townHeadset-selfcheck.mjs": 18500,
   "tools/ship/townScreen-selfcheck.mjs": 56000,
-  "tools/ship/peersCheckIn-selfcheck.mjs": 1854,
   "tools/ship/townPlaysPinball-selfcheck.mjs": 8090,
   "tools/ship/townTv-selfcheck.mjs": 47310,
   "tools/ship/webLive-selfcheck.mjs": 51031
@@ -6511,7 +6510,6 @@
   "tools/ship/townCamera-selfcheck.mjs": 0,
   "tools/ship/townHeadset-selfcheck.mjs": 0,
   "tools/ship/townScreen-selfcheck.mjs": 0,
-  "tools/ship/peersCheckIn-selfcheck.mjs": 0,
   "tools/ship/townPlaysPinball-selfcheck.mjs": 0,
   "tools/ship/townTv-selfcheck.mjs": 0,
   "tools/ship/webLive-selfcheck.mjs": 0
@@ -9709,7 +9707,6 @@
   "tools/ship/townCamera-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
   "tools/ship/townHeadset-selfcheck.mjs": "2026-12-25T06:22:22.000Z",
   "tools/ship/townScreen-selfcheck.mjs": "2026-12-25T17:59:29.000Z",
-  "tools/ship/peersCheckIn-selfcheck.mjs": "2026-12-25T23:54:17.000Z",
   "tools/ship/townPlaysPinball-selfcheck.mjs": "2026-12-25T17:59:29.000Z",
   "tools/ship/townTv-selfcheck.mjs": "2026-12-25T22:43:14.000Z",
   "tools/ship/webLive-selfcheck.mjs": "2026-12-26T00:04:09.000Z"
@@ -12825,7 +12822,6 @@
   "tools/ship/townCamera-selfcheck.mjs": 60000,
   "tools/ship/townHeadset-selfcheck.mjs": 60000,
   "tools/ship/townScreen-selfcheck.mjs": 60000,
-  "tools/ship/peersCheckIn-selfcheck.mjs": 60000,
   "tools/ship/townPlaysPinball-selfcheck.mjs": 60000,
   "tools/ship/townTv-selfcheck.mjs": 60000,
   "tools/ship/webLive-selfcheck.mjs": 60000
@@ -16018,7 +16014,6 @@
   "tools/ship/townCamera-selfcheck.mjs": true,
   "tools/ship/townHeadset-selfcheck.mjs": true,
   "tools/ship/townScreen-selfcheck.mjs": true,
-  "tools/ship/peersCheckIn-selfcheck.mjs": true,
   "tools/ship/townPlaysPinball-selfcheck.mjs": true,
   "tools/ship/townTv-selfcheck.mjs": true,
   "tools/ship/webLive-selfcheck.mjs": true
@@ -19575,7 +19570,6 @@
   "tools/ship/townCamera-selfcheck.mjs": 39600,
   "tools/ship/townHeadset-selfcheck.mjs": 18500,
   "tools/ship/townScreen-selfcheck.mjs": 56000,
-  "tools/ship/peersCheckIn-selfcheck.mjs": 1854,
   "tools/ship/townPlaysPinball-selfcheck.mjs": 8090,
   "tools/ship/townTv-selfcheck.mjs": 47310,
   "tools/ship/webLive-selfcheck.mjs": 51031
@@ -22669,7 +22663,6 @@
   "tools/ship/townCamera-selfcheck.mjs": "2026-12-25T02:19:25.000Z",
   "tools/ship/townHeadset-selfcheck.mjs": "2026-12-25T06:22:22.000Z",
   "tools/ship/townScreen-selfcheck.mjs": "2026-12-25T17:59:29.000Z",
-  "tools/ship/peersCheckIn-selfcheck.mjs": "2026-12-25T23:54:17.000Z",
   "tools/ship/townPlaysPinball-selfcheck.mjs": "2026-12-25T17:59:29.000Z",
   "tools/ship/townTv-selfcheck.mjs": "2026-12-25T22:43:14.000Z",
   "tools/ship/webLive-selfcheck.mjs": "2026-12-26T00:04:09.000Z"
@@ -37285,11 +37278,6 @@
   "tools/ship/townScreen-selfcheck.mjs": [
    56000
   ],
-  "tools/ship/peersCheckIn-selfcheck.mjs": [
-   1709,
-   2005,
-   1854
-  ],
   "tools/ship/townPlaysPinball-selfcheck.mjs": [
    8090
   ],
@@ -40389,7 +40377,6 @@
   "tools/ship/townCamera-selfcheck.mjs": false,
   "tools/ship/townHeadset-selfcheck.mjs": false,
   "tools/ship/townScreen-selfcheck.mjs": false,
-  "tools/ship/peersCheckIn-selfcheck.mjs": false,
   "tools/ship/townPlaysPinball-selfcheck.mjs": false,
   "tools/ship/townTv-selfcheck.mjs": false,
   "tools/ship/webLive-selfcheck.mjs": false
@@ -43587,7 +43574,6 @@
   "tools/ship/townCamera-selfcheck.mjs": "alone",
   "tools/ship/townHeadset-selfcheck.mjs": "alone",
   "tools/ship/townScreen-selfcheck.mjs": "alone",
-  "tools/ship/peersCheckIn-selfcheck.mjs": "alone",
   "tools/ship/townPlaysPinball-selfcheck.mjs": "alone",
   "tools/ship/townTv-selfcheck.mjs": "alone",
   "tools/ship/webLive-selfcheck.mjs": "alone"

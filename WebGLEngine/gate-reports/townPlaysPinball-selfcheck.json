@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/townPlaysPinball-selfcheck.mjs",
- "at": "2026-12-25",
+ "at": "2026-12-26",
  "tables": [
   {
    "title": "Who plays the town's table how well, a minute a ball at most",

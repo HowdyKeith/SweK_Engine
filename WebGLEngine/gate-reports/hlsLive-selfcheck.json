@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/hlsLive-selfcheck.mjs",
- "at": "2026-12-25",
+ "at": "2026-12-26",
  "tables": [
   {
    "title": "How long the pieces of a live picture are, by the pace of the page",
