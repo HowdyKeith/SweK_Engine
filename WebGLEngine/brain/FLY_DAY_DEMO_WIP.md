@@ -8260,3 +8260,88 @@ Each row is weighed once, in the read that can weigh it. **A row that needs a gr
 - 31.6's and 31.7's lists stand.
 - **Why the right MN9 is so small.** The mark is the release's own; the images were not looked at.
 - **Whether the taste names are right.** They are the release's, matched to hers by its authors. His `flywireType` often holds a wider name (LB3 for all of LB3a to LB3d; LB1a and LB1d together), so the finer split rests on his `type` column alone.
+
+### 31.9 THE READ OF 19b (2026-12-26, once, after the run was committed unread at 94d7eba05): sugar drives his MN9 through the same relay, and bitter tips the model over on his brain
+
+**The read:** `node tools/flyDayStage19bAgg.mjs` on `brain/flyDay-stage19.run.json` (24,559 bytes, sha256 `715d7243057296e7…`). All 8 checks hold. Her arm with Shiu's 20 cells is H166's ten trials to the spike.
+
+| row | result | forecast | term |
+|---|---|---|---|
+| CALM | **MISSED**: 16,953 spikes a trial with sugar and 15,147 with the relay silenced, but **221,377** with bitter and **148,468** with both. The bar was 77,453 | 0.72 | 0.5184 |
+| DRIVES | **CAME**: MN9 at 30.35 Hz (left 60.7, right 0.0). The bar was 20 | 0.50 | 0.2500 |
+| LIKE-HERS | **MISSED**: his 30.35 Hz against her 62.15. Half of hers is 31.08 | 0.38 | 0.1444 |
+| SILENT | **CAME**: 0.0 Hz, in an arm that ran away | 0.88 | 0.0144 |
+| HOLDS | **CAME**: 0.0 Hz with bitter added, in an arm that ran away | 0.90 | 0.0100 |
+| SAME-PAIR | **CAME**: 4.35 Hz with the relay silenced, 0.143 times | 0.75 | 0.0625 |
+| RAW | **CAME**: with every synapse at her weight, 1,096,425 spikes a trial | 0.60 | 0.1600 |
+
+**BRIER, 19b: 0.1657 over 7.** 19a's 0.0295 over 5 stays apart from it, as registered.
+
+**What it says, by 31.3**
+
+- **Sugar drives the proboscis motor neuron on his wiring too, and through the same relay pair.** Both arms that show it stayed under the bar. The one number that was set came from a rule that never looked at taste.
+- **Whether bitter holds it back cannot be said.** SILENT and HOLDS came by their numbers, but both of their arms ran away, and 31.3 fixed before the run that such arms say nothing about taste.
+- **So one half of the published result shows on a second animal's wiring, and the other half is open.**
+- **He did need a scale.** At her weight a synapse, his sugar arm fires 71 times the spikes of hers.
+
+**The left cell alone** (31.8's addition, fixed before the run; it scores nothing)
+
+| arm | his left MN9 | her left MN9 | by the rows' bars |
+|---|---|---|---|
+| sugar | 60.7 Hz | 51.9 Hz | over 20 Hz, and 1.17 times hers |
+| bitter | 0.0 Hz | 0.0 Hz | under 2 Hz, but the arm ran away |
+| sugar with bitter | 0.0 Hz | 0.0 Hz | at most 0.8 times, but the arm ran away |
+| sugar, the relay silenced | 8.7 Hz | 0.1 Hz | 0.143 times, under a half |
+
+His right MN9, the one marked hard to trace, did not fire once at the rule's scale. That is why LIKE-HERS missed, by 0.7 Hz: the rate is the mean of both cells. The row stays missed.
+
+**Seen in the single trials, after the read** (the same file; not registered, scores nothing)
+
+- **Bitter seems to hold sugar back where the brain stayed calm.** Of the ten trials with sugar and bitter, five stayed calm (31,036 to 31,846 spikes) and five ran away (157,861 to 398,162). MN9 fired in none of the ten. The same sugar drive alone gives his left cell 52 to 70 spikes. These trials were sorted after the fact, so this is a hint, and it needs a run of its own.
+- **Bitter alone went over the bar in 8 trials of ten.**
+- **Sugar alone is close to the edge as well.** In one trial of ten (seed 6) 7,222 cells had fired by the end, where the other nine had 507 to 546. Its 53,323 spikes are under the bar, perhaps only because the second was over. The same seed did it with the relay silenced.
+- **His window is narrow.** With sugar alone, MN9 is all but silent at ×0.75 of the rule's weight (0.2 Hz), and at ×1.25 his brain runs away (599,893 spikes a trial). Hers works from ×0.75 to ×1.8 (31.1). Those two weights are a k of 2.33 and of 1.40, and the middle half of the types' ratios runs from 1.40 to 2.23 (computed). So a k from either end of that middle half would most likely have missed DRIVES (an inference: of the weights in between, only the rule's own was run).
+
+**Reported, never scored.** Every arm; the last column is how many trials went over the bar.
+
+| his arms, then hers | trials | left MN9 | right MN9 | MN9's rate | spikes a trial | ran away |
+|---|---|---|---|---|---|---|
+| **sugar** | 10 | 60.7 | 0.0 | 30.4 Hz | 16,953 | 0 |
+| **bitter** | 10 | 0.0 | 0.0 | 0.0 Hz | 221,377 | 8 |
+| **sugar with bitter** | 10 | 0.0 | 0.0 | 0.0 Hz | 148,468 | 5 |
+| **sugar, the relay silenced** | 10 | 8.7 | 0.0 | 4.3 Hz | 15,147 | 0 |
+| sugar, every synapse at her weight | 5 | 146.0 | 28.0 | 87.0 Hz | 1,096,425 | 5 |
+| sugar, left cells only | 5 | 1.2 | 0.0 | 0.6 Hz | 4,194 | 0 |
+| sugar, right cells only | 5 | 26.6 | 0.0 | 13.3 Hz | 5,913 | 0 |
+| water (LB3a) | 5 | 0.0 | 0.0 | 0.0 Hz | 3,517 | 0 |
+| LB3b | 5 | 0.0 | 0.0 | 0.0 Hz | 2,562 | 0 |
+| sugar at 50 Hz | 5 | 0.6 | 0.0 | 0.3 Hz | 2,980 | 0 |
+| sugar at 100 Hz | 5 | 29.6 | 0.0 | 14.8 Hz | 7,738 | 0 |
+| sugar at 200 Hz | 5 | 74.8 | 0.0 | 37.4 Hz | 362,940 | 5 |
+| sugar, weight ×0.5 | 5 | 0.0 | 0.0 | 0.0 Hz | 4,524 | 0 |
+| sugar, weight ×0.75 | 5 | 0.4 | 0.0 | 0.2 Hz | 6,506 | 0 |
+| sugar, weight ×1.25 | 5 | 87.8 | 0.6 | 44.2 Hz | 599,893 | 5 |
+| sugar, weight ×1.5 | 5 | 115.2 | 7.8 | 61.5 Hz | 902,768 | 5 |
+| sugar, weight ×2 | 5 | 180.8 | 47.0 | 113.9 Hz | 1,278,420 | 5 |
+| sugar, whole nervous system | 5 | 63.4 | 0.0 | 31.7 Hz | 15,982 | 0 |
+| sugar with bitter, whole nervous system | 5 | 0.0 | 0.0 | 0.0 Hz | 168,666 | 3 |
+| **hers: sugar** | 10 | 51.9 | 72.4 | 62.2 Hz | 15,491 | 0 |
+| **hers: bitter** | 10 | 0.0 | 0.0 | 0.0 Hz | 9,249 | 0 |
+| **hers: sugar with bitter** | 10 | 0.0 | 1.6 | 0.8 Hz | 17,444 | 0 |
+| **hers: sugar, the relay silenced** | 10 | 0.1 | 2.6 | 1.4 Hz | 11,860 | 0 |
+| hers: Shiu's 20 cells | 10 | 57.7 | 77.2 | 67.5 Hz | 12,848 | 0 |
+
+- **He needs both sides of his sugar cells:** left alone gives 0.6 Hz and right alone 13.3, against 30.4 together. In her the left cells alone were enough (62.8 Hz, 31.1).
+- **LB3b tips her brain over (H162) but leaves his calm,** and water leaves his MN9 silent, as it does hers.
+- **The nerve cord changes little:** on his whole nervous system sugar gives 31.7 Hz and stays calm, and with bitter added it runs away there too.
+
+**The run:** 165 trials in 722 s on 4 workers, node v22.24.0, load 0.50 before and 3.85 after, nothing else running. 31.5 reckoned about 4 minutes and longer if an arm ran away; it took 12.
+
+**To read it again later:** the run file does not change after 94d7eba05, and the same command reads it.
+
+**NOT CHECKED**
+
+- **What tips his brain over.** The run kept totals, not which cells fired. Two things in the wiring may be part of it (both computed after the read). At the scale his 38 bitter cells put out 1.77 times the synapses of her 42. And less of his brain inhibits: 36.7% of its synapses come from GABA or glutamate cells, against 40.4% of hers. Cells without a clear transmitter count as exciting by 31.2's rule, but they make only 1.6% of his synapses.
+- **Whether a trial longer than one second stays calm** in the arms that did.
+- **Whether his right MN9 would fire** if it were whole.
+- The lists in 31.6, 31.7 and 31.8 stand. **This is a model run on two wiring diagrams, not a test of a fly.** Nothing on the page changed.
