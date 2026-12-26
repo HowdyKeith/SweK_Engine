@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-26T13:58:17.396Z",
+ "at": "2026-12-26T14:54:43.780Z",
  "poolAt": "2026-12-25T23:49:09.451Z",
  "poolHorizon": "2026-11-27T17:58:53.294Z",
  "budgetMs": 3000,
@@ -630,6 +630,14 @@
    "since": "2026-12-26T10:50:21.536Z",
    "count": 1,
    "median": 6850
+  },
+  "tools/ship/boxTimings-selfcheck.mjs": {
+   "ms": 1594,
+   "at": "2026-12-26T14:54:43.780Z",
+   "side": "slow",
+   "since": "2026-12-26T14:54:40.202Z",
+   "count": 3,
+   "median": 125
   }
  },
  "rotated": [
@@ -7428,10 +7436,10 @@
   },
   {
    "gate": "tools/ship/frozenRecords-selfcheck.mjs",
-   "ms": 1717,
+   "ms": 1817,
    "code": 0,
-   "priorMs": 1649,
-   "at": "2026-11-25T03:42:01.570Z"
+   "priorMs": 1847,
+   "at": "2026-12-26T14:48:56.977Z"
   },
   {
    "gate": "tools/ship/fsr2Coverage-selfcheck.mjs",
@@ -9681,10 +9689,10 @@
   },
   {
    "gate": "tools/ship/recordDrift-selfcheck.mjs",
-   "ms": 2216,
+   "ms": 1890,
    "code": 0,
-   "priorMs": 2240,
-   "at": "2026-11-25T03:42:03.976Z"
+   "priorMs": 1873,
+   "at": "2026-12-26T14:48:51.015Z"
   },
   {
    "gate": "tools/ship/recordFloat-selfcheck.mjs",
@@ -9699,6 +9707,13 @@
    "code": 0,
    "priorMs": 3119,
    "at": "2026-11-24T10:39:46.661Z"
+  },
+  {
+   "gate": "tools/ship/recordReach-selfcheck.mjs",
+   "ms": 1609,
+   "code": 0,
+   "priorMs": 1764,
+   "at": "2026-12-26T14:49:02.089Z"
   },
   {
    "gate": "tools/ship/recordShape-selfcheck.mjs",
@@ -9778,10 +9793,10 @@
   },
   {
    "gate": "tools/ship/reportFresh-selfcheck.mjs",
-   "ms": 642,
+   "ms": 2590,
    "code": 0,
-   "priorMs": 633,
-   "at": "2026-10-14T23:03:20.443Z"
+   "priorMs": 2707,
+   "at": "2026-12-26T14:49:04.842Z"
   },
   {
    "gate": "tools/ship/requestPathSync-selfcheck.mjs",
@@ -9925,10 +9940,10 @@
   },
   {
    "gate": "tools/ship/runtimeGap-selfcheck.mjs",
-   "ms": 3944,
+   "ms": 3169,
    "code": 0,
-   "priorMs": 3405,
-   "at": "2026-12-26T13:39:08.035Z"
+   "priorMs": 3944,
+   "at": "2026-12-26T14:49:00.324Z"
   },
   {
    "gate": "tools/ship/seatMove-selfcheck.mjs",

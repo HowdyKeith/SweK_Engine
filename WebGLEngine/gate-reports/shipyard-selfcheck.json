@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/shipyard-selfcheck.mjs",
- "at": "2026-10-11",
+ "at": "2026-12-26",
  "tables": [
   {
    "title": "stored float32 error after 2,000 rigid motions",

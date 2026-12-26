@@ -1,6 +1,6 @@
 // WebGLEngine/render/seaOgreView-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node render/seaOgreView-selfcheck.mjs      (~0.5 s)
+// Run: node render/seaOgreView-selfcheck.mjs      (~180-370 ms)
 //
 // WHAT sea-ogre.html SHOWS (render/seaOgreView.mjs):
 //   1  THE BOUNDS   the whole replay and the headquarters at the origin, padded, never under 200 m each way; an empty replay has a default

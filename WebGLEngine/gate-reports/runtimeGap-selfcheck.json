@@ -3,7 +3,7 @@
  "at": "2026-12-26",
  "tables": [
   {
-   "title": "what 8523 runtime source files actually use",
+   "title": "what 8530 runtime source files actually use",
    "columns": [
     "capability",
     "files",
@@ -12,33 +12,33 @@
    "rows": [
     [
      "ES modules",
-     "8147",
+     "8154",
      "95.6%"
     ],
     [
      "closures as values",
-     "7878",
+     "7885",
      "92.4%"
     ],
     [
      "async/await",
-     "3482",
+     "3485",
      "40.9%"
     ],
     [
      "typed arrays",
-     "2668",
-     "31.3%"
+     "2676",
+     "31.4%"
     ],
     [
      "Promises",
-     "1169",
+     "1171",
      "13.7%"
     ],
     [
      "performance.now",
-     "541",
-     "6.3%"
+     "542",
+     "6.4%"
     ],
     [
      "fetch/XHR",
@@ -47,8 +47,8 @@
     ],
     [
      "WebGL",
-     "250",
-     "2.9%"
+     "252",
+     "3.0%"
     ],
     [
      "WebGPU",
@@ -57,7 +57,7 @@
     ],
     [
      "requestAnimationFrame",
-     "168",
+     "169",
      "2.0%"
     ],
     [

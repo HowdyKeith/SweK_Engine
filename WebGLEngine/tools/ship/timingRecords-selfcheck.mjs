@@ -66,15 +66,22 @@ console.log("\n2. *** WHERE BOTH HOLD A REAL READING, 43% DISAGREE BY TWO-FOLD O
 // would be reading the killer twice.
 const both = Object.keys(G.timings).filter((k) => k in S.timings && fs.existsSync(path.join(ENG, k)));
 const real = both.filter((k) => S.codes[k] === 0 && S.timings[k] < S.capMs);
-const ratioOf = (k) => Math.max(G.timings[k], S.timings[k]) / Math.max(1, Math.min(G.timings[k], S.timings[k]));
-const rows = real.map((k) => ({ k, g: G.timings[k], s: S.timings[k], r: ratioOf(k) })).sort((a, b) => b.r - a.r);
+// *** v4953 -- AN ALONE READING IS THE MIDDLE OF THE LAST THREE, BECAUSE ONE WAS NOT A PROPERTY. *** The sweep's record keeps a gate's last
+// three serial readings (serialRing) and this file compared the newest one. Between that round's two verdicts, at most two hours apart on one
+// box, 568 gates read alone both times with their code unchanged came back at 0.79x to 1.08x (10th to 90th percentile), and the ratchet below went
+// from 4 to 6 against its 9 on that alone. The next sweep drawn 1,000 times from those same moves passes the mark every time on the newest reading and
+// never on the middle one (median 4, most 8). It is recordReach's answer from v4648, for the same reason, and no threshold here moves for it. A
+// gate with fewer than three serial readings is compared by its newest, as before; a LOADED reading has no such ring and is compared as it is.
+const middleOf = (ring, newest) => { const q = (ring || []).filter((n) => n > 0).slice(-3); return q.length === 3 ? q.sort((a, b) => a - b)[1] : newest; };
+const readingOf = (k) => (S.kinds || {})[k] === "alone" ? middleOf((S.serialRing || {})[k], S.timings[k]) : S.timings[k];
+const ratioOf = (k) => Math.max(G.timings[k], readingOf(k)) / Math.max(1, Math.min(G.timings[k], readingOf(k)));
+const rows = real.map((k) => ({ k, g: G.timings[k], s: readingOf(k), r: ratioOf(k) })).sort((a, b) => b.r - a.r);
 {
     const band = (lo, hi) => rows.filter((x) => x.r >= lo && x.r < hi).length;
     report(`${both.length} gates appear in both records; ${real.length} have a real sweep reading to compare against`);
     for (const [lo, hi, name] of [[1, 1.5, "within 1.5x"], [1.5, 2, "1.5x - 2x"], [2, 5, "2x - 5x"],
                                   [5, 10, "5x - 10x"], [10, Infinity, "10x or more"]])
         report(`  ${name.padEnd(12)} ${String(band(lo, hi)).padStart(4)}`);
-    const over2 = rows.filter((x) => x.r >= 2).length;
     // *** AND v4576 MEASURED WHAT THIS NUMBER IS, WHICH IS MOSTLY THE LINE IT IS DRAWN AT. *** Running one
     // sample eight-wide and alone put the load factor at 2.15x; the median disagreement among gates with a
     // DATED sweep reading is 1.94x, so dividing it out leaves 0.90x -- the two records agree once the
@@ -98,17 +105,8 @@ const rows = real.map((k) => ({ k, g: G.timings[k], s: S.timings[k], r: ratioOf(
     //   T2 the two kinds swapped                                    -> 1 red, this row (20 of the 577 loaded)
     //   T3 the kind counts' crossing line moved to 1000x            -> 1 red, this row (0 of the 577 loaded)
     //   T4 the share clause removed AND the kinds swapped           -> 1 red, this row (the rate clause alone: 2.4% vs 37%)
+    //   (v4953: the row is asserted further down, where `explained` exists -- see the note beside it)
     const kindOf = (x) => (S.kinds || {})[x.k];
-    const loadedRows = rows.filter((x) => kindOf(x) === "loaded"), aloneRows = rows.filter((x) => kindOf(x) === "alone");
-    const crosses = (x) => x.r >= 2;
-    const loadedOver2 = loadedRows.filter(crosses).length, aloneOver2 = aloneRows.filter(crosses).length;
-    const loadedRate = loadedOver2 / Math.max(1, loadedRows.length), aloneRate = aloneOver2 / Math.max(1, aloneRows.length);
-    ok(`*** ${over2} of ${real.length} gates (${(100 * over2 / real.length).toFixed(0)}%) have two records of their runtime that disagree by 2x or more -- v4576 measured the load factor at 2.15x, so MOST OF THIS IS THE THRESHOLD ***`,
-        over2 > 0 && loadedRows.length > 0 && aloneRows.length > 0 &&
-        loadedOver2 >= 0.9 * over2 && loadedRate >= 5 * Math.max(aloneRate, 1 / Math.max(1, aloneRows.length)),
-        `${loadedOver2} of the ${over2} are 8-way readings; a loaded reading crosses 2x at ${(100 * loadedRate).toFixed(0)}% ` +
-        `(${loadedOver2} of ${loadedRows.length}) against ${(100 * aloneRate).toFixed(1)}% alone (${aloneOver2} of ${aloneRows.length}). ` +
-        `Worst ${rows[0].r.toFixed(0)}x: ${rows[0].k} recorded ${rows[0].g} and ${rows[0].s}`);
     // *** THE DIRECTION, AND THE FIRST VERSION OF THIS ROW GOT IT BACKWARDS. *** It asserted the
     // disagreement "runs both ways, so it is not growth and not parallel load" and PASSED on nine
     // counter-cases while printing 487 the other way. 98% in one direction is precisely what growth or an
@@ -213,9 +211,9 @@ const rows = real.map((k) => ({ k, g: G.timings[k], s: S.timings[k], r: ratioOf(
     // factor is what the gate would read with the old code, and it is explained only while THAT is not 2x under the record either, which is this row's own line. A gate that gets faster still, for a reason nobody measured, is counted
     // again. Five more that the factor does not cover were run three times alone and are named the older way, STALE_AT_V4953. The full-suite record is not hand-edited; its own writer would time 500 gates it has never held along with
     // these, about four hours.
-    // SABOTAGED v4953, in a throwaway copy, the file's sha256 the same after: the factor always 1 -> 4 red (the direction, the ratchet at 52 against 9, the table, the control) | the factor upside down -> the
+    // SABOTAGED v4953, in a throwaway copy, the file's sha256 the same after: the factor always 1 -> 4 red (the direction, the ratchet at 44 against 9, the table, the control) | the factor upside down -> the
     // same 4 | overlapping runs counted as faster -> 1 (the control) | this line at 3x for a gate in the table -> 1 (the control) | one gate's old and new runs the wrong way round -> 1 (the table) | a gate not in the tree -> 1 (the
-    // table) | STALE_AT_V4953 left out -> 0 red, and that is right: the count is then 8 against 9. The five are room under the mark, not what holds the row.
+    // table) | STALE_AT_V4953 left out -> 0 red, and that is right: the count is then 6 against 9. The five are room under the mark, not what holds the row.
     const FASTER_AT_V4953 = new Map(`
 brain/advisorChip 3935 3446 3487 2576 2625 2150
 brain/autopilotAircraft 187 222 221 174 162 140
@@ -400,6 +398,40 @@ ui/svgPath 82 77 67 55 54 55
     const byCode = (x, e = FASTER_AT_V4953.get(x.k)) => x.g < 2 * x.s * factorOf(e);
     const explained = (x) => !!byRuns(x) || byCode(x);
     const gateHigherUnexplained = cmp.filter((x) => x.r >= 2 && x.g > x.s && !explained(x)).length;
+    // *** v4953 -- THE ROW ABOUT WHERE THE CROSSINGS ARE (v4942's note above) LEAVES OUT WHAT IS ALREADY EXPLAINED, as v4860 did for the direction
+    // row below. *** Its claim is that a 2x disagreement is the eight-wide LOAD. Gates whose code this round made faster cross 2x too, alone and
+    // under the record, and those say nothing about load: with them in, the second verdict's record read 723 of 822 loaded (88 %) against the nine
+    // tenths asked, and 4.3x the alone rate against the five. Both of those stay as they were. What is set aside is only a gate that reads UNDER the
+    // record and that the runs below explain, and the count of them is printed.
+    // SABOTAGED v4953, same copy: the newest reading compared and not the middle one -> 1 red (the middle's row) | the fastest of the three -> the same 1 | the explained ones left in -> 1 (the first
+    // control) | a gate OVER the record set aside too -> 2 (this row and that control) | nine tenths at eight -> 1, five times at three -> 1 (the second control, each) | the two kinds swapped -> 1 (this row).
+    const crossingsOf = (list, kind, why) => {
+        const over = list.filter((x) => x.r >= 2), left = over.filter((x) => !(x.g > x.s && why(x))), n = (q, k) => q.filter((x) => kind(x) === k).length;
+        return { over: over.length, left: left.length, loaded: n(left, "loaded"), alone: n(left, "alone"), ofLoaded: n(list, "loaded"), ofAlone: n(list, "alone") };
+    };
+    const isLoad = (c) => c.left > 0 && c.ofLoaded > 0 && c.ofAlone > 0 && c.loaded >= 0.9 * c.left && c.loaded / c.ofLoaded >= 5 * Math.max(c.alone, 1) / c.ofAlone;
+    const cr = crossingsOf(rows, kindOf, explained);
+    ok(`*** ${cr.over} of ${real.length} gates (${(100 * cr.over / real.length).toFixed(0)}%) have two records of their runtime that disagree by 2x or more -- v4576 measured the load factor at 2.15x, so MOST OF THIS IS THE THRESHOLD ***`,
+        isLoad(cr),
+        `${cr.over - cr.left} read under the record because their code got faster or the record was stale, each with its runs below; of the ${cr.left} left ${cr.loaded} are 8-way readings, and a loaded reading crosses 2x at ` +
+        `${(100 * cr.loaded / cr.ofLoaded).toFixed(0)}% (${cr.loaded} of ${cr.ofLoaded}) against ${(100 * cr.alone / cr.ofAlone).toFixed(1)}% alone (${cr.alone} of ${cr.ofAlone}). ` +
+        `Worst ${rows[0].r.toFixed(0)}x: ${rows[0].k} recorded ${rows[0].g} and ${rows[0].s}`);
+    {
+        const row = (k, n, g, ms) => Array.from({ length: n }, () => ({ k, g, s: ms, r: Math.max(g, ms) / Math.min(g, ms) })), kind = (x) => x.k.startsWith("loaded") ? "loaded" : "alone";
+        const fix = [...row("loaded", 20, 100, 210), ...row("loaded", 20, 100, 150), ...row("alone, higher", 1, 100, 200), ...row("alone, sped up", 6, 200, 100), ...row("alone", 40, 100, 100)];
+        const sped = crossingsOf(fix, kind, (x) => x.k !== "loaded"), none = crossingsOf(fix, kind, () => false);
+        ok("  CONTROL: six gates whose code got faster are set aside and the twenty loaded crossings carry the row; with no evidence for them the same six turn it red, and a gate reading OVER the record is never set aside",
+            isLoad(sped) && sped.left === 21 && sped.alone === 1 && !isLoad(none) && none.left === 27, `${sped.left} of ${sped.over} left, ${sped.alone} of them alone; without the evidence ${none.left}`);
+        const says = (L, l, A, a) => isLoad(crossingsOf([...row("loaded", l, 100, 210), ...row("loaded", L - l, 100, 150), ...row("alone", a, 100, 200), ...row("alone", A - a, 100, 100)], kind, () => false));
+        ok("  CONTROL: nine tenths and five times are held at their edges -- 20 loaded beside 2 alone pass and beside 3 do not; a loaded rate of 10% passes over 1.5% alone and not over 3%",
+            says(40, 20, 400, 2) && !says(40, 20, 400, 3) && says(600, 60, 200, 3) && !says(600, 60, 100, 3));
+        const ringOf = (x) => ((S.serialRing || {})[x.k] || []).filter((n) => n > 0).slice(-3), full = cmp.filter((x) => ringOf(x).length === 3);
+        const isMiddle = (x) => { const q = ringOf(x); return q.includes(x.s) && q.filter((n) => n <= x.s).length >= 2 && q.filter((n) => n >= x.s).length >= 2; };
+        ok("  the alone readings compared here are the middle of each gate's last three, and its newest only where it has fewer",
+            full.length > 0 && full.every(isMiddle) && cmp.every((x) => ringOf(x).length === 3 || x.s === S.timings[x.k]) &&
+            middleOf([100, 101, 40], 40) === 100 && middleOf([100, 40, 41], 41) === 41 && middleOf([100, 40], 40) === 40 && middleOf([100, 0, 40], 40) === 40 && middleOf([5, 100, 101, 40], 40) === 100 && middleOf(undefined, 7) === 7,
+            `${full.length} of ${cmp.length} have three`);
+    }
     ok(`  and it is overwhelmingly ONE-directional -- the sweep reads higher in ${sweepHigher} of the ${sweepHigher + gateHigher}, which growth and an eight-wide sweep both explain`,
         // *** v4647o -- THE 10x BAR WAS MEASURED AT 85:6 AND A REPAIR BROKE IT. ***
         // Counted on origin/main and on this branch with the same rule: main reads 85 sweep-higher against 6

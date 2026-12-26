@@ -1,6 +1,6 @@
 // WebGLEngine/brain/missionTask-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node brain/missionTask-selfcheck.mjs      (~2 s)
+// Run: node brain/missionTask-selfcheck.mjs      (~0.74-3.9 s: 0.74-1.8 alone on a Linux build box at v4953, 3.7-4 on a slower one before it)
 //
 // THE SUBMARINE'S MISSIONS HELD TO THEIR OWN WORDS. brain/missionTask.mjs asks a pilot to follow a rolling seabed from two noisy sensors, or to visit three waypoints; this gate holds the task, not the pilots:
 //   1  DETERMINISM  a kind and a seed make the same scenario (frozen); a bad kind is refused by name; a mission dive is deterministic

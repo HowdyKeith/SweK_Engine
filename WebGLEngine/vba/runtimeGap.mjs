@@ -118,8 +118,41 @@ export const CENSUS_FIELDS = Object.freeze({
  * "threaded" files were prose ABOUT threads -- a third of the row the item is built on. The same defect this
  * tree has found five times (v4421, v4424, v4429, ...), and the row it would have inflated is the headline one.
  */
-export const stripComments = (src) =>
-    src.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
+// v4953 -- THE SAME TWO REPLACEMENTS, FOUND BY indexOf. This was two regex replaces, each block comment to a space and then each
+// `//` that does not follow a colon to a space, up to its line's end. Over the tree's 8,530 files those took 317-363 ms and these
+// loops 196-201 (three fresh processes each). recordDrift-selfcheck runs it on every file, and that gate's own median stood AT the
+// margin recordReach asks of it (2,200 of 2,200 ms). runtimeGap-selfcheck keeps the two regexes and holds the texts equal.
+const dropBlocks = (src) => {
+    let i = src.indexOf("/*"), at = 0;
+    if (i < 0) return src;
+    const out = [];
+    while (i >= 0) {
+        const e = src.indexOf("*/", i + 2);
+        if (e < 0) break;                                      // never closed: not a comment, as the regex had it
+        out.push(src.slice(at, i)); at = e + 2;
+        i = src.indexOf("/*", at);
+    }
+    if (!out.length) return src;
+    out.push(src.slice(at));
+    return out.join(" ");
+};
+const dropLines = (src) => {
+    let j = src.indexOf("//"), at = 0;
+    if (j < 0) return src;
+    const out = [];
+    while (j >= 0) {
+        if (j > 0 && src[j - 1] === ":") { j = src.indexOf("//", j + 1); continue; }   // `https://`
+        out.push(src.slice(at, j));
+        const e = src.indexOf("\n", j + 2);
+        if (e < 0) { at = src.length; break; }
+        at = e;
+        j = src.indexOf("//", e + 1);
+    }
+    if (!out.length) return src;
+    out.push(src.slice(at));
+    return out.join(" ");
+};
+export const stripComments = (src) => dropLines(dropBlocks(src));
 
 // v4934 -- ONE STRIP PER FILE PER PROCESS. recordDrift runs this census and frozenRecords' census in one process, and both strip the
 // same texts with this same function (the gates, about 2,600 of the files, twice). Keyed by path AND validated against the exact text
@@ -135,28 +168,35 @@ export function strippedOnce(file, text) {
 }
 
 /** Count, per capability, how many of `files` ({path, text}) use it in CODE. */
-// v4934 -- A LITERAL PRE-TEST FOR THE FOUR PATTERNS THAT ARE PURE ALTERNATIONS OF FIXED STRINGS. A regex alternation of N literals
-// scans the text N ways per file; `includes` of each literal is the same necessary condition and cheaper, and the regex still
-// decides (the pre-test only skips files that cannot match). MEASURED over the 6,274 files: census 826 -> see the v4934 note in
-// recordDrift's cost (counts identical, every row). PREFILTER_LITERALS is HELD to PATTERNS by runtimeGap-selfcheck: each list must
-// rebuild its pattern's own source exactly, so editing one table without the other goes red there.
-export const PREFILTER_LITERALS = Object.freeze({
-    "typed arrays": Object.freeze(["Float32Array", "Float64Array", "Uint8Array", "Uint8ClampedArray", "Uint16Array", "Uint32Array", "Int8Array", "Int16Array", "Int32Array", "BigInt64Array", "BigUint64Array", "ArrayBuffer", "DataView"]),
-    "fetch/XHR": Object.freeze(["fetch(", "XMLHttpRequest"]),
-    "WebGPU": Object.freeze(["navigator.gpu", "requestAdapter"]),
-    "workers/threads": Object.freeze(["new Worker", "SharedArrayBuffer", "Atomics.", "worker_threads"]),
+// v4934 -- A PRE-TEST BEFORE THE PATTERN: a file that cannot match is skipped, and the regex still decides the rest.
+// v4953 -- BY A SHORT PIECE OF EACH NAME, NOT BY THE WHOLE NAMES. v4934 looked for every fixed string of four patterns (13 for the
+// typed arrays), and measured again on 8,530 files and 99 million characters that pre-test COST more than the regexes it was put
+// in front of: typed arrays 128 ms against 72, WebGPU 106 against 79. What `includes` costs is its first letter and its length: a
+// piece under seven letters that starts with a rare one is found by a byte search ("Prom" 14 ms, "Promise" 45; "Adap" 17,
+// "requestAdapter" 67). So each row carries pieces, every way its pattern can match holds one of them, and nine rows have some.
+// runtimeGap-selfcheck proves that from each pattern's own source and holds the counts to the plain regexes' on the real tree.
+export const PREFILTER_ANCHORS = Object.freeze({
+    "typed arrays": Object.freeze(["Array", "DataV"]),
+    "Promises": Object.freeze(["Prom"]),
+    "fetch/XHR": Object.freeze(["fetch", "XML"]),
+    "performance.now": Object.freeze(["perfo"]),
+    "requestAnimationFrame": Object.freeze(["Anim"]),
+    "WebGL": Object.freeze(["WebG", "webg"]),
+    "WebGPU": Object.freeze(["vigat", "Adap"]),
+    "workers/threads": Object.freeze(["Work", "Shared", "Atom", "_thre"]),
+    "WebAssembly": Object.freeze(["WebA"]),
 });
 export function census(files, patterns = PATTERNS) {
     const out = {};
     const keys = Object.keys(patterns);
     for (const k of keys) out[k] = 0;
-    // the literal pre-test applies only to the real table: a caller passing its own patterns gets the plain regex test
-    const pre = patterns === PATTERNS ? PREFILTER_LITERALS : {};
+    // the pre-test applies only to the real table: a caller passing its own patterns gets the plain regex test
+    const pre = patterns === PATTERNS ? PREFILTER_ANCHORS : {};
     for (const f of files) {
         const code = patterns === PATTERNS && f.path ? strippedOnce(f.path, f.text) : stripComments(f.text);
         for (const k of keys) {
-            const lits = pre[k];
-            if (lits && !lits.some((l) => code.includes(l))) continue;
+            const pieces = pre[k];
+            if (pieces && !pieces.some((p) => code.includes(p))) continue;
             if (patterns[k].test(code)) out[k]++;
         }
     }

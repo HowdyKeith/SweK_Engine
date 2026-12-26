@@ -53,22 +53,54 @@ const VBA_CODE = VBA_SRC.map((f) => f.text.split("\n").filter((l) => !/^\s*'/.te
 const c = R.census(files);
 const rows = R.ranked(c);
 
-// ---- 0. v4934 -- THE LITERAL PRE-TEST IS EXACT, AND THE TWO TABLES CANNOT DRIFT APART ----------------------------
-// census() skips a file for four patterns when none of the pattern's fixed strings is in it, because an alternation of N literals is a
-// regex that scans the text N ways. That is only sound while PREFILTER_LITERALS rebuilds each pattern's own source, and while the
-// answer is the one the plain regex gives. Both are asserted, the second on the real tree (a copy of the table takes the plain path).
-// SABOTAGES (v4934, restored): "WebGPU" literal `requestAdapter` removed from PREFILTER_LITERALS -> the source row goes red naming WebGPU;
-// `workers/threads` literal list emptied of `Atomics.` -> source row red naming it; census made to skip on the FIRST literal only ->
-// the equivalence row goes red on the real tree (typed arrays and workers/threads undercount).
+// ---- 0. v4934, rewritten v4953 -- THE PRE-TEST AND THE COMMENT STRIP ARE EXACT ------------------------------------
+// census() skips a file for a row when none of that row's PREFILTER_ANCHORS is in it. That is sound only while EVERY WAY the row's
+// pattern can match holds one of those pieces, so the first row here reads that off the pattern's own source: its alternatives, with
+// classes, look-arounds and inner groups taken out (their text is not certain to be there), and no piece that ends on an optional
+// letter. The second asks the real tree (a copy of the table takes the plain path). The third holds stripComments' two loops to the
+// two regex replaces they stand for, which live on here as the reference.
+// SABOTAGES (v4953, each in a copy of the tree, restored; the numbers are what the runs gave). "source", "tree" and "strip" are this
+// section's three rows, "recorded" is the row that re-derives the census, "headline" the one on what stripping the comments moves.
+//   A1. "DataV" taken from the typed arrays' pieces                     -> 3 red: source, tree (2676 files to 2674), recorded
+//   A2. "Atom" taken from the workers' pieces                           -> 1 red: source (every file with Atomics has another piece too,
+//       so the tree cannot show it; this is why the source row exists)
+//   A3. the WebGL piece "webg" written "webgl2" (its 2 is optional)      -> 3 red: source, tree (252 to 248), recorded
+//   A4. the Promises piece written "race" (inside a group of choices)    -> 4 red: source, tree (1171 to 158), recorded, headline
+//   A5. census() asks only for a row's FIRST piece                       -> 3 red: tree, recorded, headline
+//   A6. the strip forgets the colon rule                                 -> 2 red: strip, recorded (fetch/XHR 309 to 308)
+//   A7. a block comment's end looked for from its own star (`/*/` closes) -> 2 red: strip, recorded (ES modules 8154 to 8155)
+//   A8. a block comment that never ends eats the rest of the file        -> 2 red: strip, recorded
+//   A9. a pattern gains a way to match and its pieces do not             -> 2 red: source, tree (1171 to 1173)
 {
-    const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const bad = Object.entries(R.PREFILTER_LITERALS).filter(([k, lits]) => !R.PATTERNS[k] || new RegExp("(" + lits.map(esc).join("|") + ")").source !== R.PATTERNS[k].source).map(([k]) => k);
-    ok("!! *** every literal pre-test list rebuilds its pattern's own source exactly -- so editing PATTERNS or PREFILTER_LITERALS alone goes red ***", bad.length === 0 && Object.keys(R.PREFILTER_LITERALS).length === 4,
-       bad.length ? "DRIFTED: " + bad.join(", ") : Object.keys(R.PREFILTER_LITERALS).join(", ") + " -- each list is the pattern's alternatives, escaped and joined");
+    const split = (t) => {                                              // a pattern's alternatives at the top level
+        const out = []; let depth = 0, cls = false, cur = "";
+        for (let i = 0; i < t.length; i++) {
+            const ch = t[i];
+            if (ch === "\\") { cur += ch + (t[++i] || ""); continue; }
+            if (cls) cls = ch !== "]"; else if (ch === "[") cls = true; else if (ch === "(") depth++; else if (ch === ")") depth--;
+            if (ch === "|" && !depth && !cls) { out.push(cur); cur = ""; } else cur += ch;
+        }
+        return out.concat(cur);
+    };
+    const waysOf = (src) => { const one = split(src); return one.length === 1 && /^\((?!\?)[\s\S]*\)$/.test(src) ? split(src.slice(1, -1)) : one; };
+    const certain = (way) => { let t = way.replace(/\[(?:\\.|[^\]\\])*\]/g, "\0"), was; do { was = t; t = t.replace(/\((?:\\.|[^()\\])*\)/g, "\0"); } while (t !== was); return t.replace(/(?:\\.|[^\\])[?*]/g, "\0"); };
+    const bad = [];
+    for (const [k, pieces] of Object.entries(R.PREFILTER_ANCHORS))
+        for (const way of R.PATTERNS[k] ? waysOf(R.PATTERNS[k].source) : ["(no such row)"]) if (!pieces.some((p) => certain(way).includes(p))) bad.push(k + ": " + way);
+    const nWays = Object.keys(R.PREFILTER_ANCHORS).reduce((n, k) => n + (R.PATTERNS[k] ? waysOf(R.PATTERNS[k].source).length : 0), 0);
+    ok("!! *** every way a pre-tested pattern can match holds one of its row's pieces -- so editing PATTERNS or PREFILTER_ANCHORS alone goes red ***", bad.length === 0 && Object.keys(R.PREFILTER_ANCHORS).length === 9 && nWays === 28,
+       bad.length ? "NOT COVERED: " + bad.join("; ") : nWays + " ways over " + Object.keys(R.PREFILTER_ANCHORS).length + " rows, each read from the pattern's own source");
     const plain = R.census(files, { ...R.PATTERNS });
     const diff = Object.keys(R.PATTERNS).filter((k) => plain.counts[k] !== c.counts[k]);
     ok("!! *** the pre-tested census gives the plain regex's answer on every row, over the real tree ***", diff.length === 0 && plain.files === c.files,
        diff.length ? "differs on " + diff.map((k) => k + " " + plain.counts[k] + " vs " + c.counts[k]).join(", ") : c.files + " files, 12 rows identical");
+    const byRegex = (src) => src.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
+    const other = files.filter((f) => R.strippedOnce(f.path, f.text) !== byRegex(f.text)).map((f) => path.relative(ENG, f.path));
+    const letters = ["/", "/", "*", ":", "\n", "a", " ", "\r"], odd = [];
+    let seed = 12345; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x80000000;
+    for (let i = 0; i < 40000; i++) { let t = ""; for (let n = 1 + Math.floor(rnd() * 14); n > 0; n--) t += letters[Math.floor(rnd() * letters.length)]; if (R.stripComments(t) !== byRegex(t)) odd.push(JSON.stringify(t)); }
+    ok("!! *** the comment strip gives its two regexes' text to the letter, over the real tree and 40,000 random texts of slashes, stars, colons and line ends ***", !other.length && !odd.length,
+       other.length || odd.length ? `${other.length} files differ (${other.slice(0, 3).join(", ")}), ${odd.length} random texts (${odd.slice(0, 3).join(" ")})` : files.length + " files, no letter different");
 }
 
 // ---- 1. *** THE ORDERING IS THE FINDING, AND THREADS ARE NEAR THE BOTTOM OF IT *** ---------------------------

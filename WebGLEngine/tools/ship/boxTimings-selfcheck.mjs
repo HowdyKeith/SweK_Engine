@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/boxTimings-selfcheck.mjs -- v4679
 //
-// Run: node tools/ship/boxTimings-selfcheck.mjs      (~0.18s -- MEASURED v4815, median of 166/181/206 alone; was ~3s)
+// Run: node tools/ship/boxTimings-selfcheck.mjs      (~0.18-1.6 s: 1.6 alone at v4953, three times, since its stop test waits out a 1.5 s cap; 0.18 before that -- MEASURED v4815, median of 166/181/206 alone; was ~3s)
 //
 // *** A RATCHET WITH NO REACHABLE CLEAR STATE IS NOT A CHECK. ***
 //
