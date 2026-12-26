@@ -12,5 +12,6 @@
  "shipVersion": "v4953",
  "afterVerdict": true,
  "timeoutS": 14000,
- "note": "v4953 again: the Windows-only reds of 6569988b are mended, all but flyDaySong, whose cause is not known. Green here: SHIP, then afterVerdict 124 of 124. About 2 hours; publishes nothing."
+ "note": "v4953 again: the Windows-only reds of 6569988b are mended, all but flyDaySong, whose cause is not known. Green here: SHIP, then afterVerdict 124 of 124. About 2 hours; publishes nothing.",
+ "sig": "a055c22015664ffcee2bdef3bd7c73b73236ba302d8aed806d78d65e46790bb5"
 }
