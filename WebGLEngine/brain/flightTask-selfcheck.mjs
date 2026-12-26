@@ -1,6 +1,6 @@
 // WebGLEngine/brain/flightTask-selfcheck.mjs
 //
-// Run: node brain/flightTask-selfcheck.mjs      (~2.7 s)
+// Run: node brain/flightTask-selfcheck.mjs      (~1.3 s alone, 2026-12-26; it said 2.7 s)
 //
 // THE SIBLING GATE OF brain/flightTask.mjs (v4867): the job every real-flight pilot is graded on. A score is only worth training on if it means what it says, so each row here is a thing the score is SUPPOSED to do, asked of it with a
 // pilot whose answer is known:
