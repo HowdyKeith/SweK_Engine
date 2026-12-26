@@ -8139,3 +8139,62 @@ Each row is weighed once, in the read that can weigh it. **A row that needs a gr
 - **Cord synapses:** neurons that cross the neck keep the synapses they make on each other in the cord, which her brain does not have. The whole-nervous-system arms are the only look at that.
 - **Water** is reported, not weighed: the model misses it in the female.
 - **Nothing on the page changes.**
+
+### 31.7 BUILT (2026-12-26, after the registration at 364441271 and before the release was opened for this stage; Keith: "start stage 19 in 2 hours")
+
+**Said first: what is known before the fetch.**
+
+- **Of him, still nothing.** The gate and its sweep run on two invented animals. No taste cell, MN9 or CB0553 of the release has been looked up, by name, class, subclass or receptor.
+- **Her half came out again.** From her three files the extract gives 31.1's numbers: 138,639 neurons and 15,091,983 connections; sugar +24.06 and bitter −9.06 onto the relay; the relay 7.85% of MN9's input; CB0553 as the wiring rule's pick; and right over left 1.10 (0.96 to 1.27). Its count of types for the scale is 6,417, not 6,418, because 31.1's count still held CB0553, which 31.2 leaves out.
+- **A rehearsal was run on her brain in his place, and its results were read.** I wrote her wiring as his three tables, with every synapse count doubled and 1,000 invented cord cells added, and took it through the fetch, the run and the checks at full size. There the right answers are known, and all of them came:
+  - the two extracts were the same, k was 2.0000 over 6,417 types, and the two sums were doubled;
+  - all 165 trials ran in 386 s, with a peak of 1.13 GB. Each of his four main arms gave **the same counts as hers in every one of its ten trials**, with twice the synapses at half the weight. His sugar arm on the whole nervous system gave MN9 the same counts as on the brain. Her arm with Shiu's 20 cells gave H166's ten trials to the spike;
+  - every check held but the four that only the release's own tables can pass.
+
+  It shows that the code gives the right answer where that answer is known, and nothing about him. The files were deleted. The code changed in small ways after it, as the sweep asked. The gate covers those changes; the rehearsal was not repeated.
+- **So her registered arms have been seen, seeds 0 to 9:**
+
+  | arm | MN9 | spikes a trial |
+  |---|---|---|
+  | sugar | 62.2 Hz (left 51.9, right 72.4) | 15,491 |
+  | bitter | 0.0 Hz | 9,249 |
+  | sugar with bitter | 0.8 Hz | 17,444 |
+  | sugar, the relay silenced | 1.4 Hz | 11,860 |
+  | Shiu's 20 cells | 67.5 Hz | 12,848 |
+
+  The bars that hang on her sugar arm are therefore known before his run: 77,453 spikes a trial for CALM and RAW, and 31.1 to 124.3 Hz for LIKE-HERS. The other arms, run on her brain at 5 seeds, repeated 31.1's picture: at twice the weight 27.7 Hz with 784,133 spikes a trial, a runaway, and her LB3b cells 9.3 Hz with 449,938.
+- No row, bound or forecast changes for any of this.
+
+**What 31.2 left open, settled in the code before his cells are looked at**
+
+1. **NAMED counts only bodies of his brain**, because only those can be driven. A named body with no superclass or a `vnc_` one, and an MN9 that is not a `cb_motor` cell, is left out and listed with the reason.
+2. **The file lists what the release calls its taste cells, whatever that is:** every body whose name holds one of the list's names or starts with LB and a digit, or whose class or subclass speaks of taste. It is reported and never a row. If NAMED misses, it says what was there instead.
+3. **If the relay must be found by its wiring,** its type is read from the `type` column, a tie goes to the first name in the alphabet, and a cell the list already names stays what it is.
+4. **"The types that SUGAR or BITTER cells synapse on"** are those touched in either animal. "k over all classes" is the same rule without its central-only condition. His right side over his left is over the types that count for k; hers is over all of hers that could have counted.
+5. **Every in(x) is the brain's own.** The whole nervous system is used by its two reported arms and by no sum.
+6. **Every type's ratio is in the file,** so the read works the median out again instead of trusting it.
+7. **The runner has no try-out mode.** It takes no choice of arm, seed or scale, and it will not start if 19a's file is not whole, if NAMED missed or if there is no scale.
+8. **Spike times are not kept.** Each trial keeps MN9's two counts, all the spikes, and how many cells fired.
+
+| file | what it is |
+|---|---|
+| `brain/flyTaste.mjs` | 338 lines, pure: this registration as code, the name rule, the arms, one trial, the graph's form, the rows, the Brier scores, and the checks of the fetch and of the run |
+| `tools/maleCnsTasteExtract.py` | 269 lines: the cells, his graph, the two-step sums and the scale. It holds no rule of its own; the module hands it 31.2's |
+| `tools/flyTasteFetch.mjs` | 84 lines: checks the six files' hashes, runs the extract twice, compares, and writes the file and its record. It never writes over a file |
+| `tools/flyTasteRun.mjs` | 121 lines: the 165 trials on worker threads that share the three nets. It writes the run raw, with no rate, row or verdict |
+| `tools/flyDayStage19aAgg.mjs`, `tools/flyDayStage19bAgg.mjs` | 56 and 48 lines, **the two readers**: the checks first, and if one misses nothing else is read |
+| `tools/ship/flyTaste-selfcheck.mjs` | 557 lines, **128 checks** in 12 sections, all green in about 9 s. The last three sections need Python with numpy and pyarrow; without them they are skipped, and the gate says so |
+| `tools/flyTasteSweep.mjs` | 445 lines, **781 mutants**, all red |
+
+**The gate's animals** are small (his has 1,094 classed bodies), with every synapse written in the gate and the sums worked by hand beside them. The extract's file is compared with the one worked there, number by number, and his graph byte for byte. One trial of each of the 24 arms is compared, spike for spike, with this tree's plain stepper on nets the gate builds itself.
+
+**The sweep.** Its first round had 785 mutants: 762 red and **23 green**. Four of the 23 were nothing to catch: two changes no run could see, and two conditions the code did not need, which are gone. The other 19 were holes in the gate. The one that mattered most let a net keep edges to cells outside it, and the invented net had no such edge; his brain has many, wherever a neuron goes down the neck. The gate was changed for all 19, and all 781 mutants left were run again in four new copies of the engine: 779 red, **2 green**. Both let her relay count toward the scale, and both got through because of a cell I had added after the first round: a third relay cell with no input, which pulled the relay's mean under the floor and so left it out for the wrong reason. The cell was given inputs, and **all 781 were run a third time in four more new copies: 781 of 781 red.**
+
+**A fault the rehearsal found.** The runner hashes every module it imports. 11b's way of listing them stumbles on the parquet reader's files, which have no semicolons: it reads on into a comment and asks for a file that is not there. This runner has a list of its own. 11b's is unchanged, because its committed runs were made with it.
+
+**NOT CHECKED**
+
+- 31.6's list stands.
+- **Names the rule cannot see.** If the release writes several types in one name, or calls a taste cell something the list does not have, the rule leaves it out. Item 2's list is the only place that would show.
+- **The rehearsal's male was her,** so it could not show how his tables differ from hers in anything but size and one doubled count.
+- **Python's half off this machine:** the extract was run with Python 3.13.18, numpy 2.5.3 and pyarrow 27.0.0 only.
