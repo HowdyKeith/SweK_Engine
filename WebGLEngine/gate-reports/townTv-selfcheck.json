@@ -1,0 +1,69 @@
+{
+ "gate": "tools/ship/townTv-selfcheck.mjs",
+ "at": "2026-12-25",
+ "tables": [
+  {
+   "title": "Town TV: what is on the air, in 24 minutes of it",
+   "columns": [
+    "what",
+    "part of the time",
+    "shots"
+   ],
+   "rows": [
+    [
+     "talk",
+     0.247,
+     56
+    ],
+    [
+     "fly",
+     0.181,
+     41
+    ],
+    [
+     "town",
+     0.098,
+     15
+    ],
+    [
+     "ada",
+     0.096,
+     26
+    ],
+    [
+     "lab",
+     0.093,
+     19
+    ],
+    [
+     "crab",
+     0.075,
+     12
+    ],
+    [
+     "bo",
+     0.057,
+     16
+    ],
+    [
+     "fish",
+     0.053,
+     10
+    ],
+    [
+     "car",
+     0.052,
+     14
+    ],
+    [
+     "screen",
+     0.047,
+     8
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

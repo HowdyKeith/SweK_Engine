@@ -2012,6 +2012,7 @@ const autoInstall = require("./autoInstall.js");           // v1199 — Auto-Ins
 const mlxInstallBridge = require("./mlxInstallBridge.js"); // v1139 — Mac MLX server install/detect
 const gpuTaskManBridge = require("./gpuTaskManBridge.js"); // UNNUMBERED -- gputaskman.html: install, snapshot and an Ollama session for github.com/shanselman/gputaskman
 const keepAwakeBridge = require("./keepAwakeBridge.js");   // v1149 — hold the PC awake during long cloud jobs
+const { fromHere, atHome } = require("./fromHere.js");   // 2026-12-25 -- a page of this bridge, or another website that is open in the same browser
 const terminalBridge = require("./terminalBridge.js");     // v1154 — localhost-only opt-in shell (xterm.js terminal)
 const googleHomeBridge = require("./googleHomeBridge.js");  // v1162 — mint the ha-google-home master token
 const printingPressBridge = require("./printingPressBridge.js"); // v1136 — Printing Press agent-CLI catalog
@@ -2021,6 +2022,9 @@ function _fireHookOnOk(event, p, pick, when) { return Promise.resolve(p).then(r 
 const workbookBridge = require("./workbookBridge.js");     // v1124 — assemble VBA folders into .xlsm/.xlsb workbooks
 const packagerBridge = require("./packagerBridge.js");     // v1125 — Gmail-safe copy of the whole engine
 const githubBridge = require("./githubBridge.js");         // v1126 — manage your GitHub repos + publish releases
+const githubRoutes = require("./routes/github.js");           // 2026-12-24 -- /github/*
+const tunnelVisitor = require("./tunnelVisitor.js");         // 2026-12-24 -- who came through a tunnel, and that they log in
+const townRoutes = require("./routes/town.js");               // 2026-12-24 -- /town/*: friends in avatar-town.html
 const sourceChainBridge = require("./sourceChainBridge.js"); // v3964 — clone -> verify -> STOP; publish is a second, gated press
 const rustdeskBridge = require("./rustdeskBridge.js");
 const tailremoteBridge = require("./tailremoteBridge.js");   // v4944 -- TailRemote noticed, never installed: /node/caps `tailremote`
@@ -2149,6 +2153,9 @@ try { winCredBridge.loadIntoEnv().then(r => { if (r && r.loaded && r.loaded.leng
 const gmailBridge = require("./gmailBridge.js");         // v1109 — dependency-free Gmail/IMAP unread reader
 const wledBridge = require("./wledBridge.js");           // v1115 — WLED HTTP JSON control (speculative-ready)
 const goveeBridge = require("./goveeBridge.js");         // v1286 — Govee cloud-API smart-light control
+const townHome = require("./townHome.js").createTownHome({ ha: haBridge, govee: goveeBridge, wled: wledBridge, rgb: rgbBridge });   // 2026-12-24 -- /town/home: the owner's real lamps, in one plain list
+const townClips = require("./townClips.js").createTownClips({ self: () => `${USE_HTTPS ? "https" : "http"}://127.0.0.1:${PORT}` });   // 2026-12-24 -- a film from Avatar Town, on its way to a TV
+const rokuTv = require("./rokuTv.js").createRokuTv({ clips: townClips, bun: _isBunRuntime, cache: path.join(__dirname, "discovery-cache.json"), off: process.env.SWEK_ROKU === "off", door: () => (appScheme === "https" ? 0 : PORT) });   // 2026-12-25 -- a Roku without AirPlay as a TV
 const xboxBridge = require("./xboxBridge.js");           // v1298 — Xbox Device Portal (Dev Mode) REST control
 const presenceWatch = require("./presenceWatchBridge.js"); // v1302 — bridge presence routing + room-occupancy rules
 const airWatch = require("./airWatchBridge.js"); // v1313 — watch a PM2.5 sensor; haze feed + bad-air reactions
@@ -2624,9 +2631,11 @@ const subAquariumBridge = require("./subAquariumBridge.js"); // UNNUMBERED -- th
 const subAquarium = subAquariumBridge.createBridge({ root: path.resolve(__dirname, "..") });
 const exportBridge = require("./exportBridge.js");
 const aiUsageBridge = require("./aiUsageBridge.js");
-const tvpipeBridge = require("./tvpipeBridge.js");   // SweK to a TV (AirPlay, Chromecast) through tvpipe: /tv/*   // the dock's AI usage-limit gauges: GET /ai/usage
+const webLive = require("./webLive.js").createWebLive({ ffmpeg: () => process.env.FFMPEG || require("./go2rtcBridge.js").resolveFfmpegBin() });   // 2026-12-25 -- what a page shows live, for everybody: YouTube or Twitch, with the owner's own key
+const tvs = require("./tvs.js").createTvs({ tvpipe: require("./tvpipeBridge.js"), roku: rokuTv, web: webLive });   // SweK to a TV: /tv/*. 2026-12-25 -- every TV under one name: tvpipe's (AirPlay, Chromecast), and a Roku without AirPlay
 const codemapBridge = require("./codemapBridge.js");   // v2519 -- the tree as a 3D city, coloured by the vNNNN markers it already carries   // /export/mp4 : webm clip -> YouTube-ready mp4 + description sidecar   // v2221 — POST /fleet/announce : when a peer sails into/out of the fleet, fan the event out to peers as an announcement. Trusted requests only: it broadcasts.
 const httpRange = require("./httpRange.js");   // v2208 — RFC 7233 byte ranges: seeking in a <video>, a page out of a CBZ, a television.
+const keptPrivate = require("./keptPrivate.js");   // 2026-12-25 -- what the page server never gives out
 const jellyfinBridge = require("./jellyfinBridge.js");   // v2209 — detect + link a media LIBRARY. Not a transport: live LAN streams go through go2rtc.
 const okfBridge = require("./okfBridge.js");              // v2624 — serve the engine's OKF self-knowledge bundle at /okf/ (read-only, public).
 const servicesBridge = require("./servicesBridge.js");   // v2629 — peer-services registry at /services (self + LAN, read-only, public).
@@ -3426,6 +3435,8 @@ function serveStaticFile(req, res) {
         res.writeHead(403); res.end("forbidden");
         return true;
     }
+    // 2026-12-25 -- ...and what the bridge keeps for itself beside its code: tokens, keys, passwords (keptPrivate.js). /ai-bridge/ha.config.json came back with the Home Assistant token in it, to whoever asked.
+    if (keptPrivate.isPrivate(abs)) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" }); res.end("the engine keeps this file to itself"); return true; }
 
     let stat;
     try { stat = fs.statSync(abs); }
@@ -4155,6 +4166,7 @@ function setPassword(pw) {
 function authLanExempt() { return !!(loadAuth() || {}).lanExempt; }
 function setLanExempt(on) { const a = loadAuth() || {}; a.lanExempt = !!on; saveAuth(a); return { ok: true, lanExempt: a.lanExempt }; }
 function _isLan(req) {
+    if (tunnelVisitor.viaTunnel(req)) return false;   // 2026-12-24 -- a tunnel pointed at this machine's own LAN address is still a tunnel
     const ip = String(req.socket.remoteAddress || "").replace(/^::ffff:/, "");
     return /^10\./.test(ip) || /^192\.168\./.test(ip) || /^172\.(1[6-9]|2\d|3[01])\./.test(ip) || /^169\.254\./.test(ip) || /^(fe80:|fc|fd)/i.test(ip);
 }
@@ -4177,13 +4189,16 @@ function reqAuthed(req) { if (!authEnabled()) return true; const t = _cookie(req
 // remoteAddress is the LAN IP (not 127.*). Without this, same-machine requests read as remote and
 // local-only features (the FS picker, the "faster engine" banner) misfire with "auth required".
 const _ownIPs = (() => { const s = new Set(["127.0.0.1", "::1"]); try { const ifs = os.networkInterfaces(); for (const name of Object.keys(ifs)) for (const ni of (ifs[name] || [])) if (ni && ni.address) s.add(String(ni.address).replace(/^::ffff:/, "")); } catch {} return s; })();
-function _isLocalReq(req) { const a = String(req.socket.remoteAddress || "").replace(/^::ffff:/, ""); return /^(::1|127\.)/.test(a) || _ownIPs.has(a); }
+// 2026-12-24 -- and never a tunnel's visitor, whose socket is cloudflared's or tailscale's own, on this machine
+function _isLocalReq(req) { if (tunnelVisitor.viaTunnel(req)) return false; const a = String(req.socket.remoteAddress || "").replace(/^::ffff:/, ""); return /^(::1|127\.)/.test(a) || _ownIPs.has(a); }
 // v1580 — "trusted" = the machine itself, OR a logged-in session, OR (when "allow my local network
 // without a password" is on) any private-LAN client. The Security checkbox sets auth.lanExempt and
 // the global page gate already honors it; this helper extends the SAME exemption to the per-feature
 // inner gates (FS picker, asset migrate, etc.) so a LAN PC isn't re-blocked with "auth required" /
 // "local only" after the outer gate let it through.
 function _isTrustedReq(req) { return _isLocalReq(req) || reqAuthed(req) || (authLanExempt() && _isLan(req)); }
+// 2026-12-25 -- the owner, or somebody of their own network, on a page of this bridge: never through a tunnel, password or not, and never a page of another website. Asked for what is shown to everybody under the owner's name.
+function _isOwner(req) { return !tunnelVisitor.viaTunnel(req) && (_isLocalReq(req) || _isLan(req)) && _isTrustedReq(req) && atHome(req); }
 // --- SweK internal chat (LAN-local, box-to-box direct; no cloud relay needed) ---
 let _chatLog = [];          // ring of { id, from, fromName, text, ts, scope, to? }  scope: "in" (received) | "out" (sent)
 let _chatSeq = 0;
@@ -4697,6 +4712,9 @@ function _swekStore() {
 }
 
 const server = http.createServer((req, res) => {
+    // 2026-12-24 -- a tunnel's visitor is asked for the password HERE, before the thirty-odd bridges below that answer ahead of the auth gate
+    { const halt = tunnelVisitor.stop(req, { enabled: authEnabled, authed: reqAuthed, isPublic: (p) => AUTH_PUBLIC.has(p) }); if (halt) { res.writeHead(halt.status, halt.location ? { Location: halt.location } : { "Content-Type": "application/json" }); res.end(halt.location ? undefined : JSON.stringify({ ok: false, error: halt.error })); return; } }
+    if (rokuTv.serve(req, res)) return;   // 2026-12-25 -- a Roku coming for the film it was given: it cannot type a password, and the address is one nobody can guess (ai-bridge/rokuTv.js)
     // v1912 — register remote (through-tunnel) sessions for EVERY request, not only static-file
     // serves. Previously _noteRemote ran only inside serveStaticFile(), reached AFTER the API routes
     // return — so a remote client hitting API endpoints (or an idle browser only polling
@@ -5073,6 +5091,10 @@ const server = http.createServer((req, res) => {
             // do, "has a session" decides whether the unlock button has anything to unlock. Collapsing them is
             // how this started.
             const it = _cookie(req, "ve_idle"); const iv = it && _idleValid(it); const is = it && _idleSessions.get(it); return J({ ok: true, enabled: authEnabled(), authed: _isTrustedReq(req), sessionAuthed: reqAuthed(req), lanExempt: authLanExempt(), local: _isLocalReq(req), idleUnlocked: !!iv, idleExpiresInMs: iv && is ? Math.max(0, is.exp - Date.now()) : 0 }); }
+        // 2026-12-25 -- nor may another website that is open in the owner's browser: it asks from this computer too, and could have set the password, or switched it off and so let a tunnel's visitors in
+        if (req.method === "POST" && /^\/auth\/(setup|disable|lanexempt)$/.test(ap) && !(tunnelVisitor.viaTunnel(req) ? fromHere(req) : atHome(req))) return J({ ok: false, error: "only from this bridge's own pages" }, 403);
+        // 2026-12-24 -- with no password set reqAuthed says yes to everybody, so a tunnel's visitor could set the password, or open the LAN, for the machine's owner
+        if (req.method === "POST" && (ap === "/auth/setup" || ap === "/auth/lanexempt") && tunnelVisitor.viaTunnel(req) && !authEnabled()) return J({ ok: false, error: "set from the host machine" }, 403);
         if (req.method === "POST" && ap === "/auth/lanexempt") {
             if (!_isLocalReq(req) && !reqAuthed(req)) return J({ ok: false, error: "set from the host machine" }, 403);
             return body(d => J(setLanExempt(!!d.on)));
@@ -10068,7 +10090,8 @@ ${text.replace(/'/g, "''")}
                 });
                 if (!reachable) return reply({ ok: false, error: "source URL not reachable — start the stream first (or pass check:false to skip the pre-flight)" });
             }
-            const path = String(j.via || "input") === "dev"
+            if (String(j.via || "auto") === "auto") { rokuTv.cast(rip, url, fmt).then(reply, (e) => reply({ ok: false, error: String((e && e.message) || e), code: (e && e.code) || undefined })); return; }   // 2026-12-25 -- through the channel that is on it: Roku's own player is said to be closed to other programs since 2022
+            const path = String(j.via) === "dev"
                 ? `/launch/dev?contentId=${encodeURIComponent(url)}&mediaType=${encodeURIComponent(fmt)}`   // deep-link the sideloaded VoxelCaster channel
                 : `/input/${encodeURIComponent(fmt)}?url=${encodeURIComponent(url)}`;                        // native ECP media player
             const r2 = await new Promise((resolve) => {
@@ -10169,100 +10192,10 @@ ${text.replace(/'/g, "''")}
         return;
     }
 
-    // v733 — Roku SSDP discovery. Sends M-SEARCH UDP multicast and listens
-    // for responses for ~2 seconds, returning {ip, name?, model?} for each
-    // device found. Roku devices respond to ST: roku:ecp specifically.
-    //
-    // v741 — robustness pass for "no Rokus found" reports:
-    //   • setMulticastTTL(4) — some routers drop TTL=1 packets at the gateway
-    //   • addMembership() to explicitly join the 239.255.255.250 group
-    //   • send M-SEARCH 3 times spaced 600ms apart (some Rokus only ACK once)
-    //   • timeout bumped from 2.5s to 4.5s
-    //   • log responses to bridge console so user can see if packets arrive
-    // v733/v1110 — Roku discovery. SSDP M-SEARCH is unreliable on dev machines
-    // with multiple adapters (Hyper-V/WSL/VPN), because the multicast goes out
-    // the OS default interface, not necessarily the LAN with the Rokus. So we
-    // (a) blast M-SEARCH out EVERY local IPv4 interface, AND (b) directly scan
-    // each /24 on port 8060 (Roku ECP) for /query/device-info — the scan finds
-    // Rokus even when multicast is blocked. Results from both are merged.
+    // v733/v741/v1110 -- Roku discovery: called aloud (SSDP) out of every interface, since the default one is often not the home's, and knocked at on port 8060 across each /24, which finds a
+    // Roku where multicast is blocked. 2026-12-25: moved as it stood into ai-bridge/rokuTv.js, where the list of TVs asks the same.
     if (req.method === "GET" && req.url.startsWith("/roku/discover")) {
-        (async () => {
-            const os = require("os");
-            const http = require("http");
-            const dgram = require("dgram");
-            const startMs = Date.now();
-            const noScan = /[?&]scan=0/.test(req.url);
-            const found = new Map();   // ip -> { ip, name?, model?, via }
-
-            // local non-internal IPv4 interfaces
-            const ifaces = [];
-            try {
-                const nis = os.networkInterfaces();
-                for (const name of Object.keys(nis)) for (const a of (nis[name] || []))
-                    if (a.family === "IPv4" && !a.internal && a.address) ifaces.push({ name, address: a.address });
-            } catch {}
-
-            // confirm a Roku at ip + pull its name/model
-            const probe = (ip) => new Promise(r2 => {
-                const rq = http.request({ host: ip, port: 8060, path: "/query/device-info", method: "GET", timeout: 1000 }, rs => {
-                    if (rs.statusCode !== 200) { rs.resume(); return r2(null); }
-                    let body = ""; rs.on("data", c => body += c); rs.on("end", () => {
-                        if (!/<device-info|roku/i.test(body)) return r2(null);
-                        const fm = body.match(/<friendly-device-name>([^<]+)</) || body.match(/<user-device-name>([^<]+)</);
-                        const mm = body.match(/<model-name>([^<]+)</);
-                        r2({ ip, name: fm ? fm[1].trim() : "(roku)", model: mm ? mm[1].trim() : "" });
-                    });
-                });
-                rq.on("error", () => r2(null));
-                rq.on("timeout", () => { rq.destroy(); r2(null); });
-                rq.end();
-            });
-
-            // 1) SSDP M-SEARCH out every interface (skipped on Bun — dgram panic;
-            //    the /24 scan below still finds Rokus reliably)
-            const ssdp = _isBunRuntime ? Promise.resolve() : new Promise(resolve => {
-                let sock; try { sock = dgram.createSocket({ type: "udp4", reuseAddr: true }); } catch { return resolve(); }
-                const hits = new Set();
-                sock.on("message", (msg, rinfo) => {
-                    const m = msg.toString().match(/LOCATION:[^\r\n]*?\/\/([\d.]+)/i);
-                    hits.add(m ? m[1] : rinfo.address);
-                });
-                sock.on("error", () => {});
-                sock.bind(0, () => {
-                    try { sock.setBroadcast(true); } catch {}
-                    try { sock.setMulticastTTL(4); } catch {}
-                    try { sock.addMembership("239.255.255.250"); } catch {}
-                    const buf = Buffer.from("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: roku:ecp\r\n\r\n");
-                    const blast = () => { for (const itf of (ifaces.length ? ifaces : [{ address: "0.0.0.0" }])) { try { sock.setMulticastInterface(itf.address); } catch {} try { sock.send(buf, 0, buf.length, 1900, "239.255.255.250"); } catch {} } };
-                    blast(); setTimeout(blast, 600); setTimeout(blast, 1500);
-                    setTimeout(() => { try { sock.close(); } catch {} hits.forEach(ip => { if (!found.has(ip)) found.set(ip, { ip, via: "ssdp" }); }); resolve(); }, 3000);
-                });
-            });
-
-            // 2) direct /24 scan on port 8060 (the reliable path)
-            const scan = (async () => {
-                if (noScan) return;
-                const bases = []; const seen = new Set();
-                for (const itf of ifaces) { const m = itf.address.match(/^(\d+\.\d+\.\d+)\.\d+$/); if (m && !seen.has(m[1])) { seen.add(m[1]); bases.push(m[1]); } }
-                const targets = [];
-                for (const base of bases.slice(0, 4)) for (let i = 1; i <= 254; i++) targets.push(`${base}.${i}`);
-                let idx = 0; const CONC = 96;
-                await Promise.all(Array.from({ length: Math.min(CONC, targets.length) }, async () => {
-                    while (idx < targets.length) { const ip = targets[idx++]; const d = await probe(ip); if (d) found.set(ip, Object.assign({ via: "scan" }, d)); }
-                }));
-            })();
-
-            await Promise.all([ssdp, scan]);
-            // v1180 — on Bun the SSDP half was skipped; fold in any Node-primed Rokus.
-            if (_isBunRuntime) { try { const cache = JSON.parse(fs.readFileSync(path.join(__dirname, "discovery-cache.json"), "utf8")); if (cache && Array.isArray(cache.roku) && (Date.now() - (cache.ts || 0) < 30 * 60 * 1000)) for (const rk of cache.roku) { if (rk && rk.ip && !found.has(rk.ip)) found.set(rk.ip, { ip: rk.ip, name: rk.name, model: rk.model, via: "primed" }); } } catch {} }
-            // enrich SSDP-only hits that have no name yet
-            await Promise.all([...found.values()].filter(d => !d.name).map(async d => { const info = await probe(d.ip); if (info) Object.assign(d, info); }));
-
-            const devices = [...found.values()].map(d => ({ ip: d.ip, name: d.name || "(roku)", model: d.model || "", via: d.via || "ssdp" }));
-            const subnets = [...new Set(ifaces.map(i => (i.address.match(/^(\d+\.\d+\.\d+)\./) || [])[1]).filter(Boolean))];
-            res.writeHead(200, { "Content-Type": "application/json" });
-            res.end(JSON.stringify({ ok: true, count: devices.length, devices, scannedSubnets: subnets.slice(0, 4), elapsedMs: Date.now() - startMs }));
-        })();
+        rokuTv.find({ scan: !/[?&]scan=0/.test(req.url) }).then((r) => sendJson({ ok: true, count: r.devices.length, devices: r.devices.map((d) => ({ ip: d.ip, name: d.name || "(roku)", model: d.model || "", via: d.via === "before" ? "ssdp" : d.via || "ssdp" })), scannedSubnets: r.subnets, elapsedMs: r.elapsedMs }), (e) => sendJson({ ok: false, error: String((e && e.message) || e), devices: [] }));
         return;
     }
 
@@ -12382,6 +12315,8 @@ ${text.replace(/'/g, "''")}
     if (req.url.split("?")[0] === "/gputaskman/job" && req.method === "GET") { const q = new URLSearchParams(req.url.split("?")[1] || ""); sendJson(gpuTaskManBridge.jobStatus(q.get("id"))); return; }
     if (req.url === "/keepawake/status" && req.method === "GET") { sendJson(keepAwakeBridge.status()); return; }
     if (req.url === "/keepawake/config" && req.method === "POST") { readJson(d => sendJson(keepAwakeBridge.setEnabled(!!(d && d.enabled)))); return; }
+    // 2026-12-25 -- any website open in the owner's browser could switch the terminal on and then type in it: it comes from this computer, which was all that was asked. Now its own pages only.
+    if (req.url.startsWith("/terminal/") && !atHome(req)) { sendJson({ ok: false, error: "the terminal is worked from this bridge's own pages, opened as localhost or by this computer's address" }, 403); return; }
     if (req.url === "/terminal/status" && req.method === "GET") { sendJson(terminalBridge.status()); return; }
     if (req.url === "/terminal/config" && req.method === "POST") { readJson(d => { let r = { ok: true }; if (d && "enabled" in d) r = terminalBridge.setEnabled(!!d.enabled); if (d && "allowLan" in d) r = terminalBridge.setLanAllowed(!!d.allowLan); sendJson(Object.assign(r, terminalBridge.status())); }); return; }
     if (req.url === "/terminal/assets" && req.method === "GET") { sendJson(Object.assign({ ok: true }, terminalBridge.assetsStatus())); return; }
@@ -12558,11 +12493,15 @@ ${text.replace(/'/g, "''")}
     if (req.url.split("?")[0].startsWith("/tv/") && !/\.\w+$/.test(req.url.split("?")[0])) {
         const p = req.url.split("?")[0];
         if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only: this puts a picture on a television" }, 403); return; }
-        if (p === "/tv/status" && req.method === "GET") { sendJson(tvpipeBridge.status()); return; }
-        if (p === "/tv/devices" && req.method === "GET") { const t = new URL(req.url, "http://x").searchParams.get("timeout"); tvpipeBridge.devices({ timeout: t ? Number(t) : undefined }).then(sendJson, (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); return; }
-        if (req.method === "POST" && (p === "/tv/share" || p === "/tv/play" || p === "/tv/pattern")) { readJson((d) => { tvpipeBridge.start(p.slice(4), d || {}).then(sendJson, (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); }); return; }
-        if (req.method === "POST" && p === "/tv/stop") { readJson((d) => { tvpipeBridge.stop(d && d.id).then((ids) => sendJson({ ok: true, stopped: ids }), (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); }); return; }
-        if (req.method === "POST" && p === "/tv/pin") { readJson((d) => sendJson(tvpipeBridge.answerPin(d && d.id, d && d.pin))); return; }
+        if (p === "/tv/status" && req.method === "GET") { sendJson(tvs.status()); return; }
+        if (p === "/tv/devices" && req.method === "GET") { const t = new URL(req.url, "http://x").searchParams.get("timeout"); tvs.devices({ timeout: t ? Number(t) : undefined }).then(sendJson, (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); return; }
+        if (req.method === "POST" && (p === "/tv/share" || p === "/tv/play" || p === "/tv/pattern")) { readJson((d) => { tvs.start(p.slice(4), d || {}).then(sendJson, (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); }); return; }
+        if (req.method === "POST" && p === "/tv/stop") { readJson((d) => { tvs.stop(d && d.id).then((ids) => sendJson({ ok: true, stopped: ids }), (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); }); return; }
+        if (req.method === "POST" && p === "/tv/pin") { readJson((d) => sendJson(tvs.answerPin(d && d.id, d && d.pin))); return; }
+        // 2026-12-25 -- the owner's keys for YouTube and Twitch: which are kept (never what they are), and one to keep or, when it is empty, to forget
+        if (p === "/tv/web" && !_isOwner(req)) { sendJson({ ok: false, error: "only the owner of this engine may show something to everybody, with the page opened on its own computer or in its own network" }, 403); return; }
+        if (p === "/tv/web" && req.method === "GET") { sendJson({ ok: true, services: webLive.services() }); return; }
+        if (p === "/tv/web" && req.method === "POST") { readJson((d) => { const { id, key, server } = d || {}, r = webLive.keep({ id, key, server }); sendJson(r, r.ok ? 200 : 400); }); return; }
         sendJson({ ok: false, error: "no such /tv/ route" }, 404); return;
     }
     // GET /ai/usage -- how much of the Claude Code and Codex subscription limits is used (five-hour session and week), for the dock's
@@ -13077,8 +13016,10 @@ ${text.replace(/'/g, "''")}
     // N -> N^2 -> ... and exhausting the ephemeral port pool (which starved even the local browser and gave
     // ERR_CONNECTION_REFUSED). A plain (non-probe) hit still enriches with the live-peer list, now 30s-cached.
     if (req.method === "GET" && req.url.split("?")[0] === "/fabric/whoami") {
-        if (/[?&]probe=1(&|$)/.test(req.url)) { try { sendJson(Object.assign({ ok: true }, fabric.identity())); } catch (e) { sendJson({ ok: false, error: String(e && e.message || e) }); } return; }
-        (async () => { try { const live = await fabric.livePeers(); sendJson(Object.assign({ ok: true }, fabric.identity(), { peers: live })); } catch (e) { sendJson({ ok: false, error: String(e && e.message || e) }); } })(); return;
+        // 2026-12-24 -- `doing`, the block /fingerprint publishes, comes with it: a fingerprint costs this box half a
+        // second of its one thread to compute, and what a box is running is asked for every few seconds.
+        const probe = /[?&]probe=1(&|$)/.test(req.url);
+        (async () => { try { const { activityOf } = await import("../tools/roundhouse/activity.mjs"), me = Object.assign({ ok: true }, fabric.identity(), { doing: activityOf(globalThis.__swekActiveRun || require("./labRun.js").doing()) }); sendJson(probe ? me : Object.assign(me, { peers: await fabric.livePeers() })); } catch (e) { sendJson({ ok: false, error: String(e && e.message || e) }); } })(); return;
     }
     if (req.url === "/fabric/compute" && req.method === "POST") { readJson(d => { try { d = d || {}; sendJson({ ok: true, hash: fabric.compute(d.input), by: fabric.identity().name }); } catch (e) { sendJson({ ok: false, error: String(e && e.message || e) }); } }); return; }
     if (req.url === "/fabric/peer-run" && req.method === "POST") { readJson(d => { (async () => { try { d = d || {}; sendJson(await fabric.runOnPeer(d.peer, d.input)); } catch (e) { sendJson({ ok: false, error: String((e && e.message) || e) }); } })(); }); return; }
@@ -16419,41 +16360,9 @@ ${text.replace(/'/g, "''")}
     if (req.method === "POST" && req.url === "/package/gmailsafe") { readJson(d => packagerBridge.makeGmailSafe(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
     if (req.method === "GET" && req.url === "/package/progress") { sendJson(packagerBridge.progress()); return; }
     if (req.method === "POST" && req.url === "/package/gmailsafe-from-zip") { readJson(d => packagerBridge.makeGmailSafeFromZip(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    // v1126 — GitHub manager (your repos: list, version alert, publish releases).
-    // v2528 -- which of these repos has a page you can actually click? Asks github.io, not the API: the API needs
-    // a token and reports what is CONFIGURED, which will say "enabled" while the site 404s from a failed build.
-    // A link that confidently points at a 404 is worse than no link. 10-minute cache; ?force=1 to re-probe.
-    if (req.method === "POST" && req.url.startsWith("/github/pages")) {
-        readJson((d) => {
-            const list = Array.isArray(d && d.repos) ? d.repos.slice(0, 40) : [];
-            const force = /[?&]force=1/.test(req.url);
-            githubBridge.pagesFor(list, force).then((r) => sendJson({ ok: true, pages: r }))
-                .catch((e) => sendJson({ ok: false, error: String((e && e.message) || e) }));
-        });
-        return;
-    }
-    if (req.method === "GET" && req.url === "/github/config") { sendJson(githubBridge.status()); return; }
-    if (req.method === "POST" && req.url === "/github/config") { readJson(d => sendJson(githubBridge.setConfig(d || {}))); return; }
-    // v2504 -- publish a whole folder as ONE commit, via the Git Data API. No git binary, no credential helper,
-    // no working directory: the token the panel already holds is the only credential. _isTrustedReq because this
-    // reads any path on the machine and writes it to the public internet, which is not something a remote viewer
-    // through the tunnel gets to ask for.
-    if (req.method === "POST" && req.url === "/github/folder/preview") {
-        if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only" }, 403); return; }
-        readJson(d => sendJson(githubBridge.previewFolder(d || {})));
-        return;
-    }
-    if (req.method === "POST" && req.url === "/github/folder/publish") {
-        if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only" }, 403); return; }
-        readJson(d => { githubBridge.publishFolder(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); });
-        return;
-    }
-    if (req.method === "GET" && req.url === "/github/repos") { githubBridge.listRepos().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/release") { const repo = new URLSearchParams(req.url.split("?")[1] || "").get("repo"); githubBridge.latestRelease(repo).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/versioncheck") { const repo = new URLSearchParams(req.url.split("?")[1] || "").get("repo"); githubBridge.versionCheck(repo).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    // v1977 — update notifications across all monitored repos (new-release detection vs a seen-tags store)
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/updates") { const force = new URLSearchParams(req.url.split("?")[1] || "").get("force") === "1"; githubBridge.updates(force).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "POST" && req.url === "/github/updates/seen") { readJson(d => githubBridge.markUpdatesSeen((d && d.repo) || null).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
+    // v1126 -- the GitHub manager. 2026-12-24 -- all 38 of its routes are in ai-bridge/routes/github.js: the first family taken out of this file, which is one request handler of 1 MB.
+    if (githubRoutes(req, res, { sendJson, readJson, githubBridge, _isTrustedReq })) return;
+    if (townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq, home: townHome, clips: townClips, owner: (r) => !tunnelVisitor.viaTunnel(r) && (_isLocalReq(r) || _isLan(r)), links: () => { let far = null; try { far = require("./tunnelHealth.js").shareableTunnelUrl(hostingBridge.tunnelStatus()) || null; } catch {} return { near: lanBaseUrl(), far }; } })) return;
     // v1983 — headless render QA (tools/render-qa). Trusted/local-only: it spawns a browser + reads local
     // screenshots of this machine's pages, so keep it off the public tunnel.
     if (req.method === "GET" && req.url === "/render-qa/pages") { if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only" }, 403); return; } Promise.resolve(renderQaBridge.pages()).then((r) => sendJson(r)).catch((e) => sendJson({ ok: false, error: String(e && e.message || e) }, 500)); return; }
@@ -16575,19 +16484,6 @@ ${text.replace(/'/g, "''")}
             if (req.method === "POST" && pp === "/pairlane/config") { readJson(d => sendJson(PB().setConfig(d || {}))); return; }
         } catch (e) { sendJson({ ok: false, error: "pairlane bridge unavailable: " + String(e && e.message || e) }); return; }
     }
-    if (req.method === "POST" && req.url === "/github/release") { readJson(d => githubBridge.createRelease(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "POST" && req.url === "/github/upload") { readJson(d => githubBridge.uploadAsset(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "POST" && req.url === "/github/publish") { readJson(d => githubBridge.publishVersion(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "POST" && req.url === "/github/publish-engine") { readJson(d => githubBridge.publishEngineBuild(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    // v3941 -- the only route from "pushed to GitHub" to "running here". See cloneEngineSource: the release
-    // path cannot deliver a version the local tree does not already have.
-    // v4450 -- the ship ritual's step 7, reachable from the panel that cuts the release. The refresh needs the
-    // rig's token (which lives in ~/.voxelbridge/github.json, not in the environment), so it goes through the
-    // bridge rather than spawning tools/ship/refreshReleases.mjs; the check is offline and reads the same
-    // releaseLedger.mjs module the gate reads, so the panel and the gate cannot answer differently.
-    if (req.method === "POST" && req.url === "/github/ledger/refresh") { readJson(d => githubBridge.ledgerRefresh(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "GET" && req.url === "/github/ledger/check") { githubBridge.ledgerCheck().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "POST" && req.url === "/github/clone-source") { readJson(d => githubBridge.cloneEngineSource(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
     // v3964 -- clone -> verify -> STOP, with publish behind the verdict. Keith asked for one button to start the
     // chain; the chain deliberately does NOT reach the release. See sourceChainBridge.js for why the middle step
     // is the one that has to be looked at: a subtly broken tree boots fine and packages fine, and a release is
@@ -16923,8 +16819,6 @@ ${text.replace(/'/g, "''")}
         return;
     }
 
-    // v1640 — GitHub-as-peer: monitored repos shown in the Server-Mode peer panel with their latest version.
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/peers") { const force = new URLSearchParams(req.url.split("?")[1] || "").get("force") === "1"; githubBridge.peerRepos(force).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
 
     // --- RustDesk (self-hosted remote desktop) -----------------------------------------------------
     // v2980 -- CrossDesk sits BESIDE RustDesk. Both stay installed and configured; they cover different cases and
@@ -16975,10 +16869,6 @@ ${text.replace(/'/g, "''")}
     if (req.method === "POST" && req.url === "/rustdesk/machine/remove") { readJson(d => sendJson(rustdeskBridge.removeMachine((d || {}).id))); return; }
     if (req.method === "GET"  && req.url.split("?")[0] === "/rustdesk/uri") { _rustdeskAutoEnsure(); const id = new URLSearchParams(req.url.split("?")[1] || "").get("id"); sendJson(rustdeskBridge.uriFor(id)); return; }
     if (req.method === "POST" && req.url === "/rustdesk/connect") { _rustdeskAutoEnsure(); readJson(d => rustdeskBridge.connectHost((d || {}).id).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "GET" && req.url === "/github/peer-config") { sendJson(githubBridge.peerConfig()); return; }
-    if (req.method === "POST" && req.url === "/github/peer-config") { readJson(d => sendJson(githubBridge.setPeerConfig(d || {}))); return; }
-    if (req.method === "POST" && req.url === "/github/peer-add") { readJson(d => sendJson(githubBridge.addMonitorRepo((d || {}).repo))); return; }
-    if (req.method === "POST" && req.url === "/github/peer-remove") { readJson(d => sendJson(githubBridge.removeMonitorRepo((d || {}).repo))); return; }
     // v1130 — Windows Credential Manager (store/load the GitHub token + Gmail app password).
     if (req.method === "GET" && req.url === "/cred/status") { winCredBridge.status().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
     if (req.method === "POST" && req.url === "/cred/set") { readJson(d => winCredBridge.setSecret((d || {}).target, (d || {}).secret).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
@@ -16987,26 +16877,6 @@ ${text.replace(/'/g, "''")}
     if (req.method === "POST" && req.url === "/google/master-token") { readJson(d => googleHomeBridge.mintAndStore((d || {}).email, (d || {}).password, (d || {}).androidId).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
     if (req.method === "GET" && req.url === "/google/status") { googleHomeBridge.status().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
     if (req.method === "POST" && req.url === "/google/forget") { googleHomeBridge.forget().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    // v1128 — full repo management
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/preview") { const repo = new URLSearchParams(req.url.split("?")[1] || "").get("repo"); githubBridge.repoPreview(repo).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "GET" && req.url === "/github/whoami") { githubBridge.whoami().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "GET" && req.url === "/github/ratelimit") { githubBridge.rateLimit().then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "POST" && req.url === "/github/repo/create") { readJson(d => githubBridge.createRepo(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "POST" && req.url === "/github/repo/update") { readJson(d => githubBridge.updateRepo(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "POST" && req.url === "/github/repo/delete") { readJson(d => githubBridge.deleteRepo(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/releases") { const q = new URLSearchParams(req.url.split("?")[1] || ""); githubBridge.listReleases({ repo: q.get("repo") }).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "POST" && req.url === "/github/release/delete") { readJson(d => githubBridge.deleteRelease(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/issues") { const q = new URLSearchParams(req.url.split("?")[1] || ""); githubBridge.listIssues({ repo: q.get("repo"), state: q.get("state") }).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "POST" && req.url === "/github/issue/create") { readJson(d => githubBridge.createIssue(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "POST" && req.url === "/github/issue/close") { readJson(d => githubBridge.closeIssue(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/commits") { const q = new URLSearchParams(req.url.split("?")[1] || ""); githubBridge.listCommits({ repo: q.get("repo"), branch: q.get("branch") }).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    // v4133 -- branches WITH their head-commit date and an inferred version, so the clone button can offer a
-    // choice instead of silently taking the default branch. See githubBridge.listSourceBranches on why the
-    // version is a GUESS here and authoritative only after the clone.
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/source-branches") { const q = new URLSearchParams(req.url.split("?")[1] || ""); githubBridge.listSourceBranches({ repo: q.get("repo"), limit: q.get("limit") }).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "GET" && req.url.split("?")[0] === "/github/branches") { const q = new URLSearchParams(req.url.split("?")[1] || ""); githubBridge.listBranches({ repo: q.get("repo") }).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) })); return; }
-    if (req.method === "POST" && req.url === "/github/file/get") { readJson(d => githubBridge.getFile(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
-    if (req.method === "POST" && req.url === "/github/file/put") { readJson(d => githubBridge.putFile(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
     // v2091 — flatten a PetFBI report email into the Lost Pet Board's report shape.
     // The Outlook "petfbi" rule (or a manual POST) sends raw email text; we return
     // the minimal report the Supabase board consumes: title, petType, sex (drives
@@ -17168,11 +17038,12 @@ ${text.replace(/'/g, "''")}
                 // not be offered a transcript link. Both are DECLARED here rather than guessed from the name.
                 unit: "phase", transcript: false };
             try {
-                const m = await import("../tools/roundhouse/curriculum.mjs");
-                const r = await m.propose({ slow, onPhase: (p) => {
+                // 2026-12-24 -- in a thread of its own: the slow census takes minutes, and until it was moved this box
+                // answered nobody while it ran, so the phase count below could not be read by the fleet it is for.
+                const r = await require("./labRun.js").curriculum(slow, (p) => {
                     const run = globalThis.__swekActiveRun;
                     if (run) { run.round = p.done; run.maxRounds = p.total; }
-                } });
+                });
                 sendJson({ ok: true, ms: Date.now() - started, ...r });
             } catch (e) { sendJson({ ok: false, error: String((e && e.message) || e) }, 500); }
             // CLEARED IN A finally SO A THROWN RUN DOES NOT LEAVE THE FLEET SHOWING A PHANTOM FOREVER. Without
@@ -20114,15 +19985,17 @@ broadcastSpectatorViewerCount = function() {
 })();
 
 wss.on("connection", (ws, req) => {
-    // /tv/live -- the page's canvas, encoded in the page, to a TV through tvpipe (ai-bridge/tvpipeBridge.js). Taken here, inside the one WebSocketServer,
+    // /tv/live -- the page's canvas, encoded in the page, to the TVs it names (ai-bridge/tvs.js attachLive). Taken here, inside the one WebSocketServer,
     // rather than by a second "upgrade" listener: ws answers every upgrade on the port, so a second listener would fight it for the socket. The
     // server's verifyClient has already applied the bridge's trust rule to this socket.
-    if (String(req.url || "").split("?")[0] === "/tv/live") { tvpipeBridge.attachLive(ws); return; }
+    // 2026-12-25 -- and as with the lamps: nobody through a tunnel until there is a password.
+    if (String(req.url || "").split("?")[0] === "/tv/live") { if (tunnelVisitor.viaTunnel(req) && !authEnabled()) ws.close(); else tvs.attachLive(ws, { owner: _isOwner(req) }); return; }
     // v1234 — swallow per-client WS errors (client dropped off network, etc.) so
     // they don't bubble to uncaughtException. Without this, a phone leaving wifi
     // mid-send raises an unhandled 'error' on the ws.
     ws.on("error", (err) => { const c = err && err.code; if (c && c !== "ECONNRESET" && c !== "EPIPE") { try { console.warn("[relay] ws client error (ignored):", c); } catch {} } });
     if (((req.url || "").split("?")[0]) === "/term") {   // v1154/v1156 — terminal socket (localhost always; LAN only with opt-in + password)
+        if (!atHome(req)) { ws.close(1008, "the terminal is opened from this bridge's own pages"); return; }   // 2026-12-25 -- a socket carries no other hint of which website opened it
         const local = _isLocalReq(req);
         const onLan = _isLan(req);
         const lanOk = terminalBridge.lanAllowed() && onLan && authEnabled() && reqAuthed(req);

@@ -36,14 +36,14 @@ export function loudness(samples) {
     return Math.max(0, Math.min(1, (Math.sqrt(sum / (samples.length || 1)) - 0.012) * 7));
 }
 
-/** Plays a sound file and calls onLevel(0..1) as it sounds. Resolves once it is playing, to { stop() }; onEnd comes once, stopped or finished. */
-export async function playMeasured(url, { onLevel = () => {}, onEnd = () => {}, context } = {}) {
+/** Plays a sound file, to the speakers or into `out`, and calls onLevel(0..1) as it sounds. Resolves once it is playing, to { stop() }; onEnd comes once, stopped or finished. */
+export async function playMeasured(url, { onLevel = () => {}, onEnd = () => {}, context, out } = {}) {
     const r = await fetch(url); if (!r.ok) throw new Error("no sound at " + url + " (" + r.status + ")");
     const bytes = await r.arrayBuffer(), ac = context || new AudioContext();
     try {
         if (ac.state === "suspended") await ac.resume();
         const src = ac.createBufferSource(), an = ac.createAnalyser(); src.buffer = await ac.decodeAudioData(bytes); an.fftSize = 1024;
-        src.connect(an); an.connect(ac.destination);
+        src.connect(an); an.connect(out || ac.destination);
         const buf = new Float32Array(an.fftSize), timer = setInterval(() => { an.getFloatTimeDomainData(buf); onLevel(loudness(buf)); }, 33);
         let over = false; const end = () => { if (over) return; over = true; clearInterval(timer); if (!context) ac.close(); onLevel(0); onEnd(); };
         src.onended = end; src.start();

@@ -117,6 +117,17 @@ export function readActivity(reported, now = Date.now()) {
     return { ...reported, state: ACTIVITY.RUNNING, ageMs };
 }
 
+/**
+ * A block as ANOTHER machine sent it, for a hub to keep: the fields activityOf writes and no others, the words kept short. Null when nothing usable was sent, which readActivity calls unknown.
+ * (2026-12-25: lighthouse.mjs's checkIn dropped the block altogether, so every peer that checked in read as "too old to say".)
+ */
+export function activitySaid(b) {
+    if (!b || typeof b !== "object" || ![ACTIVITY.IDLE, ACTIVITY.RUNNING].includes(b.state)) return null;
+    const word = (x, n = 80) => (typeof x === "string" && x ? x.slice(0, n) : null), num = (x) => (Number.isFinite(x) ? x : null);
+    if (b.state === ACTIVITY.IDLE) return { state: ACTIVITY.IDLE, at: word(b.at, 40) };
+    return { state: ACTIVITY.RUNNING, device: word(b.device), round: num(b.round), maxRounds: num(b.maxRounds), trajectory: word(b.trajectory), runId: word(b.runId, 160), unit: word(b.unit, 24) || "round", transcript: b.transcript === true, startedAt: word(b.startedAt, 40), at: word(b.at, 40) };
+}
+
 /** Fleet summary. Counts UNATTENDED separately, because folding it into running is the whole mistake. */
 export function fleetActivity(rows, now = Date.now()) {
     const seen = (rows || []).map((r) => readActivity(r && r.roundhouse, now));
@@ -129,7 +140,7 @@ export function fleetActivity(rows, now = Date.now()) {
         unknown: count(ACTIVITY.UNKNOWN),
         note: seen.length
             ? count(ACTIVITY.RUNNING) + " running, " + count(ACTIVITY.IDLE) + " idle, " +
-              count(ACTIVITY.UNATTENDED) + " UNATTENDED, " + count(ACTIVITY.UNKNOWN) + " on a build too old to say"
+              count(ACTIVITY.UNATTENDED) + " UNATTENDED, " + count(ACTIVITY.UNKNOWN) + " that did not say"
             : "no peers",
     };
 }

@@ -19,8 +19,8 @@ export function readLine(raw) {
     const r = readReply(String(raw == null ? "" : raw).replace(TAG, (_, w) => { const k = w.trim().toLowerCase().replace(/[\s_-]/g, ""); if (!together && Object.prototype.hasOwnProperty.call(TOGETHER, k)) together = k; return ""; }));
     return { ...r, together };
 }
-export const systemFor = (me, other) => `You are ${me.name}. ${me.about} You are talking with ${other.name}, face to face, and you both have bodies. ` + SYSTEM +
-    ` Say only your own next line, never ${other.name}'s, and do not put your name in front of it. About once in four lines, when it fits, end with one more tag for something you two do together: [together: NAME], ` +
+export const systemFor = (me, other, guest = "Guest") => `You are ${me.name}. ${me.about} You are talking with ${other.name}, face to face, and you both have bodies. A person called ${guest} is with you and may speak; when they have just spoken, answer them before anything else. ` + SYSTEM +
+    ` Say only your own next line, never ${other.name}'s or ${guest}'s, and do not put your name in front of it. About once in four lines, when it fits, end with one more tag for something you two do together: [together: NAME], ` +
     `where NAME is one of: ${Object.keys(TOGETHER).join(", ")}.`;
 export function promptFor(topic, lines, me) {
     return `The conversation is about: ${topic}\n` + (lines.length ? "So far:\n" + lines.map((l) => `${l.name}: ${l.text}`).join("\n") + `\n\n${me.name}, your next line:` : `\n${me.name}, you speak first.`);
@@ -40,28 +40,51 @@ export const DEMO = Object.freeze([
     [1, "[feeling: delighted] So are you. All right, a real one this time. [together: highfive]"],
 ]);
 
+/** Two people as someone described them, or the usual two where nothing was written. */
+export function castOf(d) {
+    const line = (v, n) => String(typeof v === "string" ? v : "").replace(/\s+/g, " ").trim().slice(0, n), c = CAST.map((x, i) => ({ name: line(d && d[i] && d[i].name, 30) || x.name, about: line(d && d[i] && d[i].about, 400) || x.about }));
+    if (c[0].name.toLowerCase() === c[1].name.toLowerCase()) c[1].name += " 2"; return c;
+}
+/** Which of the two a line is said to: the one it names, or null when it names neither or both. */
+export function spokenTo(text, cast) {
+    const has = cast.map(({ name }) => new RegExp("(^|[^\\p{L}\\p{N}])" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\p{N}])", "iu").test(text)); return has[0] === has[1] ? null : has[0] ? 0 : 1;
+}
+
 /**
  * One conversation. ask(who, system, prompt) -> { ok, text } or { ok: false, error }, text still tagged; say(who, line) resolves when the line is
  * over; act(name, who) does a thing together. run() returns { lines, error }; stop() ends it after what is happening now.
+ * A PERSON MAY JOIN IN. join(text) puts their words next, whatever is being said, and the one they name answers first (else whoever was next); at least two more
+ * lines follow, so that both can answer. It returns false when nobody is talking: then run(topic, 2, { more: true }) takes the same conversation up again.
+ * hold() keeps the next line back until release(), for as long as the person is speaking.
  */
-export function createDuet({ cast = CAST, ask, say, act, onThink = () => {} }) {
-    let stopped = false;
-    const deliver = async (who, raw, lines) => {
+export function createDuet({ cast = CAST, ask, say, act, onThink = () => {}, guest = "Guest" }) {
+    let stopped = false, running = false, lines = [], next = 0, said = [], held = null, letGo = null;
+    const now = () => (typeof cast === "function" ? cast() : cast), waiting = async () => { while (held && !stopped) await held; };
+    const deliver = async (who, raw) => {
         const l = readLine(raw); if (!l.text) return false;
-        lines.push({ who, name: cast[who].name, ...l }); await say(who, l); if (l.together && !stopped) await act(TOGETHER[l.together], who); return true;
+        lines.push({ who, name: now()[who].name, ...l }); await say(who, l); if (l.together && !stopped && !said.length) await act(TOGETHER[l.together], who); return true;
     };
+    const release = () => { held = null; if (letGo) letGo(); };
     return {
-        stop() { stopped = true; },
-        async run(topic, turns = 6) {
-            stopped = false; const lines = []; let who = 0;
-            for (let n = Math.max(1, Math.min(MAX_TURNS, turns | 0)); n > 0 && !stopped; n--, who = 1 - who) {
-                onThink(who, true); const r = await ask(who, systemFor(cast[who], cast[1 - who]), promptFor(topic, lines, cast[who])); onThink(who, false);
-                if (stopped) break;
-                if (!r || !r.ok) return { lines, error: (r && r.error) || "no reply" };
-                if (!(await deliver(who, r.text, lines))) return { lines, error: cast[who].name + " had nothing to say" };
-            }
-            return { lines, error: null };
+        get lines() { return lines; }, get running() { return running; }, release,
+        hold() { if (!held) held = new Promise((r) => { letGo = r; }); },
+        stop() { stopped = true; said = []; release(); },
+        join(text) { const t = String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 500); if (!t) return running; said.push(t); return running && !stopped; },
+        async run(topic, turns = 6, { more = false } = {}) {
+            stopped = false; running = true; if (!more) { lines = []; next = 0; }
+            try {
+                for (let n = Math.max(1, Math.min(MAX_TURNS, turns | 0)); n > 0 && !stopped; n--, next = 1 - next) {
+                    const heard = () => { for (const t of said.splice(0)) { lines.push({ who: -1, name: guest, text: t }); next = spokenTo(t, now()) ?? next; n = Math.max(n, 2); } };
+                    await waiting(); heard(); const c = now(); let r = null, from = 0;
+                    do { from = lines.length; onThink(next, true); r = await ask(next, systemFor(c[next], c[1 - next], guest), promptFor(topic, lines, c[next])); onThink(next, false); await waiting(); heard(); } while (!stopped && lines.length > from);   // spoken to meanwhile: that answer came too late
+                    if (stopped) break;
+                    if (!r || !r.ok) return { lines, error: (r && r.error) || "no reply" };
+                    if (!(await deliver(next, r.text))) return { lines, error: c[next].name + " had nothing to say" };
+                    if (said.length && n === 1) n = 2;
+                }
+                return { lines, error: null };
+            } finally { running = false; }
         },
-        async demo(script = DEMO) { stopped = false; const lines = []; for (const [who, raw] of script) { if (stopped) break; await deliver(who, raw, lines); } return { lines, error: null }; },
+        async demo(script = DEMO) { stopped = false; lines = []; said = []; for (const [who, raw] of script) { if (stopped) break; await deliver(who, raw); } return { lines, error: null }; },
     };
 }

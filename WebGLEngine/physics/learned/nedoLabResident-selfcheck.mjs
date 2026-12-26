@@ -101,9 +101,9 @@ ok("1 residentEligible: HANG and TWIST always, DRAPE only with self-contact off,
 // the GTX 1080). Since H179 it builds the one that finds its own pairs, with the tiled network, and hands it in as `device`; the older route stays in
 // makeCloth for H133 and H140, and nothing on the page can reach it.
 {
-    const page = fs.readFileSync(path.join(ENG, "physics-lab.html"), "utf8"), scn = fs.readFileSync(path.join(ENG, "physics/learned/nedoLabScene.mjs"), "utf8");
+    const page = fs.readFileSync(path.join(ENG, "physics/labBench.mjs"), "utf8") /* 2026-12-24: the lab's scenes and their loaders moved here from physics-lab.html, which imports them */, scn = fs.readFileSync(path.join(ENG, "physics/learned/nedoLabScene.mjs"), "utf8");
     const load = page.slice(page.indexOf("async function loadNedo"), page.indexOf("return { weights, network, dat, device }"));
-    const wired = /import \{ makeNedoResident \} from "\.\/physics\/learned\/nedoResident\.mjs"/.test(page) && /let network = null, dat = null, device = null;/.test(load) && /return \{ weights, network, dat, device \}/.test(page) &&
+    const wired = /import \{ makeNedoResident \} from "\.\/learned\/nedoResident\.mjs"/.test(page) && /let network = null, dat = null, device = null;/.test(load) && /return \{ weights, network, dat, device \}/.test(page) &&
                   /if \(eight\) try \{ device = makeNedoResident\(dev, \{ network: "tiled", edgeForm: "cross", manifest, bytes \}\); \} catch \(e\) \{ device = null; \}/.test(load) && !/resident:/.test(load);
     // bound with the lab's gradient (exact, H128/H131): on HANG and TWIST exact and nedo agree bit for bit, so no step below can tell
     const handed = !/setResident\(loaded/.test(scn) && /resident\.bind\(model, graph, \{ gradient: LAB_GRADIENT \}\)/.test(scn) && LS.LAB_GRADIENT === "exact";

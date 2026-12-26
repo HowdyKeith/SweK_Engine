@@ -71,7 +71,7 @@ module.exports = (deps) => {
                 if (w && (w.ok || w.name)) {
                     _peerHealth.delete(base);                                   // reachable -> clear any backoff
                     if (myId && w.id && w.id === myId) return null;            // that's us -- never list/connect self
-                    return { url: base, name: w.name || base };
+                    return { url: base, name: w.name || base, doing: w.doing || null };   // doing: what it is running, as tools/roundhouse/activity.mjs writes it; null from a build too old to say
                 }
             } catch (e) {}
             const h = _peerHealth.get(base) || { fails: 0 };                    // unreachable -> exponential backoff

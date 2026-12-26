@@ -165,7 +165,7 @@ console.log("\n2. THE REFRESH REFUSES TO WRITE AWAY A RELEASE THE FLEET WAS RUNN
        "refreshReleases.mjs reads GITHUB_TOKEN from the environment; the rig's token lives in " +
        "~/.voxelbridge/github.json, which is what effTok() -- and so _apiReadPublic -- reads. Spawning the " +
        "script from the server would have sent an ANONYMOUS request at 60/hour");
-    const srv = fs.readFileSync(path.join(ROOT, "ai-bridge", "server.js"), "utf8");
+    const srv = ["server.js", "routes/github.js"].map((f) => fs.readFileSync(path.join(ROOT, "ai-bridge", f), "utf8")).join("\n");   // 2026-12-24 -- the GitHub routes are in a file of their own
     ok("both routes are wired in the server", /\/github\/ledger\/refresh/.test(srv) && /\/github\/ledger\/check/.test(srv),
        "refresh (POST) and check (GET)");
 }
@@ -184,6 +184,7 @@ if (skipWhy) {
 } else {
     const b = await chromium.launch({ executablePath: HEADLESS_SHELL });
     const page = await b.newPage();
+    await page.addInitScript(() => { try { localStorage.setItem("swek.front.all", "1"); } catch (e) {} });   // 2026-12-24 -- the panels are behind "All controls" on a first visit (ui/frontDoor.mjs)
     let verifyRed = false;
     let hits = [];
     await page.route("**/*", (route) => {

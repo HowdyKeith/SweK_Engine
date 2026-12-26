@@ -124,6 +124,14 @@ export const RECORDED = Object.freeze({
     // an MCP server and carry no unwiredRegister entry. "These export functions and NOTHING calls them."
     orphanUtils: Object.freeze([
         "ai-bridge/catalogSnapshot.mjs",
+        // 2026-12-24 -- a command typed at a prompt (it runs the gates a change can affect); what it exports is there for its own gate, tools/ship/changed-selfcheck.mjs. By name, by me.
+        "tools/ship/changed.mjs",
+        // 2026-12-25 -- a pretend headset, handed to a page before its own scripts run: a stand-in for tests has no other user than a test, and tools/ship/townHeadset-selfcheck.mjs is it. By name, by me.
+        "tools/ship/fakeHeadset.mjs",
+        // 2026-12-25 -- a pretend Roku, for the two tests that need one (rokuTv-selfcheck, hlsLive-selfcheck). By name, by me.
+        "tools/ship/fakeRoku.mjs",
+        // 2026-12-25 -- a pretended YouTube or Twitch, for tools/ship/webLive-selfcheck.mjs, which may never call a real one. By name, by me.
+        "tools/ship/fakeRtmp.mjs",
         "ai-bridge/scrapeRouter.mjs",
         "anim/reachIK.mjs",
         "brain/agent/dispatch.js",
@@ -1040,6 +1048,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberShipHands.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberApartPilots.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberTrainerSkills.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        "tools/ship/changed.mjs",   // 2026-12-24 -- the command that runs the gates a change can affect: prose and lists name it, a person types it, its own gate imports it. By name, by me.
         "tools/ship/bomberJetSkills.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberJetsBeam.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberWatchConfirm.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below

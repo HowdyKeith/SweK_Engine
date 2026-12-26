@@ -37,6 +37,7 @@ console.log("chipOrder-selfcheck -- the topic row's order, read off a real page\
 
 const b = await chromium.launch({ executablePath: HEADLESS_SHELL });
 const page = await b.newPage();
+await page.addInitScript(() => { try { localStorage.setItem("swek.front.all", "1"); } catch (e) {} });   // 2026-12-24 -- the panels are behind "All controls" on a first visit (ui/frontDoor.mjs)
 const logs = [];
 page.on("console", (m) => logs.push(m.text()));
 await page.route("**/*", (route) => {

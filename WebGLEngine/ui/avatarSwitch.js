@@ -33,6 +33,7 @@
 
 import { describeWebGPU } from "./webgpuProbe.mjs";
 import { cleanSignal } from "./aiFeeling.mjs";
+import { cleanSee } from "./avatarSees.mjs";
 import { ROBOT_MOVES, moveOf } from "./avatarFeelings.mjs";
 
 export const MODES = [
@@ -165,7 +166,9 @@ export const MODES = [
       src: "/avatarstage.html?voice=M1&glb=RobotExpressive&scene=diorama&camdock=1&embed=1&pet=1&saver=0",
       frameFromBox: true, needs: "/GPU_Assets/RobotExpressive.glb" },
     { id: "gauges3000", label: "\ud83c\udf00", title: "Gauges 3000 \u2014 WebGPU energy-core avatar ringed by an LCARS gauge cluster (Canvas2D fallback)", kind: "frame",
-      src: "/gauges3000.html?embed=1" },
+      // 2026-12-24 -- `full`: Keith: it has "both gauges and avatar orb in one full panel, which should swap for the separate left gauges / right avatar set ... back to separate
+      // left right when switched." The host says so (data-full), the page's stylesheet folds the dials away while it does, and the readings are sent in (swek:panel).
+      src: "/gauges3000.html?embed=1", full: true },
     // *** v4419 -- AND THE WEBGPU BLOB IS THE LAST CHOICE NOW, WHICH OVERRULES A STATED PREFERENCE ON PURPOSE.
     // *** v4033 asked for gauges3000 to be final and this file's gate asserted it for 385 versions. Keith,
     // this round: "then switching from that switches to the webgpu blob avatar scene we have fit that same
@@ -230,9 +233,11 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
     // that file already makes about minSize ("a caller that says sizeFromHost:true and no minSize inherits
     // minSize = 96, a second declaration of a floor"). A default ceiling would be a number nobody re-derives,
     // which is the defect this whole family keeps being.
-    const cap = (n) => (maxSize > 0 ? Math.min(maxSize, n) : n);
+    let whole = false;   // a mode that takes the place of the gauges too is not held to the avatar's ceiling
+    const cap = (n) => (maxSize > 0 && !whole ? Math.min(maxSize, n) : n);
     const measure = () => {
         if (!sizeFromHost) return { w: width, h: height };
+        if (whole && host.clientWidth && host.clientHeight) return { w: Math.max(minSize, host.clientWidth), h: Math.max(minSize, host.clientHeight) };   // in the page's own pixels: server.html zooms its body, and the box on screen is smaller than the frame that fills it
         const b = host.getBoundingClientRect();
         return { w: cap(Math.max(minSize, Math.round(b.width))), h: cap(Math.max(minSize, Math.round(b.height))) };
     };
@@ -268,6 +273,7 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
     function build(mode) {
         shown = mode;
         teardown();
+        if (!!mode.full !== whole) { whole = !!mode.full; try { if (whole) host.dataset.full = mode.id; else delete host.dataset.full; } catch {} const b = measure(); width = b.w; height = b.h; }
         if (mode.kind === "svg") {
             const bot = makeSvg ? makeSvg({ width, height }) : null;
             surface = (bot && bot.el) || document.createElement("span");
@@ -327,6 +333,11 @@ export function mountAvatarSwitch({ host, makeSvg, width = 143, height = 210, pr
         // and how far open the mouth is (ui/mouthLevel.mjs): one number, held to 0..1. The SVG robot's mouth is open or shut.
         window.addEventListener("swek:mouth", (e) => { const v = e && e.detail && e.detail.level; if (!Number.isFinite(v)) return; const level = Math.max(0, Math.min(1, v)); relay({ type: "swek:mouth", level });
             if (svgBot && svgBot.mouthPulse && level > 0.3) svgBot.mouthPulse(70); });
+        // 2026-12-24 -- and where the person in front of the webcam is (ui/avatarSees.mjs): two numbers and whether anyone is there, never a picture.
+        window.addEventListener("swek:see", (e) => { const s = cleanSee(e && e.detail); if (!s) return; relay({ type: "swek:see", ...s }); if (svgBot && svgBot.lookAt) svgBot.lookAt(s.here ? s.x : 0, s.here ? s.y : 0); });
+        // 2026-12-24 -- the readings and the ticker's line, only to a surface that stands in for the gauges: numbers, and one line of text it draws and never runs.
+        window.addEventListener("swek:panel", (e) => { if (!whole || !e || !e.detail) return; const gauges = {}; for (const [k, v] of Object.entries(e.detail.gauges || {})) if (Number.isFinite(v)) gauges[k] = v;
+            relay({ type: "swek:panel", gauges, line: String(e.detail.line || "").slice(0, 200) }); });
         // 2026-12-23 -- what the AI is doing and the feeling it named for its reply (ui/aiFeeling.mjs). The same rule as the
         // moves: words from two closed lists, never the reply's text. A surface that does not know the type ignores it.
         window.addEventListener("swek:ai", (e) => { const s = cleanSignal(e && e.detail); if (s) relay({ type: "swek:ai", activity: s.activity, feeling: s.feeling, move: s.move });

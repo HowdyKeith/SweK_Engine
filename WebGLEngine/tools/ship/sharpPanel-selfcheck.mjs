@@ -33,6 +33,7 @@ console.log("sharpPanel-selfcheck -- the ml-sharp front door, driven in a real b
 async function load(statusBody, { cfgOk = true, predictOk = true } = {}) {
     const b = await chromium.launch({ executablePath: HEADLESS_SHELL });
     const page = await b.newContext().then((c) => c.newPage());
+    await page.addInitScript(() => { try { localStorage.setItem("swek.front.all", "1"); } catch (e) {} });   // 2026-12-24 -- the panels are behind "All controls" on a first visit (ui/frontDoor.mjs)
     const requested = [];
     let cfgBody = null;
     await page.route("**/*", (route) => {

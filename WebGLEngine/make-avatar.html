@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SweK &middot; Make My Avatar</title>
+<meta name="demo:title" content="Make My Avatar" />
+<meta name="demo:desc" content="One page from a model to an avatar of your own: a skeleton and a mouth if it has none, a new look, a name, a character and a voice, then use it." />
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js" } }
+</script>
+<style>
+  * { box-sizing:border-box; } html,body { margin:0; height:100%; background:#0b0f16; color:#dbe6f5; font:14px/1.45 system-ui,sans-serif; } body { display:flex; } [hidden] { display:none !important; }
+  #view { position:relative; flex:1; min-width:0; } #c { position:absolute; inset:0; width:100%; height:100%; display:block; } body.over #c { outline:3px dashed #6fa8ff; outline-offset:-10px; }
+  #say { position:absolute; left:16px; right:16px; top:14px; max-width:620px; } #say.bad { color:#ffb4a8; } #moves { position:absolute; left:16px; right:16px; bottom:14px; display:flex; flex-wrap:wrap; gap:6px; }
+  #side { width:min(390px,46vw); overflow:auto; padding:16px 18px 24px; background:#0f1622; border-left:1px solid #223149; } h1 { font-size:19px; margin:0 0 12px; } h2 { font-size:15px; margin:20px 0 8px; } h2:first-of-type { margin-top:0; }
+  input,select,button,textarea { font:inherit; color:#e6eefa; background:#182336; border:1px solid #33465f; border-radius:7px; padding:6px 10px; max-width:100%; } button { cursor:pointer; } button:disabled { opacity:.45; cursor:default; } button[aria-pressed=true] { background:#2b4a75; border-color:#6f95c9; } :focus-visible { outline:2px solid #8cc0ff; outline-offset:1px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:7px 0; } .row label { color:#a9bbd2; } .field { display:grid; grid-template-columns:92px 1fr; gap:8px; align-items:center; margin:7px 0; } .field label { color:#a9bbd2; } textarea { resize:vertical; min-height:56px; }
+  #looks { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; } #looks button { padding:6px 2px 5px; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11.5px; line-height:1.2; } #looks canvas,#looks .none { width:44px; height:44px; } #looks .none { border:1px dashed #5a7090; border-radius:50%; }
+  #use { width:100%; padding:11px; font-weight:600; background:#2c5fa8; border-color:#6f9fe0; } p.small { color:#9fb3cc; font-size:12.5px; margin:6px 0; } a { color:#8cc0ff; }
+  @media (max-width:760px) { body { flex-direction:column; } #view { flex:0 0 46vh; } #side { width:100%; flex:1; border-left:0; border-top:1px solid #223149; } }
+</style>
+</head>
+<body>
+<div id="view"><canvas id="c"></canvas><div id="say" role="status">Choose a model to begin, or drop a .glb here.</div><div id="moves"></div></div>
+<div id="side">
+  <h1>Make My Avatar</h1>
+  <h2>1. A model</h2>
+  <div class="row"><input id="file" type="file" accept=".glb" aria-label="Model file" /></div>
+  <div class="row"><label for="ready">or one of these</label><select id="ready"><option value="">choose&hellip;</option><option value="/GPU_Assets/RobotExpressive.glb">Robot</option><option value="/GPU_Assets/StickMan.glb">Stick man</option><option value="/GPU_Assets/StickWoman.glb">Stick woman</option><option value="/vendor/emotes/pack/Emotes.glb">Rigged person</option></select></div>
+  <h2>2. A body that moves</h2>
+  <div class="row"><label for="body">skeleton</label><select id="body" disabled><option value="own">keep its own</option><option value="new">make a new one</option></select><label for="facing">it faces</label><select id="facing" disabled><option value="">work it out</option><option value="+z">+Z</option><option value="-z">&minus;Z</option><option value="+x">+X</option><option value="-x">&minus;X</option></select></div>
+  <p class="small" id="bodySay">A model with no skeleton gets one, with eight moves and a mouth.</p>
+  <h2>3. A look</h2>
+  <div id="looks"></div>
+  <div class="row" id="lookMore" hidden><label for="grain">pattern size</label><input id="grain" type="range" min="0.4" max="2.5" step="0.1" value="1" /><label><input id="over" type="checkbox" /> keep its colours</label></div>
+  <div class="row" id="wordsBox" hidden><input id="words" type="text" maxlength="600" aria-label="Describe a look" placeholder="or describe a look" style="flex:1" /><button id="paint" disabled>Paint</button></div>
+  <p class="small" id="painterSay"></p>
+  <h2>4. Who it is</h2>
+  <div class="field"><label for="name">Name</label><input id="name" type="text" maxlength="40" placeholder="SweK" /></div>
+  <div class="field"><label for="about">Character</label><textarea id="about" maxlength="400" placeholder="cheerful, curious, a little dramatic&hellip;"></textarea></div>
+  <div class="field"><label for="voice">Voice</label><select id="voice"></select></div>
+  <div class="field"><label for="pitch">Pitch</label><input id="pitch" type="range" min="0.5" max="2" step="0.05" value="1" /></div>
+  <div class="row"><button id="hear" disabled>Hear it say hello</button></div>
+  <h2>5. Use it</h2>
+  <button id="use" disabled>Use as my avatar</button>
+  <p class="small" id="done">It appears in the avatar panel on the SweK server page. <button id="down" disabled>Download the .glb</button></p>
+</div>
+<script type="module">
+// make-avatar.html -- 2026-12-24. One page over what three did apart: rig/glbRig.mjs gives a body, rig/solidMaterials.mjs or an image generator (ai/sheetPainter.mjs) a look,
+// and ui/avatarMind.mjs a name, a character and a voice, which the chat on server.html reads. The model stays in this page until "Use as my avatar" hands it to this
+// computer's own bridge; a described look goes, as a picture, to the image generator running here. Every step starts from the one before, so a change of body keeps the look.
+// Gate: tools/ship/makeAvatar-selfcheck.mjs.
+import * as THREE from "three";
+import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
+import { OrbitControls } from "/vendor/three/jsm/controls/OrbitControls.js";
+import { openGlb, rigGlb, stripRig, faceForward } from "/rig/glbRig.mjs";
+import { openModel, layOut, drawSheet, paintFrom, writeModel } from "/rig/paintGlb.mjs";
+import { MATERIALS, noiseOf, paintSolid } from "/rig/solidMaterials.mjs";
+import { pictures, blobOf, canvasOf, pngOf, ballOf, saveAvatar } from "/rig/paintDom.mjs";
+import { findPainters, repaint } from "/ai/sheetPainter.mjs";
+import { createMind } from "/ui/avatarMind.mjs";
+import { wearVoice } from "/ui/avatarChat.mjs";
+import { createTextMouth } from "/ui/mouthLevel.mjs";
+import "/ui/kpopFavorites.js";
+import * as favourites from "/ui/avatarFavorites.js";
+
+const $ = (id) => document.getElementById(id), data = document.body.dataset, say = (t, bad = false) => { $("say").textContent = t; $("say").classList.toggle("bad", bad); }, breathe = () => new Promise((r) => setTimeout(r, 30));
+const renderer = new THREE.WebGLRenderer({ canvas: $("c"), antialias: true }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.01, 100), orbit = new OrbitControls(cam, $("c"));
+renderer.outputColorSpace = THREE.SRGBColorSpace; scene.background = new THREE.Color(0x0b0f16); scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f9a, 2.4)); { const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(2, 4, 5); scene.add(sun, new THREE.GridHelper(4, 16, 0x2b3c55, 0x18222f)); }
+const TURN = { "+z": 0, "-z": Math.PI, "+x": -Math.PI / 2, "-x": Math.PI / 2 };
+let raw = null, label = "", body = null, faces = "+z", made = null, look = "", described = null, turn = 0, shown = null, mixer = null, jaw = null, open = 0, painters = [], clips = [];
+
+function clear() { if (shown) { scene.remove(shown); shown.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const m of [o.material].flat()) { for (const v of Object.values(m)) if (v && v.isTexture) v.dispose(); m.dispose(); } } }); } shown = mixer = jaw = null; $("moves").replaceChildren(); }
+function play(n) { const c = clips.find((x) => x.name === n); if (!mixer || !c) return; mixer.stopAllAction(); mixer.clipAction(c).play(); data.move = n; for (const b of $("moves").children) b.setAttribute("aria-pressed", String(b.textContent === n)); }
+async function show(bytes) {
+    const g = await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), ""), m = openModel(bytes); clear(); shown = new THREE.Group(); shown.add(g.scene); g.scene.traverse((o) => { o.frustumCulled = false; });
+    const k = 1.7 / Math.max(1e-6, m.hi[1] - m.lo[1]); g.scene.position.set(-k * (m.lo[0] + m.hi[0]) / 2, -k * m.lo[1], -k * (m.lo[2] + m.hi[2]) / 2); g.scene.scale.multiplyScalar(k); shown.rotation.y = TURN[faces]; scene.add(shown); clips = g.animations; jaw = g.scene.getObjectByName("jaw") || null;
+    if (clips.length) { mixer = new THREE.AnimationMixer(g.scene); for (const c of clips.slice(0, 14)) { const b = document.createElement("button"); b.textContent = c.name; b.onclick = () => play(c.name); $("moves").append(b); } play((clips.find((c) => c.name === data.move) || clips.find((c) => /idle/i.test(c.name)) || clips[0]).name); }
+}
+const lock = (on) => { data.busy = on ? "1" : ""; for (const id of ["body", "facing", "use", "down", "paint", "hear"]) $(id).disabled = on || !made; for (const b of $("looks").children) b.disabled = on || !body; };
+/** Runs one step, and if another began meanwhile drops it. */
+async function step(words, fn) { const mine = ++turn; lock(true); say(words); await breathe(); try { await fn(() => mine === turn); } catch (e) { if (mine === turn) say("That did not work: " + ((e && e.message) || e) + ".", true); } if (mine === turn) lock(false); }
+
+async function take(buf, n) {
+    const bytes = new Uint8Array(buf); let j; try { j = openGlb(bytes).json; } catch (e) { return say(n + " could not be read: " + e.message + ".", true); }
+    raw = bytes; label = n.replace(/\.glb$/i, ""); look = ""; described = null; const has = !!(j.skins || []).length && !!(j.animations || []).length; $("body").value = has ? "own" : "new"; $("body").options[0].disabled = !has; $("facing").value = ""; await embody();
+}
+/** Step 2, then whatever look was chosen on top of it. */
+const embody = () => step("Finding the joints in " + label + "…", async (still) => {
+    let bytes = raw, note = "It keeps its own skeleton and moves."; faces = $("facing").value || "+z";
+    if ($("body").value === "new") {
+        const r = rigGlb((openGlb(raw).json.skins || []).length ? stripRig(raw) : raw, { facing: $("facing").value || null, mouth: 0.36 });
+        if (!r.ok) { const m = openModel(raw); if (!m.ok) throw new Error(m.why); note = "It could not be given a skeleton: " + r.why + "." + ($("facing").value ? " That may be the way it faces: try \u201cwork it out\u201d." : "") + " It can still be painted and used, standing still."; }
+        else { bytes = r.bytes; faces = r.fit.facing; note = "It has a new skeleton, eight moves and a mouth." + (r.fit.sure ? "" : " I am not sure which way it faces; choose if it looks away.") + (r.fit.touch ? " Its hands touch its body, so those parts may pull each other." : ""); }
+    }
+    if (!still()) return; body = bytes; $("bodySay").textContent = note; await dress(still);
+});
+/** Step 3 on the body: as it came, a material, or the picture an image generator painted. */
+async function dress(still) {
+    let bytes = body; if (look || described) {
+        const m = openModel(body); if (!m.ok) throw new Error(m.why); const lay = layOut(m); if (lay.ok === false) throw new Error(lay.why);
+        if (described) { const sheet = drawSheet(m, { facing: faces }), p = paintFrom(m, lay, sheet, described); bytes = writeModel(m, lay, await pngOf(p.rgba, p.size, p.size)); }
+        else {
+            let over = null; if ($("over").checked) { const pics = await pictures(m), sheet = drawSheet(m, { facing: faces, image: (i) => pics.get(i) || null }); over = paintFrom(m, lay, sheet, sheet.rgb).rgba; }
+            const p = paintSolid(m, lay, look, { scale: +$("grain").value, facing: faces, over }); bytes = writeModel(m, lay, await pngOf(p.rgba, p.size, p.size), "image/png", MATERIALS[look]);
+        }
+    }
+    if (!still()) return; await show(bytes); made = bytes; data.look = described ? "words" : look; data.avatar = "made"; for (const b of $("looks").children) b.setAttribute("aria-pressed", String(!described && b.dataset.look === look)); $("lookMore").hidden = !look; $("done").firstChild.textContent = "It appears in the avatar panel on the SweK server page. ";
+    say(label + (described ? ", painted from your words." : look ? " in " + MATERIALS[look].label.toLowerCase() + "." : ", as it came."));
+}
+const redress = () => body && step("Working on its look…", dress);
+{ const add = (id, name, face) => { const b = document.createElement("button"); b.dataset.look = id; b.disabled = true; b.setAttribute("aria-pressed", "false"); b.append(face, name); b.onclick = () => { look = id; described = null; redress(); }; $("looks").append(b); }, bare = document.createElement("span"); bare.className = "none"; add("", "As it came", bare); for (const [id, m] of Object.entries(MATERIALS)) add(id, m.label, ballOf(m.make(noiseOf(1)))); }
+$("grain").onchange = $("over").onchange = redress; $("body").onchange = $("facing").onchange = embody;
+$("paint").onclick = () => step("Asking " + (painters[0] && painters[0].label) + ". This can take a few minutes…", async (still) => {
+    const words = $("words").value.trim(); if (!words) throw new Error("say how it should look first"); const m = openModel(body), pics = await pictures(m), sheet = drawSheet(m, { facing: faces, image: (i) => pics.get(i) || null }), who = painters[0];
+    const picture = await repaint(who, { picture: await blobOf(canvasOf(sheet.rgb, sheet.width, sheet.height)), depth: null, words, strength: 0.65, model: (who.models || [])[0] || null, guide: null, size: sheet.width, signal: new AbortController().signal }); if (!still()) return;
+    const b = await createImageBitmap(picture), g = new OffscreenCanvas(sheet.width, sheet.height).getContext("2d"); g.drawImage(b, 0, 0, sheet.width, sheet.height); described = g.getImageData(0, 0, sheet.width, sheet.height).data; look = ""; await dress(still);
+});
+findPainters().then((f) => { painters = f.painters; }).catch(() => {}).then(() => { $("wordsBox").hidden = !painters.length; $("painterSay").textContent = painters.length ? "Described looks are painted by " + painters[0].label + " on this computer." : "To describe a look in words, start OllamaDiffuser or ComfyUI on this computer first."; data.painters = String(painters.length); });
+
+$("file").onchange = async () => { const f = $("file").files[0]; if (f) { $("ready").value = ""; await take(await f.arrayBuffer(), f.name); } };
+$("ready").onchange = async () => { const u = $("ready").value; if (!u) return; try { const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status); await take(await r.arrayBuffer(), $("ready").selectedOptions[0].textContent + ".glb"); } catch (e) { say("It could not be loaded: " + e.message, true); } };
+addEventListener("dragover", (e) => { e.preventDefault(); document.body.classList.add("over"); }); addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("over"); }); addEventListener("drop", async (e) => { e.preventDefault(); document.body.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) await take(await f.arrayBuffer(), f.name); });
+
+// step 4: the same mind the chat on server.html has, so what is set there is here too
+const mind = createMind({ store: localStorage }), wants = () => ({ name: $("name").value, about: $("about").value, voice: { ...mind.now.voice, uri: $("voice").value, pitch: +$("pitch").value } });
+$("name").value = mind.now.name; $("about").value = mind.now.about; $("pitch").value = mind.now.voice.pitch;
+const voices = () => { const was = $("voice").value || mind.now.voice.uri; $("voice").replaceChildren(new Option("this computer's own choice", ""), ...(window.speechSynthesis ? speechSynthesis.getVoices() : []).map((v) => new Option(v.name + " (" + v.lang + ")", v.voiceURI))); $("voice").value = was; if ($("voice").selectedIndex < 0) $("voice").value = ""; }; voices(); if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", voices);
+$("hear").onclick = () => {
+    const w = wants(), text = "Hello! I am " + (w.name.trim() || "SweK") + ". It is good to meet you.", mouth = createTextMouth(text, 1.05); let t = 0; const end = () => { clearInterval(t); open = 0; data.talking = ""; }, begin = () => { mouth.start(performance.now()); data.talking = "1"; clearInterval(t); t = setInterval(() => { open = mouth.level(performance.now()); }, 33); };
+    const wave = clips.find((c) => /^wave$/i.test(c.name)); if (wave) play(wave.name); if (!window.speechSynthesis) { begin(); return setTimeout(end, 2600); }
+    const u = new SpeechSynthesisUtterance(text); wearVoice(u, w); u.onstart = begin; u.onboundary = (e) => mouth.boundary(e.charIndex || 0, performance.now()); u.onend = u.onerror = end; speechSynthesis.cancel(); speechSynthesis.speak(u);
+};
+const file = () => (($("name").value.trim() || label).replace(/[^\w-]+/g, "_").replace(/^_+|_+$/g, "") || "avatar") + "_avatar.glb";
+$("down").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([faceForward(made, faces)], { type: "model/gltf-binary" })); a.download = file(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+$("use").onclick = () => step("Saving…", async () => {
+    const url = await saveAvatar(faceForward(made, faces), file(), $("name").value.trim() || label, { favourites }); mind.set(wants()); localStorage.setItem("swek.serverAvatarMode", "fav0"); data.saved = url;
+    say("Done. " + (mind.now.name || "Your avatar") + " is in the avatar panel the next time the SweK server page loads."); const a = document.createElement("a"); a.href = "/server.html"; a.textContent = "Open the server page"; $("done").firstChild.textContent = ""; if (!$("done").querySelector("a")) $("done").prepend(a, " ");
+});
+
+let last = 0, framed = "";
+(function frame(ms) {
+    requestAnimationFrame(frame); const dt = Math.min(0.05, (ms - last) / 1000 || 0); last = ms; if (document.hidden) return; const w = $("view").clientWidth, h = $("view").clientHeight; if (!w || !h) return;
+    if (framed !== w + "x" + h) { framed = w + "x" + h; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false); cam.aspect = w / h; const d = Math.max(1.28, 1.1 / cam.aspect) / Math.tan(cam.fov * Math.PI / 360); cam.position.set(0, 1.15, d); orbit.target.set(0, 0.86, 0); }
+    cam.updateProjectionMatrix(); orbit.update(); if (mixer) mixer.update(dt); if (jaw) jaw.rotation.x = 0.4 * open; renderer.render(scene, cam);
+})(0);
+window.makeAvatar = { take, made: () => made, mind }; data.page = "ready";
+</script>
+</body>
+</html>

@@ -22,7 +22,7 @@ const part = () => ({ pos: [], nrm: [], joint: [], idx: [] });
 function stitch(m, rings, joint) {
     const n = rings[0].length, base = m.pos.length / 3;
     for (const r of rings) for (const [p, q] of r) { m.pos.push(...p); m.nrm.push(...unit(q)); m.joint.push(joint); }
-    for (let i = 0; i + 1 < rings.length; i++) for (let k = 0; k < n; k++) { const a = base + i * n + k, b = base + i * n + (k + 1) % n; m.idx.push(a, a + n, b, b, a + n, b + n); }
+    for (let i = 0; i + 1 < rings.length; i++) for (let k = 0; k < n; k++) { const a = base + i * n + k, b = base + i * n + (k + 1) % n; m.idx.push(a, b, a + n, b, b + n, a + n); }   // counter-clockwise from outside, or a viewer that hides back faces shows the inside
 }
 /** A strip between two open rows, seen from either side. */
 function stitchPair(m, a, b, ja, jb) {

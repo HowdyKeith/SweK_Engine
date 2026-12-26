@@ -76,29 +76,29 @@ ok("the page takes the relay from its own origin only, honours reduced motion, a
 const SCRIPT = `async () => {
     const { mount } = await import("/vendor/visi/render.mjs"), { createVisi } = await import("/vendor/visi/state.mjs");
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const drawn = async (feeling) => {
-        const c = document.createElement("canvas"); c.style.cssText = "width:160px;height:160px;display:block"; document.body.appendChild(c);
-        const visi = createVisi({ figure: "visitor", restingMood: feeling }), view = mount(c, visi, { still: true });
+    // 2026-12-25 -- one figure that is angry and then calm, and not two of them: it is what the page does, and every figure more is another second of making its shader ready
+    const c = document.createElement("canvas"); c.style.cssText = "width:160px;height:160px;display:block"; document.body.appendChild(c);
+    const visi = createVisi({ figure: "visitor", restingMood: "angry" }), view = mount(c, visi, { still: true });
+    const drawn = async () => {
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         const t = document.createElement("canvas"); t.width = t.height = 160; const g = t.getContext("2d");
         await new Promise((r) => requestAnimationFrame(() => { g.drawImage(c, 0, 0, 160, 160); r(); }));
         const px = g.getImageData(0, 0, 160, 160).data, m = [0, 0, 0]; let lit = 0;
         for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 200) { lit++; m[0] += px[i]; m[1] += px[i + 1]; m[2] += px[i + 2]; }
-        view.destroy(); c.remove();
         return { lit, corner: px[3], rgb: m.map((x) => Math.round(x / Math.max(1, lit))) };
     };
-    const angry = await drawn("angry"), calm = await drawn("calm");
     const f = document.createElement("iframe"); f.src = "/visi-avatar.html?embed=1"; f.style.cssText = "width:200px;height:200px"; document.body.appendChild(f);
-    await new Promise((r) => f.onload = r); await wait(300);
-    const b = f.contentDocument.body.dataset, start = [b.visi, b.activity, b.feeling].join();
-    f.contentWindow.postMessage({ type: "swek:talking", on: true }, location.origin); f.contentWindow.postMessage({ type: "swek:move", move: "error" }, location.origin); await wait(200);
+    const both = async () => { const angry = await drawn(); visi.setRestingMood("calm"); const calm = await drawn(); view.destroy(); c.remove(); return [angry, calm]; };
+    const [[angry, calm]] = await Promise.all([both(), new Promise((r) => f.onload = r)]);   // 2026-12-24 -- at once, and it waits for the face to say it is there and not for a fixed time
+    const b = f.contentDocument.body.dataset, until = async (ok) => { const t = performance.now(); while (!ok() && performance.now() - t < 9000) await wait(20); }; await until(() => b.visi && b.activity); const start = [b.visi, b.activity, b.feeling].join();
+    f.contentWindow.postMessage({ type: "swek:talking", on: true }, location.origin); f.contentWindow.postMessage({ type: "swek:move", move: "error" }, location.origin); await until(() => b.activity === "speaking" && b.feeling === "startled"); await wait(60);
     return { angry, calm, start, moved: [b.activity, b.feeling].join() };
 }`;
 const r = await runInEngineOrigin({ engineRoot: ENG, script: SCRIPT, timeoutMs: 90000 });
 if (r.skipped) console.log(`  ----  the render rows were not run: ${r.reason}`);
 else {
     const x = r.result || {}, a = x.angry, c = x.calm;
-    ok("!! in a real browser the figure is drawn on a clear canvas, angry red and calm blue", r.ok && a && c && a.lit > 1000 && c.lit > 1000 && a.corner === 0 && a.rgb[0] > 1.5 * a.rgb[2] && c.rgb[2] > 1.5 * c.rgb[0], J({ ok: r.ok, reason: r.reason, angry: a, calm: c, errors: r.pageErrors }));
+    ok("!! in a real browser the figure is drawn on a clear canvas, red while it is angry and blue once it is calm", r.ok && a && c && a.lit > 1000 && c.lit > 1000 && a.corner === 0 && a.rgb[0] > 1.5 * a.rgb[2] && c.rgb[2] > 1.5 * c.rgb[0], J({ ok: r.ok, reason: r.reason, angry: a, calm: c, errors: r.pageErrors }));
     ok("!! and the page, framed as the switch frames it, runs at rest, then speaks and startles on the switch's own messages, with no page error", x.start === "running,idle,neutral" && x.moved === "speaking,startled" && (r.pageErrors || []).length === 0, J({ start: x.start, moved: x.moved, errors: r.pageErrors }));
 }
 console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");

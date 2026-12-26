@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import VM from "../../tools/ship/versionMarker.js";   // v4556 -- one definition of how to read a version marker
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const MEMO = path.join(here, ".swek-lighthouse");        // the ORDERED candidate list, newline separated
+const MEMO = process.env.SWEK_LIGHTHOUSE_MEMO || path.join(here, ".swek-lighthouse");        // the ORDERED candidate list, newline separated; a gate keeps its own
 
 // v2956: the memo holds a LIST, not one URL. Cloudflare quick tunnels are unreliable in a way that punishes
 // storing a single address: a fresh one often fails, an old one can start working again, and whole batches
@@ -65,6 +65,9 @@ async function main() {
         const rep = await peerReport({ version: process.version, arch: process.arch, host: report.host });
         report.observables = rep.observables;
     } catch (e) { report.observableError = String((e && e.message) || e); }
+    // 2026-12-25 -- WHAT THIS BOX IS DOING, asked of its own SweK, last and just before it is sent: this script is another process and cannot see a run. A box whose SweK does not answer says nothing, and
+    // the readers call that unknown and never idle, because an idle box is one that may be handed work.
+    try { const w = await fetch(`http://127.0.0.1:${parseInt(process.env.PORT, 10) || 8787}/fabric/whoami?probe=1`, { signal: AbortSignal.timeout(4000) }); report.roundhouse = w.ok ? (await w.json()).doing || null : null; } catch { report.roundhouse = null; }
 
     // walk the candidates until one answers. A failure here says nothing permanent about the URL -- these come
     // back -- so nothing is discarded, the order simply gets better as evidence accumulates on the hub side.

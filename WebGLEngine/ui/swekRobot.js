@@ -335,5 +335,8 @@ export function createSwekRobot(opts = {}) {
         try { pollBrain(); setInterval(pollBrain, 2500); } catch (e) {}
     }
 
-    return { el: wrap, setState, setBrain, get brain() { return _brain; }, flashError, play, setTalking, setOffline, mouthPulse, pingRipple, antennaScan, react, setBrainActive, state: () => _state };
+    // 2026-12-24 -- its eyes go to whoever the webcam sees (ui/avatarSees.mjs). On a transform attribute, because the blink is a CSS one on the group outside.
+    const _eyes = wrap.querySelectorAll(".botEyes circle");
+    function lookAt(x, y) { _eyes.forEach((c) => c.setAttribute("transform", "translate(" + (2.2 * x).toFixed(2) + "," + (-1.6 * y).toFixed(2) + ")")); }
+    return { el: wrap, lookAt, setState, setBrain, get brain() { return _brain; }, flashError, play, setTalking, setOffline, mouthPulse, pingRipple, antennaScan, react, setBrainActive, state: () => _state };
 }

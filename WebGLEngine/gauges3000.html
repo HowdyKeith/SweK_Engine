@@ -12,6 +12,7 @@
   html, body { margin:0; height:100%; background:var(--bg); overflow:hidden; color:#dbe7ff; font:13px ui-monospace, Menlo, monospace; }
   #gpu, #ovl { position:fixed; inset:0; width:100%; height:100%; display:block; }
   #ovl { z-index:2; }
+  #tick3d { position:fixed; left:0; right:0; bottom:0; width:100%; height:58px; z-index:3; display:none; }
   #cap { position:fixed; left:14px; top:12px; z-index:3; color:var(--amber); letter-spacing:.16em; text-transform:uppercase; font-size:13px; }
   #eng { position:fixed; right:14px; top:12px; z-index:3; color:var(--dim); font-size:11px; }
 </style>
@@ -19,6 +20,7 @@
 <body>
 <canvas id="gpu"></canvas>
 <canvas id="ovl"></canvas>
+<canvas id="tick3d"></canvas>
 <div id="cap">&#9670; Gauges 3000</div>
 <div id="eng"></div>
 <script>
@@ -127,7 +129,7 @@ let brainPct = 0, brainState = "unknown";
   } catch {}
 })();
 
-const gauges = [
+let gauges = [
   { label: "CORES", unit: "", max: cores, val: () => cores, live: true, col: "#59d1ff" },
   { label: "MEMORY", unit: "GB", max: mem, val: () => mem, live: true, col: "#5fe08a" },
   { label: "FRAME", unit: "FPS", max: 120, val: () => fps, live: true, col: "#f6a623" },
@@ -137,8 +139,21 @@ const gauges = [
   { label: "FLUX", unit: "TW", decorative: true, max: 100, val: (t) => 50 + 40 * Math.sin(t * 1.3 + 1) * Math.cos(t * 0.4), col: "#f6a623" },
   { label: "SHIELD", unit: "%", decorative: true, max: 100, val: (t) => 78 + 18 * Math.sin(t * 0.5 + 2), col: "#5fe08a" },
 ];
+// 2026-12-24 -- STANDING IN FOR THE FRONT PAGE'S DIALS (ui/avatarSwitch.js, `full`). It sends the readings it already has, so the six here are the six that were there, and none is decoration.
+const FROM_PAGE = [["cpu", "CPU", "%", 100, "#f6a623"], ["ram", "RAM", "%", 100, "#5fe08a"], ["gpu", "GPU", "%", 100, "#b48cff"], ["swekpeers", "PEERS", "", 10, "#59d1ff"], ["swekremotepeers", "REMOTES", "", 10, "#dbe7ff"], ["battery", "BATTERY", "%", 100, "#5fe08a"]];
+let given = null, line = "";
+addEventListener("message", (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.type !== "swek:panel") return; if (!given) gauges = FROM_PAGE.map(([k, label, unit, max, col]) => ({ label, unit, max, col, live: true, val: () => given[k] ?? NaN }));
+  given = e.data.gauges || {}; line = e.data.line || ""; say();
+});
+/** The ticker says what is so: the page's own line, or this page's readings. It used to say ALL SYSTEMS GREEN whatever was happening. */
+const ownLine = () => "SweK Engine  \u00b7  " + (given && Number.isFinite(given.cpu) ? "CPU " + Math.round(given.cpu) + "%, RAM " + Math.round(given.ram || 0) + "%" : fps + " frames a second  \u00b7  " + cores + " cores  \u00b7  brain " + brainState);
+const saying = () => (line.trim().length > 3 && !/^ready/.test(line) ? line.trim() : ownLine());
+let t3 = null; const T3 = document.getElementById("tick3d"); function say() { if (t3) t3.say(saying()); document.body.dataset.ticker = t3 ? "3d" : "flat"; document.body.dataset.gauges = gauges.map((g) => g.label + "=" + (Number.isFinite(g.val(0)) ? Math.round(g.val(0)) : "-")).join(); }
+import("/ui/ticker3d.mjs").then(async (m) => { T3.style.display = "block"; t3 = await m.mountTicker3d(T3, { text: saying() }); if (!t3) T3.style.display = "none"; window._ticker3d = t3; say(); }).catch(() => { T3.style.display = "none"; });
+setInterval(say, 2000);
 function drawGauge(x, y, rad, g, t) {
-  const A0 = Math.PI * 0.75, A1 = Math.PI * 2.25, frac = Math.max(0, Math.min(1, g.val(t) / g.max));
+  const A0 = Math.PI * 0.75, A1 = Math.PI * 2.25, frac = Math.max(0, Math.min(1, (g.val(t) || 0) / g.max));
   ctx.strokeStyle = "rgba(120,140,180,0.18)"; ctx.lineWidth = rad * 0.14; ctx.beginPath(); ctx.arc(x, y, rad, A0, A1); ctx.stroke();
   // ticks
   for (let k = 0; k <= 10; k++) { const a = A0 + (A1 - A0) * k / 10; ctx.strokeStyle = "rgba(120,140,180,0.4)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * rad * 1.1, y + Math.sin(a) * rad * 1.1); ctx.lineTo(x + Math.cos(a) * rad * 1.18, y + Math.sin(a) * rad * 1.18); ctx.stroke(); }
@@ -149,7 +164,7 @@ function drawGauge(x, y, rad, g, t) {
   ctx.fillStyle = g.col; ctx.beginPath(); ctx.arc(x, y, rad * 0.08, 0, 7); ctx.fill();
   // readout
   ctx.fillStyle = "#dbe7ff"; ctx.font = "700 " + (rad * 0.34).toFixed(0) + "px ui-monospace, monospace"; ctx.textAlign = "center";
-  ctx.fillText(Math.round(g.val(t)) + (g.unit ? "" : ""), x, y + rad * 0.5);
+  ctx.fillText(Number.isFinite(g.val(t)) ? Math.round(g.val(t)) : "\u2013", x, y + rad * 0.5);
   ctx.fillStyle = g.live ? g.col : "var(--dim)"; ctx.font = "600 " + (rad * 0.2).toFixed(0) + "px ui-monospace, monospace";
   // v3026 -- SAY WHICH NEEDLES MEAN SOMETHING. `live` has been on this data since the page was written and was
   // never rendered, so three real readings and three sine waves looked identical. A decorative gauge on a demo
@@ -157,14 +172,14 @@ function drawGauge(x, y, rad, g, t) {
   ctx.fillText(g.label + (g.unit ? " " + g.unit : ""), x, y + rad * 1.5);
   if (g.decorative) { ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = "#7c93b8"; ctx.fillText("decorative", x, y + rad * 1.5 + 12); ctx.restore(); }
 }
-const ticker = "SWEK ENGINE ONLINE  \u00b7  GPU BRAIN NOMINAL  \u00b7  LOCKSTEP LOCKED  \u00b7  ALL SYSTEMS GREEN  \u00b7  ";
 function drawChrome(t) {
   // avatar frame ring
   const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.19;
   ctx.strokeStyle = "rgba(246,166,35,0.6)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, R, -0.6, Math.PI + 0.6); ctx.stroke();
   ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI + 0.9, Math.PI * 2 - 0.3); ctx.stroke();
   ctx.strokeStyle = "rgba(89,209,255,0.5)"; ctx.beginPath(); ctx.arc(cx, cy, R * 1.12, t % (Math.PI * 2), t % (Math.PI * 2) + 1.2); ctx.stroke();
-  // status ticker along the bottom
+  if (t3) return;   // the 3-D one is showing (ui/ticker3d.mjs)
+  const ticker = saying() + "  \u00b7  ";
   ctx.save(); ctx.beginPath(); ctx.rect(0, H - 34, W, 34); ctx.clip(); ctx.fillStyle = "rgba(10,16,32,0.7)"; ctx.fillRect(0, H - 34, W, 34);
   ctx.fillStyle = "#59d1ff"; ctx.font = "600 13px ui-monospace, monospace"; ctx.textAlign = "left";
   const tw = ctx.measureText(ticker).width, off = (t * 60) % tw;
@@ -184,9 +199,15 @@ function frame() {
   if (useGPU) renderGPU(phase, pulse); else renderCoreCanvas(phase, pulse);
   // gauge cluster: a row across the lower third, plus two flanking the core
   const n = gauges.length, cy = H * 0.5, R = Math.min(W, H) * 0.19;
-  const rowY = H * 0.80, rad = Math.max(34, Math.min(64, W / 14));
-  const per = Math.min(6, n); const spacing = Math.min(W / (per + 1), 190);
-  for (let i = 0; i < n; i++) { const x = W / 2 + (i - (n - 1) / 2) * spacing; drawGauge(x, rowY, rad, gauges[i], t); }
+  // 2026-12-24 -- in a panel there is no lower third to put a row in: a wide one has three gauges on each side of the core, a narrow one three above it and three below
+  const wide = W > H * 1.9, narrow = !wide && W < 560, free = H - 58, rad = wide ? Math.min(64, free * 0.24, W / 17) : narrow ? Math.min(W / 11, free * 0.11) : Math.max(34, Math.min(64, W / 14));
+  const spacing = Math.min(W / (Math.min(6, n) + 1), 190);
+  for (let i = 0; i < n; i++) {
+    const k = i % 3, far = i >= 3;
+    if (wide) drawGauge(W / 2 + (far ? 1 : -1) * (R * 1.5 + rad * 1.4 + (far ? k : 2 - k) * Math.min(rad * 3.1, (W / 2 - R * 1.5 - rad * 2.6) / 2)), free / 2, rad, gauges[i], t);
+    else if (narrow) drawGauge(W * (0.18 + 0.32 * k), far ? free - rad * 2 : rad * 1.4, rad, gauges[i], t);
+    else drawGauge(W / 2 + (i - (n - 1) / 2) * spacing, H * 0.80 - 20, rad, gauges[i], t);
+  }
   drawChrome(t);
   requestAnimationFrame(frame);
 }

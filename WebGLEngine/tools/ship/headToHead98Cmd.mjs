@@ -74,7 +74,7 @@ async function run() {
     r.timing = await H.timing(W, network);
     r.card = await card.end();
     r.lab = H.labRuns(W, steps);
-    r.page = H.pageWiring(fs.readFileSync(path.join(ENG, "physics-lab.html"), "utf8"));
+    r.page = H.pageWiring(fs.readFileSync(path.join(ENG, "physics-lab.html"), "utf8"), fs.readFileSync(path.join(ENG, "physics/labBench.mjs"), "utf8"));
     r.browser = flag("--no-browser") ? null : await browserRun();
     fs.writeFileSync(OUT, JSON.stringify(r, null, 1) + "\n");
     for (const l of H.report(r, { steps })) console.log(l);

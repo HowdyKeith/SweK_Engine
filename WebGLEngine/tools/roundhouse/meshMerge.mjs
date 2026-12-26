@@ -41,7 +41,7 @@ export function mergeRosters(a, b) {
         for (const h of p.masterHistory || []) if (!hist.some((x) => x.master === h.master && x.at === h.at)) hist.push(h);
         hist.sort((x, y) => String(x.at).localeCompare(String(y.at)));
         out.peers[key] = {
-            ...q, ...p,
+            ...(String(p.lastSeen || "") >= String(q.lastSeen || "") ? { ...q, ...p } : { ...p, ...q }),   // 2026-12-25: what it said LAST, its version and what it is doing, whichever hub heard it
             firstSeen: minIso(q.firstSeen, p.firstSeen),
             lastSeen: maxIso(q.lastSeen, p.lastSeen),
             checkIns: maxNum(q.checkIns, p.checkIns),          // MAX, not sum -- see the counter trap

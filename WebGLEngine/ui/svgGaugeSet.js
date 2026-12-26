@@ -342,13 +342,13 @@ function _makeActionCell(cfg, scale) {
             try {
                 const tv = await import("./tvOut.js");
                 if (cfg.action === "tvoff") { const ids = await tv.stopTv(); say(ids.length ? "STOPPED" : "NOTHING ON", ""); btn.style.borderColor = color; btn.style.color = color; setTimeout(() => setLabel(label), 2500); return; }
-                const pick = await tv.pickTv(btn, { audioOption: cfg.action === "tvlive" }); if (!pick) return;
-                const to = typeof pick === "string" ? pick : pick.to;
+                const pick = await tv.pickTv(btn, { audioOption: cfg.action === "tvlive", several: cfg.action === "tvlive", roku: cfg.action === "tvlive" }); if (!pick) return;
+                const to = typeof pick === "string" ? pick : pick.to, names = tv.nameOf(to);
                 say("...");
                 if (cfg.action === "tv") { await tv.sharePage(to); say("ON " + to.toUpperCase().slice(0, 8), "Mirroring this page to " + to + " -- TV OFF stops it"); }
                 else {
                     const live = await tv.startLive(to, { audio: !!pick.audio }), st = live.stats();
-                    say(st.audio ? "LIVE+SOUND" : "LIVE", `Streaming the canvas to ${to} (${st.codec}, ${st.width} x ${st.height}${st.audio ? ", with this tab's sound" : ""})${st.audioWhy ? " -- " + st.audioWhy : ""} -- TV OFF stops it`);
+                    say(st.audio ? "LIVE+SOUND" : "LIVE", `Streaming the canvas to ${names} (${st.codec}, ${st.width} x ${st.height}${st.audio ? ", with this tab's sound" : ""})${st.audioWhy ? " -- " + st.audioWhy : ""}${st.refused.map((f) => ` -- ${tv.nameOf(f.to)} did not take it: ${f.error}`).join("")} -- TV OFF stops it`);
                 }
                 _tv.cells[cfg.action].busy = true; _tvWatch();
             } catch (e) { say("FAILED", "To TV failed: " + ((e && e.message) || e)); setTimeout(() => setLabel(label), 4000); }
@@ -698,5 +698,8 @@ export function mountSvgGaugeSet(host, opts = {}) {
         refresh();
         return true;
     }
-    return { root, start, stop, destroy, refresh, setGauges: render, values: snapshot, setStats };
+    // 2026-12-24 -- what the dials are SHOWING. snapshot() holds only the readings that came through opts.values or the bridge's own bag; cpu, ram, gpu, peers and battery live apart. A reading not
+    // in yet is absent, not 0.
+    const readings = () => ({ ...snapshot(), ...Object.fromEntries(["cpu", "ram", "gpu", "swekpeers", "swekremotepeers", "battery"].filter((k) => Number.isFinite(providerValues[k])).map((k) => [k, providerValues[k]])) });
+    return { root, start, stop, destroy, refresh, setGauges: render, values: snapshot, readings, setStats };
 }

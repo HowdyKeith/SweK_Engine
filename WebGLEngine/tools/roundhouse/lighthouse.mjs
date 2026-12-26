@@ -28,6 +28,7 @@
 //      is off overnight by design.
 
 import crypto from "node:crypto";
+import { activitySaid } from "./activity.mjs";
 
 const LIGHTHOUSE_KIND = "swek-lighthouse-roster";
 
@@ -54,6 +55,10 @@ export function checkIn(roster, report, { origin = "push", at = null, remoteHint
         master: report.master || null,
         subsystemCount: Array.isArray(report.subsystems) ? report.subsystems.length : null,
         observableCount: Array.isArray(report.observables) ? report.observables.length : null,
+        // 2026-12-25 -- THE BUILD IT RUNS AND WHAT IT IS DOING, in its own words and as of this check-in. report.html has shown a version since v3016 and officeDispatch.mjs has read an activity
+        // since v3848, and this function kept neither, so no peer that checked in ever had one.
+        engineVersion: typeof report.engineVersion === "string" ? report.engineVersion.slice(0, 24) : null,
+        roundhouse: activitySaid(report.roundhouse),
         origin,                                   // "push" (peer asserted) or "pull" (hub verified the address)
         remoteHint: remoteHint || (prev && prev.remoteHint) || null,
         firstSeen: prev ? prev.firstSeen : now,
@@ -83,6 +88,7 @@ export function rosterSummary(roster, { now = null } = {}) {
         return {
             key: p.key, host: p.host, platform: p.platform, arch: p.arch, origin: p.origin,
             master: p.master, checkIns: p.checkIns, lastSeen: p.lastSeen,
+            engineVersion: p.engineVersion || null, roundhouse: p.roundhouse || null,
             ageHours: +(ageMs / 3600000).toFixed(2),
             masterChanges: Math.max(0, p.masterHistory.length - 1),
         };

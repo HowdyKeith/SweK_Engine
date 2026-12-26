@@ -34,6 +34,13 @@ const SAMPLES = [
        allGood ? "scene, slider values, camera, and skin survive encode-then-decode for all " + SAMPLES.length + " samples -- a saved preset restores to exactly what was pinned." : detail);
 }
 
+// 2026-12-24 -- a setting that shares a reserved name. The cloth scene's own `scene` picks the sheet; it was dropped, so a link to the draped sheet opened the hanging one. Broken on a copy
+// (the prefix not written, the prefix not taken off again): this row went red both times.
+{
+    const st = { scene: "cloth", params: { scene: 2, solver: 0 }, yaw: 10, pitch: 5, skin: true, spin: true }, code = encodeScene(st), back = decodeScene(code), old = decodeScene("scene=cloth&solver=0&yaw=10&pitch=5&skin=1&spin=1");
+    ok("!! a setting named like one of the codec's own words survives too, and a link written before it did still reads", back.scene === "cloth" && back.params.scene === 2 && back.params.solver === 0 && Object.keys(back.params).length === 2 && old.scene === "cloth" && old.params.solver === 0 && !("scene" in old.params), code);
+}
+
 // ---- 2. params parse as numbers, not strings -------------------------------------------------------------
 {
     const back = decodeScene(encodeScene({ scene: "centrifuge", params: { omega: 0.8 }, skin: false }));

@@ -15,7 +15,8 @@ import { moveForLine } from "./logMoves.mjs";
 export const MOODS = Object.freeze({
     testsPassed: { feeling: "delighted", move: "cheer" }, testsFailed: { feeling: "unsure", move: "hide" },
     gameWon: { feeling: "delighted", move: "dance" }, gameLost: { feeling: "deflated", move: "shake" }, gameDrawn: { feeling: "calm", move: "shrug" },
-    success: { feeling: "delighted", move: "cheer" }, done: { feeling: "warm", move: "nod" }, hello: { feeling: "warm", move: "wave" }, warning: { feeling: "unsure", move: null },
+    success: { feeling: "delighted", move: "cheer" }, done: { feeling: "warm", move: "nod" }, hello: { feeling: "warm", move: "wave" }, arrived: { feeling: "warm", move: "wave" }, left: { feeling: "docile", move: null }, smiled: { feeling: "delighted", move: "nod" },   // the last three: ui/avatarSees.mjs
+    warning: { feeling: "unsure", move: null },
 });
 export const LINE_GAP_MS = 20000, THINK_MS = 90000;
 

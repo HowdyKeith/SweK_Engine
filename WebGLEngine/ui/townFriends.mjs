@@ -1,0 +1,26 @@
+// WebGLEngine/ui/townFriends.mjs -- 2026-12-24 -- THE PAGE'S SIDE OF ai-bridge/routes/town.js: says where you are, and moves the others smoothly between what it is told.
+"use strict";
+import { createSteadyClock } from "./steadyClock.mjs";
+export const EVERY = 200, LATE = 260;   // ms between steps, and how far behind the last word the others are drawn, so that there is always somewhere for them to be going
+export const roomIn = (search) => { const r = new URLSearchParams(search).get("room") || ""; return /^[a-z0-9-]{3,24}$/.test(r) ? r : ""; };
+export const newRoom = (rand = (n) => crypto.getRandomValues(new Uint8Array(n))) => [...rand(10)].map((b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
+/** Where someone is between two words about them: a straight line, the short way round for the heading, and no guessing past the newest. */
+export function between(a, b, t) {
+    const k = b.t > a.t ? Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))) : 1, mix = (p, q) => p + (q - p) * k, d = Math.atan2(Math.sin(b.head - a.head), Math.cos(b.head - a.head));
+    return { x: mix(a.x, b.x), y: mix(a.y, b.y), z: mix(a.z, b.z), head: a.head + d * k, speed: k < 1 ? Math.hypot(b.x - a.x, b.z - a.z) / Math.max(0.001, (b.t - a.t) / 1000) : 0 };
+}
+/** where() -> { x, y, z, head, doing, aboard, hands, name, avatar }. on: { came(p), left(p), said(p, text), trouble(why) }. lab, screen: { out(folk), in(theirs, you, folk) }, the Physics Lab's yard (ui/townLab.mjs) and the big screen (ui/screenLink.mjs). */
+export function joinTown({ room, where, on = {}, lab = null, screen = null, fetcher = (...a) => fetch(...a), clock = () => performance.now(), every = EVERY, key = newRoom() + newRoom() }) {
+    const folk = new Map(), steady = createSteadyClock(); let since, saying = "", busy = false, off = false, bad = 0;
+    async function step(leave = false) {
+        if (busy && !leave) return; busy = true; const say = saying; try {
+            const r = await fetcher("/town/step", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: leave, body: JSON.stringify({ room, key, ...where(), say, since, leave, ...(lab && !leave ? { lab: lab.out(folk) } : {}), ...(screen && !leave ? { screen: screen.out(folk) } : {}) }) }), j = await r.json(); if (off) return; if (!j.ok) throw new Error(j.error || "it answered " + r.status);
+            if (saying === say) saying = ""; if (bad >= 3 && on.trouble) on.trouble(""); bad = 0; since = j.at; const here = new Set(), t = clock();
+            for (const p of j.folk) { here.add(p.n); const q = folk.get(p.n), now = { x: p.x, y: p.y, z: p.z, head: p.head, t }; if (!q) { const f = { ...p, a: now, b: now }; folk.set(p.n, f); if (on.came) on.came(f); } else { const was = between(q.a, q.b, t - LATE); q.hands = ""; Object.assign(q, p, { a: { ...was, t: t - LATE }, b: now }); } }
+            for (const [n, q] of folk) if (!here.has(n)) { folk.delete(n); if (on.left) on.left(q); } for (const l of j.lines) if (on.said) on.said(folk.get(l.n) || { n: l.n, name: l.name }, l.text);
+            if (lab) lab.in(j.lab || null, j.you, folk); if (screen) screen.in(j.screen || null, j.you, folk);
+        } catch (e) { if (++bad === 3 && !off && on.trouble) on.trouble(e.message || String(e)); } finally { busy = false; }
+    }
+    const go = async () => { if (off) return; await step(); if (!off) steady.after(bad ? Math.min(5000, every * 2 ** bad) : every, go); }; go();
+    return { folk, room, key, say(t) { saying = String(t).trim().slice(0, 200); }, at: (p, t = clock()) => between(p.a, p.b, t - LATE), step, leave() { if (off) return; off = true; steady.stop(); step(true); for (const q of folk.values()) if (on.left) on.left(q); folk.clear(); } };
+}

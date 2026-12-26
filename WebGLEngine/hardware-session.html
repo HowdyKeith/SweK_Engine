@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware Session</title>
+<meta name="demo:title" content="Hardware Session">
+<meta name="demo:desc" content="One sitting that shows everything never yet seen on a real graphics card, times each one, asks if it looks right, and saves the answers.">
+<style>
+  :root{color-scheme:dark} *{box-sizing:border-box} body{margin:0;background:#0a0f0c;color:#dcebe2;font:16px/1.5 system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column}
+  header{padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #1d3127} h1{font-size:18px;margin:0} #card{color:#93ab9e;font-size:14px;flex:1;min-width:180px}
+  main{flex:1;display:flex;min-height:0} ol{list-style:none;margin:0;padding:8px;width:290px;overflow:auto;border-right:1px solid #1d3127;flex:none} li button{width:100%;text-align:left;background:none;border:0;color:inherit;font:14px/1.35 system-ui;padding:8px;border-radius:8px;cursor:pointer;display:flex;gap:8px}
+  li button[aria-current=true]{background:#173325} li i{font-style:normal;width:18px;flex:none} section{flex:1;display:flex;flex-direction:column;min-width:0} #stage{flex:1;position:relative;background:#000;min-height:180px} iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  #ask{padding:12px 16px;border-top:1px solid #1d3127} #ask h2{font-size:17px;margin:0 0 2px} #ask p{margin:0 0 8px;color:#b9cdc1} .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center} .row input{flex:1;min-width:180px;background:#0f1a14;border:1px solid #2a4537;color:inherit;border-radius:8px;padding:9px;font:inherit}
+  button.b{background:#14291e;border:1px solid #2c5a41;color:#bff5d4;border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer} button.go{background:#1f7a4a;color:#fff;border-color:#1f7a4a} button:focus-visible,input:focus-visible{outline:2px solid #7be3a8} button:disabled{opacity:.45} #live{font-variant-numeric:tabular-nums;color:#93ab9e;font-size:14px}
+  @media (max-width:760px){ol{display:none}}
+</style>
+</head>
+<body>
+<header><h1>Hardware session</h1><span id="card">Looking at your graphics card…</span><button class="b" id="copy">Copy the results</button><button class="b" id="save">Save the results</button></header>
+<main><ol id="list"></ol><section><div id="stage"></div>
+<div id="ask"><h2 id="t">About 10 minutes, one thing at a time</h2><p id="look">Each stop opens a page, times it, and asks if it looks right. You can stop whenever you like: the answers stay in this browser. The results leave it only if you copy or save them.</p>
+<div class="row"><button class="b go" id="go">Start</button><button class="b go" id="right" hidden>Looks right</button><button class="b" id="wrong" hidden>Something's wrong</button><input id="note" placeholder="What did you see? (optional)" aria-label="What did you see?" hidden><button class="b" id="skip" hidden>Skip</button><span id="live" role="status"></span></div></div></section></main>
+<script type="module" src="/ui/originNotice.js"></script>
+<script type="module">
+import { adapterOptions } from "/ui/webgpuProbe.mjs";
+import { STOPS, frameStats, report } from "/ui/hardwareStops.mjs";
+const $ = (i) => document.getElementById(i), KEY = "swek.hardwareSession"; let st = { results: {} }; try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch (e) {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }, text = () => report({ card: st.card, when: new Date().toLocaleString(), results: st.results });
+(async () => { let s = ""; try { const a = navigator.gpu && await navigator.gpu.requestAdapter(adapterOptions("high-performance")), i = a && a.info; s = i ? [i.vendor, i.architecture, i.description].filter(Boolean).join(" ") : ""; if (!a) s = navigator.gpu ? "WebGPU is here but found no card" : "no WebGPU in this browser: open this page at localhost, in Chrome or Edge"; } catch (e) {}
+  st.card = s; keep(); $("card").textContent = s ? "Graphics card: " + s : "The browser does not say which graphics card this is."; })();
+let at = -1, frame = null, times = [], errors = [], raf = 0, run = 0;
+const draw = () => { $("list").replaceChildren(...STOPS.map((s, i) => { const li = document.createElement("li"), b = document.createElement("button"), r = st.results[s.id], m = document.createElement("i"); m.textContent = !r ? "\u00b7" : { right: "\u2713", done: "\u2713", wrong: "!", failed: "!", skip: "\u2013" }[r.verdict] || "?"; b.append(m, s.title); b.setAttribute("aria-current", String(i === at)); b.onclick = () => open(i); li.append(b); return li; })); };
+function close() { run++; cancelAnimationFrame(raf); if (frame) { frame.src = "about:blank"; frame.remove(); frame = null; } }
+const show = (on) => { for (const i of ["right", "wrong", "note", "skip"]) $(i).hidden = !on; $("go").hidden = on; };
+const put = (r) => { const s = STOPS[at]; st.results[s.id] = { ...st.results[s.id], ...r, errors: errors.slice(0, 5), frames: s.kind === "look" ? frameStats(times) : undefined, at: new Date().toISOString() }; keep(); draw(); };
+const next = () => { const n = STOPS.findIndex((s, i) => i > at && !st.results[s.id]); if (n >= 0) return open(n); close(); at = -1; draw(); show(false); $("go").textContent = "Go round again"; $("t").textContent = "That's everything"; $("look").textContent = "Copy or save the results with the buttons at the top."; $("live").textContent = ""; };
+async function open(i) {
+  close(); at = i; const s = STOPS[i], me = run, alive = () => me === run, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), until = async (fn, secs) => { for (let k = 0; k < secs * 4 && alive(); k++) { let v; try { v = fn(); } catch (e) {} if (v) return v; await sleep(250); } return null; }; times = []; errors = []; draw(); show(true); $("note").value = (st.results[s.id] || {}).note || "";
+  $("t").textContent = s.title; $("look").textContent = s.look || "Nothing to judge here: it runs by itself."; const own = s.kind !== "look"; $("right").hidden = $("wrong").hidden = $("note").hidden = own; $("live").textContent = own ? "Running\u2026" : "Loading\u2026";
+  if (s.kind === "lag") { const got = {}; try { for (const u of ["/sys/lag", "/sys/blame", "/sys/slow"]) { const r = await fetch(u); if (!r.ok) throw new Error(u + " answered " + r.status); got[u] = await r.json(); } if (alive()) put({ verdict: "done", data: got }); } catch (e) { if (alive()) put({ verdict: "failed", note: "the bridge did not answer: " + e.message }); } if (alive()) next(); return; }
+  frame = document.createElement("iframe"); frame.title = s.title; frame.allow = "fullscreen; autoplay; xr-spatial-tracking"; const f = frame; f.src = s.page; $("stage").append(f); await new Promise((r) => { f.onload = r; setTimeout(r, 20000); }); if (!alive()) return; const w = f.contentWindow;
+  try { w.addEventListener("error", (e) => e.message && errors.push(e.message.slice(0, 160))); w.addEventListener("unhandledrejection", (e) => errors.push(String(e.reason && e.reason.message || e.reason).slice(0, 160))); const ce = w.console.error; w.console.error = (...a) => { errors.push(a.map(String).join(" ").slice(0, 160)); ce.apply(w.console, a); }; } catch (e) {}
+  if (s.choose) await until(() => { for (const q of w.document.querySelectorAll("select")) { const o = [...q.options].find((x) => x.textContent.toLowerCase().includes(s.choose)); if (o) { q.value = o.value; q.dispatchEvent(new w.Event("input", { bubbles: true })); q.dispatchEvent(new w.Event("change", { bubbles: true })); return true; } } }, 15) || errors.push("no choice called " + s.choose);
+  if (!alive()) return; if (own) { if (s.kind === "bench") { const b = await until(() => w.document.getElementById("run"), 10); if (b) b.click(); }
+    const read = () => { const e = w.document.getElementById("json"), v = e && (e.value || e.textContent); return v ? JSON.parse(v) : null; }, data = await until(read, s.secs); if (!alive()) return; put(data && !data.failed && data.pass !== false ? { verdict: "done", data } : { verdict: "failed", data, note: data ? data.failed || "the picture differs from the tests' picture" : "no answer in " + s.secs + " seconds" }); return next(); }
+  const tick = (t) => { if (!alive()) return; times.push(t); if (times.length > 7200) times.splice(1, 600); if (times.length % 30 === 0) { const q = frameStats(times); $("live").textContent = (q ? q.fps + " frames a second" : "") + (errors.length ? "  \u00b7  " + errors.length + " error" + (errors.length > 1 ? "s" : "") : ""); } raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick);
+}
+$("go").onclick = () => { if (STOPS.every((s) => st.results[s.id])) st.results = {}; at = -1; next(); }; if (Object.keys(st.results).length) $("go").textContent = "Carry on";
+$("right").onclick = () => { put({ verdict: "right", note: $("note").value.trim() }); next(); }; $("wrong").onclick = () => { if (!$("note").value.trim()) { $("note").focus(); $("note").placeholder = "Say what's wrong, then press it again"; if (!$("wrong").dataset.asked) { $("wrong").dataset.asked = 1; return; } } delete $("wrong").dataset.asked; put({ verdict: "wrong", note: $("note").value.trim() }); next(); }; $("skip").onclick = () => { put({ verdict: "skip" }); next(); };
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText(text()); $("copy").textContent = "Copied"; } catch (e) { $("copy").textContent = "Could not copy: use Save"; } setTimeout(() => { $("copy").textContent = "Copy the results"; }, 2000); };
+$("save").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ report: text(), ...st }, null, 1)], { type: "application/json" })); a.download = "swek-hardware-session.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+draw(); window._session = { open, next, get at() { return at; }, get state() { return st; }, text };
+</script>
+</body>
+</html>

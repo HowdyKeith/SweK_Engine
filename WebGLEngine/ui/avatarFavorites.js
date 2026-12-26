@@ -72,7 +72,7 @@ export const favoriteMode = (fav, i) => ({
     label: i === 0 ? "\u2b50" : "\u2734\ufe0f",
     title: "Favourite: " + (fav.label || fav.url),
     kind: "frame",
-    src: "/avatarstage.html?voice=M1&camdock=1&glb=" + encodeURIComponent(fav.url),
+    src: "/avatarstage.html?voice=M1&camdock=1&embed=1&pet=0&saver=0&glb=" + encodeURIComponent(fav.url), frameFromBox: true, needs: fav.url,   // 2026-12-24: framed as the panel's other rigged figures are
     favorite: true,
     url: fav.url,
 });

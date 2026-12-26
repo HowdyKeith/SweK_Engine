@@ -75,9 +75,12 @@ console.log("1. *** THE GAP IS RE-COUNTED EVERY RUN, so it cannot quietly stop b
     // second implementation and the point of the census is to see one arrive.
     const seekers = files.filter((f) => /(?<![A-Za-z])(?:video|v|vid)\.currentTime\s*=/.test(codeOf(f)))
         .map((f) => path.relative(ROOT, f).replace(/\\/g, "/"));
-    const mine = seekers.filter((f) => /videoFrames/.test(f));
+    // 2026-12-25 -- three more, by name, by me: ui/townScreen.mjs lets a person drag a film on the town's big screen to another place, where it simply plays on, and the gates of the town's camera and of that
+    // screen wind a film on to see that it plays. None of them is a second way to take frames out of a film, which is what this row watches for.
+    const WINDS_ON = ["tools/ship/townCamera-selfcheck.mjs", "tools/ship/townScreen-selfcheck.mjs", "ui/townScreen.mjs"];
+    const mine = seekers.filter((f) => /videoFrames/.test(f) || WINDS_ON.includes(f));
     ok("the only files that SET a video's currentTime are this round's",
-        seekers.length === mine.length && mine.length >= 1,
+        seekers.length === mine.length && mine.length >= 1 && WINDS_ON.every((f) => seekers.includes(f)),
         seekers.length + " seeker(s): " + (seekers.join(" ") || "none"));
     const rvfc = files.filter((f) => /requestVideoFrameCallback\s*\(/.test(codeOf(f)))
         .map((f) => path.relative(ROOT, f).replace(/\\/g, "/")).filter((f) => !/vendor[\\/]/.test(f));

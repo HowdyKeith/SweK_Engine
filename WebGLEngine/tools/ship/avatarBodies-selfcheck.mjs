@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 import * as F from "../../ui/avatarFeelings.mjs";
 import { FEELINGS } from "../../ui/aiFeeling.mjs";
 import { stickFigure } from "../stickFigures.mjs";
+import { openModel } from "../../rig/paintGlb.mjs";
 import { runInEngineOrigin } from "./webgpuHarness.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), J = JSON.stringify;
@@ -41,6 +42,7 @@ const glb = (b) => JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()
 // 2. the stick figures
 for (const [n, woman] of [["StickMan", false], ["StickWoman", true]]) {
     const j = glb(file(`GPU_Assets/${n}.glb`));
+    const built = openModel(new Uint8Array(stickFigure({ woman }))); ok(`!! ${n}'s faces look outward, so a viewer that hides back faces shows the outside`, built.ok && built.insideOut === 0, built.insideOut ?? built.why);
     ok(`!! GPU_Assets/${n}.glb is what tools/stickFigures.mjs writes, byte for byte, with a jaw for the voice`, stickFigure({ woman }).equals(file(`GPU_Assets/${n}.glb`)) && j.nodes.some((x) => x.name === "jaw") && j.skins[0].joints.length === 15);
 }
 // 3. in the real panel

@@ -30,14 +30,16 @@ export const SYSTEM = "You are the voice of the SweK Engine, shown to the user a
 
 const TAG = /^\s*[*_`]*\[\s*(feeling|feel|emotion|mood|move|gesture)\s*[:=]\s*([^\]\n]{0,40})\][*_`]*[ \t]*\n?/i;
 
-/** { text, feeling, move }: the reply without the tags at its front, and the first feeling and move they named, or null. */
+const MARK = /[*_`]*\[\s*(remember|do)\s*:\s*([^\]\n]{0,200})\][*_`]*/gi;   // 2026-12-24 -- for ui/avatarMind.mjs and ui/avatarActions.mjs, wherever in the reply they stand
+
+/** { text, feeling, move }: the reply without the tags at its front, and the first feeling and move they named, or null. With remember: [..] and wish: ".." when it marked any. */
 export function readReply(raw) {
-    let s = String(raw == null ? "" : raw), feeling = null, move = null;
+    const remember = []; let wish = null, s = String(raw == null ? "" : raw).replace(MARK, (_, k, w) => { if (/^do$/i.test(k)) wish ??= w.trim() || null; else if (w.trim() && remember.length < 3) remember.push(w.trim()); return ""; }), feeling = null, move = null;
     for (let m; (m = TAG.exec(s)); s = s.slice(m[0].length)) {
         const word = m[2].trim().toLowerCase().replace(/^["']|["']$/g, "");
         if (/^(move|gesture)$/i.test(m[1])) move ??= MOVES.includes(word) ? word : null; else feeling ??= FEELINGS.includes(word) ? word : null;
     }
-    return { text: s.trim(), feeling, move };
+    return { text: s.trim(), feeling, move, ...(remember.length ? { remember } : {}), ...(wish ? { wish } : {}) };
 }
 
 /** Only known words, or null when none is left. What a frame is sent, and what it takes. */
@@ -59,20 +61,21 @@ export function explain(error, provider) {
  * One question to the AI. Announces thinking, then the reply's feeling, or the error move every avatar already knows.
  * Returns { ok, text, feeling, move } or { ok: false, error }; never throws. `fetch` and `emit(type, detail)` are for a gate.
  */
-export async function askAi(prompt, { provider = "gemini", model, fetch: f = globalThis.fetch, emit = (type, detail) => window.dispatchEvent(new CustomEvent(type, { detail })) } = {}) {
+export async function askAi(prompt, { provider = "gemini", model, system = SYSTEM, fetch: f = globalThis.fetch, emit = (type, detail) => window.dispatchEvent(new CustomEvent(type, { detail })) } = {}) {
     emit("swek:ai", { activity: "thinking", feeling: null });
     let out;
     try {
-        const body = { provider, prompt, system: SYSTEM };
+        const body = { provider, prompt, system };
         if (model) body.model = model;
         out = await (await f("/ai/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
     } catch (e) { out = { ok: false, error: "the bridge did not answer (" + ((e && e.message) || e) + ")" }; }
     const r = out && out.ok ? readReply(out.text) : null;
+    if (r && !r.text && r.wish) r.text = "All right.";   // some models only mark what they were asked to do
     if (!r || !r.text) {
         emit("swek:ai", { activity: "idle", feeling: null });
         emit("swek:move", { move: "error", from: "ai" });
         return { ok: false, error: explain(out && out.error, provider) };
     }
     emit("swek:ai", { activity: "idle", feeling: r.feeling, move: r.move });
-    return { ok: true, text: r.text, feeling: r.feeling, move: r.move };
+    return { ok: true, ...r };
 }

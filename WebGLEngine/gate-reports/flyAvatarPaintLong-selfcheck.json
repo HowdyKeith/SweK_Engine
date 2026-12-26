@@ -1,0 +1,377 @@
+{
+ "gate": "tools/ship/flyAvatarPaintLong-selfcheck.mjs",
+ "at": "2026-12-24",
+ "tables": [
+  {
+   "title": "2: the real page's sources over 40 s, first load",
+   "columns": [
+    "source",
+    "frames",
+    "per second",
+    "mean ms",
+    "share of wall percent",
+    "first seen s",
+    "last seen s"
+   ],
+   "rows": [
+    [
+     "replay",
+     289,
+     7.23,
+     3.25,
+     2.35,
+     19.51,
+     38.71
+    ],
+    [
+     "idle",
+     135,
+     3.38,
+     3.38,
+     1.14,
+     0.08,
+     39.98
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "2: the real page's states over 40 s, first load",
+   "columns": [
+    "state",
+    "frames",
+    "per second",
+    "mean ms",
+    "share of wall percent"
+   ],
+   "rows": [
+    [
+     "walk",
+     202,
+     5.05,
+     3.46,
+     1.75
+    ],
+    [
+     "rest",
+     63,
+     1.58,
+     4.57,
+     0.72
+    ],
+    [
+     "freeze",
+     62,
+     1.55,
+     2.93,
+     0.45
+    ],
+    [
+     "groom",
+     72,
+     1.8,
+     2.34,
+     0.42
+    ],
+    [
+     "feed",
+     25,
+     0.63,
+     2.34,
+     0.15
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "2: the real page at rest, first load, per 5 s window",
+   "columns": [
+    "window start s",
+    "frames",
+    "painting ms",
+    "share percent",
+    "mean ms",
+    "fastest ms",
+    "slowest ms"
+   ],
+   "rows": [
+    [
+     0,
+     20,
+     125.6,
+     2.51,
+     6.28,
+     3.1,
+     21.5
+    ],
+    [
+     5,
+     46,
+     123.2,
+     2.46,
+     2.68,
+     1.9,
+     4.9
+    ],
+    [
+     10,
+     28,
+     95.3,
+     1.91,
+     3.4,
+     1.9,
+     5
+    ],
+    [
+     15,
+     44,
+     115.5,
+     2.31,
+     2.63,
+     1.9,
+     4.1
+    ],
+    [
+     20,
+     75,
+     238.5,
+     4.77,
+     3.18,
+     1.9,
+     4.8
+    ],
+    [
+     25,
+     75,
+     255.2,
+     5.1,
+     3.4,
+     2,
+     5
+    ],
+    [
+     30,
+     75,
+     247.1,
+     4.94,
+     3.29,
+     1.9,
+     4.6
+    ],
+    [
+     35,
+     61,
+     193.6,
+     3.87,
+     3.17,
+     1.9,
+     6.1
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "2: the real page's sources over 40 s, second load",
+   "columns": [
+    "source",
+    "frames",
+    "per second",
+    "mean ms",
+    "share of wall percent",
+    "first seen s",
+    "last seen s"
+   ],
+   "rows": [
+    [
+     "replay",
+     289,
+     7.23,
+     3.24,
+     2.34,
+     19.5,
+     38.7
+    ],
+    [
+     "idle",
+     135,
+     3.38,
+     3.37,
+     1.14,
+     0.07,
+     39.98
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "2: the real page's states over 40 s, second load",
+   "columns": [
+    "state",
+    "frames",
+    "per second",
+    "mean ms",
+    "share of wall percent"
+   ],
+   "rows": [
+    [
+     "walk",
+     202,
+     5.05,
+     3.51,
+     1.77
+    ],
+    [
+     "rest",
+     63,
+     1.58,
+     4.59,
+     0.72
+    ],
+    [
+     "freeze",
+     62,
+     1.55,
+     2.75,
+     0.43
+    ],
+    [
+     "groom",
+     72,
+     1.8,
+     2.31,
+     0.42
+    ],
+    [
+     "feed",
+     25,
+     0.63,
+     2.33,
+     0.15
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "2: the real page at rest, second load, per 5 s window",
+   "columns": [
+    "window start s",
+    "frames",
+    "painting ms",
+    "share percent",
+    "mean ms",
+    "fastest ms",
+    "slowest ms"
+   ],
+   "rows": [
+    [
+     0,
+     20,
+     129.9,
+     2.6,
+     6.49,
+     3.6,
+     25.8
+    ],
+    [
+     5,
+     46,
+     118.2,
+     2.36,
+     2.57,
+     2,
+     4.3
+    ],
+    [
+     10,
+     28,
+     91.9,
+     1.84,
+     3.28,
+     1.9,
+     4.7
+    ],
+    [
+     15,
+     44,
+     120,
+     2.4,
+     2.73,
+     1.9,
+     4.8
+    ],
+    [
+     20,
+     75,
+     233.3,
+     4.67,
+     3.11,
+     1.9,
+     5
+    ],
+    [
+     25,
+     75,
+     244.5,
+     4.89,
+     3.26,
+     1.8,
+     4.8
+    ],
+    [
+     30,
+     75,
+     253,
+     5.06,
+     3.37,
+     1.9,
+     4.9
+    ],
+    [
+     35,
+     61,
+     202.6,
+     4.05,
+     3.32,
+     2.1,
+     5.3
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "3: the two loads against the same-job hot loop",
+   "columns": [
+    "load",
+    "first window share percent",
+    "late window share percent",
+    "late mean ms",
+    "hot loop ms",
+    "late mean over hot",
+    "canvas write percent"
+   ],
+   "rows": [
+    [
+     1,
+     2.51,
+     5.02,
+     3.35,
+     2.5,
+     1.34,
+     1.61
+    ],
+    [
+     2,
+     2.6,
+     4.97,
+     3.32,
+     2.5,
+     1.33,
+     1.5
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

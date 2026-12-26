@@ -67,8 +67,8 @@ await section(async () => {
 
 console.log("2. THE GAME PAGE");
 await section(async () => {
-    const open = async (q) => {
-        const p = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 }), errors = [];
+    const open = async (q, before = null) => {
+        const p = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 }), errors = []; if (before) await p.addInitScript(before);
         p.on("pageerror", (e) => errors.push(e.message)); p.on("console", (m) => { if (/GL_INVALID|Shader Error|WebGLProgram/.test(m.text())) errors.push(m.text().slice(0, 160)); });
         await p.goto(`http://127.0.0.1:${srv.address().port}/battleship3d.html${q}`);
         if (q) await p.waitForFunction(() => window.__battleLit && window.__battleLit.frames > 20, null, { timeout: 120000 }); else await p.waitForTimeout(4000);
@@ -96,8 +96,9 @@ await section(async () => {
     // the shadows had cut fill in, so more brightens than without the haze
     {
         // one page, one layout: the switch thrown with the haze off (S.fogOn) and on
-        const { p, errors } = await open("?lights=1&fog=1");
-        await p.evaluate(() => { document.getElementById("rand").click(); document.getElementById("deploy").click(); });
+        // always the same fleet, and the beams held from the first frame (2026-12-25): left to chance, 0 to 589 pixels of shadow stood in the air, under 50 one time in three, and the second row failed by bad luck
+        const { p, errors } = await open("?lights=1&fog=1", () => { let x = 24757; Math.random = () => (x = (x * 16807) % 2147483647) / 2147483647; const hold = () => { if (window.__battleLit) window.__battleLit.freeze = true; else requestAnimationFrame(hold); }; requestAnimationFrame(hold); });
+        await p.evaluate(() => { let x = 8; Math.random = () => (x = (x * 16807) % 2147483647) / 2147483647; document.getElementById("rand").click(); document.getElementById("deploy").click(); });
         await p.addStyleTag({ content: "body > *:not(canvas#c) { display: none !important; }" }); await p.waitForTimeout(1500);
         const on = await shot(p, "S.freeze = true; S.clearFlashes(); S.searchlights = true; S.casters = true; S.fogOn = false;"), off = await shot(p, "S.casters = false;");
         const onF = await shot(p, "S.casters = true; S.fogOn = true;"), offF = await shot(p, "S.casters = false;");
@@ -128,3 +129,4 @@ process.exit(fails === 0 ? 0 : 1);
 // red by the row that moves the lights live. GREEN AND SAID SO: the atlas not allocated up front -- renderShadows binds (and so allocates) the atlas on every call, even with
 // no face to draw, and every page that uses the module calls it each frame; the up-front allocation stays as the guard for a page that never does (battleship3d before its
 // searchlights: every patched draw failed). The &search=0 row holds that page without a shadowed light from its first frame.
+// 2026-12-25, the fleet and the beams held still: the game page's shadows left out while the haze is on, RED.

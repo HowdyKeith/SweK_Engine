@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>SweK Gates</title>
+<meta name="demo:desc" content="Runs the engine's tests from the browser and shows what failed." />
 <style>
   html, body { margin: 0; background: #0a0e0c; color: #cfe9d8; font: 12.5px/1.55 ui-monospace, Menlo, Consolas, monospace; }
   #wrap { max-width: 1000px; margin: 0 auto; padding: 16px; }
@@ -127,6 +128,7 @@ async function runList(list) {
   }
   $("barFill").style.width = stopped ? $("barFill").style.width : "100%";
   running = false;
+  if (!stopped && i > 1) try { const bad = list.filter((g) => !(results.get(g) || {}).pass); localStorage.setItem("swek.lastTests", JSON.stringify({ at: Date.now(), passed: list.length - bad.length, failed: bad.length, names: bad.slice(0, 20) })); } catch (e) {}   // 2026-12-24: so the avatar can be asked how it went (ui/avatarActions.mjs)
   if (!stopped && i > 1) import("/ui/engineMoods.mjs").then((m) => m.tellAvatars(list.every((g) => (results.get(g) || {}).pass) ? "testsPassed" : "testsFailed")).catch(() => {});   // the avatar on server.html hears how it went
   $("bAll").disabled = $("bFiltered").disabled = false; $("bStop").disabled = true;
 }

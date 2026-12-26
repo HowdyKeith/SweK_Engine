@@ -6,6 +6,8 @@
 // browser's speech, and hands the measured voice a tone in place of what /tts/speak renders.
 // Broken on copies 2026-12-23, each caught: the AI's move ignored, the level not relayed, a game won twice, a mouth open all the time, muting that leaves the
 // sound playing, old live lines kept.
+// 2026-12-25: "shut in the silence" went red whenever the computer was busy, and it was the page and not the test: a head told only that somebody talks moves its mouth by a rhythm of its own until the first
+// loudness comes. server.html sends the shut mouth first now.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";

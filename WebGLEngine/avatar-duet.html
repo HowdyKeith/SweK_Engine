@@ -17,6 +17,9 @@
   #bar { position:absolute; left:0; right:0; bottom:0; padding:12px 14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:#0f1622ee; border-top:1px solid #223149; }
   #bar input[type=text] { flex:1 1 220px; min-width:0; } #bar label { display:flex; gap:5px; align-items:center; color:#a9bbd2; }
   #bar input, #bar select, #bar button { font:inherit; font-size:14px; color:#e6eefa; background:#182336; border:1px solid #33465f; border-radius:7px; padding:6px 9px; } #bar button { cursor:pointer; } #bar button:disabled { opacity:.45; cursor:default; }
+  #guest { position:absolute; left:50%; transform:translateX(-50%); padding:7px 12px; border-radius:12px; background:#24331f; border:1px solid #4c6b3f; max-width:min(80vw,460px); opacity:0; transition:opacity .2s; pointer-events:none; } #guest.on { opacity:1; }
+  #who { flex:1 1 100%; min-width:0; } #who input { min-width:0; } #who summary { cursor:pointer; color:#a9bbd2; } #who div { display:flex; gap:8px; margin-top:7px; } #who input:first-child { width:110px; flex:none; }
+  html[data-embed="1"] #guest { display:none; }
   #say { position:absolute; left:0; right:0; top:12px; text-align:center; color:#ffb4a8; }
   html[data-embed="1"] #bar { display:none; } html[data-embed="1"] .bubble { display:none; }
 </style>
@@ -25,14 +28,19 @@
 <body>
 <canvas id="c"></canvas>
 <div class="bubble" id="b0"></div><div class="bubble" id="b1"></div>
+<div id="guest"></div>
 <div id="say" role="status"></div>
 <div id="bar">
   <input id="topic" type="text" aria-label="What they talk about" value="whether robots should have hobbies" />
-  <label>Ada <select id="ai0"></select></label><label>Bo <select id="ai1"></select></label>
+  <label><span id="n0">Ada</span> <select id="ai0"></select></label><label><span id="n1">Bo</span> <select id="ai1"></select></label>
   <label>lines <input id="turns" type="number" min="2" max="12" value="6" style="width:52px" /></label>
   <label><input id="voice" type="checkbox" checked /> aloud</label>
   <button id="go">Let them talk</button><button id="stop" disabled>Stop</button><button id="demo" title="A short scene that needs no AI">Demo</button>
   <select id="stunt" aria-label="Something to do together"><option value="">together…</option></select>
+  <input id="mine" type="text" maxlength="500" aria-label="Say something to them" placeholder="Join in: say something to them, or to one of them by name" /><button id="tell">Say it</button><button id="mic" aria-pressed="false" title="Say it out loud. They wait until you have finished">&#127908;</button>
+  <details id="who"><summary>Who they are</summary>
+    <div><input id="name0" type="text" maxlength="30" aria-label="Name of the first" /><input id="about0" type="text" maxlength="400" aria-label="What the first is like" /></div>
+    <div><input id="name1" type="text" maxlength="30" aria-label="Name of the second" /><input id="about1" type="text" maxlength="400" aria-label="What the second is like" /></div></details>
 </div>
 <script type="module">
 // avatar-duet.html -- 2026-12-23. Two of vendor/emotes's figures (Kevin Ngo, MIT) in conversation: ui/duet.mjs is who speaks and what they are told, this
@@ -41,10 +49,11 @@
 import * as THREE from "three";
 import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
 import { clone } from "/vendor/three/jsm/utils/SkeletonUtils.js";
-import { createDuet, CAST, TOGETHER } from "/ui/duet.mjs";
+import { createDuet, castOf, TOGETHER } from "/ui/duet.mjs";
 import { PROVIDERS, explain } from "/ui/aiFeeling.mjs";
 import { rigLook, feelingRgb } from "/ui/avatarFeelings.mjs";
 import { attachAiSignals } from "/ui/avatarSignals.mjs";
+import { pickEar, hear } from "/ui/talkAloud.mjs";
 import { createTextMouth } from "/ui/mouthLevel.mjs";
 
 const $ = (id) => document.getElementById(id), data = document.body.dataset, embed = document.documentElement.dataset.embed === "1", TALK_APART = 1.55, OPEN = 0.5;   // radians each turns toward the viewer while talking
@@ -108,9 +117,10 @@ function speak(who, text) {
         speechSynthesis.speak(u);
     });
 }
-const bubble = (who, text) => { const b = $("b" + who); b.replaceChildren(); if (text) { const n = document.createElement("b"); n.textContent = CAST[who].name; b.append(n, text); } b.classList.toggle("on", !!text); };
+let cast = castOf(null); { let was = null; try { was = JSON.parse(localStorage.getItem("swek.duet.cast")); } catch (e) {} cast = castOf(was); }
+const bubble = (who, text) => { const b = $("b" + who); b.replaceChildren(); if (text) { const n = document.createElement("b"); n.textContent = cast[who].name; b.append(n, text); } b.classList.toggle("on", !!text); };
 const AI = (who) => $("ai" + who).value;
-const duet = createDuet({
+const duet = createDuet({ cast: () => cast, guest: "Guest",
     async ask(who, system, prompt) {
         try { const res = await fetch("/ai/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: AI(who), prompt, system }) }); if (!res.ok) return { ok: false, error: "the bridge answered HTTP " + res.status }; const r = await res.json(); return r && r.ok ? r : { ok: false, error: explain(r && r.error, AI(who)) }; }
         catch (e) { return { ok: false, error: "the bridge did not answer (" + ((e && e.message) || e) + ")" }; }
@@ -126,7 +136,21 @@ async function perform(fn) {
     bubble(0, null); bubble(1, null); for (const f of both) f.feeling = null; busy = false; data.busy = ""; $("stop").disabled = true; $("go").disabled = $("demo").disabled = $("stunt").disabled = false;
 }
 $("go").onclick = () => perform(() => duet.run($("topic").value.trim() || "the weather", +$("turns").value || 6)); $("demo").onclick = () => perform(() => duet.demo());
-$("stop").onclick = () => { duet.stop(); if (cut) cut(); };
+$("stop").onclick = () => { duet.stop(); if (ear) ear.abort(); if (cut) cut(); };
+// a person joins in: typed or spoken. Whoever is speaking stops, and the one who is named answers first.
+let ear = null, told = false; const mic = (on) => { $("mic").setAttribute("aria-pressed", String(on)); $("mic").textContent = on ? "\u{1F534}" : "\u{1F3A4}"; };
+async function tell(text) {
+    text = text.trim(); if (!text) return; if (busy && !duet.running) { duet.stop(); if (cut) cut(); while (busy) await wait(50); }   // the demo, or something they are doing together, is finished with first
+    $("guest").textContent = "You: " + text; $("guest").classList.add("on"); clearTimeout(tell.t); tell.t = setTimeout(() => $("guest").classList.remove("on"), 6000); const live = duet.join(text); duet.release(); if (cut) cut(); if (!live) perform(() => duet.run($("topic").value.trim() || "whatever comes up", 2, { more: true })); }
+$("tell").onclick = () => { const t = $("mine").value; $("mine").value = ""; tell(t); }; $("mine").onkeydown = (e) => { if (e.key === "Enter") $("tell").click(); };
+$("mic").onclick = async () => {
+    if (ear) return ear.abort(); const mine = ear = new AbortController(); mic(true); duet.hold(); if (cut) cut();
+    try {
+        const which = await pickEar(); if (which.kind === "none") { $("say").textContent = "I can't listen: " + which.why + "."; return; } if (!told) { told = true; $("say").textContent = which.kind === "local" ? "Listening with the Whisper server on this computer." : "Listening with this browser's own speech recognition, which may send the sound to its maker."; }
+        const h = await hear(which, { signal: mine.signal, onText: (t) => { $("guest").textContent = "You: " + t; $("guest").classList.add("on"); } }); if (!h.ok) $("say").textContent = "I could not hear you: " + h.error + "."; else if (h.text) tell(h.text); else $("guest").classList.remove("on");
+    } finally { ear = null; mic(false); duet.release(); }
+};
+const names = () => { for (const i of [0, 1]) $("n" + i).textContent = cast[i].name; }; for (const i of [0, 1]) for (const k of ["name", "about"]) { $(k + i).value = cast[i][k]; $(k + i).onchange = () => { cast = castOf([0, 1].map((j) => ({ name: $("name" + j).value, about: $("about" + j).value }))); try { localStorage.setItem("swek.duet.cast", JSON.stringify(cast)); } catch (e) {} names(); }; } names();
 $("stunt").onchange = () => { const k = $("stunt").value; $("stunt").value = ""; if (k) perform(() => together(TOGETHER[k])); };
 { let was = null; try { was = localStorage.getItem("voxelengine.sttProvider"); } catch (e) {} for (const who of [0, 1]) { for (const p of PROVIDERS) $("ai" + who).add(new Option(p, p)); $("ai" + who).value = PROVIDERS.includes(was) ? was : "gemini"; } }
 for (const [k, label] of [["highfive", "high five"], ["lefthanging", "left hanging"], ["duel", "duel"], ["fistbump", "fist bump"], ["puppet", "puppet"], ["spar", "spar"]]) $("stunt").add(new Option(label, k));
@@ -149,6 +173,7 @@ function frame(ms) {
         f.step(dt, t); const rgb = feelingRgb(f.feeling); f.root.traverse((o) => { if (o.isMesh) { colour.copy(o.userData.own); if (rgb) colour.lerp(felt.setRGB(...rgb), 0.45); o.material.color.lerp(colour, k * 0.6); } });
         f.head.getWorldPosition(tmp); tmp.y += 0.3; tmp.project(cam); $("b" + i).style.left = Math.max(w * 0.17, Math.min(w * 0.83, (tmp.x * 0.5 + 0.5) * w)) + "px"; $("b" + i).style.top = (0.5 - tmp.y * 0.5) * h + "px";
     });
+    $("guest").style.bottom = bar + 12 + "px";
     renderer.render(scene, cam);
 }
 load().then(() => { both.forEach((f) => f.step(0, 0)); requestAnimationFrame(frame); data.duet = "ready"; window.duet = { both, together, run: duet }; }).catch((e) => { data.duet = "failed"; $("say").textContent = "The figures could not be loaded: " + ((e && e.message) || e); });

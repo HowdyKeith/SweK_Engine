@@ -4355,11 +4355,35 @@
    "at": "2026-10-20T02:45:16.880Z"
   },
   {
+   "gate": "tools/ship/avatarMind-selfcheck.mjs",
+   "ms": 2557,
+   "code": 0,
+   "at": "2026-12-24T14:01:14.255Z"
+  },
+  {
+   "gate": "tools/ship/avatarSees-selfcheck.mjs",
+   "ms": 34777,
+   "code": 0,
+   "at": "2026-12-24T14:01:49.219Z"
+  },
+  {
    "gate": "tools/ship/avatarServerViews-selfcheck.mjs",
    "ms": 20302,
    "code": 0,
    "priorMs": 20008,
    "at": "2026-10-14T17:20:19.116Z"
+  },
+  {
+   "gate": "tools/ship/avatarTouch-selfcheck.mjs",
+   "ms": 1166,
+   "code": 0,
+   "at": "2026-12-24T03:03:28.700Z"
+  },
+  {
+   "gate": "tools/ship/avatarTown-selfcheck.mjs",
+   "ms": 3578,
+   "code": 0,
+   "at": "2026-12-24T14:03:10.609Z"
   },
   {
    "gate": "tools/ship/avatarVoice-selfcheck.mjs",
@@ -4666,6 +4690,12 @@
    "at": "2026-09-07T22:31:49.491Z"
   },
   {
+   "gate": "tools/ship/bridgeRoutes-selfcheck.mjs",
+   "ms": 161,
+   "code": 0,
+   "at": "2026-12-24T14:54:04.776Z"
+  },
+  {
    "gate": "tools/ship/budgetExile-selfcheck.mjs",
    "ms": 130537,
    "code": 0,
@@ -4759,6 +4789,12 @@
    "code": 0,
    "priorMs": 20055,
    "at": "2026-09-09T17:59:42.840Z"
+  },
+  {
+   "gate": "tools/ship/changed-selfcheck.mjs",
+   "ms": 9233,
+   "code": 0,
+   "at": "2026-12-24T14:54:00.157Z"
   },
   {
    "gate": "tools/ship/changedPaths-selfcheck.mjs",
@@ -5440,6 +5476,12 @@
    "ms": 4770,
    "code": 0,
    "at": "2026-12-23T05:54:58.668Z"
+  },
+  {
+   "gate": "tools/ship/flyAvatarPaintLong-selfcheck.mjs",
+   "ms": 84043,
+   "code": 0,
+   "at": "2026-12-24T01:15:47.725Z"
   },
   {
    "gate": "tools/ship/flyAvatarPaintProbe-selfcheck.mjs",
@@ -6257,6 +6299,12 @@
    "at": "2026-09-28T19:08:42.810Z"
   },
   {
+   "gate": "tools/ship/frontDoor-selfcheck.mjs",
+   "ms": 3574,
+   "code": 0,
+   "at": "2026-12-24T14:53:50.447Z"
+  },
+  {
    "gate": "tools/ship/frozenRecords-selfcheck.mjs",
    "ms": 1717,
    "code": 0,
@@ -6567,6 +6615,12 @@
    "code": 0,
    "priorMs": 19120,
    "at": "2026-12-23T03:24:04.160Z"
+  },
+  {
+   "gate": "tools/ship/hardwareSession-selfcheck.mjs",
+   "ms": 3679,
+   "code": 0,
+   "at": "2026-12-24T14:54:04.222Z"
   },
   {
    "gate": "tools/ship/headToHead-selfcheck.mjs",
@@ -7373,6 +7427,12 @@
    "at": "2026-10-21T15:44:43.973Z"
   },
   {
+   "gate": "tools/ship/makeAvatar-selfcheck.mjs",
+   "ms": 49274,
+   "code": 0,
+   "at": "2026-12-24T14:03:06.806Z"
+  },
+  {
    "gate": "tools/ship/markerSingleSource-selfcheck.mjs",
    "ms": 2705,
    "code": 0,
@@ -7844,6 +7904,12 @@
    "code": 0,
    "priorMs": 3089,
    "at": "2026-11-27T17:58:53.294Z"
+  },
+  {
+   "gate": "tools/ship/paintGlb-selfcheck.mjs",
+   "ms": 13348,
+   "code": 0,
+   "at": "2026-12-24T03:03:42.233Z"
   },
   {
    "gate": "tools/ship/paintTransfer-selfcheck.mjs",
@@ -8815,6 +8881,12 @@
    "code": 0,
    "priorMs": 58892,
    "at": "2026-11-24T02:47:34.528Z"
+  },
+  {
+   "gate": "tools/ship/solidMaterials-selfcheck.mjs",
+   "ms": 27911,
+   "code": 0,
+   "at": "2026-12-24T14:02:17.333Z"
   },
   {
    "gate": "tools/ship/solidTexture-selfcheck.mjs",
@@ -10176,6 +10248,12 @@
    "at": "2026-11-09T04:19:03.888Z"
   },
   {
+   "gate": "tools/ship/talkAloud-selfcheck.mjs",
+   "ms": 5014,
+   "code": 0,
+   "at": "2026-12-24T03:03:27.341Z"
+  },
+  {
    "gate": "tools/ship/tankNavRun-selfcheck.mjs",
    "ms": 2363,
    "code": 0,
@@ -10249,6 +10327,18 @@
    "ms": 184768,
    "code": 0,
    "at": "2026-10-25T17:07:03.785Z"
+  },
+  {
+   "gate": "tools/ship/townFriends-selfcheck.mjs",
+   "ms": 3320,
+   "code": 0,
+   "at": "2026-12-24T14:53:46.409Z"
+  },
+  {
+   "gate": "tools/ship/townWorld-selfcheck.mjs",
+   "ms": 10935,
+   "code": 0,
+   "at": "2026-12-24T14:53:42.696Z"
   },
   {
    "gate": "tools/ship/traderGraph-selfcheck.mjs",
@@ -10597,6 +10687,12 @@
    "code": 0,
    "priorMs": 6943,
    "at": "2026-11-27T17:58:53.294Z"
+  },
+  {
+   "gate": "tools/ship/tunnelLogin-selfcheck.mjs",
+   "ms": 4643,
+   "code": 0,
+   "at": "2026-12-24T15:13:24.962Z"
   },
   {
    "gate": "tools/ship/tunnelSpawn-selfcheck.mjs",

@@ -49,6 +49,15 @@ async function info() {
     } catch (e) { return { ok: false, error: (e && e.message) || "unreachable" }; }
 }
 
+// 2026-12-24 -- what the strip is doing now, for the lamp in Avatar Town that follows it (townHome.js)
+async function state() {
+    const c = load(); if (!c.ip) return { ok: false, error: "no WLED device configured" };
+    try {
+        const r = await fetch(`http://${c.ip}/json/state`, { signal: _timeout(4000) }); if (!r.ok) return { ok: false, error: "http " + r.status }; const j = await r.json(), seg = Array.isArray(j.seg) ? j.seg[0] : null;
+        return { ok: true, on: !!j.on, bri: Number.isFinite(j.bri) ? j.bri : 255, col: seg && Array.isArray(seg.col) && Array.isArray(seg.col[0]) ? seg.col[0].slice(0, 3) : null };
+    } catch (e) { return { ok: false, error: (e && e.message) || "unreachable" }; }
+}
+
 const clamp = (n, hi = 255) => Math.max(0, Math.min(hi, n | 0));
 
 function setColor(rgb, bri) {
@@ -73,4 +82,4 @@ function setEffect(d = {}) {
 function power(on) { return _post({ on: !!on }); }
 function raw(stateObj) { return _post(stateObj && typeof stateObj === "object" ? stateObj : {}); }
 
-module.exports = { getConfig, setConfig, info, setColor, setEffect, power, raw };
+module.exports = { getConfig, setConfig, info, state, setColor, setEffect, power, raw };

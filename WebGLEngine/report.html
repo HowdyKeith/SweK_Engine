@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SweK -- ledger reports (for human eyes)</title>
+<meta name="demo:desc" content="The peers' speed and reliability records, laid out for people to read." />
 <link rel="stylesheet" href="/theme.css">
 <style>
   /* v3961 -- *** THIS PAGE FOLLOWED THE VIEWER'S OS SETTING WHILE THE OTHER 394 FOLLOW THE ENGINE. ***
@@ -265,14 +266,14 @@
     const el = document.getElementById("fleetVer");
     try {
       const j = await getLocalJson("/lighthouse");
-      const rows = (j && (j.roster || j.peers)) || [];
+      const rows = (j && j.summary && j.summary.rows) || [];   // 2026-12-25: the roster is an object by key and not a list, so this page always said nobody had checked in
       if (!rows.length) { el.innerHTML = '<span style="color:#6f8a7c">no peers have checked in</span>'; return; }
       const vers = [...new Set(rows.map((r) => r.engineVersion).filter(Boolean))];
       const mixed = vers.length > 1;
       // v3019 -- ACTIVITY beside version. Both are now reported by a peer; neither was visible until this and
       // the previous round. A fleet you can see the version of but not the state of is half a fleet view.
-      let act = null;
-      try { act = (await import("/tools/roundhouse/activity.mjs")).fleetActivity(rows); } catch { act = null; }
+      let act = null, A = null;
+      try { A = await import("/tools/roundhouse/activity.mjs"); act = A.fleetActivity(rows); } catch { act = null; }
 
       el.innerHTML =
         (act ? '<div style="margin-bottom:6px;color:' + (act.unattended ? "#e6c877" : "#7fe0a4") + '">' +
@@ -287,14 +288,13 @@
                     : a.state === "running" ? "#7fe0a4"
                     : a.state === "unattended" ? "#e6c877"
                     : a.state === "unknown" ? "#6f8a7c" : "#9fb8ab";
-          const detail = a && a.state === "running"
-            ? " " + esc(a.device || "?") + " round " + esc(a.round) + "/" + esc(a.maxRounds) +
-              (a.trajectory ? ' <span style="color:' + (a.trajectory === "worsened-overall" ? "#f28b8b" : "#6f8a7c") + '">' + esc(a.trajectory) + "</span>" : "")
-            : "";
+          // 2026-12-25 -- THE WORDS AND THE LINK COME FROM activity.describe, as the front page's do since v3700. This page built its own, and nobody had seen it: no peer ever reached this line. It called a
+          // curriculum's phase a round, and offered a transcript that a curriculum run does not have.
+          const run = a && a.state === "running" ? A.describe(a) : null;
+          const detail = run ? " " + esc(run.text) + (A.worsening(a) ? ' <span style="color:#f28b8b" title="this run is getting FURTHER from its claim each round, not closer">&#9660; worsening</span>' : "") : "";
           // A RUNNING PEER LINKS TO ITS OWN TRANSCRIPT. The inspector (v3015) already renders the trajectory;
           // this is the shortest path from "that box is getting worse" to seeing which round it happened in.
-          const link = a && a.state === "running" && a.runId
-            ? ' <a href="/run-inspector.html?id=' + encodeURIComponent(a.runId) + '" target="_blank" rel="noopener" style="color:#9fe6c0;">inspect</a>' : "";
+          const link = run && run.link ? ' <a href="' + run.link + '" target="_blank" rel="noopener" style="color:#9fe6c0;">inspect</a>' : "";
           return '<div data-host="' + esc(r.host || r.origin || "") + '"><span style="color:' + col + '">' + esc(a ? a.state : "?") + "</span> " +
             esc(r.host || r.origin || "?") +
             ' <span style="color:#6f8a7c">' + esc(r.engineVersion || "version not reported") + "</span>" +

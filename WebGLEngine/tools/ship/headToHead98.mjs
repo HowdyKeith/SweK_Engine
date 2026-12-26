@@ -79,11 +79,13 @@ export async function timing(W, network, reps = TIMING_REPS, now = () => perform
 // fixture and sheet on SwiftShader and on the GTX 1080; H98's own network checks still drive makeNedoGpu. Since H134 (2026-12-17) it
 // builds the five-dispatch network (makeNedoGpuFused), bit-identical to makeNedoGpuWide on all 7 of H134's cases on the GTX 1080.
 // 2026-12-22 (H176): the page now builds NeDO Web Sim's tiled network (makeNedoGpuTiled) instead, 2X FASTER on the GTX 1080 and within H176's bars.
-export function pageWiring(html) {
+// 2026-12-24: the page's scenes and their loaders moved to physics/labBench.mjs, which it shares with the lab's yard in avatar-town.html; the page must import them from there, and both files are read.
+export function pageWiring(page, html) {
+    const shared = /import \{ SCENES, FORMULAS \} from "\.\/physics\/labBench\.mjs";/.test(page);
     return {
-        imported: /import \{ labSceneDef \} from "\.\/physics\/learned\/nedoLabScene\.mjs";/.test(html) && /import \{ makeNedoGpuTiled \} from "\.\/physics\/learned\/nedoWgslTiled\.mjs";/.test(html),
-        inScenes: /\n  cloth: labSceneDef\(loadNedo\),\n/.test(html),
-        loader: /async function nedoFiles\(stem\) \{\s*const base = "\.\/physics\/learned\/nedo\/" \+ stem;/.test(html) && /async function loadNedo\(stem = "nedo-2026-12-08"\) \{\s*const \{ manifest, bytes, weights \} = await nedoFiles\(stem\);/.test(html) && /navigator\.gpu/.test(html) && /makeNedoGpuTiled\(dev, \{ manifest, bytes \}\)/.test(html) && /nedo-2026-12-08/.test(html),
+        imported: shared && /import \{ labSceneDef \} from "\.\/learned\/nedoLabScene\.mjs";/.test(html) && /import \{ makeNedoGpuTiled \} from "\.\/learned\/nedoWgslTiled\.mjs";/.test(html),
+        inScenes: shared && /\n  cloth: labSceneDef\(loadNedo\),\n/.test(html),
+        loader: /async function nedoFiles\(stem\) \{\s*const base = new URL\("\.\/learned\/nedo\/" \+ stem, import\.meta\.url\)\.href;/.test(html) && /async function loadNedo\(stem = "nedo-2026-12-08"\) \{\s*const \{ manifest, bytes, weights \} = await nedoFiles\(stem\);/.test(html) && /navigator\.gpu/.test(html) && /makeNedoGpuTiled\(dev, \{ manifest, bytes \}\)/.test(html) && /nedo-2026-12-08/.test(html),
     };
 }
 

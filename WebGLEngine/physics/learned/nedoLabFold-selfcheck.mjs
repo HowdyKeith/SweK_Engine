@@ -118,9 +118,10 @@ ok("3 switch off: the lab's step is H98's (no pairs, no DAT fractions), bit for 
      noNet.cl.path === "cpu" && noNet.cl.datOnGpu === false && /self-contact on \(\d+ pairs\)/.test(noNet.st),
      withDat.st + "  |  " + noNet.st); }
 
-{ const html = fs.readFileSync(new URL("../../physics-lab.html", import.meta.url), "utf8");
+// 2026-12-24: read from physics/labBench.mjs, where the lab's scenes and their loaders moved; physics-lab.html imports them
+{ const html = fs.readFileSync(new URL("../labBench.mjs", import.meta.url), "utf8");
   ok("11 physics-lab.html builds the DAT kernel on the network's device and hands it to the scene",
-     /import \{ makeDatGpu \} from "\.\/physics\/learned\/datWgsl\.mjs"/.test(html) && /makeDatGpu\(dev\)/.test(html) && /return \{ weights, network, dat, device \}/.test(html)); }
+     /import \{ makeDatGpu \} from "\.\/learned\/datWgsl\.mjs"/.test(html) && /makeDatGpu\(dev\)/.test(html) && /return \{ weights, network, dat, device \}/.test(html)); }
 
 // 2026-12-15: feeding the lab's NeDO the exact gradient (H128) turned row 3's difference into NaN: the complex-step friction
 // gradient took Math.sqrt of re^2 - im^2 = -1e-60 where a pair's relative motion was exactly along its normal.

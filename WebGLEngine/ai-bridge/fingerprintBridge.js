@@ -532,41 +532,8 @@ function handle(req, res) {
                                       message: row.eligible === "candidate"
                                           ? "an independent key exists for this scene but no adjudicator has been written"
                                           : "this scene has no independent measurable a knob search could be right or wrong about" }, 400);
-                const runs = [];
-                for (const id of row.proposerIds) {
-                    const p = P.getProposer(id);
-                    // v4527 -- a proposer whose adjudicator needs a wasm (the race's box3d) declares ready(); awaited
-                    // here, once, so the synchronous adjudicate() below never refuses for want of it.
-                    if (typeof p.ready === "function") await p.ready();
-                    const t0 = Date.now();
-                    const r = P.runProposer(id);
-                    // v4527 -- THE ACCEPTED RESULT IS STORED AS THE THING THAT WAS ACCEPTED. A proposer that supplies
-                    // replay(candidate) gets its record written beside the lab's other state (or wherever
-                    // SWEK_LAB_REPLAY_DIR points, which is how the gate keeps the tree clean), and the route
-                    // reports where and what -- the fingerprint the page can hold a playback to. Still nothing
-                    // is APPLIED: a stored log is a record, not a knob value.
-                    let replay = null;
-                    if (typeof p.replay === "function" && r.accepted !== null) {
-                        try {
-                            const rec = p.replay(r.accepted);
-                            const dir = process.env.SWEK_LAB_REPLAY_DIR || path.join(__dirname, "..", "tools", "roundhouse", "lab-replays");
-                            fs.mkdirSync(dir, { recursive: true });
-                            const file = path.join(dir, scene + ".json"), text = JSON.stringify(rec);
-                            fs.writeFileSync(file, text);
-                            replay = { stored: file, bytes: text.length, fingerprint: rec.fingerprint, ticks: rec.ticks, seed: rec.seed, seconds: rec.seconds, knob: rec.knob };
-                        } catch (e) { replay = { error: String((e && e.message) || e) }; }
-                    }
-                    runs.push({
-                        replay,
-                        id, tier: r.tier, knobs: p.knobs, notes: p.notes, ms: Date.now() - t0,
-                        tried: r.tried, adjudicated: r.adjudicated,
-                        greedy: r.best, greedyScore: r.bestScore, greedyVerdict: r.verdict,
-                        accepted: r.accepted, acceptedScore: r.acceptedScore, acceptedRank: r.acceptedRank,
-                        acceptedVerdict: r.acceptedVerdict,
-                        scored: r.scored.map((s) => ({ candidate: s.candidate, score: s.score,
-                                                       pass: s.verdict ? s.verdict.pass : null })),
-                    });
-                }
+                // 2026-12-24 -- IN A THREAD OF ITS OWN (labRun.js, labRunWorker.mjs): the cloth scene's three proposers take minutes each, and in this one the bridge answered nobody meanwhile.
+                let runs; try { runs = await require("./labRun.js").run(scene, sheet || "", row.proposerIds); } catch (e) { if (e && e.busy) return sendJson({ ok: false, error: "busy", scene, message: e.message }, 429); throw e; }
                 sendJson({ ok: true, scene, knob: row.knob, runs, applied: false,
                            note: "PROPOSED, NOT APPLIED. tier 'propose' means a human or a gate sets the value; " +
                                  "this route cannot apply one. `scored[].pass` is null for candidates the loop " +
@@ -575,6 +542,8 @@ function handle(req, res) {
         })();
         return true;
     }
+    // 2026-12-24 -- what the lab's AI is testing now and what it said last, for the board in Avatar Town's lab yard (ui/townLab.mjs). It starts nothing.
+    if (req.method === "GET" && url.startsWith("/roundhouse/lab-last")) { sendJson({ ok: true, ...require("./labRun.js").state() }); return true; }
     // v4527 -- the stored replay, read back for a page to play. 404 by name when nothing has been accepted yet.
     if (req.method === "GET" && url.startsWith("/roundhouse/lab-replay")) {
         try {

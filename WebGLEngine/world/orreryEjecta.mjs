@@ -285,6 +285,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // consumes a specific font in order to grade glyph rasterisation against it. A font is data; readFileSync
     // is how you depend on one.
     "fonts": Object.freeze([
+        // 2026-12-24 -- the avatar pages and their gates, and the words in the air of Gauges 3000. Read off this gate.
+        "ui/ticker3d.mjs",
         "ev/esShipLabels-selfcheck.mjs",
         "ev/esShipLabels.js",
         // v4461 -- a REAL arrival, accepted rather than excluded, and the distinction is the point. It was
@@ -348,6 +350,14 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // first draft named the directory as `dir: "vendor/kenney-racing"` and joined "/models/" at runtime -- no `vendor/<name>/`
     // substring anywhere, so the rule saw NO dependant at all: the same invisibility as path.join, one level up.
     "kenney-city": Object.freeze([
+        // 2026-12-24 -- the avatar pages and their gates, and the words in the air of Gauges 3000. Read off this gate.
+        "tools/ship/avatarTown-selfcheck.mjs",
+        "tools/ship/makeAvatar-selfcheck.mjs",
+        "tools/ship/townCar-selfcheck.mjs",
+        "tools/ship/townPinball-selfcheck.mjs",
+        "town-pinball.html",
+        // 2026-12-25 -- the same table on the big screen in Avatar Town, where a brain plays it
+        "ui/townPinballShow.mjs",
         "world/kenneyKit.mjs",
         // v4778 -- the rtx line, merged: rtx-viewer.html fetches /vendor/kenney-city/models/pavement.glb as its
         // default scene and its gate reads the same file off disk to trace it. Two genuine readers; that line
@@ -404,6 +414,13 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/smaaPass-selfcheck.mjs",
     ]),
     "three": Object.freeze([
+        // 2026-12-24 -- the avatar pages and their gates, and the words in the air of Gauges 3000. Read off this gate.
+        "avatar-touch.html",
+        "avatar-town.html",
+        "make-avatar.html",
+        "paint-model.html",
+        // 2026-12-25 -- the pinball table draws itself now, for the brain that plays it
+        "town-pinball.html",
         // 2026-12-24 -- the two avatars that talk, and the page that rigs a model with no skeleton.
         "avatar-duet.html",
         "rig-avatar.html",
@@ -623,6 +640,18 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/drawSurveyCmd.mjs",
         "tools/ship/spriteStackT-selfcheck.mjs",
         "tools/ship/spriteStackTRun-selfcheck.mjs",
+        // 2026-12-24 -- the camera an avatar holds in Avatar Town: the arm that holds it, the camera, the film, and their gate. They name the file, so that Node can load them too. Read off this gate.
+        "tools/ship/townCamera-selfcheck.mjs",
+        "ui/townFilm.mjs",
+        "world/townCamera.mjs",
+        "world/townReach.mjs",
+        // 2026-12-25 -- Avatar Town in a headset: your own hands, what they do, and fewer things to draw. They name the file, so that their gate can load them in Node.
+        "tools/ship/townHands-selfcheck.mjs",
+        "world/townHands.mjs",
+        "world/townThrift.mjs",
+        "world/townTouch.mjs",
+        // 2026-12-25 -- Town TV: how Ada and Bo walk about the town, feet and all. It names the file, so that its gate can load it in Node.
+        "world/townStroll.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
@@ -895,8 +924,14 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/fishCircuit-selfcheck.mjs",
         "tools/fishCircuit.mjs",
         "tools/fishHmi.mjs",
+        // 2026-12-24 -- the fish of Avatar Town's pond (its gate, its trainer and the page's brains), ARRIVED named by orreryEjecta-selfcheck.
+        "tools/ship/townFish-selfcheck.mjs",
+        // 2026-12-25 -- Town TV: its gate lets the pond's fish into the picture with its own brain.
+        "tools/ship/townTv-selfcheck.mjs",
         "tools/ship/trainSubCircuits-selfcheck.mjs",
         "tools/ship/trainSubCircuits.mjs",
+        "tools/ship/trainTownFish.mjs",
+        "ui/townBrains.mjs",
     ]),
     // v4898 -- vendor/hemibrain (the fly central-complex heading loop) arrived at the merge with no entry; its four dependants, dependantsOf run, not typed: the exporter (tools/flyCx.mjs), the rung-4a trainer and its gate, and the stateful pilot's gate.
     "hemibrain": Object.freeze([
@@ -992,6 +1027,13 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/fingerspell-selfcheck.mjs",
     ]),
     "emotes": Object.freeze([
+        // 2026-12-24 -- the avatar pages and their gates, and the words in the air of Gauges 3000. Read off this gate.
+        "avatar-touch.html",
+        "avatar-town.html",
+        "make-avatar.html",
+        "tools/ship/makeAvatar-selfcheck.mjs",
+        "tools/ship/paintGlb-selfcheck.mjs",
+        "tools/ship/solidMaterials-selfcheck.mjs",
         // 2026-12-24 -- the two avatars that talk, and the page that rigs a model with no skeleton.
         "avatar-duet.html",
         "rig-avatar.html",
@@ -1007,6 +1049,12 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         // 2026-12-23: the avatars that answer the AI; the rigged person is this pack's.
         "tools/ship/avatarBodies-selfcheck.mjs",
         "tools/ship/avatarVoice-selfcheck.mjs",
+        // 2026-12-24 -- the camera an avatar holds: its gate moves the rigged person's arm.
+        "tools/ship/townCamera-selfcheck.mjs",
+        // 2026-12-25 -- the pair of hands seen in a headset is cut from the rigged person.
+        "tools/ship/townHands-selfcheck.mjs",
+        // 2026-12-25 -- Town TV: its gate lets the rigged person walk, who came without a walk.
+        "tools/ship/townTv-selfcheck.mjs",
         "ui/avatarOrientation.js",
         "ui/avatarSwitch.js",
     ]),

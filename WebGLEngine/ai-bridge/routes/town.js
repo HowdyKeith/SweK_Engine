@@ -1,0 +1,123 @@
+"use strict";
+// WebGLEngine/ai-bridge/routes/town.js -- 2026-12-24 -- FRIENDS IN AVATAR TOWN (avatar-town.html, ui/townFriends.mjs).
+//
+// A friend opens this engine's own link to the town, so this bridge is where you meet: each page says where it is a few times a second and is told where the others are. Nothing is written
+// to disk and nothing is sent anywhere else. A room is a word in the link; it is made by the first who comes and is gone when the last has left.
+//   POST /town/step    { room, key, name, avatar, x, z, y, head, doing, aboard, hands, since, say }  ->  { ok, you, folk, lines, at }
+//   GET  /town/invite  this computer only: the addresses a friend could open
+//   GET, POST /town/home   the owner's real lamps and switches: ai-bridge/townHome.js says what is on the list and who may use it
+//   GET, POST /town/clip, GET /town/clip/<name>   a film on its way to a TV (ai-bridge/townClips.js): this computer and its own network only
+//   POST /town/screen, /town/screen/next   the big screen's pictures one by one, for whoever a direct link does not reach
+// WHAT A STRANGER WITH THE LINK CAN DO: be seen, and say a line of text. What they send is held to numbers, short plain text and the path of a .glb on this bridge, and is only ever drawn.
+// `key` is a page's own secret, so that nobody can move somebody else; the others are given a number in its place. Gate: tools/ship/townFriends-selfcheck.mjs.
+//
+// 2026-12-24 -- THE PHYSICS LAB'S YARD (world/labYard.mjs, ui/townLab.mjs). One page in the room runs the experiment and says where its points are; this passes them on to whoever has not had
+// them, and passes on to that page what the others would like turned. `lab` in a step: { see, take?, own?, ask? }; in the answer: { by, run, id, set, status, q, quiet, things, look?, frames, asks?, has? }.
+// Everything in it is held to numbers, a few short words and a size, because the others draw it; a look that does not add up is refused whole, so that no page is asked to draw a billion dots.
+//
+// 2026-12-25 -- THE BIG SCREEN (world/townScreen.mjs, ui/screenLink.mjs). One page at a time shows its webcam, a window, a film or a game of pinball to the others: the first who does, until it stops or leaves. The picture goes
+// from browser to browser. Here they only find each other: `screen` in a step is { show: { id, what } or null, mail: [{ to, id, kind, sdp }] }, and in the answer { on: { by, id, what, name } or null, mail: [{ from,
+// id, kind, sdp }] }. Only whoever shows may offer a picture, and only to people in the town; everybody else may write to them alone, so no page can be made to call another by a third. Where a network lets no
+// direct link through, the page that shows hands in single pictures (JPEG) and the others fetch them: the newest one is kept, in memory, until the next.
+const GONE = 9000, MOST = 8, ROOMS = 24, KEEP = 40, rooms = new Map();
+// a path on this bridge only: "//host/a.glb" is another site's address, and one that climbs is nobody's
+const num = (v, lo, hi) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : 0), text = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, " ").trim().slice(0, n);
+const glb = (v) => (/^\/(?!\/)(?!.*\.\.)[\w/ .()-]{1,160}\.glb$/i.test(String(v || "")) ? String(v) : ""), roomOf = (v) => (/^[a-z0-9-]{3,24}$/.test(String(v || "")) ? String(v) : "");
+
+const HANDS = /^(?:[lr][A-Za-z0-9_-]{43}){1,2}$/;   // 2026-12-24 -- a headset wearer's hands, as world/townHands.mjs writes them: 44 letters each
+
+// ---- the lab's yard
+const LAB = { POINTS: 3300, LINKS: 9000, FACES: 9000, FRAME: 27000, FRAMES: 5, THINGS: 16, ASKS: 24 }, whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, listed = (v, most, ok) => Array.isArray(v) && v.length <= most && v.every(ok);
+const runOf = (v) => (/^[a-z0-9]{4,24}$/.test(String(v || "")) ? String(v) : ""), nameOf = (v) => (/^[a-z0-9-]{2,30}$/.test(String(v || "")) ? String(v) : "");
+const setOf = (v) => { const out = {}; for (const [k, x] of Object.entries(v && typeof v === "object" ? v : {}).slice(0, 12)) if (/^[A-Za-z][A-Za-z0-9]{0,19}$/.test(k) && Number.isFinite(x)) out[k] = x; return out; };
+/** What an experiment looks like, copied field by field, or null when any of it is not what world/labYard.mjs writes. */
+function lookOf(l) {
+    if (!l || typeof l !== "object" || !whole(l.n, 1, LAB.POINTS) || !whole(l.key, 1, 1e9)) return null; const runs = (v, ok) => Array.isArray(v) && v.length <= 2 * LAB.POINTS && v.length % 2 === 0 && v.every((x, i) => (i % 2 ? ok(x) : whole(x, 1, LAB.POINTS))) && v.reduce((a, x, i) => a + (i % 2 ? 0 : x), 0) === l.n, colour = (x) => whole(x, 0, 0xffffff);
+    if (!runs(l.ball, (x) => Number.isFinite(x) && x >= 0 && x <= 6) || !runs(l.cols, colour)) return null;
+    if (!listed(l.chains, LAB.LINKS, (c) => Array.isArray(c) && c.length === 2 && whole(c[0], 0, l.n - 2) && whole(c[1], 1, l.n - 1 - c[0])) || l.chains.reduce((a, c) => a + c[1], 0) > LAB.LINKS) return null;
+    if (!listed(l.pairs, LAB.LINKS, (c) => Array.isArray(c) && c.length === 2 && c.every((i) => whole(i, 0, l.n - 1))) || !listed(l.faces, LAB.FACES, (i) => whole(i, 0, l.n - 1)) || l.faces.length % 3) return null;
+    if (!listed(l.props, 12, (p) => Array.isArray(p) && p.length <= 10 && /^[a-z]{2,8}$/.test(p[0]) && p.slice(1).every((x) => Number.isFinite(x) && Math.abs(x) <= 0xffffff)) || !Number.isFinite(l.bar) || l.bar < 0 || l.bar > 1 || !colour(l.skin)) return null;
+    return { key: l.key, n: l.n, ball: l.ball, cols: l.cols, chains: l.chains, pairs: l.pairs, bar: l.bar, faces: l.faces, skin: l.skin, flat: l.flat === true, cube: l.cube === true, props: l.props };
+}
+/** One page's word about the yard. Whoever takes it runs it, and only they are believed about where its points are. */
+function labIn(r, p, d, now) {
+    const t = d.take, o = d.own, a = d.ask; let L = r.lab;
+    if (t && typeof t === "object" && runOf(t.run) && nameOf(t.id) && !(L && L.run === t.run)) L = r.lab = { by: p.n, run: runOf(t.run), id: nameOf(t.id), set: setOf(t.set), status: "", things: [], look: null, frames: [], q: L ? L.q : 0, asks: [], at: now };
+    if (!L) return; if (o && typeof o === "object" && L.by === p.n && o.run === L.run) { L.at = now;
+        if (o.set) L.set = setOf(o.set); if (typeof o.status === "string") L.status = text(o.status, 600); if (listed(o.things, LAB.THINGS, (q) => Array.isArray(q) && q.length === 4 && q.every((x) => Number.isFinite(x) && Math.abs(x) < 50))) L.things = o.things; if (o.look) L.look = lookOf(o.look) || L.look;
+        for (const f of Array.isArray(o.frames) ? o.frames.slice(0, LAB.FRAMES) : []) if (Array.isArray(f) && Number.isFinite(f[0]) && whole(f[1], 1, 1e9) && typeof f[2] === "string" && f[2].length <= LAB.FRAME && /^[A-Za-z0-9+/]*={0,2}$/.test(f[2])) L.frames.push([++L.q, f[0], f[1], f[2]]); while (L.frames.length > LAB.FRAMES) L.frames.shift();
+    }
+    if (L.by !== p.n && Array.isArray(a)) for (const q of a.slice(0, 8)) if (Array.isArray(q) && Object.keys(setOf({ [q[0]]: q[1] })).length && L.asks.length < LAB.ASKS) L.asks.push([q[0], q[1]]);
+}
+/** What this page has not had yet. A guest's brain asks only for the things it would see. */
+function labOut(r, p, see, now) {
+    const L = r.lab; if (!L) return null; if (L.by && ![...r.folk.values()].some((q) => q.n === L.by)) L.by = 0;   // whoever ran it has gone: the others see that, and one of them starts it again
+    if (see.things === true) return { by: L.by, run: L.run, things: L.things }; const out = { by: L.by, run: L.run, id: L.id, set: L.set, status: L.status, q: L.q, quiet: now - L.at }; if (L.by === p.n) return { ...out, has: L.look ? L.look.key : 0, asks: L.asks.splice(0) };
+    const same = see.run === L.run; if (L.look && !(same && see.look === L.look.key)) out.look = L.look; return { ...out, things: L.things, frames: L.frames.filter((f) => !same || !(f[0] <= see.q)).map(([, t, k, b]) => [t, k, b]) };
+}
+
+// ---- the big screen
+const SCREEN = { MAIL: 8, BOX: 24, SDP: 16000, PICTURE: 400000, EVERY: 90, WAIT: 4000 }, SHOWN = new Set(["webcam", "window", "film", "pinball"]), sdpOf = (v) => (typeof v === "string" && v.length <= SCREEN.SDP && /^v=0\r?\n[\x20-\x7e\r\n]*$/.test(v) ? v : ""), manOf = (r, n) => [...r.folk.values()].find((q) => q.n === n) || null;
+/** Whoever shows something and has gone shows nothing any more; those who wait for its next picture are told. */
+function screenOff(r) { const S = r.screen; r.screen = null; if (S) for (const w of [...S.waiting]) w(null); }
+/** One page's word about the screen: what it shows to everybody, and its letters. */
+function screenIn(r, p, d) {
+    const s = d.show && typeof d.show === "object" && runOf(d.show.id) && SHOWN.has(d.show.what) ? d.show : null; if (r.screen && r.screen.by === p.n && !(s && r.screen.id === s.id)) screenOff(r); if (s && !r.screen) r.screen = { by: p.n, id: s.id, what: s.what, n: 0, picture: null, at: 0, asked: 0, waiting: new Set() };
+    const S = r.screen; if (!S) return; for (const l of Array.isArray(d.mail) ? d.mail.slice(0, SCREEN.MAIL) : []) {
+        if (!l || typeof l !== "object" || l.id !== S.id) continue; const mine = S.by === p.n, needs = l.kind === "offer" || l.kind === "answer", sdp = needs ? sdpOf(l.sdp) : ""; if (needs && !sdp) continue; if (!(mine ? /^(offer|bye)$/ : /^(want|answer|slow|bye)$/).test(String(l.kind))) continue;
+        const to = manOf(r, mine ? l.to : S.by); if (!to || to === p) continue; to.box = to.box || []; to.box.push({ from: p.n, id: S.id, kind: l.kind, ...(sdp ? { sdp } : {}) }); if (to.box.length > SCREEN.BOX) to.box.shift();
+    }
+}
+const screenOut = (r, p) => ({ on: r.screen ? { by: r.screen.by, id: r.screen.id, what: r.screen.what, name: manOf(r, r.screen.by).name } : null, mail: (p.box || []).splice(0).filter((l) => r.screen && l.id === r.screen.id) });
+/** Who asks, or null: only somebody who is in this town, by the secret of their own page. */
+const memberOf = (room, key) => { const r = rooms.get(roomOf(room)), p = r && r.folk.get(String(key || "")); return p ? { r, p } : null; };
+/** A picture handed in by the page that shows: the newest is kept, and whoever waited for it has it. */
+function takePicture(who, id, body, now = Date.now()) {
+    const S = who && who.r.screen; if (!S || S.by !== who.p.n || S.id !== id) return [{ ok: false, error: "you are showing nothing to this town" }, 409]; if (!(body.length > 100 && body[0] === 0xff && body[1] === 0xd8 && body[2] === 0xff)) return [{ ok: false, error: "not a JPEG picture" }, 415];
+    if (now - S.at >= SCREEN.EVERY) { S.at = now; S.picture = body; S.n++; for (const w of [...S.waiting]) w(S); } return [{ ok: true, watching: S.asked && now - S.asked < 3 * SCREEN.WAIT }, 200];
+}
+/** The next picture after number `after`, as soon as there is one: done(S), done(null) when the show is over, or done(undefined) when none came in time. Gives what calls the waiting off. */
+function nextPicture(who, id, after, done, now = Date.now()) {
+    const S = who && who.r.screen; if (!S || S.id !== id || S.by === who.p.n) { done(null); return () => {}; } S.asked = now; if (S.picture && S.n > after) { done(S); return () => {}; }
+    let timer = 0; const w = (v) => { S.waiting.delete(w); clearTimeout(timer); if (v !== false) done(v); }; S.waiting.add(w); timer = setTimeout(() => w(undefined), SCREEN.WAIT); if (timer.unref) timer.unref(); return () => w(false);
+}
+
+function step(d, now = Date.now()) {
+    const id = roomOf(d.room), key = text(d.key, 64); if (!id || key.length < 12) return [{ ok: false, error: "a room and a key are needed" }, 400];
+    for (const [k, r] of rooms) { for (const [q, p] of r.folk) if (now - p.at > GONE) r.folk.delete(q); if (r.screen && !manOf(r, r.screen.by)) screenOff(r); if (!r.folk.size) rooms.delete(k); }
+    let r = rooms.get(id); if (!r) { if (rooms.size >= ROOMS) return [{ ok: false, error: "every room is taken" }, 503]; rooms.set(id, r = { folk: new Map(), lines: [], next: 1, said: 1, screen: null }); }
+    let p = r.folk.get(key); if (!p) { if (r.folk.size >= MOST) return [{ ok: false, error: `this town is full: ${MOST} at once` }, 503]; r.folk.set(key, p = { n: r.next++, spoke: 0 }); }
+    if (d.leave === true) { r.folk.delete(key); if (!r.folk.size) rooms.delete(id); return [{ ok: true, you: p.n, folk: [], lines: [], at: r.said - 1 }, 200]; }
+    Object.assign(p, { at: now, name: text(d.name, 24) || "Friend", avatar: glb(d.avatar), x: num(d.x, -300, 300), y: num(d.y, -5, 10), z: num(d.z, -300, 300), head: num(d.head, -1e4, 1e4), doing: text(d.doing, 40), aboard: d.aboard === true, hands: HANDS.test(d.hands) ? d.hands : "" });
+    const lab = d.lab && typeof d.lab === "object" ? d.lab : null; if (lab) labIn(r, p, lab, now); const screen = d.screen && typeof d.screen === "object" ? d.screen : null; if (screen) screenIn(r, p, screen);
+    const line = text(d.say, 200); if (line && now - p.spoke > 700) { p.spoke = now; r.lines.push({ id: r.said++, n: p.n, name: p.name, text: line }); if (r.lines.length > KEEP) r.lines.shift(); }
+    const since = Number.isInteger(d.since) ? d.since : r.said - 1;   // whoever has just come is not told what was said before
+    return [{ ok: true, you: p.n, at: r.said - 1, lines: r.lines.filter((l) => l.id > since && l.n !== p.n).map(({ id: i, n, name, text: t }) => ({ id: i, n, name, text: t })), folk: [...r.folk.values()].filter((q) => q !== p).map(({ n, name, avatar, x, y, z, head, doing, aboard, hands }) => ({ n, name, avatar, x, y, z, head, doing, aboard, ...(hands ? { hands } : {}) })), ...(lab ? { lab: labOut(r, p, lab.see && typeof lab.see === "object" ? lab.see : {}, now) } : {}), ...(screen ? { screen: screenOut(r, p) } : {}) }, 200];
+}
+/** A wish for a real lamp comes from a page of this bridge: a page on any other site is refused, whoever has it open. */
+const { fromHere } = require("../fromHere.js");
+module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false }) {
+    const u = req.url.split("?")[0]; if (!u.startsWith("/town/")) return false;
+    if (u === "/town/home" && home && (req.method === "GET" || req.method === "POST")) {
+        const mine = owner(req), broke = (e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500); if (req.method === "GET") { home.list({ mine }).then((l) => sendJson(l)).catch(broke); return true; }
+        if (!fromHere(req)) { sendJson({ ok: false, error: "not from this page" }, 403); return true; } readJson((d) => home.act(d && typeof d === "object" ? d : {}, { mine }).then(([o, code]) => sendJson(o, code)).catch(broke)); return true;
+    }
+    if (clips && (u === "/town/clip" || u.startsWith("/town/clip/"))) {
+        const mine = owner(req), get = req.method === "GET" || req.method === "HEAD"; if (u === "/town/clip" && get) { sendJson({ ok: true, yours: mine, largest: clips.largest }); return true; } if (!mine || (!get && !fromHere(req))) { sendJson({ ok: false, error: mine ? "not from this page" : "only the computer that runs this engine, and its own network" }, 403); return true; }
+        if (get) { clips.serve(req, res, u.slice(11)); return true; } if (req.method === "POST" && u === "/town/clip") { clips.take(req).then(([o, code]) => sendJson(o, code)).catch((e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500)); return true; } sendJson({ ok: false, error: "GET or POST" }, 405); return true;
+    }
+    if (u === "/town/screen" && req.method === "POST") {
+        const h = req.headers || {}, who = memberOf(h["x-town-room"], h["x-town-key"]), parts = []; let size = 0, over = false; if (!who) { sendJson({ ok: false, error: "you are not in this town" }, 403); req.resume(); return true; }
+        req.on("data", (c) => { if (over) return; size += c.length; if (size > SCREEN.PICTURE) { over = true; parts.length = 0; sendJson({ ok: false, error: `a picture has at most ${SCREEN.PICTURE / 1000} kB` }, 413); } else parts.push(c); }); req.on("end", () => { if (!over) sendJson(...takePicture(who, String(h["x-town-show"] || ""), Buffer.concat(parts))); }); return true;
+    }
+    if (u === "/town/screen/next" && req.method === "POST") {
+        readJson((d) => { const o = d && typeof d === "object" ? d : {}, who = memberOf(o.room, o.key); if (!who) return sendJson({ ok: false, error: "you are not in this town" }, 403); const off = nextPicture(who, String(o.id || ""), Number.isFinite(o.after) ? o.after : 0, (S) => {
+            if (res.writableEnded || res.destroyed) return; if (S === null) return sendJson({ ok: false, over: true, error: "nothing is shown any more" }, 410); if (S === undefined) return sendJson({ ok: true, none: true });
+            res.writeHead(200, { "Content-Type": "image/jpeg", "Content-Length": S.picture.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Town-N": String(S.n) }); res.end(S.picture); }); res.on("close", off); }); return true;
+    }
+    if (u === "/town/step" && req.method === "POST") { readJson((d) => sendJson(...step(d && typeof d === "object" ? d : {}))); return true; }
+    if (u === "/town/invite" && req.method === "GET") { if (_isRemoteReq(req) || !_isTrustedReq(req)) { // a tunnel's visitors arrive from this very computer, so being local is not enough
+        sendJson({ ok: false, error: "local only" }, 403); return true; } sendJson({ ok: true, ...links() }); return true; }
+    return false;
+};
+module.exports.step = step; module.exports.rooms = rooms; module.exports.LIMITS = { GONE, MOST, ROOMS, KEEP, LAB, SCREEN }; module.exports.lookOf = lookOf; module.exports.takePicture = takePicture; module.exports.nextPicture = nextPicture;

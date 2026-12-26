@@ -395,7 +395,7 @@ export const SECTIONS = [
       // v4642 -- three-probe.html JOINS, out of System Tools, which was one over MAX_PER_PANEL from v4590.
       // It is the vendored three.js/WebGPU compatibility probe: "the two that owe the rig a number" in this
       // drawer's own note, and the same reading that brought ai-presence-orb.html here.
-      pages: ["tsl-probe.html", "tsl-rig.html", "orrery-gpu.html", "gpu-rig-check.html", "ai-presence-orb.html",
+      pages: ["hardware-session.html", "tsl-probe.html", "tsl-rig.html", "orrery-gpu.html", "gpu-rig-check.html", "ai-presence-orb.html",
               "three-probe.html"] },
     { id: "renders", tab: "renders", label: "Renders", note: "the TECHNIQUE: passes, effects, and how a frame is made",
       pages: ["path-tracer.html", "pom-demo.html", "sphere-impostor.html", "krbn.html", "amplified-diff.html",
@@ -666,6 +666,8 @@ export const SECTIONS = [
               "krbn-avatar.html", "krbn-rigged.html", "heerich-avatar.html",
               // 2026-12-22 -- finger-layer.html: a rigged character playing a body clip while a hand motion takes over its fingers (vendor/emotes and vendor/handcraft, MIT).
               "finger-layer.html",
+              // 2026-12-23 -- the avatar line's own pages, out of Recent New Pages, which was full: Visi, two avatars talking, rigging, a high five by webcam, painting.
+              "visi-avatar.html", "rig-avatar.html", "avatar-duet.html", "paint-model.html", "avatar-touch.html", "make-avatar.html", "avatar-town.html",
               // 2026-12-23 -- fingerspell.html: the same character spelling words in the American manual alphabet.
               "fingerspell.html"] },
 
@@ -786,9 +788,10 @@ export const SECTIONS = [
       // Recorded by me, not on Keith's direction, because registerResidue named it. Here for its week, then it waits in UNPLACED for the drawer Keith picks (the Avatars drawer is the nearest fit).
       // Round RB (2026-12-23): rainbow.html, linked beside the sprite-stack pages. Recorded by me, not on Keith's direction; here for its week, then it waits in UNPLACED for the drawer Keith picks (beside sky.html fits).
       // 2026-12-23: vpinball.html and pinball-brain.html left -- their week ran out (both added 2026-12-15). vpinball.html stays in its drawer (Opt-in) and Keith filed pinball-brain.html under Game Theory.
-      // 2026-12-23: avatar-duet.html and rig-avatar.html too, by the same default.
-      added: { "avatar-duet.html": "2026-12-23", "rig-avatar.html": "2026-12-23", "visi-avatar.html": "2026-12-23", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23" },
-      pages: ["avatar-duet.html", "rig-avatar.html", "visi-avatar.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html"] },
+      // 2026-12-23: avatar-duet.html and rig-avatar.html too, by the same default, and then avatar-touch.html and paint-model.html; that made 17, so all five of the avatar line's pages are in Avatars.
+      // 2026-12-24: fly-brain.html left -- its week ran out (added 2026-12-17). Keith picked its drawer on 2026-12-25: Fruit Fly Brain (above).
+      added: { "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23" },
+      pages: ["sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
@@ -820,6 +823,8 @@ export const MAX_PER_PANEL = 15;
  * look identical, and the second one gets placed by a guess.
  */
 export const UNPLACED = new Map([
+    ["town-pinball.html", "Avatar Town as a table for Visual Pinball (2026-12-24). On the Play shelf (pageShelves.mjs); the drawer is Keith's call."],
+    ["town-brain.html", "A guest's page for Avatar Town (2026-12-24): opened from the town's Invite friends on another computer. On the Avatars shelf (pageShelves.mjs); the drawer is Keith's call."],
     ["sprite-stack-adapters-standalone.html", "the one-file build of sprite-stack-adapters.html (tools/ship/standalonePage.mjs, Round P), linked on server.html at v4951. It cannot take the Recent New Pages lease: git log --follow pairs it with vendor/three-webgpu/three.core.js, whose text it carries, and dates its first commit 2026-09-02 (without --follow, 2026-12-20). Which drawer, if any, is Keith's call."],
     ["lights-three.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (clustered lights on three.js)."],
     ["sub-vs-ship3d.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (the sub against the ship in 3D)."],

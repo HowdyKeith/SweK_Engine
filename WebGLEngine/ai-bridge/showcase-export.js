@@ -8,7 +8,7 @@
 //
 // EDIT `SHOWCASE` below to control what ships ("package up what we want").
 
-const path = require("path"), fs = require("fs"), os = require("os"), cp = require("child_process");
+const path = require("path"), fs = require("fs"), os = require("os"), cp = require("child_process"), keptPrivate = require("./keptPrivate.js");
 const ENGINE_ROOT = path.resolve(__dirname, "..");   // .../WebGLEngine
 
 const SHOWCASE = {
@@ -46,7 +46,7 @@ function copyTree(src, dst, rel = "") {
         for (const e of fs.readdirSync(src)) copyTree(path.join(src, e), path.join(dst, e), rel ? rel + "/" + e : e);
     } else {
         const ext = path.extname(name).toLowerCase();
-        if (SHOWCASE.excludeExt.has(ext)) return;
+        if (SHOWCASE.excludeExt.has(ext) || keptPrivate.secret(src)) return;   // 2026-12-25 -- and whatever the bridge keeps beside its code: a list of names is always one name short
         if (ext === ".glb" && rel.startsWith("GPU_Assets/")) return;   // drop bundled sample meshes
         fs.copyFileSync(src, dst);
     }
@@ -175,4 +175,4 @@ async function exportItchBuild(opts = {}) {
     }
 }
 
-module.exports = { exportShowcase, exportItchBuild, SHOWCASE };
+module.exports = { exportShowcase, exportItchBuild, SHOWCASE, copyTree };

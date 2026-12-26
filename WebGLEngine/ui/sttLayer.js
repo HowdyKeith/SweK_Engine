@@ -119,6 +119,6 @@ export function installStt() {
     }
     function status() { return { ok: true, recording, provider: aiProvider, model: ollamaModel }; }
 
-    window.stt = { start, stop, transcribeBlob, converseStop, converseText, config, getConfig, detect, setProvider, status, isRecording: () => recording };
+    window.stt = { start, stop, transcribeBlob, toWav: blobToWav16k, converseStop, converseText, config, getConfig, detect, setProvider, status, isRecording: () => recording };
     console.log("[stt] window.stt.start()/.stop() push-to-talk; .converseStop() = transcribe -> AI -> Piper; .setProvider('ollama','llama3.2') for a fully-local loop. Server in Settings -> Speech (STT)");
 }

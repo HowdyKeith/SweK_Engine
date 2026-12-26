@@ -1138,8 +1138,28 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-24 (what the rig's verify found): +1 gate, recordedPow, the shared spelling: 3282/3247/3188/3073 -> 3283/3248/3189/3074. Read off the gate.
     // 2026-12-25 (main merged into the rain garden's branch): +37 gates, 3283/3248/3189/3074 -> 3320/3285/3196/3080 and condFirst 100 -> 101. Thirty of them start their helper after `let failed = 0;` on the same
     // line, which definesOk and signatureOf do not read: unknownSignature 74 -> 104, counted and not judged. Their arrows ARE judged now (alwaysCalls above). Read off the gate, not typed.
-    gates: 3320, usesOk: 3285, definesOk: 3196, importsOk: 0,
-    distinctDefinitions: 77, nameFirst: 3080, condFirst: 101, unknownSignature: 104,
+    // 2026-12-24 (the fly avatar's second paint probe): +1 gate, flyAvatarPaintLong, the shared spelling: 3282/3247/3188/3073 -> 3283/3248/3189/3074; distinctDefinitions 77 held. Read off recordDrift, which on the tree at this commit names only this gate.
+    // 2026-12-24 (the avatar line's rounds 3 to 7): +3 gates, talkAloud, avatarTouch and paintGlb: 3283/3248/3189/3074 -> 3286/3251/3192/3077; distinctDefinitions 77 -> 78. Read off the gate.
+    // 2026-12-24 (the avatar line's second rounds 3 to 8): +5 gates, avatarMind, avatarSees, solidMaterials, makeAvatar and avatarTown, the shared spelling: 3286/3251/3192/3077 -> 3291/3256/3197/3082; distinctDefinitions 78 held. Read off the gate.
+    // 2026-12-24 (the ten improvement rounds): +6 gates, frontDoor, changed, hardwareSession, bridgeRoutes, townWorld and townFriends: 3291/3256/3197/3082 -> 3297/3262/3198/3083, unknownSignature 74 -> 79 (five define ok mid-line, which this reader does not follow). Read off the gate.
+    // 2026-12-24 (tunnel visitors log in): +1 gate, tunnelLogin: 3297/3262/3198/3083 -> 3298/3263/3199/3084, distinctDefinitions 78 -> 79. Read off the gate.
+    // 2026-12-24 (the fly in Avatar Town): +1 gate, townBrain, which defines ok after another const on its line: 3298/3263 -> 3299/3264, unknownSignature 79 -> 80. Read off the gate.
+    // 2026-12-24 (the car in Avatar Town, and the lab's experiments in a file of their own): gates 3299 -> 3300, usesOk 3264 -> 3265, unknownSignature 80 -> 81. Read off the gate.
+    // 2026-12-24 (the physics lab's yard in Avatar Town (world/labYard.mjs, world/labYardScene.mjs, world/townControls.mjs, ui/townLab.mjs, ui/labWorker.mjs), the lab's AI and the curriculum in threads of their own (ai-bridge/labRun.js, labRunWorker.mjs, curriculumWorker.mjs), and their gate): gates 3300 -> 3301, usesOk 3265 -> 3266, unknownSignature 81 -> 82. Read off the gate.
+    // 2026-12-24 (the pond and the fish of Avatar Town): gates 3301 -> 3302, usesOk 3266 -> 3267, unknownSignature 82 -> 83. Read off the gate.
+    // 2026-12-24 (the beach and the crab of Avatar Town): gates 3302 -> 3303, usesOk 3267 -> 3268, unknownSignature 83 -> 84. Read off the gate.
+    // 2026-12-24 (the pinball table made from Avatar Town, and main's last ten commits merged in): gates 3303 -> 3305, usesOk 3268 -> 3270, definesOk 3199 -> 3200, nameFirst 3084 -> 3085, unknownSignature 84 -> 85. Read off the gate.
+    // 2026-12-24 (the owner's real lamps in Avatar Town): gates 3305 -> 3306, usesOk 3270 -> 3271, definesOk 3200 -> 3201, nameFirst 3085 -> 3086. Read off the gate.
+    // 2026-12-24 (a camera to hold in Avatar Town and its film on a TV): gates 3306 -> 3307, usesOk 3271 -> 3272, unknownSignature 85 -> 86. Read off the gate.
+    // 2026-12-24 (Avatar Town in a headset, with your own hands): gates 3307 -> 3309, usesOk 3272 -> 3274, unknownSignature 86 -> 88. Read off the gate.
+    // 2026-12-25 (the big screen in Avatar Town, and films on a Roku without AirPlay): gates 3309 -> 3312, usesOk 3274 -> 3277, unknownSignature 88 -> 91. Read off the gate.
+    // 2026-12-25 (live on a Roku: ai-bridge/hlsLive.js, its gate and the pretend Roku): gates 3312 -> 3313, usesOk 3277 -> 3278, unknownSignature 91 -> 92. Read off the gate.
+    // 2026-12-25 (the test that a peer who checks in is seen by both pages): gates 3313 -> 3314, usesOk 3278 -> 3279, unknownSignature 92 -> 93. Read off the gate.
+    // 2026-12-25 (a brain that plays the town's pinball table): gates 3314 -> 3315, usesOk 3279 -> 3280, unknownSignature 93 -> 94. Read off the gate.
+    // 2026-12-25 (the bridge keeps its keys to itself): gates 3315 -> 3317, usesOk 3280 -> 3282, definesOk 3201 -> 3202, distinctDefinitions 79 -> 80, nameFirst 3086 -> 3087, unknownSignature 94 -> 95. Read off the gate.
+    // 2026-12-25 (webLive: YouTube and Twitch from Avatar Town): gates 3317 -> 3318, usesOk 3282 -> 3283, unknownSignature 95 -> 96. Read off the gate.
+    gates: 3318, usesOk: 3283, definesOk: 3202, importsOk: 0,
+    distinctDefinitions: 80, nameFirst: 3087, condFirst: 100, unknownSignature: 96,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

@@ -17,6 +17,7 @@
 //   const h = mountStage(canvasEl, { url: "RobotExpressive", getValue: () => 0.5 });
 //   h.destroy();
 
+import { turnHead } from "./headTurn.mjs";
 import { GLBParser } from "../gpu/GLBParser.js";
 import { blendMorphPositions, morphFits } from "../gpu/morphTargets.js";   // v4112 -- expression morphs on the 3D avatar
 import { SPACETIME_VERT, SPACETIME_FRAG, isSpacetimeStyle, modeFor } from "../fx/gauge/gaugeShaders.js";   // v2433 -- wormhole / blackhole gauge styles
@@ -2782,6 +2783,17 @@ export function mountStage(canvas, opts = {}){
     const ang=_jawLevel*_jawAmp*_jawSign, sn=Math.sin(ang/2), cs=Math.cos(ang/2);   // v1386 — overridable open axis
     _qmul(lr, [_jawAxis[0]*sn, _jawAxis[1]*sn, _jawAxis[2]*sn, cs], lr);
   }
+  // 2026-12-24 -- THE HEAD TURNS TOWARD WHOEVER THE WEBCAM SEES (ui/avatarSees.mjs). Over whatever clip is playing: about the model's own up and side, brought into
+  // the head's parent's frame with the parent's matrix of the frame before, because a head bone's own axes point anywhere. Which bone is asked by NAME only: with no head there is nothing to turn.
+  let _lookX=0,_lookY=0,_lookWX=0,_lookWY=0,_headIdx=-1,_headOf=null,_headUp=-1;
+  function setLook(x,y){ _lookWX=Math.max(-1,Math.min(1,+x||0)); _lookWY=Math.max(-1,Math.min(1,+y||0)); return _headIdx; }
+  function headPose(){ const m=animator&&animator.nodeMatrices&&_headIdx>=0&&animator.nodeMatrices[_headIdx]; return m?{ bone:animator.nodes[_headIdx].name, matrix:Array.from(m) }:null; }   // where the head is, in the model's frame: for a gate
+  function _applyLook(an){
+    if(_headOf!==an){ _headOf=an; _headIdx=an.nodes.findIndex(n=>n&&/(^|[^a-z])head$/i.test(n.name||"")); if(_headIdx<0) _headIdx=an.nodes.findIndex(n=>n&&/head/i.test(n.name||"")&&!/end|top|tip|light|phone/i.test(n.name||"")); _headUp=an.nodes.findIndex(n=>n&&(n.children||[]).includes(_headIdx)); }
+    _lookX+=(_lookWX-_lookX)*0.12; _lookY+=(_lookWY-_lookY)*0.12; if(_headIdx<0||Math.abs(_lookX)+Math.abs(_lookY)<0.004) return;
+    const lr=an.localR&&an.localR[_headIdx], P=_headUp>=0&&an.nodeMatrices[_headUp]; if(!lr) return;
+    turnHead(lr, P||null, _lookX*0.7, -_lookY*0.35);
+  }
   function _wireJaw(){
     try{
       _jawIdx=-1;
@@ -2792,7 +2804,7 @@ export function mountStage(canvas, opts = {}){
       if(animator && Array.isArray(animator.nodes)){
         _jawIdx = animator.nodes.findIndex(n => n && /(^|[^a-z])jaw|lowerjaw|chin|mouth/i.test(n.name||""));
         _resolveFx();
-        animator.onPose = (an)=>{ try{ _applyJaw(an); _applyFx(an); }catch(e){} };
+        animator.onPose = (an)=>{ try{ _applyJaw(an); _applyFx(an); _applyLook(an); }catch(e){} };
       }
     }catch(e){ _jawIdx=-1; }
   }
@@ -2883,7 +2895,7 @@ export function mountStage(canvas, opts = {}){
   // v4304 -- the wander, readable: where the avatar is and where it is going, plus the depth range it may use.
   // A gate that watches z change over a few seconds needs this; nothing else reads it.
   const avatar = () => ({ x: A.x, z: A.z, targetX: A.targetX, targetZ: A.targetZ, yaw: A.yaw, moving: A.moving, roamZ: [ROAM_Z_MIN, ROAM_Z_MAX], compact: _compact });
-  const api = { destroy, setAvatar, talkFor, setTalking, selfie, registerGrabbable, clearGrabbables, cheerleader, avatarMood, setVisorHud, setHeadView, setTalkLevel, setEffect, setJaw, setChannelAxis, setAccessory, peerVisit, setMorph, morphInfo, playClip, clipNow, clipNames, jawLevel, setPaused(v){ extPaused=!!v; }, avatar, ok:true };
+  const api = { destroy, setAvatar, talkFor, setTalking, selfie, registerGrabbable, clearGrabbables, cheerleader, avatarMood, setVisorHud, setHeadView, setTalkLevel, setLook, headPose, setEffect, setJaw, setChannelAxis, setAccessory, peerVisit, setMorph, morphInfo, playClip, clipNow, clipNames, jawLevel, setPaused(v){ extPaused=!!v; }, avatar, ok:true };
   try { if (typeof window !== "undefined") (window.__avatarStages = window.__avatarStages || []).push(api); } catch {}
   return api;
 }
