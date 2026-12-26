@@ -2631,7 +2631,8 @@ const subAquariumBridge = require("./subAquariumBridge.js"); // UNNUMBERED -- th
 const subAquarium = subAquariumBridge.createBridge({ root: path.resolve(__dirname, "..") });
 const exportBridge = require("./exportBridge.js");
 const aiUsageBridge = require("./aiUsageBridge.js");
-const tvs = require("./tvs.js").createTvs({ tvpipe: require("./tvpipeBridge.js"), roku: rokuTv });   // SweK to a TV: /tv/*. 2026-12-25 -- every TV under one name: tvpipe's (AirPlay, Chromecast), and a Roku without AirPlay
+const webLive = require("./webLive.js").createWebLive({ ffmpeg: () => process.env.FFMPEG || require("./go2rtcBridge.js").resolveFfmpegBin() });   // 2026-12-25 -- what a page shows live, for everybody: YouTube or Twitch, with the owner's own key
+const tvs = require("./tvs.js").createTvs({ tvpipe: require("./tvpipeBridge.js"), roku: rokuTv, web: webLive });   // SweK to a TV: /tv/*. 2026-12-25 -- every TV under one name: tvpipe's (AirPlay, Chromecast), and a Roku without AirPlay
 const codemapBridge = require("./codemapBridge.js");   // v2519 -- the tree as a 3D city, coloured by the vNNNN markers it already carries   // /export/mp4 : webm clip -> YouTube-ready mp4 + description sidecar   // v2221 — POST /fleet/announce : when a peer sails into/out of the fleet, fan the event out to peers as an announcement. Trusted requests only: it broadcasts.
 const httpRange = require("./httpRange.js");   // v2208 — RFC 7233 byte ranges: seeking in a <video>, a page out of a CBZ, a television.
 const keptPrivate = require("./keptPrivate.js");   // 2026-12-25 -- what the page server never gives out
@@ -4196,6 +4197,8 @@ function _isLocalReq(req) { if (tunnelVisitor.viaTunnel(req)) return false; cons
 // inner gates (FS picker, asset migrate, etc.) so a LAN PC isn't re-blocked with "auth required" /
 // "local only" after the outer gate let it through.
 function _isTrustedReq(req) { return _isLocalReq(req) || reqAuthed(req) || (authLanExempt() && _isLan(req)); }
+// 2026-12-25 -- the owner, or somebody of their own network, on a page of this bridge: never through a tunnel, password or not, and never a page of another website. Asked for what is shown to everybody under the owner's name.
+function _isOwner(req) { return !tunnelVisitor.viaTunnel(req) && (_isLocalReq(req) || _isLan(req)) && _isTrustedReq(req) && atHome(req); }
 // --- SweK internal chat (LAN-local, box-to-box direct; no cloud relay needed) ---
 let _chatLog = [];          // ring of { id, from, fromName, text, ts, scope, to? }  scope: "in" (received) | "out" (sent)
 let _chatSeq = 0;
@@ -12495,6 +12498,10 @@ ${text.replace(/'/g, "''")}
         if (req.method === "POST" && (p === "/tv/share" || p === "/tv/play" || p === "/tv/pattern")) { readJson((d) => { tvs.start(p.slice(4), d || {}).then(sendJson, (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); }); return; }
         if (req.method === "POST" && p === "/tv/stop") { readJson((d) => { tvs.stop(d && d.id).then((ids) => sendJson({ ok: true, stopped: ids }), (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); }); return; }
         if (req.method === "POST" && p === "/tv/pin") { readJson((d) => sendJson(tvs.answerPin(d && d.id, d && d.pin))); return; }
+        // 2026-12-25 -- the owner's keys for YouTube and Twitch: which are kept (never what they are), and one to keep or, when it is empty, to forget
+        if (p === "/tv/web" && !_isOwner(req)) { sendJson({ ok: false, error: "only the owner of this engine may show something to everybody, with the page opened on its own computer or in its own network" }, 403); return; }
+        if (p === "/tv/web" && req.method === "GET") { sendJson({ ok: true, services: webLive.services() }); return; }
+        if (p === "/tv/web" && req.method === "POST") { readJson((d) => { const { id, key, server } = d || {}, r = webLive.keep({ id, key, server }); sendJson(r, r.ok ? 200 : 400); }); return; }
         sendJson({ ok: false, error: "no such /tv/ route" }, 404); return;
     }
     // GET /ai/usage -- how much of the Claude Code and Codex subscription limits is used (five-hour session and week), for the dock's
@@ -19982,7 +19989,7 @@ wss.on("connection", (ws, req) => {
     // rather than by a second "upgrade" listener: ws answers every upgrade on the port, so a second listener would fight it for the socket. The
     // server's verifyClient has already applied the bridge's trust rule to this socket.
     // 2026-12-25 -- and as with the lamps: nobody through a tunnel until there is a password.
-    if (String(req.url || "").split("?")[0] === "/tv/live") { if (tunnelVisitor.viaTunnel(req) && !authEnabled()) ws.close(); else tvs.attachLive(ws); return; }
+    if (String(req.url || "").split("?")[0] === "/tv/live") { if (tunnelVisitor.viaTunnel(req) && !authEnabled()) ws.close(); else tvs.attachLive(ws, { owner: _isOwner(req) }); return; }
     // v1234 — swallow per-client WS errors (client dropped off network, etc.) so
     // they don't bubble to uncaughtException. Without this, a phone leaving wifi
     // mid-send raises an unhandled 'error' on the ws.

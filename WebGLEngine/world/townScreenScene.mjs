@@ -23,14 +23,14 @@ export function createTownScreenScene(scene, { ground = 0.4, onStop = () => {}, 
     // the picture: black where it does not reach, and a card when there is none
     const black = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ color: 0x04060a })); black.position.set(0, foot + H / 2, -0.012); root.add(black);
     const rest = document.createElement("canvas"); rest.width = 1024; rest.height = 576; { const g = rest.getContext("2d"), sky = g.createLinearGradient(0, 0, 0, 576); sky.addColorStop(0, "#1c2f4e"); sky.addColorStop(1, "#0b1220"); g.fillStyle = sky; g.fillRect(0, 0, 1024, 576); g.textAlign = "center"; g.fillStyle = GOLD; g.font = "700 84px system-ui,sans-serif"; g.fillText("The big screen", 512, 262); g.fillStyle = DIM; g.font = "500 36px system-ui,sans-serif"; g.fillText("Your webcam, a window, a film, or a game of pinball", 512, 338); }
-    const card = new THREE.CanvasTexture(rest); card.colorSpace = THREE.SRGBColorSpace; const pic = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: card })); pic.position.set(0, foot + H / 2, 0.002); root.add(pic);
+    const card = new THREE.CanvasTexture(rest); card.colorSpace = THREE.SRGBColorSpace; const pic = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: card })); pic.position.set(0, foot + H / 2, 0.002); root.add(pic); const cover = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: card })); cover.position.set(0, foot + H / 2, 0.012); cover.visible = false;
     let source = null, map = null, size = "", version = -1, spoke = 0, since = 0; const fit = (w, h) => { const f = fitIn(w, h); pic.scale.set(f.w, f.h, 1); }; fit(1024, 576);
     const dims = () => (!source ? [1024, 576] : source.videoWidth !== undefined ? [source.videoWidth, source.videoHeight] : [source.width, source.height]);
 
     // the stand
     const stand = new THREE.Group(), desk = new THREE.Group(), slab = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.06, 0.62), lamb(0x3a4a63)); slab.castShadow = true; stand.position.set(-(SCREEN.stand.x - SCREEN.x), 0, -(SCREEN.stand.z - SCREEN.z)); desk.position.y = 0.96; desk.rotation.x = 0.42; desk.add(slab); stand.add(box(0.14, 0.95, 0.14, 0x5a6c85, 0, 0.47, 0), box(0.5, 0.05, 0.4, 0x5a6c85, 0, 0.025, 0), desk); root.add(stand);
     const put = (c, x, z) => { c.group.position.set(x, 0.045, z); desk.add(c.group); return c; }, loud = put(slider({ name: "loud", label: "Sound", min: 0, max: 100, step: 1, value: 80, long: 0.86, show: (x) => x + "%", onChange: onLoud }), 0, -0.13), stop = put(button({ name: "stop", label: "Stop", color: 0xd8433b, onPress: onStop }), -0.3, 0.16), pause = put(button({ name: "pause", label: "Pause", color: 0x4c7fc4, onPress: onPause }), 0.3, 0.16), all = [loud, stop, pause];
-    weld(root, { keep: [desk, lamp] }); let red = 0;
+    weld(root, { keep: [desk, lamp] }); root.add(cover); let red = 0;
     return {
         root, pic, lamp, stand, board, controls: () => all.filter((c) => c.group.visible), get source() { return source; }, get red() { return red; }, loud,
         /** Puts a <video> or a <canvas> on it, or with null the card. */
@@ -47,6 +47,8 @@ export function createTownScreenScene(scene, { ground = 0.4, onStop = () => {}, 
             // a <video> says itself when it has a new picture, but not to a page that is showing in a headset: then it is asked
             if (map.version !== version) { version = map.version; spoke = since = now; } else if (map.isVideoTexture && !source.paused && source.readyState >= 2 && now - spoke > SILENT && now - since > EACH) { map.needsUpdate = true; version = map.version; since = now; }
         },
+        /** 2026-12-25 -- while a picture is drawn that goes to everybody. hide: the card over whatever is on it; bare: nothing on the board, which may name a friend or a film. */
+        veil(hide, bare = hide) { cover.visible = hide; board.mesh.visible = !bare; }, covered: () => [cover.visible, !board.mesh.visible],
         /** For a <canvas>: there is a new picture on it. */
         fresh() { if (map && !map.isVideoTexture) map.needsUpdate = true; },
         leave() { this.show(null); scene.remove(root); free(root); card.dispose(); },

@@ -8,7 +8,7 @@
 // film of the town only. Your microphone goes to your friends, if you tick it, and to nobody else.
 // WHAT IT CANNOT DO: be clicked in; show a film service that forbids it, which arrives black; and a phone or a headset may have no window to share. Gate: tools/ship/townScreen-selfcheck.mjs.
 "use strict";
-import { SCREEN, SHOWS, beforeScreen, fromScreen, loudAt, sayBoard } from "../world/townScreen.mjs";
+import { SCREEN, SHOWS, beforeScreen, forAll, fromScreen, loudAt, sayBoard } from "../world/townScreen.mjs";
 import { createTownScreenScene } from "../world/townScreenScene.mjs";
 import { createScreenLink, SLOW } from "./screenLink.mjs";
 import { controlAt } from "../world/townControls.mjs"; import { createSteadyClock } from "./steadyClock.mjs";
@@ -104,7 +104,7 @@ export function createTownScreen({ scene, panel, button, data = {}, me, noise, l
     function stop() { turn++; trouble = ""; end(); paint(); }
     function pause() { if (!mine || !mine.film) return; const v = mine.video; if (v.paused) v.play().catch(() => {}); else v.pause(); paint(); }
     function loudly(v) { volume = Math.max(0, Math.min(100, v)); loud.value = volume; room3.loud.set(volume); keep(String(volume)); }
-    function gainOf() { if (!gain && noise.context) { gain = noise.context.createGain(); gain.gain.value = 0; gain.connect(noise.out); } return gain; }
+    function gainOf() { if (!gain && noise.context) { gain = noise.context.createGain(); gain.gain.value = 0; gain.connect(noise.shown || noise.out); } return gain; }
 
     // ---- what a friend shows
     let watch = null, drawing = false; const hush = () => { if (heard) { heard.disconnect(); heard = null; } };
@@ -124,6 +124,7 @@ export function createTownScreen({ scene, panel, button, data = {}, me, noise, l
     loudly(volume); paint();
     return {
         room: room3, link, large, webcam, win, film, pinball, stop, pause, share: sharing, useMic, loudly, get mine() { return mine; }, get theirs() { return theirs; }, get near() { return near; }, get video() { return mine ? mine.video : watch; }, get level() { return gain ? gain.gain.value : 0; }, /** Whether there is anything to hear, for which a browser wants a key or a click first. */ get sounds() { return !!(theirs && theirs.stream && !heard); },
+        /** 2026-12-25 -- whether what is on it may go to everybody; `allowed`: you have said that yours may. */ forAll: (allowed) => forAll({ mine, theirs }, allowed),
         /** How many pixels of the right side the open panel covers. */ get covers() { return near && all.open && innerWidth >= 700 ? 322 : 0; },
         step(dt) {
             const p = me(), here = live(); near = here && !busy() && beforeScreen(p); panel.hidden = !near; const ac = noise.context;

@@ -18,7 +18,10 @@ export const lensFor = (high, far) => clamp((2 * Math.atan(high / 2 / Math.max(0
 export const aimAt = (at, to) => { const x = to.x - at.x, y = to.y - at.y, z = to.z - at.z; return { heading: Math.atan2(x, z), pitch: Math.atan2(y, Math.hypot(x, z)) }; };
 /** What a friend is told that you do, and back again: "camera/hand", "camera/stand/3.1/-2.0". */
 export const tellWay = (way, at) => (way === "stand" && at ? `camera/stand/${at.x.toFixed(1)}/${at.z.toFixed(1)}` : Object.hasOwn(WAYS, way) ? "camera/" + way : "");
-export function wayOf(doing) { const m = /^camera\/([a-z]+)(?:\/(-?\d{1,3}(?:\.\d)?)\/(-?\d{1,3}(?:\.\d)?))?$/.exec(String(doing || "")); return m && Object.hasOwn(WAYS, m[1]) && (m[1] === "stand") === (m[2] !== undefined) ? { way: m[1], at: m[2] === undefined ? null : { x: +m[2], z: +m[3] } } : null; }
+export function wayOf(doing) { const m = /^camera\/([a-z]+)(?:\/(-?\d{1,3}(?:\.\d)?)\/(-?\d{1,3}(?:\.\d)?))?(?:\+[a-z]+)?$/.exec(String(doing || "")); return m && Object.hasOwn(WAYS, m[1]) && (m[1] === "stand") === (m[2] !== undefined) ? { way: m[1], at: m[2] === undefined ? null : { x: +m[2], z: +m[3] } } : null; }
+/** 2026-12-25 -- where a picture goes when it goes to everybody, as friends are told of it beside the camera: "camera/hand+youtube", "tv+twitch". publicOf gives its name, or "". */
+export const PUBLIC = Object.freeze({ youtube: "YouTube", twitch: "Twitch", other: "the internet" });
+export const publicOf = (doing) => { const m = /^(?:tv|camera\/[^+]+)\+([a-z]+)$/.exec(String(doing || "")); return m && Object.hasOwn(PUBLIC, m[1]) ? PUBLIC[m[1]] : ""; };
 
 function shape(map) {
     const g = new THREE.Group(), dark = new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.55, metalness: 0.25 }), trim = new THREE.MeshStandardMaterial({ color: 0x9aa5b5, roughness: 0.35, metalness: 0.55 }), glass = new THREE.MeshStandardMaterial({ color: 0x1c3a5c, roughness: 0.08, metalness: 0.85 }), lamp = new THREE.MeshBasicMaterial({ color: 0x3a1418 }), shown = new THREE.MeshBasicMaterial(map ? { map, toneMapped: false } : { color: 0x31506f });

@@ -110,7 +110,7 @@ It is in order of what matters most. Stop wherever you like.
 - [ ] Press **Film**, walk up to Ada, talk with her, and press **Stop**. Play the film: it moves smoothly, her words are written on it, and you hear the town. Where this computer has a voice of its own you hear her too.
 - [ ] Press **Send to a TV**. Your TV is in the list. Choose it: some ask for a PIN the first time. The film plays there, with its sound. If your TV is not in the list, note its make and model: only TVs with AirPlay or Google Cast and Rokus can be reached so far.
 - [ ] Press **Save**. Note whether the file ends in `.mp4` or `.webm`, and whether your phone plays it.
-- [ ] Press **Film another**, then **Show it live on a TV**. Note how far the TV is behind, and whether the town still draws smoothly. For a Roku without AirPlay, or several TVs at once, see section 17.
+- [ ] Press **Film another**, then **Show it live on a TV**. Note how far the TV is behind, and whether the town still draws smoothly. Put another window in front of the browser: the picture on the TV goes on. For a Roku without AirPlay, or several TVs at once, see section 17.
 - [ ] Open **Sound and size**, tick **my voice**, and film yourself talking. Your voice is on the film and you do not hear yourself while filming.
 
 ## 15. Avatar Town in a Meta Quest 3, with your own hands, about 15 minutes
@@ -161,3 +161,13 @@ It was only ever drawn by software here, and sent to a TV that was pretended. Ho
 - [ ] Look at the smart home wall when it comes into the picture on the TV: it is bare. On your own page the lamps are still there.
 - [ ] Bring a friend in, or a second browser. They are told that you are showing the town on TV.
 - [ ] Press **Switch Town TV off**. The guests leave, Ada and Bo walk home, and the TV is free again.
+
+## 19. Live on YouTube or Twitch, in Avatar Town, about 20 minutes
+Nothing here has ever reached YouTube or Twitch: a pretended service took the picture. You need your own account and its stream key. The first time, YouTube can take a day to switch streaming on, so ask it for that the day before. Open the town on the computer that runs the engine, or on one in your own network: through a tunnel nobody is offered this.
+- [ ] **A try on Twitch that nobody sees.** Press **Camera**, then **Show it to everybody…**, then **Twitch**. Your key is on your Twitch dashboard, under Settings, then Stream; paste it. Tick **Only try it** and press **Try it**. The sign at the top says "A test: nobody sees it". Follow the link to inspector.twitch.tv: your picture is there. Note any fault it names.
+- [ ] **YouTube, for you alone.** In YouTube Studio press Create, then Go live, then Stream, and set who can see it to **Private**. Paste its key into the town's form and press **Go live**. The sign says "Calling YouTube…", then "You are live on YouTube". Note how long it takes to show there, how far it is behind, and what YouTube says of the picture and the sound.
+- [ ] Put a window of yours on the **Big screen** and film it, then the wall of your smart home. On YouTube the screen shows its own card and the wall is bare; on your own page both are as ever. Stop, tick **What I put on the big screen too**, and go live again: now the window is to be seen and heard there.
+- [ ] Bring a friend in, or a second browser, and let them type something. They are told that you are live, and where. You can read what they type; YouTube does not show it.
+- [ ] Do the same with **Town TV**, put another window in front of the browser, and leave it for half an hour. Note whether YouTube ever says that the picture comes too slowly.
+- [ ] Pull the network cable for a minute. The sign goes back to "Calling YouTube…", and it comes back by itself within a minute and a half of your plugging it in.
+- [ ] Press **Stop showing it live**: it ends on YouTube too. If you do not want the key kept on this computer, open the form again and press **Forget it**.

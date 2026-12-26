@@ -8,13 +8,13 @@
 // handler, and the two real pages are read in a browser.
 //
 // Nothing of the owner's is touched: the handler keeps its roster in a folder of this gate's own (it looks under the folder it was started in), the script keeps its list of addresses there too, and the
-// "own SweK" it asks what it is doing is this gate.
+// "own SweK" it asks what it is doing is this gate. The physics that a peer measures besides, six seconds of it, is left out: the script goes without it where it fails, and this is about the rest of what a peer says.
 //
 // Broken on copies, 2026-12-25, each caught: either page reads the roster as a list again | the build or the activity is dropped at check-in | the rows leave both out | the script does not ask its own SweK |
 // silence is taken for idle | a stranger's block is kept whole | the other hub's list always wins | the phone scan is handed the object again | a witness has no address | a phase is called a round | a
 // transcript is offered to a run that has none.
 "use strict";
-import fs from "node:fs"; import http from "node:http"; import os from "node:os"; import path from "node:path"; import { spawn } from "node:child_process"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
+import fs from "node:fs"; import http from "node:http"; import os from "node:os"; import path from "node:path"; import { spawn } from "node:child_process"; import { createRequire } from "node:module"; import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL } from "./playwrightResolve.mjs";
 import { activityOf, activitySaid, readActivity, fleetActivity } from "../roundhouse/activity.mjs";
 import { checkIn, emptyRoster, rosterSummary } from "../roundhouse/lighthouse.mjs";
@@ -46,7 +46,8 @@ const post = (o) => fetch(AT + "/lighthouse/checkin", { method: "POST", headers:
 // ---- 1. THE SCRIPT A PEER RUNS, AGAINST THE BRIDGE'S OWN HANDLER ----
 {
     console.log("1. a peer checks in");
-    const said = await new Promise((done) => { let out = ""; const p = spawn(process.execPath, [path.join(ENG, "tools/roundhouse/lighthouse_checkin.mjs"), AT], { cwd: HOME, env: { ...process.env, PORT: String(PORT), SWEK_LIGHTHOUSE_MEMO: path.join(HOME, "memo") } }); p.stdout.on("data", (d) => out += d); p.stderr.on("data", (d) => out += d); p.on("close", (code) => done({ code, out })); });
+    fs.writeFileSync(path.join(HOME, "quick.mjs"), `import { register } from "node:module"; register("data:text/javascript," + encodeURIComponent('export async function resolve(name, more, next) { if (name.endsWith("/peerReport.mjs")) throw new Error("left out by this gate"); return next(name, more); }'));\n`);
+    const said = await new Promise((done) => { let out = ""; const p = spawn(process.execPath, ["--import", pathToFileURL(path.join(HOME, "quick.mjs")).href, path.join(ENG, "tools/roundhouse/lighthouse_checkin.mjs"), AT], { cwd: HOME, env: { ...process.env, PORT: String(PORT), SWEK_LIGHTHOUSE_MEMO: path.join(HOME, "memo") } }); p.stdout.on("data", (d) => out += d); p.stderr.on("data", (d) => out += d); p.on("close", (code) => done({ code, out })); });
     const j = await list(), r = (j.summary.rows || [])[0] || {};
     ok("the script gets in, and the list has one peer", said.code === 0 && j.summary.peerCount === 1 && r.host === os.hostname(), said.code === 0 ? "" : said.out.slice(-300));
     ok("!! the list says which build the peer runs", r.engineVersion === VERSION, String(r.engineVersion));
@@ -80,8 +81,9 @@ if (skip) console.log("\npeersCheckIn-selfcheck: SKIPPED the two pages -- " + sk
 else {
     console.log("\n3. the two pages that list peers");
     const b = await chromium.launch({ executablePath: HEADLESS_SHELL }), ctx = await b.newContext(); await ctx.route((u) => u.host !== `127.0.0.1:${PORT}`, (r) => r.abort());
+    // report.html reads the list once, so it is opened anew each time; the front page, a megabyte of it, stays open and its tab is pressed again, as somebody would
     const report = async () => { const p = await ctx.newPage(); await p.goto(AT + "/report.html", { waitUntil: "domcontentloaded" }); await p.waitForFunction(() => { const e = document.getElementById("fleetVer"); return e && !/reading|checking|loading/i.test(e.textContent) && (/peer/.test(e.textContent) || /MIXED/.test(e.textContent)); }, null, { timeout: 15000 }).catch(() => { }); const t = await p.evaluate(() => (document.getElementById("fleetVer") || {}).innerText || ""); await p.close(); return t.replace(/\s+/g, " "); };
-    const front = async () => { const p = await ctx.newPage(); await p.goto(AT + "/server.html", { waitUntil: "domcontentloaded" }); await p.waitForFunction(() => document.querySelector('[data-tab="roundhouse"]')); let t = ""; for (let i = 0; i < 40 && !/fleet:/.test(t); i++) { await p.evaluate(() => document.querySelector('[data-tab="roundhouse"]').click()); await p.waitForTimeout(150); t = await p.evaluate(() => document.getElementById("rhBody").textContent); } await p.close(); return t.replace(/\s+/g, " "); };
+    let door = null, last = ""; const front = async () => { if (!door) { door = await ctx.newPage(); await door.goto(AT + "/server.html", { waitUntil: "domcontentloaded" }); await door.waitForFunction(() => document.querySelector('[data-tab="roundhouse"]')); } let t = last; for (let i = 0; i < 40 && (t === last || !/fleet:/.test(t)); i++) { await door.evaluate(() => document.querySelector('[data-tab="roundhouse"]').click()); await door.waitForTimeout(i ? 150 : 60); t = await door.evaluate(() => document.getElementById("rhBody").textContent); } return (last = t).replace(/\s+/g, " "); };
     const [r1, f1] = await Promise.all([report(), front()]);
     ok("!! report.html lists the peer that checked in, with its build and what it is doing", r1.includes("all peers on " + VERSION) && r1.includes("1 running") && r1.includes("curriculum phase 3/8") && !/inspect/.test(r1) && r1.includes(os.hostname()), r1.slice(0, 200));
     ok("!! the front page's Roundhouse tab counts it", /fleet: 1 running, 0 idle, 0 UNATTENDED, 0 that did not say/.test(f1), f1.slice(0, 200));

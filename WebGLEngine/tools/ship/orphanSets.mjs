@@ -130,6 +130,8 @@ export const RECORDED = Object.freeze({
         "tools/ship/fakeHeadset.mjs",
         // 2026-12-25 -- a pretend Roku, for the two tests that need one (rokuTv-selfcheck, hlsLive-selfcheck). By name, by me.
         "tools/ship/fakeRoku.mjs",
+        // 2026-12-25 -- a pretended YouTube or Twitch, for tools/ship/webLive-selfcheck.mjs, which may never call a real one. By name, by me.
+        "tools/ship/fakeRtmp.mjs",
         "ai-bridge/scrapeRouter.mjs",
         "anim/reachIK.mjs",
         "brain/agent/dispatch.js",

@@ -46,12 +46,12 @@ export function describe(status, now = Date.now()) {
     const live = ((status && status.sessions) || []).filter((x) => x.state === "playing" || x.state === "starting");
     if (!live.length) {
         const last = ((status && status.sessions) || []).slice(-1)[0], ev = last && (last.events || []).slice(-1)[0];
-        return { state: "off", caption: "TV OFF", color: null, title: "Nothing is on a TV" + (last && ev ? ` -- the last ${last.kind} to ${last.to.join(", ")} ${last.state}${last.error ? ": " + last.error.message : ""}` : "") };
+        return { state: "off", caption: "TV OFF", color: null, title: "Nothing is on a TV" + (last && ev ? ` -- the last ${last.kind} to ${last.to.map((t) => NAMES.get(t) || t).join(", ")} ${last.state}${last.error ? ": " + last.error.message : ""}` : "") };
     }
     const BAD = ["lost", "failed", "gave-up"], recs = live.flatMap((x) => Object.entries(x.receivers || {}).map(([name, r]) => ({ name, ...r, kind: x.kind })));
     const bad = recs.find((r) => BAD.includes(r.state)), on = recs.filter((r) => r.state === "connected" || r.state === "reconnected");
     const ago = (t) => { const s2 = Math.max(0, Math.round((now - Date.parse(t)) / 1000)); return s2 < 60 ? `${s2}s ago` : `${Math.round(s2 / 60)}m ago`; };
-    const lines = live.map((x) => `${x.kind === "live" ? "LIVE canvas" : x.kind === "share" ? "this page" : x.kind} -> ${x.to.join(", ")}: ` + (Object.entries(x.receivers || {}).map(([n, r]) => `${n} ${r.state}${r.protocol ? " (" + r.protocol + ")" : ""}${r.error ? " -- " + r.error : ""}`).join("; ") || "connecting"));
+    const lines = live.map((x) => `${x.kind === "live" ? "LIVE canvas" : x.kind === "share" ? "this page" : x.kind} -> ${x.to.map((t) => NAMES.get(t) || t).join(", ")}: ` + (Object.entries(x.receivers || {}).map(([n, r]) => `${n} ${r.state}${r.protocol ? " (" + r.protocol + ")" : ""}${r.error ? " -- " + r.error : ""}`).join("; ") || "connecting"));
     const evs = live.flatMap((x) => (x.events || []).filter((e) => e.receiver)).sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).slice(-4).map((e) => `${e.receiver} ${e.state} ${ago(e.at)}`);
     const short = (n) => String(n).toUpperCase().slice(0, 8);
     if (bad) return { state: "trouble", caption: `${bad.state === "lost" ? "LOST" : "FAILED"}: ${short(bad.name)}`, color: "#ff6b6b", title: [...lines, ...(evs.length ? ["", ...evs] : []), "", "Click to stop"].join("\n") };
@@ -85,7 +85,7 @@ export function watchPins(ask = (name) => window.prompt(`Enter the PIN shown on 
     return () => { on = false; };
 }
 
-const NAMES = new Map([["browser", "the player page of this engine's computer"]]);
+const NAMES = new Map([["browser", "the player page of this engine's computer"], ["web:youtube", "YouTube"], ["web:twitch", "Twitch"], ["web:twitch+test", "Twitch, as a test that nobody sees"], ["web:other", "your other service"]]);   // 2026-12-25 -- the last four: ai-bridge/webLive.js
 /** What a TV is called, for whoever reads it: a Roku without AirPlay is picked by its address on the network ("roku:192.168.1.20"). Several are named together. */
 export const nameOf = (to) => { const l = (Array.isArray(to) ? to : [to]).map((t) => NAMES.get(t) || String(t)); return l.length < 2 ? l[0] || "" : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]; };
 /** A small list of the TVs that can be reached, under `anchor`; resolves to the one picked, or null. With `several` more than one can be ticked, and then a list comes back. With `roku` those without AirPlay are
@@ -137,8 +137,9 @@ export async function startLive(to, { canvas = pickCanvas(), fps = 30, bitrate =
     if (typeof VideoEncoder === "undefined") throw new Error("this browser has no WebCodecs encoder (it needs a secure page: localhost or https)");
     if (_live) _live.stop();
     const { width, height } = liveSize(canvas.width, canvas.height);
-    let config = null;
-    for (const codec of CODECS) { const c = { codec, width, height, bitrate, framerate: fps, latencyMode: "realtime", avc: { format: "annexb" } }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { config = c; break; } } catch { /* next */ } }
+    // 2026-12-25 -- YouTube and Twitch ask for as many bits in a quiet second as in a busy one, so for them that is asked of the encoder first; a TV does not mind
+    let config = null; const modes = [].concat(to).some((t) => /^web:/i.test(String(t))) ? [{ bitrateMode: "constant" }, {}] : [{}];
+    for (const codec of CODECS) for (const mode of modes) { const c = { codec, width, height, bitrate, framerate: fps, latencyMode: "realtime", avc: { format: "annexb" }, ...mode }; try { if (!config && (await VideoEncoder.isConfigSupported(c)).supported) config = c; } catch { /* next */ } }
     if (!config) throw new Error("this browser cannot encode H.264");
     // SOUND: asked for FIRST, while the click that started this still counts as a user gesture (the browser requires one for getDisplayMedia)
     let audioTrack = null, audioWhy = null;
@@ -155,7 +156,7 @@ export async function startLive(to, { canvas = pickCanvas(), fps = 30, bitrate =
     const stopPins = watchPins();
     await new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error("the bridge's /tv/live socket did not open")); });
     const started = new Promise((res, rej) => { ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === "started") res(m); else if (m.type === "error") rej(new Error(m.error)); }; ws.onclose = () => rej(new Error("the bridge closed the stream")); });
-    ws.send(JSON.stringify({ type: "start", to, width, height, fps, ...(title ? { title } : {}), ...(audioTrack ? { audio: AUDIO } : {}) }));
+    ws.send(JSON.stringify({ type: "start", to, width, height, fps, bitrate, ...(title ? { title } : {}), ...(audioTrack ? { audio: AUDIO } : {}) }));
     let begun; try { begun = await started; } catch (e) { if (audioTrack) audioTrack.stop(); try { ws.close(); } catch { /* closed */ } throw e; } finally { stopPins(); }
     const session = begun.session;
     // the frame is drawn into an even-sized canvas of the encoder's size, so any page canvas works
