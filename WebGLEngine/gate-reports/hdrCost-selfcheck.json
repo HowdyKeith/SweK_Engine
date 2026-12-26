@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/hdrCost-selfcheck.mjs",
- "at": "2026-12-24",
+ "at": "2026-12-26",
  "tables": [
   {
    "title": "mean halo by source peak, at each bloom buffer format",
@@ -94,6 +94,13 @@
      0.22,
      1,
      0.22,
+     "false"
+    ],
+    [
+     "RUBBLE, as in the registry: without a color of its own it came out white, and glowed",
+     0.38,
+     1,
+     0.38,
      "false"
     ],
     [

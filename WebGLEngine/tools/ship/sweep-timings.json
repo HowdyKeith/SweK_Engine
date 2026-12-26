@@ -540,7 +540,7 @@
   "physics/render/colour-selfcheck.mjs": 1272,
   "physics/render/conductorFresnel-selfcheck.mjs": 762,
   "physics/render/dielectricWalk-selfcheck.mjs": 1578,
-  "physics/render/directStrategy-selfcheck.mjs": 3021,
+  "physics/render/directStrategy-selfcheck.mjs": 3194,
   "physics/render/energyCompWgsl-selfcheck.mjs": 8859,
   "physics/render/energyCompensation-selfcheck.mjs": 8213,
   "physics/render/fresnel-selfcheck.mjs": 75,
@@ -1353,7 +1353,7 @@
   "tools/ship/decisionIndex-selfcheck.mjs": 948,
   "tools/ship/declaredCost-selfcheck.mjs": 2657,
   "tools/ship/deferralAudit-selfcheck.mjs": 755,
-  "tools/ship/definitionGates-selfcheck.mjs": 3637,
+  "tools/ship/definitionGates-selfcheck.mjs": 3086,
   "tools/ship/deletionArchive-selfcheck.mjs": 104,
   "tools/ship/deletionHarness-selfcheck.mjs": 2720,
   "tools/ship/deliveredAssets-selfcheck.mjs": 226,
@@ -2143,7 +2143,7 @@
   "brain/seatGunnerGpu-selfcheck.mjs": 5116,
   "brain/subDuel-selfcheck.mjs": 3508,
   "brain/subTactics-selfcheck.mjs": 76,
-  "brain/subTask-selfcheck.mjs": 708,
+  "brain/subTask-selfcheck.mjs": 904,
   "physics/mechanics/rotorcraftModel6dof-selfcheck.mjs": 1557,
   "physics/mechanics/subActuators-selfcheck.mjs": 2058,
   "physics/mechanics/subModel6dof-selfcheck.mjs": 642,
@@ -2248,7 +2248,7 @@
   "brain/pilotDronePolicy-selfcheck.mjs": 24958,
   "brain/pilotJetMlp-selfcheck.mjs": 2151,
   "brain/pilotJetPolicy-selfcheck.mjs": 2091,
-  "brain/pilotSubCircuit-selfcheck.mjs": 3044,
+  "brain/pilotSubCircuit-selfcheck.mjs": 3469,
   "brain/pilotSubCircuitState-selfcheck.mjs": 5389,
   "brain/pilotSubFish-selfcheck.mjs": 2562,
   "net/bridgeBase-selfcheck.mjs": 98,
@@ -3377,7 +3377,7 @@
   "render/groundCover-selfcheck.mjs": 1072,
   "render/groundLight-selfcheck.mjs": 3232,
   "render/landTrees-selfcheck.mjs": 4300,
-  "render/relightHistory-selfcheck.mjs": 20021,
+  "render/relightHistory-selfcheck.mjs": 38144,
   "render/tsncDecode-selfcheck.mjs": 2506,
   "simulation/pictureTint-selfcheck.mjs": 569,
   "tools/ship/afterstrikeBomber-selfcheck.mjs": 9028,
@@ -3484,17 +3484,17 @@
   "tools/ship/drawSurvey-selfcheck.mjs": 1876,
   "tools/ship/flyCatchGame-selfcheck.mjs": 2453,
   "tools/ship/flyDayCourt-selfcheck.mjs": 12148,
-  "tools/ship/flyDayCourtPage-selfcheck.mjs": 20030,
+  "tools/ship/flyDayCourtPage-selfcheck.mjs": 42103,
   "tools/ship/flyDayFollow-selfcheck.mjs": 1781,
   "tools/ship/flyDayLearnedPlume-selfcheck.mjs": 1143,
   "tools/ship/flyDayPlume-selfcheck.mjs": 9418,
   "tools/ship/flyDaySong-selfcheck.mjs": 9773,
-  "tools/ship/flyEscapeCopy-selfcheck.mjs": 20013,
+  "tools/ship/flyEscapeCopy-selfcheck.mjs": 55798,
   "tools/ship/flyEscapeJump-selfcheck.mjs": 13394,
-  "tools/ship/flyEscapeOn-selfcheck.mjs": 20023,
-  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": 20012,
+  "tools/ship/flyEscapeOn-selfcheck.mjs": 29376,
+  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": 48049,
   "tools/ship/flyEscapeSpeeds-selfcheck.mjs": 13668,
-  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": 20027,
+  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": 43775,
   "tools/ship/flyGfJump-selfcheck.mjs": 7574,
   "tools/ship/flyGfTwoStep-selfcheck.mjs": 8259,
   "tools/ship/flyTaste-selfcheck.mjs": 9013,
@@ -3502,13 +3502,13 @@
   "tools/ship/flyWindWalk-selfcheck.mjs": 2740,
   "tools/ship/headToHead169-selfcheck.mjs": 236,
   "tools/ship/headToHead170-selfcheck.mjs": 248,
-  "tools/ship/headToHead192-selfcheck.mjs": 20017,
+  "tools/ship/headToHead192-selfcheck.mjs": 32055,
   "tools/ship/headToHead193-selfcheck.mjs": 14966,
   "tools/ship/headToHead194-selfcheck.mjs": 2028,
   "tools/ship/hlsLive-selfcheck.mjs": 2469,
   "tools/ship/keptPrivate-selfcheck.mjs": 1493,
   "tools/ship/openUltronOrb-selfcheck.mjs": 3141,
-  "tools/ship/pageOpen-selfcheck.mjs": 20026,
+  "tools/ship/pageOpen-selfcheck.mjs": 101233,
   "tools/ship/peersCheckIn-selfcheck.mjs": 1831,
   "tools/ship/rainbow-selfcheck.mjs": 8824,
   "tools/ship/rokuTv-selfcheck.mjs": 2021,
@@ -3525,7 +3525,11 @@
   "tools/ship/vpxLoopR-selfcheck.mjs": 322,
   "tools/ship/vpxLoopS-selfcheck.mjs": 437,
   "tools/ship/wetGround-selfcheck.mjs": 149,
-  "world/placeNames-selfcheck.mjs": 1817
+  "world/placeNames-selfcheck.mjs": 1817,
+  "gpu/builtinModels-selfcheck.mjs": 222,
+  "tools/ship/engineCardRun-selfcheck.mjs": 63,
+  "world/cityBlocks-selfcheck.mjs": 512,
+  "tools/ship/headToHead195-selfcheck.mjs": 336
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -4760,7 +4764,7 @@
   "tools/ship/decisionIndex-selfcheck.mjs": 0,
   "tools/ship/declaredCost-selfcheck.mjs": 0,
   "tools/ship/deferralAudit-selfcheck.mjs": 0,
-  "tools/ship/definitionGates-selfcheck.mjs": 1,
+  "tools/ship/definitionGates-selfcheck.mjs": 0,
   "tools/ship/deletionArchive-selfcheck.mjs": 0,
   "tools/ship/deletionHarness-selfcheck.mjs": 0,
   "tools/ship/deliveredAssets-selfcheck.mjs": 0,
@@ -6784,7 +6788,7 @@
   "render/groundCover-selfcheck.mjs": 0,
   "render/groundLight-selfcheck.mjs": 0,
   "render/landTrees-selfcheck.mjs": 0,
-  "render/relightHistory-selfcheck.mjs": 124,
+  "render/relightHistory-selfcheck.mjs": 0,
   "render/tsncDecode-selfcheck.mjs": 0,
   "simulation/pictureTint-selfcheck.mjs": 0,
   "tools/ship/afterstrikeBomber-selfcheck.mjs": 0,
@@ -6891,17 +6895,17 @@
   "tools/ship/drawSurvey-selfcheck.mjs": 0,
   "tools/ship/flyCatchGame-selfcheck.mjs": 0,
   "tools/ship/flyDayCourt-selfcheck.mjs": 0,
-  "tools/ship/flyDayCourtPage-selfcheck.mjs": 124,
+  "tools/ship/flyDayCourtPage-selfcheck.mjs": 0,
   "tools/ship/flyDayFollow-selfcheck.mjs": 0,
   "tools/ship/flyDayLearnedPlume-selfcheck.mjs": 0,
   "tools/ship/flyDayPlume-selfcheck.mjs": 0,
   "tools/ship/flyDaySong-selfcheck.mjs": 0,
-  "tools/ship/flyEscapeCopy-selfcheck.mjs": 124,
+  "tools/ship/flyEscapeCopy-selfcheck.mjs": 0,
   "tools/ship/flyEscapeJump-selfcheck.mjs": 0,
-  "tools/ship/flyEscapeOn-selfcheck.mjs": 124,
-  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": 124,
+  "tools/ship/flyEscapeOn-selfcheck.mjs": 0,
+  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": 0,
   "tools/ship/flyEscapeSpeeds-selfcheck.mjs": 0,
-  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": 124,
+  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": 0,
   "tools/ship/flyGfJump-selfcheck.mjs": 0,
   "tools/ship/flyGfTwoStep-selfcheck.mjs": 0,
   "tools/ship/flyTaste-selfcheck.mjs": 0,
@@ -6909,13 +6913,13 @@
   "tools/ship/flyWindWalk-selfcheck.mjs": 0,
   "tools/ship/headToHead169-selfcheck.mjs": 0,
   "tools/ship/headToHead170-selfcheck.mjs": 0,
-  "tools/ship/headToHead192-selfcheck.mjs": 124,
+  "tools/ship/headToHead192-selfcheck.mjs": 0,
   "tools/ship/headToHead193-selfcheck.mjs": 0,
   "tools/ship/headToHead194-selfcheck.mjs": 0,
   "tools/ship/hlsLive-selfcheck.mjs": 0,
   "tools/ship/keptPrivate-selfcheck.mjs": 0,
   "tools/ship/openUltronOrb-selfcheck.mjs": 0,
-  "tools/ship/pageOpen-selfcheck.mjs": 124,
+  "tools/ship/pageOpen-selfcheck.mjs": 0,
   "tools/ship/peersCheckIn-selfcheck.mjs": 0,
   "tools/ship/rainbow-selfcheck.mjs": 0,
   "tools/ship/rokuTv-selfcheck.mjs": 0,
@@ -6932,7 +6936,11 @@
   "tools/ship/vpxLoopR-selfcheck.mjs": 0,
   "tools/ship/vpxLoopS-selfcheck.mjs": 0,
   "tools/ship/wetGround-selfcheck.mjs": 0,
-  "world/placeNames-selfcheck.mjs": 0
+  "world/placeNames-selfcheck.mjs": 0,
+  "gpu/builtinModels-selfcheck.mjs": 0,
+  "tools/ship/engineCardRun-selfcheck.mjs": 0,
+  "world/cityBlocks-selfcheck.mjs": 0,
+  "tools/ship/headToHead195-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -7354,7 +7362,7 @@
   "physics/render/colour-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "physics/render/conductorFresnel-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
   "physics/render/dielectricWalk-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
-  "physics/render/directStrategy-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
+  "physics/render/directStrategy-selfcheck.mjs": "2026-12-26T07:25:19.977Z",
   "physics/render/energyCompWgsl-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
   "physics/render/energyCompensation-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
   "physics/render/fresnel-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
@@ -8167,7 +8175,7 @@
   "tools/ship/decisionIndex-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/declaredCost-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/deferralAudit-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
-  "tools/ship/definitionGates-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
+  "tools/ship/definitionGates-selfcheck.mjs": "2026-12-26T07:25:12.924Z",
   "tools/ship/deletionArchive-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
   "tools/ship/deletionHarness-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
   "tools/ship/deliveredAssets-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
@@ -8957,7 +8965,7 @@
   "brain/seatGunnerGpu-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
   "brain/subDuel-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "brain/subTactics-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
-  "brain/subTask-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
+  "brain/subTask-selfcheck.mjs": "2026-12-26T07:25:21.061Z",
   "physics/mechanics/rotorcraftModel6dof-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
   "physics/mechanics/subActuators-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "physics/mechanics/subModel6dof-selfcheck.mjs": "2026-12-18T21:19:17.418Z",
@@ -9062,7 +9070,7 @@
   "brain/pilotDronePolicy-selfcheck.mjs": "2026-10-25T17:01:59.353Z",
   "brain/pilotJetMlp-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "brain/pilotJetPolicy-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
-  "brain/pilotSubCircuit-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
+  "brain/pilotSubCircuit-selfcheck.mjs": "2026-12-26T07:25:16.592Z",
   "brain/pilotSubCircuitState-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
   "brain/pilotSubFish-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "net/bridgeBase-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
@@ -10191,7 +10199,7 @@
   "render/groundCover-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "render/groundLight-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "render/landTrees-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
-  "render/relightHistory-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
+  "render/relightHistory-selfcheck.mjs": "2026-12-26T07:19:15.440Z",
   "render/tsncDecode-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "simulation/pictureTint-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/afterstrikeBomber-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
@@ -10298,17 +10306,17 @@
   "tools/ship/drawSurvey-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/flyCatchGame-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/flyDayCourt-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
-  "tools/ship/flyDayCourtPage-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
+  "tools/ship/flyDayCourtPage-selfcheck.mjs": "2026-12-26T07:19:57.710Z",
   "tools/ship/flyDayFollow-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/flyDayLearnedPlume-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/flyDayPlume-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/flyDaySong-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
-  "tools/ship/flyEscapeCopy-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
+  "tools/ship/flyEscapeCopy-selfcheck.mjs": "2026-12-26T07:20:53.660Z",
   "tools/ship/flyEscapeJump-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
-  "tools/ship/flyEscapeOn-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
-  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
+  "tools/ship/flyEscapeOn-selfcheck.mjs": "2026-12-26T07:21:23.203Z",
+  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": "2026-12-26T07:22:11.455Z",
   "tools/ship/flyEscapeSpeeds-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
-  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
+  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": "2026-12-26T07:22:55.400Z",
   "tools/ship/flyGfJump-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/flyGfTwoStep-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/flyTaste-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
@@ -10316,13 +10324,13 @@
   "tools/ship/flyWindWalk-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/headToHead169-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/headToHead170-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
-  "tools/ship/headToHead192-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
+  "tools/ship/headToHead192-selfcheck.mjs": "2026-12-26T07:23:27.651Z",
   "tools/ship/headToHead193-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/headToHead194-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/hlsLive-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/keptPrivate-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/openUltronOrb-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
-  "tools/ship/pageOpen-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
+  "tools/ship/pageOpen-selfcheck.mjs": "2026-12-26T07:25:09.088Z",
   "tools/ship/peersCheckIn-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/rainbow-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/rokuTv-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
@@ -10339,7 +10347,11 @@
   "tools/ship/vpxLoopR-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/vpxLoopS-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
   "tools/ship/wetGround-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
-  "world/placeNames-selfcheck.mjs": "2026-12-26T02:35:46.279Z"
+  "world/placeNames-selfcheck.mjs": "2026-12-26T02:35:46.279Z",
+  "gpu/builtinModels-selfcheck.mjs": "2026-12-26T07:18:36.143Z",
+  "tools/ship/engineCardRun-selfcheck.mjs": "2026-12-26T07:18:36.388Z",
+  "world/cityBlocks-selfcheck.mjs": "2026-12-26T07:18:37.145Z",
+  "tools/ship/headToHead195-selfcheck.mjs": "2026-12-26T07:25:09.616Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -10760,7 +10772,7 @@
   "physics/render/colour-selfcheck.mjs": 20000,
   "physics/render/conductorFresnel-selfcheck.mjs": 20000,
   "physics/render/dielectricWalk-selfcheck.mjs": 20000,
-  "physics/render/directStrategy-selfcheck.mjs": 20000,
+  "physics/render/directStrategy-selfcheck.mjs": 300000,
   "physics/render/energyCompWgsl-selfcheck.mjs": 20000,
   "physics/render/energyCompensation-selfcheck.mjs": 20000,
   "physics/render/fresnel-selfcheck.mjs": 20000,
@@ -11564,7 +11576,7 @@
   "tools/ship/decisionIndex-selfcheck.mjs": 20000,
   "tools/ship/declaredCost-selfcheck.mjs": 20000,
   "tools/ship/deferralAudit-selfcheck.mjs": 20000,
-  "tools/ship/definitionGates-selfcheck.mjs": 20000,
+  "tools/ship/definitionGates-selfcheck.mjs": 300000,
   "tools/ship/deletionArchive-selfcheck.mjs": 20000,
   "tools/ship/deletionHarness-selfcheck.mjs": 20000,
   "tools/ship/deliveredAssets-selfcheck.mjs": 20000,
@@ -12339,7 +12351,7 @@
   "brain/seatGunnerGpu-selfcheck.mjs": 20000,
   "brain/subDuel-selfcheck.mjs": 20000,
   "brain/subTactics-selfcheck.mjs": 20000,
-  "brain/subTask-selfcheck.mjs": 20000,
+  "brain/subTask-selfcheck.mjs": 300000,
   "physics/mechanics/rotorcraftModel6dof-selfcheck.mjs": 20000,
   "physics/mechanics/subActuators-selfcheck.mjs": 20000,
   "physics/mechanics/subModel6dof-selfcheck.mjs": 20000,
@@ -12444,7 +12456,7 @@
   "brain/pilotDronePolicy-selfcheck.mjs": 300000,
   "brain/pilotJetMlp-selfcheck.mjs": 20000,
   "brain/pilotJetPolicy-selfcheck.mjs": 20000,
-  "brain/pilotSubCircuit-selfcheck.mjs": 20000,
+  "brain/pilotSubCircuit-selfcheck.mjs": 300000,
   "brain/pilotSubCircuitState-selfcheck.mjs": 20000,
   "brain/pilotSubFish-selfcheck.mjs": 20000,
   "net/bridgeBase-selfcheck.mjs": 20000,
@@ -13516,7 +13528,7 @@
   "render/groundCover-selfcheck.mjs": 20000,
   "render/groundLight-selfcheck.mjs": 20000,
   "render/landTrees-selfcheck.mjs": 20000,
-  "render/relightHistory-selfcheck.mjs": 20000,
+  "render/relightHistory-selfcheck.mjs": 300000,
   "render/tsncDecode-selfcheck.mjs": 20000,
   "simulation/pictureTint-selfcheck.mjs": 20000,
   "tools/ship/afterstrikeBomber-selfcheck.mjs": 20000,
@@ -13623,17 +13635,17 @@
   "tools/ship/drawSurvey-selfcheck.mjs": 20000,
   "tools/ship/flyCatchGame-selfcheck.mjs": 20000,
   "tools/ship/flyDayCourt-selfcheck.mjs": 20000,
-  "tools/ship/flyDayCourtPage-selfcheck.mjs": 20000,
+  "tools/ship/flyDayCourtPage-selfcheck.mjs": 300000,
   "tools/ship/flyDayFollow-selfcheck.mjs": 20000,
   "tools/ship/flyDayLearnedPlume-selfcheck.mjs": 20000,
   "tools/ship/flyDayPlume-selfcheck.mjs": 20000,
   "tools/ship/flyDaySong-selfcheck.mjs": 20000,
-  "tools/ship/flyEscapeCopy-selfcheck.mjs": 20000,
+  "tools/ship/flyEscapeCopy-selfcheck.mjs": 300000,
   "tools/ship/flyEscapeJump-selfcheck.mjs": 20000,
-  "tools/ship/flyEscapeOn-selfcheck.mjs": 20000,
-  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": 20000,
+  "tools/ship/flyEscapeOn-selfcheck.mjs": 300000,
+  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": 300000,
   "tools/ship/flyEscapeSpeeds-selfcheck.mjs": 20000,
-  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": 20000,
+  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": 300000,
   "tools/ship/flyGfJump-selfcheck.mjs": 20000,
   "tools/ship/flyGfScale-selfcheck.mjs": 20000,
   "tools/ship/flyGfTwoStep-selfcheck.mjs": 20000,
@@ -13646,13 +13658,13 @@
   "tools/ship/headToHead172-selfcheck.mjs": 20000,
   "tools/ship/headToHead173-selfcheck.mjs": 20000,
   "tools/ship/headToHead175-selfcheck.mjs": 20000,
-  "tools/ship/headToHead192-selfcheck.mjs": 20000,
+  "tools/ship/headToHead192-selfcheck.mjs": 300000,
   "tools/ship/headToHead193-selfcheck.mjs": 20000,
   "tools/ship/headToHead194-selfcheck.mjs": 20000,
   "tools/ship/hlsLive-selfcheck.mjs": 20000,
   "tools/ship/keptPrivate-selfcheck.mjs": 20000,
   "tools/ship/openUltronOrb-selfcheck.mjs": 20000,
-  "tools/ship/pageOpen-selfcheck.mjs": 20000,
+  "tools/ship/pageOpen-selfcheck.mjs": 300000,
   "tools/ship/peersCheckIn-selfcheck.mjs": 20000,
   "tools/ship/rainbow-selfcheck.mjs": 20000,
   "tools/ship/rokuTv-selfcheck.mjs": 20000,
@@ -13669,7 +13681,11 @@
   "tools/ship/vpxLoopR-selfcheck.mjs": 20000,
   "tools/ship/vpxLoopS-selfcheck.mjs": 20000,
   "tools/ship/wetGround-selfcheck.mjs": 20000,
-  "world/placeNames-selfcheck.mjs": 20000
+  "world/placeNames-selfcheck.mjs": 20000,
+  "gpu/builtinModels-selfcheck.mjs": 300000,
+  "tools/ship/engineCardRun-selfcheck.mjs": 300000,
+  "world/cityBlocks-selfcheck.mjs": 300000,
+  "tools/ship/headToHead195-selfcheck.mjs": 300000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -16923,7 +16939,7 @@
   "render/groundCover-selfcheck.mjs": true,
   "render/groundLight-selfcheck.mjs": true,
   "render/landTrees-selfcheck.mjs": true,
-  "render/relightHistory-selfcheck.mjs": false,
+  "render/relightHistory-selfcheck.mjs": true,
   "render/tsncDecode-selfcheck.mjs": true,
   "simulation/pictureTint-selfcheck.mjs": true,
   "tools/ship/afterstrikeBomber-selfcheck.mjs": true,
@@ -17030,17 +17046,17 @@
   "tools/ship/drawSurvey-selfcheck.mjs": true,
   "tools/ship/flyCatchGame-selfcheck.mjs": true,
   "tools/ship/flyDayCourt-selfcheck.mjs": true,
-  "tools/ship/flyDayCourtPage-selfcheck.mjs": false,
+  "tools/ship/flyDayCourtPage-selfcheck.mjs": true,
   "tools/ship/flyDayFollow-selfcheck.mjs": true,
   "tools/ship/flyDayLearnedPlume-selfcheck.mjs": true,
   "tools/ship/flyDayPlume-selfcheck.mjs": true,
   "tools/ship/flyDaySong-selfcheck.mjs": true,
-  "tools/ship/flyEscapeCopy-selfcheck.mjs": false,
+  "tools/ship/flyEscapeCopy-selfcheck.mjs": true,
   "tools/ship/flyEscapeJump-selfcheck.mjs": true,
-  "tools/ship/flyEscapeOn-selfcheck.mjs": false,
-  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": false,
+  "tools/ship/flyEscapeOn-selfcheck.mjs": true,
+  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": true,
   "tools/ship/flyEscapeSpeeds-selfcheck.mjs": true,
-  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": false,
+  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": true,
   "tools/ship/flyGfJump-selfcheck.mjs": true,
   "tools/ship/flyGfTwoStep-selfcheck.mjs": true,
   "tools/ship/flyTaste-selfcheck.mjs": true,
@@ -17048,13 +17064,13 @@
   "tools/ship/flyWindWalk-selfcheck.mjs": true,
   "tools/ship/headToHead169-selfcheck.mjs": true,
   "tools/ship/headToHead170-selfcheck.mjs": true,
-  "tools/ship/headToHead192-selfcheck.mjs": false,
+  "tools/ship/headToHead192-selfcheck.mjs": true,
   "tools/ship/headToHead193-selfcheck.mjs": true,
   "tools/ship/headToHead194-selfcheck.mjs": true,
   "tools/ship/hlsLive-selfcheck.mjs": true,
   "tools/ship/keptPrivate-selfcheck.mjs": true,
   "tools/ship/openUltronOrb-selfcheck.mjs": true,
-  "tools/ship/pageOpen-selfcheck.mjs": false,
+  "tools/ship/pageOpen-selfcheck.mjs": true,
   "tools/ship/peersCheckIn-selfcheck.mjs": true,
   "tools/ship/rainbow-selfcheck.mjs": true,
   "tools/ship/rokuTv-selfcheck.mjs": true,
@@ -17071,7 +17087,11 @@
   "tools/ship/vpxLoopR-selfcheck.mjs": true,
   "tools/ship/vpxLoopS-selfcheck.mjs": true,
   "tools/ship/wetGround-selfcheck.mjs": true,
-  "world/placeNames-selfcheck.mjs": true
+  "world/placeNames-selfcheck.mjs": true,
+  "gpu/builtinModels-selfcheck.mjs": true,
+  "tools/ship/engineCardRun-selfcheck.mjs": true,
+  "world/cityBlocks-selfcheck.mjs": true,
+  "tools/ship/headToHead195-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -18102,7 +18122,7 @@
   "physics/render/colour-selfcheck.mjs": 282,
   "physics/render/conductorFresnel-selfcheck.mjs": 382,
   "physics/render/dielectricWalk-selfcheck.mjs": 752,
-  "physics/render/directStrategy-selfcheck.mjs": 3021,
+  "physics/render/directStrategy-selfcheck.mjs": 3194,
   "physics/render/energyCompWgsl-selfcheck.mjs": 8859,
   "physics/render/energyCompensation-selfcheck.mjs": 8213,
   "physics/render/fresnel-selfcheck.mjs": 31,
@@ -18846,7 +18866,7 @@
   "tools/ship/decisionIndex-selfcheck.mjs": 228,
   "tools/ship/declaredCost-selfcheck.mjs": 2657,
   "tools/ship/deferralAudit-selfcheck.mjs": 238,
-  "tools/ship/definitionGates-selfcheck.mjs": 3637,
+  "tools/ship/definitionGates-selfcheck.mjs": 3086,
   "tools/ship/deletionArchive-selfcheck.mjs": 38,
   "tools/ship/deletionHarness-selfcheck.mjs": 869,
   "tools/ship/deliveredAssets-selfcheck.mjs": 46,
@@ -19602,7 +19622,7 @@
   "brain/pilotSubPolicy-selfcheck.mjs": 9461,
   "brain/seatGunnerGpu-selfcheck.mjs": 5116,
   "brain/subDuel-selfcheck.mjs": 3508,
-  "brain/subTask-selfcheck.mjs": 708,
+  "brain/subTask-selfcheck.mjs": 904,
   "render/spaceBackdrop-selfcheck.mjs": 634,
   "render/subAquariumSim-selfcheck.mjs": 8460,
   "tools/selfPlaySubTactics-selfcheck.mjs": 1561,
@@ -19711,7 +19731,7 @@
   "brain/pilotDronePolicy-selfcheck.mjs": 24958,
   "brain/pilotJetMlp-selfcheck.mjs": 2151,
   "brain/pilotJetPolicy-selfcheck.mjs": 2091,
-  "brain/pilotSubCircuit-selfcheck.mjs": 3044,
+  "brain/pilotSubCircuit-selfcheck.mjs": 3469,
   "brain/pilotSubCircuitState-selfcheck.mjs": 5389,
   "brain/pilotSubFish-selfcheck.mjs": 2562,
   "net/bridgeBase-selfcheck.mjs": 28,
@@ -20843,7 +20863,7 @@
   "render/groundCover-selfcheck.mjs": 1072,
   "render/groundLight-selfcheck.mjs": 3232,
   "render/landTrees-selfcheck.mjs": 4300,
-  "render/relightHistory-selfcheck.mjs": 20021,
+  "render/relightHistory-selfcheck.mjs": 38144,
   "render/tsncDecode-selfcheck.mjs": 2506,
   "tools/ship/afterstrikeBomber-selfcheck.mjs": 9028,
   "tools/ship/battleshipAim-selfcheck.mjs": 2974,
@@ -20942,27 +20962,27 @@
   "tools/ship/bomberWatchConfirm-selfcheck.mjs": 3963,
   "tools/ship/flyCatchGame-selfcheck.mjs": 2453,
   "tools/ship/flyDayCourt-selfcheck.mjs": 12148,
-  "tools/ship/flyDayCourtPage-selfcheck.mjs": 20030,
+  "tools/ship/flyDayCourtPage-selfcheck.mjs": 42103,
   "tools/ship/flyDayFollow-selfcheck.mjs": 1781,
   "tools/ship/flyDayPlume-selfcheck.mjs": 9418,
   "tools/ship/flyDaySong-selfcheck.mjs": 9773,
-  "tools/ship/flyEscapeCopy-selfcheck.mjs": 20013,
+  "tools/ship/flyEscapeCopy-selfcheck.mjs": 55798,
   "tools/ship/flyEscapeJump-selfcheck.mjs": 13394,
-  "tools/ship/flyEscapeOn-selfcheck.mjs": 20023,
-  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": 20012,
+  "tools/ship/flyEscapeOn-selfcheck.mjs": 29376,
+  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": 48049,
   "tools/ship/flyEscapeSpeeds-selfcheck.mjs": 13668,
-  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": 20027,
+  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": 43775,
   "tools/ship/flyGfJump-selfcheck.mjs": 7574,
   "tools/ship/flyGfTwoStep-selfcheck.mjs": 8259,
   "tools/ship/flyTaste-selfcheck.mjs": 9013,
   "tools/ship/flyWindAnt-selfcheck.mjs": 12241,
-  "tools/ship/headToHead192-selfcheck.mjs": 20017,
+  "tools/ship/headToHead192-selfcheck.mjs": 32055,
   "tools/ship/headToHead193-selfcheck.mjs": 14966,
   "tools/ship/headToHead194-selfcheck.mjs": 2028,
   "tools/ship/hlsLive-selfcheck.mjs": 2469,
   "tools/ship/keptPrivate-selfcheck.mjs": 1493,
   "tools/ship/openUltronOrb-selfcheck.mjs": 3141,
-  "tools/ship/pageOpen-selfcheck.mjs": 20026,
+  "tools/ship/pageOpen-selfcheck.mjs": 101233,
   "tools/ship/peersCheckIn-selfcheck.mjs": 1831,
   "tools/ship/rainbow-selfcheck.mjs": 8824,
   "tools/ship/rokuTv-selfcheck.mjs": 2021,
@@ -20993,7 +21013,11 @@
   "tools/ship/vpxLoopR-selfcheck.mjs": 93,
   "tools/ship/vpxLoopS-selfcheck.mjs": 162,
   "tools/ship/wetGround-selfcheck.mjs": 54,
-  "world/placeNames-selfcheck.mjs": 1084
+  "world/placeNames-selfcheck.mjs": 1084,
+  "gpu/builtinModels-selfcheck.mjs": 222,
+  "tools/ship/engineCardRun-selfcheck.mjs": 63,
+  "world/cityBlocks-selfcheck.mjs": 512,
+  "tools/ship/headToHead195-selfcheck.mjs": 336
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -21405,7 +21429,7 @@
   "physics/render/colour-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
   "physics/render/conductorFresnel-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
   "physics/render/dielectricWalk-selfcheck.mjs": "2026-12-18T19:28:37.361Z",
-  "physics/render/directStrategy-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
+  "physics/render/directStrategy-selfcheck.mjs": "2026-12-26T07:25:19.977Z",
   "physics/render/energyCompWgsl-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
   "physics/render/energyCompensation-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
   "physics/render/fresnel-selfcheck.mjs": "2026-12-11T21:00:57.996Z",
@@ -22149,7 +22173,7 @@
   "tools/ship/decisionIndex-selfcheck.mjs": "2026-12-18T14:57:41.134Z",
   "tools/ship/declaredCost-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/deferralAudit-selfcheck.mjs": "2026-12-11T19:10:40.056Z",
-  "tools/ship/definitionGates-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
+  "tools/ship/definitionGates-selfcheck.mjs": "2026-12-26T07:25:12.924Z",
   "tools/ship/deletionArchive-selfcheck.mjs": "2026-12-11T19:10:40.056Z",
   "tools/ship/deletionHarness-selfcheck.mjs": "2026-12-18T19:28:37.361Z",
   "tools/ship/deliveredAssets-selfcheck.mjs": "2026-12-11T19:10:40.056Z",
@@ -22905,7 +22929,7 @@
   "brain/pilotSubPolicy-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
   "brain/seatGunnerGpu-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
   "brain/subDuel-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
-  "brain/subTask-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
+  "brain/subTask-selfcheck.mjs": "2026-12-26T07:25:21.061Z",
   "render/spaceBackdrop-selfcheck.mjs": "2026-12-10T16:01:43.743Z",
   "render/subAquariumSim-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
   "tools/selfPlaySubTactics-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
@@ -23014,7 +23038,7 @@
   "brain/pilotDronePolicy-selfcheck.mjs": "2026-10-25T17:01:59.353Z",
   "brain/pilotJetMlp-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "brain/pilotJetPolicy-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
-  "brain/pilotSubCircuit-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
+  "brain/pilotSubCircuit-selfcheck.mjs": "2026-12-26T07:25:16.592Z",
   "brain/pilotSubCircuitState-selfcheck.mjs": "2026-11-27T17:58:53.294Z",
   "brain/pilotSubFish-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "net/bridgeBase-selfcheck.mjs": "2026-12-18T19:52:39.515Z",
@@ -24146,7 +24170,7 @@
   "render/groundCover-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "render/groundLight-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "render/landTrees-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
-  "render/relightHistory-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
+  "render/relightHistory-selfcheck.mjs": "2026-12-26T07:19:15.440Z",
   "render/tsncDecode-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/afterstrikeBomber-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/battleshipAim-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
@@ -24245,27 +24269,27 @@
   "tools/ship/bomberWatchConfirm-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/flyCatchGame-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/flyDayCourt-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
-  "tools/ship/flyDayCourtPage-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
+  "tools/ship/flyDayCourtPage-selfcheck.mjs": "2026-12-26T07:19:57.710Z",
   "tools/ship/flyDayFollow-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/flyDayPlume-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/flyDaySong-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
-  "tools/ship/flyEscapeCopy-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
+  "tools/ship/flyEscapeCopy-selfcheck.mjs": "2026-12-26T07:20:53.660Z",
   "tools/ship/flyEscapeJump-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
-  "tools/ship/flyEscapeOn-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
-  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
+  "tools/ship/flyEscapeOn-selfcheck.mjs": "2026-12-26T07:21:23.203Z",
+  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": "2026-12-26T07:22:11.455Z",
   "tools/ship/flyEscapeSpeeds-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
-  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
+  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": "2026-12-26T07:22:55.400Z",
   "tools/ship/flyGfJump-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/flyGfTwoStep-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/flyTaste-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/flyWindAnt-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
-  "tools/ship/headToHead192-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
+  "tools/ship/headToHead192-selfcheck.mjs": "2026-12-26T07:23:27.651Z",
   "tools/ship/headToHead193-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/headToHead194-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/hlsLive-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/keptPrivate-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/openUltronOrb-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
-  "tools/ship/pageOpen-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
+  "tools/ship/pageOpen-selfcheck.mjs": "2026-12-26T07:25:09.088Z",
   "tools/ship/peersCheckIn-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/rainbow-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/rokuTv-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
@@ -24296,7 +24320,11 @@
   "tools/ship/vpxLoopR-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/vpxLoopS-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
   "tools/ship/wetGround-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
-  "world/placeNames-selfcheck.mjs": "2026-12-26T02:35:30.511Z"
+  "world/placeNames-selfcheck.mjs": "2026-12-26T02:35:30.511Z",
+  "gpu/builtinModels-selfcheck.mjs": "2026-12-26T07:18:36.143Z",
+  "tools/ship/engineCardRun-selfcheck.mjs": "2026-12-26T07:18:36.388Z",
+  "world/cityBlocks-selfcheck.mjs": "2026-12-26T07:18:37.145Z",
+  "tools/ship/headToHead195-selfcheck.mjs": "2026-12-26T07:25:09.616Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -26342,9 +26370,9 @@
    752
   ],
   "physics/render/directStrategy-selfcheck.mjs": [
-   4058,
    2804,
-   3021
+   3021,
+   3194
   ],
   "physics/render/energyCompWgsl-selfcheck.mjs": [
    10552,
@@ -30039,9 +30067,9 @@
    238
   ],
   "tools/ship/definitionGates-selfcheck.mjs": [
-   2266,
    2320,
-   3637
+   3637,
+   3086
   ],
   "tools/ship/deletionArchive-selfcheck.mjs": [
    46,
@@ -33744,9 +33772,9 @@
    3508
   ],
   "brain/subTask-selfcheck.mjs": [
-   912,
    721,
-   708
+   708,
+   904
   ],
   "render/spaceBackdrop-selfcheck.mjs": [
    905,
@@ -34281,9 +34309,9 @@
    2091
   ],
   "brain/pilotSubCircuit-selfcheck.mjs": [
-   4048,
    2915,
-   3044
+   3044,
+   3469
   ],
   "brain/pilotSubCircuitState-selfcheck.mjs": [
    9459,
@@ -39131,7 +39159,8 @@
    4300
   ],
   "render/relightHistory-selfcheck.mjs": [
-   20021
+   20021,
+   38144
   ],
   "render/tsncDecode-selfcheck.mjs": [
    2506
@@ -39428,7 +39457,8 @@
    12148
   ],
   "tools/ship/flyDayCourtPage-selfcheck.mjs": [
-   20030
+   20030,
+   42103
   ],
   "tools/ship/flyDayFollow-selfcheck.mjs": [
    1781
@@ -39440,22 +39470,26 @@
    9773
   ],
   "tools/ship/flyEscapeCopy-selfcheck.mjs": [
-   20013
+   20013,
+   55798
   ],
   "tools/ship/flyEscapeJump-selfcheck.mjs": [
    13394
   ],
   "tools/ship/flyEscapeOn-selfcheck.mjs": [
-   20023
+   20023,
+   29376
   ],
   "tools/ship/flyEscapeOpenEye-selfcheck.mjs": [
-   20012
+   20012,
+   48049
   ],
   "tools/ship/flyEscapeSpeeds-selfcheck.mjs": [
    13668
   ],
   "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": [
-   20027
+   20027,
+   43775
   ],
   "tools/ship/flyGfJump-selfcheck.mjs": [
    7574
@@ -39470,7 +39504,8 @@
    12241
   ],
   "tools/ship/headToHead192-selfcheck.mjs": [
-   20017
+   20017,
+   32055
   ],
   "tools/ship/headToHead193-selfcheck.mjs": [
    14966
@@ -39488,7 +39523,8 @@
    3141
   ],
   "tools/ship/pageOpen-selfcheck.mjs": [
-   20026
+   20026,
+   101233
   ],
   "tools/ship/peersCheckIn-selfcheck.mjs": [
    1831
@@ -39582,6 +39618,18 @@
   ],
   "world/placeNames-selfcheck.mjs": [
    1084
+  ],
+  "gpu/builtinModels-selfcheck.mjs": [
+   222
+  ],
+  "tools/ship/engineCardRun-selfcheck.mjs": [
+   63
+  ],
+  "world/cityBlocks-selfcheck.mjs": [
+   512
+  ],
+  "tools/ship/headToHead195-selfcheck.mjs": [
+   336
   ]
  },
  "contended": {
@@ -42885,7 +42933,11 @@
   "tools/ship/vpxLoopR-selfcheck.mjs": true,
   "tools/ship/vpxLoopS-selfcheck.mjs": true,
   "tools/ship/wetGround-selfcheck.mjs": true,
-  "world/placeNames-selfcheck.mjs": true
+  "world/placeNames-selfcheck.mjs": true,
+  "gpu/builtinModels-selfcheck.mjs": false,
+  "tools/ship/engineCardRun-selfcheck.mjs": false,
+  "world/cityBlocks-selfcheck.mjs": false,
+  "tools/ship/headToHead195-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -46144,7 +46196,7 @@
   "render/groundCover-selfcheck.mjs": "alone",
   "render/groundLight-selfcheck.mjs": "alone",
   "render/landTrees-selfcheck.mjs": "alone",
-  "render/relightHistory-selfcheck.mjs": "capped",
+  "render/relightHistory-selfcheck.mjs": "alone",
   "render/tsncDecode-selfcheck.mjs": "alone",
   "simulation/pictureTint-selfcheck.mjs": "loaded",
   "tools/ship/afterstrikeBomber-selfcheck.mjs": "alone",
@@ -46251,17 +46303,17 @@
   "tools/ship/drawSurvey-selfcheck.mjs": "loaded",
   "tools/ship/flyCatchGame-selfcheck.mjs": "alone",
   "tools/ship/flyDayCourt-selfcheck.mjs": "alone",
-  "tools/ship/flyDayCourtPage-selfcheck.mjs": "capped",
+  "tools/ship/flyDayCourtPage-selfcheck.mjs": "alone",
   "tools/ship/flyDayFollow-selfcheck.mjs": "alone",
   "tools/ship/flyDayLearnedPlume-selfcheck.mjs": "loaded",
   "tools/ship/flyDayPlume-selfcheck.mjs": "alone",
   "tools/ship/flyDaySong-selfcheck.mjs": "alone",
-  "tools/ship/flyEscapeCopy-selfcheck.mjs": "capped",
+  "tools/ship/flyEscapeCopy-selfcheck.mjs": "alone",
   "tools/ship/flyEscapeJump-selfcheck.mjs": "alone",
-  "tools/ship/flyEscapeOn-selfcheck.mjs": "capped",
-  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": "capped",
+  "tools/ship/flyEscapeOn-selfcheck.mjs": "alone",
+  "tools/ship/flyEscapeOpenEye-selfcheck.mjs": "alone",
   "tools/ship/flyEscapeSpeeds-selfcheck.mjs": "alone",
-  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": "capped",
+  "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": "alone",
   "tools/ship/flyGfJump-selfcheck.mjs": "alone",
   "tools/ship/flyGfTwoStep-selfcheck.mjs": "alone",
   "tools/ship/flyTaste-selfcheck.mjs": "alone",
@@ -46269,13 +46321,13 @@
   "tools/ship/flyWindWalk-selfcheck.mjs": "loaded",
   "tools/ship/headToHead169-selfcheck.mjs": "loaded",
   "tools/ship/headToHead170-selfcheck.mjs": "loaded",
-  "tools/ship/headToHead192-selfcheck.mjs": "capped",
+  "tools/ship/headToHead192-selfcheck.mjs": "alone",
   "tools/ship/headToHead193-selfcheck.mjs": "alone",
   "tools/ship/headToHead194-selfcheck.mjs": "alone",
   "tools/ship/hlsLive-selfcheck.mjs": "alone",
   "tools/ship/keptPrivate-selfcheck.mjs": "alone",
   "tools/ship/openUltronOrb-selfcheck.mjs": "alone",
-  "tools/ship/pageOpen-selfcheck.mjs": "capped",
+  "tools/ship/pageOpen-selfcheck.mjs": "alone",
   "tools/ship/peersCheckIn-selfcheck.mjs": "alone",
   "tools/ship/rainbow-selfcheck.mjs": "alone",
   "tools/ship/rokuTv-selfcheck.mjs": "alone",
@@ -46292,7 +46344,11 @@
   "tools/ship/vpxLoopR-selfcheck.mjs": "loaded",
   "tools/ship/vpxLoopS-selfcheck.mjs": "loaded",
   "tools/ship/wetGround-selfcheck.mjs": "loaded",
-  "world/placeNames-selfcheck.mjs": "loaded"
+  "world/placeNames-selfcheck.mjs": "loaded",
+  "gpu/builtinModels-selfcheck.mjs": "alone",
+  "tools/ship/engineCardRun-selfcheck.mjs": "alone",
+  "world/cityBlocks-selfcheck.mjs": "alone",
+  "tools/ship/headToHead195-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {
