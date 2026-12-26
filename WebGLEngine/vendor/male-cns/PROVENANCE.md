@@ -464,3 +464,31 @@ The fetch then ran `tools/maleCnsGfOutputsExtract.py` twice (`python3 -I`, Pytho
 The extract's own line: 2 Giant Fibers (`DNp01`), 655 rows out of them onto 548 targets (0 not in the annotations); 2 via cells (`PSI`) with 289 rows onto 258 targets, of 25,568,639 rows read three times.
 
 It is the data that A Day in the Life's stage 16 tests (`brain/FLY_DAY_DEMO_WIP.md` section 29), and it was committed **UNREAD**. No synapse count in it was read or summed before the registered read; the reader (`tools/flyDayStage16Agg.mjs`) was committed before the fetch (c5e166eba). Only the extract's own line above, the fetch's printed hashes, and the record's versions, hashes and times were seen. Same licence and caution as the files above -- and one more: these weights are CHEMICAL synapses, while the classic Giant Fiber route to the jump muscle is a mixed synapse, so no count here can see its electrical half.
+
+## Where the wind cells of the Johnston's organ send -- wind-outputs.json, fly day stage 17a, 2026-12-25, the same route
+
+**This entry was left out when the file was committed (86b79b548, 2026-12-25) and written on 2026-12-26,** from the record that was committed with it. `wind-outputs.json` was read off the same three tables as `gf-outputs.json` (above), the copy fetched for stage 16. `tools/flyWindAntFetch.mjs` hashed them, and all three were the files above.
+
+The fetch then ran `tools/maleCnsWindExtract.py` twice (`python3 -I`, Python 3.13.18, pyarrow 27.0.0; 4.296 s and 4.426 s) with the wind prefixes `JO-C` and `JO-E`, the hearing prefixes `JO-A` and `JO-B`, the target `DNa02` and the reported types `PFL3`, `hDeltaC`, `hDeltaK` and `WPN`. The two runs gave the same file but for their `fetchedAt`. The file is 496,972 bytes, sha256 `d6cd2f2d914740f1e1c49d2e0d91dc0c6d9d6607628427d6749edc5f4bf03fb3`; its record is `brain/flyDay-stage17.fetch.json`.
+
+It is the data that A Day in the Life's stage 17a tests (`brain/FLY_DAY_DEMO_WIP.md` section 30). It was committed **UNREAD**, after its reader (`tools/flyDayStage17Agg.mjs`, 74fa076bb). Same licence and caution as the files above.
+
+## The taste cells, the proboscis motor neuron MN9 and the scale of a synapse -- taste-circuit.json, fly day stage 19a, 2026-12-26, the same route
+
+`taste-circuit.json` was read off the same three tables as `gf-outputs.json` and `wind-outputs.json` (above), the copy fetched for stage 16. They were not fetched again. `tools/flyTasteFetch.mjs` hashed all three, and each was byte for byte the file above:
+- `body-annotations-male-cns-v1.0-minconf-0.5.feather`: 14,483,314 bytes, sha256 `2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2`
+- `connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather`: 502,169,298 bytes, sha256 `5c536423a62a688e59e7b441f9c04d6272c9a1f017e35814cf561f8c275d9e9e`
+- `body-neurotransmitters-male-cns-v1.0.feather`: 43,282,834 bytes, sha256 `95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621`
+
+**It also holds computed numbers of a second animal.** The scale and the comparison need the female's brain, so the fetch read three FlyWire files that are on this machine and are **not in this repository** (`brain/FLYSIM_REVIEW.md` says why):
+- `Connectivity_783.parquet`: 100,804,642 bytes, sha256 `efeb23fb99098e9c390f6869969b2a121a2ee92c833cfc45ecb2c1d8e1af0347`
+- `Completeness_783.csv`: 3,327,347 bytes, sha256 `bbb847a4cc2caaa7a16349722d220c087317b946d148d4d592d94d250617a311`
+- `Supplemental_file1_neuron_annotations.tsv`: 31,720,298 bytes, sha256 `b214970b55d2fbe0853bba536fdcb9e28730f4eb7ab06f600491df795da683cd`
+
+Of hers the file holds type names, counts and computed numbers only: not one neuron id and not one connection. Cite, for those: Shiu et al. 2024 (the first two files), and for FlyWire v783 and its annotations Dorkenwald et al. 2024, Schlegel et al. 2024, Matsliah et al. 2024, Berg et al. 2026 and Tastekin et al. 2026.
+
+The fetch then ran `tools/maleCnsTasteExtract.py` twice, both at once (`python3 -I`, Python 3.13.18, numpy 2.5.3, pyarrow 27.0.0; 13.009 s and 13.35 s), with section 31.2's rules as `brain/flyTaste.mjs` states them. The two runs gave the same file but for their `fetchedAt`, and the same graph. The file is 264,601 bytes, sha256 `1f1db2333d7339fc5897f3e45ab497571cafb0ced43b4b08a4147bb48b268bb7`; its record is `brain/flyDay-stage19.fetch.json`. The graph (every edge between two of his bodies with a superclass, 206,647,752 bytes, sha256 `c3429a41188fc932a3e2efebb8081958ab9e23761654947dc267646bc69ec604`) is too big for the repository and stays outside it.
+
+The extract's own line: 211577 bodies, 166700 with a superclass, 146271 of the brain; 25568639 weight rows read, 25560079 between two classed bodies, 21868526 in the brain; hers: 138639 neurons, 15091983 connections.
+
+It is the data that A Day in the Life's stage 19 tests (`brain/FLY_DAY_DEMO_WIP.md` section 31), and it was committed **UNREAD**. No taste cell, motor neuron, sum or scale in it was read before the registered read; the reader (`tools/flyDayStage19aAgg.mjs`) was committed before the fetch (d696b805a). Only the extract's own line above, the fetch's printed hashes, and the record's versions, hashes and times were seen. Same licence and caution as the files above.
