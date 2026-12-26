@@ -8198,3 +8198,65 @@ Each row is weighed once, in the read that can weigh it. **A row that needs a gr
 - **Names the rule cannot see.** If the release writes several types in one name, or calls a taste cell something the list does not have, the rule leaves it out. Item 2's list is the only place that would show.
 - **The rehearsal's male was her,** so it could not show how his tables differ from hers in anything but size and one doubled count.
 - **Python's half off this machine:** the extract was run with Python 3.13.18, numpy 2.5.3 and pyarrow 27.0.0 only.
+
+### 31.8 THE READ OF 19a (2026-12-26, once, after the fetch was committed unread at a4fe5bd56): every row came
+
+**The read:** `node tools/flyDayStage19aAgg.mjs` on `vendor/male-cns/taste-circuit.json` (264,601 bytes, sha256 `1f1db2333d7339fc…`). The extract had run twice (13.0 and 13.3 s) and given one file and one graph.
+
+| row | result | forecast | term |
+|---|---|---|---|
+| FETCH | **CAME**: all 18 checks hold | 0.93 | 0.0049 |
+| NAMED | **CAME**: sugar 12 left and 11 right, bitter 19 and 19, MN9 one a side | 0.78 | 0.0484 |
+| SCALE | **CAME**: k = 1.7462 over 5,372 types, the middle half 1.40 to 2.23 | 0.80 | 0.0400 |
+| PATH-SUGAR | **CAME**: +45.2 synapses' worth onto the relay (hers +24.1) | 0.88 | 0.0144 |
+| PATH-BITTER | **CAME**: −29.6 (hers −9.1) | 0.80 | 0.0400 |
+
+**BRIER, 19a: 0.0295 over 5.**
+
+**What it says**
+
+- **The release names every cell the stage needs.** The relay came by its name: the release's `type` for the pair is GNG108, and its `flywireType` is CB0553. There is no clash, no named cell was left out, and no taste cell is blank: the ear's warning (31.1) did not repeat here.
+- **One of his synapses is worth 0.573 of hers.** The other cuts agree: 1.754 over every class, and 1.719 over the 250 types that the sugar and bitter cells synapse on.
+- **The wiring points the way it does in her.** At the scale, sugar's push onto the relay is 25.9 against her 24.1, almost the same. Bitter's hold is 16.9 against her 9.1, 1.87 times as strong (computed).
+
+**What it does not say:** that any cell fires. A sum over two steps knows nothing of thresholds. That is 19b's question.
+
+**Reported, never scored**
+
+| type | her table calls it | his cells, left + right | hers | his synapses out a cell | hers | his sum onto the relay | at the scale | hers |
+|---|---|---|---|---|---|---|---|---|
+| LB1a | bitter | 6 + 5 | 8 + 8 | 314 | 98 | −4.8 | −2.7 | −2.5 |
+| LB1b | bitter | 3 + 3 | 3 + 4 | 908 | 347 | −3.9 | −2.2 | −2.1 |
+| LB1c | bitter | 9 + 7 | 5 + 6 | 817 | 226 | −19.3 | −11.1 | −2.7 |
+| LB1d | bitter | 1 + 4 | 5 + 3 | 293 | 136 | −1.6 | −0.9 | −1.7 |
+| LB1e | glutamate | 11 + 8 | 11 + 12 | 371 | 274 | −3.5 | −2.0 | −6.1 |
+| LB2a | aversive (putative) | 2 + 2 | 2 + 2 | 484 | 322 | 0.0 | 0.0 | −0.2 |
+| LB2b | aversive (putative) | 1 + 2 | 2 + 2 | 683 | 422 | 0.0 | 0.0 | +0.1 |
+| LB2c | aversive (putative) | 3 + 3 | 3 + 4 | 496 | 321 | +0.1 | 0.0 | 0.0 |
+| LB3a | water | 9 + 8 | 15 + 15 | 273 | 132 | +4.2 | +2.4 | +1.6 |
+| LB3b | sugar / low salt | 5 + 6 | 13 + 12 | 356 | 148 | +5.2 | +3.0 | +3.9 |
+| LB3c | **sugar** | 12 + 11 | 20 + 12 | 480 | 252 | +45.2 | +25.9 | +24.1 |
+| LB3d | high salt / heavy metal | 11 + 15 | 15 + 14 | 381 | 241 | +35.7 | +20.4 | +17.0 |
+| LB4a | attractive (putative) | 2 + 2 | 2 + 2 | 538 | 434 | +0.1 | 0.0 | 0.0 |
+| LB4b | attractive (putative) | 4 + 4 | 4 + 6 | 339 | 247 | +2.0 | +1.2 | +2.8 |
+
+- **He has fewer of the driven cells:** 23 sugar cells against 32, 38 bitter against 42, 17 water against 30, 11 LB3b against 25. The release gives them no taste of its own: its `subclass` says where the bristle is, and its receptor column is empty for all of them.
+- **The relay is not his MN9's strongest input.** It gives 5.8% of that input (381 synapses) against 7.8% (900) in her, and is third in his list where it is first in hers. By the wiring rule alone the relay would have been another cell.
+- His right side over his left is 1.06; hers is 1.10.
+
+**Seen after the read, and before any run** (from the committed file, his graph, the release's annotations and her files; none of it is a row)
+
+- **The same cells excite MN9 most in both animals.** A descending type, DNge062, comes first in each (556 synapses on his two cells, 1,209 on hers). The next four are the same central types under other names: GNG108 is CB0553, GNG120 is CB0493, GNG117 is CB0216 and GNG234 is CB0893.
+- **His right MN9 is a poor reconstruction.** The release marks it "RT Hard to trace". It has 556 input synapses where the left one has 6,012, from the same kinds of cells in small numbers. Hers have 5,886 and 5,579. Six more of his brain's 107 motor neurons carry that mark. NAMED only asks that the cell be there, and it is.
+- **So the last step is thin, on the left as well.** At the scale, the relay's synapses on his two MN9 cells come to 218 against her 900, about a quarter. On the left cell alone they come to 203 against 473, 0.43 of hers (computed).
+- **This points against DRIVES.** MN9's rate is the mean of the two cells, so if the right one stays silent the left one has to reach 40 Hz alone. The bars, the arms and the forecasts stay as they are: DRIVES keeps its 0.50, which was written before any of this was known.
+
+**One addition, made here, before any run: THE LEFT CELL ALONE.** It is not a row, it has no forecast, and it enters no score. A miss that comes from a broken cell should be told apart from one that comes from the wiring. So the read of 19b will also set his left MN9 beside her left MN9 in the same arms, by the same bars: at least 20 Hz; half to twice hers; under 2 Hz for bitter alone; at most 0.8 times with bitter added; at most half with the relay silenced. The reader prints each side of every arm already, so no code changes for it.
+
+**To read it again later:** the file does not change after a4fe5bd56, and the same command reads it.
+
+**NOT CHECKED**
+
+- 31.6's and 31.7's lists stand.
+- **Why the right MN9 is so small.** The mark is the release's own; the images were not looked at.
+- **Whether the taste names are right.** They are the release's, matched to hers by its authors. His `flywireType` often holds a wider name (LB3 for all of LB3a to LB3d; LB1a and LB1d together), so the finer split rests on his `type` column alone.
