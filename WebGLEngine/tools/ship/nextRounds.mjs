@@ -6867,10 +6867,10 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "splat-depth-term-signs",
-        blocker: "OPEN -- the arithmetic was confirmed on 2026-12-25; no picture has been compared yet.",
-        what: "In both splat renderers the depth column of the projection's Jacobian has the wrong sign (the slope of fx*x/z came out +96.0 by finite differences, the shaders use -96.0): render/splatRendererGPU.mjs and render/SplatRenderer.js; engine/SplatRenderer.js is still to be looked at. render/SplatRenderer.js also writes the rows of its rotation where columns belong (quatToMat), so every splat is turned the opposite way; its WebGPU twin does not. Splats well off the middle of the picture are stretched the wrong way.",
-        how: "Draw one long, thin, tilted splat near the edge of the picture with both renderers and hold it against its true outline, projected point by point. Fix whichever differs.",
-        why: "Found while making Splat Walk show its scene. It draws, so it was left alone.",
+        blocker: "CLOSED 2026-12-25 -- all three splat renderers draw a long, thin, tilted splat's true outline in every corner of the picture (tools/ship/splatRendererGPU-selfcheck.mjs, section 4: `--outline`).",
+        what: "The three splat renderers against a splat's own points put through the camera one by one. Four faults, two more than were known: the depth column of the projection's Jacobian had the wrong sign in all three; engine/SplatRenderer.js and render/splatRendererGPU.mjs added their one-pixel blur to a variance without squaring it, a blur of sqrt(height/2) pixels (19 on a 720-line screen) over every splat; render/SplatRenderer.js turned each splat the opposite way (the rotation's rows where columns belong) and mirrored it top to bottom (a downward pixel axis against an upward one).",
+        how: "Fixed at the source, in the shaders and in the check's own CPU copy, which had held the wrong formula too.",
+        why: "Scans were smeared or prickly instead of sharp. Not yet seen on a real graphics card.",
     },
     {
         id: "engine-on-the-gtx-1080",

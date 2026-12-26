@@ -101,10 +101,11 @@ out vec2 vQuadPx;                                // this corner's pixel offset f
 mat3 quatToMat(vec4 q) {
     // q = (w, x, y, z), assume normalized
     float w = q.x, x = q.y, y = q.z, z = q.w;
+    // GLSL's mat3() takes COLUMNS. Until 2026-12-25 the rows stood here, so every splat was turned the opposite way.
     return mat3(
-        1.0 - 2.0*(y*y + z*z),  2.0*(x*y - z*w),         2.0*(x*z + y*w),
-        2.0*(x*y + z*w),         1.0 - 2.0*(x*x + z*z),  2.0*(y*z - x*w),
-        2.0*(x*z - y*w),         2.0*(y*z + x*w),         1.0 - 2.0*(x*x + y*y)
+        1.0 - 2.0*(y*y + z*z),  2.0*(x*y + z*w),         2.0*(x*z - y*w),
+        2.0*(x*y - z*w),         1.0 - 2.0*(x*x + z*z),  2.0*(y*z + x*w),
+        2.0*(x*z + y*w),         2.0*(y*z - x*w),         1.0 - 2.0*(x*x + y*y)
     );
 }
 
@@ -133,10 +134,12 @@ void main() {
     // the whole picture. The slant is held to 1.3 times the view's own, as in the original 3D Gaussian Splatting renderer.
     float limY = 1.3 * uTanFov * z, limX = limY * uViewport.x / uViewport.y;
     viewCenter.xy = clamp(viewCenter.xy, vec2(-limX, -limY), vec2(limX, limY));
+    // Pixels here run UP, as in vQuadPx and pxCenter below, and x' = fx*x/z with z = -viewCenter.z grows with viewCenter.z: every
+    // term is +. Until 2026-12-25 the y row was -fy (each splat mirrored top to bottom) and the depth column had the wrong sign.
     mat3 J = mat3(
         fx / z,    0.0,        0.0,
-        0.0,      -fy / z,     0.0,
-        -fx * viewCenter.x / (z*z),   fy * viewCenter.y / (z*z),  0.0
+        0.0,       fy / z,     0.0,
+        fx * viewCenter.x / (z*z),   fy * viewCenter.y / (z*z),  0.0
     );
     // (Column-major: the 3rd column zeros means the 2D-projected covariance
     //  is the 2x2 upper-left of J * Sigma3D_v * J^T.)

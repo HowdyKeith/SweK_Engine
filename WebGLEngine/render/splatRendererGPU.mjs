@@ -9,7 +9,7 @@
 // camera moves.
 //
 // THE MATH IS engine/SplatRenderer.js's (v342: Kerbl et al. 2023's covariance projection), ported line for line to WGSL: Σ = R·S²·Rᵀ, T = J·W,
-// Σ₂ = T·Σ·Tᵀ with a one-pixel blur on the diagonal, the conic (c, -b, a)/det, a 3σ square from the larger eigenvalue, a splat behind z = 0.01 or with a
+// Σ₂ = T·Σ·Tᵀ with a sub-pixel blur (0.3 px squared) on the diagonal, the conic (c, -b, a)/det, a 3σ square from the larger eigenvalue, a splat behind z = 0.01 or with a
 // non-positive determinant culled, alpha = min(0.99, sigmoid(opacity)·exp(power)) and dropped below 0.003. tools/ship/splatRendererGPU-selfcheck.mjs
 // holds the pixels to a CPU evaluation of exactly this.
 //
@@ -71,14 +71,15 @@ fn vs(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> VOut 
     let cov3D = M * transpose(M);
     let fx = F.proj[0][0];
     let fy = F.proj[1][1];
-    let J = mat3x3<f32>(vec3<f32>(fx / z, 0.0, 0.0), vec3<f32>(0.0, fy / z, 0.0), vec3<f32>(-fx * viewP.x / (z*z), -fy * viewP.y / (z*z), 0.0));
+    // the depth column is + : x' = fx*x/z with z = -viewP.z, so it grows with viewP.z (2026-12-25; until then - )
+    let J = mat3x3<f32>(vec3<f32>(fx / z, 0.0, 0.0), vec3<f32>(0.0, fy / z, 0.0), vec3<f32>(fx * viewP.x / (z*z), fy * viewP.y / (z*z), 0.0));
     let W = mat3x3<f32>(F.view[0].xyz, F.view[1].xyz, F.view[2].xyz);
     let T = J * W;
     let cov2D = T * cov3D * transpose(T);
-    let blur = 2.0 / F.viewport.y;
-    let a = cov2D[0][0] + blur;
+    let px = vec2<f32>(2.0 / F.viewport.x, 2.0 / F.viewport.y);   // a pixel in NDC. cov2D is a variance, so it goes in SQUARED (until 2026-12-25 it did not: 19 px of blur on a 720-line screen)
+    let a = cov2D[0][0] + 0.3 * px.x * px.x;
     let b = cov2D[0][1];
-    let c = cov2D[1][1] + blur;
+    let c = cov2D[1][1] + 0.3 * px.y * px.y;
     let det = a * c - b * b;
     if (det <= 0.0) { return o; }
     let mid = 0.5 * (a + c);

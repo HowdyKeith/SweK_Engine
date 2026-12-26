@@ -124,18 +124,19 @@ void main() {
     mat3 J = mat3(
         vec3(fx / z, 0.0, 0.0),
         vec3(0.0, fy / z, 0.0),
-        vec3(-fx * viewP.x / (z*z), -fy * viewP.y / (z*z), 0.0)
+        vec3(fx * viewP.x / (z*z), fy * viewP.y / (z*z), 0.0)   // + : x' = fx*x/z with z = -viewP.z, so it GROWS with viewP.z (2026-12-25; until then - )
     );
     mat3 W = mat3(u_view);
     mat3 T = J * W;
     mat3 cov2D = T * cov3D * transpose(T);
 
-    // Add ~1-pixel isotropic blur to avoid singular matrices at very
-    // tiny splats. In NDC units 2/height ≈ 1 pixel in y.
-    float blurNDC = 2.0 / u_viewport.y;
-    float a = cov2D[0][0] + blurNDC;
+    // A sub-pixel blur, so a tiny splat has no singular matrix: 0.3 px squared, as in the original 3D Gaussian Splatting renderer.
+    // cov2D is a VARIANCE, so a pixel (2/size in NDC) goes in SQUARED. Until 2026-12-25 it went in as 2/height, not squared: a blur
+    // of sqrt(height/2) pixels, 19 on a 720-line screen, over every splat.
+    vec2 px = 2.0 / u_viewport;
+    float a = cov2D[0][0] + 0.3 * px.x * px.x;
     float b = cov2D[0][1];
-    float c = cov2D[1][1] + blurNDC;
+    float c = cov2D[1][1] + 0.3 * px.y * px.y;
     float det = a * c - b * b;
     if (det <= 0.0) {
         gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -380,7 +381,7 @@ void main() {
         gl.uniformMatrix4fv(this.u_proj, false, projMat);
         gl.uniform3f(this.u_off, this.position[0], this.position[1], this.position[2]);
         gl.uniform1f(this.u_ws,  this.scale);
-        // Viewport: needed for the ~1-pixel blur term that prevents
+        // Viewport: needed for the sub-pixel blur term that prevents
         // singular cov2D matrices. Read live so canvas resizes work.
         gl.uniform2f(this.u_viewport, gl.drawingBufferWidth, gl.drawingBufferHeight);
         gl.uniform1i(this.u_shK, this.shK);
