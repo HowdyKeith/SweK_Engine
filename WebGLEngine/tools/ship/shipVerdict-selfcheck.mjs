@@ -433,6 +433,24 @@ console.log("\n8c. the pages are opened before verify, and a page that does not 
         const not = await run({ code: 3, tail: "[pages] NOT RUN, and that is not a pass: no browser here" }), odd = await run({ code: 0, tail: "[pages] opening 3 of 510 pages" }), dead = await run({ code: null, tail: "" });
         ok("!! *** pages that were not opened, a last line that disagrees with the exit status, and a check that died are none of them a pass ***", [not, odd, dead].every((r) => r.code === 1 && !r.ran) && /DO NOT SHIP -- NOT RUN: the pages were not opened: no browser here/.test(not.last) && /NO VERDICT/.test(odd.last) && /NO VERDICT: the page check did not finish/.test(dead.last), [not, odd, dead].map((r) => r.last).join(" | "));
         ok("...nor is an exit status that the page check does not have (2 is an option it refused), whatever its last line says", SV.pagesVerdict({ code: 2, tail: "[pages] ALL OPEN -- 3 of 3" }).ok === false && /NO VERDICT: .*\(exit 2\)/.test(SV.pagesVerdict({ code: 2, tail: "" }).reason) && SV.pagesVerdict({ code: 0, tail: "[pages] ALL OPEN -- 3 of 3" }).ok === true);
+        // 2026-12-26 -- the label is asked between the pages and verify too. SABOTAGED: the ask after the pages removed -> 2 RED (both rows below; the spent label is then found only after verify); its refusal not acted on
+        // -> 1 RED (the second row: verify RAN and the last line said SHIP). Restored by checksum.
+        const labelled = async (answerOf) => {
+            fs.rmSync(ran, { force: true });
+            const lines = [], order = []; let code = null;
+            await SV.main({ eng: ENG, argv: ["--version", "v9001"], verifyPath: standIn, preflight: () => [], scan: () => ({ scanned: 1, hits: [] }), nextStep: null,
+                            pages: async () => { order.push("pages"); return { code: 0, tail: "[pages] ALL OPEN -- 3 of 3 pages open with nothing new wrong; 21 s" }; },
+                            labelCheck: async () => { order.push(fs.existsSync(ran) ? "label after verify" : "label"); return answerOf(order.filter((o) => o.startsWith("label")).length); },
+                            out: (m) => lines.push(...String(m).split("\n")), exit: (c) => { if (code === null) code = c; } });
+            for (const sig of SV.CATCHABLE) process.removeAllListeners(sig);
+            const t = lines.filter((l) => l.trim());
+            return { code, order: order.join(", "), ran: fs.existsSync(ran), t, last: t[t.length - 1] || "" };
+        };
+        const moved = await labelled((n) => ({ ok: true, fetched: n === 2, refusal: null }));
+        ok("!! *** the label is asked again between the pages and verify, so verify's own version check never reads branch heads that moved while the pages opened ***",
+            moved.code === 0 && moved.ran && moved.order === "label, pages, label, label after verify" && moved.t.some((l) => l === "[ship] label v9001 asked again after the pages: still free (every branch head fetched first)"), moved.order);
+        const spent = await labelled((n) => (n === 2 ? { ok: false, fetched: true, refusal: "v9001 is already spent on refs/remotes/origin/FIXTURE" } : { ok: true, fetched: false, refusal: null }));
+        ok("...and a label spent while the pages opened is refused there: verify is never started, and the last line says NOT RUN", spent.code === 1 && !spent.ran && spent.order === "label, pages, label" && /^\[ship\] DO NOT SHIP -- NOT RUN: the label v9001 is not free/.test(spent.last), `${spent.order}; ${spent.last}`);
         ok("the REAL verify opens the pages with openPages.mjs; a stand-in, or a run without its sweep, opens none unless a check is passed",
             SV.chosenPages({ verifyPath: null, env: {} }) === SV.openThePages && SV.chosenPages({ verifyPath: "x.mjs", env: {} }) === null && SV.chosenPages({ verifyPath: null, env: { SWEK_QUICKSWEEP: "0" } }) === null && (await run(null)).ran === true &&
             /path\.join\(eng, "tools", "ship", "openPages\.mjs"\)/.test(String(SV.openThePages)) && fs.existsSync(path.join(ENG, "tools", "ship", "openPages.mjs")));

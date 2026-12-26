@@ -31,7 +31,7 @@ and reports a spurious ENOENT from the repo root.
   Use both: the version for the bump, the closing as the `sinceNNN` key of this round's gateSweep ledger entry.
   `node tools/ship/versionPreflight.mjs vNNNN` refuses a number while ANY branch copy is behind the remote (it names
   the fetch), and refuses a ledger closing another unmerged branch already declares for a different round.
-  shipVerdict asks about the label again before and after verify, fetching if the view is stale; a label lost in
+  shipVerdict asks about the label before the pages, again after them and once more after verify, fetching if the view is stale; a label lost in
   that window ends DO NOT SHIP. If it is refused: take the next number `--next` names and re-bump.
 
 ## 1. Version bumps (two files, same note)

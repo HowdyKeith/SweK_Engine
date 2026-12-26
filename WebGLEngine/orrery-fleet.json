@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "49b5c59c7a3c34dbde1ff7f9d3689b6042fa3359",
+ "head": "0b694fc5db6ce5496fc94d3f50a32af7751861e9",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1862,7 +1862,7 @@
    },
    {
     "path": "main.js",
-    "bytes": 3901267,
+    "bytes": 3901532,
     "sha": "958010c0a13a0ab11b72c204b063b01e13b6a19e"
    },
    {
@@ -3022,7 +3022,7 @@
    {
     "path": "brain/pilotSubCircuit-selfcheck.mjs",
     "bytes": 40462,
-    "sha": "d4cc23c4ec8beb962f40866504b88fc497abc964"
+    "sha": "0b694fc5db6ce5496fc94d3f50a32af7751861e9"
    },
    {
     "path": "brain/pilotSubFish-selfcheck.mjs",

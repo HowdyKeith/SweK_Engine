@@ -384,15 +384,15 @@ export async function main({ eng, argv = [], verifyPath = null, preflight = unde
     }
     // v4871 -- the label, before the sweep is paid for (see checkLabel)
     const version = versionArg(argv), lc = version ? chosenLabelCheck({ eng, verifyPath, labelCheck }) : null;
-    if (lc) {
-        const before = await lc(version);
-        if (!before.ok) {
-            out(labelRefusedTrailer(version, before));
-            exit(1);
-            return { ship: false, notRun: true, reason: `NOT RUN: the label ${version} is not free -- ${before.refusal}` };
-        }
-        out(`[ship] label ${version}: free on every branch${before.fetched ? " (every branch head fetched first)" : ""}`);
-    }
+    // asks, prints `said` when the label is free and returns null; a refusal ends the run before verify is started
+    const askLabel = async (said) => {
+        const a = await lc(version);
+        if (a.ok) { out(`[ship] label ${version}${said}${a.fetched ? " (every branch head fetched first)" : ""}`); return null; }
+        out(labelRefusedTrailer(version, a));
+        exit(1);
+        return { ship: false, notRun: true, reason: `NOT RUN: the label ${version} is not free -- ${a.refusal}` };
+    };
+    if (lc) { const no = await askLabel(": free on every branch"); if (no) return no; }
     const openPages = chosenPages({ eng, verifyPath, pages, env });
     if (openPages) {
         const p = pagesVerdict(await openPages(eng, (c) => { child = c; }));
@@ -403,6 +403,10 @@ export async function main({ eng, argv = [], verifyPath = null, preflight = unde
             return { ship: false, notRun: true, reason: p.reason };
         }
         out(`[ship] pages: ${p.reason}`);
+        // 2026-12-26 (v4953) -- *** AND THE LABEL ONCE MORE, BETWEEN THE PAGES AND VERIFY. *** The pages took 483 s in v4953's first verdict, the rig's queue pushes its branch about every
+        // six minutes, and verify refuses a view that is behind the remote on ANY branch head: its first row went red and a 40-minute sweep followed that could no longer ship. Asked here,
+        // a stale view is fetched about a second before verify looks at it, and a label spent while the pages opened is refused before the sweep.
+        if (lc) { const no = await askLabel(" asked again after the pages: still free"); if (no) return no; }
     }
     const verify = await runProcess(process.execPath, [verifyPath || path.join(eng, "tools", "ship", "verify.mjs"), ...argv],
                                     { cwd: eng, echo: true, onChild: (p) => { child = p; } });
