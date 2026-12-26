@@ -386,8 +386,31 @@ export const NEXT_ROUNDS = [
         note: "H194 asks both halves at once: from how many bodies the card beats this CPU (a sweep of hinge chains, 6 to 384 bodies), and whether NeDO's step is nearer the exact answer than L-BFGS given at least the same milliseconds, on a hinge chain, a heap of boxes and a 48-link chain. The device network agrees with the float64 port to 3.9e-6 on direction and 1.3e-7 on scales (software card); check 1 refuses a software adapter, so the round can only be weighed on Greener.",
     },
     {
-        id: "rigid-reference-that-converges",
+        id: "rigid-settled-reference",
+        title: "a rigid convergence test that needs no floor arithmetic, and the re-grade H194 is still waiting for",
+        what: "H195 measured, over 120 graded steps of CHAIN, HEAP and CHAIN48, that H178's rigid reference is ON its minimum: patient passes from "
+            + "three starts taking 0 to 2,272 iterations find nothing lower, the largest fall being 7.75e-12 of the energy and the largest rise "
+            + "9.29e-14, against a bar of 1e-9. So the reference is sound and only its CONVERGENCE TEST is wrong. H195's own proposal, "
+            + "max(accept, 20 x sqrt(2 eps |E| k)), is not the fix: it reads 21.33 at one step of CHAIN48 (past its own 20), and on cloth it is loose "
+            + "by four orders -- DRAPE's floor computes as 6.20e-8 while DRAPE converges at 8.29e-11. The formula uses the TOTAL energy and the "
+            + "LARGEST diagonal curvature, where what matters is the energy's varying part along the direction still being walked. H195 also came "
+            + "back NOT WEIGHED on a clause it had added itself hours earlier: at least one patient pass must take an iteration, which fails on the "
+            + "six HEAP steps that are already solved exactly (free flight, energy 3.8e-30, gradient 2.9e-13) -- the clause cannot tell 'nothing was "
+            + "tested' from 'there was nothing to test'.",
+        how: "Register a round whose convergence test IS the settled one, since that is what H195 showed works and it needs no curvature estimate at "
+            + "all: a step counts as solved when a patient pass from an independent start finds no lower energy than the reference, by more than a "
+            + "bar fixed before the run. Carry the qualification H195's clause lacked: a step where the reference itself took 0 iterations and the "
+            + "gradient is already at 1e-12 is solved, not untested, and the check must say so in those words rather than demand an iteration. Then "
+            + "re-grade H194 under it -- its gaps are already recorded and were measured against this same reference, so only the check changes -- "
+            + "and re-grade H178, H187 and H191, whose gaps are all distances from an answer nothing has been able to better.",
+        why: "H194 is still NOT WEIGHED, and so now is H195. Both failed on convergence tests rather than on anything either round set out to measure, "
+            + "while the thing both needed -- that the reference is at the minimum -- is now measured and holds.",
+        where: "here on the CPU; the equal-time half still needs the card and a cost curve past 160 iterations",
         blocker: "OPEN",
+    },
+    {
+        id: "rigid-reference-that-converges",
+        blocker: "CLOSED 2026-12-26 by H195 (run, NOT WEIGHED on check 2; the reference's answer is the minimum, the floor estimate is not a sound test)",
         what: "H178's reference does not converge on a hinge chain, and H194 is the first rigid round that asked it to: CHAIN 0 of 40 graded steps, CHAIN48 0 of 40, HEAP 6 of 40 and those six are free-fall steps that need no solving. Measured on the sandbox CPU afterwards: from a largest gradient of 13 to 17 it reaches 1.9e-6 to 9.4e-5 in 200 to 400 iterations and stalls, four to six orders above the absolute 1e-10 it is asked for. H116's fallback, run the way H193's minimise runs it, stops in 0 to 28 ms and improves that by at most 3x. The chain's hinge springs make rotation about 66 times stiffer than translation (curvature 1.52e7 against 2.29e5, a 160x spread) where the heap's spread is 7.5x and the stack's 16x.",
         how: "Register a round that finds a reference which converges on the rigid worlds, then re-grades H194 under it. Three things to try, in order of how much they are the suspected cause: rescale the rotation unknowns so their curvature matches translation's (they are carried in tenths of a metre, which is a guess H178 made and nothing has tested); run the fallback the way H193 does, which H194 failed to (referenceOf calls rigidLbfgs, which hands cfg to lbfgs, and lbfgs knows nothing of fallback -- the fallback lives in minimise and runScene); and only if neither works, a convergence test relative to each step's own starting gradient, registered at a bar chosen BEFORE the run and not fitted to what the chain happens to reach. Re-grade H178, H187 and H191 under whatever converges.",
         why: "Every rigid gap on record is a distance from a stalled answer, not from the exact one, and the one equal-time comparison H194 could make is circular: the reference is L-BFGS, so an L-BFGS arm run longer resembles it by construction. Until a reference converges on a hinge chain, no rigid equal-time question can be answered.",
