@@ -6874,10 +6874,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "engine-on-the-gtx-1080",
-        blocker: "HARDWARE -- needs the GTX 1080 rig (Greener) and the owner's go-ahead for a peer job.",
+        blocker: "CLOSED 2026-12-25 -- run on Greener as gate-enginecardrun-004ae2a3-tqmwfa: all 94 demos show their scene, all three splat renderers draw the true outline, and trees cost next to nothing over the hills (1920 x 1080, median ms plain / hills / hills and trees: on the ground 13.7 / 16.2 / 16.6, from a hill 15.9 / 18.2 / 17.9, from high up 12.3 / 15.2 / 14.2).",
         what: "The engine page with distant hills, trees, place names, the new colors and all the demos has only been drawn in software. Open the page and every demo on the real card, and measure frame times with hills and trees off and on.",
         how: "First see whether the job queue can run a browser page at all. Then openPages.mjs and openPages.mjs --demos on the rig, and a flight over the default land with the frame times written down for each setting.",
         why: "Trees are off by default because drawing the ground took 12 to 21 percent longer with them in software. Real numbers would settle whether they can be on.",
+    },
+    {
+        id: "slow-frames-on-the-card",
+        blocker: "OPEN -- found by the GTX 1080 run of 2026-12-25; not looked into.",
+        what: "On the GTX 1080 about 2 frames in 100 took more than 70 ms in every view and every setting, plain land included, where the usual frame takes 12 to 18.",
+        how: "Write the frames down in order (engineCardRun keeps only the quantiles): the first after a setting changes would be the test's own doing, evenly spaced ones a job of the engine's. Then find the job.",
+        why: "A frame of 70 ms is a visible hitch.",
     },
     {
         id: "models-wound-inward",
