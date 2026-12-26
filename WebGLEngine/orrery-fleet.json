@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "777da45ae50146cca7b30d41d70145e73b432e12",
+ "head": "63c5c666abe3332b3021f627ed7c5159bd060ea4",
  "bodies": {
   "abyssal-garden": [
    {
@@ -26,7 +26,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1499498,
-    "sha": "fd12f32de364d99e50cb307400ef5cf9f0305860"
+    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -198,7 +198,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 68783,
-    "sha": "786435540680ca5512ffbf1280735301198228a1"
+    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
     "path": "finger-layer.html",
@@ -667,7 +667,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1499498,
-    "sha": "fd12f32de364d99e50cb307400ef5cf9f0305860"
+    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
     "path": "clients.html",
@@ -699,7 +699,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 80324,
-    "sha": "cc5a25eced9396fc8645df6849d711fa748583e4"
+    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    }
   ],
   "hyparquet-compressors": [
@@ -841,7 +841,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 80324,
-    "sha": "cc5a25eced9396fc8645df6849d711fa748583e4"
+    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    }
   ],
   "male-cns": [
@@ -1398,7 +1398,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 80324,
-    "sha": "cc5a25eced9396fc8645df6849d711fa748583e4"
+    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
     "path": "tools/ship/snowflowVendor-selfcheck.mjs",
@@ -1442,7 +1442,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1499498,
-    "sha": "fd12f32de364d99e50cb307400ef5cf9f0305860"
+    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
     "path": "aquarelle.html",
@@ -1477,7 +1477,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 68783,
-    "sha": "786435540680ca5512ffbf1280735301198228a1"
+    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
     "path": "avatarpreview.html",
@@ -2072,7 +2072,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 80324,
-    "sha": "cc5a25eced9396fc8645df6849d711fa748583e4"
+    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
     "path": "tools/ship/pipboyWireframe-selfcheck.mjs",
@@ -2232,7 +2232,7 @@
    {
     "path": "ui/townFilm.mjs",
     "bytes": 40131,
-    "sha": "4bfb60d05d213293896e4256441668b2a4d42d73"
+    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
     "path": "universal-viewer.html",
@@ -2282,7 +2282,7 @@
    {
     "path": "world/townCamera.mjs",
     "bytes": 11527,
-    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
+    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
     "path": "world/townHands.mjs",
@@ -2691,7 +2691,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 80324,
-    "sha": "cc5a25eced9396fc8645df6849d711fa748583e4"
+    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
     "path": "tools/ship/threePatch.mjs",
@@ -2718,7 +2718,7 @@
    {
     "path": "tools/ship/visiAvatar-selfcheck.mjs",
     "bytes": 10089,
-    "sha": "6735a1dd78a01c7958466575e197c004fa4f1c52"
+    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
     "path": "visi-avatar.html",
@@ -2772,7 +2772,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 80324,
-    "sha": "cc5a25eced9396fc8645df6849d711fa748583e4"
+    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
     "path": "tools/ship/seaPatch-selfcheck.mjs",
