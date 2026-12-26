@@ -1,6 +1,6 @@
 // WebGLEngine/brain/subDuel-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node brain/subDuel-selfcheck.mjs      (~7.5 s)
+// Run: node brain/subDuel-selfcheck.mjs      (~2.9-7.5 s -- a range since 2026-12-26: 2.8-3.3 s alone on cloud machine 46f962, five runs; 7.0-7.8 s on 420793, the same type, 2026-10-19; it read ~7.5 s)
 //
 // THE ARENA HELD TO ITS RULES. brain/subDuel.mjs fights two boats with sonar and torpedoes; this gate holds the ARENA, not the tactician: spy tacticians record exactly what a boat is told, scripted ones do exactly what the
 // row needs, and every number is recomputed here.
