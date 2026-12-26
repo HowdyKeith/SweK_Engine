@@ -283,6 +283,8 @@ export function chosenNextStep({ eng = ENG_HERE, verifyPath = null, nextStep } =
 // already spent ends in seconds as NOT RUN instead of after the sweep. When the preflight's only objection is that this
 // clone's copies of the branches are stale (v4871's branch freshness), every branch head is fetched -- refs only, never the
 // working tree -- and the preflight is asked once more; the line says it fetched. A shallow clone fetches at depth 1.
+// v4953 -- verify.mjs asks its own first question through this too (`last` is the preflight's last answer, which it prints from): the rig's check-in branch moves every six minutes, and twice in one
+// day it moved between the question asked here and verify's, a second or two later; each time a whole sweep ran to the end of a verdict that could no longer be SHIP.
 // The options shipVerdict forwards to verify.mjs, read by cliArgs with VERIFY'S OWN spec (verify.mjs's CLI line, copied here and
 // held to it by shipVerdict-selfcheck): the label is read the tree's one way, and a mistyped option is refused before the
 // readiness check, the label check and its fetch -- not twenty seconds later by verify.
@@ -304,11 +306,11 @@ export async function checkLabel(version, { root = path.resolve(ENG_HERE, ".."),
         try { doFetch(); fetched = true; }
         catch (e) {
             const said = String((e && e.stderr) || (e && e.message) || e).split(/\r?\n/).map((l) => l.trim()).find(Boolean) || "no reason given";
-            return { ok: false, fetched: false, refusal: "the label could not be checked: fetching every branch head failed -- " + said.slice(0, 160) };
+            return { ok: false, fetched: false, last: r, refusal: "the label could not be checked: fetching every branch head failed -- " + said.slice(0, 160) };
         }
         r = ask(version);
     }
-    return { ok: !!r.ok, fetched, refusal: r.refusal || null };
+    return { ok: !!r.ok, fetched, last: r, refusal: r.refusal || null };
 }
 /** The real verify asks about its label; a stand-in gets no check unless one is passed (as chosenPreflight). */
 export function chosenLabelCheck({ eng = ENG_HERE, verifyPath = null, labelCheck } = {}) {

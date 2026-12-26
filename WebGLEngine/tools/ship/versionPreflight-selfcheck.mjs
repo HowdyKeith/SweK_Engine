@@ -46,6 +46,8 @@
 //                                               the first pass of v4846 left naming it
 //  10. verify.mjs's row back to printing only refusals, and its stale NOTE back to `git fetch origin main`
 //                                            -> 1 RED each (run separately): the wiring row in section 6
+//      again at v4953, when verify began to ask through shipVerdict's checkLabel -> 1 RED each; verify asking nothing
+//      -> 2 RED: both rows of section 6; checkLabel asking something else when nothing is passed -> 1 RED: the call row
 //
 // v4871 -- SECTIONS 7-10 (every branch copy asked whether it is the remote's; the un-bumped tree's blind spot; the ledger's
 // closings; the CLI's option), each sabotage restored by copy:
@@ -517,11 +519,14 @@ const against = (main) => (v) => preflight(v, {
 {
     const HERE = path.dirname(fileURLToPath(import.meta.url));
     const v = fs.readFileSync(path.join(HERE, "verify.mjs"), "utf8");
-    ok(/versionPreflight\.mjs"/.test(v) && /preflight\s*\(/.test(v),
+    // v4953 -- verify asks through shipVerdict's checkLabel, which fetches a view that is behind and asks once more, so the call is followed one step further: verify's call, whose module it is,
+    // and that what checkLabel asks when nothing is passed is this preflight (shipVerdict-selfcheck runs verify's block with prepared answers)
+    const code = (f) => fs.readFileSync(path.join(HERE, f), "utf8").replace(/^\s*\/\/.*$/gm, "");
+    ok(/\{ checkLabel \} = await import\("\.\/shipVerdict\.mjs"\)/.test(code("verify.mjs")) && /= await checkLabel\(version\)/.test(code("verify.mjs")) && /const ask = preflight \|\| \(await import\("\.\/versionPreflight\.mjs"\)\)\.preflight;\s*let r = ask\(version\)/.test(code("shipVerdict.mjs")),
        "*** verify.mjs CALLS the preflight -- otherwise the rule is written down twice and enforced zero times ***");
     // v4847 -- and SAYS what the preflight found: the rig's branch clone printed "main: unreadable" with the reason and the
     // cure held in pf.note, unprinted; and its stale-ref NOTE named the bare fetch that moves FETCH_HEAD only
-    const row = v.slice(v.indexOf("preflight(version)"), v.indexOf("version preflight could not run"));
+    const row = v.slice(v.indexOf("await checkLabel(version)"), v.indexOf("version preflight could not run"));
     ok(/behind the remote -- " \+ FETCH_MAIN/.test(row) && /pf\.note/.test(row) && !/git fetch origin main"/.test(row),
        "!! verify.mjs's preflight row prints the note when main is unreadable, and the refspec fetch when it is behind",
        /pf\.note/.test(row) ? (/FETCH_MAIN/.test(row) ? "" : "the stale NOTE names no FETCH_MAIN") : "pf.note is never printed");

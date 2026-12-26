@@ -57,14 +57,16 @@ function check(label, ok, detail) {
 // mechanism; this is the mechanism. An unreadable main reports and stands aside rather than blocking a ship.
 if (version) {
   try {
-    const { preflight, FETCH_MAIN } = await import("./versionPreflight.mjs");
-    const pf = preflight(version);
+    const { FETCH_MAIN } = await import("./versionPreflight.mjs"), { checkLabel } = await import("./shipVerdict.mjs");
+    // v4953 -- asked through shipVerdict's checkLabel: when the only objection is that this clone's copies of the branches are behind, every head is fetched and the question asked once more
+    const asked = await checkLabel(version), pf = asked.last;
+    if (asked.fetched) console.log("[verify] NOTE  this clone's copy of a branch was behind the remote; every branch head was fetched, and the number asked about again");
     // v4847 -- the refspec fetch, not `git fetch origin main`: in a --branch clone the bare form moves FETCH_HEAD only
     if (pf.freshness && pf.freshness.stale) console.log("[verify] NOTE  origin/main is behind the remote -- " + FETCH_MAIN);
     // v4847 -- and an unreadable main SAYS WHY on this row: the rig's branch clone printed "main: unreadable" and nothing
     // else, while the preflight's note held the reason and the fetch that cures it
-    check(`version is not one origin/main already carries (main: ${pf.mainVersion || "unreadable"})`, pf.ok,
-          pf.refusal || (!pf.mainVersion && pf.note ? pf.note : ""));
+    check(`version is not one origin/main already carries (main: ${pf.mainVersion || "unreadable"})`, asked.ok,
+          asked.refusal || (!pf.mainVersion && pf.note ? pf.note : ""));
   } catch (e) { console.log("[verify] NOTE  version preflight could not run: " + String(e.message).slice(0, 100)); }
 }
 

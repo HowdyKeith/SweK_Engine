@@ -352,6 +352,8 @@ console.log("\n8. v4836 -- after a SHIP, the verdict names step 4b; the verdict 
 // row: verify RAN); checkLabel fetching on ANY refusal -> 1 RED (the no-fetch row); a failed fetch returned as a pass -> 1 RED
 // (the git's-words row); a stand-in given the real checkLabel -> 1 RED (the choice row); VERIFY_ARGS missing verify's --zip
 // -> 1 RED (the spec row). Six, six caught.
+// v4953 -- five more, each in a copy of the tree, each red by name: verify asking the bare preflight again, a refused number passing, the fetch not said -> 1 RED each (the verify row);
+// `last` being the first answer, a failed fetch handing back none -> 1 RED each (the last-answer row; the second crashed this gate until the row asked whether there was one).
 console.log("\n8b. v4871 -- the label is asked before verify and again after it, the window v4853 was lost in");
 {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shipverdict-label-"));
@@ -411,6 +413,20 @@ console.log("\n8b. v4871 -- the label is asked before verify and again after it,
     ok("...a real refusal is returned as it stands, with no fetch -- fetching cannot unspend a number", b.ok === false && fetches === 0 && b.refusal === "spent on X");
     const c = await SV.checkLabel("v1", { preflight: seq({ ok: false, staleView: true, refusal: "stale" }), fetch: () => { throw Object.assign(new Error("x"), { stderr: "fatal: unable to access FIXTURE\n" }); } });
     ok("...and a fetch that fails is a refusal in git's own words, never a pass", c.ok === false && /fetching every branch head failed -- fatal: unable to access FIXTURE/.test(c.refusal || ""), c.refusal);
+    ok("...and it hands back the preflight's LAST answer, which verify prints from: the one after the fetch, the only one, the stale one when the fetch failed",
+        a.last.ok === true && b.last.refusal === "spent on X" && !!c.last && c.last.staleView === true, JSON.stringify([a.last, b.last, c.last]));
+    // v4953 -- verify.mjs's own first question. The rig's check-in branch moves every six minutes; twice on 2026-12-26 it moved in the second or two between the question asked above and verify's
+    // own, which only refused, and a whole sweep followed that could not end in SHIP. Its block is run here as it stands in the file, with checkLabel's answer prepared.
+    const VSRC = fs.readFileSync(path.join(ENG, "tools", "ship", "verify.mjs"), "utf8"), block = VSRC.slice(VSRC.indexOf("if (version) {", VSRC.indexOf("// 1a. ")), VSRC.indexOf("// 1b. "));
+    const AsyncFn = Object.getPrototypeOf(async () => {}).constructor, asks = [];
+    const drive = async (answer) => { const rows = [], said = [];
+        await new AsyncFn("version", "check", "console", "imp", block.replace(/await import\(/g, "await imp("))("v1", (label, pass, detail) => rows.push([label, pass, detail || ""]), { log: (l) => said.push(l) },
+            async (m) => (/versionPreflight/.test(m) ? { FETCH_MAIN: "FETCH", preflight: () => { throw new Error("asked past checkLabel"); } } : { checkLabel: async (v) => { asks.push(v); return answer; } }));
+        return JSON.stringify([rows.map((r) => r.slice(1)), said.length, rows.length && /\(main: (\S+)\)/.exec(rows[0][0])[1]]); };
+    const got = [await drive({ ok: true, fetched: true, last: { ok: true, mainVersion: "v0" }, refusal: null }), await drive({ ok: false, fetched: false, last: { ok: false, mainVersion: "v0", refusal: "spent on X" }, refusal: "spent on X" }),
+                 await drive({ ok: false, fetched: false, last: { ok: false, staleView: true, mainVersion: "v0", refusal: "stale" }, refusal: "the fetch failed" }), await drive({ ok: true, fetched: false, last: { ok: true, mainVersion: null, note: "no main here" }, refusal: null })];
+    ok("!! *** verify.mjs asks about its number through checkLabel: a view that was behind is fetched and SAID, a spent number and a failed fetch are reds in their own words, an unreadable main stands aside with its reason ***",
+        JSON.stringify(got) === JSON.stringify(['[[[true,""]],1,"v0"]', '[[[false,"spent on X"]],0,"v0"]', '[[[false,"the fetch failed"]],0,"v0"]', '[[[true,"no main here"]],0,"unreadable"]']) && asks.length === 4 && asks.every((v) => v === "v1"), got.join("  "));
 }
 
 console.log("\n8c. the pages are opened before verify, and a page that does not start is not shipped");
