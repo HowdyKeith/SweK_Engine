@@ -11,6 +11,7 @@ import { adapterIsHardware } from "./headToHead139.mjs";
 import { loadWeights } from "../../physics/learned/nedoNet.mjs";
 import { makeNedoRigidDevice } from "../../physics/learned/nedoRigidDevice.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), DIR = path.join(ENG, "physics/learned/nedo"), args = process.argv.slice(2), SMOKE = args.includes("--allow-software");
 const manifest = JSON.parse(fs.readFileSync(path.join(DIR, "nedo-rigid-pr8.manifest.json"), "utf8")), bytes = new Uint8Array(fs.readFileSync(path.join(DIR, "nedo-rigid-pr8.f32.bin"))), W = loadWeights(manifest, bytes);
@@ -30,6 +31,7 @@ async function read() {
     const dev = await adapter.requestDevice(), gpu = makeNedoRigidDevice(dev, { manifest, bytes, BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage });
     const steps = Number(opt("--steps", H.STEPS)), only = opt("--only", null), sizes = (opt("--sizes", null) || H.SIZES.join(",")).split(",").map(Number);
     const r = { round: "H194", adapter: name, smoke: SMOKE, cpu: os.cpus()[0].model, node: process.version, reference: H.REFERENCE, stages: gpu.size, sizes: [], agreement: {}, energy: {}, cells: {} };
+    const card = await startCard();
     for (const n of sizes) { r.sizes.push(await H.sizePass(n, gpu, W)); const p = r.sizes.at(-1); say(`${n} bodies: device ${p.device.toFixed(3)} ms, CPU ${p.cpu.toFixed(3)} ms`); }
     for (const [key, make] of Object.entries(H.WORLDS)) r.energy[key] = H.energyAgreement(make, SMOKE ? 60 : 120);
     r.unchanged = H.defaultUnchanged(SMOKE ? 1 : 3);
@@ -55,7 +57,7 @@ async function read() {
         for (const id of arms) d.arms[id] = { median: H.medianOf(same.gaps[id]), gaps: same.gaps[id], finite: same.finite[id], count: counts[id] || Number(id.split("-")[1]) };
         say(`${c.key} graded: the reference finished ${same.converged} of ${same.solves}, ${same.rescued} by its fallback`);
     }
-    gpu.destroy();
+    r.card = await card.end(); console.log(r.card.line); gpu.destroy();
     r.seconds = (Date.now() - t0) / 1000;
     if (!SMOKE) { r.checks = H.checks(r); r.parts = H.partsOf(r); r.verdict = H.verdictOf(r); }
     write(r); exitCleanly(0);

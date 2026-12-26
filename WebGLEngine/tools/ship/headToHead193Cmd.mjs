@@ -14,6 +14,7 @@ import { adapterIsHardware } from "./headToHead139.mjs";
 import { loadWeights } from "../../physics/learned/nedoNet.mjs";
 import { makeNedoResident } from "../../physics/learned/nedoResident.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), DIR = path.join(ENG, "physics/learned/nedo"), args = process.argv.slice(2), SMOKE = args.includes("--allow-software");
 const manifest = JSON.parse(fs.readFileSync(path.join(DIR, "nedo-2026-12-08.manifest.json"), "utf8")), bytes = new Uint8Array(fs.readFileSync(path.join(DIR, "nedo-2026-12-08.f32.bin"))), weights = { released: loadWeights(manifest, bytes) };
@@ -40,6 +41,7 @@ async function read() {
     if (!adapterIsHardware(name) && !SMOKE) { write({ round: "H193", adapter: name }); return exitCleanly(0); }
     const dev = await adapter.requestDevice(), resident = makeNedoResident(dev, { manifest, bytes, network: "tiled", BufferUsage: G.GPUBufferUsage, MapMode: G.GPUMapMode, ShaderStage: G.GPUShaderStage });
     const steps = Number(opt("--steps", H.STEPS)), repeats = Number(opt("--repeats", H.REPEATS)), only = opt("--only", null), jobs = [], r = { round: "H193", adapter: name, smoke: SMOKE, cpu: os.cpus()[0].model, node: process.version, reference: H.REFERENCE, agreement: {}, cells: {} };
+    const card = await startCard();
     for (const c of H.CELLS) {
         if (only && !only.split(",").includes(c.key)) continue;
         const model = H.modelOf(c), nets = softForwards(model, weights), d = r.cells[c.key] = { n: model.n, tets: model.volume.length, same: true, times: {}, curve: [], around: {}, arms: {} };
@@ -57,6 +59,7 @@ async function read() {
         if (c.key === H.INVERT_ON) { r.mends = {}; for (const m of H.MENDS) r.mends[m.id] = await H.mendRun(model, nets.graph, resident, m, steps); }
         say(`${c.key} timed: NeDO ${H.ITERS.map((k) => d.times[`NEDO-${k}`].toFixed(2)).join(" / ")} ms, L-BFGS gets ${H.ITERS.map((k) => (d.around[k].over ? d.around[k].over.count : "no count")).join(" / ")} iterations`);
     }
+    r.card = await card.end(); console.log(r.card.line);   // the card's work ends here: the grading is this CPU's
     const graded = {}; await gradeAll(jobs, graded);
     for (const [key, d] of Object.entries(r.cells)) for (const k of H.ITERS) { d.arms[`NEDO-${k}`] = graded[key][`NEDO-${k}`]; if (d.around[k].over) d.arms[`OVER-${k}`] = graded[key][`LBFGS-${d.around[k].over.count}`]; }
     r.seconds = (Date.now() - t0) / 1000; if (!SMOKE) { r.checks = H.checks(r); r.parts = H.partsOf(r); r.verdict = H.verdictOf(r); } write(r); exitCleanly(0);
