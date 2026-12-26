@@ -23,6 +23,7 @@
 //   addition 1 | V10 the row open again 1 | V11 the row without the caveat 1 | V12 the described flights in the plain scene 3 | V13 S against 47 of round 23's flies 3 | V14 a training after the marker 1 |
 //   V15 every fly flown as NOSTART 5 | V16 the results' commit wrong 1 | V17 round 23's late jump moved in the table 1. The row on the note's NUMBERS was added before these were run: the first draft of the
 //   section checked its words and would have let V6, V7, V8 and V17 by.
+//   2026-12-24, the arms' row widened to name KEYS: two arms' keys swapped 2.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -50,7 +51,7 @@ console.log("1. THE ROUND'S NUMBERS");
 section(() => {
     const others = fs.readdirSync(path.join(ENG, "tools", "ship")).filter((f) => /^(take)?[fF]lyEscape.*\.mjs$/.test(f) && !/LateJump|-selfcheck/.test(f)).filter((f) => /(?<![.\d])35[0-4]\d(?![.\d])/.test(src(path.join("tools", "ship", f))));
     ok("!! draws 3501 to 3548 (48), named by no other escape library or command (3500 to 3549 as a whole number), not the gate's own", J(C.DRAWS) === J(Array.from({ length: 48 }, (_, k) => 3501 + k)) && others.length === 0 && !C.DRAWS.includes(OWN), others.join(", "));
-    ok("!! three arms of round 23's circuit (454 weights) in the take-off scene told the time to contact, round 3's recipe, no start on the round, the same audit lives", J(C.ARMS) === J(["NOSTART", "NEAR", "BOTH"]) && J(C.ROUND.ARMS) === J(C.ARMS) && C.ROUND.TAKEOFF === true && C.ROUND.START === null &&
+    ok("!! three arms of round 23's circuit (454 weights) in the take-off scene told the time to contact, round 3's recipe, no start on the round, the same audit lives", J(C.ARMS) === J(["NOSTART", "NEAR", "BOTH"]) && J(C.KEYS) === J({ NOSTART: "1", NEAR: "2", BOTH: "3" }) && J(C.ROUND.ARMS) === J(C.ARMS) && C.ROUND.TAKEOFF === true && C.ROUND.START === null &&
         C.WEIGHT === 454 && C.ARMS.every((a) => C.ROUND.WEIGHTS[a] === 454) && J(C.RECIPE) === J(C.C23.RECIPE) && C.C23.ROUND.START === "reflex" && J(C.ROUND.AUDIT) === J(C.C23.ROUND.AUDIT) && C.ALPHA === 0.01);
     ok("!! round 23's results file as committed (sha256 a329675b...), passing its checks", r23sha === C.C23_SHA256 && C.C23.checkRecords(r23, { deep: false }).length === 0 && r23.find((r) => r.kind === "floors").model.score > 0.95);
     ok("!! the words and the results file", C.RESULTS === "brain/flyEscapeLateJumpRound.jsonl" && C.ARMS.every((a) =>

@@ -111,3 +111,7 @@ late, and of these 48 only 21 were.
 * Round 23's flies flown the same way: its 24 early ones jump at 13.46 cells and its 24 late ones at 4.39. The 8.9 cells of
   rounds 26 and 33 is the mean of those two, and no group of flies jumps there.
 Of this circuit in this scene and this trainer; none of it is of the animal.
+
+**Added 2026-12-25, after round 38 was read** (`brain/FLY_ESCAPE_OPEN_EYE_WIP.md` section 7): the model's lead over the late flies was for the most
+part the eye's. This scene stops telling a fly how big a strike looks at 29 degrees of its view, about two and a third cells away. With an eye that
+goes on, and no reflex start, the start-again rule and the finer steps give flies that jump at 1.43 cells and close 86.7% of the gap.

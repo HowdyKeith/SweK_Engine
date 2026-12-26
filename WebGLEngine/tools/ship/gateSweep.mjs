@@ -17990,6 +17990,59 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "each run once on the merged tree, up to three at a time on 4 cores, exit 0 and no red row. Sabotaged by the chats that wrote them, in their own headers, and not swept again here; this branch's own six " +
             "(the pass over the ridge and its study, the wet ground and its pictures, the coloured metals on a device and in the RTX viewer) are swept in theirs.",
     }),
+    since697: Object.freeze({
+        at: "the where-to-correct compass round and escape round 36, 2026-12-24", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyEscapeOn-selfcheck.mjs",
+            "tools/ship/flyGainWhereToCorrect-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gates of the two rounds' libraries and commands, each with its verdict, run alone through node tools/ship/boxTimings.mjs --record <gate>,<gate> --times 1 on 2026-12-24 (this box does not own the " +
+            "shared record, so its own holds them), exit 0: flyGainWhereToCorrect 80970 ms, flyEscapeOn 39357. Sabotaged in their own headers, 54 and 71 ways, all red.",
+    }),
+    since699: Object.freeze({
+        at: "escape round 37, 2026-12-25", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyEscapeCopy-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of the round that shows the escape circuit the published model's jump, with its verdict, run alone through node tools/ship/boxTimings.mjs --record <gate> --times 1 on 2026-12-25 (the box is " +
+            "linux-x64-4c-16gb-142c0d, which does not own the shared record, so its own holds it), exit 0: flyEscapeCopy 79721 ms. Its sabotages are logged in its own header.",
+    }),
+    since700: Object.freeze({
+        at: "escape round 38's registration and code, and the page of the jump, 2026-12-25", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyEscapeJump-selfcheck.mjs",
+            "tools/ship/flyEscapeOpenEye-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of the round that trains the escape circuit with an eye that does not stop, before its run, and the gate of fly-escape.html's second view (three flies meet one strike), timed through node " +
+            "tools/ship/boxTimings.mjs --record <gate>,<gate> --times 1 on 2026-12-25 (the box is linux-x64-4c-16gb-46f962, which does not own the shared record, so its own holds them), exit 0: flyEscapeOpenEye " +
+            "23701 ms, flyEscapeJump 20276. Their sabotages are logged in their own headers.",
+    }),
+    since701: Object.freeze({
+        at: "escape round 39's registration and code, 2026-12-25", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyEscapeSpeeds-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of the round that flies round 38's flies at slower and faster strikes, before its run, timed through node tools/ship/boxTimings.mjs --record <gate> --times 1 on 2026-12-25 (the box is " +
+            "linux-x64-4c-16gb-142c0d, which does not own the shared record, so its own holds it), exit 0: flyEscapeSpeeds 16220 ms. Its sabotages are logged in its own header.",
+    }),
+    since702: Object.freeze({
+        at: "the catch-the-fly page, 2026-12-25", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyCatchGame-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the gate of catch-the-fly.html (you are the strike and one of round 38's flies tries to get away), timed through node tools/ship/boxTimings.mjs --record <gate> --times 1 on 2026-12-25 (the box is " +
+            "linux-x64-4c-16gb-142c0d, which does not own the shared record, so its own holds it), exit 0: flyCatchGame 2513 ms. Its sabotages are logged in its own header.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

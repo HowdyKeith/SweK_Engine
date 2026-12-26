@@ -482,10 +482,10 @@
   "brain/FLY_ESCAPE_HOLD_WIP.md": "the fly-escape series' round 33 (the jump held until a strike is near) as registered and then read: a registration and its verdict; nothing for a reader to run",
   "brain/FLYSIM_REVIEW.md": "a read of pskeough/flysim and four of its owner's other repositories, read and not run, with the licence table and four backlog items filed in tools/ship/nextRounds.mjs; a review, nothing for a reader to run",
   "brain/FLY_DAY_DEMO_WIP.md": "the fly day (fly-day.html) stage by stage: each stage's registration, its run and its result as read; the page itself is the door, and this is its record",
-  "brain/FLY_ESCAPE_AGAIN_WIP.md": "the fly-escape series' round 35 (starting a failing training again) as registered and then read: a registration and its verdict; nothing for a reader to run",
-  "brain/FLY_ESCAPE_LATE_JUMP_WIP.md": "the fly-escape series' round 34 (what keeps a training from the late jump) as registered and then read: a registration and its verdict; nothing for a reader to run",
-  "brain/FLY_GAIN_EVEN_CUT_WIP.md": "the correction's even-cut round (the lives cut in even halves) as registered and then read: a registration and its verdict; nothing for a reader to run",
-  "brain/FLY_GAIN_HARD_LIVES_WIP.md": "the round that sorts lives hard or easy by flights in other gusts, as registered; nothing for a reader to run",
+  "brain/FLY_ESCAPE_AGAIN_WIP.md": "the fly-escape series' round 35 (starting a training again when its own return is low) as registered and then read: a registration and its verdict; nothing for a reader to run",
+  "brain/FLY_ESCAPE_LATE_JUMP_WIP.md": "the fly-escape series' round 34 (what keeps training from the late jump: the start or the input) as registered and then read: a registration and its verdict; nothing for a reader to run",
+  "brain/FLY_GAIN_EVEN_CUT_WIP.md": "the even-cut compass round (was the overlap, and the help for the poorly homed lives, made by how the lives were cut) as registered and then read: a registration and its verdict; nothing for a reader to run",
+  "brain/FLY_GAIN_HARD_LIVES_WIP.md": "the hard-lives compass round (lives sorted hard or easy by homes flown in other gusts) as registered and then read: a registration and its verdict; nothing for a reader to run",
   "brain/METAL_FRESNEL_WIP.md": "the path tracer's metals by the exact curve: the registration and the result; the metals are chosen on path-tracer.html, and this is their record",
   "brain/VPX_LOOP_T_WIP.md": "another chat's Round T of the VPX loop (the fourth try: a ball held in the kicker is let go as the table lets it go), merged 2026-12-23: its registration and, where it has been flown and read, its verdict; nothing for a reader to run",
   "brain/VPX_LOOP_U_WIP.md": "another chat's Round U of the VPX loop (the physics gap between our simulator and VPX, one yardstick on both sides), merged 2026-12-23: its registration and, where it has been flown and read, its verdict; nothing for a reader to run",
@@ -507,6 +507,11 @@
   "brain/PINBALL8_WIP.md": "pinball round 8's registration and verdict (does training on many tables play unseen tables better); later pinball rounds draw on it; nothing for a reader to run",
   "brain/PINBALL9_WIP.md": "pinball round 9's registration and verdict (a brain told where the ball is relative to the flippers); later pinball rounds draw on it; nothing for a reader to run",
   "brain/FLY_RAIN_WORLD_WIP.md": "the fly's rain garden (rain-garden.html names it in its header): the registrations of sections 1 to 19, each committed before its code, their verdicts and the hand-over; nothing for a reader to run",
-  "brain/TSNC_SUMMARY.md": "what the TSNC texture studies measured and what they support, results 1 to 15 in one place; a record of numbers read, nothing for a reader to run"
+  "brain/TSNC_SUMMARY.md": "what the TSNC texture studies measured and what they support, results 1 to 15 in one place; a record of numbers read, nothing for a reader to run",
+  "brain/FLY_ESCAPE_COPY_WIP.md": "the fly-escape series' round 37 (the circuit shown the published model's jump, as it is and with the model's delay) as registered and then read: a registration and its verdict; nothing for a reader to run",
+  "brain/FLY_ESCAPE_SPEEDS_WIP.md": "the fly-escape series' round 39 (the flies of round 38 at slower and faster strikes) as registered and then read: a registration and its result; nothing for a reader to run",
+  "brain/FLY_ESCAPE_OPEN_EYE_WIP.md": "the fly-escape series' round 38 (trained from nothing with an eye that does not stop) as registered and then read: a registration and its verdict; nothing for a reader to run",
+  "brain/FLY_ESCAPE_ON_WIP.md": "the fly-escape series' round 36 (training the good flies on, at the same step and at a finer one) as registered and then read: a registration and its verdict; nothing for a reader to run",
+  "brain/FLY_GAIN_WHERE_TO_CORRECT_WIP.md": "the where-to-correct compass round (the tally corrected all the way or only on the way home) as registered and then read: a registration and its verdict; nothing for a reader to run"
  }
 }

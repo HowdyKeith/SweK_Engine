@@ -1161,6 +1161,11 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-24 (the ground out to the horizon, and the page check of a release): +3 gates, farGround, groundLight and pageOpen, the shared spelling: 3282/3247/3188/3073 -> 3285/3250/3191/3076. Read off the gate.
     // 2026-12-24 (the evening's colors, the corner shading, place names and trees): +4 gates, pictureTint, cornerShade, placeNames and landTrees, the shared spelling: 3285/3250/3191/3076 -> 3289/3254/3195/3080. Read off the gate.
     // 2026-12-25 (the two joined): 3290/3255/3196/3081. Read off the gate.
+    // 2026-12-24 (v4952 merged into the escape-and-tally branch): +2 gates, flyGainWhereToCorrect and flyEscapeOn -selfcheck, the shared spelling: 3282/3247/3188/3073 -> 3284/3249/3190/3075. Read off the gate's own DRIFTED line.
+    // 2026-12-25 (main's v4952 release merged into the escape-and-tally branch, with escape round 37): recordedPow beside the two above, and flyEscapeCopy -selfcheck, the shared spelling: 3282/3247/3188/3073 -> 3286/3251/3192/3077. Read off the gate's own DRIFTED line.
+    // 2026-12-25 (escape round 38 and the page of the jump): +2 gates, flyEscapeOpenEye and flyEscapeJump -selfcheck, the shared spelling: 3286/3251/3192/3077 -> 3288/3253/3194/3079. Read off the gate's own DRIFTED line.
+    // 2026-12-25 (escape round 39): +1 gate, flyEscapeSpeeds -selfcheck, the shared spelling: 3288/3253/3194/3079 -> 3289/3254/3195/3080. Read off the gate's own DRIFTED line.
+    // 2026-12-25 (the catch-the-fly page): +1 gate, flyCatchGame -selfcheck, the shared spelling: 3289/3254/3195/3080 -> 3290/3255/3196/3081. Read off the gate's own DRIFTED line.
     gates: 3318, usesOk: 3283, definesOk: 3202, importsOk: 0,
     distinctDefinitions: 80, nameFirst: 3087, condFirst: 100, unknownSignature: 96,
     suspects: 0,

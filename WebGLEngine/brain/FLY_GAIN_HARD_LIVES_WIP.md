@@ -68,3 +68,62 @@ stream: Q1 K11, Q1 K12, Q2 K11, ... Q3 K12; a set's word needs both to agree) an
 `node tools/ship/takeFlyGainHardLives.mjs run [--jobs N]`: 96 jobs (48 flies on two sets, 4,800 flights each, about 15 minutes) and the
 recheck, about 24 core-hours, into `brain/flyGainHardLivesRound.jsonl`, committed whole before `... read`. It starts after escape round
 35's run ends. A resumed run is said in the result. The verdict will be section 7, "The result".
+
+## 7. The result (read once, 2026-12-24, from `brain/flyGainHardLivesRound.jsonl` as committed unread at 06ce100c7; sha256 72d1c61927a2...)
+**The run, said plainly: it was stopped once and resumed.** It began at 17:57 UTC on 2026-12-23. The container was taken away some time
+after 20:05 UTC with 30 of its 97 records written. The same command, started again at 21:13 UTC, ran the 67 that were missing in 264.4
+minutes. The part file was whole and was not read. The checks held: the set-off mixed file as committed, 48 flies on both sets once each
+with their committed weights, a home for every life in all four flights, the tie lives to the bit, HOMEP draw 1 the same twice.
+
+| less OWN, sorted by homes flown in other gusts | K11: mean, t, 99% | K12: mean, t, 99% |
+|---|---|---|
+| Q1, CORR, signed (half of hard less easy; 1,200 lives) | +0.0034, 1.51, [-0.0024, +0.0092] | +0.0080, 3.50, [+0.0022, +0.0140] |
+| Q2, CORR on the easy lives (600) | +0.0273, 11.45, [+0.0211, +0.0334] | +0.0241, 9.65, [+0.0175, +0.0304] |
+| Q3, AFTER, signed (1,200 lives) | -0.0088, -5.22, [-0.0131, -0.0044] | -0.0088, -5.46, [-0.0130, -0.0047] |
+
+* **Q1**: `SORTED BY HOMES FLOWN IN OTHER GUSTS, THE FULL CORRECTION CANNOT BE TOLD TO HELP EITHER MORE`
+* **Q2**: `ON THE EASY LIVES THE FULL CORRECTION FINDS HOME BETTER THAN THE FLY'S OWN TALLY`
+* **Q3**: `SORTED BY HOMES FLOWN IN OTHER GUSTS, CORRECTING ONLY ON THE WAY HOME HELPS THE HARD LIVES LESS THAN THE EASY ONES`
+
+**Described, not tested.** Each half's gain over OWN, sorted in other gusts:
+
+| | K11 hard | K11 easy | K12 hard | K12 easy |
+|---|---|---|---|---|
+| CORR, the full correction | +0.0340 | +0.0273 | +0.0402 | +0.0241 |
+| AFTER, on the way home only | +0.0320 | +0.0495 | +0.0306 | +0.0483 |
+| CORR - AFTER, what the way out's part does | +0.0021 | -0.0222 | +0.0095 | -0.0242 |
+
+The old way, sorted on the measuring gusts' own OWN homes, gives CORR hard +0.0431 easy +0.0182 on K11 and +0.0431, +0.0211 on K12. SORT
+and OWN life means correlate 0.887 and 0.883. By quarters of the sort, hardest first, CORR gains +0.0461 +0.0220 +0.0325 +0.0221 on K11
+and +0.0478 +0.0325 +0.0268 +0.0214 on K12.
+
+**Against the expectations:** Q1 MORE (92): **did not come**; CANNOT, given 7, did. Q2 CANNOT (60): **did not come**; BETTER, given 13, did.
+Q3 LESS (62): **came**. The old cut's gap for CORR larger than the clean one on both sets (97): **came**. SORT and OWN above 0.8 on both
+(85): **came**. The two misses are the prototype's: 8 flies on 120 lives had put the full correction at +0.056 on hard lives and +0.002 on
+easy ones, and I leaned on it far too hard.
+
+**What it says.**
+* **The full correction does not cost the lives the fly homes well on. It helps them**, by about 0.025 a life on both sets. The even-cut
+  round could only withdraw the old claim; sorted fairly, the claim is wrong for these flies and lives.
+* **Whether it helps hard lives more is not settled.** K12 alone says so and K11 does not, and a word needs both. Hard less easy is
+  +0.0067 and +0.0161; the intervals leave room for anything from nothing to about 0.028.
+* **Corrected only on the way home, the easy lives gain more than the hard ones**, by about 0.018 on both sets. So the small lean to the
+  hard half that an even cut had left AFTER with (section 8 of the even-cut note) was the cut's too: sorted fairly it leans the other way.
+* CANNOT is not a proof of nothing. Hard and easy are this tally's own in this scene; nothing here is of the animal.
+
+**Seen after the reading, and not tested.**
+* **Most of what these rounds had called a hard life was that life's gusts.** In the earlier rounds all 48 flies met the same gusts on a
+  life; here each fly had its own. The spread of a life's mean OWN home (its sd over lives) falls from 0.278 and 0.282 on the set-off
+  mixed round's K1 and K2 to 0.118 and 0.112 here, and that of CORR - OWN from 0.239 and 0.238 to 0.071 and 0.073. The same old cut that
+  read LOW +0.1366 HIGH -0.0686 on K1 reads +0.0431 and +0.0182 on K11.
+* **Gusts of a fly's own make a set of lives worth about eight times as many.** AFTER less CORR over all lives, CANNOT BE TOLD on four
+  sets and closed as too dear to ask (`fly-gain-after-vs-corr-power`, sized at an sd of 0.213 a life), has an sd of 0.073 here: +0.0101
+  (t 4.75) on K11 and +0.0073 (t 3.49) on K12, correcting only on the way home the better on both. It was not a question of this round
+  and carries no word; two fresh sets of 1,200 to 1,500 lives would do to ask it.
+* The full correction's extra gain, if there is one, sits in the hardest quarter: hardest less easiest is +0.0240 (Welch's t 3.85) and
+  +0.0264 (4.11). The quarter was picked out after seeing.
+
+**Added 2026-12-24, after `brain/FLY_GAIN_WHERE_TO_CORRECT_WIP.md` was read.** What was seen here after the reading was asked on two fresh sets
+of 1,500 lives. AFTER less CORR over all lives **cannot be told**: +0.0049 (t 2.48) on K13 and +0.0114 (t 5.90) on K14, one set of two. That
+AFTER's lead is **larger on the easy lives** is told on both, sorted by one half of the flies and measured on the other: +0.0199 and +0.0203
+there, -0.0100 and +0.0025 on the hard ones.

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="demo:title" content="Catch the Fly Yourself">
+<meta name="demo:desc" content="You are the strike: move your hand over the table with a mouse, a finger, the arrow keys or a camera, and try to catch a fly before its own small circuit makes it jump. Choose a fly trained by trial and error, one that was shown the jump, or the published Giant Fiber model.">
+<title>SweK Catch the Fly Yourself</title>
+<!-- catch-the-fly.html -- UNNUMBERED (the version is chosen at ship time). The game is brain/flyCatchGame.mjs's: the scene of the escape rounds with your hand as the strike, and round 38's flies from the
+     round's own committed weights. This file draws it and reads the mouse, a finger, the keys or, after "Use my camera", face/MediaPipeHandTracker.js (about 18 MB from its CDN; the picture stays in the page).
+     ?seed=N makes the places a fly comes down repeat. Gate: tools/ship/flyCatchGame-selfcheck.mjs. -->
+<style>
+  :root { --ink:#dbe6f5; --dim:#8fa3bc; --edge:#243247; --bg:#080b11; --hand:#f0b48a; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font:14px system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid var(--edge); flex-wrap:wrap; }
+  h1 { margin:0; font-size:15px; font-weight:700; color:#8fd0ff; }
+  a { color:#8fd0ff; }
+  select,button { background:#131c28; color:var(--ink); border:1px solid var(--edge); border-radius:7px; padding:6px 10px; font:13px system-ui,sans-serif; cursor:pointer; }
+  label { min-width:0; max-width:100%; } select { max-width:100%; box-sizing:border-box; }
+  button[aria-pressed="true"] { background:#20405e; border-color:#8fd0ff; }
+  select:focus-visible,button:focus-visible,canvas:focus-visible,summary:focus-visible { outline:2px solid #8fd0ff; outline-offset:2px; }
+  main { display:flex; flex-wrap:wrap; gap:16px 22px; padding:12px; align-items:flex-start; }
+  .play { flex:1 1 560px; min-width:0; max-width:960px; }
+  canvas { display:block; width:100%; height:auto; aspect-ratio:16/10; border:1px solid var(--edge); border-radius:10px; background:#5b4634; touch-action:none; cursor:none; }
+  #say { min-height:1.5em; margin:10px 0 0; font-size:16px; font-weight:600; } #far { min-height:1.5em; margin:2px 0 0; color:var(--dim); font-variant-numeric:tabular-nums; }
+  aside { flex:1 1 280px; max-width:440px; line-height:1.5; } aside p { margin:0 0 9px; color:var(--dim); }
+  .score { display:flex; gap:26px; margin:0 0 10px; } .score div { font-size:12px; color:var(--dim); } .score b { display:block; font-size:32px; line-height:1.1; color:var(--ink); font-variant-numeric:tabular-nums; }
+  table { border-collapse:collapse; width:100%; font-size:13px; font-variant-numeric:tabular-nums; margin:0 0 12px; } th,td { text-align:right; padding:4px 6px; border-bottom:1px solid var(--edge); } th { color:var(--dim); font-weight:600; } th:first-child,td:first-child { text-align:left; }
+  .meter { height:12px; background:#131c28; border:1px solid var(--edge); border-radius:6px; position:relative; overflow:hidden; } .meter i { position:absolute; left:0; top:0; bottom:0; background:#8fd0ff; } .meter u { position:absolute; top:0; bottom:0; width:2px; background:#dbe6f5; opacity:.7; }
+  .names { display:flex; font-size:11px; color:var(--dim); margin:2px 0 12px; } summary { cursor:pointer; margin:0 0 8px; }
+  @media (max-width:760px) { .mediapipe-hand-preview { transform:scale(.6); transform-origin:bottom left; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Catch the Fly Yourself</h1>
+  <label>the fly <select id="fly"></select></label>
+  <button id="cam" aria-pressed="false">Use my camera</button>
+  <button id="again">Start the count again</button>
+  <a href="/fly-escape.html#jump">Watch these flies meet a strike</a>
+</header>
+<main>
+  <div class="play">
+    <canvas id="table" width="960" height="600" tabindex="0" aria-label="A table with a fly on it. Move your hand with the mouse, a finger or the arrow keys; hold Shift to move fast."></canvas>
+    <p id="say" role="status">reading the flies...</p>
+    <p id="far"></p>
+  </div>
+  <aside>
+    <div class="score"><div><b id="caught">0</b>you caught</div><div><b id="away">0</b>got away</div></div>
+    <table><thead><tr><th>your hand was</th><th>caught</th><th>got away</th></tr></thead><tbody id="rows"></tbody></table>
+    <p style="margin-bottom:4px">How fast your hand is moving</p>
+    <div class="meter"><i id="speed"></i><u id="lo"></u><u id="hi"></u></div>
+    <div class="names" id="names"></div>
+    <div id="said"></div>
+    <details><summary>How to beat this fly</summary><p id="hint"></p></details>
+  </aside>
+</main>
+<script type="module">
+import * as G from "/brain/flyCatchGame.mjs";
+import { LIFT, sizeOf } from "/brain/flyEscapeJump.mjs";
+const $ = (id) => document.getElementById(id), c = $("table"), g = c.getContext("2d"), S = c.width / G.BOARD.w, asked = new URLSearchParams(location.search).get("seed");
+const state = window.swekCatch = { error: null, ready: false, feed: "pointer", events: [] };
+let records = null, T = null, was = null, tracker = null, feed = "pointer", note = null; const keys = new Set();
+for (const f of G.FLIES) { const o = document.createElement("option"); o.value = f.id; o.textContent = f.label; $("fly").appendChild(o); }
+$("rows").innerHTML = G.BANDS.map((b) => `<tr><td>${b}</td><td>0</td><td>0</td></tr>`).join("");
+$("lo").style.left = G.LEARNED[0] / G.TOP * 100 + "%"; $("hi").style.left = G.LEARNED[1] / G.TOP * 100 + "%";
+$("names").innerHTML = ["creeping", "as it learned", "faster"].map((n, i) => `<span style="flex:${[G.LEARNED[0], G.LEARNED[1] - G.LEARNED[0], G.TOP - G.LEARNED[1]][i]} 1 0">${n}</span>`).join("");
+for (const t of G.saidLines()) { const p = document.createElement("p"); p.textContent = t; $("said").appendChild(p); }
+const say = (t) => { if ($("say").textContent !== t) $("say").textContent = t; };
+const START = { pointer: "Move over the table to put your hand on it. The arrow keys work too, with Shift to go fast.", camera: "Hold a hand up where the camera sees it. Your fingertip leads." }; let trouble = ""; const waiting = () => (feed === "pointer" && trouble ? trouble : START[feed]);
+function score() { const t = G.tallyOf(state.events), sum = (k) => t.reduce((a, r) => a + r[k], 0); $("caught").textContent = sum("caught"); $("away").textContent = sum("away"); [...$("rows").children].forEach((r, i) => { r.children[1].textContent = t[i].caught; r.children[2].textContent = t[i].away; }); state.tally = t; }
+function begin() {
+  const id = $("fly").value; T = new G.Table({ act: G.actFor(id, records), rnd: G.mulberry(asked === null ? Math.floor(Math.random() * 2 ** 31) : Number(asked) || 1) });
+  state.fly = id; state.events = []; state.table = T; was = null; note = null; $("hint").textContent = G.hintFor(id); score(); say(waiting());
+}
+const spot = () => ({ hand: T.hand && [...T.hand], fly: [T.fly.x, T.fly.z], away: T.fly.away, caught: T.fly.caught });
+function read() {   // the keys and the camera say where the hand is to go once a tick; the pointer has said it already
+  if (feed === "camera") { const m = tracker && tracker.metrics(), h = m && m.hands && m.hands.find(Boolean); if (h) { const at = (v) => (v - 0.15) / 0.7; T.point(at(h.cursor.x) * G.BOARD.w, at(h.cursor.y) * G.BOARD.h); } else if (T.hand) T.lift(); return; }
+  const x = (keys.has("ArrowRight") ? 1 : 0) - (keys.has("ArrowLeft") ? 1 : 0), z = (keys.has("ArrowDown") ? 1 : 0) - (keys.has("ArrowUp") ? 1 : 0); if (!x && !z) return;
+  if (!T.hand) T.point(x < 0 ? G.BOARD.w : x > 0 ? 0 : G.BOARD.w / 2, z < 0 ? G.BOARD.h : z > 0 ? 0 : G.BOARD.h / 2); const go = (keys.has("Shift") ? G.TOP : G.CREEP) / Math.hypot(x, z); T.point(T.hand[0] + x * go, T.hand[1] + z * go);
+}
+function tick() {
+  read(); was = spot(); const e = T.tick();
+  if (e) { e.at = T.fly.away ? [...T.fly.from] : [T.fly.x, T.fly.z]; state.events.push(e); note = { e, until: T.t + 24 }; score(); }
+  const f = T.fly; say(note && T.t < note.until ? (note.e.what === "caught" ? ["Caught it, with a creeping hand!", "Caught it, at a speed the flies learned on!", "Caught it, with a fast strike!"][note.e.band] : `It got away: it jumped with your hand ${note.e.dist.toFixed(1)} cells off.`) : !T.hand ? waiting() : f.away ? "It is in the air." : f.caught ? "Another one is coming." : "It is feeding. Go and get it.");
+  const v = T.speed(); $("speed").style.width = Math.min(1, v / G.TOP) * 100 + "%"; state.t = T.t;
+  const d = T.hand && Math.hypot(T.hand[0] - f.x, T.hand[1] - f.z); $("far").textContent = T.told[0] ? `Your hand is ${d.toFixed(1)} cells away and fills ${sizeOf(d).toFixed(0)} degrees of its view.` : "";
+}
+const mix = (a, b, u) => a + (b - a) * u;
+function draw(u) {
+  const now = spot(), a = was || now, W = c.width, H = c.height, still = Math.hypot(now.fly[0] - a.fly[0], now.fly[1] - a.fly[1]) > 4;
+  g.fillStyle = "#6b523c"; g.fillRect(0, 0, W, H); g.strokeStyle = "#5f4834"; g.lineWidth = 3; for (let y = 1; y < 5; y++) { g.beginPath(); g.moveTo(0, y * H / 5); g.lineTo(W, y * H / 5); g.stroke(); }
+  const fx = (still ? now.fly[0] : mix(a.fly[0], now.fly[0], u)) * S, fz = (still ? now.fly[1] : mix(a.fly[1], now.fly[1], u)) * S, up = mix(LIFT[a.away] || 0, LIFT[now.away] || 0, u);
+  if (!now.caught || now.caught < 14) {
+    g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(fx + up * 14, fz + up * 18, 17, 9, T.fly.heading, 0, 7); g.fill();
+    g.save(); g.translate(fx, fz); g.rotate(T.fly.heading); const k = 1 + up * 0.16; g.scale(k, k); if (now.caught) g.globalAlpha = 0.55;
+    g.strokeStyle = "#17120f"; g.lineWidth = 2; for (const s of [-1, 1]) for (const x of [-6, 1, 8]) { g.beginPath(); g.moveTo(x, s * 5); g.lineTo(x + (x - 1) * 0.7, s * 16); g.stroke(); }
+    const flap = now.away ? 0.9 + 0.35 * Math.sin((T.t + u) * 9) : 0.22; for (const s of [-1, 1]) { g.save(); g.translate(2, s * 4); g.rotate(s * -flap); g.fillStyle = "rgba(214,230,244,.72)"; g.strokeStyle = "rgba(70,84,98,.8)"; g.lineWidth = 1; g.beginPath(); g.ellipse(-15, 0, 16, 6, 0, 0, 7); g.fill(); g.stroke(); g.restore(); }
+    g.fillStyle = "#2b2320"; g.beginPath(); g.ellipse(-9, 0, 11, 7, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(4, 0, 8, 7, 0, 0, 7); g.fill(); g.fillStyle = "#a02c22"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(13, s * 4, 4.5, 4, 0, 0, 7); g.fill(); } g.restore();
+  }
+  if (now.hand) {
+    const b = a.hand || now.hand, x = mix(b[0], now.hand[0], u) * S, y = mix(b[1], now.hand[1], u) * S, r = G.HAND * S;
+    g.save(); g.translate(x, y); g.lineCap = "round"; g.strokeStyle = "rgba(240,180,138,.82)"; g.lineWidth = r * 0.36; for (const [t, l] of [[-2.35, 0.62], [-1.85, 0.8], [-1.5, 0.82], [-1.15, 0.76], [-0.35, 0.7]]) { g.beginPath(); g.moveTo(0, r * 0.12); g.lineTo(Math.cos(t) * r * l, Math.sin(t) * r * l); g.stroke(); }
+    g.fillStyle = "rgba(240,180,138,.9)"; g.beginPath(); g.arc(0, r * 0.22, r * 0.52, 0, 7); g.fill(); g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); g.restore();
+  }
+}
+let last = 0, due = 0;
+function loop(ms) { if (state.ready && !state.held) { due += Math.min(200, ms - last); while (due >= G.TICK_MS) { due -= G.TICK_MS; tick(); } draw(due / G.TICK_MS); } last = ms; requestAnimationFrame(loop); }
+window.swekCatchStep = (n) => { state.held = true; for (let i = 0; i < n; i++) tick(); draw(1); };   // the gate's: ticks by hand, with the clock stopped
+// a finger would cover the hand, so the hand goes 40 pixels above it
+const place = (e) => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * G.BOARD.w, (e.clientY - (e.pointerType === "touch" ? 40 : 0) - b.top) / b.height * G.BOARD.h]; };
+const lead = (e) => { if (feed === "pointer" && T) T.point(...place(e)); };
+c.addEventListener("pointermove", lead); c.addEventListener("pointerdown", (e) => { c.focus({ preventScroll: true }); if (e.pointerType !== "mouse") c.setPointerCapture(e.pointerId); lead(e); });
+const gone = () => { if (feed === "pointer" && T) T.lift(); }; c.addEventListener("pointerleave", gone); c.addEventListener("pointercancel", gone); c.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") gone(); });
+c.addEventListener("keydown", (e) => { if (/^Arrow/.test(e.key)) e.preventDefault(); if (/^Arrow|^Shift$/.test(e.key)) keys.add(e.key); }); c.addEventListener("keyup", (e) => keys.delete(e.key)); c.addEventListener("blur", () => keys.clear());
+const setFeed = (f) => { feed = state.feed = f; $("cam").setAttribute("aria-pressed", String(f === "camera")); $("cam").textContent = f === "camera" ? "Stop the camera" : "Use my camera"; if (T) { T.lift(); note = null; } };
+function stopCamera() { if (tracker) { tracker.stop(); tracker = null; } setFeed("pointer"); }
+async function startCamera() {
+  trouble = ""; setFeed("camera"); state.held = true; say("Starting: your browser asks for the camera, then MediaPipe loads (about 18 MB the first time)\u2026");
+  try { const { MediaPipeHandTracker } = await import("/face/MediaPipeHandTracker.js"); if (feed !== "camera") return; const mine = tracker = new MediaPipeHandTracker({ numHands: 1, previewSide: "left" }); await mine.start(); if (tracker !== mine) { mine.stop(); return; } mine.showPreview(true); say(START.camera); }
+  catch (e) { if (feed !== "camera") return; stopCamera(); state.held = false; const why = e?.name === "NotAllowedError" ? "The camera was not allowed." : e?.name === "NotFoundError" ? "No camera was found." : !navigator.mediaDevices ? "This browser gives a camera only to a page on https or localhost." : `The camera could not start: ${e?.message ?? e}`; trouble = why + " The mouse, a finger and the arrow keys still work."; say(trouble); return; }
+  state.held = false;
+}
+$("cam").onclick = () => { if (feed === "camera") { stopCamera(); state.held = false; } else startCamera(); }; $("fly").onchange = begin; $("again").onclick = begin;
+try { const res = await fetch("/" + G.FILE); if (!res.ok) throw new Error(`${G.FILE} answered ${res.status}`); records = (await res.text()).split("\n").filter(Boolean).map((l) => JSON.parse(l)); begin(); state.ready = true; } catch (e) { state.error = String(e.message || e); say(`The flies could not be read: ${state.error}`); }
+requestAnimationFrame((ms) => { last = ms; loop(ms); });
+</script>
+</body>
+</html>

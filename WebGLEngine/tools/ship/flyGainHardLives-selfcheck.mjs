@@ -10,6 +10,7 @@
 //   4  THE SORT              the trap: chance alone looks like help for hard lives when they are sorted in the same gusts, and not in others; a real one is still told
 //   5  THE RECORDS           made here on committed files: every word each way; broken sets refused
 //   6  THE COMMAND           it is this round's
+//   7  THE VERDICT           the committed records, read once; the two missed expectations; what was seen after the reading; three flies flown again
 // SABOTAGE LOG (2026-12-23, before any of the round's lives was flown; each in a private copy of the tree, restored by hash, this gate alone; rows red): B1 the plain gusts left on 4 |
 //   B2 the gusts from the life's own stream 3 | B3 the draw left out of the seed 4 | B4 the life left out of the seed 3 | B5 gusts half as large 2 | B6 gusts from the start 2 |
 //   B7 every 40 to 59 ticks after the first 2 | B8 the gust after the tick 2 | B9 the 11-class scene 1 | B10 any draw taken 1 | B11 sorted and measured in one draw 2 |
@@ -19,6 +20,12 @@
 //   B29 the committed file unchecked 1 | B30 the even-cut round's lives 1 | B31 Q1's words turned 2 | B32 the quarters easiest first 1 | B33 the recheck with a tie 1 | B34 the command on one set 1 |
 //   B35 an expectation moved 1 | B36 the prototype called a test 1.
 //   All red the first time. Before them the trap's planted real help was too weak for its own row (0.04, then 0.06, against a bar of t 4 it should only just reach); it is 0.1 and the bar was not moved.
+// SABOTAGE LOG OF THE VERDICT (2026-12-24, section 7, after the reading; the same way): V1 a record's first home changed 2 | V2 Q1's word made MORE in the note 1 | V3 a number of the result's table
+//   moved 1 | V4 the halves' table moved 1 | V5 a missed expectation called met 1 | V6 the other miss called met 1 | V7 the stop unsaid 1 | V8 hard less easy moved 1 | V9 what was seen after called a test 1 |
+//   V10 AFTER less CORR given a word 1 | V11 the earlier rounds' spread moved 1 | V12 the quarter not said to be picked after 1 | V13 the even-cut note's answer turned 1 | V14 its numbers turned 1 |
+//   V15 the row back to TAKEN 1 | V16 the power row says it was tested 1 | V17 the library sorts by the homes measured 9 | V18 Q3 reads the full correction 8 | V19 SORT flown in the measuring gusts 2 |
+//   V20 the flight after the reading on the other set's lives 2. All red the first time. With three rows widened on 2026-12-24 to name BASES, MEASURED and lifeIn: V21 lifeIn flies the next draw 3 |
+//   V22 the measured ways turned round 2. V21 was red at first by the older rows alone: the new one held lifeIn against flights lifeIn had flown; it is held against lives flown by hand now.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -44,16 +51,16 @@ const J = JSON.stringify, src = (f) => fs.readFileSync(path.join(ENG, f), "utf8"
 const corrOf = (a, b) => { const p = meanOf(a), q = meanOf(b); let x = 0, y = 0, z = 0; a.forEach((v, i) => { x += (v - p) * (b[i] - q); y += (v - p) ** 2; z += (b[i] - q) ** 2; }); return x / Math.sqrt(y * z); };
 const ALL = A.loadFiles((p) => fs.readFileSync(path.join(ENG, p))), F = A.flightF(ALL), som = W.fileOf(fs.readFileSync(path.join(ENG, SOM.RESULTS))), OWN = mixedLives(910000000, 6);   // the scratch prototype's lives, no round's
 
-console.log("flyGainHardLives-selfcheck -- the correction's gain on lives sorted hard or easy by homes flown in other gusts: the numbers, the gusts, the flights, the sort, the records, the command\n");
+console.log("flyGainHardLives-selfcheck -- the correction's gain on lives sorted hard or easy by homes flown in other gusts: the numbers, the gusts, the flights, the sort, the records, the command, the verdict\n");
 
 console.log("1. THE ROUND'S NUMBERS");
 section(() => {
-    ok("!! fresh sets: K11 = mixedLives(870000000, 1200), K12 = mixedLives(880000000, 1200), the 48 flies; not the prototype's", J(W.K11) === J(mixedLives(870000000, 1200)) && J(W.K12) === J(mixedLives(880000000, 1200)) && J(W.SETS[11]) === J(W.K11) && J(W.SETS[12]) === J(W.K12) && W.N_LIVES === 1200 && W.ARMS.length * W.SEEDS.length === 48 && !OWN.some((L) => W.K11.includes(L) || W.K12.includes(L)));
+    ok("!! fresh sets: K11 = mixedLives(870000000, 1200), K12 = mixedLives(880000000, 1200), the 48 flies; not the prototype's", J(W.BASES) === J({ 11: 870000000, 12: 880000000 }) && J(W.K11) === J(mixedLives(870000000, 1200)) && J(W.K12) === J(mixedLives(880000000, 1200)) && J(W.SETS[11]) === J(W.K11) && J(W.SETS[12]) === J(W.K12) && W.N_LIVES === 1200 && W.ARMS.length * W.SEEDS.length === 48 && !OWN.some((L) => W.K11.includes(L) || W.K12.includes(L)));
     const libs = fs.readdirSync(path.join(ENG, "tools", "ship")).filter((f) => f.endsWith(".mjs") && !/^(take)?[fF]lyGainHardLives/.test(f) && f !== "nextRounds.mjs").filter((f) => /\b8[78]0000000\b/.test(src(path.join("tools", "ship", f))));
     ok("!! no other library uses either base (the lives are fresh)", libs.length === 0, libs.join(", "));
     const d = W.ARMS.flatMap((a) => W.SEEDS.map((s) => W.drawsOf(a, s))), all = d.flatMap((x) => [x.sort, x.measure]);
     ok("!! EVERY FLY SORTS AND MEASURES IN GUST DRAWS OF ITS OWN: 96 different ones, 1 to 96, the fly at place i in 2i + 1 and 2i + 2", new Set(all).size === 96 && Math.min(...all) === 1 && Math.max(...all) === 96 && d.every((x, i) => x.sort === 2 * i + 1 && x.measure === 2 * i + 2) && W.placeOf("HOMEP", 1) === 0 && W.placeOf("H16BYC", 12) === 47 && (() => { try { W.placeOf("X", 1); return false; } catch { return true; } })());
-    ok("!! the seed 20261224, the tie 3 lives, the recheck 50, the results file, the four flights in order, the three ways of the set-off round at tau 175", W.SEED === 20261224 && W.TIE === 3 && W.RECHECK === 50 && W.RESULTS === "brain/flyGainHardLivesRound.jsonl" && J(W.KEYS) === J(["sort", "own", "corr", "after"]) && J(W.WAYS) === J({ own: [0, 0], corr: [2, 2], after: [0, 2] }) && W.TAU === 175);
+    ok("!! the seed 20261224, the tie 3 lives, the recheck 50, the results file, the four flights in order, the three ways of the set-off round at tau 175", W.SEED === 20261224 && W.TIE === 3 && W.RECHECK === 50 && W.RESULTS === "brain/flyGainHardLivesRound.jsonl" && J(W.KEYS) === J(["sort", ...W.MEASURED]) && J(W.MEASURED) === J(["own", "corr", "after"]) && J(W.WAYS) === J({ own: [0, 0], corr: [2, 2], after: [0, 2] }) && W.TAU === 175);
     const s = "SORTED BY HOMES FLOWN IN OTHER GUSTS,", t = (x) => [`${s} ${x} HELPS THE HARD LIVES MORE THAN THE EASY ONES`, `${s} ${x} HELPS THE HARD LIVES LESS THAN THE EASY ONES`, `${s} ${x} CANNOT BE TOLD TO HELP EITHER MORE`];
     const q2 = ["ON THE EASY LIVES THE FULL CORRECTION FINDS HOME BETTER THAN THE FLY'S OWN TALLY", "ON THE EASY LIVES THE FULL CORRECTION FINDS HOME WORSE THAN THE FLY'S OWN TALLY", "ON THE EASY LIVES THE FULL CORRECTION CANNOT BE TOLD FROM THE FLY'S OWN TALLY"];
     ok("!! the words of the three questions: above, below, cannot", J(W.WORDS) === J({ Q1: t("THE FULL CORRECTION"), Q2: q2, Q3: t("CORRECTING ONLY ON THE WAY HOME") }));
@@ -98,6 +105,7 @@ section(() => {
     ok("!! THE TIE ON K11: K1's first 3 lives in the plain scene give the set-off mixed round's committed OWN, CORR and AFTER homes to the bit, three different flights", ["own", "corr", "after"].every((w) => J(t.tie[w]) === J(so[w].slice(0, 3))) && new Set(Object.values(t.tie).map(J)).size === 3 && Object.keys(t.tie).length === 3, J(t.tie.corr));
     const two = OWN.slice(0, 2), v = W.flyOne("COURSE64", 4, 12, F, two), d = W.drawsOf("COURSE64", 4), by = (w, draw) => two.map((L) => { const env = new GustDrawHomeEnv(draw), fly = flyOf("COURSE64", 4, w); let o = env.reset(L), done = false; while (!done) { const r = env.step(fly.act(o)); o = r.obs; done = r.done; } return env.score(); });
     ok("!! *** SORT IS THE FLY'S OWN TALLY IN ITS SORTING GUSTS, AND OWN, CORR AND AFTER ARE ALL IN ITS MEASURING GUSTS ***, flown again here", d.sort === 31 && d.measure === 32 && J(v.sort) === J(by("own", 31)) && J(v.own) === J(by("own", 32)) && J(v.corr) === J(by("corr", 32)) && J(v.after) === J(by("after", 32)) && J(v.sort) !== J(v.own), J([v.sort, v.own, v.corr, v.after].map((x) => x.map((y) => +y.toFixed(3)))));
+    ok("!! lifeIn flies one life in the gust draw it is given: the home of the same life flown here by hand in draw 31, and in draw 32", W.lifeIn(flyOf("COURSE64", 4, "own"), two[1], 31) === by("own", 31)[1] && W.lifeIn(flyOf("COURSE64", 4, "corr"), two[1], 32) === by("corr", 32)[1]);
     ok("!! no tie on K12; the record names its fly, its set and its committed weights", v.tie === undefined && v.kind === "fly" && v.set === 12 && v.weightsHash === N.committedOf("COURSE64", 4, F).weightsHash && SO.WAYS.after[1] === 2);
 });
 
@@ -162,6 +170,68 @@ section(() => {
         /for \(const k of FP\.NAMES\) for \(const arm of FP\.ARMS\) for \(const s of FP\.SEEDS\)/.test(c) && /FP\.reading\(linesOf\(\), allFiles\(\), FP\.fileOf\(fs\.readFileSync\(path\.join\(ENG, SOM\.RESULTS\)\)\)\)/.test(c) && /no score is printed/.test(c) && !/EvenCut/.test(c));
     const whole = src("tools/ship/flyGainHardLives-selfcheck.mjs"), me = whole.split("// ==" + "= THE VERDICT")[0].replace(/\/\/.*$/gm, ""), flown = [...me.matchAll(/W\.flyOne\(("[A-Z0-9]+", \d, (?:\d+|k), F, [^)]*)\)/g)].map((m) => m[1]);
     ok("!! BEFORE THE VERDICT THIS GATE FLIES NO LIFE OF K11 OR K12, READS NO RECORD OF THIS ROUND'S, and starts no process", J(flown) === J(['"HOMEP", 1, k, F, []', '"COURSE64", 4, 11, F, []', '"COURSE64", 4, 12, F, two']) && !/W\.K1[12]\.slice/.test(me) && !/ENG, W\.RESULTS/.test(me) && !/import[^;]*child_process/.test(whole), J(flown));
+});
+
+// === THE VERDICT (brain/FLY_GAIN_HARD_LIVES_WIP.md section 7): the only reads of the round's records are below this line
+console.log("\n7. THE VERDICT (the whole results file was committed at 06ce100c7 before it was read, and is read here from the file; three flies flown again on three lives)");
+section(() => {
+    const got = W.fileOf(fs.readFileSync(path.join(ENG, W.RESULTS))), lines = got.lines, R = W.reading(lines, ALL, som), f4 = (x) => (x >= 0 ? "+" : "") + x.toFixed(4), flat = (p) => src(p).replace(/\s+/g, " ");
+    ok("!! the results file is the one the run wrote: 97 records (96 flies, the recheck), sha256 72d1c61927a2...", lines.length === 97 && got.sha256 === "72d1c61927a20fe97943d3bc0bc89013fa431b8de421d44193db3273cbbb96ae");
+    ok("!! THE CHECKS HOLD, and the reading prints as it did when read once", R.checks.length === 0 && J(W.readingLines(R)) === J([
+        "the checks hold: the set-off mixed file as committed; 48 flies on both sets once each, their committed weights, a home for every one of the 1,200 lives in all four flights; the tie lives the committed OWN, CORR and AFTER homes on K1 to the bit; HOMEP draw 1 the same twice",
+        "Q1 CORR - OWN, signed by the sort (half the gap between the halves):",
+        "  K11: 1200 lives, mean +0.0034, sd 0.0775, t 1.51, p 1.317e-1 CANNOT | 99% [-0.0024, +0.0092] CANNOT: CANNOT",
+        "  K12: 1200 lives, mean +0.0080, sd 0.0795, t 3.50, p 4.836e-4 ABOVE | 99% [+0.0022, +0.0140] ABOVE: ABOVE",
+        "-> Q1: SORTED BY HOMES FLOWN IN OTHER GUSTS, THE FULL CORRECTION CANNOT BE TOLD TO HELP EITHER MORE",
+        "Q2 CORR - OWN on the easy lives:",
+        "  K11: 600 lives, mean +0.0273, sd 0.0584, t 11.45, p 1.422e-27 ABOVE | 99% [+0.0211, +0.0334] ABOVE: ABOVE",
+        "  K12: 600 lives, mean +0.0241, sd 0.0612, t 9.65, p 1.367e-20 ABOVE | 99% [+0.0175, +0.0304] ABOVE: ABOVE",
+        "-> Q2: ON THE EASY LIVES THE FULL CORRECTION FINDS HOME BETTER THAN THE FLY'S OWN TALLY",
+        "Q3 AFTER - OWN, signed by the sort (half the gap between the halves):",
+        "  K11: 1200 lives, mean -0.0088, sd 0.0582, t -5.22, p 2.095e-7 BELOW | 99% [-0.0131, -0.0044] BELOW: BELOW",
+        "  K12: 1200 lives, mean -0.0088, sd 0.0560, t -5.46, p 5.878e-8 BELOW | 99% [-0.0130, -0.0047] BELOW: BELOW",
+        "-> Q3: SORTED BY HOMES FLOWN IN OTHER GUSTS, CORRECTING ONLY ON THE WAY HOME HELPS THE HARD LIVES LESS THAN THE EASY ONES",
+        "      described K11: SORT and OWN life means correlate 0.887; mean homes sort 0.6047, own 0.6035, corr 0.6341, after 0.6442; over all lives CORR +0.0307 (t 14.92), AFTER +0.0407 (t 33.25)",
+        "      described K11: sorted in other gusts CORR hard +0.0340 easy +0.0273, AFTER hard +0.0320 easy +0.0495, CORR - AFTER hard +0.0021 easy -0.0222; the old way, in the same gusts, CORR hard +0.0431 easy +0.0182, AFTER hard +0.0350 easy +0.0465",
+        "      described K11: by quarters of the sort, hardest first, CORR +0.0461 +0.0220 +0.0325 +0.0221; AFTER +0.0233 +0.0406 +0.0499 +0.0491",
+        "      described K12: SORT and OWN life means correlate 0.883; mean homes sort 0.6045, own 0.6054, corr 0.6375, after 0.6448; over all lives CORR +0.0321 (t 15.22), AFTER +0.0394 (t 33.54)",
+        "      described K12: sorted in other gusts CORR hard +0.0402 easy +0.0241, AFTER hard +0.0306 easy +0.0483, CORR - AFTER hard +0.0095 easy -0.0242; the old way, in the same gusts, CORR hard +0.0431 easy +0.0211, AFTER hard +0.0315 easy +0.0474",
+        "      described K12: by quarters of the sort, hardest first, CORR +0.0478 +0.0325 +0.0268 +0.0214; AFTER +0.0197 +0.0415 +0.0469 +0.0496"
+    ]), J(W.readingLines(R).filter((l) => l.startsWith("->"))));
+    ok("!! *** Q1 CANNOT, Q2 BETTER, Q3 LESS: the full correction helps the easy lives; that it helps the hard ones more is not told; corrected only on the way home the easy ones gain more ***", J(R.word) === J({ Q1: 2, Q2: 0, Q3: 1 }));
+    const fl = lines.filter((r) => r.kind === "fly"), flown = [], diff = [];
+    for (const i of [0, 48, 95]) { const r = fl[i], again = W.flyOne(r.arm, r.s, r.set, F, W.SETS[r.set].slice(0, 3), null); flown.push(`${r.arm} ${r.s} K${r.set}`); if (W.KEYS.some((k) => J(again[k]) !== J(r[k].slice(0, 3))) || again.weightsHash !== r.weightsHash) diff.push(i); }
+    ok("!! FLOWN AGAIN AFTER THE READING (chosen by place in the file, not by score: the first, 49th and last fly records): each one's first three lives give their four homes again to the bit", new Set(flown).size === 3 && diff.length === 0, J({ flown, diff }));
+    const note = flat("brain/FLY_GAIN_HARD_LIVES_WIP.md"), res = note.slice(note.indexOf("## 7. The result")), P = R.per;
+    ok("the note's SECTION 7 carries the three words, the commit, and the stop said plainly", ["Q1", "Q2", "Q3"].every((q) => res.includes(`* **${q}**: \`${W.WORDS[q][R.word[q]]}\``)) && /as committed unread at 06ce100c7; sha256 72d1c61927a2/.test(res) &&
+        /\*\*The run, said plainly: it was stopped once and resumed\.\*\*/.test(res) && /with 30 of its 97 records written/.test(res) && /ran the 67 that were missing in 264\.4 minutes/.test(res));
+    const cell = (q) => R.Q[q].map((x) => `${f4(x.mean)}, ${x.t.toFixed(2)}, [${f4(x.lo)}, ${f4(x.hi)}]`).join(" | "), row = (k) => P.flatMap((p) => [p.clean[k].lo, p.clean[k].hi]).map(f4).join(" | "), four = (v) => v.map(f4).join(" ");
+    ok("!! ITS TABLES AND NUMBERS ARE THE RECORDS'", ["Q1", "Q2", "Q3"].every((q) => res.includes(`${cell(q)} |`)) && res.includes(`| CORR, the full correction | ${row("corr")} |`) && res.includes(`| AFTER, on the way home only | ${row("after")} |`) && res.includes(`| CORR - AFTER, what the way out's part does | ${row("out")} |`) &&
+        res.includes(`gives CORR hard ${f4(P[0].old.corr.lo)} easy ${f4(P[0].old.corr.hi)} on K11 and ${f4(P[1].old.corr.lo)}, ${f4(P[1].old.corr.hi)} on K12`) && res.includes(`correlate ${P[0].r.toFixed(3)} and ${P[1].r.toFixed(3)}`) &&
+        res.includes(`CORR gains ${four(P[0].quarters.corr)} on K11 and ${four(P[1].quarters.corr)} on K12`));
+    const gap = (p, k) => p.clean[k].lo - p.clean[k].hi, came = (b) => (b ? "**came**" : "**did not come**"), oldWider = P.every((p) => p.old.corr.lo - p.old.corr.hi > gap(p, "corr"));
+    ok("!! EVERY EXPECTATION AGAINST WHAT CAME, the two misses among them", res.includes(`Q1 MORE (92): ${came(R.word.Q1 === 0)}; CANNOT, given 7, did.`) && res.includes(`Q2 CANNOT (60): ${came(R.word.Q2 === 2)}; BETTER, given 13, did.`) && res.includes(`Q3 LESS (62): ${came(R.word.Q3 === 1)}.`) &&
+        res.includes(`larger than the clean one on both sets (97): ${came(oldWider)}.`) && res.includes(`above 0.8 on both (85): ${came(P.every((p) => p.r > 0.8))}.`) && /The two misses are the prototype's/.test(res));
+    ok("!! ... what it says: Q1 is not settled (one set of two), hard less easy as the records have it, CANNOT proves nothing", /\*\*Whether it helps hard lives more is not settled\.\*\* K12 alone says so and K11 does not/.test(res) && R.Q.Q1[0].word === 2 && R.Q.Q1[1].word === 0 && res.includes(`Hard less easy is ${f4(gap(P[0], "corr"))} and ${f4(gap(P[1], "corr"))}`) &&
+        res.includes(`about ${(2 * Math.max(...R.Q.Q1.map((x) => x.hi))).toFixed(3)}.`) && P.every((p) => Math.abs(gap(p, "after") + 0.018) < 0.001) && /CANNOT is not a proof of nothing/.test(res));
+    // what was seen after the reading
+    const lifeOf = (L, k, key) => { const u = L.filter((r) => r.kind === "fly" && r.set === k); return Array.from({ length: 1200 }, (_, l) => meanOf(u.map((r) => r[key][l]))); }, less = (L, k, a, b) => { const x = lifeOf(L, k, a), y = lifeOf(L, k, b); return x.map((v, i) => v - y[i]); };
+    const sd = (v) => M.tTest(v).sd.toFixed(3), T0 = [11, 12].map((k) => M.tTest(less(lines, k, "after", "corr"))), was = [1, 2].map((k) => M.tTest(less(som.lines, k, "after", "corr")).sd);
+    ok("!! SEEN AFTER, AND SAID TO BE: the spreads here and on the set-off mixed round's K1 and K2, whose 48 flies shared a life's gusts", /\*\*Seen after the reading, and not tested\.\*\*/.test(res) && res.includes(`from ${sd(lifeOf(som.lines, 1, "own"))} and ${sd(lifeOf(som.lines, 2, "own"))} on the set-off mixed round's K1 and K2 to ${sd(lifeOf(lines, 11, "own"))} and ${sd(lifeOf(lines, 12, "own"))} here`) &&
+        res.includes(`from ${sd(less(som.lines, 1, "corr", "own"))} and ${sd(less(som.lines, 2, "corr", "own"))} to ${sd(less(lines, 11, "corr", "own"))} and ${sd(less(lines, 12, "corr", "own"))}`));
+    const own1 = lifeOf(som.lines, 1, "own"), c1 = less(som.lines, 1, "corr", "own"), cut = [...own1].sort((a, b) => a - b)[600], side = (z) => meanOf(c1.filter((_, l) => (own1[l] < cut) === z)), times = meanOf(was) ** 2 / meanOf(T0.map((x) => x.sd)) ** 2;
+    ok("!! ... the old cut on K1 beside the same cut here; AFTER less CORR over all lives, which carries no word, and the eight times", res.includes(`read LOW ${f4(side(true))} HIGH ${f4(side(false))} on K1 reads ${f4(P[0].old.corr.lo)} and ${f4(P[0].old.corr.hi)} on K11`) && times > 7.5 && times < 9.5 &&
+        res.includes(`${f4(T0[0].mean)} (t ${T0[0].t.toFixed(2)}) on K11 and ${f4(T0[1].mean)} (t ${T0[1].t.toFixed(2)}) on K12`) && /It was not a question of this round and carries no word/.test(res) && was.every((x) => x.toFixed(3) === "0.213") && T0.every((x) => x.sd.toFixed(3) === "0.073" || x.sd.toFixed(3) === "0.074"), J({ times, sds: T0.map((x) => x.sd) }));
+    const welch = [11, 12].map((k) => { const s = lifeOf(lines, k, "sort"), d = less(lines, k, "corr", "own"), o = s.map((v, l) => [v, l]).sort((a, b) => a[0] - b[0]).map((x) => d[x[1]]), a = M.tTest(o.slice(0, 300)), b = M.tTest(o.slice(900)); return { d: a.mean - b.mean, t: (a.mean - b.mean) / Math.sqrt(a.sd ** 2 / 300 + b.sd ** 2 / 300) }; });
+    ok("!! ... and the hardest quarter less the easiest, said to have been picked out after seeing", res.includes(`${f4(welch[0].d)} (Welch's t ${welch[0].t.toFixed(2)}) and ${f4(welch[1].d)} (${welch[1].t.toFixed(2)}). The quarter was picked out after seeing.`), J(welch));
+    const even = flat("brain/FLY_GAIN_EVEN_CUT_WIP.md"), add = even.slice(even.indexOf("**Added 2026-12-24, after `brain/FLY_GAIN_HARD_LIVES_WIP.md` was read")), rows = src("tools/ship/nextRounds.mjs"), rowOf = (id) => { const i = rows.indexOf(`id: "${id}"`); return i < 0 ? "" : rows.slice(i, rows.indexOf("what:", i)); };
+    ok("!! THE EVEN-CUT NOTE'S OPEN QUESTION IS ANSWERED THERE, with these numbers", add.length < 1200 && even.includes("**Added 2026-12-24, after") && add.includes(`(${f4(P[0].clean.corr.hi)} and ${f4(P[1].clean.corr.hi)} over OWN, both sets told)`) && add.includes(`(hard less easy ${f4(gap(P[0], "corr"))} and ${f4(gap(P[1], "corr"))}, one set of two)`) &&
+        add.includes(`(${f4(gap(P[0], "after"))} and ${f4(gap(P[1], "after"))})`) && /\*\*cannot be told\*\*/.test(add));
+    const r1 = rowOf("fly-gain-hard-lives"), r2 = rowOf("fly-gain-after-vs-corr-power");
+    ok("!! the backlog: this row DONE with its three words and its commit; the power row still closed, with what was seen here said to be untested", /blocker: "DONE -- read 2026-12-24/.test(r1) && r1.includes("results 06ce100c7") && ["Q1", "Q2", "Q3"].every((q) => r1.includes(W.WORDS[q][R.word[q]])) && /blocker: "DONE -- CLOSED 2026-12-17/.test(r2) &&
+        r2.includes(`seen there after the reading and not tested, AFTER less CORR is ${f4(T0[0].mean)} and ${f4(T0[1].mean)}`) && /ADDED 2026-12-24, still closed/.test(r2));
+    const post = src("tools/ship/flyGainHardLives-selfcheck.mjs").split("// ==" + "= THE VERDICT")[1];
+    ok("the only lives flown after the reading are the three flies' first three", (post.match(/W\.flyOne\(r\.arm, r\.s, r\.set, F, W\.SETS\[r\.set\]\.slice\(0, 3\), null\)/g) || []).length === 1 && (post.match(/ = W\.flyOne\(/g) || []).length === 1);
 });
 
 console.log(`\nflyGainHardLives-selfcheck: ${fails === 0 ? "all checks pass" : fails + " FAILED"}`);

@@ -723,14 +723,15 @@ export const SECTIONS = [
               "voxel-home.html",
               // 2026-11-15 -- fly-escape.html: a fly runs home from what looms, in 3D and through its own eye (brain/flyEscapeShow.mjs)
               "fly-escape.html",
+              // 2026-12-25 -- fly-brain.html: the whole-brain model of Shiu et al. run live on the GPU; Keith filed it here, beside fly-escape.html, when its week in Recent New Pages was over. The one page here on
+              // another connectome (FlyWire's, loaded by the visitor), so the drawer's note names both
+              "fly-brain.html",
               // 2026-12-24 -- fly-day.html: a day in the life of a fly, its eye on the card and its circuits from the connectome (brain/flyDay*.mjs)
               "fly-day.html",
               // 2026-11-16 -- fly-ram.html: two 6-DOF craft joust, one with a collision reflex over its pilot (brain/flyRamShow.mjs)
               "fly-ram.html",
               // 2026-12-22 -- rain-garden.html: a fly in the rain, from outside and through its own eye (brain/flyRainLife.mjs)
-              "rain-garden.html",
-              // 2026-12-25 -- fly-brain.html: a whole fly's brain, every neuron, live on the graphics card (Shiu et al. 2024). Its week in Recent New Pages ran out and Keith picked this drawer
-              "fly-brain.html"] },
+              "rain-garden.html"] },
     // FSR, KEITH'S CALL: "Let's separate fsr into a link bucket." fsr.html and fsr-three.html sat in UNPLACED since
     // v4623 waiting on exactly this: the temporal/FSR arc gave fsr.html an adapter path, so it belonged in the WebGPU
     // drawer, which is at MAX_PER_PANEL, as is the techniques drawer (Renders) it used to sit in -- "a drawer decision,
@@ -790,8 +791,9 @@ export const SECTIONS = [
       // 2026-12-23: vpinball.html and pinball-brain.html left -- their week ran out (both added 2026-12-15). vpinball.html stays in its drawer (Opt-in) and Keith filed pinball-brain.html under Game Theory.
       // 2026-12-23: avatar-duet.html and rig-avatar.html too, by the same default, and then avatar-touch.html and paint-model.html; that made 17, so all five of the avatar line's pages are in Avatars.
       // 2026-12-24: fly-brain.html left -- its week ran out (added 2026-12-17). Keith picked its drawer on 2026-12-25: Fruit Fly Brain (above).
-      added: { "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23" },
-      pages: ["sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html"] },
+      // 2026-12-25: catch-the-fly.html (you are the strike and a trained fly tries to get away), linked beside fly-escape.html; first committed today. Here for its week, then it waits in UNPLACED for the drawer Keith picks (Fruit Fly Brain fits).
+      added: { "catch-the-fly.html": "2026-12-25", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23" },
+      pages: ["catch-the-fly.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
