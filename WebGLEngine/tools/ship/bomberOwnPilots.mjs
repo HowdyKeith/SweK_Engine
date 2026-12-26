@@ -35,10 +35,11 @@ export const ARM_SPECS = Object.freeze(Object.fromEntries(Object.keys(SETUPS).fl
 export const ARMS = Object.freeze(Object.keys(ARM_SPECS));
 export const LEAST = 12, TOTAL = Object.freeze([128, 384]), DROPS = 512, SPARED = 2, NEAR = 48;
 
-export function armArena(seed, name) {
+/** One arm's fight, built. `wrap` (docs/BOMBER-HELD-SPEED.md; null, the default, is this round's) is given the bomber's pilot and answers the one to fly. */
+export function armArena(seed, name, wrap = null) {
     const S = ARM_SPECS[name]; if (!S) throw new Error(`bomberOwnPilots: no arm ${name}`);
     // the lead, the reach and the watch are said here, so that this round reproduces whatever the defaults become
-    const G = BF.GUNNERS.green, jet = S.fight === "jets", gunners = { ...G, fullLead: true, ...(jet ? { maxRange: REACH, observe: { ...G.observe, window: WATCH } } : {}) }, own = PILOTS[S.pilot] ? { bomberPilot: PILOTS[S.pilot] } : {};
+    const G = BF.GUNNERS.green, jet = S.fight === "jets", gunners = { ...G, fullLead: true, ...(jet ? { maxRange: REACH, observe: { ...G.observe, window: WATCH } } : {}) }, own = PILOTS[S.pilot] ? { bomberPilot: wrap ? wrap(PILOTS[S.pilot]) : PILOTS[S.pilot] } : {};
     const b = BF.build(seed, S.kind, { gunners, network: HANDS.flynet, ...own, ...(jet ? { fighters: 2, fighterClass: "jet", seconds: JET_SECONDS } : { fighters: 3, fighterClass: "trainer", seconds: TRAINER_SECONDS, pilot: PILOTS.fighter }) }), fighters = b.arena.crafts.slice(1);
     if (jet) { for (const c of fighters) c.guide = Object.freeze({ ...c.guide, ...JET_AIM }); JL.wrapPage(b.arena, b.scenario.fighters.map((q) => q.kind)); }
     else { for (const c of fighters) c.guide = PAGE_GUIDE; wrapTrainers(b.arena); }

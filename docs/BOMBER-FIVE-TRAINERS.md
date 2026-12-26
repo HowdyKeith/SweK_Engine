@@ -129,7 +129,7 @@ Bombers shot down of 128 (survivors in brackets):
 **What it means (per the meaning written first).**
 - **1, 2 and 3 are shown, none of them near a limit:** the page could set five trainers when one of the five pilots flies against FLYNET, GPUNET or SHIPFLY.
 - **4 is not shown, with 5 shown:** five is still the number to set against SHIPGPU, since three have no fight at all and the page allows no more. The page should not call it fair. It is thinnest from the beam: 6 and 12 of 128 for the two pilots trained to fly.
-- **FLYER against SHIPGPU passes with nothing to spare,** 12 from the beam where 12 are needed and 128 in all where 128 are. It would need fresh seeds before anybody called it fair, and the page's change does not rest on it.
+- **FLYER against SHIPGPU passes with nothing to spare,** 12 from the beam where 12 are needed and 128 in all where 128 are. It would need fresh seeds before anybody called it fair, and the page's change does not rest on it. **Corrected 2026-12-24 (`docs/BOMBER-NARROW-PASSES.md`):** on 256 fresh seeds a start it brought down 249 of 1024, where 256 are asked. It is not a fair fight.
 - For PD this covers the two pilots on hand weights, which fly its fights.
 - Changing the page is Keith's call.
 

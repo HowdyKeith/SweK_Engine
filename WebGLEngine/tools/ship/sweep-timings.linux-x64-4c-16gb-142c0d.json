@@ -448,7 +448,20 @@
   "tools/ship/bomberOwnPilots-selfcheck.mjs": 6495,
   "tools/ship/flyEscapeCopy-selfcheck.mjs": 79721,
   "tools/ship/flyEscapeSpeeds-selfcheck.mjs": 17472,
-  "tools/ship/flyCatchGame-selfcheck.mjs": 2513
+  "tools/ship/flyCatchGame-selfcheck.mjs": 2513,
+  "tools/ship/battleshipAim-selfcheck.mjs": 2405,
+  "tools/ship/battleshipFlyAim-selfcheck.mjs": 6230,
+  "tools/ship/battleshipGuns-selfcheck.mjs": 7540,
+  "tools/ship/battleshipLeague-selfcheck.mjs": 4218,
+  "tools/ship/battleshipMiddle-selfcheck.mjs": 3894,
+  "tools/ship/battleshipTrained-selfcheck.mjs": 7314,
+  "tools/ship/bomberHeldSpeed-selfcheck.mjs": 5292,
+  "tools/ship/bomberNarrowPasses-selfcheck.mjs": 5273,
+  "tools/ship/bomberSharpPass-selfcheck.mjs": 4676,
+  "tools/ship/underBar-selfcheck.mjs": 8493,
+  "tools/ship/bomberSharperSights-selfcheck.mjs": 6525,
+  "tools/ship/bomberJet3Confirm-selfcheck.mjs": 3110,
+  "tools/ship/bomberShipSights-selfcheck.mjs": 6159
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -896,7 +909,20 @@
   "tools/ship/bomberOwnPilots-selfcheck.mjs": "2026-12-23T22:35:10.871Z",
   "tools/ship/flyEscapeCopy-selfcheck.mjs": "2026-12-25T00:54:25.679Z",
   "tools/ship/flyEscapeSpeeds-selfcheck.mjs": "2026-12-25T16:22:25.994Z",
-  "tools/ship/flyCatchGame-selfcheck.mjs": "2026-12-25T16:22:43.511Z"
+  "tools/ship/flyCatchGame-selfcheck.mjs": "2026-12-25T16:22:43.511Z",
+  "tools/ship/battleshipAim-selfcheck.mjs": "2026-12-24T04:17:57.823Z",
+  "tools/ship/battleshipFlyAim-selfcheck.mjs": "2026-12-24T15:55:32.268Z",
+  "tools/ship/battleshipGuns-selfcheck.mjs": "2026-12-23T23:33:00.863Z",
+  "tools/ship/battleshipLeague-selfcheck.mjs": "2026-12-24T12:34:42.315Z",
+  "tools/ship/battleshipMiddle-selfcheck.mjs": "2026-12-24T03:34:39.802Z",
+  "tools/ship/battleshipTrained-selfcheck.mjs": "2026-12-24T14:27:24.678Z",
+  "tools/ship/bomberHeldSpeed-selfcheck.mjs": "2026-12-24T00:10:49.077Z",
+  "tools/ship/bomberNarrowPasses-selfcheck.mjs": "2026-12-23T23:58:10.678Z",
+  "tools/ship/bomberSharpPass-selfcheck.mjs": "2026-12-24T00:29:05.752Z",
+  "tools/ship/underBar-selfcheck.mjs": "2026-12-24T05:23:36.679Z",
+  "tools/ship/bomberSharperSights-selfcheck.mjs": "2026-12-25T02:37:13.963Z",
+  "tools/ship/bomberJet3Confirm-selfcheck.mjs": "2026-12-25T03:30:08.154Z",
+  "tools/ship/bomberShipSights-selfcheck.mjs": "2026-12-25T04:33:30.446Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1344,7 +1370,20 @@
   "tools/ship/bomberOwnPilots-selfcheck.mjs": "alone",
   "tools/ship/flyEscapeCopy-selfcheck.mjs": "alone",
   "tools/ship/flyEscapeSpeeds-selfcheck.mjs": "alone",
-  "tools/ship/flyCatchGame-selfcheck.mjs": "alone"
+  "tools/ship/flyCatchGame-selfcheck.mjs": "alone",
+  "tools/ship/battleshipAim-selfcheck.mjs": "alone",
+  "tools/ship/battleshipFlyAim-selfcheck.mjs": "alone",
+  "tools/ship/battleshipGuns-selfcheck.mjs": "alone",
+  "tools/ship/battleshipLeague-selfcheck.mjs": "alone",
+  "tools/ship/battleshipMiddle-selfcheck.mjs": "alone",
+  "tools/ship/battleshipTrained-selfcheck.mjs": "alone",
+  "tools/ship/bomberHeldSpeed-selfcheck.mjs": "alone",
+  "tools/ship/bomberNarrowPasses-selfcheck.mjs": "alone",
+  "tools/ship/bomberSharpPass-selfcheck.mjs": "alone",
+  "tools/ship/underBar-selfcheck.mjs": "alone",
+  "tools/ship/bomberSharperSights-selfcheck.mjs": "alone",
+  "tools/ship/bomberJet3Confirm-selfcheck.mjs": "alone",
+  "tools/ship/bomberShipSights-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1792,7 +1831,20 @@
   "tools/ship/bomberOwnPilots-selfcheck.mjs": 0,
   "tools/ship/flyEscapeCopy-selfcheck.mjs": 0,
   "tools/ship/flyEscapeSpeeds-selfcheck.mjs": 0,
-  "tools/ship/flyCatchGame-selfcheck.mjs": 0
+  "tools/ship/flyCatchGame-selfcheck.mjs": 0,
+  "tools/ship/battleshipAim-selfcheck.mjs": 0,
+  "tools/ship/battleshipFlyAim-selfcheck.mjs": 0,
+  "tools/ship/battleshipGuns-selfcheck.mjs": 0,
+  "tools/ship/battleshipLeague-selfcheck.mjs": 0,
+  "tools/ship/battleshipMiddle-selfcheck.mjs": 0,
+  "tools/ship/battleshipTrained-selfcheck.mjs": 0,
+  "tools/ship/bomberHeldSpeed-selfcheck.mjs": 0,
+  "tools/ship/bomberNarrowPasses-selfcheck.mjs": 0,
+  "tools/ship/bomberSharpPass-selfcheck.mjs": 0,
+  "tools/ship/underBar-selfcheck.mjs": 0,
+  "tools/ship/bomberSharperSights-selfcheck.mjs": 0,
+  "tools/ship/bomberJet3Confirm-selfcheck.mjs": 0,
+  "tools/ship/bomberShipSights-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -3690,6 +3742,71 @@
   ],
   "tools/ship/flyCatchGame-selfcheck.mjs": [
    2513
+  ],
+  "tools/ship/battleshipAim-selfcheck.mjs": [
+   2343,
+   2492,
+   2405
+  ],
+  "tools/ship/battleshipFlyAim-selfcheck.mjs": [
+   6088,
+   6283,
+   6230
+  ],
+  "tools/ship/battleshipGuns-selfcheck.mjs": [
+   7670,
+   7047,
+   7540
+  ],
+  "tools/ship/battleshipLeague-selfcheck.mjs": [
+   4212,
+   4324,
+   4218
+  ],
+  "tools/ship/battleshipMiddle-selfcheck.mjs": [
+   3673,
+   3764,
+   3894
+  ],
+  "tools/ship/battleshipTrained-selfcheck.mjs": [
+   7430,
+   7158,
+   7314
+  ],
+  "tools/ship/bomberHeldSpeed-selfcheck.mjs": [
+   4884,
+   5432,
+   5292
+  ],
+  "tools/ship/bomberNarrowPasses-selfcheck.mjs": [
+   5218,
+   5822,
+   5273
+  ],
+  "tools/ship/bomberSharpPass-selfcheck.mjs": [
+   4015,
+   4388,
+   4676
+  ],
+  "tools/ship/underBar-selfcheck.mjs": [
+   8283,
+   7927,
+   8493
+  ],
+  "tools/ship/bomberSharperSights-selfcheck.mjs": [
+   6406,
+   6549,
+   6525
+  ],
+  "tools/ship/bomberJet3Confirm-selfcheck.mjs": [
+   3138,
+   3172,
+   3110
+  ],
+  "tools/ship/bomberShipSights-selfcheck.mjs": [
+   6439,
+   6100,
+   6159
   ]
  }
 }

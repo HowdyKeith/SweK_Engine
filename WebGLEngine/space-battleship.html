@@ -10,7 +10,7 @@
      the ship's brain window has the network's features, hidden layer and outputs after the seats'. A GUN SEAT'S GUNNER IS THE HAND GUNNER'S RULE OR A NETWORK AS ITS HAND behind the same sight (the fruit fly's escape circuit or the GPU Brain's plain network: brain/seatGunnerPolicy.mjs and seatGunnerMlp.mjs): the hand control puts one in every seat, the turrets' and the point defence's controls
      put another in those groups and the seats field in single seats (battleshipFight.build's seatNetworks, the seat's own beating its group's beating the hand), and a seat that has a network shows its twelve features, its hidden layer and its three outputs in the ship's brain window and says which hand it has in its own.
 
-     THE GUNNERS' SKILL IS A SETTING I CHOSE (perfect, ace, regular, green -- brain/battleshipFight.mjs says what each is), not a measurement of any gunner. THE FIGHTERS' PILOTS are the 6DOF page's roster (the PD autopilot; the PD written into the network's weights; the pilot it ships; the league-trained one; the close-quarters one; or a mix in turn).
+     THE GUNNERS' SKILL IS A SETTING I CHOSE (perfect, ace, regular, middle, green -- brain/battleshipFight.mjs says what each is), not a measurement of any gunner. THE FIGHTERS' PILOTS are the 6DOF page's roster (the PD autopilot, here with its nose 0.6 s ahead of the ship while it strafes, docs/BATTLESHIP-AIM.md; the PD written into the network's weights; the pilot it ships; the league-trained one, its aim trimmed onto the ship, docs/BATTLESHIP-LEAGUE.md; or a mix of three in turn). Its close-quarters pilot is listed and OFF: here it spins its fighters out of control (docs/BATTLESHIP-GUNS.md).
      NOTHING WAS TRAINED FOR A CAPITAL SHIP: the fighters fly a hand doctrine (approach a point to one side of the ship, strafe past) and the learned pilots answer the same call. EVERY NUMBER OF THE SHIP IS INVENTED and the wave-motion cannon is a fiction (capitalShip.mjs says so in full).
 
      WHAT IS NOT HERE: a formation of more than two ships, a TRAINED pilot for the ship's helm (a second ship KEEPS A STATION on the first with the formation box, and the two ships' hulls collide with the ships-collide box; without them each faces its own enemy and the pair pass through each other), and a ship drawn like the real one -- it is a hull, a tower, turrets and pods
@@ -41,7 +41,7 @@
   .card .row { color:#9fb6cf; white-space:pre-wrap; }
   .card.e { border-color:#3f8fe0; } .card.e b { color:#6fc2ff; }
   .bar { height:6px; background:#26354f; border-radius:3px; margin:3px 0; } .bar > i { display:block; height:100%; background:#7fb069; border-radius:3px; } .bar.wave > i { background:#5ad6ff; }
-  #log { position:fixed; top:128px; left:10px; z-index:1; color:#f6a623; background:#0a1220b3; border-radius:6px; padding:3px 9px; white-space:pre; min-width:260px; }
+  #log { position:fixed; top:128px; line-height:14px; box-sizing:border-box; overflow:hidden; flex-direction:column; justify-content:flex-end; left:10px; z-index:1; color:#f6a623; background:#0a1220b3; border-radius:6px; border:solid transparent; border-width:3px 0; padding:0 9px; white-space:pre; min-width:260px; }   /* render/underBar.mjs stands it under the bar; the oldest lines are cut, at the top, and a clear border, not a padding, keeps a cut one out of sight */
   #note { position:fixed; top:112px; right:300px; z-index:1; color:#cfe0f5; background:#0a1220b3; border-radius:6px; padding:2px 8px; text-align:right; max-width:560px; }
 </style>
 </head>
@@ -56,14 +56,14 @@
   <label title="fighters of the ship's own side (blue), 100-160 units out toward the attackers, flown by the PD autopilot at the nearest enemy fighter">escorts <input id="nesc" type="number" min="0" max="12" value="0"></label>
   <label title="the second ship KEEPS A STATION on the first (brain/spaceArena.mjs behaviour 'station'): it holds the 140 units abeam it started at, thrusting along its nose and tilting it a little, instead of turning to its own enemy -- it needs two ships, and it costs gunnery (the second ship's turrets point where the first's do)"><input id="formation" type="checkbox"> formation</label>
   <label title="the two ships' hull boxes collide (25 hit points to each at a contact -- the fighters' cap, said plainly); without this they pass through each other"><input id="collide" type="checkbox"> ships collide</label>
-  <label>gunners <select id="gunners"><option value="perfect">perfect</option><option value="ace">ace</option><option value="regular" selected>regular</option><option value="green">green</option></select></label>
-  <label title="who works each gun seat's HAND (the aim error and the trigger) behind that gunner's sight: the hand gunner's rule, or a network in every seat -- the fruit fly's escape circuit or the GPU Brain's plain network, on weights that ARE the rule (hand weights) or trained"> hand <select id="hand" style="max-width:230px"></select></label>
+  <label title="how good the gunners are. Middle is a fifth of the way from regular to green, the fair fight for the shipped pilot, so picking that pilot sets it while the hand gunner's rule works the guns, and a trained hand at all of them sets it for most fighters; the gunners can still be changed after, and leaving that pilot puts back the ones that were there. Regular is the fair fight for the autopilot, which the page opens with; it beats middle and green ones nearly every time. It is the mix's fair fight too, and that of seven fighters flown by the league-trained pilot (docs/BATTLESHIP-MIDDLE.md, docs/BATTLESHIP-AIM.md, docs/BATTLESHIP-LEAGUE.md)">gunners <select id="gunners"><option value="perfect">perfect</option><option value="ace">ace</option><option value="regular" selected>regular</option><option value="middle">middle</option><option value="green">green</option></select></label>
+  <label title="who works each gun seat's HAND (the aim error and the trigger) behind that gunner's sight: the hand gunner's rule, or a network in every seat -- the fruit fly's escape circuit or the GPU Brain's plain network, on weights that ARE the rule (hand weights) or trained. Picking a trained one for all the guns sets the gunners' skill and the number of fighters it has a fair fight with, against the fighters picked: middle, and regular against nine of the shipped pilot's. Both can still be changed after, and the rule puts back what was there. They were trained at the green sight, but with it the ship hardly ever wins here (docs/BATTLESHIP-TRAINED.md). The fruit fly's aim is put right on this page: as it was trained it points a little above its sight, and a sharper one made it worse (docs/BATTLESHIP-FLY-AIM.md)"> hand <select id="hand" style="max-width:230px"></select></label>
   <label title="a different hand in the THREE MAIN TURRETS than the one on the left ("as the hand on the left" keeps it) -- the rule, or a network, in those seats alone">turrets <select id="handMain" style="max-width:190px"></select></label>
   <label title="a different hand in the TEN POINT-DEFENCE MOUNTS than the one on the left ("as the hand on the left" keeps it)">point defence <select id="handPd" style="max-width:190px"></select></label>
   <label title="a hand for single seats, which wins over the two above: seat id, a colon and a hand id, separated by spaces -- e.g. main-a:fly pd-p1:rule pd-d2:mlphand. Seats: main-a main-b main-c pd-p1 pd-p2 pd-p3 pd-s1 pd-s2 pd-s3 pd-v1 pd-v2 pd-d1 pd-d2. Hands: rule flyhand mlphand fly mlp (the last two when their files are shipped)">seats <input id="handSeats" type="text" size="26" spellcheck="false" placeholder="main-a:fly pd-p1:rule"></label><span id="handNote" class="bad" style="font-size:11px"></span>
   <label title="who works each capital ship's HELM (the torque that turns the hull and the throttle): the rule (face the nearest enemy at the hull's torque limit, cruise), or a network that CORRECTS the rule -- a fruit fly's escape circuit, on weights that ARE the rule (they correct nothing). NO HELM NETWORK WAS TRAINED FOR THIS FIGHT (one was, for a ship against a ship: space-duel.html; its file can be put in with Import a brain, and it was not trained for fighters)">helm <select id="helm" style="max-width:230px"></select></label>
   <button id="importBtn" title="load a peer's brain file (swek-brain-v1 JSON): a fighters' pilot, a gun seat's hand (the fruit fly's or the GPU brain's) or a ship's helm. It is added to that control's list ('6DOF pilot, imported' and the like) and NOT chosen for you; a file that is refused is said, and what the page held before is kept">Import a brain&hellip;</button><input id="importFile" type="file" accept="application/json,.json" style="display:none"><button id="clearImported" disabled title="forget every imported brain (a fight that asked for one then has the rule, or the PD autopilot)">Clear imported</button><span id="importNote" style="font-size:11px"></span>
-  <label>fighters fly <select id="pilotF" style="max-width:210px"></select></label>
+  <label title="who flies the fighters. The autopilot, which aims ahead of the ship as it passes, has a fair fight with regular gunners (docs/BATTLESHIP-AIM.md). Picking the shipped pilot sets middle ones, the fair fight for it (docs/BATTLESHIP-MIDDLE.md). Picking the league-trained one, its aim trimmed onto the ship, sets seven fighters, its fair fight with regular gunners; the number can still be changed after, and leaving that pilot puts back the one that was there. The mix has a fair fight with eight (docs/BATTLESHIP-LEAGUE.md). That is with the hand gunner's rule at the guns; with a trained hand at all of them each choice here sets that hand's (docs/BATTLESHIP-TRAINED.md)">fighters fly <select id="pilotF" style="max-width:210px"></select></label>
   <label title="face: the hull turns toward the nearest enemy at its own limit; hold: it keeps its heading">ship <select id="behaviour"><option value="face" selected>faces the enemy</option><option value="hold">holds its heading</option></select></label>
   <label title="a fraction of the ship's thrust to cruise at, 0-1">cruise <input id="cruise" type="number" min="0" max="1" step="0.1" value="0.3"></label>
   <label title="rounds hit every craft but their owner: a team-mate in the line, and the ship's own hull (off: they hit the other side only, as the 6DOF page's do)"><input id="ff" type="checkbox"> friendly fire</label>
@@ -99,6 +99,9 @@ import * as RB from "/physics/mechanics/rigidBody6dof.mjs";
 import * as GS from "/physics/mechanics/gunSeats.mjs";
 import * as CS from "/physics/mechanics/capitalShip.mjs";
 import * as AP from "/brain/autopilot6dof.mjs";
+import * as AA from "/brain/fighterAimAhead.mjs";   // 2026-12-24 (Keith: "Put it on the page", docs/BATTLESHIP-AIM.md)
+import * as FA from "/brain/flyGunnerAim.mjs";   // 2026-12-25 (docs/BATTLESHIP-FLY-AIM.md)
+import * as TA from "/brain/fighterTrimAim.mjs";   // 2026-12-24 (Keith: "Put it on the page", docs/BATTLESHIP-LEAGUE.md)
 import * as P6 from "/brain/pilot6dofPolicy.mjs";
 import * as SA from "/brain/spaceArena.mjs";
 import * as BS from "/brain/battleshipFight.mjs";
@@ -112,6 +115,7 @@ import { weightsHash } from "/brain/drivePolicy.mjs";
 import { mountBackdrop } from "/render/spaceBackdrop.js";   // the baked nebula and star es-box3d-fly3d.html wears, behind a Backdrop button here (off: the flat fill)
 import { bakeNebulaCubemap } from "/render/nebulaSkybox.js";
 import { bakeStarCubemap } from "/render/proceduralStar.js";
+import { layUnderBar } from "/render/underBar.mjs";
 
 const R2D = 180 / Math.PI, FIGHTER_COLORS = [0xff9a4f, 0xf6a623, 0xe8734a, 0xd4a017, 0xff8c42, 0xc97b2a], ESCORT_COLORS = [0x4fa8ff, 0x6fc2ff, 0x3f8fe0, 0x8ad0ff, 0x5a9cf0, 0x2f7fd0], SHIP_COLOR = 0x6f8fa0;
 const MAX_FIGHTERS = 12;
@@ -119,13 +123,13 @@ const MAX_FIGHTERS = 12;
 // ---- the pilots: a choice resolves to { id, label, list: [{ id, fn, weights, label }] } -- the list is dealt to the fighters in turn (a "mix" has several) ---------------------------------------------------------------------
 const DESC = PB.describePolicy("pilot6dofPolicy", P6);
 const CHOICES = [
-  { id: "pd", label: "PD autopilot (the 6DOF page's)", policy: false },
-  { id: "hand", label: "network, hand weights (the PD written into the net)", hand: () => P6.handWeights() },
+  { id: "pd", label: "PD autopilot (the 6DOF page's, aiming ahead)", policy: false },
+  { id: "hand", label: "network, hand weights (the PD written into the net, not aiming ahead)", hand: () => P6.handWeights() },
   { id: "shipped", label: "6DOF pilot, shipped", file: "/brain/pilot6dofWeightsDefault-d18.json" },
-  { id: "league", label: "6DOF pilot, league-trained", file: "/brain/pilot6dofWeightsLeague-d18.json" },
-  { id: "close", label: "6DOF pilot, close-quarters", file: "/brain/pilot6dofWeightsClose-d18.json" },
+  { id: "league", label: "6DOF pilot, league-trained, its aim trimmed", file: "/brain/pilot6dofWeightsLeague-d18.json", trim: true },   // 2026-12-24 (docs/BATTLESHIP-LEAGUE.md): its nose settled 0.06 rad off the ship while it strafed, so its fighters hardly fired; trimmed, seven of them win 304 of 512 fights against regular gunners and the ship 207, and the mix 236 to 274. The trim is this file's: an imported pilot flies as it comes
+  { id: "close", label: "6DOF pilot, close-quarters", file: "/brain/pilot6dofWeightsClose-d18.json", off: "spins its fighters out of control" },   // 2026-12-24 (Keith: "Make all three", docs/BATTLESHIP-GUNS.md): 4096 of 4096 of its fighters left the simulation and 239 of its 256 fights against regular gunners had no winner, so it is not offered here, nor in the mix; a link that asks for it gets the autopilot, with the reason
   { id: "imported", label: "6DOF pilot, imported", file: "(a file you chose)" },
-  { id: "mix", label: "a mix: PD, shipped, league, close in turn", mix: ["pd", "shipped", "league", "close"] },
+  { id: "mix", label: "a mix: PD, shipped, league in turn", mix: ["pd", "shipped", "league"] },
 ];
 const loaded = new Map(), errors = new Map();   // id -> { weights, meta } | reason
 function loadChoice(c, url = c.file) {
@@ -135,14 +139,17 @@ function loadChoice(c, url = c.file) {
     return r.ok;
   }).catch((e) => { errors.set(c.id, "could not fetch it (" + (e && e.message) + ")"); return false; });
 }
-const available = (c) => c.mix ? true : !c.file || loaded.has(c.id);
-const PD = (label) => ({ id: "pd", fn: undefined, weights: null, label });   // fn undefined: the arena's default pilot is the PD autopilot (autopilot6dof.decide)
+const available = (c) => !c.off && (c.mix ? true : !c.file || loaded.has(c.id));
+// 2026-12-24 (Keith: "Put it on the page", docs/BATTLESHIP-AIM.md): the page's autopilot aims 0.6 s ahead while it strafes, alone, in the mix and where it stands in for another pilot. Its nose trailed the passing ship by 0.8 s, so its fighters hardly
+// fired and won none of 512 fights against regular gunners; so aimed they win 200 and the ship 311. The escorts and the navigation layer keep the arena's own (autopilot6dof.decide)
+const PD = (label) => ({ id: "pd", fn: AA.aimAhead(), weights: null, label });
 function single(c) {
   if (!c || c.id === "pd") return PD(c ? c.label : "PD autopilot");
+  if (c.off) return PD(`PD autopilot (not the ${c.label}, which ${c.off})`);
   const w = c.hand ? c.hand() : loaded.get(c.id) && loaded.get(c.id).weights;
   if (!w) return PD(`PD autopilot (${c.label}: ${errors.get(c.id) || "not loaded"})`);
   const meta = loaded.get(c.id) && loaded.get(c.id).meta;
-  return { id: c.id, fn: P6.pilotFor(w), weights: w, label: c.label + (c.file ? ` ${weightsHash(w)}` : "") + (meta && meta.score != null ? ` (held-out ${meta.score})` : "") };
+  return { id: c.id, fn: c.trim ? TA.trimAim(P6.pilotFor(w)) : P6.pilotFor(w), weights: w, trim: !!c.trim, label: c.label + (c.file ? ` ${weightsHash(w)}` : "") + (meta && meta.score != null ? ` (held-out ${meta.score})` : "") };
 }
 function resolvePilot(id) {
   const c = CHOICES.find((x) => x.id === id) || CHOICES[0];
@@ -155,8 +162,8 @@ const HANDS = [
   { id: "rule", label: "the hand gunner's rule" },
   { id: "flyhand", label: "fruit fly, hand weights (the rule written into the net)", mod: SG, policy: "seatGunnerPolicy", hand: true },
   { id: "mlphand", label: "GPU brain, hand weights (the rule written into the net)", mod: MG, policy: "seatGunnerMlp", hand: true },
-  { id: "fly", label: "fruit fly, trained (for the green sight)", mod: SG, policy: "seatGunnerPolicy", file: "/brain/seatGunnerWeightsDefault.json" },
-  { id: "mlp", label: "GPU brain, trained (for the green sight)", mod: MG, policy: "seatGunnerMlp", file: "/brain/seatGunnerMlpWeightsDefault.json" },
+  { id: "fly", label: "fruit fly, trained, its aim put right", mod: SG, policy: "seatGunnerPolicy", file: "/brain/seatGunnerWeightsDefault.json", mend: true },   // 2026-12-25 (Keith: "Put it on the page", docs/BATTLESHIP-FLY-AIM.md): as it was trained it always points 0.03 rad above where its sight says, and a sharper sight made it worse. The fix is this file's: an imported gunner flies as it comes
+  { id: "mlp", label: "GPU brain, trained", mod: MG, policy: "seatGunnerMlp", file: "/brain/seatGunnerMlpWeightsDefault.json" },
   { id: "importedfly", label: "fruit fly gunner, imported", mod: SG, policy: "seatGunnerPolicy", file: "(a file you chose)" },
   { id: "importedmlp", label: "GPU brain gunner, imported", mod: MG, policy: "seatGunnerMlp", file: "(a file you chose)" },
 ];
@@ -164,7 +171,7 @@ const handLoaded = new Map(), handErrors = new Map();   // id -> { weights, meta
 function loadHand(h, url = h.file) {
   return fetch(url).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then((blob) => {
     const r = PB.importBrain(PB.describePolicy(h.policy, h.mod), blob);
-    if (r.ok) { handLoaded.set(h.id, { weights: r.weights, meta: r.meta }); handErrors.delete(h.id); } else handErrors.set(h.id, r.reason);   // a refused LATER load keeps the hand the page already holds, and says why
+    if (r.ok) { handLoaded.set(h.id, { weights: h.mend && url === h.file ? FA.withAim(r.weights) : r.weights, hash: weightsHash(r.weights), meta: r.meta }); handErrors.delete(h.id); } else handErrors.set(h.id, r.reason);   // a refused LATER load keeps the hand the page already holds, and says why
     return r.ok;
   }).catch((e) => { handErrors.set(h.id, "could not fetch it (" + (e && e.message) + ")"); return false; });
 }
@@ -173,7 +180,7 @@ function resolveHand(id) {
   const h = HANDS.find((x) => x.id === id && handAvailable(x)) || HANDS[0];
   if (!h.mod) return { id: h.id, label: h.label, net: null };
   const got = h.hand ? { weights: h.mod.handWeights(), meta: null } : handLoaded.get(h.id);
-  return { id: h.id, label: h.label + (h.file ? ` ${weightsHash(got.weights)}` : "") + (got.meta && got.meta.score != null ? ` (held-out ${got.meta.score})` : ""), net: { module: h.mod, weights: got.weights } };
+  return { id: h.id, label: h.label + (h.file ? ` ${got.hash ?? weightsHash(got.weights)}` : "") + (got.meta && got.meta.score != null ? ` (held-out ${got.meta.score})` : ""), net: { module: h.mod, weights: got.weights } };   // the hash is the file's, also where its aim is put right
 }
 
 // ---- a hand per GROUP of seats and per SEAT: `hand` is the hand in every seat; the turrets' and the point defence's controls name another for those seats ("" keeps `hand`), and the seats field another for single seats (main-a:fly pd-p1:rule), which wins over both -- the options of battleshipFight.build's `seatNetworks`. A seat the page cannot make sense of is SAID (handNote) and left out; it never stops the fight ----
@@ -391,6 +398,7 @@ const clearFight = () => {
 };
 const ROCK_MAT = new THREE.MeshStandardMaterial({ color: 0x6b6258, roughness: 0.95, metalness: 0.05, flatShading: true });
 const makeRocks = (rocks) => rocks.map((q) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(q.radius, 1), ROCK_MAT); m.position.set(...q.pos); scene.add(m); return m; });
+const before = { gunners: null, nfight: null };   // the gunners and the number of fighters to put back, while the ones the page set for a pair stand (FAIR, below)
 function newFight({ navsig = el("navsig").checked, navcap = el("navcap").checked, nav = el("rocknav").checked, rocks = el("rocks").checked, kind = el("kind").value, seed = Number(el("seed").value) || 1, fighters = Number(el("nfight").value) || 8, gunners = el("gunners").value, f = el("pilotF").value, behaviour = el("behaviour").value, cruise = el("cruise").value === "" ? 0.3 : Number(el("cruise").value), friendlyFire = el("ff").checked, holdFire = el("hold").checked, wrecks = el("wrecks").checked, impact = el("impact").checked ? SA.ROUND_MASS : 0, crew = el("crew").checked, hand = el("hand").value, handMain = el("handMain").value, handPd = el("handPd").value, handSeats = el("handSeats").value, helm = el("helm").value, ships = Number(el("nships").value) || 1, escorts = Number(el("nesc").value) || 0, formation = el("formation").checked, shipCollisions = el("collide").checked } = {}) {
   clearFight();
   fighters = Math.max(1, Math.min(MAX_FIGHTERS, Math.round(fighters))); seed = Math.max(1, Math.round(seed)); ships = ships >= 2 ? 2 : 1; escorts = Math.max(0, Math.min(BS.MAX_ESCORTS, Math.round(escorts) || 0)); cruise = Math.max(0, Math.min(1, Number.isFinite(cruise) ? cruise : 0.3));
@@ -412,6 +420,9 @@ function newFight({ navsig = el("navsig").checked, navcap = el("navcap").checked
   if (navOn) log.push(`the fighters fly the NAVIGATION LAYER (the clear lane, ${NV.NAV_DEFAULTS.cell}-unit cells, margin ${NV.NAV_DEFAULTS.margin})${navCapOn ? ", thrust CAPPED at a closing speed of 12" : navSigOn ? ", thrust capped by the SIGNAL (12, or 20 if the team has taken 20 or more damage by 4 s)" : ""}; the pilot choice is set aside`);
   el("kind").value = kind; el("seed").value = String(fight.scenario.seed); el("nfight").value = String(fighters); el("gunners").value = typeof gunners === "string" ? gunners : "regular"; el("pilotF").value = pilots.id; el("hand").value = handNow.id; el("handMain").value = handMain && [...el("handMain").options].some((o) => o.value === handMain && !o.disabled) ? handMain : ""; el("handPd").value = handPd && [...el("handPd").options].some((o) => o.value === handPd && !o.disabled) ? handPd : ""; el("handSeats").value = handSeats; el("helm").value = helmNow.id; el("handNote").textContent = handsNow.problems.length ? " " + handsNow.problems.join("; ") : ""; el("behaviour").value = behaviour; el("cruise").value = String(cruise); el("ff").checked = !!friendlyFire; el("hold").checked = !!holdFire; el("wrecks").checked = !!wrecks; el("impact").checked = arena.impact > 0; el("crew").checked = !!crew; el("nships").value = String(ships); el("nesc").value = String(escorts); el("formation").checked = !!formation; el("collide").checked = !!shipCollisions;
   buildWindows(); camPos.set(...arena.crafts[0].body.pos).add(new THREE.Vector3(-120, -160, 70)); camLook.set(...arena.crafts[0].body.pos);
+  const stands = fairFor(gunsBy(el("hand").value, el("handMain").value, el("handPd").value, el("handSeats").value), pilots.id);
+  if (el("gunners").value !== stands.gunners) before.gunners = null;   // gunners picked by hand are nobody's to put back
+  if (fighters !== stands.fighters) before.nfight = null;   // nor is a number
   renderNote(); renderFrame(0, true);
 }
 function tickOnce() {
@@ -478,10 +489,10 @@ const clamp1 = (v) => (v < -1 ? -1 : v > 1 ? 1 : v);
 function fighterRows(c, p) {
   const foe = SA.nearestFoe(arena, c);
   if (!foe) return [{ who: "pilot", layer: "features", names: P6.FEATURE_NAMES, values: P6.FEATURE_NAMES.map(() => 0) }, { who: "pilot", layer: "outputs", names: P6.OUTPUT_NAMES, values: P6.OUTPUT_NAMES.map(() => 0) }];
-  const aim = SA.fighterAim(arena, c, foe), x = P6.features(c.body, aim.target, aim.opts);
+  const aim = SA.fighterAim(arena, c, foe), own = !p.weights && !navOn && p.fn, trim = p.trim && !navOn, x = P6.features(c.body, own ? AA.aheadOf(c.body, aim.target, aim.opts) : trim ? TA.trimmedPoint(c.body, aim.target, aim.opts) : aim.target, aim.opts);   // the page's autopilot is shown the point it steers its nose for, and so is the league-trained pilot
   let act;
-  if (p.weights) act = V.pilotActivations(P6, p.weights, x);
-  else { const d = AP.decide(c.body, aim.target, aim.opts); act = { input: Float32Array.from(x), output: Float32Array.of(clamp1(d.torqueBody[0] / (c.body.I[0] * P6.TORQUE_GAIN)), clamp1(d.torqueBody[1] / (c.body.I[1] * P6.TORQUE_GAIN)), clamp1(d.torqueBody[2] / (c.body.I[2] * P6.TORQUE_GAIN)), d.thrust > 0 ? 1 : -1, d.firing ? 1 : -1) }; }
+  if (p.weights) { act = V.pilotActivations(P6, p.weights, x); if (trim) act.output[4] = V.pilotActivations(P6, p.weights, P6.features(c.body, aim.target, aim.opts)).output[4]; }   // whether a trimmed one fires is its word on the ship as it is
+  else { const d = (own || AP.decide)(c.body, aim.target, aim.opts); act = { input: Float32Array.from(x), output: Float32Array.of(clamp1(d.torqueBody[0] / (c.body.I[0] * P6.TORQUE_GAIN)), clamp1(d.torqueBody[1] / (c.body.I[1] * P6.TORQUE_GAIN)), clamp1(d.torqueBody[2] / (c.body.I[2] * P6.TORQUE_GAIN)), d.thrust > 0 ? 1 : -1, d.firing ? 1 : -1) }; }
   return V.pilotRows({ who: "pilot", act, featureNames: P6.FEATURE_NAMES, outputNames: P6.OUTPUT_NAMES });
 }
 function shipRows(c) {
@@ -632,6 +643,13 @@ function syncScene(dt) {
 }
 
 // ---- the board ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// 2026-12-24 (Keith: "Fix the fight log", "Fix those too"): under the bar however many rows that wraps onto, and clear of the cards and of the note; laid again when the text changes, for its width
+let layLog = null, logShown = null;
+function showLog() {
+  const text = log.join("\n"); if (text === logShown) return;
+  logShown = text; el("log").textContent = text; el("log").style.display = log.length ? "flex" : "none";
+  layLog ??= layUnderBar({ bar: el("hud"), log: el("log"), cards: el("board"), logTop: 128, note: el("note"), noteTop: 112 }); layLog();
+}
 function renderNote() { el("note").textContent = wins.length ? "click a window to switch it: plane · pilot · gun seats 1-13 (the battleship) · gunner (a fighter) · brain" : ""; }
 function updateBoard() {
   const board = el("board"), caps = arena.crafts.filter((c) => c.kind === "capital"), escs = arena.crafts.filter(isEscort), want = ["card0", "card1", ...(caps.length > 1 ? ["card2"] : []), ...(escs.length ? ["card3"] : [])];
@@ -654,11 +672,11 @@ function updateBoard() {
   if (escs.length) el("card3").innerHTML = `<b>${escs.length} escorts</b> · ${ESCORT_PILOT.label} · ${escs.filter((c) => !c.dead).length} flying, ${escs.filter((c) => c.status === "destroyed").length} lost` +
     escs.map((c) => `<div class="row">${c.status === "flying" ? "●" : "○"} ${c.name}  ${Math.max(0, Math.round(c.hp)).toString().padStart(3)} hp  ${c.status === "flying" ? c.mode : c.status}  fired ${c.gun.fired}  hits ${c.hits}${arena.friendlyFire ? `  friendly ${c.friendlyHits}/${c.friendlyTaken}  held ${c.held}` : ""}</div>`).join("");
   el("stat").textContent = `${fight.scenario.kind} ${fight.scenario.seed} · t ${arena.t.toFixed(1)} s · ${t.killed + t.rammed + (t.struck || 0)} of ${fs.length} fighters down${arena.done ? ` · OVER (${t.winner === "none" ? "no winner" : t.winner + " win"})` : ""}`;
-  el("log").textContent = log.join("\n"); el("log").style.display = log.length ? "block" : "none";
+  showLog();
 }
 
 // ---- controls ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-function fillSelect(sel) { const keep = sel.value; sel.textContent = ""; for (const c of CHOICES) { const o = document.createElement("option"); o.value = c.id; o.textContent = c.label + (available(c) ? "" : " — not available"); o.disabled = !available(c); sel.appendChild(o); } if (keep) sel.value = keep; }
+function fillSelect(sel) { const keep = sel.value; sel.textContent = ""; for (const c of CHOICES) { const o = document.createElement("option"); o.value = c.id; o.textContent = c.label + (available(c) ? "" : ` — ${c.off || "not available"}`); o.disabled = !available(c); sel.appendChild(o); } if (keep) sel.value = keep; }
 function fillHands(sel, inherit = false) { const keep = sel.value; sel.textContent = ""; if (inherit) { const o = document.createElement("option"); o.value = ""; o.textContent = "as the hand on the left"; sel.appendChild(o); } for (const h of HANDS) { const o = document.createElement("option"); o.value = h.id; o.textContent = h.label + (handAvailable(h) ? "" : " — not available"); o.disabled = !handAvailable(h); sel.appendChild(o); } if (keep) sel.value = keep; }
 function fillRosters() { fillSelect(el("pilotF")); fillHelms(el("helm")); fillHands(el("hand")); fillHands(el("handMain"), true); fillHands(el("handPd"), true); }
 el("newBtn").onclick = () => newFight();
@@ -669,7 +687,30 @@ backdropBtn.onclick = () => {
   backdropBtn.textContent = "Backdrop: baking..."; backdropBtn.disabled = true;   // paint the word, then the half second of work
   requestAnimationFrame(() => setTimeout(() => { backdrop.set(true); backdropBtn.disabled = false; backdropLabel(); renderFrame(0); }, 0));
 };
-for (const id of ["kind", "pilotF", "hand", "handMain", "handPd", "handSeats", "gunners", "nfight", "helm", "nships", "nesc", "formation", "collide", "behaviour", "cruise", "seed", "ff", "hold", "wrecks", "impact", "crew", "rocks", "rocknav", "navcap", "navsig"]) el(id).onchange = () => newFight();
+for (const id of ["kind", "gunners", "nfight", "helm", "nships", "nesc", "formation", "collide", "behaviour", "cruise", "seed", "ff", "hold", "wrecks", "impact", "crew", "rocks", "rocknav", "navcap", "navsig"]) el(id).onchange = () => newFight();
+// THE FAIR PAIRS (2026-12-24): who works the guns, who flies the fighters, and the gunners' skill and the number of fighters the two have a fair fight with. Each was flown 512 times on seeds of its own. With the hand gunner's rule: the shipped pilot
+// with middle gunners, 191 wins to the ship's 236 where regular ones give it 116 to 392 (Keith: "Put middle on the page", docs/BATTLESHIP-MIDDLE.md), and seven of the league-trained pilot's, 304 to 207, where eight win 466 (Keith: "Put it on the
+// page", docs/BATTLESHIP-LEAGUE.md); the autopilot and the mix have theirs with what the page opens with, eight and regular (docs/BATTLESHIP-AIM.md). With a trained network at all the guns, either of the two and any of the four (Keith: "Put them on the
+// page", docs/BATTLESHIP-TRAINED.md), the attackers win between 163 and 333 of 512. The two had a set each until the fruit fly's aim was put right (docs/BATTLESHIP-FLY-AIM.md); the GPU Brain's suits both.
+const TRAINED_PAIRS = { pd: { gunners: "middle", fighters: 8 }, mix: { gunners: "middle", fighters: 8 }, league: { gunners: "middle", fighters: 7 }, shipped: { gunners: "regular", fighters: 9 } };
+const FAIR = Object.freeze({
+  rule: { shipped: { gunners: "middle" }, league: { fighters: 7 } },
+  fly: TRAINED_PAIRS, mlp: TRAINED_PAIRS,
+});
+const RULE_HANDS = new Set(["rule", "flyhand", "mlphand"]);   // the two hand-weight networks are the rule written out
+/** Who works ALL the guns, or null where they are not all worked by one (a group or a single seat has a hand of its own): that was not flown. */
+const gunsBy = (hand, main, pd, seats) => { const at = [main || hand, pd || hand]; return seats.trim() ? null : at.every((h) => RULE_HANDS.has(h)) ? "rule" : at[0] === at[1] ? at[0] : null; };
+const fairFor = (guns, id) => (FAIR[guns] ?? {})[id] ?? {};
+// Picking a hand or a pilot sets what its pair asks for and puts back the rest: the gunners and the number that were there before the page set any. Ones picked by hand after are nobody's to put back. The navigation layer sets the pilot aside, and there
+// nothing is set. The page opens as it did, on the rule, the autopilot, regular gunners and eight fighters.
+function setFair() {
+  const pair = navOn ? {} : fairFor(gunsBy(el("hand").value, el("handMain").value, el("handPd").value, el("handSeats").value), el("pilotF").value);
+  for (const [id, want] of [["gunners", pair.gunners], ["nfight", pair.fighters]]) {
+    if (want === undefined) { if (before[id] !== null) { el(id).value = before[id]; before[id] = null; } }
+    else if (el(id).value !== String(want)) { before[id] ??= el(id).value; el(id).value = String(want); }
+  }
+}
+for (const id of ["pilotF", "hand", "handMain", "handPd", "handSeats"]) el(id).onchange = () => { setFair(); newFight(); };
 el("pauseBtn").onclick = () => { paused = !paused; el("pauseBtn").textContent = paused ? "▶ Play" : "❚❚ Pause"; };
 el("stepBtn").onclick = () => { paused = true; el("pauseBtn").textContent = "▶ Play"; if (!arena.done) tickOnce(); };
 addEventListener("keydown", (e) => { if (e.code === "Space" && !/^(INPUT|SELECT|BUTTON)$/.test((e.target && e.target.tagName) || "")) { e.preventDefault(); el("pauseBtn").click(); } });
@@ -711,11 +752,16 @@ el("clearImported").onclick = () => { loaded.delete("imported"); handLoaded.dele
 
 // ---- boot: the pilots' files first, then the fight ------------------------------------------------------------------------------------------------------------------------------------------------------
 const params = new URLSearchParams(location.search);
-const ready = Promise.allSettled([...CHOICES.filter((c) => c.file && c.file[0] === "/").map((c) => loadChoice(c)), ...HANDS.filter((h) => h.file && h.file[0] === "/").map((h) => loadHand(h))]).then(() => {
+const ready = Promise.allSettled([...CHOICES.filter((c) => c.file && c.file[0] === "/" && !c.off).map((c) => loadChoice(c)), ...HANDS.filter((h) => h.file && h.file[0] === "/").map((h) => loadHand(h))]).then(() => {
   fillRosters();
-  const pick = (k, dflt) => { const v = params.get(k); return CHOICES.some((c) => c.id === v && available(c)) ? v : dflt; }, pickHand = (v) => (HANDS.some((h) => h.id === v && handAvailable(h)) ? v : "rule"), pickGroupHand = (v) => (HANDS.some((h) => h.id === v && handAvailable(h)) ? v : "");
-  newFight({ navsig: params.get("navsig") === "1", navcap: params.get("navcap") === "1", nav: params.get("nav") === "1", rocks: params.get("rocks") === "1", kind: BS.KINDS.includes(params.get("kind")) ? params.get("kind") : "beam", seed: Number(params.get("seed")) || 1, fighters: Number(params.get("fighters")) || BS.FIGHTERS, gunners: BS.GUNNERS[params.get("gunners")] ? params.get("gunners") : BS.DEFAULT_GUNNERS,
-    f: pick("f", "pd"), hand: pickHand(params.get("hand")), handMain: pickGroupHand(params.get("main")), handPd: pickGroupHand(params.get("pd")), handSeats: params.get("seats") || "", helm: HELMS.some((h) => h.id === params.get("helm")) ? params.get("helm") : "rule", ships: Number(params.get("ships")) === 2 ? 2 : 1, escorts: Number(params.get("escorts")) || 0, formation: params.get("formation") === "1", shipCollisions: params.get("collide") === "1", behaviour: params.get("behaviour") === "hold" ? "hold" : "face", friendlyFire: params.get("ff") === "1", holdFire: params.get("hold") !== "0", wrecks: params.get("wrecks") === "1", impact: params.get("impact") === "1" ? SA.ROUND_MASS : 0, crew: params.get("crew") === "1", cruise: params.get("cruise") === null || params.get("cruise") === "" || !Number.isFinite(Number(params.get("cruise"))) ? 0.3 : Number(params.get("cruise")) });
+  const pick = (k, dflt) => { const v = params.get(k); return CHOICES.some((c) => c.id === v && (available(c) || c.off)) ? v : dflt; }, pickHand = (v) => (HANDS.some((h) => h.id === v && handAvailable(h)) ? v : "rule"), pickGroupHand = (v) => (HANDS.some((h) => h.id === v && handAvailable(h)) ? v : "");
+  const linkSeats = params.get("seats") || "", linkNav = params.get("nav") === "1" && params.get("rocks") === "1", f = pick("f", "pd"), named = BS.GUNNERS[params.get("gunners")] ? params.get("gunners") : null;
+  const linkHands = [pickHand(params.get("hand")), pickGroupHand(params.get("main")), pickGroupHand(params.get("pd"))], pair = linkNav ? {} : fairFor(gunsBy(...linkHands, linkSeats), f);   // a link gets what the lists would set, where it names no gunners or no number of its own
+  const gunners = named ?? pair.gunners ?? BS.DEFAULT_GUNNERS, fighters = Number(params.get("fighters")) || (pair.fighters ?? BS.FIGHTERS);
+  if (!named && gunners !== BS.DEFAULT_GUNNERS) before.gunners = BS.DEFAULT_GUNNERS;
+  if (!Number(params.get("fighters")) && fighters !== BS.FIGHTERS) before.nfight = String(BS.FIGHTERS);
+  newFight({ navsig: params.get("navsig") === "1", navcap: params.get("navcap") === "1", nav: params.get("nav") === "1", rocks: params.get("rocks") === "1", kind: BS.KINDS.includes(params.get("kind")) ? params.get("kind") : "beam", seed: Number(params.get("seed")) || 1, fighters, gunners,
+    f, hand: linkHands[0], handMain: linkHands[1], handPd: linkHands[2], handSeats: linkSeats, helm: HELMS.some((h) => h.id === params.get("helm")) ? params.get("helm") : "rule", ships: Number(params.get("ships")) === 2 ? 2 : 1, escorts: Number(params.get("escorts")) || 0, formation: params.get("formation") === "1", shipCollisions: params.get("collide") === "1", behaviour: params.get("behaviour") === "hold" ? "hold" : "face", friendlyFire: params.get("ff") === "1", holdFire: params.get("hold") !== "0", wrecks: params.get("wrecks") === "1", impact: params.get("impact") === "1" ? SA.ROUND_MASS : 0, crew: params.get("crew") === "1", cruise: params.get("cruise") === null || params.get("cruise") === "" || !Number.isFinite(Number(params.get("cruise"))) ? 0.3 : Number(params.get("cruise")) });
   requestAnimationFrame(frame);
 });
 
@@ -791,7 +837,7 @@ window.__battleship = {
   mainView() { const v = new THREE.Vector3(); return arena.crafts.map((c) => { v.set(...c.body.pos).project(camera); return [v.x, v.y, v.z]; }); },
   get paused() { return paused; },
   hands: { forget(id) { handLoaded.delete(id); fillRosters(); }, get choices() { return [...el("hand").options].map((o) => ({ id: o.value, disabled: o.disabled })); }, get label() { return handNow.label; }, error: (id) => handErrors.get(id) || null, loaded: (id) => handLoaded.has(id), loadHand: (id, url) => loadHand(HANDS.find((h) => h.id === id), url), refill: fillRosters },
-  roster: { forget(id) { loaded.delete(id); fillRosters(); }, get choices() { return [...el("pilotF").options].map((o) => ({ id: o.value, disabled: o.disabled })); }, get label() { return pilots.label; }, error: (id) => errors.get(id) || null, loaded: (id) => loaded.has(id), loadChoice: (id, url) => loadChoice(CHOICES.find((c) => c.id === id), url), refill: fillRosters },
+  roster: { forget(id) { loaded.delete(id); fillRosters(); }, get choices() { return [...el("pilotF").options].map((o) => ({ id: o.value, disabled: o.disabled, text: o.textContent })); }, get label() { return pilots.label; }, error: (id) => errors.get(id) || null, loaded: (id) => loaded.has(id), loadChoice: (id, url) => loadChoice(CHOICES.find((c) => c.id === id), url), refill: fillRosters },
 };
 </script>
 </body>

@@ -87,7 +87,8 @@ export const PRESETS = Object.freeze([
 export function presetOf(id) { const p = PRESETS.find((q) => q.id === id); if (!p) throw new Error(`spaceDuelCore.presetOf: no preset "${id}" (${PRESETS.map((q) => q.id).join(", ")})`); return p; }
 /** The rations of the magazines a page offers (battleshipDuel's `ammo`): the whole magazines, and what tools/ship/takeAmmoStudy.mjs flew. */
 export const RATIONS = Object.freeze([1, 0.5, 0.25, 0.125, 0.0625]);
-export const GUNNERS = Object.freeze(Object.keys(BF.GUNNERS)), KINDS = D.KINDS, MAX_SHIPS = D.MAX_SHIPS, MAX_ESCORTS = D.MAX_ESCORTS;
+// 2026-12-24: battleshipFight's `middle` was found for a ship against fighters (docs/BATTLESHIP-MIDDLE.md) and is not one of a duel's: its page keeps its four
+export const GUNNERS = Object.freeze(Object.keys(BF.GUNNERS).filter((g) => g !== "middle")), KINDS = D.KINDS, MAX_SHIPS = D.MAX_SHIPS, MAX_ESCORTS = D.MAX_ESCORTS;
 export const DEFAULT_CHOICE = Object.freeze({ hand: "rule", helm: "face", gunners: "regular", cannon: true });
 
 /** The weights of a named file, checked: { ok, weights } or { ok: false, reason }. */

@@ -137,7 +137,7 @@ Bombers shot down of 128 (survivors in brackets):
 **What it means (per the meaning written first).**
 - **1 and 2 are shown, and so are 5 and 7:** picking SHIPFLY should bring `green` with it, as the hands trained for this bomber do. That one change makes every fight the page sets up with it fair, for the pilots trained to fight and the jets.
 - **1 is shown, with 3, 4, 6 and 7:** the same for SHIPGPU. **3 and 4 are shown:** the page could also set four fruit fly trainers against it.
-- **6 is within 2 of a limit.** Bringing `green` with SHIPGPU does not rest on it: the registration says that holds whether or not each fight is fair, and that the number stays three if the beam alone falls short. A claim that three GPU Brain trainers have a fight from the beam against SHIPGPU would need fresh seeds first.
+- **6 is within 2 of a limit.** Bringing `green` with SHIPGPU does not rest on it: the registration says that holds whether or not each fight is fair, and that the number stays three if the beam alone falls short. A claim that three GPU Brain trainers have a fight from the beam against SHIPGPU would need fresh seeds first. **Corrected 2026-12-24 (`docs/BOMBER-NARROW-PASSES.md`):** on 256 fresh seeds they brought down 18 from the beam, where 24 are asked. Reading 6 does not hold up: that fight is not fair.
 - Changing the page is Keith's call.
 
 **Expectations against the outcome:**

@@ -43,7 +43,7 @@
   .card b { color:#2fd6b0; } .card.b2 b { color:#f6a623; } .card .bad { color:#ff6b6b; } .card .good { color:#7fb069; }
   .card .row { color:#9fb6cf; white-space:pre-wrap; }
   .bar { height:6px; background:#26354f; border-radius:3px; margin:3px 0; } .bar > i { display:block; height:100%; background:#7fb069; border-radius:3px; }
-  #log { position:fixed; top:84px; left:10px; z-index:1; color:#f6a623; background:#0a1220b3; border-radius:6px; padding:3px 9px; white-space:pre; min-width:260px; }
+  #log { position:fixed; top:84px; line-height:14px; box-sizing:border-box; overflow:hidden; flex-direction:column; justify-content:flex-end; left:10px; z-index:1; color:#f6a623; background:#0a1220b3; border-radius:6px; border:solid transparent; border-width:3px 0; padding:0 9px; white-space:pre; min-width:260px; }   /* render/underBar.mjs stands it under the bar; the oldest lines are cut, at the top, and a clear border, not a padding, keeps a cut one out of sight */
   #note { position:fixed; bottom:96px; right:286px; z-index:1; color:#cfe0f5; background:#0a1220b3; border-radius:6px; padding:2px 8px; text-align:right; max-width:560px; }
 </style>
 </head>
@@ -87,6 +87,7 @@ import * as PJM from "/brain/pilotJetMlp.mjs";
 import * as PB from "/brain/peerBrain.mjs";
 import * as V from "/render/flightViews.mjs";
 import { weightsHash } from "/brain/drivePolicy.mjs";
+import { layUnderBar } from "/render/underBar.mjs";
 
 const R2D = 180 / Math.PI, SIDE = [{ name: "A", color: 0x2fd6b0 }, { name: "B", color: 0xf6a623 }];
 
@@ -320,6 +321,13 @@ function syncScene(dt) {
 }
 
 // ---- the board ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// 2026-12-24 (Keith: "Fix the fight log", "Fix those too", "Fix dogfight note"): under the bar however many rows that wraps onto, and clear of the note, which stands over the cards however many rows those take; laid again when the text changes, for its width
+let layLog = null, logShown = null;
+function showLog() {
+  const text = log.join("\n"); if (text === logShown) return;
+  logShown = text; el("log").textContent = text; el("log").style.display = log.length ? "flex" : "none";
+  layLog ??= layUnderBar({ bar: el("hud"), log: el("log"), cards: el("board"), logTop: 84, foot: el("note"), footUp: 96 }); layLog();
+}
 function renderNote() { el("note").textContent = wins.length ? "click a window to switch it: plane · pilot · gunner · brain" : ""; }
 function updateBoard() {
   const board = el("board");
@@ -331,7 +339,7 @@ function updateBoard() {
       `<div class="row">V ${a.airspeed.toFixed(1)} m/s  alt ${a.altitude.toFixed(0)} m  hdg ${(a.heading * R2D).toFixed(0)}°  bank ${(a.bank * R2D).toFixed(0)}°  α ${(a.alpha * R2D).toFixed(1)}°</div>`;
   });
   el("stat").textContent = `${scenario.kind} ${scenario.seed} · t ${arena.t.toFixed(1)} s${arena.done ? " · OVER" : ""}` + (arena.crafts.length === 2 ? ` · A's score ${A.resultOf(arena, D.A_ID).score.toFixed(3)}` : "");
-  el("log").textContent = log.join("\n"); el("log").style.display = log.length ? "block" : "none";
+  showLog();
 }
 
 // ---- controls ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
