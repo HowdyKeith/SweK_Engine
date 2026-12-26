@@ -1120,8 +1120,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-25 (the two joined): 3290/3255/3196/3081. Read off the gate.
     // 2026-12-25 (the city of blocks): +1 gate, cityBlocks, the shared spelling: 3290/3255/3196/3081 -> 3291/3256/3197/3082. Read off the gate.
     // 2026-12-25 (the models the right way out): +1 gate, builtinModels, the shared spelling: 3291/3256/3197/3082 -> 3292/3257/3198/3083. Read off the gate.
-    gates: 3292, usesOk: 3257, definesOk: 3198, importsOk: 0,
-    distinctDefinitions: 77, nameFirst: 3083, condFirst: 100, unknownSignature: 74,
+    // 2026-12-25 (the engine page on a real card): +1 gate, engineCardRun, the shared spelling: 3292/3257/3198/3083 -> 3293/3258/3199/3084. Read off the gate.
+    gates: 3293, usesOk: 3258, definesOk: 3199, importsOk: 0,
+    distinctDefinitions: 77, nameFirst: 3084, condFirst: 100, unknownSignature: 74,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

@@ -17586,6 +17586,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "three gates: the ground past the loaded chunks against the ground the world really builds; a flat floor in the sun and the shadow of a pillar on it, read back as pixels from a headless browser; and the check that opens the pages before a release, on a small tree of pages broken in the ways a page can be. Each run alone on the merged tree, exit 0, and swept as its header logs.",
     }),
+    since702: Object.freeze({
+        at: "the engine page on a real graphics card, 2026-12-25", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/engineCardRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "one gate, a peer job's: the engine page's speed, the splats' outline and every demo on a box with a graphics card. In a sweep it holds only the rule that keeps it out of sweeps and says NOT RUN; the whole of it was rehearsed on a software renderer, small. No sabotages: its checks are other gates' own.",
+    }),
     since701: Object.freeze({
         at: "the built-in models the right way out, 2026-12-25", swept: 1, green: 1, red: 0,
         added: Object.freeze([

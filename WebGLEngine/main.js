@@ -18417,9 +18417,11 @@ async function _loadDemosFastThenBoot() {
         try { DEMO_MODES.sort((a, b) => (a.displayOrder ?? 1000) - (b.displayOrder ?? 1000)); } catch {}
         const total = DEMO_MODES.filter((m) => m._discovered).length;
         console.log("[demos_code] " + n + " more demo(s) loaded after grid (" + total + " discovered total)");
+        window._demosLoaded = true;   // the menu is whole: tools/ship/pageOpen.mjs waits for it before it picks every demo
     };
     if (window.onSwekGridReady) window.onSwekGridReady(_loadRest); else setTimeout(_loadRest, 1500);
 }
+window._demosLoaded = false;
 _loadDemosFastThenBoot();
 
 // Where the camera starts in a demo that does not place it: above the middle of the world and looking at it, which is

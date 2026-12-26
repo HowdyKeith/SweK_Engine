@@ -138,6 +138,8 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
     // its pixels, webcodecsFramesToMp4 paints the frames it hands the encoder -- and both SKIP BY NAME on a box
     // without that optional dependency of ai-bridge/, so the context is assumed only where it exists.
     const GPU_GATES = Object.freeze([
+        // 2026-12-25: tools/ship/splatRendererGPU-selfcheck.mjs draws a long thin splat with the two WebGL2 splat renderers in headless Chromium and holds it to its true outline
+        "tools/ship/splatRendererGPU-selfcheck.mjs",
         // 2026-11-28: tools/ship/battleshipSea-selfcheck.mjs opens battleship3d.html (three.js, WebGL) in headless Chromium to switch its seas, the GPU ocean's frame among them (WebGPU)
         "tools/ship/battleshipSea-selfcheck.mjs",
         // 2026-11-28: tools/ship/subShipView-selfcheck.mjs opens sub-vs-ship3d.html (three.js, WebGL) in headless Chromium and reads its replay back

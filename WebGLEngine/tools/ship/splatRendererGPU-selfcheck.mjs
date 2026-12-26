@@ -42,7 +42,7 @@ import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, FINE_CLOCK_FLAG } from "./headlessGpu.mjs";
-import { resolvePlaywright, HEADLESS_SHELL } from "./playwrightResolve.mjs";
+import { resolvePlaywright, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import { createGpuTimer } from "../../render/gpuTimer.mjs";
 import { viewColors } from "../../render/splatSH.mjs";
 import * as R from "../../render/splatRendererGPU.mjs";
@@ -258,7 +258,7 @@ function runCase(kind) {
 async function browserShapes() {
     const srv = http.createServer((q, r) => { const f = path.join(ENG, decodeURIComponent(q.url.split("?")[0])); if (q.url === "/") { r.writeHead(200, { "Content-Type": "text/html" }); return r.end("<!doctype html><canvas></canvas>"); } if (!f.startsWith(ENG + path.sep) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": "text/javascript" }); r.end(fs.readFileSync(f)); });
     await new Promise((res) => srv.listen(0, "127.0.0.1", res));
-    const { chromium } = resolvePlaywright(require), browser = await chromium.launch({ args: ["--no-sandbox", "--enable-unsafe-swiftshader"], ...(HEADLESS_SHELL ? { executablePath: HEADLESS_SHELL } : {}) });
+    const { chromium } = resolvePlaywright(require), browser = await chromium.launch({ args: process.env.SWEK_GL_ARGS ? webglLaunchArgs().args : ["--no-sandbox", "--enable-unsafe-swiftshader"], ...(HEADLESS_SHELL ? { executablePath: HEADLESS_SHELL } : {}) });
     try {
         const p = await browser.newPage(); await p.goto(`http://127.0.0.1:${srv.address().port}/`);
         const cases = OUTLINE.map((_, k) => { const c = outlineCase(k); return { ...c, view: [...c.view], proj: [...c.proj] }; });
@@ -266,6 +266,7 @@ async function browserShapes() {
             const A = await import("/engine/SplatRenderer.js"), B = await import("/render/SplatRenderer.js"), out = { engine: [], page: [] };
             const cv = document.querySelector("canvas"); cv.width = w; cv.height = h; const gl = cv.getContext("webgl2", { alpha: true, antialias: false, preserveDrawingBuffer: true });
             const shot = (draw) => { gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); draw(); const px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); const lit = []; for (let i = 0; i < w * h; i++) if (px[i * 4]) lit.push(i, px[i * 4]); return lit; };
+            const dbg = gl.getExtension("WEBGL_debug_renderer_info"); out.on = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
             for (const c of cases) {
                 const view = new Float32Array(c.view), proj = new Float32Array(c.proj), F = (a) => new Float32Array(a);
                 const a = new A.SplatRenderer(gl, { count: 1, positions: F(c.pos), scales: F(c.s.map(Math.log)), colors: F([1, 1, 1]), opacities: F([8]), quats: F(c.q) });
@@ -277,7 +278,7 @@ async function browserShapes() {
             return out;
         }, { cases, w: OW, h: OH, eye: OCAM.eye, tan: Math.tan(OCAM.fovy / 2) });
         const measure = (lit) => { const m = new Map(); for (let i = 0; i < lit.length; i += 2) m.set(lit[i], lit[i + 1]); return drawnShape((x, y) => m.get(y * OW + x) || 0); };
-        return { engine: pics.engine.map(measure), page: pics.page.map(measure) };
+        return { on: pics.on, engine: pics.engine.map(measure), page: pics.page.map(measure) };
     } finally { await browser.close(); srv.close(); }
 }
 async function outlineSection() {
@@ -287,9 +288,9 @@ async function outlineSection() {
     ok("!! the four splats are a fair test: each at least 5 times as long as it is thin, no two leaning alike, none along an axis of the picture", want.every((w, k) => w.long > 5 * w.thin && Math.min(...[0, 90, 180].map((a) => Math.abs(Math.abs(w.angle) - a))) > 8 && want.every((v, j) => j === k || Math.abs(v.angle - w.angle) > 5)), want.map((w) => `${w.long.toFixed(1)} x ${w.thin.toFixed(1)} at ${w.angle.toFixed(0)}`).join(", "));
     const skip = headlessGpuSkipReason(require);
     if (skip) console.log(`  ----  the WebGPU renderer SKIPPED: ${skip}`);
-    else await section(() => { const o = runCase("outline"); if (!o || o.crashed || o.validation) ok("!! render/splatRendererGPU.mjs draws each splat's true outline", false, o ? o.crashed || o.validation : "aborted every time"); else hold("!! render/splatRendererGPU.mjs draws each splat's true outline: length, thickness, lean and place", o.shapes); });
+    else await section(() => { const o = runCase("outline"); if (o && o.adapter) console.log(`  ----  the WebGPU renderer ran on ${o.adapter}`); if (!o || o.crashed || o.validation) ok("!! render/splatRendererGPU.mjs draws each splat's true outline", false, o ? o.crashed || o.validation : "aborted every time"); else hold("!! render/splatRendererGPU.mjs draws each splat's true outline: length, thickness, lean and place", o.shapes); });
     if (!resolvePlaywright(require).chromium) { console.log("  ----  the two WebGL2 renderers SKIPPED: no Playwright here"); return; }
-    await section(async () => { const b = await browserShapes();
+    await section(async () => { const b = await browserShapes(); console.log(`  ----  the two WebGL2 renderers ran on ${b.on}`);
         hold("!! engine/SplatRenderer.js (splat-gpu.html without WebGPU, the showcase) draws each splat's true outline", b.engine);
         hold("!! render/SplatRenderer.js (scans in the engine page, Splat Walk) draws each splat's true outline", b.page); });
 }
