@@ -1,0 +1,4189 @@
+{
+ "round": "H195",
+ "h194": "cd1bee08a7b868983224e2a809c5ab09e2a16b08ce5ab3e380aba155c8856f51",
+ "h194OnDisk": "cd1bee08a7b868983224e2a809c5ab09e2a16b08ce5ab3e380aba155c8856f51",
+ "steps": 240,
+ "cells": [
+  {
+   "key": "CHAIN",
+   "hinged": true,
+   "bodies": 6,
+   "rows": [
+    {
+     "gmax": 0.000008149556980682771,
+     "converged": false,
+     "iterations": 178,
+     "same": true,
+     "energy": 0.00019699144329743515,
+     "patientEnergy": 0.0001969914432973895,
+     "fell": 2.317101225189817e-13,
+     "curvature": 20001199.97270917,
+     "floor": 0.0000013227775564188633,
+     "bar": 0.000026455551128377266,
+     "overFloor": 6.160942889555785,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.00000814947976334829,
+       "energy": 0.00019699144329743515
+      },
+      {
+       "who": "target",
+       "iterations": 185,
+       "gmax": 2.69260613805554e-7,
+       "energy": 0.0001969914432973895
+      },
+      {
+       "who": "start",
+       "iterations": 185,
+       "gmax": 2.69260613805554e-7,
+       "energy": 0.0001969914432973895
+      }
+     ],
+     "patientIterations": 185
+    },
+    {
+     "gmax": 0.000009329096748702477,
+     "converged": false,
+     "iterations": 172,
+     "same": true,
+     "energy": 0.0002948526433787923,
+     "patientEnergy": 0.00029485264337827586,
+     "fell": 1.7515858055238217e-12,
+     "curvature": 20001170.27895402,
+     "floor": 0.000001618323449054258,
+     "bar": 0.00003236646898108516,
+     "overFloor": 5.764667597292967,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.000009331078256680442,
+       "energy": 0.0002948526433787923
+      },
+      {
+       "who": "target",
+       "iterations": 107,
+       "gmax": 0.0000018009665589064373,
+       "energy": 0.00029485264337839674
+      },
+      {
+       "who": "start",
+       "iterations": 203,
+       "gmax": 0.000004020351054674586,
+       "energy": 0.00029485264337827586
+      }
+     ],
+     "patientIterations": 203
+    },
+    {
+     "gmax": 0.000016363224046163118,
+     "converged": false,
+     "iterations": 212,
+     "same": true,
+     "energy": 0.0005952410295370459,
+     "patientEnergy": 0.0005952410295370459,
+     "fell": 0,
+     "curvature": 20000890.581996195,
+     "floor": 0.000002299355950282443,
+     "bar": 0.00004598711900564886,
+     "overFloor": 7.116437993931791,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 6,
+       "gmax": 0.00001636334645446888,
+       "energy": 0.0005952410295370459
+      },
+      {
+       "who": "target",
+       "iterations": 127,
+       "gmax": 0.000008198477992119249,
+       "energy": 0.0005952410295374285
+      },
+      {
+       "who": "start",
+       "iterations": 139,
+       "gmax": 1.4638482809816282e-7,
+       "energy": 0.0005952410295371117
+      }
+     ],
+     "patientIterations": 139
+    },
+    {
+     "gmax": 0.000011199141794229633,
+     "converged": false,
+     "iterations": 184,
+     "same": true,
+     "energy": 0.0016877678614394172,
+     "patientEnergy": 0.001687767861435697,
+     "fell": 2.204162420215511e-12,
+     "curvature": 19999964.41705463,
+     "floor": 0.000003871739047227736,
+     "bar": 0.00007743478094455473,
+     "overFloor": 2.8925352813352707,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 5,
+       "gmax": 0.000011198848581502399,
+       "energy": 0.0016877678614393833
+      },
+      {
+       "who": "target",
+       "iterations": 139,
+       "gmax": 0.00000317639929979433,
+       "energy": 0.001687767861435697
+      },
+      {
+       "who": "start",
+       "iterations": 120,
+       "gmax": 0.000012895015240376186,
+       "energy": 0.001687767861435732
+      }
+     ],
+     "patientIterations": 139
+    },
+    {
+     "gmax": 0.000023693041166523466,
+     "converged": false,
+     "iterations": 154,
+     "same": true,
+     "energy": 0.0035445739658823434,
+     "patientEnergy": 0.003544573965880507,
+     "fell": 5.180325807827705e-13,
+     "curvature": 19998233.761858318,
+     "floor": 0.000005610647091678636,
+     "bar": 0.00011221294183357272,
+     "overFloor": 4.2228714049157565,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 6,
+       "gmax": 0.00002367865766543173,
+       "energy": 0.003544573965882147
+      },
+      {
+       "who": "target",
+       "iterations": 140,
+       "gmax": 0.0000013747861516977267,
+       "energy": 0.003544573965880507
+      },
+      {
+       "who": "start",
+       "iterations": 115,
+       "gmax": 0.000005122786379265811,
+       "energy": 0.0035445739658813875
+      }
+     ],
+     "patientIterations": 140
+    },
+    {
+     "gmax": 0.000022569759663856943,
+     "converged": false,
+     "iterations": 225,
+     "same": true,
+     "energy": 0.005263618635940374,
+     "patientEnergy": 0.0052636186359386735,
+     "fell": 3.2297723753186607e-13,
+     "curvature": 19996175.05281006,
+     "floor": 0.000006836767068107491,
+     "bar": 0.0001367353413621498,
+     "overFloor": 3.3012327960011305,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 10,
+       "gmax": 0.000022571410567065464,
+       "energy": 0.005263618635940137
+      },
+      {
+       "who": "target",
+       "iterations": 101,
+       "gmax": 0.000013019306857120841,
+       "energy": 0.005263618635940236
+      },
+      {
+       "who": "start",
+       "iterations": 136,
+       "gmax": 0.000007519073681133875,
+       "energy": 0.0052636186359386735
+      }
+     ],
+     "patientIterations": 136
+    },
+    {
+     "gmax": 0.000013840407365908848,
+     "converged": false,
+     "iterations": 167,
+     "same": true,
+     "energy": 0.006512268747346201,
+     "patientEnergy": 0.006512268747345043,
+     "fell": 1.7780714604052284e-13,
+     "curvature": 19994212.526628077,
+     "floor": 0.0000076041980583181645,
+     "bar": 0.00015208396116636328,
+     "overFloor": 1.8201008521561257,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 6,
+       "gmax": 0.000009761070070573035,
+       "energy": 0.006512268747345043
+      },
+      {
+       "who": "target",
+       "iterations": 117,
+       "gmax": 0.00000161138585427051,
+       "energy": 0.006512268747345064
+      },
+      {
+       "who": "start",
+       "iterations": 93,
+       "gmax": 0.0000015265720582080533,
+       "energy": 0.006512268747346011
+      }
+     ],
+     "patientIterations": 117
+    },
+    {
+     "gmax": 0.000026437375297078843,
+     "converged": false,
+     "iterations": 195,
+     "same": true,
+     "energy": 0.007749063894603147,
+     "patientEnergy": 0.007749063894601804,
+     "fell": 1.733813723074023e-13,
+     "curvature": 19993926.82167185,
+     "floor": 0.000008294854655740954,
+     "bar": 0.00016589709311481908,
+     "overFloor": 3.187201752689092,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.000026437561133907383,
+       "energy": 0.007749063894603147
+      },
+      {
+       "who": "target",
+       "iterations": 107,
+       "gmax": 0.00000953974997794963,
+       "energy": 0.007749063894601804
+      },
+      {
+       "who": "start",
+       "iterations": 105,
+       "gmax": 0.000006944552044435281,
+       "energy": 0.007749063894602499
+      }
+     ],
+     "patientIterations": 107
+    },
+    {
+     "gmax": 0.000011203279017919767,
+     "converged": false,
+     "iterations": 249,
+     "same": true,
+     "energy": 0.009368770136607429,
+     "patientEnergy": 0.009368770136606202,
+     "fell": 1.3090827073698687e-13,
+     "curvature": 19996474.896933366,
+     "floor": 0.000009121224046560457,
+     "bar": 0.00018242448093120912,
+     "overFloor": 1.2282648645325664,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 9,
+       "gmax": 0.000011202820979903287,
+       "energy": 0.009368770136607422
+      },
+      {
+       "who": "target",
+       "iterations": 115,
+       "gmax": 0.000007923243573103752,
+       "energy": 0.009368770136609129
+      },
+      {
+       "who": "start",
+       "iterations": 122,
+       "gmax": 0.000003041212370794495,
+       "energy": 0.009368770136606202
+      }
+     ],
+     "patientIterations": 122
+    },
+    {
+     "gmax": 0.0000402628519331209,
+     "converged": false,
+     "iterations": 162,
+     "same": true,
+     "energy": 0.011719476873890545,
+     "patientEnergy": 0.011719476873886567,
+     "fell": 3.3941113355295394e-13,
+     "curvature": 19966842.604229055,
+     "floor": 0.00001019398337520723,
+     "bar": 0.00020387966750414459,
+     "overFloor": 3.9496681965407276,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 2,
+       "gmax": 0.00004026186979380619,
+       "energy": 0.011719476873890543
+      },
+      {
+       "who": "target",
+       "iterations": 388,
+       "gmax": 0.000015741969518617096,
+       "energy": 0.011719476873891018
+      },
+      {
+       "who": "start",
+       "iterations": 130,
+       "gmax": 0.000006968503099388393,
+       "energy": 0.011719476873886567
+      }
+     ],
+     "patientIterations": 388
+    },
+    {
+     "gmax": 0.00004485146170604283,
+     "converged": false,
+     "iterations": 240,
+     "same": true,
+     "energy": 0.014828977799095531,
+     "patientEnergy": 0.014828977799091049,
+     "fell": 3.0228148714319834e-13,
+     "curvature": 19942233.12971903,
+     "floor": 0.000011459815153815987,
+     "bar": 0.00022919630307631974,
+     "overFloor": 3.9138032423767157,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 23,
+       "gmax": 0.00006613618429524796,
+       "energy": 0.014828977799091049
+      },
+      {
+       "who": "target",
+       "iterations": 113,
+       "gmax": 0.000011659113313469947,
+       "energy": 0.014828977799099247
+      },
+      {
+       "who": "start",
+       "iterations": 99,
+       "gmax": 0.000026496110147211934,
+       "energy": 0.014828977799092407
+      }
+     ],
+     "patientIterations": 113
+    },
+    {
+     "gmax": 0.000011709733232511722,
+     "converged": false,
+     "iterations": 189,
+     "same": true,
+     "energy": 0.01844161647026067,
+     "patientEnergy": 0.018441616470256314,
+     "fell": 2.36293026627082e-13,
+     "curvature": 19922711.194342602,
+     "floor": 0.000012773467964188351,
+     "bar": 0.00025546935928376705,
+     "overFloor": 0.9167231064689001,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 12,
+       "gmax": 0.000010576980362664084,
+       "energy": 0.01844161647025829
+      },
+      {
+       "who": "target",
+       "iterations": 110,
+       "gmax": 0.000009397995272647346,
+       "energy": 0.01844161647026463
+      },
+      {
+       "who": "start",
+       "iterations": 152,
+       "gmax": 0.00000422552151532835,
+       "energy": 0.018441616470256314
+      }
+     ],
+     "patientIterations": 152
+    },
+    {
+     "gmax": 0.0001751781224662913,
+     "converged": false,
+     "iterations": 146,
+     "same": true,
+     "energy": 0.022688627481269468,
+     "patientEnergy": 0.022688627481259074,
+     "fell": 4.581353841978386e-13,
+     "curvature": 19929908.765920166,
+     "floor": 0.00001417071873742496,
+     "bar": 0.0002834143747484992,
+     "overFloor": 12.36197864852435,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 3,
+       "gmax": 0.00017523825874748988,
+       "energy": 0.022688627481269298
+      },
+      {
+       "who": "target",
+       "iterations": 105,
+       "gmax": 0.0000022096724467957074,
+       "energy": 0.02268862748126261
+      },
+      {
+       "who": "start",
+       "iterations": 137,
+       "gmax": 0.000004195942260531993,
+       "energy": 0.022688627481259074
+      }
+     ],
+     "patientIterations": 137
+    },
+    {
+     "gmax": 0.00005488835257566675,
+     "converged": false,
+     "iterations": 165,
+     "same": true,
+     "energy": 0.02833988739850368,
+     "patientEnergy": 0.02833988739848887,
+     "fell": 5.225002972919312e-13,
+     "curvature": 19967117.74477566,
+     "floor": 0.00001585228458140199,
+     "bar": 0.0003170456916280398,
+     "overFloor": 3.4624884693315527,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 23,
+       "gmax": 0.000023486002692937665,
+       "energy": 0.028339887398502503
+      },
+      {
+       "who": "target",
+       "iterations": 114,
+       "gmax": 0.000004574572549277825,
+       "energy": 0.02833988739848887
+      },
+      {
+       "who": "start",
+       "iterations": 122,
+       "gmax": 0.000008111799808607236,
+       "energy": 0.028339887398490263
+      }
+     ],
+     "patientIterations": 122
+    },
+    {
+     "gmax": 0.00004621969215572099,
+     "converged": false,
+     "iterations": 161,
+     "same": true,
+     "energy": 0.03560879681907583,
+     "patientEnergy": 0.03560879681907582,
+     "fell": 3.897291974880782e-16,
+     "curvature": 19965413.039953228,
+     "floor": 0.00001776858769222913,
+     "bar": 0.0003553717538445826,
+     "overFloor": 2.601202355319134,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 3,
+       "gmax": 0.000046218740388515034,
+       "energy": 0.03560879681907582
+      },
+      {
+       "who": "target",
+       "iterations": 198,
+       "gmax": 0.0000037457373338480483,
+       "energy": 0.03560879681908398
+      },
+      {
+       "who": "start",
+       "iterations": 113,
+       "gmax": 0.000011565124649726144,
+       "energy": 0.03560879681907764
+      }
+     ],
+     "patientIterations": 198
+    },
+    {
+     "gmax": 0.000026322060751818455,
+     "converged": false,
+     "iterations": 191,
+     "same": true,
+     "energy": 0.043678340728952665,
+     "patientEnergy": 0.04367834072894942,
+     "fell": 7.434811608756938e-14,
+     "curvature": 19713035.280999117,
+     "floor": 0.000019554419420609852,
+     "bar": 0.00039108838841219704,
+     "overFloor": 1.3460926752995634,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 5,
+       "gmax": 0.000026321249723681994,
+       "energy": 0.04367834072895267
+      },
+      {
+       "who": "target",
+       "iterations": 144,
+       "gmax": 0.0000036060399739579196,
+       "energy": 0.04367834072894942
+      },
+      {
+       "who": "start",
+       "iterations": 169,
+       "gmax": 0.000009298715884304215,
+       "energy": 0.04367834072895169
+      }
+     ],
+     "patientIterations": 169
+    },
+    {
+     "gmax": 0.00002440735730903634,
+     "converged": false,
+     "iterations": 234,
+     "same": true,
+     "energy": 0.05533228867313125,
+     "patientEnergy": 0.05533228867313108,
+     "fell": 3.1351016153054403e-15,
+     "curvature": 19246521.301374562,
+     "floor": 0.000021747059861693605,
+     "bar": 0.00043494119723387213,
+     "overFloor": 1.1223290626071583,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 8,
+       "gmax": 0.000024407958339467406,
+       "energy": 0.05533228867313108
+      },
+      {
+       "who": "target",
+       "iterations": 124,
+       "gmax": 0.0000046246034992591945,
+       "energy": 0.05533228867313121
+      },
+      {
+       "who": "start",
+       "iterations": 128,
+       "gmax": 0.00005556070662261487,
+       "energy": 0.055332288673149876
+      }
+     ],
+     "patientIterations": 128
+    },
+    {
+     "gmax": 0.00009012008078217454,
+     "converged": false,
+     "iterations": 220,
+     "same": true,
+     "energy": 0.08486499795460022,
+     "patientEnergy": 0.0848649979545898,
+     "fell": 1.2280939014744543e-13,
+     "curvature": 19470979.721380208,
+     "floor": 0.000027089021341663853,
+     "bar": 0.000541780426833277,
+     "overFloor": 3.3268119820765447,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 10,
+       "gmax": 0.00009011188104451895,
+       "energy": 0.08486499795460017
+      },
+      {
+       "who": "target",
+       "iterations": 112,
+       "gmax": 0.00000879135811283097,
+       "energy": 0.0848649979545898
+      },
+      {
+       "who": "start",
+       "iterations": 121,
+       "gmax": 0.0000037174108070865355,
+       "energy": 0.08486499795459117
+      }
+     ],
+     "patientIterations": 121
+    },
+    {
+     "gmax": 0.00004951186405013724,
+     "converged": false,
+     "iterations": 201,
+     "same": true,
+     "energy": 0.13842919902393913,
+     "patientEnergy": 0.13842919902392753,
+     "fell": 8.381057384668196e-14,
+     "curvature": 19666156.179452293,
+     "floor": 0.000034770321428847705,
+     "bar": 0.0006954064285769541,
+     "overFloor": 1.4239691212362218,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 16,
+       "gmax": 0.00004047122738125458,
+       "energy": 0.13842919902396336
+      },
+      {
+       "who": "target",
+       "iterations": 112,
+       "gmax": 0.000005001174264210246,
+       "energy": 0.13842919902392878
+      },
+      {
+       "who": "start",
+       "iterations": 111,
+       "gmax": 0.000025629504016197645,
+       "energy": 0.13842919902392753
+      }
+     ],
+     "patientIterations": 112
+    },
+    {
+     "gmax": 0.00006617873415667315,
+     "converged": false,
+     "iterations": 184,
+     "same": true,
+     "energy": 0.16640663233211822,
+     "patientEnergy": 0.16640663233209513,
+     "fell": 1.387723469225339e-13,
+     "curvature": 19920806.77341866,
+     "floor": 0.00003836841756181391,
+     "bar": 0.0007673683512362782,
+     "overFloor": 1.7248231322038519,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 22,
+       "gmax": 0.00004123095755181521,
+       "energy": 0.1664066323321058
+      },
+      {
+       "who": "target",
+       "iterations": 121,
+       "gmax": 0.000012345353981141446,
+       "energy": 0.16640663233212075
+      },
+      {
+       "who": "start",
+       "iterations": 157,
+       "gmax": 0.000018691839044295137,
+       "energy": 0.16640663233209513
+      }
+     ],
+     "patientIterations": 157
+    },
+    {
+     "gmax": 0.00011410668049798886,
+     "converged": false,
+     "iterations": 175,
+     "same": true,
+     "energy": 0.11871251272926603,
+     "patientEnergy": 0.11871251272924699,
+     "fell": 1.603902102194106e-13,
+     "curvature": 19954018.536686882,
+     "floor": 0.00003243385307460009,
+     "bar": 0.0006486770614920018,
+     "overFloor": 3.518135210008372,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 5,
+       "gmax": 0.00011409573109535942,
+       "energy": 0.1187125127292658
+      },
+      {
+       "who": "target",
+       "iterations": 129,
+       "gmax": 0.000011603549434398566,
+       "energy": 0.11871251272924699
+      },
+      {
+       "who": "start",
+       "iterations": 143,
+       "gmax": 0.00004016005562421897,
+       "energy": 0.11871251272926342
+      }
+     ],
+     "patientIterations": 143
+    },
+    {
+     "gmax": 0.00008652372395895691,
+     "converged": false,
+     "iterations": 161,
+     "same": true,
+     "energy": 0.09126374302895005,
+     "patientEnergy": 0.0912637430289107,
+     "fell": 4.3109702856120757e-13,
+     "curvature": 19986760.512305662,
+     "floor": 0.000028461347195323338,
+     "bar": 0.0005692269439064668,
+     "overFloor": 3.040043163282663,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 4,
+       "gmax": 0.00008652696431854512,
+       "energy": 0.09126374302895071
+      },
+      {
+       "who": "target",
+       "iterations": 112,
+       "gmax": 0.000014550958883678468,
+       "energy": 0.0912637430289107
+      },
+      {
+       "who": "start",
+       "iterations": 104,
+       "gmax": 0.000018175042058032886,
+       "energy": 0.09126374302892562
+      }
+     ],
+     "patientIterations": 112
+    },
+    {
+     "gmax": 0.00006010954075228592,
+     "converged": false,
+     "iterations": 154,
+     "same": true,
+     "energy": 0.08264327496832252,
+     "patientEnergy": 0.08264327496830112,
+     "fell": 2.5893878005019064e-13,
+     "curvature": 19997139.420721848,
+     "floor": 0.000027090860959373205,
+     "bar": 0.0005418172191874641,
+     "overFloor": 2.218812493350771,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 6,
+       "gmax": 0.000060103719104476205,
+       "energy": 0.08264327496832005
+      },
+      {
+       "who": "target",
+       "iterations": 103,
+       "gmax": 0.000008381002256974135,
+       "energy": 0.08264327496830429
+      },
+      {
+       "who": "start",
+       "iterations": 101,
+       "gmax": 0.00001881319572492672,
+       "energy": 0.08264327496830112
+      }
+     ],
+     "patientIterations": 103
+    },
+    {
+     "gmax": 0.00008217918676743973,
+     "converged": false,
+     "iterations": 167,
+     "same": true,
+     "energy": 0.059201845024602726,
+     "patientEnergy": 0.05920184502458105,
+     "fell": 3.6615589508735327e-13,
+     "curvature": 19930901.918578025,
+     "floor": 0.000022891076007562282,
+     "bar": 0.00045782152015124566,
+     "overFloor": 3.5900097811169323,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 6,
+       "gmax": 0.00008218608873622468,
+       "energy": 0.05920184502460692
+      },
+      {
+       "who": "target",
+       "iterations": 178,
+       "gmax": 0.000005356932308409057,
+       "energy": 0.05920184502458105
+      },
+      {
+       "who": "start",
+       "iterations": 114,
+       "gmax": 0.0001158865896702646,
+       "energy": 0.05920184502458489
+      }
+     ],
+     "patientIterations": 178
+    },
+    {
+     "gmax": 0.000055362754069429575,
+     "converged": false,
+     "iterations": 157,
+     "same": true,
+     "energy": 0.05011227142290077,
+     "patientEnergy": 0.05011227142289258,
+     "fell": 1.633910133011602e-13,
+     "curvature": 19772428.513357356,
+     "floor": 0.000020976699738904573,
+     "bar": 0.0004195339947780914,
+     "overFloor": 2.6392499658442783,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 1,
+       "gmax": 0.00005536065148248337,
+       "energy": 0.05011227142290077
+      },
+      {
+       "who": "target",
+       "iterations": 114,
+       "gmax": 0.000049816566871686783,
+       "energy": 0.05011227142290619
+      },
+      {
+       "who": "start",
+       "iterations": 118,
+       "gmax": 0.00003674283435205141,
+       "energy": 0.05011227142289258
+      }
+     ],
+     "patientIterations": 118
+    },
+    {
+     "gmax": 0.000027223382837674926,
+     "converged": false,
+     "iterations": 174,
+     "same": true,
+     "energy": 0.04637934086363902,
+     "patientEnergy": 0.04637934086363803,
+     "fell": 2.1394478873171263e-14,
+     "curvature": 19514762.68908815,
+     "floor": 0.000020048368387832295,
+     "bar": 0.0004009673677566459,
+     "overFloor": 1.3578852059700415,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 5,
+       "gmax": 0.000027230006111045313,
+       "energy": 0.046379340863639
+      },
+      {
+       "who": "target",
+       "iterations": 103,
+       "gmax": 0.000009123038013082406,
+       "energy": 0.046379340863642336
+      },
+      {
+       "who": "start",
+       "iterations": 128,
+       "gmax": 0.00007096688372886668,
+       "energy": 0.04637934086363803
+      }
+     ],
+     "patientIterations": 128
+    },
+    {
+     "gmax": 0.000029329828864040957,
+     "converged": false,
+     "iterations": 180,
+     "same": true,
+     "energy": 0.05102329605302492,
+     "patientEnergy": 0.0510232960530007,
+     "fell": 4.747572284112373e-13,
+     "curvature": 19159958.157851774,
+     "floor": 0.000020836110108995586,
+     "bar": 0.0004167222021799117,
+     "overFloor": 1.4076441672948528,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 13,
+       "gmax": 0.000009591397773649636,
+       "energy": 0.05102329605300445
+      },
+      {
+       "who": "target",
+       "iterations": 118,
+       "gmax": 0.000014820654062197151,
+       "energy": 0.0510232960530007
+      },
+      {
+       "who": "start",
+       "iterations": 116,
+       "gmax": 0.000006122557856585248,
+       "energy": 0.05102329605300588
+      }
+     ],
+     "patientIterations": 118
+    },
+    {
+     "gmax": 0.000026217103587196014,
+     "converged": false,
+     "iterations": 182,
+     "same": true,
+     "energy": 0.06132654227916354,
+     "patientEnergy": 0.06132654227915955,
+     "fell": 6.505933395991025e-14,
+     "curvature": 18716934.075782195,
+     "floor": 0.000022577544419044067,
+     "bar": 0.00045155088838088134,
+     "overFloor": 1.1612026135615525,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 9,
+       "gmax": 0.00002621903233190892,
+       "energy": 0.061326542279163496
+      },
+      {
+       "who": "target",
+       "iterations": 114,
+       "gmax": 0.000008616961317213296,
+       "energy": 0.06132654227915955
+      },
+      {
+       "who": "start",
+       "iterations": 116,
+       "gmax": 0.000017450047985763746,
+       "energy": 0.06132654227916391
+      }
+     ],
+     "patientIterations": 116
+    },
+    {
+     "gmax": 0.00009672819515423053,
+     "converged": false,
+     "iterations": 167,
+     "same": true,
+     "energy": 0.06863678512087994,
+     "patientEnergy": 0.06863678512087269,
+     "fell": 1.0554406391442995e-13,
+     "curvature": 18674605.148026794,
+     "floor": 0.00002385828879508224,
+     "bar": 0.0004771657759016448,
+     "overFloor": 4.054280505405254,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 9,
+       "gmax": 0.00009671730886756658,
+       "energy": 0.06863678512087988
+      },
+      {
+       "who": "target",
+       "iterations": 102,
+       "gmax": 0.000025357076310248456,
+       "energy": 0.06863678512087269
+      },
+      {
+       "who": "start",
+       "iterations": 118,
+       "gmax": 0.000011168661141507325,
+       "energy": 0.06863678512087659
+      }
+     ],
+     "patientIterations": 118
+    },
+    {
+     "gmax": 0.00006765033580162407,
+     "converged": false,
+     "iterations": 163,
+     "same": true,
+     "energy": 0.05741765487850113,
+     "patientEnergy": 0.05741765487849983,
+     "fell": 2.271970279341741e-14,
+     "curvature": 18856721.743861932,
+     "floor": 0.00002192759150910421,
+     "bar": 0.00043855183018208423,
+     "overFloor": 3.0851694666756284,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.0000676384987163825,
+       "energy": 0.05741765487851547
+      },
+      {
+       "who": "target",
+       "iterations": 123,
+       "gmax": 0.000028130173785793393,
+       "energy": 0.05741765487849983
+      },
+      {
+       "who": "start",
+       "iterations": 112,
+       "gmax": 0.00006116242671557167,
+       "energy": 0.05741765487850561
+      }
+     ],
+     "patientIterations": 123
+    },
+    {
+     "gmax": 0.0001029995556448338,
+     "converged": false,
+     "iterations": 171,
+     "same": true,
+     "energy": 0.03681199179492516,
+     "patientEnergy": 0.03681199179491974,
+     "fell": 1.4721496650172125e-13,
+     "curvature": 18907092.151760317,
+     "floor": 0.00001758094192408161,
+     "bar": 0.0003516188384816322,
+     "overFloor": 5.8585914275588085,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.00010299353134235467,
+       "energy": 0.03681199179492516
+      },
+      {
+       "who": "target",
+       "iterations": 117,
+       "gmax": 0.0000216447793942186,
+       "energy": 0.03681199179491974
+      },
+      {
+       "who": "start",
+       "iterations": 111,
+       "gmax": 9.760999561349754e-8,
+       "energy": 0.036811991794921166
+      }
+     ],
+     "patientIterations": 117
+    },
+    {
+     "gmax": 0.000022776450002318737,
+     "converged": false,
+     "iterations": 182,
+     "same": true,
+     "energy": 0.023448114230450096,
+     "patientEnergy": 0.023448114230444142,
+     "fell": 2.5390404153784785e-13,
+     "curvature": 18873720.57904156,
+     "floor": 0.000014019025693859301,
+     "bar": 0.000280380513877186,
+     "overFloor": 1.624681379412509,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 8,
+       "gmax": 0.000022774974174355478,
+       "energy": 0.023448114230449818
+      },
+      {
+       "who": "target",
+       "iterations": 165,
+       "gmax": 0.000013679265288572759,
+       "energy": 0.023448114230444142
+      },
+      {
+       "who": "start",
+       "iterations": 115,
+       "gmax": 0.000008478849713556238,
+       "energy": 0.023448114230445377
+      }
+     ],
+     "patientIterations": 165
+    },
+    {
+     "gmax": 0.00001810066314699371,
+     "converged": false,
+     "iterations": 160,
+     "same": true,
+     "energy": 0.01527255456877744,
+     "patientEnergy": 0.015272554568770868,
+     "fell": 4.3037117470271877e-13,
+     "curvature": 18966370.323439676,
+     "floor": 0.000011341828247312828,
+     "bar": 0.00022683656494625656,
+     "overFloor": 1.5959211118615049,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 26,
+       "gmax": 0.000017554365939613096,
+       "energy": 0.015272554568774433
+      },
+      {
+       "who": "target",
+       "iterations": 104,
+       "gmax": 0.00000729991944163402,
+       "energy": 0.015272554568770868
+      },
+      {
+       "who": "start",
+       "iterations": 122,
+       "gmax": 0.00004618212417565234,
+       "energy": 0.015272554568786068
+      }
+     ],
+     "patientIterations": 122
+    },
+    {
+     "gmax": 0.000014586337466993642,
+     "converged": false,
+     "iterations": 164,
+     "same": true,
+     "energy": 0.010118662363262598,
+     "patientEnergy": 0.0101186623632545,
+     "fell": 8.002726936773457e-13,
+     "curvature": 19252640.616872285,
+     "floor": 0.00000930126065320821,
+     "bar": 0.0001860252130641642,
+     "overFloor": 1.5682108061300801,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 8,
+       "gmax": 0.00010974684773000432,
+       "energy": 0.010118662363261487
+      },
+      {
+       "who": "target",
+       "iterations": 102,
+       "gmax": 0.00008729996492507144,
+       "energy": 0.0101186623632545
+      },
+      {
+       "who": "start",
+       "iterations": 123,
+       "gmax": 0.000023991248209179875,
+       "energy": 0.010118662363256696
+      }
+     ],
+     "patientIterations": 123
+    },
+    {
+     "gmax": 0.00009679094082767659,
+     "converged": false,
+     "iterations": 160,
+     "same": true,
+     "energy": 0.006766724949200021,
+     "patientEnergy": 0.00676672494920002,
+     "fell": 1.2818043359231636e-16,
+     "curvature": 19451166.367251772,
+     "floor": 0.000007645346914465071,
+     "bar": 0.00015290693828930141,
+     "overFloor": 12.660111033620618,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 4,
+       "gmax": 0.00009679321153338583,
+       "energy": 0.006766724949200021
+      },
+      {
+       "who": "target",
+       "iterations": 107,
+       "gmax": 0.000005163503225436017,
+       "energy": 0.006766724949200819
+      },
+      {
+       "who": "start",
+       "iterations": 115,
+       "gmax": 0.00002258571356292608,
+       "energy": 0.00676672494920002
+      }
+     ],
+     "patientIterations": 115
+    },
+    {
+     "gmax": 0.000018475452954796292,
+     "converged": false,
+     "iterations": 160,
+     "same": true,
+     "energy": 0.00453999280914846,
+     "patientEnergy": 0.004539992809143248,
+     "fell": 1.1480143036944363e-12,
+     "curvature": 19578386.123162404,
+     "floor": 0.0000062827696588216855,
+     "bar": 0.0001256553931764337,
+     "overFloor": 2.9406541952170353,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 18,
+       "gmax": 0.00000978902524423812,
+       "energy": 0.004539992809145355
+      },
+      {
+       "who": "target",
+       "iterations": 108,
+       "gmax": 0.0000065145496113139245,
+       "energy": 0.0045399928091474
+      },
+      {
+       "who": "start",
+       "iterations": 110,
+       "gmax": 0.0000024966687765469275,
+       "energy": 0.004539992809143248
+      }
+     ],
+     "patientIterations": 110
+    },
+    {
+     "gmax": 0.000038125033004225565,
+     "converged": false,
+     "iterations": 166,
+     "same": true,
+     "energy": 0.003222960451862017,
+     "patientEnergy": 0.0032229604518620196,
+     "fell": -8.073587165681462e-16,
+     "curvature": 19709518.438013077,
+     "floor": 0.000005311297222844358,
+     "bar": 0.00010622594445688715,
+     "overFloor": 7.178101959771039,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 5,
+       "gmax": 0.0000381280409035914,
+       "energy": 0.0032229604518620196
+      },
+      {
+       "who": "target",
+       "iterations": 108,
+       "gmax": 0.000005537764736107675,
+       "energy": 0.003222960451865255
+      },
+      {
+       "who": "start",
+       "iterations": 116,
+       "gmax": 0.000009776471612633595,
+       "energy": 0.0032229604518628683
+      }
+     ],
+     "patientIterations": 116
+    },
+    {
+     "gmax": 0.000024535295995686354,
+     "converged": false,
+     "iterations": 158,
+     "same": true,
+     "energy": 0.002504041509029159,
+     "patientEnergy": 0.002504041509028598,
+     "fell": 2.239377269056977e-13,
+     "curvature": 19814713.162097342,
+     "floor": 0.000004694072223439354,
+     "bar": 0.00009388144446878707,
+     "overFloor": 5.226868021580909,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.000024534999091552212,
+       "energy": 0.002504041509029159
+      },
+      {
+       "who": "target",
+       "iterations": 130,
+       "gmax": 0.00004546082584066249,
+       "energy": 0.002504041509028598
+      },
+      {
+       "who": "start",
+       "iterations": 98,
+       "gmax": 0.000020618461379428184,
+       "energy": 0.0025040415090297015
+      }
+     ],
+     "patientIterations": 130
+    },
+    {
+     "gmax": 0.000012559210445055616,
+     "converged": false,
+     "iterations": 191,
+     "same": true,
+     "energy": 0.0021746843649744513,
+     "patientEnergy": 0.002174684364974443,
+     "fell": 3.789026418547245e-15,
+     "curvature": 19899564.974036057,
+     "floor": 0.000004383843258165129,
+     "bar": 0.00008767686516330259,
+     "overFloor": 2.864885833147308,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 3,
+       "gmax": 0.000012559371307604983,
+       "energy": 0.002174684364974443
+      },
+      {
+       "who": "target",
+       "iterations": 117,
+       "gmax": 0.000019221275887623844,
+       "energy": 0.002174684364977021
+      },
+      {
+       "who": "start",
+       "iterations": 2272,
+       "gmax": 0.000006705313677797381,
+       "energy": 0.0021746843649752363
+      }
+     ],
+     "patientIterations": 2272
+    },
+    {
+     "gmax": 0.000007260405670500753,
+     "converged": false,
+     "iterations": 167,
+     "same": true,
+     "energy": 0.0020807879090465097,
+     "patientEnergy": 0.002080787909045958,
+     "fell": 2.6511210631428863e-13,
+     "curvature": 19950219.227655098,
+     "floor": 0.000004293612578409025,
+     "bar": 0.0000858722515681805,
+     "overFloor": 1.6909782934330457,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.000007260775662376595,
+       "energy": 0.0020807879090465097
+      },
+      {
+       "who": "target",
+       "iterations": 137,
+       "gmax": 0.000008799805730340542,
+       "energy": 0.002080787909045958
+      },
+      {
+       "who": "start",
+       "iterations": 134,
+       "gmax": 0.000017832395342286297,
+       "energy": 0.002080787909049975
+      }
+     ],
+     "patientIterations": 137
+    }
+   ]
+  },
+  {
+   "key": "HEAP",
+   "hinged": false,
+   "bodies": 6,
+   "rows": [
+    {
+     "gmax": 5.051369323228376e-13,
+     "converged": true,
+     "iterations": 0,
+     "same": true,
+     "energy": 4.9687291583863816e-30,
+     "patientEnergy": 4.9687291583863816e-30,
+     "fell": 0,
+     "curvature": 158054.40000454502,
+     "floor": 1.8675019672097286e-20,
+     "bar": 1e-8,
+     "overFloor": 27048803.22442565,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 5.051369323228376e-13,
+       "energy": 4.9687291583863816e-30
+      },
+      {
+       "who": "target",
+       "iterations": 0,
+       "gmax": 5.051369323228376e-13,
+       "energy": 4.9687291583863816e-30
+      },
+      {
+       "who": "start",
+       "iterations": 0,
+       "gmax": 5.051369323228376e-13,
+       "energy": 4.9687291583863816e-30
+      }
+     ],
+     "patientIterations": 0
+    },
+    {
+     "gmax": 5.051369323228376e-13,
+     "converged": true,
+     "iterations": 0,
+     "same": true,
+     "energy": 4.9687291583863816e-30,
+     "patientEnergy": 4.9687291583863816e-30,
+     "fell": 0,
+     "curvature": 158054.40000454502,
+     "floor": 1.8675019672097286e-20,
+     "bar": 1e-8,
+     "overFloor": 27048803.22442565,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 5.051369323228376e-13,
+       "energy": 4.9687291583863816e-30
+      },
+      {
+       "who": "target",
+       "iterations": 0,
+       "gmax": 5.051369323228376e-13,
+       "energy": 4.9687291583863816e-30
+      },
+      {
+       "who": "start",
+       "iterations": 0,
+       "gmax": 5.051369323228376e-13,
+       "energy": 4.9687291583863816e-30
+      }
+     ],
+     "patientIterations": 0
+    },
+    {
+     "gmax": 5.051369323228376e-13,
+     "converged": true,
+     "iterations": 0,
+     "same": true,
+     "energy": 4.9687291583863816e-30,
+     "patientEnergy": 4.9687291583863816e-30,
+     "fell": 0,
+     "curvature": 158054.40000454502,
+     "floor": 1.8675019672097286e-20,
+     "bar": 1e-8,
+     "overFloor": 27048803.22442565,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 5.051369323228376e-13,
+       "energy": 4.9687291583863816e-30
+      },
+      {
+       "who": "target",
+       "iterations": 0,
+       "gmax": 5.051369323228376e-13,
+       "energy": 4.9687291583863816e-30
+      },
+      {
+       "who": "start",
+       "iterations": 0,
+       "gmax": 5.051369323228376e-13,
+       "energy": 4.9687291583863816e-30
+      }
+     ],
+     "patientIterations": 0
+    },
+    {
+     "gmax": 5.051369323228376e-13,
+     "converged": true,
+     "iterations": 0,
+     "same": true,
+     "energy": 4.9687291583863816e-30,
+     "patientEnergy": 4.9687291583863816e-30,
+     "fell": 0,
+     "curvature": 158054.40000454502,
+     "floor": 1.8675019672097286e-20,
+     "bar": 1e-8,
+     "overFloor": 27048803.22442565,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 5.051369323228376e-13,
+       "energy": 4.9687291583863816e-30
+      },
+      {
+       "who": "target",
+       "iterations": 0,
+       "gmax": 5.051369323228376e-13,
+       "energy": 4.9687291583863816e-30
+      },
+      {
+       "who": "start",
+       "iterations": 0,
+       "gmax": 5.051369323228376e-13,
+       "energy": 4.9687291583863816e-30
+      }
+     ],
+     "patientIterations": 0
+    },
+    {
+     "gmax": 4.675391337108385e-7,
+     "converged": false,
+     "iterations": 28,
+     "same": true,
+     "energy": 0.538360686121913,
+     "patientEnergy": 0.5383606861219126,
+     "fell": 8.248916038967555e-16,
+     "curvature": 7074416.26577163,
+     "floor": 0.00004112605810916648,
+     "bar": 0.0008225211621833296,
+     "overFloor": 0.01136844023489404,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 2,
+       "gmax": 4.674682385630291e-7,
+       "energy": 0.5383606861219126
+      },
+      {
+       "who": "target",
+       "iterations": 32,
+       "gmax": 3.107012303438481e-7,
+       "energy": 0.5383606861219141
+      },
+      {
+       "who": "start",
+       "iterations": 28,
+       "gmax": 4.675391337108385e-7,
+       "energy": 0.538360686121913
+      }
+     ],
+     "patientIterations": 32
+    },
+    {
+     "gmax": 4.855910017192524e-13,
+     "converged": true,
+     "iterations": 0,
+     "same": true,
+     "energy": 3.802009796021294e-30,
+     "patientEnergy": 3.802009796021294e-30,
+     "fell": 0,
+     "curvature": 158054.40000454502,
+     "floor": 1.6335973549670966e-20,
+     "bar": 1e-8,
+     "overFloor": 29725256.3639853,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 4.855910017192524e-13,
+       "energy": 3.802009796021294e-30
+      },
+      {
+       "who": "target",
+       "iterations": 0,
+       "gmax": 4.855910017192524e-13,
+       "energy": 3.802009796021294e-30
+      },
+      {
+       "who": "start",
+       "iterations": 0,
+       "gmax": 4.855910017192524e-13,
+       "energy": 3.802009796021294e-30
+      }
+     ],
+     "patientIterations": 0
+    },
+    {
+     "gmax": 2.856165370109738e-13,
+     "converged": true,
+     "iterations": 0,
+     "same": true,
+     "energy": 1.3579575868067077e-29,
+     "patientEnergy": 1.3579575868067077e-29,
+     "fell": 0,
+     "curvature": 158054.40000454502,
+     "floor": 3.087319021601293e-20,
+     "bar": 1e-8,
+     "overFloor": 9251280.318379072,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 1.037767495611921e-12,
+       "energy": 1.3579575868067077e-29
+      },
+      {
+       "who": "target",
+       "iterations": 0,
+       "gmax": 2.856165370109738e-13,
+       "energy": 1.3579575868067077e-29
+      },
+      {
+       "who": "start",
+       "iterations": 0,
+       "gmax": 2.856165370109738e-13,
+       "energy": 1.3579575868067077e-29
+      }
+     ],
+     "patientIterations": 0
+    },
+    {
+     "gmax": 0.0000013625230093072815,
+     "converged": false,
+     "iterations": 30,
+     "same": true,
+     "energy": 0.00005576637945871201,
+     "patientEnergy": 0.000055766379458682914,
+     "fell": 5.217709323522177e-13,
+     "curvature": 417370.71157362027,
+     "floor": 1.0166754115974591e-7,
+     "bar": 0.0000020333508231949183,
+     "overFloor": 13.401750389206391,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 3,
+       "gmax": 0.000001362520107850429,
+       "energy": 0.000055766379458711246
+      },
+      {
+       "who": "target",
+       "iterations": 30,
+       "gmax": 1.1133615723201401e-8,
+       "energy": 0.000055766379458682914
+      },
+      {
+       "who": "start",
+       "iterations": 30,
+       "gmax": 0.0000013625230093072815,
+       "energy": 0.00005576637945871201
+      }
+     ],
+     "patientIterations": 30
+    },
+    {
+     "gmax": 0.0000019728711235344043,
+     "converged": false,
+     "iterations": 47,
+     "same": true,
+     "energy": 1.1063118667945662,
+     "patientEnergy": 1.1063118667945662,
+     "fell": 0,
+     "curvature": 4107393.809734266,
+     "floor": 0.00004492179153470179,
+     "bar": 0.0008984358306940357,
+     "overFloor": 0.04391790834990128,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 2,
+       "gmax": 0.0000019708400778029045,
+       "energy": 1.1063118667945675
+      },
+      {
+       "who": "target",
+       "iterations": 29,
+       "gmax": 0.0000010448305616250764,
+       "energy": 1.1063118667945666
+      },
+      {
+       "who": "start",
+       "iterations": 47,
+       "gmax": 0.0000019728711235344043,
+       "energy": 1.1063118667945662
+      }
+     ],
+     "patientIterations": 47
+    },
+    {
+     "gmax": 0.000005409181255799922,
+     "converged": false,
+     "iterations": 25,
+     "same": true,
+     "energy": 0.535121221482663,
+     "patientEnergy": 0.5351212214826613,
+     "fell": 3.112069695766474e-15,
+     "curvature": 209372.92916991626,
+     "floor": 0.000007053772720900017,
+     "bar": 0.00014107545441800033,
+     "overFloor": 0.7668493825683889,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 7,
+       "gmax": 0.000002533258509629377,
+       "energy": 0.5351212214826613
+      },
+      {
+       "who": "target",
+       "iterations": 27,
+       "gmax": 0.0000013689386199075201,
+       "energy": 0.5351212214826613
+      },
+      {
+       "who": "start",
+       "iterations": 25,
+       "gmax": 0.000005409181255799922,
+       "energy": 0.535121221482663
+      }
+     ],
+     "patientIterations": 27
+    },
+    {
+     "gmax": 0.000006903641251929257,
+     "converged": false,
+     "iterations": 66,
+     "same": true,
+     "energy": 0.609265067989164,
+     "patientEnergy": 0.6092650679891621,
+     "fell": 3.097796412474338e-15,
+     "curvature": 2663247.4751284765,
+     "floor": 0.000026843801079422405,
+     "bar": 0.0005368760215884481,
+     "overFloor": 0.25717823014347124,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.000006938884006268964,
+       "energy": 0.609265067989164
+      },
+      {
+       "who": "target",
+       "iterations": 50,
+       "gmax": 0.0000063447400826532885,
+       "energy": 0.6092650679891671
+      },
+      {
+       "who": "start",
+       "iterations": 67,
+       "gmax": 0.00002382289276918363,
+       "energy": 0.6092650679891621
+      }
+     ],
+     "patientIterations": 67
+    },
+    {
+     "gmax": 1.711235052922411e-8,
+     "converged": false,
+     "iterations": 52,
+     "same": true,
+     "energy": 1.7406327289722332,
+     "patientEnergy": 1.7406327289722332,
+     "fell": 0,
+     "curvature": 5906445.548447938,
+     "floor": 0.000067569668067176,
+     "bar": 0.00135139336134352,
+     "overFloor": 0.00025325491479714625,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 1.717840980575147e-8,
+       "energy": 1.7406327289722332
+      },
+      {
+       "who": "target",
+       "iterations": 52,
+       "gmax": 1.711235052922411e-8,
+       "energy": 1.7406327289722332
+      },
+      {
+       "who": "start",
+       "iterations": 50,
+       "gmax": 0.000008362489739733319,
+       "energy": 1.7406327289722363
+      }
+     ],
+     "patientIterations": 52
+    },
+    {
+     "gmax": 0.0000021650994241895205,
+     "converged": false,
+     "iterations": 50,
+     "same": true,
+     "energy": 2.930465067957864,
+     "patientEnergy": 2.9304650679578628,
+     "fell": 4.546266884793809e-16,
+     "curvature": 6395637.404138604,
+     "floor": 0.00009123160217932196,
+     "bar": 0.0018246320435864392,
+     "overFloor": 0.023731901802336752,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 1,
+       "gmax": 0.0000021650946351314815,
+       "energy": 2.9304650679578628
+      },
+      {
+       "who": "target",
+       "iterations": 50,
+       "gmax": 0.0000021650994241895205,
+       "energy": 2.930465067957864
+      },
+      {
+       "who": "start",
+       "iterations": 56,
+       "gmax": 6.870095868006001e-7,
+       "energy": 2.9304650679578685
+      }
+     ],
+     "patientIterations": 56
+    },
+    {
+     "gmax": 0.000026122417681406773,
+     "converged": false,
+     "iterations": 110,
+     "same": true,
+     "energy": 4.720718444831229,
+     "patientEnergy": 4.720718444831229,
+     "fell": 0,
+     "curvature": 19001367.469963618,
+     "floor": 0.0001995866958222803,
+     "bar": 0.003991733916445606,
+     "overFloor": 0.1308825599511261,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.000026122512670312403,
+       "energy": 4.720718444831229
+      },
+      {
+       "who": "target",
+       "iterations": 84,
+       "gmax": 0.00007300480373118035,
+       "energy": 4.720718444831257
+      },
+      {
+       "who": "start",
+       "iterations": 77,
+       "gmax": 0.0000547244345625586,
+       "energy": 4.72071844483123
+      }
+     ],
+     "patientIterations": 84
+    },
+    {
+     "gmax": 0.0001522671605478365,
+     "converged": false,
+     "iterations": 116,
+     "same": true,
+     "energy": 4.114584733705261,
+     "patientEnergy": 4.114584733705246,
+     "fell": 3.669637183848968e-15,
+     "curvature": 15639134.123133032,
+     "floor": 0.00016904583224349603,
+     "bar": 0.003380916644869921,
+     "overFloor": 0.9007448366340598,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 5,
+       "gmax": 0.00015225325703838166,
+       "energy": 4.114584733705273
+      },
+      {
+       "who": "target",
+       "iterations": 92,
+       "gmax": 0.000007475159037539925,
+       "energy": 4.114584733705246
+      },
+      {
+       "who": "start",
+       "iterations": 98,
+       "gmax": 0.0000029366650034848285,
+       "energy": 4.114584733705248
+      }
+     ],
+     "patientIterations": 98
+    },
+    {
+     "gmax": 0.000010739674593196469,
+     "converged": false,
+     "iterations": 70,
+     "same": true,
+     "energy": 1.3330335953446253,
+     "patientEnergy": 1.3330335953446237,
+     "fell": 1.1659962958948439e-15,
+     "curvature": 10458705.428891025,
+     "floor": 0.0000786854845408556,
+     "bar": 0.0015737096908171118,
+     "overFloor": 0.13648863771843642,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 2,
+       "gmax": 0.00001073967418818711,
+       "energy": 1.333033595344625
+      },
+      {
+       "who": "target",
+       "iterations": 68,
+       "gmax": 0.00004963432816618016,
+       "energy": 1.33303359534463
+      },
+      {
+       "who": "start",
+       "iterations": 73,
+       "gmax": 0.00000558283001517168,
+       "energy": 1.3330335953446237
+      }
+     ],
+     "patientIterations": 73
+    },
+    {
+     "gmax": 0.000002974917783186038,
+     "converged": false,
+     "iterations": 57,
+     "same": true,
+     "energy": 2.343092348071148,
+     "patientEnergy": 2.3430923480711203,
+     "fell": 1.1750937189210534e-14,
+     "curvature": 3829851.973013369,
+     "floor": 0.00006312782226984535,
+     "bar": 0.001262556445396907,
+     "overFloor": 0.04712530349089969,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 7,
+       "gmax": 0.0000039580291537427296,
+       "energy": 2.3430923480711203
+      },
+      {
+       "who": "target",
+       "iterations": 65,
+       "gmax": 0.00000437211316839381,
+       "energy": 2.343092348071143
+      },
+      {
+       "who": "start",
+       "iterations": 64,
+       "gmax": 0.0000037810300934637553,
+       "energy": 2.3430923480711354
+      }
+     ],
+     "patientIterations": 65
+    },
+    {
+     "gmax": 0.000008896198163910185,
+     "converged": false,
+     "iterations": 59,
+     "same": true,
+     "energy": 1.1591496196611357,
+     "patientEnergy": 1.1591496196611304,
+     "fell": 4.597396598170515e-15,
+     "curvature": 6978871.6464908,
+     "floor": 0.0000599373399162728,
+     "bar": 0.001198746798325456,
+     "overFloor": 0.14842497475425823,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 9,
+       "gmax": 0.00001485132276489146,
+       "energy": 1.1591496196611304
+      },
+      {
+       "who": "target",
+       "iterations": 77,
+       "gmax": 0.000005641190149674458,
+       "energy": 1.1591496196611324
+      },
+      {
+       "who": "start",
+       "iterations": 73,
+       "gmax": 6.57397055903175e-7,
+       "energy": 1.1591496196611317
+      }
+     ],
+     "patientIterations": 77
+    },
+    {
+     "gmax": 0.000026384215836117164,
+     "converged": false,
+     "iterations": 79,
+     "same": true,
+     "energy": 1.1239023865772346,
+     "patientEnergy": 1.1239023865772335,
+     "fell": 9.878286921395927e-16,
+     "curvature": 9214028.289557941,
+     "floor": 0.00006781475201161685,
+     "bar": 0.001356295040232337,
+     "overFloor": 0.3890630733501389,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 2,
+       "gmax": 0.000026384216346819755,
+       "energy": 1.1239023865772346
+      },
+      {
+       "who": "target",
+       "iterations": 61,
+       "gmax": 0.000001353778197987765,
+       "energy": 1.1239023865772382
+      },
+      {
+       "who": "start",
+       "iterations": 71,
+       "gmax": 4.933986311184135e-7,
+       "energy": 1.1239023865772335
+      }
+     ],
+     "patientIterations": 71
+    },
+    {
+     "gmax": 0.000012380285959427829,
+     "converged": false,
+     "iterations": 69,
+     "same": true,
+     "energy": 0.20625826997537233,
+     "patientEnergy": 0.20625826997537097,
+     "fell": 6.593787513723481e-15,
+     "curvature": 4845111.010435254,
+     "floor": 0.000021066513302903577,
+     "bar": 0.00042133026605807155,
+     "overFloor": 0.5876760801096338,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 18,
+       "gmax": 0.000003368120290225818,
+       "energy": 0.20625826997537097
+      },
+      {
+       "who": "target",
+       "iterations": 54,
+       "gmax": 0.0000037860154624702602,
+       "energy": 0.20625826997537103
+      },
+      {
+       "who": "start",
+       "iterations": 60,
+       "gmax": 0.000003281929701042177,
+       "energy": 0.2062582699753725
+      }
+     ],
+     "patientIterations": 60
+    },
+    {
+     "gmax": 1.2301421556393244e-7,
+     "converged": false,
+     "iterations": 30,
+     "same": true,
+     "energy": 0.0092110495122869,
+     "patientEnergy": 0.0092110495122869,
+     "fell": 0,
+     "curvature": 593884.677959777,
+     "floor": 0.000001558621739127887,
+     "bar": 0.00003117243478255774,
+     "overFloor": 0.0789249966658132,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 16,
+       "gmax": 1.3000315313149713e-7,
+       "energy": 0.009211049512287085
+      },
+      {
+       "who": "target",
+       "iterations": 31,
+       "gmax": 6.990114576055362e-7,
+       "energy": 0.009211049512286905
+      },
+      {
+       "who": "start",
+       "iterations": 30,
+       "gmax": 1.2301421556393244e-7,
+       "energy": 0.0092110495122869
+      }
+     ],
+     "patientIterations": 31
+    },
+    {
+     "gmax": 1.7857763268125382e-7,
+     "converged": false,
+     "iterations": 46,
+     "same": true,
+     "energy": 0.2982811684770471,
+     "patientEnergy": 0.2982811684770471,
+     "fell": 0,
+     "curvature": 1669807.8197122142,
+     "floor": 0.000014872407404361619,
+     "bar": 0.0002974481480872324,
+     "overFloor": 0.012007311783893339,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 6,
+       "gmax": 0.000001469587967761754,
+       "energy": 0.29828116847705094
+      },
+      {
+       "who": "target",
+       "iterations": 46,
+       "gmax": 1.7857763268125382e-7,
+       "energy": 0.2982811684770471
+      },
+      {
+       "who": "start",
+       "iterations": 48,
+       "gmax": 7.032374602528486e-7,
+       "energy": 0.2982811684770479
+      }
+     ],
+     "patientIterations": 48
+    },
+    {
+     "gmax": 0.000013051969126820495,
+     "converged": false,
+     "iterations": 66,
+     "same": true,
+     "energy": 0.9473691567254249,
+     "patientEnergy": 0.9473691567254254,
+     "fell": -5.859505857582671e-16,
+     "curvature": 5204095.984335682,
+     "floor": 0.00004679154446210306,
+     "bar": 0.0009358308892420612,
+     "overFloor": 0.27893862613129633,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 2,
+       "gmax": 0.000013051842088884769,
+       "energy": 0.9473691567254257
+      },
+      {
+       "who": "target",
+       "iterations": 56,
+       "gmax": 9.730762922821005e-7,
+       "energy": 0.9473691567254254
+      },
+      {
+       "who": "start",
+       "iterations": 59,
+       "gmax": 4.106220252708681e-7,
+       "energy": 0.9473691567254285
+      }
+     ],
+     "patientIterations": 59
+    },
+    {
+     "gmax": 0.00006572925130021343,
+     "converged": false,
+     "iterations": 72,
+     "same": true,
+     "energy": 0.7870920067496252,
+     "patientEnergy": 0.7870920067496257,
+     "fell": -5.642151184890992e-16,
+     "curvature": 7957209.934068422,
+     "floor": 0.00005273856026775923,
+     "bar": 0.0010547712053551846,
+     "overFloor": 1.2463224435119027,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 2,
+       "gmax": 0.00006573888185312793,
+       "energy": 0.7870920067496257
+      },
+      {
+       "who": "target",
+       "iterations": 63,
+       "gmax": 0.0000059454574072859145,
+       "energy": 0.7870920067496268
+      },
+      {
+       "who": "start",
+       "iterations": 73,
+       "gmax": 2.70904120469595e-7,
+       "energy": 0.7870920067496274
+      }
+     ],
+     "patientIterations": 73
+    },
+    {
+     "gmax": 0.000025043254181740845,
+     "converged": false,
+     "iterations": 74,
+     "same": true,
+     "energy": 4.255405128431607,
+     "patientEnergy": 4.255405128431604,
+     "fell": 8.348708458012096e-16,
+     "curvature": 6369440.820262984,
+     "floor": 0.00010971252752287077,
+     "bar": 0.0021942505504574153,
+     "overFloor": 0.22826248512523153,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 2,
+       "gmax": 0.000025088647532811592,
+       "energy": 4.255405128431608
+      },
+      {
+       "who": "target",
+       "iterations": 80,
+       "gmax": 0.000010770090574394632,
+       "energy": 4.255405128431604
+      },
+      {
+       "who": "start",
+       "iterations": 72,
+       "gmax": 0.0000027945597635948193,
+       "energy": 4.255405128431622
+      }
+     ],
+     "patientIterations": 80
+    },
+    {
+     "gmax": 0.0000012891484962702467,
+     "converged": false,
+     "iterations": 51,
+     "same": true,
+     "energy": 0.034378055962237634,
+     "patientEnergy": 0.03437805596223723,
+     "fell": 1.1706765701606118e-14,
+     "curvature": 2650851.95446945,
+     "floor": 0.000006361631437869081,
+     "bar": 0.00012723262875738163,
+     "overFloor": 0.20264432305780752,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 5,
+       "gmax": 0.000001289213496600411,
+       "energy": 0.03437805596223723
+      },
+      {
+       "who": "target",
+       "iterations": 45,
+       "gmax": 0.00000491860707424463,
+       "energy": 0.034378055962237745
+      },
+      {
+       "who": "start",
+       "iterations": 51,
+       "gmax": 0.0000012891484962702467,
+       "energy": 0.034378055962237634
+      }
+     ],
+     "patientIterations": 51
+    },
+    {
+     "gmax": 2.6306611978897045e-8,
+     "converged": false,
+     "iterations": 45,
+     "same": true,
+     "energy": 0.025377974531589655,
+     "patientEnergy": 0.025377974531589655,
+     "fell": 0,
+     "curvature": 887238.8046685014,
+     "floor": 0.000003162160090805192,
+     "bar": 0.00006324320181610383,
+     "overFloor": 0.008319190434219446,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 2,
+       "gmax": 2.6310604805956928e-8,
+       "energy": 0.025377974531589655
+      },
+      {
+       "who": "target",
+       "iterations": 45,
+       "gmax": 2.6306611978897045e-8,
+       "energy": 0.025377974531589655
+      },
+      {
+       "who": "start",
+       "iterations": 38,
+       "gmax": 0.0000025060636380710233,
+       "energy": 0.025377974531589662
+      }
+     ],
+     "patientIterations": 45
+    },
+    {
+     "gmax": 0.0000034531977057152358,
+     "converged": false,
+     "iterations": 52,
+     "same": true,
+     "energy": 0.22956956079655808,
+     "patientEnergy": 0.22956956079655672,
+     "fell": 5.92423142008384e-15,
+     "curvature": 4533074.350484007,
+     "floor": 0.000021497535926099906,
+     "bar": 0.0004299507185219981,
+     "overFloor": 0.1606322565333057,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 3,
+       "gmax": 0.000003453703794203955,
+       "energy": 0.22956956079655788
+      },
+      {
+       "who": "target",
+       "iterations": 52,
+       "gmax": 0.0000034531977057152358,
+       "energy": 0.22956956079655808
+      },
+      {
+       "who": "start",
+       "iterations": 67,
+       "gmax": 0.0000059979377127206135,
+       "energy": 0.22956956079655672
+      }
+     ],
+     "patientIterations": 67
+    },
+    {
+     "gmax": 0.000009412065212467602,
+     "converged": false,
+     "iterations": 48,
+     "same": true,
+     "energy": 0.5207064604621537,
+     "patientEnergy": 0.5207064604621537,
+     "fell": 0,
+     "curvature": 2011987.7899941576,
+     "floor": 0.00002156970790680262,
+     "bar": 0.0004313941581360524,
+     "overFloor": 0.4363557101994524,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.000009404652544370284,
+       "energy": 0.5207064604621537
+      },
+      {
+       "who": "target",
+       "iterations": 51,
+       "gmax": 1.9478997917008897e-7,
+       "energy": 0.5207064604621539
+      },
+      {
+       "who": "start",
+       "iterations": 48,
+       "gmax": 0.000009412065212467602,
+       "energy": 0.5207064604621537
+      }
+     ],
+     "patientIterations": 51
+    },
+    {
+     "gmax": 0.000002272282700609856,
+     "converged": false,
+     "iterations": 33,
+     "same": true,
+     "energy": 0.022483999072865104,
+     "patientEnergy": 0.022483999072865014,
+     "fell": 4.011991837326615e-15,
+     "curvature": 910925.1397116709,
+     "floor": 0.0000030158742823426624,
+     "bar": 0.00006031748564685325,
+     "overFloor": 0.753440789595778,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 2,
+       "gmax": 0.000002271882745263909,
+       "energy": 0.022483999072865104
+      },
+      {
+       "who": "target",
+       "iterations": 31,
+       "gmax": 0.0000031228061815598285,
+       "energy": 0.022483999072865014
+      },
+      {
+       "who": "start",
+       "iterations": 33,
+       "gmax": 0.000002272282700609856,
+       "energy": 0.022483999072865104
+      }
+     ],
+     "patientIterations": 33
+    },
+    {
+     "gmax": 0.000006190990510468453,
+     "converged": false,
+     "iterations": 58,
+     "same": true,
+     "energy": 0.08703285325161499,
+     "patientEnergy": 0.08703285325161499,
+     "fell": 0,
+     "curvature": 3731771.672109474,
+     "floor": 0.00001200975791165092,
+     "bar": 0.0002401951582330184,
+     "overFloor": 0.5154966949385751,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.000006190990510468453,
+       "energy": 0.08703285325161499
+      },
+      {
+       "who": "target",
+       "iterations": 54,
+       "gmax": 0.000005562031554446893,
+       "energy": 0.08703285325161551
+      },
+      {
+       "who": "start",
+       "iterations": 58,
+       "gmax": 0.000006190990510468453,
+       "energy": 0.08703285325161499
+      }
+     ],
+     "patientIterations": 58
+    },
+    {
+     "gmax": 3.026234939272252e-7,
+     "converged": false,
+     "iterations": 43,
+     "same": true,
+     "energy": 0.05562449111563211,
+     "patientEnergy": 0.05562449111563211,
+     "fell": 0,
+     "curvature": 2274403.7747177617,
+     "floor": 0.000007495522630380804,
+     "bar": 0.00014991045260761608,
+     "overFloor": 0.04037390170775199,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 4,
+       "gmax": 3.0259915906327706e-7,
+       "energy": 0.05562449111563211
+      },
+      {
+       "who": "target",
+       "iterations": 42,
+       "gmax": 1.8038970633828924e-7,
+       "energy": 0.05562449111563291
+      },
+      {
+       "who": "start",
+       "iterations": 43,
+       "gmax": 3.026234939272252e-7,
+       "energy": 0.05562449111563211
+      }
+     ],
+     "patientIterations": 43
+    },
+    {
+     "gmax": 0.000005868289010210748,
+     "converged": false,
+     "iterations": 47,
+     "same": true,
+     "energy": 2.578750707649818,
+     "patientEnergy": 2.578750707649818,
+     "fell": 0,
+     "curvature": 3023951.037571723,
+     "floor": 0.00005884738490090672,
+     "bar": 0.0011769476980181344,
+     "overFloor": 0.09972047220267097,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 4,
+       "gmax": 0.000005868288237481645,
+       "energy": 2.578750707649818
+      },
+      {
+       "who": "target",
+       "iterations": 41,
+       "gmax": 0.00003325028367866465,
+       "energy": 2.5787507076498493
+      },
+      {
+       "who": "start",
+       "iterations": 47,
+       "gmax": 0.000005868289010210748,
+       "energy": 2.578750707649818
+      }
+     ],
+     "patientIterations": 47
+    },
+    {
+     "gmax": 8.922741433801355e-7,
+     "converged": false,
+     "iterations": 49,
+     "same": true,
+     "energy": 0.044361081739206665,
+     "patientEnergy": 0.044361081739206665,
+     "fell": 0,
+     "curvature": 2421282.5764759663,
+     "floor": 0.000006906514261038594,
+     "bar": 0.0001381302852207719,
+     "overFloor": 0.12919312255875315,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 8.928264382326856e-7,
+       "energy": 0.044361081739206665
+      },
+      {
+       "who": "target",
+       "iterations": 49,
+       "gmax": 8.922741433801355e-7,
+       "energy": 0.044361081739206665
+      },
+      {
+       "who": "start",
+       "iterations": 36,
+       "gmax": 0.000006079241614109776,
+       "energy": 0.04436108173920707
+      }
+     ],
+     "patientIterations": 49
+    },
+    {
+     "gmax": 0.000003387979788595679,
+     "converged": false,
+     "iterations": 47,
+     "same": true,
+     "energy": 0.5201777289467749,
+     "patientEnergy": 0.5201777289467704,
+     "fell": 8.75069067293517e-15,
+     "curvature": 2451293.848710279,
+     "floor": 0.00002379625835448597,
+     "bar": 0.00047592516708971943,
+     "overFloor": 0.14237447493324054,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 9,
+       "gmax": 0.000017372009057547988,
+       "energy": 0.5201777289467704
+      },
+      {
+       "who": "target",
+       "iterations": 51,
+       "gmax": 0.0000021599037957834874,
+       "energy": 0.520177728946773
+      },
+      {
+       "who": "start",
+       "iterations": 47,
+       "gmax": 0.000003387979788595679,
+       "energy": 0.5201777289467749
+      }
+     ],
+     "patientIterations": 51
+    },
+    {
+     "gmax": 0.00001618198535150782,
+     "converged": false,
+     "iterations": 60,
+     "same": true,
+     "energy": 2.4242669487984756,
+     "patientEnergy": 2.4242669487984467,
+     "fell": 1.1907021483158299e-14,
+     "curvature": 6181603.688090999,
+     "floor": 0.0000815785365231346,
+     "bar": 0.0016315707304626922,
+     "overFloor": 0.1983608194162544,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 15,
+       "gmax": 0.000008397993985607589,
+       "energy": 2.4242669487984467
+      },
+      {
+       "who": "target",
+       "iterations": 73,
+       "gmax": 0.0000032637355893427866,
+       "energy": 2.4242669487984636
+      },
+      {
+       "who": "start",
+       "iterations": 64,
+       "gmax": 0.000016181768840328804,
+       "energy": 2.4242669487984707
+      }
+     ],
+     "patientIterations": 73
+    },
+    {
+     "gmax": 0.0000044138115308733665,
+     "converged": false,
+     "iterations": 48,
+     "same": true,
+     "energy": 0.05523516893604978,
+     "patientEnergy": 0.05523516893604978,
+     "fell": 0,
+     "curvature": 3358080.398701245,
+     "floor": 0.000009075874852531168,
+     "bar": 0.00018151749705062336,
+     "overFloor": 0.4863235338290721,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.000004413974629691175,
+       "energy": 0.05523516893604978
+      },
+      {
+       "who": "target",
+       "iterations": 48,
+       "gmax": 0.0000044138115308733665,
+       "energy": 0.05523516893604978
+      },
+      {
+       "who": "start",
+       "iterations": 42,
+       "gmax": 0.000006484823208971653,
+       "energy": 0.05523516893605028
+      }
+     ],
+     "patientIterations": 48
+    },
+    {
+     "gmax": 0.000005899041192858334,
+     "converged": false,
+     "iterations": 55,
+     "same": true,
+     "energy": 1.0744845758304327,
+     "patientEnergy": 1.0744845758304327,
+     "fell": 0,
+     "curvature": 3916402.701688,
+     "floor": 0.000043229366783913404,
+     "bar": 0.000864587335678268,
+     "overFloor": 0.1364591163767288,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.000005899041192858334,
+       "energy": 1.0744845758304327
+      },
+      {
+       "who": "target",
+       "iterations": 57,
+       "gmax": 0.000005301169212799459,
+       "energy": 1.0744845758304404
+      },
+      {
+       "who": "start",
+       "iterations": 51,
+       "gmax": 0.000024497514673671814,
+       "energy": 1.0744845758304422
+      }
+     ],
+     "patientIterations": 57
+    },
+    {
+     "gmax": 0.000009141731991163358,
+     "converged": false,
+     "iterations": 67,
+     "same": true,
+     "energy": 0.3004988958930785,
+     "patientEnergy": 0.3004988958930784,
+     "fell": 3.694599347280759e-16,
+     "curvature": 2749744.46463873,
+     "floor": 0.00001915590696470597,
+     "bar": 0.0003831181392941194,
+     "overFloor": 0.4772278341091681,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 11,
+       "gmax": 0.00003423663810722906,
+       "energy": 0.3004988958930785
+      },
+      {
+       "who": "target",
+       "iterations": 61,
+       "gmax": 0.000003094526805753909,
+       "energy": 0.3004988958930784
+      },
+      {
+       "who": "start",
+       "iterations": 67,
+       "gmax": 0.000009141731991163358,
+       "energy": 0.3004988958930785
+      }
+     ],
+     "patientIterations": 67
+    },
+    {
+     "gmax": 0.0000012509529674492592,
+     "converged": false,
+     "iterations": 63,
+     "same": true,
+     "energy": 0.11746467904705206,
+     "patientEnergy": 0.11746467904705189,
+     "fell": 1.4177321646370503e-15,
+     "curvature": 2973483.4005069626,
+     "floor": 0.000012454362950122176,
+     "bar": 0.0002490872590024435,
+     "overFloor": 0.10044295099308853,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 5,
+       "gmax": 0.00000125093799453746,
+       "energy": 0.11746467904705189
+      },
+      {
+       "who": "target",
+       "iterations": 63,
+       "gmax": 0.0000012509529674492592,
+       "energy": 0.11746467904705206
+      },
+      {
+       "who": "start",
+       "iterations": 55,
+       "gmax": 0.0000025817077769083662,
+       "energy": 0.11746467904705286
+      }
+     ],
+     "patientIterations": 63
+    }
+   ]
+  },
+  {
+   "key": "CHAIN48",
+   "hinged": true,
+   "bodies": 48,
+   "rows": [
+    {
+     "gmax": 0.00002821690092198567,
+     "converged": false,
+     "iterations": 335,
+     "same": true,
+     "energy": 0.00019710983709222128,
+     "patientEnergy": 0.0001971098370912479,
+     "fell": 4.938209171913454e-12,
+     "curvature": 20001199.99976007,
+     "floor": 0.0000013231749987663573,
+     "bar": 0.000026463499975327145,
+     "overFloor": 21.32514667243054,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 17,
+       "gmax": 0.00002821174990830656,
+       "energy": 0.00019710983709215167
+      },
+      {
+       "who": "target",
+       "iterations": 917,
+       "gmax": 0.000015274785760297685,
+       "energy": 0.0001971098370912479
+      },
+      {
+       "who": "start",
+       "iterations": 917,
+       "gmax": 0.000015274785760297685,
+       "energy": 0.0001971098370912479
+      }
+     ],
+     "patientIterations": 917
+    },
+    {
+     "gmax": 0.00001345629415761034,
+     "converged": false,
+     "iterations": 387,
+     "same": true,
+     "energy": 0.00030004181144478406,
+     "patientEnergy": 0.0003000418114427282,
+     "fell": 6.851925568531468e-12,
+     "curvature": 20001199.999732316,
+     "floor": 0.0000016325031435471739,
+     "bar": 0.00003265006287094348,
+     "overFloor": 8.242737057382884,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 10,
+       "gmax": 0.000013456294150210064,
+       "energy": 0.00030004181144478406
+      },
+      {
+       "who": "target",
+       "iterations": 392,
+       "gmax": 0.00002627824802491709,
+       "energy": 0.0003000418114445163
+      },
+      {
+       "who": "start",
+       "iterations": 322,
+       "gmax": 0.000014435761897640579,
+       "energy": 0.0003000418114427282
+      }
+     ],
+     "patientIterations": 392
+    },
+    {
+     "gmax": 0.00003727414555710224,
+     "converged": false,
+     "iterations": 385,
+     "same": true,
+     "energy": 0.0013997155798256863,
+     "patientEnergy": 0.0013997155798148317,
+     "fell": 7.754860077650672e-12,
+     "curvature": 20001199.999787822,
+     "floor": 0.0000035260059040454497,
+     "bar": 0.00007052011808090899,
+     "overFloor": 10.571209059615285,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.00003727414555701426,
+       "energy": 0.0013997155798256863
+      },
+      {
+       "who": "target",
+       "iterations": 467,
+       "gmax": 0.000047154902351173995,
+       "energy": 0.0013997155798219996
+      },
+      {
+       "who": "start",
+       "iterations": 388,
+       "gmax": 0.00002111625989578536,
+       "energy": 0.0013997155798148317
+      }
+     ],
+     "patientIterations": 467
+    },
+    {
+     "gmax": 0.00009393817370032449,
+     "converged": false,
+     "iterations": 408,
+     "same": true,
+     "energy": 0.013920370385335218,
+     "patientEnergy": 0.013920370385325042,
+     "fell": 7.310069795843944e-13,
+     "curvature": 20001199.999760333,
+     "floor": 0.000011119583803674276,
+     "bar": 0.0002223916760734855,
+     "overFloor": 8.447993680238664,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 10,
+       "gmax": 0.00009393816958002017,
+       "energy": 0.013920370385335218
+      },
+      {
+       "who": "target",
+       "iterations": 527,
+       "gmax": 0.00019094133348020732,
+       "energy": 0.013920370385325042
+      },
+      {
+       "who": "start",
+       "iterations": 269,
+       "gmax": 0.00009300795907367685,
+       "energy": 0.013920370385361603
+      }
+     ],
+     "patientIterations": 527
+    },
+    {
+     "gmax": 0.00012234889212116835,
+     "converged": false,
+     "iterations": 389,
+     "same": true,
+     "energy": 0.065150797442034,
+     "patientEnergy": 0.0651507974419462,
+     "fell": 1.3477158669955462e-12,
+     "curvature": 20001199.999732263,
+     "floor": 0.000024055977270822514,
+     "bar": 0.0004811195454164503,
+     "overFloor": 5.086007969818183,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.0001223488921194612,
+       "energy": 0.065150797442034
+      },
+      {
+       "who": "target",
+       "iterations": 644,
+       "gmax": 0.00008532412235482614,
+       "energy": 0.0651507974419462
+      },
+      {
+       "who": "start",
+       "iterations": 284,
+       "gmax": 0.00015279461254766527,
+       "energy": 0.06515079744200349
+      }
+     ],
+     "patientIterations": 644
+    },
+    {
+     "gmax": 0.000060138578173359645,
+     "converged": false,
+     "iterations": 321,
+     "same": true,
+     "energy": 0.1649424010098973,
+     "patientEnergy": 0.16494240100979582,
+     "fell": 6.152110302107848e-13,
+     "curvature": 20001199.999732688,
+     "floor": 0.00003827624210465561,
+     "bar": 0.0007655248420931122,
+     "overFloor": 1.5711724784509313,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 9,
+       "gmax": 0.00006013864800223645,
+       "energy": 0.1649424010098973
+      },
+      {
+       "who": "target",
+       "iterations": 569,
+       "gmax": 0.0000706014108470185,
+       "energy": 0.1649424010097994
+      },
+      {
+       "who": "start",
+       "iterations": 502,
+       "gmax": 0.00013529676370908607,
+       "energy": 0.16494240100979582
+      }
+     ],
+     "patientIterations": 569
+    },
+    {
+     "gmax": 0.00007039391741623868,
+     "converged": false,
+     "iterations": 348,
+     "same": true,
+     "energy": 0.3067239245233397,
+     "patientEnergy": 0.3067239245232275,
+     "fell": 3.6576226263639664e-13,
+     "curvature": 20001199.99976001,
+     "floor": 0.000052195968819280033,
+     "bar": 0.0010439193763856006,
+     "overFloor": 1.3486466293971102,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.00007039365314535917,
+       "energy": 0.3067239245233397
+      },
+      {
+       "who": "target",
+       "iterations": 259,
+       "gmax": 0.00004718876315942887,
+       "energy": 0.3067239245232275
+      },
+      {
+       "who": "start",
+       "iterations": 387,
+       "gmax": 0.00011473306006768162,
+       "energy": 0.3067239245233041
+      }
+     ],
+     "patientIterations": 387
+    },
+    {
+     "gmax": 0.00015979031629759235,
+     "converged": false,
+     "iterations": 372,
+     "same": true,
+     "energy": 0.4895061936608512,
+     "patientEnergy": 0.48950619366072845,
+     "fell": 2.5073258921284807e-13,
+     "curvature": 20001199.999732256,
+     "floor": 0.0000659389811601263,
+     "bar": 0.001318779623202526,
+     "overFloor": 2.4233058122259634,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 9,
+       "gmax": 0.0001597897737435532,
+       "energy": 0.4895061936608512
+      },
+      {
+       "who": "target",
+       "iterations": 937,
+       "gmax": 0.00004834294404306356,
+       "energy": 0.48950619366077397
+      },
+      {
+       "who": "start",
+       "iterations": 842,
+       "gmax": 0.00015190676481818303,
+       "energy": 0.48950619366072845
+      }
+     ],
+     "patientIterations": 937
+    },
+    {
+     "gmax": 0.0004693834436831047,
+     "converged": false,
+     "iterations": 364,
+     "same": true,
+     "energy": 0.6779073495428853,
+     "patientEnergy": 0.6779073495428418,
+     "fell": 6.419865870262697e-14,
+     "curvature": 20001199.999732472,
+     "floor": 0.00007759760335040971,
+     "bar": 0.0015519520670081942,
+     "overFloor": 6.048942537097396,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.0004693888321804021,
+       "energy": 0.6779073495428853
+      },
+      {
+       "who": "target",
+       "iterations": 275,
+       "gmax": 0.00032785692945138805,
+       "energy": 0.6779073495428751
+      },
+      {
+       "who": "start",
+       "iterations": 300,
+       "gmax": 0.0002464067704969233,
+       "energy": 0.6779073495428418
+      }
+     ],
+     "patientIterations": 300
+    },
+    {
+     "gmax": 0.000404839230732062,
+     "converged": false,
+     "iterations": 366,
+     "same": true,
+     "energy": 0.8324239276717647,
+     "patientEnergy": 0.83242392767152,
+     "fell": 2.9395257211283593e-13,
+     "curvature": 20001199.999732904,
+     "floor": 0.00008598751822493318,
+     "bar": 0.0017197503644986636,
+     "overFloor": 4.708116236975818,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 10,
+       "gmax": 0.0004048389761593038,
+       "energy": 0.8324239276717645
+      },
+      {
+       "who": "target",
+       "iterations": 593,
+       "gmax": 0.00006520524281049129,
+       "energy": 0.8324239276715417
+      },
+      {
+       "who": "start",
+       "iterations": 343,
+       "gmax": 0.000218427373837606,
+       "energy": 0.83242392767152
+      }
+     ],
+     "patientIterations": 593
+    },
+    {
+     "gmax": 0.00018254487172402319,
+     "converged": false,
+     "iterations": 369,
+     "same": true,
+     "energy": 0.9363045413250961,
+     "patientEnergy": 0.9363045413249125,
+     "fell": 1.9612303494023324e-13,
+     "curvature": 20001199.99970493,
+     "floor": 0.0000911951415476273,
+     "bar": 0.001823902830952546,
+     "overFloor": 2.0016951410584505,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 28,
+       "gmax": 0.000182538270299335,
+       "energy": 0.9363045413250956
+      },
+      {
+       "who": "target",
+       "iterations": 685,
+       "gmax": 0.0003908644773985065,
+       "energy": 0.9363045413250437
+      },
+      {
+       "who": "start",
+       "iterations": 581,
+       "gmax": 0.0001570098486818797,
+       "energy": 0.9363045413249125
+      }
+     ],
+     "patientIterations": 685
+    },
+    {
+     "gmax": 0.00039992345897252974,
+     "converged": false,
+     "iterations": 387,
+     "same": true,
+     "energy": 0.9854123422230311,
+     "patientEnergy": 0.9854123422227608,
+     "fell": 2.7434130354644874e-13,
+     "curvature": 20001199.999760225,
+     "floor": 0.00009355610563596425,
+     "bar": 0.0018711221127192849,
+     "overFloor": 4.274691173322991,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 24,
+       "gmax": 0.00039991065190030095,
+       "energy": 0.9854123422230309
+      },
+      {
+       "who": "target",
+       "iterations": 302,
+       "gmax": 0.00017721054930961057,
+       "energy": 0.9854123422230608
+      },
+      {
+       "who": "start",
+       "iterations": 382,
+       "gmax": 0.0001138183811755761,
+       "energy": 0.9854123422227608
+      }
+     ],
+     "patientIterations": 382
+    },
+    {
+     "gmax": 0.0003456632396419682,
+     "converged": false,
+     "iterations": 325,
+     "same": true,
+     "energy": 1.0133154696968762,
+     "patientEnergy": 1.0133154696960003,
+     "fell": 8.644553375774332e-13,
+     "curvature": 20001199.999731123,
+     "floor": 0.00009487143578637956,
+     "bar": 0.0018974287157275914,
+     "overFloor": 3.643491181268642,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 24,
+       "gmax": 0.0002900035013118234,
+       "energy": 1.0133154696967241
+      },
+      {
+       "who": "target",
+       "iterations": 286,
+       "gmax": 0.00013893660218564183,
+       "energy": 1.0133154696962596
+      },
+      {
+       "who": "start",
+       "iterations": 282,
+       "gmax": 0.00014627270676561717,
+       "energy": 1.0133154696960003
+      }
+     ],
+     "patientIterations": 286
+    },
+    {
+     "gmax": 0.0009592032543161177,
+     "converged": false,
+     "iterations": 380,
+     "same": true,
+     "energy": 1.0561093464265965,
+     "patientEnergy": 1.0561093464263298,
+     "fell": 2.525075376117766e-13,
+     "curvature": 20001199.999704283,
+     "floor": 0.00009685400410605942,
+     "bar": 0.0019370800821211884,
+     "overFloor": 9.903599372781198,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 7,
+       "gmax": 0.0009592028266911369,
+       "energy": 1.0561093464265963
+      },
+      {
+       "who": "target",
+       "iterations": 612,
+       "gmax": 0.00030176420225068055,
+       "energy": 1.0561093464264784
+      },
+      {
+       "who": "start",
+       "iterations": 367,
+       "gmax": 0.0001710425093737282,
+       "energy": 1.0561093464263298
+      }
+     ],
+     "patientIterations": 612
+    },
+    {
+     "gmax": 0.00018150818629459657,
+     "converged": false,
+     "iterations": 312,
+     "same": true,
+     "energy": 1.13331433489176,
+     "patientEnergy": 1.1333143348911316,
+     "fell": 5.54467734671206e-13,
+     "curvature": 20001199.99970516,
+     "floor": 0.00010033173625991539,
+     "bar": 0.002006634725198308,
+     "overFloor": 1.8090804869995343,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 6,
+       "gmax": 0.00018150818542383884,
+       "energy": 1.13331433489176
+      },
+      {
+       "who": "target",
+       "iterations": 844,
+       "gmax": 0.00010711540162325273,
+       "energy": 1.1333143348911316
+      },
+      {
+       "who": "start",
+       "iterations": 344,
+       "gmax": 0.00021313194027504479,
+       "energy": 1.1333143348918557
+      }
+     ],
+     "patientIterations": 844
+    },
+    {
+     "gmax": 0.0008483294535265378,
+     "converged": false,
+     "iterations": 370,
+     "same": true,
+     "energy": 1.2490457468506702,
+     "patientEnergy": 1.2490457468503444,
+     "fell": 2.607906365690261e-13,
+     "curvature": 20001199.999732472,
+     "floor": 0.0001053300545943467,
+     "bar": 0.002106601091886934,
+     "overFloor": 8.054011334121814,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 21,
+       "gmax": 0.0008483458252594306,
+       "energy": 1.2490457468506702
+      },
+      {
+       "who": "target",
+       "iterations": 373,
+       "gmax": 0.00040643476418025,
+       "energy": 1.2490457468503444
+      },
+      {
+       "who": "start",
+       "iterations": 507,
+       "gmax": 0.0004976496796351542,
+       "energy": 1.2490457468505285
+      }
+     ],
+     "patientIterations": 507
+    },
+    {
+     "gmax": 0.00046330579946666134,
+     "converged": false,
+     "iterations": 382,
+     "same": true,
+     "energy": 1.4018532307124876,
+     "patientEnergy": 1.4018532307120315,
+     "fell": 3.253404910899362e-13,
+     "curvature": 20001199.999732472,
+     "floor": 0.0001115872077272437,
+     "bar": 0.002231744154544874,
+     "overFloor": 4.151961581466712,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 12,
+       "gmax": 0.00046326938144939517,
+       "energy": 1.4018532307124967
+      },
+      {
+       "who": "target",
+       "iterations": 717,
+       "gmax": 0.00017247326845987022,
+       "energy": 1.4018532307120315
+      },
+      {
+       "who": "start",
+       "iterations": 295,
+       "gmax": 0.0001714762589688867,
+       "energy": 1.4018532307124298
+      }
+     ],
+     "patientIterations": 717
+    },
+    {
+     "gmax": 0.0006973628645378684,
+     "converged": false,
+     "iterations": 365,
+     "same": true,
+     "energy": 1.595760837227092,
+     "patientEnergy": 1.595760837226868,
+     "fell": 1.403988625003918e-13,
+     "curvature": 20001199.999758992,
+     "floor": 0.00011905483517400483,
+     "bar": 0.0023810967034800963,
+     "overFloor": 5.85749300747539,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 11,
+       "gmax": 0.000697340109886089,
+       "energy": 1.595760837227056
+      },
+      {
+       "who": "target",
+       "iterations": 271,
+       "gmax": 0.00028086798740204985,
+       "energy": 1.595760837227389
+      },
+      {
+       "who": "start",
+       "iterations": 272,
+       "gmax": 0.00015187736813613846,
+       "energy": 1.595760837226868
+      }
+     ],
+     "patientIterations": 272
+    },
+    {
+     "gmax": 0.00012892272705700695,
+     "converged": false,
+     "iterations": 370,
+     "same": true,
+     "energy": 1.8290977897596523,
+     "patientEnergy": 1.8290977897595153,
+     "fell": 7.490114634972395e-14,
+     "curvature": 20001199.999733005,
+     "floor": 0.0001274622555219817,
+     "bar": 0.002549245110439634,
+     "overFloor": 1.0114580706974339,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 8,
+       "gmax": 0.00012891032578264423,
+       "energy": 1.8290977897596479
+      },
+      {
+       "who": "target",
+       "iterations": 275,
+       "gmax": 0.0002950820453710338,
+       "energy": 1.8290977897595153
+      },
+      {
+       "who": "start",
+       "iterations": 240,
+       "gmax": 0.00022361082768163578,
+       "energy": 1.8290977897601366
+      }
+     ],
+     "patientIterations": 275
+    },
+    {
+     "gmax": 0.000578677544332324,
+     "converged": false,
+     "iterations": 369,
+     "same": true,
+     "energy": 2.0890588476631833,
+     "patientEnergy": 2.0890588476633773,
+     "fell": -9.289684918237716e-14,
+     "curvature": 20001199.999733347,
+     "floor": 0.00013621924656128704,
+     "bar": 0.002724384931225741,
+     "overFloor": 4.248133497581551,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 19,
+       "gmax": 0.0005786642127965382,
+       "energy": 2.0890588476633773
+      },
+      {
+       "who": "target",
+       "iterations": 286,
+       "gmax": 0.00023457531941183872,
+       "energy": 2.0890588476637397
+      },
+      {
+       "who": "start",
+       "iterations": 321,
+       "gmax": 0.00034010306371423936,
+       "energy": 2.08905884766456
+      }
+     ],
+     "patientIterations": 321
+    },
+    {
+     "gmax": 0.0005750377981014699,
+     "converged": false,
+     "iterations": 277,
+     "same": true,
+     "energy": 2.3517051586925093,
+     "patientEnergy": 2.351705158692113,
+     "fell": 1.6844270367910113e-13,
+     "curvature": 20001199.999648407,
+     "floor": 0.00014452885855211452,
+     "bar": 0.0028905771710422902,
+     "overFloor": 3.978705732973886,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 10,
+       "gmax": 0.0005750425265029641,
+       "energy": 2.351705158692509
+      },
+      {
+       "who": "target",
+       "iterations": 261,
+       "gmax": 0.0002358626609577641,
+       "energy": 2.351705158692113
+      },
+      {
+       "who": "start",
+       "iterations": 218,
+       "gmax": 0.00032630330633822937,
+       "energy": 2.351705158692278
+      }
+     ],
+     "patientIterations": 261
+    },
+    {
+     "gmax": 0.00014275102830626574,
+     "converged": false,
+     "iterations": 389,
+     "same": true,
+     "energy": 2.596098559080054,
+     "patientEnergy": 2.596098559079985,
+     "fell": 2.6514335245866576e-14,
+     "curvature": 20001199.999671023,
+     "floor": 0.00015185312191306777,
+     "bar": 0.0030370624382613553,
+     "overFloor": 0.9400598848931617,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 14,
+       "gmax": 0.00014274605046549205,
+       "energy": 2.5960985590800534
+      },
+      {
+       "who": "target",
+       "iterations": 297,
+       "gmax": 0.0006071178972080306,
+       "energy": 2.596098559080726
+      },
+      {
+       "who": "start",
+       "iterations": 279,
+       "gmax": 0.00034093382861371564,
+       "energy": 2.596098559079985
+      }
+     ],
+     "patientIterations": 297
+    },
+    {
+     "gmax": 0.0003577488266202447,
+     "converged": false,
+     "iterations": 314,
+     "same": true,
+     "energy": 2.81417460267656,
+     "patientEnergy": 2.814174602675456,
+     "fell": 3.92301804812408e-13,
+     "curvature": 20001199.9996502,
+     "floor": 0.00015810247059014798,
+     "bar": 0.00316204941180296,
+     "overFloor": 2.2627655677035166,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 7,
+       "gmax": 0.00035777751822424486,
+       "energy": 2.8141746026765655
+      },
+      {
+       "who": "target",
+       "iterations": 268,
+       "gmax": 0.0009736508901323232,
+       "energy": 2.814174602676463
+      },
+      {
+       "who": "start",
+       "iterations": 350,
+       "gmax": 0.00014955761794497723,
+       "energy": 2.814174602675456
+      }
+     ],
+     "patientIterations": 350
+    },
+    {
+     "gmax": 0.0003513586484277964,
+     "converged": false,
+     "iterations": 315,
+     "same": true,
+     "energy": 3.015217172215776,
+     "patientEnergy": 3.0152171722157743,
+     "fell": 5.891306456360054e-16,
+     "curvature": 20001199.999598563,
+     "floor": 0.0001636524214934481,
+     "bar": 0.0032730484298689622,
+     "overFloor": 2.1469810542452814,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 13,
+       "gmax": 0.0003513611958926022,
+       "energy": 3.0152171722157743
+      },
+      {
+       "who": "target",
+       "iterations": 245,
+       "gmax": 0.0003519281760662815,
+       "energy": 3.0152171722159378
+      },
+      {
+       "who": "start",
+       "iterations": 231,
+       "gmax": 0.0005199684569436024,
+       "energy": 3.015217172216317
+      }
+     ],
+     "patientIterations": 245
+    },
+    {
+     "gmax": 0.0005329902049834478,
+     "converged": false,
+     "iterations": 318,
+     "same": true,
+     "energy": 3.2187087496093314,
+     "patientEnergy": 3.2187087496093314,
+     "fell": 0,
+     "curvature": 20001199.999373134,
+     "floor": 0.00016908456990134908,
+     "bar": 0.0033816913980269816,
+     "overFloor": 3.152210785965959,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 9,
+       "gmax": 0.0005329928196871219,
+       "energy": 3.2187087496093314
+      },
+      {
+       "who": "target",
+       "iterations": 219,
+       "gmax": 0.00048684013833621975,
+       "energy": 3.2187087496120217
+      },
+      {
+       "who": "start",
+       "iterations": 256,
+       "gmax": 0.0003389434172308002,
+       "energy": 3.218708749611777
+      }
+     ],
+     "patientIterations": 256
+    },
+    {
+     "gmax": 0.0005440619244735499,
+     "converged": false,
+     "iterations": 342,
+     "same": true,
+     "energy": 3.445651051079766,
+     "patientEnergy": 3.4456510510800458,
+     "fell": -8.119690533313459e-14,
+     "curvature": 20001199.9990023,
+     "floor": 0.00017494389175983708,
+     "bar": 0.0034988778351967417,
+     "overFloor": 3.1099223814023635,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 3,
+       "gmax": 0.0005440647181791103,
+       "energy": 3.4456510510802643
+      },
+      {
+       "who": "target",
+       "iterations": 271,
+       "gmax": 0.0005037986590425068,
+       "energy": 3.4456510510800458
+      },
+      {
+       "who": "start",
+       "iterations": 287,
+       "gmax": 0.00039955652487710046,
+       "energy": 3.4456510510801195
+      }
+     ],
+     "patientIterations": 287
+    },
+    {
+     "gmax": 0.0003691600822566597,
+     "converged": false,
+     "iterations": 343,
+     "same": true,
+     "energy": 3.7132975541845163,
+     "patientEnergy": 3.7132975541833626,
+     "fell": 3.1070598312012687e-13,
+     "curvature": 20001199.99673638,
+     "floor": 0.00018161136080264843,
+     "bar": 0.0036322272160529685,
+     "overFloor": 2.0326926720064327,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 5,
+       "gmax": 0.0003691575523590007,
+       "energy": 3.7132975541845163
+      },
+      {
+       "who": "target",
+       "iterations": 227,
+       "gmax": 0.0005809823118974633,
+       "energy": 3.713297554184776
+      },
+      {
+       "who": "start",
+       "iterations": 241,
+       "gmax": 0.00027822435661910185,
+       "energy": 3.7132975541833626
+      }
+     ],
+     "patientIterations": 241
+    },
+    {
+     "gmax": 0.0013146360611590937,
+     "converged": false,
+     "iterations": 323,
+     "same": true,
+     "energy": 4.0325735807651295,
+     "patientEnergy": 4.032573580764239,
+     "fell": 2.2091176691937746e-13,
+     "curvature": 20001199.987403654,
+     "floor": 0.0001892580177092237,
+     "bar": 0.003785160354184474,
+     "overFloor": 6.946263503503998,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 14,
+       "gmax": 0.0013146221559953708,
+       "energy": 4.032573580765087
+      },
+      {
+       "who": "target",
+       "iterations": 224,
+       "gmax": 0.0004298194060226024,
+       "energy": 4.032573580766887
+      },
+      {
+       "who": "start",
+       "iterations": 250,
+       "gmax": 0.00018476797265520872,
+       "energy": 4.032573580764239
+      }
+     ],
+     "patientIterations": 250
+    },
+    {
+     "gmax": 0.0007326186946368944,
+     "converged": false,
+     "iterations": 371,
+     "same": true,
+     "energy": 4.408424618213947,
+     "patientEnergy": 4.408424618213333,
+     "fell": 1.3921782522424914e-13,
+     "curvature": 20001199.975092173,
+     "floor": 0.00019788134156490723,
+     "bar": 0.003957626831298145,
+     "overFloor": 3.7023131581942885,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 22,
+       "gmax": 0.0007326165840887895,
+       "energy": 4.4084246182139655
+      },
+      {
+       "who": "target",
+       "iterations": 293,
+       "gmax": 0.0008453176679029442,
+       "energy": 4.408424618213333
+      },
+      {
+       "who": "start",
+       "iterations": 248,
+       "gmax": 0.0006615639019962007,
+       "energy": 4.408424618213522
+      }
+     ],
+     "patientIterations": 293
+    },
+    {
+     "gmax": 0.0006893938097372215,
+     "converged": false,
+     "iterations": 300,
+     "same": true,
+     "energy": 4.837876917923752,
+     "patientEnergy": 4.837876917923002,
+     "fell": 1.5494866838171187e-13,
+     "curvature": 20001199.94362917,
+     "floor": 0.00020729581948092406,
+     "bar": 0.004145916389618481,
+     "overFloor": 3.3256522561018715,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 11,
+       "gmax": 0.0006893935055141132,
+       "energy": 4.837876917923753
+      },
+      {
+       "who": "target",
+       "iterations": 239,
+       "gmax": 0.0004336873422002257,
+       "energy": 4.837876917923871
+      },
+      {
+       "who": "start",
+       "iterations": 234,
+       "gmax": 0.00023307169842814218,
+       "energy": 4.837876917923002
+      }
+     ],
+     "patientIterations": 239
+    },
+    {
+     "gmax": 0.0004587466427146363,
+     "converged": false,
+     "iterations": 267,
+     "same": true,
+     "energy": 5.311400570269317,
+     "patientEnergy": 5.311400570261289,
+     "fell": 1.5115118186731596e-12,
+     "curvature": 20001199.68813746,
+     "floor": 0.00021720392122652642,
+     "bar": 0.004344078424530528,
+     "overFloor": 2.1120550684543122,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 3,
+       "gmax": 0.00045875637979201495,
+       "energy": 5.311400570269317
+      },
+      {
+       "who": "target",
+       "iterations": 227,
+       "gmax": 0.0002574545458458033,
+       "energy": 5.311400570263929
+      },
+      {
+       "who": "start",
+       "iterations": 253,
+       "gmax": 0.00015668307188185677,
+       "energy": 5.311400570261289
+      }
+     ],
+     "patientIterations": 253
+    },
+    {
+     "gmax": 0.0011796823428805003,
+     "converged": false,
+     "iterations": 286,
+     "same": true,
+     "energy": 5.814901447860025,
+     "patientEnergy": 5.814901447856912,
+     "fell": 5.353599521784838e-13,
+     "curvature": 20001199.356005084,
+     "floor": 0.00022726591677086003,
+     "bar": 0.0045453183354172005,
+     "overFloor": 5.190757856004913,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 6,
+       "gmax": 0.0011796769463245926,
+       "energy": 5.814901447860019
+      },
+      {
+       "who": "target",
+       "iterations": 243,
+       "gmax": 0.0002980468124746949,
+       "energy": 5.814901447856912
+      },
+      {
+       "who": "start",
+       "iterations": 262,
+       "gmax": 0.0006623088521623839,
+       "energy": 5.814901447858196
+      }
+     ],
+     "patientIterations": 262
+    },
+    {
+     "gmax": 0.0003767556540944692,
+     "converged": false,
+     "iterations": 326,
+     "same": true,
+     "energy": 6.336515195687353,
+     "patientEnergy": 6.33651519568678,
+     "fell": 9.040853892317356e-14,
+     "curvature": 20001199.156130698,
+     "floor": 0.0002372402472771353,
+     "bar": 0.004744804945542706,
+     "overFloor": 1.5880764685528133,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 13,
+       "gmax": 0.00020463565982831706,
+       "energy": 6.33651519568678
+      },
+      {
+       "who": "target",
+       "iterations": 245,
+       "gmax": 0.0012724652667748968,
+       "energy": 6.336515195687689
+      },
+      {
+       "who": "start",
+       "iterations": 227,
+       "gmax": 0.0005272685225310835,
+       "energy": 6.336515195687274
+      }
+     ],
+     "patientIterations": 245
+    },
+    {
+     "gmax": 0.0005852323034139517,
+     "converged": false,
+     "iterations": 306,
+     "same": true,
+     "energy": 6.869487760838164,
+     "patientEnergy": 6.869487760833854,
+     "fell": 6.274601572736179e-13,
+     "curvature": 20001195.966162484,
+     "floor": 0.0002470161054026388,
+     "bar": 0.0049403221080527755,
+     "overFloor": 2.369207070364975,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 7,
+       "gmax": 0.0005852241401301612,
+       "energy": 6.869487760838164
+      },
+      {
+       "who": "target",
+       "iterations": 267,
+       "gmax": 0.00021886739609419017,
+       "energy": 6.869487760835101
+      },
+      {
+       "who": "start",
+       "iterations": 284,
+       "gmax": 0.00013407230070806953,
+       "energy": 6.869487760833854
+      }
+     ],
+     "patientIterations": 284
+    },
+    {
+     "gmax": 0.001039089758268895,
+     "converged": false,
+     "iterations": 297,
+     "same": true,
+     "energy": 7.415699650155954,
+     "patientEnergy": 7.4156996501543295,
+     "fell": 2.1905934790621756e-13,
+     "curvature": 20001192.908466145,
+     "floor": 0.0002566487336556192,
+     "bar": 0.005132974673112385,
+     "overFloor": 4.048684532623426,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 4,
+       "gmax": 0.0010390849563282796,
+       "energy": 7.415699650155954
+      },
+      {
+       "who": "target",
+       "iterations": 255,
+       "gmax": 0.0003283844641543965,
+       "energy": 7.415699650155018
+      },
+      {
+       "who": "start",
+       "iterations": 258,
+       "gmax": 0.0008808820715907003,
+       "energy": 7.4156996501543295
+      }
+     ],
+     "patientIterations": 258
+    },
+    {
+     "gmax": 0.0005516759820290897,
+     "converged": false,
+     "iterations": 296,
+     "same": true,
+     "energy": 7.983210018893878,
+     "patientEnergy": 7.98321001889167,
+     "fell": 2.7658191957230317e-13,
+     "curvature": 20001186.070567235,
+     "floor": 0.00026628810246168334,
+     "bar": 0.005325762049233667,
+     "overFloor": 2.071725987489326,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 6,
+       "gmax": 0.0005516764374474467,
+       "energy": 7.983210018893876
+      },
+      {
+       "who": "target",
+       "iterations": 279,
+       "gmax": 0.0007399652773063313,
+       "energy": 7.98321001889167
+      },
+      {
+       "who": "start",
+       "iterations": 240,
+       "gmax": 0.0008442631553895785,
+       "energy": 7.983210018891764
+      }
+     ],
+     "patientIterations": 279
+    },
+    {
+     "gmax": 0.0003202121277348897,
+     "converged": false,
+     "iterations": 329,
+     "same": true,
+     "energy": 8.58637130211757,
+     "patientEnergy": 8.586371302117184,
+     "fell": 4.489317088521317e-14,
+     "curvature": 20001170.52493947,
+     "floor": 0.0002761643718634944,
+     "bar": 0.005523287437269888,
+     "overFloor": 1.1594983291080276,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 12,
+       "gmax": 0.00032019101086078194,
+       "energy": 8.586371302117568
+      },
+      {
+       "who": "target",
+       "iterations": 251,
+       "gmax": 0.0005493529026338921,
+       "energy": 8.586371302117184
+      },
+      {
+       "who": "start",
+       "iterations": 233,
+       "gmax": 0.00042812585374925663,
+       "energy": 8.586371302120007
+      }
+     ],
+     "patientIterations": 251
+    },
+    {
+     "gmax": 0.001353181119077113,
+     "converged": false,
+     "iterations": 353,
+     "same": true,
+     "energy": 9.241568274464962,
+     "patientEnergy": 9.241568274464962,
+     "fell": 0,
+     "curvature": 20001084.414834213,
+     "floor": 0.00028650665887846336,
+     "bar": 0.005730133177569267,
+     "overFloor": 4.723035493744439,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 7,
+       "gmax": 0.0013531701859915133,
+       "energy": 9.241568274464962
+      },
+      {
+       "who": "target",
+       "iterations": 254,
+       "gmax": 0.00035475504489568266,
+       "energy": 9.241568274467145
+      },
+      {
+       "who": "start",
+       "iterations": 284,
+       "gmax": 0.00027060317044081723,
+       "energy": 9.241568274465184
+      }
+     ],
+     "patientIterations": 284
+    },
+    {
+     "gmax": 0.0007487604219238762,
+     "converged": false,
+     "iterations": 298,
+     "same": true,
+     "energy": 9.967294604844664,
+     "patientEnergy": 9.967294604844664,
+     "fell": 0,
+     "curvature": 20001044.901148405,
+     "floor": 0.0002975432486633773,
+     "bar": 0.005950864973267547,
+     "overFloor": 2.5164759250544417,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 0,
+       "gmax": 0.0007487541749096743,
+       "energy": 9.967294604844664
+      },
+      {
+       "who": "target",
+       "iterations": 235,
+       "gmax": 0.0003081576728902746,
+       "energy": 9.967294604845044
+      },
+      {
+       "who": "start",
+       "iterations": 231,
+       "gmax": 0.0005688362711666761,
+       "energy": 9.967294604848282
+      }
+     ],
+     "patientIterations": 235
+    },
+    {
+     "gmax": 0.00110618063859474,
+     "converged": false,
+     "iterations": 336,
+     "same": true,
+     "energy": 10.77656239190901,
+     "patientEnergy": 10.776562391907502,
+     "fell": 1.3994508655033695e-13,
+     "curvature": 20000971.762786366,
+     "floor": 0.0003093860891655351,
+     "bar": 0.006187721783310703,
+     "overFloor": 3.575405221282864,
+     "patients": [
+      {
+       "who": "answer",
+       "iterations": 8,
+       "gmax": 0.0011061462570993719,
+       "energy": 10.776562391908975
+      },
+      {
+       "who": "target",
+       "iterations": 245,
+       "gmax": 0.0003469379145254951,
+       "energy": 10.776562391907785
+      },
+      {
+       "who": "start",
+       "iterations": 307,
+       "gmax": 0.00033008238590911997,
+       "energy": 10.776562391907502
+      }
+     ],
+     "patientIterations": 307
+    }
+   ]
+  }
+ ],
+ "cloth": [
+  {
+   "name": "HANG",
+   "gmax": 8.840197365133581e-11,
+   "converged": true,
+   "energy": -0.00061366353884558,
+   "curvature": 111.26651564951487,
+   "floor": 5.506587121899728e-9,
+   "accept": 1e-8
+  },
+  {
+   "name": "DRAPE",
+   "gmax": 8.294241287970125e-11,
+   "converged": true,
+   "energy": 0.07786515825009514,
+   "curvature": 111.2500000455263,
+   "floor": 6.20235622450191e-8,
+   "accept": 1e-8
+  },
+  {
+   "name": "TWIST",
+   "gmax": 2.628602579428957e-10,
+   "converged": true,
+   "energy": 0.0000868001346407703,
+   "curvature": 113.05038800720638,
+   "floor": 2.087523333791208e-9,
+   "accept": 1e-8
+  }
+ ],
+ "seconds": 58,
+ "checks": [
+  {
+   "id": 1,
+   "pass": true,
+   "what": "the reference's answer at every graded step reproduces bit for bit on a second pass"
+  },
+  {
+   "id": 2,
+   "pass": false,
+   "what": "the patient pass is more patient than the base (memory 400 over 50, restarts 20 over 5, stall 2000 over 100), ran from all three starts at every graded step, and at least one of the three took an iteration there"
+  },
+  {
+   "id": 3,
+   "pass": true,
+   "what": "every cell read 40 graded steps at a stride of 6 over 240, as H194 did"
+  },
+  {
+   "id": 4,
+   "pass": true,
+   "what": "the curvature is finite and above zero at every graded step, and the energy finite"
+  },
+  {
+   "id": 5,
+   "pass": true,
+   "what": "H194's record read from disk is the one on this branch, by its own SHA-256"
+  }
+ ],
+ "parts": [
+  {
+   "name": "THE ANSWER IS SETTLED",
+   "yes": true
+  },
+  {
+   "name": "THE FLOOR EXPLAINS THE STALL",
+   "yes": false
+  },
+  {
+   "name": "THE BAR IS BELOW THE FLOOR",
+   "yes": true
+  },
+  {
+   "name": "THE FLOOR TEST WEIGHS EVERY CELL",
+   "yes": false
+  },
+  {
+   "name": "CLOTH IS UNAFFECTED",
+   "yes": false
+  }
+ ],
+ "verdict": "NOT WEIGHED (check 2: the patient pass is more patient than the base (memory 400 over 50, restarts 20 over 5, stall 2000 over 100), ran from all three starts at every graded step, and at least one of the three took an iteration there)"
+}

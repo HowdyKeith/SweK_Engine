@@ -9486,9 +9486,11 @@ to 7 all pass. No part of the equal-time question can be read.
 2. **And it would not have saved the round.** Run the way H193 runs it -- a third pass from where the base one stopped -- the fallback stops after 0 to
    28 ms and improves the largest gradient by at most a factor of 3 (CHAIN48 step 6: 1.65e-5 to 6.42e-6). It converged on nothing.
 
-**What the reference actually does on a hinge chain** (H116's settings, tolerance 1e-10 on the largest gradient): it starts at |g| about 13 to 17,
-reaches **1.9e-6 to 9.4e-5** after 200 to 400 iterations, and stalls. That is six to eleven orders of progress and still four to six orders above the
-absolute tolerance it is asked for. **HEAP's 6 of 40 are not solved steps**: they are free-fall steps where nothing touches, |g| = 5.05e-13 at the
+**What the reference actually does on a hinge chain** (H116's settings, graded on `accept` = 1e-8; the 1e-10 `tolerance` only sets a separate
+`atTolerance` flag -- CORRECTED 2026-12-26 by H195, which found this paragraph had named the wrong bar; no number below moves): it starts at |g| about
+13 to 17, reaches **1.9e-6 to 9.4e-5** after 200 to 400 iterations, and stalls. That is six to eleven orders of progress and still two to four orders
+above the bar it is graded on. **H195 then found the reason: that bar is about 8,700 times below what double precision can represent here, and the
+reference reaches within 2.0 to 4.2 times the floor.** **HEAP's 6 of 40 are not solved steps**: they are free-fall steps where nothing touches, |g| = 5.05e-13 at the
 start, CONVERGED in 0 iterations.
 
 **The structural difference from the worlds that do converge, measured by central differences on the flat gradient:** the chain's hinge springs make
@@ -9512,3 +9514,134 @@ CHAIN48 3.34e-2 / 1.49e-2 / 4.66e-3.
 **Predictions, graded: 4 of 7 on the likelier side.** Checks pass 80%: **no**. DEVICE AGREES 85%: yes. THE CARD WINS BY 48 60%: yes, and from 6 rather
 than 48. THE FLAT ENERGY IS THE SAME ENERGY 90%: yes. The three AHEAD parts are not read, the round being unweighed; of what the numbers show, AHEAD ON
 CHAIN 70% no, ON HEAP 35% no (right side), ON CHAIN48 65% no.
+
+## Round H195, REGISTERED 2026-12-26 -- why the rigid reference converges on nothing, and whether its answer is the minimum anyway
+
+**WHY.** H194 came back NOT WEIGHED because H178's rigid reference finished 0% of CHAIN's graded steps, 15% of HEAP's and 0% of CHAIN48's. The backlog
+entry `rigid-reference-that-converges` proposed three fixes. **Measured on this box BEFORE registering, as the round's premise and not its finding, all
+three are answered and two are wrong:**
+
+- **Rescaling the rotation unknowns does nothing.** H178 carries rotations in tenths of a metre (S = 0.1). At S = 0.1, 0.3, 1, 1.2 and 3 the reference
+  reaches **the same energy to eleven significant figures** on CHAIN (8.5873209621e-1) and on CHAIN48 (8.5926050237e-1); only S = 10 is worse. So the
+  answer is already at the minimum and the conditioning is not what stops it. (The 66x curvature mismatch H194 reported is real and is created by
+  S = 0.1 -- in physical units rotation and translation curvature are 1.52e5 and 2.29e5 -- but fixing it changes no answer.)
+- **Running the fallback properly does not help**, as H194's result already recorded: it stops in 0 to 28 ms and improves the largest gradient by at
+  most a factor of 3.
+- **The reference is at double precision's floor.** Near a minimum E = E* + k dx^2 / 2, the smallest resolvable step is dx = sqrt(2 eps |E| / k), so the
+  smallest reachable gradient is sqrt(2 eps |E| k). On CHAIN that is **8.73e-5** (energy 8.59e-1, largest curvature 2.00e7) and the reference reaches
+  1.76e-4, **2.0 times the floor**; on CHAIN48 the floor is 8.74e-5 and it reaches 3.68e-4, **4.2 times**. The bar it is asked for is
+  `accept` = **1e-8**, which is about **8,700 times below the floor** -- unreachable by any solver in double precision, not by this one.
+- **And that is why the other worlds pass trivially.** At a free-fall step a heap, pile or stack has no contact and the free-motion target IS the
+  minimum: energy 5e-30 to 0, floor 2e-20 to 0, reached in 0 iterations. H194's "HEAP 6 of 40" are those six steps.
+- **A CORRECTION TO H194's OWN RESULT, which this round carries.** It names the bar as "the absolute 1e-10 it demands". The 1e-10 is `tolerance`, which
+  only sets the `atTolerance` flag; `converged` is `gmax <= accept`, and accept is 1e-8. So the reference stalls **two to four** orders above the bar it
+  is graded on, not four to six. No number in H194 moves; the bar it was read against was misnamed.
+
+**THE QUESTION.** Is the reference's answer the minimum for grading purposes, and does a convergence test that respects what the arithmetic allows weigh
+every cell without touching cloth?
+
+**WHAT RUNS.** Here, on this box's CPU -- every quantity is float64 and deterministic, so Greener would read the same. The three cells of H194 (CHAIN,
+HEAP, CHAIN48 = `chainWorld(48, 12)`), 240 steps at a stride of 6, 40 graded steps each, exactly H194's. At each graded step: the reference as H194 ran
+it; then a PATIENT pass from its own answer (memory 400, 20 restarts, stall 2,000 -- H116's fallback settings, run the way H193's `minimise` runs them);
+then the energy at both, and the largest diagonal curvature at the reference's answer by central differences. Plus all three cloth scenes of H96 at
+step 12, read the same way.
+
+**THE PARTS.**
+- `THE ANSWER IS SETTLED`: on every graded step of every cell, the patient pass lowers the energy by at most **SETTLED = 1e-9** of it. (Three orders
+  below the finest gap any rigid round has read, 4.07e-6 in H194.)
+- `THE FLOOR EXPLAINS THE STALL`: on every graded step of CHAIN and CHAIN48, the reference's largest gradient is at most **FLOOR_FACTOR = 20** times
+  sqrt(2 eps |E| k). (Five times the worst of the three single-step readings above, which is the allowance for forty steps rather than one.)
+- `THE BAR IS BELOW THE FLOOR`: on both hinged cells, every graded step's floor is at least **BELOW = 100** times the accept bar of 1e-8.
+- `THE FLOOR TEST WEIGHS EVERY CELL`: under a check that accepts `gmax <= max(accept, FLOOR_FACTOR * floor)`, every cell reaches **99.5%** of its
+  graded steps -- the bar H194 failed.
+- `CLOTH IS UNAFFECTED`: on all three cloth scenes the floor is below the accept bar, and all three still converge on the absolute bar, so no cloth
+  round's verdict can move under the new test.
+
+**THE CHECKS.** A failed check reads NOT WEIGHED and no part is read.
+1. The reference's answer at every graded step reproduces bit for bit on a second pass.
+2. The patient pass is really more patient (greater memory, restarts and stall than the base) and ran at every graded step of every cell.
+3. Every cell read 40 graded steps at a stride of 6 over 240, as H194 did.
+4. The curvature is finite and above zero at every graded step, and the energy finite.
+5. H194's record read from disk is the one on this branch, by its own SHA-256, and this round writes nothing into it.
+
+**WHAT IT CANNOT SAY.** Whether NeDO's rigid step is ahead at equal time: that needs the card for NeDO's step and the same machine's CPU for L-BFGS's
+cost curve, and H194's curve stops at 160 iterations, below every NeDO time but one. It also cannot say whether the chain's minimum is the PHYSICALLY
+right answer -- only that nothing double precision can represent is lower. And nothing here re-grades H178, H187 or H191.
+
+**WHAT I EXPECT** (written before the run, graded after): checks pass 85%; THE ANSWER IS SETTLED 80% (eleven figures agreed across five scalings at one
+step each, but forty steps a cell is forty chances for a contact to shift); THE FLOOR EXPLAINS THE STALL 70% (2.0 and 4.2 times at one step each, and 20
+may be tight where a step's curvature spikes); THE BAR IS BELOW THE FLOOR 90%; THE FLOOR TEST WEIGHS EVERY CELL 70%; CLOTH IS UNAFFECTED 90%.
+
+## Round H195, AMENDED BEFORE ITS RUN (2026-12-26) -- three patient starts, and a correction to this round's own premise numbers
+
+Written and committed before anything was graded. Nothing registered is relaxed: SETTLED stays 1e-9, FLOOR_FACTOR 20, BELOW 100, CONVERGED 99.5%.
+
+1. **A CORRECTION TO THE PREMISE NUMBERS ABOVE, and it is mine.** The exploration that measured the floor advanced its world by `problem.start` -- the
+   FREE-MOTION target -- instead of by the reference's answer. So the chain fell for ten steps with nothing holding it, its hinges stretched, and the
+   energy it reported, 8.59e-1, is a stretched chain's, not a hanging one's. H194's graded steps advance by the reference's answer, as this round does.
+   Read properly, a graded step of CHAIN has energy **2.0e-4 to 5.9e-4** and a floor of **1.3e-6 to 2.3e-6**; CHAIN48 has **1.4e-3** and **3.5e-6**. The
+   reference's largest gradient is about **6 times** the floor, not 2.0 to 4.2, and the accept bar of 1e-8 sits about **130 to 350 times** below the
+   floor, not 8,700. **The premise is unchanged in kind -- the bar is below what the arithmetic can reach and the reference is at that floor -- and
+   every magnitude in it is two orders smaller than the paragraph above says.** BELOW = 100 was registered believing the margin was 8,700; at 132 it is
+   now tight, and it stays as registered rather than being moved to suit what was measured afterwards.
+2. **The patient pass runs from THREE starts, not one, and the part reads the lowest energy any of them reaches**: the reference's own answer, the
+   free-motion target, and the solve's start. The reason is that from the reference's answer the patient pass does **0 to 6 iterations** -- the line
+   search cannot find a step that lowers the energy in the last bits -- so on its own it is near enough to no test at all. From the other two starts it
+   does **127 to 467 iterations** and lands on the same energy to eleven figures (CHAIN 5.9524102954e-4, CHAIN48 1.3997155798e-3), differing by at most
+   **7.8e-12** of it, in both directions. That is a real test and it is the one the part is read against.
+3. **Check 2 gains a clause**: at every graded step at least one patient pass must have taken an iteration. Without it a round where every patient pass
+   stalled at once would pass `THE ANSWER IS SETTLED` having tested nothing.
+4. **What this does not change.** The floor formula, the cells, the graded steps, the bars, the checks' intent, and what the round cannot say.
+
+## Round H195, RESULT (run 2026-12-26 on this box's CPU, 58 s) -- NOT WEIGHED (check 2)
+
+**VERDICT: NOT WEIGHED (check 2: at least one of the three patient passes must have taken an iteration at every graded step).** Checks 1, 3, 4 and 5
+passed. The clause that failed is the one this round's own amendment added, hours before the run, to stop `THE ANSWER IS SETTLED` passing vacuously.
+It failed on **six steps of HEAP -- 0, 6, 12, 18, 30 and 36 -- where all three patient passes took 0 iterations because the step was already solved
+exactly**: a loose heap in free flight, energy 3.8e-30 to 1.4e-29, largest gradient 2.9e-13, the free-motion target IS the minimum. Those are the same
+six steps H194 counted as its only converged ones. The clause cannot tell "nothing was tested" from "there was nothing to test", and I wrote it that
+way. It is left as registered; the verdict stands. Every figure below is therefore **UNWEIGHED** and is reported as measurement, not as a graded part.
+
+**THE MEASUREMENTS** (240 steps a cell, 40 graded at a stride of 6, H194's own steps and H194's own `referenceOf`; both runs identical):
+
+| cell | converged, absolute bar | converged, floor bar | largest gradient | floor | times the floor | floor / accept |
+|---|---|---|---|---|---|---|
+| CHAIN (6, hinged) | **0.00%** | **100.00%** | 7.26e-6 to 1.75e-4 | 1.32e-6 to 3.84e-5 | 0.92 to 12.66 | 132 to 3.8e3 |
+| HEAP (6, loose) | 15.00% | 100.00% | 2.86e-13 to 1.52e-4 | 1.63e-20 to 2.00e-4 | 0.00 to 3.0e7 | 1.6e-12 to 2.0e4 |
+| CHAIN48 (48, hinged) | **0.00%** | **97.50%** | 1.35e-5 to 1.35e-3 | 1.32e-6 to 3.09e-4 | 0.94 to 21.33 | 132 to 3.1e4 |
+
+- **The reference's answer IS the minimum, and this is the round's firmest result.** Patient passes from three different starts, taking **0 to 2,272
+  iterations**, land on the same energy at every one of the 120 graded steps: the largest fall is **7.75e-12** of the energy and the largest rise
+  **9.29e-14**, against a bar of 1e-9. Where they do real work -- 101 to 388 iterations from the target on CHAIN, 219 to 937 on CHAIN48 -- they find
+  nothing lower. H178's reference is not stalling short of the answer; it is sitting on it.
+- **The absolute bar is unreachable and the floor bar nearly always is not.** On the hinged cells the reference converges on **0%** of graded steps
+  against `accept` = 1e-8, and on **100% and 97.5%** against `max(accept, 20 x floor)`.
+- **The floor estimate is loose, in both directions, and that is the round's own weakness.**
+  - At its best it is tight: **0.92 and 0.94 times the floor at some steps** -- the reference's gradient is at or just below the estimate.
+  - At its worst, on CHAIN48 step 0, it reads **21.33 times**, past the registered 20 by a hair, which is the single step that turned both
+    `THE FLOOR EXPLAINS THE STALL` and `THE FLOOR TEST WEIGHS EVERY CELL` to NO. One miss in forty is 2.5% against the 0.5% allowed.
+  - **And on cloth it is wrong by four orders.** DRAPE's floor computes as **6.20e-8**, above the 1e-8 bar, yet DRAPE converges at **8.29e-11** --
+    four orders BELOW its own computed floor. So `CLOTH IS UNAFFECTED` reads NO, and the reason is not that cloth is affected: HANG 5.51e-9, DRAPE
+    6.20e-8 and TWIST 2.09e-9 all converge on the absolute bar, as they always have. The reason is that sqrt(2 eps |E| k) built from the TOTAL energy
+    and the LARGEST diagonal curvature is an upper bound on a quantity that depends on the energy's VARYING part along the direction still being
+    walked, and on cloth those differ by orders.
+- **What this round therefore establishes, and what it does not.** It establishes, by direct measurement and not by any floor arithmetic, that the
+  rigid reference's answer cannot be bettered. It does NOT establish that the floor formula is a sound convergence test: on cloth it is loose by four
+  orders, and on the hinged cells it is tight to within a factor of 21.
+
+**A CORRECTION TO THIS ROUND'S OWN PREMISE, already carried in the amendment above:** the floor figures in the registration (energy 8.59e-1, floor
+8.73e-5, accept 8,700 times below it) came from an exploration that advanced its world by the free-motion target instead of the reference's answer,
+leaving the chain in free fall. Read properly the energies are 2.0e-4 to 10.8 and the floors 1.3e-6 to 3.1e-4. The premise holds in kind and every
+magnitude in it was two orders out.
+
+**THE GATE.** 44 rows, 0.3 s. **38 deliberate breaks, every one red by name.** The first attempt was invalid and is not counted: the worktrees build
+from HEAD, the command file was not yet committed, and the gate's own file read threw, so the UNBROKEN control crashed. Four breaks then slipped the
+corrected run -- each a gap in the gate, not a pass: row 5c matched `i % STRIDE === 0` in readCell's own COMMENT (toString keeps comments; the row now
+strips them, and break 32 keeps the comment while breaking the code to prove it); row 7 matched a SUBSTRING of the broken text (the fall is now its own
+function, `fellOf`, tested with a patient pass that ended higher); nothing read `patientIterations` at all (row 5d now runs one real step of CHAIN and
+requires it to equal the max of that row's own three counts); and row 8b3 read check 2's WORDING, which still said "memory 400 over 50" after the
+comparison was deleted (row 8b4 reads the condition's code, the only route open since BASE and PATIENT are frozen).
+
+**PREDICTIONS, as graded.** Checks pass 85% -- **MISS**, check 2 failed. THE ANSWER IS SETTLED 80% -- **HIT** (unweighed). THE FLOOR EXPLAINS THE STALL
+70% -- **MISS** (unweighed, 21.33 against 20). THE BAR IS BELOW THE FLOOR 90% -- **HIT** (unweighed). THE FLOOR TEST WEIGHS EVERY CELL 70% -- **MISS**
+(unweighed, 97.5%). CLOTH IS UNAFFECTED 90% -- **MISS** (unweighed, DRAPE's floor is above the bar). **2 of 6.**
