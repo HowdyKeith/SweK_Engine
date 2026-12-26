@@ -119,9 +119,15 @@ console.log("\n3. TWO PEERS, ONE OF THEM FLYING: the cockpit's interventions cro
     // the buyer is the other port paying the most for that good.
     const probe = fresh(7); let BUY = null, GOOD = null, deepest = -1;
     for (const m of probe.markets) for (const g of GOODS) if ((m.stock[g] || 0) > deepest) { deepest = m.stock[g] || 0; BUY = m; GOOD = g; }
-    const SELL = probe.markets.filter((m) => m !== BUY).reduce((b, m) => ((m.trade[GOOD] || 0) > (b.trade[GOOD] || 0) ? m : b), probe.markets.find((m) => m !== BUY));
-    report(`the flight buys ${GOOD} at ${BUY.name} (${deepest} t in stock at tick 0) and sells at ${SELL.name} (${SELL.trade[GOOD]} cr a ton)`);
-    const pair = runPair({ makeEconomy: () => fresh(7), ticks: 120, interventions: [{ atTick: 10, peer: "a", kind: "land", args: { ship: MANUAL, market: BUY.id } }, { atTick: 20, peer: "a", kind: "trade", args: { ship: MANUAL, good: GOOD, tons: 3 } }, { atTick: 40, peer: "a", kind: "launch", args: { ship: MANUAL } }, { atTick: 60, peer: "a", kind: "land", args: { ship: MANUAL, market: SELL.id } }, { atTick: 70, peer: "a", kind: "trade", args: { ship: MANUAL, good: GOOD, tons: -3 } }] });
+    // *** AND THE BUYER'S PURSE WAS READ AT TICK 0 FOR A SALE AT TICK 70. *** (2026-12-26, the merge of every open branch: 43 bodies, 52 ships.) The port paying the most for data had
+    // 30,000 credits at tick 0 and 418 at tick 70, because the haulers sell there too: the sale was refused as an event, both peers saw the same refusal, and "earned 0 on both" was
+    // this choice and not the wire. So the buyer is read from the same economy flown without the person: the best payer among the ports that can pay for ten times the cargo at every
+    // tick around the sale.
+    const PURSE = new Map(probe.markets.map((m) => [m.id, Infinity])); for (let t = 0; t < 80; t++) { if (t >= 60) for (const m of probe.markets) PURSE.set(m.id, Math.min(PURSE.get(m.id), m.credits)); probe.step(0.25); }
+    const payers = probe.markets.filter((m) => m !== BUY && (m.trade[GOOD] || 0) > 0 && PURSE.get(m.id) >= 30 * m.trade[GOOD]), SELL = payers.reduce((b, m) => (m.trade[GOOD] > b.trade[GOOD] ? m : b), payers[0]);
+    ok("  there is a port to sell to: one that can pay for ten times the cargo all through the sale", !!SELL, SELL ? `${payers.length} of ${probe.markets.length} ports can` : "none");
+    report(`the flight buys ${GOOD} at ${BUY.name} (${deepest} t in stock at tick 0) and sells at ${SELL.name} (${SELL.trade[GOOD]} cr a ton, never under ${PURSE.get(SELL.id)} credits from tick 60 to 80)`);
+    const pair = runPair({ makeEconomy: () => fresh(7), ticks: 120, dt: 0.25, interventions: [{ atTick: 10, peer: "a", kind: "land", args: { ship: MANUAL, market: BUY.id } }, { atTick: 20, peer: "a", kind: "trade", args: { ship: MANUAL, good: GOOD, tons: 3 } }, { atTick: 40, peer: "a", kind: "launch", args: { ship: MANUAL } }, { atTick: 60, peer: "a", kind: "land", args: { ship: MANUAL, market: SELL.id } }, { atTick: 70, peer: "a", kind: "trade", args: { ship: MANUAL, good: GOOD, tons: -3 } }] });
     ok("*** peer a flies and trades; peer b sees the same universe at every tick -- the same hash, the same earned credits ***", pair.agree && pair.upTo >= 120 && pair.a.applied.length === 5 && pair.b.applied.length === 5 && pair.a.session.economy.ships[MANUAL].earned === pair.b.session.economy.ships[MANUAL].earned && pair.a.session.economy.ships[MANUAL].earned > 0, `earned ${pair.a.session.economy.ships[MANUAL].earned} on both`);
 }
 
@@ -132,6 +138,7 @@ console.log("\n3. TWO PEERS, ONE OF THEM FLYING: the cockpit's interventions cro
 //   B  the buy not charging the port's stock -> exit=1, 1 red: the books do not close (tons made from nothing).
 //   C  a refused trade thrown instead of evented -> exit=1 with NO verdict lines: the gate itself died at the flying
 //      sale, uncaught inside step() -- which is the crash a peer's bad trade would have handed everyone.
+//   D  (2026-12-26) section 3's buyer chosen by price alone again, without the purse -> exit=1, 1 red: "earned 0 on both".
 console.log(fails ? "\nFAIL -- " + fails + " check(s)" : "\nALL GREEN");
 console.log("unchecked here: THE FLYING, as a feel. The model here is the smallest one that is a model; the EV flight view carries the " +
     "game's own, and the page's keys drive this one. Also: landing by proximity is the page's decision (the sim only knows the " +

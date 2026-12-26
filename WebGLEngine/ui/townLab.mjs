@@ -16,7 +16,7 @@ import { YARD, FITS, settingsOf, bodiesOf, pack, unpack } from "../world/labYard
 export const LATE = 320, QUIET = 5000, BIG = 700;   // how far behind its owner a friend draws it, how long an owner may say nothing before a friend starts it again (ms), and from how many points one picture a step is enough
 /** What the town starts these with instead of the lab's own default, which is a learned solver that takes a few tenths of a second a step without a graphics card. Its slider is there to turn it on. */
 export const GENTLE = Object.freeze({ cloth: { solver: 0 }, soft: { solver: 0 }, rigid: { solver: 0 } });
-export const newRun = (rand = (n) => crypto.getRandomValues(new Uint8Array(n))) => [...rand(8)].map((b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
+export const newRun = (rand = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n))) => [...rand(8)].map((b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
 const plain = (o) => ({ ...o });
 
 /** Who runs the experiment and what is said about it. No picture, no worker, no clock of its own: on = { run(id, set), stop(), ask(name, value) }. */

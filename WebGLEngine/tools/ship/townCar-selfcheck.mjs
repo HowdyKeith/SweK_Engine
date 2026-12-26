@@ -75,4 +75,6 @@ else {
         await B.click("#who [data-who=fly]"); await A.waitForFunction(() => document.body.dataset.flies === "1" && document.body.dataset.cars === "0", null, { timeout: 12000 }).catch(() => {}); ok("!! send the fly instead, and the car goes home", await A.evaluate(() => document.body.dataset.flies === "1" && document.body.dataset.cars === "0")); await A.evaluate(() => clearInterval(window.__h)); await B.click("#stop"); await A.waitForFunction(() => document.body.dataset.flies === "0", null, { timeout: 5000 }).catch(() => {}); ok("and taken home, nobody is left", await A.evaluate(() => window.town.friends().folk.size === 0)); ok("no page threw", errs.length === 0, J(errs));
     } catch (e) { ok("the pages ran", false, e.message + " " + J(errs)); } finally { await b.close(); srv.closeAllConnections(); srv.close(); }
 }
-console.log(fails ? `\n${fails} FAIL` : "\nall checks pass"); process.exit(fails ? 1 : 0);
+console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
+// 2026-12-26 (wasmDoors) -- the verdict travels through exitCode, not process.exit(): this gate compiles wasm (Box3D), and a process.exit() after a compile is the teardown crash shape
+process.exitCode = fails ? 1 : 0;

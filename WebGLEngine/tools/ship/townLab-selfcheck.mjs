@@ -111,4 +111,6 @@ else {
         await stand(B, YARD.x + 3, YARD.z + 6.4); await A.close(); const goes = await until(B, () => document.body.dataset.labMine === "true" && document.body.dataset.lab === "orbit" && +document.body.dataset.labSteps > 5, undefined, 14000); ok("!! the page that ran it is closed, and the friend's goes on with the same one", goes, J(await B.evaluate(() => ({ ...document.body.dataset })))); ok("no page threw", errs.length === 0, J(errs.slice(0, 4)));
     } catch (e) { ok("the pages ran", false, e.message.slice(0, 400) + " " + J(errs)); } finally { await b.close(); srv.closeAllConnections(); srv.close(); }
 }
-console.log(fails ? `\n${fails} FAIL` : "\nall checks pass"); process.exit(fails ? 1 : 0);
+console.log(fails ? `\n${fails} FAIL` : "\nall checks pass");
+// 2026-12-26 (wasmDoors) -- the verdict travels through exitCode, not process.exit(): this gate compiles wasm (Box3D), and a process.exit() after a compile is the teardown crash shape
+process.exitCode = fails ? 1 : 0;

@@ -12,7 +12,7 @@ export const EACH = 2.5e6, ALL = 9e6, LEAST = 3e5;   // bits a second: what one 
 export const SLOW = Object.freeze({ wide: 960, quality: 0.62, pause: 180 }), STUN = Object.freeze([{ urls: "stun:stun.l.google.com:19302" }]);
 /** How fast each of n friends is sent the picture. */
 export const bitsFor = (n) => Math.round(Math.max(LEAST, Math.min(EACH, ALL / Math.max(1, n))));
-export const newId = (rand = (n) => crypto.getRandomValues(new Uint8Array(n))) => [...rand(12)].map((b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
+export const newId = (rand = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n))) => [...rand(12)].map((b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
 /** Waits until a connection knows its own addresses, or has looked for `most` ms: what it has by then will have to do. */
 export const gathered = (pc, most = GATHER) => new Promise((done) => { if (pc.iceGatheringState === "complete") return done(); const t = setTimeout(end, most); function end() { clearTimeout(t); pc.removeEventListener("icegatheringstatechange", see); done(); } function see() { if (pc.iceGatheringState === "complete") end(); } pc.addEventListener("icegatheringstatechange", see); });
 

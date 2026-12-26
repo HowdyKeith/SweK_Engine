@@ -25,6 +25,8 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+const budgetIsOwn = "no per-gate budget: this is a hand-run sabotage sweep, and its limit is a ceiling so that a mutant that hangs its gate cannot hang the sweep; how long a run took is not read, so gateBudget.MEASURED has nothing to say about it.";
+
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), GATE = path.join(ENG, "tools", "ship", "flyDayFollow-selfcheck.mjs");
 const W = "brain/flyDayFollow.mjs", P = "brain/flyDayFollowPage.mjs", R = "tools/flyDayFollowRun.mjs", A = "tools/flyDayStage15bAgg.mjs";
 export const MUTANTS = [

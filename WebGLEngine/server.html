@@ -236,8 +236,8 @@ window.addEventListener("load", function () {
   #unsortedBuckets .ubCol { display:flex; flex-direction:column; gap:4px; min-width:0; }
   /* v1693 — phone / narrow: flow down the page instead of a wide desktop row */
   body { overflow-x:hidden; }
-  /* 2026-12-24 -- links with no colour of their own were the browser's dark blue on black; and the log's bar ran 250 px off a phone's right edge, so the page slid sideways. */
-  :where(main a) { color:#9ed5ff; }
+  /* 2026-12-24 -- the log's bar ran 250 px off a phone's right edge, so the page slid sideways. (The links' colour, mended here that day for main alone, is the bare `a` rule's near the top since 2026-12-26, which covers the
+     whole page and has a test; the two met at the merge of every open branch.) */
   main > .bar { flex-wrap:wrap; }
   @media (max-width: 720px) {
     /* v3668 — one column on a phone. The columns are dealt DOWN each one in turn, so collapsing to a single

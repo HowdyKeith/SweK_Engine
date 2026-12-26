@@ -2,6 +2,8 @@
 // text, fly-day.html's text, the command tools/ship/flyDay.mjs (scripted page) and the reader tools/flyDayStage1Agg.mjs (scripted runs). No browser, no device, a few seconds. The page itself is
 // tools/ship/flyDayRun-selfcheck.mjs's. Nothing here reads a registered row: the registered run is read once, by the reader, after it is committed.
 // SABOTAGE LOG: tools/flyDaySweep.mjs applies its mutants to the four files one at a time and runs this gate; every mutant must turn it red (the count is printed by the sweep and kept in the note).
+// Section 11 (2026-12-26, the later stages' runners) by hand, nine mutants of flyDay.mjs, each restored md5-identical, all nine red by name: 15b with 11b's page script, 11b's walks, no forage files, the page's
+// forage dropped, other walks let into a registered run, or 11b's round; 11b's try-out written as registered; 13b's courtships lost; 15b's page script broken so that it does not parse.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -261,6 +263,31 @@ sec("10. stage 1b's lead-ins (section 7)");
         && R2(base({ tryout: true })).verdict === "NOT READ" && (() => { const q = base(); q.page.runs.pop(); q.rerun.pop(); return R2(q).verdict === "NOT READ"; })() && (() => { const q = base(); q.page.runs[0].leadFrames = 49; return R2(q).verdict === "NOT READ"; })());
     ok("1b reader: D3b's thresholds are stage 1's, by nearest rank", (() => { const q = base(); q.page.frameMs = [...Array(1900).fill(5), ...Array(100).fill(40)]; const q2 = base(); q2.page.frameMs = [...Array(1899).fill(5), ...Array(101).fill(40)]; return row2(q, "D3b").held === true && row2(q2, "D3b").held === false; })());
     ok("1b reader: D4b over the 10 fresh LOOMs", (() => { const q = base(); q.page.runs[4].theta = Array.from({ length: 90 }, (_, i) => i); return row2(q, "D4b").held === false && row2(base(), "D4b").held === true; })());
+}
+
+sec("11. the later stages' runners (11b, 13b and 15b) on a scripted page");
+{
+    const { createHash } = await import("node:crypto"), CP = await import("../../brain/flyDayCourtPage.mjs"), WD = await import("../../brain/flyDayPlume.mjs"), FD = await import("../../brain/flyDayFollow.mjs"), S3 = await import("../../brain/flyDayForage.mjs"), S5 = await import("../../brain/flyDayWhole.mjs");
+    const UNITS = [{ x: 0.1, y: 0.2, more: 1 }, { x: 0.3, y: 0.4 }], xy = [{ x: 0.1, y: 0.2 }, { x: 0.3, y: 0.4 }], WEIGHTS = Array.from({ length: S5.DAY_WHOLE.orient.fly + 2 }, (_, i) => [i, 0.5]), got = { copy: { gzip: 1 }, forage: { f: 1 }, walks: ["w"], days: ["d"], files: { a: 1 }, circuits: { c: 1 }, courtships: ["c"] };
+    const day = (a, t) => eq(a.units, xy) && eq(a.weights, WEIGHTS[S5.DAY_WHOLE.orient.fly]) && a.tryout === t && eq({ seeds: a.seeds, days: a.days, ticks: a.ticks, middleAt: a.middleAt }, (({ seeds, days, ticks, middleAt }) => ({ seeds, days, ticks, middleAt }))(X.days8Of(t)));
+    const LATER = [
+        { stage: "11b", run: X.runDay11b, script: X.PAGE_SCRIPT_11B, of: WD.DAY_PLUME, other: [{ walks: [] }, { days: X.days8Of(true) }], why: /other walks and days are a try-out's only/, sent: (a, t) => day(a, t) && eq(a.walks, WD.pageWalks(t)) && !("forageFiles" in a), back: ["copy", "walks", "days"], loads: "/brain/flyDayPlumePage.mjs", hashed: "brain/flyDayPlumePage.mjs" },
+        { stage: "13b", run: X.runDay13b, script: X.PAGE_SCRIPT_13B, of: CP.COURT_PAGE, other: [{ courtships: [] }], why: /other courtships are a try-out's only/, sent: (a, t) => eq(a, { courtships: CP.courtshipsOf(t) }), back: ["files", "circuits", "courtships"], loads: "/brain/flyDayCourtPage.mjs", hashed: CP.MODULES[0] },
+        { stage: "15b", run: X.runDay15b, script: X.PAGE_SCRIPT_15B, of: FD.DAY_FOLLOW, other: [{ walks: [] }, { days: X.days8Of(true) }], why: /other walks and days are a try-out's only/, sent: (a, t) => day(a, t) && eq(a.walks, FD.pageWalks(t)) && eq(a.forageFiles, S3.DAY_FORAGE.files), back: ["copy", "forage", "walks", "days"], loads: "/brain/flyDayFollowPage.mjs", hashed: "brain/flyDayFollowPage.mjs" },
+    ];
+    ok("each has a page script of its own: one async function that parses, and loads its stage's page module", new Set(LATER.map((L) => L.script)).size === 3 && LATER.every((L) => new Function("return " + L.script)().constructor.name === "AsyncFunction" && L.script.includes(`import("${L.loads}")`)));
+    for (const L of LATER) {
+        let asked = null, clock = 0; const kit = (answer) => ({ units: () => UNITS, weights: () => ({ weights: WEIGHTS }).weights, loadavg: () => [1, 2, 3], cores: () => 7, now: () => (clock += 250), runPage: async (o) => { asked = o; return answer; } }), good = { ok: true, result: { r: got, browser: { userAgent: "made up" } }, pageErrors: ["one"] };
+        for (const t of [true, false]) { asked = null; const r = await L.run({ tryout: t, kit: kit(good) });
+            ok(`${L.stage}${t ? ", a try-out" : ", registered"}: the page is asked its own script once, with its own lives, the hour's time-out and no launch arguments`, !!asked && asked.script === L.script && L.sent(asked.args, t) && asked.timeoutMs === X.DAY_PAGE_TIMEOUT_MS && !("launchArgs" in asked), Object.keys((asked || {}).args || {}).join(", "));
+            ok(`${L.stage}${t ? ", a try-out" : ", registered"}: what came back is written under its stage's name and section, with the machine, the time and the files it ran`, r.skipped === false && r.failed === false && r.round === L.of.round && r.section === L.of.registration.section && eq(r.registration, L.of.registration) && r.path === "page" && r.tryout === t && r.device === null
+                && L.back.every((k) => eq(r[k], got[k])) && eq(r.browser, { userAgent: "made up" }) && eq(r.pageErrors, ["one"]) && eq(r.machine, { cores: 7, load: { before: [1, 2, 3], after: [1, 2, 3] } }) && r.seconds === 0.25 && r.modules[L.hashed] === createHash("sha256").update(fs.readFileSync(path.join(ENG, L.hashed))).digest("hex")); }
+        let reached = false; const never = { ...kit(good), runPage: async () => { reached = true; return good; } }, refused = [];
+        for (const o of L.other) refused.push(await athrows(() => L.run({ tryout: false, kit: never, ...o }), L.why));
+        ok(`${L.stage}: other lives on a registered run are refused before a page is asked`, refused.length > 0 && refused.every(Boolean) && !reached);
+        const as = async (answer) => L.run({ tryout: true, kit: kit(answer) });
+        ok(`${L.stage}: no browser is said as skipped; a page that fails, or returns nothing, as failed with its reason`, eq(await as({ skipped: true, reason: "none here" }), { skipped: true, reason: "none here" }) && eq(await as({ ok: false, reason: "bad" }), { failed: true, reason: "bad" }) && eq(await as({ ok: true, result: {}, pageErrors: ["x", "y"] }), { failed: true, reason: "x | y" }) && (await as({ ok: true, result: null })).reason === "the page returned nothing");
+    }
 }
 
 finished = true;

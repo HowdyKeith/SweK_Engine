@@ -29,6 +29,9 @@ bounded to four items fixed before any page was opened):
    mechanisms for transforming learned olfactory valences into wind-oriented movement", eLife 12:e85756.
 4. `elife-85756-figures-v3.pdf` -- the same article's figures and figure supplements.
 
+Upstream: the articles as their publishers serve them, https://doi.org/10.1038/s41467-022-32247-7 (1), https://doi.org/10.1038/s41467-024-46225-8 (2) and https://doi.org/10.7554/eLife.85756 (3 and 4):
+papers, not a repository. The addresses are written from the DOIs above (3's from its article number); none was opened from here.
+
 **Licences, read in the files themselves:** both Nature Communications files carry "a Creative Commons Attribution 4.0
 International License" (2022 article p21, addendum p1); the eLife article carries the "Creative Commons Attribution License,
 which permits unrestricted use and redistribution provided that the original author and source are credited" (p1); the figures

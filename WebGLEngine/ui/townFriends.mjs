@@ -3,7 +3,7 @@
 import { createSteadyClock } from "./steadyClock.mjs";
 export const EVERY = 200, LATE = 260;   // ms between steps, and how far behind the last word the others are drawn, so that there is always somewhere for them to be going
 export const roomIn = (search) => { const r = new URLSearchParams(search).get("room") || ""; return /^[a-z0-9-]{3,24}$/.test(r) ? r : ""; };
-export const newRoom = (rand = (n) => crypto.getRandomValues(new Uint8Array(n))) => [...rand(10)].map((b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
+export const newRoom = (rand = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n))) => [...rand(10)].map((b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
 /** Where someone is between two words about them: a straight line, the short way round for the heading, and no guessing past the newest. */
 export function between(a, b, t) {
     const k = b.t > a.t ? Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))) : 1, mix = (p, q) => p + (q - p) * k, d = Math.atan2(Math.sin(b.head - a.head), Math.cos(b.head - a.head));

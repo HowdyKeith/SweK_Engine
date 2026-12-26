@@ -43,10 +43,17 @@ const t = triage();
     // PICTURE MATERIALLY, because PHYSICS_ROOTS sweeps in demo scenes. So the GAP is asserted, which is the
     // thing that must not close, and the honest figure keeps its floor. If the raw number ever reaches the
     // honest one the denominator has been fixed and THIS LINE SHOULD BE DELETED, NOT RELAXED.
-    ok("!! excluding scene code moves the picture materially -- the honest figure is far above the raw one",
-       t.honestFraction > 0.92 && (t.honestFraction - t.rawFraction) > 0.15,
-       (t.rawFraction * 100).toFixed(1) + "% raw -> " + (t.honestFraction * 100).toFixed(1) + "% honest (" +
-       t.physicsGated + " of " + t.physicsTotal + ") — the denominator swept in scene code because PHYSICS_ROOTS " +
+    //
+    // *** 2026-12-26 -- AND THE GAP WAS THE SAME MISTAKE ONE STEP ALONG: IT WENT RED BECAUSE THE TREE GOT BETTER AGAIN. *** At the merge of every open branch raw stands at 84.5% and honest at
+    // 99.1%, 14.6 points apart, under the 15 this row asked for -- because the raw figure rose from 73.7%, not because honest fell. Both figures end at 100%, so their DISTANCE must shrink as
+    // files are gated, whatever scene code does to the picture. What scene code does is swell the part CALLED UNCOVERED, so that is what is compared now: raw calls 15.5% uncovered where 0.9% is.
+    // The rule above still holds: when the two agree the denominator has been fixed and this row should be deleted, not relaxed.
+    // SABOTAGES (2026-12-26, coverageTriage.mjs, restored): the scene files not excluded at all -> 2 red, these two rows; four in five excluded -> 1 red, the second (honest 95.6%, 3.5 times).
+    const rawOpen = 1 - t.rawFraction, honestOpen = 1 - t.honestFraction;
+    ok("!! the honest figure keeps its floor", t.honestFraction > 0.92, (t.honestFraction * 100).toFixed(1) + "% (" + t.physicsGated + " of " + t.physicsTotal + ")");
+    ok("!! excluding scene code moves the picture materially -- the raw figure calls at least five times as much uncovered as is",
+       rawOpen > 5 * honestOpen,
+       (rawOpen * 100).toFixed(1) + "% raw against " + (honestOpen * 100).toFixed(1) + "% honest — the denominator swept in scene code because PHYSICS_ROOTS " +
        "includes simulation wholesale");
 }
 
