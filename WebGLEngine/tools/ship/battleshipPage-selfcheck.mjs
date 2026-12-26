@@ -601,9 +601,10 @@ else {
           // 2026-12-24 (Keith: "Make all three"): without the close-quarters pilot, which spins its fighters out of control here (docs/BATTLESHIP-GUNS.md)
         const DESC = PB.describePolicy("pilot6dofPolicy", P6), shipImp = PB.importBrain(DESC, blobOf("pilot6dofWeightsDefault-d18.json"));
         const SHIP = CS.createCapitalShip(), seatsOf = SHIP.seats;
-        // the page's tally against battleshipFight.fight()'s, to the bit in every count it reports
+        // the page's tally against battleshipFight.fight()'s, to the bit in every count it reports, but for a fighter's hit points, which are held to 1e-9: two builds of V8 round sine and cosine differently in the last
+        // place, and since the browser here went from 158 to 159 (2026-12-26) the two-ship stern attack leaves a fighter 58.51994589946062 points on the page and 58.519945899460666 in node
         const same = (a, b) => ["winner", "over", "ticks", "killed", "rammed", "flying", "damageOnShip"].every((k) => Object.is(a[k], b[k])) && ["status", "hpLeft", "enginesRunning", "seatRounds", "hitsDealt", "waves", "charge"].every((k) => Object.is(a.ship[k], b.ship[k])) && a.ship.partsOut.join() === b.ship.partsOut.join()
-            && a.fighters.length === b.fighters.length && a.fighters.every((f, i) => f.status === b.fighters[i].status && f.hpLeft === b.fighters[i].hpLeft && f.fired === b.fighters[i].fired && f.hitsDealt === b.fighters[i].hitsDealt && f.mode === b.fighters[i].mode);
+            && a.fighters.length === b.fighters.length && a.fighters.every((f, i) => f.status === b.fighters[i].status && Math.abs(f.hpLeft - b.fighters[i].hpLeft) <= 1e-9 && f.fired === b.fighters[i].fired && f.hitsDealt === b.fighters[i].hitsDealt && f.mode === b.fighters[i].mode);
         const line = (t) => `${t.winner}, ${t.ticks} ticks, ${t.killed} shot down, ${t.damageOnShip} damage on the ship`;
 
         // ---- 1 the boot ----
@@ -631,6 +632,8 @@ else {
 
         // ---- 3 the fight the page shows is the fight the module runs ----
         const dflt = BS.fight(1, "beam"), flyEnd = r.endTally;
+        { const bend = (f) => { const t = structuredClone(dflt); f(t.fighters.find((x) => x.hpLeft > 0) || t.fighters[0]); return t; };
+          ok("!! the comparison itself: a tally is its own and the last place of a fighter's hit points is let go, while a millionth of a point, a round more or a point off the ship is another fight", same(dflt, bend(() => {})) && same(dflt, bend((x) => { x.hpLeft += 5e-14; })) && !same(dflt, bend((x) => { x.hpLeft += 1e-6; })) && !same(dflt, bend((x) => { x.fired += 1; })) && !same(dflt, (() => { const t = structuredClone(dflt); t.ship.hpLeft -= 1; return t; })())); }
         ok("!! THE DEFAULT FIGHT IS battleshipFight.fight()'s: the page's beam attack, seed 1, PD fighters, regular gunners, run to its end, has the winner, the ending, the tick count, the fighters shot down and rammed, the damage on the ship, its hit points, parts, engines, seat rounds, waves and charge, and every fighter's status, hit points, rounds, hits and mode of the same fight run here -- to the bit", same(flyEnd, dflt) && flyEnd.over === dflt.over, `page ${line(flyEnd)} / here ${line(dflt)}`);
         ok("the stat line says how it ended and the log says it (a line 'OVER' with the ending and the winner), and the cards say the ship's hit points and the fighters' count", new RegExp(`${flyEnd.winner === "none" ? "no winner" : flyEnd.winner + " win"}`).test(r.endStat) && /OVER/.test(r.endStat) && r.endLog.some((l) => /^OVER/.test(l)) && new RegExp(`hit points ${Math.round(flyEnd.ship.hpLeft)}/1500`).test(r.endCards[0]) && new RegExp(`${flyEnd.killed} shot down`).test(r.endCards[1]), `${r.endStat}`);
         for (const kind of BS.KINDS) {

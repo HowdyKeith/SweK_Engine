@@ -18,6 +18,7 @@
 //   hold the wiring). A row was added -- the shuffle's draw 9 to its record, and every wired arm's connections to the round's -- and W5 run again: 1.
 //   Two rows of mine were wrong when written and were corrected to what the code gives: the trail is 45 segments (not 44) and the jousters start 37 m apart (not 24); and by tick 30 shots have
 //   landed, so the hulls are 94 and 82, not whole.
+// SABOTAGED 2026-12-26 (the opening joust's reward held to 1e-9 instead of to the bit): on a separate copy, W21 the page gives the reward a millionth too high 1 (that row, by name).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -125,8 +126,9 @@ await section(async () => {
         await q.goto(`${origin}/fly-ram.html`, { waitUntil: "load", timeout: 60000 }); await wait(q, () => window.swekRam && window.swekRam.ticks); await q.selectOption("#kind", "GF"); await wait(q, () => window.swekRam.error);
         lost = await q.evaluate(() => ({ h: window.swekRam, text: document.getElementById("stats").textContent }));
     } finally { await browser.close(); await shutdownServer(srv); }
+    // the reward to 1e-9 and not to the bit (2026-12-26): Chrome 159 and node 22 round sine and cosine differently in the last place, and the reward ends 16.169275903782058 there and 16.16927590378206 here; the hash and the fingerprint are the same
     ok("!! THE PAGE OPENS ON THE PILOT ALONE IN JOUST 939596 AND IT IS THIS FILE'S: 178 ticks, the joust's hash and the duel's fingerprint the ones this file computes, no error on the page -- and it plays by itself (it reaches tick 2 with no click)",
-        !!first && first.error === null && first.kind === "never" && first.seed === FIRST && first.ticks === 178 && first.hash === ALONE.hash && first.fingerprint === ALONE.fingerprint && first.reward === ALONE.reward && !!ran && ran.playing === true && ran.t >= 2 && errors.length === 0, first ? `${first.hash} ${errors[0] || ""}` : "no joust");
+        !!first && first.error === null && first.kind === "never" && first.seed === FIRST && first.ticks === 178 && first.hash === ALONE.hash && first.fingerprint === ALONE.fingerprint && Math.abs(first.reward - ALONE.reward) <= 1e-9 && !!ran && ran.playing === true && ran.t >= 2 && errors.length === 0, first ? `${first.hash} ${errors[0] || ""}` : "no joust");
     const s30 = S.scene(ALONE, 30, S.CAM, 720, 440), s68 = S.scene(ALONE, 68, S.CAM, 720, 440);
     ok("!! THE OUTSIDE VIEW PAINTED IS THE ONE THIS FILE COMPUTES, AND ITS COLOURS ARE ON THE CANVAS: at tick 30 the scene's hash and its count of segments are this file's, and the canvas has the craft's blue and the autopilot's red and no orange or white; the eye's canvas has the autopilot's red disc",
         !!t30 && t30.t === 30 && t30.scene === s30.hash && t30.lines === s30.lines.length && t30.brk === false && t30.touch === false && !!px30 && px30.out.blue > 20 && px30.out.red > 20 && px30.out.orange === 0 && px30.out.white === 0 && px30.eye.red > 10 && px30.eye.white === 0, J(px30));
