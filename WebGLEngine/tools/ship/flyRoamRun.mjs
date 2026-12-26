@@ -1,0 +1,49 @@
+// WebGLEngine/tools/ship/flyRoamRun.mjs -- UNNUMBERED (the version is chosen at ship time). Gates: tools/ship/flyRoam-selfcheck.mjs, tools/ship/flyRoamLooks-selfcheck.mjs, tools/ship/flyMirror-selfcheck.mjs. Registered first: brain/FLY_RAIN_WORLD_WIP.md sections 17, 18 and 19.
+//
+//   node tools/ship/flyRoamRun.mjs --out brain/fly_roam.json [--part <file>]
+//   node tools/ship/flyRoamRun.mjs --read brain/fly_roam.json          the record against the forecasts
+//   --round 18 before either: how it looks round (brain/fly_roam_looks.json); --round 19: flights beside the pond, with the birch's image in it and without (brain/fly_mirror.json)
+//
+// The roaming fly's registered runs on four worker processes: section 17's, its lives in the rain garden and what both its eyes see along stretches of them, section 18's, its three ways of looking round before it sets off, or section 19's, a fly beside the pond that mirrors the birch or does not. It writes the record and prints only how much it ran, so a record can be committed unread; --read scores it.
+// --part: every finished run is added to that file as a line, and one found there is not run again, so that a run that was cut off can go on. No exports on purpose. Exit: 0 it ran, 2 a bad option.
+"use strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fork } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import * as Q from "../../brain/flyRoamRuns.mjs";
+import * as K from "../../brain/flyRoamLooks.mjs";
+import * as I from "../../brain/flyMirror.mjs";
+import { parseOrExit } from "./cliArgs.mjs";
+
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), read = (...p) => fs.readFileSync(path.join(ENG, ...p), "utf8"), cli = parseOrExit("flyRoamRun", { values: { "--out": "path", "--read": "path", "--part": "path", "--round": "string" } }), arg = (k) => cli.values[k] ?? null, say = (s) => console.log("[flyRoamRun] " + s);
+const NOTE = "brain/FLY_RAIN_WORLD_WIP.md section ", ROUNDS = {
+    17: { what: "the trained flies roam the garden: " + NOTE + 17, head: { rays: Q.ROAM_RUNS.rays }, jobs: Q.roamJobs, run: Q.runRoam, score: Q.scoreRoam },
+    18: { what: "the roaming fly looks round once, twice, or with its compass held: " + NOTE + 18, head: {}, jobs: K.lookJobs, run: K.runLook, score: K.scoreLooks },
+    19: { what: "the birch's image in the pond, and the fly: " + NOTE + 19, head: { rays: I.MIRROR_RUNS.rays }, jobs: I.mirrorJobs, run: (kit, job) => I.runMirror(kit, job), score: I.scoreMirror },
+}, hired = process.env.SWEK_FLYROAM_WORKER, round = hired ? (ROUNDS[hired] ? hired : "17") : arg("--round") || "17", R = ROUNDS[round];
+if (!R) { say(`--round ${round} -- ${Object.keys(ROUNDS).join(" or ")}`); process.exit(2); }
+
+if (hired) {
+    const kit = Q.makeRoamKit({ compass: read("brain", "flyCompassRound.jsonl"), nose: read("brain", "flyMushroomRecoverRound.jsonl"), circuit: JSON.parse(read("vendor", "male-cns", "mushroom-body-circuit.json")), lattice: JSON.parse(read("brain", "flyLatticeCalibration48Run.json")) });
+    process.on("message", (m) => { if (m === "end") { process.disconnect(); return; } process.send({ i: m.i, row: R.run(kit, m.job, m.ticks) }); }); process.send("ready");
+} else if (arg("--read")) {
+    const rec = JSON.parse(fs.readFileSync(path.resolve(ENG, arg("--read")), "utf8")); say(`${rec.runs.length} runs, ${rec.date}`); for (const [id, r] of Object.entries(R.score(rec.runs))) say(`${id.padEnd(3)} ${r.held === null ? "NOT READ" : r.held ? "HELD" : "MISSED"}   ${r.said}`); if (R === ROUNDS[18]) say(`the page's fly looks round ${K.wayFor(rec.runs)}`); if (R === ROUNDS[19]) say(`the page's pond mirrors the birch from the start: ${I.mirrorsBirch(rec.runs)}`);
+} else {
+    const out = arg("--out"), part = arg("--part"); if (!out) { say("--out <file> is needed"); process.exit(2); }
+    const t0 = Date.now(), jobs = R.jobs(), rows = new Array(jobs.length); if (part && fs.existsSync(part)) for (const l of fs.readFileSync(part, "utf8").split("\n")) { let x = null; try { x = JSON.parse(l); } catch { /* cut off */ } if (x && JSON.stringify(jobs[x.i]) === x.job) rows[x.i] = x.row; } const had = rows.filter(Boolean).length;
+    await runAll(jobs, rows, (i, row) => { if (part) fs.appendFileSync(part, JSON.stringify({ i, job: JSON.stringify(jobs[i]), row }) + "\n"); });
+    fs.writeFileSync(path.resolve(ENG, out), JSON.stringify({ what: R.what, date: new Date().toISOString().slice(0, 10), ...R.head, runs: rows }, null, 0).replace(/\},\{"set"/g, '},\n{"set"') + "\n");
+    say(`${rows.filter(Boolean).length} of ${jobs.length} runs, ${had} of them from before, ${Math.round((Date.now() - t0) / 1000)} s; written to ${out}, not read here`);
+}
+
+/** Every job that has no row yet on a few processes, answers in the jobs' places. */
+function runAll(jobs, rows, done) {
+    const todo = jobs.map((_, i) => i).filter((i) => !rows[i]), n = Math.min(4, Math.max(1, os.cpus().length), todo.length); let next = 0, live = n; if (!n) return null;
+    return new Promise((end, fail) => { for (let k = 0; k < n; k++) {
+        const w = fork(fileURLToPath(import.meta.url), [], { env: { ...process.env, SWEK_FLYROAM_WORKER: round } });
+        w.on("message", (m) => { if (m !== "ready") { rows[m.i] = m.row; done(m.i, m.row); } if (next < todo.length) { const i = todo[next++]; w.send({ i, job: jobs[i] }); } else w.send("end"); });
+        w.on("exit", (code) => { if (code) fail(new Error("a worker ended with " + code)); else if (--live === 0) end(); });
+    } });
+}

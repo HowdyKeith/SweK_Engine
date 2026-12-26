@@ -24,7 +24,7 @@ export const STUDY = /^[a-z0-9][a-z0-9-]{2,62}$/;
 const partsOf = (set, K) => Array.from({ length: K }, (_, i) => `${set}-${i + 1}of${K}.json`);
 
 /** The commands a fly entry may run (relative to WebGLEngine/, under node). */
-export const FLY_COMMANDS = Object.freeze(["tools/denoiseStudy.mjs", "tools/ship/tsncRigStudy.mjs"]);
+export const FLY_COMMANDS = Object.freeze(["tools/denoiseStudy.mjs", "tools/ship/tsncRigStudy.mjs", "tools/ship/tsncWebgpuStudy.mjs", "tools/ship/tsncWebgpuPsnrStudy.mjs", "tools/ship/tsncIntelCompareStudy.mjs", "tools/ship/tsncSphereStudy.mjs", "tools/ship/tsncPackedStudy.mjs", "tools/ship/tsncRenderedStudy.mjs"]);
 /** The registry. Frozen; an entry is { id, what, mode, parts, argv(k, K, dir, cache), committedDir?, files?, ignore?, produces? }. argv is relative to WebGLEngine/ and runs under node. */
 export const STUDIES = Object.freeze([
     Object.freeze({
@@ -123,6 +123,54 @@ export const STUDIES = Object.freeze([
         what: "TSNC at the encoder's high preset (depth 32, 10,000 iterations) on the nine texture sets: size, the encoder's PSNR, our PSNR and SSIM, encode time, CPU and GPU decode time -- one run, hours",
         argv: (k, K, dir, cache) => ["tools/ship/tsncRigStudy.mjs", "--preset", "high", "--cache", cache],
         produces: Object.freeze(["render/tsnc-own-sets-high.json"]),
+    }),
+    Object.freeze({
+        id: "tsnc-own-sets-smoke-mips", mode: "fly", parts: 1,
+        what: "TSNC with a mip chain (-GMC), one photo set at the preview preset: the bundle's size with mips, and each decoded mip level scored against the encoder's own generated level -- minutes",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncRigStudy.mjs", "--preset", "smoke-mips", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-own-sets-smoke-mips.json"]),
+    }),
+    Object.freeze({
+        id: "tsnc-own-sets-low-mips", mode: "fly", parts: 1,
+        what: "TSNC at the low preset with a mip chain (-GMC) on the nine texture sets: bundle size with mips, our PSNR per mip level against the encoder's generated levels, encode time, CPU and GPU decode time -- one run, about an hour or more",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncRigStudy.mjs", "--preset", "low-mips", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-own-sets-low-mips.json"]),
+    }),
+    Object.freeze({
+        id: "tsnc-webgpu-decode", mode: "fly", parts: 1,
+        what: "Our WGSL TSNC decoder on the rig's GPU, on the bundles the low and high studies left in the runner's cache: does it parse Intel's encoder's files, agree with the JavaScript decoder (largest 8-bit difference), and how long is one decode pass at 512, 1024 and 2048 -- minutes",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncWebgpuStudy.mjs", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-webgpu-decode.json"]),
+    }),
+    Object.freeze({
+        id: "tsnc-webgpu-psnr", mode: "fly", parts: 1,
+        what: "What the WGSL decode on the rig's GPU costs in dB against the source images (and against decodeCpu), at 2048, on the bundles of the low and high studies; Intel's own scores are the control -- about ten minutes",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncWebgpuPsnrStudy.mjs", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-webgpu-psnr.json"]),
+    }),
+    Object.freeze({
+        id: "tsnc-intel-compare", mode: "fly", parts: 1,
+        what: "Intel's own CPU and GPU decoders against our WGSL and our decodeCpu, all pairs, at 2048, on the bundles of the low and high studies: is our decode the same as Intel's, and do Intel's two backends differ from each other as ours do -- about fifteen minutes",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncIntelCompareStudy.mjs", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-intel-compare.json"]),
+    }),
+    Object.freeze({
+        id: "tsnc-sphere", mode: "fly", parts: 1,
+        what: "What decoding a TSNC bundle inside a lit material's shader costs a 1080p frame against ordinary textures (GPU timestamps), and whether tsnc-demo.html's live sphere keeps its device, on four bundles of the low and high studies -- about three minutes",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncSphereStudy.mjs", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-sphere.json"]),
+    }),
+    Object.freeze({
+        id: "tsnc-packed-decode", mode: "fly", parts: 1,
+        what: "The two forms of the network in render/tsncGpu.js (loops, and sizes written in with 4x4 matrices) decoding the 18 bundles of the low and high studies into textures: the images against each other, GPU pass time, wall time and cold compile time -- about five minutes",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncPackedStudy.mjs", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-packed-decode.json"]),
+    }),
+    Object.freeze({
+        id: "tsnc-rendered", mode: "fly", parts: 1,
+        what: "What TSNC low and high do to a lit picture of each of the nine texture sets, scored with the perceptual metric FLIP against the same picture from the source maps, on the bundles of the low and high studies; no GPU is used -- about ten minutes",
+        argv: (k, K, dir, cache) => ["tools/ship/tsncRenderedStudy.mjs", "--cache", cache],
+        produces: Object.freeze(["render/tsnc-rendered.json"]),
     }),
 ]);
 

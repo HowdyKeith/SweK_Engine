@@ -16,11 +16,14 @@ export const PRESETS = Object.freeze({
     smoke: Object.freeze({ quality: "preview", sets: Object.freeze([SET_NAMES[0]]), gpuDecodes: 3, timeoutS: 1800 }),
     low: Object.freeze({ quality: "low", sets: SET_NAMES, gpuDecodes: 3, timeoutS: 7200 }),
     high: Object.freeze({ quality: "high", sets: SET_NAMES, gpuDecodes: 3, timeoutS: 14400 }),
+    // the same encoder with a mip chain (-GMC): the encoder's own generated levels are dumped (-DM) and the decoded levels are scored against them. Added 2026-12-22 (Keith: "add the -GMC mip preset to the rig study").
+    "smoke-mips": Object.freeze({ quality: "preview", sets: Object.freeze([SET_NAMES[0]]), gpuDecodes: 3, timeoutS: 3600, mips: true }),
+    "low-mips": Object.freeze({ quality: "low", sets: SET_NAMES, gpuDecodes: 3, timeoutS: 14400, mips: true }),
 });
 export const TAIL_LINES = 25, MIB = 1048576;
 
 /** The encoder's arguments for one set: the three maps in the order diffuse, normal, ARM, the preset, PSNR metrics, overwrite. No mip chain (the BCn measures of part 5 are mip 0). */
-export const encoderArgs = (dir, set, quality, out) => [...CHANNELS.flatMap((c) => ["-I", path.join(dir, `${set}__${c}.png`)]), "-O", out, "-Q", quality, "-QM", "-f"];
+export const encoderArgs = (dir, set, quality, out, mipsDir) => [...CHANNELS.flatMap((c) => ["-I", path.join(dir, `${set}__${c}.png`)]), "-O", out, "-Q", quality, "-QM", "-f", ...(mipsDir ? ["-GMC", "-DM", mipsDir, "-FM", "png"] : [])];
 /** The decoder's arguments: the bundle, the output folder, PNG output, a backend (cpu or gpu), overwrite. */
 export const decoderArgs = (tsnc, outDir, backend) => [tsnc, "-O", outDir, "-F", "png", "-BE", backend, "-f"];
 export const exeName = (name, platform = process.platform) => (platform === "win32" ? `${name}.exe` : name);
@@ -59,7 +62,7 @@ export function runStudy(preset, env, io) {
     for (const set of P.sets) {
         const base = path.join(env.cache, `${preset}__${set}`), donePath = base + ".done.json", row = { set };
         if (io.exists(donePath)) { Object.assign(row, JSON.parse(io.read(donePath)), { resumed: true }); report.sets.push(row); if (!row.ok) report.problems.push(`${set}: ${row.why}`); continue; }
-        const out = base + ".tsnc", e = io.run(enc, encoderArgs(env.sets, set, P.quality, out), { timeoutS: P.timeoutS });
+        const out = base + ".tsnc", gen = P.mips ? base + "__gen" : null, e = io.run(enc, encoderArgs(env.sets, set, P.quality, out, gen), { timeoutS: P.timeoutS });
         row.encode = { code: e.code, seconds: +(e.ms / 1000).toFixed(1), timedOut: !!e.timedOut, psnrDb: parseQm(e.stdout + "\n" + e.stderr), tail: tail(e.stdout + "\n" + e.stderr) };
         if (e.code !== 0 || !io.exists(out)) { row.ok = false; row.why = e.timedOut ? `encode timed out after ${P.timeoutS} s` : `encoder exit ${e.code}`; }
         else {
@@ -70,9 +73,10 @@ export function runStudy(preset, env, io) {
             for (let i = 0; i < P.gpuDecodes; i++) { const g = io.run(dec, decoderArgs(out, base + "__gpu", "gpu"), { timeoutS: 3600 }); gms.push(g.ms / 1000); if (g.code !== 0) { gcode = g.code; row.decodeGpuTail = tail(g.stdout + "\n" + g.stderr, 8); break; } }
             row.decodeGpu = { code: gcode, seconds: gms.map((x) => +x.toFixed(2)), medianSeconds: gms.length ? +median(gms).toFixed(2) : null };
             if (env.python && env.scoreScript && cpu.code === 0) {
-                const sc = io.run(env.python.cmd, [...env.python.args, env.scoreScript, env.sets, dcpu, set], { timeoutS: 3600 }); row.scoreExit = sc.code;
+                const sc = io.run(env.python.cmd, [...env.python.args, env.scoreScript, env.sets, dcpu, set, ...(gen ? [gen] : [])], { timeoutS: 3600 }); row.scoreExit = sc.code;
                 try { row.score = JSON.parse(sc.stdout.trim().split(/\r?\n/).pop()); } catch { row.score = null; row.scoreTail = tail(sc.stdout + "\n" + sc.stderr, 8); }
             } else row.score = null;
+            if (io.rmdir) for (const d of [dcpu, base + "__gpu", gen]) if (d) io.rmdir(d); // the decoded and generated levels run to hundreds of MB per set; the scores are what is kept
         }
         if (!row.ok) report.problems.push(`${set}: ${row.why}`);
         if (row.ok) io.write(donePath, JSON.stringify(row)); report.sets.push(row);

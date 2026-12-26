@@ -235,6 +235,10 @@ export const SEPARATOR_SITES_AT_V4647 = Object.freeze({
         // build with path.join, and the gate expects path.join over the same parts -- native on both sides, so correct on win32 too (the probe is a Windows tool and ran on the rig).
         Object.freeze({ at: "v4951", gate: "tools/ship/vpxProbe-selfcheck.mjs",
             why: "expects path.join(\"release\", \"VPinballX_BGFX64.exe\"), path.join(\"a\", \"b\", \"c\", ...), path.join(tmp, \"tab\", \"assets\", ...) and path.join(os.homedir(), \".swek\", \"vpx\") against findVpx's path.relative rel, findTable and defaultVpxDir, which tools/ship/vpxProbe.mjs builds with path.relative and path.join over the same parts" }),
+        Object.freeze({ at: "2026-12-25 merge", gate: "tools/ship/tsncIntelCompare-selfcheck.mjs",
+            why: "its made-up file system says yes to path.join(\"/bin\", \"tsnc-decoder\"), with .exe on Windows, which tools/ship/tsncIntelCompare.mjs builds with path.join over the same two parts; both sides are the platform's own spelling" }),
+        Object.freeze({ at: "2026-12-25 merge", gate: "tools/ship/tsncWebgpuDecode-selfcheck.mjs",
+            why: "expects path.join(\"D\", \"low__a.tsnc\") against the file of bundleFiles, which tools/ship/tsncWebgpuDecode.mjs builds with path.join over the same folder and name; both sides are the platform's own spelling" }),
     ]),
     defects: Object.freeze([
         Object.freeze({ gate: "tools/ship/gateSweep-selfcheck.mjs", where: "cross-file",

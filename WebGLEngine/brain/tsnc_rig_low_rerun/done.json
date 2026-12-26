@@ -1,0 +1,16 @@
+{
+ "id": "tsnc-low-rerun",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 3516.053,
+ "files": [
+  "peerjob.log",
+  "rig-out/tsnc-own-sets-low--tsnc-own-sets-low.json",
+  "rig-out/tsnc-own-sets-low-part1.log",
+  "rig-out/tsnc-own-sets-low-report.json"
+ ],
+ "skipped": [],
+ "finished": "2026-12-22T08:20:43.611Z",
+ "note": ""
+}

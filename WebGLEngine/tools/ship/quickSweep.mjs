@@ -444,6 +444,15 @@ export const RECORD_HANDOVERS = Object.freeze([
                   "linux-x64-4c-16gb-46f962 and this box is linux-x64-4c-16gb-142c0d'); the shared record named 46f962, captured 2026-12-18T21:19:17.418Z. The untracked " +
                   "sweep-timings.local.json and sweep-rotation.local.json are deleted at the handover, as at v4818 and every row since; the tracked per-box record stays. " +
                   "46f962 held the record from v4937 to this row." }),
+    // 2026-12-25 (main merged into the rain garden's branch, on claude/wizardly-einstein-wr30pd) -- TO 46f962 AGAIN: the container came back on that host, and the garden's 37 gates had nowhere to be
+    // recorded, so recordDrift read "sweep timings" STALE and budgetEvidence, timingKind and recordDrift's own gate stood red. Keith chose the handover in the session. A chat whose
+    // container is still 142c0d hands the record back with a row of its own before it writes. No version number is given here: the publishing chat assigns those.
+    Object.freeze({ at: "2026-12-25 (the rain garden)", from: "linux-x64-4c-16gb-142c0d", to: "linux-x64-4c-16gb-46f962",
+        decidedBy: "Keith",
+        evidence: "Keith's answer \"Move the time record\" to \"May I move the record of check times to the machine I'm on now, on the garden's branch?\" on 2026-12-25. boxId() reads " +
+                  "linux-x64-4c-16gb-46f962 (timingsTarget answered 'the record belongs to linux-x64-4c-16gb-142c0d and this box is linux-x64-4c-16gb-46f962'); the shared record named 142c0d, " +
+                  "captured 2026-12-18T21:19:17.418Z. The untracked sweep-timings.local.json and sweep-rotation.local.json are deleted at the handover, as at v4818 and every row since; the " +
+                  "tracked per-box record stays. 142c0d held the record from 2026-12-21 (Round P) to this row." }),
 ]);
 
 /** The box that may write a record whose `host` reads `host`, after following every handover. */

@@ -1,5 +1,5 @@
 // WebGLEngine/tools/ship/tsncRigStudy.mjs -- UNNUMBERED. Export-free command (the logic is tools/ship/tsncRig.mjs, held by tools/ship/tsncRig-selfcheck.mjs): one preset of Intel's TSNC encoder and decoder on the nine texture sets.
-//   node tools/ship/tsncRigStudy.mjs --preset smoke|low|high [--cache <folder kept between attempts>]
+//   node tools/ship/tsncRigStudy.mjs --preset smoke|low|high|smoke-mips|low-mips [--cache <folder kept between attempts>]
 // Reads SWEK_TSNC_BIN (the folder with tsnc-encoder and tsnc-decoder; default ~/.swek/tsnc/bin), SWEK_TSNC_SETS (the nine sets made by tools/ship/tsncSets/prep.py; default ~/.swek/tsnc/sets) and SWEK_PYTHON (default `py -3` on
 // Windows, else python3; without numpy, pillow and scikit-image the bundles are made and timed but not scored). Writes render/tsnc-own-sets-<preset>.json (the one file a study job hands back) and exits 1 if anything failed.
 "use strict";
@@ -23,7 +23,7 @@ const run = (cmd, args, { timeoutS }) => {
     const t = Date.now(), r = spawnSync(cmd, args, { encoding: "utf8", timeout: timeoutS * 1000, maxBuffer: 256 * 1024 * 1024, windowsHide: true });
     return { code: r.status === null ? 1 : r.status, stdout: r.stdout || "", stderr: (r.stderr || "") + (r.error ? `\n${r.error.message}` : ""), ms: Date.now() - t, timedOut: !!(r.error && r.error.code === "ETIMEDOUT") };
 };
-const io = { run, exists: (p) => fs.existsSync(p), read: (p) => (p.endsWith(".json") ? fs.readFileSync(p, "utf8") : fs.readFileSync(p)), write: (p, d) => fs.writeFileSync(p, d), size: (p) => fs.statSync(p).size, mkdir: (p) => fs.mkdirSync(p, { recursive: true }) };
+const io = { run, exists: (p) => fs.existsSync(p), read: (p) => (p.endsWith(".json") ? fs.readFileSync(p, "utf8") : fs.readFileSync(p)), write: (p, d) => fs.writeFileSync(p, d), rmdir: (p) => fs.rmSync(p, { recursive: true, force: true }), size: (p) => fs.statSync(p).size, mkdir: (p) => fs.mkdirSync(p, { recursive: true }) };
 const py = process.env.SWEK_PYTHON ? { cmd: process.env.SWEK_PYTHON, args: [] } : process.platform === "win32" ? { cmd: "py", args: ["-3"] } : { cmd: "python3", args: [] };
 const probe = run(py.cmd, [...py.args, "-c", "import numpy, PIL, skimage"], { timeoutS: 60 });
 const env = { bin: process.env.SWEK_TSNC_BIN || path.join(home, "bin"), sets: process.env.SWEK_TSNC_SETS || path.join(home, "sets"), cache, python: probe.code === 0 ? py : null, scoreScript: path.join(ENG, "tools", "ship", "tsncSets", "score_tsnc.py") };

@@ -24,9 +24,10 @@
   <div id="cap">Kenney kit on the GPU: the racing city's vendored models through gfx/device.js</div>
   <div id="be">requesting a device&hellip;</div>
   <div id="sub">yaw <input id="yaw" type="number" value="0" min="0" max="360" step="15"> deg &middot; <label><input type="checkbox" id="racing" checked> racing kit</label> &middot; <label><input type="checkbox" id="city" checked> city kit (drawn at 10 x)</label>
+    &middot; <label><input type="checkbox" id="wood"> wooden toys</label> <span id="woodSet" style="visibility:hidden">rings <input id="rings" type="range" min="1" max="9" step="0.5" value="4.5"> fibres <input id="fibers" type="range" min="0" max="1" step="0.05" value="0.3"></span>
     &middot; <a href="?webgl=1">force WebGL2</a><br>
-    <span id="tick">loading the kits&hellip;</span> &middot; <span id="pick">click a model to name it</span> &middot; drag to orbit, wheel to dolly<br>
-    Starter-Kit-Racing and Starter-Kit-City-Builder are MIT, (c) Kenney (LICENSE and PROVENANCE.md under vendor/kenney-racing and vendor/kenney-city); each README calls the models CC0.</div>
+    <span id="tick">loading the kits&hellip;</span> &middot; <span id="pick">click a model to name it</span> &middot; double-click to look at it &middot; drag to orbit, wheel to dolly<br>
+    Starter-Kit-Racing and Starter-Kit-City-Builder are MIT, (c) Kenney (LICENSE and PROVENANCE.md under vendor/kenney-racing and vendor/kenney-city); each README calls the models CC0. The wood is a formula, not a picture: "wood" from boytchev/tsl-textures (MIT, (c) 2024 Pavel Boytchev), ported in render/solidWood.mjs.</div>
 </div>
 <canvas id="c"></canvas>
 <script type="module" src="/ui/originNotice.js"></script>
@@ -55,7 +56,8 @@ function rebuild() {
   // one scene draws both kits: merge the two loads' models and colours under one ranges map
   const loaded = { models: new Map([...kits.racing.models, ...kits.city.models]), colours: new Map([...kits.racing.colours, ...kits.city.colours]), ranges: new Map([...kits.racing.ranges, ...kits.city.ranges]) };
   const t0 = performance.now();
-  scene = kitScene(device, loaded, placements, G, L);
+  const wooden = $("wood").checked; $("woodSet").style.visibility = wooden ? "visible" : "hidden";   // the space stays, so the picture does not jump
+  scene = kitScene(device, loaded, placements, G, L, wooden ? { wood: () => ({ rings: +$("rings").value, fibers: +$("fibers").value }) } : {});
   const tris = placements.reduce((s, p) => s + (kits.racing.models.get(p.file) || kits.city.models.get(p.file)).tris, 0);
   $("tick").textContent = `${placements.length} placements in ${scene.kitFleets.length} fleets, ${tris.toLocaleString()} triangles, scene built in ${(performance.now() - t0).toFixed(0)} ms; racing ${kits.racing.hash}, city ${kits.city.hash}`;
   dirty = true;
@@ -74,8 +76,15 @@ async function main() {
     if (failed.length) fail("models that did not load: " + failed.map((f) => f.file + " (" + f.error + ")").join(", "));
     beEl.textContent += ` -- ${kits.racing.models.size} racing and ${kits.city.models.size} city models loaded in ${(performance.now() - t0).toFixed(0)} ms`;
   } catch (e) { return fail("loading the kits threw: " + e.message); }
+  if (new URLSearchParams(location.search).get("wood") === "1") $("wood").checked = true;
   rebuild();
-  for (const id of ["yaw", "racing", "city"]) $(id).addEventListener("change", rebuild);
+  for (const id of ["yaw", "racing", "city", "wood"]) $(id).addEventListener("change", rebuild);
+  for (const id of ["rings", "fibers"]) $(id).addEventListener("input", () => { dirty = true; });
+  cvs.addEventListener("dblclick", (e) => {   // the model nearest the pointer on screen becomes the centre of the view
+    const r = cvs.getBoundingClientRect(), mx = (e.clientX - r.left) / r.width * 2 - 1, my = 1 - (e.clientY - r.top) / r.height * 2; let best = null, bd = Infinity;
+    for (const p of placements) { const m = camNow.viewProj, [x, y, z] = p.pos, w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w <= 0) continue; const d = Math.hypot((m[0] * x + m[4] * y + m[8] * z + m[12]) / w - mx, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w - my); if (d < bd) { bd = d; best = p; } }
+    if (best) { centre = [best.pos[0], 2, best.pos[2]]; dist = 20; dirty = true; }
+  });
   cvs.addEventListener("pointerdown", (e) => { dragging = [e.clientX, e.clientY]; moved = 0; });
   cvs.addEventListener("pointerup", (e) => {
     if (moved < 4 && scene && scene.pick) {

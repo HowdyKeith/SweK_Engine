@@ -1,0 +1,23 @@
+{
+ "study": "tsnc-sphere",
+ "mode": "fly",
+ "verdict": "FLOWN",
+ "partsOk": true,
+ "exits": [
+  0
+ ],
+ "seconds": 55.536,
+ "host": "Greener",
+ "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
+ "cores": 12,
+ "platform": "win32",
+ "node": "v24.15.0",
+ "results": [
+  {
+   "file": "render/tsnc-sphere.json",
+   "returned": "tsnc-sphere--tsnc-sphere.json",
+   "bytes": 85865,
+   "sha256": "3fe75736b56f4f51b088f00f187c388213821800cdff69b833c0685fe71e11eb"
+  }
+ ]
+}

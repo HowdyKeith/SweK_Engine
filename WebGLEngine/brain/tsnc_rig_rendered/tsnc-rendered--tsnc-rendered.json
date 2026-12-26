@@ -1,0 +1,403 @@
+{
+ "study": "tsnc-rendered",
+ "ok": true,
+ "problems": [],
+ "size": 2048,
+ "lights": {
+  "high": [
+   0.40557978767263886,
+   0.4055797876726388,
+   0.8191520442889918
+  ],
+  "raking": [
+   -0.9076733711903687,
+   -0.3303660895493521,
+   0.25881904510252074
+  ]
+ },
+ "sets": {
+  "photo__brick_wall_005": {
+   "hash": {
+    "diff": "5bd1ab9cbc871633",
+    "norm": "d713f283c1d8a694",
+    "arm": "5f8e632ffc0ce240"
+   },
+   "codecs": {
+    "low": {
+     "maps": {
+      "diff": 30.55,
+      "norm": 26.59,
+      "arm": 32.65
+     },
+     "high": {
+      "flip": 0.08217,
+      "psnr": 30.34
+     },
+     "raking": {
+      "flip": 0.07989,
+      "psnr": 29.32
+     },
+     "flip": 0.08103
+    },
+    "high": {
+     "maps": {
+      "diff": 33.27,
+      "norm": 30.04,
+      "arm": 35.01
+     },
+     "high": {
+      "flip": 0.05901,
+      "psnr": 33.61
+     },
+     "raking": {
+      "flip": 0.05333,
+      "psnr": 32.73
+     },
+     "flip": 0.05617
+    }
+   },
+   "seconds": 73
+  },
+  "photo__fabric_pattern_07": {
+   "hash": {
+    "diff": "ad533e1e64bdc6e8",
+    "norm": "617dae4c85571e94",
+    "arm": "85a1d889c1d8327f"
+   },
+   "codecs": {
+    "low": {
+     "maps": {
+      "diff": 26.91,
+      "norm": 31.7,
+      "arm": 32.07
+     },
+     "high": {
+      "flip": 0.10193,
+      "psnr": 29.51
+     },
+     "raking": {
+      "flip": 0.08613,
+      "psnr": 30.69
+     },
+     "flip": 0.09403
+    },
+    "high": {
+     "maps": {
+      "diff": 30.28,
+      "norm": 34.29,
+      "arm": 36.06
+     },
+     "high": {
+      "flip": 0.06521,
+      "psnr": 33.16
+     },
+     "raking": {
+      "flip": 0.06304,
+      "psnr": 32.83
+     },
+     "flip": 0.06413
+    }
+   },
+   "seconds": 72
+  },
+  "photo__rusty_metal_02": {
+   "hash": {
+    "diff": "093d01d3c148b247",
+    "norm": "eecef90930c664aa",
+    "arm": "ce244b02f55d57c2"
+   },
+   "codecs": {
+    "low": {
+     "maps": {
+      "diff": 32.9,
+      "norm": 39.97,
+      "arm": 35.38
+     },
+     "high": {
+      "flip": 0.05947,
+      "psnr": 35.7
+     },
+     "raking": {
+      "flip": 0.05447,
+      "psnr": 36.33
+     },
+     "flip": 0.05697
+    },
+    "high": {
+     "maps": {
+      "diff": 36.89,
+      "norm": 42.55,
+      "arm": 38.82
+     },
+     "high": {
+      "flip": 0.03629,
+      "psnr": 39.52
+     },
+     "raking": {
+      "flip": 0.03611,
+      "psnr": 39.77
+     },
+     "flip": 0.0362
+    }
+   },
+   "seconds": 73
+  },
+  "photo__wood_planks_grey": {
+   "hash": {
+    "diff": "fed877d5ef88c372",
+    "norm": "c7d833b516ceff9b",
+    "arm": "97cccadd5aa7558a"
+   },
+   "codecs": {
+    "low": {
+     "maps": {
+      "diff": 34.45,
+      "norm": 33.77,
+      "arm": 37.15
+     },
+     "high": {
+      "flip": 0.04749,
+      "psnr": 35.65
+     },
+     "raking": {
+      "flip": 0.04141,
+      "psnr": 36.53
+     },
+     "flip": 0.04445
+    },
+    "high": {
+     "maps": {
+      "diff": 37.59,
+      "norm": 37.23,
+      "arm": 40.75
+     },
+     "high": {
+      "flip": 0.03455,
+      "psnr": 38.79
+     },
+     "raking": {
+      "flip": 0.0299,
+      "psnr": 39.62
+     },
+     "flip": 0.03222
+    }
+   },
+   "seconds": 73
+  },
+  "proc__brick": {
+   "hash": {
+    "diff": "2dcf86b6908ba4a4",
+    "norm": "dd0320332af796b2",
+    "arm": "ea8242d8a44b62b0"
+   },
+   "codecs": {
+    "low": {
+     "maps": {
+      "diff": 32.16,
+      "norm": 28.47,
+      "arm": 31.65
+     },
+     "high": {
+      "flip": 0.06027,
+      "psnr": 33.9
+     },
+     "raking": {
+      "flip": 0.06157,
+      "psnr": 30.47
+     },
+     "flip": 0.06092
+    },
+    "high": {
+     "maps": {
+      "diff": 38.88,
+      "norm": 33.07,
+      "arm": 39.28
+     },
+     "high": {
+      "flip": 0.02841,
+      "psnr": 39.99
+     },
+     "raking": {
+      "flip": 0.03784,
+      "psnr": 35.38
+     },
+     "flip": 0.03313
+    }
+   },
+   "seconds": 74
+  },
+  "proc__cloth": {
+   "hash": {
+    "diff": "2be8e2d1cd26ffe1",
+    "norm": "ca66110466bf08ba",
+    "arm": "aac52ef8664892f1"
+   },
+   "codecs": {
+    "low": {
+     "maps": {
+      "diff": 38.44,
+      "norm": 29.17,
+      "arm": 33.09
+     },
+     "high": {
+      "flip": 0.03365,
+      "psnr": 37.83
+     },
+     "raking": {
+      "flip": 0.04965,
+      "psnr": 31.76
+     },
+     "flip": 0.04165
+    },
+    "high": {
+     "maps": {
+      "diff": 41.14,
+      "norm": 32.82,
+      "arm": 35.58
+     },
+     "high": {
+      "flip": 0.02589,
+      "psnr": 41.02
+     },
+     "raking": {
+      "flip": 0.03457,
+      "psnr": 35.5
+     },
+     "flip": 0.03023
+    }
+   },
+   "seconds": 74
+  },
+  "proc__metal": {
+   "hash": {
+    "diff": "ed33ffa95e4fae98",
+    "norm": "eefdcafa1f5836ff",
+    "arm": "750e3c51bea4c9cf"
+   },
+   "codecs": {
+    "low": {
+     "maps": {
+      "diff": 35.33,
+      "norm": 24.08,
+      "arm": 32.29
+     },
+     "high": {
+      "flip": 0.11812,
+      "psnr": 24.47
+     },
+     "raking": {
+      "flip": 0.05476,
+      "psnr": 28.74
+     },
+     "flip": 0.08644
+    },
+    "high": {
+     "maps": {
+      "diff": 38.46,
+      "norm": 31.52,
+      "arm": 36
+     },
+     "high": {
+      "flip": 0.08577,
+      "psnr": 27.21
+     },
+     "raking": {
+      "flip": 0.02909,
+      "psnr": 33.84
+     },
+     "flip": 0.05743
+    }
+   },
+   "seconds": 74
+  },
+  "proc__rock": {
+   "hash": {
+    "diff": "ea8b596ec79a2d54",
+    "norm": "96ab6fa6a21c8a31",
+    "arm": "8d5257be085374e4"
+   },
+   "codecs": {
+    "low": {
+     "maps": {
+      "diff": 39.51,
+      "norm": 27.36,
+      "arm": 35.69
+     },
+     "high": {
+      "flip": 0.03386,
+      "psnr": 36.9
+     },
+     "raking": {
+      "flip": 0.04936,
+      "psnr": 30.31
+     },
+     "flip": 0.04161
+    },
+    "high": {
+     "maps": {
+      "diff": 41.65,
+      "norm": 30.98,
+      "arm": 37.57
+     },
+     "high": {
+      "flip": 0.02602,
+      "psnr": 39.92
+     },
+     "raking": {
+      "flip": 0.03908,
+      "psnr": 33.13
+     },
+     "flip": 0.03255
+    }
+   },
+   "seconds": 74
+  },
+  "proc__wood": {
+   "hash": {
+    "diff": "b1a47a7c0d686cb9",
+    "norm": "379a959948b3b565",
+    "arm": "8c46b7196d75425c"
+   },
+   "codecs": {
+    "low": {
+     "maps": {
+      "diff": 37.83,
+      "norm": 26.81,
+      "arm": 35.27
+     },
+     "high": {
+      "flip": 0.0448,
+      "psnr": 34.03
+     },
+     "raking": {
+      "flip": 0.05618,
+      "psnr": 30.87
+     },
+     "flip": 0.05049
+    },
+    "high": {
+     "maps": {
+      "diff": 38.59,
+      "norm": 30.85,
+      "arm": 36.11
+     },
+     "high": {
+      "flip": 0.03347,
+      "psnr": 37.14
+     },
+     "raking": {
+      "flip": 0.0406,
+      "psnr": 35.02
+     },
+     "flip": 0.03704
+    }
+   },
+   "seconds": 74
+  }
+ },
+ "minutes": 3.7,
+ "host": "Greener",
+ "platform": "win32",
+ "node": "v24.15.0",
+ "at": "2026-12-22T22:13:45.538Z"
+}

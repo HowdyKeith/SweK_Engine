@@ -16,7 +16,8 @@
 // *** MEASURED ON INTEL'S OWN FILES (not part of this gate -- 28 MB bundles and 64 MB images are not in the tree; set SWEK_TSNC_DATA to a folder holding
 //     test1.tsnc and default_mat_0_ref_{diff,norm,arm}.bmp to run section 9). Decoding test1.tsnc with decodeCpu at 4096x4096 against the three 4096x4096
 //     references: PSNR 34.97 / 39.80 / 41.84 dB (30 s in JavaScript). At 1024 against the references box-filtered to 1024: 30.46 / 43.59 / 42.36 dB. The
-//     first image is the albedo (a numbered-circle calibration pattern), the second the tangent-space normal, the third ARM. In a browser on SwiftShader the
+//     (2026-12-22) test2.tsnc, 32 wide: 35.02 / 40.33 / 42.13 dB at 4096 from the WGSL decode too, 30.87 / 43.82 / 43.04 at 1024. Section 9 holds both files at 1024 and both WGSL forms at 256.
+//     The first image is the albedo (a numbered-circle calibration pattern), the second the tangent-space normal, the third ARM. In a browser on SwiftShader the
 //     WGSL decode of the same file differs from decodeCpu by at most 1 in 8 bits, at 9 to 73 values in a million.
 //
 // *** A FAULT THAT SHAPED THE WGSL (measured, Dawn on SwiftShader): a bc1-rgba-unorm texture sampled from a COMPUTE shader returns zeros (a 4x4 texture with
@@ -24,6 +25,8 @@
 //     shader and gave a plausible-looking wrong answer (the normal image still scored 49 dB, because a normal map is nearly one flat colour and an
 //     all-zero input decodes to it). The decoder is now a render pass, and section 8 compares it to the JavaScript decoder on a synthetic bundle.
 //
+// 2026-12-22: section 8 decodes with both forms of the network, on two bundles, and reads which shader was compiled, because the two forms' images agree and cannot show it. Its sabotages are G1 to G10 in
+// tools/ship/tsncPackedDecode-selfcheck.mjs's header.
 // SABOTAGES (each run, watched go red by name, restored):
 //   S1  runNetwork indexed weights r*rowStride + c (row-major) ......... 3 red (sections 3 and 5, and the GPU parity row).
 //   S2  mipFor off by one (>= became >) ................................ 2 red (section 4 and the GPU parity row).
@@ -36,7 +39,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./tsncDecode.js";
-import { tsncWgsl, paramWords, weightFloats } from "./tsncGpu.js";
+import { tsncWgsl, paramWords, weightFloats, decoderWgsl, NETS } from "./tsncGpu.js";
 import { runInEngineOrigin, webgpuSkipReason } from "../tools/ship/webgpuHarness.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -180,6 +183,13 @@ console.log("7. tsncGpu: the uniform words match the WGSL struct, the shader tex
     const s3 = tsncWgsl(3), s4 = tsncWgsl(4), s1 = tsncWgsl(1);
     ok("the fragment output struct has exactly one @location per image", (s3.match(/@location\(\d\) o\d:/g) || []).length === 3 && (s4.match(/@location\(\d\) o\d:/g) || []).length === 4 && (s1.match(/@location\(\d\) o\d:/g) || []).length === 1);
     ok("the shader samples with textureSampleLevel in a @fragment entry and never uses a compute entry (the compute form read zeros from BC1 under Dawn/SwiftShader)", /@fragment fn fs/.test(s3) && !/@compute/.test(s3) && /textureSampleLevel\(lat0/.test(s3));
+    // the packed form: one text per bundle SHAPE
+    const p = decoderWgsl(b, 8, 8, "packed"), other = { ...b, layers: b.layers.map((L) => ({ ...L, weights: L.weights.map((x) => x + 1) })) };
+    ok("two forms of the network, loops and packed; loops is tsncWgsl's text, whatever the bundle", JSON.stringify(NETS) === '["loops","packed"]' && decoderWgsl(b, 8, 8, "loops") === s3);
+    ok("packed: one output per image, no loop, no storage buffer; other weights in the same sizes give the same text, another output size or activation another", (p.match(/@location\(\d\) o\d:/g) || []).length === 3 && !/\bfor\b|storage/.test(p)
+        && decoderWgsl(other, 8, 8, "packed") === p && decoderWgsl(b, 16, 16, "packed") !== p && decoderWgsl({ ...b, activation: 1 }, 8, 8, "packed") !== p);
+    let threw = ""; try { decoderWgsl(b, 8, 8, "vector"); } catch (e) { threw = e.message; }
+    ok("a form that does not exist is refused by name", /no net "vector"/.test(threw), threw);
 }
 
 // ---- 8. the WGSL decoder against decodeCpu, in a browser (SKIP when none can be launched) ----
@@ -191,17 +201,21 @@ console.log("8. the WGSL decoder against decodeCpu on a synthetic bundle (browse
     const mat = (r, c, s) => Array.from({ length: r }, () => Array.from({ length: c }, () => (rnd() - 0.5) * s));
     const L = [{ width: 16, height: 12, weightsColMajor: colMajor(mat(16, 12, 0.6)), bias: Array.from({ length: 16 }, () => rnd() * 0.3) }, { width: 16, height: 16, weightsColMajor: colMajor(mat(16, 16, 0.5)), bias: Array.from({ length: 16 }, () => rnd() * 0.3) }, { width: 9, height: 16, weightsColMajor: colMajor(mat(9, 16, 0.5)), bias: Array.from({ length: 9 }, () => 0.4 + rnd() * 0.2) }];
     const file = build({ layers: L, latents: [lat(64, 64, 7), lat(64, 64, 7), lat(32, 32, 6), lat(32, 32, 6)] });
+    // and one whose sizes are no multiple of four and whose latents are two: 6->10->7->12, SiLU, four images (the packed form pads all of that with zeros)
+    const odd = build({ activation: 1, latents: [lat(64, 64, 7), lat(32, 32, 6)], layers: [[10, 6, 0.6, 0.3], [7, 10, 0.5, 0.3], [12, 7, 0.5, 0]].map(([w, h, s, q]) => ({ width: w, height: h, weightsColMajor: colMajor(mat(w, h, s)), bias: Array.from({ length: w }, () => (q ? rnd() * q : 0.5)) })) });
     const why = webgpuSkipReason();
     if (why) skip("WGSL decode equals decodeCpu", why);
     else {
-        const r = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 120000, args: { b64: Buffer.from(file).toString("base64"), sizes: [64, 16, 128] }, script: `async (a) => {
+        const r = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 120000, args: { files: [file, odd].map((f) => Buffer.from(f).toString("base64")), sizes: [64, 16, 128] }, script: `async (a) => {
             const T = await import("/render/tsncDecode.js"), G = await import("/render/tsncGpu.js");
             if (!navigator.gpu) return { skip: "no navigator.gpu" }; const ad = await navigator.gpu.requestAdapter(); if (!ad) return { skip: "no adapter" };
             if (!ad.features.has("texture-compression-bc")) return { skip: "adapter lacks texture-compression-bc" };
             const dev = await ad.requestDevice({ requiredFeatures: ["texture-compression-bc"] }); const errs = []; dev.onuncapturederror = (e) => errs.push(e.error.message.slice(0, 200));
-            const bin = atob(a.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-            const b = T.parseTsnc(u8), up = G.uploadBundle(dev, b), out = [];
-            for (const N of a.sizes) { const r = await G.decodeGpu(dev, b, up, N), cpu = T.decodeCpu(b, N); for (let k = 0; k < b.images; k++) { const g = await G.readTexture(dev, r.tex[k], N); let mx = 0, over = 0; for (let i = 0; i < g.length; i++) { const d = Math.abs(g[i] - cpu[k][i]); if (d > mx) mx = d; if (d > 1) over++; } out.push({ N, k, mx, over }); } }
+            const texts = [], mk = dev.createShaderModule.bind(dev); dev.createShaderModule = (d) => { texts.push(d.code); return mk(d); };   // which form was really compiled
+            const out = [], asked = [undefined, ...G.NETS.map((net) => ({ net }))];   // no options at all is the default
+            for (const [f, b64] of a.files.entries()) { const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+            const b = T.parseTsnc(u8), up = G.uploadBundle(dev, b);
+            for (const N of a.sizes) for (const o of asked) { texts.length = 0; const r = await G.decodeGpu(dev, b, up, N, N, o), ran = !texts.length || !/struct Out/.test(texts[0]) ? "kept" : texts[0].includes("PackedNet") ? "packed" : "loops", cpu = T.decodeCpu(b, N); for (let k = 0; k < b.images; k++) { const g = await G.readTexture(dev, r.tex[k], N); let mx = 0, over = 0; for (let i = 0; i < g.length; i++) { const d = Math.abs(g[i] - cpu[k][i]); if (d > mx) mx = d; if (d > 1) over++; } out.push({ f, net: o ? o.net : "default", ran, N, k, mx, over }); } } up.destroy(); }
             return { out, errs, keep: ad.features.size >= 0 }; }` });
         if (r.skipped) skip("WGSL decode equals decodeCpu", r.reason);
         else if (!r.ok) ok("the browser run completed", false, String(r.reason || "").slice(0, 200));
@@ -209,24 +223,39 @@ console.log("8. the WGSL decoder against decodeCpu on a synthetic bundle (browse
         else {
             const res = r.result;
             ok("no GPU validation errors", res.errs.length === 0, res.errs.join("; "));
-            const rows = res.out; ok(`all ${rows.length} (size x image) comparisons ran: 64, 16 and 128 (an upsample past the 64 latents), three images each`, rows.length === 9);
-            const worst = Math.max(...rows.map((x) => x.mx)), over = rows.reduce((a, x) => a + x.over, 0);
-            ok("the WGSL output differs from decodeCpu by at most 1 in 8 bits on every pixel of every image (float32 against float64 rounding)", worst <= 1 && over === 0, `worst ${worst}, values over 1: ${over}`);
+            const rows = res.out; ok(`all ${rows.length} comparisons ran: 64, 16 and 128 (an upsample past the 64 latents), three images of the first bundle and four of the second, by default and in each form`, rows.length === 63);
+            // by default, then loops, then packed, at each size: what was compiled. The images agree, so they cannot show which form ran.
+            const seq = [0, 1].map((f) => rows.filter((x) => x.f === f && x.k === 0).map((x) => x.ran).join(" "));
+            ok("the default is packed (brain/TSNC_RIG_RUNSHEET.md RESULT 13), loops runs loops, and a text this device has compiled is not compiled again: packed once per bundle and size, loops once per image count", seq.every((q) => q === "packed loops kept packed kept kept packed kept kept"), seq.join(" | "));
+            for (const net of ["default", ...NETS]) for (const f of [0, 1]) { const q = rows.filter((x) => x.net === net && x.f === f), worst = Math.max(...q.map((x) => x.mx)), over = q.reduce((a, x) => a + x.over, 0);
+                ok(`${net}, ${f ? "6->10->7->12 SiLU, two latents, four images" : "12->16->16->9 ReLU, four latents"}: differs from decodeCpu by at most 1 in 8 bits on every pixel of every image (float32 against float64 rounding)`, q.length > 0 && worst <= 1 && over === 0, `worst ${worst}, values over 1: ${over}`); }
         }
     }
 }
 
 // ---- 9. Intel's own files, when present ----
-console.log("9. Intel's test bundle against its reference images (SWEK_TSNC_DATA)");
+console.log("9. Intel's test bundles against its reference images (SWEK_TSNC_DATA)");
 {
-    const dir = process.env.SWEK_TSNC_DATA;
-    if (!dir) skip("test1.tsnc against the three 4096x4096 references", "set SWEK_TSNC_DATA to a folder holding test1.tsnc and default_mat_0_ref_{diff,norm,arm}.bmp (Git LFS files in intel/tsnc tests/data)");
+    const dir = process.env.SWEK_TSNC_DATA, N = 1024;
+    if (!dir) skip("test1.tsnc and test2.tsnc against the three 4096x4096 references", "set SWEK_TSNC_DATA to a folder holding both bundles and default_mat_0_ref_{diff,norm,arm}.bmp (Git LFS files in intel/tsnc tests/data)");
     else {
-        const b = T.parseTsnc(fs.readFileSync(path.join(dir, "test1.tsnc"))), N = 1024, imgs = T.decodeCpu(b, N);
         const box = (src, W) => { const f = W / N, out = new Uint8Array(N * N * 4); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const s = [0, 0, 0]; for (let j = 0; j < f; j++) for (let i = 0; i < f; i++) { const p = ((y * f + j) * W + x * f + i) * 4; s[0] += src[p]; s[1] += src[p + 1]; s[2] += src[p + 2]; } const q = (y * N + x) * 4; out[q] = Math.round(s[0] / (f * f)); out[q + 1] = Math.round(s[1] / (f * f)); out[q + 2] = Math.round(s[2] / (f * f)); out[q + 3] = 255; } return out; };
-        const want = [["diff", 30.46], ["norm", 43.59], ["arm", 42.36]];
-        want.forEach(([n, db], k) => { const bm = T.parseBmp(fs.readFileSync(path.join(dir, `default_mat_0_ref_${n}.bmp`))); const p = T.psnrRgb(imgs[k], box(bm.rgba, bm.width)); ok(`image ${k + 1} against ${n} (box-filtered to 1024): ${p.toFixed(2)} dB, recorded ${db}`, Math.abs(p - db) < 0.05); });
-        ok("test1.tsnc: 12 -> 16 -> 16 -> 9, relu, float16, four latents (4096, 4096, 2048, 2048), 27,963,545 bytes", b.layers.map((l) => l.height + ">" + l.width).join() === "12>16,16>16,16>9" && b.activation === 0 && b.valuesType === 1 && b.latents.map((l) => l.width).join() === "4096,4096,2048,2048" && b.fileBytes === 27963545);
+        const names = ["diff", "norm", "arm"], refs = names.map((n) => { const bm = T.parseBmp(fs.readFileSync(path.join(dir, `default_mat_0_ref_${n}.bmp`))); return box(bm.rgba, bm.width); });
+        for (const [file, h, bytes, want] of [["test1.tsnc", 16, 27963545, [30.46, 43.59, 42.36]], ["test2.tsnc", 32, 27965817, [30.87, 43.82, 43.04]]]) {
+            const raw = fs.readFileSync(path.join(dir, file)), b = T.parseTsnc(raw), imgs = T.decodeCpu(b, N);
+            ok(`${file}: 12 -> ${h} -> ${h} -> 9, relu, float16, four latents (4096, 4096, 2048, 2048), ${bytes.toLocaleString("en-US")} bytes`, b.layers.map((l) => l.height + ">" + l.width).join() === `12>${h},${h}>${h},${h}>9` && b.activation === 0 && b.valuesType === 1 && b.latents.map((l) => l.width).join() === "4096,4096,2048,2048" && b.fileBytes === bytes);
+            want.forEach((db, k) => { const p = T.psnrRgb(imgs[k], refs[k]); ok(`${file} image ${k + 1} against ${names[k]} (box-filtered to 1024): ${p.toFixed(2)} dB, recorded ${db}`, Math.abs(p - db) < 0.05); });
+            const why = webgpuSkipReason(); if (why) { skip(`${file}: WGSL equals decodeCpu at 256`, why); continue; }
+            const r = await runInEngineOrigin({ engineRoot: ENG, timeoutMs: 120000, args: { b64: raw.toString("base64") }, script: `async (a) => {
+                const T = await import("/render/tsncDecode.js"), G = await import("/render/tsncGpu.js"); const ad = navigator.gpu && await navigator.gpu.requestAdapter(); if (!ad || !ad.features.has("texture-compression-bc")) return { skip: "no adapter with texture-compression-bc" };
+                const dev = await ad.requestDevice({ requiredFeatures: ["texture-compression-bc"] }), errs = []; dev.onuncapturederror = (e) => errs.push(e.error.message.slice(0, 200));
+                const bin = atob(a.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+                const b = T.parseTsnc(u8), up = G.uploadBundle(dev, b), cpu = T.decodeCpu(b, 256), out = {};
+                for (const net of G.NETS) { const r = await G.decodeGpu(dev, b, up, 256, 256, { net }); let mx = 0; for (let k = 0; k < 3; k++) { const g = await G.readTexture(dev, r.tex[k], 256); for (let i = 0; i < g.length; i++) mx = Math.max(mx, Math.abs(g[i] - cpu[k][i])); } out[net] = mx; }
+                return { out, errs }; }` });
+            if (r.skipped || (r.result && r.result.skip)) skip(`${file}: WGSL equals decodeCpu at 256`, r.reason || r.result.skip);
+            else ok(`${file}: both WGSL forms differ from decodeCpu by at most 1 in 8 bits at 256 (SwiftShader; a real GPU reads BC1 differently, RESULT 9)`, r.ok && !r.result.errs.length && NETS.every((n) => r.result.out[n] <= 1), r.ok ? JSON.stringify(r.result) : String(r.reason).slice(0, 160));
+        }
     }
 }
 

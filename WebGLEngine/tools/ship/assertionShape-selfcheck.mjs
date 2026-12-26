@@ -35,6 +35,17 @@
 //  J. any parameter's typeof test counts, not the condition slot's  -> 1 RED: the other-parameter row
 // I and J read 1 because the async fixture and the calls-`detail` decoy are the only text of their kind.
 //
+// ---- 2026-12-25 (main merged into the rain garden's branch): alwaysCalls, THIRTEEN MORE, each in a copy of the module that this gate ran over; the copy with nothing changed read 0 red ----
+// The merged tree's first census said suspects 732, all arrows in the garden's twenty-seven gates, whose own helper calls its condition every time. The scan's mistake again; the module's note has it.
+//  K. the new rule is off                                           -> 6 RED: the garden's rows that need it, the tree's "no non-boolean" row (732 again) and the census record row
+//  L. any truthy result passes, not true alone                      -> 1 RED   M. the result may start as true                 -> 1 RED
+//  N. the call may sit anywhere in the try, behind an if as well    -> 1 RED   O. any parameter may be the one that is called  -> 1 RED
+//  P. every helper that calls is taken to await                     -> 3 RED   Q. none is                                      -> 5 RED: flyRainLife's async arrows with it
+//  R. another value may be held against true                        -> 1 RED   S. the call's brackets are not asked for        -> 1 RED
+//  T. the `let failed = 0;` before the helper is not read           -> 6 RED   U. the record's gates are one short             -> 1 RED
+//  V. a row nobody waits for passes, under a helper that awaits     -> 1 RED   W. only its async arrows are asked to wait        -> 1 RED
+// L to O, R and S read 1 because the six look-alikes share a row; it says which one was let through.
+//
 // *** AND TWO DEFECTS IN THIS ROUND'S OWN WORK WERE FOUND BY ITS OWN CHECKS RATHER THAN BY READING, WHICH IS
 // THE FIRST TIME THAT HAS HAPPENED THIS SESSION. *** The record check in section 4 asks that every shape the
 // record NAMES is a shape the detector can FIND, and it went red: a probe for `asyncIife` came back classified
@@ -55,7 +66,7 @@
 // rather than assumed into whichever camp would have made the sweep tidier.
 
 import {
-    gateFiles, signatureOf, suspectCalls, helperInvokes, census, reportLines, SIG, SHAPE,
+    gateFiles, signatureOf, suspectCalls, helperInvokes, helperAwaits, census, reportLines, SIG, SHAPE,
     SHAPE_AT_V4480 as REC, ENG,
     maskStrings, firstArgOf, looksLikeCondition,
 } from "./assertionShape.mjs";
@@ -218,6 +229,28 @@ ok("comments are stripped before the scan, so a shape DESCRIBED is not a shape F
     const read = vpx.filter((f) => fs.existsSync(f)).filter((f) => helperInvokes(fs.readFileSync(f, "utf8")));
     ok("the four VPX gates' real helpers read as calling their condition (the text the rule was written for)",
         read.length === 4, `${read.length} of 4`);
+}
+// 2026-12-25: the rain garden's helper, which calls its condition every time and passes on true alone. See alwaysCalls in the module.
+{
+    const line = ({ first = "false", call = "r = f();", test = "r === true", open = "", args = "what, f" } = {}) => "let failed = 0; c" + "onst " + OK + " = " + open + "(" + args + ") => { let r = " + first +
+        ", e = \"\"; try { " + call + " } catch (x) { e = String(x); } if (" + test + ") console.log(what); else { failed++; console.log(what + e); } };\n";
+    const arrow = OK + '("x", () => 1 === 2);', asyncArrow = OK + '("x", async () => 1 === 2);', seen = (helper, call) => { const src = helper + call; return suspectCalls(src, signatureOf(src)).map((s) => s.shape).join(",") || "nothing"; };
+    ok("!! a plain arrow under a helper that calls its condition EVERY TIME is not flagged, though the helper's own signature is not read",
+        signatureOf(line() + arrow) === SIG.unknown && seen(line(), arrow) === "nothing", seen(line(), arrow));
+    const waits = line({ open: "async ", call: "r = await f();" });
+    ok("!! ...an ASYNC arrow under it is flagged, unless the helper awaits what it calls",
+        seen(line(), asyncArrow) === SHAPE.asyncIife && seen(waits, "await " + asyncArrow) === "nothing" && seen(waits, "await " + arrow) === "nothing",
+        `not awaited: ${seen(line(), asyncArrow)}; awaited: ${seen(waits, "await " + asyncArrow)}`);
+    ok("!! ...and under a helper that awaits, a row that is not itself awaited is flagged, whatever its arrow: the gate can end before it has said FAIL",
+        seen(waits, asyncArrow) === SHAPE.asyncIife && seen(waits, arrow) === SHAPE.asyncIife, `async arrow: ${seen(waits, asyncArrow)}; plain arrow: ${seen(waits, arrow)}`);
+    const near = { "the call sits behind an if": { call: "if (e) r = f();" }, "it calls the name": { call: "r = what();" }, "the result starts as true": { first: "true" }, "anything truthy passes": { test: "r" },
+        "another value is held against true": { test: "e === true" }, "the condition is not called": { call: "r = f;" } };
+    const kept = Object.entries(near).filter(([, x]) => seen(line(x), arrow) === SHAPE.arrowNotInvoked).map(([k]) => k);
+    ok("!! ...and six helpers that look like it leave the arrow flagged: " + Object.keys(near).join("; "), kept.length === 6,
+        `${kept.length} of 6${Object.keys(near).filter((k) => !kept.includes(k)).map((k) => "; let through: " + k).join("")}`);
+    const real = gateFiles(ENG).map((f) => [path.basename(f), fs.readFileSync(f, "utf8")]).filter(([, s]) => signatureOf(s) === SIG.unknown && helperInvokes(s, SIG.unknown)), waiting = real.filter(([, s]) => helperAwaits(s, SIG.unknown));
+    ok("the garden's real helpers read as calling their condition, and one of them as awaiting it", real.length >= 27 && waiting.some(([n]) => n === "flyRainLife-selfcheck.mjs"),
+        `${real.length} files; awaiting: ${waiting.map(([n]) => n).join(", ") || "none"}`);
 }
 
 // ---- 3. WHAT THE TREE ACTUALLY SAYS ---------------------------------------------------------------------------

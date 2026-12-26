@@ -138,6 +138,9 @@ export const DERIVED = Object.freeze([
       noticeInFile: true },
     { path: "tools/plumeOctaveRef.m", upstream: "nagellab/AlvarezSalvado_ElementaryTransformations", spdx: "MIT", evidence: "MY TRANSCRIPTION of navigation_model_vec.m",
       noticeInFile: true },
+    // 2026-12-22: the rain garden's birch: a port of tsl-textures' wood, with its notice moved from render/solidWood-LICENSE.txt, which no register covered, into the file it is about, as splatSortGPU's is
+    { path: "render/solidWood.mjs", upstream: "boytchev/tsl-textures", spdx: "MIT", evidence: "The licence of the ported formula, whole",
+      noticeInFile: true },
 ]);
 
 /** The MIT sentence this round turned on, so a gate can assert against the words rather than a paraphrase. */

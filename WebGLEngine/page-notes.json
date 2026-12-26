@@ -505,6 +505,8 @@
   "brain/PINBALL6_WIP.md": "pinball round 6's registration and verdict (does the brain carry over to tables it was never trained on); later pinball rounds draw on it; nothing for a reader to run",
   "brain/PINBALL7_WIP.md": "pinball round 7's registration and verdict (can a brain play from a picture of the table instead of the ball's coordinates); later pinball rounds draw on it; nothing for a reader to run",
   "brain/PINBALL8_WIP.md": "pinball round 8's registration and verdict (does training on many tables play unseen tables better); later pinball rounds draw on it; nothing for a reader to run",
-  "brain/PINBALL9_WIP.md": "pinball round 9's registration and verdict (a brain told where the ball is relative to the flippers); later pinball rounds draw on it; nothing for a reader to run"
+  "brain/PINBALL9_WIP.md": "pinball round 9's registration and verdict (a brain told where the ball is relative to the flippers); later pinball rounds draw on it; nothing for a reader to run",
+  "brain/FLY_RAIN_WORLD_WIP.md": "the fly's rain garden (rain-garden.html names it in its header): the registrations of sections 1 to 19, each committed before its code, their verdicts and the hand-over; nothing for a reader to run",
+  "brain/TSNC_SUMMARY.md": "what the TSNC texture studies measured and what they support, results 1 to 15 in one place; a record of numbers read, nothing for a reader to run"
  }
 }

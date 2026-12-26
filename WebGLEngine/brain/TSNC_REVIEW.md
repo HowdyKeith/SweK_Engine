@@ -63,7 +63,7 @@ tsnc-vs-ktx2-measure).
 
 `render/tsncDecode.js` (reader, JavaScript decoder, size arithmetic, BMP and PSNR), `render/tsncGpu.js` (the WGSL decoder) and `tsnc-demo.html`
 (pick a bundle and optional reference images, decode at 256 to 4096, see each image beside its reference with an error image and PSNR, the bundle
-size against plain BC7/BC5/BC1, and the maps on a lit sphere). Gate: `render/tsncDecode-selfcheck.mjs`. Intel's licence is `render/tsnc-LICENSE.txt`.
+size against plain BC7/BC5/BC1, and the maps on a lit sphere). Gate: `render/tsncDecode-selfcheck.mjs`. Intel's licence is in the header of `render/tsncDecode.js`.
 Written from Intel's file-format document and the behaviour of their decode shader; no HLSL copied.
 
 Measured on Intel's own `test1.tsnc` (12 -> 16 -> 16 -> 9, relu, float16, four BC1 latents of 4096, 4096, 2048, 2048; 27,963,545 bytes):
@@ -76,7 +76,7 @@ Measured on Intel's own `test1.tsnc` (12 -> 16 -> 16 -> 9, relu, float16, four B
 
 Two faults found on the way, both recorded in the gate header: (1) a BC1 texture sampled from a COMPUTE shader returned zeros under Dawn/SwiftShader (fragment
 shaders read it fine), and the first, compute, version gave a plausible wrong answer because a normal map is nearly one colour; the decoder is now a render
-pass. (2) In that test browser, presenting a WebGPU canvas destroyed the device, so the sphere has been checked rendered to an offscreen texture and read back,
+pass. (2) [CORRECTED 2026-12-22: the flags did that, not the page, and the picture checked here was the sphere inside out; both in brain/TSNC_RIG_RUNSHEET.md under `tsnc-sphere`] In that test browser, presenting a WebGPU canvas destroyed the device, so the sphere has been checked rendered to an offscreen texture and read back,
 NOT as a live canvas. Whether the live canvas works is for a real browser on a real GPU to say.
 
-Still open: a real GPU (timing, and the live sphere), `test2.tsnc` (32-wide hidden layers; not decoded yet), bundles we encode ourselves (needs the Windows encoder).
+Still open when this was written, all since done [2026-12-22]: a real GPU (timing and the live sphere: RESULTS 9, 12 and 13 of brain/TSNC_RIG_RUNSHEET.md), `test2.tsnc` (32-wide hidden layers: decodes, in JavaScript and WGSL), bundles we encode ourselves (RESULTS 3 to 8).

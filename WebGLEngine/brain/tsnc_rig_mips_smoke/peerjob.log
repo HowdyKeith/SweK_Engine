@@ -1,0 +1,5 @@
+[study] tsnc-own-sets-smoke-mips (fly, 1 parts, 1 at once): TSNC with a mip chain (-GMC), one photo set at the preview preset: the bundle's size with mips, and each decoded mip level scored against the encoder's own generated level -- minutes
+[study] tsnc-own-sets-smoke-mips part 1/1: node tools/ship/tsncRigStudy.mjs --preset smoke-mips --cache C:\Users\howdy\.swek\peerjobs\cache\tsnc-own-sets-smoke-mips
+[study] tsnc-own-sets-smoke-mips part 1/1 exit 0 in 52.0 s
+[study] render/tsnc-own-sets-smoke-mips.json: produced, 5769 bytes, returned as rig-out/tsnc-own-sets-smoke-mips--tsnc-own-sets-smoke-mips.json
+[study] tsnc-own-sets-smoke-mips: FLOWN (52 s on 12 cores, node v24.15.0, win32); wrote rig-out/tsnc-own-sets-smoke-mips-report.json

@@ -10,6 +10,7 @@
   code { background:#161b22; padding:1px 5px; border-radius:4px; font-size:12.5px; }
   .wrap { display:flex; gap:20px; padding:20px 26px; flex-wrap:wrap; align-items:flex-start; }
   canvas { background:#111418; border:1px solid #1e2430; border-radius:6px; touch-action:none; cursor:grab; }
+  #view3 { display:none; }
   .side { flex:1; min-width:290px; max-width:420px; }
   .panel { background:#12161c; border:1px solid #1e2430; border-radius:6px; padding:14px 16px; }
   .panel + .panel { margin-top:12px; }
@@ -35,9 +36,15 @@
 
 <div class="wrap">
   <div>
-    <canvas id="view" width="640" height="560"></canvas>
-    <p class="note">Drag to rotate. Every line is a polygon edge, so the mesh you see is the mesh that exists —
-       watch the wall shatter into coplanar fragments that <b>settle</b> takes back.</p>
+    <canvas id="view" width="640" height="560"></canvas><canvas id="view3" width="640" height="560"></canvas>
+    <p style="margin:8px 0 0"><label style="display:inline">show as <select id="look">
+      <option value="edges">polygon edges</option>
+      <option value="wood">solid wood</option>
+    </select></label> <span id="lookNote" class="note"></span></p>
+    <p class="note">Drag to rotate, wheel to zoom. Every line is a polygon edge, so the mesh you see is the mesh that exists —
+       watch the wall shatter into coplanar fragments that <b>settle</b> takes back. As <b>solid wood</b> the same mesh is
+       coloured by a formula of the 3D point (<code>render/solidWood.mjs</code>, "wood" from boytchev/tsl-textures, MIT, &copy; 2024
+       Pavel Boytchev): no texture coordinates, so the grain in a hole is the grain that was inside the wall.</p>
   </div>
 
   <div class="side">
@@ -82,7 +89,10 @@
 import * as CSG from "./physics/mesh/meshCSG.mjs";
 import { blastWith, settleWith, BLAST_ENGINES, DEFAULT_BLAST_ENGINE } from "./physics/mesh/blastEngine.mjs";
 
-const cv = document.getElementById("view"), g = cv.getContext("2d");
+import { requestDevice } from "./gfx/device.js";
+import { wallScene, wallCamera } from "./render/solidWall.mjs";
+
+const cv = document.getElementById("view"), cv3 = document.getElementById("view3"), g = cv.getContext("2d");
 const $ = (id) => document.getElementById(id);
 const HALF = [4, 3, 0.35];
 let wall = CSG.boxPolys([0, 0, 0], HALF);
@@ -90,17 +100,39 @@ let seed = 1, shots = 0, lastMs = 0, settled = false, lastStats = null, bspSince
 const asked = new URLSearchParams(location.search).get("csg");
 $("engine").value = BLAST_ENGINES.includes(asked) ? asked : DEFAULT_BLAST_ENGINE;
 const V0 = CSG.volume(wall);
-let yaw = 0.7, pitch = -0.35, drag = null;
+let yaw = 0.7, pitch = -0.35, zoom = 1, drag = null;
 
 function project(p) {
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     const x = p[0] * cy - p[2] * sy, z0 = p[0] * sy + p[2] * cy;
     const y = p[1] * cp - z0 * sp, z = p[1] * sp + z0 * cp;
-    const d = 16, k = 520 / (d - z);
+    const d = 16, k = 520 * zoom / (d - z);
     return [cv.width / 2 + x * k, cv.height / 2 - y * k, z];
 }
 
+// the solid look: the wall as a mesh on the GPU, made again when the wall changes and drawn when something moved
+let gpu = null, opening = null, scene = null, sceneOf = null, queued = false;
+function openGpu() {   // one device however often it is asked for
+    const forced = new URLSearchParams(location.search).get("webgl") === "1";
+    return opening || (opening = requestDevice(cv3, forced ? { backend: "webgl2" } : { prefer: "webgpu" }).then((d) => (gpu = d), (e) => { opening = null; throw e; }));
+}
+function drawSolid() {
+    if (!gpu || queued) return; queued = true;
+    requestAnimationFrame(() => {
+        queued = false; if ($("look").value !== "wood") return;
+        if (sceneOf !== wall) { if (scene && scene.destroy) scene.destroy(); scene = wallScene(gpu, wall); sceneOf = wall; }
+        scene.frame({ ...wallCamera({ yaw, pitch, width: cv3.width, height: cv3.height, zoom }), clear: [0.067, 0.078, 0.094, 1] });
+    });
+}
+async function setLook() {
+    const wood = $("look").value === "wood"; $("lookNote").textContent = "";
+    if (wood) { try { await openGpu(); $("lookNote").textContent = "drawn on " + gpu.backend; } catch (e) { $("look").value = "edges"; $("lookNote").textContent = "no GPU device: " + e.message; } }
+    const on = $("look").value === "wood"; cv.style.display = on ? "none" : "block"; cv3.style.display = on ? "block" : "none"; draw();
+}
+$("look").onchange = setLook;
+
 function draw() {
+    if ($("look").value === "wood") return drawSolid();
     g.fillStyle = "#111418"; g.fillRect(0, 0, cv.width, cv.height);
     g.lineWidth = 1;
     // painter's order so the near face reads on top
@@ -180,12 +212,16 @@ for (const [id, el, fmt] of [["r", "rv", (v) => (v / 100).toFixed(2)], ["j", "jv
     $(id).oninput = () => { $(el).textContent = fmt(+$(id).value); };
     $(id).oninput();
 }
-cv.onpointerdown = (e) => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; };
-cv.onpointerup = () => { drag = null; cv.style.cursor = "grab"; };
-cv.onpointermove = (e) => {
+for (const c of [cv, cv3]) {
+c.addEventListener("wheel", (e) => { e.preventDefault(); zoom = Math.max(1, Math.min(6, zoom * Math.exp(-e.deltaY * 0.001))); draw(); }, { passive: false });
+c.onpointerdown = (e) => { drag = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); c.style.cursor = "grabbing"; };
+c.onpointerup = () => { drag = null; c.style.cursor = "grab"; };
+c.onpointermove = (e) => {
     if (!drag) return;
     yaw += (e.clientX - drag[0]) * 0.008; pitch += (e.clientY - drag[1]) * 0.008;
     pitch = Math.max(-1.4, Math.min(1.4, pitch)); drag = [e.clientX, e.clientY]; draw();
 };
+}
 draw(); show();
+if (new URLSearchParams(location.search).get("look") === "wood") { $("look").value = "wood"; setLook(); }
 </script>

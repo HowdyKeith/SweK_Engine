@@ -1,0 +1,5 @@
+[study] tsnc-rendered (fly, 1 parts, 1 at once): What TSNC low and high do to a lit picture of each of the nine texture sets, scored with the perceptual metric FLIP against the same picture from the source maps, on the bundles of the low and high studies; no GPU is used -- about ten minutes
+[study] tsnc-rendered part 1/1: node tools/ship/tsncRenderedStudy.mjs --cache C:\Users\howdy\.swek\peerjobs\cache\tsnc-rendered
+[study] tsnc-rendered part 1/1 exit 0 in 222.4 s
+[study] render/tsnc-rendered.json: produced, 6663 bytes, returned as rig-out/tsnc-rendered--tsnc-rendered.json
+[study] tsnc-rendered: FLOWN (222 s on 12 cores, node v24.15.0, win32); wrote rig-out/tsnc-rendered-report.json

@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- tsnc-demo.html -- UNNUMBERED (the version is chosen at ship time): DECODE AN INTEL TSNC TEXTURE BUNDLE IN THE BROWSER AND LOOK AT IT.
-     TSNC (Texture Set Neural Compression, github.com/intel/tsnc, MIT, Copyright (C) 2026 Intel Corporation; render/tsnc-LICENSE.txt) stores a whole PBR texture
+     TSNC (Texture Set Neural Compression, github.com/intel/tsnc, MIT, Copyright (C) 2026 Intel Corporation; the notice is in render/tsncDecode.js) stores a whole PBR texture
      set as a few small BC1 images plus a tiny three-layer network. This page reads a .tsnc file you choose, runs the network in WGSL on your GPU (or in JavaScript
      if the GPU lacks BC texture support), shows each decoded image beside its reference if you supply one, and puts the three maps on a lit sphere.
      THE LOGIC IS render/tsncDecode.js (reader, JavaScript oracle, size arithmetic, PSNR; gated by render/tsncDecode-selfcheck.mjs) AND render/tsncGpu.js (the WGSL).
@@ -70,15 +70,16 @@
 <script type="module">
 import { parseTsnc, decodeCpu, sizeReport, parseBmp, psnrRgb, ACTIVATION_NAMES } from "./render/tsncDecode.js";
 import { TSNC_GPU_FEATURE, uploadBundle, decodeGpu, readTexture, makeImageTexture, genMips } from "./render/tsncGpu.js";
+import { sphereMesh } from "./render/tsncMaterial.js";
 
 const $ = (id) => document.getElementById(id), logEl = $("log");
 const log = (s) => { logEl.textContent += s + "\n"; }, say = (s, cls = "") => { $("status").className = "note " + cls; $("status").textContent = s; };
 const MiB = (n) => (n / 1048576).toFixed(2) + " MiB";
-let bundle = null, refs = {}, device = null, gpuNote = "", sph = null, adapterRef = null;   // adapterRef: keep the adapter alive (a collected adapter took its instance with it in the test browser)
+let bundle = null, refs = {}, device = null, gpuNote = "", sph = null, lostWhy = null, adapterRef = null;   // adapterRef: keep the adapter alive (a collected adapter took its instance with it in the test browser)
 
-async function getDevice() {
-  if (device !== null) return device || null;
-  device = false;
+let opening = null;   // one shared promise: a Decode pressed while the device was still opening used to find "no device" and fall back to JavaScript
+function getDevice() { return opening || (opening = openDevice()); }
+async function openDevice() {
   try {
     if (!navigator.gpu) { gpuNote = window.isSecureContext ? "this browser has no WebGPU" : "WebGPU is hidden here because this address is not a secure context: open the page on localhost"; return null; }
     const ad = adapterRef = await navigator.gpu.requestAdapter(); if (!ad) { gpuNote = "WebGPU found no adapter"; return null; }
@@ -87,9 +88,10 @@ async function getDevice() {
     device = await ad.requestDevice({ requiredFeatures: feats, requiredLimits: lim });
     device.hasBC = feats.length > 0; if (!device.hasBC) gpuNote = "this GPU does not offer BC textures (" + TSNC_GPU_FEATURE + ")";
     device.onuncapturederror = (e) => log("GPU error: " + e.error.message.slice(0, 300));
+    device.lost.then((i) => { lostWhy = i.message || i.reason || "lost"; });
     device.lost.then((i) => log("device lost (" + i.reason + ", t=" + Math.round(performance.now()) + " ms): " + i.message));
     return device;
-  } catch (e) { gpuNote = "WebGPU failed: " + e.message; device = false; return null; }
+  } catch (e) { gpuNote = "WebGPU failed: " + e.message; device = null; return null; }
 }
 
 $("fBundle").onchange = async (e) => {
@@ -130,7 +132,7 @@ $("go").onclick = async () => {
     const dev = await getDevice(); const useGpu = $("path").value === "auto" && dev && dev.hasBC; let imgs, ms, how; gpuTex = null;
     if (useGpu) {
       say("uploading latents to the GPU ..."); const t0 = performance.now(); const up = uploadBundle(dev, bundle); await dev.queue.onSubmittedWorkDone(); const upMs = performance.now() - t0;
-      say("decoding " + N + "x" + N + " on the GPU ..."); const r = await decodeGpu(dev, bundle, up, N); ms = r.ms; how = `GPU (WGSL), upload ${upMs.toFixed(0)} ms, decode ${ms.toFixed(1)} ms`;
+      say("decoding " + N + "x" + N + " on the GPU ..."); const r = await decodeGpu(dev, bundle, up, N); ms = r.ms; how = `GPU (WGSL), upload ${upMs.toFixed(0)} ms, shader ${r.compileMs.toFixed(0)} ms, decode ${ms.toFixed(1)} ms`;
       imgs = []; for (const t of r.tex) imgs.push(await readTexture(dev, t, N)); gpuTex = r.tex; up.destroy();
     } else {
       if (N > 1024) { if (!confirm(`The JavaScript path takes about ${Math.round(N * N / 1048576 * 1.9)} s at ${N}x${N} and the page will freeze meanwhile. Continue?`)) { $("go").disabled = false; say("cancelled"); return; } }
@@ -175,11 +177,11 @@ struct U { mvp: mat4x4<f32>, model: mat4x4<f32>, light: vec4<f32>, eye: vec4<f32
 struct V { @builtin(position) pos: vec4<f32>, @location(0) uv: vec2<f32>, @location(1) wp: vec3<f32>, @location(2) n: vec3<f32>, @location(3) t: vec3<f32> };
 @vertex fn vs(@location(0) p: vec3<f32>, @location(1) uv: vec2<f32>) -> V {
   var o: V; o.pos = u.mvp * vec4<f32>(p, 1.0); o.uv = uv; o.wp = (u.model * vec4<f32>(p, 1.0)).xyz; o.n = normalize((u.model * vec4<f32>(p, 0.0)).xyz);
-  o.t = normalize((u.model * vec4<f32>(-p.z, 0.0, p.x, 0.0)).xyz); return o; }
+  o.t = (u.model * vec4<f32>(-p.z, 0.0, p.x, 0.0)).xyz; return o; }   // zero at the poles, so it is not normalised here: that was a NaN, drawn as a white sliver
 fn s2l(c: vec3<f32>) -> vec3<f32> { return pow(c, vec3<f32>(2.2)); }
 @fragment fn fs(i: V) -> @location(0) vec4<f32> {
   var alb = vec3<f32>(0.7); if (u.flags.x > 0.5) { alb = s2l(textureSample(tA, smp, i.uv).rgb); }
-  let N0 = normalize(i.n); let T = normalize(i.t - N0 * dot(i.t, N0)); let B = cross(N0, T); var N = N0;
+  let N0 = normalize(i.n); let T = normalize(i.t - N0 * dot(i.t, N0) + vec3<f32>(1e-6, 0.0, 0.0)); let B = cross(N0, T); var N = N0;
   if (u.flags.y > 0.5) { let m = textureSample(tN, smp, i.uv).rgb * 2.0 - 1.0; N = normalize(T * m.x + B * m.y + N0 * max(m.z, 0.05)); }
   var ao = 1.0; var rough = 0.6; var metal = 0.0;
   if (u.flags.z > 0.5) { let a = textureSample(tR, smp, i.uv).rgb; ao = a.r; rough = clamp(a.g, 0.04, 1.0); metal = a.b; }
@@ -202,11 +204,9 @@ const trans = (z) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0,
 async function initSphere() {
   if (sph) return sph; const dev = await getDevice(); if (!dev) return null;
   const cv = $("sphere"), ctx = cv.getContext("webgpu"), fmt = navigator.gpu.getPreferredCanvasFormat(); ctx.configure({ device: dev, format: fmt, alphaMode: "opaque", usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC });
-  const seg = 96, ring = 48, vtx = [], idx = [];
-  for (let y = 0; y <= ring; y++) for (let x = 0; x <= seg; x++) { const v = y / ring, u = x / seg, th = v * Math.PI, ph = u * 2 * Math.PI; vtx.push(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph), u * 2, v); }
-  for (let y = 0; y < ring; y++) for (let x = 0; x < seg; x++) { const a = y * (seg + 1) + x, b = a + seg + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-  const vb = dev.createBuffer({ size: vtx.length * 4, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST }); dev.queue.writeBuffer(vb, 0, new Float32Array(vtx));
-  const ib = dev.createBuffer({ size: idx.length * 4, usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST }); dev.queue.writeBuffer(ib, 0, new Uint32Array(idx));
+  const { vtx, idx } = sphereMesh();
+  const vb = dev.createBuffer({ size: vtx.length * 4, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST }); dev.queue.writeBuffer(vb, 0, vtx);
+  const ib = dev.createBuffer({ size: idx.length * 4, usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST }); dev.queue.writeBuffer(ib, 0, idx);
   const ub = dev.createBuffer({ size: 64 * 2 + 48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const mod = dev.createShaderModule({ code: SPH });
   const pipe = dev.createRenderPipeline({ layout: "auto", vertex: { module: mod, entryPoint: "vs", buffers: [{ arrayStride: 20, attributes: [{ shaderLocation: 0, format: "float32x3", offset: 0 }, { shaderLocation: 1, format: "float32x2", offset: 12 }] }] },
@@ -243,7 +243,13 @@ window.tsncDemo = { async snapshot() {
   enc.copyTextureToBuffer({ texture: tex }, { buffer: rb, bytesPerRow: bpr }, [W, H]); s.dev.queue.submit([enc.finish()]);
   await rb.mapAsync(GPUMapMode.READ); const raw = new Uint8Array(rb.getMappedRange().slice(0)), out = new Uint8Array(W * H * 4), bgra = s.fmt.startsWith("bgra");
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * bpr + x * 4, o = (y * W + x) * 4; out[o] = bgra ? raw[i + 2] : raw[i]; out[o + 1] = raw[i + 1]; out[o + 2] = bgra ? raw[i] : raw[i + 2]; out[o + 3] = 255; }
-  rb.destroy(); tex.destroy(); return { width: W, height: H, rgba: out }; } };
+  rb.destroy(); tex.destroy(); return { width: W, height: H, rgba: out }; },
+  // turn the sphere for n frames on the VISIBLE canvas, one draw per animation frame: { frames, lost (why the device went, or null), ms (between frames) }. Stops early if the device is lost.
+  async spin(n) {
+    const s = sph; if (!s || !s.bg) return null; const at = [];
+    await new Promise((res) => { const f = (t) => { if (lostWhy) return res(); at.push(t); s.yaw += 0.02; s.dirty = false; drawSphere(); if (at.length < n) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+    if (!lostWhy) await Promise.race([s.dev.queue.onSubmittedWorkDone(), s.dev.lost]); await new Promise((r) => setTimeout(r, 200));
+    return { frames: at.length, lost: lostWhy, ms: at.slice(1).map((t, i) => t - at[i]) }; } };
 getDevice().then((d) => log(d ? (d.hasBC ? "WebGPU ready with BC textures" : "WebGPU ready, but " + gpuNote + "; the decode will run in JavaScript") : "no WebGPU: " + gpuNote + "; the decode will run in JavaScript and there is no sphere"));
 </script>
 <!-- v4951 (the ship): the origin notice every WebGPU page carries; on a LAN address navigator.gpu is absent because the page is not a secure context, and this says so. -->

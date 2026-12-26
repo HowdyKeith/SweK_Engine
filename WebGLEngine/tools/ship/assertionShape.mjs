@@ -215,7 +215,28 @@ export function looksLikeCondition(arg) {
 // plain arrow there is not a suspect. An ASYNC arrow still is, as asyncIife: the helper is handed a promise,
 // which is always truthy. A helper written over several lines, or one that calls a different parameter, is
 // not recognised, and its arrows are still flagged: the reader errs toward reporting.
+//
+// 2026-12-25 -- AND A HELPER THAT CALLS IT EVERY TIME. The rain garden's gates came with main merged in, and twenty-seven of
+// them write one line: `let failed = 0; const ok = (what, f) => { let r = false, ...; try { r = f(); } catch ... if (r === true)`.
+// Nothing is tested with typeof, because nothing but a function is ever handed over: a row passes only on the value true, and
+// a throw is a FAIL. The census read 732 suspects, all of them in those files. alwaysCalls reads that one shape, wherever on
+// its line the helper starts, and asks for all three parts of it: the result starts as false, it is the CONDITION SLOT that
+// is called, straight after `try {`, and that result is held against true. One of the twenty-seven (flyRainLife) awaits the
+// call, and there an async arrow is evaluated as well, but only where the row itself is awaited: a gate can end before a row that
+// nobody waits for has said FAIL, so such a row is an asyncIife whatever its arrow. Under a helper that does not await, an async
+// arrow is still asyncIife.
+function alwaysCalls(code) {
+    const def = code.match(/^[ \t]*(?:let\s+\w+\s*=\s*\d+\s*;\s*)?(?:const|let)\s+ok\s*=\s*(?:async\s*)?\(\s*\w+\s*,\s*([A-Za-z_]\w*)\s*\)\s*=>[^\n]*/m);
+    if (!def) return null;
+    const m = def[0].match(new RegExp(`\\blet\\s+(\\w+)\\s*=\\s*false\\b[^\\n]*?\\btry\\s*\\{\\s*\\1\\s*=\\s*(await\\s+)?${def[1]}\\s*\\(\\s*\\)\\s*;\\s*\\}[^\\n]*?\\bif\\s*\\(\\s*\\1\\s*===\\s*true\\s*\\)`));
+    return m && { awaits: !!m[2] };
+}
+/** Does this file's own helper wait for what the condition returns? Only then is an async arrow a condition. */
+export function helperAwaits(src, signature = SIG.nameFirst) {
+    return signature !== SIG.condFirst && !!(alwaysCalls(stripComments(src)) || {}).awaits;
+}
 export function helperInvokes(src, signature = SIG.nameFirst) {
+    if (signature !== SIG.condFirst && alwaysCalls(stripComments(src))) return true;
     if (signature !== SIG.nameFirst) return false;
     const code = stripComments(src);
     const def = code.match(/^[ \t]*(?:const|let)\s+ok\s*=\s*\(([^)]*)\)\s*=>[^\n]*|^[ \t]*function\s+ok\s*\(([^)]*)\)[^\n]*/m);
@@ -232,7 +253,7 @@ export function helperInvokes(src, signature = SIG.nameFirst) {
  */
 export function suspectCalls(src, signature = SIG.nameFirst) {
     const code = stripComments(src);
-    const viaHelper = helperInvokes(src, signature);
+    const viaHelper = helperInvokes(src, signature), waits = viaHelper && helperAwaits(src, signature);
     const found = [];
     if (signature === SIG.condFirst) {
         const re = /\bok\(\s*(["'`])(?:[^\\]|\\.)*?\1\s*,/g;
@@ -291,7 +312,7 @@ export function suspectCalls(src, signature = SIG.nameFirst) {
         while (i < code.length && /\s/.test(code[i])) i++;
         const invoked = code[i] === "(";
         if (!invoked && viaHelper) {                 // v4951: the file's own helper calls it (see helperInvokes)
-            if (isAsync) found.push({ shape: SHAPE.asyncIife, at: m.index, text: m[0].replace(/\s+/g, " ") });
+            if (waits ? !/\bawait\s+$/.test(code.slice(Math.max(0, m.index - 12), m.index)) : isAsync) found.push({ shape: SHAPE.asyncIife, at: m.index, text: m[0].replace(/\s+/g, " ") });
         }
         else if (!invoked) found.push({ shape: SHAPE.arrowNotInvoked, at: m.index, text: m[0].replace(/\s+/g, " ") });
         else if (isAsync && !isAwait) found.push({ shape: SHAPE.asyncIife, at: m.index, text: m[0].replace(/\s+/g, " ") });
@@ -1115,8 +1136,10 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-23 (the four chats' newer work): +3 gates, avatarBodies, avatarVoice and flyDaySong, the shared spelling: 3182/3147/3088/2973 -> 3185/3150/3091/2976. Read off the gate.
     // 2026-12-23 (the ship's last merge: the bomber line's 88 gates, two avatars', the plants' and six of rounds 2 to 4): +97 gates, 3185/3150/3091/2976 -> 3282/3247/3188/3073; distinctDefinitions 74 -> 77. Read off the gate.
     // 2026-12-24 (what the rig's verify found): +1 gate, recordedPow, the shared spelling: 3282/3247/3188/3073 -> 3283/3248/3189/3074. Read off the gate.
-    gates: 3283, usesOk: 3248, definesOk: 3189, importsOk: 0,
-    distinctDefinitions: 77, nameFirst: 3074, condFirst: 100, unknownSignature: 74,
+    // 2026-12-25 (main merged into the rain garden's branch): +37 gates, 3283/3248/3189/3074 -> 3320/3285/3196/3080 and condFirst 100 -> 101. Thirty of them start their helper after `let failed = 0;` on the same
+    // line, which definesOk and signatureOf do not read: unknownSignature 74 -> 104, counted and not judged. Their arrows ARE judged now (alwaysCalls above). Read off the gate, not typed.
+    gates: 3320, usesOk: 3285, definesOk: 3196, importsOk: 0,
+    distinctDefinitions: 77, nameFirst: 3080, condFirst: 101, unknownSignature: 104,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

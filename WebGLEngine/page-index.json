@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 540,
+ "count": 541,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -1344,7 +1344,7 @@
    "f": "fly-brain.html",
    "t": "SweK &middot; Fly Brain",
    "d": "The leaky integrate-and-fire model of the whole adult fruit-fly brain (Shiu et al. 2024, as flysim runs it) stepping live on WebGPU, spike by spike. Run a random brain of the real size (138,639 neurons, 15 million connections), or load FlyWire's real graph from files on your own machine and drive the sugar-sensing neurons to watch MN9, the feeding motor neuron, answer. Nothing is uploaded; the connectome is never shipped with the engine.",
-   "g": "recentnew",
+   "g": "flybrain",
    "p": 0
   },
   {
@@ -2605,6 +2605,13 @@
    "t": "SweK &middot; Ragdoll &mdash; a rig is a joint graph",
    "d": "",
    "g": "box3d",
+   "p": 0
+  },
+  {
+   "f": "rain-garden.html",
+   "t": "SweK The Rain Garden",
+   "d": "A fly in a rain garden, and the garden through both its eyes: soil that darkens as it soaks, puddles, rings where drops land, and rain at a rate you choose. A young birch sways in a wind you choose and throws its moving shade on the ground, and the fly can sit on its branch and get used to the swaying. Clouds drift over, and the light changes as the sun goes behind them, and a pond mirrors them and the birch in its ripples. Send a predator with its shadow from either side, or a strike of lightning, and watch the fly's looming cells and Giant Fiber decide whether to escape. Or let a trained fly roam: it finds its way between two flowers by the sky, learns by smell which one is bad, and leaps from what comes at it. The fly sees the same rain you do. Needs WebGPU.",
+   "g": "flybrain",
    "p": 0
   },
   {

@@ -20,4 +20,19 @@ for k, ch in enumerate(("diff", "norm", "arm")):
     if a.shape != b.shape: print(json.dumps({"error": f"{ch}: source {a.shape} against decoded {b.shape}"})); sys.exit(0)
     out[ch] = {"psnr": round(float(psnr(a, b)), 2), "ssim": round(float(ssim(luma(a), luma(b), data_range=255)), 4)}
     if ch == "norm": out[ch]["ang"] = round(ang(a, b), 2)
+# with a fourth argument (the folder the encoder's -DM wrote): every decoded mip level from 1 up against the encoder's generated level of the same index
+# (tsnc_generated_mip_<k>_mip_<m>.png; its own prefilter made them), PSNR per channel and, for the normal, the angular error; {"mips": {"1": {"diff": dB, "norm": dB, "arm": dB, "ang": deg}, ...}}
+if len(sys.argv) > 4:
+    gen = sys.argv[4]; mips = {}; m = 1
+    while all(os.path.exists(os.path.join(dec, f"tsnc_output_{k}_mip_{m}.png")) for k in range(3)):
+        row = {}
+        for k, ch in enumerate(("diff", "norm", "arm")):
+            g = os.path.join(gen, f"tsnc_generated_mip_{k}_mip_{m}.png")
+            if not os.path.exists(g): row = {"error": f"missing {os.path.basename(g)}"}; break
+            a = np.array(Image.open(g).convert("RGB")); b = np.array(Image.open(os.path.join(dec, f"tsnc_output_{k}_mip_{m}.png")).convert("RGB"))
+            if a.shape != b.shape: row = {"error": f"{ch} mip {m}: generated {a.shape} against decoded {b.shape}"}; break
+            row[ch] = round(float(psnr(a, b)), 2)
+            if ch == "norm": row["ang"] = round(ang(a, b), 2)
+        mips[str(m)] = row; m += 1
+    out["mips"] = mips; out["decodedMipCount"] = m
 print(json.dumps(out))

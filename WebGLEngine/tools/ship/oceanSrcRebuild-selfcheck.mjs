@@ -114,8 +114,11 @@ console.log("\n6. NOTHING IN THE ENGINE IMPORTS THEM YET");
     })(ENG);
     // v4895 step 2: the patch layer (tools/ship/seaPatch.mjs and its generated seaMain.mjs, which imports the wgsl modules by absolute path) and the two gates that READ the sources are
     // the only files that name them; no page loads them, and the opt-in page still loads the single-file bundle
-    const ALLOWED = ["tools/ship/orphanSets.mjs", "tools/ship/seaPatch-selfcheck.mjs", "tools/ship/seaPatch.mjs", "ui/oceanLiveTune-selfcheck.mjs", "ui/seaFrame-selfcheck.mjs", "world/ocean/seaMain.mjs", "world/ocean/seaOceanWgsl.mjs"];
-    ok("  only the patch layer and the gates that read the sources name the vendored sources: no page loads them, and the opt-in page still loads the single-file bundle", JSON.stringify(hits.sort()) === JSON.stringify(ALLOWED), hits.join(", ") || "0 importers");
+    // 2026-12-25 (main merged into the rain garden's branch): world/cloudSky.mjs, the rain garden's clouds, credits wgsl/sky.js in its header for a layout it followed. A credit is not a use, so the row below reads that file's code without its comments.
+    const CREDITS = ["world/cloudSky.mjs"], ALLOWED = ["tools/ship/orphanSets.mjs", "tools/ship/seaPatch-selfcheck.mjs", "tools/ship/seaPatch.mjs", "ui/oceanLiveTune-selfcheck.mjs", "ui/seaFrame-selfcheck.mjs", "world/ocean/seaMain.mjs", "world/ocean/seaOceanWgsl.mjs"];
+    const code = (f) => fs.readFileSync(path.join(ENG, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    ok("  a file that only credits them has them in its comments and nowhere in its code: " + CREDITS.join(", "), CREDITS.every((f) => hits.includes(f) && !/web-ocean/.test(code(f))));
+    ok("  only the patch layer and the gates that read the sources name the vendored sources: no page loads them, and the opt-in page still loads the single-file bundle", JSON.stringify(hits.filter((f) => !CREDITS.includes(f)).sort()) === JSON.stringify(ALLOWED), hits.join(", ") || "0 importers");
 }
 
 say("UNCHECKED, said plainly: that the sea renders from the modular form (it is the same code, but this sandbox has no WebGPU); that upstream's main still equals these files; the minified bundle and upstream's server.mjs, which were not taken.");

@@ -1,9 +1,10 @@
 // WebGLEngine/tools/ship/tsncRig-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 // Run: node tools/ship/tsncRig-selfcheck.mjs      (well under a second; no GPU and no Intel binaries -- a fake process runner and fake files)
-// SABOTAGE LOG (19 mutants, each run red BY NAME then restored): no -QM (1 red); channel order diff/arm/norm (1); decoder backend fixed to cpu (3); parseQm without negatives (1); smoke quality 'low' (1); resume off (1);
+// SABOTAGE LOG (29 mutants, each run red BY NAME then restored): no -QM (1 red); channel order diff/arm/norm (1); decoder backend fixed to cpu (3); parseQm without negatives (1); smoke quality 'low' (1); resume off (1);
 // failed sets written as done (1); a GPU list of none accepted (1); a missing bundle accepted (1); no early return on problems (1); GPU exit code hidden (1); a failed GPU decode keeps timing (1); timeout unnamed (1); report.ok always true (2);
 // one GPU decode instead of three (1); registry: smoke/low preset swapped (1). A FINDING: 'median = first run' went 0 red because the fake's three GPU decodes all took the same time; the fake now takes 0.3, 0.1, 0.2 s and
-// both 'median = first' and 'median = fastest' go red (1 each). TAIL_LINES 24 (1). Also changed on reading this gate's own text: a failed set used to be written as done and so would have been skipped by a retry; it now leaves no done file.
+// both 'median = first' and 'median = fastest' go red (1 each). MIP PRESETS (added 2026-12-22, 10 more mutants, each run red then restored): no -GMC (2 red); no -DM (2); mips never switched on (1); the scorer not given the generated folder (1); no cleanup of the decoded and generated folders (1); the GPU decode folder kept (1);
+// low-mips at quality high (1); smoke-mips on the wrong set (2); registry smoke-mips naming the wrong preset (1); registry low-mips producing the low file (1). The scorer's own mip code (tools/ship/tsncSets/score_tsnc.py) is NOT held by this gate: it was run once on synthetic images here (three mip levels scored, a missing generated level named in the row) and has not met a real bundle. TAIL_LINES 24 (1). Also changed on reading this gate's own text: a failed set used to be written as done and so would have been skipped by a retry; it now leaves no done file.
 //
 // Holds tools/ship/tsncRig.mjs (the argument builders, the readers of the encoder's text, the presets, and `runStudy`) and the three registry entries of tools/ship/studyJobs.mjs that hand it to the peer runner.
 "use strict";
@@ -23,9 +24,9 @@ const row = (name, f) => { let r; try { r = f(); } catch (e) { r = { ok: false, 
 
 // a fake box: files by path, a scripted process runner that logs every call
 function box({ files = [], encode = { code: 0, stdout: "PSNR 41.5 dB\nPSNR 38.2 dB\n", ms: 5000 }, gpuList = { code: 0, stdout: "gpu-0\n  Description: Fake GPU\n" }, gpuDecode = { code: 0, ms: 200 }, makeBundle = true } = {}) {
-    const fsx = new Map(files.map((f) => [f, "x"])), calls = []; let gi = 0; const gms = [300, 100, 200]; // the three GPU decodes take 0.3, 0.1, 0.2 s: the median is the third, not the first or the fastest
+    const fsx = new Map(files.map((f) => [f, "x"])), calls = [], removed = []; let gi = 0; const gms = [300, 100, 200]; // the three GPU decodes take 0.3, 0.1, 0.2 s: the median is the third, not the first or the fastest
     const io = {
-        exists: (p) => fsx.has(p), read: (p) => (p.endsWith(".json") ? fsx.get(p) : Buffer.from("tsnc".repeat(1000))), write: (p, d) => { fsx.set(p, d); }, size: () => 4000, mkdir: () => {},
+        rmdir: (p) => { removed.push(p); }, exists: (p) => fsx.has(p), read: (p) => (p.endsWith(".json") ? fsx.get(p) : Buffer.from("tsnc".repeat(1000))), write: (p, d) => { fsx.set(p, d); }, size: () => 4000, mkdir: () => {},
         run: (cmd, args, o) => {
             calls.push({ cmd, args });
             if (args[0] === "--gpu-list") return { stderr: "", ms: 10, ...gpuList };
@@ -34,7 +35,7 @@ function box({ files = [], encode = { code: 0, stdout: "PSNR 41.5 dB\nPSNR 38.2 
             return { code: 0, stdout: '{"psnr":{"diff":40.1}}\n', stderr: "", ms: 3000 };
         },
     };
-    return { io, calls, fsx };
+    return { io, calls, fsx, removed };
 }
 const ENV = { bin: "/b", sets: "/s", cache: "/c", python: { cmd: "python3", args: [] }, scoreScript: "/score.py" };
 // v4951 (the ship's rig verify) -- the fake box holds NATIVE paths, built the way tsncRig.mjs builds them (path.join, exeName for this platform). They were spelt
@@ -46,6 +47,10 @@ row("1 THE ARGUMENTS: the encoder gets the three maps in the order diffuse, norm
     const e = R.encoderArgs("/s", "proc__wood", "high", "/o.tsnc"), d = R.decoderArgs("/o.tsnc", "/d", "gpu");
     return J(e) === J(["-I", P("/s", "proc__wood__diff.png"), "-I", P("/s", "proc__wood__norm.png"), "-I", P("/s", "proc__wood__arm.png"), "-O", "/o.tsnc", "-Q", "high", "-QM", "-f"]) &&
         J(d) === J(["/o.tsnc", "-O", "/d", "-F", "png", "-BE", "gpu", "-f"]) && R.exeName("tsnc-encoder", "win32") === "tsnc-encoder.exe" && R.exeName("tsnc-encoder", "linux") === "tsnc-encoder";
+});
+row("1b THE MIP ARGUMENTS: with a folder for the generated levels the encoder is also given -GMC, -DM <folder> and -FM png, after the usual arguments and not otherwise; the usual arguments are unchanged", () => {
+    const plain = R.encoderArgs("/s", "proc__wood", "low", "/o.tsnc"), m = R.encoderArgs("/s", "proc__wood", "low", "/o.tsnc", "/gen");
+    return !plain.includes("-GMC") && !plain.includes("-DM") && J(m.slice(0, plain.length)) === J(plain) && J(m.slice(plain.length)) === J(["-GMC", "-DM", "/gen", "-FM", "png"]);
 });
 row("2 THE READERS: parseQm takes every '<n> dB' in order; parseGpuList pairs each gpu-N line with the Description under it and ignores other text; tail keeps the last non-blank lines; median of an even and an odd list", () => {
     return J(R.parseQm("a 41.5 dB\nb -3 dB\nnothing\n38.25dB")) === J([41.5, -3, 38.25]) && J(R.parseQm("no numbers")) === J([]) &&
@@ -60,6 +65,18 @@ row("3 THE PRESETS: smoke is one set at 'preview'; low and high are all nine set
 row("3b THE SMALL PIECES: squeeze gives gzip 9 bytes (smaller than a repetitive input) and zstd 19 bytes or null; TAIL_LINES is 25 and is tail's default; MIB is 2^20", () => {
     const sq = R.squeeze(Buffer.from("tsnc".repeat(5000))), many = Array.from({ length: 40 }, (_, i) => "l" + i).join("\n");
     return sq.gzip9 > 0 && sq.gzip9 < 20000 && (sq.zstd19 === null || (sq.zstd19 > 0 && sq.zstd19 < 20000)) && R.TAIL_LINES === 25 && R.tail(many).length === R.TAIL_LINES && R.tail(many)[24] === "l39" && R.MIB === 1048576;
+});
+row("3c THE MIP PRESETS: smoke-mips is one set at 'preview' and low-mips is all nine at 'low', both with mips on; smoke, low and high have none; a mip preset is no more than the preset it is named for", () => {
+    const P = R.PRESETS;
+    return P["smoke-mips"].mips === true && P["low-mips"].mips === true && P["smoke-mips"].quality === P.smoke.quality && J(P["smoke-mips"].sets) === J(P.smoke.sets) && P["low-mips"].quality === P.low.quality && J(P["low-mips"].sets) === J(P.low.sets) &&
+        !P.smoke.mips && !P.low.mips && !P.high.mips && Object.isFrozen(P["low-mips"]) && P["smoke-mips"].timeoutS >= P.smoke.timeoutS && P["low-mips"].timeoutS >= P.low.timeoutS;
+});
+row("3d A MIP RUN: the encoder is given the generated-levels folder, the scorer is given the same folder as its fourth argument, and the decoded and generated folders are removed after scoring; a run without mips passes the scorer three arguments and still removes its decoded folders", () => {
+    const b = box({ files: allFiles("smoke") }), r = R.runStudy("smoke-mips", ENV, b.io), enc = b.calls.find((x) => x.args.includes("-Q")), sc = b.calls.find((x) => x.cmd === "python3");
+    const gen = enc.args[enc.args.indexOf("-DM") + 1];
+    const n = box({ files: allFiles("smoke") }), rn = R.runStudy("smoke", ENV, n.io), scn = n.calls.find((x) => x.cmd === "python3");
+    return r.ok && enc.args.includes("-GMC") && enc.args.includes("-FM") && gen.endsWith("__gen") && sc.args.length === 5 && sc.args[4] === gen && b.removed.includes(gen) && b.removed.length === 3 &&
+        rn.ok && !n.calls.some((x) => x.args.includes("-GMC")) && scn.args.length === 4 && n.removed.length === 2;
 });
 row("4 A GOOD RUN: smoke asks --gpu-list first, then encodes, decodes on the CPU, decodes on the GPU three times and scores; the row carries the encoder's PSNRs, the bundle bytes, both squeezes, the median GPU time and the score; the report is ok", () => {
     const b = box({ files: allFiles("smoke") }), r = R.runStudy("smoke", ENV, b.io), s = r.sets[0], c = b.calls;
@@ -96,8 +113,8 @@ row("9 A GPU DECODE THAT FAILS stops the timing at that run and keeps its text a
     let threw = false; try { R.runStudy("nope", ENV, a.io); } catch { threw = true; }
     return ra.sets[0].decodeGpu.code === 5 && ra.sets[0].decodeGpu.seconds.length === 1 && Array.isArray(ra.sets[0].decodeGpuTail) && rb.sets[0].score === null && rb.ok && threw;
 });
-row("10 THE REGISTRY: the three entries tsnc-own-sets-smoke, -low and -high are fly entries that pass flyProblems, run tsncRigStudy.mjs with their own preset and the runner's cache, and produce exactly render/tsnc-own-sets-<preset>.json; the command is in FLY_COMMANDS", () => {
-    return ["smoke", "low", "high"].every((p) => {
+row("10 THE REGISTRY: the five entries tsnc-own-sets-smoke, -low, -high, -smoke-mips and -low-mips are fly entries that pass flyProblems, run tsncRigStudy.mjs with their own preset and the runner's cache, and produce exactly render/tsnc-own-sets-<preset>.json; the command is in FLY_COMMANDS", () => {
+    return ["smoke", "low", "high", "smoke-mips", "low-mips"].every((p) => {
         const s = SJ.studyOf("tsnc-own-sets-" + p); if (!s) return false;
         return s.mode === "fly" && SJ.flyProblems(s).length === 0 && J(SJ.planFor(s, "d", "/c")[0].argv) === J(["tools/ship/tsncRigStudy.mjs", "--preset", p, "--cache", "/c"]) && J(s.produces) === J([`render/tsnc-own-sets-${p}.json`]) && R.PRESETS[p] !== undefined;
     }) && SJ.FLY_COMMANDS.includes("tools/ship/tsncRigStudy.mjs");

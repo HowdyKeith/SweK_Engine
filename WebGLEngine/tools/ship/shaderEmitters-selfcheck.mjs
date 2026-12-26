@@ -204,8 +204,8 @@ function M_files() {
 
     // The finding itself, stated as a number the next round can check.
     const emitters = E.HAND_VERIFIED.filter((h) => h.kind === "emitter");
-    ok("*** TWENTY-EIGHT files carry runnable shader text that the preamble census calls none (fourteen at v4486, seven more read by hand at v4880, two at v4895, one at v4933, one on the fly-eye branch, one at the v4951 merge, two at the v4952 merge) ***",
-        emitters.length === M.v4896.handVerifiedEmitters && M.v4896.handVerifiedEmitters === 28,
+    ok("*** TWENTY-NINE files carry runnable shader text that the preamble census calls none (fourteen at v4486, seven more read by hand at v4880, two at v4895, one at v4933, one on the fly-eye branch, one at the v4951 merge, two at the v4952 merge, one with the rain garden) ***",
+        emitters.length === M.v4896.handVerifiedEmitters && M.v4896.handVerifiedEmitters === 29,
         `against ${M.preambleCensus.glslBearing} GLSL-bearing and ${M.preambleCensus.wgslBearing} WGSL-bearing`);
     ok("...and every one of them carries a REASON it is invisible, from the four the module names",
         emitters.every((h) => Object.values(E.REASONS).includes(h.why)) &&
@@ -294,11 +294,12 @@ function longestRun(row, v) {
     const disarmed = E.HAND_VERIFIED.filter((h) => h.why === E.REASONS.DISARMED);
     // 2026-12-14 (the fly-eye branch): TWO disarmed rows now -- tools/ship/wgslLayout-selfcheck.mjs and brain/flyGatherWgsl-selfcheck.mjs, whose throwaway probe shaders assemble the compute attribute
     // so backendParity's census does not count a gate as a module that ships WGSL. The same defence, the same false negative, and each one checked here.
+    // 2026-12-25 (main merged into the rain garden's branch): THREE -- tools/ship/solidWood-selfcheck.mjs draws its wood in a render pass and puts its stage attributes together inside the template text (@${"vertex"}), so either spelling counts.
     ok("*** the disarmed rows are real: each file holds a complete module and hides its stage marker on purpose ***",
-        disarmed.length === 2 && disarmed.every((d) => {
+        disarmed.length === 3 && disarmed.every((d) => {
             const src = read(d.file);
             return E.kindOf(codeOnly(src)) === "emitter" && classify(src) === "none" &&
-                   /"@"\s*\+\s*"compute"/.test(src);
+                   (/"@"\s*\+\s*"compute"/.test(src) || /@\$\{"vertex"\} fn/.test(src) && /@\$\{"fragment"\} fn/.test(src));
         }), disarmed.map((h) => h.file).join(", ") +
         " -- the defence against a false positive is what created the false negative");
 }

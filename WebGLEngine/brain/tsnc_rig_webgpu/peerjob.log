@@ -1,0 +1,5 @@
+[study] tsnc-webgpu-decode (fly, 1 parts, 1 at once): Our WGSL TSNC decoder on the rig's GPU, on the bundles the low and high studies left in the runner's cache: does it parse Intel's encoder's files, agree with the JavaScript decoder (largest 8-bit difference), and how long is one decode pass at 512, 1024 and 2048 -- minutes
+[study] tsnc-webgpu-decode part 1/1: node tools/ship/tsncWebgpuStudy.mjs --cache C:\Users\howdy\.swek\peerjobs\cache\tsnc-webgpu-decode
+[study] tsnc-webgpu-decode part 1/1 exit 0 in 70.3 s
+[study] render/tsnc-webgpu-decode.json: produced, 46501 bytes, returned as rig-out/tsnc-webgpu-decode--tsnc-webgpu-decode.json
+[study] tsnc-webgpu-decode: FLOWN (70 s on 12 cores, node v24.15.0, win32); wrote rig-out/tsnc-webgpu-decode-report.json

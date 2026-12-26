@@ -1,0 +1,16 @@
+{
+ "id": "tsnc-high",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 8350.635,
+ "files": [
+  "peerjob.log",
+  "rig-out/tsnc-own-sets-high--tsnc-own-sets-high.json",
+  "rig-out/tsnc-own-sets-high-part1.log",
+  "rig-out/tsnc-own-sets-high-report.json"
+ ],
+ "skipped": [],
+ "finished": "2026-12-22T00:42:07.932Z",
+ "note": ""
+}

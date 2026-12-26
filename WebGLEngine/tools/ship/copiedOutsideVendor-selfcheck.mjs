@@ -107,7 +107,7 @@ console.log("1. *** THE GAP IS STRUCTURAL, and both halves of it are asserted ag
 console.log("\n2. *** THE POPULATION, and every entry's evidence is greppable in the file it names ***");
 {
     ok("the register holds " + C.COPIED.length + " copies and " + C.DERIVED.length + " derived works",
-        C.COPIED.length === 2 && C.DERIVED.length === 14);   // 2026-12-24: brain/flyPlume.mjs and tools/plumeOctaveRef.m (the fly day's plume model, notice in file); v4301: ui/qrDecode.mjs joined DERIVED; v4935: render/splatSortGPU.mjs (PlayCanvas's WGSL, notice in file); 2026-12-22: render/tsncDecode.js (Intel's TSNC, notice beside it)
+        C.COPIED.length === 2 && C.DERIVED.length === 15);   // 2026-12-25: render/solidWood.mjs (tsl-textures' wood, notice in file) came with the rain garden; 2026-12-24: brain/flyPlume.mjs and tools/plumeOctaveRef.m (the fly day's plume model, notice in file); v4301: ui/qrDecode.mjs joined DERIVED; v4935: render/splatSortGPU.mjs (PlayCanvas's WGSL, notice in file); 2026-12-22: render/tsncDecode.js (Intel's TSNC, notice beside it)
     for (const c of C.COPIED) {
         const src = read(c.path);
         ok("  " + c.path + " exists and contains the evidence recorded for it",

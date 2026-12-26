@@ -1,6 +1,6 @@
 # TSNC against plain block compression, measured on Intel's own images
 
-Date: 2026-12-20 (part 1), 2026-12-21 (part 2, at the end). Backlog item: `tsnc-vs-ktx2-measure` (partly done; what is still owed is listed in part 2).
+Date: 2026-12-20 (part 1), 2026-12-21 (part 2, at the end). Backlog item: `tsnc-vs-ktx2-measure` (CLOSED 2026-12-22; what part 2 lists as owed has since been done, see its note).
 
 ## What was measured
 
@@ -30,7 +30,7 @@ Encoder: `etcpak` 0.9.15 (a fast encoder). Decoder: `texture2ddecoder`. The scri
 
 - One material, one bundle (`test1.tsnc`, 12-16-16-9 network). `test2.tsnc` has a larger network and decodes better at 1024 (30.87/43.82/43.04 against 30.46/43.59/42.36 box-filtered), but its 4096 PSNR was not measured here.
 - Only mip 0 was compared. How the lower mips of each approach compare was not measured.
-- PSNR is not what a viewer sees. No perceptual metric was used.
+- PSNR is not what a viewer sees. No perceptual metric was used. [2026-12-22: one has been since, on a lit picture: RESULT 15 of brain/TSNC_RIG_RUNSHEET.md.]
 - No KTX2, Basis Universal, UASTC or ETC1S was measured: no `toktx` or `basisu` is installed here. Those formats reduce the file on disk, not the memory the GPU holds, so they answer a different question. Not done.
 - Decode cost was not measured. BCn is hardware texture sampling. TSNC runs the network per texel; the only GPU here is SwiftShader, whose timings mean nothing.
 - Our own assets were not used. Whether our scenes are texture-bound at all is still unchecked.
@@ -102,6 +102,8 @@ Normals for BC5, ETC1S (`-normal_map`) and UASTC have blue rebuilt from red and 
 - **If the aim is a small download, Basis ETC1S is the stronger tool on this evidence; if it is a small resident set, TSNC is 1.2x under BC1 and about 2.4x under BC7, at a cost of 1 to 2 dB on the diffuse and normal at full size.** Nothing here shows TSNC beating a Basis ETC1S file transcoded to BC1 on resident bytes and quality together, because that case (ETC1S to BC1, 32 MiB resident) was not decoded: only the BC7 transcode was.
 
 ## What this does not say (still owed)
+
+[2026-12-22: owed when part 2 was written; since done: parts 3 to 5 here, and RESULTS 3 to 8, 12, 13 and 15 of brain/TSNC_RIG_RUNSHEET.md. Not done, and nothing waits on them: ETC2, and a run of `toktx` itself.]
 
 - Our own assets: the repository contains no albedo/normal/ARM set, so nothing of ours was measured. This needs textures from Keith.
 - Decode cost on a real GPU (TSNC runs the network per texel; BCn is hardware sampling). Only the rig can time this.
@@ -298,7 +300,7 @@ Backlog `tsnc-own-texture-sets` (Keith, 2026-12-21: "Start texture sets"). The r
 
 **A bug found and fixed before anything was reported.** My first procedural normals had a mean tilt of 68 to 83 degrees from vertical (the photo sets: 20.2, 10.2, 7.9 and 6.4), which made BC1 reach 12 dB on them. The generator now bisects the normal strength per set to a mean tilt of 11.0 degrees (the photo mean) and all procedural rows below are from the fixed sets (all procedural files were re-encoded and re-scored). The figures from the first run are discarded.
 
-Each map was compressed (mip 0 only, no mip chain, so sizes are mip 0 sizes) by `etcpak` BC1, BC7 and (normals) BC5, and by `basisu` v2.50.0 (`-linear [-normal_map] -ktx2`) as ETC1S (default), UASTC (default) and UASTC with `-uastc_rdo_l 4`, then unpacked to BC1 and BC7 and scored against the source: PSNR in dB over the three channels, SSIM on luma, and for normals the mean angular error (blue rebuilt for BC5 and the Basis normals as in part 1). **TSNC itself was NOT run on any of these**: its encoder is D3D12 only and the sets are not yet on the rig. So this part says nothing new about TSNC's quality; it tests whether the BCn and Basis findings of parts 2 to 4, made on one Intel material, hold on others. Full per-set data: `brain/TSNC_VS_BCN_part5.json`.
+Each map was compressed (mip 0 only, no mip chain, so sizes are mip 0 sizes) by `etcpak` BC1, BC7 and (normals) BC5, and by `basisu` v2.50.0 (`-linear [-normal_map] -ktx2`) as ETC1S (default), UASTC (default) and UASTC with `-uastc_rdo_l 4`, then unpacked to BC1 and BC7 and scored against the source: PSNR in dB over the three channels, SSIM on luma, and for normals the mean angular error (blue rebuilt for BC5 and the Basis normals as in part 1). [CORRECTED 2026-12-22: `score.py` rebuilds blue for EVERY codec's normal, BC1 and BC7 too. Scored with the blue they store, BC1 normals come out -0.4 to +0.5 dB from the table and BC7 normals -0.6 to +0.8, level on average. TSNC's normals on the rig were scored as decoded.] **TSNC itself was NOT run on any of these**: its encoder is D3D12 only and the sets are not yet on the rig. So this part says nothing new about TSNC's quality; it tests whether the BCn and Basis findings of parts 2 to 4, made on one Intel material, hold on others. Full per-set data: `brain/TSNC_VS_BCN_part5.json`.
 
 ## Result: mean over the sets, PSNR dB / SSIM / MiB at 2048 (BCn sizes are fixed by the format; zstd 19 of the BCn blob in the JSON)
 

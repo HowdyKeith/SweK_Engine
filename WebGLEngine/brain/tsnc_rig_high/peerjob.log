@@ -1,0 +1,5 @@
+[study] tsnc-own-sets-high (fly, 1 parts, 1 at once): TSNC at the encoder's high preset (depth 32, 10,000 iterations) on the nine texture sets: size, the encoder's PSNR, our PSNR and SSIM, encode time, CPU and GPU decode time -- one run, hours
+[study] tsnc-own-sets-high part 1/1: node tools/ship/tsncRigStudy.mjs --preset high --cache C:\Users\howdy\.swek\peerjobs\cache\tsnc-own-sets-high
+[study] tsnc-own-sets-high part 1/1 exit 0 in 8308.1 s
+[study] render/tsnc-own-sets-high.json: produced, 16117 bytes, returned as rig-out/tsnc-own-sets-high--tsnc-own-sets-high.json
+[study] tsnc-own-sets-high: FLOWN (8308 s on 12 cores, node v24.15.0, win32); wrote rig-out/tsnc-own-sets-high-report.json

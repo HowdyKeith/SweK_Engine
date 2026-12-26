@@ -122,7 +122,7 @@ row("12 A FLY ENTRY IS ONE HARVEST: one part; its command one of FLY_COMMANDS an
         [{ produces: ["render/a.json", "render/b.json", "render/c.json", "render/d.json", "render/e.json"] }, /produces must/], [{ produces: undefined }, /produces must/]];
     const each = cases.map(([o, re]) => { const b = P1(o); return b.length === 1 && re.test(b[0]); });
     const c = SJ.flyCollect(FLY({ produces: ["render/upscale-net-r99.json", "render/denoise-results-x-r99.json"] }));
-    return { ok: P1({}).length === 0 && each.every(Boolean) && J(SJ.flyProblems({ mode: "replay" })) === J(["not a fly entry"]) && J(SJ.FLY_COMMANDS) === J(["tools/denoiseStudy.mjs", "tools/ship/tsncRigStudy.mjs"]) && Object.isFrozen(SJ.FLY_COMMANDS) &&
+    return { ok: P1({}).length === 0 && each.every(Boolean) && J(SJ.flyProblems({ mode: "replay" })) === J(["not a fly entry"]) && J(SJ.FLY_COMMANDS) === J(["tools/denoiseStudy.mjs", "tools/ship/tsncRigStudy.mjs", "tools/ship/tsncWebgpuStudy.mjs", "tools/ship/tsncWebgpuPsnrStudy.mjs", "tools/ship/tsncIntelCompareStudy.mjs", "tools/ship/tsncSphereStudy.mjs", "tools/ship/tsncPackedStudy.mjs", "tools/ship/tsncRenderedStudy.mjs"]) && Object.isFrozen(SJ.FLY_COMMANDS) &&
         J(c) === J([{ from: "render/upscale-net-r99.json", to: "denoise-r99-test--upscale-net-r99.json" }, { from: "render/denoise-results-x-r99.json", to: "denoise-r99-test--denoise-results-x-r99.json" }]) &&
         J(SJ.planOf(SJ.STUDIES[0].id, "d", "/the/cache")) === J(SJ.planOf(SJ.STUDIES[0].id, "d")) &&
         // Q26 (planOf dropping the cache) first went 0 red: only a replay, which takes no cache, went through it; planFor is now run on a fly fixture

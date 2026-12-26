@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 540,
+  "page": 541,
   "demo": 49,
   "builtin": 38
  },
@@ -1559,7 +1559,7 @@
    "id": "fly-brain.html",
    "display": "Fly Brain",
    "href": "/fly-brain.html",
-   "section": "Recent New Pages",
+   "section": "Fruit Fly Brain",
    "collision": false
   },
   {
@@ -3000,6 +3000,14 @@
    "display": "Ragdoll",
    "href": "/ragdoll.html",
    "section": "Box3D & Cross-Arch",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "rain-garden.html",
+   "display": "Rain Garden",
+   "href": "/rain-garden.html",
+   "section": "Fruit Fly Brain",
    "collision": false
   },
   {

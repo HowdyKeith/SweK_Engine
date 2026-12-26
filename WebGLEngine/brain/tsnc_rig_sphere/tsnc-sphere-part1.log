@@ -1,0 +1,17 @@
+  low__photo__brick_wall_005: running (1 of 4)
+  low__photo__brick_wall_005: times taken, now the live sphere
+  low__photo__brick_wall_005: done
+  low__proc__metal: running (2 of 4)
+  low__proc__metal: times taken, now the live sphere
+  low__proc__metal: done
+  high__photo__brick_wall_005: running (3 of 4)
+  high__photo__brick_wall_005: times taken, now the live sphere
+  high__photo__brick_wall_005: done
+  high__proc__metal: running (4 of 4)
+  high__proc__metal: times taken, now the live sphere
+  high__proc__metal: done
+tsncSphereStudy: OK; 4/4 bundles; live sphere held on 4; adapter nvidia pascal; 0 problems
+  low object: flat 0.038 ms, point 0.075 ms, trilinear 0.057 ms, generic 23.024 ms, packed 0.253 ms
+  low full: flat 0.087 ms, point 0.13 ms, trilinear 0.126 ms, generic 51.345 ms, packed 0.573 ms
+  high object: flat 0.038 ms, point 0.081 ms, trilinear 0.056 ms, generic 59.198 ms, packed 4.251 ms
+  high full: flat 0.087 ms, point 0.131 ms, trilinear 0.125 ms, generic 135.214 ms, packed 9.662 ms

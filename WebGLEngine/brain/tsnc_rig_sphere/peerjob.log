@@ -1,0 +1,5 @@
+[study] tsnc-sphere (fly, 1 parts, 1 at once): What decoding a TSNC bundle inside a lit material's shader costs a 1080p frame against ordinary textures (GPU timestamps), and whether tsnc-demo.html's live sphere keeps its device, on four bundles of the low and high studies -- about three minutes
+[study] tsnc-sphere part 1/1: node tools/ship/tsncSphereStudy.mjs --cache C:\Users\howdy\.swek\peerjobs\cache\tsnc-sphere
+[study] tsnc-sphere part 1/1 exit 0 in 55.5 s
+[study] render/tsnc-sphere.json: produced, 85865 bytes, returned as rig-out/tsnc-sphere--tsnc-sphere.json
+[study] tsnc-sphere: FLOWN (56 s on 12 cores, node v24.15.0, win32); wrote rig-out/tsnc-sphere-report.json
