@@ -12,5 +12,6 @@
  "shipVersion": "v4953",
  "afterVerdict": true,
  "timeoutS": 14000,
- "note": "v4953: every open branch merged. In the sandbox: SHIP on 583dd43f8, then only its timing record and one header line, and afterVerdict 124 of 124 green on this commit."
+ "note": "v4953: every open branch merged. In the sandbox: SHIP on 583dd43f8, then only its timing record and one header line, and afterVerdict 124 of 124 green on this commit.",
+ "sig": "c28498ff70b42e2d18d03433f1760ae3819d3ec7a7b96d67943b92babadab768"
 }
