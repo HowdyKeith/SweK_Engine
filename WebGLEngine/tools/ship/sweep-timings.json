@@ -86,7 +86,6 @@
   "tools/ship/divineEye-selfcheck.mjs",
   "tools/ship/dockFraming-selfcheck.mjs",
   "tools/ship/domScope-selfcheck.mjs",
-  "tools/ship/doorKinds-selfcheck.mjs",
   "tools/ship/driveEnv-selfcheck.mjs",
   "tools/ship/drivePolicy-selfcheck.mjs",
   "tools/ship/effectLegibility-selfcheck.mjs",
@@ -1386,7 +1385,7 @@
   "tools/ship/domDisintegrate-selfcheck.mjs": 552,
   "tools/ship/domScope-selfcheck.mjs": 103579,
   "tools/ship/domToTexture-selfcheck.mjs": 2601,
-  "tools/ship/doorKinds-selfcheck.mjs": 90106,
+  "tools/ship/doorKinds-selfcheck.mjs": 46196,
   "tools/ship/downloadScan-selfcheck.mjs": 492,
   "tools/ship/dracoEncode-selfcheck.mjs": 1576,
   "tools/ship/dracoWeld-selfcheck.mjs": 148,
@@ -4797,7 +4796,7 @@
   "tools/ship/domDisintegrate-selfcheck.mjs": 0,
   "tools/ship/domScope-selfcheck.mjs": 0,
   "tools/ship/domToTexture-selfcheck.mjs": 0,
-  "tools/ship/doorKinds-selfcheck.mjs": "timeout/signal",
+  "tools/ship/doorKinds-selfcheck.mjs": 0,
   "tools/ship/downloadScan-selfcheck.mjs": 0,
   "tools/ship/dracoEncode-selfcheck.mjs": 0,
   "tools/ship/dracoWeld-selfcheck.mjs": 0,
@@ -8208,7 +8207,7 @@
   "tools/ship/domDisintegrate-selfcheck.mjs": "2026-12-26T14:39:15.998Z",
   "tools/ship/domScope-selfcheck.mjs": "2026-09-09T18:10:24.871Z",
   "tools/ship/domToTexture-selfcheck.mjs": "2026-12-26T14:39:15.998Z",
-  "tools/ship/doorKinds-selfcheck.mjs": "2026-09-09T17:59:42.840Z",
+  "tools/ship/doorKinds-selfcheck.mjs": "2026-12-26T15:20:25.177Z",
   "tools/ship/downloadScan-selfcheck.mjs": "2026-12-26T14:39:15.998Z",
   "tools/ship/dracoEncode-selfcheck.mjs": "2026-12-26T14:39:15.998Z",
   "tools/ship/dracoWeld-selfcheck.mjs": "2026-12-26T14:39:15.998Z",
@@ -11607,7 +11606,7 @@
   "tools/ship/domAnimation-selfcheck.mjs": 20000,
   "tools/ship/domDisintegrate-selfcheck.mjs": 20000,
   "tools/ship/domToTexture-selfcheck.mjs": 20000,
-  "tools/ship/doorKinds-selfcheck.mjs": 90000,
+  "tools/ship/doorKinds-selfcheck.mjs": 300000,
   "tools/ship/downloadScan-selfcheck.mjs": 20000,
   "tools/ship/dracoEncode-selfcheck.mjs": 20000,
   "tools/ship/dracoWeld-selfcheck.mjs": 20000,
@@ -14963,7 +14962,7 @@
   "tools/ship/domDisintegrate-selfcheck.mjs": true,
   "tools/ship/domScope-selfcheck.mjs": true,
   "tools/ship/domToTexture-selfcheck.mjs": true,
-  "tools/ship/doorKinds-selfcheck.mjs": false,
+  "tools/ship/doorKinds-selfcheck.mjs": true,
   "tools/ship/downloadScan-selfcheck.mjs": true,
   "tools/ship/dracoEncode-selfcheck.mjs": true,
   "tools/ship/dracoWeld-selfcheck.mjs": true,
@@ -20905,7 +20904,8 @@
   "gpu/builtinModels-selfcheck.mjs": 222,
   "tools/ship/engineCardRun-selfcheck.mjs": 63,
   "world/cityBlocks-selfcheck.mjs": 512,
-  "tools/ship/headToHead195-selfcheck.mjs": 336
+  "tools/ship/headToHead195-selfcheck.mjs": 336,
+  "tools/ship/doorKinds-selfcheck.mjs": 46196
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-11T20:02:19.655Z",
@@ -24212,7 +24212,8 @@
   "gpu/builtinModels-selfcheck.mjs": "2026-12-26T07:18:36.143Z",
   "tools/ship/engineCardRun-selfcheck.mjs": "2026-12-26T07:18:36.388Z",
   "world/cityBlocks-selfcheck.mjs": "2026-12-26T07:18:37.145Z",
-  "tools/ship/headToHead195-selfcheck.mjs": "2026-12-26T07:25:09.616Z"
+  "tools/ship/headToHead195-selfcheck.mjs": "2026-12-26T07:25:09.616Z",
+  "tools/ship/doorKinds-selfcheck.mjs": "2026-12-26T15:20:25.177Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -39871,6 +39872,9 @@
   ],
   "tools/ship/headToHead195-selfcheck.mjs": [
    336
+  ],
+  "tools/ship/doorKinds-selfcheck.mjs": [
+   46196
   ]
  },
  "contended": {
@@ -43178,7 +43182,8 @@
   "gpu/builtinModels-selfcheck.mjs": true,
   "tools/ship/engineCardRun-selfcheck.mjs": true,
   "world/cityBlocks-selfcheck.mjs": true,
-  "tools/ship/headToHead195-selfcheck.mjs": true
+  "tools/ship/headToHead195-selfcheck.mjs": true,
+  "tools/ship/doorKinds-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -44446,7 +44451,7 @@
   "tools/ship/domDisintegrate-selfcheck.mjs": "loaded",
   "tools/ship/domScope-selfcheck.mjs": "alone",
   "tools/ship/domToTexture-selfcheck.mjs": "alone",
-  "tools/ship/doorKinds-selfcheck.mjs": "capped",
+  "tools/ship/doorKinds-selfcheck.mjs": "alone",
   "tools/ship/downloadScan-selfcheck.mjs": "loaded",
   "tools/ship/dracoEncode-selfcheck.mjs": "loaded",
   "tools/ship/dracoWeld-selfcheck.mjs": "loaded",

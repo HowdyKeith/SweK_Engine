@@ -74,7 +74,9 @@ if (Q.get("none") !== "1") {
         g.linkProgram(p); return p; };
     const pb = prog(gl);
     window.__drawOnce = () => { gl.useProgram(pb); for (let k = 0; k < 6; k++) gl.drawArrays(gl.TRIANGLES, 0, 3); };
-    setTimeout(() => { window.__drawOnce(); window.__drewAt = performance.now(); }, 400);   // ONCE, on a timer -- not in an animation frame
+    // ONCE, on a timer -- not in an animation frame -- and not before the timer is on: a draw made before its file has arrived is untimed by design, and on a busy box that takes longer than 400 ms (2026-12-26: 2 of 7 runs red)
+    const once = () => { if (window.__gpuTimerAuto.state !== "on" && performance.now() < 20000) return void setTimeout(once, 50); window.__drawOnce(); window.__drewAt = performance.now(); };
+    setTimeout(once, 400);
     window.__labelled = () => { window.__labelling = true; const f = () => { window.__gpuTimerAuto.time("heavy", () => window.__drawOnce()); gl.useProgram(pb); for (let k = 0; k < 3; k++) gl.drawArrays(gl.TRIANGLES, 0, 3); if (window.__labelling) requestAnimationFrame(f); }; requestAnimationFrame(f); };
     window.__dropBig = () => big.remove(); window.__grow = () => { big.width = 400; };
 }
@@ -173,3 +175,4 @@ process.exit(fails === 0 ? 0 : 1);
 // 2026-11-22, NAMED PASSES: 6 more, ALL 6 RED (the rest never resuming after a named pass -- GREEN at first, the smoothed labels still held earlier frames; the
 // check now holds the LATEST frame's own heavy-to-rest ratio --, the label ignored, time() dropping its value, no time() with ?gputimer=0, the overlay listing no labels;
 // and water.html's caustics left unnamed).
+//   2026-12-26, the test page's one draw waits for the timer: the timer's file served 1.5 s late -> the page that drew at a fixed 400 ms 1 red in each of 2 runs (the row on a draw done once), this page 0 in each of 2
