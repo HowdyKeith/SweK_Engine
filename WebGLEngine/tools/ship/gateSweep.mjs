@@ -18180,6 +18180,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "one gate, a peer job's: the engine page's speed, the splats' outline and every demo on a box with a graphics card. In a sweep it holds only the rule that keeps it out of sweeps and says NOT RUN; the whole of it was rehearsed on a software renderer, small. No sabotages: its checks are other gates' own.",
     }),
+    since712: Object.freeze({
+        at: "Round H195, why the rigid reference converges on nothing, 2026-12-26 (claude/fly-lplc2-growths, merged for v4953 without a closing of its own)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/headToHead195-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "one gate, 44 rows: the floor arithmetic against figures worked by hand, the curvature against energies whose curvature is known, the graded steps, the patient passes, the checks, the parts and the verdict, on records built in the gate and never on the round's own result. Its header logs 38 breaks, every one red by name.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

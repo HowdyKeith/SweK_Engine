@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "adb858791a41552cb69ea36c8421c3f70fa18691",
+ "head": "57242c0f2729722cfcf2febd1b411bb0638070b8",
  "bodies": {
   "abyssal-garden": [
    {
@@ -314,8 +314,8 @@
    },
    {
     "path": "tools/ship/flyRealBake.mjs",
-    "bytes": 22450,
-    "sha": "622f38731ba619731747390cad1a3a1a90054954"
+    "bytes": 21947,
+    "sha": "4a0cd9f734888d19f44410dc7a675eec5ee5b77b"
    },
    {
     "path": "tools/ship/flyRealMale-selfcheck.mjs",
@@ -730,7 +730,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 85803,
+    "bytes": 84969,
     "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    }
   ],
@@ -872,7 +872,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 85803,
+    "bytes": 84969,
     "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    }
   ],
@@ -1573,7 +1573,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 85803,
+    "bytes": 84969,
     "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
@@ -1862,8 +1862,8 @@
    },
    {
     "path": "main.js",
-    "bytes": 3901065,
-    "sha": "7193ca4b76b4080fb6ffcec1c54e6bf399d7273f"
+    "bytes": 3901267,
+    "sha": "28706866bf22ecdf972968032497e2ba1537b4cc"
    },
    {
     "path": "make-avatar.html",
@@ -2252,7 +2252,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 85803,
+    "bytes": 84969,
     "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
@@ -2876,7 +2876,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 85803,
+    "bytes": 84969,
     "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
@@ -2957,7 +2957,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 85803,
+    "bytes": 84969,
     "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
    },
    {
