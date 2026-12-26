@@ -1878,7 +1878,7 @@
    "name": "male-cns",
    "arrived": "2026-09-21",
    "sha": "46cc1d5c67c2adc6cd937124cb8f65eac41cfddc",
-   "bytes": 14186334,
+   "bytes": 15381308,
    "files": [
     {
      "path": "cx-steering-circuit.json",
@@ -1899,6 +1899,14 @@
     {
      "path": "eye-lattice-landmarks.json",
      "bytes": 26021
+    },
+    {
+     "path": "gf-outputs.json",
+     "bytes": 161940
+    },
+    {
+     "path": "gf-two-step.json",
+     "bytes": 262357
     },
     {
      "path": "giant-fiber-circuit.json",
@@ -2010,7 +2018,7 @@
     },
     {
      "path": "PROVENANCE.md",
-     "bytes": 39267
+     "bytes": 48371
     },
     {
      "path": "ring-compass-circuit.json",
@@ -2019,6 +2027,14 @@
     {
      "path": "t4t5-status.json",
      "bytes": 174596
+    },
+    {
+     "path": "taste-circuit.json",
+     "bytes": 264601
+    },
+    {
+     "path": "wind-outputs.json",
+     "bytes": 496972
     }
    ]
   },
@@ -2595,6 +2611,34 @@
     {
      "path": "PROVENANCE.txt",
      "bytes": 1131
+    }
+   ]
+  },
+  {
+   "name": "papers-stage17",
+   "arrived": "2026-12-25",
+   "sha": "dcfc7fdcb0ced3d4a3eeb2ced9e584fdd89ebb99",
+   "bytes": 3420,
+   "files": [
+    {
+     "path": "PROVENANCE.md",
+     "bytes": 3420
+    }
+   ]
+  },
+  {
+   "name": "plume",
+   "arrived": "2026-12-25",
+   "sha": "f10de8f1699f25ab19ab93deba93b9656dfcf943",
+   "bytes": 3528600,
+   "files": [
+    {
+     "path": "plume-10cms-6x6.bin",
+     "bytes": 3526098
+    },
+    {
+     "path": "PROVENANCE.md",
+     "bytes": 2502
     }
    ]
   },

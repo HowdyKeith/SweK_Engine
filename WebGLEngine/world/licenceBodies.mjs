@@ -169,4 +169,7 @@ export const NOT_A_LICENCE_BODY = Object.freeze([
     // UNNUMBERED (fly day stage 11b) -- read off vendor/plume/PROVENANCE.md here rather than typed from memory.
     { path: "vendor/plume", why: "the grant is CC0, NAMED in PROVENANCE.md beside the Dryad DOI (doi:10.5061/dryad.g27mq71) and nowhere quoted; the same file says the " +
         "waiver's text was not re-read from the deposit's page, because Dryad refuses automated downloads. A name is not CC0's legal code, so identify() has nothing to read." },
+    // 2026-12-26 -- read off vendor/papers-stage17/PROVENANCE.md here rather than typed from memory.
+    { path: "vendor/papers-stage17", why: "a list of four papers with their names, sizes, page counts and sha256s, and what was taken from them. No paper is in the directory. The note says " +
+        "which licences three of the four files name (Creative Commons Attribution) and that the fourth names none, and it quotes no licence's text, so identify() has nothing to read." },
 ]);

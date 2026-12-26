@@ -387,18 +387,25 @@ export const KEY_DRIFT_V4460 = Object.freeze({
             field: "arrived", bodiesTouched: 1,
             cause: "flybody arrived as a new body (41 now, 40 before) with its files and arrival date; no body present on both sides differs in any field",
             control: "taking ONLY flybody out of today's bake gives f252c01d, the key before it, ONLY flybody added to the bake before gives b13f1cb9, and the other 40 bodies are identical on both sides -- so the arrival moves it and nothing else does" }),
+        // 2026-12-26 -- EVERY OPEN BRANCH MERGED FOR ONE PUBLISH. The two entries above were each measured on their own branch against v4952's bake; the merged bake has both, two more arrivals and four more files of
+        // male-cns, whose branch did not re-bake the orrery. MEASURED (world/orrery.mjs through makeGitEconomy, seed 7, 400 ticks, against v4952's bake, 40 bodies, whose key is f252c01d), not read off the diff.
+        Object.freeze({ version: "2026-12-26, the merge of every open branch", commit: "e0d9e9c45", hash: "f397873a", file: "orrery.json",
+            field: "arrived", bodiesTouched: 5,
+            cause: "flybody, plume and papers-stage17 arrived as new bodies (43 now, 40 at v4952); male-cns gained gf-two-step.json, gf-outputs.json, wind-outputs.json and taste-circuit.json; three gained its Pass.js; every other body is v4952's in every field",
+            control: "on the merged bake, ONLY flybody out gives 81d04ffc, ONLY plume 5492f3fa, ONLY papers-stage17 2e157fe6, all three 0b5abef1; ONLY male-cns at v4952's gives dbf22161, ONLY three 81e0df51; with all five undone it is f252c01d, v4952's, with Pass.js alone left " +
+                     "f2c5d127 and with flybody alone left b13f1cb9, the two branches' own keys -- so these five move it together and nothing else does" }),
     ]),
-    current: "f2c5d127",
+    current: "f397873a",
     // *** MEASURED AND NEGATIVE, AND IT CORRECTS MY OWN FIRST WRITING OF THE ENTRY ABOVE. *** The re-bake's
     // diff moved TWO fields on 16 bodies each, `arrived` and `sha`, and I wrote "arrived + sha" into this
     // record straight off that diff -- the exact mistake bytesDoNotReachTheEconomy exists to record, made
     // again in the same file four moves later. `sha` reaches NOTHING: each of the 18 bodies' sha set to
     // forty zeros in turn, one at a time, and the hash never moved. A DIFF NAMES WHAT CHANGED, NOT WHAT
     // COUNTED, and the only way to tell them apart is to run it.
-    shaDoesNotReachTheEconomy: Object.freeze({ bodiesTried: 41, movedTheHash: 0,
+    shaDoesNotReachTheEconomy: Object.freeze({ bodiesTried: 43, movedTheHash: 0,
         note: "against `arrived`, the same probe on the same 22 bodies: 22 of 22 moved the hash. 18 at " +
               "v4534; xatlas made it 19 at v4560; draco-encoder made it 20 at v4535; male-cns and mikktspace " +
-              "made it 22 at v4778; three-webgpu-r185 made it 23 at v4819; web-ocean made it 24 at v4880; snowflow made it 25 at v4895 and hemibrain, zebrafish and zebrafish-vestibular made it 28 at v4898 and smaa made it 29 at v4933 and santon2025 made it 30 at v4936 and atlantis and abyssal-garden made it 32 at v4939 and drerup2025 made it 33 at v4947 and hyparquet and hyparquet-compressors made it 35 at v4950 and nightglass-afterstrike and openultron made it 37 at v4951 and handcraft and emotes made it 39 on 2026-12-22 and visi made it 40 on 2026-12-23 and flybody made it 41 on 2026-12-24, and the probe is re-run rather than the count adjusted" }),
+              "made it 22 at v4778; three-webgpu-r185 made it 23 at v4819; web-ocean made it 24 at v4880; snowflow made it 25 at v4895 and hemibrain, zebrafish and zebrafish-vestibular made it 28 at v4898 and smaa made it 29 at v4933 and santon2025 made it 30 at v4936 and atlantis and abyssal-garden made it 32 at v4939 and drerup2025 made it 33 at v4947 and hyparquet and hyparquet-compressors made it 35 at v4950 and nightglass-afterstrike and openultron made it 37 at v4951 and handcraft and emotes made it 39 on 2026-12-22 and visi made it 40 on 2026-12-23 and flybody made it 41 on 2026-12-24 and plume and papers-stage17 made it 43 on 2026-12-26, and the probe is re-run rather than the count adjusted" }),
     // WHY THE 2026-09-07 DRIFT SHIPPED ANYWAY, read from tools/ship/sweep-timings.json rather than argued:
     // the gate is over the ship-time budget, so quickSweep does not run it, so its recorded verdict is a
     // snapshot of a tree that no longer exists. The RELATION (gate slower than budget) is asserted live in

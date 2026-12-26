@@ -189,6 +189,9 @@ const REPO = path.resolve(ENG, "..");
         "a body declared IN_HEADER is papered by the header the register names");
     ok(licenceFor(["PROVENANCE.md", "giant-fiber-circuit.json"], "male-cns").path === "PROVENANCE.md",
         "a body declared NAMED_OTHER is papered by the file the register names");
+    // 2026-12-26, sabotaged on world/orrery.mjs: the NOT_VENDORED half of the condition taken out -> 3 red by name (this row, and the two that hold UNPAPERED at zero). Restored.
+    ok(licenceFor(["PROVENANCE.md"], "papers-stage17").path === "PROVENANCE.md" && !licenceFor(["README.md"], "papers-stage17").found,
+        "a body declared NOT_VENDORED (a note about bytes that never came) is papered by that note, and only while the note is there");
     ok(!licenceFor(["PROVENANCE.txt", "mikktspace.c"], "mikktspace").found,
         "CONTROL: a declaration whose named file is NOT in the body is not provenance");
     ok(!licenceFor(["PROVENANCE.md", "a.js"], "not-in-the-register").found && !licenceFor(["PROVENANCE.txt", "mikktspace.h"]).found,

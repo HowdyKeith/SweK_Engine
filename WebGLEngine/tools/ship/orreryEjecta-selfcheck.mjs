@@ -30,15 +30,16 @@ const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "
 const report = (m) => console.log("  ....  " + m);
 const BODIES = JSON.parse(fs.readFileSync(path.join(ROOT, "orrery.json"), "utf8")).bodies;
 
-console.log("orreryEjecta-selfcheck -- how far the material spread, and three planets made of paperwork\n");
+console.log("orreryEjecta-selfcheck -- how far the material spread, and four planets made of paperwork\n");
 
 // =============================================================================================================
-console.log("1. *** THE PAPERWORK PLANETS: 3 of 14 bodies contain no code at all ***");
+console.log("1. *** THE PAPERWORK PLANETS: 4 of 43 bodies contain no code at all ***");
 {
     const subs = BODIES.map(E.substance);
     const paperOnly = subs.filter((s) => s.state === E.SUBSTANCE.PAPER_ONLY).map((s) => s.name);
-    ok("*** three of the orrery's bodies are entirely paperwork ***",
-        paperOnly.length === 3 && paperOnly.join(",") === E.PAPER_ONLY_BODIES.join(","),
+    // 2026-12-26: three -> four with vendor/papers-stage17, a list of papers.
+    ok("*** four of the orrery's bodies are entirely paperwork ***",
+        paperOnly.length === 4 && paperOnly.join(",") === E.PAPER_ONLY_BODIES.join(","),
         paperOnly.join(", ") + " -- " + (100 * paperOnly.length / BODIES.length).toFixed(0) + "% of the planets");
     // Asserted from the DISK, not from the bake, so a body cannot be paper-only in the record and code on disk.
     for (const name of E.PAPER_ONLY_BODIES) {

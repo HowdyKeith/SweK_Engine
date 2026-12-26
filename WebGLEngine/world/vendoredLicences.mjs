@@ -149,6 +149,10 @@ export const VENDORED = Object.freeze([
             "for physics/crypto/secp256k1.mjs and states 'NO CODE WAS COPIED' -- that project is Python/GPU " +
             "and this is BigInt on the CPU. It is a reachedLicences-shaped entry filed under vendor/, which " +
             "is why a directory census must ask what a directory IS before asking for its grant." },
+    // 2026-12-26 (every open branch merged for one publish) -- the fly day's stage 17 read four papers; their registration (brain/FLY_DAY_DEMO_WIP.md 30.2) names this path for the list of them.
+    { path: "vendor/papers-stage17", kind: KIND.NOT_VENDORED, spdx: null,    grant: GRANT.NAMED_OTHER,  file: "PROVENANCE.md",
+      note: "*** NOTHING IS VENDORED HERE EITHER. *** PROVENANCE.md lists four papers Keith shared for the fly day's stage 17 with their names, sizes, page counts and sha256s, written before any was opened, and what was taken from them. " +
+            "No page or figure of a paper is in it. spdx is null because there is nothing here to grant; the note itself says that three of the four files name a Creative Commons Attribution licence and the fourth names none." },
     { path: "vendor/krbn",      kind: KIND.THIRD_PARTY, spdx: "MIT",       grant: GRANT.LICENCE_FILE, file: "LICENSE" },
     { path: "vendor/slug",      kind: KIND.THIRD_PARTY, spdx: "MIT",       grant: GRANT.LICENCE_FILE, file: "LICENSE" },
     { path: "vendor/taichi-js", kind: KIND.THIRD_PARTY, spdx: "MIT",       grant: GRANT.LICENCE_FILE, file: "LICENSE" },

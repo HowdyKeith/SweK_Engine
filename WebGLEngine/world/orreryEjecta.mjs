@@ -875,6 +875,24 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/flyRoam-selfcheck.mjs",
         "tools/ship/flyRoamLooks-selfcheck.mjs",
         "tools/ship/flyRoamRun.mjs",
+        // 2026-12-26 (every open branch merged for one publish) -- 67 -> 83, the fly day's stages 12 to 19 (courtship, the Giant Fibers' two-step check, the jump's motor end, wind from the antenna, sugar and
+        // bitter): five modules that hold a circuit file's path, their five mutation sweeps and six gates. dependantsOf run, not typed.
+        "brain/flyDayCourt.mjs",
+        "brain/flyGfJump.mjs",
+        "brain/flyGfTwoStep.mjs",
+        "brain/flyTaste.mjs",
+        "brain/flyWindAnt.mjs",
+        "tools/flyDayCourtSweep.mjs",
+        "tools/flyGfJumpSweep.mjs",
+        "tools/flyGfTwoStepSweep.mjs",
+        "tools/flyTasteSweep.mjs",
+        "tools/flyWindAntSweep.mjs",
+        "tools/ship/flyDayCourt-selfcheck.mjs",
+        "tools/ship/flyDayCourtPage-selfcheck.mjs",
+        "tools/ship/flyGfJump-selfcheck.mjs",
+        "tools/ship/flyGfTwoStep-selfcheck.mjs",
+        "tools/ship/flyTaste-selfcheck.mjs",
+        "tools/ship/flyWindAnt-selfcheck.mjs",
     ]),
     // v4936 -- vendor/santon2025 (Santon et al. 2025's crab treadmill data) arrived with no entry, which importPosition-selfcheck's "every vendored body has an entry"
     // turned red on. dependantsOf run, not typed: the stealth line's three crab aggregation scripts read Treadmill_data.csv.
@@ -999,6 +1017,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "brain/flywireData.mjs",
         // 2026-12-23: named by path in the orphan register, which is a mention and not a load; the scan counts it as it does for krbn, snowflow and web-ocean.
         "tools/ship/orphanSets.mjs",
+        // 2026-12-26: named by path in the taste gate's list of the files its runner hashes, which is a mention and not a load; the scan counts it as it does the line above.
+        "tools/ship/flyTaste-selfcheck.mjs",
     ]),
     "hyparquet-compressors": Object.freeze([
         "fly-brain.html",
@@ -1011,6 +1031,14 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "brain/flyPlumeCopy.mjs",
         "tools/ship/flyDayPlume-selfcheck.mjs",
         "tools/ship/flyDayRun-selfcheck.mjs",
+        // 2026-12-26 -- two more gates of the same line: a learned smell choosing between two plumes (stage 15), and the walk with wind from the antenna (stage 17). dependantsOf run, not typed.
+        "tools/ship/flyDayLearnedPlume-selfcheck.mjs",
+        "tools/ship/flyWindWalk-selfcheck.mjs",
+    ]),
+    // 2026-12-26 -- vendor/papers-stage17 is the fourth PAPER-ONLY body: one PROVENANCE.md that names four papers with their sizes, pages and hashes, and holds none of them. The registration it was written for
+    // (brain/FLY_DAY_DEMO_WIP.md 30.2) names this path, and one gate reads the list back. dependantsOf run, not typed.
+    "papers-stage17": Object.freeze([
+        "tools/ship/flyWindAnt-selfcheck.mjs",
     ]),
     // 2026-12-21 -- vendor/openultron (codewithnitish01/openultron's neural orb, Apache-2.0) arrived as the "ultron"
     // avatar choice. Its importers: the page that draws it, its gate, and orreryAuthor's gate (its LICENSE is that gate's Apache fixture). ui/openUltronDrive.mjs names the directory
@@ -1092,8 +1120,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
 export const EJECTA_BASELINE = Object.freeze(Object.fromEntries(
     Object.entries(DEPENDANTS_AT_V4410).map(([k, v]) => [k, v.length])));
 
-/** The three that are paperwork rather than payload, named so a rise or a fall is visible. */
-export const PAPER_ONLY_BODIES = Object.freeze(["grass", "keyhunt", "slug"]);
+/** The four that are paperwork rather than payload, named so a rise or a fall is visible. */
+export const PAPER_ONLY_BODIES = Object.freeze(["grass", "keyhunt", "papers-stage17", "slug"]);   // 2026-12-26: +papers-stage17, a list of four papers read for the fly day
 /** v4898 -- bodies that hold DATA and no code, reached by no source file: zebrafish-vestibular is the supplementary tables (two spreadsheets, a zip) of an article, which a gate may read one day but no file in the tree does. They are payload, so they are not PAPER_ONLY_BODIES, and they are not code, so the "no vendored code nothing reaches" claim survives; the gate checks the second half against the disk. */
 export const DATA_ONLY_BODIES = Object.freeze(["zebrafish-vestibular", "drerup2025"]);   // v4947: +drerup2025 (two CSVs and a README; read only by Python aggregators)
 

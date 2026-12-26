@@ -21,9 +21,9 @@
   }
  },
  "counts": {
-  "page": 547,
+  "page": 550,
   "demo": 49,
-  "builtin": 38
+  "builtin": 39
  },
  "entries": [
   {
@@ -744,6 +744,14 @@
    "display": "Catalog",
    "href": "/catalog.html",
    "section": "Physics Lab",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "catch-the-fly.html",
+   "display": "Catch The Fly",
+   "href": "/catch-the-fly.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -1575,7 +1583,7 @@
    "id": "fly-brain.html",
    "display": "Fly Brain",
    "href": "/fly-brain.html",
-   "section": null,
+   "section": "Fruit Fly Brain",
    "collision": false
   },
   {
@@ -1616,6 +1624,14 @@
    "display": "Fly Ram",
    "href": "/fly-ram.html",
    "section": "Fruit Fly Brain",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "fly-real.html",
+   "display": "Fly Real",
+   "href": "/fly-real.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -3040,6 +3056,14 @@
    "display": "Ragdoll",
    "href": "/ragdoll.html",
    "section": "Box3D & Cross-Arch",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "rain-garden.html",
+   "display": "Rain Garden",
+   "href": "/rain-garden.html",
+   "section": "Fruit Fly Brain",
    "collision": false
   },
   {
@@ -4799,6 +4823,14 @@
    "id": "kaiju",
    "display": "KAIJU + TERRAIN",
    "href": "/?go=kaiju",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "builtin",
+   "id": "world",
+   "display": "WORLD",
+   "href": "/?go=world",
    "section": null,
    "collision": false
   },

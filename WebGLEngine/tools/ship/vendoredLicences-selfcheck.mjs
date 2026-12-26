@@ -56,8 +56,9 @@ console.log("\n2. *** COUNTING BY FILENAME IS WRONG IN BOTH DIRECTIONS, AND HERE
     // 2026-11-26 -- 9 -> 10: vendor/santon2025 arrived (Santon et al. 2025's crab treadmill data), whose grant is Dryad's CC0 policy recorded in its PROVENANCE.md, so a filename census cannot see it either.
     // v4947 -- 10 -> 11: vendor/drerup2025 arrived (Drerup et al. 2025's crab after-effect data, the stealth line's round 103), whose grant is CC0 named in its PROVENANCE.md beside the Dryad DOI, so a filename census cannot see it either.
     // UNNUMBERED (fly day stage 11b) -- 11 -> 12: vendor/plume arrived (a small copy of a measured odour plume), whose grant is CC0 named in its PROVENANCE.md beside the Dryad DOI, so a filename census cannot see it either.
+    // 2026-12-26 -- 12 -> 13: vendor/papers-stage17 arrived, a list of four papers whose bytes never came (NOT_VENDORED, like keyhunt), under a name no licence pattern matches.
     ok("!! a filename census flags " + naive.length + " directories as unpapered",
-        naive.length === 12, naive.join(", "));
+        naive.length === 13, naive.join(", "));
     const real = unpapered();
     ok("!! *** AND THE TRUE ANSWER IS " + real.length + ", SO EVERY ONE OF THE " + naive.length + " IS WRONG ***",
         real.length === 0,

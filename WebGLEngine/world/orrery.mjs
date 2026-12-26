@@ -42,7 +42,7 @@
 // end up describing different universes; importing the function is how they cannot.
 import { period as keplerPeriod } from "../physics/orbits/kepler.js";
 import { seedFor, seedProvenance } from "./orrerySeed.mjs";   // v4189 -- the commit that brought a body in is its planet seed
-import { VENDORED, GRANT, needsGrant } from "./vendoredLicences.mjs";   // v4778 -- the grants no filename can show; see licenceFor
+import { VENDORED, GRANT, KIND, needsGrant } from "./vendoredLicences.mjs";   // v4778 -- the grants no filename can show; see licenceFor
 
 /** A body's relationship to SweK. Frozen so a caller can compare against these rather than retype them. */
 export const CAPTURED = "captured";
@@ -107,13 +107,15 @@ export function licenceFor(paths, name = null) {
 
 /**
  * The file world/vendoredLicences.mjs names as body `name`'s grant when no filename shows one (IN_HEADER or
- * NAMED_OTHER), or null -- and null too when that file is not among `paths`. Exported because it is ONE rule:
+ * NAMED_OTHER; for a NOT_VENDORED body, its note), or null -- and null too when that file is not among `paths`. Exported because it is ONE rule:
  * world/orreryAuthor.mjs reads the same file for the holder, as it imports isLicenceFile, and a second copy of
  * this lookup, missing there, is how two CAPTURED bodies read `none` at the rtx merge (see attributionFor).
  */
 export function declaredGrantFile(name, paths) {
     if (!name) return null;
-    const e = VENDORED.find((x) => x.path === "vendor/" + name && needsGrant(x)
+    // 2026-12-26: a body declared NOT_VENDORED holds a note about a source whose bytes never came, and that note is its paper, whatever its name. keyhunt's is called ATTRIBUTION and the filename search finds it;
+    // papers-stage17's is called PROVENANCE, and it read "the bytes are here and nothing says they may be" about bytes that are not here.
+    const e = VENDORED.find((x) => x.path === "vendor/" + name && (needsGrant(x) || x.kind === KIND.NOT_VENDORED)
         && (x.grant === GRANT.IN_HEADER || x.grant === GRANT.NAMED_OTHER));
     return e && (paths || []).includes(e.file) ? e.file : null;
 }

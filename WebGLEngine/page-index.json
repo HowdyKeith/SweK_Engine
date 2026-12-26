@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 547,
+ "count": 550,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -721,6 +721,14 @@
    "d": "A checked index of every physics subsystem that gives the same answer every time.",
    "g": "physicslab",
    "s": "physics",
+   "p": 0
+  },
+  {
+   "f": "catch-the-fly.html",
+   "t": "SweK Catch the Fly Yourself",
+   "d": "You are the strike: move your hand over the table with a mouse, a finger, the arrow keys or a camera, and try to catch a fly before its own small circuit makes it jump. Choose a fly trained by trial and error, one that was shown the jump, or the published Giant Fiber model.",
+   "g": "recentnew",
+   "s": "play",
    "p": 0
   },
   {
@@ -1551,7 +1559,7 @@
    "f": "fly-brain.html",
    "t": "SweK &middot; Fly Brain",
    "d": "The leaky integrate-and-fire model of the whole adult fruit-fly brain (Shiu et al. 2024, as flysim runs it) stepping live on WebGPU, spike by spike. Run a random brain of the real size (138,639 neurons, 15 million connections), or load FlyWire's real graph from files on your own machine and drive the sugar-sensing neurons to watch MN9, the feeding motor neuron, answer. Nothing is uploaded; the connectome is never shipped with the engine.",
-   "g": "",
+   "g": "flybrain",
    "s": "brains",
    "p": 0
   },
@@ -1574,7 +1582,7 @@
   {
    "f": "fly-escape.html",
    "t": "SweK The Fly Escapes",
-   "d": "Watch a fly feed in the yard of its voxel house and run home from what flies at it, in 3D (drag to turn) and through the fly's own eye, all the way round: the mover is a disc that looms. Flies written by hand, or trained flies from the escape rounds played from the rounds' own results. Nothing is trained on the page.",
+   "d": "Watch a fly feed in the yard of its voxel house and run home from what flies at it, in 3D (drag to turn) and through the fly's own eye, all the way round: the mover is a disc that looms. Flies written by hand, or trained flies from the escape rounds played from the rounds' own results. Or watch the jump: three flies meet the same strike in slow motion, and you see when each takes off. Nothing is trained on the page.",
    "g": "flybrain",
    "s": "brains",
    "p": 0
@@ -1593,6 +1601,14 @@
    "d": "Watch two 6-DOF craft joust: the fruit fly's close-quarters pilot with a collision reflex over it, against the autopilot, from outside (drag to turn) and from the craft's own nose. Reflexes written by hand, or the craft trained in the collision reflex round, played from the round's own results. Nothing is trained on the page.",
    "g": "flybrain",
    "s": "brains",
+   "p": 0
+  },
+  {
+   "f": "fly-real.html",
+   "t": "SweK &middot; Real Fly (the published fruit fly model, moving)",
+   "d": "A lifelike fruit fly, female or male: the published flybody model with skin, bristles and clear wings, that stands, cleans itself, walks, feeds, sings and flies. Both are also choices in the avatar corner, where they do what the host says.",
+   "g": "recentnew",
+   "s": "avatars",
    "p": 0
   },
   {
@@ -3017,6 +3033,14 @@
    "d": "A figure of fourteen boxes and ten joints that falls like a body.",
    "g": "box3d",
    "s": "physics",
+   "p": 0
+  },
+  {
+   "f": "rain-garden.html",
+   "t": "SweK The Rain Garden",
+   "d": "A fly in a rain garden, and the garden through both its eyes: soil that darkens as it soaks, puddles, rings where drops land, and rain at a rate you choose. A young birch sways in a wind you choose and throws its moving shade on the ground, and the fly can sit on its branch and get used to the swaying. Clouds drift over, and the light changes as the sun goes behind them, and a pond mirrors them and the birch in its ripples. Send a predator with its shadow from either side, or a strike of lightning, and watch the fly's looming cells and Giant Fiber decide whether to escape. Or let a trained fly roam: it finds its way between two flowers by the sky, learns by smell which one is bad, and leaps from what comes at it. The fly sees the same rain you do. Needs WebGPU.",
+   "g": "flybrain",
+   "s": "brains",
    "p": 0
   },
   {

@@ -260,6 +260,9 @@ for (const l of reachLines(r)) console.log("        " + l);
     //          nedoRigidFast (the rigid energy in flat arrays, so L-BFGS can be the reference at 48 bodies), nedoRigidWgsl (the rigid network as a
     //          kernel, 17 stages) and nedoRigidDevice (its 17 dispatches in one submission, and the iterations on the card), all three named in
     //          headToHead194-selfcheck rows 11 and 11b. Growth only, live work.
+    //   621 -> 2026-12-26 (every open branch merged for one publish) -- the 616 of v4952 with the two entries above joined (pictureTint, and the three nedoRigid modules) and one that no branch had
+    //          recorded: physics/labBench.mjs (the physics lab's experiments, moved out of its page so that Avatar Town runs the same ones), graded by physics/labScenes-selfcheck and townLab-selfcheck.
+    //          compare() on the joined record: 1 ADDED (labBench), 0 REMOVED. Growth only, live work.
     //
     // *** AND THE ROW HAD A DEFECT OF ITS OWN, WHICH IS WHY IT NOW ASKS THE MODULE RATHER THAN THE DISK. ***
     // It read the record with fs.readFileSync("tools/ship/population-census.json") -- A RELATIVE PATH -- so
