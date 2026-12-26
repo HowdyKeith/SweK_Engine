@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/bomberSecondPassPhase-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
 // The gate for tools/ship/bomberSecondPassPhase.mjs (docs/BOMBER-SECOND-PASS-PHASE.md).
-// Run: node tools/ship/bomberSecondPassPhase-selfcheck.mjs      (~2 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
+// Run: node tools/ship/bomberSecondPassPhase-selfcheck.mjs      (~1.1-2.7 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
 //   1 THE NUMBERS and the registration says the same   2 THE ANGLE OFF THE TAIL in the bomber's frame   3 THE PHASE   4 THREE FIGHTS (seed 9)   5 THE READINGS, planted   6 THE COMMAND
 // SABOTAGED 2026-12-08, before any fight of the round, each restored after:
 //   W1 the angle measured in the world's frame, not the bomber's -> 1 red
