@@ -60,12 +60,6 @@ export function rhoTensor(args) {
 /** rho_xy = B/(nq), with the sign of the carrier. The whole point of the measurement. */
 export const hallResistivity = ({ n, B, q = ELEM_CHARGE, sign = -1 }) => sign * B / (n * q);
 
-/** A deterministic seeded generator, so a disagreement reproduces. */
-function makeRng(seed) {
-    let s = seed >>> 0 || 1;
-    return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
-}
-
 /**
  * Monte Carlo Drude transport. Carriers accelerate under E and B and scatter at Poisson-distributed times,
  * losing all drift memory at each collision. The drift velocity is the ensemble average, and the current density
@@ -77,28 +71,29 @@ function makeRng(seed) {
  */
 export function driftVelocity({ n, tau, B, E = [1, 0], q = ELEM_CHARGE, m = ELECTRON_MASS, sign = -1,
                                 carriers = 4000, dt = null, steps = 4000, seed = 7 } = {}) {
-    const rng = makeRng(seed);
+    let rs = seed >>> 0 || 1;                          // a deterministic seeded generator (xorshift, 32 bits), so a disagreement reproduces; stepped where it is read, below
     const wc = cyclotron(B, q, m);
     const h = dt || Math.min(tau / 40, wc > 0 ? 0.05 / wc : tau / 40);
     const qs = sign * Math.abs(q);                     // signed charge
     let vxSum = 0, vySum = 0, samples = 0;
     const pScatter = 1 - Math.exp(-h / tau);
+    // SPEED, NOT A CHANGE OF RESULT: the half kick and the turn over one step are the same numbers at every step, so they are worked out once, by the expressions the loop used
+    const kx = (qs * E[0] / m) * (h / 2), ky = (qs * E[1] / m) * (h / 2);
+    const th = (qs * B / m) * h, cth = Math.cos(th), sth = Math.sin(th);
     for (let c = 0; c < carriers; c++) {
         let vx = 0, vy = 0;
         for (let s = 0; s < steps; s++) {
             // half electric kick
-            vx += (qs * E[0] / m) * (h / 2);
-            vy += (qs * E[1] / m) * (h / 2);
+            vx += kx;
+            vy += ky;
             // exact magnetic rotation by the cyclotron angle over h
-            const th = (qs * B / m) * h;
-            const cth = Math.cos(th), sth = Math.sin(th);
             const nvx = vx * cth + vy * sth, nvy = -vx * sth + vy * cth;
-            vx = nvx; vy = nvy;
             // second half electric kick
-            vx += (qs * E[0] / m) * (h / 2);
-            vy += (qs * E[1] / m) * (h / 2);
+            vx = nvx + kx;
+            vy = nvy + ky;
             // Poisson scattering: all drift memory lost
-            if (rng() < pScatter) { vx = 0; vy = 0; }
+            rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5;
+            if ((rs >>> 0) / 4294967296 < pScatter) { vx = 0; vy = 0; }
             if (s > steps / 2) { vxSum += vx; vySum += vy; samples++; }   // discard the transient
         }
     }

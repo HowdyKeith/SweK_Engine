@@ -126,11 +126,11 @@ export function planShapes(sc, t, { mode = "now", blind = false, at = posAt, hor
  * half-hull + margin of the boundary -- and, when `own` ({ x, y }) is given, no cell within OWN_CLEAR of that point blocked by a SHAPE (the edge stays blocked). `grid` is { x0, y0, w, h } in cells of N.CELL (default DEFAULT_GRID, the study's region; the tank passes its own). `edgeExtra` metres widen the edge band only (default 0: HELD4's).
  */
 export function buildHardField(shapes, goal, { margin = MARGIN_HARD, own = null, grid = DEFAULT_GRID, edgeExtra = 0 } = {}) {
-    const inflate = N.HULL_HALF + margin, band = inflate + edgeExtra, { x0, y0, w, h } = grid, x1 = x0 + w * N.CELL, y1 = y0 + h * N.CELL, heights = new Float32Array(w * h).fill(N.FREE_H), blocked = new Uint8Array(w * h);
+    const inflate = N.HULL_HALF + margin, band = inflate + edgeExtra, { x0, y0, w, h } = grid, x1 = x0 + w * N.CELL, y1 = y0 + h * N.CELL, heights = new Float32Array(w * h).fill(N.FREE_H), blocked = new Uint8Array(w * h), within = N.cellsWithin(shapes, grid, inflate);
     for (let gy = 0; gy < h; gy++) for (let gx = 0; gx < w; gx++) {
         const cx = x0 + (gx + 0.5) * N.CELL, cy = y0 + (gy + 0.5) * N.CELL;
         const edge = cx - x0 < band || x1 - cx < band || cy - y0 < band || y1 - cy < band;
-        const shape = shapes.some((s) => segD(cx, cy, s.ax, s.ay, s.bx, s.by) <= s.r + inflate) && !(own && Math.hypot(cx - own.x, cy - own.y) <= OWN_CLEAR);
+        const shape = within[gy * w + gx] === 1 && !(own && Math.hypot(cx - own.x, cy - own.y) <= OWN_CLEAR);
         if (edge || shape) { heights[gy * w + gx] = N.BLOCKED_H; blocked[gy * w + gx] = 1; }
     }
     const field = { w, h, cell: N.CELL, x0, y0, margin, blocked };

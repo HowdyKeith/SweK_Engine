@@ -12,6 +12,11 @@
 // checks fall at once: the inside-ISCO orbit no longer plunges (Newtonian has stable circular orbits everywhere) and the
 // precession goes to zero (a Newtonian ellipse closes). That is the whole point -- the hidden structure is exactly what
 // Newton cannot show.
+//
+// SABOTAGE LOG, run() WRITTEN OUT ON PLAIN NUMBERS (2026-12-26; row 4a) -- each applied to physics/blackHole.js in a throwaway copy, the gate run, the file restored and its sha256 compared; the number is how many rows went red. In run() alone: the
+//   next step begins with the old acceleration 3 | capture at half the horizon 1 | a captured particle moves on 1 | the farthest radius is not marked 1 | the nearest is not marked 2 | the run goes on after the capture 1 | the clock is not handed back 1 |
+//   the radius by hypot and not sqrt (the last bit) 1 | the acceleration's products in another order (the last bit) 1. The swap above, Newton's force, is written in two places now: in accel() alone 3 (row 4a is one of them), in accel() and run() 5.
+//   One was 0 RED and is the same to the bit on these orbits: 0.5 dt dt a in place of 0.5 a dt dt, a rounding far below the last bit of the position it is added to.
 import { schwarzschildRadius, photonSphere, iscoRadius, circularSpeed, makeParticle, step, run, energy, angularMomentum, apoapsisAngles, accel } from "./blackHole.js";
 
 let fails = 0;
@@ -54,6 +59,22 @@ const near = (a, b, e) => Math.abs(a - b) < e;
     if (consistent) consistent = advs.every((d) => d > 0.05) && Math.abs(advs[0] - advs[advs.length - 1]) < 0.05;
     ok("!! the orbit precesses -- the apoapsis advances a steady angle each revolution", consistent,
        "across several revolutions the apoapsis advances by the same nonzero angle each time (~1.76 rad here) -- perihelion precession, the effect that first tested general relativity, which a closed Newtonian ellipse simply does not have.");
+}
+
+// ---- 4a. run() IS step(), THAT MANY TIMES -------------------------------------------------------------
+// run() is the step written out on plain numbers (2026-12-26, for speed). The two are one integrator only while this row holds them together to the bit: orbits that hold, precess, pass wide and are captured, with other
+// masses and light speeds; one run taken in two halves; and a particle already captured, which neither moves.
+{
+    const bits = (p) => [...p.r, ...p.v, p.t, p.rMin, p.rMax, p.captured].join(), N = 4000;
+    const cases = [[8, 1, -0.01, 0.005, 1, 1], [5, 1, -0.02, 0.005, 1, 1], [14, 1.05, 0, 0.004, 1, 1], [10, 1.06, 0, 0.008, 1, 1], [9, 0.6, -0.1, 0.01, 2, 1.7], [7, 1.6, 0.05, 0.02, 0.5, 0.9]];
+    let same = 0, captured = 0;
+    for (const [r0, f, vr, dt, m, light] of cases) {
+        const h = schwarzschildRadius(m, G, light), mk = () => { const p = makeParticle(r0, f * circularSpeed(r0, m, G, h)); p.v[0] = vr; return p; }, whole = run(mk(), N, dt, m, G, h), halves = run(run(mk(), 1234, dt, m, G, h), N - 1234, dt, m, G, h), one = mk();
+        for (let i = 0; i < N; i++) step(one, dt, m, G, h);
+        if (bits(whole) === bits(one) && bits(halves) === bits(one) && bits(run(whole, 50, dt, m, G, h)) === (one.captured ? bits(one) : bits(run(one, 50, dt, m, G, h)))) same++;
+        if (one.captured) captured++;
+    }
+    ok("!! run() is step() called that many times, to the bit", same === cases.length && captured >= 1 && captured < cases.length, `${same} of ${cases.length} orbits agree in position, velocity, time, nearest, farthest and capture; ${captured} of them end in the hole`);
 }
 
 // ---- 4b. accel() IS THE EXACT PACZYNSKI-WIITA LAW: GM/(r-rs)^2, pointed straight at the mass -----------

@@ -15,17 +15,16 @@ export const SWAPS_PER_EDGE = 20;   // swaps tried, a connection: enough that ha
 export function degreeShuffle(edges, seed) {
     if (!Array.isArray(edges) || !edges.every((e) => Array.isArray(e) && e.length === 2 && Number.isInteger(e[0]) && Number.isInteger(e[1]) && e[0] >= 0 && e[1] >= 0 && e[0] !== e[1])) throw new Error("degreeShuffle: edges is a list of [to, from] pairs of whole numbers, none a cell to itself");
     if (!Number.isInteger(seed)) throw new Error(`degreeShuffle: the seed is a whole number (got ${seed})`);
-    const out = edges.map((e) => [e[0], e[1]]), key = (to, from) => to * 65536 + from, have = new Set(out.map((e) => key(e[0], e[1])));
-    if (have.size !== out.length) throw new Error("degreeShuffle: a connection is in the list twice");
-    const r = mulberry32(seed >>> 0), n = out.length;
-    if (n < 2) return out;
-    for (let t = 0; t < n * SWAPS_PER_EDGE; t++) {
-        const i = Math.floor(r() * n), j = Math.floor(r() * n), a = out[i], b = out[j];
-        if (i === j || a[1] === b[1] || a[0] === b[1] || b[0] === a[1] || have.has(key(a[0], b[1])) || have.has(key(b[0], a[1]))) continue;
-        have.delete(key(a[0], a[1])); have.delete(key(b[0], b[1]));
-        const s = a[1]; a[1] = b[1]; b[1] = s;
-        have.add(key(a[0], a[1])); have.add(key(b[0], b[1]));
+    const n = edges.length, to = Int32Array.from(edges, (e) => e[0]), from = Int32Array.from(edges, (e) => e[1]), rows = new Map();
+    if (new Set(edges.map((e) => e[0] * 65536 + e[1])).size !== n) throw new Error("degreeShuffle: a connection is in the list twice");
+    for (let k = 0; k < n; k++) { if (!rows.has(to[k])) rows.set(to[k], []); rows.get(to[k]).push(k); }   // the connections into each cell; they never change places, only their sources do
+    const into = Array.from(to, (c) => rows.get(c)), has = (row, source) => { for (let k = 0; k < row.length; k++) if (from[row[k]] === source) return true; return false; };
+    const r = mulberry32(seed >>> 0);
+    if (n > 1) for (let t = 0; t < n * SWAPS_PER_EDGE; t++) {
+        const i = Math.floor(r() * n), j = Math.floor(r() * n), b = from[i], d = from[j];
+        if (i === j || b === d || to[i] === d || to[j] === b || has(into[i], d) || has(into[j], b)) continue;
+        from[i] = d; from[j] = b;
     }
-    return out;
+    return Array.from(to, (c, k) => [c, from[k]]);
 }
 export default degreeShuffle;

@@ -37,17 +37,18 @@ import { circularL, iscoRadius, photonSphere, horizon, traceOrbit } from "./prob
  */
 export function measureOrbit(M, L, r0, { dphi = 2e-4, maxPhi = 8 * Math.PI } = {}) {
     const u0 = 1 / r0;
-    const acc = (u) => -u + M / (L * L) + 3 * M * u * u;
+    const src = M / (L * L), gr = 3 * M, half = 0.5 * dphi, sixth = dphi / 6;   // the same at every step, so worked out once (the loop's own expressions, to the bit)
+    const acc = (u) => -u + src + gr * u * u;
     let u = u0, du = 0, phi = 0;
     let uMin = u0, uMax = u0;
     const uH = 1 / (2 * M);
     while (phi < maxPhi) {
         const k1u = du, k1d = acc(u);
-        const k2u = du + 0.5 * dphi * k1d, k2d = acc(u + 0.5 * dphi * k1u);
-        const k3u = du + 0.5 * dphi * k2d, k3d = acc(u + 0.5 * dphi * k2u);
+        const k2u = du + half * k1d, k2d = acc(u + half * k1u);
+        const k3u = du + half * k2d, k3d = acc(u + half * k2u);
         const k4u = du + dphi * k3d, k4d = acc(u + dphi * k3u);
-        u += (dphi / 6) * (k1u + 2 * k2u + 2 * k3u + k4u);
-        du += (dphi / 6) * (k1d + 2 * k2d + 2 * k3d + k4d);
+        u += sixth * (k1u + 2 * k2u + 2 * k3u + k4u);
+        du += sixth * (k1d + 2 * k2d + 2 * k3d + k4d);
         phi += dphi;
         if (u >= uH) return { captured: true, escaped: false, rMin: 2 * M, rMax: r0, ecc: NaN, r0 };
         if (u <= 1e-9) return { captured: false, escaped: true, rMin: 1 / uMax, rMax: Infinity, ecc: NaN, r0 };

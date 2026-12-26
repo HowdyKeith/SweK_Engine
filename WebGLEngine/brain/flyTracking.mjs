@@ -114,14 +114,16 @@ function scrambledPlaces(seed) {
 }
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 /** A gunner library over a raw read-out raw(e): S(e) = the odd half of raw over its own peak, memoised on a fine grid of bearings (a gunner asks 26 times a tick); and the seat gunner's contract. */
-/** The odd read-out of a raw read-out, over its own peak, memoised on a fine grid: { S, amplitude }. */
+/** The odd read-out of a raw read-out, over its own peak, memoised on a fine grid: { S, amplitude }. The table is made ONCE for a read-out (2026-12-26): a dozen libraries below lie over the one circuit's, and each used to build the same 721 bearings again. */
+const ODD = new WeakMap();
 function oddOf(raw) {
+    const made = ODD.get(raw); if (made) return made;
     const GRID = 720, table = new Float64Array(GRID + 1); let peak = 0;
     for (let k = 0; k <= GRID; k++) { const e = Math.PI * k / GRID; table[k] = (raw(e) - raw(-e)) / 2; peak = Math.max(peak, Math.abs(table[k])); }
     const amplitude = peak || 1;
     /** The command for a bearing: odd in e, exactly 0 at 0, in [-1, 1]; linear between the grid's bearings (a quarter of a degree apart). */
     function S(e) { const a = wrap(e), x = Math.abs(a) / Math.PI * GRID, k = Math.min(GRID - 1, Math.floor(x)), v = (table[k] + (table[k + 1] - table[k]) * (x - k)) / amplitude; return a < 0 ? -v : v; }
-    return { S, amplitude };
+    const odd = { S, amplitude }; ODD.set(raw, odd); return odd;
 }
 function libraryOf(name, raw, cells = null, { sticky = false, handOn = null, handRest = true, motion = false, smooth = 0, from = "aim", pitchRaw = null, tunable = false, alwaysFire = false } = {}) {
     const { S, amplitude } = oddOf(raw), Sp = pitchRaw ? oddOf(pitchRaw).S : S;   // `pitchRaw` (2026-11-19): ANOTHER read-out for the gun's pitch -- the circuit with its cells at their places along the sheet's other axis; without it the pitch is read off the same S as the yaw

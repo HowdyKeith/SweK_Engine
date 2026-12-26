@@ -187,10 +187,6 @@ export function charPolyInterp(A) {
 // NYQUIST -- AN INTEGER READ OFF A PICTURE
 // =================================================================================================================
 const cAdd = (x, y) => [x[0] + y[0], x[1] + y[1]];
-const cMul = (x, y) => [x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0]];
-const cDiv = (x, y) => { const d = y[0] * y[0] + y[1] * y[1];
-    return [(x[0] * y[0] + x[1] * y[1]) / d, (x[1] * y[0] - x[0] * y[1]) / d]; };
-const evalPoly = (c, z) => c.reduce((a, k) => cAdd(cMul(a, z), [k, 0]), [0, 0]);
 
 /**
  * Encirclements of -1 by L(j*omega) as omega runs the imaginary axis, by ACCUMULATED ARGUMENT of 1 + L.
@@ -233,13 +229,16 @@ export function nyquistEncirclements(num, den, { pts = 200000, wMax = 1e7, axisT
     }
 
     let total = 0, prev = null;
+    const wScale = wMax / Math.tan(Math.PI / 2 * 0.999999);
     for (let i = 0; i <= pts; i++) {
         const t = -Math.PI / 2 + Math.PI * i / pts;
-        const w = Math.tan(t * 0.999999) * (wMax / Math.tan(Math.PI / 2 * 0.999999));
-        const z = [0, w];
-        const L = cDiv(evalPoly(num, z), evalPoly(D, z));
-        const F = [1 + L[0], L[1]];                     // encircling -1 by L is encircling 0 by 1 + L
-        const ang = Math.atan2(F[1], F[0]);
+        const w = Math.tan(t * 0.999999) * wScale;
+        // SPEED, NOT A CHANGE OF RESULT: L = cDiv(evalPoly(num, z), evalPoly(D, z)) at z = [0, w], the same products and sums on local numbers (200,001 points, a dozen small arrays each before)
+        let nr = 0, ni = 0, dr = 0, di = 0;
+        for (let j = 0; j < num.length; j++) { const a = nr * 0 - ni * w + num[j]; ni = nr * w + ni * 0 + 0; nr = a; }
+        for (let j = 0; j < D.length; j++) { const a = dr * 0 - di * w + D[j]; di = dr * w + di * 0 + 0; dr = a; }
+        const dd = dr * dr + di * di, Lr = (nr * dr + ni * di) / dd, Li = (ni * dr - nr * di) / dd;
+        const ang = Math.atan2(Li, 1 + Lr);              // encircling -1 by L is encircling 0 by 1 + L
         if (prev !== null) {
             let d = ang - prev;
             while (d > Math.PI) d -= 2 * Math.PI;

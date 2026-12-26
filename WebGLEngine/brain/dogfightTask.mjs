@@ -184,7 +184,7 @@ export function duel(pilotA, sc, { seconds = SECONDS, dt = DT, model = AF.defaul
         A.state = ra.state; Bs.state = rb.state; ticks = i + 1;
         const range = norm(sub(A.state.pos, Bs.state.pos)); if (range < closest) closest = range;
         if (A.state.pos[2] < minAlt) minAlt = A.state.pos[2];
-        { const att = F.attitude(A.state); if (att.alpha > maxAlpha) maxAlpha = att.alpha; if (att.airspeed < minV) minV = att.airspeed; }
+        { const att = F.airData(A.state); if (att.alpha > maxAlpha) maxAlpha = att.alpha; if (att.airspeed < minV) minV = att.airspeed; }
         if (i % 30 === 0) for (const c of [A.state.pos[0], A.state.pos[1], A.state.pos[2], Bs.state.pos[0], Bs.state.pos[1], Bs.state.pos[2], A.hits, Bs.hits]) h = foldHash(h, Math.round(c * 1000) & 0xffffffff);
         if (ra.status !== "airborne") A.status = ra.status; if (rb.status !== "airborne") Bs.status = rb.status;
         if (range < guide.collisionRange) { A.status = "collided"; Bs.status = "collided"; }

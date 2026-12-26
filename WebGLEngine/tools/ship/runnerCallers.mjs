@@ -65,6 +65,22 @@ export function importsModule(text, base, pre = null) {
 }
 
 /**
+ * The names a text could be importing: whatever stands between a quote or a slash and each `.js` or `.mjs` that a quote closes, without the extension. A module importsModule can find in the text always ends
+ * one of them (its pattern is the basename, the extension and a quote, touching), so a text with no such name is not one of its importers.
+ */
+export function importedNames(text) {
+    const out = new Set(), quote = (c) => c === 34 || c === 39;
+    for (let i = text.indexOf("js"); i >= 0; i = text.indexOf("js", i + 2)) {
+        if (!quote(text.charCodeAt(i + 2))) continue;
+        const dot = text.charCodeAt(i - 1) === 46 ? i - 1 : text.charCodeAt(i - 1) === 109 && text.charCodeAt(i - 2) === 46 ? i - 2 : -1;
+        if (dot < 0) continue;
+        let s = dot; while (s > 0) { const c = text.charCodeAt(s - 1); if (quote(c) || c === 47 || c === 10) break; s--; }
+        out.add(text.slice(s, dot));
+    }
+    return out;
+}
+
+/**
  * Census `root` for compute runners and who imports them.
  *
  * Returns { runners, gateOnly, uncalled } -- every runner with its gate and production importer counts, the
@@ -93,16 +109,21 @@ export function runnerCallers(root) {
     // ...and memoised on top of the filter, because a file importing several runners would otherwise have
     // its comments stripped once per runner. Filter first, cache second: the filter decides WHETHER, the
     // cache decides HOW OFTEN.
+    // 2026-12-26 -- AND EACH FILE IS SEARCHED ONCE, NOT ONCE PER RUNNER. "Does this file hold the runner's basename" was asked of every file for every runner, which reads the tree as many times as it has
+    // runners (3.0 s of this census's 3.7). The names each file could import are listed once (importedNames) and a runner's candidates are the files with a name that ends in its basename: a filter as sound as
+    // the one it replaces, and importsModule still decides every case it is handed. The gate holds the two filters to the same census.
+    const holders = new Map();
+    for (const f of files) for (const name of importedNames(text.get(f))) { let h = holders.get(name); if (!h) holders.set(name, h = new Set()); h.add(f); }
     const strippedCache = new Map();
     const strip = (f) => { let v = strippedCache.get(f); if (v === undefined) { v = noComments(text.get(f)); strippedCache.set(f, v); } return v; };
     const runners = [];
     for (const f of maybeRunner) {
         if (!isRunner(text.get(f))) continue;
         const base = path.basename(f).replace(/\.(mjs|js)$/, "");
-        let gates = 0, production = 0; const by = [];
+        let gates = 0, production = 0; const by = [], maybe = new Set();
+        for (const [name, h] of holders) if (name.endsWith(base)) for (const g of h) maybe.add(g);
         for (const g of files) {
-            if (g === f) continue;
-            if (!text.get(g).includes(base)) continue;        // sound: noComments only removes characters
+            if (g === f || !maybe.has(g)) continue;
             if (!importsModule(text.get(g), base, strip(g))) continue;
             if (isGate(g)) gates++; else { production++; by.push(rel(g)); }
         }

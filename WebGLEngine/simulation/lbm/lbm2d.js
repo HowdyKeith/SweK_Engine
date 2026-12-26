@@ -67,9 +67,13 @@ function makeLBM(opts = {}) {
         for (let i = 0; i < Q; i++) f[k * Q + i] = equilibrium(i, r0, vx0, vy0);
     }
 
+    // SPEED, NOT A CHANGE OF RESULT: the lattice's nine directions as flat arrays, and where each population lands along a row, made once (E, W and OPP stay the lattice's one definition)
+    const EX = Float64Array.from(E, (e) => e[0]), EY = Float64Array.from(E, (e) => e[1]), WT = Float64Array.from(W), GE = Float64Array.from(E, (e) => e[0] * gx + e[1] * gy);
+    const TO = Int32Array.from({ length: nx * Q }, (_, j) => (((j / Q) | 0) + E[j % Q][0] + nx) % nx * Q + j % Q), ROW = new Int32Array(Q);
+
     function macro(k) {
         let r = 0, mx = 0, my = 0;
-        for (let i = 0; i < Q; i++) { const fi = f[k * Q + i]; r += fi; mx += fi * E[i][0]; my += fi * E[i][1]; }
+        for (let i = 0, b = k * Q; i < Q; i++) { const fi = f[b + i]; r += fi; mx += fi * EX[i]; my += fi * EY[i]; }
         rho[k] = r;
         // the half-force correction. Without it the measured velocity is wrong by exactly g/2 and the parabola sits low.
         ux[k] = r > 0 ? mx / r + gx * 0.5 : 0;
@@ -84,23 +88,22 @@ function makeLBM(opts = {}) {
                 continue;
             }
             macro(k);
-            const r = rho[k], vx = ux[k], vy = uy[k];
-            for (let i = 0; i < Q; i++) {
-                const feq = equilibrium(i, r, vx, vy);
-                const eu = E[i][0] * vx + E[i][1] * vy;
+            const r = rho[k], vx = ux[k], vy = uy[k], u2 = vx * vx + vy * vy, c3u2 = _C3 * u2;
+            for (let i = 0, b = k * Q; i < Q; i++) {
+                const eu = EX[i] * vx + EY[i] * vy, fi = f[b + i];
+                const feq = WT[i] * r * (1 + _C1 * eu + _C2 * eu * eu - c3u2);   // equilibrium(i, r, vx, vy), its two sums shared
                 // Guo forcing: the correct way to push a lattice fluid. A naive push gets the viscosity subtly wrong.
-                const Fi = W[i] * cf * r * (3 * ((E[i][0] - vx) * gx + (E[i][1] - vy) * gy) + 9 * eu * (E[i][0] * gx + E[i][1] * gy));
-                fp[k * Q + i] = f[k * Q + i] - (f[k * Q + i] - feq) / tau + Fi;
+                const Fi = WT[i] * cf * r * (3 * ((EX[i] - vx) * gx + (EY[i] - vy) * gy) + 9 * eu * GE[i]);
+                fp[b + i] = fi - (fi - feq) / tau + Fi;
             }
         }
-        for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {          // stream: every population walks one cell
+        for (let y = 0; y < ny; y++) {                                         // stream: every population walks one cell
             for (let i = 0; i < Q; i++) {
-                const tx = (x + E[i][0] + nx) % nx;                            // periodic along the channel
                 let ty = y + E[i][1];
                 if (opts.periodicY) ty = (ty + ny) % ny;                       // doubly periodic: needed for shear-layer tests
-                else if (ty < 0 || ty >= ny) continue;
-                f[idx(tx, ty) * Q + i] = fp[idx(x, y) * Q + i];
+                ROW[i] = ty < 0 || ty >= ny ? -1 : ty * nx * Q;                // -1: off the grid, the population is dropped
             }
+            for (let j = 0, from = y * nx * Q; j < TO.length; from += Q) for (let i = 0; i < Q; i++, j++) if (ROW[i] >= 0) f[ROW[i] + TO[j]] = fp[from + i];   // TO: periodic along the channel
         }
         // v2835 -- FIXED INFLOW / OUTFLOW. Absent opts.inflow this block never runs and the solver is exactly the
         // periodic channel it always was.

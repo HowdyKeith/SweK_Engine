@@ -43,6 +43,15 @@ export const ARMS = Object.freeze({
 });
 export const weightCountOf = (obsDim, actDim, units, nEdges) => obsDim * units + units + nEdges + units * actDim + actDim;
 
+/**
+ * SPEED, NOT A CHANGE OF RESULT (2026-12-26): the order in which a step along the connections takes them, every unit's first connection, then every unit's second, and so on. The connections INTO a unit keep the order they have in the list, so
+ * every unit's sum is the same to the bit; but two in a row now go to two units, and the machine need not wait for one sum to be stored before it adds to the next.
+ */
+export function takeTurns(to) {
+    const count = new Map(), turn = Int32Array.from(to, (u) => { const n = count.get(u) ?? 0; count.set(u, n + 1); return n; });
+    return Int32Array.from(turn.keys()).sort((a, b) => turn[a] - turn[b] || a - b);
+}
+
 export class CircuitPolicy {
     constructor({ obsDim, actDim, units, edges, seed = 1234 } = {}) {
         if (![obsDim, actDim, units].every((n) => Number.isInteger(n) && n > 0)) throw new Error(`paintCircuitPolicy.CircuitPolicy: obsDim, actDim and units are whole numbers above 0 (got ${obsDim}, ${actDim}, ${units})`);
@@ -54,7 +63,7 @@ export class CircuitPolicy {
             const key = e[0] * units + e[1]; if (seen.has(key)) throw new Error(`paintCircuitPolicy.CircuitPolicy: the edge ${JSON.stringify(e)} twice`); seen.add(key);
         }
         this.inDim = obsDim; this.outDim = actDim; this.units = units;
-        this.to = Int32Array.from(edges, (e) => e[0]); this.from = Int32Array.from(edges, (e) => e[1]);
+        this.to = Int32Array.from(edges, (e) => e[0]); this.from = Int32Array.from(edges, (e) => e[1]); this.turns = takeTurns(this.to);
         this.W1 = new Float32Array(units * obsDim); this.b1 = new Float32Array(units); this.Wrec = new Float32Array(edges.length); this.W2 = new Float32Array(actDim * units); this.b2 = new Float32Array(actDim);
         this._paramCount = weightCountOf(obsDim, actDim, units, edges.length);
         this._h = new Float32Array(units); this._g = new Float32Array(units);
@@ -75,11 +84,11 @@ export class CircuitPolicy {
     }
     /** The units' activity for an observation, after the encoder and the three steps: a Float32Array the policy OWNS (copy it to keep it). */
     activity(obs) {
-        const { units, inDim, W1, b1, Wrec, to, from } = this; let h = this._h, g = this._g;
+        const { units, inDim, W1, b1, Wrec, to, from, turns } = this; let h = this._h, g = this._g;
         for (let u = 0; u < units; u++) { let acc = b1[u]; const base = u * inDim; for (let i = 0; i < inDim; i++) acc += W1[base + i] * obs[i]; h[u] = acc > 0 ? acc : 0; }
         if (Wrec.length) for (let s = 0; s < REC_STEPS; s++) {
             g.set(h);
-            for (let k = 0; k < Wrec.length; k++) g[to[k]] += Wrec[k] * h[from[k]];
+            for (let k = 0; k < turns.length; k++) { const e = turns[k]; g[to[e]] += Wrec[e] * h[from[e]]; }
             for (let u = 0; u < units; u++) if (!(g[u] > 0)) g[u] = 0;
             const t = h; h = g; g = t;
         }

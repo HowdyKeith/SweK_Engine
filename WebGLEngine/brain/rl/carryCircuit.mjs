@@ -22,12 +22,12 @@ export class CarryCircuitPolicy extends CircuitPolicy {
     /** What is carried into the next tick: a copy. */
     carried() { return Float32Array.from(this._carry); }
     activity(obs) {
-        const { units, inDim, W1, b1, Wrec, to, from } = this, c = this._carry; let h = this._h, g = this._g;
+        const { units, inDim, W1, b1, Wrec, to, from, turns } = this, c = this._carry; let h = this._h, g = this._g;
         if (obs[this.clock] === 0) c.fill(0);   // the first tick of an episode
         for (let u = 0; u < units; u++) { let acc = b1[u] + CARRY * c[u]; const base = u * inDim; for (let i = 0; i < inDim; i++) acc += W1[base + i] * obs[i]; h[u] = acc > 0 ? acc : 0; }
         if (Wrec.length) for (let s = 0; s < REC_STEPS; s++) {
             g.set(h);
-            for (let k = 0; k < Wrec.length; k++) g[to[k]] += Wrec[k] * h[from[k]];
+            for (let k = 0; k < turns.length; k++) { const e = turns[k]; g[to[e]] += Wrec[e] * h[from[e]]; }
             for (let u = 0; u < units; u++) if (!(g[u] > 0)) g[u] = 0;
             const t = h; h = g; g = t;
         }

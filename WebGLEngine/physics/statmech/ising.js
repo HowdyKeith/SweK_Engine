@@ -66,18 +66,14 @@ export function makeIsing({ L = 32, T = 2.0, seed = 12345, cold = false, bondFac
     for (let i = 0; i < N; i++) s[i] = cold ? 1 : (rand() < 0.5 ? -1 : 1);
     const idx = (x, y) => ((y + L) % L) * L + ((x + L) % L);
 
-    // Sum of the four neighbours of site i.
-    function neighbourSum(x, y) {
-        return s[idx(x + 1, y)] + s[idx(x - 1, y)] + s[idx(x, y + 1)] + s[idx(x, y - 1)];
-    }
-
     // One sweep = N attempted single-spin flips. Metropolis: flip if it lowers the energy, else flip with
     // probability exp(-dE/T). That rule is the whole physics -- the transition is not written anywhere.
     function sweep() {
         for (let n = 0; n < N; n++) {
             const x = (rand() * L) | 0, y = (rand() * L) | 0;
-            const i = idx(x, y);
-            const dE = bondFactor * s[i] * neighbourSum(x, y);
+            // the four neighbours of site i, the lattice's edges wrapped by a test (idx's remainders give the same sites, at eight divisions a flip)
+            const i = y * L + x, west = x === 0 ? i + L - 1 : i - 1, east = x === L - 1 ? i - L + 1 : i + 1, north = y === 0 ? i + N - L : i - L, south = y === L - 1 ? i - N + L : i + L;
+            const dE = bondFactor * s[i] * (s[east] + s[west] + s[south] + s[north]);
             if (dE <= 0 || rand() < Math.exp(-dE / T)) s[i] = -s[i];
         }
     }
@@ -87,7 +83,7 @@ export function makeIsing({ L = 32, T = 2.0, seed = 12345, cold = false, bondFac
     // Energy per spin, each bond counted once: sum over right and down neighbours only.
     function energy() {
         let e = 0;
-        for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) e -= s[idx(x, y)] * (s[idx(x + 1, y)] + s[idx(x, y + 1)]);
+        for (let y = 0, i = 0; y < L; y++) for (let x = 0; x < L; x++, i++) e -= s[i] * (s[x === L - 1 ? i - L + 1 : i + 1] + s[y === L - 1 ? x : i + L]);
         return e / N;
     }
 

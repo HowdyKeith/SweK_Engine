@@ -134,8 +134,8 @@ function evaluate(model, state, c, windWorld) {
     const wind = [state.vel[0] - windWorld[0], state.vel[1] - windWorld[1], state.vel[2] - windWorld[2]], vb = worldToBody(state.q, wind), perSurface = {};
     const air = spec.atmosphere === "isa" ? atmosphere(state.pos[2]) : null, rho = air ? air.rho : AIR_DENSITY;   // the trainer holds the sea-level density; a model that says "isa" flies in the standard atmosphere at its own height
     for (const name of Object.keys(model.aircraft.surfaces)) {
-        const s = withDeflection(model.aircraft.surfaces[name], defl[name]), r = cross3(state.w, s.mount);
-        perSurface[name] = applySurfaceForce(acc, [vb[0] + r[0], vb[1] + r[1], vb[2] + r[2]], s, rho);
+        const s = model.aircraft.surfaces[name], r = cross3(state.w, s.mount); if (!s.control) withDeflection(s, defl[name]);   // its refusal of a surface with no control; the deflection itself is handed over, not copied into the surface
+        perSurface[name] = applySurfaceForce(acc, [vb[0] + r[0], vb[1] + r[1], vb[2] + r[2]], s, rho, defl[name]);
     }
     const V = Math.hypot(vb[0], vb[1], vb[2]);
     if (V > 1e-6) { const k = -0.5 * rho * V * (spec.parasiteArea + waveArea(model, V, air)); applyForceAtPoint(acc, [k * vb[0], k * vb[1], k * vb[2]], [0, 0, 0]); }
@@ -170,13 +170,15 @@ export function createState({ pos = [0, 0, 300], speed = 45, heading = 0, pitch 
 /** { pitch, bank, heading, airspeed, alpha, beta, gamma, climb, altitude } for a state (angles in radians, in the pilot's senses; alpha is the body angle of attack, beta positive when the aircraft slips to the right). */
 export function attitude(state, windWorld = [0, 0, 0]) {
     const f = rotateByQuat(state.q, [1, 0, 0]), yAxis = rotateByQuat(state.q, [0, 1, 0]), up = rotateByQuat(state.q, [0, 0, 1]);
-    const vb = worldToBody(state.q, [state.vel[0] - windWorld[0], state.vel[1] - windWorld[1], state.vel[2] - windWorld[2]]), V = Math.hypot(vb[0], vb[1], vb[2]);
+    const vb = worldToBody(state.q, [state.vel[0] - windWorld[0], state.vel[1] - windWorld[1], state.vel[2] - windWorld[2]]), V = Math.hypot(vb[0], vb[1], vb[2]), speed = Math.hypot(state.vel[0], state.vel[1], state.vel[2]);
     return {
         pitch: Math.asin(clamp(f[2], -1, 1)), bank: Math.atan2(yAxis[2], up[2]), heading: Math.atan2(-f[1], f[0]),
         airspeed: V, alpha: Math.atan2(-vb[2], vb[0]), beta: V > 1e-9 ? Math.asin(clamp(-vb[1] / V, -1, 1)) : 0,
-        gamma: Math.hypot(state.vel[0], state.vel[1], state.vel[2]) > 1e-9 ? Math.asin(clamp(state.vel[2] / Math.hypot(state.vel[0], state.vel[1], state.vel[2]), -1, 1)) : 0, climb: state.vel[2], altitude: state.pos[2],
+        gamma: speed > 1e-9 ? Math.asin(clamp(state.vel[2] / speed, -1, 1)) : 0, climb: state.vel[2], altitude: state.pos[2],
     };
 }
+/** attitude()'s airspeed and angle of attack in still air, to the bit, without the seven angles beside them: what a fight records of every craft every tick. */
+export function airData(state) { const vb = worldToBody(state.q, state.vel); return { airspeed: Math.hypot(vb[0], vb[1], vb[2]), alpha: Math.atan2(-vb[2], vb[0]) }; }
 
 /** Body angular rates in the pilot's senses: { roll: positive right bank, pitch: positive nose up, yaw: positive nose right } (rad/s). */
 export function rates(state) { return { roll: state.w[0], pitch: -state.w[1], yaw: -state.w[2] }; }
@@ -195,15 +197,26 @@ function contactPoints(model, state, terrain = FLAT) {
     return out;
 }
 
+const allFinite = (a) => { for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) return false; return true; };
+/** Is any contact point at or under the surface under it? contactPoints()'s own z for the wheels and the hull (rotateByQuat's three sums), asked without the arrays or how fast each point is sinking: in the air, where a flight spends its ticks, that is all classify() needs. */
+function touches(model, state, terrain) {
+    const [w, x, y, z] = state.q, px = state.pos[0], py = state.pos[1], pz = state.pos[2], { wheels, hull } = model.spec;
+    for (let k = 0; k < wheels.length + hull.length; k++) {
+        const p = k < wheels.length ? wheels[k] : hull[k - wheels.length], t0 = 2 * (y * p[2] - z * p[1]), t1 = 2 * (z * p[0] - x * p[2]), t2 = 2 * (x * p[1] - y * p[0]), up = p[2] + w * t2 + (x * t1 - y * t0);
+        if (pz + up - (terrain.flat ? 0 : terrain.height(px + (p[0] + w * t0 + (y * t2 - z * t1)), py + (p[1] + w * t1 + (z * t0 - x * t2)))) <= 0) return true;
+    }
+    return false;
+}
+
 /**
  * "airborne" | "touchdown" | "crashed" | "lost" (a non-finite state), with the numbers that decided it. A pure function of the state and the terrain (physics/mechanics/terrain.mjs: the flat ground at 0 by default, and then the same bits as before it existed; a bare function of (x, y) or a spec is accepted).
  * A contact point is on the ground when it is at or under the surface UNDER IT (a wingtip can be over a hill the nose is not); a touchdown also needs the ground to be no steeper than 5 degrees (INVENTED) -- wheels down on a steep slope are a crash. The bank and pitch limits stay the WORLD's.
  */
 export function classify(model, state, terrain = FLAT) {
-    if (![...state.pos, ...state.vel, ...state.q, ...state.w].every(Number.isFinite)) return { status: "lost" };
+    if (!(allFinite(state.pos) && allFinite(state.vel) && allFinite(state.q) && allFinite(state.w))) return { status: "lost" };
     terrain = asTerrain(terrain);
+    if (!touches(model, state, terrain)) return { status: "airborne" };
     const hit = contactPoints(model, state, terrain).filter((p) => p.z <= 0);
-    if (!hit.length) return { status: "airborne" };
     const a = attitude(state), t = model.spec.touchdown, sink = Math.max(...hit.map((p) => p.sink));
     const slopeOk = terrain.flat || Math.acos(Math.min(1, Math.max(-1, terrain.normal(state.pos[0], state.pos[1])[2]))) <= t.maxSlope;
     const gentle = hit.every((p) => p.kind === "wheel") && sink <= t.maxSink && Math.abs(a.bank) <= t.maxBank && a.pitch >= t.minPitch && a.pitch <= t.maxPitch && slopeOk;

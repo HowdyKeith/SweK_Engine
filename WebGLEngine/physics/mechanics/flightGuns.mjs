@@ -93,19 +93,19 @@ export function sweepHit(p0, p1, c0, c1, R) {
  * (`part` only when the target gave one; `round` is the round as it entered the tick, with whatever else it carries -- a damage, a life -- so a caller with guns of several kinds can tell which one hit). A round hits the EARLIEST target it reaches.
  */
 export function stepRounds(rounds, dt, targets, { life = GUN.life, g = GRAVITY, ground = 0 } = {}) {
-    const alive = [], hits = [];
+    const alive = [], hits = [], count = rounds.length ? targets.length : 0, C = new Float64Array(7 * count);   // each target's centre at the tick's start, its move over the tick and its padded radius, side by side: a fight has hundreds of rounds in the air and 17 spheres a bomber
+    for (let k = 0; k < count; k++) { const { from: a, to: b, radius } = targets[k], o = 7 * k; C[o] = a[0]; C[o + 1] = a[1]; C[o + 2] = a[2]; C[o + 3] = b[0] - a[0]; C[o + 4] = b[1] - a[1]; C[o + 5] = b[2] - a[2]; C[o + 6] = radius * (1 + 1e-6) + 1e-6; }
     for (const r of rounds) {
         const n = stepRound(r, dt, g);
         let best = null;
         // SPEED, NOT A CHANGE OF RESULT (the gates' fights were 22% in here): the round's tick and the target's, as sweepHit forms them, and an axis on which
         // the round cannot come within R this tick -- |d0| - |dv| on that axis beyond R with a margin far wider than the float error of sweepHit's
         // quadratic -- is no hit without the quadratic. Everything that passes is handed to sweepHit unchanged, so a hit's t is the same bits.
-        const p0 = r.pos, p1 = n.pos, s0 = p1[0] - p0[0], s1 = p1[1] - p0[1], s2 = p1[2] - p0[2];
-        for (const tg of targets) {
-            if (tg.id === r.owner) continue;
-            const c0 = tg.from, c1 = tg.to, R = tg.radius * (1 + 1e-6) + 1e-6;
-            if (Math.abs(p0[0] - c0[0]) - Math.abs(s0 - (c1[0] - c0[0])) > R || Math.abs(p0[1] - c0[1]) - Math.abs(s1 - (c1[1] - c0[1])) > R ||
-                Math.abs(p0[2] - c0[2]) - Math.abs(s2 - (c1[2] - c0[2])) > R) continue;
+        const x = r.pos[0], y = r.pos[1], z = r.pos[2], s0 = n.pos[0] - x, s1 = n.pos[1] - y, s2 = n.pos[2] - z;
+        for (let k = 0, o = 0; k < count; k++, o += 7) {
+            const R = C[o + 6];
+            if (Math.abs(x - C[o]) - Math.abs(s0 - C[o + 3]) > R || Math.abs(y - C[o + 1]) - Math.abs(s1 - C[o + 4]) > R || Math.abs(z - C[o + 2]) - Math.abs(s2 - C[o + 5]) > R) continue;
+            const tg = targets[k]; if (tg.id === r.owner) continue;
             const t = sweepHit(r.pos, n.pos, tg.from, tg.to, tg.radius);
             if (t !== null && (best === null || t < best.t)) best = { t, target: tg.id, part: tg.part };
         }
@@ -127,17 +127,18 @@ export function stepRounds(rounds, dt, targets, { life = GUN.life, g = GRAVITY, 
  */
 export function aimSolution(muzzle, targetPos, targetVel, spec = GUN, g = GRAVITY, { full = false } = {}) {
     const m = spec.muzzleSpeed, range = norm(sub(targetPos, muzzle.pos));
+    const px = targetPos[0], py = targetPos[1], pz = targetPos[2], vx = targetVel[0], vy = targetVel[1], vz = targetVel[2], fall = 0.5 * g;   // plain numbers: this loop runs some twenty times a call, thousands of calls a fight
+    const ox = muzzle.pos[0], oy = muzzle.pos[1], oz = muzzle.pos[2], sx = muzzle.vel[0], sy = muzzle.vel[1], sz = muzzle.vel[2];
     let t = range / m;
     for (let i = 0, last = full ? 3999 : 39; i <= last; i++) {
-        const D = [targetPos[0] + targetVel[0] * t - muzzle.pos[0] - muzzle.vel[0] * t, targetPos[1] + targetVel[1] * t - muzzle.pos[1] - muzzle.vel[1] * t, targetPos[2] + targetVel[2] * t - muzzle.pos[2] - muzzle.vel[2] * t + 0.5 * g * t * t];
-        const next = norm(D) / m;
+        const next = Math.hypot(px + vx * t - ox - sx * t, py + vy * t - oy - sy * t, pz + vz * t - oz - sz * t + fall * t * t) / m;
         if (!Number.isFinite(next)) return null;
         if (Math.abs(next - t) < 1e-12) { t = next; break; }
         t = next;
         if (i === last || (i >= 39 && t > 30)) return null;
     }
     if (!(t > 0)) return null;
-    const D = [targetPos[0] + targetVel[0] * t - muzzle.pos[0] - muzzle.vel[0] * t, targetPos[1] + targetVel[1] * t - muzzle.pos[1] - muzzle.vel[1] * t, targetPos[2] + targetVel[2] * t - muzzle.pos[2] - muzzle.vel[2] * t + 0.5 * g * t * t];
+    const D = [px + vx * t - ox - sx * t, py + vy * t - oy - sy * t, pz + vz * t - oz - sz * t + fall * t * t];
     const L = norm(D);
     return { t, dir: mul(D, 1 / L), range, point: add(targetPos, mul(targetVel, t)) };
 }

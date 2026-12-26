@@ -102,8 +102,9 @@ export function createAccumulator() { return { force: [0, 0, 0], torque: [0, 0, 
  * CoM would -- this is the one primitive every force in the system (main engine, RCS) goes through.
  */
 export function applyForceAtPoint(acc, forceBody, pointBody = [0, 0, 0]) {
-    acc.force = add3(acc.force, forceBody);
-    acc.torque = add3(acc.torque, cross3(pointBody, forceBody));
+    const F = acc.force, T = acc.torque, f = forceBody, r = pointBody;   // add3 of the force, and of cross3(r, f), written out: the same bits without the arrays between
+    acc.force = [F[0] + f[0], F[1] + f[1], F[2] + f[2]];
+    acc.torque = [T[0] + (r[1] * f[2] - r[2] * f[1]), T[1] + (r[2] * f[0] - r[0] * f[2]), T[2] + (r[0] * f[1] - r[1] * f[0])];
 }
 
 /**
@@ -126,6 +127,7 @@ export function createBody({ mass = 1, I = [1, 1, 1], pos = [0, 0, 0], vel = [0,
  * indistinguishable from driving freeRotation.mjs directly, step for step.
  */
 export function step(state, acc, dt, opt) {
+    if (orientationOf(opt) === "rk4" && (opt === undefined || opt.gyroscopic === undefined || opt.gyroscopic === true)) return stepWritten(state, acc, dt);   // the same bits, sooner: see stepWritten
     const forceWorld = rotateByQuat(state.q, acc.force);
     const vel = add3(state.vel, scale3(forceWorld, dt / state.mass));
     const pos = add3(state.pos, scale3(vel, dt));
@@ -192,6 +194,35 @@ function stepQuatRk4(I, q, w, torqueBody, dt, opt) {
     const o = [0, 1, 2, 3].map((n) => q[n] + dt / 6 * (k1[n] + 2 * k2[n] + 2 * k3[n] + k4[n]));
     const n = Math.hypot(o[0], o[1], o[2], o[3]);
     return o.map((c) => c / n);
+}
+
+/**
+ * SPEED, NOT A CHANGE OF RESULT (2026-12-26): step()'s default tick -- rk4, gyroscopic -- written out on plain numbers. Put together from the functions above, the tick forms the four stage angular velocities twice, once for the orientation and
+ * once for the angular velocity itself, and makes some forty small arrays; every 6-DOF craft in the engine is stepped here. The operations and their order are the ones of rotateByQuat, stepQuatRk4 and stepOmegaWithTorque, so the answer is
+ * theirs to the bit: `gyroscopic: 1` is true to those functions and is not `true`, so it takes the tick put together from them, and the gate holds the two together with it.
+ */
+function stepWritten(state, acc, dt) {
+    const { mass, I, q, w } = state, F = acc.force, T = acc.torque, p = state.pos, v = state.vel, h = dt / 2, s6 = dt / 6, sm = dt / mass;
+    const qw = q[0], qx = q[1], qy = q[2], qz = q[3], f0 = F[0], f1 = F[1], f2 = F[2], t0 = 2 * (qy * f2 - qz * f1), t1 = 2 * (qz * f0 - qx * f2), t2 = 2 * (qx * f1 - qy * f0);
+    const vx = v[0] + (f0 + qw * t0 + (qy * t2 - qz * t1)) * sm, vy = v[1] + (f1 + qw * t1 + (qz * t0 - qx * t2)) * sm, vz = v[2] + (f2 + qw * t2 + (qx * t1 - qy * t0)) * sm;
+    const I0 = I[0], I1 = I[1], I2 = I[2], c0 = I1 - I2, c1 = I2 - I0, c2 = I0 - I1, b0 = T[0] / I0, b1 = T[1] / I1, b2 = T[2] / I2;   // Euler's equations' coefficients, and the torque's part of each stage
+    const ax = w[0], ay = w[1], az = w[2];                                                                                  // the four stages' angular velocities a b c d, their derivatives A B C D
+    const Ax = c0 * ay * az / I0 + b0, Ay = c1 * az * ax / I1 + b1, Az = c2 * ax * ay / I2 + b2, bx = ax + Ax * h, by = ay + Ay * h, bz = az + Az * h;
+    const Bx = c0 * by * bz / I0 + b0, By = c1 * bz * bx / I1 + b1, Bz = c2 * bx * by / I2 + b2, cx = ax + Bx * h, cy = ay + By * h, cz = az + Bz * h;
+    const Cx = c0 * cy * cz / I0 + b0, Cy = c1 * cz * cx / I1 + b1, Cz = c2 * cx * cy / I2 + b2, dx = ax + Cx * dt, dy = ay + Cy * dt, dz = az + Cz * dt;
+    const Dx = c0 * dy * dz / I0 + b0, Dy = c1 * dz * dx / I1 + b1, Dz = c2 * dx * dy / I2 + b2;
+    // the orientation: quatRate at each stage's orientation and angular velocity
+    const Kw = 0.5 * (-qx * ax - qy * ay - qz * az), Kx = 0.5 * (qw * ax + qy * az - qz * ay), Ky = 0.5 * (qw * ay + qz * ax - qx * az), Kz = 0.5 * (qw * az + qx * ay - qy * ax);
+    let ew = qw + Kw * h, ex = qx + Kx * h, ey = qy + Ky * h, ez = qz + Kz * h;
+    const Lw = 0.5 * (-ex * bx - ey * by - ez * bz), Lx = 0.5 * (ew * bx + ey * bz - ez * by), Ly = 0.5 * (ew * by + ez * bx - ex * bz), Lz = 0.5 * (ew * bz + ex * by - ey * bx);
+    ew = qw + Lw * h; ex = qx + Lx * h; ey = qy + Ly * h; ez = qz + Lz * h;
+    const Mw = 0.5 * (-ex * cx - ey * cy - ez * cz), Mx = 0.5 * (ew * cx + ey * cz - ez * cy), My = 0.5 * (ew * cy + ez * cx - ex * cz), Mz = 0.5 * (ew * cz + ex * cy - ey * cx);
+    ew = qw + Mw * dt; ex = qx + Mx * dt; ey = qy + My * dt; ez = qz + Mz * dt;
+    const Nw = 0.5 * (-ex * dx - ey * dy - ez * dz), Nx = 0.5 * (ew * dx + ey * dz - ez * dy), Ny = 0.5 * (ew * dy + ez * dx - ex * dz), Nz = 0.5 * (ew * dz + ex * dy - ey * dx);
+    ew = qw + s6 * (Kw + 2 * Lw + 2 * Mw + Nw); ex = qx + s6 * (Kx + 2 * Lx + 2 * Mx + Nx); ey = qy + s6 * (Ky + 2 * Ly + 2 * My + Ny); ez = qz + s6 * (Kz + 2 * Lz + 2 * Mz + Nz);
+    const n = Math.hypot(ew, ex, ey, ez);
+    return { mass, I: [...I], pos: [p[0] + vx * dt, p[1] + vy * dt, p[2] + vz * dt], vel: [vx, vy, vz], q: [ew / n, ex / n, ey / n, ez / n],
+        w: [ax + s6 * (Ax + 2 * Bx + 2 * Cx + Dx), ay + s6 * (Ay + 2 * By + 2 * Cy + Dy), az + s6 * (Az + 2 * Bz + 2 * Cz + Dz)] };
 }
 
 // ---- FRONT DOOR -------------------------------------------------------------------------------------------------

@@ -6,6 +6,8 @@
 // buffers a compute shader binds together -- yes, one task can read/write a grid of them simultaneously.
 "use strict";
 
+import { denseSums } from "./dockPolicy.js";
+
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function gauss(r) { let u = 0, v = 0; while (u === 0) u = r(); while (v === 0) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 function sigmoid(x) { return 1 / (1 + Math.exp(-x)); }
@@ -20,15 +22,15 @@ class MemoryPolicy {
         this.Wc = Float32Array.from({ length: this.mem * this.hidden }, rn); this.bc = new Float32Array(this.mem);
         this.memory = new Float32Array(this.mem); this.xDim = xDim;
         this._all = [this.W1, this.b1, this.Wout, this.bout, this.Wc, this.bc];
+        this._x = new Float32Array(xDim); this._h = new Float32Array(this.hidden); this._sum = new Float64Array(Math.max(this.hidden, outDim, this.mem));   // act's working memory
     }
     reset() { this.memory.fill(0); }                     // clear the pages at the start of an episode
     act(input) {
-        const x = new Float32Array(this.xDim); x.set(input, 0); x.set(this.memory, this.inDim);   // READ all pages
-        const h = new Float32Array(this.hidden);
-        for (let o = 0; o < this.hidden; o++) { let a = this.b1[o]; const base = o * this.xDim; for (let i = 0; i < this.xDim; i++) a += this.W1[base + i] * x[i]; h[o] = Math.tanh(a); }
-        const out = new Float32Array(this.outDim);
-        for (let o = 0; o < this.outDim; o++) { let a = this.bout[o]; const base = o * this.hidden; for (let i = 0; i < this.hidden; i++) a += this.Wout[base + i] * h[i]; out[o] = Math.tanh(a); }
-        for (let m = 0; m < this.mem; m++) { let c = this.bc[m]; const base = m * this.hidden; for (let i = 0; i < this.hidden; i++) c += this.Wc[base + i] * h[i]; const cont = Math.tanh(c); this.memory[m] = Math.tanh(this.LEAK * this.memory[m] + this.WGAIN * cont); }   // leaky WRITE to every page
+        const { hidden, outDim, mem, memory, LEAK, WGAIN, _x: x, _h: h, _sum: sum } = this, out = new Float32Array(outDim);
+        x.fill(0); x.set(input, 0); x.set(memory, this.inDim);   // READ all pages
+        denseSums(this.W1, this.b1, x, this.xDim, hidden, sum); for (let o = 0; o < hidden; o++) h[o] = Math.tanh(sum[o]);
+        denseSums(this.Wout, this.bout, h, hidden, outDim, sum); for (let o = 0; o < outDim; o++) out[o] = Math.tanh(sum[o]);
+        denseSums(this.Wc, this.bc, h, hidden, mem, sum); for (let m = 0; m < mem; m++) memory[m] = Math.tanh(LEAK * memory[m] + WGAIN * Math.tanh(sum[m]));   // leaky WRITE to every page
         return out;
     }
     getParams() { let n = 0; for (const a of this._all) n += a.length; const out = new Float32Array(n); let o = 0; for (const a of this._all) { out.set(a, o); o += a.length; } return out; }

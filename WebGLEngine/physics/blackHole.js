@@ -54,7 +54,27 @@ export function energy(p, M, G, rs) {
 export function angularMomentum(p) { return p.r[0] * p.v[1] - p.r[1] * p.v[0]; }
 
 // Run a particle for N steps; returns it (with rMin/rMax filled and captured set if it plunged).
-export function run(p, N, dt, M, G, rs) { for (let i = 0; i < N && !p.captured; i++) step(p, dt, M, G, rs); return p; }
+// SPEED, NOT A CHANGE OF RESULT: this is `step` above on local numbers, the same operations in the same order. The acceleration a step ends with is the one the next step begins with (the same
+// function of the same position), and the radius the marks read is that acceleration's own, so each is worked out once. physics/blackHole-selfcheck.mjs holds the two together, bit for bit.
+export function run(p, N, dt, M, G, rs) {
+    if (p.captured || !(N > 0)) return p;
+    let x = p.r[0], y = p.r[1], vx = p.v[0], vy = p.v[1], t = p.t, rMin = p.rMin, rMax = p.rMax, captured = false;
+    let r = Math.sqrt(x * x + y * y), d = r - rs, mag = -G * M / (d * d), ax = mag * x / r, ay = mag * y / r;
+    for (let i = 0; i < N && !captured; i++) {
+        x += vx * dt + 0.5 * ax * dt * dt;
+        y += vy * dt + 0.5 * ay * dt * dt;
+        r = Math.sqrt(x * x + y * y); d = r - rs; mag = -G * M / (d * d);
+        const bx = mag * x / r, by = mag * y / r;
+        vx += 0.5 * (ax + bx) * dt;
+        vy += 0.5 * (ay + by) * dt;
+        ax = bx; ay = by; t += dt;
+        if (r < rMin) rMin = r;
+        if (r > rMax) rMax = r;
+        if (r <= rs) captured = true;
+    }
+    p.r[0] = x; p.r[1] = y; p.v[0] = vx; p.v[1] = vy; p.t = t; p.rMin = rMin; p.rMax = rMax; p.captured = captured;
+    return p;
+}
 
 // Run and record the ANGLE at each apoapsis (local maximum of r). A closed orbit returns to the same apoapsis angle
 // every revolution; a precessing one advances. The gap between consecutive apoapsis angles is the precession per orbit

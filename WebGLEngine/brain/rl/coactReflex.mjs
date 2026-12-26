@@ -24,7 +24,7 @@ export class CoactReflex {
         p.fill(0, p.length - tail); inner.setParams(p);
         const read = new Set(inner.out); this.inner = inner; this.rule = rule; this.clock = clock; this.theta = theta;
         this.plastic = Int32Array.from([...inner.to.keys()].filter((k) => read.has(inner.to[k])));
-        this.g = new Float64Array(this.plastic.length).fill(1); this.pa = 0; this.pb = 0; this.fired = false;
+        this.g = new Float64Array(this.plastic.length).fill(1); this._save = new Float32Array(this.plastic.length); this.pa = 0; this.pb = 0; this.fired = false;
     }
     paramCount() { return 2 + this.inner.paramCount(); }
     getParams() { const p = new Float32Array(this.paramCount()); p[0] = this.pa; p[1] = this.pb; p.set(this.inner.getParams(), 2); return p; }
@@ -38,13 +38,13 @@ export class CoactReflex {
     mean() { let m = 0; for (const v of this.g) m += v; return m / this.g.length; }
     act(obs) {
         if (obs[this.clock] === 0) this.g.fill(1);
-        const m = this.mean(), W = this.inner.Wrec, P = this.plastic, g = this.g, save = new Float32Array(P.length);
+        const m = this.mean(), W = this.inner.Wrec, P = this.plastic, g = this.g, save = this._save;
         for (let i = 0; i < P.length; i++) { save[i] = W[P[i]]; W[P[i]] = save[i] * g[i]; }
         let net; try { net = this.inner.act(obs); } finally { for (let i = 0; i < P.length; i++) W[P[i]] = save[i]; }
         if (net.length !== 1) throw new Error(`coactReflex.CoactReflex: the network answers ${net.length} numbers, and the rule answers one`);
         const fired = this.rule(obs)[0] > 0 && m > this.theta; this.fired = fired;
         const { a, b } = this.rates(), h = this.inner._h, from = this.inner.from;
-        for (let i = 0; i < P.length; i++) { const v = g[i] - (fired ? a * g[i] * Math.abs(h[from[P[i]]]) : 0) + b * (1 - g[i]); g[i] = v < 0 ? 0 : v > 1 ? 1 : v; }
+        if (fired || b !== 0) for (let i = 0; i < P.length; i++) { const v = g[i] - (fired ? a * g[i] * Math.abs(h[from[P[i]]]) : 0) + b * (1 - g[i]); g[i] = v < 0 ? 0 : v > 1 ? 1 : v; }   // no firing and no recovery: nothing changes
         return [GAIN * (fired ? 1 : -1) + net[0]];
     }
 }

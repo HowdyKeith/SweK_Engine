@@ -17,7 +17,6 @@ import * as F from "./flightModel6dof.mjs";
 import * as G from "./flightGuns.mjs";
 import * as SC from "./froudeScale.mjs";
 import * as GS from "./gunSeats.mjs";
-import { rotateByQuat } from "./rigidBody6dof.mjs";
 
 export const B29 = Object.freeze({ span: 43.05, length: 30.2, grossMass: 54000, name: "B-29" });   // metres and kilograms of the real aircraft the layout is taken from (approximate)
 export const TRAINER_SPAN = 10.6;                // m: the span the trainer is drawn at (16 m^2 of wing at aspect ratio 7)
@@ -65,7 +64,11 @@ export function createBomber({ scale = DEFAULT_SCALE, speed = null, altitude = n
 
 /** The hit spheres of a bomber in the world for a state, as flightGuns.stepRounds targets would take them: [{ id, part, center, radius }] with `center` the part's centre carried by the state's position and attitude. */
 export function partCentres(bomber, state) {
-    return bomber.parts.map((p) => { const r = rotateByQuat(state.q, p.center); return { part: p.id, name: p.name, kind: p.kind, center: [state.pos[0] + r[0], state.pos[1] + r[1], state.pos[2] + r[2]], radius: p.radius }; });
+    const [w, x, y, z] = state.q, [px, py, pz] = state.pos;   // rotateByQuat of each part's centre, written out: every sphere of every bomber, several times a tick
+    return bomber.parts.map((p) => {
+        const c = p.center, a = c[0], b = c[1], d = c[2], t0 = 2 * (y * d - z * b), t1 = 2 * (z * a - x * d), t2 = 2 * (x * b - y * a);
+        return { part: p.id, name: p.name, kind: p.kind, center: [px + (a + w * t0 + (y * t2 - z * t1)), py + (b + w * t1 + (z * t0 - x * t2)), pz + (d + w * t2 + (x * t1 - y * t0))], radius: p.radius };
+    });
 }
 
 /** The model for the engines still running. */

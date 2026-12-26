@@ -23,8 +23,8 @@ const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
 // ---- 3D value noise + fBm ----
-function hash3(ix, iy, iz, seed) {
-    let h = (ix * 374761393) ^ (iy * 668265263) ^ (iz * 2147483647) ^ (seed * 1274126177);
+// The hash of a lattice point is mix32((ix * 374761393) ^ (iy * 668265263) ^ (iz * 2147483647) ^ (seed * 1274126177)), in [0, 1).
+function mix32(h) {
     h = Math.imul(h ^ (h >>> 13), 1274126177);
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
@@ -35,9 +35,12 @@ export function valueNoise3(x, y, z, seed = 0) {
     const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
     const fx = x - ix, fy = y - iy, fz = z - iz;
     const u = fade(fx), v = fade(fy), w = fade(fz);
-    const c = (dx, dy, dz) => hash3(ix + dx, iy + dy, iz + dz, seed);
-    const x00 = lerp(c(0, 0, 0), c(1, 0, 0), u), x10 = lerp(c(0, 1, 0), c(1, 1, 0), u);
-    const x01 = lerp(c(0, 0, 1), c(1, 0, 1), u), x11 = lerp(c(0, 1, 1), c(1, 1, 1), u);
+    // The hash at the cell's eight corners. SPEED, NOT A CHANGE OF RESULT: `^` turns each of the four products into 32 bits before it combines them, so each is made once for the two values it takes here
+    const s = (seed * 1274126177) | 0, a0 = ((ix * 374761393) | 0) ^ s, a1 = (((ix + 1) * 374761393) | 0) ^ s;
+    const b0 = (iy * 668265263) | 0, b1 = ((iy + 1) * 668265263) | 0, c0 = (iz * 2147483647) | 0, c1 = ((iz + 1) * 2147483647) | 0;
+    const b0c0 = b0 ^ c0, b1c0 = b1 ^ c0, b0c1 = b0 ^ c1, b1c1 = b1 ^ c1;
+    const x00 = lerp(mix32(a0 ^ b0c0), mix32(a1 ^ b0c0), u), x10 = lerp(mix32(a0 ^ b1c0), mix32(a1 ^ b1c0), u);
+    const x01 = lerp(mix32(a0 ^ b0c1), mix32(a1 ^ b0c1), u), x11 = lerp(mix32(a0 ^ b1c1), mix32(a1 ^ b1c1), u);
     return lerp(lerp(x00, x10, v), lerp(x01, x11, v), w);
 }
 

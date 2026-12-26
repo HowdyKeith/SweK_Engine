@@ -60,11 +60,35 @@ export function cellOf(field, x, y) {
     return gx < 0 || gy < 0 || gx >= field.w || gy >= field.h ? null : { gx, gy, i: gy * field.w + gx };
 }
 
-/** Is the straight segment from (x0, y0) to (x1, y1) inside the grid and clear of every BLOCKED cell? Sampled every AIM_STEP m, both ends included. */
-export function lineClear(field, x0, y0, x1, y1) {
-    const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(len / AIM_STEP));
-    for (let i = 0; i <= n; i++) { const c = cellOf(field, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n); if (!c || field.blocked[c.i]) return false; }
+/** Is the straight segment from (x0, y0) to (x1, y1) inside the grid and clear of every BLOCKED cell? Sampled every AIM_STEP m, both ends included. `room` (openRoom's table for this field) lets it pass over the samples that cannot be blocked: the same answer, sooner. */
+export function lineClear(field, x0, y0, x1, y1, room = null) {
+    const { w, h, cell, blocked } = field, dx = x1 - x0, dy = y1 - y0, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / AIM_STEP));
+    for (let i = 0; i <= n; i++) {
+        const gx = Math.floor((x0 + dx * i / n - field.x0) / cell), gy = Math.floor((y0 + dy * i / n - field.y0) / cell), c = gy * w + gx;   // cellOf's cell, without an object a sample
+        if (gx < 0 || gy < 0 || gx >= w || gy >= h || blocked[c]) return false;
+        if (room !== null) i += room[c];
+    }
     return true;
+}
+/**
+ * SPEED, NOT A CHANGE OF RESULT (2026-12-26): for each cell of a field, how many of lineClear's samples after one that falls in it are certain to be clear too. With k whole rings of cells round it on the grid and unblocked, a point that moves
+ * less than k cells along either axis is still inside them, and a sample moves at most AIM_STEP m. (The rings are the chessboard distance to the nearest blocked or missing cell, in two passes; 0.01 m is kept back for the rounding.)
+ */
+export function openRoom(field) {
+    const { w, h, cell, blocked } = field, d = new Int32Array(w * h), room = new Int32Array(w * h);
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) d[i] = blocked[i] ? 0 : x === 0 || y === 0 || x === w - 1 || y === h - 1 ? 1 : 1 + Math.min(d[i - 1], d[i - w - 1], d[i - w], d[i - w + 1]);
+    for (let i = w * h - 1; i >= 0; i--) if (d[i] > 1) { d[i] = Math.min(d[i], 1 + Math.min(d[i + 1], d[i + w - 1], d[i + w], d[i + w + 1])); room[i] = d[i] > 1 ? Math.floor(((d[i] - 1) * cell - 0.01) / AIM_STEP) : 0; }
+    return room;
+}
+/** Which cells of a grid ({ x0, y0, w, h } in cells of CELL) have their centre within r + inflate of a shape (a capsule { ax, ay, bx, by, r }): 1 or 0 a cell. The test is segmentDistance(centre, shape) <= r + inflate, asked only of the cells round the shape: any other is further off than that along one axis alone. */
+export function cellsWithin(shapes, { x0, y0, w, h }, inflate) {
+    const hit = new Uint8Array(w * h);
+    for (const s of shapes) {
+        const R = s.r + inflate, gx0 = Math.max(0, Math.floor((Math.min(s.ax, s.bx) - R - x0) / CELL) - 1), gx1 = Math.min(w - 1, Math.ceil((Math.max(s.ax, s.bx) + R - x0) / CELL) + 1);
+        const gy0 = Math.max(0, Math.floor((Math.min(s.ay, s.by) - R - y0) / CELL) - 1), gy1 = Math.min(h - 1, Math.ceil((Math.max(s.ay, s.by) + R - y0) / CELL) + 1);
+        for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) if (segmentDistance(x0 + (gx + 0.5) * CELL, y0 + (gy + 0.5) * CELL, s.ax, s.ay, s.bx, s.by) <= R) hit[gy * w + gx] = 1;
+    }
+    return hit;
 }
 /**
  * The any-angle aim points of a field: { ax, ay } (Float64Array per cell, NaN where a cell has none). Cells are processed in increasing distance from the waypoint; the waypoint's own cell aims at the waypoint; any other reached cell takes its next cell's aim point when the straight
@@ -75,13 +99,13 @@ export function buildAim(field, goal) {
     for (let i = 0; i < w * h; i++) if (!blocked[i] && dist[i] < BIG) order.push(i);
     order.sort((p, q) => dist[p] - dist[q] || p - q);
     const goalIndex = field.goalCell.gy * w + field.goalCell.gx, cx = (i) => field.x0 + ((i % w) + 0.5) * field.cell, cy = (i) => field.y0 + (((i / w) | 0) + 0.5) * field.cell;
-    const off = (v) => (v * Math.SQRT2 > 0.5 ? 1 : v * Math.SQRT2 < -0.5 ? -1 : 0);
+    const off = (v) => (v * Math.SQRT2 > 0.5 ? 1 : v * Math.SQRT2 < -0.5 ? -1 : 0), room = openRoom(field);
     for (const i of order) {
         if (i === goalIndex) { ax[i] = goal.x; ay[i] = goal.y; continue; }
         const sx = off(fx[i]), sy = off(fz[i]); if (sx === 0 && sy === 0) continue;
         const nx = (i % w) + sx, ny = ((i / w) | 0) + sy; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
         const n = ny * w + nx; if (blocked[n] || !(dist[n] < dist[i]) || Number.isNaN(ax[n])) continue;
-        if (lineClear(field, cx(i), cy(i), ax[n], ay[n])) { ax[i] = ax[n]; ay[i] = ay[n]; } else { ax[i] = cx(n); ay[i] = cy(n); }
+        if (lineClear(field, cx(i), cy(i), ax[n], ay[n], room)) { ax[i] = ax[n]; ay[i] = ay[n]; } else { ax[i] = cx(n); ay[i] = cy(n); }
     }
     return { ax, ay };
 }

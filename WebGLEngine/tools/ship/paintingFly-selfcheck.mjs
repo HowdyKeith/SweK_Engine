@@ -23,6 +23,7 @@
 //   the command (tools/ship/takePaintingFly.mjs and paintingFly.mjs's parseArgs): D1' the usage exits 0 1 | D2' job takes any arm 3 | D3' run takes 0 jobs (the parser) 1 | D4' the command's own guard on a run of no processes gone 1
 //     D5' job takes a draw the round does not have 1 | D6' read takes a word too many 3 | D7' the command reads its words itself 2 | C22 the reading's lines drop the tests' words 1
 //     A15 PLAIN's 46 written as a number where the constant was: 0 RED, AND EQUIVALENT (the same number twice; no row can tell them apart, and none should)
+//     the order a step takes the connections in (2026-12-26, takeTurns): A16 a unit's connections in the reverse of the list's order 3 | A17 the list's own order, so nothing is spared 1 | A18 a step reads the wrong connection's unit 3 | A19 it weighs by the wrong connection 3 | A20 the last connection left out 3
 //   *** A SABOTAGE THAT RAN PART OF THE ROUND, AND WHAT CHANGED. *** The first D3 let `run --jobs 0` through, and this gate then gave the command exactly those words: it went red by name (1), and
 //   THE COMMAND, WITH NO TRAINING TO DO, WENT ON TO ITS LAST TWO STEPS -- FLY draw 1 trained a second time, the floors computed -- and wrote both to brain/paintingFlyRound.jsonl. The file was deleted
 //   unread (two records: a weights hash and the floors; no arm's score). The gate gave the command a word that only its parsing stood behind. Now the words are arithmetic (parseArgs, gated without a
@@ -63,6 +64,7 @@ section(() => {
     const make = (arm, s = 1) => P.painterFactory(arm, s)({ obsDim: OBS_DIM, actDim: ACT_DIM, seed: s });
     ok("!! the arms' weight counts: FLY 20 x 34 + 34 + 313 + 34 x 5 + 5 = 1,202, SHUF 1,202, PLAIN (46 units, no edge) 1,201, FISH (153 edges) 1,042 -- one weight a synapse and none elsewhere",
         J(["FLY", "SHUF", "PLAIN", "FISH"].map((a) => make(a).paramCount())) === J([1202, 1202, 1201, 1042]) && P.ARMS.FLY().edges.length === GFC.EDGES.length && J(P.ARMS.FLY().edges) === J(GFC.EDGES.map((e) => [e[0], e[1]])) && P.weightCountOf(20, 5, 34, 313) === 1202);
+    const enc = (q, x) => Array.from({ length: q.units }, (_, u) => { let acc = q.b1[u]; for (let i = 0; i < OBS_DIM; i++) acc += q.W1[u * OBS_DIM + i] * x[i]; return Math.fround(Math.max(acc, 0)); });   // the encoder, restated
     // the form the tree flies: an encoder (relu), three steps of relu((I + W) h), a linear decoder, tanh -- through render/brainTsl.mjs's layers
     const p = make("FLY"), w = randomWeights(1202); p.setParams(w);
     const H = 34; let o = 0; const W1 = w.subarray(o, o += OBS_DIM * H), b1 = w.subarray(o, o += H), Wrec = w.subarray(o, o += 313), W2 = w.subarray(o, o += H * ACT_DIM), b2 = w.subarray(o, o += ACT_DIM);
@@ -71,9 +73,15 @@ section(() => {
     let worst = 0, moved = 0;
     for (let k = 0; k < 40; k++) { let h = obsOf(k); for (const L of layers) h = mlpLayerCpu(L, h, 1); const a = p.act(obsOf(k)); for (let i = 0; i < ACT_DIM; i++) { worst = Math.max(worst, Math.abs(a[i] - Math.tanh(h[i]))); moved += Math.abs(a[i]); } }
     ok("!! THE NETWORK IS THE FORM THE TREE FLIES: on 40 observations and random weights (the synapses' too) its five outputs are those of the same weights through render/brainTsl.mjs's layers -- encoder, three steps of relu((I + W) h), decoder, tanh -- to 1e-5", worst < 1e-5 && moved > 1 && P.REC_STEPS === 3 && layers.length === 5, `worst ${worst.toExponential(2)}`);
+    // the order a step takes the connections in (2026-12-26, for speed): the sums must be the list's own to the bit
+    const listOrder = (q, x) => { let h = enc(q, x); for (let s = 0; s < P.REC_STEPS; s++) { const g = Float32Array.from(h); for (let k = 0; k < q.Wrec.length; k++) g[q.to[k]] += q.Wrec[k] * h[q.from[k]]; h = Array.from(g, (v) => (v > 0 ? v : 0)); } return h; };
+    const turns = P.takeTurns(p.to), into = Array.from({ length: H }, () => []), runs = Array.from(turns).filter((e, k) => k > 0 && p.to[e] === p.to[turns[k - 1]]).length; for (const e of turns) into[p.to[e]].push(e);
+    ok("!! takeTurns puts every connection in the order once, keeps the connections INTO a unit in the list's order, and hardly ever gives one unit two in a row (the list does, almost always)", turns.length === 313 && new Set(turns).size === 313 && into.every((L) => L.every((e, k) => k === 0 || e > L[k - 1])) && runs < 20 &&
+        J(Array.from(P.takeTurns([2, 2, 0, 2, 0]))) === "[0,2,1,4,3]" && P.takeTurns([]).length === 0, `${runs} of 312 neighbours go to one unit`);
+    const shuf = make("SHUF", 3); shuf.setParams(randomWeights(1202));
+    ok("!! ...so the units' activity is that of the plain loop over the list, to the bit: 40 observations each for the fly's wiring and a shuffled one, random weights", [p, shuf].every((q) => Array.from({ length: 40 }, (_, k) => obsOf(k)).every((x) => J(Array.from(q.activity(x))) === J(listOrder(q, x)))) && p.activity(obsOf(1)).some((v) => v > 0));
     // the start
     const fresh = make("FLY", 5), fw = fresh.getParams(), recAt = OBS_DIM * H + H;
-    const enc = (q, x) => Array.from({ length: q.units }, (_, u) => { let acc = q.b1[u]; for (let i = 0; i < OBS_DIM; i++) acc += q.W1[u * OBS_DIM + i] * x[i]; return Math.fround(Math.max(acc, 0)); });
     ok("!! A PAINTER STARTS AS A PLAIN NET: every recurrent weight and every bias 0, the encoder within +-sqrt(1/20) and the decoder within +-sqrt(1/34), and with the synapses at 0 the three steps change nothing (the activity is the encoder's)",
         fw.subarray(recAt, recAt + 313).every((v) => v === 0) && fresh.b1.every((v) => v === 0) && fresh.b2.every((v) => v === 0) && fresh.W1.every((v) => Math.abs(v) <= Math.sqrt(1 / 20)) && fresh.W2.every((v) => Math.abs(v) <= Math.sqrt(1 / 34)) && fresh.W1.some((v) => v !== 0) &&
         J(Array.from(fresh.activity(obsOf(3)))) === J(enc(fresh, obsOf(3))));

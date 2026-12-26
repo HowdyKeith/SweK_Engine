@@ -25,9 +25,11 @@
 //
 // SABOTAGES: see the log at the foot of this file.
 "use strict";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runnerCallers, isRunner, importsModule, walkSource, isGate } from "./runnerCallers.mjs";
+import { runnerCallers, isRunner, importsModule, importedNames, walkSource, isGate } from "./runnerCallers.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 let fails = 0;
@@ -86,6 +88,26 @@ ok("!! *** a runner is an IDIOM, so the runner test must blank strings ***",
 ok("...and a module that compiles a pipeline but never dispatches one is not a runner either",
    isRunner("const p = dev.compute({ wgsl: W }); export default p;") === false,
    "building a pipeline is not running it; the census is about what the engine can DISPATCH");
+
+// 2026-12-26 -- THE CENSUS READS EACH FILE FOR NAMES ONCE, AND ASKS importsModule ONLY OF THE FILES THAT HOLD ONE. The filter it replaced asked "does the raw text hold the basename", which is plainly sound and read the tree once a runner.
+// These rows are why the quicker one may stand in for it: every import spelling importsModule accepts leaves a name that ends in the basename, and for two runners the census says what the old filter says, over the whole tree.
+ok("!! importedNames leaves a name ending in the basename for every spelling importsModule accepts",
+   ['import { X } from "./render/aGPU.mjs";', "import * as X from '../render/aGPU.js'", 'const X = await import("./aGPU.mjs");', 'export { X } from "aGPU.mjs";', 'import "./render/my aGPU.mjs"']
+       .every((t) => importsModule(t, "aGPU") && [...importedNames(t)].some((n) => n.endsWith("aGPU"))) && [...importedNames('from "./a.mjs", \'b/c.js\', d.js, "e.json"')].join() === "a,c" && importedNames("").size === 0,
+   "a quote or a slash, the name, .js or .mjs, a quote; an unquoted d.js and a .json are not names");
+const twoRunners = ["render/temporalGPU.mjs", "render/opticalFlowGPU.mjs"], texts = walkSource(ENG).map((f) => [path.relative(ENG, f).split(path.sep).join("/"), fs.readFileSync(f, "utf8")]);
+ok("!! for two runners the census names the importers that the plain filter finds in the whole tree",
+   twoRunners.every((r) => { const base = path.basename(r, ".mjs"), who = texts.filter(([f, t]) => f !== r && t.includes(base) && importsModule(t, base)).map(([f]) => f), c = R.runners.find((x) => x.file === r);
+       return !!c && who.length > 0 && c.gates === who.filter((f) => isGate(f)).length && c.by.join() === who.filter((f) => !isGate(f)).join(); }),
+   twoRunners.map((r) => { const c = R.runners.find((x) => x.file === r); return `${r}: ${c?.gates} gates, ${c?.production} others`; }).join("; "));
+const tiny = fs.mkdtempSync(path.join(os.tmpdir(), "runnerCallers-"));   // the engine's tree has no longer name that ends in a runner's, so this small one does: importsModule takes it, and so must the filter before it
+try {
+    const put = (f, t) => { fs.mkdirSync(path.dirname(path.join(tiny, f)), { recursive: true }); fs.writeFileSync(path.join(tiny, f), t); };
+    put("render/aGPU.mjs", "export const run = (dev) => { const a = dev.compute({ wgsl: W }); dev.frame(({ pass }) => pass.dispatch(a, [1])); };\n");
+    put("b.mjs", 'import { run } from "./render/aGPU.mjs";\n'); put("c.js", "import * as X from './render/my aGPU.js';\n"); put("d.mjs", "// see './render/aGPU.mjs'\nexport const d = 1;\n"); put("e-selfcheck.mjs", 'import { run } from "./render/aGPU.mjs";\n');
+    const t = runnerCallers(tiny).runners;
+    ok("!! ...and in a small tree of its own: an import, one of a longer name in a .js file, a mention in prose and a gate are 2 importers and 1 gate", t.length === 1 && t[0].file === "render/aGPU.mjs" && t[0].by.slice().sort().join() === "b.mjs,c.js" && t[0].gates === 1, JSON.stringify(t));
+} finally { fs.rmSync(tiny, { recursive: true, force: true }); }
 
 console.log("\n3. THE RATCHET");
 // Seeded at what was measured, two-sided, the shape kernelReach-selfcheck uses -- and which went red there on
@@ -177,6 +199,13 @@ console.log("unchecked here: whether an imported runner is ever CONSTRUCTED or D
 //   V6  the runner pre-filter narrowed to ".compute( {"      3 RED, population 15 -> 0
 //   V7  the importer pre-filter narrowed to base + ".mjs"    1 RED
 //   V8  the memo keyed on a constant, so one file's text serves all   2 RED
+//   (2026-12-26, importedNames and the index of who holds which name)
+//   V9  importedNames does not see a .js                     3 RED
+//   V10 a file must import exactly the runner's name         1 RED -- the small tree's row, which exists because the engine's own tree has no such import
+//   V11 importedNames does not see a .mjs                    6 RED
+//   V12 an unquoted name counts                              1 RED
+//   V13 a name is kept for the last file that holds it only  6 RED
+//   V14 every candidate counts, importsModule not asked      3 RED
 //
 // *** PERFORMANCE, BECAUSE IT WAS A CORRECTNESS PROBLEM AT THE SWEEP'S EDGE. *** The first draft called
 // noComments once per (runner, file) pair -- fifteen passes over four thousand files -- and ran in 36

@@ -34,7 +34,7 @@
 // THE ENDS. A flight ends the tick the vessel is: BROACHED (the centre of gravity above the surface), GROUNDED (the hull's underside touches the seabed), CRUSHED (deeper than the test depth) or LOST (a non-finite state).
 // classify() is a pure function of the state, so stepSub() on a state that has ended returns it unchanged. Pure: no DOM, no clock, no random. physics/mechanics/subModel6dof-selfcheck.mjs holds this to closed forms.
 "use strict";
-import { createBody, step, createAccumulator, applyForceAtPoint, worldToBody, rotateByQuat, cross3 } from "./rigidBody6dof.mjs";
+import { createBody, step, createAccumulator, worldToBody, rotateByQuat } from "./rigidBody6dof.mjs";
 
 export const GRAVITY = 9.80665, DT = 1 / 30, WATER_DENSITY = 1025;
 
@@ -73,9 +73,9 @@ export function sanitize(c = {}) {
 // gets a `tank` on its state ({ level, air, released }), set up on the first tick and advanced by stepSub. A spec naming ONLY dropMass keeps the instant ballast of the header (the tank state exists, its level is not used).
 const TANK_FIELDS = ["tankRate", "airMax", "emergencyRate", "dropMass"];
 /** Does this model have any tank field? */
-export const hasTank = (model) => TANK_FIELDS.some((k) => model.spec[k] !== undefined);
+export function hasTank(model) { const s = model.spec; for (let i = 0; i < TANK_FIELDS.length; i++) if (s[TANK_FIELDS[i]] !== undefined) return true; return false; }
 /** Does its ballast have DYNAMICS (a rate, an air supply or an emergency blow), so the weight follows the tank's level and not the command? */
-export const dynamicTank = (model) => ["tankRate", "airMax", "emergencyRate"].some((k) => model.spec[k] !== undefined);
+export const dynamicTank = (model) => model.spec.tankRate !== undefined || model.spec.airMax !== undefined || model.spec.emergencyRate !== undefined;
 /** A fresh tank: level 0 (neutral), the whole bottle, nothing dropped. */
 export const initialTank = (model) => ({ level: 0, air: model.spec.airMax !== undefined ? model.spec.airMax : Infinity, released: false });
 /** One tick of the tank for the sanitised command `c`: { level, air, released }. Pure. */
@@ -100,8 +100,8 @@ export const submerged = (model, z) => clamp((model.spec.radius - z) / (2 * mode
 
 // a lifting fin with its normal on body axis `ax` (2 = Z the stern planes, 1 = Y the rudder): returns the force along that axis, at the fin's own station
 function finForce(model, vb, w, ax, deflection) {
-    const s = model.spec, r = [-s.finArm, 0, 0], rot = cross3(w, r), vf = [vb[0] + rot[0], vb[1] + rot[1], vb[2] + rot[2]];
-    const u = vf[0], vn = vf[ax], sgn = u >= 0 ? 1 : -1, alpha = clamp(deflection * s.finMax * sgn - Math.atan2(vn, Math.abs(u)), -s.finStall, s.finStall);
+    const s = model.spec, arm = -s.finArm;   // the water at the fin: vb + w x [arm, 0, 0], written out with its zeros, so that it is the cross product's own answer to the bit
+    const u = vb[0] + (w[1] * 0 - w[2] * 0), vn = ax === 2 ? vb[2] + (w[0] * 0 - w[1] * arm) : vb[1] + (w[2] * arm - w[0] * 0), sgn = u >= 0 ? 1 : -1, alpha = clamp(deflection * s.finMax * sgn - Math.atan2(vn, Math.abs(u)), -s.finStall, s.finStall);
     return 0.5 * WATER_DENSITY * (u * u + vn * vn) * s.finArea * s.finLiftSlope * alpha;
 }
 
@@ -115,22 +115,26 @@ export function forcesAndMoments(model, state, controls, current = [0, 0, 0], we
     // weight at the CG (the state's origin), buoyancy at the centre of buoyancy, bg above it: the righting torque
     // v4901 -- with a tank that has dynamics the weight follows the TANK'S level (what the pump has done so far), not the command; with a drop weight shed, the weight is less by dropMass. A model with neither is the line it always was.
     const tk = hasTank(model) ? (state.tank || initialTank(model)) : null, ballastNow = tk && dynamicTank(model) ? tk.level : c.ballast, shed = tk && tk.released ? s.dropMass : 0;
-    applyForceAtPoint(acc, worldToBody(state.q, [0, 0, -W * (1 + s.ballastRange * ballastNow + weightError - shed)]), [0, 0, 0]);
-    applyForceAtPoint(acc, worldToBody(state.q, [0, 0, W * frac]), [0, 0, s.bg]);
+    // SPEED, NOT A CHANGE OF RESULT (2026-12-26): each force and its moment about the CG are added on plain numbers, in the order applyForceAtPoint added them (two arrays a force, six forces a tick); a force AT the CG has no moment
+    const F = worldToBody(state.q, [0, 0, -W * (1 + s.ballastRange * ballastNow + weightError - shed)]), B = worldToBody(state.q, [0, 0, W * frac]), bg = s.bg;
+    let fx = 0 + F[0] + B[0], fy = 0 + F[1] + B[1], fz = 0 + F[2] + B[2], tx = 0 - bg * B[1], ty = 0 + bg * B[0], tz = 0;   // [0, 0, bg] x B: the buoyancy's moment
     if (frac > 0) {
-        const k = 0.5 * WATER_DENSITY * frac;
-        applyForceAtPoint(acc, [-k * s.cdAxial * model.frontalArea * vb[0] * Math.abs(vb[0]), -k * s.cdCross * model.sideArea * vb[1] * Math.abs(vb[1]), -k * s.cdCross * model.sideArea * vb[2] * Math.abs(vb[2])], [0, 0, 0]);
+        const k = 0.5 * WATER_DENSITY * frac, arm = -s.finArm;
         const thrust = s.thrustMax * (c.thrust >= 0 ? c.thrust : c.thrust * s.reverseFraction) * frac;
-        applyForceAtPoint(acc, [thrust, 0, 0], [0, 0, 0]);
         const plane = frac * finForce(model, vb, state.w, 2, -c.pitch), rudder = frac * finForce(model, vb, state.w, 1, c.yaw);
-        applyForceAtPoint(acc, [0, 0, plane], [-s.finArm, 0, 0]);
-        applyForceAtPoint(acc, [0, rudder, 0], [-s.finArm, 0, 0]);
+        fx = fx + -k * s.cdAxial * model.frontalArea * vb[0] * Math.abs(vb[0]) + thrust;   // the drag along the hull and the screw
+        fy = fy + -k * s.cdCross * model.sideArea * vb[1] * Math.abs(vb[1]) + rudder;      // the drag across it, and the fin that pushes that way, at [arm, 0, 0]
+        fz = fz + -k * s.cdCross * model.sideArea * vb[2] * Math.abs(vb[2]) + plane;
+        ty -= arm * plane; tz += arm * rudder;
+        const none = 0 * (fx + fy + fz);                 // what the forces at the CG add to the moment: nothing, unless one of them is not a number, and then the moment is not one either
+        acc.force = [fx, fy, fz]; acc.torque = [tx + none, ty + none, tz + none];
         // rotational damping (crossflow along the hull) and the Munk moment, as pure torques
         acc.torque[0] -= frac * (s.rotDamp[0] + s.rotDampQuad[0] * Math.abs(state.w[0])) * state.w[0];
         acc.torque[1] += -frac * (s.rotDamp[1] + s.rotDampQuad[1] * Math.abs(state.w[1])) * state.w[1] + s.munk * vb[0] * vb[2] * frac;
         acc.torque[2] += -frac * (s.rotDamp[2] + s.rotDampQuad[2] * Math.abs(state.w[2])) * state.w[2] - s.munk * vb[0] * vb[1] * frac;
         return { acc, speed: V, frac, fins: { plane, rudder }, thrust };
     }
+    const none = 0 * (fx + fy + fz); acc.force = [fx, fy, fz]; acc.torque = [tx + none, ty + none, tz + none];
     return { acc, speed: V, frac, fins: { plane: 0, rudder: 0 }, thrust: 0 };
 }
 
@@ -148,9 +152,10 @@ export function createState({ depth = 30, pos = null, speed = 2, heading = 0, pi
     return createBody({ mass: m.vmass, I: m.inertia, pos: pos || [0, 0, -depth], vel: [speed * Math.cos(gamma) * h[0], speed * Math.cos(gamma) * h[1], speed * Math.sin(gamma)], q: attitudeQuat(heading, pitch, bank), w });
 }
 
+const AXES = Object.freeze([Object.freeze([1, 0, 0]), Object.freeze([0, 1, 0]), Object.freeze([0, 0, 1])]);
 /** { pitch, bank, heading, speed, alpha, beta, gamma, climb, depth } for a state (angles in radians; speed, alpha and beta RELATIVE TO THE WATER; depth positive down; alpha is the body angle of attack, beta positive when the vessel slips right). */
 export function attitude(state, current = [0, 0, 0]) {
-    const f = rotateByQuat(state.q, [1, 0, 0]), yAxis = rotateByQuat(state.q, [0, 1, 0]), up = rotateByQuat(state.q, [0, 0, 1]);
+    const f = rotateByQuat(state.q, AXES[0]), yAxis = rotateByQuat(state.q, AXES[1]), up = rotateByQuat(state.q, AXES[2]);
     const vb = worldToBody(state.q, [state.vel[0] - current[0], state.vel[1] - current[1], state.vel[2] - current[2]]), V = Math.hypot(vb[0], vb[1], vb[2]), g = Math.hypot(state.vel[0], state.vel[1], state.vel[2]);
     return {
         pitch: Math.asin(clamp(f[2], -1, 1)), bank: Math.atan2(yAxis[2], up[2]), heading: Math.atan2(-f[1], f[0]),
@@ -164,12 +169,13 @@ export function rates(state) { return { roll: state.w[0], pitch: -state.w[1], ya
 
 // ---- the ends ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+const allFinite = (a) => { for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) return false; return true; };
 /** "submerged" | "broached" | "grounded" | "crushed" | "lost", with the numbers that decided it. A pure function of the state. */
 export function classify(model, state) {
-    if (![...state.pos, ...state.vel, ...state.q, ...state.w].every(Number.isFinite)) return { status: "lost" };
-    const s = model.spec, z = state.pos[2], a = attitude(state);
+    if (!(allFinite(state.pos) && allFinite(state.vel) && allFinite(state.q) && allFinite(state.w))) return { status: "lost" };
+    const s = model.spec, z = state.pos[2], pitch = Math.asin(clamp(rotateByQuat(state.q, AXES[0])[2], -1, 1));   // attitude()'s pitch, without its other eight numbers: this is asked twice a tick
     // the lowest point of the hull: the centre less the radius, and the half-length's share when pitched
-    const low = z - (s.radius * Math.cos(a.pitch) + 0.5 * s.length * Math.abs(Math.sin(a.pitch)));
+    const low = z - (s.radius * Math.cos(pitch) + 0.5 * s.length * Math.abs(Math.sin(pitch)));
     if (z > 0) return { status: "broached", depth: -z };
     if (low <= -s.seabed) return { status: "grounded", depth: -z, sink: -state.vel[2] };
     if (-z > s.crushDepth) return { status: "crushed", depth: -z };

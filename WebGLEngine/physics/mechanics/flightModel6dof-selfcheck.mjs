@@ -57,6 +57,8 @@
 //   TWO WENT 0 RED OR CRASHED THE FIRST TIME. J22 (wave drag starting at 0.9 of the critical Mach, 0.702): the "none at or below" row looked at Mach 0.70 and 0.78 and the early rise lives between -- a row at Mach 0.74 exists because of it. J35 was a bad mutant that crashed the trainer's step with a TypeError
 //   (a spool for every state, written with a missing variable): rewritten to give every state a spool of 0.5, and the trainer's state-keys row catches it. THE FIRST RUN OF THE ROWS ALSO FOUND, in the module and not in the rows: the atmosphere's gas constant (287.05287, the textbook value) gave a sea-level density of
 //   1.2250000181 and a jet's static thrust 2e-4 N off its own 16,900: the constant is now derived from the standard's sea-level pair, and the density is 1.225 to the last bit.
+//   THE SHORTCUTS (section 14, 2026-12-26; in a throwaway copy, the file's sha256 compared after each): seven mutants, each red by name (the number is how many rows went red). airData()'s angle of attack with its sign turned 1 | its airspeed without the
+//   sideways part 1 | touches() leaves the hull out 2 | reads the ground under the centre 3 | lets a point 5 cm under 2 | one sign in its turn 4 | the tail's deflection not handed over 57 (nothing trims).
 "use strict";
 import "./rigidBody6dofEuler.mjs";   // 2026-11-04 -- the 6-DOF numbers this gate holds were measured under the first-order orientation step, so it flies that step (see that file)
 import { createBody, rotateByQuat, worldToBody, cross3 } from "./rigidBody6dof.mjs";
@@ -494,6 +496,21 @@ const thrustLaw = (alt, V, thr, spool = thr) => { const a = ISA(alt); return JS.
     ok("!! six random jet flights of up to 3,000 ticks (random controls from random attitudes at 70..180 m/s, 6,000 m) stay finite with the spool in 0..1 throughout, and a second run is bit-identical, spool included", allOk && same);
     const L = F.reportLines();
     ok("the front door also reports the jet: a line naming it with its mass and wing area, a trim row at 100 and 140 m/s and its envelope at sea level, none NaN or undefined", L.some((l) => /jet trainer: 4500 kg, 19 m\^2 of wing/.test(l)) && L.some((l) => /jet trim 100 m\/s/.test(l) && /feasible/.test(l)) && L.some((l) => /jet level flight from/.test(l)) && !L.some((l) => /NaN|undefined/.test(l)));
+}
+
+// ---- the two shortcuts of a tick (2026-12-26, for speed) ------------------------------------------------------------------------------------------------------------------------------------------------------------
+console.log("\n14. THE SHORTCUTS -- airData() is attitude()'s two numbers, and an aircraft is airborne exactly when no contact point has reached the ground");
+{
+    let seed = 1226; const u = (lo, hi) => { seed = (seed * 1664525 + 1013904223) >>> 0; return lo + (hi - lo) * seed / 4294967296; }, hill = TR.asTerrain((x, y) => 9 * Math.sin(x / 40) * Math.cos(y / 30)), N = 4000, jet = F.createFlightModel(F.JET_TRAINER);
+    const heights = (m, s, t) => [...m.spec.wheels, ...m.spec.hull].map((p) => { const o = rotateByQuat(s.q, p); return s.pos[2] + o[2] - (t.flat ? 0 : t.height(s.pos[0] + o[0], s.pos[1] + o[1])); });   // each wheel's and hull point's height above the surface under it, restated from the tree's own rotation
+    let air = 0, agree = 0, up = 0, down = 0;
+    for (let k = 0; k < N; k++) {
+        const m = k % 2 ? model : jet, t = k % 4 < 2 ? TR.FLAT : hill, x = u(-200, 200), y = u(-200, 200), s = F.createState({ pos: [x, y, t.height(x, y) + u(-1, 9)], speed: u(20, 150), heading: u(-3, 3), pitch: u(-0.5, 0.5), bank: u(-1.5, 1.5), gamma: u(-0.3, 0.3), w: [u(-1, 1), u(-1, 1), u(-1, 1)], mass: m.mass, inertia: m.inertia });
+        const a = F.attitude(s), d = F.airData(s); if (Object.is(d.airspeed, a.airspeed) && Object.is(d.alpha, a.alpha)) air++;
+        const clear = heights(m, s, t).every((z) => z > 0); if ((F.classify(m, s, t).status === "airborne") === clear) agree++; if (clear) up++; else down++;
+    }
+    ok("!! airData() is attitude()'s airspeed and angle of attack in still air, to the bit, on 4,000 random states of the trainer and the jet", air === N, `${air} of ${N}`);
+    ok("!! classify() calls an aircraft airborne exactly when every wheel and hull point is above the surface under it (each turned by the tree's own rotateByQuat): the same 4,000 states, within 9 m of flat ground and of a hill", agree === N && up > 500 && down > 500, `${agree} of ${N}; ${up} clear of the ground, ${down} not`);
 }
 
 console.log(fails ? `\nflightModel6dof-selfcheck: ${fails} FAILED` : "\nflightModel6dof-selfcheck: all checks pass");

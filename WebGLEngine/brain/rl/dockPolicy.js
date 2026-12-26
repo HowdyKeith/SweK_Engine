@@ -15,6 +15,16 @@ import { DockEnv, OBS_DIM, ACT_DIM } from "./dockEnv.js";
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function gauss(rng) { let u = 0, v = 0; while (u === 0) u = rng(); while (v === 0) v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 function tanh(x) { if (x > 20) return 1; if (x < -20) return -1; const e = Math.exp(2 * x); return (e - 1) / (e + 1); }
+// SPEED, NOT A CHANGE OF RESULT (2026-12-26): out[o] = b[o] + the sum over i of W[o * nIn + i] * x[i]. Every sum is added up in the order of i, as a plain loop would, so it is the same to the bit; four are carried side by
+// side, so none waits for the one before it (the last four overlap the four before them where the count is not a multiple of four). `out` is a Float64Array: the sums are not rounded before the caller squashes them.
+function denseSums(W, b, x, nIn, nOut, out) {
+    if (nOut >= 4) for (let k = 0; k < nOut; k += 4) {
+        const o = Math.min(k, nOut - 4), p = o * nIn, q = p + nIn, r = q + nIn, s = r + nIn; let a0 = b[o], a1 = b[o + 1], a2 = b[o + 2], a3 = b[o + 3];
+        for (let i = 0; i < nIn; i++) { const v = x[i]; a0 += W[p + i] * v; a1 += W[q + i] * v; a2 += W[r + i] * v; a3 += W[s + i] * v; }
+        out[o] = a0; out[o + 1] = a1; out[o + 2] = a2; out[o + 3] = a3;
+    }
+    else for (let o = 0; o < nOut; o++) { const p = o * nIn; let a = b[o]; for (let i = 0; i < nIn; i++) a += W[p + i] * x[i]; out[o] = a; }
+}
 
 class FlightPolicy {
     constructor(opts = {}) {
@@ -22,14 +32,14 @@ class FlightPolicy {
         this.sizes = [this.inDim, ...this.hidden, this.outDim];
         this.layers = []; this._paramCount = 0;
         for (let i = 0; i < this.sizes.length - 1; i++) { const nIn = this.sizes[i], nOut = this.sizes[i + 1]; this.layers.push({ nIn, nOut, W: new Float32Array(nOut * nIn), b: new Float32Array(nOut) }); this._paramCount += nOut * nIn + nOut; }
-        this._buf = this.sizes.map(n => new Float32Array(n));
+        this._buf = this.sizes.map(n => new Float32Array(n)); this._sum = new Float64Array(Math.max(...this.sizes));
         this.init(opts.seed ?? 1234);
     }
     paramCount() { return this._paramCount; }
     init(seed = 1234) { const r = mulberry32(seed); for (const L of this.layers) { const s = Math.sqrt(1 / L.nIn); for (let i = 0; i < L.W.length; i++) L.W[i] = (r() * 2 - 1) * s; L.b.fill(0); } return this; }
     getParams() { const out = new Float32Array(this._paramCount); let o = 0; for (const L of this.layers) { out.set(L.W, o); o += L.W.length; out.set(L.b, o); o += L.b.length; } return out; }
     setParams(flat) { let o = 0; for (const L of this.layers) { L.W.set(flat.subarray(o, o + L.W.length)); o += L.W.length; L.b.set(flat.subarray(o, o + L.b.length)); o += L.b.length; } return this; }
-    act(obs) { this._buf[0].set(obs); for (let li = 0; li < this.layers.length; li++) { const L = this.layers[li], src = this._buf[li], dst = this._buf[li + 1]; for (let o = 0; o < L.nOut; o++) { let acc = L.b[o]; const base = o * L.nIn; for (let i = 0; i < L.nIn; i++) acc += L.W[base + i] * src[i]; dst[o] = tanh(acc); } } return this._buf[this._buf.length - 1]; }
+    act(obs) { const buf = this._buf, layers = this.layers, sum = this._sum; buf[0].set(obs); for (let li = 0; li < layers.length; li++) { const L = layers[li], n = L.nOut, dst = buf[li + 1]; denseSums(L.W, L.b, buf[li], L.nIn, n, sum); for (let o = 0; o < n; o++) dst[o] = tanh(sum[o]); } return buf[buf.length - 1]; }
     toJSON() { return { kind: "flightPolicy", sizes: this.sizes, params: Array.from(this.getParams()) }; }
     static fromJSON(j) { const p = new FlightPolicy({ hidden: j.sizes.slice(1, -1) }); p.setParams(Float32Array.from(j.params)); return p; }
 }
@@ -125,5 +135,5 @@ function trainDockES(opts = {}) {
     return { params: best.params, history, best: best.ev };
 }
 
-export { FlightPolicy, DockEnv, rollout, evaluate, trainDockES };
-if (typeof module !== "undefined" && module.exports) module.exports = { FlightPolicy, DockEnv, rollout, evaluate, trainDockES };
+export { FlightPolicy, DockEnv, rollout, evaluate, trainDockES, denseSums };
+if (typeof module !== "undefined" && module.exports) module.exports = { FlightPolicy, DockEnv, rollout, evaluate, trainDockES, denseSums };

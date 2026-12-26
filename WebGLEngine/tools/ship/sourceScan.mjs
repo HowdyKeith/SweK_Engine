@@ -175,6 +175,9 @@ function _exprEnd(src, j) {
     return src.length;
 }
 
+/** How many line breaks src holds from i up to, not including, e. */
+function newlinesIn(src, i, e) { let k = 0; for (let q = src.indexOf("\n", i); q >= 0 && q < e; q = src.indexOf("\n", q + 1)) k++; return k; }
+
 export function codeOnly(src) {
     const parts = [];
     let i = 0;
@@ -232,12 +235,13 @@ export function codeOnly(src) {
             while (j < n) { const k = src.charCodeAt(j); if (k === 47 || k === 39 || k === 34 || k === 96) break; j++; }
             emit(src.slice(i, j)); i = j; continue;
         }
-        if (mode === "line") { if (c === "\n") { mode = null; emit("\n"); } i++; continue; }
-        if (mode === "block") { if (c === "*" && d === "/") { mode = null; i += 2; continue; } if (c === "\n") emit("\n"); i++; continue; }
-        // inside a string literal
-        if (c === "\\") { i += 2; continue; }
-        if (c === mode) { emit(c); mode = null; i++; continue; }
-        if (c === "\n") emit("\n");
+        if (mode === "line") { const e = src.indexOf("\n", i); if (e < 0) break; mode = null; emit("\n"); i = e + 1; continue; }
+        if (mode === "block") { const e = src.indexOf("*/", i), k = newlinesIn(src, i, e < 0 ? n : e); if (k) emit("\n".repeat(k)); if (e < 0) break; mode = null; i = e + 2; continue; }
+        // inside a string literal: nothing is kept but its line breaks and the quote that closes it, a backslash taking the character after it
+        const q = mode === "'" ? 39 : 34;
+        while (i < n) { const k = src.charCodeAt(i); if (k === 92) { i += 2; continue; } if (k === q || k === 10) break; i++; }
+        if (i >= n) break;
+        if (src.charCodeAt(i) === q) { emit(mode); mode = null; } else emit("\n");
         i++;
     }
     return parts.join("");
@@ -331,8 +335,8 @@ export function noComments(src) {
             while (j < n) { const k = src.charCodeAt(j); if (k === 47 || k === 39 || k === 34 || k === 96) break; j++; }
             emit(src.slice(i, j)); i = j; continue;
         }
-        if (mode === "line") { if (c === "\n") { mode = null; emit("\n"); } i++; continue; }
-        if (mode === "block") { if (c === "*" && d === "/") { mode = null; i += 2; continue; } if (c === "\n") emit("\n"); i++; continue; }
+        if (mode === "line") { const e = src.indexOf("\n", i); if (e < 0) break; mode = null; emit("\n"); i = e + 1; continue; }
+        if (mode === "block") { const e = src.indexOf("*/", i), k = newlinesIn(src, i, e < 0 ? n : e); if (k) emit("\n".repeat(k)); if (e < 0) break; mode = null; i = e + 2; continue; }
         // inside a string literal: kept as written, a backslash taking the character after it, up to the closing quote
         if (c === "\\") { emit("\\" + (src[i + 1] || "")); i += 2; continue; }
         if (c === mode) { emit(c); mode = null; i++; continue; }

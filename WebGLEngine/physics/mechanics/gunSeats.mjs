@@ -68,8 +68,9 @@ export const createSeatState = (seat) => Object.freeze({ yaw: 0, pitch: 0, gun: 
 
 /** Where the seat's muzzle is, how fast it moves, and the world unit vector the gun points along: { pos, vel, dir }. `body` is { pos, vel, q, w } with w in the body frame. */
 export function muzzleOfSeat(seat, st, body) {
-    const d = dirAt(seat, st.yaw, st.pitch), local = add(seat.mount, mul(d, seat.reach));
-    return { pos: add(body.pos, rotateByQuat(body.q, local)), vel: add(body.vel, rotateByQuat(body.q, cross(body.w, local))), dir: rotateByQuat(body.q, d) };
+    const d = dirAt(seat, st.yaw, st.pitch), m = seat.mount, k = seat.reach, local = [m[0] + d[0] * k, m[1] + d[1] * k, m[2] + d[2] * k], w = body.w, p = body.pos, v = body.vel;
+    const off = rotateByQuat(body.q, local), spin = rotateByQuat(body.q, [w[1] * local[2] - w[2] * local[1], w[2] * local[0] - w[0] * local[2], w[0] * local[1] - w[1] * local[0]]);
+    return { pos: [p[0] + off[0], p[1] + off[1], p[2] + off[2]], vel: [v[0] + spin[0], v[1] + spin[1], v[2] + spin[2]], dir: rotateByQuat(body.q, d) };
 }
 /** The (yaw, pitch) at which the seat must point to fire along a WORLD direction, and whether that is inside its arc: { yaw, pitch, inArc }. */
 export function reachOf(seat, body, dirWorld) { const a = anglesOf(seat, worldToBody(body.q, dirWorld)); return { ...a, inArc: inArc(seat, a.yaw, a.pitch) }; }
@@ -131,7 +132,7 @@ export function handGunner({ delay = 0.25, sigma = 0.012, seed = 1, maxRange = 4
     const seen = new Map();   // seat id | target id -> what was seen, oldest first: [{ t, pos, vel }]
     const hash = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619); return h >>> 0; };
     return function decide(seat, st, body, targets, t = 0) {
-        const cur = muzzleOfSeat(seat, st, body); let best = null;
+        let cur = null, best = null;   // the muzzle is worked out for the first target the gunner can act on: most ticks have none in reach
         for (const tg of targets) {
             const key = seat.id + "|" + tg.id;
             // the range test without Math.hypot where the answer is plain (SPEED, NOT A CHANGE OF RESULT: hypot is the slow part of this loop): the squared distance
@@ -156,6 +157,7 @@ export function handGunner({ delay = 0.25, sigma = 0.012, seed = 1, maxRange = 4
                 if (k > 0) h.splice(0, k);
                 was = h[0]; age = t - was.t; now = add(was.pos, mul(was.vel, age));
             }
+            if (cur === null) cur = muzzleOfSeat(seat, st, body);
             const sol = G.aimSolution(cur, now, was.vel, seat.gun, gravity, lead); if (!sol) continue;
             const a = reachOf(seat, body, sol.dir); if (!a.inArc) continue;
             if (!best || sol.t < best.sol.t) best = { tg, sol, a };

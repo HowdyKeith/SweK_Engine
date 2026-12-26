@@ -64,11 +64,11 @@ export function createArena({ crafts, dt = DT, seconds = D.SECONDS, model = AF.d
 
 const flying = (c) => c.status === "airborne";
 /** Have two craft hit each other? Two plain craft: closer than COLLISION_RANGE. A bomber is its spheres: the other craft is inside one of them (grown by 2 m for the other's own size) -- a fighter in the bomber's wing, not 6 m from its centre. */
-function collides(A, B, range, limit = COLLISION_RANGE) {
+function collides(A, B, range, limit = COLLISION_RANGE, centresOf = (c) => BM.partCentres(c.bomber, c.state)) {
     if (!A.bomber && !B.bomber) return range < limit;
-    const big = A.bomber ? A : B, other = big === A ? B : A, mine = BM.partCentres(big.bomber, big.state);
+    const big = A.bomber ? A : B, other = big === A ? B : A;
     if (other.bomber) return range < limit;
-    return mine.some((p) => norm(sub(other.state.pos, p.center)) < p.radius + 2);
+    return centresOf(big).some((p) => norm(sub(other.state.pos, p.center)) < p.radius + 2);
 }
 /** The nearest enemy craft still flying, from c, or null. Ties go to the lower id. */
 export function nearestFoe(arena, c) {
@@ -116,6 +116,7 @@ export function stepArena(arena) {
     if (arena.done) return arena;
     const { dt } = arena, t = arena.i * dt, events = [];
     const alive = arena.crafts.filter(flying), plan = new Map(), fresh = [], flightModel = (c) => (c.bomber ? c.bomber.modelFor(c.enginesRunning) : c.model);
+    const spheres = new Map(), centresAt = (c, state) => { let s = spheres.get(state); if (!s) spheres.set(state, s = BM.partCentres(c.bomber, state)); return s; };   // a bomber's spheres at one state, worked out once a tick: every trigger, the rounds and the collisions ask for them
     // decisions, all from the states the tick started with
     for (const c of alive) {
         const foe = nearestFoe(arena, c);
@@ -125,7 +126,7 @@ export function stepArena(arena) {
         else target = { heading: F.attitude(c.state).heading, altitude: c.state.pos[2], airspeed: F.attitude(c.state).airspeed };
         let held = false;
         if (foe && c.fires) {
-            const fc = c.partsTrigger && foe.bomber ? D.fireControlParts(c.state, foe.state, BM.partCentres(foe.bomber, foe.state), c.gun, c.spec, c.guide) : D.fireControl(c.state, foe.state, c.gun, c.spec, foe.aimRadius, c.guide); fire = fc.fire;   // 2026-12-05 partsTrigger (docs/BOMBER-PARTS-TRIGGER.md): off by default
+            const fc = c.partsTrigger && foe.bomber ? D.fireControlParts(c.state, foe.state, centresAt(foe, foe.state), c.gun, c.spec, c.guide) : D.fireControl(c.state, foe.state, c.gun, c.spec, foe.aimRadius, c.guide); fire = fc.fire;   // 2026-12-05 partsTrigger (docs/BOMBER-PARTS-TRIGGER.md): off by default
             if (fire && c.holdFire && friendInLine(arena, c, Math.min(c.spec.life, fc.range / c.spec.muzzleSpeed + 0.15))) { fire = false; held = true; c.held += 1; }
         }
         const controls = c.pilot(c.state, target, still);
@@ -146,7 +147,7 @@ export function stepArena(arena) {
     for (const c of alive) stepped.set(c, F.stepFlight(flightModel(c), c.state, plan.get(c).controls, dt, still));
     const targets = alive.flatMap((c) => {
         if (!c.bomber) return [{ id: c.id, from: c.state.pos, to: stepped.get(c).state.pos, radius: c.spec.hitRadius }];
-        const from = BM.partCentres(c.bomber, c.state), to = BM.partCentres(c.bomber, stepped.get(c).state);
+        const from = centresAt(c, c.state), to = centresAt(c, stepped.get(c).state);
         return from.map((p, k) => ({ id: c.id, part: p.part, from: p.center, to: to[k].center, radius: p.radius }));
     });
     const res = G.stepRounds([...arena.rounds, ...fresh], dt, targets, { life: arena.crafts[0].spec.life });
@@ -171,7 +172,7 @@ export function stepArena(arena) {
     arena.i += 1; arena.t = arena.i * dt;
     for (const c of alive) {
         if (c.state.pos[2] < c.minAltitude) c.minAltitude = c.state.pos[2];
-        const att = F.attitude(c.state); if (att.alpha > c.maxAlpha) c.maxAlpha = att.alpha; if (att.airspeed < c.minV) c.minV = att.airspeed;
+        const att = F.airData(c.state); if (att.alpha > c.maxAlpha) c.maxAlpha = att.alpha; if (att.airspeed < c.minV) c.minV = att.airspeed;
         const st = stepped.get(c).status;
         if (st !== "airborne") { c.status = st; events.push({ type: "ended", t: arena.t, craft: c.id, status: st }); }
     }
@@ -180,7 +181,7 @@ export function stepArena(arena) {
         if (!alive.includes(A) || !alive.includes(B)) continue;
         const range = norm(sub(A.state.pos, B.state.pos));
         if (range < arena.closest) arena.closest = range;
-        if (collides(A, B, range, arena.collisionRange)) {
+        if (collides(A, B, range, arena.collisionRange, (c) => centresAt(c, c.state))) {
             for (const X of [A, B]) if (X.status !== "collided") { X.status = "collided"; events.push({ type: "collision", t: arena.t, craft: X.id, with: (X === A ? B : A).id }); }
         }
     }

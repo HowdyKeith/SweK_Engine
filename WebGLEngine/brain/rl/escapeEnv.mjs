@@ -81,9 +81,9 @@ const STEPS4 = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1]]);
 
 /** The fewest steps over walkable cells from each cell to any of `targets` ([x, z] cells); Infinity where there is no way. */
 export function wayField(walk, targets) {
-    const d = new Float64Array(YARD * YARD).fill(Infinity), queue = [];
-    for (const [x, z] of targets) if (inYard(x, z) && walk[idx(x, z)]) { d[idx(x, z)] = 0; queue.push([x, z]); }
-    for (let h = 0; h < queue.length; h++) { const [x, z] = queue[h], here = d[idx(x, z)]; for (const [dx, dz] of STEPS4) { const nx = x + dx, nz = z + dz; if (inYard(nx, nz) && walk[idx(nx, nz)] && d[idx(nx, nz)] === Infinity) { d[idx(nx, nz)] = here + 1; queue.push([nx, nz]); } } }
+    const d = new Float64Array(YARD * YARD).fill(Infinity), queue = [], reach = (i, way) => { if (walk[i] && d[i] === Infinity) { d[i] = way; queue.push(i); } };   // the queue holds cells by idx
+    for (const [x, z] of targets) if (inYard(x, z)) reach(idx(x, z), 0);
+    for (let h = 0; h < queue.length; h++) { const i = queue[h], x = i % YARD, next = d[i] + 1; if (x < YARD - 1) reach(i + 1, next); if (x > 0) reach(i - 1, next); if (i < YARD * (YARD - 1)) reach(i + YARD, next); if (i >= YARD) reach(i - YARD, next); }
     return d;
 }
 

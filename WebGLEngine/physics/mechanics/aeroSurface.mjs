@@ -104,19 +104,20 @@ export function relativeAirflow(body, windWorld = [0, 0, 0]) {
  * principle (a spanwise velocity component doesn't drive a 2D section's lift/drag). Returns {force, cl, cd,
  * alpha, q} -- q is dynamic pressure, alpha in radians. force is [0,0,0] (not NaN) for near-zero OR purely
  * spanwise flow (zero planar component either way), where a 2D section has nothing to generate force from. */
-export function surfaceForce(flowBody, surface, rho = AIR_DENSITY_SEA_LEVEL) {   // `rho` (kg/m^3) is the air's density at the surface: the sea-level value unless a caller that flies high says otherwise (flightModel6dof's jet does), and then everything below is what it was to the bit
-    const flowSpan = dot3(flowBody, surface.span);
-    const planar = sub3(flowBody, scale3(surface.span, flowSpan));
-    const speed = norm3(planar);
+export function surfaceForce(flowBody, surface, rho = AIR_DENSITY_SEA_LEVEL, deflection = surface.control ? surface.control.deflection : 0) {   // `deflection` (rad) stands in for the control's own: a model that moves four surfaces a tick need not copy them (aircraftAssembly.mjs's withDeflection) to say so. `rho` (kg/m^3) is the air's density at the surface: the sea-level value unless a caller that flies high says otherwise (flightModel6dof's jet does), and then everything below is what it was to the bit
+    // SPEED, NOT A CHANGE OF RESULT (2026-12-26): the vector steps of this function (dot3, sub3, unit3, cross3 above) are written out on plain numbers, in their order, and the planar flow's length is worked out once and not twice
+    const { span: s, chord: c, normal: m } = surface, flowSpan = flowBody[0] * s[0] + flowBody[1] * s[1] + flowBody[2] * s[2];
+    const px = flowBody[0] - s[0] * flowSpan, py = flowBody[1] - s[1] * flowSpan, pz = flowBody[2] - s[2] * flowSpan;   // the planar flow
+    const speed = Math.hypot(px, py, pz);
     if (speed < 1e-6) return { force: [0, 0, 0], cl: 0, cd: 0, alpha: 0, q: 0 };
 
-    const chordComp = dot3(planar, surface.chord), normalComp = dot3(planar, surface.normal);
+    const chordComp = px * c[0] + py * c[1] + pz * c[2], normalComp = px * m[0] + py * m[1] + pz * m[2];
     const alphaGeo = Math.atan2(-normalComp, chordComp);
-    const deflectTerm = surface.control ? surface.control.deflection * surface.control.effectiveness : 0;
+    const deflectTerm = surface.control ? deflection * surface.control.effectiveness : 0;
     const alpha = alphaGeo + surface.incidence - surface.zeroLiftAlpha + deflectTerm;
 
     const k = 1 / (Math.PI * surface.oswaldEfficiency * surface.aspectRatio);
-    let cl = surface.clAlpha * Math.sin(alpha) * Math.cos(alpha), cd;
+    const sinA = Math.sin(alpha); let cl = surface.clAlpha * sinA * Math.cos(alpha), cd;
     if (surface.stall) {
         // v4866 -- AN OPT-IN STALL (stall: null, the default, takes the else branch below and is the expression this file has always had). Attached flow up to `angle`; over the next `width` radians the lift
         // blends (smoothstep) into the flat plate's 2 sin(alpha) cos(alpha) = sin(2 alpha), which peaks at 1.0 at 45 degrees and is where the closed form's own post-peak shape was already pointing; separated
@@ -124,21 +125,21 @@ export function surfaceForce(flowBody, surface, rho = AIR_DENSITY_SEA_LEVEL) {  
         // un-stalled form (a peak of pi at 45 degrees) never did, and which a flight model needs before a pilot can be asked to respect an airspeed.
         const a = Math.abs(alpha), { angle, width, drag } = surface.stall;
         let sep = 0;
-        if (a > angle) { const t = Math.min(1, (a - angle) / width), b = t * t * (3 - 2 * t); cl = (1 - b) * cl + b * Math.sin(2 * alpha); sep = b * drag * Math.sin(alpha) * Math.sin(alpha); }
+        if (a > angle) { const t = Math.min(1, (a - angle) / width), b = t * t * (3 - 2 * t); cl = (1 - b) * cl + b * Math.sin(2 * alpha); sep = b * drag * sinA * sinA; }
         cd = surface.cd0 + k * cl * cl + sep;
     } else cd = surface.cd0 + k * cl * cl;
 
-    const planarDir = unit3(planar);
-    const liftDir = unit3(cross3(planarDir, surface.span));
-    const q = 0.5 * rho * speed * speed;
-    const force = add3(scale3(liftDir, cl * q * surface.area), scale3(planarDir, -cd * q * surface.area));
-    return { force, cl, cd, alpha, q };
+    const u = 1 / speed, dx = px * u, dy = py * u, dz = pz * u;                                                          // the planar flow's direction, along which the drag points
+    let lx = dy * s[2] - dz * s[1], ly = dz * s[0] - dx * s[2], lz = dx * s[1] - dy * s[0]; const n = Math.hypot(lx, ly, lz);   // that x span: the lift's direction
+    if (n > 1e-12) { const v = 1 / n; lx *= v; ly *= v; lz *= v; } else lx = ly = lz = 0;
+    const q = 0.5 * rho * speed * speed, lift = cl * q * surface.area, drag = -cd * q * surface.area;
+    return { force: [lx * lift + dx * drag, ly * lift + dy * drag, lz * lift + dz * drag], cl, cd, alpha, q };
 }
 
 /** Convenience: compute surfaceForce() and apply it to `acc` via rigidBody6dof.mjs's own applyForceAtPoint(),
  * at the surface's own mount point. Returns the same {force, cl, cd, alpha, q} surfaceForce() does. */
-export function applySurfaceForce(acc, flowBody, surface, rho = AIR_DENSITY_SEA_LEVEL) {
-    const r = surfaceForce(flowBody, surface, rho);
+export function applySurfaceForce(acc, flowBody, surface, rho = AIR_DENSITY_SEA_LEVEL, deflection = undefined) {
+    const r = surfaceForce(flowBody, surface, rho, deflection);
     applyForceAtPoint(acc, r.force, surface.mount);
     return r;
 }

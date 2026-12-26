@@ -56,8 +56,11 @@
 //      double-cover property, q and -q represent the same rotation), that variant is numerically INERT and
 //      would have been a useless sabotage; verified empirically before being ruled out, not assumed from the
 //      textbook fact alone.
+//   F  THE TICK WRITTEN OUT ON PLAIN NUMBERS (section 0, 2026-12-26; in a throwaway copy, the file's sha256 compared after each): eight mutants, each red by name, the number how many rows went red. The orientation's fourth stage is the second
+//      again 1 | one sign in the force's turn into the world 1 | the length by sqrt and not hypot (the last bit) 1 | the position moves by the old velocity 2 | one gyroscopic coefficient turned round 1 | the spin's third stage from the first
+//      derivative 1 | `gyroscopic: false` takes the written tick 1 | `orientation: "euler"` takes the written tick 1. THE LAST WENT 0 RED THE FIRST TIME: nothing in this gate asked for a first-order step, and the row that does exists because of it.
 "use strict";
-import { boxInertia, distinctMoments, stepOmega, energy, momentumMag } from "./freeRotation.mjs";
+import { boxInertia, distinctMoments, stepOmega, stepQuat, energy, momentumMag, rotateByQuat } from "./freeRotation.mjs";
 import { rotateByQuat as rotateByQuatPose } from "../voxelPose.js";
 import * as RB from "./rigidBody6dof.mjs";
 
@@ -71,6 +74,28 @@ console.log("rigidBody6dof-selfcheck -- a dynamical 6DOF rigid body: F=ma, real 
 
 const I = boxInertia({ m: 1, hx: 1, hy: 2, hz: 3 });   // the exact fixture freeRotation-selfcheck.mjs itself uses -- distinct moments, real intermediate axis
 report("distinct moments (so the gyroscopic term can genuinely act on a mixed-axis spin): " + distinctMoments(I), I.map((v) => v.toFixed(6)).join("  "));
+
+console.log("0. *** THE TICK WRITTEN OUT ON PLAIN NUMBERS IS THE TICK PUT TOGETHER FROM ITS FUNCTIONS, TO THE BIT ***");
+{
+    // step()'s default tick is stepWritten() (2026-12-26, for speed). `gyroscopic: 1` is true and is not `true`, so it takes the tick put together from rotateByQuat, stepQuatRk4 and stepOmegaWithTorque; and the parts that are exported are
+    // asked here directly, so that the two paths could not both have become the written one without this row seeing it.
+    let seed = 20261226; const u = (k) => { seed = (seed * 1664525 + 1013904223) >>> 0; const r = seed / 4294967296; return r < 0.08 ? 0 : r < 0.12 ? -0 : (2 * r - 1) * k; }, v3 = (k) => [u(k), u(k), u(k)];
+    const flat = (b) => [b.mass, ...b.I, ...b.pos, ...b.vel, ...b.q, ...b.w], bits = (a, b) => a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
+    let two = 0, parts = 0, moved = 0, first = 0; const N = 3000;
+    for (let k = 0; k < N; k++) {
+        const raw = [u(1), u(1), u(1), u(1)], n = Math.hypot(...raw), q = n > 0 ? raw.map((x) => x / n) : [1, 0, 0, 0], dt = [1 / 30, 1 / 60, 0.05, 1e-3][k % 4], s = RB.createBody({ mass: 1 + Math.abs(u(5000)), I: [1 + Math.abs(u(9000)), 1 + Math.abs(u(9000)), 1 + Math.abs(u(9000))], pos: v3(100), vel: v3(60), q, w: v3(3) });
+        const acc = { force: v3(9000), torque: v3(4000) }, a = RB.step(s, acc, dt), b = RB.step(s, acc, dt, { orientation: "rk4", gyroscopic: 1 }), f = rotateByQuat(q, acc.force), vel = s.vel.map((x, i) => x + f[i] * (dt / s.mass));
+        if (bits(flat(a), flat(b))) two++;
+        if (bits(a.vel, vel) && bits(a.pos, s.pos.map((x, i) => x + vel[i] * dt)) && bits(a.w, RB.stepOmegaWithTorque(s.I, s.w, acc.torque, dt))) parts++;
+        if (!bits(a.q, q)) moved++;
+        if (bits(flat(RB.step(s, acc, dt, { orientation: "euler" })), flat({ ...a, q: stepQuat(q, s.w, dt) }))) first++;
+    }
+    const gone = RB.step(RB.createBody({ w: [1, 2, 3], I: [1, 2, 3] }), RB.createAccumulator(), 0.1, { gyroscopic: false }).w, kept = RB.step(RB.createBody({ w: [1, 2, 3], I: [1, 2, 3] }), RB.createAccumulator(), 0.1).w;
+    ok("!! 3,000 random bodies, forces and torques (zeros and minus zeros among them): the default tick is the composed one in every one of its 17 numbers, and its velocity, position and spin are those of the functions it is made of",
+        two === N && parts === N && moved > 0.9 * N, `${two} and ${parts} of ${N} agree; ${moved} of them turned`);
+    ok("...and the written tick is the GYROSCOPIC one only: `gyroscopic: false` with no torque leaves the spin as it was, and the default does not", gone.join() === "1,2,3" && kept.join() !== "1,2,3");
+    ok("...and the FOURTH-ORDER one only: asked for `orientation: \"euler\"` the same 3,000 bodies turn by freeRotation.mjs's stepQuat to the bit, and all else is the default tick's", first === N, `${first} of ${N}`);
+}
 
 console.log("1. *** WITH ZERO TORQUE, THIS MODULE REDUCES TO freeRotation.mjs's OWN SOLVER -- VALUE-IDENTICAL UNDER === ***");
 {

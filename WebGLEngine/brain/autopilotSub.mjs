@@ -30,12 +30,13 @@ let DEFAULT_MODEL = null;
 /** The default vessel's model (the TRAINER), built once. */
 export const defaultModel = () => DEFAULT_MODEL || (DEFAULT_MODEL = S.createSubModel());
 
+const gainsOf = (opts) => { for (const k in opts) return { ...AUTOPILOT_SUB, ...opts }; return AUTOPILOT_SUB; };   // no options, no copy: the defaults themselves, which nothing here writes to
 /**
  * Everything the laws use, computed once: the pilot's senses and the intermediate commands. A learned pilot's features are these (brain/pilotSubPolicy.mjs), so the hand weights and the hand controller read one set
  * of numbers. `target` is { depth, heading, speed }; heading is wrapped, so +-3.5 rad means what it means.
  */
 export function guidance(state, target = TARGET_DEFAULT, current = [0, 0, 0], opts = {}) {
-    const g = { ...AUTOPILOT_SUB, ...opts }, model = opts.model || defaultModel();
+    const g = gainsOf(opts), model = opts.model || defaultModel();
     const a = S.attitude(state, current), r = S.rates(state), V = a.speed, climb = state.vel[2];
     const depthErr = fin(target.depth) - a.depth, headingErr = wrapAngle(fin(target.heading) - a.heading), speedErr = fin(target.speed) - V;
     const vzCmd = -clamp(g.kDepth * depthErr, -g.vzMax, g.vzMax), pitchCmd = clamp(vzCmd / Math.max(V, g.vMin), -g.maxPitch, g.maxPitch);
@@ -45,7 +46,7 @@ export function guidance(state, target = TARGET_DEFAULT, current = [0, 0, 0], op
 
 /** (state, target, current) -> { pitch, yaw, thrust, ballast }: the six laws in the header. */
 export function decide(state, target = TARGET_DEFAULT, current = [0, 0, 0], opts = {}) {
-    const g = { ...AUTOPILOT_SUB, ...opts }, d = guidance(state, target, current, opts), a = d.att, r = d.rates;
+    const g = gainsOf(opts), d = guidance(state, target, current, opts), a = d.att, r = d.rates;
     return S.sanitize({
         pitch: d.sched * (g.kTheta * d.pitchErr - g.kQ * r.pitch),
         yaw: d.sched * (g.kHdg * d.headingErr - g.kR * r.yaw) - g.kBeta * a.beta,

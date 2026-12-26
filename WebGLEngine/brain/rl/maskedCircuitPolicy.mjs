@@ -11,7 +11,7 @@
 // +-sqrt(1 / outputs.length), from mulberry32(seed); biases 0; connections 0 or `edgeStart`.
 // Pure: no I/O, no clock, no Math.random.
 "use strict";
-import { mulberry32, REC_STEPS } from "./paintCircuitPolicy.mjs";
+import { mulberry32, REC_STEPS, takeTurns } from "./paintCircuitPolicy.mjs";
 
 /** How many weights such a policy has. */
 export const maskedWeightCount = (units, inputs, edges, outputs) => inputs + units + edges + outputs + 1;
@@ -24,7 +24,7 @@ export class MaskedCircuitPolicy {
         if (edges.some((e) => e[0] === e[1])) throw new Error("maskedCircuitPolicy.MaskedCircuitPolicy: an edge from a unit to itself");
         if (!Array.isArray(outputs) || outputs.length < 1 || !outputs.every((u) => Number.isInteger(u) && u >= 0 && u < units) || new Set(outputs).size !== outputs.length) throw new Error(`maskedCircuitPolicy.MaskedCircuitPolicy: outputs is a list of distinct units 0..${units - 1}, at least one`);
         this.inDim = obsDim; this.outDim = 1; this.units = units;
-        this.inUnit = Int32Array.from(inputs, (e) => e[0]); this.inObs = Int32Array.from(inputs, (e) => e[1]); this.to = Int32Array.from(edges, (e) => e[0]); this.from = Int32Array.from(edges, (e) => e[1]); this.out = Int32Array.from(outputs);
+        this.inUnit = Int32Array.from(inputs, (e) => e[0]); this.inObs = Int32Array.from(inputs, (e) => e[1]); this.to = Int32Array.from(edges, (e) => e[0]); this.from = Int32Array.from(edges, (e) => e[1]); this.out = Int32Array.from(outputs); this.turns = takeTurns(this.to);
         this.Win = new Float32Array(inputs.length); this.b1 = new Float32Array(units); this.Wrec = new Float32Array(edges.length); this.Wout = new Float32Array(outputs.length); this.b2 = new Float32Array(1);
         this._paramCount = maskedWeightCount(units, inputs.length, edges.length, outputs.length); this._h = new Float32Array(units); this._g = new Float32Array(units);
         const r = mulberry32(seed), fan = new Int32Array(units); for (const u of this.inUnit) fan[u]++;
@@ -40,12 +40,12 @@ export class MaskedCircuitPolicy {
     }
     /** The units' activity for an observation: a Float32Array the policy OWNS (copy it to keep it). */
     activity(obs) {
-        const { units, Win, inUnit, inObs, b1, Wrec, to, from } = this; let h = this._h, g = this._g;
+        const { units, Win, inUnit, inObs, b1, Wrec, to, from, turns } = this; let h = this._h, g = this._g;
         h.set(b1); for (let k = 0; k < Win.length; k++) h[inUnit[k]] += Win[k] * obs[inObs[k]];
         for (let u = 0; u < units; u++) if (!(h[u] > 0)) h[u] = 0;
         if (Wrec.length) for (let s = 0; s < REC_STEPS; s++) {
             g.set(h);
-            for (let k = 0; k < Wrec.length; k++) g[to[k]] += Wrec[k] * h[from[k]];
+            for (let k = 0; k < turns.length; k++) { const e = turns[k]; g[to[e]] += Wrec[e] * h[from[e]]; }
             for (let u = 0; u < units; u++) if (!(g[u] > 0)) g[u] = 0;
             const t = h; h = g; g = t;
         }

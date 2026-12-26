@@ -23,11 +23,11 @@ const optsOf = (arm) => { if (!ARMS.includes(arm)) throw new Error(`subGiveWay: 
 
 /** buildHardField with `ownEdge`: the cells within OWN_CLEAR of `own` are freed of the edge band too (only when `ownEdge`; otherwise buildHardField's field exactly). */
 export function buildFreeField(shapes, goal, { margin = H.MARGIN_HARD, own = null, grid = H.DEFAULT_GRID, edgeExtra = 0, ownEdge = false } = {}) {
-    const inflate = N.HULL_HALF + margin, band = inflate + edgeExtra, { x0, y0, w, h } = grid, x1 = x0 + w * N.CELL, y1 = y0 + h * N.CELL, heights = new Float32Array(w * h).fill(N.FREE_H), blocked = new Uint8Array(w * h);
+    const inflate = N.HULL_HALF + margin, band = inflate + edgeExtra, { x0, y0, w, h } = grid, x1 = x0 + w * N.CELL, y1 = y0 + h * N.CELL, heights = new Float32Array(w * h).fill(N.FREE_H), blocked = new Uint8Array(w * h), within = N.cellsWithin(shapes, grid, inflate);
     for (let gy = 0; gy < h; gy++) for (let gx = 0; gx < w; gx++) {
         const cx = x0 + (gx + 0.5) * N.CELL, cy = y0 + (gy + 0.5) * N.CELL, near = own && Math.hypot(cx - own.x, cy - own.y) <= H.OWN_CLEAR;
         const edge = (cx - x0 < band || x1 - cx < band || cy - y0 < band || y1 - cy < band) && !(ownEdge && near);
-        const shape = shapes.some((s) => N.segmentDistance(cx, cy, s.ax, s.ay, s.bx, s.by) <= s.r + inflate) && !near;
+        const shape = within[gy * w + gx] === 1 && !near;
         if (edge || shape) { heights[gy * w + gx] = N.BLOCKED_H; blocked[gy * w + gx] = 1; }
     }
     const field = { w, h, cell: N.CELL, x0, y0, margin, blocked };

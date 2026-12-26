@@ -42,15 +42,16 @@ function makeUF(n) {
 // includes every in-range bond, and the named-wrong variant drops some.
 function crossesOnce({ L = 32, p = 0.5, seed = 1, bondFn = null } = {}) {
     const W = L + 1, H = L, n = W * H;
-    const rng = makeRng(seed);
+    let s = seed >>> 0;                                   // makeRng's state, stepped in place: the same stream, a draw for each bond the lattice includes
     const uf = makeUF(n + 2), SRC = n, SNK = n + 1;
-    const inc = bondFn || (() => true);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const i = y * W + x;
-        if (x === 0) uf.union(SRC, i);
-        if (x === W - 1) uf.union(SNK, i);
-        if (x + 1 < W && inc(x, y, 0) && rng() < p) uf.union(i, i + 1);       // rightward bond
-        if (y + 1 < H && inc(x, y, 1) && rng() < p) uf.union(i, i + W);       // downward bond
+    for (let y = 0; y < H; y++) {
+        for (let x = 0, i = y * W; x < W; x++, i++) {
+            if (x === 0) uf.union(SRC, i);
+            if (x === W - 1) uf.union(SNK, i);
+            if (x + 1 < W && (!bondFn || bondFn(x, y, 0))) { s = (s * 1664525 + 1013904223) >>> 0; if ((s + 0.5) / 4294967296 < p) uf.union(i, i + 1); }       // rightward bond
+            if (y + 1 < H && (!bondFn || bondFn(x, y, 1))) { s = (s * 1664525 + 1013904223) >>> 0; if ((s + 0.5) / 4294967296 < p) uf.union(i, i + W); }       // downward bond
+        }
+        if (uf.find(SRC) === uf.find(SNK)) return true;   // a bond only ever joins clusters: once the two sides are joined, no later row can part them
     }
     return uf.find(SRC) === uf.find(SNK);
 }
