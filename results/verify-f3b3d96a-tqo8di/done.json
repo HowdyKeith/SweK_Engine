@@ -1,0 +1,13 @@
+{
+ "id": "verify-f3b3d96a-tqo8di",
+ "peer": "greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 5618.939,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-26T23:17:12.743Z",
+ "note": "verify ALL GREEN; afterVerdict exited 1; 1 RED row(s), the first: RED 47/124 tools/ship/flyEscapeJump-selfcheck.mjs exit 1 22327 ms -- names brain/flyEscapeJump.mjs, "
+}
