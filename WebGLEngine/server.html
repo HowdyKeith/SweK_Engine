@@ -101,6 +101,10 @@ window.addEventListener("load", function () {
   * { box-sizing:border-box; }
   html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:13px/1.45 ui-monospace,Menlo,Consolas,monospace; }
   body { display:flex; flex-direction:column; }
+  /* 2026-12-26 -- A LINK WITH NO COLOUR OF ITS OWN IS PALE GREEN HERE, NOT THE BROWSER'S DARK BLUE. 167 of the 577 had none: v3909 (below) gave every drawer link a box, but no colour, and they stood at 2 to 1
+     against this ground, where 4.5 to 1 is the least that reads with ease. The bare `a` loses to every class and every inline style, so a link that has a colour keeps it; a visited one is green too. The green is the one
+     this page's own script gives a link it builds. Held by tools/ship/goLinkStyle-selfcheck.mjs, section 5. */
+  a { color:#9fe6c0; }
   header { padding:10px 14px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
   .title { font-weight:600; letter-spacing:.5px; }
   .ver { color:var(--dim); font-size:11px; }

@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "e0d9e9c45b46448e5cf0a5756f66ea4df7943b5c",
+ "head": "0e1ab41a5d3382281c8f32fc109823e99389b7e9",
  "bodies": {
   "abyssal-garden": [
    {
@@ -491,7 +491,7 @@
    {
     "path": "tools/ship/orrery-selfcheck.mjs",
     "bytes": 17261,
-    "sha": "ae0544df7e35f965eab495100fcef5a1d0716fa4"
+    "sha": "c45ef2e733b4d1e8b6f7e9843b82a9e591c6a10b"
    }
   ],
   "handcraft": [
@@ -703,7 +703,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 983600,
+    "bytes": 984166,
     "sha": "55ed9a09bc53c38b72ac2d4f3655c04083d3e01b"
    },
    {
@@ -714,7 +714,7 @@
    {
     "path": "tools/ship/vendoredLicences-selfcheck.mjs",
     "bytes": 16141,
-    "sha": "f10de8f1699f25ab19ab93deba93b9656dfcf943"
+    "sha": "c45ef2e733b4d1e8b6f7e9843b82a9e591c6a10b"
    }
   ],
   "hyparquet": [
@@ -2047,7 +2047,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 983600,
+    "bytes": 984166,
     "sha": "55ed9a09bc53c38b72ac2d4f3655c04083d3e01b"
    },
    {
