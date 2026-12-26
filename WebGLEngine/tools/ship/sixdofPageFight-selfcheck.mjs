@@ -31,6 +31,8 @@
 //   W1 the file not flagged as the registered seeds 1 | W2 the first close-gpu battle's winner flipped 4 (the legality, the flown-again sample, H3's totals and the note) | W3 C-determinism 99 of 100 1
 //   W4 C-pilots not ok 1 | W5 a page fingerprint in the file changed 1 | W7 the note's H1 numbers drifted 1 | W8 a note totals row drifted 1 | W9 the note saying P4 right 1 | W10 the note's timeouts drifted 1
 //   W11 the page's shot damage at 7 1 (the flown-again sample: the file is held to the page's code) | W12 the level at 0.05 3 (the edges, H2, the note). (No W6: a reading cannot be flipped by one string.)
+//   2026-12-26, the flown-again row holding hull points to 1e-9 (in a throwaway copy, each file's sha256 compared after): X1 every hull reading a millionth of a point off 2 | X2 every battle a tick longer 2 | X3 the winners changed round 2 |
+//   X4 the timeout flag always set 2 (the miniature's legality row is the other of each two); and W11 again, 1.
 //   FOUND BY THE REGISTERED RUN'S OWN DATA, before these sabotages: section 6's first draft went red on a correct file. Its legality rule said "a timeout exactly when the battle ran 900 ticks", and one
 //   battle (the Default's mirror, seed 80084) is a kill landed ON the 900th tick. The rule is now the page's own (legalRow above); section 4's miniature had the same latent bug. No reading changes.
 "use strict";
@@ -186,8 +188,12 @@ try {
     const idx = [0, 36, 67, 99], sample = [{ a: "close", b: "gpu" }, { a: "scripted", b: "league" }, { a: "gpu", b: "shipped" }].map((m) => ({ ...m, seeds: idx.map((i) => F.SEEDS[i]) }));
     const want = sample.map((m) => { const fm = R.matchups.find((x) => !x.mirror && x.a === m.a && x.b === m.b); return idx.map((i) => fm.out[i]); });
     const re = await runInEngineOrigin({ engineRoot: F.ENG, timeoutMs: 240000, script: F.BROWSER_SCRIPT, args: { controlDuelSeeds: [...F.CONTROL_DUEL_SEEDS], run: true, plan: sample, determinism: null, maxTicks: F.MAX_TICKS } });
-    ok("!! the page at this head flies the file's battles: a sample of 12 (three matchups, four seeds each, both orders of side), flown again in the page's browser, is the file's to the last tick and hull point",
-        re.ok && re.result.matchups.every((m, k) => J(m.out) === J(want[k]) && J(m.lineup) === J([sample[k].a, sample[k].b])), re.ok ? `${re.result.matchups.reduce((n, m, k) => n + m.out.filter((r, i) => J(r) === J(want[k][i])).length, 0)} of 12` : String(re.reason));
+    // 2026-12-26 -- THE HULL POINTS TO 1e-9 AND NOT TO THE BIT. The file was flown by an older browser. Chromium 159 gives twelve of Math's functions (sin, cos, tan and their inverses, atan2, exp, log, pow, tanh, cbrt) another last digit than
+    // Node 22's V8 does, at 3 to 18 arguments in a hundred (measured), and on it two of these twelve battles come back 3e-14 of a hull point off the file (128.1842293864726, now ...647257), with the same winner, the same clock and every tick the
+    // same. The row was red for that alone, at this head, on main (v4952) and at the commit of 27 November where it was last read green. Who won, whether time ran out and the number of ticks are held exactly, as before.
+    const asFlown = (r, w) => r.length === 5 && r[0] === w[0] && r[1] === w[1] && r[2] === w[2] && Math.abs(r[3] - w[3]) < 1e-9 && Math.abs(r[4] - w[4]) < 1e-9;
+    ok("!! the page at this head flies the file's battles: a sample of 12 (three matchups, four seeds each, both orders of side), flown again in the page's browser, is the file's in winner, timeout and tick, and in hull points to 1e-9",
+        re.ok && re.result.matchups.every((m, k) => m.out.length === want[k].length && m.out.every((r, i) => asFlown(r, want[k][i])) && J(m.lineup) === J([sample[k].a, sample[k].b])), re.ok ? `${re.result.matchups.reduce((n, m, k) => n + m.out.filter((r, i) => asFlown(r, want[k][i])).length, 0)} of 12, ${re.result.matchups.reduce((n, m, k) => n + m.out.filter((r, i) => J(r) === J(want[k][i])).length, 0)} of them to the bit` : String(re.reason));
     const h1 = v.h1.pair;
     ok(`!! H1 IS MET by the registered rule applied to the file: the fruit fly's Default against the GPU pilot, W${h1.wins}/L${h1.losses}/D${h1.draws} from both sides, p ${h1.p.toPrecision(2)} under 0.01: carries over`,
         v.h1.met === true && v.h1.reading === "carries over" && h1.games === 200 && h1.p < F.ALPHA && h1.wins > h1.losses);

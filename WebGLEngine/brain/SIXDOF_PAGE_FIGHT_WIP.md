@@ -234,6 +234,9 @@ pilot W123/L76/D1 (p 0.0011). In the duel it was 70 to none.
 **The verdict, as code.** Section 6 of `tools/ship/sixdofPageFight-selfcheck.mjs` re-derives every reading above from the
 committed file. It ties this section's tables and numbers to the file, and it flies a sample of 12 battles again in the
 page's browser, which came back the file's to the last tick and hull point.
+- **2026-12-26: on Chromium 159, two of the twelve come back 3e-14 of a hull point off the file,** with the same winner,
+  clock and ticks. That browser gives sine, cosine and ten more of `Math`'s functions another last digit. The row holds
+  the winner, the timeout and the ticks exactly, and the hull points to 1e-9.
 - **Sabotaged with the byte-safe runner: 11 designs, each red by name.** They edit the committed file, this note, the
   page or the library. The counts are in the gate's header.
 - **Found by the registered run's own data:** section 6's first draft went red on a correct file.

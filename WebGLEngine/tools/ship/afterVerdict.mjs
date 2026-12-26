@@ -228,6 +228,7 @@ export function withinBudget(list, minutes) {
 // *** 2026-12-23 -- A BROWSER GATE is one whose own CODE names one, or that names a module whose code starts one. *** The four gates Chromium 158 broke are
 // of these two kinds (three and one). The shared WebGPU harness is left out by name: 174 slow gates name it, 1.7 hours on record, and the read of all of them on
 // Chromium 158 found none broken by it. Those, and the gates that reach a browser from farther off, are counted by viaHelper() and said to be left out.
+// (2026-12-26: Chromium 159 did break one of them, sixdofPageFight-selfcheck, over the last digit of a recorded hull reading; it was found only because a round's changed module had it run.)
 export const BROWSER_CODE = /chromium|playwright/i;
 export const BROWSER_RECORD = "tools/ship/browser-read.json";
 export const SHARED_HARNESS = "tools/ship/webgpuHarness.mjs";
