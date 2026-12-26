@@ -17,6 +17,9 @@ export const SPACING = 6;                           // at most one tree in a squ
 const PLAIN = 16;                                   // the far ground's block size from which there are no trees: past 640 units the haze hides them
 const HIGHLAND = Object.freeze({ treeDensity: 0.07, treeKinds: [["tree_pine", 5], ["tree_oak", 1]] });      // the default land has no climates, only plains, deserts and mountains; the table has no mountains
 
+/** No tree grows this near the middle of the world: walkers start there (simulation/FPSShooter.js) and demos put their things there. Without it the shooter opened inside a treetop. */
+export const CLEARING = 12;
+
 /** A number from 0 to 1 for a square, always the same one. (world/biomeSpawns.js has this and the next to itself, and tools/ship/spriteStackP-selfcheck.mjs holds that file to its bytes.) */
 function roll(x, z, seed, salt) {
     let h = (Math.imul(x, 374761393) ^ Math.imul(z, 668265263) ^ Math.imul(seed, 982451653) ^ Math.imul(salt, 2246822519)) | 0;
@@ -38,7 +41,7 @@ function bumps(x, z, size, seed) {
 
 /** What the climate would put in square (gx, gz): { x, z, kind, size } with x, z the column of the trunk and size 0 to 1, or null. */
 export function treeAt(world, gx, gz) {
-    const seed = world.biomeSeed, x = gx * SPACING + Math.floor(roll(gx, gz, seed, 11) * 5), z = gz * SPACING + Math.floor(roll(gx, gz, seed, 12) * 5);
+    const seed = world.biomeSeed, x = gx * SPACING + Math.floor(roll(gx, gz, seed, 11) * 5), z = gz * SPACING + Math.floor(roll(gx, gz, seed, 12) * 5); if (Math.hypot(x, z) < CLEARING) return null;
     const land = world.useWorleyBiomes ? biomeAt(x, z, seed).primary : world._biomeKind(world._biomeAt(x, z)), t = land === "mountain" ? HIGHLAND : BIOME_SPAWNS[land];
     if (!t || roll(gx, gz, seed, 14) >= t.treeDensity * 9 * (0.25 + 6 * Math.max(0, bumps(x, z, 48, seed) - 0.42 + 1.5 * t.treeDensity))) return null;      // the table counts per column, and 9 is a quarter of a square's; the more trees, the smaller the clearings
     return { x, z, kind: pick(t.treeKinds, roll(gx, gz, seed, 15)), size: roll(gx, gz, seed, 16) };
