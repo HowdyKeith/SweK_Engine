@@ -26,8 +26,8 @@
 // CLASSIFICATION.road and extending _placeStreets in a future round.
 
 import { CityGen } from "../world/CityGen.js";
-import { rng } from "../world/procPlanet.js";
 import { VOXEL } from "../world/voxelFormat.js";
+import { cityPlan, layCity, liftCity } from "../world/cityBlocks.mjs";
 
 // Filename → role classification. Tuned for the actual Quaternius Downtown
 // City Mega Kit filenames (verified from a real install in v725):
@@ -172,28 +172,19 @@ async function _loadGlb(filename, pack = "city") {
 }
 
 // A city made of blocks: its CityGen, until it is cleared or the ground under it is made anew.
-let _blocks = null;
+let _blocks = null, _lift = null;
 
 function _buildOfBlocks({ rows, cols, spacing, center, floorY, seed, flatten }) {
     const world = window.world;
     if (!world?.setVoxel || !world.flatten || !flatten) return null;
-    world.flatten({ floorY });
+    world.flatten({ floorY, floorVoxel: VOXEL.GRASS, endless: true });
     window.renderer?.meshes?.clear();   // or the hills that were here stay in the picture
-    const R = rng(seed), side = Math.max(3, Math.round(spacing * 0.58)), halfX = cols * spacing / 2, halfZ = rows * spacing / 2;
-    // Streets along every edge of the grid's cells, four blocks wide, painted into the floor itself.
-    const toEdge = (v) => { const m = ((v % spacing) + spacing) % spacing; return Math.min(m, spacing - m); };
-    for (let x = Math.floor(-halfX) - 2; x < halfX + 2; x++) for (let z = Math.floor(-halfZ) - 2; z < halfZ + 2; z++) {
-        if (toEdge(x + 0.5 + halfX) < 2 || toEdge(z + 0.5 + halfZ) < 2) world.setVoxel(center.x + x, floorY, center.z + z, VOXEL.ASH);
-    }
-    // One building in the middle of each cell, tallest downtown, and none higher than the world.
-    const rects = [], top = (world.chunkHeight || 64) - floorY - 2;
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const cx = (c - (cols - 1) / 2) * spacing, cz = (r - (rows - 1) / 2) * spacing, inner = 1 - Math.min(1, Math.hypot(cx, cz) / Math.max(halfX, halfZ));
-        rects.push({ x: Math.round(cx - side / 2), z: Math.round(cz - side / 2), w: side, d: side, h: Math.min(top, 5 + Math.floor(R() * 7) + Math.floor(inner * R() * 26)), mat: R() < 0.35 ? VOXEL.RUBBLE : VOXEL.STONE });
-    }
+    const plan = cityPlan({ rows, cols, spacing, seed, top: (world.chunkHeight || 64) - floorY - 2 });
+    layCity(world, plan, { center, floorY });
     _blocks = new CityGen(world);
-    _blocks.generateFrom(rects, { centerX: center.x, centerZ: center.z, groundY: floorY, seed });
-    const off = world.onRegenerate?.(() => { _blocks = null; off?.(); });   // the next ground is not ours to clear
+    _blocks.generateFrom(plan.rects, { centerX: center.x, centerZ: center.z, groundY: floorY, seed });
+    _lift = () => liftCity(world, plan, { center, floorY });
+    const off = world.onRegenerate?.(() => { _blocks = _lift = null; off?.(); });   // the next ground is not ours to clear
     window._lastCityIds = [];
     console.log(`[city] built ${rows}x${cols} out of blocks: no building models installed`);
     return [];
@@ -595,7 +586,7 @@ async function _placeStreets({ grouped, center, rows, cols, spacing, roadY, road
 }
 
 function clear() {
-    if (_blocks) { _blocks.unbuild(); _blocks = null; }
+    if (_blocks) { _blocks.unbuild(); _lift(); _blocks = _lift = null; }
     const ids = window._lastCityIds || [];
     if (!ids.length) {
         console.log("[city] no recent city to clear");

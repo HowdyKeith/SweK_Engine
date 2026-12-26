@@ -24,13 +24,29 @@ export const PALETTE = (() => {
     p[4]  = [0.92, 0.85, 0.55];   // SAND
     p[5]  = [0.95, 0.97, 1.00];   // SNOW
     p[6]  = [0.22, 0.18, 0.16];   // ASH
-    p[8]  = [0.38, 0.36, 0.34];   // REBAR -- the steel a cut reveals (v4530, world/crashDamage.mjs); 7 is the registry's RUBBLE
+    p[7]  = [0.38, 0.32, 0.28];   // RUBBLE, as in the registry: without a color of its own it came out white, and glowed
+    p[8]  = [0.38, 0.36, 0.34];   // REBAR -- the steel a cut reveals (v4530, world/crashDamage.mjs)
     p[10] = [0.20, 0.45, 0.85];   // WATER
     p[11] = [0.25, 0.55, 0.95];   // FLOWING_WATER
     p[12] = [1.00, 0.55, 0.15];   // LAVA — emissive
     p[13] = [0.72, 0.86, 0.96];   // ICE — pale blue
     p[20] = [0.55, 0.85, 0.95];   // SCREEN
     p[30] = [0.85, 0.35, 0.85];   // MEMORY — emissive
+    // the city of blocks, world/cityBlocks.mjs; the lit window is over the shader's glow limit on purpose, the rest are under it
+    p[40] = [0.16, 0.17, 0.19];   // ASPHALT
+    p[41] = [0.46, 0.46, 0.48];   // PAVEMENT
+    p[42] = [0.80, 0.68, 0.26];   // ROAD_LINE
+    p[43] = [0.56, 0.27, 0.17];   // BRICK
+    p[44] = [0.76, 0.67, 0.50];   // CREAM
+    p[45] = [0.27, 0.39, 0.56];   // SLATE_BLUE
+    p[46] = [0.20, 0.44, 0.42];   // TEAL
+    p[47] = [0.72, 0.47, 0.20];   // OCHRE
+    p[48] = [0.48, 0.49, 0.52];   // CONCRETE
+    p[49] = [0.25, 0.23, 0.25];   // ROOF
+    p[50] = [0.13, 0.20, 0.29];   // WINDOW
+    p[51] = [1.00, 0.78, 0.36];   // WINDOW_LIT — emissive
+    p[52] = [0.34, 0.24, 0.15];   // BARK
+    p[53] = [0.20, 0.46, 0.18];   // LEAVES
     return p;
 })();
 
@@ -66,6 +82,9 @@ function _usedBuf(n) { if (_usedScratch.length < n) _usedScratch = new Uint8Arra
 // thinner ramp triangles; 3 is a good balance for mountain slopes.
 const MAX_SLOPE_RISE = 3;
 
+/** Built blocks, the city's (VOXEL.ASPHALT to LEAVES): their edges are meant to be sharp, so no ramp leans on a wall. */
+export const isBuilt = (id) => id >= 40 && id <= 53;
+
 // Skip skipWater entirely - water never produces slopes (avoids
 // awkward angled water surfaces).
 export function meshSlopes(args) {
@@ -97,7 +116,7 @@ export function meshSlopes(args) {
                 const v = readVoxel(voxels, neighbors, S, H, x, y, z, false);
                 if (!v) continue;
                 // Skip water / lava - never slope these
-                if (v === 10 || v === 11 || v === 12) continue;
+                if (v === 10 || v === 11 || v === 12 || isBuilt(v)) continue;
                 const above = readVoxel(voxels, neighbors, S, H, x, y + 1, z, false);
                 if (above) continue;        // top not exposed
 
@@ -113,7 +132,7 @@ export function meshSlopes(args) {
                     if (nVox === 10 || nVox === 11) continue;     // water neighbor — skip
                     const stepUp = readVoxel(voxels, neighbors, S, H, x + dx, y + 1, z + dz, false);
                     if (!stepUp) continue;
-                    if (stepUp === 10 || stepUp === 11) continue;
+                    if (stepUp === 10 || stepUp === 11 || isBuilt(stepUp)) continue;
                     // v431 — walk up the neighbor column to find the full
                     // rise, so a steep 2-3 voxel face becomes one smooth
                     // ramp instead of one ramp + leftover vertical steps.
@@ -142,7 +161,7 @@ export function meshSlopes(args) {
                     if (dz === -1 && firedMinusZ) continue;
                     const dStepUp = readVoxel(voxels, neighbors, S, H, x + dx, y + 1, z + dz, false);
                     if (!dStepUp) continue;
-                    if (dStepUp === 10 || dStepUp === 11) continue;
+                    if (dStepUp === 10 || dStepUp === 11 || isBuilt(dStepUp)) continue;
                     emitCornerCap(verts, normals, cols, x + ox, y, z + oz, dx, dz, v, dStepUp);
                 }
             }

@@ -9733,10 +9733,11 @@ window.drawDistance = {
     set: (chunks) => { const r = Math.max(3, Math.min(48, Math.round(chunks))), more = r - world.gridRadius; if (more > 0) { try { world.growGrid?.(more); } catch {} } world.gridRadius = r; _lastFogFar = -1; return r; },
 };
 // The ground past the loaded chunks, in big blocks out to the horizon (render/farGround.mjs). Not on a stage that
-// hides the ground, not round a world that was flattened (hills would stand at the edge of its floor), and not under a
+// hides the ground, not round a world that was flattened (hills would stand at the edge of its floor) unless that floor is
+// endless and only goes on as it is, and not under a
 // moon or space sky.
 const farGround = new FarGround(gl, world, { colorOf: voxelColor });
-const _hillsShown = () => farGround.enabled && !world.flat && !_stageHidesBackground() && !skyRenderer.mode;   // mode 1 is a sky seen from space
+const _hillsShown = () => farGround.enabled && (!world.flat || !!world.flatFloor?.endless) && !_stageHidesBackground() && !skyRenderer.mode;   // mode 1 is a sky seen from space
 window.distantHills = {
     isOn:  () => { try { return localStorage.getItem("voxelengine.distantHills") !== "0"; } catch { return true; } },
     set:   (on) => { try { localStorage.setItem("voxelengine.distantHills", on ? "1" : "0"); } catch {} farGround.enabled = !!on; },

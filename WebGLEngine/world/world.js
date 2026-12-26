@@ -281,10 +281,11 @@ export class VoxelWorld {
     // v456 — clean flat world for the BUILD VIEWER demo. Clears every chunk
     // to AIR and lays one thin floor plane, so a loaded schematic sits in an
     // empty room you can walk around instead of over procedural terrain.
-    flatten({ floorY = 0, floorVoxel = VOXEL.STONE } = {}) {
+    // endless: the same floor is drawn on to the horizon by render/farGround.mjs, instead of ending in the air.
+    flatten({ floorY = 0, floorVoxel = VOXEL.STONE, endless = false } = {}) {
         this.chunks.clear();
         this.flat = true;
-        this.flatFloor = { y: floorY, voxel: floorVoxel };
+        this.flatFloor = { y: floorY, voxel: floorVoxel, endless };
         this._invalidateVisibleCache();
         for (let cx = -this.gridRadius; cx <= this.gridRadius; cx++) {
             for (let cz = -this.gridRadius; cz <= this.gridRadius; cz++) {

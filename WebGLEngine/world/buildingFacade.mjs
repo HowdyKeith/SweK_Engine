@@ -78,7 +78,9 @@ export function facadeVoxels(rect, grammar) {
 export function stampFacade(world, rect, flags, seed, groundY = 0) {
     const grammar = buildingGrammar(seed, facadeSpecFor(rect, flags));
     const overrides = facadeVoxels(rect, grammar); let glass = 0, doors = 0;
-    for (const o of overrides) { world.setVoxel(rect.x + o.dx, groundY + 1 + o.dy, rect.z + o.dz, o.mat); if (o.mat === FACADE.glass) glass++; else doors++; }
+    // A rect may bring blocks of its own for its windows (`windows`); which one a window gets follows from the seed and its place.
+    const own = rect.windows, pick = (o) => own[facadeSeed(seed, o.dx + 64 * (o.dz + 64 * o.dy)) % own.length];
+    for (const o of overrides) { world.setVoxel(rect.x + o.dx, groundY + 1 + o.dy, rect.z + o.dz, own && o.mat === FACADE.glass ? pick(o) : o.mat); if (o.mat === FACADE.glass) glass++; else doors++; }
     return { grammar, overrides, glass, doors };
 }
 

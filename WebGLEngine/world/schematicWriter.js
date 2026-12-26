@@ -50,7 +50,7 @@ export const VOXEL_TO_MC = Object.freeze({
     12: "minecraft:lava",
 });
 
-// ---- and the five materials that are NOT invertible ---------------
+// ---- and the materials that are NOT invertible ---------------
 //
 // world/voxelFormat.js defines fourteen voxel codes; the LOADER can only
 // ever produce the nine above, because mcNameToVoxel has no branch that
@@ -61,7 +61,7 @@ export const VOXEL_TO_MC = Object.freeze({
 // Each name below is chosen for what a Minecraft client will RENDER,
 // not for what SweK will re-read -- exporting is for the other program.
 // The re-read result is measured in the gate rather than guessed, and
-// it is a genuine loss in four cases out of five:
+// it is a genuine loss in four of these five cases, and for all the city's blocks:
 //
 //   RUBBLE 7  -> gravel          -> STONE 1   (lost: no gravel branch)
 //   FLOWING 11-> water           -> WATER 10  (lost: flow state)
@@ -74,6 +74,21 @@ export const VOXEL_TO_MC_EXTRA = Object.freeze({
     13: "minecraft:ice",
     20: "minecraft:black_concrete",
     30: "minecraft:amethyst_block",
+    // the city of blocks (world/cityBlocks.mjs): read back as the nearest of the nine, so their paint is lost here
+    40: "minecraft:gray_concrete",   // ASPHALT
+    41: "minecraft:smooth_stone",   // PAVEMENT
+    42: "minecraft:yellow_concrete",   // ROAD_LINE
+    43: "minecraft:bricks",   // BRICK
+    44: "minecraft:smooth_sandstone",   // CREAM
+    45: "minecraft:blue_terracotta",   // SLATE_BLUE
+    46: "minecraft:cyan_terracotta",   // TEAL
+    47: "minecraft:orange_terracotta",   // OCHRE
+    48: "minecraft:light_gray_concrete",   // CONCRETE
+    49: "minecraft:deepslate_tiles",   // ROOF
+    50: "minecraft:tinted_glass",   // WINDOW
+    51: "minecraft:glowstone",   // WINDOW_LIT
+    52: "minecraft:oak_log",   // BARK
+    53: "minecraft:oak_leaves",   // LEAVES
 });
 
 /** Every voxel code this engine can put in a world, and the block name it exports as. */

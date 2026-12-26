@@ -18150,6 +18150,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
             "stages 11b to 19 (flyDay*, flyGf*, flyTaste, flyWind*). Each was run once on the merged tree by node on 2026-12-26, three at a time, on the box that owns the shared record " +
             "(linux-x64-4c-16gb-46f962), every one exit 0; what each costs alone is in that record. All but two (avatarTown, solidMaterials) log in their own headers the ways they were broken on purpose.",
     }),
+    // since709 was since700 on its branch (claude/focused-allen-haxlqm); that number is another round's here. Moved to the end at the merge, 2026-12-26.
+    since709: Object.freeze({
+        at: "the city of blocks, 2026-12-25", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "world/cityBlocks-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "one gate: a city without downloaded models has painted houses, streets, lamps and lit windows, nothing in it is a block without a color, no ramp leans on a wall, and the floor it stands on goes on to the horizon. 18 sabotages, all red.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
