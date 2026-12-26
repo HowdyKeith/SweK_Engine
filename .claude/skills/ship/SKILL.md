@@ -128,6 +128,32 @@ remembering is worth, at 1.1% over 261 rounds. This step is written down for tha
   box (362 at v4833, a 25-minute verdict): that is the box being foreign, not a regression.
 - **`[verify] pool (...)` lines** say what the quick sweep did NOT run (the over-budget gates). A recorded red there that no register names fails the ship (tools/ship/poolWatch.mjs); fix it, never register it.
 
+## 3d. Open the pages
+
+    node tools/ship/openPages.mjs; echo "exit=$?"      # the engine page and every page this round touched; a minute or a few
+    node tools/ship/openPages.mjs --all                # all of them, about a quarter of an hour: after a change to the bridge, the browser or a module everything loads
+
+v4951 got a SHIP and its engine page could not start: a new route of the bridge answered for two of the files main.js imports, and
+nothing in the ritual had ever loaded a page through the bridge. This starts the bridge of this tree on a port and in a folder of its
+own, asks it for every script, style sheet and wasm file that any page loads, and opens the pages in a real browser. An uncaught error, a
+script that does not arrive as a script, or an engine page that never finishes starting is a fault. The bridge only answers questions
+meanwhile (`SWEK_READ_ONLY`), and a page reaches nothing but that bridge, so nothing is installed, saved, started or sent.
+
+`shipVerdict.mjs` runs the first line itself, before verify, and does not ship when it exits 1 (a page has a new fault) or 3 (NOT RUN,
+which is not a pass); run it by hand first, so that the verdict is not where you find out. A fault that has to stay goes into
+`tools/ship/page-open-known.json` with the reason, never to get green, and never for the engine page.
+
+## 3e. Pick every demo
+
+    node tools/ship/openPages.mjs --demos; echo "exit=$?"               # every demo of the engine page's own menu; four to five minutes
+    node tools/ship/openPages.mjs --demos --only maze,world             # only these
+
+A page that starts can still have demos that show nothing: until v4952 a quarter of them did, an empty sky or a panel alone. Run it after a
+change to `main.js`, the camera, the renderers, the world, the stage or a demo. An empty picture, an error, a lost camera, another demo
+running in its place, or two demos with one name is a fault, and only what is wrong the second time counts. Exit codes, the list of known
+faults and what a page may reach are those of 3d. The verdict does not run this one, because of its length. It says that a picture is
+not empty, not that it is right: look at the demos that the round changed.
+
 ## 4. Verify
 
     node tools/ship/shipVerdict.mjs --version vNNNN --markers "SweK Dictate,/dictate/type"; echo "exit=$?"

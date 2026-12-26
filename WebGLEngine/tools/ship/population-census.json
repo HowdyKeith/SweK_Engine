@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/populationCensus.mjs",
  "roots": "physics,simulation,fluid",
- "total": 616,
+ "total": 617,
  "areas": {
   "fluid": 8,
   "physics/acoustics": 2,
@@ -57,7 +57,7 @@
   "physics/tomography": 8,
   "physics/voxel": 1,
   "physics/xpbd": 44,
-  "simulation": 123,
+  "simulation": 124,
   "simulation/cosmo": 4,
   "simulation/em": 2,
   "simulation/euler": 2,
@@ -663,6 +663,7 @@
   "simulation/multiPartVehicle.js",
   "simulation/navGrid.js",
   "simulation/pickerCore.js",
+  "simulation/pictureTint.mjs",
   "simulation/statusEffects.js",
   "simulation/statusEffectsHud.js",
   "simulation/tintFX.js",

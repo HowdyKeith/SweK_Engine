@@ -18,8 +18,9 @@
 export default {
     id:    "city_builder",
     label: "CITY BUILDER (procedural downtown)",
-    hint:  "Builds a Quaternius-style downtown grid with streets, sidewalks, and props. Requires GPU_Assets/city/ populated.",
-    isolation: "exclusive",   // hide the voxel kaiju world; flat stage
+    hint:  "Builds a downtown grid with streets. Uses the models in GPU_Assets/city/ when there are any, and blocks when there are none.",
+    terrain: true,            // the city stands on a floor of blocks, and without this they are hidden
+    isolation: "quiet",
     displayOrder: 4,           // sits after blank_sandbox (3)
 
     controls: [
@@ -31,36 +32,30 @@ export default {
     ],
 
     async start() {
-        const stage = (typeof window !== "undefined") ? window._stage : null;
-        if (stage) {
-            try { stage.enter({ floor: false }); } catch {}
-            // city.build({flatten:true}) will lay its own floor; don't double-floor.
-        }
         if (!window.city || !window.city.build) {
             console.warn("[city_builder] window.city not mounted yet — engine still booting? Retry in a moment.");
             return;
         }
+        const run = this._run = {};
         // Check the pack folder before starting, so we give a useful message
         // if it's empty rather than just silently doing nothing.
         try {
             const groups = await window.city.list("city");
             if (!groups) {
                 console.warn("[city_builder] Could not list GPU_Assets/city/. Make sure the bridge is running.");
-                return;
             }
-            const buildingCount = (groups.skyscraper?.length || 0) + (groups.building?.length || 0);
+            const buildingCount = (groups?.skyscraper?.length || 0) + (groups?.building?.length || 0);
             if (buildingCount === 0) {
                 console.warn(
                     "[city_builder] No buildings found in GPU_Assets/city/. Download Quaternius Downtown\n" +
                     "City Mega Kit (https://quaternius.com/packs/downtowncitymegakit.html), unzip the GLTF\n" +
-                    "files into WebGLEngine/GPU_Assets/city/, then re-run this demo."
+                    "files into WebGLEngine/GPU_Assets/city/, then re-run this demo. Until then the city is made of blocks."
                 );
-                return;
             }
         } catch (e) {
             console.warn("[city_builder] list() threw:", e.message);
-            return;
         }
+        if (this._run !== run) return;   // another demo was picked meanwhile
 
         // Build the city. Default 6x6 grid with streets + sidewalks.
         try {
@@ -83,19 +78,18 @@ export default {
                 vehicleCount: 6,
                 seed:        Date.now() & 0xffff,
             });
+            if (this._run !== run) { try { window.city.clear(); } catch {} return; }
             this._cityIds = ids || [];
             console.log(`[city_builder] city up — ${this._cityIds.length} entities at (${center.x}, ${center.z})`);
 
-            // v763 — frame the city. Camera south of center, pitched down,
-            // facing +Z so the city is dead ahead. City is 6×6 cells at
-            // spacing 12 = 72u square. Stand back ~50u with 50u height.
+            // v763 — frame the city. City is 6×6 cells at spacing 12 = 72u
+            // square. Stand back from one corner of it, 50u up, facing its middle.
             const cam = window.camera;
             if (cam && window._safeMoveCamera) {
                 try {
-                    window._safeMoveCamera(cam, center.x, 50, center.z - 50, { warnOnAdjust: false });
+                    window._safeMoveCamera(cam, center.x + 48, 50, center.z + 58, { warnOnAdjust: false });
                 } catch {}
-                if (typeof cam.pitch === "number") cam.pitch = -0.45;     // look down ~26°
-                if (typeof cam.yaw   === "number") cam.yaw   = 0;          // face +Z toward city
+                cam.lookAt(center.x, 14, center.z);
             }
         } catch (e) {
             console.warn("[city_builder] city.build threw:", e.message);
@@ -103,6 +97,7 @@ export default {
     },
 
     stop() {
+        this._run = null;
         try {
             if (window.city && window.city.clear) window.city.clear();
         } catch (e) {

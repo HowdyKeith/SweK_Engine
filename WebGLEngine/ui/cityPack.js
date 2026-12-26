@@ -17,10 +17,17 @@
 //   await city.build({ rows: 8, cols: 8, spacing: 14, center: {x: 0, z: 0} })
 //   city.clear()             — remove the most recently built city
 //
+// No models installed, no city used to mean nothing at all. build() then makes the same grid out of the engine's own
+// blocks (_buildOfBlocks), streets and lit windows included, so both city demos have a city to show on a fresh copy.
+//
 // Honest gap: no streets, no traffic. The kit comes with road segments,
 // crosswalks, etc. that this module DOESN'T currently place — buildings
 // are spawned on a flat grid. Streets can be added by registering them in
 // CLASSIFICATION.road and extending _placeStreets in a future round.
+
+import { CityGen } from "../world/CityGen.js";
+import { rng } from "../world/procPlanet.js";
+import { VOXEL } from "../world/voxelFormat.js";
 
 // Filename → role classification. Tuned for the actual Quaternius Downtown
 // City Mega Kit filenames (verified from a real install in v725):
@@ -164,6 +171,34 @@ async function _loadGlb(filename, pack = "city") {
     }
 }
 
+// A city made of blocks: its CityGen, until it is cleared or the ground under it is made anew.
+let _blocks = null;
+
+function _buildOfBlocks({ rows, cols, spacing, center, floorY, seed, flatten }) {
+    const world = window.world;
+    if (!world?.setVoxel || !world.flatten || !flatten) return null;
+    world.flatten({ floorY });
+    window.renderer?.meshes?.clear();   // or the hills that were here stay in the picture
+    const R = rng(seed), side = Math.max(3, Math.round(spacing * 0.58)), halfX = cols * spacing / 2, halfZ = rows * spacing / 2;
+    // Streets along every edge of the grid's cells, four blocks wide, painted into the floor itself.
+    const toEdge = (v) => { const m = ((v % spacing) + spacing) % spacing; return Math.min(m, spacing - m); };
+    for (let x = Math.floor(-halfX) - 2; x < halfX + 2; x++) for (let z = Math.floor(-halfZ) - 2; z < halfZ + 2; z++) {
+        if (toEdge(x + 0.5 + halfX) < 2 || toEdge(z + 0.5 + halfZ) < 2) world.setVoxel(center.x + x, floorY, center.z + z, VOXEL.ASH);
+    }
+    // One building in the middle of each cell, tallest downtown, and none higher than the world.
+    const rects = [], top = (world.chunkHeight || 64) - floorY - 2;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const cx = (c - (cols - 1) / 2) * spacing, cz = (r - (rows - 1) / 2) * spacing, inner = 1 - Math.min(1, Math.hypot(cx, cz) / Math.max(halfX, halfZ));
+        rects.push({ x: Math.round(cx - side / 2), z: Math.round(cz - side / 2), w: side, d: side, h: Math.min(top, 5 + Math.floor(R() * 7) + Math.floor(inner * R() * 26)), mat: R() < 0.35 ? VOXEL.RUBBLE : VOXEL.STONE });
+    }
+    _blocks = new CityGen(world);
+    _blocks.generateFrom(rects, { centerX: center.x, centerZ: center.z, groundY: floorY, seed });
+    const off = world.onRegenerate?.(() => { _blocks = null; off?.(); });   // the next ground is not ours to clear
+    window._lastCityIds = [];
+    console.log(`[city] built ${rows}x${cols} out of blocks: no building models installed`);
+    return [];
+}
+
 async function build(opts = {}) {
     const rows    = Math.max(1, Math.min(20, opts.rows    ?? 6));
     const cols    = Math.max(1, Math.min(20, opts.cols    ?? 6));
@@ -192,16 +227,17 @@ async function build(opts = {}) {
     const roadY = opts.roadY ?? (floorY + 0.5);
     const sidewalks = opts.sidewalks ?? true;
 
+    const ofBlocks = () => _buildOfBlocks({ rows, cols, spacing, center, floorY, flatten, seed: ((opts.seed ?? Date.now()) >>> 0) || 1 });
     const grouped = await _listAvailable(pack);
     if (!grouped) {
         console.warn(`[city] no asset listing available from GPU_Assets/${pack}/ — make sure the bridge is running and the folder exists`);
-        return null;
+        return ofBlocks();
     }
     const tall = grouped.skyscraper;
     const short = grouped.building;
     if (tall.length === 0 && short.length === 0) {
         console.warn(`[city] no buildings found in GPU_Assets/${pack}/. Download Quaternius Downtown City Mega Kit (https://quaternius.com/packs/downtowncitymegakit.html), unzip into WebGLEngine/GPU_Assets/${pack}/, then retry.`);
-        return null;
+        return ofBlocks();
     }
 
     // v722 — flatten the world first (optional). Buildings + streets sit on
@@ -233,7 +269,7 @@ async function build(opts = {}) {
     }
     if (loadedNames.length === 0) {
         console.warn("[city] no buildings loaded successfully");
-        return null;
+        return ofBlocks();
     }
 
     // Place buildings on the grid
@@ -559,6 +595,7 @@ async function _placeStreets({ grouped, center, rows, cols, spacing, roadY, road
 }
 
 function clear() {
+    if (_blocks) { _blocks.unbuild(); _blocks = null; }
     const ids = window._lastCityIds || [];
     if (!ids.length) {
         console.log("[city] no recent city to clear");

@@ -83,10 +83,11 @@ export default {
     id: "dejarik",
     label: "DEJARIK \u2014 holochess monster battle vs the engine AI",
     hint: "chess r5 variant: Star Wars holochess on the circular board",
+    view: { x: -8, y: 24, z: 25, pitch: -0.74 },   // over the player's side of the board
     start() {
-        const router = window.router, al = window.assetLoader, stage = window._stage;
+        const stage = window._stage, router = stage?.router?.() ?? window.router, al = window.assetLoader;
         if (!router || !al || !al.gl || !al._createMesh) { console.warn("[dejarik] renderer not ready"); return; }
-        if (stage) try { stage.enter({ floor: true }); } catch {}
+        if (stage) try { stage.enter({ floor: false }); } catch {}
         const S = this._S = {
             tileIds: [], glowIds: [], game: D.newGame(), sel: null, moveT: new Set(), atkT: new Set(),
             overlay: null, ents: new Map() /* cell -> {id,type,side,hp,x,y,z,yaw,ph} */,

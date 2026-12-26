@@ -22,7 +22,7 @@ export async function mountNavPad(camera) {
         { nav: "left",     sym: "◀", key: "A / ←",        t: "Move left" },
         { nav: "recenter", sym: "⊚", key: "Home",         t: "Re-center on the world" },
         { nav: "right",    sym: "▶", key: "D / →",        t: "Move right" },
-        { nav: "down",     sym: "▼", key: "F / PageDown", t: "Move down" },
+        { nav: "down",     sym: "▼", key: "PageDown", t: "Move down" },
         { nav: "rotDown",  sym: "⤓", key: "S",            t: "Look down" },
         { nav: "out",      sym: "－", key: "- / _",        t: "Move back / zoom out" },
         { nav: "rotLeft",  sym: "⟲", key: "Q",            t: "Rotate left (yaw)" },

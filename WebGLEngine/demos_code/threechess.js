@@ -32,10 +32,11 @@ export default {
     id: "threechess",
     label: "3-PLAYER CHESS \u2014 three armies vs two engine AIs",
     hint: "chess r5b: three-handed chess, first checkmate wins",
+    view: { x: -8, y: 34, z: 31, pitch: -0.82 },   // over the player's side of the board
     start() {
-        const router = window.router, al = window.assetLoader, stage = window._stage;
+        const stage = window._stage, router = stage?.router?.() ?? window.router, al = window.assetLoader;
         if (!router || !al || !al.gl || !al._createMesh) { console.warn("[3chess] renderer not ready"); return; }
-        if (stage) try { stage.enter({ floor: true }); } catch {}
+        if (stage) try { stage.enter({ floor: false }); } catch {}
         const S = this._S = { pieceIds: [], tileIds: [], game: T.newGame(), sel: null, targets: new Set(), overlay: null, busy: false };
 
         const reg = (name, vox) => { if (al.cache.get(name)) return; try { const g = buildVoxelMesh(vox); const m = al._createMesh(g.positions.buffer, g.indices.buffer, g.normals.buffer, g.colors.buffer, { name, vertexCount: g.vertexCount, indexCount: g.indices.length, hasNormals: true, hasColors: true }); if (m) al.cache.set(name, m); } catch (e) { console.warn("[3chess] kind", name, e && e.message); } };

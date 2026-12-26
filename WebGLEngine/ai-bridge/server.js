@@ -4714,6 +4714,9 @@ function _swekStore() {
 const server = http.createServer((req, res) => {
     // 2026-12-24 -- a tunnel's visitor is asked for the password HERE, before the thirty-odd bridges below that answer ahead of the auth gate
     { const halt = tunnelVisitor.stop(req, { enabled: authEnabled, authed: reqAuthed, isPublic: (p) => AUTH_PUBLIC.has(p) }); if (halt) { res.writeHead(halt.status, halt.location ? { Location: halt.location } : { "Content-Type": "application/json" }); res.end(halt.location ? undefined : JSON.stringify({ ok: false, error: halt.error })); return; } }
+    // SWEK_READ_ONLY -- the page check of a release (tools/ship/pageOpen.mjs) opens every page only to see that it starts, and a page may ask for more as it opens: splat_viewer.html has the bridge
+    // download Spark into vendor/. In that mode whatever is not a plain question is refused here, before any route sees it.
+    if (process.env.SWEK_READ_ONLY && !["GET", "HEAD", "OPTIONS"].includes(req.method)) { req.resume(); res.writeHead(403, { "Content-Type": "application/json" }); res.end('{"ok":false,"error":"read only: this bridge was started to look at pages"}'); return; }
     if (rokuTv.serve(req, res)) return;   // 2026-12-25 -- a Roku coming for the film it was given: it cannot type a password, and the address is one nobody can guess (ai-bridge/rokuTv.js)
     // v1912 — register remote (through-tunnel) sessions for EVERY request, not only static-file
     // serves. Previously _noteRemote ran only inside serveStaticFile(), reached AFTER the API routes
@@ -6181,7 +6184,10 @@ const server = http.createServer((req, res) => {
         }
         // v799 — Universal Asset Library routes
         if (req.method === "GET" && sp === "/assets/status") { reply(Promise.resolve(assetLibraryBridge.status())); return; }
-        if (req.method === "GET" && sp === "/assets/list") {
+        // Two lists share this address. The engine's own, the model files in GPU_Assets/, is asked for with ?meshes=1 and
+        // answered further down. Before that this one, the library's, answered for both, without the names and formats the
+        // engine reads, so it took every model in the folder for missing.
+        if (req.method === "GET" && sp === "/assets/list" && !/[?&]meshes=1(&|$)/.test(req.url)) {
             const u = new URL(req.url, "http://x");
             const filter = {
                 source: u.searchParams.get("source") || undefined,
@@ -19272,14 +19278,14 @@ function _refreshGpuAsync() {
         return;
     }
 
-    // GET /assets/list — enumerate GPU_Assets/ for available meshes.
+    // GET /assets/list?meshes=1 — enumerate GPU_Assets/ for available meshes.
     // Three lookup paths in order of precedence:
     //   1. <name>.glb  (round 17 — direct GLB with embedded textures)
     //   2. <name>/mesh.json  (folder format — VBA-exported JSON+BIN)
     //   3. <name>.json  (older flat format)
     // Returns the union, deduplicated. The client passes names directly
     // to assetLoader.loadAsset() which tries .glb first internally.
-    if (req.method === "GET" && req.url === "/assets/list") {
+    if (req.method === "GET" && req.url === "/assets/list?meshes=1") {
         const assetsDir = path.join(ENGINE_ROOT, "GPU_Assets");
         const found = new Set();
         // Round 193 — also return a per-asset formats map so the client

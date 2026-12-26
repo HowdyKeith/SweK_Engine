@@ -22,9 +22,10 @@ const SUFFIXES = [
     "ix", "on", "esh",
 ];
 
-export function generateCivilizationName() {
-    const p = PREFIXES[(Math.random() * PREFIXES.length) | 0];
-    const r = ROOTS[   (Math.random() * ROOTS.length)    | 0];
-    const s = SUFFIXES[(Math.random() * SUFFIXES.length) | 0];
+/** A name. Give it a seeded random (world/placeNames.mjs does) to get the same one again. */
+export function generateCivilizationName(random = Math.random) {
+    const p = PREFIXES[(random() * PREFIXES.length) | 0];
+    const r = ROOTS[   (random() * ROOTS.length)    | 0];
+    const s = SUFFIXES[(random() * SUFFIXES.length) | 0];
     return p + r + s;
 }

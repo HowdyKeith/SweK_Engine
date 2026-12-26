@@ -33,6 +33,11 @@ import {
 } from "../simulation/multiPartVehicle.js";
 import { buildCivilians, updateCivilians, despawnCivilians } from "../simulation/cityCivilians.js";
 
+// The street is the top of the floor block. Tanks, cars, people, planes and shells all count their height from a street
+// at 0, so everything they place goes through onStreet, which lifts it there.
+const FLOOR_Y = 1, STREET = FLOOR_Y + 1;
+const onStreet = (router) => ({ exec: (c) => router.exec(typeof c?.y === "number" ? { ...c, y: c.y + STREET } : c) });
+
 const PROJ_KIND_TANK    = "tank_projectile";
 const PROJ_KIND_PLANE   = "plane_bomb";
 const PROJ_KIND_KAIJU   = "kaiju_plasma";
@@ -62,7 +67,7 @@ function _registerTargetFor(unit, isPlane = false) {
     if (typeof window === "undefined" || !Array.isArray(window._extraRangedTargets)) return;
     const target = {
         get x() { return isPlane ? unit.plane.x : unit.x; },
-        get y() { return isPlane ? unit.plane.y : 1.0; },
+        get y() { return STREET + (isPlane ? unit.plane.y : 1.0); },
         get z() { return isPlane ? unit.plane.z : unit.z; },
         ref: unit,
         _type: isPlane ? "city_plane" : "city_tank",
@@ -937,8 +942,7 @@ function _tick() {
         window.camera.position.x = Math.sin(angle) * r;
         window.camera.position.y = state.fly.height;
         window.camera.position.z = Math.cos(angle) * r;
-        window.camera.yaw = angle + Math.PI;
-        window.camera.pitch = -0.35;
+        window.camera.lookAt(0, STREET + 6, 0);
     }
 
     _updateHud();
@@ -956,7 +960,8 @@ export default {
     id: "kaiju_attacks_city",
     label: "KAIJU ATTACKS CITY (tanks + planes return fire)",
     hint:  "Kaiju walks toward city. Tanks drive up; planes dive-bomb; kaiju fires back. Win at HP=0, lose at city-center.",
-    isolation: "exclusive",
+    terrain: true,             // the city stands on a floor of blocks, and without this they are hidden
+    isolation: "quiet",
     displayOrder: 5,
     controls: [
         `Auto — builds city, spawns kaiju (HP=${KAIJU_MAX_HP}), 5 tanks, 2 planes, 6 cars`,
@@ -966,8 +971,6 @@ export default {
     ],
 
     async start() {
-        const stage = window._stage;
-        if (stage) try { stage.enter({ floor: true }); } catch {}
         if (!window.router) { console.warn("[city] router not ready"); return; }
         if (!window.city?.build || !window.centipede?.spawn) {
             console.warn("[city] city or centipede manager not ready");
@@ -978,7 +981,7 @@ export default {
         const center = { x: 0, z: 0 };
 
         state = {
-            router:    window.router,
+            router:    onStreet(window.router),
             buildings: _buildingFootprints(cityRows, cityCols, spacing, center),
             roadGrid:  _generateRoadWaypoints(cityRows, cityCols, spacing, center),   // v758
             kaijuId:   null,
@@ -1002,8 +1005,10 @@ export default {
             _eatRecentMs: 0,
         };
 
-        try { await window.city.build({ rows: cityRows, cols: cityCols, spacing, center }); }
+        const mine = state;
+        try { await window.city.build({ rows: cityRows, cols: cityCols, spacing, center, floorY: FLOOR_Y }); }
         catch (e) { console.warn("[city] build failed:", e?.message); }
+        if (state !== mine) { try { window.city.clear(); } catch {} return; }   // another demo was picked while it was being built
 
         try { state.kaijuId = window.centipede.spawn(8, -50, 0); }
         catch (e) { console.warn("[city] kaiju spawn failed:", e?.message); }
@@ -1084,8 +1089,7 @@ export default {
             window.camera.position.x = 60;
             window.camera.position.y = 45;
             window.camera.position.z = 60;
-            window.camera.yaw = -Math.PI * 0.75;
-            window.camera.pitch = -0.45;
+            window.camera.lookAt(0, STREET + 4, 0);
         }
 
         _createHud();

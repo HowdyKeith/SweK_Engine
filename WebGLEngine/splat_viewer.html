@@ -132,7 +132,9 @@ $("load").onclick = async () => {
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
 
-    // A SplatMesh is an ordinary THREE object -- this is the whole reason for choosing Spark here.
+    // A SplatMesh is an ordinary THREE object -- this is the whole reason for choosing Spark here. Spark 2 draws them all through one SparkRenderer, which has to be in the scene as well: without it
+    // the page said "rendering" and stayed black (nobody had seen that, because the page did not get this far while postprocessing/Pass.js was missing from vendor/three).
+    scene.add(new SPARK.SparkRenderer({ renderer }));
     const splats = new SPARK.SplatMesh({ url });
     splats.quaternion.set(1, 0, 0, 0);
     scene.add(splats);

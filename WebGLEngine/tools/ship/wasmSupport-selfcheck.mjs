@@ -156,6 +156,8 @@ console.log("1. *** THE ITEM SAID '82 FILES TOUCH WASM'. THAT WAS THE LOOSEST RE
     // 2026-12-25 (the big screen in Avatar Town, and films on a Roku without AirPlay): 147 -> 148; 119 -> 120 in code, 28 -> 28 comment-only. Read off this gate.
     // 2026-12-25 (the bridge keeps its keys to itself): 148 -> 149; 120 -> 121 in code, 28 -> 28 comment-only. Read off this gate.
     // 2026-12-25 (webLive: YouTube and Twitch from Avatar Town): 149 -> 150; 121 -> 122 in code, 28 -> 28 comment-only. Read off this gate.
+    // 2026-12-23 -- 142 -> 145 (114 -> 117 in code; comment-only stays 28): tools/ship/pageOpen.mjs, which asks the bridge for every wasm file a page loads, its gate, and render/groundLight-selfcheck.mjs, whose
+    // page server sends a content type for .wasm. Found by comparing the files that mention it with v4952's; three files, all in code.
     ok("!! 150 files mention .wasm or the WebAssembly API -- the item's number, and it is the loose one",
         mentions === 150, `${mentions} mention it`);
     // *** AND THIS ROW'S TITLE CARRIED A NUMBER ITS ASSERTION DOES NOT CHECK. *** It said "24 of those are

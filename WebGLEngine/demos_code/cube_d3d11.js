@@ -23,6 +23,7 @@ let tiltAccum = 0;
 export default {
     id:    "cube_d3d11",
     label: "CUBE (D3D11 PORT)",
+    view:  { x: 0, y: 30, z: 16 },
     hint:  "rotating cube — VBA DemoD3D11.RunCube ported to WebGL",
     controls: [
         "Auto — entity rotates on Y and X axes",

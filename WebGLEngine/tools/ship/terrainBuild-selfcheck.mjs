@@ -169,6 +169,11 @@ async function call(url, method = "GET", body = null) {
     ok("it reports absence without pretending to be an error", ensure.status().ok === true && typeof ensure.status().present === "boolean");
     ok("...and says the engine runs without it", /runs fine without it/.test(ensure.status().note || ""));
 
+    const heal = fs.readFileSync(path.join(ENG, "ai-bridge", "ensureThree.js"), "utf8"), jsm = path.join(ENG, "vendor", "three", "jsm");
+    ok("!! what this version of Spark imports from three's addons is vendored, and is put back if it is lost", ensure.ADDONS.length === 1 && ensure.ADDONS.every((f) => fs.existsSync(path.join(jsm, f)) && heal.includes(`["jsm/${f}", "examples/jsm/${f}"]`)),
+       "without postprocessing/Pass.js the page could not start on a box where the install had worked");
+    ok("!! the page puts Spark's own renderer into the scene next to the splats", /scene\.add\(new SPARK\.SparkRenderer\(\{ renderer \}\)\)/.test(splat) && splat.indexOf("SPARK.SparkRenderer(") < splat.indexOf("renderer.render(scene"),
+       "Spark 2 draws nothing without it: the page said rendering and stayed black");
     ok("server.js exposes status + ensure routes", /vendor\/spark\/status/.test(server) && /vendor\/spark\/ensure/.test(server));
     ok("!! Spark is NOT fetched on boot", !/if \(!ensureSpark\.present\(\)\) ensureSpark\.ensure\(\)/.test(server),
        "three and htmx are needed by many pages; Spark is needed by one, so pulling it every boot spends bandwidth on a page that may never open");

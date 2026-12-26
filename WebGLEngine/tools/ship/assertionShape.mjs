@@ -1158,6 +1158,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-25 (a brain that plays the town's pinball table): gates 3314 -> 3315, usesOk 3279 -> 3280, unknownSignature 93 -> 94. Read off the gate.
     // 2026-12-25 (the bridge keeps its keys to itself): gates 3315 -> 3317, usesOk 3280 -> 3282, definesOk 3201 -> 3202, distinctDefinitions 79 -> 80, nameFirst 3086 -> 3087, unknownSignature 94 -> 95. Read off the gate.
     // 2026-12-25 (webLive: YouTube and Twitch from Avatar Town): gates 3317 -> 3318, usesOk 3282 -> 3283, unknownSignature 95 -> 96. Read off the gate.
+    // 2026-12-24 (the ground out to the horizon, and the page check of a release): +3 gates, farGround, groundLight and pageOpen, the shared spelling: 3282/3247/3188/3073 -> 3285/3250/3191/3076. Read off the gate.
+    // 2026-12-24 (the evening's colors, the corner shading, place names and trees): +4 gates, pictureTint, cornerShade, placeNames and landTrees, the shared spelling: 3285/3250/3191/3076 -> 3289/3254/3195/3080. Read off the gate.
+    // 2026-12-25 (the two joined): 3290/3255/3196/3081. Read off the gate.
     gates: 3318, usesOk: 3283, definesOk: 3202, importsOk: 0,
     distinctDefinitions: 80, nameFirst: 3087, condFirst: 100, unknownSignature: 96,
     suspects: 0,

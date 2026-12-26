@@ -1,0 +1,16 @@
+{
+  "captured": "2026-12-24",
+  "note": "Faults that tools/ship/openPages.mjs knows and leaves as they are, by hand: the page (or * for any page), a piece of the fault's text, and why it stays. A row that is no longer needed is named by the command.",
+  "pages": {
+    "indexPlus.html": [
+      { "fault": "answered 404: /engine.", "why": "engine.bootstrap.js, engine.loop.js and engine.bridge.json.js are in no commit of this repository (main.js says so at LOST SOURCE), so this page has never started here; taking it out is the owner's decision" },
+      { "fault": "this.bootstrapSystems is not a function", "why": "the same three missing files: engine.bootstrap.js was to add it" }
+    ],
+    "demo:ai_chain": [
+      { "fault": "the picture is empty", "why": "a test bench for the AI models: it is its panel, with only the sky behind it" }
+    ],
+    "*": [
+      { "fault": "answered 404: /world/wasm/terrain_wasm.js", "why": "an optional build of the terrain code that is not part of the repository; world/terrainWasm.js asks for it, and without it the world is made by the JavaScript it stands in for" }
+    ]
+  }
+}

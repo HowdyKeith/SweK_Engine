@@ -48,6 +48,7 @@ function rand(ctx, min, max) {
 export default {
     id:    "boids",
     label: "BOIDS (FLOCKING PORT)",
+    view:  { x: 0, y: 40, z: 48 },
     hint:  "Reynolds flocking — VBA ComputeBoidSystem ported to 3D WebGL",
     controls: [
         "Auto — boids flock and meander around the home volume",

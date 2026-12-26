@@ -413,6 +413,32 @@ console.log("\n8b. v4871 -- the label is asked before verify and again after it,
     ok("...and a fetch that fails is a refusal in git's own words, never a pass", c.ok === false && /fetching every branch head failed -- fatal: unable to access FIXTURE/.test(c.refusal || ""), c.refusal);
 }
 
+console.log("\n8c. the pages are opened before verify, and a page that does not start is not shipped");
+// v4951 was given a SHIP with an engine page that could not start. tools/ship/pageOpen-selfcheck.mjs holds the page check itself; these rows hold what the verdict makes of it.
+{
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shipverdict-pages-"));
+    try {
+        const ran = path.join(dir, "verify-ran"), standIn = path.join(dir, "verify-standin.mjs");
+        fs.writeFileSync(standIn, `import fs from "node:fs";\nfs.writeFileSync(${JSON.stringify(ran)}, "1");\nconsole.log("[verify] ALL GREEN");\n`);
+        const run = async (answer) => {
+            fs.rmSync(ran, { force: true });
+            const lines = []; let code = null;
+            await SV.main({ eng: ENG, verifyPath: standIn, scan: () => ({ scanned: 1, hits: [] }), nextStep: null, pages: answer && (async () => answer), out: (m) => lines.push(m), exit: (c) => { if (code === null) code = c; } });
+            return { code, ran: fs.existsSync(ran), last: lines[lines.length - 1], text: lines.join("\n") };
+        };
+        const good = await run({ code: 0, tail: "[pages]   ok     index.html  9 s\n[pages] ALL OPEN -- 3 of 3 pages open with nothing new wrong; 21 s" });
+        ok("when every page starts, verify runs and the verdict says how many were opened", good.code === 0 && good.ran && /\[ship\] pages: ALL OPEN -- 3 of 3 pages open with nothing new wrong/.test(good.text) && /\[ship\] SHIP --/.test(good.last), good.last);
+        const bad = await run({ code: 1, tail: "[pages] FAULTS -- 2 of 3 pages open with nothing new wrong; not these: index.html; 40 s" });
+        ok("!! *** when one does not, verify is not even started: exit 1, DO NOT SHIP, and the page by name ***", bad.code === 1 && !bad.ran && /^\[ship\] DO NOT SHIP -- a page does not start: .*index\.html/.test(bad.last), bad.last);
+        const not = await run({ code: 3, tail: "[pages] NOT RUN, and that is not a pass: no browser here" }), odd = await run({ code: 0, tail: "[pages] opening 3 of 510 pages" }), dead = await run({ code: null, tail: "" });
+        ok("!! *** pages that were not opened, a last line that disagrees with the exit status, and a check that died are none of them a pass ***", [not, odd, dead].every((r) => r.code === 1 && !r.ran) && /DO NOT SHIP -- NOT RUN: the pages were not opened: no browser here/.test(not.last) && /NO VERDICT/.test(odd.last) && /NO VERDICT: the page check did not finish/.test(dead.last), [not, odd, dead].map((r) => r.last).join(" | "));
+        ok("...nor is an exit status that the page check does not have (2 is an option it refused), whatever its last line says", SV.pagesVerdict({ code: 2, tail: "[pages] ALL OPEN -- 3 of 3" }).ok === false && /NO VERDICT: .*\(exit 2\)/.test(SV.pagesVerdict({ code: 2, tail: "" }).reason) && SV.pagesVerdict({ code: 0, tail: "[pages] ALL OPEN -- 3 of 3" }).ok === true);
+        ok("the REAL verify opens the pages with openPages.mjs; a stand-in, or a run without its sweep, opens none unless a check is passed",
+            SV.chosenPages({ verifyPath: null, env: {} }) === SV.openThePages && SV.chosenPages({ verifyPath: "x.mjs", env: {} }) === null && SV.chosenPages({ verifyPath: null, env: { SWEK_QUICKSWEEP: "0" } }) === null && (await run(null)).ran === true &&
+            /path\.join\(eng, "tools", "ship", "openPages\.mjs"\)/.test(String(SV.openThePages)) && fs.existsSync(path.join(ENG, "tools", "ship", "openPages.mjs")));
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
 console.log("\n9. v4844 -- the command the refusal names works as typed, the CLI line itself refuses, and a signal during the check still says so");
 // Ported from a review of the same pre-flight drafted on another line before v4833 reached it: the printed fix began with cd,
 // so "run this again" failed from render-qa; passing the real verify.mjs explicitly turned the check off with every row

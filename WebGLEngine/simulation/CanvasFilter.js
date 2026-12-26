@@ -3,13 +3,14 @@
 // ROUND: 238
 // =============================================================================
 //
-// Small registry that composes CSS canvas filter contributions from
-// multiple systems without them stomping each other. Before this,
-// VisionModes (v235), KaijuMode (v237), and now DayNightCycle (v238)
-// all wrote directly to canvas.style.filter — last write wins, so
-// activating kaiju-mode then switching to night-vision would silently
-// drop the kaiju saturation, and the day/night cycle would have been
-// completely incompatible with the vision modes.
+// Small registry that composes the CSS canvas filters of VisionModes
+// (v235) and KaijuMode (v237) without them stomping each other: both used
+// to write canvas.style.filter, last write wins, so activating kaiju-mode
+// then switching to night-vision silently dropped the kaiju saturation.
+//
+// The time of day, the weather and being under water are NOT here any more:
+// they only tint the picture, CSS has no tint, and the hue-rotate() they
+// used for one turned the grass pink. See simulation/pictureTint.mjs.
 //
 // API:
 //   setSlot(slotName, filterStr | null)  — register or clear a slot
@@ -19,22 +20,11 @@
 //
 // Slots are composed in SLOT_ORDER. Order matters in CSS filter chains:
 // brightness/contrast on a hue-rotated source gives a different look
-// than the reverse. We apply lighting first (darken/tint the world for
-// time of day), then vision (greenify for NVG etc.), then buff (kaiju-
-// mode saturation kick). That order keeps each system's intended look
-// readable on top of the others.
+// than the reverse. Vision first (greenify for NVG etc.), then buff
+// (kaiju-mode saturation kick), so each keeps its intended look.
 // =============================================================================
 
-// Slots are composed in SLOT_ORDER. Order matters in CSS filter chains:
-// brightness/contrast on a hue-rotated source gives a different look
-// than the reverse. We apply submerged tint first (so day/night still
-// reads through the blue), then weather (mist/snow desaturation), then
-// lighting (darken for time of day), then vision (greenify for NVG etc),
-// then buff (kaiju saturation).
-//
-// Round 245 — added "weather" slot ordered between submerged and lighting
-// so mist/snow read above the underwater tint but below night-darkening.
-const SLOT_ORDER = ["submerged", "weather", "lighting", "vision", "buff"];
+const SLOT_ORDER = ["vision", "buff"];
 
 const slots = new Map();
 let canvasIdHint = "glCanvas";

@@ -106,7 +106,7 @@ export class GPUAssetLoader {
         if (this._listCachePending) return this._listCachePending;
         this._listCachePending = (async () => {
             try {
-                const r = await fetch(`${this.basePath.replace(/GPU_Assets\/?$/, "")}assets/list`);
+                const r = await fetch(`${this.basePath.replace(/GPU_Assets\/?$/, "")}assets/list?meshes=1`);
                 const j = await r.json();
                 this._listCache = j.ok ? (j.formats || {}) : {};
             } catch {
@@ -556,7 +556,9 @@ export class GPUAssetLoader {
             colors[i * 3 + 1]    = inter[i * 9 + 7];
             colors[i * 3 + 2]    = inter[i * 9 + 8];
         }
-        let indices = parsed.indexBuffer;
+        // The parser hands back a plain buffer. Used as it was, it had no length and no .buffer: the mesh got no triangle list,
+        // and its corners were drawn three by three in file order, a box as eight stray triangles.
+        let indices = new Uint32Array(parsed.indexBuffer);
         let finalVCount = vCount;
 
         // v335 — opt-in mesh post-processing (weld duplicate vertices,
@@ -1011,10 +1013,14 @@ export class GPUAssetLoader {
      * (the v189 live-pipeline demo) can install OBJ generated from
      * their own Ollama client.
      *
+     * With no bridge to save it (or one that may not), the mesh is made from the text for as long as the page is open:
+     * Missile Command, Asteroids and Cruise bring their models along like this, and had none without a bridge.
+     *
      * Returns the loaded mesh on success, null on failure.
      */
     async installOBJText(name, objText) {
         // Save via ai-bridge
+        let saved = false;
         try {
             const res = await fetch(`${this.bridgeBaseUrl}/assets/save-obj`, {
                 method: "POST",
@@ -1024,28 +1030,28 @@ export class GPUAssetLoader {
             const data = await res.json();
             if (!data.ok) {
                 console.warn(`[GPUAssetLoader] save-obj rejected for "${name}": ${data.error}`);
-                return null;
             }
+            saved = !!data.ok;
         } catch (e) {
             console.warn(`[GPUAssetLoader] save-obj request failed for "${name}": ${e.message}`);
-            return null;
         }
 
         // Round 193 — update format cache so subsequent loads probe .obj
         // (otherwise the cached "obj: false" from boot would short-circuit
         // and we'd never see the new OBJ).
-        if (this._listCache) {
+        if (saved && this._listCache) {
             this._listCache[name] = Object.assign({ glb: false, obj: false, json: false, folder: false }, this._listCache[name] || {}, { obj: true });
         }
-        if (this._knownAssets) this._knownAssets.add(name);
+        if (saved && this._knownAssets) this._knownAssets.add(name);
 
         // Evict cache so the next loadAsset() re-loads from disk.
         // v188 fix: capture oldMesh BEFORE deleting so we can pass it
         // to the swap listeners and free its GPU buffers cleanly.
         const oldMesh = this.cache.get(name);
-        this.cache.delete(name);
+        if (saved) this.cache.delete(name);
         try {
-            const mesh = await this.loadAsset(name);
+            const mesh = saved ? await this.loadAsset(name) : this._loadOBJFromText(name, objText);
+            if (mesh && !saved) this.cache.set(name, mesh);
             if (mesh && this._onMeshReplaced) {
                 this._onMeshReplaced(name, mesh);
             }

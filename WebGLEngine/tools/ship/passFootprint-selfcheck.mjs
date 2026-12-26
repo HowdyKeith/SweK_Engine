@@ -134,24 +134,25 @@ console.log("\n4. *** THE TWO PASSES v4285 COULD NOT MEASURE, NOW MEASURED ***")
     // "SSAO needs a depth buffer that is not the colour buffer" -- it has exactly ONE sampler, and the
     // harness binds one texture. It was measurable the whole time and nobody tried.
     const SSAO = F.shaderBetween("const SSAO_FS", "const GODRAYS_FS");
+    // A wall 20 units away that faces the camera, seen so that a pixel is one unit wide: uRadius is then the reach in pixels too. The poke is a point that stands out of it by two fifths of uRadius.
+    const VIEW = (n) => ({ uViewport: [n, n], uToView: [n / 20, n / 20, -n / 40, -n / 40], uToInvZ: [-0.0625, 0.0875], uEyeRect: [0, 0, 1, 1] }), outBy = (h) => { const v = Math.round(255 * (0.0875 - 1 / (20 - h)) / 0.0625); return [v, v, v, 255]; };
+    // The disc is turned another way in each pixel of a 4x4 tile, so one poked texel meets one turn in sixteen: the footprint is the widest of the sixteen places in a tile.
+    const reachOf = async (R, n) => { let most = -1; for (let i = 0; i < 16; i++) most = Math.max(most, (await F.perturbFootprint({ render: renderGlslToPixels, vertex: VS, fragment: SSAO, n, px: (n >> 1) + (i & 3), py: (n >> 1) + (i >> 2),
+        base: () => [153, 153, 153, 255], poke: outBy(Math.min(0.4 * R, 12)), opts: { uniforms: [R, 0.02], uniformNames: ["uRadius", "uBias"], uniformVecs: VIEW(n) } })).radius); return most; };
     const rows = [];
-    for (const R of [2, 5, 10]) {
-        const r = await F.perturbFootprint({ render: renderGlslToPixels, vertex: VS, fragment: SSAO, n: 32,
-            base: () => [153, 153, 153, 255], poke: [0, 0, 0, 255],
-            opts: { uniforms: [R, 0.02], uniformNames: ["uRadius", "uBias"], uniformVecs: { uViewport: [32, 32] } } });
-        rows.push([R, r.radius]);
-    }
-    ok("*** SSAO's footprint TRACKS uRadius, which is what bounded-by-uniform has to mean ***",
-        rows.every(([R, r]) => r >= R - 1 && r <= R),
-        rows.map(([R, r]) => `uRadius ${R} -> ${r}`).join(", ") + "  (kernel reaches 0.95 * uRadius texels)");
-    ok("  so its apron at uRadius 10 is 9 texels -- LARGER THAN AN 8x8 TILE",
-        rows[2][1] >= 8, `${rows[2][1]} against a tile of ${8}: the load would be ${(8 + 2 * rows[2][1])}^2 for 64 outputs`);
+    for (const R of [2, 5, 10]) rows.push([R, await reachOf(R, 32)]);
+    ok("*** SSAO's footprint TRACKS uRadius, as it is wide on the picture ***",
+        rows.every(([R, r]) => r >= 0.5 * R && r <= R) && rows[0][1] < rows[1][1] && rows[1][1] < rows[2][1],
+        rows.map(([R, r]) => `${R} pixels wide -> ${r}`).join(", ") + "  (the share of the outermost pixel is under 1 of 255)");
+    const CAP = Number((SSAO.match(/const float REACH = ([0-9.]+);/) || [])[1]), capped = []; for (const n of [32, 64, 128]) capped.push([n, await reachOf(3 * n, n)]);
+    ok("  and close up, where uRadius is wider than the picture, a share of the picture's height stops it: the footprint DOUBLES with the image, as the god rays' does",
+        CAP > 0 && CAP < 0.5 && capped.every(([n, r]) => r <= Math.ceil(CAP * n) && r >= CAP * n - 3), capped.map(([n, r]) => `N=${n} -> ${r}`).join(", ") + `; REACH ${CAP}, so ${Math.round(CAP * 540)} half-res pixels at 1080 lines`);
     // *** THE POKE HAD TO BE CHOSEN FOR THE SHADER, AND THE FIRST ONE MEASURED NOTHING. ***
     const white = await F.perturbFootprint({ render: renderGlslToPixels, vertex: VS, fragment: SSAO, n: 32,
         base: () => [153, 153, 153, 255],
-        opts: { uniforms: [5, 0.02], uniformNames: ["uRadius", "uBias"], uniformVecs: { uViewport: [32, 32] } } });
-    ok("CONTROL: the DEFAULT white poke measures nothing here, because white reads as sky",
-        white.ok && white.radius === -1,
+        opts: { uniforms: [5, 0.02], uniformNames: ["uRadius", "uBias"], uniformVecs: VIEW(32) } });
+    ok("CONTROL: the DEFAULT white poke measures nothing but the poked pixel itself here, because white reads as sky",
+        white.ok && white.radius === 0 && white.moved === 1,
         `radius ${white.radius} -- SSAO skips depth >= 0.999, so the poke lands on the value it ignores`);
     report("that pair is the finding about the METHOD rather than the shader: a perturbation the shader " +
         "discards is evidence about the poke, not about the shader's reach. The default poke reported NO " +
@@ -183,11 +184,13 @@ console.log("\n4. *** THE TWO PASSES v4285 COULD NOT MEASURE, NOW MEASURED ***")
     };
     const cb = await compFoot("uBloom", [255, 255, 255, 255], 20, 1.0);
     const cd = await compFoot("uSceneDepth", [0, 0, 0, 255], 153, 1.0);
-    const cdOff = await compFoot("uSceneDepth", [0, 0, 0, 255], 153, 0.0);
+    const cdOff = await compFoot("uSceneDepth", [0, 0, 0, 255], 153, 0.0), cs = await compFoot("uSSAO", [0, 255, 0, 255], 255, 0.0);
     ok("*** all five composite samplers bind to their OWN units now ***",
         cb.ok && cb.unresolved.length === 0, `unresolved: ${JSON.stringify(cb.unresolved)}`);
     ok("  the composite reads its colour inputs purely locally", cb.radius === 0 && cb.moved === 1,
         `uBloom radius ${cb.radius}, ${cb.moved} pixel`);
+    ok("  but the corner shading as the mean of 4x4 of its pixels, one whole tile of the shader's turns", cs.ok && cs.radius === 2 && cs.moved === 4,
+        `uSSAO radius ${cs.radius}, ${cs.moved} pixels: four reads, each on the corner of four pixels, which this harness reads unfiltered as one`);
     ok("*** and its depth footprint is 1 with the outline on and NOTHING with it off ***",
         cd.radius === 1 && cd.moved === 8 && cdOff.radius === -1,
         `outline on: radius ${cd.radius}, ${cd.moved} moved (the 3x3 Sobel ring); off: radius ${cdOff.radius}`);
@@ -273,22 +276,22 @@ console.log("\n6. *** HEAT DISPLACEMENT: THE UNIFORMS BIND NOW, AND THE METHOD S
 console.log("\n7. THE VERDICT, AND THE CLAIM IT CORRECTS");
 {
     const b = F.blockers();
-    ok("*** exactly one pass blocks single-dispatch fusion, and it is not the composite ***",
-        b.length === 1 && b[0] === "godRays", b.join(", ") || "none");
+    ok("*** two passes block single-dispatch fusion, the god rays and SSAO, and the composite is neither ***",
+        b.length === 2 && b.includes("godRays") && b.includes("ssao"), b.join(", ") || "none");
     // v4286 -- this once asserted the string "0.0035" appeared in the composite's entry, which was true while
     // that entry was READ OFF SOURCE. Now it is measured, the 0.0035 claim has moved to UNMEASURED where it
     // belongs, and the check asks for the evidence instead of the literal. A check pinned to a spelling
     // rather than a mechanism is the species this tree has committed two dozen times.
     ok("  the composite is fusable IN ITSELF, and now on measured evidence rather than a read literal",
         F.FUSION.composite.fusable && F.FUSION.composite.evidence === "measured" &&
-        F.FUSION.composite.radius === 1 && F.HEAT.cap === 0.0035,
-        "measured radius 1 for the outline Sobel; the 0.0035 heat cap now carries its own measured entry");
+        F.FUSION.composite.radius === 2 && F.HEAT.cap === 0.0035,
+        "measured radius 1 for the outline Sobel and 2 for the mean of the corner shading; the 0.0035 heat cap now carries its own measured entry");
     ok("  ...and still cannot be fused, because it CONSUMES the pass that cannot",
         /consumes god rays/.test(F.FUSION.composite.why),
         "fusable and reachable are different properties, and only the second one ships");
-    ok("  SSAO is bounded by a uniform rather than a literal, which is a third category",
-        F.FUSION.ssao.fusable && F.FUSION.ssao.footprint === "bounded-by-uniform",
-        "an apron exists only once somebody bounds uRadius, so it is conditionally fusable and said so");
+    ok("  SSAO is bounded by a share of the picture, which puts it beside the god rays",
+        !F.FUSION.ssao.fusable && F.FUSION.ssao.footprint === F.FUSION.godRays.footprint && F.FUSION.ssao.radius === null,
+        "near ground reads 0.3 of the picture's height away: there is no apron to size");
     ok("*** every entry in the table is now MEASURED, none read off source ***",
         Object.values(F.FUSION).every((v) => v.evidence === "measured"),
         Object.entries(F.FUSION).map(([k, v]) => `${k}=${v.evidence}`).join(" "));
@@ -296,8 +299,8 @@ console.log("\n7. THE VERDICT, AND THE CLAIM IT CORRECTS");
         /THAT WAS WRONG/.test(fs.readFileSync(path.join(ENG, "render/passFootprint.mjs"), "utf8")),
         "the composite decides nothing; god rays decides, and it decides no");
     report("SO THE ANSWER IS TWO DISPATCHES, NOT ONE, AND THE REASON IS STRUCTURAL RATHER THAN BUDGETARY. " +
-        "bright + blur + SSAO + composite can share a tile; god rays cannot join them at 8x8, at 32x32, or " +
-        "at any size, because its footprint is measured in fractions of the frame. A round that had merely " +
+        "bright + blur + composite can share a tile; god rays and SSAO cannot join them at 8x8, at 32x32, or " +
+        "at any size, because their footprints are measured in fractions of the frame. A round that had merely " +
         "TRIED to fuse them would have produced tile-shaped seams and an argument about apron sizes.");
 }
 
@@ -327,7 +330,7 @@ console.log("\n7. THE VERDICT, AND THE CLAIM IT CORRECTS");
 //      disagreement is recorded as MODEL_LIMIT rather than tuned away, and the redone sabotage goes 2 red.
 //
 //   D  godRays declared fusable, inverting the verdict.
-//      -> exit=1, 1 red: "exactly one pass blocks single-dispatch fusion" reports none. The classification
+//      -> exit=1, 1 red: "exactly one pass blocks single-dispatch fusion" (two since 2026-12-24) reports none. The classification
 //      is graded, not just the measurement that justifies it, because the two can drift apart -- a table
 //      that disagrees with its own evidence is the shape v4284's round-trip count had.
 //

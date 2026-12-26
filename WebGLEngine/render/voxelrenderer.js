@@ -33,6 +33,9 @@ const PALETTE = (() => {
     return p;
 })();
 
+/** The color a voxel id is drawn in, [r, g, b]. The far ground asks for the same ones (render/farGround.mjs). */
+export const voxelColor = (id) => getMaterialRegistry().getColor(id) || PALETTE[id] || [1, 1, 1];
+
 // Round WG -- WET GROUND (render/wetGround.mjs), for the blocks and the slopes alike: ground that looks up darkens and mirrors the sky while water lies on it. uWet: x = mm of water (0 = dry, the default, and then never called), y = how much of the sun is out, z = a pixel's angle; uWetSky, uWetFar: the sky's colour overhead and at the horizon, in linear light. At WET.most every patch is soaked, whatever its share, so the share is not worked out.
 const WET_GROUND_FS = `
 uniform vec3 uWet; uniform vec3 uWetSky; uniform vec3 uWetFar;
@@ -44,6 +47,13 @@ vec3 wetGround(vec3 lit, vec3 base, vec3 N) {
     vec3 lin = wetLook(pow(max(lit, vec3(0.0)), vec3(2.2)), pow(clamp(base, 0.0, 1.0), vec3(2.2)), N, toEye, mm, uWetFar, uWetSky, uSunDir, uWet.y);
     return pow(lin, vec3(1.0 / 2.2));
 }`;
+
+// THE LIGHT OF THE NIGHT SKY, for the blocks and the slopes alike. The sun goes round under the world, and both shaders went on lighting the ground with it from there: at midnight the walls of blocks were as bright as by
+// day, their tops half that and the slopes over them a third, and the tops lay in the shadow of the ground below. sunShare() is 1 while the sun is more than 6 degrees up, and then nothing here changes a pixel; it is 0 once
+// it is as far down, and the light is then the sky's, a little stronger from above.
+const NIGHT_LIGHT_FS = `
+float sunShare() { return smoothstep(-0.10, 0.10, uSunDir.y); }
+float skyLight(vec3 N) { return mix(0.34, 0.46, N.y * 0.5 + 0.5); }`;
 
 export class VoxelRenderer {
 
@@ -213,7 +223,7 @@ export class VoxelRenderer {
             float w = after / max(1e-5, after - before);
             return mix(cur, prev, clamp(w, 0.0, 1.0));
         }
-${WET_GROUND_FS}
+${NIGHT_LIGHT_FS}${WET_GROUND_FS}
 void main() {
             vec3 ddx = dFdx(vWorld);
             vec3 ddy = dFdy(vWorld);
@@ -228,6 +238,10 @@ void main() {
             // Round 33 — procedural surface texture (skipped on water + emissive)
             float maxC = max(vColor.r, max(vColor.g, vColor.b));
             float emissive = smoothstep(0.85, 0.95, maxC);
+            // Sand passes that test by its red alone and is no lamp, so its own color does not glow (the owner's choice,
+            // 2026-12-24). The fade is for smooth terrain, whose colors run from sand into the block beside it: a hard
+            // limit there would draw a bright ring round every beach. Checked in render/groundLight-selfcheck.mjs.
+            emissive *= smoothstep(0.03, 0.14, distance(vColor, vec3(${PALETTE[4].join(", ")})));
             vec3 baseColor;
             vec3 lit;
             if (isWater) {
@@ -281,7 +295,7 @@ void main() {
                 bool isSnow  = (vColor.r > 0.85 && vColor.g > 0.85 && vColor.b > 0.85);
                 bool isStone = (!isSnow && abs(vColor.r - vColor.g) < 0.06
                                 && abs(vColor.g - vColor.b) < 0.06 && maxC < 0.75);
-                bool isSand  = (vColor.r > 0.72 && vColor.g > 0.60 && vColor.b < 0.55 && !isStone);
+                bool isSand  = (vColor.r > 0.72 && vColor.g > 0.60 && vColor.b < 0.56 && !isStone);   // 0.56, because sand's own blue is 0.55
                 bool isGrass = (vColor.g > 0.45 && vColor.r < 0.55 && vColor.b < 0.45);
                 bool isDirt  = (vColor.r > 0.32 && vColor.r < 0.65 && vColor.g > 0.20
                                 && vColor.g < 0.50 && vColor.b < 0.40 && !isGrass && !isSand);
@@ -365,7 +379,8 @@ void main() {
                 // Half-Lambert lighting
                 float ndl = dot(N, uSunDir);
                 float diff = ndl * 0.5 + 0.5;
-                diff = mix(0.45, 1.0, diff);
+                float sunny = sunShare();
+                diff = mix(skyLight(N), mix(0.45, 1.0, diff), sunny);
                 // Round 136 — HDR emissive boost. With the scene FBO
                 // promoted to RGBA16F, values >1.0 survive into the
                 // bloom + tone-map stages. Lava and memory blocks now
@@ -386,7 +401,7 @@ void main() {
                     vec3 viewDir = normalize(uCamPos - vWorld);
                     vec3 halfVec = normalize(uSunDir + viewDir);
                     float specDot = max(0.0, dot(N, halfVec));
-                    float specStrength = isSnow ? 0.45 : 0.20;
+                    float specStrength = (isSnow ? 0.45 : 0.20) * sunny;
                     lit += vec3(pow(specDot, voxShin) * specStrength);
                 }
 
@@ -540,7 +555,7 @@ void main() {
                     }
                 }
                 if (inSomeCascade) {
-                    float shadowFactor = mix(1.0, 1.0 - uShadowDarken, shadowOcc);
+                    float shadowFactor = mix(1.0, 1.0 - uShadowDarken * sunShare(), shadowOcc);
                     lit *= mix(shadowFactor, 1.0, emissive);
                 }
             }
@@ -553,7 +568,7 @@ void main() {
                         + vec2(uTime * 0.012, uTime * 0.008);
                 float cov = cs_fbm(cp);
                 float sh = smoothstep(uCloudShadow.y - 0.12, uCloudShadow.y + 0.06, cov);
-                lit *= mix(1.0, 1.0 - uCloudShadow.w, sh);
+                lit *= mix(1.0, 1.0 - uCloudShadow.w * sunShare(), sh);
             }
 
             if (uWet.x > 0.0 && !isWater && emissive == 0.0) lit = wetGround(lit, baseColor, N);   // Round WG
@@ -720,12 +735,12 @@ void main() {
         uniform vec3 uFogColor;
         uniform float uFogNear;
         uniform float uFogFar;
-${WET_GROUND_FS}
+${NIGHT_LIGHT_FS}${WET_GROUND_FS}
         void main() {
             vec3 N = normalize(vNormal);
             float ndl = max(0.0, dot(N, normalize(uSunDir)));
             // Match main shader's lighting model roughly: ambient + N.L
-            vec3 lit = vColor * (0.35 + 0.65 * ndl);
+            vec3 lit = vColor * mix(skyLight(N), 0.35 + 0.65 * ndl, sunShare());
             if (uWet.x > 0.0) lit = wetGround(lit, vColor, N);   // Round WG
             // Round 134 — match main shader's aerial-perspective fog
             // so the stair-step overlay blends seamlessly into the
@@ -1011,11 +1026,18 @@ ${WET_GROUND_FS}
         return true;
     }
 
+    // Take down the trees on a chunk's mesh (render/landTrees.mjs). They are planted anew when it is next drawn.
+    _fell(mesh) {
+        if (mesh.trees) { this.gl.deleteVertexArray(mesh.trees.vao); this.gl.deleteBuffer(mesh.trees.vbo); }
+        mesh.trees = undefined;
+    }
+
     // PATCH-VR1 -- free a mesh record's GPU objects (buffers AND VAO), main
     // mesh + slope overlay. Null-safe; tolerates records from any builder.
     _disposeMesh(mesh) {
         if (!mesh) return;
         const gl = this.gl;
+        this._fell(mesh);
         if (mesh.vb)  gl.deleteBuffer(mesh.vb);
         if (mesh.cb)  gl.deleteBuffer(mesh.cb);
         if (mesh.ab)  gl.deleteBuffer(mesh.ab);
@@ -1134,7 +1156,8 @@ ${WET_GROUND_FS}
         this._pendingMesh.delete(key);
         // Build the VAO regardless (the alternative is re-dispatching;
         // a brief flash of slightly-stale mesh is acceptable).
-        if (pendingId === msg.id) {
+        // Not when the ground was replaced meanwhile: the hills of the demo before stood in the next one's flat city.
+        if (pendingId === msg.id && entry.chunkMap?.get(key) === entry.chunk) {
             // PATCH-VR2/VR3: the old path built a NEW vao+3 buffers and then
             // deleted only the old VAOs -- deleting a VAO does not delete its
             // attached buffers, so every worker remesh leaked 3-6 VBOs (the
@@ -1144,6 +1167,7 @@ ${WET_GROUND_FS}
             // a fresh tracked record.
             let mesh = this.meshes.get(key);
             if (mesh && mesh.vao && mesh.vb && mesh.capV > 0) {
+                this._fell(mesh);      // its blocks have changed: what stands on them is looked at again
                 this._updateMeshBuffers(mesh, msg.verts, msg.cols, msg.aos);
                 this._updateSlopeMesh(mesh, msg.slopeVerts, msg.slopeNormals, msg.slopeCols);
             } else {
@@ -1170,6 +1194,7 @@ ${WET_GROUND_FS}
             const idle = this._idleMeshWorker();
             if (!idle) return;
             const next = this._meshQueue.shift();
+            if (next.chunkMap.get(next.chunk._key) !== next.chunk) continue;   // that ground has been replaced since
             this._dispatchMesh(next.chunk, next.chunkMap, idle);
         }
     }
@@ -1185,6 +1210,7 @@ ${WET_GROUND_FS}
         const id = this._nextMeshId++;
         this._pendingMesh.set(chunk._key, id);
         entry.busy = true;
+        entry.chunk = chunk; entry.chunkMap = chunkMap;
 
         // Gather neighbor voxel buffers — 8 surrounding chunks. Copy
         // (not transfer) so the main thread retains its buffer.
@@ -1593,7 +1619,7 @@ ${WET_GROUND_FS}
         // path is what enables PLAYPAL ids 100..355, sector-light
         // tints, and atlas materials to render with the right color
         // without changing how voxels are stored.
-        const col = getMaterialRegistry().getColor(absCode) || PALETTE[absCode] || [1,1,1];
+        const col = voxelColor(absCode);
         const sign = code > 0 ? 1 : -1;
 
         // Round 43j - corner AO with per-corner offset patterns.
@@ -1897,6 +1923,13 @@ ${WET_GROUND_FS}
         this.stats.chunksDrawn  = drawn;
         this.stats.chunksCulled = culled;
 
+        // The trees on them (render/landTrees.mjs), when Settings > World > Trees is on. Further out they are part of the far ground.
+        this.stats.trees = this.trees ? this.trees.draw(chunks, this.meshes, this.frustumCullEnabled ? this.frustum : null) : null;
+
+        // The ground past the loaded chunks, and under the ones that are still being built, in big blocks
+        // (render/farGround.mjs). Same program, so the same light and fog. main.js sets it, or null for none.
+        this.stats.farGround = this.farGround ? this.farGround.draw(this.frustumCullEnabled ? this.frustum : null, (key) => this.hasGround(key)) : null;
+
         // Round 54 - stair-step smoothing overlay pass. Renders slope
         // quads after cubes using the separate slope program + polygon
         // offset to win z-fight at coincident edges. Same culling as
@@ -1958,5 +1991,6 @@ ${WET_GROUND_FS}
             gl.bindVertexArray(mesh.vao);
             gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
         }
+        this.trees?.draw(chunks, this.meshes, lf);
     }
 }

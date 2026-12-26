@@ -212,12 +212,12 @@ console.log("\n4. THE THING THAT ACTUALLY CHANGED, WHICH IS NOT SPEED");
         `Pass 1 at ${from}, Pass 4 at ${to}`);
     const chain = bloomSrc.slice(from, to);
     const draws = (chain.match(/drawArrays/g) || []).length;
-    // The guarded passes start at the first `if (this.` in the span; everything before it is unconditional.
+    // The passes with a guard of their own start at the first `if (this.` in the span; the three before it share the Bloom switch (`if (glow)`, just above Pass 1).
     const guard = chain.indexOf("if (this.");
     const uncond = (chain.slice(0, guard).match(/drawArrays/g) || []).length;
     ok("*** the span holds FIVE draws, not three, and the table now says so ***", draws === g.drawsInSpan,
         `${draws} gl.drawArrays between Pass 1 and Pass 4`);
-    ok("*** exactly three of them are UNCONDITIONAL, and those are the ones fused ***",
+    ok("*** exactly three of them have NO GUARD OF THEIR OWN, and those are the ones fused ***",
         uncond === g.passes && draws - uncond === g.conditional,
         `${uncond} before the first guard (${g.names.join(", ")}), ${draws - uncond} guarded (${g.conditionalNames.join(", ")})`);
     report("the first draft of the table said three and this check said five. *** THE CLAIM WAS WRONG AND THE " +

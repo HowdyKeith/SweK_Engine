@@ -104,6 +104,7 @@ export class TreeSpawner {
                 // v550 — abstract demos (no `terrain` flag) stay treeless;
                 // only terrain demos (kaiju/ogre/…) re-grow the forest.
                 if (typeof window !== "undefined" && window._demoWantsTerrain === false) return;
+                if (this.world.flat) return;   // a flattened world is a bare floor
                 // Bias seed by regen count for layout variety
                 const prevSeed = this.seed;
                 this.seed = prevSeed + this._regenCount * 9973;

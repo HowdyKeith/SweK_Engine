@@ -45,8 +45,9 @@ sec("1. THE CHAIN CAN BE READ OFF THE SOURCE, IN ORDER, WITH EACH DRAW ATTRIBUTE
     ok(G.draws.every((d) => typeof d.target === "string" && d.target.length > 0),
        "and to the framebuffer it writes", [...new Set(G.draws.map((d) => d.target))].join(", "));
     const cond = G.draws.filter((d) => d.conditional);
-    ok(cond.length === 2, "exactly two draws sit inside a guard", cond.map((d) => d.program).join(", "));
-    ok(cond.every((d) => /Strength|Visibility/.test(d.guard || "")),
+    const guards = [...new Set(cond.map((d) => d.guard))];
+    ok(cond.length === 5 && guards.length === 3 && cond.slice(0, 3).every((d) => d.guard === cond[0].guard), "five draws sit inside three guards: the three of the glow share one, the Bloom switch, and SSAO and god rays have one each", cond.map((d) => d.program).join(", "));
+    ok(cond.every((d) => /Strength|Visibility|^glow$/.test(d.guard || "")),
        "*** and the guards are carried out with them, not just a boolean ***",
        cond.map((d) => `${d.program}: ${d.guard}`).join(" | "));
     ok(progs.indexOf("brightProg") === 0 && progs[progs.length - 1] === "compositeProg",
@@ -64,8 +65,8 @@ const enclosing = FG.spanOf(G.draws, FG.SPANS.enclosing.first, FG.SPANS.enclosin
     ok(fusable.count !== enclosing.count,
        "*** the two spans genuinely differ, which is why one object describing both was confusing ***",
        `fusable ${fusable.count} draws, enclosing ${enclosing.count} draws`);
-    ok(fusable.conditional === 0 && enclosing.conditional === 2,
-       "the fusable span is unconditional and the enclosing one is not",
+    ok(fusable.conditional === fusable.count && new Set(fusable.draws.map((d) => d.guard)).size === 1 && enclosing.conditional === 5 && new Set(enclosing.draws.map((d) => d.guard)).size === 3,
+       "the fusable span is under one switch and the enclosing one is not",
        "that difference is the whole reason a fused pass cannot simply swallow the span");
     ok(FG.intermediatesOf(fusable) === fusable.targets.length - 1,
        "an intermediate is every target but the LAST -- the final one is the span's output",
@@ -85,8 +86,8 @@ sec("3. ROUND_TRIPS IS DERIVED, PROVEN BY MOVING THE SOURCE AND WATCHING IT FOLL
     ok(g.passes === fusable.count && g.roundTrips === fusable.count,
        "the pass count equals the fusable span", `${g.passes}`);
     ok(g.intermediateTextures === FG.intermediatesOf(fusable), "the intermediate count too", `${g.intermediateTextures}`);
-    ok(g.drawsInSpan === enclosing.count && g.conditional === enclosing.conditional,
-       "and the span figures equal the enclosing span", `${g.drawsInSpan} draws, ${g.conditional} conditional`);
+    ok(g.drawsInSpan === enclosing.count && g.conditional === enclosing.conditional - fusable.conditional,
+       "and the span figures equal the enclosing span, less what the glow's own switch covers", `${g.drawsInSpan} draws, ${g.conditional} with a guard of their own`);
     ok(g.spans && g.spans.passes === "fusable" && g.spans.drawsInSpan === "enclosing",
        "*** and the record NAMES which span each field came from ***",
        "the field that was under-specified now carries its own scope");

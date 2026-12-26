@@ -43,15 +43,14 @@ export class MtoDemo {
     _buildPanel() {
         const panel = document.createElement("div");
         Object.assign(panel.style, {
-            position: "fixed", top: "60px", left: "50%",
-            transform: "translateX(-50%)",
+            position: "fixed", top: "90px", left: "12px",   // at the side: what it is about is in the middle
             background: "rgba(8,14,20,0.94)",
             border: "1px solid #6ad",
             borderRadius: "8px",
             padding: "14px 20px",
             color: "#cfd",
             fontFamily: "monospace", fontSize: "12px",
-            minWidth: "540px",
+            width: "min(540px, 42vw)", boxSizing: "border-box",
             zIndex: "8800",
             boxShadow: "0 0 24px rgba(80,180,255,0.20)",
         });
@@ -68,7 +67,7 @@ export class MtoDemo {
             </div>
             <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
                 <span style="color:#889; min-width:80px;">Structure:</span>
-                <select id="mto-gen" style="flex:1; background:#06060c; border:1px solid #333; color:#cfd; padding:3px; font-family:monospace;">
+                <select id="mto-gen" style="flex:1; min-width:0; background:#06060c; border:1px solid #333; color:#cfd; padding:3px; font-family:monospace;">
                     <option value="anatomicalShell" selected>concentric anatomical shell</option>
                     <option value="limbSection">long-bone cross-section</option>
                     <option value="torsoSlab">torso slab (multi-tissue)</option>
@@ -84,12 +83,12 @@ export class MtoDemo {
                 <label style="cursor:pointer;"><input id="mto-rotate" type="checkbox" checked/> Auto-rotate</label>
             </div>
             <div style="display:flex; gap:6px; margin-bottom:10px;">
-                <button id="mto-regen"  style="flex:1; background:#48c; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">🔄 Regenerate</button>
-                <button id="mto-export" style="flex:1; background:#a64; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">💾 Export .mto</button>
-                <button id="mto-import" style="flex:1; background:#2a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📂 Import .mto</button>
+                <button id="mto-regen"  style="flex:1; min-width:0; background:#48c; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">🔄 Regenerate</button>
+                <button id="mto-export" style="flex:1; min-width:0; background:#a64; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">💾 Export .mto</button>
+                <button id="mto-import" style="flex:1; min-width:0; background:#2a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📂 Import .mto</button>
             </div>
             <div style="display:flex; gap:6px; margin-bottom:10px;">
-                <button id="mto-place" style="flex:1; background:#6a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📍 Place in world (window.mto.add)</button>
+                <button id="mto-place" style="flex:1; min-width:0; background:#6a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📍 Place in world (window.mto.add)</button>
             </div>
             <input id="mto-file" type="file" accept=".mto" style="display:none"/>
             <div id="mto-status" style="background:#06060c; padding:6px 10px; border-radius:4px; font-size:11px; color:#9cf;">— loading —</div>
@@ -147,7 +146,7 @@ export class MtoDemo {
             if (this.entityId !== null) this.renderer.remove(this.entityId);
             this.entityId = this.renderer.add({
                 mto, colorMode: this.colorMode,
-                position: [(this.camera.position?.x ?? 0), 5, (this.camera.position?.z ?? 0) - 18],
+                position: [(this.camera.position?.x ?? 0), (this.camera.position?.y ?? 5), (this.camera.position?.z ?? 0) - 18],
             });
             this._setStatus(`imported ${file.name} · ${mto.count} samples`);
         } catch (e) {

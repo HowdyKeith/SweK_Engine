@@ -466,15 +466,14 @@ void main() {
     _buildPanel() {
         const panel = document.createElement("div");
         Object.assign(panel.style, {
-            position: "fixed", top: "60px", left: "50%",
-            transform: "translateX(-50%)",
+            position: "fixed", top: "90px", left: "12px",   // at the side: what it is about is in the middle
             background: "rgba(8,12,24,0.94)",
             border: "1px solid #c84",
             borderRadius: "8px",
             padding: "14px 20px",
             color: "#cfd",
             fontFamily: "monospace", fontSize: "12px",
-            minWidth: "520px",
+            width: "min(520px, 42vw)", boxSizing: "border-box",
             zIndex: "8800",
             boxShadow: "0 0 24px rgba(220,160,80,0.20)",
         });
@@ -486,7 +485,7 @@ void main() {
             </div>
             <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
                 <span style="color:#889; min-width:80px;">Generator:</span>
-                <select id="ovm-gen" style="flex:1; background:#06060c; border:1px solid #333; color:#cfd; padding:3px; font-family:monospace;">
+                <select id="ovm-gen" style="flex:1; min-width:0; background:#06060c; border:1px solid #333; color:#cfd; padding:3px; font-family:monospace;">
                     <option value="sphere">sphere</option>
                     <option value="torus">torus</option>
                     <option value="roundedBox">rounded box</option>
@@ -495,20 +494,20 @@ void main() {
             </div>
             <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
                 <span style="color:#889; min-width:80px;">Smoothness:</span>
-                <input id="ovm-smooth" type="range" min="0" max="50" value="40" style="flex:1;"/>
+                <input id="ovm-smooth" type="range" min="0" max="50" value="40" style="flex:1; min-width:0;"/>
                 <span id="ovm-smooth-val" style="color:#cfd; min-width:30px;">0.40</span>
             </div>
             <div style="display:flex; gap:6px; margin-bottom:10px; align-items:center;">
-                <label style="flex:1; cursor:pointer;"><input id="ovm-ao" type="checkbox" checked/> Ambient occlusion</label>
-                <label style="flex:1; cursor:pointer;"><input id="ovm-shadow" type="checkbox" checked/> PCF shadows</label>
+                <label style="flex:1; min-width:0; cursor:pointer;"><input id="ovm-ao" type="checkbox" checked/> Ambient occlusion</label>
+                <label style="flex:1; min-width:0; cursor:pointer;"><input id="ovm-shadow" type="checkbox" checked/> PCF shadows</label>
             </div>
             <div style="display:flex; gap:6px; margin-bottom:10px;">
-                <button id="ovm-regen"  style="flex:1; background:#48c; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">🔄 Regenerate</button>
-                <button id="ovm-export" style="flex:1; background:#a64; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">💾 Export .ovm</button>
-                <button id="ovm-import" style="flex:1; background:#2a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📂 Import .ovm</button>
+                <button id="ovm-regen"  style="flex:1; min-width:0; background:#48c; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">🔄 Regenerate</button>
+                <button id="ovm-export" style="flex:1; min-width:0; background:#a64; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">💾 Export .ovm</button>
+                <button id="ovm-import" style="flex:1; min-width:0; background:#2a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📂 Import .ovm</button>
             </div>
             <div style="display:flex; gap:6px; margin-bottom:10px;">
-                <button id="ovm-place" style="flex:1; background:#6a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📍 Place in world (window.ovm.add)</button>
+                <button id="ovm-place" style="flex:1; min-width:0; background:#6a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">📍 Place in world (window.ovm.add)</button>
             </div>
             <input id="ovm-file" type="file" accept=".ovm" style="display:none"/>
             <div id="ovm-status" style="background:#06060c; padding:6px 10px; border-radius:4px; font-size:11px; color:#9cf;">— loading —</div>
@@ -602,7 +601,7 @@ void main() {
 
         // ---- PASS 1: shadow depth from light's POV ----
         if (this.shadowsEnabled) {
-            const prevViewport = gl.getParameter(gl.VIEWPORT);
+            const prevViewport = gl.getParameter(gl.VIEWPORT), prevTarget = gl.getParameter(gl.FRAMEBUFFER_BINDING);
             gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFBO);
             gl.viewport(0, 0, SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
             gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -614,7 +613,9 @@ void main() {
             gl.uniform3f(this.u_shadow_orig, this._origin[0], this._origin[1], this._origin[2]);
             gl.drawElementsInstanced(gl.TRIANGLES, this.indexCount, gl.UNSIGNED_SHORT, 0, this.instanceCount);
             gl.bindVertexArray(null);
-            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            // Back to the target the frame is being drawn into, which is not the canvas: the finished picture is painted
+            // over whatever is drawn there, and this mesh with it.
+            gl.bindFramebuffer(gl.FRAMEBUFFER, prevTarget);
             gl.viewport(prevViewport[0], prevViewport[1], prevViewport[2], prevViewport[3]);
         }
 

@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/hdrCost-selfcheck.mjs",
- "at": "2026-10-20",
+ "at": "2026-12-24",
  "tables": [
   {
    "title": "mean halo by source peak, at each bloom buffer format",
@@ -78,9 +78,9 @@
     [
      "SAND",
      0.92,
-     2.176,
-     2.002,
-     "true"
+     1,
+     0.92,
+     "false"
     ],
     [
      "SNOW",

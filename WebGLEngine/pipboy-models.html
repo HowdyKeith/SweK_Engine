@@ -52,7 +52,7 @@
 </head>
 <body>
 <div id="view"></div>
-<div id="screenOverlay"><div id="ovHead"><span>SCREEN OVERLAY \u00b7 drag \u00b7 resize \u2727</span><span class="x" id="ovClose">\u2715</span></div><div id="ovBody"></div></div>
+<div id="screenOverlay"><div id="ovHead"><span>SCREEN OVERLAY &middot; drag &middot; resize &#x2727;</span><span class="x" id="ovClose">&#x2715;</span></div><div id="ovBody"></div></div>
 <script>
 /* v3998 -- ?embed=1, READ BECAUSE THE CALLER SENDS IT. avatar-server.html mounts this page as an avatar view
    and appends ?embed=1 to every src. ui/avatarSwitch-embed-selfcheck.mjs states the rule as a CLASS rather
@@ -618,6 +618,7 @@ loop();   // initial model load is kicked off by loadFolderModels() (saved curre
   // rather than throwing, and every use below is guarded: a box that cannot have the effect still gets its
   // Pip-Boy, which matters because this page is one of the things a TV box or a phone opens.
   let crtPass = null, crtOn = false, crtPreset = "pipboy";
+  let scrTex = null;   // the 3D screen's texture; here, because crtSync() below reads it while the page is still starting
   function crtSurface() { return (crtOn && crtPass) ? crtPass.canvas : SCV; }
   function crtEnsure() {
     if (crtPass || !crtOn) return crtPass;
@@ -688,7 +689,7 @@ loop();   // initial model load is kicked off by loadFolderModels() (saved curre
   if (st.camT && camTransport) camTransport.value = st.camT;
   const save = () => { try { localStorage.setItem(LS, JSON.stringify({ left: ov.style.left, top: ov.style.top, width: ov.style.width, height: ov.style.height, opacity: opa.value, content: content.value, url: urlIn.value, camT: (camTransport ? camTransport.value : "mjpeg"), corners: (typeof cpCorners !== "undefined" ? cpCorners : undefined) })); } catch {} };
 
-  let mode = st.content || "gauges"; let staticImg = null; let scrTex = null, scrMesh = null, scrOrig = null;
+  let mode = st.content || "gauges"; let staticImg = null; let scrMesh = null, scrOrig = null;
   let _screenFlip = false; try { _screenFlip = localStorage.getItem("voxelengine.pipboyFlip") === "1"; } catch {}
   const comic = { id: null, pages: 0, idx: 0, img: new Image(), auto: null }; comic.img.crossOrigin = "anonymous"; comic.img.onload = () => fitImg(comic.img);
   function fitImg(img){ sctx.fillStyle = "#000"; sctx.fillRect(0, 0, SCV.width, SCV.height); if (!img || !img.naturalWidth) return; const sc = Math.min(SCV.width / img.naturalWidth, SCV.height / img.naturalHeight); const w = img.naturalWidth * sc, h = img.naturalHeight * sc; sctx.drawImage(img, (SCV.width - w) / 2, (SCV.height - h) / 2, w, h); }

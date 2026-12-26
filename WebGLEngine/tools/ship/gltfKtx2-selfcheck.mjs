@@ -98,6 +98,7 @@ console.log("1. *** EVERY VENDORED FILE IS PRESENT AND BYTE-IDENTICAL TO UPSTREA
         "vendor/three/jsm/curves/NURBSCurve.js": "bef2607618a7778455e71a1f0bd206951c382d313e2e245808cc7d3533d60fb6",
         "vendor/three/jsm/curves/NURBSUtils.js": "c6bd7c4137d585098923f189687898ea3e8762ea3ecbe255d749a56353894379",
         "vendor/three/jsm/math/ColorSpaces.js": "cc35c01c793cd17ccded7bc8142abffd3ce0d60dd6de8d5d216983bd05aee262",
+        "vendor/three/jsm/postprocessing/Pass.js": "444b409c235ead986893c472e720da1b779a56985c7d10b279c7944b52bd61c5",   // 2026-12-23: the one addon that Spark (splat_viewer.html) imports
     };
     const digest = (f) => { try { return crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, f))).digest("hex"); } catch { return null; } };
     const restWrong = Object.entries(REST).filter(([f, want]) => digest(f) !== want);

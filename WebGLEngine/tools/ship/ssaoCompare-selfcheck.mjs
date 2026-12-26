@@ -25,8 +25,11 @@ ok("!! *** bloomPass really is 8 samples on a disc, half-res, read from its own 
 ok("!! *** and SSAOPass reconstructs a NORMAL, which is what makes its samples a hemisphere ***",
     /normal/i.test(pass) && IMPLEMENTATIONS.pass.geometry === "hemisphere",
     "a disc samples in a plane regardless of which way the surface faces, so half its samples land BEHIND the " +
-    "surface and a flat wall darkens itself. A normal-oriented hemisphere cannot. THIS IS A CORRECTNESS " +
+    "surface and a flat wall darkens itself. A normal-oriented hemisphere cannot. THIS WAS A CORRECTNESS " +
     "DIFFERENCE, NOT A TASTE ONE");
+ok("!! *** and bloomPass now holds its samples against the pixel's own PLANE, so a flat surface no longer darkens itself there either ***",
+    /up = -dot\(v, N\) - uBias/.test(bloom) && /own PLANE/.test(IMPLEMENTATIONS.bloom.note) && /until 2026-12-24/.test(FLAT_SURFACE_TEST),
+    "render/cornerShade-selfcheck.mjs draws the floors and reads them back; this row only holds the page's words to the shader's");
 
 ok("!! the status of each is stated, and they differ",
     /LIVE/.test(IMPLEMENTATIONS.bloom.status) && /ORPHAN/.test(IMPLEMENTATIONS.pass.status) &&
@@ -46,7 +49,7 @@ ok("!! the cost ratio is ARITHMETIC and the page says so",
 ok("!! *** the page REFUSES to rank them, and says why ***",
     /will not rank/i.test(page) && REFUSES_TO_RANK.length > 60 &&
     /judgement about how the engine should look/.test(REFUSES_TO_RANK),
-    "the measurable axes favour bloom and the geometric argument favours pass. WEIGHING THEM IS A JUDGEMENT " +
+    "the measurable axes favour bloom, and neither darkens a flat surface any more. WHICH LOOKS BETTER IS A JUDGEMENT " +
     "ABOUT HOW THE ENGINE SHOULD LOOK -- Keith's, on a screen, not mine from a source file");
 
 // The page RENDERS this string from the module rather than repeating it, so asserting the literal appears in
@@ -55,8 +58,8 @@ ok("!! *** the page REFUSES to rank them, and says why ***",
 ok("!! ...and it names the ONE thing to look at first",
     /glancing angle/i.test(FLAT_SURFACE_TEST) &&
     /FLAT_SURFACE_TEST/.test(noComments(page)) && /getElementById\("flat"\)/.test(noComments(page)),
-    "a large flat surface at a glancing angle either dims or does not, and that single observation separates " +
-    "the two samplers without any taste being involved");
+    "a large flat surface at a glancing angle either dims or does not, and that single observation separated " +
+    "the two samplers without any taste being involved, until the live one was mended by it");
 
 ok("!! it does not claim to have rendered anything",
     !/screenshot|rendered here|as shown/i.test(noComments(page)) && /only a rig can settle/i.test(page),

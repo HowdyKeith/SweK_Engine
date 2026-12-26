@@ -15398,7 +15398,8 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
                  "not emission, *** so it boosts SAND, SNOW, FLOWING_WATER, ICE and SCREEN, and MEMORY -- one " +
                  "of the two entries the palette itself labels emissive -- sits at max channel 0.85, EXACTLY " +
                  "the smoothstep's lower edge, and gets a boost of ZERO. Recorded, not silently repaired: " +
-                 "moving that gate would recolour every snowfield in the tree. Sixteen sabotages, ALL RED BY " +
+                 "moving that gate would recolour every snowfield in the tree. (Since 2026-12-24 SAND is kept out " +
+                 "of it, by the owner's choice, and it is FIVE OF THIRTEEN.) Sixteen sabotages, ALL RED BY " +
                  "NAME, plus one CONTROL that edits only a comment and correctly costs nothing. *** ONE COST " +
                  "ZERO RED AND IT WAS commentFalsePass's OWN RULE, FOR THE THIRD TIME IN ONE ROUND: *** the " +
                  "sabotage that deleted main.js's reader left the comment naming it, and a grep of raw source " +
@@ -17573,6 +17574,29 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
         verdict: "the 2 gates Round T added (sprite stacking's flicker floor, docs/sprite-stacking.md section 21: the pure gate of the tie finder, the fixes' shaders and the rows; the Run gate of the walk under each fix and of the page Keith answers on): both exit 0 on the sandbox, swept as their headers log. The Run gate's graphics-card rows are read on the rig.",
+    }),
+    since697: Object.freeze({
+        at: "the ground out to the horizon and the page check of a release, 2026-12-24", swept: 3, green: 3, red: 0,
+        added: Object.freeze([
+            "render/farGround-selfcheck.mjs",
+            "render/groundLight-selfcheck.mjs",
+            "tools/ship/pageOpen-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "three gates: the ground past the loaded chunks against the ground the world really builds; a flat floor in the sun and the shadow of a pillar on it, read back as pixels from a headless browser; and the check that opens the pages before a release, on a small tree of pages broken in the ways a page can be. Each run alone on the merged tree, exit 0, and swept as its header logs.",
+    }),
+    since699: Object.freeze({
+        at: "the evening's colors, the corner shading, place names and trees, 2026-12-24", swept: 4, green: 4, red: 0,
+        added: Object.freeze([
+            "simulation/pictureTint-selfcheck.mjs",
+            "render/cornerShade-selfcheck.mjs",
+            "world/placeNames-selfcheck.mjs",
+            "render/landTrees-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "four gates: no hour and no weather turns grass pink, and there is one clock; corners go dark while flat ground stays as it was, and no quality setting leaves the picture black; a place keeps one name whoever gives it; and the same trees stand near and far, on the ground, with their shadows. Two of them read pixels back from a headless browser. Each run alone, exit 0, and swept as its header logs.",
     }),
     since698: Object.freeze({
         at: "v4952 (what the rig's verify found), 2026-12-24", swept: 1, green: 1, red: 0,

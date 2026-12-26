@@ -159,15 +159,14 @@ void main() {
     _buildPanel() {
         const panel = document.createElement("div");
         Object.assign(panel.style, {
-            position: "fixed", top: "60px", left: "50%",
-            transform: "translateX(-50%)",
+            position: "fixed", top: "90px", left: "12px",   // at the side: what it is about is in the middle
             background: "rgba(8,12,24,0.94)",
             border: "1px solid #4ac",
             borderRadius: "8px",
             padding: "14px 20px",
             color: "#cfd",
             fontFamily: "monospace", fontSize: "12px",
-            minWidth: "480px",
+            width: "min(480px, 42vw)", boxSizing: "border-box",
             zIndex: "8800",
             boxShadow: "0 0 24px rgba(80,200,255,0.20)",
         });
@@ -179,28 +178,28 @@ void main() {
             </div>
             <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center;">
                 <span style="color:#889; min-width:60px;">Target:</span>
-                <select id="flow-target" style="flex:1; background:#06060c; border:1px solid #333; color:#cfd; padding:3px; font-family:monospace;">
+                <select id="flow-target" style="flex:1; min-width:0; background:#06060c; border:1px solid #333; color:#cfd; padding:3px; font-family:monospace;">
                     <option value="sphere">sphere</option>
                     <option value="torus">torus</option>
                     <option value="spiral">spiral</option>
                     <option value="random">random</option>
                 </select>
                 <span style="color:#889; min-width:80px; padding-left:8px;">Integrator:</span>
-                <select id="flow-integ" style="flex:1; background:#06060c; border:1px solid #333; color:#cfd; padding:3px; font-family:monospace;">
+                <select id="flow-integ" style="flex:1; min-width:0; background:#06060c; border:1px solid #333; color:#cfd; padding:3px; font-family:monospace;">
                     <option value="euler">Euler</option>
                     <option value="midpoint">Midpoint</option>
                 </select>
             </div>
             <div style="display:flex; gap:6px; margin-bottom:10px; align-items:center;">
                 <span style="color:#889; min-width:60px;">Steps:</span>
-                <input id="flow-steps" type="range" min="8" max="32" value="16" style="flex:1;"/>
+                <input id="flow-steps" type="range" min="8" max="32" value="16" style="flex:1; min-width:0;"/>
                 <span id="flow-steps-val" style="color:#cfd; min-width:30px;">16</span>
             </div>
             <div style="display:flex; gap:6px; margin-bottom:10px;">
-                <button id="flow-play"  style="flex:1; background:#48c; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">▶ Play</button>
-                <button id="flow-step"  style="flex:1; background:#2a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">⏭ Step</button>
-                <button id="flow-reset" style="flex:1; background:#444; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">↺ Reset</button>
-                <button id="flow-export" style="flex:1; background:#a64; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">💾 .vx</button>
+                <button id="flow-play"  style="flex:1; min-width:0; background:#48c; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">▶ Play</button>
+                <button id="flow-step"  style="flex:1; min-width:0; background:#2a4; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">⏭ Step</button>
+                <button id="flow-reset" style="flex:1; min-width:0; background:#444; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">↺ Reset</button>
+                <button id="flow-export" style="flex:1; min-width:0; background:#a64; border:none; color:#fff; padding:6px 10px; border-radius:4px; cursor:pointer; font-family:monospace;">💾 .vx</button>
             </div>
             <div id="flow-status" style="background:#06060c; padding:6px 10px; border-radius:4px; font-size:11px; color:#9cf;">step 0/16 · t=0.000 · noise (x₀)</div>
         `;

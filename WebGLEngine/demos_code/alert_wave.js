@@ -144,6 +144,9 @@ function renderHUD() {
 
 export default {
     id:    "alert_wave",
+    terrain: true,          // its creatures walk on the land, so the land is on show
+    isolation: "quiet",
+    view: { ground: 12, pitch: -0.2 },   // down among them: they come from all around the place where you start
     label: "ALERT WAVE (FHN → ENEMY NETWORK)",
     hint:  "Click to fire — alert ripples through enemies, refractory tail follows",
     controls: [

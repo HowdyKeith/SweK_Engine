@@ -72,6 +72,9 @@ console.log("\n2. THE ANSWER IS PER MODE, AND observer IS IN IT");
     ok("...and a key the camera never reads is never claimed, in any mode",
        ["observer", "fp", "kaiju_drive", "ogre_orbit", "missile_cam"].every((m) => !at(m).consumesKey("KeyR")),
        "KeyR is the pad's 'up' -- it must keep working while the camera moves");
+    ok("!! F is the camera's own in every mode that it can leave, and the pad does not move the eye with it",
+       ["observer", "fp", "kaiju_drive", "ogre_orbit"].every((m) => at(m).consumesKey("KeyF")) && !at("missile_cam").consumesKey("KeyF") && !/KeyF:\s*"down"/.test(mainSrc),
+       "it changes between flying and walking; as the pad's 'down' as well, it pushed the eye 6 into the ground at every change");
 }
 
 console.log("\n3. THE PAD ASKS, AND DOES NOT KEEP ITS OWN LIST OF MODES");

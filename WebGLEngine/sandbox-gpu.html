@@ -27,6 +27,8 @@
     &middot; build with <select id="mat"><option value="1">stone</option><option value="2">dirt</option><option value="3">grass</option><option value="4">sand</option><option value="5">glass</option></select>
     &middot; <button id="drop">Drop a crate</button> <span id="phys"></span> &middot; <button id="blast">Blast</button> radius <input id="radius" type="number" value="2.5" min="1" max="8" step="0.5"> <span id="dmg"></span>
     &middot; <a href="?webgl=1">force WebGL2</a><br>
+    <button id="walk">Walk</button> <span id="pose"></span> &middot; <button id="save">Save</button> <button id="load">Load</button> <button id="clear">Clear the save</button>
+    &middot; <button id="export">Export</button> <button id="import">Import</button> <input id="payload" placeholder="the exported world, as text" aria-label="the exported world, as text"> <span id="saved"></span><br>
     <span id="tick">building the world&hellip;</span> &middot; <span id="edit">click to dig, shift-click or right-click to build</span> &middot; drag to orbit, wheel to dolly</div>
 </div>
 <canvas id="c"></canvas>

@@ -19,25 +19,27 @@ export const FEELINGS = Object.freeze(["calm", "warm", "curious", "unsure", "del
 export const ACTIVITIES = Object.freeze(["idle", "listening", "thinking"]);   // speaking is not here: swek:talking says it, when a voice really starts
 /** Things a body can be asked to do, beside its look. */
 export const MOVES = Object.freeze(["wave", "bow", "cheer", "clap", "nod", "shake", "shrug", "dance", "jump", "backflip", "flex", "beckon", "hide", "swoon", "guitar", "drums", "lift", "glitch", "pose", "listen"]);
-export const PROVIDERS = Object.freeze(["gemini", "claude", "openai", "grok", "ollama", "mlx", "hermes"]);
+export const PROVIDERS = Object.freeze(["gemini", "claude", "openai", "grok", "ollama", "mlx", "hermes", "dory"]);
 
 const KEY_ENV = { gemini: "GEMINI_API_KEY", claude: "ANTHROPIC_API_KEY", openai: "OPENAI_API_KEY", grok: "GROK_API_KEY" };   // ai-bridge/aiCreds.js's own names
 
 export const SYSTEM = "You are the voice of the SweK Engine, shown to the user as an animated face. Begin every reply with one tag naming how the face should look " +
     "while saying it, exactly in this form: [feeling: NAME]. NAME is one of: " + FEELINGS.join(", ") + ". Choose the one that honestly fits what you are saying; " +
     "use neutral for plain facts. If a gesture would add something, and only then, put a second tag after it: [move: NAME], where NAME is one of: " + MOVES.join(", ") + ". " +
-    "Most replies need none. After the tags, reply in one to three short sentences of plain text, because it may be read aloud.";
+    "Most replies need none. For example: \"[feeling: warm] Welcome back.\" After the tags, reply in one to three short sentences of plain text, because it may be read aloud.";
 
-const TAG = /^\s*[*_`]*\[\s*(feeling|feel|emotion|mood|move|gesture)\s*[:=]\s*([^\]\n]{0,40})\][*_`]*[ \t]*\n?/i;
+const WORDS = [...FEELINGS, ...MOVES].join("|");
+/** One tag, in front of a sentence or behind the last one. A small model on this computer also writes "[calm: neutral]" or "[calm]", puts a full stop after it, and says it again before its next sentence. */
+const TAG = new RegExp("(^|[.!?\\u2026][\"'\\u201d\\u2019)*_]*)(\\s*)[*_`]*\\[\\s*(?:(?:feeling|feel|emotion|mood|move|gesture|" + WORDS + ")\\s*[:=]\\s*([^\\]\\n]{0,40})|[\"']?(" + WORDS + ")[\"']?\\s*)\\][*_`]*(?:[.,:;](?=\\s|$))?(\\s*)", "i");
 
 const MARK = /[*_`]*\[\s*(remember|do)\s*:\s*([^\]\n]{0,200})\][*_`]*/gi;   // 2026-12-24 -- for ui/avatarMind.mjs and ui/avatarActions.mjs, wherever in the reply they stand
 
-/** { text, feeling, move }: the reply without the tags at its front, and the first feeling and move they named, or null. With remember: [..] and wish: ".." when it marked any. */
+/** { text, feeling, move }: the reply without its tags, and the first feeling and move they named, or null. With remember: [..] and wish: ".." when it marked any. */
 export function readReply(raw) {
     const remember = []; let wish = null, s = String(raw == null ? "" : raw).replace(MARK, (_, k, w) => { if (/^do$/i.test(k)) wish ??= w.trim() || null; else if (w.trim() && remember.length < 3) remember.push(w.trim()); return ""; }), feeling = null, move = null;
-    for (let m; (m = TAG.exec(s)); s = s.slice(m[0].length)) {
-        const word = m[2].trim().toLowerCase().replace(/^["']|["']$/g, "");
-        if (/^(move|gesture)$/i.test(m[1])) move ??= MOVES.includes(word) ? word : null; else feeling ??= FEELINGS.includes(word) ? word : null;
+    for (let m; (m = TAG.exec(s)); s = s.slice(0, m.index) + m[1] + (m[2] || m[5]) + s.slice(m.index + m[0].length)) {
+        const word = (m[3] ?? m[4]).trim().toLowerCase().replace(/^["']|["']$/g, "");
+        if (FEELINGS.includes(word)) feeling ??= word; else if (MOVES.includes(word)) move ??= word;
     }
     return { text: s.trim(), feeling, move, ...(remember.length ? { remember } : {}), ...(wish ? { wish } : {}) };
 }
@@ -53,6 +55,7 @@ export function explain(error, provider) {
     const e = String(error || "no reply");
     if (/^no_key_for_/.test(e)) return `there is no key for ${provider}. ` + (provider === "gemini" ? "Save one in Asset Studio (Windows), or set" : "Set") +
         ` ${KEY_ENV[provider] || "its key variable"} where the bridge starts, or pick another AI here.`;
+    if (/^dory_/.test(e)) return e.replace(/^dory_\w+: /, "");   // ai-bridge/aiProviders.js says what to do in the same line
     if (/^(ollama|mlx|hermes)_unreachable/.test(e)) return `${provider} is not running on the box that serves this page.`;
     return e;
 }

@@ -32,7 +32,7 @@ const KINDS = [
 ];
 
 const SEMICIRCLE_RADIUS = 6;
-const SEMICIRCLE_FORWARD = -10;   // 10 units in front of the player
+const SEMICIRCLE_FORWARD = 13;    // units in front of the player (it was -10, which is behind)
 
 let _running = false;
 let _hud = null;
@@ -90,7 +90,7 @@ function _makeHud() {
     return h;
 }
 
-function _makeLabel(kind, color, x, z) {
+function _makeLabel(kind, color, x, y, z) {
     const lbl = document.createElement("div");
     Object.assign(lbl.style, {
         position: "fixed",
@@ -110,6 +110,7 @@ function _makeLabel(kind, color, x, z) {
     lbl.textContent = kind.replace(/^bot_/, "").toUpperCase();
     lbl.dataset.kind = kind;
     lbl.dataset.worldX = String(x);
+    lbl.dataset.worldY = String(y);
     lbl.dataset.worldZ = String(z);
     document.body.appendChild(lbl);
     return lbl;
@@ -132,20 +133,22 @@ function _updateLabels() {
         const dx = wx - cam.position.x;
         const dz = wz - cam.position.z;
         // Apply -yaw rotation. Camera yaw=0 means looking down -Z.
-        const cx =  dx * cosY - dz * sinY;
-        const cz = -dx * sinY - dz * cosY;     // forward axis (positive = ahead)
+        const dy = parseFloat(lbl.dataset.worldY) - cam.position.y, flat = dx * sinY - dz * cosY;
+        const cx = dx * cosY + dz * sinY;                                   // to the right
+        const cz = flat * Math.cos(pitch) + dy * Math.sin(pitch);           // ahead
+        const cy = dy * Math.cos(pitch) - flat * Math.sin(pitch);           // up
         if (cz < 1) {
             // Behind the camera — hide
             lbl.style.display = "none";
             continue;
         }
         // Simple perspective: screen x ∝ cx/cz, scaled by viewport half-width
-        const fov = Math.PI / 3;
+        const fov = cam.fov ?? Math.PI / 3;                                 // from top to bottom
         const halfW = window.innerWidth / 2;
         const halfH = window.innerHeight / 2;
-        const focalLen = halfW / Math.tan(fov / 2);
+        const focalLen = halfH / Math.tan(fov / 2);
         const sx = halfW + (cx / cz) * focalLen;
-        const sy = halfH - (1.6 / cz) * focalLen;     // 1.6u above ground; ignores pitch
+        const sy = halfH - (cy / cz) * focalLen;
         lbl.style.display = "block";
         lbl.style.left = `${sx}px`;
         lbl.style.top  = `${sy}px`;
@@ -219,6 +222,9 @@ export default {
     id:    "bot_voice_lineup",
     label: "BOT VOICE LINEUP",
     hint:  "7 bot kinds in a semicircle, each speaks with its own voice profile",
+    terrain: true,               // a flat floor for them to stand on
+    isolation: "quiet",
+    view: { x: 0, y: 4.5, z: 0, pitch: -0.12 },
     controls: [
         "PLAY ALL — cycle through all 7 bots",
         "Click a label — replay that bot's lines",
@@ -239,6 +245,8 @@ export default {
         _origRoute = !!(ctx.kpop?._useBrowserTTS);
         try { ctx.kpop?.useBrowser?.(true); } catch {}
 
+        try { window.world.flatten({ floorY: 0 }); window.renderer?.meshes?.clear(); } catch (e) { console.warn("[bot_voice_lineup] flat floor failed:", e?.message); }
+
         // Position bots in a semicircle in front of the player.
         const cam = window._camera || window.camera;
         const px = cam?.position?.x ?? 0;
@@ -247,8 +255,8 @@ export default {
         // Place center of the semicircle SEMICIRCLE_FORWARD units AHEAD
         // of the player. "Ahead" with yaw=0 = -Z direction.
         const ahead = SEMICIRCLE_FORWARD;
-        const centerX = px + Math.sin(yaw) * ahead;
-        const centerZ = pz - Math.cos(yaw) * ahead;
+        const centerX = px + Math.sin(yaw) * ahead + Math.cos(yaw) * 5;   // a little to the right, clear of the panel
+        const centerZ = pz - Math.cos(yaw) * ahead + Math.sin(yaw) * 5;
 
         const bots = window.bots;
         if (!bots?.spawn) {
@@ -273,7 +281,7 @@ export default {
                 if (!spec && bot?.spec) spec = bot.spec;
             }
             const color = spec?.color || [1, 1, 1];
-            const lbl = _makeLabel(kind, color, bx, bz);
+            const lbl = _makeLabel(kind, color, bx, 3.5, bz);
             lbl.addEventListener("click", (e) => {
                 if (_busy) return;
                 const lines = e.shiftKey ? ["spawn"] : ["spawn", "engage", "death"];

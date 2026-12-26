@@ -719,6 +719,11 @@ export class Camera {
         this._fovKickAmp = 0; this._fovKickUntilT = 0; this._fovKickDuration = 1;
         this._fovSprint = 0; this._sprinting = false; this._fovLastT = 0;
         this.viewProj = new Float32Array(16);
+        // The two halves of viewProj, for the renderers whose shaders take them apart (the .p3d, .ovm, .mol, .mto and .wnd
+        // ones, the splats, and the radiance cache and flow demos). They read these from the day they were written, and
+        // the camera had neither, so each of them threw on its first frame and drew nothing.
+        this.viewMatrix = new Float32Array(16);
+        this.projMatrix = new Float32Array(16);
 
         this._attachInput();
     }
@@ -808,7 +813,7 @@ export class Camera {
         this._fovSprint += (_sprTarget - this._fovSprint) * Math.min(1, _fdt * 8);
         const _fovEff = this.fov + _fovK + this._fovSprint;
         buildViewProj(this.viewProj, { x: camX, y: camY, z: camZ }, this.yaw, this.pitch,
-                      _fovEff, this.near, this.far, aspect);
+                      _fovEff, this.near, this.far, aspect, this.viewMatrix, this.projMatrix);
     }
 
     // Round 28 — trigger camera shake. amp = world units, durationMs.
@@ -1054,6 +1059,35 @@ export class Camera {
         this.world = world;
     }
 
+    /** Turn to face a point. Demos have always asked for this (ctx.lookAt, the centipede arcade) and nothing answered:
+     *  the method was not there, and every caller skips it when it is missing. */
+    lookAt(x, y, z) {
+        const dx = x - this.position.x, dy = y - this.position.y, dz = z - this.position.z;
+        this.yaw = Math.atan2(dx, -dz);
+        this.pitch = Math.max(-1.5, Math.min(1.5, Math.atan2(dy, Math.hypot(dx, dz))));
+    }
+
+    /** Move to the middle of the nearest column whose neighbours are no more than a step higher or lower, if this place
+     *  is not one already. Within eight columns; where there is none, or no blocks, nothing moves. */
+    _stepOntoEvenGround(reach = 8) {
+        if (!this.world?.voxelAt) return;
+        const cx = Math.floor(this.position.x), cz = Math.floor(this.position.z), tops = new Map();
+        const top = (x, z) => { const k = x + "," + z; if (!tops.has(k)) tops.set(k, this._terrainTopAt(x, z)); return tops.get(k); };
+        const even = (x, z) => {
+            const t = top(x, z);
+            if (!(t > 0)) return false;
+            for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (Math.abs(top(x + i, z + j) - t) > 1) return false;
+            return true;
+        };
+        if (even(cx, cz)) return;
+        let best = null, near = Infinity;
+        for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
+            const d = i * i + j * j;
+            if (d < near && d > 0 && even(cx + i, cz + j)) { near = d; best = [cx + i, cz + j]; }
+        }
+        if (best) { this.position.x = best[0] + 0.5; this.position.z = best[1] + 0.5; }
+    }
+
     setMode(mode) {
         if (mode !== "observer" && mode !== "fp" && mode !== "missile_cam" && mode !== "ogre_orbit" && mode !== "kaiju_drive") return;
         const prevMode = this.mode;
@@ -1068,7 +1102,9 @@ export class Camera {
             this._lmbHeld = false;
         }
         if (mode === "fp") {
-            // Snap to ground at current XZ
+            // Snap to ground at current XZ, or to the nearest column with even ground around it. On a hillside
+            // the body reaches into the higher columns beside it: it started inside them, and hung there.
+            this._stepOntoEvenGround();
             const groundY = this._terrainTopAt(this.position.x, this.position.z);
             this.position.y = groundY + this._eyeHeight;
             this._fpVelY = 0;
@@ -1277,7 +1313,11 @@ export class Camera {
     consumesKey(code) {
         // these two return before any _move* runs -- see the dispatch in update(): missile_cam returns outright,
         // ogre_orbit goes to _moveOrbit, which reads no keys at all.
-        if (this.mode === "missile_cam" || this.mode === "ogre_orbit") return false;
+        if (this.mode === "missile_cam") return false;
+        // F is not a movement key, but this class acts on it all the same: it changes between flying and walking. The
+        // pad's "down" was on it too, so every change also pushed the eye 6 down, into the ground one had just landed on.
+        if (code === "KeyF") return true;
+        if (this.mode === "ogre_orbit") return false;
         if (Camera.MOVEMENT_KEYS.has(code)) return true;
         return code === "KeyE" && this.mode === "kaiju_drive";
     }

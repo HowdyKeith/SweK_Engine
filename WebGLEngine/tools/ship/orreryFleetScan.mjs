@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 // v4410: dependantsOf, not ejectaOf -- the substring rule counted 12 records as importers and missed 17
 // files that reach the body through path.join("vendor", name, ...). See tools/ship/importPosition.mjs.
 import { dependantsOf } from "../../world/orreryEjecta.mjs";
+import { historyIsTruncated } from "./orreryScan.mjs";
 
 /**
  * *** THE COMMENT-STRIPPER IS THE SAME ONE tools/ship/orreryEjecta-selfcheck.mjs USES, AND IT HAS TO BE. ***
@@ -345,6 +346,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const n = Object.values(payload.bodies).reduce((a, v) => a + v.length, 0);
     if (before === text) console.log(`${FLEET_BAKE} is current (${n} satellites across ${Object.keys(payload.bodies).length} bodies)`);
     else if (process.argv.includes("--write")) {
+        // 2026-12-24 -- in a shallow clone `git log` ends at the cut, so every importer last touched before it would be written with the cut's own commit: done once, 409 of 530 rows named a wrong one, and nothing said so.
+        if (historyIsTruncated(REPO_DEFAULT)) { console.log(`${FLEET_BAKE} NOT written: this clone's history is cut off, so git cannot say which commit last touched a file. Run: git fetch --unshallow`); process.exit(1); }
         // v4336 -- same guard as orreryBake: this scan reads the tree, so an incomplete tree would quietly
         // drop importers. See tools/ship/bakeShrinkGuard.mjs.
         const g = guardWrite(before, payload, process.argv);

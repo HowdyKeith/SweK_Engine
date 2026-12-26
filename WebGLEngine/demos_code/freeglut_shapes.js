@@ -35,6 +35,7 @@ let tiltAccum = 0;
 export default {
     id:    "freeglut_shapes",
     label: "SHAPE GALLERY (FREEGLUT PORT)",
+    view:  { x: 0, y: 32, z: 34 },
     hint:  "shape showcase — VBA FreeGLUT_Demo.RunGLUT ported to WebGL",
     controls: [
         "Auto — five entities rotate in a row",

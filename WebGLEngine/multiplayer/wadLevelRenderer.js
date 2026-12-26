@@ -20,7 +20,8 @@
 
 import { deriveFromLuminance } from "../ai/HeightmapDeriver.js";
 
-const BRIDGE_URL_DEFAULT = "http://localhost:8787";
+// The bridge that served the page, on whatever port or address it was opened; the usual one where there is no page.
+const BRIDGE_URL_DEFAULT = (typeof location !== "undefined" && /^http/.test(location.protocol || "")) ? location.origin : "http://localhost:8787";
 const TEX_WORLD_SIZE = 2.0;     // 2 world units per texture repeat
 
 const VS = `#version 300 es

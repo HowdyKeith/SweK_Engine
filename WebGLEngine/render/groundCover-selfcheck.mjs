@@ -149,7 +149,7 @@ console.log("\n5. *** TREES, DECOR AND PROPS ***");
     await quiet(() => { walk.regenerate(); }); await step(false); await step(true);
     ok("...and when it is shown again it looks around the camera afresh, though the camera has not moved", around() === 49, `${around()} of 49 after the world was made anew`);
     ok("main.js tells it whether the ground is shown", /^    chunkStreamer\.tick\(!_stageHidesBackground\(\)\);$/m.test(MAIN) && (MAIN.match(/chunkStreamer\.tick\(/g) || []).length === 1);
-    const drawSrc = cut("window.drawDistance = {", "\n};"), pick = async (r) => { const w = await quiet(() => new VoxelWorld()), win = {}; new Function("window", "world", "let _lastFogRadius = 0;\n" + drawSrc)(win, w); await quiet(() => win.drawDistance.set(r)); return { radius: w.gridRadius, rings: Math.max(...[...w.chunks.keys()].flatMap((k) => k.split(",").map((v) => Math.abs(+v)))) }; };
+    const drawSrc = cut("window.drawDistance = {", "\n};"), pick = async (r) => { const w = await quiet(() => new VoxelWorld()), win = {}; new Function("window", "world", "let _lastFogFar = 0;\n" + drawSrc)(win, w); await quiet(() => win.drawDistance.set(r)); return { radius: w.gridRadius, rings: Math.max(...[...w.chunks.keys()].flatMap((k) => k.split(",").map((v) => Math.abs(+v)))) }; };
     const eight = drawSrc && await pick(8), six = drawSrc && await pick(6);
     ok("!! *** a draw distance of 8 loads 8 rings of ground ***", eight?.radius === 8 && eight.rings === 8, `picked 8: ${JSON.stringify(eight)}; it was 15 rings, 961 chunks instead of 289`);
     ok("...and a smaller one loads nothing more", six?.radius === 6 && six.rings === 7, `picked 6 from 7: ${JSON.stringify(six)}`);

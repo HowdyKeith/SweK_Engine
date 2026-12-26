@@ -550,8 +550,10 @@ export class CruiseDemo {
 
     _surfaceY(x, z) {
         if (!this.world) return 5;
-        if (this.world._heightAt) {
-            try { return this.world._heightAt(x, z) + 1; } catch {}
+        // groundAt, not _heightAt: a cruise is between two blocks nearly all the time, and there _heightAt gives NaN, which
+        // put the vehicle and the camera nowhere -- and left the camera nowhere for the demos opened after this one.
+        if (this.world.groundAt) {
+            try { return this.world.groundAt(x, z) + 1; } catch {}
         }
         // Naive scan from top down
         const ch = this.world.chunkHeight ?? 64;

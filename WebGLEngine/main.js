@@ -6969,7 +6969,7 @@ if (typeof window !== "undefined") {
 import { Camera }         from "./camera/camera.js";
 import { VOXEL }          from "./world/voxelFormat.js";
 import { buildControllerLabWorld, controllerLabVoxelColumns, SPAWN as CONTROLLER_LAB_SPAWN } from "./world/controllerLabWorld.mjs";   // task board #13's live demo
-import { buildSplatWalkWorld, cloudToParsedSplats, SPAWN as SPLAT_WALK_SPAWN } from "./world/splatWalkWorld.mjs";   // task board #83's live demo
+import { buildSplatWalkWorld, cloudToParsedSplats, SPLAT_WALL_LOOK, SPAWN as SPLAT_WALK_SPAWN } from "./world/splatWalkWorld.mjs";   // task board #83's live demo
 import { voxelizeSplats, captureLevel } from "./world/splatVoxelWorld.mjs";   // the splat-collision round's live demo (splat_voxel_walk)
 import { platformWorldAt, ferryTransformAt, turntableTransformAt, onDeck, platformCarryVoxelColumns,
          FERRY, TURNTABLE, SPAWN as PLATFORM_CARRY_SPAWN, RESPAWN_Y as PLATFORM_CARRY_RESPAWN_Y } from "./world/platformCarryWorld.mjs";   // task board #84's live demo
@@ -7077,7 +7077,7 @@ import { BiomeDecorPool } from "./world/biomeDecorPool.js"; // round 214
 import { CaveCarver } from "./world/caveCarver.js";
 import { getWorldSeed, ensureSeeded } from "./engine/worldSeed.js";   // round 359
 import { RuinPlacer } from "./world/ruinPlacer.js";
-import { VoxelRenderer }  from "./render/voxelrenderer.js";
+import { VoxelRenderer, voxelColor }  from "./render/voxelrenderer.js";
 import { acquireGL, probeGpuString, showGLUnavailable } from "./render/glBootstrap.js";   // v2777 - defensive GL + leak-free GPU probe
 import { Vegetation }     from "./render/vegetation.js";       // v418 — instanced grass
 import { MossPatches }    from "./render/mossPatches.js";      // v4076 — instanced moss, on stone/dirt tops
@@ -7214,6 +7214,11 @@ import { AquariumDemo }      from "./simulation/AquariumDemo.js";       // v1378
 import { OpenSeaDemo }       from "./simulation/OpenSeaDemo.js";        // v1380 — open-water reuse of AquaticLife
 import { DungeonKit }       from "./simulation/DungeonKit.js";        // v1388 — modular-model dungeon (KayKit/Kenney)
 import { onDrawnGround } from "./render/groundCover.mjs";   // what stands on the ground is drawn only where the ground is
+import { FarGround, HAZE } from "./render/farGround.mjs";   // the ground past the loaded chunks, out to the horizon
+import { LandTrees } from "./render/landTrees.mjs";   // trees on it, near and far
+import { Atlas } from "./world/places.mjs";   // mountains, deserts, lakes and cities have names
+import { PlaceNames, PlaceGuide } from "./world/placeNames.mjs";
+import { PlaceTitle } from "./ui/placeTitle.mjs";
 import { makeKitScatter }   from "./simulation/KitScatter.js";       // v1403 — folder-driven prop scatter
 import { gridFromAscii, gridFromImage } from "./simulation/DungeonLayout.js";   // v1405 — import map layouts
 import { blendMorphPositions, listMorphTargets, weightsFromMap, applyMorphToVBO, resetMorphVBO } from "./gpu/morphTargets.js";   // v1391/1394 — blendshapes
@@ -7241,6 +7246,7 @@ import { KaijuSandbox }    from "./simulation/KaijuSandbox.js";      // round 25
 import { CityGen }         from "./world/CityGen.js";                // round 253
 import { PipAvatar }       from "./simulation/PipAvatar.js";         // round 257
 import { DayNightCycle }   from "./simulation/DayNightCycle.js";     // round 238
+import { PictureTint }     from "./simulation/pictureTint.mjs";
 import { Weather }         from "./simulation/Weather.js";           // round 245
 import { SwimMode }        from "./simulation/SwimMode.js";          // round 241
 import { TorchLighter }   from "./simulation/TorchLighter.js";    // round 227
@@ -7889,7 +7895,7 @@ frameDirty.addSource("dayNight", () => {
     // different claims and only the second one matters here.
     // *** v4232 -- THIS LINE CALLED isRunning() ON TWO OBJECTS, NEITHER OF WHICH HAS EVER HAD THAT METHOD. ***
     // window.dayNight is a plain console helper (main.js:10253) whose keys are t/label/cycleSec/paused/setTime
-    // and the presets; DayNightCycle has pause(), resume() and _paused. Neither defines isRunning. So both
+    // and the presets; DayNightCycle has pause() and resume(). Neither defines isRunning. So both
     // `?.()` short-circuited to undefined and the `?? true` fallback answered for them: the probe was a
     // CONSTANT, not a measurement, and it was declared to cover FOUR animators.
     //
@@ -8234,7 +8240,7 @@ function _renderXRFrame(frame) {
         }
         bloomPass.outputFBO = layer.framebuffer;
         for (let i = 0; i < views.length; i++) {
-            bloomPass.setEyeRect(plan.perEye[i]);
+            bloomPass.setEyeRect(plan.perEye[i]); bloomPass.setView(views[i].camera.getViewProjMatrix());
             try { bloomPass.apply(views[i].viewport); } catch (e) {}
         }
         bloomPass.outputFBO = null;
@@ -9715,25 +9721,45 @@ chunkStreamer.onChunkUnloaded = (key) => { try { renderer.removeChunkMesh(key); 
 // fades into the horizon right at the load edge (hides the pop-in wall) and the
 // fade follows the grid as it grows on idle (gridGrow). Recomputes only when the
 // radius changes; the other renderers already mirror renderer.fogFar/fogNear.
+// With distant hills there is no edge to hide, and the haze belongs to them.
 window.autoFog = {
     isOn: () => { try { return localStorage.getItem("voxelengine.autoFog") !== "0"; } catch { return true; } },
-    set:  (on) => { try { localStorage.setItem("voxelengine.autoFog", on ? "1" : "0"); } catch {} _lastFogRadius = -1; },
+    set:  (on) => { try { localStorage.setItem("voxelengine.autoFog", on ? "1" : "0"); } catch {} _lastFogFar = -1; },
 };
 window.drawDistance = {
     get: () => world.gridRadius,
     // growGrid takes how many rings to ADD. Given the radius itself, picking 8 loaded 15 rings and picking 6 loaded 13.
-    set: (chunks) => { const r = Math.max(3, Math.min(48, Math.round(chunks))), more = r - world.gridRadius; if (more > 0) { try { world.growGrid?.(more); } catch {} } world.gridRadius = r; _lastFogRadius = -1; return r; },
+    set: (chunks) => { const r = Math.max(3, Math.min(48, Math.round(chunks))), more = r - world.gridRadius; if (more > 0) { try { world.growGrid?.(more); } catch {} } world.gridRadius = r; _lastFogFar = -1; return r; },
 };
-let _lastFogRadius = -1;
+// The ground past the loaded chunks, in big blocks out to the horizon (render/farGround.mjs). Not on a stage that
+// hides the ground, not round a world that was flattened (hills would stand at the edge of its floor), and not under a
+// moon or space sky.
+const farGround = new FarGround(gl, world, { colorOf: voxelColor });
+const _hillsShown = () => farGround.enabled && !world.flat && !_stageHidesBackground() && !skyRenderer.mode;   // mode 1 is a sky seen from space
+window.distantHills = {
+    isOn:  () => { try { return localStorage.getItem("voxelengine.distantHills") !== "0"; } catch { return true; } },
+    set:   (on) => { try { localStorage.setItem("voxelengine.distantHills", on ? "1" : "0"); } catch {} farGround.enabled = !!on; },
+    state: () => ({ on: farGround.enabled, shown: _hillsShown(), tiles: farGround.tiles.size, waiting: farGround._todo.length, built: farGround.built, buildMs: farGround.buildMs, drawn: renderer.stats.farGround }),
+};
+farGround.enabled = window.distantHills.isOn();
+
+// Trees on the engine's own land (render/landTrees.mjs): scenery, near and far. Off unless asked for, because the empty start is kept light on purpose.
+const landTrees = new LandTrees(gl, world);
+window.landTrees = {
+    isOn: () => { try { return localStorage.getItem("voxelengine.landTrees") === "1"; } catch { return false; } },
+    set:  (on) => { try { localStorage.setItem("voxelengine.landTrees", on ? "1" : "0"); } catch {} renderer.trees = farGround.trees = on ? landTrees : null; if (!on) for (const m of renderer.meshes.values()) renderer._fell(m); },
+    state: () => ({ on: !!renderer.trees, near: renderer.stats.trees, far: renderer.stats.farGround }),
+};
+renderer.trees = farGround.trees = window.landTrees.isOn() ? landTrees : null;
+let _lastFogFar = -1;
 setInterval(() => {
     try {
         if (!window.autoFog.isOn()) return;
-        const r = world.gridRadius, cs = world.chunkSize || 16;
-        if (r === _lastFogRadius) return;
-        _lastFogRadius = r;
-        const edge = r * cs;
-        renderer.fogFar  = edge * 0.95;
-        renderer.fogNear = edge * 0.45;
+        const far = _hillsShown() ? HAZE : world.gridRadius * (world.chunkSize || 16) * 0.95;
+        if (far === _lastFogFar) return;
+        _lastFogFar = far;
+        renderer.fogFar  = far;
+        renderer.fogNear = far * 0.45 / 0.95;
     } catch {}
 }, 750);
 // v877 — expose so external overlay modules (cape-shield, magic carpet)
@@ -10179,8 +10205,8 @@ csm._renderOn = false;
 // (round 52) already renders on by default at strength 0.85. Expose
 // runtime controls so it can be A/B-tested against the unlit baseline.
 //   window.ssao.setStrength(0..1)
-//   window.ssao.setRadius(0..3)      world-unit AO falloff
-//   window.ssao.setBias(0..0.1)      depth-delta threshold
+//   window.ssao.setRadius(0..3)      how far off a neighbor still shades, in world units
+//   window.ssao.setBias(0..0.1)      how far it has to stand out of the surface
 //   window.ssao.off() / on() / status()
 window.ssao = {
     setStrength: (v) => { bloomPass.ssaoStrength = Math.max(0, Math.min(1, v)); },
@@ -10720,7 +10746,7 @@ world.onRegenerate(() => {
     // v550 — abstract demos (no `terrain` flag) get NO biome paint, ruins,
     // or decor props, and we drop any decor entities a prior terrain demo
     // left behind. Only terrain demos re-decorate.
-    const wantTerrain = (typeof window === "undefined" || window._demoWantsTerrain !== false);
+    const wantTerrain = (typeof window === "undefined" || window._demoWantsTerrain !== false) && !world.flat;   // a flattened world is a bare floor
     if (!wantTerrain) {
         if (_regenDecorPool) { try { _regenDecorPool.clear?.(); } catch {} }
         return;
@@ -13761,19 +13787,26 @@ window._stage = {
             const fid = router.exec({
                 type: "entity:spawnMesh", assetId: "wad_plate", kind: "stage_floor",
                 x: cx, y: fy, z: cz, scaleX: 70, scaleY: 1.5, scaleZ: 70,
-            });
-            if (fid != null) { ids.add(fid); this._floorId = fid; }
+            })?.id;
+            // Kept to be cleared away, and not on the list of what to show: there is no plate model, so it would be a small
+            // white box in the middle of the grid.
+            if (fid != null) this._floorId = fid;
             // v677 — wad_plate has scaleY=1.5; its top is at fy + 0.75. Stash so
             // the rig-swimmer y helper can place creatures on the stage instead
             // of pulling them to terrain y≈0 in the isolated void below.
             this._floorTopY = fy + 0.75;
         }
         window._isolationShowIds = ids;
-        this._ids = [...ids];
+        this._ids = this._floorId != null ? [this._floorId] : [];
         return ids;
     },
     add(id) {
         if (id != null && window._isolationShowIds) { window._isolationShowIds.add(id); this._ids.push(id); }
+    },
+    /** The engine's router, for a scene set up on this stage: every mesh it spawns is put on the show-list. An empty stage
+     *  draws only what is on it, and the board games never said so: their boards and pieces were there, and hidden. */
+    router() {
+        return { exec: (c) => { const r = router.exec(c); if (c?.type === "entity:spawnMesh") this.add(r?.id); return r; } };
     },
     active() { return window._demoIsolation === "exclusive"; },
     _clear() {
@@ -15117,7 +15150,7 @@ window.loadAllAssets = async function loadAllAssets() {
     let names = [];
     let formats = null;
     try {
-        const r = await fetch("/assets/list");
+        const r = await fetch("/assets/list?meshes=1");
         const j = await r.json();
         names = j.ok ? j.assets : [];
         formats = j.ok ? (j.formats || null) : null;
@@ -15153,7 +15186,7 @@ function _signalBootedAfterGrid() { if (window.onSwekGridReady) window.onSwekGri
         // Still prime the known-set so later loadAsset() calls for unknown
         // names don't fire 4 HTTP probes each (negative-cache instantly).
         try {
-            const r = await fetch("/assets/list");
+            const r = await fetch("/assets/list?meshes=1");
             const j = await r.json();
             const names = j.ok ? j.assets : [];
             const formats = j.ok ? (j.formats || null) : null;
@@ -16151,6 +16184,33 @@ const DEMO_MODES = [
         tick()  { /* kaiju tick is in main loop */ },
     },
     {
+        // The land by itself: the hills to the horizon, the place names, the trees if they are switched on. Until this
+        // entry they were only to be seen behind some game or tool.
+        id: "world",
+        label: "WORLD",
+        setPos: 0,
+        displayOrder: 3,
+        terrain: true,
+        isolation: "quiet",       // no kaiju, no cities
+        view: { ground: 16, pitch: -0.12 },
+        onFoot: true,
+        hint: "just the land: fly or walk around",
+        padControls: [ { id: "walk", label: "Walk / fly" }, { id: "trees", label: "Trees" } ],
+        padAction(id) {
+            if (id === "walk") camera.toggleMode();
+            else if (id === "trees") window.landTrees.set(!window.landTrees.isOn());
+        },
+        controls: [
+            "WASD \u2014 move \u00b7 mouse \u2014 look around (click the picture first)",
+            "Space / Shift \u2014 up / down while flying",
+            "F \u2014 walk on the ground, and F again to fly",
+            "Trees and distant hills: Settings \u2192 World",
+        ],
+        start() { camera.setWorld(world); },
+        stop() { if (camera.mode === "fp") camera.setMode("observer"); },
+        tick() {},
+    },
+    {
         id: "real_terrain",
         padControls: [
             { id: "houses", label: "Houses" },
@@ -16313,6 +16373,8 @@ const DEMO_MODES = [
     },
     {
         id: "maze",
+        terrain: true,            // it is built from blocks, and without this they are hidden
+        isolation: "quiet",
         padControls: [ { id: "new", label: "New Maze" } ],
         padAction(id) { try { if (id === "new") mazeDemo.regen(); } catch (e) {} },
         label: "MAZE \u2014 mouse & cheese",
@@ -16333,6 +16395,8 @@ const DEMO_MODES = [
     },
     {
         id: "dungeon",
+        terrain: true,            // it is built from blocks, and without this they are hidden
+        isolation: "quiet",
         label: "DUNGEON \u2014 explorer & treasure",
         padControls: [
             { id: "walk", label: "Enter", icon: "\ud83d\udeb6" },
@@ -16364,6 +16428,8 @@ const DEMO_MODES = [
     },
     {
         id: "dungeonwalk",
+        terrain: true,            // it is built from blocks, and without this they are hidden
+        isolation: "quiet",
         label: "DUNGEON \u2014 walk it yourself (first-person)",
         padControls: [
             { id: "walk", label: "Enter", icon: "\ud83d\udeb6" },
@@ -16396,12 +16462,15 @@ const DEMO_MODES = [
     },
     {
         id: "wildlife",
+        terrain: true,            // the critters wander the land, so the land is on show
+        isolation: "quiet",
+        view: { ground: 14, z: 40, pitch: -0.3 },
         label: "WILDLIFE \u2014 ambient critters",
         hint: "downloaded terrainNPC models wander the biome terrain \u00b7 populate the terrainNPC role in asset ingest",
         controls: [
             "Critters roam the landscape on their own.",
             "Populated from your terrainNPC asset role (Creatures / Characters).",
-            "Empty role -> empty landscape; drop models, scan & sort, then replay.",
+            "Empty role -> sheep, foxes and wolves made of blocks; drop models, scan & sort, then replay.",
         ],
         start() {
             world.regenerate();
@@ -16463,6 +16532,9 @@ const DEMO_MODES = [
         padAction(id) { try { if (id === "step") lifeDemo.stepOnce(); else if (id === "random") lifeDemo.reseed(); else if (id === "clear") lifeDemo.clearGrid(); else if (id === "pause") lifeDemo.togglePause(); } catch (e) {} },
         label: "CONWAY'S LIFE 3D",
         hint: "cellular automaton on voxel slab",
+        terrain: true,            // the cells are blocks, and without this they are hidden
+        isolation: "quiet",
+        view: { y: 74, z: 46, pitch: -0.8 },
         controls: [
             "WASD + mouse — fly around to observe generations",
             "Grid is 64×64 at Y=30 above origin",
@@ -16470,7 +16542,9 @@ const DEMO_MODES = [
             "Updates every 0.33s (3 Hz)",
         ],
         start() {
-            world.regenerate();
+            // The slab: an empty room with its floor right under the cells. The hills in this spot are up to 42 high, and
+            // over them the board lay buried.
+            world.flatten({ floorY: lifeDemo.baseY - 1 });
             renderer.meshes.clear();
             try { persistence.clear(); } catch {}
             lifeDemo.start();
@@ -16578,6 +16652,7 @@ const DEMO_MODES = [
         padAction(id) { try { if (id === "reset") lorenzDemo.reset(); } catch (e) {} },
         label: "LORENZ ATTRACTOR",
         hint: "chaotic dynamical system",
+        view: { x: 0, y: 68, z: 95, pitch: 0 },   // the whole butterfly
         controls: [
             "WASD + mouse — fly around the attractor",
             "60 tracers integrate dx=σ(y-x), dy=x(ρ-z)-y, dz=xy-βz",
@@ -16603,7 +16678,8 @@ const DEMO_MODES = [
         padAction(id) { try { if (id === "spawn" && window.centipede && window.centipede.spawn) window.centipede.spawn(); } catch (e) {} },
         label: "CENTIPEDE CHAIN",
         hint: "12-segment chain inside a 56u arena perimeter",
-        isolation: "exclusive",   // v610 — hide background voxel world; no kaiju/civ/terrain leakage
+        terrain: true,            // the arena is made of blocks, and an empty stage hides them
+        isolation: "quiet",
         controls: [
             "Chain wanders inside the marked arena (radius 28u from origin)",
             "Console: centipede.spawn(8)   — add another chain",
@@ -16612,9 +16688,8 @@ const DEMO_MODES = [
             "Each segment resamples surface Y so chains hug hills",
         ],
         start() {
-            // v610 — walled-off arcade arena. isolation:"exclusive" (above) hides
-            // any prior world; we explicitly DO NOT call world.regenerate() so no
-            // fresh terrain is produced. Build a clean flat floor + perimeter walls
+            // v610 — walled-off arcade arena on a flat world, so no hills
+            // come through it. Build a clean flat floor + perimeter walls
             // inside the arena; the CentipedeManager's surfaceY scan will land on
             // our floor (y=1) and segments stay at floor height instead of
             // climbing whatever terrain a previous demo left behind.
@@ -16626,6 +16701,7 @@ const DEMO_MODES = [
             const FLOOR_Y = 1;
             const WALL_H  = 4;
             const FLOOR_TYPE = 2;       // stone-ish floor
+            world.flatten({ floorY: FLOOR_Y });
             const WALL_TYPE  = 30;      // MEMORY cyan-glow — visible boundary
 
             // 1. flat floor across the rectangle
@@ -16744,6 +16820,7 @@ const DEMO_MODES = [
         id: "robot",
         label: "ROBOT (animated GLB)",
         hint: "spawn RobotExpressive.glb walking at origin (Round 64 showcase)",
+        view: { pitch: 0 },
         controls: [
             "Spawns RobotExpressive at origin, scale 6, walking clip",
             "Drop RobotExpressive.glb into GPU_Assets/ first if missing",
@@ -16774,8 +16851,12 @@ const DEMO_MODES = [
                 // instead of silently failing.
                 const mesh = assetLoader?.cache?.get?.("RobotExpressive");
                 if (mesh === undefined) {
-                    console.warn("[ROBOT] RobotExpressive not yet loaded — auto-loading. Click ROBOT again in ~2s.");
-                    assetLoader?.loadAsset?.("RobotExpressive");
+                    // The first time it has to be fetched. Come back when it is here, unless another demo was picked.
+                    Promise.resolve(assetLoader?.loadAsset?.("RobotExpressive")).catch(() => null).then((m) => {
+                        if (demoManager.current !== this) return;
+                        if (assetLoader?.cache?.get?.("RobotExpressive")) this.start();
+                        else toaster?.show?.({ title: "No robot", msg: "RobotExpressive.glb did not load. It belongs in GPU_Assets/." });
+                    });
                     return;
                 }
                 if (mesh === null) {
@@ -16789,7 +16870,7 @@ const DEMO_MODES = [
                 }
                 // Seat it on the stage floor in front of the camera.
                 const cp = Math.cos(camera.pitch), fx = Math.sin(camera.yaw) * cp, fz = -Math.cos(camera.yaw) * cp;
-                const px = camera.position.x + fx * 16, pz = camera.position.z + fz * 16, py = camera.position.y - 3.5;
+                const px = camera.position.x + fx * 42, pz = camera.position.z + fz * 42, py = camera.position.y - 13;   // it is 27 tall
                 try { router.exec({ type: "entity:move", id, x: px, y: py, z: pz, yaw: camera.yaw + Math.PI }); } catch {}
                 try { window._stage.add(id); } catch {}
                 window._robotIds.push(id);
@@ -16812,6 +16893,7 @@ const DEMO_MODES = [
         // demos like FPS / VOICE LAB / BUILD VIEWER opt out). This is also the
         // primitive the auto-start rotation will reuse.
         id: "dealer_choice",
+        handsOver: true,            // another demo is running a moment later
         autoplay: false,            // never picks itself
         label: "Dealer's Choice (random demo)",
         hint: "rolls the dice on a random demo",
@@ -17103,7 +17185,7 @@ const DEMO_MODES = [
         ],
         start() {
             const { colliderBVH, cloud } = buildSplatWalkWorld();
-            splatScene.loadParsed(cloudToParsedSplats(cloud), "splatWalk", "splatWalkDemo");
+            splatScene.loadParsed(cloudToParsedSplats(cloud, SPLAT_WALL_LOOK), "splatWalk", "splatWalkDemo");
 
             camera.setWorld({ colliderBVH });
             camera.setMode("fp");
@@ -17177,7 +17259,7 @@ const DEMO_MODES = [
         start() {
             const cloud = captureLevel({ holes: [[20.5, 3.5, 1.5, 1]] });
             const vworld = voxelizeSplats(cloud, { fillHoles: true });
-            splatScene.loadParsed(cloudToParsedSplats(cloud), "splatVoxelWalk", "splatVoxelWalkDemo");
+            splatScene.loadParsed(cloudToParsedSplats(cloud, SPLAT_WALL_LOOK), "splatVoxelWalk", "splatVoxelWalkDemo");
             window._splatVoxelWorld = vworld;
             camera.setWorld(vworld);
             camera.setMode("fp");
@@ -17493,6 +17575,7 @@ const DEMO_MODES = [
     // network converges.
     {
         id: "nrc",
+        view: { pitch: 0 },       // it puts its object straight ahead of the camera, as if the camera looked level
         label: "NEURAL RADIANCE CACHE",
         hint: "MLP-per-fragment · GPU-resident weights · live SGD training",
         isolation: "exclusive",   // hide background voxel world for a cleaner demo
@@ -17521,6 +17604,7 @@ const DEMO_MODES = [
     // Export to .vx RLE binary at any point.
     {
         id: "flow",
+        view: { pitch: 0 },       // it puts its object straight ahead of the camera, as if the camera looked level
         label: "FLOW MATCHING SAMPLER",
         hint: "Euler/Midpoint integration · 24³ voxels · noise → target",
         isolation: "exclusive",
@@ -17554,6 +17638,7 @@ const DEMO_MODES = [
     // PCF shadow mapping (1024² depth FBO + 3×3 PCF in fragment shader).
     {
         id: "ovm",
+        view: { pitch: 0 },       // it puts its object straight ahead of the camera, as if the camera looked level
         label: "O-VOXEL · AO · PCF SHADOWS (.ovm)",
         hint: "TRELLIS-2 sparse voxel format · dual-grid · AO bitmask · PCF shadows",
         isolation: "exclusive",
@@ -17584,6 +17669,7 @@ const DEMO_MODES = [
     // on CPU. Format is 12-byte header + float32 verts + uint16 indices.
     {
         id: "p3d",
+        view: { pitch: 0 },       // it puts its object straight ahead of the camera, as if the camera looked level
         label: "PIXAL3D MESH (.p3d)",
         hint: "Low-VRAM mesh format · float32 verts + uint16 indices · 12B header",
         isolation: "exclusive",
@@ -17613,6 +17699,7 @@ const DEMO_MODES = [
     // generators, .mol binary files, and real .pdb text files.
     {
         id: "mol",
+        view: { pitch: 0 },       // it puts its object straight ahead of the camera, as if the camera looked level
         label: "MOLECULAR FIELD (.mol / .pdb)",
         hint: "Atoms as instanced icospheres · CPK / pLDDT coloring · 24 B/atom",
         isolation: "exclusive",
@@ -17640,6 +17727,7 @@ const DEMO_MODES = [
     // shaded by precomputed smooth gradient normals (CT/MRI surface look).
     {
         id: "mto",
+        view: { pitch: 0 },       // it puts its object straight ahead of the camera, as if the camera looked level
         label: "MEDICAL TOMOGRAPHY (.mto)",
         hint: "Volume samples · smooth gradient normals · 22 B/sample · CT/MRI surface look",
         isolation: "exclusive",
@@ -17666,6 +17754,7 @@ const DEMO_MODES = [
     // RGBA32F texture — the only format using this rendering technique.
     {
         id: "wnd",
+        view: { pitch: 0 },       // it puts its object straight ahead of the camera, as if the camera looked level
         label: "FLUID FIELD (.wnd)",
         hint: "3D RGBA32F texture · volume raymarching · NetCDF4 / ERA5 pipeline",
         isolation: "exclusive",
@@ -17837,7 +17926,7 @@ const DEMO_PLATFORMS = (() => {
     const PCONLY = ["pc"];                          // needs keyboard / mouse / mic
     const m = {};
     const set = (ids, plat, note) => ids.forEach(id => { m[id] = { plat, note }; });
-    set(["kaiju", "real_terrain", "ogre", "architecture", "boids", "life", "lorenz", "cruise", "rigtest", "robot", "nrc", "flow", "ovm", "p3d", "mol", "mto", "wnd", "showcase", "engine_saga", "resume_fx"],
+    set(["world", "kaiju", "real_terrain", "ogre", "architecture", "boids", "life", "lorenz", "cruise", "rigtest", "robot", "nrc", "flow", "ovm", "p3d", "mol", "mto", "wnd", "showcase", "engine_saga", "resume_fx"],
         ALL, "Auto-plays \u2014 watch on any device; steer with the phone's analog stick. Heavy scenes (kaiju+terrain) tax a phone GPU.");
     set(["fps", "fp_control", "voice_lab", "build_viewer", "dealer_choice"],
         PCONLY, "Needs keyboard / mouse (voice lab uses the mic) \u2014 PC.");
@@ -17984,7 +18073,9 @@ function _hardResetEntities() {
     // "flat plane" / old flat-room) so it can't haunt the next demo — this was
     // showing up at kaiju start. Isolation stage demos (blank_sandbox, rig_test,
     // robot) re-enter their own floor in start(), which runs AFTER this reset.
-    try { window._stage?.leave?.(); } catch {}
+    // Only the stage's things go. leave() would also end the isolation, and at this point that is the NEXT demo's, set a
+    // moment ago: every demo that asked for an empty stage ran with the landscape around it.
+    try { window._stage?._clear?.(); } catch {}
     try {
         for (const e of (renderBridge.getVisibleEntities?.() || [])) {
             if (e?.kind === "stage_floor") { try { router.exec({ type: "entity:despawn", id: e.id }); } catch {} }
@@ -18133,7 +18224,10 @@ const _engineContext = {
     // ---- Read-only queries ----
 
     getSurfaceY(x, z) {
-        try { return world.surfaceHeightAt?.(x, z) ?? null; }
+        // This asked for world.surfaceHeightAt, which has never been there, so every demo was told null and stood its
+        // creatures at a made-up height. Null is now the answer only where the ground is not on show.
+        if (_stageHidesBackground()) return null;
+        try { return world.groundAt(x, z); }
         catch { return null; }
     },
 
@@ -18214,8 +18308,10 @@ async function _loadOneDemoFile(file, cacheBuster, showcaseDemos) {
         const mod = await import(url);
         const def = mod.default;
         if (!def || typeof def !== "object") { console.warn("[demos_code] " + file + " — no default export, skipped"); return null; }
-        const id = def.id || file.replace(/\.js$/, "");
-        if (showcaseDemos && !showcaseDemos.includes(id)) return null;   // showcase allowlist filter
+        const own = def.id || file.replace(/\.js$/, "");
+        // Three files share their name with a demo built in here, and picking one of them opened the other.
+        const id = DEMO_MODES.some(m => !m._discovered && m.id === own) ? own + "_file" : own;
+        if (showcaseDemos && !showcaseDemos.includes(own)) return null;   // showcase allowlist filter
         if (DEMO_MODES.some(m => m._discovered && m.id === id)) return id;   // already loaded (don't duplicate)
         const label = def.label || id.toUpperCase();
         const hint  = def.hint  || "code demo";
@@ -18226,7 +18322,7 @@ async function _loadOneDemoFile(file, cacheBuster, showcaseDemos) {
             category:  def.category,   // v593 — lets HA panels (etc.) group into their own menu section
             // v462 — carry through the metadata flags the demo manager reads.
             isolation: def.isolation, minimap: def.minimap, autoplay: def.autoplay,
-            terrain: def.terrain, kaijuSim: def.kaijuSim,
+            terrain: def.terrain, kaijuSim: def.kaijuSim, view: def.view,
             displayOrder: def.displayOrder,   // v717 — preserved for the post-load sort
             start: () => { try { def.start?.(_engineContext); } catch (e) { console.error("[demos_code:" + id + "] start:", e); } },
             stop:  () => { try { def.stop?.(_engineContext);  } catch (e) { console.error("[demos_code:" + id + "] stop:",  e); } },
@@ -18325,14 +18421,24 @@ async function _loadDemosFastThenBoot() {
 }
 _loadDemosFastThenBoot();
 
+// Where the camera starts in a demo that does not place it: above the middle of the world and looking at it, which is
+// where those demos put their things. A demo's own `view` changes any part of it, and `view.ground` asks for a height
+// above the ground instead of a fixed one. Before this the camera stayed where the last demo, or the random spot of the
+// start, had left it, and a demo could open with everything out of sight.
+const _DEMO_VIEW = { x: 0, y: 60, z: 80, yaw: 0, pitch: -0.32 };
+
 const demoManager = {
-    modeIdx: 0,
-    get current() { return DEMO_MODES[this.modeIdx]; },
+    // The demo that is running, itself and not its place in DEMO_MODES: that list is sorted again, and grows, while the
+    // demos load, and a place in it then named another demo. Its tick ran behind the title of the one that was picked.
+    current: DEMO_MODES[0],
+    /** What the menu holds now; the demos of demos_code/ come in after the start. */
+    list: () => DEMO_MODES.map((m) => ({ id: m.id, label: m.label, external: !!m.external, random: !!m.handsOver })),
     cycle() {
         const prev = this.current;
         prev.stop();
-        do { this.modeIdx = (this.modeIdx + 1) % DEMO_MODES.length; } while (this.current.external);   // v544 — skip external (new-tab) demos
-        const next = this.current;
+        let i = DEMO_MODES.indexOf(prev);
+        do { i = (i + 1) % DEMO_MODES.length; } while (DEMO_MODES[i].external);   // v544 — skip external (new-tab) demos
+        const next = this.current = DEMO_MODES[i];
         // v337 — apply demo isolation BEFORE start(). Most demos default
         // to "quiet" (kaiju AI + civ sim + spawn checks paused); a small
         // set declare isolation:"active" to keep background activity
@@ -18356,6 +18462,7 @@ const demoManager = {
         _applyNarrativeVisibility(next.id);
         // v598 — gate the contextual rail for the cycled-to demo
         try { applyDemoMenus(next); } catch (e) { console.warn("[demoMenus]", e?.message); }
+        this._placeCamera(next);
         next.start();
         this._updateButton();
         console.log(`[DEMO] switched ${prev.id} -> ${next.id} (isolation=${window._demoIsolation})`);
@@ -18389,8 +18496,7 @@ const demoManager = {
         // to leave the demo running, they don't click it again.
         const prev = this.current;
         prev.stop();
-        this.modeIdx = idx;
-        const next = this.current;
+        const next = this.current = chosen;
         // v337 — apply isolation
         this._applyIsolation(next);
         // v598 — show only the menus this demo uses (Civs/Kaiju/Assets/
@@ -18405,10 +18511,21 @@ const demoManager = {
         // Round 43h - hard reset live entities + narrative visibility
         _hardResetEntities();
         _applyNarrativeVisibility(next.id);
+        this._placeCamera(next);
         next.start();
         this._updateButton();
         console.log(`[DEMO] set to ${next.id} (isolation=${window._demoIsolation})`);
         window.audioManager?.announce?.(`${next.label.replace(/_/g, " ")} engaged`);
+    },
+    /** Put the camera where this demo starts (see _DEMO_VIEW). All five numbers are written, so a camera that a demo
+     *  left at no number at all is found again too. The empty stage is the one that keeps the view it is given: the
+     *  page opens with it, and ?cam= and resumeCamera ask for a view of their own there. */
+    _placeCamera(demo) {
+        if (demo.id === "blank_sandbox" && [camera.position.x, camera.position.y, camera.position.z, camera.yaw, camera.pitch].every(Number.isFinite)) return;
+        const v = { ..._DEMO_VIEW, ...demo.view };
+        camera.position.x = v.x; camera.position.z = v.z;
+        camera.position.y = v.ground === undefined ? v.y : world.groundAt(v.x, v.z) + v.ground;
+        camera.yaw = v.yaw; camera.pitch = v.pitch;
     },
     /** v337 — set the global isolation flag from a demo's declaration.
      *  Default is "quiet" — most demos want a still background. Demos
@@ -18808,12 +18925,10 @@ window.demoAction = (id, args) => demoManager.fireAction(id, args || {});
 
 // Definable demo order: demos with a numeric `setPos` sort to the front in
 // ascending order; everything else keeps its original order behind them. Stable
-// (Chrome's sort is stable), so unpositioned demos never reshuffle. Re-syncs the
-// active index so an in-flight demo isn't lost when discovered demos re-sort.
+// (Chrome's sort is stable), so unpositioned demos never reshuffle. The demo that is
+// running is not affected: demoManager holds the demo, not its place in this list.
 function _applyDemoOrder() {
-    const curId = demoManager.current && demoManager.current.id;
     DEMO_MODES.sort((a, b) => (a.setPos == null ? 1e9 : a.setPos) - (b.setPos == null ? 1e9 : b.setPos));
-    if (curId) { const ni = DEMO_MODES.findIndex(d => d.id === curId); if (ni >= 0) demoManager.modeIdx = ni; }
 }
 window._applyDemoOrder = _applyDemoOrder;
 _applyDemoOrder();
@@ -19320,7 +19435,7 @@ playerEnergy.setShakeHandler((dmg) => {
 
 // Show cockpit when entering FP, hide on observer
 camera._onModeChange = (mode) => {
-    if (mode === "fp") mechCockpit.show();
+    if (mode === "fp" && !demoManager.current?.onFoot) mechCockpit.show();   // a demo with onFoot walks as a person, not in a mech
     else mechCockpit.hide();
 };
 
@@ -20565,7 +20680,7 @@ async function populateModels(force = false) {
 // Count helpers for the Settings panel status display.
 async function countAssetsLoaded() {
     try {
-        const r = await fetch("/assets/list");
+        const r = await fetch("/assets/list?meshes=1");
         const j = await r.json();
         return j.ok ? j.assets.length : 0;
     } catch { return 0; }
@@ -20844,7 +20959,7 @@ console.log(`[showcase] first-run creature showcase is ${_showcaseEnabled ? "ON"
             window._navPad = np;
             // keyboard nav: mirrors the pad button titles. Ignored while typing or when a demo owns WASD (fp/kaiju drive).
             const KEYMAP = { KeyA:"left", ArrowLeft:"left", KeyD:"right", ArrowRight:"right", KeyR:"up", PageUp:"up",
-                KeyF:"down", PageDown:"down", Equal:"in", NumpadAdd:"in", Minus:"out", NumpadSubtract:"out",
+                PageDown:"down", Equal:"in", NumpadAdd:"in", Minus:"out", NumpadSubtract:"out",
                 KeyW:"rotUp", KeyS:"rotDown", KeyQ:"rotLeft", KeyE:"rotRight", Home:"recenter", Backspace:"orient" };
             window.addEventListener("keydown", (e) => {
                 const tgt = e.target;
@@ -21047,8 +21162,8 @@ console.log("[GRAVITY-WARP] type 'gravity.ceiling()' / .wallLeft() / .wallRight(
 // Round 241 — underwater swimming. Reads room.water depth; when the
 // player's eye drops below the water surface (depth >= 3 + submerged),
 // applies swim physics: buoyancy, Space=up, Shift=down, halved walk
-// speed, suppressed fall damage. Adds a blue tint via the CanvasFilter
-// "submerged" slot. Couples with SpaceSuit — submerged is treated as
+// speed, suppressed fall damage. Tints the picture blue-green (simulation/
+// pictureTint.mjs). Couples with SpaceSuit — submerged is treated as
 // vacuum for O2 drain ("holding breath").
 const swimMode = new SwimMode({
     camera,
@@ -21161,6 +21276,34 @@ window.kaijuCity = {
     unbuildCity: () => cityGen.unbuild(),
 };
 console.log("[KAIJU-CITY] type 'kaijuCity.start()' to begin · '.damage(5)' to shrink · '.stats()' for status");
+
+// The places of the land have names, shown when you arrive (world/places.mjs finds them, world/placeNames.mjs names them, ui/placeTitle.mjs shows one). A language model writes the names when one answers, such as Dory;
+// otherwise the engine does. Only where the engine's own land is on the screen, plus the city when there is one.
+const placeNames = new PlaceNames({
+    storage: (() => { try { return localStorage; } catch { return null; } })(),
+    ask: (system, prompt) => ollama.generate(prompt, { system, temperature: 0.8, num_predict: 90, timeoutMs: 180000, idleTimeoutMs: 180000 }),      // a slow one is not waited for on the screen
+});
+const placeTitle = new PlaceTitle(), _placeAtlas = new Atlas(world);
+const placeGuide = new PlaceGuide({ names: placeNames, show: (a) => { placeTitle.show(a); narrativeBox.push(a.line ? `${a.name}. ${a.line}` : a.name, { color: "cyan" }); } });
+const _placesNear = () => {
+    const at = camera.position, c = cityGen._lastStamp, b = cityGen.buildings, city = c && b.length ? [{ id: `city${c.seed}:${c.centerX},${c.centerZ}`, kind: "city", x: c.centerX, z: c.centerZ, y: c.groundY, radius: Math.max(24, c.radius), buildings: b.length, tallest: Math.max(...b.map((h) => h.h)) }] : [];
+    return [...city, ..._placeAtlas.near(at.x, at.z)];
+};
+const _placeHere = () => placeGuide.here ?? _placesNear().filter((p) => Math.hypot(p.x - camera.position.x, p.z - camera.position.z) < p.radius).sort((p, q) => p.radius - q.radius)[0] ?? null;
+window.placeNames = {
+    isOn:   () => { try { return localStorage.getItem("voxelengine.placeNames") !== "0"; } catch { return true; } },
+    set:    (on) => { try { localStorage.setItem("voxelengine.placeNames", on ? "1" : "0"); } catch {} placeNames.on = !!on; if (!on) placeTitle.hide(); },
+    here:   () => { const p = _placeHere(); return p && { ...p, ...placeNames.of(p) }; },
+    list:   () => _placesNear().map((p) => ({ ...p, ...placeNames.of(p) })),
+    rename: (name, line = "") => { const p = _placeHere(); if (!p || !placeNames.rename(p, name, line)) return null; placeTitle.show(placeNames.of(p)); return placeNames.of(p); },
+    forget: () => placeNames.forget(),
+};
+placeNames.on = window.placeNames.isOn();
+setInterval(() => {
+    if (!placeNames.on || document.hidden || _stageHidesBackground() || skyRenderer.mode) return;      // mode 1 is a sky seen from space
+    placeGuide.step(camera.position, _placesNear());
+}, 500);
+console.log("[PLACES] placeNames.here() · .list() · .rename('Mount Bob') names the place you are at · .forget()");
 
 // Round 340 (v2259) — box3d rigid-body DESTRUCTION layer for the kaiju city. OPT-IN and defensive: when off
 // (default) kaijuCity behaves exactly as before. When on (kaijuBox3d.enable(), needs a built WASM +
@@ -21942,16 +22085,12 @@ window.pip = {
     }
 })();
 
-// Round 238 — day/night cycle. Full 24-hour rotation in 4 minutes by
-// default. Tints + darkens the canvas via the CanvasFilter "lighting"
-// slot so vision modes (NVG, flashlight) actually become essential
-// at night. Dungeons can pin a fixed hour via "time_of_day" in the
-// Ollama layout (e.g., "haunted catacombs at midnight").
-const dayNightCycle = new DayNightCycle({
-    ollamaLevelGen,
-    secondsPerDay: 240,
-    startHour: 12,
-});
+// Round 238 — the hour of the day, for everything that asks in hours.
+// It reads and sets the SUN's clock (weatherSystem, window.dayNight) and
+// has none of its own, tints the picture by the hour (blue at night), and
+// lets dungeons pin a fixed hour via "time_of_day" in the Ollama layout
+// (e.g., "haunted catacombs at midnight").
+const dayNightCycle = new DayNightCycle({ sun: weatherSystem, ollamaLevelGen });
 // Round 269 — expose for BotManager (which doesn't have a direct ref)
 // to read the current period for midnight-wander behavior.
 window._dayNight = dayNightCycle;
@@ -21969,9 +22108,10 @@ window.time = {
     hour:   () => dayNightCycle.getHour(),
     period: () => dayNightCycle.getPeriod(),
     stats:  () => dayNightCycle.getStats(),
+    getHour: () => dayNightCycle.getHour(), getDarkness: () => Math.max(0, -weatherSystem.sunDir[1]),   // 0 by day, 1 at midnight: the aquarium and the ocean demo have always asked for these two, so their fish and plankton never glowed at night
 };
 // v532 — match the engine sky to your real-world location: the device clock
-// sets time-of-day (sun position via DayNightCycle), and Open-Meteo current
+// sets time-of-day (the sun, via DayNightCycle), and Open-Meteo current
 // weather sets the weather state. Geolocation (HTTPS + permission) is only
 // needed for weather; daylight works from the device clock alone.
 window.irl = {
@@ -22892,8 +23032,7 @@ try { installWake(); } catch (e) { console.warn("[wake] install failed:", e?.mes
 
 // Round 245 — weather overlays. Tied to time-of-day by default (mist
 // at dawn, rain at dusk), can be overridden by Ollama via layout.weather.
-// Adds rain/snow particles and tint filters via the CanvasFilter
-// "weather" slot, composed between submerged and lighting.
+// Adds rain/snow particles and a tint (simulation/pictureTint.mjs).
 const weather = new Weather({
     camera, particles, ollamaLevelGen,
     kpop,
@@ -25641,7 +25780,8 @@ _schema.push({ id: "lava", label: "Lava", icon: "🌋", controls: [
     // v4481 -- THE HINT SAID "(and memory blocks)" AND MEMORY BLOCKS GET NONE OF IT. The voxel shader gates the
     // boost on smoothstep(0.85, 0.95, MAX CHANNEL), and MEMORY is [0.85, 0.35, 0.85] -- max channel exactly 0.85,
     // exactly the smoothstep's lower edge, so its multiplier is 1.0. The gate is a SATURATION test wearing the
-    // word "emissive" (#144's family), which is why it boosts SAND, SNOW, FLOWING_WATER, ICE and SCREEN instead.
+    // word "emissive" (#144's family), which is why it boosts SNOW, FLOWING_WATER, ICE and SCREEN instead. (SAND was
+    // the fifth until 2026-12-24, when the owner had its glow turned off.)
     { id: "lavaGlow", label: "Glow brightness", hint: "Emissive boost for lava and other fully saturated blocks (NOT memory: its max channel is 0.85, the gate's lower edge)", type: "slider", min: 1, max: 6, step: 0.1,
       get: () => { try { return renderer.emissiveBoost ?? 2.5; } catch { return 2.5; } },
       set: (v) => { try { renderer.emissiveBoost = v; } catch {} } },
@@ -30306,6 +30446,7 @@ const _lightPool = Array.from({ length: 8 }, () => ({ x: 0, y: 0, z: 0, r: 1, g:
 const _csmFwd = { x: 0, y: 0, z: 0 }, _csmRight = { x: 0, y: 0, z: 0 }, _csmUp = { x: 0, y: 0, z: 0 };
 const _csmParm = { position: null, forward: _csmFwd, up: _csmUp, right: _csmRight, fovY: 0, aspect: 1 };
 let _xrFrame = null;                     // v4179 -- the XRFrame for THIS frame; null outside a session
+const _statusFx = { hudMounted: false, errorLogged: false };   // read below as main._hudMounted, and nothing here is called main: the badges never drew and every frame threw
 
 function loop(t, xrFrame) {
     // v1674 — schedule the NEXT frame FIRST. Previously raf was only at the BOTTOM of the loop, so the throttle
@@ -30375,6 +30516,8 @@ function loop(t, xrFrame) {
 
     // v332 — chunk streaming. Cheap early-return when disabled, and while a stage hides the ground.
     chunkStreamer.tick(!_stageHidesBackground());
+    renderer.farGround = _hillsShown() ? farGround : null;
+    if (renderer.farGround) farGround.update(camera.position);
 
     // v430 — spread hydraulic-erosion tile generation across frames,
     // ahead of the camera, so crossing into a new 128-unit tile no longer
@@ -30656,9 +30799,9 @@ function loop(t, xrFrame) {
             statusEffectsModule.tickAll(window._extraRangedTargets, dt * 1000);
             // v770 — draw floating icon HUD over affected units.
             // Lazy mount the first time we have a target list + camera.
-            if (!main._hudMounted) {
+            if (!_statusFx.hudMounted) {
                 statusEffectsHud.mount(window.camera || window._camera, canvas);
-                main._hudMounted = true;
+                _statusFx.hudMounted = true;
             }
             // v773 — also show effects on civs. CivilizationManager
             // already ticks civ effects from its own loop; HUD just
@@ -30672,9 +30815,9 @@ function loop(t, xrFrame) {
         }
     } catch (e) {
         // Status-effect bugs shouldn't crash the tick loop
-        if (!main._statusEffectErrorLogged) {
+        if (!_statusFx.errorLogged) {
             console.warn("[statusEffects] tick failed:", e?.message);
-            main._statusEffectErrorLogged = true;
+            _statusFx.errorLogged = true;
         }
     }
 
@@ -31610,7 +31753,7 @@ function loop(t, xrFrame) {
                     up.y = right.z * fwd.x - right.x * fwd.z;
                     up.z = right.x * fwd.y - right.y * fwd.x;
                     _csmParm.position = camera.position;               // buildLightMatrices consumes synchronously
-                    _csmParm.fovY   = camera.fovY ?? Math.PI / 4;
+                    _csmParm.fovY   = camera.fov ?? Math.PI / 4;
                     _csmParm.aspect = canvas.width / canvas.height;
                     csm.buildLightMatrices(_csmParm, renderer.sunDir);
                     for (let i = 0; i < csm.getNumCascades(); i++) {
@@ -31660,9 +31803,10 @@ function loop(t, xrFrame) {
         // v442 — instanced grass. Previously this was ONLY drawn in the
         // TV-wall branch, so in the normal single-view path grass never
         // rendered at all ("is there grass?" — yes, it just wasn't shown).
-        if (!_stageClean) {
+        if (!_stageClean && !world.flat) {   // a flat floor laid for a demo is bare
             vegetation.render(camera, t / 1000, {
                 hasGround: _hasGround,
+                noOutline: true,
                 sunDir:   renderer.sunDir,
                 fogColor: renderer.fogColor,
                 fogNear:  renderer.fogNear,
@@ -31675,6 +31819,7 @@ function loop(t, xrFrame) {
             // as a second call site at all (v442's note): the normal single-view path renders here too.
             mossPatches.render(camera, t / 1000, {
                 hasGround: _hasGround,
+                noOutline: true,
                 sunDir:   renderer.sunDir,
                 fogColor: renderer.fogColor,
                 fogNear:  renderer.fogNear,
@@ -31693,6 +31838,10 @@ function loop(t, xrFrame) {
         // LEQUAL passes only at pixels not covered by terrain. Cheap
         // and correct. (Kept on a clean stage as a neutral backdrop.)
         profStart("render.sky+atmosphere");
+        // Grass and moss have marked their pixels in the picture's alpha (no outline there, render/bloomPass.js). What is
+        // see-through and drawn over them leaves the mark alone, and what is solid replaces it.
+        const markStays = (on) => gl.colorMask(true, true, true, !on);
+        markStays(true);
         // v462 — no sky on an exclusive void stage (it would paint over the
         // solid backdrop and reintroduce "atmosphere" into the blank sandbox).
         if (window._demoIsolation !== "exclusive") skyRenderer.render(camera);
@@ -31712,6 +31861,7 @@ function loop(t, xrFrame) {
         if (!_stageClean && cloudVolume && cloudVolume.enabled) {
             try { cloudVolume.setSun(skyRenderer.getSunDir(), skyRenderer.getSunColor ? skyRenderer.getSunColor() : undefined); cloudVolume.setSkyTint(skyRenderer.getHorizonColor()); cloudVolume.render(camera); } catch (e) {}
         }
+        markStays(false);
         profEnd("render.sky+atmosphere");
         profStart("render.debris+markers");
         if (!_stageClean) {
@@ -31722,7 +31872,7 @@ function loop(t, xrFrame) {
             civMarkerRenderer.render(civManager, camera);
             kaijuMarkerRenderer.render(kaijuManager, camera);
         }
-        highlight.render(camera);
+        if (!_stageClean) highlight.render(camera);   // no box round a block that is not shown
         selectionHighlight.render(camera);   // v613 — persistent cyan box for clicked voxel
         // v401 — GPU particle system. Update + render alongside debris
         // so the same blend/depth-write state expectations hold. The
@@ -31730,7 +31880,7 @@ function loop(t, xrFrame) {
         // camera class exposes them.
         if (gpuParticles?.isSupported()) {
             gpuParticles.update(dt);
-            gpuParticles.render(camera);
+            markStays(true); gpuParticles.render(camera); markStays(false);
         }
         profEnd("render.debris+markers");
         if (entityRenderer) {
@@ -31804,14 +31954,14 @@ function loop(t, xrFrame) {
         // v459 — water is its own pass (not part of renderer.render), so it
         // leaked into clean demos even after the terrain was hidden. Skip it
         // on a clean stage so the empty room has no stray water surfaces.
-        if (!_stageClean) waterRenderer.render(camera, t / 1000);
+        if (!_stageClean) { markStays(true); waterRenderer.render(camera, t / 1000); markStays(false); }
         profEnd("waterRender");
         // Round 23 — particles render last so alpha blends over
         // everything (terrain, water, entities)
         profStart("particlesRender");
         // v463 — an exclusive void stage (blank sandbox) shows no particles, so
         // leftover weather (snow/rain) from a prior demo can't bleed in.
-        if (gfxSettings.get("particles") && window._demoIsolation !== "exclusive") particles.render(camera);
+        if (gfxSettings.get("particles") && window._demoIsolation !== "exclusive") { markStays(true); particles.render(camera); markStays(false); }
         profEnd("particlesRender");
 
         // v341 — splat render. Draws after particles (which are also
@@ -32006,7 +32156,9 @@ function loop(t, xrFrame) {
         renderer.smoothTerrain = gfxSettings.get("mc_terrain");   // v434
         profStart("postProcess.bloom");
         // v359 — quality preset can toggle bloom at runtime. _enabled
-        // is set on bloomPass by the QualityPresetPanel mount logic.
+        // is set on bloomPass by the QualityPresetPanel mount logic, and
+        // read by apply() itself.
+        bloomPass.setView(camera.getViewProjMatrix());
         const _phOn = !!(phosphorPass && phosphorPass.ok && phosphorPass.enabled);
         // screen-space anti-aliasing -- opt-in (ui/graphicsSettings.js "fxaa", default off; the retro/CRT
         // look this tree leans on often reads aliasing as in-theme rather than a defect).
@@ -32041,14 +32193,14 @@ function loop(t, xrFrame) {
                 bloomPass.outputFBO = null;
             }
             phosphorPass.render(performance.now());  // CRT shader -> screen
-        } else if (_fxOn && bloomPass._enabled !== false) {
+        } else if (_fxOn) {
             bloomPass.outputFBO = aaPass.inputFBO;
             bloomPass.apply();                           // composite the frame into the fxaa FBO
             bloomPass.outputFBO = null;
             aaPass.render();                             // FXAA or SMAA -> screen (outputFBO left null)
         } else {
             bloomPass.outputFBO = null;
-            if (bloomPass._enabled !== false) bloomPass.apply();
+            bloomPass.apply();                           // with Bloom switched off too: only the glow is left out. Skipped, as it was until v4952, the screen stayed black.
         }
         profEnd("postProcess.bloom");
         // Clear overlay when wall is off
@@ -32229,11 +32381,13 @@ function loop(t, xrFrame) {
     kaijuMode.tick(dt);
     // Round 253 — kaiju sandbox (city destruction game mode)
     kaijuSandbox.tick(dt);
-    // Round 238 — day/night cycle (hour progression + filter + clock HUD)
-    dayNightCycle.tick(dt);
+    // Round 238 — the hour (a level's pin + tint + clock HUD)
+    dayNightCycle.tick();
     // Round 245 — weather (ticked after day/night so time.hour() is fresh
     // when Weather decides what kind to apply)
     weather.tick(dt);
+    // the tint of the hour, the weather and the water, for the last draw of the next frame
+    if (bloomPass.tintAway !== PictureTint.current()) { bloomPass.tintAway = PictureTint.current(); frameDirty.markDirty("tint"); }
     // Round 276 — tree regrowth (consumed trees re-sprout on a 25s timer)
     treeSpawner.tickRegrowth();
     // Round 280 — sapling growth animation (0.5 → 0.75 over 4s)

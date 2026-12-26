@@ -89,6 +89,7 @@ uniform vec3  uCamPos;
 uniform vec3  uFogColor;
 uniform float uFogNear;
 uniform float uFogFar;
+uniform float uKeep;    // as in render/vegetation.js: 0 = no outline on this pixel
 
 void main() {
     // A hummock reads as roughly upward-facing everywhere on it; cheap lambert against the sun + ambient,
@@ -103,7 +104,7 @@ void main() {
     float fog = clamp((dist - uFogNear) / max(1.0, uFogFar - uFogNear), 0.0, 1.0);
     col = mix(col, uFogColor, fog);
 
-    oColor = vec4(col, 1.0);
+    oColor = vec4(col, uKeep);
 }`;
 
 export class MossPatches {
@@ -126,6 +127,7 @@ export class MossPatches {
         this._u = {
             viewProj: gl.getUniformLocation(this._program, "uViewProj"),
             camPos:   gl.getUniformLocation(this._program, "uCamPos"),
+            keep:     gl.getUniformLocation(this._program, "uKeep"),
             sunDir:   gl.getUniformLocation(this._program, "uSunDir"),
             fogColor: gl.getUniformLocation(this._program, "uFogColor"),
             fogNear:  gl.getUniformLocation(this._program, "uFogNear"),
@@ -270,13 +272,17 @@ export class MossPatches {
         gl.uniform3fv(this._u.fogColor, env.fogColor || [0.78, 0.65, 0.55]);
         gl.uniform1f(this._u.fogNear, env.fogNear ?? 60.0);
         gl.uniform1f(this._u.fogFar,  env.fogFar  ?? 220.0);
+        gl.uniform1f(this._u.keep, env.noOutline ? 0 : 1);
 
         const cullWas = gl.isEnabled(gl.CULL_FACE);
         if (cullWas) gl.disable(gl.CULL_FACE);
+        const blendWas = gl.isEnabled(gl.BLEND);   // left on by whoever drew last; an alpha of 0 must be written, not blended with
+        if (blendWas) gl.disable(gl.BLEND);
         gl.bindVertexArray(this._vao);
         this._drawn = drawOverGround(gl, this._layer, this._clumpVerts, env.hasGround);
         gl.bindVertexArray(null);
         if (cullWas) gl.enable(gl.CULL_FACE);
+        if (blendWas) gl.enable(gl.BLEND);
     }
 
     setDensity(n) { this.patches = Math.max(0, n | 0); this._buildCenter = null; }
