@@ -1,0 +1,76 @@
+{
+ "gate": "tools/ship/engineCardRun-selfcheck.mjs",
+ "at": "2026-12-26",
+ "tables": [
+  {
+   "title": "the land: milliseconds a picture, half of them within and 3 in 4 within",
+   "columns": [
+    "view",
+    "plain, half",
+    "plain, 3 in 4",
+    "hills, half",
+    "hills, 3 in 4",
+    "hills and trees, half",
+    "hills and trees, 3 in 4"
+   ],
+   "rows": [
+    [
+     "standing on the ground",
+     13.7,
+     14.9,
+     16.2,
+     18.2,
+     16.6,
+     19.5
+    ],
+    [
+     "from a hill",
+     15.9,
+     17,
+     18.2,
+     20.2,
+     17.9,
+     20.1
+    ],
+    [
+     "from high up",
+     12.3,
+     13.2,
+     15.2,
+     17,
+     14.2,
+     16.7
+    ]
+   ],
+   "note": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11), 1920 x 1080; as printed by gate-enginecardrun-004ae2a3-tqmwfa, 2026-12-26"
+  },
+  {
+   "title": "splat-gpu.html: milliseconds a picture",
+   "columns": [
+    "renderer",
+    "splats",
+    "ms"
+   ],
+   "rows": [
+    [
+     "webgl2",
+     50000,
+     4.8
+    ],
+    [
+     "webgl2",
+     500000,
+     72
+    ],
+    [
+     "webgpu",
+     500000,
+     0.8
+    ]
+   ],
+   "note": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11); as printed by gate-enginecardrun-004ae2a3-tqmwfa, 2026-12-26"
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

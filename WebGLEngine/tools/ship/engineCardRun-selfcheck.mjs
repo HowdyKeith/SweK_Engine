@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import { hardwareLadder, climb, probeRenderer, SOFT } from "./hardwareLadder.mjs";
 import { startBridge, openDemos, readKnown, sortFaults, ENGINE_PAGE } from "./pageOpen.mjs";
+import { gateReport } from "./gateReport.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), OUT = path.join(ENG, "rig-out"), t0 = Date.now();
 let fails = 0;
@@ -122,5 +123,9 @@ await section(async () => {
     } finally { await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 5000))]); }
 });
 fs.writeFileSync(path.join(OUT, "engine-card.json"), JSON.stringify(report, null, 1));
+// kept as this gate's report too (written only under SWEK_GATE_REPORT=1, and never where it says NOT RUN). The one on file is the first run on a card, read off its log: gate-enginecardrun-004ae2a3-tqmwfa, 2026-12-26.
+gateReport("tools/ship/engineCardRun-selfcheck.mjs").table("the land: milliseconds a picture, half of them within and 3 in 4 within", ["view", "plain, half", "plain, 3 in 4", "hills, half", "hills, 3 in 4", "hills and trees, half", "hills and trees, 3 in 4"],
+    report.speed.map((r) => [r.view, ...["plain", "hills", "hills and trees"].flatMap((m) => [r[m].half, r[m].threeIn4])]), `${name}, ${W} x ${H}${soft ? ", a rehearsal: means nothing" : ""}`)
+    .table("splat-gpu.html: milliseconds a picture", ["renderer", "splats", "ms"], report.scans.map((s) => [s.backend, s.count, s.frameMs ?? null]), name).write();
 head("THE END"); try { await bridge.stop(); } catch (e) { say(first(e)); }
 end();

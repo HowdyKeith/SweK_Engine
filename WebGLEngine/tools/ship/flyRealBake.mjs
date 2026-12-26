@@ -21,6 +21,7 @@ import crypto from "node:crypto";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { fileURLToPath } from "node:url";
 import { makeRig, restAngles, placeBodies, qrot, qnorm, qmul } from "../../render/flyRealRig.mjs";
+import { rayTriangle } from "../../mesh/meshBVH.mjs";
 
 const HERE = fileURLToPath(import.meta.url), ENG = path.resolve(path.dirname(HERE), "../..");
 export const OUT_DIR = path.join(ENG, "vendor", "flybody");
@@ -134,11 +135,7 @@ function blocked(tree, ox, oy, oz, dx, dy, dz) {
         const near = Math.max(Math.min(x1, x2), Math.min(y1, y2), Math.min(z1, z2), 0), far = Math.min(Math.max(x1, x2), Math.max(y1, y2), Math.max(z1, z2)); if (!(near <= far)) continue;
         const count = info[id * 2 + 1]; if (!count) { stack[sp++] = info[id * 2]; stack[sp++] = id + 1; continue; }
         for (let t = info[id * 2], e = t + count; t < e; t++) {
-            const o = t * 9, ax = tri[o], ay = tri[o + 1], az = tri[o + 2], e1x = tri[o + 3] - ax, e1y = tri[o + 4] - ay, e1z = tri[o + 5] - az, e2x = tri[o + 6] - ax, e2y = tri[o + 7] - ay, e2z = tri[o + 8] - az;
-            const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x, det = e1x * px + e1y * py + e1z * pz; if (det > -1e-14 && det < 1e-14) continue;
-            const inv = 1 / det, tx = ox - ax, ty = oy - ay, tz = oz - az, u = (tx * px + ty * py + tz * pz) * inv; if (u < 0 || u > 1) continue;
-            const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x, v = (dx * qx + dy * qy + dz * qz) * inv; if (v < 0 || u + v > 1) continue;
-            if ((e2x * qx + e2y * qy + e2z * qz) * inv > 1e-5) return true;
+            const d = rayTriangle(ox, oy, oz, dx, dy, dz, tri, t * 9, 1e-14); if (d !== null && d > 1e-5) return true;   // the tree's one ray-triangle test (mesh/meshBVH.mjs): a hit nearer than 1e-5 is the point's own surface
         }
     }
     return false;

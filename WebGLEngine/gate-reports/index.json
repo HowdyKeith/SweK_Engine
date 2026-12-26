@@ -19,6 +19,7 @@
   "detourScale-selfcheck.json",
   "dielectricWalk-selfcheck.json",
   "emitReproducibility-selfcheck.json",
+  "engineCardRun-selfcheck.json",
   "exactHash-selfcheck.json",
   "fingerspell-selfcheck.json",
   "fireSpread-selfcheck.json",
