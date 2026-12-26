@@ -303,8 +303,9 @@ console.log("\n4. *** THE GATE GUARDING THE TABLE CHECKED budgetFor AGAINST budg
     // v4945 -- 15 -> 20: the five gates the merge verdict killed alone at the quick sweep's cap (tools/ship/flyGainOracleSignal, takePlainScale, trainPlainMix,
     // trainPlainScale and trainPlainSize), each timed alone three times, exit 0, and spelled as slowestRun("...") in MEASURED -- the row gateBudget-selfcheck
     // says a new entry owes.
-    ok("...and the twenty entries that do carry runs are each the SLOWEST of them, computed here from the runs",
-        derived.length === 20 && derived.every((k) => MEASURED[k] === localMax(k)) &&
+    // v4953 -- 20 -> 21: tools/ship/doorKinds-selfcheck.mjs, whose basis had stayed at v4815's 11.3 s while the gate grew to 48 s, re-measured alone three times, exit 0.
+    ok("...and the twenty-one entries that do carry runs are each the SLOWEST of them, computed here from the runs",
+        derived.length === 21 && derived.every((k) => MEASURED[k] === localMax(k)) &&
         derived.every((k) => MEASURED_RUNS[k].runs.every((r) => r.code === 0)),
         `${derived.length} rows, ${derived.reduce((n, k) => n + MEASURED_RUNS[k].runs.length, 0)} recorded runs, ` +
         "every one a completion. The maximum is re-implemented in this file rather than read back through " +
@@ -413,7 +414,7 @@ console.log("\n6. *** WHAT THE TABLE'S NUMBERS ACTUALLY MEASURE UP TO, WHICH IS 
         // row beside this one holds the half that matters for safety, none lower. SABOTAGED v4871, each restored and md5-checked:
         // the band's lower edge at 1.0 -> 0 RED (39 of 64 sit at 1.0-1.5x, still a majority: aimed at nothing); its upper edge
         // at 1.2 -> 1 RED, this row; three in four asked rather than one in two -> 1 RED, this row.
-        band(0.7, 1.5) * 2 >= rows.length && Object.keys(MEASURED_RUNS).length === 20,   // 2026-11-30: 13 -> 14, responseCensus; v4938: 14 -> 15, flyGainWayHome; v4945: 15 -> 20, the five gates of section 4's v4945 note
+        band(0.7, 1.5) * 2 >= rows.length && Object.keys(MEASURED_RUNS).length === 21,   // 2026-11-30: 13 -> 14, responseCensus; v4938: 14 -> 15, flyGainWayHome; v4945: 15 -> 20, the five gates of section 4's v4945 note; v4953: 20 -> 21, doorKinds
         `${band(0.7, 1.5)} of ${rows.length} within 1.5x. Four repeated keys, one 24x entry and a tautological ` +
         "guard are all real; 'the table is rotten' would not have survived being measured, and this row is what " +
         "stops the round claiming it.");

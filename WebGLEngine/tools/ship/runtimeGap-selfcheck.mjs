@@ -95,7 +95,7 @@ const rows = R.ranked(c);
     ok("!! *** the pre-tested census gives the plain regex's answer on every row, over the real tree ***", diff.length === 0 && plain.files === c.files,
        diff.length ? "differs on " + diff.map((k) => k + " " + plain.counts[k] + " vs " + c.counts[k]).join(", ") : c.files + " files, 12 rows identical");
     const byRegex = (src) => src.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
-    const other = files.filter((f) => R.strippedOnce(f.path, f.text) !== byRegex(f.text)).map((f) => path.relative(ENG, f.path));
+    const other = files.filter((f) => R.strippedOnce(f.path, f.text) !== byRegex(f.text)).map((f) => path.relative(ENG, f.path).split(path.sep).join("/"));
     const letters = ["/", "/", "*", ":", "\n", "a", " ", "\r"], odd = [];
     let seed = 12345; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x80000000;
     for (let i = 0; i < 40000; i++) { let t = ""; for (let n = 1 + Math.floor(rnd() * 14); n > 0; n--) t += letters[Math.floor(rnd() * letters.length)]; if (R.stripComments(t) !== byRegex(t)) odd.push(JSON.stringify(t)); }

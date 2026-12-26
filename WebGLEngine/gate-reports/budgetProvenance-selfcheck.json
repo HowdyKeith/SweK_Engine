@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/budgetProvenance-selfcheck.mjs",
- "at": "2026-12-11",
+ "at": "2026-12-26",
  "tables": [
   {
    "title": "MEASURED entries against an independent observation, by ratio",
@@ -27,13 +27,13 @@
      "1.5x - 3x",
      1.5,
      3,
-     23
+     22
     ],
     [
      "within 1.5x",
      0.7,
      1.5,
-     46
+     47
     ],
     [
      "MEASURED is LOWER",

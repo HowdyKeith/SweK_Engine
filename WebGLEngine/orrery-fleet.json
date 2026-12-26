@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "d2b118ea253ecb1307df2f0f4d7be1017acf9482",
+ "head": "7758782374445a894e99d3f9245edf391eee8a62",
  "bodies": {
   "abyssal-garden": [
    {
@@ -551,8 +551,8 @@
    },
    {
     "path": "brain/pilotSubCircuitState-selfcheck.mjs",
-    "bytes": 29802,
-    "sha": "d4cc23c4ec8beb962f40866504b88fc497abc964"
+    "bytes": 29808,
+    "sha": "3380ba61375306feb294d37a6ce07d4a96301d4c"
    },
    {
     "path": "brain/reservoirGpu-selfcheck.mjs",
@@ -879,8 +879,8 @@
   "male-cns": [
    {
     "path": "ai-bridge/subAquariumBridge-selfcheck.mjs",
-    "bytes": 30089,
-    "sha": "523672b4140f443d2e9c15050bdf4eabf18b3293"
+    "bytes": 30094,
+    "sha": "3380ba61375306feb294d37a6ce07d4a96301d4c"
    },
    {
     "path": "ai-bridge/subAquariumBridge.js",
@@ -1332,8 +1332,8 @@
    },
    {
     "path": "tools/ship/orreryAuthor-selfcheck.mjs",
-    "bytes": 16753,
-    "sha": "1bd3cbebd7a41254a64d1f71e27626b3e2ca8934"
+    "bytes": 16774,
+    "sha": "3380ba61375306feb294d37a6ce07d4a96301d4c"
    }
   ],
   "papers-stage17": [
@@ -1863,7 +1863,7 @@
    {
     "path": "main.js",
     "bytes": 3902125,
-    "sha": "60ceb3a79b5eb4a8a5431664692568dbf76eef03"
+    "sha": "1c1f71227e5beeb701e3ac0d052ffe5714a3b5aa"
    },
    {
     "path": "make-avatar.html",
@@ -2182,8 +2182,8 @@
    },
    {
     "path": "tools/ship/bomberModels-selfcheck.mjs",
-    "bytes": 18314,
-    "sha": "439027ef78e412c20211af6cd1f7aa62c8b4513c"
+    "bytes": 18316,
+    "sha": "3380ba61375306feb294d37a6ce07d4a96301d4c"
    },
    {
     "path": "tools/ship/boundaryLint-selfcheck.mjs",
@@ -2192,8 +2192,8 @@
    },
    {
     "path": "tools/ship/dogfightModels-selfcheck.mjs",
-    "bytes": 18675,
-    "sha": "d91cce26ae17e45cccfa023432add571a86f840d"
+    "bytes": 18679,
+    "sha": "3380ba61375306feb294d37a6ce07d4a96301d4c"
    },
    {
     "path": "tools/ship/dracoEncode-selfcheck.mjs",
@@ -3016,18 +3016,18 @@
   "zebrafish": [
    {
     "path": "ai-bridge/subAquariumBridge-selfcheck.mjs",
-    "bytes": 30089,
-    "sha": "523672b4140f443d2e9c15050bdf4eabf18b3293"
+    "bytes": 30094,
+    "sha": "3380ba61375306feb294d37a6ce07d4a96301d4c"
    },
    {
     "path": "brain/pilotSubCircuit-selfcheck.mjs",
-    "bytes": 40462,
-    "sha": "0b694fc5db6ce5496fc94d3f50a32af7751861e9"
+    "bytes": 40479,
+    "sha": "3380ba61375306feb294d37a6ce07d4a96301d4c"
    },
    {
     "path": "brain/pilotSubFish-selfcheck.mjs",
-    "bytes": 22089,
-    "sha": "d4cc23c4ec8beb962f40866504b88fc497abc964"
+    "bytes": 22091,
+    "sha": "3380ba61375306feb294d37a6ce07d4a96301d4c"
    },
    {
     "path": "tools/fishCircuit-selfcheck.mjs",

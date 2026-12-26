@@ -234,6 +234,11 @@ export const DEFAULT_BUDGET_MS = SLOWEST_GENERAL.ms * HEADROOM;
  *    check that reports bad data unreachable.
  */
 export const MEASURED_RUNS = Object.freeze({
+    // v4953 -- 11,303 ms at v4815, four times that now: the gate looks for a door for every tool that nothing calls, and there are 48 of them. Three runs alone, `date +%s%N` around the process, exit status captured.
+    "tools/ship/doorKinds-selfcheck.mjs": Object.freeze({
+        observedHere: true, at: "v4953",
+        runs: Object.freeze([{ ms: 45946, code: 0 }, { ms: 47746, code: 0 }, { ms: 48134, code: 0 }]),
+    }),
     // v4945 -- the five gates of the MEASURED block's v4945 entry, run here alone, three passes of the five in turn, `date +%s%N` around the process, exit status captured.
     "tools/ship/flyGainOracleSignal-selfcheck.mjs": Object.freeze({
         observedHere: true, at: "v4945",
@@ -631,7 +636,7 @@ export const MEASURED = {
     // its own x2 budget on this run, so it was stale rather than wrong in kind -- the contended reading is kept
     // per this table's own convention (claimTrace, stability above: "for a BUDGET the observed worst is the
     // conservative choice").
-    "tools/ship/doorKinds-selfcheck.mjs":                  11303,  // -> lowered to observed 11303ms at v4815 (basis was 212608); the full selfchecks.mjs run and the alone sweep readings agree
+    "tools/ship/doorKinds-selfcheck.mjs":           slowestRun("tools/ship/doorKinds-selfcheck.mjs"),   // exit 0 x3, v4953; lowered to 11303 at v4815 (basis was 212608), and the gate has outgrown that
     "physics/astroparticle/jeans-selfcheck.mjs":           98899,
     "tools/render-qa/terminatorOracle-selfcheck.mjs":      91559,
     "tools/roundhouse/zeroRangeSweep-selfcheck.mjs":       70538,

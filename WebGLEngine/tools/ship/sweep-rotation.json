@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-26T15:20:25.177Z",
+ "at": "2026-12-26T16:10:23.630Z",
  "poolAt": "2026-12-25T23:49:09.451Z",
  "poolHorizon": "2026-11-27T17:58:53.294Z",
  "budgetMs": 3000,
@@ -5587,6 +5587,13 @@
    "at": "2026-10-06T16:53:24.583Z"
   },
   {
+   "gate": "tools/ship/budgetProvenance-selfcheck.mjs",
+   "ms": 66,
+   "code": 0,
+   "priorMs": 62,
+   "at": "2026-12-26T16:10:20.259Z"
+  },
+  {
    "gate": "tools/ship/buildSubShipChanges-selfcheck.mjs",
    "ms": 871,
    "code": 0,
@@ -7517,6 +7524,13 @@
    "code": 0,
    "priorMs": 20024,
    "at": "2026-09-09T17:59:42.840Z"
+  },
+  {
+   "gate": "tools/ship/gateBudget-selfcheck.mjs",
+   "ms": 51,
+   "code": 0,
+   "priorMs": 311,
+   "at": "2026-12-26T16:10:20.469Z"
   },
   {
    "gate": "tools/ship/gateMutation-selfcheck.mjs",
@@ -9940,10 +9954,10 @@
   },
   {
    "gate": "tools/ship/runtimeGap-selfcheck.mjs",
-   "ms": 3169,
+   "ms": 3012,
    "code": 0,
-   "priorMs": 3944,
-   "at": "2026-12-26T14:49:00.324Z"
+   "priorMs": 3169,
+   "at": "2026-12-26T16:10:23.630Z"
   },
   {
    "gate": "tools/ship/seatMove-selfcheck.mjs",

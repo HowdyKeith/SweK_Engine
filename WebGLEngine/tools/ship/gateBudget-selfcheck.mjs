@@ -94,7 +94,8 @@ const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "
     // row because main's table has no such column -- the concept is this line's, added at v4456 -- so it is
     // bare by construction rather than by neglect. Exactly one entry arrived and exactly one is owed; a seed
     // that moved by more than the arrivals would mean something else had gone bare.
-    const BARE_BASELINE_V4581 = 51;
+    // v4953 -- 51 -> 50: tools/ship/doorKinds-selfcheck.mjs was re-measured and carries its runs now, so the seed falls with it.
+    const BARE_BASELINE_V4581 = 50;
     ok("!! *** the number of budgets with no recorded runs may only fall ***",
         bareNames.length <= BARE_BASELINE_V4581,
         bareNames.length + " of " + names.length + " (baseline " + BARE_BASELINE_V4581 + "). A new entry owes a " +
