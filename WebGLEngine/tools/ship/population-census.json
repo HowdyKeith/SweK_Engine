@@ -27,7 +27,7 @@
   "physics/info": 1,
   "physics/jolt": 4,
   "physics/langevin": 1,
-  "physics/learned": 22,
+  "physics/learned": 25,
   "physics/md": 13,
   "physics/mechanics": 38,
   "physics/mesh": 33,
@@ -682,6 +682,9 @@
   "simulation/tomo/volume.js",
   "simulation/verletTentacle.js",
   "simulation/wallFollow.mjs",
-  "simulation/weapons.js"
+  "simulation/weapons.js",
+  "physics/learned/nedoRigidDevice.mjs",
+  "physics/learned/nedoRigidFast.mjs",
+  "physics/learned/nedoRigidWgsl.mjs"
  ]
 }

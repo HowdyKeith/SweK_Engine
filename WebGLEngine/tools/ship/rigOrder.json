@@ -1,509 +1,539 @@
 {
- "version": 1,
- "prefix": "rig",
- "captured": "a list a person edits, by hand, round by round (the chat that builds a round adds its job here); not a tool's output. Declared at v4945 because H119's why names physics/learned/nedoWgslWide.mjs, and a record that names a module declares where it came from.",
- "about": "The order SweK peers take the rig's rounds (2026-11-23). One job per round, so free peers take different rounds at once; the priority IS the order (highest first). hours = rough cost on four workers. Reasons are the value of the answer per hour: cheap flights on stored networks first, then the redraws of the strongest earlier results, then the new prices, then the day-long searches, then the replication of H46.",
- "jobs": [
-  {
-   "round": "72",
-   "priority": 9,
-   "hours": 1.5,
-   "why": "flight only: the twelve stored networks on compass windows they never trained on; cheap, and says whether any later win is brittle",
-   "note": "H72: flight only: the twelve stored networks on compass windows they never trained on; cheap, and says whether any later win is brittle"
-  },
-  {
-   "round": "73",
-   "priority": 8,
-   "hours": 2.5,
-   "why": "flight only: weight noise on the stored networks; cheap, the same question from the other side",
-   "note": "H73: flight only: weight noise on the stored networks; cheap, the same question from the other side"
-  },
-  {
-   "round": "68",
-   "priority": 7,
-   "hours": 1.0,
-   "why": "flight only: the stored networks at 80, 160 and 320 s horizons; cheap",
-   "note": "H68: flight only: the stored networks at 80, 160 and 320 s horizons; cheap"
-  },
-  {
-   "round": "86",
-   "priority": 7,
-   "hours": 2,
-   "why": "redraws H36's population search: cheap (about 1.6 h), runs early",
-   "note": "H86: redraws H36's population search on four new seeds: cheap (about 1.6 h), runs early"
-  },
-  {
-   "round": "93",
-   "priority": 7,
-   "hours": 0.5,
-   "why": "flight only: a second audit of H88's thirteen stored arms on 200 fresh ids; does H88's reading repeat",
-   "note": "H93: H88's thirteen arms on ids 109400-109599, H88's own audit, checks and verdict; part I counts how many of H88's eight printed parts repeat"
-  },
-  {
-   "round": "94",
-   "priority": 7,
-   "hours": 0.25,
-   "why": "flight only: traces of H88's champion against H75's champion, c02, the autopilot and H88's worst seed; where the power goes",
-   "note": "H94: five arms on ids 109600-109639, H15's flight with counters (speed, reverse and coasting shares, yaw, power on dark and lit ticks); descriptive"
-  },
-  {
-   "round": "95",
-   "priority": 7,
-   "hours": 0.75,
-   "why": "flight only: H88's networks in a 0.75 m/s cross-current against still water; does the low-power pilot keep its saving and its subs",
-   "note": "H95: nine arms on ids 109640-109839, dark and lit, still and in setCurrent([0, 0.75]); readings at 0.64"
-  },
-  {
-   "round": "100",
-   "priority": 7,
-   "hours": 1.5,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: NeDO's own training (500,000 steps on its garments, SMPL bodies and VTO motions) on the rig's CUDA card; NOT RUN until the owner has done the five setup steps",
-   "note": "H100: prerequisites (GPU of 10 GB, CUDA PyTorch/Warp/Triton, NeDO at 5f9e94f, the four datasets, prepare_data's caches), then train.py unmodified, then NEDO-REPRO at 5/10/20 on H96's scenes"
-  },
-  {
-   "round": "103",
-   "priority": 7,
-   "hours": 0.25,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: H98's WGSL NeDO network checked and timed on real hardware at 21, 41 and 81 a side (H98's speed was SwiftShader's)",
-   "note": "H103: H98's forward and solver checks on the rig's GPU, then 20 timed calls per side against JavaScript; NOT RUN on a software adapter"
-  },
-  {
-   "round": "104",
-   "priority": 7,
-   "hours": 1.5,
-   "why": "H102's cloth adjudicator over the full 300 steps: does the Roundhouse still accept 10 iterations on DRAPE?",
-   "note": "H104: H102 part I at 300 steps on H101's reference, three sheets in parallel; gates wiring the cloth proposer into the lab"
-  },
-  {
-   "round": "114",
-   "priority": 7,
-   "hours": 1.5,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: H100 at batch size 4 for a GPU with 8 GB (Keith's card); NOT RUN until the owner has done the same five setup steps as H100",
-   "note": "H114: H100 with a GPU of 7680 MiB; train.py unmodified on train-b4.yaml (train.yaml, batch_size 4, one line changed); NEDO-REPRO at 5/10/20 on H96's scenes"
-  },
-  {
-   "round": "119",
-   "priority": 7,
-   "hours": 0.25,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: H98's network as 17 dispatches over the whole card (physics/learned/nedoWgslWide.mjs) against H98's one-workgroup kernel and JavaScript at 21, 41, 81 and 161 a side",
-   "note": "H119: bit-identity of the two kernels on H97's fixtures and the four sheets, then 20 timed calls per side of each; NOT RUN on a software adapter"
-  },
-  {
-   "round": "125",
-   "priority": 7,
-   "hours": 0.75,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: NeDO's whole step on the GPU with one readback per step (physics/learned/nedoResident.mjs) against H119's per-iteration path and JavaScript at 21, 41 and 81 a side, 10 and 20 iterations",
-   "note": "H125: the WGSL gradient against the float64 one (DRAPE's step-20 contact state, pinned sheets), 3 steps per sheet against the float64 step, then 20 timed steps per cell; NOT RUN on a software adapter"
-  },
-  {
-   "round": "132",
-   "priority": 7,
-   "hours": 0.25,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: H131's exact-gradient resident step graded by H131's checks on real hardware",
-   "note": "H132: the exact WGSL gradient vs float64 (DRAPE step 20, two pinned sheets), then 3 resident steps from DRAPE step 20 vs the float64 exact step; NOT RUN on a software adapter"
-  },
-  {
-   "round": "133",
-   "priority": 7,
-   "hours": 0.25,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: the physics lab's own cloth (HANG, TWIST) on the resident step against the per-iteration path it replaced, timed on real hardware",
-   "note": "H133: the lab's makeCloth, resident vs per-iteration (self-contact on, off), HANG 5/10 and TWIST 5/20 iterations, 60 timed steps; NOT RUN on a software adapter"
-  },
-  {
-   "round": "134",
-   "priority": 7,
-   "hours": 0.25,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: NeDO's network in five dispatches (physics/learned/nedoWgslFused.mjs) against H119's seventeen, bit-identity then time",
-   "note": "H134: FUSED vs WIDE bit for bit on H97's 3 fixtures and 4 sheets, then 20 interleaved calls per side at 21, 41, 81, 161; NOT RUN on a software adapter"
-  },
-  {
-   "round": "139",
-   "priority": 7,
-   "hours": 0.25,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: self-contact on the resident step against the lab's per-iteration GPU-DAT path, timed on real hardware (H136 measured only SwiftShader)",
-   "note": "H139: DRAPE (self-contact, 10 it) and FOLD (5 it), 150 steps from rest, resident vs per-iteration GPU DAT; NOT RUN on a software adapter"
-  },
-  {
-   "round": "140",
-   "priority": 7,
-   "hours": 0.5,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: where the resident step lost its speed since H125 (gradient, scene, the lab's wrapper, the harness), timed on real hardware",
-   "note": "H140: arms A-G (H125's sheet; TWIST 20, HANG 10: resident direct, nedo and exact gradient; the lab's resident; lab per-iteration fused and wide) + H125's harness; NOT RUN on software"
-  },
-  {
-   "round": "141",
-   "priority": 7,
-   "hours": 0.5,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: the whole-brain fly LIF model (138,639 neurons, 15M connections, random) on a real card: GPU = CPU spikes, and ms per step against real time",
-   "note": "H141: agreement 180 steps vs the CPU; 1,800 timed steps at drives 1/1000, 1/100, 1/10 (18 steps per dispatch) and 1/100 at 1; NOT RUN on software"
-  },
-  {
-   "round": "142",
-   "priority": 7,
-   "hours": 1.5,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: Shiu et al. 2024's sugar GRNs -> MN9 on the real FlyWire v783 graph, fetched hash-pinned to ~/.swek/flywire (never into the tree)",
-   "note": "H142: fetches ~104 MB once; 30 trials of 1 s at 150 Hz on the 20 sugar GRNs, a silent control, 1,000 steps GPU vs CPU; REPRODUCED if MN9 >= 20 Hz"
-  },
-  {
-   "round": "143",
-   "priority": 7,
-   "hours": 1,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: skipping neurons at rest (flysim's active set and snap) on the real FlyWire graph, GPU and CPU, with H142's sugar stimulus",
-   "note": "H143: GPU A plain, B read-first, C + snap 1e-6; CPU F full, S active set; 10,000 steps each; B must equal A bit for bit; uses H142's data folder"
-  },
-  {
-   "round": "145",
-   "priority": 7,
-   "hours": 1,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: fly-brain.html in headless Chromium on the hardware adapter, handed the real FlyWire files, its own model run against H142's trials",
-   "note": "H145: page loads H142's files via its inputs; seeds 0-4 GPU, 0-1 CPU, 10,000 steps each, must equal H142 to the spike; uses H142's data folder"
-  },
-  {
-   "round": "148",
-   "priority": 7,
-   "hours": 1,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: fly-brain.html's live view timed end to end on the hardware adapter at 90, 900 and Fastest steps a frame, the real FlyWire files loaded",
-   "note": "H148: exact runs seeds 0-4 must equal H142; each setting timed 2,000 -> 32,000 steps; needs Playwright in the runner's engine folder; uses H142's data folder"
-  },
-  {
-   "round": "176",
-   "priority": 7,
-   "hours": 0.5,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: NeDO Web Sim's tiled network kernel (physics/learned/nedoWgslTiled.mjs) against ours from H134, accuracy then time",
-   "note": "H176: TILED vs FUSED; accuracy against the float64 port on 7 cases, 150 paired steps on HANG, DRAPE, TWIST, then 20 interleaved calls per side at 21, 41, 81, 161; NOT RUN on a software adapter"
-  },
-  {
-   "round": "177",
-   "priority": 7,
-   "hours": 0.5,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: the resident NeDO step with contact pairs found on the GPU (physics/learned/nedoResidentPairs.mjs) against the lab's per-iteration path, and direct against indirect dispatch",
-   "note": "H177: DRAPE and FOLD, 5 arms each, TWIST 4 arms, 150 interleaved steps from rest; then 150 paired steps of the new step against H135's on DRAPE and FOLD; NOT RUN on a software adapter"
-  },
-  {
-   "round": "179",
-   "priority": 7,
-   "hours": 0.5,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: H177's self-contact question asked while the cloth touches itself: the resident NeDO step with pairs found on the GPU against the lab's per-iteration path, both with the tiled network",
-   "note": "H179: DRAPE, FOLD, HANG, TWIST, 2 arms, 300 interleaved steps from rest, self-contact on; then 300 paired steps each; NOT RUN on a software adapter"
-  },
-  {
-   "round": "181",
-   "priority": 7,
-   "hours": 0.5,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: H179's comparison where it did not look: the resident NeDO step against the lab's per-iteration path with self-contact off, and with it on at the iteration counts a person sets by hand",
-   "note": "H181: 20 cells (4 sheets at 5, 10, 20 iterations without self-contact, 150 steps; 8 cells with it, 300 steps), 2 arms interleaved from rest, then as many paired steps; NOT RUN on a software adapter"
-  },
-  {
-   "round": "182",
-   "priority": 7,
-   "hours": 0.5,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: the device step's contact force on nearly parallel edges, rewritten (H180's float32 weakness): the force against float64, landings against the lab's own noise, and the time and agreement on the lab's sheets",
-   "note": "H182: 12 landings of a folded sheet, 3 steps, both edge forms; 300 paired steps on 4 sheets; DRAPE and FOLD timed, both forms; NOT RUN on a software adapter"
-  },
-  {
-   "round": "184",
-   "priority": 7,
-   "hours": 0.5,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only, and it settles whether three rounds can be compared at all: the same binding read 26-49% faster in H183 than H181 and H179 timed it, so six mixes change the arms beside it, the run's length, the card's heat and H182's edge form one at a time, with the GPU's own clock to tell waiting from slower execution",
-   "note": "H184: 4 pairless cells x 6 mixes, 300 stamped steps each, plus 180 s of load; the GPU's own clock around the step's pass; NOT RUN on a software adapter"
-  },
-  {
-   "round": "183",
-   "priority": 7,
-   "hours": 0.5,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "GPU only: where the extra time a pairless sheet pays for self-contact goes, the brute-force contact search or the kernels dispatched at the pair buffer's capacity (H181 timed the opening sheet at 12.45 ms a step with self-contact on and 3.45 with it off, though it never forms a pair)",
-   "note": "H183: 6 cells (2 pairless sheets at 5 and 20 iterations on 4 arms, 2 touching at 5 on 2), 150 interleaved steps; arm C leaves the search out, D holds 16; NOT RUN on a software adapter"
-  },
-  {
-   "round": "185",
-   "priority": 7,
-   "hours": 0.5,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "does the card slow its clock when it has gaps between steps, and is the older tree as fast",
-   "note": "H185: does the card slow its clock in the gaps between steps? Old and new tree in one session. Close other GPU programs. About 20 minutes."
-  },
-  {
-   "round": "186",
-   "priority": 7,
-   "hours": 0.5,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "a pair search that skips far blocks, and the next step's commands written while the card is busy",
-   "note": "H186: the device step with a boxed pair search and commands written ahead, on six sheets. Close other GPU programs. About 15 minutes."
-  },
-  {
-   "round": "188",
-   "priority": 7,
-   "hours": 0.3,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "is NeDO worth its time on a soft block: its step on the card against L-BFGS given the same milliseconds",
-   "note": "H188: soft blocks, NeDO on the card against L-BFGS in the same milliseconds. Close other GPU programs. About 10 minutes."
-  },
-  {
-   "round": "189",
-   "priority": 7,
-   "hours": 0.75,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "does the card's clock explain the slow steps, second by second, and does reading it bring the drop on",
-   "note": "H189: the card's clock beside the step time, 90 s runs with gaps. Leave the machine alone meanwhile. About 40 minutes."
-  },
-  {
-   "round": "190",
-   "priority": 7,
-   "hours": 0.1,
-   "target": {
-    "gpu": "required"
-   },
-   "why": "five cloth steps sent without waiting for any of them, the card forming each next start itself",
-   "note": "H190: cloth steps sent without waiting, against one at a time, on four sheets. Close other GPU programs. About 5 minutes."
-  },
-  {
-   "round": "74",
-   "priority": 6,
-   "hours": 6,
-   "why": "redraws the 0.02 baseline every other round is read against (H32's champion)",
-   "note": "H74: redraws the 0.02 baseline every other round is read against (H32's champion)"
-  },
-  {
-   "round": "76",
-   "priority": 5,
-   "hours": 6,
-   "why": "redraws H55 (0.08), the cleanest thrifty effect",
-   "note": "H76: redraws H55 (0.08), the cleanest thrifty effect"
-  },
-  {
-   "round": "77",
-   "priority": 4,
-   "hours": 6,
-   "why": "the new question: a network against the law of its own price (0.04)",
-   "note": "H77: the new question: a network against the law of its own price (0.04)"
-  },
-  {
-   "round": "78",
-   "priority": 3,
-   "hours": 6,
-   "why": "redraws H61 (0.16), the largest margin",
-   "note": "H78: redraws H61 (0.16), the largest margin"
-  },
-  {
-   "round": "80",
-   "priority": 2,
-   "hours": 6,
-   "why": "redraws H50 (0.01), the tie with c02 and the law of its price",
-   "note": "H80: redraws H50 (0.01), the tie with c02 and the law of its price"
-  },
-  {
-   "round": "79",
-   "priority": 1,
-   "hours": 6,
-   "why": "0.06, where the regime between 3 kW and 1.6 kW is chosen",
-   "note": "H79: 0.06, where the regime between 3 kW and 1.6 kW is chosen"
-  },
-  {
-   "round": "71",
-   "priority": 0,
-   "hours": 6,
-   "why": "0.03, between the laws of 0.02 and 0.04",
-   "note": "H71: 0.03, between the laws of 0.02 and 0.04"
-  },
-  {
-   "round": "81",
-   "priority": -1,
-   "hours": 6,
-   "why": "0.12, between the two flown thrifty searches: smooth descent in power or a step",
-   "note": "H81: 0.12, between the two flown thrifty searches: smooth descent in power or a step"
-  },
-  {
-   "round": "83",
-   "priority": -1,
-   "hours": 6,
-   "why": "0.24, where the one-kilowatt pilot meets its floor",
-   "note": "H83: 0.24, where the one-kilowatt pilot meets its floor"
-  },
-  {
-   "round": "82",
-   "priority": -2,
-   "hours": 9,
-   "why": "redraws H58 (price 0): does the 17 kW pilot and its lost subs replicate",
-   "note": "H82: redraws H58 (price 0): does the 17 kW pilot and its lost subs replicate"
-  },
-  {
-   "round": "84",
-   "priority": -2,
-   "hours": 9,
-   "why": "redraws H38's two smaller networks on new seeds: does the pruned-versus-random reading replicate",
-   "note": "H84: redraws H38's two smaller networks on new seeds: does the pruned-versus-random reading replicate"
-  },
-  {
-   "round": "85",
-   "priority": -2,
-   "hours": 9,
-   "why": "a search at price 0.005, between the 17 kW pilot of price 0 and the tie of price 0.01",
-   "note": "H85: a search at price 0.005, between the 17 kW pilot of price 0 and the tie of price 0.01"
-  },
-  {
-   "round": "75",
-   "priority": -3,
-   "hours": 6,
-   "why": "0.32, where the descent in power ends",
-   "note": "H75: 0.32, where the descent in power ends"
-  },
-  {
-   "round": "87",
-   "priority": -3,
-   "hours": 6,
-   "why": "continues H75's four searches at 0.32 from 1800 to 3600 iterations: two seeds were still climbing at 1800",
-   "note": "H87: continues H75's four searches at 0.32 from their stored states, 1800 to 3600 iterations: two seeds were still climbing at 1800"
-  },
-  {
-   "round": "88",
-   "priority": -3,
-   "hours": 6,
-   "why": "0.64, the next doubling after H75: does power keep falling, and does the network keep beating the law of 0.04",
-   "note": "H88: a search at price 0.64, the next doubling after H75: does power keep falling, and does the network keep beating the law of 0.04"
-  },
-  {
-   "round": "89",
-   "priority": -3,
-   "hours": 6,
-   "why": "a warm start at 0.64: H88's search from H75's 0.32 networks instead of wip; was the start what lost two seeds",
-   "note": "H89: H88's search at 0.64 on seeds 26011-26014, each started from H75's 1800-iteration network of the same seed instead of wip: was the start what lost two seeds"
-  },
-  {
-   "round": "90",
-   "priority": -3,
-   "hours": 6,
-   "why": "four new seeds at 0.64: is H88's low-power champion a lucky draw",
-   "note": "H90: H88's search at 0.64 on four new seeds 40001-40004: is H88's low-power champion a lucky draw"
-  },
-  {
-   "round": "91",
-   "priority": -3,
-   "hours": 6,
-   "why": "continues H88's four searches at 0.64 from 1800 to 3600 iterations: were the failed seeds stuck or short",
-   "note": "H91: continues H88's four searches at 0.64 from their stored states, 1800 to 3600 iterations: were the failed seeds stuck or short"
-  },
-  {
-   "round": "92",
-   "priority": -3,
-   "hours": 6,
-   "why": "the search at 0.48, between H75's 0.32 and H88's 0.64: where does the search stop finding the low-power pilot",
-   "note": "H92: H88's search at price 0.48: where between 0.32 and 0.64 does the search stop finding the low-power pilot"
-  },
-  {
-   "round": "65",
-   "priority": -4,
-   "hours": 20,
-   "why": "new seeds at 144 ids: does H41's tie replicate (about a day)",
-   "note": "H65: new seeds at 144 ids: does H41's tie replicate (about a day)"
-  },
-  {
-   "round": "69",
-   "priority": -5,
-   "hours": 24,
-   "why": "hard and easy train sets (two groups of searches, a day or more)",
-   "note": "H69: hard and easy train sets (two groups of searches, a day or more)"
-  },
-  {
-   "round": "67",
-   "priority": -6,
-   "hours": 24,
-   "why": "sigma 0.03 and 3.0 (two groups of searches, a day or more)",
-   "note": "H67: sigma 0.03 and 3.0 (two groups of searches, a day or more)"
-  },
-  {
-   "round": "64",
-   "priority": -7,
-   "hours": 30,
-   "why": "288 train ids (the dearest search)",
-   "note": "H64: 288 train ids (the dearest search)"
-  },
-  {
-   "round": "66",
-   "priority": -8,
-   "hours": 24,
-   "why": "0.005 at 144 ids (about a day)",
-   "note": "H66: 0.005 at 144 ids (about a day)"
-  },
-  {
-   "round": "70",
-   "priority": -9,
-   "hours": 3,
-   "why": "replicates H46 at 800 ids; last on purpose",
-   "note": "H70: replicates H46 at 800 ids; last on purpose"
-  }
- ]
+  "version": 1,
+  "prefix": "rig",
+  "captured": "a list a person edits, by hand, round by round (the chat that builds a round adds its job here); not a tool's output. Declared at v4945 because H119's why names physics/learned/nedoWgslWide.mjs, and a record that names a module declares where it came from.",
+  "about": "The order SweK peers take the rig's rounds (2026-11-23). One job per round, so free peers take different rounds at once; the priority IS the order (highest first). hours = rough cost on four workers. Reasons are the value of the answer per hour: cheap flights on stored networks first, then the redraws of the strongest earlier results, then the new prices, then the day-long searches, then the replication of H46.",
+  "jobs": [
+    {
+      "round": "72",
+      "priority": 9,
+      "hours": 1.5,
+      "why": "flight only: the twelve stored networks on compass windows they never trained on; cheap, and says whether any later win is brittle",
+      "note": "H72: flight only: the twelve stored networks on compass windows they never trained on; cheap, and says whether any later win is brittle"
+    },
+    {
+      "round": "73",
+      "priority": 8,
+      "hours": 2.5,
+      "why": "flight only: weight noise on the stored networks; cheap, the same question from the other side",
+      "note": "H73: flight only: weight noise on the stored networks; cheap, the same question from the other side"
+    },
+    {
+      "round": "68",
+      "priority": 7,
+      "hours": 1.0,
+      "why": "flight only: the stored networks at 80, 160 and 320 s horizons; cheap",
+      "note": "H68: flight only: the stored networks at 80, 160 and 320 s horizons; cheap"
+    },
+    {
+      "round": "86",
+      "priority": 7,
+      "hours": 2,
+      "why": "redraws H36's population search: cheap (about 1.6 h), runs early",
+      "note": "H86: redraws H36's population search on four new seeds: cheap (about 1.6 h), runs early"
+    },
+    {
+      "round": "93",
+      "priority": 7,
+      "hours": 0.5,
+      "why": "flight only: a second audit of H88's thirteen stored arms on 200 fresh ids; does H88's reading repeat",
+      "note": "H93: H88's thirteen arms on ids 109400-109599, H88's own audit, checks and verdict; part I counts how many of H88's eight printed parts repeat"
+    },
+    {
+      "round": "94",
+      "priority": 7,
+      "hours": 0.25,
+      "why": "flight only: traces of H88's champion against H75's champion, c02, the autopilot and H88's worst seed; where the power goes",
+      "note": "H94: five arms on ids 109600-109639, H15's flight with counters (speed, reverse and coasting shares, yaw, power on dark and lit ticks); descriptive"
+    },
+    {
+      "round": "95",
+      "priority": 7,
+      "hours": 0.75,
+      "why": "flight only: H88's networks in a 0.75 m/s cross-current against still water; does the low-power pilot keep its saving and its subs",
+      "note": "H95: nine arms on ids 109640-109839, dark and lit, still and in setCurrent([0, 0.75]); readings at 0.64"
+    },
+    {
+      "round": "100",
+      "priority": 7,
+      "hours": 1.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: NeDO's own training (500,000 steps on its garments, SMPL bodies and VTO motions) on the rig's CUDA card; NOT RUN until the owner has done the five setup steps",
+      "note": "H100: prerequisites (GPU of 10 GB, CUDA PyTorch/Warp/Triton, NeDO at 5f9e94f, the four datasets, prepare_data's caches), then train.py unmodified, then NEDO-REPRO at 5/10/20 on H96's scenes"
+    },
+    {
+      "round": "103",
+      "priority": 7,
+      "hours": 0.25,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: H98's WGSL NeDO network checked and timed on real hardware at 21, 41 and 81 a side (H98's speed was SwiftShader's)",
+      "note": "H103: H98's forward and solver checks on the rig's GPU, then 20 timed calls per side against JavaScript; NOT RUN on a software adapter"
+    },
+    {
+      "round": "104",
+      "priority": 7,
+      "hours": 1.5,
+      "why": "H102's cloth adjudicator over the full 300 steps: does the Roundhouse still accept 10 iterations on DRAPE?",
+      "note": "H104: H102 part I at 300 steps on H101's reference, three sheets in parallel; gates wiring the cloth proposer into the lab"
+    },
+    {
+      "round": "114",
+      "priority": 7,
+      "hours": 1.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: H100 at batch size 4 for a GPU with 8 GB (Keith's card); NOT RUN until the owner has done the same five setup steps as H100",
+      "note": "H114: H100 with a GPU of 7680 MiB; train.py unmodified on train-b4.yaml (train.yaml, batch_size 4, one line changed); NEDO-REPRO at 5/10/20 on H96's scenes"
+    },
+    {
+      "round": "119",
+      "priority": 7,
+      "hours": 0.25,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: H98's network as 17 dispatches over the whole card (physics/learned/nedoWgslWide.mjs) against H98's one-workgroup kernel and JavaScript at 21, 41, 81 and 161 a side",
+      "note": "H119: bit-identity of the two kernels on H97's fixtures and the four sheets, then 20 timed calls per side of each; NOT RUN on a software adapter"
+    },
+    {
+      "round": "125",
+      "priority": 7,
+      "hours": 0.75,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: NeDO's whole step on the GPU with one readback per step (physics/learned/nedoResident.mjs) against H119's per-iteration path and JavaScript at 21, 41 and 81 a side, 10 and 20 iterations",
+      "note": "H125: the WGSL gradient against the float64 one (DRAPE's step-20 contact state, pinned sheets), 3 steps per sheet against the float64 step, then 20 timed steps per cell; NOT RUN on a software adapter"
+    },
+    {
+      "round": "132",
+      "priority": 7,
+      "hours": 0.25,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: H131's exact-gradient resident step graded by H131's checks on real hardware",
+      "note": "H132: the exact WGSL gradient vs float64 (DRAPE step 20, two pinned sheets), then 3 resident steps from DRAPE step 20 vs the float64 exact step; NOT RUN on a software adapter"
+    },
+    {
+      "round": "133",
+      "priority": 7,
+      "hours": 0.25,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: the physics lab's own cloth (HANG, TWIST) on the resident step against the per-iteration path it replaced, timed on real hardware",
+      "note": "H133: the lab's makeCloth, resident vs per-iteration (self-contact on, off), HANG 5/10 and TWIST 5/20 iterations, 60 timed steps; NOT RUN on a software adapter"
+    },
+    {
+      "round": "134",
+      "priority": 7,
+      "hours": 0.25,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: NeDO's network in five dispatches (physics/learned/nedoWgslFused.mjs) against H119's seventeen, bit-identity then time",
+      "note": "H134: FUSED vs WIDE bit for bit on H97's 3 fixtures and 4 sheets, then 20 interleaved calls per side at 21, 41, 81, 161; NOT RUN on a software adapter"
+    },
+    {
+      "round": "139",
+      "priority": 7,
+      "hours": 0.25,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: self-contact on the resident step against the lab's per-iteration GPU-DAT path, timed on real hardware (H136 measured only SwiftShader)",
+      "note": "H139: DRAPE (self-contact, 10 it) and FOLD (5 it), 150 steps from rest, resident vs per-iteration GPU DAT; NOT RUN on a software adapter"
+    },
+    {
+      "round": "140",
+      "priority": 7,
+      "hours": 0.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: where the resident step lost its speed since H125 (gradient, scene, the lab's wrapper, the harness), timed on real hardware",
+      "note": "H140: arms A-G (H125's sheet; TWIST 20, HANG 10: resident direct, nedo and exact gradient; the lab's resident; lab per-iteration fused and wide) + H125's harness; NOT RUN on software"
+    },
+    {
+      "round": "141",
+      "priority": 7,
+      "hours": 0.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: the whole-brain fly LIF model (138,639 neurons, 15M connections, random) on a real card: GPU = CPU spikes, and ms per step against real time",
+      "note": "H141: agreement 180 steps vs the CPU; 1,800 timed steps at drives 1/1000, 1/100, 1/10 (18 steps per dispatch) and 1/100 at 1; NOT RUN on software"
+    },
+    {
+      "round": "142",
+      "priority": 7,
+      "hours": 1.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: Shiu et al. 2024's sugar GRNs -> MN9 on the real FlyWire v783 graph, fetched hash-pinned to ~/.swek/flywire (never into the tree)",
+      "note": "H142: fetches ~104 MB once; 30 trials of 1 s at 150 Hz on the 20 sugar GRNs, a silent control, 1,000 steps GPU vs CPU; REPRODUCED if MN9 >= 20 Hz"
+    },
+    {
+      "round": "143",
+      "priority": 7,
+      "hours": 1,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: skipping neurons at rest (flysim's active set and snap) on the real FlyWire graph, GPU and CPU, with H142's sugar stimulus",
+      "note": "H143: GPU A plain, B read-first, C + snap 1e-6; CPU F full, S active set; 10,000 steps each; B must equal A bit for bit; uses H142's data folder"
+    },
+    {
+      "round": "145",
+      "priority": 7,
+      "hours": 1,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: fly-brain.html in headless Chromium on the hardware adapter, handed the real FlyWire files, its own model run against H142's trials",
+      "note": "H145: page loads H142's files via its inputs; seeds 0-4 GPU, 0-1 CPU, 10,000 steps each, must equal H142 to the spike; uses H142's data folder"
+    },
+    {
+      "round": "148",
+      "priority": 7,
+      "hours": 1,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: fly-brain.html's live view timed end to end on the hardware adapter at 90, 900 and Fastest steps a frame, the real FlyWire files loaded",
+      "note": "H148: exact runs seeds 0-4 must equal H142; each setting timed 2,000 -> 32,000 steps; needs Playwright in the runner's engine folder; uses H142's data folder"
+    },
+    {
+      "round": "176",
+      "priority": 7,
+      "hours": 0.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: NeDO Web Sim's tiled network kernel (physics/learned/nedoWgslTiled.mjs) against ours from H134, accuracy then time",
+      "note": "H176: TILED vs FUSED; accuracy against the float64 port on 7 cases, 150 paired steps on HANG, DRAPE, TWIST, then 20 interleaved calls per side at 21, 41, 81, 161; NOT RUN on a software adapter"
+    },
+    {
+      "round": "177",
+      "priority": 7,
+      "hours": 0.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: the resident NeDO step with contact pairs found on the GPU (physics/learned/nedoResidentPairs.mjs) against the lab's per-iteration path, and direct against indirect dispatch",
+      "note": "H177: DRAPE and FOLD, 5 arms each, TWIST 4 arms, 150 interleaved steps from rest; then 150 paired steps of the new step against H135's on DRAPE and FOLD; NOT RUN on a software adapter"
+    },
+    {
+      "round": "179",
+      "priority": 7,
+      "hours": 0.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: H177's self-contact question asked while the cloth touches itself: the resident NeDO step with pairs found on the GPU against the lab's per-iteration path, both with the tiled network",
+      "note": "H179: DRAPE, FOLD, HANG, TWIST, 2 arms, 300 interleaved steps from rest, self-contact on; then 300 paired steps each; NOT RUN on a software adapter"
+    },
+    {
+      "round": "181",
+      "priority": 7,
+      "hours": 0.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: H179's comparison where it did not look: the resident NeDO step against the lab's per-iteration path with self-contact off, and with it on at the iteration counts a person sets by hand",
+      "note": "H181: 20 cells (4 sheets at 5, 10, 20 iterations without self-contact, 150 steps; 8 cells with it, 300 steps), 2 arms interleaved from rest, then as many paired steps; NOT RUN on a software adapter"
+    },
+    {
+      "round": "182",
+      "priority": 7,
+      "hours": 0.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: the device step's contact force on nearly parallel edges, rewritten (H180's float32 weakness): the force against float64, landings against the lab's own noise, and the time and agreement on the lab's sheets",
+      "note": "H182: 12 landings of a folded sheet, 3 steps, both edge forms; 300 paired steps on 4 sheets; DRAPE and FOLD timed, both forms; NOT RUN on a software adapter"
+    },
+    {
+      "round": "184",
+      "priority": 7,
+      "hours": 0.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only, and it settles whether three rounds can be compared at all: the same binding read 26-49% faster in H183 than H181 and H179 timed it, so six mixes change the arms beside it, the run's length, the card's heat and H182's edge form one at a time, with the GPU's own clock to tell waiting from slower execution",
+      "note": "H184: 4 pairless cells x 6 mixes, 300 stamped steps each, plus 180 s of load; the GPU's own clock around the step's pass; NOT RUN on a software adapter"
+    },
+    {
+      "round": "183",
+      "priority": 7,
+      "hours": 0.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "GPU only: where the extra time a pairless sheet pays for self-contact goes, the brute-force contact search or the kernels dispatched at the pair buffer's capacity (H181 timed the opening sheet at 12.45 ms a step with self-contact on and 3.45 with it off, though it never forms a pair)",
+      "note": "H183: 6 cells (2 pairless sheets at 5 and 20 iterations on 4 arms, 2 touching at 5 on 2), 150 interleaved steps; arm C leaves the search out, D holds 16; NOT RUN on a software adapter"
+    },
+    {
+      "round": "185",
+      "priority": 7,
+      "hours": 0.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "does the card slow its clock when it has gaps between steps, and is the older tree as fast",
+      "note": "H185: does the card slow its clock in the gaps between steps? Old and new tree in one session. Close other GPU programs. About 20 minutes."
+    },
+    {
+      "round": "186",
+      "priority": 7,
+      "hours": 0.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "a pair search that skips far blocks, and the next step's commands written while the card is busy",
+      "note": "H186: the device step with a boxed pair search and commands written ahead, on six sheets. Close other GPU programs. About 15 minutes."
+    },
+    {
+      "round": "188",
+      "priority": 7,
+      "hours": 0.3,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "is NeDO worth its time on a soft block: its step on the card against L-BFGS given the same milliseconds",
+      "note": "H188: soft blocks, NeDO on the card against L-BFGS in the same milliseconds. Close other GPU programs. About 10 minutes."
+    },
+    {
+      "round": "189",
+      "priority": 7,
+      "hours": 0.75,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "does the card's clock explain the slow steps, second by second, and does reading it bring the drop on",
+      "note": "H189: the card's clock beside the step time, 90 s runs with gaps. Leave the machine alone meanwhile. About 40 minutes."
+    },
+    {
+      "round": "190",
+      "priority": 7,
+      "hours": 0.1,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "five cloth steps sent without waiting for any of them, the card forming each next start itself",
+      "note": "H190: cloth steps sent without waiting, against one at a time, on four sheets. Close other GPU programs. About 5 minutes."
+    },
+    {
+      "round": "192",
+      "priority": 7,
+      "hours": 0.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "whether a batch of cloth steps costs less host time as ONE command buffer than as five, and what a command buffer that does nothing costs at all",
+      "note": "H192: four ways of sending five cloth steps, on seven cells, and the cost of an empty command buffer. Close other GPU programs. About 25 minutes."
+    },
+    {
+      "round": "193",
+      "priority": 7,
+      "hours": 1.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "whether NeDO's step of a soft block on the card is nearer the exact answer than L-BFGS given at least the same milliseconds, asked again with a reference that finishes, and whether anything mends the tetrahedron that turned inside out",
+      "note": "H193: four soft blocks, L-BFGS timed from one iteration up, three ways asked of the inverted tetrahedron. Close other GPU programs. About 10 min on the card, then up to an hour grading on the CPU."
+    },
+    {
+      "round": "194",
+      "priority": 7,
+      "hours": 1,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "whether NeDO's step of hinged links and loose boxes on the card is nearer the exact answer than L-BFGS given at least the same milliseconds, and from how many bodies the card beats this CPU",
+      "note": "H194: NeDO's rigid step on the card, against L-BFGS at equal time, on a hinge chain, a heap and a 48-link chain, plus a sweep from 6 to 384 bodies. Close other GPU programs. About 1 hour."
+    },
+    {
+      "round": "74",
+      "priority": 6,
+      "hours": 6,
+      "why": "redraws the 0.02 baseline every other round is read against (H32's champion)",
+      "note": "H74: redraws the 0.02 baseline every other round is read against (H32's champion)"
+    },
+    {
+      "round": "76",
+      "priority": 5,
+      "hours": 6,
+      "why": "redraws H55 (0.08), the cleanest thrifty effect",
+      "note": "H76: redraws H55 (0.08), the cleanest thrifty effect"
+    },
+    {
+      "round": "77",
+      "priority": 4,
+      "hours": 6,
+      "why": "the new question: a network against the law of its own price (0.04)",
+      "note": "H77: the new question: a network against the law of its own price (0.04)"
+    },
+    {
+      "round": "78",
+      "priority": 3,
+      "hours": 6,
+      "why": "redraws H61 (0.16), the largest margin",
+      "note": "H78: redraws H61 (0.16), the largest margin"
+    },
+    {
+      "round": "80",
+      "priority": 2,
+      "hours": 6,
+      "why": "redraws H50 (0.01), the tie with c02 and the law of its price",
+      "note": "H80: redraws H50 (0.01), the tie with c02 and the law of its price"
+    },
+    {
+      "round": "79",
+      "priority": 1,
+      "hours": 6,
+      "why": "0.06, where the regime between 3 kW and 1.6 kW is chosen",
+      "note": "H79: 0.06, where the regime between 3 kW and 1.6 kW is chosen"
+    },
+    {
+      "round": "71",
+      "priority": 0,
+      "hours": 6,
+      "why": "0.03, between the laws of 0.02 and 0.04",
+      "note": "H71: 0.03, between the laws of 0.02 and 0.04"
+    },
+    {
+      "round": "81",
+      "priority": -1,
+      "hours": 6,
+      "why": "0.12, between the two flown thrifty searches: smooth descent in power or a step",
+      "note": "H81: 0.12, between the two flown thrifty searches: smooth descent in power or a step"
+    },
+    {
+      "round": "83",
+      "priority": -1,
+      "hours": 6,
+      "why": "0.24, where the one-kilowatt pilot meets its floor",
+      "note": "H83: 0.24, where the one-kilowatt pilot meets its floor"
+    },
+    {
+      "round": "82",
+      "priority": -2,
+      "hours": 9,
+      "why": "redraws H58 (price 0): does the 17 kW pilot and its lost subs replicate",
+      "note": "H82: redraws H58 (price 0): does the 17 kW pilot and its lost subs replicate"
+    },
+    {
+      "round": "84",
+      "priority": -2,
+      "hours": 9,
+      "why": "redraws H38's two smaller networks on new seeds: does the pruned-versus-random reading replicate",
+      "note": "H84: redraws H38's two smaller networks on new seeds: does the pruned-versus-random reading replicate"
+    },
+    {
+      "round": "85",
+      "priority": -2,
+      "hours": 9,
+      "why": "a search at price 0.005, between the 17 kW pilot of price 0 and the tie of price 0.01",
+      "note": "H85: a search at price 0.005, between the 17 kW pilot of price 0 and the tie of price 0.01"
+    },
+    {
+      "round": "75",
+      "priority": -3,
+      "hours": 6,
+      "why": "0.32, where the descent in power ends",
+      "note": "H75: 0.32, where the descent in power ends"
+    },
+    {
+      "round": "87",
+      "priority": -3,
+      "hours": 6,
+      "why": "continues H75's four searches at 0.32 from 1800 to 3600 iterations: two seeds were still climbing at 1800",
+      "note": "H87: continues H75's four searches at 0.32 from their stored states, 1800 to 3600 iterations: two seeds were still climbing at 1800"
+    },
+    {
+      "round": "88",
+      "priority": -3,
+      "hours": 6,
+      "why": "0.64, the next doubling after H75: does power keep falling, and does the network keep beating the law of 0.04",
+      "note": "H88: a search at price 0.64, the next doubling after H75: does power keep falling, and does the network keep beating the law of 0.04"
+    },
+    {
+      "round": "89",
+      "priority": -3,
+      "hours": 6,
+      "why": "a warm start at 0.64: H88's search from H75's 0.32 networks instead of wip; was the start what lost two seeds",
+      "note": "H89: H88's search at 0.64 on seeds 26011-26014, each started from H75's 1800-iteration network of the same seed instead of wip: was the start what lost two seeds"
+    },
+    {
+      "round": "90",
+      "priority": -3,
+      "hours": 6,
+      "why": "four new seeds at 0.64: is H88's low-power champion a lucky draw",
+      "note": "H90: H88's search at 0.64 on four new seeds 40001-40004: is H88's low-power champion a lucky draw"
+    },
+    {
+      "round": "91",
+      "priority": -3,
+      "hours": 6,
+      "why": "continues H88's four searches at 0.64 from 1800 to 3600 iterations: were the failed seeds stuck or short",
+      "note": "H91: continues H88's four searches at 0.64 from their stored states, 1800 to 3600 iterations: were the failed seeds stuck or short"
+    },
+    {
+      "round": "92",
+      "priority": -3,
+      "hours": 6,
+      "why": "the search at 0.48, between H75's 0.32 and H88's 0.64: where does the search stop finding the low-power pilot",
+      "note": "H92: H88's search at price 0.48: where between 0.32 and 0.64 does the search stop finding the low-power pilot"
+    },
+    {
+      "round": "65",
+      "priority": -4,
+      "hours": 20,
+      "why": "new seeds at 144 ids: does H41's tie replicate (about a day)",
+      "note": "H65: new seeds at 144 ids: does H41's tie replicate (about a day)"
+    },
+    {
+      "round": "69",
+      "priority": -5,
+      "hours": 24,
+      "why": "hard and easy train sets (two groups of searches, a day or more)",
+      "note": "H69: hard and easy train sets (two groups of searches, a day or more)"
+    },
+    {
+      "round": "67",
+      "priority": -6,
+      "hours": 24,
+      "why": "sigma 0.03 and 3.0 (two groups of searches, a day or more)",
+      "note": "H67: sigma 0.03 and 3.0 (two groups of searches, a day or more)"
+    },
+    {
+      "round": "64",
+      "priority": -7,
+      "hours": 30,
+      "why": "288 train ids (the dearest search)",
+      "note": "H64: 288 train ids (the dearest search)"
+    },
+    {
+      "round": "66",
+      "priority": -8,
+      "hours": 24,
+      "why": "0.005 at 144 ids (about a day)",
+      "note": "H66: 0.005 at 144 ids (about a day)"
+    },
+    {
+      "round": "70",
+      "priority": -9,
+      "hours": 3,
+      "why": "replicates H46 at 800 ids; last on purpose",
+      "note": "H70: replicates H46 at 800 ids; last on purpose"
+    }
+  ]
 }

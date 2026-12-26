@@ -16,14 +16,16 @@ export const CELLS = Object.freeze([["HANG", 5], ["HANG", 10], ["TWIST", 5], ["T
 export const ARMS = Object.freeze({ ONE: null, EACH: Object.freeze({ together: false }), TOGETHER: Object.freeze({ together: true }) });
 export const HOST = Object.freeze(["pack", "encode", "submit", "ahead", "wait", "post"]);
 const AT = Object.keys(ARMS);
+// H192 (2026-12-24): every function that reads the arm table takes one, defaulting to ARMS -- so H190 reruns exactly as recorded and a later
+// round can add an arm without a copy of this harness.
 /** The lab's device step (nedoLabScene.makeCloth), and for an arm that chains, how its steps are sent. */
-export const optionsOf = (S, id) => ({ gradient: LAB_GRADIENT, selfContact: S.contact, devicePairs: true, pairBoxes: true, encodeAhead: true, ...(ARMS[id] ? { chain: { steps: BATCH, planes: planeRuleOf(S.sc), planesAt: S.sc.planesAt, ...ARMS[id] } } : {}) });
+export const optionsOf = (S, id, arms = ARMS) => ({ gradient: LAB_GRADIENT, selfContact: S.contact, devicePairs: true, pairBoxes: true, encodeAhead: true, ...(arms[id] ? { chain: { steps: BATCH, planes: planeRuleOf(S.sc), planesAt: S.sc.planesAt, ...arms[id] } } : {}) });
 export const sameBits = (a, b) => { const p = new Uint32Array(a.buffer, a.byteOffset, 2 * a.length), q = new Uint32Array(b.buffer, b.byteOffset, 2 * b.length); return p.length === q.length && p.every((w, i) => w === q[i]); };
 
 /** A batch of steps from step k on: the state after each. ONE takes them one call at a time, the others in one call. */
-export async function takeBatch(S, sim, s, k, steps, id) {
+export async function takeBatch(S, sim, s, k, steps, id, arms = ARMS) {
     const ends = [];
-    if (ARMS[id]) return (await sim.steps(s, Array.from({ length: steps }, (_, i) => { const { planes, ...ctx } = H35.ctxAt(S, S.sc.rest, k + i); return ctx; }), { iterations: S.iterations })).taken;
+    if (arms[id]) return (await sim.steps(s, Array.from({ length: steps }, (_, i) => { const { planes, ...ctx } = H35.ctxAt(S, S.sc.rest, k + i); return ctx; }), { iterations: S.iterations })).taken;
     for (let i = 0; i < steps; i++) { await sim.step(s, H35.ctxAt(S, s.positions, k + i), { iterations: S.iterations }); ends.push({ positions: s.positions, velocity: s.velocity, pairs: sim.stats.pairs, host: sim.stats.host }); }
     return ends;
 }
@@ -33,15 +35,16 @@ export function startOff(S, words, before, k) {
     return want.length !== words.length ? want.length : want.reduce((c, w, i) => c + (w !== words[i] ? 1 : 0), 0);
 }
 /** Every arm of a cell from rest, a batch each in turn. resident: makeNedoResident's. { steps, arms: { ID: summary } } */
-export async function runCell(c, resident, { steps = STEPS, stampable = true, now = () => performance.now() } = {}) {
+export async function runCell(c, resident, { steps = STEPS, stampable = true, now = () => performance.now(), arms: ARMSET = ARMS, at: ATSET = null } = {}) {
+    const ARMS = ARMSET, AT = ATSET || Object.keys(ARMSET);   // shadowed on purpose: the body below reads the table it was given
     const S = { ...H35.sceneFor(c.sheet), iterations: c.iterations }, spare = 8 * BATCH;   // stamps for steps a full buffer spoils
     const runs = AT.map((id) => ({ id, s: createState(Float64Array.from(S.sc.rest), new Float64Array(3 * S.model.n)), ms: [], host: [], stamps: [], pairSteps: 0, most: 0, finite: true, pins: true, off: 0, start: null,
-        sim: resident.bind(S.model, S.graph, { ...optionsOf(S, id), hostClock: true, ...(stampable ? { stampSteps: steps + spare } : {}) }) }));
+        sim: resident.bind(S.model, S.graph, { ...optionsOf(S, id, ARMS), hostClock: true, ...(stampable ? { stampSteps: steps + spare } : {}) }) }));
     let track = [];
     for (let k = 0, b = 0; k < steps; k += BATCH, b++) {
         const m = Math.min(BATCH, steps - k), ends = {};
         for (let j = 0; j < runs.length; j++) {
-            const r = runs[(j + b) % runs.length], from = r.sim.stats.stamped, t = now(), e = (ends[r.id] = await takeBatch(S, r.sim, r.s, k, m, r.id));
+            const r = runs[(j + b) % runs.length], from = r.sim.stats.stamped, t = now(), e = (ends[r.id] = await takeBatch(S, r.sim, r.s, k, m, r.id, ARMS));
             r.ms.push((now() - t) / m); r.stamps.push([from, r.sim.stats.stamped]);
             const parts = ARMS[r.id] ? [r.sim.stats.host] : e.map((x) => x.host); r.host.push(Object.fromEntries(HOST.map((h) => [h, parts.reduce((q, x) => q + x[h], 0) / m])));
             e.forEach((x, i) => { r.finite = r.finite && x.positions.every(Number.isFinite); r.pins = r.pins && H35.pinsOn(S, x.positions, k + i); if (!ARMS[r.id]) { r.pairSteps += x.pairs > 0 ? 1 : 0; r.most = Math.max(r.most, x.pairs); } });
@@ -55,7 +58,7 @@ export async function runCell(c, resident, { steps = STEPS, stampable = true, no
         const gpu = stampable ? (await r.sim.readStamps()).map((v) => v / 1e6) : [], st = r.sim.stats, per = r.stamps.map(([a, z]) => gpu.slice(a, z).reduce((q, v) => q + v, 0));
         arms[r.id] = { steps: r.ms.length * BATCH - (steps % BATCH ? BATCH - (steps % BATCH) : 0), ms: median(r.ms), batch: median(r.ms) * BATCH, gpu: gpu.length ? median(gpu) : null, stamps: gpu.length, busy: gpu.length ? median(per.map((v, i) => v / (r.ms[i] * BATCH))) : null,
                        host: Object.fromEntries(HOST.map((h) => [h, median(r.host.map((x) => x[h]))])), ...(ARMS[r.id] ? { off: r.off, start: r.start } : { pairSteps: r.pairSteps, mostPairs: r.most }),
-                       pairs: st.pairs, searches: st.searches, retakes: st.retakes, ahead: st.ahead, submissions: st.submissions, finite: r.finite, pins: r.pins };
+                       pairs: st.pairs, searches: st.searches, retakes: st.retakes, ahead: st.ahead, submissions: st.submissions, buffers: st.buffers, finite: r.finite, pins: r.pins };
         r.sim.destroy();
     }
     return { steps, arms };

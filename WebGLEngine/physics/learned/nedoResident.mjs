@@ -598,13 +598,20 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
             if (onDevice && !once) searchPairs(pass, "d_iter");
             run(pass, "k_clear", 1);
         };
-        const stats = { submissions: 0, halts: 0, detections: 0, pairs: 0, retakes: 0, searches: 0, stamped: 0, ahead: 0, host: null };
+        const stats = { submissions: 0, halts: 0, detections: 0, pairs: 0, retakes: 0, searches: 0, stamped: 0, ahead: 0, buffers: 0, host: null };
         // The direct step's commands. stamp: which pair of time stamps it writes (-1: none). Everything it depends on is in keyOf.
         // slot (H190): the step's place among those sent together, where its start is kept and its answer goes; chained: its start is formed here, by the
         // card, from where the step before it ended.
+        const oneBuffer = !!(opts.chain && opts.chain.oneBuffer);
+        if (oneBuffer && !(opts.chain && opts.chain.together)) throw new Error("nedoResident: chain.oneBuffer needs chain.together (one submission a batch)");
+        // (no guard here for the direct dispatch: chain itself refuses the indirect one, "chain needs a sheet on the direct dispatch", so a oneBuffer guard for it could never fire -- H192's gate row 3c pins that.)
+        // H192: a whole batch's commands are one buffer, so its key is the batch's, not a step's. stampAt is in it because a stamped run's query indices move with it.
+        const oneKey = (from, K, total, rounds, forced, again) => [buffersMade, from, K, total, rounds, forced, again, stampAt].join();
         const keyOf = (total, rounds, forced, again, stamp, slot = 0, chained = false) => [buffersMade, total, rounds, forced, again, stamp, slot, chained].join();
-        const record = (total, rounds, forced, again, stamp, slot = 0, chained = false) => {
-            const enc = gpu.createCommandEncoder(), s1 = 4 * 15 * n, s2 = 4 * (9 * n + 4);
+        // H192: the step's commands written into an encoder somebody else owns, so a batch can put all of its steps in ONE command buffer. record()
+        // is this with an encoder of its own, which is what every path before H192 did.
+        const recordInto = (enc, total, rounds, forced, again, stamp, slot = 0, chained = false) => {
+            const s1 = 4 * 15 * n, s2 = 4 * (9 * n + 4);
             if (onDevice) {
                 if (again) { enc.copyBufferToBuffer(B.bs, slot * s1, B.st, 0, s1); enc.copyBufferToBuffer(B.bi, slot * s2, B.inp, 0, s2); }
                 else { enc.copyBufferToBuffer(B.st, 0, B.bs, slot * s1, s1); enc.copyBufferToBuffer(B.inp, 0, B.bi, slot * s2, s2); }
@@ -618,8 +625,8 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
             if (stamp >= 0) enc.resolveQuerySet(qs, 2 * stamp, 2, B.ts, TS_STRIDE * stamp);
             enc.copyBufferToBuffer(B.st, 0, B.read, 4 * RW * slot, 4 * 3 * n);
             if (onDevice) enc.copyBufferToBuffer(B.wk, 0, B.read, 4 * (RW * slot + 3 * n), 4 * WK_HEAD);
-            return enc.finish();
         };
+        const record = (...a) => { const enc = gpu.createCommandEncoder(); recordInto(enc, ...a); stats.buffers++; return enc.finish(); };
         const nextStamp = (k = 0) => (qs !== null && stampAt + k < stampN ? stampAt + k : -1), clock = clocked ? () => performance.now() : () => 0;
 
         async function readBack(copies, floats) {
@@ -768,6 +775,16 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
                     lap("pack");
                     const args = (k, forced, retaken) => [total, rounds, forced && k === done, retaken && k === done, nextStamp(k - done), k, k !== done], ready = ahead; ahead = null;
                     const batch = [];
+                    if (oneBuffer) {
+                        // H192: every step of the batch in one command buffer. The slots are still baked a step at a time inside it -- nothing moves to the card --
+                        // so the answer is the same bit for bit; what is saved is one encoder and one finish() a batch instead of K.
+                        const key = oneKey(done, K, total, rounds, force, again), kept = ready && ready.one && ready.one.key === key ? ready.one.commands : null;
+                        if (kept) stats.ahead++;
+                        let commands = kept;
+                        if (!commands) { const enc = gpu.createCommandEncoder(); for (let k = done; k < K; k++) recordInto(enc, ...args(k, force, again)); stats.buffers++; commands = enc.finish(); }
+                        lap("encode");
+                        gpu.queue.submit([commands]); stats.submissions++; lap("submit");
+                    } else {
                     for (let k = done; k < K; k++) {
                         const a = args(k, force, again), key = keyOf(...a), kept = ready && ready.batch && ready.batch[k] && ready.batch[k].key === key ? ready.batch[k].commands : null;
                         if (kept) stats.ahead++;
@@ -775,9 +792,14 @@ export function makeNedoResident(gpu, { network = "passes", edgeForm = "gram", m
                         if (chain.together) batch.push(commands); else { gpu.queue.submit([commands]); stats.submissions++; lap("submit"); }
                     }
                     if (chain.together) { gpu.queue.submit(batch); stats.submissions++; lap("submit"); }
+                    }
                     if (qs !== null) stats.stamped = stampAt = Math.min(stampN, stampAt + K - done);
                     const mapped = B.read.mapAsync(MapMode.READ);
-                    if (encodeAhead) {
+                    if (encodeAhead && oneBuffer) {
+                        const enc = gpu.createCommandEncoder();
+                        for (let k = 0; k < K; k++) recordInto(enc, total, rounds, false, false, nextStamp(k), k, k !== 0);
+                        stats.buffers++; ahead = { one: { key: oneKey(0, K, total, rounds, false, false), commands: enc.finish() } }; lap("ahead");
+                    } else if (encodeAhead) {
                         const next = []; for (let k = 0; k < K; k++) { const a = [total, rounds, false, false, nextStamp(k), k, k !== 0]; next.push({ key: keyOf(...a), commands: record(...a) }); }
                         ahead = { key: null, batch: next }; lap("ahead");
                     }

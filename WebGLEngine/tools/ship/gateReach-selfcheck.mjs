@@ -256,6 +256,10 @@ for (const l of reachLines(r)) console.log("        " + l);
     //          nedoResidentChain (the card forming a cloth step's next start), named in headToHead190-selfcheck. Growth only, live work.
     //   617 -> 2026-12-24 (the evening's colors) -- compare(), read BEFORE writing, reported GREW, 1 ADDED, 0 REMOVED, reconciles:true: simulation +1,
     //          pictureTint (the gentle tint of rain, snow, night and water), checked by its own pictureTint-selfcheck. Growth only, live work.
+    //   619 -> 2026-12-24 (H194's build) -- compare(), read BEFORE writing, reported GREW, 3 ADDED, 0 REMOVED, reconciles:true: physics/learned +3,
+    //          nedoRigidFast (the rigid energy in flat arrays, so L-BFGS can be the reference at 48 bodies), nedoRigidWgsl (the rigid network as a
+    //          kernel, 17 stages) and nedoRigidDevice (its 17 dispatches in one submission, and the iterations on the card), all three named in
+    //          headToHead194-selfcheck rows 11 and 11b. Growth only, live work.
     //
     // *** AND THE ROW HAD A DEFECT OF ITS OWN, WHICH IS WHY IT NOW ASKS THE MODULE RATHER THAN THE DISK. ***
     // It read the record with fs.readFileSync("tools/ship/population-census.json") -- A RELATIVE PATH -- so

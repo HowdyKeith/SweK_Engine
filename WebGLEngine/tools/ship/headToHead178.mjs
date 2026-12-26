@@ -32,12 +32,17 @@ export function softForwards(model, weights) {
 export const softContext = (x) => ({ dt: SOFT_DT, gravity: G, planes: B.floorPlanes(x) });
 /** A converged minimum: L-BFGS as in H101, then again from where that ended with steps judged by gradients, E(a) - E(b) = (g(a) + g(b)).(a - b)/2,
  *  because near the bottom an energy difference is mostly rounding. bench: { evaluate, difference }. */
-function minimise(model, ctx, from, bench) {
-    const first = lbfgs(model, ctx, from, { ...REFERENCES.h101, stall: 30 }, bench); if (first.atTolerance) return first;
+function minimise(model, ctx, from, bench, reference = "h101") {
+    const base = REFERENCES[reference]; if (!base) throw new Error(`minimise: no reference called ${reference}`);
+    const first = lbfgs(model, ctx, from, { ...base, stall: 30 }, bench); if (first.atTolerance) return first;
     const seen = [], at = (x) => { let e = seen.find((s) => s.x.every((v, i) => v === x[i])); if (!e) { e = { x: Float64Array.from(x), v: bench.evaluate(x) }; seen.unshift(e); seen.length = Math.min(seen.length, 3); } return e.v; };
     const flat = (a, b) => { const g = at(a).grad, h = at(b).grad; let t = 0; for (let i = 0; i < a.length; i++) if (!model.pinned[Math.floor(i / 3)]) t += 0.5 * (g[i] + h[i]) * (a[i] - b[i]); return t; };
-    const second = lbfgs(model, ctx, first.x, { ...REFERENCES.h101, stall: 60, maxIterations: 2000 }, { evaluate: at, difference: flat });
-    return second.gmax < first.gmax ? second : first;
+    const second = lbfgs(model, ctx, first.x, { ...base, stall: 60, maxIterations: 2000 }, { evaluate: at, difference: flat });
+    let best = second.gmax < first.gmax ? second : first;
+    // H193: when neither CONVERGED (H116's own trigger), a reference with a fallback (H116's: memory 400, 20 restarts, stall 2000) goes on from the better of
+    // the two. H101's reference has none and is the default, so every round recorded before H193 minimises exactly as it did.
+    if (!best.converged && base.fallback) { const third = lbfgs(model, ctx, best.x, base.fallback, { evaluate: at, difference: flat }); if (third.gmax < best.gmax) best = { ...third, rescued: third.converged }; }
+    return best;
 }
 // H188: without surface contact the flat energy answers, the same numbers bit for bit
 const flats = new WeakMap();
@@ -62,14 +67,14 @@ export function softAdvance(model, nets, state, kind, K) {
     return { ctx, inertial, bench };
 }
 export const softStart = (model) => createState(model.rest, new Float64Array(3 * model.n));
-function softArm(model, nets, id, watch) {
+function softArm(model, nets, id, watch, reference = "h101") {
     const [kind, k] = id.split("-"), state = softStart(model); let least = Infinity;
     return {
         step(grade = true) {
             const { ctx, inertial, bench } = softAdvance(model, nets, state, kind, Number(k)); if (watch) watch(state); if (!grade) return { finite: state.positions.every(Number.isFinite) };
             least = Math.min(least, B.leastVolume(model, state.positions));
-            const ref = [model.touch ? ctx.current : inertial, state.positions].map((s) => minimise(model, ctx, s, bench)).reduce((a, b) => (bench.difference(b.x, a.x) < 0 ? b : a));
-            return { above: bench.difference(state.positions, ref.x), room: bench.difference(inertial, ref.x), converged: ref.converged, gmax: ref.gmax, finite: state.positions.every(Number.isFinite), ref: ref.x };
+            const ref = [model.touch ? ctx.current : inertial, state.positions].map((s) => minimise(model, ctx, s, bench, reference)).reduce((a, b) => (bench.difference(b.x, a.x) < 0 ? b : a));
+            return { above: bench.difference(state.positions, ref.x), room: bench.difference(inertial, ref.x), converged: ref.converged, gmax: ref.gmax, rescued: !!ref.rescued, finite: state.positions.every(Number.isFinite), ref: ref.x };
         },
         sound: () => ({ least }), end: () => Array.from(state.positions),
     };
@@ -77,8 +82,9 @@ function softArm(model, nets, id, watch) {
 
 // ---------- the rigid scenes ----------
 export const worldOf = (scene) => (scene === "CHAIN" ? R.chainWorld() : R.tumbleWorld());
-/** L-BFGS over six numbers per body (cfg null: minimise()), turns measured in tenths of a metre so both kinds of number are lengths. */
-export function rigidLbfgs(world, problem, from, cfg = null) {
+/** L-BFGS over six numbers per body (cfg null: minimise()), turns measured in tenths of a metre so both kinds of number are lengths. made: the same
+ *  energy written another way (H194's flat one, nedoRigidFast.mjs), handed in; null is rigidEnergy, as it was. */
+export function rigidLbfgs(world, problem, from, cfg = null, made = null) {
     const S = 0.1, flat = { n: 2 * world.n, pinned: new Uint8Array(2 * world.n), vertexMass: Float64Array.from({ length: 2 * world.n }, (_, i) => world.mass[i >> 1]) }, real = (y) => y.map((v, i) => (i % 6 > 2 ? v / S : v));
     const at = (y) => R.moved(from.pos, from.quat, real(y)), evaluate = (y) => {
         const p = at(y), e = R.rigidEnergy(world, p.pos, p.quat, problem.ctx), z = real(y);
@@ -86,7 +92,7 @@ export function rigidLbfgs(world, problem, from, cfg = null) {
         for (let b = 0; b < world.n; b++) { const w = Array.from(z.subarray(6 * b + 3, 6 * b + 6)), t = Array.from(e.grad.subarray(6 * b + 3, 6 * b + 6)); R.leftJacobianT(w, t).forEach((v, c) => { e.grad[6 * b + 3 + c] = v / S; }); }
         return e;
     };
-    const bench = { evaluate, difference: (a, b) => R.rigidDifference(world, at(a), at(b), problem.ctx) }, zero = new Float64Array(6 * world.n), r = cfg ? lbfgs(flat, { dt: world.cfg.dt }, zero, cfg, bench) : minimise(flat, { dt: world.cfg.dt }, zero, bench);
+    const bench = made ?? { evaluate, difference: (a, b) => R.rigidDifference(world, at(a), at(b), problem.ctx) }, zero = new Float64Array(6 * world.n), r = cfg ? lbfgs(flat, { dt: world.cfg.dt }, zero, cfg, bench) : minimise(flat, { dt: world.cfg.dt }, zero, bench);
     return { ...r, pose: at(r.x) };
 }
 /** One step of the rigid world, in place: kind RIGID (NeDO rigid) or LBFGS. Returns the problem and the pose it ended at. The lab's step too. */
@@ -117,8 +123,8 @@ function rigidArm(world, weights, id, watch) {
 export function runScene(scene, weights, opts = {}) {
     const steps = opts.steps ?? STEPS[scene], arms = {}, model = opts.model ?? (isSoft(scene) ? blockModel(SOFT.young[scene]) : null), stride = opts.stride ?? 1, nets = model && { ...softForwards(model, weights), replay: opts.replay };
     for (const id of opts.arms ?? armsOf(scene)) {
-        const watch = opts.watch && opts.watch(id), arm = model ? softArm(model, nets, id, watch) : rigidArm(opts.world ? opts.world() : worldOf(scene), weights, id, watch), o = { gaps: [], solves: 0, converged: 0, gmax: 0, finite: true };
-        for (let n = 0; n < steps && o.finite; n++) { const grade = n % stride === stride - 1, s = arm.step(grade); o.finite = s.finite; if (!grade) continue; o.solves++; o.gmax = Math.max(o.gmax, s.gmax); if (s.converged) o.converged++; o.gaps.push(gapOf(s)); }
+        const watch = opts.watch && opts.watch(id), arm = model ? softArm(model, nets, id, watch, opts.reference) : rigidArm(opts.world ? opts.world() : worldOf(scene), weights, id, watch), o = { gaps: [], solves: 0, converged: 0, gmax: 0, finite: true };
+        for (let n = 0; n < steps && o.finite; n++) { const grade = n % stride === stride - 1, s = arm.step(grade); o.finite = s.finite; if (!grade) continue; o.solves++; o.gmax = Math.max(o.gmax, s.gmax); if (s.converged) o.converged++; if (s.rescued) o.rescued = (o.rescued || 0) + 1; o.gaps.push(gapOf(s)); }
         arms[id] = { ...o, sound: arm.sound(), end: arm.end() }; if (opts.log) opts.log(`${scene} ${id} median gap ${medianGap(arms[id])} converged ${o.converged}/${o.solves} worst gradient ${o.gmax.toExponential(1)}`);
     }
     return { scene, steps, arms };
