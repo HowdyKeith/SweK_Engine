@@ -1923,7 +1923,7 @@ ${NIGHT_LIGHT_FS}${WET_GROUND_FS}
         this.stats.chunksDrawn  = drawn;
         this.stats.chunksCulled = culled;
 
-        // The trees on them (render/landTrees.mjs), when Settings > World > Trees is on. Further out they are part of the far ground.
+        // The trees on them (render/landTrees.mjs), unless Settings > World > Trees is off. Further out they are part of the far ground.
         this.stats.trees = this.trees ? this.trees.draw(chunks, this.meshes, this.frustumCullEnabled ? this.frustum : null) : null;
 
         // The ground past the loaded chunks, and under the ones that are still being built, in big blocks

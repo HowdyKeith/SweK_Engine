@@ -6,7 +6,7 @@
 //
 // They cost no draw call past the loaded chunks, because they are part of the far ground's tiles (render/farGround.mjs), standing on the big blocks that are drawn there. On a loaded chunk the same trees stand
 // on its own blocks: dig under one and it sinks with the ground, dig the ground away or build on it and the tree is gone. All of it goes through the voxel renderer's own program, so light, shadows and fog
-// are the same. Nothing bumps into them. Off unless Settings > World > Trees is on. Checked by render/landTrees-selfcheck.mjs.
+// are the same. Nothing bumps into them. On unless Settings > World > Trees is off. Checked by render/landTrees-selfcheck.mjs.
 "use strict";
 import { BIOME_SPAWNS } from "../world/biomeSpawns.js";
 import { biomeAt } from "../world/worleyBiomes.js";

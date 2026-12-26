@@ -136,7 +136,7 @@ else {
 
 console.log("\n5. *** THE SWITCH ***");
 const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8"), hub = fs.readFileSync(path.join(ENG, "ui/settingsHub.js"), "utf8"), share = fs.readFileSync(path.join(ENG, "ui/configShare.js"), "utf8");
-ok("off until it is asked for, and it works both at once, near and far", /isOn: \(\) => \{ try \{ return localStorage\.getItem\("voxelengine\.landTrees"\) === "1"; \} catch \{ return false; \} \}/.test(main) && /renderer\.trees = farGround\.trees = on \? landTrees : null; if \(!on\) for \(const m of renderer\.meshes\.values\(\)\) renderer\._fell\(m\);/.test(main) && /renderer\.trees = farGround\.trees = window\.landTrees\.isOn\(\) \? landTrees : null;/.test(main));
+ok("on until it is switched off, and it works both at once, near and far", /isOn: \(\) => \{ try \{ return localStorage\.getItem\("voxelengine\.landTrees"\) !== "0"; \} catch \{ return true; \} \}/.test(main) && /renderer\.trees = farGround\.trees = on \? landTrees : null; if \(!on\) for \(const m of renderer\.meshes\.values\(\)\) renderer\._fell\(m\);/.test(main) && /renderer\.trees = farGround\.trees = window\.landTrees\.isOn\(\) \? landTrees : null;/.test(main));
 ok("...it stands in Settings, World, and is shared like the others", /id: "landTrees", label: "Trees"/.test(hub) && /set: \(v\) => window\.landTrees\?\.set\?\.\(v\)/.test(hub) && /"voxelengine\.landTrees"/.test(share));
 console.log(`\nlandTrees-selfcheck: ${fails ? fails + " FAILURE(S)" : "all checks pass"}`);
 process.exit(fails ? 1 : 0);
