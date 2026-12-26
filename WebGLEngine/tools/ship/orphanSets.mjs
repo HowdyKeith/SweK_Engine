@@ -495,7 +495,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberPageFights.mjs",   // 2026-12-23 -- the bomber line's page-fights round command (docs/BOMBER-PAGE-FIGHTS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberJetHeadonGuns.mjs",   // 2026-12-23 -- the bomber line's jets-head-on round command (docs/BOMBER-JET-HEADON-GUNS.md), the same class: run as its registration names, its exports for its own gate
         // v4953 (the ship, 2026-12-26) -- RE-TAKEN FROM THE GATE'S OWN READING on the merged tree, nothing hand-adjusted: 339 -> 342, 15 ARRIVED and 12 PAID DOWN. ARRIVED: hand-run COMMANDS of the fly's stages 12a'' to 19 (brain/FLY_DAY_DEMO_WIP.md, sections 24 to 31): each stage's run, fetch and read command, whose only importers are its own gates; the shape and the disposition of stages 1b to 12b's above. NOT wired. Recorded by name, by me at the ship, not on Keith's direction.
-        // PAID DOWN, deleted above, each imported by a later round's command now: flyPlumeRun.mjs, battleshipGuns.mjs, battleshipMiddle.mjs, battleshipTrained.mjs, bomberFiveTrainers.mjs, bomberJetSkills.mjs, bomberJetsBehind.mjs, bomberOwnPilots.mjs, bomberSharperSights.mjs, bomberShipHands.mjs, bomberTrainedGunners.mjs, bomberTrainerSkills.mjs.
+        // PAID DOWN, deleted above, each imported by another command now: flyPlumeRun.mjs, battleshipGuns.mjs, battleshipMiddle.mjs, battleshipTrained.mjs, bomberFiveTrainers.mjs, bomberJetSkills.mjs, bomberJetsBehind.mjs, bomberOwnPilots.mjs, bomberSharperSights.mjs, bomberShipHands.mjs, bomberTrainedGunners.mjs, bomberTrainerSkills.mjs.
         "tools/flyDayFollowRun.mjs",
         "tools/flyDayStage12aTwoAgg.mjs",
         "tools/flyDayStage13bAgg.mjs",
@@ -1081,7 +1081,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberPageFights.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberJetHeadonGuns.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
         // v4953 (the ship, 2026-12-26) -- RE-TAKEN FROM THE GATE'S OWN READING on the merged tree, nothing hand-adjusted: 515 -> 528, 25 ARRIVED and 12 PAID DOWN. ARRIVED: the same commands, and the stages' mutation sweeps (tools/*Sweep.mjs, which start their gate as a program and which nothing imports), each named by its stage's own note or by a neighbour's prose. A mention, not a wire. Recorded by name, by me at the ship, not on Keith's direction.
-        // PAID DOWN, deleted above, each imported by a later round's command now: flyPlumeRun.mjs, battleshipGuns.mjs, battleshipMiddle.mjs, battleshipTrained.mjs, bomberFiveTrainers.mjs, bomberJetSkills.mjs, bomberJetsBehind.mjs, bomberOwnPilots.mjs, bomberSharperSights.mjs, bomberShipHands.mjs, bomberTrainedGunners.mjs, bomberTrainerSkills.mjs.
+        // PAID DOWN, deleted above, each imported by another command now: flyPlumeRun.mjs, battleshipGuns.mjs, battleshipMiddle.mjs, battleshipTrained.mjs, bomberFiveTrainers.mjs, bomberJetSkills.mjs, bomberJetsBehind.mjs, bomberOwnPilots.mjs, bomberSharperSights.mjs, bomberShipHands.mjs, bomberTrainedGunners.mjs, bomberTrainerSkills.mjs.
         "tools/flyDayCourtPageSweep.mjs",
         "tools/flyDayCourtSweep.mjs",
         "tools/flyDayFollowRun.mjs",

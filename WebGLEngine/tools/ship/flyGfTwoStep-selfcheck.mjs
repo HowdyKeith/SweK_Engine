@@ -80,8 +80,8 @@ ok("FOLLOW-UP 1's note has its counts: 1,455 edge rows, 1,261 input cells, 311 L
 const note = read("brain/FLY_DAY_DEMO_WIP.md"), at24 = note.indexOf("\n## 24. STAGE 12a″ REGISTRATION: does JO-A reach the Giant Fiber in two steps?"), end24 = at24 < 0 ? -1 : note.indexOf("\n## ", at24 + 1);
 const s24 = at24 < 0 ? "" : note.slice(at24, end24 < 0 ? note.length : end24);
 ok("the note has section 24, stage 12a″'s registration, with Keith's words", at24 >= 0 && s24.length > 5000 && s24.includes('Keith: "register 2 step check and also build 12b")'));
-const has = (list) => { const miss = list.filter((p) => !s24.includes(p)); return [miss.length === 0, miss.map((p) => p.slice(0, 60)).join(" | ")]; };
-ok("24.2's choices are the note's: the GFs, an input, the groups, one step, two steps, the sign, both GFs, the data, the numbers", ...has([
+const inNote = (name, list) => { const miss = list.filter((p) => !s24.includes(p)); ok(name, miss.length === 0, miss.map((p) => p.slice(0, 60)).join(" | ")); };   // calls ok itself: constantRows cannot read a condition that is spread into ok (2026-12-26)
+inNote("24.2's choices are the note's: the GFs, an input, the groups, one step, two steps, the sign, both GFs, the data, the numbers", [
     "- **The GFs:** 12a's two DNp01s, 10001 (right) and 10010 (left).",
     "- **An input of a GF:** a body with a row onto it in the significant-only weights (FOLLOW-UP 1's definition).",
     "- **The groups:** JO-A, JO-B and the other JO, by the release's types, as in 23.",
@@ -92,8 +92,8 @@ ok("24.2's choices are the note's: the GFs, an input, the groups, one step, two 
     "  - D2 = E2 + I2 + O2.", '- **"The GF"** without a side is both GFs summed.',
     "  - S → x: `vendor/male-cns/jo-outputs.json` (23's, committed).",
     "  - New: `vendor/male-cns/gf-two-step.json`. It holds every input row of the two GFs. For each input cell it gives the annotation (type, instance, somaSide, rootSide, statusLabel), the predicted transmitter, and the cell's input synapses and input rows in the table.",
-    "- **The numbers** are floating point; the reader prints them to 3 places."]));
-ok("24.3's rows are the note's, rule by rule, and FETCH's checks", ...has([
+    "- **The numbers** are floating point; the reader prints them to 3 places."]);
+inNote("24.3's rows are the note's, rule by rule, and FETCH's checks", [
     "| **TWO-A** | JO-A's two-step drive onto the GF, all signs (D2) | Predicted: at least 10 times its direct drive (D1, 3 in 23.8) |",
     "| **A-INHIB** | JO-A's two-step drive onto the GF, by sign | Predicted: I2 greater than E2 |",
     "| **B-EXCITE** | JO-B onto the GF | Predicted: D1 + E2 greater than I2 |",
@@ -102,25 +102,25 @@ ok("24.3's rows are the note's, rule by rule, and FETCH's checks", ...has([
     "The three tables' sha256 against PROVENANCE.md's, all the weights' rows read; the extract run twice and equal but for `fetchedAt`; the record this section's.",
     "The inputs: FOLLOW-UP 1's counts (1,455 rows, 1,261 cells, 36,735 synapses); the edges onto the GFs from JO cells are `jo-outputs.json`'s, both ways; those from 12a's circuit cells are `ear-circuit.json`'s, both ways;",
     "the inputs agree with `giant-fiber-input-signs.json` on its totals, on its counts by transmitter and by type (`Q3`), and on each of its 311 LC cells (the build settles the fields before the fetch).",
-    "Every input's in(x) is at least its synapses from JO cells | All hold, or nothing is read |"]));
-ok("24.3's reports and its rules for the read are the note's", ...has([
+    "Every input's in(x) is at least its synapses from JO cells | All hold, or nothing is read |"]);
+inNote("24.3's reports and its rules for the read are the note's", [
     "- D1, E2, I2 and O2 for each group onto each GF;", "- JO-A's and JO-B's 20 largest intermediates by their terms: type, transmitter, cells, synapses from the group, input, and synapses onto each GF;",
     "- D2 by sign for each JO-A type and each JO-B type;", "- the GFs' inputs by transmitter;", "- how much of each group's D2 passes through 12a's circuit cells, and through which.",
     "- **TWO-A holding** says JO-A reaches the GF far more in two steps than in one. **If it misses,** JO-A has no strong route to the GF in two steps either.",
     "- **A-INHIB holding, with TWO-A,** says JO-A's two-step route to the GF runs mostly through inhibitory cells. GABA and glutamate are read as inhibitory by inference. As the wiring stands, JO-A would hold the escape neuron back in this male, not drive it. This read cannot say which of 23.8's readings 1 and 2 that fits.",
     "- **B-EXCITE holding** says JO-B's drive onto the GF is mostly excitatory, with its direct synapses (21.11) at its core.",
     "- **SONG-INHIB holding** says the song's two subgroups drive the left GF's inhibitory inputs at least a quarter as strongly as they drive the GF directly. 12b's SAFE row is then to be read with it: the inhibition 22.3 names as a candidate is in the wiring, at that size. The report says how much of it 12a's circuit holds.",
-    "- **OUTSIDE holding** says most of JO-A's two-step route lies outside 12a's circuit, and so outside 12b's model.", "- There is no verdict and no claim."]));
+    "- **OUTSIDE holding** says most of JO-A's two-step route lies outside 12a's circuit, and so outside 12b's model.", "- There is no verdict and no claim."]);
 const at244 = s24.indexOf("\n### 24.4 "), s244 = at244 < 0 ? "" : s24.slice(at244, s24.indexOf("\n### 24.5 ", at244) < 0 ? s24.length : s24.indexOf("\n### 24.5 ", at244));   // 24.4 alone: 24.8's results table has the same form
 const fc = [...s244.matchAll(/^\| (FETCH|TWO-A|A-INHIB|B-EXCITE|SONG-INHIB|OUTSIDE) \| (\d+)% \|/gm)].map((m) => [m[1], Number(m[2]) / 100]);
 ok("24.4's forecasts table, parsed: the six forecasts, in order, are TWO's", eq(fc, Object.entries(FORECASTS)) && s244.includes("**The Brier score:** over FETCH and the five rows (6 terms). If FETCH misses, nothing is read, and the score is FETCH's alone."),
     JSON.stringify(fc));
-ok("24.5's files and the read's command are the note's", ...has([
+inNote("24.5's files and the read's command are the note's", [
     "  - `tools/maleCnsGfTwoStepExtract.py`: the extract (24.2);", "  - `brain/flyGfTwoStep.mjs`: the measures, the rows, the readings, the Brier score and FETCH;",
     "  - `tools/flyGfTwoStepFetch.mjs`: it hashes the tables and stops unless all three are PROVENANCE.md's, runs the extract twice, compares the runs, copies the file and writes the record;",
     "  - `tools/flyDayStage12aTwoAgg.mjs <inputs> <record>`: the one reader, committed before the fetch. It reads `jo-outputs.json`, `ear-circuit.json` and `giant-fiber-input-signs.json` from their places;",
     "  - `tools/ship/flyGfTwoStep-selfcheck.mjs`: the pure gate, on made-up tables, never the release's. It also checks this section's words;", "  - `tools/flyGfTwoStepSweep.mjs`: its mutation sweep.",
-    "- **Then the read:** `node tools/flyDayStage12aTwoAgg.mjs vendor/male-cns/gf-two-step.json brain/flyDay-stage12a-two.fetch.json`, once, as 24.8."]));
+    "- **Then the read:** `node tools/flyDayStage12aTwoAgg.mjs vendor/male-cns/gf-two-step.json brain/flyDay-stage12a-two.fetch.json`, once, as 24.8."]);
 
 sec("2. The sign and the keys");
 ok("signOf: acetylcholine E; GABA and glutamate I, in any case and with blanks; anything else O, none included", Two.signOf("acetylcholine") === "E" && Two.signOf(" Acetylcholine ") === "E" && Two.signOf("gaba") === "I"

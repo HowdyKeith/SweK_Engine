@@ -34,6 +34,6 @@ for (const line of H.report(out)) console.log(`[h195] ${line}`);
 if (steps === H.STEPS && !only.length && !noCloth) {
     const file = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../brain/rig-results/head-to-head195.json");
     fs.writeFileSync(file, JSON.stringify(out, null, 1) + "\n");
-    console.log(`[h195] wrote ${path.relative(process.cwd(), file)}`);
+    console.log(`[h195] wrote ${path.relative(process.cwd(), file).split(path.sep).join("/")}`);
 } else console.log("[h195] a short or partial run: writing nothing");
 process.exit(out.verdict.startsWith("NOT WEIGHED") ? 1 : 0);
