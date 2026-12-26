@@ -15,7 +15,7 @@
 // adjudicateDeviceRun -- hmc-bench.html's route, on this box, every run. The verdict is still recomputed from raw
 // endpoints, never taken from the device; the page remains where a REAL vendor gets its verdict.
 
-import { WGSL_HMC, WGSL_HMC_PROBE, HMC_STEP_WGSL, hmcKernelWgsl, probeUniforms, HMC_FIXTURE, HMC_TOL, F32_FLOOR_HMC, leapfrogF64Flat, leapfrogF32, fixtureInv, makeBatch, measureF32Floor, adjudicateDeviceRun, shippingLeapfrogEndpoint } from "./hmcGpu.mjs";
+import { WGSL_HMC, WGSL_HMC_PROBE, HMC_STEP_WGSL, hmcKernelWgsl, probeUniforms, HMC_FIXTURE, HMC_TOL, F32_FLOOR_HMC, leapfrogF64Flat, leapfrogF32, fixtureInv, makeBatch, measureF32Floor, adjudicateDeviceRun, shippingLeapfrogEndpoint, PROBES } from "./hmcGpu.mjs";
 import { runWgslComputeNative, headlessGpuSkipReason } from "../ship/headlessGpu.mjs";
 
 let fails = 0;
@@ -124,5 +124,9 @@ const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "
     }
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: hmcGpu.mjs "Math.ceil(a.n / 64), tol" made "Math.ceil(a.n / 32), tol".
+{ const p = PROBES[0], a = { n: 65, seed: 77 }, b = makeBatch(a.n, a.seed), cpu = p.cpu(a), at = p.inputs(a), one = leapfrogF64Flat(b.qin[128], b.qin[129], b.pin[128], b.pin[129], fixtureInv(), HMC_FIXTURE.mu, HMC_FIXTURE.eps, HMC_FIXTURE.L);
+  ok("PROBES hands a device the shader, the batch and the size it must return, and its CPU answer is the leapfrog's, lane by lane", PROBES.length === 1 && p.code() === WGSL_HMC_PROBE && p.outCount(a) === 260 && cpu.length === 260 && p.workgroups(a) === 2 && at.map((i) => i.binding).join() === "2,3" && at[0].data.every((x, i) => x === b.qin[i]) && at[1].data.every((x, i) => x === b.pin[i]) && one.every((x, i) => cpu[256 + i] === Math.fround(x)) && p.tol === HMC_TOL, `${a.n} lanes, ${p.workgroups(a)} workgroups`); }
 console.log(fails ? ("[hmcGpu-selfcheck] FAILED " + fails) : "[hmcGpu-selfcheck] all passed");
 process.exit(fails ? 1 : 0);

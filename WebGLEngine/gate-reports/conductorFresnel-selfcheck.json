@@ -1,6 +1,6 @@
 {
  "gate": "physics/render/conductorFresnel-selfcheck.mjs",
- "at": "2026-10-11",
+ "at": "2026-12-24",
  "tables": [
   {
    "title": "worst absolute error against the exact conductor curve, over 2001 angles",

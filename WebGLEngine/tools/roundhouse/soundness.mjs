@@ -25,7 +25,7 @@ import { LAB_ASSUMPTIONS } from "./assumptions.mjs";
 export const VERDICTS = ["sound", "unsound", "undeclared"];
 
 /** device.mode is the key LAB_ASSUMPTIONS is written against. */
-export function assumptionKey(deviceName, mode) {
+function assumptionKey(deviceName, mode) {
     return String(deviceName || "") + "." + String(mode || "");
 }
 

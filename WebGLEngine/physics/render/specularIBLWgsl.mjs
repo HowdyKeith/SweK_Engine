@@ -15,7 +15,7 @@
 // this arc needed a real-time sampler rather than a baker.
 "use strict";
 
-export const MAX_MIPS = 8;
+const MAX_MIPS = 8;
 
 export const SPECULAR_IBL_HELPERS_WGSL = /* wgsl */ `
 struct FaceUV { face : i32, u : f32, v : f32 };
@@ -168,7 +168,7 @@ export function packSpecularParams(atlas, caseCount) {
 }
 
 /** One test case, stride 8 floats, matching SPECULAR_IBL_VERIFY_WGSL's layout exactly. */
-export function packSpecularCase(dir, roughness, mu, F0rgb) {
+function packSpecularCase(dir, roughness, mu, F0rgb) {
     return [dir[0], dir[1], dir[2], roughness, mu, F0rgb[0], F0rgb[1], F0rgb[2]];
 }
 export function packSpecularCases(cases) {

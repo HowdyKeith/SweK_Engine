@@ -94,3 +94,10 @@ hard lives or only reaches a ceiling the fly's own way hits on easy ones. Nothin
 
 **Next** (backlog `fly-life-sets-exchangeable`): are the lives' seed ranges exchangeable, or do the sets the fly rounds
 draw differ in difficulty by where they start?
+
+**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).** The gain is a home flown corrected less a
+home flown OWN, and here it is set against OWN, which is in it: a life low in OWN partly by chance gains by chance. Against the
+**mean** of the two the slope is not -0.4 but about -0.03 to -0.08 (on the fourteen later sets of 1,200 lives). So "gains on the
+lives where the fly homes badly and loses where it homes well" says mostly how the lives were sorted. The halves of the flies do
+not help: they meet the same gusts. Q3 (own home accounts for the gap) used that slope and rests on it; Q2 (the sets differ in
+their lives) does not. The words above stay as they were read.

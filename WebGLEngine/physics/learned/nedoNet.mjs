@@ -60,9 +60,9 @@ export function erf(x) {
     return x < 0 ? -r : r;
 }
 
-const silu = (v) => v / (1 + Math.exp(-v));
-const gelu = (v) => 0.5 * v * (1 + erf(v * Math.SQRT1_2));
-const softClip = (v) => 10 * Math.tanh(v / 10);
+export const silu = (v) => v / (1 + Math.exp(-v));
+export const gelu = (v) => 0.5 * v * (1 + erf(v * Math.SQRT1_2));
+export const softClip = (v) => 10 * Math.tanh(v / 10);
 
 // out[r*O + o] = b[o] + sum_i x[r*I + i] W[o*I + i], for R rows.
 function linear(x, R, I, W, b, O) {
@@ -78,7 +78,7 @@ function linear(x, R, I, W, b, O) {
     return y;
 }
 
-function layerNorm(x, R, C, w, b) {
+export function layerNorm(x, R, C, w, b) {
     const y = new Float64Array(R * C);
     for (let r = 0; r < R; r++) {
         const o = r * C;
@@ -90,7 +90,7 @@ function layerNorm(x, R, C, w, b) {
     return y;
 }
 
-const apply = (a, f) => { for (let i = 0; i < a.length; i++) a[i] = f(a[i]); return a; };
+export const apply = (a, f) => { for (let i = 0; i < a.length; i++) a[i] = f(a[i]); return a; };
 
 // The solver's graph: every mesh edge both ways plus a self loop; each vertex's neighbour list in NeDO's order
 // (sources sorted stably by destination over [edges, flipped edges, loops]).

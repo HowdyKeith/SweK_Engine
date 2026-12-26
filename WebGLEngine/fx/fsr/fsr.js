@@ -222,4 +222,4 @@ function bilinearCPU(src, w, h, W, H) {
     return { data: out, w: W, h: H };
 }
 
-export { easuCPU, rcasCPU, fsr1CPU, bilinearCPU, easuLuma, easuSet, easuTap, RCAS_LIMIT, RCAS_EPS };
+export { easuCPU, rcasCPU, fsr1CPU, bilinearCPU, easuSet, easuTap, RCAS_LIMIT, RCAS_EPS };

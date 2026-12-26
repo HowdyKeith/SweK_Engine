@@ -9,8 +9,12 @@ import * as X27 from "./headToHead27.mjs";
 import * as H15 from "./headToHead15.mjs";
 
 export const IDS = Object.freeze({ from: 90200, to: 90999 }), SIZES = Object.freeze([50, 100, 200, 400, 800]), BLOCK = 200, BLOCKS = 4, PRICE = 0.02, EARLIER_AUDIT_END = 89399, CONTROL = 200;
-export const ARM_IDS = X68.ARM_IDS, NET_IDS = X68.NET_IDS, LAW_C02 = X68.LAW_C02, WEIGHT_COUNT = X68.WEIGHT_COUNT, SECONDS = 160;
-export const netsOf = X68.netsOf, armsOf = X68.armsOf, fingerprint = X68.fingerprint, WIP_FINGERPRINT = X68.WIP_FINGERPRINT, flyPen = X68.flyPen, fixtureOf = X27.fixtureOf, spearman = X68.spearman, bestIdx = X68.bestIdx;
+export const ARM_IDS = X68.ARM_IDS, NET_IDS = X68.NET_IDS, LAW_C02 = X68.LAW_C02;
+const WEIGHT_COUNT = X68.WEIGHT_COUNT;
+export const SECONDS = 160;
+export const netsOf = X68.netsOf, armsOf = X68.armsOf, fingerprint = X68.fingerprint;
+const WIP_FINGERPRINT = X68.WIP_FINGERPRINT;
+export const flyPen = X68.flyPen, fixtureOf = X27.fixtureOf, spearman = X68.spearman, bestIdx = X68.bestIdx;
 export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, penGainAt = X27.penGainAt, penPair = X27.penPair, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length, near = (a, b) => Math.abs(a - b) < 1e-9;
 /** The arms of `arms` (default all 16; the autopilot always) on `range` ids at 160 s, dark and lit: H68's fly at one horizon. */

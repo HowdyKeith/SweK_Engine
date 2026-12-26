@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sprite Stack Tight Quads</title>
+<style>
+  html,body{margin:0;background:#0b0d14;color:#cdf;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",monospace}
+  #bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 10px;background:#141826;border-bottom:1px solid #2a3150;font-size:12px}
+  #bar label{display:flex;gap:4px;align-items:center;white-space:nowrap}
+  #bar select,#bar input{background:#0b0d14;color:#cdf;border:1px solid #2a3150;border-radius:4px}
+  #stat{flex:1 0 100%;min-height:16px;color:#9ab;white-space:normal}
+  #wrap{display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px}
+  .pane{flex:1 1 320px;min-width:0}
+  .pane h2{margin:0 0 4px;font-size:13px;font-weight:600;color:#9cf}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;background:#1a1f33}
+  p{margin:6px 10px;font-size:12px;color:#9ab;max-width:80ch}
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<div id="bar">
+  <strong>Sprite Stack Tight Quads</strong>
+  <label>objects <input id="n" type="number" min="1" max="6000" value="60"></label>
+  <label>order <select id="order"><option value="default">default (back to front)</option><option value="reversed">reversed (front to back)</option></select></label>
+  <button id="timeit">time 5 x 20 frames</button>
+  <span id="stat">starting...</span>
+</div>
+<div id="wrap">
+  <div class="pane"><h2>default quads (each slice a full 16 x 16 quad)</h2><canvas id="a" width="1280" height="720"></canvas></div>
+  <div class="pane"><h2>tight quads (each slice the box of its occupied texels)</h2><canvas id="b" width="1280" height="720"></canvas></div>
+</div>
+<p>The same objects, the same instances, the same triangles and the same fragment shader. Only the quad each slice is drawn with changes (docs/sprite-stacking.md section 17), so the two pictures should be the same picture and the second asks the card to cover a fraction of the area.</p>
+<script type="module">
+// Round M, arms A and C (docs/sprite-stacking.md section 17): the table scene drawn with full quads and with tight quads, side by side, with the count of pixels that differ and the share of the area the
+// tight quads cover. window.__tightReady is set when both frames are drawn; window.__tight has the numbers; window.__tightTime() times both scenes (the Run gate presses the button).
+import * as THREE from "three";
+import { voxelizeObject } from "./ui/assetVoxelizer.js";
+import { tightScene } from "./render/spriteStackTightThree.js";
+
+const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
+if (q.get("n")) $("n").value = Math.max(1, Math.min(6000, Math.round(+q.get("n")) || 60));
+if (q.get("order") === "reversed" || q.get("order") === "default") $("order").value = q.get("order");
+
+const show = (frame, canvas) => { canvas.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(frame.data), frame.width, frame.height), 0, 0); };
+const differ = (a, b) => { let d = 0; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2] || a[i + 3] !== b[i + 3]) d++; return d; };
+const once = (tight) => { const gl = document.createElement("canvas"); return tightScene(THREE, voxelizeObject, gl, { n: +$("n").value, tight, order: $("order").value }); };
+
+function build() {
+    window.__tightReady = false;
+    try {
+        const a = once(false), b = once(true);
+        const fa = a.frame(), fb = b.frame(), ia = a.info(), ib = b.info();
+        show(fa, $("a")); show(fb, $("b"));
+        const foot = b.material.uniforms.uFoot.value, full = b.instanceCount * foot.x * foot.y, d = differ(fa.data, fb.data);
+        window.__tight = { n: +$("n").value, order: $("order").value, instances: b.instanceCount, calls: { default: ia.calls, tight: ib.calls }, triangles: { default: ia.triangles, tight: ib.triangles }, rectTexels: b.rectTexels, fullTexels: full, share: b.rectTexels / full, differ: d };
+        $("stat").textContent = `${window.__tight.n} objects | ${b.instanceCount} instances | draw calls ${ia.calls} and ${ib.calls}, triangles ${ia.triangles} and ${ib.triangles} | the tight quads cover ${(100 * window.__tight.share).toFixed(1)}% of the full quads' texel area | ${d} pixel(s) differ`;
+        for (const s of [a, b]) { s.dispose(); try { s.renderer.forceContextLoss(); } catch (e) { /* gone either way */ } }
+        window.__tightError = null; window.__tightReady = true;
+    } catch (e) {
+        window.__tightError = String((e && e.message) || e); $("stat").textContent = "error: " + window.__tightError;
+    }
+}
+window.__tightTime = () => {
+    const out = {};
+    for (const tight of [false, true]) { const s = once(tight); const t = s.time({ warm: 1, reps: 3, K: 5 }); out[tight ? "tight" : "default"] = t.median; s.dispose(); try { s.renderer.forceContextLoss(); } catch (e) { /* gone either way */ } }
+    $("stat").textContent = `${$("n").value} objects | default ${out.default.toFixed(3)} ms a frame, tight ${out.tight.toFixed(3)} ms a frame`;
+    return out;
+};
+$("n").addEventListener("change", build);
+$("order").addEventListener("input", build);
+$("timeit").addEventListener("click", () => window.__tightTime());
+build();
+</script>
+</body>
+</html>

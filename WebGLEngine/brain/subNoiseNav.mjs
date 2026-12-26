@@ -14,6 +14,7 @@ import * as MT from "./missionTask.mjs";
 import * as N from "./subFieldNav.mjs";
 import * as H from "./subHardNav.mjs";
 import * as R from "./subReactNav.mjs";
+import * as TF from "./subTurnFilter.mjs";
 
 export const OBS_S = 1, SIGMA_A = R.STOP_ACCEL, V0 = 1, SIGMAS = Object.freeze([1.5, 3, 6]);
 export const NOMINAL = "any+predict+edge+yield", EXACT = "est+predict+edge+yield", REFERENCE = "any+replan";
@@ -45,8 +46,16 @@ export function parseArm(name) {
     if (name === REFERENCE) return { kind: "replan", sigma: 0 };
     if (name === NOMINAL) return { kind: "nominal", sigma: 0 };
     if (name === EXACT) return { kind: "exact", sigma: 0 };
-    const m = /^(kf|diff|replan)@(\d+(?:\.\d+)?)$/.exec(String(name));
-    return m ? { kind: m[1] === "replan" ? "replan-noisy" : m[1], sigma: Number(m[2]) } : null;
+    const m = /^(kf|diff|replan|imm)@(\d+(?:\.\d+)?)((?:\/[oq]\d+(?:\.\d+)?)*)$/.exec(String(name));
+    if (!m) return null;
+    const out = { kind: m[1] === "replan" ? "replan-noisy" : m[1], sigma: Number(m[2]) };
+    // FOLLOW-UP 36: `kf@3/o0.25/q3` -- the observation interval (s) and the process-noise multiplier, kf only, each once
+    for (const part of m[3].split("/").filter(Boolean)) {
+        const key = part[0] === "o" ? "obsS" : "qMul", v = Number(part.slice(1));
+        if (m[1] !== "kf" || key in out || !(v > 0)) return null;
+        out[key] = v;
+    }
+    return out;
 }
 const hardArm = (kind) => (kind === "replan" || kind === "replan-noisy" ? "any+replan" : NOMINAL);
 /** The q-quantile of a list by the lower index: the sorted value at floor(q x (n - 1)); null for an empty list; the input is not reordered. */
@@ -59,13 +68,15 @@ export const quantile = (xs, q) => { if (!xs.length) return null; const a = xs.s
 export function flyNoise(pilot, sc, armName, behaviour, { seconds = H.SECONDS_HARD, dt = S.DT, model = navModel(), ladder = H.MARGIN_LADDER, yieldSpeed = H.YIELD_SPEED, horizon = H.HORIZON_S } = {}) {
     if (!R.BEHAVIOURS.includes(behaviour)) throw new Error(`subNoiseNav.flyNoise: unknown behaviour "${behaviour}" (${R.BEHAVIOURS.join(", ")})`);
     const A = parseArm(armName); if (!A) throw new Error(`subNoiseNav.flyNoise: unknown arm "${armName}" (${NOISE_ARMS.join(", ")})`);
-    const { kind, sigma } = A, arm = hardArm(kind), spec = H.ARM_SPEC[arm], total = Math.round(seconds / dt), st = sc.start, every = Math.max(1, Math.round(H.REPLAN_S / dt)), obsTicks = Math.max(1, Math.round(OBS_S / dt));
+    const { kind, sigma } = A, obsS = A.obsS === undefined ? OBS_S : A.obsS, sa = SIGMA_A * (A.qMul === undefined ? 1 : A.qMul), arm = hardArm(kind), spec = H.ARM_SPEC[arm], total = Math.round(seconds / dt), st = sc.start, every = Math.max(1, Math.round(H.REPLAN_S / dt)), obsTicks = Math.max(1, Math.round(obsS / dt));
     const mode = spec.replan === "predict" ? "predict" : "now", ships = sc.obstacles.map((o) => (o.type === "ship" ? R.shipStart(o) : null)), hist = sc.obstacles.map((o, k) => (ships[k] ? [[o.x, o.y]] : null));
     const closed = behaviour === "react-none", idx = new Map(sc.obstacles.map((o, k) => [o, k])), nDiff = Math.round(R.EST_S / OBS_S);
     // the trackers: every observation of every ship (observation 0 at the start), and the filter's two axes after the last one
-    const trk = sc.obstacles.map((o, k) => (ships[k] ? { obs: [observe(sc.seed, k, 0, [o.x, o.y], sigma)], kf: null } : null));
+    const trk = sc.obstacles.map((o, k) => (ships[k] ? { obs: [observe(sc.seed, k, 0, [o.x, o.y], sigma)], kf: null, imm: null } : null));
     const kfOf = (k) => { const T = trk[k]; if (!T.kf) T.kf = [kfInit(T.obs[0][0], ships[k].nvx, sigma), kfInit(T.obs[0][1], ships[k].nvy, sigma)]; return T.kf; };
+    const immOf = (k) => { const T = trk[k]; if (!T.imm) T.imm = TF.immInit(T.obs[0], [ships[k].nvx, ships[k].nvy], sigma); return T.imm; };
     if (kind === "kf") sc.obstacles.forEach((o, k) => { if (ships[k]) kfOf(k); });
+    if (kind === "imm") sc.obstacles.forEach((o, k) => { if (ships[k]) immOf(k); });
     let now = 0, tick = 0;
     const actualAt = (o, tt) => (ships[idx.get(o)] && !closed ? (tt === now ? [ships[idx.get(o)].x, ships[idx.get(o)].y] : H.posAt(o, tt)) : H.posAt(o, tt));
     /** The velocity the belief holds for ship k now ([vx, vy]) or null when the arm holds none. */
@@ -74,6 +85,7 @@ export function flyNoise(pilot, sc, armName, behaviour, { seconds = H.SECONDS_HA
         if (kind === "exact") return R.estimateVel(hist[k], tick, dt, [sh.nvx, sh.nvy]);
         if (kind === "diff") { const L = T.obs.length; return L > nDiff ? [(T.obs[L - 1][0] - T.obs[L - 1 - nDiff][0]) / R.EST_S, (T.obs[L - 1][1] - T.obs[L - 1 - nDiff][1]) / R.EST_S] : [sh.nvx, sh.nvy]; }
         if (kind === "kf") { const f = T.kf; return [f[0].v, f[1].v]; }
+        if (kind === "imm") return TF.immMean(T.imm).v;
         return null;
     };
     const beliefAt = (o, tt) => {
@@ -81,10 +93,11 @@ export function flyNoise(pilot, sc, armName, behaviour, { seconds = H.SECONDS_HA
         if (!ships[k]) return H.posAt(o, tt);
         if (kind === "replan") return actualAt(o, tt);
         if (kind === "nominal") return H.posAt(o, tt);
-        const sh = ships[k], T = trk[k], L = T.obs.length, tObs = (L - 1) * OBS_S;
+        const sh = ships[k], T = trk[k], L = T.obs.length, tObs = (L - 1) * obsS;
         if (kind === "exact") { const v = velOf(k); return [sh.x + v[0] * (tt - now), sh.y + v[1] * (tt - now)]; }
         if (kind === "replan-noisy") return T.obs[L - 1];
         if (kind === "diff") { const v = velOf(k); return [T.obs[L - 1][0] + v[0] * (tt - tObs), T.obs[L - 1][1] + v[1] * (tt - tObs)]; }
+        if (kind === "imm") return TF.immPredict(T.imm, tt - tObs);
         const f = T.kf; return [f[0].p + f[0].v * (tt - tObs), f[1].p + f[1].v * (tt - tObs)];   // kf
     };
     const planAt = kind === "replan" ? actualAt : beliefAt;
@@ -107,7 +120,7 @@ export function flyNoise(pilot, sc, armName, behaviour, { seconds = H.SECONDS_HA
         if ((i + 1) % obsTicks === 0) sc.obstacles.forEach((o, k) => {
             if (!ships[k]) return;
             const T = trk[k], j = T.obs.length, z = observe(sc.seed, k, j, [ships[k].x, ships[k].y], sigma);
-            T.obs.push(z); if (kind === "kf") T.kf = [kfStep(kfOf(k)[0], z[0], OBS_S, SIGMA_A, sigma), kfStep(kfOf(k)[1], z[1], OBS_S, SIGMA_A, sigma)];
+            T.obs.push(z); if (kind === "kf") T.kf = [kfStep(kfOf(k)[0], z[0], obsS, sa, sigma), kfStep(kfOf(k)[1], z[1], obsS, sa, sigma)]; if (kind === "imm") T.imm = TF.immStep(immOf(k), z, obsS, sa, sigma);
         });
         if (res.status !== "submerged") { status = res.status; break; }
         const x = s.pos[0], y = s.pos[1], nowT = (i + 1) * dt;

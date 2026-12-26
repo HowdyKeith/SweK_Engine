@@ -14,7 +14,8 @@ import * as X32 from "./headToHead32.mjs";
 
 export const IDS = Object.freeze({ from: 43200, to: 43399 }), SECONDS = X27.SECONDS, WEIGHT_COUNT = X27.WEIGHT_COUNT, LAW_C02 = X27.LAW_C02, PRICE_LO = 0.005, PRICE_HI = 0.04, H32_PRICE = 0.02;
 export const TRAIN = X32.TRAIN, HELD = X32.HELD, SIGMA = X30.SIGMA, MAXK = X30.MAXK;
-export const ITERS = X32.ITERS, CHECKPOINTS = X32.CHECKPOINTS, STATE_EVERY = X32.STATE_EVERY, STATE_VERSION = X32.STATE_VERSION;
+export const ITERS = X32.ITERS, CHECKPOINTS = X32.CHECKPOINTS, STATE_EVERY = X32.STATE_EVERY;
+const STATE_VERSION = X32.STATE_VERSION;
 export const GROUPS = Object.freeze(["R54"]), SEEDS = Object.freeze({ R54: [26011, 26012, 26013, 26014] });
 export const S_IDS = Object.freeze(X32.SEEDS.S02.map((s) => "s02_" + s)), R_IDS = Object.freeze(SEEDS.R54.map((s) => "r54_" + s));
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q005", "q04", ...S_IDS, ...R_IDS]);
@@ -108,13 +109,14 @@ export function audit(wip, h27, s32, fresh, { range = IDS, seconds = SECONDS, ar
 /** Wip's objective on the 72 train ids (the first parent of every search) against the train constants. */
 export const startVal = (wip, consts, { seconds = SECONDS, flyFn = flyPen, train = TRAIN } = {}) => objective(wip, train, consts.train, seconds, flyFn);
 export const fixtureOf = X27.fixtureOf;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
-export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
+const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf;
+export const penGainAt = X27.penGainAt, penPair = X27.penPair;
+const unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 const pen = (au, a, b, p) => penPair(au, a, b, p);
-export const penMean = (au, a, p = H32_PRICE) => avg(penRunsAt(au, a, p).map((r) => r.score));
+const penMean = (au, a, p = H32_PRICE) => avg(penRunsAt(au, a, p).map((r) => r.score));
 /** An arm's mean power in kW over the audit ids: the mean of its dark and lit mean powers. */
-export const meanPower = (au, a) => (avg(au.dark[a].map((r) => r.watts)) + avg(au.lit[a].map((r) => r.watts))) / 2000;
+const meanPower = (au, a) => (avg(au.dark[a].map((r) => r.watts)) + avg(au.lit[a].map((r) => r.watts))) / 2000;
 export const champArm = (au) => "r54_" + champion(au.search, LAST).seed;
 /** The champion's two mean paired margins on the audit: over q005 at 0.005 and over q04 at 0.04. */
 export const marginsOf = (au, a = champArm(au)) => ({ lo: pen(au, a, "q005", PRICE_LO).mean, hi: pen(au, a, "q04", PRICE_HI).mean });

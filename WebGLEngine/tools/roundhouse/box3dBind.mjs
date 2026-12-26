@@ -52,7 +52,7 @@ const readV = (e, i) => {
     return [v[i * 3], v[i * 3 + 1], v[i * 3 + 2]];
 };
 
-export const B3D_OBSERVABLES = [
+const B3D_OBSERVABLES = [
     "fallDistance", "fallErrFrac", "apexHeight", "apexErrFrac",
     "speedAfter", "momentumErrFrac", "deterministic", "stateHash",
     // v4085 -- COMPLETED: these keys were returned by the builder and never declared, the same defect

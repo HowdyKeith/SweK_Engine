@@ -36,7 +36,7 @@ export const EV_CLASSES = [
     { id: 12, name: "Corvette", shield: 100, armor: 80,  speed: 320, accel: 220, maneuver: 9,  dps: 15 },
     { id: 13, name: "Cruiser",  shield: 180, armor: 140, speed: 260, accel: 160, maneuver: 5,  dps: 24 },
 ];
-export const FLEETS = { es: CLASSES, ev: EV_CLASSES };
+const FLEETS = { es: CLASSES, ev: EV_CLASSES };
 const HIT_RADIUS = 90;
 
 // Named policies. "hand" is the shipped opening book; "sharp" stands in for what a learned brain converges

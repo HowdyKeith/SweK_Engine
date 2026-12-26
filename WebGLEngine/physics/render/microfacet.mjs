@@ -200,8 +200,8 @@ export function ndfIntegral(alpha, { N = 4000, plant = {} } = {}) {
 // they belong in one file. A plant KEEPS THE GRID: a plant is a deliberate corruption of the grid, and routing
 // one through the sampler would silently disarm every gate that plants one (v4438 learned that from a
 // sabotage that read zero red).
-export const GRID_NARROW_ALPHA = 0.3;
-export const GRID_OBLIQUE_COS = 0.35;
+const GRID_NARROW_ALPHA = 0.3;
+const GRID_OBLIQUE_COS = 0.35;
 export const gridUnsafeFor = (alpha, cosO) => alpha < GRID_NARROW_ALPHA && cosO < GRID_OBLIQUE_COS;
 
 /** The albedo by drawing from the lobe. Deterministic seed, and escaped draws counted rather than dropped. */

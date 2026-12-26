@@ -34,6 +34,7 @@
 // underlying radiance, exactly as the paragraph above already states.
 "use strict";
 
+import { METALS, metalMaterial } from "../physics/render/conductorFresnel.mjs";
 import { pipelineWgsl, pipelineUniforms, bvhBuffersFromMesh, bvhBuffersFromTriSoup, bvhBuffersFromMeshes, sbtRecord, meshSbtBuffer, instanceBuffer, VIEW, EPS } from "../physics/render/rtPipeline.mjs";
 import { meshTriples } from "../physics/splat/splatMesh.mjs";
 import { GLBParser } from "../gpu/GLBParser.js";
@@ -50,6 +51,8 @@ export const DEFAULT_ALBEDO = Object.freeze([0.68, 0.66, 0.62]);
 // blending into it); ior 1.5 matches pathTracer.mjs's own dielectric default used throughout rtPipeline's gate.
 export const DEFAULT_ROUGHNESS = 0.35;
 export const DEFAULT_IOR = 1.5;
+/** 2026-12-23: the metals `metal` takes, conductorFresnel.mjs's own names. */
+export const METAL_NAMES = Object.freeze(Object.keys(METALS));
 // RTX round 11 -- captureBaseCubemap()'s own cost is size*size*6 texel evaluations, each a SINGLE prefilterEnv
 // sample (alpha=0, per its own "collapses to a point sample" doc) -- trivial at any reasonable size, so 32 is
 // picked for a texture that reads as an actual atlas rather than a blocky 8x8, not for speed.
@@ -405,7 +408,10 @@ export function dollyOrbit(dist, deltaY, bounds, { sensitivity = 0.001, minScale
  * numeric index is otherwise irrelevant: gfx/device.js's own binding is by NAME (see makeRtSession below),
  * never by this number.
  */
-export function accumulateWgsl(count) {
+/* 2026-12-23 -- `scalar`: the frame holds ONE number a pixel (the rough-metal pipeline writes outBuf[pixel]) and the average three. Until
+ * then this kernel read it as three a pixel, and material:"microfacet" was drawn as three small copies over a black picture, unseen because
+ * no gate looked at where a pixel lands. F.y picks the channel a frame is folded into: 1, 2 or 3, or 0 for all three (a grey picture). */
+export function accumulateWgsl(count, { scalar = false } = {}) {
     return `
 @group(0) @binding(0) var<storage, read_write> accumBuf : array<f32>;
 @group(0) @binding(1) var<uniform> F : vec4<f32>;
@@ -416,8 +422,10 @@ const N : u32 = ${count}u;
 fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   let i = gid.x;
   if (i >= N) { return; }
-  let n = F.x;
-  accumBuf[i] = accumBuf[i] + (frameBuf[i] - accumBuf[i]) / n;
+${scalar ? `  let c = u32(F.y);
+  if (c > 0u && i % 3u != c - 1u) { return; }
+` : ""}  let n = F.x;
+  accumBuf[i] = accumBuf[i] + (frameBuf[${scalar ? "i / 3u" : "i"}] - accumBuf[i]) / n;
 }
 `;
 }
@@ -538,12 +546,16 @@ struct VSOut { @builtin(position) pos : vec4<f32> };
  * v4925 -- `alpha` (default null): the any-hit stage's alpha rule, each candidate hit accepted with this probability,
  * 0 <= p <= 1 -- see-through on average. One any-hit rule at a time, so it is refused with `cutout`; and refused with
  * sky:"sceneCapture", whose capture is a fixed picture a probability cannot be baked into honestly.
+ *
+ * `metal` (2026-12-23; one of METAL_NAMES, default null) under material:"microfacet" gives the surface that metal's measured colour in
+ * place of `ior`. The pipeline carries one channel, so the frames take turns: red, green, blue, each averaged on its own, with one seed a
+ * triple; the first frame after a reset is shown grey. Inert under "lambertian", as `direct` is.
  */
 export function makeRtSession(device, { mesh, w, h, albedo = DEFAULT_ALBEDO, gradient = true, spp = 1, eps = EPS,
                                           material = "lambertian", roughness = DEFAULT_ROUGHNESS, ior = DEFAULT_IOR,
                                           sky = "gradient", envFaceSize = DEFAULT_ENV_FACE_SIZE, direct = "bsdf",
                                           vertexColors = false, meshMaterials = false,
-                                          instances = null, instanceTree = true, cutout = null, extraMeshes = [], alpha = null }) {
+                                          instances = null, instanceTree = true, cutout = null, extraMeshes = [], alpha = null, metal = null }) {
     if (material !== "lambertian" && material !== "microfacet") throw new Error(
         "rtViewer: material must be \"lambertian\" or \"microfacet\", got " + material);
     if (sky !== "gradient" && sky !== "envMap" && sky !== "sceneCapture") throw new Error(
@@ -553,6 +565,8 @@ export function makeRtSession(device, { mesh, w, h, albedo = DEFAULT_ALBEDO, gra
     const { bvh: ownBvh } = mesh;
     const floats = w * h * 3;
     const isMicrofacet = material === "microfacet";
+    if (metal !== null && !METAL_NAMES.includes(metal)) throw new Error("rtViewer: metal must be null or one of " + METAL_NAMES.join(", ") + ", got " + metal);
+    const isMetal = isMicrofacet && metal !== null, surface = isMetal ? metalMaterial(metal) : { ior };
     // Meaningful only under lambertian (rtPipeline.mjs's own vertexColors requires rgb, which microfacet
     // forces off) -- accepted-but-inert under microfacet, the mirror image of `direct`'s own shape. The
     // missing-data guard only fires when the option would ACTUALLY be used, the same "envFaceSize is not
@@ -654,7 +668,7 @@ export function makeRtSession(device, { mesh, w, h, albedo = DEFAULT_ALBEDO, gra
     // very objects they did before and the default session's text cannot move.
     const stageOpts = { ...(hasCutout || hasAlpha ? { anyHit: true } : {}), ...(hasInstances ? { instances: true, ...(instanceTree ? { instanceTree: true } : {}) } : {}) };
     const rtPipe = device.compute({ wgsl: isMicrofacet
-        ? pipelineWgsl({ bvh: true, gradient: useGradient, microfacet: direct, msComp: true, envMap: isEnvMap, ...stageOpts })
+        ? pipelineWgsl({ bvh: true, gradient: useGradient, microfacet: direct, msComp: true, envMap: isEnvMap, ...(isMetal ? { metals: true } : {}), ...stageOpts })
         : pipelineWgsl({ bvh: true, rgb: true, gradient: useGradient, envMap: isEnvMap, vertexColors: wantsVertexColors, meshMaterials: wantsMeshMaterials, ...stageOpts }) });
     const outBuf = device.buffer({ usage: "storage", size: floats * 4 });
     const uBuf = device.buffer({ usage: "uniform", data: new Float32Array(24 * 4) });
@@ -684,11 +698,13 @@ export function makeRtSession(device, { mesh, w, h, albedo = DEFAULT_ALBEDO, gra
     // record is the session's material, or an offset into the mesh's table under meshMaterials; `meshes: bvh` is what
     // makes instanceBuffer append the tree, and it is passed whether or not the tree is walked so the list and the
     // tree read the SAME buffer.
-    const instBuf = hasInstances ? device.buffer({ usage: "storage", data: instanceBuffer(instances.map((inst) => ({
+    const instData = (channel) => instanceBuffer(instances.map((inst) => ({
         transform: inst.transform, ...(hasExtra && inst.mesh !== undefined ? { mesh: inst.mesh } : {}),   // the default (mesh 0) is instanceBuffer's own; restating it here erased it (tools/mutate/shadowedDefaults, v4925)
         ...(wantsMeshMaterials ? { sbtOffset: inst.sbtOffset === undefined ? 0 : inst.sbtOffset }
-            : isMicrofacet ? { hit: "microfacet", roughness, ior }
-            : { hit: "lambertian", albedo: inst.albedo === undefined ? albedo : inst.albedo }) })), { rgb: !isMicrofacet, meshes: bvh }) }) : null;
+            : isMicrofacet ? { hit: "microfacet", roughness, ...surface }
+            : { hit: "lambertian", albedo: inst.albedo === undefined ? albedo : inst.albedo }) })), { rgb: !isMicrofacet, meshes: bvh, ...(isMetal ? { metals: true, channel } : {}) });
+    const instChannels = hasInstances ? (isMetal ? [0, 1, 2] : [0]).map(instData) : null;   // a metal's instances carry a channel each
+    const instBuf = hasInstances ? device.buffer({ usage: "storage", data: instChannels[0] }) : null;
     if (instBuf) rtPipe.bind("bvhInst", instBuf);
     // The shared multi-scatter E(mu) table (physics/render/rtPipeline.mjs's own `msE` binding, msComp:true's
     // one pipeline-level storage buffer -- see sbtRecord's own doc on why this is shared rather than per-record).
@@ -701,7 +717,7 @@ export function makeRtSession(device, { mesh, w, h, albedo = DEFAULT_ALBEDO, gra
         format: "rgba16float", data: packAtlasHalfFloat(envAtlas) }) : null;
     if (envTex) rtPipe.bindTexture("tAtlas", envTex);
 
-    const accumPipe = device.compute({ wgsl: accumulateWgsl(floats) });
+    const accumPipe = device.compute({ wgsl: accumulateWgsl(floats, { scalar: isMicrofacet }) });
     const accumBuf = device.buffer({ usage: "storage", size: floats * 4 });
     const fBuf = device.buffer({ usage: "uniform", data: new Float32Array(4) });
     accumPipe.bind("frameBuf", outBuf);
@@ -727,13 +743,15 @@ export function makeRtSession(device, { mesh, w, h, albedo = DEFAULT_ALBEDO, gra
          * gate-safe path every other device gate in this tree uses. */
         renderFrame(view, opts = {}) {
             frame++;
+            const turn = (frame - 1) % 3, n = isMetal ? Math.floor((frame - 1) / 3) + 1 : frame;   // a metal's frames: red, green, blue, and round again
+            if (isMetal && instBuf) instBuf.write(instChannels[turn]);
             // `rgb`/`bvh.hit`/`microfacet`/`msComp` here MUST match the options `pipelineWgsl()` generated this
             // pipeline's own WGSL text with above -- rtPipeline.mjs's own doc on pipelineUniforms names this a
             // silent-misrender trap with no runtime cross-check across two independent calls; `isMicrofacet` is
             // the ONE flag both sides are computed from, on purpose, so the two calls cannot drift apart.
-            uBuf.write(pipelineUniforms(sbt, { spp, seed: frame, view, eps, rgb: !isMicrofacet,
+            uBuf.write(pipelineUniforms(sbt, { spp, seed: n, view, eps, rgb: !isMicrofacet, ...(isMetal ? { metals: true, channel: turn } : {}),
                 bvh: isMicrofacet
-                    ? { nodeCount: bvh.nodeCount, triCount: bvh.triCount, hit: "microfacet", roughness, ior, msTable, ...stageU }
+                    ? { nodeCount: bvh.nodeCount, triCount: bvh.triCount, hit: "microfacet", roughness, ...surface, msTable, ...stageU }
                     : { nodeCount: bvh.nodeCount, triCount: bvh.triCount, hit: "lambertian", albedo, ...stageU },
                 ...(isMicrofacet ? { microfacet: direct, msComp: true } : {}),
                 // pipelineUniforms's own `envMap` option takes the ATLAS OBJECT itself (matching `bvh`'s own
@@ -745,7 +763,7 @@ export function makeRtSession(device, { mesh, w, h, albedo = DEFAULT_ALBEDO, gra
                 // `mesh.meshRecords` array meshSbtBuffer() above was built from, per that file's own "pass the
                 // identical value to both calls" discipline.
                 ...(wantsMeshMaterials ? { meshMaterials: true, meshRecords: mesh.meshRecords } : {}) }));
-            fBuf.write(new Float32Array([frame, 0, 0, 0]));
+            fBuf.write(new Float32Array([n, isMetal && frame > 1 ? turn + 1 : 0, 0, 0]));
             return device.frame(({ pass }) => {
                 pass.dispatch(rtPipe, rayWg);
                 pass.dispatch(accumPipe, accumWg);

@@ -17,7 +17,7 @@
 import { makeGrid, p2g, rotatingBlock } from "../../physics/mpm/transfer.mjs";
 import { gridStep, normalise, enforceWalls } from "../../physics/mpm/gridSolve.mjs";
 
-export const MPMGRID_OBSERVABLES = [
+const MPMGRID_OBSERVABLES = [
     "impulseY", "expectedImpulseY", "impulseErrFrac", "impulseHolds",
     "coarseErrFrac", "fineErrFrac", "scalesWithGrid",
     "plantedCoarseErrFrac", "plantedFineErrFrac", "scalesWithGridPlanted",
@@ -28,7 +28,7 @@ export const MPMGRID_MODES = ["impulse", "resolution", "walls", "forcefirst"];
 
 const DEF = { nx: 12, ny: 12, h: 1, gy: -9.81, dt: 1 / 120, blockN: 6 };
 
-export function mpmGridDefaults(hyp) {
+function mpmGridDefaults(hyp) {
     const h = { mode: "impulse", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);

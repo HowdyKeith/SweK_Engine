@@ -211,6 +211,126 @@
    "note": "H148: exact runs seeds 0-4 must equal H142; each setting timed 2,000 -> 32,000 steps; needs Playwright in the runner's engine folder; uses H142's data folder"
   },
   {
+   "round": "176",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: NeDO Web Sim's tiled network kernel (physics/learned/nedoWgslTiled.mjs) against ours from H134, accuracy then time",
+   "note": "H176: TILED vs FUSED; accuracy against the float64 port on 7 cases, 150 paired steps on HANG, DRAPE, TWIST, then 20 interleaved calls per side at 21, 41, 81, 161; NOT RUN on a software adapter"
+  },
+  {
+   "round": "177",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: the resident NeDO step with contact pairs found on the GPU (physics/learned/nedoResidentPairs.mjs) against the lab's per-iteration path, and direct against indirect dispatch",
+   "note": "H177: DRAPE and FOLD, 5 arms each, TWIST 4 arms, 150 interleaved steps from rest; then 150 paired steps of the new step against H135's on DRAPE and FOLD; NOT RUN on a software adapter"
+  },
+  {
+   "round": "179",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: H177's self-contact question asked while the cloth touches itself: the resident NeDO step with pairs found on the GPU against the lab's per-iteration path, both with the tiled network",
+   "note": "H179: DRAPE, FOLD, HANG, TWIST, 2 arms, 300 interleaved steps from rest, self-contact on; then 300 paired steps each; NOT RUN on a software adapter"
+  },
+  {
+   "round": "181",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: H179's comparison where it did not look: the resident NeDO step against the lab's per-iteration path with self-contact off, and with it on at the iteration counts a person sets by hand",
+   "note": "H181: 20 cells (4 sheets at 5, 10, 20 iterations without self-contact, 150 steps; 8 cells with it, 300 steps), 2 arms interleaved from rest, then as many paired steps; NOT RUN on a software adapter"
+  },
+  {
+   "round": "182",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: the device step's contact force on nearly parallel edges, rewritten (H180's float32 weakness): the force against float64, landings against the lab's own noise, and the time and agreement on the lab's sheets",
+   "note": "H182: 12 landings of a folded sheet, 3 steps, both edge forms; 300 paired steps on 4 sheets; DRAPE and FOLD timed, both forms; NOT RUN on a software adapter"
+  },
+  {
+   "round": "184",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only, and it settles whether three rounds can be compared at all: the same binding read 26-49% faster in H183 than H181 and H179 timed it, so six mixes change the arms beside it, the run's length, the card's heat and H182's edge form one at a time, with the GPU's own clock to tell waiting from slower execution",
+   "note": "H184: 4 pairless cells x 6 mixes, 300 stamped steps each, plus 180 s of load; the GPU's own clock around the step's pass; NOT RUN on a software adapter"
+  },
+  {
+   "round": "183",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "GPU only: where the extra time a pairless sheet pays for self-contact goes, the brute-force contact search or the kernels dispatched at the pair buffer's capacity (H181 timed the opening sheet at 12.45 ms a step with self-contact on and 3.45 with it off, though it never forms a pair)",
+   "note": "H183: 6 cells (2 pairless sheets at 5 and 20 iterations on 4 arms, 2 touching at 5 on 2), 150 interleaved steps; arm C leaves the search out, D holds 16; NOT RUN on a software adapter"
+  },
+  {
+   "round": "185",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "does the card slow its clock when it has gaps between steps, and is the older tree as fast",
+   "note": "H185: does the card slow its clock in the gaps between steps? Old and new tree in one session. Close other GPU programs. About 20 minutes."
+  },
+  {
+   "round": "186",
+   "priority": 7,
+   "hours": 0.5,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "a pair search that skips far blocks, and the next step's commands written while the card is busy",
+   "note": "H186: the device step with a boxed pair search and commands written ahead, on six sheets. Close other GPU programs. About 15 minutes."
+  },
+  {
+   "round": "188",
+   "priority": 7,
+   "hours": 0.3,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "is NeDO worth its time on a soft block: its step on the card against L-BFGS given the same milliseconds",
+   "note": "H188: soft blocks, NeDO on the card against L-BFGS in the same milliseconds. Close other GPU programs. About 10 minutes."
+  },
+  {
+   "round": "189",
+   "priority": 7,
+   "hours": 0.75,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "does the card's clock explain the slow steps, second by second, and does reading it bring the drop on",
+   "note": "H189: the card's clock beside the step time, 90 s runs with gaps. Leave the machine alone meanwhile. About 40 minutes."
+  },
+  {
+   "round": "190",
+   "priority": 7,
+   "hours": 0.1,
+   "target": {
+    "gpu": "required"
+   },
+   "why": "five cloth steps sent without waiting for any of them, the card forming each next start itself",
+   "note": "H190: cloth steps sent without waiting, against one at a time, on four sheets. Close other GPU programs. About 5 minutes."
+  },
+  {
    "round": "74",
    "priority": 6,
    "hours": 6,

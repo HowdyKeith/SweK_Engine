@@ -79,7 +79,7 @@ function edgeSet() {
 }
 
 /** substrate: the two binds import a physics module in common. deviceModules() is the ONE parser for that. */
-export function substrateEdges(deviceModules, E) {
+function substrateEdges(deviceModules, E) {
     const names = Object.keys(deviceModules).sort();
     for (let i = 0; i < names.length; i++) {
         const mine = new Set(deviceModules[names[i]].modules || []);
@@ -97,7 +97,7 @@ export function substrateEdges(deviceModules, E) {
  * and v3395 already learned what a sweep costs behind a front door. Passing it in keeps the cheap two thirds of
  * this derivation runnable on its own, and lets the gate drive a synthetic census instead of the real one.
  */
-export function couplingEdges(matches, known, E) {
+function couplingEdges(matches, known, E) {
     const have = new Set(known);
     for (const h of matches || []) {
         const a = h && h.a && h.a.dev, b = h && h.b && h.b.dev;
@@ -113,7 +113,7 @@ export function couplingEdges(matches, known, E) {
  * "deliberately no front door of its own", so inventing a room for it would manufacture an edge out of an
  * absence. Those devices stay islands unless another kind reaches them.
  */
-export function roomEdges(instruments, sections, known, E) {
+function roomEdges(instruments, sections, known, E) {
     const secOf = {};
     for (const s of sections || []) for (const p of (s.pages || [])) secOf[p] = s.id;
     const have = new Set(known);

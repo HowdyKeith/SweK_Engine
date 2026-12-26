@@ -22,6 +22,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SOURCE_EXT } from "./moduleRefs.mjs";
+import { scriptBodies } from "./deadImportScan.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 let fails = 0;
@@ -67,15 +68,18 @@ console.log("1. *** THE GAP IS RE-COUNTED EVERY RUN, so it cannot quietly stop b
         if (e.isDirectory()) walk(p); else if (SOURCE_EXT.test(e.name)) files.push(p);
     } };
     walk(ROOT);
+    // v4951 (the ship): a page is read by the scripts a browser RUNS (deadImportScan.scriptBodies). sprite-stack-adapters-standalone.html
+    // carries render/videoFrames.mjs as text/plain TEXT (the one-file page for the laptop), which is a copy and not a third caller.
+    const codeOf = (f) => { const t = fs.readFileSync(f, "utf8"); return /\.html$/.test(f) ? scriptBodies(t) : t; };
     // The ONLY thing that seeks a video is this round's own module and its wiring. Anything else is a
     // second implementation and the point of the census is to see one arrive.
-    const seekers = files.filter((f) => /(?<![A-Za-z])(?:video|v|vid)\.currentTime\s*=/.test(fs.readFileSync(f, "utf8")))
+    const seekers = files.filter((f) => /(?<![A-Za-z])(?:video|v|vid)\.currentTime\s*=/.test(codeOf(f)))
         .map((f) => path.relative(ROOT, f).replace(/\\/g, "/"));
     const mine = seekers.filter((f) => /videoFrames/.test(f));
     ok("the only files that SET a video's currentTime are this round's",
         seekers.length === mine.length && mine.length >= 1,
         seekers.length + " seeker(s): " + (seekers.join(" ") || "none"));
-    const rvfc = files.filter((f) => /requestVideoFrameCallback\s*\(/.test(fs.readFileSync(f, "utf8")))
+    const rvfc = files.filter((f) => /requestVideoFrameCallback\s*\(/.test(codeOf(f)))
         .map((f) => path.relative(ROOT, f).replace(/\\/g, "/")).filter((f) => !/vendor[\\/]/.test(f));
     ok("requestVideoFrameCallback is called in exactly two places now: the camera and the file",
         rvfc.length === 2, rvfc.join(" "));

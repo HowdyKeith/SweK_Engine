@@ -85,6 +85,12 @@
 // there rather than asserted to stay at zero -- a row asserting escape-only == 0 would go red on the day the
 // rejection first earned its keep, which is v4485's defect of a check that fails for succeeding.
 //
+// *** v4951 -- THAT DAY CAME AT v4943 AND THIS HEADER WAS NOT TOLD. *** Escape-only has been 3 since v4943's census record: three
+// tells the escape test rejects and the call test does not reach -- render/skyStars.mjs, render/starField.mjs and
+// tools/ship/deferralCensus.mjs, each a pattern stored in a constant away from the call that uses it, the very case the gate
+// constructs. The rejection now earns its keep on the real tree, not only on the constructed fixture. The gate's note
+// compares the count with rejections.escapeOnly in MEASURED_AT_V4486 from here on, rather than with zero.
+//
 // ---- *** THE PARAMETERS ARE FITTED, THE SCORE IS NOT HELD OUT, AND THE BEST SCORE WAS REFUSED. *** ----------
 //
 // All 33 candidate files were read by hand and labelled before any threshold was chosen; that table is
@@ -335,6 +341,22 @@ export const HAND_VERIFIED = Object.freeze([
     // tools/ship/flyGatherTwoPass-selfcheck.mjs only QUOTES the two-pass kernels' text inside its regexes, to check their source.
     Object.freeze({ file: "brain/flyGatherWgsl-selfcheck.mjs", kind: "emitter", why: REASONS.DISARMED }),
     Object.freeze({ file: "tools/ship/flyGatherTwoPass-selfcheck.mjs", kind: "quoter", why: null }),
+    // v4951 (the ship merge of the sprite-stack line) -- three files read by hand. render/spriteStackOverdraw.mjs exports FLAT_FRAG, a whole fragment shader body (`void main()`
+    // writing gl_FragColor) that variantFragment() hands to render/spriteStackTableThree.js's three.js material, which prepends the header -- an emitter, and the thresholds read it
+    // as a quoter (see RESIDUALS). tools/ship/spriteStack-selfcheck.mjs and tools/ship/spriteStackL-selfcheck.mjs hold STACK_FRAG's and FLAT_FRAG's statements only inside the
+    // regular expressions they test that text with (`/if \(c\.a < 0\.5\) discard;/.test(STACK_FRAG)`, `/gl_FragColor\s*=\s*vec4\(...\)/.test(flat)`) -- quoters, read as quoters.
+    Object.freeze({ file: "render/spriteStackOverdraw.mjs", kind: "emitter", why: REASONS.EMITTED }),
+    Object.freeze({ file: "tools/ship/spriteStack-selfcheck.mjs", kind: "quoter", why: null }),
+    Object.freeze({ file: "tools/ship/spriteStackL-selfcheck.mjs", kind: "quoter", why: null }),
+    // 2026-12-22 (H176 and H177) -- two gates read by hand: each counts the storage bindings of the kernels it guards with a regex (/var<storage/g) and holds no shader of its own.
+    Object.freeze({ file: "tools/ship/headToHead176-selfcheck.mjs", kind: "quoter", why: null }),
+    Object.freeze({ file: "tools/ship/headToHead177-selfcheck.mjs", kind: "quoter", why: null }),
+    // 2026-12-24 (the v4952 merge) -- three files read by hand. gfx/float64Wgsl.mjs: float64 arithmetic as WGSL functions, no entry point; the kernel that uses it supplies one -- an emitter.
+    // render/wetGround.mjs: WET_GLSL, six GLSL functions the voxel renderer's own shader takes in -- an emitter. tools/ship/headToHead188-selfcheck.mjs counts a kernel's storage bindings with a
+    // regex, as H176's and H177's gates do, and holds no shader of its own -- a quoter. The thresholds read all three as the key says.
+    Object.freeze({ file: "gfx/float64Wgsl.mjs", kind: "emitter", why: REASONS.EMITTED }),
+    Object.freeze({ file: "render/wetGround.mjs", kind: "emitter", why: REASONS.EMITTED }),
+    Object.freeze({ file: "tools/ship/headToHead188-selfcheck.mjs", kind: "quoter", why: null }),
 ]);
 
 /** The rows the shipped thresholds get wrong, named rather than excluded. See the header. One at v4486; two since v4880. */
@@ -370,6 +392,12 @@ export const RESIDUALS = Object.freeze([Object.freeze({
         reason: "it holds eight small WGSL functions as fixtures for a detector (the v4895 dims() bug and its repair) and never hands one to a device; the fixtures are dense enough to look like a shader",
         precedent: "tools/ship/swiftShaders-selfcheck.mjs, above: the quote IS the shader to a density window",
     }),
+    // v4951 -- the second emitter read as a quoter, the starField species: a four-line shader in a plain string carries too few density tokens in any one window
+    Object.freeze({
+        file: "render/spriteStackOverdraw.mjs", truth: "emitter", reported: "quoter",
+        reason: "FLAT_FRAG is a whole fragment shader of four lines in a plain string, and the window around it holds too few density tokens to clear the floor",
+        precedent: "render/starField.mjs, above: a short shader body in one window reads as a quote",
+    }),
 ]);
 
 /** The sweep behind WINDOW.density and DENSITY_FLOOR: rows are radii, columns floors 2..8, values agreement over the key (32 rows at v4486, 46 since v4880 -- re-derived by the gate). */
@@ -383,18 +411,29 @@ export const TUNING = Object.freeze({
         // 2026-12-14 (the fly-eye branch, before its ship): every cell +2 but ONE -- brain/flyGatherWgsl-selfcheck.mjs (an emitter, disarmed) and tools/ship/flyGatherTwoPass-selfcheck.mjs (a quoter), added
         // to the key by hand, both read as the key says at every radius and floor except r=80 floor 8, where one of the two is misread (39 -> 40, +1). Re-derived by this gate, not set; the SHAPE is unchanged:
         // the same spike at r=140 floor 4, the same four-wide run at r=200 holding the shipped floor.
-        80: Object.freeze([55, 55, 51, 48, 47, 45, 40]),
-        100: Object.freeze([55, 55, 52, 50, 49, 47, 45]),
-        140: Object.freeze([55, 55, 56, 53, 51, 49, 47]),
-        200: Object.freeze([54, 55, 55, 55, 55, 51, 48]),
-        300: Object.freeze([53, 53, 54, 54, 55, 53, 53]),
+        // *** v4951 (the ship merge of the sprite-stack line) -- THE SHAPE CHANGED, AND THE THRESHOLDS DID NOT MOVE. *** Three rows added by hand: two quoters read as the
+        // key says everywhere (+2 to every cell), and render/spriteStackOverdraw.mjs, an emitter whose shader is a four-line string with density 4 in its window -- read right
+        // at floor 4 and below at most radii, wrong at the shipped floor 5 (the sixth residual). Re-derived by the gate, not typed. What that did to the two claims the shipped
+        // setting stood on: the r=140/floor-4 peak is no longer a spike (58 is now reached at seven cells, named in bestCells), and the shipped floor is no longer inside its
+        // radius' run at the best score -- r=200 reads 58 at floors 3 and 4 and 57 at the shipped floor 5, and the one row between them is FLAT_FRAG. The thresholds stay:
+        // they are registered, and choosing again on a key that has grown is the fit this module's header refuses to make in silence. Re-tuning is the owner's call.
+        // Before: 80 55 55 51 48 47 45 40 | 100 55 55 52 50 49 47 45 | 140 55 55 56 53 51 49 47 | 200 54 55 55 55 55 51 48 | 300 53 53 54 54 55 53 53.
+        // 2026-12-22 (H176 and H177): every cell +2 -- the two gates added to the key by hand as quoters, both read as the key says at every radius and floor; the SHAPE is unchanged (re-derived by the gate, not typed).
+        // 2026-12-24 (the v4952 merge): every cell +3 -- the three files added to the key by hand, all read as the key says at every radius and floor; the SHAPE is unchanged (re-derived by the gate, not typed).
+        80: Object.freeze([63, 62, 58, 55, 54, 52, 47]),
+        100: Object.freeze([63, 62, 59, 57, 56, 54, 52]),
+        140: Object.freeze([63, 63, 63, 60, 58, 56, 54]),
+        200: Object.freeze([62, 63, 63, 62, 62, 58, 55]),
+        300: Object.freeze([61, 61, 62, 62, 62, 60, 60]),
     }),
-    peak: Object.freeze({ radius: 140, floor: 4, agreement: 56, shipped: false,
-        note: "a spike -- every neighbour reads lower -- which is what a threshold fitted to its own key looks like" }),
-    shipped: Object.freeze({ radius: 200, floor: 5, agreement: 55,
-        note: "inside the widest run at the best non-spike score: FOUR floors wide (3 through 6), where every other radius manages at most two" }),
-    // Derived by the gate from byRadius, not typed: the length of each radius' longest run at its own best score.
-    runAtBest: Object.freeze({ 80: 2, 100: 2, 140: 1, 200: 4, 300: 1 }),
+    peak: Object.freeze({ radius: 140, floor: 4, agreement: 63, shipped: false,
+        note: "a spike until v4951 -- every neighbour read lower -- and since v4951 one of seven cells at the best score (bestCells); still not shipped" }),
+    shipped: Object.freeze({ radius: 200, floor: 5, agreement: 62,
+        note: "until v4951 inside the widest run at the best non-spike score (four floors wide, 3 through 6); since v4951 one below the best score, the row it gives up is FLAT_FRAG (a named residual), and not moved" }),
+    // v4951 -- every cell scoring the best, as radius/floor, derived by the gate from byRadius and graded against this list, so the next change of shape goes red by name.
+    bestCells: Object.freeze(["80/2", "100/2", "140/2", "140/3", "140/4", "200/3", "200/4"]),
+    // Derived by the gate from byRadius, not typed: the length of each radius' longest run at its own best score. v4951: were 80:2, 100:2, 140:1, 200:4, 300:1.
+    runAtBest: Object.freeze({ 80: 1, 100: 1, 140: 3, 200: 2, 300: 3 }),
 });
 
 /**
@@ -443,13 +482,13 @@ export const MEASURED_AT_V4486 = Object.freeze({
     v4880: Object.freeze({ rows: 46, agreement: 44, handVerifiedEmitters: 21, handVerifiedQuoters: 25, reportedEmitters: 21, reportedQuoters: 25 }),
     // v4895 -- six files read by hand (two emitters, four quoters); the thresholds now miss four of the 52 rows (two more quoters read as emitters).
     v4895: Object.freeze({ rows: 52, agreement: 48, handVerifiedEmitters: 23, handVerifiedQuoters: 29, reportedEmitters: 25, reportedQuoters: 27 }),
-    v4896: Object.freeze({ rows: 60, agreement: 55, handVerifiedEmitters: 25, handVerifiedQuoters: 35, reportedEmitters: 28, reportedQuoters: 32 }),   // 2026-12-14 (the fly-eye branch): +2 rows read by hand, both read the same way by the thresholds (flyGatherWgsl-selfcheck an emitter, flyGatherTwoPass-selfcheck a quoter), so agreement +2 and the residuals unchanged.   // v4943: +1 row, tools/ship/headToHead98-selfcheck.mjs, a quoter read as one (57/52/33/30 -> 58/53/34/31; the key's name stays v4896 because the gate reads it by that name). 2026-11-27 (the publish merge): +2 rows (tools/ship/deferralCensus.mjs and its gate, both quoters), both read the way the key says.   // v4933: +2 rows (render/splatSH.mjs an emitter, tools/ship/splatRendererGPU-selfcheck.mjs a quoter), both read the way the key says
+    v4896: Object.freeze({ rows: 68, agreement: 62, handVerifiedEmitters: 28, handVerifiedQuoters: 40, reportedEmitters: 30, reportedQuoters: 38 }),   // 2026-12-24: +3 rows read by hand (float64Wgsl and wetGround emitters, headToHead188's gate a quoter, all read right); was 65/59/26/39/28/37.   // 2026-12-22: +2 rows read by hand (headToHead176 and headToHead177's gates, quoters read as quoters); was 63/57/26/37/28/35.   // v4951 (the ship merge): +3 rows read by hand (render/spriteStackOverdraw.mjs an emitter read as a quoter, the sixth residual; two sprite-stack gates quoters read as quoters); was rows 60, agreement 55, hand 25/35, reported 28/32.   // 2026-12-14 (the fly-eye branch): +2 rows read by hand, both read the same way by the thresholds (flyGatherWgsl-selfcheck an emitter, flyGatherTwoPass-selfcheck a quoter), so agreement +2 and the residuals unchanged.   // v4943: +1 row, tools/ship/headToHead98-selfcheck.mjs, a quoter read as one (57/52/33/30 -> 58/53/34/31; the key's name stays v4896 because the gate reads it by that name). 2026-11-27 (the publish merge): +2 rows (tools/ship/deferralCensus.mjs and its gate, both quoters), both read the way the key says.   // v4933: +2 rows (render/splatSH.mjs an emitter, tools/ship/splatRendererGPU-selfcheck.mjs a quoter), both read the way the key says
     // Against backendParity's own figures, unchanged and deliberately not widened.
-    preambleCensus: Object.freeze({ glslBearing: 183, wgslBearing: 167, both: 30 }),   // v4950: wgslBearing 163 -> 167 with backendParity (lifShiuWgsl, clothPairsWgsl, nedoResidentContact, nedoWgslFused). Before that: 2026-12-16 (v4949): wgslBearing 162 -> 163 with backendParity (nedoResident.mjs). Before that: 2026-12-14 (the fly-eye branch, before its ship): 183/158/30 -> 183/162/30 with backendParity (the four fly-eye kernel modules, named there). v4945: 183/155/30 -> 183/158/30 with backendParity (physics/learned/nedoWgslWide.mjs, H119, and the two gates that carry a compute entry point as text, tools/ship/headToHead119-selfcheck.mjs and headToHead120-selfcheck.mjs; the three files are named at wgslBearing in render/backendParity.mjs). v4944: 183/154/30 -> 183/155/30 with backendParity (physics/learned/nedoWgsl.mjs's sibling physics/learned/datWgsl.mjs, H109). v4943: 183/153/30 -> 183/154/30 with backendParity (physics/learned/nedoWgsl.mjs, H98). 2026-12-06 (v4939 publish merge): 181/149/29 -> 183/153/30 with backendParity (the garden and Atlantis host pages, render/gardenDepth.mjs and its gate, sub-vs-ship3d.html).   // 2026-12-05: wgslBearing 148 -> 149 with backendParity (tools/ship/gpuProbe.mjs, the peer runner's GPU probe).   // 2026-12-02 (v4937 publish merge): 178 -> 181, backendParity's own figure -- epic-cori's lights-three.html and render/clusteredLightsThree.mjs (that branch moved backendParity to 180 and not this mirror, so it arrived red) and gl-timer-check.html (its WebGL2 timer check; raw WebGL2, its own version line).   // v4933: 170/138/27 -> 178/148/29, the PlayCanvas line's files (render/backendParity.mjs's PARITY_BASELINE names them);   // v4926: wgslBearing 137 -> 138, brain/reservoirPilotGpu.mjs (READOUT_WGSL, a compute shader only).   // v4922: wgslBearing 136 -> 137, brain/reservoirGpu.mjs (a compute shader only).   // the FSR4 branch's rounds 70-76 merged over v4908: wgslBearing 135 -> 136 with backendParity (render/learnedUpscaleTemporalGPU.mjs). v4901: wgslBearing 134 -> 135 with backendParity (render/denoiseFrameGenGPU.mjs, merged from the FSR4 branch). v4897: wgslBearing 132 -> 134 with backendParity (render/deformTexture.mjs and its gate). v4880: were 150 / 72 / 16 at v4486; restated with backendParity; v4891: wgslBearing 115 -> 116 with it (render/denoiseUpscaleGPU.mjs)
+    preambleCensus: Object.freeze({ glslBearing: 191, wgslBearing: 176, both: 31 }),   // 2026-12-24: 187/172/30 -> 191/176/31 with backendParity (the seven files named there).   // 2026-12-22: wgslBearing 170 -> 172 with backendParity (nedoWgslTiled, nedoResidentPairs). v4951: with backendParity's re-take at the ship merge (GLSL +4: spriteStack, spriteStackPerspGpu, spriteStackKVRun-selfcheck, sprite-stack-adapters-standalone.html; WGSL +3: tsncGpu, tsncDecode-selfcheck, tsnc-demo.html). v4950: wgslBearing 163 -> 167 with backendParity (lifShiuWgsl, clothPairsWgsl, nedoResidentContact, nedoWgslFused). Before that: 2026-12-16 (v4949): wgslBearing 162 -> 163 with backendParity (nedoResident.mjs). Before that: 2026-12-14 (the fly-eye branch, before its ship): 183/158/30 -> 183/162/30 with backendParity (the four fly-eye kernel modules, named there). v4945: 183/155/30 -> 183/158/30 with backendParity (physics/learned/nedoWgslWide.mjs, H119, and the two gates that carry a compute entry point as text, tools/ship/headToHead119-selfcheck.mjs and headToHead120-selfcheck.mjs; the three files are named at wgslBearing in render/backendParity.mjs). v4944: 183/154/30 -> 183/155/30 with backendParity (physics/learned/nedoWgsl.mjs's sibling physics/learned/datWgsl.mjs, H109). v4943: 183/153/30 -> 183/154/30 with backendParity (physics/learned/nedoWgsl.mjs, H98). 2026-12-06 (v4939 publish merge): 181/149/29 -> 183/153/30 with backendParity (the garden and Atlantis host pages, render/gardenDepth.mjs and its gate, sub-vs-ship3d.html).   // 2026-12-05: wgslBearing 148 -> 149 with backendParity (tools/ship/gpuProbe.mjs, the peer runner's GPU probe).   // 2026-12-02 (v4937 publish merge): 178 -> 181, backendParity's own figure -- epic-cori's lights-three.html and render/clusteredLightsThree.mjs (that branch moved backendParity to 180 and not this mirror, so it arrived red) and gl-timer-check.html (its WebGL2 timer check; raw WebGL2, its own version line).   // v4933: 170/138/27 -> 178/148/29, the PlayCanvas line's files (render/backendParity.mjs's PARITY_BASELINE names them);   // v4926: wgslBearing 137 -> 138, brain/reservoirPilotGpu.mjs (READOUT_WGSL, a compute shader only).   // v4922: wgslBearing 136 -> 137, brain/reservoirGpu.mjs (a compute shader only).   // the FSR4 branch's rounds 70-76 merged over v4908: wgslBearing 135 -> 136 with backendParity (render/learnedUpscaleTemporalGPU.mjs). v4901: wgslBearing 134 -> 135 with backendParity (render/denoiseFrameGenGPU.mjs, merged from the FSR4 branch). v4897: wgslBearing 132 -> 134 with backendParity (render/deformTexture.mjs and its gate). v4880: were 150 / 72 / 16 at v4486; restated with backendParity; v4891: wgslBearing 115 -> 116 with it (render/denoiseUpscaleGPU.mjs)
     // Of the fourteen, how many are invisible for a reason a wider PATTERN could fix: the two whose only
     // problem is that the framework tell is a uniform declaration. The other twelve are structural.
     fixableByPattern: 2,
     // Which rejection actually rejects, over every tell in the tree. See the header: escapeOnly is 0 today and
     // the gate reports it rather than pinning it, because the day it stops being 0 is the day it starts working.
-    rejections: Object.freeze({ escapeOnly: 3, callOnly: 23, both: 30, neither: 126 }),   // 2026-12-14 (the fly-eye branch): were 3 / 23 / 29 / 114 -- the tells of brain/flyGatherWgsl-selfcheck.mjs's probe shaders, read off the gate, not set (one both, twelve neither; the neither count had not been updated since v4943 either). v4943: were 2 / 23 / 24 / 113 -- seven more tells from the six-branch merge and H98, read off the gate (one escape-only, five both, one neither), not set. v4933: were 2 / 22 / 23 / 109; the PlayCanvas line's shader sources and their gates added one call-only, one both and four neither tells   // v4895: were 2 / 20 / 20 / 73 at v4880 (0 / 16 / 16 / 58 before); the new snow/aerial/skyBake sources add 3 + 8 tells
+    rejections: Object.freeze({ escapeOnly: 3, callOnly: 24, both: 34, neither: 134 }),   // 2026-12-24: were 3 / 24 / 33 / 127 -- headToHead188's one regex quote (both) and seven tells in the two emitters (neither), read off the gate.   // 2026-12-22: were 3 / 23 / 32 / 127 -- the two gates' regex quotes (one call-only, one both), read off the gate. v4951: were 3 / 23 / 30 / 126 -- the three sprite-stack rows' tells (both +2: the two gates' regex quotes; neither +1: FLAT_FRAG), read off the gate. 2026-12-14 (the fly-eye branch): were 3 / 23 / 29 / 114 -- the tells of brain/flyGatherWgsl-selfcheck.mjs's probe shaders, read off the gate, not set (one both, twelve neither; the neither count had not been updated since v4943 either). v4943: were 2 / 23 / 24 / 113 -- seven more tells from the six-branch merge and H98, read off the gate (one escape-only, five both, one neither), not set. v4933: were 2 / 22 / 23 / 109; the PlayCanvas line's shader sources and their gates added one call-only, one both and four neither tells   // v4895: were 2 / 20 / 20 / 73 at v4880 (0 / 16 / 16 / 58 before); the new snow/aerial/skyBake sources add 3 + 8 tells
 });

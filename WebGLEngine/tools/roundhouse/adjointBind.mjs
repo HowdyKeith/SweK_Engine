@@ -22,7 +22,7 @@
 import { adjointDefect, trueAdjoint, scalarFit, MEASURED_V3615 } from "../../physics/tomography/adjoint.mjs";
 import { backProject } from "../../physics/tomography/ct.js";
 
-export const ADJOINT_OBSERVABLES = [
+const ADJOINT_OBSERVABLES = [
     "defect", "controlDefect", "shippedDefect", "identityHolds",
     "recordedControl", "recordedShipped", "controlErrFrac", "shippedErrFrac",
     "correlation", "bestScalar", "residualAfterScaling", "N", "nDet", "na",
@@ -32,7 +32,7 @@ export const ADJOINT_MODES = ["identity", "shipped", "scalar", "rowmajor"];
 
 const DEF = { N: 32, nDet: 32, na: 16, trials: 10, seed: 5 };
 
-export function adjointDefaults(hyp) {
+function adjointDefaults(hyp) {
     const h = { mode: "identity", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

@@ -11,6 +11,7 @@
 //   · 3D legal-target glow tiles mirror the 2D panel (selected = gold, targets = green)
 // Ruleset unchanged (simulation/TriDChess.js). The 2D seven-board panel remains the input.
 import * as T from "../simulation/TriDChess.js";
+import { tellAvatars } from "../ui/engineMoods.mjs";
 import { buildVoxelMesh } from "../gpu/voxelCreature.js";
 
 const CELL = 3, FLOOR_Y = 1, LSTEP = 1.7, W_CI = 7, B_CI = 6, TILE_L = 0, TILE_D = 2;
@@ -227,6 +228,7 @@ export default {
                 b.style.background = bg;
                 if (p) { b.textContent = T.SYM[p.t]; b.style.color = p.o === "w" ? "#11161c" : "#1a1208"; b.style.fontWeight = "700"; } else b.textContent = "";
             }
+            if (S.game.winner) tellAvatars(S.game.winner === "w" ? "gameWon" : "gameLost", S.game);
             status.textContent = S.game.winner ? (S.game.winner === "w" ? "You win \u2014 checkmate!" : "AI wins \u2014 checkmate")
                 : (S.game.turn === "w" ? "Your move (White)" : "AI thinking\u2026");
         }

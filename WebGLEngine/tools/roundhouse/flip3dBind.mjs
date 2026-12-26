@@ -109,9 +109,9 @@
 import { Flip3D, FLUID } from "../../fluid/flip3d.mjs";
 
 import { pathToFileURL } from "node:url";
-export const FLIP3D_MODES = ["isotropy", "hydrostatic", "footprint", "flatdivergence"];
+const FLIP3D_MODES = ["isotropy", "hydrostatic", "footprint", "flatdivergence"];
 
-export const FLIP3D_OBSERVABLES = [
+const FLIP3D_OBSERVABLES = [
     "slopePerCell", "slopeExact", "slopeErrFrac", "linearityR2",
     "bottomPressure", "bottomExact", "bottomErrFrac", "fluidCellsInColumn",
     "frontRel", "meanAlongRel", "meanHeightRel", "maxDivRel", "meanSpeedRel", "worstRel", "transposed",

@@ -21,7 +21,8 @@ export const CHUNK = 4;                                    // coins per tower st
 export const G = 98.1;
 export const MACHINE = Object.freeze({ halfW: 2.4, floorZ0: -5.0, front: 0.5, pusherHalf: [2.35, 0.4, 1.2], pusherZ: -2.9, stroke: 0.55, period: 3.2,
     wallZ: -2.95, wallBottom: 0.83, dropY: 3.0, dropZ: -1.95, lostY: -1.5 });
-export const SHATTER_MOVE = 0.25, SHATTER_TILT = 8 * Math.PI / 180, TOWER_ARM_S = 1.5, TOWER_MASS_MAX = 40 * COIN.mass;   // not velocity: a tower on a coin bed spikes to 1-3/s in single steps while going nowhere
+const SHATTER_MOVE = 0.25, SHATTER_TILT = 8 * Math.PI / 180;
+export const TOWER_ARM_S = 1.5, TOWER_MASS_MAX = 40 * COIN.mass;   // not velocity: a tower on a coin bed spikes to 1-3/s in single steps while going nowhere
 export const LIMITS = Object.freeze({ bodies: 1600, pieces: 1400 });
 // FREEZING (our own sleep). Jolt puts a whole ISLAND of touching bodies to sleep only when every one is still, and a coin pile is one island
 // that the pusher keeps awake, so every coin costs a full solve every step. Here a coin that has stayed within FREEZE.still_d of one spot for FREEZE.still_s, lies on the

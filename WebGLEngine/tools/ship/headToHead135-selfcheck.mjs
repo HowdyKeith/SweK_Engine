@@ -74,9 +74,12 @@ console.log("headToHead135-selfcheck -- self-contact inside the resident step\n"
        `firstOver ${so.firstOver}/${sNone.firstOver}, diffs ${so.series.diff.join()}, pairs ${so.series.pairs.join()}, halts ${so.series.halts.join()}`);
     const k1 = H.pairKey({ vt: [[3, 4], [1, 2]], ee: [[5, 6]] }), k2 = H.pairKey({ vt: [[1, 2], [3, 4]], ee: [[5, 6]] }), k3 = H.pairKey({ vt: [[1, 2], [3, 4], [5, 6]], ee: [] });
     const scn = fs.readFileSync(path.join(ENG, "physics/learned/nedoLabScene.mjs"), "utf8");
-    const labCtx = /const ctx = \{ dt: X96\.DT, gravity: sc\.gravity, planes: sc\.planesAt\(c\.x\), pinTargets: sc\.pinTargets\(\(n \+ 1\) \* X96\.DT\) \};/.test(scn);
+    // 2026-12-23 (H190): the lab builds the same context in two lines, because c.steps() needs a step's context without the planes
+    // (the card forms those itself). Both halves are pinned, so this row is as strong as the one line it replaces.
+    const labAt = /const ctxAt = \(n\) => \(\{ dt: X96\.DT, gravity: sc\.gravity, pinTargets: sc\.pinTargets\(\(n \+ 1\) \* X96\.DT\) \}\);/.test(scn);
+    const labCtx = labAt && /const ctx = \{ \.\.\.ctxAt\(n\), planes: sc\.planesAt\(c\.x\) \}/.test(scn);
     ok("2 summarise counts what the checks read; pair keys ignore order but not kind; the step context is the lab's", sumOk && k1 === k2 && k1 !== k3 && labCtx,
-       `summary ${sumOk}, keys ${k1 === k2}/${k1 !== k3}, lab context ${labCtx}`);
+       `summary ${sumOk}, keys ${k1 === k2}/${k1 !== k3}, lab context ${labCtx} (ctxAt ${labAt})`);
 }
 
 const skip = headlessGpuSkipReason();
@@ -126,5 +129,9 @@ else {
         sim.destroy();
     }
 }
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: headToHead135.mjs "const t = S.sc.pinTargets((n + 1) * X96.DT)" made "const t = S.sc.pinTargets(n * X96.DT)".
+{ const S = { sc: { pins: [2, 0], pinTargets: (t) => [t, 2, 3, -t, 5, 6] } }, t = 5 * H.ctxAt({ sc: { gravity: 0, planesAt: () => 0, pinTargets: () => 0 } }, null, 0).dt, x = Float64Array.from([-t, 5, 6, 9, 9, 9, t, 2, 3]), moved = Float64Array.from(x); moved[8] += 1e-12;
+  ok("pinsOn holds only when every pinned vertex stands exactly on its target at the END of the step", H.pinsOn(S, x, 4) === true && H.pinsOn(S, x, 3) === false && H.pinsOn(S, moved, 4) === false, `the end of step 4 is ${t} s`); }
 console.log(fails ? `headToHead135-selfcheck: ${fails} check(s) FAILED` : "headToHead135-selfcheck: all checks pass");
 exitCleanly(fails ? 1 : 0);

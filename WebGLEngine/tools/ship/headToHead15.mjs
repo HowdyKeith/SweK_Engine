@@ -63,7 +63,7 @@ const avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length, sum = (xs) => xs.
 export const pairOf = (au, a, b, cond) => mk(B.paired(au[cond][a], au[cond][b]));
 export const meanOf = (au, a, cond, field = "score") => avg(au[cond][a].map((r) => r[field]));
 export const gainOf = (au, a, cond = "dark") => pairOf(au, a, "autopilot", cond).mean;
-export const gainsOf = (au, ids, cond = "dark") => ids.map((a) => gainOf(au, a, cond));
+const gainsOf = (au, ids, cond = "dark") => ids.map((a) => gainOf(au, a, cond));
 /** The arm's extra power over the autopilot in kW (the mean of the per-id differences), in the condition. */
 export const extraKw = (au, a, cond = "dark") => avg(au[cond][a].map((r, i) => r.watts - au[cond].autopilot[i].watts)) / 1000;
 /** The mean power of the arm in kW, in the condition. */

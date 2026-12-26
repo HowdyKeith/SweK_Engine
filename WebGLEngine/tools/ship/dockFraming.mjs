@@ -37,7 +37,7 @@ export const NOISE_FLOOR_V4304 = Object.freeze({ at: "v4304", page: "battleship3
     note: "measured WITH the v4304 depth wander in place (#85), so this floor already includes the avatar stepping back and forward" });
 
 /** Serve the engine tree to the page from disk; everything else 404s. */
-export function routeFromDisk(page, root = ENG) {
+function routeFromDisk(page, root = ENG) {
     return page.route("**/*", (route) => {
         const u = new URL(route.request().url());
         const p = path.join(root, decodeURIComponent(u.pathname));

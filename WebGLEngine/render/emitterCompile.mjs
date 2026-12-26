@@ -177,7 +177,16 @@ export const ROWS = Object.freeze([
     // v4947 -- ONE MORE HAND-READ EMITTER (render/shaderEmitters.mjs HAND_VERIFIED, added by the fly-eye branch before its ship): a gate that builds whole WGSL probe
     // kernels and runs them on the device. Its key entry shipped without this row, which tools/ship/afterVerdict.mjs found red past v4947's first SHIP verdict.
     Object.freeze({ file: "brain/flyGatherWgsl-selfcheck.mjs", langs: Object.freeze(["wgsl"]), source: SOURCE.OWN_GATE, evidence: EVIDENCE.ELSEWHERE, distinct: null,
-        note: "a gate that assembles the gather's WGSL probe kernels and runs them in Dawn against the CPU twin, so it holds its own receipt" }),
+        note: "a gate that assembles the gather's WGSL probe kernels and runs them in Dawn against the CPU twin, so it holds its own receipt" }),    // v4951 -- ONE MORE HAND-READ EMITTER (render/shaderEmitters.mjs HAND_VERIFIED, added at the v4951 ship for the merged sprite-stack line): FLAT_FRAG, the four-line fragment
+    // variantFragment hands to the stack's three.js material when the flatFragment knob is on. Found by afterVerdict past the v4951 SHIP verdict, as v4947's row was.
+    Object.freeze({ file: "render/spriteStackOverdraw.mjs", langs: Object.freeze(["glsl"]), source: SOURCE.EXPORT, evidence: EVIDENCE.ELSEWHERE, distinct: null,
+        note: "tools/ship/spriteStackOvRun-selfcheck.mjs draws the stack6000_flat cell with it on SwiftShader (render/spriteStackTableThree.js sets material.fragmentShader) in both passes and fails on any console error, " +
+              "which is where three.js reports a shader that does not compile or link; it is a draw receipt, not a value grade, and nothing compiles the fragment alone here" }),
+    // v4952 -- TWO MORE HAND-READ EMITTERS (render/shaderEmitters.mjs HAND_VERIFIED, added at the v4952 merge). Found by afterVerdict past the first v4952 SHIP verdict, as v4947's and v4951's rows were.
+    Object.freeze({ file: "gfx/float64Wgsl.mjs", langs: Object.freeze(["wgsl"]), source: SOURCE.EXPORT, evidence: EVIDENCE.ELSEWHERE, distinct: null,
+        note: "gfx/float64Wgsl-selfcheck.mjs owns the receipt: it puts F64_WGSL in a kernel, runs it in Dawn and compares every result with this machine's own doubles, bit for bit" }),
+    Object.freeze({ file: "render/wetGround.mjs", langs: Object.freeze(["glsl"]), source: SOURCE.EXPORT, evidence: EVIDENCE.ELSEWHERE, distinct: null,
+        note: "WET_GLSL, the functions the voxel renderer's two ground shaders take in; tools/ship/wetGroundRun-selfcheck.mjs draws both and holds the wet picture to the CPU's (wetLook), within 1 of 255 on a slope" }),
 ]);
 
 /**
@@ -215,12 +224,12 @@ export const SWIRL_THREE_WAY = Object.freeze({
 /** What the census reports over the tree at v4487. */
 export const MEASURED_AT_V4487 = Object.freeze({
     at: "v4487",
-    rows: 25,              // 25 at v4947 (brain/flyGatherWgsl-selfcheck); 14 at v4487; 21 at v4880 (seven hand-read emitters added to the key); 23 at v4895 (cascades, seaPatch); 24 at v4933 (splatSH)
+    rows: 28,              // 28 at v4952 (gfx/float64Wgsl, render/wetGround); 26 at v4951 (render/spriteStackOverdraw); 25 at v4947 (brain/flyGatherWgsl-selfcheck); 14 at v4487; 21 at v4880 (seven hand-read emitters added to the key); 23 at v4895 (cascades, seaPatch); 24 at v4933 (splatSH)
     compiledHere: 9,       // ROWS this gate hands to a driver itself
     programsCompiled: 11,  // ...which is 11 PROGRAMS, because dither and vorton each ship a pair
     glslPrograms: 9, wgslPrograms: 2,
     gradedHere: 2,         // ...of which these two rows are compared by VALUE and not merely accepted
-    receiptElsewhere: 15,  // +1 at v4947 (flyGatherWgsl-selfcheck); 4 at v4487, +7 at v4880, +2 at v4895, +1 at v4933 (splatSH). stereographic, glslFloatPack, tslIsing, wgslLayout
+    receiptElsewhere: 18,  // +2 at v4952 (float64Wgsl, wetGround, each via its own gate); +1 at v4951 (spriteStackOverdraw, via spriteStackOvRun-selfcheck); +1 at v4947 (flyGatherWgsl-selfcheck); 4 at v4487, +7 at v4880, +2 at v4895, +1 at v4933 (splatSH). stereographic, glslFloatPack, tslIsing, wgslLayout
     notAShader: 1,         // shaderPairs-selfcheck's detector fixture
     compileFailures: 0,
     // The one compile error of the round was a probe calling holoFoil with its arguments in the wrong order.

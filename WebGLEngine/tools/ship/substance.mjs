@@ -57,14 +57,14 @@
 "use strict";
 
 /** The WebGPU port's dictionary, used verbatim so the measurement is about THEIR categories, not mine. */
-export const DICT = {
+const DICT = {
     effort: new Set(["complex", "algorithm", "architecture"]),
     details: new Set(["metrics", "v1.0.4", "benchmarks"]),
     noise: new Set(["actually", "basically", "simply"]),
     pseudo: new Set(["synergy", "disruptive", "groundbreaking"]),
 };
 
-export function tokenize(text) {
+function tokenize(text) {
     return String(text).toLowerCase().replace(/[^a-z0-9.\s]/g, "").split(/\s+/).filter(Boolean);
 }
 

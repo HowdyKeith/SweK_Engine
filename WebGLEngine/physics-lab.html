@@ -121,30 +121,39 @@ import { scanScreen as hoScan, twoSources as hoSources, fringeSpacing as hoSpaci
 import { PRESETS, CONTRASTS } from "./physics/labPresets.js";
 // H98 -- H96's sheets with an XPBD / NeDO switch; NeDO's network on WebGPU where the browser has it
 import { labSceneDef } from "./physics/learned/nedoLabScene.mjs";
+import { softSceneDef, rigidSceneDef } from "./physics/learned/nedoBodiesLab.mjs";   // H178: soft blocks and rigid bodies
 import { loadWeights as nedoLoadWeights } from "./physics/learned/nedoNet.mjs";
-// H119 (2026-12-16): the whole-card kernel, bit-identical to H98's one-workgroup network and 8.8-10.9x faster on a GTX 1080.
-import { makeNedoGpuFused } from "./physics/learned/nedoWgslFused.mjs";
+// H176 (2026-12-22): NeDO Web Sim's tiled kernel (Apache-2.0, credited in physics/learned/nedo/NOTICE), 0.24x the time of H134's at the lab's
+// sheet on a GTX 1080. Not bit-identical: a step from the same state ends within 2.8e-6 m on H176's three sheets.
+import { makeNedoGpuTiled } from "./physics/learned/nedoWgslTiled.mjs";
 import { makeDatGpu } from "./physics/learned/datWgsl.mjs";
-// 2026-12-16 (item 1): the whole NeDO step on the device (H125; the exact gradient H131, checked on a GTX 1080 by H132) for the sheets
-// self-contact cannot reach (physics/learned/nedoLabScene.mjs residentEligible). Its step binds 8 storage buffers, so the device asks for 8.
-async function loadNedo() {
-  const base = "./physics/learned/nedo/nedo-2026-12-08";
+import { makeNedoResident } from "./physics/learned/nedoResident.mjs";
+// 2026-12-23 (H179, H181): the whole NeDO step runs on the device, contact pairs included (physics/learned/nedoLabScene.mjs): 0.28x to 0.92x the
+// per-iteration path's time on a GTX 1080. It binds 8 storage buffers, so the device asks for 8. edgeForm "cross" (H182): the contact force of nearly
+// parallel edges, which the first form lost on flat cloth landing on itself.
+// 2026-12-22: the stem names the weight set (physics/learned/nedoLabScene.WEIGHT_SETS): the released weights or Greener's (H114).
+async function nedoFiles(stem) {
+  const base = "./physics/learned/nedo/" + stem;
   const manifest = await (await fetch(base + ".manifest.json")).json();
   const bytes = new Uint8Array(await (await fetch(base + ".f32.bin")).arrayBuffer());
-  const weights = nedoLoadWeights(manifest, bytes);
-  let network = null, dat = null, resident = null;
+  return { manifest, bytes, weights: nedoLoadWeights(manifest, bytes) };
+}
+const nedoWeights = async (stem) => (await nedoFiles(stem)).weights;
+async function loadNedo(stem = "nedo-2026-12-08") {
+  const { manifest, bytes, weights } = await nedoFiles(stem);
+  let network = null, dat = null, device = null;
   try {
     const adapter = navigator.gpu ? await navigator.gpu.requestAdapter() : null;
     if (adapter) { const eight = adapter.limits.maxStorageBuffersPerShaderStage >= 8;
       const dev = await adapter.requestDevice(eight ? { requiredLimits: { maxStorageBuffersPerShaderStage: 8 } } : undefined);
-      // 2026-12-17 (H134, Keith: "do both"): the five-dispatch network, bit-identical to H119's and 0.75x its time at the lab's sheet on the GTX 1080.
-      const net = makeNedoGpuFused(dev, { manifest, bytes }); network = (i, p, g) => net.forward(i, p, g);
+      const net = makeNedoGpuTiled(dev, { manifest, bytes }); network = (i, p, g) => net.forward(i, p, g);
       const d = makeDatGpu(dev); dat = { fractions: (...a) => d.fractions(...a) };
-      // 2026-12-17 (H133, H139, Keith: "do both"): the resident step is no longer handed in. On the GTX 1080 it was 1.03-1.45x slower than this
-      // per-iteration path on HANG and TWIST, and 1.55x with self-contact; the scene entry can still take one (physics/learned/nedoLabScene.mjs).
+      // H133 and H139 had taken an older resident step off this page: it stopped for the host at every contact search. This one does not (H177).
+      // If it cannot be built, the per-iteration path above still runs.
+      if (eight) try { device = makeNedoResident(dev, { network: "tiled", edgeForm: "cross", manifest, bytes }); } catch (e) { device = null; }
     }
-  } catch (e) { network = null; dat = null; resident = null; }
-  return { weights, network, dat, resident };
+  } catch (e) { network = null; dat = null; device = null; }
+  return { weights, network, dat, device };
 }
 import { encodeScene, decodeScene } from "./physics/presetCodec.js";
 
@@ -228,6 +237,8 @@ const SCENES = {
     status(s) { return "warp " + extent(s.state.pos, s.n, 0).toFixed(2) + "  weft " + extent(s.state.pos, s.n, 2).toFixed(2) + "  (soft dir stretches more)"; },
   },
   cloth: labSceneDef(loadNedo),
+  soft: softSceneDef(nedoWeights),
+  rigid: rigidSceneDef(nedoWeights),
   swirl: {
     label: "Swirl  (sampled vector field)",
     desc: "Particles carried by an external volumetric field, sampled trilinearly at each point -- the OpenStorm coupling. Here the field is a rotation, so the particles circulate as if caught in an eddy.",
@@ -803,6 +814,8 @@ const FORMULAS = {
   flag:      { formula: "v += (gravity + wind\u00b7sampled)\u00b7dt,  then the XPBD cloth solve", chain: ["wind field", "sampled force", "cloth constraints", "billow"] },
   pile:      { formula: "Coulomb:  |\u0394v_tangential| \u2264 \u03bc\u00b7depth", chain: ["gravity", "grain contacts", "friction \u03bc", "angle of repose"] },
   stretch:   { formula: "compliance(edge) = warp or weft, by edge direction", chain: ["edge direction", "per-edge compliance", "XPBD", "directional sag"] },
+  soft:      { formula: "min over x of  m|x \u2212 x\u0303|\u00b2/2dt\u00b2 + \u222b(\u03bc/2(|F|\u00b2\u22123) + \u03bb/2(J\u22121\u2212\u03bc/\u03bb)\u00b2) + floor + friction + contact", chain: ["free fall", "tetrahedra", "floor contact", "learned or L-BFGS step"] },
+  rigid:     { formula: "min over poses of  inertia/dt\u00b2 + k/2|anchor gap|\u00b2 + k/2|axis gap|\u00b2 + floor + friction + contact", chain: ["free motion", "hinges", "floor contact", "learned or L-BFGS step"] },
   swirl:     { formula: "z = trilinear(field, position),  v += z\u00b7strength\u00b7dt", chain: ["sampled field", "trilinear", "force", "advection"] },
   diffusion: { formula: "D = k_B\u00b7T / (6\u03c0\u00b7\u03b7\u00b7r)  [Stokes\u2013Einstein],   \u03c3 = \u221a(2D\u00b7dt),   z = \u221a2\u00b7erfinv(2u\u22121)", chain: ["temperature T", "diffusion D", "Brownian step \u03c3", "measured T"] },
   aquarium:  { formula: "impulse = kick(T) \u2212 trap\u00b7x \u2212 damp\u00b7v,  box3d resolves overlaps", chain: ["temperature", "Brownian impulse", "box3d collision", "jostling cloud"] },

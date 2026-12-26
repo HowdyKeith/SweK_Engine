@@ -274,23 +274,38 @@ console.log("\n3. THE PAGE: LIFE ON, THE LOG MOVES, AND THE POINTER NAMES A TRAD
         // so the gate does: over the canvas right of the panel, one notch at a time, until something is labelled (at most 12 notches).
         // The claim is unchanged -- the HUD must name THE BODY AIMED AT; only the distance it is asked from moves.
         // SABOTAGE (v4935, restored): the page's wheel handler made to dolly nothing -> 1 red, this row, "no window.__labelled after 12 notch(es)".
+        // *** 2026-12-22 -- AND THE LARGEST BODY CAN BE THE FASTEST. *** vendor/emotes and vendor/handcraft arrived, 11.6 and 8.9 MB, and this row went red, four
+        // runs of four: aimed at emotes, the HUD read handcraft or never named it. The pick is right. A body's orbit is its age, the page runs about 180 days a second at its
+        // default speed, and a body on its first day has a period of 32.6 -- five and a half turns a second, some 35 pixels between the aim and the read for a body
+        // 5.6 pixels in radius. Every earlier arrival was small, so the largest had always been an old, slow one (male-cns, male-cns's period 2,790).
+        // Aiming at the slowest body instead was tried and is not enough: some seconds only the two fast ones are labelled. So the gate does what a person does to point at
+        // a moving thing: once a labelled body is in reach it sets the page's own SPEED slider to 0, reads where the bodies stand, aims at the largest, and reads the HUD.
+        // If the pointer missed, or nothing was in reach, time runs on for a moment and it tries again. The claim is unchanged: the HUD must name THE BODY AIMED AT.
+        // SABOTAGES (2026-12-22, each restored, sha256 identical), all this row: G1 the page's pointer 60 px off -> 1 red ("on the canvas, 25 times"); G2 the HUD names the next
+        // body -> 1 red; G3 the slider never set to 0 -> 0 red at first (with the orbits running it can still hit, by luck), so the row now also asks that the page's clock
+        // read the same when it aimed and when it read; re-run, 1 red.
         let dollies = 0;
         for (; dollies < 12; dollies++) {
             if (await pg.evaluate(() => (window.__labelled || []).length)) break;
             await pg.mouse.move(700, 300); await pg.mouse.wheel(0, -120); await pg.waitForTimeout(250);
         }
-        let named = null, aimed = null, aimTries = 0, covered = 0, listed = 0;
+        let named = null, aimed = null, aimTries = 0, covered = 0, listed = 0, stood = false;
+        // the page publishes a new __labelled array every frame it draws: two new arrays are one whole frame begun after the slider moved
+        const twoFrames = () => pg.evaluate(async () => { for (let k = 0, was = window.__labelled, end = Date.now() + 5000; k < 2 && Date.now() < end;) { if (window.__labelled !== was) { was = window.__labelled; k++; } else await new Promise((r) => setTimeout(r, 5)); } });
+        const clock = () => pg.evaluate(() => document.getElementById("t").textContent);
+        const pace = await pg.evaluate(() => document.getElementById("speed").value), speed = (v) => pg.evaluate((x) => { document.getElementById("speed").value = x; }, v);
         for (; aimTries < 25 && !named; aimTries++) {
-            const all = await pg.evaluate(() => (window.__labelled || []).map((b) => { const e = document.elementFromPoint(b.x, b.y); return { ...b, reach: !!e && e.tagName === "CANVAS" }; }));
-            if (!all.length) break;
+            await speed("0"); await twoFrames();   // the frame in flight may have read the old speed; the one after it has not
+            const all = await pg.evaluate(() => (window.__labelled || []).map((b) => { const e = document.elementFromPoint(b.x, b.y); return { ...b, reach: !!e && e.tagName === "CANVAS" }; })), at = await clock();
             listed += all.length; covered += all.filter((b) => !b.reach).length;
             const L = all.filter((b) => b.reach);
-            if (!L.length) { await pg.waitForTimeout(400); continue; }      // every labelled body is behind the panel just now; they move
+            if (!L.length) { await speed(pace); await pg.waitForTimeout(400); continue; }      // nothing labelled in reach just now (behind the panel, or out of view); they move
             const t = L.slice().sort((x, y) => y.rpx - x.rpx)[0]; aimed = t;
-            await pg.mouse.move(Math.round(t.x), Math.round(t.y)); await pg.waitForTimeout(80);
-            const txt = await pg.evaluate(() => document.getElementById("pick").textContent);
-            if (/ cr$| -- /.test(txt)) named = txt;
+            await pg.mouse.move(Math.round(t.x), Math.round(t.y)); await pg.waitForTimeout(400);   // the page picks every fourth frame
+            const txt = await pg.evaluate(() => document.getElementById("pick").textContent); stood = at === await clock();
+            if (/ cr$| -- /.test(txt)) named = txt; else { await speed(pace); await pg.waitForTimeout(400); }
         }
+        await speed(pace);
         // SABOTAGES (v4925, against orrery-gpu.html's style, each restored): the panel's pointer-events:none removed -> 1 red
         // (the trade log's middle reaches DIV); the controls' pointer-events:auto removed -> 1 red (the slider reaches the
         // canvas); the fold's display:none rule removed -> 1 red (617, 597, 597 px).
@@ -317,8 +332,8 @@ console.log("\n3. THE PAGE: LIFE ON, THE LOG MOVES, AND THE POINTER NAMES A TRAD
         ok("the page loads with life on and reports the traders", /traders/.test(st.drawn), st.drawn);
         ok("*** the trade log fills and moves ***", st.log.length > 20 && st.log !== log1, st.log.slice(0, 120));
         ok("*** THE POINTER, AIMED AT A NAMED BODY, NAMES THAT BODY AND ITS PRICES ***",
-           !!named && !!aimed && named.startsWith(aimed.name + " -- "),
-           named ? `aimed at ${aimed.name} (radius ${aimed.rpx.toFixed(1)} px) on try ${aimTries}${dollies ? ` after ${dollies} notch(es) of dolly` : ""}, and the HUD ` +
+           !!named && !!aimed && named.startsWith(aimed.name + " -- ") && stood,
+           named ? `${stood ? "" : "THE CLOCK MOVED BETWEEN THE AIM AND THE READ: "}aimed at ${aimed.name} (radius ${aimed.rpx.toFixed(1)} px) on try ${aimTries}${dollies ? ` after ${dollies} notch(es) of dolly` : ""}, and the HUD ` +
                    `reads: ${named} (${covered} of the ${listed} labelled bodies read were behind the HUD panel and passed over)`
                  : aimed ? `aimed at ${aimed.name} at (${Math.round(aimed.x)}, ${Math.round(aimed.y)}), on the canvas, 25 times ` +
                            "and the HUD never named it -- the pick and the projection disagree about where it is"

@@ -12553,7 +12553,9 @@ ${text.replace(/'/g, "''")}
     // rather than by scope. Both compile. Both are silent.
     // /tv/* -- SweK to a TV through tvpipe (Apple TV / AirPlay, Chromecast / Google Cast): see ai-bridge/tvpipeBridge.js for every route and what it
     // refuses. Trusted callers only: each route puts something on somebody's television.
-    if (req.url.split("?")[0].startsWith("/tv/")) {
+    // 2026-12-23 -- a name with an extension is a FILE and falls through to the static files: main.js imports tv/TVWall.js and tv/TVOverlay.js, and a
+    // 404 from here stopped the whole engine page from starting.
+    if (req.url.split("?")[0].startsWith("/tv/") && !/\.\w+$/.test(req.url.split("?")[0])) {
         const p = req.url.split("?")[0];
         if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only: this puts a picture on a television" }, 403); return; }
         if (p === "/tv/status" && req.method === "GET") { sendJson(tvpipeBridge.status()); return; }

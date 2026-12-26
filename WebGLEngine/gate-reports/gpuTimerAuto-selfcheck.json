@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/gpuTimerAuto-selfcheck.mjs",
- "at": "2026-12-02",
+ "at": "2026-12-23",
  "tables": [
   {
    "title": "the pages that carry the timer line, by class (read from the source, so it is written on a box with no browser too)",
@@ -94,6 +94,10 @@
      "context made on ask"
     ],
     [
+     "rainbow.html",
+     "other"
+    ],
+    [
      "raymarch-gl-demo.html",
      "draws at load or every frame"
     ],
@@ -155,37 +159,37 @@
     [
      "avatarstage.html",
      "600 x 357",
-     "GPU 50.90 ms a frame on the card"
+     "GPU: idle; the last frame that drew took 33.52 ms"
     ],
     [
      "benchmark.html",
      "286 x 96",
-     "GPU: idle; the last frame that drew took 21.69 ms"
+     "GPU: idle; the last frame that drew took 32.86 ms"
     ],
     [
      "brain-room.html",
      "600 x 380",
-     "GPU 43.54 ms a frame on the card"
+     "GPU 16.51 ms a frame on the card"
     ],
     [
      "bzflag.html",
      "600 x 380",
-     "world         2.80 ms\nthe rest   1200.57 ms\nGPU total  1202.04 ms a frame"
+     "world         2.65 ms\nthe rest     21.93 ms\nGPU total    24.49 ms a frame"
     ],
     [
      "camera-effects.html",
      "600 x 380",
-     "GPU 31.79 ms a frame on the card"
+     "GPU 16.38 ms a frame on the card"
     ],
     [
      "comic-voxel-fire.html",
      "600 x 380",
-     "GPU 33.47 ms a frame on the card"
+     "GPU 16.42 ms a frame on the card"
     ],
     [
      "cube.html",
      "600 x 380",
-     "GPU 15.26 ms a frame on the card"
+     "GPU 16.53 ms a frame on the card"
     ],
     [
      "gallery.html",
@@ -195,112 +199,117 @@
     [
      "gizmo-demo.html",
      "600 x 380",
-     "GPU 56.03 ms a frame on the card"
+     "GPU 18.27 ms a frame on the card"
     ],
     [
      "index.html",
      "600 x 380",
-     "GPU 149.44 ms a frame on the card"
+     "GPU 30.78 ms a frame on the card"
     ],
     [
      "indexPlus.html",
      "600 x 380",
-     "GPU: idle; the last frame that drew took 364.56 ms"
+     "GPU: idle; the last frame that drew took 1564.77 ms"
     ],
     [
      "krbn-compare.html",
      "920 x 560",
-     "GPU: idle; the last frame that drew took 960.36 ms"
+     "GPU: idle; the last frame that drew took 1650.43 ms"
     ],
     [
      "lights-demo.html",
      "600 x 380",
-     "lit         251.20 ms\nshadows      30.28 ms\nthe rest    846.89 ms\nGPU total   977.07 ms a frame"
+     "lit         139.14 ms\nshadows      12.77 ms\nthe rest    198.78 ms\nGPU total   271.13 ms a frame"
     ],
     [
      "mesh-line.html",
      "900 x 420",
-     "GPU 158.42 ms a frame on the card"
+     "GPU 16.86 ms a frame on the card"
     ],
     [
      "nebula.html",
      "600 x 380",
-     "GPU 108.47 ms a frame on the card"
+     "GPU 27.65 ms a frame on the card"
     ],
     [
      "panels.html",
      "300 x 150",
-     "GPU: idle; the last frame that drew took 4027.39 ms"
+     "GPU: idle; the last frame that drew took 1533.85 ms"
     ],
     [
      "phone.html",
      "572 x 480",
-     "GPU: idle; the last frame that drew took 73.01 ms"
+     "GPU: idle; the last frame that drew took 30.90 ms"
     ],
     [
      "pom-demo.html",
      "560 x 560",
-     "GPU: idle; the last frame that drew took 1571.67 ms"
+     "GPU: idle; the last frame that drew took 1535.76 ms"
+    ],
+    [
+     "rainbow.html",
+     "600 x 300",
+     "GPU: idle; the last frame that drew took 1532.39 ms"
     ],
     [
      "raymarch-gl-demo.html",
      "640 x 440",
-     "GPU: idle; the last frame that drew took 0.02 ms"
+     "GPU: idle; the last frame that drew took 1533.31 ms"
     ],
     [
      "raymarch-live.html",
      "720 x 420",
-     "march       332.27 ms\nboxes        37.80 ms\nthe rest    866.36 ms\nGPU total  1236.42 ms a frame"
+     "march       183.26 ms\nboxes         0.11 ms\nthe rest    197.54 ms\nGPU total   380.91 ms a frame"
     ],
     [
      "rps.html",
      "256 x 256",
-     "GPU 28.08 ms a frame on the card"
+     "GPU 20.38 ms a frame on the card"
     ],
     [
      "sinogram-gpu.html",
      "256 x 180",
-     "GPU: idle; the last frame that drew took 1533.04 ms"
+     "GPU: idle; the last frame that drew took 1533.36 ms"
     ],
     [
      "sky.html",
      "720 x 420",
-     "GPU: idle; the last frame that drew took 1533.27 ms"
+     "GPU: idle; the last frame that drew took 0.01 ms"
     ],
     [
      "slug-text.html",
      "600 x 462",
-     "GPU: idle; the last frame that drew took 0.08 ms"
+     "GPU: idle; the last frame that drew took 0.02 ms"
     ],
     [
      "sphere-impostor.html",
      "260 x 260",
-     "GPU: idle; the last frame that drew took 1534.80 ms"
+     "GPU: idle; the last frame that drew took 0.03 ms"
     ],
     [
      "volume-cache.html",
      "460 x 320",
-     "GPU: idle; the last frame that drew took 5583.97 ms"
+     "GPU: idle; the last frame that drew took 1533.36 ms"
     ],
     [
      "voxel-viewer.html",
      "480 x 135",
-     "GPU: idle; the last frame that drew took 243.66 ms"
+     "GPU: idle; the last frame that drew took 1533.24 ms"
     ],
     [
      "water.html",
      "600 x 262",
-     "scene        93.53 ms\ncaustics     20.61 ms\nsim           2.75 ms\nthe rest    100.91 ms\nGPU total   217.81 ms a frame"
+     "scene        33.92 ms\ncaustics     12.23 ms\nsim           6.01 ms\nthe rest     53.10 ms\nGPU total   105.27 ms a frame"
     ],
     [
      "wormhole-jump.html",
      "600 x 380",
-     "GPU 483.83 ms a frame on the card"
+     "GPU 249.91 ms a frame on the card"
     ],
     [
      "zoom-blur.html",
      "288 x 144",
-     "GPU 25.19 ms a frame on the card"
+     "GPU 23.38 ms a frame on the card"
     ]
    ],
    "note": null

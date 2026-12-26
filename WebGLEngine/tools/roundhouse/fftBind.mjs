@@ -25,7 +25,7 @@
 
 import { fft, ifft, spectrum, peakBin } from "../../physics/fft.js";
 
-export const FFT_OBSERVABLES = [
+const FFT_OBSERVABLES = [
     "parsevalDefect", "dcErrFrac", "sinusoidErrFrac", "mixedDcErrFrac", "mixedToneErrFrac",
     "roundTripWorst", "peakBinFound", "peakBinExpected", "conventionHolds", "N", "tone", "amplitude",
 ];
@@ -34,7 +34,7 @@ export const FFT_MODES = ["absolute", "parseval", "roundtrip", "halfscale"];
 
 const DEF = { N: 64, tone: 5, amplitude: 1, offset: 0 };
 
-export function fftDefaults(hyp) {
+function fftDefaults(hyp) {
     const h = { mode: "absolute", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);

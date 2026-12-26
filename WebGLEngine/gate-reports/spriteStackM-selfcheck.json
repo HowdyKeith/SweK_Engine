@@ -1,0 +1,50 @@
+{
+ "gate": "tools/ship/spriteStackM-selfcheck.mjs",
+ "at": "2026-12-24",
+ "tables": [
+  {
+   "title": "Arm A: the tight quads' share of the full quads' texel area, and unclipped fragments per frame pixel (pure arithmetic; one full quad is 16 x 16 texels at V5)",
+   "columns": [
+    "N objects",
+    "instances",
+    "tight texels",
+    "full texels",
+    "share",
+    "default fragments per frame pixel",
+    "tight fragments per frame pixel"
+   ],
+   "rows": [
+    [
+     60,
+     768,
+     68592,
+     196608,
+     0.3489,
+     0.853,
+     0.298
+    ],
+    [
+     600,
+     7680,
+     685920,
+     1966080,
+     0.3489,
+     8.533,
+     2.977
+    ],
+    [
+     6000,
+     76800,
+     6859200,
+     19660800,
+     0.3489,
+     85.333,
+     29.771
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

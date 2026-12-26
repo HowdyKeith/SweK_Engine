@@ -41,6 +41,7 @@
 // to 7.3% in the middle, and OVER-compensating for very dark conductors. So it cannot be repaired by a single
 // scale factor, and anyone quoting "Kulla-Conty is within a few per cent" owes the reader a WHERE.
 
+import { METALS, conductorF, schlickF, f82Tint, fitF82 } from "./conductorFresnel.mjs";
 import { Lambda } from "./microfacet.mjs";
 
 "use strict";
@@ -166,18 +167,29 @@ export const KC_ERROR_AT_V4446 = Object.freeze({
           "a claim that Kulla-Conty is 'within a few per cent' owes the reader a WHERE.",
 });
 
+/** 2026-12-23 -- the walk for the four metals of conductorFresnel.mjs, per channel: the exact curve, and the three simpler
+ *  ones fitted to it, over the SAME paths (one seed), so the differences are the curves' and not the sampling's. */
+export function metalRows({ n = 60000, seed = 1, cosO = 0.7, alpha = 1 } = {}) {
+    const rows = [];
+    for (const [name, m] of Object.entries(METALS)) for (let channel = 0; channel < 3; channel++) {
+        const e = m.eta[channel], k = m.kappa[channel], fit = fitF82(e, k), by = (F) => albedo(cosO, alpha, F, { n, seed }).value;
+        rows.push({ name, channel, exact: by((c) => conductorF(c, e, k)), schlick: by((c) => schlickF(c, fit.F0)), f82: by((c) => f82Tint(c, fit.F0, fit.F82)), flat: by(() => fit.F0) });
+    }
+    return rows;
+}
+
 // ---- *** THE DOOR (v3327's split) *** ---------------------------------------------------------------------
 //
 // v4461 -- registered at v4460 with nothing to render. The report prints the ERROR WITH ITS SIGN, because
 // KC_ERROR_AT_V4446's whole finding is that the sign changes, and a table of magnitudes would hide exactly
 // the thing that makes "Kulla-Conty is within a few per cent" an unanswerable claim.
 
-export function reportLines() {
+export function reportLines({ n = 60000 } = {}) {
     const L = [];
     const R = KC_ERROR_AT_V4446;
     L.push("[microsurfaceWalk] Heitz's random walk as ground truth, and what Kulla-Conty scaling is worth");
     L.push("");
-    L.push("  " + R.where + ", walk n = 60000");
+    L.push("  " + R.where + ", walk n = " + n);
     L.push("  `truth` is re-measured here; `kc` is the value recorded at " + R.at + " (this module does not");
     L.push("  compute the compensation -- it is the instrument the compensation is graded against).");
     L.push("");
@@ -185,7 +197,7 @@ export function reportLines() {
     let worstUnder = 0, worstOver = 0;
     for (const row of R.rows) {
         const F = (c) => row.f0 + (1 - row.f0) * Math.pow(1 - c, 5);     // Schlick, conductor
-        const now = albedo(0.7, 1.0, F, { n: 60000, seed: 1 }).value;
+        const now = albedo(0.7, 1.0, F, { n, seed: 1 }).value;
         const rel = row.truth > 0 ? (row.kc - row.truth) / row.truth : 0;
         if (rel < worstUnder) worstUnder = rel;
         if (rel > worstOver) worstOver = rel;
@@ -204,7 +216,7 @@ export function reportLines() {
     // escaping, and where it escapes from is countable.
     L.push("  where the energy goes, by bounce count (F0 = 0.5)");
     const F5 = (c) => 0.5 + 0.5 * Math.pow(1 - c, 5);
-    const all = albedo(0.7, 1.0, F5, { n: 60000, seed: 1 });
+    const all = albedo(0.7, 1.0, F5, { n, seed: 1 });
     L.push("     bounces    albedo contribution");
     let acc = 0;
     for (let b = 1; b <= 5; b++) {
@@ -217,5 +229,10 @@ export function reportLines() {
            "   (total " + all.value.toFixed(6) + ")");
     L.push("  mean bounces " + all.meanBounces.toFixed(3) + ", escaped fraction " +
            all.escapedFraction.toFixed(4) + " -- single-scatter alone would stop at the first row.");
+    L.push("");
+    L.push("  four metals, the walk with the exact curve, and what a simpler curve is off by (same paths)");
+    L.push("                 exact      Schlick    F82-tint   flat F0");
+    for (const r of metalRows({ n })) L.push("   " + (r.name + " " + "RGB"[r.channel]).padEnd(12) + r.exact.toFixed(4).padStart(8) +
+        [r.schlick, r.f82, r.flat].map((v) => ((v >= r.exact ? "+" : "") + (v - r.exact).toFixed(4)).padStart(11)).join(""));
     return L;
 }

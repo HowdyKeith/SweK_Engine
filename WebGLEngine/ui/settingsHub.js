@@ -836,13 +836,13 @@ export function buildSettingsSchema(ctx) {    const gfx = (key, label, hint) => 
               get: () => ctx.flags?.get("voxelengine.comfyuiAutoStart") !== "0",
               set: (v) => ctx.flags?.set("voxelengine.comfyuiAutoStart", v ? "1" : "0") },
             { id: "llmDialect", label: "Local LLM backend", type: "select",
-              hint: "Ollama = native /api/*. LlamaStash = OpenAI-compatible /v1/* (also LM Studio / raw llama-server); both on your address (:11434 by default). openset-llm = opensetlabs/openset-llm, OpenAI-compatible on :8080, its own model. Magnitude = magnitudedev/magnitude, OpenAI-compatible on :10100/inference, any model it has downloaded.",
-              options: ["ollama", "llamastash", "openset-llm", "magnitude"],
+              hint: "Ollama = native /api/*. LlamaStash = OpenAI-compatible /v1/* (also LM Studio / raw llama-server); both on your address (:11434 by default). openset-llm = opensetlabs/openset-llm, OpenAI-compatible on :8080, its own model. Dory = NVIDIA Dory 2.0 4B, OpenAI-compatible on :8081; start it with Root Utils\\START_DORY.bat (WSL2) or tools/dory-serve.sh. Magnitude = magnitudedev/magnitude, OpenAI-compatible on :10100/inference, any model it has downloaded.",
+              options: ["ollama", "llamastash", "openset-llm", "dory", "magnitude"],
               get: () => {
                   const o = (typeof window !== "undefined") ? window._ollama : null;
                   if (o?.getBackend) return o.getBackend();
                   const saved = ctx.flags?.get("voxelengine.llmBackend");
-                  if (saved === "openset-llm" || saved === "magnitude") return saved;
+                  if (saved === "openset-llm" || saved === "dory" || saved === "magnitude") return saved;
                   return (ctx.flags?.get("voxelengine.llmDialect") || "ollama") === "openai" ? "llamastash" : "ollama";
               },
               set: (v) => {
@@ -851,7 +851,19 @@ export function buildSettingsSchema(ctx) {    const gfx = (key, label, hint) => 
                   ctx.flags?.set("voxelengine.llmDialect", v === "ollama" ? "ollama" : "openai");
                   ctx.flags?.set("voxelengine.llmBackend", v);
                   if (v === "openset-llm") ctx.flags?.set("voxelengine.ollamaUrl", "http://127.0.0.1:8080");
+                  if (v === "dory") ctx.flags?.set("voxelengine.ollamaUrl", "http://127.0.0.1:8081");
                   if (v === "magnitude") ctx.flags?.set("voxelengine.ollamaUrl", "http://127.0.0.1:10100/inference");
+              } },
+            { id: "llmThink", label: "Dory: think before answering", type: "toggle",
+              hint: "Off: Dory answers straight away. On: it reasons first, which can take much longer and is not shown. Only the Dory backend uses this.",
+              get: () => {
+                  const o = (typeof window !== "undefined") ? window._ollama : null;
+                  return o ? !!o.think : ctx.flags?.get("voxelengine.llmThink") === "1";
+              },
+              set: (v) => {
+                  const o = (typeof window !== "undefined") ? window._ollama : null;
+                  if (o?.setThink) { o.setThink(v); return; }
+                  ctx.flags?.set("voxelengine.llmThink", v ? "1" : "0");
               } },
             { id: "updates", type: "custom", label: "Tool & model updates",
               render: (box) => {

@@ -37,7 +37,7 @@ import { makeThermal } from "./thermal2d.js";
 
 export const RA_C = 1707.76;          // Rayleigh's critical number. Nothing below decides anything with it.
 
-export const DEFAULT_CELL = { nx: 96, ny: 34, tau: 0.6, steps: 30000, dT: 1.0 };
+const DEFAULT_CELL = { nx: 96, ny: 34, tau: 0.6, steps: 30000, dT: 1.0 };
 
 export const viscosityOf = (tau) => (tau - 0.5) / 3;
 

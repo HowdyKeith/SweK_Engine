@@ -1,0 +1,177 @@
+<!doctype html>
+<!-- fingerspell.html -- UNNUMBERED (the version is chosen at ship time): A CHARACTER SPELLS A WORD WITH ITS HAND, in the manual alphabet of American Sign Language.
+     render/fingerspell.mjs holds the 26 letters and the timing, render/armPose.mjs raises the arm and turns the palm; tools/ship/fingerspell-selfcheck.mjs is the gate.
+     The character is kevintngo/emotes (vendor/emotes, MIT). The letters began as recordings in sid220/asl-now-fingerspelling (MIT); render/fingerspell.mjs says what was done to them.
+     COPY IT WITH YOUR HAND: "Use my camera" starts face/MediaPipeHandTracker.js, and render/letterReader.mjs says which letter your hand makes; the page goes on to the next letter when yours is read.
+     tools/ship/letterReader-selfcheck.mjs is the gate of that part. The camera's picture is read in the browser and sent nowhere.
+     It spells and does not sign, and no fluent signer has checked it: the page says both. URL: ?word=HELLO or ?letter=R, &side=l, &view=hand or signer, &t=1.2 to stop at a time. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="demo:title" content="Fingerspelling">
+<meta name="demo:desc" content="Type a word and a character spells it with its hand, letter by letter, in the American manual alphabet. Either hand, any speed, and the view the signer has. Copy it in front of your camera and the page says which letter it reads.">
+<title>SweK &middot; Fingerspelling</title>
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js" } }
+</script>
+<style>
+  :root { --bg:#11151b; --panel:#181e27; --ink:#e3eaf3; --dim:#93a3b8; --line:#2b3646; --go:#8fd3ff; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui, sans-serif; }
+  body { display:flex; }
+  #stage { flex:1 1 auto; position:relative; min-width:0; min-height:0; }
+  #stage canvas { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  #msg { position:absolute; left:16px; top:14px; color:var(--dim); max-width:80%; }
+  #word { position:absolute; left:0; right:0; width:fit-content; max-width:92%; margin:0 auto; bottom:16px; text-align:center; background:#11151bd9; border-radius:12px; font-size:clamp(22px, 5vw, 44px); font-weight:600; letter-spacing:.14em; color:var(--dim); pointer-events:none; overflow-wrap:anywhere; padding:4px 18px 4px 24px; }
+  #word:empty { display:none; } #word b { color:var(--go); font-weight:700; } #word .ok { color:#7fe0a4; } #word .skipped { text-decoration:line-through; }
+  #panel { flex:0 0 312px; background:var(--panel); border-left:1px solid var(--line); padding:16px; overflow:auto; }
+  h1 { font-size:18px; margin:0 0 4px; } p { margin:0 0 12px; color:var(--dim); font-size:13px; }
+  fieldset { border:0; border-top:1px solid var(--line); margin:0; padding:12px 0; } legend { padding:0 8px 0 0; font-weight:600; }
+  label.f { display:block; margin:8px 0 0; color:var(--dim); font-size:12px; } input[type=text], button { font:inherit; color:var(--ink); background:#202937; border:1px solid var(--line); border-radius:7px; padding:8px 10px; min-height:38px; }
+  input[type=text] { width:100%; margin-top:3px; } input[type=range] { width:100%; accent-color:var(--go); } button { cursor:pointer; } button[aria-pressed="true"] { border-color:var(--go); color:var(--go); }
+  input:focus-visible, button:focus-visible { outline:2px solid var(--go); outline-offset:2px; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; } .row button { flex:1 1 auto; } [hidden] { display:none !important; } #copy { position:absolute; left:0; right:0; width:fit-content; max-width:min(92%, 560px); margin:0 auto; top:14px; padding:8px 16px; background:#11151be6; border-radius:12px; font-size:clamp(14px, 2.2vw, 18px); text-align:center; color:var(--ink); pointer-events:none; } #copy:empty { display:none; } #copy.ok { color:#7fe0a4; } label.c { display:flex; gap:8px; align-items:center; margin-top:10px; }
+  #letters { display:grid; grid-template-columns:repeat(7, 1fr); gap:5px; margin-top:6px; } #letters button { padding:0; font-weight:600; } #state { min-height:2.9em; margin:10px 0 0; color:var(--ink); }
+  a { color:var(--go); }
+  @media (max-width:760px) { body { flex-direction:column; } #stage { flex:1 1 46vh; } #panel { flex:0 1 54vh; border-left:0; border-top:1px solid var(--line); } #letters { grid-template-columns:repeat(9, 1fr); } .mediapipe-hand-preview { bottom:calc(54vh + 8px) !important; width:128px !important; height:96px !important; } }
+</style>
+</head>
+<body>
+<div id="stage"><div id="msg" role="status">Loading the character (12 MB)&hellip;</div><p id="copy" role="status"></p><div id="word" aria-hidden="true"></div></div>
+<div id="panel">
+  <h1>Fingerspelling</h1>
+  <p>The character spells a word in the American manual alphabet, the way signers spell names.</p>
+  <form id="form"><fieldset><legend>Word</legend>
+    <label class="f" for="text">Word or name<input type="text" id="text" maxlength="60" autocomplete="off" spellcheck="false" disabled></label>
+    <div class="row"><button type="submit" id="spell" disabled>Spell it</button><button type="button" id="play" disabled>Pause</button></div>
+    <label class="f" for="rate"><span id="rateSays"></span><input type="range" id="rate" min="0.5" max="4" step="0.5" value="1.5" disabled></label>
+    <label class="c"><input type="checkbox" id="repeat" disabled> Repeat</label>
+    <p id="state" role="status"></p>
+  </fieldset></form>
+  <fieldset><legend>One letter</legend><div id="letters" role="group" aria-label="Show one letter"></div></fieldset>
+  <fieldset><legend>Copy it with your hand</legend>
+    <p>Make each letter in front of your camera, and the page says which letter it reads. The picture stays on this computer.</p>
+    <div class="row"><button type="button" id="cam" aria-pressed="false" disabled>Use my camera</button><button type="button" id="skip" hidden>Skip this letter</button></div>
+  </fieldset>
+  <fieldset><legend>Hand</legend><div class="row" role="group" aria-label="Which hand"><button id="sideR" aria-pressed="true" disabled>Right</button><button id="sideL" aria-pressed="false" disabled>Left</button></div></fieldset>
+  <fieldset><legend>View</legend><div class="row" role="group" aria-label="View"><button id="viewF" aria-pressed="true">Front</button><button id="viewH" aria-pressed="false">Hand</button><button id="viewS" aria-pressed="false">Signer's own</button></div></fieldset>
+  <p>This is spelling, not signing: American Sign Language has its own signs and grammar, made with both hands, the face and the body. No fluent signer has checked these letters yet, so please don't learn from them alone.</p>
+  <p>The reader was tried on 48 recordings of people's letters it had never seen. It read 44 right, was unsure of an M, and got an O, a P and an R wrong. J and Z it follows by their movement, which no person has tried yet. Reading a letter says nothing about whether a signer would find it well made.</p>
+  <p>Letters started from <a href="https://huggingface.co/datasets/sid220/asl-now-fingerspelling" rel="noopener">recordings by ASL Now!</a> (MIT). Character by Kevin Ngo: <a href="https://github.com/kevintngo/emotes" rel="noopener">emotes</a> (MIT). Your own hand can move this character's too: <a href="/finger-layer.html">Finger Layer</a>.</p>
+</div>
+<script type="module">
+import * as THREE from "/vendor/three/three.module.js";
+import { OrbitControls } from "/vendor/three/jsm/controls/OrbitControls.js";
+import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
+import { unpack } from "/render/fingerLayer.mjs";
+import { ALPHABET, HOW, MOVES, PLACE, Speller, lettersOf } from "/render/fingerspell.mjs";
+import { LetterWatch } from "/render/letterReader.mjs";
+
+const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), stage = $("stage");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: q.has("shot") });
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x27313f);
+const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 60), controls = new OrbitControls(camera, renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xeaf1ff, 0x565d68, 2.1));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 3, -1.4); scene.add(key);
+const fill = new THREE.DirectionalLight(0xbcd6ff, 1.1); fill.position.set(2, 1, 3); scene.add(fill);
+const size = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+new ResizeObserver(size).observe(stage); size();
+
+const pressed = (ids, on) => ids.forEach((id) => $(id).setAttribute("aria-pressed", String(id === on))), ease = (x) => x * x * (3 - 2 * x);
+let root = null, spellers = null, side = q.get("side") === "l" ? "l" : "r", view = "f", mode = "word", one = null, clock = 0, running = true, from = null, since = 0, now = null;
+const me = () => spellers[side];
+
+function look(v) {
+  view = v; pressed(["viewF", "viewH", "viewS"], { f: "viewF", h: "viewH", s: "viewS" }[v]); const k = side === "l" ? -1 : 1, [x, y, z] = PLACE.up, at = { f: [0, 1.24, 0.12 * k], h: [x, y + 0.05, z * k], s: [x, y + 0.07, z * k] }[v], eye = { f: [2, 1.34, 0.2 * k], h: [x + 0.95, y + 0.08, (z - 0.05) * k], s: [0.13, 1.5, 0.03 * k] }[v];   // the signer's: from between the eyes
+  camera.fov = v === "s" ? 62 : 30; camera.updateProjectionMatrix(); camera.position.set(...eye); controls.target.set(...at); controls.update();
+}
+/** From whatever the hand is doing now into what comes next, over a third of a second. */
+const blend = () => { from = now?.map((j) => j.clone()) ?? null; since = 0; };
+function word(text) {
+  if (lesson) return begin(text);
+  const up = mode === "letter" || (clock > 0 && clock < me().duration); blend(); me().say(text, { rate: +$("rate").value }); mode = "word"; one = null; clock = up ? Math.max(0, me().raise - 0.3) : 0; if (!up) from = null; run(true); marks(); write(-1);
+  const s = me().skipped, n = me().marks.length; $("state").textContent = !n ? "There are no letters in that to spell." : `Spelling ${n} letter${n > 1 ? "s" : ""}.` + (s.length ? ` Not spelled: ${[...new Set(s)].join(" ")} (this alphabet has the 26 letters only).` : "");
+}
+function letter(l) {
+  if (lesson && !lesson.showing) return begin(l);
+  blend(); me().say(l, { rate: 1.5 }); mode = "letter"; one = l; clock = me().marks[0].arrive; run(true); marks(); write(0);
+  $("state").textContent = l === "J" ? "J: the little finger draws it." : l === "Z" ? "Z: the index finger draws it." : `${l}, held.`;
+}
+const marks = () => { for (const b of $("letters").children) b.setAttribute("aria-pressed", String(b.textContent === one)); };
+let wrote = "";
+function write(index) {
+  const text = lesson ? lesson.all.map((x) => x.char) : [...(mode === "word" ? $("text").value : one ?? "")]; if (lesson) index = lesson.at;
+  const as = `${mode}|${text.join("")}|${index}|${lesson?.how.join()}`; if (as === wrote) return; wrote = as;
+  $("word").replaceChildren(...text.map((c, i) => { const e = document.createElement(i === index ? "b" : "span"); if (lesson?.how[i]) e.className = lesson.how[i]; e.textContent = c.toUpperCase(); return e; }));
+}
+const run = (on) => { running = on; $("play").textContent = on ? "Pause" : "Play"; };
+
+function pose() {
+  const s = me(); let t = clock;
+  if (mode === "letter") { const m = s.marks[0]; t = MOVES[one] ? Math.min(m.leave, m.arrive + (clock - m.arrive) % (m.leave - m.arrive + 0.7)) : m.arrive; }
+  const p = s.at(t), x = from ? Math.min(1, since / 0.3) : 1; if (x >= 1) from = null;
+  now = from ? p.joints.map((j, i) => from[i].clone().slerp(j, ease(x))) : p.joints; s.show(root, { joints: now }); if (mode === "word") write(p.index); document.body.dataset.letter = p.letter ?? "";
+}
+// Copying: the word a letter at a time, on to the next when yours is read. lesson is { all: its characters, at: which, how: "ok" or "skipped" for each one done, done: when the last was read, showing }
+let lesson = null, tracker = null, watch = null, told = "", wide = null;   // wide: the view to go back to
+const tell = (text, good = false) => { if (text === told) return; told = text; $("copy").textContent = text; $("copy").className = good ? "ok" : ""; };
+function begin(text) {
+  const all = lettersOf(text); lesson = { all, at: -1, how: all.map(() => ""), done: null, showing: false }; told = null; if (!all.some((x) => x.letter)) { tell("There are no letters in that to copy."); $("skip").hidden = true; write(-1); return; } go();
+}
+/** On to the next letter. A double letter is one letter to copy. */
+function go() {
+  const { all, how } = lesson; let i = lesson.at + 1; while (i < all.length && !all[i].letter) i++; lesson.at = i; lesson.done = null; watch.clear();
+  if (i >= all.length) { const n = how.filter((h) => h === "ok").length, s = how.filter((h) => h === "skipped").length; $("skip").hidden = true; write(-1); $("state").textContent = ""; tell(`Read ${n} of ${n + s} letter${n + s > 1 ? "s" : ""}. Spell another word, or press a letter.`, s === 0); return; }
+  $("skip").hidden = false; lesson.showing = true; letter(all[i].letter); lesson.showing = false; $("state").textContent = "Copy the hand you see. Either of your hands will do."; tell(`${all[i].letter}. ${HOW[all[i].letter]}`);
+}
+/** Marks this letter, and the same one straight after it. */
+function mark(as) { const { all, how, at } = lesson, l = all[at].letter; let i = at; while (i < all.length && all[i].letter === l) how[i++] = as; lesson.at = i - 1; write(-1); }
+/** One answer of the tracker. */
+function seen(result, size, now) {
+  if (!lesson || lesson.at >= lesson.all.length || lesson.at < 0) return; if (lesson.done !== null) { if (now - lesson.done > 1) go(); return; }
+  const want = lesson.all[lesson.at].letter, what = `${want}. ${HOW[want]}`; watch.see(result, size.width, size.height, now);
+  if (watch.letter === want) { mark("ok"); lesson.done = now; tell(`Your ${want} was read.`, true); }
+  else tell(!watch.seen ? `${what} Hold your hand up to the camera.` : watch.letter && !(MOVES[want] && watch.guess === { J: "I", Z: "D" }[want]) ? `${what} Yours reads as ${watch.letter}.` : what);
+}
+function stopCamera(text = "") { tracker?.stop(); tracker = null; const was = lesson; lesson = null; if (wide) { look(wide); wide = null; } $("skip").hidden = true; $("cam").textContent = "Use my camera"; $("cam").setAttribute("aria-pressed", "false"); if (was) { wrote = ""; letter(one ?? "A"); } tell(text); }
+async function startCamera() {
+  $("cam").textContent = "Stop the camera"; $("cam").setAttribute("aria-pressed", "true"); tell("Starting: your browser asks for the camera, then MediaPipe loads (about 18 MB the first time)\u2026");
+  const { MediaPipeHandTracker } = await import("/face/MediaPipeHandTracker.js"), mine = tracker = new MediaPipeHandTracker({ previewSide: "left" });
+  try { if (!watch) { const r = await fetch("/render/fingerspellReader.json"); if (!r.ok) throw new Error(`the letter reader's file answered ${r.status}`); watch = new LetterWatch((await r.json()).weights); } await mine.start(); } catch (e) { if (tracker !== mine) return;
+    stopCamera(e?.name === "NotAllowedError" ? "The camera was not allowed. You can allow it for this page in your browser and press again." : e?.name === "NotFoundError" ? "No camera was found." : !navigator.mediaDevices ? "This browser gives a camera only to a page opened on localhost or over https." : "Could not start: " + (e?.message || e)); return; }
+  if (tracker !== mine) { mine.stop(); return; }   // stopped while it was loading
+  mine.showPreview(true); wide = view; look("h"); begin(mode === "letter" ? one : $("text").value); mine.onUpdate((_, result) => { const size = mine.frameSize(); if (size) seen(result, size, performance.now() / 1000); });
+}
+/** The other arm hangs. */
+const rest = () => { for (const s of Object.values(spellers)) s.show(root, s.idle); };
+
+try {
+  const r = await fetch("/vendor/emotes/pack/Emotes.glb"); if (!r.ok) throw new Error(`the character answered ${r.status}`); const bytes = await r.arrayBuffer(), gltf = await new GLTFLoader().parseAsync(bytes, ""), who = unpack(bytes);
+  root = gltf.scene; root.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; }); scene.add(root);
+  spellers = { l: new Speller(who, "l"), r: new Speller(who, "r") }; for (const s of Object.values(spellers)) s.idle = s.at(0); rest();
+  for (const l of ALPHABET) { const b = document.createElement("button"); b.type = "button"; b.textContent = l; b.setAttribute("aria-pressed", "false"); b.onclick = () => letter(l); $("letters").append(b); }
+  const asked = (q.get("letter") || "").toUpperCase(); $("text").value = q.get("word") ?? "HELLO"; pressed(["sideL", "sideR"], side === "l" ? "sideL" : "sideR");
+  if (+q.get("rate")) $("rate").value = q.get("rate"); says(); for (const id of ["text", "spell", "play", "rate", "repeat", "sideL", "sideR", "cam"]) $(id).disabled = false;
+  if (ALPHABET.includes(asked)) letter(asked); else word($("text").value);
+  if (q.has("t")) { clock = Math.max(0, +q.get("t") || 0); from = null; run(false); } pose(); look({ hand: "h", signer: "s" }[q.get("view")] ?? "f"); $("msg").remove(); document.body.dataset.ready = "1";
+} catch (e) { $("msg").textContent = "Could not load: " + (e && e.message || e); throw e; }
+
+function says() { const r = +$("rate").value; $("rateSays").textContent = `Speed: ${r} letter${r === 1 ? "" : "s"} a second`; }
+$("form").onsubmit = (e) => { e.preventDefault(); word($("text").value); };
+$("cam").onclick = () => (tracker ? stopCamera() : startCamera()); $("skip").onclick = () => { if (lesson.done === null) mark("skipped"); go(); }; addEventListener("pagehide", () => stopCamera());
+$("rate").oninput = says; $("rate").onchange = () => { if (mode === "word") word($("text").value); };
+$("play").onclick = () => { if (!running && mode === "word" && clock >= me().duration) clock = 0; run(!running); };
+for (const [id, s] of [["sideL", "l"], ["sideR", "r"]]) $(id).onclick = () => { if (s === side) return; side = s; pressed(["sideL", "sideR"], id); rest(); now = null; look(view); if (lesson) { lesson.showing = true; letter(one); lesson.showing = false; } else if (mode === "letter") letter(one); else { clock = 0; word($("text").value); } };
+for (const [id, v] of [["viewF", "f"], ["viewH", "h"], ["viewS", "s"]]) $(id).onclick = () => look(v);
+
+let last = performance.now();
+renderer.setAnimationLoop((t) => {
+  const dt = Math.min(0.1, (t - last) / 1000); last = t; since += dt;
+  if (running) { clock += dt; if (mode === "word" && clock >= me().duration) { if ($("repeat").checked && me().marks.length) { if (clock > me().duration + 0.6) clock = 0; } else run(false); } }
+  pose(); controls.update(); renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

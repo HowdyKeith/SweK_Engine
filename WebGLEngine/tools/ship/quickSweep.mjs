@@ -434,6 +434,16 @@ export const RECORD_HANDOVERS = Object.freeze([
                   "2026-12-02 (the merge's quick sweep printed 'the record belongs to linux-x64-4c-16gb-142c0d and this box is linux-x64-4c-16gb-46f962'); the shared record named 142c0d, captured " +
                   "2026-11-30T14:32:53Z. The untracked sweep-timings.local.json is deleted at the handover, as at v4818 and every row since; the tracked per-box record stays. 142c0d held the " +
                   "record from v4933 to v4937." }),
+    // 2026-12-21 (Round P of sprite stacking, on claude/sweet-lovelace-8leivh) -- BACK TO 142c0d: this session runs on that host, and Round P's two new gates
+    // (spriteStackP-selfcheck and spriteStackPRun-selfcheck) had nowhere to be recorded: sweepRotation --gate wrote them to sweep-timings.local.json, which
+    // recordDrift reads as "sweep timings" STALE and the rig's clone does not read. Keith chose the handover in the session. No version number is given here:
+    // the publishing chat assigns those.
+    Object.freeze({ at: "2026-12-21 (Round P)", from: "linux-x64-4c-16gb-46f962", to: "linux-x64-4c-16gb-142c0d",
+        decidedBy: "Keith",
+        evidence: "Keith's answer \"Hand it over\" to the record-owner question on 2026-12-21. boxId() reads linux-x64-4c-16gb-142c0d (sweepRotation --gate printed 'the record belongs to " +
+                  "linux-x64-4c-16gb-46f962 and this box is linux-x64-4c-16gb-142c0d'); the shared record named 46f962, captured 2026-12-18T21:19:17.418Z. The untracked " +
+                  "sweep-timings.local.json and sweep-rotation.local.json are deleted at the handover, as at v4818 and every row since; the tracked per-box record stays. " +
+                  "46f962 held the record from v4937 to this row." }),
 ]);
 
 /** The box that may write a record whose `host` reads `host`, after following every handover. */

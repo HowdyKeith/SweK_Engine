@@ -219,7 +219,7 @@ export const BATTERY_BEFORE = Object.freeze([
     ["ships", [1188546869, 4019743239, 2507563248, 2887465084]],
     ["bounce", [2052801906, 1343491421, 342022115, 3794502413, 1288360310, 1211660982, 1645498158, 3992365136]],
 ]);
-export async function rebuildControl() {
+async function rebuildControl() {
     await engines();
     const { mod } = await import("../../physics/box3d/box3dNode.mjs"), now = battery(mod());
     const off = now.filter(([n, h], k) => JSON.stringify([n, h]) !== JSON.stringify(BATTERY_BEFORE[k])).map(([n]) => n);

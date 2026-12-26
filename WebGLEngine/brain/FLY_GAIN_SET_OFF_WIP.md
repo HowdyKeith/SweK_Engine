@@ -108,3 +108,9 @@ a tally corrected only on the way home finds home better than the fly's own on b
 does not say AFTER is better than the full correction (S1 could not be told); it does not say why the correction laid on
 the way out costs the homed lives, nor that a fly corrects its tally only on the way home, nor that it holds outside these
 flies and this scene. Nothing here is of the animal.
+
+**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).** S1 and S2 are over all lives and stand. The
+described halves are cut on OWN. Cut on the mean of the two homes, BEFORE costs both halves on both sets (J1 LOW -0.020 HIGH
+-0.019, J2 -0.001 and -0.014), and the full correction and AFTER harm neither. So "the cost on the homed lives is laid before the
+turn" should be read as: the correction laid before the turn costs a little whichever lives it is on, and the gain is made after
+it. The words above stay as they were read.

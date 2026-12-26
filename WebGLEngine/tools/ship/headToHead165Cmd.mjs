@@ -11,7 +11,7 @@ import { ensureData, loadLocal } from "./flywireFetch.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), args = process.argv.slice(2);
 const OUT = path.join(ENG, "brain/rig-results/head-to-head165.json"), opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
-const write = (r) => { fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(r, null, 1) + "\n"); for (const l of H.report(r)) console.log(l); console.log("[h165] written " + path.relative(ENG, OUT)); };
+const write = (r) => { fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(r, null, 1) + "\n"); for (const l of H.report(r)) console.log(l); console.log("[h165] written " + path.relative(ENG, OUT).replace(/\\/g, "/")); };
 
 if (args[0] === "dump" && args[1]) {
     fs.writeFileSync(args[1], JSON.stringify(H.testNet().dump)); console.log("[h165] test net written to " + args[1]);

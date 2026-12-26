@@ -141,6 +141,7 @@ import { render as renderCpu } from "./pathTracer.mjs";
 // lcgConstants.mjs, not pathTracerWgsl.mjs -- see that file's header. render/rtViewer.mjs (RTX round 3) is the
 // first caller to import this module from inside a browser page rather than from Node.
 import { LCG } from "./lcgConstants.mjs";
+import { metalColour, MU_BAR_TERM, conductorF, f82TintFromTint, cosineAverage, scatterColour } from "./conductorFresnel.mjs";   // 2026-12-23: coloured metals
 import { VIEW, MAX_DEPTH, EPS, notExactInF32, dyadic, powerOfTwo } from "./pathTracerGpu.mjs";
 import { MeshBVH, trianglesFrom, baryAt } from "../../mesh/meshBVH.mjs";   // baryAt: the shade probe's twin (PROBES, below)
 // RTX round 7 -- dirToFaceW is imported VERBATIM (a JS string constant, not hand-retyped) because it is
@@ -235,9 +236,84 @@ export const HIT_SHADERS = Object.freeze({ lambertian: 0, mirror: 1, microfacet:
  * `msTable` in one dispatch must set the SAME table object, or it throws rather than silently compensating a
  * record with the wrong curve (or not compensating one the CPU oracle would have).
  */
+// 2026-12-23 -- A COLOURED METAL ON THE DEVICE (brain/METAL_FRESNEL_WIP.md part 3). The rough-metal pipeline carries one
+// brightness, and channel k of a metal is a monochrome run of channel k: so a coloured picture is three passes over the same
+// scene and seed, each with `channel: k` in pipelineUniforms (meshSbtBuffer, instanceBuffer), and pipelineWgsl({ metals: true }).
+// The record keeps its four numbers: [microfacet + the form's fraction, roughness, -(second number), first number]. The two
+// numbers are eta and kappa (exact), F0 and tint82 (tint), F0 and nothing (flat). The third slot marks a lamp where it is over 0,
+// and is never over 0 here. Without `metals` such a record is refused by name, because it would be drawn as a white mirror.
+export const METAL_FORMS = Object.freeze({ exact: 0.25, tint: 0.5, flat: 0.75 });
+const isMetal = (r) => r.F0 !== undefined || r.tint82 !== undefined || r.metal !== undefined;
+const oneOf = (x, channel, what) => {
+    if (typeof x === "number") return x;
+    if (channel === null || channel === undefined) throw new Error("rtPipeline: " + what + " has three colours and the pipeline carries one: pass `channel` 0, 1 or 2 and render three times");
+    return x[channel];
+};
+function metalFloats(r, { metals = false, channel = null } = {}) {
+    if (!metals) throw new Error("rtPipeline: a coloured metal (F0, tint82 or metal) needs `metals: true` here and in pipelineWgsl(); without it, it would be drawn as a white mirror.");
+    metalColour(r);   // its own refusals: what a metal cannot be
+    if (Array.isArray(r.emit) ? r.emit.some((v) => v) : r.emit) throw new Error("rtPipeline: a metal that is also a lamp has no room in a record (the lamp's slot holds the metal's second number)");
+    const at = (x, what) => oneOf(x, channel, what);
+    const [form, first, second] = r.metal !== undefined ? ["exact", at(r.metal.eta, "metal.eta"), at(r.metal.kappa, "metal.kappa")]
+        : r.tint82 !== undefined ? ["tint", at(r.F0, "F0"), at(r.tint82, "tint82")] : ["flat", at(r.F0, "F0"), 0];
+    return [HIT_SHADERS.microfacet + METAL_FORMS[form], r.roughness, -second, first];
+}
+/** WGSL: a metal's reflectance at the cosine mu for its record's (form, first, second), and `rtMetalKept`, the share of the compensation lobe it keeps. conductorFresnel.mjs's conductorReflectance, f82TintFromTint and scatterColour, transcribed. */
+export const METAL_WGSL = `
+fn rtMetalF(muIn : f32, form : f32, first : f32, second : f32) -> f32 {
+  let mu = clamp(muIn, 0.0, 1.0);
+  if (form > 0.6) { return first; }
+  if (form > 0.4) {
+    let s = first + (1.0 - first) * ${Math.pow(6 / 7, 5)};
+    let k = (s - second * s) / ${MU_BAR_TERM};
+    let q = 1.0 - mu;
+    let q5 = q * q * q * q * q;
+    return first + (1.0 - first) * q5 - k * mu * q5 * q;
+  }
+  let c2 = mu * mu;
+  let s2 = 1.0 - c2;
+  let t0 = first * first - second * second - s2;
+  let ab = sqrt(max(0.0, t0 * t0 + 4.0 * first * first * second * second));
+  let t1 = ab + c2;
+  let t2 = 2.0 * mu * sqrt(max(0.0, 0.5 * (ab + t0)));
+  let Rs = (t1 - t2) / (t1 + t2);
+  let t3 = c2 * ab + s2 * s2;
+  let t4 = t2 * s2;
+  return 0.5 * (Rs + Rs * (t3 - t4) / (t3 + t4));
+}
+fn rtMetalKept(m : vec3<f32>, eAvg : f32) -> f32 {
+  // the average over cosine-weighted directions, 8 Gauss points
+  let gx = array<f32, 4>(0.1834346424956498, 0.5255324099163290, 0.7966664774136267, 0.9602898564975363);
+  let gw = array<f32, 4>(0.3626837833783620, 0.3137066458778873, 0.2223810344533745, 0.1012285362903763);
+  var Fa = 0.0;
+  for (var i = 0; i < 4; i = i + 1) {
+    let a = 0.5 + 0.5 * gx[i];
+    let b = 0.5 - 0.5 * gx[i];
+    Fa = Fa + gw[i] * (rtMetalF(a, m.x, m.y, m.z) * a + rtMetalF(b, m.x, m.y, m.z) * b);
+  }
+  if (Fa <= 0.0) { return 0.0; }
+  return Fa * Fa * eAvg / max(1e-12, 1.0 - Fa * (1.0 - eAvg));
+}
+`;
+/** A probe of METAL_WGSL alone: `cases` holds [form, first, second, mu] four by four; out come the reflectance and the kept share (at Eavg 0.8), two a case. */
+export const metalProbeWgsl = (count) => `
+@group(0) @binding(0) var<storage, read_write> outBuf : array<f32>;
+@group(0) @binding(6) var<storage, read> cases : array<vec4<f32>>;
+${METAL_WGSL}
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
+  if (gid.x >= ${count}u) { return; }
+  let c = cases[gid.x];
+  outBuf[gid.x * 2u] = rtMetalF(c.w, c.x, c.y, c.z);
+  outBuf[gid.x * 2u + 1u] = rtMetalKept(c.xyz, 0.8);
+}
+`;
 export function sbtRecord({ centre = [0, 0, 0], radius = 1, hit = "lambertian", albedo = 0.5, emit = 0,
-                            roughness = undefined, ior = undefined, msTable = undefined } = {}) {
+                            roughness = undefined, ior = undefined, msTable = undefined, F0, tint82, metal } = {}) {
     if (!(hit in HIT_SHADERS)) throw new Error("rtPipeline: no closest-hit shader named " + hit);
+    const own = isMetal({ F0, tint82, metal });
+    if (own && hit !== "microfacet") throw new Error("rtPipeline: F0, tint82 and metal belong to a microfacet record; on a " + hit + " one they would be ignored");
+    if (own) metalColour({ F0, tint82, metal, ior });
     if (hit === "microfacet" && roughness === undefined) throw new Error(
         "rtPipeline: a microfacet record needs a roughness -- pathTracer.mjs's own material gate is " +
         "`hit.sphere.roughness !== undefined`, so an unset roughness would silently read as Lambertian on the " +
@@ -246,7 +322,7 @@ export function sbtRecord({ centre = [0, 0, 0], radius = 1, hit = "lambertian", 
         "rtPipeline: msTable is only meaningful on a microfacet record -- pathTracer.mjs's own trace() only " +
         "ever reads hit.sphere.msTable inside the `roughness !== undefined` branch, so setting it on a " + hit +
         " record would be silently ignored rather than doing what its presence implies.");
-    return Object.freeze({ centre: centre.slice(), radius, hit, albedo, emit, roughness, ior, msTable });
+    return Object.freeze({ centre: centre.slice(), radius, hit, albedo, emit, roughness, ior, msTable, ...(own ? { F0, tint82, metal } : {}) });
 }
 
 /**
@@ -321,7 +397,7 @@ export function albedoVec3(albedo) {
  * a bvh mesh descriptor (`{hit, albedo}`, no `emit` field at all) and a mesh-materials per-triangle record both
  * go through this function too, and neither has ever had a notion of an emissive triangle.
  */
-function sbtRecordFloats(r, { rgb = false } = {}) {
+function sbtRecordFloats(r, { rgb = false, metals = false, channel = null } = {}) {
     if (!(r.hit in HIT_SHADERS)) throw new Error("rtPipeline: no closest-hit shader named " + r.hit);
     // RTX round 8 -- a microfacet record has no albedo at all (pathTracer.mjs's own microfacet branch never
     // reads hit.sphere.albedo), so its two spare floats carry roughness and ior instead: [idx, roughness,
@@ -330,10 +406,11 @@ function sbtRecordFloats(r, { rgb = false } = {}) {
     if (r.hit === "microfacet" && rgb) throw new Error(
         "rtPipeline: microfacet needs the scalar (non-rgb) pipeline -- there is no packing slot for both " +
         "roughness and ior once a record's three spare floats are spent on an rgb albedo triple.");
+    if (isMetal(r)) return metalFloats(r, { metals, channel });
     if (rgb) return [HIT_SHADERS[r.hit], ...albedoVec3(r.albedo)];
-    const emit = Array.isArray(r.emit) ? r.emit[0] : (r.emit || 0);
+    const k = channel ?? 0, emit = Array.isArray(r.emit) ? r.emit[k] : (r.emit || 0);   // without `channel` a triple gives its first number, as before
     if (r.hit === "microfacet") return [HIT_SHADERS[r.hit], r.roughness, emit, r.ior || 0];
-    return [HIT_SHADERS[r.hit], Array.isArray(r.albedo) ? r.albedo[0] : r.albedo, emit, 0];
+    return [HIT_SHADERS[r.hit], Array.isArray(r.albedo) ? r.albedo[k] : r.albedo, emit, 0];
 }
 
 export const MAX_GEOMETRY = 4;
@@ -446,7 +523,7 @@ export function buildInstanceTree(boxes, { maxLeaf = 2 } = {}) {
  * v4917 -- an instance with `sbtOffset` (a whole number) packs THAT in place of a material: under
  * pipelineWgsl({ instances, meshMaterials }) its triangles read bvhSbt[sbtOffset + bvhMatIdx[tri]].
  */
-export function instanceBuffer(instances, { rgb = false, meshes = null } = {}) {
+export function instanceBuffer(instances, { rgb = false, meshes = null, metals = false, channel = null } = {}) {
     if (!instances || !instances.length) throw new Error("rtPipeline: instanceBuffer needs at least one instance");
     // v4918 -- `meshes` is what bvhBuffersFromMesh/-TriSoup/-Meshes returned. With it an instance's `mesh` (default 0)
     // becomes that mesh's root node, and the tree over the instances' world boxes is appended. Without it every
@@ -488,7 +565,7 @@ export function instanceBuffer(instances, { rgb = false, meshes = null } = {}) {
         if (inst.sbtOffset !== undefined) {
             if (!Number.isInteger(inst.sbtOffset) || inst.sbtOffset < 0) throw new Error("rtPipeline: instance " + k + " has sbtOffset " + inst.sbtOffset + " -- a whole number of records into the material table");
             out.set([inst.sbtOffset, 0, 0, 0], o + 12);
-        } else out.set(sbtRecordFloats({ hit: inst.hit || "lambertian", albedo: inst.albedo, roughness: inst.roughness, ior: inst.ior }, { rgb }), o + 12);
+        } else out.set(sbtRecordFloats({ hit: inst.hit || "lambertian", albedo: inst.albedo, roughness: inst.roughness, ior: inst.ior, F0: inst.F0, tint82: inst.tint82, metal: inst.metal }, { rgb, metals, channel }), o + 12);
     });
     if (!meshes) return out;
     // the tree, behind the instances: [nodeCount, 0, 0, 0], the nodes, the leaf order. f32 holds an index exactly to 2^24.
@@ -694,7 +771,7 @@ export function bvhInputs(b) {
  * light rather than a loud refusal. pathTracer.mjs's own render() already refuses a mesh scene entry with
  * `.emit` set for exactly this reason (fail loud instead of late); this is the same rule applied here.
  */
-export function meshSbtBuffer(records, { rgb = false } = {}) {
+export function meshSbtBuffer(records, { rgb = false, metals = false, channel = null } = {}) {
     const bad = records.filter((r) => r.emit);
     if (bad.length) throw new Error(
         "rtPipeline: meshSbtBuffer refuses an emissive per-triangle material (" + bad.length + " of " +
@@ -714,7 +791,7 @@ export function meshSbtBuffer(records, { rgb = false } = {}) {
     // whether msComp will even be requested -- so the validation lives entirely at the one place all three
     // converge.
     const out = new Float32Array(records.length * 4);
-    records.forEach((r, i) => out.set(sbtRecordFloats(r, { rgb }), i * 4));
+    records.forEach((r, i) => out.set(sbtRecordFloats(r, { rgb, metals, channel }), i * 4));
     return out;
 }
 
@@ -1208,7 +1285,8 @@ export function sceneFromSbt(sbt) {
     // msTable (RTX round 9) is the same pass-through -- pathTracer.mjs's own `T = hit.sphere.msTable || null`
     // reads it directly, per record, exactly as sbtRecord() built it.
     return sbt.map((r) => ({ centre: r.centre, radius: r.radius, albedo: r.albedo, emit: r.emit,
-                             roughness: r.roughness, ior: r.ior, msTable: r.msTable }));
+                             roughness: r.roughness, ior: r.ior, msTable: r.msTable,
+                             ...(isMetal(r) ? { F0: r.F0, tint82: r.tint82, metal: r.metal } : {}) }));
 }
 
 /**
@@ -1291,6 +1369,7 @@ export function pipelineWgsl({ workgroupSize = 64, gradient = false,
                                // output -- see sbtRecord's own doc on why this is one shared table for the
                                // whole dispatch rather than a per-record one.
                                msComp = false, plantMsNoDenominator = false,
+                               metals = false,   // 2026-12-23: coloured metals, one channel a pass (METAL_FORMS' comment); false keeps every shader as it was
                                // v4915 -- both default false, and false leaves the generated WGSL byte
                                // identical to v4914's. See the block above ANYHIT_SLOT for what each is.
                                anyHit = false, instances = false,
@@ -1321,6 +1400,7 @@ export function pipelineWgsl({ workgroupSize = 64, gradient = false,
         "rtPipeline: msComp needs microfacet -- the multi-scatter lobe only exists as the second half of the " +
         "microfacet material's own two-lobe mixture (pathTracer.mjs's own trace()), there is nothing for it " +
         "to compensate without the first (single-scattering) lobe already being requested.");
+    if (metals && !microfacet) throw new Error("rtPipeline: metals needs microfacet: a metal is a microfacet record with a reflectance of its own");
     const microfacetOn = !!microfacet;
     // sampleCone/coordSystem-based light-cone sampling is needed whenever EITHER the Lambertian NEE loop runs
     // (`nee`) or the microfacet material's own direct-lighting loop runs (`microfacet` at anything but "bsdf",
@@ -1438,7 +1518,12 @@ fn misWeightGgx(pThis : f32, pOther : f32) -> f32 {
 // The unpolarised Fresnel reflectance at the MICRO-normal -- physics/render/fresnel.mjs's own fresnel().R,
 // confirmed by direct read of that file to be (Rs+Rp)/2, term for term. ior <= 0 means "no ior was given",
 // pathTracer.mjs's own hit.sphere.ior ? fresnel(...).R : 1 convention -- F = 1 throughout.
-fn fresnelR(cosI : f32, ior : f32) -> f32 {
+${metals ? METAL_WGSL + `// form 0: no metal, "first" is the ior
+fn rtReflect(mu : f32, m : vec3<f32>) -> f32 {
+  if (m.x > 0.0) { return rtMetalF(mu, m.x, m.y, m.z); }
+  return fresnelR(mu, m.y);
+}
+` : ""}fn fresnelR(cosI : f32, ior : f32) -> f32 {
   if (ior <= 0.0) { return 1.0; }
   let ci = clamp(cosI, 0.0, 1.0);
   let sinT = (1.0 / ior) * sqrt(max(0.0, 1.0 - ci * ci));
@@ -1464,7 +1549,8 @@ fn albedoAtGgx(mu : f32) -> f32 {
 // plantMsNoDenominator drops the 1/(1 - Eavg) -- energyCompensation.mjs's own named plant: it UNDER-
 // compensates by exactly (1 - E) Eavg, invisible at low roughness where Eavg -> 1 and there was almost
 // nothing to compensate.
-fn msLobeGgx(muO : f32, muI : f32) -> f32 {
+${metals ? `fn rtKept(m : vec3<f32>) -> f32 { if (m.x > 0.0) { return rtMetalKept(m, U[${MS_TABLE_SLOT}].y); } return 1.0; }
+` : ""}fn msLobeGgx(muO : f32, muI : f32) -> f32 {
   let eAvg = U[${MS_TABLE_SLOT}].y;
   let num = (1.0 - albedoAtGgx(muO)) * (1.0 - albedoAtGgx(muI));
   ${plantMsNoDenominator ? `return num / ${PI};` : `return num / (${PI} * (1.0 - eAvg));`}
@@ -1630,14 +1716,14 @@ ${microfacetOn && microfacet !== "bsdf" ? `
 // rtDirectLight, there is no common per-light factor (albedo/pi) to pull outside the loop and multiply by
 // afterwards: the microfacet f depends on the sampled direction itself (through cosH/dotOH), so it has to be
 // evaluated inside, and this returns the FULL radiance contribution ready to scale by throughput and add.
-fn rtDirectLightMicrofacet(P : vec3<f32>, N : vec3<f32>, wo : vec3<f32>, cosO : f32, a : f32, ior : f32,
+fn rtDirectLightMicrofacet(P : vec3<f32>, N : vec3<f32>, wo : vec3<f32>, cosO : f32, a : f32, ${metals ? "m : vec3<f32>" : "ior : f32"},
                             nGeo : i32, eps : f32) -> f32 {
   ${msComp ? `// RTX round 9 -- computed once, matching pathTracer.mjs's own comment ("the two-lobe mixing
   // probability is needed by the NEE loop as well as by the bounce, so it is computed ONCE here rather than
   // declared twice -- this tree's most-named defect"). msP() is a pure function of cosO, so calling it again
   // in the main loop's own bounce dispatch is the WGSL equivalent of "computed once" -- no randomness, no
   // side effect, same answer both times.
-  let p = msP(cosO);` : ""}
+  let p = msP(cosO);${metals ? "\n  let kept = rtKept(m);" : ""}` : ""}
   var sum = 0.0;
   for (var j = 0; j < nGeo; j = j + 1) {
     let rec = U[SBT_BASE + j];
@@ -1662,12 +1748,12 @@ fn rtDirectLightMicrofacet(P : vec3<f32>, N : vec3<f32>, wo : vec3<f32>, cosO : 
     let cosH = dot(wh, N);
     let dotOH = dot(wo, wh);
     if (cosH <= 0.0 || dotOH <= 0.0) { continue; }
-    let Fn = fresnelR(dotOH, ior);
+    let Fn = ${metals ? "rtReflect(dotOH, m)" : "fresnelR(dotOH, ior)"};
     let fSpec = bsdfEvalGgx(cosO, cosI, cosH, a, Fn);
     ${msComp ? `// v3499's own comment, term for term: "a light-sampled direction can be reached by EITHER
     // lobe, so both are evaluated. Leaving f_ms out is the plant: it loses exactly the energy v3492 exists to
     // give back, and it is invisible at low roughness where p = 1 - E(cos_o) goes to zero".
-    let fMs = msLobeGgx(cosO, cosI);` : ""}
+    let fMs = msLobeGgx(cosO, cosI)${metals ? " * kept" : ""};` : ""}
     let pL = 1.0 / (2.0 * ${PI} * (1.0 - cosAlpha));
     ${microfacet === "mis" ? `let pB = ${msComp
         ? "(1.0 - p) * sampleDirPdfGgx(cosH, dotOH, a) + p * (cosI / " + PI + ")"
@@ -1718,7 +1804,10 @@ fn rtMiss(d : vec3<f32>) -> f32 {
 ${envMap ? `  let c = rtEnvSample(d);
   // Mean of the three channels, not a channel broadcast -- rtMissRgb's own doc comment below explains why a
   // genuine RGB sky has no single "the" channel to stand in for the scalar pipeline's grey convention.
-  return (c.x + c.y + c.z) / 3.0;` : gradient ? `  return 0.3 + 0.7 * (0.5 * (d.y + 1.0));` : `  return 1.0;`}
+${metals ? `  // 2026-12-23: a one-channel pass reads its own channel of the sky (U[ENV_META].z = channel + 1; 0 is the mean)
+  let k = i32(U[${ENV_META_SLOT}].z);
+  if (k > 0) { return c[k - 1]; }
+` : ""}  return (c.x + c.y + c.z) / 3.0;` : gradient ? `  return 0.3 + 0.7 * (0.5 * (d.y + 1.0));` : `  return 1.0;`}
 }
 
 ${rgb ? `
@@ -1924,9 +2013,9 @@ ${rgb ? `
         let cosO = dot(wo, N);
         if (cosO <= 0.0) { break; }
         let aRough = rec.y;
-        let ior = rec.w;
+        ${metals ? "let m = vec3<f32>(fract(rec.x), rec.w, -rec.z);" : "let ior = rec.w;"}
         ${msComp ? `let p = msP(cosO);` : ""}
-        ${microfacet !== "bsdf" ? `radiance = radiance + throughput * rtDirectLightMicrofacet(P, N, wo, cosO, aRough, ior, nGeo, sEps);` : ""}
+        ${microfacet !== "bsdf" ? `radiance = radiance + throughput * rtDirectLightMicrofacet(P, N, wo, cosO, aRough, ${metals ? "m" : "ior"}, nGeo, sEps);` : ""}
         ${msComp ? `// RTX round 9 -- TWO LOBES, CHOSEN BY A COIN WHOSE BIAS IS THE SHORTFALL ITSELF (pathTracer.mjs's
         // own comment, term for term): p = 1 - E(cos_o) is exactly the energy the single-scattering lobe fails
         // to return, so the compensation is sampled exactly as often as it is needed. The coin-flip draw comes
@@ -1946,7 +2035,7 @@ ${rgb ? `
           // \`Math.max(0, dot(d, hit.N))\` exactly.
           let cosIM = max(0.0, dot(dM, N));
           // f_ms cos / (cos/pi) = f_ms pi, then divided by the branch probability.
-          throughput = throughput * (msLobeGgx(cosO, cosIM) * ${PI} / p);
+          throughput = throughput * (msLobeGgx(cosO, cosIM) * ${PI} / p)${metals ? " * rtKept(m)" : ""};
           // The specular lobe's OWN pdf at this randomly-cosine-sampled direction, needed for the mixture pdf
           // even though this branch did not sample from that lobe -- pathTracer.mjs's own v3499 comment on the
           // bug this guards against: "MY FIRST VERSION WROTE (1 - p) * 0 HERE... the same quantity, written
@@ -1975,7 +2064,7 @@ ${rgb ? `
         let cosI = dot(dNew, N);
         if (cosI <= 0.0) { break; }
         let cosH = dot(wh, N);
-        let Fn = fresnelR(dotOH, ior);
+        let Fn = ${metals ? "rtReflect(dotOH, m)" : "fresnelR(dotOH, ior)"};
         ${plantMicrofacetWrongPdf
             ? `// v3468's plant, in this lobe: sample the NDF and divide by the COSINE pdf instead of the
             // real one -- the commonest importance-sampling bug there is, and it leaves the picture smooth.
@@ -2030,8 +2119,10 @@ ${rgb ? `
  * Both are silent. Pass the identical `meshMaterials` value to both calls, the same discipline `rgb` already
  * asks for.
  */
-export function pipelineUniforms(sbt, { spp = 16, seed = 1, view = VIEW, eps = EPS, bvh = null, rgb = false, meshMaterials = false, sphereAnyHit = null, envMap = null, microfacet = false, msComp = false, meshRecords = null } = {}) {
+export function pipelineUniforms(sbt, { spp = 16, seed = 1, view = VIEW, eps = EPS, bvh = null, rgb = false, meshMaterials = false, sphereAnyHit = null, envMap = null, microfacet = false, msComp = false, meshRecords = null, metals = false, channel = null } = {}) {
     if (sbt.length > MAX_GEOMETRY) throw new Error("rtPipeline: at most " + MAX_GEOMETRY + " geometries");
+    if (channel !== null && ![0, 1, 2].includes(channel)) throw new Error("rtPipeline: channel is 0, 1 or 2, got " + channel);
+    if (channel !== null && rgb) throw new Error("rtPipeline: rgb already carries three channels; `channel` is for the pipeline that carries one");
     // RTX round 8 -- found by an adversarial review, and refused rather than left silent the way rgb/
     // meshMaterials still are: a `hit: "microfacet"` record packs and binds unconditionally (sbtRecordFloats
     // has no notion of what WGSL variant will read it back), but rtClosestHit's switch has no `case 2` at all
@@ -2110,7 +2201,7 @@ export function pipelineUniforms(sbt, { spp = 16, seed = 1, view = VIEW, eps = E
     U.set([camUp[0], camUp[1], camUp[2], 0], 16);
     sbt.forEach((r, i) => {
         U.set([r.centre[0], r.centre[1], r.centre[2], r.radius], (8 + i) * 4);
-        U.set(sbtRecordFloats(r, { rgb }), (16 + i) * 4);
+        U.set(sbtRecordFloats(r, { rgb, metals, channel }), (16 + i) * 4);
     });
     if (bvh) {
         // v4915 -- .w is the instance count, read only by a shader compiled with `instances`; 0 everywhere else.
@@ -2139,7 +2230,7 @@ export function pipelineUniforms(sbt, { spp = 16, seed = 1, view = VIEW, eps = E
             "meshSbtBuffer() already refuses for the per-triangle case.");
         // v4915 -- with instances the record is the instance's own (instanceBuffer packs it), so a mesh-wide
         // hit/albedo is not required and, if absent, not packed.
-        if (!meshMaterials && !(instanceCount > 0 && bvh.hit === undefined)) U.set(sbtRecordFloats(bvh, { rgb }), MESH_SBT_SLOT * 4);
+        if (!meshMaterials && !(instanceCount > 0 && bvh.hit === undefined)) U.set(sbtRecordFloats(bvh, { rgb, metals, channel }), MESH_SBT_SLOT * 4);
     }
     // v4917 -- the sphere's any-hit rule, in the same slot's other half
     if (sphereAnyHit) {
@@ -2152,7 +2243,7 @@ export function pipelineUniforms(sbt, { spp = 16, seed = 1, view = VIEW, eps = E
     // matching `bvh`'s own convention of taking the descriptor rather than a caller-picked subset of its fields.
     // Only width/height are read here: the WGSL side assumes a single-mip, no-LUT atlas (faceSize == height),
     // the same assumption envMapTexture's own doc states.
-    if (envMap) U.set([envMap.width, envMap.height, 0, 0], ENV_META_SLOT * 4);
+    if (envMap) U.set([envMap.width, envMap.height, channel === null ? 0 : channel + 1, 0], ENV_META_SLOT * 4);   // .z: which channel of the sky, read by a `metals` shader; 0 its mean
     // RTX round 9 -- the shared table's own K/Eavg, at the LAST free uniform slot. The E(mu) values themselves
     // are a storage buffer (msTableInputs(msTable)), not packed here -- K entries do not fit in one vec4 and a
     // renderer ships this as a texture in the first place (energyCompWgsl.mjs's own header: "the device's job
@@ -2343,4 +2434,15 @@ export const PROBES = Object.freeze([Object.freeze({
         cpu: () => { const out = new Float32Array(3 * PROBE_CUBE.indices.length);
             PROBE_CUBE.materialIndex.forEach((m, t) => out.fill(PROBE_CUBE.records[m].albedo, 3 * t, 3 * t + 3)); return out; },
         key: () => ({ tris: PROBE_CUBE.indices.length, records: PROBE_CUBE.records.length }) }),
+    // 2026-12-24 -- a metal's reflectance alone: the corpus's six cases, exact, by its tint and flat. Its CPU twin is conductorFresnel.mjs, whose average over angle takes
+    // 256 points where the shader takes 8, so the two outputs have two tolerances and the gate that holds each is named.
+    Object.freeze({ id: "rtPipeline.metalProbeWgsl", code: (a) => metalProbeWgsl(a.cases.length / 4), entryPoint: "main",
+        args: Object.freeze({ cases: new Float32Array([0.25, 0.143, 3.983, 1, 0.25, 0.143, 3.983, 0.2, 0.5, 0.9, 0.95, 0.7, 0.5, 0.9, 0.95, 0.1, 0.75, 0.6, 0, 1, 0.75, 0.6, 0, 0.3]) }),
+        pack: () => null, inputs: (a) => [{ binding: 6, data: a.cases }], outCount: (a) => a.cases.length / 2, workgroups: (a) => Math.ceil(a.cases.length / 4 / 64),
+        cpu: (a) => { const n = a.cases.length / 4, out = new Float32Array(2 * n);
+            for (let i = 0; i < n; i++) { const [form, p, q, mu] = a.cases.subarray(4 * i, 4 * i + 4), F = form > 0.6 ? () => p : form > 0.4 ? (m) => f82TintFromTint(m, p, q) : (m) => conductorF(m, p, q);
+                out[2 * i] = F(mu); out[2 * i + 1] = scatterColour(cosineAverage(F), 0.8); }
+            return out; },
+        graded: "physics/render/metalDevice-selfcheck.mjs -- 12 metal channels, three forms and 65 angles: the reflectance within 2e-5, the kept share within 1e-3",
+        key: () => ({ cases: 6, gold: conductorF(1, 0.143, 3.983) }) }),
 ]);

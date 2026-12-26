@@ -235,6 +235,25 @@ for (const l of reachLines(r)) console.log("        " + l);
     //   580 -> v4881 -- compare(), read BEFORE writing, reports GREW, 1 ADDED, 0 REMOVED, reconciles:true: physics/ocean/oceanSurface.mjs, the
     //          CPU sea the physics stands on (slice 1 of ocean-optin-surface), gated in its own oceanSurface-selfcheck. Growth only, live work.
     //          Re-recorded with --write AFTER compare() had been read.
+    //   608 -> 2026-12-19 (Round E, the housekeeping round) -- found RED at the published main, which the 588 had stood against since v4924: this gate
+    //          costs 11 s, is over the quick sweep's 3,000 ms budget, and no ship-time step runs it. compare(), read BEFORE writing, reported GREW,
+    //          20 ADDED, 0 REMOVED, reconciles:true: physics/learned +14 (the NeDO lab line, 2026-12-08 to 2026-12-16: clothPairsWgsl, datWgsl,
+    //          nedoClothProposer, nedoF32, nedoLabScene, nedoNet, nedoNetFast, nedoNetSimd, nedoResident, nedoResidentContact, nedoSolver, nedoWgsl,
+    //          nedoWgslFused, nedoWgslWide), physics/mechanics +4 (depthCharge, hedgehog, kgun and surfaceShip, the sub-vs-ship line, 2026-11-28 to
+    //          2026-11-30) and physics/xpbd +2 (clothSelfContact, incrementalPotential). ATTRIBUTED BY COMMIT DATE (git log --diff-filter=A on each)
+    //          AND BY GATE (each is named in at least one selfcheck, found by name). Growth only, live work, none of it from this round. The census
+    //          file differs from before in exactly those 20 module names and the four totals. Re-recorded with populationCensus.mjs --write AFTER
+    //          compare() had been read.
+    //   613 -> 2026-12-22 (H182's build) -- found RED by that round's run over the gates its shared code touches; main b0f6c22f6 (v4951) read 608 and was
+    //          green. compare(), read BEFORE writing, reported GREW, 5 ADDED, 0 REMOVED, reconciles:true: physics/learned +5, all from this branch since
+    //          v4951 -- nedoWgslTiled (H176), nedoResidentPairs (H177), nedoSoftBody and nedoRigid (H178) and nedoBodiesLab (their lab scenes) -- each named
+    //          in at least one selfcheck. Growth only, live work. Re-recorded with populationCensus.mjs --write AFTER compare() had been read.
+    //   614 -> 2026-12-23 (H187's build) -- compare(), read BEFORE writing, reported GREW, 1 ADDED, 0 REMOVED, reconciles:true: physics/learned +1,
+    //          nedoBoxContact (where two boxes touch), named in headToHead187-selfcheck. Growth only, live work.
+    //   615 -> 2026-12-23 (H188's build) -- compare(), read BEFORE writing, reported GREW, 1 ADDED, 0 REMOVED, reconciles:true: physics/learned +1,
+    //          nedoResidentTets (a soft block's elasticity in the device step), named in headToHead188-selfcheck. Growth only, live work.
+    //   616 -> 2026-12-23 (H190's build) -- compare(), read BEFORE writing, reported GREW, 1 ADDED, 0 REMOVED, reconciles:true: physics/learned +1,
+    //          nedoResidentChain (the card forming a cloth step's next start), named in headToHead190-selfcheck. Growth only, live work.
     //
     // *** AND THE ROW HAD A DEFECT OF ITS OWN, WHICH IS WHY IT NOW ASKS THE MODULE RATHER THAN THE DISK. ***
     // It read the record with fs.readFileSync("tools/ship/population-census.json") -- A RELATIVE PATH -- so

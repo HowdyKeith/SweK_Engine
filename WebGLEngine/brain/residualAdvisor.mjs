@@ -9,7 +9,11 @@ import * as T from "./needsTask.mjs";
 export const N_IN = 8, N_HID = 12, N_OUT = 2;
 export const SHIFT_MAX = 0.15, CUT_MAX = 0.4;
 /** Weight layout: W1 (N_HID x N_IN, row-major), b1 (N_HID), W2 (N_OUT x N_HID), b2 (N_OUT). */
-export const N_W1 = N_HID * N_IN, N_B1 = N_HID, N_W2 = N_OUT * N_HID, N_B2 = N_OUT, N_WEIGHTS = N_W1 + N_B1 + N_W2 + N_B2;
+export const N_W1 = N_HID * N_IN;
+const N_B1 = N_HID;
+export const N_W2 = N_OUT * N_HID;
+const N_B2 = N_OUT;
+export const N_WEIGHTS = N_W1 + N_B1 + N_W2 + N_B2;
 export const OUT_START = N_W1 + N_B1;   // index of the first output weight: from here to the end the zero start is exact
 
 /** The zero start: hidden weights small and fixed (a seeded spread), output layer exactly zero. */

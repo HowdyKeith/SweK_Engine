@@ -15,7 +15,8 @@ export const SEEDS_A = Object.freeze([17001, 17002, 17003, 17004, 17005, 17006])
 export const WEIGHT_NAMES = H16.WEIGHT_NAMES;
 export const BOX = Object.freeze([Object.freeze([0, 16]), Object.freeze([-0.4, 1.0]), Object.freeze([-1.5, 2]), Object.freeze([-2, 2])]);
 export const H16_LAW = Object.freeze([1.2322693581401742, -0.061415416013719054, -0.6, -0.15850584538981266]);
-export const NET_IDS = H15.NET_IDS, REFERENCE_ID = "sched*2", IDENT_ID = "law0", H16_ID = "h16", CHAMP_A = "champA", CHAMP_B = "champB";
+export const NET_IDS = H15.NET_IDS, REFERENCE_ID = "sched*2", IDENT_ID = "law0", H16_ID = "h16";
+const CHAMP_A = "champA", CHAMP_B = "champB";
 export const ARM_IDS = Object.freeze(["autopilot", IDENT_ID, CHAMP_A, CHAMP_B, H16_ID, REFERENCE_ID, ...NET_IDS]);
 const clampTo = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 /** Whether a law lies inside the wider box. */

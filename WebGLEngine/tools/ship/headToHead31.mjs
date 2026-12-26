@@ -18,7 +18,9 @@ export const GROUPS = Object.freeze(["R04"]), SEEDS = Object.freeze({ R04: [2602
 export const CHECKPOINTS = Object.freeze([900, 1200, 1500, 1800]), ITERS = 1800;
 export const R_IDS = Object.freeze(["r04_900", "r04_1200", "r04_1500", "r04_1800"]);
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q04", "m04", "x04_2400", "y04_900", ...R_IDS]);
-export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm, flyPen = X28.flyPen;
+export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT;
+const netArm = X27.netArm;
+export const flyPen = X28.flyPen;
 const avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
 const wOk = (w) => (Array.isArray(w) || ArrayBuffer.isView(w)) && w.length === WEIGHT_COUNT && Array.from(w).every(Number.isFinite);
 /**
@@ -59,8 +61,9 @@ export function audit(wip, h27, h29, h30, fresh, { range = IDS, seconds = SECOND
 export const startVal = (wip, { seconds = SECONDS, flyFn = flyPen, train = TRAIN } = {}) => X30.netObj(wip, train, PRICE, seconds, flyFn);
 export const fixtureOf = X27.fixtureOf;
 // ---- the readings
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
-export const penGainAt = X27.penGainAt, penPair = X27.penPair, unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth;
+const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf, extraPower = X27.extraPower;
+export const penGainAt = X27.penGainAt, penPair = X27.penPair;
+const unpenGainAt = X27.unpenGainAt, lostBoth = X27.lostBoth;
 const word = (r) => (r === "BETTER" ? "BEATS" : r === "WORSE" ? "IS BEHIND" : "TIES");
 /** Whether the group champion's held-out value is strictly larger at 1200 than at 900, at 1500 than at 1200 and at 1800 than at 1500. */
 export const rises = (search) => CHECKPOINTS.slice(1).every((it, k) => champion(search, it).heldScore > champion(search, CHECKPOINTS[k]).heldScore);

@@ -8,8 +8,10 @@ import http from "node:http";
 import { adapterIsHardware } from "./headToHead103.mjs";
 import { RIG_H142 } from "./headToHead144.mjs";
 import * as F from "../../brain/flywireData.mjs";
+import { HEADLESS_SHELL } from "./playwrightResolve.mjs";   // the browser this box has, not the one build this Playwright would download (v4952: Greener has another)
 
-export const STEPS = 10000, GPU_SEEDS = Object.freeze([0, 1, 2, 3, 4]), CPU_SEEDS = Object.freeze([0, 1]), LIVE_STEPS = 10000;
+export const STEPS = 10000, GPU_SEEDS = Object.freeze([0, 1, 2, 3, 4]), CPU_SEEDS = Object.freeze([0, 1]);
+const LIVE_STEPS = 10000;
 export const ROWS_V783 = 15091983;
 export { adapterIsHardware, RIG_H142 };
 
@@ -26,7 +28,7 @@ export function serve(root) {
 /** Drive the page. drive/watch: ids (default: the page's own sugar drive; MN9 left, right). Returns what the page did. */
 export async function drivePage({ chromium, launchArgs, engRoot, csvPath, pqPath, steps = STEPS, gpuSeeds = GPU_SEEDS, cpuSeeds = CPU_SEEDS, drive = null,
                                    watch = [F.MN9.left, F.MN9.right], liveSteps = LIVE_STEPS, loadTimeoutMs = 600000 }) {
-    const srv = await serve(engRoot), b = await chromium.launch({ args: [...launchArgs] }), errors = [];
+    const srv = await serve(engRoot), b = await chromium.launch({ ...(HEADLESS_SHELL && { executablePath: HEADLESS_SHELL }), args: [...launchArgs] }), errors = [];
     try {
         const p = await b.newPage();
         p.on("pageerror", (e) => errors.push(String(e).split("\n")[0]));

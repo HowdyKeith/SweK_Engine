@@ -17,7 +17,11 @@ import * as LA from "./advisorLlmAudit.mjs";
 import * as L from "./advisorLive.mjs";
 
 export const AUDIT_NAMES = Object.freeze(["D1", "D2", "D3"]);
-export const EVERY = D.EVERY, MIN_ANSWER_RATE = 0.95, DEFAULT_MAX_CALLS = 9000, DEFAULT_TIMEOUT_MS = 120000, DEFAULT_URL = "http://127.0.0.1:8765/ask";
+export const EVERY = D.EVERY;
+const MIN_ANSWER_RATE = 0.95;
+export const DEFAULT_MAX_CALLS = 9000;
+const DEFAULT_TIMEOUT_MS = 120000;
+export const DEFAULT_URL = "http://127.0.0.1:8765/ask";
 export const DECIDER_ARMS = Object.freeze({ "DECIDER-T50": D.TAUS.T50, "DECIDER-T80": D.TAUS.T80 });
 export const auditSet = (i) => T.setOf(T.KINDS, D.DECIDER_AUDITS[i][0], D.DECIDER_AUDITS[i][1]);
 export const { margin, signOf, FIXED_ARMS, RULE_ARMS, GAUGE } = LA;
@@ -41,7 +45,7 @@ export function flyArm(arm, set, { transcript = null, ev = T.evaluate } = {}) {
 }
 const BASE_ARMS = Object.freeze(["ALONE", ...FIXED_ARMS, ...RULE_ARMS]);
 /** Every arm on every audit: { D1: { ALONE: arm result, ..., "DECIDER-T50": ... }, ... }. `sets` and `ev` are seams. */
-export function flyAudits(transcript, { sets = AUDIT_NAMES.map((_, i) => auditSet(i)), ev = T.evaluate } = {}) {
+function flyAudits(transcript, { sets = AUDIT_NAMES.map((_, i) => auditSet(i)), ev = T.evaluate } = {}) {
     const out = {};
     AUDIT_NAMES.forEach((a, i) => {
         out[a] = {};

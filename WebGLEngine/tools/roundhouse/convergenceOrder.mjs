@@ -24,7 +24,7 @@
 
 /** The refinement knobs a device might expose. Matched by NAME because a resolution knob is a naming convention,
  *  not a type -- and the alternative, guessing from the value, would call every integer a step count. */
-export const KNOB_NAMES = /^(stepsPerOrbit|steps|substeps|nx|ny|nz|n|grid|cells|dt|res|resolution|samples|iters)$/;
+const KNOB_NAMES = /^(stepsPerOrbit|steps|substeps|nx|ny|nz|n|grid|cells|dt|res|resolution|samples|iters)$/;
 
 /**
  * Where a device keeps its knobs. TWO SHAPES, AND MY FIRST CENSUS ONLY KNEW ONE: figureeight returns
@@ -45,7 +45,7 @@ export function knobsAreNested(defaults, knob) {
     return !!(defaults && defaults.config && knob in defaults.config);
 }
 
-export const MIN_POINTS = 3;
+const MIN_POINTS = 3;
 // *** MEASURED, NOT CHOSEN -- AND THE FIRST VALUE I PICKED LET THE ADVERSARIAL CASE THROUGH. *** At 0.35 the
 // real twobody sequence FIT CLEANLY: p = 1.834 with r-squared 0.9979, which is exactly the confident meaningless
 // number this tool exists to refuse. ITS PER-STEP EXPONENTS ARE 2.000, 1.585, 2.000 -- a spread of 0.232 -- and

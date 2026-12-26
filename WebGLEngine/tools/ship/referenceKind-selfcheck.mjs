@@ -282,6 +282,9 @@ const WHERE = GRAPH.where;
 // wgslCorpus and vendor/three/jsm/loaders/FBXLoader.js -- the last being the exact entry the v4535 note
 // above named as "round 2 of the FBX work the vendoring commit already deferred". Somebody did it. The
 // ratchet netted it against the arrivals and reported one number.
+// 2026-12-22 -- 422 -> 434 RECORDED: twelve finished round commands of the bomber line, looked at one by one (what they are, and why each is held, is in tools/ship/orphanSets.mjs beside their names). One of them is held
+// by no sentence: the mention test matches a bare file name, and a module of the same name in brain/, which a page imports, answers for it. SABOTAGED the same day, each restored: a name left out of the record, that one
+// left out, and a new sentence naming a command the record does not hold -> 1 red each, naming the module.
 const RESCUED_CEILING = null;
 
 const rescued = [];

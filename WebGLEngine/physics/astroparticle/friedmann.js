@@ -34,7 +34,7 @@ export const MPC_KM = 3.0856775814913673e19;
 export const h0SI = (h0KmSMpc) => h0KmSMpc / MPC_KM;
 
 /** Seconds in a Julian year, and a Gyr, for reporting an age somebody can recognise. */
-export const YEAR_S = 31557600;
+const YEAR_S = 31557600;
 export const GYR_S = 1e9 * YEAR_S;
 
 /** Curvature is whatever is left. This is a DEFINITION, which is why the sum is exactly one. */

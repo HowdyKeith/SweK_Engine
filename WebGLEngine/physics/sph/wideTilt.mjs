@@ -47,7 +47,7 @@ import { columnLeverage, xProfile, transferByWidth, worstError, tiltedProfile } 
 
 import { pathToFileURL } from "node:url";
 export const WIDE_W = 2.4;
-export const WIDE_TARGET_N = 19044;
+const WIDE_TARGET_N = 19044;
 
 /** Settle the WIDE fixture at one tilt and hand back its profile, slope and stability -- the live, expensive leg. */
 export function wideTiltRun({ deg = 0, W = WIDE_W, targetN = WIDE_TARGET_N, viscosity = 3, steps = 3000 } = {}) {

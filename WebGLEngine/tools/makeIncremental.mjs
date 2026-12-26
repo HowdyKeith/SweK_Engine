@@ -67,7 +67,7 @@ const PROVENANCE = { generatedFrom: "tools/makeIncremental.mjs" };
 export function loadManifest(mp = MANIFEST) {
     try { return JSON.parse(fs.readFileSync(mp, "utf8")); } catch { return { baseline: null, writes: [], deletes: [] }; }
 }
-export function saveManifest(m, mp = MANIFEST) { fs.writeFileSync(mp, JSON.stringify({ ...PROVENANCE, ...m }, null, 2)); }
+function saveManifest(m, mp = MANIFEST) { fs.writeFileSync(mp, JSON.stringify({ ...PROVENANCE, ...m }, null, 2)); }
 export function resetBaseline(version, mp = MANIFEST) { saveManifest({ baseline: String(version), writes: [], deletes: [] }, mp); }
 
 export function accumulate({ writes = [], deletes = [] }, mp = MANIFEST) {

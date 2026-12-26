@@ -45,7 +45,7 @@ export async function armCD(which, scene, k, arms, opts = {}) {
     sim.destroy();
     return r;
 }
-export function labCloth(which, scene, k, arms) {
+function labCloth(which, scene, k, arms) {
     if (!(which in LAB_ARMS)) throw new Error("headToHead140: no lab arm " + which);
     return LS.makeCloth({ scene, iterations: k, weights: arms.weights, network: which === "F" ? arms.fused : arms.wide, resident: which === "E" ? arms.resident : null, selfContact: true });
 }

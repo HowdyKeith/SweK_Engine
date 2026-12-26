@@ -69,7 +69,7 @@ const PROGRAM_CALL = /(^|\s)(?:start\s+"[^"]*"\s+)?([A-Za-z0-9_.-]+\.exe)\b/i;
 // `"%~dp0WebGLEngine\brain"` ends in `brain` and is correctly NOT flagged. ***
 const TRAILING_SLASH_ARG = /"[^"]*(?:%~dp\d|\\)"/;
 
-export function trailingSlashFindings(rawLines) {
+function trailingSlashFindings(rawLines) {
     const out = [];
     for (let i = 0; i < rawLines.length; i++) {
         const s = stripped(rawLines[i]);
@@ -106,7 +106,7 @@ export function trailingSlashFindings(rawLines) {
  */
 const TEMP_SCRIPT_WRITE = /^\s*(?:>>?|type\s|echo\s.*>)\s*"?%(?:TEMP|TMP)%[\\\/][^"\s]*\.(?:ps1|vbs|cmd|bat|js|wsf)/i;
 
-export function tempScriptFindings(rawLines) {
+function tempScriptFindings(rawLines) {
     const out = [];
     for (let i = 0; i < rawLines.length; i++) {
         const s = stripped(rawLines[i]);

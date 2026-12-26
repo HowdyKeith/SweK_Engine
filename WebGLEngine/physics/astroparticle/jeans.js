@@ -29,7 +29,7 @@
 // ---------------------------------------------------------------------------------------------------------------
 "use strict";
 
-export const G_GRAV = 1;      // working units: G = 1, so lengths and times are in the natural units of the problem
+const G_GRAV = 1;      // working units: G = 1, so lengths and times are in the natural units of the problem
 
 /** The exact dispersion relation. Negative omega^2 means growth at rate sqrt(-omega^2). */
 export const omegaSquared = (k, { cs, rho0, G = G_GRAV }) => cs * cs * k * k - 4 * Math.PI * G * rho0;

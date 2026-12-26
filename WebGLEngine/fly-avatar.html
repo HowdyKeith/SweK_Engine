@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SweK &middot; Fly Avatar (a procedural fly, painted in software)</title>
+<meta name="demo:title" content="Fly Avatar" />
+<meta name="demo:desc" content="A fruit fly built from rules (a tripod gait, a takeoff, a song, a groom), painted by a software ray-caster, that stands in the avatar corner and acts out what the host says, and replays what hand-written flies did in the escape environment." />
+<style>
+  html,body { margin:0; height:100%; background:#05070d; overflow:hidden; color:#cfe3ff; font:12px ui-monospace,Menlo,monospace; }
+  #wrap { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  canvas#fly { width:min(100vw,100vh); height:min(100vw,100vh); display:block; image-rendering:auto; }
+  body:not(.embed) #wrap { right:420px; }
+  #side { position:absolute; top:0; right:0; bottom:0; width:420px; box-sizing:border-box; padding:8px 10px; overflow:auto; background:#0b111a; border-left:1px solid #1d2a3a; }
+  #side h1 { font-size:13px; margin:0 0 6px; color:#e8f1ff; }
+  #side .row { margin:5px 0; display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
+  #side select, #side button, #side input { font:11px ui-monospace,Menlo,monospace; background:#121a24; color:#cfe3ff; border:1px solid #24384f; border-radius:4px; padding:2px 5px; cursor:pointer; }
+  #side pre { white-space:pre-wrap; margin:6px 0; color:#9db6d6; font:11px/1.35 ui-monospace,Menlo,monospace; }
+  #side pre.not { color:#d9b98a; }
+  #status { color:#7fd6a4; }
+  /* embed=1 is ui/avatarSwitch.js's frame: the fly alone. The page's controls (#side) and its status are the local chrome that would sit on top of the fly in a 143x210 panel. */
+  body.embed #side { display:none; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="fly" width="144" height="144"></canvas></div>
+<div id="side">
+  <h1>Fly avatar <span style="color:#6b86a8">a body made of rules</span></h1>
+  <div class="row"><label>state <select id="stateSel"></select></label> <button id="release" title="Go back to what the host says">release</button> <label>walk gait <input id="gait" type="range" min="0.5" max="3" step="0.1" value="1" style="width:90px" /></label></div>
+  <div class="row"><label>camera <select id="camSel"><option value="default">3/4</option><option value="top">top</option><option value="side">side</option></select></label> <span style="color:#6b86a8">(drag the picture to turn it)</span></div>
+  <div class="row"><label>replay <select id="epSel"></select></label> <button id="play">play</button> <button id="stop">stop</button></div>
+  <div class="row"><label><input type="checkbox" id="glowBox" /> circuit glow</label> <span id="glowNote" style="color:#6b86a8"></span></div>
+  <div class="row"><span id="status">starting</span></div>
+  <pre id="mapping"></pre>
+  <pre id="replay"></pre>
+  <pre id="glowRules"></pre>
+  <pre id="not" class="not"></pre>
+</div>
+<script type="module">
+import * as FB from "/render/flyBody.mjs";
+import * as FP from "/render/flyPaint.mjs";
+import * as FD from "/ui/flyAvatarDrive.mjs";
+import * as FT from "/ui/flyAvatarText.mjs";
+import * as FA from "/render/flyActivity.mjs";
+import * as FG from "/render/flyGlow.mjs";
+
+const params = new URLSearchParams(location.search);
+const embed = params.get("embed") === "1";
+const neural = params.get("neural") === "1";   // ROUND R: read a { type: "swek:neural", mn9 } message from the host (nothing sends one yet)
+let glowOn = params.get("glow") === "1";        // ROUND R: the circuit's glow on the body in a trained real-circuit replay; off unless asked
+if (embed) document.body.classList.add("embed");
+
+const canvas = document.getElementById("fly"), ctx = canvas.getContext("2d");
+const drive = FD.createDrive({ neural });
+const CAMS = { default: FP.DEFAULT_CAM, top: FP.TOP_CAM, side: FP.SIDE_CAM };
+let cam = { ...FP.DEFAULT_CAM }, camName = "default", held = null, gait = 1, replayName = "";
+let frames = 0, paintMs = 0, lastPaint = 0, statusAt = 0, readyFlagged = false, replayGlow = null, bakedPromise = null;
+const t0Wall = performance.now();
+const fly = window.__fly = { ready: false, state: "rest", source: "idle", tick: -1, gait: 1, hash: "", frames: 0, paintMs: 0, wallMs: 0, covered: 0, size: 0, embed, replay: "", t: 0, cam: "default", neural, glowOn, glow: null, trainedRequests: 0 };
+
+// what the host says: the two messages ui/avatarSwitch.js relays into this frame (same origin only)
+addEventListener("message", (e) => {
+    if (e.origin !== location.origin || !e.data || typeof e.data !== "object") return;
+    if (drive.message(e.data, performance.now())) lastPaint = 0;   // paint at the next frame, whatever the idle rate
+});
+
+function paintSize() {
+    const css = Math.max(48, Math.min(innerWidth - (embed ? 0 : 420), innerHeight)), dpr = Math.min(devicePixelRatio || 1, 2);
+    return Math.max(96, Math.min(embed ? 192 : 256, Math.round(css * dpr)));
+}
+function paint(state, t, g, size, camera, tint) {
+    const pose = FB.poseAt(state, t, { gait: g }), c = camera || FP.fitCam(pose, cam);
+    const r = tint ? FP.paintFly(pose, c, size, size, { tint }) : FP.paintFly(pose, c, size, size);
+    if (canvas.width !== size) { canvas.width = size; canvas.height = size; }
+    ctx.putImageData(new ImageData(r.data, size, size), 0, 0);
+    return r;
+}
+
+function current(now) {
+    if (held && !embed) return { state: held.state, t0: held.t0, gait, source: "picker", tick: -1 };
+    return drive.stateAt(now);
+}
+
+function frame(now) {
+    requestAnimationFrame(frame);
+    if (document.hidden) return;
+    const s = current(now), moving = s.state !== "rest", gap = moving ? 66 : 250;
+    if (now - lastPaint < gap) return;
+    const size = paintSize(), t = (now - s.t0) / 1000;
+    // the glow: only while a replay of a trained real-circuit episode is on its tick, and only when asked for
+    const lit = glowOn && replayGlow && s.source === "replay" && s.tick >= 0 && s.tick < replayGlow.eyeL.length;
+    const a = performance.now(), r = paint(s.state, t, s.gait, size, null, lit ? FG.tintOf(replayGlow, s.tick) : null);
+    paintMs += performance.now() - a; frames++; lastPaint = now;
+    fly.glow = lit ? { eyeL: replayGlow.eyeL[s.tick], eyeR: replayGlow.eyeR[s.tick], thorax: replayGlow.thorax[s.tick] } : null; fly.glowOn = glowOn;
+    fly.state = s.state; fly.source = s.source; fly.tick = s.tick; fly.gait = s.gait; fly.hash = r.hash; fly.frames = frames; fly.paintMs = paintMs; fly.wallMs = performance.now() - t0Wall; fly.covered = r.covered / (size * size); fly.size = size; fly.replay = replayName; fly.t = t; fly.cam = camName;
+    if (!readyFlagged) { readyFlagged = true; fly.ready = true; window.__flyReady = true; document.body.dataset.fly = "ready"; }
+    if (!embed && now - statusAt > 200) { statusAt = now; document.getElementById("status").textContent = `${s.state}  (${s.source}${s.tick >= 0 ? ", tick " + s.tick : ""})  ${r.covered} px covered, ${(paintMs / frames).toFixed(1)} ms a frame`; }
+    // after a long idleness the fly acts out a recorded episode (the page says "replay")
+    if (drive.wantReplay(now)) { const all = [...FA.EPISODES, ...FA.TRAINED_PICKER]; startReplay(all[(frames + Math.floor(now / 1000)) % all.length], now); }
+}
+
+// an episode to replay: a hand-written fly is recorded here; a trained one is read from the small baked file (render/flyTrainedEpisodes.json), fetched once and only when one is asked for
+function baked() {
+    if (!bakedPromise) { fly.trainedRequests++; bakedPromise = fetch(FA.TRAINED_FILE).then((r) => { if (!r.ok) throw new Error(`${FA.TRAINED_FILE}: ${r.status}`); return r.json(); }).catch((e) => { bakedPromise = null; throw e; }); }
+    return bakedPromise;
+}
+async function loadEpisode(kind, seed) { return FA.isTrained(kind) ? FA.trainedEpisode(await baked(), `${kind}/${seed}`) : FA.recordEpisode(kind, seed); }
+
+async function startReplay(ep, now) {
+    drive.stopReplay(now);   // wantReplay is false while a replay runs; this also resets the idle clock while the episode loads
+    try {
+        const episode = await loadEpisode(ep.kind, ep.seed), tl = FA.timelineOf(episode);
+        replayGlow = FA.isTrained(ep.kind) ? FG.glowOf(episode.frames.map((f) => f.units).filter(Boolean)) : null;
+        drive.startReplay(tl, performance.now());
+        replayName = `${ep.kind}/${ep.seed}`; fly.replay = replayName;
+        setTimeout(() => { if (!drive.replaying(performance.now())) { replayName = ""; fly.replay = ""; } }, tl.ticks * FD.REPLAY_TICK_MS + 250);
+    } catch (e) { fly.replayError = String(e && e.message || e).slice(0, 200); }
+}
+fly.replayNow = async (kind, seed) => { held = null; await startReplay({ kind, seed }, performance.now()); return { name: replayName, ticks: drive.replaying(performance.now()) ? FA.timelineOf(await loadEpisode(kind, seed)).ticks : 0 }; };
+fly.paintState = (state, t) => { const r = paint(state, t, 1, 160, FP.DEFAULT_CAM), got = ctx.getImageData(0, 0, 160, 160); lastPaint = 0; return { hash: FP.hashBytes(got.data), made: r.hash, covered: r.covered }; };
+fly.send = (msg) => drive.message(msg, performance.now());
+
+if (!embed) {
+    const sel = document.getElementById("stateSel"), ep = document.getElementById("epSel");
+    for (const s of FB.STATES) { const o = document.createElement("option"); o.value = s; o.textContent = s; sel.appendChild(o); }
+    sel.addEventListener("change", () => { held = { state: sel.value, t0: performance.now() }; });
+    document.getElementById("release").addEventListener("click", () => { held = null; });
+    document.getElementById("gait").addEventListener("input", (e) => { gait = Number(e.target.value); });
+    for (const e of FA.EPISODES) { const o = document.createElement("option"); o.value = `${e.kind}/${e.seed}`; o.textContent = `${e.kind} seed ${e.seed}`; ep.appendChild(o); }
+    for (const e of FA.TRAINED_PICKER) { const t = FA.TRAINED.find((x) => x.kind === e.kind), o = document.createElement("option"); o.value = `${e.kind}/${e.seed}`; o.textContent = `${e.kind} seed ${e.seed} (trained${FA.TRAINED_EXTRAS.some((x) => x.kind === e.kind && x.seed === e.seed) ? ", seed picked after looking" : ""}${e.kind === "GF" ? ", has cells" : ", no cells"})`; o.title = t.what; ep.appendChild(o); }
+    const glowBox = document.getElementById("glowBox"), glowNote = document.getElementById("glowNote");
+    glowBox.checked = glowOn; glowNote.textContent = "lights the eyes and thorax in a GF replay";
+    glowBox.addEventListener("change", () => { glowOn = glowBox.checked; fly.glowOn = glowOn; lastPaint = 0; });
+    document.getElementById("play").addEventListener("click", () => { held = null; const [k, s] = ep.value.split("/"); startReplay({ kind: k, seed: Number(s) }, performance.now()); });
+    document.getElementById("stop").addEventListener("click", () => { drive.stopReplay(performance.now()); replayName = ""; fly.replay = ""; replayGlow = null; });
+    document.getElementById("camSel").addEventListener("change", (e) => { camName = e.target.value; cam = { ...CAMS[camName] }; lastPaint = 0; });
+    let drag = null;
+    canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, az: cam.az, el: cam.el }; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener("pointermove", (e) => { if (!drag) return; cam.az = drag.az - (e.clientX - drag.x) * 0.01; cam.el = Math.max(-1.4, Math.min(1.5, drag.el + (e.clientY - drag.y) * 0.01)); lastPaint = 0; });
+    canvas.addEventListener("pointerup", () => { drag = null; });
+    document.getElementById("mapping").textContent = FT.mappingLines().join("\n");
+    document.getElementById("replay").textContent = FT.replayLines().join("\n");
+    document.getElementById("glowRules").textContent = FT.glowLines().join("\n");
+    document.getElementById("not").textContent = FT.NOT_LINES.join("\n");
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

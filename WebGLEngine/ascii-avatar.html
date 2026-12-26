@@ -83,6 +83,8 @@
 import * as THREE from "three";
 import { loadGLTF } from "./tools/krbn/glbMesh.js";
 import { mountModelPicker } from "./ui/modelPicker.js";
+import { attachAiSignals } from "./ui/avatarSignals.mjs";
+import { rigLook, applyMorphs, morphNamesOf, ORB_HUES } from "./ui/avatarFeelings.mjs";
 import { asciify, toColoredHTML } from "./tools/render-qa/asciify.mjs";
 
 const q = new URLSearchParams(location.search);
@@ -95,6 +97,22 @@ let renderer = null, scene = null, cam = null, clock = null;
 let group = null, mixer = null;         // the CURRENT loaded model's turntable group and its own mixer
 let raf = 0, dead = false;
 let colorOn = false;
+
+// 2026-12-23 -- THE AI'S FEELING (ui/avatarSignals.mjs): the model's own face, its clip played once, the figure turned to face the viewer,
+// and the characters in the feeling's colour (unless the colour toggle is showing the model's own). A voice brightens and dims the text.
+let model = null, look = null, idleAction = null, moveAction = null;
+const ai = attachAiSignals({ feeling: showFeeling, move: (m) => { if (m) showFeeling(ai.feeling); } });
+function showFeeling(f) {
+    out.style.color = f in ORB_HUES ? `hsl(${ORB_HUES[f]} 100% 72%)` : "";
+    if (!model) return;
+    look = f || ai.move ? rigLook(f, morphNamesOf(model.scene), model.animations.map((a) => a.name), ai.move) : null;
+    applyMorphs(model.scene, look && look.morphs);
+    if (moveAction) { moveAction.fadeOut(0.25); if (idleAction) idleAction.reset().fadeIn(0.25).play(); moveAction = null; }
+    if (look && look.clip >= 0 && mixer) {
+        moveAction = mixer.clipAction(model.animations[look.clip]).reset(); moveAction.setLoop(THREE.LoopOnce, 1);
+        if (idleAction && idleAction !== moveAction) idleAction.fadeOut(0.25); moveAction.fadeIn(0.25).play();
+    }
+}
 
 const wrap = document.getElementById("wrap");
 const view = () => ({ width: Math.max(64, wrap.clientWidth | 0), height: Math.max(64, wrap.clientHeight | 0) });
@@ -153,10 +171,11 @@ async function loadAvatar(src, label) {
     group = newGroup;
     GLB = label;
 
-    mixer = null;
+    mixer = null; model = gltf; look = null; idleAction = moveAction = null;
     if (gltf.animations && gltf.animations.length) {
         const clip = pickClip(gltf.animations);
-        if (clip) { mixer = new THREE.AnimationMixer(gltf.scene); mixer.clipAction(clip).play(); mixer.update(0); }
+        if (clip) { mixer = new THREE.AnimationMixer(gltf.scene); idleAction = mixer.clipAction(clip); idleAction.play(); mixer.update(0);
+            mixer.addEventListener("finished", (e) => { if (e.action === moveAction) { moveAction.fadeOut(0.25); idleAction.reset().fadeIn(0.25).play(); moveAction = null; } }); }
     }
     // *** THE SAME FACT tools/krbn/glbMesh.js's poseFromClip DOCUMENTS, AND THE BUG THIS PAGE HIT FIRST TRY. ***
     // A fresh Object3D's matrixWorld is IDENTITY until updateMatrixWorld runs -- GLTFLoader.parse() never calls
@@ -182,6 +201,7 @@ async function loadAvatar(src, label) {
     cam.updateProjectionMatrix();
 
     clock = new THREE.Clock();
+    if (ai.feeling) showFeeling(ai.feeling);
     say(GLB + " · ASCII" + (mixer ? " · " + (pickClip(gltf.animations).name || "clip") : ""));
 }
 
@@ -201,8 +221,10 @@ function frame() {
     if (!group) return;
 
     const dt = clock ? clock.getDelta() : 0;
-    if (mixer) mixer.update(dt);
-    group.rotation.y += 0.008;   // a slow turntable on the SUBJECT, not an orbiting camera -- cheaper, and it
+    if (mixer) { mixer.update(dt); if (look) applyMorphs(model.scene, look.morphs); }   // after the mixer: a clip may key the same morphs
+    out.style.opacity = ai.talking ? (0.62 + 0.38 * ai.mouth(Math.abs(Math.sin(performance.now() / 110)))).toFixed(2) : "";
+    if (look) { const y = Math.atan2(Math.sin(group.rotation.y), Math.cos(group.rotation.y)); group.rotation.y = y - y * Math.min(1, dt * 5); }
+    else group.rotation.y += 0.008;   // a slow turntable on the SUBJECT, not an orbiting camera -- cheaper, and it
                                   // does not fight whatever local animation the loaded clip is already playing
 
     const v = view(), size = renderSize(v);

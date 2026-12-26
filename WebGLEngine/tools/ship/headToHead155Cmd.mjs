@@ -21,7 +21,7 @@ async function typesOf(ids) {
 
 if (args[0] === "read") {
     let got, graph;
-    const write = (r, types = null) => { fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(r, null, 1) + "\n"); for (const l of H.report(r, types)) console.log(l); console.log("[h155] written " + path.relative(ENG, OUT)); };
+    const write = (r, types = null) => { fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(r, null, 1) + "\n"); for (const l of H.report(r, types)) console.log(l); console.log("[h155] written " + path.relative(ENG, OUT).replace(/\\/g, "/")); };
     try { got = await ensureData({ repoRoot: path.resolve(ENG, ".."), log: (l) => console.log(l) }); graph = await loadLocal(got); }
     catch (e) { write({ round: "H155", notRun: "the FlyWire data: " + e.message }); process.exit(0); }
     const t0 = Date.now(), reading = H.readOn(graph, { log: (l) => console.log(l) });

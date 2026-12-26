@@ -42,7 +42,7 @@ import { makeReport, readReport, reportLine, STATE_FRESH, STATE_STALE } from "./
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const CATALOG_PATH = path.join(HERE, "install_catalog.json");
-export const SNAPSHOT_PATH = path.join(HERE, "catalog-snapshot.json");
+const SNAPSHOT_PATH = path.join(HERE, "catalog-snapshot.json");
 
 export const KIND = "swek-catalog-snapshot";
 

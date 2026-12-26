@@ -346,7 +346,7 @@ ok("the fetch's arguments: --tables, and --python", FE.argsOf(["--tables", "/x"]
     && !FE.argsOf([]).ok && !FE.argsOf(["--tables"]).ok && !FE.argsOf(["--tables", "--python"]).ok && !FE.argsOf(["--tables", "/x", "--download"]).ok);
 {
     const [prog, args] = FE.extractCommand("python3", "/t", "/t/out.json");
-    ok("the extract's command: python -I, the two tables, the five types, the name, the out", prog === "python3" && eq(args, ["-I", "tools/maleCnsFlatExtract.py", "--annotations", `/t/${R.tables.annotations.file}`, "--weights", `/t/${R.tables.weights.file}`,
+    ok("the extract's command: python -I, the two tables, the five types, the name, the out", prog === "python3" && eq(args, ["-I", "tools/maleCnsFlatExtract.py", "--annotations", path.join("/t", R.tables.annotations.file), "--weights", path.join("/t", R.tables.weights.file),
         "--types", "LC4,DNp01,DNp02,DNp04,DNp11", "--name", R.name, "--out", "/t/out.json"]));
 }
 {

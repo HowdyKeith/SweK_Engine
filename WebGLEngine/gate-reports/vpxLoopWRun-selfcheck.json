@@ -1,0 +1,113 @@
+{
+ "gate": "tools/ship/vpxLoopWRun-selfcheck.mjs",
+ "at": "2026-12-24",
+ "tables": [
+  {
+   "title": "A: Round W's loop against the stand-in (release mode; NOT VPX), one run each",
+   "columns": [
+    "run",
+    "ended",
+    "W0",
+    "WC",
+    "WK",
+    "WF",
+    "WE",
+    "WB",
+    "balls"
+   ],
+   "rows": [
+    [
+     "default",
+     "balls",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "NOT READ",
+     "NOT READ",
+     "HELD",
+     3
+    ],
+    [
+     "kicker",
+     "balls",
+     "HELD",
+     "HELD",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "MISSED",
+     3
+    ],
+    [
+     "deafask",
+     "the kick channel is deaf",
+     "HELD",
+     "MISSED",
+     "NOT READ",
+     "NOT READ",
+     "NOT READ",
+     "NOT READ",
+     0
+    ],
+    [
+     "kickerr",
+     "the kick channel is deaf",
+     "HELD",
+     "MISSED",
+     "NOT READ",
+     "NOT READ",
+     "NOT READ",
+     "NOT READ",
+     0
+    ],
+    [
+     "deafkick",
+     "hard stop",
+     "HELD",
+     "HELD",
+     "MISSED",
+     "NOT READ",
+     "NOT READ",
+     "NOT READ",
+     1
+    ],
+    [
+     "deadleft",
+     "balls",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "NOT READ",
+     "HELD",
+     "MISSED",
+     3
+    ],
+    [
+     "multiball",
+     "balls",
+     "HELD",
+     "HELD",
+     "NOT READ",
+     "NOT READ",
+     "NOT READ",
+     "NOT READ",
+     3
+    ],
+    [
+     "nounpause",
+     "no unpause within 30 s",
+     "MISSED",
+     "NOT READ",
+     "NOT READ",
+     "NOT READ",
+     "NOT READ",
+     "NOT READ",
+     0
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

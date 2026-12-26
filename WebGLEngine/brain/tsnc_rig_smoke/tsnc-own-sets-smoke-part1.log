@@ -1,0 +1,7 @@
+tsncRigStudy smoke: FAILED; 0 sets; GPUs none; 5 problems:
+  no encoder at C:\Users\howdy\.swek\tsnc\bin\tsnc-encoder.exe (set SWEK_TSNC_BIN to the folder holding tsnc-encoder and tsnc-decoder)
+  no decoder at C:\Users\howdy\.swek\tsnc\bin\tsnc-decoder.exe (set SWEK_TSNC_BIN to the folder holding tsnc-encoder and tsnc-decoder)
+  no source image C:\Users\howdy\.swek\tsnc\sets\photo__wood_planks_grey__diff.png (run tools/ship/tsncSets/prep.py)
+  no source image C:\Users\howdy\.swek\tsnc\sets\photo__wood_planks_grey__norm.png (run tools/ship/tsncSets/prep.py)
+  no source image C:\Users\howdy\.swek\tsnc\sets\photo__wood_planks_grey__arm.png (run tools/ship/tsncSets/prep.py)
+wrote render\tsnc-own-sets-smoke.json

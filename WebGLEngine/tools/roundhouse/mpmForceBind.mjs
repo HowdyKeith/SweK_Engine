@@ -24,7 +24,7 @@ import { makeGrid, rotatingBlock } from "../../physics/mpm/transfer.mjs";
 import { lame, firstPiola } from "../../physics/mpm/constitutive.mjs";
 import { stressForces, stencilGradientSum } from "../../physics/mpm/forces.mjs";
 
-export const MPMFORCE_OBSERVABLES = [
+const MPMFORCE_OBSERVABLES = [
     "netForce", "thirdLawHolds", "gradientSum", "weightSum", "stencilHolds",
     "maxForceCoarse", "maxForceFine", "scaleRatio", "scalesWithH",
     "maxForceCoarsePlanted", "maxForceFinePlanted", "scaleRatioPlanted", "scalesWithHPlanted", "h",
@@ -34,7 +34,7 @@ export const MPMFORCE_MODES = ["thirdlaw", "scaling", "stencil", "brokenstencil"
 
 const DEF = { h: 1, nx: 12, ny: 12, E: 1000, nu: 0.3, F: [1.08, 0.04, -0.02, 0.95], vol0: 0.25, blockN: 5 };
 
-export function mpmForceDefaults(hyp) {
+function mpmForceDefaults(hyp) {
     const h = { mode: "thirdlaw", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : d);

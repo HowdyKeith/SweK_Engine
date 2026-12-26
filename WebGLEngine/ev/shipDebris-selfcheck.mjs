@@ -137,4 +137,8 @@ const say = (m) => console.log("  ----  " + m);
 
 console.log("shipDebris-selfcheck: " + (fails ? fails + " FAILED" : "all pass"));
 REPORT.write();
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: shipDebris.mjs "1664525" made "1664527".
+{ const r = D.rng(0), hex = Array.from({ length: 6 }, () => (r() * 4294967296).toString(16).toUpperCase().padStart(8, "0")).join(" ");
+  ok("rng is the generator Numerical Recipes prints (its ranqd1, started at 0)", hex === "3C6EF35F 47502932 D1CCF6E9 AAF95334 6252E503 9F2EC686", hex); }
 process.exit(fails ? 1 : 0);

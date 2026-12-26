@@ -23,6 +23,18 @@
 // for: C's decoy helper is the only one in the file whose parameter names lie, and E's fixture is the only
 // commented-out call. Low counts are printed rather than argued away.
 //
+// ---- v4951 (the ship, 2026-12-21): helperInvokes, FOUR MORE SABOTAGES, RUN AFTER THE RECORD WAS RE-TAKEN ----------
+// The merged tree's first census said suspects 79, all arrows in the four VPX gates, whose own helper calls a
+// function condition. The scan's mistake, not theirs; the module's helperInvokes note has it. Run against a
+// green file (exit 0), each restored and md5-checked:
+//  G. helperInvokes always false (the old reading)                  -> 5 RED: the three helper rows that need it,
+//     the tree's "no non-boolean" row (79 again) and the census record row
+//  H. helperInvokes true for any name-first file, helper or none    -> 4 RED: both plain-arrow rows of section 2,
+//     the not-calling / other-parameter row, and the record's probe row
+//  I. an async arrow under a calling helper let through             -> 1 RED: the async row
+//  J. any parameter's typeof test counts, not the condition slot's  -> 1 RED: the other-parameter row
+// I and J read 1 because the async fixture and the calls-`detail` decoy are the only text of their kind.
+//
 // *** AND TWO DEFECTS IN THIS ROUND'S OWN WORK WERE FOUND BY ITS OWN CHECKS RATHER THAN BY READING, WHICH IS
 // THE FIRST TIME THAT HAS HAPPENED THIS SESSION. *** The record check in section 4 asks that every shape the
 // record NAMES is a shape the detector can FIND, and it went red: a probe for `asyncIife` came back classified
@@ -43,7 +55,7 @@
 // rather than assumed into whichever camp would have made the sweep tidier.
 
 import {
-    gateFiles, signatureOf, suspectCalls, census, reportLines, SIG, SHAPE,
+    gateFiles, signatureOf, suspectCalls, helperInvokes, census, reportLines, SIG, SHAPE,
     SHAPE_AT_V4480 as REC, ENG,
     maskStrings, firstArgOf, looksLikeCondition,
 } from "./assertionShape.mjs";
@@ -179,6 +191,34 @@ ok("a suspect always carries its shape, so a reader knows what to fix",
 ok("comments are stripped before the scan, so a shape DESCRIBED is not a shape FOUND",
     suspectCalls('// ' + OK + '("described in prose", () => true);\n' + OK + '("real", 1 === 1);').length === 0,
     "sabotage E: this very file's header quotes all three shapes, so a scanner reading comments finds itself");
+
+// v4951 (the ship): a file whose OWN helper calls a function condition. See helperInvokes in the module for why
+// (four VPX gates from the claude/swek-engine-upgrade-ugijhw merge, 79 call sites). The helpers are built by
+// concatenation like every other fixture here, so this file's own census reads none of them.
+{
+    const CALLS = "c" + "onst " + OK + " = (name, cond, detail) => { n++; try { if (typeof cond === \"function\") cond = cond(); } catch (e) { cond = false; } if (!cond) fails++; };\n";
+    const PLAIN = "c" + "onst " + OK + " = (name, cond, detail) => { n++; if (!cond) fails++; };\n";
+    const OTHER = "c" + "onst " + OK + " = (name, cond, detail) => { n++; if (typeof detail === \"function\") detail = detail(); if (!cond) fails++; };\n";
+    const arrow = OK + '("x", () => 1 === 2);';
+    const asyncArrow = OK + '("x", async () => 1 === 2);';
+    const fCalls = suspectCalls(CALLS + arrow);
+    ok("!! a plain arrow under a helper that CALLS its condition is not flagged (the helper evaluates it)",
+        fCalls.length === 0,
+        `${fCalls.length} flagged. The VPX gates' helper starts \`if (typeof cond === "function") cond = cond();\`, so 1 === 2 there prints FAIL`);
+    const fAsync = suspectCalls(CALLS + asyncArrow);
+    ok("!! ...but an ASYNC arrow under that helper still is, as asyncIife: the helper is handed a promise",
+        fAsync.length === 1 && fAsync[0].shape === SHAPE.asyncIife,
+        fAsync.map((s) => s.shape).join(",") || "nothing flagged");
+    const fPlain = suspectCalls(PLAIN + arrow), fOther = suspectCalls(OTHER + arrow);
+    ok("!! a helper that does not call its condition -- or calls a DIFFERENT parameter -- leaves the arrow flagged as before",
+        fPlain.length === 1 && fPlain[0].shape === SHAPE.arrowNotInvoked &&
+        fOther.length === 1 && fOther[0].shape === SHAPE.arrowNotInvoked,
+        `plain ${fPlain.map((s) => s.shape).join(",") || "nothing"}; calls detail ${fOther.map((s) => s.shape).join(",") || "nothing"}`);
+    const vpx = ["vpxLoop", "vpxLoopR", "vpxLoopS", "vpxLoopSRun"].map((b) => path.join(ENG, "tools", "ship", b + "-selfcheck.mjs"));
+    const read = vpx.filter((f) => fs.existsSync(f)).filter((f) => helperInvokes(fs.readFileSync(f, "utf8")));
+    ok("the four VPX gates' real helpers read as calling their condition (the text the rule was written for)",
+        read.length === 4, `${read.length} of 4`);
+}
 
 // ---- 3. WHAT THE TREE ACTUALLY SAYS ---------------------------------------------------------------------------
 console.log("\n3. and only now, the sweep");

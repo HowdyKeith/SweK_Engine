@@ -1,6 +1,6 @@
 {
  "note": "WHO the bytes say wrote each vendored body, read from the copyright line in its licence and from a PROVENANCE.md where one records an upstream. Baked by tools/ship/orreryAuthorScan.mjs. A body whose author cannot be read is in `unattributed` -- never dropped, never given a placeholder.",
- "built": "2026-12-13",
+ "built": "2026-12-23",
  "bodies": [
   {
    "name": "abyssal-garden",
@@ -68,9 +68,9 @@
   },
   {
    "name": "draco-encoder",
-   "kind": "person",
-   "who": "notice that is included in or attached to the work",
-   "line": "copyright notice that is included in or attached to the work",
+   "kind": "collective",
+   "who": "Peter Jipsen and other ASCIIMathML.js contributors",
+   "line": "Copyright (c) 2014 Peter Jipsen and other ASCIIMathML.js contributors",
    "licenceFile": "LICENSE",
    "licences": 1,
    "upstreamFile": "PROVENANCE.txt",
@@ -81,6 +81,38 @@
     "repo": "draco"
    },
    "bytes": 436554
+  },
+  {
+   "name": "drerup2025",
+   "kind": "disclaimed",
+   "who": null,
+   "line": null,
+   "licenceFile": "PROVENANCE.md",
+   "licences": 1,
+   "upstreamFile": "README.md",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://doi.org/10.5061/dryad.280gb5n17",
+    "owner": null,
+    "repo": null
+   },
+   "bytes": 23483
+  },
+  {
+   "name": "emotes",
+   "kind": "person",
+   "who": "Kevin Ngo",
+   "line": "Copyright (c) 2026 Kevin Ngo",
+   "licenceFile": "LICENSE",
+   "licences": 1,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://github.com/kevintngo/emotes",
+    "owner": "kevintngo",
+    "repo": "emotes"
+   },
+   "bytes": 11557138
   },
   {
    "name": "fonts",
@@ -126,6 +158,22 @@
    "alsoHolders": [],
    "upstream": null,
    "bytes": 1064
+  },
+  {
+   "name": "handcraft",
+   "kind": "person",
+   "who": "Kevin Ngo",
+   "line": "Copyright (c) 2026 Kevin Ngo",
+   "licenceFile": "LICENSE",
+   "licences": 1,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://github.com/kevintngo/handcraft",
+    "owner": "kevintngo",
+    "repo": "handcraft"
+   },
+   "bytes": 8880199
   },
   {
    "name": "heerich",
@@ -174,6 +222,38 @@
     "repo": "htmx"
    },
    "bytes": 55742
+  },
+  {
+   "name": "hyparquet",
+   "kind": "disclaimed",
+   "who": null,
+   "line": null,
+   "licenceFile": "LICENSE",
+   "licences": 1,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://github.com/hyparam/hyparquet",
+    "owner": "hyparam",
+    "repo": "hyparquet"
+   },
+   "bytes": 209639
+  },
+  {
+   "name": "hyparquet-compressors",
+   "kind": "disclaimed",
+   "who": null,
+   "line": null,
+   "licenceFile": "LICENSE",
+   "licences": 1,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://github.com/hyparam/hyparquet-compressors",
+    "owner": "hyparam",
+    "repo": "hyparquet-compressors"
+   },
+   "bytes": 152032
   },
   {
    "name": "jolt",
@@ -294,6 +374,40 @@
     "repo": "morphicons"
    },
    "bytes": 34884
+  },
+  {
+   "name": "nightglass-afterstrike",
+   "kind": "person",
+   "who": "Kevin Ngo",
+   "line": "Copyright (c) 2026 Kevin Ngo",
+   "licenceFile": "LICENSE",
+   "licences": 1,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://github.com/kevintngo/nightglass-afterstrike",
+    "owner": "kevintngo",
+    "repo": "nightglass-afterstrike"
+   },
+   "bytes": 370255
+  },
+  {
+   "name": "openultron",
+   "kind": "collective",
+   "who": "The OpenJarvis Authors",
+   "line": "Copyright 2025 The OpenJarvis Authors",
+   "licenceFile": "LICENSE",
+   "licences": 2,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [
+    "Nitish (https://github.com/codeWithNitish01)"
+   ],
+   "upstream": {
+    "url": "https://github.com/codewithnitish01/openultron",
+    "owner": "codewithnitish01",
+    "repo": "openultron"
+   },
+   "bytes": 56090
   },
   {
    "name": "santon2025",
@@ -424,6 +538,22 @@
    "bytes": 3653275
   },
   {
+   "name": "visi",
+   "kind": "person",
+   "who": "joshkim456",
+   "line": "Copyright (c) 2026 joshkim456",
+   "licenceFile": "LICENSE",
+   "licences": 1,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://github.com/joshkim456/visi",
+    "owner": "joshkim456",
+    "repo": "visi"
+   },
+   "bytes": 230460
+  },
+  {
    "name": "wasm",
    "kind": "person",
    "who": "Fabrice Bellard",
@@ -518,6 +648,16 @@
  ],
  "systems": [
   {
+   "author": "Kevin Ngo",
+   "kind": "person",
+   "bodies": [
+    "emotes",
+    "handcraft",
+    "nightglass-afterstrike"
+   ],
+   "bytes": 20807592
+  },
+  {
    "author": "three.js authors",
    "kind": "collective",
    "bodies": [
@@ -596,8 +736,8 @@
    "bytes": 810948
   },
   {
-   "author": "notice that is included in or attached to the work",
-   "kind": "person",
+   "author": "Peter Jipsen and other ASCIIMathML.js contributors",
+   "kind": "collective",
    "bodies": [
     "draco-encoder"
    ],
@@ -620,6 +760,14 @@
    "bytes": 258392
   },
   {
+   "author": "joshkim456",
+   "kind": "person",
+   "bodies": [
+    "visi"
+   ],
+   "bytes": 230460
+  },
+  {
    "author": "meodai",
    "kind": "person",
    "bodies": [
@@ -634,6 +782,14 @@
     "mikktspace"
    ],
    "bytes": 68630
+  },
+  {
+   "author": "The OpenJarvis Authors",
+   "kind": "collective",
+   "bodies": [
+    "openultron"
+   ],
+   "bytes": 56090
   },
   {
    "author": "PlayCanvas Ltd",
@@ -678,12 +834,27 @@
  ],
  "unattributed": [
   {
+   "name": "drerup2025",
+   "kind": "disclaimed",
+   "licenceFile": "PROVENANCE.md"
+  },
+  {
    "name": "hemibrain",
    "kind": "disclaimed",
    "licenceFile": "PROVENANCE.md"
   },
   {
    "name": "htmx",
+   "kind": "disclaimed",
+   "licenceFile": "LICENSE"
+  },
+  {
+   "name": "hyparquet",
+   "kind": "disclaimed",
+   "licenceFile": "LICENSE"
+  },
+  {
+   "name": "hyparquet-compressors",
    "kind": "disclaimed",
    "licenceFile": "LICENSE"
   },
@@ -714,15 +885,15 @@
   }
  ],
  "counts": {
-  "bodies": 32,
-  "attributed": 25,
-  "authors": 19,
-  "covered": 25,
-  "missing": 7,
-  "withUpstream": 24,
-  "person": 19,
-  "collective": 6,
-  "disclaimed": 6,
+  "bodies": 40,
+  "attributed": 30,
+  "authors": 22,
+  "covered": 30,
+  "missing": 10,
+  "withUpstream": 31,
+  "person": 22,
+  "collective": 8,
+  "disclaimed": 9,
   "prose": 1,
   "none": 0,
   "unread": 0

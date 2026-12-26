@@ -1,0 +1,265 @@
+{
+ "gate": "tools/ship/spriteStackK-selfcheck.mjs",
+ "at": "2026-12-20",
+ "tables": [
+  {
+   "title": "Arm F: the miss fraction of a 24 x 24 x 1 wall by view, yaw and slices a layer (pure numbers, the same on every box)",
+   "columns": [
+    "view",
+    "lean",
+    "yaw",
+    "slices a layer",
+    "covered",
+    "missed",
+    "miss %",
+    "colour differ of both",
+    "colour %"
+   ],
+   "rows": [
+    [
+     "TOP",
+     0,
+     0,
+     1,
+     384,
+     0,
+     0,
+     "0 of 384",
+     0
+    ],
+    [
+     "TOP",
+     0,
+     90,
+     1,
+     384,
+     0,
+     0,
+     "0 of 384",
+     0
+    ],
+    [
+     "TOP",
+     0,
+     45,
+     1,
+     364,
+     1,
+     0.27,
+     "0 of 363",
+     0
+    ],
+    [
+     "V3",
+     0.5,
+     0,
+     1,
+     4992,
+     192,
+     3.85,
+     "0 of 4800",
+     0
+    ],
+    [
+     "V3",
+     0.5,
+     90,
+     1,
+     576,
+     8,
+     1.39,
+     "0 of 568",
+     0
+    ],
+    [
+     "V3",
+     0.5,
+     45,
+     1,
+     3769,
+     211,
+     5.6,
+     "0 of 3558",
+     0
+    ],
+    [
+     "V1",
+     1,
+     0,
+     1,
+     5400,
+     216,
+     4,
+     "0 of 5184",
+     0
+    ],
+    [
+     "V1",
+     1,
+     90,
+     1,
+     432,
+     9,
+     2.08,
+     "0 of 423",
+     0
+    ],
+    [
+     "V1",
+     1,
+     45,
+     1,
+     4038,
+     274,
+     6.79,
+     "0 of 3764",
+     0
+    ],
+    [
+     "V4",
+     2,
+     0,
+     1,
+     9408,
+     4800,
+     51.02,
+     "0 of 4608",
+     0
+    ],
+    [
+     "V4",
+     2,
+     90,
+     1,
+     576,
+     16,
+     2.78,
+     "0 of 560",
+     0
+    ],
+    [
+     "V4",
+     2,
+     45,
+     1,
+     7020,
+     2124,
+     30.26,
+     "0 of 4896",
+     0
+    ],
+    [
+     "V4",
+     2,
+     0,
+     2,
+     9408,
+     192,
+     2.04,
+     "0 of 9216",
+     0
+    ],
+    [
+     "V4",
+     2,
+     90,
+     2,
+     576,
+     8,
+     1.39,
+     "0 of 568",
+     0
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "KF7: the shell and the block at lean 2, yaw 0 (V4)",
+   "columns": [
+    "model",
+    "covered",
+    "missed",
+    "miss %",
+    "colour differ of both",
+    "colour %"
+   ],
+   "rows": [
+    [
+     "MS",
+     13824,
+     384,
+     2.78,
+     "3872 of 13440",
+     28.81
+    ],
+    [
+     "MB",
+     13824,
+     384,
+     2.78,
+     "0 of 13440",
+     0
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "Arm G: the three.js voxeliser on the four stand-ins against the hand models",
+   "columns": [
+    "model",
+    "hand voxels",
+    "voxeliser voxels",
+    "hand bounds",
+    "voxeliser dims",
+    "overlap (iou)",
+    "lean-2 miss % hand",
+    "lean-2 miss % voxeliser"
+   ],
+   "rows": [
+    [
+     "MS",
+     3176,
+     3176,
+     "24x24x24",
+     "24x24x24",
+     1,
+     2.78,
+     2.78
+    ],
+    [
+     "MB",
+     13824,
+     13824,
+     "24x24x24",
+     "24x24x24",
+     1,
+     2.78,
+     2.78
+    ],
+    [
+     "ML",
+     113104,
+     119552,
+     "60x60x60",
+     "60x60x60",
+     0.946,
+     1.86,
+     1.8
+    ],
+    [
+     "MC",
+     6272,
+     7251,
+     "22x22x22",
+     "23x23x23",
+     0.853,
+     4.62,
+     4.35
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

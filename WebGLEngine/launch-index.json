@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 522,
+  "page": 540,
   "demo": 49,
   "builtin": 38
  },
@@ -240,6 +240,14 @@
    "display": "Atlantis Host",
    "href": "/atlantis-host.html",
    "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "avatar-duet.html",
+   "display": "Avatar Duet",
+   "href": "/avatar-duet.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -1412,10 +1420,26 @@
   },
   {
    "kind": "page",
+   "id": "finger-layer.html",
+   "display": "Finger Layer",
+   "href": "/finger-layer.html",
+   "section": "Avatars",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "fingerprint.html",
    "display": "Fingerprint",
    "href": "/fingerprint.html",
    "section": "Box3D & Cross-Arch",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "fingerspell.html",
+   "display": "Fingerspell",
+   "href": "/fingerspell.html",
+   "section": "Avatars",
    "collision": false
   },
   {
@@ -1524,10 +1548,18 @@
   },
   {
    "kind": "page",
+   "id": "fly-avatar.html",
+   "display": "Fly Avatar",
+   "href": "/fly-avatar.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "fly-brain.html",
    "display": "Fly Brain",
    "href": "/fly-brain.html",
-   "section": null,
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -1535,6 +1567,14 @@
    "id": "fly-connectome.html",
    "display": "Fly Connectome",
    "href": "/fly-connectome.html",
+   "section": "Fruit Fly Brain",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "fly-day.html",
+   "display": "Fly Day",
+   "href": "/fly-day.html",
    "section": "Fruit Fly Brain",
    "collision": false
   },
@@ -2572,6 +2612,14 @@
   },
   {
    "kind": "page",
+   "id": "openultron-orb.html",
+   "display": "Openultron Orb",
+   "href": "/openultron-orb.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "orbs.html",
    "display": "Orbs",
    "href": "/orbs.html",
@@ -2759,7 +2807,7 @@
    "id": "pinball-brain.html",
    "display": "Pinball Brain",
    "href": "/pinball-brain.html",
-   "section": "Recent New Pages",
+   "section": "Game Theory",
    "collision": false
   },
   {
@@ -2956,6 +3004,14 @@
   },
   {
    "kind": "page",
+   "id": "rainbow.html",
+   "display": "Rainbow",
+   "href": "/rainbow.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "rank-repair-3d.html",
    "display": "Rank Repair 3d",
    "href": "/rank-repair-3d.html",
@@ -3072,6 +3128,14 @@
    "display": "Report",
    "href": "/report.html",
    "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "rig-avatar.html",
+   "display": "Rig Avatar",
+   "href": "/rig-avatar.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -3572,6 +3636,70 @@
   },
   {
    "kind": "page",
+   "id": "sprite-stack-adapters-standalone.html",
+   "display": "Sprite Stack Adapters Standalone",
+   "href": "/sprite-stack-adapters-standalone.html",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "sprite-stack-adapters.html",
+   "display": "Sprite Stack Adapters",
+   "href": "/sprite-stack-adapters.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "sprite-stack-lab.html",
+   "display": "Sprite Stack Lab",
+   "href": "/sprite-stack-lab.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "sprite-stack-table.html",
+   "display": "Sprite Stack Table",
+   "href": "/sprite-stack-table.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "sprite-stack-ties.html",
+   "display": "Sprite Stack Ties",
+   "href": "/sprite-stack-ties.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "sprite-stack-tight.html",
+   "display": "Sprite Stack Tight",
+   "href": "/sprite-stack-tight.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "sprite-stack-world.html",
+   "display": "Sprite Stack World",
+   "href": "/sprite-stack-world.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "sprite-stack.html",
+   "display": "Sprite Stack",
+   "href": "/sprite-stack.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "spritemesh.html",
    "display": "Spritemesh",
    "href": "/spritemesh.html",
@@ -3844,6 +3972,14 @@
   },
   {
    "kind": "page",
+   "id": "tsnc-demo.html",
+   "display": "Tsnc Demo",
+   "href": "/tsnc-demo.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "tts.html",
    "display": "Tts",
    "href": "/tts.html",
@@ -3904,6 +4040,14 @@
    "display": "View",
    "href": "/view.html",
    "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "visi-avatar.html",
+   "display": "Visi Avatar",
+   "href": "/visi-avatar.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -3975,7 +4119,7 @@
    "id": "vpinball.html",
    "display": "Vpinball",
    "href": "/vpinball.html",
-   "section": "Recent New Pages",
+   "section": "Opt-in: somebody else's work",
    "collision": false
   },
   {

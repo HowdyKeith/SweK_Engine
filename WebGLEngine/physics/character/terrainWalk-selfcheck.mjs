@@ -345,4 +345,8 @@ console.log("\n" + (fails ? "FAIL -- " + fails + " check(s)" : "ALL GREEN") +
     "follows the ground through it instead of writing bot.y = _heightAt(x, z) + 1, and " +
     "tools/ship/navWiring-selfcheck.mjs drives the real BotManager against a ramp and a wall. What that " +
     "gate does NOT reach is the Worker plumbing, the ECS, or what a bot looks like walking a hill.");
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: terrainWalk.mjs "slopeDeg(p.n).toFixed(2)" made "(90 - slopeDeg(p.n)).toFixed(2)".
+{ const s = Math.sin(Math.PI / 6), c = Math.cos(Math.PI / 6), flat = T.reportLines(() => ({ y: 1.5, n: [0, 1, 0] })), hill = T.reportLines((x, z) => ({ y: x + z, n: [s, c, 0] }), [3, 4]), none = T.reportLines(() => null, [3, 4]);
+  ok("reportLines says the height, the normal and the slope of the ground at the place it was asked about, and says so when there is none", flat.length === 1 && /at \(0,0\) y 1\.500, normal 0\.000, 1\.000, 0\.000, slope 0\.00 deg/.test(flat[0]) && /at \(3,4\) y 7\.000, .*slope 30\.00 deg/.test(hill[0]) && none[0] === "[terrainWalk] no ground at (3,4)", hill[0]); }
 process.exit(fails ? 1 : 0);

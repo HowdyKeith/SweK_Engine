@@ -43,7 +43,7 @@ import { ELEMENTS, period as ssPeriod, specificEnergy, specificAngMom, planetSta
 // already reports -- that would swap a real claim for a convenient one.) ***
 export const KEPLER_MODES = ["kepler3", "conserve", "closure", "compare", "solar", "startspeed"];
 
-export const KEPLER_OBSERVABLES = [
+const KEPLER_OBSERVABLES = [
     "energyErrFirstHalf", "energyErrSecondHalf", "energyGrowthRatio", "energyErrFinal",
     "energySeries", "energyGrowthShared", "energyVerdictBounded", "energySamples", "growthGapFrac",
     "angularMomentumErr", "semiMajorDrift",
@@ -57,7 +57,7 @@ export const KEPLER_OBSERVABLES = [
 
 const DEF = { a: 1, e: 0.5, mu: 1, integrator: "verlet", stepsPerOrbit: 400, orbits: 200 };
 
-export function keplerDefaults(hyp) {
+function keplerDefaults(hyp) {
     const h = { mode: "conserve", ...(hyp || {}) };
     const c = { ...DEF, ...(h.config || {}) };
     const num = (v, d) => (typeof v === "number" && Number.isFinite(v) ? v : d);

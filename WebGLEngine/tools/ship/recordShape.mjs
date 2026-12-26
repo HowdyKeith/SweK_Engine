@@ -126,7 +126,7 @@ export function readShapes(root = ENG) {
 /** *** WRITING IS A SHIP STEP, NOT SOMETHING THE GATE DOES FOR YOU. *** A check that repairs its own
  *  expectation can never fail twice -- the rule tools/ship/populationCensus.mjs states, for the same reason,
  *  after this tree caught that shape four times. */
-export function writeShapes(root = ENG) {
+function writeShapes(root = ENG) {
     const payload = { generatedFrom: "tools/ship/recordShape.mjs", at: new Date().toISOString(),
                       note: "Top-level and one-level-down key sets for every JSON record a gate reads. A record " +
                             "may GAIN a key; losing one is a dropped field and fails recordShape-selfcheck. A " +

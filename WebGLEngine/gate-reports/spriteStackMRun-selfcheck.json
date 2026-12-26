@@ -1,0 +1,98 @@
+{
+ "gate": "tools/ship/spriteStackMRun-selfcheck.mjs",
+ "at": "2026-12-20",
+ "tables": [
+  {
+   "title": "this gate's clock, by section (seconds)",
+   "columns": [
+    "section",
+    "seconds"
+   ],
+   "rows": [
+    [
+     "the header checks and imports",
+     0
+    ],
+    [
+     "section 1",
+     0.1
+    ],
+    [
+     "section 2",
+     14.4
+    ],
+    [
+     "section 4",
+     0.8
+    ],
+    [
+     "the whole gate",
+     15.3
+    ]
+   ],
+   "note": "taken on the box the report was written on"
+  },
+  {
+   "title": "the tight quads' share of the full quads' texel area and unclipped fragments per frame pixel (pure arithmetic)",
+   "columns": [
+    "N objects",
+    "instances",
+    "share",
+    "default fragments per frame pixel",
+    "tight fragments per frame pixel"
+   ],
+   "rows": [
+    [
+     60,
+     768,
+     0.3489,
+     0.853,
+     0.298
+    ],
+    [
+     600,
+     7680,
+     0.3489,
+     8.533,
+     2.977
+    ],
+    [
+     6000,
+     76800,
+     0.3489,
+     85.333,
+     29.771
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "the pictures on SwiftShader: pixels that differ from the default frame",
+   "columns": [
+    "N objects",
+    "tight",
+    "reversed order"
+   ],
+   "rows": [
+    [
+     60,
+     0,
+     0
+    ],
+    [
+     6000,
+     655,
+     1149
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": [
+  {
+   "what": "the hardware read (MB1 to MB7, MC3, MC4)",
+   "why": "no hardware adapter on the box this report was taken on"
+  }
+ ]
+}

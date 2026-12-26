@@ -60,6 +60,10 @@ console.log("headToHead136-selfcheck -- H135 re-graded against the lab's per-ite
         ["a pair set differs", rd((r) => { r.scenes.FOLD.paired.pairMismatches = [9]; }), "DOES NOT HOLD (FOLD check 2)"],
         ["a scene missing", rd((r) => { delete r.scenes.DRAPE; }), "DOES NOT HOLD (DRAPE check 0)"],
     ];
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: headToHead136.mjs "", NON-FINITE"" made """".
+{ const r = rd((x) => { x.scenes.DRAPE.free[2].finite = false; x.scenes.FOLD.free[1].pins = false; x.adapter = "a card"; }), t = H.report(r), n = (re) => t.filter((l) => re.test(l)).length;
+  ok("2b report names the card, gives every free run a line with its crossings and what went wrong in it, and ends with the verdict", /\(a card\), 150 steps$/.test(t[0]) && n(/^    free [RW] seed/) === 20 && n(/40 crossings in reach .*, NON-FINITE$/) === 1 && n(/NON-FINITE/) === 1 && n(/, PIN MISS$/) === 1 && n(/^  FAIL  DRAPE 3:/) === 1 && n(/^  FAIL/) === 1 && t.at(-1) === "  verdict: " + H.verdictOf(r) && /DRAPE check 3/.test(t.at(-1)), t.at(-1)); }
     const bad = cases.filter(([, r, want]) => H.verdictOf(r) !== want);
     ok("2 the verdict: R's median crossings against W''s largest, R finite with pins, all seeds at full length; checks 1-2 as H135's",
        bad.length === 0, bad.length ? bad.map(([n, r]) => `${n}: ${H.verdictOf(r)}`).join("; ") : `${cases.length} cases`);

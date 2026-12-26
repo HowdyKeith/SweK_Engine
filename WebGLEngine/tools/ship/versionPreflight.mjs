@@ -100,7 +100,7 @@ export function originMainRef(exec) {
 }
 
 /** The whole of origin/main's main.js, so a same-number case can ask whether the BYTES differ too. */
-export function mainSource({ run = null } = {}) {
+function mainSource({ run = null } = {}) {
     const exec = run || ((args) => execFileSync("git", args, { cwd: REPO, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] }));
     try { return exec(["show", "origin/main:WebGLEngine/main.js"]); } catch { return null; }
 }
@@ -219,6 +219,12 @@ export function refOrdinals({ run = null, refsOverride = null, readOverride = nu
     return { rows, unreadable, reason: null };
 }
 
+/** True when `text` (the changelog of the commit two lines share) already holds every heading in `titles`, word for word: the ref has spent no number since it left this line. */
+export function addsNoHeading(titles, text) {
+    const shared = ordinalsOf(text).titles;
+    return titles.size > 0 && [...titles].every(([n, t]) => shared.get(n) === t);
+}
+
 /** The highest ordinal any ref has spent, ignoring the one this branch is shipping from. */
 export function highWater(opts = {}) {
     // v4667 -- *** A BRANCH DOES NOT COLLIDE WITH ITSELF, AND THAT HAD TO BE SAID RATHER THAN RELIED ON. ***
@@ -242,15 +248,25 @@ export function highWater(opts = {}) {
         const exec = opts.run || ((args) => execFileSync("git", args, { cwd: REPO, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
         return rows.map((r) => r.ref).filter((ref) => ref !== self && (() => { try { exec(["merge-base", "--is-ancestor", ref, "HEAD"]); return true; } catch { return false; } })());
     })());
+    // 2026-12-24 -- *** NOR DOES A BRANCH THAT MERGED THIS BUILD. *** v4952 was refused here because the avatar chat had merged this line, v4952's heading and all, to go on working from it: "a different round", said the
+    // refusal, quoting this round's own title. Such a ref is ahead of HEAD or beside it, so it is no ancestor and the skip above does not see it. What tells it apart from a rival is the commit the two share: if that
+    // commit's changelog already holds EVERY heading the ref holds, word for word, the ref has spent nothing since. One new or reworded heading and it is counted as before. Asked only of refs that name a number above
+    // main's; a merge base or a changelog that cannot be read counts as NOT inherited, the side that refuses; and a fixture's refs are never asked of the real repository.
+    const inherited = new Set(opts.inheritedRefs !== undefined ? opts.inheritedRefs : (opts.refsOverride || opts.readOverride) ? [] : (() => {
+        const exec = opts.run || ((args) => execFileSync("git", args, { cwd: REPO, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] }));
+        const mainTop = (rows.find((r) => r.ref === "refs/remotes/origin/main") || { top: 0 }).top;
+        return rows.filter((r) => r.top > mainTop && r.ref !== self && !merged.has(r.ref))
+            .filter((r) => { try { return addsNoHeading(r.titles, exec(["show", exec(["merge-base", r.ref, "HEAD"]).trim() + ":docs/CHANGELOG.md"])); } catch { return false; } }).map((r) => r.ref);
+    })());
     let top = null, where = null, titles = null;
     for (const r of rows) {
         if (self && r.ref === self) continue;
-        if (merged.has(r.ref)) continue;
+        if (merged.has(r.ref) || inherited.has(r.ref)) continue;
         if (top == null || r.top > top) { top = r.top; where = r.ref; titles = r.titles; }
     }
     // `self` is returned rather than left implicit: preflight needs it to skip this branch when
     // naming who spent a number, and re-deriving it there would be the same fact computed twice.
-    return { top, where, titles, rows, unreadable, self, merged };
+    return { top, where, titles, rows, unreadable, self, merged, inherited };
 }
 
 /** The ordinals origin/main's changelog has spent, or null with a reason. */
@@ -493,7 +509,7 @@ export function preflight(shipping, opts = {}) {
         // printed the v4662 branch's entry for that number instead of the branch that actually named it. A
         // refusal that names the WRONG round is worse than one that names none: it sends the reader to a
         // file that does not hold what they were told is there.
-        const holder = (hw.rows || []).find((r) => r.titles && r.titles.has(want) && r.ref !== hw.self && !(hw.merged && hw.merged.has(r.ref)));
+        const holder = (hw.rows || []).find((r) => r.titles && r.titles.has(want) && r.ref !== hw.self && !(hw.merged && hw.merged.has(r.ref)) && !(hw.inherited && hw.inherited.has(r.ref)));
         const taken = holder && holder.titles.get(want);
         return { ok: false, shipping, mainVersion: mv, freshness, ordinalTop: spent ? spent[0] : null, highWater: hw.top,
                  refusal: `v${hw.top} is already spent on ${hw.where}` +

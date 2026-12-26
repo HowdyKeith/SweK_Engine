@@ -8,7 +8,9 @@ import { armOf } from "./headToHead151.mjs";
 import { PAIR } from "./headToHead154.mjs";
 
 export const STEPS = 10000, HZ = 100, SEEDS = Object.freeze(Array.from({ length: 30 }, (_, k) => k));
-export const CAP = 20, ZERO_HZ = 2, HALF = 0.5, SUGAR_FOUND = 20, SHIU_MN9 = "720575940660219265";
+export const CAP = 20, ZERO_HZ = 2, HALF = 0.5;
+const SUGAR_FOUND = 20;
+export const SHIU_MN9 = "720575940660219265";
 export { PAIR };
 
 /** H154's pair arm (30 trials), from its committed result. */

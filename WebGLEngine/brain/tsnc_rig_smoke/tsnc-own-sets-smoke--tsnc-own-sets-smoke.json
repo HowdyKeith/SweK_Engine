@@ -1,0 +1,24 @@
+{
+ "preset": "smoke",
+ "quality": "preview",
+ "ok": false,
+ "problems": [
+  "no encoder at C:\\Users\\howdy\\.swek\\tsnc\\bin\\tsnc-encoder.exe (set SWEK_TSNC_BIN to the folder holding tsnc-encoder and tsnc-decoder)",
+  "no decoder at C:\\Users\\howdy\\.swek\\tsnc\\bin\\tsnc-decoder.exe (set SWEK_TSNC_BIN to the folder holding tsnc-encoder and tsnc-decoder)",
+  "no source image C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__wood_planks_grey__diff.png (run tools/ship/tsncSets/prep.py)",
+  "no source image C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__wood_planks_grey__norm.png (run tools/ship/tsncSets/prep.py)",
+  "no source image C:\\Users\\howdy\\.swek\\tsnc\\sets\\photo__wood_planks_grey__arm.png (run tools/ship/tsncSets/prep.py)"
+ ],
+ "gpuList": [],
+ "sets": [],
+ "notes": [
+  "python with numpy, pillow and scikit-image was not found: the bundles were made and timed, not scored"
+ ],
+ "host": "Greener",
+ "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
+ "platform": "win32",
+ "node": "v24.15.0",
+ "binDir": "C:\\Users\\howdy\\.swek\\tsnc\\bin",
+ "scored": false,
+ "at": "2026-12-20T23:38:52.473Z"
+}

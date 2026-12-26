@@ -23,7 +23,7 @@
 // same shape as DNS multiple A records or ICE candidate gathering, for the same reason: the endpoint that works
 // is not knowable in advance from this side.
 
-export const CANDIDATES_KIND = "swek-tunnel-candidates";
+const CANDIDATES_KIND = "swek-tunnel-candidates";
 
 const now = () => new Date().toISOString();
 

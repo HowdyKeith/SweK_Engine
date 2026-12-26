@@ -286,6 +286,10 @@ export const ARTEFACT_TOOLS = [
       blurb: "Re-scans vendor/ for what is there, its licence provenance, size and git arrival date, and writes orrery.json -- the raw scan world/orrery.mjs draws the system from, never the built picture itself (an age baked in would start lying the next morning). orrery.html and orrery-gpu.html both fetch this file and fall back to a bare 'not found' message with no button to fix it, which is the same front-door gap v3447 named, just without the prose telling the reader what to type. Guarded by bakeShrinkGuard: a write that would drop a name already in the file is refused rather than silently shrinking the orrery." },
     { rel: "tools/ship/orreryAuthorScan.mjs", args: ["--write"], artefact: "/orrery-authors.json", label: "Orrery authors",
       blurb: "For each vendored body, WHO the bytes on disk say wrote it -- read from the copyright line in its licence and from a PROVENANCE.md where one records an upstream, never inferred from a package or directory name. orrery.html fetches orrery-authors.json to invert the orrery around its authors and degrades silently when the file is missing. Evidence only: a body whose author cannot be read is carried as unattributed rather than dropped or guessed." },
+    // 2026-12-23 (Round R, the fly avatar's second round) -- recorded by me, not on Keith's direction. The avatar page FETCHES this file when a trained replay starts, and a tool whose page reads its output needs a button; the bake is
+    // deterministic from weights that are already committed, so the button writes the bytes the file already holds, and the tool's own --check (and the pure gate) compare it to what the weights replay.
+    { rel: "tools/ship/flyAvatarBake.mjs", args: ["--write"], artefact: "/render/flyTrainedEpisodes.json", label: "Fly trained episodes",
+      blurb: "Replays the two trained flies of the escape environment (round 3 draw 1 and round 5 draw 1, seeds 1 to 4) from the weights already committed and writes the baked episodes the fly avatar page fetches when a trained replay starts: each tick's four fields (caught, mover, home, at food) and, for the circuit flies, the 42 cell activities. Deterministic, so pressing it writes the bytes the file already holds; the pure gate re-bakes it and compares the file byte for byte."},
 ];
 
 /**
@@ -425,6 +429,35 @@ export const NO_MAIN = new Map([
     // v4947 -- the cheaper quiet-edge trigger arrived with series B (claude/wizardly-einstein-wr30pd) and no row; registerResidue named it NO DOOR at the v4947 ship verdict.
     ["tools/ship/subAvoidEdgeCheapStudy.mjs",
      "writes brain/subAvoidEdgeCheapHeld30.jsonl, brain/subAvoidEdgeCheapHeld31.jsonl and brain/subAvoidEdgeCheapHeld32.jsonl, the held-set records of the cheaper quiet-edge trigger (FOLLOW-UPs 30, 31 and 32 of series B): each set flown once on its reserved seeds and refused on a second flight, so its door is the command its registration gives and not a page button that could re-fly it"],
+    // v4951 (the ship) -- the keel-stall follow-ups 34 to 43 arrived from claude/wizardly-einstein-wr30pd with no row, as the cheaper trigger did at v4947; registerResidue named all ten NO DOOR on the merged tree. Whether each refuses a second write was read in its source (an `o.write && exists(...)` guard), not assumed.
+    ["tools/ship/subRoughFloorStudy.mjs",
+     "writes brain/subRoughFloorHeld34.jsonl, the held-set record of three arms over the rough floor under both conditions (FOLLOW-UP 34): flown once on its reserved seeds and READ ONCE by its registration; this tool does not itself refuse a second --write (the guard arrives at FOLLOW-UP 36), so the committed record and the registered command are the door, and a page button that could re-fly it would be worse"],
+    ["tools/ship/subGoalRuleStudy.mjs",
+     "writes brain/subGoalRuleHeld44.jsonl, the held-set record of the floor arm with and without the goal rule (FOLLOW-UP 44): flown once on its reserved seeds and refused on a second write, so its door is the command its registration gives and not a page button that could re-fly it"],
+    ["tools/ship/subLookAheadStudy.mjs",
+     "writes brain/subLookAheadHeld45.jsonl, the held-set record of the floor read 20, 40, 60 and 80 m ahead (FOLLOW-UP 45): flown once on its reserved seeds and refused on a second write, so its door is the command its registration gives and not a page button that could re-fly it"],
+    ["tools/ship/subTankRidgeStudy.mjs",
+     "writes brain/subTankRidgeHeld46.jsonl, the held-set record of the Sub Aquarium with a ridge, the floor read not at all, 20, 40 and 60 m ahead, and with the ice rule (FOLLOW-UP 46): flown once on its reserved seeds and refused on a second write, so its door is the command its registration gives and not a page button that could re-fly it"],
+    ["tools/ship/subRidgePassStudy.mjs",
+     "writes brain/subRidgePassHeld47.jsonl, the held-set record of the Sub Aquarium with a ridge, the way planned over it and round it (FOLLOW-UP 47): flown once on its reserved seeds and refused on a second write, so its door is the command its registration gives and not a page button that could re-fly it"],
+    ["tools/ship/subFleetVerticalStudy.mjs",
+     "writes brain/subFleetHeld35.jsonl, the held-set record of 4 and 8 couriers in the tank's sea, the other subs as discs with a keel (FOLLOW-UP 35): flown once on its reserved seeds and READ ONCE by its registration; this tool does not itself refuse a second --write (the guard arrives at FOLLOW-UP 36), so the committed record and the registered command are the door, and a page button that could re-fly it would be worse"],
+    ["tools/ship/subFilterVariantsStudy.mjs",
+     "writes brain/subFilterVariantsHeld36.jsonl, the held-set record of hard traffic with reacting ships under 13 filter arms (FOLLOW-UP 36): flown once on its reserved seeds and refused on a second write, so its door is the command its registration gives and not a page button that could re-fly it"],
+    ["tools/ship/subFleetHoldStudy.mjs",
+     "writes brain/subFleetHeld37.jsonl, the held-set record of the keel fleet with and without its hold (FOLLOW-UP 37): flown once on its reserved seeds and refused on a second write, so its door is the command its registration gives and not a page button that could re-fly it"],
+    ["tools/ship/subFleetRouteStudy.mjs",
+     "writes brain/subFleetHeld38.jsonl, the held-set record of the keel fleet with the ladder route (FOLLOW-UP 38): flown once on its reserved seeds and refused on a second write, so its door is the command its registration gives and not a page button that could re-fly it"],
+    ["tools/ship/subFleetSweepStudy.mjs",
+     "writes brain/subFleetHeld39.jsonl, the held-set record of the keel fleet's h10 to h20 sweep (FOLLOW-UP 39): flown once on its reserved seeds and refused on a second write, so its door is the command its registration gives and not a page button that could re-fly it"],
+    ["tools/ship/subFleetShortStudy.mjs",
+     "writes brain/subFleetHeld40.jsonl, the held-set record of the keel fleet's short settings, h0 to h10 (FOLLOW-UP 40): flown once on its reserved seeds and refused on a second write, so its door is the command its registration gives and not a page button that could re-fly it"],
+    ["tools/ship/subFleetFrontierStudy.mjs",
+     "writes brain/subFleetHeld41.jsonl, the held-set record of the keel fleet's h3 and h5 frontier, with and without f0 (FOLLOW-UP 41): flown once on its reserved seeds and refused on a second write, so its door is the command its registration gives and not a page button that could re-fly it"],
+    ["tools/ship/subFleetWatchdogStudy.mjs",
+     "writes brain/subFleetHeld42.jsonl, the held-set record of the keel fleet with a watchdog (FOLLOW-UP 42): flown once on its reserved seeds and refused on a second write, so its door is the command its registration gives and not a page button that could re-fly it"],
+    ["tools/ship/subFleetLateStudy.mjs",
+     "writes brain/subFleetHeld43.jsonl, the held-set record of the keel fleet's late w120 to w180 arms (FOLLOW-UP 43): flown once on its reserved seeds and refused on a second write, so its door is the command its registration gives and not a page button that could re-fly it"],
     ["tools/ship/tankNavRun.mjs",
      "writes brain/tankNavRun.jsonl, the record of the tank navigation scene's registered run: the run is registered before it is flown and read once, so the door is the command its note gives and a page only READS the record"],
     ["tools/ship/controlDossier.mjs",

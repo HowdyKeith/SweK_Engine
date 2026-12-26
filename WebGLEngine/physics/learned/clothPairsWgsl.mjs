@@ -117,6 +117,20 @@ fn pairGrad(kind: u32, P: array<vec3<f32>, 4>, D: array<vec3<f32>, 4>, c: u32, m
 }
 `;
 
+/** Two ways to write the edge-edge closest point's denominator. "gram": a e - b b, as Warp and the float64 port have it (the default: H135 to H181
+ *  ran on it). In float32 it loses its digits once two edges are within about 1e-4 rad of parallel, and the point can then land anywhere along the
+ *  edge. "cross" (H182): the same numbers as |d1 x d2|^2 and (d1 x d2).(d2 x r), where nothing cancels. */
+export const EDGE_FORMS = Object.freeze(["gram", "cross"]);
+/** The pair functions (alone or inside a kernel) with the edge-edge closest point in the form asked for. */
+export function withEdgeForm(code, form = "gram") {
+    if (!EDGE_FORMS.includes(form)) throw new Error("clothPairsWgsl: no edge form " + form);
+    if (form === "gram") return code;
+    const swap = (a, b) => { if (code.split(a).length !== 2) throw new Error("clothPairsWgsl: PAIR_FNS has moved: " + a); code = code.replace(a, () => b); };
+    swap("let den = dm(a, e) - dm(b, b);", "let nn = d3cross(d1, d2); let den = d3dot(nn, nn);");
+    swap("dq(dm(b, f) - dm(c, e), den)", "dq(d3dot(nn, d3cross(d2, r)), den)");
+    return code;
+}
+
 /** The constants clothTerms uses, as the PC struct's five floats (NeDO's material: mu 0.6; friction eps = 0.01 dt). */
 export function pairConstants(dt, material = { friction: 0.6 }) {
     const mu = material.clothFriction ?? material.friction;
@@ -125,7 +139,7 @@ export function pairConstants(dt, material = { friction: 0.6 }) {
 
 // A standalone kernel over a list of pairs, for checking the functions against clothTerms: pairs packed as
 // [kind, then 12 relative positions, then 12 displacements] (25 floats each, kind as a float); out[12 p + 3 c + m].
-export const PAIR_CHECK_WGSL = PAIR_FNS + /* wgsl */ `
+const PAIR_CHECK_WGSL = PAIR_FNS + /* wgsl */ `
 struct PU { count: u32, exact: u32, R: f32, K: f32, mu: f32, eps: f32, edgeEps: f32, pad: f32 };
 @group(0) @binding(0) var<storage, read> pr: array<f32>;
 @group(0) @binding(1) var<uniform> U: PU;
@@ -156,8 +170,8 @@ export function packPairs(x, cur, pairs, faces, edges) {
 }
 
 /** Runs the check kernel: Promise<Float32Array> of 12 per pair. */
-export function makePairCheck(gpu, { BufferUsage = globalThis.GPUBufferUsage, MapMode = globalThis.GPUMapMode } = {}) {
-    const module = gpu.createShaderModule({ code: PAIR_CHECK_WGSL });
+export function makePairCheck(gpu, { edgeForm = "gram", BufferUsage = globalThis.GPUBufferUsage, MapMode = globalThis.GPUMapMode } = {}) {
+    const module = gpu.createShaderModule({ code: withEdgeForm(PAIR_CHECK_WGSL, edgeForm) });
     const pipe = gpu.createComputePipeline({ layout: "auto", compute: { module, entryPoint: "main" } });
     return async function run(packed, count, consts, exact) {
         const size4 = (b) => Math.max(16, Math.ceil(b / 16) * 16);

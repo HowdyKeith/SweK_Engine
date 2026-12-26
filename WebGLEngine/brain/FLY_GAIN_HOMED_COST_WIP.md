@@ -99,3 +99,9 @@ sharply. Nothing here is of the animal.
 **Next** (backlog `fly-gain-way-home`): the correction's gain is made after the turn. On the way home, does the
 corrected tally's aim improve on the own tally's, and on which lives? A registered round on fresh lives, the aim
 recorded along the return.
+
+**Added 2026-12-23, after `brain/FLY_GAIN_EVEN_CUT_WIP.md` was read (its section 8).** The halves here are cut on OWN. Lives
+chosen for a high own home are lives where the own tally happened to aim well, so the corrected aim looks worse there. Cut on the
+mean of the two homes, all 48 flies together, |corrected aim| less |own aim| is +0.0455 on LOW and +0.0455 on HIGH (G5), +0.0388
+and +0.0232 (G6). What is left is that the corrected aim at the turn is a little worse over all lives (+0.045, t 4.17; +0.031, t
+2.62), not that it is worse on the well homed ones. The words above stay as they were read.

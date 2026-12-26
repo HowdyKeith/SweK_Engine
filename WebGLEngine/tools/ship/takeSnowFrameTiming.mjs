@@ -18,6 +18,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { parseOrExit } from "./cliArgs.mjs";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly, FINE_CLOCK_FLAG } from "./headlessGpu.mjs";
+import { startCard } from "./cardState.mjs";
 import { ABLATION_NAMES } from "../../render/snowAblate.mjs";
 import { FORM_TERMS, EXACT_FORMS, timeFrames, timingLine, passLine, bracketLine, ablationRows, ablationLine, runAblation, summarise, DEFAULT_SIZES, TIMED_FRAMES, WARMUP_FRAMES } from "../../render/snowFrameTiming.mjs";
 
@@ -46,6 +47,7 @@ if (wantPasses && !hasTs) console.log("[takeSnowFrameTiming] this adapter has no
 const device = await adapter.requestDevice({ requiredFeatures: hasTs ? ["timestamp-query"] : [] });
 const out = { generatedFrom: "tools/ship/takeSnowFrameTiming.mjs", at: new Date().toISOString(), platform: process.platform + " " + process.arch, adapter: name, frames, warmup, runs: [] };
 let bad = 0, first = null;
+const card = await startCard();
 for (const sr of shadowList) for (const [w, h] of sizes) {
     const r = await timeFrames(device, { width: w, height: h, warmup, frames, shadowRes: sr, ...forms });
     await new Promise((res) => setTimeout(res, 50));   // an uncaptured error arrives after the queue is idle
@@ -74,5 +76,7 @@ if (cli.flags.has("--bracket") && first) {
     console.log("  ----  " + bracketLine({ ...first.r, shadowRes: first.sr }, again, name));
     out.bracket = { width: first.w, height: first.h, shadowRes: first.sr || 2048, start: summarise(first.r.perFrame).median, end: summarise(again.perFrame).median };
 }
+out.card = await card.end();
+console.log("  ----  " + out.card.line);
 if (cli.values["--out"]) { fs.writeFileSync(path.resolve(cli.values["--out"]), JSON.stringify(out, null, 1)); console.log("[takeSnowFrameTiming] wrote " + cli.values["--out"]); }
 exitCleanly(bad ? 1 : 0);

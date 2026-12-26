@@ -42,7 +42,7 @@ const J = JSON.stringify;
 
 export function trainJob(s, recipe = RECIPE) { return ROUND.trainOne("W90", s, recipe); }
 export function floorsOf() { return ROUND.floors(); }
-export const retAt = P29.retAt;
+const retAt = P29.retAt;
 /** Round 31's warning on a training: its own return at iteration 75 is below 0.680. */
 export function warned(r) { const v = retAt(r, WARN.it); if (v === null) throw new Error(`flyEscapeRestart.warned: no return at iteration ${WARN.it}`); return v < WARN.line; }
 /** RESTART's training of a pair: the first unless the warning fires on it, then the second. */

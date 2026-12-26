@@ -444,6 +444,10 @@ sec("7. v4845 -- THE SCRIPTED DEMOLITION, ON ITS OWN: the script the lockstep ga
         R2.sig === R.sig, R2.sig === R.sig ? "" : `${R.sig} against ${R2.sig}`);
 }
 
+// 2026-12-22 (brain/BRANCH_EXPORTS_2026-12-22.md, step 3): other files read this export and no gate had named it.
+//   Broken once, red by name: buildingTopple.mjs "friction ${TOPPLE.friction}" made "friction ${TOPPLE.density}".
+{ const t = BT.reportLines().join(" "), T0 = BT.TOPPLE, want = [`${T0.density} kg per voxel`, `friction ${T0.friction}`, `${T0.maxBodies} blocks in the air at once`, `under ${T0.rest.speed} m/s for ${T0.rest.ticks} ticks, or ${T0.rest.maxAge / 60} s`];
+  ok("reportLines prints the constants the falling block runs with, each beside its name", want.every((w) => t.includes(w)) && !/undefined|NaN/.test(t), want.filter((w) => !t.includes(w)).join("; ")); }
 console.log(fails ? "\nFAIL -- " + fails + " check(s)" : "\nall checks pass");
 console.log("unchecked here: the block's bounding box stands in for its exact centre of mass; a block leaning on the road or on a neighbour is left leaning; cascade damage to neighbours from the fall; the page on WebGPU (the presented device is lost on this harness, v4589).");
 // v4663 -- process.exitCode, NOT process.exit: this gate compiles a wasm module, and exiting while V8's

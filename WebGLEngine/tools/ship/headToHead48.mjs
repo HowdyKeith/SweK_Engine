@@ -9,14 +9,17 @@ import * as H15 from "./headToHead15.mjs";
 import * as X27 from "./headToHead27.mjs";
 import * as X32 from "./headToHead32.mjs";
 
-export const IDS = Object.freeze({ from: 53000, to: 53799 }), SECONDS = X27.SECONDS, WEIGHT_COUNT = X27.WEIGHT_COUNT, PRICE = 0.02, N_IDS_COUNT = 800, SET_SIZE = 40, N_SETS = 20;
+export const IDS = Object.freeze({ from: 53000, to: 53799 }), SECONDS = X27.SECONDS;
+const WEIGHT_COUNT = X27.WEIGHT_COUNT;
+export const PRICE = 0.02, N_IDS_COUNT = 800, SET_SIZE = 40, N_SETS = 20;
 export const SEEDS = Object.freeze({ S02: Object.freeze([26011, 26012, 26013, 26014]), T02: Object.freeze([26031, 26032, 26033, 26034]) });
 export const NET_IDS = Object.freeze([...SEEDS.S02.map((s) => "s02_" + s), ...SEEDS.T02.map((s) => "t02_" + s)]);
 export const ARM_IDS = Object.freeze(["autopilot", ...NET_IDS]);
 export const GROUPS = Object.freeze({ S02: Object.freeze(NET_IDS.slice(0, 4)), T02: Object.freeze(NET_IDS.slice(4)) });
 export const H42_HB = Object.freeze({ S02: "s02_26011", T02: "t02_26032" });
 export const LAST = X32.CHECKPOINTS[X32.CHECKPOINTS.length - 1];
-export const netArm = X27.netArm, flyPen = X32.flyPen;
+const netArm = X27.netArm;
+export const flyPen = X32.flyPen;
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
 const wOk = (w) => (Array.isArray(w) || ArrayBuffer.isView(w)) && w.length === WEIGHT_COUNT && Array.from(w).every(Number.isFinite);
 const cpOf = (r, iter) => (r.checkpoints || []).find((q) => q.iter === iter);
@@ -53,8 +56,9 @@ export function audit(nets, { range = IDS, seconds = SECONDS, arms = ARM_IDS, fl
     return { dark, lit, range, seconds, nets, rows, fixture, means };
 }
 export const fixtureOf = X27.fixtureOf;
-export const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf;
-export const penGainAt = X27.penGainAt, lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
+const gainOf = H15.gainOf, extraKw = H15.extraKw, kwOf = H15.kwOf, scoreMean = H15.meanOf;
+export const penGainAt = X27.penGainAt;
+const lostBoth = X27.lostBoth, penRunsAt = X27.penRunsAt;
 /** The per-id penalised priced score at 0.02 of an arm (a lost run scores 0). */
 export const perId = (au, a) => penRunsAt(au, a, PRICE).map((r) => r.score);
 /** The mean of the per-id scores of an arm over the ids i0 .. i1 - 1. */

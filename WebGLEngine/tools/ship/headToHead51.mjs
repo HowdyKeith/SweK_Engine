@@ -15,7 +15,7 @@ export const GROUPS = Object.freeze(["V02"]), SEEDS = Object.freeze({ S02: Objec
 export const OLD_IDS = Object.freeze([...SEEDS.S02.map((s) => "s02_" + s), ...SEEDS.T02.map((s) => "t02_" + s)]), V_IDS = Object.freeze(SEEDS.V02.map((s) => "v02_" + s)), NET_IDS = Object.freeze([...OLD_IDS, ...V_IDS]);
 export const ARM_IDS = Object.freeze(["autopilot", "law0", "c02", "q02", ...NET_IDS]);
 export const fingerprint = X27.fingerprint, WIP_FINGERPRINT = X27.WIP_FINGERPRINT, netArm = X27.netArm, flyPen = X32.flyPen;
-export const STATE_VERSION = X32.STATE_VERSION, STATE_EVERY = X32.STATE_EVERY, saveStateAtomic = X32.saveStateAtomic;
+export const STATE_EVERY = X32.STATE_EVERY, saveStateAtomic = X32.saveStateAtomic;
 export const LAST = CHECKPOINTS[CHECKPOINTS.length - 1];
 const J = JSON.stringify, avg = (xs) => xs.reduce((p, q) => p + q, 0) / xs.length;
 const wOk = (w) => (Array.isArray(w) || ArrayBuffer.isView(w)) && w.length === WEIGHT_COUNT && Array.from(w).every(Number.isFinite);
@@ -93,7 +93,7 @@ export function pickByN(au, sizesShort = [1, 2, 4, 8, 16], sizesLong = [1, 2, 4,
     return { short: one(h.short, V_IDS, sizesShort), long: one(h.long, OLD_IDS, sizesLong) };
 }
 /** The arm id of the short pick. */
-export const champArm = (au) => "v02_" + champion(au.search, LAST).seed;
+const champArm = (au) => "v02_" + champion(au.search, LAST).seed;
 /** The registered verdict, eight parts joined by "; " (part E holds a "; " inside), every reading at 0.02. */
 export function verdictOf(au) {
     const h = hoValues(au), g = groupsOf(au), c = champArm(au), p = picks(au), bestShort = V_IDS.reduce((b, a) => (penMean(au, a) > penMean(au, b) ? a : b), V_IDS[0]), rd = (a, b = "c02") => word(pen(au, a, b).reading);

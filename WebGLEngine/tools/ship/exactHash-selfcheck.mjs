@@ -329,7 +329,7 @@ console.log("\n5e. the five single-implementation sites, recorded rather than re
     });
     for (const r of rows)
         console.log(`     ${r.rel.padEnd(32)} ${r.missing ? "*** NOT ON DISK ***" : r.sites + " site(s)   " + (r.glsl ? "GLSL" : "----") + " " + (r.wgsl ? "WGSL" : "----")}`);
-    REPORT.table("the seven sites the record names, and which language each carries the idiom in",
+    REPORT.table("the eight sites the record names, and which language each carries the idiom in",
                  ["path", "on disk", "live sin-hash sites", "GLSL", "WGSL"],
                  rows.map((r) => [r.rel, !r.missing, r.sites, !!r.glsl, !!r.wgsl]),
                  "sites counted on non-comment lines; a missing file is a row rather than a throw");
@@ -342,8 +342,13 @@ console.log("\n5e. the five single-implementation sites, recorded rather than re
     // GLSL only. Named in render/exactHash.mjs's continuous list; the rule this row holds (no site in two languages) is unchanged.
     // 2026-12-06 (v4939 publish merge): six -> seven, atlantis-host.html (the vendored Atlantis, upstream's WGSL h11) -- WGSL only, no GLSL marker in the page.
     // Named in render/exactHash.mjs's continuous list; the rule this row holds (no site in two languages) is unchanged.
-    ok("!! *** not one of the seven carries the idiom in TWO languages -- there is no second half to disagree ***",
-       rows.length === 7 && rows.every((r) => !r.missing && !(r.wgsl && r.glsl)),
+    // 2026-12-21 (sprite-stacking Round P): seven -> eight, sprite-stack-adapters-standalone.html (the one-file build of sprite-stack-adapters.html, which
+    // embeds vendor/three; the site is three's own rand() in its common chunk, reached only under #ifdef DITHERING, which the page does not set) -- GLSL
+    // only, one site. Named in render/exactHash.mjs's continuous list; the rule this row holds (no site in two languages) is unchanged.
+    // Sabotaged after it ran: the record's new entry taken out -> 2 red by name (this row and the census row, NEW SITE(S) NOT IN THE RECORD); the count
+    // put back to 7 -> 1 red by name (this row). Both restored md5-identical.
+    ok("!! *** not one of the eight carries the idiom in TWO languages -- there is no second half to disagree ***",
+       rows.length === 8 && rows.every((r) => !r.missing && !(r.wgsl && r.glsl)),
        "nebula-device.html was the only one that did, and 5d fixes it. A shader-only site has no CPU twin and " +
        "one compiler, so the divergence this census exists for cannot arise; what it carries is that sin is " +
        "implementation-defined ACROSS DEVICES, which is a cost and not a defect");
