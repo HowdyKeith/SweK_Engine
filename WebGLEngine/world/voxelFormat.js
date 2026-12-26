@@ -28,5 +28,21 @@ export const VOXEL = {
     // CIVILIZATION / AI MARKERS
     // Memory cluster obelisks placed at AI memoryField seed positions
     // so the abstract memory data has physical landmarks in the world.
-    MEMORY: 30
+    MEMORY: 30,
+
+    // THE CITY OF BLOCKS (world/cityBlocks.mjs). Built things: no ramp is drawn against them (isBuilt in chunkMesherCore.js).
+    ASPHALT: 40,
+    PAVEMENT: 41,
+    ROAD_LINE: 42,
+    BRICK: 43,
+    CREAM: 44,
+    SLATE_BLUE: 45,
+    TEAL: 46,
+    OCHRE: 47,
+    CONCRETE: 48,
+    ROOF: 49,
+    WINDOW: 50,
+    WINDOW_LIT: 51,
+    BARK: 52,
+    LEAVES: 53
 };

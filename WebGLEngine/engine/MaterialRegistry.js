@@ -70,6 +70,21 @@ export class MaterialRegistry {
             [12, [0.95, 0.40, 0.10], "LAVA"],
             [20, [0.10, 0.10, 0.15], "SCREEN"],
             [30, [0.20, 0.95, 0.95], "MEMORY"],
+            // the city of blocks (world/cityBlocks.mjs), as in the mesher's PALETTE
+            [40, [0.16, 0.17, 0.19], "ASPHALT"],
+            [41, [0.46, 0.46, 0.48], "PAVEMENT"],
+            [42, [0.80, 0.68, 0.26], "ROAD_LINE"],
+            [43, [0.56, 0.27, 0.17], "BRICK"],
+            [44, [0.76, 0.67, 0.50], "CREAM"],
+            [45, [0.27, 0.39, 0.56], "SLATE_BLUE"],
+            [46, [0.20, 0.44, 0.42], "TEAL"],
+            [47, [0.72, 0.47, 0.20], "OCHRE"],
+            [48, [0.48, 0.49, 0.52], "CONCRETE"],
+            [49, [0.25, 0.23, 0.25], "ROOF"],
+            [50, [0.13, 0.20, 0.29], "WINDOW"],
+            [51, [1.00, 0.78, 0.36], "WINDOW_LIT"],
+            [52, [0.34, 0.24, 0.15], "BARK"],
+            [53, [0.20, 0.46, 0.18], "LEAVES"],
         ];
         for (const [id, rgb, name] of defaults) {
             this._colors.set(id, rgb);

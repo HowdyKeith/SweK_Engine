@@ -180,13 +180,17 @@ const VOX = read("render", "voxelrenderer.js");
         "is long gone and no downstream format can bring it back");
 }
 
-// ---- 4. THE CONSUMER: FIVE OF THIRTEEN PALETTE ENTRIES EXCEED 1.0, SO THIS IS A FIX AND NOT A DECORATION ------
+// ---- 4. THE CONSUMER: FIVE OF FOURTEEN PALETTE ENTRIES EXCEED 1.0, SO THIS IS A FIX AND NOT A DECORATION ------
 // (six of twelve at v4481. SAND left them on 2026-12-24, when the owner had its glow turned off.)
 {
     const pal = [];
     const PAL = read("world", "chunkMesherCore.js");
     for (const m of PAL.matchAll(/p\[(\d+)\]\s*=\s*\[([0-9.]+),\s*([0-9.]+),\s*([0-9.]+)\];\s*\/\/\s*(.*)$/gm))
         pal.push({ id: +m[1], rgb: [+m[2], +m[3], +m[4]], name: m[5].trim().split(/\s*[—-]\s*/)[0].trim(), note: m[5].trim() });
+    // 2026-12-25: the city's painted blocks (ids 40 up, world/cityBlocks.mjs) are counted apart. They were chosen with the glow limit in view, so they say nothing about the ground's palette.
+    const city = H.paletteHeadroom(pal.splice(pal.findIndex((p) => p.id >= 40)));
+    ok("of the city's blocks the lit window is over 1.0 and nothing else is", city.total === 14 && city.rows.filter((r) => r.overOne || r.mul > 1).map((r) => r.name).join() === "WINDOW_LIT" && pal.every((p) => p.id < 40),
+        `${city.overOne} of ${city.total}`);
     const c = H.paletteHeadroom(pal);
     for (const r of c.rows)
         say(`${r.name.padEnd(15)} maxC ${r.maxC.toFixed(2)}  x${r.mul.toFixed(3)}  peak ${r.peak.toFixed(3)}${r.overOne ? "   OVER 1.0" : ""}`);

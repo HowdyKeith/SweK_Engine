@@ -159,7 +159,7 @@ export class CityGen {
             }
             let voxels = w * d * h, facade = null;
             if (facades) {
-                facade = stampFacade(this.world, { x: centerX + bx, z: centerZ + bz, w, d, h }, flags[index], facadeSeed(this.seed, index), groundY);
+                facade = stampFacade(this.world, { x: centerX + bx, z: centerZ + bz, w, d, h, windows: rect.windows }, flags[index], facadeSeed(this.seed, index), groundY);
                 voxels -= facade.doors;   // a door is an opening: the hit points are the voxels that exist
             }
             this.buildings.push({

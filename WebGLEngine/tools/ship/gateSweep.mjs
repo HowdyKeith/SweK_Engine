@@ -17586,6 +17586,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "three gates: the ground past the loaded chunks against the ground the world really builds; a flat floor in the sun and the shadow of a pillar on it, read back as pixels from a headless browser; and the check that opens the pages before a release, on a small tree of pages broken in the ways a page can be. Each run alone on the merged tree, exit 0, and swept as its header logs.",
     }),
+    since700: Object.freeze({
+        at: "the city of blocks, 2026-12-25", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "world/cityBlocks-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "one gate: a city without downloaded models has painted houses, streets, lamps and lit windows, nothing in it is a block without a color, no ramp leans on a wall, and the floor it stands on goes on to the horizon. 18 sabotages, all red.",
+    }),
     since699: Object.freeze({
         at: "the evening's colors, the corner shading, place names and trees, 2026-12-24", swept: 4, green: 4, red: 0,
         added: Object.freeze([

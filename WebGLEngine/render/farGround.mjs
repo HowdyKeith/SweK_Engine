@@ -57,7 +57,9 @@ export function buildTile(world, tx, tz, cell, colorOf, seaColor, trees = null) 
     const height = new Int16Array(w * w), color = new Uint32Array(w * w), under = new Uint32Array(w * w), words = new Map(), sea = word(seaColor, 1);
     const wordOf = (id) => { let v = words.get(id); if (v === undefined) words.set(id, v = word(colorOf(id), 1)); return v; };
     let top = 0;
-    for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) {
+    const floor = world.flat ? world.flatFloor : null;                                                     // a flattened world goes on as it is: no hills, no sea, no trees
+    if (floor) { top = floor.y + 1; height.fill(top); color.fill(wordOf(floor.voxel)); }
+    else for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) {
         const x = ox + i * cell, z = oz + j * cell, at = (j + 1) * w + i + 1;
         const mean = Math.round((farHeightAt(world, x + a, z + a) + farHeightAt(world, x + b, z + a) + farHeightAt(world, x + a, z + b) + farHeightAt(world, x + b, z + b)) / 4);
         height[at] = Math.max(SEA, mean);
@@ -95,7 +97,7 @@ export function buildTile(world, tx, tz, cell, colorOf, seaColor, trees = null) 
             side(at + w, j === m - 1, (y, c) => { corner(x0, y, z1, c); corner(x1, y, z1, c); corner(x1, h, z1, c); corner(x0, h, z1, c); });
             side(at - w, j === 0, (y, c) => { corner(x1, y, z0, c); corner(x0, y, z0, c); corner(x0, h, z0, c); corner(x1, h, z0, c); });
         }
-        if (trees) top = Math.max(top, trees.plant(tx * TILE_CHUNKS + qx, tz * TILE_CHUNKS + qz, cell, groundAt, scratch));
+        if (trees && !floor) top = Math.max(top, trees.plant(tx * TILE_CHUNKS + qx, tz * TILE_CHUNKS + qz, cell, groundAt, scratch));
         groups.push({ key: (tx * TILE_CHUNKS + qx) + "," + (tz * TILE_CHUNKS + qz), start, count: scratch.count - start });
     }
     const quads = scratch.count;
@@ -145,7 +147,7 @@ export class FarGround {
 
     /** Bring the tiles up to date with where the camera is. Stops after `budgetMs`, but always gets one tile further. */
     update(at, budgetMs = 2) {
-        const w = this.world, rule = [w._heightOverride, w._biomeOverride, w.useWorleyBiomes, w.biomeSeed, w.chunkHeight], span = TILE_CHUNKS * w.chunkSize;
+        const w = this.world, rule = [w._heightOverride, w._biomeOverride, w.useWorleyBiomes, w.biomeSeed, w.chunkHeight, w.flat ? w.flatFloor : null], span = TILE_CHUNKS * w.chunkSize;
         if (rule.some((v, i) => v !== this._rule[i])) { this.clear(); this._rule = rule; }                 // another height, another color: every tile is out of date
         if (this.trees !== this._planted) { this._planted = this.trees; this._from = null; }              // trees switched on or off: each tile stays up until it has been built again
         if (!this._from || Math.hypot(at.x - this._from.x, at.z - this._from.z) > w.chunkSize) {

@@ -6867,10 +6867,31 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "splat-depth-term-signs",
-        blocker: "OPEN -- read in the code on 2026-12-25, not yet measured.",
-        what: "In both splat renderers the depth column of the projection's Jacobian looks to have the wrong sign, and SplatRenderer.js builds its rotation matrix transposed compared with its WebGPU twin. Splats seen well off the middle of the picture would be stretched the wrong way.",
+        blocker: "OPEN -- the arithmetic was confirmed on 2026-12-25; no picture has been compared yet.",
+        what: "In both splat renderers the depth column of the projection's Jacobian has the wrong sign (the slope of fx*x/z came out +96.0 by finite differences, the shaders use -96.0): render/splatRendererGPU.mjs and render/SplatRenderer.js; engine/SplatRenderer.js is still to be looked at. render/SplatRenderer.js also writes the rows of its rotation where columns belong (quatToMat), so every splat is turned the opposite way; its WebGPU twin does not. Splats well off the middle of the picture are stretched the wrong way.",
         how: "Draw one long, thin, tilted splat near the edge of the picture with both renderers and hold it against its true outline, projected point by point. Fix whichever differs.",
         why: "Found while making Splat Walk show its scene. It draws, so it was left alone.",
+    },
+    {
+        id: "engine-on-the-gtx-1080",
+        blocker: "HARDWARE -- needs the GTX 1080 rig (Greener) and the owner's go-ahead for a peer job.",
+        what: "The engine page with distant hills, trees, place names, the new colors and all the demos has only been drawn in software. Open the page and every demo on the real card, and measure frame times with hills and trees off and on.",
+        how: "First see whether the job queue can run a browser page at all. Then openPages.mjs and openPages.mjs --demos on the rig, and a flight over the default land with the frame times written down for each setting.",
+        why: "Trees are off by default because drawing the ground took 12 to 21 percent longer with them in software. Real numbers would settle whether they can be on.",
+    },
+    {
+        id: "models-wound-inward",
+        blocker: "OPEN -- counted on 2026-12-25 by the signed volume of each model.",
+        what: "Twenty-nine built-in text (OBJ) models have their faces wound inward and bring no normals, so the light falls on the wrong side of them: fifteen in world/OllamaLevelGenerator.js (pickups, chest, throne, altar, ...), three in simulation/AsteroidsDemo.js, three in simulation/CruiseDemo.js, the four default creatures in gpu/defaultMeshes.js, two in world/carrierAssets.js, and the cube in world/birthTestBench.js. OGRE_BOAT_OBJ could not be read: one of its faces may name a corner that is not there.",
+        how: "Reverse each face line of those models, and add a check that takes the signed volume of every built-in text model. Look at the pickups and the Asteroids UFO before and after.",
+        why: "The owner asked for it to be kept here on 2026-12-25.",
+    },
+    {
+        id: "block-city-colors",
+        blocker: "CLOSED -- 2026-12-25: painted houses, streets, lamps, parks, and grass to the horizon (world/cityBlocks.mjs).",
+        what: "Without downloaded models both city demos were white boxes on a white floor that ended in the air. RUBBLE had no color in the mesher, so a third of the houses were drawn white and glowed, and ramps meant for hills stood as black spikes at every wall.",
+        how: "Done. Fourteen built blocks (ids 40 to 53) with colors of their own and no ramps against them, windows a house brings itself, and world.flatten({ endless: true }), whose floor render/farGround.mjs carries on to the horizon.",
+        why: "The owner asked for it on 2026-12-25.",
     },
 ];
 

@@ -423,6 +423,7 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "world/places.mjs", why: "2026-12-24, UNNUMBERED until the ship -- reached from main.js: which mountains, deserts, lakes and cities lie near the camera." }),
     Object.freeze({ module: "world/placeNames.mjs", why: "2026-12-24, UNNUMBERED until the ship -- reached from main.js: what they are called, by the local AI or by the engine itself." }),
     Object.freeze({ module: "ui/placeTitle.mjs", why: "2026-12-24, UNNUMBERED until the ship -- reached from main.js: the name on the screen when you arrive." }),
+    Object.freeze({ module: "world/cityBlocks.mjs", why: "2026-12-25, UNNUMBERED until the ship -- reached from main.js through ui/cityPack.js: the city built of blocks when no models are installed." }),
     Object.freeze({ module: "render/landTrees.mjs", why: "2026-12-24, UNNUMBERED until the ship -- reached from main.js, and through render/voxelrenderer.js and render/farGround.mjs: the trees on the engine's own land, near and far." }),
 ]);
 export const REACH_LOST_SINCE_V4407 = Object.freeze([]);
