@@ -5,7 +5,7 @@
 // (path.join(ENG, "brain/a.jsonl").endsWith("brain/a.jsonl"): ten gates red on the rig at v4951) or from a relative path (path.join("tools", "ship", "x.mjs"): bezierEasing, red on a laptop) was
 // not reproduced here. This one reproduces, on a POSIX box:
 //   1 path.*           node's own path.win32 functions; path.sep is a backslash. path.posix stays POSIX (on this box it is the SAME object as path, so it is replaced by a copy first).
-//   2 the named paths  fileURLToPath, os.tmpdir, os.homedir, process.cwd, process.argv[1], fs.mkdtemp, fs.realpath, fs.readlink, a recursive fs.readdir and a made require's resolve answer in backslashes; pathToFileURL and createRequire take them.
+//   2 the named paths  fileURLToPath, os.tmpdir, os.homedir, process.cwd, process.argv[1], fs.mkdtemp, fs.realpath, fs.readlink, a recursive fs.readdir and a made require's resolve answer in backslashes; pathToFileURL, createRequire and process.chdir take them.
 //   3 fs               sync, callback, promise and stream calls take either separator, as Windows does.
 //   4 children         the command, its path arguments, its environment and cwd are spelt back for the real operating system; a node child loads this shim too (NODE_OPTIONS) and gets its own arguments as written, so what it prints is native, as on Windows. A path put in process.env is spelt back in the real environment (native libraries read it).
 //   5 no execute bit   fs.access with X_OK answers as existence, and a file's mode carries no execute bit.
@@ -45,6 +45,7 @@ path.sep = "\\";
 { const f = url.pathToFileURL; url.pathToFileURL = function (p, ...a) { return asNode(f, url, [fwd(p), ...a]); }; }
 for (const n of ["tmpdir", "homedir"]) { const f = os[n]; os[n] = function () { const posix = raw || askedByNode(), r = asNode(f, os, []); return posix ? r : nat(r); }; }
 process.cwd = function () { return raw || askedByNode() ? realCwd() : nat(realCwd()); };
+{ const f = process.chdir; process.chdir = function (d) { return asNode(f, process, [fwd(d)]); }; }
 if (typeof process.argv[1] === "string") { let v = process.argv[1]; Object.defineProperty(process.argv, 1, { configurable: true, enumerable: true, get() { return raw || askedByNode() ? fwd(v) : nat(v); }, set(x) { v = x; } }); }
 
 // ---- 3 and 5. fs

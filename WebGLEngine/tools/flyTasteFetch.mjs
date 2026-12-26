@@ -35,7 +35,7 @@ export function argsOf(argv) {
 export const filesOf = (A) => ({ ...Object.fromEntries(Ear.TABLES.map((k) => [k, path.join(A.tables, T.SOURCES[k].file)])),
     herConnectivity: path.join(A.shiu, T.SOURCES.herConnectivity.file), herCompleteness: path.join(A.shiu, T.SOURCES.herCompleteness.file), herAnnotations: A.herAnnotations });
 /** Whether `file` is `dir` or in it. */
-export function within(dir, file) { const rel = path.relative(path.resolve(dir), path.resolve(file)); return rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel); }
+export function within(dir, file) { const rel = path.relative(path.resolve(dir), path.resolve(file)); return rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel); }   // win32-ok: only a leading ".." + path.sep is read, so the backslashes are the right ones
 /** The extract's command line: [program, args] (run in the engine's folder). The rules go with it: the extract has none of its own. */
 export function extractCommand(python, files, out, graph) {
     return [python, ["-I", "tools/maleCnsTasteExtract.py", "--annotations", files.annotations, "--weights", files.weights, "--neurotransmitters", files.neurotransmitters, "--her-connectivity", files.herConnectivity,

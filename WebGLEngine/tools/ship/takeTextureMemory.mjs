@@ -40,5 +40,5 @@ await Promise.all(Array.from({ length: jobs }, async () => { let b = await launc
 for (const bad of rows.filter((r) => !r.ok)) { const b = await launch(), again = await one(b, bad.page, 60000); rows[rows.indexOf(bad)] = { ...again, triedTwice: true }; await Promise.race([b.close().catch(() => {}), new Promise((r) => setTimeout(r, 5000))]); }
 srv.close(); rows.sort((a, b) => (a.page < b.page ? -1 : 1));
 fs.writeFileSync(out, JSON.stringify({ settleMs: settle, viewport: "1280x720", minutes: +((Date.now() - t0) / 60000).toFixed(1), reading: read(rows), rows }, null, 1) + "\n");
-console.log(`takeTextureMemory: ${rows.filter((r) => r.ok).length}/${rows.length} pages answered; wrote ${path.relative(ENG, out)}`);
+console.log(`takeTextureMemory: ${rows.filter((r) => r.ok).length}/${rows.length} pages answered; wrote ${path.relative(ENG, out).replace(/\\/g, "/")}`);
 process.exit(0);
