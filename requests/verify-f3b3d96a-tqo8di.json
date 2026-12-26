@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "id": "verify-f3b3d96a-tqo8di",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-26T21:15:18Z",
+ "commit": "f3b3d96a08309ccf51186d64c8424b9e4ef71939",
+ "by": "vm",
+ "shipVersion": "v4953",
+ "afterVerdict": true,
+ "timeoutS": 14000,
+ "note": "v4953 again: the Windows-only reds of 6569988b are mended, all but flyDaySong, whose cause is not known. Green here: SHIP, then afterVerdict 124 of 124. About 2 hours; publishes nothing."
+}
