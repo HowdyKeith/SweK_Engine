@@ -6,6 +6,7 @@
 // SABOTAGES (each run on a backup copy, watched go red by name, restored): I1 pairs crossed ........ 1 red plus a crash in the next row (reads a pair that is gone; the crash IS a red). I2 decoder failure ignored ........ 4.
 // I3 done file even when failed ........ 1. I4 no cleanup ........ 2. I5 always the cpu backend ........ 2. I6 identical counts a difference of 1 as identical ........ 1. I7 lowest is highest ........ 2. I8 PNG order reversed ........ FIRST RUN 0 red
 // (the row looked at index 1 of a reversed three, which is still image 1); it now looks at indexes 0 and 2: 1. I9 decoder presence unchecked ........ 1. I10 Intel GPU PNGs replaced by the CPU ones ........ 2.
+// 2026-12-26, under the Windows spelling (the pretend folder's keys, see U below; 0 red before the breaks): a done file for every row -> the crashing-decoder row red; never resumed -> the resumed row red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -21,6 +22,7 @@ let fails = 0;
 const ok = (name, cond, detail = "") => { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; };
 const skip = (name, why) => console.log(`  SKIP  ${name}   ${why}`);
 const J = JSON.stringify;
+const U = (p) => String(p).replace(/\\/g, "/");   // 2026-12-26: the pretend folder below is keyed with forward slashes; the tool joins with the machine's own (red on Windows until then: tools/ship/winPathLint.mjs --probe --native)
 
 // ---- a tiny .tsnc writer and a tiny PNG writer (this file only) ----
 const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
@@ -88,9 +90,9 @@ console.log("3. runStudy with a fake folder, a fake Intel decoder and a fake bro
     const bundles = { "/c/low/low__a.tsnc": Buffer.from("aaaa"), "/c/low/low__b.tsnc": Buffer.from("bb") };
     const mk = (decoderExit = () => 0, answer = () => good(), exeThere = true) => {
         const store = {}, calls = [], runs = [], removed = [];
-        const io = { list: (d) => (d === "/c/low" ? ["low__a.tsnc", "low__b.tsnc"] : null), read: (p) => (p in bundles ? bundles[p] : Buffer.from("png:" + p)), exists: (p) => p in store || p in bundles || p === path.join("/bin", "tsnc-decoder" + (process.platform === "win32" ? ".exe" : "")) && exeThere || store[p] === 1,
-            readJson: (p) => JSON.parse(store[p]), write: (p, t) => { store[p] = t; }, mkdir: () => {}, rmdir: (p) => removed.push(p),
-            run: (cmd, args) => { runs.push(args); const code = decoderExit(args); if (code === 0) for (let k = 0; k < 3; k++) store[path.join(args[2], `tsnc_output_${k}_mip_0.png`)] = 1; return { code, stdout: "", stderr: "boom", ms: 1500, timedOut: false }; },
+        const io = { list: (d) => (d === "/c/low" ? ["low__a.tsnc", "low__b.tsnc"] : null), read: (p) => (U(p) in bundles ? bundles[U(p)] : Buffer.from("png:" + U(p))), exists: (p) => U(p) in store || U(p) in bundles || p === path.join("/bin", "tsnc-decoder" + (process.platform === "win32" ? ".exe" : "")) && exeThere || store[U(p)] === 1,
+            readJson: (p) => JSON.parse(store[U(p)]), write: (p, t) => { store[U(p)] = t; }, mkdir: () => {}, rmdir: (p) => removed.push(p),
+            run: (cmd, args) => { runs.push(args); const code = decoderExit(args); if (code === 0) for (let k = 0; k < 3; k++) store[U(path.join(args[2], `tsnc_output_${k}_mip_0.png`))] = 1; return { code, stdout: "", stderr: "boom", ms: 1500, timedOut: false }; },
             browse: async (o) => { calls.push(o); return answer(o); } };
         return { io, store, calls, runs, removed };
     };

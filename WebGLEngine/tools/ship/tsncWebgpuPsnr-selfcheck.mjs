@@ -8,6 +8,7 @@
 // P5 done file even when failed ........ 2. P6 PNG read WITH colour conversion and premultiply ........ 0 RED, NOT COVERED: the synthetic sources are opaque and untagged, where the conversion changes nothing; on the rig the CONTROL (our CPU decode
 // against the source, held to Intel's score) is the guard. P7 the CPU angle computed from the GPU image ........ 0 RED, NOT COVERED: on SwiftShader the GPU image equals the CPU one, so the two angles cannot differ. P8 summary counts failed rows
 // ........ 3 (it threw, and the call is wrapped so that is a red row). P9 PNG order reversed ........ 1. P10 missing source not checked ........ FIRST RUN a crash (a read of a file that is not there), now a red row: 1.
+// 2026-12-26, under the Windows spelling (the pretend folder's keys, see U below; 0 red before the breaks): a done file for every row -> the failing-page and control rows red; never resumed -> the second-attempt row red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -23,6 +24,7 @@ let fails = 0;
 const ok = (name, cond, detail = "") => { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; };
 const skip = (name, why) => console.log(`  SKIP  ${name}   ${why}`);
 const J = JSON.stringify;
+const U = (p) => String(p).replace(/\\/g, "/");   // 2026-12-26: the pretend folder below is keyed with forward slashes; the tool joins with the machine's own (red on Windows until then: tools/ship/winPathLint.mjs --probe --native)
 
 // ---- a tiny .tsnc writer and a tiny PNG writer (this file only) ----
 const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
@@ -87,10 +89,10 @@ console.log("2. summarise: per preset, the mean, extremes and worst control");
 console.log("3. runStudy with a fake folder and a fake browser");
 {
     const files = { "/c/low/low__a.tsnc": Buffer.from("aaaa"), "/c/low/low__b.tsnc": Buffer.from("bb"), "/s/a__diff.png": Buffer.from("1"), "/s/a__norm.png": Buffer.from("2"), "/s/a__arm.png": Buffer.from("3"), "/s/b__diff.png": Buffer.from("4"), "/s/b__norm.png": Buffer.from("5") };
-    const mk = (answer) => { const store = {}, calls = []; const io = { list: (d) => (d === "/c/low" ? ["low__a.tsnc", "low__b.tsnc"] : null), read: (p) => files[p], exists: (p) => p in store || p in files, readJson: (p) => JSON.parse(store[p]), write: (p, t) => { store[p] = t; }, mkdir: () => {}, browse: async (o) => { calls.push(o); return answer(o); } }; return { io, store, calls }; };
+    const mk = (answer) => { const store = {}, calls = []; const io = { list: (d) => (d === "/c/low" ? ["low__a.tsnc", "low__b.tsnc"] : null), read: (p) => files[U(p)], exists: (p) => U(p) in store || U(p) in files, readJson: (p) => JSON.parse(store[U(p)]), write: (p, t) => { store[U(p)] = t; }, mkdir: () => {}, browse: async (o) => { calls.push(o); return answer(o); } }; return { io, store, calls }; };
     const env = { sources: [{ preset: "low", dir: "/c/low" }], sets: "/s", intel: () => intelOk, cache: "/cache", limit: 0 };
     const one = mk(() => good()); let r1; try { r1 = await W.runStudy(env, one.io); } catch (e) { r1 = { rows: [], ok: true, threw: String(e.message) }; }   // a throw is a red row, not a crashed gate
-    ok("bundle a runs and is ok; bundle b has no arm source: not run, named, no browser launched for it", r1.rows.length === 2 && r1.rows[0].ok && !r1.rows[1].ok && /no source image \/s\/b__arm\.png/.test(r1.rows[1].problems[0]) && one.calls.length === 1 && !r1.ok);
+    ok("bundle a runs and is ok; bundle b has no arm source: not run, named, no browser launched for it", r1.rows.length === 2 && r1.rows[0].ok && !r1.rows[1].ok && /no source image \/s\/b__arm\.png/.test(U(r1.rows[1].problems[0])) && one.calls.length === 1 && !r1.ok);
     ok("the browser gets the bundle, the three PNGs in diff, norm, arm order, and N 2048", one.calls[0].args.b64 === Buffer.from("aaaa").toString("base64") && J(one.calls[0].args.pngs) === J(["1", "2", "3"].map((x) => Buffer.from(x).toString("base64"))) && one.calls[0].args.N === 2048 && one.calls[0].script === W.PAGE_SCRIPT);
     ok("a done file only for the ok bundle", J(Object.keys(one.store)) === J(["/cache/low__a.done.json"]));
     one.calls.length = 0; const r2 = await W.runStudy(env, one.io);

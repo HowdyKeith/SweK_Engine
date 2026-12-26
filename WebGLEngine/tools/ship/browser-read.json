@@ -2,16 +2,10 @@
  "generatedFrom": "tools/ship/afterVerdict.mjs --browser --write",
  "platforms": {
   "linux": {
-   "version": "158.0.8127.36",
-   "at": "2026-12-23",
-   "gates": 152,
-   "reds": [
-    "render/compassView-selfcheck.mjs",
-    "tools/ship/gpuTimerAuto-selfcheck.mjs",
-    "tools/ship/orreryFleet-selfcheck.mjs",
-    "tools/ship/pageGround-selfcheck.mjs",
-    "tools/ship/subShipGame-selfcheck.mjs"
-   ]
+   "version": "159.0.8154.112",
+   "at": "2026-12-26",
+   "gates": 196,
+   "reds": []
   }
  }
 }

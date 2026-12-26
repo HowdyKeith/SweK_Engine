@@ -80,8 +80,8 @@ for (const n of Object.keys(fs.promises)) wrapFs(fs.promises, n, "promise");
 { const f = module.createRequire, g = function (p) { const r = asNode(f, module, [fwd(p)]), res = r.resolve; r.resolve = Object.assign((...a) => nat(res(fwd(a[0]), ...a.slice(1))), res); return r; }; module.createRequire = g; if (Module !== module) Module.createRequire = g; }
 
 // ---- 4. children
-/** One argument, spelt back: as text, and a relative path when the whole argument names something that exists. */
-const argBack = (s, cwd) => { const t = textBack(s); return typeof t === "string" && t.includes("\\") && !/\s/.test(t) && existsReal(real.resolve(cwd, t.replace(/\\/g, "/"))) ? t.replace(/\\/g, "/") : t; };
+/** One argument, spelt back: as text, and a relative path when the whole argument names something that exists, or a file in a folder that does (one the program is about to write). */
+const argBack = (s, cwd) => { const t = textBack(s); if (typeof t !== "string" || !t.includes("\\") || /\s/.test(t)) return t; const f = t.replace(/\\/g, "/"), at = real.resolve(cwd, f); return existsReal(at) || (/^[^/]+\/./.test(f) && existsReal(real.dirname(at))) ? f : t; };
 /** A node child's arguments: the script (and what --import and -r load) for node's own loader; what follows the script, or code given with -e or -p, is the child's own and stays as written, as on Windows. */
 const nodeArgs = (list) => { const out = [...list]; for (let i = 0; i < out.length; i++) { const v = String(out[i]); if (/^(-e|-p|-pe|--eval|--print)$/.test(v)) break; if (/^(-r|--require|--import|--loader|--experimental-loader)$/.test(v)) { i++; out[i] = fwd(out[i]); } else if (v.startsWith("-")) out[i] = /^--(import|require|loader)=/.test(v) ? fwd(v) : out[i]; else { out[i] = fwd(out[i]); break; } } return out; };
 const isNode = (c) => c === process.execPath || /^node(\.exe)?$/.test(real.basename(String(fwd(c))));

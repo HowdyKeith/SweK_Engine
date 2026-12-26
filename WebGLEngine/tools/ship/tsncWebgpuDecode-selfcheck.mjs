@@ -7,6 +7,7 @@
 // failed bundle ........ 1. S5 tolerance strict (< not <=) ........ 10 (it also turns the synthetic rows red). S6 summary counts failed rows ........ FIRST RUN: 0 red, because the failed row has no parity and summarise THREW, which
 // crashed the gate rather than failing a row; the call is now wrapped, and the mutant goes 3 red. S7 no resume ........ 1. S8 software note dropped ........ 1. S9 limit ignored ........ 1. S10 bundleFiles ignores the preset ........ 1.
 // S11 timings unchecked ........ 2. S12 wrong parity size handed to the page ........ 1. (Also found while writing: the export-naming row counted `export const a, b` lines as one; it now compares names.)
+// 2026-12-26, under the Windows spelling (the pretend folder's keys, see U below; 0 red before the breaks): a done file for every row -> the failing-bundle row red; never resumed -> the second-attempt row red.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,6 +21,7 @@ let fails = 0;
 const ok = (name, cond, detail = "") => { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; };
 const skip = (name, why) => console.log(`  SKIP  ${name}   ${why}`);
 const J = JSON.stringify;
+const U = (p) => String(p).replace(/\\/g, "/");   // 2026-12-26: the pretend folder below is keyed with forward slashes; the tool joins with the machine's own (red on Windows until then: tools/ship/winPathLint.mjs --probe --native)
 
 // ---- a tiny .tsnc writer (this file only) ----
 const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
@@ -87,7 +89,7 @@ console.log("4. runStudy with a fake folder and a fake browser");
     const files = { "/c/low/low__a.tsnc": Buffer.from("aaaa"), "/c/low/low__b.tsnc": Buffer.from("bbbbbb"), "/c/high/high__a.tsnc": Buffer.from("cc") };
     const mk = (script, extra = {}) => {
         const store = {}, calls = [];
-        const io = { list: (d) => (d === "/c/low" ? ["low__a.tsnc", "low__b.tsnc"] : d === "/c/high" ? ["high__a.tsnc"] : null), read: (p) => files[p], exists: (p) => p in store, readJson: (p) => JSON.parse(store[p]), write: (p, t) => { store[p] = t; }, mkdir: () => {},
+        const io = { list: (d) => (d === "/c/low" ? ["low__a.tsnc", "low__b.tsnc"] : d === "/c/high" ? ["high__a.tsnc"] : null), read: (p) => files[U(p)], exists: (p) => U(p) in store, readJson: (p) => JSON.parse(store[U(p)]), write: (p, t) => { store[U(p)] = t; }, mkdir: () => {},
             browse: async (o) => { calls.push(o); return script(Buffer.from(o.args.b64, "base64").toString(), o); }, ...extra };
         return { io, store, calls };
     };

@@ -208,7 +208,14 @@ async function runJob(job, c, opts = {}) {
         say(`[peerjobs] room for a fresh clone: ${room.why}`);
         if (!room.ok) return { ...fail(room.why), deferred: true };
         say(`[peerjobs] a fresh clone of ${url} for ${job.id}${full ? " (borrowing this checkout's objects)" : ""}`);
-        const cl = io.git(["clone", "--quiet", "--no-checkout", "--config", "core.longpaths=true", ...(full ? ["--reference", eng, "--dissociate"] : []), url, work], { cwd: os.tmpdir() });
+        let cl = io.git(["clone", "--quiet", "--no-checkout", "--config", "core.longpaths=true", ...(full ? ["--reference", eng, "--dissociate"] : []), url, work], { cwd: os.tmpdir() });
+        // 2026-12-26 (verify-fba107ee-tqk71d on Greener, v4952: "bad packed object CRC", three tries, 22 s): ONE damaged object in this checkout, there an old result on the queue branch that no gate reads, fails every
+        // clone that borrows from it, however often the job is tried, while origin's own copy is whole. So a clone that borrowed and failed is made once more with nothing borrowed, and the log says why.
+        if (cl.status !== 0 && full) {
+            say(`[peerjobs] the clone that borrowed this checkout's objects failed (${P.gitWords(cl.stderr || cl.stdout, 150)}): once more, with nothing borrowed`);
+            fs.rmSync(work, { recursive: true, force: true });
+            cl = io.git(["clone", "--quiet", "--no-checkout", "--config", "core.longpaths=true", url, work], { cwd: os.tmpdir() });
+        }
         if (cl.status !== 0) { fs.rmSync(work, { recursive: true, force: true }); return fail("git clone failed: " + P.gitWords(cl.stderr || cl.stdout, 150) + freeSaid(), false, String(cl.stderr || cl.stdout)); }
         let co = io.git(["checkout", "--quiet", "--detach", job.commit], { cwd: work }), first = "";
         // 2026-12-09 (verify-67e39f9f-tpsd79 on Greener): a first checkout that fails PART WAY leaves the files it wrote (".claude/..." sorts first), and the second then failed on those
