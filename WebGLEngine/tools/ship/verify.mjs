@@ -630,7 +630,7 @@ if (process.env.SWEK_QUICKSWEEP !== "0") {
     // "./quickSweep.mjs", not "./tools/ship/...": import() resolves against THIS file, not the cwd verify runs
     // from. The first draft had the cwd-shaped path; moduleHistory-selfcheck's missing-import scan named
     // tools/ship/tools/ship/quickSweep.mjs before verify ever ran it.
-    const { runQuickSweep } = await import("./quickSweep.mjs");
+    const { runQuickSweep, REASK } = await import("./quickSweep.mjs");
     const budgetMs = Number(arg("--sweep-budget") || 3000);
     // *** v4574 -- THE SHIP-TIME SWEEP IS EXPLICITLY FULL, AND THAT IS THE POINT OF ARMING THE OTHER ONE. ***
     // quickSweep's CLI now skips gates whose recorded inputs did not move, which is worth ~5 minutes on every
@@ -649,12 +649,15 @@ if (process.env.SWEK_QUICKSWEEP !== "0") {
     // `+Ns` beside it bounds when. stderr, like the phase-1 lines: stdout is where the verdict is read.
     const t0Sweep = Date.now();
     const clock = () => `+${Math.round((Date.now() - t0Sweep) / 1000)}s`;
-    const r = await runQuickSweep({ budgetMs, skipUnchanged: false,
+    // 2026-12-26: `reask` -- a gate the record has RED is asked again on this tree, alone (quickSweep.REASK says why), so the row below about recorded reds is about this commit and not about one before it.
+    const r = await runQuickSweep({ budgetMs, skipUnchanged: false, reask: REASK,
       onProgress: (d, t) => { if (d === t || d % 200 === 0) process.stderr.write(`[verify] quick sweep ${d}/${t}  ${clock()}\n`); },
       onStage: (e) => {
         if (e.stage === "alone" && !e.gate)
           process.stderr.write(`[verify] phase 2: ${e.total} gate(s) re-run ALONE, serially -- ${e.red} red, ${e.total - e.red} over budget  ${clock()}\n`);
         else if (e.stage === "alone") process.stderr.write(`[verify]   alone ${e.done}/${e.total}  ${clock()}  ${e.gate}\n`);
+        else if (e.stage === "again" && !e.gate) process.stderr.write(`[verify] ${e.total} gate(s) red in the record are asked again on this tree, ALONE, up to ${REASK.capMs / 1000} s each  ${clock()}\n`);
+        else if (e.stage === "again") process.stderr.write(`[verify]   again ${e.done}/${e.total}  ${clock()}  ${e.gate}\n`);
         else if (e.stage === "slice" && !e.gate) process.stderr.write(`[verify] serial slice: up to ${e.sliceMs / 1000} s over ${e.total} owed gate(s)  ${clock()}\n`);
         else if (e.stage === "slice") process.stderr.write(`[verify]   slice ${e.done}  ${clock()}  ${e.gate}\n`);
         else if (e.stage === "write") process.stderr.write(`[verify] sweep done, recording timings  ${clock()}\n`);
@@ -684,6 +687,11 @@ if (process.env.SWEK_QUICKSWEEP !== "0") {
     if ((r.falseRedList || []).length > 20)
       console.log(`[verify]   false red  ... ${r.falseRedList.length - 20} more (quickSweep --json carries all of them)`);
     for (const d of r.dropped) console.log(`[verify]   over budget now  ${d}`);
+    for (const a of r.reasked) {
+        console.log(`[verify]   asked again  ${a.gate}  ` + (a.why === "record" ? `the record said exit ${a.was}${a.readAt ? ", read " + a.readAt : ""}` : `green beside the others, then exit ${a.was} alone`) + `; now exit ${a.code}, alone, in ${a.ms} ms`);
+        for (const l of a.fails) console.log(`[verify]      (the first time) ${String(l).slice(0, 200)}`);
+    }
+    if (r.notReasked.length) console.log(`[verify]   not asked again: ${r.notReasked.length} more, for want of time (${REASK.totalMs / 1000} s in all)  ${r.notReasked.join(", ")}`);
     // *** v4649 -- THE ROWS A NEW RED PRINTED, IN THIS LOG, RATHER THAN IN A SECOND RUN. ***
     // quickSweep has carried each new red's FAIL lines since v4648 and nothing ever printed them, so every
     // round so far has cost a separate failLines pass on the other box to find out what a red actually said.
@@ -725,7 +733,7 @@ if (process.env.SWEK_QUICKSWEEP !== "0") {
             for (const u of pc.unregisteredRed) { console.log(`[verify]   recorded red  ${PW.advice(u)}`); bad.push(u.gate); }
             for (const g of pc.capped.slice(0, 5)) console.log(`[verify]   capped (no verdict)  ${g}`);
         }
-        check("quick sweep: no skipped gate carries a recorded red that no register names", bad.length === 0, bad.length ? "RECORDED RED, NOT RUN BY THIS SWEEP: " + bad.join(", ") : "none");
+        check("quick sweep: no skipped gate carries a recorded red that no register names", bad.length === 0, bad.length ? "RECORDED RED: " + bad.map((g) => { const a = r.reasked.find((x) => x.gate === g); return g + (a ? ` (asked again just now: exit ${a.code})` : ""); }).join(", ") : "none");
     }
   } catch (e) { check("quick sweep ran", false, "COULD NOT RUN: " + String(e && e.message).slice(0, 120)); }
 }

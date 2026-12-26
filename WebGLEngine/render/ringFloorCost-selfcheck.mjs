@@ -160,19 +160,28 @@ function flatnessRatio(reps = 7) {
 // reading outside the line is measured again, from scratch, and the row is red only if the second also misses: a pass costs nothing extra, a transient costs
 // one more ~0.3 s, and a push that really is not flat (its per-pixel cost growing with the frame) is outside the line both times and stays red.
 const FLAT_LINE = 0.35;
-function flatConfirmed(measure, line = FLAT_LINE) {
+function confirmed(measure, holds) {
     const a = measure();
-    if (Math.abs(a.median - 1) < line) return { ok: true, readings: [a], retried: false };
+    if (holds(a)) return { ok: true, readings: [a], retried: false };
     const b = measure();
-    return { ok: Math.abs(b.median - 1) < line, readings: [a, b], retried: true };
+    return { ok: holds(b), readings: [a, b], retried: true };
 }
+const flatConfirmed = (measure, line = FLAT_LINE) => confirmed(measure, (r) => Math.abs(r.median - 1) < line);
+// *** 2026-12-26 -- AND SO IS A RED OF SECTION 1'S ERROR BAR, BY THE SAME RULE. *** The rig recorded this gate green beside the others and red alone, and its log does not say which row. On that box's Node (24.15), here, with
+// other gates beside it, 1 run in 6 was red, and it was this one: 64x64, median 0.552, bound 1.041 against the line 1. The other five read bounds of 0.551 to 0.644 there, with single repeats up to 4.5: three slow repeats of
+// eleven are enough to carry the 9th over. The line is NOT moved. A bound that does not clear it is measured again, both sizes from scratch, and everything below is then about the second reading.
+const REACH = 1.0;
+// the comparison is a function so a fixture can drive it: on a quiet box every live bound clears the line, so loosening
+// the comparison changes no live answer (sabotage JO went 0 red before this control existed)
+const boundsClear = (rs, line) => rs.every((x) => x.upper < line);   // a NaN bound fails too: NaN < line is false
+const boundsConfirmed = (measure = () => ({ 64: ratioAt(64, 64), 128: ratioAt(128, 128) })) => confirmed(measure, (r) => boundsClear([r[64], r[128]], REACH));
 // the live path, with a hook so a row can put a transient into its FIRST reading (a quiet run never retries, so without this nothing could see the live row skip the confirmation)
 const flatLive = (firstMedian = null) => { let n = 0; return flatConfirmed(() => { const r = flatnessRatio(); return n++ === 0 && firstMedian !== null ? { ...r, median: firstMedian } : r; }); };
 console.log("ringFloorCost-selfcheck -- what the derived floor costs, measured as a ratio and not as a clock\n");
 console.log("1. THE MEASUREMENT'S OWN SPREAD, BEFORE THE MEASUREMENT IS USED FOR ANYTHING");
-const R = {};
+const BC = boundsConfirmed(), R = BC.readings[BC.readings.length - 1];
 {
-    for (const s of [64, 128]) R[s] = ratioAt(s, s);
+    if (BC.retried) report(`measured again: the first reading's bounds were ${[64, 128].map((s) => `${s}: ${BC.readings[0][s].upper.toFixed(3)} (median ${BC.readings[0][s].median.toFixed(3)})`).join(", ")}, against the line ${REACH}`);
     for (const s of [64, 128]) report(`${s}x${s}: ratio floor:push median ${R[s].median.toFixed(3)}, 95% upper bound ${R[s].upper.toFixed(3)} (sample ${medianUpperIndex(R[s].reps) + 1} of ${R[s].reps}), spread ${R[s].lo.toFixed(3)}..${R[s].hi.toFixed(3)} (${((R[s].hi - R[s].lo) / R[s].median * 100).toFixed(0)}% of median) over ${R[s].reps} interleaved repeats, ${R[s].n} calls each`);
     // *** THE THRESHOLD IS THE CLAIM'S, NOT ONE I PICKED. *** "spread under 60%" would be a declared number
     // chosen to pass. What the claim below actually needs is that the error bar does not reach the line it
@@ -205,15 +214,11 @@ const R = {};
         [64, 128].every((s) => R[s].upper === R[s].sorted[medianUpperIndex(R[s].sorted.length)] &&
             R[s].sorted.length === R[s].reps && R[s].sorted.every((v, i, a) => i === 0 || a[i - 1] <= v) && R[s].upper >= R[s].median),
         [64, 128].map((s) => `${s}: bound ${R[s].upper.toFixed(3)} = sample ${medianUpperIndex(R[s].reps) + 1} of ${R[s].reps}, median ${R[s].median.toFixed(3)}`).join(", "));
-    const REACH = 1.0;
-    // the comparison is a function so a fixture can drive it: on this box every live bound clears the line, so loosening
-    // the comparison changes no live answer (sabotage JO went 0 red before this control existed)
-    const boundsClear = (rs, line) => rs.every((x) => x.upper < line);   // a NaN bound fails too: NaN < line is false
     ok("  CONTROL: a bound AT or over the line fails the row, one under it passes",
         boundsClear([{ upper: 0.98 }], REACH) && !boundsClear([{ upper: 0.98 }, { upper: 1.0 }], REACH) &&
         !boundsClear([{ upper: 1.02 }], REACH) && !boundsClear([{ upper: NaN }], REACH), "fixture bounds 0.98 / 1.00 / 1.02 / NaN against the line 1.0");
     ok("the interleaved ratio's error bar -- the median's 95% upper bound -- does not reach the line the claim is made against, which is what makes a timing row safe to assert rather than merely small",
-        boundsClear([R[64], R[128]], REACH),
+        BC.ok && boundsClear([R[64], R[128]], REACH),
         [64, 128].map((s) => `${s}: median ${R[s].median.toFixed(3)}, bound ${R[s].upper.toFixed(3)} vs line ${REACH} (headroom ${(REACH - R[s].upper).toFixed(3)})`).join(", "));
     // *** THIS IS THE ONE ASSERTION A TIMING GATE CAN MAKE WITHOUT BEING FLAKY. *** Not "under 2 ms" -- under
     // the reference measured beside it, by a margin larger than the spread just measured.
@@ -277,6 +282,10 @@ console.log("\n2b. THE FLATNESS ROW'S CONFIRMATION, DRIVEN BY SCRIPTED READINGS 
     // WIRING ONLY: that the live path measured a second time and that the second is a fresh reading and not the first. Whether the second reading is inside the line is the live row's business, not
     // this one's (its first draft asserted it and went red 8 times in 60 loaded runs of its own: a row about the retry must not depend on the machine being quiet).
     ok("the LIVE flatness path confirms: with a transient put into its first reading (1.50x) it is measured again from scratch (a second, fresh reading, not the first)", live.retried === true && live.readings.length === 2 && live.readings[0].median === 1.5 && live.readings[1].median !== 1.5 && Number.isFinite(live.readings[1].median), `${live.readings.map((r) => r.median.toFixed(2)).join(" then ")}`);
+    const pairs = (...v) => { let i = 0; const f = () => { const [a, b] = v[Math.min(i++, v.length - 1)]; return { 64: { upper: a }, 128: { upper: b } }; }; f.calls = () => i; return f; }, said = (c) => c.readings.map((r) => `${r[64].upper}/${r[128].upper}`).join(" then ");
+    const b1 = pairs([1.041, 0.612], [0.587, 0.628]), d1 = boundsConfirmed(b1), b2 = pairs([1.041, 0.612], [0.587, 1.02]), d2 = boundsConfirmed(b2), b3 = pairs([0.644, 0.800]), d3 = boundsConfirmed(b3);
+    ok("section 1's error bar by the same rule: over the line and then under it is measured twice and passes; over it both times, at either size, stays RED; under it is measured once", d1.ok && d1.retried && b1.calls() === 2 && !d2.ok && b2.calls() === 2 && d3.ok && !d3.retried && b3.calls() === 1
+        && REACH === 1.0, [d1, d2, d3].map(said).join("; "));
     ok("the line itself is v4816's 0.35, not widened to make the retry unnecessary", FLAT_LINE === 0.35 && flatConfirmed(scripted(1.34, 1.34)).ok === true && flatConfirmed(scripted(1.36, 1.36)).ok === false);
 }
 
@@ -446,6 +455,14 @@ else {
 //                                                                                           in 60 loaded runs: it now asserts the wiring only)
 //   K6  a REAL defect: the 128x128 side of the interleave pushed twice                      1 red (the flatness row itself, 2.04x after a first reading of 2.04x): the retry
 //                                                                                           does not forgive a push that is not flat
+//
+// *** 2026-12-26 -- SECTION 1'S ERROR BAR TAKES THE SAME SECOND MEASUREMENT. *** Sabotage, each run on a copy:
+//   R1  the second reading is the first                       5 red (four scripted rows and the live-injection row; a sixth was the live error bar, which that run happened to miss)
+//   R2  a second measurement always passes                    4 red (both "stays red" rows, section 1's scripted row and the line row)
+//   R3  a pass is measured twice anyway                       2 red (the two once-only rows)
+//   R4  the error bar of 128x128 is not looked at             1 red (section 1's scripted row)
+//   R5  section 1's line is moved to 1.1                      2 red (the control and the scripted row)
+//   R6  A REAL DEFECT: the floor costs twice what it does     2 red (the live error bar, after two readings, and "costs LESS than the ring push"): the second measurement does not forgive it
 //
 // *** AND THIS GATE'S FIRST VERSION RAN 17.4 SECONDS AGAINST A 3,000 ms BUDGET *** -- seven repeats of three
 // timings of 1.2e6/N calls, warmed by twenty more. That is the over-budget fault v4551, v4553, v4558 and

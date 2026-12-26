@@ -1055,6 +1055,45 @@ sec("8h. WHAT A KILLED GATE LEAVES IS GONE BEFORE THE NEXT GATE RUNS (v4692)");
     for (const d of [tmp, root]) try { fs.rmSync(d, { recursive: true, force: true }); } catch {}
 }
 
+console.log("\n6d. *** A RED IN THE RECORD IS ASKED AGAIN, ON THIS TREE, BEFORE IT STOPS A SHIP (2026-12-26) ***");
+{
+    // The rig's verify of v4953 left four recorded reds over the budget. Two of them no later sweep there would have run, so with everything repaired the next verify would have failed on them all the same.
+    // SABOTAGED on a copy, 2026-12-26, each alone, with the rows of this section that went red: one killed at a cap is asked too 2 | one the register names is asked too 3 | the new reading is not filed 2 | one green beside the others
+    // and red alone is not asked 2 | every sweep asks 1 | no end to the asking 1 | a long green run is filed as one killed at the sweep's cap 1 | it runs under the sweep's cap 1 | those asked again counted among the sweep's own
+    // greens 1 | what it said the first time is lost 1 | red again and still called green 1 | verify does not ask 1 | a cap that is not the printed command's 1.
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "qs-reask-")), ran = path.join(root, "ran.txt"), rec = path.join(root, "rec.json"), OLD = "2020-01-01T00:00:00.000Z", J = JSON.stringify, known = [...Q.redRegister().keys()][0];
+    // a made-up gate writes its name down each time it runs, and its n-th run does the n-th thing on its list
+    const mk = (n, ...does) => { fs.mkdirSync(path.dirname(path.join(root, n)), { recursive: true }); fs.writeFileSync(path.join(root, n), `import fs from "node:fs";\nfs.appendFileSync(${J(ran)}, ${J(n + "\n")});\n` +
+        `const does = ${J(does)}, d = does[Math.min(does.length, fs.readFileSync(${J(ran)}, "utf8").split("\\n").filter((l) => l === ${J(n)}).length) - 1];\nif (d.fail) console.log("  FAIL  " + d.fail);\nsetTimeout(() => { process.exitCode = d.fail ? 1 : 0; }, d.ms || 0);\n`); };
+    mk("mended-selfcheck.mjs", {}); mk("broken-selfcheck.mjs", { fail: "still broken" }); mk("capped-selfcheck.mjs", {}); mk("fine-selfcheck.mjs", {}); mk(known, {});
+    mk("wavers-selfcheck.mjs", {}, { fail: "a slow moment" }, {}); mk("turns-selfcheck.mjs", {}, { fail: "the first answer" }, { fail: "the second answer" }); mk("long-selfcheck.mjs", { ms: 400 }); mk("hangs-selfcheck.mjs", { ms: 60000 });
+    const file = (codes) => fs.writeFileSync(rec, J({ captured: OLD, budgetMs: 1, capMs: 20000, codes, timings: Object.fromEntries(Object.keys(codes).map((g) => [g, 9000])), at: Object.fromEntries(Object.keys(codes).map((g) => [g, OLD])) }));
+    const sweep = async (gates, codes, more) => { file(codes); fs.writeFileSync(ran, ""); const r = await Q.runQuickSweep({ root, gates, budgetMs: 1, workers: 1, capMs: 20000, timingsFile: "rec.json", serialSliceMs: 0, log: () => {}, ...more });
+        return { r, after: JSON.parse(fs.readFileSync(rec, "utf8")), times: (n) => fs.readFileSync(ran, "utf8").split("\n").filter((l) => l === n).length }; };
+    const ASK = { capMs: 20000, totalMs: 60000 }, was = { "mended-selfcheck.mjs": 1, "broken-selfcheck.mjs": 1, "capped-selfcheck.mjs": 124, "fine-selfcheck.mjs": 0, [known]: 1 }, all = [...Object.keys(was), "wavers-selfcheck.mjs", "turns-selfcheck.mjs"];
+    const A = await sweep(all, was, { reask: ASK }), told = Object.fromEntries(A.r.reasked.map((x) => [x.gate, x])), red = Object.fromEntries(A.r.newRed.map((x) => [x.gate, (x.fail || []).join(" ")]));
+    ok(A.times("mended-selfcheck.mjs") === 1 && A.after.codes["mended-selfcheck.mjs"] === 0 && A.after.at["mended-selfcheck.mjs"] !== OLD && !("mended-selfcheck.mjs" in red) && told["mended-selfcheck.mjs"].was === 1 && told["mended-selfcheck.mjs"].code === 0
+        && told["mended-selfcheck.mjs"].readAt === OLD && /still broken/.test(red["broken-selfcheck.mjs"]) && A.after.codes["broken-selfcheck.mjs"] === 1 && A.after.at["broken-selfcheck.mjs"] !== OLD,
+       "!! *** a red in the record is run again, alone: repaired, the record says so and nothing is red; still broken, it is a NEW RED with its failing row ***", J([A.after.codes, red]));
+    ok(["capped-selfcheck.mjs", "fine-selfcheck.mjs", known].every((g) => A.times(g) === 0 && A.after.at[g] === OLD && A.after.codes[g] === was[g] && !told[g]),
+       "...and nobody else is asked: not one killed at a cap, not a green one, not one the register names", `${known.split("/").pop()} is the register's`);
+    ok(A.times("wavers-selfcheck.mjs") === 3 && told["wavers-selfcheck.mjs"].why === "alone" && /a slow moment/.test(told["wavers-selfcheck.mjs"].fails.join()) && A.after.codes["wavers-selfcheck.mjs"] === 0 && !("wavers-selfcheck.mjs" in red)
+        && A.times("turns-selfcheck.mjs") === 3 && /the first answer/.test(told["turns-selfcheck.mjs"].fails.join()) && /the second answer/.test(red["turns-selfcheck.mjs"]) && A.after.codes["turns-selfcheck.mjs"] === 1 && A.r.ran === 2 && A.r.green === 1,
+       "!! *** green beside the others and red alone is asked once more: what it said the first time is kept, and red again is a NEW RED -- it is no longer called green with a red filed for it ***", J(A.r.reasked.map((x) => [x.gate, x.why, x.was, x.code])));
+    const B = await sweep(all.slice(0, 5), was, {}), C = await sweep(all.slice(0, 5), was, { reask: { ...ASK, totalMs: 0 } });
+    ok(B.r.reasked.length === 0 && B.times("mended-selfcheck.mjs") === 0 && B.after.codes["mended-selfcheck.mjs"] === 1 && C.r.reasked.length === 0 && C.times("mended-selfcheck.mjs") === 0 && C.after.codes["mended-selfcheck.mjs"] === 1
+        && J(C.r.notReasked) === J(["mended-selfcheck.mjs", "broken-selfcheck.mjs"]), "a sweep that is not told to ask does not, and what there is no time for keeps its red and is named", J(C.r.notReasked));
+    const D = await sweep(["long-selfcheck.mjs"], { "long-selfcheck.mjs": 1 }, { capMs: 100, reask: ASK }), E = await sweep(["hangs-selfcheck.mjs"], { "hangs-selfcheck.mjs": 1 }, { reask: { ...ASK, capMs: 500 } });
+    ok(D.after.codes["long-selfcheck.mjs"] === 0 && D.after.finished["long-selfcheck.mjs"] === true && D.after.kinds["long-selfcheck.mjs"] === "alone" && D.after.capAt["long-selfcheck.mjs"] === ASK.capMs && D.after.timings["long-selfcheck.mjs"] >= 400
+        && J(E.r.unmeasured) === J(["hangs-selfcheck.mjs"]) && E.after.codes["hangs-selfcheck.mjs"] === 1,
+       "!! it runs under a cap of its own: longer than the sweep's it is still a reading; killed at its own it is UNMEASURED, and its red stays", `${D.after.timings["long-selfcheck.mjs"]} ms under a 100 ms sweep cap; ${J(E.r.unmeasured)}`);
+    const pure = Q.reaskOwed(["a", "b", "c"], [{ gate: "d", from: "budget-confirm", serialCode: 2, serialTail: "  FAIL  d" }, { gate: "e", from: "serial", serialCode: 1 }], { codes: { a: 1, b: 1, c: 0 }, at: { a: OLD } }, new Map([["b", "x"]]));
+    const PW = await import("./poolWatch.mjs"), v = fs.readFileSync(path.join(ENG, "tools", "ship", "verify.mjs"), "utf8");
+    ok(J(pure.map((x) => [x.gate, x.why, x.was, x.readAt])) === J([["a", "record", 1, OLD], ["d", "alone", 2, null]]) && PW.advice({ gate: "x", code: 1 }).includes(`--cap-s ${Q.REASK.capMs / 1000} `) && Q.REASK.totalMs >= Q.REASK.capMs && /await runQuickSweep\(\{[^}]*reask: REASK,/.test(v),
+       "verify asks, under the very cap of the command poolWatch prints", J(Q.REASK));
+    try { fs.rmSync(root, { recursive: true, force: true }); } catch {}
+}
+
 console.log("\n7. *** WHOSE RECORD IT IS, AND WHAT A GATE THAT DIED SILENTLY SAID LAST (v4845) ***");
 // ownerOf and deathTail were two of the seven symbols definitionGates' tree-wide census found arriving unnamed after its
 // freeze. Both were reached only through readRecord and the capped-gate report; these rows hold each one's own contract.

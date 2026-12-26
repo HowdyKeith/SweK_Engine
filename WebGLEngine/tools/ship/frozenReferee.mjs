@@ -38,21 +38,19 @@ export const MANIFEST = path.join(HERE, "referee-hashes.json");
 
 export const isGate = (p) => /-selfcheck\.mjs$/.test(p);
 const rel = (p) => path.relative(ENG, p).split(path.sep).join("/");
-const hash = (p) => {
-    try { return crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex").slice(0, 16); }
-    catch { return null; }
-};
+const bytesOf = (p) => { try { return fs.readFileSync(p); } catch { return null; } };
+const hash = (bytes) => (bytes === null ? null : crypto.createHash("sha256").update(bytes).digest("hex").slice(0, 16));
 
-/** The shipping modules a gate imports. NOT a name match -- see the header for why. */
-export function subjectsOf(gatePath) {
-    let src = "";
-    try { src = fs.readFileSync(gatePath, "utf8"); } catch { return []; }
+/** The shipping modules a gate imports. NOT a name match -- see the header for why. `bytes` and `exists` are for a caller that has read the gate, or has asked for the same files already (snapshot, below). */
+export function subjectsOf(gatePath, { bytes = bytesOf(gatePath), exists = fs.existsSync } = {}) {
+    if (bytes === null) return [];
+    const src = bytes.toString("utf8");
     const dir = path.dirname(gatePath);
     const out = [];
     for (const m of src.matchAll(/from\s+["'](\.[^"']+)["']/g)) {
         const abs = path.resolve(dir, m[1]);
         if (isGate(abs)) continue;                 // a gate importing a helper gate is not its subject
-        if (!fs.existsSync(abs)) continue;
+        if (!exists(abs)) continue;
         out.push(abs);
     }
     // *** v3796 -- A GATE THAT READS ITS SUBJECT NAMES IT JUST AS EXPLICITLY AS ONE THAT IMPORTS IT.
@@ -69,22 +67,27 @@ export function subjectsOf(gatePath) {
         const name = m[1];
         // try the gate's own directory first, then the tree root two levels up (tools/ship -> WebGLEngine)
         for (const cand of [path.resolve(dir, name), path.resolve(dir, "..", name), path.resolve(dir, "..", "..", name)]) {
-            if (!fs.existsSync(cand) || isGate(cand)) continue;
+            if (!exists(cand) || isGate(cand)) continue;
             out.push(cand); break;
         }
     }
     return [...new Set(out)];
 }
 
-/** Hash every gate and every module any gate names as a subject. */
+/**
+ * Hash every gate and every module any gate names as a subject.
+ * 2026-12-26: a gate is read once, for its hash and for its names, and whether a file is there is asked once a file. Its own gate walked the 3,405 gates twice and asked the disk about 80,000 questions for some 17,000
+ * answers: 1 s here, 15 s on the rig (win32) on 2026-12-24 and over 20 s on 2026-12-26, where the sweep killed it at its cap. What is remembered is remembered inside one call only: the next asks the disk afresh.
+ */
 export function snapshot() {
-    const gates = {}, subjects = {}, pairs = {};
+    const gates = {}, subjects = {}, pairs = {}, there = new Map();
+    const exists = (p) => { let is = there.get(p); if (is === undefined) there.set(p, is = fs.existsSync(p)); return is; };
     for (const g of gateFiles()) {
-        const gr = rel(g);
-        gates[gr] = hash(g);
-        const subs = subjectsOf(g).map(rel);
+        const gr = rel(g), bytes = bytesOf(g);
+        gates[gr] = hash(bytes);
+        const subs = subjectsOf(g, { bytes, exists }).map(rel);
         pairs[gr] = subs;
-        for (const s of subs) if (!(s in subjects)) subjects[s] = hash(path.join(ENG, s));
+        for (const s of subs) if (!(s in subjects)) subjects[s] = hash(bytesOf(path.join(ENG, s)));
     }
     return { gates, subjects, pairs };
 }

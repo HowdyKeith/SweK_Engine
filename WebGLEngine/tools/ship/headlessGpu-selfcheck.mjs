@@ -254,20 +254,29 @@ sec("4. THE EXIT HAZARD IS REAL, AND ITS EXACT CONDITION IS SPAWNED RATHER THAN 
     ]);
 
     const tries = [first]; while (tries[tries.length - 1].status === 0 && tries.length < 5) tries.push(await run(holds, "/* exit naturally, still holding the device */", 10000, LOOSE));
-    const held = tries[tries.length - 1];
+    const held = tries[tries.length - 1], seen = held.status !== 0;
     ok(/WORK_OK:true/.test(heldBoth.stdout) && heldBoth.status === 0, "*** and the same child with its INSTANCE held as well exits 0: that is what resolveWebgpu gives every caller ***", `status=${heldBoth.status} signal=${heldBoth.signal}`);
     ok(tries.every((r) => /WORK_OK:true/.test(r.stdout)), "the child holding a device COMPLETES ITS WORK",
        "which is the whole trap: the numbers are right and the process still dies");
     // NOT PINNED TO SIGABRT. Sabotage C caught this child dying with SIGSEGV instead, so the signal Dawn
     // happens to die by is not stable -- and a check that named one of them would flake on a clean run for a
     // reason having nothing to do with what it is testing. The claim that matters is that it does NOT exit 0.
-    ok(held.status !== 0,
+    // *** 2026-12-26 -- ON WINDOWS IT HAS NEVER BEEN SEEN TO CRASH, SO THERE IT IS READ OUT AND NOT ASSERTED. *** Greener (D3D12, node-webgpu 0.6.2, node 24.15) exited 0 on 2026-12-24 and again in all five attempts on
+    // 2026-12-26, alone; here the FIRST attempt crashed in 6 of 6 runs of this gate that day, three on node 22 and three on 24.15. What a driver does at exit is a claim about the boxes it was seen on
+    // (HG.EXIT_HAZARD.seenOn). There five clean exits are red, as they were; elsewhere they are a reading. Every other row of this section, 4b's crash among them, is asserted on every box.
+    // SABOTAGE, each run and restored: every attempt answered by the child that lets its device go -> 2 RED on linux, as before; seenOn emptied -> 1 RED (the rule's row); the rule made to owe nothing -> 1 RED (the same); the rule made to owe it on every box -> 1 RED (the same).
+    const owed = (platform, crashed) => crashed || HG.EXIT_HAZARD.seenOn.includes(platform);
+    ok(owed("linux", false) && owed("linux", true) && owed("win32", true) && !owed("win32", false) && HG.EXIT_HAZARD.notSeen.win32.includes("all five attempts"),
+       "the crash is owed where it has been seen, on linux: there five clean exits are a failure; where it never was they are a reading", `seen on ${HG.EXIT_HAZARD.seenOn.join(", ")}; not on win32: ${HG.EXIT_HAZARD.notSeen.win32}`);
+    const how = `attempt ${tries.length} of at most 5: status=${held.status} signal=${held.signal}${held.error && held.error.code === "ETIMEDOUT" ? " (hung; killed at 10 s)" : ""}`;
+    if (!owed(process.platform, seen)) console.log(`  ----  A REACHABLE DEVICE AT EXIT DID NOT CRASH HERE (${process.platform}): ${how}. So what exitCleanly() saves is not shown on this box, only that it ends well`);
+    else ok(seen,
        "*** and a REACHABLE DEVICE at exit, its instance let go, CRASHES the process, after a correct result ***",
-       `attempt ${tries.length} of at most 5: status=${held.status} signal=${held.signal}${held.error && held.error.code === "ETIMEDOUT" ? " (hung; killed at 10 s)" : ""} -- the ending varies (SIGABRT, SIGSEGV and a hang all seen); the not-clean exit does not`);
+       `${how} -- the ending varies (SIGABRT, SIGSEGV and a hang all seen); the not-clean exit does not`);
     ok(/WORK_OK:true/.test(heldClean.stdout) && heldClean.status === 0,
        "*** exitCleanly() ends that same shape with status 0 ***",
        `status=${heldClean.status} signal=${heldClean.signal}`);
-    ok(held.status !== heldClean.status,
+    if (owed(process.platform, seen)) ok(held.status !== heldClean.status,
        "the two differ, so the mitigation is load-bearing rather than decoration",
        `${held.status} vs ${heldClean.status} -- a guard nobody has watched fail is not known to do anything`);
     ok(/WORK_OK:true/.test(local.stdout) && local.status === 0,

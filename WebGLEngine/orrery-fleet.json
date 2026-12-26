@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "7758782374445a894e99d3f9245edf391eee8a62",
+ "head": "6569988b16e04ba01aa348918d97d4468e3562d1",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1164,7 +1164,7 @@
    },
    {
     "path": "tools/ship/flyDaySong-selfcheck.mjs",
-    "bytes": 93146,
+    "bytes": 93901,
     "sha": "7f2019f14d53274b18ac3ca6dd7d6d21f5867834"
    },
    {
@@ -1174,7 +1174,7 @@
    },
    {
     "path": "tools/ship/flyEar-selfcheck.mjs",
-    "bytes": 78048,
+    "bytes": 78218,
     "sha": "2c9f2c96808c338a94608bf0f0aeada219430bb6"
    },
    {
@@ -1199,12 +1199,12 @@
    },
    {
     "path": "tools/ship/flyGfTwoStep-selfcheck.mjs",
-    "bytes": 95952,
+    "bytes": 96122,
     "sha": "cc059c3c43bd52c68a66687e5729193c55c1ed13"
    },
    {
     "path": "tools/ship/flyJoOut-selfcheck.mjs",
-    "bytes": 72355,
+    "bytes": 72525,
     "sha": "2c9f2c96808c338a94608bf0f0aeada219430bb6"
    },
    {

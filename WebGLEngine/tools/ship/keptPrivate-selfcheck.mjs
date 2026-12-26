@@ -5,9 +5,10 @@
 //
 // THE BRIDGE KEEPS ITS KEYS TO ITSELF (ai-bridge/keptPrivate.js). A copy of the bridge is started in a folder of its own, with made-up tokens in the files where the real ones would be, and is asked for them in every way a
 // name can be written: by this computer, by a tunnel's visitor, and by one who has logged in. Then the two that copy the engine into a zip are given the same folder.
-// NOT MEASURED: Windows, whose disk knows one file by several names. Those names are put to the rule itself.
+// Windows knows one file by several names, and those are put to the rule itself. There this gate has run once, on the rig on 2026-12-26: red, for the town's page came back 404. That was the gate's own doing (`bring`, below); with
+// it mended the gate has NOT run there yet.
 // Broken on copies, 2026-12-25, each caught: the page server does not ask; it asks after the name as it was asked for only; a list of names to refuse in place of what may go; the certificate's folder free; a private key
-//   free elsewhere; everything of the bridge's refused, its code too; the packer does not ask; the showcase does not ask; the .env file given out.
+//   free elsewhere; everything of the bridge's refused, its code too; the packer does not ask; the showcase does not ask; the .env file given out. And on 2026-12-26: a page of the copy linked again and not copied.
 "use strict";
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import net from "node:net"; import http from "node:http"; import { spawn, spawnSync, execFileSync } from "node:child_process"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), AI = path.join(ENG, "ai-bridge"), require = createRequire(path.join(AI, "x.js")), { secret, isPrivate, KNOWN } = require("./keptPrivate.js"), J = JSON.stringify; let fails = 0;
@@ -25,7 +26,10 @@ console.log("1. the rule");
 
 console.log("\n2. the real bridge, with made-up tokens beside it");
 const MADE = "made-up-" + Math.random().toString(36).slice(2) + Date.now().toString(36), tmp = fs.mkdtempSync(path.join(os.tmpdir(), "swek-kept-")), eng = path.join(tmp, "tree", "WebGLEngine"), ai = path.join(eng, "ai-bridge"), home = path.join(tmp, "home"); fs.mkdirSync(ai, { recursive: true }); fs.mkdirSync(home);
-for (const e of fs.readdirSync(ENG)) if (e !== "ai-bridge") fs.symlinkSync(path.join(ENG, e), path.join(eng, e), "junction");
+/** The engine's other parts, into the copy: a folder as a link, a file AS A COPY. A junction is for folders: Windows makes one to a file as well, without a word, and then says there is no such file (the rig, 2026-12-26: 404 for the town's page). */
+const bring = (from, to) => { if (fs.statSync(from).isDirectory()) fs.symlinkSync(from, to, "junction"); else if (!secret(from)) fs.copyFileSync(from, to); };
+for (const e of fs.readdirSync(ENG)) if (e !== "ai-bridge") bring(path.join(ENG, e), path.join(eng, e));
+{ const parts = fs.readdirSync(eng), odd = parts.filter((e) => e !== "ai-bridge" && fs.lstatSync(path.join(eng, e)).isSymbolicLink() !== fs.statSync(path.join(ENG, e)).isDirectory()); ok("the copy's pages are files of its own, not links to a file: Windows would follow none of those", parts.length > 100 && !odd.length, J([parts.length + " parts", ...odd.slice(0, 5)])); }
 for (const n of fs.readdirSync(AI)) { const from = path.join(AI, n), to = path.join(ai, n), folder = fs.statSync(from).isDirectory(); if (folder && n !== "routes") fs.symlinkSync(from, to, "junction"); else if (folder) fs.cpSync(from, to, { recursive: true, dereference: true }); else if (!secret(from)) fs.copyFileSync(from, to); }   // what the real one keeps stays where it is
 for (const n of [...HOLD, "ha-cast.json", ".env"]) fs.writeFileSync(path.join(ai, n), n === ".env" || n === "debug.log" ? "KEY=" + MADE + "\n" : J({ HA_URL: "http://127.0.0.1:9", HA_TOKEN: MADE, token: MADE, key: MADE })); fs.writeFileSync(path.join(eng, ".env"), "KEY=" + MADE + "\n"); fs.mkdirSync(path.join(ai, "certs"), { recursive: true }); fs.writeFileSync(path.join(ai, "certs", "key.pem"), MADE); let linked = true; try { fs.symlinkSync(path.join(ai, "ha.config.json"), path.join(ai, "notes.md"), "file"); } catch { linked = false; }
 const port = await new Promise((r) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); }), child = spawn(process.execPath, ["server.js"], { cwd: ai, env: { ...process.env, HOME: home, USERPROFILE: home, PORT: String(port), SWEK_ROKU: "off" }, stdio: "ignore" }), CF = { "cf-ray": "x-IAD", "cf-connecting-ip": "203.0.113.5" };

@@ -53,7 +53,8 @@ export const ABSORBING = Object.freeze({
               "the capture pass that took it (never below 1, never above SCALE_MAX), exceeds the budget",
     writeRule: "runQuickSweep: timings are rewritten only for gates that RAN",
     consequence: "a skipped gate's time can never decrease, so the skip is permanent",
-    escapes: "raising --budget, or editing the file by hand. Nothing automatic, and no round has done either.",
+    // 2026-12-26: one kind of gate has a way back of its own, the kind that stops a ship: verify has the sweep ask again about a gate the record holds RED (quickSweep.REASK). A green one over the budget stays out, as below.
+    escapes: "raising --budget, or editing the file by hand. Nothing automatic for a gate that is green, and no round has done either.",
 });
 
 /**

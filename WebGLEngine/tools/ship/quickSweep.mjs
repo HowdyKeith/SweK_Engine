@@ -42,6 +42,7 @@ import { skippable, readRecordCached as readInputRecord } from "./inputSets.mjs"
 import { enumerateGates, classify, VERDICT, SWEEP_V4297, ENG, exitKind, exitName, EXIT_KIND, reclaimScratchDirs, TRANSIENT_FIXTURES, reclaimTransientPaths } from "./gateSweep.mjs";
 import { FIXTURE_DIRS, FIXTURE_PREFIX, reclaimMutations } from "./fixtureLitter.mjs";
 import { sweepStrays } from "./exitBusy.mjs";
+import { kindOfCode } from "./poolWatch.mjs";
 import { parseArgs, refusalLines } from "./cliArgs.mjs";
 import { RED_AT_V4279, RED_AT_V4408, RED_AT_V4424, RED_AT_V4476, RED_AT_V4484, RED_AT_V4531, RED_AT_V4535, UNCONFIRMED_SLOW, ALL_REGISTERED } from "./redCensus.mjs";
 
@@ -998,6 +999,24 @@ export function reclaimStrandedFixtures(root = ENG) {
 }
 
 /**
+ * UNNUMBERED (2026-12-26) -- A RED IN THE RECORD IS ASKED AGAIN, ON THIS TREE, BEFORE IT STOPS A SHIP. The sweep runs no gate over the budget, and verify fails the ship on one whose record says red (poolWatch,
+ * v4832). But the record is of whichever tree was here last: a red that had been repaired since stopped the next verify as well, until somebody typed poolWatch's command for each such gate on that box. The
+ * rig's verify of v4953 ended with four of them. With `reask` the sweep does what the command does: alone, after everything else, under the command's own cap, the reading filed like any other. Red again is a NEW
+ * RED with its failing rows; killed at the cap is unmeasured; a gate the register names is left to the register.
+ *   The same question goes to a gate that was green beside the others and red alone a moment ago. It was filed green WITH a red code, so verify failed on it as "not run by this sweep" and could not say which row
+ * had failed (render/ringFloorCost-selfcheck.mjs, that same verify). Now both answers are kept: what it said the first time is printed whatever it says the second.
+ *   `totalMs` bounds the asking: what is not reached keeps its recorded red and fails the ship as before. Off unless a caller asks (verify does): budgetExile's demonstration is about the sweep without it.
+ */
+export const REASK = Object.freeze({ capMs: 300000, totalMs: 600000 });
+/** Who is asked again, in the order they are asked: the skipped gates whose record is a red no register names, then this run's gates that were green beside the others and red alone. Pure. */
+export function reaskOwed(skipped, rows, prior, register) {
+    const codes = (prior && prior.codes) || {}, at = (prior && prior.at) || {}, red = (g, code) => kindOfCode(code) === "red" && !register.has(g);
+    return [...(skipped || []).filter((g) => red(g, codes[g])).map((g) => ({ gate: g, why: "record", was: codes[g], readAt: at[g] || null, fails: [], row: null })),
+            ...(rows || []).filter((r) => r.from === "budget-confirm" && red(r.gate, r.serialCode)).map((r) => ({ gate: r.gate, why: "alone", was: r.serialCode, readAt: null,
+                fails: failLinesOf((r.serialFails && r.serialFails.length ? r.serialFails.join("\n") : r.serialTail) || ""), row: r }))];
+}
+
+/**
  * *** THE SKIP IS OPT-IN FOR CALLERS AND ON BY DEFAULT ONLY AT THE COMMAND LINE, AND v4574 GOT THAT BACKWARDS
  * FIRST. *** Arming meant flipping this default to true, which armed it for EVERY programmatic caller at once
  * -- and there are nine, all of them fixtures driving the sweep to watch what it does, plus budgetExile
@@ -1012,7 +1031,7 @@ export function reclaimStrandedFixtures(root = ENG) {
  */
 export async function runQuickSweep({ budgetMs = DEFAULTS.budgetMs, workers = sweepWorkers(), capMs = DEFAULTS.capMs,
                                       timingsFile = DEFAULTS.timingsFile, root = ENG, gates = null, write = true, onProgress = null,
-                                      serialSliceMs = DEFAULTS.serialSliceMs, skipUnchanged = false,
+                                      serialSliceMs = DEFAULTS.serialSliceMs, skipUnchanged = false, reask = null,
                                       onStage = null, log = (m) => console.log(m) } = {}) {
     const t00 = Date.now();
     // v4681: a whole-tree sweep starts by reclaiming the in-tree scratch a previous killed run stranded (see
@@ -1080,7 +1099,7 @@ export async function runQuickSweep({ budgetMs = DEFAULTS.budgetMs, workers = sw
             if (p1.ms > budgetMs) {
                 const conf = await runOneAsync(rel, capMs, root);
                 if (conf.code !== 0) reclaim(rel);
-                rows.push({ gate: rel, verdict: VERDICT.GREEN, parallelMs: p1.ms, serialMs: conf.ms, serialCode: conf.code, parallelSkipped: p1.skipped, serialSkipped: conf.skipped, from: "budget-confirm", serialTimedOut: conf.timedOut, parallelTimedOut: p1.timedOut });
+                rows.push({ gate: rel, verdict: VERDICT.GREEN, parallelMs: p1.ms, serialMs: conf.ms, serialCode: conf.code, parallelSkipped: p1.skipped, serialSkipped: conf.skipped, from: "budget-confirm", serialTimedOut: conf.timedOut, parallelTimedOut: p1.timedOut, serialTail: conf.tail, serialFails: conf.fails });
             } else rows.push({ gate: rel, verdict: VERDICT.GREEN, parallelMs: p1.ms, parallelTimedOut: p1.timedOut, parallelSkipped: p1.skipped });
             continue;
         }
@@ -1089,6 +1108,22 @@ export async function runQuickSweep({ budgetMs = DEFAULTS.budgetMs, workers = sw
         const serial = { code: p2.code, ms: p2.ms, timedOut: p2.timedOut };
         const c = classify(parallel, serial);   // { verdict, from, note } -- gateSweep's rule, not a copy of it
         rows.push({ gate: rel, verdict: c.verdict, from: c.from, parallelMs: p1.ms, serialMs: p2.ms, serialCode: p2.code, parallelSkipped: p1.skipped, serialSkipped: p2.skipped, serialTimedOut: p2.timedOut, parallelTimedOut: p1.timedOut, serialTail: p2.tail, serialFails: p2.fails });
+    }
+    // 2026-12-26: and the reds the record holds are asked again (REASK, above), before any of these readings is filed.
+    const reasked = [], notReasked = [];
+    if (reask) {
+        const owed = reaskOwed(sel.skipped, rows, prior, redRegister()), tAsk = Date.now();
+        if (owed.length) stage({ stage: "again", done: 0, total: owed.length });
+        for (const o of owed) {
+            if (Date.now() - tAsk >= reask.totalMs) { notReasked.push(o.gate); continue; }
+            stage({ stage: "again", done: reasked.length + 1, total: owed.length, gate: o.gate });
+            const p = await runOneAsync(o.gate, reask.capMs, root);
+            if (p.code !== 0) reclaim(o.gate);
+            // gateSweep's rule for a red run alone: green, red, or killed and so no verdict. `capMs` travels with the row: its cap is not this sweep's, and the writer below must not take a long green run for a killed one.
+            const now = { verdict: classify({ code: 1 }, p).verdict, serialMs: p.ms, serialCode: p.code, serialSkipped: p.skipped, serialTimedOut: p.timedOut, serialTail: p.tail, serialFails: p.fails, capMs: reask.capMs };
+            if (o.row) Object.assign(o.row, now); else rows.push({ gate: o.gate, from: "recorded-red", ...now });
+            reasked.push({ gate: o.gate, why: o.why, was: o.was, readAt: o.readAt, fails: o.fails, code: p.code, ms: p.ms });
+        }
     }
     // *** AND A SLICE OF THE TREE IS RE-RUN ALONE, SO THE FILE ACCUMULATES COSTS AND NOT ONLY SAMPLES. ***
     // Phase 2 above already leaves an uncontended reading for every red and every budget crosser; this
@@ -1139,7 +1174,7 @@ export async function runQuickSweep({ budgetMs = DEFAULTS.budgetMs, workers = sw
         if (bs.measured) { boxScale[sliceStamp] = bs; boxScale[out0.at] = bs; }
     }
     const rec = reconcile(rows);
-    const green = rows.filter((r) => r.verdict === VERDICT.GREEN).length;
+    const green = rows.filter((r) => r.verdict === VERDICT.GREEN && r.from !== "recorded-red").length;   // of the gates this sweep ran: those asked again are `reasked`
     // *** v4647c -- THIS WAS `.length` AND THE ROWS WENT IN THE BIN, WHICH IS THE DEFECT THIS TREE NAMES
     // MOST OFTEN: A COUNT STANDING IN FOR A PROPERTY, IN THE SWEEP ITSELF. *** Keith's gen-9 run reported
     // "143 false red" -- 11% of the swept population, twenty times the number redCensus measured here -- and
@@ -1229,8 +1264,8 @@ export async function runQuickSweep({ budgetMs = DEFAULTS.budgetMs, workers = sw
         const priorMs = (prior.timings || {})[r.gate];
         const newMs = r.serialMs ?? r.parallelMs;
         const newCode = r.serialCode ?? 0;
-        const newSkipped = r.serialSkipped ?? r.parallelSkipped;
-        const newIsCap = !newSkipped && (newCode === 124 || newMs >= capMs);
+        const newSkipped = r.serialSkipped ?? r.parallelSkipped, cap = r.capMs ?? capMs;
+        const newIsCap = !newSkipped && (newCode === 124 || newMs >= cap);
         if (newIsCap && priorMs != null && priorMs >= newMs &&
             (prior.kinds || {})[r.gate] !== KIND.SKIPPED) {
             // NOT added to sweptNow: the entry still carries the kind it had, inferred or not.
@@ -1238,7 +1273,7 @@ export async function runQuickSweep({ budgetMs = DEFAULTS.budgetMs, workers = sw
             continue;
         }
         timings[r.gate] = r.serialMs ?? r.parallelMs; codes[r.gate] = r.serialCode ?? 0; at[r.gate] = stamp;
-        capAt[r.gate] = capMs;
+        capAt[r.gate] = cap;
         // *** v4556 -- WHICH OF THE TWO MEASUREMENTS THIS ENTRY IS, WRITTEN BESIDE IT. *** The line above
         // files a SERIAL number whenever there was a serial re-run and a PARALLEL one otherwise, and until
         // now nothing recorded which. See contentionPairs(): the ratio that justifies the whole `serial`
@@ -1308,6 +1343,7 @@ export async function runQuickSweep({ budgetMs = DEFAULTS.budgetMs, workers = sw
         knownRedSkipped: skipUnchanged
             ? (() => { const reg = redRegister(); return (sel.unchanged || []).filter((g) => reg.has(g)).length; })() : 0,
         green, falseReds, falseRedList, falseRedSplit: falseRedSplit(falseRedList), knownRed: rec.known, newRed: rec.newRed, unmeasured: rec.unmeasured, capped: rec.capped, dropped,
+        reasked, notReasked,
         // v4408: green gates whose PARALLEL time crossed the budget and were re-run alone before being filed,
         // and how many of those the serial reading brought back under. The second number is the starvation.
         budgetConfirmed: rows.filter((r) => r.from === "budget-confirm").length,

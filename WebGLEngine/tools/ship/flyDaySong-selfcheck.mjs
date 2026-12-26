@@ -461,9 +461,13 @@ ok("the claims: an integrity row missed, nothing is weighed and the Brier score 
     && RN.brier.terms === 2 && Math.abs(RN.brier.score - ((1 - 0.97) ** 2 + 0.97 ** 2) / 2) < 1e-12 && RP.claims.HEARD === "NOT SUPPORTED" && RP.claims.SAFE === "SUPPORTED" && RP.rows.PAGE === false
     && readOf({ node: nodeOf({ ...BASE, gfL: lt(50) }), page: pageOf(nodeOf({ ...BASE, gfL: lt(50) })) }).claims.SAFE === "NOT SUPPORTED"
     && RP.brier.terms === 14 && RP.brier.each.HEARD === 0.65 * 0.65 && RP.brier.each.PAGE === 0.93 * 0.93 && RP.brier.each.SAFE === (1 - 0.03) * (1 - 0.03));
-const RGF = readOf({ node: nodeOf({ ...BASE, gfL: lt(50) }), page: pageOf(nodeOf({ ...BASE, gfL: lt(50) })) });
-ok("the claims' line gives each claim its own verdict: HEARD NOT SUPPORTED with SAFE SUPPORTED (PAGE missed), HEARD SUPPORTED with SAFE NOT SUPPORTED (50 days with a GF spike)", RP.lines.includes("THE CLAIMS (22.3): HEARD NOT SUPPORTED; SAFE SUPPORTED")
-    && RGF.claims.HEARD === "SUPPORTED" && RGF.lines.includes("THE CLAIMS (22.3): HEARD SUPPORTED; SAFE NOT SUPPORTED") && RN.lines.includes("THE CLAIMS (22.3): HEARD NOT WEIGHED; SAFE NOT WEIGHED"));
+const rgf = () => readOf({ node: nodeOf({ ...BASE, gfL: lt(50) }), page: pageOf(nodeOf({ ...BASE, gfL: lt(50) })) }), RGF = rgf();
+const ownVerdicts = RP.lines.includes("THE CLAIMS (22.3): HEARD NOT SUPPORTED; SAFE SUPPORTED")
+    && RGF.claims.HEARD === "SUPPORTED" && RGF.lines.includes("THE CLAIMS (22.3): HEARD SUPPORTED; SAFE NOT SUPPORTED") && RN.lines.includes("THE CLAIMS (22.3): HEARD NOT WEIGHED; SAFE NOT WEIGHED");
+// 2026-12-26: this row was red once on the rig (node 24.15, win32), where the same bytes had passed two days before, and has been green in every run here (node 22; node 24.15, 42 runs, 36 of them with the compiler's or the
+// memory's settings moved). Nothing in it is measured or drawn by chance, and the log could not say what it had read. So a red says that now, and what the same sum gives when it is done once more.
+const saidOf = (r) => `${r.claims.HEARD}/${r.claims.SAFE}${r.rows ? ", missed " + (Object.keys(r.rows).filter((k) => r.rows[k] !== true).join("+") || "none") : ""}`;
+ok(`the claims' line gives each claim its own verdict${ownVerdicts ? "" : ` [IT READ ${[RP, RGF, RN].map(saidOf).join(" | ")}; the second once more: ${saidOf(rgf())}]`}: HEARD NOT SUPPORTED with SAFE SUPPORTED (PAGE missed), HEARD SUPPORTED with SAFE NOT SUPPORTED (50 days with a GF spike)`, ownVerdicts);
 const RD = readOf({ page: pageOf(N0, { fast: 759 }) });
 ok("D3-SONG missed in the read: its row MISSES and HEARD is NOT SUPPORTED, SAFE still SUPPORTED", RD.rows["D3-SONG"] === false && RD.rows.PAGE === true && RD.claims.HEARD === "NOT SUPPORTED" && RD.claims.SAFE === "SUPPORTED"
     && RD.lines.some((l) => l.startsWith("D3-SONG MISSES: ")));

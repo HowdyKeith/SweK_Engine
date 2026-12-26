@@ -543,6 +543,7 @@ ok("the fetch's copy with the real sha256 refuses the made-up tables: exit 1, no
 const gone = mkE2e("e2e-gone", PATCH); fs.rmSync(path.join(gone.root, "tables", TABLES.weights.file));
 const gr = node(gone.root, "tools/flyJoOutFetch.mjs", ["--tables", path.join(gone.root, "tables")]);
 ok("a table not there: exit 1, it says where to fetch it, nothing written", gr.status === 1 && gr.stderr.includes(`is not there: fetch it by hand from ${TABLES.url}${TABLES.weights.file}`) && !fs.existsSync(path.join(gone.root, FILES.outputs)));
+if (process.platform === "win32") console.log("  ----  not run on Windows: the two fetches with a made-up python, which is a script started by its first line"); else {
 const fake = path.join(SCR, "fakepy.cjs");
 fs.writeFileSync(fake, "#!/usr/bin/env node\nconst a = process.argv.slice(2), i = a.indexOf('--out');\nif (i < 0) process.exit(1);\nrequire('fs').writeFileSync(a[i + 1], JSON.stringify({ n: Math.random(), fetchedAt: 'x' }) + '\\n');\nconsole.log('fake');\n");
 fs.chmodSync(fake, 0o755);
@@ -552,6 +553,7 @@ ok("two extracts that differ: exit 1, nothing written", dr.status === 1 && /the 
 const failPy = path.join(SCR, "failpy.cjs"); fs.writeFileSync(failPy, "#!/usr/bin/env node\nconsole.log('[x] STOP: made up');\nprocess.exit(2);\n"); fs.chmodSync(failPy, 0o755);
 const fl = mkE2e("e2e-fail", PATCH), flr = node(fl.root, "tools/flyJoOutFetch.mjs", ["--tables", path.join(fl.root, "tables"), "--python", failPy]);
 ok("an extract that fails: exit 1, its output shown, nothing written", flr.status === 1 && /the extract \(run 1\) exited 2: \[x\] STOP: made up/.test(flr.stderr) && !fs.existsSync(path.join(fl.root, FILES.outputs)));
+}
 fs.writeFileSync(path.join(e2e.root, FILES.circuit), JSON.stringify({ ...CX, edges: CX.edges.filter((e) => !(e[0] === 20001 && e[1] === GF1)) }));
 const fr3 = node(e2e.root, "tools/flyDayStage12aJoAgg.mjs", [oPath, rPath]);
 ok("the reader's copy reads the circuit from its place: one circuit edge from a JO cell gone there, FETCH misses and nothing is read", fr3.status === 0 && fr3.stdout.includes("FETCH (integrity) MISSES")

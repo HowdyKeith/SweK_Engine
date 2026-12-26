@@ -356,6 +356,9 @@ export const EXIT_HAZARD = Object.freeze({
     message: "terminate called after throwing an instance of 'std::system_error'  what(): Invalid argument",
     condition: "a GPUDevice is still REACHABLE when the process exits, and the instance it came from is not (2026-12-23: 40 of 40 against 0 of 40 with the instance held, which resolveWebgpu now does)",
     signalVaries: "a sabotage run produced SIGSEGV where the clean run produced SIGABRT, so a check may only assert a non-zero exit",
+    // 2026-12-26: a driver's habit, so a claim about the boxes it was seen on. headlessGpu-selfcheck asserts the crash on `seenOn` and reads it out elsewhere; exitCleanly() and the held instance are asserted everywhere.
+    seenOn: Object.freeze(["linux"]),
+    notSeen: Object.freeze({ win32: "D3D12, node-webgpu 0.6.2, a GTX 1080, node 24.15: status 0 on 2026-12-24, and in all five attempts on 2026-12-26" }),
     notMerely: "requesting a device -- an adapter alone is fine, and a device that goes out of scope is fine",
     afterWorkCompletes: true,
     worstReading: "stdout says PASS while the process aborted -- the failure looks like good news",

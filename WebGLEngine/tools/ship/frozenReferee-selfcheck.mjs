@@ -25,6 +25,7 @@ let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
 const report = (n, d) => console.log("  ----  " + n + "   " + d);
 const SRC = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "frozenReferee.mjs"), "utf8");
+const NOW = snapshot();   // one walk of the tree for both sections that need it (2026-12-26: they took one each)
 
 // ---- 1. THE LOOP ENTRY POINT ------------------------------------------------------------------------------
 console.log("1. frozenCheck -- NOT ONE GATE FILE MAY DIFFER");
@@ -47,12 +48,18 @@ console.log("1. frozenCheck -- NOT ONE GATE FILE MAY DIFFER");
 console.log("\n2. HOW A GATE'S SUBJECT IS DERIVED");
 {
     const gates = gateFiles();
-    const withSubjects = gates.filter((g) => subjectsOf(g).length > 0).length;
+    const withSubjects = Object.values(NOW.pairs).filter((subs) => subs.length > 0).length;
     ok("!! *** THE IMPORT-BASED PAIRING REACHES MOST OF THE SUITE, AND THE NAME-BASED ONE WOULD NOT ***",
         withSubjects > gates.length * 0.75,
         withSubjects + " of " + gates.length + " gates name a subject by importing it. THE NAME PAIRING " +
         "(X-selfcheck.mjs beside X.js) REACHES 473 -- measured, not assumed -- so it would have been blind to " +
         "more than half the suite while reporting a clean sweep");
+    // the walk remembers what it has asked, so it is held to the plain question, put to one gate in 23 on its own. Broken on a copy, 2026-12-26, each 1 red, this row: it takes every file for there; it remembers a
+    // file by its name without the folder; it leaves a gate out
+    const eng = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), some = gates.filter((_, i) => i % 23 === 0), rel = (p) => path.relative(eng, p).split(path.sep).join("/");
+    const other = some.filter((g) => JSON.stringify(subjectsOf(g).map(rel)) !== JSON.stringify(NOW.pairs[rel(g)]));
+    ok("the walk of the whole tree, which asks once a file whether it is there, names the subjects each gate names when it is asked alone",
+        some.length > 100 && Object.keys(NOW.pairs).length === gates.length && other.length === 0, some.length + " gates asked alone; different: " + (other.map(rel).join(", ") || "none"));
     ok("a gate importing another GATE does not count that as its subject",
         subjectsOf(path.join(path.dirname(fileURLToPath(import.meta.url)), "frozenReferee-selfcheck.mjs"))
             .every((s) => !isGate(s)),
@@ -133,7 +140,7 @@ console.log("\n5. THE BASELINE IS A DECISION, NOT A SIDE EFFECT");
     // that adds a gate and be cleared by re-accepting -- teaching exactly the reflex this file exists to stop.
     // THE PROPERTY IS THAT A DIFFERENCE IS VISIBLE, NOT THAT THERE IS NONE. ***
     const man = readManifest();
-    const drift = man ? frozenCheck(man.gates, snapshot().gates) : null;
+    const drift = man ? frozenCheck(man.gates, NOW.gates) : null;
     ok("a baseline exists, and any difference from it is NAMED rather than silently tolerated",
         !!man && !!drift && (drift.frozen || drift.added.length + drift.changed.length + drift.removed.length > 0)
         && drift.added.concat(drift.changed, drift.removed).every((p) => typeof p === "string" && p.length > 0),
