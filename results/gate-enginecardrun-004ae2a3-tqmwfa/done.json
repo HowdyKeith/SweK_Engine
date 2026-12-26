@@ -1,0 +1,13 @@
+{
+ "id": "gate-enginecardrun-004ae2a3-tqmwfa",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 474.486,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-26T04:10:50.935Z",
+ "note": ""
+}

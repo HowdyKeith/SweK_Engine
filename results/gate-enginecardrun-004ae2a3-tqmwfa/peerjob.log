@@ -1,0 +1,36 @@
+engineCardRun-selfcheck -- the engine page on a real graphics card
+  PASS  it runs in a job that asks for it by name and nowhere else: not in a verify job's checkout, not in a plain one
+
+1. THE CARD   [0 s]
+  ----  the harness's hardware pair: ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+  PASS  !! a real card draws, not the processor   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+
+2. THE SPEED   [8 s]
+  ----  the engine page was up in 16.3 s
+  PASS  !! the engine page itself is drawn by that card   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+  ----  standing on the ground (1920 x 1080, 7 rings): plain 13.7 ms (3 in 4 within 14.9, 98 in 100 within 70.7); hills 16.2 ms (3 in 4 within 18.2, 98 in 100 within 72.7); hills and trees 16.6 ms (3 in 4 within 19.5, 98 in 100 within 74.3)
+  ----  from a hill (1920 x 1080, 7 rings): plain 15.9 ms (3 in 4 within 17, 98 in 100 within 79.4); hills 18.2 ms (3 in 4 within 20.2, 98 in 100 within 82.9); hills and trees 17.9 ms (3 in 4 within 20.1, 98 in 100 within 82)
+  ----  from high up (1920 x 1080, 7 rings): plain 12.3 ms (3 in 4 within 13.2, 98 in 100 within 72.4); hills 15.2 ms (3 in 4 within 17, 98 in 100 within 75.3); hills and trees 14.2 ms (3 in 4 within 16.7, 98 in 100 within 78.2)
+  ----  READING: trees DO NOT FIT in 60 pictures a second in every view here
+  PASS  !! three views were timed in all three ways, and the page raised no error
+
+3. THE SCANS   [116 s]
+    pass  !! the four splats are a fair test: each at least 5 times as long as it is thin, no two leaning alike, none along an axis of the picture   12.1 x 1.5 at 75, 14.2 x 1.2 at 20, 16.8 x 1.6 at 65, 13.0 x 1.4 at 43
+    ----  the WebGPU renderer ran on nvidia pascal D3D12 driver version 32.0.15.8180
+    pass  !! render/splatRendererGPU.mjs draws each splat's true outline: length, thickness, lean and place   11.8 x 1.6 px at 75 (true 12.1 x 1.5 at 75), 14.1 x 1.3 px at 20 (true 14.2 x 1.2 at 20), 16.6 x 1.7 px at 65 (true 16.8 x 1.6 at 65), 12.9 x 1.4 px at 43 (true 13.0 x 1.4 at 43)
+    ----  the two WebGL2 renderers ran on ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+    pass  !! engine/SplatRenderer.js (splat-gpu.html without WebGPU, the showcase) draws each splat's true outline   11.8 x 1.6 px at 75 (true 12.1 x 1.5 at 75), 14.1 x 1.3 px at 20 (true 14.2 x 1.2 at 20), 16.6 x 1.7 px at 65 (true 16.8 x 1.6 at 65), 12.9 x 1.4 px at 43 (true 13.0 x 1.4 at 43)
+    pass  !! render/SplatRenderer.js (scans in the engine page, Splat Walk) draws each splat's true outline   11.9 x 1.7 px at 75 (true 12.1 x 1.5 at 75), 14.0 x 1.4 px at 20 (true 14.2 x 1.2 at 20), 16.6 x 1.8 px at 65 (true 16.8 x 1.6 at 65), 12.8 x 1.5 px at 43 (true 13.0 x 1.4 at 43)
+    ALL PASS
+  PASS  !! every splat renderer draws a splat's true outline on this card
+  ----  splat-gpu.html, webgl2, 50,000 splats: 4.8 ms a frame, 1.867 ms of it on the card
+  ----  splat-gpu.html, webgl2, 500,000 splats: 72.0 ms a frame, 19.008 ms of it on the card
+  ----  splat-gpu.html, webgpu, 500,000 splats: 0.8 ms a frame
+
+4. THE DEMOS   [138 s]
+  ----  once more, one at a time: architecture
+  PASS  !! every demo of the menu shows its scene on this card with nothing new wrong   94 of 94
+
+THE END   [440 s]
+
+ALL PASS
