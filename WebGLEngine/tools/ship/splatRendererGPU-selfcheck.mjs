@@ -15,6 +15,11 @@
 //                        HARMONICS: a degree-3 cloud from two sides against the CPU's picture with render/splatSH.mjs's colour for each eye
 //   3  THE ORDER         a near red splat over a far blue one: red on top from one side, and after the camera crosses to the other side WITHOUT re-uploading
 //                        anything, blue on top -- the card re-sorted and the draw read the new order
+//   4  THE TRUE OUTLINE  (2026-12-25) one long, thin, tilted splat in each corner of a 640 x 360 picture, drawn by ALL THREE renderers (this one, and in
+//                        Chromium engine/SplatRenderer.js and render/SplatRenderer.js) and held to its own points pushed through the camera one by one: how
+//                        long, how thin, which way it leans and where it sits. Sections 1-2 hold the renderers to a formula; this holds the formula. Until
+//                        that day the formula was wrong in all three (the depth column's sign; and a blur of sqrt(height/2) px in two of them, each splat
+//                        turned the opposite way and mirrored in the third) and sections 1-2 were green. `--outline` runs this section alone.
 //
 // Device cases run in child processes and a SwiftShader abort is retried, for the reasons tools/ship/splatSortGPU-selfcheck.mjs's header gives; a wrong
 // picture or a hang fails at once, and an abort every time fails.
@@ -26,13 +31,18 @@
 // (the direction reversed, the coefficient count not sent, the eye not placed, sh: false ignored); ONE GREEN AND EQUIVALENT HERE: the floor at 0 removed --
 // an 8-bit unorm target clamps the fragment's output to 0..1 before blending, so a negative colour already lands at 0 (it would not on a float target).
 // The speed check is a timing claim: run this gate on its own -- three copies at once on one machine starved SwiftShader and failed it for every mutant.
+// 2026-12-25, the true outline: 16 faults put into the three renderers, one at a time: 15 RED (each depth sign, each blur unsquared, the rotation's rows for
+// columns, the mirrored y, the focal length from the width, the conic's sign). ONE GREEN: render/SplatRenderer.js's hold on the slant tightened from 1.3 to 0.6
+// of the view's own -- the four splats sit inside even that, so this section says nothing about it.
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
+import http from "node:http";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, FINE_CLOCK_FLAG } from "./headlessGpu.mjs";
+import { resolvePlaywright, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import { createGpuTimer } from "../../render/gpuTimer.mjs";
 import { viewColors } from "../../render/splatSH.mjs";
 import * as R from "../../render/splatRendererGPU.mjs";
@@ -78,12 +88,12 @@ export function cpuRender(s, view, proj, { origin, scale, eye }, { premultiply =
         const M = Rm.map((row) => row.map((v, c) => v * sc[c]));
         const cov = [0, 1, 2].map((r) => [0, 1, 2].map((c) => M[r][0] * M[c][0] + M[r][1] * M[c][1] + M[r][2] * M[c][2]));
         const fx = P(0, 0), fy = P(1, 1);
-        const J = [[fx / z, 0, -fx * vp[0] / (z * z)], [0, fy / z, -fy * vp[1] / (z * z)], [0, 0, 0]];   // rows
+        const J = [[fx / z, 0, fx * vp[0] / (z * z)], [0, fy / z, fy * vp[1] / (z * z)], [0, 0, 0]];   // rows
         const Wm = [0, 1, 2].map((r) => [0, 1, 2].map((c) => V(r, c)));
         const T = J.map((row) => [0, 1, 2].map((c) => row[0] * Wm[0][c] + row[1] * Wm[1][c] + row[2] * Wm[2][c]));
         const TC = T.map((row) => [0, 1, 2].map((c) => row[0] * cov[0][c] + row[1] * cov[1][c] + row[2] * cov[2][c]));
         const c2 = (r, c) => TC[r][0] * T[c][0] + TC[r][1] * T[c][1] + TC[r][2] * T[c][2];
-        const blur = 2 / H, a = c2(0, 0) + blur, b = c2(0, 1), cc = c2(1, 1) + blur, det = a * cc - b * b; if (det <= 0) continue;
+        const a = c2(0, 0) + 0.3 * (2 / W) ** 2, b = c2(0, 1), cc = c2(1, 1) + 0.3 * (2 / H) ** 2, det = a * cc - b * b; if (det <= 0) continue;
         const mid = 0.5 * (a + cc), disc = Math.max(0, mid * mid - det), radius = 3 * Math.sqrt(Math.max(mid + Math.sqrt(disc), mid - Math.sqrt(disc)));
         const clip = [0, 1, 3].map((r) => P(r, 0) * vp[0] + P(r, 1) * vp[1] + P(r, 2) * vp[2] + P(r, 3) * vp[3]), cx = clip[0] / clip[2], cy = clip[1] / clip[2];
         const conic = [cc / det, -b / det, a / det], opac = 1 / (1 + Math.exp(-s.opacities[i])), col = [0, 1, 2].map((k) => s.colors[i * 3 + k]);
@@ -98,6 +108,44 @@ export function cpuRender(s, view, proj, { origin, scale, eye }, { premultiply =
         }
     }
     return img;
+}
+
+// ---- THE TRUE OUTLINE: a long thin tilted splat in each corner, and what a camera really makes of it ----
+const OW = 640, OH = 360, OCAM = { eye: [0.7, 0.9, 3.6], at: [0.1, -0.1, 0], fovy: 0.9 };
+const OUTLINE = [   // offsets in the camera's right, up, forward; sizes; quaternion (w, x, y, z)
+    { at: [1.9, 1.0, 0.1], s: [0.012, 0.16, 0.014], q: [0.8, 0.3, 0.45, 0.25] }, { at: [-1.9, 1.0, -0.2], s: [0.15, 0.012, 0.012], q: [0.8, -0.4, 0.3, 0.35] },
+    { at: [-1.8, -0.95, 0.2], s: [0.012, 0.015, 0.17], q: [0.6, 0.3, -0.5, 0.4] }, { at: [1.8, -0.95, 0], s: [0.013, 0.15, 0.012], q: [0.75, -0.15, 0.3, -0.5] }];
+function outlineCase(k) {
+    const o = OUTLINE[k], view = lookAt(OCAM.eye, OCAM.at), proj = perspective(OCAM.fovy, OW / OH, 0.05, 50), d = Math.hypot(...OCAM.eye.map((v, i) => OCAM.at[i] - v));
+    const cam = [o.at[0], o.at[1], -d + o.at[2]], pos = [0, 1, 2].map((i) => OCAM.eye[i] + view[i * 4] * cam[0] + view[i * 4 + 1] * cam[1] + view[i * 4 + 2] * cam[2]);
+    const l = Math.hypot(...o.q); return { view, proj, pos, s: o.s, q: o.q.map((v) => v / l) };
+}
+const shape = (m, mx, my, xx, xy, yy) => { mx /= m; my /= m; xx = xx / m - mx * mx; xy = xy / m - mx * my; yy = yy / m - my * my; const c = (xx + yy) / 2, r = Math.hypot((xx - yy) / 2, xy); return { x: mx, y: my, long: Math.sqrt(c + r), thin: Math.sqrt(Math.max(0, c - r)), angle: Math.atan2(2 * xy, xx - yy) * 90 / Math.PI }; };
+/** The splat's own points, turned by the quaternion itself (v + 2w(u x v) + 2u x (u x v), no matrix), each put through the camera, in pixels up from the bottom left. */
+function trueShape({ view, proj, pos, s, q }) {
+    const a = [0, 0, 0, 0, 0, 0], cross = (p, r) => [p[1] * r[2] - p[2] * r[1], p[2] * r[0] - p[0] * r[2], p[0] * r[1] - p[1] * r[0]], u = q.slice(1), N = 12, L = 4;
+    for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) for (let k = -N; k <= N; k++) {
+        const g = [i, j, k].map((v) => v * L / N), wt = Math.exp(-0.5 * (g[0] ** 2 + g[1] ** 2 + g[2] ** 2)), v = g.map((n, c) => n * s[c]), t = cross(u, v).map((n) => 2 * n), t2 = cross(u, t);
+        const p = v.map((n, c) => pos[c] + n + q[0] * t[c] + t2[c]), e = [0, 1, 2].map((r) => view[r] * p[0] + view[4 + r] * p[1] + view[8 + r] * p[2] + view[12 + r]);
+        const x = (proj[0] * e[0] / -e[2] * 0.5 + 0.5) * OW, y = (proj[5] * e[1] / -e[2] * 0.5 + 0.5) * OH;
+        a[0] += wt; a[1] += wt * x; a[2] += wt * y; a[3] += wt * x * x; a[4] += wt * x * y; a[5] += wt * y * y;
+    }
+    return shape(...a);
+}
+/** The same five numbers measured from a drawn picture: `at(x, y)` is the brightness of the pixel x from the left, y up from the bottom. */
+function drawnShape(at) {
+    const a = [0, 0, 0, 0, 0, 0];
+    for (let j = 0; j < OH; j++) for (let i = 0; i < OW; i++) { const w = at(i, j); if (w) { const x = i + 0.5, y = j + 0.5; a[0] += w; a[1] += w * x; a[2] += w * y; a[3] += w * x * x; a[4] += w * x * y; a[5] += w * y * y; } }
+    return a[0] ? shape(...a) : null;
+}
+function outlineFault(got, want) {
+    if (!got) return "nothing drawn";
+    const lean = Math.abs(((got.angle - want.angle + 270) % 180) - 90), off = Math.hypot(got.x - want.x, got.y - want.y), f = [];
+    if (Math.abs(got.long / want.long - 1) > 0.04) f.push(`long ${got.long.toFixed(1)} px, not ${want.long.toFixed(1)}`);
+    if (Math.abs(got.thin - want.thin) > 0.35) f.push(`thin ${got.thin.toFixed(2)} px, not ${want.thin.toFixed(2)}`);
+    if (lean > 1) f.push(`leans ${got.angle.toFixed(1)} degrees, not ${want.angle.toFixed(1)}`);
+    if (off > 0.6) f.push(`sits ${off.toFixed(1)} px off`);
+    return f.join(", ");
 }
 
 // ---- THE CHILD: one device case, one JSON line ----
@@ -165,6 +213,18 @@ async function child(kind) {
             res.push({ mean: sum / img.length * 255, max: max * 255, fromFlat: off / img.length, degree: r.shDegree });
         }
         out = { kind, views: res };
+    } else if (kind === "outline") {
+        const tex = dev.createTexture({ size: [OW, OH], format: "rgba8unorm", usage: G.GPUTextureUsage.RENDER_ATTACHMENT | G.GPUTextureUsage.COPY_SRC }), shapes = [];
+        for (let k = 0; k < OUTLINE.length; k++) {
+            const c = outlineCase(k), s = { count: 1, positions: new Float32Array(c.pos), scales: new Float32Array(c.s.map(Math.log)), colors: new Float32Array([1, 1, 1]), opacities: new Float32Array([8]), quats: new Float32Array(c.q) };
+            const r = R.createSplatRendererGPU(dev, s, { usage: G.GPUBufferUsage, mapMode: G.GPUMapMode }), enc = dev.createCommandEncoder();
+            r.draw(enc, { view: c.view, proj: c.proj, camera: OCAM.eye, target: tex.createView(), width: OW, height: OH, clear: [0, 0, 0, 0] });
+            const rb = dev.createBuffer({ size: OW * 4 * OH, usage: G.GPUBufferUsage.COPY_DST | G.GPUBufferUsage.MAP_READ });
+            enc.copyTextureToBuffer({ texture: tex }, { buffer: rb, bytesPerRow: OW * 4 }, [OW, OH]); dev.queue.submit([enc.finish()]);
+            await rb.mapAsync(G.GPUMapMode.READ); const raw = new Uint8Array(rb.getMappedRange().slice(0)); rb.unmap();
+            shapes.push(drawnShape((x, y) => raw[((OH - 1 - y) * OW + x) * 4]));
+        }
+        out = { kind, shapes };
     } else if (kind === "order") {
         // a red splat at z +0.4 and a blue one at z -0.4, both opaque and wide, on the axis
         const s = { count: 2, positions: new Float32Array([0, 0, 0.4, 0, 0, -0.4]), scales: new Float32Array(6).fill(Math.log(0.3)), colors: new Float32Array([1, 0, 0, 0, 0, 1]), opacities: new Float32Array([6, 6]), quats: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0]) };
@@ -194,13 +254,55 @@ function runCase(kind) {
     return null;
 }
 
+/** engine/SplatRenderer.js and render/SplatRenderer.js in Chromium, each corner splat drawn on its own; the pictures measured here. */
+async function browserShapes() {
+    const srv = http.createServer((q, r) => { const f = path.join(ENG, decodeURIComponent(q.url.split("?")[0])); if (q.url === "/") { r.writeHead(200, { "Content-Type": "text/html" }); return r.end("<!doctype html><canvas></canvas>"); } if (!f.startsWith(ENG + path.sep) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": "text/javascript" }); r.end(fs.readFileSync(f)); });
+    await new Promise((res) => srv.listen(0, "127.0.0.1", res));
+    const { chromium } = resolvePlaywright(require), browser = await chromium.launch({ args: process.env.SWEK_GL_ARGS ? webglLaunchArgs().args : ["--no-sandbox", "--enable-unsafe-swiftshader"], ...(HEADLESS_SHELL ? { executablePath: HEADLESS_SHELL } : {}) });
+    try {
+        const p = await browser.newPage(); await p.goto(`http://127.0.0.1:${srv.address().port}/`);
+        const cases = OUTLINE.map((_, k) => { const c = outlineCase(k); return { ...c, view: [...c.view], proj: [...c.proj] }; });
+        const pics = await p.evaluate(async ({ cases, w, h, eye, tan }) => {
+            const A = await import("/engine/SplatRenderer.js"), B = await import("/render/SplatRenderer.js"), out = { engine: [], page: [] };
+            const cv = document.querySelector("canvas"); cv.width = w; cv.height = h; const gl = cv.getContext("webgl2", { alpha: true, antialias: false, preserveDrawingBuffer: true });
+            const shot = (draw) => { gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); draw(); const px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); const lit = []; for (let i = 0; i < w * h; i++) if (px[i * 4]) lit.push(i, px[i * 4]); return lit; };
+            const dbg = gl.getExtension("WEBGL_debug_renderer_info"); out.on = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+            for (const c of cases) {
+                const view = new Float32Array(c.view), proj = new Float32Array(c.proj), F = (a) => new Float32Array(a);
+                const a = new A.SplatRenderer(gl, { count: 1, positions: F(c.pos), scales: F(c.s.map(Math.log)), colors: F([1, 1, 1]), opacities: F([8]), quats: F(c.q) });
+                out.engine.push(shot(() => a.draw(view, proj, eye)));
+                const b = new B.SplatRenderer(gl, { tanFov: tan }); b.viewport = [w, h]; b.load({ count: 1, positions: F(c.pos), scales: F(c.s), colors: new Uint8Array([255, 255, 255, 255]), rotations: F(c.q) });
+                const vp = new Float32Array(16); for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) for (let k = 0; k < 4; k++) vp[x * 4 + y] += proj[k * 4 + y] * view[x * 4 + k];
+                out.page.push(shot(() => b.draw(vp, view, proj)));
+            }
+            return out;
+        }, { cases, w: OW, h: OH, eye: OCAM.eye, tan: Math.tan(OCAM.fovy / 2) });
+        const measure = (lit) => { const m = new Map(); for (let i = 0; i < lit.length; i += 2) m.set(lit[i], lit[i + 1]); return drawnShape((x, y) => m.get(y * OW + x) || 0); };
+        return { on: pics.on, engine: pics.engine.map(measure), page: pics.page.map(measure) };
+    } finally { await browser.close(); srv.close(); }
+}
+async function outlineSection() {
+    console.log("4. THE TRUE OUTLINE (one long thin tilted splat in each corner of 640 x 360, against its own points put through the camera)");
+    const want = OUTLINE.map((_, k) => trueShape(outlineCase(k)));
+    const hold = (name, shapes) => { const bad = shapes.map((g, k) => outlineFault(g, want[k])).map((f, k) => f && `splat ${k + 1}: ${f}`).filter(Boolean); ok(name, shapes.length === OUTLINE.length && bad.length === 0, bad.join("; ") || shapes.map((g, k) => `${g.long.toFixed(1)} x ${g.thin.toFixed(1)} px at ${g.angle.toFixed(0)} (true ${want[k].long.toFixed(1)} x ${want[k].thin.toFixed(1)} at ${want[k].angle.toFixed(0)})`).join(", ")); };
+    ok("!! the four splats are a fair test: each at least 5 times as long as it is thin, no two leaning alike, none along an axis of the picture", want.every((w, k) => w.long > 5 * w.thin && Math.min(...[0, 90, 180].map((a) => Math.abs(Math.abs(w.angle) - a))) > 8 && want.every((v, j) => j === k || Math.abs(v.angle - w.angle) > 5)), want.map((w) => `${w.long.toFixed(1)} x ${w.thin.toFixed(1)} at ${w.angle.toFixed(0)}`).join(", "));
+    const skip = headlessGpuSkipReason(require);
+    if (skip) console.log(`  ----  the WebGPU renderer SKIPPED: ${skip}`);
+    else await section(() => { const o = runCase("outline"); if (o && o.adapter) console.log(`  ----  the WebGPU renderer ran on ${o.adapter}`); if (!o || o.crashed || o.validation) ok("!! render/splatRendererGPU.mjs draws each splat's true outline", false, o ? o.crashed || o.validation : "aborted every time"); else hold("!! render/splatRendererGPU.mjs draws each splat's true outline: length, thickness, lean and place", o.shapes); });
+    if (!resolvePlaywright(require).chromium) { console.log("  ----  the two WebGL2 renderers SKIPPED: no Playwright here"); return; }
+    await section(async () => { const b = await browserShapes(); console.log(`  ----  the two WebGL2 renderers ran on ${b.on}`);
+        hold("!! engine/SplatRenderer.js (splat-gpu.html without WebGPU, the showcase) draws each splat's true outline", b.engine);
+        hold("!! render/SplatRenderer.js (scans in the engine page, Splat Walk) draws each splat's true outline", b.page); });
+}
+
 if (process.argv[2] === "--child") await child(process.argv[3]);
+else if (process.argv[2] === "--outline") { await outlineSection(); console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`); process.exit(fails === 0 ? 0 : 1); }
 else {
     console.log("splatRendererGPU-selfcheck -- Gaussian splats on WebGPU, drawn from the card's own sort\n");
     console.log("1. THE SHADER");
     await section(() => {
         const w = R.SPLAT_WGSL, gl = fs.readFileSync(path.join(ENG, "engine", "SplatRenderer.js"), "utf8");
-        const terms = [["the near cull", /if \(z < 0\.01\)/], ["the one-pixel blur", /2\.0 \/ (u_viewport|F\.viewport)\.y/], ["the conic", /vec3(<f32>)?\(c, -b, a\) \/ det/], ["the 3-sigma radius", /3\.0 \* sqrt\(max\(|select\(3\.0, min\(3\.0, sqrt\(2\.0 \* log/], ["the determinant cull", /if \(det <= 0\.0\)/],
+        const terms = [["the near cull", /if \(z < 0\.01\)/], ["the sub-pixel blur, squared", /cov2D\[1\]\[1\] \+ 0\.3 \* px\.y \* px\.y/], ["the conic", /vec3(<f32>)?\(c, -b, a\) \/ det/], ["the 3-sigma radius", /3\.0 \* sqrt\(max\(|select\(3\.0, min\(3\.0, sqrt\(2\.0 \* log/], ["the determinant cull", /if \(det <= 0\.0\)/],
             ["the alpha cap", /min\(0\.99, v[._]opacity \* exp\(power\)\)/], ["the alpha floor", /if \(alpha < 0\.003\)/], ["the power", /-0\.5 \* \(v[._]conic\.x \* v[._]offset\.x \* v[._]offset\.x\s*\+\s*v[._]conic\.z \* v[._]offset\.y \* v[._]offset\.y\)\s*-\s*v[._]conic\.y \* v[._]offset\.x \* v[._]offset\.y/]];
         const missing = terms.filter(([, re]) => !re.test(w) || !re.test(gl)).map(([n]) => n);
         ok("!! engine/SplatRenderer.js's math, term for term, in both files: the near cull, the blur, the conic, the 3σ radius, the determinant cull, the alpha cap and floor, the power", missing.length === 0, missing.join(", "));
@@ -239,6 +341,7 @@ else {
         });
         if (aborts.length) console.log(`  ----  the software renderer ABORTED ${aborts.length} time(s) and those runs were repeated: ${aborts.slice(0, 3).join(" | ")}`);
     }
+    await outlineSection();
     console.log(`\n${fails === 0 ? "ALL PASS" : fails + " FAILED"}`);
     process.exit(fails === 0 ? 0 : 1);
 }

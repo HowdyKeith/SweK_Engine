@@ -1065,12 +1065,12 @@ v -0.4 4 -0.4
 v  0.4 4 -0.4
 v  0.4 4  0.4
 v -0.4 4  0.4
-f 1 4 3 2
-f 5 6 7 8
-f 1 2 6 5
-f 2 3 7 6
-f 3 4 8 7
-f 4 1 5 8
+f 1 2 3 4
+f 5 8 7 6
+f 1 5 6 2
+f 2 6 7 3
+f 3 7 8 4
+f 4 8 5 1
 `,
     torch: `# torch — small post with brazier top
 v -0.15 0 -0.15
@@ -1089,18 +1089,18 @@ v -0.4 1.9 -0.4
 v  0.4 1.9 -0.4
 v  0.4 1.9  0.4
 v -0.4 1.9  0.4
-f 1 4 3 2
-f 5 6 7 8
-f 1 2 6 5
-f 2 3 7 6
-f 3 4 8 7
-f 4 1 5 8
-f 9 12 11 10
-f 13 14 15 16
-f 9 10 14 13
-f 10 11 15 14
-f 11 12 16 15
-f 12 9 13 16
+f 1 2 3 4
+f 5 8 7 6
+f 1 5 6 2
+f 2 6 7 3
+f 3 7 8 4
+f 4 8 5 1
+f 9 10 11 12
+f 13 16 15 14
+f 9 13 14 10
+f 10 14 15 11
+f 11 15 16 12
+f 12 16 13 9
 `,
     altar: `# altar — low rectangular block
 v -1 0 -0.5
@@ -1111,12 +1111,12 @@ v -1 1.2 -0.5
 v  1 1.2 -0.5
 v  1 1.2  0.5
 v -1 1.2  0.5
-f 1 4 3 2
-f 5 6 7 8
-f 1 2 6 5
-f 2 3 7 6
-f 3 4 8 7
-f 4 1 5 8
+f 1 2 3 4
+f 5 8 7 6
+f 1 5 6 2
+f 2 6 7 3
+f 3 7 8 4
+f 4 8 5 1
 `,
     chest: `# chest — small wooden box
 v -0.6 0 -0.4
@@ -1127,12 +1127,12 @@ v -0.6 0.8 -0.4
 v  0.6 0.8 -0.4
 v  0.6 0.8  0.4
 v -0.6 0.8  0.4
-f 1 4 3 2
-f 5 6 7 8
-f 1 2 6 5
-f 2 3 7 6
-f 3 4 8 7
-f 4 1 5 8
+f 1 2 3 4
+f 5 8 7 6
+f 1 5 6 2
+f 2 6 7 3
+f 3 7 8 4
+f 4 8 5 1
 `,
     fountain: `# fountain — square basin
 v -1 0 -1
@@ -1151,18 +1151,18 @@ v -0.2 1.5 -0.2
 v  0.2 1.5 -0.2
 v  0.2 1.5  0.2
 v -0.2 1.5  0.2
-f 1 4 3 2
-f 5 6 7 8
-f 1 2 6 5
-f 2 3 7 6
-f 3 4 8 7
-f 4 1 5 8
-f 9 12 11 10
-f 13 14 15 16
-f 9 10 14 13
-f 10 11 15 14
-f 11 12 16 15
-f 12 9 13 16
+f 1 2 3 4
+f 5 8 7 6
+f 1 5 6 2
+f 2 6 7 3
+f 3 7 8 4
+f 4 8 5 1
+f 9 10 11 12
+f 13 16 15 14
+f 9 13 14 10
+f 10 14 15 11
+f 11 15 16 12
+f 12 16 13 9
 `,
     throne: `# throne — chair with high back
 v -0.7 0 -0.5
@@ -1181,16 +1181,17 @@ v -0.7 2.5 -0.3
 v  0.7 2.5 -0.3
 v  0.7 0.6 -0.3
 v -0.7 0.6 -0.3
-f 1 4 3 2
-f 5 6 7 8
-f 1 2 6 5
-f 2 3 7 6
-f 3 4 8 7
-f 4 1 5 8
-f 9 10 11 12
+f 1 2 3 4
+f 5 8 7 6
+f 1 5 6 2
+f 2 6 7 3
+f 3 7 8 4
+f 4 8 5 1
+f 9 12 11 10
 f 13 14 11 12
-f 9 12 13 16
-f 10 15 14 11
+f 9 16 13 12
+f 10 11 14 15
+f 16 15 14 13
 `,
     // Round 219 — health pickup: small floating cross/cube
     pickup_health: `# health pack — small cube with cross
@@ -1202,12 +1203,12 @@ v -0.3 0.6 -0.3
 v  0.3 0.6 -0.3
 v  0.3 0.6  0.3
 v -0.3 0.6  0.3
-f 1 4 3 2
-f 5 6 7 8
-f 1 2 6 5
-f 2 3 7 6
-f 3 4 8 7
-f 4 1 5 8
+f 1 2 3 4
+f 5 8 7 6
+f 1 5 6 2
+f 2 6 7 3
+f 3 7 8 4
+f 4 8 5 1
 `,
     // Round 219 — ammo pickup: short, wider box
     pickup_ammo: `# ammo box — squat rectangular
@@ -1219,12 +1220,12 @@ v -0.4 0.35 -0.25
 v  0.4 0.35 -0.25
 v  0.4 0.35  0.25
 v -0.4 0.35  0.25
-f 1 4 3 2
-f 5 6 7 8
-f 1 2 6 5
-f 2 3 7 6
-f 3 4 8 7
-f 4 1 5 8
+f 1 2 3 4
+f 5 8 7 6
+f 1 5 6 2
+f 2 6 7 3
+f 3 7 8 4
+f 4 8 5 1
 `,
     // Round 219 — exit portal: tall arch (two pillars + lintel)
     exit_portal: `# exit portal — archway frame
@@ -1252,24 +1253,24 @@ v -1.0 3.4 -0.2
 v  1.0 3.4 -0.2
 v  1.0 3.4  0.2
 v -1.0 3.4  0.2
-f 1 4 3 2
-f 5 6 7 8
-f 1 2 6 5
-f 2 3 7 6
-f 3 4 8 7
-f 4 1 5 8
-f 9 12 11 10
-f 13 14 15 16
-f 9 10 14 13
-f 10 11 15 14
-f 11 12 16 15
-f 12 9 13 16
-f 17 20 19 18
-f 21 22 23 24
-f 17 18 22 21
-f 18 19 23 22
-f 19 20 24 23
-f 20 17 21 24
+f 1 2 3 4
+f 5 8 7 6
+f 1 5 6 2
+f 2 6 7 3
+f 3 7 8 4
+f 4 8 5 1
+f 9 10 11 12
+f 13 16 15 14
+f 9 13 14 10
+f 10 14 15 11
+f 11 15 16 12
+f 12 16 13 9
+f 17 18 19 20
+f 21 24 23 22
+f 17 21 22 18
+f 18 22 23 19
+f 19 23 24 20
+f 20 24 21 17
 `,
     // Round 223 — teleporter portal: small octagonal ring on a tiny
     // pedestal. Distinct from the exit portal's tall archway so the
@@ -1351,14 +1352,14 @@ v  0.00 0.30  0.30
 v -0.30 0.30  0.00
 v  0.00 0.30 -0.30
 v  0.00 0.05  0.00
-f 1 2 3
-f 1 3 4
-f 1 4 5
-f 1 5 2
-f 6 3 2
-f 6 4 3
-f 6 5 4
-f 6 2 5
+f 1 3 2
+f 1 4 3
+f 1 5 4
+f 1 2 5
+f 6 2 3
+f 6 3 4
+f 6 4 5
+f 6 5 2
 `,
     // Round 229 — door key: small angular shape with a triangular bow
     // (ring end) and a thin rectangular shaft. Visually distinct from
@@ -1384,7 +1385,7 @@ v  0.18 0.25  0.00
 v  0.18 0.18  0.00
 v  0.05 0.18  0.00
 # bow triangle face (both sides)
-f 1 2 3
+f 1 2 4
 f 3 2 1
 f 1 4 3
 f 3 4 2
@@ -1429,23 +1430,23 @@ v  0.57 0.00 -0.57
 v  0.00 0.30  0.00
 v  0.00 0.00  0.00
 # Top face (8 triangles around center vertex 17)
-f 1 2 17
-f 2 3 17
-f 3 4 17
-f 4 5 17
-f 5 6 17
-f 6 7 17
-f 7 8 17
-f 8 1 17
+f 1 17 2
+f 2 17 3
+f 3 17 4
+f 4 17 5
+f 5 17 6
+f 6 17 7
+f 7 17 8
+f 8 17 1
 # Skirt
-f 1 9 10 2
-f 2 10 11 3
-f 3 11 12 4
-f 4 12 13 5
-f 5 13 14 6
-f 6 14 15 7
-f 7 15 16 8
-f 8 16 9 1
+f 1 2 10 9
+f 2 3 11 10
+f 3 4 12 11
+f 4 5 13 12
+f 5 6 14 13
+f 6 7 15 14
+f 7 8 16 15
+f 8 1 9 16
 `,
     // Round 232 — pressure plate: 0.9-square slab, lower profile than
     // jump pad, distinct silhouette so the player can tell them apart.
@@ -1461,16 +1462,16 @@ v  0.95 0.00 -0.95
 v  0.95 0.00  0.95
 v -0.95 0.00  0.95
 # top
-f 1 2 3
-f 1 3 4
+f 1 3 2
+f 1 4 3
 # skirt
-f 1 5 6 2
-f 2 6 7 3
-f 3 7 8 4
-f 4 8 5 1
+f 1 2 6 5
+f 2 3 7 6
+f 3 4 8 7
+f 4 1 5 8
 # bottom
-f 5 8 7
-f 5 7 6
+f 5 7 8
+f 5 6 7
 `,
     // Round 237 — kaiju power-up: tall double-tetrahedron totem. Reads
     // as "ritual artifact" — distinct from the gravity octahedron and
@@ -1487,20 +1488,20 @@ v -0.20 0.00 -0.20
 v  0.20 0.00 -0.20
 v  0.00 -0.20  0.00
 # upper bipyramid (apex 1, ring 2-5)
-f 1 2 3
-f 1 3 4
-f 1 4 5
-f 1 5 2
+f 1 3 2
+f 1 4 3
+f 1 5 4
+f 1 2 5
 # middle waist — wider ring connecting to square base
-f 2 6 7 3
-f 3 7 8 4
-f 4 8 9 5
-f 5 9 6 2
+f 2 3 7 6
+f 3 4 8 7
+f 4 5 9 8
+f 5 2 6 9
 # lower pyramid down to base point 10
-f 6 10 7
-f 7 10 8
-f 8 10 9
-f 9 10 6
+f 6 7 10
+f 7 8 10
+f 8 9 10
+f 9 6 10
 `,
     // Round 244 — O₂ regulator: short cylindrical canister with a
     // stripe band at midline. Reads as "tank / cartridge" — distinct
@@ -1521,26 +1522,26 @@ v  0.15 0.50 -0.26
 v  0.00 0.00  0.00
 v  0.00 0.50  0.00
 # bottom (fan from center 13)
-f 1 13 2
-f 2 13 3
-f 3 13 4
-f 4 13 5
-f 5 13 6
-f 6 13 1
+f 1 2 13
+f 2 3 13
+f 3 4 13
+f 4 5 13
+f 5 6 13
+f 6 1 13
 # top (fan from center 14)
-f 7 8 14
-f 8 9 14
-f 9 10 14
-f 10 11 14
-f 11 12 14
-f 12 7 14
+f 7 14 8
+f 8 14 9
+f 9 14 10
+f 10 14 11
+f 11 14 12
+f 12 14 7
 # side walls (6 quads)
-f 1 2 8 7
-f 2 3 9 8
-f 3 4 10 9
-f 4 5 11 10
-f 5 6 12 11
-f 6 1 7 12
+f 1 7 8 2
+f 2 8 9 3
+f 3 9 10 4
+f 4 10 11 5
+f 5 11 12 6
+f 6 12 7 1
 `,
     // Round 250 — bullet penetration pickup: pointed cylindrical
     // canister with conical tip — reads as "armor-piercing round"
@@ -1560,25 +1561,25 @@ v  0.10 0.50 -0.17
 v  0.00 0.85  0.00
 v  0.00 0.00  0.00
 # bottom fan
-f 1 14 2
-f 2 14 3
-f 3 14 4
-f 4 14 5
-f 5 14 6
-f 6 14 1
+f 1 2 14
+f 2 3 14
+f 3 4 14
+f 4 5 14
+f 5 6 14
+f 6 1 14
 # sides
-f 1 2 8 7
-f 2 3 9 8
-f 3 4 10 9
-f 4 5 11 10
-f 5 6 12 11
-f 6 1 7 12
+f 1 7 8 2
+f 2 8 9 3
+f 3 9 10 4
+f 4 10 11 5
+f 5 11 12 6
+f 6 12 7 1
 # cone tip
-f 7 8 13
-f 8 9 13
-f 9 10 13
-f 10 11 13
-f 11 12 13
-f 12 7 13
+f 7 13 8
+f 8 13 9
+f 9 13 10
+f 10 13 11
+f 11 13 12
+f 12 13 7
 `,
 };

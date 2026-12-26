@@ -270,12 +270,11 @@ async function runJob(job, c, opts = {}) {
     if (killer) clearTimeout(killer); if (group) { process.off("SIGTERM", onStop); process.off("SIGINT", onStop); }
     clearInterval(timer); if (poll) clearInterval(poll); fs.closeSync(out);
     for (const b of boxFiles) if (fs.existsSync(b.tree)) { fs.mkdirSync(path.dirname(b.mine), { recursive: true }); fs.copyFileSync(b.tree, b.mine); }
-    if (gate) { const lg = readHead(logf, 16e6), g0 = P.gateOutcome(code, after ? false : timedOut, limitS, lg, job.kind === "gate" ? "the gate" : "verify"), g = andAfter ? P.afterVerdictOutcome(g0, after ? after.code : null, after ? after.timedOut : false, lg) : g0; return { res: { status: g.status, final: true, exit: after ? after.code : code, seconds: (Date.now() - t0) / 1000, files: [{ from: logf, to: "peerjob.log" }], note: g.note }, work, eng }; }
+    if (gate) { const lg = readHead(logf, 16e6), g0 = P.gateOutcome(code, after ? false : timedOut, limitS, lg, job.kind === "gate" ? "the gate" : "verify"), g = andAfter ? P.afterVerdictOutcome(g0, after ? after.code : null, after ? after.timedOut : false, lg) : g0; return { res: { status: g.status, final: true, exit: after ? after.code : code, seconds: (Date.now() - t0) / 1000, files: [{ from: logf, to: "peerjob.log" }, ...(job.kind === "gate" ? rigOut(work) : [])], note: g.note }, work, eng }; }
     try { const sv = saveStateOf(job, rr); say(`[peerjobs] saved ${sv.files} data file(s)${sv.ok === false ? ", NOT shared: " + sv.why : ""}`); } catch (e) { say("[peerjobs] final state save failed: " + e.message); }
     // 2026-12-11: stopped for a run-now job, it is no result: handed back paused. (One that ended by itself, exit 0, before the stop reached it is its result as ever, and the run-now job runs after.)
     if (paused && code !== 0) return { paused, work, eng };
-    const files = [{ from: logf, to: "peerjob.log" }], ro = path.join(work, "WebGLEngine", "rig-out");
-    if (fs.existsSync(ro)) for (const f of fs.readdirSync(ro)) if (fs.statSync(path.join(ro, f)).isFile()) files.push({ from: path.join(ro, f), to: "rig-out/" + f });
+    const files = [{ from: logf, to: "peerjob.log" }, ...rigOut(work)], ro = path.join(work, "WebGLEngine", "rig-out");
     // 2026-11-30: a rounds job is ok only when every round handed back data (P.roundData): a round with no zip has its data files attached as they are, and a
     // round with neither is a failure, not an "ok" with only the log (rig-h84).
     let note = code === 0 ? "" : "the runner exited " + code, status = code === 0 ? "ok" : "failed";
@@ -287,6 +286,8 @@ async function runJob(job, c, opts = {}) {
     const res = { status, exit: status === "ok" ? code : (code || 1), seconds: (Date.now() - t0) / 1000, files, note };
     return { res, work, eng, paused };
 }
+/** What a run left in its checkout's rig-out/, for its result. A gate job's too, since 2026-12-25: the first gate that took pictures (engineCardRun) came back with its log alone. */
+function rigOut(work) { const ro = path.join(work, "WebGLEngine", "rig-out"); return fs.existsSync(ro) ? fs.readdirSync(ro).filter((f) => fs.statSync(path.join(ro, f)).isFile()).map((f) => ({ from: path.join(ro, f), to: "rig-out/" + f })) : []; }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 if (cmd === "init") {
     const url = val("--url", null); if (!url) { console.error("init needs --url"); process.exit(2); }

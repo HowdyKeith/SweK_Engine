@@ -9745,10 +9745,10 @@ window.distantHills = {
 };
 farGround.enabled = window.distantHills.isOn();
 
-// Trees on the engine's own land (render/landTrees.mjs): scenery, near and far. Off unless asked for, because the empty start is kept light on purpose.
+// Trees on the engine's own land (render/landTrees.mjs): scenery, near and far. On unless switched off: on a GTX 1080 they add a millisecond a frame at most (2026-12-25).
 const landTrees = new LandTrees(gl, world);
 window.landTrees = {
-    isOn: () => { try { return localStorage.getItem("voxelengine.landTrees") === "1"; } catch { return false; } },
+    isOn: () => { try { return localStorage.getItem("voxelengine.landTrees") !== "0"; } catch { return true; } },
     set:  (on) => { try { localStorage.setItem("voxelengine.landTrees", on ? "1" : "0"); } catch {} renderer.trees = farGround.trees = on ? landTrees : null; if (!on) for (const m of renderer.meshes.values()) renderer._fell(m); },
     state: () => ({ on: !!renderer.trees, near: renderer.stats.trees, far: renderer.stats.farGround }),
 };
@@ -18418,9 +18418,11 @@ async function _loadDemosFastThenBoot() {
         try { DEMO_MODES.sort((a, b) => (a.displayOrder ?? 1000) - (b.displayOrder ?? 1000)); } catch {}
         const total = DEMO_MODES.filter((m) => m._discovered).length;
         console.log("[demos_code] " + n + " more demo(s) loaded after grid (" + total + " discovered total)");
+        window._demosLoaded = true;   // the menu is whole: tools/ship/pageOpen.mjs waits for it before it picks every demo
     };
     if (window.onSwekGridReady) window.onSwekGridReady(_loadRest); else setTimeout(_loadRest, 1500);
 }
+window._demosLoaded = false;
 _loadDemosFastThenBoot();
 
 // Where the camera starts in a demo that does not place it: above the middle of the world and looking at it, which is

@@ -18160,6 +18160,26 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "one gate: a city without downloaded models has painted houses, streets, lamps and lit windows, nothing in it is a block without a color, no ramp leans on a wall, and the floor it stands on goes on to the horizon. 18 sabotages, all red.",
     }),
+    // since710 was since701 on its branch (claude/focused-allen-haxlqm); that number is another round's here. Moved to the end at the merge, 2026-12-26.
+    since710: Object.freeze({
+        at: "the built-in models the right way out, 2026-12-25", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "gpu/builtinModels-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "one gate: every model written into the engine's files, and every one its code makes, has each face turned outward and names only corners it has. 11 sabotages, all red.",
+    }),
+    // since711 was since702 on its branch (claude/focused-allen-haxlqm); that number is another round's here. Moved to the end at the merge, 2026-12-26.
+    since711: Object.freeze({
+        at: "the engine page on a real graphics card, 2026-12-25", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/engineCardRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "one gate, a peer job's: the engine page's speed, the splats' outline and every demo on a box with a graphics card. In a sweep it holds only the rule that keeps it out of sweeps and says NOT RUN; the whole of it was rehearsed on a software renderer, small. No sabotages: its checks are other gates' own.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

@@ -49,14 +49,14 @@ v  1 2 -1
 v  1 2  1
 v -1 2  1
 # bottom (CCW from below)
-f 1 4 3 2
+f 1 2 3 4
 # top
-f 5 6 7 8
+f 5 8 7 6
 # sides
-f 1 2 6 5
-f 2 3 7 6
-f 3 4 8 7
-f 4 1 5 8
+f 1 5 6 2
+f 2 6 7 3
+f 3 7 8 4
+f 4 8 5 1
 `;
 
 let _installed = false;

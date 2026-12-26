@@ -148,7 +148,9 @@
   "render/landTrees-selfcheck.mjs": 5247,
   "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": 80970,
   "tools/ship/flyEscapeOn-selfcheck.mjs": 39357,
-  "world/cityBlocks-selfcheck.mjs": 639
+  "world/cityBlocks-selfcheck.mjs": 639,
+  "gpu/builtinModels-selfcheck.mjs": 309,
+  "tools/ship/engineCardRun-selfcheck.mjs": 122
  },
  "at": {
   "tools/ship/cloneProvision-selfcheck.mjs": "2026-09-25T03:35:16.858Z",
@@ -296,7 +298,9 @@
   "render/landTrees-selfcheck.mjs": "2026-12-24T15:49:21.695Z",
   "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": "2026-12-24T14:22:53.820Z",
   "tools/ship/flyEscapeOn-selfcheck.mjs": "2026-12-24T14:22:53.820Z",
-  "world/cityBlocks-selfcheck.mjs": "2026-12-26T03:09:06.000Z"
+  "world/cityBlocks-selfcheck.mjs": "2026-12-26T03:09:06.000Z",
+  "gpu/builtinModels-selfcheck.mjs": "2026-12-26T03:25:34.000Z",
+  "tools/ship/engineCardRun-selfcheck.mjs": "2026-12-26T03:51:14.000Z"
  },
  "kinds": {
   "tools/ship/cloneProvision-selfcheck.mjs": "alone",
@@ -444,7 +448,9 @@
   "render/landTrees-selfcheck.mjs": "alone",
   "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": "alone",
   "tools/ship/flyEscapeOn-selfcheck.mjs": "alone",
-  "world/cityBlocks-selfcheck.mjs": "alone"
+  "world/cityBlocks-selfcheck.mjs": "alone",
+  "gpu/builtinModels-selfcheck.mjs": "alone",
+  "tools/ship/engineCardRun-selfcheck.mjs": "alone"
  },
  "codes": {
   "tools/ship/cloneProvision-selfcheck.mjs": 0,
@@ -592,7 +598,9 @@
   "render/landTrees-selfcheck.mjs": 0,
   "tools/ship/flyGainWhereToCorrect-selfcheck.mjs": 0,
   "tools/ship/flyEscapeOn-selfcheck.mjs": 0,
-  "world/cityBlocks-selfcheck.mjs": 0
+  "world/cityBlocks-selfcheck.mjs": 0,
+  "gpu/builtinModels-selfcheck.mjs": 0,
+  "tools/ship/engineCardRun-selfcheck.mjs": 0
  },
  "serialRing": {
   "tools/ship/frozenRecords-selfcheck.mjs": [
@@ -1277,6 +1285,12 @@
   ],
   "world/cityBlocks-selfcheck.mjs": [
    639
+  ],
+  "gpu/builtinModels-selfcheck.mjs": [
+   309
+  ],
+  "tools/ship/engineCardRun-selfcheck.mjs": [
+   122
   ]
  }
 }

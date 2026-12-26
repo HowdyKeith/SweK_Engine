@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "a3515058b1aaf22dbfdf119828f6e1202f38455b",
+ "head": "3571e00a95262bda162a86a60bc577e86616054b",
  "bodies": {
   "abyssal-garden": [
    {
@@ -272,8 +272,8 @@
    },
    {
     "path": "tools/ship/paintGlb-selfcheck.mjs",
-    "bytes": 23851,
-    "sha": "2766220a8d3e66863b0fbd81e8567b63557c87a5"
+    "bytes": 23907,
+    "sha": "3571e00a95262bda162a86a60bc577e86616054b"
    },
    {
     "path": "tools/ship/solidMaterials-selfcheck.mjs",
@@ -725,8 +725,8 @@
    },
    {
     "path": "tools/ship/flyTaste-selfcheck.mjs",
-    "bytes": 106477,
-    "sha": "d696b805a474424d983c7df3902f9fdf5b25eb86"
+    "bytes": 106582,
+    "sha": "2c9f2c96808c338a94608bf0f0aeada219430bb6"
    },
    {
     "path": "tools/ship/orphanSets.mjs",
@@ -1174,8 +1174,8 @@
    },
    {
     "path": "tools/ship/flyEar-selfcheck.mjs",
-    "bytes": 78008,
-    "sha": "7e6fe9ccf0182ef8131fcaa883512bc520fb096e"
+    "bytes": 78048,
+    "sha": "2c9f2c96808c338a94608bf0f0aeada219430bb6"
    },
    {
     "path": "tools/ship/flyEscapeVision-selfcheck.mjs",
@@ -1199,13 +1199,13 @@
    },
    {
     "path": "tools/ship/flyGfTwoStep-selfcheck.mjs",
-    "bytes": 95823,
-    "sha": "0c39f12ac900212cffb55de4991ae174633df972"
+    "bytes": 95863,
+    "sha": "2c9f2c96808c338a94608bf0f0aeada219430bb6"
    },
    {
     "path": "tools/ship/flyJoOut-selfcheck.mjs",
-    "bytes": 72315,
-    "sha": "1f03624253de5f5286a7c77b6ce524c912a7f1d4"
+    "bytes": 72355,
+    "sha": "2c9f2c96808c338a94608bf0f0aeada219430bb6"
    },
    {
     "path": "tools/ship/flyMirror-selfcheck.mjs",
@@ -1249,8 +1249,8 @@
    },
    {
     "path": "tools/ship/flyTaste-selfcheck.mjs",
-    "bytes": 106477,
-    "sha": "d696b805a474424d983c7df3902f9fdf5b25eb86"
+    "bytes": 106582,
+    "sha": "2c9f2c96808c338a94608bf0f0aeada219430bb6"
    },
    {
     "path": "tools/ship/flyWindAnt-selfcheck.mjs",
@@ -1862,8 +1862,8 @@
    },
    {
     "path": "main.js",
-    "bytes": 3900352,
-    "sha": "a1f916c3919f892ab9456ce35ab72e0f31e78814"
+    "bytes": 3900523,
+    "sha": "93eda84964d5ff534745f34d89c02c23149674fc"
    },
    {
     "path": "make-avatar.html",

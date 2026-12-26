@@ -1172,9 +1172,11 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // distinctDefinitions 77 held. Read off the gate's own DRIFTED line.
     // 2026-12-25 (the real fly, male, docs/fly-real-male.md): +1 gate, flyRealMale, the shared spelling: 3287/3252/3192/3077 -> 3288/3253/3193/3078. Read off the gate's own DRIFTED line.
     // 2026-12-25 (the city of blocks): +1 gate, cityBlocks, the shared spelling: 3290/3255/3196/3081 -> 3291/3256/3197/3082. Read off the gate.
-    // 2026-12-26 (every open branch merged for one publish) [census]: gates 3283 -> 3402, usesOk 3248 -> 3367, definesOk 3189 -> 3254, distinctDefinitions 77 -> 82, nameFirst 3074 -> 3138, condFirst 100 -> 101, unknownSignature 74 -> 128, against main's v4952. Read off the gate's own DRIFTED line.
-    gates: 3402, usesOk: 3367, definesOk: 3254, importsOk: 0,
-    distinctDefinitions: 82, nameFirst: 3138, condFirst: 101, unknownSignature: 128,
+    // 2026-12-25 (the models the right way out): +1 gate, builtinModels, the shared spelling: 3291/3256/3197/3082 -> 3292/3257/3198/3083. Read off the gate.
+    // 2026-12-25 (the engine page on a real card): +1 gate, engineCardRun, the shared spelling: 3292/3257/3198/3083 -> 3293/3258/3199/3084. Read off the gate.
+    // 2026-12-26 (every open branch merged for one publish) [census]: gates 3283 -> 3404, usesOk 3248 -> 3369, definesOk 3189 -> 3256, distinctDefinitions 77 -> 82, nameFirst 3074 -> 3140, condFirst 100 -> 101, unknownSignature 74 -> 128, against main's v4952. Read off the gate's own DRIFTED line.
+    gates: 3404, usesOk: 3369, definesOk: 3256, importsOk: 0,
+    distinctDefinitions: 82, nameFirst: 3140, condFirst: 101, unknownSignature: 128,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

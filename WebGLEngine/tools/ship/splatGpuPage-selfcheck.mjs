@@ -68,14 +68,14 @@ else {
     await section(async () => {
         gpu = await open("");
         ok("!! the page comes up ON WEBGPU (no fallback), draws its frames, with no page error", gpu.state.backend === "webgpu" && !gpu.state.fallback && gpu.state.frames >= 3 && gpu.state.ready && !gpu.state.error && gpu.errors.length === 0, JSON.stringify({ ...gpu.state, errors: gpu.errors.slice(0, 2) }));
-        ok("!! its frame, read back from the frame itself, covers the cloud: between a fifth and nine tenths of it is not background", gpu.cap && gpu.cap.lit > 0.2 && gpu.cap.lit < 0.9 && gpu.cap.w === 320, gpu.cap ? `${(gpu.cap.lit * 100).toFixed(1)}% lit, ${gpu.cap.w} x ${gpu.cap.h}` : "no capture");
+        ok("!! its frame, read back from the frame itself, covers the cloud and no more: between an eighth and a third of it is not background (17.4% on 2026-12-25; 50.5% before that day, when a blur meant to be one pixel was ten)", gpu.cap && gpu.cap.lit > 0.125 && gpu.cap.lit < 0.333 && gpu.cap.w === 320, gpu.cap ? `${(gpu.cap.lit * 100).toFixed(1)}% lit, ${gpu.cap.w} x ${gpu.cap.h}` : "no capture");
     });
     console.log("3. ONE PICTURE");
     await section(async () => {
         gl = await open("webgl2");
         let mean = null, max = null;
         if (gpu && gpu.cap && gl.cap) { let sum = 0; max = 0; for (let i = 0; i < gpu.cap.grid.length; i++) { const d = Math.abs(gpu.cap.grid[i] - gl.cap.grid[i]); sum += d; max = Math.max(max, d); } mean = sum / gpu.cap.grid.length; }
-        ok("!! the WebGL2 renderer draws the same cloud with no page error", gl.state.backend === "webgl2" && !gl.state.error && gl.errors.length === 0 && gl.cap && gl.cap.lit > 0.2, JSON.stringify({ ...gl.state, errors: gl.errors.slice(0, 2) }));
+        ok("!! the WebGL2 renderer draws the same cloud with no page error", gl.state.backend === "webgl2" && !gl.state.error && gl.errors.length === 0 && gl.cap && gl.cap.lit > 0.125 && gl.cap.lit < 0.333, JSON.stringify({ ...gl.state, errors: gl.errors.slice(0, 2) }));
         const detail = mean == null ? "nothing to compare" : `on the 32 x 20 grid: mean ${mean.toFixed(2)}, worst ${max} of 255 a channel; lit ${(gpu.cap.lit * 100).toFixed(1)}% against ${(gl.cap.lit * 100).toFixed(1)}%`;
         if (process.platform === "linux") ok("!! ONE PICTURE: the card's sort and draw against the CPU's sort and WebGL2's draw, within 1 level on average and 8 at worst", mean != null && mean <= 1 && max <= 8, detail);
         else console.log(`  ----  reported, not asserted (two rasterisers under ${PRESENT_ARGS.join(" ")}): ${detail}`);

@@ -148,6 +148,8 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // headless Chromium (three.js, WebGL) and read its canvases back; those skip by name without a browser.
         "tools/ship/flyDayCourtPage-selfcheck.mjs", "tools/ship/flyDayFollow-selfcheck.mjs", "tools/ship/flyDayPlume-selfcheck.mjs", "tools/ship/townCamera-selfcheck.mjs", "tools/ship/townCrab-selfcheck.mjs",
         "tools/ship/townFish-selfcheck.mjs", "tools/ship/townHeadset-selfcheck.mjs", "tools/ship/townPlaysPinball-selfcheck.mjs", "tools/ship/townScreen-selfcheck.mjs", "tools/ship/townTv-selfcheck.mjs", "tools/ship/webLive-selfcheck.mjs",
+        // 2026-12-25: tools/ship/splatRendererGPU-selfcheck.mjs draws a long thin splat with the two WebGL2 splat renderers in headless Chromium and holds it to its true outline
+        "tools/ship/splatRendererGPU-selfcheck.mjs",
         // 2026-11-28: tools/ship/battleshipSea-selfcheck.mjs opens battleship3d.html (three.js, WebGL) in headless Chromium to switch its seas, the GPU ocean's frame among them (WebGPU)
         "tools/ship/battleshipSea-selfcheck.mjs",
         // 2026-11-28: tools/ship/subShipView-selfcheck.mjs opens sub-vs-ship3d.html (three.js, WebGL) in headless Chromium and reads its replay back

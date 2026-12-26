@@ -1411,14 +1411,14 @@ function _addOctahedron(verts, faces, pos, size, baseIdx) {
     verts.push([x - r, y,     z    ]);    // -X
     verts.push([x,     y,     z - r]);    // -Z
     verts.push([x,     y - r, z    ]);    // bottom
-    faces.push([v0,     v0 + 1, v0 + 2]);
-    faces.push([v0,     v0 + 2, v0 + 3]);
-    faces.push([v0,     v0 + 3, v0 + 4]);
-    faces.push([v0,     v0 + 4, v0 + 1]);
-    faces.push([v0 + 5, v0 + 2, v0 + 1]);
-    faces.push([v0 + 5, v0 + 3, v0 + 2]);
-    faces.push([v0 + 5, v0 + 4, v0 + 3]);
-    faces.push([v0 + 5, v0 + 1, v0 + 4]);
+    faces.push([v0,     v0 + 2, v0 + 1]);
+    faces.push([v0,     v0 + 3, v0 + 2]);
+    faces.push([v0,     v0 + 4, v0 + 3]);
+    faces.push([v0,     v0 + 1, v0 + 4]);
+    faces.push([v0 + 5, v0 + 1, v0 + 2]);
+    faces.push([v0 + 5, v0 + 2, v0 + 3]);
+    faces.push([v0 + 5, v0 + 3, v0 + 4]);
+    faces.push([v0 + 5, v0 + 4, v0 + 1]);
 }
 
 // Cone — apex + 6-segment base ring. 7 verts, 12 tris (6 side + 6 fan base).
@@ -1431,15 +1431,15 @@ function _addCone(verts, faces, pos, size, baseIdx) {
         const a = (i / segs) * Math.PI * 2;
         verts.push([x + r * Math.cos(a), y, z + r * Math.sin(a)]);
     }
-    // Side faces (apex → ring[i] → ring[i+1])
+    // Side faces (apex → ring[i+1] → ring[i]: counter-clockwise from outside)
     for (let i = 0; i < segs; i++) {
         const a = v0 + 1 + i;
         const b = v0 + 1 + ((i + 1) % segs);
-        faces.push([v0, a, b]);
+        faces.push([v0, b, a]);
     }
     // Base (fan around ring[0])
     for (let i = 1; i < segs - 1; i++) {
-        faces.push([v0 + 1, v0 + 1 + i + 1, v0 + 1 + i]);
+        faces.push([v0 + 1, v0 + 1 + i, v0 + 1 + i + 1]);
     }
 }
 

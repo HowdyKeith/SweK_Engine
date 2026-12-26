@@ -25,7 +25,7 @@ import { VOXEL } from "../world/voxelFormat.js";
 import { biomeAt } from "../world/worleyBiomes.js";
 import { PALETTE } from "../world/chunkMesherCore.js";
 import { buildTile, farHeightAt, Quads, SEA, TILE_CHUNKS } from "./farGround.mjs";
-import { LandTrees, treeAt, growsOn, plantOne, SPACING } from "./landTrees.mjs";
+import { LandTrees, treeAt, growsOn, plantOne, SPACING, CLEARING } from "./landTrees.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let fails = 0;
@@ -47,6 +47,10 @@ console.log("1. *** WHERE THEY STAND ***");
 { const trees = new LandTrees(null, land), all = []; for (let cz = -20; cz < 20; cz++) for (let cx = -20; cx < 20; cx++) all.push(...trees.of(cx, cz)); const ids = new Set(all.map((t) => t.x + "," + t.z)); let squares = 0, near = 99;
   for (let gz = Math.floor(-320 / SPACING); gz < 320 / SPACING; gz++) for (let gx = Math.floor(-320 / SPACING); gx < 320 / SPACING; gx++) { const t = treeAt(land, gx, gz); if (t && ids.has(t.x + "," + t.z)) squares++; }
   const by = new Map(all.map((t) => [Math.floor(t.x / SPACING) + "," + Math.floor(t.z / SPACING), t])); for (const [k, t] of by) { const [i, j] = k.split(",").map(Number); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const o = by.get((i + a) + "," + (j + b)); if (o && o !== t) near = Math.min(near, Math.max(Math.abs(o.x - t.x), Math.abs(o.z - t.z))); } }
+  {   // over many seeds: one land may have none there by luck
+      const close = (r0, r1) => { let k = 0; for (let seed = 1; seed <= 200; seed++) { const w = Object.create(land, { biomeSeed: { value: seed } }); for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) { const t = treeAt(w, a, b), d = t && Math.hypot(t.x, t.z); if (t && d >= r0 && d < r1) k++; } } return k; };
+      ok("!! the middle of the world, where walkers start, is a clearing, and only that", CLEARING >= 10 && close(0, CLEARING) === 0 && close(CLEARING, CLEARING + 10) > 20, `${close(0, CLEARING)} trees within ${CLEARING} blocks over 200 lands, ${close(CLEARING, CLEARING + 10)} in the 10 past them`);
+  }
   ok("!! *** chunk by chunk every tree comes once, and they are the same trees on every visit ***", all.length === ids.size && squares === all.length && all.every((t) => { const u = treeAt(land, Math.floor(t.x / SPACING), Math.floor(t.z / SPACING)); return u.kind === t.kind && u.size === t.size; }) , `${all.length} in 640 x 640`);
   ok("no two trunks touch", near >= 2, `${near} apart at least`);
   const h = (x, z) => farHeightAt(land, x, z), steep = (t) => Math.max(...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => Math.abs(h(t.x + a, t.z + b) - h(t.x, t.z)))); ok("none in the water, on a bare peak or on a steep place", all.every((t) => h(t.x, t.z) > SEA && growsOn(t.kind, land.columnMaterials(t.x, t.z, h(t.x, t.z), steep(t)).surface)));
@@ -78,7 +82,7 @@ for (const [name, world] of [["the default land", land], ["the land with climate
     ok(`!! *** ${name}, on real blocks: every trunk stands on soil, sand or snow, with nothing on it ***`, near.length > 30 && bad === 0, `${near.length} trees in 64 chunks`);
     ok("!! *** they are the trees you saw from afar: hardly one is gone when you get there, and none is new ***", both === a.size && both > 0.93 * b.size, `${a.size} near, ${b.size} far, ${both} in both`); ok("...and lie in the box that decides whether they are in view", box === 0);
 }
-{ let c, m, t; for (let i = 0; !t && i < 64; i++) { c = quiet(() => land.generateChunk(i % 8, (i / 8) | 0)); m = nearOf(land, c); const as = new Map([...new LandTrees(null, land).of(c.cx, c.cz)].map((q) => [q.x + "," + q.z, q.h])); t = m.trees.find((q) => q.foot + 1 === as.get(q.x + "," + q.z)); } const lx = t.x - c.cx * S, lz = t.z - c.cz * S, id = c.get(lx, t.foot, lz), foot = () => nearOf(land, c).trees.find((q) => q.x === t.x && q.z === t.z)?.foot, was = Array.from({ length: 9 }, (_, i) => c.get(lx, t.foot - i, lz));
+{ let c, m, t; for (let i = 0; !t && i < 64; i++) { c = quiet(() => land.generateChunk(i % 8, (i / 8) | 0)); m = nearOf(land, c); const as = new Map([...new LandTrees(null, land).of(c.cx, c.cz)].map((q) => [q.x + "," + q.z, q.h])); t = m.trees.find((q) => q.foot > SEA && [VOXEL.GRASS, VOXEL.DIRT, VOXEL.SAND, VOXEL.SNOW].includes(c.get(q.x - c.cx * S, q.foot - 1, q.z - c.cz * S)) && q.foot + 1 === as.get(q.x + "," + q.z)); }   /* one with soil under its soil too: on stone, or in water, it is gone and does not sink */ const lx = t.x - c.cx * S, lz = t.z - c.cz * S, id = c.get(lx, t.foot, lz), foot = () => nearOf(land, c).trees.find((q) => q.x === t.x && q.z === t.z)?.foot, was = Array.from({ length: 9 }, (_, i) => c.get(lx, t.foot - i, lz));
   c.set(lx, t.foot, lz, VOXEL.AIR); const one = foot(); for (let i = 1; i < 9; i++) c.set(lx, t.foot - i, lz, VOXEL.AIR); const pit = foot(); was.forEach((v, i) => c.set(lx, t.foot - i, lz, v)); const back = foot(); c.set(lx, t.foot + 1, lz, VOXEL.STONE); const built = foot(); c.set(lx, t.foot + 1, lz, VOXEL.AIR); c.set(lx, t.foot + 6, lz, VOXEL.GRASS); const roof = foot(); c.set(lx, t.foot + 6, lz, VOXEL.AIR);
   ok("!! *** dig under a tree and it sinks with the ground; dig the ground away, build on it or put a lawn over it, and it is gone; the others stay ***", one === t.foot - 1 && pit === undefined && back === t.foot && built === undefined && roof === undefined && nearOf(land, c).trees.length === m.trees.length, `from ${t.foot}: ${one}, ${pit}, ${back}, ${built}, ${roof}`); }
 { const flat = quiet(() => { const w = new VoxelWorld(); w.flatten({ floorY: 22, floorVoxel: VOXEL.GRASS }); return w; }), loaded = quiet(() => new VoxelWorld()); loaded._heightOverride = () => 20; const chunks = [...flat.chunks.values()], on = (w) => chunks.filter((c) => new LandTrees(recorder(), w).near(c)).length, notFlat = Object.create(flat, { flat: { value: false } });
@@ -136,7 +140,7 @@ else {
 
 console.log("\n5. *** THE SWITCH ***");
 const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8"), hub = fs.readFileSync(path.join(ENG, "ui/settingsHub.js"), "utf8"), share = fs.readFileSync(path.join(ENG, "ui/configShare.js"), "utf8");
-ok("off until it is asked for, and it works both at once, near and far", /isOn: \(\) => \{ try \{ return localStorage\.getItem\("voxelengine\.landTrees"\) === "1"; \} catch \{ return false; \} \}/.test(main) && /renderer\.trees = farGround\.trees = on \? landTrees : null; if \(!on\) for \(const m of renderer\.meshes\.values\(\)\) renderer\._fell\(m\);/.test(main) && /renderer\.trees = farGround\.trees = window\.landTrees\.isOn\(\) \? landTrees : null;/.test(main));
+ok("on until it is switched off, and it works both at once, near and far", /isOn: \(\) => \{ try \{ return localStorage\.getItem\("voxelengine\.landTrees"\) !== "0"; \} catch \{ return true; \} \}/.test(main) && /renderer\.trees = farGround\.trees = on \? landTrees : null; if \(!on\) for \(const m of renderer\.meshes\.values\(\)\) renderer\._fell\(m\);/.test(main) && /renderer\.trees = farGround\.trees = window\.landTrees\.isOn\(\) \? landTrees : null;/.test(main));
 ok("...it stands in Settings, World, and is shared like the others", /id: "landTrees", label: "Trees"/.test(hub) && /set: \(v\) => window\.landTrees\?\.set\?\.\(v\)/.test(hub) && /"voxelengine\.landTrees"/.test(share));
 console.log(`\nlandTrees-selfcheck: ${fails ? fails + " FAILURE(S)" : "all checks pass"}`);
 process.exit(fails ? 1 : 0);
