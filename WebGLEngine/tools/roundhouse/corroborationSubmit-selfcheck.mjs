@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // tools/roundhouse/corroborationSubmit-selfcheck.mjs -- v4481
 //
-// Run: node tools/roundhouse/corroborationSubmit-selfcheck.mjs   (~5s, scoped)
+// Run: node tools/roundhouse/corroborationSubmit-selfcheck.mjs   (~2.4-3.4 s, scoped)
 // Gated by tools/ship/selfchecks.mjs (discovery gate -- found by name, not by a list).
 //
 // *** CRITERION 4 HAS AN UNANSWERABLE MAJORITY, AND UNTIL THIS ROUND THE MAILBOX COULD NOT CARRY THE ANSWER. ***

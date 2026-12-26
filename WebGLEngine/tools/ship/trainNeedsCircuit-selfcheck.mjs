@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/trainNeedsCircuit-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node tools/ship/trainNeedsCircuit-selfcheck.mjs      (~9 s -- measured 9.0-9.8 s alone at v4905; 8-17 s under load)
+// Run: node tools/ship/trainNeedsCircuit-selfcheck.mjs      (~3.1-6.9 s alone at v4953 -- measured 9.0-9.8 s alone at v4905; 8-17 s under load)
 //
 // THE GATE OF tools/ship/trainNeedsCircuit.mjs (and its command): the training and grading of piece 4, registered in brain/NEEDS_AND_LIMITS.md ("Round 3", Amendments 1 and 2) before it was written. Nothing is trained for real here; the search runs on a STUB POLICY whose score is a known function of one weight, so every branch of the recipe has a worked answer, and the verdicts run on
 // hand-built records.

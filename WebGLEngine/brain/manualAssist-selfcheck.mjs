@@ -1,6 +1,6 @@
 // WebGLEngine/brain/manualAssist-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node brain/manualAssist-selfcheck.mjs      (~0.3 s)
+// Run: node brain/manualAssist-selfcheck.mjs      (~120-220 ms)
 //
 // THE HUMAN'S STICK, WITH THE WINGS COMING BACK. brain/manualAssist.mjs puts the autopilot's inner loops under the keyboard of es-flight6dof.html: roll is a bank angle, a released stick levels the wings, the climb is drawn to zero when the pitch
 // stick is neutral. The report that started it: a held left key rolled the aircraft over "way too fast" and it did not come back. Measured here before the assist existed: full left stick is 185-200 degrees a second and the aircraft is on the ground in 7.6 s.

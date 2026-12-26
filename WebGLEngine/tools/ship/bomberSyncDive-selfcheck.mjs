@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/bomberSyncDive-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
 // The gate for tools/ship/bomberSyncDive.mjs (docs/BOMBER-SYNC-DIVE.md).
-// Run: node tools/ship/bomberSyncDive-selfcheck.mjs      (~6 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
+// Run: node tools/ship/bomberSyncDive-selfcheck.mjs      (~1.7-3.8 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
 // SABOTAGED 2026-12-09, before any fight of the round, each restored after:
 //   Q1 a trainer on its way counted as waiting (the bug this gate was written beside) -> 2 red
 //   Q2 GO when ANY trainer waits, not every one                                      -> 4 red

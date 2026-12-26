@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/crtToggle-selfcheck.mjs -- v4121
 //
-// Run: node tools/ship/crtToggle-selfcheck.mjs   (~5s; the live half needs real Chromium)
+// Run: node tools/ship/crtToggle-selfcheck.mjs   (~2.7 s; the live half needs real Chromium)
 // Gated by tools/ship/selfchecks.mjs (auto-discovered).
 //
 // GATES ui/crtToggle.js and its three call sites -- the CRT on the ES/EV pages.

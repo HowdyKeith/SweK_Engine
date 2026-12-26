@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/bomberGunDive-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
 // The gate for tools/ship/bomberGunDive.mjs (docs/BOMBER-GUN-DIVE.md).
-// Run: node tools/ship/bomberGunDive-selfcheck.mjs      (~8 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
+// Run: node tools/ship/bomberGunDive-selfcheck.mjs      (~2.5-4.5 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
 //   1 THE NUMBERS and the registration   2 THE DIVE LAW, against the autopilot it replaces one channel of   3 SIX FIGHTS (seed 9)   4 THE READINGS, CHECKS AND VOIDS, planted   5 THE COMMAND
 // SABOTAGED 2026-12-09, before any fight of the round, each restored after:
 //   T1 K_GAMMA 0.5, not 1.5                                -> 3 red

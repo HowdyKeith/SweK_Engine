@@ -1,6 +1,6 @@
 // tools/roundhouse/debyeBind-selfcheck.mjs
 //
-// Run: node tools/roundhouse/debyeBind-selfcheck.mjs   (~0.4s MEASURED)
+// Run: node tools/roundhouse/debyeBind-selfcheck.mjs   (~210-290 ms MEASURED)
 //
 // THIS GRADES THE BIND, NOT THE PHYSICS. physics/thermal/debye-selfcheck.mjs owns the physics. What can go wrong
 // here is a device exported but never registered, an observable advertised and never produced, or a plant

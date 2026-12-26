@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/bomberModels-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node tools/ship/bomberModels-selfcheck.mjs      (~20 s: a real browser, software rendering)
+// Run: node tools/ship/bomberModels-selfcheck.mjs      (~9-13 s: a real browser, software rendering)
 //
 // THE PAGE GATE OF THE AIRCRAFT MODEL SWAP on bomber.html (docs/BOMBER-GLB-MODEL-SWAP.md section 4; the modules are the dogfight's, held by render/planeModelsCore-selfcheck.mjs and render/planeModels3d-selfcheck.mjs).
 // In headless Chromium through the engine's own origin, the page booted in an iframe with its model store emptied first, and every assignment made THROUGH THE FORM (render/planeModelsPanel.mjs):

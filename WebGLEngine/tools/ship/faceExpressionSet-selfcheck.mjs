@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/faceExpressionSet-selfcheck.mjs -- v4110
 //
-// Run: node tools/ship/faceExpressionSet-selfcheck.mjs   (~0.1s; no camera, no browser, no network)
+// Run: node tools/ship/faceExpressionSet-selfcheck.mjs   (~34-72 ms; no camera, no browser, no network)
 // Gated by tools/ship/selfchecks.mjs (auto-discovered).
 //
 // GATES ui/faceExpressionSet.js -- the named-expression classifier behind the cat reactions, and behind

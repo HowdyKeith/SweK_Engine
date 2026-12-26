@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/bomberShortDive-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
 // The gate for tools/ship/bomberShortDive.mjs (docs/BOMBER-SHORT-DIVE.md).
-// Run: node tools/ship/bomberShortDive-selfcheck.mjs      (~8 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
+// Run: node tools/ship/bomberShortDive-selfcheck.mjs      (~2.6-4.6 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
 //   1 THE NUMBERS and the registration   2 THE FIX: a release outside the standoff ring   3 SIX FIGHTS (seed 9): both checks   4 THE READINGS and the VOID, planted   5 THE COMMAND
 // SABOTAGED 2026-12-09, before any fight of the round, each restored after:
 //   U1 SHORTER released at 150 m again (the dive-shape round's error) -> 4 red

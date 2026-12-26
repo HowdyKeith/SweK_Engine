@@ -1,6 +1,6 @@
 // WebGLEngine/tools/roundhouse/externalLinalg-selfcheck.mjs -- v3687
 //
-// Run: node tools/roundhouse/externalLinalg-selfcheck.mjs   (~0.1s)
+// Run: node tools/roundhouse/externalLinalg-selfcheck.mjs   (~37-72 ms)
 //
 // *** THE DANGEROUS OBJECT IN THIS ROUND IS THE GRADER, NOT THE REFERENCE. *** A grader that returns "pass" when
 // the external answers are missing would certify whatever it is handed, forever. So the first thing checked is

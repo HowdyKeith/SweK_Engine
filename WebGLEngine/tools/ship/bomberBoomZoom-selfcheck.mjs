@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/bomberBoomZoom-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
 // The gate for tools/ship/bomberBoomZoom.mjs (docs/BOMBER-BOOM-ZOOM.md).
-// Run: node tools/ship/bomberBoomZoom-selfcheck.mjs      (~6 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
+// Run: node tools/ship/bomberBoomZoom-selfcheck.mjs      (~1.8-5 s; IT NEVER FLIES THE ROUND -- it flies seed 9 only, and reads no record of the round's)
 //   1 THE NUMBERS and the registration   2 THE RULE, on a planted bomber and craft   3 FOUR FIGHTS (seed 9)   4 THE READINGS, CHECKS AND VOID, planted   5 THE COMMAND
 // SABOTAGED 2026-12-09, before any fight of the round, each restored after:
 //   S1 BREAK_RANGE 100 m, not 250                                   -> 5 red

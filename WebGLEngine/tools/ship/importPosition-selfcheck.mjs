@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/importPosition-selfcheck.mjs
 //
-// Run: node tools/ship/importPosition-selfcheck.mjs   (~3s -- MEASURED)
+// Run: node tools/ship/importPosition-selfcheck.mjs   (~5-8.4 s -- MEASURED)
 //
 // v4410 -- *** A GUARD WAS DELETED BECAUSE IT WAS MEASURED INERT. THE MEASUREMENT WAS TRUE. THE TREE THEN GREW
 // THE CASE THE GUARD EXISTED FOR. ***

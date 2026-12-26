@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/dogfightModels-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node tools/ship/dogfightModels-selfcheck.mjs      (~15 s: a real browser, software rendering)
+// Run: node tools/ship/dogfightModels-selfcheck.mjs      (~6.7-11 s: a real browser, software rendering)
 //
 // THE PAGE GATE OF THE AIRCRAFT MODEL SWAP on dogfight.html (docs/PLANE-GLB-MODEL-SWAP.md section 4; the numbers are render/planeModelsCore-selfcheck.mjs's, the dressing render/planeModels3d-selfcheck.mjs's).
 // In headless Chromium through the engine's own origin, the page booted in an iframe with its model store emptied first, and every assignment made THROUGH THE FORM (render/planeModelsPanel.mjs):

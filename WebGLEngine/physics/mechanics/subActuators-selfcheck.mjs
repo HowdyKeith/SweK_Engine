@@ -1,6 +1,6 @@
 // WebGLEngine/physics/mechanics/subActuators-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node physics/mechanics/subActuators-selfcheck.mjs      (~1 s)
+// Run: node physics/mechanics/subActuators-selfcheck.mjs      (~310-650 ms)
 //
 // THE RATE LIMIT HELD TO ITS CLOSED FORM. physics/mechanics/subActuators.mjs is a slew limit between the pilot and the vessel; this gate holds it to the number a pencil gives:
 //   1  THE SLEW     from rest a command of 1 on the ballast pump reaches min(1, 0.15 t) after t seconds EXACTLY and arrives at the tick the closed form says; no control ever moves more than rate x dt in a tick; each control

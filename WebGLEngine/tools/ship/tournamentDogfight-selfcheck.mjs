@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/tournamentDogfight-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node tools/ship/tournamentDogfight-selfcheck.mjs      (~5 s)
+// Run: node tools/ship/tournamentDogfight-selfcheck.mjs      (~1.4-3.3 s)
 //
 // THE TOURNAMENT'S DOOR AND ITS COMMAND. tools/ship/tournamentDogfight.mjs loads the shipped pilots from their files and runs brain/dogfightTournament.mjs over them; the maths has its own gate (brain/dogfightTournament-selfcheck.mjs), the committed numbers
 // have theirs (tools/ship/tournamentDogfightShipped-selfcheck.mjs, which flies the whole round robin again). This one holds what is between them.

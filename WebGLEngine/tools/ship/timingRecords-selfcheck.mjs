@@ -205,10 +205,200 @@ const rows = real.map((k) => ({ k, g: G.timings[k], s: S.timings[k], r: ratioOf(
         Object.freeze({ gate: "render/holeFillGPU-selfcheck.mjs", runs: Object.freeze([1104, 1101, 1125]) }),
         Object.freeze({ gate: "brain/subTournament-selfcheck.mjs", runs: Object.freeze([1308, 1232, 1235]) }),
     ]);
+    // *** v4953 -- THE CODE WAS MADE FASTER, SO THE CODE IS WHAT IS ASKED, AND THE MARK STAYS AT 9. *** That round wrote the inner loops of 26 modules out, the same results to the bit, and its re-timing put 48 gates on this side
+    // unexplained. The 10% window above cannot hold them: of 267 gates that none of that work reaches, read alone twice on one box four hours apart, 49% came back within 10% of their first reading. So v4776's question is asked
+    // again, and this time the answer is yes: every gate that reaches one of those modules, takes under 20 s and stood 1.6x or more under the record was run three times with the code from before that work (d443f236e) and three times
+    // with this round's, by turns, three gates at a time, on the box that took the sweep's readings. Of those 365, 166 ran at least 1.2x faster with every old run slower than every new one (median factor 1.59, most 4.20), and those are
+    // the table: the gate, its three old runs, its three new ones. (Two could not be compared: one declines to run here, one did not finish with the old code.) THE TEST ADDS NO NUMBER: the sweep's reading times the gate's measured
+    // factor is what the gate would read with the old code, and it is explained only while THAT is not 2x under the record either, which is this row's own line. A gate that gets faster still, for a reason nobody measured, is counted
+    // again. Five more that the factor does not cover were run three times alone and are named the older way, STALE_AT_V4953. The full-suite record is not hand-edited; its own writer would time 500 gates it has never held along with
+    // these, about four hours.
+    // SABOTAGED v4953, in a throwaway copy, the file's sha256 the same after: the factor always 1 -> 4 red (the direction, the ratchet at 52 against 9, the table, the control) | the factor upside down -> the
+    // same 4 | overlapping runs counted as faster -> 1 (the control) | this line at 3x for a gate in the table -> 1 (the control) | one gate's old and new runs the wrong way round -> 1 (the table) | a gate not in the tree -> 1 (the
+    // table) | STALE_AT_V4953 left out -> 0 red, and that is right: the count is then 8 against 9. The five are room under the mark, not what holds the row.
+    const FASTER_AT_V4953 = new Map(`
+brain/advisorChip 3935 3446 3487 2576 2625 2150
+brain/autopilotAircraft 187 222 221 174 162 140
+brain/autopilotFlight 558 575 621 366 394 392
+brain/autopilotSub 1287 1219 1024 475 571 535
+brain/circuitSeat 6059 6809 6758 4644 4156 4498
+brain/counterfactual 9685 9624 10930 6408 6446 6529
+brain/deciderAdvisor 1598 1646 1626 1228 1056 1136
+brain/dogfightArena 9150 9336 10539 5488 5603 6376
+brain/dogfightTournament 6150 7337 5677 3875 3900 3543
+brain/dogfightTrain 13557 14036 14328 10022 10626 9654
+brain/emergencyPilot 1415 1220 1272 666 697 735
+brain/flightTask 2892 2803 2824 2130 2104 1960
+brain/flySteering 11349 10335 11338 8593 9346 9964
+brain/helmCompassPolicy 2352 2061 1819 1149 1113 1141
+brain/helmSteerCannon 4513 4395 4427 2976 2941 2406
+brain/helmSteerPolicy 2294 2411 2277 1266 1291 1427
+brain/missionTask 2174 2365 2317 1292 1003 1163
+brain/needsTask 8693 8744 8967 5360 7136 7250
+brain/needsTaskReferences 5242 6001 5153 3940 3629 3417
+brain/needsTaskValidity 5392 5752 6354 3481 3219 3694
+brain/ogreSubBridge 1193 1255 1360 760 821 782
+brain/peerFleet 13803 12523 13087 9240 9026 8999
+brain/pilotLeakyHeading 3630 3782 4226 2093 2011 2161
+brain/pilotSubCircuit 4403 3739 4097 2381 2415 2713
+brain/pilotSubCircuitState 6536 6072 7015 4493 4953 5325
+brain/pilotSubPlain 1936 1971 2013 1659 1512 1632
+brain/residualAdvisor 1340 1398 1299 1002 878 860
+brain/seaOgre 10472 9625 8876 6881 6042 5770
+brain/seatTrackGunner 2754 2513 2914 1710 1851 1787
+brain/seatTurretCircuit 5053 4605 4747 3501 3069 3313
+brain/stationResidual 1453 1463 1647 959 1009 963
+brain/stationSeat 5248 5043 4699 3295 3415 3388
+brain/stationsTask 1736 2015 2067 1133 1255 1474
+brain/subChargeEvasion 4063 4080 4574 2521 2648 2570
+brain/subConvoyAttack 6314 5332 5702 3490 3534 3504
+brain/subCountermeasures 19199 17272 17164 11486 11155 11340
+brain/subCurrentNav 2577 2316 2308 1229 1356 1286
+brain/subDeepTransit 9882 10825 10572 5363 5886 5632
+brain/subDuel 4688 5304 5123 2552 2187 2587
+brain/subEnergyNav 8262 7376 8295 3205 3524 3466
+brain/subHardNav 6894 7943 6591 2728 2568 2298
+brain/subMarginSweep 7885 7497 7910 3365 2994 3413
+brain/subNav3d 5925 5747 5562 2791 2694 2904
+brain/subNavRoute 2672 2414 2824 1796 1855 1905
+brain/subReactNav 7078 7332 6931 3513 3550 3367
+brain/subReconcileNav 6570 7214 7205 2860 3210 2800
+brain/subRighting 561 598 541 339 355 314
+brain/subSquad 1899 1823 1596 1159 1285 1093
+brain/subStations 588 603 660 402 459 485
+brain/subStationsNavSonar 5551 5384 4884 3036 2898 2951
+brain/subTask 982 1215 915 493 508 424
+brain/subTerrain3dNav 4527 4449 4999 2145 2779 2891
+brain/subTournament 1968 1841 1981 1124 1166 1224
+brain/surfacePilot 1452 1372 1512 864 926 994
+brain/tunedRule 2056 2303 2147 1407 1308 1423
+engine/frameDirty 399 342 361 218 310 259
+physics/control/controlStateSpace 6973 6492 6044 2131 1939 1685
+physics/mechanics/bomber 218 240 236 176 152 174
+physics/mechanics/froudeScale 623 654 651 462 445 444
+physics/mechanics/subActuators 766 727 712 436 393 407
+physics/mechanics/subModel6dof 400 424 382 196 205 260
+physics/mechanics/subNeeds 839 800 743 482 399 476
+render/aquarelle 52 47 59 41 39 34
+render/seaOgreView 364 342 321 302 277 271
+render/subAquarium3dMarks 1820 1760 1558 1002 980 958
+render/subAquariumCaptain 8006 7701 7526 3319 3537 3451
+render/subAquariumEvents 75292 69267 73343 37613 37389 34631
+render/subAquariumFish 1894 1995 2250 1376 1395 1417
+tools/roundhouse/conservationReach 306 292 251 205 210 190
+tools/roundhouse/geostatsDevice 42 43 48 36 33 34
+tools/roundhouse/starKeys 102 120 116 91 94 95
+tools/selfPlaySubTactics 2047 1662 1957 1156 1277 1060
+tools/ship/asciiExternal 41 41 39 33 28 36
+tools/ship/asciiFrames 49 38 40 34 30 28
+tools/ship/bomberBoomZoom 5077 4806 4827 2588 2667 2771
+tools/ship/bomberDiveShape 3230 3331 3232 2334 2371 2278
+tools/ship/bomberGunDive 6163 6871 6963 3681 3710 3695
+tools/ship/bomberJetClass 4116 3896 4189 2757 2781 2981
+tools/ship/bomberJetReattack 4133 4160 4008 2316 2406 2220
+tools/ship/bomberJetSecondPass 1854 1696 2175 1007 1235 1326
+tools/ship/bomberJetSlide 2114 2147 2064 1333 1130 1256
+tools/ship/bomberReattackHeading 3553 3158 3264 2005 2003 1757
+tools/ship/bomberReattackLineup 5212 4736 4605 2601 2238 2937
+tools/ship/bomberReattackRecord 3579 3381 3080 2071 1690 1858
+tools/ship/bomberReattackStraight 5075 6157 4851 3545 3405 2829
+tools/ship/bomberSecondPassPhase 2342 2446 2651 1772 1910 1662
+tools/ship/bomberShortDive 7777 7798 7291 3954 4270 3830
+tools/ship/bomberSyncDive 3765 3909 4461 2097 2268 2234
+tools/ship/brainLights 101 112 99 70 80 71
+tools/ship/bunNative 62 62 60 42 41 42
+tools/ship/cameraEffects 159 180 144 118 122 115
+tools/ship/cameraKeys 147 158 143 110 117 129
+tools/ship/circuitBias 15182 15330 16756 7677 8947 8555
+tools/ship/constShift 6435 6438 6563 4058 3568 4235
+tools/ship/deadImportScan 3667 3906 4103 2848 2684 3051
+tools/ship/deviceGravity 295 348 360 283 275 284
+tools/ship/domAnimation 408 379 370 275 300 264
+tools/ship/domDisintegrate 350 296 354 245 252 272
+tools/ship/fsr2Coverage 3785 3811 3829 915 846 907
+tools/ship/gaugeClip 8365 7853 7784 5372 4789 4762
+tools/ship/gaugeFaults 1727 1612 1407 1083 966 944
+tools/ship/grassField 204 169 199 159 162 157
+tools/ship/headToHead 2597 2467 2575 2021 2004 1923
+tools/ship/headToHead24 2991 2854 2884 2316 2178 2226
+tools/ship/headToHead30 2018 1872 1754 1560 1424 1290
+tools/ship/headToHead4 901 844 833 683 743 667
+tools/ship/headToHead6 8888 9658 8839 6500 6390 5937
+tools/ship/headToHead9 10593 9739 9446 8292 7810 7717
+tools/ship/inverseSolve 336 348 315 230 247 249
+tools/ship/loopScope 52 53 51 42 41 41
+tools/ship/moduleHistory 8157 9372 9368 7628 8037 7730
+tools/ship/needsHead 5124 5253 5723 4016 4250 4661
+tools/ship/persistTruth 42 45 50 33 39 32
+tools/ship/plannerBaseline 4963 4614 5103 2243 2767 2819
+tools/ship/plannerChoose 12394 11486 11327 6378 6589 6300
+tools/ship/plannerConfirm 2770 2957 2443 1517 1499 1239
+tools/ship/plannerNoise 4749 5291 4837 2968 2984 3131
+tools/ship/plannerReplicate 5051 4792 5066 2571 2684 2781
+tools/ship/plannerRetune 5965 6005 5488 2946 2700 2661
+tools/ship/populationGPU 51 51 53 35 34 33
+tools/ship/ruleMove 3099 2948 2602 2308 1788 2054
+tools/ship/runnerCallers 3899 3969 3812 1345 1325 1475
+tools/ship/sourceScan 6469 6884 6549 5026 5368 5363
+tools/ship/splatRoundTrip 278 245 265 191 185 232
+tools/ship/spriteSheetImport 36 46 36 29 30 27
+tools/ship/subAvoidStudy 1586 1709 1948 939 1122 1043
+tools/ship/subCrabReplicateStudy 2789 2778 2862 1704 1551 1669
+tools/ship/subCurrentStudy 2426 2682 2957 1330 1727 1880
+tools/ship/subEnergyAdaptiveStudy 5875 6067 5883 2580 2538 2571
+tools/ship/subGiveWayStudy 5915 6333 5783 2484 2717 2140
+tools/ship/subHardNavStudy 3324 3536 3351 1438 1586 1538
+tools/ship/subMissionStudy 4732 4657 4527 2009 2017 2137
+tools/ship/subNavPlusStudy 7225 8288 7842 3846 4172 3785
+tools/ship/subShipAwareStudy 3523 3118 3551 1614 1639 1632
+tools/ship/subTrafficFixStudy 4707 4923 5332 1855 1923 1955
+tools/ship/subTurnSweepStudy 5697 6049 6437 2962 2964 3018
+tools/ship/takeAfterAction 5047 5031 5102 3349 3647 3496
+tools/ship/takeAmmoStudy 1867 1775 1745 1120 1020 953
+tools/ship/takeCounterfactual 18540 17703 19922 10733 11074 11711
+tools/ship/takeDecisionCircuit 8611 8128 8615 4648 4683 5194
+tools/ship/takeEvadeDose 15063 14487 14067 7406 8324 7751
+tools/ship/takeEvadeSeat 5341 4716 4822 3076 2922 3180
+tools/ship/takeFlyVsSine 6933 7031 7328 4180 4066 3659
+tools/ship/takeFlyWiredGunnerVsPilot 4079 4229 3923 2106 1929 1791
+tools/ship/takeFlyWiredHelm 4252 3907 4310 2141 1813 1907
+tools/ship/takeFlyWiredHelmAxes 9622 8765 9186 5661 6471 6129
+tools/ship/takeFlyWiredHelmFix 4035 4418 4322 2233 2250 2128
+tools/ship/takeFlyWiredHelmNoCannon 7850 6919 7923 4022 4598 4239
+tools/ship/takeFlyWiredNext 4542 4312 4099 1446 1354 1465
+tools/ship/takeFlyWiredPilot 8088 7332 9250 5752 6036 6794
+tools/ship/takeKitGrid 5275 5819 5334 3696 4234 4067
+tools/ship/takeLc11Gunner 8374 8039 8216 4847 4350 5853
+tools/ship/takePlacesControl 4460 4708 4441 1898 1936 1772
+tools/ship/takeSineHelmNoCannon 7348 7205 7737 4142 4135 3943
+tools/ship/takeSteerCannon 8740 8852 8257 4950 4541 4063
+tools/ship/takeSubShipAgreeMate 4036 3955 4052 2207 2220 2301
+tools/ship/takeSubShipMateAbeam 2298 2334 2151 1195 1228 1049
+tools/ship/takeSubTournament 7257 6931 7718 3480 4544 4668
+tools/ship/takeTankDropout 5362 5572 6048 4466 4443 4826
+tools/ship/tankTurnAwayStudy 8582 7726 8506 3504 3489 4253
+tools/ship/tournamentDogfight 3321 3337 3282 1997 2226 2086
+tools/ship/trainNeedsCircuit 7366 7320 7137 4719 4908 4055
+tools/ship/trainTurretSeatToday 9251 9067 8708 5816 5938 5484
+tools/ship/tuneWide 7448 7828 6604 4795 4120 5245
+tools/subDropout 2456 2510 2595 1603 2006 2051
+ui/svgPath 82 77 67 55 54 55
+`.trim().split("\n").map((l) => { const [g, ...ms] = l.trim().split(" "); return [g + "-selfcheck.mjs", { before: ms.slice(0, 3).map(Number), runs: ms.slice(3).map(Number) }]; }));
+    const STALE_AT_V4953 = Object.freeze([
+        Object.freeze({ gate: "physics/statmech/ising-selfcheck.mjs", runs: Object.freeze([3270, 4144, 3330]) }),
+        Object.freeze({ gate: "tools/roundhouse/configContract-selfcheck.mjs", runs: Object.freeze([2298, 2389, 2276]) }),
+        Object.freeze({ gate: "tools/ship/boundaryLint-selfcheck.mjs", runs: Object.freeze([2348, 2263, 3555]) }),
+        Object.freeze({ gate: "tools/ship/headToHead87-selfcheck.mjs", runs: Object.freeze([1129, 1143, 1107]) }),
+        Object.freeze({ gate: "tools/ship/wasmDoors-selfcheck.mjs", runs: Object.freeze([1191, 1185, 1209]) }),
+    ]);
     const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
-    const named = [...STALE_AT_V3851.map((e) => ({ gate: e.gate, runs: e.v3851CodeRuns })), ...STALE_AT_V4860, ...STALE_AT_V4871, ...STALE_AT_V4950];
-    const explained = (x) => named.some((e) => e.gate === x.k && e.runs.length >= 3 &&
+    const named = [...STALE_AT_V3851.map((e) => ({ gate: e.gate, runs: e.v3851CodeRuns })), ...STALE_AT_V4860, ...STALE_AT_V4871, ...STALE_AT_V4950, ...STALE_AT_V4953];
+    const byRuns = (x) => named.find((e) => e.gate === x.k && e.runs.length >= 3 &&
         Math.abs(med(e.runs) - x.s) / x.s <= 0.10 && x.g >= 1.5 * med(e.runs));
+    // how much faster the code itself made a gate: 1 unless it was run three times each way and the two sets do not overlap
+    const factorOf = (e) => e && e.before.length === 3 && e.runs.length === 3 && Math.min(...e.before) > Math.max(...e.runs) ? med(e.before) / med(e.runs) : 1;
+    const byCode = (x, e = FASTER_AT_V4953.get(x.k)) => x.g < 2 * x.s * factorOf(e);
+    const explained = (x) => !!byRuns(x) || byCode(x);
     const gateHigherUnexplained = cmp.filter((x) => x.r >= 2 && x.g > x.s && !explained(x)).length;
     ok(`  and it is overwhelmingly ONE-directional -- the sweep reads higher in ${sweepHigher} of the ${sweepHigher + gateHigher}, which growth and an eight-wide sweep both explain`,
         // *** v4647o -- THE 10x BAR WAS MEASURED AT 85:6 AND A REPAIR BROKE IT. ***
@@ -237,13 +427,20 @@ const rows = real.map((k) => ({ k, g: G.timings[k], s: S.timings[k], r: ratioOf(
     const againstGrain = cmp.filter((x) => x.r >= 2 && x.g > x.s);
     const unexplained = againstGrain.filter((x) => !explained(x));
     report(`v4576 measured ${GATE_HIGHER_V4576} disagreements where gate-timings was the larger; ${gateHigher} now, ` +
-        `${gateHigher - unexplained.length} of them explained by v3851's own code re-run on this box (STALE_AT_V3851)`);
+        `${againstGrain.filter(byRuns).length} of them explained by three runs alone, ${againstGrain.filter((x) => !byRuns(x) && byCode(x)).length} by the old code run beside the new (v4953)`);
     ok(`  and the ones running the other way -- where the OLDER full-suite record is the larger, which neither growth nor load explains -- RATCHET DOWN from v4576's ${GATE_HIGHER_V4576}`,
         unexplained.length <= GATE_HIGHER_V4576,
         unexplained.map((x) => `${path.basename(x.k)} ${x.g}>${x.s}`).join(", ") +
             (againstGrain.length > unexplained.length ? `; EXPLAINED, not counted: ` + againstGrain.filter(explained)
-                .map((x) => `${path.basename(x.k)} ${x.g}>${x.s} (re-run here: median ${med(named.find((e) => e.gate === x.k).runs)})`).join(", ") : "") +
+                .map((x) => `${path.basename(x.k)} ${x.g}>${x.s} (${byRuns(x) ? `re-run here: median ${med(byRuns(x).runs)}` : `its code ${factorOf(FASTER_AT_V4953.get(x.k)).toFixed(2)}x faster`})`).join(", ") : "") +
             ` -- ${cmp.length} of ${rows.length} comparisons are alone-against-alone; the rest set a LOADED reading beside a serial one`);
+    // v4953 -- the table and the rule that reads it, each held where neither can be loosened unseen.
+    const table = [...FASTER_AT_V4953], gone = table.filter(([k]) => !fs.existsSync(path.join(ENG, k))).map(([k]) => k), weak = table.filter(([, e]) => factorOf(e) < 1.2).map(([k]) => k);
+    ok("  the old code's runs: every gate in v4953's table is in the tree, was run three times each way, and was at least 1.2x slower with the old code, every old run slower than every new one",
+        table.length >= 160 && gone.length === 0 && weak.length === 0, `${table.length} gates` + (gone.length ? `; not in the tree: ${gone.join(", ")}` : "") + (weak.length ? `; do not say so: ${weak.join(", ")}` : ""));
+    const e15 = { before: [1500, 1520, 1480], runs: [1000, 1010, 990] }, lap = { before: [1500, 1520, 1000], runs: [1000, 1010, 990] };
+    ok("  CONTROL: a gate 1.5x faster by its code is explained at 2.99x under the record and not at 3x; with no runs, or runs that overlap, 2x is not explained",
+        byCode({ g: 2990, s: 1000 }, e15) && !byCode({ g: 3000, s: 1000 }, e15) && !byCode({ g: 2000, s: 1000 }, null) && !byCode({ g: 2000, s: 1000 }, lap) && byCode({ g: 1999, s: 1000 }, null));
     // *** AND "OVERWHELMINGLY" IS QUANTIFIED IN A SECOND ROW, BECAUSE A THRESHOLD CANNOT POLICE ITSELF. ***
     // v4647o: that is now the row carrying the strength, since the bar above is a direction rather than a
     // multiplier. Loosening the bar above from `> 10 * gateHigher` to `> 0` went 0-RED in sabotage: an assertion weakened
