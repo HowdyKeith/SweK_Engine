@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "id": "verify-6569988b-tqnzru",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-26T18:09:30Z",
+ "commit": "6569988b16e04ba01aa348918d97d4468e3562d1",
+ "by": "vm",
+ "shipVersion": "v4953",
+ "afterVerdict": true,
+ "timeoutS": 14000,
+ "note": "v4953: every open branch merged. In the sandbox: SHIP on 583dd43f8, then only its timing record and one header line, and afterVerdict 124 of 124 green on this commit."
+}
