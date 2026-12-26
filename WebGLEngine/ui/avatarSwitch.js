@@ -138,6 +138,18 @@ export const MODES = [
     // kind (a non-WebGL surface) and before the stage, and so it carries no `heavy`, no `needs` and no `needsWebGPU`.
     { id: "fly", label: "\ud83e\udeb0", title: "Fly -- a fruit fly made of rules, painted in software: takes off on an error, sings while talking, grooms when idle, and replays what hand-written flies did in the escape environment", kind: "frame",
       src: "/fly-avatar.html?embed=1" },
+    // 2026-12-24 -- docs/fly-real.md: the lifelike fly, right after today's painted one and doing the same things at the same moments (both read
+    // ui/flyAvatarDrive.mjs). The body is the published flybody model in vendor/flybody (Apache-2.0), 2.5 MB, drawn on the graphics card while it moves
+    // and not at all once it stands still. Where the model is missing the painted fly stands in here; where there is no WebGL2 or no graphics card the
+    // page itself hands its frame to the painted fly. No `heavy`: nothing recurs while it rests, and the download is a fifth of the talking head's.
+    { id: "flyreal", label: "\ud83d\udd2c", title: "Real fly -- the published fruit fly model with skin, bristles and clear wings: does what the painted fly does, and a click on it opens a larger view", kind: "frame",
+      src: "/fly-real.html?embed=1", needs: "/vendor/flybody/fly.bin",
+      otherwise: { needs: "/fly-avatar.html", src: "/fly-avatar.html?embed=1", title: "Fly -- the painted fly, standing in for the lifelike one: its model is not in vendor/flybody" } },
+    // 2026-12-24 -- docs/fly-real-male.md: the male beside her, on the same page and from the same two files. render/flyRealMale.mjs makes him from her by rule (no
+    // published body of a male was found): smaller, a shorter abdomen that ends round and dark, a comb on each front foot. The song for "talking" is his.
+    { id: "flyrealmale", label: "\u2642", title: "Real fly, male -- the lifelike fly as a male: smaller, a short abdomen that ends round and dark, a comb on each front foot; does what the female does, and a click on him opens a larger view", kind: "frame",
+      src: "/fly-real.html?embed=1&fly=male", needs: "/vendor/flybody/fly.bin",
+      otherwise: { needs: "/fly-avatar.html", src: "/fly-avatar.html?embed=1", title: "Fly -- the painted fly, standing in for the lifelike male: the model he is made from is not in vendor/flybody" } },
     // 2026-12-23 -- two figures at once: the left one is the AI, the right one listens and joins in.
     { id: "duet", label: "\ud83d\udc65", title: "Two avatars \u2014 the AI and a listener who nods along, with a high five when the news is good", kind: "frame",
       src: "/avatar-duet.html?embed=1", needs: "/vendor/emotes/pack/Emotes.glb" },

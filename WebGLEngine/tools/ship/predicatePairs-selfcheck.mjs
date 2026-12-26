@@ -182,8 +182,9 @@ console.log("\n4. the widest rule in the tree, checked in the direction nobody c
     // their lines with the orrery's records (read off orrery.json against main d46faf494, body by body); three new licence files, landing in the bake as this row expects.
     // 2026-12-22: 37 -> 39, vendor/handcraft/LICENSE and vendor/emotes/LICENSE -- kevintngo's MIT grants, vendored for finger-layer.html; two new bodies' licences.
     // 2026-12-23: 39 -> 40, vendor/visi/LICENSE -- joshkim456/visi's MIT grant, vendored with the Visi avatar choice.
+    // 2026-12-24: 40 -> 41, vendor/flybody/LICENSE -- TuragaLab/flybody's Apache-2.0 grant, vendored with the real fly's avatar choice.
     ok("!! ...and the constraint costs the rule NOTHING: every vendored licence is still matched",
-        vendorLicences === 40, `${vendorLicences} of 40 -- measured before the change and after, again at the Racing city 0 re-bake, and again when xatlas, draco-encoder and three-webgpu-r185 arrived`);
+        vendorLicences === 41, `${vendorLicences} of 41 -- measured before the change and after, again at the Racing city 0 re-bake, and again when xatlas, draco-encoder and three-webgpu-r185 arrived`);
     ok("...and one owner holds the rule, so the two copies cannot drift",
         // NOT a source pattern -- the first version of this row matched the exact `export { x } from "y"` line
         // and went red the moment that had to become an import plus an export, which it did, because a

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SweK &middot; Real Fly (the published fruit fly model, moving)</title>
+<meta name="demo:title" content="Real Fly" />
+<meta name="demo:desc" content="A lifelike fruit fly, female or male: the published flybody model with skin, bristles and clear wings, that stands, cleans itself, walks, feeds, sings and flies. Both are also choices in the avatar corner, where they do what the host says." />
+<style>
+  html,body { margin:0; height:100%; background:#05070d; overflow:hidden; color:#d5e2f3; font:13px/1.45 system-ui,"Segoe UI",Roboto,sans-serif; }
+  #wrap { position:absolute; inset:0 320px 0 0; }
+  body.embed #wrap { inset:0; }
+  canvas#fly { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; outline:none; }
+  canvas#fly:active { cursor:grabbing; }
+  body.embed canvas#fly { cursor:pointer; touch-action:auto; }
+  canvas#fly:focus-visible { box-shadow:inset 0 0 0 2px #6fa8dc; }
+  #side { position:absolute; top:0; right:0; bottom:0; width:320px; box-sizing:border-box; padding:18px 18px 22px; overflow:auto; background:#0a0f18; border-left:1px solid #1b2636; }
+  body.embed #side, body.embed #note { display:none; }
+  h1 { font-size:18px; font-weight:600; margin:0 0 2px; color:#f1f6fd; letter-spacing:-.01em; }
+  .sub { margin:0 0 16px; color:#8fa5c0; }
+  h2 { font-size:12px; font-weight:600; margin:18px 0 7px; color:#a9bdd6; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  button, select { font:inherit; color:#d5e2f3; background:#131c2a; border:1px solid #26374e; border-radius:6px; padding:5px 10px; cursor:pointer; }
+  button:hover, select:hover { border-color:#4a6d96; }
+  button[aria-pressed="true"] { background:#21456b; border-color:#5b91c9; color:#fff; }
+  button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline:2px solid #6fa8dc; outline-offset:1px; }
+  select { max-width:100%; }
+  #controls[inert] { opacity:.45; }
+  input[type=range] { accent-color:#5b91c9; width:130px; }
+  #now { min-height:20px; margin-top:10px; color:#8fa5c0; font-variant-numeric:tabular-nums; }
+  a { color:#8fc1f2; }
+  details { margin-top:18px; border-top:1px solid #1b2636; padding-top:12px; }
+  summary { cursor:pointer; color:#a9bdd6; font-weight:600; font-size:12px; }
+  details p { margin:9px 0 0; color:#9fb2c9; }
+  details pre { white-space:pre-wrap; overflow-wrap:anywhere; color:#8094ad; font:11px/1.4 ui-monospace,Menlo,Consolas,monospace; }
+  #note { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); max-width:340px; padding:18px 20px; background:#0d1420; border:1px solid #26374e; border-radius:10px; text-align:center; }
+  #note[hidden] { display:none; }
+  #note p { margin:0 0 12px; }
+  @media (max-width:760px) { #wrap { inset:0 0 46% 0; } #side { top:54%; left:0; width:auto; border-left:0; border-top:1px solid #1b2636; padding:14px; } }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="fly" tabindex="0" role="img" aria-label="A lifelike fruit fly"></canvas><div id="note"><p id="noteText">Loading the fly</p><div class="row" id="noteRow" style="justify-content:center"></div></div></div>
+<div id="side">
+  <h1>Real fly</h1>
+  <p class="sub">Drag to turn it, scroll to come closer.</p>
+  <div id="controls" inert>
+  <h2>Which fly</h2>
+  <div class="row" id="flies"></div>
+  <h2>What it does</h2>
+  <div class="row" id="states"></div>
+  <div class="row" style="margin-top:8px"><label for="gait">walking speed</label> <input id="gait" type="range" min="0.5" max="3" step="0.1" value="1" /></div>
+  <h2>View</h2>
+  <div class="row" id="views"></div>
+  <h2>Replay an episode</h2>
+  <div class="row"><select id="episode" aria-label="episode"></select> <button id="play">play</button> <button id="stop">stop</button></div>
+  <div id="now" aria-live="off"></div>
+  </div>
+  <details id="about"><summary>About this fly</summary></details>
+</div>
+<script type="module">
+import { createDrive, REPLAY_TICK_MS } from "/ui/flyAvatarDrive.mjs";
+import { mappingLines, replayLines } from "/ui/flyAvatarText.mjs";
+import * as FA from "/render/flyActivity.mjs";
+import { graphicsCard } from "/render/flyRealLook.mjs";
+import { createStage, loadParts, LOAD_MS } from "/ui/flyRealStage.mjs";
+import { VIEWS, EL, FOV } from "/ui/flyRealPace.mjs";
+import { STATE_WORDS, VIEW_WORDS, FLY_WORDS, CREDIT, ABOUT, ABOUT_HIM, SLOW } from "/ui/flyRealText.mjs";
+
+const params = new URLSearchParams(location.search), embed = params.get("embed") === "1";
+let soft = params.get("soft") === "1";            // draw even without a graphics card: slow, and there for the gates
+if (embed) document.body.classList.add("embed");
+const el = (id) => document.getElementById(id), drive = createDrive(), T0 = performance.now(), larger = () => (who === "male" ? "/fly-real.html?fly=male" : "/fly-real.html");
+let who = params.get("fly") === "male" ? "male" : "female", canvas = el("fly");      // the fly that is wanted; real.fly is the one on the screen
+const real = window.__flyReal = { ready: false, embed, soft, fly: "", card: null, painted: false, why: "", replay: "", replayError: "", loadMs: null, firstMs: null, stage: null, drive, get stats() { return this.stage ? this.stage.stats : null; } };
+let stage = null, held = null, gait = 1, replayTimer = 0, turn = 0, wish = 0, coming = null;      // wish counts what the fly was asked for, by a reader or the host; coming is the wish whose episode is still being loaded
+
+/** What the host says: the same two messages as today's fly, through the same drive (same origin only). One that gives the fly something to do ends an episode, and so it ends the loading of one. */
+function hear(msg) { const now = performance.now(), took = drive.message(msg, now); if (took && ["move", "talking"].includes(drive.stateAt(now).source)) wish++; if (took && stage) stage.wake(); return took; }
+addEventListener("message", (e) => { if (e.origin !== location.origin || !e.data || typeof e.data !== "object") return; hear(e.data); });
+
+/** Today's painted fly stands in: in the avatar's frame at once, on this page if the reader wants it. */
+function standIn(why) {
+    real.why = why; if (embed) { location.replace("/fly-avatar.html?embed=1"); return; }
+    say(why, [["open the painted fly", () => { location.href = "/fly-avatar.html"; }], ...(real.card && real.card.webgl2 && !soft ? [["draw it anyway", () => { soft = real.soft = true; begin(); }]] : [])]);
+}
+function say(text, buttons = []) { el("note").hidden = !text; el("noteText").textContent = text; el("noteRow").replaceChildren(...buttons.map(([t, f]) => { const b = document.createElement("button"); b.textContent = t; b.addEventListener("click", f); return b; })); }
+
+const doing = (now) => (held && !embed ? { state: held.state, t0: held.t0, gait: held.state === "walk" ? gait : 1, source: "button", tick: -1 } : drive.stateAt(now));
+let saidAt = 0, saidWhat = "";
+function onTick(now) {
+    // after a long idleness the fly acts out a recorded episode, as today's fly does
+    if (!held && coming !== wish && drive.wantReplay(now)) { const all = [...FA.EPISODES, ...FA.TRAINED_PICKER]; startReplay(all[Math.floor(now / 1000) % all.length], now); }
+    if (embed || !stage || now - saidAt < 200) return; saidAt = now; const s = stage.stats, what = `${(STATE_WORDS[s.state] || ["", s.state])[1]}${s.source === "replay" ? `, in the replay of ${real.replay.replace("/", ", seed ")}` : ""}`; if (what !== saidWhat) { saidWhat = what; el("now").textContent = `Now: ${what}`; for (const b of el("states").children) b.setAttribute("aria-pressed", String(!!held && b.dataset.state === held.state)); }
+}
+
+let baked = null;
+const readBaked = () => (baked ||= fetch(FA.TRAINED_FILE).then((r) => { if (!r.ok) throw new Error(`${FA.TRAINED_FILE}: ${r.status}`); return r.json(); }).catch((e) => { baked = null; throw e; }));
+/** Loads an episode and acts it out, unless something else was asked for while it was loading: the last wish counts. */
+async function startReplay({ kind, seed }) {
+    const mine = coming = ++wish; drive.stopReplay(performance.now()); clearTimeout(replayTimer); real.replay = "";
+    try {
+        const ep = FA.isTrained(kind) ? FA.trainedEpisode(await readBaked(), `${kind}/${seed}`) : await FA.recordEpisode(kind, seed); if (mine !== wish) return 0;
+        const line = FA.timelineOf(ep); held = null; real.replay = `${kind}/${seed}`; real.replayError = "";
+        drive.startReplay(line, performance.now()); replayTimer = setTimeout(() => { if (!drive.replaying(performance.now())) real.replay = ""; }, line.ticks * REPLAY_TICK_MS + 250); if (stage) stage.wake(); return line.ticks;
+    } catch (e) { if (mine === wish) real.replayError = String((e && e.message) || e).slice(0, 200); return 0; } finally { if (mine === wish) coming = null; }
+}
+real.replayNow = (kind, seed) => startReplay({ kind, seed }); real.hold = (state) => { wish++; held = state ? { state, t0: performance.now() } : null; if (stage) stage.wake(); }; real.send = hear;
+
+const loaded = {}, partsOf = (fly, limit) => (loaded[fly] ||= loadParts({ fly, limit }).catch((e) => { delete loaded[fly]; throw e; }));
+/** Loads the fly that is wanted. A fly that is already on the screen stays there, and can be turned, until the first picture of the other is there; then the other takes its place, seen from the same spot and doing the same. Without a card it
+ *  stands still meanwhile, because its pictures would keep the machine from preparing the other, and the page says what it is waiting for. The other has four times as long to load as a first fly has: nobody looks at an empty page. */
+async function begin() {
+    const mine = ++turn, fly = who, t0 = mine === 1 ? T0 : performance.now(), old = stage; let next = null, sheet = null; if (old && fly === real.fly) { old.rest(false); return say(""); } if (!old) say(embed ? "" : "Loading the fly");
+    const late = () => { if (mine === turn) return false; if (next) next.stop(); if (sheet && sheet !== canvas) sheet.remove(); return true; };
+    try {
+        real.card = graphicsCard(); if (!real.card.webgl2) return standIn("This browser cannot draw the fly: it has no WebGL2."); if (real.card.software && !soft) return standIn(SLOW);
+        if (old && soft) { old.rest(true); say(`Loading the ${FLY_WORDS[fly]}`); }
+        const parts = await partsOf(fly, old ? 4 * LOAD_MS : LOAD_MS); if (late()) return; const loadMs = performance.now() - t0;
+        if (old) { sheet = canvas.cloneNode(false); canvas.before(sheet); } else sheet = canvas; sheet.setAttribute("aria-label", `A lifelike fruit fly, ${FLY_WORDS[fly]}${embed ? ". Opens the larger view." : ""}`);
+        next = await createStage({ canvas: sheet, parts, soft, view: old ? old.camera : embed ? VIEWS.panel : VIEWS.whole, stateAt: doing, onTick: (now) => { if (stage === next) onTick(now); } }); if (!old) stage = next;
+        const first = () => {
+            if (late()) return; if (!next.stats.shown) return requestAnimationFrame(first);
+            if (old) { next.setView(old.camera); old.stop(); canvas.remove(); } canvas = sheet; stage = real.stage = next; real.fly = fly; eyes.disconnect(); eyes.observe(canvas); fit(); if (old) hands();
+            real.loadMs = loadMs; real.firstMs = performance.now() - t0; real.ready = true; window.__flyRealReady = true; document.body.dataset.fly = "ready"; el("controls").inert = false; say("");
+        }; requestAnimationFrame(first);
+    } catch (e) {
+        if (late()) return; const why = String((e && e.message) || e).slice(0, 160); console.warn("fly-real: " + why); if (!old) return standIn("The fly could not be loaded: " + why);
+        if (sheet) sheet.remove(); old.rest(false); want(real.fly); say(`The ${FLY_WORDS[fly]} could not be loaded: ${why}`, [["close", () => say("")]]);
+    }
+}
+
+const fit = () => { const r = canvas.getBoundingClientRect(); if (stage && r.width > 1 && r.height > 1) stage.resize(r.width, r.height, devicePixelRatio || 1); }, eyes = new ResizeObserver(fit); addEventListener("resize", fit);
+/** Says which fly is wanted: in the address, on the buttons, and by the words that are only about him. */
+function want(fly) {
+    who = fly; const here = new URL(location.href); if (who === "male") here.searchParams.set("fly", "male"); else here.searchParams.delete("fly"); if (here.href !== location.href) history.replaceState(null, "", here);
+    for (const b of el("flies").children) b.setAttribute("aria-pressed", String(b.dataset.fly === who)); for (const e of document.querySelectorAll("#about .him")) e.hidden = who !== "male";
+}
+
+/** Drag turns, the wheel and two fingers come closer, and so do the keys. */
+function hands() {
+    const at = new Map(); let gap = 0; const clampFov = (f) => Math.max(FOV[0], Math.min(FOV[1], f));
+    canvas.addEventListener("pointerdown", (e) => { at.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); gap = 0; });
+    canvas.addEventListener("pointermove", (e) => {
+        const p = at.get(e.pointerId); if (!p || !stage) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; at.set(e.pointerId, [e.clientX, e.clientY]); const c = stage.camera;
+        if (at.size === 1) stage.setView({ az: c.az - dx * 0.0075, el: Math.max(EL[0], Math.min(EL[1], c.el + dy * 0.0075)) });
+        else { const [a, b] = [...at.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap > 0 && g > 0) stage.setView({ fov: clampFov(c.fov * gap / g) }); gap = g; }
+    });
+    for (const n of ["pointerup", "pointercancel"]) canvas.addEventListener(n, (e) => { at.delete(e.pointerId); gap = 0; });
+    canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (stage) stage.setView({ fov: clampFov(stage.camera.fov * Math.exp(Math.max(-200, Math.min(200, e.deltaY)) * 0.0014)) }); }, { passive: false });
+    canvas.addEventListener("keydown", (e) => { const c = stage && stage.camera, k = { ArrowLeft: { az: 0.12 }, ArrowRight: { az: -0.12 }, ArrowUp: { el: 0.08 }, ArrowDown: { el: -0.08 }, "+": { z: 0.9 }, "=": { z: 0.9 }, "-": { z: 1.11 } }[e.key]; if (!c || !k) return; e.preventDefault(); stage.setView({ az: c.az + (k.az || 0), el: Math.max(EL[0], Math.min(EL[1], c.el + (k.el || 0))), fov: clampFov(c.fov * (k.z || 1)) }); });
+}
+
+if (embed) {
+    const open = () => window.open(larger(), "_blank", "noopener"); canvas.title = "Open the larger view"; canvas.setAttribute("role", "button");
+    canvas.addEventListener("click", open); canvas.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+} else {
+    const button = (text, data, f) => { const b = document.createElement("button"); b.textContent = text; Object.assign(b.dataset, data); b.addEventListener("click", f); return b; };
+    for (const [f, w] of Object.entries(FLY_WORDS)) el("flies").append(button(w, { fly: f }, () => { if (f !== who) { want(f); begin(); } }));
+    for (const [s, [w]] of Object.entries(STATE_WORDS)) { const b = button(w, { state: s }, () => { drive.stopReplay(performance.now()); real.replay = ""; real.hold(s); saidWhat = ""; saidAt = 0; }); b.setAttribute("aria-pressed", "false"); el("states").append(b); }
+    for (const [v, w] of Object.entries(VIEW_WORDS)) el("views").append(button(w, { view: v }, () => { if (stage) stage.setView(VIEWS[v]); }));
+    el("gait").addEventListener("input", (e) => { gait = Number(e.target.value); if (stage) stage.wake(); });
+    for (const e of [...FA.EPISODES, ...FA.TRAINED_PICKER]) { const o = document.createElement("option"); o.value = `${e.kind}/${e.seed}`; o.textContent = `${e.kind}, seed ${e.seed}${FA.isTrained(e.kind) ? " (trained)" : ""}`; el("episode").append(o); }
+    el("play").addEventListener("click", () => { const [kind, seed] = el("episode").value.split("/"); held = null; saidWhat = ""; startReplay({ kind, seed: Number(seed) }); }); el("stop").addEventListener("click", () => { wish++; drive.stopReplay(performance.now()); real.replay = ""; held = null; saidWhat = ""; if (stage) stage.wake(); });
+    hands();
+    const p = (text) => { const e = document.createElement("p"); e.textContent = text; return e; }, credit = p(`${CREDIT.line} ${CREDIT.paper} `); CREDIT.links.forEach(([t, href], i) => { const a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.textContent = t; if (i) credit.append(", "); credit.append(a); });
+    const pre = document.createElement("pre"); pre.textContent = [...mappingLines(), "", ...replayLines()].join("\n"); const him = ABOUT_HIM.map(p); for (const e of him) e.className = "him";
+    el("about").append(credit, ...ABOUT.map(p), ...him, p("In the avatar corner it does what the host says, by the same table as the painted fly:"), pre); want(who);
+}
+begin();
+</script>
+</body>
+</html>

@@ -7,6 +7,14 @@
  "budgetMs": 3000,
  "lastRun": 72,
  "heldOutliers": {
+  "tools/ship/pageSections-selfcheck.mjs": {
+   "ms": 10180,
+   "at": "2026-12-18T14:11:14.315Z",
+   "side": "slow",
+   "since": "2026-12-18T14:11:14.315Z",
+   "count": 1,
+   "median": 3631
+  },
   "tools/ship/flyCompass-selfcheck.mjs": {
    "ms": 70192,
    "at": "2026-12-18T17:05:18.682Z",
@@ -11121,6 +11129,31 @@
    "code": 0,
    "priorMs": 20014,
    "at": "2026-09-09T17:59:42.840Z"
+  },
+  {
+   "gate": "tools/ship/flyReal-selfcheck.mjs",
+   "ms": 23486,
+   "code": 0,
+   "at": "2026-12-24T20:33:36.355Z"
+  },
+  {
+   "gate": "tools/ship/flyRealCost-selfcheck.mjs",
+   "ms": 60967,
+   "code": 0,
+   "at": "2026-12-24T20:35:33.086Z"
+  },
+  {
+   "gate": "tools/ship/flyRealMale-selfcheck.mjs",
+   "ms": 10932,
+   "code": 0,
+   "at": "2026-12-24T23:58:20.726Z"
+  },
+  {
+   "gate": "tools/ship/flyRealRun-selfcheck.mjs",
+   "ms": 110279,
+   "code": 0,
+   "priorMs": 107792,
+   "at": "2026-12-25T06:19:07.769Z"
   }
  ]
 }

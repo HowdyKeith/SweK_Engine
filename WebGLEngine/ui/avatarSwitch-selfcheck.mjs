@@ -68,9 +68,11 @@ const iframes = (host) => host.children.filter((c) => c.tagName === "IFRAME");
     //   Both arrived the same day on two branches; with the two of them: sixteen.
     // 2026-12-23 -- "stickman" and "person" (vendor/emotes) after RobotExpressive, which stays choice 4: eighteen with the fly.
     // The same day "duet" (two of them talking) came from another branch, before the full stage, whose place in the tail is asked for: nineteen.
-    const ORDER = "svg,rigged,stickwoman,robotexpressive2,stickman,person,blob,orb,ultron,visi,thead,krbn,ascii,heerich,fly,duet,stage3d,gauges3000,blobgpu";
-    ok("!! nineteen surfaces, cheapest first: SVG robot, rigged GLB, StickWoman, RobotExpressive, StickMan, the rigged person, Blobulator, presence orb, Ultron orb, Visi face, talking head, Krbn pencil, ASCII, Heerich voxels, Fly, two avatars, Full stage, Gauges 3000, WebGPU Blobulator",
-       MODES.length === 19 && MODES.map((m) => m.id).join(",") === ORDER,
+    // 2026-12-24 -- "flyreal" (docs/fly-real.md, the published flybody model) right after "fly", whose stand-in the painted fly is: twenty.
+    // The same day "flyrealmale" (docs/fly-real-male.md, the same fly as a male) right after her: twenty-one.
+    const ORDER = "svg,rigged,stickwoman,robotexpressive2,stickman,person,blob,orb,ultron,visi,thead,krbn,ascii,heerich,fly,flyreal,flyrealmale,duet,stage3d,gauges3000,blobgpu";
+    ok("!! twenty-one surfaces, cheapest first: SVG robot, rigged GLB, StickWoman, RobotExpressive, StickMan, the rigged person, Blobulator, presence orb, Ultron orb, Visi face, talking head, Krbn pencil, ASCII, Heerich voxels, Fly, Real fly, Real fly male, two avatars, Full stage, Gauges 3000, WebGPU Blobulator",
+       MODES.length === 21 && MODES.map((m) => m.id).join(",") === ORDER,
        MODES.map((m) => m.id).join(" -> ") + " — the download-cost modes still sit after the cheap avatar " +
        "slots, so a stray click lands on something cheap rather than starting a 12 MB download");
     // *** THE CHAIN IS DERIVED FROM MODES RATHER THAN RETYPED, AND THAT IS NOT CIRCULAR. *** nextMode walks

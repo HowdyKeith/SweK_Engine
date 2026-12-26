@@ -1167,6 +1167,10 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-25 (escape round 39): +1 gate, flyEscapeSpeeds -selfcheck, the shared spelling: 3288/3253/3194/3079 -> 3289/3254/3195/3080. Read off the gate's own DRIFTED line.
     // 2026-12-25 (the catch-the-fly page): +1 gate, flyCatchGame -selfcheck, the shared spelling: 3289/3254/3195/3080 -> 3290/3255/3196/3081. Read off the gate's own DRIFTED line.
     // round 102 (section 226, 2026-12-24): +1 gate, render/relightHistory-selfcheck.mjs, defining ok(name, pass, detail) once and naming first: 3282/3247/3188/3073 -> 3283/3248/3189/3074. Read off the gate.
+    // 2026-12-24 (the two joined): both gates, 3284/3249/3190/3075.
+    // 2026-12-24 (the real fly, docs/fly-real.md): +3 gates, flyReal and flyRealCost in the shared spelling and flyRealRun, whose parts run side by side and each get an ok() of their own (unknownSignature one more): 3284/3249/3190/3075/74 -> 3287/3252/3192/3077/75;
+    // distinctDefinitions 77 held. Read off the gate's own DRIFTED line.
+    // 2026-12-25 (the real fly, male, docs/fly-real-male.md): +1 gate, flyRealMale, the shared spelling: 3287/3252/3192/3077 -> 3288/3253/3193/3078. Read off the gate's own DRIFTED line.
     gates: 3318, usesOk: 3283, definesOk: 3202, importsOk: 0,
     distinctDefinitions: 80, nameFirst: 3087, condFirst: 100, unknownSignature: 96,
     suspects: 0,

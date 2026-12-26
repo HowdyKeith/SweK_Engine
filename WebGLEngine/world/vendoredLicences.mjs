@@ -123,6 +123,11 @@ export const VENDORED = Object.freeze([
       upstream: "https://github.com/joshkim456/visi", pin: "a33c738",
       note: "2026-12-23, the server.html avatar choice \"visi\": src/core without its React wrapper, types erased (each file's " +
             "header says what changed). PROVENANCE.txt records what was taken and what was not." },
+    { path: "vendor/flybody", kind: KIND.THIRD_PARTY, spdx: "Apache-2.0", grant: GRANT.LICENCE_FILE, file: "LICENSE",
+      upstream: "https://github.com/TuragaLab/flybody", pin: "d015e9b",
+      note: "2026-12-24, the body of the \"real fly\" avatar choice and of its page: the published fruit fly model's skeleton and its 85 meshes, " +
+            "packed by tools/ship/flyRealBake.mjs into fly.json and fly.bin. PROVENANCE.txt says what was changed (Apache-2.0 4(b)), what was " +
+            "taken and what was not; the upstream has no NOTICE file, so there is none to carry (4(d))." },
     { path: "vendor/htmx",      kind: KIND.THIRD_PARTY, spdx: "0BSD",      grant: GRANT.LICENCE_FILE, file: "LICENSE",
       upstream: "https://github.com/bigskysoftware/htmx", pin: "v2.0.10",
       note: "*** THE ONLY GENUINELY UNPAPERED ONE, AND #61's ACTUAL SUBJECT. *** The bundle carries no banner: " +

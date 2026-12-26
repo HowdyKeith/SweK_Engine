@@ -1,0 +1,233 @@
+{
+ "gate": "tools/ship/flyRealRun-selfcheck.mjs",
+ "at": "2026-12-25",
+ "tables": [
+  {
+   "title": "FC1: the panel",
+   "columns": [
+    "what",
+    "value"
+   ],
+   "rows": [
+    [
+     "requests",
+     20
+    ],
+    [
+     "requests outside",
+     0
+    ],
+    [
+     "covered percent, wings and all",
+     12.1
+    ],
+    [
+     "covered percent, solid body",
+     8.2
+    ],
+    [
+     "warm pixels percent",
+     8.4
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "FC3: the moving picture against the finished one",
+   "columns": [
+    "over",
+    "brightness ratio",
+    "mean difference of 255"
+   ],
+   "rows": [
+    [
+     "the whole fly",
+     0.995,
+     7.96
+    ],
+    [
+     "its solid body",
+     1.012,
+     7.61
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "FC2: today's fly stands in",
+   "columns": [
+    "why",
+    "seconds",
+    "painted percent"
+   ],
+   "rows": [
+    [
+     "software drawing, not asked for",
+     0.4,
+     17.7
+    ],
+    [
+     "no WebGL2 in the browser",
+     0.4,
+     17.7
+    ],
+    [
+     "the model does not load",
+     0.4,
+     17.7
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "FC4: a frozen fly for 2 s",
+   "columns": [
+    "what",
+    "before",
+    "in the 2 s"
+   ],
+   "rows": [
+    [
+     "drawing orders",
+     564,
+     0
+    ],
+    [
+     "pictures",
+     36,
+     0
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "MC5: what he costs beside her",
+   "columns": [
+    "what",
+    "hers",
+    "his"
+   ],
+   "rows": [
+    [
+     "drawing orders, a live picture",
+     12,
+     12
+    ],
+    [
+     "triangles, a live picture",
+     1172028,
+     1172668
+    ],
+    [
+     "drawing orders, 4 samples",
+     80,
+     80
+    ],
+    [
+     "triangles, 4 samples",
+     11060516,
+     11071396
+    ],
+    [
+     "files",
+     18,
+     19
+    ],
+    [
+     "requests",
+     20,
+     22
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "MC6: his moving picture against the finished one",
+   "columns": [
+    "over",
+    "brightness ratio",
+    "mean difference of 255"
+   ],
+   "rows": [
+    [
+     "all of him",
+     0.989,
+     7.77
+    ],
+    [
+     "his solid body",
+     1.005,
+     7.33
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "FC5: from the host's event to the frame's state, ms",
+   "columns": [
+    "event",
+    "state",
+    "ms",
+    "of them a picture that was being drawn",
+    "first picture finished",
+    "bound"
+   ],
+   "rows": [
+    [
+     "swek:move error",
+     "takeoff",
+     230,
+     219,
+     772,
+     600
+    ],
+    [
+     "swek:talking on",
+     "sing",
+     134,
+     125,
+     655,
+     600
+    ],
+    [
+     "swek:talking off",
+     "rest",
+     463,
+     454,
+     993,
+     1000
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "MC4: from the host's event to his state, ms",
+   "columns": [
+    "event",
+    "state",
+    "ms",
+    "first picture finished",
+    "bound"
+   ],
+   "rows": [
+    [
+     "swek:move error",
+     "takeoff",
+     159,
+     616,
+     600
+    ],
+    [
+     "swek:talking on",
+     "sing",
+     222,
+     721,
+     600
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

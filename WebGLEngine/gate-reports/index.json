@@ -187,6 +187,10 @@
   "vpxLoopYRun-selfcheck.json",
   "vpxLoopZRun-selfcheck.json",
   "vpxProbeRun-selfcheck.json",
-  "xatlasRef-selfcheck.json"
+  "xatlasRef-selfcheck.json",
+  "flyReal-selfcheck.json",
+  "flyRealCost-selfcheck.json",
+  "flyRealMale-selfcheck.json",
+  "flyRealRun-selfcheck.json"
  ]
 }

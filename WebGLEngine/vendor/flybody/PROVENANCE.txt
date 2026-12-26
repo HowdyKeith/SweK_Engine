@@ -1,0 +1,31 @@
+flybody -- vendored (the fruit fly's body: its skin, its skeleton and its joint ranges, packed for a browser page)
+https://github.com/TuragaLab/flybody
+authors: Google DeepMind and HHMI Janelia Research Campus
+paper: Vaxenburg et al., "Whole-body physics simulation of fruit fly locomotion", Nature 2025 (s41586-025-09029-4)
+
+Recorded 2026-12-24, from a clone of the upstream at commit d015e9bfe441bd90ae431bac24c55cb74bdbce26 (2025-07-30).
+
+TAKEN: flybody/fruitfly/assets/fruitfly.xml (67 bodies, 102 joints that each turn about one axis, the joint ranges and
+rest angles, the shapes the authors use for collisions) and the 85 meshes it names (272,550 triangles).
+
+CHANGED, as Apache-2.0 section 4(b) asks to have said. Nothing here is an upstream file; both files are written by
+tools/ship/flyRealBake.mjs from the files above:
+  fly.json   the skeleton as JSON, in millimetres; for each leg, the lowest point of its claw in the model's own standing
+             pose (`feet`) is added
+  fly.bin    the meshes as one binary: moved into their bodies' frames, positions rounded to 16 bits across each mesh,
+             normals to 2 x 16 bits, equal corners welded; one byte per vertex is added, the share of an open sky that the
+             point sees while the fly stands (its wings left out). Every triangle is kept, in its order.
+The colours and the small bristles the page draws are rules of this tree (render/flyRealMesh.mjs), not the authors'.
+
+NOT TAKEN: everything else. No Python, no environments, no trained controllers, no recorded walking or flight, no Blender
+file, no picture, and not the 151 MB of mesh text itself.
+
+HOW TO MAKE IT AGAIN: clone the upstream outside this tree at that commit, then
+  node tools/ship/flyRealBake.mjs --from <clone> --check     the bytes must be the same
+tools/ship/flyReal-selfcheck.mjs pins the sha-256 of both files.
+
+EVIDENCE:
+  - LICENSE is the Apache License 2.0, unmodified, copied from the upstream root (sha-256 c71d239d...f35d0ab4). Its
+    appendix still has the template line "Copyright [yyyy] [name of copyright owner]"; upstream names no owner there and
+    has no NOTICE file. The README says who developed the model, and the authors line above is from it.
+  - One licence covers the whole repository: there is no second LICENSE beside the meshes.

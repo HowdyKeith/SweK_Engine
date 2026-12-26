@@ -1,0 +1,176 @@
+{
+ "gate": "tools/ship/flyReal-selfcheck.mjs",
+ "at": "2026-12-25",
+ "tables": [
+  {
+   "title": "3: the nine states, 2,000 times each",
+   "columns": [
+    "state",
+    "different poses",
+    "feet miss mm",
+    "where",
+    "legs on the ground, at least",
+    "lowest vertex mm",
+    "deepest leg point mm",
+    "where"
+   ],
+   "rows": [
+    [
+     "rest",
+     252,
+     0,
+     "R3 at 14.59 s",
+     5,
+     0,
+     0,
+     "-"
+    ],
+    [
+     "groom",
+     1273,
+     0,
+     "L3 at 15.28 s",
+     4,
+     -0.0011,
+     0,
+     "L1 point 0 in thorax_collision at 14.96 s"
+    ],
+    [
+     "walk",
+     1990,
+     0.0007,
+     "L1 at 14.68 s",
+     3,
+     -0.0053,
+     0.024,
+     "R3 point 12 in abdomen_2_collision at 19.95 s"
+    ],
+    [
+     "feed",
+     1998,
+     0.0057,
+     "L1 at 0.01 s",
+     6,
+     -0.0055,
+     0,
+     "-"
+    ],
+    [
+     "freeze",
+     1,
+     0.0039,
+     "L1 at 0.01 s",
+     6,
+     -0.0035,
+     0,
+     "-"
+    ],
+    [
+     "sing",
+     2000,
+     0,
+     "R3 at 17.82 s",
+     6,
+     -0.0001,
+     0.0103,
+     "R3 point 11 in abdomen_3_collision at 1.49 s"
+    ],
+    [
+     "takeoff",
+     2000,
+     "none",
+     "-",
+     "-",
+     "none",
+     0.0007,
+     "L1 point 1 in thorax_collision at 0.20 s"
+    ],
+    [
+     "flight",
+     2000,
+     "none",
+     "-",
+     "-",
+     "none",
+     0,
+     "R1 point 0 in thorax_collision at 4.40 s"
+    ],
+    [
+     "caught",
+     2000,
+     "none",
+     "-",
+     "-",
+     "none",
+     0.0071,
+     "R3 point 12 in abdomen_3_collision at 9.81 s"
+    ]
+   ],
+   "note": null
+  },
+  {
+   "title": "4: the walk against the ground",
+   "columns": [
+    "gait",
+    "ground mm/s",
+    "worst slip percent",
+    "pairs",
+    "lowest swing mm"
+   ],
+   "rows": [
+    [
+     0.5,
+     1.323,
+     0.618,
+     1821,
+     0.239
+    ],
+    [
+     0.75,
+     1.985,
+     0.671,
+     1797,
+     0.239
+    ],
+    [
+     1,
+     2.646,
+     0.66,
+     1725,
+     0.239
+    ],
+    [
+     1.5,
+     3.969,
+     0.553,
+     1725,
+     0.238
+    ],
+    [
+     2,
+     5.292,
+     0.433,
+     1629,
+     0.225
+    ],
+    [
+     2.5,
+     6.615,
+     0.31,
+     1437,
+     0.222
+    ],
+    [
+     3,
+     7.938,
+     0.245,
+     1437,
+     0.226
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

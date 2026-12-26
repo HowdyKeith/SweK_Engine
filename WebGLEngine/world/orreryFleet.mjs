@@ -988,3 +988,22 @@ export const COMMIT_BELT_DRIFT_20261224 = Object.freeze({
         }),
     }),
 });
+// 2026-12-26 -- every open branch merged for one publish: three arrivals and one body with four commits in front, on top of 2026-12-24's record. vendor/flybody, the published fruit fly model of TuragaLab/flybody (Apache-2.0), packed for the
+// browser (on its own branch it was recorded on 2026-12-24, on 2026-12-23's record, and made 41); vendor/plume, a cut of the measured smell plume the fly day walks up; vendor/papers-stage17, the list of four papers read for stage 17 (no paper
+// is in it, only where each came from). Read off git on a FULL clone.
+export const COMMIT_BELT_DRIFT_20261226 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261224,
+    at: "2026-12-26",
+    bodiesNow: 43,   // 40 -> 43, flybody, plume and papers-stage17
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261224.arrivedSince4475,
+        "male-cns": Object.freeze({ now: Object.freeze(["a4fe5bd5", "86b79b54", "0c6b720a", "87efb2d2", ...COMMIT_BELT_DRIFT_20261224.arrivedSince4475["male-cns"].now]),
+            why: COMMIT_BELT_DRIFT_20261224.arrivedSince4475["male-cns"].why + "; 2026-12-24 to 26 then added four more for the fly day, each with its PROVENANCE entry: gf-two-step.json (87efb2d2), gf-outputs.json (0c6b720a), wind-outputs.json (86b79b54) and taste-circuit.json (a4fe5bd5)" }),
+        flybody: Object.freeze({ now: Object.freeze(["622f3873"]),
+            why: "arrived as the body of server.html's \"flyreal\" avatar choice (622f3873: the published model's skeleton and skin, packed into fly.json and fly.bin, with LICENSE and PROVENANCE)" }),
+        plume: Object.freeze({ now: Object.freeze(["f10de8f1"]),
+            why: "arrived with the fly day's stage 11b (f10de8f1: a small cut of a measured smell plume, one binary file and its PROVENANCE)" }),
+        "papers-stage17": Object.freeze({ now: Object.freeze(["002f3a62", "dcfc7fdc"]),
+            why: "arrived with the fly day's stage 17 (dcfc7fdc, then 002f3a62 once the papers had been read: a PROVENANCE.md that names four papers and holds none of them)" }),
+    }),
+});
