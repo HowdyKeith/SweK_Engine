@@ -477,7 +477,7 @@ const TABLES = [
     { file: v("nt-twice.feather"), columns: ntTable([...HIS, HIS.find((b) => b[0] === 141)]) }, { file: v("w-empty.feather"), columns: wTable([]), chunk: 97 }, { file: v("w-zero.feather"), columns: wTable([...HIS_W, [101, 162, 0]]), chunk: 97 }, { file: v("w-null.feather"), columns: wTable([...HIS_W, [101, 162, null]]), chunk: 97 },
     { file: v("con-over.parquet"), columns: conTable([...HERS_W, [0, HERS.length, 4]]) }, { file: v("con-under.parquet"), columns: conTable([...HERS_W, [-1, 0, 4]]) },
 ];
-fs.writeFileSync(path.join(SCR, "tables.json"), JSON.stringify(TABLES));
+fs.writeFileSync(path.join(SCR, "tables.json"), JSON.stringify(TABLES.map((t) => ({ ...t, file: t.file.replace(/\\/g, "/") }))));   // slashes: Python takes them on every system
 const mk = spawnSync("python3", ["-I", path.join(SCR, "mk.py"), path.join(SCR, "tables.json")], { encoding: "utf8" }); if (mk.status !== 0) throw new Error(`mk.py: ${mk.stderr}`);
 fs.writeFileSync(tp.herCompleteness, csvOf(herIds)); fs.writeFileSync(v("com-twice.csv"), csvOf([...herIds, herIds[3]]));
 fs.writeFileSync(tp.herAnnotations, herTsv.replace("\t1\t", '\t"1\t')); fs.writeFileSync(v("her-ann-twice.tsv"), `${herTsv}${tsvRow(HERS[4])}\n`);                 // a stray quote in the first row must not swallow the rest

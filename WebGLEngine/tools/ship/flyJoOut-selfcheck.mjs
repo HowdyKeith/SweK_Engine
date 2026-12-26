@@ -482,7 +482,7 @@ ok("its sources: the three tables' names and sha256, all the weights' rows read"
 ok("its head: the dataset, the server, the time it ran, the licence, the name, the prefix, the counts, in order", !!X1 && X1.dataset === "male-cns:v1.0" && X1.server === TABLES.url && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/.test(X1.fetchedAt)
     && X1.name === "made up" && X1.prefix === "JO-" && X1.cellCount === 672 && X1.edgeCount === 815 && X1.targetCount === 15 && X1.unannotated === 1 && /^CC-BY-4\.0/.test(X1.license)
     && eq(Object.keys(X1), ["dataset", "server", "fetchedAt", "license", "citation", "name", "prefix", "sources", "cellCount", "edgeCount", "targetCount", "unannotated", "cells", "edges", "targets"]));
-ok("it prints its cells, edges, targets and rows, and no weight", r1.stdout.trim() === `[maleCnsJoOutExtract] ${x1}: 672 cells (JO-), 815 edges out of them onto 15 targets (1 not in the annotations), of ${W.edges.length} rows read`
+ok("it prints its cells, edges, targets and rows, and no weight", r1.stdout.trim().replace(/\\/g, "/") === `[maleCnsJoOutExtract] ${x1.replace(/\\/g, "/")}: 672 cells (JO-), 815 edges out of them onto 15 targets (1 not in the annotations), of ${W.edges.length} rows read`
     && !r1.stdout.includes("4321"), r1.stdout.trim().slice(0, 300));
 const x2 = path.join(TMP, "x2.json"), r2 = ext(stdArgs(x2));
 ok("run twice it gives the same outputs but for fetchedAt", r2.status === 0 && canon(fs.readFileSync(x1, "utf8")) === canon(fs.readFileSync(x2, "utf8")) && Ear.canonicalCircuit(fs.readFileSync(x1, "utf8")) === canon(fs.readFileSync(x2, "utf8")));

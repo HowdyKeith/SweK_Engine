@@ -606,7 +606,7 @@ ok("its sources: the three tables' names and sha256, all the weights' rows read"
 ok("its head: the dataset, the server, the time it ran, the licence, the name, the GF type, the counts, in order", !!X1 && X1.dataset === "male-cns:v1.0" && X1.server === TABLES.url && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/.test(X1.fetchedAt)
     && X1.name === "made up" && X1.gfType === "DNp01" && X1.gfCount === 2 && X1.rowCount === 1455 && X1.inputCount === 1261 && X1.unannotated === 1 && /^CC-BY-4\.0/.test(X1.license)
     && eq(Object.keys(X1), ["dataset", "server", "fetchedAt", "license", "citation", "name", "gfType", "sources", "gfCount", "rowCount", "inputCount", "unannotated", "gfs", "rows", "inputs"]));
-ok("it prints its counts, and no weight", r1.stdout.trim() === `[maleCnsGfTwoStepExtract] ${x1}: 2 Giant Fibers (DNp01), 1455 rows onto them from 1261 inputs (1 not in the annotations), each input's own input summed, of ${ROWS} rows read twice`,
+ok("it prints its counts, and no weight", r1.stdout.trim().replace(/\\/g, "/") === `[maleCnsGfTwoStepExtract] ${x1.replace(/\\/g, "/")}: 2 Giant Fibers (DNp01), 1455 rows onto them from 1261 inputs (1 not in the annotations), each input's own input summed, of ${ROWS} rows read twice`,
     r1.stdout.trim().slice(0, 300));
 const x2 = path.join(TMP, "x2.json"), r2 = ext(stdArgs(x2));
 ok("run twice it gives the same inputs but for fetchedAt", r2.status === 0 && canon(fs.readFileSync(x1, "utf8")) === canon(fs.readFileSync(x2, "utf8")) && Ear.canonicalCircuit(fs.readFileSync(x1, "utf8")) === canon(fs.readFileSync(x2, "utf8")));

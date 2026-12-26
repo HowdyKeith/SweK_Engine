@@ -524,7 +524,7 @@ ok("its sources: the three tables' names and sha256, all the weights' rows read"
 ok("its head: the dataset, the server, the time it ran, the name, the prefixes and the types", !!X1 && X1.dataset === "male-cns:v1.0" && X1.server === TABLES.url && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/.test(X1.fetchedAt)
     && X1.name === "made up" && eq(X1.prefixes, PREFIXES) && eq(X1.types, TYPES) && eq(Object.keys(X1), ["dataset", "server", "fetchedAt", "license", "citation", "name", "prefixes", "types", "sources", "neuronCount", "edgeCount", "neurons", "edges"]));
 const byS = [145, 2, 8, 2, 7, 7, 2, 2, 1, 1, 1, 2];   // by selector: JO-, pC1_, then the ten types (the relay's four: 8, 2, 7 and 7, 21.9)
-ok("it prints its cells by selector, its edges and rows, and no weight", r1.stdout.trim() === `[maleCnsEarExtract] ${x1}: 180 neurons (${[...PREFIXES, ...TYPES].map((s, i) => `${s} ${byS[i]}`).join(", ")}), ${want.edges.length} edges among them, of ${Wt.edges.length} rows read`
+ok("it prints its cells by selector, its edges and rows, and no weight", r1.stdout.trim().replace(/\\/g, "/") === `[maleCnsEarExtract] ${x1.replace(/\\/g, "/")}: 180 neurons (${[...PREFIXES, ...TYPES].map((s, i) => `${s} ${byS[i]}`).join(", ")}), ${want.edges.length} edges among them, of ${Wt.edges.length} rows read`
     && !r1.stdout.includes("4321"), r1.stdout.trim().slice(0, 300));
 const x2 = path.join(TMP, "x2.json"), r2 = ext(stdArgs(x2));
 ok("run twice it gives the same circuit but for fetchedAt", r2.status === 0 && Ear.canonicalCircuit(fs.readFileSync(x1, "utf8")) === Ear.canonicalCircuit(fs.readFileSync(x2, "utf8")));
