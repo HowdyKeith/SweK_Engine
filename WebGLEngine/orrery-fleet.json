@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "0b694fc5db6ce5496fc94d3f50a32af7751861e9",
+ "head": "d2b118ea253ecb1307df2f0f4d7be1017acf9482",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1862,8 +1862,8 @@
    },
    {
     "path": "main.js",
-    "bytes": 3901532,
-    "sha": "958010c0a13a0ab11b72c204b063b01e13b6a19e"
+    "bytes": 3902125,
+    "sha": "60ceb3a79b5eb4a8a5431664692568dbf76eef03"
    },
    {
     "path": "make-avatar.html",
