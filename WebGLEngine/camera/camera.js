@@ -605,6 +605,22 @@ export class Camera {
         return v !== 0 && v !== undefined;
     }
 
+    /** The tallest body that a tree's trunk stops, in cells. Whoever is taller, a driven kaiju, walks through trees. */
+    static TRUNK_STOPS = 3;
+
+    /** Does block (x, y, z) stop the body that moves? The blocks do, by the one rule above, and so do the trunks, if it has to mind them. */
+    _stops(x, y, z) { return Camera.isSolidToBody(this.world.voxelAt(x, y, z)) || (!!this._trunks && this._trunks(x, y, z)); }
+
+    /**
+     * Before a body moves: has it to mind trunks? They are no blocks: world.trunkAt (render/landTrees.mjs, set by main.js while there are trees) says where the land's trees stand. A giant has not, and neither has whoever is in one
+     * already, put there or planted over: you walk out of it. (No two trunks touch.)
+     */
+    _mindTrunks(x, feetY, z, body) {
+        const at = this.world?.trunkAt; this._trunks = null; if (!at || body > Camera.TRUNK_STOPS) return;
+        for (const [cx, cz] of this._footprint(x, z)) for (let y = Math.floor(feetY + Camera.FEET_BAND); y <= Math.floor(feetY + body); y++) if (at(cx, y, cz)) return;
+        this._trunks = at;
+    }
+
     /** How fast the rendered eye catches up to the body, per second. v4552. The walk steps a whole voxel
      *  at a lip now, so the SMOOTHNESS v404 wanted is taken here instead of by standing the body in rock.
      *  12 is the lowest rate in a sweep of 12/20/30 that gives 0 per-frame eye steps >= 0.5 voxels with the
@@ -812,7 +828,8 @@ export class Camera {
         const _sprTarget = (this._sprinting && this.mode === "fp") ? (8 * Math.PI / 180) : 0;
         this._fovSprint += (_sprTarget - this._fovSprint) * Math.min(1, _fdt * 8);
         const _fovEff = this.fov + _fovK + this._fovSprint;
-        buildViewProj(this.viewProj, { x: camX, y: camY, z: camZ }, this.yaw, this.pitch,
+        this.viewEye = { x: camX, y: camY, z: camZ };           // where the picture is taken from: in third person that is not this.position
+        buildViewProj(this.viewProj, this.viewEye, this.yaw, this.pitch,
                       _fovEff, this.near, this.far, aspect, this.viewMatrix, this.projMatrix);
     }
 
@@ -1611,6 +1628,7 @@ export class Camera {
         }
 
         // Try horizontal move with collision check
+        this._mindTrunks(this.position.x, this.position.y - this._eyeHeight, this.position.z, this._eyeHeight);
         const newX = this.position.x + mx * speed * dt;
         const newZ = this.position.z + mz * speed * dt;
         // v4549 -- ASKED AT THE HEIGHT THE BODY WOULD STAND AT, NOT THE ONE IT IS AT. See _stepTargetAt:
@@ -1989,6 +2007,7 @@ export class Camera {
         const kFeet = k.position.y;
         // v4561 -- the body is THIS creature's, not a constant: the roster runs 5 to 8 units by kind.
         const kBody = Camera.kaijuBodyCells(k);
+        this._mindTrunks(k.position.x, kFeet, k.position.z, kBody);
         const kStep = this._stepHorizontal(k.position.x, k.position.z,
                                            mx * speed * dt, mz * speed * dt, kFeet, kBody);
         k.position.x = kStep.x;
@@ -2133,12 +2152,11 @@ export class Camera {
      * would be the third copy of it this session filed as a task.
      */
     _standYAt(x, z, fromY, reach = Camera.STEP_UP_MAX, body = DEFAULT_BODY) {
-        const v = (xx, yy, zz) => this.world.voxelAt(xx, yy, zz);
         const shim = {
             chunkHeight: Number.isFinite(this.world.chunkHeight) ? this.world.chunkHeight : 80,
             // v4550 -- the camera's ONE air test, and world.isAir's rule. Was written out here and in
             // two other places; the copy in _canStandAt had drifted onto a different answer for water.
-            isAir: (xx, yy, zz) => !Camera.isSolidToBody(v(xx, yy, zz)),
+            isAir: (xx, yy, zz) => !this._stops(xx, yy, zz),
         };
         // *** v4561 -- THE BODY REACHES THE PROBE NOW, AND UNTIL THIS ROUND IT DID NOT. *** Every ground
         // query in this file went to standHeightAt WITHOUT a body, so it answered for surfaceProbe's
@@ -2430,7 +2448,7 @@ export class Camera {
         const h = Math.floor(feetY + bodyCells);
         for (const [cx, cz] of this._footprint(x, z)) {
             for (let yy = f; yy <= h; yy++) {
-                if (Camera.isSolidToBody(this.world.voxelAt(cx, yy, cz))) return false;
+                if (this._stops(cx, yy, cz)) return false;
             }
         }
         return true;
@@ -2544,7 +2562,7 @@ export class Camera {
             return Math.hypot(nx - x, nz - z) < R;
         };
         const solid = (cx, cy, cz) => (up ? cy + 1 > band : cy + 1 <= band) && touches(cx, cz)
-                                      && Camera.isSolidToBody(this.world.voxelAt(cx, cy, cz));
+                                      && this._stops(cx, cy, cz);
         const r = moveCharacter({ pos: [x, feet + H / 2, z], half: [R, H / 2, R], delta: [0, dy, 0], isSolid: solid });
         const reached = r.pos[1] - H / 2;
         return { feet: reached, hitCeiling: up && r.blocked, landed: !up && r.blocked };

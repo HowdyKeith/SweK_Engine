@@ -212,11 +212,14 @@ ok("!! and it survives in the PROSE, which is where a removed rule belongs",
    /!==\s*10\s*&&\s*v\s*!==\s*11/.test(CAM), "the comment records what was taken out");
 // v4560 -- the predicate lives in _bodyFitsAt and _canStandAt is a one-line caller over it, so the body
 // the driven kaiju has (feet, no eye height) can ask the same question. The row follows the rule.
+// 2026-12-27 -- between them and the rule stands _stops, which asks it and then for the land's tree trunks, which are no blocks (world/treeTrunks-selfcheck.mjs).
+ok("_stops is the one rule, and the trunks of the trees beside it",
+   /_stops\(x, y, z\)\s*\{\s*return Camera\.isSolidToBody\(this\.world\.voxelAt\(x, y, z\)\) \|\| \(!!this\._trunks && this\._trunks\(x, y, z\)\);\s*\}/.test(CAMCODE));
 ok("the footprint predicate has ONE body and _canStandAt is a caller of it",
-   /_bodyFitsAt\(x, feetY, z, bodyCells\)[\s\S]{0,600}?Camera\.isSolidToBody\(this\.world\.voxelAt\(cx, yy, cz\)\)/.test(CAMCODE) &&
+   /_bodyFitsAt\(x, feetY, z, bodyCells\)[\s\S]{0,600}?this\._stops\(cx, yy, cz\)/.test(CAMCODE) &&
    /_canStandAt\(x, y, z\)\s*\{\s*return this\._bodyFitsAt\(/.test(CAMCODE));
 ok("_standYAt's shim no longer writes its own test",
-   /isAir:\s*\(xx, yy, zz\)\s*=>\s*!Camera\.isSolidToBody\(v\(xx, yy, zz\)\)/.test(CAMCODE));
+   /isAir:\s*\(xx, yy, zz\)\s*=>\s*!this\._stops\(xx, yy, zz\)/.test(CAMCODE));
 ok("_terrainTopAt's legacy scan no longer writes its own test",
    /Camera\.isSolidToBody\(this\.world\.voxelAt\(fx, y, fz\)\)\) return y \+ 1/.test(CAMCODE));
 report("predicate copies " + R.predicateCopiesBefore + " -> " + R.predicateCopiesAfter);

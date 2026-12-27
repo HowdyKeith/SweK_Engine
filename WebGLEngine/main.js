@@ -9747,13 +9747,13 @@ window.distantHills = {
 farGround.enabled = window.distantHills.isOn();
 
 // Trees on the engine's own land (render/landTrees.mjs): scenery, near and far. On unless switched off: on a GTX 1080 they add a millisecond a frame at most (2026-12-25).
-const landTrees = new LandTrees(gl, world);
+const landTrees = new LandTrees(gl, world), trunkAt = (on) => (on ? (x, y, z) => landTrees.trunkAt(x, y, z) : null);      // whoever walks asks the world for the trunks: no trees, no trunks
 window.landTrees = {
     isOn: () => { try { return localStorage.getItem("voxelengine.landTrees") !== "0"; } catch { return true; } },
-    set:  (on) => { try { localStorage.setItem("voxelengine.landTrees", on ? "1" : "0"); } catch {} renderer.trees = farGround.trees = on ? landTrees : null; if (!on) for (const m of renderer.meshes.values()) renderer._fell(m); },
+    set:  (on) => { try { localStorage.setItem("voxelengine.landTrees", on ? "1" : "0"); } catch {} renderer.trees = farGround.trees = on ? landTrees : null; world.trunkAt = trunkAt(on); if (!on) for (const m of renderer.meshes.values()) renderer._fell(m); },
     state: () => ({ on: !!renderer.trees, near: renderer.stats.trees, far: renderer.stats.farGround }),
 };
-renderer.trees = farGround.trees = window.landTrees.isOn() ? landTrees : null;
+renderer.trees = farGround.trees = window.landTrees.isOn() ? landTrees : null; world.trunkAt = trunkAt(window.landTrees.isOn());
 let _lastFogFar = -1;
 setInterval(() => {
     try {

@@ -7363,12 +7363,13 @@ export const NEXT_ROUNDS = [
         why: "They are on by default, and are the difference between under and over 60 pictures a second in that view.",
     },
     {
-        id: "trees-you-bump-into",
-        blocker: "OPEN -- TAKEN 2026-12-27 by branch claude/wizardly-einstein-wr30pd (Keith: \"Let's do all 6 items.\"). not started.",
-        what: "The land's trees (render/landTrees.mjs, on by default since v4953) are scenery: a walker goes straight through the trunk, and in first person a treetop can fill the whole view.",
-        how: "Make trunks solid for whoever walks (camera/camera.js, simulation/FPSShooter.js and the bots' ground test), from the same formula: LandTrees.of(cx, cz) gives a chunk's trees, and near() leaves out those whose ground was dug away or built on, so ask it the same way. Fade or leave out a crown while the camera is inside it. Trees stay formula only, with nothing stored. "
-            + "Keep the clearing in the middle of the world (CLEARING, 12 blocks), where walkers start. Photograph the demos of the menu that use the land (fps, fp_control, wildlife, cruise, ogre, kaiju, world) before and after.",
-        why: "Walking through a tree looks broken, and the view inside a crown is one flat green.",
+        id: "bots-get-stuck-on-hills",
+        blocker: "OPEN -- not started.",
+        what: "On ordinary hills most bots stop and stay where they are. Seen while the trees became solid (2026-12-27), and the same with no trees: of 60 bots sent 30 to 40 blocks through each of four pieces of the engine's own land, 42, 50, 41 and 35 stood still for more than two seconds, and 0, 0, 6 and 0 arrived.",
+        how: "simulation/BotManager.js, _groundOracle: the ground a bot walks on is blended between the corners of four blocks (standHeightAt in world/surfaceProbe.mjs), and since v4542 one corner more than 1.2 blocks over the blended height makes that spot no ground at all, as at a cliff. In these places 73 to 84 columns in 100 have a step beside them. "
+            + "With one block more of reach 20, 15, 16 and 18 stood still and 0, 2, 9 and 1 arrived, so that is about half of it; slopes over 55 degrees, which the walking rule refuses, are the next thing to look at. Players climb these steps (camera/camera.js, _standYAt), so that rule is one to try for bots. world/surfaceProbe-selfcheck.mjs holds the source texts. "
+            + "Look at the cost too: the height map for one route takes 48 to 125 ms on the main thread of a 4-core box (simulation/BotPathfinderPool.js).",
+        why: "Enemies, animals and helpers that stand still on the first slope make most of the land useless for a game.",
     },
     {
         id: "large-scans-off-the-main-thread",
