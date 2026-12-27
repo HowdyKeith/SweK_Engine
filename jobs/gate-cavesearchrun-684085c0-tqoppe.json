@@ -14,5 +14,6 @@
  "commit": "684085c077f25476a1e945c20acde92ab9f1bd44",
  "by": "vm",
  "timeoutS": 1200,
- "note": "Second reading: old and new cave search in turns on one page (docs/cave-search-hitch.md section 7), about 4 minutes"
+ "note": "Second reading: old and new cave search in turns on one page (docs/cave-search-hitch.md section 7), about 4 minutes",
+ "sig": "22844c3c796c15e51d552469fa86344a5e37461f71dfca50234566559c3b7471"
 }
