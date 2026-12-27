@@ -29,3 +29,36 @@ J1: 4 to 20 strays in the 5 minutes. J2: the control page has less than half as 
 ## 5. What this will not say
 
 As docs/frame-hitch.md section 5. A trace this wide slows the page, and strays may come more or less often under it.
+
+## 6. The score (2026-12-27)
+
+Read once on the GTX 1080 by job gate-strayframesrun-47421cc8-tqpi8i, 7 of 7 green, in stretches of 15 s and not 30.
+
+- SA1, reading: 1 slow frame in the 300 s. ONLY 180 OF THEM COUNT: after 5 minutes without input the engine drops to 8
+  frames a second (main.js, idleAfterMs), and from the thirteenth stretch the usual frame is 3 ms, not 17. The check
+  should have switched that off.
+- SA2 held, on one frame only: 179.2 ms, of which 162 are the browser's own gpu_info_collector::CollectDawnInfo in the
+  graphics process. The sky's getParameter was only where the page waited. It is not the engine's.
+- SA3, reading: none in 120 s on the control page.
+- J1 MISSED: 1, not 4 to 20. J2 held, with nothing to count. J3 held for the one. J4 MISSED: neither a shader nor data.
+
+It does not explain the others. Without a trace, the new code of the jobs before it had 8 or 9 strays in about 180 s that
+belong to no search; under the trace with the profiler, none in 266 s but the one of section 1 and this one. Either the
+trace keeps them away, or they come with something those jobs did (they put in dwellers far more often).
+
+## 7. A lighter look, registered 2026-12-27 after the score and before its code
+
+The engine page again, new code, standing still, the 5 minute rest switched off, dwellers every 18 s as they come. No
+profiler. Six stretches of 90 s: without a trace, with a light one (the graphics process and the garbage collector, no
+profiler), and so on in turns. In all six the page itself writes down, for each frame, how long the engine's own frame code took, the reading
+back that ends it, and the rest; every graphics call of more than 8 ms, with its caller; the browser's own report of long
+frames; the size of the heap; and a worker, which does nothing but wake every 2 ms, writes down when it could not.
+
+| row | what is asked | hard |
+|---|---|---|
+| SB1 | How many strays a minute without a trace, and with the light one? | reading |
+| SB2 | At least 8 in 10 strays are PLACED: 6 tenths of the extra time is in one graphics call, or in the engine's own frame code, or in the reading back, or in another script of the page; or the worker stood still as well, which is the machine. | yes |
+| SB3 | Of those under the light trace: what did the graphics process do? | reading |
+
+Forecasts. K1: at least 3 strays in the 9 minutes. K2: more than half of them are waits for the graphics process. K3: the
+worker stands still in fewer than half.
