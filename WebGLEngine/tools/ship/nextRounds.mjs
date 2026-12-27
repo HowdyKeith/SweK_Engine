@@ -6942,6 +6942,13 @@ export const NEXT_ROUNDS = [
         why: "They are the page's last choice for the guns without a fair fight, and its list points to the worst sight for them.",
     },
     {
+        id: "battleship-one-escort",
+        blocker: "OPEN -- REGISTERED 2026-12-27 (docs/BATTLESHIP-ONE-ESCORT.md): one escort beside the battleship: the hand gunner's rule, the mended fruit fly and the trained GPU Brain at all the guns against the page's autopilot, mix and shipped pilot, with the page's gunners and numbers, and ten of the shipped pilot's beside its nine against the two trained hands; all four attacks; seeds 16201-16456; not yet flown",
+        what: "space-battleship.html offers a second ship and escorts, and its fair numbers were flown with neither. On practice seeds two ships have no fair number up to the page's twelve; with one escort seven of the page's twelve pairs are fair as they are, and ten of the shipped pilot's would be where nine are not.",
+        how: "Registered: forty-four arms at 256 seeds, no engine or page change; whether today's seven are fair, whether ten are and nine are not, and whether nearly every fight has a winner, by rules written first.",
+        why: "Nobody knows whether the fight a visitor gets by choosing an escort can go either way.",
+    },
+    {
         id: "bomber-six-attackers",
         blocker: "DONE -- read 2026-12-27 (docs/BOMBER-SIX-ATTACKERS.md, RESULT): six trainers are a fair fight in all five (460, 459, 462, 544 and 369 of 1024 bombers down) and today's three in none (44 to 92). Five of the GPU Brain's are fair too against either of the fruit fly's hands at regular and ace, by little (272, 275, 266 and 344, where 256 are needed); five of the fruit fly's against the GPU Brain's hand trained for the bomber at regular are not (225). Six are nearer to even in each. The page could send five in four of them as it is, or six in all five with its limit raised from five. ON THE PAGE since the same day, by Keith's yes: the limit is six, and six are sent in all five",
         what: "bomber.html allows five attackers at the most and sends three in these fights. On practice seeds three bring down 5 to 9 of 128 bombers, five 31 to 45, on the edge of fair, and six 45 to 69.",
