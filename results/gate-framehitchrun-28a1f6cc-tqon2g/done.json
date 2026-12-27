@@ -1,0 +1,13 @@
+{
+ "id": "gate-framehitchrun-28a1f6cc-tqon2g",
+ "peer": "greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 278.645,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-27T02:40:35.681Z",
+ "note": ""
+}

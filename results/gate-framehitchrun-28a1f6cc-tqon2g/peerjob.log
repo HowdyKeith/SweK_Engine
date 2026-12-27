@@ -1,0 +1,46 @@
+
+1. THE REGISTER AND THE RULE FOR RUNNING   [0 s]
+  PASS  the register (everything before its score) is as it was committed
+  PASS  it opens the page in a job that asks for it by name and nowhere else
+
+2. THE READER, ON A TRACE MADE BY HAND   [0 s]
+  PASS  !! it finds the slow frames and the time between them   9,19,29,34 | 210,210,135
+  PASS  !! it names the innermost function that took the extra time, the wait for the card by its own name, and nothing where only the browser ran   walk render/w.js:5 1.00; readPixels 1.00; walk render/w.js:5 1.00; (none) 0.00
+
+3. THE CARD   [0 s]
+  PASS  !! a real card draws, not the processor   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+  PASS  the water code as it was before this round is at hand
+
+4. EVERY FRAME IN ORDER   [8 s]
+  ----  old: 1088 frames in 20 s, half within 16.2 ms, 98 in 100 within 65.3, slowest 95.7; 40 slow (over 46.2)
+  ----     slow ones, second:ms  0.30:78 0.82:74 1.32:63 1.82:96 2.34:71 2.85:64 3.36:64 3.86:64 4.36:64 4.88:66 5.38:73 5.89:64 6.40:64 6.91:65 7.41:62 7.91:65 8.41:64 8.92:63 9.43:64 9.94:62 10.44:61 10.95:65 11.46:65 11.96:70 12.29:62 12.47:77 12.98:63 13.48:68 13.98:77 14.49:69 14.99:65 15.50:67 16.01:68 16.51:67 17.02:66 17.54:74 18.06:65 18.56:73 19.07:66 19.58:67
+  ----     apart: half within 505.1 ms, from 178.7 to 521.8
+  ----     right after a setting was changed, place of the slow ones in each stretch: 0,30,59 of 72 | 17,19,42,71 of 72 | 27,58 of 83 | 5,35,63 of 74
+  ----     traced: 405 frames, half within 16.3 ms, 16 slow: 11 x get world/chunk.js:62 < collect render/WaterRenderer.js:533 < update render/WaterRenderer.js:626 < loop main.js:30456; 3 x get world/chunk.js:62 < readNeighbor render/WaterRenderer.js:545 < collect render/WaterRenderer.js:533 < update render/WaterRenderer.js:626; 1 x collect render/WaterRenderer.js:533 < update render/WaterRenderer.js:626 < loop main.js:30456; 1 x loop main.js:30456
+  ----  new: 1211 frames in 20 s, half within 16.1 ms, 98 in 100 within 21.7, slowest 75.8; 1 slow (over 46.1)
+  ----     slow ones, second:ms  11.90:76
+  ----     right after a setting was changed, place of the slow ones in each stretch: none of 75 | none of 80 | none of 80 | none of 80
+  ----     traced: 483 frames, half within 16.3 ms, 1 slow: 1 x guarded world/caveDwellerSpawns.js:63 < findCaveSpawns world/caveDwellerSpawns.js:21 < spawnCaveDwellers world/caveDwellerSpawns.js:55 < tick world/caveDwellerSpawns.js:88
+  ----  new: 1163 frames in 20 s, half within 16.7 ms, 98 in 100 within 22.8, slowest 92.3; 2 slow (over 46.7)
+  ----     slow ones, second:ms  11.84:92 12.18:76
+  ----     apart: half within 342.5 ms, from 342.5 to 342.5
+  ----     right after a setting was changed, place of the slow ones in each stretch: none of 80 | none of 77 | none of 81 | 13 of 75
+  ----     traced: 467 frames, half within 16.9 ms, 0 slow: none
+  ----  old: 1079 frames in 20 s, half within 16.4 ms, 98 in 100 within 65.3, slowest 91.4; 40 slow (over 46.4)
+  ----     slow ones, second:ms  0.35:88 0.86:66 1.37:56 1.87:91 2.38:72 2.90:67 3.42:63 3.92:60 4.42:66 4.94:66 5.44:56 5.95:68 6.46:66 6.97:65 7.48:66 7.99:64 8.50:67 9.01:64 9.52:73 10.02:63 10.53:65 11.04:62 11.54:67 12.05:63 12.27:68 12.55:68 13.06:69 13.56:83 14.07:64 14.58:65 15.09:72 15.60:67 16.11:64 16.62:65 17.12:65 17.63:65 18.13:65 18.63:65 19.14:65 19.65:63
+  ----     apart: half within 509.5 ms, from 219.9 to 517.5
+  ----     right after a setting was changed, place of the slow ones in each stretch: 7,36,64 of 74 | 21,49 of 77 | 0,27,58 of 73 | 13,41,70 of 72
+  ----     traced: 399 frames, half within 16.6 ms, 17 slow: 12 x get world/chunk.js:62 < collect render/WaterRenderer.js:533 < update render/WaterRenderer.js:626 < loop main.js:30456; 3 x get world/chunk.js:62 < readNeighbor render/WaterRenderer.js:545 < collect render/WaterRenderer.js:533 < update render/WaterRenderer.js:626; 1 x collect render/WaterRenderer.js:533 < update render/WaterRenderer.js:626 < loop main.js:30456; 1 x guarded world/caveDwellerSpawns.js:63 < findCaveSpawns world/caveDwellerSpawns.js:21 < spawnCaveDwellers world/caveDwellerSpawns.js:55 < tick world/caveDwellerSpawns.js:88
+
+5. THE ROWS   [242 s]
+  PASS  the old page got the old water code, the new page did not, and neither raised an error
+  ----  HA1 READING: 40 slow frames in 20 s with the old code, half of the gaps within 506.5 ms, 8 in 10 of them between 500.7 and 514.2
+  ----  HA2 READING: of 23 slow frames right after a change of setting, 4 were among the first ten
+  PASS  !! HA3: at least 8 in 10 of the traced slow frames have a named cause   33 of 33
+  PASS  !! HB1: with the new code a tenth or less of the slow frames   40 then 1.5
+  PASS  !! HB2: the usual frame is not slower by more than 5 percent   16.2 then 16.1 ms
+  PASS  !! HB3: the water on the new page is what the whole walk finds over the same land, tile for tile   17990 tiles, 0 panes, 255 chunks, 0 looked at last; 17990 tiles, 0 panes, 255 chunks, 0 looked at last
+  ----  F1 more than 10 slow in the 20 s: 40   F2 evenly spaced, 400 to 1500 ms apart: half within 506.5, 8 in 10 within 13.5 of each other   F3 the page's own work, not a wait for the card: 0 of 33 are waits   F4 one job makes 8 in 10: the water 31 of 33
+  ----  what is left with the new code: 48.8 ms guarded world/caveDwellerSpawns.js:63 < findCaveSpawns world/caveDwellerSpawns.js:21 < spawnCaveDwellers world/caveDwellerSpawns.js:55 < tick world/caveDwellerSpawns.js:88
+
+all checks pass   (11 passed)
