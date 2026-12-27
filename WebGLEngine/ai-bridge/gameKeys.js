@@ -41,7 +41,8 @@ function windows() {
             const me = child; me.on("error", () => gone(me)); me.on("close", () => gone(me)); me.stdin.on("error", () => {});
             child.stdout.on("data", (d) => { buf += d; let i; while ((i = buf.indexOf("\n")) >= 0) { const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1); const w = waiting.shift(); if (w) w(l); } });
         }
-        const t = setTimeout(() => { if (child) child.kill(); }, 15000); waiting.push((l) => { clearTimeout(t); done(l); }); child.stdin.write(line + "\n");
+        const me = child, t = setTimeout(() => { if (child === me) { me.stdin.end(); gone(); } }, 15000);   // no answer: it ends when it next reads, and whoever waits is told now
+        waiting.push((l) => { clearTimeout(t); done(l); }); child.stdin.write(line + "\n");
     });
     return {
         front: async () => { const [id, ...name] = (await ask("FRONT")).split(" "); return id && id !== "0" ? { id, name: name.join(" ") } : null; },

@@ -8,7 +8,7 @@ const fs = require("fs"), os = require("os"), crypto = require("crypto"), path =
 
 const VIDEO = new Set([".mp4", ".mov", ".m4v", ".webm", ".avi", ".mkv"]), FILES = ["scene.obj", "scene.ply", "scene.splat"], MOST = 1024 * 1024 * 1024;
 
-function createTownScan({ dir = path.join(os.homedir(), ".swek", "room-scans"), env = process.env, run = spawn } = {}) {
+function createTownScan({ dir = path.join(os.homedir(), ".swek", "room-scans"), env = process.env, run = spawn, patience = 5000 } = {}) {
     let job = null, child = null, taking = false; const pairs = createPairs(), house = createHouseShare();
     /** Where recon3d is, or "". */
     function tool() {
@@ -25,12 +25,12 @@ function createTownScan({ dir = path.join(os.homedir(), ".swek", "room-scans"), 
         const out = path.join(dir, id, "out"), args = ["run", video, "-o", out, "--mesh", "--no-viewer"]; if (small) args.push("--resize", "640", "--max-frames", "30");
         job = { id, state: "working", tail: "", began: Date.now() };
         const mine = job, hear = (b) => { mine.tail = (mine.tail + String(b)).replace(/[^\n]*\r(?!\n)/g, "").slice(-1500); };
-        const end = (state, why) => { if (mine.state !== "working") return; mine.state = state; if (why) hear("\n" + why); child = null; };
+        const end = (state, why) => { if (mine.state !== "working") return; mine.state = state; if (why) hear("\n" + why); };
         try { child = run(tool(), args, { cwd: path.join(dir, id), windowsHide: true, stdio: ["ignore", "pipe", "pipe"] }); }
         catch (e) { end("failed", e.message); return; }
         child.stdout.on("data", hear); child.stderr.on("data", hear);
-        child.on("error", (e) => end("failed", e.message));
-        child.on("close", (code) => { const got = filesOf(id); if (code === 0 && got.length) end("done", got.includes("scene.obj") ? "" : "recon3d made no scene.obj (its mesh step needs open3d); the points can still be shown."); else end("failed", code === 0 ? "recon3d finished but wrote no room." : "recon3d stopped with code " + code + "."); });
+        const me = child, gone = () => { if (child === me) child = null; }; me.on("error", (e) => { if (me.pid === undefined) gone(); end("failed", e.message); });
+        child.on("close", (code) => { gone(); const got = filesOf(id); if (code === 0 && got.length) end("done", got.includes("scene.obj") ? "" : "recon3d made no scene.obj (its mesh step needs open3d); the points can still be shown."); else end("failed", code === 0 ? "recon3d finished but wrote no room." : "recon3d stopped with code " + code + "."); });
     }
 
     /** The video, streamed to disk; then recon3d is started. reply(obj, status). */
@@ -50,9 +50,13 @@ function createTownScan({ dir = path.join(os.homedir(), ".swek", "room-scans"), 
     }
     /** The path of one of the files a scan made, or "". */
     const file = (id, name) => (idOk(id) && FILES.includes(name) && fs.existsSync(path.join(dir, id, "out", name)) ? path.join(dir, id, "out", name) : "");
-    function stop() { if (child) { job.state = "stopped"; child.kill(); child = null; } return status(); }
+    /** Asks recon3d to end, and makes it after `patience`. It is `busy` until it is really gone, for until then it holds the graphics card and its files. */
+    function stop() {
+        if (!child || job.state === "stopped") return status(); const c = child, send = (signal) => c.kill(signal); job.state = "stopped"; send("SIGTERM");
+        const t = setTimeout(() => { if (child === c) send("SIGKILL"); }, patience); c.once("close", () => clearTimeout(t)); return status();
+    }
     /** Takes a scan off the disk, video and all. */
-    function remove(id) { if (!idOk(id)) return { ok: false, error: "no such scan" }; if (job && job.id === id) { stop(); job = null; } fs.rmSync(path.join(dir, id), { recursive: true, force: true }); return status(); }
+    function remove(id) { if (!idOk(id)) return { ok: false, error: "no such scan" }; const wipe = () => fs.rm(path.join(dir, id), { recursive: true, force: true, maxRetries: 3 }, () => {}); if (job && job.id === id) { const c = child; stop(); job = null; if (c) { c.once("close", wipe); return status(); } } fs.rmSync(path.join(dir, id), { recursive: true, force: true }); return status(); }
     return { status, upload, file, stop, remove, dir, pairs, house };
 }
 

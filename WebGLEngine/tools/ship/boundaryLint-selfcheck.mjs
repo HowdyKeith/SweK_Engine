@@ -146,6 +146,9 @@ const { fail, report } = partition(all);
     // 2026-12-23 (the page check of a release) -- RAISED 112 -> 113 SITES (273 -> 274 tells), AFTER THE KILL WAS READ AND ITS EFFECT MADE OBSERVED. tools/ship/pageOpen.mjs stops the bridge it started: SIGTERM, a
     // wait of up to 5 s for it to close, SIGKILL and the same wait if it is still there, and stop() throws if it is there after both, which openPages.mjs reports as NOT RUN with the process number. Driven by
     // tools/ship/pageOpen-selfcheck.mjs, which stops a bridge that ignores SIGTERM and the real one, and asks for each by pid afterwards. Recorded by the round that raised it, not on the owner's direction.
+    // 2026-12-27 (a room scanned into Avatar Town) -- RAISED 113 -> 114 SITES (274 -> 275 tells), AFTER THE KILL WAS READ AND ITS EFFECT MADE OBSERVED. ai-bridge/townScan.js stops recon3d: SIGTERM, SIGKILL after
+    // `patience` (5 s) if its close event has not come, and it stays `busy`, refusing a second scan, until that event. Driven by tools/ship/townRoom-selfcheck.mjs with a stand-in that ignores SIGTERM, asked for by
+    // pid afterwards. Recorded by the round that raised it, not on the owner's direction.
     {
         const BL = path.join(HERE, "boundary-report-baseline.json");
         // v3142 -- COUNTED PER file+rule, NOT a set of keys. My first version stored the keys as a LIST and a

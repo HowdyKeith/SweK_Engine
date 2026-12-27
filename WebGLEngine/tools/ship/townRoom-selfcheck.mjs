@@ -77,7 +77,7 @@ if (process.platform !== "win32") {
     const sent = await call("POST", "/town/scan?name=../../My%20Room.MOV&small=1", { body: "not really a video" }); ok("a video is taken and recon3d is started on it", sent.code === 200 && sent.o.job && sent.o.available, J(sent.o));
     for (let i = 0; i < 200 && scan.status().job.state === "working"; i++) await new Promise((r) => setTimeout(r, 50));
     const job = scan.status().job, args = JSON.parse(fs.readFileSync(path.join(dir, job.id, "out", "args.json"), "utf8"));
-    ok("!! it is run with a mesh and no viewer, on a file name of our own, and the small GPU is told", job.state === "done" && J(job.files) === J(["scene.obj"]) && args[0] === "run" && args[1] === path.join(dir, job.id, "video.mov") && args.includes("--mesh") && args.includes("--no-viewer") && args.includes("640"), J([job.state, args]));
+    ok("!! it is run with a mesh and no viewer, on a file name of our own, and the small GPU is told", job.state === "done" && J(job.files) === J(["scene.obj"]) && args[0] === "run" && args[1].startsWith(dir) && args[1].split(/[\\/]/).slice(-2).join("/") === job.id + "/video.mov" && args.includes("--mesh") && args.includes("--no-viewer") && args.includes("640"), J([job.state, args]));
     ok("!! only the files a scan makes can be asked for, by a scan's name", !!scan.file(job.id, "scene.obj") && !scan.file(job.id, "args.json") && !scan.file("..", "scene.obj") && (await call("GET", `/town/scan/${job.id}/..%2F..%2Froom.obj`)).code === 404);
     // a phone, with the owner's code
     const lan = (method, url, { body, owner = true, scanner = scan, headers = {} } = {}) => new Promise((done) => {
@@ -103,6 +103,14 @@ if (process.platform !== "win32") {
     scan.house.drop(); ok("unshared, it is gone", (await lan("GET", "/town/house", { headers: head })).o.v === 0 && (await lan("GET", `/town/house/${shared.o.v}/0`, { headers: head })).code === 404); route.rooms.clear();
 
     await call("DELETE", "/town/scan/" + job.id); ok("deleting a scan takes its video off the disk", !fs.existsSync(path.join(dir, job.id)) && (!scan.status().job || scan.status().job.id !== job.id));
+    {   // a program that will not listen: it is still there after being asked, and gone after being made to
+        const deaf = path.join(tmp, "deaf"); fs.writeFileSync(deaf, `#!${process.execPath}\nprocess.on("SIGTERM",()=>{});console.log("PID "+process.pid);setInterval(()=>{},1000);\n`, { mode: 0o755 });
+        const s = createTownScan({ dir: path.join(tmp, "deaf-scans"), env: { SWEK_RECON3D: deaf }, patience: 500 }), up = () => new Promise((done) => { const req = Readable.from([Buffer.from("video")]); s.upload(req, "a.mp4", false, (o, code) => done(code)); }), until = async (f) => { for (let i = 0; i < 100 && !f(); i++) await new Promise((r) => setTimeout(r, 50)); return !!f(); };
+        await up(); await until(() => /PID \d+/.test(s.status().job.tail)); const id = s.status().job.id, pid = +/PID (\d+)/.exec(s.status().job.tail)[1], alive = () => { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
+        const asked = s.remove(id), again = await up(), still = alive(), freed = await until(() => !s.status().busy), dead = !alive();
+        ok("!! stopped, it is busy until the program is really gone, and no second one starts beside it", asked.busy && again === 409 && still && freed && dead, J([asked.busy, again, still, freed, dead]));
+        ok("!! and then its folder is taken away", await until(() => !fs.existsSync(path.join(tmp, "deaf-scans", id))));
+    }
     ok("without recon3d it says so", createTownScan({ dir, env: { PATH: "" } }).status().available === false);
 } else console.log("  ----  the bridge rows were not run: the stand-in for recon3d is a script Windows cannot start");
 
