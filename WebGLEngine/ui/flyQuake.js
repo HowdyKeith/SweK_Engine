@@ -2,19 +2,21 @@
 //
 // SweK adds this to the page of WebQuake (github.com/Triang3l/WebQuake, GPL, NOT part of SweK: you put it in ~/.swek/quake, ai-bridge/quakeHost.js) and works through its globals.
 // EYES: five views a moment before each frame (ahead, left, right, up, down), so the fly sees to the sides as well; they are brought up in brightness, for Quake is dark.
-// BRAIN: the looming model (flyReact.mjs) on the views ahead, left and right. It turns away from what grows, a wall or a monster alike. It does not shoot.
-// NOT THE BRAIN'S: it walks forward because it is told to, and a bump reflex turns it when it has not moved. Gate: tools/ship/flyQuake-selfcheck.mjs.
-/* global CL, SV, SCR, R, V, VID, gl */
+// BRAIN: the looming model (flyReact.mjs) on the views ahead, left and right. It runs from what grows. It does not shoot.
+// WALKING AND STANDING: while it walks everything grows, walls above all, so it goes in bursts and trusts the model only while it stands (2026-12-27, measured with the game's own list of monsters beside it: always
+// listening, it jumped no more often at something coming than at nothing). While it walks it is blind to danger; what grows then foretells a wall too badly to steer by, so that was left out.
+// NOT THE BRAIN'S: walking and stopping, and a bump reflex that turns it when it has not moved. Gate: tools/ship/flyQuake-selfcheck.mjs.
+/* global CL, SV, SCR, R, V, VID, PR, gl */
 "use strict";
 import { createFlyView } from "./flyTv.mjs";
-import { createReactor } from "./flyReact.mjs";
+import { createReactor, STANDING } from "./flyReact.mjs";
 
-export const FACE = 128;
+export const FACE = 128, LOOK = 1 / 15, WALK = 1.2, STAND = 0.9;
 // yaw and pitch from where the body faces; Quake's pitch is down, and its yaw turns left
 const FACES = [["ahead", 0, 0], ["left", 90, 0], ["right", -90, 0], ["up", 0, -90], ["down", 0, 90]];
-const view = createFlyView({ faces: FACE }), reactors = { ahead: createReactor(), left: createReactor(), right: createReactor() };
+const view = createFlyView({ faces: FACE }), reactors = { ahead: createReactor(STANDING), left: createReactor(STANDING), right: createReactor(STANDING) };
 const atlas = Object.assign(document.createElement("canvas"), { width: 5 * FACE, height: FACE }), a = atlas.getContext("2d", { willReadFrequently: true });
-const fly = { view, atlas, gain: 3, driving: true, jumps: 0, bumps: 0, looks: 0, last: "", yaw: null, left: 0, hop: 0, at: 0, moved: null };
+const fly = { view, atlas, reactors, walking: true, until: 0, still: 0, stood: 0, faced: null, gain: 3, driving: true, jumps: 0, bumps: 0, looks: 0, last: "", yaw: null, left: 0, hop: 0, at: null, moved: null };
 window.flyQuake = fly;
 
 const ready = () => typeof CL !== "undefined" && CL.cls && CL.cls.signon === 4 && SV.server && SV.server.active && CL.state.intermission === 0;
@@ -44,18 +46,21 @@ function look() {
 }
 
 function think() {
-    const now = performance.now(), dt = fly.at ? (now - fly.at) / 1000 : 0; if (fly.at && dt < 0.06) return; fly.at = now;
+    const now = SV.server.time, dt = fly.at === null ? 0 : now - fly.at; if (dt < 0) { fly.at = fly.moved = null; return; } if (fly.at !== null && dt < LOOK - 0.004) return; fly.at = now;   // the game's own clock, which goes slower than ours where the pictures take long
     look(); fly.looks++;
-    if (!fly.left) for (const [i, name] of ["ahead", "left", "right"].entries()) {
+    if (now >= fly.until || fly.until > now + 5) { fly.walking = !fly.walking; fly.until = now + (fly.walking ? WALK : STAND); fly.moved = null; }
+    const m = SV.svs.clients[0].edict.v_float, moves = Math.hypot(m[PR.entvars.velocity], m[PR.entvars.velocity1], m[PR.entvars.velocity2]) > 5; const yaw = CL.state.viewangles[1], turns = yaw !== fly.faced; fly.faced = yaw; fly.still = moves || turns || (fly.driving && (fly.left || fly.walking)) ? 0 : fly.still + 1;   // you drive: whenever you stand still
+    if (fly.still) fly.stood++; else for (const r of Object.values(reactors)) r.reset();
+    if (fly.still && !fly.left) for (const [i, name] of ["ahead", "left", "right"].entries()) {
         const d = a.getImageData(i * FACE, 0, FACE, FACE).data, j = reactors[name].push(d, FACE, FACE, dt); if (!j || fly.left) continue;
         const side = name === "ahead" ? j.side : name; fly.jumps++; fly.last = side; view.say(side, side === "ahead" ? "JUMP!  ahead" : `JUMP!  from the ${side}`);
-        if (fly.driving) { turn(side === "left" ? -100 : side === "right" ? 100 : (Math.random() < 0.5 ? -1 : 1) * 150); fly.hop = 4; }
+        if (fly.driving) { turn(side === "left" ? -100 : side === "right" ? 100 : (Math.random() < 0.5 ? -1 : 1) * 150); fly.hop = 4; fly.walking = true; fly.until = now + 2; fly.still = 0; }   // and away, without stopping to look
     }
     view.draw(atlas, atlas);
     // the eye gets used to the light: slowly, so that it is not itself taken for something moving
-    const d = a.getImageData(0, 0, FACE, FACE).data; let sum = 0; for (let i = 0; i < d.length; i += 64) sum += d[i] + d[i + 1] + d[i + 2]; const mean = sum / (3 * d.length / 64); fly.gain = Math.max(1, Math.min(8, fly.gain * Math.pow(70 / Math.max(2, mean), 0.05)));
+    if (!fly.still) { const d = a.getImageData(0, 0, FACE, FACE).data; let sum = 0; for (let i = 0; i < d.length; i += 64) sum += d[i] + d[i + 1] + d[i + 2]; const mean = sum / (3 * d.length / 64); fly.gain = Math.max(1, Math.min(8, fly.gain * Math.pow(70 / Math.max(2, mean), 0.05))); }   // and not while it stands and listens for what moves
     // the bump reflex: not the brain's
-    const p = body(); if (!fly.moved || now - fly.moved.at > 1200) { if (fly.moved && fly.driving && !fly.left && Math.hypot(p[0] - fly.moved.p[0], p[1] - fly.moved.p[1]) < 24) { fly.bumps++; turn((Math.random() < 0.5 ? -1 : 1) * (90 + 90 * Math.random())); } fly.moved = { at: now, p }; }
+    const p = body(); if (!fly.walking) fly.moved = null; else if (!fly.moved || now - fly.moved.at > 0.5) { if (fly.moved && fly.driving && !fly.left && Math.hypot(p[0] - fly.moved.p[0], p[1] - fly.moved.p[1]) < 24) { fly.bumps++; turn((Math.random() < 0.5 ? -1 : 1) * (90 + 90 * Math.random())); } fly.moved = { at: now, p }; }
 }
 
 /** The fly's hand on the controls, after yours. */
@@ -65,9 +70,9 @@ function steer() {
     if (fly.yaw === null) fly.yaw = CL.state.viewangles[1];
     if (fly.left) { const step = Math.sign(fly.left) * Math.min(Math.abs(fly.left), 300 * Math.min(0.1, Host.frametime)); fly.yaw += step; fly.left -= step; if (Math.abs(fly.left) < 0.5) fly.left = 0; }
     CL.state.viewangles[0] = 0; CL.state.viewangles[1] = ((fly.yaw % 360) + 360) % 360;
-    const cmd = CL.state.cmd; cmd.forwardmove = 0.6 * CL.forwardspeed.value; cmd.sidemove = cmd.upmove = 0;
+    const cmd = CL.state.cmd; cmd.forwardmove = fly.walking || fly.left ? 0.6 * CL.forwardspeed.value : 0; cmd.sidemove = cmd.upmove = 0;
     fly.held = true; if (fly.hop > 0) { fly.hop--; jump.state |= 1; } else jump.state &= ~1;
-    if (CL.state.stats[0] <= 0 && performance.now() % 2000 < 100) fire.state |= 1; else fire.state &= ~1;   // dead: the button that starts the level again
+    if (CL.state.stats[0] <= 0 && SV.server.time % 2 < 0.1) fire.state |= 1; else fire.state &= ~1;   // dead: the button that starts the level again
 }
 /* global Host */
 

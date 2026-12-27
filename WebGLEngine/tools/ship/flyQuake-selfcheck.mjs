@@ -8,6 +8,8 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { EYES, lookupFaces, gatherRgba } from "../../ui/flyTv.mjs";
+import { createReactor, STANDING } from "../../ui/flyReact.mjs";
+import { loomingSquare } from "../../brain/flyEmdLplc2Gf.mjs";
 
 const require = createRequire(import.meta.url), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), J = JSON.stringify; let fails = 0;
 function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
@@ -17,6 +19,13 @@ function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${na
     ok("!! with five views nearly every ommatidium sees", seen.every((s, i) => s > 0.97 * EYES[i].n), J(seen));
     const lit = [0, 1, 2].map((f) => gatherRgba(atlas(f), table).map((e) => e.filter((v) => v > 0.5).length));
     ok("!! what is to the left is the left eye's, and to the right the right's", lit[1][0] > 100 && lit[1][1] === 0 && lit[2][1] > 100 && lit[2][0] === 0 && lit[0][0] > 50 && lit[0][1] > 50, J(lit));
+}
+{
+    const n = 128, step = STANDING.step, jumps = (more, frames) => { const r = createReactor(more); return frames.map((f) => { const d = new Uint8ClampedArray(4 * n * n); f.data.forEach((v, i) => { d[4 * i] = d[4 * i + 1] = d[4 * i + 2] = v * 255; }); return r.push(d, n, n, step); }).filter(Boolean).length; };
+    const loom = (rv, more = {}) => loomingSquare({ w: n, h: n, fovDeg: 90, step, startPx: 6, endPx: 110, rv, ...more }).frames, came = [0.1, 0.2, 0.4].map((rv) => jumps(STANDING, loom(rv))), went = jumps(STANDING, loom(0.2, { receding: true }));
+    ok("!! standing, it jumps at what comes and not at what goes", came.every((c) => c > 0) && went === 0, J([came, went]));
+    let s = 5; const rnd = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff, wall = Float32Array.from({ length: n * n }, () => 5 + 40 * rnd()), dark = Array.from({ length: 90 }, () => { const light = 1 + 0.15 * (rnd() - 0.5); return { data: wall.map((v) => Math.round(v * light + 2 * (rnd() - 0.5)) / 255) }; });
+    const calm = jumps(STANDING, dark), sharp = jumps({ step, rf: 60 }, dark); ok("!! a dark wall in a flickering light is nothing to it, though it was to the sharper eye it had", calm === 0 && sharp > 0, J([calm, sharp]));
 }
 {
     const { createQuakeHost } = require("../../ai-bridge/quakeHost.js"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "swek-quake-")), host = createQuakeHost({ dir });
@@ -42,10 +51,10 @@ else {
         browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] }); const p = await browser.newPage({ viewport: { width: 1000, height: 640 } }), errors = []; p.on("pageerror", (e) => errors.push(e.message));
         await p.goto(`http://localhost:${port}/avatar-town.html`); await p.waitForFunction(() => document.body.dataset.town === "ready", null, { timeout: 90000 });
         await p.evaluate(() => { Object.assign(window.town.me(), { x: 8, z: 22.6 }); window.town.tick(0.05); return window.town.screen().quake(); });
-        const state = () => p.evaluate(() => { const q = window.town.screen().mine.quake, w = document.querySelector("iframe[title='A fly in Quake']").contentWindow, o = w.eval("[...SV.svs.clients[0].edict.v_float.slice(10,13)]"); return { looks: q.looks, jumps: q.jumps, error: q.error || "", o }; });
+        const state = () => p.evaluate(() => { const q = window.town.screen().mine.quake, w = document.querySelector("iframe[title='A fly in Quake']").contentWindow, o = w.eval("[...SV.svs.clients[0].edict.v_float.slice(10,13)]"); return { looks: q.looks, jumps: q.jumps, stood: q.stood, error: q.error || "", o }; });
         const a = await state(); await p.waitForTimeout(12000); const b = await state();
         ok("!! Fly in Quake on the town's screen starts the game and the fly looks", b.looks > a.looks + 20 && !b.error, J([a.looks, b.looks, b.error]));
-        ok("!! it moves in the level, and jumps", Math.hypot(b.o[0] - a.o[0], b.o[1] - a.o[1]) > 30 && b.jumps > 0, J([b.jumps, a.o.map(Math.round), b.o.map(Math.round)]));
+        ok("!! it goes about, stops to look, and where nothing lives it does not jump", Math.hypot(b.o[0] - a.o[0], b.o[1] - a.o[1]) > 30 && b.stood > 10 && b.jumps === 0, J([b.jumps, b.stood, a.o.map(Math.round), b.o.map(Math.round)]));
         const lit = await p.evaluate(() => { const c = window.town.screen().video, d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 45) n++; return n; });
         ok("!! and what it sees is on the screen", lit > 3000, String(lit));
         await p.screenshot({ path: path.join(home, "town.png") }); if (process.env.SHOT) { await p.evaluate(() => window.town.screen().large(true)); await p.waitForTimeout(1000); await p.screenshot({ path: process.env.SHOT }); await p.evaluate(() => window.town.screen().large(false)); }
