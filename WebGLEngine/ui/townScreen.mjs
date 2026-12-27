@@ -3,6 +3,7 @@
 // Keith: "we could capture Webcam and play them On a screen in avatar town, or share a window view in there?" world/townScreen.mjs is where it stands, world/townScreenScene.mjs draws it, ui/screenLink.mjs
 // carries it to friends. NOTHING IS ON UNTIL YOU PRESS, and the browser asks as well. Only you see it until you tick the box, and the box is empty again for whatever you show next. A red lamp burns while a
 // webcam or a window is on, and one button at the top of the page stops it from anywhere in the town.
+// A FLY'S EYES (ui/flyTv.mjs): whatever of yours is on it, a game's window above all, can be shown as a fly would see it. Friends are then sent that picture, and switching it off stops the sharing.
 // PINBALL: ui/townPinballShow.mjs, fetched when somebody wants it. It is played here, in this page, and rests while nobody looks at the page.
 // THE SOUND: a film, and what a friend shows, sound from the screen, quieter the further off you are. A window you share yourself is heard where it is anyway, so here it goes to your friends and onto a
 // film of the town only. Your microphone goes to your friends, if you tick it, and to nobody else.
@@ -11,6 +12,7 @@
 import { SCREEN, SHOWS, beforeScreen, forAll, fromScreen, loudAt, sayBoard } from "../world/townScreen.mjs";
 import { createTownScreenScene } from "../world/townScreenScene.mjs";
 import { createScreenLink, SLOW } from "./screenLink.mjs";
+import { createFlyView, FOV } from "./flyTv.mjs";   // 2026-12-27 -- as a fly would see it
 import { controlAt } from "../world/townControls.mjs"; import { createSteadyClock } from "./steadyClock.mjs";
 
 export const VOLUME = "swek.town.screen.loud", CAMERA = Object.freeze({ width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }), WINDOW = Object.freeze({ width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 30, max: 30 } });
@@ -35,11 +37,12 @@ export function createTownScreen({ scene, panel, button, data = {}, me, noise, l
         next: async ({ id, after }) => { const r = room(); if (!r) throw new Error("no town"); const a = await post("/town/screen/next", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ room: r.room, key: r.key, id, after }) }); if (a.status === 410) return { over: true }; if (!a.ok) throw new Error("it answered " + a.status); return /^image\//.test(a.headers.get("Content-Type") || "") ? { picture: await a.blob(), n: +a.headers.get("X-Town-N") } : { none: true }; } });
 
     // ---- the panel
-    const title = el("summary"), note = el("p", { cls: "note" }), file = el("input", { type: "file", accept: "video/*,.mkv", hidden: true, on: { change: () => { const f = file.files[0]; file.value = ""; if (f) film(f, f.name.replace(/\.[a-z0-9]{2,4}$/i, "")); back(); } } }), ways = el("div", { cls: "row" }, ...[["webcam", "My webcam", () => webcam()], ["window", "A window", () => win()], ["film", "A film", () => choose()], ["pinball", "Pinball", () => pinball()]].map(([k, t, f]) => el("button", { type: "button", textContent: t, value: k, on: { click: f } })));
+    const title = el("summary"), note = el("p", { cls: "note" }), file = el("input", { type: "file", accept: "video/*,.mkv", hidden: true, on: { change: () => { const f = file.files[0]; file.value = ""; if (f) film(f, f.name.replace(/\.[a-z0-9]{2,4}$/i, "")); back(); } } }), ways = el("div", { cls: "row" }, ...[["webcam", "My webcam", () => webcam()], ["window", "A window", () => win()], ["flyeyes", "Fly eyes", () => flyEyes()], ["film", "A film", () => choose()], ["pinball", "Pinball", () => pinball()]].map(([k, t, f]) => el("button", { type: "button", textContent: t, value: k, on: { click: f } })));
     const which = el("div", { cls: "row", hidden: true }, el("button", { type: "button", textContent: "The one I just filmed", on: { click: () => { const c = clip(); which.hidden = true; if (c) film(c.blob, "Your film"); back(); } } }), el("button", { type: "button", textContent: "Another one\u2026", on: { click: () => { which.hidden = true; file.click(); } } }));
     const play = el("button", { type: "button", on: { click: () => { pause(); back(); } } }), seek = el("input", { type: "range", min: 0, max: 1000, step: 1, value: 0, ariaLabel: "Where the film is", on: { input: () => { seeking = true; if (mine && mine.film && mine.video.duration > 0 && Number.isFinite(mine.video.duration)) mine.video.currentTime = (seek.value / 1000) * mine.video.duration; }, change: () => { seeking = false; back(); } } }), at = el("output"), player = el("div", { cls: "play", hidden: true }, play, seek, at);
     const loud = el("input", { type: "range", min: 0, max: 100, step: 1, value: volume, on: { input: () => loudly(+loud.value), change: back } }), sound = el("label", { cls: "wide" }, "Sound", loud), share = el("input", { type: "checkbox", on: { change: () => { sharing(share.checked); back(); } } }), hear = el("input", { type: "checkbox", on: { change: () => { useMic(hear.checked); back(); } } }), who = el("label", {}, share, el("span", { textContent: "Friends in my town can see it" })), ear = el("label", {}, hear, el("span", { textContent: "and hear me, by my microphone" })), small = el("p", { cls: "note" });
-    const off = el("button", { type: "button", cls: "go", textContent: "Stop the screen", on: { click: () => { stop(); back(); } } }), full = el("button", { type: "button", textContent: "See it full size", on: { click: () => large(true) } }), deaf = el("button", { type: "button", on: { click: () => { if (link.refused) link.watch(); else link.refuse(); paint(); back(); } } }), all = el("details", { open: innerWidth >= 700 }, title, note, player, sound, who, ear, small, el("div", { cls: "row" }, full, off, deaf), ways, which, file); note.setAttribute("role", "status"); panel.replaceChildren(all);
+    const asFly = el("input", { type: "checkbox", on: { change: () => { fly(asFly.checked); back(); } } }), fov = el("input", { type: "range", min: 60, max: 130, step: 1, value: FOV, ariaLabel: "How wide a view the picture is, in degrees", on: { input: () => { fovNow = +fov.value; if (mine && mine.fly) { mine.fly.view.fov = fovNow; mine.fly.view.draw(mine.video); room3.fresh(); } }, change: back } }), flyRow = el("label", {}, asFly, el("span", { textContent: "See it as a fly does" })), fovRow = el("label", { cls: "wide" }, "Game's view, degrees", fov);
+    const off = el("button", { type: "button", cls: "go", textContent: "Stop the screen", on: { click: () => { stop(); back(); } } }), full = el("button", { type: "button", textContent: "See it full size", on: { click: () => large(true) } }), deaf = el("button", { type: "button", on: { click: () => { if (link.refused) link.watch(); else link.refuse(); paint(); back(); } } }), all = el("details", { open: innerWidth >= 700 }, title, note, player, flyRow, fovRow, sound, who, ear, small, el("div", { cls: "row" }, full, off, deaf), ways, which, file); note.setAttribute("role", "status"); panel.replaceChildren(all);
     const big = el("div", { id: "big", hidden: true }), shut = el("button", { type: "button", textContent: "Back to the town", on: { click: () => large(false) } }); panel.after(big); addEventListener("keydown", (e) => { if (!big.hidden && e.code === "Escape") { e.stopImmediatePropagation(); large(false); } }, true); document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && !big.hidden) large(false); });
     /** The picture alone, over the whole page: to read a window by. A <video> taken off a page is stopped by the browser a moment later, so it is started again after that. */
     function large(on) { const v = room3.source; if (on && !v) return; if (on) { big.replaceChildren(v, shut); big.hidden = false; if (big.requestFullscreen) big.requestFullscreen().catch(() => {}); shut.focus(); return; } const was = big.firstChild, played = was && was.play && !was.paused; big.hidden = true; big.replaceChildren(); if (played) setTimeout(() => { if (room3.source === was) was.play().catch(() => {}); }, 0); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); back(); }
@@ -47,9 +50,9 @@ export function createTownScreen({ scene, panel, button, data = {}, me, noise, l
 
     /** Writes on the page and on the board what is so. */
     function paint() {
-        const S = mine ? { what: mine.what, name: mine.name, paused: !!mine.film && mine.video.paused, shared: link.shared, taken: link.taken } : null, b = sayBoard({ mine: S, theirs: S ? null : theirs, seen: link.watching }), film9 = !!(mine && mine.film), sounds = film9 || !!(mine && mine.game) || !!(theirs && !mine && theirs.way !== "slow");
+        const S = mine ? { what: mine.what, fly: !!mine.fly, name: mine.name, paused: !!mine.film && mine.video.paused, shared: link.shared, taken: link.taken } : null, b = sayBoard({ mine: S, theirs: S ? null : theirs, seen: link.watching }), film9 = !!(mine && mine.film), sounds = film9 || !!(mine && mine.game) || !!(theirs && !mine && theirs.way !== "slow");
         room3.say(b, { stop: !!mine, pause: film9, paused: !!(S && S.paused), loud: sounds }); title.textContent = b.title; const words = trouble || (mine || theirs ? b.small : link.refused ? "A friend is showing something. You are not watching." : "Your webcam, a window of this computer, a film, or a brain that plays pinball. Only you see it until you let your friends."); if (words !== said) note.textContent = said = words;
-        player.hidden = !film9; sound.hidden = !sounds; who.hidden = !mine; ear.hidden = !(mine && link.shared); off.hidden = !mine; full.hidden = !(mine || theirs && theirs.way && theirs.way !== "lost"); deaf.hidden = !!mine || !(theirs || link.refused); if (!big.hidden && big.firstChild !== room3.source) large(false); deaf.textContent = link.refused ? "Watch it" : "Stop watching"; share.checked = link.shared; hear.checked = !!mic; play.textContent = S && S.paused ? "Play" : "Pause"; for (const w of ways.children) w.setAttribute("aria-pressed", String(!!mine && mine.what === w.value));
+        flyRow.hidden = !mine; asFly.checked = !!(mine && mine.fly); fovRow.hidden = !(mine && mine.fly); data.screenFly = String(!!(mine && mine.fly)); player.hidden = !film9; sound.hidden = !sounds; who.hidden = !mine; ear.hidden = !(mine && link.shared); off.hidden = !mine; full.hidden = !(mine || theirs && theirs.way && theirs.way !== "lost"); deaf.hidden = !!mine || !(theirs || link.refused); if (!big.hidden && big.firstChild !== room3.source) large(false); deaf.textContent = link.refused ? "Watch it" : "Stop watching"; share.checked = link.shared; hear.checked = !!mic; play.textContent = S && S.paused ? "Play" : "Pause"; for (const w of ways.children) w.setAttribute("aria-pressed", String(!!mine && (w.value === "flyeyes" ? !!mine.fly : mine.what === w.value)));
         small.textContent = !mine || !link.shared ? "" : !room() ? "Press Invite friends to get a link for them." : "They get it straight from this computer, so theirs can see its internet address."; small.hidden = !small.textContent; button.textContent = mine ? "Stop the screen" : "Big screen"; button.setAttribute("aria-pressed", String(!!mine)); button.classList.toggle("live", !!(mine && SHOWS[mine.what].live));
         data.screen = mine ? mine.what : theirs ? "theirs:" + theirs.what : ""; data.screenWay = theirs && !mine ? theirs.way : ""; data.screenSeen = String(link.watching); data.screenShared = String(link.shared);
     }
@@ -59,7 +62,7 @@ export function createTownScreen({ scene, panel, button, data = {}, me, noise, l
     /** Sounds of yours for your friends: one track that is always there, silent or not. */
     function busOf() { noise.start(); if (!bus && noise.context) bus = noise.context.createMediaStreamDestination(); return bus; }
     async function begin(what, get, wait = "") {
-        const n = ++turn; trouble = wait; which.hidden = true; if (wait) paint(); let got = null; try { got = await get(); } catch (e) { if (n === turn) { trouble = whyNot(e, what); paint(); } return false; } if (n !== turn) { got.end(); return false; } trouble = ""; if (mine) end(); mine = { what, name: "", film: false, ...got }; if (innerWidth < 700) all.open = false; /* on a small screen the panel lies over the picture */ room3.show(mine.video); link.show({ what, stream: null }); paint(); return true;
+        const n = ++turn; trouble = wait; which.hidden = true; if (wait) paint(); let got = null; try { got = await get(); } catch (e) { if (n === turn) { trouble = whyNot(e, what); paint(); } return false; } if (n !== turn) { got.end(); return false; } trouble = ""; if (mine) end(); mine = { what, name: "", film: false, fly: null, ...got }; if (innerWidth < 700) all.open = false; /* on a small screen the panel lies over the picture */ room3.show(mine.video); link.show({ what, stream: null }); paint(); return true;
     }
     /** A brain at the town's own pinball table: nothing of it is fetched before somebody asks. */
     const pinball = () => begin("pinball", async () => {
@@ -67,6 +70,22 @@ export function createTownScreen({ scene, panel, button, data = {}, me, noise, l
         const show = P.createPinballShow({ design, onSound: (name) => { if (bells && mine && mine.game === show) bells.ring(name); } }); show.draw(); if (noise.context && noise.context.state === "suspended") noise.context.resume();
         return { game: show, video: show.canvas, tracks: () => track(copy = copy || show.canvas.captureStream(30), "video"), end() { if (copy) for (const t of copy.getTracks()) t.stop(); if (bells) bells.leave(); show.leave(); } };
     }, "Setting up the table. This takes a few seconds.");
+    // ---- as a fly would see it
+    let fovNow = FOV, flyOwed = 0, away = false;
+    /** The picture on the screen: yours, or the fly's view of it. */
+    const onIt = () => (mine.fly ? mine.fly.view.canvas : mine.video), tracksNow = () => (mine.fly ? track(mine.fly.stream || (mine.fly.stream = mine.fly.view.canvas.captureStream(30)), "video") : mine.tracks());
+    function fly(on) {
+        if (!mine || !!mine.fly === !!on) return paint(); if (link.shared) sharing(false);   // what friends may see is asked again for another picture
+        if (on) { const view = createFlyView({ fov: fovNow }); mine.fly = { view, stream: null }; view.draw(mine.video); room3.show(view.canvas); room3.fresh(); goOn(); } else { unfly(); room3.show(mine.video); }
+        paint();
+    }
+    function unfly() { const f = mine && mine.fly; if (!f) return; if (f.stream) for (const t of f.stream.getTracks()) t.stop(); mine.fly = null; }
+    function flyStep(dt, seen) { flyOwed += dt; if (!seen || flyOwed < 0.033) return; flyOwed = 0; if (mine.fly.view.draw(mine.video)) room3.fresh(); }
+    /** Behind the game, where a page draws no frames and a <video> stands still, the fly goes on looking for whoever else is watching. */
+    async function goOn() {
+        if (away) return; away = true; let eye9 = null; try { while (mine && mine.fly) { await steady.pause(66); if (!mine || !mine.fly || !document.hidden || !(link.shared || watched())) continue; const t = mine.stream && mine.tracks()[0];
+            try { if (t && globalThis.ImageCapture) { if (!eye9 || eye9.track !== t) eye9 = new ImageCapture(t); const b = await eye9.grabFrame(); if (mine && mine.fly) mine.fly.view.draw(b); b.close(); } else mine.fly.view.draw(mine.video); } catch (e) {} } } finally { away = false; }
+    }
     let owed = 0, took = 0;
     /** The game goes on, and is drawn thirty times a second, or less often where a picture takes long, so that the town keeps most of the time for itself. Nobody near and no friend watching: played, but not drawn. */
     function playOn(dt, seen) { mine.game.step(dt); owed += dt; if (!seen || owed < Math.max(0.031, Math.min(0.12, 4 * took))) return; owed = 0; const t = performance.now(); mine.game.draw(); room3.fresh(); took += 0.2 * ((performance.now() - t) / 1000 - took); }
@@ -74,6 +93,8 @@ export function createTownScreen({ scene, panel, button, data = {}, me, noise, l
     const webcam = () => begin("webcam", async () => { needs("getUserMedia"); return lively(await media.getUserMedia({ video: CAMERA, audio: false }), "motion"); });
     const win = () => begin("window", async () => { needs("getDisplayMedia"); let controller; try { controller = new CaptureController(); controller.setFocusBehavior("no-focus-change"); } catch (e) {}   // the town stays in front of you
         return lively(await media.getDisplayMedia({ video: WINDOW, audio: true, selfBrowserSurface: "exclude", surfaceSwitching: "include", systemAudio: "include", ...(controller ? { controller } : {}) }), "detail"); });
+    /** A window, a game's above all, seen as a fly would. Already showing something: that, as a fly would. */
+    const flyEyes = async () => { if (mine) return fly(!mine.fly); if (await win()) fly(true); };
     /** A webcam or a window: it lasts until you, or the browser, or the camera's plug, ends it. */
     async function lively(stream, hint) {
         const v = videoOf({ muted: true, autoplay: true, srcObject: stream }), sounds = []; for (const t of stream.getVideoTracks()) { t.contentHint = hint; t.addEventListener("ended", () => { if (mine && mine.stream === stream) { stop(); trouble = "It was ended outside the town."; paint(); } }); }
@@ -94,13 +115,13 @@ export function createTownScreen({ scene, panel, button, data = {}, me, noise, l
         return { tracks() { if (!s) { s = v.captureStream(); s.addEventListener("addtrack", (e) => { if (e.track.kind !== "video") return; swap(e.track); if (still) still.end(); still = null; }); } const own = track(s, "video").filter((t) => t.readyState === "live"); return own.length ? own : (still = still || drawn(400)).tracks(); }, end() { if (still) still.end(); if (s) for (const t of s.getTracks()) t.stop(); } };
     }
     /** What friends are sent: the picture there is now, and your one sound track. */
-    const sent = () => new MediaStream([...mine.tracks(), ...(busOf() ? track(bus.stream, "audio") : [])]);
+    const sent = () => new MediaStream([...tracksNow(), ...(busOf() ? track(bus.stream, "audio") : [])]);
     function swap(t) { if (!mine || !link.shared) return; for (const { pc } of link.peers.values()) for (const s of pc.getSenders()) if (s.track && s.track.kind === "video") s.replaceTrack(t).catch(() => {}); }
     function sharing(on) { if (!mine) return; if (on) link.stream(sent); link.share(on); if (!on) useMic(false); paint(); }
     async function useMic(on) {
         if (!on) { if (voice) voice.disconnect(); if (mic) for (const t of mic.getTracks()) t.stop(); voice = mic = null; return paint(); } const mineNow = mine; try { needs("getUserMedia"); const s = await media.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); if (mine !== mineNow || !link.shared || !busOf()) { for (const t of s.getTracks()) t.stop(); return paint(); } if (mic) for (const t of mic.getTracks()) t.stop(); mic = s; voice = noise.context.createMediaStreamSource(s); voice.connect(bus); trouble = ""; } catch (e) { trouble = ((e && e.name) === "NotAllowedError" ? "The browser was not allowed to use your microphone." : "Your microphone could not be used: " + ((e && e.message) || e) + "."); } paint();
     }
-    function end() { const m = mine; mine = null; link.show(null); if (voice || mic) useMic(false); if (m) m.end(); room3.show(null); seen(theirs); }
+    function end() { unfly(); const m = mine; mine = null; link.show(null); if (voice || mic) useMic(false); if (m) m.end(); room3.show(null); seen(theirs); }
     function stop() { turn++; trouble = ""; end(); paint(); }
     function pause() { if (!mine || !mine.film) return; const v = mine.video; if (v.paused) v.play().catch(() => {}); else v.pause(); paint(); }
     function loudly(v) { volume = Math.max(0, Math.min(100, v)); loud.value = volume; room3.loud.set(volume); keep(String(volume)); }
@@ -117,13 +138,13 @@ export function createTownScreen({ scene, panel, button, data = {}, me, noise, l
     }
     /** One picture of what you show, as small as the slow way needs it. */
     let shot = null, eye = null; async function grab() {
-        if (!mine) return null; let from = mine.video, w = from.videoWidth || from.width, h = from.videoHeight || from.height; const t = mine.film || mine.game ? null : mine.tracks()[0]; if (document.hidden && t && globalThis.ImageCapture) { if (!eye || eye.track !== t) eye = new ImageCapture(t); from = await eye.grabFrame(); w = from.width; h = from.height; }   // behind another tab a <video> stands still
+        if (!mine) return null; let from = onIt(), w = from.videoWidth || from.width, h = from.videoHeight || from.height; const t = mine.film || mine.game || mine.fly ? null : mine.tracks()[0]; if (document.hidden && t && globalThis.ImageCapture) { if (!eye || eye.track !== t) eye = new ImageCapture(t); from = await eye.grabFrame(); w = from.width; h = from.height; }   // behind another tab a <video> stands still
         if (!(w > 0 && h > 0)) return null; const k = Math.min(1, SLOW.wide / w); shot = shot || el("canvas"); shot.width = Math.round(w * k); shot.height = Math.round(h * k); shot.getContext("2d").drawImage(from, 0, 0, shot.width, shot.height); return new Promise((done) => shot.toBlob(done, "image/jpeg", SLOW.quality));
     }
 
     loudly(volume); paint();
     return {
-        room: room3, link, large, webcam, win, film, pinball, stop, pause, share: sharing, useMic, loudly, get mine() { return mine; }, get theirs() { return theirs; }, get near() { return near; }, get video() { return mine ? mine.video : watch; }, get level() { return gain ? gain.gain.value : 0; }, /** Whether there is anything to hear, for which a browser wants a key or a click first. */ get sounds() { return !!(theirs && theirs.stream && !heard); },
+        room: room3, link, large, webcam, win, film, pinball, stop, pause, share: sharing, useMic, loudly, get mine() { return mine; }, get theirs() { return theirs; }, get near() { return near; }, get video() { return mine ? onIt() : watch; }, fly, flyEyes, get level() { return gain ? gain.gain.value : 0; }, /** Whether there is anything to hear, for which a browser wants a key or a click first. */ get sounds() { return !!(theirs && theirs.stream && !heard); },
         /** 2026-12-25 -- whether what is on it may go to everybody; `allowed`: you have said that yours may. */ forAll: (allowed) => forAll({ mine, theirs }, allowed),
         /** How many pixels of the right side the open panel covers. */ get covers() { return near && all.open && innerWidth >= 700 ? 322 : 0; },
         step(dt) {
@@ -131,7 +152,7 @@ export function createTownScreen({ scene, panel, button, data = {}, me, noise, l
             if (theirs && theirs.stream && !heard && !mine && ac && track(theirs.stream, "audio").length) { heard = ac.createMediaStreamSource(new MediaStream(track(theirs.stream, "audio"))); heard.connect(gainOf()); } else if (heard && mine) hush();
             if (gain) gain.gain.setTargetAtTime(here ? (volume / 100) ** 2 * loudAt(fromScreen(earAt())) : 0, ac.currentTime, 0.12);
             if (mine && mine.film && near) { const v = mine.video, long = Number.isFinite(v.duration) ? v.duration : 0, t = `${clock(v.currentTime)} / ${long ? clock(long) : "?"}`; if (at.textContent !== t) at.textContent = t; if (!seeking && long) { const x = Math.round((1000 * v.currentTime) / long); if (+seek.value !== x) seek.value = x; } }
-            const seen9 = watched(); if (mine && mine.game) playOn(dt, seen9 || fromScreen(p) < 2 * SCREEN.wake || link.shared || !big.hidden);
+            const seen9 = watched(); if (mine && mine.game) playOn(dt, seen9 || fromScreen(p) < 2 * SCREEN.wake || link.shared || !big.hidden); if (mine && mine.fly) flyStep(dt, seen9 || fromScreen(p) < SCREEN.wake || link.shared || !big.hidden);
             room3.root.visible = seen9 || fromScreen(p) < 90; room3.step(dt, { fine: seen9 || fromScreen(p) < SCREEN.wake });
         },
         controls: () => (near ? room3.controls() : []), press(caster) { if (!near) return false; held = controlAt(room3.controls(), caster); if (held) held.take(caster.ray); return !!held; }, over: (caster) => near && !!controlAt(room3.controls(), caster), drag(caster) { if (held) held.drag(caster.ray); return !!held; }, drop() { const was = held; held = null; if (was) was.drop(); return !!was; },

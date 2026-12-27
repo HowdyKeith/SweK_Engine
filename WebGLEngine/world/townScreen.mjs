@@ -31,7 +31,7 @@ const count = (n) => (n === 1 ? "1 friend is" : `${n} friends are`);
  * everybody already. theirs: { name, what, way } or null, way being "" while it is on its way, "direct", "slow" or "lost". seen: how many friends are being sent yours.
  */
 export function sayBoard({ mine = null, theirs = null, seen = 0 } = {}) {
-    if (mine) return { title: mine.what === "film" && mine.name ? mine.name : SHOWS[mine.what].yours, live: SHOWS[mine.what].live, small: (mine.paused ? "Paused. " : "") + (!mine.shared ? "Only you can see it." : mine.taken ? `${mine.taken} is showing something to everybody, so only you can see yours.` : seen ? `${count(seen)} watching.` : "Friends can see it.") };
+    if (mine) return { title: (mine.what === "film" && mine.name ? mine.name : SHOWS[mine.what].yours) + (mine.fly ? ", through a fly's eyes" : ""), live: SHOWS[mine.what].live, small: (mine.paused ? "Paused. " : "") + (!mine.shared ? "Only you can see it." : mine.taken ? `${mine.taken} is showing something to everybody, so only you can see yours.` : seen ? `${count(seen)} watching.` : "Friends can see it.") };
     if (theirs) return { title: `${theirs.name}'s ${SHOWS[theirs.what].theirs}`, live: SHOWS[theirs.what].live, small: theirs.way === "direct" ? "" : theirs.way === "slow" ? "It comes through SweK, a few pictures a second and without sound." : theirs.way === "lost" ? "It does not arrive." : "It is on its way\u2026" };
     return { title: "The big screen", small: "Nothing is on.", live: false };
 }
