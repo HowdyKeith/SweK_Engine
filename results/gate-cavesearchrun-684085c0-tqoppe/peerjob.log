@@ -1,0 +1,31 @@
+
+1. THE REGISTER AND THE RULE FOR RUNNING   [0 s]
+  PASS  the register (everything before its score) is as it was committed
+  PASS  and so is the register of the second reading
+  PASS  it opens the page in a job that asks for it by name and nowhere else
+
+2. THE READER, ON FRAMES MADE BY HAND   [0 s]
+  PASS  !! over the usual: the slowest frame of each search less the median, a slow frame outside them left out   50,15 | 3,70
+
+3. THE CARD   [1 s]
+  PASS  !! a real card draws, not the processor   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+  PASS  the search as it was before this round is at hand
+
+4. THE TWO IN TURNS   [8 s]
+  ----  beginning with old: 3318 frames, half within 17.8 ms
+  ----     old: 12 searches, over the usual 111.5, 54.3, 43.9, 48.4, 54.5, 39.2, 42.1, 34.2, 31.3, 39.6, 46.1, 41.4 ms; half of the frames around them within 17.70 ms; slow frames after a search was over: 2
+  ----     new: 12 searches, over the usual 8.7, 9.8, 10.9, 6.0, 9.3, 10.7, 8.3, 8.4, 10.7, 8.4, 10.4, 42.4 ms; half of the frames around them within 17.80 ms; slow frames after a search was over: 2
+  ----     slow frames, second:ms (which search it follows, by how much)  0.99:129 (old +-0.05 searching), 6.00:72 (old +-0.01 searching), 11.00:62 (old +-0.01 searching), 15.99:66 (old +-0.01 searching), 21.01:49 (old +-0.01 searching), 21.07:72 (old +0.06), 26.00:57 (old +-0.01 searching), 29.77:65 (new +1.26), 31.00:60 (old +-0.01 searching), 36.00:52 (old +-0.01 searching), 39.95:59 (new +1.44), 41.01:49 (old +-0.01 searching), 46.00:57 (old +-0.01 searching), 50.99:64 (old +-0.01 searching), 51.68:54 (old +0.68), 56.00:59 (old +-0.01 searching), 58.96:60 (new +0.45 searching)
+  ----  beginning with new, traced: 3308 frames, half within 18.2 ms
+  ----     old: 12 searches, over the usual 37.6, 34.7, 35.1, 31.3, 32.0, 34.1, 43.9, 34.1, 32.3, 33.2, 33.4, 32.0 ms; half of the frames around them within 18.20 ms; slow frames after a search was over: 1
+  ----     new: 12 searches, over the usual 10.6, 3.9, 3.1, 4.5, 6.4, 3.5, 6.9, 2.8, 6.2, 5.5, 4.6, 9.8 ms; half of the frames around them within 18.20 ms; slow frames after a search was over: 0
+  ----     slow frames, second:ms (which search it follows, by how much)  3.49:56 (old +-0.02 searching), 8.49:53 (old +-0.01 searching), 13.49:53 (old +-0.01 searching), 18.50:50 (old +-0.01 searching), 23.50:50 (old +-0.01 searching), 28.49:52 (old +-0.01 searching), 33.50:62 (old +-0.01 searching), 38.50:52 (old +-0.01 searching), 43.49:51 (old +-0.01 searching), 45.52:100 (old +2.02), 48.50:51 (old +-0.01 searching), 53.50:52 (old +-0.01 searching), 58.49:50 (old +-0.01 searching)
+
+5. THE ROWS OF THE SECOND READING   [185 s]
+  PASS  neither page raised an error, every search was finished, and old and new found places   24, 24
+  PASS  !! CB1: at most one in ten of the new searches has a frame 30 ms or more over the usual   1 of 24; of the old 24 of 24; the middle 37.6 ms then 8.4
+  PASS  !! CB2: the usual frame around a new search is not slower by more than 5 percent than around an old one, on each page   17.70 then 17.80 ms; 18.20 then 18.20 ms
+  ----  CB3 READING, the traced page: 3.47 s, 55.8 ms (old +-0.04 searching): findCaveSpawns world/caveDwellerSpawns.before.js:21 < spawnCaveDwellers world/caveDwellerSpawns.before.js:55 < tick world/caveDwellerSpawns.before.js:88 < sp.tick; 8.47 s, 52.8 ms (old +-0.04 searching): guarded world/caveDwellerSpawns.before.js:63 < findCaveSpawns world/caveDwellerSpawns.before.js:21 < spawnCaveDwellers world/caveDwellerSpawns.before.js:55 < tick world/caveDwellerSpawns.before.js:88; 13.47 s, 53.4 ms (old +-0.03 searching): guarded world/caveDwellerSpawns.before.js:63 < findCaveSpawns world/caveDwellerSpawns.before.js:21 < spawnCaveDwellers world/caveDwellerSpawns.before.js:55 < tick world/caveDwellerSpawns.before.js:88; 18.48 s, 49.5 ms (old +-0.03 searching): getChunk world/world.js:354 < voxelAt world/world.js:365 < guarded world/caveDwellerSpawns.before.js:63 < findCaveSpawns world/caveDwellerSpawns.before.js:21; 23.47 s, 50.2 ms (old +-0.04 searching): guarded world/caveDwellerSpawns.before.js:63 < findCaveSpawns world/caveDwellerSpawns.before.js:21 < spawnCaveDwellers world/caveDwellerSpawns.before.js:55 < tick world/caveDwellerSpawns.before.js:88; 28.47 s, 52.3 ms (old +-0.04 searching): guarded world/caveDwellerSpawns.before.js:63 < findCaveSpawns world/caveDwellerSpawns.before.js:21 < spawnCaveDwellers world/caveDwellerSpawns.before.js:55 < tick world/caveDwellerSpawns.before.js:88; 33.48 s, 62.2 ms (old +-0.04 searching): guarded world/caveDwellerSpawns.before.js:63 < findCaveSpawns world/caveDwellerSpawns.before.js:21 < spawnCaveDwellers world/caveDwellerSpawns.before.js:55 < tick world/caveDwellerSpawns.before.js:88; 38.48 s, 52.2 ms (old +-0.04 searching): getChunk world/world.js:354 < voxelAt world/world.js:365 < guarded world/caveDwellerSpawns.before.js:63 < findCaveSpawns world/caveDwellerSpawns.before.js:21; 43.47 s, 50.5 ms (old +-0.03 searching): getChunk world/world.js:354 < voxelAt world/world.js:365 < guarded world/caveDwellerSpawns.before.js:63 < findCaveSpawns world/caveDwellerSpawns.before.js:21; 45.50 s, 99.9 ms (old +2.00): getParameter < render render/skyRenderer.js:407 < loop main.js:30456; 48.48 s, 51.4 ms (old +-0.03 searching): guarded world/caveDwellerSpawns.before.js:63 < findCaveSpawns world/caveDwellerSpawns.before.js:21 < spawnCaveDwellers world/caveDwellerSpawns.before.js:55 < tick world/caveDwellerSpawns.before.js:88; 53.48 s, 51.6 ms (old +-0.03 searching): guarded world/caveDwellerSpawns.before.js:63 < findCaveSpawns world/caveDwellerSpawns.before.js:21 < spawnCaveDwellers world/caveDwellerSpawns.before.js:55 < tick world/caveDwellerSpawns.before.js:88; 58.47 s, 50.2 ms (old +-0.03 searching): guarded world/caveDwellerSpawns.before.js:63 < findCaveSpawns world/caveDwellerSpawns.before.js:21 < spawnCaveDwellers world/caveDwellerSpawns.before.js:55 < tick world/caveDwellerSpawns.before.js:88
+  ----  G5 slow frames after a search was over: old 3, new 2
+
+all checks pass   (9 passed)
