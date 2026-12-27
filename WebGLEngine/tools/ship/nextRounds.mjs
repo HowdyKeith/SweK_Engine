@@ -7296,7 +7296,7 @@ export const NEXT_ROUNDS = [
     // ---- The five rounds suggested after v4953 (2026-12-26), written so that any chat can take one. None is started. ----
     {
         id: "slow-frames-on-the-card",
-        blocker: "TAKEN 2026-12-27 by claude/sweet-lovelace-8leivh (docs/frame-hitch.md) -- the cause is found and mended there (the water asked every block of every chunk twice a second); the reading on the card is still to come.",
+        blocker: "HARDWARE -- TAKEN 2026-12-27 by claude/sweet-lovelace-8leivh (docs/frame-hitch.md) -- the cause is found and mended there (the water asked every block of every chunk twice a second); the reading on the card is still to come.",
         what: "On the GTX 1080 about 2 frames in 100 took more than 70 ms in every view and every setting, plain land included, where the usual frame takes 12 to 18.",
         how: "First find out whether it is real. tools/ship/engineCardRun-selfcheck.mjs times 90 frames right after it changes a setting and keeps only the quantiles: write the frames down in order. Slow ones only at the start of a stretch are the test's own doing; evenly spaced ones are a job of the engine's (main.js has about 70 setInterval calls), then find the job. "
             + "To run it on the card: push, then node tools/ship/peerJobsCmd.mjs request --gate tools/ship/engineCardRun-selfcheck.mjs --platform win32 --peers Greener --timeout-s 2400. The owner approves it on Greener (docs/PEER_JOBS.md). SWEK_CARD_RUN=1 SWEK_CARD_SOFT=1 rehearses it small on a box without a card. Pictures come back too once Greener's own checkout has v4953.",

@@ -23,7 +23,8 @@ import { WaterRenderer } from "../../render/WaterRenderer.js";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 let fails = 0, passes = 0;
-const ok = (label, cond, detail) => { if (cond) passes++; else fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${label}${detail ? "   " + detail : ""}`); }, sec = (s) => console.log(`\n${s}`);
+const ok = (label, cond, detail) => { if (cond) passes++; else fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${label}${detail ? "   " + detail : ""}`); };
+const sec = (s) => console.log(`\n${s}`);
 const S = 8, H = 12; let seed = 7; const rnd = (n) => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) >>> 12) % n;   // the low bits of this one repeat
 const put = (w, c) => w.chunks.set(c.cx + "," + c.cz, c), blank = () => ({ chunks: new Map() });
 const chunk = (cx, cz) => { const c = new Chunk(cx, cz, S, H); for (let x = 0; x < S; x++) for (let z = 0; z < S; z++) { const top = 2 + rnd(6), sea = 3 + rnd(4); for (let y = 0; y < H; y++) { const v = y < top ? 1 : y < sea ? (rnd(9) ? 10 : 11) : 0; if (v) c.set(x, y, z, v); } } return c; };
