@@ -2154,6 +2154,7 @@ const gmailBridge = require("./gmailBridge.js");         // v1109 — dependency
 const wledBridge = require("./wledBridge.js");           // v1115 — WLED HTTP JSON control (speculative-ready)
 const goveeBridge = require("./goveeBridge.js");         // v1286 — Govee cloud-API smart-light control
 const townHome = require("./townHome.js").createTownHome({ ha: haBridge, govee: goveeBridge, wled: wledBridge, rgb: rgbBridge });   // 2026-12-24 -- /town/home: the owner's real lamps, in one plain list
+const flyKeys = require("./gameKeys.js").createGameKeys();   // 2026-12-27 -- /town/flykeys: the fly of the big screen presses a movement key in the owner's game
 const townScan = require("./townScan.js").createTownScan();   // 2026-12-27 -- /town/scan: a video of the owner's room, made into a 3D room by recon3d on this computer
 const townClips = require("./townClips.js").createTownClips({ self: () => `${USE_HTTPS ? "https" : "http"}://127.0.0.1:${PORT}` });   // 2026-12-24 -- a film from Avatar Town, on its way to a TV
 const rokuTv = require("./rokuTv.js").createRokuTv({ clips: townClips, bun: _isBunRuntime, cache: path.join(__dirname, "discovery-cache.json"), off: process.env.SWEK_ROKU === "off", door: () => (appScheme === "https" ? 0 : PORT) });   // 2026-12-25 -- a Roku without AirPlay as a TV
@@ -16369,7 +16370,7 @@ ${text.replace(/'/g, "''")}
     if (req.method === "POST" && req.url === "/package/gmailsafe-from-zip") { readJson(d => packagerBridge.makeGmailSafeFromZip(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
     // v1126 -- the GitHub manager. 2026-12-24 -- all 38 of its routes are in ai-bridge/routes/github.js: the first family taken out of this file, which is one request handler of 1 MB.
     if (githubRoutes(req, res, { sendJson, readJson, githubBridge, _isTrustedReq })) return;
-    if (townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq, home: townHome, clips: townClips, scan: townScan, scanOwner: _isOwner, owner: (r) => !tunnelVisitor.viaTunnel(r) && (_isLocalReq(r) || _isLan(r)), links: () => { let far = null; try { far = require("./tunnelHealth.js").shareableTunnelUrl(hostingBridge.tunnelStatus()) || null; } catch {} return { near: lanBaseUrl(), far }; } })) return;
+    if (townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq, home: townHome, clips: townClips, scan: townScan, scanOwner: _isOwner, keys: flyKeys, owner: (r) => !tunnelVisitor.viaTunnel(r) && (_isLocalReq(r) || _isLan(r)), links: () => { let far = null; try { far = require("./tunnelHealth.js").shareableTunnelUrl(hostingBridge.tunnelStatus()) || null; } catch {} return { near: lanBaseUrl(), far }; } })) return;
     // v1983 — headless render QA (tools/render-qa). Trusted/local-only: it spawns a browser + reads local
     // screenshots of this machine's pages, so keep it off the public tunnel.
     if (req.method === "GET" && req.url === "/render-qa/pages") { if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only" }, 403); return; } Promise.resolve(renderQaBridge.pages()).then((r) => sendJson(r)).catch((e) => sendJson({ ok: false, error: String(e && e.message || e) }, 500)); return; }

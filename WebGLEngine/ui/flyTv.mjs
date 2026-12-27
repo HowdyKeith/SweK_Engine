@@ -57,12 +57,23 @@ export function createFlyView({ fov = FOV, doc = document } = {}) {
         }
     }
     paint(null);
+    /** A jump, over the picture of the eyes for a moment: a red ring round the eye on that side, and the word. */
+    let jump = null;
+    function mark() {
+        if (!jump || jump.until < performance.now()) { jump = null; return; }
+        g.strokeStyle = "#ff4b3a"; g.lineWidth = 7; for (const e of jump.side === "left" ? [0] : jump.side === "right" ? [1] : [0, 1]) { g.beginPath(); g.arc((e ? 0.75 : 0.25) * WIDE, HIGH / 2, 242, 0, 7); g.stroke(); }
+        g.fillStyle = "#ff4b3a"; g.font = "700 38px system-ui, sans-serif"; g.textAlign = "center"; g.fillText(jump.words, WIDE / 2, 46);
+    }
+    const grab = (source, w, h) => { const sw = w, sh = h; if (small.width !== sw || small.height !== sh) { small.width = sw; small.height = sh; } s.drawImage(source, 0, 0, sw, sh); return s.getImageData(0, 0, sw, sh).data; };
     return {
+        say(side, words) { jump = { side, words, until: performance.now() + 900 }; },
+        /** The picture `w` pixels wide, for whatever else looks at it. */
+        look(source, w) { const vw = source.videoWidth || source.width, vh = source.videoHeight || source.height; if (!(vw > 0 && vh > 0)) return null; const h = Math.max(4, Math.round(w * vh / vw)); return { data: grab(source, w, h), w, h }; },
         canvas, get fov() { return wide; }, set fov(v) { wide = Math.max(40, Math.min(150, +v || FOV)); }, get values() { return last; },
         draw(source) {
             const w = source.videoWidth || source.width, h = source.videoHeight || source.height; if (!(w > 0 && h > 0)) return false;
-            const sw = SAMPLE_WIDE, sh = Math.max(2, Math.round(sw * h / w)), now = sw + "x" + sh + ":" + wide; if (now !== key) { key = now; small.width = sw; small.height = sh; table = lookup(sw, sh, wide); }
-            s.drawImage(source, 0, 0, sw, sh); last = gatherRgba(s.getImageData(0, 0, sw, sh).data, table); paint(last); return true;
+            const sw = SAMPLE_WIDE, sh = Math.max(2, Math.round(sw * h / w)), now = sw + "x" + sh + ":" + wide; if (now !== key) { key = now; table = lookup(sw, sh, wide); }
+            last = gatherRgba(grab(source, sw, sh), table); paint(last); mark(); return true;
         },
     };
 }

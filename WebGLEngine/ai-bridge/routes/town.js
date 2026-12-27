@@ -10,6 +10,7 @@
 //   POST /town/screen, /town/screen/next   the big screen's pictures one by one, for whoever a direct link does not reach
 //   GET, POST, DELETE /town/house   a scanned house friends may see, when its owner says so
 //   POST /town/scan/pair   a code for a phone to send one video with (room-scan.html)
+//   GET /town/flykeys, POST /town/flykeys/arm|press|off   the fly's movement keys in a game on this computer (ai-bridge/gameKeys.js): the owner only
 //   GET /town/scan, POST /town/scan?name=, POST /town/scan/stop, GET, DELETE /town/scan/<id>[/<file>]   a video of your room made into a 3D room (ai-bridge/townScan.js): the owner only
 // WHAT A STRANGER WITH THE LINK CAN DO: be seen, and say a line of text. What they send is held to numbers, short plain text and the path of a .glb on this bridge, and is only ever drawn.
 // `key` is a page's own secret, so that nobody can move somebody else; the others are given a number in its place. Gate: tools/ship/townFriends-selfcheck.mjs.
@@ -101,7 +102,7 @@ function step(d, now = Date.now()) {
 const { fromHere } = require("../fromHere.js");
 const fs = require("fs");
 const { HOUSE_MOST } = require("../townScan.js");
-module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, scanOwner = () => false }) {
+module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, scanOwner = () => false, keys = null }) {
     const u = req.url.split("?")[0]; if (!u.startsWith("/town/")) return false;
     if (u === "/town/home" && home && (req.method === "GET" || req.method === "POST")) {
         const mine = owner(req), broke = (e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500); if (req.method === "GET") { home.list({ mine }).then((l) => sendJson(l)).catch(broke); return true; }
@@ -119,6 +120,15 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
         readJson((d) => { const o = d && typeof d === "object" ? d : {}, who = memberOf(o.room, o.key); if (!who) return sendJson({ ok: false, error: "you are not in this town" }, 403); const off = nextPicture(who, String(o.id || ""), Number.isFinite(o.after) ? o.after : 0, (S) => {
             if (res.writableEnded || res.destroyed) return; if (S === null) return sendJson({ ok: false, over: true, error: "nothing is shown any more" }, 410); if (S === undefined) return sendJson({ ok: true, none: true });
             res.writeHead(200, { "Content-Type": "image/jpeg", "Content-Length": S.picture.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Town-N": String(S.n) }); res.end(S.picture); }); res.on("close", off); }); return true;
+    }
+    if (keys && u.startsWith("/town/flykeys")) {   // 2026-12-27 -- the fly's keys, pressed in a game on this computer: the owner only, and no other site
+        if (!scanOwner(req) || !fromHere(req)) { req.resume(); sendJson({ ok: false, error: "only the owner, on a page of this bridge" }, 403); return true; }
+        const broke = (e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500);
+        if (u === "/town/flykeys" && req.method === "GET") { sendJson(keys.status()); return true; }
+        if (u === "/town/flykeys/arm" && req.method === "POST") { req.resume(); keys.arm().then((a) => sendJson(a)).catch(broke); return true; }
+        if (u === "/town/flykeys/press" && req.method === "POST") { readJson((d) => keys.press(d && d.keys).then((a) => sendJson(a)).catch(broke)); return true; }
+        if (u === "/town/flykeys/off" && req.method === "POST") { req.resume(); sendJson(keys.disarm()); return true; }
+        sendJson({ ok: false, error: "no such thing" }, 404); return true;
     }
     if (scan && (u === "/town/scan" || u.startsWith("/town/scan/"))) {   // 2026-12-27 -- a picture of the inside of your house: reads are refused to other sites too, for this bridge lets any site read its answers
         const q = new URL(req.url, "http://x").searchParams, code = q.get("code") || "", refuse = (error) => { req.resume(); sendJson({ ok: false, error }, 403); return true; };
