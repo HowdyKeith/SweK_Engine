@@ -1962,3 +1962,10 @@ A startle is what the page counts as one: spikes of either eye no more than 20 f
 * No other number, reading or rule will be tried on these flights.
 
 **What it will not say.** That a fly's cells remember, or that a fly waits a quarter of a second after it lands: those are rules of ours. The page's own attackers are dark, so LASTS will show there mostly in what comes from below at the side. A pale attacker here is a dark one seen as if through a veil, not a light one. A minute at 10 m/s without a false startle would still leave room for three a minute (95 %). And none of it is about a fly in the air, whose eyes move all the time.
+
+### 22.5 Between the registration and the run
+
+* *The code* is `brain/flyHard.mjs` and `--round 22` of `tools/ship/flyRoamRun.mjs`. Two of practice's flights drawn again with it end in the same frames, both rules, with the pause and without. Practice began 5 s into a garden's weather and these flights begin at 20, as sections 17 to 19 did; that is the only difference between the two.
+* *The gate* (`tools/ship/flyHard-selfcheck.mjs`): 50 checks. Of 137 faults put in one at a time all 137 are noticed; the log is at its foot. Its first list had one that could not matter: the memory's bar also asked for the cell's own share of the brightening (22.1), but what does not pass that share adds nothing, and what passes it is past it. The term is out of the code and nothing else changes.
+* A flight drawn by the runner's own worker and by hand is the same to the last digit, at 64 looks a lens.
+* No registered garden has been flown or looked at. Nothing in 22.3 or 22.4 has changed.
