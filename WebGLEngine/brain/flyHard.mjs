@@ -12,6 +12,7 @@ import * as S from "../world/swayTree.mjs";
 import { flightRows } from "./flyRain.mjs";
 import { createArmModel } from "./flyCalm.mjs";
 import { createLateLevel, eyesJobs, eyesValues, EYES_RUNS } from "./flyBothEyes.mjs";
+import { LASTS, createMemory } from "./flyLasts.mjs";
 import { HUSH_RULES, HUSH_RUNS, createBright, countHushed, hushJobs, hushValues, countsFrom } from "./flyHush.mjs";
 import { ROAM } from "./flyRoam.mjs";
 import { ROAM_RUNS, gardenOf, filmOf, stretchScene, stretchOf, startLife, firstOf, howOf } from "./flyRoamRuns.mjs";
@@ -22,23 +23,8 @@ const DEG = Math.PI / 180, STEP = B.STIM.step, WAS = "as it was", from = (a, n) 
 
 // ---- the rules -------------------------------------------------------------------------------------------------------------------------------------------------------
 
-/** The rules of section 22.1: HUSH, the page's, and LASTS, HUSH with a memory in each cell: `hold` (s) is how fast it forgets, `share` what it must pass for the cell to count, `least` how low the bar can be that it is measured against, in the arms' own units: a flicker in a quiet view is not worth remembering. */
-export const HARD_RULES = Object.freeze({ HUSH: HUSH_RULES.HUSH, LASTS: Object.freeze({ ...HUSH_RULES.HUSH, hold: 0.05, share: 0.25, least: 2000 }) });
-
-/**
- * The memories of `n` cells under a rule: step(weakest, bright, at, active) puts in how near its bar each cell is now -- the level `at` or `least`, whichever is higher; 1 at the most, 0 where it does not pass `hush` times its own brightening, a bar too, so what passes it is measured against the others -- marks in `active` the cells whose memory passes `share`, and returns how many it added.
- * held: the memories. A rule without `hold` adds none.
- */
-export function createMemory(n, { hush = 0, hold = 0, share = 1, least = 0 } = {}) {
-    const held = new Float64Array(n), part = hold && STEP / hold; return { held, step(weakest, bright, at, active) {
-        if (!hold) return 0; let more = 0; for (let k = 0; k < n; k++) { const x = weakest[k], own = hush * bright[k]; held[k] += part * ((x > own ? Math.min(1, x / Math.max(at, least)) : 0) - held[k]); if (held[k] > share && !active[k]) { active[k] = 1; more++; } } return more;
-    } };
-}
-/** The looming model under LASTS, in flyHush's createHushModel's shape: step(frame) -> { nAct, active, level }. `level`: a createLateLevel to go on with; it is HUSH's own. */
-export function createLastsModel({ w = B.FRAME.w, h = B.FRAME.h, units, rule = HARD_RULES.LASTS, level = createLateLevel(rule) }) {
-    const m = createArmModel({ w, h, units }), b = createBright({ w, h, units: m.units }), active = new Uint8Array(m.units.length), memory = createMemory(active.length, rule);
-    return { units: m.units, step(frame) { const { weakest } = m.step(frame), bright = b.step(frame), at = level.at(), { n, top } = countHushed(weakest, bright, at, rule, active), more = memory.step(weakest, bright, at, active); level.saw(top); return { nAct: n + more, active, level: at }; } };
-}
+/** The rules of section 22.1: HUSH, the page's until then, and LASTS, HUSH with a memory in each cell (brain/flyLasts.mjs). */
+export const HARD_RULES = Object.freeze({ HUSH: HUSH_RULES.HUSH, LASTS });
 /** Cell values read on one screen by each rule: { rule: [the frames of its Giant Fiber's spikes] }. turns: the fly's own turn in each frame, radians: in those over flyRoam's ROAM.turn the cells and their memories start afresh, as the page has it. pause: nothing counts in so many frames from the first (SETTLE), while the level and the memories go on. */
 export function readHard({ w = B.FRAME.w, h = B.FRAME.h, map, units }, values, { turns = null, pauses = [0], rules = HARD_RULES } = {}) {
     const names = Object.keys(rules), scale = (B.FRAME.w * B.FRAME.h) / units.length, level = createLateLevel(HUSH_RULES.HUSH), active = new Uint8Array(units.length), nAct = names.map(() => []); let m, b, memories; const fresh = () => { m = createArmModel({ w, h, units }); b = createBright({ w, h, units }); memories = names.map((n) => createMemory(units.length, rules[n])); }; fresh();
