@@ -1971,3 +1971,49 @@ A startle is what the page counts as one: spikes of either eye no more than 20 f
 * No registered garden has been flown or looked at. Nothing in 22.3 or 22.4 has changed.
 * *Seen after the run was started.* The chat that brings the flying flies had registered its own flights 26 minutes before this section, on another branch (`brain/FLY_DAY_DEMO_WIP.md` section 32), and not in the gardens left to it here: 16 between 1003 and 1032, 1201 to 1220, 1301 to 1311, 1321 to 1331, 1341 to 1344. So 31 of the gardens of 22.3 are flown there too, by another fly and without the birch. Neither its registration nor its flights had been read when the rule and the forecasts here were fixed, so nothing changes, but "none used before" is true of this note only. The next garden that neither has used is 1345.
 * *The run stopped once, at 105 of the 113 flights.* One of the earlier kinds, section 15's quiet dusk with lightning (garden 1309), was handed to section 16's way of drawing, which does not know it, and threw. Nothing that had been flown was read. It is now drawn as section 15 drew it (`earlier` in `brain/flyHard.mjs`), tried in a practice garden, and the same command went on from the part file with the eight flights that were left. No flight already flown uses that line. The gate had only drawn earlier kinds with a stand-in; it now sends every one of them to whoever can draw it.
+
+### 22.6 RESULT (one run, 2026-12-27, `brain/fly_hard.json`, committed unread at 5817d13f6)
+
+18 of 21 held.
+
+| id | result | what came out |
+|---|---|---|
+| S1 | **HELD** | startles at nothing in 6 sits of ten seconds at 10 m/s: HUSH 0, LASTS 0 |
+| S2 | **HELD** | startles at nothing in 6 sits of ten seconds at 10 m/s: HUSH 0, LASTS 0 |
+| S3 | **HELD** | nothing comes, in the birch's moving shade, false: HUSH 0, LASTS 0 of 10 |
+| D1 | **MISSED** | a dark one, in time: HUSH 12, LASTS 13 of 14 |
+| D2 | **HELD** | a dark one, in time: HUSH 12, LASTS 13 of 14 |
+| P1 | **HELD** | one of a fifth of the contrast, in time: HUSH 1, LASTS 6 of 14 |
+| P2 | **MISSED** | one of a fifth of the contrast, in time: HUSH 1, LASTS 6 of 14 |
+| P3 | **MISSED** | one of 0.35 of it, in time: HUSH 7, LASTS 10 of 14 |
+| P4 | **HELD** | one of a tenth of it, in time: HUSH 0, LASTS 0 of 14 |
+| F1 | **HELD** | nobody there, a startle in the first half second: HUSH 11, LASTS 11 of 14 |
+| F2 | **HELD** | the same with the pause: HUSH 1, LASTS 1 of 14 |
+| F3 | **HELD** | the same with the pause: HUSH 1, LASTS 1 of 14 |
+| N1 | **HELD** | it comes as the fly has just settled, in time with the pause: HUSH 8, LASTS 8 of 8, without it 8 and 8 |
+| H1 | **HELD** | it comes where the leaves hide it longest, in time: HUSH 7, LASTS 8 of 8 |
+| U1 | **HELD** | it comes from under the fly's own branch, in time: HUSH 0, LASTS 0 of 4 |
+| U2 | **HELD** | from below at the side, in time: HUSH 1, LASTS 5 of 6 |
+| U3 | **HELD** | from below at the side, in time: HUSH 1, LASTS 5 of 6 |
+| T1 | **HELD** | it arrives 0.06 or 0.12 s after a quick turn, in time: HUSH 6, LASTS 6 of 6 |
+| T2 | **HELD** | as the turn ends, in time: HUSH 0, LASTS 0 of 3 |
+| B1 | **HELD** | the earlier kinds, nothing comes or it leaves, false: HUSH 0, LASTS 0 of 20 |
+| B2 | **HELD** | the earlier kinds, one comes, in time: HUSH 21, LASTS 21 of 21 |
+
+By 22.4 the page's fly goes by LASTS: true; it settles: true.
+
+**What it means.** The memory sees what HUSH misses and adds no alarm. Of the fourteen faint attackers it saw six in time and HUSH one, five more where four were asked; from below at the side five of six against one. In a minute on the branch at 10 m/s, 40 s more at 5 and 15, 20 s in the birch's moving shade and twenty earlier flights in which nobody comes, neither rule startled falsely once. The pause does what it was built for: false starts in the first half second go from eleven of fourteen to one, and what comes as the fly settles is still seen.
+
+**What missed.** D1, P2 and P3 were forecast from practice and practice flattered: with the wind at 10 m/s the faint ones were seen in 12 of 16 there and in 6 of 14 here. Both dark ones that HUSH missed come from behind (150 and -150 degrees round); LASTS sees one of them.
+
+**What was done with it, as 22.4 said.** The page's calm fly goes by LASTS and nothing counts in its first quarter second. The rule has a module of its own for that, `brain/flyLasts.mjs`; `createRainLife` takes `lasts` and `settle` only when asked, so other rounds' records can still be drawn again. The two blind spots, and the thin sight from behind and of faint ones, are in the backlog (`rain-garden-fly-blind-spots`).
+
+**Seen in the record, not forecast.**
+
+* In SOON, six of the eight startles without the pause come in the first ten frames, some in the wrong eye: they count as in time only because something is near by chance. With the pause the same eight come when it is 33 to 51 degrees wide.
+* Under its own branch one of four is seen at all, too late, at 81 degrees.
+* Of the three that arrive 0.06 s before a turn ends two are seen, at 24 and 29 degrees, by the eye on the other side from where they come. That may be the turn itself and not the attacker; nothing here tells the two apart.
+
+* *Not quite as section 15 had them:* the two quiet flights over the pond (1307, 1308) lasted three seconds here and two there, because section 16's way of drawing gives a flight in which nobody comes three. It is a second more in which either rule could have been false.
+
+**What this does not say.** No more than 22.4 said it would. "No false startle" in a minute at 10 m/s still leaves room for three a minute. That real cells remember like this is not known.
