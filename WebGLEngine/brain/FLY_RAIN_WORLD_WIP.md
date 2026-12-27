@@ -1881,3 +1881,84 @@ A GeForce GTX 1080 and an i7-6850K, Chromium 161 without a window. **4 of 8 held
 **What will be done with it, as 21.3 said:** T1 and T2 are missed, so making it quicker is the next round, and it is timed again the same way (backlog: `rain-garden-real-speed`). The card's picture needs no repair.
 
 **What this does not say.** All that 21.4 says it will not. No flight of this note is touched by it: they count steps, not seconds.
+
+## 22. Where the calm fly may still fail (registered 2026-12-27, before its code and its runs)
+
+Keith, 2026-12-27: "Let's do all 6 items"; this is the third of them. The fly on the branch is calm in the wind and flees what is dark (sections 5 to 16). Not flown so far, or hardly: a pale attacker in a strong wind; one that comes through the leaves, or from under the fly's own branch; one that comes when the fly has only just settled; one that comes just as the walking fly whips round, which garden 964 of section 17 hinted at; and long sits, in which a rule that errs once a minute would show. Practice found three weak spots (22.2). Two rules are tested here against two of them; the third, its own branch, is only measured.
+
+### 22.1 What is built
+
+**The flights** of 22.3 (`brain/flyHard.mjs`), all in the page's own garden: clouds of 0.7, the sun behind the birch, every shadow, the pond. `node tools/ship/flyRoamRun.mjs --round 22` runs them.
+
+**A memory in each cell, LASTS.** Leaves flick, an attacker keeps growing. HUSH (section 16) asks of each looming cell only whether it is past its bar now. LASTS leaves that as it is and gives each cell a short memory besides: how near its bar it has been, 1 at the most, forgotten with a time constant of 0.05 s. When the memory passes a quarter the cell counts too, alone or not. So a cell that stays at half its bar for four steps running counts, one at 0.3 of it after nine, and one flick never does, however strong. The bar is HUSH's own (the level the whole eye has got used to, or a thousandth of what has just brightened in the cell's arms), but for the memory it is never under 2,000 of the arms' units: in a quiet view a flicker of 200 or 300 would otherwise be remembered. What does not pass its share of the brightening adds nothing. Where the cells start afresh, in a quick turn of the fly's own (17.1), so does the memory. LASTS only adds cells: what HUSH counts, it counts.
+
+**A pause, SETTLE.** When sight begins at a new seat or in a new wind, nothing counts for a quarter of a second, while the level learns what is usual there.
+
+The three numbers and the pause are this repo's, chosen on the practice flights. That the real cells do anything of the kind is not known.
+
+### 22.2 Seen before this was written (practice, seeds 1 to 48)
+
+"In time" is, as before, the first counted startle with the attacker 10 to 70 degrees wide.
+
+* *Dark attackers* in all winds: 28 of 28 in time by both rules.
+* *Pale ones are missed in a strong wind.* Of an attacker with a fifth of the contrast HUSH sees 7 of 8 in time at 5 m/s and 3 of 16 at 10 m/s, LASTS 8 of 8 and 12 of 16. With 0.35 of it at 10 m/s: 12 and 16 of 16. With a tenth: 1 and 4 of 8 at 5 m/s, 0 and 2 of 16 at 10.
+* *Nobody there.* On the branch no startle by either rule in 142 s: 27 s at 5 m/s, 92 at 10, 23 at 15. Nor on the ground in the birch's moving shade, 16 flights, 24 s. The memory got to 0.18 at most at 5 and 10 m/s and to 0.22 at 15, against its line of 0.25.
+* *When sight begins* the level starts from nothing, and the first gust is a startle: by HUSH in the first half second in 5 of 10 gardens at 5 m/s, 17 of 24 at 10 and 4 of 6 at 15. With the pause in none of the 40; by LASTS in 2, one at 10 m/s and one at 15. A fly that flies in for half a second before it lands gets its false startle at the start of that, and none after the landing.
+* *What the pause costs.* An attacker that arrives 0.35 or 0.5 s after sight begins is seen in time in 8 of 8 with the pause, by both. One that arrives at 0.25 s is seen too late or not at all.
+* *The leaves hide nobody for long.* From the branch, in the worst of 248 directions, more than half of the attacker is open by the time it is 8 to 25 degrees wide. Four that came by the most hidden way and two from straight ahead were seen in time by both rules.
+* *Its own branch does.* Straight ahead and 20 degrees down half of the attacker is hidden until it is 33 degrees wide, 30 down until 50, 45 down until it is there, and straight below always. Of seven from under the branch (within 30 degrees of straight ahead, 30 to 60 down) neither rule saw one in time; two startles came at 81 degrees. At the sides (60 to 120 round, 30 or 45 down) HUSH saw 4 of 8 in time and LASTS 8.
+* *A quick turn blinds.* While the fly whips round its cells start afresh in every step. An attacker that arrives as such a turn ends was missed in 4 of 4; 0.06 and 0.12 s after its end 8 of 8 were seen in time; 0.06 s before it 2 of 4, both seen before the turn began. LASTS changes nothing there.
+* *The earlier kinds* (sections 15 and 16, 35 flights) end alike by both rules: none false, the same two missed, light ones from behind. Four calm walks: none false.
+* *Tried and left.* For the memory a bar that is never under 500 (false once in the shade), 1,000 (three false starts of 24 at 10 m/s instead of one), 1,500 (much the same) or 3,000 (fewer of the palest). Other ways to the same end: a neighbourhood's own level, a third or half of the level's gain, cells in company needing less, three steps running past 0.4, neighbours' memories added up. Each saw fewer pale ones or startled at nothing.
+
+### 22.3 The runs
+
+113 flights, gardens 1201 to 1313, none used before, each in a garden of its own; 64 looks a lens, as in sections 15 and 16. Unless said otherwise the fly sits on the birch's branch in a wind of 10 m/s, it is dry, and what comes is dark, 3 cm across, at 0.3 m/s, and is there from half a second after sight begins. Spikes count from then on, too. Every flight is read by HUSH and by LASTS, with the pause and without. Gardens 1069 to 1200 are left to the chat that brings the flying flies here (it was told that 1069 is the first one free).
+
+| set | flights | gardens | what |
+|---|---|---|---|
+| SIT | 10 | 1201 to 1210 | ten seconds and nobody comes: six at 10 m/s, two at 5, two at 15 |
+| SHADE | 10 | 1211 to 1220 | on the ground in the birch's moving shade, two seconds, nobody comes (section 16's STILL) |
+| PAIR | 14 | 1221 to 1234 | two seconds with nobody, with a dark attacker, and with one that keeps 0.35, 0.2 and 0.1 of what the dark one changes in each lens; from eleven ways round, level or 30 degrees up |
+| SOON | 8 | 1235 to 1242 | it is there from the first and arrives 0.35 or 0.5 s after sight begins; from 30 and 60 degrees to either side |
+| HIDDEN | 8 | 1243 to 1250 | it comes the way the leaves hide it longest, which is looked for in 248 directions first |
+| UNDER | 10 | 1251 to 1260 | from below: four under the fly's own branch (within 30 degrees of straight ahead, 30 to 60 down), six at the sides (60 to 120 round, 30 or 45 down) |
+| TURN | 12 | 1261 to 1272 | at section 17's walking fly: it arrives 0.06 s before the end of a quick turn of 60 degrees or more, at it, 0.06 and 0.12 s after it, three each |
+| BEFORE | 41 | 1273 to 1313 | the earlier kinds once more: each of section 16's kinds once (31), three that pass and three quiet ones of section 15's, four of section 17's walks; in 21 it comes, in 20 nobody does or it leaves |
+
+### 22.4 Forecasts
+
+A startle is what the page counts as one: spikes of either eye no more than 20 frames apart. "Faint" is a fifth of the dark one's contrast. The sits at 5 and 15 m/s and what arrives before a turn's end are told without a forecast.
+
+| id | forecast | sure |
+|---|---|---|
+| S1 | SIT at 10 m/s, a minute in all: HUSH startles at nothing once at most | 88 |
+| S2 | And LASTS once at most | 80 |
+| S3 | SHADE: LASTS is false in 1 of 10 at most | 85 |
+| D1 | PAIR, dark: HUSH in time in 13 of 14 at least | 88 |
+| D2 | And LASTS | 88 |
+| P1 | PAIR, faint: HUSH in time in 5 of 14 at most | 88 |
+| P2 | LASTS in 8 of 14 at least | 75 |
+| P3 | With 0.35 of the contrast: LASTS in time in 12 of 14 at least | 85 |
+| P4 | With a tenth: LASTS in time in 4 of 14 at most | 88 |
+| F1 | PAIR, nobody there, no pause: HUSH startles in the first half second in 7 of 14 at least | 90 |
+| F2 | With the pause: HUSH in 1 of 14 at most | 92 |
+| F3 | And LASTS in 1 of 14 at most | 78 |
+| N1 | SOON, with the pause: each rule in time in 7 of 8 at least | 80 |
+| H1 | HIDDEN: each rule in time in 7 of 8 at least | 82 |
+| U1 | UNDER its own branch: neither rule in time in more than 1 of 4 | 88 |
+| U2 | UNDER at the sides: LASTS in time in 4 of 6 at least | 90 |
+| U3 | And HUSH in 3 of 6 at most | 70 |
+| T1 | TURN, 0.06 and 0.12 s after its end: each rule in time in 5 of 6 at least | 82 |
+| T2 | At its end: neither rule in time in more than 1 of 3 | 90 |
+| B1 | BEFORE, nobody comes or it leaves: LASTS false in at most 1 more of the 20 than HUSH | 88 |
+| B2 | BEFORE, it comes: LASTS in time in at most 1 fewer of the 21 than HUSH | 95 |
+
+**What will be done with it, said now.**
+
+* LASTS takes HUSH's place on the page if S2, S3, D2, B1 and B2 hold and it sees at least four more of the fourteen faint ones in time than HUSH does. If not, HUSH stays.
+* The page gets the pause if N1 holds, and F3 with it (F2, if HUSH stays).
+* What fails, and the two blind spots that nothing here is meant to cure (its own branch, the quick turn), go into the backlog with what was seen.
+* No other number, reading or rule will be tried on these flights.
+
+**What it will not say.** That a fly's cells remember, or that a fly waits a quarter of a second after it lands: those are rules of ours. The page's own attackers are dark, so LASTS will show there mostly in what comes from below at the side. A pale attacker here is a dark one seen as if through a veil, not a light one. A minute at 10 m/s without a false startle would still leave room for three a minute (95 %). And none of it is about a fly in the air, whose eyes move all the time.
