@@ -18234,6 +18234,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "no other website works the bridge (78 faults planted), nor does a link to one of its pages (53); one box works another through its own bridge and a friend walks into a town from their own engine (110 and 14); a peer job's gate that times the rain garden on a card and asks whether the card draws the answer key's picture, of which a sweep holds the register, the rule and the reader (16); the garden's thunder (36); where its calm fly may still fail, 113 registered flights and what they mean for the page (145); and tree trunks nobody walks through (44).",
     }),
+    since720: Object.freeze({
+        at: "The rain garden at real speed, 2026-12-27 (brain/FLY_RAIN_WORLD_WIP.md section 23; claude/wizardly-einstein-wr30pd)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyQuickEye-selfcheck.mjs",
+            "tools/ship/treeAhead-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the looming cells worked out a lens at a time are the pixel-by-pixel ones to the last bit (22 faults planted), and so are the garden's steps when two are with the card at once and the birch is worked out ahead in a thread (38).",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

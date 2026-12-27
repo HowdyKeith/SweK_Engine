@@ -1179,8 +1179,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-27 (the engine page's slow frames): +2 gates, waterTiles and frameHitchRun, the shared spelling: 3406/3371/3258 -> 3408/3373/3260, nameFirst 3142 -> 3144. Read off recordDrift and the gate.
     // 2026-12-27 (the cave search): +2 gates, caveSearch and caveSearchRun, the shared spelling: 3408/3373/3260 -> 3410/3375/3262, nameFirst 3144 -> 3146. Read off recordDrift and the gate.
     // 2026-12-27 (six things asked for after v4953): +8 gates, since719's, two of them with a helper that waits: 3410/3375/3262 -> 3418/3383/3268, distinctDefinitions 83 -> 86, nameFirst 3146 -> 3152, unknownSignature 128 -> 130. Read off the gate.
-    gates: 3418, usesOk: 3383, definesOk: 3268, importsOk: 0,
-    distinctDefinitions: 86, nameFirst: 3152, condFirst: 101, unknownSignature: 130,
+    // 2026-12-27 (the rain garden at real speed): +2 gates, since720's, one of them with a helper that waits. Read off recordDrift and the gate.
+    gates: 3420, usesOk: 3385, definesOk: 3270, importsOk: 0,
+    distinctDefinitions: 88, nameFirst: 3153, condFirst: 101, unknownSignature: 131,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

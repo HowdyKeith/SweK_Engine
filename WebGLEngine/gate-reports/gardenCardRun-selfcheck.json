@@ -3,16 +3,12 @@
  "at": "2026-12-27",
  "tables": [
   {
-   "title": "the reader on twenty turns made by hand (not a measurement)",
+   "title": "the reader on forty steps made by hand (not a measurement)",
    "columns": [
     "reading",
     "value"
    ],
    "rows": [
-    [
-     "turns",
-     20
-    ],
     [
      "steps",
      38
@@ -23,37 +19,33 @@
     ],
     [
      "pictures",
-     43.2
-    ],
-    [
-     "own",
-     3.5
+     42.9
     ],
     [
      "card",
-     4
+     12
     ],
     [
      "cardPicture",
-     4
+     14
     ],
     [
      "cardPlain",
-     2
+     11
     ],
     [
      "longest",
      80
     ]
    ],
-   "note": "20 ms a turn of two steps, the tenth 60 ms late"
+   "note": "two steps every 20 ms, the tenth picture 60 ms late"
   }
  ],
  "notes": [],
  "skipped": [
   {
    "what": "the rain garden on a card",
-   "why": "only a job that asks for it by name opens the page; its readings are in the job's report and in section 21.5 of brain/FLY_RAIN_WORLD_WIP.md"
+   "why": "only a job that asks for it by name opens the page; its readings are in the job's report and in section 23.6 of brain/FLY_RAIN_WORLD_WIP.md"
   }
  ]
 }

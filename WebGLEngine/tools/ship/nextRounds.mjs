@@ -6107,10 +6107,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-garden-real-speed",
-        blocker: "OPEN -- the next round by section 21.3 of the note. The work needs no card; timing it again does (the same peer job on Greener, which Keith approves).",
-        what: "The rain garden lives 0.38 of a second in a second on Greener's GTX 1080 (2026-12-27, brain/FLY_RAIN_WORLD_WIP.md section 21.5). A step of 10 ms costs the page 14.2 ms of its own and then 9.7 ms of waiting for the card, one after the other; without the birch 6.6 and 7.6.",
-        how: "Calculate the next step's world while the card draws this one (nothing of tree, shade, rain, clouds and pond waits for the fly's answer), and make what is calculated quicker with the same numbers to the last bit: both eyes' looming cells 5.1 ms (a worker for each eye), the birch's shade 3.3 (world/treeShade.mjs layShade), its parts turned and ordered 1.9, memory cleared up 1.3. "
-            + "An empty question to the card takes 3.4 ms there and back, so one step asked at a time leaves little room. Then the same check again: node tools/ship/peerJobsCmd.mjs request --gate tools/ship/gardenCardRun-selfcheck.mjs --platform win32 --peers greener --timeout-s 2400.",
+        blocker: "HARDWARE -- built 2026-12-27 (section 23 of the note); only the timing on Greener is left, which Keith approves.",
+        what: "The rain garden lived 0.38 of a second in a second on Greener's GTX 1080 (brain/FLY_RAIN_WORLD_WIP.md section 21.5). Since section 23 the looming cells are worked out a lens at a time, the birch in a thread of its own, and two steps are with the card at once, with the same numbers to the last bit. How fast it is there now is not known.",
+        how: "node tools/ship/peerJobsCmd.mjs request --gate tools/ship/gardenCardRun-selfcheck.mjs --platform win32 --peers greener --timeout-s 2400, then score section 23.3 as 23.4 says: U1 and U2 held, this entry goes; U1 missed, the profile and the card's time say which is the limit; U5 says whether ?hear stays.",
         why: "Flies that fly and court here will cost more, and a garden at a third of real speed looks like treacle.",
     },
     {

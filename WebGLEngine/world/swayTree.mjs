@@ -121,10 +121,11 @@ export function perchFrame(W, t, i = perchOf(W.tree)) {
 
 // ---- how it is seen ---------------------------------------------------------------------------------------------------------------------------------------------
 
-/** The parts in the order they are drawn for an eye, far to near by their centres: { words, n, first, count } with first[s] and count[s] the place and number of slab s's parts. */
-export function orderParts(parts, eye, out = null) {
-    const n = parts.length / PART, far = new Float64Array(n), order = new Uint32Array(n), words = out && out.length === parts.length ? out : new Float32Array(parts.length), first = new Uint32Array(SLABS), count = new Uint32Array(SLABS);
-    for (let i = 0; i < n; i++) { const o = PART * i; far[i] = Math.hypot(parts[o] - eye[0], parts[o + 1] - eye[1], parts[o + 2] - eye[2]); order[i] = i; count[slabOf(far[i])]++; } order.sort((a, b) => far[b] - far[a] || a - b);
+/** The parts in the order they are drawn for an eye, far to near by their centres: { words, n, first, count } with first[s] and count[s] the place and number of slab s's parts. `keep` (an object of the caller's, one an eye) holds the order from one time to the next: a tree in the wind changes little of it, so it is nearly sorted already. */
+export function orderParts(parts, eye, out = null, keep = null) {
+    const n = parts.length / PART, had = keep && keep.order && keep.order.length === n, far = had ? keep.far : new Float64Array(n), order = had ? keep.order : new Uint32Array(n), words = out && out.length === parts.length ? out : new Float32Array(parts.length), first = new Uint32Array(SLABS), count = new Uint32Array(SLABS);
+    for (let i = 0; i < n; i++) { const o = PART * i; far[i] = Math.hypot(parts[o] - eye[0], parts[o + 1] - eye[1], parts[o + 2] - eye[2]); if (!had) order[i] = i; count[slabOf(far[i])]++; }
+    if (!had) order.sort((a, b) => far[b] - far[a] || a - b); else for (let i = 1; i < n; i++) { const k = order[i], x = far[k]; let j = i - 1; for (; j >= 0; j--) { const m = order[j]; if (far[m] > x || (far[m] === x && m < k)) break; order[j + 1] = m; } order[j + 1] = k; } if (keep) { keep.far = far; keep.order = order; }
     for (let i = 0; i < n; i++) { const o = PART * order[i]; for (let k = 0; k < PART; k++) words[PART * i + k] = parts[o + k]; } let at = 0; for (let s = SLABS - 1; s >= 0; s--) { first[s] = at; at += count[s]; }
     return { words, n, first, count };
 }
