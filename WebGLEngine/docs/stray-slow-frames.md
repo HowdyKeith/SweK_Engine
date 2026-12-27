@@ -112,3 +112,18 @@ text kept, a frame with 50 dwellers still throws away 1.0 MB here (2.1 before), 
 function anew for every question. It is made once now: 160 bytes a question before, see the gate for after, and the same
 answer in all of 80000 made-up columns. SC1 and SC2 stand as they are and SC3 reads both changes together.
 A rehearsal in software, where the numbers mean nothing for the card: the frame code of the usual frame 33.1 ms before and 21.5 after.
+
+## 11. The score of the repair (2026-12-27): SC3 MISSED
+
+Read once on the GTX 1080 by job gate-strayframesrun-8cf1efc4-tqpllz, 12 of 13.
+
+- SC1 and SC2 held (here, tools/ship/tileKey-selfcheck.mjs).
+- SC3 MISSED: 8 strays in 150 s with the new code (2 and 6), 6 with the old (6 and 0): 3.2 a minute against 2.4. The repair
+  does not take the strays away.
+- SC4, reading: the frame code of the usual frame 9.9 and 9.6 ms before, 8.4 and 8.3 after; the whole frame 19.4 and 19.0
+  against 18.0 and 18.1. The memory thrown away in 75 s: 5.6 GB before, 1.7 after.
+- L1 MISSED (not a quarter: none gone). L2 MISSED (1.4 ms, not 2).
+
+What was wrong in section 9: it counted all the garbage. Garbage that dies young is cleared in short stops which no frame
+shows. A major collection comes from what lives longer, and the measure for that in section 9 also held whatever happened to
+be young when it was taken. The new code stays for its 1.4 ms. The cause of the MAJOR collections is still to be found.
