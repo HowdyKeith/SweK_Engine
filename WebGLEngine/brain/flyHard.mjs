@@ -11,7 +11,7 @@ import * as R from "../world/rainGarden.mjs";
 import * as S from "../world/swayTree.mjs";
 import { flightRows } from "./flyRain.mjs";
 import { createArmModel } from "./flyCalm.mjs";
-import { createLateLevel, eyesJobs, EYES_RUNS } from "./flyBothEyes.mjs";
+import { createLateLevel, eyesJobs, eyesValues, EYES_RUNS } from "./flyBothEyes.mjs";
 import { HUSH_RULES, HUSH_RUNS, createBright, countHushed, hushJobs, hushValues, countsFrom } from "./flyHush.mjs";
 import { ROAM } from "./flyRoam.mjs";
 import { ROAM_RUNS, gardenOf, filmOf, stretchScene, stretchOf, startLife, firstOf, howOf } from "./flyRoamRuns.mjs";
@@ -105,11 +105,13 @@ export function hardScene(kit, job, q = HARD_RUNS, { turn = turnScene } = {}) {
     if (job.set === "SIT") return on(Array(q.sit).fill(null)); if (job.set === "PAIR" || job.set === "UNDER") return on(loom(job.az, job.el)); if (job.set === "SOON") return on(arriving(job.end, job.az, job.el), { from: 0 }); if (job.set === "HIDDEN") { const found = hiddenWay(home, job, q); return on(loom(found.az, found.el), { found }); }
     if (job.set !== "TURN") throw new Error(`hardScene: ${job.set}`); const A = turn(kit, job, q), only = [...A.rows.keys()].slice(q.draw); return { A, only, from: q.settle, turns: only.map((k) => A.turns[k]), found: { az: A.az, quick: [A.quick.k, A.quick.n, A.quick.a] } };
 }
+/** An earlier still flight, drawn by the section that made it: the lightning at dusk is section 15's, which hands it on to section 3's; everything else section 16 draws. */
+export const earlier = (kit, job) => (job.scene === "dusk" ? eyesValues : hushValues)(kit, job);
 /**
  * A flight drawn: { rows (its predator's places), from, turns, found, views: { name: the lenses' values frame by frame } }. A PAIR's garden is drawn with nobody and with a dark attacker, and a pale one keeps so much of what that changes in each lens.
  * see(A, only), was(kit, job), walk(kit, job, q): what both eyes see of a scene, of an earlier still flight and of an earlier walk, or for a gate what stands in for them.
  */
-export function hardFlight(kit, job, q = HARD_RUNS, { see = (A, only) => W.sceneValues({ E: kit.E }, A, { only }), was = hushValues, walk = stretchOf } = {}) {
+export function hardFlight(kit, job, q = HARD_RUNS, { see = (A, only) => W.sceneValues({ E: kit.E }, A, { only }), was = earlier, walk = stretchOf } = {}) {
     const old = job.was; if (old && old.at !== undefined) { const f = walk(kit, old, { ...ROAM_RUNS, steady: true, stretch: q.stretch }); return { rows: f.rows, from: ROAM_RUNS.settle, turns: f.turns, found: {}, views: { [WAS]: f.values } }; }
     if (old) { const f = was({ E: kit.E, P: kit.home, still: new Map() }, old); return { rows: f.rows, from: countsFrom(old), turns: null, found: {}, views: { [WAS]: f.values } }; }
     const { A, only, ...f } = hardScene(kit, job, q), rows = only ? only.map((k) => A.rows[k]) : A.rows; if (job.set !== "PAIR") return { ...f, rows, views: { [job.set === "SIT" ? "nobody" : "dark"]: see(A, only) } };
