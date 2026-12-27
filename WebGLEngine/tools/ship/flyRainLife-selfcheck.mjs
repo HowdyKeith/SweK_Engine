@@ -226,3 +226,5 @@ console.log(failed ? `flyRainLife-selfcheck: ${failed} FAILED` : "flyRainLife-se
 //   the pause: asked for by default (1) | a step short (2) | a step long (2) | unasked (1) | for the fly that is not calm (1) | none at a new seat or wind (1) | none when it becomes calm (1) | at every fresh start (18) | without an end (1) | over a step early (1)
 //   | the Giant Fiber hears the cells in it (1) | the count is told (1) | the cells are shown (1) | the cells do not look (1)
 //   the page: no memory asked for (1) | no pause asked for (1) | 14 of 14 dark ones (1) | two hundred seconds (1) | the record's sits hold a false startle (1)
+// AND FOR TWO STEPS WITH THE CARD AND THE BIRCH IN A THREAD (section 23, 2026-12-27, overlay copies; the three rows that changed alone): 4 of 4 RED, the control 0 red. three steps on their way (1) | steps go on while paused (1)
+//   | every step drawn (1) | the thread's trees not handed to the garden (1 by the page's text; 2 with the page in a browser, which then counts no birch worked out ahead; its control 0 red)
