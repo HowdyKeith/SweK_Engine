@@ -9,6 +9,8 @@ import { RainSystem }       from "./rainSystem.js";
 import { HydraulicErosion } from "./hydraulicErosion.js";
 import { ErosionSystem }    from "./erosionSystem.js";
 import { WaveSystem }       from "./waveSystem.js";
+import { tileKeys } from "./tileKey.mjs";   // the text a tile is kept under, built once: blocks are asked for thousands of times a frame (docs/stray-slow-frames.md)
+const chunkKey = tileKeys(), wasmKey = tileKeys();
 import { ErosionCache }     from "./erosion.js";   // round 135 — gen-time erosion
 // v2797 — WASM terrain generation (Rust crate wasm-terrain/, optional; JS fallback below)
 import { initTerrainWasm, wasmTerrainReady, wasmGenerateChunk, wasmHeightAt, wasmPrewarmTile, wasmTrimTiles, wasmStats } from "./terrainWasm.js";
@@ -356,7 +358,7 @@ export class VoxelWorld {
         const cx = Math.floor(x / this.chunkSize);
         const cz = Math.floor(z / this.chunkSize);
 
-        return this.chunks.get(`${cx},${cz}`);
+        return this.chunks.get(chunkKey(cx, cz));
     }
 
     // ------------------------------------------------------------
@@ -545,7 +547,7 @@ export class VoxelWorld {
         // v2797 — wasm-owned tiles answer from the wasm erosion cache so
         // every consumer (slope, spawns, physics) matches the wasm voxels.
         if (this._wasmTiles.size > 0) {
-            const tk = Math.floor(wx / 128) + "," + Math.floor(wz / 128);
+            const tk = wasmKey(Math.floor(wx / 128), Math.floor(wz / 128));
             if (this._wasmTiles.has(tk)) {
                 const wh = wasmHeightAt(wx, wz);
                 if (wh !== null) return wh;

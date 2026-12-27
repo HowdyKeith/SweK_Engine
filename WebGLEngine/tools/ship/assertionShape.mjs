@@ -1179,8 +1179,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-27 (the engine page's slow frames): +2 gates, waterTiles and frameHitchRun, the shared spelling: 3406/3371/3258 -> 3408/3373/3260, nameFirst 3142 -> 3144. Read off recordDrift and the gate.
     // 2026-12-27 (the cave search): +2 gates, caveSearch and caveSearchRun, the shared spelling: 3408/3373/3260 -> 3410/3375/3262, nameFirst 3144 -> 3146. Read off recordDrift and the gate.
     // 2026-12-27 (the stray slow frames): +1 gate, strayFramesRun, the shared spelling: 3410/3375/3262 -> 3411/3376/3263, nameFirst 3146 -> 3147. Read off recordDrift and the gate.
-    gates: 3411, usesOk: 3376, definesOk: 3263, importsOk: 0,
-    distinctDefinitions: 83, nameFirst: 3147, condFirst: 101, unknownSignature: 128,
+    // 2026-12-27 (the tiles' texts, and the flying fly's gate which came in with the branch): gates 3411 -> 3413, usesOk 3376 -> 3378, definesOk 3263 -> 3264, nameFirst 3147 -> 3148, unknownSignature 128 -> 129. Read off the gate.
+    gates: 3413, usesOk: 3378, definesOk: 3264, importsOk: 0,
+    distinctDefinitions: 83, nameFirst: 3148, condFirst: 101, unknownSignature: 129,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

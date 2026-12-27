@@ -51,6 +51,7 @@
 // doesn't stall frames. For round 4 we ship it synchronous (first
 // access has a hitch); worker migration is a polish round.
 
+import { tileKeys } from "./tileKey.mjs";   // the text a tile is kept under, built once
 const TILE_SIZE = 128;
 const PADDING   = 16;
 const PADDED    = TILE_SIZE + PADDING * 2;     // 160
@@ -97,6 +98,8 @@ function makeRng(seed) {
     };
 }
 
+const tileKey = tileKeys();
+
 export class ErosionCache {
 
     constructor(baseHeightFn) {
@@ -120,7 +123,7 @@ export class ErosionCache {
         // tile first; lazy-generate if needed.
         const tx = Math.floor(wx / TILE_SIZE);
         const tz = Math.floor(wz / TILE_SIZE);
-        const key = tx + "," + tz;
+        const key = tileKey(tx, tz);
         let tile = this.tiles.get(key);
         if (!tile) {
             // v430 — if this tile is mid-prefetch, finish it synchronously

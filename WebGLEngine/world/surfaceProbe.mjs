@@ -96,6 +96,16 @@ export function topSolidAt(world, x, z, { maxY = null } = {}) {
     return -1;
 }
 
+/** May a body stand with its feet at yy in this column? Out here and not inside standHeightAt: one made anew for every question was the next largest garbage after the tiles' texts (docs/stray-slow-frames.md section 10). */
+function fits(world, x, z, yy, body, CH) {
+    if (yy < 1 || yy + body > CH) return false;
+    try {
+        if (world.isAir(x, yy - 1, z)) return false;          // nothing to stand on
+        for (let k = 0; k < body; k++) if (!world.isAir(x, yy + k, z)) return false;
+    } catch { return false; }
+    return true;
+}
+
 /**
  * The y a body of `body` cells actually stands at in this column.
  *
@@ -155,25 +165,17 @@ export function topSolidAt(world, x, z, { maxY = null } = {}) {
  */
 export function standHeightAt(world, x, z, { body = DEFAULT_BODY, maxY = null, y = null, stepUp = 0 } = {}) {
     const CH = maxY ?? world.chunkHeight;
-    const fits = (yy) => {
-        if (yy < 1 || yy + body > CH) return false;
-        try {
-            if (world.isAir(x, yy - 1, z)) return false;          // nothing to stand on
-            for (let k = 0; k < body; k++) if (!world.isAir(x, yy + k, z)) return false;
-        } catch { return false; }
-        return true;
-    };
     // *** THE BODY-AWARE PATH IS FIRST AND IS ENTERED ONLY WHEN THERE IS A BODY. *** Every caller and
     // fixture that passes no `y` falls through to the original three lines unchanged, which is what lets
     // this ship without re-deriving six gates' worth of readings.
     if (Number.isFinite(y)) {
         const start = Math.min(CH - body, Math.floor(y + stepUp));
-        for (let yy = start; yy >= 1; yy--) if (fits(yy)) return yy;
+        for (let yy = start; yy >= 1; yy--) if (fits(world, x, z, yy, body, CH)) return yy;
         return null;                                              // nothing under this body at all
     }
     let h = null;
     try { h = world._heightAt(x, z); } catch { h = null; }
-    if (Number.isFinite(h) && fits(h)) return h;                  // the model was right -- 93% of columns
+    if (Number.isFinite(h) && fits(world, x, z, h, body, CH)) return h;                  // the model was right -- 93% of columns
     const top = topSolidAt(world, x, z, { maxY: CH });
     if (top < 0) return Number.isFinite(h) ? h : null;            // empty column: nothing better to say
     const s = top + 1;

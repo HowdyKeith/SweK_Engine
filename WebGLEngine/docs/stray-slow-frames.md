@@ -104,3 +104,11 @@ be is what the engine's owner decides, and is not changed here.
 | SC4 | The engine's frame code in the usual frame, before and after. | reading |
 
 Forecasts. L1: at most a quarter of the strays are left. L2: the frame code of the usual frame falls by 2 ms or more.
+
+## 10. Written before the card was asked, 2026-12-27
+
+Section 9 said that nothing but the tiles' text is thrown away in a ground question worth naming. THAT WAS WRONG. With the
+text kept, a frame with 50 dwellers still throws away 1.0 MB here (2.1 before), 0.29 of it in standHeightAt, which made a small
+function anew for every question. It is made once now: 160 bytes a question before, see the gate for after, and the same
+answer in all of 80000 made-up columns. SC1 and SC2 stand as they are and SC3 reads both changes together.
+A rehearsal in software, where the numbers mean nothing for the card: the frame code of the usual frame 33.1 ms before and 21.5 after.

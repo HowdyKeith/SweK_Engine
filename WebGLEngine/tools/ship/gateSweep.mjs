@@ -18227,6 +18227,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "a peer job's gate that watches the engine page for five minutes and says what the page and the browser's graphics process did in each rare slow frame, beside a page with nothing on it; of which a sweep holds the register, the rule and the reader (4 rows, six faults planted, two seen by no row at first and mended).",
     }),
+    since717: Object.freeze({
+        at: "The tiles' texts, 2026-12-27 (docs/stray-slow-frames.md section 9; claude/sweet-lovelace-8leivh)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/tileKey-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the text a tile of land is kept under is built once and not for every block asked: the same answers everywhere, and nothing thrown away, 48 bytes a question before; seven faults planted, one seen by no row at first and mended.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

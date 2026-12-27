@@ -7315,10 +7315,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "stray-slow-frames",
-        blocker: "HARDWARE -- TAKEN 2026-12-27 by claude/sweet-lovelace-8leivh (docs/stray-slow-frames.md): the check is built; its reading on the card is still to come.",
+        blocker: "HARDWARE -- TAKEN 2026-12-27 by claude/sweet-lovelace-8leivh (docs/stray-slow-frames.md): the cause is found, the browser clearing away what the cave dwellers' steps threw away; a repair is in, and its reading on the card is still to come.",
         what: "Now and then, once in 20 to 60 s, a frame of the engine page takes 50 to 100 ms where the usual one takes 16 to 18. It is not the water and not the cave search.",
         how: "One was traced: 99.9 ms in the sky's render (render/skyRenderer.js), waiting in getParameter, which makes the page wait for the card. First find out whether the others are the same: a few minutes under a trace, every slow frame named, as docs/cave-search-hitch.md section 8 did. It may only be the place where a wait made elsewhere shows up: look at what the browser's graphics process does at that moment before changing the sky.",
         why: "It is what is left of the hitch on the card.",
+    },
+    {
+        id: "cave-dwellers-without-end",
+        blocker: "OPEN -- the owner has to say how many there may be; 12 is the proposal.",
+        what: "Two cave dwellers come every 18 s near the player, none ever leaves, and there is no limit: 60 after nine minutes of standing still, and the frame of the engine page goes from 16.8 to 23.2 ms on the GTX 1080.",
+        how: "The caller in main.js or the wave maker itself counts the living ones it put in, and sends no more above a limit; the ones far from the player leave, so that new ones can come where the player is. Read section 8 of docs/stray-slow-frames.md first, and section 10 or later for how much is left after the repair there.",
+        why: "A page left open gets slower the longer it runs.",
     },
     {
         id: "distant-hills-cheaper",
