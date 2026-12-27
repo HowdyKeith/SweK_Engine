@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-25T16:22:43.511Z",
+ "captured": "2026-12-27T16:46:18.625Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -462,7 +462,15 @@
   "tools/ship/bomberSharperSights-selfcheck.mjs": 6525,
   "tools/ship/bomberJet3Confirm-selfcheck.mjs": 3110,
   "tools/ship/bomberShipSights-selfcheck.mjs": 6159,
-  "render/relightHistory-selfcheck.mjs": 50942
+  "render/relightHistory-selfcheck.mjs": 50942,
+  "tools/ship/askedFile-selfcheck.mjs": 6210,
+  "tools/ship/flyHard-selfcheck.mjs": 4820,
+  "tools/ship/gardenCardRun-selfcheck.mjs": 65,
+  "tools/ship/otherBox-selfcheck.mjs": 2911,
+  "tools/ship/otherSites-selfcheck.mjs": 2430,
+  "tools/ship/otherTown-selfcheck.mjs": 51392,
+  "tools/ship/thunder-selfcheck.mjs": 3004,
+  "world/treeTrunks-selfcheck.mjs": 2312
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -924,7 +932,15 @@
   "tools/ship/bomberSharperSights-selfcheck.mjs": "2026-12-25T02:37:13.963Z",
   "tools/ship/bomberJet3Confirm-selfcheck.mjs": "2026-12-25T03:30:08.154Z",
   "tools/ship/bomberShipSights-selfcheck.mjs": "2026-12-25T04:33:30.446Z",
-  "render/relightHistory-selfcheck.mjs": "2026-12-24T14:48:18.194Z"
+  "render/relightHistory-selfcheck.mjs": "2026-12-24T14:48:18.194Z",
+  "tools/ship/askedFile-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
+  "tools/ship/flyHard-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
+  "tools/ship/gardenCardRun-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
+  "tools/ship/otherBox-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
+  "tools/ship/otherSites-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
+  "tools/ship/otherTown-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
+  "tools/ship/thunder-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
+  "world/treeTrunks-selfcheck.mjs": "2026-12-27T16:46:18.625Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1386,7 +1402,15 @@
   "tools/ship/bomberSharperSights-selfcheck.mjs": "alone",
   "tools/ship/bomberJet3Confirm-selfcheck.mjs": "alone",
   "tools/ship/bomberShipSights-selfcheck.mjs": "alone",
-  "render/relightHistory-selfcheck.mjs": "alone"
+  "render/relightHistory-selfcheck.mjs": "alone",
+  "tools/ship/askedFile-selfcheck.mjs": "alone",
+  "tools/ship/flyHard-selfcheck.mjs": "alone",
+  "tools/ship/gardenCardRun-selfcheck.mjs": "alone",
+  "tools/ship/otherBox-selfcheck.mjs": "alone",
+  "tools/ship/otherSites-selfcheck.mjs": "alone",
+  "tools/ship/otherTown-selfcheck.mjs": "alone",
+  "tools/ship/thunder-selfcheck.mjs": "alone",
+  "world/treeTrunks-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1848,7 +1872,15 @@
   "tools/ship/bomberSharperSights-selfcheck.mjs": 0,
   "tools/ship/bomberJet3Confirm-selfcheck.mjs": 0,
   "tools/ship/bomberShipSights-selfcheck.mjs": 0,
-  "render/relightHistory-selfcheck.mjs": 0
+  "render/relightHistory-selfcheck.mjs": 0,
+  "tools/ship/askedFile-selfcheck.mjs": 0,
+  "tools/ship/flyHard-selfcheck.mjs": 0,
+  "tools/ship/gardenCardRun-selfcheck.mjs": 0,
+  "tools/ship/otherBox-selfcheck.mjs": 0,
+  "tools/ship/otherSites-selfcheck.mjs": 0,
+  "tools/ship/otherTown-selfcheck.mjs": 0,
+  "tools/ship/thunder-selfcheck.mjs": 0,
+  "world/treeTrunks-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -3816,6 +3848,46 @@
    53248,
    48410,
    50942
+  ],
+  "tools/ship/askedFile-selfcheck.mjs": [
+   6773,
+   6388,
+   6210
+  ],
+  "tools/ship/flyHard-selfcheck.mjs": [
+   5039,
+   4727,
+   4820
+  ],
+  "tools/ship/gardenCardRun-selfcheck.mjs": [
+   73,
+   61,
+   65
+  ],
+  "tools/ship/otherBox-selfcheck.mjs": [
+   3208,
+   2825,
+   2911
+  ],
+  "tools/ship/otherSites-selfcheck.mjs": [
+   2720,
+   2238,
+   2430
+  ],
+  "tools/ship/otherTown-selfcheck.mjs": [
+   51493,
+   50680,
+   51392
+  ],
+  "tools/ship/thunder-selfcheck.mjs": [
+   2886,
+   2909,
+   3004
+  ],
+  "world/treeTrunks-selfcheck.mjs": [
+   2369,
+   2135,
+   2312
   ]
  }
 }
