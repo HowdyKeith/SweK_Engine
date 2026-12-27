@@ -37,7 +37,7 @@ F1: WB1 reads under 0.3 percent at rest and under 1 percent in the replay, here 
 
 It does not make the fly cheaper: the same work is done on another core. It does not say how smooth the start page feels; nobody has measured that.
 
-## 6. Score (sandbox, 2026-12-27; the rig is still to be read)
+## 6. Score (sandbox, 2026-12-27; the rig is in section 7)
 
 Every hard row holds here (`tools/ship/flyAvatarWorker-selfcheck.mjs`, 17 checks).
 
@@ -57,3 +57,17 @@ Said plainly:
 * The two paint probes open the page with `?worker=0`, and four gates that pin fly-avatar.html by sha-256 carry its new one.
 * Round Q had registered "no worker" among the things its page must not have (QH5), and this register did not say so; the page's own check found it. The row still refuses any other worker, and a new one holds the worker's file to the two modules and no request.
 * At load the page asks for the worker and, in it, for the body and the painter again: four more small requests from the same origin.
+
+## 7. The rig (Greener, win32, GTX 1080, 2026-12-27)
+
+Both jobs came back green: this round's check (17 of 17) and Round Q's page gate (32 of 32), at commit 13d41dc1f0. Every hard row holds there.
+
+| what | page's own thread, painting by itself | page's own thread, with the worker |
+|---|---|---|
+| share of the time in a replay | 5.14 percent | 0.15 percent |
+| slowest picture of a replay | 10.20 ms | 0.20 ms |
+| share of the time at rest | 10.58 and 7.95 percent (Round Q's readings) | 0.03 percent (0.05 in Round Q's gate) |
+
+F1 and F2 held. F3 MISSED: a picture took 5.95 ms in the worker and 3.43 ms on the page, 1.7 times as much, where the forecast said within a quarter. So on the rig the painting costs more processor time in all than it did, about 9 percent of one core in a replay against 5, off the page's thread. Why was not measured.
+
+The 5.14 percent is not the 17 to 18 percent of docs/fly-avatar-probe-30s.md: that was the automatic replay from 25 to 35 s after loading, this is GF/4 started at once. Each table compares only readings taken the same way, except the row at rest, which is Round Q's own.
