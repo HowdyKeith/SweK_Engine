@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-cavesearchrun-684085c0-tqoppe",
+ "kind": "gate",
+ "gate": "tools/ship/caveSearchRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-27T03:29:38Z",
+ "commit": "684085c077f25476a1e945c20acde92ab9f1bd44",
+ "by": "vm",
+ "timeoutS": 1200,
+ "note": "Second reading: old and new cave search in turns on one page (docs/cave-search-hitch.md section 7), about 4 minutes"
+}
