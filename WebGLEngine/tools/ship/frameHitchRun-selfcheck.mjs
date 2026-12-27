@@ -18,13 +18,12 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import { hardwareLadder, climb, probeRenderer, SOFT } from "./hardwareLadder.mjs";
 import { startBridge } from "./pageOpen.mjs";
-import { openLand, clock, TRACE } from "./hitchPage.mjs";
+import { openLand, clock, codeBefore, TRACE } from "./hitchPage.mjs";
 import { slowOf, causesOf, MARK } from "./frameHitch.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), t0 = Date.now(), OLD = "0102ac3c93809fb23b3dc749024bb8ef6253f803", OLD_FILE = "render/WaterRenderer.js";
@@ -59,8 +58,8 @@ head("3. THE CARD");
 let args = webglLaunchArgs().args, name = "";
 if (soft) name = await probeRenderer(chromium, args); else { const c = await climb(hardwareLadder(process.platform), (a) => probeRenderer(chromium, a)); args = c.rung.args; name = c.won ? c.won.renderer : ""; }
 ok("!! a real card draws, not the processor", !!name && (soft || !SOFT.test(name)), name + (soft ? " -- a rehearsal" : "")); if (!name) end();
-const show = spawnSync("git", ["show", `${OLD}:WebGLEngine/${OLD_FILE}`], { cwd: ENG, encoding: "utf8", maxBuffer: 1e8 }), oldWater = show.stdout || "";
-ok("the water code as it was before this round is at hand", /this\.lastCollect = now/.test(oldWater) && !/waterTiles/.test(oldWater), show.status === 0 ? "" : String(show.stderr).slice(0, 160)); if (!oldWater) end();
+const { text: oldWater, why: missing } = codeBefore(ENG, OLD, OLD_FILE);
+ok("the water code as it was before this round is at hand", /this\.lastCollect = now/.test(oldWater) && !/waterTiles/.test(oldWater), missing); if (!oldWater) end();
 
 const bridge = await startBridge(ENG), W = soft ? 320 : 1920, H = soft ? 180 : 1080, LONG = soft ? 8000 : 20000, TRACED = 8000, runs = [];
 const full = (x) => (x.name ? [x.name, ...x.via].join(" < ") : "(no one function)"), f1 = (x) => x.toFixed(1), q = (a, p) => a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * p))];

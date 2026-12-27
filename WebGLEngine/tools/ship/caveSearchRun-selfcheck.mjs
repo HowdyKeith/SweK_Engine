@@ -16,13 +16,12 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import { hardwareLadder, climb, probeRenderer, SOFT } from "./hardwareLadder.mjs";
 import { startBridge } from "./pageOpen.mjs";
-import { openLand, clock, TRACE } from "./hitchPage.mjs";
+import { openLand, clock, codeBefore, TRACE } from "./hitchPage.mjs";
 import { slowOf, wavesOf, causesOf, MARK } from "./frameHitch.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), t0 = Date.now(), OLD = "54af4f5c8865ea8ecf17ea44d9a5e97ed3b86b12", OLD_FILE = "world/caveDwellerSpawns.js";
@@ -52,8 +51,8 @@ head("3. THE CARD");
 let args = webglLaunchArgs().args, name = "";
 if (soft) name = await probeRenderer(chromium, args); else { const c = await climb(hardwareLadder(process.platform), (a) => probeRenderer(chromium, a)); args = c.rung.args; name = c.won ? c.won.renderer : ""; }
 ok("!! a real card draws, not the processor", !!name && (soft || !SOFT.test(name)), name + (soft ? " -- a rehearsal" : "")); if (!name) end();
-const show = spawnSync("git", ["show", `${OLD}:WebGLEngine/${OLD_FILE}`], { cwd: ENG, encoding: "utf8", maxBuffer: 1e8 }), before = show.stdout || "";
-ok("the search as it was before this round is at hand", /class CaveDwellerSpawner/.test(before) && !/columnsPerTick/.test(before), show.status === 0 ? "" : String(show.stderr).slice(0, 160)); if (!before) end();
+const { text: before, why: missing } = codeBefore(ENG, OLD, OLD_FILE);
+ok("the search as it was before this round is at hand", /class CaveDwellerSpawner/.test(before) && !/columnsPerTick/.test(before), missing); if (!before) end();
 
 const bridge = await startBridge(ENG), WAVES = soft ? 2 : 5, EVERY = soft ? 6000 : 4000, runs = [];
 /** The search on the page is told to begin in 1 s and every EVERY ms after; each is written down: from its first tick to its last, and how long the dwellers took to put in. */

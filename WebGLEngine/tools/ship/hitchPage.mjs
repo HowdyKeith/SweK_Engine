@@ -1,9 +1,11 @@
 // WebGLEngine/tools/ship/hitchPage.mjs -- UNNUMBERED (the version is chosen at ship time). Gates: tools/ship/frameHitchRun-selfcheck.mjs, tools/ship/caveSearchRun-selfcheck.mjs.
 //
-// THE ENGINE'S LAND, STOOD STILL ON, AND EVERY FRAME OF IT WRITTEN DOWN. What the checks of slow frames share; tools/ship/frameHitch.mjs reads what this brings back.
+// THE ENGINE'S LAND, STOOD STILL ON, AND EVERY FRAME OF IT WRITTEN DOWN. What the checks of slow frames share.
 //   openLand(browser, base, { width, height, routes })   the engine page on a hill in the default land, its land loaded and drawn -> { page, errors }; routes = { "/path.js": text } serves that text there
 //   clock(page, ms, mark)                                 one frame = from one animation frame to the next, the card made to finish in each by reading one pixel -> [{ at, ms }]; `mark` names each in a trace
+//   codeBefore(root, commit, file)                        a file of the engine as it was at a commit, from git -> { text, why }: the "old" page is handed it
 "use strict";
+import { spawnSync } from "node:child_process";
 import { ENGINE_PAGE } from "./pageOpen.mjs";
 
 export async function openLand(browser, base, { width, height, routes = {} }) {
@@ -20,5 +22,10 @@ export async function openLand(browser, base, { width, height, routes = {} }) {
 
 export const clock = (page, ms, mark = "") => page.evaluate(([ms, mark]) => new Promise((done) => { const gl = window.renderer.gl, px = new Uint8Array(4), out = [], t0 = performance.now(); let last = 0; const f = () => { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t = performance.now(); if (mark) performance.mark(mark); if (last) out.push({ at: last - t0, ms: t - last }); last = t; if (t - t0 < ms) requestAnimationFrame(f); else done(out); }; requestAnimationFrame(f); }), [ms, mark]);
 
-/** The categories causesOf needs. */
+export function codeBefore(root, commit, file) {
+    const r = spawnSync("git", ["show", `${commit}:WebGLEngine/${file}`], { cwd: root, encoding: "utf8", maxBuffer: 1e8 });
+    return { text: r.status === 0 ? r.stdout : "", why: r.status === 0 ? "" : String(r.error || r.stderr).slice(0, 160) };
+}
+
+/** The categories a trace needs for its slow frames to be named. */
 export const TRACE = Object.freeze(["devtools.timeline", "blink.user_timing", "v8", "disabled-by-default-v8.cpu_profiler"]);
