@@ -8,6 +8,7 @@
 //   GET, POST /town/home   the owner's real lamps and switches: ai-bridge/townHome.js says what is on the list and who may use it
 //   GET, POST /town/clip, GET /town/clip/<name>   a film on its way to a TV (ai-bridge/townClips.js): this computer and its own network only
 //   POST /town/screen, /town/screen/next   the big screen's pictures one by one, for whoever a direct link does not reach
+//   GET /town/scan, POST /town/scan?name=, POST /town/scan/stop, GET, DELETE /town/scan/<id>[/<file>]   a video of your room made into a 3D room (ai-bridge/townScan.js): the owner only
 // WHAT A STRANGER WITH THE LINK CAN DO: be seen, and say a line of text. What they send is held to numbers, short plain text and the path of a .glb on this bridge, and is only ever drawn.
 // `key` is a page's own secret, so that nobody can move somebody else; the others are given a number in its place. Gate: tools/ship/townFriends-selfcheck.mjs.
 //
@@ -96,7 +97,8 @@ function step(d, now = Date.now()) {
 }
 /** A wish for a real lamp comes from a page of this bridge: a page on any other site is refused, whoever has it open. */
 const { fromHere } = require("../fromHere.js");
-module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false }) {
+const fs = require("fs");
+module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, scanOwner = () => false }) {
     const u = req.url.split("?")[0]; if (!u.startsWith("/town/")) return false;
     if (u === "/town/home" && home && (req.method === "GET" || req.method === "POST")) {
         const mine = owner(req), broke = (e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500); if (req.method === "GET") { home.list({ mine }).then((l) => sendJson(l)).catch(broke); return true; }
@@ -114,6 +116,16 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
         readJson((d) => { const o = d && typeof d === "object" ? d : {}, who = memberOf(o.room, o.key); if (!who) return sendJson({ ok: false, error: "you are not in this town" }, 403); const off = nextPicture(who, String(o.id || ""), Number.isFinite(o.after) ? o.after : 0, (S) => {
             if (res.writableEnded || res.destroyed) return; if (S === null) return sendJson({ ok: false, over: true, error: "nothing is shown any more" }, 410); if (S === undefined) return sendJson({ ok: true, none: true });
             res.writeHead(200, { "Content-Type": "image/jpeg", "Content-Length": S.picture.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Town-N": String(S.n) }); res.end(S.picture); }); res.on("close", off); }); return true;
+    }
+    if (scan && (u === "/town/scan" || u.startsWith("/town/scan/"))) {   // 2026-12-27 -- a picture of the inside of your house: reads are refused to other sites too, for this bridge lets any site read its answers
+        if (!scanOwner(req) || !fromHere(req)) { req.resume(); sendJson({ ok: false, error: "only the owner, on a page of this bridge" }, 403); return true; }
+        const [id, name, more] = u.slice(11).split("/");
+        if (req.method === "GET" && !id) { sendJson(scan.status()); return true; }
+        if (req.method === "GET" && name && !more) { const f = scan.file(id, name); if (!f) { sendJson({ ok: false, error: "no such file" }, 404); return true; } res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": fs.statSync(f).size, "Content-Disposition": `attachment; filename="${name}"`, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }); fs.createReadStream(f).on("error", () => res.destroy()).pipe(res); return true; }
+        if (req.method === "POST" && !id) { const q = new URL(req.url, "http://x").searchParams; scan.upload(req, q.get("name"), q.get("small") === "1", (o, code) => sendJson(o, code)); return true; }
+        if (req.method === "POST" && id === "stop" && !name) { req.resume(); sendJson(scan.stop()); return true; }
+        if (req.method === "DELETE" && id && !name) { sendJson(scan.remove(id)); return true; }
+        sendJson({ ok: false, error: "no such thing to do" }, 404); return true;
     }
     if (u === "/town/step" && req.method === "POST") { readJson((d) => sendJson(...step(d && typeof d === "object" ? d : {}))); return true; }
     if (u === "/town/invite" && req.method === "GET") { if (_isRemoteReq(req) || !_isTrustedReq(req)) { // a tunnel's visitors arrive from this very computer, so being local is not enough
