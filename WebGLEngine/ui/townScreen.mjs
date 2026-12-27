@@ -13,12 +13,13 @@
 import { SCREEN, SHOWS, beforeScreen, forAll, fromScreen, loudAt, sayBoard } from "../world/townScreen.mjs";
 import { createTownScreenScene } from "../world/townScreenScene.mjs";
 import { createScreenLink, SLOW } from "./screenLink.mjs";
-import { createFlyView, FOV } from "./flyTv.mjs"; import { createReactor, KEYS, PICTURE, WIDE as LOOKS } from "./flyReact.mjs";   // 2026-12-27 -- as a fly would see it, and its jump
+import { createFlyView, FOV, EYES, placeOf, WIDE as ACROSS, HIGH as DOWN } from "./flyTv.mjs"; import { readBack } from "../world/townFlyStand.mjs"; import { createReactor, KEYS, PICTURE, WIDE as LOOKS } from "./flyReact.mjs";   // 2026-12-27 -- as a fly would see it, and its jump
 import { controlAt } from "../world/townControls.mjs"; import { createSteadyClock } from "./steadyClock.mjs";
 
 export const VOLUME = "swek.town.screen.loud", CAMERA = Object.freeze({ width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }), WINDOW = Object.freeze({ width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 30, max: 30 } });
 const el = (tag, more = {}, ...kids) => { const { cls, on, ...rest } = more, e = Object.assign(document.createElement(tag), rest); if (cls) e.className = cls; for (const [k, f] of Object.entries(on || {})) e.addEventListener(k, f); e.append(...kids); return e; };
 export const clock = (s) => { const n = Math.max(0, Math.floor(s || 0)); return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); };
+const GAMES = Object.freeze({ quake: "Quake", doom: "Doom" });   // where a fly lives
 /** Why a browser gave no picture, in words. "" when somebody only changed their mind. */
 export function whyNot(e, what) {
     const n = (e && e.name) || ""; if (n === "AbortError") return ""; if (n === "NotAllowedError") return what === "window" ? "" : "The browser was not allowed to use your webcam. You can allow it beside the page's address."; if (n === "NotFoundError") return what === "window" ? "There was nothing to share." : "No webcam was found."; if (n === "NotReadableError") return what === "window" ? "This computer did not let the browser see that window." : "Your webcam is in use by another program.";
@@ -163,6 +164,11 @@ export function createTownScreen({ scene, panel, button, data = {}, me, noise, l
         if (s.stream) { if (!watch || watch.srcObject !== s.stream) { watch = videoOf({ muted: true, autoplay: true, srcObject: s.stream }); watch.play().catch(() => {}); } room3.show(watch); return; }
         if (watch) { watch.srcObject = null; watch = null; } if (drawing) return; drawing = true; createImageBitmap(s.picture).then((b) => { if (!canvas) canvas = el("canvas"); if (canvas.width !== b.width || canvas.height !== b.height) { canvas.width = b.width; canvas.height = b.height; } canvas.getContext("2d").drawImage(b, 0, 0); b.close(); if (theirs && !mine && !theirs.stream) { room3.show(canvas); room3.fresh(); } }).catch(() => {}).finally(() => { drawing = false; });
     }
+    /** 2026-12-27 -- what a fly sees that is on the screen, for the big one on its pedestal: { values, seeing } or null. Of a friend's only the picture of its eyes arrives, so it is read out of that, ten times a second. */
+    let copied = null, copiedAt = 0, pad = null; function eyes() {
+        const own = mine && (mine.lives || mine.fly); if (own) return { values: own.view.values, seeing: mine.lives ? GAMES[mine.what] : "" }; const src = !mine && theirs && GAMES[theirs.what] ? room3.source : null, w = src ? src.videoWidth || src.width : 0; if (!(w > 1)) { copied = null; return null; }
+        const t = performance.now(); if (!copied || t - copiedAt > 100) { copiedAt = t; if (!pad) { pad = el("canvas"); pad.width = ACROSS / 2; pad.height = DOWN / 2; } const g = pad.getContext("2d", { willReadFrequently: true }); g.drawImage(src, 0, 0, pad.width, pad.height); copied = { values: readBack(g.getImageData(0, 0, pad.width, pad.height).data, pad.width, pad.height, EYES, placeOf, ACROSS, DOWN), seeing: GAMES[theirs.what] }; } return copied;
+    }
     /** One picture of what you show, as small as the slow way needs it. */
     let shot = null, eye = null; async function grab() {
         if (!mine) return null; let from = onIt(), w = from.videoWidth || from.width, h = from.videoHeight || from.height; const t = mine.film || mine.game || mine.fly || mine.lives ? null : mine.tracks()[0]; if (document.hidden && t && globalThis.ImageCapture) { if (!eye || eye.track !== t) eye = new ImageCapture(t); from = await eye.grabFrame(); w = from.width; h = from.height; }   // behind another tab a <video> stands still
@@ -171,7 +177,7 @@ export function createTownScreen({ scene, panel, button, data = {}, me, noise, l
 
     loudly(volume); paint();
     return {
-        room: room3, link, large, webcam, win, film, pinball, stop, pause, share: sharing, useMic, loudly, get mine() { return mine; }, get theirs() { return theirs; }, get near() { return near; }, doom, get video() { return mine ? onIt() : watch; }, quake, fly, flyEyes, react, armKeys, disarm, get level() { return gain ? gain.gain.value : 0; }, /** Whether there is anything to hear, for which a browser wants a key or a click first. */ get sounds() { return !!(theirs && theirs.stream && !heard); },
+        room: room3, link, large, eyes, webcam, win, film, pinball, stop, pause, share: sharing, useMic, loudly, get mine() { return mine; }, get theirs() { return theirs; }, get near() { return near; }, doom, get video() { return mine ? onIt() : watch; }, quake, fly, flyEyes, react, armKeys, disarm, get level() { return gain ? gain.gain.value : 0; }, /** Whether there is anything to hear, for which a browser wants a key or a click first. */ get sounds() { return !!(theirs && theirs.stream && !heard); },
         /** 2026-12-25 -- whether what is on it may go to everybody; `allowed`: you have said that yours may. */ forAll: (allowed) => forAll({ mine, theirs }, allowed),
         /** How many pixels of the right side the open panel covers. */ get covers() { return near && all.open && innerWidth >= 700 ? 322 : 0; },
         step(dt) {

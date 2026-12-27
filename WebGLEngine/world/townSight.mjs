@@ -3,7 +3,7 @@
 // world/avatarTown.mjs knows where a walker may go, which needs only the ground. A camera that finds its own place (world/townDirector.mjs) has to know what it would look into, and over what it can see.
 // The sizes are measured on Kenney's models (vendor/kenney-city), eight metres to a tile. Pure. Gate: tools/ship/townTv-selfcheck.mjs.
 "use strict";
-import { pieces, heightAt, blocked } from "./avatarTown.mjs"; import { HOME, HOME_WALLS } from "./townHome.mjs"; import { SCREEN, SCREEN_WALLS } from "./townScreen.mjs"; import { DOORS, PIER, SEA_LEVEL } from "./townPlaces.mjs"; import { YARD } from "./labYard.mjs"; import { onLot, inland, POND, WATER } from "./townPond.mjs";
+import { pieces, heightAt, blocked } from "./avatarTown.mjs"; import { HOME, HOME_WALLS } from "./townHome.mjs"; import { SCREEN, SCREEN_WALLS } from "./townScreen.mjs"; import { DOORS, PIER, SEA_LEVEL } from "./townPlaces.mjs"; import { YARD } from "./labYard.mjs"; import { STATUE } from "./townFlyStand.mjs"; import { onLot, inland, POND, WATER } from "./townPond.mjs";
 
 const ROOF = { a: 7.7, b: 13.1, c: 14.1, d: 8.1, g: 4.5 };
 // from the middle of a tile: where the crown is, half its width, its bottom and its top; and where the trunk stands
@@ -14,6 +14,7 @@ export const SOLIDS = Object.freeze(pieces().flatMap((p) => {
     if (ROOF[p.tile]) return [box(p.x, p.z, 3.85, 3.85, 0, ROOF[p.tile], "house")]; if (TREES[p.tile]) return TREES[p.tile].flatMap(([x, z, r, low, top]) => [box(p.x + x, p.z + z, r, r, low, top, "tree"), box(p.x + x, p.z + z, 0.2, 0.2, 0, low, "trunk")]);
     if (p.tile === "F") return [box(p.x, p.z, 2.76, 2.76, 0, 2.2, "fountain"), box(p.x, p.z, 1.2, 1.2, 2.2, 4.3, "fountain")]; if (p.tile === "L" || p.tile === "=") return [-3.7, 3.7].map((o) => (p.tile === "L" ? box(p.x + o, p.z, 0.22, 0.22, 0, 4.4, "lamp") : box(p.x, p.z + o, 0.22, 0.22, 0, 4.4, "lamp"))); return [];
 }).concat(HOME_WALLS.map((w, i) => Object.freeze({ ...w, y0: 0, y1: i ? 1.35 : HOME.tall + 0.5, what: "home" })), [box(SCREEN_WALLS[0].x, SCREEN_WALLS[0].z, 3.95, 0.3, 0.9, SCREEN.foot + SCREEN.high + 0.35, "screen"), box(SCREEN_WALLS[1].x, SCREEN_WALLS[1].z, 0.62, 0.2, 0, 1.6, "screen")],
+    [box(STATUE.x, STATUE.z, STATUE.r, STATUE.r, 0, STATUE.high + 0.4, "fly"), box(STATUE.x, STATUE.z, 2.6, 2.6, STATUE.high + 0.4, 4.1, "fly")],   // 2026-12-27 -- the big fly on its pedestal
     DOORS.map((d) => box(d.x, d.z, 1.35, 0.35, 0, 3.5, "door")),
     [[5.75, -0.5], [-5.9, -0.5]].map(([x, z]) => box(YARD.x + x, YARD.z + z, 1.75, 0.95, 0.5, 3.2, "board")), [box(YARD.x, YARD.z + 4.72, 1.5, 0.6, 0, 1.45, "desk")]));
 
