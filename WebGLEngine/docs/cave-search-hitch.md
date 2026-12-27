@@ -48,8 +48,8 @@ Read once on the GTX 1080 ("greener"), 1920 x 1080, by job gate-cavesearchrun-46
 - G1 held: a search does begin near second 12, and no frame is slow there now. G2 held: 636 ms at most. G3 held:
   5.9 ms at most.
 
-What the two misses mean is not known from this job. The three slow frames came during a search, just before its
-end, and half a second after one; the job did not name what ran in them. The new pages were 0.8 to 1.3 ms slower
+What the two misses mean is not known from this job. The three slow frames came as a search began, 0.2 s after
+one was over, and half a second after one was over; the job did not name what ran in them. The new pages were 0.8 to 1.3 ms slower
 in the usual frame, though the search runs in about one frame in seven.
 
 SEEN BEFORE THE READ: in software rendering the first dwellers ever drawn cost a slow frame, old code and new. On

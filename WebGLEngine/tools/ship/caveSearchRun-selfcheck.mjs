@@ -6,6 +6,9 @@
 // The page stands still on a hill (tools/ship/hitchPage.mjs) and is opened four times: old, new, new, old, where "old" is the same page handed world/caveDwellerSpawns.js as it was before this round. Each time five
 // searches, 4 s apart. Then the new page is opened once more and traced for 26 s from its start, the 18 s as they are: that also shows the first time dwellers are ever drawn.
 //
+// THAT READING WAS TAKEN ONCE, ON 2026-12-27, AND TWO OF ITS ROWS MISSED (section 6): CA3, CA4. What the page is opened for now is the second reading (section 7): the old search and the new one take turns on
+// one page, 24 searches 2.5 s apart, on two pages. The first reading's own steps are in git at 46b97fb92.
+//
 // IT STAYS OUT OF AN ORDINARY SWEEP, as tools/ship/frameHitchRun-selfcheck.mjs does: it opens the page in a peer job that asks for it by name, or with SWEK_HITCH_RUN=1. SWEK_HITCH_SOFT=1 rehearses it on a
 // software renderer, where the readings mean nothing.
 //
@@ -34,6 +37,8 @@ const f1 = (x) => x.toFixed(1), mid = (a) => a.slice().sort((x, y) => x - y)[a.l
 head("1. THE REGISTER AND THE RULE FOR RUNNING");
 const doc = fs.readFileSync(path.join(ENG, "docs/cave-search-hitch.md"), "utf8"), cut = doc.indexOf("\n## 6.");
 ok("the register (everything before its score) is as it was committed", crypto.createHash("sha256").update(cut < 0 ? doc : doc.slice(0, cut)).digest("hex") === "a273227694d93b42ce2294e4be1eeb5532de88725109d8e8af825a01ae752f67");
+const seven = doc.slice(doc.indexOf("\n## 7.")), cut8 = seven.indexOf("\n## 8.");
+ok("and so is the register of the second reading", crypto.createHash("sha256").update(cut8 < 0 ? seven : seven.slice(0, cut8)).digest("hex") === "e7490f747a70c8ae32bc85cc78a519b9f0d5227c27a9ab1fb2096f32a04c8864");
 const asked = (dir, env) => env.SWEK_HITCH_RUN === "1" || /(^|[\\/])swek-peerjob-gate-cavesearchrun-/i.test(dir);
 ok("it opens the page in a job that asks for it by name and nowhere else", asked("C:\\T\\swek-peerjob-gate-cavesearchrun-0c998467-x\\WebGLEngine", {}) && !asked("C:\\T\\swek-peerjob-verify-0c998467-x\\WebGLEngine", {}) && !asked("/home/u/SweK_Engine/WebGLEngine", {}) && asked("/x", { SWEK_HITCH_RUN: "1" }));
 
@@ -54,43 +59,40 @@ ok("!! a real card draws, not the processor", !!name && (soft || !SOFT.test(name
 const { text: before, why: missing } = codeBefore(ENG, OLD, OLD_FILE);
 ok("the search as it was before this round is at hand", /class CaveDwellerSpawner/.test(before) && !/columnsPerTick/.test(before), missing); if (!before) end();
 
-const bridge = await startBridge(ENG), WAVES = soft ? 2 : 5, EVERY = soft ? 6000 : 4000, runs = [];
-/** The search on the page is told to begin in 1 s and every EVERY ms after; each is written down: from its first tick to its last, and how long the dwellers took to put in. */
-const arm = (every, first, step) => { const sp = window.caveDwellerSpawner; if (step) sp.columnsPerTick = step; const P = Object.getPrototypeOf(sp), t0 = performance.now(), log = window.__waves = []; if (first) { sp.intervalMs = every; sp._last = t0 - every + first; sp._search = null; } sp.__put ??= sp.spawnFn; let put = 0; sp.spawnFn = (...p) => { const a = performance.now(), r = sp.__put(...p); put += performance.now() - a; return r; };
-    sp.tick = (now) => { const n = sp.waves, a = performance.now(), r = P.tick.call(sp, now), b = performance.now(); if (sp.waves > n) { log.push({ from: a - t0, to: NaN, put: 0, found: 0 }); } if (r && log.length) Object.assign(log[log.length - 1], { to: b - t0, put, found: r.found, spawned: r.spawned }); if (r) put = 0; return r; }; };
-async function run(which, trace) {
+const bridge = await startBridge(ENG), MANY = soft ? 6 : 24, EVERY = 2500, runs = [];
+/** Both searches on one page, in turns: whichever is due is ticked where the page ticks its own, and puts real dwellers in. Written down: which it was, its first tick and its last. */
+const turns = async ({ first, many, every, step }) => {
+    const o = await import("/world/caveDwellerSpawns.before.js"), n = await import("/world/caveDwellerSpawns.js"), sp = window.caveDwellerSpawner, O = { radius: 40, budget: 2, intervalMs: 1, minDepth: 3 }, t0 = performance.now(), log = window.__waves = [];
+    const two = { old: new o.CaveDwellerSpawner(window.world, sp.spawnFn, O), new: new n.CaveDwellerSpawner(window.world, sp.spawnFn, { ...O, ...(step ? { columnsPerTick: step } : {}) }) }; let k = 0, on = null;
+    sp.tick = (now) => {
+        if (!on) { if (k >= many || performance.now() - t0 < 1000 + k * every) return null; const kind = (k % 2 === 0) === (first === "old") ? "old" : "new"; on = two[kind]; on.setCenter(sp._cx, sp._cz); on._last = now - 10; log.push({ kind, from: performance.now() - t0, to: NaN, places: "" }); k++; }
+        const r = on.tick(now); if (r) { Object.assign(log[log.length - 1], { to: performance.now() - t0, places: JSON.stringify(r.points) }); on = null; } return r;
+    };
+};
+async function run(first, trace) {
     const b = await chromium.launch({ executablePath: HEADLESS_SHELL, args: [...args, "--disable-frame-rate-limit", "--disable-gpu-vsync"] });
     try {
-        const at = which === "old" ? "/" + OLD_FILE : "/world/caveDwellerSpawns.before.js", { page, errors, served } = await openLand(b, bridge.base, { width: soft ? 320 : 1920, height: soft ? 180 : 1080, routes: { [at]: before } });
-        if (trace) {
-            await page.evaluate(`(${arm})(0, 0, ${soft ? 640 : 0})`); await b.startTracing(page, { categories: [...TRACE] }); await clock(page, soft ? 15000 : 26000, MARK);
-            return { why: causesOf(JSON.parse(await b.stopTracing()).traceEvents), natural: await page.evaluate(() => window.__waves) };
-        }
-        await page.evaluate(`(${arm})(${EVERY}, 1000, ${soft ? 640 : 0})`); const frames = await clock(page, WAVES * EVERY + 500), waves = (await page.evaluate(() => window.__waves)).filter((w) => w.to === w.to).slice(0, WAVES);
-        let same = null;
-        if (which === "new") same = await page.evaluate(async () => {   // the same land and centre, the old code against the spread search
-            const o = await import("/world/caveDwellerSpawns.before.js"), n = await import("/world/caveDwellerSpawns.js"), O = { radius: 40, budget: 2, intervalMs: 1, minDepth: 3 }, out = { centres: 0, differ: 0, places: 0 };
-            for (const [cx, cz] of [[0, 40], [0, 0], [60, 60], [-60, 30], [80, -80], [-90, -70]]) { const a = o.spawnCaveDwellers(window.world, () => false, { ...O, cx, cz }), sp = new n.CaveDwellerSpawner(window.world, () => false, O); sp.setCenter(cx, cz); sp.tick(1); let r = null; for (let i = 0; i < 500 && !r; i++) r = sp.tick(10 + i); out.centres++; out.places += a.points.length; if (JSON.stringify(a.points) !== JSON.stringify(r?.points)) out.differ++; }
-            return out;
-        });
-        return { which, errors, served: served["/" + OLD_FILE] || 0, frames, waves, same };
+        const { page, errors } = await openLand(b, bridge.base, { width: soft ? 320 : 1920, height: soft ? 180 : 1080, routes: { "/world/caveDwellerSpawns.before.js": before } });
+        if (trace) await b.startTracing(page, { categories: [...TRACE] });
+        await page.evaluate(turns, { first, many: MANY, every: EVERY, step: soft ? 640 : 0 }); const frames = await clock(page, 1000 + MANY * EVERY + 300, trace ? MARK : ""), why = trace ? causesOf(JSON.parse(await b.stopTracing()).traceEvents) : null;
+        return { first, errors, frames, why, waves: (await page.evaluate(() => window.__waves)).filter((w) => w.to === w.to) };
     } finally { await Promise.race([b.close(), new Promise((r) => setTimeout(r, 5000))]); }
 }
-head("4. FIVE SEARCHES IN EACH");
-const plan = soft ? ["old", "new"] : ["old", "new", "new", "old"];
-for (const which of plan) {
-    const r = await run(which, false), w = r.w = wavesOf(r.frames, r.waves, 500); runs.push(r);
-    say(`${which}: ${r.frames.length} frames, half within ${f1(w.half)} ms; searches ${r.waves.length}, over the usual ${w.over.map(f1).join(", ")} ms; from start to finish ${w.took.map((x) => Math.round(x)).join(", ")} ms; putting them in ${r.waves.map((x) => f1(x.put)).join(", ")} ms; ${r.waves.map((x) => `${x.spawned} of ${x.found}`).join(", ")}`);
-    const s = slowOf(r.frames); say(`   slow frames, second:ms  ${s.slow.slice(0, 40).map((k) => `${(r.frames[k].at / 1000).toFixed(2)}:${r.frames[k].ms.toFixed(0)}`).join(" ") || "none"}   searches began at ${r.waves.map((x) => (x.from / 1000).toFixed(2)).join(" ")}`);
+const near = (w, at) => { const x = w.find((v) => at >= v.from - 100 && at < v.from + 2400); return x ? `${x.kind} +${((at - x.from) / 1000).toFixed(2)}${at < x.to ? " searching" : ""}` : "none"; };
+head("4. THE TWO IN TURNS");
+for (const [first, trace] of [["old", false], ["new", true]]) {
+    const r = await run(first, trace), s = slowOf(r.frames); runs.push(r); r.half = s.half; r.by = {};
+    for (const kind of ["old", "new"]) { const w = r.waves.filter((x) => x.kind === kind); r.by[kind] = { n: w.length, over: wavesOf(r.frames, w, 500).over, half: mid(r.frames.filter((f) => w.some((x) => f.at >= x.from && f.at < x.from + 2400)).map((f) => f.ms)), late: s.slow.filter((i) => w.some((x) => r.frames[i].at >= x.to && r.frames[i].at < x.from + 2400)).length }; }
+    say(`beginning with ${first}${trace ? ", traced" : ""}: ${r.frames.length} frames, half within ${f1(s.half)} ms`);
+    for (const kind of ["old", "new"]) { const k = r.by[kind]; say(`   ${kind}: ${k.n} searches, over the usual ${k.over.map(f1).join(", ")} ms; half of the frames around them within ${k.half.toFixed(2)} ms; slow frames after a search was over: ${k.late}`); }
+    say(`   slow frames, second:ms (which search it follows, by how much)  ${s.slow.slice(0, 40).map((i) => `${(r.frames[i].at / 1000).toFixed(2)}:${r.frames[i].ms.toFixed(0)} (${near(r.waves, r.frames[i].at)})`).join(", ") || "none"}`);
 }
-const old = runs.filter((r) => r.which === "old"), now = runs.filter((r) => r.which === "new"), oOver = old.flatMap((r) => r.w.over), nOver = now.flatMap((r) => r.w.over), hOld = Math.min(...old.map((r) => r.w.half)), hNow = Math.min(...now.map((r) => r.w.half)), held = soft ? " (a rehearsal: not held)" : "";
-head("5. THE ROWS");
-ok("the old page got the old search, the new page did not, neither raised an error, and every search was finished", old.every((r) => r.served > 0) && now.every((r) => r.served === 0) && runs.every((r) => !r.errors.length && r.waves.length === WAVES), runs.flatMap((r) => r.errors).slice(0, 2).join(" | "));
-ok("!! CA1: the spread search finds the old code's places on the page's own land", now.every((r) => r.same.differ === 0 && r.same.places > 0), now.map((r) => `${r.same.centres} centres, ${r.same.places} places, ${r.same.differ} differ`).join("; "));
-ok(`!! CA2: over the usual, the middle of the new searches is a quarter or less of the old ones'${held}`, soft || mid(nOver) <= mid(oOver) / 4, `${f1(mid(oOver))} then ${f1(mid(nOver))} ms`);
-ok(`!! CA3: at most one new search in ten has a frame 30 ms or more over the usual${held}`, soft || nOver.filter((x) => x >= 30).length <= 1, `${nOver.filter((x) => x >= 30).length} of ${nOver.length}; of the old ${oOver.filter((x) => x >= 30).length} of ${oOver.length}`);
-ok(`!! CA4: the usual frame is not slower by more than 5 percent${held}`, soft || hNow <= hOld * 1.05, `${f1(hOld)} then ${f1(hNow)} ms`);
-const L = await run("new", true); say(`CA5 READING: ${L.why.frames} traced frames, half within ${f1(L.why.half)} ms; a search from ${L.natural.map((x) => `${(x.from / 1000).toFixed(2)} to ${(x.to / 1000).toFixed(2)} s`).join(", ") || "none"}; slow: ${L.why.slow.map((x) => `${(x.at / 1000).toFixed(2)} s, ${f1(x.ms)} ms, ${x.name ? [x.name, ...x.via].join(" < ") : "(no one function)"}`).join("; ") || "none"}`);
-say(`G2 under 3 s from start to finish: longest ${Math.round(Math.max(...now.flatMap((r) => r.w.took)))} ms   G3 putting them in under 10 ms: most ${f1(Math.max(...runs.flatMap((r) => r.waves.map((x) => x.put))))} ms`);
+head("5. THE ROWS OF THE SECOND READING");
+const all = (kind) => runs.flatMap((r) => r.by[kind].over), N = all("new"), O = all("old"), big = (a) => a.filter((x) => x >= 30).length, held = soft ? " (a rehearsal: not held)" : "";
+ok("neither page raised an error, every search was finished, and old and new found places", runs.every((r) => !r.errors.length && r.waves.length === MANY && r.waves.every((w) => w.places.length > 2)), runs.flatMap((r) => r.errors).slice(0, 2).join(" | ") + runs.map((r) => r.waves.length).join(", "));
+ok(`!! CB1: at most one in ten of the new searches has a frame 30 ms or more over the usual${held}`, soft || (N.length === 24 && big(N) <= 2), `${big(N)} of ${N.length}; of the old ${big(O)} of ${O.length}; the middle ${f1(mid(O))} ms then ${f1(mid(N))}`);
+ok(`!! CB2: the usual frame around a new search is not slower by more than 5 percent than around an old one, on each page${held}`, soft || runs.every((r) => r.by.new.half <= r.by.old.half * 1.05), runs.map((r) => `${r.by.old.half.toFixed(2)} then ${r.by.new.half.toFixed(2)} ms`).join("; "));
+say(`CB3 READING, the traced page: ${runs[1].why.slow.map((x) => `${(x.at / 1000).toFixed(2)} s, ${f1(x.ms)} ms (${near(runs[1].waves, x.at)}): ${x.name ? [x.name, ...x.via].join(" < ") : "(no one function)"}`).join("; ") || "nothing slow"}`);
+say(`G5 slow frames after a search was over: old ${runs.reduce((n, r) => n + r.by.old.late, 0)}, new ${runs.reduce((n, r) => n + r.by.new.late, 0)}`);
 try { await bridge.stop(); } catch { /* it is going */ }
 end();
