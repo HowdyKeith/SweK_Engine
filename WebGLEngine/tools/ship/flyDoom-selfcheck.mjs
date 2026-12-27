@@ -44,6 +44,10 @@ else {
         const d = await createDoom({ wasm }); d.start("13"); const f = createDoomFly(d, { random }), places = new Set(); for (let i = 0; i < 35 * 60; i++) { for (const q of d.monsters()) d.memory[q + d.MO.think] = 0; f.step(); places.add(Math.round(d.me.x / 128) + "," + Math.round(d.me.y / 128)); }
         ok("!! in a minute it gets about, stands to look, and where nothing moves it does not jump", places.size > 8 && f.stood > 200 && f.jumps === 0, J([places.size, f.stood, f.jumps]));
     }
+    {   // 2026-12-27 -- it shoots: at what moves, not at walls, and only where it is let
+        const live = async (shoot, still, secs) => { const d = await createDoom({ wasm }); d.start("12"); const f = createDoomFly(d, { random, shoot }), key = d.key, fired = []; let down = false; d.key = (k, on) => { if (k === d.X.KEY_FIRE) down = on; key(k, on); }; for (let i = 0; i < 35 * secs; i++) { if (still && !i) { const first = d.monsters()[0], fn = d.memory[first + d.MO.think]; for (let q = d.memory[first + d.MO.next] >> 2, k = 0; q && q !== first && k < 5000; q = d.memory[q + d.MO.next] >> 2, k++) if (d.memory[q + d.MO.think] === fn && !d.memory[q + d.MO.player]) d.memory[q + d.MO.think] = 0; d.memory[first + d.MO.think] = 0; } f.step(); if (down) fired.push(i); } const o = { shots: f.shots, fired: fired.length, kills: d.me.kills }; f.driving = false; f.step(); return { ...o, after: down }; };
+        const [on, off, calm] = [await live("moving", false, 60), await live("", false, 60), await live("moving", true, 40)]; ok("!! *** IT SHOOTS AT WHAT MOVES, never when it is told not to, and hardly where monsters and things are held still ***", on.shots > 2 && on.fired > 40 && off.shots === 0 && off.fired === 0 && calm.shots <= on.shots / 3, J([on, off, calm])); ok("the trigger is let go when you take over", !on.after && !calm.after);
+    }
     const { chromium } = require("playwright"), port = 8794, home = fs.mkdtempSync(path.join(os.tmpdir(), "swek-home-"));
     const server = spawn(process.execPath, ["ai-bridge/server.js"], { cwd: ENG, env: { ...process.env, HOME: home, PORT: String(port) }, stdio: "ignore" }); let browser = null;
     try {

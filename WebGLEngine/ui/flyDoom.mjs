@@ -4,18 +4,23 @@
 // EYES: Doom draws one view, ahead. Its clock is ours, so it is held still while the player's angle is turned to the left and to the right and the game asked to draw again; then the angle is put back, and the game
 // never knew. 90 degrees each and 74 high: nothing above, below or behind. The hand with the gun is left out, and so are the red of pain and the gold of things picked up.
 // It sees by the light of Doom's own goggles, in which nothing is dark: rooms whose light flickers were what it jumped at most (17 of 17 times at nothing in 3 minutes of standing, one room of level 2).
-// BRAIN: the looming model (flyReact.mjs), listened to only while it stands, as in Quake (flyQuake.js says why). Doom has no jumping: it turns away and runs. It does not shoot.
+// BRAIN: the looming model (flyReact.mjs), listened to only while it stands, as in Quake (flyQuake.js says why). Doom has no jumping: it turns away and runs.
+// IT SHOOTS (2026-12-27, Keith: "Let the fly shoot"), AND THAT IS A RULE ADDED HERE, NOT ITS BRAIN'S: a fly has nothing to shoot with. It turns to what its brain jumps at, holds the trigger for two thirds of a second and
+// then runs; and while it stands it does the same to whatever moves most in its three views. After five bursts in a row at what moves it goes on.
 // MEASURED 2026-12-27 on the shareware's levels, a view counted as having something alive in it when it changes with the monsters and their shots left out: living free for 9 minutes on 6 levels, 14 of 14 jumps at something
-// alive; none in 3 minutes on 2 levels with the monsters held still. It misses most: on 3 levels no setting was tried on, 8 of the 60 times something alive grew while it stood. Walking, it is blind to danger, and it dies about
+// alive; none in 3 minutes on 2 levels with the monsters held still. It misses most: on 3 levels no setting was tried on, 8 of the 60 times something alive grew while it stood. Walking, it is blind to danger, and it died about
 // twice a minute. The settings are Quake's: of 64 tried on Doom none did better.
-// NOT THE BRAIN'S: walking and stopping; when it has not moved it tries the wall for a door and then turns; when it is dead it starts the level again. Gate: tools/ship/flyDoom-selfcheck.mjs.
+// SHOOTING, measured the same day on 6 levels, 20 minutes of game with it and 20 without: it died 23 times and not 32, and 117 monsters fell and not 59 (without it they fall to each other). Of 74 bursts 62% had a monster
+// within 5 degrees of the barrel, 86% within 12. Shooting only at what the brain jumps at gained nothing (16 deaths and 17, 10 minutes each). It gets about a little less.
+// What moves is not always alive: with the monsters held still it fired 7 bursts in 40 s on each of two levels, at things that blink; with those held still too, 1 on level 2 and 6 on level 3, where it is likely the lights.
+// NOT THE BRAIN'S: shooting; walking and stopping; when it has not moved it tries the wall for a door and then turns; when it is dead it starts the level again. Gate: tools/ship/flyDoom-selfcheck.mjs.
 "use strict";
 import { createReactor, STANDING } from "./flyReact.mjs";
 
 export const FACE = 128, TIC = 1 / 35, LOOK = 2, WALK = 42, STAND = 56, F8 = 0xc2;
-const W = 640, H = 400, TALL = 96, TOP = (FACE - TALL) / 2, NAMES = ["ahead", "left", "right"], ASIDE = [0, 0x40000000, -0x40000000];
+const W = 640, H = 400, TALL = 96, TOP = (FACE - TALL) / 2, NAMES = ["ahead", "left", "right"], ASIDE = [0, 0x40000000, -0x40000000], ASKEW = [0, 90, -90];
 // where things stand in the game's memory, in words of 4 bytes: mobj_t and player_t of Doom's source, for a 32-bit machine
-const MO = { next: 1, think: 2, x: 3, y: 4, z: 5, angle: 8, momx: 18, momy: 19, momz: 20, type: 22, flags: 26, health: 27, player: 33 }, PL = { mo: 0, state: 1, viewz: 6, health: 10, damage: 57, bonus: 58, light: 61, gun: 63, flash: 67 }, COUNTKILL = 0x400000;
+const MO = { next: 1, think: 2, x: 3, y: 4, z: 5, angle: 8, momx: 18, momy: 19, momz: 20, type: 22, flags: 26, health: 27, player: 33 }, PL = { mo: 0, state: 1, viewz: 6, health: 10, kills: 53, damage: 57, bonus: 58, light: 61, gun: 63, flash: 67 }, COUNTKILL = 0x400000;
 
 /** The game itself. wasm: a compiled module. wads: byte arrays, the game's own first; none for the shareware that is inside doom.wasm. */
 export async function createDoom({ wasm, wads = [], onFrame = null, log = () => {} }) {
@@ -48,7 +53,7 @@ export async function createDoom({ wasm, wads = [], onFrame = null, log = () => 
     return {
         X, tick, key, press, start, view, get tics() { return n; }, get ready() { return player > 0; },
         /** Where the player is, in Doom's units and units a second; angle in degrees, left is positive. */
-        get me() { const b = body(); return { x: f(b + MO.x), y: f(b + MO.y), z: f(b + MO.z), angle: (mem()[b + MO.angle] >>> 0) / 2 ** 32 * 360, vx: 35 * f(b + MO.momx), vy: 35 * f(b + MO.momy), vz: 35 * f(b + MO.momz), health: mem()[player + PL.health], eye: f(player + PL.viewz), dead: mem()[player + PL.state] !== 0 }; },
+        get me() { const b = body(); return { x: f(b + MO.x), y: f(b + MO.y), z: f(b + MO.z), angle: (mem()[b + MO.angle] >>> 0) / 2 ** 32 * 360, vx: 35 * f(b + MO.momx), vy: 35 * f(b + MO.momy), vz: 35 * f(b + MO.momz), health: mem()[player + PL.health], kills: mem()[player + PL.kills], eye: f(player + PL.viewz), dead: mem()[player + PL.state] !== 0 }; },
         turn(deg) { const w = body() + MO.angle; mem()[w] = mem()[w] + Math.round(deg / 360 * 2 ** 32); },
         /** Each living monster's place in memory. For measuring, not for the fly. */
         monsters() { const m = mem(), b = body(), out = []; let q = m[b + MO.next] >> 2; for (let k = 0; k < 5000 && q !== b && q > 0; k++) { if (m[q + MO.think] === m[b + MO.think] && (m[q + MO.flags] & COUNTKILL) && m[q + MO.health] > 0) out.push(q); q = m[q + MO.next] >> 2; } return out; },
@@ -66,28 +71,42 @@ export function put(bgra, atlas, face, gain) {
 put.sum = new Float32Array(3 * TALL * FACE); put.count = new Float32Array(TALL * FACE);
 
 /** The fly in that game. step() is a tic; onLook(atlas) gets five squares side by side, the last two (up, down) dark; onJump(side). */
-export function createDoomFly(doom, { onLook = () => {}, onJump = () => {}, random = Math.random, settings = {} } = {}) {
+export function createDoomFly(doom, { onLook = () => {}, onJump = () => {}, random = Math.random, settings = {}, shoot = "moving" } = {}) {
     const atlas = new Uint8ClampedArray(4 * 5 * FACE * FACE), squares = NAMES.map(() => new Uint8ClampedArray(4 * FACE * FACE)), eye = () => createReactor({ ...STANDING, step: LOOK * TIC, ...settings }), reactors = NAMES.map(eye), K = doom.X;
     for (let i = 3; i < atlas.length; i += 4) atlas[i] = 255;
-    const fly = { atlas, driving: true, jumps: 0, bumps: 0, deaths: 0, looks: 0, stood: 0, still: 0, last: "", gain: 3, walking: true, until: 0, left: 0, run: 0 }; let t = 0, moved = null, tried = false, use = 0, dead = 0, faced = null, eyes = 0, idle = { t: 0, x: 0, y: 0 };
+    const fly = { atlas, driving: true, jumps: 0, bumps: 0, deaths: 0, looks: 0, stood: 0, still: 0, last: "", gain: 3, shots: 0, walking: true, until: 0, left: 0, run: 0 }; let t = 0, moved = null, tried = false, use = 0, dead = 0, faced = null, eyes = 0, idle = { t: 0, x: 0, y: 0 }, shot = null, past = [], row = 0, rest = 0;
     const turn = (deg) => { fly.left = deg; }, side = () => (random() < 0.5 ? -1 : 1);
+    const flee = (from) => { turn(from === "left" ? -100 : from === "right" ? 100 : side() * 150); fly.walking = true; fly.until = t + 70; fly.run = t + 70; fly.still = 0; moved = null; };   // and away, without stopping to look
+    const aim = (bearing, from) => { shot = { left: bearing, hold: 24, from }; fly.shots++; fly.still = 0; };
+    /** Where most has changed in a tenth of a second, in degrees to the left; null when nothing has. While it stands and nothing flickers, that is something alive, a door, or a wall with a moving picture on it. */
+    function mover() {
+        const now = new Float32Array(3 * 32 * 32); for (let i = 0; i < 3; i++) for (let y = TOP; y < TOP + TALL; y++) for (let x = 0; x < FACE; x++) now[(i * 32 + (y >> 2)) * 32 + (x >> 2)] += atlas[4 * (y * 5 * FACE + i * FACE + x) + 1] / 16;
+        if (fly.still === 1) past = []; past.push(now); if (past.length < 4) return null; const old = past.shift(); let best = 0, where = null;
+        for (let i = 0; i < 3; i++) { const cols = new Float32Array(32); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const k = (i * 32 + y) * 32 + x; if (Math.abs(now[k] - old[k]) > 5 + 0.05 * old[k]) cols[x]++; } for (let x = 0; x < 32; x++) { let n = 0, at = 0; for (let j = Math.max(0, x - 2); j <= Math.min(31, x + 2); j++) { n += cols[j]; at += cols[j] * (j + 0.5); } if (n > best) { best = n; where = ASKEW[i] - Math.atan(at / n / 16 - 1) * 180 / Math.PI; } } }
+        return best >= 3 ? where : null;
+    }
     function look(me) {
         const mean = ASIDE.map((a, i) => put(doom.view(a), atlas, i, fly.gain))[0]; fly.looks++;
-        const turned = faced !== me.angle || eyes !== me.eye; faced = me.angle; eyes = me.eye; fly.still = me.vx || me.vy || me.vz || turned || me.dead || (fly.driving && (fly.left || fly.walking)) ? 0 : fly.still + 1;
+        const turned = faced !== me.angle || eyes !== me.eye; faced = me.angle; eyes = me.eye; fly.still = me.vx || me.vy || me.vz || turned || me.dead || (fly.driving && (fly.left || fly.walking || shot)) ? 0 : fly.still + 1;
         if (!fly.still) { for (const r of reactors) r.reset(); fly.gain = Math.max(1, Math.min(8, fly.gain * Math.pow(70 / Math.max(2, mean * fly.gain), 0.05))); }   // the eye gets used to the light, but not while it listens
         else { fly.stood++; for (const [i, name] of NAMES.entries()) {
             const s = squares[i]; for (let y = 0; y < FACE; y++) { const o = 4 * (y * 5 * FACE + i * FACE); s.set(atlas.subarray(o, o + 4 * FACE), 4 * y * FACE); }
             const j = reactors[i].push(s, FACE, FACE, LOOK * TIC); if (!j || !fly.still) continue;
             const from = name === "ahead" ? j.side : name; fly.jumps++; fly.last = from; onJump(from, name);
-            if (fly.driving) { turn(from === "left" ? -100 : from === "right" ? 100 : side() * 150); fly.walking = true; fly.until = t + 70; fly.run = t + 70; fly.still = 0; moved = null; }   // and away, without stopping to look
-        } }
+            if (fly.driving) { if (shoot) aim(ASKEW[i] - j.az, from); else flee(from); }
+        }
+            if (shoot === "moving" && fly.driving && fly.still && t >= rest) { const b = mover(); if (b !== null) { aim(b, ""); if (++row > 5) { row = 0; rest = t + 140; } } } }
         onLook(atlas);
     }
     function steer(me) {
         const walk = (forth, back, fast) => { doom.key(K.KEY_UPARROW, forth); doom.key(K.KEY_DOWNARROW, back); doom.key(K.KEY_SHIFT, fast); };
-        doom.key(K.KEY_USE, use > 0 && use % 6 > 2); if (use > 0) use--;
-        if (me.dead) { if (!dead++) fly.deaths++; walk(false, false, false); moved = null; fly.left = 0; if (dead > 70 && !use) use = 6; return; } dead = 0;
-        if (t >= fly.until) { fly.walking = !fly.walking; fly.until = t + (fly.walking ? WALK : STAND); moved = null; }
+        doom.key(K.KEY_FIRE, fly.firing && !me.dead); doom.key(K.KEY_USE, use > 0 && use % 6 > 2); if (use > 0) use--;
+        if (me.dead) { if (!dead++) fly.deaths++; walk(false, false, false); moved = shot = null; fly.left = 0; if (dead > 70 && !use) use = 6; return; } dead = 0;
+        if (shot) {   // it turns to it, fires, and then: from what was coming it runs, for the rest it looks again when the smoke is gone
+            walk(false, false, false); if (shot.left) { const d = Math.sign(shot.left) * Math.min(Math.abs(shot.left), 400 * TIC); doom.turn(d); shot.left -= d; if (Math.abs(shot.left) < 0.5) shot.left = 0; }
+            else if (shot.hold-- <= -16) { const from = shot.from; shot = null; fly.until = t + 24; if (from) flee("ahead"); } return;
+        }
+        if (t >= fly.until) { if (!fly.walking) row = 0; fly.walking = !fly.walking; fly.until = t + (fly.walking ? WALK : STAND); moved = null; }
         if (fly.left) { const d = Math.sign(fly.left) * Math.min(Math.abs(fly.left), 300 * TIC); doom.turn(d); fly.left -= d; if (Math.abs(fly.left) < 0.5) fly.left = 0; }
         const a = me.angle * Math.PI / 180, on = me.vx * Math.cos(a) + me.vy * Math.sin(a); walk(fly.walking, !fly.walking && on > 14, t < fly.run && fly.walking);   // Doom's floor is ice: it brakes, and listens when the last of the sliding is over, for beside a wall that is enough to make it grow
         if (!fly.walking) moved = null; else if (!moved) moved = { t, x: me.x, y: me.y }; else if (t - moved.t > (tried ? 32 : 17) && !fly.left) {
@@ -96,5 +115,6 @@ export function createDoomFly(doom, { onLook = () => {}, onJump = () => {}, rand
         }
         if (Math.hypot(me.x - idle.x, me.y - idle.y) > 64) idle = { t, x: me.x, y: me.y }; else if (t - idle.t > 35 * 90) { idle.t = t; doom.start(); }   // the end of an episode, or a corner without a way out
     }
-    return Object.assign(fly, { step() { const me = doom.me; if (fly.driving) steer(me); doom.tick(); t++; if (t % LOOK === 0) look(doom.me); }, release() { fly.left = 0; for (const k of ["UPARROW", "DOWNARROW", "SHIFT", "USE"]) doom.key(K["KEY_" + k], false); } });
+    Object.defineProperty(fly, "firing", { get: () => !!shot && !shot.left && shot.hold > 0 });
+    return Object.assign(fly, { step() { const me = doom.me; if (fly.driving) steer(me); doom.tick(); t++; if (t % LOOK === 0) look(doom.me); }, release() { fly.left = 0; shot = null; for (const k of ["FIRE", "UPARROW", "DOWNARROW", "SHIFT", "USE"]) doom.key(K["KEY_" + k], false); } });
 }
