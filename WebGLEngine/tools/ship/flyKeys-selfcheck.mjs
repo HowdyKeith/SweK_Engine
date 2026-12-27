@@ -1,25 +1,30 @@
 // WebGLEngine/tools/ship/flyKeys-selfcheck.mjs -- 2026-12-27 -- the gate for the fly's jump (ui/flyReact.mjs), its keys (ai-bridge/gameKeys.js, /town/flykeys) and their part of the big screen.
 // Run: node tools/ship/flyKeys-selfcheck.mjs (about 25 s; one headless page). The computer's keyboard and windows are stood in for.
-// NOT MEASURED: a key reaching a real game, on Windows or Linux; how often it jumps in real play, where walking forward makes things grow too.
+// NOT MEASURED HERE: a key reaching a real game, on Windows or Linux. How often it jumps in Quake was measured once, and stands at PICTURE in ui/flyReact.mjs.
 "use strict";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { createReactor, KEYS, WIDE, STEP } from "../../ui/flyReact.mjs";
+import { createReactor, KEYS, PICTURE, WIDE, STEP } from "../../ui/flyReact.mjs";
 import { loomingSquare, translating } from "../../brain/flyEmdLplc2Gf.mjs";
 import { runInEngineOrigin } from "./webgpuHarness.mjs";
 
 const require = createRequire(import.meta.url), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), J = JSON.stringify; let fails = 0;
 function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
-const H = 86, rgba = (f) => { const d = new Uint8ClampedArray(4 * WIDE * H); f.data.forEach((v, i) => d.set([v * 255, v * 255, v * 255, 255], 4 * i)); return d; };
-const jumps = (frames) => { const r = createReactor(); return frames.map((f) => r.push(rgba(f), WIDE, H, STEP)).filter(Boolean); };
-const loom = (more) => loomingSquare({ w: WIDE, h: H, fovDeg: 90, step: STEP, startPx: 4, endPx: 80, rv: 0.12, ...more }).frames;
+const H = 72, rgba = (f) => { const d = new Uint8ClampedArray(4 * WIDE * H); f.data.forEach((v, i) => d.set([v * 255, v * 255, v * 255, 255], 4 * i)); return d; };
+const jumps = (frames, how = PICTURE) => { const r = createReactor(how); return frames.map((f) => r.push(rgba(f), WIDE, H, STEP)).filter(Boolean); };
+// a wall to stand before: stones 3 pixels wide, seen from `near` times as close
+let seed = 9; const STONES = Array.from({ length: 4096 }, () => 0.3 + 0.4 * ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff)), stone = (x, y) => STONES[(Math.floor(x / 3) + 32) * 64 % 4096 + (Math.floor(y / 3) + 32) % 64];
+const wall = (near = 1, dx = 0, light = 1) => ({ w: WIDE, h: H, data: Float32Array.from({ length: WIDE * H }, (_, i) => light * stone(((i % WIDE) - WIDE / 2 + dx) / near + 64, (Math.floor(i / WIDE) - H / 2) / near + 36)) });
+/** Something dark that grows (or shrinks) before that wall, after half a second of nothing. */
+const loom = (more) => { const W = wall(), S = loomingSquare({ w: WIDE, h: H, fovDeg: 90, step: STEP, startPx: 4, endPx: 60, rv: 0.12, ...more }).frames.map((f) => ({ ...f, data: f.data.map((v, i) => W.data[i] * Math.min(1, 2 * v)) })); return [...Array(10).fill(W), ...S]; };
 {
     const mid = jumps(loom()), left = jumps(loom({ cx: 35 })), right = jumps(loom({ cx: WIDE - 36 }));
     ok("!! something coming straight on makes it jump", mid.length >= 1 && mid[0].side === "ahead", J(mid.map((j) => j.side)));
     ok("!! and it knows the side", left.length && left[0].side === "left" && right.length && right[0].side === "right", J([left[0]?.side, right[0]?.side]));
-    const none = [loom({ receding: true }), ...["right", "down"].flatMap((direction) => ["bar", "grating"].map((kind) => translating({ kind, direction, speed: 80, w: WIDE, h: H, step: STEP, frames: 30 }).frames))].map((f) => jumps(f).length);
+    const none = [loom({ receding: true }), ...["right", "down"].flatMap((direction) => ["bar", "grating"].map((kind) => translating({ kind, direction, speed: 80, w: WIDE, h: H, step: STEP, frames: 30 }).frames))].map((f) => jumps(f).length), walk = Array.from({ length: 60 }, (_, k) => wall(1 / (1 - k / 75))), turn = Array.from({ length: 60 }, (_, k) => wall(1, 1.5 * k)), torch = Array.from({ length: 60 }, (_, k) => wall(1, 0, 1 + 0.2 * Math.sin(k * 2.1)));
     ok("!! nothing going away, sideways or down does", none.every((n) => n === 0), J(none));
+    const you = [walk, turn, torch].map((f) => jumps(f).length), before = jumps(walk, {}).length; ok("!! nor does walking up to a wall, looking round, or a torch; walking did, before it asked whether you stand still", you.every((n) => n === 0) && before > 0, J([you, before]));
     ok("!! away is the other side", J([KEYS.move.left, KEYS.move.right, KEYS.move.ahead]) === J([["d"], ["a"], ["s"]]));
 }
 {
@@ -43,7 +48,7 @@ const loom = (more) => loomingSquare({ w: WIDE, h: H, fovDeg: 90, step: STEP, st
 }
 const script = `async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)), until = async (f, ms = 40000) => { const t = performance.now(); for (;;) { let v; try { v = f(); } catch (e) {} if (v) return v; if (performance.now() - t > ms) return null; await wait(40); } }, out = {};
     const f = document.createElement("iframe"); f.style.cssText = "width:1000px;height:640px"; f.src = "/avatar-town.html"; document.body.appendChild(f); await new Promise((r) => f.onload = r); const w = f.contentWindow, d = w.document, D = () => d.body.dataset; await until(() => D().town);
-    const game = d.createElement("canvas"); game.width = 640; game.height = 360; const g = game.getContext("2d"); let t0 = 0; setInterval(() => { if (!t0) t0 = performance.now(); const s = ((performance.now() - t0) / 1000) % 2.2, side = Math.min(340, 0.12 / Math.max(0.02, 1.2 - s) * 640); g.fillStyle = "#888"; g.fillRect(0, 0, 640, 360); if (s < 1.2) { g.fillStyle = "#000"; g.fillRect(150 - side / 2, 180 - side / 2, side, side); } }, 16);
+    const game = d.createElement("canvas"); game.width = 640; game.height = 360; const g = game.getContext("2d"), stones = d.createElement("canvas"); stones.width = 640; stones.height = 360; const sg = stones.getContext("2d"); for (let y = 0; y < 360; y += 16) for (let x = 0; x < 640; x += 16) { const c = 80 + (x * 7 + y * 13 + x * y) % 97; sg.fillStyle = "rgb(" + c + "," + c + "," + c + ")"; sg.fillRect(x, y, 16, 16); } let t0 = 0; setInterval(() => { if (!t0) t0 = performance.now(); const s = ((performance.now() - t0) / 1000) % 2.2, side = Math.min(340, 0.12 / Math.max(0.02, 1.2 - s) * 640); g.drawImage(stones, 0, 0); if (s < 1.2) { g.fillStyle = "#000"; g.fillRect(150 - side / 2, 180 - side / 2, side, side); } }, 16);
     w.navigator.mediaDevices.getDisplayMedia = async () => game.captureStream(30);
     const sent = [], real = w.fetch.bind(w); w.fetch = async (u, o) => { if (String(u).startsWith("/town/flykeys")) { sent.push([String(u), o && o.body]); return new w.Response(JSON.stringify({ ok: true, window: "quake", pressed: true }), { headers: { "Content-Type": "application/json" } }); } return real(u, o); };
     const T = w.town, S = T.screen(); Object.assign(T.me(), { x: 8, z: 22.6 }); T.tick(0.05); await S.flyEyes(); await until(() => D().screenFly === "true", 10000);
