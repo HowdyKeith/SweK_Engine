@@ -481,6 +481,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberTrainerChance.mjs",
         "tools/ship/bomberTrainerHeadon.mjs",
         "tools/ship/bomberTrainedConfirm.mjs",   // 2026-12-23 -- the bomber line's trained-gunners confirmation command (docs/BOMBER-TRAINED-CONFIRM.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/bomberSixAttackers.mjs",   // 2026-12-27 -- the six-attackers round's one command (docs/BOMBER-SIX-ATTACKERS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberShipSights.mjs",   // 2026-12-25 -- the ship-sights round's one command (docs/BOMBER-SHIP-SIGHTS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberJet3Confirm.mjs",   // 2026-12-25 -- the three-jets confirmation's one command (docs/BOMBER-JET3-CONFIRM.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/battleshipFlyAim.mjs",   // 2026-12-24 -- the fly-aim round's one command (docs/BATTLESHIP-FLY-AIM.md), the same class: run as its registration names, its exports for its own gate
@@ -1066,6 +1067,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberTrainerChance.mjs",
         "tools/ship/bomberTrainerHeadon.mjs",
         "tools/ship/bomberTrainedConfirm.mjs",   // 2026-12-23 -- the same command, named by cliArgs-selfcheck's driven list as its siblings above
+        "tools/ship/bomberSixAttackers.mjs",   // 2026-12-27 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberShipSights.mjs",   // 2026-12-25 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberJet3Confirm.mjs",   // 2026-12-25 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/battleshipFlyAim.mjs",   // 2026-12-24 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
