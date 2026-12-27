@@ -23,7 +23,8 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import { hardwareLadder, climb, probeRenderer, SOFT } from "./hardwareLadder.mjs";
-import { startBridge, ENGINE_PAGE } from "./pageOpen.mjs";
+import { startBridge } from "./pageOpen.mjs";
+import { openLand, clock, TRACE } from "./hitchPage.mjs";
 import { slowOf, causesOf, MARK } from "./frameHitch.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), t0 = Date.now(), OLD = "0102ac3c93809fb23b3dc749024bb8ef6253f803", OLD_FILE = "render/WaterRenderer.js";
@@ -64,22 +65,13 @@ ok("the water code as it was before this round is at hand", /this\.lastCollect =
 const bridge = await startBridge(ENG), W = soft ? 320 : 1920, H = soft ? 180 : 1080, LONG = soft ? 8000 : 20000, TRACED = 8000, runs = [];
 const full = (x) => (x.name ? [x.name, ...x.via].join(" < ") : "(no one function)"), f1 = (x) => x.toFixed(1), q = (a, p) => a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * p))];
 async function run(which) {
-    const b = await chromium.launch({ executablePath: HEADLESS_SHELL, args: [...args, "--disable-frame-rate-limit", "--disable-gpu-vsync"] }), errors = []; let served = 0;
+    const b = await chromium.launch({ executablePath: HEADLESS_SHELL, args: [...args, "--disable-frame-rate-limit", "--disable-gpu-vsync"] });
     try {
-        const ctx = await b.newContext({ viewport: { width: W, height: H } });
-        await ctx.addInitScript(() => { for (const [k, v] of Object.entries({ "voxelengine.firstRunSetup": "1", "voxelengine.bootMode": "full", "voxelengine.welcomeSeen": "1", "voxelengine.placeNames": "0", "voxelengine.qualityPreset": "balanced", "swek.assetsFolderPrompt": "done" })) try { localStorage.setItem(k, v); } catch { /* private */ } });
-        if (which === "old") await ctx.route((u) => u.pathname === "/" + OLD_FILE, (r) => { served++; return r.fulfill({ contentType: "text/javascript", body: oldWater }); });
-        else await ctx.route((u) => u.pathname === "/render/WaterRenderer.before.js", (r) => r.fulfill({ contentType: "text/javascript", body: oldWater }));   // for the pictures only
-        const page = await ctx.newPage(); page.on("pageerror", (e) => errors.push(String(e.message).slice(0, 200)));
-        await page.goto(`${bridge.base}/${ENGINE_PAGE}`, { waitUntil: "domcontentloaded", timeout: 60000 });
-        await page.waitForFunction(() => window.world && window.camera && window.renderer && window._stage && window.gridWorld && window._engineBooting === false && window.time?.hour && window.distantHills && window.landTrees, null, { timeout: 180000, polling: 200 });
-        await page.evaluate(() => { try { window.gridWorld.off(); } catch { /* not on */ } try { window._stage.leave(); } catch { /* no stage */ } window.streamer?.setEnabled?.(true); window._autoCamEnabled = false; window.time.pause(); window.time.set(13); let y = 120; while (y > 0 && !window.world.getVoxel(0, y, 0)) y--; const c = window.camera; Object.assign(c.position, { x: 0, y: (y || 20) + 25, z: 40 }); c.yaw = 0; c.pitch = -0.25; });
-        for (const t = Date.now(); Date.now() - t < 40000;) { await page.waitForTimeout(500); const left = await page.evaluate(() => { let k = 0; for (const [id] of window.world.chunks) if (!window.renderer.meshes.has(id)) k++; return k + (window.distantHills.state().waiting || 0); }); if (!left && Date.now() - t > 6000) break; }
-        // One frame: from one animation frame to the next, the card made to finish in each by reading one pixel.
-        const clock = (ms, mark) => page.evaluate(([ms, mark]) => new Promise((done) => { const gl = window.renderer.gl, px = new Uint8Array(4), out = [], t0 = performance.now(); let last = 0; const f = () => { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t = performance.now(); if (mark) performance.mark(mark); if (last) out.push({ at: last - t0, ms: t - last }); last = t; if (t - t0 < ms) requestAnimationFrame(f); else done(out); }; requestAnimationFrame(f); }), [ms, mark]);
-        const frames = await clock(LONG, ""), after = [];
-        for (let i = 0; i < 4; i++) { await page.evaluate((on) => window.distantHills.set(on), i % 2 === 1); await page.waitForTimeout(400); after.push(await clock(soft ? 1500 : 1400, "")); }
-        await b.startTracing(page, { categories: ["devtools.timeline", "blink.user_timing", "v8", "disabled-by-default-v8.cpu_profiler"] }); await clock(TRACED, MARK); const why = causesOf(JSON.parse(await b.stopTracing()).traceEvents);
+        const at = which === "old" ? "/" + OLD_FILE : "/render/WaterRenderer.before.js";   // on the new page the old code is there for the pictures only
+        const { page, errors, served } = await openLand(b, bridge.base, { width: W, height: H, routes: { [at]: oldWater } });
+        const frames = await clock(page, LONG), after = [];
+        for (let i = 0; i < 4; i++) { await page.evaluate((on) => window.distantHills.set(on), i % 2 === 1); await page.waitForTimeout(400); after.push(await clock(page, soft ? 1500 : 1400)); }
+        await b.startTracing(page, { categories: [...TRACE] }); await clock(page, TRACED, MARK); const why = causesOf(JSON.parse(await b.stopTracing()).traceEvents);
         // the water on the page now against the whole walk over the same land
         const water = which === "old" ? null : await page.evaluate(async () => { const { walkAll } = await import("/render/waterTiles.mjs"); for (let i = 0; i < 5; i++) { await new Promise((r) => setTimeout(r, 700)); const t = window.water.tiles(), a = walkAll(window.world, window.renderer.meshes), eq = (x, y) => x.length === y.length && y.every((v, i) => v === x[i]); if (eq(t.tops, a.tops) && eq(t.sides, a.sides)) return { same: true, tops: a.tops.length / 3, sides: a.sides.length / 4, walked: t.walked, chunks: window.world.chunks.size }; } return { same: false }; });
         // The picture: both codes draw the water of the page's own land on a card of their own, the same camera and moment, from four sides; then a pit is dug in the water, so that there are open sides, and again.
@@ -91,7 +83,7 @@ async function run(which) {
             const round = () => { was.collect(); is.collect(); for (let k = 0; k < 4; k++) { cam.yaw = y0 + k * Math.PI / 2; const a = draw(was, 12.5), b = draw(is, 12.5); out.shots++; out.off += apart(a, b); out.wet += a.reduce((n, v) => n + (v !== 0), 0); if (!k) out.moved += apart(a, draw(is, 13.5)); } };
             round(); const T = is._tiles.tops; for (let i = 0, n = 0; i < T.length && n < 400; i += 3 * 37, n++) for (let d = 0; d < 3; d++) w.setVoxel(T[i], T[i + 1] - d, T[i + 2], 0); round(); out.panes = is.sideInstanceCount; cam.yaw = y0; out.error = gl.getError(); return out;
         });
-        return { which, served, errors, frames, after, why, water, pics };
+        return { which, served: served["/" + OLD_FILE] || 0, errors, frames, after, why, water, pics };
     } finally { await Promise.race([b.close(), new Promise((r) => setTimeout(r, 5000))]); }
 }
 head("4. EVERY FRAME IN ORDER");

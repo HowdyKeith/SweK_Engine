@@ -19,6 +19,12 @@ const AIR = (c) => !c;
 // and the cell is at least `minDepth` below this column's surface (the highest solid) - which guarantees terrain overhead,
 // i.e. an enclosed cave rather than an open pit. Accepted points are kept `minSpacing` apart, capped at `maxSpawns`.
 function findCaveSpawns(voxelAt, region, opts = {}) {
+    const g = caveSearch(voxelAt, region, opts);
+    for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+
+// The same search, one column of land for each next(); it returns the places when it is done.
+function* caveSearch(voxelAt, region, opts = {}) {
     const { x0, x1, z0, z1, yMin = 1, yMax } = region;
     const headroom   = opts.headroom   ?? 2;
     const minDepth   = opts.minDepth   ?? 3;
@@ -31,6 +37,7 @@ function findCaveSpawns(voxelAt, region, opts = {}) {
 
     for (let x = x0; x <= x1; x++) {
         for (let z = z0; z <= z1; z++) {
+            yield;
             let surfaceY = -1;
             for (let y = yMax; y >= yMin; y--) { if (solid(voxelAt(x, y, z))) { surfaceY = y; break; } }
             if (surfaceY < yMin + minDepth) continue;                       // column too shallow to hold a buried cave
@@ -49,23 +56,24 @@ function findCaveSpawns(voxelAt, region, opts = {}) {
     return out;
 }
 
-// Find cave spawns in a square region around (cx,cz) of a live world, then call spawnFn(x,y,z) for each, up to `budget`.
-// spawnFn returns false to reject a point (e.g. spawn failed). Unloaded columns are treated as solid so we never spawn at
-// the ragged edge of loaded terrain. Returns { found, spawned, points }.
-function spawnCaveDwellers(world, spawnFn, opts = {}) {
+// What to search for a wave around (cx,cz) of a live world: { read, region, find }, or null where the world cannot be read.
+// Unloaded columns are treated as solid so we never spawn at the ragged edge of loaded terrain.
+function searchOf(world, opts) {
     const read = world && (world.voxelAt ? world.voxelAt.bind(world) : (world.getVoxel ? world.getVoxel.bind(world) : null));
-    if (!read || typeof spawnFn !== "function") return { found: 0, spawned: 0, points: [] };
+    if (!read) return null;
     const cx = Math.round(opts.cx || 0), cz = Math.round(opts.cz || 0);
     const radius = opts.radius ?? 40;
-    const budget = opts.budget ?? 3;
     const yMax = opts.yMax ?? ((world.chunks?.values?.().next?.().value?.height ?? 64) - 1);
     const hasChunk = world.getChunk ? world.getChunk.bind(world) : null;
-    const guarded = hasChunk ? (x, y, z) => (hasChunk(x, z) ? read(x, y, z) : 1) : read;
-    const region = { x0: cx - radius, x1: cx + radius, z0: cz - radius, z1: cz + radius, yMin: 2, yMax };
-    const points = findCaveSpawns(guarded, region, {
-        maxSpawns: budget * 4, minSpacing: opts.minSpacing ?? 8,
-        headroom: opts.headroom ?? 2, minDepth: opts.minDepth ?? 3,
-    });
+    return {
+        read: hasChunk ? (x, y, z) => (hasChunk(x, z) ? read(x, y, z) : 1) : read,
+        region: { x0: cx - radius, x1: cx + radius, z0: cz - radius, z1: cz + radius, yMin: 2, yMax },
+        find: { maxSpawns: (opts.budget ?? 3) * 4, minSpacing: opts.minSpacing ?? 8, headroom: opts.headroom ?? 2, minDepth: opts.minDepth ?? 3 },
+    };
+}
+
+// Call spawnFn(x,y,z) for each place, up to `budget`. spawnFn returns false to reject a point (e.g. spawn failed).
+function putIn(points, spawnFn, budget) {
     let spawned = 0;
     for (const p of points) {
         if (spawned >= budget) break;
@@ -74,26 +82,47 @@ function spawnCaveDwellers(world, spawnFn, opts = {}) {
     return { found: points.length, spawned, points };
 }
 
-// Drives spawnCaveDwellers on a timer around a moving center. tick() is timestamp-based so it's independent of frame dt
+// The whole wave at once. Returns { found, spawned, points }.
+function spawnCaveDwellers(world, spawnFn, opts = {}) {
+    const q = searchOf(world, opts);
+    if (!q || typeof spawnFn !== "function") return { found: 0, spawned: 0, points: [] };
+    return putIn(findCaveSpawns(q.read, q.region, q.find), spawnFn, opts.budget ?? 3);
+}
+
+// Sends a wave every intervalMs around a moving center. tick() is timestamp-based so it's independent of frame dt
 // units. enabled defaults on; pass enabled:false to keep it dormant.
+// The search looks at columnsPerTick columns of land in each tick and the dwellers come when it is done: all 6561 columns
+// in one frame held it up by some 50 ms (docs/cave-search-hitch.md). tick() returns the wave's result in the tick that ends it, else null.
 class CaveDwellerSpawner {
     constructor(world, spawnFn, opts = {}) {
         this.world = world; this.spawnFn = spawnFn;
         this.intervalMs = opts.intervalMs ?? 18000;
         this.opts = opts; this.enabled = opts.enabled ?? true;
-        this._cx = 0; this._cz = 0; this._last = 0;
+        this.columnsPerTick = opts.columnsPerTick ?? 64;
+        this._cx = 0; this._cz = 0; this._last = 0; this._search = null;
         this.waves = 0; this.totalSpawned = 0;
     }
     setCenter(x, z) { this._cx = Math.round(x || 0); this._cz = Math.round(z || 0); }
     tick(nowMs) {
-        if (!this.enabled) return null;
+        if (!this.enabled) { this._search = null; return null; }
         if (!this._last) { this._last = nowMs; return null; }              // first call seeds the clock
-        if (nowMs - this._last < this.intervalMs) return null;
-        this._last = nowMs; this.waves++;
-        const res = spawnCaveDwellers(this.world, this.spawnFn, Object.assign({ cx: this._cx, cz: this._cz }, this.opts));
+        if (!this._search) {
+            if (nowMs - this._last < this.intervalMs) return null;
+            this._last = nowMs; this.waves++;
+            const q = searchOf(this.world, Object.assign({ cx: this._cx, cz: this._cz }, this.opts));
+            if (!q || typeof this.spawnFn !== "function") return { found: 0, spawned: 0, points: [] };
+            this._search = Object.assign(q, { steps: caveSearch(q.read, q.region, q.find) });
+        }
+        const s = this._search; let r = null;
+        for (let i = 0; i < this.columnsPerTick; i++) { r = s.steps.next(); if (r.done) break; }
+        if (!r || !r.done) return null;
+        this._search = null;
+        // the ground may have been dug or filled while the search went on: a place is asked again, on its own column, before it is used
+        const still = r.value.filter((p) => findCaveSpawns(s.read, { ...s.region, x0: p.x, x1: p.x, z0: p.z, z1: p.z, yMin: p.y }, s.find)[0]?.y === p.y);
+        const res = putIn(still, this.spawnFn, this.opts.budget ?? 3);
         this.totalSpawned += res.spawned;
         return res;
     }
 }
 
-export { findCaveSpawns, spawnCaveDwellers, CaveDwellerSpawner };
+export { findCaveSpawns, caveSearch, spawnCaveDwellers, CaveDwellerSpawner };

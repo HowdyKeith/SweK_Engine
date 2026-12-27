@@ -2,7 +2,8 @@
 //
 // WHICH FRAMES ARE SLOW, HOW FAR APART, AND WHAT RAN IN THEM. Pure: it reads a list of frames and a browser trace, and opens nothing.
 //   slowOf(frames, over = 30)   frames [{ at, ms }] in order -> { half, slow: [index], gaps: [ms between slow ones] }; slow = more than the median plus `over`
-//   causesOf(events, frames)    a Chromium trace (devtools.timeline, blink.user_timing, disabled-by-default-v8.cpu_profiler) taken while the page marked each frame's start with
+//   wavesOf(frames, [{ from, to }], after)   a job that comes now and then -> { half, over: [its slowest frame, up to `after` ms past its end, less the median], took: [ms] }
+//   causesOf(events, over)    a Chromium trace (devtools.timeline, blink.user_timing, disabled-by-default-v8.cpu_profiler) taken while the page marked each frame's start with
 //                               performance.mark("hitch-frame") -> for each slow frame { at, ms, name, share, via }: the innermost function that holds at least 6 tenths of what the frame took over the
 //                               usual one, against what that function usually takes; name "" if there is none; `via` = up to three callers
 "use strict";
@@ -12,6 +13,11 @@ export const MARK = "hitch-frame", SHARE = 0.6;
 export function slowOf(frames, over = 30) {
     const h = half(frames.map((f) => f.ms)), slow = []; frames.forEach((f, i) => { if (f.ms > h + over) slow.push(i); });
     return { half: h, slow, gaps: slow.slice(1).map((s, i) => frames[s].at - frames[slow[i]].at) };
+}
+
+export function wavesOf(frames, waves, after = 500) {
+    const h = half(frames.map((f) => f.ms));
+    return { half: h, over: waves.map((w) => Math.max(0, ...frames.filter((f) => f.at + f.ms > w.from && f.at < w.to + after).map((f) => f.ms)) - h), took: waves.map((w) => w.to - w.from) };
 }
 
 const nameOf = (n) => { const c = n.callFrame, f = (c.url || "").split("?")[0].split("/").slice(3).join("/"); return `${c.functionName || "(no name)"}${f ? ` ${f}:${(c.lineNumber ?? 0) + 1}` : ""}`; };

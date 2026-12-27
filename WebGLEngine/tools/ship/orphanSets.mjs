@@ -124,6 +124,8 @@ export const RECORDED = Object.freeze({
     // an MCP server and carry no unwiredRegister entry. "These export functions and NOTHING calls them."
     orphanUtils: Object.freeze([
         "ai-bridge/catalogSnapshot.mjs",
+        // 2026-12-27 -- it opens the engine page for two peer jobs, frameHitchRun and caveSearchRun: no other user than a test. By name, by me.
+        "tools/ship/hitchPage.mjs",
         // 2026-12-27 -- it reads a list of frames and a browser trace for a peer job, and tools/ship/frameHitchRun-selfcheck.mjs is that job: no other user than a test. By name, by me.
         "tools/ship/frameHitch.mjs",
         // 2026-12-24 -- a command typed at a prompt (it runs the gates a change can affect); what it exports is there for its own gate, tools/ship/changed-selfcheck.mjs. By name, by me.

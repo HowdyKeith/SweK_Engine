@@ -7306,7 +7306,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "cave-search-hitch",
-        blocker: "OPEN -- found by the GTX 1080 run of 2026-12-27; not started. The owner has not asked for it.",
+        blocker: "HARDWARE -- TAKEN 2026-12-27 by claude/sweet-lovelace-8leivh (docs/cave-search-hitch.md): built; the reading on the card is still to come.",
         what: "Every 18 s one frame is about 50 ms late: the search for caves that bats and cave dwellers come from. Slow frames near second 12 of a 20 s stretch were seen in all four runs and were not traced; they may be the same or something else.",
         how: "world/caveDwellerSpawns.js, findCaveSpawns: look through a few columns a frame instead of all of them at once. The check of the last round names what ran in each slow frame: tools/ship/frameHitchRun-selfcheck.mjs (docs/frame-hitch.md section 6); trace 20 s instead of 8 so that both are caught.",
         why: "It is what is left of the hitch on the card.",

@@ -18208,6 +18208,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the water's tiles, kept and looked at again only where the ground changed, against the whole walk it used to make twice a second (15 rows, sixteen faults planted, two 0 red first and mended); and a peer job's gate that writes down every frame of the engine page and names what ran in the slow ones, of which a sweep holds the register, the rule and the reader (4 rows, four faults).",
     }),
+    since715: Object.freeze({
+        at: "The cave search that held up a frame, 2026-12-27 (docs/cave-search-hitch.md; claude/sweet-lovelace-8leivh)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/caveSearch-selfcheck.mjs",
+            "tools/ship/caveSearchRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the search for caves, a few columns of land a frame, against the whole search it replaces (9 rows, eleven faults planted, two rows added for the ones no row saw, one fault that changes nothing); and a peer job's gate that times the page's frames while it searches, of which a sweep holds the register, the rule and the reader (3 rows, three faults).",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
