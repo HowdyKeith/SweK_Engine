@@ -7296,11 +7296,20 @@ export const NEXT_ROUNDS = [
     // ---- The five rounds suggested after v4953 (2026-12-26), written so that any chat can take one. None is started. ----
     {
         id: "slow-frames-on-the-card",
-        blocker: "HARDWARE -- TAKEN 2026-12-27 by claude/sweet-lovelace-8leivh (docs/frame-hitch.md) -- the cause is found and mended there (the water asked every block of every chunk twice a second); the reading on the card is still to come.",
+        blocker: "CLOSED",
+        was: "OPEN -- found by the GTX 1080 run of 2026-12-25; not looked into.",
+        closed: "2026-12-27, by claude/sweet-lovelace-8leivh (docs/frame-hitch.md section 6): the water looked through every block of every loaded chunk twice a second. It keeps its lists now. On the GTX 1080: 40 slow frames in 20 s before, 1 and 2 after; 98 in 100 frames within 65 ms before, 22 after.",
         what: "On the GTX 1080 about 2 frames in 100 took more than 70 ms in every view and every setting, plain land included, where the usual frame takes 12 to 18.",
         how: "First find out whether it is real. tools/ship/engineCardRun-selfcheck.mjs times 90 frames right after it changes a setting and keeps only the quantiles: write the frames down in order. Slow ones only at the start of a stretch are the test's own doing; evenly spaced ones are a job of the engine's (main.js has about 70 setInterval calls), then find the job. "
             + "To run it on the card: push, then node tools/ship/peerJobsCmd.mjs request --gate tools/ship/engineCardRun-selfcheck.mjs --platform win32 --peers greener --timeout-s 2400. The owner approves it on Greener (docs/PEER_JOBS.md). SWEK_CARD_RUN=1 SWEK_CARD_SOFT=1 rehearses it small on a box without a card. Pictures come back too once Greener's own checkout has v4953.",
         why: "A frame of 70 ms is a visible hitch.",
+    },
+    {
+        id: "cave-search-hitch",
+        blocker: "OPEN -- found by the GTX 1080 run of 2026-12-27; not started. The owner has not asked for it.",
+        what: "Every 18 s one frame is about 50 ms late: the search for caves that bats and cave dwellers come from. Slow frames near second 12 of a 20 s stretch were seen in all four runs and were not traced; they may be the same or something else.",
+        how: "world/caveDwellerSpawns.js, findCaveSpawns: look through a few columns a frame instead of all of them at once. The check of the last round names what ran in each slow frame: tools/ship/frameHitchRun-selfcheck.mjs (docs/frame-hitch.md section 6); trace 20 s instead of 8 so that both are caught.",
+        why: "It is what is left of the hitch on the card.",
     },
     {
         id: "distant-hills-cheaper",
