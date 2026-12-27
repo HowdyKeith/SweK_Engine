@@ -9,6 +9,9 @@
 //   workOf(events, slow)                                     what the browser itself did in those frames (`slow` = causesOf's), on every thread and in the graphics process, by the trace's own events -> for each:
 //                               { where, name, share, ms, more } the innermost piece of work that holds at least 6 tenths of the extra time, against what it usually takes; name "" if none does. A task that is
 //                               only the wrapping of others (WRAP), or a wait for the card (AWAIT), is no answer; `more` = the event's own arguments; `most` = up to eight that hold a fifth or more, largest first
+//   placeOf(frame, usual)                                   for a page that writes down the parts of its own frames: { ms, loop, read, calls: [{ name, ms, by }], scripts: [{ name, ms }], still } against the usual
+//                               { ms, loop, read } -> { place, share }: a graphics call, a script beside the frame's own, the engine's frame code, the reading back; the machine first, if another process that only wakes
+//                               stood still for as long; "" if none holds 6 tenths of the extra time
 "use strict";
 const half = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
 export const MARK = "hitch-frame", SHARE = 0.6;
@@ -80,4 +83,9 @@ export function workOf(events, slow) {
         const seen = most.sort((a, b) => b[0] - a[0]).slice(0, 8).map(([p, x]) => `${x} ${p.toFixed(2)}`); if (!best) return { where: "", name: "", share: 0, ms: 0, more: "", most: seen };
         const [pid] = best.o.k.split("/"); return { where: `${names.get(pid) || pid}, ${names.get(best.o.k) || "?"}`, name: best.o.name, share: best.share, ms: best.o.by.get(f) / 1000, more: JSON.stringify(best.o.top.get(f).args || {}).slice(0, 200), most: seen };
     });
+}
+
+export function placeOf(x, usual) {
+    const extra = x.ms - usual.ms, of = (place, ms) => ({ place, share: ms / extra }), call = x.calls.slice().sort((a, b) => b.ms - a.ms)[0], script = x.scripts.slice().sort((a, b) => b.ms - a.ms)[0];
+    return [of("the machine: the idle clock stood still too", x.still), call && of(`${call.name} in ${call.by}`, call.ms), of("the engine's frame code", x.loop - usual.loop), of("the reading back", x.read - usual.read), script && of(`a script beside the frame: ${script.name}`, script.ms)].find((p) => p && p.share >= SHARE) || { place: "", share: 0 };
 }
