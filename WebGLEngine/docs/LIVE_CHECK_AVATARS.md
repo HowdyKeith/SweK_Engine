@@ -71,7 +71,8 @@ It is in order of what matters most. Stop wherever you like.
 - [ ] It draws smoothly. If not, note the graphics card and the size of the window.
 - [ ] Walk south to the end of the pier and take the boat out. She rises and falls with the waves you see.
 - [ ] Pick **Thunderstorm**. Rain, bolts over the houses, and thunder a moment after each. Note if the storm slows it down.
-- [ ] Go through each of the three doors and come back. Press **What is this?** and ask a question about the page.
+- [ ] Go through each of the four doors and come back. Press **What is this?** and ask a question about the page.
+- [ ] The rain garden's door, west of the fountain, opens with a trained fly walking about. Press **Strike** there: the thunder follows the flash. On a computer with no WebGPU the door says so when you stand at it.
 - [ ] Press **Show me round** and listen to the whole tour.
 - [ ] Press **Invite friends** and open the link on a phone or second computer. You see each other move, and what you type appears.
 - [ ] In the same panel, copy the link for a guest with a brain, open it on another computer and press **A fly**. The fly walks about in your town. Run at it: it jumps. Run past it, three metres off: it stays. Hold **C** and creep up: it lets you. Leave that page in the background for ten minutes: the fly is still there.

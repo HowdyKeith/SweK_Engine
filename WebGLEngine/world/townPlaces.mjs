@@ -10,6 +10,8 @@ export const DOORS = Object.freeze([
     { id: "race", page: "/race-lockstep.html", name: "Racing city", sign: "RACING CITY", about: "You drive the red car round the streets with W A S D, and a robot drives the green one.", x: 16, z: -8, face: 0, color: 0xe2574c },
     { id: "flight", page: "/dogfight.html", name: "Flying field", sign: "FLYING FIELD", about: "Two planes fight up there, and one of the pilots is a brain wired like a fruit fly's.", x: -16, z: 8, face: 0, color: 0x4c8be2 },
     { id: "subs", page: "/sub-aquarium.html", name: "Submarine tank", sign: "SUBMARINES", about: "A tank of submarines, each with a pilot of its own. You can follow any of them.", x: 16, z: 8, face: 0, color: 0x2fa58c },
+    // 2026-12-27 -- `open` goes after the page's address, and what a page `needs` is said at its door where the browser has none of it (doorHint)
+    { id: "garden", page: "/rain-garden.html", open: "?roam", needs: "webgpu", name: "Rain garden", sign: "RAIN GARDEN", about: "A trained fly finds its way between two flowers there. Make it rain, let clouds drift over or send lightning, and see what the fly sees.", x: -16, z: 0, face: Math.PI / 2, color: 0x5b8f3a },
 ]);
 export const DOOR_REACH = 2.4, SHORE = 43, SEA_LEVEL = -1.15, FAR = 260, MOOR = Object.freeze({ x: 3.5, z: 55, head: 0 });
 export const PIER = Object.freeze({ half: 1.7, from: 34, to: 58 });   // the deck: 2 * half wide, from the end of the road out over the water
@@ -37,4 +39,6 @@ export function sit(b, sea, t, swell = 1) {
 /** Near enough to the pier's end to step ashore, and where that puts you. */
 export const ashore = (b) => (Math.hypot(b.x, b.z - PIER.to) < 6.5 ? { x: 0.8, z: PIER.to - 1.6 } : null);
 export const doorNear = (p, reach = DOOR_REACH) => DOORS.find((d) => Math.hypot(p.x - d.x, p.z - d.z) < reach) || null;
+/** What is said at a door. `gpu`: what ui/webgpuProbe.mjs's probeAdapter() found out about the browser, or null while nobody has asked. The door opens all the same: the page behind it says what can be done. */
+export const doorHint = (d, gpu = null) => `The ${d.name.toLowerCase()}. ` + (d.needs !== "webgpu" || !gpu || gpu.available ? "Press Enter, or tap, to go in." : "It is drawn with WebGPU, " + (gpu.reason === "insecure-origin" ? "which a browser has only at an https or localhost address. Press Enter, or tap, to see how to get there." : gpu.reason === "no-webgpu" ? "and this browser does not have that. A current Chrome, Edge or Safari does." : "and this browser found no graphics card for it."));
 export const canBoard = (p, b) => !b.aboard && Math.hypot(p.x - b.x, p.z - b.z) < 3.6 && onPier(p.x, p.z);

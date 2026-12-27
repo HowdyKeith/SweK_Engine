@@ -507,7 +507,7 @@ export const NEXT_ROUNDS = [
         what: "A lightning bolt for the rain scenes built from the published physics -- a Laplace field solve, dielectric-breakdown growth with a branching exponent, the Heidler return-stroke current, MTLE decay along the channel, thunder delayed by the speed of sound -- NOT from diluuuu10/triggered-discharge's code (no licence file).",
         how: "Start from physics/discharge/heidler.mjs and render/heidlerWgsl.mjs, which already hold the Heidler current and its 5 percent eta discrepancy. Round 1: a CPU 2-D or small-3-D dielectric-breakdown walk with a seed, gated for determinism and for the branching exponent's effect on the fractal dimension. Round 2: the Laplace solve (Jacobi) on a grid. Round 3: a GPU port and a bolt that starts from the cloud base of rain-scene-cloud-lab-sky. Round 4: thunder from the segment list. "
             + "DONE for the rain garden (2026-12-22, brain/FLY_RAIN_WORLD_WIP.md section 3): rounds 1 and 2 are world/stormLight.mjs, a seeded channel on a 41 x 56 grid grown from the solved field with the power as a parameter, its light following the Heidler charge, and render/rainGardenGpu.mjs draws it. "
-            + "Left: decay along the channel, a channel in three dimensions, a bolt that starts in a drawn cloud, thunder, and the other rain scenes.",
+            + "Left: decay along the channel, a channel in three dimensions, a bolt that starts in a drawn cloud, and the other rain scenes. Its thunder is done (2026-12-27): world/thunder.mjs adds up what each piece of the channel sends to the ear.",
         why: "2026-12-24: ROUND 1 IS DONE for avatar-town.html: world/townWeather.mjs grows a seeded 2-D dielectric-breakdown bolt, lights it with the Heidler current and delays its thunder. Still open: three dimensions, MTLE decay along the channel, the GPU solver, and the other rain scenes. Keith asked whether the triggered-discharge lightning could be triggered in the rain scenes: it cannot be lifted (no licence) and has no embed API, so the route is to re-derive the physics. The live demo is linked from server.html in the meantime.",
     },
     {
@@ -6089,7 +6089,7 @@ export const NEXT_ROUNDS = [
         how: "Wire cursor to a scene raycast and pinch to a grab on one page, with a gate that drives a recorded hand track.",
         why: "The two examples the tracker's header names are the ones nobody built.",
     },
-    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. The steep dive is mended up to 45 degrees: 8 of 10. The dive from overhead is mended up to 75: 9 of 11, then 11 of 11, and from straight above: 11 of 13. The tree's shade is done: 8 of 9, and on its own leaves: 8 of 8. The attacks it missed in that shade are mended and it has its left eye: 15 of 16. A predator that leaves no longer startles it, beside the pond's ripples, in the shade, on the branch or in rain: 11 of 11. A trained fly roams it, finds its way by the sky and does not startle itself: 17 of 17. Looking round twice does not help it, holding its compass while it looks round does: 12 of 13. The pond mirrors the birch, which neither startles it nor hides a predator from it: 10 of 10. What is left:
+    // ---- 2026-12-22 -- THE RAIN GARDEN (brain/FLY_RAIN_WORLD_WIP.md; rain-garden.html). Stage 1 (ground, water, rings, falling rain, the fly's eye in it) is done: 10 of 13 forecasts held. Lightning is done: 9 of 11. The swaying tree is done: 11 of 15. The calm perched fly is done: 11 of 14. Clouds with shape are done: 11 of 13. The pond is done: 7 of 10. The predator's shadow is done: 8 of 14. The steep dive is mended up to 45 degrees: 8 of 10. The dive from overhead is mended up to 75: 9 of 11, then 11 of 11, and from straight above: 11 of 13. The tree's shade is done: 8 of 9, and on its own leaves: 8 of 8. The attacks it missed in that shade are mended and it has its left eye: 15 of 16. A predator that leaves no longer startles it, beside the pond's ripples, in the shade, on the branch or in rain: 11 of 11. A trained fly roams it, finds its way by the sky and does not startle itself: 17 of 17. Looking round twice does not help it, holding its compass while it looks round does: 12 of 13. The pond mirrors the birch, which neither startles it nor hides a predator from it: 10 of 10. Lightning thunders for whoever watches (world/thunder.mjs), and a door west of Avatar Town's fountain opens the garden on the trained fly. What is left:
     {
         id: "rain-garden-adapting-eye",
         blocker: "OPEN",
@@ -7272,13 +7272,6 @@ export const NEXT_ROUNDS = [
         blocker: "UPSTREAM -- after town-live-check has shown how smoothly a real Quest 3 draws the town; the reading needs Keith's headset.",
         what: "A miniature Avatar Town stands on your real table, seen through a Quest 3.",
         how: "ui/townHeadset.mjs asks for immersive-vr only; nothing in the engine asks for immersive-ar yet. The town has to be drawn small and without its sky, set down on a surface, and reached into with the hands of world/townHands.mjs.",
-        why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",
-    },
-    {
-        id: "town-door-to-the-rain-garden",
-        blocker: "OPEN -- TAKEN 2026-12-27 by branch claude/wizardly-einstein-wr30pd (Keith: \"Let's do all 6 items.\"). FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
-        what: "A door in Avatar Town leads to the rain garden, where a trained fly roams.",
-        how: "One more row in DOORS (world/townPlaces.mjs) for /rain-garden.html, with a spot of its own that blocks no street or path; townWorld-selfcheck holds the doors. The garden needs WebGPU, so the door says so where there is none.",
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",
     },
     {
