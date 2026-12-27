@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-framehitchrun-28a1f6cc-tqon2g",
+ "kind": "gate",
+ "gate": "tools/ship/frameHitchRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-27T02:32:40Z",
+ "commit": "28a1f6cc97a79eae6b1b1e4195f2a8a8507cdcd0",
+ "by": "vm",
+ "timeoutS": 1200,
+ "note": "The slow frames of the engine page: old water code beside new (docs/frame-hitch.md), about 5 minutes. Replaces the job of 02:06"
+}
