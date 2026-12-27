@@ -3533,7 +3533,8 @@
   "tools/ship/waterTiles-selfcheck.mjs": 753,
   "tools/ship/frameHitchRun-selfcheck.mjs": 53,
   "tools/ship/caveSearch-selfcheck.mjs": 1608,
-  "tools/ship/caveSearchRun-selfcheck.mjs": 66
+  "tools/ship/caveSearchRun-selfcheck.mjs": 66,
+  "tools/ship/strayFramesRun-selfcheck.mjs": 50
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6949,7 +6950,8 @@
   "tools/ship/waterTiles-selfcheck.mjs": 0,
   "tools/ship/frameHitchRun-selfcheck.mjs": 0,
   "tools/ship/caveSearch-selfcheck.mjs": 0,
-  "tools/ship/caveSearchRun-selfcheck.mjs": 0
+  "tools/ship/caveSearchRun-selfcheck.mjs": 0,
+  "tools/ship/strayFramesRun-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-26T20:40:26.476Z",
@@ -10365,7 +10367,8 @@
   "tools/ship/waterTiles-selfcheck.mjs": "2026-12-27T02:05:59.960Z",
   "tools/ship/frameHitchRun-selfcheck.mjs": "2026-12-27T02:06:00.195Z",
   "tools/ship/caveSearch-selfcheck.mjs": "2026-12-27T03:05:13.464Z",
-  "tools/ship/caveSearchRun-selfcheck.mjs": "2026-12-27T03:05:13.718Z"
+  "tools/ship/caveSearchRun-selfcheck.mjs": "2026-12-27T03:05:13.718Z",
+  "tools/ship/strayFramesRun-selfcheck.mjs": "2026-12-27T13:45:19.925Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -13717,7 +13720,8 @@
   "tools/ship/waterTiles-selfcheck.mjs": 20000,
   "tools/ship/frameHitchRun-selfcheck.mjs": 20000,
   "tools/ship/caveSearch-selfcheck.mjs": 20000,
-  "tools/ship/caveSearchRun-selfcheck.mjs": 20000
+  "tools/ship/caveSearchRun-selfcheck.mjs": 20000,
+  "tools/ship/strayFramesRun-selfcheck.mjs": 20000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -17128,7 +17132,8 @@
   "tools/ship/waterTiles-selfcheck.mjs": true,
   "tools/ship/frameHitchRun-selfcheck.mjs": true,
   "tools/ship/caveSearch-selfcheck.mjs": true,
-  "tools/ship/caveSearchRun-selfcheck.mjs": true
+  "tools/ship/caveSearchRun-selfcheck.mjs": true,
+  "tools/ship/strayFramesRun-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -20929,7 +20934,8 @@
   "tools/ship/waterTiles-selfcheck.mjs": 753,
   "tools/ship/frameHitchRun-selfcheck.mjs": 53,
   "tools/ship/caveSearch-selfcheck.mjs": 1608,
-  "tools/ship/caveSearchRun-selfcheck.mjs": 66
+  "tools/ship/caveSearchRun-selfcheck.mjs": 66,
+  "tools/ship/strayFramesRun-selfcheck.mjs": 50
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-26T20:40:11.469Z",
@@ -24242,7 +24248,8 @@
   "tools/ship/waterTiles-selfcheck.mjs": "2026-12-27T02:05:59.960Z",
   "tools/ship/frameHitchRun-selfcheck.mjs": "2026-12-27T02:06:00.195Z",
   "tools/ship/caveSearch-selfcheck.mjs": "2026-12-27T03:05:13.464Z",
-  "tools/ship/caveSearchRun-selfcheck.mjs": "2026-12-27T03:05:13.718Z"
+  "tools/ship/caveSearchRun-selfcheck.mjs": "2026-12-27T03:05:13.718Z",
+  "tools/ship/strayFramesRun-selfcheck.mjs": "2026-12-27T13:45:19.925Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -39934,6 +39941,9 @@
   ],
   "tools/ship/caveSearchRun-selfcheck.mjs": [
    66
+  ],
+  "tools/ship/strayFramesRun-selfcheck.mjs": [
+   50
   ]
  },
  "contended": {
@@ -43247,7 +43257,8 @@
   "tools/ship/waterTiles-selfcheck.mjs": false,
   "tools/ship/frameHitchRun-selfcheck.mjs": false,
   "tools/ship/caveSearch-selfcheck.mjs": false,
-  "tools/ship/caveSearchRun-selfcheck.mjs": false
+  "tools/ship/caveSearchRun-selfcheck.mjs": false,
+  "tools/ship/strayFramesRun-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -46663,7 +46674,8 @@
   "tools/ship/waterTiles-selfcheck.mjs": "alone",
   "tools/ship/frameHitchRun-selfcheck.mjs": "alone",
   "tools/ship/caveSearch-selfcheck.mjs": "alone",
-  "tools/ship/caveSearchRun-selfcheck.mjs": "alone"
+  "tools/ship/caveSearchRun-selfcheck.mjs": "alone",
+  "tools/ship/strayFramesRun-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

@@ -18218,6 +18218,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the search for caves, a few columns of land a frame, against the whole search it replaces (9 rows, eleven faults planted, two rows added for the ones no row saw, one fault that changes nothing); and a peer job's gate that times the page's frames while it searches, of which a sweep holds the register, the rule and the reader (3 rows, three faults).",
     }),
+    since716: Object.freeze({
+        at: "The stray slow frames, 2026-12-27 (docs/stray-slow-frames.md; claude/sweet-lovelace-8leivh)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/strayFramesRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "a peer job's gate that watches the engine page for five minutes and says what the page and the browser's graphics process did in each rare slow frame, beside a page with nothing on it; of which a sweep holds the register, the rule and the reader (4 rows, six faults planted, two seen by no row at first and mended).",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
