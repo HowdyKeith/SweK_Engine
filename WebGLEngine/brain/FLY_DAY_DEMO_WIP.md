@@ -8422,3 +8422,12 @@ His right MN9, the one marked hard to trace, did not fire once at the rule's sca
 **What it will not say.** That a fly turns on this sum, this number or a Giant Fiber spike; that a real fly in this garden would miss the tree; anything on how it flies (no wings, no forces). It turns only when made to, where a fly also turns with nothing to see. The seeds were chosen so that BLIND hits, so the counts are of flights that would end in the tree and not of any flight. No threshold or rule will be tried on these seeds.
 
 **Next, not registered:** the flying fly on the garden's page (that chat is changing `rain-garden.html` now); 14b.
+
+### 32.5 Between the registration and the run
+
+Written 2026-12-27, before the run was started. No registered flight has been flown with its eyes open or looked at.
+
+- **Files:** `brain/flyFlight.mjs` (the flow, the fly, how close a leaf is), `brain/flyFlightRuns.mjs` (the garden, the predator, the runs, the score), `tools/ship/flyFlightRun.mjs`. No file of the garden's is changed.
+- **The gate** (`tools/ship/flyFlight-selfcheck.mjs`): 38 checks, 35 faults put in one at a time, all noticed, two of them only after a check was made sharper. It caught one slip in the code: with alarms on both sides and no more flow in one eye the fly turned right, where 32.2 says left.
+- **BLIND** has been flown in six of the sixteen gardens by the gate, to hold the choice of gardens to the garden's own loop. It has no eyes, and the gardens are chosen because it hits.
+- Nothing in 32.2 to 32.4 has changed.
