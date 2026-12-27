@@ -18218,6 +18218,22 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the search for caves, a few columns of land a frame, against the whole search it replaces (9 rows, eleven faults planted, two rows added for the ones no row saw, one fault that changes nothing); and a peer job's gate that times the page's frames while it searches, of which a sweep holds the register, the rule and the reader (3 rows, three faults).",
     }),
+    since719: Object.freeze({
+        at: "Six things asked for after v4953, 2026-12-27 (brain/FLY_RAIN_WORLD_WIP.md sections 21 and 22; claude/wizardly-einstein-wr30pd)", swept: 8, green: 8, red: 0,
+        added: Object.freeze([
+            "tools/ship/otherSites-selfcheck.mjs",
+            "tools/ship/otherBox-selfcheck.mjs",
+            "tools/ship/askedFile-selfcheck.mjs",
+            "tools/ship/otherTown-selfcheck.mjs",
+            "tools/ship/gardenCardRun-selfcheck.mjs",
+            "tools/ship/thunder-selfcheck.mjs",
+            "tools/ship/flyHard-selfcheck.mjs",
+            "world/treeTrunks-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "no other website works the bridge (78 faults planted), nor does a link to one of its pages (53); one box works another through its own bridge and a friend walks into a town from their own engine (110 and 14); a peer job's gate that times the rain garden on a card and asks whether the card draws the answer key's picture, of which a sweep holds the register, the rule and the reader (16); the garden's thunder (36); where its calm fly may still fail, 113 registered flights and what they mean for the page (145); and tree trunks nobody walks through (44).",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

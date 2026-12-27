@@ -122,3 +122,7 @@ console.log(failed ? `flyHard-selfcheck: ${failed} FAILED` : "flyHard-selfcheck:
 //   the runner: the runner scores round 22 as round 19 (1) | the runner does not say what it means for the page (1)
 //   Eleven of the first 136 were not noticed at first. Ten made a row sharper (the turn that starts a memory afresh, the line itself, the garden's age, the ways from below and round, what is drawn of a walk, the three before a turn's end, the light ones, a page without P2). The eleventh could not matter:
 //     the memory's bar also asked for the cell's own share of the brightening, and what passes that share is past it anyway. It is out of the code.
+// AND AFTER THE RUN (2026-12-27; the memory now in brain/flyLasts.mjs, the record there): the 137 again, eight more and the control, the whole gate each time. 145 of 145 RED, the control 0 red and 53 pass. The eight:
+//   the lightning at dusk goes to section 16 (1) | every earlier still flight goes to section 15 (1; green at first, that section can draw them too, only not as section 16 did; the row now asks who does)
+//   the record: drawn at 32 looks (1) | a flight's garden is another (1) | a sit is a step short (2) | a middle frame is lighter by a ten-thousandth (1)
+//   the note: D1 is said to have held (1) | the page is said to keep HUSH (1)
