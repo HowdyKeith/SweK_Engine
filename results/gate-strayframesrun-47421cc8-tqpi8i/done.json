@@ -1,0 +1,13 @@
+{
+ "id": "gate-strayframesrun-47421cc8-tqpi8i",
+ "peer": "greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 748.791,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-27T14:04:42.964Z",
+ "note": ""
+}

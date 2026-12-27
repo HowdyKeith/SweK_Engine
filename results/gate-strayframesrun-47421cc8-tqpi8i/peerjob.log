@@ -1,0 +1,31 @@
+
+1. THE REGISTER AND THE RULE FOR RUNNING   [0 s]
+  PASS  the register (everything before its score) is as it was committed
+  PASS  it opens the page in a job that asks for it by name and nowhere else
+
+2. THE READER, ON A TRACE MADE BY HAND   [0 s]
+  PASS  !! the innermost work that holds the extra time is named, with the place it ran in; a part too small is not, nor what is always there, nor a wrapping, nor a wait for the card   linkProgram 1.00; MajorGC 1.02; (none) 0.00; (none) 0.00
+  PASS  !! a wait of the page is not a cause by itself: it takes its name from what the graphics process did, or has none   walk a.js:1|linkProgram (x)||MajorGC (x)|
+
+3. THE CARD   [1 s]
+  PASS  !! a real card draws, not the processor   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+
+4. THE ENGINE PAGE, STANDING STILL   [8 s]
+  ----  engine: the first stretch is 95 MB of trace, 557951 events, 865 frames
+  ----  engine: 300 s, the usual frame 17.1 16.8 16.8 17.0 16.7 16.7 17.0 16.9 17.0 17.3 17.7 17.0 2.9 2.9 2.8 2.8 2.9 3.0 2.9 3.1 ms, 1 slow frames
+  ----     61.2 s, 179.2 ms: gpu_info_collector::CollectDawnInfo (GPU Process, CrGpuMain)
+  ----        the page: getParameter < render render/skyRenderer.js:407 < loop main.js:30456   the browser: gpu_info_collector::CollectDawnInfo 162.0 ms {}   most: Renderer: GLES2Implementation::GetIntegerv 1.00; GPU Process: gpu_info_collector::CollectDawnInfo 1.00
+
+5. THE CONTROL: A CANVAS AND NOTHING ELSE   [575 s]
+  ----  control: the first stretch is 20 MB of trace, 121381 events, 968 frames
+  ----  control: 120 s, the usual frame 15.5 15.5 15.5 15.5 15.5 15.5 15.5 15.5 ms, 0 slow frames
+
+6. THE ROWS   [711 s]
+  PASS  the engine page raised no error
+  ----  SA1 READING: 1 slow frames in 300 s, 0.2 a minute
+  ----     1 x gpu_info_collector::CollectDawnInfo (GPU Process, CrGpuMain)
+  PASS  !! SA2: at least 8 in 10 of them have a named cause   1 of 1
+  ----  SA3 READING: the control page has 0.0 a minute, 0 in 120 s
+  ----  J3 the page was waiting for the card in 1 of 1
+
+all checks pass   (7 passed)
