@@ -1,5 +1,6 @@
 // WebGLEngine/world/roomScan.mjs -- 2026-12-27 -- A SCANNED ROOM, FOR "MY HOME" IN AVATAR TOWN: reading the files, standing the room upright, and making it fit. No picture and no network in here.
 //
+// A scan of Gaussian splats also has splats: { scales (3n, in the file's units), quats (4n, w x y z), alphas (n, 0..1) }.
 // A scan is { positions: Float32Array(3n), colors: Float32Array(3n) in 0..1 as the file says them (sRGB) or null, indices: Uint32Array or null (null: dots, not a surface) }.
 // recon3d (github.com/jashshah999/recon3d, MIT) writes scene.obj, scene.ply and scene.splat in its first camera's frame: y DOWN, z ahead, and tilted as far as the phone was. level() turns that
 // over, finds the floor, stands it flat at y = 0, squares the walls to the axes and puts the middle of the room at the middle. Gate: tools/ship/townRoom-selfcheck.mjs.
@@ -40,7 +41,7 @@ export function parsePly(buffer) {
     let at = head.indexOf("\n", end) + 1, read;
     if (format === "ascii") { const words = new TextDecoder().decode(bytes.subarray(at)).split(/\s+/).filter(Boolean); let w = 0; read = () => (w < words.length ? +words[w++] : fail("this PLY stops too soon")); }
     else { const view = new DataView(buffer); read = (type) => { const [get, size] = TYPES[type]; if (at + size > view.byteLength) fail("this PLY stops too soon"); const v = view[get](at, true); at += size; return v; }; }
-    const pos = [], col = [], idx = []; let coloured = false;
+    const pos = [], col = [], idx = [], scales = [], quats = [], alphas = []; let coloured = false;
     for (const el of elements) {
         if (el.count > 4 * MOST) fail("this PLY says it has more than a room's worth of " + el.name);
         const names = el.props.map((p) => p.name), splat = names.includes("f_dc_0"), rgb = names.includes("red");
@@ -48,19 +49,20 @@ export function parsePly(buffer) {
             const row = {}; for (const p of el.props) { if (!p.list) { row[p.name] = read(p.type); continue; } const n = read(p.count), a = []; for (let k = 0; k < n; k++) a.push(read(p.type)); row[p.name] = a; }
             if (el.name === "vertex") {
                 pos.push(row.x, row.y, row.z);
-                if (splat) { coloured = true; col.push(clamp01(0.5 + SH0 * row.f_dc_0), clamp01(0.5 + SH0 * row.f_dc_1), clamp01(0.5 + SH0 * row.f_dc_2)); }
+                if (splat) { coloured = true; col.push(clamp01(0.5 + SH0 * row.f_dc_0), clamp01(0.5 + SH0 * row.f_dc_1), clamp01(0.5 + SH0 * row.f_dc_2)); if (names.includes("scale_0") && names.includes("rot_0")) { scales.push(Math.exp(row.scale_0), Math.exp(row.scale_1), Math.exp(row.scale_2)); quats.push(row.rot_0, row.rot_1, row.rot_2, row.rot_3); alphas.push(1 / (1 + Math.exp(-(row.opacity ?? 9)))); } }
                 else if (rgb) { coloured = true; const k = /float|double/.test(el.props[names.indexOf("red")].type) ? 1 : 255; col.push(row.red / k, row.green / k, row.blue / k); }
             } else if (el.name === "face") { const c = row.vertex_indices || row.vertex_index || []; for (let k = 2; k < c.length; k++) idx.push(c[0], c[k - 1], c[k]); }
         }
     }
-    return done(pos, coloured ? col : null, idx);
+    return withSplats(done(pos, coloured ? col : null, idx), scales, quats, alphas);
 }
+function withSplats(scan, scales, quats, alphas) { if (alphas.length && alphas.length === scan.positions.length / 3) scan.splats = { scales: Float32Array.from(scales), quats: Float32Array.from(quats), alphas: Float32Array.from(alphas) }; return scan; }
 
 /** The .splat of the web viewers: 32 bytes each, position (3 floats), size (3 floats), colour (4 bytes), turn (4 bytes). Shown as dots; the nearly clear ones are left out. */
 export function parseSplat(buffer) {
-    if (!buffer.byteLength || buffer.byteLength % 32) fail("this is not a .splat file"); const view = new DataView(buffer), pos = [], col = [];
-    for (let at = 0; at < buffer.byteLength; at += 32) { if (view.getUint8(at + 27) < 40) continue; for (let k = 0; k < 3; k++) { pos.push(view.getFloat32(at + 4 * k, true)); col.push(view.getUint8(at + 24 + k) / 255); } }
-    return done(pos, col, null);
+    if (!buffer.byteLength || buffer.byteLength % 32) fail("this is not a .splat file"); const view = new DataView(buffer), pos = [], col = [], scales = [], quats = [], alphas = [];
+    for (let at = 0; at < buffer.byteLength; at += 32) { if (view.getUint8(at + 27) < 40) continue; for (let k = 0; k < 3; k++) { pos.push(view.getFloat32(at + 4 * k, true)); col.push(view.getUint8(at + 24 + k) / 255); scales.push(view.getFloat32(at + 12 + 4 * k, true)); } for (let k = 0; k < 4; k++) quats.push((view.getUint8(at + 28 + k) - 128) / 128); alphas.push(view.getUint8(at + 27) / 255); }
+    return withSplats(done(pos, col, null), scales, quats, alphas);
 }
 
 // ---- standing it upright
@@ -104,14 +106,17 @@ export function wallTurn(positions, indices) {
     }
     return all && Math.hypot(cx, sx) > 0.1 * all ? Math.atan2(sx, cx) / 4 : 0;
 }
-/** A new scan, standing: y up, floor at 0, walls along x and z, middle at 0 0. flip: the file is y-down (recon3d's are). found says whether a floor was found; size is wide, tall and deep. */
+/** A new scan, standing: y up, floor at 0, walls along x and z, middle at 0 0. flip: the file is y-down (recon3d's are). found says whether a floor was found; size is wide, tall and deep.
+ *  turned is the turn that was made, a 3 x 3 matrix by rows: splats need it, for they have a way they face. */
 export function level(scan, { flip = false } = {}) {
-    let p = flip ? mapPoints(scan.positions, (x, y, z) => [x, -y, -z]) : Float32Array.from(scan.positions);
-    const floor = findFloor(p); if (floor) p = mapPoints(p, upright(floor.up));
-    const t = wallTurn(p, scan.indices); if (t) { const c = Math.cos(t), s = Math.sin(t); p = mapPoints(p, (x, y, z) => [x * c + z * s, y, z * c - x * s]); }
+    let p = Float32Array.from(scan.positions), axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    const turnAll = (f) => { p = mapPoints(p, f); axes = axes.map((a) => f(...a)); };
+    if (flip) turnAll((x, y, z) => [x, -y, -z]);
+    const floor = findFloor(p); if (floor) turnAll(upright(floor.up));
+    const t = wallTurn(p, scan.indices); if (t) { const c = Math.cos(t), s = Math.sin(t); turnAll((x, y, z) => [x * c + z * s, y, z * c - x * s]); }
     let b = box(p); const base = floor ? findFloorHeight(p, b) : b.min[1], mx = (b.min[0] + b.max[0]) / 2, mz = (b.min[2] + b.max[2]) / 2;
     p = mapPoints(p, (x, y, z) => [x - mx, y - base, z - mz]); b = box(p);
-    return { positions: p, colors: scan.colors, indices: scan.indices, found: !!floor, size: [b.size[0], b.max[1], b.size[2]] };
+    return { positions: p, colors: scan.colors, indices: scan.indices, splats: scan.splats, turned: [0, 1, 2].map((r) => axes.map((a) => a[r])), found: !!floor, size: [b.size[0], b.max[1], b.size[2]] };
 }
 /** The height of the floor once it is level: where most of the lowest points are. */
 function findFloorHeight(p, b) {

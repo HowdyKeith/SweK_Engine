@@ -1,30 +1,38 @@
-// WebGLEngine/ui/townRoom.mjs -- 2026-12-27 -- YOUR OWN ROOM, SCANNED, IN "MY HOME" IN AVATAR TOWN: the panel, the picture, the keeping of it and the downloading.
+// WebGLEngine/ui/townRoom.mjs -- 2026-12-27 -- YOUR OWN HOUSE, SCANNED ROOM BY ROOM, IN "MY HOME" IN AVATAR TOWN: the panel, the picture, the keeping, the sharing and the downloading.
 //
-// Two ways in. A video of the room goes to this computer's bridge, which runs recon3d on it (ai-bridge/townScan.js; an NVIDIA GPU is needed). Or a room file you already have is opened here:
-// .obj, .ply, .splat (world/roomScan.mjs) or .glb, from recon3d run elsewhere or from a phone's scanning app. The file stays in this browser (IndexedDB). Friends in your town are not sent it,
-// and it is covered while everybody can see the town, like the lamps' wall. Gate: tools/ship/townRoom-selfcheck.mjs.
+// A room comes from a video (this computer's bridge runs recon3d on it, ai-bridge/townScan.js; a phone can send the video, room-scan.html) or from a file you already have: .obj, .ply, .splat
+// (world/roomScan.mjs) or .glb. The rooms stay in this browser (IndexedDB). They stand in the way of whoever walks (world/roomSolid.mjs), and a doorway is cut where you stand when you ask.
+// Friends in your town see the house only while you tick that they may; it is covered while everybody can see the town, like the lamps' wall. Gate: tools/ship/townRoom-selfcheck.mjs.
 "use strict";
 import * as THREE from "three";
-import { parseObj, parsePly, parseSplat, level, fit, box } from "../world/roomScan.mjs";
+import { parseObj, parsePly, parseSplat, level, fit } from "../world/roomScan.mjs";
+import { footprint, together, beside, snap, inHouse, toHouse, toRoom, cutDoors } from "../world/roomSolid.mjs";
 import { HOME } from "../world/townHome.mjs";
-import { PAVEMENT } from "../world/avatarTown.mjs";
+import { PAVEMENT, setSolid } from "../world/avatarTown.mjs";
 
 const FLOOR = PAVEMENT + HOME.step, AREA = Object.freeze({ x: 2 * HOME.deep - HOME.thick - 0.25, z: 2 * (HOME.wide - HOME.thick - 0.05) }), MIDDLE = Object.freeze({ x: HOME.x - HOME.thick / 2, z: HOME.z });
-const FRESH = Object.freeze({ turn: 0, size: 100, dx: 0, dz: 0, cut: 1, near: true }), BIGGEST = 300 * 1024 * 1024;
+const FRESH = Object.freeze({ turn: 0, size: 100, dx: 0, dz: 0, cut: 1, near: true, solid: true }), BIGGEST = 300 * 1024 * 1024, DOOR = 0.75;   // a doorway reaches this far round you, in the town's metres
 
-function keepIn(store = indexedDB) {
+function keepIn(store) {
     const open = () => new Promise((ok, no) => { const q = store.open("swek.town.room", 1); q.onupgradeneeded = () => q.result.createObjectStore("room"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
     const deal = async (mode, f) => { const db = await open(); try { return await new Promise((ok, no) => { const t = db.transaction("room", mode), q = f(t.objectStore("room")); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); } finally { db.close(); } };
-    return { get: () => deal("readonly", (s) => s.get("mine")), put: (v) => deal("readwrite", (s) => s.put(v, "mine")), drop: () => deal("readwrite", (s) => s.delete("mine")) };
+    return { get: () => deal("readonly", (s) => s.get("house")), put: (v) => deal("readwrite", (s) => s.put(v, "house")), drop: () => deal("readwrite", (s) => s.delete("house")) };
 }
 function save(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); }
 
-/** A room file as a thing to draw, standing on y = 0 about 0 0, in metres. Returns { object, size, note }. */
-async function build(name, buffer, flip) {
+/** The faces (or dots) of a thing, in its own metres: what is solid of it, and what a doorway is cut from. */
+function soup(object) {
+    const positions = [], indices = [], v = new THREE.Vector3(); let faces = false; object.updateMatrixWorld(true); const back = object.matrixWorld.clone().invert(), m = new THREE.Matrix4();
+    object.traverse((o) => { if (!(o.isMesh || o.isPoints) || o.name === "splats") return; const p = o.geometry.getAttribute("position"), at = positions.length / 3; m.multiplyMatrices(back, o.matrixWorld); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); positions.push(v.x, v.y, v.z); } if (o.isMesh) { faces = true; const x = o.geometry.index; for (let i = 0; i < (x ? x.count : p.count); i++) indices.push(at + (x ? x.getX(i) : i)); } });
+    return { positions: Float32Array.from(positions), indices: faces ? Uint32Array.from(indices) : null };
+}
+
+/** A room file as a thing to draw, standing on y = 0 about 0 0, in metres. */
+async function build(name, buffer, flip, asSplats) {
     const kind = (name.match(/\.(\w+)$/) || [])[1]?.toLowerCase();
     if (kind === "glb") {
         const { GLTFLoader } = await import("/vendor/three/jsm/loaders/GLTFLoader.js"), g = await new GLTFLoader().parseAsync(buffer.slice(0), ""), inner = new THREE.Group(), object = new THREE.Group(); inner.add(g.scene); if (flip) inner.rotation.x = Math.PI; object.add(inner); object.updateMatrixWorld(true);
-        const b = new THREE.Box3().setFromObject(object); if (b.isEmpty()) throw new Error("there is nothing to see in this file"); inner.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); const s = b.getSize(new THREE.Vector3()); return { object, size: [s.x, s.y, s.z], note: "" };
+        const b = new THREE.Box3().setFromObject(object); if (b.isEmpty()) throw new Error("there is nothing to see in this file"); inner.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); const s = b.getSize(new THREE.Vector3()); return { object, size: [s.x, s.y, s.z], note: "", made: null };
     }
     if (!["obj", "ply", "splat"].includes(kind)) throw new Error("open a .obj, .ply, .splat or .glb file");
     const scan = kind === "obj" ? parseObj(new TextDecoder().decode(buffer)) : kind === "ply" ? parsePly(buffer) : parseSplat(buffer), made = level(scan, { flip }), geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(made.positions, 3));
@@ -32,88 +40,187 @@ async function build(name, buffer, flip) {
     const paint = { vertexColors: !!made.colors, color: made.colors ? 0xffffff : 0xcfc8bc }; let object;
     if (made.indices) { geo.setIndex(new THREE.BufferAttribute(made.indices, 1)); geo.computeVertexNormals(); object = new THREE.Mesh(geo, made.colors ? new THREE.MeshBasicMaterial(paint) : new THREE.MeshLambertMaterial(paint)); }
     else object = new THREE.Points(geo, new THREE.PointsMaterial({ ...paint, size: 0.025 }));
-    object.name = "room"; return { object, size: made.size, note: [made.indices ? "" : "These are points, not a surface.", made.found ? "" : "No floor was found, so it may stand crooked."].filter(Boolean).join(" ") };
+    object.name = "room"; const splats = !!made.splats && asSplats;
+    return { object, size: made.size, made: made.splats ? made : null, note: [made.indices || splats ? "" : "These are points, not a surface.", made.found ? "" : "No floor was found, so it may stand crooked."].filter(Boolean).join(" ") };
 }
 
-/** house(): the town's "My home" (ui/townHome.mjs) or null. go(): takes you there. */
-export function createTownRoom({ scene, renderer, panel, button, data = {}, house = () => null, go = () => {}, back = () => {}, store = null }) {
-    const db = keepIn(store || indexedDB), stand = new THREE.Group(), cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 100); let now = null, place = { ...FRESH }, veiled = false, timer = 0, turn = 0, job = null, available = null, yours = true;
-    renderer.localClippingEnabled = true; scene.add(stand);
-    const $ = (tag, more = {}, ...kids) => { const e = Object.assign(document.createElement(tag), more); e.append(...kids); return e; }, note = (t) => $("p", { className: "note", textContent: t }), btn = (t, onclick) => $("button", { type: "button", textContent: t, onclick });
+/** house(): the town's "My home" (ui/townHome.mjs) or null. me(): where you are. go(): takes you there. member(): { room, key } in a town with friends, or null; invite(): makes that town. */
+export function createTownRoom({ scene, renderer, panel, button, data = {}, house = () => null, me = () => null, go = () => {}, back = () => {}, member = () => null, invite = () => {}, store = null }) {
+    const db = keepIn(store || indexedDB), stand = new THREE.Group(), inner = new THREE.Group(), cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 100); let rooms = [], place = { ...FRESH }, picked = 0, veiled = false, timer = 0, turn = 0, job = null, available = null, yours = true, serial = 0, guest = "", sharing = false, seenJob = "";
+    const wholes = new WeakMap();   // the faces of a thing before any doorway was cut in it
+    renderer.localClippingEnabled = true; scene.add(stand); stand.add(inner);
+    const $ = (tag, more = {}, ...kids) => { const e = Object.assign(document.createElement(tag), more); e.append(...kids); return e; }, note = (t) => $("p", { className: "note", textContent: t }), btn = (t, onclick) => $("button", { type: "button", textContent: t, onclick }), row = (...k) => $("div", { className: "row" }, ...k);
     const told = $("p", { className: "note" }); told.setAttribute("role", "status"); const say = (t) => { told.textContent = t || ""; told.hidden = !t; }; say("");
 
     // ---- where it stands
-    const scaleOf = () => fit(now.size, AREA, place.turn) * place.size / 100;
+    const all = () => together(rooms), scaleOf = () => Math.min(2, fit(all().size, AREA, place.turn) * place.size / 100);
+    const frame = () => { const a = all(); return { x: MIDDLE.x + place.dx, z: MIDDLE.z + place.dz, turn: place.turn, scale: scaleOf(), mid: [a.x, a.z] }; };
+    /** Whether x z of the town is in a wall or a piece of furniture of the house. */
+    function solid(x, z) {
+        if (!rooms.length || !place.solid) return false; const f = frame(), key = f.scale.toFixed(2); if (Math.hypot(x - f.x, z - f.z) > f.scale * Math.hypot(...all().size) / 2 + 1) return false;
+        for (const r of rooms) if (r.printAt !== key) { r.print = footprint(r.soup, { low: 0.2 / f.scale, high: 1.4 / f.scale }); r.printAt = key; }
+        return inHouse(x, z, f, rooms);
+    }
     function lay() {
-        if (!now) return; const s = scaleOf(); stand.scale.setScalar(s); stand.rotation.y = place.turn * Math.PI / 180; stand.position.set(MIDDLE.x + place.dx, FLOOR + 0.02, MIDDLE.z + place.dz); cut.constant = FLOOR + place.cut; stand.visible = !veiled;
-        now.object.traverse((o) => { for (const m of [].concat(o.material || [])) { m.clippingPlanes = [cut]; const side = place.near ? THREE.FrontSide : THREE.DoubleSide; if (m.side !== side) { m.side = side; m.needsUpdate = true; } } if (o.isPoints) o.material.size = 0.025 * s; });
-        const [w, h, d] = now.size; sizes.textContent = `The room is ${w.toFixed(1)} m by ${d.toFixed(1)} m and ${h.toFixed(1)} m high, as scanned. In the house it is drawn at ${Math.round(100 * s)}%.`; data.roomScale = s.toFixed(3);
+        const f = frame(), s = f.scale; setSolid(rooms.length ? (x, z) => solid(x, z) : null); data.room3d = rooms.map((r) => r.name).join("|"); data.roomCount = String(rooms.length); stand.visible = !veiled && rooms.length > 0; if (!rooms.length) return;
+        stand.scale.setScalar(s); stand.rotation.y = place.turn * Math.PI / 180; stand.position.set(f.x, FLOOR + 0.02, f.z); inner.position.set(-f.mid[0], 0, -f.mid[1]); cut.constant = FLOOR + place.cut;
+        for (const r of rooms) {
+            r.group.position.set(r.at.x, 0, r.at.z); r.group.rotation.y = r.at.turn * Math.PI / 180;
+            r.object.traverse((o) => { if (o.name === "splats") { o.material.uniforms.cut.value = cut.constant; return; } for (const m of [].concat(o.material || [])) { m.clippingPlanes = [cut]; const side = place.near ? THREE.FrontSide : THREE.DoubleSide; if (m.side !== side) { m.side = side; m.needsUpdate = true; } } if (o.isPoints) o.material.size = 0.025 * s; });
+        }
+        const a = all().size; sizes.textContent = `${rooms.length > 1 ? "The house" : "The room"} is ${a[0].toFixed(1)} m by ${a[2].toFixed(1)} m and ${a[1].toFixed(1)} m high, as scanned. Here it is drawn at ${Math.round(100 * s)}%.`; data.roomScale = s.toFixed(3);
     }
-    let kept = 0; const keep = () => { clearTimeout(kept); kept = setTimeout(() => { if (now) db.put({ name: now.name, buffer: now.buffer, flip: now.flip, place }).catch(() => say("This browser could not keep the room; it is here until you leave the page.")); }, 400); };
-    function drop() { if (!now) return; stand.remove(now.object); now.object.traverse((o) => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) m.dispose(); }); now = null; data.room3d = ""; }
-    async function use(name, buffer, { flip, at = null, quiet = false } = {}) {
-        const n = ++turn; say("Standing the room up\u2026"); await new Promise((r) => setTimeout(r, 30));
-        try { const made = await build(name, buffer, flip); if (n !== turn) return false; drop(); now = { ...made, name, buffer, flip }; place = { ...FRESH, ...(at || {}) }; stand.add(now.object); data.room3d = name; lay(); puts(); shown(); say(now.note); if (!quiet) keep(); return true; }
-        catch (e) { if (n === turn) say("That room could not be opened: " + ((e && e.message) || e) + "."); return false; }
+    /** Doorways: the faces in them are not drawn, and splats in them are not either. */
+    async function doorsOf(r) {
+        const scale = scaleOf() || 1, top = 2.1;
+        if (r.splats && r.made) { const { createSplats } = await import("./roomSplats.mjs"), keep = cutDoors(r.made.positions, null, r.doors, top); if (r.drawn) { r.group.remove(r.drawn); r.drawn.userData.dispose(); } r.drawn = createSplats(r.made, r.doors.length ? keep : null); r.group.add(r.drawn); r.object.visible = false; return; }
+        r.object.visible = true; r.object.updateMatrixWorld(true); const back = r.object.matrixWorld.clone().invert(), m = new THREE.Matrix4(), v = new THREE.Vector3();
+        r.object.traverse((o) => {
+            if (!(o.isMesh || o.isPoints)) return; const g = o.geometry; if (!wholes.has(g)) wholes.set(g, g.index ? g.index.array.slice() : null); const whole = wholes.get(g);
+            if (!r.doors.length) return g.setIndex(whole ? new THREE.BufferAttribute(Uint32Array.from(whole), 1) : null);
+            const p = g.getAttribute("position"), at = new Float32Array(3 * p.count); m.multiplyMatrices(back, o.matrixWorld); for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(m).toArray(at, 3 * i);   // where its points are in the room
+            const all = whole || (o.isMesh ? Uint32Array.from({ length: p.count }, (_, i) => i) : null); g.setIndex(new THREE.BufferAttribute(cutDoors(at, all, r.doors, top), 1));
+        });
     }
+
+    // ---- keeping, and telling friends
+    let kept = 0, sent = 0;
+    const record = () => ({ place: { ...place }, rooms: rooms.map((r) => ({ name: r.name, buffer: r.buffer, flip: r.flip, splats: r.splats, at: { ...r.at }, doors: r.doors.map((d) => ({ ...d })) })) });
+    const keep = () => { if (guest) return; clearTimeout(kept); kept = setTimeout(() => { (rooms.length ? db.put(record()) : db.drop()).catch(() => say("This browser could not keep the house; it is here until you leave the page.")); }, 400); if (sharing) { clearTimeout(sent); sent = setTimeout(() => send(false), 900); } };
+    async function send(whole) {
+        const h = record(), room = data.room; if (!sharing || !room) return;
+        if (!h.rooms.length) { await fetch("/town/house", { method: "DELETE" }).catch(() => {}); return; }
+        const meta = { room, place: h.place, rooms: h.rooms.map(({ buffer, ...r }) => ({ ...r, bytes: buffer.byteLength })) };
+        try {
+            let r = null; if (!whole) r = await fetch("/town/house/place", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(meta) });
+            if (!r || r.status === 409) { const head = new TextEncoder().encode(JSON.stringify(meta)), n = new Uint8Array(4); new DataView(n.buffer).setUint32(0, head.length, true); r = await fetch("/town/house", { method: "POST", body: new Blob([n, head, ...h.rooms.map((q) => q.buffer)]) }); }
+            const j = await r.json(); if (!j.ok) throw new Error(j.error || r.status); data.roomShared = String(j.v); say("");
+        } catch (e) { say("Your friends could not be given the house: " + e.message + "."); }
+    }
+
+    // ---- rooms in and out
+    function free(r) { inner.remove(r.group); r.group.traverse((o) => { if (o.userData.dispose) return o.userData.dispose(); o.geometry?.dispose(); for (const m of [].concat(o.material || [])) m.dispose(); }); }
+    function clear() { for (const r of rooms) free(r); rooms = []; picked = 0; }
+    /** Puts a file in as a room. replace: the number of the room it takes the place of. */
+    async function use(name, buffer, { flip = false, at = null, doors = [], splats = null, replace = -1, quiet = false } = {}) {
+        const n = turn; say("Standing the room up\u2026"); await new Promise((r) => setTimeout(r, 30));
+        try {
+            const asSplats = splats === null ? /\.splat$/i.test(name) : splats, made = await build(name, buffer, flip, asSplats); if (n !== turn) return false;
+            const r = { id: ++serial, name, buffer, flip, splats: asSplats && !!made.made, made: made.made, object: made.object, size: made.size, group: new THREE.Group(), at: at ? { ...at } : beside(rooms, made.size), doors: doors.map((d) => ({ ...d })), soup: soup(made.object), printAt: "" };
+            r.group.add(r.object); inner.add(r.group); if (replace >= 0 && rooms[replace]) { free(rooms[replace]); rooms[replace] = r; picked = replace; } else { rooms.push(r); picked = rooms.length - 1; }
+            await doorsOf(r); lay(); puts(); say(made.note); if (!quiet) { keep(); if (sharing) send(true); } return true;
+        } catch (e) { say("That room could not be opened: " + ((e && e.message) || e) + "."); return false; }
+    }
+    /** Cuts a doorway where you stand, in every room whose wall is within reach. */
+    async function doorway() {
+        const p = me(); if (!p || !rooms.length) return 0; const f = frame(), [hx, hz] = toHouse(p.x, p.z, f), r = DOOR / f.scale; let made = 0;
+        for (const q of rooms) { const [x, z] = toRoom(hx, hz, q.at); if (Math.abs(x) > q.size[0] / 2 + r || Math.abs(z) > q.size[2] / 2 + r) continue; q.doors.push({ x, z, r }); made++; await doorsOf(q); }
+        data.roomDoors = String(rooms.reduce((a, q) => a + q.doors.length, 0)); if (!made) say("Stand by one of your walls first."); else { say("A doorway is cut."); lay(); keep(); } return made;
+    }
+    async function undoDoor() { const q = [...rooms].reverse().find((r) => r.doors.length); if (!q) return; q.doors.pop(); await doorsOf(q); data.roomDoors = String(rooms.reduce((a, r) => a + r.doors.length, 0)); lay(); keep(); }
 
     // ---- the panel
     const sizes = note(""), sliders = [];
-    const slide = (words, key, min, max, step) => { const i = $("input", { type: "range", min, max, step, ariaLabel: words }); i.oninput = () => { place[key] = +i.value; lay(); keep(); }; sliders.push(() => { i.value = place[key]; }); return $("label", {}, $("span", { textContent: words }), i); };
-    const near = $("input", { type: "checkbox" }); near.onchange = () => { place.near = near.checked; lay(); keep(); }; sliders.push(() => { near.checked = place.near; }); const puts = () => { for (const p of sliders) p(); };
-    async function glb(withHouse) {
-        if (!now) return; say("Writing the file\u2026"); try {
-            const { GLTFExporter } = await import("/vendor/three/jsm/exporters/GLTFExporter.js"), bare = (o) => { const c = o.clone(true); c.traverse((q) => { if (!q.material) return; const m = [].concat(q.material).map((x) => { const y = x.clone(); y.clippingPlanes = null; return y; }); q.material = Array.isArray(q.material) ? m : m[0]; }); return c; };
-            const out = new THREE.Scene(); if (!withHouse) out.add(bare(now.object));
-            else { const h = house(), all = new THREE.Group(), room = bare(stand); room.visible = true; all.position.set(-HOME.x, -PAVEMENT, -HOME.z); if (h) { const walls = h.room.root.clone(true), gone = []; walls.visible = true; walls.traverse((q) => { if (q.isSprite || q.isLight) gone.push(q); }); for (const q of gone) q.removeFromParent(); all.add(walls); } all.add(room); out.add(all); }
-            const bytes = await new GLTFExporter().parseAsync(out, { binary: true }); data.roomSaved = String(bytes.byteLength); save(new Blob([bytes], { type: "model/gltf-binary" }), withHouse ? "swek-my-house.glb" : "swek-my-room.glb"); say("");
+    const slide = (words, min, max, step, read, write) => { const i = $("input", { type: "range", min, max, step, ariaLabel: words }); i.oninput = () => { write(+i.value); lay(); keep(); }; sliders.push(() => { const v = read(); if (v !== undefined) i.value = v; }); return $("label", {}, $("span", { textContent: words }), i); };
+    const tick = (words, read, write) => { const i = $("input", { type: "checkbox", ariaLabel: words }); i.onchange = () => write(i.checked); sliders.push(() => { i.checked = read(); }); return $("label", { className: "share" }, i, $("span", { textContent: words })); };
+    const of = (k) => [() => place[k], (v) => { place[k] = v; }], room = () => rooms[picked];
+    /** Moves the chosen room; one let go near another's wall goes against it. */
+    function move(more) { const r = room(); if (!r) return; Object.assign(r.at, more); r.at = snap(r.size, r.at, rooms.filter((q) => q !== r)); lay(); keep(); puts(); }
+    const ofRoom = (words, key, min, max, step) => { const el = slide(words, min, max, step, () => room()?.at[key], (v) => { room().at[key] = v; }); el.querySelector("input").onchange = () => move({}); return el; };
+    const pick = $("select", { ariaLabel: "Which room" }); pick.onchange = () => { picked = +pick.value; puts(); };
+    const glbs = $("div"), splatBox = tick("Show as Gaussian splats", () => !!room()?.splats, async (on) => { const r = room(); if (!r || !r.made) return; if (r.drawn) { r.group.remove(r.drawn); r.drawn.userData.dispose(); r.drawn = null; } r.splats = on; await doorsOf(r); lay(); keep(); if (sharing) send(true); });
+    const oneRoom = $("div", {}, $("label", {}, $("span", { textContent: "room" }), pick), ofRoom("turn it", "turn", -180, 180, 5), ofRoom("move it across", "x", -20, 20, 0.05), ofRoom("move it along", "z", -20, 20, 0.05), splatBox,
+        row(btn("Quarter turn", () => move({ turn: ((room().at.turn + 270) % 360) - 180 })), btn("Turn upside down", () => { const r = room(); if (r) use(r.name, r.buffer, { flip: !r.flip, at: r.at, splats: r.splats, replace: picked }); })),
+        row(btn("Take this room out", () => { const r = room(); if (!r) return; free(r); rooms.splice(picked, 1); picked = 0; lay(); puts(); say(""); keep(); if (sharing) send(true); })));
+    const shareBox = tick("Friends in my town may see my house", () => sharing, async (on) => {
+        sharing = on; if (!on) { delete data.roomShared; await fetch("/town/house", { method: "DELETE" }).catch(() => {}); return; } invite(); await send(true); });
+    const placing = $("div", { hidden: true }, sizes, oneRoom, $("p", { className: "note" }, $("b", { textContent: "The whole house" })),
+        slide("turn", -180, 180, 5, ...of("turn")), slide("size", 25, 400, 1, ...of("size")), slide("left or right", -8, 8, 0.05, ...of("dz")), slide("nearer or farther", -8, 8, 0.05, ...of("dx")), slide("walls cut at", 0.2, 4, 0.05, ...of("cut")),
+        tick("See through the walls nearest you", () => place.near, (on) => { place.near = on; lay(); keep(); }), tick("Walls and furniture are solid", () => place.solid, (on) => { place.solid = on; keep(); }),
+        row(btn("Take me there", () => go()), btn("Cut a doorway where I stand", () => doorway()), btn("Close the last doorway", () => undoDoor())), shareBox,
+        note("Friends who can see it can also save what they see. It stops when you untick this, or SweK restarts."),
+        row(btn("Download this room (.glb)", () => glb("room")), btn("Download the house (.glb)", () => glb("house")), btn("Download My home with it (.glb)", () => glb("home"))),
+        row(btn("Take the whole house out", () => { turn++; clear(); lay(); puts(); say(""); keep(); if (sharing) send(true); })));
+    function puts() {
+        picked = Math.min(picked, Math.max(0, rooms.length - 1)); pick.replaceChildren(...rooms.map((r, i) => new Option(`${i + 1}. ${r.name}`, i))); pick.value = picked; for (const p of sliders) p();
+        placing.hidden = !rooms.length; splatBox.hidden = !room()?.made; shareBox.hidden = !yours;
+    }
+    async function glb(what) {
+        if (!rooms.length) return; say("Writing the file\u2026"); try {
+            const { GLTFExporter } = await import("/vendor/three/jsm/exporters/GLTFExporter.js"), bare = (o) => { const c = o.clone(true), gone = []; c.traverse((q) => { if (q.name === "splats") return gone.push(q); q.visible = true; if (!q.material) return; const m = [].concat(q.material).map((x) => { const y = x.clone(); y.clippingPlanes = null; return y; }); q.material = Array.isArray(q.material) ? m : m[0]; }); for (const q of gone) q.removeFromParent(); return c; };
+            const out = new THREE.Scene(); if (what === "room") out.add(bare(room().object));
+            else {
+                const whole = bare(stand); whole.visible = true;
+                if (what === "house") { whole.position.set(0, 0, 0); whole.scale.setScalar(1); whole.rotation.y = 0; out.add(whole); }   // as scanned, at its real size
+                else { const h = house(), set = new THREE.Group(); set.position.set(-HOME.x, -PAVEMENT, -HOME.z); if (h) { const walls = h.room.root.clone(true), gone = []; walls.visible = true; walls.traverse((q) => { if (q.isSprite || q.isLight) gone.push(q); }); for (const q of gone) q.removeFromParent(); set.add(walls); } set.add(whole); out.add(set); }
+            }
+            const bytes = await new GLTFExporter().parseAsync(out, { binary: true }); data.roomSaved = String(bytes.byteLength); save(new Blob([bytes], { type: "model/gltf-binary" }), { room: "swek-my-room.glb", house: "swek-my-house.glb", home: "swek-my-home.glb" }[what]); say("");
         } catch (e) { say("It could not be written: " + ((e && e.message) || e) + "."); }
     }
-    const flipBtn = btn("Turn upside down", () => now && use(now.name, now.buffer, { flip: !now.flip, at: place }));
-    const placing = $("div", { hidden: true }, sizes, slide("turn", "turn", -180, 180, 5), slide("size", "size", 25, 160, 1), slide("left or right", "dz", -3, 3, 0.05), slide("nearer or farther", "dx", -3, 3, 0.05), slide("walls cut at", "cut", 0.2, 4, 0.05),
-        $("label", { className: "share" }, near, $("span", { textContent: "See through the walls nearest you" })),
-        $("div", { className: "row" }, btn("Take me there", () => go()), flipBtn), $("div", { className: "row" }, btn("Download the room (.glb)", () => glb(false)), btn("Download my house with it (.glb)", () => glb(true))),
-        $("div", { className: "row" }, btn("Take the room out", async () => { turn++; clearTimeout(kept); drop(); shown(); say(""); await db.drop().catch(() => {}); })));
-    const shown = () => { placing.hidden = !now; };
 
-    const open = $("input", { type: "file", accept: ".obj,.ply,.splat,.glb", ariaLabel: "Open a room file" });
-    open.onchange = async () => { const f = open.files[0]; open.value = ""; if (!f) return; if (f.size > BIGGEST) return say("That file is larger than 300 MB."); await use(f.name, await f.arrayBuffer(), { flip: /\.(ply|splat)$/i.test(f.name) || /^scene\.obj$/i.test(f.name) }); };   // recon3d's files are y-down; "Turn upside down" mends a wrong guess
-    const video = $("input", { type: "file", accept: "video/*", ariaLabel: "A video of your room" }), small = $("input", { type: "checkbox" }), making = $("div");
+    // ---- from a video
+    const open = $("input", { type: "file", accept: ".obj,.ply,.splat,.glb", multiple: true, ariaLabel: "Open a room file" });
+    open.onchange = async () => { const files = [...open.files]; open.value = ""; for (const f of files) { if (f.size > BIGGEST) { say("That file is larger than 300 MB."); continue; } await use(f.name, await f.arrayBuffer(), { flip: /\.(ply|splat)$/i.test(f.name) || /^scene\.obj$/i.test(f.name) }); } };   // recon3d's files are y-down; "Turn upside down" mends a wrong guess
+    const video = $("input", { type: "file", accept: "video/*", ariaLabel: "A video of your room" }), small = $("input", { type: "checkbox" }), making = $("div"), phone = $("div");
     video.onchange = () => {
         const f = video.files[0]; video.value = ""; if (!f) return; const x = new XMLHttpRequest(); x.open("POST", `/town/scan?name=${encodeURIComponent(f.name)}${small.checked ? "&small=1" : ""}`);
         x.upload.onprogress = (e) => { if (e.lengthComputable) say(`Sending the video to this engine: ${Math.round(100 * e.loaded / e.total)}%`); }; x.onerror = () => say("The video did not arrive.");
         x.onload = () => { let j = null; try { j = JSON.parse(x.responseText); } catch (e) {} if (!j || !j.ok) return say("It was not started: " + ((j && j.error) || "the bridge answered " + x.status) + "."); say(""); take(j); }; x.send(f);
     };
     const ask = async (url = "/town/scan", more) => { const r = await fetch(url, { cache: "no-store", ...more }), j = await r.json().catch(() => null); if (r.status === 403) { yours = false; return null; } return j && j.ok ? j : null; };
-    function take(j) {
-        const was = job; job = j.job; available = j.available; yours = true; drawMaking(); clearTimeout(timer); if (j.busy) timer = setTimeout(look, 2000);
-        if (was && job && was.id === job.id && was.state === "working" && job.state === "done") fetchScan(job.id, job.files);
+    let pairing = 0, before = "";   // before: the scan there was when the phone's code was made
+    async function pair() {
+        const j = await ask("/town/scan/pair", { method: "POST" }).catch(() => null); if (!j || !j.url) return say("No address for your phone could be found: is this computer on a network?");
+        const { qrcode } = await import("./vendor/qrcode.mjs"), q = qrcode(0, "M"); q.addData(j.url); q.make(); before = job ? job.id : ""; pairing = j.until; data.roomPair = j.url;
+        phone.replaceChildren(note("Point your phone's camera at this. The phone must be on the same network. It sends one video."), $("img", { src: q.createDataURL(4, 8), alt: "A code for your phone to open the scanning page", className: "qr" }), $("p", { className: "note" }, $("a", { href: j.url, target: "_blank", rel: "noopener", textContent: j.url.replace(/#.*/, "") }))); clearTimeout(timer); timer = setTimeout(look, 3000);
     }
-    async function look() { const j = await ask().catch(() => null); if (j) return take(j); if (job && job.state === "working") timer = setTimeout(look, 5000); else drawMaking(); }
-    async function fetchScan(id, files) {
-        const name = ["scene.obj", "scene.ply", "scene.splat"].find((f) => files.includes(f)); if (!name) return; say("Bringing the room in\u2026");
+    function take(j) {
+        job = j.job; available = j.available; yours = true; drawMaking(); clearTimeout(timer); if (j.busy || Date.now() < pairing) timer = setTimeout(look, 2500);
+        if (pairing && job && job.id !== before) { seenJob = job.id; pairing = 0; phone.replaceChildren(); }   // the phone's video has arrived, however quickly it was worked
+        if (job && job.state === "working") seenJob = job.id; else if (job && job.state === "done" && seenJob === job.id) { seenJob = ""; fetchScan(job.id, job.files); }
+    }
+    async function look() { const j = await ask().catch(() => null); if (j) { if (j.shared && j.shared === data.room) { sharing = true; puts(); } return take(j); } if (job && job.state === "working") timer = setTimeout(look, 5000); else drawMaking(); }
+    async function fetchScan(id, files, name = ["scene.obj", "scene.splat", "scene.ply"].find((f) => files.includes(f))) {
+        if (!name) return; say("Bringing the room in\u2026");
         try { const r = await fetch(`/town/scan/${id}/${name}`); if (!r.ok) throw new Error("the bridge answered " + r.status); await use(name, await r.arrayBuffer(), { flip: true }); } catch (e) { say("The room was made but could not be fetched: " + e.message + "."); }
     }
     function drawMaking() {
         making.replaceChildren(); if (!yours) return making.append(note("Only the owner, on the computer that runs SweK or its own network, can make a room from a video."));
         if (available === null) return making.append(note("The SweK server did not answer, so a video cannot be worked on. A room file can still be opened."));
         if (!available) return making.append(note("To make a room from a video, this computer needs recon3d and an NVIDIA GPU. Install it (github.com/jashshah999/recon3d), then start SweK again. If it is not on the PATH, set SWEK_RECON3D to where it is."));
-        if (!job || job.state !== "working") making.append($("label", {}, $("span", { textContent: "from a video" }), video), $("label", { className: "share" }, small, $("span", { textContent: "My GPU has only 8 GB" })));
+        if (!job || job.state !== "working") making.append($("label", {}, $("span", { textContent: "from a video" }), video), $("label", { className: "share" }, small, $("span", { textContent: "My GPU has only 8 GB" })), row(btn("Scan with my phone", () => pair())), phone);
         if (!job) return; const words = { working: "Making your room. This takes some minutes; you can walk about meanwhile.", done: "Your room is made.", failed: "The room could not be made.", stopped: "Stopped." };
         making.append(note(words[job.state] || job.state)); if (job.tail && job.state !== "done") making.append($("pre", { textContent: job.tail.trim().split("\n").slice(-4).join("\n") }));
         if (job.state === "working") return making.append(btn("Stop", async () => { const j = await ask("/town/scan/stop", { method: "POST" }); if (j) take(j); }));
-        if (job.files.length) making.append($("p", { className: "note" }, "What recon3d wrote: ", ...job.files.map((f) => $("a", { href: `/town/scan/${job.id}/${f}`, download: f, textContent: f }))), btn("Bring it in again", () => fetchScan(job.id, job.files)));
+        if (job.files.length) making.append($("p", { className: "note" }, "What recon3d wrote: ", ...job.files.map((f) => $("a", { href: `/town/scan/${job.id}/${f}`, download: f, textContent: f }))), row(...job.files.map((f) => btn("Bring in " + f, () => fetchScan(job.id, job.files, f)))));
         making.append(btn("Delete the video and its files", async () => { const j = await ask("/town/scan/" + job.id, { method: "DELETE" }); if (j) { job = null; take(j); } }));
     }
+
+    // ---- a friend's house: whoever came by an invitation sees it, when its owner lets them
+    let theirs = "", fetching = false;
+    async function visit() {
+        const m = member(); if (!m || fetching) return; if (yours) { const r = await fetch("/town/scan", { cache: "no-store" }).catch(() => null); if (!r || r.status !== 403) return; yours = false; }
+        fetching = true; try {
+            const headers = { "x-town-room": m.room, "x-town-key": m.key }, r = await fetch("/town/house", { headers, cache: "no-store" }), j = await r.json(); if (!j.ok) return; const now = j.v + ":" + j.p; if (now === theirs || (!j.v && !guest)) return;
+            if (!j.v) { guest = ""; theirs = ""; turn++; clear(); lay(); puts(); data.roomGuest = ""; return; }
+            if (guest !== String(j.v)) { const files = await Promise.all(j.rooms.map(async (q, i) => { const f = await fetch(`/town/house/${j.v}/${i}`, { headers }); if (!f.ok) throw new Error("no file"); return f.arrayBuffer(); })); guest = String(j.v); clearTimeout(kept); turn++; clear(); place = { ...FRESH, ...j.place }; for (const [i, q] of j.rooms.entries()) await use(q.name, files[i], { ...q, quiet: true }); }
+            else { place = { ...FRESH, ...j.place }; for (const [i, q] of j.rooms.entries()) if (rooms[i]) { rooms[i].at = { ...q.at }; rooms[i].doors = q.doors; await doorsOf(rooms[i]); } lay(); puts(); }
+            theirs = now; data.roomGuest = guest; say("This is your host's house.");
+        } catch (e) {} finally { fetching = false; }
+    }
+    const visiting = setInterval(visit, 4000);
+
     const shut = () => { panel.hidden = true; button.setAttribute("aria-expanded", "false"); };
-    panel.replaceChildren($("div", { className: "row" }, $("strong", { textContent: "Your room, in My home" }), btn("Close", () => { shut(); back(); })),
-        note("Scan it: walk slowly round the room with your phone's camera for 30 to 90 seconds, in good light, seeing the floor, the corners and every wall. Then give the video, or a room file you already have."),
-        making, $("label", {}, $("span", { textContent: "a room file" }), open), told, placing);
-    button.onclick = () => { panel.hidden = !panel.hidden; button.setAttribute("aria-expanded", String(!panel.hidden)); if (!panel.hidden) { drawMaking(); look(); } };
-    db.get().then((r) => { if (r && !now && !turn) use(r.name, r.buffer, { flip: r.flip, at: r.place, quiet: true }); }).catch(() => {});
+    panel.replaceChildren(row($("strong", { textContent: "Your house, in My home" }), btn("Close", () => { shut(); back(); })),
+        note("Scan a room: walk slowly round it with your phone's camera for 30 to 90 seconds, in good light, seeing the floor, the corners and every wall. Then give the video, or a room file you already have. Add more rooms one at a time."),
+        making, $("label", {}, $("span", { textContent: "room files" }), open), told, placing);
+    button.onclick = () => { panel.hidden = !panel.hidden; button.setAttribute("aria-expanded", String(!panel.hidden)); if (!panel.hidden) { drawMaking(); puts(); look(); } };
+    const ready = db.get().then(async (h) => { if (!h || rooms.length || guest) return; const n = turn; place = { ...FRESH, ...h.place }; for (const r of h.rooms) { if (n !== turn) return; await use(r.name, r.buffer, { ...r, quiet: true }); } }).catch(() => {});
     return {
-        use, export: glb, shut, group: stand, get room() { return now; }, get place() { return place; },
+        use, export: glb, shut, doorway, undoDoor, move, visit, solid, frame, ready, group: stand, get rooms() { return rooms; }, get place() { return place; }, get picked() { return picked; }, pick(i) { picked = i; puts(); },
         set(more) { Object.assign(place, more); lay(); puts(); keep(); },
-        /** Not for everybody: the town's own lamps' wall is covered at the same times. */ veil(hide) { veiled = !!hide; stand.visible = !veiled; },
+        async share(on) { sharing = !!on; if (on) { invite(); await send(true); } else await fetch("/town/house", { method: "DELETE" }); puts(); },
+        /** Not for everybody: the town's own lamps' wall is covered at the same times. */ veil(hide) { veiled = !!hide; stand.visible = !veiled && rooms.length > 0; },
+        leave() { clearInterval(visiting); clearTimeout(timer); clear(); setSolid(null); scene.remove(stand); },
     };
 }

@@ -8,6 +8,8 @@
 //   GET, POST /town/home   the owner's real lamps and switches: ai-bridge/townHome.js says what is on the list and who may use it
 //   GET, POST /town/clip, GET /town/clip/<name>   a film on its way to a TV (ai-bridge/townClips.js): this computer and its own network only
 //   POST /town/screen, /town/screen/next   the big screen's pictures one by one, for whoever a direct link does not reach
+//   GET, POST, DELETE /town/house   a scanned house friends may see, when its owner says so
+//   POST /town/scan/pair   a code for a phone to send one video with (room-scan.html)
 //   GET /town/scan, POST /town/scan?name=, POST /town/scan/stop, GET, DELETE /town/scan/<id>[/<file>]   a video of your room made into a 3D room (ai-bridge/townScan.js): the owner only
 // WHAT A STRANGER WITH THE LINK CAN DO: be seen, and say a line of text. What they send is held to numbers, short plain text and the path of a .glb on this bridge, and is only ever drawn.
 // `key` is a page's own secret, so that nobody can move somebody else; the others are given a number in its place. Gate: tools/ship/townFriends-selfcheck.mjs.
@@ -98,6 +100,7 @@ function step(d, now = Date.now()) {
 /** A wish for a real lamp comes from a page of this bridge: a page on any other site is refused, whoever has it open. */
 const { fromHere } = require("../fromHere.js");
 const fs = require("fs");
+const { HOUSE_MOST } = require("../townScan.js");
 module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, scanOwner = () => false }) {
     const u = req.url.split("?")[0]; if (!u.startsWith("/town/")) return false;
     if (u === "/town/home" && home && (req.method === "GET" || req.method === "POST")) {
@@ -118,13 +121,34 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
             res.writeHead(200, { "Content-Type": "image/jpeg", "Content-Length": S.picture.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Town-N": String(S.n) }); res.end(S.picture); }); res.on("close", off); }); return true;
     }
     if (scan && (u === "/town/scan" || u.startsWith("/town/scan/"))) {   // 2026-12-27 -- a picture of the inside of your house: reads are refused to other sites too, for this bridge lets any site read its answers
-        if (!scanOwner(req) || !fromHere(req)) { req.resume(); sendJson({ ok: false, error: "only the owner, on a page of this bridge" }, 403); return true; }
-        const [id, name, more] = u.slice(11).split("/");
-        if (req.method === "GET" && !id) { sendJson(scan.status()); return true; }
+        const q = new URL(req.url, "http://x").searchParams, code = q.get("code") || "", refuse = (error) => { req.resume(); sendJson({ ok: false, error }, 403); return true; };
+        if (!fromHere(req)) return refuse("only on a page of this bridge");
+        const [id, name, more] = u.slice(11).split("/"), mine = scanOwner(req);
+        // a phone with the owner's code, on the owner's own network: it may send one video and ask how that one is getting on, and nothing else
+        if (!mine && code && owner(req) && scan.pairs.good(code)) {
+            if (req.method === "GET" && id === "phone") { const j = scan.status().job; sendJson({ ok: true, state: j && j.id === scan.pairs.jobOf(code) ? j.state : "" }); return true; }
+            if (!(req.method === "POST" && !id)) return refuse("this code sends a video, and no more");
+        } else if (!mine) return refuse("only the owner, on a page of this bridge");
+        if (req.method === "GET" && !id) { sendJson({ ...scan.status(), shared: scan.house.room }); return true; }
+        if (req.method === "GET" && id === "phone" && !name) { const j = scan.status().job; sendJson({ ok: true, state: j ? j.state : "" }); return true; }
         if (req.method === "GET" && name && !more) { const f = scan.file(id, name); if (!f) { sendJson({ ok: false, error: "no such file" }, 404); return true; } res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": fs.statSync(f).size, "Content-Disposition": `attachment; filename="${name}"`, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }); fs.createReadStream(f).on("error", () => res.destroy()).pipe(res); return true; }
-        if (req.method === "POST" && !id) { const q = new URL(req.url, "http://x").searchParams; scan.upload(req, q.get("name"), q.get("small") === "1", (o, code) => sendJson(o, code)); return true; }
+        if (req.method === "POST" && id === "pair" && !name) { req.resume(); const p = scan.pairs.make(), near = (links ? links() : {}).near || ""; sendJson({ ok: true, ...p, url: near ? `${near}/room-scan.html#${p.code}` : "" }); return true; }
+        if (req.method === "POST" && !id) { if (!mine && !scan.pairs.take(code)) return refuse("this code has sent its video"); scan.upload(req, q.get("name"), q.get("small") === "1", (o, status) => { if (!mine && !o.ok) scan.pairs.giveBack(); sendJson(mine ? o : { ok: o.ok, error: o.error }, status); }, (started) => { if (!mine) scan.pairs.started(started); }); return true; }
         if (req.method === "POST" && id === "stop" && !name) { req.resume(); sendJson(scan.stop()); return true; }
         if (req.method === "DELETE" && id && !name) { sendJson(scan.remove(id)); return true; }
+        sendJson({ ok: false, error: "no such thing to do" }, 404); return true;
+    }
+    if (scan && (u === "/town/house" || u.startsWith("/town/house/"))) {   // the house a friend may see, if its owner said so: only to whoever is in that town
+        const rest = u.slice(12), share = scan.house;
+        if (req.method === "GET") {
+            const h = req.headers || {}, who = memberOf(h["x-town-room"], h["x-town-key"]); if (!who || !fromHere(req)) { sendJson({ ok: false, error: "you are not in this town" }, 403); return true; }
+            if (!rest) { sendJson(share.see(roomOf(h["x-town-room"]))); return true; }
+            const [v, i] = rest.split("/"), f = share.file(roomOf(h["x-town-room"]), +v, +i); if (!f) { sendJson({ ok: false, error: "no such file" }, 404); return true; } res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": f.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }); res.end(f); return true;
+        }
+        if (!scanOwner(req) || !fromHere(req)) { req.resume(); sendJson({ ok: false, error: "only the owner, on a page of this bridge" }, 403); return true; }
+        if (req.method === "DELETE" && !rest) { sendJson(share.drop()); return true; }
+        if (req.method === "POST" && rest === "place") { readJson((d) => sendJson(...share.place(d))); return true; }
+        if (req.method === "POST" && !rest) { const parts = []; let size = 0, over = false; req.on("data", (c) => { if (over) return; size += c.length; if (size > HOUSE_MOST) { over = true; parts.length = 0; sendJson({ ok: false, error: "a shared house has at most 150 MB" }, 413); } else parts.push(c); }); req.on("end", () => { if (!over) sendJson(...share.put(Buffer.concat(parts))); }); return true; }
         sendJson({ ok: false, error: "no such thing to do" }, 404); return true;
     }
     if (u === "/town/step" && req.method === "POST") { readJson((d) => sendJson(...step(d && typeof d === "object" ? d : {}))); return true; }

@@ -4,12 +4,12 @@
 // recon3d is not part of SweK: you install it yourself, on a computer with an NVIDIA GPU (8 GB or more). It is found as `recon3d` on the PATH, or where SWEK_RECON3D says.
 // One video is worked on at a time, run without a shell, with a file name of our own. The videos and what comes of them are kept in ~/.swek/room-scans, which the bridge does not serve as files:
 // only the routes in routes/town.js hand them out, and only to the owner. Gate: tools/ship/townRoom-selfcheck.mjs.
-const fs = require("fs"), os = require("os"), path = require("path"), { spawn } = require("child_process");
+const fs = require("fs"), os = require("os"), crypto = require("crypto"), path = require("path"), { spawn } = require("child_process");
 
 const VIDEO = new Set([".mp4", ".mov", ".m4v", ".webm", ".avi", ".mkv"]), FILES = ["scene.obj", "scene.ply", "scene.splat"], MOST = 1024 * 1024 * 1024;
 
 function createTownScan({ dir = path.join(os.homedir(), ".swek", "room-scans"), env = process.env, run = spawn } = {}) {
-    let job = null, child = null, taking = false;
+    let job = null, child = null, taking = false; const pairs = createPairs(), house = createHouseShare();
     /** Where recon3d is, or "". */
     function tool() {
         if (env.SWEK_RECON3D) return fs.existsSync(env.SWEK_RECON3D) ? env.SWEK_RECON3D : "";
@@ -34,7 +34,7 @@ function createTownScan({ dir = path.join(os.homedir(), ".swek", "room-scans"), 
     }
 
     /** The video, streamed to disk; then recon3d is started. reply(obj, status). */
-    function upload(req, name, small, reply) {
+    function upload(req, name, small, reply, began = () => {}) {
         const ext = path.extname(String(name || "")).toLowerCase(), no = (error, code) => { req.resume(); reply({ ok: false, error }, code); };
         if (!tool()) return no("recon3d is not installed on this computer", 501);
         if (child || taking) return no("a room is being made already", 409);
@@ -45,7 +45,7 @@ function createTownScan({ dir = path.join(os.homedir(), ".swek", "room-scans"), 
         const drop = (error, code) => { if (over) return; over = true; taking = false; req.unpipe(to); to.destroy(); fs.rm(at, { recursive: true, force: true }, () => {}); req.resume(); reply({ ok: false, error }, code); };
         req.on("data", (c) => { got += c.length; if (got > MOST) drop("the video is larger than 1 GB", 413); });
         req.on("aborted", () => drop("the upload stopped", 400)); req.on("error", () => drop("the upload stopped", 400)); to.on("error", (e) => drop("could not keep the video: " + e.message, 500));
-        to.on("finish", () => { if (over) return; if (!got) return drop("the video is empty", 400); over = true; taking = false; start(id, video, small); reply(status(), 200); });
+        to.on("finish", () => { if (over) return; if (!got) return drop("the video is empty", 400); over = true; taking = false; start(id, video, small); began(id); reply(status(), 200); });
         req.pipe(to);
     }
     /** The path of one of the files a scan made, or "". */
@@ -53,7 +53,48 @@ function createTownScan({ dir = path.join(os.homedir(), ".swek", "room-scans"), 
     function stop() { if (child) { job.state = "stopped"; child.kill(); child = null; } return status(); }
     /** Takes a scan off the disk, video and all. */
     function remove(id) { if (!idOk(id)) return { ok: false, error: "no such scan" }; if (job && job.id === id) { stop(); job = null; } fs.rmSync(path.join(dir, id), { recursive: true, force: true }); return status(); }
-    return { status, upload, file, stop, remove, dir };
+    return { status, upload, file, stop, remove, dir, pairs, house };
 }
 
 module.exports = { createTownScan, FILES, MOST };
+
+// ---- a phone's way in: a code the owner makes on the computer, good for one video for half an hour
+const CODE_FOR = 30 * 60 * 1000;
+function createPairs(clock = Date.now) {
+    let now = null;   // { code, until, used, id }
+    return {
+        make() { now = { code: crypto.randomBytes(16).toString("hex"), until: clock() + CODE_FOR, used: false, id: "" }; return { code: now.code, until: now.until }; },
+        good: (code) => !!now && code === now.code && clock() < now.until,
+        /** The one video this code is for. */
+        take(code) { if (!this.good(code) || now.used) return false; now.used = true; return true; },
+        giveBack() { if (now) now.used = false; }, started(id) { if (now) now.id = id; }, jobOf: (code) => (now && code === now.code ? now.id : ""),
+    };
+}
+
+// ---- the house that friends may see: in memory only, gone when the bridge stops
+const HOUSE_MOST = 150 * 1024 * 1024, ROOMS_MOST = 12;
+const num = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : d), word = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f<>]/g, " ").slice(0, n);
+const atOf = (a) => ({ x: num(a && a.x, -60, 60, 0), z: num(a && a.z, -60, 60, 0), turn: num(a && a.turn, -360, 360, 0) });
+const placeOf = (p) => ({ turn: num(p && p.turn, -360, 360, 0), size: num(p && p.size, 10, 500, 100), dx: num(p && p.dx, -20, 20, 0), dz: num(p && p.dz, -20, 20, 0), cut: num(p && p.cut, 0.1, 6, 1), near: !(p && p.near === false), solid: !(p && p.solid === false) });
+const roomOf = (r, bytes) => ({ name: word(r.name, 80), flip: !!r.flip, splats: !!r.splats, at: atOf(r.at), doors: (Array.isArray(r.doors) ? r.doors : []).slice(0, 24).map((d) => ({ x: num(d.x, -60, 60, 0), z: num(d.z, -60, 60, 0), r: num(d.r, 0.1, 4, 0.7) })), bytes });
+function createHouseShare() {
+    let shared = null, version = 0, moved = 0;   // { room, place, rooms: [{..., file: Buffer}] }
+    const view = () => ({ ok: true, v: version, p: moved, place: shared.place, rooms: shared.rooms.map(({ file, ...r }) => r) });
+    return {
+        /** body: 4 bytes of length, that much JSON { room, place, rooms: [{ name, flip, splats, at, doors, bytes }] }, then the files one after another. */
+        put(body) {
+            const n = body.length >= 4 ? body.readUInt32LE(0) : 0; let j = null; try { j = JSON.parse(body.subarray(4, 4 + n).toString("utf8")); } catch (e) {}
+            if (!j || !/^[a-z0-9-]{3,24}$/.test(String(j.room || "")) || !Array.isArray(j.rooms) || !j.rooms.length || j.rooms.length > ROOMS_MOST) return [{ ok: false, error: "that is not a house" }, 400];
+            let at = 4 + n; const rooms = []; for (const r of j.rooms) { const size = num(r && r.bytes, 1, HOUSE_MOST, 0); if (!size || at + size > body.length) return [{ ok: false, error: "the house did not all arrive" }, 400]; rooms.push({ ...roomOf(r, size), file: Buffer.from(body.subarray(at, at + size)) }); at += size; }
+            shared = { room: j.room, place: placeOf(j.place), rooms }; version++; moved = 0; return [view(), 200];
+        },
+        /** The same files, standing otherwise. */
+        place(j) { if (!shared || !j || !Array.isArray(j.rooms) || j.rooms.length !== shared.rooms.length) return [{ ok: false, error: "no house is shared, or it has other rooms now" }, 409]; shared.place = placeOf(j.place); shared.rooms = shared.rooms.map((r, i) => ({ ...roomOf({ ...j.rooms[i], name: r.name, flip: j.rooms[i].flip }, r.bytes), file: r.file })); moved++; return [view(), 200]; },
+        drop() { shared = null; return { ok: true }; },
+        /** For somebody in `room`. */
+        see: (room) => (shared && shared.room === room ? view() : { ok: true, v: 0, rooms: [] }),
+        file: (room, v, i) => (shared && shared.room === room && v === version && shared.rooms[i] ? shared.rooms[i].file : null),
+        get room() { return shared ? shared.room : ""; },
+    };
+}
+module.exports.createPairs = createPairs; module.exports.createHouseShare = createHouseShare; module.exports.HOUSE_MOST = HOUSE_MOST;
