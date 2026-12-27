@@ -69,3 +69,29 @@ code and one with the new; the second under a browser trace, which names what ra
 
 Forecasts. G4: there are slow frames that are neither search. G5: they come as often after an old search as after a new
 one. G6: CB2 holds; the 8 percent was the difference between openings of the page.
+
+## 8. The score of the second reading (2026-12-27)
+
+Read once on the GTX 1080 by job gate-cavesearchrun-684085c0-tqoppe, 9 of 9 green. 24 old searches and 24 new ones, in
+turns on the same two pages.
+
+| | old | new |
+|---|---|---|
+| over the usual, the middle search | 37.6 ms | 8.4 ms |
+| searches with a frame 30 ms or more over the usual | 24 of 24 | 1 of 24 |
+| usual frame around a search, first page | 17.70 ms | 17.80 ms |
+| usual frame around a search, traced page | 18.20 ms | 18.20 ms |
+
+- CB1 held: 1 of 24, and 2 were allowed. That one came 0.45 s into a new search, on the page without a trace, so what
+  ran in it is not known.
+- CB2 held on both pages. The 8 percent of CA4 does not come back when both are on one page.
+- CB3, reading: of 13 slow frames on the traced page 12 are the old search. The other took 99.9 ms, 2 s after an old
+  search: render/skyRenderer.js, in its render, waiting in getParameter.
+- G4 held: there are slow frames that are neither search. G5 held as far as so few can say: 3 after an old search was
+  over, 2 after a new one. G6 held.
+
+CA3 and CA4 stay missed as they were registered. The second reading says why: slow frames that belong to neither search
+come now and then, and two openings of the page differ by more than the search does.
+
+WHAT IS LEFT. About one stray slow frame in 20 to 60 s, 50 to 100 ms long. One of them has a name (the sky's
+getParameter); one is not enough to say that they all are that. Backlog: stray-slow-frames.
