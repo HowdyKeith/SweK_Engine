@@ -14,5 +14,6 @@
  "commit": "8cf1efc4698cedc1c6724ee296eb98ffaa25991d",
  "by": "vm",
  "timeoutS": 1800,
- "note": "The stray frames, the repair: old code against new, 50 cave dwellers on both, 4 x 75 s (docs/stray-slow-frames.md section 9), about 8 minutes"
+ "note": "The stray frames, the repair: old code against new, 50 cave dwellers on both, 4 x 75 s (docs/stray-slow-frames.md section 9), about 8 minutes",
+ "sig": "dfcb8144ae1c00b63d5cc77e7ee7e9f9f78f5d916f1e82be8647b3753da7803e"
 }
