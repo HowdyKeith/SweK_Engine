@@ -19,7 +19,10 @@ export const STANDING = Object.freeze({ block: 8, rf: 3.2, step: 1 / 15, more: O
 /** For a game's window, where nobody says whether you stand still: that is read off the picture (shifted, below), and the model is listened to only then. 128 pixels wide.
  * Measured 2026-12-27 on Quake's own screen (LibreQuake, a pretend player, the game's list of what lives there beside each picture). Chosen on 5 recordings and scored on 6 others, twice: the flash was taken out in between,
  * for a torch in the check, not for them. At something alive 22 of 26 jumps (before: 108 of 161), where something alive was in view 70% of the time; with everything alive taken out, 3.5 jumps a minute (before: 29).
- * It notices less: 12 of 65 comings, before 48. Moving is taken for standing 24% of the time, most in one level (61%). No other game was tried, and a picture too plain to tell gives no jumps. */
+ * It notices less: 12 of 65 comings, before 48. Moving is taken for standing 24% of the time, most in one level (61%). A picture too plain to tell gives no jumps.
+ * Then on Doom's (ViZDoom, Freedoom's levels, the same player), with nothing changed for it: with everything alive taken out 1.5 and 2.0 jumps a minute on 6 and 5 levels (before: 24.8 and 20.8); with monsters, on 7 levels,
+ * 45 of 52 jumps at something alive (before: 147 of 203), something alive in view 77% of the time, 5 of 19 comings noticed (before: 7). A slower eye with a stronger response (L 10, w 1600, rf 14) did better on the
+ * levels it was picked on, and no better on others, so it was left. Not tried: a game with smooth modern lighting, such as Skyrim or Fallout. */
 export const PICTURE = Object.freeze({ block: 4, rf: 10, step: STEP, more: Object.freeze({ L0: 3, L1: 3, w: 400 }), watch: Object.freeze({ share: 0.4, calm: 1 }) });
 
 /**
