@@ -1,0 +1,59 @@
+{
+ "gate": "tools/ship/gardenCardRun-selfcheck.mjs",
+ "at": "2026-12-27",
+ "tables": [
+  {
+   "title": "the reader on twenty turns made by hand (not a measurement)",
+   "columns": [
+    "reading",
+    "value"
+   ],
+   "rows": [
+    [
+     "turns",
+     20
+    ],
+    [
+     "steps",
+     38
+    ],
+    [
+     "speed",
+     0.864
+    ],
+    [
+     "pictures",
+     43.2
+    ],
+    [
+     "own",
+     3.5
+    ],
+    [
+     "card",
+     4
+    ],
+    [
+     "cardPicture",
+     4
+    ],
+    [
+     "cardPlain",
+     2
+    ],
+    [
+     "longest",
+     80
+    ]
+   ],
+   "note": "20 ms a turn of two steps, the tenth 60 ms late"
+  }
+ ],
+ "notes": [],
+ "skipped": [
+  {
+   "what": "the rain garden on a card",
+   "why": "only a job that asks for it by name opens the page; its readings are in the job's report and in section 21.5 of brain/FLY_RAIN_WORLD_WIP.md"
+  }
+ ]
+}

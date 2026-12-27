@@ -22,12 +22,13 @@ import { fileURLToPath } from "node:url";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL } from "./playwrightResolve.mjs";
 import { hardwareArgsFor } from "./webgpuHarness.mjs";
 import { startBridge } from "./pageOpen.mjs";
+import { gateReport } from "./gateReport.mjs";
 import { SOFTWARE_HINTS } from "../../ui/localModelProbe.js";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), OUT = path.join(ENG, "rig-out"), t0 = Date.now(), STEP = 0.01, CHECKS = ["rainGardenGpu", "ballShadow", "cloudSky", "crownShade", "treeShade", "pondWater", "pondMirror"];
 let fails = 0, passes = 0;
 const ok = (label, cond, detail) => { if (cond) passes++; else fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${label}${detail ? "   " + detail : ""}`); }, first = (e) => String((e && e.message) || e).split("\n")[0].slice(0, 260);
-const say = (m) => console.log("  ----  " + m), head = (m) => console.log(`\n${m}   [${((Date.now() - t0) / 1000).toFixed(0)} s]`), end = () => { console.log(`\n${fails ? fails + " FAIL" : "all checks pass"}   (${passes} passed)`); process.exit(fails ? 1 : 0); };
+const say = (m) => console.log("  ----  " + m), head = (m) => console.log(`\n${m}   [${((Date.now() - t0) / 1000).toFixed(0)} s]`), REPORT = gateReport("tools/ship/gardenCardRun-selfcheck.mjs"), end = () => { REPORT.write(); console.log(`\n${fails ? fails + " FAIL" : "all checks pass"}   (${passes} passed)`); process.exit(fails ? 1 : 0); };
 process.on("uncaughtException", (e) => { ok(`the gate threw before its summary line: ${String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 300)}`, false); end(); });
 
 head("1. THE REGISTER AND THE RULE FOR RUNNING");
@@ -53,11 +54,11 @@ function score(all, checks, errors, least = 20) {
 {
     // 20 ms a turn of two steps: 3 ms before the first asking, 2 ms for the card, 3 ms, 4 ms for the card with a picture, 1 ms after: 3.5 ms a step of its own. The tenth comes 60 ms late.
     const turns = []; for (let i = 0, t = 1000; i < 20; i++, t += i === 10 ? 80 : 20) turns.push({ a: t, z: t + 13, asks: [[t + 3, t + 5, false], [t + 8, t + 12, true]] }); const r = read(turns), R = (own, more) => ({ turns: 300, speed: 0.98, own, card: 3, longest: 20, ...more });
-    ok("!! it reads the speed, the page's own time and the card's, with and without a picture, and the longest wait", r.steps === 38 && r.speed === +(0.38 / 0.44).toFixed(3) && r.pictures === +(19 / 0.44).toFixed(1) && r.own === 3.5 && r.cardPlain === 2 && r.cardPicture === 4 && r.longest === 80 && read([]).speed === 0, JSON.stringify(r));
+    ok("!! it reads the speed, the page's own time and the card's, with and without a picture, and the longest wait", r.steps === 38 && r.speed === +(0.38 / 0.44).toFixed(3) && r.pictures === +(19 / 0.44).toFixed(1) && r.own === 3.5 && r.cardPlain === 2 && r.cardPicture === 4 && r.longest === 80 && read([]).speed === 0, JSON.stringify(r)); REPORT.table("the reader on twenty turns made by hand (not a measurement)", ["reading", "value"], Object.entries(r), "20 ms a turn of two steps, the tenth 60 ms late");
     const all = { opens: R(8), again: R(7), large: R(8, { speed: 0.9 }), "no rain": R(7), "no birch": R(5), "no clouds": R(7), "no pond": R(6.5), roaming: R(8.2) }, s = score(all, CHECKS.map((name) => ({ name, held: true })), []), w = score({ ...all, "no pond": R(4), roaming: R(8.3), opens: R(8, { card: 9, longest: 50, speed: 0.969 }) }, [{ name: "x", held: true }, { name: "y", held: false }], ["lost"]);
     ok("!! and holds each forecast to its own words", JSON.stringify(Object.entries(s).map(([k, v]) => [k, v[0]]).sort()) === JSON.stringify([["T1", true], ["T2", false], ["T3", true], ["T4", true], ["T5", true], ["T6", true], ["T7", true], ["T8", true]]) && Object.values(w).every((v) => v[0] === false) && Object.keys(w).length === 8 && Object.keys(score({ ...all, opens: R(8, { turns: 19 }) }, null, [])).sort().join() === "T2,T7", JSON.stringify([s, w]).slice(0, 300));
 }
-if (!asked(ENG, process.env)) { say("THE PAGE IS NOT OPENED: this is not a job that asks for it (SWEK_GARDEN_RUN=1 runs it here)"); end(); }
+if (!asked(ENG, process.env)) { REPORT.skip("the rain garden on a card", "only a job that asks for it by name opens the page; its readings are in the job's report and in section 21.5 of brain/FLY_RAIN_WORLD_WIP.md"); say("THE PAGE IS NOT OPENED: this is not a job that asks for it (SWEK_GARDEN_RUN=1 runs it here)"); end(); }
 
 const soft = process.env.SWEK_GARDEN_SOFT === "1", { chromium, from } = resolvePlaywright(createRequire(import.meta.url)), skip = browserSkipReason(chromium, from, HEADLESS_SHELL);
 if (skip) { ok("there is a browser to draw with", false, skip); end(); }
@@ -118,4 +119,4 @@ for (const name of soft ? CHECKS.slice(0, 1) : CHECKS) {
 const ran = fs.existsSync(LOG) ? [...new Set(fs.readFileSync(LOG, "utf8").trim().split("\n").map((l) => { try { const j = JSON.parse(l); return `${j.adapter && [j.adapter.vendor, j.adapter.architecture].filter(Boolean).join(" ")}${j.software ? " (software)" : ""}`; } catch (e) { return "?"; } }))] : []; ok("!! and they ran on it, not on the processor", soft || (ran.length === 1 && !/software|undefined|\?/.test(ran[0])), ran.join(", "));
 
 head("7. THE FORECASTS OF SECTION 21.2");
-report.checks = checks; report.score = score(R, checks, errors, soft ? 2 : 20); for (const id of ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"]) { const f = report.score[id]; say(`${id} ${!f ? "NOT READ" : (f[0] ? "HELD     " : "MISSED   ") + f[1]}`); } keep(); end();
+report.checks = checks; report.score = score(R, checks, errors, soft ? 2 : 20); for (const id of ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"]) { const f = report.score[id]; REPORT.note(`${id} ${!f ? "NOT READ" : (f[0] ? "HELD " : "MISSED ") + f[1]}`); say(`${id} ${!f ? "NOT READ" : (f[0] ? "HELD     " : "MISSED   ") + f[1]}`); } REPORT.table("the garden on this card, setting by setting", ["setting", "of real speed", "pictures a second", "a step: the page's own ms", "a step: ms for the card", "the longest wait, ms"], Object.entries(R).map(([k, r]) => [k, r.speed, r.pictures, r.own, r.card, r.longest]), card); keep(); end();

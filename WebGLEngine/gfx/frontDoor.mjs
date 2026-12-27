@@ -429,6 +429,8 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "world/cityBlocks.mjs", why: "2026-12-25, UNNUMBERED until the ship -- reached from main.js through ui/cityPack.js: the city built of blocks when no models are installed." }),
     Object.freeze({ module: "render/landTrees.mjs", why: "2026-12-24, UNNUMBERED until the ship -- reached from main.js, and through render/voxelrenderer.js and render/farGround.mjs: the trees on the engine's own land, near and far." }),
     Object.freeze({ module: "render/waterTiles.mjs", why: "2026-12-27, UNNUMBERED until the ship -- reached from main.js through render/WaterRenderer.js: where the water is, looked for again only where the ground changed." }),
+    Object.freeze({ module: "ui/boxDoor.js", why: "2026-12-27, UNNUMBERED until the ship -- reached from main.js: another SweK box is asked through this page's own bridge." }),
+    Object.freeze({ module: "ui/askedFile.mjs", why: "2026-12-27, UNNUMBERED until the ship -- reached from main.js, a lazy import where a link names a song: it may name a file, not a door of the bridge." }),
 ]);
 export const REACH_LOST_SINCE_V4407 = Object.freeze([]);
 
