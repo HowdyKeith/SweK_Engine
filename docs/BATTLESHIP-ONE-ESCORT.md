@@ -128,3 +128,10 @@ These numbers were seen before registering, and the setups below were chosen fro
 **Also seen (no reading rests on it):** the escort seldom lives. It is lost in 64 to 99 of 100 fights; the battleship in 23 to 54.
 
 **The expectations were on the right side on every one** (42 and 46 for what did not come, 96, 55, 68 and 3).
+
+## KEITH'S CALL 2026-12-27: "Send ten with escort"
+
+**`space-battleship.html` sends ten of the shipped pilot's fighters, and not nine, when one escort stands beside one ship and a trained hand is at all the guns.**
+- **Whichever of the hand, the pilot and the escort is picked last,** and by a link that names them and no number. The number can still be changed after, and stays while the pair's own does.
+- **Without an escort, with more than one, or with a second ship it is nine, as before.** Every other pair keeps its number whatever stands beside the ship.
+- The tooltip of the escorts says it.

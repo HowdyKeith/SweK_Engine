@@ -53,7 +53,7 @@
     seed <input id="seed" type="number" min="1" max="99999" value="1"></label>
   <label>fighters <input id="nfight" type="number" min="1" max="12" value="8"></label>
   <label title="a second capital ship 140 units abeam of the first (both face the enemy; they do not keep a formation)">ships <select id="nships"><option value="1" selected>1</option><option value="2">2</option></select></label>
-  <label title="fighters of the ship's own side (blue), 100-160 units out toward the attackers, flown by the PD autopilot at the nearest enemy fighter">escorts <input id="nesc" type="number" min="0" max="12" value="0"></label>
+  <label title="fighters of the ship's own side (blue), 100-160 units out toward the attackers, flown by the PD autopilot at the nearest enemy fighter. The attackers have to bring it down too. With one, the fair fights stay as they are for the autopilot and the mix, and with a trained hand at all the guns the shipped pilot needs ten fighters and not nine, which choosing it sets; with more, or with a second ship, none is known (docs/BATTLESHIP-ONE-ESCORT.md)">escorts <input id="nesc" type="number" min="0" max="12" value="0"></label>
   <label title="the second ship KEEPS A STATION on the first (brain/spaceArena.mjs behaviour 'station'): it holds the 140 units abeam it started at, thrusting along its nose and tilting it a little, instead of turning to its own enemy -- it needs two ships, and it costs gunnery (the second ship's turrets point where the first's do)"><input id="formation" type="checkbox"> formation</label>
   <label title="the two ships' hull boxes collide (25 hit points to each at a contact -- the fighters' cap, said plainly); without this they pass through each other"><input id="collide" type="checkbox"> ships collide</label>
   <label title="how good the gunners are. Middle is a fifth of the way from regular to green, the fair fight for the shipped pilot, so picking that pilot sets it while the hand gunner's rule works the guns, and a trained hand at all of them sets it for most fighters; the gunners can still be changed after, and leaving that pilot puts back the ones that were there. Regular is the fair fight for the autopilot, which the page opens with; it beats middle and green ones nearly every time. It is the mix's fair fight too, and that of seven fighters flown by the league-trained pilot (docs/BATTLESHIP-MIDDLE.md, docs/BATTLESHIP-AIM.md, docs/BATTLESHIP-LEAGUE.md)">gunners <select id="gunners"><option value="perfect">perfect</option><option value="ace">ace</option><option value="regular" selected>regular</option><option value="middle">middle</option><option value="green">green</option></select></label>
@@ -420,7 +420,7 @@ function newFight({ navsig = el("navsig").checked, navcap = el("navcap").checked
   if (navOn) log.push(`the fighters fly the NAVIGATION LAYER (the clear lane, ${NV.NAV_DEFAULTS.cell}-unit cells, margin ${NV.NAV_DEFAULTS.margin})${navCapOn ? ", thrust CAPPED at a closing speed of 12" : navSigOn ? ", thrust capped by the SIGNAL (12, or 20 if the team has taken 20 or more damage by 4 s)" : ""}; the pilot choice is set aside`);
   el("kind").value = kind; el("seed").value = String(fight.scenario.seed); el("nfight").value = String(fighters); el("gunners").value = typeof gunners === "string" ? gunners : "regular"; el("pilotF").value = pilots.id; el("hand").value = handNow.id; el("handMain").value = handMain && [...el("handMain").options].some((o) => o.value === handMain && !o.disabled) ? handMain : ""; el("handPd").value = handPd && [...el("handPd").options].some((o) => o.value === handPd && !o.disabled) ? handPd : ""; el("handSeats").value = handSeats; el("helm").value = helmNow.id; el("handNote").textContent = handsNow.problems.length ? " " + handsNow.problems.join("; ") : ""; el("behaviour").value = behaviour; el("cruise").value = String(cruise); el("ff").checked = !!friendlyFire; el("hold").checked = !!holdFire; el("wrecks").checked = !!wrecks; el("impact").checked = arena.impact > 0; el("crew").checked = !!crew; el("nships").value = String(ships); el("nesc").value = String(escorts); el("formation").checked = !!formation; el("collide").checked = !!shipCollisions;
   buildWindows(); camPos.set(...arena.crafts[0].body.pos).add(new THREE.Vector3(-120, -160, 70)); camLook.set(...arena.crafts[0].body.pos);
-  const stands = fairFor(gunsBy(el("hand").value, el("handMain").value, el("handPd").value, el("handSeats").value), pilots.id);
+  const stands = fairFor(gunsBy(el("hand").value, el("handMain").value, el("handPd").value, el("handSeats").value), pilots.id, ships, escorts); besideNow = { ships, escorts };
   if (el("gunners").value !== stands.gunners) before.gunners = null;   // gunners picked by hand are nobody's to put back
   if (fighters !== stands.fighters) before.nfight = null;   // nor is a number
   renderNote(); renderFrame(0, true);
@@ -687,7 +687,7 @@ backdropBtn.onclick = () => {
   backdropBtn.textContent = "Backdrop: baking..."; backdropBtn.disabled = true;   // paint the word, then the half second of work
   requestAnimationFrame(() => setTimeout(() => { backdrop.set(true); backdropBtn.disabled = false; backdropLabel(); renderFrame(0); }, 0));
 };
-for (const id of ["kind", "gunners", "nfight", "helm", "nships", "nesc", "formation", "collide", "behaviour", "cruise", "seed", "ff", "hold", "wrecks", "impact", "crew", "rocks", "rocknav", "navcap", "navsig"]) el(id).onchange = () => newFight();
+for (const id of ["kind", "gunners", "nfight", "helm", "formation", "collide", "behaviour", "cruise", "seed", "ff", "hold", "wrecks", "impact", "crew", "rocks", "rocknav", "navcap", "navsig"]) el(id).onchange = () => newFight();
 // THE FAIR PAIRS (2026-12-24): who works the guns, who flies the fighters, and the gunners' skill and the number of fighters the two have a fair fight with. Each was flown 512 times on seeds of its own. With the hand gunner's rule: the shipped pilot
 // with middle gunners, 191 wins to the ship's 236 where regular ones give it 116 to 392 (Keith: "Put middle on the page", docs/BATTLESHIP-MIDDLE.md), and seven of the league-trained pilot's, 304 to 207, where eight win 466 (Keith: "Put it on the
 // page", docs/BATTLESHIP-LEAGUE.md); the autopilot and the mix have theirs with what the page opens with, eight and regular (docs/BATTLESHIP-AIM.md). With a trained network at all the guns, either of the two and any of the four (Keith: "Put them on the
@@ -700,17 +700,27 @@ const FAIR = Object.freeze({
 const RULE_HANDS = new Set(["rule", "flyhand", "mlphand"]);   // the two hand-weight networks are the rule written out
 /** Who works ALL the guns, or null where they are not all worked by one (a group or a single seat has a hand of its own): that was not flown. */
 const gunsBy = (hand, main, pd, seats) => { const at = [main || hand, pd || hand]; return seats.trim() ? null : at.every((h) => RULE_HANDS.has(h)) ? "rule" : at[0] === at[1] ? at[0] : null; };
-const fairFor = (guns, id) => (FAIR[guns] ?? {})[id] ?? {};
+// 2026-12-27 (Keith: "Send ten with escort", docs/BATTLESHIP-ONE-ESCORT.md): one escort has to be brought down too, and with it nine of the shipped pilot's win 235 and 299 of 1024 against the two trained hands, and next to nothing from the swarm.
+// Ten win 468 and 551. The other pairs keep their numbers with one escort, and nothing is known with more or with a second ship.
+const ONE_ESCORT = Object.freeze({ fly: { shipped: 10 }, mlp: { shipped: 10 } });
+const fairFor = (guns, id, ships, escorts) => { const pair = (FAIR[guns] ?? {})[id] ?? {}, more = ships === 1 && escorts === 1 ? ONE_ESCORT[guns]?.[id] : undefined; return more ? { ...pair, fighters: more } : pair; };
+let besideNow = { ships: 1, escorts: 0 };   // the second ship and the escorts of the fight that runs
 // Picking a hand or a pilot sets what its pair asks for and puts back the rest: the gunners and the number that were there before the page set any. Ones picked by hand after are nobody's to put back. The navigation layer sets the pilot aside, and there
 // nothing is set. The page opens as it did, on the rule, the autopilot, regular gunners and eight fighters.
 function setFair() {
-  const pair = navOn ? {} : fairFor(gunsBy(el("hand").value, el("handMain").value, el("handPd").value, el("handSeats").value), el("pilotF").value);
+  const pair = navOn ? {} : fairFor(gunsBy(el("hand").value, el("handMain").value, el("handPd").value, el("handSeats").value), el("pilotF").value, Number(el("nships").value), Number(el("nesc").value));
   for (const [id, want] of [["gunners", pair.gunners], ["nfight", pair.fighters]]) {
     if (want === undefined) { if (before[id] !== null) { el(id).value = before[id]; before[id] = null; } }
     else if (el(id).value !== String(want)) { before[id] ??= el(id).value; el(id).value = String(want); }
   }
 }
 for (const id of ["pilotF", "hand", "handMain", "handPd", "handSeats"]) el(id).onchange = () => { setFair(); newFight(); };
+// a second ship or an escort sets a number only where the pair's own changes with it, so one picked by hand stays otherwise
+for (const id of ["nships", "nesc"]) el(id).onchange = () => {
+  const guns = gunsBy(el("hand").value, el("handMain").value, el("handPd").value, el("handSeats").value), f = el("pilotF").value;
+  if (!navOn && fairFor(guns, f, Number(el("nships").value), Number(el("nesc").value)).fighters !== fairFor(guns, f, besideNow.ships, besideNow.escorts).fighters) setFair();
+  newFight();
+};
 el("pauseBtn").onclick = () => { paused = !paused; el("pauseBtn").textContent = paused ? "▶ Play" : "❚❚ Pause"; };
 el("stepBtn").onclick = () => { paused = true; el("pauseBtn").textContent = "▶ Play"; if (!arena.done) tickOnce(); };
 addEventListener("keydown", (e) => { if (e.code === "Space" && !/^(INPUT|SELECT|BUTTON)$/.test((e.target && e.target.tagName) || "")) { e.preventDefault(); el("pauseBtn").click(); } });
@@ -756,7 +766,7 @@ const ready = Promise.allSettled([...CHOICES.filter((c) => c.file && c.file[0] =
   fillRosters();
   const pick = (k, dflt) => { const v = params.get(k); return CHOICES.some((c) => c.id === v && (available(c) || c.off)) ? v : dflt; }, pickHand = (v) => (HANDS.some((h) => h.id === v && handAvailable(h)) ? v : "rule"), pickGroupHand = (v) => (HANDS.some((h) => h.id === v && handAvailable(h)) ? v : "");
   const linkSeats = params.get("seats") || "", linkNav = params.get("nav") === "1" && params.get("rocks") === "1", f = pick("f", "pd"), named = BS.GUNNERS[params.get("gunners")] ? params.get("gunners") : null;
-  const linkHands = [pickHand(params.get("hand")), pickGroupHand(params.get("main")), pickGroupHand(params.get("pd"))], pair = linkNav ? {} : fairFor(gunsBy(...linkHands, linkSeats), f);   // a link gets what the lists would set, where it names no gunners or no number of its own
+  const linkHands = [pickHand(params.get("hand")), pickGroupHand(params.get("main")), pickGroupHand(params.get("pd"))], pair = linkNav ? {} : fairFor(gunsBy(...linkHands, linkSeats), f, Number(params.get("ships")) === 2 ? 2 : 1, Number(params.get("escorts")) || 0);   // a link gets what the lists would set, where it names no gunners or no number of its own
   const gunners = named ?? pair.gunners ?? BS.DEFAULT_GUNNERS, fighters = Number(params.get("fighters")) || (pair.fighters ?? BS.FIGHTERS);
   if (!named && gunners !== BS.DEFAULT_GUNNERS) before.gunners = BS.DEFAULT_GUNNERS;
   if (!Number(params.get("fighters")) && fighters !== BS.FIGHTERS) before.nfight = String(BS.FIGHTERS);
