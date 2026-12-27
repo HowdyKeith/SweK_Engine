@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-gardencardrun-cda97efb-tqp9jr",
+ "kind": "gate",
+ "gate": "tools/ship/gardenCardRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-27T10:38:15Z",
+ "commit": "cda97efb1585948f36e0f8fcec8ed854fa1f5bdb",
+ "by": "vm",
+ "timeoutS": 2400,
+ "note": "Rain garden: time the page on the GTX 1080 (section 21 of brain/FLY_RAIN_WORLD_WIP.md). Takes about ten minutes and opens browser windows; leave the machine alone meanwhile if you can."
+}
