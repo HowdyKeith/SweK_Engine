@@ -58,7 +58,8 @@ const f2 = (x) => x.toFixed(2), f3 = (x) => x.toFixed(3), f4 = (x) => x.toFixed(
 const HER = { skin: "1cabe447ffaa7ddbbbfef9702b238c237f2e6a6344975a970d76e94cb8e3e1a5", wings: "0baf261af5082bb854f3f58b3d7998099dfd7a642a17df441bf30bd327bc0907", "small bristles": "587f5091c9ab410118527b666274ce200982808449e5304b5c051e0579262958", roughness: "56426112dd5edc041d65c2c6619ef22ddcd28527e830953c4bc3c0f4ad0f8c2c" };
 const PIN = {
     "vendor/flybody/fly.json": "bbd129b4f825ed8d7b84ee9a2cbf947927d3a362032a793354634d0691bec9ac", "vendor/flybody/fly.bin": "52f5f28fdeffed9f4f287e6e8696637316d542a9c1504c5ffd82a6af56d559bd",
-    "fly-avatar.html": "2e8294d1789fecfdb8d80536cda399c4511dd7cbf6006f9861aaf3ed6ab5dad3", "render/flyBody.mjs": "47431d276bc33754b67bd9647d7f033c3942d596b37de8a24dd9e66289ff0880", "render/flyPaint.mjs": "8bcca92c6d8be58ff3b7b401e414a88ed8602920c5f7822cc12d0fec912fa3b2",
+    // 2026-12-27: fly-avatar.html's own line moved once, on Keith's word: it paints in a worker now, the same pictures (docs/fly-avatar-worker.md); the six modules did not move
+    "fly-avatar.html": "b25728e54672e77bd5ed1b84fd97c868f19c85d0375282be8a4c6fdcc79718c4", "render/flyBody.mjs": "47431d276bc33754b67bd9647d7f033c3942d596b37de8a24dd9e66289ff0880", "render/flyPaint.mjs": "8bcca92c6d8be58ff3b7b401e414a88ed8602920c5f7822cc12d0fec912fa3b2",
     "render/flyActivity.mjs": "a2124c763e80ea266fb04e00bba0c5c0a58a64879889557ff6bcc3df7bca7d2f", "render/flyGlow.mjs": "e3b6da0a6a526c4331f85a3dc9effb9cf5771bb381451800c3a750ce326ccb82", "ui/flyAvatarDrive.mjs": "accdebf5fa3066cee44dc4872669a6aca835691aaf0dcd8ae3f41057aa29e373", "ui/flyAvatarText.mjs": "430d6b554967b440615f3a7c2e7fd1fd86921fea7e4be5084341d72395dcdf01",
 };
 const REGISTER = "f2a0ef965315f5fa258d0ba1cbc7822969b164c50b631b26cb8e008d264b9be5", HIS = "render/flyRealMale.mjs";

@@ -48,6 +48,7 @@ const params = new URLSearchParams(location.search);
 const embed = params.get("embed") === "1";
 const neural = params.get("neural") === "1";   // ROUND R: read a { type: "swek:neural", mn9 } message from the host (nothing sends one yet)
 let glowOn = params.get("glow") === "1";        // ROUND R: the circuit's glow on the body in a trained real-circuit replay; off unless asked
+const wantWorker = params.get("worker") !== "0";   // docs/fly-avatar-worker.md: paint beside the page; ?worker=0 paints on the page's own thread, as it was before 2026-12-27
 if (embed) document.body.classList.add("embed");
 
 const canvas = document.getElementById("fly"), ctx = canvas.getContext("2d");
@@ -56,7 +57,7 @@ const CAMS = { default: FP.DEFAULT_CAM, top: FP.TOP_CAM, side: FP.SIDE_CAM };
 let cam = { ...FP.DEFAULT_CAM }, camName = "default", held = null, gait = 1, replayName = "";
 let frames = 0, paintMs = 0, lastPaint = 0, statusAt = 0, readyFlagged = false, replayGlow = null, bakedPromise = null;
 const t0Wall = performance.now();
-const fly = window.__fly = { ready: false, state: "rest", source: "idle", tick: -1, gait: 1, hash: "", frames: 0, paintMs: 0, wallMs: 0, covered: 0, size: 0, embed, replay: "", t: 0, cam: "default", neural, glowOn, glow: null, trainedRequests: 0 };
+const fly = window.__fly = { ready: false, state: "rest", source: "idle", tick: -1, gait: 1, hash: "", frames: 0, paintMs: 0, wallMs: 0, covered: 0, size: 0, embed, replay: "", t: 0, cam: "default", neural, glowOn, glow: null, trainedRequests: 0, painter: "page", painterWhy: "asked for with ?worker=0", workerMs: 0, worstMs: 0, pagePaints: 0 };
 
 // what the host says: the two messages ui/avatarSwitch.js relays into this frame (same origin only)
 addEventListener("message", (e) => {
@@ -68,12 +69,37 @@ function paintSize() {
     const css = Math.max(48, Math.min(innerWidth - (embed ? 0 : 420), innerHeight)), dpr = Math.min(devicePixelRatio || 1, 2);
     return Math.max(96, Math.min(embed ? 192 : 256, Math.round(css * dpr)));
 }
-function paint(state, t, g, size, camera, tint) {
-    const pose = FB.poseAt(state, t, { gait: g }), c = camera || FP.fitCam(pose, cam);
-    const r = tint ? FP.paintFly(pose, c, size, size, { tint }) : FP.paintFly(pose, c, size, size);
+function draw(r, size) {
     if (canvas.width !== size) { canvas.width = size; canvas.height = size; }
     ctx.putImageData(new ImageData(r.data, size, size), 0, 0);
+}
+function paint(state, t, g, size, camera, tint) {
+    const pose = FB.poseAt(state, t, { gait: g }), c = camera || FP.fitCam(pose, cam);   // the worker's recipe too; it is not imported from there, so that a page without the worker's file still paints
+    const r = tint ? FP.paintFly(pose, c, size, size, { tint }) : FP.paintFly(pose, c, size, size);
+    fly.pagePaints++; draw(r, size);
     return r;
+}
+
+// THE PAINTER BESIDE THE PAGE: one picture asked for at a time. `asked` is that picture's question and what window.__fly will say of it once it is on screen.
+// If the worker cannot start, throws, or stays silent for WORKER_WAIT_MS and WORKER_WAIT_FRAMES frames (a page that itself stood still is not a silent worker), it is stopped and the page paints by itself.
+const WORKER_WAIT_MS = 5000, WORKER_WAIT_FRAMES = 60;
+let worker = null, asked = null, askedAt = 0, askedFrames = 0, askId = 0;
+function toPage(why) { if (worker) worker.terminate(); worker = null; asked = null; lastPaint = 0; fly.painter = "page"; fly.painterWhy = why; }
+if (wantWorker) {
+    try {
+        worker = new Worker("/ui/flyPaintWorker.mjs", { type: "module", name: "fly-paint" });
+        fly.painter = "worker"; fly.painterWhy = "";
+        worker.addEventListener("error", (e) => { e.preventDefault(); toPage("the worker failed: " + String(e.message || "it could not be loaded").slice(0, 160)); });
+        worker.addEventListener("messageerror", () => toPage("the worker's answer could not be read"));
+        worker.addEventListener("message", (e) => {
+            const r = e.data;
+            if (!asked || r.id !== asked.id) return;
+            if (r.error) { toPage("the worker's painter threw: " + r.error); return; }
+            const a = performance.now(), q = asked; asked = null;
+            draw(r, q.size); fly.workerMs += r.ms;
+            shown(r, q, performance.now() - a);
+        });
+    } catch (e) { toPage("no worker here: " + String((e && e.message) || e).slice(0, 160)); }
 }
 
 function current(now) {
@@ -81,20 +107,33 @@ function current(now) {
     return drive.stateAt(now);
 }
 
+// the picture of question `q` is on the canvas: say so. `ms` is what it cost this page's own thread.
+function shown(r, q, ms) {
+    const s = q.s;
+    paintMs += ms; frames++; fly.worstMs = Math.max(fly.worstMs, ms);
+    fly.glow = q.glow; fly.glowOn = q.glowOn;
+    fly.state = s.state; fly.source = s.source; fly.tick = s.tick; fly.gait = s.gait; fly.hash = r.hash; fly.frames = frames; fly.paintMs = paintMs; fly.wallMs = performance.now() - t0Wall; fly.covered = r.covered / (q.size * q.size); fly.size = q.size; fly.replay = q.replayName; fly.t = q.t; fly.cam = q.camName;
+    if (!readyFlagged) { readyFlagged = true; fly.ready = true; window.__flyReady = true; document.body.dataset.fly = "ready"; }
+    const now = performance.now();
+    if (!embed && now - statusAt > 200) { statusAt = now; document.getElementById("status").textContent = `${s.state}  (${s.source}${s.tick >= 0 ? ", tick " + s.tick : ""})  ${r.covered} px covered, ${((fly.painter === "worker" ? fly.workerMs : paintMs) / frames).toFixed(1)} ms a frame, painted ${fly.painter === "worker" ? "in a worker" : "on the page"}`; }
+}
+
 function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) return;
+    if (asked) { if (++askedFrames > WORKER_WAIT_FRAMES && now - askedAt > WORKER_WAIT_MS) toPage(`the worker was silent for ${WORKER_WAIT_MS / 1000} s`); else return; }
     const s = current(now), moving = s.state !== "rest", gap = moving ? 66 : 250;
     if (now - lastPaint < gap) return;
     const size = paintSize(), t = (now - s.t0) / 1000;
     // the glow: only while a replay of a trained real-circuit episode is on its tick, and only when asked for
     const lit = glowOn && replayGlow && s.source === "replay" && s.tick >= 0 && s.tick < replayGlow.eyeL.length;
-    const a = performance.now(), r = paint(s.state, t, s.gait, size, null, lit ? FG.tintOf(replayGlow, s.tick) : null);
-    paintMs += performance.now() - a; frames++; lastPaint = now;
-    fly.glow = lit ? { eyeL: replayGlow.eyeL[s.tick], eyeR: replayGlow.eyeR[s.tick], thorax: replayGlow.thorax[s.tick] } : null; fly.glowOn = glowOn;
-    fly.state = s.state; fly.source = s.source; fly.tick = s.tick; fly.gait = s.gait; fly.hash = r.hash; fly.frames = frames; fly.paintMs = paintMs; fly.wallMs = performance.now() - t0Wall; fly.covered = r.covered / (size * size); fly.size = size; fly.replay = replayName; fly.t = t; fly.cam = camName;
-    if (!readyFlagged) { readyFlagged = true; fly.ready = true; window.__flyReady = true; document.body.dataset.fly = "ready"; }
-    if (!embed && now - statusAt > 200) { statusAt = now; document.getElementById("status").textContent = `${s.state}  (${s.source}${s.tick >= 0 ? ", tick " + s.tick : ""})  ${r.covered} px covered, ${(paintMs / frames).toFixed(1)} ms a frame`; }
+    const tint = lit ? FG.tintOf(replayGlow, s.tick) : null, glow = lit ? { eyeL: replayGlow.eyeL[s.tick], eyeR: replayGlow.eyeR[s.tick], thorax: replayGlow.thorax[s.tick] } : null, q = { s, t, size, glow, camName, glowOn, replayName };
+    const a = performance.now(); lastPaint = now;
+    if (worker) {
+        q.id = ++askId; asked = q; askedAt = now; askedFrames = 0;
+        worker.postMessage({ id: q.id, state: s.state, t, gait: s.gait, size, cam, tint });
+        const ms = performance.now() - a; paintMs += ms; fly.worstMs = Math.max(fly.worstMs, ms);
+    } else { const r = paint(s.state, t, s.gait, size, null, tint); shown(r, q, performance.now() - a); }
     // after a long idleness the fly acts out a recorded episode (the page says "replay")
     if (drive.wantReplay(now)) { const all = [...FA.EPISODES, ...FA.TRAINED_PICKER]; startReplay(all[(frames + Math.floor(now / 1000)) % all.length], now); }
 }

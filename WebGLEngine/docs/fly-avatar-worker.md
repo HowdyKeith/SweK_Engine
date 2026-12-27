@@ -36,3 +36,23 @@ F1: WB1 reads under 0.3 percent at rest and under 1 percent in the replay, here 
 ## 5. What this will not say
 
 It does not make the fly cheaper: the same work is done on another core. It does not say how smooth the start page feels; nobody has measured that.
+
+## 6. Score (sandbox, 2026-12-27; the rig is still to be read)
+
+Every hard row holds here (`tools/ship/flyAvatarWorker-selfcheck.mjs`, 17 checks).
+
+| what | page's own thread, painting by itself | page's own thread, with the worker |
+|---|---|---|
+| share of the time in a replay | 3.53 percent | 0.16 percent |
+| slowest picture of a replay | 4.30 ms | 0.20 ms |
+| share of the time at rest | 3.66 percent (Round Q's reading) | 0.03 percent |
+
+F1 and F2 held here (an earlier run of the same check read 0.05 and 0.23 percent, slowest 1.50 ms). F3 held: 2.33 ms a picture in the worker, 2.36 ms on the page.
+
+Said plainly:
+
+* The first reading of WA1 was red by the check's own fault: it took its pictures "at rest" after the sixth second, when the fly had begun to groom. The pictures were right. They are taken from a page just opened now.
+* One planted fault of sixteen was not seen at first (the pace was not sent to the worker); a row was added for it.
+* `window.__fly.paintMs` counts the page's thread only, so Round Q's 10 percent row (QC4) now reads the page's share and not the painter's work. The bound was not moved.
+* The two paint probes open the page with `?worker=0`, and four gates that pin fly-avatar.html by sha-256 carry its new one.
+* At load the page asks for the worker and, in it, for the body and the painter again: four more small requests from the same origin.

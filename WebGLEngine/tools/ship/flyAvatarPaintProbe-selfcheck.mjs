@@ -78,8 +78,9 @@ const bigPart = (p) => { const c = [["the steady painter", p.steadyPainter], ["t
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // the files the avatar runs, pinned as they were before this round (PH1), and the register as committed
+// 2026-12-27: fly-avatar.html's own line moved once, on Keith's word ("do The painted fly at rest item"): it paints in a worker now, the same pictures (docs/fly-avatar-worker.md); the six modules did not move
 const PINS = {
-    "fly-avatar.html": "2e8294d1789fecfdb8d80536cda399c4511dd7cbf6006f9861aaf3ed6ab5dad3",
+    "fly-avatar.html": "b25728e54672e77bd5ed1b84fd97c868f19c85d0375282be8a4c6fdcc79718c4",
     "render/flyBody.mjs": "47431d276bc33754b67bd9647d7f033c3942d596b37de8a24dd9e66289ff0880",
     "render/flyPaint.mjs": "8bcca92c6d8be58ff3b7b401e414a88ed8602920c5f7822cc12d0fec912fa3b2",
     "render/flyActivity.mjs": "a2124c763e80ea266fb04e00bba0c5c0a58a64879889557ff6bcc3df7bca7d2f",
@@ -196,7 +197,7 @@ else {
             const ctx = await b.newContext({ viewport: { width: 143, height: 210 } }), page = await ctx.newPage(), rec = { errors: [], outside: [], urls: [] };
             await ctx.addInitScript(INSTRUMENT);
             watch(page, origin, rec);
-            await page.goto(`${origin}/fly-avatar.html?embed=1`);
+            await page.goto(`${origin}/fly-avatar.html?embed=1&worker=0`);   // 2026-12-27: the page paints in a worker now (docs/fly-avatar-worker.md); worker=0 is the painting this probe was registered on
             const ready = await page.waitForFunction(() => window.__flyReady === true, null, { timeout: 30000 }).then(() => true, () => false);
             ok("the instrumented page became ready (window.__flyReady) within 30 s, so the series below is the page's and not a timeout's", ready);
             if (!ready) throw new Error("the instrumented page never became ready; there is nothing to read");

@@ -63,8 +63,9 @@ const thrown = (f) => { try { f(); return ""; } catch (e) { return String((e && 
 
 // ---- the pins ----
 const PIN = { "vendor/flybody/fly.json": "bbd129b4f825ed8d7b84ee9a2cbf947927d3a362032a793354634d0691bec9ac", "vendor/flybody/fly.bin": "52f5f28fdeffed9f4f287e6e8696637316d542a9c1504c5ffd82a6af56d559bd", "vendor/flybody/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4" };
+// 2026-12-27: fly-avatar.html's own line moved once, on Keith's word ("do The painted fly at rest item"): it paints in a worker now, the same pictures (docs/fly-avatar-worker.md); the six modules did not move
 const TODAYS_FLY = {
-    "fly-avatar.html": "2e8294d1789fecfdb8d80536cda399c4511dd7cbf6006f9861aaf3ed6ab5dad3", "render/flyBody.mjs": "47431d276bc33754b67bd9647d7f033c3942d596b37de8a24dd9e66289ff0880", "render/flyPaint.mjs": "8bcca92c6d8be58ff3b7b401e414a88ed8602920c5f7822cc12d0fec912fa3b2",
+    "fly-avatar.html": "b25728e54672e77bd5ed1b84fd97c868f19c85d0375282be8a4c6fdcc79718c4", "render/flyBody.mjs": "47431d276bc33754b67bd9647d7f033c3942d596b37de8a24dd9e66289ff0880", "render/flyPaint.mjs": "8bcca92c6d8be58ff3b7b401e414a88ed8602920c5f7822cc12d0fec912fa3b2",
     "render/flyActivity.mjs": "a2124c763e80ea266fb04e00bba0c5c0a58a64879889557ff6bcc3df7bca7d2f", "render/flyGlow.mjs": "e3b6da0a6a526c4331f85a3dc9effb9cf5771bb381451800c3a750ce326ccb82", "ui/flyAvatarDrive.mjs": "accdebf5fa3066cee44dc4872669a6aca835691aaf0dcd8ae3f41057aa29e373", "ui/flyAvatarText.mjs": "430d6b554967b440615f3a7c2e7fd1fd86921fea7e4be5084341d72395dcdf01",
 };
 const REGISTER = "f20f80d86bf33456ecf307d001e7b31bbc13ef18266fc5b7b4744bca2b4b4a0b";
