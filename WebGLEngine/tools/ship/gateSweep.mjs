@@ -18198,6 +18198,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "one gate, 17 rows, in headless Chromium: the pictures on the page's canvas against the modules' own at rest, in a replay, glowing and at twice the pace; what they cost the page's thread; and the page painting by itself where the worker's file is missing, silent or breaks. Sixteen faults planted, each red by name; one was 0 red first and has a row of its own now.",
     }),
+    since714: Object.freeze({
+        at: "The engine page's slow frames, 2026-12-27 (docs/frame-hitch.md; claude/sweet-lovelace-8leivh)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/waterTiles-selfcheck.mjs",
+            "tools/ship/frameHitchRun-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the water's tiles, kept and looked at again only where the ground changed, against the whole walk it used to make twice a second (15 rows, sixteen faults planted, two 0 red first and mended); and a peer job's gate that writes down every frame of the engine page and names what ran in the slow ones, of which a sweep holds the register, the rule and the reader (4 rows, four faults).",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

@@ -10341,6 +10341,7 @@ window.water = {
     depthFade: (v) => { waterRenderer.setDepthFade(v); console.log("[water] depthFade", waterRenderer._depthFade, "(higher = goes opaque-blue sooner)"); },
     ssr:       (v) => { waterRenderer._ssrStrength = Math.max(0, +v || 0); console.log("[water] SSR strength", waterRenderer._ssrStrength); },
     sparkle:   (v) => { waterRenderer.setCaustics(v === false ? 0 : v); console.log("[water] surface caustic sparkle", waterRenderer._causticStrength); return waterRenderer._causticStrength; },
+    tiles:     () => ({ tops: waterRenderer._tiles.tops, sides: waterRenderer._tiles.sides, walked: waterRenderer._tiles.walked }),   // 2026-12-27: what render/waterTiles.mjs keeps
     state:     () => ({ refraction: waterRenderer._refractStrength, depthFade: waterRenderer._depthFade, ssr: waterRenderer._ssrStrength, sparkle: waterRenderer._causticStrength }),
 };
 

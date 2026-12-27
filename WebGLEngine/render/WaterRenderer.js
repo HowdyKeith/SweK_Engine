@@ -16,11 +16,10 @@
 // excluded from the greedy mesh; otherwise we'd double-render
 // (opaque blocks underneath, animated surface on top).
 //
-// Throttle: collect() walks every voxel of every chunk to find
-// water; called every collectInterval ms (default 100 = 10Hz). At
-// typical scene scale (81 chunks × 16x64x16 voxels = ~1.3M reads
-// per scan) this is fine; for larger worlds add a "chunk has water?"
-// dirty flag.
+// Throttle: collect() is called every collectInterval ms and looks
+// only at chunks that changed since (render/waterTiles.mjs).
+
+import { WaterTiles } from "./waterTiles.mjs";
 
 const VS = `#version 300 es
 layout(location=0) in vec3 aPos;        // unit quad vertex
@@ -263,8 +262,6 @@ const QUAD_VERTS = new Float32Array([
 ]);
 
 const INSTANCE_FLOATS = 3;
-const VOXEL_WATER = 10;
-const VOXEL_FLOWING_WATER = 11;
 
 // Round 262 — side-face rendering. Static vertical unit quad in the
 // XY plane (z=0). The vertex shader rotates it to face ±X or ±Z based
@@ -365,29 +362,22 @@ export class WaterRenderer {
         this._meshedChunks = null;   // v511 — set to the voxel renderer's mesh Map; gates water on land being drawn
         this.amplitude       = opts.amplitude ?? 0.32;   // was 0.18 — more visible chop
         this._amplitudeBoost  = 1.0;                       // weather-driven multiplier
-        // Round 316 — bumped from 100ms (10Hz) to 250ms (4Hz). Round
-        // 317 — bumped to 500ms (2Hz). The collect() pass loops every
-        // voxel in every chunk (169 chunks × 16k voxels = 2.7M reads)
-        // to find water surfaces; on a 167-chunk world it takes
-        // ~28-57ms. The wave animation itself is GPU-side via uTime
-        // so visual smoothness is unaffected — only the surface-list
-        // refresh slows. v316 at 4Hz still cost ~28ms/frame mean; v317
-        // at 2Hz expected ~14ms/frame mean. Override via
-        // window.engineConfig.waterCollectIntervalMs.
+        // Twice a second. Rounds 316 and 317 slowed this from 10 Hz because collect() cost 28 to 57 ms each time;
+        // it costs next to nothing now unless the ground changed, but the pace is as it was.
+        // Override via window.engineConfig.waterCollectIntervalMs.
         this.collectInterval = opts.collectInterval
-            ?? (typeof window !== "undefined" && window.engineConfig?.waterCollectIntervalMs)
+            ?? (typeof window !== "undefined" ? window.engineConfig?.waterCollectIntervalMs : undefined)
             ?? 500;
         this.lastCollect     = 0;
+        this._tiles          = new WaterTiles();
 
         this.instanceCount = 0;
         this.capacity = 256;
-        this._instanceData = new Float32Array(this.capacity * INSTANCE_FLOATS);
 
         // Round 262 — separate buffer for side faces (per-instance
         // includes a faceIdx in .w). Sized independently of top tiles.
         this.sideInstanceCount = 0;
         this.sideCapacity = 256;
-        this._sideInstanceData = new Float32Array(this.sideCapacity * SIDE_INSTANCE_FLOATS);
 
         this._init();
     }
@@ -456,7 +446,7 @@ export class WaterRenderer {
         // Per-instance water positions
         const instBuf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, this._instanceData.byteLength, gl.STREAM_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER, this.capacity * INSTANCE_FLOATS * 4, gl.STREAM_DRAW);
         gl.enableVertexAttribArray(1);
         gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
         gl.vertexAttribDivisor(1, 1);
@@ -491,7 +481,7 @@ export class WaterRenderer {
 
         const sideInstBuf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, sideInstBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, this._sideInstanceData.byteLength, gl.STREAM_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER, this.sideCapacity * SIDE_INSTANCE_FLOATS * 4, gl.STREAM_DRAW);
         gl.enableVertexAttribArray(1);
         gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
         gl.vertexAttribDivisor(1, 1);
@@ -507,9 +497,8 @@ export class WaterRenderer {
         let cap = this.capacity;
         while (cap < needed) cap *= 2;
         this.capacity = cap;
-        this._instanceData = new Float32Array(cap * INSTANCE_FLOATS);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.instanceBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, this._instanceData.byteLength, gl.STREAM_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER, cap * INSTANCE_FLOATS * 4, gl.STREAM_DRAW);
     }
 
     // Round 262 — side-instance capacity grower.
@@ -519,107 +508,25 @@ export class WaterRenderer {
         let cap = this.sideCapacity;
         while (cap < needed) cap *= 2;
         this.sideCapacity = cap;
-        this._sideInstanceData = new Float32Array(cap * SIDE_INSTANCE_FLOATS);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.sideInstanceBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, this._sideInstanceData.byteLength, gl.STREAM_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER, cap * SIDE_INSTANCE_FLOATS * 4, gl.STREAM_DRAW);
     }
 
-    // Walk all chunks. Emit instances for TOP-SURFACE water voxels
-    // (those whose cell directly above is NOT also water — avoids
-    // overdrawing a wave quad for every cell of a deep water column)
-    // and SIDE-FACE water voxels (round 262 — those with one or more
-    // horizontal neighbors that are air, so the sides of a water
-    // column are visible against surrounding air gaps).
+    // The tiles of the water's surface and the panes on its open sides, found by render/waterTiles.mjs, which looks
+    // again only at chunks whose blocks changed (2026-12-27; it was every block of every chunk, twice a second).
+    // A chunk's water waits for its LAND mesh (v511): _meshedChunks is the voxel renderer's mesh Map. Nothing moved,
+    // nothing is sent to the card.
     collect() {
-        const world = this.world;
-        const tmp = [];
-        const sideTmp = [];
-
-        // Helper: read neighbor voxel handling cross-chunk lookup.
-        // v465 — returns -1 (NOT 0/air) when the adjacent chunk isn't loaded.
-        // A side face is only emitted for genuine air (=== 0); the ocean fill
-        // never leaves a real air-edge inside loaded terrain, so every "water
-        // wall" was actually the loaded-world / streaming boundary. Returning
-        // -1 there suppresses those walls while still drawing real edges
-        // (e.g. a flowing-water column / future waterfall) against true air.
-        const readNeighbor = (chunk, S, lx, ly, lz) => {
-            if (ly < 0) return 0;
-            if (lx >= 0 && lx < S && lz >= 0 && lz < S) {
-                return chunk.get(lx, ly, lz);
-            }
-            const adjCx = chunk.cx + Math.floor(lx / S);
-            const adjCz = chunk.cz + Math.floor(lz / S);
-            const adj = world.chunks.get(`${adjCx},${adjCz}`);
-            if (!adj) return -1;
-            const wlx = ((lx % S) + S) % S;
-            const wlz = ((lz % S) + S) % S;
-            return adj.get(wlx, ly, wlz);
-        };
-
-        for (const chunk of world.chunks.values()) {
-            // v511 — don't render a chunk's water until its LAND mesh exists.
-            // Terrain meshes on a worker (async) while water reads voxel data
-            // directly (instant), so without this gate water shows through
-            // not-yet-drawn land on load. _meshedChunks is the voxel renderer's
-            // mesh Map (keyed by chunk._key); absent = land not drawn yet.
-            if (this._meshedChunks && chunk._key != null && !this._meshedChunks.has(chunk._key)) continue;
-            const S = chunk.size;
-            const H = chunk.height;
-            const ox = chunk.cx * S;
-            const oz = chunk.cz * S;
-
-            for (let x = 0; x < S; x++) {
-                for (let z = 0; z < S; z++) {
-                    for (let y = 0; y < H; y++) {
-                        const v = chunk.get(x, y, z);
-                        if (v !== VOXEL_WATER && v !== VOXEL_FLOWING_WATER) continue;
-
-                        // TOP SURFACE — skip if water above (interior column)
-                        const above = (y + 1 < H) ? chunk.get(x, y + 1, z) : 0;
-                        if (above !== VOXEL_WATER && above !== VOXEL_FLOWING_WATER) {
-                            tmp.push(ox + x, y, oz + z);
-                        }
-
-                        // SIDE FACES (round 262) — emit one per horizontal
-                        // neighbor that is air. Solid neighbors (stone etc.)
-                        // already block the view via their own draw, so we
-                        // only need water sides where the neighbor is air.
-                        // 4 face indices: 0=+X, 1=-X, 2=+Z, 3=-Z.
-                        const nPx = readNeighbor(chunk, S, x + 1, y, z);
-                        if (nPx === 0) sideTmp.push(ox + x, y, oz + z, 0);
-                        const nMx = readNeighbor(chunk, S, x - 1, y, z);
-                        if (nMx === 0) sideTmp.push(ox + x, y, oz + z, 1);
-                        const nPz = readNeighbor(chunk, S, x, y, z + 1);
-                        if (nPz === 0) sideTmp.push(ox + x, y, oz + z, 2);
-                        const nMz = readNeighbor(chunk, S, x, y, z - 1);
-                        if (nMz === 0) sideTmp.push(ox + x, y, oz + z, 3);
-                    }
-                }
-            }
-        }
-
-        // Upload top instances
-        const count = tmp.length / 3;
-        this._ensureCapacity(count);
-        for (let i = 0; i < tmp.length; i++) this._instanceData[i] = tmp[i];
-        this.instanceCount = count;
-        const gl = this.gl;
+        const gl = this.gl, tiles = this._tiles;
+        if (!tiles.gather(this.world, this._meshedChunks)) return;
+        this.instanceCount = tiles.tops.length / INSTANCE_FLOATS;
+        this._ensureCapacity(this.instanceCount);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.instanceBuf);
-        gl.bufferSubData(
-            gl.ARRAY_BUFFER, 0,
-            this._instanceData.subarray(0, count * INSTANCE_FLOATS)
-        );
-
-        // Upload side instances (round 262)
-        const sideCount = sideTmp.length / SIDE_INSTANCE_FLOATS;
-        this._ensureSideCapacity(sideCount);
-        for (let i = 0; i < sideTmp.length; i++) this._sideInstanceData[i] = sideTmp[i];
-        this.sideInstanceCount = sideCount;
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, tiles.tops);
+        this.sideInstanceCount = tiles.sides.length / SIDE_INSTANCE_FLOATS;
+        this._ensureSideCapacity(this.sideInstanceCount);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.sideInstanceBuf);
-        gl.bufferSubData(
-            gl.ARRAY_BUFFER, 0,
-            this._sideInstanceData.subarray(0, sideCount * SIDE_INSTANCE_FLOATS)
-        );
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, tiles.sides);
     }
 
     // Throttled collect — re-scans water positions only every collectInterval ms.
