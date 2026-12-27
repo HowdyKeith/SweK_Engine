@@ -6107,7 +6107,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-garden-calm-fly-hard-cases",
-        blocker: "OPEN -- a registered round in the sandbox, about twenty minutes of flights.",
+        blocker: "OPEN -- TAKEN 2026-12-27 by branch claude/wizardly-einstein-wr30pd (Keith: \"Let's do all 6 items.\"). a registered round in the sandbox, about twenty minutes of flights.",
         what: "A fly on a swaying branch is calm now and still flees (brain/flyCalm.mjs, section 5 of the note: 11 of 14; the page's rule is section 16's HUSH now, fly that). Where does it still fail? A pale predator seen from the branch was fled from in 6 of 10; three cases were not flown at all. And the roaming fly misses one that comes just as it turns itself round, since its looming cells start afresh in every step of a quick turn (section 17.6, garden 964).",
         how: "Fresh trees (not 301 to 310 or 401 to 410). Fly: a predator that comes behind leaves or straight from in front; one that comes in the first half second after the fly lands, when it is still startled by the wind; and pale ones at 10 m/s. One change to try: a level for each cell or for its neighbourhood, where today one level serves the whole eye, "
             + "so that a tree on one side does not dull the other. (On practice trees a level for each cell alone did badly; a neighbourhood was not tried.)",
@@ -7276,7 +7276,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-door-to-the-rain-garden",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "OPEN -- TAKEN 2026-12-27 by branch claude/wizardly-einstein-wr30pd (Keith: \"Let's do all 6 items.\"). FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
         what: "A door in Avatar Town leads to the rain garden, where a trained fly roams.",
         how: "One more row in DOORS (world/townPlaces.mjs) for /rain-garden.html, with a spot of its own that blocks no street or path; townWorld-selfcheck holds the doors. The garden needs WebGPU, so the door says so where there is none.",
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",
@@ -7297,7 +7297,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bridge-only-for-its-own-pages",
-        blocker: "OPEN -- FOR ANOTHER CHAT; mark the row TAKEN with your branch first. Keith, 2026-12-26: \"Lets backlog that item so a different chat can fix that\".",
+        blocker: "OPEN -- TAKEN 2026-12-27 by branch claude/wizardly-einstein-wr30pd (Keith: \"Let's do all 6 items.\"). FOR ANOTHER CHAT; mark the row TAKEN with your branch first. Keith, 2026-12-26: \"Lets backlog that item so a different chat can fix that\".",
         what: "Two halves of one question, who may use the bridge. (1) No other website that is open in the owner's browser can use it. Today it does what any page asks, except for the terminal, the password, and the lamps and films of Avatar Town, and it lets any page read what it answers. (2) A SweK peer outside the home network can connect to Avatar Town.",
         how: "(1) ai-bridge/fromHere.js tells a page of this bridge from a page of any other site; the terminal and the password ask it since 2026-12-25 (server.js), and so does routes/town.js. Asked at the very top of the request handler, beside tunnelVisitor.stop, for everything that is not a GET, and in the sockets' verifyClient, it would close the rest of what is done; for what is read, Access-Control-Allow-Origin has to stop saying * to everybody. What has to go on working is to be settled first and then held by a gate: programs, which name no page (VBA, curl, the Raycast extension, another SweK box); a page of another SweK box on the home network that asks this one from the browser; a page served on another port of this computer; and a page opened as a file, whose origin is \"null\", which any website can put on by means of a sandboxed frame, so that letting files in lets everybody in. Browsers have begun to ask before a public site may reach the home network; that is a second lock and not this one. What it costs was put to Keith on 2026-12-25, before he asked for the fix: programs and other SweK machines go on working, and a page opened as a file, or served by another machine or on another port, can no longer work this bridge from the browser. (2) Left unspecced on purpose: \"don't spec that out, the other chat can do that\".",
         why: "Found on 2026-12-25 while Town TV was made ready for YouTube: a socket knows no same-origin rule, so any site could have put its own picture on the owner's channel, and any site could switch the terminal on and type in it. Those two are closed; the rest waited for Keith, who wants it closed too. A bridge with a home of its own was asked as another website would ask it, that same day: /github/repo/delete and /github/publish want nothing but a saved token, so where there is one any site could delete a repository or publish in Keith's name; /install/exec takes whatever is in the install list; /github/config tells the end of the token. Asked again on v4953 (2026-12-26): the same. The second half is Keith's, that day: \"I also want that item to include having outside Lan swek peer able to connect to avatar town\".",
@@ -7364,7 +7364,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "trees-you-bump-into",
-        blocker: "OPEN -- not started.",
+        blocker: "OPEN -- TAKEN 2026-12-27 by branch claude/wizardly-einstein-wr30pd (Keith: \"Let's do all 6 items.\"). not started.",
         what: "The land's trees (render/landTrees.mjs, on by default since v4953) are scenery: a walker goes straight through the trunk, and in first person a treetop can fill the whole view.",
         how: "Make trunks solid for whoever walks (camera/camera.js, simulation/FPSShooter.js and the bots' ground test), from the same formula: LandTrees.of(cx, cz) gives a chunk's trees, and near() leaves out those whose ground was dug away or built on, so ask it the same way. Fade or leave out a crown while the camera is inside it. Trees stay formula only, with nothing stored. "
             + "Keep the clearing in the middle of the world (CLEARING, 12 blocks), where walkers start. Photograph the demos of the menu that use the land (fps, fp_control, wildlife, cruise, ogre, kaiju, world) before and after.",
@@ -7372,7 +7372,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "release-check-workflow",
-        blocker: "OPEN -- not started. The same fault is named at the end of v4953-left-red-checks, if that row is here; close it in both.",
+        blocker: "OPEN -- TAKEN 2026-12-27 by branch claude/wizardly-einstein-wr30pd (Keith: \"Let's do all 6 items.\"). not started. The same fault is named at the end of v4953-left-red-checks, if that row is here; close it in both.",
         what: ".github/workflows/release.yml, which unpacks each published release on Windows, macOS and Linux, has ended red on v4948 to v4953 at least; its last green run was on 2026-09-08. The release's zip itself is there and is not in question.",
         how: "Two causes were named by the chat that published v4953, neither tried yet: the version is read from the first ENGINE_VERSION in main.js, which is an old note in a comment (anchor the pattern to the start of a line; it is read in two places), and the Windows step calls unzip, which GitHub's Windows machine does not have. Read the last run's log first. "
             + "A fix can be tried on a branch only if the workflow can be started by hand there; if not, say so and wait for the next release's run.",
