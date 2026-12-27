@@ -92,3 +92,59 @@ These numbers were seen before registering, and the setups below were chosen fro
 **What it will not say.** Jets, seven attackers or more, the GPU Brain's battleship hand, the five pilots not trained to fight, `middle` and `perfect` are not flown. How the page would look with seven windows is not a question for this round.
 
 **Cost:** 15360 fights, about twenty minutes in four parallel shares. The tool will be `tools/ship/bomberSixAttackers.mjs`. Its output, `brain/rig-results/bomber-six-attackers.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-27 (read once, `node tools/ship/bomberSixAttackers.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The practice was flown again with the tool and gave all fifteen totals for these setups as they stand in the table above, so its lost output is not missed. Forty-seven sabotages went red by name and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 15360 fights.** No arm was unflyable, no bomber fell, and eighteen were rammed. Bombers shot down of 256 (survivors in brackets):
+
+| setup | beam | behind | head-on | mixed | down of 1024 | fair? |
+|---|---|---|---|---|---|---|
+| **BF-GPU6-REGULAR** | 97 (159) | 149 (107) | 107 (148) | 107 (149) | **460** | **yes** |
+| BF-GPU5-REGULAR | 36 (220) | 100 (156) | 55 (200) | 81 (175) | 272 | **yes** |
+| BF-GPU3-REGULAR | 0 (256) | 30 (226) | 6 (249) | 19 (237) | 55 | no |
+| **BF-GPU6-ACE** | 131 (125) | 163 (93) | 69 (186) | 96 (160) | **459** | **yes** |
+| BF-GPU5-ACE | 62 (194) | 102 (154) | 32 (224) | 79 (177) | 275 | **yes** |
+| BF-GPU3-ACE | 0 (256) | 23 (233) | 3 (253) | 18 (238) | 44 | no |
+| **SF-GPU6-REGULAR** | 83 (173) | 151 (105) | 113 (142) | 115 (141) | **462** | **yes** |
+| SF-GPU5-REGULAR | 34 (222) | 104 (152) | 44 (211) | 84 (172) | 266 | **yes** |
+| SF-GPU3-REGULAR | 0 (256) | 26 (230) | 4 (251) | 18 (238) | 48 | no |
+| **SF-GPU6-ACE** | 160 (96) | 183 (73) | 78 (177) | 123 (133) | **544** | **yes** |
+| SF-GPU5-ACE | 86 (170) | 123 (133) | 28 (228) | 107 (149) | 344 | **yes** |
+| SF-GPU3-ACE | 0 (256) | 24 (232) | 4 (252) | 20 (236) | 48 | no |
+| **BG-FLY6-REGULAR** | 28 (228) | 73 (183) | 186 (67) | 82 (172) | **369** | **yes** |
+| BG-FLY5-REGULAR | 6 (250) | 23 (233) | 171 (83) | 25 (231) | 225 | no |
+| BG-FLY3-REGULAR | 0 (256) | 2 (254) | 88 (165) | 2 (254) | 92 | no |
+
+| setup | attackers lost a fight | of them by running into something | hits per hundred rounds | length, median by start |
+|---|---|---|---|---|
+| **BF-GPU6-REGULAR** | 4.93 | 0.15 | 5.08 | 25 to 166 s |
+| BF-GPU5-REGULAR | 4.40 | 0.10 | 4.66 | 26 to 164 s |
+| BF-GPU3-REGULAR | 2.91 | 0.01 | 4.02 | 22 to 121 s |
+| **BF-GPU6-ACE** | 5.02 | 0.14 | 5.20 | 25 to 164 s |
+| BF-GPU5-ACE | 4.46 | 0.10 | 4.80 | 26 to 158 s |
+| BF-GPU3-ACE | 2.93 | 0.01 | 4.10 | 14 to 27 s |
+| **SF-GPU6-REGULAR** | 4.93 | 0.15 | 5.01 | 25 to 165 s |
+| SF-GPU5-REGULAR | 4.40 | 0.10 | 4.60 | 26 to 163 s |
+| SF-GPU3-REGULAR | 2.92 | 0.02 | 4.00 | 17 to 28 s |
+| **SF-GPU6-ACE** | 4.85 | 0.14 | 4.97 | 26 to 164 s |
+| SF-GPU5-ACE | 4.35 | 0.10 | 4.60 | 27 to 158 s |
+| SF-GPU3-ACE | 2.93 | 0.02 | 3.97 | 14 to 27 s |
+| **BG-FLY6-REGULAR** | 4.53 | 0.06 | 5.28 | 9 to 33 s |
+| BG-FLY5-REGULAR | 4.13 | 0.04 | 4.89 | 9 to 32 s |
+| BG-FLY3-REGULAR | 2.78 | 0.01 | 4.46 | 11 to 30 s |
+
+**THE READINGS:**
+1. **SIX ARE A FAIR FIGHT IN ALL FIVE.** Closest: BG-FLY6-REGULAR, 28 down from the beam, where 24 are needed. The other four have at least 69 down and 73 surviving from every start.
+2. "FIVE ARE NOT ENOUGH": **NOT SHOWN.** Five of the GPU Brain's are fair in all four of their fights: 272, 275, 266 and 344 of 1024, where 256 are needed. Five of the fruit fly's are not: 225, six of them from the beam.
+3. **TODAY'S THREE ARE NOT FAIR:** 44 to 92 of 1024.
+4. **SIX ARE NEARER TO EVEN THAN FIVE** in each of the five. Even is 512: six bring down 460, 459, 462, 544 and 369.
+
+**What it means (per the meaning written first).**
+- **For the GPU Brain's trainers against either of the fruit fly's hands, at `regular` and at `ace`,** both five and six are fair. The page could send five with its limit as it is: the bomber then wins about three fights in four, and two in three against SHIPFLY at `ace`. With six it is close to even, 45 to 53 of 100, but the limit has to go from five to six.
+- **For the fruit fly's trainers against GPUNET at `regular`** six are fair and five are not. The page could send six there only with the limit at six.
+- **2 is not shown:** the limit of five stands in the way of one fight of the five, and of an even one in the other four.
+- Changing the page is Keith's call.
+
+**The expectations were on the right side but for one:** SF-GPU5-REGULAR was given 34 for fair and is, by 10 of 1024.
