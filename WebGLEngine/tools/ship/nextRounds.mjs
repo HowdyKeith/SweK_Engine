@@ -6942,6 +6942,13 @@ export const NEXT_ROUNDS = [
         why: "They are the page's last choice for the guns without a fair fight, and its list points to the worst sight for them.",
     },
     {
+        id: "bomber-six-attackers",
+        blocker: "OPEN -- REGISTERED 2026-12-27 (docs/BOMBER-SIX-ATTACKERS.md): six, five and today's three trainers where three are nearly no fight: the GPU Brain's against the fruit fly's two trained gunners' hands behind the regular and ace sights, and the fruit fly's against the GPU Brain's hand trained for the bomber behind regular; beam, stern, head-on and mixed; seeds 15901-16156; not yet flown",
+        what: "bomber.html allows five attackers at the most and sends three in these fights. On practice seeds three bring down 5 to 9 of 128 bombers, five 31 to 45, on the edge of fair, and six 45 to 69.",
+        how: "Registered: sixty arms at 256 seeds, no engine or page change; whether six are fair, whether five are not enough, whether three are not fair and whether six are nearer to even, by rules written first.",
+        why: "Raising the page's limit is only worth it where five are not enough.",
+    },
+    {
         id: "bomber-ship-sights",
         blocker: "DONE -- read 2026-12-25 (docs/BOMBER-SHIP-SIGHTS.md, RESULT): all five readings shown. Seven new numbers are fair fights and today's seven are not: at middle four fruit fly trainers or five GPU Brain trainers against SHIPFLY (466 and 677 of 1024 bombers down) and five of either against SHIPGPU (417 and 477); against SHIPFLY five fruit fly trainers at regular and at ace (448 and 624); and three jets against SHIPGPU at regular (688). Two jets suit SHIPFLY at regular and ace and both hands at middle, and stay. Ace does no more than regular for SHIPFLY. ON THE PAGE since the same day (Keith: \"Put seven on the page\"): all seven",
         what: "With a hand trained in the battleship behind a sharper sight than green, bomber.html still sends three trainers or two jets. On practice seeds three trainers bring down 10 to 22 of 128 bombers, and four or five, where they are enough, 52 to 81.",
