@@ -32,6 +32,26 @@ export function lookup(w, h, fov = FOV) {
     });
 }
 
+/** The same for five square views of 90 degrees side by side in one picture: ahead, left, right, up, down (ui/flyQuake.js). The fly's frame is x front, y left, z up. */
+const FACES = [[[1, 0, 0], [0, -1, 0], [0, 0, 1]], [[0, 1, 0], [1, 0, 0], [0, 0, 1]], [[0, -1, 0], [-1, 0, 0], [0, 0, 1]], [[0, 0, 1], [0, -1, 0], [-1, 0, 0]], [[0, 0, -1], [0, -1, 0], [1, 0, 0]]];
+export function lookupFaces(size) {
+    const total = RING.reduce((a, s) => a + s[2], 0), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    return EYES.map((eye) => {
+        const at = new Int32Array(eye.n * RING.length).fill(-1), weight = new Float32Array(eye.n * RING.length), seen = new Float32Array(eye.n);
+        for (let k = 0; k < eye.n; k++) {
+            const d = [eye.dirs[3 * k], eye.dirs[3 * k + 1], eye.dirs[3 * k + 2]], right = unit(Math.hypot(d[0], d[1]) > 1e-6 ? [d[1], -d[0], 0] : [0, -1, 0]), up = [right[1] * d[2] - right[2] * d[1], right[2] * d[0] - right[0] * d[2], right[0] * d[1] - right[1] * d[0]];
+            RING.forEach(([x, y, g], s) => {
+                const v = [0, 1, 2].map((i) => d[i] + (x * right[i] + y * up[i]) * DEG);
+                let best = -1, depth = 0; FACES.forEach((f, i) => { const z = dot(v, f[0]); if (z > depth) { depth = z; best = i; } });   // behind all five: not seen
+                if (best < 0) return; const [, r, u] = FACES[best], px = Math.floor(size / 2 * (1 + dot(v, r) / depth)), py = Math.floor(size / 2 * (1 - dot(v, u) / depth));
+                if (px < 0 || py < 0 || px >= size || py >= size) return;
+                at[k * RING.length + s] = py * size * 5 + best * size + px; weight[k * RING.length + s] = g; seen[k] += g / total;
+            });
+        }
+        return { at, weight, seen };
+    });
+}
+
 const LINEAR = Float32Array.from({ length: 256 }, (_, i) => Math.pow(i / 255, 2.2));
 /** rgba: the picture's pixels. Gives the brightness each ommatidium gathers, 0..1 (linear), or -1 where less than half of its view is on the picture. */
 export function gatherRgba(rgba, table) {
@@ -46,7 +66,7 @@ export const SCALE = 3.45;
 export const placeOf = (e, k) => [(e ? 0.75 : 0.25) * WIDE + EYES[e].plane[2 * k] * SCALE, HIGH / 2 - EYES[e].plane[2 * k + 1] * SCALE];
 
 /** canvas: the picture as two eyes. draw(source) takes a video, a canvas or a bitmap. */
-export function createFlyView({ fov = FOV, doc = document } = {}) {
+export function createFlyView({ fov = FOV, faces = 0, doc = document } = {}) {
     const canvas = doc.createElement("canvas"), small = doc.createElement("canvas"); canvas.width = WIDE; canvas.height = HIGH;
     const g = canvas.getContext("2d"), s = small.getContext("2d", { willReadFrequently: true }), r = 5 * SCALE / Math.sqrt(3) * 0.96, hex = Array.from({ length: 6 }, (_, i) => [r * Math.cos((30 + 60 * i) * DEG), r * Math.sin((30 + 60 * i) * DEG)]); let table = null, key = "", wide = fov, last = null;
     function paint(values) {
@@ -70,10 +90,11 @@ export function createFlyView({ fov = FOV, doc = document } = {}) {
         /** The picture `w` pixels wide, for whatever else looks at it. */
         look(source, w) { const vw = source.videoWidth || source.width, vh = source.videoHeight || source.height; if (!(vw > 0 && vh > 0)) return null; const h = Math.max(4, Math.round(w * vh / vw)); return { data: grab(source, w, h), w, h }; },
         canvas, get fov() { return wide; }, set fov(v) { wide = Math.max(40, Math.min(150, +v || FOV)); }, get values() { return last; },
-        draw(source) {
+        /** inset: a picture to put small at the foot, such as what is ahead. */
+        draw(source, inset = null) {
             const w = source.videoWidth || source.width, h = source.videoHeight || source.height; if (!(w > 0 && h > 0)) return false;
-            const sw = SAMPLE_WIDE, sh = Math.max(2, Math.round(sw * h / w)), now = sw + "x" + sh + ":" + wide; if (now !== key) { key = now; table = lookup(sw, sh, wide); }
-            last = gatherRgba(grab(source, sw, sh), table); paint(last); mark(); return true;
+            const sw = faces ? 5 * faces : SAMPLE_WIDE, sh = faces || Math.max(2, Math.round(sw * h / w)), now = sw + "x" + sh + ":" + wide; if (now !== key) { key = now; table = faces ? lookupFaces(faces) : lookup(sw, sh, wide); }
+            last = gatherRgba(grab(source, sw, sh), table); paint(last); if (inset) g.drawImage(inset, 0, 0, faces, faces, WIDE / 2 - 64, HIGH - 132, 128, 128); mark(); return true;
         },
     };
 }
