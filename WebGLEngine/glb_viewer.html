@@ -50,6 +50,7 @@
 </div>
 <script type="module">
 import * as THREE from "three";
+import { isFile, onlyFiles } from "/ui/askedFile.mjs";   // 2026-12-27: a link may name a file, not a door of the bridge
 import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
 import { enableMeshopt } from "/vendor/three/jsm/libs/meshoptGltf.js";
 import { OrbitControls } from "/vendor/three/jsm/controls/OrbitControls.js";
@@ -85,7 +86,7 @@ scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x202028, 1.1));
 const dir = new THREE.DirectionalLight(0xffffff, 1.4); dir.position.set(3, 6, 4); scene.add(dir);
 const grid = new THREE.GridHelper(10, 20, 0x2a3550, 0x1a2238); grid.material.opacity = 0.5; grid.material.transparent = true; scene.add(grid);
 
-const loader = new GLTFLoader(); enableMeshopt(loader);
+const loader = new GLTFLoader(onlyFiles(new THREE.LoadingManager())); enableMeshopt(loader);
 const clock = new THREE.Clock();
 let mixer = null, current = null, root = null, clips = [], action = null;
 let skelHelper = null, showBones = false, loopOn = true, playing = true;
@@ -192,6 +193,7 @@ async function loadUrl(url) {
   if (!url) return;
   msg("fetching " + url + " …");
   try {
+    if (!isFile(url)) throw new Error("that address is not a file");
     const r = await fetch(url); if (!r.ok) throw new Error("HTTP " + r.status);
     await loadArrayBuffer(await r.arrayBuffer(), url.split("/").pop(), url.replace(/[^/]*$/, ""));
   } catch (e) { msg("fetch failed: " + (e?.message || e)); }

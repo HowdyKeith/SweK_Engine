@@ -93,7 +93,7 @@ window.songGlobe = {
             const ctx = new Ctx();
             let bytes;
             if (o.file) { bytes = await o.file.arrayBuffer(); }
-            else { const r = await fetch(o.url); if (!r.ok) throw new Error(`song-globe fetch failed: ${r.status} ${o.url}`); bytes = await r.arrayBuffer(); }
+            else { if (!(await import("/ui/askedFile.mjs")).isFile(o.url)) throw new Error("that address is not a file"); const r = await fetch(o.url); if (!r.ok) throw new Error(`song-globe fetch failed: ${r.status} ${o.url}`); bytes = await r.arrayBuffer(); }
             const buf = await ctx.decodeAudioData(bytes);
             samples = buf.getChannelData(0); sampleRate = buf.sampleRate; label = o.file ? o.file.name : o.url.split("/").pop();
             try { ctx.close(); } catch {}

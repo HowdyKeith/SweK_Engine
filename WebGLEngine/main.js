@@ -22556,7 +22556,7 @@ try {
     if (q) {
         const wantsSweep = (q === "1" || q === "true");
         afterBoot(() => {
-            window.songTerrain.load(wantsSweep ? {} : { url: q })
+            import("./ui/askedFile.mjs").then((m) => window.songTerrain.load(wantsSweep ? {} : { url: m.askedFile(q) }))   // 2026-12-27: a link may name a file, not a door of the bridge
                 .catch((e) => console.warn("[songTerrain] ?song= failed:", e && e.message));
             window.songTerrain.chooser();
         });

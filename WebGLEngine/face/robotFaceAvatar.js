@@ -16,6 +16,7 @@
 // of headroom for jump / dance clips that lift the character.
 
 import { GLBParser } from "../gpu/GLBParser.js";
+import { isFile } from "../ui/askedFile.mjs";
 import { loadGlb, routeFor } from "../gpu/glbLoad.js";   // v4174 -- picks the loader by what the file contains
 import { SkeletalAnimator } from "../gpu/SkeletalAnimator.js";
 import { buildAmplitudeCurve, sampleWithJitter } from "./PhonemeMouth.js";  // Round 271
@@ -427,6 +428,7 @@ async function loadRobot() {
     statusTxt.textContent = `loading ${customGlbUrl ? "custom GLB" : assetName}…`;
     try {
         const url = customGlbUrl || `/GPU_Assets/${assetName}.glb`;
+        if (!isFile(url)) throw new Error("that address is not a file");   // 2026-12-27: a link may name a file, not a door of the bridge
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status} from ${url}`);
         const buf = await res.arrayBuffer();

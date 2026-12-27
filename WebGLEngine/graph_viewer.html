@@ -52,6 +52,7 @@
 </div>
 <script type="module">
 import * as THREE from "three";
+import { isFile, esc } from "/ui/askedFile.mjs";   // 2026-12-27: a link may name a file, not a door of the bridge
 import { OrbitControls } from "/vendor/three/jsm/controls/OrbitControls.js";
 
 const $ = (id) => document.getElementById(id);
@@ -188,7 +189,7 @@ function buildGraph(parsed) {
 function buildLegend() {
   const items = Object.entries(COMMUNITY_COLORS).slice(0, 14);
   $("legend").innerHTML = "communities: " + items.map(([k, c]) =>
-    `<span class="sw" style="background:#${c.getHexString()}"></span>${k}`).join("  ");
+    `<span class="sw" style="background:#${c.getHexString()}"></span>${esc(k)}`).join("  ");
 }
 
 function frameCamera() {
@@ -256,7 +257,7 @@ function updateLabels() {
     v.set(pos[i*3],pos[i*3+1],pos[i*3+2]).project(camera);
     if (v.z>1) return;
     const x=(v.x*0.5+0.5)*w, y=(-v.y*0.5+0.5)*h;
-    html += `<div class="lbl" style="left:${x}px;top:${y}px;${i===selected?'color:#ffd060;':''}">${nodes[i].label}</div>`;
+    html += `<div class="lbl" style="left:${x}px;top:${y}px;${i===selected?'color:#ffd060;':''}">${esc(nodes[i].label)}</div>`;
   });
   layer.innerHTML = html;
 }
@@ -274,10 +275,10 @@ canvas.addEventListener("pointerdown", (e) => {
 function selectNode(i) {
   selected = i; const nd = nodes[i];
   const ins = edges.filter(e=>e.t===i), outs = edges.filter(e=>e.s===i);
-  const nameList = (arr, dir) => arr.slice(0,8).map(e => (dir==="out"?"→ ":"← ") + nodes[dir==="out"?e.t:e.s].label + (e.etype?(" ("+e.etype+")"):"")).join("<br>");
+  const nameList = (arr, dir) => arr.slice(0,8).map(e => (dir==="out"?"→ ":"← ") + esc(nodes[dir==="out"?e.t:e.s].label) + (e.etype?(" ("+esc(e.etype)+")"):"")).join("<br>");
   $("info").style.display = "block";
-  $("info").innerHTML = `<b style="color:#ffd060">${nd.label}</b><br>type: ${nd.type} · community: ${nd.community} · degree: ${nd.deg}`
-    + (nd.path?`<br><span style="color:#9ab">${nd.path}</span>`:"")
+  $("info").innerHTML = `<b style="color:#ffd060">${esc(nd.label)}</b><br>type: ${esc(nd.type)} · community: ${esc(nd.community)} · degree: ${nd.deg}`
+    + (nd.path?`<br><span style="color:#9ab">${esc(nd.path)}</span>`:"")
     + (outs.length?`<br><br><b>calls/imports:</b><br>${nameList(outs,"out")}`:"")
     + (ins.length?`<br><br><b>used by:</b><br>${nameList(ins,"in")}`:"");
   // highlight edges
@@ -295,7 +296,7 @@ async function loadText(text, label) {
   try { msg("parsing " + (label||"graph") + " …"); buildGraph(parseGraphML(text)); }
   catch (e) { msg("parse failed: " + (e?.message||e)); console.error(e); }
 }
-async function loadUrl(u) { if(!u) return; try { const r=await fetch(u); if(!r.ok) throw new Error("HTTP "+r.status); await loadText(await r.text(), u.split("/").pop()); } catch(e){ msg("fetch failed: "+(e?.message||e)); } }
+async function loadUrl(u) { if(!u) return; try { if(!isFile(u)) throw new Error("that address is not a file"); const r=await fetch(u); if(!r.ok) throw new Error("HTTP "+r.status); await loadText(await r.text(), u.split("/").pop()); } catch(e){ msg("fetch failed: "+(e?.message||e)); } }
 
 // ---- loop ----
 function tick() {

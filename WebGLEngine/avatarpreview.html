@@ -61,12 +61,13 @@
 </script>
 <script type="module">
 import * as THREE from "three";
+import { askedFile, onlyFiles } from "/ui/askedFile.mjs";   // 2026-12-27: a link may name a file, not a door of the bridge
 import { GLTFLoader } from "./vendor/three/jsm/loaders/GLTFLoader.js";
 import { enableMeshopt } from "/vendor/three/jsm/libs/meshoptGltf.js";
 import { OrbitControls } from "./vendor/three/jsm/controls/OrbitControls.js";
 
 const qs = new URLSearchParams(location.search);
-const glbUrl = qs.get("glb") || "";
+const glbUrl = askedFile(qs.get("glb"));
 const statusEl = document.getElementById("status");
 const titleEl  = document.getElementById("title");
 const metaEl   = document.getElementById("meta");
@@ -133,7 +134,7 @@ function playClip(i){
 
 if (!glbUrl){ setStatus("No ?glb= supplied", true); }
 else {
-  enableMeshopt(new GLTFLoader()).load(glbUrl, (gltf)=>{
+  enableMeshopt(new GLTFLoader(onlyFiles(new THREE.LoadingManager()))).load(glbUrl, (gltf)=>{
     pivot = new THREE.Group(); pivot.add(gltf.scene); scene.add(pivot);
     frameModel(2);
     clips = gltf.animations || [];

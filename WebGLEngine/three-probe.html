@@ -33,8 +33,8 @@ import { PROBE_CONTROL, PROBE_VERSIONS, BUILD_FILES, tarballUrl, untar, pickBuil
 const AT = "v4494";
 const q = new URLSearchParams(location.search);
 const forceGl = q.get("webgl") === "1";
-const versions = (q.get("versions") || PROBE_VERSIONS.join(",")).split(",").map((s) => s.trim()).filter(Boolean);
-const srcs = (q.get("src") || "").split(",").map((s) => s.trim()).filter(Boolean);
+const versions = (q.get("versions") || PROBE_VERSIONS.join(",")).split(",").map((s) => s.trim()).filter((s) => /^\d+\.\d+\.\d+(-[\w.]+)?$/.test(s));   // a version and no path: what it names is RUN
+const srcs = (q.get("src") || "").split(",").map((s) => s.trim()).filter((s) => /^\/(?!box\/|comfyui\/)[\w.-][\w./-]*$/.test(s) && !s.includes(".."));   // 2026-12-27: a folder of this engine. It was any address, and its files are RUN
 const el = (id) => document.getElementById(id);
 const say = (s, cls) => { const d = document.createElement("div"); if (cls) d.className = cls; d.innerHTML = s; el("lines").appendChild(d); };
 el("route").textContent = forceGl ? "(three's WebGL2 backend forced)" : "(WebGPU where the browser has it)";
