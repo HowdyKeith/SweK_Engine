@@ -140,9 +140,9 @@ function handleRequest(req, res, store) {
     let u; try { u = new URL(req.url, "http://localhost"); } catch (_) { return false; }
     const pth = u.pathname;
     if (!pth.startsWith("/swek/") || !store) return false;
-    const send = (obj, code = 200) => { const b = Buffer.from(JSON.stringify(obj)); res.writeHead(code, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }); res.end(b); };
+    const send = (obj, code = 200) => { const b = Buffer.from(JSON.stringify(obj)); res.writeHead(code, { "Content-Type": "application/json" }); res.end(b); };
     const readBody = (cb) => { let d = ""; req.on("data", (c) => { d += c; if (d.length > 4e6) req.destroy(); }); req.on("end", () => cb(d)); };
-    if (req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" }); res.end(); return true; }
+    if (req.method === "OPTIONS") { res.writeHead(204); res.end(); return true; }
     try {
         if (pth === "/swek/pilots" && req.method === "GET") { send({ ok: true, pilots: store.listPilots() }); return true; }
         if (pth === "/swek/pilot" && req.method === "GET") { const name = u.searchParams.get("name"); const p = name ? store.loadPilot(name) : null; send({ ok: !!p, pilot: p }); return true; }

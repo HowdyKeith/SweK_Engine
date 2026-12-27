@@ -33,7 +33,7 @@ function _proxy(suffix, res) {
   const url = base + suffix;
   let done = false;
   const upReq = _client(url).get(url, (up) => {
-    res.writeHead(up.statusCode || 200, { "Content-Type": up.headers["content-type"] || "application/octet-stream", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" });
+    res.writeHead(up.statusCode || 200, { "Content-Type": up.headers["content-type"] || "application/octet-stream", "Cache-Control": "no-store" });
     up.pipe(res);
     up.on("error", () => { try { res.end(); } catch {} });
   });

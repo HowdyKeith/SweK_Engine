@@ -10,6 +10,8 @@
 //
 // The pure picker + the orchestration both take injected deps so they unit-test headless (no browser, no network).
 
+import "./boxDoor.js";   // 2026-12-27 -- globalThis.boxDoor: another box is asked through this page's own bridge
+
 // Pure: choose a location to adopt from a list of peer-reported {lat,lon}. First valid wins. (0,0) is treated as unset.
 export function pickPeerLocation(locs) {
     if (!Array.isArray(locs)) return null;
@@ -44,7 +46,7 @@ export async function syncLocationWithPeers(deps) {
     try { const pl = await fetchJson("/peer/list"); if (pl && pl.ok) peers = (pl.peers || []).map(p => p && p.url).filter(Boolean); } catch {}
     const locs = [];
     for (const u of peers) {
-        try { const ni = await fetchJson(String(u).replace(/\/+$/, "") + "/net/info"); if (ni && ni.location) locs.push(ni.location); } catch {}
+        try { const ni = await fetchJson(globalThis.boxDoor(u) + "/net/info"); if (ni && ni.location) locs.push(ni.location); } catch {}
     }
     const adopt = pickPeerLocation(locs);
     if (!adopt) return { ok: true, action: "none", peers: peers.length };

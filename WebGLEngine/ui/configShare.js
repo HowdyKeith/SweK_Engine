@@ -9,6 +9,8 @@
 // (local service URLs, install paths), per-box identity, and anything secret. The ADOPTING side only ever reads keys that
 // are on this list, so a peer can't push an arbitrary or malicious setting onto us.
 
+import "./boxDoor.js";   // 2026-12-27 -- globalThis.boxDoor: another box is asked through this page's own bridge
+
 export const SHAREABLE_KEYS = [
     "voxelengine.wxUnit",     // weather unit (f / c)
     "voxelengine.bloom",      // bloom on/off
@@ -72,7 +74,7 @@ export async function syncConfigWithPeers(deps) {
     let peers = []; try { const pl = await fetchJson("/peer/list"); if (pl && pl.ok) peers = (pl.peers || []).map((p) => p && p.url).filter(Boolean); } catch {}
     const peerConfigs = []; const peerCloudUrls = [];
     for (const u of peers) {
-        try { const ni = await fetchJson(String(u).replace(/\/+$/, "") + "/net/info"); if (ni) { if (ni.config) peerConfigs.push(ni.config); if (ni.cloudUrl) peerCloudUrls.push(ni.cloudUrl); } } catch {}
+        try { const ni = await fetchJson(globalThis.boxDoor(u) + "/net/info"); if (ni) { if (ni.config) peerConfigs.push(ni.config); if (ni.cloudUrl) peerCloudUrls.push(ni.cloudUrl); } } catch {}
     }
 
     // 4) fill blank prefs

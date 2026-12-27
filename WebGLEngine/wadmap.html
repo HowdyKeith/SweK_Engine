@@ -128,7 +128,7 @@ h2 {
             <div class="legend-item"><span class="dot heavy"></span>bot_heavy</div>
         </div>
         <h2 style="margin-top: 14px;">CONNECTION</h2>
-        <div class="info-row">Relay: <b>ws://localhost:8787</b></div>
+        <div class="info-row">Relay: <b id="relay">this bridge</b></div>
         <div class="info-row">Frames RX: <b id="frame-count">0</b></div>
     </div>
 </div>
@@ -170,7 +170,7 @@ let retryTimer = null;
 
 function connect() {
     try {
-        ws = new WebSocket("ws://localhost:8787");
+        ws = new WebSocket(location.origin.replace(/^http/, "ws"));   // 2026-12-27 -- the bridge this page came from, whatever its port and from whichever computer it was opened
     } catch (e) {
         setOffline();
         scheduleReconnect();

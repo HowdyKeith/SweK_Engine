@@ -7000,6 +7000,7 @@ import { report as frameDirtyReport, census as frameDirtyCensus } from "./engine
 import { domAnimationProbe, domAnimationStatus } from "./ui/domAnimate.js";   // v4191 -- the DOM is a source too
 import { InstallPanel }   from "./ui/installPanel.js";        // round 338
 import { installAdsb }    from "./ui/adsbLayer.js";           // v1113 — live ADS-B aircraft overlay
+import "./ui/boxDoor.js";                                     // 2026-12-27 -- globalThis.boxDoor: another SweK box is asked through this page's own bridge
 import { installPeerRadar } from "./ui/peerRadar.js";          // v1510 — network/presence radar (SweK peers + entities)
 import { mountDockedGauges } from "./ui/dockedGauges.js";      // v1612 — top-center SVG gauge dock (under the compass)
 import { mountPeerCameo }   from "./ui/peerCameo.js";          // v1613 — visiting-avatar cameo for peer announcements (low disk, etc.)
@@ -27952,11 +27953,12 @@ window.syncAvatarFavorites = syncAvatarFavorites;
 // v1523 / v1533 — VMware VM power control (vmrun) client helpers. Drives /vm/* on
 // the bridge. Now TARGET-AWARE: pass a base URL (a discovered peer like
 // "http://192.168.10.109:8787") to control THAT machine's VMs from here; omit it
-// (or window.vm.base = "") for this PC. CORS is permissive and auth is opt-in +
-// LAN-exempt, so cross-box control works on a trusted LAN with no extra setup.
+// (or window.vm.base = "") for this PC. 2026-12-27 -- the other machine is asked
+// through this page's own bridge (ui/boxDoor.js): its bridge no longer answers a
+// page that is not its own.
 window.vm = {
     base: "",
-    _b(b) { return String(b == null ? (window.vm.base || "") : b).replace(/\/+$/, ""); },
+    _b(b) { return globalThis.boxDoor(b == null ? window.vm.base : b); },
     status:  (vmx, b)       => fetch(window.vm._b(b) + "/vm/status" + (vmx ? "?vmx=" + encodeURIComponent(vmx) : "")).then(r => r.json()),
     list:    (b)            => fetch(window.vm._b(b) + "/vm/list").then(r => r.json()),
     images:  (b)            => fetch(window.vm._b(b) + "/vm/images").then(r => r.json()),

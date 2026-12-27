@@ -1910,7 +1910,7 @@ function _proxyToHost(req, res, host) {
         const body = Buffer.concat(chunks);
         try {
             const headers = { "x-swek-proxied": "1" };
-            for (const [k, v] of Object.entries(req.headers)) { const lk = k.toLowerCase(); if (["host", "connection", "content-length", "accept-encoding"].includes(lk)) continue; headers[k] = v; }
+            for (const [k, v] of Object.entries(req.headers)) { const lk = k.toLowerCase(); if (["host", "connection", "content-length", "accept-encoding", "origin", "referer", "cookie", "user-agent"].includes(lk) || lk.startsWith("sec-")) continue; headers[k] = v; }   // 2026-12-27 -- it is this bridge that asks the other, not the page: the other would refuse a page that is not its own, and has no use for this one's session
             const r = await fetch(host.replace(/\/+$/, "") + req.url, { method: req.method, headers, body: (req.method === "GET" || req.method === "HEAD") ? undefined : body, signal: AbortSignal.timeout(1800000) });   // 30 min — CPU model runs are slow
             const ab = await r.arrayBuffer();
             res.writeHead(r.status, { "Content-Type": r.headers.get("content-type") || "application/octet-stream" });
@@ -2012,7 +2012,8 @@ const autoInstall = require("./autoInstall.js");           // v1199 — Auto-Ins
 const mlxInstallBridge = require("./mlxInstallBridge.js"); // v1139 — Mac MLX server install/detect
 const gpuTaskManBridge = require("./gpuTaskManBridge.js"); // UNNUMBERED -- gputaskman.html: install, snapshot and an Ollama session for github.com/shanselman/gputaskman
 const keepAwakeBridge = require("./keepAwakeBridge.js");   // v1149 — hold the PC awake during long cloud jobs
-const { fromHere, atHome } = require("./fromHere.js");   // 2026-12-25 -- a page of this bridge, or another website that is open in the same browser
+const { fromHere, atHome, goesBy, halt, alias, refuse } = require("./fromHere.js");   // 2026-12-25 -- a page of this bridge, or another website that is open in the same browser
+const { createOtherBox } = require("./otherBox.js");       // 2026-12-27 -- /box/<address>/<path>: a page of this box works another SweK box through this bridge
 const terminalBridge = require("./terminalBridge.js");     // v1154 — localhost-only opt-in shell (xterm.js terminal)
 const googleHomeBridge = require("./googleHomeBridge.js");  // v1162 — mint the ha-google-home master token
 const printingPressBridge = require("./printingPressBridge.js"); // v1136 — Printing Press agent-CLI catalog
@@ -3394,7 +3395,7 @@ function serveStaticFile(req, res) {
     // v1682 — remote (Cloudflare tunnel) visitors to the root get the configured remote-landing page (default server.html).
     try { if (_isRemoteReq(req) && urlPath === "/index.html") { let lp = "server.html"; try { lp = (hostingBridge.getLanding && hostingBridge.getLanding()) || "server.html"; } catch {} if (lp && lp !== "index.html") urlPath = "/" + String(lp).replace(/^\/+/, ""); } } catch {}
     // v1438 — GPU compute delegation: forward GPU routes to the configured host.
-    { const _dh = _delegateHost(req); if (_dh) { _proxyToHost(req, res, _dh); return; } }
+    { const _dh = _delegateHost(req); if (_dh) { _proxyToHost(req, res, _dh); return true; } }   // 2026-12-27 -- without that "true" the caller had answered "not found" before the other box could
 
     // v519 — phones get the touch control panel at the root; desktops get the
     // engine. Either device can still reach the other by URL (/phone.html for
@@ -4199,6 +4200,12 @@ function _isLocalReq(req) { if (tunnelVisitor.viaTunnel(req)) return false; cons
 function _isTrustedReq(req) { return _isLocalReq(req) || reqAuthed(req) || (authLanExempt() && _isLan(req)); }
 // 2026-12-25 -- the owner, or somebody of their own network, on a page of this bridge: never through a tunnel, password or not, and never a page of another website. Asked for what is shown to everybody under the owner's name.
 function _isOwner(req) { return !tunnelVisitor.viaTunnel(req) && (_isLocalReq(req) || _isLan(req)) && _isTrustedReq(req) && atHome(req); }
+// 2026-12-27 -- another website, open in the same browser, is stopped before any route or socket sees it (ai-bridge/fromHere.js). Said once in the log for each site and door, so that whoever misses something finds out why.
+const _me = goesBy({ port: PORT, local: _isLocalReq, tunnel: tunnelVisitor.viaTunnel, letIn: () => readVbConfig().letIn }), _halted = new Set(), _otherBox = createOtherBox({ port: PORT, may: _isOwner, local: _isLocalReq, hold: { "/town/step": townRoutes.heard } });
+function _halt(req) {
+    const no = halt(req, _me); if (!no) return null; const at = String(req.url || "").split("?")[0], k = [no.why, no.from, ...at.split("/").slice(0, 3)].join(" ");
+    if (!_halted.has(k) && _halted.size < 500) { _halted.add(k); console.warn("[bridge] refused " + req.method + " " + at.slice(0, 120) + ": " + no.error); } return no;
+}
 // --- SweK internal chat (LAN-local, box-to-box direct; no cloud relay needed) ---
 let _chatLog = [];          // ring of { id, from, fromName, text, ts, scope, to? }  scope: "in" (received) | "out" (sent)
 let _chatSeq = 0;
@@ -4712,11 +4719,15 @@ function _swekStore() {
 }
 
 const server = http.createServer((req, res) => {
+    // 2026-12-27 -- a page of another website gets one of our pages at most, whatever it asks for. A page of ours under another of our names may read what it is told; nobody else is told that they may.
+    { const no = _halt(req); if (no) { refuse(req, res, no); return; } const other = alias(req, _me); if (other) { res.setHeader("Access-Control-Allow-Origin", other); res.setHeader("Vary", "Origin");
+        if (req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Methods": "GET, HEAD, POST, PUT, DELETE, OPTIONS", "Access-Control-Allow-Headers": String(req.headers["access-control-request-headers"] || "Content-Type") }); res.end(); return; } } }
     // 2026-12-24 -- a tunnel's visitor is asked for the password HERE, before the thirty-odd bridges below that answer ahead of the auth gate
     { const halt = tunnelVisitor.stop(req, { enabled: authEnabled, authed: reqAuthed, isPublic: (p) => AUTH_PUBLIC.has(p) }); if (halt) { res.writeHead(halt.status, halt.location ? { Location: halt.location } : { "Content-Type": "application/json" }); res.end(halt.location ? undefined : JSON.stringify({ ok: false, error: halt.error })); return; } }
     // SWEK_READ_ONLY -- the page check of a release (tools/ship/pageOpen.mjs) opens every page only to see that it starts, and a page may ask for more as it opens: splat_viewer.html has the bridge
     // download Spark into vendor/. In that mode whatever is not a plain question is refused here, before any route sees it.
     if (process.env.SWEK_READ_ONLY && !["GET", "HEAD", "OPTIONS"].includes(req.method)) { req.resume(); res.writeHead(403, { "Content-Type": "application/json" }); res.end('{"ok":false,"error":"read only: this bridge was started to look at pages"}'); return; }
+    if (_otherBox.owns(req.url)) { _otherBox.handle(req, res).catch(() => { try { res.destroy(); } catch {} }); return; }   // 2026-12-27 -- what a page of ours asks of another SweK box (ai-bridge/otherBox.js)
     if (rokuTv.serve(req, res)) return;   // 2026-12-25 -- a Roku coming for the film it was given: it cannot type a password, and the address is one nobody can guess (ai-bridge/rokuTv.js)
     // v1912 — register remote (through-tunnel) sessions for EVERY request, not only static-file
     // serves. Previously _noteRemote ran only inside serveStaticFile(), reached AFTER the API routes
@@ -5065,12 +5076,7 @@ const server = http.createServer((req, res) => {
         const _rip = String(req.socket.remoteAddress || "").replace(/^::ffff:/, "");
         if (_rip && _rip !== "::1" && !_rip.startsWith("127.") && !_ownIps.has(_rip)) lastExternalClient = { ip: _rip, at: Date.now(), url: req.url };
     } catch (e) {}
-    // CORS preflight + permissive headers — VBA's MSXML2.XMLHTTP doesn't
-    // need them but a browser-side test client might.
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, HEAD, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-
+    // 2026-12-27 -- until then every answer told every website that it may read it. Only a page of ours under another of our names needs telling, and the first lines of this handler do that.
     if (req.method === "OPTIONS") {
         res.writeHead(204); res.end(); return;
     }
@@ -7456,7 +7462,6 @@ ${text.replace(/'/g, "''")}
             res.writeHead(200, {
                 "Content-Type": "audio/wav",
                 "Content-Length": data.length,
-                "Access-Control-Allow-Origin": "*",
             });
             res.end(data);
         });
@@ -8963,7 +8968,6 @@ ${text.replace(/'/g, "''")}
             res.writeHead(200, {
                 "Content-Type": ct,
                 "Content-Length": data.length,
-                "Access-Control-Allow-Origin": "*",
             });
             res.end(data);
         });
@@ -8994,7 +8998,6 @@ ${text.replace(/'/g, "''")}
             res.writeHead(200, {
                 "Content-Type": "application/octet-stream",
                 "Content-Length": data.length,
-                "Access-Control-Allow-Origin": "*",
             });
             res.end(data);
         });
@@ -9032,7 +9035,7 @@ ${text.replace(/'/g, "''")}
     if (req.method === "GET" && req.url.split("?")[0] === "/asset-pipeline/latest-mesh") {
         const dir = _meshOutDir();
         const best = _newestMesh(dir);
-        res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-cache" });
+        res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-cache" });
         if (!best) { res.end(JSON.stringify({ ok: true, file: null, dir, reason: "no .glb/.obj/.ply in meshOutDir" })); return; }
         res.end(JSON.stringify({
             ok: true,
@@ -9057,7 +9060,7 @@ ${text.replace(/'/g, "''")}
             if (err) { res.writeHead(500, { "Content-Type": "text/plain" }); res.end("read failed"); return; }
             const ext = path.extname(fname).slice(1).toLowerCase();
             const mime = ext === "glb" ? "model/gltf-binary" : "application/octet-stream";
-            res.writeHead(200, { "Content-Type": mime, "Content-Length": data.length, "Access-Control-Allow-Origin": "*" });
+            res.writeHead(200, { "Content-Type": mime, "Content-Length": data.length });
             res.end(data);
         });
         return;
@@ -15956,7 +15959,7 @@ ${text.replace(/'/g, "''")}
     }
     // --- SweK internal chat: another box delivers a message here ---
     // v1777 — chat file blob routes ---------------------------------------------------------------
-    // GET /swek/chat/blob/<id>        serve a stored blob (LAN-public, no auth, CORS open)
+    // GET /swek/chat/blob/<id>        serve a stored blob (LAN-public, no auth; a page of another box asks for it through its own bridge, boxDoor)
     // GET /swek/chat/blob/<id>/meta   return {name,type,size} without body
     // POST /swek/chat/blob            store a new blob {name,type,data(base64)} -> {ok,id,url,size}
     // POST /swek/chat/blob/relay      (trusted) upload to cloudLink.uploadBlob() -> cloud URL for cross-NAT
@@ -15998,7 +16001,8 @@ ${text.replace(/'/g, "''")}
                 sendJson({ ok: true, name: b.name, type: b.type, size: b.size, expiresIn: Math.max(0, b.exp - Date.now()) }); return;
             }
             // serve the blob bytes
-            res.writeHead(200, { "Content-Type": b.type, "Content-Disposition": "inline; filename='" + b.name.replace(/'/g, "") + "'", "Content-Length": b.size, "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" });
+            // 2026-12-27 -- somebody else's file: opened in a tab of its own it runs nothing, whatever it says it is; and its name may be in any script
+            res.writeHead(200, { "Content-Type": /^[\w.+-]+\/[\w.+-]+(; ?charset=[\w-]+)?$/i.test(b.type) ? b.type : "application/octet-stream", "Content-Disposition": "inline; filename*=UTF-8''" + encodeURIComponent(Buffer.from(b.name).toString()).replace(/['()*]/g, (c) => "%" + c.charCodeAt(0).toString(16)), "Content-Length": b.size, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...(b.type === "application/pdf" ? {} : { "Content-Security-Policy": "sandbox" }) });   // (a browser shows no PDF in a sandbox, and a PDF is no page of ours)
             res.end(b.buf); return;
         }
     }
@@ -18992,7 +18996,6 @@ function _refreshGpuAsync() {
         res.writeHead(200, {
             "Content-Type": "application/json",
             "Cache-Control": "no-store",
-            "Access-Control-Allow-Origin": "*",
         });
         res.end(JSON.stringify({
             ogre: {
@@ -19056,7 +19059,6 @@ function _refreshGpuAsync() {
             console.log(`[relay] HTTP announce: ${pid} as ${entry.name} (observer=${entry.observerOnly})`);
             res.writeHead(200, {
                 "Content-Type": "application/json",
-                "Access-Control-Allow-Origin": "*",
             });
             res.end(JSON.stringify({ ok: true, playerId: pid }));
         });
@@ -19161,7 +19163,6 @@ function _refreshGpuAsync() {
             console.log(`[relay] BOMB by ${pid} (${p.name}) at (${x.toFixed(1)}, ${z.toFixed(1)}) r=${radius} → ${dealtToOgre.toFixed(1)} dmg to OGRE`);
             res.writeHead(200, {
                 "Content-Type": "application/json",
-                "Access-Control-Allow-Origin": "*",
             });
             res.end(JSON.stringify({
                 ok: true,
@@ -19197,23 +19198,9 @@ function _refreshGpuAsync() {
             }
             res.writeHead(200, {
                 "Content-Type": "application/json",
-                "Access-Control-Allow-Origin": "*",
             });
             res.end(JSON.stringify({ ok: true }));
         });
-        return;
-    }
-
-    // Permissive CORS preflight for the /mp/* endpoints so browsers
-    // can also use them if a non-engine page wants to participate.
-    if (req.method === "OPTIONS" && req.url.startsWith("/mp/")) {
-        res.writeHead(204, {
-            "Access-Control-Allow-Origin":  "*",
-            "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-            "Access-Control-Allow-Headers": "Content-Type",
-            "Access-Control-Max-Age":       "86400",
-        });
-        res.end();
         return;
     }
 
@@ -19854,6 +19841,7 @@ if (USE_HTTPS) {
 // `WebSocketServer({ server })` would otherwise take every upgrade on the port, including this one.
 appServer.on("upgrade", (req, socket, head) => {
     if (!bzProxy.owns(req.url)) return;   // not ours -> fall through to wss
+    if (_halt(req)) { try { socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"); } catch (_) {} return; }   // 2026-12-27 -- a browser lets any website open a socket to this computer, and read it
     // A proxy that dials arbitrary TCP must never be reachable from the internet. Same trust gate as the
     // rest of the bridge, handed in rather than imported.
     try { bzProxy.upgrade(req, socket, head, { isTrusted: _isTrustedReq, log: (...a) => console.log("[bz-proxy]", ...a) }); }
@@ -19884,7 +19872,8 @@ const wss = !WebSocketServer ? { clients: new Set(), on() {}, close() {}, handle
     // a logged-in session, OR a LAN client when "allow LAN without password" is on. Previously this
     // checked reqAuthed() ALONE, so once a password was set EVERY socket (even the local host and
     // LAN-exempt PCs) was rejected with 401 -> the engine's ws:// kept failing. (No-op when auth off.)
-    verifyClient: (info, cb) => { try { cb(_isTrustedReq(info.req), 401, "Unauthorized"); } catch { cb(false, 401, "Unauthorized"); } },
+    // 2026-12-27 -- and never from a page of another website: a browser lets any page open a socket to this computer, and read what comes out of it
+    verifyClient: (info, cb) => { try { if (_halt(info.req)) cb(false, 403, "Forbidden"); else cb(_isTrustedReq(info.req), 401, "Unauthorized"); } catch { cb(false, 401, "Unauthorized"); } },
 });
 let eventsRelayed = 0;
 // v748 — one-shot toast on first WS client. Reset only on bridge restart.

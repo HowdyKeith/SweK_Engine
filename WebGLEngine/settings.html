@@ -495,12 +495,12 @@ loadDrive();
 </script>
 <!-- v1759 page gauges + avatar dock (non-render pages) -->
 <script type="module">try{const{mountPageGauges}=await import("/ui/pageGauges.js");mountPageGauges();}catch(e){}</script>
+<script src="/ui/boxDoor.js"></script>
 <script>
   (function(){
     var $=function(id){return document.getElementById(id);};
     function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
     function shortHost(u){try{return new URL(u).host;}catch(e){return String(u||"").replace(/^https?:\/\//,"").replace(/\/.*$/,"");}}
-    function base(u){return String(u||"").replace(/\/+$/,"");}
     var _kc=null; function kc(){ if(!_kc) _kc=import("/ui/chatCrypto.js").catch(function(){return null;}); return _kc; }
     var _me={name:"this box",lanIp:(window._swekLanIp||"")};
     fetch("/self/whoami",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){ if(j){ _me.name=j.name||_me.name; _me.lanIp=j.lanIp||_me.lanIp; } }).catch(function(){});
@@ -524,7 +524,7 @@ loadDrive();
         var ensure=(cc&&cc.myFp)?cc.myFp():Promise.resolve(null);
         ensure.then(function(){
           if(st) st.textContent="Requesting "+keyName+" from "+shortHost(peer)+"\u2026";
-          fetch(base(peer)+"/key/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({keyName:keyName,requesterId:_me.name,requesterName:_me.name,requesterUrl:myUrl()})}).then(function(r){return r.json();}).then(function(res){
+          fetch(boxDoor(peer)+"/key/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({keyName:keyName,requesterId:_me.name,requesterName:_me.name,requesterUrl:myUrl()})}).then(function(r){return r.json();}).then(function(res){
             if(!res||!res.ok){ if(st) st.textContent="Request refused: "+((res&&res.error)||"error"); return; }
             if(st) st.textContent="Waiting for "+shortHost(peer)+" to approve (they must type their login password)\u2026";
             pollResult(peer,res.id,keyName,0);
@@ -535,7 +535,7 @@ loadDrive();
     function pollResult(peer,id,keyName,tries){
       var st=$("keyReqStatus");
       if(tries>60){ if(st) st.textContent="No response from "+shortHost(peer)+" (timed out)."; return; }
-      fetch(base(peer)+"/key/result?id="+encodeURIComponent(id),{cache:"no-store"}).then(function(r){return r.json();}).then(function(res){
+      fetch(boxDoor(peer)+"/key/result?id="+encodeURIComponent(id),{cache:"no-store"}).then(function(r){return r.json();}).then(function(res){
         if(!res||!res.ok){ if(st) st.textContent="Lost the request."; return; }
         if(res.status==="approved"&&res.envelope){
           kc().then(function(cc){
@@ -544,7 +544,7 @@ loadDrive();
               if(val==null){ if(st) st.textContent="Could not open the key (not sealed to this box?)."; return; }
               fetch("/key/store",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({keyName:keyName,value:val})}).then(function(r){return r.json();}).then(function(s2){
                 if(st) st.textContent=(s2&&s2.ok)?("Received "+keyName+" from "+shortHost(peer)+" and stored it on this box. \u2713"):("Received but store failed: "+((s2&&s2.error)||""));
-                fetch(base(peer)+"/key/ack",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:id})}).catch(function(){});
+                fetch(boxDoor(peer)+"/key/ack",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:id})}).catch(function(){});
               }).catch(function(){ if(st) st.textContent="Received but could not store."; });
             });
           });

@@ -58,6 +58,7 @@
 
   <div id="out"></div>
 
+<script src="/ui/boxDoor.js"></script>
 <script>
   // ---- everything here is a VIEWER. Fetched data is rendered as TEXT, never as HTML, and never fed back into
   //      any graded path. The report shows what a host reported; it does not verify it. This is the presentation
@@ -78,7 +79,7 @@
   }
 
   async function getJson(base, route) {
-    const res = await fetch(base + route, { headers: { "Accept": "application/json" } });
+    const res = await fetch(boxDoor(base) + route, { headers: { "Accept": "application/json" } });
     if (!res.ok) throw new Error(route + " -> HTTP " + res.status);
     return res.json();
   }

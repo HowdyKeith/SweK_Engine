@@ -9,6 +9,8 @@
 //
 // Pure picker + injectable orchestration so it unit-tests headless.
 
+import "./boxDoor.js";   // 2026-12-27 -- globalThis.boxDoor: another box is asked through this page's own bridge
+
 // Pure: which peer URLs from the first peer's list should we adopt? Everything they know that we don't already, minus self.
 export function peersToSeed(theirList, myKnown, selfUrl) {
     const norm = (u) => String(u || "").replace(/\/+$/, "");
@@ -51,7 +53,7 @@ export async function runPeerBootstrap(deps) {
     // 2) hold the active scan now that we have a lead, and ask the first peer for its whole map
     try { if (d.setScanPaused) d.setScanPaused(true); } catch {}
     let theirList = [];
-    try { const pl = await d.fetchJson(String(first).replace(/\/+$/, "") + "/peer/list"); if (pl && pl.ok) theirList = pl.peers || []; } catch {}
+    try { const pl = await d.fetchJson(globalThis.boxDoor(first) + "/peer/list"); if (pl && pl.ok) theirList = pl.peers || []; } catch {}
 
     let myKnown = [];
     try { const pl = await d.fetchJson("/peer/list"); if (pl && pl.ok) myKnown = pl.peers || []; } catch {}

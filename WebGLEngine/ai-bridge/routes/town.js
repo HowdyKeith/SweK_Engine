@@ -10,6 +10,8 @@
 //   POST /town/screen, /town/screen/next   the big screen's pictures one by one, for whoever a direct link does not reach
 // WHAT A STRANGER WITH THE LINK CAN DO: be seen, and say a line of text. What they send is held to numbers, short plain text and the path of a .glb on this bridge, and is only ever drawn.
 // `key` is a page's own secret, so that nobody can move somebody else; the others are given a number in its place. Gate: tools/ship/townFriends-selfcheck.mjs.
+// 2026-12-27 -- A FRIEND WITH A SWEK ENGINE OF THEIR OWN, anywhere, walks in from their own Avatar Town (ui/townFriends.mjs `at`): their page comes from their own computer, and only the steps come here, by way of their bridge
+// (ai-bridge/otherBox.js). What a town over there answers is held to these same rules on this side (heard, below), because our own page draws it.
 //
 // 2026-12-24 -- THE PHYSICS LAB'S YARD (world/labYard.mjs, ui/townLab.mjs). One page in the room runs the experiment and says where its points are; this passes them on to whoever has not had
 // them, and passes on to that page what the others would like turned. `lab` in a step: { see, take?, own?, ask? }; in the answer: { by, run, id, set, status, q, quiet, things, look?, frames, asks?, has? }.
@@ -25,10 +27,12 @@ const num = (v, lo, hi) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v))
 const glb = (v) => (/^\/(?!\/)(?!.*\.\.)[\w/ .()-]{1,160}\.glb$/i.test(String(v || "")) ? String(v) : ""), roomOf = (v) => (/^[a-z0-9-]{3,24}$/.test(String(v || "")) ? String(v) : "");
 
 const HANDS = /^(?:[lr][A-Za-z0-9_-]{43}){1,2}$/;   // 2026-12-24 -- a headset wearer's hands, as world/townHands.mjs writes them: 44 letters each
+const manFrom = (d) => ({ name: text(d.name, 24) || "Friend", avatar: glb(d.avatar), x: num(d.x, -300, 300), y: num(d.y, -5, 10), z: num(d.z, -300, 300), head: num(d.head, -1e4, 1e4), doing: text(d.doing, 40), aboard: d.aboard === true, hands: HANDS.test(d.hands) ? d.hands : "" });
 
 // ---- the lab's yard
 const LAB = { POINTS: 3300, LINKS: 9000, FACES: 9000, FRAME: 27000, FRAMES: 5, THINGS: 16, ASKS: 24 }, whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, listed = (v, most, ok) => Array.isArray(v) && v.length <= most && v.every(ok);
 const runOf = (v) => (/^[a-z0-9]{4,24}$/.test(String(v || "")) ? String(v) : ""), nameOf = (v) => (/^[a-z0-9-]{2,30}$/.test(String(v || "")) ? String(v) : "");
+const thingsOf = (v) => (listed(v, LAB.THINGS, (q) => Array.isArray(q) && q.length === 4 && q.every((x) => Number.isFinite(x) && Math.abs(x) < 50)) ? v : null), frameOk = (f) => Array.isArray(f) && Number.isFinite(f[0]) && whole(f[1], 1, 1e9) && typeof f[2] === "string" && f[2].length <= LAB.FRAME && /^[A-Za-z0-9+/]*={0,2}$/.test(f[2]), askOk = (q) => Array.isArray(q) && Object.keys(setOf({ [q[0]]: q[1] })).length > 0;
 const setOf = (v) => { const out = {}; for (const [k, x] of Object.entries(v && typeof v === "object" ? v : {}).slice(0, 12)) if (/^[A-Za-z][A-Za-z0-9]{0,19}$/.test(k) && Number.isFinite(x)) out[k] = x; return out; };
 /** What an experiment looks like, copied field by field, or null when any of it is not what world/labYard.mjs writes. */
 function lookOf(l) {
@@ -44,10 +48,10 @@ function labIn(r, p, d, now) {
     const t = d.take, o = d.own, a = d.ask; let L = r.lab;
     if (t && typeof t === "object" && runOf(t.run) && nameOf(t.id) && !(L && L.run === t.run)) L = r.lab = { by: p.n, run: runOf(t.run), id: nameOf(t.id), set: setOf(t.set), status: "", things: [], look: null, frames: [], q: L ? L.q : 0, asks: [], at: now };
     if (!L) return; if (o && typeof o === "object" && L.by === p.n && o.run === L.run) { L.at = now;
-        if (o.set) L.set = setOf(o.set); if (typeof o.status === "string") L.status = text(o.status, 600); if (listed(o.things, LAB.THINGS, (q) => Array.isArray(q) && q.length === 4 && q.every((x) => Number.isFinite(x) && Math.abs(x) < 50))) L.things = o.things; if (o.look) L.look = lookOf(o.look) || L.look;
-        for (const f of Array.isArray(o.frames) ? o.frames.slice(0, LAB.FRAMES) : []) if (Array.isArray(f) && Number.isFinite(f[0]) && whole(f[1], 1, 1e9) && typeof f[2] === "string" && f[2].length <= LAB.FRAME && /^[A-Za-z0-9+/]*={0,2}$/.test(f[2])) L.frames.push([++L.q, f[0], f[1], f[2]]); while (L.frames.length > LAB.FRAMES) L.frames.shift();
+        if (o.set) L.set = setOf(o.set); if (typeof o.status === "string") L.status = text(o.status, 600); L.things = thingsOf(o.things) || L.things; if (o.look) L.look = lookOf(o.look) || L.look;
+        for (const f of Array.isArray(o.frames) ? o.frames.slice(0, LAB.FRAMES) : []) if (frameOk(f)) L.frames.push([++L.q, f[0], f[1], f[2]]); while (L.frames.length > LAB.FRAMES) L.frames.shift();
     }
-    if (L.by !== p.n && Array.isArray(a)) for (const q of a.slice(0, 8)) if (Array.isArray(q) && Object.keys(setOf({ [q[0]]: q[1] })).length && L.asks.length < LAB.ASKS) L.asks.push([q[0], q[1]]);
+    if (L.by !== p.n && Array.isArray(a)) for (const q of a.slice(0, 8)) if (askOk(q) && L.asks.length < LAB.ASKS) L.asks.push([q[0], q[1]]);
 }
 /** What this page has not had yet. A guest's brain asks only for the things it would see. */
 function labOut(r, p, see, now) {
@@ -88,11 +92,18 @@ function step(d, now = Date.now()) {
     let r = rooms.get(id); if (!r) { if (rooms.size >= ROOMS) return [{ ok: false, error: "every room is taken" }, 503]; rooms.set(id, r = { folk: new Map(), lines: [], next: 1, said: 1, screen: null }); }
     let p = r.folk.get(key); if (!p) { if (r.folk.size >= MOST) return [{ ok: false, error: `this town is full: ${MOST} at once` }, 503]; r.folk.set(key, p = { n: r.next++, spoke: 0 }); }
     if (d.leave === true) { r.folk.delete(key); if (!r.folk.size) rooms.delete(id); return [{ ok: true, you: p.n, folk: [], lines: [], at: r.said - 1 }, 200]; }
-    Object.assign(p, { at: now, name: text(d.name, 24) || "Friend", avatar: glb(d.avatar), x: num(d.x, -300, 300), y: num(d.y, -5, 10), z: num(d.z, -300, 300), head: num(d.head, -1e4, 1e4), doing: text(d.doing, 40), aboard: d.aboard === true, hands: HANDS.test(d.hands) ? d.hands : "" });
+    Object.assign(p, manFrom(d), { at: now });
     const lab = d.lab && typeof d.lab === "object" ? d.lab : null; if (lab) labIn(r, p, lab, now); const screen = d.screen && typeof d.screen === "object" ? d.screen : null; if (screen) screenIn(r, p, screen);
     const line = text(d.say, 200); if (line && now - p.spoke > 700) { p.spoke = now; r.lines.push({ id: r.said++, n: p.n, name: p.name, text: line }); if (r.lines.length > KEEP) r.lines.shift(); }
     const since = Number.isInteger(d.since) ? d.since : r.said - 1;   // whoever has just come is not told what was said before
     return [{ ok: true, you: p.n, at: r.said - 1, lines: r.lines.filter((l) => l.id > since && l.n !== p.n).map(({ id: i, n, name, text: t }) => ({ id: i, n, name, text: t })), folk: [...r.folk.values()].filter((q) => q !== p).map(({ n, name, avatar, x, y, z, head, doing, aboard, hands }) => ({ n, name, avatar, x, y, z, head, doing, aboard, ...(hands ? { hands } : {}) })), ...(lab ? { lab: labOut(r, p, lab.see && typeof lab.see === "object" ? lab.see : {}, now) } : {}), ...(screen ? { screen: screenOut(r, p) } : {}) }, 200];
+}
+/** What a town of another SweK box answers to a step, copied field by field as a page's own word is above: an avatar is the path of a .glb and nothing else, for our page fetches it here, and a look that does not add up is left out. */
+function heard(j) {
+    const some = (v, most) => (Array.isArray(v) ? v.slice(-most) : []).filter((x) => x && typeof x === "object"), n = (v) => (whole(v, 0, 1e12) ? v : 0); if (!j || typeof j !== "object" || j.ok !== true) return { ok: false, error: text(j && j.error, 200) || "that is no town" };
+    const l = j.lab, s = j.screen, look = l && typeof l === "object" && l.look ? lookOf(l.look) : null, said = (k, f) => (l[k] === undefined ? {} : { [k]: f(l[k]) }); return { ok: true, you: n(j.you), at: n(j.at), lines: some(j.lines, KEEP).map((q) => ({ id: n(q.id), n: n(q.n), name: text(q.name, 24), text: text(q.text, 200) })), folk: some(j.folk, MOST).map((p) => { const { hands, ...m } = manFrom(p); return { n: n(p.n), ...m, ...(hands ? { hands } : {}) }; }),
+        ...(l && typeof l === "object" && runOf(l.run) ? { lab: { by: n(l.by), run: l.run, ...said("id", nameOf), ...said("set", setOf), ...said("status", (v) => text(v, 600)), ...said("q", n), ...said("quiet", (v) => num(v, 0, 1e9)), ...said("things", (v) => thingsOf(v) || []), ...(look ? { look } : {}), ...said("frames", (v) => some(v, LAB.FRAMES).filter(frameOk)), ...said("asks", (v) => some(v, LAB.ASKS).filter(askOk)), ...said("has", n) } } : {}),
+        ...(s && typeof s === "object" ? { screen: { on: s.on && runOf(s.on.id) && SHOWN.has(s.on.what) ? { by: n(s.on.by), id: s.on.id, what: s.on.what, name: text(s.on.name, 24) } : null, mail: some(s.mail, SCREEN.BOX).filter((q) => runOf(q.id) && /^(want|offer|answer|slow|bye)$/.test(q.kind)).map((q) => ({ from: n(q.from), id: q.id, kind: q.kind, ...(q.sdp === undefined ? {} : { sdp: sdpOf(q.sdp) }) })) } } : {}) };
 }
 /** A wish for a real lamp comes from a page of this bridge: a page on any other site is refused, whoever has it open. */
 const { fromHere } = require("../fromHere.js");
@@ -120,4 +131,4 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
         sendJson({ ok: false, error: "local only" }, 403); return true; } sendJson({ ok: true, ...links() }); return true; }
     return false;
 };
-module.exports.step = step; module.exports.rooms = rooms; module.exports.LIMITS = { GONE, MOST, ROOMS, KEEP, LAB, SCREEN }; module.exports.lookOf = lookOf; module.exports.takePicture = takePicture; module.exports.nextPicture = nextPicture;
+module.exports.step = step; module.exports.heard = heard; module.exports.rooms = rooms; module.exports.LIMITS = { GONE, MOST, ROOMS, KEEP, LAB, SCREEN }; module.exports.lookOf = lookOf; module.exports.takePicture = takePicture; module.exports.nextPicture = nextPicture;

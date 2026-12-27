@@ -12,6 +12,8 @@
 // main.js (show on enter, hide on leave). API: window.peerRadar = { show, hide, hideChrome, toggle, scan,
 // refresh, status, setExternal(list), addKind(kind, def) }.
 
+import "./boxDoor.js";   // 2026-12-27 -- globalThis.boxDoor: another box is asked through this page's own bridge
+
 export function installPeerRadar() {
     if (window.peerRadar && window.peerRadar._installed) return window.peerRadar;
 
@@ -591,7 +593,7 @@ export function installPeerRadar() {
         head.append(h, rescan, x); box.appendChild(head);
         // v1541 — target selector: point the services + transmit meters at this node or a peer.
         let _target = "";
-        const tb = (path) => (_target ? _target.replace(/\/+$/, "") : "") + path;
+        const tb = (path) => globalThis.boxDoor(_target) + path;
         const fmtBps = (b) => { b = b || 0; if (b < 1024) return b + " B/s"; if (b < 1048576) return (b / 1024).toFixed(1) + " KB/s"; return (b / 1048576).toFixed(2) + " MB/s"; };
         const ipOnly = (u) => { try { return new URL(u).hostname; } catch { return String(u || "").replace(/^https?:\/\//, "").replace(/[:\/].*/, ""); } };
         const _ipLabels = {};   // ip -> friendly host label (from discovered peers)
@@ -674,7 +676,7 @@ export function installPeerRadar() {
                 const open = document.createElement("button"); open.textContent = "Open"; open.style.cssText = "background:#10293a;color:#9ed5ff;border:1px solid #245;border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;flex:none;";
                 open.onclick = () => { try { window.open(url.replace(/\/+$/, "") + "/server.html", "_blank", "noopener"); } catch {} };
                 row.append(dot, main, assetN, open); list.appendChild(row);
-                fetch(url.replace(/\/+$/, "") + "/sync/status", { cache: "no-store" }).then(r => r.json()).then(s => { const n = s && (s.count != null ? s.count : (s.models != null ? s.models : (s.files != null ? s.files : null))); if (n != null) assetN.textContent = n + " assets"; }).catch(() => {});
+                fetch(globalThis.boxDoor(url) + "/sync/status", { cache: "no-store" }).then(r => r.json()).then(s => { const n = s && (s.count != null ? s.count : (s.models != null ? s.models : (s.files != null ? s.files : null))); if (n != null) assetN.textContent = n + " assets"; }).catch(() => {});
             }
             } catch (e) {
                 // never leave the panel stuck on "scanning…" — show what went wrong instead.

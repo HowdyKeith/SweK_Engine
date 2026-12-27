@@ -123,7 +123,9 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // (peersCheckIn), the town's screen (screenLink), camera, home and lab, and the live picture (webLive) ask servers of their own. The other hosts written in them are made up (elsewhere.example) or are
         // words a page shows, and none of those is dialled.
         "tools/ship/keptPrivate-selfcheck.mjs", "tools/ship/peersCheckIn-selfcheck.mjs", "tools/ship/screenLink-selfcheck.mjs", "tools/ship/townCamera-selfcheck.mjs", "tools/ship/townHome-selfcheck.mjs",
-        "tools/ship/townLab-selfcheck.mjs", "tools/ship/tunnelLogin-selfcheck.mjs", "tools/ship/webLive-selfcheck.mjs"]);
+        "tools/ship/townLab-selfcheck.mjs", "tools/ship/tunnelLogin-selfcheck.mjs", "tools/ship/webLive-selfcheck.mjs",
+        // 2026-12-27: who may ask the bridge (otherSites), one box working another through it (otherBox) and a friend's town (otherTown). They ask bridges, stand-in tunnels and small servers that they start on 127.0.0.1.
+        "tools/ship/otherSites-selfcheck.mjs", "tools/ship/otherBox-selfcheck.mjs", "tools/ship/otherTown-selfcheck.mjs"]);
     const reachOut = net.filter((f) => !LOOPBACK_ONLY.includes(f));
     ok("!! very few gates reach the NETWORK, which is what makes the suite runnable anywhere",
        reachOut.length < 20,
