@@ -1,0 +1,13 @@
+{
+ "id": "gate-cavesearchrun-46b97fb9-tqoooa",
+ "peer": "greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 263.856,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-27T03:14:16.560Z",
+ "note": "the gate exited 1; 2 FAIL row(s), the first: FAIL !! CA3: at most one new search in ten has a frame 30 ms or more over the usual 3 of 10; of the old 9 of 10"
+}

@@ -1,0 +1,32 @@
+
+1. THE REGISTER AND THE RULE FOR RUNNING   [0 s]
+  PASS  the register (everything before its score) is as it was committed
+  PASS  it opens the page in a job that asks for it by name and nowhere else
+
+2. THE READER, ON FRAMES MADE BY HAND   [0 s]
+  PASS  !! over the usual: the slowest frame of each search less the median, a slow frame outside them left out   50,15 | 3,70
+
+3. THE CARD   [1 s]
+  PASS  !! a real card draws, not the processor   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+  PASS  the search as it was before this round is at hand
+
+4. FIVE SEARCHES IN EACH   [8 s]
+  ----  old: 1293 frames, half within 15.4 ms; searches 5, over the usual 32.1, 34.4, 31.5, 50.8, 27.5 ms; from start to finish 26, 33, 31, 50, 29 ms; putting them in 3.9, 0.7, 0.0, 0.2, 0.2 ms; 2 of 8, 2 of 8, 2 of 8, 2 of 8, 2 of 8
+  ----     slow frames, second:ms  0.99:48 5.00:50 9.01:47 13.02:66   searches began at 1.01 5.01 9.02 13.03 17.04
+  ----  new: 1208 frames, half within 16.6 ms; searches 5, over the usual 8.6, 12.4, 7.4, 42.4, 6.2 ms; from start to finish 555, 580, 524, 517, 528 ms; putting them in 3.8, 1.4, 0.1, 0.9, 0.7 ms; 2 of 8, 2 of 8, 2 of 8, 2 of 8, 2 of 8
+  ----     slow frames, second:ms  13.77:59   searches began at 1.02 5.03 9.04 13.04 17.04
+  ----  new: 1193 frames, half within 16.7 ms; searches 5, over the usual 6.6, 76.2, 56.6, 6.2, 8.4 ms; from start to finish 551, 536, 636, 528, 520 ms; putting them in 4.2, 0.9, 0.2, 0.1, 0.1 ms; 2 of 8, 2 of 8, 2 of 8, 2 of 8, 2 of 8
+  ----     slow frames, second:ms  6.04:93 9.05:73   searches began at 1.01 5.02 9.03 13.04 17.04
+  ----  old: 1255 frames, half within 15.8 ms; searches 5, over the usual 34.3, 52.2, 40.5, 36.7, 41.9 ms; from start to finish 31, 50, 41, 37, 42 ms; putting them in 5.9, 0.8, 0.1, 0.8, 0.1 ms; 2 of 8, 2 of 8, 2 of 8, 2 of 8, 2 of 8
+  ----     slow frames, second:ms  1.00:50 5.01:68 9.02:56 13.03:53 17.03:58   searches began at 1.01 5.02 9.03 13.04 17.04
+
+5. THE ROWS   [175 s]
+  PASS  the old page got the old search, the new page did not, neither raised an error, and every search was finished
+  PASS  !! CA1: the spread search finds the old code's places on the page's own land   6 centres, 21 places, 0 differ; 6 centres, 21 places, 0 differ
+  PASS  !! CA2: over the usual, the middle of the new searches is a quarter or less of the old ones'   36.7 then 8.6 ms
+  FAIL  !! CA3: at most one new search in ten has a frame 30 ms or more over the usual   3 of 10; of the old 9 of 10
+  FAIL  !! CA4: the usual frame is not slower by more than 5 percent   15.4 then 16.6 ms
+  ----  CA5 READING: 1569 traced frames, half within 16.4 ms; a search from 12.35 to 12.87 s, 30.35 to 30.65 s; slow: none
+  ----  G2 under 3 s from start to finish: longest 636 ms   G3 putting them in under 10 ms: most 5.9 ms
+
+2 FAIL   (8 passed)
