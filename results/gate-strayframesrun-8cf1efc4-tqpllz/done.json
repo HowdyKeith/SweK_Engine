@@ -1,0 +1,13 @@
+{
+ "id": "gate-strayframesrun-8cf1efc4-tqpllz",
+ "peer": "greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 438.408,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-27T15:08:50.548Z",
+ "note": "the gate exited 1; 1 FAIL row(s), the first: FAIL !! SC3: strays a minute with the new code are at most half of those with the old 3.2 against 2.4"
+}

@@ -1,0 +1,44 @@
+
+1. THE REGISTER AND THE RULE FOR RUNNING   [0 s]
+  PASS  the register (everything before its score) is as it was committed
+  PASS  and so is the register of the lighter look
+  PASS  and so is the register of the repair
+  PASS  it opens the page in a job that asks for it by name and nowhere else
+
+2. THE READER, ON A TRACE MADE BY HAND   [0 s]
+  PASS  !! the innermost work that holds the extra time is named, with the place it ran in; a part too small is not, nor what is always there, nor a wrapping, nor a wait for the card   linkProgram 1.00; MajorGC 1.02; (none) 0.00; (none) 0.00
+  PASS  !! a wait of the page is not a cause by itself: it takes its name from what the graphics process did, or has none   walk a.js:1|linkProgram (x)||MajorGC (x)|
+  PASS  !! a frame's extra time is placed: in the graphics call before the code that made it, in the code, the reading back, a script beside it, the machine before all; and nowhere when it is spread   getParameter in render sky.js:1|the engine's frame code|the reading back|a script beside the frame: timer x.js|the machine: the idle clock stood still too||
+
+3. THE CARD   [1 s]
+  PASS  !! a real card draws, not the processor   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+
+4. THE ENGINE PAGE WITH 50 DWELLERS, THE CODE BEFORE AND THE NEW ONE   [9 s]
+  PASS  the code before is in this checkout: world/world.js
+  PASS  the code before is in this checkout: world/erosion.js
+  PASS  the code before is in this checkout: world/surfaceProbe.mjs
+  ----  old: 52 dwellers, 75 s, 3755 frames, the usual one 19.4 ms (frame code 9.9, reading back 7.6), 6 slow; the heap fell by more than 5 MB in 256 frames, together 5588 MB
+  ----     6.9 s, 53.4 ms: the engine's frame code; heap -60.9 MB
+  ----     20.0 s, 56.2 ms: the engine's frame code; heap -15.4 MB
+  ----     30.1 s, 56.2 ms: (not placed); heap 1.7 MB
+  ----     45.9 s, 70.0 ms: the engine's frame code; heap -22.8 MB
+  ----     54.9 s, 57.6 ms: the engine's frame code; heap -32.4 MB
+  ----     64.8 s, 50.3 ms: the engine's frame code; heap -32.2 MB
+  ----  new: 50 dwellers, 75 s, 4075 frames, the usual one 18.0 ms (frame code 8.4, reading back 7.9), 2 slow; the heap fell by more than 5 MB in 95 frames, together 1679 MB
+  ----     2.2 s, 57.4 ms: the engine's frame code; heap -22.8 MB
+  ----     69.1 s, 60.2 ms: the engine's frame code; heap -25.1 MB
+  ----  new: 52 dwellers, 75 s, 4056 frames, the usual one 18.1 ms (frame code 8.3, reading back 8.0), 6 slow; the heap fell by more than 5 MB in 99 frames, together 1751 MB
+  ----     4.5 s, 54.0 ms: the engine's frame code; heap -16.4 MB
+  ----     40.7 s, 53.8 ms: the engine's frame code; heap -16.4 MB
+  ----     49.6 s, 57.1 ms: the engine's frame code; heap -11.3 MB
+  ----     51.6 s, 57.4 ms: the engine's frame code; heap -14.4 MB
+  ----     60.3 s, 55.3 ms: the engine's frame code; heap -18.7 MB
+  ----     69.2 s, 58.1 ms: the engine's frame code; heap -22.4 MB
+  ----  old: 50 dwellers, 75 s, 3829 frames, the usual one 19.0 ms (frame code 9.6, reading back 7.8), 0 slow; the heap fell by more than 5 MB in 273 frames, together 5552 MB
+
+5. THE ROWS OF THE REPAIR   [400 s]
+  PASS  no page raised an error, the old one was handed the code before, and each had its 50 dwellers    52 50 50 52
+  FAIL  !! SC3: strays a minute with the new code are at most half of those with the old   3.2 against 2.4
+  ----  SC4 READING: the frame code of the usual frame 9.9 and 9.6 ms before, 8.4 and 8.3 ms after; the whole frame 19.4 and 19.0 against 18.0 and 18.1
+
+1 FAIL   (12 passed)
