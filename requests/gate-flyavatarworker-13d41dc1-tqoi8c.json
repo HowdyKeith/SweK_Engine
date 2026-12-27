@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "id": "gate-flyavatarworker-13d41dc1-tqoi8c",
+ "kind": "gate",
+ "gate": "tools/ship/flyAvatarWorker-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "platform": "win32"
+ },
+ "created": "2026-12-27T00:48:12Z",
+ "commit": "13d41dc1f03ec557a35d0e4e52bc474824247c41",
+ "by": "vm",
+ "timeoutS": 300,
+ "note": "The painted fly paints in a worker now: the same pictures, and what the page's own thread still pays (docs/fly-avatar-worker.md)"
+}
