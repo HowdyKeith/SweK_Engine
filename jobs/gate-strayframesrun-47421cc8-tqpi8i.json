@@ -14,5 +14,6 @@
  "commit": "47421cc87379edb8b87b3850405927f13427aac1",
  "by": "vm",
  "timeoutS": 1800,
- "note": "The stray slow frames: the engine page watched for 5 minutes, an empty page for 2 (docs/stray-slow-frames.md), about 10 minutes"
+ "note": "The stray slow frames: the engine page watched for 5 minutes, an empty page for 2 (docs/stray-slow-frames.md), about 10 minutes",
+ "sig": "e59a7fa1b0da761a3cb8060d5450f130d6d8f2d865c973a0c4aa331c1251e7ce"
 }
