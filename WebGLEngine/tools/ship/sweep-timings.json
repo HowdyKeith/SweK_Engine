@@ -3529,7 +3529,9 @@
   "tools/ship/engineCardRun-selfcheck.mjs": 164,
   "world/cityBlocks-selfcheck.mjs": 1086,
   "tools/ship/headToHead195-selfcheck.mjs": 930,
-  "tools/ship/flyAvatarWorker-selfcheck.mjs": 44006
+  "tools/ship/flyAvatarWorker-selfcheck.mjs": 44006,
+  "tools/ship/waterTiles-selfcheck.mjs": 753,
+  "tools/ship/frameHitchRun-selfcheck.mjs": 53
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6941,7 +6943,9 @@
   "tools/ship/engineCardRun-selfcheck.mjs": 0,
   "world/cityBlocks-selfcheck.mjs": 0,
   "tools/ship/headToHead195-selfcheck.mjs": 0,
-  "tools/ship/flyAvatarWorker-selfcheck.mjs": 0
+  "tools/ship/flyAvatarWorker-selfcheck.mjs": 0,
+  "tools/ship/waterTiles-selfcheck.mjs": 0,
+  "tools/ship/frameHitchRun-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-26T20:40:26.476Z",
@@ -10353,7 +10357,9 @@
   "tools/ship/engineCardRun-selfcheck.mjs": "2026-12-26T20:40:26.476Z",
   "world/cityBlocks-selfcheck.mjs": "2026-12-26T20:40:26.476Z",
   "tools/ship/headToHead195-selfcheck.mjs": "2026-12-26T20:40:26.476Z",
-  "tools/ship/flyAvatarWorker-selfcheck.mjs": "2026-12-27T00:34:50.092Z"
+  "tools/ship/flyAvatarWorker-selfcheck.mjs": "2026-12-27T00:34:50.092Z",
+  "tools/ship/waterTiles-selfcheck.mjs": "2026-12-27T02:05:59.960Z",
+  "tools/ship/frameHitchRun-selfcheck.mjs": "2026-12-27T02:06:00.195Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -13701,7 +13707,9 @@
   "tools/ship/flyJoOut-selfcheck.mjs": 20000,
   "tools/ship/headToHead174-selfcheck.mjs": 20000,
   "tools/ship/headToHead189-selfcheck.mjs": 20000,
-  "tools/ship/flyAvatarWorker-selfcheck.mjs": 120000
+  "tools/ship/flyAvatarWorker-selfcheck.mjs": 120000,
+  "tools/ship/waterTiles-selfcheck.mjs": 20000,
+  "tools/ship/frameHitchRun-selfcheck.mjs": 20000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -17108,7 +17116,9 @@
   "tools/ship/engineCardRun-selfcheck.mjs": true,
   "world/cityBlocks-selfcheck.mjs": true,
   "tools/ship/headToHead195-selfcheck.mjs": true,
-  "tools/ship/flyAvatarWorker-selfcheck.mjs": true
+  "tools/ship/flyAvatarWorker-selfcheck.mjs": true,
+  "tools/ship/waterTiles-selfcheck.mjs": true,
+  "tools/ship/frameHitchRun-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -20905,7 +20915,9 @@
   "world/cityBlocks-selfcheck.mjs": 512,
   "tools/ship/headToHead195-selfcheck.mjs": 336,
   "tools/ship/doorKinds-selfcheck.mjs": 46196,
-  "tools/ship/flyAvatarWorker-selfcheck.mjs": 44006
+  "tools/ship/flyAvatarWorker-selfcheck.mjs": 44006,
+  "tools/ship/waterTiles-selfcheck.mjs": 753,
+  "tools/ship/frameHitchRun-selfcheck.mjs": 53
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-26T20:40:11.469Z",
@@ -24214,7 +24226,9 @@
   "world/cityBlocks-selfcheck.mjs": "2026-12-26T07:18:37.145Z",
   "tools/ship/headToHead195-selfcheck.mjs": "2026-12-26T07:25:09.616Z",
   "tools/ship/doorKinds-selfcheck.mjs": "2026-12-26T15:20:25.177Z",
-  "tools/ship/flyAvatarWorker-selfcheck.mjs": "2026-12-27T00:34:50.092Z"
+  "tools/ship/flyAvatarWorker-selfcheck.mjs": "2026-12-27T00:34:50.092Z",
+  "tools/ship/waterTiles-selfcheck.mjs": "2026-12-27T02:05:59.960Z",
+  "tools/ship/frameHitchRun-selfcheck.mjs": "2026-12-27T02:06:00.195Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -39894,6 +39908,12 @@
   ],
   "tools/ship/flyAvatarWorker-selfcheck.mjs": [
    44006
+  ],
+  "tools/ship/waterTiles-selfcheck.mjs": [
+   753
+  ],
+  "tools/ship/frameHitchRun-selfcheck.mjs": [
+   53
   ]
  },
  "contended": {
@@ -43203,7 +43223,9 @@
   "world/cityBlocks-selfcheck.mjs": true,
   "tools/ship/headToHead195-selfcheck.mjs": true,
   "tools/ship/doorKinds-selfcheck.mjs": false,
-  "tools/ship/flyAvatarWorker-selfcheck.mjs": false
+  "tools/ship/flyAvatarWorker-selfcheck.mjs": false,
+  "tools/ship/waterTiles-selfcheck.mjs": false,
+  "tools/ship/frameHitchRun-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -46615,7 +46637,9 @@
   "tools/ship/engineCardRun-selfcheck.mjs": "loaded",
   "world/cityBlocks-selfcheck.mjs": "loaded",
   "tools/ship/headToHead195-selfcheck.mjs": "loaded",
-  "tools/ship/flyAvatarWorker-selfcheck.mjs": "alone"
+  "tools/ship/flyAvatarWorker-selfcheck.mjs": "alone",
+  "tools/ship/waterTiles-selfcheck.mjs": "alone",
+  "tools/ship/frameHitchRun-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

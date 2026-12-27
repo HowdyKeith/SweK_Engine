@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-27T00:34:50.092Z",
+ "at": "2026-12-27T02:06:00.195Z",
  "poolAt": "2026-12-25T23:49:09.451Z",
  "poolHorizon": "2026-11-27T17:58:53.294Z",
  "budgetMs": 3000,
@@ -7365,6 +7365,12 @@
    "at": "2026-09-28T19:02:28.695Z"
   },
   {
+   "gate": "tools/ship/frameHitchRun-selfcheck.mjs",
+   "ms": 53,
+   "code": 0,
+   "at": "2026-12-27T02:06:00.195Z"
+  },
+  {
    "gate": "tools/ship/frameHoled-selfcheck.mjs",
    "ms": 20631,
    "code": 0,
@@ -12248,6 +12254,12 @@
    "code": 0,
    "priorMs": 3374,
    "at": "2026-12-26T08:35:19.137Z"
+  },
+  {
+   "gate": "tools/ship/waterTiles-selfcheck.mjs",
+   "ms": 753,
+   "code": 0,
+   "at": "2026-12-27T02:05:59.960Z"
   },
   {
    "gate": "tools/ship/webcodecsFramesToMp4-selfcheck.mjs",
