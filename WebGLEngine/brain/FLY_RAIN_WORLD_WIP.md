@@ -2017,3 +2017,50 @@ By 22.4 the page's fly goes by LASTS: true; it settles: true.
 * *Not quite as section 15 had them:* the two quiet flights over the pond (1307, 1308) lasted three seconds here and two there, because section 16's way of drawing gives a flight in which nobody comes three. It is a second more in which either rule could have been false.
 
 **What this does not say.** No more than 22.4 said it would. "No false startle" in a minute at 10 m/s still leaves room for three a minute. That real cells remember like this is not known.
+
+## 23. The garden at real speed (registered 2026-12-27, before its code and its run)
+
+Keith, 2026-12-27: "Speed up the garden". On the GTX 1080 it lives 0.38 of a second in a second (21.5): a step of 10 ms takes the page 14.2 ms of its own and then 9.7 ms of waiting for the card, one after the other. The fly must go on seeing, counting and fleeing exactly as before: **every number a step gives stays the same to the last bit.**
+
+**What was tried first** (made-up views and practice gardens 1, 5 and 9, in Node on the machine these rounds run on; no card there). Every screen the page's looming cells look at is a mosaic: all the pixels of one lens have the same past. So the filters need one sum a lens and not one a pixel, and the half-detectors give something only where two lenses meet. One eye then took 0.6 ms in place of 2.2, with LASTS, with HUSH and as the paper has it, on all three screens, and in 9 runs of 400 steps not one count, level or cell differed. The birch's shade could be laid only half as fast again with the same bits (2.4 ms in place of 3.6), which is not enough by itself.
+
+### 23.1 What is built
+
+* **The looming cells, a lens at a time** (`brain/flyQuickEye.mjs`): the same answers as `flyLasts`, `flyHush` and `flyModelFast` give on a mosaic screen. Those stay as they are and are the reference; the registered flights go on using them.
+* **The birch in a thread of its own** (`world/treeAhead.mjs` and its worker): how the wind has bent it and the shade it throws, worked out for the next steps while the page does something else. Nothing of it waits for the fly. If the thread has not got what is asked for, or there is no such thread, it is worked out on the spot as before.
+* **The next step begins while the card still draws this one** (`brain/flyRainLife.mjs`, `brain/flyRainCard.mjs`, `rain-garden.html`): up to two steps are with the card at a time. The answers are read in order. A fly that moves itself needs what it saw before it can take its next step, so for it a step still waits for the one before.
+* **A change of the garden between two steps** (another wind, a predator sent) starts the looming cells afresh for the steps that begin after it. Until now, a change made while the card was drawing let the fresh cells see the old picture first and then the jump.
+* **The order from far to near** of the birch's parts starts from the last step's, which is nearly right already.
+* `?hear` in the page's address: it asks the card "done?" over and over while it waits (section 29 of `FLY_ENGINE_VIEW_WIP.md`, where that took a lone trip from 3.0 to 0.9 ms on this very card). Off unless asked for; timed here for the roaming fly.
+
+### 23.2 What is timed
+
+`tools/ship/gardenCardRun-selfcheck.mjs` again, on Greener, by name. The settings, windows and times of 21.1 stay, and one is added: the trained fly roaming with `?hear`. Because steps now overlap, a step's "own time" can no longer be read off the turns, so the readings are:
+
+* *the garden's speed:* steps begun, times 10 ms, over the time that went by;
+* *pictures a second,* and *the longest wait between two pictures;*
+* *for the card:* from handing a step over to its answer, the median;
+* *the page's own work a step:* from a profile of 5 s, as it opens and with the fly roaming: all the main thread did, idle time left out, over the steps it took;
+* *the picture:* the seven checks, once each.
+
+### 23.3 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| U1 | as it opens, 1280 x 800 (mean of the two): 0.97 of real speed or more | 0.6 |
+| U2 | and in 1920 x 1080 | 0.55 |
+| U3 | as it opens, the page's own work is 7 ms a step or less | 0.6 |
+| U4 | with the fly roaming: 0.6 of real speed or more | 0.6 |
+| U5 | with the fly roaming, `?hear` makes it a tenth faster or more | 0.5 |
+| U6 | as it opens, 40 pictures a second or more | 0.55 |
+| U7 | as it opens, no two pictures are 100 ms or more apart | 0.5 |
+| U8 | the seven checks of the picture all hold | 0.9 |
+| U9 | no error, of the page or of the card | 0.85 |
+
+### 23.4 What will be done with it
+
+U1 and U2 held: the backlog's entry is closed. U1 missed: the profile and the card's time say which of the two is the limit, and that is the next round. U5 held: the page asks the card that way whenever a fly roams on a real card; missed: `?hear` goes again.
+
+### 23.5 What it will not say
+
+Nothing about another card or a slower processor, and the speed cannot come out above 1. That the numbers stay the same is not a forecast: it is a condition, held by a gate before anything is timed.
