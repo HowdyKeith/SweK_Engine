@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "a9d359b4fad29037732b2a2237087070a9872ba2",
+ "head": "396155eaff86eacec6e8546c3f3413f17ce1cc66",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1014,8 +1014,8 @@
    },
    {
     "path": "rain-garden.html",
-    "bytes": 30770,
-    "sha": "c1325fb18c04c681e6838be0ba98c983e7d18d1d"
+    "bytes": 31435,
+    "sha": "396155eaff86eacec6e8546c3f3413f17ce1cc66"
    },
    {
     "path": "tools/bakeCompassRingTopology.mjs",
@@ -1238,6 +1238,11 @@
     "sha": "f098718fc084982ca574e78197538d2df9d1df7e"
    },
    {
+    "path": "tools/ship/flyQuickEye-selfcheck.mjs",
+    "bytes": 7118,
+    "sha": "396155eaff86eacec6e8546c3f3413f17ce1cc66"
+   },
+   {
     "path": "tools/ship/flyRoam-selfcheck.mjs",
     "bytes": 58460,
     "sha": "114002424754794db49929eb44ec9133d0f254af"
@@ -1296,6 +1301,11 @@
     "path": "tools/ship/takeLplc2PopulationB.mjs",
     "bytes": 71630,
     "sha": "3401a6f2e53b12320959a674a67b07d7f1f5cb73"
+   },
+   {
+    "path": "tools/ship/treeAhead-selfcheck.mjs",
+    "bytes": 20492,
+    "sha": "396155eaff86eacec6e8546c3f3413f17ce1cc66"
    }
   ],
   "mikktspace": [
