@@ -1846,3 +1846,38 @@ T1 and T2 held: the page keeps up on this card, and the item is closed. Either m
 ### 21.4 What it will not say
 
 Nothing about another card, or a computer without one. A headless browser has no window to show and no other tabs, so a person's browser may be a little slower. And T1 and T2 cannot come out above 1: since the clock's repair the garden never runs faster than real time.
+
+### 21.5 RESULT (one run, 2026-12-27, on Greener: peer job `gate-gardencardrun-cda97efb-tqp9jr`, approved by Keith, 344 s; its log is on the queue, branch `peer-jobs`, `results/<id>/peerjob.log`)
+
+A GeForce GTX 1080 and an i7-6850K, Chromium 161 without a window. **4 of 8 held. The garden does not keep up: it lives 0.38 of a second in a second.** What the card draws is right.
+
+| id | result | what came out |
+|---|---|---|
+| T1 | **MISSED** | as it opens, 0.38 of real speed |
+| T2 | **MISSED** | in 1920 x 1080, 0.35 |
+| T3 | **HELD** | a step waits 9.7 ms for the card and calculates 14.2 ms itself |
+| T4 | **HELD** | of the page's own time for a step the birch takes 7.6 ms, the pond 2.7, rain and clouds nothing that can be told from the 0.2 by which one setting differs from itself |
+| T5 | **MISSED** | with the trained fly 16.1 ms against 14.1, a seventh more |
+| T6 | **HELD** | all seven checks of the picture hold on this card |
+| T7 | **HELD** | no error |
+| T8 | **MISSED** | the longest wait between two pictures was 170 ms |
+
+| setting | of real speed | pictures a second | the page's own ms a step | ms for the card | longest wait, ms |
+|---|---|---|---|---|---|
+| as it opens | 0.38 | 9.5 | 14.2 | 9.7 | 171 |
+| 1920 x 1080 | 0.35 | 8.8 | 15.1 | 9.2 | 213 |
+| no rain | 0.39 | 9.8 | 14.5 | 8.8 | 157 |
+| no birch | 0.61 | 15.3 | 6.6 | 7.6 | 110 |
+| no clouds | 0.39 | 9.8 | 14.6 | 9.4 | 220 |
+| no pond | 0.45 | 11.2 | 11.4 | 8.9 | 124 |
+| the left eye shut | 0.40 | 9.9 | 12.8 | 10.1 | 146 |
+| a trained fly roams | 0.34 | 8.6 | 16.1 | 10.6 | 179 |
+| as it opens, again | 0.37 | 9.2 | 14.0 | 9.5 | 157 |
+
+**What it means.** A step of the garden is 10 ms, and the page needs 24 for it: it calculates, then it waits for the card, and never does both at once. Its own calculations alone are more than a step allows. So is, all but, the card's answer: 9.7 ms, 3.4 of them the way there and back that even an empty question takes. A picture for the person costs little (the large window is hardly slower than the small one). It is the 100 steps a second that cost.
+
+**Where the page's own time goes** (a profile of 5 s as it opens, ms a step): the looming cells of both eyes 5.1 (`flyModelFast` 3.6, `flyHush` 1.1, the lenses laid on the screen 0.5); the birch's shade on its leaves and the ground 3.3 (`layShade`); the birch's parts, turned in the wind and put in order for the eyes, 1.9; clearing up memory 1.3; the pond's picture of the birch 0.7; handing it all to the card 0.4; painting the fly's view 0.3; the order of the drops 0.2.
+
+**What will be done with it, as 21.3 said:** T1 and T2 are missed, so making it quicker is the next round, and it is timed again the same way (backlog: `rain-garden-real-speed`). The card's picture needs no repair.
+
+**What this does not say.** All that 21.4 says it will not. No flight of this note is touched by it: they count steps, not seconds.
