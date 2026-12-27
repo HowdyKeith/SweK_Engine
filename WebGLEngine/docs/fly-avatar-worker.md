@@ -55,4 +55,5 @@ Said plainly:
 * One planted fault of sixteen was not seen at first (the pace was not sent to the worker); a row was added for it.
 * `window.__fly.paintMs` counts the page's thread only, so Round Q's 10 percent row (QC4) now reads the page's share and not the painter's work. The bound was not moved.
 * The two paint probes open the page with `?worker=0`, and four gates that pin fly-avatar.html by sha-256 carry its new one.
+* Round Q had registered "no worker" among the things its page must not have (QH5), and this register did not say so; the page's own check found it. The row still refuses any other worker, and a new one holds the worker's file to the two modules and no request.
 * At load the page asks for the worker and, in it, for the body and the painter again: four more small requests from the same origin.

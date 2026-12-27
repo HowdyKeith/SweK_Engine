@@ -1175,9 +1175,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-25 (the models the right way out): +1 gate, builtinModels, the shared spelling: 3291/3256/3197/3082 -> 3292/3257/3198/3083. Read off the gate.
     // 2026-12-25 (the engine page on a real card): +1 gate, engineCardRun, the shared spelling: 3292/3257/3198/3083 -> 3293/3258/3199/3084. Read off the gate.
     // 2026-12-26 (every open branch merged for one publish) [census]: gates 3283 -> 3405, usesOk 3248 -> 3370, definesOk 3189 -> 3257, distinctDefinitions 77 -> 83, nameFirst 3074 -> 3141, condFirst 100 -> 101, unknownSignature 74 -> 128, against main's v4952. Read off the gate's own DRIFTED line.
-    // 2026-12-27 (the painted fly in a worker): +1 gate, flyAvatarWorker, the shared spelling: 3405/3370/3257 -> 3406/3371/3258. Read off recordDrift.
+    // 2026-12-27 (the painted fly in a worker): +1 gate, flyAvatarWorker, the shared spelling: 3405/3370/3257 -> 3406/3371/3258, nameFirst 3141 -> 3142. Read off recordDrift and the gate.
     gates: 3406, usesOk: 3371, definesOk: 3258, importsOk: 0,
-    distinctDefinitions: 83, nameFirst: 3141, condFirst: 101, unknownSignature: 128,
+    distinctDefinitions: 83, nameFirst: 3142, condFirst: 101, unknownSignature: 128,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
