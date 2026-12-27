@@ -1821,7 +1821,7 @@ Everything of the garden has so far been drawn by a processor: the machine these
 
 `tools/ship/gardenCardRun-selfcheck.mjs`, asked for by name as a peer job on Greener, opens `rain-garden.html` itself, as it is, in a headless Chromium on the card. A processor that draws in the card's place is a fail, never a reading. Nothing of the page is changed for it: what is written down is when the page begins a turn, when it hands work to the card, when the answer is there, and when the turn ends.
 
-* *Settings*, each 4 s to settle and 8 s timed: as it opens, in a window of 1280 x 800; the same in 1920 x 1080; and in the smaller window, one thing changed at a time: no rain; no birch; no clouds; no pond; the left eye shut; a trained fly roaming.
+* *Settings*, each 4 s to settle and 8 s timed: as it opens, in a window of 1280 x 800; the same in 1920 x 1080; in the smaller window, one thing changed at a time: no rain; no birch; no clouds; no pond; the left eye shut; a trained fly roaming; and as it opens once more at the end, to know how far one setting differs from itself. T4 and T5 are held against the mean of the two.
 * *Readings of each:* the garden's speed (seconds lived in a second); pictures a second; for one step, the page's own time and the time from the asking of the card to its answer; the longest wait between two pictures.
 * *Once:* what an empty question to the card takes; which functions the page's own time goes to (a profile of 5 s, as it opens).
 * *The picture:* the garden's seven checks that hold the card's picture against the answer key (`rainGardenGpu`, `ballShadow`, `cloudSky`, `crownShade`, `treeShade`, `pondWater`, `pondMirror`), each run once on that card.

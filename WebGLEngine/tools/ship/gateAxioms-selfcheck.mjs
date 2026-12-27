@@ -219,6 +219,9 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         "tools/ship/flyAvatarRun-selfcheck.mjs", "tools/ship/flyAvatarWorker-selfcheck.mjs", /* 2026-12-27: reads the picture back from the page canvas, to hold it to the modules bytes */ "tools/ship/flyAvatarPaintProbe-selfcheck.mjs",
         // UNNUMBERED (2026-12-27): the slow frames of the engine page. In a peer job it draws the water with the code from before that round and the code since, and compares the pictures; elsewhere it opens nothing.
         "tools/ship/frameHitchRun-selfcheck.mjs",
+        // UNNUMBERED (2026-12-27): the rain garden on a real card. In a peer job it opens rain-garden.html, writes down when the page hands work to the card and when the answer is there, and runs the garden's seven picture checks on
+        // that card; it names GPUCanvasContext to do so. Elsewhere it holds its register, the rule for running and its reader, and needs no browser.
+        "tools/ship/gardenCardRun-selfcheck.mjs",
         "tools/ship/drawSurvey-selfcheck.mjs",
         // UNNUMBERED (2026-12-23): the sun's shadow map, the three cascades and the outline over flat ground, drawn by the engine's own passes in headless Chromium and read back. That a shadow map answers a compare at all is
         // decided by the driver (a LINEAR depth texture reads as 0 in WebGL2), which no arithmetic can stand in for; skips by name without a browser.
