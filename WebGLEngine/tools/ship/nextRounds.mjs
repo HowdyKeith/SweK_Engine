@@ -28,7 +28,7 @@ export const NEXT_ROUNDS = [
         what: "Checks v4953 was published past, by Keith's choice (2026-12-27: \"publish as is\"). The full verify was ALL GREEN on both Windows computers at f3b3d96a0; afterVerdict left four red, each on one computer only and green on the other. No fault in the engine was found behind them.",
         how: "(1) townHeadset (Intel rig): the sea's cost ratio read 3.11/4.39 = 0.71 against 0.7, one timing; the sea itself is the same to 0. Measure it more than once. (2) roundhouseRoutes (Intel rig): a TimeoutError, the gate ending at 60.6 s; Greener took 41.9 s in all. Its log there says which wait. "
             + "(3) flyEscapeJump (Greener): the chart still read 366 wide, not 680, after setViewportSize: probably read before the page's resize event, NOT proven; wait for the redraw. (4) solidWood (Intel rig): woodMix 3.2e-3 off with its options moved, against 1e-3, in WGSL and GLSL alike. Moving the input by 3e-6 moves the wood 1.3e-3 to 2.7e-3, so the card's rounding is likely, NOT proven. Loosening MIX_TOL is Keith's to decide. "
-            + "ALSO OPEN, red on v4952 too and run by no ship step: postChain (a sixth bloomPass draw, the god rays, comes in partway through) and libmSensitivity (libm-prediction-2-adjoint, below). AND .github/workflows/release.yml has failed on every release since v4487: it takes the first ENGINE_VERSION in main.js, which is an old note (anchor it to the line's start), and calls unzip, which GitHub's Windows machine does not have.",
+            + "ALSO OPEN, red on v4952 too and run by no ship step: postChain (a sixth bloomPass draw, the god rays, comes in partway through) and libmSensitivity (libm-prediction-2-adjoint, below). (.github/workflows/release.yml, named here too, was repaired on 2026-12-27: run 52084305041 unpacked v4953 and read its version on Linux, macOS and Windows, the first green run since v4487.)",
         why: "So that the next publish starts from what is known instead of finding it again.",
     },
     {
@@ -7369,14 +7369,6 @@ export const NEXT_ROUNDS = [
         how: "Make trunks solid for whoever walks (camera/camera.js, simulation/FPSShooter.js and the bots' ground test), from the same formula: LandTrees.of(cx, cz) gives a chunk's trees, and near() leaves out those whose ground was dug away or built on, so ask it the same way. Fade or leave out a crown while the camera is inside it. Trees stay formula only, with nothing stored. "
             + "Keep the clearing in the middle of the world (CLEARING, 12 blocks), where walkers start. Photograph the demos of the menu that use the land (fps, fp_control, wildlife, cruise, ogre, kaiju, world) before and after.",
         why: "Walking through a tree looks broken, and the view inside a crown is one flat green.",
-    },
-    {
-        id: "release-check-workflow",
-        blocker: "OPEN -- TAKEN 2026-12-27 by branch claude/wizardly-einstein-wr30pd (Keith: \"Let's do all 6 items.\"). not started. The same fault is named at the end of v4953-left-red-checks, if that row is here; close it in both.",
-        what: ".github/workflows/release.yml, which unpacks each published release on Windows, macOS and Linux, has ended red on v4948 to v4953 at least; its last green run was on 2026-09-08. The release's zip itself is there and is not in question.",
-        how: "Two causes were named by the chat that published v4953, neither tried yet: the version is read from the first ENGINE_VERSION in main.js, which is an old note in a comment (anchor the pattern to the start of a line; it is read in two places), and the Windows step calls unzip, which GitHub's Windows machine does not have. Read the last run's log first. "
-            + "A fix can be tried on a branch only if the workflow can be started by hand there; if not, say so and wait for the next release's run.",
-        why: "It is the one check of the file that people download, on machines that did not make it, and nobody reads a check that is always red.",
     },
     {
         id: "large-scans-off-the-main-thread",
