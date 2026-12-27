@@ -148,3 +148,11 @@ These numbers were seen before registering, and the setups below were chosen fro
 - Changing the page is Keith's call.
 
 **The expectations were on the right side but for one:** SF-GPU5-REGULAR was given 34 for fair and is, by 10 of 1024.
+
+## KEITH'S CALL 2026-12-27: "Yes", to the limit at six and six in these five fights
+
+**`bomber.html` allows six attackers, and sets six in the five fights of this round:** the GPU Brain's trainers against either of the fruit fly's trained hands at `regular` and at `ace`, and the fruit fly's trainers against the GPU Brain's hand trained for the bomber at `regular`.
+- **Whichever of the hand, the sight and the pilot is picked last,** and by a link that names them and no number. The number can still be changed after.
+- **Any other fight can have six by hand.** None but these five is set to six, and none was flown with it in a round.
+- The sixth fighter has a colour of its own, and its window fits: seven windows are what a page 760 pixels tall has room for.
+- **Still three, and nearly no fight:** either pilot's trainers against either of the GPU Brain's hands at `ace`, either's against its battleship hand at `regular`, and the GPU Brain's against its hand trained for the bomber at `regular`.
