@@ -18189,6 +18189,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "one gate, 44 rows: the floor arithmetic against figures worked by hand, the curvature against energies whose curvature is known, the graded steps, the patient passes, the checks, the parts and the verdict, on records built in the gate and never on the round's own result. Its header logs 38 breaks, every one red by name.",
     }),
+    since713: Object.freeze({
+        at: "The painted fly painted in a worker, 2026-12-27 (docs/fly-avatar-worker.md; claude/sweet-lovelace-8leivh)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyAvatarWorker-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "one gate, 17 rows, in headless Chromium: the pictures on the page's canvas against the modules' own at rest, in a replay, glowing and at twice the pace; what they cost the page's thread; and the page painting by itself where the worker's file is missing, silent or breaks. Sixteen faults planted, each red by name; one was 0 red first and has a row of its own now.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
