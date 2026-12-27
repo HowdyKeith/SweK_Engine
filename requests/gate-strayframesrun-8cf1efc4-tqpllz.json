@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-strayframesrun-8cf1efc4-tqpllz",
+ "kind": "gate",
+ "gate": "tools/ship/strayFramesRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-27T14:58:47Z",
+ "commit": "8cf1efc4698cedc1c6724ee296eb98ffaa25991d",
+ "by": "vm",
+ "timeoutS": 1800,
+ "note": "The stray frames, the repair: old code against new, 50 cave dwellers on both, 4 x 75 s (docs/stray-slow-frames.md section 9), about 8 minutes"
+}
