@@ -77,3 +77,54 @@ These numbers were seen before registering, and the setups below were chosen fro
 **What it will not say.** Two ships, more escorts than one, the league-trained pilot, a hand in some of the guns only, rocks, and the page's other options are not flown.
 
 **Cost:** 11264 fights, about an hour in four parallel shares. The tool will be `tools/ship/battleshipOneEscort.mjs`. Its output, `brain/rig-results/battleship-one-escort.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-27 (read once, `node tools/ship/battleshipOneEscort.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The tool flies the practice fights exactly (88 of 88 compared). Thirty-five sabotages went red by name, one of them only after a planted world was added, and are in the gate's header. The record was committed unread, then read once.
+
+**Valid: all 11264 fights.** Wins of 256, the ship's side's and the attackers', by start:
+
+| setup | bow | beam | stern | swarm | the ship's side, of 1024 | the attackers | neither | fair? |
+|---|---|---|---|---|---|---|---|---|
+| **RULE-PD8** | 185, 71 | 163, 90 | 135, 121 | 152, 101 | 635 | 383 | 6 | **yes** |
+| **RULE-MIX8** | 156, 66 | 162, 50 | 127, 102 | 114, 58 | 559 | 276 | 189 | **yes** |
+| **RULE-SHIPPED8** | 127, 90 | 121, 41 | 118, 98 | 73, 24 | 439 | 253 | 332 | no |
+| **FIX-PD8** | 183, 72 | 161, 92 | 128, 126 | 149, 101 | 621 | 391 | 12 | **yes** |
+| **FIX-MIX8** | 158, 79 | 169, 52 | 108, 122 | 125, 55 | 560 | 308 | 156 | **yes** |
+| **GPU-PD8** | 162, 93 | 139, 110 | 98, 152 | 125, 124 | 524 | 479 | 21 | **yes** |
+| **GPU-MIX8** | 141, 87 | 159, 58 | 90, 125 | 115, 66 | 505 | 336 | 183 | **yes** |
+| **FIX-SHIPPED10** | 99, 156 | 162, 82 | 67, 185 | 130, 45 | 458 | 468 | 98 | **yes** |
+| **GPU-SHIPPED10** | 72, 182 | 134, 109 | 44, 207 | 116, 53 | 366 | 551 | 107 | **yes** |
+| FIX-SHIPPED9 | 177, 77 | 201, 41 | 152, 101 | 168, 16 | 698 | 235 | 91 | no |
+| GPU-SHIPPED9 | 154, 97 | 189, 53 | 124, 127 | 158, 22 | 625 | 299 | 100 | no |
+
+| setup | the battleship lost, of 1024 | the escort lost | length, median by start |
+|---|---|---|---|
+| **RULE-PD8** | 383 | 1010 | 22 to 23 s |
+| **RULE-MIX8** | 276 | 659 | 23 to 46 s |
+| **RULE-SHIPPED8** | 256 | 742 | 24 to 120 s |
+| **FIX-PD8** | 391 | 989 | 22 to 24 s |
+| **FIX-MIX8** | 309 | 659 | 23 to 49 s |
+| **GPU-PD8** | 479 | 995 | 21 to 24 s |
+| **GPU-MIX8** | 337 | 658 | 23 to 48 s |
+| **FIX-SHIPPED10** | 468 | 799 | 20 to 50 s |
+| **GPU-SHIPPED10** | 551 | 804 | 19 to 57 s |
+| FIX-SHIPPED9 | 235 | 780 | 22 to 51 s |
+| GPU-SHIPPED9 | 299 | 789 | 22 to 58 s |
+
+**THE READINGS:**
+1. "TODAY'S SEVEN ARE FAIR WITH AN ESCORT": **NOT SHOWN.** Six are. RULE-SHIPPED8 is not: the attackers win 253 of 1024, where 256 are needed.
+2. **TEN OF THE SHIPPED PILOT'S ARE FAIR** against both trained hands. Closest: 44 won by the ship's side from the stern against GPUNET, and 45 by the attackers from the swarm against FIX, where 24 are needed.
+3. **NINE ARE NOT:** the attackers win 235 against FIX, and 16 and 22 from the swarm.
+4. "NEARLY EVERY FIGHT HAS A WINNER": **NOT SHOWN.** The mix's three have 156 to 189 of 1024 without one, and RULE-SHIPPED8 332. The autopilot's have 6 to 21 and the tens 98 and 107.
+
+**What it means (per the meaning written first).**
+- **With one escort the page is right as it is for six pairs:** the autopilot's eight and the mix's eight, whoever is at the guns.
+- **For RULE against the shipped pilot's eight it is not, by 3 of 1024,** and a third of those fights end by the clock. No other number was looked for.
+- **With one escort and either trained hand the page could send ten of the shipped pilot's,** where it sends nine.
+- **4 is not shown:** the mix's fights are fair by who wins, but about one in six ends by the clock.
+- Changing the page is Keith's call.
+
+**Also seen (no reading rests on it):** the escort seldom lives. It is lost in 64 to 99 of 100 fights; the battleship in 23 to 54.
+
+**The expectations were on the right side on every one** (42 and 46 for what did not come, 96, 55, 68 and 3).

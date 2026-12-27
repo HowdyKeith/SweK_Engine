@@ -6943,7 +6943,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "battleship-one-escort",
-        blocker: "OPEN -- REGISTERED 2026-12-27 (docs/BATTLESHIP-ONE-ESCORT.md): one escort beside the battleship: the hand gunner's rule, the mended fruit fly and the trained GPU Brain at all the guns against the page's autopilot, mix and shipped pilot, with the page's gunners and numbers, and ten of the shipped pilot's beside its nine against the two trained hands; all four attacks; seeds 16201-16456; not yet flown",
+        blocker: "DONE -- read 2026-12-27 (docs/BATTLESHIP-ONE-ESCORT.md, RESULT): with one escort six of today's seven pairs are fair, the autopilot's eight and the mix's eight whoever is at the guns (the attackers win 276 to 479 of 1024). The shipped pilot's eight against the hand gunner's rule are not, by 3 (253, where 256 are needed). Ten of the shipped pilot's are fair against both trained hands (468 and 551) and today's nine are not (235 and 299, and 16 and 22 of 256 from the swarm). The mix's fights and the rule against the shipped pilot's end by the clock too often. The page is not changed",
         what: "space-battleship.html offers a second ship and escorts, and its fair numbers were flown with neither. On practice seeds two ships have no fair number up to the page's twelve; with one escort seven of the page's twelve pairs are fair as they are, and ten of the shipped pilot's would be where nine are not.",
         how: "Registered: forty-four arms at 256 seeds, no engine or page change; whether today's seven are fair, whether ten are and nine are not, and whether nearly every fight has a winner, by rules written first.",
         why: "Nobody knows whether the fight a visitor gets by choosing an escort can go either way.",
