@@ -2,16 +2,18 @@
 //
 // A room comes from a video (this computer's bridge runs recon3d on it, ai-bridge/townScan.js; a phone can send the video, room-scan.html) or from a file you already have: .obj, .ply, .splat
 // (world/roomScan.mjs) or .glb. The rooms stay in this browser (IndexedDB). They stand in the way of whoever walks (world/roomSolid.mjs), and a doorway is cut where you stand when you ask.
+// A fly lives on its walls (2026-12-27, Keith: "Fly on room walls", world/roomFly.mjs), unless you untick it.
 // Friends in your town see the house only while you tick that they may; it is covered while everybody can see the town, like the lamps' wall. Gate: tools/ship/townRoom-selfcheck.mjs.
 "use strict";
 import * as THREE from "three";
 import { parseObj, parsePly, parseSplat, level, fit } from "../world/roomScan.mjs";
 import { footprint, together, beside, snap, inHouse, toHouse, toRoom, cutDoors } from "../world/roomSolid.mjs";
 import { HOME } from "../world/townHome.mjs";
+import { createRoomFly } from "../world/roomFlyScene.mjs";
 import { PAVEMENT, setSolid } from "../world/avatarTown.mjs";
 
 const FLOOR = PAVEMENT + HOME.step, AREA = Object.freeze({ x: 2 * HOME.deep - HOME.thick - 0.25, z: 2 * (HOME.wide - HOME.thick - 0.05) }), MIDDLE = Object.freeze({ x: HOME.x - HOME.thick / 2, z: HOME.z });
-const FRESH = Object.freeze({ turn: 0, size: 100, dx: 0, dz: 0, cut: 1, near: true, solid: true }), BIGGEST = 300 * 1024 * 1024, DOOR = 0.75;   // a doorway reaches this far round you, in the town's metres
+const FRESH = Object.freeze({ turn: 0, size: 100, dx: 0, dz: 0, cut: 1, near: true, solid: true, fly: true }), BIGGEST = 300 * 1024 * 1024, DOOR = 0.75;   // a doorway reaches this far round you, in the town's metres
 
 function keepIn(store) {
     const open = () => new Promise((ok, no) => { const q = store.open("swek.town.room", 1); q.onupgradeneeded = () => q.result.createObjectStore("room"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
@@ -47,6 +49,7 @@ async function build(name, buffer, flip, asSplats) {
 /** house(): the town's "My home" (ui/townHome.mjs) or null. me(): where you are. go(): takes you there. member(): { room, key } in a town with friends, or null; invite(): makes that town. */
 export function createTownRoom({ scene, renderer, panel, button, data = {}, house = () => null, me = () => null, go = () => {}, back = () => {}, member = () => null, invite = () => {}, store = null }) {
     const db = keepIn(store || indexedDB), stand = new THREE.Group(), inner = new THREE.Group(), cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 100); let rooms = [], place = { ...FRESH }, picked = 0, veiled = false, timer = 0, turn = 0, job = null, available = null, yours = true, serial = 0, guest = "", sharing = false, seenJob = "";
+    const buzzer = createRoomFly(scene, { floor: FLOOR + 0.02 });
     const wholes = new WeakMap();   // the faces of a thing before any doorway was cut in it
     renderer.localClippingEnabled = true; scene.add(stand); stand.add(inner);
     const $ = (tag, more = {}, ...kids) => { const e = Object.assign(document.createElement(tag), more); e.append(...kids); return e; }, note = (t) => $("p", { className: "note", textContent: t }), btn = (t, onclick) => $("button", { type: "button", textContent: t, onclick }), row = (...k) => $("div", { className: "row" }, ...k);
@@ -136,7 +139,7 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
         sharing = on; if (!on) { delete data.roomShared; await fetch("/town/house", { method: "DELETE" }).catch(() => {}); return; } invite(); await send(true); });
     const placing = $("div", { hidden: true }, sizes, oneRoom, $("p", { className: "note" }, $("b", { textContent: "The whole house" })),
         slide("turn", -180, 180, 5, ...of("turn")), slide("size", 25, 400, 1, ...of("size")), slide("left or right", -8, 8, 0.05, ...of("dz")), slide("nearer or farther", -8, 8, 0.05, ...of("dx")), slide("walls cut at", 0.2, 4, 0.05, ...of("cut")),
-        tick("See through the walls nearest you", () => place.near, (on) => { place.near = on; lay(); keep(); }), tick("Walls and furniture are solid", () => place.solid, (on) => { place.solid = on; keep(); }),
+        tick("See through the walls nearest you", () => place.near, (on) => { place.near = on; lay(); keep(); }), tick("Walls and furniture are solid", () => place.solid, (on) => { place.solid = on; keep(); }), tick("A fly lives on the walls", () => place.fly, (on) => { place.fly = on; keep(); }),
         row(btn("Take me there", () => go()), btn("Cut a doorway where I stand", () => doorway()), btn("Close the last doorway", () => undoDoor())), shareBox,
         note("Friends who can see it can also save what they see. It stops when you untick this, or SweK restarts."),
         row(btn("Download this room (.glb)", () => glb("room")), btn("Download the house (.glb)", () => glb("house")), btn("Download My home with it (.glb)", () => glb("home"))),
@@ -220,7 +223,11 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
         use, export: glb, shut, doorway, undoDoor, move, visit, solid, frame, ready, group: stand, get rooms() { return rooms; }, get place() { return place; }, get picked() { return picked; }, pick(i) { picked = i; puts(); },
         set(more) { Object.assign(place, more); lay(); puts(); keep(); },
         async share(on) { sharing = !!on; if (on) { invite(); await send(true); } else await fetch("/town/house", { method: "DELETE" }); puts(); },
-        /** Not for everybody: the town's own lamps' wall is covered at the same times. */ veil(hide) { veiled = !!hide; stand.visible = !veiled && rooms.length > 0; },
-        leave() { clearInterval(visiting); clearTimeout(timer); clear(); setSolid(null); scene.remove(stand); },
+        /** Not for everybody: the town's own lamps' wall is covered at the same times. */ veil(hide) { veiled = !!hide; stand.visible = !veiled && rooms.length > 0; if (veiled) buzzer.hide(); },
+        /** The fly. folk: [{ n, x, z }], who walks in the town. */
+        step(dt, folk) { const did = buzzer.step(dt, { rooms, frame: rooms.length ? frame() : null, cut: place.cut, folk, on: place.fly && !veiled }), on = rooms.length && place.fly ? buzzer.on : ""; if (did) data.roomFlyDid = did; if ((data.roomFly || "") !== on) data.roomFly = on; return did; }, get fly() { return buzzer; },
+        /** What is said of it to who stands at x z. */
+        hint(x, z) { const p = buzzer.at; return p && Math.hypot(p.x - x, p.z - z) < 1.6 ? "A fly, in your room. Creep up on it, or run at it and it is gone." : ""; },
+        leave() { buzzer.leave(); clearInterval(visiting); clearTimeout(timer); clear(); setSolid(null); scene.remove(stand); },
     };
 }
