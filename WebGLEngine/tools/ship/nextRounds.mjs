@@ -4717,6 +4717,20 @@ export const NEXT_ROUNDS = [
         why: "Every strike so far came straight in at one speed. A hunter that waits is the case the page showed the flies have no answer to.",
     },
     {
+        id: "fly-escape-speeds-page",
+        blocker: "UPSTREAM -- after fly-escape-every-speed and fly-escape-practice are read; nothing built. FREE FOR ANY CHAT; mark the row TAKEN with your branch first. ",
+        what: "Harder opponents on catch-the-fly.html: add the fly trained at every speed, and the one that practised after its lesson, if they earn it.",
+        how: "The page's flies are brain/flyEscapeJump.mjs's open-eyed set, read by brain/flyCatchGame.mjs from the weights round 38 committed. Add the new flies the same way, one draw of the 64 named and why it was picked, each with its own 'How to beat this fly' written from the numbers its round read and not from play. A fly the round found no better is left off, and the page's notes say so. The gate plays the hands it has now (slow, fast, creep then pounce) at each new fly.",
+        why: "The page tells a visitor that a slow hand beats the trained fly and a fast one the published model. If a fly without either weakness exists, that is where people can meet it.",
+    },
+    {
+        id: "fly-escape-if-one-circuit-cannot",
+        blocker: "UPSTREAM -- only if fly-escape-every-speed reads that training at every speed does NOT mend both ends; nothing built. FREE FOR ANY CHAT; mark the row TAKEN with your branch first. ",
+        what: "If the circuit cannot cope with slow and fast strikes both, is it because it keeps nothing from one tick to the next? Give it the short delay the published model has (or the memory circuit of the earlier rounds) and train that at every speed.",
+        how: "Round 37 (brain/FLY_ESCAPE_COPY_WIP.md) is the way in: with the model's delay added a fly shown the jump closed 94% of the gap, and without it 48%, though that was under the eye that stops at 29 degrees. Same draws, lives and settings as round 40, the start-again rule unchanged, and the plain circuit of round 40 as the control. Register it after round 40 is read. If round 40's flies do cope, close this row as not needed.",
+        why: "It is the one explanation of a failure there that these rounds already have a tool for; without it a CANNOT in round 40 would say that training failed and not why.",
+    },
+    {
         id: "fly-escape-speeds",
         blocker: "DONE -- read 2026-12-25 (brain/FLY_ESCAPE_SPEEDS_WIP.md section 7, results 4678edf02): AT FAST STRIKES THE TRAINED CIRCUIT LOSES FEWER LIVES THAN THE MODEL (64 of 64 draws: 0.25% of strikes against 67.78%) and AT SLOW STRIKES THE TRAINED CIRCUIT LOSES MORE LIVES THAN THE MODEL (63 of 64: 69.85% against none); AT FAST STRIKES THE CIRCUIT SHOWN THE JUMP LOSES MORE LIVES THAN THE TRAINED ONE (59 of 64: 13.52%); AT SLOW STRIKES THE CIRCUIT SHOWN THE JUMP LOSES FEWER LIVES THAN THE TRAINED ONE (63 of 64: none); AT SLOW STRIKES THE TRAINED CIRCUIT LOSES MORE LIVES THAN BEFORE ITS FINER STEPS (57 of 64); AT FAST STRIKES THE TRAINED CIRCUIT JUMPS SOONER THAN AT THE ONES IT LEARNED ON (64 of 64). The trained fly goes by how fast a strike grows, the model by how big it has grown, and the flies whose eye stops at 29 degrees lost no life at any speed -- was TAKEN 2026-12-25 by the escape-and-tally chat (branch claude/tier-2-keys-patch-4lwhzk), Keith's choice; REGISTERED as brain/FLY_ESCAPE_SPEEDS_WIP.md (round 38's eight flies at 0.15, 0.3, 0.6 and 1.2 cells a tick, 64 draws, 2,000 lives of its own at each speed; nothing trained)",
         what: "Every escape round sent strikes at 0.4 to 0.7 cells a tick. At slower and faster ones, which flies still jump in time: the trained circuit, the one shown the jump, the published model, the hand rule?",
@@ -6036,6 +6050,27 @@ export const NEXT_ROUNDS = [
         what: "OPENED 2026-11-20 from the space approach doctrine's ROUND 2 table (brain/SPACE_DOCTRINE_WIP.md), as a question and not a result: against the ace gunners the capped approach did slightly WORSE where either approach reached the ship -- the doctrine won 35 of 42 discordant pairs (sign p < 0.0001) while 198 of 240 tied at 0 damage -- and against perfect 9 of 10. The registered rule (ties kept in the median) read both as no verdict. Does a capped fighter lose to strong gunners, and is there a cap that does not?",
         how: "A registered round on fresh space seeds under ace and perfect only, with an endpoint that does not tie at 0 (damage per fighter-second inside the gunners' reach, or the closest approach), and a cap grid that includes a higher cap.",
         why: "The doctrine round's verdict line hides a direction the table shows; the gunner training and the arena's balance depend on which approach strong gunners face.",
+    },
+    {
+        id: "webcam-hand-pages-live-check",
+        blocker: "HARDWARE -- a webcam and a person, both Keith's; the mending afterwards is any chat's. Nobody has tried these pages with a live camera as of 2026-12-27.",
+        what: "Three pages meet a real hand for the first time: finger-layer.html (the character's fingers, wrist and arm follow yours, and it picks things up), fingerspell.html ('Copy it with your hand') and catch-the-fly.html (your hand is the strike).",
+        how: "On the rig, in Chrome: (1) finger-layer.html, 'Use my camera': do fingers, wrist and arm follow, with either hand, and does a pinch take the ball, cube, ring and cone and let them go; (2) fingerspell.html: copy each letter, and J and Z with their movement, which no person has tried; note every letter misread; (3) catch-the-fly.html by camera: does the hand on the table keep up, and can a fly be caught. Note the light, the distance, and what the page said. Write what fails into this row; give each mend a row in the gate that should have caught it (fingerLayer, handPose, handGrab, letterReader, flyCatchGame). In the sandbox they have been run with the real MediaPipe on photographs and film only, and the reader on 48 recorded hands (44 right; an O, a P and an R wrong, an M unsure).",
+        why: "Everything built on the camera rests on this, and a film in place of a camera has no lag, no bad light and no person getting it wrong.",
+    },
+    {
+        id: "fingerspell-signer-check",
+        blocker: "UPSTREAM -- needs a person who signs fluently; no chat can answer it.",
+        what: "Are the letters fingerspell.html makes right? They were posed by a chat from its own knowledge of the shapes, and the page says that no fluent signer has checked them.",
+        how: "Ask a fluent signer of American Sign Language to watch the alphabet from the signer's view and the reader's, T, U, K and R first: they are the least distinct by the gate's saved numbers. Then J and Z for their movement, and the speed. Mend the poses, and take the page's warning off only for what was checked, naming that it was. Signs beyond spelling wait for this: they need both hands, the body and a face, and this character has no face.",
+        why: "A page that teaches a wrong letter does harm, and its gate measures the poses against a chat's own description of each letter: a mistake in that description passes.",
+    },
+    {
+        id: "libm-twof-over-its-cap",
+        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first. ",
+        what: "tools/roundhouse/libmSensitivity-selfcheck.mjs has a second red beside prediction 2 (row libm-prediction-2-adjoint): the device `twof` is stopped at the 1,200 s cap, so 'the whole lab ran' fails.",
+        how: "Seen twice in a 4-core cloud container in the last week of December 2026, once with the machine nearly idle, where twof took about 24 minutes; November's record has it at about 14. The cause is NOT found. Time twof alone on the rig and in a container, then at the commit of November's reading: if the code is as fast as it was then, the machine is slower and the cap needs a measured value for twof; if not, find the commit that slowed it. Do not raise the cap before knowing which.",
+        why: "A device that did not finish is left out of every count below it, and a gate that is red for two reasons hides the third.",
     },
     {
         id: "hand-metrics-consumers",
