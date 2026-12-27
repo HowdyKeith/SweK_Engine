@@ -14,5 +14,6 @@
  "commit": "13d852b93324d4d17d7c36d6954436b648c01788",
  "by": "vm",
  "timeoutS": 1200,
- "note": "The slow frames of the engine page: every frame in order, old water code beside new (docs/frame-hitch.md), about 5 minutes"
+ "note": "The slow frames of the engine page: every frame in order, old water code beside new (docs/frame-hitch.md), about 5 minutes",
+ "sig": "bee4057335a9f15d36a0850fa98ace468f68d29b16095c5095de04a6e1a2f630"
 }
