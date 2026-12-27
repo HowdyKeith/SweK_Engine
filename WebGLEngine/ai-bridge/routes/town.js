@@ -62,7 +62,7 @@ function labOut(r, p, see, now) {
 }
 
 // ---- the big screen
-const SCREEN = { MAIL: 8, BOX: 24, SDP: 16000, PICTURE: 400000, EVERY: 90, WAIT: 4000 }, SHOWN = new Set(["webcam", "window", "film", "pinball", "quake"]), sdpOf = (v) => (typeof v === "string" && v.length <= SCREEN.SDP && /^v=0\r?\n[\x20-\x7e\r\n]*$/.test(v) ? v : ""), manOf = (r, n) => [...r.folk.values()].find((q) => q.n === n) || null;
+const SCREEN = { MAIL: 8, BOX: 24, SDP: 16000, PICTURE: 400000, EVERY: 90, WAIT: 4000 }, SHOWN = new Set(["webcam", "window", "film", "pinball", "quake", "doom"]), sdpOf = (v) => (typeof v === "string" && v.length <= SCREEN.SDP && /^v=0\r?\n[\x20-\x7e\r\n]*$/.test(v) ? v : ""), manOf = (r, n) => [...r.folk.values()].find((q) => q.n === n) || null;
 /** Whoever shows something and has gone shows nothing any more; those who wait for its next picture are told. */
 function screenOff(r) { const S = r.screen; r.screen = null; if (S) for (const w of [...S.waiting]) w(null); }
 /** One page's word about the screen: what it shows to everybody, and its letters. */
@@ -103,8 +103,8 @@ function step(d, now = Date.now()) {
 const { fromHere } = require("../fromHere.js");
 const fs = require("fs");
 const { HOUSE_MOST } = require("../townScan.js");
-module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, scanOwner = () => false, keys = null, quake = null }) {
-    const u = req.url.split("?")[0]; if (!u.startsWith("/town/") && u !== "/quake" && !u.startsWith("/quake/")) return false;
+module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, scanOwner = () => false, keys = null, quake = null, doom = null }) {
+    const u = req.url.split("?")[0]; if (!u.startsWith("/town/") && !/^\/(quake|doom)(\/|$)/.test(u)) return false;
     if (u === "/town/home" && home && (req.method === "GET" || req.method === "POST")) {
         const mine = owner(req), broke = (e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500); if (req.method === "GET") { home.list({ mine }).then((l) => sendJson(l)).catch(broke); return true; }
         if (!fromHere(req)) { sendJson({ ok: false, error: "not from this page" }, 403); return true; } readJson((d) => home.act(d && typeof d === "object" ? d : {}, { mine }).then(([o, code]) => sendJson(o, code)).catch(broke)); return true;
@@ -122,12 +122,14 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
             if (res.writableEnded || res.destroyed) return; if (S === null) return sendJson({ ok: false, over: true, error: "nothing is shown any more" }, 410); if (S === undefined) return sendJson({ ok: true, none: true });
             res.writeHead(200, { "Content-Type": "image/jpeg", "Content-Length": S.picture.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Town-N": String(S.n) }); res.end(S.picture); }); res.on("close", off); }); return true;
     }
-    if (quake && (u === "/quake" || u.startsWith("/quake/"))) {   // 2026-12-27 -- the game the fly lives in, from a folder of the owner's: the owner only, and no other site
+    const den = /^\/(quake|doom)(?:\/(.*))?$/.exec(u), game = den && { quake, doom }[den[1]];
+    if (den && !game) return false;
+    if (game) {   // 2026-12-27 -- the game the fly lives in, from a folder of the owner's: the owner only, and no other site
         if (!scanOwner(req) || !fromHere(req)) { req.resume(); sendJson({ ok: false, error: "only the owner, on a page of this bridge" }, 403); return true; }
-        if (u === "/quake/status") { req.resume(); sendJson(quake.status()); return true; }
+        if (den[2] === "status") { req.resume(); sendJson(game.status()); return true; }
         if (req.method !== "GET" && req.method !== "HEAD") { sendJson({ ok: false, error: "no such thing" }, 404); return true; }
-        if (u === "/quake") { res.writeHead(302, { Location: "/quake/" }); res.end(); return true; }
-        quake.file(req, u.slice(7), res); return true;
+        if (den[2] === undefined) { res.writeHead(302, { Location: u + "/" }); res.end(); return true; }
+        game.file(req, den[2], res); return true;
     }
     if (keys && u.startsWith("/town/flykeys")) {   // 2026-12-27 -- the fly's keys, pressed in a game on this computer: the owner only, and no other site
         if (!scanOwner(req) || !fromHere(req)) { req.resume(); sendJson({ ok: false, error: "only the owner, on a page of this bridge" }, 403); return true; }

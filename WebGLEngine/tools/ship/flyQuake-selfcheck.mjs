@@ -51,7 +51,7 @@ else {
         browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] }); const p = await browser.newPage({ viewport: { width: 1000, height: 640 } }), errors = []; p.on("pageerror", (e) => errors.push(e.message));
         await p.goto(`http://localhost:${port}/avatar-town.html`); await p.waitForFunction(() => document.body.dataset.town === "ready", null, { timeout: 90000 });
         await p.evaluate(() => { Object.assign(window.town.me(), { x: 8, z: 22.6 }); window.town.tick(0.05); return window.town.screen().quake(); });
-        const state = () => p.evaluate(() => { const q = window.town.screen().mine.quake, w = document.querySelector("iframe[title='A fly in Quake']").contentWindow, o = w.eval("[...SV.svs.clients[0].edict.v_float.slice(10,13)]"); return { looks: q.looks, jumps: q.jumps, stood: q.stood, error: q.error || "", o }; });
+        const state = () => p.evaluate(() => { const q = window.town.screen().mine.lives, w = document.querySelector("iframe[title='A fly in Quake']").contentWindow, o = w.eval("[...SV.svs.clients[0].edict.v_float.slice(10,13)]"); return { looks: q.looks, jumps: q.jumps, stood: q.stood, error: q.error || "", o }; });
         const a = await state(); await p.waitForTimeout(12000); const b = await state();
         ok("!! Fly in Quake on the town's screen starts the game and the fly looks", b.looks > a.looks + 20 && !b.error, J([a.looks, b.looks, b.error]));
         ok("!! it goes about, stops to look, and where nothing lives it does not jump", Math.hypot(b.o[0] - a.o[0], b.o[1] - a.o[1]) > 30 && b.stood > 10 && b.jumps === 0, J([b.jumps, b.stood, a.o.map(Math.round), b.o.map(Math.round)]));

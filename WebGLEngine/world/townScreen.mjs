@@ -21,7 +21,7 @@ export function fitIn(w, h, W = SCREEN.wide, H = SCREEN.high) { if (!(w > 0 && h
 export const loudAt = (d) => (d >= 60 ? 0 : (1 / (1 + (Math.max(0, d - 6) / 11) ** 2)) * Math.min(1, (60 - d) / 15));
 
 /** What can be on it. live: it shows what is happening now, so a red light burns. */
-export const SHOWS = Object.freeze({ webcam: { yours: "Your webcam", theirs: "webcam", live: true }, window: { yours: "Your window", theirs: "window", live: true }, film: { yours: "Your film", theirs: "film", live: false }, pinball: { yours: "A brain plays pinball", theirs: "pinball", live: false }, quake: { yours: "A fly in Quake", theirs: "fly in Quake", live: false } });
+export const SHOWS = Object.freeze({ webcam: { yours: "Your webcam", theirs: "webcam", live: true }, window: { yours: "Your window", theirs: "window", live: true }, film: { yours: "Your film", theirs: "film", live: false }, pinball: { yours: "A brain plays pinball", theirs: "pinball", live: false }, quake: { yours: "A fly in Quake", theirs: "fly in Quake", live: false }, doom: { yours: "A fly in Doom", theirs: "fly in Doom", live: false } });
 export const isShow = (w) => Object.hasOwn(SHOWS, w);
 /** 2026-12-25 -- whether what is on it may be in a picture that goes to everybody, on YouTube or Twitch: a game always; what else is yours, once you have said so; what a friend shows, never. */
 export const forAll = ({ mine = null, theirs = null } = {}, allowed = false) => (mine ? mine.what === "pinball" || allowed === true : !theirs);
