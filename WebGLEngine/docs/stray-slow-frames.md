@@ -80,3 +80,27 @@ So the stray frame is the browser clearing away what the engine threw away, abou
 
 NOT ASKED FOR AND SEEN: the usual frame grows, stretch by stretch: 16.8, 17.6, 18.4, 19.9, 21.4, 23.2 ms, and nearly all of it is
 the frame code: 7.3, 8.3, 9.0, 10.5, 11.2, 12.4 ms. Nobody touched the page. Something in the engine gathers.
+
+## 9. Who makes the garbage, and the repair, registered 2026-12-27 before its code
+
+Found here, with the engine page in software and the browser's own record of memory (scratch scripts, not kept):
+
+- With 50 cave dwellers a frame throws away 2.1 MB. 1.45 MB of it is their steps, and 1.07 MB of that one question, how high
+  the ground is under them (surfaceProbe standHeightAt). Of what lives long enough to need a major collection, 99 of 162 KB
+  a frame are the steps.
+- Each such question asks the world for some blocks, and for every block getChunk (world/world.js) builds a text such as
+  "3,-7" to look up its tile. Nothing else is thrown away there worth naming.
+- The dwellers are why the frame grows: two more come every 18 s, none ever leaves, and there is no limit. 60 after 9 minutes.
+
+The repair: a tile's text is built once and kept, so that the same questions get the same answers without garbage. The
+text is kept and never the tile, so that land which is loaded or dropped is seen at once, as before. HOW MANY dwellers there may
+be is what the engine's owner decides, and is not changed here.
+
+| row | what is asked | hard |
+|---|---|---|
+| SC1 | Every block and height asked is the same as from the code before, also at negative, broken and missing places, and after a tile was dropped, put back or replaced. | yes |
+| SC2 | A question of getChunk throws away less than a tenth of what it did. | yes |
+| SC3 | On the card, 50 dwellers on both, the page with the code before and the page with the new one in turns, 2 times 75 s each: strays a minute with the new code are at most half of those with the old. | yes |
+| SC4 | The engine's frame code in the usual frame, before and after. | reading |
+
+Forecasts. L1: at most a quarter of the strays are left. L2: the frame code of the usual frame falls by 2 ms or more.
