@@ -62,3 +62,21 @@ frames; the size of the heap; and a worker, which does nothing but wake every 2 
 
 Forecasts. K1: at least 3 strays in the 9 minutes. K2: more than half of them are waits for the graphics process. K3: the
 worker stands still in fewer than half.
+
+## 8. The score of the lighter look (2026-12-27)
+
+Read once on the GTX 1080 by job gate-strayframesrun-a72daa48-tqpjie, 9 of 9 green. The idle clock ran in the check's own
+process and not in a worker of the page, which section 7 asked for: the page's worker made the gate's records wrong.
+
+- SB1, reading: 2.9 strays a minute without a trace (13 in 270 s), 4.7 with the light one (21 in 270 s). 34 in all.
+- SB2 held: 33 of 34 placed, 32 of them in the engine's own frame code, with no graphics call to blame.
+- SB3, reading: the graphics process has one of the 21 (CollectDawnInfo, 181 ms, the browser's own, as in section 6). In the
+  other 20 the page's own garbage collector was at work in every one: a MAJOR collection, 42 to 79 hundredths of the extra
+  time in its last pause alone, and more in the marking steps before it. The heap falls by 5 to 38 MB in all 33 frames
+  but the first.
+- K1 held. K2 MISSED: 1 of 34 waits for the graphics process, not more than half. K3 held: none.
+
+So the stray frame is the browser clearing away what the engine threw away, about once in 10 s.
+
+NOT ASKED FOR AND SEEN: the usual frame grows, stretch by stretch: 16.8, 17.6, 18.4, 19.9, 21.4, 23.2 ms, and nearly all of it is
+the frame code: 7.3, 8.3, 9.0, 10.5, 11.2, 12.4 ms. Nobody touched the page. Something in the engine gathers.
