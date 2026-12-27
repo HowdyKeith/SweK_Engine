@@ -1810,3 +1810,39 @@ Keith asked for this branch to be brought up to date. Since dc5bd3288 it carries
 * *`wasmTeardown-selfcheck` wavers on this machine*, alone and with nothing else running: red in 4 of 15 runs on this tree and in none of 12 on one without the garden. The bare measurement behind it falls short on both, 2 and 1 times in 20; nothing it loads was changed here; and its own header calls the row load-sensitive. So this looks like the check's own wavering, not the garden's doing. It was left as it is.
 
 **For whoever goes on:** as 19.5 says. Nothing was published and main was not touched; that is for the chat that publishes, when Keith says so.
+
+## 21. How fast the page runs on a real graphics card (registered 2026-12-27, before it was timed)
+
+Everything of the garden has so far been drawn by a processor: the machine these rounds run on has no graphics card. There the page's own calculations alone take 7 to 9 ms of every 10 ms step (17.6, 19.6). Whether the garden keeps up on a computer that has a card is not known, and neither is whether a real card draws what the answer key says. Keith, 2026-12-27: "Let's do all 6 items", this being the second of them, on the GTX 1080 in Greener.
+
+**Found while this was written, and repaired first.** The page's clock ran fast. Between two pictures it took as many steps as the time that had gone, rounded, but at least one, and what it had taken too much was forgotten. At 60 pictures a second 1.67 steps are owed and it took 2: a garden at 1.2 times real speed, 1.44 on a screen of 144 a second, 2.4 on one of 240, and the page said "at real speed" to each. No test and no flight was touched by it: they count steps. And here it could not show, because this machine never kept up. What is owed is carried over now, both ways, and a picture for which no step is due takes none.
+
+### 21.1 What is timed
+
+`tools/ship/gardenCardRun-selfcheck.mjs`, asked for by name as a peer job on Greener, opens `rain-garden.html` itself, as it is, in a headless Chromium on the card. A processor that draws in the card's place is a fail, never a reading. Nothing of the page is changed for it: what is written down is when the page begins a turn, when it hands work to the card, when the answer is there, and when the turn ends.
+
+* *Settings*, each 4 s to settle and 8 s timed: as it opens, in a window of 1280 x 800; the same in 1920 x 1080; and in the smaller window, one thing changed at a time: no rain; no birch; no clouds; no pond; the left eye shut; a trained fly roaming.
+* *Readings of each:* the garden's speed (seconds lived in a second); pictures a second; for one step, the page's own time and the time from the asking of the card to its answer; the longest wait between two pictures.
+* *Once:* what an empty question to the card takes; which functions the page's own time goes to (a profile of 5 s, as it opens).
+* *The picture:* the garden's seven checks that hold the card's picture against the answer key (`rainGardenGpu`, `ballShadow`, `cloudSky`, `crownShade`, `treeShade`, `pondWater`, `pondMirror`), each run once on that card.
+
+### 21.2 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| T1 | as it opens, 1280 x 800: the garden keeps up, 0.97 of real speed or more | 0.55 |
+| T2 | and in 1920 x 1080 | 0.45 |
+| T3 | as it opens, a step waits less for the card than it calculates itself (medians) | 0.75 |
+| T4 | of rain, birch, clouds and pond, the birch costs the page the most of its own time | 0.8 |
+| T5 | the trained fly adds a tenth or less to the page's own time for a step | 0.7 |
+| T6 | the seven checks of the picture all hold on the card as they do on a processor | 0.4 |
+| T7 | no error, of the page or of the card, in any of the settings | 0.9 |
+| T8 | as it opens, no two pictures are 50 ms or more apart | 0.5 |
+
+### 21.3 What will be done with it
+
+T1 and T2 held: the page keeps up on this card, and the item is closed. Either missed: the profile says what to make quicker, that is the next round, and it is timed again the same way. A check of T6 that fails is looked at by its numbers: a last digit that a card rounds otherwise gets its reason written beside its bound; a picture that is wrong is repaired.
+
+### 21.4 What it will not say
+
+Nothing about another card, or a computer without one. A headless browser has no window to show and no other tabs, so a person's browser may be a little slower. And T1 and T2 cannot come out above 1: since the clock's repair the garden never runs faster than real time.
