@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "323a8fbbf503d0f121300561e745232fa0ed7739",
+ "head": "2b1a6044da8f31de07cd0f031717f2807f41c6a5",
  "bodies": {
   "abyssal-garden": [
    {
@@ -309,8 +309,8 @@
   "flybody": [
    {
     "path": "tools/ship/flyReal-selfcheck.mjs",
-    "bytes": 53837,
-    "sha": "ae082b88686c5c71ea96e04b4f6789d73bdd2c16"
+    "bytes": 54047,
+    "sha": "2b1a6044da8f31de07cd0f031717f2807f41c6a5"
    },
    {
     "path": "tools/ship/flyRealBake.mjs",
@@ -319,8 +319,8 @@
    },
    {
     "path": "tools/ship/flyRealMale-selfcheck.mjs",
-    "bytes": 47432,
-    "sha": "2c4c4f251b9cdeb5fa7afe50f7f8b28e8dfac276"
+    "bytes": 47610,
+    "sha": "2b1a6044da8f31de07cd0f031717f2807f41c6a5"
    },
    {
     "path": "tools/ship/flyRealRun-selfcheck.mjs",
@@ -703,8 +703,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 984261,
-    "sha": "e94cccf6573030864a6d0cd872de621c7a9cedcf"
+    "bytes": 985145,
+    "sha": "1d6e738a392121742446c4733678ce0c8b3ee6cd"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -2047,8 +2047,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 984261,
-    "sha": "e94cccf6573030864a6d0cd872de621c7a9cedcf"
+    "bytes": 985145,
+    "sha": "1d6e738a392121742446c4733678ce0c8b3ee6cd"
    },
    {
     "path": "shipavatar.html",
