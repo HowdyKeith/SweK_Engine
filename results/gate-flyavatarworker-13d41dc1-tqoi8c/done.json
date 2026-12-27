@@ -1,0 +1,13 @@
+{
+ "id": "gate-flyavatarworker-13d41dc1-tqoi8c",
+ "peer": "greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 95.622,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-27T01:48:33.636Z",
+ "note": ""
+}

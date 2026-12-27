@@ -1,0 +1,28 @@
+
+1. THE REGISTER, THE SIX MODULES AS THEY WERE, AND THE WORKER'S RECIPE
+  PASS  the register (everything before its score) is as it was committed
+  PASS  !! WD1: the six modules of the fly are the bytes they were
+  PASS  the worker's recipe makes the modules' picture in all nine states, plain and glowing   9 of 9
+
+2. BESIDE THE PAGE: THE SAME PICTURES, AND WHAT THEY COST THE PAGE
+  PASS  !! WA2: the page says it paints in a worker, one worker runs, and the page's own painter was never called   worker, 1 worker(s), 0 painted on the page
+  PASS  !! WA1: at rest and in a replay every sampled picture on the canvas is the modules' picture, byte for byte   4 of 4 at rest, 12 of 12 in the replay, 12 different ones
+  PASS  !! WB1: the page's own thread spends at most 1 percent of the time on it at rest, and at most 2 percent in a replay   0.03% and 0.15%
+  PASS  !! WB2: no picture of the replay costs the page's own thread more than 8 ms   0.20 ms
+  PASS  !! WB3: the rhythm is kept: 15 to 30 pictures in 5 s at rest, at least 50 in 5 s of a replay   20 and 75
+  PASS  !! WA1: and in a glowing replay too   12 of 12
+  PASS  !! WA1: and in a flight on foot, which walks at twice the pace   12 of 12
+  PASS  no page error so far
+
+3. WHERE NO WORKER CAN PAINT, THE PAGE DOES
+  PASS  !! WC1: with ?worker=0 the page paints by itself, with no worker, and its pictures are the same   4 of 4
+  PASS  !! WC1: with the worker's file missing, the page is ready within 8 s, paints by itself and says why, and its pictures are right   ready after 352 ms; the worker failed: it could not be loaded; 4 of 4
+  PASS  !! WC1: with the worker's file silent, the page is ready within 8 s, paints by itself and says why, and its pictures are right   ready after 5430 ms; the worker was silent for 5 s; 4 of 4
+  PASS  !! WC2: a worker that breaks after five pictures is replaced by the page, and the fly goes on   the worker failed: Uncaught Error: broken on purpose; 11 then 16 pictures
+  PASS  !! WC2: a worker that says that its painter threw after five pictures is replaced by the page, and the fly goes on   the worker's painter threw: broken on purpose; 11 then 16 pictures
+  PASS  !! WC3: when the switch takes the fly away, its worker is gone   1 before, 0 after
+  ----  F1 forecast under 0.3% at rest and under 1% in the replay: 0.03%, 0.15%
+  ----  F2 forecast slowest picture on the page's thread under 5 ms: 0.20 ms
+  ----  F3 forecast the worker's picture costs what the page's did, within a quarter: 5.95 ms in the worker, 3.43 ms on the page (slowest there 10.20 ms, 5.14% of its time)
+
+all checks pass   (17 passed, 58.3 s)
