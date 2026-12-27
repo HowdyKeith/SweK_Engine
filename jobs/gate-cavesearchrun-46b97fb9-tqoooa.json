@@ -14,5 +14,6 @@
  "commit": "46b97fb920c3b0930ce7c4f20910fb8b88882f9c",
  "by": "vm",
  "timeoutS": 1200,
- "note": "The cave search spread over frames, old code beside new (docs/cave-search-hitch.md), about 5 minutes"
+ "note": "The cave search spread over frames, old code beside new (docs/cave-search-hitch.md), about 5 minutes",
+ "sig": "21434e66eb8cea8daf4379d497c29b8eff9407bdbb893f8ae7f0c19ead165843"
 }
