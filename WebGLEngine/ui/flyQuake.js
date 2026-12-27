@@ -5,8 +5,10 @@
 // BRAIN: the looming model (flyReact.mjs) on the views ahead, left and right. It runs from what grows. It does not shoot.
 // WALKING AND STANDING: while it walks everything grows, walls above all, so it goes in bursts and trusts the model only while it stands (2026-12-27, measured with the game's own list of monsters beside it: always
 // listening, it jumped no more often at something coming than at nothing). While it walks it is blind to danger; what grows then foretells a wall too badly to steer by, so that was left out.
+// ITS FACE (2026-12-27, Keith: "put in a fly head instead of human head"): the bar below shows the real fly's head where Quake has the man's, at each of his five states of health, hit, and with each power
+// (vendor/flybody/heads.png, tools/ship/flyHeadBake.mjs). The game's own files are not changed: the pictures are changed in its memory.
 // NOT THE BRAIN'S: walking and stopping, and a bump reflex that turns it when it has not moved. Gate: tools/ship/flyQuake-selfcheck.mjs.
-/* global CL, SV, SCR, R, V, VID, PR, gl */
+/* global CL, SV, SCR, R, V, VID, PR, GL, Sbar, gl */
 "use strict";
 import { createFlyView } from "./flyTv.mjs";
 import { createReactor, STANDING } from "./flyReact.mjs";
@@ -76,9 +78,23 @@ function steer() {
 }
 /* global Host */
 
+// ---- its face
+const heads = new Image(); heads.src = new URL("../vendor/flybody/heads.png", import.meta.url).href;
+/** Puts the fly's head where the man's was, once the game has its own and ours has come. */
+function wear() {
+    if (fly.face || typeof Sbar === "undefined" || !Sbar.face_quad || !Sbar.faces || Sbar.faces.length !== 5 || !heads.complete || !heads.naturalWidth) return;
+    const side = heads.naturalWidth / 7, at = Object.assign(document.createElement("canvas"), { width: 128, height: 128 }), x = at.getContext("2d");
+    const pic = (i, was) => {
+        x.clearRect(0, 0, 128, 128); x.drawImage(heads, (i % 7) * side, Math.floor(i / 7) * side, side, side, 0, 0, 128, 128); const texnum = gl.createTexture(); GL.Bind(0, texnum);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, at); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        return { width: was.width, height: was.height, data: was.data, texnum };
+    };
+    Sbar.faces = Sbar.faces.map((two, i) => two.map((was, hit) => pic(2 * i + hit, was))); ["face_invis", "face_invuln", "face_invis_invuln", "face_quad"].forEach((k, i) => { Sbar[k] = pic(10 + i, Sbar[k]); }); fly.face = true;
+}
+
 // ---- on WebQuake's page
 const update = SCR.UpdateScreen;
-SCR.UpdateScreen = function () { if (ready() && !SCR.disabled_for_loading) try { think(); } catch (e) { fly.error = String((e && e.message) || e); } return update.apply(this, arguments); };
+SCR.UpdateScreen = function () { try { wear(); } catch (e) { fly.face = String((e && e.message) || e); } if (ready() && !SCR.disabled_for_loading) try { think(); } catch (e) { fly.error = String((e && e.message) || e); } return update.apply(this, arguments); };
 const move = CL.BaseMove;
 CL.BaseMove = function () { move.apply(this, arguments); steer(); };
 
