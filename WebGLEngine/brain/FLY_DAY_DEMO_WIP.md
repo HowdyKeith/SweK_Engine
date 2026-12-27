@@ -8345,3 +8345,80 @@ His right MN9, the one marked hard to trace, did not fire once at the rule's sca
 - **Whether a trial longer than one second stays calm** in the arms that did.
 - **Whether his right MN9 would fire** if it were whole.
 - The lists in 31.6, 31.7 and 31.8 stand. **This is a model run on two wiring diagrams, not a test of a fly.** Nothing on the page changed.
+
+---
+
+## 32. STAGE 14a REGISTRATION: a fly that flies in the rain garden (2026-12-27, written before any stage-14 code is in the tree and after the practice of 32.1; Keith: "Can we continue stage 14, our flies in the rain garden?")
+
+**Why now.** The backlog had stage 14 waiting for another chat's flight environment and for a way in. Both are here: the rain garden (`brain/FLY_RAIN_WORLD_WIP.md`) is on main, and its loop takes any fly that moves itself (`createRainLife`'s `setGuest`, section 17 of that note). None of that chat's files is edited here.
+
+**Stage 14 is split, and the split is mine.** 14a, this section: does the fly in flight turn in saccades away from what expands, and does that keep it out of the tree and away from a predator? 14b, not registered: the plume, surge and cast (van Breugel and Dickinson 2014, doi 10.1016/j.cub.2013.12.023), in the garden's wind.
+
+**What is published** (abstracts read on PubMed; the full texts are not free, so nothing here is quoted from them):
+- Flies fly straight and turn in saccades of about 90 degrees in under 100 ms; image expansion triggers them; which side has more of it sets the direction and not the size; once begun, what the fly sees does not change the turn (Tammero and Dickinson 2002, doi 10.1242/jeb.205.3.327). They modelled the expansion with an array of Hassenstein-Reichardt motion detectors summed over a large field.
+- From a looming target a flying fly turns away much faster than that, "within a few wingbeats" (Muijres et al. 2014, doi 10.1126/science.1248955).
+- A descending neuron that hears the looming cells, DNp03, is active with such turns, and is not the whole story (Buchsbaum and Schnell 2025, doi 10.1016/j.cub.2024.12.001). The model has no DNp03: here the Giant Fiber's spike stands in for it. In the fly the Giant Fiber is known for the jump from the ground.
+
+### 32.1 Seen before this was written (practice, seeds 21 to 42, a scratch script outside the tree)
+
+- **One slip, and what it cost.** The first practice flights read the looming cells' places from `flyLatticeCalibrationRun.json`; the garden uses `flyLatticeCalibration48Run.json`. Every looming figure from them was thrown away and flown again. The figures below are the second ones.
+- **Flying does not blind the escape circuit.** Predators on the garden's loom flight, seen hovering and at 25 cm/s, 2 to 60 cm up: the first spike with it 28 to 50 degrees wide in all nine, the same or within a frame or two either way.
+- **The escape circuit does not see the birch.** Four straight flights into it, and three more with the fly free to turn: no spike before the leaves were touched. (Without the garden's HUSH rule it fires all the time, with the tree 40 cm off as with it 3 cm off, so it does not tell near from far either.)
+- **Motion from front to back, summed over each eye, does.** In arbitrary units: 0 to 5 in open air at 30 cm, 10 and more with leaves within some 10 cm.
+- **Free flights with both** (32.2's BOTH, trees 31 to 42): no leaf touched in 12 of 12; with no eyes 6 of the 12 touched. Turning the wrong way: 2 of 6 touched, up to 12 turns a flight. The Giant Fiber alone: 3 of 6 touched.
+- **False starts.** In 4 of the 12 the Giant Fiber fired in the first 0.2 s, before its cells had got used to the moving picture. Hence the half second that does not count, below.
+- **Predators, free flights:** 11 of 11 from eleven ways escaped, the nearest 2.1 to 5.7 cm between centres, each time turning to the other side; the one from straight behind never seen, 0.08 cm. That one is known: no lens looks there.
+- **Open air:** no turn in three dry flights, one false one in two in rain.
+- The threshold (12) was the first one tried and was not varied.
+
+### 32.2 What is built
+
+**The body.** Flies level, 30 to 90 cm up (by the seed), 25 cm/s, always the way it faces: no side-slip, no bank, no climbing, and the wind does not carry it. The speed, height and level flight are ours. Every flight's first 0.5 s does not count: it does not turn then.
+
+**When it turns.** A saccade is 90 degrees, always.
+- **Alarm:** a Giant Fiber spike turns it away from that side in 50 ms (both sides at once: away from the eye with more flow; as much in each: to the left).
+- **Flow:** otherwise, when both eyes' flow together passes 12, it turns away from the eye with more, in 100 ms.
+- After a turn it does not turn for 100 ms except on an alarm, and the flow starts afresh when that is over. In every step in which it turns the garden's own rule starts the looming cells afresh.
+
+**The flow.** Each lens's grey against its own slow mean (250 ms), divided by that mean plus 0.05. Pairs of lenses of one eye, one behind the other by 3 to 9 degrees (nearest to 5.5) at about the same height, from 15 to 130 degrees round and within 45 of level: 868 pairs in all. In each pair the delayed signal (35 ms) of the one times the other, less the mirror image: front to back counts up. Mean over an eye's pairs, times 10,000, smoothed over 50 ms. It is the published kind of model, not a circuit of this tree, and it is a sum of backward motion, a stand-in for expansion about the way the fly goes.
+
+**The flies.** BLIND: never turns. LOOM: alarm only. BOTH: alarm and flow. WRONG: as BOTH, every turn to the other side.
+
+**The world** is the garden's own loop with the answer key for eyes (32 looks a lens), both eyes, HUSH, wind 4 m/s, clouds 0.7, pond, no flowers. "Rain" is 25 mm/h, one second old when the flight begins. The tree is not mirrored in the pond (the garden's section 19: that changed nothing for the fly).
+
+**Touching:** the eye within 1.5 cm of the axis of a leaf or of the surface of a piece of wood. The flight ends there.
+
+**The predator** is a ball of 1.5 cm that flies straight at where the fly would be if it flew on straight, so that to a fly that does not turn it is the garden's registered loom flight, from 1 s in; it goes on past for 0.3 s and does not chase. **Escaped:** the centres never come within 1.75 cm.
+
+### 32.3 The runs (seeds from 1001; none flown or looked at)
+
+- **TREE:** the first 16 seeds from 1001 whose BLIND flight touches the birch: from 90 cm off, aimed within 15 cm of the trunk, from any side, 4.2 s. Only BLIND chooses them, and BLIND needs no picture. LOOM, BOTH and WRONG in each, dry.
+- **TREE RAIN:** BOTH in the first 8 of them, in rain.
+- **TREE FAST:** BOTH in all 16 at 40 cm/s, 2.63 s. Not practised.
+- **OPEN:** no tree, BOTH, 5 s: seeds 1201 to 1210 dry, 1211 to 1220 in rain.
+- **COME:** no tree, BOTH: seeds 1301 to 1311 from the eleven ways (-150 to 150 degrees, 30 apart) dry, 1321 to 1331 in rain. In each the predator is checked to hit BLIND.
+- **BEHIND:** seeds 1341 to 1344, from 180 degrees, two dry and two in rain.
+
+### 32.4 Forecasts
+
+| id | forecast | how sure |
+|---|---|---|
+| T1 | LOOM touches the birch in at least 12 of 16 | 80 % |
+| T2 | BOTH in at most 2 of 16 | 80 % |
+| T3 | WRONG in at least 3 more than BOTH | 55 % |
+| T4 | WRONG makes more turns than BOTH, in all | 85 % |
+| T5 | At BOTH's first turn by flow the nearest leaf or wood is 3 to 15 cm off, in at least 13 of 16 | 70 % |
+| T6 | In rain BOTH touches in at most 2 of 8 | 70 % |
+| T7 | At 40 cm/s BOTH touches in at most 4 of 16 | 60 % |
+| O1 | In open air, dry, at most 2 of 10 flights have a turn | 80 % |
+| O2 | In rain at most 5 of 10 | 70 % |
+| C1 | It escapes at least 20 of the 22 predators | 80 % |
+| C2 | Its first counted turn is away from the predator's side in at least 18 of the 20 that come from a side | 82 % |
+| C3 | It escapes at most 2 fewer in rain than dry | 88 % |
+| C4 | From straight behind at least 3 of the 4 get it | 90 % |
+
+**The claim,** AWAY-IN-FLIGHT: supported if T2, C1 and C2 hold; refuted if any two of them fail; else undecided. How sure: 60 %.
+
+**What it will not say.** That a fly turns on this sum, this number or a Giant Fiber spike; that a real fly in this garden would miss the tree; anything on how it flies (no wings, no forces). It turns only when made to, where a fly also turns with nothing to see. The seeds were chosen so that BLIND hits, so the counts are of flights that would end in the tree and not of any flight. No threshold or rule will be tried on these seeds.
+
+**Next, not registered:** the flying fly on the garden's page (that chat is changing `rain-garden.html` now); 14b.
