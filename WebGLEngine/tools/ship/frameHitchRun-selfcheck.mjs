@@ -11,6 +11,7 @@
 //
 // FAULTS PLANTED IN THE READER BY HAND ON 2026-12-27 (reds, all in section 2): slow means over the median alone 2; the outermost function is named 1; what a function usually takes is not taken off 1;
 // another thread's profile is read 1. The page's half was rehearsed on a software renderer: there the old page's slow frames are the water's walk (6 of 7) and none of the new page's 9 are.
+// And in the page's half, in a rehearsal: two directions swapped in the new code: the picture row 1 (114360 points differ); the tile row cannot see it on natural land, which has no open sides.
 //
 //   node tools/ship/peerJobsCmd.mjs request --gate tools/ship/frameHitchRun-selfcheck.mjs --platform win32 --peers greener --timeout-s 1200
 "use strict";
@@ -68,6 +69,7 @@ async function run(which) {
         const ctx = await b.newContext({ viewport: { width: W, height: H } });
         await ctx.addInitScript(() => { for (const [k, v] of Object.entries({ "voxelengine.firstRunSetup": "1", "voxelengine.bootMode": "full", "voxelengine.welcomeSeen": "1", "voxelengine.placeNames": "0", "voxelengine.qualityPreset": "balanced", "swek.assetsFolderPrompt": "done" })) try { localStorage.setItem(k, v); } catch { /* private */ } });
         if (which === "old") await ctx.route((u) => u.pathname === "/" + OLD_FILE, (r) => { served++; return r.fulfill({ contentType: "text/javascript", body: oldWater }); });
+        else await ctx.route((u) => u.pathname === "/render/WaterRenderer.before.js", (r) => r.fulfill({ contentType: "text/javascript", body: oldWater }));   // for the pictures only
         const page = await ctx.newPage(); page.on("pageerror", (e) => errors.push(String(e.message).slice(0, 200)));
         await page.goto(`${bridge.base}/${ENGINE_PAGE}`, { waitUntil: "domcontentloaded", timeout: 60000 });
         await page.waitForFunction(() => window.world && window.camera && window.renderer && window._stage && window.gridWorld && window._engineBooting === false && window.time?.hour && window.distantHills && window.landTrees, null, { timeout: 180000, polling: 200 });
@@ -80,7 +82,16 @@ async function run(which) {
         await b.startTracing(page, { categories: ["devtools.timeline", "blink.user_timing", "v8", "disabled-by-default-v8.cpu_profiler"] }); await clock(TRACED, MARK); const why = causesOf(JSON.parse(await b.stopTracing()).traceEvents);
         // the water on the page now against the whole walk over the same land
         const water = which === "old" ? null : await page.evaluate(async () => { const { walkAll } = await import("/render/waterTiles.mjs"); for (let i = 0; i < 5; i++) { await new Promise((r) => setTimeout(r, 700)); const t = window.water.tiles(), a = walkAll(window.world, window.renderer.meshes), eq = (x, y) => x.length === y.length && y.every((v, i) => v === x[i]); if (eq(t.tops, a.tops) && eq(t.sides, a.sides)) return { same: true, tops: a.tops.length / 3, sides: a.sides.length / 4, walked: t.walked, chunks: window.world.chunks.size }; } return { same: false }; });
-        return { which, served, errors, frames, after, why, water };
+        // The picture: both codes draw the water of the page's own land on a card of their own, the same camera and moment, from four sides; then a pit is dug in the water, so that there are open sides, and again.
+        const pics = which === "old" ? null : await page.evaluate(async () => {
+            const cv = Object.assign(document.createElement("canvas"), { width: 960, height: 540 }), gl = cv.getContext("webgl2"), cam = window.camera, w = window.world, out = { shots: 0, off: 0, wet: 0, panes: 0, moved: 0 };
+            const make = async (f) => { const r = new (await import(f)).WaterRenderer(gl, w); r.setMeshedChunks(window.renderer.meshes); return r; }, was = await make("/render/WaterRenderer.before.js"), is = await make("/render/WaterRenderer.js");
+            const draw = (r, t) => { gl.viewport(0, 0, 960, 540); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); r.render(cam, t); const p = new Uint8Array(960 * 540 * 4); gl.readPixels(0, 0, 960, 540, gl.RGBA, gl.UNSIGNED_BYTE, p); return new Uint32Array(p.buffer); };
+            const apart = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; }, y0 = cam.yaw;
+            const round = () => { was.collect(); is.collect(); for (let k = 0; k < 4; k++) { cam.yaw = y0 + k * Math.PI / 2; const a = draw(was, 12.5), b = draw(is, 12.5); out.shots++; out.off += apart(a, b); out.wet += a.reduce((n, v) => n + (v !== 0), 0); if (!k) out.moved += apart(a, draw(is, 13.5)); } };
+            round(); const T = is._tiles.tops; for (let i = 0, n = 0; i < T.length && n < 400; i += 3 * 37, n++) for (let d = 0; d < 3; d++) w.setVoxel(T[i], T[i + 1] - d, T[i + 2], 0); round(); out.panes = is.sideInstanceCount; cam.yaw = y0; out.error = gl.getError(); return out;
+        });
+        return { which, served, errors, frames, after, why, water, pics };
     } finally { await Promise.race([b.close(), new Promise((r) => setTimeout(r, 5000))]); }
 }
 head("4. EVERY FRAME IN ORDER");
@@ -104,6 +115,7 @@ ok(`!! HA3: at least 8 in 10 of the traced slow frames have a named cause${soft 
 ok(`!! HB1: with the new code a tenth or less of the slow frames${soft ? " (a rehearsal: not held)" : ""}`, soft || (slowOld > 10 && slowNow <= slowOld / 10), `${slowOld} then ${slowNow}`);
 ok(`!! HB2: the usual frame is not slower by more than 5 percent${soft ? " (a rehearsal: not held)" : ""}`, soft || halfNow <= halfOld * 1.05, `${f1(halfOld)} then ${f1(halfNow)} ms`);
 ok("!! HB3: the water on the new page is what the whole walk finds over the same land, tile for tile", now.every((r) => r.water.same && r.water.tops > 0), now.map((r) => `${r.water.tops} tiles, ${r.water.sides} panes, ${r.water.chunks} chunks, ${r.water.walked} looked at last`).join("; "));
+ok("!! HB3: and the picture is the same: not one point differs between the old code's water and the new code's, from four sides, before and after a pit is dug in it; a second later the waves have moved", now.every((r) => r.pics.off === 0 && r.pics.wet > 10000 && r.pics.panes > 0 && r.pics.moved > 1000 && !r.pics.error), now.map((r) => `${r.pics.shots} pictures, ${r.pics.wet} points of water, ${r.pics.off} differ, ${r.pics.panes} panes; ${r.pics.moved} moved`).join("; "));
 const spread = gaps.length ? q(gaps, 0.9) - q(gaps, 0.1) : Infinity;
 say(`F1 more than 10 slow in the 20 s: ${slowOld}   F2 evenly spaced, 400 to 1500 ms apart: half within ${gaps.length ? f1(q(gaps, 0.5)) : "-"}, 8 in 10 within ${f1(spread)} of each other   F3 the page's own work, not a wait for the card: ${wait} of ${traced.length} are waits   F4 one job makes 8 in 10: the water ${water} of ${traced.length}`);
 say(`what is left with the new code: ${now.flatMap((r) => r.why.slow).map((x) => `${f1(x.ms)} ms ${full(x)}`).join("; ") || "nothing slow in the traced stretches"}`);
