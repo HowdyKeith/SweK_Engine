@@ -6063,7 +6063,7 @@ export const NEXT_ROUNDS = [
         blocker: "UPSTREAM -- needs a person who signs fluently; no chat can answer it.",
         what: "Are the letters fingerspell.html makes right? They were posed by a chat from its own knowledge of the shapes, and the page says that no fluent signer has checked them.",
         how: "Ask a fluent signer of American Sign Language to watch the alphabet from the signer's view and the reader's, T, U, K and R first: they are the least distinct by the gate's saved numbers. Then J and Z for their movement, and the speed. Mend the poses, and take the page's warning off only for what was checked, naming that it was. Signs beyond spelling wait for this: they need both hands, the body and a face, and this character has no face.",
-        why: "A page that teaches a wrong letter does harm, and nothing in the tree can tell that a letter is wrong.",
+        why: "A page that teaches a wrong letter does harm, and its gate measures the poses against a chat's own description of each letter: a mistake in that description passes.",
     },
     {
         id: "libm-twof-over-its-cap",
