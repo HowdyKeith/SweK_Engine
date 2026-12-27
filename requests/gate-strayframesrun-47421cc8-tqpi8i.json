@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-strayframesrun-47421cc8-tqpi8i",
+ "kind": "gate",
+ "gate": "tools/ship/strayFramesRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-27T13:45:54Z",
+ "commit": "47421cc87379edb8b87b3850405927f13427aac1",
+ "by": "vm",
+ "timeoutS": 1800,
+ "note": "The stray slow frames: the engine page watched for 5 minutes, an empty page for 2 (docs/stray-slow-frames.md), about 10 minutes"
+}
