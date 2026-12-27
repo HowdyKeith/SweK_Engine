@@ -1424,6 +1424,7 @@ window.addEventListener("load", function () {
              decide, and it sat at 14 of 15 while nine pages waited for a render panel. Split by MACHINERY
              read from each page's own imports -- see tools/ship/pageSections.mjs for the reading. -->
         <button class="gtab" data-tab="voxels"><span class="gtabTog">&#9656;</span><span>&#129482; Voxels</span><span class="gtabState"></span></button>
+        <button class="gtab" data-tab="spritestack"><span class="gtabTog">&#9656;</span><span>&#129374; Sprite Stacking</span><span class="gtabState"></span></button>
         <button class="gtab" data-tab="renders"><span class="gtabTog">&#9656;</span><span>&#129513; Renders</span><span class="gtabState"></span></button>
         <button class="gtab" data-tab="racing"><span class="gtabTog">&#9656;</span><span>&#127950; Racing City</span><span class="gtabState"></span></button>
         <!-- v4329 -- KEITH: "lets make a link panel section for Render TSL and put all the related TSL links in
@@ -1985,6 +1986,11 @@ window.addEventListener("load", function () {
           <div class="gpanelHdr">&#129482; Voxels</div>
           <div style="font-size:11px;color:var(--dim);margin:6px 0;">The DATA: storage, meshing and traversal of voxel volumes. Pages are MOVED here from Arriving by tools/ship/pageSections.mjs -- a page is wherever it is ASSIGNED, not wherever somebody remembered a line -- and since v4778 (Keith: "There can be duplicate links in folder buckets") a page two drawers claim is moved by the first and cloned into the second.</div>
           <div data-panel-pages="voxels" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;"></div>
+        </div>
+        <div class="gpanel" data-panel="spritestack" hidden>
+          <div class="gpanelHdr">&#129374; Sprite Stacking</div>
+          <div style="font-size:11px;color:var(--dim);margin:6px 0;">A voxel model cut into one flat slice per layer and drawn as a stack, so that thousands of models are one drawing order (docs/sprite-stacking.md). Start with Sprite Stack; the lab, the table and the world draw more of them, Stack Tight trims the slices, and Stack Adapters and Stack Ties ask about speed and flicker. Pages are MOVED here from Arriving by tools/ship/pageSections.mjs.</div>
+          <div data-panel-pages="spritestack" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;"></div>
         </div>
         <div class="gpanel" data-panel="renders" hidden>
           <div class="gpanelHdr">&#129513; Renders</div>

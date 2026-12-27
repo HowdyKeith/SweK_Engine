@@ -757,6 +757,10 @@ export const SECTIONS = [
     // (es-box3d-6dof.html), the capital ship against fighters (space-battleship.html) and the capital ship against a capital ship (space-duel.html). FILED AFTER Flight Simulation, so the first two keep their homes there and are CLONED here, and Flight Simulation stays at fifteen; the duel page lives here.
     { id: "spacecombat", tab: "spacecombat", label: "Space Combat", note: "the pages that fight in vacuum: the 6DOF fleets, a capital ship against fighters, a capital ship against a capital ship",
       pages: ["es-box3d-6dof.html", "space-battleship.html", "space-duel.html"] },
+    // UNNUMBERED (2026-12-27) -- SPRITE STACKING. sprite-stack.html's week in Recent New Pages ran out and six more pages of the same work were days behind it. Keith: "lets move the sprite stacking page"; the drawer and
+    // its name are the ones he was shown on 2026-12-25 (backlog page-drawers-2026-12). The one-file build of the adapters page, which waited in UNPLACED, stands beside the page it is made from.
+    { id: "spritestack", tab: "spritestack", label: "Sprite Stacking", note: "a voxel model drawn as a stack of flat slices, natively in three.js: the viewer, the lab, the table, the tight quads, the world, the adapter ladder and the flicker questions (docs/sprite-stacking.md)",
+      pages: ["sprite-stack.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "sprite-stack-ties.html", "sprite-stack-adapters-standalone.html"] },
     // UNNUMBERED (2026-11-23) -- RECENT NEW PAGES, KEITH'S DEFAULT. Four new pages (splat-gpu, gizmo-demo, lights-demo, lights-gpu) had no drawer: the WebGPU one was full at 15 of 15 and
     // the rest were drawer decisions, so they sat in UNPLACED -- an inbox that, by this file's own v3227 finding, nobody empties. Keith: "By default, if a new page cannot be placed anywhere, it can go
     // into the Recent New Pages section. New pages that are less than a week old could also be listed." and, asked how to date a page: "use the file's first commit date, one week."
@@ -794,8 +798,9 @@ export const SECTIONS = [
       // 2026-12-25: catch-the-fly.html (you are the strike and a trained fly tries to get away), linked beside fly-escape.html; first committed today. Here for its week, then it waits in UNPLACED for the drawer Keith picks (Fruit Fly Brain fits).
       // 2026-12-24: fly-real.html, the published fruit fly model as an avatar choice and as a page with a larger view (docs/fly-real.md), linked beside the painted fly; first committed 2026-12-24.
       // Recorded by me, not on Keith's direction, because registerResidue names a new page. Here for its week, then it waits in UNPLACED for the drawer Keith picks (beside fly-avatar.html fits).
-      added: { "catch-the-fly.html": "2026-12-25", "sprite-stack.html": "2026-12-19", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "sprite-stack-lab.html": "2026-12-20", "sprite-stack-table.html": "2026-12-20", "sprite-stack-tight.html": "2026-12-20", "sprite-stack-world.html": "2026-12-20", "sprite-stack-adapters.html": "2026-12-20", "fly-avatar.html": "2026-12-23", "sprite-stack-ties.html": "2026-12-23", "rainbow.html": "2026-12-23", "fly-real.html": "2026-12-24" },
-      pages: ["catch-the-fly.html", "sprite-stack.html", "tsnc-demo.html", "openultron-orb.html", "sprite-stack-lab.html", "sprite-stack-table.html", "sprite-stack-tight.html", "sprite-stack-world.html", "sprite-stack-adapters.html", "fly-avatar.html", "sprite-stack-ties.html", "rainbow.html", "fly-real.html"] },
+      // 2026-12-27: the seven sprite-stack pages left -- sprite-stack.html's week had run out (added 2026-12-19); they have a drawer of their own (Sprite Stacking, above).
+      added: { "catch-the-fly.html": "2026-12-25", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "fly-avatar.html": "2026-12-23", "rainbow.html": "2026-12-23", "fly-real.html": "2026-12-24" },
+      pages: ["catch-the-fly.html", "tsnc-demo.html", "openultron-orb.html", "fly-avatar.html", "rainbow.html", "fly-real.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
@@ -829,7 +834,6 @@ export const MAX_PER_PANEL = 15;
 export const UNPLACED = new Map([
     ["town-pinball.html", "Avatar Town as a table for Visual Pinball (2026-12-24). On the Play shelf (pageShelves.mjs); the drawer is Keith's call."],
     ["town-brain.html", "A guest's page for Avatar Town (2026-12-24): opened from the town's Invite friends on another computer. On the Avatars shelf (pageShelves.mjs); the drawer is Keith's call."],
-    ["sprite-stack-adapters-standalone.html", "the one-file build of sprite-stack-adapters.html (tools/ship/standalonePage.mjs, Round P), linked on server.html at v4951. It cannot take the Recent New Pages lease: git log --follow pairs it with vendor/three-webgpu/three.core.js, whose text it carries, and dates its first commit 2026-09-02 (without --follow, 2026-12-20). Which drawer, if any, is Keith's call."],
     ["lights-three.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (clustered lights on three.js)."],
     ["sub-vs-ship3d.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (the sub against the ship in 3D)."],
     ["gl-timer-check.html", "its week in Recent New Pages ran out (added 2026-12-01, moved here at v4943) with no drawer chosen; which drawer is Keith's call (the GPU timer query check)."],

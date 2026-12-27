@@ -3679,7 +3679,7 @@
    "f": "sprite-stack-adapters-standalone.html",
    "t": "Sprite Stack Adapters",
    "d": "The sprite stack speed test as one file you can save and open from disk.",
-   "g": "",
+   "g": "spritestack",
    "s": "render",
    "p": 0
   },
@@ -3687,7 +3687,7 @@
    "f": "sprite-stack-adapters.html",
    "t": "Sprite Stack Adapters",
    "d": "Tests how many sprite stacks this graphics card can draw.",
-   "g": "recentnew",
+   "g": "spritestack",
    "s": "render",
    "p": 0
   },
@@ -3695,7 +3695,7 @@
    "f": "sprite-stack-lab.html",
    "t": "Sprite Stack Lab",
    "d": "Five small experiments with sprite stacks, pictures piled up to look solid.",
-   "g": "recentnew",
+   "g": "spritestack",
    "s": "render",
    "p": 0
   },
@@ -3703,7 +3703,7 @@
    "f": "sprite-stack-table.html",
    "t": "Sprite Stack Table",
    "d": "A pinball-like table drawn as sprite stacks.",
-   "g": "recentnew",
+   "g": "spritestack",
    "s": "render",
    "p": 0
   },
@@ -3711,7 +3711,7 @@
    "f": "sprite-stack-ties.html",
    "t": "Sprite Stack Ties",
    "d": "A quick eye test: which of two moving pictures flickers?",
-   "g": "recentnew",
+   "g": "spritestack",
    "s": "render",
    "p": 0
   },
@@ -3719,7 +3719,7 @@
    "f": "sprite-stack-tight.html",
    "t": "Sprite Stack Tight Quads",
    "d": "Sprite stacks cut close to their shape, with what that saves.",
-   "g": "recentnew",
+   "g": "spritestack",
    "s": "render",
    "p": 0
   },
@@ -3727,7 +3727,7 @@
    "f": "sprite-stack-world.html",
    "t": "Sprite Stack World",
    "d": "A small world drawn as sprite stacks and as ordinary models, to compare.",
-   "g": "recentnew",
+   "g": "spritestack",
    "s": "render",
    "p": 0
   },
@@ -3735,7 +3735,7 @@
    "f": "sprite-stack.html",
    "t": "Sprite Stack",
    "d": "A voxel model drawn as a pile of flat slices that looks solid.",
-   "g": "recentnew",
+   "g": "spritestack",
    "s": "render",
    "p": 0
   },

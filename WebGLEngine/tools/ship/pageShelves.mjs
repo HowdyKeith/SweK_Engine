@@ -13,7 +13,7 @@ export const SHELVES = Object.freeze([
     { id: "space", icon: "\u{1F680}", label: "Space & flight", drawers: ["endlesssky", "ev", "flightsim", "spacecombat"] },
     { id: "brains", icon: "\u{1F9E0}", label: "Brains & AI", drawers: ["brain", "flybrain"] },
     { id: "physics", icon: "\u{269B}\u{FE0F}", label: "Physics & maths", drawers: ["physicslab", "sampling", "optics", "cosmic", "em", "discretise", "boundaries", "matter", "box3d", "fluidgpu", "celltrack"] },
-    { id: "render", icon: "\u{2728}", label: "Graphics", drawers: ["voxels", "rendertsl", "renders", "blobs", "webgpu", "slugtext", "toroidal", "rtx", "fsr", "denoiser"] },
+    { id: "render", icon: "\u{2728}", label: "Graphics", drawers: ["voxels", "spritestack", "rendertsl", "renders", "blobs", "webgpu", "slugtext", "toroidal", "rtx", "fsr", "denoiser"] },
     { id: "make", icon: "\u{1F3A8}", label: "Make & media", drawers: ["youtubes"] },
     { id: "home", icon: "\u{1F3E0}", label: "Home & phones", drawers: ["smarthome"] },
     { id: "share", icon: "\u{1F517}", label: "Peers & sharing", drawers: ["nearshare"] },
