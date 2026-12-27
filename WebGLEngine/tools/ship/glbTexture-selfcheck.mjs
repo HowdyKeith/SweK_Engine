@@ -194,7 +194,7 @@ console.log("\n3. *** THE MEASUREMENT THAT SAYS NOT YET, RE-DERIVED FROM THE TRE
     const imgs = [], figures = [];
     (function walk(d) {
         for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-            if (/node_modules|^\.git$|^vendor$/.test(e.name)) continue;
+            if (/node_modules|^\.git$|^vendor$|^rig-out$/.test(e.name)) continue;   // rig-out: what a rig's own runs wrote, never in git
             const p = path.join(d, e.name);
             // v4945 -- a RESULT FIGURE directory is not part of "the tree's own textures": see RESULT_FIGURE_DIRS in textureBytes.mjs, the one definition,
             // and the row below that holds every file in it to "no source names it".

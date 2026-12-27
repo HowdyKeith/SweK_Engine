@@ -18,7 +18,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const RASTER_EXTS = Object.freeze([".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".ktx2", ".basis", ".hdr", ".exr", ".dds", ".tga"]);
-export const SKIP_DIRS = Object.freeze(["node_modules", ".git", "vendor", ".cache", "target"]);
+// rig-out holds what a rig's own runs wrote (git never sees it): the garden's timing on a card leaves two pictures there, and on that box both censuses then counted them.
+export const SKIP_DIRS = Object.freeze(["node_modules", ".git", "vendor", ".cache", "target", "rig-out"]);
 // v4945 -- RESULT FIGURES ARE NOT TEXTURES. A study that writes its own preview image (a mask figure, a plot) and commits it beside its
 // numbers puts a raster file in the tree that NOTHING LOADS, and a census of "what could a transcoder serve" that counts it measures the
 // study and not the engine: brain/santonVideoRuns/ arrived with two such figures (1920x856 and 1920x992) and moved the tree's GPU total
