@@ -1,0 +1,119 @@
+
+1. THE REGISTER AND THE RULE FOR RUNNING   [0 s]
+  PASS  the register (everything before its score) is as it was committed
+  PASS  and so is the register of the lighter look
+  PASS  it opens the page in a job that asks for it by name and nowhere else
+
+2. THE READER, ON A TRACE MADE BY HAND   [0 s]
+  PASS  !! the innermost work that holds the extra time is named, with the place it ran in; a part too small is not, nor what is always there, nor a wrapping, nor a wait for the card   linkProgram 1.00; MajorGC 1.02; (none) 0.00; (none) 0.00
+  PASS  !! a wait of the page is not a cause by itself: it takes its name from what the graphics process did, or has none   walk a.js:1|linkProgram (x)||MajorGC (x)|
+  PASS  !! a frame's extra time is placed: in the graphics call before the code that made it, in the code, the reading back, a script beside it, the machine before all; and nowhere when it is spread   getParameter in render sky.js:1|the engine's frame code|the reading back|a script beside the frame: timer x.js|the machine: the idle clock stood still too||
+
+3. THE CARD   [1 s]
+  PASS  !! a real card draws, not the processor   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+
+4. THE ENGINE PAGE, STANDING STILL   [9 s]
+  ----  no trace: 90 s, 5256 frames, the usual one 16.8 ms (frame code 7.3, reading back 7.7), 1 slow; 5 waves of dwellers; the idle clock woke 10140 times and stood still 1 times, longest 165.0 ms
+  ----     89.3 s, 56.0 ms: the engine's frame code 0.79
+  ----        frame code 38.1, reading back 1.4, the rest 16.5; heap -18.1 MB; idle clock still 0.0; calls none; scripts user-callback TimerHandler:setInterval _sample ui/PerfHudLive.js 10.1
+  ----  light trace: 90 s, 5005 frames, the usual one 17.6 ms (frame code 8.3, reading back 7.5), 8 slow; 5 waves of dwellers; the idle clock woke 9714 times and stood still 1 times, longest 174.6 ms
+  ----     8.4 s, 181.2 ms: the reading back 1.00
+  ----        frame code 8.7, reading back 171.1, the rest 1.4; heap +0.4 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: gpu_info_collector::CollectDawnInfo 165.3 ms {}   most: GPU Process: gpu_info_collector::CollectDawnInfo 1.01; Renderer: GLES2::ReadPixels 1.00
+  ----     11.9 s, 63.3 ms: the engine's frame code 0.97
+  ----        frame code 52.7, reading back 1.4, the rest 9.2; heap -7.6 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: (no one piece)   most: Renderer: V8.GC_MC_INCREMENTAL 0.52; Renderer: V8.GCHandleGCRequest 0.50; Renderer: V8.GC_MARK_COMPACTOR 0.49; Renderer: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 0.42; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.29; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.27
+  ----     23.4 s, 57.5 ms: the engine's frame code 1.04
+  ----        frame code 49.8, reading back 1.2, the rest 6.5; heap -25.8 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: V8.GC_MARK_COMPACTOR 31.3 ms {"epoch":423}   most: Renderer: V8.GCHandleGCRequest 0.79; Renderer: V8.GC_MARK_COMPACTOR 0.78; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.38; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.35; Renderer: V8.GC_MC_CLEAR 0.29; Renderer: V8.GC_MC_CLEAR_JOIN_JOB 0.29; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.24; Renderer: V8.GC_MC_MARK 0.22
+  ----     32.6 s, 61.8 ms: the engine's frame code 0.93
+  ----        frame code 49.4, reading back 1.1, the rest 11.3; heap -22.5 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: V8.GC_MARK_COMPACTOR 31.7 ms {"epoch":432}   most: Renderer: V8.GCHandleGCRequest 0.72; Renderer: V8.GC_MARK_COMPACTOR 0.72; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.31; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.29; Renderer: V8.GC_MC_CLEAR 0.26; Renderer: V8.GC_MC_CLEAR_JOIN_JOB 0.26; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.23; Renderer: V8.GC_MC_INCREMENTAL 0.22
+  ----     41.7 s, 58.0 ms: the engine's frame code 0.92
+  ----        frame code 45.3, reading back 1.4, the rest 11.3; heap -31.9 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: V8.GCHandleGCRequest 24.2 ms {}   most: Renderer: V8.GCHandleGCRequest 0.60; Renderer: V8.GC_MARK_COMPACTOR 0.59; Renderer: V8.GC_MC_INCREMENTAL 0.43; Renderer: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 0.43; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.30; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.24; Renderer: V8.GC_MC_CLEAR 0.20; Renderer: V8.GC_MC_CLEAR_JOIN_JOB 0.20
+  ----     56.3 s, 64.9 ms: the engine's frame code 0.89
+  ----        frame code 50.3, reading back 0.9, the rest 13.7; heap -28.7 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: (no one piece)   most: Renderer: V8.GCHandleGCRequest 0.56; Renderer: V8.GC_MARK_COMPACTOR 0.56; Renderer: V8.GC_MC_INCREMENTAL 0.32; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.27; Renderer: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 0.27; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.25; Renderer: V8.GC_MC_CLEAR 0.22; Renderer: V8.GC_MC_CLEAR_JOIN_JOB 0.22
+  ----     65.5 s, 71.6 ms: the engine's frame code 0.81
+  ----        frame code 52.0, reading back 7.6, the rest 12.0; heap -23.5 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: (no one piece)   most: Renderer: V8.GCHandleGCRequest 0.49; Renderer: V8.GC_MARK_COMPACTOR 0.48; Renderer: V8.GC_MC_INCREMENTAL 0.28; Renderer: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 0.26; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.21
+  ----     84.8 s, 61.7 ms: the engine's frame code 0.96
+  ----        frame code 50.7, reading back 1.4, the rest 9.6; heap -35.4 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: (no one piece)   most: Renderer: V8.GCHandleGCRequest 0.58; Renderer: V8.GC_MARK_COMPACTOR 0.57; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.35; Renderer: V8.GC_MC_INCREMENTAL 0.34; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.32; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.29; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.27; Renderer: V8.GC_MC_CLEAR 0.23
+  ----  no trace: 90 s, 4705 frames, the usual one 18.4 ms (frame code 9.0, reading back 7.4), 5 slow; 5 waves of dwellers; the idle clock woke 9799 times and stood still 4 times, longest 142.0 ms
+  ----     20.8 s, 50.6 ms: the engine's frame code 1.01
+  ----        frame code 41.5, reading back 1.4, the rest 7.7; heap -34.3 MB; idle clock still 0.0; calls none; scripts none
+  ----     30.4 s, 55.2 ms: the engine's frame code 1.05
+  ----        frame code 47.7, reading back 1.1, the rest 6.4; heap -30.4 MB; idle clock still 0.0; calls none; scripts none
+  ----     56.2 s, 64.3 ms: the engine's frame code 0.97
+  ----        frame code 53.7, reading back 1.1, the rest 9.5; heap -38.2 MB; idle clock still 0.0; calls none; scripts none
+  ----     67.6 s, 78.4 ms: the engine's frame code 0.98
+  ----        frame code 67.8, reading back 1.1, the rest 9.5; heap -29.2 MB; idle clock still 0.0; calls none; scripts none
+  ----     76.5 s, 77.2 ms: the engine's frame code 0.82
+  ----        frame code 57.5, reading back 1.1, the rest 18.6; heap -19.7 MB; idle clock still 0.0; calls none; scripts none
+  ----  light trace: 90 s, 4356 frames, the usual one 19.9 ms (frame code 10.5, reading back 7.4), 8 slow; 5 waves of dwellers; the idle clock woke 9767 times and stood still 2 times, longest 157.3 ms
+  ----     6.1 s, 63.3 ms: the engine's frame code 0.85
+  ----        frame code 47.6, reading back 1.0, the rest 14.7; heap -26.2 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: (no one piece)   most: Renderer: V8.GCHandleGCRequest 0.59; Renderer: V8.GC_MARK_COMPACTOR 0.58; Renderer: V8.GC_MC_INCREMENTAL 0.47; Renderer: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 0.33; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.32; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.27; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.25; Renderer: V8.GC_MC_CLEAR 0.24
+  ----     15.8 s, 79.5 ms: the engine's frame code 0.94
+  ----        frame code 66.6, reading back 1.3, the rest 11.6; heap -16.4 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: (no one piece)   most: Renderer: V8.GC_MC_INCREMENTAL 0.49; Renderer: V8.GCHandleGCRequest 0.45; Renderer: V8.GC_MARK_COMPACTOR 0.44; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.27; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.26; Renderer: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 0.23
+  ----     34.2 s, 93.5 ms: the engine's frame code 0.81
+  ----        frame code 70.4, reading back 1.3, the rest 21.8; heap -23.9 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: (no one piece)   most: Renderer: V8.GC_MC_INCREMENTAL 0.50; Renderer: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 0.46; Renderer: V8.GCHandleGCRequest 0.43; Renderer: V8.GC_MARK_COMPACTOR 0.42; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.23; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.22
+  ----     45.6 s, 68.9 ms: the engine's frame code 0.96
+  ----        frame code 57.3, reading back 1.3, the rest 10.3; heap -35.2 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: V8.GC_MARK_COMPACTOR 32.0 ms {"epoch":867}   most: Renderer: V8.GCHandleGCRequest 0.66; Renderer: V8.GC_MARK_COMPACTOR 0.65; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.31; Renderer: V8.GC_MC_INCREMENTAL 0.29; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.28; Renderer: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 0.25; Renderer: V8.GC_MC_CLEAR 0.24; Renderer: V8.GC_MC_CLEAR_JOIN_JOB 0.24
+  ----     55.2 s, 61.4 ms: the engine's frame code 1.01
+  ----        frame code 52.4, reading back 1.2, the rest 7.8; heap -25.7 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: V8.GCHandleGCRequest 25.1 ms {}   most: Renderer: V8.GCHandleGCRequest 0.60; Renderer: V8.GC_MARK_COMPACTOR 0.60; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.31; Renderer: V8.GC_MC_INCREMENTAL 0.29; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.27; Renderer: V8.GC_MC_CLEAR 0.25; Renderer: V8.GC_MC_CLEAR_JOIN_JOB 0.25; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.24
+  ----     66.3 s, 83.3 ms: the engine's frame code 0.77
+  ----        frame code 59.5, reading back 1.2, the rest 22.6; heap -32.6 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: (no one piece)   most: Renderer: V8.GC_MC_INCREMENTAL 0.49; Renderer: V8.GCHandleGCRequest 0.44; Renderer: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 0.44; Renderer: V8.GC_MARK_COMPACTOR 0.44; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.30; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.25
+  ----     77.0 s, 83.4 ms: the engine's frame code 0.89
+  ----        frame code 66.8, reading back 1.3, the rest 15.3; heap -11.9 MB; idle clock still 0.0; calls getParameter 10.0 by SkyRenderer.render (render/skyRenderer.js:420:33) < loop (main.js:31852:64) < eval (eval at evaluate (:303:30), <anonymous>:4:143); scripts none
+  ----        the browser: (no one piece)   most: Renderer: GpuChannelHost::VerifyFlush 0.54; Renderer: V8.GCHandleGCRequest 0.45; Renderer: V8.GC_MARK_COMPACTOR 0.45; Renderer: V8.GC_MC_INCREMENTAL 0.25; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.25; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.24; Renderer: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 0.22; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.20
+  ----     85.1 s, 57.9 ms: the engine's frame code 1.03
+  ----        frame code 49.7, reading back 1.2, the rest 7.0; heap -7.7 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: V8.GC_MARK_COMPACTOR 26.1 ms {"epoch":947}   most: Renderer: V8.GCHandleGCRequest 0.70; Renderer: V8.GC_MARK_COMPACTOR 0.69; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.33; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.30; Renderer: V8.GC_MC_CLEAR 0.29; Renderer: V8.GC_MC_CLEAR_JOIN_JOB 0.29; Renderer: V8.GC_MC_INCREMENTAL 0.26; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.20
+  ----  no trace: 90 s, 4081 frames, the usual one 21.4 ms (frame code 11.2, reading back 8.1), 7 slow; 5 waves of dwellers; the idle clock woke 9849 times and stood still 8 times, longest 108.0 ms
+  ----     9.5 s, 64.1 ms: the engine's frame code 0.99
+  ----        frame code 53.6, reading back 1.1, the rest 9.4; heap -24.6 MB; idle clock still 0.0; calls none; scripts none
+  ----     18.2 s, 62.8 ms: the engine's frame code 1.01
+  ----        frame code 53.2, reading back 1.0, the rest 8.6; heap -11.8 MB; idle clock still 0.0; calls none; scripts none
+  ----     31.1 s, 92.3 ms: the engine's frame code 0.71
+  ----        frame code 61.6, reading back 5.6, the rest 25.1; heap -19.2 MB; idle clock still 0.0; calls none; scripts none
+  ----     43.5 s, 78.0 ms: the engine's frame code 0.88
+  ----        frame code 61.0, reading back 1.0, the rest 16.0; heap -31.4 MB; idle clock still 0.0; calls none; scripts none
+  ----     65.7 s, 62.5 ms: the engine's frame code 0.96
+  ----        frame code 50.8, reading back 0.9, the rest 10.8; heap -21.0 MB; idle clock still 0.0; calls none; scripts none
+  ----     76.7 s, 85.6 ms: (not placed) 0.00
+  ----        frame code 47.7, reading back 1.2, the rest 36.7; heap -23.8 MB; idle clock still 0.0; calls none; scripts none
+  ----     89.5 s, 91.1 ms: the engine's frame code 0.97
+  ----        frame code 79.1, reading back 1.2, the rest 10.8; heap -17.7 MB; idle clock still 0.0; calls none; scripts none
+  ----  light trace: 90 s, 3759 frames, the usual one 23.2 ms (frame code 12.4, reading back 8.7), 5 slow; 5 waves of dwellers; the idle clock woke 9637 times and stood still 2 times, longest 122.3 ms
+  ----     17.6 s, 63.5 ms: the engine's frame code 1.07
+  ----        frame code 55.7, reading back 1.0, the rest 6.8; heap -26.3 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: V8.GC_MARK_COMPACTOR 29.7 ms {"epoch":1396}   most: Renderer: V8.GCHandleGCRequest 0.74; Renderer: V8.GC_MARK_COMPACTOR 0.74; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.43; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.40; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.29; Renderer: V8.GC_MC_CLEAR 0.24; Renderer: V8.GC_MC_CLEAR_JOIN_JOB 0.24; Renderer: V8.GC_MC_MARK 0.21
+  ----     29.8 s, 74.7 ms: the engine's frame code 0.99
+  ----        frame code 63.2, reading back 1.0, the rest 10.5; heap -5.2 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: V8.GC_MARK_COMPACTOR 35.9 ms {"epoch":1427}   most: Renderer: V8.GCHandleGCRequest 0.70; Renderer: V8.GC_MARK_COMPACTOR 0.70; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.27; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.27; Renderer: V8.GC_MC_MARK 0.25; Renderer: V8.GC_MC_MARK_FULL_CLOSURE_PARALLEL 0.24; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.24; Renderer: V8.GC_MC_INCREMENTAL 0.21
+  ----     50.5 s, 67.3 ms: the engine's frame code 1.06
+  ----        frame code 59.0, reading back 1.4, the rest 6.9; heap -34.9 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: V8.GCHandleGCRequest 26.6 ms {}   most: Renderer: V8.GCHandleGCRequest 0.60; Renderer: V8.GC_MARK_COMPACTOR 0.60; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.40; Renderer: V8.GC_MC_INCREMENTAL 0.38; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.34; Renderer: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 0.32; Renderer: V8.GC_MC_CLEAR 0.26; Renderer: V8.GC_MC_CLEAR_JOIN_JOB 0.26
+  ----     74.3 s, 85.4 ms: the engine's frame code 0.98
+  ----        frame code 73.3, reading back 1.4, the rest 10.7; heap -30.6 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: (no one piece)   most: Renderer: V8.GCHandleGCRequest 0.49; Renderer: V8.GC_MARK_COMPACTOR 0.48; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.33; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.28; Renderer: V8.GC_MC_INCREMENTAL 0.28; Renderer: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 0.24; Renderer: V8.GC_MC_CLEAR 0.20; Renderer: V8.GC_MC_CLEAR_JOIN_JOB 0.20
+  ----     84.8 s, 85.3 ms: the engine's frame code 1.00
+  ----        frame code 74.5, reading back 1.2, the rest 9.6; heap -30.2 MB; idle clock still 0.0; calls none; scripts none
+  ----        the browser: (no one piece)   most: Renderer: V8.GC_MC_INCREMENTAL 0.59; Renderer: V8.GCHandleGCRequest 0.42; Renderer: V8.GC_MARK_COMPACTOR 0.42; Renderer: V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING 0.32; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.30; Renderer: V8.GC_MC_BACKGROUND_MARKING 0.29
+
+5. THE ROWS OF THE LIGHTER LOOK   [709 s]
+  PASS  the page raised no error, it was awake to the end, and so was the idle clock   16.8 17.6 18.4 19.9 21.4 23.2 ms
+  ----  SB1 READING: 2.9 strays a minute without a trace, 4.7 with the light one; 34 in all
+  ----     32 x the engine's frame code; 1 x the reading back; 1 x (not placed)
+  PASS  !! SB2: at least 8 in 10 strays are placed   33 of 34
+  ----  K2 waits for the graphics process: 1 of 34   K3 the idle clock stood still too: 0
+
+all checks pass   (9 passed)
