@@ -8431,3 +8431,36 @@ Written 2026-12-27, before the run was started. No registered flight has been fl
 - **The gate** (`tools/ship/flyFlight-selfcheck.mjs`): 38 checks, 35 faults put in one at a time, all noticed, two of them only after a check was made sharper. It caught one slip in the code: with alarms on both sides and no more flow in one eye the fly turned right, where 32.2 says left.
 - **BLIND** has been flown in six of the sixteen gardens by the gate, to hold the choice of gardens to the garden's own loop. It has no eyes, and the gardens are chosen because it hits.
 - Nothing in 32.2 to 32.4 has changed.
+
+### 32.6 RESULT (one run, 2026-12-27, `brain/flyDay-stage14a.node.json`, committed unread at 082196d67)
+
+118 of 118 runs, 23 minutes. **13 of 13 held. AWAY-IN-FLIGHT SUPPORTED.**
+
+| id | result | what came out | how sure I was |
+|---|---|---|---|
+| T1 | **HELD** | the Giant Fiber alone: touches the birch in 14 of 16 | 80 % |
+| T2 | **HELD** | with the flow too: in 2 of 16, right on its line | 80 % |
+| T3 | **HELD** | turning the wrong way: in 9 | 55 % |
+| T4 | **HELD** | turns in all: 82 the wrong way, 32 the right way | 85 % |
+| T5 | **HELD** | the first turn by flow 3 to 15 cm from the birch in 15 of 16, the middle one 7.4 | 70 % |
+| T6 | **HELD** | in rain: touches in 1 of 8 | 70 % |
+| T7 | **HELD** | at 40 cm/s, never practised: in 2 of 16 | 60 % |
+| O1 | **HELD** | open air, dry: a turn in 0 of 10 | 80 % |
+| O2 | **HELD** | in rain: in 0 of 10 | 70 % |
+| C1 | **HELD** | escapes 22 of 22 predators | 80 % |
+| C2 | **HELD** | first turn away from it in 20 of the 20 from a side | 82 % |
+| C3 | **HELD** | dry 11, in rain 11 | 88 % |
+| C4 | **HELD** | from straight behind 4 of 4 get it | 90 % |
+
+**What it means.** A fly in flight needs two signals here, and each does one job. The escape circuit that makes the standing fly jump works as well when the fly is flying: every predator it can see is seen in time and turned away from. But that circuit does not see a tree the fly is flying into: it stayed silent in 14 of 16 flights until the leaves were touched, and spoke in the other two with the leaves 5 and 2 cm off. The simple sum of backward motion that Tammero and Dickinson modelled does see it, and turning away from the side with more of it kept the fly out in 14 of 16. The way of the turn matters: the same turns to the other side end in the tree more than four times as often, and there are more of them.
+
+**Seen in the record, not forecast:**
+
+- **The two it hit, it hit in every way it was flown** (1013 dry, in rain and fast; 1029 dry and fast). In 1013 the flow never came to 12 before the touch (9.2 dry, 5.1 in rain, 11.4 fast). In 1029 it did, 3.9 cm off, too late for a turn of a tenth of a second.
+- **Twenty-two predators are eleven moments.** The predator flies the same course each time, so the dry one and the one in rain from the same way are nearly the same flight: in eight of the eleven ways the closest approach is the same to 0.1 mm. The rest of the scene hardly matters to it.
+- **The closest calls are the ones from 150 degrees round:** seen only at 50 degrees wide, missed by 2.1 cm between centres where 1.75 is a hit. From other ways 3.3 to 6.0.
+- **From straight behind the alarm comes after it has gone past.**
+- **After the turn from a predator ahead, the flow turns the fly once more,** the predator passing on that side: six of the six from 0 and 30 degrees either way.
+- In open air the flow stayed under 1 in 19 of 20 flights; the one at 31 cm up, dry, reached 4.3 of the 12.
+
+**What it does not say.** All that 32.4 says it will not. The gardens were chosen because a blind fly hits the birch in them. T2 held with nothing to spare. No other threshold, speed of turn or height was tried, and a branch thin enough, or come upon from close by, is still hit.
