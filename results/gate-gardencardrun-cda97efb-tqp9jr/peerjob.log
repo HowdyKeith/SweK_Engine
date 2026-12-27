@@ -1,0 +1,66 @@
+
+1. THE REGISTER AND THE RULE FOR RUNNING   [0 s]
+  PASS  the register (section 21, before its score) is as it was committed
+  PASS  it opens the page in a job that asks for it by name and nowhere else
+
+2. THE READER, ON TURNS MADE BY HAND   [0 s]
+  PASS  !! it reads the speed, the page's own time and the card's, with and without a picture, and the longest wait   {"turns":20,"steps":38,"speed":0.864,"pictures":43.2,"own":3.5,"card":4,"cardPicture":4,"cardPlain":2,"longest":80}
+  PASS  !! and holds each forecast to its own words   [{"T1":[true,"0.98 of real speed"],"T3":[true,"3 ms for the card, 8 ms of its own"],"T8":[true,"20 ms at the most"],"T2":[false,"0.9 of real speed"],"T4":[true,"birch 2.50, pond 1.00, rain 0.50, clouds 0.50 ms a step; one setting differs from itself by 1.00"],"T5":[true,"8.2 against 7.50 ms"],"T6":[
+
+3. THE CARD   [1 s]
+  ----  --enable-unsafe-webgpu --use-angle=d3d11 --ignore-gpu-blocklist: nvidia pascal
+  PASS  !! a real card draws the garden, not the processor   nvidia pascal
+  ----  Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz x 12, Chromium 161.0.8219.4
+
+4. THE SPEED   [13 s]
+  ----  opens      0.38  of real speed, 9.5 pictures a second of 850 x 531; a step: 14.23 ms of its own, 9.7 for the card (8.8 without a picture, 14.1 with one); the longest wait 170.5 ms
+  ----  large      0.352 of real speed, 8.8 pictures a second of 1490 x 931; a step: 15.13 ms of its own, 9.2 for the card (8.6 without a picture, 20.5 with one); the longest wait 212.7 ms
+  ----  no rain    0.394 of real speed, 9.8 pictures a second of 850 x 531; a step: 14.47 ms of its own, 8.8 for the card (7.8 without a picture, 11.5 with one); the longest wait 157.2 ms
+  ----  no birch   0.614 of real speed, 15.3 pictures a second of 850 x 531; a step: 6.55 ms of its own, 7.6 for the card (6.5 without a picture, 9.5 with one); the longest wait 109.9 ms
+  ----  no clouds  0.39  of real speed, 9.8 pictures a second of 850 x 531; a step: 14.55 ms of its own, 9.4 for the card (8.2 without a picture, 11.7 with one); the longest wait 220.4 ms
+  ----  no pond    0.449 of real speed, 11.2 pictures a second of 850 x 531; a step: 11.43 ms of its own, 8.9 for the card (7.9 without a picture, 10.2 with one); the longest wait 124 ms
+  ----  left shut  0.398 of real speed, 9.9 pictures a second of 850 x 531; a step: 12.78 ms of its own, 10.1 for the card (8.8 without a picture, 14.4 with one); the longest wait 145.5 ms
+  ----  roaming    0.343 of real speed, 8.6 pictures a second of 850 x 531; a step: 16.1 ms of its own, 10.6 for the card (9 without a picture, 16.6 with one); the longest wait 178.9 ms
+  ----  again      0.368 of real speed, 9.2 pictures a second of 850 x 531; a step: 14 ms of its own, 9.5 for the card (8.5 without a picture, 16.1 with one); the longest wait 157.2 ms
+
+5. WHERE THE PAGE'S OWN TIME GOES   [122 s]
+  ----   10.61 ms a step   (idle) :0
+  ----    3.58 ms a step   step brain/flyModelFast.mjs:96
+  ----    3.34 ms a step   layShade world/treeShade.mjs:18
+  ----    1.32 ms a step   (garbage collector) :0
+  ----    1.12 ms a step   (program) :0
+  ----    1.06 ms a step   step brain/flyHush.mjs:28
+  ----    1.04 ms a step   orderParts world/swayTree.mjs:125
+  ----    0.51 ms a step   paneFrame world/pondMirror.mjs:82
+  ----    0.46 ms a step   eyeFrame brain/flyEyeToFrame.mjs:69
+  ----    0.36 ms a step   writeBuffer :0
+  ----    0.34 ms a step   spin world/swayTree.mjs:28
+  ----    0.31 ms a step   (no name) world/swayTree.mjs:127
+  ----    0.29 ms a step   paintEye rain-garden.html:150
+  ----    0.25 ms a step   (no name) world/swayTree.mjs:96
+  ----    0.22 ms a step   orderDrops render/rainGardenGpu.mjs:268
+  ----    0.19 ms a step   leastLean world/pondMirror.mjs:73
+  ----  an empty question to the card takes 3.4 ms there and back, 10.8 at the most
+  PASS  no error, of the page or of the card
+
+6. WHAT THE CARD DRAWS, AGAINST THE ANSWER KEY   [129 s]
+  PASS  rainGardenGpu holds on this card   10 s
+  PASS  ballShadow holds on this card   16 s
+  PASS  cloudSky holds on this card   15 s
+  PASS  crownShade holds on this card   64 s
+  PASS  treeShade holds on this card   4 s
+  PASS  pondWater holds on this card   23 s
+  PASS  pondMirror holds on this card   46 s
+  PASS  !! and they ran on it, not on the processor   nvidia pascal
+
+7. THE FORECASTS OF SECTION 21.2   [306 s]
+  ----  T1 MISSED   0.38 of real speed
+  ----  T2 MISSED   0.352 of real speed
+  ----  T3 HELD     9.7 ms for the card, 14.23 ms of its own
+  ----  T4 HELD     birch 7.57, pond 2.69, rain -0.36, clouds -0.44 ms a step; one setting differs from itself by 0.23
+  ----  T5 MISSED   16.1 against 14.12 ms
+  ----  T6 HELD     rainGardenGpu holds, ballShadow holds, cloudSky holds, crownShade holds, treeShade holds, pondWater holds, pondMirror holds
+  ----  T7 HELD     none
+  ----  T8 MISSED   170.5 ms at the most
+
+all checks pass   (14 passed)

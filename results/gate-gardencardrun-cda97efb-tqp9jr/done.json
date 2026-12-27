@@ -1,0 +1,13 @@
+{
+ "id": "gate-gardencardrun-cda97efb-tqp9jr",
+ "peer": "greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 344.031,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-27T13:35:13.245Z",
+ "note": ""
+}
