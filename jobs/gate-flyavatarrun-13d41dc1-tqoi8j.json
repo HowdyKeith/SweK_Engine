@@ -11,5 +11,6 @@
  "commit": "13d41dc1f03ec557a35d0e4e52bc474824247c41",
  "by": "vm",
  "timeoutS": 300,
- "note": "The painted fly paints in a worker now: the same pictures, and what the page's own thread still pays (docs/fly-avatar-worker.md)"
+ "note": "The painted fly paints in a worker now: the same pictures, and what the page's own thread still pays (docs/fly-avatar-worker.md)",
+ "sig": "e08327c5dc4b9eef3ea97a88d650939b2360aeb987b38744397a6f4a614c8bbc"
 }
