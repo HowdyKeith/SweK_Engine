@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-strayframesrun-a72daa48-tqpjie",
+ "kind": "gate",
+ "gate": "tools/ship/strayFramesRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-27T14:13:26Z",
+ "commit": "a72daa488fff90d9e0578e8651e003c6fe5bbfcb",
+ "by": "vm",
+ "timeoutS": 1800,
+ "note": "The stray slow frames, lighter look: 9 minutes of frames, no profiler (docs/stray-slow-frames.md section 7), about 11 minutes"
+}
