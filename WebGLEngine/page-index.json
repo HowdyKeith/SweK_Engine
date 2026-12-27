@@ -727,8 +727,8 @@
    "f": "catch-the-fly.html",
    "t": "SweK Catch the Fly Yourself",
    "d": "You are the strike: move your hand over the table with a mouse, a finger, the arrow keys or a camera, and try to catch a fly before its own small circuit makes it jump. Choose a fly trained by trial and error, one that was shown the jump, or the published Giant Fiber model.",
-   "g": "recentnew",
-   "s": "play",
+   "g": "flybrain",
+   "s": "brains",
    "p": 0
   },
   {
@@ -4031,7 +4031,7 @@
    "f": "tsnc-demo.html",
    "t": "TSNC texture decode",
    "d": "Decode an Intel TSNC neural-compressed texture bundle in WGSL, compare it with the reference images, and see the maps on a lit sphere.",
-   "g": "recentnew",
+   "g": "denoiser",
    "s": "render",
    "p": 0
   },
