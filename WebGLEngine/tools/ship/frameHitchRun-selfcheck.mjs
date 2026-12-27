@@ -12,7 +12,7 @@
 // FAULTS PLANTED IN THE READER BY HAND ON 2026-12-27 (reds, all in section 2): slow means over the median alone 2; the outermost function is named 1; what a function usually takes is not taken off 1;
 // another thread's profile is read 1. The page's half was rehearsed on a software renderer: there the old page's slow frames are the water's walk (6 of 7) and none of the new page's 9 are.
 //
-//   node tools/ship/peerJobsCmd.mjs request --gate tools/ship/frameHitchRun-selfcheck.mjs --platform win32 --peers Greener --timeout-s 1200
+//   node tools/ship/peerJobsCmd.mjs request --gate tools/ship/frameHitchRun-selfcheck.mjs --platform win32 --peers greener --timeout-s 1200
 "use strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
