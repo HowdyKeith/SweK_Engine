@@ -58,6 +58,7 @@
   <button id="newBtn" title="start this fight again from its first tick, with what is chosen">&#8635; New fight</button>
   <button id="pauseBtn">&#10074;&#10074; Pause</button><button id="stepBtn" title="one tick (1/30 s)">+1 tick</button>
   <label>speed <select id="timeScale"><option>1</option><option>2</option><option>4</option><option>8</option></select>x</label>
+  <label title="the aircraft's engines, heard from where the big picture is seen"><input id="engineSound" type="checkbox"> engine sound</label>
   <label title="Afterstrike (kevintngo/nightglass-afterstrike, MIT): spectacle on the fight's big events, not physics -- an engine shot out plays Fault Engine at that engine, a fighter destroyed plays Silk Reaver, the bomber destroyed plays Crownfall, a ram plays Split Second (render/afterstrikeCues.mjs). They run in fight time, so they pause with the fight. With sound: each attack's own synthesized stereo sound (Afterstrike's synth, made in this browser, nothing downloaded), paused with the fight; at a speed other than 1x new effects play silent, because the sound cannot follow the speed.">effects <select id="fxSel"><option value="on">Afterstrike</option><option value="sound">Afterstrike + sound</option><option value="off">off</option></select> <span id="fxState" style="color:#7c8fa8"></span></label>
   <label>view <select id="camMode"><option value="overview">overview</option><option value="chase0">chase bomber</option><option value="chase1">chase fighter 1</option><option value="orbit">orbit</option></select></label>
   <label title="What the main view flies over. Fields: the plain ground, grid and pylons, drawn by this page. Atlantis: the vendored garden city of noniv/atlantis (MIT; atlantis-host.html), drawn with WebGPU behind this page's canvas and seen from the main camera; the arena's middle is the city's, north toward the mountains. The small windows keep the fields (they look from elsewhere), and the aircraft are drawn in front of all of the city. Needs WebGPU; render/atlantisBackdrop.mjs.">scenery <select id="scenery"><option value="fields">fields</option><option value="atlantis">Atlantis (WebGPU)</option></select> <span id="sceneryState" class="sub"></span></label>
@@ -107,6 +108,8 @@ import * as PB from "/brain/peerBrain.mjs";
 import * as V from "/render/flightViews.mjs";
 import * as AC from "/render/afterstrikeCues.mjs";   // 2026-12-21: which Afterstrike attack plays on which fight event
 import { weightsHash } from "/brain/drivePolicy.mjs";
+import { createBetween, ease } from "/render/betweenTicks.mjs";
+import { createPlaneEngines, earOf } from "/audio/planeEngines.mjs";
 import { layUnderBar } from "/render/underBar.mjs";
 
 const R2D = 180 / Math.PI, FIGHTER_COLORS = [0xf6a623, 0xe8734a, 0xd4a017, 0xff8c42, 0xc97b2a], BOMBER_COLOR = 0x2fd6b0;
@@ -363,8 +366,12 @@ function fxCue(events) {
   }
 }
 function fxAdvance() { if (fxPlayers && fxPending > 0) { try { fxPlayers.ii.update(fxPending); fxPlayers.iii.update(fxPending); } catch (err) { el("fxState").textContent = err.message; } } fxPending = 0; }
+/** 2026-12-27 -- drawn between the ticks (render/betweenTicks.mjs), and heard (audio/planeEngines.mjs): the bomber's four radials, each until it is shot out, the trainers' V12s and the jets. */
+const between = createBetween(A.DT), engines = createPlaneEngines();
+el("engineSound").onchange = async (e) => { await engines.turn(e.target.checked); e.target.checked = engines.on; e.target.parentNode.title = engines.why || "the aircraft's engines, heard from where the big picture is seen"; };
+function hearEngines(dt) { if (engines.on) engines.step(paused ? 0 : dt * Number(el("timeScale").value), arena.crafts.map((c, i) => ({ id: c.id, kind: c.bomber ? "radial" : meshes[i].userData.jet ? "jet" : "v12", pos: c.state.pos, vel: c.state.vel, throttle: c.state.spool !== undefined ? c.state.spool : c.last ? c.last.controls.throttle : 0.6, engines: c.bomber ? c.bomber.engines.map((id) => c.engineHp.get(id) > 0) : null, flying: c.status === "airborne" })), earOf(camera), paused || held || arena.done); }
 function tickOnce() {
-  A.stepArena(arena);
+  between.keep(arena.crafts); A.stepArena(arena);
   fxPending += A.DT; fxCue(arena.events);
   const nm = (id) => nameOf(arena.crafts.find((c) => c.id === id));
   for (const e of arena.events) {
@@ -477,14 +484,14 @@ function renderWindows() {
 }
 
 // ---- the big picture ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(); let camDt = 0;   // the seconds since the last picture, so that the camera follows as fast on every screen
 function updateCamera(snap = false) {
   const mode = el("camMode").value; orbit.enabled = mode === "orbit";
   if (mode === "orbit") { const m = arena.crafts[0].state.pos; orbit.target.set(m[0], m[1], m[2]); orbit.update(); return; }
   let spec;
   if (mode === "overview") spec = V.overviewCamera(arena.crafts.map((c) => c.state), { aspect: innerWidth / innerHeight, fov: camera.fov / R2D });
   else { const c = arena.crafts[mode === "chase1" ? Math.min(1, arena.crafts.length - 1) : 0]; spec = V.planeCamera(c.state, { draw: drawFor(c) }); }
-  if (snap) { camPos.set(...spec.eye); camLook.set(...spec.target); } else { camPos.lerp(new THREE.Vector3(...spec.eye), 0.15); camLook.lerp(new THREE.Vector3(...spec.target), 0.2); }
+  if (snap) { camPos.set(...spec.eye); camLook.set(...spec.target); } else { camPos.lerp(new THREE.Vector3(...spec.eye), ease(0.15, camDt)); camLook.lerp(new THREE.Vector3(...spec.target), ease(0.2, camDt)); }
   camera.position.copy(camPos); camera.lookAt(camLook);
 }
 function syncScene(dt) {
@@ -599,7 +606,7 @@ function frame(now) {
   }
   if (fxAudio) { const want = arena && !paused && !held ? "running" : "suspended";   // 2026-12-21: the effects' sound pauses with the fight
     if (fxAudio.ctx.state !== want && fxAudio.ctx.state !== "closed") (want === "running" ? fxAudio.ctx.resume() : fxAudio.ctx.suspend()).catch(() => {}); }
-  if (arena) renderFrame(dt);
+  if (arena) { camDt = dt; between.show(arena.crafts, arena.rounds, arena.done || held ? 1 : acc / A.DT, () => { renderFrame(dt); hearEngines(dt); }); camDt = 0; }
   requestAnimationFrame(frame);
 }
 
@@ -660,6 +667,7 @@ window.__bomber = {
   turretAim: (k) => { const m = meshes[0].userData.turrets[k].barrel.quaternion; return [m.x, m.y, m.z, m.w]; },
   engineShown: () => meshes[0].userData.engines.map((e) => ({ out: e.nac.material === ENGINE_DEAD, disc: e.disc.visible })),
   spheresShown: () => meshes[0].userData.spheres.map((s) => s.visible),
+  drawn: () => meshes.map((m) => m.position.toArray()), get engines() { return engines; },
   mainCamera: () => ({ pos: camera.position.toArray(), look: camLook.toArray() }),
   scenery: () => ({ kind: scenery.kind(), state: scenery.state(), frame: !!scenery.frame(), fieldsShown: FIELDS_OBJECTS.every((o) => o.visible), fields: FIELDS_OBJECTS.map((o) => (o.isInstancedMesh ? "pylons" : o.type === "GridHelper" ? "grid" : o.geometry && o.geometry.type === "PlaneGeometry" ? "ground" : "other")) }),
   settleCamera() { renderFrame(0, true); },

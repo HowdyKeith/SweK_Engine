@@ -1,4 +1,4 @@
-firing-order -- vendored (the sound of a small diesel engine at five speeds, for Avatar Town's car)
+firing-order -- vendored (the sound of a small diesel engine at five speeds, for Avatar Town's car, and of two aircraft engines at three)
 https://github.com/Meenic/firing-order
 author: Meenic
 
@@ -11,6 +11,8 @@ MADE WITH IT, by tools/ship/engineBake.mjs, which compiles the program with a ma
              one channel, 24,000 numbers a second, 16 bits, low byte first, each piece brought to the same loudness and joined
              end to beginning
   car.json   where each piece begins and how long it is
+  planes.bin, planes.json   the same of "Radial Aircraft" at 1000, 1500 and 2100 and "Fighter-plane V12" at 1400, 2000 and 2700,
+             for the aircraft of dogfight.html, bomber.html and es-flight6dof.html. Their jets' sound is SweK's own
 
 HOW TO MAKE IT AGAIN: clone the upstream outside this tree at that commit, then
   node tools/ship/engineBake.mjs --from <clone> --check     the bytes were the same on the computer they were made on; another

@@ -5,9 +5,12 @@
 // THE LENSES ARE THE MODEL'S OWN: each eye is one skin with about 1,060 bumps in it, and lensesOf finds them by the grooves between. A lens shows what the fly in the game sees the way that lens faces. The game's
 // fly has about 750 ommatidia an eye (ui/flyTv.mjs's EYES, a generic lattice), so some neighbours show the same; a lens that faces where that lattice has none, or outside the game's view, is dark.
 // Whoever stands before the fly sees its picture the wrong way round, as one does looking into somebody's eyes.
+// IT HOLDS A LITTLE GUN (2026-12-27, Keith: "can we make the fly hold a little fly gun?", render/flyGun.mjs) in its right front leg, and stands on the other five; it flashes when the fly in the game shoots.
+// AND IT BEATS ITS WINGS (Keith: "will the fly wings flap as the fly in game flaps?") when the fly in the game is startled. That one has no wings, only the player's legs: but a startled fly puts up its wings and goes, so
+// this is what it would do. The beat is render/flyRealPose.mjs's, shown some thirty times slower than a fly's 200 beats a second, which nobody could see.
 // Pure: no picture, no fetch. world/townFlyStandWorker.mjs makes it ready off the page's thread, world/townFlyStandScene.mjs draws it. Gate: tools/ship/townFlyStand-selfcheck.mjs.
 "use strict";
-import { decodeFly, buildSkin, buildWings, growBristles } from "../render/flyRealMesh.mjs"; import { makeRig } from "../render/flyRealRig.mjs"; import { makePoser } from "../render/flyRealPose.mjs";
+import { decodeFly, buildSkin, buildWings, growBristles } from "../render/flyRealMesh.mjs"; import { makeRig } from "../render/flyRealRig.mjs"; import { makePoser } from "../render/flyRealPose.mjs"; import { TAKEOFF } from "../render/flyBody.mjs"; import { HELD, takeUp, gunAt, muzzleAt } from "../render/flyGun.mjs";
 
 /** x, z: the middle; face: the way it looks, over the street at the big screen, so that who comes from the south-west sees the side of an eye, for a fly's eyes look sideways; plaque: the way its plaque looks; r: the pedestal; high: its top over the ground; size: metres for a millimetre of fly; close: nearer than this it is drawn with all it has; wake: farther than this it is one lump whose eyes show nothing. */
 export const STATUE = Object.freeze({ x: 10.4, z: 7.8, face: -0.05, plaque: -1, r: 3.4, high: 0.5, size: 1.7, near: 7, close: 14, wake: 28 });
@@ -24,6 +27,20 @@ export function lensesOf(position, normal, index) {
     const out = Float32Array.from({ length: N }, (_, v) => { let s = 0; for (let k = 0; k < 3; k++) s += (position[3 * v + k] - sum[3 * v + k] / many[v]) * normal[3 * v + k]; return s; }), GROOVE = 0.0004;   // mm
     for (let v = 0; v < N; v++) { if (of[v] >= 0 || out[v] <= GROOVE) continue; const n = dirs.length, todo = [v], d = [0, 0, 0]; of[v] = n; while (todo.length) { const x = todo.pop(); for (let k = 0; k < 3; k++) d[k] += normal[3 * x + k]; for (let i = first[x]; i < first[x + 1]; i++) { const w = next[i]; if (of[w] < 0 && out[w] > GROOVE) { of[w] = n; todo.push(w); } } } const l = Math.hypot(...d); dirs.push(d.map((c) => c / l)); }
     return { of, dirs, n: dirs.length };
+}
+/** Which of `flap.ways` the wings are at, t seconds after it was startled: up, some beats, and folded again; -1 when it is over. */
+export const FLAP = Object.freeze({ up: 0.16, beating: 1.5, down: 0.45, hz: 7 });
+export function wingsAt(t, { open, beats }) {
+    if (!(t >= 0) || t >= FLAP.up + FLAP.beating + FLAP.down) return -1; if (t < FLAP.up) return Math.min(open - 1, Math.floor(t / FLAP.up * open)); const b = t - FLAP.up; if (b < FLAP.beating) return open + Math.floor((b * FLAP.hz % 1) * beats); return Math.max(0, open - 1 - Math.floor((b - FLAP.beating) / FLAP.down * open));
+}
+const times = (a, b) => Array.from({ length: 16 }, (_, i) => { const r = i % 4, c = i - r; return a[r] * b[c] + a[4 + r] * b[c + 1] + a[8 + r] * b[c + 2] + a[12 + r] * b[c + 3]; });   // as three.js writes them, column after column
+const BACK = 0.86, REACH = 0.42;   // a flying fly holds its nose up, and this one stands: the whole beat would go through its legs, so it has the upper, hinder part of it
+/** For each wing, how it is turned from its folded place at each step of its opening and of one beat, in the town's metres. */
+function flapping(poser, pose, mid) {
+    const folded = pose.beats[0], up = poser.poseOf("takeoff", TAKEOFF.wingsRaised).beats[0], beats = poser.poseOf("flight", 0).beats.map((b) => b.map((x, i) => (i % 3 ? x : BACK + REACH * (x - 0.14)))), mix = (a, b, u) => a.map((x, i) => x + (b[i] - x) * u), opening = [...Array.from({ length: 8 }, (_, i) => mix(folded, up, i / 8)), ...Array.from({ length: 4 }, (_, i) => mix(up, beats[0], i / 4))];
+    const { wingRows: R } = poser.partsOf({ ...pose, beats: [folded, ...opening, ...beats] }), s = STATUE.size, town = [0, 0, s, 0, s, 0, 0, 0, 0, s, 0, 0, -mid[1] * s, 0, -mid[0] * s, 1], back = [0, 1 / s, 0, 0, 0, 0, 1 / s, 0, 1 / s, 0, 0, 0, mid[0], mid[1], 0, 1];
+    const at = (k, w) => { const q = R.subarray(12 * (2 * k + w), 12 * (2 * k + w) + 12); return [q[0], q[4], q[8], 0, q[1], q[5], q[9], 0, q[2], q[6], q[10], 0, q[3], q[7], q[11], 1]; }, undo = (m) => { const o = [m[0], m[4], m[8], 0, m[1], m[5], m[9], 0, m[2], m[6], m[10], 0, 0, 0, 0, 1]; for (let r = 0; r < 3; r++) o[12 + r] = -(o[r] * m[12] + o[4 + r] * m[13] + o[8 + r] * m[14]); return o; };
+    return { open: opening.length, beats: beats.length, ways: [0, 1].map((w) => { const first = times(undo(at(0, w)), back); return Array.from({ length: opening.length + beats.length }, (_, k) => times(town, times(at(k + 1, w), first))); }) };
 }
 /** For each lens, which eye it is on (0 left, 1 right) and the ommatidium of that eye that looks the same way within `far` degrees, or -1. sides: the eye of each lens. */
 export function pair(dirs, sides, eyes, far = 5) {
@@ -45,9 +62,9 @@ export function simpler({ position, normal, index }, { of, n }) {
 }
 const RED = [0.352, 0.0116, 0.0024];
 
-/** The whole fly, standing, in metres, z ahead, x left, y up, its feet on 0 and round the middle: { body, mid, thin, far, hair, wings, eyes: { ..., of, dirs, sides, top }, few } (mid and thin: with fewer triangles; far: thin with its eyes in it; few: the eyes with one corner a lens), geometry as { position, normal, color, index }. json, buffer: vendor/flybody's two files. */
+/** The whole fly, standing, in metres, z ahead, x left, y up, five feet on 0 and round the middle, a gun in the sixth: { body, mid, thin, far, hair, wings, eyes: { ..., of, dirs, sides, top }, few } (mid and thin: with fewer triangles; far: thin with its eyes and wings in it; wings: each { film, veins, few }, folded; flap: how they move; few: the eyes with one corner a lens; muzzle: where the barrel ends; slip: how far, in mm, the foot is from the grip), geometry as { position, normal, color, index }. json, buffer: vendor/flybody's two files. */
 export function standing(json, buffer) {
-    const fly = decodeFly(json, buffer), rig = makeRig(json), poser = makePoser(rig), { rows, wingRows } = poser.partsOf(poser.poseOf("rest", 0)), feet = Object.values(rig.feet).map((f) => [0, 1, 2].map((r) => rows[12 * f.body + 4 * r] * f.point[0] + rows[12 * f.body + 4 * r + 1] * f.point[1] + rows[12 * f.body + 4 * r + 2] * f.point[2] + rows[12 * f.body + 4 * r + 3]));
+    const fly = decodeFly(json, buffer), rig = makeRig(json), poser = makePoser(rig), pose = poser.poseOf("rest", 0), slip = takeUp(rig, pose), { rows, wingRows } = poser.partsOf(pose), feet = Object.entries(rig.feet).filter(([n]) => n !== HELD.leg).map(([, f]) => [0, 1, 2].map((r) => rows[12 * f.body + 4 * r] * f.point[0] + rows[12 * f.body + 4 * r + 1] * f.point[1] + rows[12 * f.body + 4 * r + 2] * f.point[2] + rows[12 * f.body + 4 * r + 3]));
     const mid = [0, 1].map((k) => (Math.min(...feet.map((f) => f[k])) + Math.max(...feet.map((f) => f[k]))) / 2), wing = { [rig.index.wing_left]: 0, [rig.index.wing_right]: 12 };
     /** One of flyRealMesh's sets of arrays with every bone's place worked into it, and the shade it lies in (`meta`'s share of open sky) into its colour. keep: which triangles. */
     const set = (o, keep = null) => {
@@ -57,11 +74,11 @@ export function standing(json, buffer) {
             g.position.set([(w[1] - mid[1]) * STATUE.size, w[2] * STATUE.size, (w[0] - mid[0]) * STATUE.size], 3 * i); g.normal.set([q[1] / l, q[2] / l, q[0] / l], 3 * i); for (let k = 0; k < 3; k++) g.color[3 * i + k] = shade * o.paint[4 * v + k] / 65535;
         } return g;
     };
-    const skin = buildSkin(json, fly), W = buildWings(json, fly), isEye = (v) => skin.meta[4 * v + 3] > 127, body = set(skin, (v) => !isEye(v)), eye = set(skin, isEye), veins = set(W, (v, t) => t >= 3 * W.split), film = set(W, (v, t) => t < 3 * W.split), hair = set(growBristles(json, fly, { share: 0.5, segments: 2, sides: 3 }));
+    const skin = buildSkin(json, fly), W = buildWings(json, fly), isEye = (v) => skin.meta[4 * v + 3] > 127, body = set(skin, (v) => !isEye(v)), eye = set(skin, isEye), veins = set(W, (v, t) => t >= 3 * W.split), wings = [rig.index.wing_left, rig.index.wing_right].map((b) => { const mine = (v) => W.meta[4 * v] === b, v = set(W, (c, t) => t >= 3 * W.split && mine(c)); return { film: set(W, (c, t) => t < 3 * W.split && mine(c)), veins: v, few: coarser(v, 0.026 * STATUE.size) }; }), hair = set(growBristles(json, fly, { share: 0.5, segments: 2, sides: 3 }));
     const join = (a, b) => { const o = {}, n = a.position.length / 3; for (const k of ["position", "normal", "color", "index"]) { o[k] = new a[k].constructor(a[k].length + b[k].length); o[k].set(a[k]); o[k].set(b[k], a[k].length); } for (let i = a.index.length; i < o.index.length; i++) o.index[i] += n; return o; }, whole = join(body, veins);
     const mm = eye.position.map((x) => x / STATUE.size), L = lensesOf(mm, eye.normal, eye.index), sides = new Uint8Array(L.n), top = new Float32Array(L.of.length); L.of.forEach((l, v) => { if (l < 0) return; sides[l] = eye.position[3 * v] > 0 ? 0 : 1; const d = L.dirs[l]; top[v] = 0.55 + 0.45 * Math.max(0, d[0] * eye.normal[3 * v] + d[1] * eye.normal[3 * v + 1] + d[2] * eye.normal[3 * v + 2]) ** 6; });   // a lens is brightest in its middle
-    const few = simpler(eye, L), red = { ...few, color: few.color.map((_, i) => RED[i % 3]) }, thin = coarser(whole, 0.055 * STATUE.size);
-    return { body: whole, mid: coarser(whole, 0.026 * STATUE.size), thin, far: join(thin, red), few, hair, wings: film, eyes: { ...eye, of: L.of, dirs: L.dirs.map(([x, y, z]) => [z, x, y]), sides, top }, feet: feet.map((f) => [(f[1] - mid[1]) * STATUE.size, f[2] * STATUE.size, (f[0] - mid[0]) * STATUE.size]) };   // dirs: as ui/flyTv.mjs has them, x ahead, y left, z up
+    const few = simpler(eye, L), red = { ...few, color: few.color.map((_, i) => RED[i % 3]) }, thin = coarser(whole, 0.055 * STATUE.size), town = (p) => [(p[1] - mid[1]) * STATUE.size, p[2] * STATUE.size, (p[0] - mid[0]) * STATUE.size], g = gunAt(HELD.at, HELD.way), arm = { position: new Float32Array(g.position.length), normal: new Float32Array(g.normal.length), color: g.color, index: g.index }; for (let i = 0; i < g.position.length; i += 3) { arm.position.set(town(g.position.subarray(i, i + 3)), i); arm.normal.set([g.normal[i + 1], g.normal[i + 2], g.normal[i]], i); }
+    return { body: join(body, arm), mid: join(coarser(body, 0.026 * STATUE.size), arm), thin: join(coarser(body, 0.055 * STATUE.size), arm), far: join(join(thin, red), arm), muzzle: town(muzzleAt(HELD.at, HELD.way)), slip, few, hair, wings, flap: flapping(poser, pose, mid), eyes: { ...eye, of: L.of, dirs: L.dirs.map(([x, y, z]) => [z, x, y]), sides, top }, feet: feet.map((f) => [(f[1] - mid[1]) * STATUE.size, f[2] * STATUE.size, (f[0] - mid[0]) * STATUE.size]) };   // dirs: as ui/flyTv.mjs has them, x ahead, y left, z up
 }
 
 /** What each ommatidium saw, read back out of the picture of the two eyes (ui/flyTv.mjs draws it): for a friend's fly, of whose eyes only that picture arrives. rgba: the picture, w x h; places: placeOf for the whole one, W x H. */

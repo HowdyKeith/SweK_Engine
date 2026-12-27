@@ -59,6 +59,7 @@
   <button id="pauseBtn">&#10074;&#10074; Pause</button><button id="stepBtn" title="one tick (1/30 s)">+1 tick</button>
   <label>speed <select id="timeScale"><option>1</option><option>2</option><option>4</option><option>8</option></select>x</label>
   <label>view <select id="camMode"><option value="overview">overview</option><option value="chase0">chase A</option><option value="chase1">chase B</option><option value="orbit">orbit</option></select></label>
+  <label title="the aircraft's engines, heard from where the big picture is seen"><input id="engineSound" type="checkbox"> engine sound</label>
   <details id="planeModels" style="position:relative" title="Put a downloaded .glb aircraft on the fight (the drawn aircraft stay the fallback)"><summary style="cursor:pointer;color:#8fb6d0">model (.glb)</summary><div id="planeModelsPanel" style="position:absolute;top:22px;left:0;z-index:5;background:#0a1220f2;border:1px solid #2f486c;border-radius:8px;padding:8px"></div></details>
   <span id="stat" style="color:#9fe6c0"></span>
 </div>
@@ -87,6 +88,8 @@ import * as PJM from "/brain/pilotJetMlp.mjs";
 import * as PB from "/brain/peerBrain.mjs";
 import * as V from "/render/flightViews.mjs";
 import { weightsHash } from "/brain/drivePolicy.mjs";
+import { createBetween, ease } from "/render/betweenTicks.mjs";
+import { createPlaneEngines, earOf } from "/audio/planeEngines.mjs";
 import { layUnderBar } from "/render/underBar.mjs";
 
 const R2D = 180 / Math.PI, SIDE = [{ name: "A", color: 0x2fd6b0 }, { name: "B", color: 0xf6a623 }];
@@ -217,8 +220,13 @@ function newFight({ kind = el("kind").value, seed = Number(el("seed").value) || 
   buildWindows(); camPos.set(...arena.crafts[0].state.pos).add(new THREE.Vector3(...craftNow().camOffset)); camLook.set(...arena.crafts[0].state.pos);
   renderNote(); renderFrame(0);
 }
+/** 2026-12-27 -- drawn between the ticks (render/betweenTicks.mjs), and heard (audio/planeEngines.mjs). */
+const between = createBetween(A.DT), engines = createPlaneEngines();
+el("engineSound").onchange = async (e) => { await engines.turn(e.target.checked); e.target.checked = engines.on; e.target.parentNode.title = engines.why || "the aircraft's engines, heard from where the big picture is seen"; };
+const KIND = ["radial", "v12"];   // the two are told apart by ear as well: A has a radial, B a V12. The jets have the same
+function hearEngines(dt) { if (engines.on) engines.step(paused ? 0 : dt * Number(el("timeScale").value), arena.crafts.map((c, i) => ({ id: c.id, kind: craftId === "jet" ? "jet" : KIND[i % 2], pos: c.state.pos, vel: c.state.vel, throttle: craftId === "jet" && c.state.spool !== undefined ? c.state.spool : c.last ? c.last.controls.throttle : 0.6, flying: c.status === "airborne" })), earOf(camera), paused || held || arena.done); }
 function tickOnce() {
-  A.stepArena(arena);
+  between.keep(arena.crafts); A.stepArena(arena);
   for (const e of arena.events) {
     const nm = (id) => SIDE[arena.crafts.findIndex((c) => c.id === id)].name;
     if (e.type === "hit") { spawnFlash(e.point); const v = arena.crafts.find((c) => c.id === e.victim); log.push(`${e.t.toFixed(1)} s  ${nm(e.shooter)} hit ${nm(e.victim)}  (${v.hp - v.taken} hit points left)`); }
@@ -293,14 +301,14 @@ function renderWindows() {
 }
 
 // ---- the big picture ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(); let camDt = 0;   // the seconds since the last picture, so that the camera follows as fast on every screen
 function updateCamera(snap = false) {
   const mode = el("camMode").value; orbit.enabled = mode === "orbit";
   if (mode === "orbit") { const m = arena.crafts[0].state.pos; orbit.target.set(m[0], m[1], m[2]); orbit.update(); return; }
   let spec;
   if (mode === "overview") spec = V.overviewCamera(arena.crafts.map((c) => c.state), { aspect: innerWidth / innerHeight, fov: camera.fov / R2D });
   else spec = V.planeCamera(arena.crafts[mode === "chase1" ? 1 : 0].state, { draw: craftNow().draw });
-  if (snap) { camPos.set(...spec.eye); camLook.set(...spec.target); } else { camPos.lerp(new THREE.Vector3(...spec.eye), 0.15); camLook.lerp(new THREE.Vector3(...spec.target), 0.2); }
+  if (snap) { camPos.set(...spec.eye); camLook.set(...spec.target); } else { camPos.lerp(new THREE.Vector3(...spec.eye), ease(0.15, camDt)); camLook.lerp(new THREE.Vector3(...spec.target), ease(0.2, camDt)); }
   camera.position.copy(camPos); camera.lookAt(camLook);
 }
 function syncScene(dt) {
@@ -362,7 +370,7 @@ function frame(now) {
     acc += dt * Number(el("timeScale").value); let n = 0;
     while (acc >= A.DT && n < 16 && !arena.done) { tickOnce(); acc -= A.DT; n++; } if (acc > A.DT * 16) acc = 0;
   }
-  if (arena) renderFrame(dt);
+  if (arena) { camDt = dt; between.show(arena.crafts, arena.rounds, arena.done || held ? 1 : acc / A.DT, () => { renderFrame(dt); hearEngines(dt); }); camDt = 0; }
   requestAnimationFrame(frame);
 }
 
@@ -407,6 +415,7 @@ window.__dogfight = {
   windows: () => wins.map((w) => ({ craft: w.i, view: w.view, label: w.label.textContent, bg: getComputedStyle(w.el).backgroundColor, rect: (({ x, y, width, height }) => ({ x, y, width, height }))(w.gl.getBoundingClientRect()) })),
   clickWindow(i) { wins[i].el.dispatchEvent(new MouseEvent("click", { bubbles: true })); renderFrame(0); return wins[i].view; },
   setView(i, v) { wins[i].view = v; setLabel(wins[i]); renderFrame(0); }, pixels: pixelStats, ink: overlayInk, inkColor,
+  drawn: () => meshes.map((m) => m.position.toArray()), get engines() { return engines; },
   mainCamera: () => ({ pos: camera.position.toArray(), look: camLook.toArray() }),
   stateOf: (i) => arena.crafts[i].state, targetOf: (i) => arena.crafts[i].last && arena.crafts[i].last.target, brainValues: (i) => brainRowsOf(arena.crafts[i], i)[0].values, meshScale: (i) => meshes[i].scale.x, brainNames: (i) => brainRowsOf(arena.crafts[i], i).map((r) => r.names.slice(0, 18)), fog: () => [scene.fog.near, scene.fog.far],
   settleCamera() { renderFrame(0, true); },

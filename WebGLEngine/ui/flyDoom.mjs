@@ -13,27 +13,34 @@
 // SHOOTING, measured the same day on 6 levels, 20 minutes of game with it and 20 without: it died 23 times and not 32, and 117 monsters fell and not 59 (without it they fall to each other). Of 74 bursts 62% had a monster
 // within 5 degrees of the barrel, 86% within 12. Shooting only at what the brain jumps at gained nothing (16 deaths and 17, 10 minutes each). It gets about a little less.
 // What moves is not always alive: with the monsters held still it fired 7 bursts in 40 s on each of two levels, at things that blink; with those held still too, 1 on level 2 and 6 on level 3, where it is likely the lights.
+// THE BAR (2026-12-27): it takes the bottom sixth of Doom's picture, so the game draws without it whenever the fly looks and with it for who watches; what the fly sees is the same to the bit.
 // NOT THE BRAIN'S: shooting; walking and stopping; when it has not moved it tries the wall for a door and then turns; when it is dead it starts the level again. Gate: tools/ship/flyDoom-selfcheck.mjs.
 "use strict";
 import { createReactor, STANDING } from "./flyReact.mjs";
+import { wadIn } from "./flyDoomFace.mjs";
 
 export const FACE = 128, TIC = 1 / 35, LOOK = 2, WALK = 42, STAND = 56, F8 = 0xc2;
 const W = 640, H = 400, TALL = 96, TOP = (FACE - TALL) / 2, NAMES = ["ahead", "left", "right"], ASIDE = [0, 0x40000000, -0x40000000], ASKEW = [0, 90, -90];
 // where things stand in the game's memory, in words of 4 bytes: mobj_t and player_t of Doom's source, for a 32-bit machine
 const MO = { next: 1, think: 2, x: 3, y: 4, z: 5, angle: 8, momx: 18, momy: 19, momz: 20, type: 22, flags: 26, health: 27, player: 33 }, PL = { mo: 0, state: 1, viewz: 6, health: 10, kills: 53, damage: 57, bonus: 58, light: 61, gun: 63, flash: 67 }, COUNTKILL = 0x400000;
 
-/** The game itself. wasm: a compiled module. wads: byte arrays, the game's own first; none for the shareware that is inside doom.wasm. */
-export async function createDoom({ wasm, wads = [], onFrame = null, log = () => {} }) {
-    let X = null, n = 0, asked = 0, held = false, at = 0, player = 0, M = new Int32Array(0);
+/** The game itself. wasm: a compiled module. wads: byte arrays, the game's own first; none for the shareware that is inside doom.wasm. bar: whether onFrame's pictures have the status bar; what the fly sees never has it.
+ * dress(bytes): is handed each WAD in the game's memory before the game reads it, to change its pictures (ui/flyDoomFace.mjs). */
+export async function createDoom({ wasm, wads = [], onFrame = null, bar = false, dress = null, log = () => {} }) {
+    let size = 0, X = null, n = 0, asked = 0, held = false, at = 0, player = 0, M = new Int32Array(0);
     // after the time a tic takes, the game does one tic; asked again within the same tic it only draws. While it wipes from one screen to the next it waits for time to pass, so then it does
     const now = () => { asked++; if (asked > 60) n++; return BigInt(1 + Math.ceil((n + (held && asked === 4 ? 1 : 0)) * 1000 / 35)); };
     const mem = () => (M.buffer === X.memory.buffer ? M : (M = new Int32Array(X.memory.buffer))), text = (p, k) => new TextDecoder().decode(new Uint8Array(X.memory.buffer, p, k).slice());
     const made = await WebAssembly.instantiate(wasm, {
-        loading: { onGameInit(w, h) { if (w !== W || h !== H) throw new Error(`this doom.wasm draws ${w} x ${h}, not ${W} x ${H}`); }, wadSizes(count, total) { if (!wads.length) return; mem()[count >> 2] = wads.length; mem()[total >> 2] = wads.reduce((a, b) => a + b.length, 0); }, readWads(to, sizes) { const b = new Uint8Array(X.memory.buffer); wads.forEach((d, i) => { b.set(d, to); to += d.length; mem()[(sizes >> 2) + i] = d.length; }); } },
+        loading: { onGameInit(w, h) { if (w !== W || h !== H) throw new Error(`this doom.wasm draws ${w} x ${h}, not ${W} x ${H}`); }, wadSizes(count, total) { if (!wads.length) return; mem()[count >> 2] = wads.length; mem()[total >> 2] = wads.reduce((a, b) => a + b.length, 0); }, readWads(to, sizes) { const b = new Uint8Array(X.memory.buffer); wads.forEach((d, i) => { b.set(d, to); if (dress) dress(b.subarray(to, to + d.length)); to += d.length; mem()[(sizes >> 2) + i] = d.length; }); } },
         ui: { drawFrame(p) { at = p; } }, runtimeControl: { timeInMilliseconds: now }, console: { onInfoMessage: (p, k) => log(text(p, k)), onErrorMessage: (p, k) => log(text(p, k)) }, gameSaving: { sizeOfSaveGame: () => 0, readSaveGame: () => 0, writeSaveGame: () => 0 },
-    }); X = made.exports; X.initGame();
+    }); X = made.exports; if (dress && !wads.length) { const w = wadIn(X.memory.buffer); if (w) dress(w); } X.initGame();
+    /** The view as large as it goes, or with the bar under it: two numbers of the game's own, the size it was asked for and, before it, whether that is news. */
+    const wide = (on) => { if (!size) return; const m = mem(), n = on ? 11 : 10; if (m[size] !== n) { m[size] = n; m[size - 1] = 1; } };
+    /** Finds those two: the one number that goes to 10 and back with the keys that change the size, whose neighbour the game itself clears. */
+    function findSize() { const a = mem().slice(); press("-"); const b = mem().slice(); press("="); const m = mem(), l = []; for (let i = 1; i < a.length; i++) if (a[i] === 11 && b[i] === 10 && m[i] === 11 && a[i - 1] === 0 && m[i - 1] === 0) l.push(i); for (const i of l) { const q = mem(); q[i] = 10; q[i - 1] = 1; tick(); const took = mem()[i - 1] === 0; mem()[i] = 11; mem()[i - 1] = took ? 1 : 0; tick(); if (took) return i; } return 0; }
     const pixels = () => new Uint8Array(X.memory.buffer, at, 4 * W * H);   // blue, green, red, nothing
-    function tick() { n++; asked = 0; X.tickGame(); if (onFrame) onFrame(pixels()); }
+    function tick() { n++; asked = 0; wide(false); X.tickGame(); if (onFrame) onFrame(pixels()); }
     const down = new Set(), key = (k, on) => { k = Number(typeof k === "string" ? k.charCodeAt(0) : k); if (on === down.has(k)) return; if (on) { down.add(k); X.reportKeyDown(k); } else { down.delete(k); X.reportKeyUp(k); } };
     const press = (k) => { key(k, true); tick(); tick(); key(k, false); tick(); tick(); };
     /** The player is the one place that points to a player's body that points back. */
@@ -41,17 +48,17 @@ export async function createDoom({ wasm, wads = [], onFrame = null, log = () => 
     /** A new game, by its menu. map: a level to go to, such as "13" (episode 1, map 3) or in Doom 2 "03". */
     function start(map = "") {
         for (const k of [...down]) key(k, false); for (let i = 0; i < 10; i++) tick(); for (const k of [X.KEY_ESCAPE, X.KEY_ENTER, X.KEY_ENTER, X.KEY_ENTER]) press(k); for (let i = 0; i < 10; i++) tick();
-        if (!player) { player = find(); if (!player) throw new Error("this doom.wasm is not one the fly knows"); press("="); press(F8); }   // and the view as large as it goes, and no words over it
+        if (!player) { player = find(); if (!player) throw new Error("this doom.wasm is not one the fly knows"); press("="); press(F8); if (bar) size = findSize(); }   // and the view as large as it goes, and no words over it
         if (map) { for (const c of "idclev" + map) press(c); for (let i = 0; i < 10; i++) tick(); }
     }
     const body = () => mem()[player + PL.mo] >> 2, f = (w) => mem()[w] / 65536;
     /** What the player would see looking 0, 90 to the left or 90 to the right, without the game going on. The pixels hold until the next call. */
     function view(aside) {
         const m = mem(), b = body(), keep = [b + MO.angle, player + PL.gun, player + PL.flash, player + PL.damage, player + PL.bonus, player + PL.light].map((w) => [w, m[w]]); keep.slice(1).forEach(([w]) => { m[w] = 0; }); m[player + PL.light] = 1; m[b + MO.angle] = keep[0][1] + aside;
-        held = true; asked = 0; try { X.tickGame(); } finally { held = false; const again = mem(); for (const [w, v] of keep) again[w] = v; } return pixels();
+        wide(true); held = true; asked = 0; try { X.tickGame(); } finally { held = false; const again = mem(); for (const [w, v] of keep) again[w] = v; } return pixels();
     }
     return {
-        X, tick, key, press, start, view, get tics() { return n; }, get ready() { return player > 0; },
+        X, tick, key, press, start, view, get tics() { return n; }, get ready() { return player > 0; }, get bar() { return size > 0; },
         /** Where the player is, in Doom's units and units a second; angle in degrees, left is positive. */
         get me() { const b = body(); return { x: f(b + MO.x), y: f(b + MO.y), z: f(b + MO.z), angle: (mem()[b + MO.angle] >>> 0) / 2 ** 32 * 360, vx: 35 * f(b + MO.momx), vy: 35 * f(b + MO.momy), vz: 35 * f(b + MO.momz), health: mem()[player + PL.health], kills: mem()[player + PL.kills], eye: f(player + PL.viewz), dead: mem()[player + PL.state] !== 0 }; },
         turn(deg) { const w = body() + MO.angle; mem()[w] = mem()[w] + Math.round(deg / 360 * 2 ** 32); },
@@ -115,6 +122,6 @@ export function createDoomFly(doom, { onLook = () => {}, onJump = () => {}, rand
         }
         if (Math.hypot(me.x - idle.x, me.y - idle.y) > 64) idle = { t, x: me.x, y: me.y }; else if (t - idle.t > 35 * 90) { idle.t = t; doom.start(); }   // the end of an episode, or a corner without a way out
     }
-    Object.defineProperty(fly, "firing", { get: () => !!shot && !shot.left && shot.hold > 0 });
+    Object.defineProperty(fly, "firing", { configurable: true, get: () => !!shot && !shot.left && shot.hold > 0 });
     return Object.assign(fly, { step() { const me = doom.me; if (fly.driving) steer(me); doom.tick(); t++; if (t % LOOK === 0) look(doom.me); }, release() { fly.left = 0; shot = null; for (const k of ["FIRE", "UPARROW", "DOWNARROW", "SHIFT", "USE"]) doom.key(K["KEY_" + k], false); } });
 }

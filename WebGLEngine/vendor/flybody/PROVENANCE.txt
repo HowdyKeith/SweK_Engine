@@ -15,8 +15,9 @@ tools/ship/flyRealBake.mjs from the files above:
   fly.bin    the meshes as one binary: moved into their bodies' frames, positions rounded to 16 bits across each mesh,
              normals to 2 x 16 bits, equal corners welded; one byte per vertex is added, the share of an open sky that the
              point sees while the fly stands (its wings left out). Every triangle is kept, in its order.
-  heads.png  2026-12-27: fourteen small pictures of the head, drawn from the two files above by tools/ship/flyHeadBake.mjs, for
-             the bar of Quake (ui/flyQuake.js). How it holds its head in them is made up here, inside the published ranges.
+  heads.png, heads-doom.png  2026-12-27: small pictures of the head, 14 and 42, drawn from the two files above by
+             tools/ship/flyHeadBake.mjs, for the bars of Quake (ui/flyQuake.js) and Doom (ui/flyDoomFace.mjs). How it holds its head in them is made up here, inside the published ranges.
+  gun-doom.png  2026-12-27: the two front legs round a gun, five times, drawn the same way for Doom's pistol. The gun is this tree's own (render/flyGun.mjs).
 The colours and the small bristles the page draws are rules of this tree (render/flyRealMesh.mjs), not the authors'.
 
 NOT TAKEN: everything else. No Python, no environments, no trained controllers, no recorded walking or flight, no Blender

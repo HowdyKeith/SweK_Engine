@@ -57,6 +57,7 @@
   <label>from <input id="windDir" type="range" min="0" max="355" step="5" value="90"><span id="windDirV">90</span>&deg;</label>
   <label>gusts <input id="windGust" type="range" min="0" max="4" step="0.5" value="0"><span id="windGustV">0</span> m/s</label>
   <label>speed <select id="timeScale"><option>1</option><option>2</option><option>4</option></select>x</label>
+  <label title="the aircraft's engines, heard from where the big picture is seen"><input id="engineSound" type="checkbox"> engine sound</label>
 </div>
 <div id="mission"></div>
 <div id="rosterPanel">
@@ -98,6 +99,8 @@ import * as T from "/brain/flightTask.mjs";
 import * as PR from "/brain/pilotRoster.mjs";
 import * as PB from "/brain/peerBrain.mjs";
 import { weightsHash } from "/brain/drivePolicy.mjs";
+import { createBetween, ease } from "/render/betweenTicks.mjs";
+import { createPlaneEngines, earOf } from "/audio/planeEngines.mjs";
 import { describeWebGPU, showOriginBanner } from "/ui/webgpuProbe.mjs";
 
 // ---- the mission and the fleet -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -326,7 +329,12 @@ function spawn() {
 function clearFleet() { for (const s of fleet) { scene.remove(s.mesh); scene.remove(s.trail); s.trail.geometry.dispose(); for (const c of s.mesh.children) if (c.geometry) c.geometry.dispose(); } }
 function reset() { clearFleet(); tick = 0; stickPitch = stickRoll = stickYaw = 0; throttleHeld = 0.66; fleet = spawn(); resolvePilots(); }
 
+/** 2026-12-27 -- drawn between the ticks (render/betweenTicks.mjs), and heard (audio/planeEngines.mjs): three radials, no two at quite the same speed. */
+const between = createBetween(DT), engines = createPlaneEngines();
+document.getElementById("engineSound").onchange = async (e) => { await engines.turn(e.target.checked); e.target.checked = engines.on; e.target.parentNode.title = engines.why || "the aircraft's engines, heard from where the picture is seen"; };
+function hearEngines(dt) { if (engines.on) engines.step(dt * Number(document.getElementById("timeScale").value), fleet.map((s, i) => ({ id: i, kind: "radial", pos: s.state.pos, vel: s.state.vel, throttle: s.controls ? s.controls.throttle : 0.6, flying: s.status === "airborne" })), earOf(camera), held); }
 function stepFleet(gpuControls = null) {
+  between.keep(fleet);
   updateStick(DT);   // the keys are read in SIMULATED time, so the stick means the same thing at 1x, 4x and in the gate
   const target = missionAt(tick), wind = windNow(tick), ps = resolvePilots();
   for (let i = 0; i < fleet.length; i++) {
@@ -367,7 +375,7 @@ function syncScene() {
     }
   }
 }
-const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(); let camDt = 0;   // the seconds since the last picture, so that the camera follows as fast on every screen
 const chase = { yaw: 0, pitch: 0, zoom: 1 };
 {
   const el = renderer.domElement; let drag = null;
@@ -388,8 +396,8 @@ function updateCamera() {
   // the chase camera is dragged and scrolled by hand too (it was OrbitControls-only, so on the default chase camera nothing answered the mouse): drag turns it round the aircraft, scroll moves it in and out, a double click puts it back
   const D = Math.hypot(34, 9) * chase.zoom, el = Math.atan2(9, 34) + chase.pitch, hz = D * Math.cos(el), bx = -f[0], by = -f[1], bl = Math.hypot(bx, by) || 1, ca = Math.cos(chase.yaw), sa = Math.sin(chase.yaw);
   const back = new THREE.Vector3(((bx * ca - by * sa) / bl) * hz, ((bx * sa + by * ca) / bl) * hz, 0);
-  camPos.lerp(new THREE.Vector3(p[0] + back.x, p[1] + back.y, p[2] + D * Math.sin(el)), 0.12);
-  camLook.lerp(new THREE.Vector3(p[0] + f[0] * 25, p[1] + f[1] * 25, p[2] + f[2] * 25), 0.2);
+  camPos.lerp(new THREE.Vector3(p[0] + back.x, p[1] + back.y, p[2] + D * Math.sin(el)), ease(0.12, camDt));
+  camLook.lerp(new THREE.Vector3(p[0] + f[0] * 25, p[1] + f[1] * 25, p[2] + f[2] * 25), ease(0.2, camDt));
   camera.position.copy(camPos); camera.lookAt(camLook);
 }
 
@@ -452,7 +460,7 @@ function frame(now) {
   } else {
   while (acc >= DT && n < 8) { stepFleet(); acc -= DT; n++; } if (acc > DT * 8) acc = 0;
   }
-  syncScene(); updateCamera(); updateBoard(); updateMinimap(); renderer.render(scene, camera);
+  camDt = dt; between.show(fleet, [], held ? 1 : acc / DT, () => { syncScene(); updateCamera(); updateBoard(); updateMinimap(); renderer.render(scene, camera); hearEngines(dt); }); camDt = 0;
   requestAnimationFrame(frame);
 }
 setWind(0, 90, 0); renderRoster(); pilotLine(); reset();
@@ -463,7 +471,7 @@ window.__flightDemo = {
   state() { return { tick, mission: missionAt(tick), fleet: fleet.map((s) => ({ status: s.status, pos: s.state.pos.slice(), vel: s.state.vel.slice(), q: s.state.q.slice(), controls: s.controls, score: scoreOf(s) })) }; },
   step(n = 1) { if (anyGpuSeat()) throw new Error("a GPU pilot is seated: use stepAsync(n)"); for (let i = 0; i < n; i++) stepFleet(); syncScene(); updateBoard(); },
   async stepAsync(n = 1) { while (gpuBusy) await new Promise((r) => setTimeout(r, 2)); gpuBusy = true; try { for (let i = 0; i < n; i++) { if (anyGpuSeat()) await stepFleetGpu(); else stepFleet(); } } finally { gpuBusy = false; } syncScene(); updateBoard(); },
-  hold(on = true) { held = !!on; },
+  hold(on = true) { held = !!on; }, drawn: () => fleet.map((s) => s.mesh.position.toArray()), get engines() { return engines; }, mainCamera: () => ({ pos: camera.position.toArray() }),
   reset, setWind, get specs() { return specs.slice(); }, setSpec(i, spec) { specs[i] = spec; saveSpecs(); renderRoster(); resolvePilots(); },
   roster: { get labels() { return resolvePilots().map((p) => p.label); }, get choices() { return [...document.getElementById("pilot0").options].map((o) => o.value); }, importBlob, loadShipped, loadGpuShipped, get gpu() { return { trained: gpuBrains.has("trained"), hand: gpuBrains.has("hand"), weights: gpuW, error: gpuErr, weightsError: gpuWErr, lost: gpuLost, info: gpuInfo, dispatches: [...gpuBrains.values()].reduce((a, b) => a + b.dispatches, 0) }; }, simulateGpuLoss() { gpuFault = "simulated device loss"; }, get shipped() { return shippedW; }, get shippedError() { return shippedErr; }, get imported() { return importedW; }, get importError() { return importErr; } },
 };
