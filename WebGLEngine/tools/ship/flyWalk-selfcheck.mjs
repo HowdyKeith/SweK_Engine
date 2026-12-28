@@ -1,10 +1,10 @@
 // WebGLEngine/tools/ship/flyWalk-selfcheck.mjs -- 2026-12-28 -- the gate for THE FLY THAT WALKS ABOUT IN YOUR GAME (ui/flyWalk.mjs), the keys it holds (go in ai-bridge/gameKeys.js) and their part of the big screen. Keith: "Let's do 2 through 5".
 // Run: node tools/ship/flyWalk-selfcheck.mjs (about 25 s; one headless page). The game is made up: rooms seen by casting rays, a mouse of any speed, pictures that come late, and a menu.
-// With SWEK_PWSH set to a PowerShell, the helper that runs on Windows is run as it is, with Windows itself stood in for. MEASURED BY HAND 2026-12-28, not here: under Linux with xdotool, a real window of WebQuake that called itself SkyrimSE; it found out how
-// far the mouse turns and walked. NOT MEASURED: Windows, and any of the games it is meant for.
+// With SWEK_PWSH set to a PowerShell, the helper that runs on Windows is run as it is, with Windows itself stood in for. MEASURED BY HAND 2026-12-28, not here: under Linux with xdotool, a real window of WebQuake that called itself SkyrimSE, half a minute each on four levels: on three (e1m2, e0m2, e0m4) it
+// found out how far the mouse turns and walked 900 to 1450 units; on the fourth (e0m1) it begins under water, where the whole view sways, could not tell, and held nothing. NOT MEASURED: Windows, and any of the games it is meant for.
 "use strict";
 import fs from "node:fs"; import path from "node:path"; import { spawnSync } from "node:child_process"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
-import { createWalker, gameOf, slid } from "../../ui/flyWalk.mjs"; import { holds } from "./shrink.mjs"; import { runInEngineOrigin } from "./webgpuHarness.mjs";
+import { createWalker, gameOf, turned, SURE } from "../../ui/flyWalk.mjs"; import { holds } from "./shrink.mjs"; import { runInEngineOrigin } from "./webgpuHarness.mjs";
 const require = createRequire(import.meta.url), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), J = JSON.stringify, pause = (ms) => new Promise((r) => setTimeout(r, ms)); let fails = 0; const ok = (name, cond, detail) => { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; };
 
 /** A game made up: rooms of stone on a grid, seen by casting rays; `counts` degrees a count of the mouse, everything `late` pictures late. menu: it hears nothing and stands still. */
@@ -22,8 +22,8 @@ function live(how, seconds, tell = () => null, seed = 5) { const w = createWorld
 
 console.log("in a world made up");
 {
-    const a = Float32Array.from({ length: 128 * 72 }, (_, i) => 100 + 60 * Math.sin((i % 128) * 0.31 + Math.floor(i / 128)) + 40 * Math.sin((i % 128) * 0.083)), by = (n, more = 0) => Float32Array.from(a, (_, i) => a[Math.floor(i / 128) * 128 + Math.max(0, Math.min(127, (i % 128) - n))] + more), s = [slid(a, by(9), 128, 72), slid(a, by(-23, 30), 128, 72), slid(a, a, 128, 72)];
-    ok("how far a picture slid, to either side, and in another light", s[0].by === 9 && s[1].by === -23 && s[2].by === 0 && s.every((x) => x.sure > 0.5), J(s));
+    let right = 0, sure = 0, both = 0, n = 0; for (const seed of [1, 2, 3, 4]) { const w = createWorld({ counts: 1, late: 0, noise: 4, seed }), look = () => w.go({ hold: [], turn: 0 }, 0.01), a = look(); w.go({ hold: [], turn: 0 }, 0.01); for (const d of [-40, -17, -6, 0, 3, 11, 25, 48]) { w.go({ hold: [], turn: d }, 0.01); const b = look(), t = turned(a.grey, b.grey.map((v) => 0.4 * v), 128, 72, 85), good = Math.abs(t.deg - d) <= Math.max(1.2, 0.2 * Math.abs(d)); n++; right += good; if (t.sure > SURE) { sure++; both += good; } w.go({ hold: [], turn: -d }, 0.01); } }
+    ok("!! how far a view turned is read off two pictures, to either side, with noise, and in less than half the light", right >= 0.9 * n && sure >= 0.7 * n && both >= 0.95 * sure, J([n, right, sure, both]));
 }
 holds(ok, "!! *** HOW FAR THE MOUSE TURNS IT, IT FINDS OUT BY ITSELF ***: whatever the setting, in seconds, with noise and with pictures that come late", (d) => { const counts = d.pick([0.01, 0.02, 0.04, 0.08, 0.16, 0.3]), late = d.int(1, 12), noise = d.int(0, 6), seed = d.int(1, 9); d.show("world", [counts, late, noise, seed]); let at = 0; const { f } = live({ counts, late, noise, seed }, 26, (i, f) => { if (f.scale && !at) at = i; return null; }, d.int(1, 999)); return at > 0 && Math.abs(f.scale / counts - 1) < 0.25; }, { runs: 16 });
 {

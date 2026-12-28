@@ -67,6 +67,10 @@ else {
         ok("!! and what it sees is on the screen", lit > 3000, String(lit));
         await p.screenshot({ path: path.join(home, "town.png") }); if (process.env.SHOT) { await p.evaluate(() => window.town.screen().large(true)); await p.waitForTimeout(1000); await p.screenshot({ path: process.env.SHOT }); await p.evaluate(() => window.town.screen().large(false)); }
         const gone = await p.evaluate(() => { window.town.screen().stop(); return !document.querySelector("iframe[title='A fly in Quake']"); });
+        {   // 2026-12-28 -- what it remembers (ui/flyMemory.mjs): kept when the screen is stopped, there again the next time, and gone when it is told to forget
+            const kept = await p.evaluate(() => { const o = JSON.parse(localStorage.getItem("swek.fly.levels") || "{}"); return Object.entries(o).map(([k, v]) => [k, v.cells.length]); }); await p.evaluate(() => window.town.screen().quake()); const Q = "document.querySelector(\"iframe[title='A fly in Quake']\").contentWindow.flyQuake"; await p.waitForFunction(`${Q}.looks > 5`, null, { timeout: 60000 });
+            const again = await p.evaluate(`(() => { const q = ${Q}, had = q.memory.size; q.forget(); return [had, localStorage.getItem("swek.fly.levels"), q.remembers]; })()`), at = Object.fromEntries(kept).start || 0; ok("!! *** IT REMEMBERS THE LEVEL THE NEXT TIME ***, until it is told to forget", at > 2 && again[0] >= at && again[1] === null && again[2] === true, J([kept, again])); await p.evaluate(() => window.town.screen().stop());
+        }
         await p.goto("about:blank");   // the town would take the time of the next game
         {   // 2026-12-28 -- on the walls, on the game's own page: a level with walls enough, and what is asked at every frame of the game
             const q = await browser.newPage({ viewport: { width: 640, height: 400 } }); q.on("pageerror", (e) => errors.push(e.message)); await q.goto(`http://localhost:${port}/quake/index.htm?-nosound +map e1m1`); await q.waitForFunction(() => window.flyQuake && window.flyQuake.looks > 3, null, { timeout: 60000 });

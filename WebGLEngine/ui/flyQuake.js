@@ -21,6 +21,10 @@
 // AGAINST EACH OTHER (2026-12-28, Keith: "Let's do 2 through 5", the first of them): with "-duel" they fight, in the arenas that come with the game, first to five (ui/flyQuakeMatch.mjs). TWO MORE RULES ADDED HERE FOR THAT, NOT THE BRAIN'S, AND NOT BY
 // ITS EYES: the game tells it where the other is when nothing stands between them, and it turns its gun there and keeps it there; and three times in four it sets off towards the other, as a player goes by what he hears. Without them they hardly met:
 // in twelve arenas and about nine minutes of the game neither shot the other once. With them, in six of the arenas and three and a half minutes, five times. Gate: tools/ship/flyQuakeMatch-selfcheck.mjs.
+// IT REMEMBERS THE LEVEL (2026-12-28, Keith: "Let's do 2 through 5"; ui/flyMemory.mjs): where it has been, the openings it passed, and where it died; when it sets off it heads for what is new, and back to what it left. ADDED HERE, NOT ITS BRAIN'S, and
+// how far each way is open the game tells it, not its eyes. Kept in the browser between visits; not in a match. Tuned on 6 levels, then measured on 13 others, 130 seconds of the game each, by a rule set before (floor squares of 160 it reached): 400, against
+// 307 for the fly that goes straight on until it bumps, and 329 for one that heads for open space and remembers nothing. By chance alone that would come out about once in 16 times. IT DIES MORE: 17 times against 4 (18 without the memory), and kills 33 against 18,
+// for it gets to where the monsters are. window.flyQuake.remembers = false takes it away; .forget() empties it.
 // ITS FACE (2026-12-27, Keith: "put in a fly head instead of human head"): the bar below shows the real fly's head where Quake has the man's, at each of his five states of health, hit, and with each power
 // (vendor/flybody/heads.png, tools/ship/flyHeadBake.mjs). The game's own files are not changed: the pictures are changed in its memory.
 // IT CLIMBS (2026-12-28, Keith: "can doom or quake allow our fly to either walk on walls or ceiling and rotate the view?"): it goes up the walls it comes to, over the ceilings and down again (ui/flyClimb.mjs), and the game's view and
@@ -32,7 +36,7 @@
 import { createFlyView } from "./flyTv.mjs";
 import { createReactor, createMover, STANDING, ASKEW } from "./flyReact.mjs";
 import * as Climb from "./flyClimb.mjs"; import * as Air from "./flyFlight.mjs";
-import { FIRST, SECOND, forTwo, seat } from "./flyQuakeSeat.js"; import { bodyOf, STROKES, SHADES } from "./flyQuakeBody.mjs"; import { createMatch, arenas, after, NAMES } from "./flyQuakeMatch.mjs";
+import { FIRST, SECOND, forTwo, seat } from "./flyQuakeSeat.js"; import { bodyOf, STROKES, SHADES } from "./flyQuakeBody.mjs"; import { createMatch, arenas, after, NAMES } from "./flyQuakeMatch.mjs"; import { createMemory } from "./flyMemory.mjs";
 
 /** "-duel" in the page's address: two of them against each other. */
 const DUEL = /[?&+\s-]duel\b/.test(decodeURIComponent((globalThis.location && location.search) || ""));
@@ -42,7 +46,7 @@ const WINGS = 0.2, PACE = 0.6, RUN = 320, EYE = 22, WALKS = 3, HANGS = 5, ON_GRO
 function createQuakeFly(me) {
 const view = createFlyView({ faces: FACE }), reactors = { ahead: createReactor(STANDING), left: createReactor(STANDING), right: createReactor(STANDING) }, mover = createMover({ side: FACE, lag: 1, by: 10, share: 0.15, fresh: true });
 const atlas = Object.assign(document.createElement("canvas"), { width: 5 * FACE, height: FACE }), a = atlas.getContext("2d", { willReadFrequently: true });
-const fly = { view, atlas, reactors, walking: true, until: 0, still: 0, stood: 0, faced: null, gain: 3, driving: true, jumps: 0, bumps: 0, looks: 0, last: "", yaw: null, left: 0, hop: 0, at: null, moved: null, climbs: true, climb: null, eye: null, climbed: 0, flies: true, flight: null, flights: 0, shoot: "moving", shot: null, shots: 0, hurts: 0, nod: 0, row: 0, rest: 0,
+const fly = { view, atlas, reactors, walking: true, until: 0, still: 0, stood: 0, faced: null, gain: 3, driving: true, jumps: 0, bumps: 0, looks: 0, last: "", yaw: null, left: 0, hop: 0, at: null, moved: null, climbs: true, climb: null, eye: null, climbed: 0, flies: true, flight: null, flights: 0, shoot: "moving", shot: null, shots: 0, hurts: 0, nod: 0, row: 0, rest: 0, remembers: true, memory: null,
     /** Whether it holds the trigger: for the gun of Avatar Town's big fly too. */
     get firing() { return !!fly.shot && fly.shot.aimed && fly.shot.hold > 0; },
     /** Whether it is in the air. */
@@ -112,6 +116,19 @@ function toward(p) {
 }
 /** In a match: where the other is, if it lives; `seen`: only when nothing stands between them. */
 function rival(seen) { const p = DUEL && fly.other && fly.other.alive() && fly.other.placed(); if (!p) return null; const o = body(), t = toward(p); return !seen || (SV.Move([o[0], o[1], o[2] + 16], [0, 0, 0], [0, 0, 0], [p[0], p[1], p[2] + 16], SV.move.nomonsters, edict()).fraction === 1) ? t : null; }
+/** What it remembers of this level. */
+const levels = new Map(), KEPT = "swek.fly.levels", mapNow = () => PR.GetString(PR.globals_int[PR.globalvars.mapname]);
+/** It is kept in this browser between visits, for the first fly and the last dozen levels; not of your own room, which is another whenever you scan again. */
+const kept = () => { try { return JSON.parse(localStorage.getItem(KEPT)) || {}; } catch (e) { return {}; } }, keeps = () => me === FIRST && !DUEL && fly.remembers;
+function level() { const map = mapNow(); if (!levels.has(map)) levels.set(map, createMemory(keeps() && map !== "myroom" ? kept()[map] : null)); return fly.memory = levels.get(map); }
+fly.keep = () => { const map = ready() && mapNow(), m = map && levels.get(map); if (!m || !m.size || !keeps() || map === "myroom") return; const all = kept(); delete all[map]; all[map] = m.save(); const names = Object.keys(all); for (const n of names.slice(0, -12)) delete all[n]; try { localStorage.setItem(KEPT, JSON.stringify(all)); } catch (e) {} };
+fly.forget = () => { levels.clear(); fly.memory = null; try { localStorage.removeItem(KEPT); } catch (e) {} };
+/** Where to, by what it remembers: degrees to turn, or null. `not`: a direction it has just bumped into. */
+function roam(not = null) {
+    if (!fly.remembers || DUEL || !fly.driving) return null; const { f, n } = fly.climb || { ...Climb.upright(fly.yaw ?? me.angles[1]), n: [0, 0, 1] }, o = body(), up = fly.climb ? 0 : 18, from = o.map((v, i) => v + up * n[i]), start = trace(from, from).startsolid ? o : from, ways = [];
+    for (let d = -180; d < 180; d += 30) { if (not !== null && Math.abs((d - not + 540) % 360 - 180) < 50) continue; const g = Climb.spin(f, n, d * Math.PI / 180), t = trace(start, start.map((v, i) => v + 640 * g[i])); if (!t.startsolid) ways.push({ deg: d, f: g, free: 640 * t.fraction }); }
+    const w = level().way(o, ways, (q) => trace(start, q.map((v, i) => v + up * n[i])).fraction === 1, Math.random); fly.how = w && w.how; if (!w) return null; if (w.to && fly.climb) { const d = w.to.map((v, i) => v - o[i]), l = Math.hypot(...d) || 1; if ((d[0] * n[0] + d[1] * n[1] + d[2] * n[2]) / l > 0.5) letGo(n.map((x) => 120 * x)); } /* what it wants is not on this wall */ return w.to ? toward(w.to).left : w.deg ? w.deg + 20 * (Math.random() - 0.5) : 0;
+}
 /** It was hurt, and the game says from where, as it says to whoever plays: it turns on that, also while it walks. */
 function hurt(from) {
     if (!fly.driving || fly.flight || !ready() || me.health <= 0) return; const { f, n } = fly.climb || { ...Climb.upright(fly.yaw ?? me.angles[1]), n: [0, 0, 1] }, l = [n[1] * f[2] - n[2] * f[1], n[2] * f[0] - n[0] * f[2], n[0] * f[1] - n[1] * f[0]], on = (v) => v[0] * from[0] + v[1] * from[1] + v[2] * from[2];
@@ -155,8 +172,8 @@ function look() {
 function hunt() { const r = Math.random() < 0.75 ? rival(false) : null; return r ? r.left + 50 * (Math.random() - 0.5) : null; }
 function think() {
     if (!ready()) return; const now = SV.server.time, dt = fly.at === null ? 0 : now - fly.at; if (dt < 0) { fly.at = fly.moved = null; return; } if (fly.at !== null && dt < LOOK - 0.004) return; fly.at = now;   // the game's own clock, which goes slower than ours where the pictures take long
-    look(); fly.looks++; const alive = me.health > 0;
-    if (!fly.shot && !fly.flight && (now >= fly.until || fly.until > now + 5)) { if (!fly.walking) fly.row = 0; fly.walking = !fly.walking; fly.until = now + (fly.walking ? WALK : STAND); fly.moved = null; if (fly.driving && fly.walking && alive && Math.random() < WINGS && takeOff(hunt() ?? 60 * (Math.random() - 0.5))) { /* and off, for no reason but its own */ } else if (fly.climb && fly.driving && fly.walking) { if (Math.random() < 0.1) letGo(fly.climb.n.map((x) => 60 * x)); else turn(hunt() ?? 100 * (Math.random() - 0.5)); } else if (fly.driving && fly.walking && alive) { const h = hunt(); if (h !== null) turn(h); } }
+    look(); fly.looks++; const alive = me.health > 0; if (alive) level().note(body(), dt); else if (fly.lived) { level().died(body()); fly.keep(); } fly.lived = alive;
+    if (!fly.shot && !fly.flight && (now >= fly.until || fly.until > now + 5)) { if (!fly.walking) fly.row = 0; fly.walking = !fly.walking; fly.until = now + (fly.walking ? WALK : STAND); fly.moved = null; if (fly.driving && fly.walking && alive && Math.random() < WINGS && takeOff(hunt() ?? roam() ?? 60 * (Math.random() - 0.5))) { /* and off, for no reason but its own */ } else if (fly.climb && fly.driving && fly.walking) { if (Math.random() < 0.1) letGo(fly.climb.n.map((x) => 60 * x)); else turn(hunt() ?? roam() ?? 100 * (Math.random() - 0.5)); } else if (fly.driving && fly.walking && alive) { const h = hunt() ?? roam(); if (h !== null) turn(h); } }
     const m = edict().v_float, moves = Math.hypot(m[PR.entvars.velocity], m[PR.entvars.velocity1], m[PR.entvars.velocity2]) > 5; const yaw = me.angles[1], turns = yaw !== fly.faced || !!(fly.eye && !fly.eye.there); fly.faced = yaw; fly.still = moves || turns || (fly.driving && (fly.left || fly.walking || fly.shot || fly.nod || fly.flight)) ? 0 : fly.still + 1;   // you drive: whenever you stand still
     if (fly.still) fly.stood++; else for (const r of Object.values(reactors)) r.reset();
     if (fly.still && !fly.left) for (const [i, name] of ["ahead", "left", "right"].entries()) {
@@ -170,7 +187,7 @@ function think() {
     // the eye gets used to the light: slowly, so that it is not itself taken for something moving
     if (!fly.still) { const d = a.getImageData(0, 0, FACE, FACE).data; let sum = 0; for (let i = 0; i < d.length; i += 64) sum += d[i] + d[i + 1] + d[i + 2]; const mean = sum / (3 * d.length / 64); fly.gain = Math.max(1, Math.min(8, fly.gain * Math.pow(70 / Math.max(2, mean), 0.05))); }   // and not while it stands and listens for what moves
     // the bump reflex: not the brain's
-    const p = body(); if (!fly.walking || fly.shot || fly.flight) fly.moved = null; else if (!fly.moved || now - fly.moved.at > 0.5) { if (fly.moved && fly.driving && !fly.left && Math.hypot(p[0] - fly.moved.p[0], p[1] - fly.moved.p[1], fly.climb ? p[2] - fly.moved.p[2] : 0) < 24) { fly.bumps++; turn((Math.random() < 0.5 ? -1 : 1) * (90 + 90 * Math.random())); } fly.moved = { at: now, p }; }
+    const p = body(); if (!fly.walking || fly.shot || fly.flight) fly.moved = null; else if (!fly.moved || now - fly.moved.at > 0.5) { if (fly.moved && fly.driving && !fly.left && Math.hypot(p[0] - fly.moved.p[0], p[1] - fly.moved.p[1], fly.climb ? p[2] - fly.moved.p[2] : 0) < 24) { fly.bumps++; if (fly.memory) fly.memory.blocked(); turn(roam(0) ?? (Math.random() < 0.5 ? -1 : 1) * (90 + 90 * Math.random())); } fly.moved = { at: now, p }; }
 }
 
 /** Where its gun looks when it hangs: as it faces, and up or down by its nod. */
@@ -228,6 +245,7 @@ let match = null; if (DUEL) { match = fly.match = createMatch(); fetch("/quake/s
 /** Whose places they are, as the page's player sees it. */
 const names = () => [fly.driving ? NAMES[0] : "You", fly.other.driving ? NAMES[1] : "A friend"];
 function referee() { if (!match || !SECOND.ready()) return; const on = PR.entvars.frags, map = PR.GetString(PR.globals_int[PR.globalvars.mapname]); match.who = names(); if (match.step([0, 1].map((i) => SV.svs.clients[i].edict.v_float[on]), SV.server.time) && (match.arenas || map === ROOM)) Cmd.text += `changelevel ${map === ROOM ? ROOM : after(match.arenas, map)}\n`; else if (match.arenas && match.arenas.length && map !== ROOM && !match.arenas.includes(map) && match.moved !== map) { match.moved = map; Cmd.text += `changelevel ${match.arenas[0]}\n`; } }
+globalThis.addEventListener?.("pagehide", () => fly.keep());
 const each = (what) => { for (const f of flies) try { f[what](); } catch (e) { f.error = String((e && e.message) || e); } }, here = FIRST.ready;
 
 // ---- its face

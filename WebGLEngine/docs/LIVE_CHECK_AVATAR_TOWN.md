@@ -15,6 +15,12 @@ git fetch C:/SweK_src/v4953a/WebGLEngine/swek-avatar-town-branch.bundle claude/e
 git worktree add C:/SweK_src/avatar-town claude/epic-newton-sl3dk7
 ```
 
+If you have made that folder from an earlier bundle, run this in `C:\SweK_src\avatar-town` in place of the two above:
+
+```bash
+git pull C:/SweK_src/v4953a/WebGLEngine/swek-avatar-town-branch.bundle claude/epic-newton-sl3dk7
+```
+
 ```bash
 cd /d C:\SweK_src\avatar-town\WebGLEngine
 ```
@@ -68,6 +74,7 @@ Needs: `doom.wasm`, from the releases of github.com/jacobenget/doom.wasm, in the
 Needs: WebQuake (github.com/Triang3l/WebQuake): put what is in its `Client` folder into `.swek\quake` inside your user folder, and an `id1` folder beside it, from your own Quake or from LibreQuake, which is free.
 - [ ] Press **Big screen**, then **Fly in Quake**. The status bar has a fly's head.
 - [ ] It shoots at what moves, flies across rooms, and walks on walls and ceilings while the view turns with it.
+- [ ] It remembers the level: watch it leave a room it has seen for one it has not. Stop it and start it again: it still knows where it has been.
 - [ ] **Play it yourself**: the game fills the page. Click it to hold the mouse; Esc lets go. Then **Back to the town**: the fly drives again.
 - [ ] Try your own Quake. This has been tested with LibreQuake only.
 
@@ -77,7 +84,20 @@ Needs: step 7 working.
 - [ ] Each sees the other as a fly. They do not shoot each other.
 - [ ] **Play the first fly yourself**, and find the other one.
 
-## 9. A friend on another computer
+## 9. Flies against each other
+Needs: step 7 working. The arenas are best with LibreQuake, whose own arenas were used for the tests.
+- [ ] **Big screen**, then **Fly against fly**. Two flies look for each other and fight, and the score stands in the picture's lower corners and on the board under the screen.
+- [ ] At five, or after five minutes, it says who won. A few seconds later the next arena begins.
+- [ ] **Fight the fly yourself**: you are the first fly. A friend can take the second one, as in step 11.
+
+## 10. Quake in your own room
+Needs: steps 4 and 7 working.
+- [ ] With your room in the house, **Big screen** shows a tick, **Quake in my scanned room**. Tick it and press **Fly in Quake**. The level is your room, in its colours, and you are as small in it as a cat.
+- [ ] You can stand on the bed and the table, and walk under the table. Walls stop you. Look for holes, blocks where there is nothing, and places that are shut off.
+- [ ] With the tick still set, press **Fly against fly**: they fight in your room.
+- [ ] In **My room** press **Download as a Quake level (.bsp)**. In another Quake, put it in `id1/maps` and type `map myroom`.
+
+## 11. A friend on another computer
 Needs: a second computer, first on your own network. For someone further away, open a tunnel on the front page first.
 - [ ] Press **Invite friends** and open the link on the other computer. You see each other walk.
 - [ ] Start **Two flies in Quake** and tick **Friends in my town can see it**. It is on their big screen.
@@ -86,7 +106,7 @@ Needs: a second computer, first on your own network. For someone further away, o
 - [ ] If the panel gives them no way to play, the two computers have no direct link. Try both on one network. Note it if that does not help.
 - [ ] In **My room**, tick **Friends in my town may see my house**. They can walk into it. Untick it: it is gone for them.
 
-## 10. In a headset
+## 12. In a headset
 Needs: a headset with a browser, such as a Meta Quest 3, and your tunnel open. Open Avatar Town in the headset through that link.
 - [ ] Press **Enter VR**. You stand in the town as large as life, and your hands are there.
 - [ ] Pinch and hold: a ring shows where you will stand. Let go to go there.
@@ -94,7 +114,20 @@ Needs: a headset with a browser, such as a Meta Quest 3, and your tunnel open. O
 - [ ] Go into your own room. Sizes and heights feel right.
 - [ ] Look at the big fly on its pedestal from close by. The picture stays smooth.
 
+## 13. The fly walks in Skyrim or Fallout
+Needs: your own Skyrim, Fallout 3, New Vegas or Fallout 4, in a window or borderless. This has never been tried in any of them: it was made against a made-up world. Use a save you do not mind, in a quiet place outdoors: it walks into water and off ledges.
+- [ ] Start the game, load the save, and in Avatar Town press **Big screen**, **Fly eyes**, and choose the game's window. The big screen shows the game as the fly sees it.
+- [ ] Tick **The fly jumps at what grows**, choose **Walk about by itself**, press **Let it press keys**, and click in the game within five seconds. The panel says which game it knows.
+- [ ] The view turns a little to and fro for some seconds while it finds out how far your mouse turns. Then it walks, stops, turns, and walks on.
+- [ ] Open a menu: it lets go of the keys, and a few seconds after you close it, it goes on.
+- [ ] Click in another window: nothing is pressed there. That is also how you take the game back.
+- [ ] If the view does not turn at all, the game does not hear it. If the game runs as administrator, start SweK as administrator too, and try again. Note what the panel says.
+
 ## Known, not faults
 - Four of LibreQuake's levels (e1m4, e1m5, e2m4, e2m5) do not load in WebQuake, with or without the fly.
+- In Quake the fly dies more often than before, for it now finds its way to where the monsters are.
+- In Skyrim or Fallout it may not find out how far the mouse turns while you swim, for the whole view sways. Start it on land.
 - The flies die now and then. They do not see danger coming while they walk: a way to do that was tried, and in ordinary play it never came into use, so it was left out.
+- Fallout 1 and 2 are played by clicking on the ground. The fly can watch them, but not walk in them.
+- In Skyrim and Fallout the fly only walks, turns and hops. It does not fight, open doors or take things. After ten minutes the keys are taken back; press the button again.
 - Nobody on a page without a direct link to yours can play the second fly.
