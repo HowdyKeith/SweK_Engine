@@ -126,7 +126,7 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         "tools/ship/townLab-selfcheck.mjs", "tools/ship/tunnelLogin-selfcheck.mjs", "tools/ship/webLive-selfcheck.mjs",
         // 2026-12-28 (the room and the flies of Avatar Town) -- seven more, each read before it was named: six start this tree's own bridge with node and ask it by localhost and its port; roomCorners opens the
         // phone's door (ai-bridge/phoneDoor.js) in itself and asks that on 127.0.0.1. 10.0.0.2 in it is made up and never dialled.
-        "tools/ship/flyDoom-selfcheck.mjs", "tools/ship/flyQuake-selfcheck.mjs", "tools/ship/flyQuakeMatch-selfcheck.mjs", "tools/ship/flyCup-selfcheck.mjs", "tools/ship/flyBreed-selfcheck.mjs", "tools/ship/flyCupGuests-selfcheck.mjs", "tools/ship/flyReel-selfcheck.mjs", "tools/ship/flyQuakeTwo-selfcheck.mjs", "tools/ship/quakeRoom-selfcheck.mjs",
+        "tools/ship/flyDoom-selfcheck.mjs", "tools/ship/flyDoomTwo-selfcheck.mjs", "tools/ship/flyQuake-selfcheck.mjs", "tools/ship/flyQuakeMatch-selfcheck.mjs", "tools/ship/flyCup-selfcheck.mjs", "tools/ship/flyBreed-selfcheck.mjs", "tools/ship/flyCupGuests-selfcheck.mjs", "tools/ship/flyReel-selfcheck.mjs", "tools/ship/flyQuakeTwo-selfcheck.mjs", "tools/ship/quakeRoom-selfcheck.mjs",
         "tools/ship/roomCorners-selfcheck.mjs", "tools/ship/townFlyStand-selfcheck.mjs"]);
     const reachOut = net.filter((f) => !LOOPBACK_ONLY.includes(f));
     ok("!! very few gates reach the NETWORK, which is what makes the suite runnable anywhere",
@@ -147,6 +147,8 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
     // its pixels, webcodecsFramesToMp4 paints the frames it hands the encoder -- and both SKIP BY NAME on a box
     // without that optional dependency of ai-bridge/, so the context is assumed only where it exists.
     const GPU_GATES = Object.freeze([
+        // 2026-12-28 -- flyReel: the replay of a fly's best moments is read back from the town's screen (a 2D canvas) in headless Chromium, only where SWEK_QUAKE names a folder with the game.
+        "tools/ship/flyReel-selfcheck.mjs",
         // 2026-12-28 -- six more: Avatar Town's games (flyDoom, flyQuake) and its big fly (townFlyStand) are looked at in avatar-town.html in headless Chromium, and roomCorners, roomHeadset and roomFlyHere read back what
         // the phone's and the headset's page draw (WebGL). The games' rows run only where SWEK_DOOM or SWEK_QUAKE names a folder with the game; the other four skip by name without a browser.
         "tools/ship/flyDoom-selfcheck.mjs", "tools/ship/flyQuake-selfcheck.mjs", "tools/ship/roomCorners-selfcheck.mjs", "tools/ship/roomHeadset-selfcheck.mjs", "tools/ship/townFlyStand-selfcheck.mjs", "tools/ship/roomFlyHere-selfcheck.mjs",

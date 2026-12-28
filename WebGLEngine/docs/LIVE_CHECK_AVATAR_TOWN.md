@@ -87,6 +87,9 @@ Needs: `doom.wasm`, from the releases of github.com/jacobenget/doom.wasm, in the
 - [ ] Watch for a while. It walks, flies, shoots at what moves and walks on the ceilings, where the view turns over. The big fly hangs the same way and beats its wings.
 - [ ] Take over, play, and give it back.
 - [ ] Try your own DOOM.WAD.
+- [ ] **Fly against fly in Doom**: two flies look for each other, shoot, and the score is in the lower corners. The other fly still looks like Doom's marine. **Flies' cup in Doom** is the same with four of them, a table after each match, and the next match in another level.
+- [ ] With a room of yours in **My room**, tick **Quake and Doom in my scanned room** and press **Fly against fly in Doom** again: the room is yours, simpler than in Quake. Tables are blocks, and the colours are a dozen of yours. Note whether you recognise it.
+- [ ] If you have a Doom of your own (DOOM.WAD or DOOM2.WAD in the same folder), try both again: only the free levels were tried here.
 
 ## 7. A fly in Quake
 Needs: WebQuake (github.com/Triang3l/WebQuake): put what is in its `Client` folder into `.swek\quake` inside your user folder, and an `id1` folder beside it, from your own Quake or from LibreQuake, which is free.

@@ -1,5 +1,6 @@
 // WebGLEngine/tools/ship/roomLike.mjs -- 2026-12-28 -- a scanned room made up, for the gates of the levels made of one: quakeRoom-selfcheck.mjs and roomDoom-selfcheck.mjs.
 "use strict";
+import { atOf, seatOf, settled } from "../../world/roomJoin.mjs"; import { checkPlan, roomObj } from "../../world/roomCorners.mjs"; import { level as seated, parseObj } from "../../world/roomScan.mjs";
 /** A room made up: 5.2 x 4.1 x 2.5 m seen from inside, bed, table with legs, wardrobe, a rug; skins only, with holes, rough by `noise` metres. */
 export function roomLike(noise, seed = 1) {
   let s = seed; const rand = () => ((s = (s * 16807) % 2147483647) / 2147483647), P = [], C = [], I = [];
@@ -10,3 +11,8 @@ export function roomLike(noise, seed = 1) {
   box(-2.5, 0, -1.9, 2.0, 0.5, 1.5, (u, v) => (u > 1.6 ? [0.95, 0.95, 0.95] : [0.7, 0.15, 0.18])); box(1.7, 0, -1.9, 0.8, 1.9, 1.2, one(0.35, 0.22, 0.12)); box(0.2, 0.68, 0.7, 1.4, 0.06, 0.8, one(0.8, 0.6, 0.3)); for (const [x, z] of [[0.2, 0.7], [1.5, 0.7], [0.2, 1.4], [1.5, 1.4]]) box(x, 0, z, 0.1, 0.7, 0.1, one(0.8, 0.6, 0.3));
   return { soup: { positions: Float32Array.from(P), indices: Uint32Array.from(I), colors: Float32Array.from(C) }, size: [5.2, 2.5, 4.1], at: { x: 0, z: 0, turn: 0 } };
 }
+/** Three rooms at two doors, as wide as asked: their plans, and the rooms as the town has them. */
+const DOOR9 = (wall, from, wide = 0.9) => ({ wall, kind: "door", from, to: from + wide, low: 0, high: 2 });
+export const ROOM9 = (w, h, openings) => checkPlan({ corners: [[0, 0], [w, 0], [w, h], [0, h]], height: 2.5, openings, things: [] });
+export const PLANS = (wide) => [ROOM9(5, 4, [DOOR9(1, 1.5, wide), DOOR9(2, 2, wide)]), ROOM9(3, 3, [DOOR9(3, 1, wide)]), ROOM9(4, 3.5, [DOOR9(0, 1, wide)])];
+export const houseOf = (plans) => settled(plans.map((plan, frame) => ({ plan, frame }))).map((q) => { const made = seated(parseObj(roomObj(q.plan)), { seat: seatOf(q.plan) }); return { size: made.size, at: atOf(q.move, made.seat), soup: { positions: made.positions, indices: made.indices, colors: made.colors } }; });
