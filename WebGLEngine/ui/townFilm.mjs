@@ -43,9 +43,9 @@ export function createFriendCameras(scene, ground) {
         for (const [b, w] of here) { let c = all.get(b); if (!c) all.set(b, c = createFilmCamera(scene)); c.idle = 0; if (w.at) c.faceOf(b, face); c.step(dt, { way: w.way, body: b, heading: b.head, pitch: 0, zoom: 0.1, look: w.at ? face : null, at: w.at, ground: w.at ? ground(w.at.x, w.at.z) : 0 }); }
     } };
 }
-/** This computer's own voice (/tts/speak), played where a film can hear it. say() gives { stop }, or null where there is none, and then asks no more for a minute. */
+/** This computer's own voice (/tts/speak), played where a film can hear it. say() gives { stop }, or null where there is none; out(): what else than the town's own sound it is played into, or null; and then asks no more for a minute. */
 export function createOwnVoice(noise, { play = () => import("./mouthLevel.mjs"), now = Date.now } = {}) {
-    let until = 0; return { async say(text, { onLevel, onEnd }) { if (now() < until) return null; try { const j = await post("/tts/speak", { text, wav: true, live: true }); if (!j.ok || !j.wav) throw new Error(j.error || "no voice"); noise.start(); return await (await play()).playMeasured(j.wav, { context: noise.context, out: noise.out, onLevel, onEnd }); } catch (e) { until = now() + 60000; return null; } } };
+    let until = 0; return { async say(text, { onLevel, onEnd, out = null }) { if (now() < until) return null; try { const j = await post("/tts/speak", { text, wav: true, live: true }); if (!j.ok || !j.wav) throw new Error(j.error || "no voice"); noise.start(); return await (await play()).playMeasured(j.wav, { context: noise.context, out: (out && out()) || noise.out, onLevel, onEnd }); } catch (e) { until = now() + 60000; return null; } } };
 }
 
 const el = (tag, more = {}, ...kids) => { const { cls, on, ...rest } = more, e = Object.assign(document.createElement(tag), rest); if (cls) e.className = cls; for (const [k, f] of Object.entries(on || {})) e.addEventListener(k, f); e.append(...kids); return e; };

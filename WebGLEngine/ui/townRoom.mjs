@@ -13,7 +13,7 @@ import { createRoomFly } from "../world/roomFlyScene.mjs";
 import { PAVEMENT, setSolid } from "../world/avatarTown.mjs";
 
 const FLOOR = PAVEMENT + HOME.step, AREA = Object.freeze({ x: 2 * HOME.deep - HOME.thick - 0.25, z: 2 * (HOME.wide - HOME.thick - 0.05) }), MIDDLE = Object.freeze({ x: HOME.x - HOME.thick / 2, z: HOME.z });
-const FRESH = Object.freeze({ turn: 0, size: 100, dx: 0, dz: 0, cut: 1, near: true, solid: true, fly: true }), BIGGEST = 300 * 1024 * 1024, DOOR = 0.75;   // a doorway reaches this far round you, in the town's metres
+const FRESH = Object.freeze({ turn: 0, size: 100, dx: 0, dz: 0, cut: 1, near: true, solid: true, fly: true, echo: "lived" }), BIGGEST = 300 * 1024 * 1024, DOOR = 0.75;   // a doorway reaches this far round you, in the town's metres
 
 function keepIn(store) {
     const open = () => new Promise((ok, no) => { const q = store.open("swek.town.room", 1); q.onupgradeneeded = () => q.result.createObjectStore("room"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
