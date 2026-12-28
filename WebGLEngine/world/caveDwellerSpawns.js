@@ -72,12 +72,12 @@ function searchOf(world, opts) {
     };
 }
 
-// Call spawnFn(x,y,z) for each place, up to `budget`. spawnFn returns false to reject a point (e.g. spawn failed).
-function putIn(points, spawnFn, budget) {
+// Call spawnFn(x,y,z) for each place, up to `budget`. spawnFn returns false to reject a point (e.g. spawn failed). `came` gets what it returned otherwise.
+function putIn(points, spawnFn, budget, came) {
     let spawned = 0;
     for (const p of points) {
         if (spawned >= budget) break;
-        try { if (spawnFn(p.x, p.y, p.z) !== false) spawned++; } catch (e) {}
+        try { const d = spawnFn(p.x, p.y, p.z); if (d !== false) { spawned++; came?.(d); } } catch (e) {}
     }
     return { found: points.length, spawned, points };
 }
@@ -93,6 +93,9 @@ function spawnCaveDwellers(world, spawnFn, opts = {}) {
 // units. enabled defaults on; pass enabled:false to keep it dormant.
 // The search looks at columnsPerTick columns of land in each tick and the dwellers come when it is done: all 6561 columns
 // in one frame held it up by some 50 ms (docs/cave-search-hitch.md). tick() returns the wave's result in the tick that ends it, else null.
+// opts.max is how many of its dwellers may live at once (none given: no limit). It needs opts.whereIs(d) -> { x, z }, or null for one that is gone,
+// and opts.leave(d), where d is what spawnFn returned. When it is full, one farther than opts.farOff from the center leaves for each that comes, the
+// farthest first; with none that far, no wave is sent. Those near the center always stay, and creatures that others put in are not counted.
 class CaveDwellerSpawner {
     constructor(world, spawnFn, opts = {}) {
         this.world = world; this.spawnFn = spawnFn;
@@ -101,6 +104,20 @@ class CaveDwellerSpawner {
         this.columnsPerTick = opts.columnsPerTick ?? 64;
         this._cx = 0; this._cz = 0; this._last = 0; this._search = null;
         this.waves = 0; this.totalSpawned = 0;
+        this._living = [];
+    }
+    // The living ones it put in, the farthest from the center first: [{ d, off }]. The dead and the removed are forgotten here.
+    _byDistance() {
+        const out = [];
+        for (const d of this._living) { const at = this.opts.whereIs(d); if (at) out.push({ d, off: Math.hypot(at.x - this._cx, at.z - this._cz) }); }
+        this._living = out.map((q) => q.d);
+        return out.sort((a, b) => b.off - a.off);
+    }
+    // How many may come now: up to the limit, the far ones not counted, for they make room.
+    _room() {
+        if (this.opts.max == null) return Infinity;
+        const farOff = this.opts.farOff ?? 80;
+        return Math.max(0, this.opts.max - this._byDistance().filter((q) => q.off <= farOff).length);
     }
     setCenter(x, z) { this._cx = Math.round(x || 0); this._cz = Math.round(z || 0); }
     tick(nowMs) {
@@ -108,7 +125,9 @@ class CaveDwellerSpawner {
         if (!this._last) { this._last = nowMs; return null; }              // first call seeds the clock
         if (!this._search) {
             if (nowMs - this._last < this.intervalMs) return null;
-            this._last = nowMs; this.waves++;
+            this._last = nowMs;
+            if (!this._room()) return null;                                  // full, and all of them near: nothing to search for
+            this.waves++;
             const q = searchOf(this.world, Object.assign({ cx: this._cx, cz: this._cz }, this.opts));
             if (!q || typeof this.spawnFn !== "function") return { found: 0, spawned: 0, points: [] };
             this._search = Object.assign(q, { steps: caveSearch(q.read, q.region, q.find) });
@@ -119,8 +138,12 @@ class CaveDwellerSpawner {
         this._search = null;
         // the ground may have been dug or filled while the search went on: a place is asked again, on its own column, before it is used
         const still = r.value.filter((p) => findCaveSpawns(s.read, { ...s.region, x0: p.x, x1: p.x, z0: p.z, z1: p.z, yMin: p.y }, s.find)[0]?.y === p.y);
-        const res = putIn(still, this.spawnFn, this.opts.budget ?? 3);
+        const limited = this.opts.max != null;
+        const res = putIn(still, this.spawnFn, Math.min(this.opts.budget ?? 3, this._room()), limited ? (d) => this._living.push(d) : null);
         this.totalSpawned += res.spawned;
+        if (limited) for (const { d } of this._byDistance().slice(0, Math.max(0, this._living.length - this.opts.max))) {
+            try { this.opts.leave(d); } catch (e) {}
+        }
         return res;
     }
 }

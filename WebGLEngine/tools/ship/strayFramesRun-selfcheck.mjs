@@ -91,8 +91,8 @@ const frames = ([ms, mark]) => new Promise((done) => {
 head("4. THE ENGINE PAGE WITH 50 DWELLERS, THE CODE BEFORE AND THE NEW ONE");
 const mid = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1], OLD = "20d1015feca579c45fd0fe6092cea02232f46865", routes = {}, all = [], errors = [], sum = { old: { slow: 0, loop: [], usual: [], ms: 0, bots: [] }, new: { slow: 0, loop: [], usual: [], ms: 0, bots: [] } };
 for (const file of ["world/world.js", "world/erosion.js", "world/surfaceProbe.mjs"]) { const c = codeBefore(ENG, OLD, file); ok(`the code before is in this checkout: ${file}`, c.text.length > 1000 && !/tileKeys|^function fits/m.test(c.text), c.why); routes[`/${file}`] = c.text; }
-/** Dwellers put in at once, then no more: both pages carry the same number. */
-const fill = (n) => new Promise((done) => { const c = window.caveDwellerSpawner; c.intervalMs = 50; c.columnsPerTick = 7000; const t0 = performance.now(), t = setInterval(() => { if (c.totalSpawned >= n || performance.now() - t0 > 60000) { clearInterval(t); c.enabled = false; done(c.totalSpawned); } }, 100); });
+/** Dwellers put in at once, then no more: both pages carry the same number. The page's own limit of 12 (2026-12-28) is lifted for it. */
+const fill = (n) => new Promise((done) => { const c = window.caveDwellerSpawner; c.opts.max = Infinity; c.intervalMs = 50; c.columnsPerTick = 7000; const t0 = performance.now(), t = setInterval(() => { if (c.totalSpawned >= n || performance.now() - t0 > 60000) { clearInterval(t); c.enabled = false; done(c.totalSpawned); } }, 100); });
 for (const kind of soft ? ["old", "new"] : ["old", "new", "new", "old"]) {
     const o = await openLand(b, bridge.base, { width: soft ? 320 : 1920, height: soft ? 180 : 1080, routes: kind === "old" ? routes : {} }), page = o.page, R = sum[kind]; await page.evaluate(instrument); await page.evaluate(() => { window.visibility.setIdleAfter(1e9); });
     if (kind === "old" && Object.keys(o.served).length !== 3) errors.push("the page was not handed the code before: " + JSON.stringify(o.served));

@@ -7322,7 +7322,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "cave-dwellers-without-end",
-        blocker: "OPEN -- the owner has to say how many there may be; 12 is the proposal.",
+        blocker: "CLOSED",
+        was: "OPEN -- the owner has to say how many there may be; 12 is the proposal.",
+        closed: "2026-12-28, by claude/vigilant-feynman-r315c9 (docs/stray-slow-frames.md section 12): at most 12 live at once, and when it is full one more than 80 blocks away leaves for each that comes. Held by tools/ship/caveSearch-selfcheck.mjs section 4. What it does for the frame on the card after nine minutes has not been read.",
         what: "Two cave dwellers come every 18 s near the player, none ever leaves, and there is no limit: 60 after nine minutes of standing still, and the frame of the engine page goes from 16.8 to 23.2 ms on the GTX 1080.",
         how: "The caller in main.js or the wave maker itself counts the living ones it put in, and sends no more above a limit; the ones far from the player leave, so that new ones can come where the player is. Read section 8 of docs/stray-slow-frames.md first, and section 10 or later for how much is left after the repair there.",
         why: "A page left open gets slower the longer it runs.",

@@ -127,3 +127,14 @@ Read once on the GTX 1080 by job gate-strayframesrun-8cf1efc4-tqpllz, 12 of 13.
 What was wrong in section 9: it counted all the garbage. Garbage that dies young is cleared in short stops which no frame
 shows. A major collection comes from what lives longer, and the measure for that in section 9 also held whatever happened to
 be young when it was taken. The new code stays for its 1.4 ms. The cause of the MAJOR collections is still to be found.
+
+## 12. How many dwellers there may be (2026-12-28)
+
+The owner has said it: 12 (backlog cave-dwellers-without-end). The limit is in world/caveDwellerSpawns.js and main.js asks for it. It counts
+the living ones the wave maker put in itself. When there are 12, no wave is sent, unless some are more than 80 blocks
+away: then for each that comes the farthest of those leaves. Held by section 4 of tools/ship/caveSearch-selfcheck.mjs, and seen once on
+the engine page in software: 12 after 6 waves and no more; with 5 of them put 300 blocks off, 5 new ones came, those 5 were gone and the
+other 7 were still there.
+
+NOT READ: what it does for the frame on the card after nine minutes. It is not the repair of the stray frames, whose cause is
+still to be found (section 11). The check of section 9 lifts the limit, so that its 50 dwellers still come.

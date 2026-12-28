@@ -28663,10 +28663,13 @@ fpsShooter.botManager = botManager;
 // Cave dwellers: small bots that lurk in carved cave voids. The spawn-point finder is pure (world/caveDwellerSpawns.js);
 // the spawn callback drops a bot at the cave FLOOR using BotManager's explicit-y path (so it stays underground, not snapped
 // to the surface). Conservative by default — a couple every ~18s near the player; toggle with caveDwellerSpawner.enabled.
+// At most 12 live at once (Keith, 2026-12-28): without a limit there were 60 after nine minutes and each frame was slower for it
+// (docs/stray-slow-frames.md). When full, one more than 80 blocks away leaves for each that comes near.
 const caveDwellerSpawner = new CaveDwellerSpawner(
     world,
-    (x, y, z) => { try { return botManager.spawn({ x, y, z, kind: "bot_grunt" }) ? true : false; } catch (e) { return false; } },
-    { radius: 40, budget: 2, intervalMs: 18000, minDepth: 3 }
+    (x, y, z) => { try { return botManager.spawn({ x, y, z, kind: "bot_grunt" }) || false; } catch (e) { return false; } },
+    { radius: 40, budget: 2, intervalMs: 18000, minDepth: 3, max: 12, farOff: 80,
+      whereIs: (bot) => (botManager.bots.get(bot.entityId) === bot ? bot : null), leave: (bot) => botManager.despawn(bot.entityId) }
 );
 if (typeof window !== "undefined") window.caveDwellerSpawner = caveDwellerSpawner;
 // Round 254 — patch botManager into KaijuSandbox so it can spawn
