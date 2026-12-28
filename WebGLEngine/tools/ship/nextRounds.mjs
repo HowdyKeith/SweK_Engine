@@ -6943,7 +6943,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "battleship-two-ships-league",
-        blocker: "OPEN -- REGISTERED 2026-12-28 (docs/BATTLESHIP-TWO-SHIPS-LEAGUE.md): two battleships with an escort that stays by each, the trained GPU Brain at all the guns, green, against eleven and against twelve of the league-trained pilot's; all four attacks; seeds 18701-18956; not yet flown",
+        blocker: "DONE -- read 2026-12-28 (docs/BATTLESHIP-TWO-SHIPS-LEAGUE.md, RESULT): valid; eleven are fair (the ships win 429 of 1024 and the attackers 384, and the least from one start is 36) and the safer; twelve are not on these seeds (from the stern the ships win 21 of 256, where 24 are needed). Proposed: the page sets eleven for this pair. Not on the page",
         what: "The page sets twelve of the league-trained pilot's against the GPU Brain with two ships and two escorts. That passed exactly at the limit: from the stern the ships win 24 of 256, the least that counts. Eleven was evener in all on practice seeds, but hardly better from the stern.",
         how: "Registered: eight arms at 256 seeds, no engine or page change; whether eleven are fair, whether twelve are again, which is the safer, whether two fights in three have a winner and whether the escorts stay by their ships, by rules written first.",
         why: "It is the thinnest pass among the numbers the page sets for two ships.",

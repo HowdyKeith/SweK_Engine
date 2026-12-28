@@ -63,3 +63,29 @@ Both were seen before registering, and this round was chosen from them.
 **What it will not say.** The rule's or the fruit fly's twelve league-trained, which passed with 28 and 27 from the stern; any other pair, number or sight; other numbers of escorts; the ships in formation; rocks; or the page's other options.
 
 **Cost:** 2048 fights, about fifteen minutes in four parallel shares. The tool will be `tools/ship/battleshipTwoShipsLeague.mjs`. Its output, `brain/rig-results/battleship-two-ships-league.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-28, read once with `--read`; the record was committed unread)
+
+**Valid:** 2048 fights, each seed and arm once. Before the round, seed 15 and practice fights of seeds 21-26 were flown with this tool, in and beside its gate.
+
+1. **ELEVEN ARE FAIR.**
+2. **NOT SHOWN** that twelve are fair again: from the stern the ships win 21 of 256, where 24 are needed. All else in it passes.
+3. **ELEVEN IS THE SAFER.** Its least is 36, and twelve's 21.
+4. **TWO FIGHTS IN THREE HAVE A WINNER.**
+5. **THEY STAY BY THEIR SHIPS.**
+
+Wins of 256 from bow, beam, stern and swarm, and of 1024 in all:
+
+| setup | the ships' side | the attackers | no winner | median |
+|---|---|---|---|---|
+| GPU-LEAGUE11 | 59, 160, 36, 174: 429 | 130, 56, 158, 40: 384 | 211 | 64 s |
+| GPU-LEAGUE12 | 39, 141, 21, 139: 340 | 175, 63, 210, 58: 506 | 178 | 56 s |
+
+- **The margins with eleven.** The fewest from one start are the ships' 36 from the stern and the attackers' 40 from the swarm, where 24 are needed: room at both ends. In all 429 and 384 are inside 256 to 768.
+- **Twelve, both rounds together:** its ships win 45 of 512 from the stern, where 48 would be in proportion. It passed once at the limit (24) and failed once by three (21).
+- **Near their ships:** within 250 units in all but one of the 769 fights that end with a ship and an escort left; that one ended 456 off, with eleven.
+- **What is lost:** with eleven 68 of 100 escorts and 48 of 100 ships; with twelve 70 and 57.
+
+**Expectations against the result:** reading 1 was forecast at 66, reading 3 at 55, and readings 4 and 5 at 98 each, and all came. Reading 2, at 54, did not.
+
+**What follows, as written before:** the page should set eleven for this pair and not twelve, and that is proposed. It is Keith's call. The page is not changed, and until it is it sets a number that has passed once and failed once.
