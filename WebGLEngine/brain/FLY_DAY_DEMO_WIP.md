@@ -8624,3 +8624,26 @@ One fly more: **KEEN,** which is EAGER with SEES's help and nothing else changed
 ### 34.5 Between the registration and the run
 
 Nothing registered has moved, and no run of section 34 has been flown or looked at. KEEN is a line in brain/flySurge.mjs; the runs and the score are at the foot of brain/flySurgeRuns.mjs; tools/ship/flySurgeRun.mjs takes --fair. The gate flew KEEN in smells it switches on and off itself, not in the plume. The other flies' lines are untouched: the gate still flies every fortieth of 33.6's flights again and gets the same.
+
+### 34.6 RESULT (one run, 2026-12-28, `brain/flyDay-stage14c.node.json`, committed unread at 0eaa9b3b5)
+
+2400 of 2400 runs. **8 of 8 held. THE WAIT PAYS, BOTH HELPED SUPPORTED.** The hole 33.6 left is closed.
+
+| id | result | what came out | how sure I was |
+|---|---|---|---|
+| K1 | **HELD** | within 10 s SEES 314, KEEN 71 | 88 % |
+| K2 | **HELD** | KEEN finds the source in 390 of 400 | 88 % |
+| K3 | **HELD** | in 25 s SEES 400, KEEN 390 | 88 % |
+| K4 | **HELD** | the middle find: SEES 7.03 s, KEEN 12.66 s | 85 % |
+| K5 | **HELD** | the help takes LAG from 251 to 400 | 95 % |
+| K6 | **HELD** | and EAGER from 387 to 390 | 88 % |
+| K7 | **HELD** | gusts doubled: SEES 397 | 80 % |
+| K8 | **HELD** | gusts doubled, within 10 s: SEES 299, KEEN 55 | 82 % |
+
+**What it means.** The help was not what made the waiting fly quick. With both helped, it is still there by 10 s more than four times as often, and now it misses no more than the other does. The help mends a fault that only the wait has: it is worth 149 finds to the fly that waits and 3 to the one that casts at once, which does not overshoot to begin with. So in this model the wait buys speed, its price is flying past, and the third reflex pays that price.
+
+**Seen in the record, not forecast:** seed for seed, on the same smell and gusts, SEES was the sooner of the two in 375 of 400. KEEN casts 10.6 times a flight, SEES 2.3. The last of KEEN's finds came at 24.86 s, so some of its 10 misses may be flights the clock cut off rather than flights that were lost; the record does not say which.
+
+**What it does not say.** All that 34.4 says it will not. Unlike 33's, none of these was practised with KEEN, but 34.1's numbers made most of them likely.
+
+**Next, not registered:** a way round the birch; the flying fly on the garden's page.
