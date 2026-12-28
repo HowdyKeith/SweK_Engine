@@ -8770,3 +8770,23 @@ The birch as in 35.4, dry, eyes open at 32 looks a lens, but **40 s** and not 25
 - The built fly is the practice's: fed the same made-up eyes, alarms and smells, both flew the same way to a billionth of a cm in 60 flights with 98 legs down the wind.
 - The gate's slowest rows now run side by side, 2 minutes and 13 s in place of 4 and 12; they check what they checked before.
 - Nothing registered has moved, and no run of section 36 has been flown or looked at.
+
+### 36.7 RESULT (one run, 2026-12-28, `brain/flyDay-stage14e.node.json`, committed unread at 5c85ba960)
+
+80 of 80 runs, 122 minutes. **6 of 6 held. THE WAY BACK PAYS SUPPORTED,** with J1 and J3 both exactly on their lines.
+
+| id | result | what came out | how sure I was |
+|---|---|---|---|
+| J1 | **HELD** | The source: BACK 30, ROUND 26 of 40; four more were asked for | 78 % |
+| J2 | **HELD** | BACK finds it in 30 of 40 | 85 % |
+| J3 | **HELD** | ROUND finds it and BACK does not in 1 (seed 6055); one was allowed | 88 % |
+| J4 | **HELD** | 6 of ROUND's flights end upwind of the source, untouched and without it | 80 % |
+| J5 | **HELD** | BACK finds it in 5 of those 6 | 85 % |
+| J6 | **HELD** | Touches: 8 and 8, in the same gardens | 88 % |
+
+**What was seen besides (not registered).**
+
+- The way back came into play in only 8 of the 40 gardens; in the other 32 the two flights are the same, line for line. In those 8 BACK found the source 6 times and ROUND 2. Five gained against one lost is few: by chance alone a split at least that uneven, either way, comes up in 22 of 100. The rule was supported by the lines set before; it is not proved beyond doubt by them.
+- It is not free. In 6055 ROUND found the source at 26.1 s, and BACK, gone down the wind, was turned by its eyes again and did not find it in 40 s. In 6045 both found it, BACK 5 s later.
+- All 8 touches came before any way down the wind, 6 of them within 4.1 s, so nothing in this round could have helped there. Those are now what is left at the birch: 8 of the 10 flights of BACK that failed.
+- The run was started twice. The first start did not keep its finished flights; it was stopped after about a minute, before any line was written or looked at, and started again with `--part`.
