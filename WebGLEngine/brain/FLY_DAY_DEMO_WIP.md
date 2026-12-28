@@ -8763,3 +8763,10 @@ The birch as in 35.4, dry, eyes open at 32 looks a lens, but **40 s** and not 25
 **The claim,** THE WAY BACK PAYS: supported if J1 and J3 hold; refuted if BACK finds the source in no more gardens than ROUND; else undecided. How sure: 74 %.
 
 **What it will not say.** That flies do this. That it helps a fly that has met no tree: it was not let begin there. And all that 35.5 says it will not.
+
+### 36.6 Between the registration and the run
+
+- **What 36.3 leaves open:** once a fly has gone round something it may go back down the wind in any later cast, also after it has met the smell again; each new smell and each new way round begins the count of five legs afresh. In practice it was so too.
+- The built fly is the practice's: fed the same made-up eyes, alarms and smells, both flew the same way to a billionth of a cm in 60 flights with 98 legs down the wind.
+- The gate's slowest rows now run side by side, 2 minutes and 13 s in place of 4 and 12; they check what they checked before.
+- Nothing registered has moved, and no run of section 36 has been flown or looked at.
