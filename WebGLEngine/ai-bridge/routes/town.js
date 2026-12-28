@@ -10,6 +10,7 @@
 //   POST /town/screen, /town/screen/next   the big screen's pictures one by one, for whoever a direct link does not reach
 //   GET, POST, DELETE /town/house   a scanned house friends may see, when its owner says so
 //   POST /town/scan/pair   a code for a phone to send one video with (room-scan.html)
+//   POST /town/scan/corners/pair, GET /town/scan/corners   a code and an https address for a phone to tap the room's corners with (room-corners.html, ai-bridge/phoneDoor.js), and the room that came of it: the owner only
 //   GET /quake/...   WebQuake from a folder of the owner's, with the fly added (ai-bridge/quakeHost.js): the owner only
 //   GET /town/flykeys, POST /town/flykeys/arm|press|go|off   the fly's movement keys in a game on this computer (ai-bridge/gameKeys.js): the owner only
 //   POST /town/film/pair, POST /town/film?name=&code=, GET /town/film, GET, DELETE /town/film/<id>   a film of you moving, from your phone to the town's page (ai-bridge/townFilm.js, move-film.html)
@@ -107,7 +108,7 @@ function step(d, now = Date.now()) {
 const { fromHere } = require("../fromHere.js");
 const fs = require("fs");
 const { HOUSE_MOST } = require("../townScan.js");
-module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, movie = null, scanOwner = () => false, keys = null, quake = null, doom = null }) {
+module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, corners = null, movie = null, scanOwner = () => false, keys = null, quake = null, doom = null }) {
     const u = req.url.split("?")[0]; if (!u.startsWith("/town/") && !/^\/(quake|doom)(\/|$)/.test(u)) return false;
     if (u === "/town/home" && home && (req.method === "GET" || req.method === "POST")) {
         const mine = owner(req), broke = (e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500); if (req.method === "GET") { home.list({ mine }).then((l) => sendJson(l)).catch(broke); return true; }
@@ -154,7 +155,11 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
             if (req.method === "GET" && id === "phone") { const j = scan.status().job; sendJson({ ok: true, state: j && j.id === scan.pairs.jobOf(code) ? j.state : "" }); return true; }
             if (!(req.method === "POST" && !id)) return refuse("this code sends a video, and no more");
         } else if (!mine) return refuse("only the owner, on a page of this bridge");
-        if (req.method === "GET" && !id) { sendJson({ ...scan.status(), shared: scan.house.room }); return true; }
+        if (req.method === "GET" && !id) { sendJson({ ...scan.status(), shared: scan.house.room, corners: corners && corners.room ? corners.room.id : 0 }); return true; }
+        if (corners && id === "corners") {
+            if (req.method === "GET" && !name) { sendJson({ ok: true, ...(corners.room || { id: 0 }) }); return true; }
+            if (req.method === "POST" && name === "pair") { req.resume(); corners.pair().then((p) => sendJson(p)).catch((e) => sendJson({ ok: false, error: "the door for the phone did not open: " + e.message }, 500)); return true; }
+        }
         if (req.method === "GET" && id === "phone" && !name) { const j = scan.status().job; sendJson({ ok: true, state: j ? j.state : "" }); return true; }
         if (req.method === "GET" && name && !more) { const f = scan.file(id, name); if (!f) { sendJson({ ok: false, error: "no such file" }, 404); return true; } res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": fs.statSync(f).size, "Content-Disposition": `attachment; filename="${name}"`, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }); fs.createReadStream(f).on("error", () => res.destroy()).pipe(res); return true; }
         if (req.method === "POST" && id === "pair" && !name) { req.resume(); const p = scan.pairs.make(), near = (links ? links() : {}).near || ""; sendJson({ ok: true, ...p, url: near ? `${near}/room-scan.html#${p.code}` : "" }); return true; }

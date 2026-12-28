@@ -55,6 +55,10 @@ Needs: a phone. To make a room from a video: recon3d (github.com/jashshah999/rec
 - [ ] A fly sits on a wall. Creep up on it (C), then run at it (Shift): it goes.
 - [ ] Download the room, and open the .glb in another program, such as Blender or Windows 3D Viewer.
 - [ ] Scan a second room and bring it in beside the first.
+- [ ] The quick way, with an Android phone and no graphics card: press **My room**, then **Tap the corners with my phone**, and open the code in Chrome on the phone. It warns that the connection is not private: press **Advanced**, then **Proceed**. Never tried on a real phone: note anything that differs from here on.
+- [ ] Press **Start** and let it use the camera. Aim at bare floor, moving the phone a little; when a ring lies on the floor, tap. Then tap each corner of the room where the walls meet the floor, in order, and the first one again. A corner behind furniture: aim at where it must be.
+- [ ] Aim at the line where a wall meets the ceiling, and tap. Add a door, a window and a table. The lines lie on the real things.
+- [ ] Press **Finish**. The plan's lengths are right to a few centimetres: measure one wall. Press **Send it to my computer**: the room stands in your house, and you can walk in by the door.
 
 ## 5. How your room sounds
 Needs: step 4 done, loudspeakers, a microphone.

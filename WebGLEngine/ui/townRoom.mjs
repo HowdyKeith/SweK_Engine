@@ -1,12 +1,12 @@
 // WebGLEngine/ui/townRoom.mjs -- 2026-12-27 -- YOUR OWN HOUSE, SCANNED ROOM BY ROOM, IN "MY HOME" IN AVATAR TOWN: the panel, the picture, the keeping, the sharing and the downloading.
 //
-// A room comes from a video (this computer's bridge runs recon3d on it, ai-bridge/townScan.js; a phone can send the video, room-scan.html) or from a file you already have: .obj, .ply, .splat
+// A room comes from a video (this computer's bridge runs recon3d on it, ai-bridge/townScan.js; a phone can send the video, room-scan.html) or from its corners, tapped with a phone (2026-12-28, room-corners.html, world/roomCorners.mjs), or from a file you already have: .obj, .ply, .splat
 // (world/roomScan.mjs) or .glb. The rooms stay in this browser (IndexedDB). They stand in the way of whoever walks (world/roomSolid.mjs), and a doorway is cut where you stand when you ask.
 // A fly lives on its walls (2026-12-27, Keith: "Fly on room walls", world/roomFly.mjs), unless you untick it.
 // Friends in your town see the house only while you tick that they may; it is covered while everybody can see the town, like the lamps' wall. Gate: tools/ship/townRoom-selfcheck.mjs.
 "use strict";
 import * as THREE from "three";
-import { parseObj, parsePly, parseSplat, level, fit } from "../world/roomScan.mjs";
+import { parseObj, parsePly, parseSplat, level, fit } from "../world/roomScan.mjs"; import { checkPlan, roomObj } from "../world/roomCorners.mjs";
 import { footprint, together, beside, snap, inHouse, toHouse, toRoom, cutDoors } from "../world/roomSolid.mjs";
 import { HOME } from "../world/townHome.mjs";
 import { UNDER, coverOf, coveredAt, cutCovered, floorOf, tellCovered, toCover } from "../world/roomFloor.mjs";
@@ -204,7 +204,7 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
     // ---- from a video
     const open = $("input", { type: "file", accept: ".obj,.ply,.splat,.glb", multiple: true, ariaLabel: "Open a room file" });
     open.onchange = async () => { const files = [...open.files]; open.value = ""; for (const f of files) { if (f.size > BIGGEST) { say("That file is larger than 300 MB."); continue; } await use(f.name, await f.arrayBuffer(), { flip: /\.(ply|splat)$/i.test(f.name) || /^scene\.obj$/i.test(f.name) }); } };   // recon3d's files are y-down; "Turn upside down" mends a wrong guess
-    const video = $("input", { type: "file", accept: "video/*", ariaLabel: "A video of your room" }), small = $("input", { type: "checkbox" }), making = $("div"), phone = $("div");
+    const video = $("input", { type: "file", accept: "video/*", ariaLabel: "A video of your room" }), small = $("input", { type: "checkbox" }), making = $("div"), phone = $("div"), tapping = $("div");
     video.onchange = () => {
         const f = video.files[0]; video.value = ""; if (!f) return; const x = new XMLHttpRequest(); x.open("POST", `/town/scan?name=${encodeURIComponent(f.name)}${small.checked ? "&small=1" : ""}`);
         x.upload.onprogress = (e) => { if (e.lengthComputable) say(`Sending the video to this engine: ${Math.round(100 * e.loaded / e.total)}%`); }; x.onerror = () => say("The video did not arrive.");
@@ -217,9 +217,22 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
         const { qrcode } = await import("./vendor/qrcode.mjs"), q = qrcode(0, "M"); q.addData(j.url); q.make(); before = job ? job.id : ""; pairing = j.until; data.roomPair = j.url;
         phone.replaceChildren(note("Point your phone's camera at this. The phone must be on the same network. It sends one video."), $("img", { src: q.createDataURL(4, 8), alt: "A code for your phone to open the scanning page", className: "qr" }), $("p", { className: "note" }, $("a", { href: j.url, target: "_blank", rel: "noopener", textContent: j.url.replace(/#.*/, "") }))); clearTimeout(timer); timer = setTimeout(look, 3000);
     }
+    // ---- from its corners: the phone page comes over https (ai-bridge/phoneDoor.js), and what it sends is a handful of numbers
+    let tapUntil = 0, tapped = 0; const tapPlace = $("div");
+    async function pairCorners() {
+        const was = await ask().catch(() => null), j = await ask("/town/scan/corners/pair", { method: "POST" }).catch(() => null); if (!was || !j || !j.url) return say(yours ? "No address for your phone could be found: is this computer on a network?" : "Only the owner, on the computer that runs SweK, can do this.");
+        const { qrcode } = await import("./vendor/qrcode.mjs"), q = qrcode(0, "M"); q.addData(j.url); q.make(); tapped = was.corners || 0; tapUntil = j.until; data.roomTapPair = j.url;
+        tapPlace.replaceChildren(note("Point an Android phone's camera at this, and open it in Chrome. The phone must be on the same network."), $("img", { src: q.createDataURL(4, 8), alt: "A code for your phone to open the corner page", className: "qr" }), note("The phone says that the connection is not private, for this computer vouches for itself. Press Advanced, then Proceed. If the page does not open at all, let Node.js through the computer's firewall."), $("p", { className: "note" }, $("a", { href: j.url, target: "_blank", rel: "noopener", textContent: j.url.replace(/#.*/, "") }))); clearTimeout(timer); timer = setTimeout(look, 3000);
+    }
+    async function fetchCorners(id) {
+        tapped = id; tapUntil = 0; tapPlace.replaceChildren(); const j = await ask("/town/scan/corners").catch(() => null); if (!j || !j.plan) return say("The room's corners could not be fetched.");
+        try { const plan = checkPlan(j.plan); if (await use("my-room-corners.obj", new TextEncoder().encode(roomObj(plan)).buffer)) { data.roomCorners = String(plan.corners.length); say("Your room is in the house, from its corners. The colours are made up."); } } catch (e) { say("That room could not be made: " + e.message + "."); }
+    }
+    tapping.append(row(btn("Tap the corners with my phone", () => pairCorners())), tapPlace);
     function take(j) {
-        job = j.job; available = j.available; yours = true; drawMaking(); clearTimeout(timer); if (j.busy || Date.now() < pairing) timer = setTimeout(look, 2500);
+        job = j.job; available = j.available; yours = true; drawMaking(); clearTimeout(timer); if (j.busy || Date.now() < Math.max(pairing, tapUntil)) timer = setTimeout(look, 2500);
         if (pairing && job && job.id !== before) { seenJob = job.id; pairing = 0; phone.replaceChildren(); }   // the phone's video has arrived, however quickly it was worked
+        if (tapUntil && j.corners && j.corners !== tapped) fetchCorners(j.corners);
         if (job && job.state === "working") seenJob = job.id; else if (job && job.state === "done" && seenJob === job.id) { seenJob = ""; fetchScan(job.id, job.files); }
     }
     async function look() { const j = await ask().catch(() => null); if (j) { if (j.shared && j.shared === data.room) { sharing = true; puts(); } return take(j); } if (job && job.state === "working") timer = setTimeout(look, 5000); else drawMaking(); }
@@ -255,7 +268,8 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
 
     const shut = () => { panel.hidden = true; button.setAttribute("aria-expanded", "false"); };
     panel.replaceChildren(row($("strong", { textContent: "Your house, in My home" }), btn("Close", () => { shut(); back(); })),
-        note("Scan a room: walk slowly round it with your phone's camera for 30 to 90 seconds, in good light, seeing the floor, the corners and every wall. Then give the video, or a room file you already have. Add more rooms one at a time."),
+        note("The quick way: tap the corners with an Android phone. It gives plain walls, doors and furniture at their true size, and needs no graphics card."), tapping,
+        note("The way that looks like your room: walk slowly round it with your phone's camera for 30 to 90 seconds, in good light, seeing the floor, the corners and every wall. Then give the video, or a room file you already have. Add more rooms one at a time."),
         making, $("label", {}, $("span", { textContent: "room files" }), open), told, placing);
     button.onclick = () => { panel.hidden = !panel.hidden; button.setAttribute("aria-expanded", String(!panel.hidden)); if (!panel.hidden) { drawMaking(); puts(); look(); } };
     const ready = db.get().then(async (h) => { if (!h || rooms.length || guest) return; const n = turn; place = { ...FRESH, ...h.place }; for (const r of h.rooms) { if (n !== turn) return; await use(r.name, r.buffer, { ...r, quiet: true }); } }).catch(() => {});
