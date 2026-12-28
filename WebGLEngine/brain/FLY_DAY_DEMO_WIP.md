@@ -8829,3 +8829,9 @@ An **early touch** is one in the first 10 s.
 **The claim,** TURNING SOONER PAYS: supported if V1 and V3 hold; refuted if WARY has no fewer early touches than BACK; else undecided. How sure: 60 %.
 
 **What it will not say.** That WARY finds the source more often: practice does not show it. That a fly's threshold is 8. And all that 36.5 says it will not.
+
+### 37.6 Between the registration and the run
+
+- **37.3 says it backs off 15 cm; it is 11.** The slant ends when it has gone 15 cm across, but the first 100 ms after any turn of the eyes are flown straight (35.3), and that is part of the 15. The practice fly did the same, so the fly stays as it was practised; the words were wrong. The way up is 75 cm, as written.
+- The built fly is the practice's: fed the same made-up pictures, alarms and smells, both flew the same way to a billionth of a cm in 60 flights with 611 turns on the flow.
+- Nothing registered has moved, and no run of section 37 has been flown or looked at.
