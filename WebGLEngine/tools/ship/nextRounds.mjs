@@ -6946,7 +6946,7 @@ export const NEXT_ROUNDS = [
         blocker: "OPEN -- REGISTERED 2026-12-28 (docs/BATTLESHIP-TWO-ESCORTS.md): two escorts that turn back when they would drift further than 100 units from their battleship: each of the page's three hands at all the guns against each of its four choices of attackers, at the number practice found, and four pairs with two of today's escorts; all four attacks; seeds 17101-17356; not yet flown",
         what: "One escort beside one ship stays by it and has a fair number for every pair. Two still go where the attackers go, and on practice seeds the attackers then hardly ever win and many fights end by the clock. Two that stay by their ship have a fair number for all twelve pairs there.",
         how: "Registered: sixty-four arms at 256 seeds, no engine or page change; whether the twelve are fair, whether nearly every fight has a winner, whether today's four are not fair and whether the escorts stay by their ship, by rules written first.",
-        why: "A visitor who chooses two escorts now gets a fight that the attackers cannot win.",
+        why: "A visitor who chooses two escorts now gets a fight that the attackers hardly ever win.",
     },
     {
         id: "battleship-near-eight",
