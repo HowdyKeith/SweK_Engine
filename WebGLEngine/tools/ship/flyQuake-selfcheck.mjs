@@ -8,7 +8,7 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { EYES, lookupFaces, gatherRgba } from "../../ui/flyTv.mjs";
-import { createReactor, STANDING } from "../../ui/flyReact.mjs";
+import { createReactor, createMover, STANDING } from "../../ui/flyReact.mjs";
 import { loomingSquare } from "../../brain/flyEmdLplc2Gf.mjs";
 
 const require = createRequire(import.meta.url), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), J = JSON.stringify; let fails = 0;
@@ -26,6 +26,12 @@ function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${na
     ok("!! standing, it jumps at what comes and not at what goes", came.every((c) => c > 0) && went === 0, J([came, went]));
     let s = 5; const rnd = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff, wall = Float32Array.from({ length: n * n }, () => 5 + 40 * rnd()), dark = Array.from({ length: 90 }, () => { const light = 1 + 0.15 * (rnd() - 0.5); return { data: wall.map((v) => Math.round(v * light + 2 * (rnd() - 0.5)) / 255) }; });
     const calm = jumps(STANDING, dark), sharp = jumps({ step, rf: 60 }, dark); ok("!! a dark wall in a flickering light is nothing to it, though it was to the sharper eye it had", calm === 0 && sharp > 0, J([calm, sharp]));
+}
+{   // 2026-12-28 -- what it shoots at while it stands: made-up pictures of its three views, a torch that flickers in one place and something that walks through another
+    const n = 128, scene = (k, { torch = true, walks = null, light = 1 } = {}) => { const d = new Uint8ClampedArray(4 * 3 * n * n).fill(60 * light); const box = (face, x, y, w, h, v) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) for (let c = 0; c < 3; c++) d[4 * (j * 3 * n + face * n + i) + c] = v; }; if (torch) box(0, 20, 50, 12, 20, k % 2 ? 230 : 120); if (walks) box(walks.face, walks.x + 6 * k, walks.y, 14, 24, 170); return d; };
+    const see = (more, opt) => { const m = createMover({ side: n, lag: 1, ...opt }); let r = null; for (let k = 0; k < 13 && !r; k++) r = m.push(scene(k, more), 3); return r; }, OWN = { by: 10, share: 0.15, fresh: true }, at = (x, y, f) => [f - Math.atan(x / 64 - 1) * 180 / Math.PI, Math.atan((1 - y / 64) * Math.cos(Math.atan(x / 64 - 1))) * 180 / Math.PI];
+    const torch = [see({}, {}), see({}, OWN)], both = [[0, 80, 30], [1, 30, 70], [2, 60, 20]].map(([face, x, y]) => { const r = see({ walks: { face, x, y } }, OWN), [l, u] = at(x + 25, y + 12, [0, 90, -90][face]); return r ? [Math.round(r.left - l), Math.round(r.up - u)] : null; });
+    ok("!! *** IT SHOOTS AT WHAT WALKS AND NOT AT A TORCH ***, to the left and the right, up and down", torch[0] !== null && torch[1] === null && both.every((e) => e && Math.abs(e[0]) < 9 && Math.abs(e[1]) < 6) && see({ torch: false }, OWN) === null, J([torch, both]));
 }
 {
     const { createQuakeHost } = require("../../ai-bridge/quakeHost.js"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "swek-quake-")), host = createQuakeHost({ dir });
@@ -70,6 +76,10 @@ else {
             ok("!! *** IT WALKS ON THE WALLS OF THE REAL GAME ***: always on something, never inside it nor on the sky, and the game's view has the wall for its floor", l.hangs > 120 && !l.inside && !l.sky && !l.off && !l.askew && !l.error, J(l));
             await q.waitForFunction(() => window.flyQuake.climb, null, { timeout: 30000 }).catch(() => {}); const drop = await q.evaluate(async () => { const f = window.flyQuake, hung = !!f.climb; f.driving = false; await new Promise((r) => setTimeout(r, 4000)); const e = window.SV.svs.clients[0].edict.v_float; return [hung, !!f.climb, !!f.eye, e[window.PR.entvars.movetype], (e[window.PR.entvars.flags] & 512) > 0 || e[window.PR.entvars.velocity2] < 0, window.CL.state.viewangles[0]]; }); ok("!! take over while it hangs there, and you fall to the floor on your feet", J(drop) === "[true,false,false,3,true,0]", J(drop));
             await q.close();
+            const g = await browser.newPage({ viewport: { width: 480, height: 300 } }); g.on("pageerror", (e) => errors.push(e.message)); await g.goto(`http://localhost:${port}/quake/index.htm?-nosound +map ${process.env.SWEK_QUAKE_MAP || "e0m4"}`); await g.waitForFunction(() => window.flyQuake && window.flyQuake.looks > 3, null, { timeout: 60000 });
+            const put = await g.evaluate(() => { const { PR, SV, ED } = window, P = PR.entvars, e = SV.svs.clients[0].edict, vec = (q, k) => [...q.v_float.slice(k, k + 3)], f = window.flyQuake; f.climbs = false; for (const q of SV.server.edicts) { if (!q || q.free || !(q.v_float[P.flags] & 32) || !(q.v_float[P.health] > 0)) continue; const m = vec(q, P.origin); for (let a = 0; a < 6.2; a += 0.4) { const was = vec(e, P.origin), to = [m[0] + 130 * Math.cos(a), m[1] + 130 * Math.sin(a), m[2] + 4]; ED.SetVector(e, P.origin, to); if (SV.TestEntityPosition(e) || SV.Move(to, [0, 0, 0], [0, 0, 0], m, 1, e).fraction < 1) { ED.SetVector(e, P.origin, was); continue; } SV.LinkEdict(e, true); window.L = { q, had: q.v_float[P.health], held: 0, spent: 0, shells: 0 }; const u = window.CL.BaseMove; window.CL.BaseMove = function () { u.apply(this, arguments); e.v_float[P.health] = 100; if (f.firing) window.L.held++; const s = window.CL.state.stats[6]; if (s < window.L.shells) window.L.spent++; window.L.shells = s; }; return true; } } return false; });
+            await g.waitForFunction(() => window.L && window.L.q.v_float[window.PR.entvars.health] < window.L.had, null, { timeout: 45000, polling: 200 }).catch(() => {}); const war = await g.evaluate(() => ({ shots: window.flyQuake.shots, hurts: window.flyQuake.hurts, held: window.L.held, spent: window.L.spent, from: window.L.had, to: window.L.q.v_float[window.PR.entvars.health], error: window.flyQuake.error || "" }));
+            ok("!! *** IT SHOOTS IN THE REAL GAME ***: put before a monster it turns on it, and hits", put && war.shots > 0 && war.held > 0 && war.spent > 0 && war.to < war.from && !war.error, J(war)); await g.close();
         }
         ok("stopping the screen ends the game; no page errors", gone && !errors.length, J(errors.slice(0, 3)));
     } finally { if (browser) await browser.close(); server.kill(); fs.rmSync(home, { recursive: true, force: true }); }

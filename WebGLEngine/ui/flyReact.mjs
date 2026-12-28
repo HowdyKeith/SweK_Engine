@@ -43,7 +43,7 @@ export function shifted(a, b, w, h) {
     const calmer = [0, 2].filter((i) => seen[i] >= 3).map((i) => moved[i] / seen[i]); return calmer.length ? Math.min(...calmer) : 1;
 }
 
-/** push(rgba, w, h, seconds) -> null, or { side: "left" | "ahead" | "right", az (degrees, right is positive), x, y (0..1 in the picture) } when it jumps. */
+/** push(rgba, w, h, seconds) -> null, or { side: "left" | "ahead" | "right", az and up (degrees, right and up are positive), x, y (0..1 in the picture) } when it jumps. */
 export function createReactor({ fov = 90, block = 1, rf = RF, step = STEP, more = {}, watch = null } = {}) {
     const P = { ...PARAMS, step, rfSide: rf, ...more };
     let model = null, size = "", V = PARAMS.eLeak, before = 0, owed = 0, quiet = 0, wide = fov;
@@ -74,9 +74,27 @@ export function createReactor({ fov = 90, block = 1, rf = RF, step = STEP, more 
             if (V < PARAMS.vTh) return null; V = PARAMS.vRe; if (quiet > 0 || !r.nAct) return null; quiet = AGAIN;
             let x = 0, y = 0; for (let k = 0; k < r.active.length; k++) if (r.active[k]) { x += k % w; y += Math.floor(k / w); } x = (x / r.nAct + 0.5) / w; y = (y / r.nAct + 0.5) / h;
             const az = DEG * Math.atan((2 * x - 1) * Math.tan(wide / 2 / DEG));
-            return { side: az < -12 ? "left" : az > 12 ? "right" : "ahead", az, x, y };
+            return { up: DEG * Math.atan((1 - 2 * y) * (h / w) * Math.tan(wide / 2 / DEG) * Math.cos(az / DEG)), side: az < -12 ? "left" : az > 12 ? "right" : "ahead", az, x, y };
         },
     };
+}
+
+/** Which way the views ahead, left and right look, in degrees to the left. */
+export const ASKEW = Object.freeze([0, 90, -90]);
+/** WHERE MOST MOVES, for a fly that shoots (ui/flyDoom.mjs, ui/flyQuake.js); not the brain's. The three views lie side by side at the left of a picture `wide` of them across, each `side` pixels across and 90 degrees; seen are `tall` rows of it from `top`.
+ * push(rgba) -> null, or { left, up } in degrees: the place where most has changed since `lag` pushes ago, by more than `by` and `share` of what it was. While it stands and nothing flickers, that is something alive, a door, or a wall with a
+ * moving picture on it. least: of cells 1/32 across. fresh: a cell that has changed before while it stood is left out, for a torch flickers where it is and what lives goes on; it then looks twice before it says anything. */
+export function createMover({ side = 128, top = 0, tall = side, lag = 3, least = 3, by = 5, share = 0.05, fresh = false } = {}) {
+    const N = 32, cell = side / N; let past = [], looks = 0; const stale = new Uint8Array(3 * N * N);
+    return { reset() { past = []; looks = 0; stale.fill(0); }, push(rgba, wide = 5) {
+        const now = new Float32Array(3 * N * N); for (let i = 0; i < 3; i++) for (let y = top; y < top + tall; y++) for (let x = 0; x < side; x++) now[(i * N + Math.floor(y / cell)) * N + Math.floor(x / cell)] += rgba[4 * (y * wide * side + i * side + x) + 1] / (cell * cell);
+        past.push(now); if (past.length <= lag) return null; const old = past.shift(); let best = 0, found = null; looks++;
+        for (let i = 0; i < 3; i++) {
+            const cols = new Float32Array(N), rows = new Float32Array(N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const k = (i * N + y) * N + x; if (!(Math.abs(now[k] - old[k]) > by + share * old[k])) continue; if (!stale[k]) { cols[x]++; rows[x] += y + 0.5; } if (fresh) stale[k] = 1; }
+            for (let x = 0; x < N; x++) { let n = 0, at = 0, high = 0; for (let j = Math.max(0, x - 2); j <= Math.min(N - 1, x + 2); j++) { n += cols[j]; at += cols[j] * (j + 0.5); high += rows[j]; } if (n > best) { best = n; const a = Math.atan(2 * at / n / N - 1); found = { left: ASKEW[i] - a * DEG, up: Math.atan((1 - 2 * high / n / N) * Math.cos(a)) * DEG, n }; } }
+        }
+        return best >= least && (!fresh || looks > 2) ? found : null;
+    } };
 }
 
 /** What a jump presses: away from the thing, or the jump key. */

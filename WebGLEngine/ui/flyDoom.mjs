@@ -20,12 +20,12 @@
 // Measured the same day, 15 minutes of game with it and 15 without, on 6 levels: up there 47% of the time, 141 places reached and 150, 7 deaths and 13 (too few to say it helps); with the monsters held still no jumps, either way.
 // NOT THE BRAIN'S: the ceiling; shooting; walking and stopping; when it has not moved it tries the wall for a door and then turns; when it is dead it starts the level again. Gate: tools/ship/flyDoom-selfcheck.mjs.
 "use strict";
-import { createReactor, STANDING } from "./flyReact.mjs";
+import { createReactor, createMover, STANDING, ASKEW } from "./flyReact.mjs";
 import { wadIn } from "./flyDoomFace.mjs"; import { skyOf, rolled, turned } from "./flyDoomRoof.mjs";
 
 export const FACE = 128, TIC = 1 / 35, LOOK = 2, WALK = 42, STAND = 56, F8 = 0xc2;
 export const ROOM = 72, RISE = 8, STEP = 24, PACE = 5, ROLL = 360 * TIC, SCALE = 65536;   // on the ceiling: the least height of a room, units a tic up and along, a step, degrees a tic
-const W = 640, H = 400, TALL = 96, TOP = (FACE - TALL) / 2, NAMES = ["ahead", "left", "right"], ASIDE = [0, 0x40000000, -0x40000000], ASKEW = [0, 90, -90];
+const W = 640, H = 400, TALL = 96, TOP = (FACE - TALL) / 2, NAMES = ["ahead", "left", "right"], ASIDE = [0, 0x40000000, -0x40000000];
 // where things stand in the game's memory, in words of 4 bytes: mobj_t and player_t of Doom's source, for a 32-bit machine
 const MO = { next: 1, think: 2, x: 3, y: 4, z: 5, angle: 8, sub: 13, low: 14, top: 15, tall: 17, momx: 18, momy: 19, momz: 20, type: 22, flags: 26, health: 27, player: 33 }, PL = { mo: 0, state: 1, viewz: 6, health: 10, kills: 53, damage: 57, bonus: 58, light: 61, gun: 63, flash: 67 }, COUNTKILL = 0x400000, WEIGHTLESS = 0x200;
 
@@ -95,7 +95,7 @@ put.sum = new Float32Array(3 * TALL * FACE); put.count = new Float32Array(TALL *
 export function createDoomFly(doom, { onLook = () => {}, onJump = () => {}, random = Math.random, settings = {}, shoot = "moving" } = {}) {
     const atlas = new Uint8ClampedArray(4 * 5 * FACE * FACE), flat = atlas.slice(), squares = NAMES.map(() => new Uint8ClampedArray(4 * FACE * FACE)), eye = () => createReactor({ ...STANDING, step: LOOK * TIC, ...settings }), reactors = NAMES.map(eye), K = doom.X;
     for (let i = 3; i < atlas.length; i += 4) atlas[i] = flat[i] = 255;
-    const fly = { atlas, driving: true, jumps: 0, bumps: 0, deaths: 0, looks: 0, stood: 0, still: 0, last: "", gain: 3, shots: 0, walking: true, until: 0, left: 0, run: 0, climbs: true, climb: null, climbed: 0, roll: 0 }; let t = 0, was = 0, moved = null, tried = false, use = 0, dead = 0, faced = null, eyes = 0, idle = { t: 0, x: 0, y: 0 }, shot = null, past = [], row = 0, rest = 0;
+    const fly = { atlas, driving: true, jumps: 0, bumps: 0, deaths: 0, looks: 0, stood: 0, still: 0, last: "", gain: 3, shots: 0, walking: true, until: 0, left: 0, run: 0, climbs: true, climb: null, climbed: 0, roll: 0 }; let t = 0, was = 0, moved = null, tried = false, use = 0, dead = 0, faced = null, eyes = 0, idle = { t: 0, x: 0, y: 0 }, shot = null, row = 0, rest = 0;
     const turn = (deg) => { fly.left = deg; }, side = () => (random() < 0.5 ? -1 : 1);
     const flee = (from) => { letGo(); turn(from === "left" ? -100 : from === "right" ? 100 : side() * 150); fly.walking = true; fly.until = t + 70; fly.run = t + 70; fly.still = 0; moved = null; };   // and away, without stopping to look
     /** On the ceiling its left is the room's right. */
@@ -112,13 +112,7 @@ export function createDoomFly(doom, { onLook = () => {}, onJump = () => {}, rand
     }
     const height = (me) => (fly.climb || fly.roll ? me.z + 28 + 13 * Math.cos(fly.roll * Math.PI / 180) : null);
     const aim = (bearing, from) => { shot = { left: bearing, hold: 24, from }; fly.shots++; fly.still = 0; };
-    /** Where most has changed in a tenth of a second, in degrees to the left; null when nothing has. While it stands and nothing flickers, that is something alive, a door, or a wall with a moving picture on it. */
-    function mover() {
-        const now = new Float32Array(3 * 32 * 32); for (let i = 0; i < 3; i++) for (let y = TOP; y < TOP + TALL; y++) for (let x = 0; x < FACE; x++) now[(i * 32 + (y >> 2)) * 32 + (x >> 2)] += atlas[4 * (y * 5 * FACE + i * FACE + x) + 1] / 16;
-        if (fly.still === 1) past = []; past.push(now); if (past.length < 4) return null; const old = past.shift(); let best = 0, where = null;
-        for (let i = 0; i < 3; i++) { const cols = new Float32Array(32); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const k = (i * 32 + y) * 32 + x; if (Math.abs(now[k] - old[k]) > 5 + 0.05 * old[k]) cols[x]++; } for (let x = 0; x < 32; x++) { let n = 0, at = 0; for (let j = Math.max(0, x - 2); j <= Math.min(31, x + 2); j++) { n += cols[j]; at += cols[j] * (j + 0.5); } if (n > best) { best = n; where = ASKEW[i] - Math.atan(at / n / 16 - 1) * 180 / Math.PI; } } }
-        return best >= 3 ? where : null;
-    }
+    const mover = createMover({ side: FACE, top: TOP, tall: TALL });
     function look(me) {
         const up = height(me), mean = ASIDE.map((a, i) => put(doom.view(a, up), up === null ? atlas : flat, i, fly.gain))[0]; fly.looks++; if (up !== null) rolled(flat, atlas, FACE, fly.roll); else if (was) for (let y = 0; y < FACE; y++) atlas.fill(0, 4 * (y * 5 + 3) * FACE, 4 * (y * 5 + 5) * FACE);
         const turned = faced !== me.angle || eyes !== me.eye || was !== fly.roll; faced = me.angle; eyes = me.eye; was = fly.roll; fly.still = me.vx || me.vy || me.vz || turned || me.dead || (fly.driving && (fly.left || fly.walking || shot)) ? 0 : fly.still + 1;
@@ -129,7 +123,7 @@ export function createDoomFly(doom, { onLook = () => {}, onJump = () => {}, rand
             const from = name === "ahead" ? j.side : name; fly.jumps++; fly.last = from; onJump(from, name);
             if (fly.driving) { if (shoot) aim(ASKEW[i] - j.az, from); else flee(from); }
         }
-            if (shoot === "moving" && fly.driving && fly.still && t >= rest) { const b = mover(); if (b !== null) { aim(b, ""); if (++row > 5) { row = 0; rest = t + 140; } } } }
+            if (shoot === "moving" && fly.driving && fly.still && t >= rest) { if (fly.still === 1) mover.reset(); const b = mover.push(atlas); if (b) { aim(b.left, ""); if (++row > 5) { row = 0; rest = t + 140; } } } }
         onLook(atlas);
     }
     function steer(me) {
