@@ -92,8 +92,8 @@ Needs: step 7 working. The arenas are best with LibreQuake, whose own arenas wer
 
 ## 10. Quake in your own room
 Needs: steps 4 and 7 working.
-- [ ] With your room in the house, **Big screen** shows a tick, **Quake in my scanned room**. Tick it and press **Fly in Quake**. The level is your room, in its colours, and you are as small in it as a cat.
-- [ ] You can stand on the bed and the table, and walk under the table. Walls stop you. Look for holes, blocks where there is nothing, and places that are shut off.
+- [ ] With your room in the house, **Big screen** shows a tick, **Quake in my scanned room**. Tick it and press **Fly in Quake**. The level takes some seconds to make, and the town goes on meanwhile. It is your room, in its colours, with shadow under the tables and in the corners, and you are as small in it as a cat.
+- [ ] You can stand on the bed and the table, and walk under the table. Walls stop you. Look for holes, blocks where there is nothing, places that are shut off, and beds or tables that are not flat on top. The blocks are 5 cm; if everything looks coarser, note that.
 - [ ] With the tick still set, press **Fly against fly**: they fight in your room.
 - [ ] In **My room** press **Download as a Quake level (.bsp)**. In another Quake, put it in `id1/maps` and type `map myroom`.
 
@@ -125,7 +125,7 @@ Needs: your own Skyrim, Fallout 3, New Vegas or Fallout 4, in a window or border
 
 ## Known, not faults
 - Four of LibreQuake's levels (e1m4, e1m5, e2m4, e2m5) do not load in WebQuake, with or without the fly.
-- In Quake the fly dies more often than before, for it now finds its way to where the monsters are.
+- In Quake the fly dies more often than the first one did, for it now finds its way to where the monsters are. It should hardly ever fall into lava.
 - In Skyrim or Fallout it may not find out how far the mouse turns while you swim, for the whole view sways. Start it on land.
 - The flies die now and then. They do not see danger coming while they walk: a way to do that was tried, and in ordinary play it never came into use, so it was left out.
 - Fallout 1 and 2 are played by clicking on the ground. The fly can watch them, but not walk in them.

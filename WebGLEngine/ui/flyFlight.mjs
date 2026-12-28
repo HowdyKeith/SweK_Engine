@@ -20,15 +20,17 @@ export function off(f, n, random, least = 1 + 1.5 * random()) {
     return { yaw, pitch: n[2] > FLOOR ? 45 : n[2] < -FLOOR ? -35 : 5, level: 0, left: 0, t: 0, least, next: 0.35 + 0.4 * random(), speed: 0.5 * SPEED, bank: 0, sits: false };
 }
 
-/** dt seconds on from o. Gives { how: "on", o }, or "sat" with the place it sits and the way that faces (n), or "falls": it has found nowhere, or is somewhere it cannot be. s is changed. */
-export function flap(trace, good, wet, s, o, dt, random) {
-    s.t += dt; s.speed = Math.min(SPEED, s.speed + 600 * dt); if (s.t > LONGEST || wet(o)) return { how: "falls", o };
+/** dt seconds on from o. Gives { how: "on", o }, or "sat" with the place it sits and the way that faces (n), or "falls": it has found nowhere, or is somewhere it cannot be. s is changed.
+ *  burns(o): lava or slime below. Over that it does not let itself fall when it is tired: it turns for where it set off, and falls when there is ground below, or after three times as long. (2026-12-28: under open sky it finds nothing to sit on, and so it died.) */
+export function flap(trace, good, wet, s, o, dt, random, burns = () => false) {
+    s.home = s.home || o; s.t += dt; s.speed = Math.min(SPEED, s.speed + 600 * dt); const tired = s.t > LONGEST; if (wet(o) || (tired && (s.t > 3 * LONGEST || !burns(o)))) return { how: "falls", o };
     const ripe = s.t >= s.least, f = way(s.yaw, s.pitch), far = trace(o, go(o, f, AHEAD * s.speed)); if (far.startsolid) return { how: "falls", o };
     const near = far.fraction < 1, water = wet(go(o, f, 0.8 * AHEAD * s.speed)), left = [-Math.sin(s.yaw * RAD), Math.cos(s.yaw * RAD), 0];
     s.sits = near && ripe && far.world && good(far.endpos, far.normal);   // and it goes straight for it
     if (water) s.level = 35; else if (near && !s.sits) {
         if (Math.abs(far.normal[2]) > FLOOR) s.level = far.normal[2] > 0 ? 25 : -25; else if (!s.left) { const side = dot(far.normal, left); s.left = (Math.abs(side) < 0.1 ? (random() < 0.5 ? -1 : 1) : Math.sign(side)) * (80 + 60 * random()); s.next = s.t + 0.6; }
     } else if (!near && !s.left && s.t > s.next) { s.left = (random() < 0.5 ? -1 : 1) * (45 + 75 * random()); s.level = ripe ? (random() < 0.7 ? 50 : -40) : -10 + 35 * random(); s.next = s.t + Math.abs(s.left) / TURN + 0.5 + 0.8 * random(); }   // when it has had enough it mostly goes for the ceiling
+    if (tired && !near) { const h = s.home.map((v, i) => v - o[i]); s.left = ((Math.atan2(h[1], h[0]) / RAD - s.yaw) % 360 + 540) % 360 - 180; s.level = clamp(Math.atan2(h[2] + 60, Math.hypot(h[0], h[1])) / RAD, 35); }
     if (s.sits) s.left = 0; const by = clamp(s.left, TURN * dt); s.yaw += by; s.left -= by; if (!s.sits) s.pitch += clamp(s.level - s.pitch, PITCH * dt); const lean = s.left ? Math.sign(s.left) * BANK : 0; s.bank += clamp(lean - s.bank, 4 * BANK * dt);
     const v = way(s.yaw, s.pitch), m = trace(o, go(o, v, s.speed * dt)); if (m.startsolid) return { how: "falls", o };
     if (m.fraction < 1) { if (ripe && m.world && good(m.endpos, m.normal)) return { how: "sat", o: m.endpos, n: m.normal }; const k = dot(v, m.normal), c = course(go(v, m.normal, -1.5 * k)); s.yaw = c.yaw; s.pitch = clamp(c.pitch, 60); s.left = 0; s.speed *= 0.6; }   // against something it does not sit on: along it, and slower
