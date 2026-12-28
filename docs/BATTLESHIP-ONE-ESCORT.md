@@ -135,3 +135,5 @@ These numbers were seen before registering, and the setups below were chosen fro
 - **Whichever of the hand, the pilot and the escort is picked last,** and by a link that names them and no number. The number can still be changed after, and stays while the pair's own does.
 - **Without an escort, with more than one, or with a second ship it is nine, as before.** Every other pair keeps its number whatever stands beside the ship.
 - The tooltip of the escorts says it.
+
+**2026-12-28:** one escort beside one ship now stays by it and sets numbers of its own, so the ten are no longer sent (`docs/BATTLESHIP-NEAR-ESCORT.md`, KEITH'S CALL).

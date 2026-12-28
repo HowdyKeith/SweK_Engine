@@ -84,3 +84,5 @@ The page could fly that escort when one is chosen beside one ship, and set these
 | Reading 1 | 92 | yes |
 | Reading 2 | 98 | yes |
 | the attackers win between 420 and 660 of 1024 | 75 | yes, 522 |
+
+**ON THE PAGE since the same day** (Keith: "Yes"): `docs/BATTLESHIP-NEAR-ESCORT.md`, KEITH'S CALL.

@@ -157,3 +157,19 @@ and with today's escort, at the page's numbers, the four that it leaves unfair: 
 | Reading 4 | 80 | no |
 
 **What is next, if wanted.** On practice seeds the autopilot's eight against the fruit fly win 79 of 128 and the ship's side 49, which is fair, but those are practice numbers and eight was not in this round. A short confirmation on fresh seeds would settle it.
+
+## KEITH'S CALL 2026-12-28: "Yes"
+
+Asked whether the near escort and its twelve numbers should go on the battleship page, once the twelfth was settled (`docs/BATTLESHIP-NEAR-EIGHT.md`). **`space-battleship.html` flies its escort by THE RULE when one is chosen beside one ship, and sets the fair number for the pair.**
+
+| hand at all the guns | autopilot | mix | league-trained | shipped |
+|---|---|---|---|---|
+| the hand gunner's rule | 8 | 7 | 7 | 7 |
+| the trained fruit fly | 8 | 7 | 7 | 8 |
+| the trained GPU Brain | 7 | 7 | 7 | 8 |
+
+- **Whichever of the hand, the pilot and the escort is picked last,** and by a link that names no number. A number picked by hand stays while the pair's own does.
+- **It takes the place of the ten of the shipped pilot's** that one escort set since the day before.
+- **Without an escort, with more than one, or beside two ships** the escorts and the numbers are as they were.
+- **The escort is the near one with any gunners and options,** but the numbers are set only where one hand works all the guns, and not under the navigation layer. Rocks were not flown with it.
+- **Its card and its window name it,** and the window shows what it does on its way back too.
