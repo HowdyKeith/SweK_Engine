@@ -8729,3 +8729,37 @@ The birch as in 33.3, dry, 25 s, eyes open at 32 looks a lens, in the first 24 g
 **What it does not say.** All that 35.5 says it will not. The rule is ours, not a fly's; 60 cm is this birch's size.
 
 **Next, not registered:** a fly that has come out upwind of the source and smells nothing goes back down the wind; the flying fly on the garden's page.
+
+## 36. STAGE 14e REGISTRATION: back down the wind (2026-12-28, written after the practice of 36.2 and before any of its code is in the tree; Keith: "Yes", to fixing the overshoot)
+
+### 36.1 Why, and what is published
+
+In 35.7 six of the 24 flights came out upwind of the source, where there is no smell, and cast there until their time was up. A hawkmoth that loses a smell in flight first flies more across the wind, then stops moving upwind, and at last goes back down the wind (Willis and Arbas 1991, doi 10.1007/BF00197655, abstract). Walking flies turn downwind when a smell ends, as a search's summary has it; not checked. For flying flies nothing was found. So going back is a moth's reflex, lent to the fly, and its numbers are ours.
+
+### 36.2 Seen before this was written (practice, a scratch script outside the tree; eyes open, 8 looks a lens, 40 s)
+
+- Two versions on eight old practice gardens, four of them picked because 35's fly had overshot there. Going back at once after the first return leg: source in 6 of 8. Searching first (36.3): 7 of 8, all four overshoots among them, and one touch. The second was kept.
+- On eight fresh gardens (seeds 37 to 48) ROUND and the new fly flew alike, tick for tick as far as their lines show: source in 4, 4 touches. None had overshot, so the new rule never came into play there. **It has worked only in gardens it was picked for or tried on.**
+
+### 36.3 What is built
+
+**BACK** is 35's ROUND with one thing more, which can only begin after it has gone round something. When it ends the fifth leg of a cast without having met the smell (the return leg of a round counts as the first), it flies 20 cm down the wind at 25 cm/s, then across the wind to 30 cm beyond the place across the wind where it last smelt anything, then 20 cm down again, and so on, until it meets the smell or its eyes turn it. The help near the source works throughout, as in SEES.
+
+### 36.4 The runs (none flown or looked at)
+
+The birch as in 35.4, dry, eyes open at 32 looks a lens, but **40 s** and not 25, in the first 40 gardens from seed 6001 whose SEES flight without a picture touches the birch within 25 s: ROUND and BACK, 80 flights. The two are the same fly until the first leg down the wind.
+
+### 36.5 Forecasts
+
+| id | forecast | how sure |
+|---|---|---|
+| J1 | BACK finds the source in at least 4 gardens more than ROUND | 78 % |
+| J2 | BACK finds it in at least 22 of 40 | 85 % |
+| J3 | In at most 1 garden ROUND finds it and BACK does not | 88 % |
+| J4 | At least 4 of ROUND's flights end upwind of the source, untouched and without it | 80 % |
+| J5 | In at least half of those gardens BACK finds it | 85 % |
+| J6 | BACK touches the birch in at most 2 gardens more than ROUND | 88 % |
+
+**The claim,** THE WAY BACK PAYS: supported if J1 and J3 hold; refuted if BACK finds the source in no more gardens than ROUND; else undecided. How sure: 74 %.
+
+**What it will not say.** That flies do this. That it helps a fly that has met no tree: it was not let begin there. And all that 35.5 says it will not.
