@@ -269,6 +269,22 @@ export function roomFor(spec, freeBytes, sizes, reserve = 0) {
 export const NO_ROOM_WORDS = /no space left on device|not enough space on the disk|there is not enough space|disk full|out of disk ?space|\bENOSPC\b/i;
 export const noRoom = (text) => NO_ROOM_WORDS.test(String(text || ""));
 /**
+ * 2026-12-28 -- WHAT KIND OF TROUBLE THE QUEUE'S GIT IS IN, from its own words, because each kind has another answer (a peer's watcher died on "Invalid username or token"):
+ *   "auth"     the host refused the sign-in: only a person can mend it; the peer waits                 "network"  the host cannot be reached: the peer waits
+ *   "disk"     no room                                                                                "lock"     another git holds this checkout, or one that was killed left its lock behind
+ *   "corrupt"  THIS checkout is damaged: it is only a copy, so a new one is made beside it            "other"    none of these words
+ * What the remote says about itself ("remote: ...") never makes this checkout "corrupt".
+ */
+export function queueTrouble(text) {
+    const t = String(text || ""), own = t.split(/\r?\n| \| /).filter((l) => !/^\s*remote:/i.test(l)).join("\n");
+    if (/authentication failed|invalid username or token|invalid credentials|could not read (?:username|password)|terminal prompts disabled|interactivity has been disabled|permission denied \(publickey|repository not found|returned error: 40[134]\b|authentication required/i.test(t)) return "auth";
+    if (noRoom(t)) return "disk";
+    if (/\.lock'?: File exists|another git process seems to be running|unable to create '[^']*\.lock'|cannot lock ref/i.test(own)) return "lock";
+    if (/not a git repository|index file (?:corrupt|smaller than expected|open failed)|bad signature|bad index file|loose object [0-9a-f]+ .*is corrupt|object file .* is empty|bad object|unable to read (?:tree|sha1 file)|could not parse object|invalid sha1 pointer|unable to resolve reference|appears to be broken|bad (?:numeric )?config|packfile .* (?:cannot be accessed|does not match|is far too short)|bad pack|did not send all necessary objects|inflate: data stream error|missing (?:blob|tree|commit)|no such remote|'[\w.-]+' does not appear to be a git repository|No such file or directory: .*\.git|unable to unpack/i.test(own)) return "corrupt";
+    if (/could not resolve host|failed to connect|couldn't connect|connection (?:timed out|refused|reset|was reset)|operation timed out|returned error: \d{3}|unable to access|rpc failed|early eof|unexpected disconnect|ssl|tls|remote end hung up|could not read from remote repository|does not appear to be a git repository/i.test(t)) return "network";
+    return "other";
+}
+/**
  * A gate job's verdict from how its process ended: { status: "ok" | "red" | "timeout", note }. `code` is the exit code, `timedOut` whether the time limit killed it, `log` its output (its FAIL rows are counted and the first
  * quoted). Exit 0 is ok whatever the log says (a gate's exit code is its verdict). A gate's verdict is FINAL: a red gate is the answer, not a run to try again.
  */

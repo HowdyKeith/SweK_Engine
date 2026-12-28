@@ -197,3 +197,29 @@ What would help is more CPU cores: the searches are four independent seeds (each
 - **Panel** (chip "Brain Job Runner", filed under System Tools): status, the queue repo address, this peer's name, GPU yes/no/detect, how often to look, an engine repo address (only when this engine is a zip install and not a git checkout, so a job can run at its commit), the **write-only signing key**, the **requests box** (run the gate and verify requests sessions push without approval; off by default), Start / Stop, the queue as the command prints it, a submit form and a cancel button, and the watcher's log.
 - **Bridge** `ai-bridge/peerJobsBridge.js` (`/peerjobs/*`, **trusted requests only**, every route): config in `~/.voxelbridge/peerjobs.json`, key in `~/.voxelbridge/peerjobs.key` (mode 600; no route returns it), queue checkout in `~/.voxelbridge/peerjobs/queue`. Every command is run with an argument list (no shell) after each field is validated. A watcher that dies is restarted after 30 s; one that keeps dying within 10 s is not restarted after the fifth time. Stopping kills the watcher's whole process tree, so a job in progress goes with it.
 - Gates: `peerJobs-selfcheck.mjs` (the queue and the rules), `peerJobsBridge-selfcheck.mjs` (the bridge, its wiring in `server.js` and the checkbox and panel in `server.html`).
+
+## When GitHub cannot be reached, or the queue checkout is damaged (2026-12-28)
+
+`watch` does not end any more. It says what is wrong and what mends it, waits, and looks again every `--interval` seconds.
+
+| What git says | What the runner does |
+|---|---|
+| the sign-in is refused | Says how to sign in again and waits. This is the box's own git sign-in, not a chat's GitHub connector. Only the first look may open git's sign-in window. |
+| GitHub cannot be reached, or the disk is full | Waits. Nothing is moved or removed. |
+| another git holds the checkout | Waits. A lock older than 10 minutes is cleared. |
+| the queue checkout is damaged | Fetches a new copy beside it, then swaps the two. The old folder is kept as `queue.broken-<time>`; delete it whenever you like. |
+| words the runner does not know | Waits twice, then makes the checkout again as above. |
+
+**Nothing has to be deleted by hand.** A single queue file that is not valid JSON was, and is, listed and never run.
+
+**A finished job's result is not lost.** It is written to `~/.swek/peerjobs/outbox/<id>/` before it is pushed. If the push fails, a later pass sends it, and the job is not run again. If the queue already
+has a result of that id, that one stands and this one is moved to `outbox-not-sent/`.
+
+**Running a gate with no queue at all:**
+
+    node tools/ship/peerJobsCmd.mjs run --id <id>
+    node tools/ship/peerJobsCmd.mjs run --gate tools/ship/<name>-selfcheck.mjs [--commit <sha>] [--timeout-s N]
+    node tools/ship/peerJobsCmd.mjs send
+
+`run --id` takes a job or request the box already knew at its last look. `run` shows what it would run and asks; the person at the box is the approval. The commit has to be in the box's own checkout. The
+result waits in the outbox until `send`, or the next `watch`, reaches GitHub.
