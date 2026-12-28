@@ -484,6 +484,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberSixAttackers.mjs",   // 2026-12-27 -- the six-attackers round's one command (docs/BOMBER-SIX-ATTACKERS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberShipSights.mjs",   // 2026-12-25 -- the ship-sights round's one command (docs/BOMBER-SHIP-SIGHTS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberJet3Confirm.mjs",   // 2026-12-25 -- the three-jets confirmation's one command (docs/BOMBER-JET3-CONFIRM.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/battleshipTwoShipsLeague.mjs",   // 2026-12-28 -- the two-battleships-against-the-league round's one command (docs/BATTLESHIP-TWO-SHIPS-LEAGUE.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/battleshipTwoShipsEleven.mjs",   // 2026-12-28 -- the two-battleships-against-eleven round's one command (docs/BATTLESHIP-TWO-SHIPS-ELEVEN.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/battleshipTwoShips.mjs",   // 2026-12-28 -- the two-battleships round's one command (docs/BATTLESHIP-TWO-SHIPS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/battleshipTwoEscorts.mjs",   // 2026-12-28 -- the two-near-escorts round's one command (docs/BATTLESHIP-TWO-ESCORTS.md), the same class: run as its registration names, its exports for its own gate
@@ -1076,6 +1077,7 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberSixAttackers.mjs",   // 2026-12-27 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberShipSights.mjs",   // 2026-12-25 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberJet3Confirm.mjs",   // 2026-12-25 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        "tools/ship/battleshipTwoShipsLeague.mjs",   // 2026-12-28 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/battleshipTwoShipsEleven.mjs",   // 2026-12-28 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/battleshipTwoShips.mjs",   // 2026-12-28 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/battleshipTwoEscorts.mjs",   // 2026-12-28 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
