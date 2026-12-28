@@ -81,6 +81,9 @@ export function roomFaces(plan) {
 }
 /** The same as a Wavefront OBJ with its colours, as world/roomScan.mjs reads it: so it is kept, shared, downloaded and flown in like any scan. */
 export function roomObj(plan) {
-    const f = roomFaces(plan), out = ["# a room from its corners, SweK Avatar Town"], v = (x) => String(Math.round(x * 1e4) / 1e4); for (let i = 0; i < f.positions.length; i += 3) out.push(`v ${v(f.positions[i])} ${v(f.positions[i + 1])} ${v(f.positions[i + 2])} ${v(f.colors[i])} ${v(f.colors[i + 1])} ${v(f.colors[i + 2])}`);
+    const f = roomFaces(plan), out = ["# a room from its corners, SweK Avatar Town", planWords(plan)], v = (x) => String(Math.round(x * 1e4) / 1e4); for (let i = 0; i < f.positions.length; i += 3) out.push(`v ${v(f.positions[i])} ${v(f.positions[i + 1])} ${v(f.positions[i + 2])} ${v(f.colors[i])} ${v(f.colors[i + 1])} ${v(f.colors[i + 2])}`);
     for (let i = 0; i < f.indices.length; i += 3) out.push(`f ${f.indices[i] + 1} ${f.indices[i + 1] + 1} ${f.indices[i + 2] + 1}`); return out.join("\n") + "\n";
 }
+/** 2026-12-28 -- the plan goes along in the file, as a remark that no other reader of OBJ minds: so a kept room still knows its doors (world/roomJoin.mjs) and its walls (world/roomPaint.mjs). And out again, or null. */
+export const planWords = (plan) => "# plan " + JSON.stringify(plan);
+export function planOfObj(text) { const m = /^# plan (\{.*\})\r?$/m.exec(text.slice(0, 200000)); if (!m) return null; try { return checkPlan(JSON.parse(m[1])); } catch (e) { return null; } }

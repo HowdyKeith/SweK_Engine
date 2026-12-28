@@ -2,7 +2,7 @@
 // Raw WebGL, for the door they come through (ai-bridge/phoneDoor.js) hands out no library. Gates: tools/ship/roomCorners-selfcheck.mjs, tools/ship/roomHeadset-selfcheck.mjs.
 "use strict";
 import { area } from "../world/roomCorners.mjs";
-const COLOURS = { wall: [1, 0.83, 0.47], corner: [1, 1, 1], aim: [0.45, 0.95, 1], door: [0.6, 1, 0.6], window: [0.55, 0.75, 1], thing: [1, 0.6, 0.8] };
+const COLOURS = { wall: [1, 0.83, 0.47], corner: [1, 1, 1], aim: [0.45, 0.95, 1], door: [0.6, 1, 0.6], window: [0.55, 0.75, 1], thing: [1, 0.6, 0.8], old: [0.5, 0.58, 0.66] };
 const make = (gl, type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
 /** paint(lines, view, port): lines as [from, to, colour name]. */
 export function painter(gl) {
@@ -44,3 +44,5 @@ export function roomNow(frame, space, shapes) {
     const flat = [], solid = []; for (const p of frame.detectedPlanes || []) { const at = frame.getPose(p.planeSpace, space); if (!at) continue; const m = at.transform.matrix; flat.push({ label: p.semanticLabel || "", up: p.orientation ? p.orientation === "horizontal" : Math.abs(m[5]) > 0.7, points: [...p.polygon].map((q) => through(m, q.x, q.y, q.z)) }); }
     if (shapes) for (const s of frame.detectedMeshes || []) { const at = frame.getPose(s.meshSpace, space); if (!at) continue; const m = at.transform.matrix, v = s.vertices, positions = new Float32Array(v.length); for (let i = 0; i + 2 < v.length; i += 3) positions.set(through(m, v[i], v[i + 1], v[i + 2]), i); solid.push({ label: s.semanticLabel || "", positions, indices: Uint32Array.from(s.indices) }); } return { flat, solid };
 }
+/** A room that is measured already, as lines to see it stand there. floor: how high its floor is. */
+export function outline(plan, floor) { const c = plan.corners, at = (p, y) => [p[0], floor + y, p[1]], out = []; c.forEach((a, i) => { const b = c[(i + 1) % c.length]; out.push([at(a, 0), at(b, 0), "old"], [at(a, 0), at(a, plan.height), "old"], [at(a, plan.height), at(b, plan.height), "old"]); }); for (const o of plan.openings) { const a = c[o.wall], b = c[(o.wall + 1) % c.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = (u) => [a[0] + (b[0] - a[0]) * u / l, a[1] + (b[1] - a[1]) * u / l], q = [at(p(o.from), o.low), at(p(o.to), o.low), at(p(o.to), o.high), at(p(o.from), o.high)]; q.forEach((v, i) => out.push([v, q[(i + 1) % 4], o.kind])); } return out; }

@@ -11,7 +11,7 @@
 //   GET, POST, DELETE /town/house   a scanned house friends may see, when its owner says so
 //   POST /town/scan/pair   a code for a phone to send one video with (room-scan.html)
 //   POST /town/scan/corners/pair, GET /town/scan/corners   a code and an https address for a phone to tap the room's corners with (room-corners.html, ai-bridge/phoneDoor.js), and the room that came of it: the owner only
-//   GET /town/scan/corners/mesh   and, from a headset (room-headset.html), the mesh it saw: points (3 floats each), then faces (3 whole numbers each)
+//   GET /town/scan/corners/parcel   and the rooms themselves, as world/roomParcel.mjs packs them
 //   GET /quake/...   WebQuake from a folder of the owner's, with the fly added (ai-bridge/quakeHost.js): the owner only
 //   GET /town/flykeys, POST /town/flykeys/arm|press|go|off   the fly's movement keys in a game on this computer (ai-bridge/gameKeys.js): the owner only
 //   POST /town/film/pair, POST /town/film?name=&code=, GET /town/film, GET, DELETE /town/film/<id>   a film of you moving, from your phone to the town's page (ai-bridge/townFilm.js, move-film.html)
@@ -158,8 +158,8 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
         } else if (!mine) return refuse("only the owner, on a page of this bridge");
         if (req.method === "GET" && !id) { sendJson({ ...scan.status(), shared: scan.house.room, corners: corners && corners.room ? corners.room.id : 0 }); return true; }
         if (corners && id === "corners") {
-            if (req.method === "GET" && !name) { const r = corners.room; sendJson({ ok: true, ...(r ? { ...r, mesh: r.mesh ? { points: r.mesh.points, faces: r.mesh.faces } : null } : { id: 0 }) }); return true; }
-            if (req.method === "GET" && name === "mesh" && !more) { const m = corners.room && corners.room.mesh; if (!m) { sendJson({ ok: false, error: "no mesh came with it" }, 404); return true; } res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": m.bytes.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }); res.end(m.bytes); return true; }
+            if (req.method === "GET" && !name) { const r = corners.room; sendJson({ ok: true, ...(r ? { id: r.id, at: r.at, rooms: r.rooms, from: r.from, size: r.bytes.length } : { id: 0 }) }); return true; }
+            if (req.method === "GET" && name === "parcel" && !more) { const r = corners.room; if (!r) { sendJson({ ok: false, error: "nothing has come" }, 404); return true; } res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": r.bytes.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Room-Id": String(r.id) }); res.end(r.bytes); return true; }
             if (req.method === "POST" && name === "pair") { req.resume(); corners.pair().then((p) => sendJson(p)).catch((e) => sendJson({ ok: false, error: "the door for the phone did not open: " + e.message }, 500)); return true; }
         }
         if (req.method === "GET" && id === "phone" && !name) { const j = scan.status().job; sendJson({ ok: true, state: j ? j.state : "" }); return true; }

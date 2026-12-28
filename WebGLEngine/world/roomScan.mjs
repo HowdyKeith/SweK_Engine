@@ -111,6 +111,7 @@ export function wallTurn(positions, indices) {
     return all && Math.hypot(cx, sx) > 0.1 * all ? Math.atan2(sx, cx) / 4 : 0;
 }
 /** A new scan, standing: y up, floor at 0, walls along x and z, middle at 0 0. flip: the file is y-down (recon3d's are). found says whether a floor was found; size is wide, tall and deep.
+ *  seat: the same said shortly, for a scan that stood upright: turned by so many degrees about y, then shifted by -x -z (world/roomJoin.mjs).
  *  turned is the turn that was made, a 3 x 3 matrix by rows: splats need it, for they have a way they face. */
 export function level(scan, { flip = false } = {}) {
     let p = Float32Array.from(scan.positions), axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
@@ -120,7 +121,7 @@ export function level(scan, { flip = false } = {}) {
     const t = wallTurn(p, scan.indices); if (t) { const c = Math.cos(t), s = Math.sin(t); turnAll((x, y, z) => [x * c + z * s, y, z * c - x * s]); }
     let b = box(p); const base = floor ? findFloorHeight(p, b) : b.min[1], mx = (b.min[0] + b.max[0]) / 2, mz = (b.min[2] + b.max[2]) / 2;
     p = mapPoints(p, (x, y, z) => [x - mx, y - base, z - mz]); b = box(p);
-    return { positions: p, colors: scan.colors, indices: scan.indices, splats: scan.splats, turned: [0, 1, 2].map((r) => axes.map((a) => a[r])), found: !!floor, size: [b.size[0], Math.max(0, b.max[1]), b.size[2]] };
+    return { positions: p, colors: scan.colors, indices: scan.indices, splats: scan.splats, turned: [0, 1, 2].map((r) => axes.map((a) => a[r])), found: !!floor, seat: { turn: Math.atan2(axes[2][0], axes[0][0]) * 180 / Math.PI, x: mx, z: mz }, size: [b.size[0], Math.max(0, b.max[1]), b.size[2]] };
 }
 /** The height of the floor once it is level: where most of the lowest points are. */
 function findFloorHeight(p, b) {

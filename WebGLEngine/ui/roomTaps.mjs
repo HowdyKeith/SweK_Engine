@@ -16,8 +16,9 @@ export function onWall({ o, d }, corners, y) {
     let best = null; for (let i = 0; i < corners.length; i++) { const a = corners[i], b = corners[(i + 1) % corners.length], ex = b[0] - a[0], ez = b[1] - a[1], det = d[0] * ez - d[2] * ex; if (Math.abs(det) < 1e-6) continue; const t = ((a[0] - o[0]) * ez - (a[1] - o[2]) * ex) / det, u = ((a[0] - o[0]) * d[2] - (a[1] - o[2]) * d[0]) / det; if (t > 0.05 && u >= -0.02 && u <= 1.02 && (!best || t < best.t)) best = { t, wall: i, along: Math.max(0, Math.min(1, u)) * Math.hypot(ex, ez), high: o[1] + t * d[1] - y }; } return best;
 }
 
-export function createTaps() {
-    let step = "floor", floor = 0, corners = [], tapped = [], height = 0, openings = [], things = [], kind = "", part = [], cursor = null, trail = [], why = "";
+/** floor: how high it is, when that is known from the room before: then it begins with the corners. */
+export function createTaps({ floor: from = null } = {}) {
+    let step = from === null ? "floor" : "corners", floor = from ?? 0, corners = [], tapped = [], height = 0, openings = [], things = [], kind = "", part = [], cursor = null, trail = [], why = "";
     const at = (p, y = 0) => [p[0], floor + y, p[1]], spot = (i, u) => { const a = corners[i], b = corners[(i + 1) % corners.length], l = flat(a, b); return [a[0] + (b[0] - a[0]) * u / l, a[1] + (b[1] - a[1]) * u / l]; };
     /** The front edge of a thing: its two taps, and what is across it. */
     const front = () => { const [a, b] = part, l = Math.max(0.05, flat(a, b)); return { a, b, l, x: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }; }, back = (p) => { const f = front(), z = [-f.x[1], f.x[0]], d = (p[0] - f.a[0]) * z[0] + (p[1] - f.a[1]) * z[1]; return [z[0] * d, z[1] * d, d]; };
@@ -59,11 +60,11 @@ export function createTaps() {
         high(v = 2.4) { if (step === "height") { height = v; step = "things"; fresh(); } },
         choose(k) { why = ""; if (step === "things" && KINDS[k]) { kind = kind === k ? "" : k; part = []; fresh(); } },
         undo() {
-            why = ""; fresh(); if (part.length) part.pop(); else if (kind) kind = ""; else if (step === "things") { if (things.length || openings.length) { if (things.length) things.pop(); else openings.pop(); } else step = "height"; } else if (step === "height") { corners = tapped; step = "corners"; } else if (step === "corners") { if (corners.length) corners.pop(); else step = "floor"; }
+            why = ""; fresh(); if (part.length) part.pop(); else if (kind) kind = ""; else if (step === "things") { if (things.length || openings.length) { if (things.length) things.pop(); else openings.pop(); } else step = "height"; } else if (step === "height") { corners = tapped; step = "corners"; } else if (step === "corners") { if (corners.length) corners.pop(); else if (from === null) step = "floor"; }
         },
         get say() {
             if (step === "floor") return "Move the phone slowly from side to side, aiming at bare floor. When the ring lies on it, tap.";
-            if (step === "corners") return !corners.length ? "Put the ring in a corner of the room, on the floor, and tap. A corner behind furniture: aim at where it must be." : joins(cursor) ? "Tap to close the room." : cursor && cursor.far > 4 ? "Go nearer to it: from here it would be some way off." : corners.length < 3 ? `Corner ${corners.length + 1}: follow the wall to the next one.` : `Corner ${corners.length + 1}, or go back to the first one and tap it.`;
+            if (step === "corners") return !corners.length ? from !== null ? "Walk into the next room. Then its corners, one after another; the first one: aim at it on the floor, and tap." : "Put the ring in a corner of the room, on the floor, and tap. A corner behind furniture: aim at where it must be." : joins(cursor) ? "Tap to close the room." : cursor && cursor.far > 4 ? "Go nearer to it: from here it would be some way off." : corners.length < 3 ? `Corner ${corners.length + 1}: follow the wall to the next one.` : `Corner ${corners.length + 1}, or go back to the first one and tap it.`;
             if (step === "height") return "Aim at the line where a wall meets the ceiling, and tap."; if (!kind) return "The room is there. Add doors, windows and furniture, or finish.";
             if (kind === "door" || kind === "window") return part.length ? `Now the opposite corner of the ${kind}: the top, on the other side.` : `Tap one bottom corner of the ${kind}.`;
             return ["Tap one end of its front edge, down on the floor.", "Tap the other end of its front edge.", "Tap how deep it is: the floor at its back, or at the wall behind it.", "Aim at the top of its front, and tap."][part.length];

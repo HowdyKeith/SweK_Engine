@@ -24,13 +24,13 @@
 </main>
 <div id="over" hidden><div id="top"><div id="words" role="status"></div><b id="long"></b></div><div id="mid"></div><div id="bar">
 <button type="button" data-kind="door">Door</button><button type="button" data-kind="window">Window</button><button type="button" data-kind="table">Table</button><button type="button" data-kind="box">Furniture</button>
-<button type="button" id="skip">No ceiling: 2.4 m</button><button type="button" id="close">Close the room</button><button type="button" id="undo">Take back</button><button type="button" id="finish" class="go">Finish</button></div></div>
+<button type="button" id="skip">No ceiling: 2.4 m</button><button type="button" id="close">Close the room</button><button type="button" id="undo">Take back</button><button type="button" id="next">Next room</button><button type="button" id="finish" class="go">Finish</button></div></div>
 <script type="module">
 // room-corners.html -- 2026-12-28 -- the phone's end of "Tap the corners" in Avatar Town's My room: the picture through the camera with what was tapped drawn on it. What a tap means is in ui/roomTaps.mjs.
 // It comes over https from ai-bridge/phoneDoor.js, for a browser gives its sense of place (WebXR, immersive-ar, hit-test) to no other page. The code after # is good for one room. NOT TRIED on a phone yet.
-import { createTaps } from "./ui/roomTaps.mjs"; import { painter, planMap } from "./ui/roomPages.mjs";
+import { createTaps } from "./ui/roomTaps.mjs"; import { outline, painter, planMap } from "./ui/roomPages.mjs"; import { pack } from "./world/roomParcel.mjs"; import { settled } from "./world/roomJoin.mjs";
 const $ = (id) => document.getElementById(id), say = (t) => { $("state").textContent = t; }, code = location.hash.slice(1);
-let taps = createTaps(), session = null, now = 0, plan = null, lost = false;
+let taps = createTaps(), session = null, now = 0, lost = false, rooms = [], frame9 = 0;   // rooms: [{ plan, frame, floor }]; frame9: another one each time the phone has lost its place
 
 const good = /^[0-9a-f]{32}$/.test(code), xr = navigator.xr, can = xr ? await xr.isSessionSupported("immersive-ar").catch(() => false) : false;
 if (!good) say("Open this from the My room panel in Avatar Town on your computer: it gives this page its code.");
@@ -39,25 +39,27 @@ else $("start").hidden = false;
 
 function buttons() {
     const s = taps.step; for (const b of document.querySelectorAll("[data-kind]")) { b.hidden = s !== "things"; b.setAttribute("aria-pressed", String(taps.kind === b.dataset.kind)); }
-    $("skip").hidden = s !== "height"; $("close").hidden = s !== "corners" || taps.count < 3; $("undo").hidden = s === "floor"; $("finish").hidden = s !== "things" || !!taps.kind; const words = lost ? "The phone lost its place. Move it slowly, and begin with the floor again." : taps.why || taps.say; if ($("words").textContent !== words) $("words").textContent = words; $("long").textContent = taps.long ? taps.long.toFixed(2) + " m" : taps.step === "height" && taps.cursor ? taps.cursor.high.toFixed(2) + " m high" : "";
+    $("skip").hidden = s !== "height"; $("close").hidden = s !== "corners" || taps.count < 3; $("undo").hidden = s === "floor"; $("finish").hidden = !(s === "things" && !taps.kind) && !(rooms.length && !taps.count && s !== "things"); $("next").hidden = s !== "things" || !!taps.kind || rooms.length > 22; const words = lost ? rooms.length ? "The phone lost its place. The rooms before are kept. Begin this one with the floor again." : "The phone lost its place. Move it slowly, and begin with the floor again." : taps.why || taps.say; if ($("words").textContent !== words) $("words").textContent = words; $("long").textContent = taps.long ? taps.long.toFixed(2) + " m" : taps.step === "height" && taps.cursor ? taps.cursor.high.toFixed(2) + " m high" : "";
 }
+/** The room in hand is done with. */
+function keepRoom() { const plan = taps.plan(); if (plan) rooms.push({ plan, frame: frame9, floor: taps.floor }); taps = createTaps(); }
 async function start() {
     say(""); const over = $("over"); try { over.hidden = false; session = await xr.requestSession("immersive-ar", { requiredFeatures: ["hit-test", "dom-overlay"], domOverlay: { root: over } }); } catch (e) { over.hidden = true; return say("The camera view did not start: " + e.message + ". Did you let the browser use the camera?"); }
-    const s = session; taps = createTaps(); lost = false; plan = null; $("done").hidden = true; s.addEventListener("end", () => { session = null; over.hidden = true; plan = plan || taps.plan(); if (plan) { const m = planMap(plan); $("map").innerHTML = m.svg; say(m.words); $("done").hidden = false; $("start").textContent = "Start again"; $("start").classList.remove("go"); $("how").hidden = true; $("page").insertBefore($("done"), $("start")); } else say("Nothing was measured. Press Start to try again."); });
+    const s = session; taps = createTaps(); lost = false; rooms = []; frame9 = 0; $("done").hidden = true; s.addEventListener("end", () => { session = null; over.hidden = true; keepRoom(); if (rooms.length) { const maps = settled(rooms).map((r) => planMap(r.plan)); rooms.forEach((r, i) => { r.words = maps[i].words; }); $("map").innerHTML = maps.map((m) => m.svg).join(""); say(rooms.length === 1 ? maps[0].words : `${rooms.length} rooms. ` + maps.map((m, i) => `${i + 1}: ${m.words.split(",")[0]}`).join("; ") + ". They are put together at their doors on your computer."); $("done").hidden = false; $("start").textContent = "Start again"; $("start").classList.remove("go"); $("how").hidden = true; $("page").insertBefore($("done"), $("start")); } else say("Nothing was measured. Press Start to try again."); });
     try {
         const gl = document.createElement("canvas").getContext("webgl", { xrCompatible: true, alpha: true }), draw = painter(gl); if (gl.makeXRCompatible) await gl.makeXRCompatible(); s.updateRenderState({ baseLayer: new XRWebGLLayer(s, gl) }); const local = await s.requestReferenceSpace("local"), eye = await s.requestReferenceSpace("viewer"), hits = await s.requestHitTestSource({ space: eye });
-        local.addEventListener("reset", () => { taps = createTaps(); lost = true; buttons(); }); s.addEventListener("select", () => { lost = false; if (taps.tap(now)) navigator.vibrate?.(30); buttons(); });
+        local.addEventListener("reset", () => { keepRoom(); frame9++; taps = createTaps(); lost = true; buttons(); }); s.addEventListener("select", () => { lost = false; if (taps.tap(now)) navigator.vibrate?.(30); buttons(); });
         const step = (t, frame) => {
             if (session !== s) return; s.requestAnimationFrame(step); now = t / 1000; const pose = frame.getViewerPose(local), layer = s.renderState.baseLayer; gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
             if (!pose || pose.emulatedPosition) { taps.aim(null, null, now); return buttons(); } const m = pose.transform.matrix, h = taps.step === "floor" ? frame.getHitTestResults(hits)[0]?.getPose(local) : null, q = h && h.transform.matrix;
-            taps.aim({ o: [m[12], m[13], m[14]], d: [-m[8], -m[9], -m[10]] }, q ? { p: [q[12], q[13], q[14]], up: q[5] } : null, now); const lines = taps.lines(); for (const v of pose.views) draw(lines, v, layer.getViewport(v)); buttons();
+            taps.aim({ o: [m[12], m[13], m[14]], d: [-m[8], -m[9], -m[10]] }, q ? { p: [q[12], q[13], q[14]], up: q[5] } : null, now); const lines = [...rooms.filter((r) => r.frame === frame9).flatMap((r) => outline(r.plan, r.floor)), ...taps.lines()]; for (const v of pose.views) draw(lines, v, layer.getViewport(v)); buttons();
         }; s.requestAnimationFrame(step); buttons();
     } catch (e) { await s.end().catch(() => {}); say("The camera view did not start: " + e.message + "."); }
 }
 $("over").addEventListener("beforexrselect", (e) => { if (e.target.closest("button")) e.preventDefault(); });   // a button is a button, and no tap on the room behind it
-$("start").onclick = start; $("undo").onclick = () => { taps.undo(); buttons(); }; $("close").onclick = () => { taps.close(); buttons(); }; $("skip").onclick = () => { taps.high(); buttons(); }; $("finish").onclick = () => { plan = taps.plan(); session?.end(); }; for (const b of document.querySelectorAll("[data-kind]")) b.onclick = () => { taps.choose(b.dataset.kind); buttons(); };
+$("start").onclick = start; $("undo").onclick = () => { taps.undo(); buttons(); }; $("close").onclick = () => { taps.close(); buttons(); }; $("skip").onclick = () => { taps.high(); buttons(); }; $("finish").onclick = () => session?.end(); $("next").onclick = () => { const y = taps.floor; keepRoom(); taps = createTaps({ floor: y }); buttons(); }; for (const b of document.querySelectorAll("[data-kind]")) b.onclick = () => { taps.choose(b.dataset.kind); buttons(); };
 $("send").onclick = async () => {
-    $("send").disabled = true; say("Sending\u2026"); try { const r = await fetch("/corners?code=" + code, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(plan) }), j = await r.json(); if (!j.ok) throw new Error(j.error); $("start").hidden = $("done").hidden = true; say("Sent. Look at the computer: the room is in your house."); }
+    $("send").disabled = true; say("Sending\u2026"); try { const r = await fetch("/scan?code=" + code, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: pack(rooms.map(({ plan, frame }) => ({ plan, frame }))) }), j = await r.json(); if (!j.ok) throw new Error(j.error); $("start").hidden = $("done").hidden = true; say(`Sent. Look at the computer: the ${rooms.length > 1 ? "rooms are" : "room is"} in your house.`); }
     catch (e) { say("It was not sent: " + e.message + ". Is the phone on the same network as the computer? You can press Send again."); } finally { $("send").disabled = false; }
 };
 document.body.dataset.ready = "yes";
