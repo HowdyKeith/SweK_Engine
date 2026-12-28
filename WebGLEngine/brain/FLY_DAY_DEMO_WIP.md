@@ -8897,3 +8897,9 @@ A **late touch** is one after the first 10 s.
 **The claim,** KNOWING IT IS PAST PAYS: supported if Z1 and Z3 hold; refuted if PAST has no fewer late touches and finds the source in no more gardens; else undecided. How sure: 64 %.
 
 **What it will not say.** Anything of the early touches, which this rule does not reach. That a fly does this. And all that 37.5 says it will not.
+
+### 38.6 Between the registration and the run
+
+- **38.3 says that after the climb it casts back to where it last smelt anything. That is so only half the time.** A turn of its eyes from across the wind leaves it facing straight up the wind, with no side to go back from, so it casts to a first side of its own, the same one all flight: 30 cm beyond where it last smelt anything if that lies on that side, 30 cm from where it is if not. The practice fly did the same, so the fly stays as it was practised; the words were wrong. Whether it would do better turning to the side of the smell is not tried here.
+- The built fly is the practice's: fed the same made-up pictures, alarms and smells, both flew the same way to a billionth of a cm in 60 flights, in which the rule came into play 377 times.
+- Nothing registered has moved, and no run of section 38 has been flown or looked at.
