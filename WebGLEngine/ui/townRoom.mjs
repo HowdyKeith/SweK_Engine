@@ -196,7 +196,7 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
         const key = JSON.stringify(rooms.map((r) => [r.id, r.at, r.doors])) + !!palette; if (made && made.key === key) return made.level;
         const soups = rooms.map((r) => { const s = coloured(r.object); return { size: r.size, at: r.at, soup: r.doors.length ? { ...s, ...without(s, r.doors) } : s }; }), mine = made = { key, level: new Promise((done, fail) => {   // beside the page: it takes some seconds
             const w = new Worker(new URL("../world/roomLevelWorker.mjs", import.meta.url), { type: "module" }), no = (why) => { w.terminate(); if (made === mine) made = null; fail(new Error(why)); }; w.onerror = (e) => { e.preventDefault(); no(e.message || "it did not start"); };
-            w.onmessage = ({ data: d }) => { if (!d.ok) return no(d.why); w.terminate(); data.roomLevel = JSON.stringify(d.stats); done(d); }; w.postMessage({ rooms: soups, how: { name: data.roomGuest ? "Your host's house" : "My room", palette } });
+            w.onmessage = ({ data: d }) => { if (!d.ok) return no(d.why); w.terminate(); data.roomLevel = JSON.stringify(d.stats); done(d); }; w.postMessage({ rooms: soups, how: { name: data.roomGuest ? "Your host's house" : rooms.length > 1 ? "My house" : "My room", palette } });
         }) }; return mine.level;
     }
     /** What is left of the skin when the doorways are cut: of dots, the dots. */

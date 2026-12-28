@@ -5,9 +5,10 @@
 //   solid is a cell that the skin goes through; specks are dropped, pits of one cell filled; the floor is made flat; round it all there is a box, as high as the scan.
 //   WHERE THE SCAN SAW NOTHING IS STONE: columns of cells with neither floor nor anything over it, as far as they reach from the outside. Else there would be a passage behind every wall. What cannot be reached from inside is stone as well.
 // IN IT YOU ARE SMALL: a cell is as wide as half a player, so in a room of your own he is as tall as a cat that sits (35 cm), climbs onto the bed and walks under the table. At life size he would not have got between a bed and the wall.
+// A WHOLE HOUSE (2026-12-28, Keith: "Do all six"): rooms that stand at a door are one level, and it says which rooms can be got into and where one walks in it, by which two flies find each other (world/roomWays.mjs).
 // A house so large that its cells would be too many has larger ones. Pure. Gate: tools/ship/quakeRoom-selfcheck.mjs.
 "use strict";
-import { UNIT, DOT, HIGH, bodyGrid, BODIES, bspOf } from "./quakeBsp.mjs"; import { fromRoom, together } from "./roomSolid.mjs";
+import { UNIT, DOT, HIGH, bodyGrid, BODIES, bspOf } from "./quakeBsp.mjs"; import { fromRoom, together } from "./roomSolid.mjs"; import { walkOf } from "./roomWays.mjs";
 export const CELL = 0.1, WIDE = 110, LOW = 0.07, FLAT = 0.15;   // metres of a cell; cells across at most; what is lower than this is the floor, and what is lower than that says that there is one
 const SUBS = UNIT / DOT, PLAIN = [150, 146, 138];
 
@@ -55,6 +56,7 @@ export function levelOf(rooms, { cell = 0, name = "My room", fine = false } = {}
     // ---- the largest piece of it that a player gets about in; the rest is stone
     const G = bodyGrid({ nx, ny, nz, solid, unit: U }, BODIES[0]), free = G.solid.map((s) => 1 - s), done = new Uint8Array(free.length); let best = null, most = 0; for (let i = 0; i < free.length; i++) if (free[i] && !done[i]) { const f = flood(free, G.X, G.Y, G.Z, [i]); let k = 0; for (let j = i; j < f.length; j++) if (f[j]) { k++; done[j] = 1; } if (k > most) { most = k; best = f; } }
     if (most < 60 * K * K) throw new Error("there is no room to stand in this scan"); const cellOf = (i) => [i % G.X - 1, Math.floor(i / G.X) % G.Y - 1, Math.floor(Math.floor(i / G.X / G.Y) / G.per) - 1], open = solid.map((s) => 1 - s), first = []; for (let i = 0; i < best.length; i++) if (best[i]) first.push(at(...cellOf(i))); const reached = flood(open, nx, ny, nz, first); for (let i = 0; i < n; i++) if (!reached[i]) solid[i] = 1;
+    const ground = walkOf(G, best, nx, ny, U);
     // ---- places to stand: on something, with a little air about; the floor before the furniture, and as far from one another as they can be
     const stands = []; for (let i = G.X * G.Y; i < best.length; i++) if (best[i] && !best[i - G.X * G.Y]) { const [x, y] = cellOf(i), z = Math.floor(i / G.X / G.Y); let air = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) { const j = i + K * (a + G.X * b); if (best[j]) air++; } if (air >= 5) stands.push({ p: [U * (x + 0.5 - nx / 2), U * (y + 0.5 - ny / 2), (z - G.per) * HIGH], air, low: z - G.per <= 3 }); }
     if (!stands.length) throw new Error("there is no room to stand in this scan"); const spots = [], far = stands.map(() => Infinity), apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); const lows = stands.some((s) => s.low); let pick = 0, score = -Infinity; stands.forEach((s, i) => { const v = (s.low || !lows ? 1000 : 0) + 20 * s.air - Math.hypot(s.p[0], s.p[1]) / 8; if (v > score) { score = v; pick = i; } });
@@ -67,7 +69,9 @@ export function levelOf(rooms, { cell = 0, name = "My room", fine = false } = {}
         const light = axis === 2 ? (way > 0 ? 0.8 : 1.1) : axis === 0 ? 0.95 : 0.87; return PLAIN.map((v) => v * light);   // no colours: each side a little different, or one saw no corners
     };
     const light = lightOf({ nx, ny, nz, solid }, w), deep = coloured ? 0.55 : 1, paint = (x, y, z, axis, way) => { const c = colour(x, y, z, axis, way), k = 1 - deep + deep * light((x + cx) / U, (y + cy) / U, z / U, axis, way); return [Math.min(255, c[0] * k), Math.min(255, c[1] * k), Math.min(255, c[2] * k)]; };
-    return { nx, ny, nz, solid, unit: U, cell: w, light, paint, spots, size: [nx * w, nz * w, ny * w], entities: thingsIn(spots, name) };
+    // 2026-12-28 -- a house: which of its rooms one can get into, and where the middle of each is. One that no door leads to is stone
+    const halls = rooms.map((r) => { const mid = [(r.at.x - box.x) / w * U, (box.z - r.at.z) / w * U], a = r.at.turn * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), hx = 0.3 * (r.size[0] * c + r.size[2] * s) / w, hy = 0.3 * (r.size[0] * s + r.size[2] * c) / w, mx = mid[0] / U + nx / 2, my = mid[1] / U + ny / 2; let on = 0, all = 0; for (let y = Math.max(0, Math.floor(my - hy)); y < Math.min(ny, my + hy); y++) for (let x = Math.max(0, Math.floor(mx - hx)); x < Math.min(nx, mx + hx); x++) { all++; on += ground.open[x + nx * y]; } return { mid, half: [r.size[0] * U / w / 2, r.size[2] * U / w / 2], turn: r.at.turn, open: on > 0.12 * all }; });
+    return { nx, ny, nz, solid, unit: U, cell: w, light, paint, spots, walk: ground, halls, size: [nx * w, nz * w, ny * w], entities: thingsIn(spots, name) };
 }
 
 /** LIGHT AND SHADOW (2026-12-28, Keith: "a better room level"): how light it is on a wall, 1 being plain, darker where little of the room is to be seen from it (corners, under the table) and where a lamp under the middle of the ceiling does not reach.

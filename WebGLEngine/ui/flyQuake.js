@@ -42,7 +42,7 @@
 import { createFlyView } from "./flyTv.mjs";
 import { createReactor, createMover, STANDING, ASKEW } from "./flyReact.mjs";
 import * as Climb from "./flyClimb.mjs"; import * as Air from "./flyFlight.mjs";
-import { FIRST, SECOND, forTwo, seat } from "./flyQuakeSeat.js"; import { bodyOf, STROKES, SHADES } from "./flyQuakeBody.mjs"; import { createMatch, arenas, after, NAMES } from "./flyQuakeMatch.mjs"; import { createMemory } from "./flyMemory.mjs"; import { createCup, PLAIN, CUP_TO, CUP_LONG, CUP_REST } from "./flyCup.mjs";
+import { FIRST, SECOND, forTwo, seat } from "./flyQuakeSeat.js"; import { bodyOf, STROKES, SHADES } from "./flyQuakeBody.mjs"; import { createMatch, arenas, after, NAMES } from "./flyQuakeMatch.mjs"; import { createMemory } from "./flyMemory.mjs"; import { wayTo } from "../world/roomWays.mjs"; import { createCup, PLAIN, CUP_TO, CUP_LONG, CUP_REST } from "./flyCup.mjs";
 
 /** "-duel" in the page's address: two of them against each other. */
 const CUP = /[?&+\s-]cup\b/.test(decodeURIComponent((globalThis.location && location.search) || "")), DUEL = CUP || /[?&+\s-]duel\b/.test(decodeURIComponent((globalThis.location && location.search) || ""));
@@ -199,11 +199,14 @@ function look() {
 }
 
 /** In a match it goes to the other three times in four, more or less: Quake lets whoever plays hear where the other is. Which way, or null. */
-function hunt() { const r = Math.random() < fly.temper.hunts ? rival(false) : null; return r ? r.left + 50 * (Math.random() - 0.5) : null; }
+function hunt() {
+    fly.stretch = 0; const r = Math.random() < fly.temper.hunts ? rival(false) : null; if (!r) return null; if (room && room.walk && mapNow() === ROOM && !rival(true)) { const o = body(), w = wayTo(room.walk, o, fly.other.placed()); if (w && w.far > 24) { fly.stretch = w.far; fly.guided = (fly.guided || 0) + 1; return toward([w.p[0], w.p[1], o[2]]).left + 6 * (Math.random() - 0.5); } }   // 2026-12-28 -- in your house: through the door and round the sofa (world/roomWays.mjs)
+    return r.left + 50 * (Math.random() - 0.5);
+}
 function think() {
     if (!ready()) return; const now = SV.server.time, dt = fly.at === null ? 0 : now - fly.at; if (dt < 0) { fly.at = fly.moved = null; return; } if (fly.at !== null && dt < LOOK - 0.004) return; fly.at = now;   // the game's own clock, which goes slower than ours where the pictures take long
     look(); fly.looks++; const alive = me.health > 0; if (alive) { level().note(body(), dt); spot(); } else if (fly.lived) { level().died(body()); fly.keep(); } fly.lived = alive;
-    if (!fly.shot && !fly.flight && (now >= fly.until || fly.until > now + 5)) { if (!fly.walking) fly.row = 0; fly.walking = !fly.walking; if (weak()) fly.walking = true; fly.until = now + (fly.walking ? WALK : STAND); fly.moved = null; if (fly.driving && fly.walking && alive && Math.random() < (DUEL ? fly.temper.wings : WINGS) && takeOff(hunt() ?? roam() ?? 60 * (Math.random() - 0.5))) { /* and off, for no reason but its own */ } else if (fly.climb && fly.driving && fly.walking) { if (Math.random() < 0.1 && !over()) letGo(fly.climb.n.map((x) => 60 * x)); else turn(hunt() ?? roam() ?? 100 * (Math.random() - 0.5)); } else if (fly.driving && fly.walking && alive) { const h = hunt() ?? roam(); if (h !== null) turn(h); } }
+    if (!fly.shot && !fly.flight && (now >= fly.until || fly.until > now + 5)) { if (!fly.walking) fly.row = 0; fly.walking = !fly.walking; if (weak()) fly.walking = true; fly.until = now + (fly.walking ? WALK : STAND); fly.moved = null; if (fly.driving && fly.walking && alive && Math.random() < (DUEL ? fly.temper.wings : WINGS) && takeOff(hunt() ?? roam() ?? 60 * (Math.random() - 0.5))) { /* and off, for no reason but its own */ } else if (fly.climb && fly.driving && fly.walking) { if (Math.random() < 0.1 && !over()) letGo(fly.climb.n.map((x) => 60 * x)); else turn(hunt() ?? roam() ?? 100 * (Math.random() - 0.5)); } else if (fly.driving && fly.walking && alive) { const h = hunt() ?? roam(); if (h !== null) turn(h); if (h !== null && fly.stretch) fly.until = now + Math.min(2 * WALK, 0.15 + fly.stretch / (PACE * CL.forwardspeed.value) + Math.abs(h) / 300); } }
     const m = edict().v_float, moves = Math.hypot(m[PR.entvars.velocity], m[PR.entvars.velocity1], m[PR.entvars.velocity2]) > 5; const yaw = me.angles[1], turns = yaw !== fly.faced || !!(fly.eye && !fly.eye.there); fly.faced = yaw; fly.still = moves || turns || (fly.driving && (fly.left || fly.walking || fly.shot || fly.nod || fly.flight)) ? 0 : fly.still + 1;   // you drive: whenever you stand still
     if (fly.still) fly.stood++; else for (const r of Object.values(reactors)) r.reset();
     if (fly.still && !fly.left) for (const [i, name] of ["ahead", "left", "right"].entries()) {

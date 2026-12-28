@@ -115,6 +115,7 @@ Needs: steps 4 and 7 working.
 - [ ] With your room in the house, **Big screen** shows a tick, **Quake in my scanned room**. Tick it and press **Fly in Quake**. The level takes some seconds to make, and the town goes on meanwhile. It is your room, in its colours, with shadow under the tables and in the corners, and you are as small in it as a cat.
 - [ ] You can stand on the bed and the table, and walk under the table. Walls stop you. Look for holes, blocks where there is nothing, places that are shut off, and beds or tables that are not flat on top. The blocks are 5 cm; if everything looks coarser, note that.
 - [ ] With the tick still set, press **Fly against fly**: they fight in your room.
+- [ ] With two or more rooms that stand at a door, the tick says **Quake in my whole house**. Press **Flies' cup**: the level is all your rooms, and the flies come through the doorways to each other. Look for a doorway they get stuck in. If the panel says a room was left out, note which, and how wide its door is.
 - [ ] In **My room** press **Download as a Quake level (.bsp)**. In another Quake, put it in `id1/maps` and type `map myroom`.
 
 ## 11. A friend on another computer
