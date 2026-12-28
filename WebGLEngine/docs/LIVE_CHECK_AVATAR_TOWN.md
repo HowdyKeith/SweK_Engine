@@ -123,7 +123,18 @@ Needs: your own Skyrim, Fallout 3, New Vegas or Fallout 4, in a window or border
 - [ ] Click in another window: nothing is pressed there. That is also how you take the game back.
 - [ ] If the view does not turn at all, the game does not hear it. If the game runs as administrator, start SweK as administrator too, and try again. Note what the panel says.
 
+## 14. The fly flies in Skyrim or Fallout
+Needs: Skyrim, Fallout 3, New Vegas or Fallout 4, in a window or borderless, and a save you do not mind. No mod. Never tried in any of them. Outdoors is best: the game's free camera goes through walls.
+- [ ] In the game, leave your character somewhere safe, for it stays behind. Open the console (the key left of 1), type `tfc`, press Enter, close the console, and look straight ahead.
+- [ ] In Skyrim, if the camera is very fast, type `sucsm 5` in the console as well. A smaller number is slower.
+- [ ] In Avatar Town press **Big screen**, **Fly eyes**, and choose the game's window. Tick **The fly jumps at what grows**, choose **Fly about (free camera)**, press **Let it press keys**, and click in the game within five seconds.
+- [ ] The view turns to and fro, then up and down, for some seconds. Then it flies: straight stretches with quick turns. The panel says "It flies". If it says "and stays level", note that: it could not tell how far the mouse looks up and down.
+- [ ] It turns away from trees, rocks and walls that come near. Note how often it goes through something.
+- [ ] It does not go into the ground for long, or up and up.
+- [ ] Click in another window to take the game back. Type `tfc` again to be your character.
+
 ## Known, not faults
+- With the free camera the fly now and then goes through a wall, above all indoors: in Quake with its walls switched off, as a stand-in, it was mostly outside the level within half a minute. Slower, it did better.
 - Four of LibreQuake's levels (e1m4, e1m5, e2m4, e2m5) do not load in WebQuake, with or without the fly.
 - In Quake the fly dies more often than the first one did, for it now finds its way to where the monsters are. It should hardly ever fall into lava.
 - In Skyrim or Fallout it may not find out how far the mouse turns while you swim, for the whole view sways. Start it on land.
