@@ -8790,3 +8790,42 @@ The birch as in 35.4, dry, eyes open at 32 looks a lens, but **40 s** and not 25
 - It is not free. In 6055 ROUND found the source at 26.1 s, and BACK, gone down the wind, was turned by its eyes again and did not find it in 40 s. In 6045 both found it, BACK 5 s later.
 - All 8 touches came before any way down the wind, 6 of them within 4.1 s, so nothing in this round could have helped there. Those are now what is left at the birch: 8 of the 10 flights of BACK that failed.
 - The run was started twice. The first start did not keep its finished flights; it was stopped after about a minute, before any line was written or looked at, and started again with `--part`.
+
+## 37. STAGE 14f REGISTRATION: turning sooner at the birch (2026-12-28, written after the practice of 37.2 and before any of its code is in the tree; Keith: "Work on early touches")
+
+### 37.1 Why, and what is published
+
+8 of the 10 flights of 36 that failed touched the birch, 7 of them within 10 s. Nine such flights of 35 and 36 were flown again and read tick by tick. They skirt the ragged edge of the crown. In some the flow of the eyes stood at 8 to 10 for up to a second, under the 12 at which the fly turns, until a leaf was a few cm off. In others the fly had turned in time and then flew straight across the wind along that edge into the next branch: one leaf dead ahead gives almost no flow (1.5 to 4). That expansion seen by the eye sets off a fruit fly's turns, and which side it is on sets their direction, is published (Tammero and Dickinson 2002, doi 10.1242/jeb.205.3.327). The threshold is 14a's and not measured in a fly; the lower one, and the way back out, are ours.
+
+### 37.2 Seen before this was written (practice, a scratch script outside the tree; eyes open, 8 looks a lens)
+
+- On the nine gardens above, 7 s: BACK touched in 9. Going out at a slant of 30 degrees down the wind: 6. Turning at a flow of 8 and not 12: 3. Both: 1.
+- Both on 12 fresh gardens (seeds 49 to 65), 40 s: touches 2 against BACK's 3, the source in 7 and 7, and about 3 to 4 s later. Not good enough, and dropped.
+- The version of 37.3, on the nine and three of those twelve, 7 s: 3 touches of 12, all by a leaf head on. A threshold of 6 was no better in kind (2).
+- Then nothing more was changed, and it flew in 16 fresh gardens (seeds 66 to 89), 40 s: touches 4 against BACK's 8, in the first 10 s 0 against 4; the source in 9 against 8, some 3 s later. Three gardens where BACK found the source were lost and four won.
+
+### 37.3 What is built
+
+**WARY** is 36's BACK with two things changed. Its eyes turn it at a flow of 8, not 12. And when they have turned it, the first 15 cm across the wind of its way out go at 45 degrees down the wind, so that it backs off 15 cm; the rest of the 60 go straight across as before, and the way up is 15 cm longer, 75.
+
+### 37.4 The runs (none flown or looked at)
+
+- The birch as in 36.4, dry, eyes open at 32 looks a lens, **40 s**, in the first 40 gardens from seed 7001 whose SEES flight without a picture touches the birch within 25 s: BACK and WARY, 80 flights.
+- Open air, no birch, eyes open, dry, 25 s: WARY on seeds 7501 to 7512, 12 flights. Not practised.
+
+An **early touch** is one in the first 10 s.
+
+### 37.5 Forecasts
+
+| id | forecast | how sure |
+|---|---|---|
+| V1 | WARY has at least 4 early touches fewer than BACK | 76 % |
+| V2 | WARY has at most 6 early touches of 40 | 88 % |
+| V3 | WARY finds the source in at most 2 gardens fewer than BACK | 76 % |
+| V4 | WARY touches the birch, early or late, in at most 12 of 40 | 88 % |
+| V5 | Where both find the source, WARY's middle find is at least 1 s later than BACK's | 88 % |
+| V6 | In open air its eyes turn WARY in at most 3 of 12 flights | 80 % |
+
+**The claim,** TURNING SOONER PAYS: supported if V1 and V3 hold; refuted if WARY has no fewer early touches than BACK; else undecided. How sure: 60 %.
+
+**What it will not say.** That WARY finds the source more often: practice does not show it. That a fly's threshold is 8. And all that 36.5 says it will not.
