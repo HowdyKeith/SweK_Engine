@@ -25,6 +25,7 @@
 // from browser to browser. Here they only find each other: `screen` in a step is { show: { id, what } or null, mail: [{ to, id, kind, sdp }] }, and in the answer { on: { by, id, what, name } or null, mail: [{ from,
 // id, kind, sdp }] }. Only whoever shows may offer a picture, and only to people in the town; everybody else may write to them alone, so no page can be made to call another by a third. Where a network lets no
 // direct link through, the page that shows hands in single pictures (JPEG) and the others fetch them: the newest one is kept, in memory, until the next.
+// 2026-12-28 -- a fly in Quake or Doom says five numbers more, show.fly and on.fly, for the big one on its pedestal (world/townFlyStand.mjs's tellOf): held to numbers here, and anything else is left out.
 const GONE = 9000, MOST = 8, ROOMS = 24, KEEP = 40, rooms = new Map();
 // a path on this bridge only: "//host/a.glb" is another site's address, and one that climbs is nobody's
 const num = (v, lo, hi) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : 0), text = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, " ").trim().slice(0, n);
@@ -65,17 +66,18 @@ function labOut(r, p, see, now) {
 
 // ---- the big screen
 const SCREEN = { MAIL: 8, BOX: 24, SDP: 16000, PICTURE: 400000, EVERY: 90, WAIT: 4000 }, SHOWN = new Set(["webcam", "window", "film", "pinball", "quake", "doom"]), sdpOf = (v) => (typeof v === "string" && v.length <= SCREEN.SDP && /^v=0\r?\n[\x20-\x7e\r\n]*$/.test(v) ? v : ""), manOf = (r, n) => [...r.folk.values()].find((q) => q.n === n) || null;
+const flyOf = (what, v) => ((what === "quake" || what === "doom") && Array.isArray(v) && v.length === 5 && v.every(Number.isFinite) ? [...v.slice(0, 3).map((x) => num(x, -1, 1)), v[3] ? 1 : 0, Math.floor(num(v[4], 0, 1e6))] : null);
 /** Whoever shows something and has gone shows nothing any more; those who wait for its next picture are told. */
 function screenOff(r) { const S = r.screen; r.screen = null; if (S) for (const w of [...S.waiting]) w(null); }
 /** One page's word about the screen: what it shows to everybody, and its letters. */
 function screenIn(r, p, d) {
     const s = d.show && typeof d.show === "object" && runOf(d.show.id) && SHOWN.has(d.show.what) ? d.show : null; if (r.screen && r.screen.by === p.n && !(s && r.screen.id === s.id)) screenOff(r); if (s && !r.screen) r.screen = { by: p.n, id: s.id, what: s.what, n: 0, picture: null, at: 0, asked: 0, waiting: new Set() };
-    const S = r.screen; if (!S) return; for (const l of Array.isArray(d.mail) ? d.mail.slice(0, SCREEN.MAIL) : []) {
+    const S = r.screen; if (!S) return; if (S.by === p.n) S.fly = flyOf(S.what, s.fly); for (const l of Array.isArray(d.mail) ? d.mail.slice(0, SCREEN.MAIL) : []) {
         if (!l || typeof l !== "object" || l.id !== S.id) continue; const mine = S.by === p.n, needs = l.kind === "offer" || l.kind === "answer", sdp = needs ? sdpOf(l.sdp) : ""; if (needs && !sdp) continue; if (!(mine ? /^(offer|bye)$/ : /^(want|answer|slow|bye)$/).test(String(l.kind))) continue;
         const to = manOf(r, mine ? l.to : S.by); if (!to || to === p) continue; to.box = to.box || []; to.box.push({ from: p.n, id: S.id, kind: l.kind, ...(sdp ? { sdp } : {}) }); if (to.box.length > SCREEN.BOX) to.box.shift();
     }
 }
-const screenOut = (r, p) => ({ on: r.screen ? { by: r.screen.by, id: r.screen.id, what: r.screen.what, name: manOf(r, r.screen.by).name } : null, mail: (p.box || []).splice(0).filter((l) => r.screen && l.id === r.screen.id) });
+const screenOut = (r, p) => ({ on: r.screen ? { by: r.screen.by, id: r.screen.id, what: r.screen.what, name: manOf(r, r.screen.by).name, ...(r.screen.fly ? { fly: r.screen.fly } : {}) } : null, mail: (p.box || []).splice(0).filter((l) => r.screen && l.id === r.screen.id) });
 /** Who asks, or null: only somebody who is in this town, by the secret of their own page. */
 const memberOf = (room, key) => { const r = rooms.get(roomOf(room)), p = r && r.folk.get(String(key || "")); return p ? { r, p } : null; };
 /** A picture handed in by the page that shows: the newest is kept, and whoever waited for it has it. */

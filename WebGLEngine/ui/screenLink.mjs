@@ -3,11 +3,11 @@
 //
 // The two pages find each other through the step every page of a town sends anyway (ui/townFriends.mjs, ai-bridge/routes/town.js): out() is what this page has to say, in() what it is told. WHOEVER WATCHES
 // ASKS: a page that sees something is on writes "want" to the page that shows it, that one answers with an offer, and it with an answer, one letter each way, so nothing has to arrive in order. What does
-// not come within WAIT is asked for the slow way. THE TWO COMPUTERS SEE EACH OTHER'S INTERNET ADDRESS, as with any direct video, and to learn their own they ask a public server (STUN, Google's, as this
+// not come within WAIT is asked for the slow way. A fly in a game says a few numbers with it, `fly`, for the big fly on the pedestal (2026-12-28, world/townFlyStand.mjs's tellOf). THE TWO COMPUTERS SEE EACH OTHER'S INTERNET ADDRESS, as with any direct video, and to learn their own they ask a public server (STUN, Google's, as this
 // engine's other calls do); the panel says so. Every offer carries a sound track, silent or not, so that ticking the microphone changes nothing between them. Gate: tools/ship/screenLink-selfcheck.mjs.
 "use strict";
 
-export const WAIT = 12000, GATHER = 2500, LOST = 8000, SHAKY = 5000;   // ms: for a direct link to stand; for a page to learn its own addresses; without a picture before it is called lost; of a broken link before it is asked for anew
+export const WAIT = 12000, GATHER = 2500, LOST = 8000, SHAKY = 5000, STALE = 2500;   // ms: for a direct link to stand; for a page to learn its own addresses; without a picture before it is called lost; of a broken link before it is asked for anew; before what was last said of a fly no longer holds
 export const EACH = 2.5e6, ALL = 9e6, LEAST = 3e5;   // bits a second: what one friend gets, what leaves this computer at the most, and never less than
 export const SLOW = Object.freeze({ wide: 960, quality: 0.62, pause: 180 }), STUN = Object.freeze([{ urls: "stun:stun.l.google.com:19302" }]);
 /** How fast each of n friends is sent the picture. */
@@ -18,9 +18,9 @@ export const gathered = (pc, most = GATHER) => new Promise((done) => { if (pc.ic
 
 /**
  * onTheirs(seen or null): what a friend shows has changed: { id, name, what, way, stream, picture }, way being "" on its way, "direct", "slow" or "lost". onMine(): who sees yours has changed.
- * grab() -> a JPEG of what you show, or null. send({ id, blob }) -> { ok, watching }. next({ id, after }) -> { picture: Blob, n } or { over } or {}.
+ * grab() -> a JPEG of what you show, or null. send({ id, blob }) -> { ok, watching }. next({ id, after }) -> { picture: Blob, n } or { over } or {}. fly() -> what to say of the fly in the game you show, or null.
  */
-export function createScreenLink({ Peer = globalThis.RTCPeerConnection, clock = () => performance.now(), pause = (ms) => new Promise((r) => setTimeout(r, ms)), onTheirs = () => {}, onMine = () => {}, grab = async () => null, send = async () => ({}), next = async () => ({}), wait = WAIT, gather = GATHER, lost = LOST } = {}) {
+export function createScreenLink({ Peer = globalThis.RTCPeerConnection, clock = () => performance.now(), pause = (ms) => new Promise((r) => setTimeout(r, ms)), onTheirs = () => {}, onMine = () => {}, grab = async () => null, send = async () => ({}), next = async () => ({}), fly = () => null, wait = WAIT, gather = GATHER, lost = LOST } = {}) {
     let mine = null, shared = false, you = 0, taken = "", post = [], sent = 0, seen = null, refused = "", pumping = false; const peers = new Map(), slow = new Set(), write = (to, id, kind, sdp) => { post.push({ to, id, kind, ...(sdp ? { sdp } : {}) }); }, close = (pc) => { if (pc) { pc.onconnectionstatechange = pc.ontrack = null; try { pc.close(); } catch (e) {} } };
     // ---- you show something
     /** Shares the way out between those who watch, and says what to give up first when it is not enough: a window its smoothness, a face its sharpness. */
@@ -63,13 +63,15 @@ export function createScreenLink({ Peer = globalThis.RTCPeerConnection, clock = 
         show(s) { alone(); mine = s ? { ...s, id: "" } : null; shared = false; taken = ""; if (mine) drop(true); onMine(); },
         share(on) { if (!mine || !!on === shared) return; alone(); shared = !!on; taken = ""; if (shared) mine.id = newId(); onMine(); },
         get shared() { return shared; }, get taken() { return taken; }, get theirs() { return seen; }, /** How many are being sent yours. */ get watching() { return [...peers.values()].filter((e) => e.up).length + slow.size; }, peers, slow,
+        /** What was last said of the fly in the game a friend shows, or null: also when the town has not answered for a while, or it would go on shooting. */ get fly() { return seen && clock() - seen.told < STALE ? seen.fly : null; },
         /** For whoever would rather not see what a friend shows; watch() looks again. */
         refuse() { if (seen) { refused = seen.id; drop(true); } }, watch() { refused = ""; }, get refused() { return !!refused; },
-        out() { const mail = post.slice(0, 8); sent = mail.length; return { show: shared && mine ? { id: mine.id, what: mine.what } : null, mail }; },
+        out() { const mail = post.slice(0, 8); sent = mail.length; const f = shared && mine ? fly() : null; return { show: shared && mine ? { id: mine.id, what: mine.what, ...(f ? { fly: f } : {}) } : null, mail }; },
         in(a, n, folk) {
             post.splice(0, sent); sent = 0; you = n; if (!a) return; for (const l of Array.isArray(a.mail) ? a.mail : []) read(l); for (const k of [...peers.keys(), ...slow]) if (!folk.has(k)) forget(k);
             const on = a.on, other = on && on.by !== you, was = taken; taken = shared && other ? String(on.name) : ""; if (was !== taken) { if (taken) alone(); onMine(); } if (on && refused && refused !== on.id) refused = ""; if (!on) refused = "";
             const want = other && !mine && on.id !== refused ? on : null; if (seen && (!want || want.id !== seen.id)) drop(false); if (want && !seen) { seen = { id: want.id, by: want.by, what: want.what, name: String(want.name), way: "", pc: null, stream: null, picture: null, at: 0, shaky: 0, stood: false }; onTheirs(seen); ask(); } else if (seen && want && seen.name !== want.name) { seen.name = String(want.name); onTheirs(seen); }
+            if (seen) { seen.fly = want.fly || null; seen.told = clock(); }
             if (seen && !seen.way && clock() - seen.at > wait) crawl(); else if (seen && seen.shaky && clock() - seen.shaky > SHAKY) broken(seen);
         },
         /** The town is left, or the others are. */
