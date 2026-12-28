@@ -8835,3 +8835,24 @@ An **early touch** is one in the first 10 s.
 - **37.3 says it backs off 15 cm; it is 11.** The slant ends when it has gone 15 cm across, but the first 100 ms after any turn of the eyes are flown straight (35.3), and that is part of the 15. The practice fly did the same, so the fly stays as it was practised; the words were wrong. The way up is 75 cm, as written.
 - The built fly is the practice's: fed the same made-up pictures, alarms and smells, both flew the same way to a billionth of a cm in 60 flights with 611 turns on the flow.
 - Nothing registered has moved, and no run of section 37 has been flown or looked at.
+
+### 37.7 RESULT (one run, 2026-12-28, `brain/flyDay-stage14f.node.json`, committed unread at 8c353a8e8)
+
+92 of 92 runs, 135 minutes. **6 of 6 held. TURNING SOONER PAYS SUPPORTED,** with V1 exactly on its line.
+
+| id | result | what came out | how sure I was |
+|---|---|---|---|
+| V1 | **HELD** | Touches in the first 10 s: WARY 2, BACK 6; four fewer were asked for | 76 % |
+| V2 | **HELD** | WARY has 2 early touches of 40 | 88 % |
+| V3 | **HELD** | The source: WARY 34, BACK 31 of 40; two fewer were allowed | 76 % |
+| V4 | **HELD** | WARY touches the birch, early or late, in 5 of 40 (BACK in 8) | 88 % |
+| V5 | **HELD** | Of the 27 gardens where both find it, the middle find is WARY's 21.44 s, BACK's 20.22 s | 88 % |
+| V6 | **HELD** | In open air its eyes turn WARY in 0 of 12, and it finds the source in all 12 | 80 % |
+
+**What was seen besides (not registered).**
+
+- The lines set before were met, but the numbers are small. Early touches: 5 gardens where only BACK touches (7003, 7004, 7006, 7022, 7040), 1 where only WARY does (7037), 1 where both do (7058). By chance alone a split at least that uneven, either way, comes up in 22 of 100.
+- That WARY finds the source more often is NOT shown. It gains 7 gardens (7004, 7006, 7015, 7019, 7022, 7039, 7040) and loses 4 (7028, 7035, 7037, 7042); a split at least that uneven comes up in 55 of 100 by chance.
+- It costs time. Where both find it, garden by garden, WARY is later in 19 of 27 and sooner in 8; the middle difference is 1.72 s.
+- What is left at the birch. WARY's two early touches: in 7037 it went round once and its eyes said nothing more until it touched, 5.4 s later; in 7058 they turned it 0.34 s before the touch, too late. Its three late ones (7003, 7028, 7035) came at 14 to 25 s, upwind of the trunk, where it casts on the source's side of the crown; BACK found the source in the last two.
+- The sixth failure of WARY, 7042, touched nothing: it ended 99 cm across the wind after three ways round.
