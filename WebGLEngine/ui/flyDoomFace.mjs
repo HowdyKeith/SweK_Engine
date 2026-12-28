@@ -37,7 +37,7 @@ export function wear(wad, sheet, pal = null) {
     const lumps = lumpsOf(wad); if (!lumps) return 0; const own = lumps.get("PLAYPAL"), P = own ? wad.slice(own.at, own.at + 768) : pal; if (!P) return 0; let done = 0;
     FACES.forEach((name, i) => {
         const l = lumps.get(name); if (!l || l.size < 16) return; const v = new DataView(wad.buffer, wad.byteOffset + l.at, l.size), w = v.getInt16(0, true), h = v.getInt16(2, true); if (w < 8 || w > 64 || h < 8 || h > 64 || 8 + 4 * w + 6 * w > l.size) return;
-        const cols = columnsOf(sheet, i, w, h, P), room = () => 8 + 4 * w + cols.reduce((a, c) => a + (c.pixels.length ? c.pixels.length + 5 : 1), 0); while (room() > l.size) cols.reduce((a, c) => (c.top + c.pixels.length > a.top + a.pixels.length ? c : a)).pixels.pop();   // too much for it: the mouth is a little shorter
+        const cols = columnsOf(sheet, i, w, h, P), end = (c) => (c.pixels.length ? c.top + c.pixels.length : -1), room = () => 8 + 4 * w + cols.reduce((a, c) => a + (c.pixels.length ? c.pixels.length + 5 : 1), 0); while (room() > l.size) cols.reduce((a, c) => (end(c) > end(a) ? c : a)).pixels.pop();   // too much for it: the mouth is a little shorter. Of a column that has something left: one emptied from the top down was once asked for more for ever (2026-12-28, a face of 88 bytes)
         let at = 8 + 4 * w; cols.forEach((c, x) => { v.setInt32(8 + 4 * x, at, true); if (c.pixels.length) { const o = l.at + at; wad[o] = c.top; wad[o + 1] = c.pixels.length; wad[o + 2] = c.pixels[0]; wad.set(c.pixels, o + 3); wad[o + 3 + c.pixels.length] = c.pixels[c.pixels.length - 1]; at += c.pixels.length + 4; } wad[l.at + at++] = 255; }); done++;
     }); return done;
 }

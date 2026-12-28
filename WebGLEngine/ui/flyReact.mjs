@@ -59,9 +59,9 @@ export function createReactor({ fov = 90, block = 1, rf = RF, step = STEP, more 
         get still() { return calm > 0; },
         set fov(v) { wide = v; }, reset: settle,
         push(rgba, w, h, dt) {
-            if (dt > 0.5) { settle(); owed = 0; return null; }   // the page stood still: what is new is not motion
+            if (dt > 0.5) { settle(); owed = 0; quiet = Math.max(0, quiet - dt); return null; }   // the page stood still: what is new is not motion
             owed += dt; if (owed < step * 0.9) return null; const passed = owed; owed = 0; quiet = Math.max(0, quiet - passed);
-            const n = block, sharp = w, tall = h; w = Math.floor(w / n); h = Math.floor(h / n);
+            const n = block, sharp = w, tall = h; w = Math.floor(w / n); h = Math.floor(h / n); if (w < 4 || h < 4) return null;   // 2026-12-28 -- a window more than eight times as wide as it is high: too little of a picture for the model, which said so by throwing, in the town's own loop
             if (w + "x" + h !== size) { size = w + "x" + h; model = createModel({ w, h, params: P }); settle(); }
             const grey = new Float32Array(sharp * tall), data = new Float32Array(w * h); for (let i = 0; i < grey.length; i++) grey[i] = 0.2126 * rgba[4 * i] + 0.7152 * rgba[4 * i + 1] + 0.0722 * rgba[4 * i + 2];
             if (watch && !stands(grey, sharp, tall)) { settle(); return null; }
