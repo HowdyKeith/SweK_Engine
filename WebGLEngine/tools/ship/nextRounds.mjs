@@ -6942,6 +6942,13 @@ export const NEXT_ROUNDS = [
         why: "They are the page's last choice for the guns without a fair fight, and its list points to the worst sight for them.",
     },
     {
+        id: "battleship-two-ships",
+        blocker: "OPEN -- REGISTERED 2026-12-28 (docs/BATTLESHIP-TWO-SHIPS.md): two battleships with an escort that stays by each: each of the page's three hands at all the guns against each of its four choices of attackers, eleven or twelve of them, the gunners softer than with one ship, and four pairs with no escorts; all four attacks; seeds 17401-17656; not yet flown",
+        what: "Two battleships have no fair number on the page: from the beam the attackers win nearly all and from the bow few. On practice seeds an escort by each ship evens the starts, and every pair has a setting that looks fair, several by little; 16 to 30 fights in 100 end by the clock.",
+        how: "Registered: sixty-four arms at 256 seeds, no engine or page change; which of the twelve are fair, whether two fights in three have a winner, whether the escorts help from the beam and whether they stay by their ships, by rules written first.",
+        why: "A visitor who chooses two ships now gets a fight that the start decides.",
+    },
+    {
         id: "battleship-two-escorts",
         blocker: "DONE -- read 2026-12-28 (docs/BATTLESHIP-TWO-ESCORTS.md, RESULT): valid; with two escorts that stay by their ship all twelve pairs are fair, nearly every fight has a winner and the escorts stay within 200 units; today's four are not fair (the attackers win 0 to 131 of 1024). ON THE PAGE since the same day (Keith: \"Put it on the page\"), for two escorts beside one ship",
         what: "One escort beside one ship stays by it and has a fair number for every pair. Two still go where the attackers go, and on practice seeds the attackers then hardly ever win and many fights end by the clock. Two that stay by their ship have a fair number for all twelve pairs there.",
