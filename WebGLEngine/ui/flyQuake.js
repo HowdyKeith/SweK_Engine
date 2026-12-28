@@ -13,6 +13,9 @@
 // IT FLIES (2026-12-28, Keith: "lets do all 5"; the flight is ui/flyFlight.mjs): off when it is startled, away from that side, when it is hurt with nothing to fire, and now and then for no reason; across the room, and down on a wall, a ceiling or the floor.
 // It does not shoot in the air, and its brain is not asked there: everything grows for a fly that flies. window.flyQuake.flies = false keeps it from it.
 // Measured the same day on 8 levels, a minute of the game on each with it and without: it reached 253 places and not 128, and died 3 times and not 7 (too few to say it helps). 32 flights, most of them two to four seconds; nearly all ended on a wall.
+// WHILE IT WALKS it notices only what hurts it. TRIED 2026-12-28 AND LEFT OUT (Keith: "lets do all 5", the third): walking straight on, whatever stands still slides outwards along lines known beforehand, so what slides another way moves by itself.
+// Recorded on LibreQuake: of what stood out most, 71% was alive on the 14 levels it was tuned on and 52% on 6 it had not seen (14 of 27; any place at random: 13%). Those had
+// monsters put near it: in three minutes of ordinary play (e0m1, e0m6, e0m4) it never fired at all. And 8 ms a look. Standing it is right 79% of the time.
 // ITS FACE (2026-12-27, Keith: "put in a fly head instead of human head"): the bar below shows the real fly's head where Quake has the man's, at each of his five states of health, hit, and with each power
 // (vendor/flybody/heads.png, tools/ship/flyHeadBake.mjs). The game's own files are not changed: the pictures are changed in its memory.
 // IT CLIMBS (2026-12-28, Keith: "can doom or quake allow our fly to either walk on walls or ceiling and rotate the view?"): it goes up the walls it comes to, over the ceilings and down again (ui/flyClimb.mjs), and the game's view and
