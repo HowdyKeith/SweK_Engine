@@ -1,5 +1,5 @@
 // WebGLEngine/tools/ship/flyQuake-selfcheck.mjs -- 2026-12-27 -- the gate for a fly living in Quake: ai-bridge/quakeHost.js, /quake/, the five views of ui/flyTv.mjs, and ui/flyQuake.js.
-// Run: node tools/ship/flyQuake-selfcheck.mjs. The game and the port are not SweK's: the rows with the real game run only with SWEK_QUAKE set to a folder that has them (about 40 s).
+// Run: node tools/ship/flyQuake-selfcheck.mjs. The game and the port are not SweK's: the rows with the real game run only with SWEK_QUAKE set to a folder that has them (about 80 s).
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -61,6 +61,16 @@ else {
         ok("!! and what it sees is on the screen", lit > 3000, String(lit));
         await p.screenshot({ path: path.join(home, "town.png") }); if (process.env.SHOT) { await p.evaluate(() => window.town.screen().large(true)); await p.waitForTimeout(1000); await p.screenshot({ path: process.env.SHOT }); await p.evaluate(() => window.town.screen().large(false)); }
         const gone = await p.evaluate(() => { window.town.screen().stop(); return !document.querySelector("iframe[title='A fly in Quake']"); });
+        await p.goto("about:blank");   // the town would take the time of the next game
+        {   // 2026-12-28 -- on the walls, on the game's own page: a level with walls enough, and what is asked at every frame of the game
+            const q = await browser.newPage({ viewport: { width: 640, height: 400 } }); q.on("pageerror", (e) => errors.push(e.message)); await q.goto(`http://localhost:${port}/quake/index.htm?-nosound +map e1m1`); await q.waitForFunction(() => window.flyQuake && window.flyQuake.looks > 3, null, { timeout: 60000 });
+            await q.evaluate(async () => { const M = await import("/ui/flyClimb.mjs"), L = window.L = { hangs: 0, up: 0, inside: 0, sky: 0, askew: 0, off: 0, high: 0 }, f = window.flyQuake, u = window.CL.BaseMove, r = window.V.CalcRefdef; window.CL.BaseMove = function () { u.apply(this, arguments); const e = window.SV.svs.clients[0].edict, c = f.climb; if (window.CL.cls.signon !== 4) return; if (window.SV.TestEntityPosition(e)) L.inside++; if (!c) return; L.hangs++; if (c.n[2] < -0.7) L.up++; const d = M.depth([-16, -16, -24], [16, 16, 32], c.n), t = window.SV.Move(c.o, [0, 0, 0], [0, 0, 0], c.o.map((v, k) => v - (d + 12) * c.n[k]), 1, e); if (t.fraction === 1) L.off++; if (M.skyAt(window.SV.server.worldmodel, t.endpos, c.n)) L.sky++; L.high = Math.max(L.high, Math.round(c.o[2])); };
+                window.V.CalcRefdef = function () { r.apply(this, arguments); const c = f.climb, e = f.eye; if (!c || !e || !e.there) return; const up = []; window.Vec.AngleVectors(window.R.refdef.viewangles, null, null, up); if (up.reduce((a, v, k) => a + v * c.n[k], 0) < 0.999) L.askew++; }; });
+            await q.waitForFunction(() => window.L.hangs > 120, null, { timeout: 60000 }).catch(() => {}); const l = await q.evaluate(() => ({ ...window.L, error: window.flyQuake.error || "" }));
+            ok("!! *** IT WALKS ON THE WALLS OF THE REAL GAME ***: always on something, never inside it nor on the sky, and the game's view has the wall for its floor", l.hangs > 120 && !l.inside && !l.sky && !l.off && !l.askew && !l.error, J(l));
+            await q.waitForFunction(() => window.flyQuake.climb, null, { timeout: 30000 }).catch(() => {}); const drop = await q.evaluate(async () => { const f = window.flyQuake, hung = !!f.climb; f.driving = false; await new Promise((r) => setTimeout(r, 4000)); const e = window.SV.svs.clients[0].edict.v_float; return [hung, !!f.climb, !!f.eye, e[window.PR.entvars.movetype], (e[window.PR.entvars.flags] & 512) > 0 || e[window.PR.entvars.velocity2] < 0, window.CL.state.viewangles[0]]; }); ok("!! take over while it hangs there, and you fall to the floor on your feet", J(drop) === "[true,false,false,3,true,0]", J(drop));
+            await q.close();
+        }
         ok("stopping the screen ends the game; no page errors", gone && !errors.length, J(errors.slice(0, 3)));
     } finally { if (browser) await browser.close(); server.kill(); fs.rmSync(home, { recursive: true, force: true }); }
 }
