@@ -6942,6 +6942,13 @@ export const NEXT_ROUNDS = [
         why: "They are the page's last choice for the guns without a fair fight, and its list points to the worst sight for them.",
     },
     {
+        id: "battleship-two-ships-league",
+        blocker: "OPEN -- REGISTERED 2026-12-28 (docs/BATTLESHIP-TWO-SHIPS-LEAGUE.md): two battleships with an escort that stays by each, the trained GPU Brain at all the guns, green, against eleven and against twelve of the league-trained pilot's; all four attacks; seeds 18701-18956; not yet flown",
+        what: "The page sets twelve of the league-trained pilot's against the GPU Brain with two ships and two escorts. That passed exactly at the limit: from the stern the ships win 24 of 256, the least that counts. Eleven was evener in all on practice seeds, but hardly better from the stern.",
+        how: "Registered: eight arms at 256 seeds, no engine or page change; whether eleven are fair, whether twelve are again, which is the safer, whether two fights in three have a winner and whether the escorts stay by their ships, by rules written first.",
+        why: "It is the thinnest pass among the numbers the page sets for two ships.",
+    },
+    {
         id: "battleship-two-ships-eleven",
         blocker: "DONE -- read 2026-12-28 (docs/BATTLESHIP-TWO-SHIPS-ELEVEN.md, RESULT): valid; eleven are fair (the ships win 374 of 1024 and the attackers 424), 226 fights have no winner and the escorts stay by their ships. With an escort by each of two ships every one of the page's twelve pairs now has a fair number. ON THE PAGE since the same day (Keith: \"Put it on the page\"), for two escorts beside two ships",
         what: "With an escort by each of two battleships eleven of the page's twelve pairs are fair. The twelfth, the GPU Brain against twelve of the shipped pilot's, is not: the ships win 240 of 1024, where 256 are needed. Eleven were fair on practice seeds, by little from two starts.",
