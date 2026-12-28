@@ -38,16 +38,16 @@ export function createRoomFly(scene, { floor, worker = "/world/roomFlyWorker.mjs
         root, get fly() { return fly; }, get parts() { return parts; }, get surface() { return surface; }, get why() { return why; }, get pose() { return pose; }, ask, get on() { return fly ? onWhat(fly) : ""; },
         /** Where its middle is in the town, or null. */
         get at() { return root.visible ? { x: root.position.x, y: root.position.y, z: root.position.z } : null; },
-        /** rooms: ui/townRoom.mjs's; frame: where the house stands; cut: how high its walls are drawn, over its floor; folk: [{ n, x, z }], who walks in the town. on: whether there is to be a fly. Returns what it did. */
+        /** rooms: ui/townRoom.mjs's; frame: where the house stands; cut: how high its walls are drawn, over its floor; folk: [{ n, x, z }], who walks in the town, and { n, x, y, z, wide }, a hand of theirs. on: whether there is to be a fly. Returns what it did. */
         step(dt, { rooms, frame, cut, folk, on }) {
             if (!on || !rooms.length) { root.visible = false; return ""; } ask(); const town = frame.scale, now = rooms.map((r) => [r.id, r.at.x, r.at.z, r.at.turn, JSON.stringify(r.doors)].join()).join(";") + town.toFixed(3); quiet = now === wants ? quiet + dt : 0; wants = now;
             if (now !== mapped && !mapping && (quiet > 0.4 || !surface)) map(rooms, town, now); if (!parts || !surface) return "";
-            const middle = folk.map((p) => { const [x, z] = toHouse(p.x, p.z, frame); return { n: p.n, x, y: 0.85 / town, z }; }), room = { surface, high: (cut - 0.02 - FLY.rim) / town, town, folk: middle }; clock += dt; const did = live(fly, room, dt, rand, slid === null || fly.state !== "walk" ? 0 : slid); if (!fly.body) { root.visible = false; return did; }
+            const middle = folk.map((p) => { const [x, z] = toHouse(p.x, p.z, frame); return { n: p.n, x, y: p.y === undefined ? 0.85 / town : (p.y - floor) / town, z, wide: p.wide }; }), room = { surface, high: (cut - 0.02 - FLY.rim) / town, town, folk: middle }; clock += dt; const did = live(fly, room, dt, rand, slid === null || fly.state !== "walk" ? 0 : slid); if (!fly.body) { root.visible = false; return did; }
             pose = parts.mover.update(fly.state, fly.t, clock, { gait: fly.gait, seed: fly.seed, id: fly.state + fly.seed, step: dt }); slid = state === null ? 0 : Math.max(0, pose.slide - state) * FLY.size; state = pose.slide; dress();
             const b = fly.body, foot = [0, 1, 2].map((k) => b.p[k] - b.up[k] * surface.tall), [x, z] = fromHouse(foot[0], foot[2], frame), way = (v, to) => { const [u, w] = fromHouse(v[0], v[2], { ...frame, x: 0, z: 0, scale: 1, mid: [0, 0] }); return to.set(u, v[1], w); };
             root.position.set(x, floor + foot[1] * town, z); way(b.ahead, Z); way(b.up, Y); X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y); root.quaternion.setFromRotationMatrix(M.makeBasis(X, Y, Z)); under.visible = !fly.trip; root.visible = true; return did;
         },
-        hide() { root.visible = false; },
+        /** The floor is elsewhere: a headset has been told anew where it stands. */ ground(y) { floor = y; }, hide() { root.visible = false; },
         leave() { over = true; scene.remove(root); dim.dispose(); under.material.dispose(); if (parts) { for (const o of [parts.body, ...parts.wings.flat()]) { o.geometry.dispose(); if (o.dispose) o.dispose(); } parts.skeleton.dispose(); parts.skin.dispose(); parts.clear.dispose(); } },
     };
 }

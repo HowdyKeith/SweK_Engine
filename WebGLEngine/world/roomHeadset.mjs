@@ -5,7 +5,7 @@
 // meshObj() makes of the global mesh a thing to draw: its shape is real, its colours are made up. pack() and unpack() carry both from the headset to the computer (ai-bridge/phoneDoor.js).
 // flat: [{ label, up: whether it lies flat, points: [[x, y, z], ...] }], solid: [{ label, positions, indices }], all in one frame of metres with y up; eye: [x, y, z]. Pure. Gate: tools/ship/roomHeadset-selfcheck.mjs. NOT TRIED with a headset.
 "use strict";
-import { area, checkPlan, crossed, inside, squared } from "./roomCorners.mjs";
+import { area, checkPlan, crossed, inside, roomFaces, squared } from "./roomCorners.mjs";
 export const MOST = Object.freeze({ points: 500000, faces: 1000000, bytes: 24 * 1024 * 1024 }), JOIN = 0.6;   // metres between the ends of two walls that still meet
 const fail = (why) => { throw new Error(why); }, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), word = (l) => String(l || "").toLowerCase().trim();
 const TABLES = /^(desk|table)$/, NOT_THINGS = /^(wall|floor|ceiling|door|window|global mesh|invisible wall|inner wall.*|opening|wall art)$/;
@@ -30,7 +30,19 @@ function rounds(walls) {
 /** Corners without the ones that say nothing: two in one place, or one on the way between two others. */
 function plain(c) { let out = c.filter((p, i) => far(p, c[(i + 1) % c.length]) > 0.05); out = out.filter((p, i) => { const a = out[(i + out.length - 1) % out.length], b = out[(i + 1) % out.length]; return Math.abs((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0])) > 0.03 * far(a, b); }); return out; }
 
-/** The plan of the room that `eye` is in. */
+/** Which way round the faces of a mesh are: 1 when they look into the room, -1 when out of it, by its floor and its ceiling; and its lowest and highest, the specks left out. */
+export function facing({ positions: P, indices }) {
+    const ys = [], n = P.length / 3; for (let i = 0; i < n; i++) ys.push(P[3 * i + 1]); ys.sort((a, b) => a - b); const y0 = ys[Math.floor(0.01 * n)], y1 = ys[Math.floor(0.99 * n)], tall = Math.max(0.5, y1 - y0); let up = 0;
+    for (let i = 0; i < indices.length; i += 3) { const [a, b, c] = [3 * indices[i], 3 * indices[i + 1], 3 * indices[i + 2]], m = (P[b + 2] - P[a + 2]) * (P[c] - P[a]) - (P[b] - P[a]) * (P[c + 2] - P[a + 2]), y = (P[a + 1] + P[b + 1] + P[c + 1]) / 3; if (y < y0 + 0.15 * tall) up += m; if (y > y1 - 0.1 * tall) up -= m; } return { way: up < 0 ? -1 : 1, y0, y1 };
+}
+/** 2026-12-28 -- the room for the fly that lives on its real walls (ui/roomFlyHere.mjs): { soup, base (how high its floor is), height, plan or null, real: whether it is the headset's own mesh }. */
+export function hereOf(flat, solid, eye) {
+    const mesh = wholeOf(solid); let plan = null, base = 0; try { plan = planOf(flat, solid, eye); base = plan.base; } catch (e) { if (!mesh) throw e; } if (!mesh) return { ...roomSoup(plan), base, height: plan.height, plan, real: false };
+    const f = facing(mesh), P = Float32Array.from(mesh.positions); if (!plan) base = f.y0; for (let i = 1; i < P.length; i += 3) P[i] -= base; const I = Uint32Array.from(mesh.indices); if (f.way < 0) for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; return { soup: { positions: P, indices: I }, base, height: plan ? plan.height : f.y1 - base, plan, real: true };
+}
+const roomSoup = (plan) => { const f = roomFaces(plan); return { soup: { positions: Float32Array.from(f.positions), indices: Uint32Array.from(f.indices) } }; };
+
+/** The plan of the room that `eye` is in. base, which is not told to anybody else: how high its floor is. */
 export function planOf(flat, solid, eye) {
     const from = (p) => p.points.map((q) => [q[0], q[2]]), high = (p) => p.points.reduce((s, q) => s + q[1], 0) / p.points.length, here = [eye[0], eye[2]], good = flat.filter((p) => p.points.length > 2 && p.points.every((q) => q.every(Number.isFinite))), lying = good.filter((p) => p.up);
     const floors = lying.filter((p) => word(p.label) === "floor"), around = floors.filter((p) => inside(from(p), ...here)), low = [...lying].filter((p) => !p.label).sort((a, b) => high(a) - high(b)), floor = around.sort((a, b) => Math.abs(eye[1] - 1.5 - high(a)) - Math.abs(eye[1] - 1.5 - high(b)))[0] || floors[0] || low[0] || null;
@@ -45,7 +57,7 @@ export function planOf(flat, solid, eye) {
     const things = [], put = (label, pts, y0, y1) => { if (NOT_THINGS.test(word(label)) || pts.length < 3) return; const b = boxRound(pts); if (!b || !inside(C, b.x, b.z) || y1 - y0 < 0.05 || things.some((t) => { const c = Math.cos(t.turn), s = Math.sin(t.turn), x = b.x - t.x, z = b.z - t.z; return Math.abs(x * c + z * s) < t.wide / 2 && Math.abs(z * c - x * s) < t.deep / 2 && Math.abs((t.low || 0) + t.high - y0 - y1) < 0.5; })) return; const low = y0 < 0.25 ? 0 : clamp(y0, 0, height - 0.05); things.push({ kind: TABLES.test(word(label)) ? "table" : "box", x: b.x, z: b.z, wide: clamp(b.wide, 0.05, 12), deep: clamp(b.deep, 0.05, 12), turn: b.turn, high: clamp(y1, low + 0.05, height), ...(low ? { low } : {}) }); };
     for (const m of solid) { const pts = [], ys = []; if (!m.label) continue; for (let i = 0; i + 2 < m.positions.length; i += 3) { pts.push([m.positions[i], m.positions[i + 2]]); ys.push(m.positions[i + 1] - base); } if (ys.length < 20000) put(m.label, pts, Math.min(...ys), Math.max(...ys)); }
     for (const p of lying) if (p !== floor && p.label) { const y = high(p) - base; if (y > 0.1 && y < height - 0.1) put(p.label, from(p), 0, y); }
-    return checkPlan({ corners: C, height, openings: openings.slice(0, 60), things: things.slice(0, 60) });
+    return Object.defineProperty(checkPlan({ corners: C, height, openings: openings.slice(0, 60), things: things.slice(0, 60) }), "base", { value: base });
 }
 
 /** All that the headset saw, as one mesh, or null: the global mesh, or what has no name. */
@@ -62,8 +74,8 @@ export function unpack(bytes) {
 
 /** The mesh as an OBJ with colours: made up, from which way it looks and where it is, so that its shape can be seen. It is turned inside out first if it looks out of the room, for nobody says which way round its faces are. */
 export function meshObj({ positions: P, indices }) {
-    const n = P.length / 3, N = new Float32Array(P.length), ys = []; for (let i = 0; i < n; i++) ys.push(P[3 * i + 1]); ys.sort((a, b) => a - b); const y0 = ys[Math.floor(0.01 * n)], y1 = ys[Math.floor(0.99 * n)], tall = Math.max(0.5, y1 - y0); let up = 0;
-    for (let i = 0; i < indices.length; i += 3) { const [a, b, c] = [3 * indices[i], 3 * indices[i + 1], 3 * indices[i + 2]], u = [0, 1, 2].map((k) => P[b + k] - P[a + k]), v = [0, 1, 2].map((k) => P[c + k] - P[a + k]), m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], y = (P[a + 1] + P[b + 1] + P[c + 1]) / 3; if (y < y0 + 0.15 * tall) up += m[1]; if (y > y1 - 0.1 * tall) up -= m[1]; for (const q of [a, b, c]) for (let k = 0; k < 3; k++) N[q + k] += m[k]; }
-    const s = up < 0 ? -1 : 1, out = ["# a room as a headset saw it, SweK Avatar Town"], r = (v) => String(Math.round(v * 1e4) / 1e4); for (let i = 0; i < n; i++) { const l = Math.hypot(N[3 * i], N[3 * i + 1], N[3 * i + 2]) || 1, [x, y, z] = [0, 1, 2].map((k) => s * N[3 * i + k] / l), h = (P[3 * i + 1] - y0) / tall, base = y > 0.7 && h < 0.06 ? [0.63, 0.48, 0.34] : y > 0.7 ? [0.55, 0.62, 0.68] : y < -0.7 && h > 0.85 ? [0.95, 0.95, 0.93] : [0.88, 0.86, 0.81], light = clamp(0.8 + 0.14 * y + 0.09 * x + 0.05 * z, 0.5, 1.05); out.push(`v ${r(P[3 * i])} ${r(P[3 * i + 1])} ${r(P[3 * i + 2])} ${base.map((c) => r(clamp(c * light, 0, 1))).join(" ")}`); }
+    const n = P.length / 3, N = new Float32Array(P.length), { way: s, y0, y1 } = facing({ positions: P, indices }), tall = Math.max(0.5, y1 - y0);
+    for (let i = 0; i < indices.length; i += 3) { const [a, b, c] = [3 * indices[i], 3 * indices[i + 1], 3 * indices[i + 2]], u = [0, 1, 2].map((k) => P[b + k] - P[a + k]), v = [0, 1, 2].map((k) => P[c + k] - P[a + k]), m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; for (const q of [a, b, c]) for (let k = 0; k < 3; k++) N[q + k] += m[k]; }
+    const out = ["# a room as a headset saw it, SweK Avatar Town"], r = (v) => String(Math.round(v * 1e4) / 1e4); for (let i = 0; i < n; i++) { const l = Math.hypot(N[3 * i], N[3 * i + 1], N[3 * i + 2]) || 1, [x, y, z] = [0, 1, 2].map((k) => s * N[3 * i + k] / l), h = (P[3 * i + 1] - y0) / tall, base = y > 0.7 && h < 0.06 ? [0.63, 0.48, 0.34] : y > 0.7 ? [0.55, 0.62, 0.68] : y < -0.7 && h > 0.85 ? [0.95, 0.95, 0.93] : [0.88, 0.86, 0.81], light = clamp(0.8 + 0.14 * y + 0.09 * x + 0.05 * z, 0.5, 1.05); out.push(`v ${r(P[3 * i])} ${r(P[3 * i + 1])} ${r(P[3 * i + 2])} ${base.map((c) => r(clamp(c * light, 0, 1))).join(" ")}`); }
     for (let i = 0; i < indices.length; i += 3) out.push(s > 0 ? `f ${indices[i] + 1} ${indices[i + 1] + 1} ${indices[i + 2] + 1}` : `f ${indices[i] + 1} ${indices[i + 2] + 1} ${indices[i + 1] + 1}`); return out.join("\n") + "\n";
 }

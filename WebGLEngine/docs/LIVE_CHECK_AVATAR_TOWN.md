@@ -63,6 +63,10 @@ Needs: a phone. To make a room from a video: recon3d (github.com/jashshah999/rec
 - [ ] Press **Start** and allow spatial data. Lines lie on your walls, doors and furniture. If the headset does not know the room yet, it asks you to scan it first. Stand inside the room and pinch, or pull the trigger.
 - [ ] Look at the plan the page then shows: the lengths are right, and doors, windows, tables and couches are where they are. Press **Send it to my computer**: the room stands in your house.
 - [ ] If the panel then offers **Show the shape as scanned**, press it: the room now has the rough shape of your real furniture. Press **Show the plain room again** to go back.
+- [ ] Still in the headset: press **A fly on my real walls (Quest)** on the computer and type the address it shows. Press **Start**. You see your own room, and a fly as long as a cat on your real walls.
+- [ ] Its feet are on the wall, not in it or off it. Behind your couch or table it cannot be seen. Its buzz comes from where it is.
+- [ ] Creep up on it, then swat at it: it flees the swat. Point at a wall or your table and pinch: a ring shows there and it flies to it.
+- [ ] Hold the headset's button to look ahead anew. After a moment the fly is on your walls again.
 
 ## 5. How your room sounds
 Needs: step 4 done, loudspeakers, a microphone.

@@ -1,4 +1,4 @@
-// WebGLEngine/ui/roomPages.mjs -- 2026-12-28 -- what the two pages share that measure your room: room-corners.html on a phone, room-headset.html in a headset. Lines drawn in the room, words that stand in it, and the plan from above.
+// WebGLEngine/ui/roomPages.mjs -- 2026-12-28 -- what the two pages share that measure your room: room-corners.html on a phone, room-headset.html (and room-fly.html, which takes only roomNow) in a headset. Lines drawn in the room, words that stand in it, and the plan from above.
 // Raw WebGL, for the door they come through (ai-bridge/phoneDoor.js) hands out no library. Gates: tools/ship/roomCorners-selfcheck.mjs, tools/ship/roomHeadset-selfcheck.mjs.
 "use strict";
 import { area } from "../world/roomCorners.mjs";
@@ -36,4 +36,11 @@ export function planMap(p) {
     for (const o of p.openings) { const [a, b] = [at(spot(o.wall, o.from)), at(spot(o.wall, o.to))].map((q) => q.split(",")); s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${o.kind === "door" ? "#9f9" : "#8cf"}" stroke-width="2.4"/>`; }
     for (let i = 0; i < n; i++) { const a = p.corners[i], b = p.corners[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = at([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]).split(","); if (l > 0.5) s += `<text x="${m[0]}" y="${m[1]}" fill="#fff" font-size="5" text-anchor="middle" dominant-baseline="middle" stroke="#101a28" stroke-width="1.4" paint-order="stroke">${l.toFixed(2)}</text>`; }
     return { svg: `<svg viewBox="-8 -8 ${(w / u + 16).toFixed(1)} ${(h / u + 16).toFixed(1)}" role="img" aria-label="Your room from above">${s}</svg>`, words: `${Math.abs(area(p.corners)).toFixed(1)} square metres, ${p.height.toFixed(2)} m high, ${n} corners. The lengths are in metres.` };
+}
+
+const through = (m, x, y, z) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]];
+/** What the headset knows at this moment, in the room's own metres. shapes: with the meshes, which are large. */
+export function roomNow(frame, space, shapes) {
+    const flat = [], solid = []; for (const p of frame.detectedPlanes || []) { const at = frame.getPose(p.planeSpace, space); if (!at) continue; const m = at.transform.matrix; flat.push({ label: p.semanticLabel || "", up: p.orientation ? p.orientation === "horizontal" : Math.abs(m[5]) > 0.7, points: [...p.polygon].map((q) => through(m, q.x, q.y, q.z)) }); }
+    if (shapes) for (const s of frame.detectedMeshes || []) { const at = frame.getPose(s.meshSpace, space); if (!at) continue; const m = at.transform.matrix, v = s.vertices, positions = new Float32Array(v.length); for (let i = 0; i + 2 < v.length; i += 3) positions.set(through(m, v[i], v[i + 1], v[i + 2]), i); solid.push({ label: s.semanticLabel || "", positions, indices: Uint32Array.from(s.indices) }); } return { flat, solid };
 }

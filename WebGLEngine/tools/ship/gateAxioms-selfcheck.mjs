@@ -147,9 +147,9 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
     // its pixels, webcodecsFramesToMp4 paints the frames it hands the encoder -- and both SKIP BY NAME on a box
     // without that optional dependency of ai-bridge/, so the context is assumed only where it exists.
     const GPU_GATES = Object.freeze([
-        // 2026-12-28 -- five more: Avatar Town's games (flyDoom, flyQuake) and its big fly (townFlyStand) are looked at in avatar-town.html in headless Chromium, and roomCorners and roomHeadset read back what
-        // the phone's and the headset's page draw (WebGL). The games' rows run only where SWEK_DOOM or SWEK_QUAKE names a folder with the game; the other three skip by name without a browser.
-        "tools/ship/flyDoom-selfcheck.mjs", "tools/ship/flyQuake-selfcheck.mjs", "tools/ship/roomCorners-selfcheck.mjs", "tools/ship/roomHeadset-selfcheck.mjs", "tools/ship/townFlyStand-selfcheck.mjs",
+        // 2026-12-28 -- six more: Avatar Town's games (flyDoom, flyQuake) and its big fly (townFlyStand) are looked at in avatar-town.html in headless Chromium, and roomCorners, roomHeadset and roomFlyHere read back what
+        // the phone's and the headset's page draw (WebGL). The games' rows run only where SWEK_DOOM or SWEK_QUAKE names a folder with the game; the other four skip by name without a browser.
+        "tools/ship/flyDoom-selfcheck.mjs", "tools/ship/flyQuake-selfcheck.mjs", "tools/ship/roomCorners-selfcheck.mjs", "tools/ship/roomHeadset-selfcheck.mjs", "tools/ship/townFlyStand-selfcheck.mjs", "tools/ship/roomFlyHere-selfcheck.mjs",
         // 2026-12-26 (the merge of every open branch) -- eleven, each read before it was named. The fly day's court, follow and plume gates hand their page modules made-up 2D canvases, so they
         // need no browser and no context; two of them also hold that no graphics device is asked for. Avatar Town's (camera, crab, fish, headset, pinball player, screen, TV) and webLive open avatar-town.html in
         // headless Chromium (three.js, WebGL) and read its canvases back; those skip by name without a browser.

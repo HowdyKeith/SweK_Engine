@@ -12,7 +12,7 @@ import { looks, grownBy, PERSON } from "./townFly.mjs"; import { TAKEOFF } from 
 import { place, walk, turn, ahead, level, dot, unit, plus, cross } from "./roomSurface.mjs";
 
 /** size: the town's metres for a millimetre of fly, so that it is as long as a cat's body and can be seen across the room; tall: how high its middle is taken to be; nose: how far before it it looks; pace: metres a second on foot at gait 1, when nobody says how far its legs went; fast: in the air. */
-export const FLY = Object.freeze({ size: 0.11, tall: 0.12, cell: 0.05, nose: 0.17, pace: 0.29, fast: 2.4, rim: 0.1 }), CLOSE = 0.45;
+export const FLY = Object.freeze({ size: 0.11, tall: 0.12, cell: 0.05, nose: 0.17, pace: 0.29, fast: 2.4, rim: 0.1 }), CLOSE = 0.45, HAND = 0.2;   // HAND: how near a hand may come, which is not on the floor
 const smooth = (x) => { const u = Math.max(0, Math.min(1, x)); return u * u * (3 - 2 * u); }, mix = (a, b, u) => [0, 1, 2].map((k) => a[k] * (1 - u) + b[k] * u), apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const FLOOR = [0, 1, 0], wallish = (up) => Math.abs(up[1]) < 0.5;
 
@@ -34,13 +34,17 @@ function away(fly, { surface, high, town, folk }, from, rand) {
         let free = true; for (let k = 3; k < 18 && free; k++) free = surface.room(go(k / 20), 0.14 / town); if (free) return last;
     } return last;
 }
+/** 2026-12-28 -- where a way o + t d first meets the surface, as a place to stand, or null: for who points at it in his own room (ui/roomFlyHere.mjs). */
+export function pointed(surface, o, d, far = 9) { for (let t = 0.3; t < far; t += 0.04) { const q = surface.feel(plus(o, d, t)); if (q && q.gap < 0.07 && dot(q.up, d) < 0) { let p = q; for (let i = 0; i < 4 && p; i++) p = surface.feel(plus(p.at, p.up, surface.tall)); return p && p.held > 0.6 ? { at: p.at, up: p.up, held: p.held, p: plus(p.at, p.up, surface.tall) } : null; } } return null; }
+/** It flies there. false while it is in the air, or not yet there. */
+export function called(fly, room, to, rand) { if (!fly.body || fly.trip) return false; const far = apart(to.p, fly.body.p), ways = [0.5, 0.25, 0.9, 0.1].map((k) => wayTo(fly.body, to, Math.min(k * far, 1.6 * k / room.town))), free = (go) => { for (let k = 3; k < 18; k++) if (!room.surface.room(go(k / 20), 0.14 / room.town)) return false; return true; }; return leap(fly, room, null, rand, { to, go: ways.find(free) || ways[0], far }); }
 /** Off it goes. false when there is nowhere to go. */
-export function leap(fly, room, from, rand) {
-    const w = away(fly, room, from, rand); if (!w) return false; let far = 0, was = w.go(0); for (let i = 1; i <= 12; i++) { const p = w.go(i / 12); far += apart(p, was); was = p; }
+export function leap(fly, room, from, rand, w = away(fly, room, from, rand)) {
+    if (!w) return false; let far = 0, was = w.go(0); for (let i = 1; i <= 12; i++) { const p = w.go(i / 12); far += apart(p, was); was = p; }
     const up = w.to.up, side = level([rand() - 0.5, 0, rand() - 0.5], up); fly.trip = { from: { ...fly.body }, to: w.to, go: w.go, far, secs: Math.max(0.8, 1.5 * far * room.town / FLY.fast), way: wallish(up) ? level(plus(FLOOR, side, 1.2 * rand()), up) : side };   // it lands on a wall with its head up, more or less
     fly.seen.clear(); fly.near = 0; fly.stuck = 0; be(fly, "takeoff", 1e9); return true;
 }
-/** One moment of its life. room: { surface, high (it goes no higher), town, folk: [{ n, x, y, z }] (the middles of whoever walks there) }. gone: how far its legs have carried it since the last time, in the town's
+/** One moment of its life. room: { surface, high (it goes no higher), town, folk: [{ n, x, y, z, wide }] (the middles of whoever walks there; wide: half the height of what is no person, a hand) }. gone: how far its legs have carried it since the last time, in the town's
  *  metres, when it is known: its feet do not slide. Returns what it did, or "". */
 export function live(fly, room, dt, rand, gone = null) {
     const { surface, high, town, folk } = room, T = 1 / town; fly.t += dt; fly.clock += dt; fly.left -= dt;
@@ -53,7 +57,7 @@ export function live(fly, room, dt, rand, gone = null) {
     }
     // whoever it sees, and whether it goes
     let near = 0, scare = null; const here = new Set(); for (const p of folk) {
-        here.add(p.n); const d = apart([p.x, p.y, p.z], b.p) * town, foot = Math.hypot(p.x - b.p[0], p.z - b.p[2]) * town; if (!fly.seen.has(p.n)) fly.seen.set(p.n, []); const wide = looks(d, PERSON), k = foot < CLOSE ? 9 : fly.brain.ask(wide, grownBy(fly.seen.get(p.n), fly.clock, wide)); if (k > near) { near = k; scare = p; }
+        here.add(p.n); const d = apart([p.x, p.y, p.z], b.p) * town, foot = p.wide ? d * CLOSE / HAND : Math.hypot(p.x - b.p[0], p.z - b.p[2]) * town; if (!fly.seen.has(p.n)) fly.seen.set(p.n, []); const wide = looks(d, p.wide || PERSON), k = foot < CLOSE ? 9 : fly.brain.ask(wide, grownBy(fly.seen.get(p.n), fly.clock, wide)); if (k > near) { near = k; scare = p; }
     } for (const n of fly.seen.keys()) if (!here.has(n)) fly.seen.delete(n); fly.near = near;
     if (near > 1 && leap(fly, room, scare, rand)) { fly.jumps++; return "jumped"; }
     if (b.at[1] > high + 0.05 * T && leap(fly, room, null, rand)) return "went lower";   // the walls were cut lower

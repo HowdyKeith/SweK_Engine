@@ -8,7 +8,7 @@
 <meta name="demo:desc" content="A Meta Quest already knows your room. Open this page in its browser and it sends the walls, doors, windows and furniture to your SweK computer, where the room stands in your house in Avatar Town. Open it from the town's My room panel." />
 <style>
   * { box-sizing:border-box; } body { margin:0; background:#101a28; color:#eaf1fb; font:20px/1.5 system-ui,sans-serif; } main { padding:24px; max-width:680px; margin-inline:auto; } h1 { font-size:28px; } [hidden] { display:none !important; }
-  button, input { font:inherit; font-weight:600; border:0; border-radius:11px; padding:14px 20px; min-height:60px; background:#2b3d57; color:#eaf1fb; } button { display:block; width:100%; margin:14px 0; } button.go { background:#ffd479; color:#1c1402; } input { width:9em; font-size:28px; letter-spacing:.15em; background:#fff; color:#101a28; } button:focus-visible, input:focus-visible { outline:3px solid #fff; } svg { width:100%; max-height:50vh; } #state { min-height:3em; }
+  button, input { font:inherit; font-weight:600; border:0; border-radius:11px; padding:14px 20px; min-height:60px; background:#2b3d57; color:#eaf1fb; } button { display:block; width:100%; margin:14px 0; } button.go { background:#ffd479; color:#1c1402; } input { width:9em; font-size:28px; letter-spacing:.15em; background:#fff; color:#101a28; } button:focus-visible, input:focus-visible { outline:3px solid #fff; } a { color:#ffd479; } svg { width:100%; max-height:50vh; } #state { min-height:3em; }
 </style>
 </head>
 <body>
@@ -19,23 +19,18 @@
 <div id="done" hidden><div id="map"></div><button id="send" class="go" type="button">Send it to my computer</button></div>
 <button id="start" class="go" type="button" hidden>Start</button>
 <p id="state" role="status"></p>
+<p id="fly" hidden><a href="/fly">Let the fly live on these walls</a></p>
 <p>No picture is taken. Only measures and shapes are sent, to your own computer.</p>
 </main>
 <script type="module">
 // room-headset.html -- 2026-12-28 -- a headset's end of "Scan with my Quest headset" in Avatar Town's My room (Keith: "Add Quest room scan"). The headset has scanned the room already ("Space Setup"); a page may ask for it (WebXR plane-detection and mesh-detection),
 // once its wearer says so. What is made of it is in world/roomHeadset.mjs. It comes over https from ai-bridge/phoneDoor.js. NOT TRIED with a headset.
-import { planOf, wholeOf, pack } from "./world/roomHeadset.mjs"; import { painter, planMap, sign } from "./ui/roomPages.mjs";
+import { planOf, wholeOf, pack } from "./world/roomHeadset.mjs"; import { painter, planMap, roomNow as room, sign } from "./ui/roomPages.mjs";
 const $ = (id) => document.getElementById(id), say = (t) => { $("state").textContent = t; }, xr = navigator.xr, can = xr ? await xr.isSessionSupported("immersive-ar").catch(() => false) : false; let code = location.hash.slice(1), session = null, taken = null;
 const ready = () => { $("ask").hidden = true; $("how").hidden = $("start").hidden = false; say(""); };
 if (!can) say(window.isSecureContext ? "This browser cannot show your room through the headset. Open this page in the browser of a Meta Quest. With an Android phone, use \u201cTap the corners with my phone\u201d." : "This page did not come over a secure address. Type the address that your computer shows."); else if (/^[0-9a-f]{32}$/.test(code)) ready(); else $("ask").hidden = false;
 $("ask").onsubmit = async (e) => { e.preventDefault(); say(""); try { const r = await fetch("/digits?n=" + encodeURIComponent($("n").value.replace(/\D/g, "")), { method: "POST" }), j = await r.json(); if (!j.ok) return say(j.error.replace(/^./, (c) => c.toUpperCase()) + "."); code = j.code; ready(); } catch (x) { say("The computer did not answer. Is the headset on the same network?"); } };
 
-const through = (m, x, y, z) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]];
-/** What the headset knows at this moment, in the room's own metres. shapes: with the meshes, which are large. */
-function room(frame, space, shapes) {
-    const flat = [], solid = []; for (const p of frame.detectedPlanes || []) { const at = frame.getPose(p.planeSpace, space); if (!at) continue; const m = at.transform.matrix; flat.push({ label: p.semanticLabel || "", up: p.orientation ? p.orientation === "horizontal" : Math.abs(m[5]) > 0.7, points: [...p.polygon].map((q) => through(m, q.x, q.y, q.z)) }); }
-    if (shapes) for (const s of frame.detectedMeshes || []) { const at = frame.getPose(s.meshSpace, space); if (!at) continue; const m = at.transform.matrix, v = s.vertices, positions = new Float32Array(v.length); for (let i = 0; i + 2 < v.length; i += 3) positions.set(through(m, v[i], v[i + 1], v[i + 2]), i); solid.push({ label: s.semanticLabel || "", positions, indices: Uint32Array.from(s.indices) }); } return { flat, solid };
-}
 const KIND = { wall: "wall", floor: "wall", ceiling: "wall", door: "door", window: "window" };
 async function start() {
     say(""); let s; try { s = session = await xr.requestSession("immersive-ar", { requiredFeatures: ["plane-detection"], optionalFeatures: ["mesh-detection", "hand-tracking"] }); } catch (e) { return say("The room could not be asked for: " + e.message + ". Did you let the browser use your spatial data?"); }
@@ -58,7 +53,7 @@ async function start() {
 }
 $("start").onclick = start;
 $("send").onclick = async () => {
-    $("send").disabled = true; say("Sending\u2026"); try { const r = await fetch("/scan?code=" + code, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: pack(taken.plan, taken.mesh) }), j = await r.json(); if (!j.ok) throw new Error(j.error); $("start").hidden = $("done").hidden = true; say("Sent. Look at the computer: the room is in your house."); }
+    $("send").disabled = true; say("Sending\u2026"); try { const r = await fetch("/scan?code=" + code, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: pack(taken.plan, taken.mesh) }), j = await r.json(); if (!j.ok) throw new Error(j.error); $("start").hidden = $("done").hidden = true; $("fly").hidden = false; say("Sent. Look at the computer: the room is in your house."); }
     catch (e) { say("It was not sent: " + e.message + ". You can press Send again."); } finally { $("send").disabled = false; }
 };
 document.body.dataset.ready = "yes";
