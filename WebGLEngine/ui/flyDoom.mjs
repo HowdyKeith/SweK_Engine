@@ -14,15 +14,20 @@
 // within 5 degrees of the barrel, 86% within 12. Shooting only at what the brain jumps at gained nothing (16 deaths and 17, 10 minutes each). It gets about a little less.
 // What moves is not always alive: with the monsters held still it fired 7 bursts in 40 s on each of two levels, at things that blink; with those held still too, 1 on level 2 and 6 on level 3, where it is likely the lights.
 // THE BAR (2026-12-27): it takes the bottom sixth of Doom's picture, so the game draws without it whenever the fly looks and with it for who watches; what the fly sees is the same to the bit.
-// NOT THE BRAIN'S: shooting; walking and stopping; when it has not moved it tries the wall for a door and then turns; when it is dead it starts the level again. Gate: tools/ship/flyDoom-selfcheck.mjs.
+// ON THE CEILING (2026-12-28, Keith: "Doom ceilings next"): where it runs into a wall that is no door, it goes up to the ceiling, turns over and walks on there; ui/flyDoomRoof.mjs turns what is seen. The player really is up there,
+// without weight. Not where the ceiling is sky, and not where there is no room. It steps up and down by 24, as on a floor, and for a lintel lower than that it turns. It lets go when it runs, when you take over, when it dies, when
+// a teleporter takes it, and now and then by itself. Doom takes everything alive to be as tall as the room: what stands under it is in its way, and can bite it.
+// Measured the same day, 15 minutes of game with it and 15 without, on 6 levels: up there 47% of the time, 141 places reached and 150, 7 deaths and 13 (too few to say it helps); with the monsters held still no jumps, either way.
+// NOT THE BRAIN'S: the ceiling; shooting; walking and stopping; when it has not moved it tries the wall for a door and then turns; when it is dead it starts the level again. Gate: tools/ship/flyDoom-selfcheck.mjs.
 "use strict";
 import { createReactor, STANDING } from "./flyReact.mjs";
-import { wadIn } from "./flyDoomFace.mjs";
+import { wadIn } from "./flyDoomFace.mjs"; import { skyOf, rolled, turned } from "./flyDoomRoof.mjs";
 
 export const FACE = 128, TIC = 1 / 35, LOOK = 2, WALK = 42, STAND = 56, F8 = 0xc2;
+export const ROOM = 72, RISE = 8, STEP = 24, PACE = 5, ROLL = 360 * TIC, SCALE = 65536;   // on the ceiling: the least height of a room, units a tic up and along, a step, degrees a tic
 const W = 640, H = 400, TALL = 96, TOP = (FACE - TALL) / 2, NAMES = ["ahead", "left", "right"], ASIDE = [0, 0x40000000, -0x40000000], ASKEW = [0, 90, -90];
 // where things stand in the game's memory, in words of 4 bytes: mobj_t and player_t of Doom's source, for a 32-bit machine
-const MO = { next: 1, think: 2, x: 3, y: 4, z: 5, angle: 8, momx: 18, momy: 19, momz: 20, type: 22, flags: 26, health: 27, player: 33 }, PL = { mo: 0, state: 1, viewz: 6, health: 10, kills: 53, damage: 57, bonus: 58, light: 61, gun: 63, flash: 67 }, COUNTKILL = 0x400000;
+const MO = { next: 1, think: 2, x: 3, y: 4, z: 5, angle: 8, sub: 13, low: 14, top: 15, tall: 17, momx: 18, momy: 19, momz: 20, type: 22, flags: 26, health: 27, player: 33 }, PL = { mo: 0, state: 1, viewz: 6, health: 10, kills: 53, damage: 57, bonus: 58, light: 61, gun: 63, flash: 67 }, COUNTKILL = 0x400000, WEIGHTLESS = 0x200;
 
 /** The game itself. wasm: a compiled module. wads: byte arrays, the game's own first; none for the shareware that is inside doom.wasm. bar: whether onFrame's pictures have the status bar; what the fly sees never has it.
  * dress(bytes): is handed each WAD in the game's memory before the game reads it, to change its pictures (ui/flyDoomFace.mjs). */
@@ -34,13 +39,13 @@ export async function createDoom({ wasm, wads = [], onFrame = null, bar = false,
     const made = await WebAssembly.instantiate(wasm, {
         loading: { onGameInit(w, h) { if (w !== W || h !== H) throw new Error(`this doom.wasm draws ${w} x ${h}, not ${W} x ${H}`); }, wadSizes(count, total) { if (!wads.length) return; mem()[count >> 2] = wads.length; mem()[total >> 2] = wads.reduce((a, b) => a + b.length, 0); }, readWads(to, sizes) { const b = new Uint8Array(X.memory.buffer); wads.forEach((d, i) => { b.set(d, to); if (dress) dress(b.subarray(to, to + d.length)); to += d.length; mem()[(sizes >> 2) + i] = d.length; }); } },
         ui: { drawFrame(p) { at = p; } }, runtimeControl: { timeInMilliseconds: now }, console: { onInfoMessage: (p, k) => log(text(p, k)), onErrorMessage: (p, k) => log(text(p, k)) }, gameSaving: { sizeOfSaveGame: () => 0, readSaveGame: () => 0, writeSaveGame: () => 0 },
-    }); X = made.exports; if (dress && !wads.length) { const w = wadIn(X.memory.buffer); if (w) dress(w); } X.initGame();
+    }); X = made.exports; if (dress && !wads.length) { const w = wadIn(X.memory.buffer); if (w) dress(w); } X.initGame(); const sky = skyOf(wads.length ? wads : [wadIn(X.memory.buffer)].filter(Boolean));
     /** The view as large as it goes, or with the bar under it: two numbers of the game's own, the size it was asked for and, before it, whether that is news. */
     const wide = (on) => { if (!size) return; const m = mem(), n = on ? 11 : 10; if (m[size] !== n) { m[size] = n; m[size - 1] = 1; } };
     /** Finds those two: the one number that goes to 10 and back with the keys that change the size, whose neighbour the game itself clears. */
     function findSize() { const a = mem().slice(); press("-"); const b = mem().slice(); press("="); const m = mem(), l = []; for (let i = 1; i < a.length; i++) if (a[i] === 11 && b[i] === 10 && m[i] === 11 && a[i - 1] === 0 && m[i - 1] === 0) l.push(i); for (const i of l) { const q = mem(); q[i] = 10; q[i - 1] = 1; tick(); const took = mem()[i - 1] === 0; mem()[i] = 11; mem()[i - 1] = took ? 1 : 0; tick(); if (took) return i; } return 0; }
     const pixels = () => new Uint8Array(X.memory.buffer, at, 4 * W * H);   // blue, green, red, nothing
-    function tick() { n++; asked = 0; wide(false); X.tickGame(); if (onFrame) onFrame(pixels()); }
+    function tick(seen = true) { n++; asked = 0; wide(false); X.tickGame(); if (onFrame && seen) onFrame(pixels()); }
     const down = new Set(), key = (k, on) => { k = Number(typeof k === "string" ? k.charCodeAt(0) : k); if (on === down.has(k)) return; if (on) { down.add(k); X.reportKeyDown(k); } else { down.delete(k); X.reportKeyUp(k); } };
     const press = (k) => { key(k, true); tick(); tick(); key(k, false); tick(); tick(); };
     /** The player is the one place that points to a player's body that points back. */
@@ -52,15 +57,24 @@ export async function createDoom({ wasm, wads = [], onFrame = null, bar = false,
         if (map) { for (const c of "idclev" + map) press(c); for (let i = 0; i < 10; i++) tick(); }
     }
     const body = () => mem()[player + PL.mo] >> 2, f = (w) => mem()[w] / 65536;
+    /** The game draws once more, with these words of its memory changed for as long as that takes; then they are as they were. */
+    function again(words) { const m = mem(), keep = words.map(([w]) => [w, m[w]]); for (const [w, v] of words) m[w] = v; held = true; asked = 0; try { X.tickGame(); } finally { held = false; const now = mem(); for (const [w, v] of keep) now[w] = v; } return pixels(); }
+    /** onFrame's picture for somebody who has rolled by `roll` degrees and whose eye is as high as `eye`. */
+    const over = new Uint32Array(W * H), bare = new Uint32Array(W * H);
+    function show(eye, roll) { if (!onFrame) return; wide(false); const at = [player + PL.viewz, Math.round(eye * SCALE)], dots = (b) => new Uint32Array(b.buffer, b.byteOffset, W * H); bare.set(dots(again([at, [player + PL.gun, 0], [player + PL.flash, 0]]))); turned(over, bare, dots(again([at])), W, size ? 336 : H, roll); onFrame(new Uint8Array(over.buffer)); }
     /** What the player would see looking 0, 90 to the left or 90 to the right, without the game going on. The pixels hold until the next call. */
-    function view(aside) {
-        const m = mem(), b = body(), keep = [b + MO.angle, player + PL.gun, player + PL.flash, player + PL.damage, player + PL.bonus, player + PL.light].map((w) => [w, m[w]]); keep.slice(1).forEach(([w]) => { m[w] = 0; }); m[player + PL.light] = 1; m[b + MO.angle] = keep[0][1] + aside;
-        wide(true); held = true; asked = 0; try { X.tickGame(); } finally { held = false; const again = mem(); for (const [w, v] of keep) again[w] = v; } return pixels();
+    function view(aside, eye = null) {
+        wide(true); const b = body(); return again([[b + MO.angle, mem()[b + MO.angle] + aside], ...[PL.gun, PL.flash, PL.damage, PL.bonus].map((w) => [player + w, 0]), [player + PL.light, 1], ...(eye === null ? [] : [[player + PL.viewz, Math.round(eye * SCALE)]])]);
     }
     return {
-        X, tick, key, press, start, view, get tics() { return n; }, get ready() { return player > 0; }, get bar() { return size > 0; },
+        X, tick, key, press, start, view, show, get tics() { return n; }, get ready() { return player > 0; }, get bar() { return size > 0; },
         /** Where the player is, in Doom's units and units a second; angle in degrees, left is positive. */
         get me() { const b = body(); return { x: f(b + MO.x), y: f(b + MO.y), z: f(b + MO.z), angle: (mem()[b + MO.angle] >>> 0) / 2 ** 32 * 360, vx: 35 * f(b + MO.momx), vy: 35 * f(b + MO.momy), vz: 35 * f(b + MO.momz), health: mem()[player + PL.health], kills: mem()[player + PL.kills], eye: f(player + PL.viewz), dead: mem()[player + PL.state] !== 0 }; },
+        /** The room it is in: the floor under all of it, the ceiling over all of it, how tall it is, whether the ceiling over its middle is open sky (or nobody can say), and whether it has no weight. */
+        get room() { const m = mem(), b = body(), sector = m[m[b + MO.sub] >> 2] >> 2; return { low: f(b + MO.low), top: f(b + MO.top), tall: f(b + MO.tall), open: sky < 0 || m[sector + 2] >> 16 === sky, hangs: (m[b + MO.flags] & WEIGHTLESS) !== 0 }; },
+        /** Holds the player there: without weight at z, going vx and vy units a tic. drop() gives the weight back. */
+        hold(z, vx = 0, vy = 0) { const m = mem(), b = body(); m[b + MO.flags] |= WEIGHTLESS; m[b + MO.z] = Math.round(z * SCALE); m[b + MO.momx] = Math.round(vx * SCALE); m[b + MO.momy] = Math.round(vy * SCALE); m[b + MO.momz] = 0; },
+        drop() { mem()[body() + MO.flags] &= ~WEIGHTLESS; },
         turn(deg) { const w = body() + MO.angle; mem()[w] = mem()[w] + Math.round(deg / 360 * 2 ** 32); },
         /** Each living monster's place in memory. For measuring, not for the fly. */
         monsters() { const m = mem(), b = body(), out = []; let q = m[b + MO.next] >> 2; for (let k = 0; k < 5000 && q !== b && q > 0; k++) { if (m[q + MO.think] === m[b + MO.think] && (m[q + MO.flags] & COUNTKILL) && m[q + MO.health] > 0) out.push(q); q = m[q + MO.next] >> 2; } return out; },
@@ -79,11 +93,24 @@ put.sum = new Float32Array(3 * TALL * FACE); put.count = new Float32Array(TALL *
 
 /** The fly in that game. step() is a tic; onLook(atlas) gets five squares side by side, the last two (up, down) dark; onJump(side). */
 export function createDoomFly(doom, { onLook = () => {}, onJump = () => {}, random = Math.random, settings = {}, shoot = "moving" } = {}) {
-    const atlas = new Uint8ClampedArray(4 * 5 * FACE * FACE), squares = NAMES.map(() => new Uint8ClampedArray(4 * FACE * FACE)), eye = () => createReactor({ ...STANDING, step: LOOK * TIC, ...settings }), reactors = NAMES.map(eye), K = doom.X;
-    for (let i = 3; i < atlas.length; i += 4) atlas[i] = 255;
-    const fly = { atlas, driving: true, jumps: 0, bumps: 0, deaths: 0, looks: 0, stood: 0, still: 0, last: "", gain: 3, shots: 0, walking: true, until: 0, left: 0, run: 0 }; let t = 0, moved = null, tried = false, use = 0, dead = 0, faced = null, eyes = 0, idle = { t: 0, x: 0, y: 0 }, shot = null, past = [], row = 0, rest = 0;
+    const atlas = new Uint8ClampedArray(4 * 5 * FACE * FACE), flat = atlas.slice(), squares = NAMES.map(() => new Uint8ClampedArray(4 * FACE * FACE)), eye = () => createReactor({ ...STANDING, step: LOOK * TIC, ...settings }), reactors = NAMES.map(eye), K = doom.X;
+    for (let i = 3; i < atlas.length; i += 4) atlas[i] = flat[i] = 255;
+    const fly = { atlas, driving: true, jumps: 0, bumps: 0, deaths: 0, looks: 0, stood: 0, still: 0, last: "", gain: 3, shots: 0, walking: true, until: 0, left: 0, run: 0, climbs: true, climb: null, climbed: 0, roll: 0 }; let t = 0, was = 0, moved = null, tried = false, use = 0, dead = 0, faced = null, eyes = 0, idle = { t: 0, x: 0, y: 0 }, shot = null, past = [], row = 0, rest = 0;
     const turn = (deg) => { fly.left = deg; }, side = () => (random() < 0.5 ? -1 : 1);
-    const flee = (from) => { turn(from === "left" ? -100 : from === "right" ? 100 : side() * 150); fly.walking = true; fly.until = t + 70; fly.run = t + 70; fly.still = 0; moved = null; };   // and away, without stopping to look
+    const flee = (from) => { letGo(); turn(from === "left" ? -100 : from === "right" ? 100 : side() * 150); fly.walking = true; fly.until = t + 70; fly.run = t + 70; fly.still = 0; moved = null; };   // and away, without stopping to look
+    /** On the ceiling its left is the room's right. */
+    const swing = (deg) => doom.turn(fly.roll > 90 ? -deg : deg);
+    function letGo() { if (!fly.climb) return; fly.climb = shot = moved = null; doom.drop(); }
+    const roof = (r) => !r.open && r.top - r.low >= ROOM;
+    /** Before a tic: it hangs a step lower than it does, so that the game lets it under what is a step lower. */
+    function hang(me) { const c = fly.climb, r = doom.room, a = me.angle * Math.PI / 180, go = fly.roll === 180 && fly.walking && !shot ? PACE : 0; if (c.back) c.back--; else c.v = [go * Math.cos(a), go * Math.sin(a)]; const back = c.back ? -1 : 1; doom.hold(Math.max(Math.min(me.z, r.low + 1), me.z - STEP), back * c.v[0], back * c.v[1]); }
+    /** After it: up to the ceiling again. A teleporter has put it somewhere else, or on the floor; and what is all sky it cannot hold on to. */
+    function settle(me) {
+        const c = fly.climb, r = doom.room, now = doom.me; if (now.dead || !r.hangs || Math.hypot(now.x - me.x, now.y - me.y) > 40 || r.top - r.low < ROOM) { if (r.hangs) doom.hold(Math.max(r.low, Math.min(r.top - r.tall, now.z))); letGo(); return; }
+        const top = r.top - r.tall; doom.hold(Math.min(top, me.z + RISE), now.vx * TIC, now.vy * TIC);
+        if (!r.open) c.out = 0; else if (++c.out > 4) letGo(); else if (c.out === 1) { c.back = 3; fly.left = side() * (110 + 60 * random()); }
+    }
+    const height = (me) => (fly.climb || fly.roll ? me.z + 28 + 13 * Math.cos(fly.roll * Math.PI / 180) : null);
     const aim = (bearing, from) => { shot = { left: bearing, hold: 24, from }; fly.shots++; fly.still = 0; };
     /** Where most has changed in a tenth of a second, in degrees to the left; null when nothing has. While it stands and nothing flickers, that is something alive, a door, or a wall with a moving picture on it. */
     function mover() {
@@ -93,8 +120,8 @@ export function createDoomFly(doom, { onLook = () => {}, onJump = () => {}, rand
         return best >= 3 ? where : null;
     }
     function look(me) {
-        const mean = ASIDE.map((a, i) => put(doom.view(a), atlas, i, fly.gain))[0]; fly.looks++;
-        const turned = faced !== me.angle || eyes !== me.eye; faced = me.angle; eyes = me.eye; fly.still = me.vx || me.vy || me.vz || turned || me.dead || (fly.driving && (fly.left || fly.walking || shot)) ? 0 : fly.still + 1;
+        const up = height(me), mean = ASIDE.map((a, i) => put(doom.view(a, up), up === null ? atlas : flat, i, fly.gain))[0]; fly.looks++; if (up !== null) rolled(flat, atlas, FACE, fly.roll); else if (was) for (let y = 0; y < FACE; y++) atlas.fill(0, 4 * (y * 5 + 3) * FACE, 4 * (y * 5 + 5) * FACE);
+        const turned = faced !== me.angle || eyes !== me.eye || was !== fly.roll; faced = me.angle; eyes = me.eye; was = fly.roll; fly.still = me.vx || me.vy || me.vz || turned || me.dead || (fly.driving && (fly.left || fly.walking || shot)) ? 0 : fly.still + 1;
         if (!fly.still) { for (const r of reactors) r.reset(); fly.gain = Math.max(1, Math.min(8, fly.gain * Math.pow(70 / Math.max(2, mean * fly.gain), 0.05))); }   // the eye gets used to the light, but not while it listens
         else { fly.stood++; for (const [i, name] of NAMES.entries()) {
             const s = squares[i]; for (let y = 0; y < FACE; y++) { const o = 4 * (y * 5 * FACE + i * FACE); s.set(atlas.subarray(o, o + 4 * FACE), 4 * y * FACE); }
@@ -109,19 +136,23 @@ export function createDoomFly(doom, { onLook = () => {}, onJump = () => {}, rand
         const walk = (forth, back, fast) => { doom.key(K.KEY_UPARROW, forth); doom.key(K.KEY_DOWNARROW, back); doom.key(K.KEY_SHIFT, fast); };
         doom.key(K.KEY_FIRE, fly.firing && !me.dead); doom.key(K.KEY_USE, use > 0 && use % 6 > 2); if (use > 0) use--;
         if (me.dead) { if (!dead++) fly.deaths++; walk(false, false, false); moved = shot = null; fly.left = 0; if (dead > 70 && !use) use = 6; return; } dead = 0;
+        if (fly.roll && !(fly.climb && fly.roll === 180)) { walk(false, false, false); if (fly.climb) fly.until = t + WALK; moved = null; return; }   // it turns over, and does nothing else
         if (shot) {   // it turns to it, fires, and then: from what was coming it runs, for the rest it looks again when the smoke is gone
-            walk(false, false, false); if (shot.left) { const d = Math.sign(shot.left) * Math.min(Math.abs(shot.left), 400 * TIC); doom.turn(d); shot.left -= d; if (Math.abs(shot.left) < 0.5) shot.left = 0; }
+            walk(false, false, false); if (shot.left) { const d = Math.sign(shot.left) * Math.min(Math.abs(shot.left), 400 * TIC); swing(d); shot.left -= d; if (Math.abs(shot.left) < 0.5) shot.left = 0; }
             else if (shot.hold-- <= -16) { const from = shot.from; shot = null; fly.until = t + 24; if (from) flee("ahead"); } return;
         }
-        if (t >= fly.until) { if (!fly.walking) row = 0; fly.walking = !fly.walking; fly.until = t + (fly.walking ? WALK : STAND); moved = null; }
-        if (fly.left) { const d = Math.sign(fly.left) * Math.min(Math.abs(fly.left), 300 * TIC); doom.turn(d); fly.left -= d; if (Math.abs(fly.left) < 0.5) fly.left = 0; }
-        const a = me.angle * Math.PI / 180, on = me.vx * Math.cos(a) + me.vy * Math.sin(a); walk(fly.walking, !fly.walking && on > 14, t < fly.run && fly.walking);   // Doom's floor is ice: it brakes, and listens when the last of the sliding is over, for beside a wall that is enough to make it grow
+        if (t >= fly.until) { if (!fly.walking) row = 0; fly.walking = !fly.walking; if (fly.climb && fly.walking && random() < 0.2) letGo(); fly.until = t + (fly.walking ? WALK : STAND); moved = null; }
+        if (fly.left) { const d = Math.sign(fly.left) * Math.min(Math.abs(fly.left), 300 * TIC); swing(d); fly.left -= d; if (Math.abs(fly.left) < 0.5) fly.left = 0; }
+        const a = me.angle * Math.PI / 180, on = me.vx * Math.cos(a) + me.vy * Math.sin(a); if (fly.climb) walk(false, false, false); else walk(fly.walking, !fly.walking && on > 14, t < fly.run && fly.walking);   // Doom's floor is ice: it brakes, and listens when the last of the sliding is over, for beside a wall that is enough to make it grow
         if (!fly.walking) moved = null; else if (!moved) moved = { t, x: me.x, y: me.y }; else if (t - moved.t > (tried ? 32 : 17) && !fly.left) {
-            if (Math.hypot(me.x - moved.x, me.y - moved.y) >= 24) tried = false; else if (!tried) { tried = true; use = 6; fly.until = Math.max(fly.until, t + 36); } else { tried = false; fly.bumps++; turn(side() * (90 + 90 * random())); }
+            if (Math.hypot(me.x - moved.x, me.y - moved.y) >= 24) tried = false; else if (!tried && !fly.climb) { tried = true; use = 6; fly.until = Math.max(fly.until, t + 36); } else { tried = false; fly.bumps++; if (fly.climbs && !fly.climb && roof(doom.room)) { fly.climb = { back: 0, out: 0, v: [0, 0] }; fly.climbed++; walk(false, false, false); } turn(side() * (90 + 90 * random())); }
             moved = { t, x: me.x, y: me.y };
         }
         if (Math.hypot(me.x - idle.x, me.y - idle.y) > 64) idle = { t, x: me.x, y: me.y }; else if (t - idle.t > 35 * 90) { idle.t = t; doom.start(); }   // the end of an episode, or a corner without a way out
     }
     Object.defineProperty(fly, "firing", { configurable: true, get: () => !!shot && !shot.left && shot.hold > 0 });
-    return Object.assign(fly, { step() { const me = doom.me; if (fly.driving) steer(me); doom.tick(); t++; if (t % LOOK === 0) look(doom.me); }, release() { fly.left = 0; shot = null; for (const k of ["FIRE", "UPARROW", "DOWNARROW", "SHIFT", "USE"]) doom.key(K["KEY_" + k], false); } });
+    return Object.assign(fly, { step() {
+        let me = doom.me; if (fly.climb && (!fly.driving || !fly.climbs || me.dead)) letGo(); if (fly.driving) steer(me);
+        const hung = fly.climb, tilted = !!hung || fly.roll > 0; if (hung) hang(me); doom.tick(!tilted); if (hung) settle(me);
+        fly.roll = fly.climb ? Math.min(180, fly.roll + ROLL) : Math.max(0, fly.roll - ROLL); if (tilted) { me = doom.me; doom.show(height(me) ?? me.eye, fly.roll); } t++; if (t % LOOK === 0) look(doom.me); }, release() { letGo(); fly.left = 0; shot = null; for (const k of ["FIRE", "UPARROW", "DOWNARROW", "SHIFT", "USE"]) doom.key(K["KEY_" + k], false); } });
 }

@@ -25,7 +25,7 @@ async function main() {
     addEventListener("keydown", hand(true)); addEventListener("keyup", hand(false)); addEventListener("blur", () => { for (const k of Object.values(KEYS)) doom.key(doom.X["KEY_" + k], false); });
     const who = document.createElement("button"); who.type = "button"; const say = () => { who.textContent = fly.driving ? "The fly drives. Take over" : "You drive. Give it back"; };
     who.addEventListener("click", () => { fly.driving = !fly.driving; if (!fly.driving) fly.release(); say(); who.blur(); }); say(); box.append(view.canvas, who, note);
-    setInterval(() => { if (!fly.error) note.textContent = `jumped ${fly.jumps}, bumped ${fly.bumps}, died ${fly.deaths}` + (fly.driving ? "" : " \u00b7 arrows walk, Ctrl shoots, Space opens"); }, 500);
+    setInterval(() => { if (!fly.error) note.textContent = `jumped ${fly.jumps}, bumped ${fly.bumps}, climbed ${fly.climbed}, died ${fly.deaths}` + (fly.driving ? "" : " \u00b7 arrows walk, Ctrl shoots, Space opens"); }, 500);
 }
 const box = document.createElement("div");
 if (top) {
