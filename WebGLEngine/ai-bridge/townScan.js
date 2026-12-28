@@ -79,7 +79,8 @@ function createPairs(clock = Date.now) {
 const HOUSE_MOST = 150 * 1024 * 1024, ROOMS_MOST = 12;
 const num = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : d), word = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f<>]/g, " ").slice(0, n);
 const atOf = (a) => ({ x: num(a && a.x, -60, 60, 0), z: num(a && a.z, -60, 60, 0), turn: num(a && a.turn, -360, 360, 0) });
-const placeOf = (p) => ({ turn: num(p && p.turn, -360, 360, 0), size: num(p && p.size, 10, 500, 100), dx: num(p && p.dx, -20, 20, 0), dz: num(p && p.dz, -20, 20, 0), cut: num(p && p.cut, 0.1, 6, 1), near: !(p && p.near === false), solid: !(p && p.solid === false), fly: !(p && p.fly === false), echo: /^(none|soft|lived|bare)$/.test(p && p.echo) ? p.echo : "lived" });
+const heardOf = (h) => { const t = h && Array.isArray(h.takes) && h.takes.length === 3 ? h.takes.map(Number) : []; return t.length && t.every((v) => v > 0 && v < 1) ? { takes: t, t60: num(h.t60, 0.05, 8, 0.5) } : null; };   // 2026-12-28 -- how much its real walls keep of a sound, from a few claps
+const placeOf = (p) => ({ turn: num(p && p.turn, -360, 360, 0), size: num(p && p.size, 10, 500, 100), dx: num(p && p.dx, -20, 20, 0), dz: num(p && p.dz, -20, 20, 0), cut: num(p && p.cut, 0.1, 6, 1), near: !(p && p.near === false), solid: !(p && p.solid === false), fly: !(p && p.fly === false), echo: /^(none|soft|lived|bare|mine)$/.test(p && p.echo) ? p.echo : "lived", heard: heardOf(p && p.heard) });
 const roomOf = (r, bytes) => ({ name: word(r.name, 80), flip: !!r.flip, splats: !!r.splats, at: atOf(r.at), doors: (Array.isArray(r.doors) ? r.doors : []).slice(0, 24).map((d) => ({ x: num(d.x, -60, 60, 0), z: num(d.z, -60, 60, 0), r: num(d.r, 0.1, 4, 0.7) })), bytes });
 function createHouseShare() {
     let shared = null, version = 0, moved = 0;   // { room, place, rooms: [{..., file: Buffer}] }

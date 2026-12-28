@@ -8,15 +8,19 @@
 //   A SCAN DOES NOT SAY WHAT THINGS ARE MADE OF, so KINDS has three guesses for a whole room, in three bands (low, middle, high), such as give living rooms about half a second, as they have.
 //   fanOf(rooms, ear)            rooms: [{ map (world/roomSurface.mjs's mapOf), size, at, doors }]. ear: x y z in the house's metres. { volume, surface, mfp, open, hits }
 //   roomOf(fan, kind)            { volume, surface, mfp, open, bands: [{ alpha, t60, energy }], t60 (the middle band's) }
+//   takesOf(fan, t60)            what KINDS guesses, found from a real room's own ringing instead (2026-12-28, Keith: "add clap test")
 //   impulse(fan, room, o)        the echo of one clap: { left, right }, without the clap itself. o: { rate, ear, source, yaw, rand }
 //   within(rooms, x, z)          the room somebody stands in, or null
 // Pure: no sound, no clock, no Math.random (the caller gives one). Gate: tools/ship/roomEcho-selfcheck.mjs.
 "use strict";
+import { pass } from "../audio/roomRing.mjs";
 import { fromRoom, toRoom } from "./roomSolid.mjs";
 
 export const SPEED = 343, CEILING = 2.4, DOOR = 2.1, RAYS = 256;   // metres a second; metres; metres; how many ways one listens
 export const KINDS = Object.freeze({ soft: { label: "soft: carpet, curtains, sofas", takes: [0.18, 0.28, 0.38] }, lived: { label: "furnished, like most rooms", takes: [0.16, 0.18, 0.22] }, bare: { label: "bare: tiles, or nearly empty", takes: [0.05, 0.06, 0.08] } });   // how much of the sound that meets it a surface keeps
-export const kindOf = (k) => (k === "none" || Object.hasOwn(KINDS, k) ? k : "lived");
+export const kindOf = (k, takes = null) => (k === "none" || (k === MINE && whole3(takes)) || Object.hasOwn(KINDS, k) ? k : "lived");
+export const MINE = "mine";   // as measured in the real room: `takes` found by takesOf
+const whole3 = (t) => Array.isArray(t) && t.length === 3 && t.every((v) => v > 0 && v < 1);
 const EDGES = [350, 2800], NEAR = 0.3, THIN = 0.15, TALKER = 2.5, TRIM = 0.5;   // Hz between the bands; what is nearer than this is oneself; how much of a cell must be there; a mouth sends its sound forward, so less of it round the room; and an echo out of loudspeakers seems louder than in a room
 const tallOf = (r) => Math.max(CEILING, r.size[1]), inBox = (r, x, y, z, m = 0) => Math.abs(x) <= r.size[0] / 2 + m && Math.abs(z) <= r.size[2] / 2 + m && y >= -m && y <= tallOf(r) + m;
 export function within(rooms, x, z) { for (const r of rooms) { const [u, v] = toRoom(x, z, r.at); if (inBox(r, u, 1, v)) return r; } return null; }
@@ -65,17 +69,21 @@ export function fanOf(rooms, ear, { rays = RAYS } = {}) {
     const volume = 4 * Math.PI * r3 / (3 * rays), surface = 4 * Math.PI * w / rays; return { volume, surface, mfp: 4 * volume / surface, open: open / w, hits };
 }
 /** What such a room does with sound. energy: of the whole echo, beside the sound itself heard from a metre away. */
-export function roomOf(fan, kind = "lived") {
-    const { volume: V, surface: S, mfp, open } = fan, bands = KINDS[Object.hasOwn(KINDS, kind) ? kind : "lived"].takes.map((a) => {
+export function roomOf(fan, kind = "lived", takes = null) {
+    const { volume: V, surface: S, mfp, open } = fan, bands = (kind === MINE && whole3(takes) ? takes : KINDS[Object.hasOwn(KINDS, kind) ? kind : "lived"].takes).map((a) => {
         const alpha = Math.min(0.98, a * (1 - open) + open), t60 = Math.max(0.08, Math.min(4, 0.161 * V / (-S * Math.log(1 - alpha)))); return { alpha, t60, energy: Math.min(16, 16 * Math.PI * (1 - alpha) / (S * alpha)) };
     }); return { volume: V, surface: S, mfp, open, bands, t60: bands[1].t60 };
+}
+/** How much its surfaces keep, from how long the real room was heard to ring (audio/roomRing.mjs): the other way round. A band that could not be heard is taken to be to the middle one as in a furnished room. */
+export function takesOf(fan, t60) {
+    const { volume: V, surface: S, open } = fan, of = (t) => Math.max(0.005, Math.min(0.95, (1 - Math.exp(-0.161 * V / (S * t)) - open) / (1 - open))), mid = of(t60[1]), L = KINDS.lived.takes; return t60.map((t, b) => (t ? of(t) : Math.min(0.95, mid * L[b] / L[1])));
 }
 /** yaw: the way one looks, so that a wall on the left is heard there. The sound itself is taken to be as loud from here as from a metre: a voice in the town is not made softer by going away, so its echo is made louder. */
 export function impulse(fan, room, { rate = 48000, ear, source, yaw = 0, rand }) {
     const long = Math.min(4, Math.max(...room.bands.map((b) => b.t60))), n = Math.ceil(long * rate), out = [new Float32Array(n), new Float32Array(n)], far = Math.max(0.5, Math.min(4, Math.hypot(...ear.map((v, k) => v - source[k])))), loud = TRIM * far * far / TALKER, one = 2 * room.mfp / SPEED;
     // what comes after more than one wall: noise that dies away, each band at its own pace
     for (const o of out) {
-        const parts = room.bands.map(() => new Float32Array(n)), k = EDGES.map((f) => 1 - Math.exp(-2 * Math.PI * f / rate)); let a = 0, b = 0; for (let i = 0; i < n; i++) { const x = 2 * rand() - 1; a += k[0] * (x - a); b += k[1] * (x - b); parts[0][i] = a; parts[1][i] = b - a; parts[2][i] = x - b; }
+        const x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = 2 * rand() - 1; const cut = (y, f, high) => pass(pass(y, rate, f, high), rate, f, high), up = cut(x, EDGES[0], true), parts = [cut(x, EDGES[0], false), cut(up, EDGES[1], false), cut(up, EDGES[1], true)];   // cut steeply: what leaks out of a band that rings long would be all one hears of a short one
         room.bands.forEach((q, j) => { const p = parts[j], fall = Math.log(1000) / (q.t60 * rate); let sum = 0; for (let i = 0; i < n; i++) { const g = Math.min(1, i / (one * rate)) * Math.exp(-fall * i) * Math.min(1, (n - i) / (0.05 * n)); p[i] *= g; sum += g * g; } const much = Math.sqrt(3 * loud * q.energy * (1 - q.alpha) / sum); for (let i = 0; i < n; i++) o[i] += much * p[i]; });   // 3: such noise has a third of the energy of ones
     }
     // what comes after one: from where each ray met something, later the longer the way round is. A share alpha of all the echo, as in 1 + q + q q...
