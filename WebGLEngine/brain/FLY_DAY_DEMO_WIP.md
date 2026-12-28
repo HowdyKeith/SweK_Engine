@@ -8647,3 +8647,50 @@ Nothing registered has moved, and no run of section 34 has been flown or looked 
 **What it does not say.** All that 34.4 says it will not. Unlike 33's, none of these was practised with KEEN, but 34.1's numbers made most of them likely.
 
 **Next, not registered:** a way round the birch; the flying fly on the garden's page.
+
+## 35. STAGE 14d REGISTRATION: a way round the birch (2026-12-28, written after the practice of 35.2 and before any of its code is in the tree; Keith: "Work on the birch")
+
+### 35.1 Why, and what is published
+
+In 33.6 the fly found the source in none of 16 gardens with the birch between. The eyes turned it away, the smell brought it back, and its casts, which begin at 10 cm and begin again at each whiff, never took it as far to the side as the crown is wide (about 120 cm at the fly's height).
+
+Nothing published was found on a flying insect that gets round a tree on a smell. The nearest is walking: of cockroaches that met an obstacle in a pheromone plume 56 % did not get round it, "apparently because they could not leave the plume long enough" as the search's summary of it has it (Gray, Willis and Avondet, a meeting abstract, sicb.org/?p=25951; the page itself was not read). Flies near a thing they steered at turn away from it when it fills some 33 degrees (van Breugel and Dickinson 2012, doi 10.1242/jeb.066498, abstract). **So the rule below is ours.** It is not a claim about flies.
+
+### 35.2 Seen before this was written (practice, scratch scripts outside the tree; seeds 1 to 36, gardens where a blind fly hits the birch, 25 s, eyes open; most with 8 looks a lens for speed, not the 32 of the runs)
+
+- **The rule was tuned,** five versions, on eight gardens and then on eight more. 40 cm to the side was too little to clear the crown. A return leg of a fixed 60 cm stopped short of the smell. Memory of where it last smelt it, and a short search once back there, each helped.
+- **It did worse on fresh gardens each time.** The version before the last: 5 of 8 where it was tuned, 2 of 8 on fresh ones (at 32 looks). The last: 9 of 15 where it was tuned; on eight fresh ones it got past the birch in 6 and found the source in 2, with 2 touches. The forecasts lean on the fresh ones.
+- **The fly without the rule** on those last eight: past the birch in none, source in none, 5 touches. On the first eight: source in 1, 4 touches.
+- **Why it misses:** it goes round twice and comes out upwind of the source, where there is no smell to find. This is known and not mended here.
+
+### 35.3 What is built
+
+**ROUND** is SEES (34's fly that waits and is helped near the source) with its eyes open and one thing more. When the eyes turn it, it goes round:
+1. **Out:** across the wind at 25 cm/s to the side the eyes turned it to (the side it began its flight on, if that turn left it facing up or down the wind), until it has gone 60 cm.
+2. **Up:** 60 cm upwind.
+3. **Back:** across the wind towards the place across the wind where it last smelt anything, and 30 cm beyond. If it meets nothing on that leg, a fresh cast (10 cm, 20, 30 ...).
+
+While it goes out and up the smell does not steer it, nor does the help near the source. A turn by the eyes on the way begins the 60 cm out again, on the same side. After a turn of the eyes nothing else steers for 100 ms, not the 400 of 33.2.
+
+**FORGET:** the same, but it does not remember where it last smelt anything: step 3 is an ordinary cast, 10 cm first, to a side drawn by the seed. A version near this one was practised early (found 0 of 4), this one not. **SEES:** as before, eyes open.
+
+### 35.4 The runs (none flown or looked at)
+
+The birch as in 33.3, dry, 25 s, eyes open at 32 looks a lens, in the first 24 gardens from seed 5001 whose SEES flight without a picture touches the birch: SEES, ROUND and FORGET, 72 flights. A flight is **past the birch** when it has been less than 40 cm downwind of the source (the trunk is at 90) before any touch.
+
+### 35.5 Forecasts
+
+| id | forecast | how sure |
+|---|---|---|
+| G1 | ROUND gets past the birch in at least 12 of 24 | 85 % |
+| G2 | SEES in at most 7 | 85 % |
+| G3 | ROUND finds the source in at least 5 | 85 % |
+| G4 | SEES in at most 4 | 85 % |
+| G5 | ROUND finds it in at least 4 gardens more than SEES | 75 % |
+| G6 | ROUND touches the birch in at least 2 gardens fewer than SEES | 78 % |
+| G7 | FORGET finds the source in at least 3 gardens fewer than ROUND | 62 % |
+| G8 | Of ROUND's flights that get past, touch nothing and do not find the source, at least half end upwind of it | 65 % |
+
+**The claim,** A WAY ROUND: supported if G1 and G5 hold; refuted if ROUND finds the source in no more gardens than SEES; else undecided. How sure: 70 %.
+
+**What it will not say.** That flies do this. That it works for another tree, another wind, or a source nearer the tree: 60 cm is this birch's size, found by practice. That it is a good way round: it is forecast to fail in most gardens. And all that 33.4 says it will not; above all, the smell passes through the birch as if it were not there.
