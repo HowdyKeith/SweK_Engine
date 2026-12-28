@@ -80,3 +80,45 @@ and four of them with no escorts: **RULE-PD12-NONE**, **RULE-SHIPPED12-NONE**, *
 **What it will not say.** One escort for two ships, or more than one for each, other sights, a hand in some of the guns only, the ships in formation, rocks, and the page's other options are not flown.
 
 **Cost:** 16384 fights, about 100 minutes in four parallel shares. The tool will be `tools/ship/battleshipTwoShips.mjs`. Its output, `brain/rig-results/battleship-two-ships.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-28, read once with `--read`; the record was committed unread)
+
+**Valid:** 16384 fights, each seed and arm once. Before the round only seed 15 was seen, in the gate.
+
+1. **NOT SHOWN** that all twelve are fair: **eleven are, and GPU-SHIPPED12 is not.** Its ships win 240 of 1024, where 256 are needed. It passes from each start by itself.
+2. **TWO FIGHTS IN THREE HAVE A WINNER.** The most without one is 314 of 1024 (RULE-MIX12).
+3. **THE ESCORTS HELP FROM THE BEAM.**
+4. **THEY STAY BY THEIR SHIPS.**
+
+Wins of 256 from bow, beam, stern and swarm, and of 1024 in all:
+
+| setup | the ships' side | the attackers | no winner | median |
+|---|---|---|---|---|
+| RULE-PD12 | 136, 76, 108, 109: 429 | 51, 119, 61, 65: 296 | 299 | 64 s |
+| RULE-MIX12 | 58, 79, 48, 107: 292 | 85, 146, 105, 82: 418 | 314 | 56 s |
+| RULE-LEAGUE12 | 53, 152, 28, 160: 393 | 126, 55, 174, 52: 407 | 224 | 57 s |
+| RULE-SHIPPED12 | 89, 61, 73, 109: 332 | 65, 175, 71, 70: 381 | 311 | 54 s |
+| FIX-PD12 | 113, 79, 101, 114: 407 | 77, 113, 98, 65: 353 | 264 | 65 s |
+| FIX-MIX11 | 98, 79, 63, 129: 369 | 63, 144, 105, 67: 379 | 276 | 60 s |
+| FIX-LEAGUE12 | 47, 156, 27, 152: 382 | 156, 60, 196, 49: 461 | 181 | 59 s |
+| FIX-SHIPPED12 | 79, 62, 59, 112: 312 | 113, 178, 131, 82: 504 | 208 | 53 s |
+| GPU-PD12 | 113, 69, 88, 85: 355 | 82, 124, 114, 74: 394 | 275 | 67 s |
+| GPU-MIX11 | 73, 76, 50, 120: 319 | 101, 149, 122, 71: 443 | 262 | 58 s |
+| GPU-LEAGUE12 | 42, 137, 24, 133: 336 | 164, 56, 196, 55: 471 | 217 | 59 s |
+| GPU-SHIPPED12 | 59, 51, 42, 88: 240 | 138, 189, 156, 86: 569 | 215 | 53 s |
+| RULE-PD12-NONE | 41, 5, 55, 25: 126 | 79, 251, 74, 201: 605 | 293 | 43 s |
+| RULE-SHIPPED12-NONE | 54, 33, 105, 69: 261 | 61, 211, 50, 139: 461 | 302 | 47 s |
+| FIX-PD12-NONE | 24, 2, 44, 23: 93 | 109, 252, 123, 212: 696 | 235 | 44 s |
+| FIX-SHIPPED12-NONE | 51, 33, 101, 55: 240 | 71, 208, 71, 164: 514 | 270 | 53 s |
+
+- **The margins.** The thinnest pass is GPU-LEAGUE12: its ships win 24 of 256 from the stern, exactly the least that counts. Next are FIX-LEAGUE12 with 27 and RULE-LEAGUE12 with 28, from the stern too. Among the other eight fair ones the fewest from one start is 48. In all, the fair eleven run from 292 to 504, inside 256 to 768.
+- **The start matters still.** Against the league-trained pilot the ships' side wins 24 to 28 of 256 from the stern and 133 to 160 from the swarm. The beam favours the attackers against the other three.
+- **From the beam,** with the escorts and without: RULE-PD12 76 and 5, RULE-SHIPPED12 61 and 33, FIX-PD12 79 and 2, FIX-SHIPPED12 62 and 33.
+- **Without escorts** RULE-SHIPPED12-NONE is fair by the rule, by little: 261 in all and 33 from the beam. The other three are not.
+- **Fights without a winner,** 181 to 314 of 1024 in the twelve and 3046 in all: 1961 end with one ship left, 555 with both and 530 with none but an escort still flying.
+- **Near their ships:** within 250 units in all but four of the 3326 fights that end with a ship and an escort left, and within 200 in 90 to 98 of 100 for each setup. The furthest was 421.
+- **What is lost:** 70 to 89 of 100 escorts, and 46 to 66 of 100 ships.
+
+**Expectations against the result:** reading 1 was forecast at 4 and did not come; at least nine of twelve, at 60, did, with eleven. Readings 2, 3 and 4, at 65, 88 and 85, came. GPU-SHIPPED12 was thought likely fair (78) and is not; GPU-LEAGUE12, the one thought more likely to fail (42), passed with nothing to spare.
+
+**What follows, as written before:** the page could set the eleven fair numbers for two ships with two escorts, the rule's four with SOFT as a new choice of gunners. GPU-SHIPPED needs another number and a round of its own: with eleven of the shipped pilot's it was fair on practice seeds (52 and 51 of 128). Both are Keith's call. The page is not changed.
