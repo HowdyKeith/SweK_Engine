@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SweK &middot; Film My Moves</title>
+<meta name="demo:title" content="Film My Moves" />
+<meta name="demo:desc" content="Film a dance, a wave or a walk with your phone and send it to your SweK computer, where your avatar in Avatar Town does the same. Open it from the town's My moves panel." />
+<style>
+  * { box-sizing:border-box; } body { margin:0; padding:18px; background:#101a28; color:#eaf1fb; font:16px/1.5 system-ui,sans-serif; max-width:560px; margin-inline:auto; } h1 { font-size:22px; }
+  label.go { display:block; text-align:center; background:#ffd479; color:#1c1402; border-radius:11px; padding:16px; font-weight:700; margin:12px 0; cursor:pointer; } label.go input { position:absolute; opacity:0; width:1px; height:1px; } label.go:focus-within { outline:3px solid #fff; }
+  progress { width:100%; } li { margin:4px 0; } #state { min-height:3em; }
+</style>
+</head>
+<body>
+<h1>Film your moves</h1>
+<ol><li>Stand the phone still, three or four steps away, upright or on its side.</li><li>Have all of you in the picture, feet too, with light on you.</li><li>One person only. Loose sleeves and long skirts hide what your arms and legs do.</li><li>Stand straight for a second, then move. Up to a minute.</li></ol>
+<label class="go">Film it now<input id="record" type="file" accept="video/*" capture="environment" /></label>
+<label class="go">Send one I already have<input id="pick" type="file" accept="video/*" /></label>
+<progress id="bar" max="100" value="0" hidden></progress>
+<p id="state" role="status"></p>
+<script type="module">
+// move-film.html -- 2026-12-27 -- the phone's end of "My moves" in Avatar Town. The code after # came from the computer, and is good for one film (ai-bridge/townFilm.js).
+const $ = (id) => document.getElementById(id), code = location.hash.slice(1), say = (t) => { $("state").textContent = t; };
+if (!/^[0-9a-f]{32}$/.test(code)) say("Open this from the My moves panel in Avatar Town on your computer: it gives this page its code.");
+function send(file) {
+    if (!file) return; const x = new XMLHttpRequest(); x.open("POST", `/town/film?code=${code}&name=${encodeURIComponent(file.name || "film.mp4")}`);
+    $("bar").hidden = false; x.upload.onprogress = (e) => { if (e.lengthComputable) { $("bar").value = 100 * e.loaded / e.total; say("Sending\u2026"); } }; x.onerror = () => { $("bar").hidden = true; say("It did not arrive. Is the phone on the same network as the computer?"); };
+    x.onload = () => { $("bar").hidden = true; let j = null; try { j = JSON.parse(x.responseText); } catch (e) {} say(j && j.ok ? "Sent. Look at the town on your computer: your avatar is learning it." : "It was not taken: " + ((j && j.error) || "the computer answered " + x.status) + "."); }; x.send(file);
+}
+for (const id of ["record", "pick"]) $(id).onchange = () => { send($(id).files[0]); $(id).value = ""; };
+</script>
+</body>
+</html>

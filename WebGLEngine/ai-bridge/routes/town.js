@@ -3,7 +3,7 @@
 //
 // A friend opens this engine's own link to the town, so this bridge is where you meet: each page says where it is a few times a second and is told where the others are. Nothing is written
 // to disk and nothing is sent anywhere else. A room is a word in the link; it is made by the first who comes and is gone when the last has left.
-//   POST /town/step    { room, key, name, avatar, x, z, y, head, doing, aboard, hands, since, say }  ->  { ok, you, folk, lines, at }
+//   POST /town/step    { room, key, name, avatar, x, z, y, head, doing, aboard, hands, pose, since, say }  ->  { ok, you, folk, lines, at }
 //   GET  /town/invite  this computer only: the addresses a friend could open
 //   GET, POST /town/home   the owner's real lamps and switches: ai-bridge/townHome.js says what is on the list and who may use it
 //   GET, POST /town/clip, GET /town/clip/<name>   a film on its way to a TV (ai-bridge/townClips.js): this computer and its own network only
@@ -12,6 +12,7 @@
 //   POST /town/scan/pair   a code for a phone to send one video with (room-scan.html)
 //   GET /quake/...   WebQuake from a folder of the owner's, with the fly added (ai-bridge/quakeHost.js): the owner only
 //   GET /town/flykeys, POST /town/flykeys/arm|press|off   the fly's movement keys in a game on this computer (ai-bridge/gameKeys.js): the owner only
+//   POST /town/film/pair, POST /town/film?name=&code=, GET /town/film, GET, DELETE /town/film/<id>   a film of you moving, from your phone to the town's page (ai-bridge/townFilm.js, move-film.html)
 //   GET /town/scan, POST /town/scan?name=, POST /town/scan/stop, GET, DELETE /town/scan/<id>[/<file>]   a video of your room made into a 3D room (ai-bridge/townScan.js): the owner only
 // WHAT A STRANGER WITH THE LINK CAN DO: be seen, and say a line of text. What they send is held to numbers, short plain text and the path of a .glb on this bridge, and is only ever drawn.
 // `key` is a page's own secret, so that nobody can move somebody else; the others are given a number in its place. Gate: tools/ship/townFriends-selfcheck.mjs.
@@ -30,6 +31,7 @@ const num = (v, lo, hi) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v))
 const glb = (v) => (/^\/(?!\/)(?!.*\.\.)[\w/ .()-]{1,160}\.glb$/i.test(String(v || "")) ? String(v) : ""), roomOf = (v) => (/^[a-z0-9-]{3,24}$/.test(String(v || "")) ? String(v) : "");
 
 const HANDS = /^(?:[lr][A-Za-z0-9_-]{43}){1,2}$/;   // 2026-12-24 -- a headset wearer's hands, as world/townHands.mjs writes them: 44 letters each
+const POSE = /^[A-Za-z0-9_-]{50}$/;   // 2026-12-27 -- how somebody who dances stands this moment, as world/moveSolve.mjs writes it
 
 // ---- the lab's yard
 const LAB = { POINTS: 3300, LINKS: 9000, FACES: 9000, FRAME: 27000, FRAMES: 5, THINGS: 16, ASKS: 24 }, whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, listed = (v, most, ok) => Array.isArray(v) && v.length <= most && v.every(ok);
@@ -93,17 +95,17 @@ function step(d, now = Date.now()) {
     let r = rooms.get(id); if (!r) { if (rooms.size >= ROOMS) return [{ ok: false, error: "every room is taken" }, 503]; rooms.set(id, r = { folk: new Map(), lines: [], next: 1, said: 1, screen: null }); }
     let p = r.folk.get(key); if (!p) { if (r.folk.size >= MOST) return [{ ok: false, error: `this town is full: ${MOST} at once` }, 503]; r.folk.set(key, p = { n: r.next++, spoke: 0 }); }
     if (d.leave === true) { r.folk.delete(key); if (!r.folk.size) rooms.delete(id); return [{ ok: true, you: p.n, folk: [], lines: [], at: r.said - 1 }, 200]; }
-    Object.assign(p, { at: now, name: text(d.name, 24) || "Friend", avatar: glb(d.avatar), x: num(d.x, -300, 300), y: num(d.y, -5, 10), z: num(d.z, -300, 300), head: num(d.head, -1e4, 1e4), doing: text(d.doing, 40), aboard: d.aboard === true, hands: HANDS.test(d.hands) ? d.hands : "" });
+    Object.assign(p, { at: now, name: text(d.name, 24) || "Friend", avatar: glb(d.avatar), x: num(d.x, -300, 300), y: num(d.y, -5, 10), z: num(d.z, -300, 300), head: num(d.head, -1e4, 1e4), doing: text(d.doing, 40), aboard: d.aboard === true, hands: HANDS.test(d.hands) ? d.hands : "", pose: POSE.test(d.pose) ? d.pose : "" });
     const lab = d.lab && typeof d.lab === "object" ? d.lab : null; if (lab) labIn(r, p, lab, now); const screen = d.screen && typeof d.screen === "object" ? d.screen : null; if (screen) screenIn(r, p, screen);
     const line = text(d.say, 200); if (line && now - p.spoke > 700) { p.spoke = now; r.lines.push({ id: r.said++, n: p.n, name: p.name, text: line }); if (r.lines.length > KEEP) r.lines.shift(); }
     const since = Number.isInteger(d.since) ? d.since : r.said - 1;   // whoever has just come is not told what was said before
-    return [{ ok: true, you: p.n, at: r.said - 1, lines: r.lines.filter((l) => l.id > since && l.n !== p.n).map(({ id: i, n, name, text: t }) => ({ id: i, n, name, text: t })), folk: [...r.folk.values()].filter((q) => q !== p).map(({ n, name, avatar, x, y, z, head, doing, aboard, hands }) => ({ n, name, avatar, x, y, z, head, doing, aboard, ...(hands ? { hands } : {}) })), ...(lab ? { lab: labOut(r, p, lab.see && typeof lab.see === "object" ? lab.see : {}, now) } : {}), ...(screen ? { screen: screenOut(r, p) } : {}) }, 200];
+    return [{ ok: true, you: p.n, at: r.said - 1, lines: r.lines.filter((l) => l.id > since && l.n !== p.n).map(({ id: i, n, name, text: t }) => ({ id: i, n, name, text: t })), folk: [...r.folk.values()].filter((q) => q !== p).map(({ n, name, avatar, x, y, z, head, doing, aboard, hands, pose }) => ({ n, name, avatar, x, y, z, head, doing, aboard, ...(hands ? { hands } : {}), ...(pose ? { pose } : {}) })), ...(lab ? { lab: labOut(r, p, lab.see && typeof lab.see === "object" ? lab.see : {}, now) } : {}), ...(screen ? { screen: screenOut(r, p) } : {}) }, 200];
 }
 /** A wish for a real lamp comes from a page of this bridge: a page on any other site is refused, whoever has it open. */
 const { fromHere } = require("../fromHere.js");
 const fs = require("fs");
 const { HOUSE_MOST } = require("../townScan.js");
-module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, scanOwner = () => false, keys = null, quake = null, doom = null }) {
+module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, movie = null, scanOwner = () => false, keys = null, quake = null, doom = null }) {
     const u = req.url.split("?")[0]; if (!u.startsWith("/town/") && !/^\/(quake|doom)(\/|$)/.test(u)) return false;
     if (u === "/town/home" && home && (req.method === "GET" || req.method === "POST")) {
         const mine = owner(req), broke = (e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500); if (req.method === "GET") { home.list({ mine }).then((l) => sendJson(l)).catch(broke); return true; }
@@ -157,6 +159,14 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
         if (req.method === "POST" && id === "stop" && !name) { req.resume(); sendJson(scan.stop()); return true; }
         if (req.method === "DELETE" && id && !name) { sendJson(scan.remove(id)); return true; }
         sendJson({ ok: false, error: "no such thing to do" }, 404); return true;
+    }
+    if (movie && (u === "/town/film" || u.startsWith("/town/film/"))) {   // 2026-12-27 -- a film of the owner, from their phone to their own page of the town, and off the disk when it is there: other sites are refused, reads too
+        const q = new URL(req.url, "http://x").searchParams, code = q.get("code") || "", refuse = (error) => { req.resume(); sendJson({ ok: false, error }, 403); return true; }; if (!fromHere(req)) return refuse("only on a page of this bridge"); const [id, more] = u.slice(11).split("/"), mine = scanOwner(req);
+        if (req.method === "POST" && !id) { if (!mine && !(code && owner(req) && movie.pairs.good(code))) return refuse("this needs the code your computer shows"); if (!mine && !movie.pairs.take(code)) return refuse("this code has sent its film"); movie.take(req, q.get("name"), (o, status) => { if (!mine && !o.ok) movie.pairs.giveBack(); sendJson(o, status); }); return true; }
+        if (!mine) return refuse("only the owner, on a page of this bridge"); if (req.method === "GET" && !id) { sendJson(movie.status()); return true; }
+        if (req.method === "POST" && id === "pair" && !more) { req.resume(); const p = movie.pairs.make(), near = (links ? links() : {}).near || ""; sendJson({ ok: true, ...p, url: near ? `${near}/move-film.html#${p.code}` : "" }); return true; }
+        if (req.method === "GET" && id && !more) { const f = movie.file(id); if (!f) { sendJson({ ok: false, error: "no such film" }, 404); return true; } res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": fs.statSync(f).size, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }); fs.createReadStream(f).on("error", () => res.destroy()).pipe(res); return true; }
+        if (req.method === "DELETE" && id && !more) { req.resume(); sendJson(movie.drop(id)); return true; } sendJson({ ok: false, error: "no such thing to do" }, 404); return true;
     }
     if (scan && (u === "/town/house" || u.startsWith("/town/house/"))) {   // the house a friend may see, if its owner said so: only to whoever is in that town
         const rest = u.slice(12), share = scan.house;
