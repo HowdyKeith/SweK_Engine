@@ -30,6 +30,15 @@ function soup(object) {
     return { positions: Float32Array.from(positions), indices: faces ? Uint32Array.from(indices) : null };
 }
 
+/** The same with its colours, as they are seen (sRGB, 0..1), or null: from its corners, or its material and picture. A picture is asked at the corners only, so what is finer than the faces is lost. */
+function coloured(object) {
+    const s = soup(object), colors = [], c = new THREE.Color(); let any = false; object.traverse((o) => {
+        if (!(o.isMesh || o.isPoints) || o.name === "splats") return; const g = o.geometry, n = g.getAttribute("position").count, k = g.getAttribute("color"), uv = g.getAttribute("uv"), m = [].concat(o.material || [])[0] || {}, img = !k && uv && m.map && m.map.image, base = m.color || new THREE.Color(1, 1, 1); let px = null, W = 0, H = 0;
+        if (img && img.width) { const q = Math.min(1, 1024 / Math.max(img.width, img.height)), a = document.createElement("canvas"); W = a.width = Math.max(1, Math.round(img.width * q)); H = a.height = Math.max(1, Math.round(img.height * q)); const x = a.getContext("2d", { willReadFrequently: true }); try { x.drawImage(img, 0, 0, W, H); px = x.getImageData(0, 0, W, H).data; } catch (e) {} } if (k || px || (m.color && m.color.getHex() !== 0xffffff)) any = true;
+        for (let i = 0; i < n; i++) { if (px) { const u = uv.getX(i), v = m.map.flipY ? 1 - uv.getY(i) : uv.getY(i), at = 4 * (Math.min(W - 1, Math.floor((u - Math.floor(u)) * W)) + W * Math.min(H - 1, Math.floor((v - Math.floor(v)) * H))); colors.push(px[at] / 255, px[at + 1] / 255, px[at + 2] / 255); } else { if (k) c.setRGB(k.getX(i), k.getY(i), k.getZ(i)); else c.copy(base); c.convertLinearToSRGB(); colors.push(c.r, c.g, c.b); } }
+    }); return { ...s, colors: any ? Float32Array.from(colors) : null };
+}
+
 /** A room file as a thing to draw, standing on y = 0 about 0 0, in metres. */
 async function build(name, buffer, flip, asSplats) {
     const kind = (name.match(/\.(\w+)$/) || [])[1]?.toLowerCase();
@@ -45,6 +54,12 @@ async function build(name, buffer, flip, asSplats) {
     else object = new THREE.Points(geo, new THREE.PointsMaterial({ ...paint, size: 0.025 }));
     object.name = "room"; const splats = !!made.splats && asSplats;
     return { object, size: made.size, made: made.splats ? made : null, note: [made.indices || splats ? "" : "These are points, not a surface.", made.found ? "" : "No floor was found, so it may stand crooked."].filter(Boolean).join(" ") };
+}
+
+/** The 256 colours of the Quake on this computer, out of its pak0.pak: a level file is painted with those. */
+async function quakeColours() {
+    const part = async (a, n) => { const r = await fetch("/quake/id1/pak0.pak", { headers: { Range: `bytes=${a}-${a + n - 1}` }, cache: "no-store" }); if (!r.ok) throw new Error("the colours of Quake are needed for it, and there is no Quake on this computer yet (the big screen's panel says where it goes)"); return new DataView(await r.arrayBuffer()); }, head = await part(0, 12), at = head.getInt32(4, true), long = head.getInt32(8, true), list = await part(at, Math.min(long, 64 * 4096));
+    for (let o = 0; o + 64 <= list.byteLength; o += 64) { let n = ""; for (let i = 0; i < 56 && list.getUint8(o + i); i++) n += String.fromCharCode(list.getUint8(o + i)); if (n === "gfx/palette.lmp") return new Uint8Array((await part(list.getInt32(o + 56, true), 768)).buffer); } throw new Error("this Quake has no list of colours");
 }
 
 /** house(): the town's "My home" (ui/townHome.mjs) or null. me(): where you are. go(): takes you there. member(): { room, key } in a town with friends, or null; invite(): makes that town. */
@@ -150,7 +165,7 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
         tick("See through the walls nearest you", () => place.near, (on) => { place.near = on; lay(); keep(); }), tick("Walls and furniture are solid", () => place.solid, (on) => { place.solid = on; keep(); }), tick("A fly lives on the walls", () => place.fly, (on) => { place.fly = on; keep(); }),
         row(btn("Take me there", () => go()), btn("Cut a doorway where I stand", () => doorway()), btn("Close the last doorway", () => undoDoor())), shareBox,
         note("Friends who can see it can also save what they see. It stops when you untick this, or SweK restarts."),
-        row(btn("Download this room (.glb)", () => glb("room")), btn("Download the house (.glb)", () => glb("house")), btn("Download My home with it (.glb)", () => glb("home"))),
+        row(btn("Download this room (.glb)", () => glb("room")), btn("Download the house (.glb)", () => glb("house")), btn("Download My home with it (.glb)", () => glb("home")), btn("Download as a Quake level (.bsp)", () => quakeFile())),
         row(btn("Take the whole house out", () => { turn++; clear(); lay(); puts(); say(""); keep(); if (sharing) send(true); })));
     function puts() {
         picked = Math.min(picked, Math.max(0, rooms.length - 1)); pick.replaceChildren(...rooms.map((r, i) => new Option(`${i + 1}. ${r.name}`, i))); pick.value = picked; for (const p of sliders) p();
@@ -159,6 +174,16 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
     /** The floor of the town's house without what lies under yours: in a file there is no shader to leave it out. */
     function cutGround(geo, root) {
         const g = geo.clone().applyMatrix4(root.matrixWorld), c = cutCovered({ position: g.attributes.position.array, normal: g.attributes.normal.array, color: g.attributes.color?.array || null, index: g.index && g.index.array }, covered), out = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(c)) if (a) out.setAttribute(k, new THREE.BufferAttribute(Float32Array.from(a), 3)); return out.applyMatrix4(root.matrixWorld.clone().invert());
+    }
+    /** 2026-12-28 -- the house as a level for Quake (world/roomLevel.mjs): { file, atlas }. It is made once, and again when something in the house has changed. palette: the game's colours, for a file. */
+    let made = null; async function level(palette = null) {
+        const key = JSON.stringify(rooms.map((r) => [r.id, r.at, r.doors])) + !!palette; if (made && made.key === key) return made.level; const [{ levelOf }, { bspOf }] = await Promise.all([import("../world/roomLevel.mjs"), import("../world/quakeBsp.mjs")]);
+        const b = bspOf({ ...levelOf(rooms.map((r) => { const s = coloured(r.object); return { size: r.size, at: r.at, soup: r.doors.length ? { ...s, ...without(s, r.doors) } : s }; }), { name: data.roomGuest ? "Your host's house" : "My room" }), palette }); made = { key, level: b }; data.roomLevel = JSON.stringify(b.stats); return b;
+    }
+    /** What is left of the skin when the doorways are cut: of dots, the dots. */
+    function without(s, doors) { const left = cutDoors(s.positions, s.indices, doors, 2.1); if (s.indices) return { indices: left }; const pick3 = (A) => { const out = new Float32Array(3 * left.length); left.forEach((i, k) => { for (let j = 0; j < 3; j++) out[3 * k + j] = A[3 * i + j]; }); return out; }; return { positions: pick3(s.positions), colors: s.colors && pick3(s.colors) }; }
+    async function quakeFile() {
+        if (!rooms.length) return; say("Building the level\u2026"); try { const palette = await quakeColours(); save(new Blob([(await level(palette)).file], { type: "application/octet-stream" }), "myroom.bsp"); say("Put it in the maps folder of a Quake, under id1, and type: map myroom"); } catch (e) { say("The level could not be made: " + ((e && e.message) || e) + "."); }
     }
     async function glb(what) {
         if (!rooms.length) return; say("Writing the file\u2026"); try {
@@ -232,7 +257,7 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
     button.onclick = () => { panel.hidden = !panel.hidden; button.setAttribute("aria-expanded", String(!panel.hidden)); if (!panel.hidden) { drawMaking(); puts(); look(); } };
     const ready = db.get().then(async (h) => { if (!h || rooms.length || guest) return; const n = turn; place = { ...FRESH, ...h.place }; for (const r of h.rooms) { if (n !== turn) return; await use(r.name, r.buffer, { ...r, quiet: true }); } }).catch(() => {});
     return {
-        use, export: glb, shut, doorway, undoDoor, move, visit, solid, frame, ready, group: stand, get rooms() { return rooms; }, get place() { return place; }, get picked() { return picked; }, pick(i) { picked = i; puts(); },
+        use, export: glb, level, quakeFile, shut, doorway, undoDoor, move, visit, solid, frame, ready, group: stand, get rooms() { return rooms; }, get place() { return place; }, get picked() { return picked; }, pick(i) { picked = i; puts(); },
         set(more) { Object.assign(place, more); lay(); puts(); keep(); },
         async share(on) { sharing = !!on; if (on) { invite(); await send(true); } else await fetch("/town/house", { method: "DELETE" }); puts(); },
         /** Not for everybody: the town's own lamps' wall is covered at the same times. */ veil(hide) { veiled = !!hide; stand.visible = !veiled && rooms.length > 0; ground(); if (veiled) buzzer.hide(); },

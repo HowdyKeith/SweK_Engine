@@ -56,12 +56,12 @@ export function apart() {
     }
     if (!spots.length) return 0; const name = PR.NewString("info_player_coop", 17); for (const p of spots) { const e = ED.Alloc(); e.v_int[P.classname] = name; ED.SetVector(e, P.origin, p); for (let k = 0; k < 3; k++) e.v_float[P.angles + k] = from.v_float[P.angles + k]; } return spots.length;
 }
-/** Before the game starts: two places in it. */
-export function forTwo() {
+/** Before the game starts: two places in it. duel: they play against each other, and there are no monsters; whoever dies starts again at another of the level's places. */
+export function forTwo(duel = false) {
     const one = Host.FindMaxClients; Host.FindMaxClients = function () { one.apply(this, arguments); SV.svs.maxclients = SV.svs.maxclientslimit = 2; SV.svs.clients.push({ num: 1, message: { data: new ArrayBuffer(8000), cursize: 0, allowoverflow: true }, colors: 0, old_frags: 0 }); };
     // it is told of a level, its first or the next, and asks to be put in it: two words, one a frame. What a page would load first it need not
     const info = SV.SendServerinfo; SV.SendServerinfo = function (client) { if (client === SV.svs.clients[1]) client.netconnection.asks = ["spawn", "begin"]; return info.apply(this, arguments); };
-    const start = SV.SpawnServer; SV.SpawnServer = function () { Cvar.SetValue("coop", 1); Cvar.SetValue("teamplay", 1); const r = start.apply(this, arguments); if (SV.server.active === true) apart(); return r; };
+    const start = SV.SpawnServer; SV.SpawnServer = function () { Cvar.SetValue("coop", duel ? 0 : 1); Cvar.SetValue("deathmatch", duel ? 1 : 0); Cvar.SetValue("teamplay", duel ? 0 : 1); const r = start.apply(this, arguments); if (SV.server.active === true && !duel) apart(); return r; };
     // the page is told of whatever either of them can see
     const fat = SV.FatPVS; SV.FatPVS = function (org) { fat.apply(this, arguments); if (!SECOND.ready()) return; const at = SECOND.edict().v_float, o = PR.entvars.origin; SV.AddToFatPVS([at[o], at[o + 1], at[o + 2] + SECOND.tall], SV.server.worldmodel.nodes[0]); };
     SV.clientdatagram = { data: new ArrayBuffer(4000), cursize: 0 };   // and that is more than one of them sees

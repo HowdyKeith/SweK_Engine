@@ -27,11 +27,11 @@ export const isShow = (w) => Object.hasOwn(SHOWS, w);
 export const forAll = ({ mine = null, theirs = null } = {}, allowed = false) => (mine ? mine.what === "pinball" || allowed === true : !theirs);
 const count = (n) => (n === 1 ? "1 friend is" : `${n} friends are`);
 /**
- * What the board under the picture says, and the page's panel: { title, small, live }. mine: { what, two, name, paused, shared, taken } or null, taken being the name of whoever is showing something to
+ * What the board under the picture says, and the page's panel: { title, small, live }. mine: { what, two, duel, name, paused, shared, taken } or null, taken being the name of whoever is showing something to
  * everybody already. theirs: { name, what, way } or null, way being "" while it is on its way, "direct", "slow" or "lost". seen: how many friends are being sent yours.
  */
 export function sayBoard({ mine = null, theirs = null, seen = 0 } = {}) {
-    if (mine) return { title: (mine.what === "film" && mine.name ? mine.name : mine.two ? "Two flies in Quake" : SHOWS[mine.what].yours) + (mine.fly ? ", through a fly's eyes" : ""), live: SHOWS[mine.what].live, small: (mine.paused ? "Paused. " : "") + (!mine.shared ? "Only you can see it." : mine.taken ? `${mine.taken} is showing something to everybody, so only you can see yours.` : seen ? `${count(seen)} watching.` : "Friends can see it.") };
+    if (mine) return { title: (mine.what === "film" && mine.name ? mine.name : mine.duel ? mine.duel.says || `Fly against fly in Quake, ${mine.duel.score.join(" to ")}` : mine.two ? "Two flies in Quake" : SHOWS[mine.what].yours) + (mine.fly ? ", through a fly's eyes" : ""), live: SHOWS[mine.what].live, small: (mine.paused ? "Paused. " : "") + (!mine.shared ? "Only you can see it." : mine.taken ? `${mine.taken} is showing something to everybody, so only you can see yours.` : seen ? `${count(seen)} watching.` : "Friends can see it.") };
     if (theirs) return { title: `${theirs.name}'s ${SHOWS[theirs.what].theirs}`, live: SHOWS[theirs.what].live, small: theirs.way === "direct" ? "" : theirs.way === "slow" ? "It comes through SweK, a few pictures a second and without sound." : theirs.way === "lost" ? "It does not arrive." : "It is on its way\u2026" };
     return { title: "The big screen", small: "Nothing is on.", live: false };
 }
