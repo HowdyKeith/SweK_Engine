@@ -118,9 +118,9 @@ export function standing(json, buffer) {
 export function readBack(rgba, w, h, eyes, placeOf, W, H) {
     return eyes.map((eye, e) => Float32Array.from({ length: eye.n }, (_, k) => { const [x, y] = placeOf(e, k), q = 4 * (Math.min(h - 1, Math.floor(y * h / H)) * w + Math.min(w - 1, Math.floor(x * w / W))), g = rgba[q + 1]; return rgba[q + 2] - rgba[q] > 9 ? -1 : Math.pow(g / 255, 2.2); }));   // bluish: what is outside the fly's view
 }
-/** What a friend's big fly has to know of the fly in your game: how much of "up" is ahead of it, to its left and over its back, whether it shoots (1) and is in the air (2), and how often it was startled. ai-bridge/routes/town.js holds it to numbers. */
-export const tellOf = ({ tilt, firing, jumps, aloft }) => [...(tilt || [0, 0, 1]).map((x) => Math.round(1000 * x) / 1000), (firing ? 1 : 0) + (aloft ? 2 : 0), jumps || 0];
+/** What a friend's big fly has to know of the fly in your game: how much of "up" is ahead of it, to its left and over its back, whether it shoots (1), is in the air (2) and the picture is not of its eyes (4), and how often it was startled. ai-bridge/routes/town.js holds it to numbers. */
+export const tellOf = ({ tilt, firing, jumps, aloft, plain }) => [...(tilt || [0, 0, 1]).map((x) => Math.round(1000 * x) / 1000), (firing ? 1 : 0) + (aloft ? 2 : 0) + (plain ? 4 : 0), jumps || 0];
 /** The same at the friend's; null when nothing was said, as by a page or a bridge from before it: then it stands. */
-export const toldOf = (w) => (Array.isArray(w) && w.length === 5 && w.every(Number.isFinite) ? { up: w.slice(0, 3), firing: w[3] % 2 === 1, jumps: w[4], aloft: w[3] >= 2 } : null);
+export const toldOf = (w) => (Array.isArray(w) && w.length === 5 && w.every(Number.isFinite) ? { up: w.slice(0, 3), firing: w[3] % 2 === 1, jumps: w[4], aloft: (w[3] & 2) !== 0, plain: (w[3] & 4) !== 0 } : null);
 /** What the plaque says. seeing: the name of the game the fly is in, "" when it only looks at a picture, null when there is none. */
 export const plaque = (seeing) => (seeing === null ? { title: "The fly", small: ["A fruit fly, 1,700 times its size.", "Put a fly in a game on the big screen,", "and see here what it sees."] } : { title: seeing ? `The fly in ${seeing}` : "The fly", small: ["Each lens of its eyes is as bright", seeing ? "as what the fly in the game sees there." : "as what it sees on the big screen.", "Dark: outside its view."] });

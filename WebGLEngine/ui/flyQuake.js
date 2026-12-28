@@ -16,6 +16,8 @@
 // WHILE IT WALKS it notices only what hurts it. TRIED 2026-12-28 AND LEFT OUT (Keith: "lets do all 5", the third): walking straight on, whatever stands still slides outwards along lines known beforehand, so what slides another way moves by itself.
 // Recorded on LibreQuake: of what stood out most, 71% was alive on the 14 levels it was tuned on and 52% on 6 it had not seen (14 of 27; any place at random: 13%). Those had
 // monsters put near it: in three minutes of ordinary play (e0m1, e0m6, e0m4) it never fired at all. And 8 ms a look. Standing it is right 79% of the time.
+// TWO OF THEM (2026-12-28, Keith: "lets do all 5", the fourth): with "-two" in the page's address a second fly lives in the same game (ui/flyQuakeSeat.js), with eyes and a will of its own. Each sees the other as a fly (ui/flyQuakeBody.mjs), and holds its
+// fire when it is the other that moves; that is not its brain's. You can take the first one's place, and a friend in Avatar Town the second's (ui/flyQuakeHands.mjs). Gate: tools/ship/flyQuakeTwo-selfcheck.mjs.
 // ITS FACE (2026-12-27, Keith: "put in a fly head instead of human head"): the bar below shows the real fly's head where Quake has the man's, at each of his five states of health, hit, and with each power
 // (vendor/flybody/heads.png, tools/ship/flyHeadBake.mjs). The game's own files are not changed: the pictures are changed in its memory.
 // IT CLIMBS (2026-12-28, Keith: "can doom or quake allow our fly to either walk on walls or ceiling and rotate the view?"): it goes up the walls it comes to, over the ceilings and down again (ui/flyClimb.mjs), and the game's view and
@@ -27,9 +29,12 @@
 import { createFlyView } from "./flyTv.mjs";
 import { createReactor, createMover, STANDING, ASKEW } from "./flyReact.mjs";
 import * as Climb from "./flyClimb.mjs"; import * as Air from "./flyFlight.mjs";
+import { FIRST, SECOND, forTwo, seat } from "./flyQuakeSeat.js"; import { bodyOf, STROKES, SHADES } from "./flyQuakeBody.mjs";
 
 export const FACE = 128, LOOK = 1 / 15, WALK = 1.2, STAND = 0.9;
-const WINGS = 0.2, PACE = 0.6, EYE = 22, WALKS = 3, HANGS = 5, ON_GROUND = 512;   // of Quake's own walking speed; how far its eye is from what it hangs on; Quake's names for how a body moves, and that it stands
+const WINGS = 0.2, PACE = 0.6, RUN = 320, EYE = 22, WALKS = 3, HANGS = 5, ON_GROUND = 512;   // of Quake's own walking speed; how far its eye is from what it hangs on; Quake's names for how a body moves, and that it stands
+/** A fly on one of the game's two places (ui/flyQuakeSeat.js). */
+function createQuakeFly(me) {
 const view = createFlyView({ faces: FACE }), reactors = { ahead: createReactor(STANDING), left: createReactor(STANDING), right: createReactor(STANDING) }, mover = createMover({ side: FACE, lag: 1, by: 10, share: 0.15, fresh: true });
 const atlas = Object.assign(document.createElement("canvas"), { width: 5 * FACE, height: FACE }), a = atlas.getContext("2d", { willReadFrequently: true });
 const fly = { view, atlas, reactors, walking: true, until: 0, still: 0, stood: 0, faced: null, gain: 3, driving: true, jumps: 0, bumps: 0, looks: 0, last: "", yaw: null, left: 0, hop: 0, at: null, moved: null, climbs: true, climb: null, eye: null, climbed: 0, flies: true, flight: null, flights: 0, shoot: "moving", shot: null, shots: 0, hurts: 0, nod: 0, row: 0, rest: 0,
@@ -39,10 +44,8 @@ const fly = { view, atlas, reactors, walking: true, until: 0, still: 0, stood: 0
     get aloft() { return !!fly.flight; },
     /** How much of "up" is ahead of it, to its left and over its back: [0, 0, 1] on the floor. For the big fly of Avatar Town. */
     get tilt() { const e = fly.eye; return e ? [e.f[2], e.u[0] * e.f[1] - e.u[1] * e.f[0], e.u[2]] : [0, 0, 1]; } };
-fly.takeOff = takeOff; window.flyQuake = fly;
 
-const ready = () => typeof CL !== "undefined" && CL.cls && CL.cls.signon === 4 && SV.server && SV.server.active && CL.state.intermission === 0;
-const edict = () => SV.svs.clients[0].edict, vec = (at) => Array.from(edict().v_float.slice(at, at + 3)), body = () => vec(PR.entvars.origin);
+const ready = me.ready, edict = me.edict, vec = (k) => Array.from(edict().v_float.slice(k, k + 3)), body = () => vec(PR.entvars.origin);
 
 // ---- on the walls
 function trace(a, b, all = false) { const e = edict(), t = SV.Move(a, vec(PR.entvars.mins), vec(PR.entvars.maxs), b, all ? SV.move.normal : SV.move.nomonsters, e); return { fraction: t.fraction, endpos: [...t.endpos], normal: [...t.plane.normal], startsolid: t.startsolid === true || t.allsolid === true, world: t.ent === SV.server.edicts[0] }; }
@@ -57,13 +60,13 @@ function hang(at) { fly.climb = { o: at.o, n: at.n, f: at.f }; hold(at.o); }
 /** Lets go, with a push, and faces where it faced, or away from the wall when that was straight up or down. */
 function letGo(push = [0, 0, 0]) {
     const { f, n } = fly.climb, w = Math.hypot(f[0], f[1]) > 0.3 ? f : n; fly.climb = null; land(push);
-    fly.yaw = Math.hypot(w[0], w[1]) > 0.01 ? Math.atan2(w[1], w[0]) * 180 / Math.PI : fly.yaw || 0; CL.state.viewangles[0] = 0; CL.state.viewangles[1] = ((fly.yaw % 360) + 360) % 360;
+    fly.yaw = Math.hypot(w[0], w[1]) > 0.01 ? Math.atan2(w[1], w[0]) * 180 / Math.PI : fly.yaw || 0; me.angles[0] = 0; me.angles[1] = ((fly.yaw % 360) + 360) % 360;
 }
-const wet = (p) => { const is = Mod.contents, at = SV.PointContents(p); return at === is.water || at === is.slime || at === is.lava; }, here = () => (fly.climb ? { f: fly.climb.f, u: fly.climb.n } : Climb.upright(fly.yaw ?? CL.state.viewangles[1]));
+const wet = (p) => { const is = Mod.contents, at = SV.PointContents(p); return at === is.water || at === is.slime || at === is.lava; }, here = () => (fly.climb ? { f: fly.climb.f, u: fly.climb.n } : Climb.upright(fly.yaw ?? me.angles[1]));
 /** Off it goes, from the floor or from what it hangs on: the way it faces, turned by so many degrees. No room over it: false. */
 function takeOff(deg = 0) {
     if (!fly.flies || fly.flight) return false; const { f, u } = here(), o = body(), up = o.map((v, i) => v + 24 * u[i]), t = trace(o, up, true); if (t.startsolid || t.fraction < 1) return false;
-    fly.eye = fly.eye || { f, u, eye: [0, 0, CL.state.viewheight] }; fly.climb = fly.shot = null; fly.left = fly.hop = 0; fly.flight = Air.off(Climb.spin(f, u, deg * Math.PI / 180), u, Math.random); fly.flights++; hold(o); return true;
+    fly.eye = fly.eye || { f, u, eye: [0, 0, me.tall] }; fly.climb = fly.shot = null; fly.left = fly.hop = 0; fly.flight = Air.off(Climb.spin(f, u, deg * Math.PI / 180), u, Math.random); fly.flights++; hold(o); return true;
 }
 /** One frame in the air. */
 function soar(dt) {
@@ -80,7 +83,7 @@ function crawl(dt) {
 }
 /** Its eye comes after its body; upright again, the game's own view does. */
 function settle(dt) {
-    if (!fly.eye) return; const c = fly.climb, a = fly.flight, to = a ? { ...Air.pose(a), eye: [0, 0, EYE] } : c ? { f: c.f, u: c.n, eye: c.n.map((x) => x * (EYE - deep(c.n))) } : { ...Climb.upright(CL.state.viewangles[1]), eye: [0, 0, CL.state.viewheight] };
+    if (!fly.eye) return; const c = fly.climb, a = fly.flight, to = a ? { ...Air.pose(a), eye: [0, 0, EYE] } : c ? { f: c.f, u: c.n, eye: c.n.map((x) => x * (EYE - deep(c.n))) } : { ...Climb.upright(me.angles[1]), eye: [0, 0, me.tall] };
     fly.eye = Climb.follow(fly.eye, to, dt); if (!c && !a && fly.eye.there) fly.eye = null;
 }
 
@@ -90,12 +93,17 @@ function turn(deg) { fly.left = deg; for (const r of Object.values(reactors)) r.
 // ---- its gun
 const GUNS = [[64, 9, 8], [8, 7, 5], [4, 7, 4], [2, 6, 3], [1, 6, 2]];   // Quake's bit for a gun, the count of what it fires, and the key that takes it out: the best first. Not what bursts, which would hurt the fly
 /** Whether it has something to shoot with; what bursts, and the axe, it changes for something better. */
-function armed() { const s = CL.state.stats, bit = s[10]; for (const [b, n, key] of GUNS) if ((CL.state.items & b) && s[n] > (b === 2 ? 1 : 0)) { if (!GUNS.some(([g, m]) => g === bit && s[m] > (g === 2 ? 1 : 0))) CL.impulse = key; return true; } return false; }
+function armed() { const bit = me.gun; for (const [b, n, key] of GUNS) if ((me.items & b) && me.count(n) > (b === 2 ? 1 : 0)) { if (!GUNS.some(([g, m]) => g === bit && me.count(m) > (g === 2 ? 1 : 0))) me.take(key); return true; } return false; }
 /** left, up: where to, in degrees from where it faces; from: which side what its brain jumped at came from, or "" for what only moved. */
 function aim(left, up, from) { fly.shot = { from, up: Math.max(-85, Math.min(85, up)), hold: 0.67, rest: 0.4, aimed: false }; fly.shots++; fly.still = 0; turn(left); }
+/** Whether what moves there is the other fly. */
+function mate({ left, up }) {
+    if (!fly.other || !fly.other.placed()) return false; const { f, n } = fly.climb || { ...Climb.upright(me.angles[1]), n: [0, 0, 1] }, l = [n[1] * f[2] - n[2] * f[1], n[2] * f[0] - n[0] * f[2], n[0] * f[1] - n[1] * f[0]], o = body(), d = fly.other.placed().map((x, i) => x - o[i]), on = (v) => v[0] * d[0] + v[1] * d[1] + v[2] * d[2];
+    const off = (Math.atan2(on(l), on(f)) * 180 / Math.PI - left + 540) % 360 - 180; return Math.hypot(off, Math.asin(on(n) / Math.max(1, Math.hypot(...d))) * 180 / Math.PI - up) < 8 + Math.atan2(30, Math.hypot(...d)) * 180 / Math.PI;
+}
 /** It was hurt, and the game says from where, as it says to whoever plays: it turns on that, also while it walks. */
 function hurt(from) {
-    if (!fly.driving || fly.flight || !ready() || CL.state.stats[0] <= 0) return; const { f, n } = fly.climb || { ...Climb.upright(fly.yaw ?? CL.state.viewangles[1]), n: [0, 0, 1] }, l = [n[1] * f[2] - n[2] * f[1], n[2] * f[0] - n[0] * f[2], n[0] * f[1] - n[1] * f[0]], on = (v) => v[0] * from[0] + v[1] * from[1] + v[2] * from[2];
+    if (!fly.driving || fly.flight || !ready() || me.health <= 0) return; const { f, n } = fly.climb || { ...Climb.upright(fly.yaw ?? me.angles[1]), n: [0, 0, 1] }, l = [n[1] * f[2] - n[2] * f[1], n[2] * f[0] - n[0] * f[2], n[0] * f[1] - n[1] * f[0]], on = (v) => v[0] * from[0] + v[1] * from[1] + v[2] * from[2];
     fly.hurts++; if (fly.shot) return; fly.row = 0; if (fly.shoot && armed()) aim(Math.atan2(on(l), on(f)) * 180 / Math.PI, Math.asin(Math.max(-1, Math.min(1, on(n)))) * 180 / Math.PI, ""); else if (fly.flies) flee(on(l) > 0.4 ? "left" : on(l) < -0.4 ? "right" : "ahead");
 }
 /** From what was coming, and away, without stopping to look. */
@@ -106,38 +114,43 @@ function gun(dt) {
     if (!s.aimed) { s.aimed = !fly.left && fly.nod === s.up; return; } if (s.hold > 0) { s.hold -= dt; return; } if ((s.rest -= dt) > 0) return; fly.shot = null; fly.walking = fly.rest > SV.server.time; fly.until = SV.server.time + (fly.walking ? WALK : 0.7); if (s.from) flee("ahead");
 }
 
-function look() {
+/** Draws in a corner of the game's own canvas, and leaves everything as it was. across, down: the tangent of half the view. */
+function aside(corner, across, down, gamma, draw) {
     const rect = R.refdef.vrect, keep = { x: rect.x, y: rect.y, width: rect.width, height: rect.height }, angles = [...R.refdef.viewangles], org = [...R.refdef.vieworg];
     const fov = [R.refdef.fov_x, R.refdef.fov_y], per = [R.perspective[0], R.perspective[5]], was = [V.gamma.value, R.drawviewmodel.value, R.waterwarp.value];
-    const ratio = SCR.devicePixelRatio || 1, side = FACE / ratio, player = body();
-    Object.assign(rect, { x: 0, y: VID.height - side, width: side, height: side }); R.refdef.fov_x = R.refdef.fov_y = 90; R.perspective[0] = R.perspective[5] = 1;
-    V.gamma.value = 0.55; R.drawviewmodel.value = 0; R.waterwarp.value = 0;
-    const eye = fly.eye || { ...Climb.upright(CL.state.viewangles[1]), eye: [0, 0, CL.state.viewheight] }; for (let i = 0; i < 3; i++) R.refdef.vieworg[i] = player[i] + eye.eye[i];
-    try {
-        Climb.viewsOf(eye.f, eye.u).forEach(([f, u], i) => {
-            Climb.anglesOf(f, u).forEach((v, k) => { R.refdef.viewangles[k] = v; });
-            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); R.RenderScene();
-            a.filter = `brightness(${fly.gain.toFixed(2)})`;
-            a.drawImage(VID.mainwindow, 0, VID.mainwindow.height - FACE, FACE, FACE, i * FACE, 0, FACE, FACE);
-        });
-    } finally {
+    Object.assign(rect, corner); [R.refdef.fov_x, R.refdef.fov_y] = [across, down].map((x) => 2 * Math.atan(x) * 180 / Math.PI); R.perspective[0] = 1 / across; R.perspective[5] = 1 / down;
+    V.gamma.value = gamma; R.drawviewmodel.value = 0; R.waterwarp.value = 0;
+    try { draw(); } finally {
         Object.assign(rect, keep); [R.refdef.fov_x, R.refdef.fov_y] = fov; [R.perspective[0], R.perspective[5]] = per; [V.gamma.value, R.drawviewmodel.value, R.waterwarp.value] = was;
         for (let i = 0; i < 3; i++) { R.refdef.viewangles[i] = angles[i]; R.refdef.vieworg[i] = org[i]; }
     }
 }
+function look() {
+    const side = FACE / (SCR.devicePixelRatio || 1), player = body();
+    const eye = fly.eye || { ...Climb.upright(me.angles[1]), eye: [0, 0, me.tall] };
+    aside({ x: 0, y: VID.height - side, width: side, height: side }, 1, 1, 0.55, () => {
+        for (let i = 0; i < 3; i++) R.refdef.vieworg[i] = player[i] + eye.eye[i];
+        Climb.viewsOf(eye.f, eye.u).forEach(([f, u], i) => {
+            Climb.anglesOf(f, u).forEach((v, k) => { R.refdef.viewangles[k] = v; });
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); me.seeing(R.RenderScene);
+            a.filter = `brightness(${fly.gain.toFixed(2)})`;
+            a.drawImage(VID.mainwindow, 0, VID.mainwindow.height - FACE, FACE, FACE, i * FACE, 0, FACE, FACE);
+        });
+    });
+}
 
 function think() {
-    const now = SV.server.time, dt = fly.at === null ? 0 : now - fly.at; if (dt < 0) { fly.at = fly.moved = null; return; } if (fly.at !== null && dt < LOOK - 0.004) return; fly.at = now;   // the game's own clock, which goes slower than ours where the pictures take long
-    look(); fly.looks++; const alive = CL.state.stats[0] > 0;
+    if (!ready()) return; const now = SV.server.time, dt = fly.at === null ? 0 : now - fly.at; if (dt < 0) { fly.at = fly.moved = null; return; } if (fly.at !== null && dt < LOOK - 0.004) return; fly.at = now;   // the game's own clock, which goes slower than ours where the pictures take long
+    look(); fly.looks++; const alive = me.health > 0;
     if (!fly.shot && !fly.flight && (now >= fly.until || fly.until > now + 5)) { if (!fly.walking) fly.row = 0; fly.walking = !fly.walking; fly.until = now + (fly.walking ? WALK : STAND); fly.moved = null; if (fly.driving && fly.walking && alive && Math.random() < WINGS && takeOff(60 * (Math.random() - 0.5))) { /* and off, for no reason but its own */ } else if (fly.climb && fly.driving && fly.walking) { if (Math.random() < 0.1) letGo(fly.climb.n.map((x) => 60 * x)); else turn(100 * (Math.random() - 0.5)); } }
-    const m = SV.svs.clients[0].edict.v_float, moves = Math.hypot(m[PR.entvars.velocity], m[PR.entvars.velocity1], m[PR.entvars.velocity2]) > 5; const yaw = CL.state.viewangles[1], turns = yaw !== fly.faced || !!(fly.eye && !fly.eye.there); fly.faced = yaw; fly.still = moves || turns || (fly.driving && (fly.left || fly.walking || fly.shot || fly.nod || fly.flight)) ? 0 : fly.still + 1;   // you drive: whenever you stand still
+    const m = edict().v_float, moves = Math.hypot(m[PR.entvars.velocity], m[PR.entvars.velocity1], m[PR.entvars.velocity2]) > 5; const yaw = me.angles[1], turns = yaw !== fly.faced || !!(fly.eye && !fly.eye.there); fly.faced = yaw; fly.still = moves || turns || (fly.driving && (fly.left || fly.walking || fly.shot || fly.nod || fly.flight)) ? 0 : fly.still + 1;   // you drive: whenever you stand still
     if (fly.still) fly.stood++; else for (const r of Object.values(reactors)) r.reset();
     if (fly.still && !fly.left) for (const [i, name] of ["ahead", "left", "right"].entries()) {
         const d = a.getImageData(i * FACE, 0, FACE, FACE).data, j = reactors[name].push(d, FACE, FACE, dt); if (!j || fly.left) continue;
         const side = name === "ahead" ? j.side : name; fly.jumps++; fly.last = side; view.say(side, side === "ahead" ? "JUMP!  ahead" : `JUMP!  from the ${side}`);
         if (fly.driving && alive) { if (fly.shoot && armed()) aim(ASKEW[i] - j.az, j.up, side); else flee(side); }
     }
-    if (fly.shoot === "moving" && fly.driving && alive && fly.still && !fly.left && (now >= fly.rest || fly.rest > now + 9)) { if (fly.still === 1) mover.reset(); const b = mover.push(a.getImageData(0, 0, 3 * FACE, FACE).data, 3); if (b && armed()) { aim(b.left, b.up, ""); if (++fly.row > 2) { fly.row = 0; fly.rest = now + 4; } } }   // three in a row, and it goes on: a slipgate moves for ever
+    if (fly.shoot === "moving" && fly.driving && alive && fly.still && !fly.left && (now >= fly.rest || fly.rest > now + 9)) { if (fly.still === 1) mover.reset(); const b = mover.push(a.getImageData(0, 0, 3 * FACE, FACE).data, 3); if (b && !mate(b) && armed()) { aim(b.left, b.up, ""); if (++fly.row > 2) { fly.row = 0; fly.rest = now + 4; } } }   // three in a row, and it goes on: a slipgate moves for ever
     view.draw(atlas, atlas);
     // the eye gets used to the light: slowly, so that it is not itself taken for something moving
     if (!fly.still) { const d = a.getImageData(0, 0, FACE, FACE).data; let sum = 0; for (let i = 0; i < d.length; i += 64) sum += d[i] + d[i + 1] + d[i + 2]; const mean = sum / (3 * d.length / 64); fly.gain = Math.max(1, Math.min(8, fly.gain * Math.pow(70 / Math.max(2, mean), 0.05))); }   // and not while it stands and listens for what moves
@@ -149,22 +162,45 @@ function think() {
 const tip = (f, n) => { const l = [n[1] * f[2] - n[2] * f[1], n[2] * f[0] - n[0] * f[2], n[0] * f[1] - n[1] * f[0]], r = -fly.nod * Math.PI / 180; return [Climb.spin(f, l, r), Climb.spin(n, l, r)]; };
 /** The fly's hand on the controls, after yours. */
 function steer() {
-    const jump = CL.kbuttons[CL.kbutton.jump], fire = CL.kbuttons[CL.kbutton.attack];
-    const dt = Math.min(0.1, Host.frametime), on = ready(), alive = CL.state.stats[0] > 0; if (on && fly.climb && !(alive && fly.driving && fly.climbs)) letGo(); if (on && fly.flight && !(alive && fly.driving && fly.flies)) { fly.flight = null; land(); CL.state.viewangles[0] = 0; } if (!on || !alive) fly.climb = fly.flight = fly.eye = null;   // in your hands it falls, and dead
+    const dt = Math.min(0.1, Host.frametime), on = ready(), alive = me.health > 0; if (on && fly.climb && !(alive && fly.driving && fly.climbs)) letGo(); if (on && fly.flight && !(alive && fly.driving && fly.flies)) { fly.flight = null; land(); me.angles[0] = 0; } if (!on || !alive) fly.climb = fly.flight = fly.eye = null;   // in your hands it falls, and dead
     if (on && !fly.climb && !fly.flight && edict().v_float[PR.entvars.movetype] === HANGS) edict().v_float[PR.entvars.movetype] = WALKS;   // a game saved while it hung there, and loaded: Quake itself never has a player so
-    if (!fly.driving || !on) { if (fly.held) { jump.state &= ~1; fire.state &= ~1; fly.held = false; } fly.yaw = null; fly.shot = null; fly.nod = 0; if (on) settle(dt); return; }
-    if (fly.yaw === null) fly.yaw = CL.state.viewangles[1];
+    if (!fly.driving || !on) { if (fly.held) { me.press(me.n ? 0 : null, false, false); fly.held = false; } fly.yaw = null; fly.shot = null; fly.nod = 0; if (on) settle(dt); return; }
+    if (fly.yaw === null) fly.yaw = me.angles[1];
     if (fly.left) { const step = Math.sign(fly.left) * Math.min(Math.abs(fly.left), 300 * dt); if (fly.climb) fly.climb.f = Climb.spin(fly.climb.f, fly.climb.n, step * Math.PI / 180); else fly.yaw += step; fly.left -= step; if (Math.abs(fly.left) < 0.5) fly.left = 0; }
     if (alive) gun(dt); else { fly.shot = null; fly.nod = 0; }
     if (fly.flight) soar(dt); else if (fly.climb) crawl(dt); else if (fly.climbs && alive && fly.walking && !fly.left && !fly.shot && (edict().v_float[PR.entvars.flags] & ON_GROUND) && edict().v_float[PR.entvars.movetype] === WALKS) {
-        const o = body(), { f } = Climb.upright(fly.yaw), wall = Climb.meet(trace, good, o, f), at = wall && Climb.creep(trace, good, firm, wall, 0); if (at && at.how !== "back" && at.how !== "lost") { const from = fly.eye || { f, u: [0, 0, 1], eye: [0, 0, CL.state.viewheight] }; fly.eye = { ...from, eye: from.eye.map((v, i) => v + o[i] - at.o[i]), there: false }; fly.climbed++; hang(at); }
+        const o = body(), { f } = Climb.upright(fly.yaw), wall = Climb.meet(trace, good, o, f), at = wall && Climb.creep(trace, good, firm, wall, 0); if (at && at.how !== "back" && at.how !== "lost") { const from = fly.eye || { f, u: [0, 0, 1], eye: [0, 0, me.tall] }; fly.eye = { ...from, eye: from.eye.map((v, i) => v + o[i] - at.o[i]), there: false }; fly.climbed++; hang(at); }
     }
-    settle(dt); const [pitch, yaw] = fly.flight ? Climb.anglesOf(...Object.values(Air.pose(fly.flight))) : fly.climb ? Climb.anglesOf(...tip(fly.climb.f, fly.climb.n)) : [-fly.nod, fly.yaw]; CL.state.viewangles[0] = pitch; CL.state.viewangles[1] = ((yaw % 360) + 360) % 360;
-    const cmd = CL.state.cmd; cmd.forwardmove = !fly.climb && !fly.shot && !fly.flight && (fly.walking || fly.left) ? PACE * CL.forwardspeed.value : 0; cmd.sidemove = cmd.upmove = 0;
-    fly.held = true; if (fly.hop > 0) { fly.hop--; jump.state |= 1; } else jump.state &= ~1;
-    if (alive ? fly.firing : SV.server.time % 2 < 0.1) fire.state |= 1; else fire.state &= ~1;   // dead: the button that starts the level again
+    settle(dt); const [pitch, yaw] = fly.flight ? Climb.anglesOf(...Object.values(Air.pose(fly.flight))) : fly.climb ? Climb.anglesOf(...tip(fly.climb.f, fly.climb.n)) : [-fly.nod, fly.yaw]; me.angles[0] = pitch; me.angles[1] = ((yaw % 360) + 360) % 360;
+    const jump = fly.hop > 0; if (jump) fly.hop--; fly.held = true;
+    me.press(!fly.climb && !fly.shot && !fly.flight && (fly.walking || fly.left) ? PACE * CL.forwardspeed.value : 0, jump, alive ? fly.firing : SV.server.time % 2 < 0.1);   // dead: the button that starts the level again, or puts it back in it
+}
+/** How it stands there, for who sees it: which way it faces, what is up for it, where its feet are, and which picture of it. */
+function stance() {
+    const o = body(), dead = me.health <= 0, { f, u } = (!dead && (fly.eye || (fly.climb && { f: fly.climb.f, u: fly.climb.n }))) || Climb.upright(me.angles[1]), low = fly.climb ? deep(fly.climb.n) : fly.flight ? 8 : 24, n = fly.climb ? fly.climb.n : fly.flight ? u : [0, 0, 1];
+    return dead ? { f, u: [0, 0, -1], at: [o[0], o[1], o[2] - 24 + 21], dead } : { f, u, at: o.map((x, i) => x - low * n[i]), beats: !!fly.flight };   // a dead fly lies on its back
+}
+/** Somebody's hands on the second place (ui/flyQuakeHands.mjs), or null: it is the fly's again. They turn and look up and down from where it faces. */
+function hands(h) {
+    if (!me.hand) return; if (!h) { if (!fly.driving) { fly.driving = true; me.press(0, false, false); } return; } if (fly.driving) { fly.driving = false; fly.left = 0; } const a = me.angles, H = me.hand;
+    a[1] = (((a[1] + h.left) % 360) + 360) % 360; a[0] = Math.max(-70, Math.min(80, (a[0] > 180 ? a[0] - 360 : a[0]) - h.up)); H.ahead = RUN * h.ahead; H.side = RUN * h.side; H.jump = h.jump; H.fire = h.fire; if (h.gun) H.key = h.gun;
+}
+/** The game as anybody would see it from there, on the canvas fly.window, for who plays there: no more than thirty times a second. */
+function sight() {
+    const to = fly.window, t = performance.now(); if (!to || !ready() || t - (fly.drawn || 0) < 32) return; fly.drawn = t; const ratio = SCR.devicePixelRatio || 1, w = Math.min(to.width, VID.mainwindow.width), h = Math.min(Math.round(w * to.height / to.width), VID.mainwindow.height), tall = h / w, e = fly.eye || { ...Climb.upright(me.angles[1]), eye: [0, 0, me.tall] }, g = to.getContext("2d");
+    aside({ x: 0, y: VID.height - h / ratio, width: w / ratio, height: h / ratio }, 1, tall, V.gamma.value, () => {
+        const o = body(), a = fly.eye ? Climb.anglesOf(e.f, e.u) : me.angles; for (let i = 0; i < 3; i++) { R.refdef.vieworg[i] = o[i] + e.eye[i]; R.refdef.viewangles[i] = a[i]; } gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); me.seeing(R.RenderScene); g.drawImage(VID.mainwindow, 0, VID.mainwindow.height - h, w, h, 0, 0, to.width, to.height);
+    }); const W = to.width, H = to.height, left = { 1: 6, 2: 6, 4: 7, 8: 7, 16: 8, 32: 8, 64: 9 }[me.gun];
+    g.fillStyle = "#fffc"; g.fillRect(W / 2 - 1, H / 2 - 5, 2, 10); g.fillRect(W / 2 - 5, H / 2 - 1, 10, 2); g.font = "700 22px system-ui, sans-serif"; g.textBaseline = "bottom"; g.fillStyle = "#000a"; g.fillRect(8, H - 38, 300, 30); g.fillStyle = "#ffd9a0"; g.textAlign = "left"; g.fillText(me.health > 0 ? `Health ${Math.round(me.health)}     Shots ${left ? me.count(left) : "-"}` : "Dead. Fire to start again.", 16, H - 11); fly.frames = (fly.frames || 0) + 1;
+}
+return Object.assign(fly, { takeOff, think, steer, hurt, hands, sight, window: null, stance, placed: () => (ready() ? body() : null) });
 }
 /* global Host, Mod, MSG */
+
+/** How many of them live here: 2 with "-two" in the page's address (or "+two"). The first is window.flyQuake, and what it was before; the second, if there is one, is flyQuake.other. */
+const TWO = /[?&+\s-]two\b/.test(decodeURIComponent((globalThis.location && location.search) || "")), fly = createQuakeFly(FIRST), flies = [fly]; window.flyQuake = fly;
+if (TWO) { forTwo(); const second = createQuakeFly(SECOND); second.other = fly; fly.other = second; flies.push(second); SECOND.hurt = (from) => { try { second.hurt(from); } catch (e) { second.error = String((e && e.message) || e); } }; }
+const each = (what) => { for (const f of flies) try { f[what](); } catch (e) { f.error = String((e && e.message) || e); } }, here = FIRST.ready;
 
 // ---- its face
 const heads = new Image(); heads.src = new URL("../vendor/flybody/heads.png", import.meta.url).href;
@@ -180,29 +216,43 @@ function wear() {
     Sbar.faces = Sbar.faces.map((two, i) => two.map((was, hit) => pic(2 * i + hit, was))); ["face_invis", "face_invuln", "face_invis_invuln", "face_quad"].forEach((k, i) => { Sbar[k] = pic(10 + i, Sbar[k]); }); fly.face = true;
 }
 
+// ---- its body, where there are two of them to see each other
+let shape = null;
+if (TWO) {
+    const w = new Worker(new URL("../world/townFlyStandWorker.mjs", import.meta.url), { type: "module" }); w.onmessage = ({ data }) => { w.terminate(); if (data.ok) shape = bodyOf(data.fly); else fly.error = data.why; }; w.onerror = () => { fly.error = "its body did not come"; }; w.postMessage(0);
+    const draw = R.DrawAliasModel; R.DrawAliasModel = function (e) {
+        const who = e === CL.entities[1] ? fly : e === CL.entities[2] ? fly.other : null; if (!who || !shape || !e.model || e.model.name !== "progs/player.mdl") return draw.apply(this, arguments);
+        if (!shape.model) {
+            const { data, tris, frames, tint } = shape, texnum = gl.createTexture(), cmds = gl.createBuffer(); GL.Bind(0, texnum); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SHADES * SHADES, SHADES, 0, gl.RGBA, gl.UNSIGNED_BYTE, tint); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); gl.bindBuffer(gl.ARRAY_BUFFER, cmds); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+            shape = { model: { name: "a fly", type: e.model.type, player: false, boundingradius: 40, flags: 0, numtris: tris, numframes: frames.length, frames: frames.map((cmdofs) => ({ cmdofs })), numskins: 1, skins: [{ texturenum: { texnum } }], cmds } };
+        }
+        const s = who.stance(), [pitch, yaw, roll] = Climb.anglesOf(s.f, s.u); return draw.call(this, { ...e, model: shape.model, origin: s.at, angles: [-pitch, yaw, roll], frame: s.beats ? 1 + Math.floor(40 * CL.state.time) % STROKES : 0, skinnum: 0 });
+    };
+}
+
 // ---- on WebQuake's page
 const update = SCR.UpdateScreen;
-SCR.UpdateScreen = function () { try { wear(); } catch (e) { fly.face = String((e && e.message) || e); } if (ready() && !SCR.disabled_for_loading) try { think(); } catch (e) { fly.error = String((e && e.message) || e); } return update.apply(this, arguments); };
+SCR.UpdateScreen = function () { try { wear(); } catch (e) { fly.face = String((e && e.message) || e); } if (here() && !SCR.disabled_for_loading) { each("think"); each("sight"); } return update.apply(this, arguments); };
 const move = CL.BaseMove;
-CL.BaseMove = function () { move.apply(this, arguments); steer(); };
+CL.BaseMove = function () { move.apply(this, arguments); if (TWO) seat(); each("steer"); };
 const harm = V.ParseDamage;
 V.ParseDamage = function () {   // armour and blood it cost, and where what did it is
     const at = MSG.readcount, cost = MSG.ReadByte() + MSG.ReadByte(), o = CL.entities[CL.state.viewentity].origin, d = [0, 1, 2].map((i) => MSG.ReadCoord() - o[i]), far = Math.hypot(...d); MSG.readcount = at; const r = harm.apply(this, arguments);
-    if (cost > 0 && far > 8) try { hurt(d.map((v) => v / far)); } catch (e) { fly.error = String((e && e.message) || e); } return r;
+    if (cost > 0 && far > 8) try { fly.hurt(d.map((v) => v / far)); } catch (e) { fly.error = String((e && e.message) || e); } return r;
 };
 /** The picture of who watches is turned as the fly is. */
 const frame = V.CalcRefdef;
 V.CalcRefdef = function () {
-    const r = frame.apply(this, arguments), e = fly.eye; if (!e || !ready()) return r; const o = body(), a = Climb.anglesOf(e.f, e.u), gun = CL.state.viewent;
+    const r = frame.apply(this, arguments), e = fly.eye; if (!e || !here()) return r; const o = Array.from(FIRST.edict().v_float.slice(PR.entvars.origin, PR.entvars.origin + 3)), a = Climb.anglesOf(e.f, e.u), gun = CL.state.viewent;
     for (let i = 0; i < 3; i++) { R.refdef.vieworg[i] = gun.origin[i] = o[i] + e.eye[i]; R.refdef.viewangles[i] = a[i]; gun.angles[i] = i ? a[i] : -a[i]; } return r;
 };
 
 if (window.top === window) {   // on its own page: the eyes in a corner, and who drives
-    const box = document.createElement("div"), who = document.createElement("button"), note = document.createElement("div");
-    box.style.cssText = "position:fixed;right:8px;top:8px;width:min(46vw,460px);z-index:5;font:13px system-ui,sans-serif;color:#fff;background:#000c;padding:6px;border-radius:8px;cursor:default";
-    view.canvas.style.cssText = "position:static;display:block;width:100%";
-    who.type = "button"; const say = () => { who.textContent = fly.driving ? "The fly drives. Take over" : "You drive. Give it back"; };
+    const box = document.createElement("div"), who = document.createElement("button"), more = document.createElement("button");
+    box.style.cssText = `position:fixed;right:8px;top:8px;width:min(${TWO ? "36vw,360px" : "46vw,460px"});z-index:5;font:13px system-ui,sans-serif;color:#fff;background:#000c;padding:6px;border-radius:8px;cursor:default`;
+    who.type = more.type = "button"; const say = () => { who.textContent = fly.driving ? (TWO ? "Two flies. Take the first one's place" : "The fly drives. Take over") : "You drive. Give it back"; more.textContent = TWO ? "One fly" : "Two flies"; };
     who.addEventListener("click", (e) => { fly.driving = !fly.driving; fly.left = 0; say(); who.blur(); e.stopPropagation(); }); say();
-    box.append(view.canvas, who, note); document.body.append(box); document.body.style.cursor = "default";
-    setInterval(() => { note.textContent = `jumped ${fly.jumps}, bumped ${fly.bumps}, climbed ${fly.climbed}, flew ${fly.flights}, shot ${fly.shots}`; }, 500);
+    more.addEventListener("click", (e) => { e.stopPropagation(); window.onbeforeunload = null; const q = decodeURIComponent(location.search); location.search = TWO ? q.replace(/ ?-two\b/, "") : (q || "?") + " -two"; });   // the game starts anew
+    for (const f of flies) { const note = document.createElement("div"); f.view.canvas.style.cssText = "position:static;display:block;width:100%"; box.append(f.view.canvas, note); setInterval(() => { note.textContent = `jumped ${f.jumps}, bumped ${f.bumps}, climbed ${f.climbed}, flew ${f.flights}, shot ${f.shots}`; }, 500); }
+    box.append(who, " ", more); document.body.append(box); document.body.style.cursor = "default";
 }
