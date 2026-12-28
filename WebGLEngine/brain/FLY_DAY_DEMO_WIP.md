@@ -8856,3 +8856,44 @@ An **early touch** is one in the first 10 s.
 - It costs time. Where both find it, garden by garden, WARY is later in 19 of 27 and sooner in 8; the middle difference is 1.72 s.
 - What is left at the birch. WARY's two early touches: in 7037 it went round once and its eyes said nothing more until it touched, 5.4 s later; in 7058 they turned it 0.34 s before the touch, too late. Its three late ones (7003, 7028, 7035) came at 14 to 25 s, upwind of the trunk, where it casts on the source's side of the crown; BACK found the source in the last two.
 - The sixth failure of WARY, 7042, touched nothing: it ended 99 cm across the wind after three ways round.
+
+## 38. STAGE 14g REGISTRATION: past the birch, up the wind (2026-12-28, written after the practice of 38.2 and before any of its code is in the tree; Keith: "Work on late touches")
+
+### 38.1 Why
+
+3 of the 6 flights of WARY that failed in 37 touched the birch late, at 14 to 25 s (7003, 7028, 7035). They were flown again and read tick by tick. All three come of 37's own rule. The fly had got past the birch, was on the source's side of it, and its eyes turned it from the crown beside it. It then did what it does after any turn of the eyes: it backed off 45 degrees DOWN the wind. In front of the birch that is away from it; past the birch that is into it.
+
+What tells the two apart is there in the fly: which eye the flow was on, and which way the wind blows. If what it was turned from lies down the wind, it is already past it. The rule is ours, found by practice on one tree; no source for it was looked for in the literature.
+
+### 38.2 Seen before this was written (practice, a scratch script outside the tree; eyes open, 8 looks a lens but for the first flights read)
+
+- Eight gardens where WARY had failed: 66, 68, 79, 81 of 37.2, and 7003, 7028, 7035, 7042 of the registered run, open since it was read. Up the wind 30 cm or 45 cm: one late touch of 8 either way (7035), and the source in 4 and 4. In 7035 a branch at its side turned the fly on its climb, and it took that for a tree ahead and backed off into the crown again. So a climb, once begun, is now finished whatever turns it: 7035, 79, 81 and 7028 flown again, no touch, the source in 2.
+- Then nothing more was changed, and it flew in 24 fresh gardens (seeds 102 to 137), 40 s: the source in 21 against WARY's 17, touches after the first 10 s 0 against 2, in the first 10 s 2 and 2 (the same flights). The rule came into play in 13 of the 24. In 9 of those both found the source, and the middle one of the nine differences is 8.5 s in the new fly's favour.
+- It is not a cure for everything: 81 and 133 did not touch and did not find the source in 40 s.
+
+### 38.3 What is built
+
+**PAST** is 37's WARY with one thing changed. When its eyes turn it, it takes what they saw to lie 45 degrees off its nose, on the side it is turned from. If that points down the wind (a cosine under -0.1 to upwind) it is past it: it does not go out and round, but flies 45 cm straight up the wind, and then casts back to where it last smelt anything and 30 cm beyond, as after any way round. If its eyes turn it again on that climb, it is still past, and the 45 cm begin anew. Everywhere else it is WARY. The record counts how often it was past (`pasts`).
+
+### 38.4 The runs (none flown or looked at)
+
+- The birch as in 37.4, dry, eyes open at 32 looks a lens, **40 s**, in the first 60 gardens from seed 8001 whose SEES flight without a picture touches the birch within 25 s: WARY and PAST, 120 flights.
+- PAST flies first. Until its rule first comes into play it IS WARY, tick for tick. So where the rule never came into play WARY is not flown a second time: its line is PAST's, marked `same`. Where it did, WARY flies its own.
+
+A **late touch** is one after the first 10 s.
+
+### 38.5 Forecasts
+
+| id | forecast | how sure |
+|---|---|---|
+| Z1 | PAST has at least 3 late touches fewer than WARY | 74 % |
+| Z2 | PAST has at most 3 late touches of 60 | 88 % |
+| Z3 | PAST finds the source in at least 2 gardens more than WARY | 80 % |
+| Z4 | PAST finds the source in at least 46 of 60 | 84 % |
+| Z5 | WARY finds it and PAST does not in at most 3 gardens | 85 % |
+| Z6 | The rule comes into play in at least 20 of 60 gardens | 90 % |
+| Z7 | Where it does and both find the source, the middle one of the differences is at least 4 s in PAST's favour | 85 % |
+
+**The claim,** KNOWING IT IS PAST PAYS: supported if Z1 and Z3 hold; refuted if PAST has no fewer late touches and finds the source in no more gardens; else undecided. How sure: 64 %.
+
+**What it will not say.** Anything of the early touches, which this rule does not reach. That a fly does this. And all that 37.5 says it will not.
