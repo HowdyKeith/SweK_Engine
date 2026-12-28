@@ -86,3 +86,74 @@ and with today's escort, at the page's numbers, the four that it leaves unfair: 
 **What it will not say.** Two escorts or more, two ships, a hand in some of the guns only, another distance than 100, rocks, and the page's other options are not flown.
 
 **Cost:** 16384 fights, about half an hour in four parallel shares. The tool will be `tools/ship/battleshipNearEscort.mjs`. Its output, `brain/rig-results/battleship-near-escort.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-28 (read once, `node tools/ship/battleshipNearEscort.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The tool flies the practice fights exactly (96 of 96 compared). Of thirty-nine sabotages thirty-eight went red by name, one of them only after the planted fights were mended, and one was shown to change nothing; they are in the gate's header. The rule is `brain/escortNear.mjs`, which nothing uses by default.
+
+**Valid: all 16384 fights.** Wins of 256, the ship's side's and the attackers', by start:
+
+| setup | bow | beam | stern | swarm | the ship's side, of 1024 | the attackers | neither | fair? |
+|---|---|---|---|---|---|---|---|---|
+| **RULE-PD8** | 143, 112 | 162, 92 | 91, 164 | 160, 95 | 556 | 463 | 5 | **yes** |
+| **RULE-MIX7** | 191, 65 | 190, 65 | 149, 105 | 197, 58 | 727 | 293 | 4 | **yes** |
+| **RULE-LEAGUE7** | 124, 132 | 142, 114 | 70, 186 | 165, 90 | 501 | 522 | 1 | **yes** |
+| **RULE-SHIPPED7** | 119, 127 | 150, 87 | 83, 145 | 157, 75 | 509 | 434 | 81 | **yes** |
+| FIX-PD7 | 209, 47 | 208, 48 | 175, 80 | 211, 43 | 803 | 218 | 3 | no |
+| **FIX-MIX7** | 171, 83 | 176, 80 | 121, 134 | 200, 55 | 668 | 352 | 4 | **yes** |
+| **FIX-LEAGUE7** | 111, 145 | 142, 114 | 60, 196 | 160, 95 | 473 | 550 | 1 | **yes** |
+| **FIX-SHIPPED8** | 157, 99 | 184, 72 | 117, 139 | 207, 49 | 665 | 359 | 0 | **yes** |
+| **GPU-PD7** | 182, 73 | 191, 63 | 152, 101 | 211, 43 | 736 | 280 | 8 | **yes** |
+| **GPU-MIX7** | 146, 107 | 171, 83 | 107, 148 | 192, 61 | 616 | 399 | 9 | **yes** |
+| **GPU-LEAGUE7** | 98, 158 | 124, 132 | 55, 201 | 153, 102 | 430 | 593 | 1 | **yes** |
+| **GPU-SHIPPED8** | 132, 124 | 176, 80 | 95, 161 | 192, 63 | 595 | 428 | 1 | **yes** |
+| RULE-LEAGUE7-FAR | 161, 27 | 181, 12 | 132, 35 | 116, 5 | 590 | 79 | 355 | no |
+| FIX-LEAGUE7-FAR | 167, 30 | 189, 13 | 138, 40 | 126, 5 | 620 | 88 | 316 | no |
+| GPU-LEAGUE7-FAR | 154, 32 | 181, 12 | 124, 45 | 115, 5 | 574 | 94 | 356 | no |
+| RULE-SHIPPED8-FAR | 119, 96 | 131, 39 | 109, 101 | 79, 16 | 438 | 252 | 334 | no |
+
+| setup | the battleship lost, of 1024 | the escort lost | escort within 150, where both are left | length, median by start |
+|---|---|---|---|---|
+| **RULE-PD8** | 464 | 762 | 213 of 261 | 20 to 23 s |
+| **RULE-MIX7** | 293 | 834 | 178 of 190 | 22 to 24 s |
+| **RULE-LEAGUE7** | 522 | 749 | 262 of 275 | 20 to 23 s |
+| **RULE-SHIPPED7** | 434 | 937 | 77 of 87 | 20 to 30 s |
+| FIX-PD7 | 219 | 770 | 226 of 253 | 23 to 26 s |
+| **FIX-MIX7** | 352 | 838 | 165 of 186 | 21 to 26 s |
+| **FIX-LEAGUE7** | 551 | 750 | 248 of 273 | 20 to 25 s |
+| **FIX-SHIPPED8** | 359 | 893 | 108 of 131 | 20 to 24 s |
+| **GPU-PD7** | 281 | 771 | 222 of 252 | 23 to 26 s |
+| **GPU-MIX7** | 400 | 832 | 176 of 191 | 21 to 26 s |
+| **GPU-LEAGUE7** | 594 | 753 | 254 of 270 | 20 to 24 s |
+| **GPU-SHIPPED8** | 428 | 900 | 100 of 124 | 20 to 24 s |
+| RULE-LEAGUE7-FAR | 79 | 139 | 8 of 885 | 55 to 120 s |
+| FIX-LEAGUE7-FAR | 88 | 141 | 18 of 883 | 51 to 88 s |
+| GPU-LEAGUE7-FAR | 94 | 139 | 10 of 885 | 58 to 120 s |
+| RULE-SHIPPED8-FAR | 256 | 748 | 5 of 272 | 24 to 120 s |
+
+**THE READINGS:**
+1. **NOT SHOWN.** Eleven of the twelve are fair. FIX-PD7 is not: the ship's side wins 803, where 768 are allowed, and the attackers 218, where 256 are needed. From each start by itself it passes.
+2. **NOT SHOWN,** by one: RULE-SHIPPED7 leaves 81 of 1024 without a winner, where 51 are allowed. The other eleven leave 0 to 9.
+3. **TODAY'S FOUR ARE NOT FAIR.** The league-trained pilot's seven win 79 to 94 of 1024, and RULE-SHIPPED8's attackers 252, 4 short.
+4. **NOT SHOWN.** In seven of the twelve fewer than 9 in 10 of the escorts left are within 150 units of the ship: 81 to 89 in 100.
+
+**What it means, by what was written before:**
+- **The page is not to take all twelve numbers as they are.** The fruit fly's gunners against the autopilot need another number than seven.
+- **Reading 4 was written to say whether the rule does what it is for, and it failed its line.** So, as written, the eleven fair pairs are not to be laid to the escort's keeping within 150 units.
+- Changing the page is Keith's call.
+
+**Looked at after the reading, and so no reading of the round:** the 150 units were a guess, not measured on practice seeds first. The rule turns the escort back at 100 and lets it overshoot. Of the 2493 near escorts left with their ship, 2229 are within 150 units, 2476 within 200, and the furthest is at 216. Today's escort, in the four setups flown beside it, has a median of 766 to 1296 and goes out to 3000. The escort does stay by its ship, then, but less closely than the line asked.
+
+**Expectations:**
+
+| expectation | weight | came out |
+|---|---|---|
+| Reading 1, all twelve | 60 | no |
+| RULE-PD8 fair | 83 | yes |
+| RULE-LEAGUE7 fair | 84 | yes |
+| each of the other ten fair | 96 | nine did, FIX-PD7 did not |
+| Reading 2 | 4 | no |
+| Reading 3 | 90 | yes |
+| Reading 4 | 80 | no |
+
+**What is next, if wanted.** On practice seeds the autopilot's eight against the fruit fly win 79 of 128 and the ship's side 49, which is fair, but those are practice numbers and eight was not in this round. A short confirmation on fresh seeds would settle it.
