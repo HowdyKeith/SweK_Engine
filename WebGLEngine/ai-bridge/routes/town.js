@@ -11,7 +11,7 @@
 //   GET, POST, DELETE /town/house   a scanned house friends may see, when its owner says so
 //   POST /town/scan/pair   a code for a phone to send one video with (room-scan.html)
 //   GET /quake/...   WebQuake from a folder of the owner's, with the fly added (ai-bridge/quakeHost.js): the owner only
-//   GET /town/flykeys, POST /town/flykeys/arm|press|off   the fly's movement keys in a game on this computer (ai-bridge/gameKeys.js): the owner only
+//   GET /town/flykeys, POST /town/flykeys/arm|press|go|off   the fly's movement keys in a game on this computer (ai-bridge/gameKeys.js): the owner only
 //   POST /town/film/pair, POST /town/film?name=&code=, GET /town/film, GET, DELETE /town/film/<id>   a film of you moving, from your phone to the town's page (ai-bridge/townFilm.js, move-film.html)
 //   GET /town/scan, POST /town/scan?name=, POST /town/scan/stop, GET, DELETE /town/scan/<id>[/<file>]   a video of your room made into a 3D room (ai-bridge/townScan.js): the owner only
 // WHAT A STRANGER WITH THE LINK CAN DO: be seen, and say a line of text. What they send is held to numbers, short plain text and the path of a .glb on this bridge, and is only ever drawn.
@@ -141,6 +141,7 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
         if (u === "/town/flykeys" && req.method === "GET") { sendJson(keys.status()); return true; }
         if (u === "/town/flykeys/arm" && req.method === "POST") { req.resume(); keys.arm().then((a) => sendJson(a)).catch(broke); return true; }
         if (u === "/town/flykeys/press" && req.method === "POST") { readJson((d) => keys.press(d && d.keys).then((a) => sendJson(a)).catch(broke)); return true; }
+        if (u === "/town/flykeys/go" && req.method === "POST") { readJson((d) => keys.go(d).then((a) => sendJson(a)).catch(broke)); return true; }
         if (u === "/town/flykeys/off" && req.method === "POST") { req.resume(); sendJson(keys.disarm()); return true; }
         sendJson({ ok: false, error: "no such thing" }, 404); return true;
     }
