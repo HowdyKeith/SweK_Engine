@@ -13,6 +13,7 @@
 //   POST /town/scan/corners/pair, GET /town/scan/corners   a code and an https address for a phone to tap the room's corners with (room-corners.html, ai-bridge/phoneDoor.js), and the room that came of it: the owner only
 //   GET /town/scan/corners/parcel   and the rooms themselves, as world/roomParcel.mjs packs them
 //   GET /quake/...   WebQuake from a folder of the owner's, with the fly added (ai-bridge/quakeHost.js): the owner only
+//   GET /town/newvegas, POST /town/newvegas/start {where}|stop   NVForever on this computer (ai-bridge/nvForeverHost.js): the owner only
 //   GET /town/flykeys, POST /town/flykeys/arm|press|go|off   the fly's movement keys in a game on this computer (ai-bridge/gameKeys.js): the owner only
 //   POST /town/film/pair, POST /town/film?name=&code=, GET /town/film, GET, DELETE /town/film/<id>   a film of you moving, from your phone to the town's page (ai-bridge/townFilm.js, move-film.html)
 //   GET /town/scan, POST /town/scan?name=, POST /town/scan/stop, GET, DELETE /town/scan/<id>[/<file>]   a video of your room made into a 3D room (ai-bridge/townScan.js): the owner only
@@ -109,7 +110,7 @@ function step(d, now = Date.now()) {
 const { fromHere } = require("../fromHere.js");
 const fs = require("fs");
 const { HOUSE_MOST } = require("../townScan.js");
-module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, corners = null, movie = null, scanOwner = () => false, keys = null, quake = null, doom = null }) {
+module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, corners = null, movie = null, scanOwner = () => false, keys = null, quake = null, doom = null, vegas = null }) {
     const u = req.url.split("?")[0]; if (!u.startsWith("/town/") && !/^\/(quake|doom)(\/|$)/.test(u)) return false;
     if (u === "/town/home" && home && (req.method === "GET" || req.method === "POST")) {
         const mine = owner(req), broke = (e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500); if (req.method === "GET") { home.list({ mine }).then((l) => sendJson(l)).catch(broke); return true; }
@@ -136,6 +137,13 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
         if (req.method !== "GET" && req.method !== "HEAD") { sendJson({ ok: false, error: "no such thing" }, 404); return true; }
         if (den[2] === undefined) { res.writeHead(302, { Location: u + "/" }); res.end(); return true; }
         game.file(req, den[2], res); return true;
+    }
+    if (vegas && (u === "/town/newvegas" || u.startsWith("/town/newvegas/"))) {   // 2026-12-28 -- starts a program on this computer: the owner only, and no other site
+        if (!scanOwner(req) || !fromHere(req)) { req.resume(); sendJson({ ok: false, error: "only the owner, on a page of this bridge" }, 403); return true; }
+        if (u === "/town/newvegas" && req.method === "GET") { sendJson(vegas.status()); return true; }
+        if (u === "/town/newvegas/start" && req.method === "POST") { readJson((d) => vegas.start(String((d && d.where) || "")).then((a) => sendJson(a)).catch((e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500))); return true; }
+        if (u === "/town/newvegas/stop" && req.method === "POST") { req.resume(); vegas.stop().then((a) => sendJson(a)); return true; }
+        sendJson({ ok: false, error: "no such thing" }, 404); return true;
     }
     if (keys && u.startsWith("/town/flykeys")) {   // 2026-12-27 -- the fly's keys, pressed in a game on this computer: the owner only, and no other site
         if (!scanOwner(req) || !fromHere(req)) { req.resume(); sendJson({ ok: false, error: "only the owner, on a page of this bridge" }, 403); return true; }

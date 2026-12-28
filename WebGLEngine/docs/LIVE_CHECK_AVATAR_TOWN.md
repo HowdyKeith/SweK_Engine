@@ -105,6 +105,8 @@ Needs: step 7 working. The arenas are best with LibreQuake, whose own arenas wer
 - [ ] **Big screen**, then **Fly against fly**. Two flies look for each other and fight, and the score stands in the picture's lower corners and on the board under the screen.
 - [ ] At five, or after five minutes, it says who won. A few seconds later the next arena begins.
 - [ ] **Fight the fly yourself**: you are the first fly. A friend can take the second one, as in step 11.
+- [ ] **Flies' cup**: Careful, Bold, Good shot and Restless play each against each. After every match the table fills the big screen, and the best two meet in a final. A cup takes up to twenty minutes.
+- [ ] When two flies have not seen each other for a dozen seconds, one is put down in sight of the other. Note whether that looks right.
 
 ## 10. Quake in your own room
 Needs: steps 4 and 7 working.
@@ -138,6 +140,9 @@ Needs: your own Skyrim, Fallout 3, New Vegas or Fallout 4, in a window or border
 - [ ] Open a menu: it lets go of the keys, and a few seconds after you close it, it goes on.
 - [ ] Click in another window: nothing is pressed there. That is also how you take the game back.
 - [ ] If the view does not turn at all, the game does not hear it. If the game runs as administrator, start SweK as administrator too, and try again. Note what the panel says.
+
+- [ ] New Vegas in the open rebuild: put a release of NVForever (github.com/LootJunkieAzza/NVForever) in `.swek\nvforever` in your user folder, and start it once by hand so that it asks where your Fallout: New Vegas is. It needs the game with all its add-ons.
+- [ ] Then **Big screen**, **Fly in New Vegas**. It starts in a window of its own, in Goodsprings. Press **Choose its window** and pick it, then **Let it press keys**, and click in the game. If it shows too few pictures a second for the fly, the panel says so and how many: note the number.
 
 ## 14. The fly flies in Skyrim or Fallout
 Needs: Skyrim, Fallout 3, New Vegas or Fallout 4, in a window or borderless, and a save you do not mind. No mod. Never tried in any of them. Outdoors is best: the game's free camera goes through walls.

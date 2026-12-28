@@ -9,10 +9,13 @@
 "use strict";
 /** By the name of the program: what it is called, a first guess at how wide its picture is (degrees across, 16:9; you can set it), and whether it may hop over what is in its way. */
 export const GAMES = Object.freeze([
-    { is: /^(skyrimse|skyrim|tesv|skyrimvr)$/i, name: "Skyrim", fov: 80, hops: true }, { is: /^fallout4(vr)?$/i, name: "Fallout 4", fov: 85, hops: true }, { is: /^falloutnv$/i, name: "Fallout: New Vegas", fov: 90, hops: true }, { is: /^fallout3$/i, name: "Fallout 3", fov: 90, hops: true },
+    { is: /^(skyrimse|skyrim|tesv|skyrimvr)$/i, name: "Skyrim", fov: 80, hops: true }, { is: /^fallout4(vr)?$/i, name: "Fallout 4", fov: 85, hops: true }, { is: /^falloutnv$/i, name: "Fallout: New Vegas", fov: 90, hops: true }, { is: /^nvforever$/i, name: "New Vegas (NVForever)", fov: 90, hops: true }, { is: /^fallout3$/i, name: "Fallout 3", fov: 90, hops: true },
     { is: /^(fallout2?|fallout[12]?-?ce|falloutw|fallout2hr|fallout-?tactics|bos)$/i, name: "This Fallout", no: "is played by clicking on the ground, and the fly has no way to walk in it. It can watch it, and jump" },
 ]);
 export const gameOf = (program) => GAMES.find((g) => g.is.test(String(program || "").replace(/\.exe$/i, ""))) || null;
+/** Whether a game goes fast enough for it. n: pictures a second; the fly takes about 20 of them, and what grows must be seen to grow. In words, or "" when it is fast enough. */
+export const ENOUGH = 18, TOO_FEW = 9;
+export const pace = (n) => (!(n > 0) || n >= ENOUGH ? "" : `The game shows about ${Math.round(n)} pictures a second, ${n < TOO_FEW ? "too few for the fly" : "few for the fly, which uses about 20"}: make its window or its graphics settings smaller.`);
 export const GO = 1.8, HALT = 1.6, WAIT = 0.45, LONGEST = 2.5, RUN = 2.2, DEEPEST = 6000, REST = 5;   // seconds of a stretch, a halt, from when the picture begins to follow a turn until it has, and how long that is waited for, of running away; counts of the mouse in one turn at most; seconds between two tries
 const DEG = 180 / Math.PI;
 

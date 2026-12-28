@@ -149,6 +149,8 @@ const { fail, report } = partition(all);
     // 2026-12-27 (a room scanned into Avatar Town) -- RAISED 113 -> 114 SITES (274 -> 275 tells), AFTER THE KILL WAS READ AND ITS EFFECT MADE OBSERVED. ai-bridge/townScan.js stops recon3d: SIGTERM, SIGKILL after
     // `patience` (5 s) if its close event has not come, and it stays `busy`, refusing a second scan, until that event. Driven by tools/ship/townRoom-selfcheck.mjs with a stand-in that ignores SIGTERM, asked for by
     // pid afterwards. Recorded by the round that raised it, not on the owner's direction.
+    // 2026-12-28 (New Vegas through NVForever) -- RAISED 114 -> 115 SITES (275 -> 276 tells), AFTER THE KILL WAS READ AND ITS EFFECT MADE OBSERVED. ai-bridge/nvForeverHost.js closes the game it started: SIGTERM, then SIGKILL, each followed by a wait
+    // until it is gone by pid, and an answer that is not ok if it is there after both. Driven by tools/ship/nvForever-selfcheck.mjs with a stand-in that ignores SIGTERM, asked for by pid afterwards. Recorded by the round that raised it, not on the owner's direction.
     {
         const BL = path.join(HERE, "boundary-report-baseline.json");
         // v3142 -- COUNTED PER file+rule, NOT a set of keys. My first version stored the keys as a LIST and a

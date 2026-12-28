@@ -8,10 +8,11 @@ export const TO = 5, LONG = 300, REST = 8;
 export const NAMES = Object.freeze(["Fly one", "Fly two"]);
 /** to: how many it takes; long: seconds of the game it lasts at most; rest: how long the end is shown. */
 export function createMatch({ to = TO, long = LONG, rest = REST } = {}) {
-    const m = { score: [0, 0], wins: [0, 0], played: 0, over: false, winner: -1, left: long, since: null, ended: 0, to, long, rest };
+    const m = { score: [0, 0], wins: [0, 0], played: 0, over: false, winner: -1, left: long, since: null, seen: 0, ended: 0, to, long, rest };
     /** Once a frame: what Quake has counted, and the game's own clock. True once: it is time for the next. A clock that goes back is another level, and a new match. */
     m.step = (frags, now) => {
-        if (m.since === null || now < m.since) { m.since = now; m.over = false; m.winner = -1; } if (m.over) { if (m.ended === null || now - m.ended < m.rest) return false; m.ended = null; return true; }
+        if (m.since === null || now < m.seen) { m.since = now; m.over = false; m.winner = -1; } m.seen = now;   // than when it was last looked at: the next level may begin a little later than this one did
+        if (m.over) { if (m.ended === null || now - m.ended < m.rest) return false; m.ended = null; return true; }
         m.score = frags.slice(0, 2).map((x) => Math.trunc(x) || 0); m.left = Math.max(0, m.long - (now - m.since)); const [a, b] = m.score; if (Math.max(a, b) < m.to && m.left > 0) return false;
         m.over = true; m.ended = now; m.played++; m.winner = a === b ? -1 : a > b ? 0 : 1; if (m.winner >= 0) m.wins[m.winner]++; return false;
     };
