@@ -12,11 +12,12 @@ import path from "node:path";
 import { fork } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as Q from "../../brain/flySurgeRuns.mjs";
+import { makeFlightKit } from "../../brain/flyFlightRuns.mjs";
 import { parseOrExit } from "./cliArgs.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), hired = !!process.env.SWEK_FLYSURGE_WORKER, cli = hired ? null : parseOrExit("flySurgeRun", { values: { "--out": "path", "--read": "path", "--part": "path" } }), arg = (k) => cli.values[k] ?? null, say = (s) => console.log("[flySurgeRun] " + s);
 if (hired) {
-    const kit = Q.makeFlightKit({ lattice: JSON.parse(fs.readFileSync(path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), "utf8")) });
+    const kit = makeFlightKit({ lattice: JSON.parse(fs.readFileSync(path.join(ENG, "brain", "flyLatticeCalibration48Run.json"), "utf8")) });
     process.on("message", async (m) => { if (m === "end") { process.disconnect(); return; } process.send({ i: m.i, row: await Q.runJob(kit, m.job) }); }); process.send("ready");
 } else if (arg("--read")) {
     const rec = JSON.parse(fs.readFileSync(path.resolve(ENG, arg("--read")), "utf8")); say(`${rec.runs.length} runs, ${rec.date}`);
