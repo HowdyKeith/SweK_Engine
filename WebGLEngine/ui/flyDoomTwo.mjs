@@ -6,10 +6,10 @@
 // RULES ADDED HERE, not a fly's brain's, as in Quake (ui/flyQuakeMatch.mjs, ui/flyCup.mjs): the game tells a fly where the other is when nothing stands between them, and it turns its gun there; and it goes to the other by the way there is
 // (ui/flyDoomMap.mjs). There are no monsters, no way out of the level, and a pistol never runs empty.
 //   createDoomPair({ wasm, wads, dress, arenas, map, random })   .seats [two places, for createDoomFly], .tick(), .begin(map), .score, .map, .level, .time
-//   createDoomRing(pair, flies, { cup, match, arenas })           who plays, for how long, and what comes next: step() after each tic
+//   createDoomRing(pair, flies, { cup, match, arenas, line })     who plays, for how long, and what comes next: step() after each tic. line: flies that get better (ui/flyBreed.mjs), a cup for each generation and its champion against the plain fly
 // Gate: tools/ship/flyDoomTwo-selfcheck.mjs.
 "use strict";
-import { createDoom } from "./flyDoom.mjs"; import { lumpsOf } from "./flyDoomFace.mjs"; import { poseOf } from "./flyDoomBody.mjs"; import { EXITS, listOf, mapsOf, readMap } from "./flyDoomMap.mjs"; import { NAMES, after } from "./flyQuakeMatch.mjs";
+import { createDoom } from "./flyDoom.mjs"; import { lumpsOf } from "./flyDoomFace.mjs"; import { poseOf } from "./flyDoomBody.mjs"; import { EXITS, listOf, mapsOf, readMap } from "./flyDoomMap.mjs"; import { NAMES, after } from "./flyQuakeMatch.mjs"; import { YARD } from "./flyBreed.mjs";
 const TAPES = ["DEMO1", "DEMO2", "DEMO3"], HEAD = 13, END = 0x80, SHOTS = 50, SECTOR = 22;
 /** What one of them presses in a tic, in the four bytes of a recording: ahead, to the right, turned (never: it is turned by hand), and fire 1, use 2, another gun 4 + 8 * its number. */
 export const pressed = (h) => [Math.max(-50, Math.min(50, Math.round(h.ahead))) & 255, Math.max(-40, Math.min(40, Math.round(h.side))) & 255, 0, (h.fire ? 1 : 0) | (h.use ? 2 : 0) | (h.gun ? 4 | (h.gun - 1) << 3 : 0)];
@@ -48,11 +48,12 @@ export async function createDoomPair({ wasm, wads = [], dress = null, map = "" }
         doom, seats, about, /** Do they see each other as flies? */ get bodies() { return bodies > 0; }, get map() { return name; }, get level() { return level; }, /** Seconds of the game in this level. */ get time() { return tics / 35; },
         /** What Quake calls frags: shot the other, less one for each time it was itself. */ get score() { const m = M(); return [0, 1].map((i) => m[players[i] + PL.frags + 1 - i] - m[players[i] + PL.frags + i]); },
         tick() { doom.tick(false); tics++; },
+        /** (2026-12-28: of a WAD that was given the game reads the recordings where they are, and the first of them again every third time: that one counts too.) */
         /** Another level, or the same anew: the recording ends, and the next that the game shows of its own is of that one. */
         begin(to = first) {
             tape(wadNow(), to); const b0 = bytes(), code = b0.slice(pad - HEAD, pad); for (const c of copies) if (ours(b0, c)) b0.set(code, c); else copies.delete(c); if (at) { M()[at] = pad; b0[pad] = END; doom.before = null; doom.tick(false); bytes()[pad] = 0; }
             for (const k of keys) k.clear(); for (let i = 0; ; i++) {
-                if (i > 900) throw new Error("the game does not play what it is given"); doom.tick(false); if (at) { const v = M()[at] - HEAD - 8; if (v !== pad - HEAD && ours(bytes(), v)) { copies.add(v); break; } } else if (i % 10 === 9) { players = find(); if (players.length === 2) { at = reader(); if (!at) throw new Error("this doom.wasm is not one the flies know"); doom.own(players[0]); break; } }
+                if (i > 900) throw new Error("the game does not play what it is given"); doom.tick(false); if (at) { const v = M()[at] - HEAD - 8; if (ours(bytes(), v)) { copies.add(v); break; } } else if (i % 10 === 9) { players = find(); if (players.length === 2) { at = reader(); if (!at) throw new Error("this doom.wasm is not one the flies know"); doom.own(players[0]); break; } }
             }
             doom.before = press; name = to; level = readMap(wadNow(), to); tics = 0; doom.tick(false); alive();
         },
@@ -69,12 +70,18 @@ export function rivalOf(pair, i) {
 }
 
 /** The match, and the cup if there is one (ui/flyCup.mjs), over both flies. step() after each tic; next(map) is told when there is another level to begin. */
-export function createDoomRing(pair, flies, { match, cup = null, arenas = [], onLevel = () => {}, keep = () => {} }) {
-    flies.forEach((f, i) => { pair.about[i] = () => ({ flying: !!f.flight, roof: !!f.climb && f.roll > 90, firing: !!f.firing }); }); const enter = () => { const two = cup.pair.map((i) => cup.flies[i]); two.forEach((t, k) => { flies[k].temper = t; }); match.names = two.map((t) => t.name); }; match.cup = cup; if (cup) enter(); match.arenas = arenas; const names = () => { const n = match.names || NAMES; return [flies[0].driving ? n[0] : "You", flies[1].driving ? n[1] : "A friend"]; }; match.who = names();
+export function createDoomRing(pair, flies, { match, cup = null, arenas = [], onLevel = () => {}, keep = () => {}, line = null, onLine = () => {}, random = Math.random }) {
+    flies.forEach((f, i) => { pair.about[i] = () => ({ flying: !!f.flight, roof: !!f.climb && f.roll > 90, firing: !!f.firing }); }); const enter = () => { const two = match.yard >= 0 ? [cup.flies[match.yard], YARD] : cup.pair.map((i) => cup.flies[i]); two.forEach((t, k) => { flies[k].temper = t; }); match.names = two.map((t) => t.name); }; match.cup = cup; match.line = line; match.yard = -1; if (cup) enter(); match.arenas = arenas; const names = () => { const n = match.names || NAMES; return [flies[0].driving ? n[0] : "You", flies[1].driving ? n[1] : "A friend"]; }; match.who = names();
+    /** As in ui/flyQuake.js: true when that was it for this match. */
+    const generations = (go) => {
+        if (!line) return false; if (match.yard >= 0) { if (!match.told) { match.told = true; line.measured(match.yard, ...match.score); onLine(); } else if (go) { line.next([match.yard, ...cup.table().map((r) => r.i).filter((i) => i !== match.yard)], random); onLine(); cup.renew(line.tempers); match.yard = -1; match.told = false; enter(); } return true; }
+        if (go && cup.champion >= 0) { match.yard = cup.champion; enter(); return true; } return false;
+    };
     return {
+        /** From the first four again. */ anew() { line.reset(); onLine(); cup.renew(line.tempers); match.yard = -1; match.told = false; match.over = true; match.ended = pair.time - match.rest; match.skip = true; },
         newCup() { cup.renew(match.four ? match.four() : cup.flies); match.over = true; match.ended = pair.time - match.rest; match.skip = true; },
         step() {
-            match.who = names(); const go = match.step(pair.score, pair.time); if (match.skip && go) { match.skip = false; enter(); } else if (cup && match.over && !match.skip) { if (!cup.last) { cup.done(match.score); if (cup.champion >= 0) keep(cup.cups); } else if (go) { const done = cup.champion >= 0; cup.next(); if (done && match.four) cup.renew(match.four()); enter(); } }
+            match.who = names(); const go = match.step(pair.score, pair.time); if (match.skip && go) { match.skip = false; enter(); } else if (cup && match.over && !match.skip && !generations(go)) { if (!cup.last) { cup.done(match.score); if (cup.champion >= 0 && !line) keep(cup.cups); } else if (go) { const done = cup.champion >= 0; cup.next(); if (done && match.four) cup.renew(match.four()); enter(); } }
             if (go) { for (const f of flies) f.release(); pair.begin(arenas.length ? after(arenas, pair.map) : pair.map); for (const f of flies) f.anew(); onLevel(pair.map); }
         },
         /** For the best moments (ui/flyMoments.mjs). */

@@ -6,7 +6,7 @@
 // Friends in your town see the house only while you tick that they may; it is covered while everybody can see the town, like the lamps' wall. Gate: tools/ship/townRoom-selfcheck.mjs.
 "use strict";
 import * as THREE from "three";
-import { parseObj, parsePly, parseSplat, level as level3, fit } from "../world/roomScan.mjs"; import { SIDES } from "../world/roomThings.mjs"; import { checkPlan, planOfObj, roomObj } from "../world/roomCorners.mjs"; import { STILL, after, atOf, doorsOf as plansDoors, moveOf, moved, seatOf, settled, shared, undone, ways } from "../world/roomJoin.mjs"; import { unpack } from "../world/roomParcel.mjs"; import { glbOf, picturesOfGlb, planOfGlb, straightened } from "../world/roomPaint.mjs"; import { createPhotos } from "./roomPhotos.mjs"; import { createFurniture } from "./roomFurniture.mjs"; import { meshObj } from "../world/roomHeadset.mjs";
+import { parseObj, parsePly, parseSplat, level as level3, fit } from "../world/roomScan.mjs"; import { SIDES } from "../world/roomThings.mjs"; import { glowsOf } from "../world/roomLights.mjs"; import { checkPlan, planOfObj, roomObj } from "../world/roomCorners.mjs"; import { STILL, after, atOf, doorsOf as plansDoors, moveOf, moved, seatOf, settled, shared, undone, ways } from "../world/roomJoin.mjs"; import { unpack } from "../world/roomParcel.mjs"; import { glbOf, picturesOfGlb, planOfGlb, straightened } from "../world/roomPaint.mjs"; import { createPhotos } from "./roomPhotos.mjs"; import { createFurniture } from "./roomFurniture.mjs"; import { meshObj } from "../world/roomHeadset.mjs";
 import { footprint, together, beside, snap, inHouse, toHouse, toRoom, cutDoors } from "../world/roomSolid.mjs";
 import { HOME } from "../world/townHome.mjs";
 import { UNDER, coverOf, coveredAt, cutCovered, floorOf, tellCovered, toCover } from "../world/roomFloor.mjs";
@@ -30,13 +30,13 @@ function soup(object) {
     return { positions: Float32Array.from(positions), indices: faces ? Uint32Array.from(indices) : null };
 }
 
-/** The same with its colours, as they are seen (sRGB, 0..1), or null: from its corners, or its material and picture. A picture is asked at the corners only, so what is finer than the faces is lost. */
+/** The same with its colours, as they are seen (sRGB, 0..1), or null: from its corners, or its material and picture. Its pictures go along, with where on them each corner is (world/roomLevel.mjs asks them at every dot). */
 function coloured(object) {
-    const s = soup(object), colors = [], c = new THREE.Color(); let any = false; object.traverse((o) => {
+    const s = soup(object), colors = [], uvs = [], pic = [], pics = [], c = new THREE.Color(); let any = false; object.traverse((o) => {
         if (!(o.isMesh || o.isPoints) || o.name === "splats") return; const g = o.geometry, n = g.getAttribute("position").count, k = g.getAttribute("color"), uv = g.getAttribute("uv"), m = [].concat(o.material || [])[0] || {}, img = uv && m.map && m.map.image, base = m.color || new THREE.Color(1, 1, 1); let px = null, W = 0, H = 0;
         if (img && img.width) { const q = Math.min(1, 1024 / Math.max(img.width, img.height)), a = document.createElement("canvas"); W = a.width = Math.max(1, Math.round(img.width * q)); H = a.height = Math.max(1, Math.round(img.height * q)); const x = a.getContext("2d", { willReadFrequently: true }); try { x.drawImage(img, 0, 0, W, H); px = x.getImageData(0, 0, W, H).data; } catch (e) {} } if (k || px || (m.color && m.color.getHex() !== 0xffffff)) any = true;
-        for (let i = 0; i < n; i++) { if (px) { const u = uv.getX(i), v = m.map.flipY ? 1 - uv.getY(i) : uv.getY(i), at = 4 * (Math.min(W - 1, Math.floor((u - Math.floor(u)) * W)) + W * Math.min(H - 1, Math.floor((v - Math.floor(v)) * H))); const l = k ? c.setRGB(k.getX(i), k.getY(i), k.getZ(i)).convertLinearToSRGB().toArray() : [1, 1, 1]; for (let q = 0; q < 3; q++) colors.push(l[q] * px[at + q] / 255); } else { if (k) c.setRGB(k.getX(i), k.getY(i), k.getZ(i)); else c.copy(base); c.convertLinearToSRGB(); colors.push(c.r, c.g, c.b); } }
-    }); return { ...s, colors: any ? Float32Array.from(colors) : null };
+        if (px) pics.push({ w: W, h: H, px }); for (let i = 0; i < n; i++) { pic.push(px ? pics.length - 1 : -1); if (!px) uvs.push(0, 0); if (px) { uvs.push(uv.getX(i), m.map.flipY ? 1 - uv.getY(i) : uv.getY(i)); const l = k ? c.setRGB(k.getX(i), k.getY(i), k.getZ(i)).convertLinearToSRGB().toArray() : [1, 1, 1]; for (let q = 0; q < 3; q++) colors.push(l[q]); } else { if (k) c.setRGB(k.getX(i), k.getY(i), k.getZ(i)); else c.copy(base); c.convertLinearToSRGB(); colors.push(c.r, c.g, c.b); } }
+    }); return { ...s, colors: any ? Float32Array.from(colors) : null, ...(pics.length && s.indices ? { uvs: Float32Array.from(uvs), pic: Int16Array.from(pic), pics } : {}) };
 }
 
 /** A room file as a thing to draw, standing on y = 0 about 0 0, in metres. */
@@ -196,7 +196,7 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
         const key = JSON.stringify(rooms.map((r) => [r.id, r.at, r.doors])) + !!palette + game; if (made && made.key === key) return made.level;
         const soups = rooms.map((r) => { const s = coloured(r.object); return { size: r.size, at: r.at, soup: r.doors.length ? { ...s, ...without(s, r.doors) } : s }; }), mine = made = { key, level: new Promise((done, fail) => {   // beside the page: it takes some seconds
             const w = new Worker(new URL("../world/roomLevelWorker.mjs", import.meta.url), { type: "module" }), no = (why) => { w.terminate(); if (made === mine) made = null; fail(new Error(why)); }; w.onerror = (e) => { e.preventDefault(); no(e.message || "it did not start"); };
-            w.onmessage = ({ data: d }) => { if (!d.ok) return no(d.why); w.terminate(); data.roomLevel = JSON.stringify(d.stats); done(d); }; w.postMessage({ rooms: soups, how: { name: data.roomGuest ? "Your host's house" : rooms.length > 1 ? "My house" : "My room", palette, game } });
+            w.onmessage = ({ data: d }) => { if (!d.ok) return no(d.why); w.terminate(); data.roomLevel = JSON.stringify(d.stats); done(d); }; w.postMessage({ rooms: soups, how: { name: data.roomGuest ? "Your host's house" : rooms.length > 1 ? "My house" : "My room", palette, game, glows: rooms.flatMap((r) => (r.plan && r.seat ? glowsOf(r.plan, (x, z) => moved([x, z], moveOf(r.at, r.seat))) : [])) } });
         }) }; return mine.level;
     }
     /** What is left of the skin when the doorways are cut: of dots, the dots. */

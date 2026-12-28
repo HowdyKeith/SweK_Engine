@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/roomLike.mjs -- 2026-12-28 -- a scanned room made up, for the gates of the levels made of one: quakeRoom-selfcheck.mjs and roomDoom-selfcheck.mjs.
 "use strict";
-import { atOf, seatOf, settled } from "../../world/roomJoin.mjs"; import { checkPlan, roomObj } from "../../world/roomCorners.mjs"; import { level as seated, parseObj } from "../../world/roomScan.mjs";
+import { atOf, moveOf, moved, seatOf, settled } from "../../world/roomJoin.mjs"; import { glowsOf } from "../../world/roomLights.mjs"; import { checkPlan, roomObj } from "../../world/roomCorners.mjs"; import { level as seated, parseObj } from "../../world/roomScan.mjs";
 /** A room made up: 5.2 x 4.1 x 2.5 m seen from inside, bed, table with legs, wardrobe, a rug; skins only, with holes, rough by `noise` metres. */
 export function roomLike(noise, seed = 1) {
   let s = seed; const rand = () => ((s = (s * 16807) % 2147483647) / 2147483647), P = [], C = [], I = [];
@@ -16,3 +16,8 @@ const DOOR9 = (wall, from, wide = 0.9) => ({ wall, kind: "door", from, to: from 
 export const ROOM9 = (w, h, openings) => checkPlan({ corners: [[0, 0], [w, 0], [w, h], [0, h]], height: 2.5, openings, things: [] });
 export const PLANS = (wide) => [ROOM9(5, 4, [DOOR9(1, 1.5, wide), DOOR9(2, 2, wide)]), ROOM9(3, 3, [DOOR9(3, 1, wide)]), ROOM9(4, 3.5, [DOOR9(0, 1, wide)])];
 export const houseOf = (plans) => settled(plans.map((plan, frame) => ({ plan, frame }))).map((q) => { const made = seated(parseObj(roomObj(q.plan)), { seat: seatOf(q.plan) }); return { size: made.size, at: atOf(q.move, made.seat), soup: { positions: made.positions, indices: made.indices, colors: made.colors } }; });
+/** A room of 5 by 4 metres with a window in its first wall, a lamp in a corner and a table; `more` things besides. As the town has it, and where its light comes from. */
+export function litRoom({ window: win = [1.6, 3.2, 0.9, 2.1], lamp = true, more = [], back = false } = {}) {
+    const c = [[0, 0], [5, 0], [5, 4], [0, 4]], plan = checkPlan({ corners: back ? [c[1], c[0], c[3], c[2]] : c, height: 2.5, openings: win ? [{ wall: 0, kind: "window", from: back ? 5 - win[1] : win[0], to: back ? 5 - win[0] : win[1], low: win[2], high: win[3] }] : [], things: [...(lamp ? [{ kind: "box", form: "lamp", x: 4.5, z: 3.5, wide: 0.4, deep: 0.4, high: 1.6, low: 0, turn: 0 }] : []), { kind: "table", x: 2.4, z: 2.6, wide: 1.4, deep: 0.8, high: 0.74, turn: 0 }, ...more] });
+    const seat = seatOf(plan), made = seated(parseObj(roomObj(plan)), { seat }), at = { x: 0, z: 0, turn: 0 }, move = moveOf(at, seat); return { plan, at: (x, z) => moved([x, z], move), glows: glowsOf(plan, (x, z) => moved([x, z], move)), room: { size: made.size, at, soup: { positions: made.positions, indices: made.indices, colors: made.colors } } };
+}

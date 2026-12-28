@@ -1,7 +1,7 @@
 // WebGLEngine/tools/ship/roomDoom-selfcheck.mjs -- 2026-12-28 -- the gate for YOUR SCANNED ROOM AS A LEVEL FOR DOOM: world/roomDoom.mjs, and ui/flyDoomMap.mjs, which reads it as it reads Doom's own. Keith: "Do all six".
 // Run: node tools/ship/roomDoom-selfcheck.mjs (a few seconds; with the game half a minute). The rows with the real game run only with SWEK_DOOM set to a folder with doom.wasm in it. The room is made up: a scan of yours it has never seen.
 "use strict";
-import fs from "node:fs"; import path from "node:path"; import { doomLevel, few, intoWad, STEPS } from "../../world/roomDoom.mjs"; import { levelOf } from "../../world/roomLevel.mjs"; import { listOf, mapsOf, readMap } from "../../ui/flyDoomMap.mjs"; import { wadIn, lumpsOf } from "../../ui/flyDoomFace.mjs"; import { holds } from "./shrink.mjs"; import { PLANS, houseOf, roomLike } from "./roomLike.mjs";
+import fs from "node:fs"; import path from "node:path"; import { doomLevel, few, intoWad, STEPS } from "../../world/roomDoom.mjs"; import { levelOf } from "../../world/roomLevel.mjs"; import { listOf, mapsOf, readMap } from "../../ui/flyDoomMap.mjs"; import { wadIn, lumpsOf } from "../../ui/flyDoomFace.mjs"; import { holds } from "./shrink.mjs"; import { PLANS, houseOf, litRoom, roomLike } from "./roomLike.mjs";
 const J = JSON.stringify; let fails = 0; const ok = (name, cond, detail) => { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }, throws = (f) => { try { f(); return ""; } catch (e) { return e.message; } };
 /** A game's WAD made up, with all a level needs beside it. */
 function gameLike() {
@@ -28,6 +28,10 @@ console.log("a scanned room"); const level = levelOf([roomLike(0.012)]), made = 
 }
 {   // three rooms at two doors
     const L = levelOf(houseOf(PLANS(0.9))), d = doomLevel(L), m = readMap(intoWad(gameLike(), d), "E1M1"), mid = L.halls.map((h) => h.mid), room = (t) => L.halls.findIndex((h) => Math.abs(t.x - h.mid[0]) < h.half[0] && Math.abs(t.y - h.mid[1]) < h.half[1]); ok("!! *** A WHOLE HOUSE: FROM THE MIDDLE OF EACH ROOM THERE IS A WAY THROUGH THE DOORS TO EACH OTHER ***, and none is seen from another through the wall", L.halls.every((h) => h.open) && mid.every((p) => mid.every((q) => p === q || (m.way(p, q) || {}).all > 100)) && !m.sight([...mid[1], 41], [...mid[2], 28]) && new Set(m.starts.map(room)).size > 1, J([d.stats, mid.map((p) => p.map(Math.round)), m.starts.map(room)]));
+}
+{   // a window
+    const q = litRoom(), L = levelOf([q.room], { glows: q.glows }), d = doomLevel(L), m = readMap(intoWad(gameLike(), d), "E1M1"), v = new DataView(d.lumps.SECTORS.buffer, d.lumps.SECTORS.byteOffset), S = Array.from({ length: d.stats.sectors }, (_, i) => ({ f: v.getInt16(26 * i, true), c: v.getInt16(26 * i + 2, true), light: v.getInt16(26 * i + 20, true) })), g = L.glows[0], U = L.unit, spot = (k, far) => [U * (g.x - L.nx / 2 + far * g.way[0] + k * g.way[1]), U * (g.y - L.ny / 2 + far * g.way[1] + k * g.way[0])], pane = m.sectorAt(...spot(0, -0.5)), floor = (x, z) => { const [a, b] = q.at(x, z); return S[m.sectorAt(a / L.cell * U, -b / L.cell * U)].light; };
+    ok("!! *** A WINDOW IS A BRIGHT NICHE IN THE WALL, as high as it is, and nobody gets into it ***; the floor before it is lighter than the far corner", S.filter((s) => s.light === 255).length === 1 && S[pane].light === 255 && Math.abs(S[pane].f - 144) <= 16 && Math.abs(S[pane].c - 336) <= 16 && !m.way(spot(0, 6), spot(0, -0.5)) && floor(2.4, 1) > floor(0.6, 3.4) && m.starts.length >= 4, J([S[pane], floor(2.4, 1), floor(0.6, 3.4), d.stats]));
 }
 const game = process.env.SWEK_DOOM; if (!game || !fs.existsSync(path.join(game, "doom.wasm"))) console.log("  ----  the rows with the real game were not run: set SWEK_DOOM to a folder with doom.wasm in it");
 else {

@@ -87,8 +87,10 @@ Needs: `doom.wasm`, from the releases of github.com/jacobenget/doom.wasm, in the
 - [ ] Watch for a while. It walks, flies, shoots at what moves and walks on the ceilings, where the view turns over. The big fly hangs the same way and beats its wings.
 - [ ] Take over, play, and give it back.
 - [ ] Try your own DOOM.WAD.
-- [ ] **Fly against fly in Doom**: two flies look for each other, shoot, and the score is in the lower corners. The other fly still looks like Doom's marine. **Flies' cup in Doom** is the same with four of them, a table after each match, and the next match in another level.
+- [ ] **Fly against fly in Doom**: two flies look for each other, shoot, and the score is in the lower corners. The other fly is our own fly, with wings and its gun, not Doom's marine: look at it standing, flying, on a ceiling and dead. **Flies' cup in Doom** is the same with four of them, a table after each match, and the next match in another level.
 - [ ] With a room of yours in **My room**, tick **Quake and Doom in my scanned room** and press **Fly against fly in Doom** again: the room is yours, simpler than in Quake. Tables are blocks, and the colours are a dozen of yours. Note whether you recognise it.
+- [ ] In **Fly against fly in Doom** press **Fight the fly yourself**: the game fills the page and you are the first fly. W A S D go, the left and right arrows turn, and the mouse aims after a click, the left button shoots, 1 to 7 change the gun. **Back to the town** gives the fly its place back. A game controller should do too: left stick to go, right stick to turn, right trigger to shoot. No real controller was ever tried, so note which one you have and what it does.
+- [ ] **Flies that get better in Doom**: as in section 9, with a line of its own. Leave it running and note after an hour how many generations it says.
 - [ ] If you have a Doom of your own (DOOM.WAD or DOOM2.WAD in the same folder), try both again: only the free levels were tried here.
 
 ## 7. A fly in Quake
@@ -120,6 +122,8 @@ Needs: steps 4 and 7 working.
 - [ ] With your room in the house, **Big screen** shows a tick, **Quake and Doom in my scanned room**. Tick it and press **Fly in Quake**. The level takes some seconds to make, and the town goes on meanwhile. It is your room, in its colours, with shadow under the tables and in the corners, and you are as small in it as a cat.
 - [ ] You can stand on the bed and the table, and walk under the table. Walls stop you. Look for holes, blocks where there is nothing, places that are shut off, and beds or tables that are not flat on top. The blocks are 5 cm; if everything looks coarser, note that.
 - [ ] With the tick still set, press **Fly against fly**: they fight in your room.
+- [ ] Hang a photo on a wall of a room made from its corners, and press **Fly in Quake** again: the photo is on the level's wall, about as sharp as a television seen close. In Doom it stays a few plain colours.
+- [ ] In a room made from its corners, with a window and a lamp in its plan: in Quake the light comes in at the window, the pane shines, the lamp lights what is near it. In Doom the window is a bright niche in the wall and the floor before it is lighter. A scan that is one skin has no windows the town knows of, and keeps its one lamp in the middle.
 - [ ] With two or more rooms that stand at a door, the tick says **Quake and Doom in my whole house**. Press **Flies' cup**: the level is all your rooms, and the flies come through the doorways to each other. Look for a doorway they get stuck in. If the panel says a room was left out, note which, and how wide its door is.
 - [ ] In **My room** press **Download as a Quake level (.bsp)**. In another Quake, put it in `id1/maps` and type `map myroom`.
 

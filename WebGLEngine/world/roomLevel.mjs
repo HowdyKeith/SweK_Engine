@@ -6,20 +6,21 @@
 //   WHERE THE SCAN SAW NOTHING IS STONE: columns of cells with neither floor nor anything over it, as far as they reach from the outside. Else there would be a passage behind every wall. What cannot be reached from inside is stone as well.
 // IN IT YOU ARE SMALL: a cell is as wide as half a player, so in a room of your own he is as tall as a cat that sits (35 cm), climbs onto the bed and walks under the table. At life size he would not have got between a bed and the wall.
 // A WHOLE HOUSE (2026-12-28, Keith: "Do all six"): rooms that stand at a door are one level, and it says which rooms can be got into and where one walks in it, by which two flies find each other (world/roomWays.mjs).
+// PHOTOS AND WINDOWS (2026-12-28, Keith: "1, 2, 4, and 5"): a picture on the scan is asked at every dot, a little over a centimetre, not at the corners of its faces; and where the room's plan knows its windows and lamps the light comes from there (world/roomLights.mjs).
 // A house so large that its cells would be too many has larger ones. Pure. Gate: tools/ship/quakeRoom-selfcheck.mjs.
 "use strict";
-import { UNIT, DOT, HIGH, bodyGrid, BODIES, bspOf } from "./quakeBsp.mjs"; import { fromRoom, together } from "./roomSolid.mjs"; import { walkOf } from "./roomWays.mjs";
+import { UNIT, DOT, HIGH, bodyGrid, BODIES, bspOf } from "./quakeBsp.mjs"; import { fromRoom, together } from "./roomSolid.mjs"; import { walkOf } from "./roomWays.mjs"; import { glowAt, onGlow } from "./roomLights.mjs";
 export const CELL = 0.1, WIDE = 110, LOW = 0.07, FLAT = 0.15;   // metres of a cell; cells across at most; what is lower than this is the floor, and what is lower than that says that there is one
 const SUBS = UNIT / DOT, PLAIN = [150, 146, 138];
 
-/** Points all over the skin of the rooms, in the house's metres: see(x, y, z, r, g, b), or without a colour (r null). rooms: [{ soup: { positions, indices|null, colors|null }, at }]. */
+/** Points all over the skin of the rooms, in the house's metres: see(x, y, z, r, g, b), or without a colour (r null). rooms: [{ soup: { positions, indices|null, colors|null, and with pictures: uvs, pic (for each corner which of them, or -1), pics: [{ w, h, px (rgba) }] }, at }]. */
 function walk(rooms, step, see) {
-    for (const { soup: { positions: P, indices: I, colors: C }, at } of rooms) {
+    for (const { soup: { positions: P, indices: I, colors: C, uvs: V, pic, pics }, at } of rooms) {
         const put = (x, y, z, r, g, b) => { const [u, v] = fromRoom(x, z, at); see(u, y, v, r, g, b); };
         if (!I) { for (let i = 0; i + 2 < P.length; i += 3) put(P[i], P[i + 1], P[i + 2], C ? C[i] : null, C ? C[i + 1] : 0, C ? C[i + 2] : 0); continue; }
         for (let t = 0; t + 2 < I.length; t += 3) {
-            const a = 3 * I[t], b = 3 * I[t + 1], c = 3 * I[t + 2], long = Math.max(Math.hypot(P[a] - P[b], P[a + 1] - P[b + 1], P[a + 2] - P[b + 2]), Math.hypot(P[b] - P[c], P[b + 1] - P[c + 1], P[b + 2] - P[c + 2]), Math.hypot(P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2])), n = Math.min(600, Math.max(1, Math.ceil(long / step)));
-            for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) { const u = i / n, v = j / n, w = 1 - u - v, m = (A, k) => w * A[a + k] + u * A[b + k] + v * A[c + k]; put(m(P, 0), m(P, 1), m(P, 2), C ? m(C, 0) : null, C ? m(C, 1) : 0, C ? m(C, 2) : 0); }
+            const a = 3 * I[t], b = 3 * I[t + 1], c = 3 * I[t + 2], T = pic && pic[I[t]] >= 0 ? pics[pic[I[t]]] : null, long = Math.max(Math.hypot(P[a] - P[b], P[a + 1] - P[b + 1], P[a + 2] - P[b + 2]), Math.hypot(P[b] - P[c], P[b + 1] - P[c + 1], P[b + 2] - P[c + 2]), Math.hypot(P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2])), n = Math.min(600, Math.max(1, Math.ceil(long / (T ? 0.6 * step : step))));
+            for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) { const u = i / n, v = j / n, w = 1 - u - v, m = (A, k) => w * A[a + k] + u * A[b + k] + v * A[c + k]; if (T) { const e = (k) => w * V[2 * I[t] + k] + u * V[2 * I[t + 1] + k] + v * V[2 * I[t + 2] + k], f = (x, n) => Math.min(n - 1, Math.max(0, Math.floor((x === 1 ? 1 : x - Math.floor(x)) * n))), o = 4 * (f(e(0), T.w) + T.w * f(e(1), T.h)); put(m(P, 0), m(P, 1), m(P, 2), m(C, 0) * T.px[o] / 255, m(C, 1) * T.px[o + 1] / 255, m(C, 2) * T.px[o + 2] / 255); } else put(m(P, 0), m(P, 1), m(P, 2), C ? m(C, 0) : null, C ? m(C, 1) : 0, C ? m(C, 2) : 0); }
         }
     }
 }
@@ -27,7 +28,7 @@ function walk(rooms, step, see) {
 function flood(open, X, Y, Z, from) { const seen = new Uint8Array(open.length), q = []; for (const i of from) if (open[i] && !seen[i]) { seen[i] = 1; q.push(i); } while (q.length) { const i = q.pop(), x = i % X, y = Math.floor(i / X) % Y, z = Math.floor(i / X / Y); for (const [ok, j] of [[x > 0, i - 1], [x < X - 1, i + 1], [y > 0, i - X], [y < Y - 1, i + X], [z > 0, i - X * Y], [z < Z - 1, i + X * Y]]) if (ok && open[j] && !seen[j]) { seen[j] = 1; q.push(j); } } return seen; }
 
 /** rooms: see walk; doors in them are cut already. Returns { nx, ny, nz, solid, cell, paint, spots, entities, size } for bspOf, or throws what is wrong in words. */
-export function levelOf(rooms, { cell = 0, name = "My room", fine = false } = {}) {
+export function levelOf(rooms, { cell = 0, name = "My room", fine = false, glows = [] } = {}) {
     const K = fine ? 2 : 1, U = UNIT / K, DOTS = DOT / K, dots = rooms.every((r) => !r.soup.indices); if (fine && dots) throw new Error("dots alone are too few for small cells");
     if (!rooms.length) throw new Error("there is no scanned room"); const box = together(rooms.map((r) => ({ size: r.size, at: r.at }))), w = Math.max(cell || CELL, box.size[0] / WIDE, box.size[2] / WIDE) / K, nx = Math.max(6, Math.ceil(box.size[0] / w - 0.2)), ny = Math.max(6, Math.ceil(box.size[2] / w - 0.2)), high = Math.min(6, Math.max(2.2, box.size[1])), nz = Math.max(8, Math.ceil(high / w - 0.2)), n = nx * ny * nz, at = (x, y, z) => x + nx * (y + ny * z);
     // ---- the skin: how much of it is in each cell, and its colours, in dots a quarter of a cell wide
@@ -68,23 +69,24 @@ export function levelOf(rooms, { cell = 0, name = "My room", fine = false } = {}
             for (let r = 0; r < 3; r++) { const sum = [0, 0, 0, 0]; for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (let k = -r; k <= r; k++) { const q = rough.get(dot((a >> 3) + i, (b >> 3) + j, (c >> 3) + k)); if (q) for (let l = 0; l < 4; l++) sum[l] += q[l]; } if (sum[3]) return mean(sum); } }
         const light = axis === 2 ? (way > 0 ? 0.8 : 1.1) : axis === 0 ? 0.95 : 0.87; return PLAIN.map((v) => v * light);   // no colours: each side a little different, or one saw no corners
     };
-    const light = lightOf({ nx, ny, nz, solid }, w), deep = coloured ? 0.55 : 1, paint = (x, y, z, axis, way) => { const c = colour(x, y, z, axis, way), k = 1 - deep + deep * light((x + cx) / U, (y + cy) / U, z / U, axis, way); return [Math.min(255, c[0] * k), Math.min(255, c[1] * k), Math.min(255, c[2] * k)]; };
+    const metres = (x, y, z) => [box.x + (x + cx) / DOTS / SUBS * w - nx * w / 2, z / DOTS / SUBS * w, box.z - (y + cy) / DOTS / SUBS * w + ny * w / 2], light = lightOf({ nx, ny, nz, solid }, w, glows.map((g) => ({ ...g, mid: [g.mid[0] - box.x + nx * w / 2, g.mid[1], g.mid[2] - box.z + ny * w / 2] }))), deep = coloured ? (glows.length ? 0.72 : 0.55) : 1, paint = (x, y, z, axis, way) => { const c = colour(x, y, z, axis, way); if (glows.length && onGlow(metres(x, y, z), glows, 2.5 * w)) return c.map((v) => 255 - 0.3 * (255 - v)); const k = 1 - deep + deep * light((x + cx) / U, (y + cy) / U, z / U, axis, way); return [Math.min(255, c[0] * k), Math.min(255, c[1] * k), Math.min(255, c[2] * k)]; };
     // 2026-12-28 -- a house: which of its rooms one can get into, and where the middle of each is. One that no door leads to is stone
     const halls = rooms.map((r) => { const mid = [(r.at.x - box.x) / w * U, (box.z - r.at.z) / w * U], a = r.at.turn * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), hx = 0.3 * (r.size[0] * c + r.size[2] * s) / w, hy = 0.3 * (r.size[0] * s + r.size[2] * c) / w, mx = mid[0] / U + nx / 2, my = mid[1] / U + ny / 2; let on = 0, all = 0; for (let y = Math.max(0, Math.floor(my - hy)); y < Math.min(ny, my + hy); y++) for (let x = Math.max(0, Math.floor(mx - hx)); x < Math.min(nx, mx + hx); x++) { all++; on += ground.open[x + nx * y]; } return { mid, half: [r.size[0] * U / w / 2, r.size[2] * U / w / 2], turn: r.at.turn, open: on > 0.12 * all }; });
-    return { nx, ny, nz, solid, unit: U, cell: w, light, paint, spots, walk: ground, halls, size: [nx * w, nz * w, ny * w], entities: thingsIn(spots, name) };
+    return { nx, ny, nz, solid, unit: U, cell: w, light, paint, /** Without the shade, for a game that lays its own on it. */ plain: colour, spots, walk: ground, halls, glows: glows.map((g) => ({ kind: g.kind, x: (g.mid[0] - box.x) / w + nx / 2, y: (box.z - g.mid[2]) / w + ny / 2, low: (g.mid[1] - g.high / 2) / w, high: (g.mid[1] + g.high / 2) / w, wide: g.wide / w, way: [g.way[0], -g.way[1]] })), size: [nx * w, nz * w, ny * w], entities: thingsIn(spots, name) };
 }
 
 /** LIGHT AND SHADOW (2026-12-28, Keith: "a better room level"): how light it is on a wall, 1 being plain, darker where little of the room is to be seen from it (corners, under the table) and where a lamp under the middle of the ceiling does not reach.
  * A scan has the light of the day it was made in its colours, so there it is laid on by half. Asked for a point in cells, which way the wall lies (0 1 2) and faces (1 -1); found once for each cell of wall, and between cells it goes over from one to the next. */
-export function lightOf({ nx, ny, nz, solid }, w) {
+export function lightOf({ nx, ny, nz, solid }, w, glows = []) {
     const S = (x, y, z) => x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz || solid[x + nx * (y + ny * z)] === 1, far = 1.2 / w, known = new Map(), RAYS = 28, turn = Math.PI * (3 - Math.sqrt(5)), dirs = Array.from({ length: RAYS }, (_, i) => { const r = Math.sqrt((i + 0.5) / RAYS); return [r * Math.cos(i * turn), r * Math.sin(i * turn), Math.sqrt(1 - r * r)]; });
     let top = nz; const mid = [nx / 2, ny / 2]; let best = Infinity, lamp = [mid[0], mid[1], nz - 1]; for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { let z = nz - 1; while (z > 0 && S(x, y, z)) z--; const d = Math.hypot(x - mid[0], y - mid[1]) + 3 * (top - z); if (!S(x, y, z) && d < best) { best = d; lamp = [x + 0.5, y + 0.5, z + 0.2]; } }
     const wide = 0.25 / w, lamps = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [lamp[0] + a * wide, lamp[1] + b * wide, lamp[2]]);
     const run = (p, d, most) => { for (let t = 0.5; t < most; t += 0.7) if (S(Math.floor(p[0] + t * d[0]), Math.floor(p[1] + t * d[1]), Math.floor(p[2] + t * d[2]))) return t; return most; };
     const of = (c, axis, way) => {   // c: the open cell before the wall
         const key = (c[0] + nx * (c[1] + ny * c[2])) * 6 + axis * 2 + (way > 0 ? 1 : 0); if (known.has(key)) return known.get(key); const p = c.map((v) => v + 0.5), [u, v] = [[1, 2], [0, 2], [0, 1]][axis]; let open = 0; for (const [a, b, h] of dirs) { const d = [0, 0, 0]; d[axis] = way * h; d[u] = a; d[v] = b; open += run(p, d, far) / far; }
-        let lit = 0; for (const l of lamps) { const d = l.map((x, i) => x - p[i]), n = Math.hypot(...d) || 1, e = d.map((x) => x / n), k = e[axis] * way; if (k > 0 && run(p, e, n - 1) >= n - 1) lit += 0.4 + 0.6 * k; } const s = 0.25 + 0.55 * open / RAYS + 0.4 * lit / lamps.length; known.set(key, s); return s;
+        let lit = 0; for (const l of lamps) { const d = l.map((x, i) => x - p[i]), n = Math.hypot(...d) || 1, e = d.map((x) => x / n), k = e[axis] * way; if (k > 0 && run(p, e, n - 1) >= n - 1) lit += 0.4 + 0.6 * k; } let s = (glows.length ? 0.3 : 0.25) + (glows.length ? 0.42 : 0.55) * open / RAYS + (glows.length ? 0.1 : 0.4) * lit / lamps.length; if (glows.length) { const m = [0, 0, 0]; m[axis] = way; s += glowAt([p[0] * w, p[2] * w, (ny - p[1]) * w], [m[0], m[2], -m[1]], glows, see) - 0.05; } known.set(key, s); return s;
     };
+    const see = (p, q, near = 0) => { const a = [p[0] / w, ny - p[2] / w, p[1] / w], b9 = [q[0] / w, ny - q[2] / w, q[1] / w], d = b9.map((v, i) => v - a[i]), n = Math.hypot(...d) || 1, most = n - Math.max(1, near / w); return most <= 0.5 || run(a, d.map((v) => v / n), most) >= most; };
     const q = [0, 0, 0], b = [0, 0, 0], wall = (axis, way) => { b[0] = q[0]; b[1] = q[1]; b[2] = q[2]; b[axis] -= way; return !S(q[0], q[1], q[2]) && S(b[0], b[1], b[2]); };
     return (x, y, z, axis, way) => {
         const u = axis === 0 ? 1 : 0, v = axis === 2 ? 1 : 2, at = axis === 0 ? x : axis === 1 ? y : z, e = (u ? y : x) - 0.5, f = (v === 1 ? y : z) - 0.5, i = Math.floor(e), j = Math.floor(f), r = e - i, s = f - j; let sum = 0, all = 0;
@@ -92,8 +94,8 @@ export function lightOf({ nx, ny, nz, solid }, w) {
     };
 }
 /** The level and its file: of small cells, 5 cm, if the scan and the game allow it, else of the larger ones. */
-export function roomLevel(rooms, { name = "My room", palette = null } = {}) {
-    for (const fine of [true, false]) try { const level = levelOf(rooms, { name, fine }), made = bspOf({ ...level, palette }); return { level, ...made }; } catch (e) { if (!fine) throw e; }
+export function roomLevel(rooms, { name = "My room", palette = null, glows = [] } = {}) {
+    for (const fine of [true, false]) try { const level = levelOf(rooms, { name, fine, glows }), made = bspOf({ ...level, palette }); return { level, ...made }; } catch (e) { if (!fine) throw e; }
 }
 
 const THINGS = ["weapon_nailgun", "item_health", "item_shells", "item_spikes", "weapon_supershotgun", "item_health", "item_armor1", "item_shells", "item_spikes", "item_health"], BEASTS = ["monster_army", "monster_knight", "monster_army"];
