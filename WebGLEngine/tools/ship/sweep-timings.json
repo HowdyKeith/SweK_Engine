@@ -3536,7 +3536,7 @@
   "tools/ship/caveSearchRun-selfcheck.mjs": 66,
   "tools/ship/strayFramesRun-selfcheck.mjs": 50,
   "tools/ship/tileKey-selfcheck.mjs": 499,
-  "tools/ship/flySurge-selfcheck.mjs": 78473,
+  "tools/ship/flySurge-selfcheck.mjs": 122460,
   "tools/ship/flyFlight-selfcheck.mjs": 34993
  },
  "codes": {
@@ -10376,7 +10376,7 @@
   "tools/ship/caveSearchRun-selfcheck.mjs": "2026-12-27T03:05:13.718Z",
   "tools/ship/strayFramesRun-selfcheck.mjs": "2026-12-27T13:45:19.925Z",
   "tools/ship/tileKey-selfcheck.mjs": "2026-12-27T14:51:36.144Z",
-  "tools/ship/flySurge-selfcheck.mjs": "2026-12-28T03:21:43.003Z",
+  "tools/ship/flySurge-selfcheck.mjs": "2026-12-28T06:21:51.435Z",
   "tools/ship/flyFlight-selfcheck.mjs": "2026-12-28T03:22:18.142Z"
  },
  "capAt": {
@@ -20952,7 +20952,7 @@
   "tools/ship/caveSearchRun-selfcheck.mjs": 66,
   "tools/ship/strayFramesRun-selfcheck.mjs": 50,
   "tools/ship/tileKey-selfcheck.mjs": 499,
-  "tools/ship/flySurge-selfcheck.mjs": 78473,
+  "tools/ship/flySurge-selfcheck.mjs": 122460,
   "tools/ship/flyFlight-selfcheck.mjs": 34993
  },
  "serialAt": {
@@ -24269,7 +24269,7 @@
   "tools/ship/caveSearchRun-selfcheck.mjs": "2026-12-27T03:05:13.718Z",
   "tools/ship/strayFramesRun-selfcheck.mjs": "2026-12-27T13:45:19.925Z",
   "tools/ship/tileKey-selfcheck.mjs": "2026-12-27T14:51:36.144Z",
-  "tools/ship/flySurge-selfcheck.mjs": "2026-12-28T03:21:43.003Z",
+  "tools/ship/flySurge-selfcheck.mjs": "2026-12-28T06:21:51.435Z",
   "tools/ship/flyFlight-selfcheck.mjs": "2026-12-28T03:22:18.142Z"
  },
  "serialRing": {
@@ -39970,7 +39970,8 @@
    499
   ],
   "tools/ship/flySurge-selfcheck.mjs": [
-   78473
+   78473,
+   122460
   ],
   "tools/ship/flyFlight-selfcheck.mjs": [
    34993

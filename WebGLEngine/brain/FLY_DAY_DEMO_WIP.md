@@ -8702,3 +8702,30 @@ The birch as in 33.3, dry, 25 s, eyes open at 32 looks a lens, in the first 24 g
 - **The speed on the way out:** a fly turned in a surge keeps the surge's 40 cm/s through the turn and the 100 ms after it, and only then goes at 25. It did so in practice too; 35.3 does not say it.
 - The built fly is the practice's: fed the same made-up eyes and alarms, both flew the same way to a billionth of a cm in 60 flights with 107 rounds.
 - Nothing registered has moved, and no run of section 35 has been flown or looked at.
+
+### 35.7 RESULT (one run, 2026-12-28, `brain/flyDay-stage14d.node.json`, committed unread at dd88b15aa)
+
+72 of 72 runs, 61 minutes. **8 of 8 held. A WAY ROUND SUPPORTED.**
+
+| id | result | what came out | how sure I was |
+|---|---|---|---|
+| G1 | **HELD** | ROUND gets past the birch in 20 of 24 | 85 % |
+| G2 | **HELD** | SEES in 3 | 85 % |
+| G3 | **HELD** | ROUND finds the source in 13 | 85 % |
+| G4 | **HELD** | SEES in 2 | 85 % |
+| G5 | **HELD** | the source: ROUND 13, SEES 2 | 75 % |
+| G6 | **HELD** | touches: ROUND 5, SEES 9 | 78 % |
+| G7 | **HELD** | the source: FORGET 1, ROUND 13 | 62 % |
+| G8 | **HELD** | 6 of ROUND's 6 flights past the birch without the source end upwind of it | 65 % |
+
+**What it means.** The birch was in the way because the smell never let the fly go far enough to the side. Let go of the smell for 60 cm out and 60 cm up, and it is past in 20 gardens of 24, where it was past in 3. That alone does not find the source: FORGET goes the same way out and up and finds it in 1. What finds it is coming back to where the smell last was.
+
+**Better than practice.** 13 of 24 is more than the 2 of 8 of the fresh practice gardens and near the 9 of 15 of those it was tuned on. The forecast was "at least 5", so it held with much to spare: the forecast was too low. Eight gardens were too few to say.
+
+**How it still fails.** 5 touches, each after at least one turn by its eyes, and 6 flights that came out upwind of the source, where there is no smell. All 6 of the flights that passed the birch untouched and did not find the source ended so.
+
+**Seen in the record, not forecast:** FORGET gets past the birch in 11, not 20. The finds took 12.8 to 23.9 s of the 25, so a longer clock might have given more, to all three. ROUND set out to go round 1.7 times a flight.
+
+**What it does not say.** All that 35.5 says it will not. The rule is ours, not a fly's; 60 cm is this birch's size.
+
+**Next, not registered:** a fly that has come out upwind of the source and smells nothing goes back down the wind; the flying fly on the garden's page.
