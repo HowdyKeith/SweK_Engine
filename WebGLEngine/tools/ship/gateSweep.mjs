@@ -18245,6 +18245,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the text a tile of land is kept under is built once and not for every block asked: the same answers everywhere, and nothing thrown away, 48 bytes a question before; seven faults planted, one seen by no row at first and mended.",
     }),
+    since719: Object.freeze({
+        at: "What the page writes to itself, 2026-12-28 (docs/stray-slow-frames.md section 13; claude/vigilant-feynman-r315c9)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/minitabLayout-selfcheck.mjs",
+            "tools/ship/pageWrites-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the tabs on the edges are laid out when a tab or a drawer changes and not with every change of the page, and the engine page writes only what is different from what stands there; faults planted in both, two seen by no row at first and mended, three rules that no fault could be seen in taken out.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

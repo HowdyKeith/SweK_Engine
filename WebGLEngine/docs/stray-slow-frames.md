@@ -138,3 +138,32 @@ other 7 were still there.
 
 NOT READ: what it does for the frame on the card after nine minutes. It is not the repair of the stray frames, whose cause is
 still to be found (section 11). The check of section 9 lifts the limit, so that its 50 dwellers still come.
+
+## 13. What fills the page's memory, registered 2026-12-28 before the card was asked and after its code
+
+Taken up again after section 11. Read here, with the engine page in software, from the browser's own log of its collections: a major one is
+started by the "global allocation limit": the engine's own memory was at 23 of 46 MB, the page's as a whole at 130 of 130. It counts
+browser objects and large blocks as well. Once the land is loaded the blocks are 1 KB a frame, so it is the browser's objects.
+
+Where they come from: any change of the page in a frame makes the browser lay out and record its drawing again. On a plain page of 2700
+elements, one text that changes in every frame costs 113 KB of objects a frame; with nothing that changes, 0. The engine page did it in every frame:
+
+- The seven counters of the graphics panel were to be written 5 times a second. The test asked whether the millisecond had changed, so it was every frame.
+- ui/minitabLayout.js laid out all 30 tabs after any change anywhere on the page, so in every frame too. Two tabs were not even still under
+  it: World Settings was cleared of its place twice a second by main.js, and one of a long row went from one corner to the other and back.
+- Both canvases were given the size they had. The clock, the peer radar and the status panel wrote what stood there already.
+
+Now each writes only what is different, and the tabs are laid out when a tab or a drawer changes. Here, in software at 1.5 frames a second, a frame
+makes 163 KB of objects where it made 266, and most of what is left comes some times a second and not in every frame.
+
+The run: the engine page with 12 dwellers, with the seven files as they were at 1b2cab47c and with the new ones, in the order old, new, new, old, 120 s each.
+
+| row | what is asked | hard |
+|---|---|---|
+| SE1 | On the card, strays a minute with the new code are at most half of those with the old. | yes |
+| SE2 | Browser objects made in a second, before and after, in 10 s after each stretch. | reading |
+| SE3 | The usual frame and its frame code, before and after. | reading |
+| SE4 | Every tab and drawer stands where a full layout puts it, whatever happens to one, and a busy page asks for no layout. | yes |
+
+Forecasts. M1: at most a third of the strays are left. M2: the objects of a second fall to a third or less. M3: the usual frame is 1 ms shorter
+or more. SE4 is tools/ship/minitabLayout-selfcheck.mjs and was held here before this was written.

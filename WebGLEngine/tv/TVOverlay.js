@@ -39,9 +39,11 @@ export class TVOverlay {
     // dpr is passed separately so font/padding sizes can be scaled up
     // to match — otherwise text would render at 1/dpr its intended size.
     resize(w, h, dpr = 1) {
+        this.dpr = dpr;
+        if (this.canvas.width === w && this.canvas.height === h) return;   // asked every frame
         this.canvas.width  = w;
         this.canvas.height = h;
-        this.dpr = dpr;
+        this._drawn = false;                                              // that wiped it
     }
 
     // wall    : TVWall instance
@@ -52,8 +54,10 @@ export class TVOverlay {
         const w = this.canvas.width;
         const h = this.canvas.height;
 
-        ctx.clearRect(0, 0, w, h);
-        if (!wall.isActive()) return;
+        if (!wall.isActive()) { if (this._drawn) { ctx.clearRect(0, 0, w, h); this._drawn = false; } return; }
+        // start empty and with the settings of a new context, as when resize() wrote the size in every frame
+        if (ctx.reset) ctx.reset(); else this.canvas.width = w;
+        this._drawn = true;
 
         const cellW = Math.floor(w / wall.cols);
         const cellH = Math.floor(h / wall.rows);

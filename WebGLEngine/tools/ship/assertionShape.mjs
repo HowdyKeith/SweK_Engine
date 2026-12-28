@@ -1181,8 +1181,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-27 (the stray slow frames): +1 gate, strayFramesRun, the shared spelling: 3410/3375/3262 -> 3411/3376/3263, nameFirst 3146 -> 3147. Read off recordDrift and the gate.
     // 2026-12-27 (fly day stage 14a): +1 gate, flyFlight, its ok() through a helper: 3411/3376 -> 3412/3377, unknownSignature 128 -> 129. Read off recordDrift and the gate.
     // 2026-12-27 (the tiles' texts): +1 gate, tileKey, the shared spelling: 3412/3377/3263 -> 3413/3378/3264, nameFirst 3147 -> 3148. Read off the gate.
-    gates: 3413, usesOk: 3378, definesOk: 3264, importsOk: 0,
-    distinctDefinitions: 83, nameFirst: 3148, condFirst: 101, unknownSignature: 129,
+    // 2026-12-28 (what the page writes to itself: the gates of the tabs and of the page's writes): gates 3413 -> 3415, usesOk 3378 -> 3380, definesOk 3264 -> 3266, nameFirst 3148 -> 3150. Read off the gate.
+    gates: 3415, usesOk: 3380, definesOk: 3266, importsOk: 0,
+    distinctDefinitions: 83, nameFirst: 3150, condFirst: 101, unknownSignature: 129,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

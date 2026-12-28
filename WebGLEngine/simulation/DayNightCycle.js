@@ -143,6 +143,7 @@ export class DayNightCycle {
         const hh = Math.floor(hour);
         const mm = Math.floor((hour - hh) * 60);
         const pinTag = this._pinnedHour != null ? ' <span style="color:#fc6;">📌</span>' : "";
-        this._hudEl.innerHTML = `${emoji} ${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}${pinTag}`;
+        const html = `${emoji} ${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}${pinTag}`;
+        if (this._hudEl._shown !== html) { this._hudEl._shown = html; this._hudEl.innerHTML = html; }   // asked every frame, changes once a minute of its day
     }
 }

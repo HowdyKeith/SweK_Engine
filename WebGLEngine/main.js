@@ -7456,8 +7456,9 @@ function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2) * _renderScale;
     const cssW = canvas.clientWidth;
     const cssH = canvas.clientHeight;
-    canvas.width  = Math.max(1, Math.floor(cssW * dpr));
-    canvas.height = Math.max(1, Math.floor(cssH * dpr));
+    const pxW = Math.max(1, Math.floor(cssW * dpr)), pxH = Math.max(1, Math.floor(cssH * dpr));
+    if (canvas.width !== pxW) canvas.width = pxW;      // the loop calls this every frame, and writing the same size is a change to the page
+    if (canvas.height !== pxH) canvas.height = pxH;
 
     if (tvWall) tvWall.onResize();
     if (tvOverlay) tvOverlay.resize(canvas.width, canvas.height, dpr);
@@ -28591,7 +28592,7 @@ const _updateTerrainTab = () => {
     try {
         const show = _terrainDemoShows(demoManager.current);
         terrainTab.style.display = show ? "" : "none";
-        if (show) _placeTerrainTab();
+        if (show) { if (!_terrainTabShown) _placeTerrainTab(); }        // when it comes, and not twice a second: ui/minitabLayout.js puts it in its place
         else if (_terrainTabShown) { try { terrainHub.close(); } catch {} }
         _terrainTabShown = show;
     } catch {}
@@ -32233,9 +32234,9 @@ function loop(t, xrFrame) {
         try { dynamicGridRadius?.tick(dt); } catch (e) {
             console.warn("[gridGrow.tick]", e?.message ?? e);
         }
-        if ((t | 0) !== (_lastPerfWrite | 0) || (t - _lastPerfWrite) > 200) {
+        if ((t - _lastPerfWrite) > 200) {   // 2026-12-28: it also asked whether the millisecond had changed, which is every frame
             _lastPerfWrite = t;
-            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            const set = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== String(v)) el.textContent = v; };
             set("gfx-fps",     ps.fps);
             set("gfx-frame",   ps.frameMs);
             set("gfx-chunks",  ps.chunksDrawn);

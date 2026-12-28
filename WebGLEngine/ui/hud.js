@@ -17,6 +17,9 @@ function wmoCondition(code) {
     return { word: "STORM", icon: "\u26A1", color: "#f9f" };
 }
 
+/** A text on the page, written only when it is another one: every write makes the browser lay out and draw the page again. */
+const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+
 export class HUD {
 
     constructor() {
@@ -445,8 +448,8 @@ export class HUD {
         const timeOfDay = data?.timeOfDay ?? "—";
 
         // Round 43f - perf row inside Status panel
-        if (this._fpsValEl)    this._fpsValEl.textContent    = String(fps);
-        if (this._chunksValEl) this._chunksValEl.textContent = String(chunks);
+        if (this._fpsValEl)    put(this._fpsValEl, String(fps));
+        if (this._chunksValEl) put(this._chunksValEl, String(chunks));
         try { this.fps = +fps || 0; this.chunks = +chunks || 0; } catch {}   // v1967 — expose for the FPS/CHUNKS gauges
 
         // Round 263c — system perf rows. Throttle to ~5Hz; snapshot()
@@ -460,13 +463,13 @@ export class HUD {
                     const cpuPct = Math.round(sp.cpuLoad01 * 100);
                     const gpuPct = (sp.gpuLoad01 != null) ? Math.round(sp.gpuLoad01 * 100) : null;
                     const memMB  = (sp.memUsedMB != null) ? Math.round(sp.memUsedMB) : null;
-                    if (this._cpuValEl) this._cpuValEl.textContent = `${cpuPct}%`;
-                    if (this._gpuValEl) this._gpuValEl.textContent = (gpuPct != null) ? `${gpuPct}%` : "—";
+                    if (this._cpuValEl) put(this._cpuValEl, `${cpuPct}%`);
+                    if (this._gpuValEl) put(this._gpuValEl, (gpuPct != null) ? `${gpuPct}%` : "—");
                     if (this._memValEl) {
                         // Stretch goal: include Ollama VRAM if reachable. For
                         // now show JS heap only; matches what most browsers
                         // can return without external probes.
-                        this._memValEl.textContent = (memMB != null) ? `${memMB}MB` : "—";
+                        put(this._memValEl, (memMB != null) ? `${memMB}MB` : "—");
                     }
                 }
 
@@ -474,10 +477,10 @@ export class HUD {
                 if (this._voiceValEl) {
                     const v = window.voice;
                     if (v?.active) {
-                        this._voiceValEl.textContent = "ON";
+                        put(this._voiceValEl, "ON");
                         this._voiceValEl.style.color = "#5eff8a";
                     } else {
-                        this._voiceValEl.textContent = "off";
+                        put(this._voiceValEl, "off");
                         this._voiceValEl.style.color = "";   // back to default #fc9
                     }
                 }
@@ -488,9 +491,9 @@ export class HUD {
                     if (sch?.tasks?.length != null) {
                         const total = sch.tasks.length;
                         const active = sch.tasks.filter(t => t.enabled !== false).length;
-                        this._workersValEl.textContent = `${active}/${total}`;
+                        put(this._workersValEl, `${active}/${total}`);
                     } else {
-                        this._workersValEl.textContent = "—";
+                        put(this._workersValEl, "—");
                     }
                 }
 
@@ -498,13 +501,13 @@ export class HUD {
                 if (this._bridgeValEl) {
                     const bs = window._bridgeState || (window.bridge?._lastState);
                     if (bs === "open" || window.bridge?.connected) {
-                        this._bridgeValEl.textContent = "LIVE";
+                        put(this._bridgeValEl, "LIVE");
                         this._bridgeValEl.style.color = "#5eff8a";
                     } else if (bs === "close" || bs === "error") {
-                        this._bridgeValEl.textContent = "DOWN";
+                        put(this._bridgeValEl, "DOWN");
                         this._bridgeValEl.style.color = "#f88";
                     } else {
-                        this._bridgeValEl.textContent = "—";
+                        put(this._bridgeValEl, "—");
                         this._bridgeValEl.style.color = "";
                     }
                 }
@@ -576,7 +579,9 @@ export class HUD {
             : "";
 
         // v1561 — MODE line removed from the STATUS panel per request; weather (live) leads now.
-        this.el.innerHTML = `${weatherRow}${combatRow ? "<br>" + combatRow : ""}${oobRow ? "<br>" + oobRow : ""}`;
+        const rows = `${weatherRow}${combatRow ? "<br>" + combatRow : ""}${oobRow ? "<br>" + oobRow : ""}`;
+        // written again only when it says something else, or when somebody else wrote here since
+        if (rows !== this._rows || this.el.firstChild !== this._rowsAt) { this.el.innerHTML = this._rows = rows; this._rowsAt = this.el.firstChild; }
     }
 
     // v1644 — weather location setter (used by the STATUS weather "set location" click).
