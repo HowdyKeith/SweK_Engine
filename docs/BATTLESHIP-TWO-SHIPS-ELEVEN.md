@@ -56,3 +56,26 @@ The eleven were seen before registering, and this setup was chosen from them.
 **What it will not say.** Any other pair, number or sight, other numbers of escorts, the ships in formation, rocks, or the page's other options.
 
 **Cost:** 1024 fights, about six minutes in four parallel shares. The tool will be `tools/ship/battleshipTwoShipsEleven.mjs`. Its output, `brain/rig-results/battleship-two-ships-eleven.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-28, read once with `--read`; the record was committed unread)
+
+**Valid:** 1024 fights, each seed and start once. Before the round, seed 15 and practice fights of seeds 21-32 were flown with this tool, in and beside its gate.
+
+1. **ELEVEN ARE FAIR.**
+2. **TWO FIGHTS IN THREE HAVE A WINNER.**
+3. **THEY STAY BY THEIR SHIPS.**
+
+Wins of 256 from bow, beam, stern and swarm, and of 1024 in all:
+
+| setup | the ships' side | the attackers | no winner | median |
+|---|---|---|---|---|
+| GPU-SHIPPED11 | 112, 76, 72, 114: 374 | 76, 165, 122, 61: 424 | 226 | 55 s |
+
+- **The margins.** The fewest from one start are the ships' 72 from the stern and the attackers' 61 from the swarm, where 24 are needed. In all 374 and 424 are inside 256 to 768.
+- **One attacker matters:** with twelve, on other seeds, the ships won 240 and the attackers 569.
+- **Near their ships:** all 197 fights that end with a ship and an escort left have every escort left within 250 units; the furthest was 213.
+- **What is lost:** 87 of 100 escorts and 52 of 100 ships.
+
+**Expectations against the result:** readings 1 to 3 were forecast at 82, 98 and 98, and all came. The ships' 374 is inside the 270 to 420 expected (80).
+
+**What follows, as written before:** with an escort by each ship every pair of the page now has a fair number for two ships, eleven from the round before (GPU-LEAGUE12 exactly at the limit) and this one. The page could fly two escorts beside two ships so, and set the twelve numbers and their gunners. That is Keith's call. The page is not changed.

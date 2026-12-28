@@ -6943,7 +6943,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "battleship-two-ships-eleven",
-        blocker: "OPEN -- REGISTERED 2026-12-28 (docs/BATTLESHIP-TWO-SHIPS-ELEVEN.md): two battleships with an escort that stays by each, the trained GPU Brain at all the guns, green, against eleven of the shipped pilot's; all four attacks; seeds 18401-18656; not yet flown",
+        blocker: "DONE -- read 2026-12-28 (docs/BATTLESHIP-TWO-SHIPS-ELEVEN.md, RESULT): valid; eleven are fair (the ships win 374 of 1024 and the attackers 424), 226 fights have no winner and the escorts stay by their ships. With an escort by each of two ships every one of the page's twelve pairs now has a fair number. Not on the page",
         what: "With an escort by each of two battleships eleven of the page's twelve pairs are fair. The twelfth, the GPU Brain against twelve of the shipped pilot's, is not: the ships win 240 of 1024, where 256 are needed. Eleven were fair on practice seeds, by little from two starts.",
         how: "Registered: four arms at 256 seeds, no engine or page change; whether eleven are fair, whether two fights in three have a winner and whether the escorts stay by their ships, by rules written first.",
         why: "It is the last of the twelve pairs without a fair number for two ships.",
