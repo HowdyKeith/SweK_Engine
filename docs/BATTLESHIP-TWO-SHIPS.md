@@ -122,3 +122,7 @@ Wins of 256 from bow, beam, stern and swarm, and of 1024 in all:
 **Expectations against the result:** reading 1 was forecast at 4 and did not come; at least nine of twelve, at 60, did, with eleven. Readings 2, 3 and 4, at 65, 88 and 85, came. GPU-SHIPPED12 was thought likely fair (78) and is not; GPU-LEAGUE12, the one thought more likely to fail (42), passed with nothing to spare.
 
 **What follows, as written before:** the page could set the eleven fair numbers for two ships with two escorts, the rule's four with SOFT as a new choice of gunners. GPU-SHIPPED needs another number and a round of its own: with eleven of the shipped pilot's it was fair on practice seeds (52 and 51 of 128). Both are Keith's call. The page is not changed.
+
+## KEITH'S CALL (2026-12-28): "Register the last pair", then "Put it on the page"
+
+Eleven of the shipped pilot's against the GPU Brain are fair (`docs/BATTLESHIP-TWO-SHIPS-ELEVEN.md`), and the page has all twelve since; what it flies is written there.

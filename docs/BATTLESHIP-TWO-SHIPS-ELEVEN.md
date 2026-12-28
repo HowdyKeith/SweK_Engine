@@ -79,3 +79,15 @@ Wins of 256 from bow, beam, stern and swarm, and of 1024 in all:
 **Expectations against the result:** readings 1 to 3 were forecast at 82, 98 and 98, and all came. The ships' 374 is inside the 270 to 420 expected (80).
 
 **What follows, as written before:** with an escort by each ship every pair of the page now has a fair number for two ships, eleven from the round before (GPU-LEAGUE12 exactly at the limit) and this one. The page could fly two escorts beside two ships so, and set the twelve numbers and their gunners. That is Keith's call. The page is not changed.
+
+## KEITH'S CALL (2026-12-28): "Put it on the page"
+
+`space-battleship.html` flies two escorts beside two ships by the near rule, the first by the first ship and the second by the second, or by the other once its own is lost. Choosing two ships and two escorts sets the numbers of the two rounds, and their gunners, where one hand works all the guns:
+
+| hand | gunners | autopilot | mix | league-trained | shipped |
+|---|---|---|---|---|---|
+| RULE | soft | 12 | 12 | 12 | 12 |
+| FIX | green | 12 | 11 | 12 | 12 |
+| GPUNET | green | 12 | 11 | 12 | 11 |
+
+`soft` is a new choice of gunners there, the two-ships round's SOFT (`brain/battleshipFight.mjs`). A link that names no number or gunners gets the same. Going back to one ship, or to another number of escorts, puts back what was there. One escort, or three or more, beside two ships go where the attackers go as before, and no fair number is known for them. `tools/ship/battleshipPage-selfcheck.mjs` holds the twelve as the two rounds' own fights.

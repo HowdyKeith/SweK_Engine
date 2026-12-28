@@ -6943,14 +6943,14 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "battleship-two-ships-eleven",
-        blocker: "DONE -- read 2026-12-28 (docs/BATTLESHIP-TWO-SHIPS-ELEVEN.md, RESULT): valid; eleven are fair (the ships win 374 of 1024 and the attackers 424), 226 fights have no winner and the escorts stay by their ships. With an escort by each of two ships every one of the page's twelve pairs now has a fair number. Not on the page",
+        blocker: "DONE -- read 2026-12-28 (docs/BATTLESHIP-TWO-SHIPS-ELEVEN.md, RESULT): valid; eleven are fair (the ships win 374 of 1024 and the attackers 424), 226 fights have no winner and the escorts stay by their ships. With an escort by each of two ships every one of the page's twelve pairs now has a fair number. ON THE PAGE since the same day (Keith: \"Put it on the page\"), for two escorts beside two ships",
         what: "With an escort by each of two battleships eleven of the page's twelve pairs are fair. The twelfth, the GPU Brain against twelve of the shipped pilot's, is not: the ships win 240 of 1024, where 256 are needed. Eleven were fair on practice seeds, by little from two starts.",
         how: "Registered: four arms at 256 seeds, no engine or page change; whether eleven are fair, whether two fights in three have a winner and whether the escorts stay by their ships, by rules written first.",
         why: "It is the last of the twelve pairs without a fair number for two ships.",
     },
     {
         id: "battleship-two-ships",
-        blocker: "DONE -- read 2026-12-28 (docs/BATTLESHIP-TWO-SHIPS.md, RESULT): valid; with an escort that stays by each ship eleven of the twelve pairs are fair, one of them exactly at the limit; the GPU Brain against twelve of the shipped pilot's is not (the ships win 240 of 1024, where 256 are needed). 181 to 314 of 1024 fights have no winner, and the escorts stay by their ships. Not on the page",
+        blocker: "DONE -- read 2026-12-28 (docs/BATTLESHIP-TWO-SHIPS.md, RESULT): valid; with an escort that stays by each ship eleven of the twelve pairs are fair, one of them exactly at the limit; the GPU Brain against twelve of the shipped pilot's is not (the ships win 240 of 1024, where 256 are needed). 181 to 314 of 1024 fights have no winner, and the escorts stay by their ships. ON THE PAGE since the same day (Keith: \"Put it on the page\"), for two escorts beside two ships",
         what: "Two battleships have no fair number on the page: from the beam the attackers win nearly all and from the bow few. On practice seeds an escort by each ship evens the starts, and every pair has a setting that looks fair, several by little; 16 to 30 fights in 100 end by the clock.",
         how: "Registered: sixty-four arms at 256 seeds, no engine or page change; which of the twelve are fair, whether two fights in three have a winner, whether the escorts help from the beam and whether they stay by their ships, by rules written first.",
         why: "A visitor who chooses two ships now gets a fight that the start decides.",

@@ -2,7 +2,7 @@
 //
 // AN ESCORT THAT STAYS BY ITS BATTLESHIP (2026-12-28, registered in docs/BATTLESHIP-NEAR-ESCORT.md). battleshipFight's escorts are flown by the arena's autopilot at the nearest enemy fighter, wherever that leads: the last attackers and the
 // escort drift off together, out of the ship's guns, and seldom end it. This pilot does as that one does, but turns, brakes and comes back when its drift would carry it further than LEASH from the ship: outward at o units a second it needs
-// o^2 / (2 BRAKE) to stop. A fight has it by battleshipFight.build's `escortPilot`; the module does not use it by default; space-battleship.html does for one escort or two beside one ship. One pilot flies one escort (it remembers whether it is on its way back). The gate is tools/ship/battleshipNearEscort-selfcheck.mjs.
+// o^2 / (2 BRAKE) to stop. A fight has it by battleshipFight.build's `escortPilot`; the module does not use it by default; space-battleship.html does for one escort or two beside one ship, and for one by each of two. One pilot flies one escort (it remembers whether it is on its way back). The gate is tools/ship/battleshipNearEscort-selfcheck.mjs.
 "use strict";
 import * as AP from "./autopilot6dof.mjs";
 
