@@ -17,10 +17,10 @@ export const SURGE = Object.freeze({
     off: 150, aside: 40, cast: 25, surge: 40, turn: 10, hear: 19, wait: 45, leg: 10,   // cm downwind and to one side, where it begins; cm/s; ticks for 90 degrees; ticks from meeting the smell to the surge, and from losing it to the cast; cm, the first leg and what each next one is longer by
     hold: 40, sees: 15, found: 5,   // ticks after a turn by the eyes in which the smell does not steer; cm
 });
-/** The five flies: the wait before a cast (ticks), whether it smells, and whether it goes to the source when near. */
+/** The five flies of section 33, and section 34's KEEN (EAGER with SEES's help): the wait before a cast (ticks), whether it smells, and whether it goes to the source when near. */
 export const NOSES = Object.freeze({
     LAG: Object.freeze({ wait: SURGE.wait, smells: true, sees: false }), EAGER: Object.freeze({ wait: 1, smells: true, sees: false }), NOCAST: Object.freeze({ wait: Infinity, smells: true, sees: false }),
-    NOSMELL: Object.freeze({ wait: SURGE.wait, smells: false, sees: false }), SEES: Object.freeze({ wait: SURGE.wait, smells: true, sees: true }),
+    NOSMELL: Object.freeze({ wait: SURGE.wait, smells: false, sees: false }), SEES: Object.freeze({ wait: SURGE.wait, smells: true, sees: true }), KEEN: Object.freeze({ wait: 1, smells: true, sees: true }),
 });
 
 /**

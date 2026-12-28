@@ -8620,3 +8620,7 @@ One fly more: **KEEN,** which is EAGER with SEES's help and nothing else changed
 **The claim,** THE WAIT PAYS, BOTH HELPED: supported if K1 and K3 hold; refuted if within 10 s SEES finds no more than KEEN; else undecided. How sure: 80 %.
 
 **What it will not say.** All that 33.4 says it will not. Both flies are told where the source is when they are near it. "Pays" is about getting there sooner and as often, under this plume and these speeds; it does not weigh what a flight costs the fly.
+
+### 34.5 Between the registration and the run
+
+Nothing registered has moved, and no run of section 34 has been flown or looked at. KEEN is a line in brain/flySurge.mjs; the runs and the score are at the foot of brain/flySurgeRuns.mjs; tools/ship/flySurgeRun.mjs takes --fair. The gate flew KEEN in smells it switches on and off itself, not in the plume. The other flies' lines are untouched: the gate still flies every fortieth of 33.6's flights again and gets the same.

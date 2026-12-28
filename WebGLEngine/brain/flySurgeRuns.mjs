@@ -1,7 +1,7 @@
-// WebGLEngine/brain/flySurgeRuns.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/flySurge-selfcheck.mjs. Registered first: brain/FLY_DAY_DEMO_WIP.md section 33.
+// WebGLEngine/brain/flySurgeRuns.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/flySurge-selfcheck.mjs. Registered first: brain/FLY_DAY_DEMO_WIP.md sections 33 and 34.
 //
 // SECTION 33'S RUNS: the fly that follows a smell (brain/flySurge.mjs), without a picture (flyBlind: nothing but the fly, the smell and the birch) and with its eyes open in the rain garden's own loop, by 14a's answer key (runSurge).
-// tools/ship/flySurgeRun.mjs runs them. Units: cm, ticks of 10 ms. Pure: no node import, no DOM.
+// Section 34's runs (FAIR) are at the foot. tools/ship/flySurgeRun.mjs runs them. Units: cm, ticks of 10 ms. Pure: no node import, no DOM.
 "use strict";
 import * as V from "./flyEngineView.mjs";
 import { treeBy, windToward, SWAY_RUNS } from "./flySway.mjs";
@@ -56,4 +56,22 @@ export function scoreSurges(rows, jobs = surgeJobs(), q = SURGE_RUNS, b = SURGE_
     put("E2", [EYES], (a) => [got(a) >= b.open, `with them open it finds the source in ${got(a)} of ${a.length}`]); put("B1", [BIRCH], (a) => [touched(a) <= b.touch, `it touches the birch in ${touched(a)} of ${a.length}`]); put("B2", [BIRCH], (a) => [got(a) <= b.round, `and finds the source in ${got(a)}`]);
     const h = (id) => out[id].held, say = (held) => (held === null ? "UNDECIDED" : held ? "SUPPORTED" : "REFUTED"), claim = (id, name, ids, f) => { const w = ids.map(h), held = w.includes(null) ? null : f(w); out[id] = { held, said: `${name} ${w.includes(null) ? "NOT READ" : say(held)}` }; };
     claim("surge", "SURGE-AND-CAST", ["P1", "P2", "E2"], (w) => { const lost = w.filter((x) => !x).length; return lost === 0 ? true : lost >= 2 ? false : null; }); claim("wait", "THE WAIT PAYS", ["P5", "P7", "P8"], (w) => (!w[0] ? false : w[1] && w[2] ? true : null)); return out;
+}
+
+// ---- section 34: the wait, with both flies helped -----------------------------------------------------------------------------------------------------------------
+/** Section 34.3's choices, and 34.4's lines. */
+export const FAIR = Object.freeze({ seeds: from(4001, 400), ticks: 2500, wild: 0.4 }), FAIR_BOUNDS = Object.freeze({ sooner: 100, keen: 380, fewer: 12, seconds: 3, lagHelped: 80, eagerHelped: 20, wild: 360, wildSooner: 60 });
+/** Every run of section 34, in the record's order. */
+export const fairJobs = (q = FAIR) => [...["LAG", "EAGER", "SEES", "KEEN"].flatMap((fly) => q.seeds.map((seed) => ({ set: "FAIR", seed, fly, ticks: q.ticks }))), ...["SEES", "KEEN"].flatMap((fly) => q.seeds.map((seed) => ({ set: "FAIR WILD", seed, fly, ticks: q.ticks, gusts: q.wild })))];
+/** Section 34.4: { id: { held (null when its runs are not all there), said } }, and the claim as `claim`. */
+export function scoreFair(rows, jobs = fairJobs(), b = FAIR_BOUNDS, soonBy = SURGE_RUNS.soon) {
+    const is = (w) => (r) => r && r.set === w[0] && r.fly === w[1], of = (w) => rows.filter(is(w)), hits = (a) => a.filter((r) => r.found !== null), got = (a) => hits(a).length, soon = (a) => hits(a).filter((r) => r.found < soonBy).length, out = {};
+    const middle = (a) => { const t = hits(a).map((r) => r.found).sort((x, y) => x - y); return t.length ? t[t.length >> 1] : Infinity; }, sec = (t) => (t / 100).toFixed(2), whole = (sets) => sets.every((w) => of(w).length > 0 && of(w).length === jobs.filter(is(w)).length);
+    const put = (id, sets, f) => { const [held, said] = whole(sets) ? f(...sets.map(of)) : [null, "NOT READ"]; out[id] = { held, said }; }, [LAG, EAGER, SEES, KEEN] = ["LAG", "EAGER", "SEES", "KEEN"].map((fly) => ["FAIR", fly]), wild = [["FAIR WILD", "SEES"], ["FAIR WILD", "KEEN"]];
+    put("K1", [SEES, KEEN], (s, k) => [soon(s) - soon(k) >= b.sooner, `within 10 s SEES ${soon(s)}, KEEN ${soon(k)}`]); put("K2", [KEEN], (k) => [got(k) >= b.keen, `KEEN finds the source in ${got(k)} of ${k.length}`]);
+    put("K3", [SEES, KEEN], (s, k) => [got(k) - got(s) <= b.fewer, `in 25 s SEES ${got(s)}, KEEN ${got(k)}`]); put("K4", [SEES, KEEN], (s, k) => [middle(k) - middle(s) >= 100 * b.seconds, `the middle find: SEES ${sec(middle(s))} s, KEEN ${sec(middle(k))} s`]);
+    put("K5", [LAG, SEES], (a, s) => [got(s) - got(a) >= b.lagHelped, `the help takes LAG from ${got(a)} to ${got(s)}`]); put("K6", [EAGER, KEEN], (e, k) => [got(k) - got(e) <= b.eagerHelped, `and EAGER from ${got(e)} to ${got(k)}`]);
+    put("K7", [wild[0]], (s) => [got(s) >= b.wild, `gusts doubled: SEES ${got(s)}`]); put("K8", wild, (s, k) => [soon(s) - soon(k) >= b.wildSooner, `gusts doubled, within 10 s: SEES ${soon(s)}, KEEN ${soon(k)}`]);
+    const ready = whole([SEES, KEEN]), held = !ready ? null : soon(of(SEES)) <= soon(of(KEEN)) ? false : out.K1.held && out.K3.held ? true : null;
+    out.claim = { held, said: `THE WAIT PAYS, BOTH HELPED ${!ready ? "NOT READ" : held === null ? "UNDECIDED" : held ? "SUPPORTED" : "REFUTED"}` }; return out;
 }
