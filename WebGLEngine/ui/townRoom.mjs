@@ -177,8 +177,11 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
     }
     /** 2026-12-28 -- the house as a level for Quake (world/roomLevel.mjs): { file, atlas }. It is made once, and again when something in the house has changed. palette: the game's colours, for a file. */
     let made = null; async function level(palette = null) {
-        const key = JSON.stringify(rooms.map((r) => [r.id, r.at, r.doors])) + !!palette; if (made && made.key === key) return made.level; const [{ levelOf }, { bspOf }] = await Promise.all([import("../world/roomLevel.mjs"), import("../world/quakeBsp.mjs")]);
-        const b = bspOf({ ...levelOf(rooms.map((r) => { const s = coloured(r.object); return { size: r.size, at: r.at, soup: r.doors.length ? { ...s, ...without(s, r.doors) } : s }; }), { name: data.roomGuest ? "Your host's house" : "My room" }), palette }); made = { key, level: b }; data.roomLevel = JSON.stringify(b.stats); return b;
+        const key = JSON.stringify(rooms.map((r) => [r.id, r.at, r.doors])) + !!palette; if (made && made.key === key) return made.level;
+        const soups = rooms.map((r) => { const s = coloured(r.object); return { size: r.size, at: r.at, soup: r.doors.length ? { ...s, ...without(s, r.doors) } : s }; }), mine = made = { key, level: new Promise((done, fail) => {   // beside the page: it takes some seconds
+            const w = new Worker(new URL("../world/roomLevelWorker.mjs", import.meta.url), { type: "module" }), no = (why) => { w.terminate(); if (made === mine) made = null; fail(new Error(why)); }; w.onerror = (e) => { e.preventDefault(); no(e.message || "it did not start"); };
+            w.onmessage = ({ data: d }) => { if (!d.ok) return no(d.why); w.terminate(); data.roomLevel = JSON.stringify(d.stats); done(d); }; w.postMessage({ rooms: soups, how: { name: data.roomGuest ? "Your host's house" : "My room", palette } });
+        }) }; return mine.level;
     }
     /** What is left of the skin when the doorways are cut: of dots, the dots. */
     function without(s, doors) { const left = cutDoors(s.positions, s.indices, doors, 2.1); if (s.indices) return { indices: left }; const pick3 = (A) => { const out = new Float32Array(3 * left.length); left.forEach((i, k) => { for (let j = 0; j < 3; j++) out[3 * k + j] = A[3 * i + j]; }); return out; }; return { positions: pick3(s.positions), colors: s.colors && pick3(s.colors) }; }
