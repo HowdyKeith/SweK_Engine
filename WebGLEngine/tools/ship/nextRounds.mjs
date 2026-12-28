@@ -6942,6 +6942,13 @@ export const NEXT_ROUNDS = [
         why: "They are the page's last choice for the guns without a fair fight, and its list points to the worst sight for them.",
     },
     {
+        id: "battleship-near-escort",
+        blocker: "OPEN -- REGISTERED 2026-12-28 (docs/BATTLESHIP-NEAR-ESCORT.md): one escort that turns back when it would drift further than 100 units from its battleship: each of the page's three hands at all the guns against each of its four choices of attackers, at the number practice found, and the four pairs that today's escort leaves unfair; all four attacks; seeds 16501-16756; not yet flown",
+        what: "With one escort beside the battleship many fights end by the clock, the last attackers and the escort drifting off together, and the league-trained pilot hardly ever wins. Longer fights do not mend it. On practice seeds an escort held by its ship does, and all twelve pairs then have a fair number.",
+        how: "Registered: sixty-four arms at 256 seeds, no engine or page change; whether the twelve are fair, whether nearly every fight has a winner, whether today's four are not fair and whether the escort stays by its ship, by rules written first.",
+        why: "It would give every pair of the page a fair fight with an escort, and one that ends.",
+    },
+    {
         id: "battleship-one-escort",
         blocker: "DONE -- read 2026-12-27 (docs/BATTLESHIP-ONE-ESCORT.md, RESULT): with one escort six of today's seven pairs are fair, the autopilot's eight and the mix's eight whoever is at the guns (the attackers win 276 to 479 of 1024). The shipped pilot's eight against the hand gunner's rule are not, by 3 (253, where 256 are needed). Ten of the shipped pilot's are fair against both trained hands (468 and 551) and today's nine are not (235 and 299, and 16 and 22 of 256 from the swarm). The mix's fights and the rule against the shipped pilot's end by the clock too often. ON THE PAGE since the same day (Keith: \"Send ten with escort\"): ten with one escort",
         what: "space-battleship.html offers a second ship and escorts, and its fair numbers were flown with neither. On practice seeds two ships have no fair number up to the page's twelve; with one escort seven of the page's twelve pairs are fair as they are, and ten of the shipped pilot's would be where nine are not.",
