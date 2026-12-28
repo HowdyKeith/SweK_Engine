@@ -76,3 +76,42 @@ and with two of today's escorts, at the page's numbers, four pairs, one with eac
 **What it will not say.** Three escorts or more, two ships, a hand in some of the guns only, another distance than 100, rocks, and the page's other options are not flown.
 
 **Cost:** 16384 fights, about half an hour in four parallel shares. The tool will be `tools/ship/battleshipTwoEscorts.mjs`. Its output, `brain/rig-results/battleship-two-escorts.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-28, read once with `--read`; the record was committed unread)
+
+**Valid:** 16384 fights, each seed and arm once. Before the round only seed 15 was seen, in the gate, as in the rounds before.
+
+1. **WITH TWO NEAR ESCORTS ALL TWELVE ARE FAIR.**
+2. **NEARLY EVERY FIGHT HAS A WINNER.**
+3. **TODAY'S FOUR ARE NOT FAIR.**
+4. **THEY STAY BY THEIR SHIP.**
+
+Wins of 256 from bow, beam, stern and swarm, and of 1024 in all:
+
+| setup | the ship's side | the attackers | no winner | median |
+|---|---|---|---|---|
+| RULE-PD8 | 157, 191, 122, 216: 686 | 99, 64, 134, 37: 334 | 4 | 22 s |
+| RULE-MIX8 | 85, 160, 55, 183: 483 | 171, 96, 201, 69: 537 | 4 | 21 s |
+| RULE-LEAGUE10 | 56, 161, 54, 176: 447 | 200, 94, 202, 70: 566 | 11 | 19 s |
+| RULE-SHIPPED7 | 103, 164, 57, 197: 521 | 151, 89, 187, 40: 467 | 36 | 23 s |
+| FIX-PD8 | 144, 202, 117, 218: 681 | 111, 54, 139, 37: 341 | 2 | 23 s |
+| FIX-MIX8 | 77, 167, 61, 188: 493 | 179, 89, 195, 67: 530 | 1 | 21 s |
+| FIX-LEAGUE10 | 56, 160, 54, 179: 449 | 200, 94, 202, 68: 564 | 11 | 19 s |
+| FIX-SHIPPED8 | 131, 178, 100, 221: 630 | 125, 78, 156, 35: 394 | 0 | 22 s |
+| GPU-PD8 | 130, 188, 108, 210: 636 | 126, 66, 148, 44: 384 | 4 | 23 s |
+| GPU-MIX8 | 69, 157, 42, 186: 454 | 187, 98, 214, 67: 566 | 4 | 20 s |
+| GPU-LEAGUE10 | 56, 156, 54, 169: 435 | 200, 95, 202, 73: 570 | 19 | 19 s |
+| GPU-SHIPPED8 | 98, 168, 63, 213: 542 | 157, 88, 193, 43: 481 | 1 | 22 s |
+| RULE-PD8-FAR | 185, 205, 136, 141: 667 | 18, 14, 33, 17: 82 | 275 | 55 s |
+| RULE-LEAGUE7-FAR | 192, 209, 163, 100: 664 | 0, 0, 0, 0: 0 | 360 | 63 s |
+| FIX-MIX8-FAR | 179, 209, 128, 112: 628 | 27, 9, 41, 4: 81 | 315 | 61 s |
+| FIX-SHIPPED9-FAR | 203, 214, 175, 136: 728 | 41, 17, 70, 3: 131 | 165 | 31 s |
+
+- **The margins.** The fewest wins from one start are the attackers' 35 from the swarm (FIX-SHIPPED8) and the ship's side's 42 from the stern (GPU-MIX8), where 24 are needed. The most in all is 686 and the least 334, inside 256 to 768. The pair forecast weakest, RULE-MIX8, had 55 at its lowest.
+- **The start matters more than the pair.** The stern favours the attackers and the swarm the ship, in every one of the twelve.
+- **Near their ship:** within 200 units in at least 97 of 100 of the fights that end with the ship and an escort left, for each of the twelve; the furthest was 218. Of today's, 16 to 26 fights in 530 to 1024 end so, and the furthest was 4338 units off.
+- **The escorts pay for it.** With near escorts 65 to 85 of 100 escorts are lost. Of today's, 7 of 100 against the league-trained pilot and 47 to 63 of 100 in the other three.
+
+**Expectations against the result:** readings 1 to 4 were forecast at 68, 88, 97 and 97, and all came.
+
+**What follows, as written before:** the page could fly two escorts beside one ship by the near rule too, and set these twelve numbers with them. That is Keith's call. The page is not changed.
