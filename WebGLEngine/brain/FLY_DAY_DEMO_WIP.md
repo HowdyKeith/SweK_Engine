@@ -8536,3 +8536,15 @@ Most of these repeat what practice showed on other seeds, and are sure for that 
 **What it will not say.** That a real fly would find this source: the smell, the length of the casts and both speeds are ours. That the delays are what they are for this reason. Anything on up and down, which real flies cast in too, on how the wind is felt, or on slowing down at the smell. SEES is told where the source is. B2 is a forecast that the fly fails: two reflexes that take turns do not make a way round a tree, and no rule for one will be tried on these seeds.
 
 **Next, not registered:** a way round the birch; the flying fly on the garden's page.
+
+### 33.5 Between the registration and the run
+
+Written 2026-12-28, before the run was started.
+
+- **Files:** `brain/flySurge.mjs` (the smell and the fly), `brain/flySurgeRuns.mjs` (the runs and the score), `tools/ship/flySurgeRun.mjs`. No file of the garden's is changed, nor 14a's.
+- **The gate** (`tools/ship/flySurge-selfcheck.mjs`): 41 checks; 42 faults put in one at a time, 40 noticed, one of them only after a check was added. The gate's foot says why the other two change nothing.
+- **The code against the practice script:** 132 flights without a picture on practice seeds, the same finds, touches, meetings and casts in all.
+- **What 33.2 left open, fixed in the code as it was in practice:** the smell's 190 ms go before the wait for the cast, so a smell met and lost again still brings its surge first; after a turn by the eyes the fly goes back to what the smell last had it doing.
+- **Flown but not looked at:** the gate flies LAG without a picture from seed 3001 on, to choose the birch's gardens. It prints none of it.
+- **The registration could not be pushed when it was written.** GitHub refused this session's sign-in from before it was committed. A bundle of the commit was handed to Keith at once, before any of the code was written.
+- Nothing in 33.2 to 33.4 has changed.

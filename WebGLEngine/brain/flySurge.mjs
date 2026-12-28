@@ -1,0 +1,78 @@
+// WebGLEngine/brain/flySurge.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/flySurge-selfcheck.mjs. Registered first: brain/FLY_DAY_DEMO_WIP.md section 33.
+//
+// A FLYING FLY THAT FOLLOWS A SMELL UP THE GARDEN'S WIND (stage 14b): the reflexes van Breugel and Dickinson (2014, doi 10.1016/j.cub.2013.12.023) found in flying flies, on 14a's body and behind 14a's eyes (brain/flyFlight.mjs).
+//   * THE SMELL (createPlume): a snaking plume in closed form, a stand-in for a real one.
+//   * THE FLY (createSurger): turns upwind and speeds up 190 ms after it meets the smell, casts across the wind 450 ms after it lost it. A guest of the garden's loop (brain/flyRainLife.mjs's setGuest).
+// Places are in the wind's own frame: x cm downwind of the source, y across. Headings: 0 upwind, a quarter turn counterclockwise is towards +y. Units: cm, ticks of 10 ms, radians. Pure: no node import, no DOM, no Math.random.
+"use strict";
+import { hash3 } from "../world/rainGarden.mjs";
+import { windShare } from "../world/swayTree.mjs";
+import * as L from "./flyFlight.mjs";
+
+const DT = 0.01, TAU = 2 * Math.PI, QUARTER = Math.PI / 2, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+/** Section 33.2's fixed choices. */
+export const SURGE = Object.freeze({
+    wind: 0.5, high: 60,   // m/s at 2 m; cm, the source's height and the fly's
+    waves: 24, slowest: 0.1, fastest: 10, gusts: 0.2, narrow: 1.5, spread: 0.05, faint: 0.005,   // Hz; the sideways speed's standard deviation, a share of the wind; cm at the source, and more for each cm downwind; the least it smells, a share of the strength at the source
+    off: 150, aside: 40, cast: 25, surge: 40, turn: 10, hear: 19, wait: 45, leg: 10,   // cm downwind and to one side, where it begins; cm/s; ticks for 90 degrees; ticks from meeting the smell to the surge, and from losing it to the cast; cm, the first leg and what each next one is longer by
+    hold: 40, sees: 15, found: 5,   // ticks after a turn by the eyes in which the smell does not steer; cm
+});
+/** The five flies: the wait before a cast (ticks), whether it smells, and whether it goes to the source when near. */
+export const NOSES = Object.freeze({
+    LAG: Object.freeze({ wait: SURGE.wait, smells: true, sees: false }), EAGER: Object.freeze({ wait: 1, smells: true, sees: false }), NOCAST: Object.freeze({ wait: Infinity, smells: true, sees: false }),
+    NOSMELL: Object.freeze({ wait: SURGE.wait, smells: false, sees: false }), SEES: Object.freeze({ wait: SURGE.wait, smells: true, sees: true }),
+});
+
+/**
+ * A plume of a seed: { U (the wind at the source's height, cm/s), side(t) (the sideways speed of what leaves the source at t), middle(x, t) (cm across), at(x, y, t) (its strength, 1 at the source; none upwind of it) }.
+ * What is x downwind at t left at t - x / U and has kept its sideways speed since.
+ */
+export function createPlume(seed, q = SURGE) {
+    if (!(q.wind > 0)) throw new Error(`createPlume: wind ${q.wind} -- above 0 m/s: in still air there is no plume`);
+    const U = 100 * q.wind * windShare(q.high), hz = [], size = [], phase = [], lo = Math.log(q.slowest), hi = Math.log(q.fastest); let sum = 0;
+    for (let i = 0; i < q.waves; i++) { const f = Math.exp(lo + ((hi - lo) * (i + hash3(seed, i, 61))) / q.waves), n = (200 * f) / U, e = (17 * n) / Math.pow(1 + 9.5 * n, 5 / 3); hz.push(f); size.push(e); sum += e; phase.push(TAU * hash3(seed, i, 62)); }
+    for (let i = 0; i < q.waves; i++) size[i] = Math.sqrt((2 * size[i]) / sum) * q.gusts * U;
+    const side = (t) => { let s = 0; for (let i = 0; i < q.waves; i++) s += size[i] * Math.cos(TAU * hz[i] * t + phase[i]); return s; }, middle = (x, t) => (side(t - x / U) * x) / U;
+    return { U, side, middle, at(x, y, t) { if (!(x > 0)) return 0; const w = q.narrow + q.spread * x, d = (y - middle(x, t)) / w; return (q.narrow / w) ** 2 * Math.exp(-0.5 * d * d); } };
+}
+
+/**
+ * The fly: createSurger({ seed, toward: [x, z] (the way the wind blows, a unit vector), source: [x, z], nose, eye (the lenses, for a fly with its eyes open; null: shut), off, plume }) -> { S, step }, a guest for createRainLife.
+ * S: k (ticks flown), x, y, th, v (cm/s), mode ("look", "surge", "cast" or "see"), met (how often it met the smell), casts, found (the tick, or null), near (the least distance to the source), turns [[k, by ("alarm", "flow" or "smell"), x, y]].
+ */
+export function createSurger({ seed, toward, source = [0, 0], nose = "LAG", eye = null, off = SURGE.off, plume = null, q = SURGE, e = L.FLIGHT }) {
+    const how = NOSES[nose]; if (!how) throw new Error(`createSurger: ${nose} -- ${Object.keys(NOSES).join(", ")}`); if (!toward || Math.abs(Math.hypot(toward[0], toward[1]) - 1) > 1e-9) throw new Error("createSurger: toward -- a unit vector [x, z]");
+    const r = (i) => hash3(seed, i, 1415), [tx, tz] = toward, first = r(1) < 0.5 ? -1 : 1, upwind = Math.atan2(tz, -tx), smell = plume || createPlume(seed, q), flow = eye ? L.createFlow(eye, e) : null;
+    const S = { k: 0, x: off, y: -first * q.aside, th: first * QUARTER, v: q.cast, mode: "look", met: 0, casts: 0, found: null, near: Infinity, turns: [] };
+    let left = 0, each = 0, rest = 0, hold = 0, since = Infinity, heard = null, was = false, side = 0, gone = 0, leg = 0, seen = null;
+    const begin = (angle, ticks, by) => { left = ticks; each = angle / ticks; S.turns.push([S.k, by, Math.round(S.x), Math.round(S.y)]); };
+    const face = (th) => { const d = wrap(th - S.th); if (Math.abs(d) > 1e-6) begin(d, Math.max(1, Math.round((q.turn * Math.abs(d)) / QUARTER)), "smell"); };
+    // 14a's BOTH: an alarm first, then the flow; true if it turned
+    const look = (alarm) => {
+        if (S.k < e.settle) return false; const more = seen && seen[1] > seen[0] ? "left" : "right", way = (s) => (s === "right" ? 1 : -1) * e.turn;
+        if (alarm) begin(way(alarm === "both" ? more : alarm), e.alarmTicks, "alarm"); else if (seen && seen[0] + seen[1] > e.threshold) begin(way(seen[0] > seen[1] ? "right" : "left"), e.flowTicks, "flow"); else return false;
+        hold = q.hold; return true;
+    };
+    const steer = () => {
+        if (how.sees && S.met && Math.hypot(S.x, S.y) < q.sees) { S.mode = "see"; S.v = q.cast; face(Math.atan2(-S.y, S.x)); return; }
+        if (heard !== null && S.k - heard >= q.hear) { heard = null; S.mode = "surge"; S.v = q.surge; face(0); }
+        else if (S.mode === "surge" && since < how.wait) face(0);
+        else if (S.mode !== "cast" && S.met && since >= how.wait && heard === null) { S.mode = "cast"; S.v = q.cast; S.casts++; side = r(100 + S.casts) < 0.5 ? -1 : 1; leg = q.leg; gone = 0; face(side * QUARTER); }
+        else if (S.mode === "cast") { if (gone >= leg) { gone = 0; side = -side; leg += q.leg; } face(side * QUARTER); }
+    };
+    const pose = () => L.poseOf([source[0] + S.x * tx - S.y * tz, q.high, source[1] + S.x * tz + S.y * tx], upwind + S.th);
+    return {
+        S, plume: smell,
+        step({ values = null, alarm = null, t }) {
+            const on = how.smells && smell.at(S.x, S.y, t) > q.faint; if (on && !was) { heard = S.k; S.met++; } since = on ? 0 : since + 1; was = on;
+            if (left === 0) {
+                if (flow) { if (rest === 0 && values) seen = [...flow.step(values)]; else { seen = null; flow.fresh(); } }
+                if (!(flow && look(alarm))) { if (rest > 0) rest--; if (hold > 0) hold--; else steer(); }
+            }
+            let turned = 0; if (left > 0) { turned = each; S.th += each; if (--left === 0) rest = e.rest; }
+            if (S.k > 0) { S.x -= Math.cos(S.th) * S.v * DT; S.y += Math.sin(S.th) * S.v * DT; if (S.mode === "cast" && left === 0) gone += S.v * DT; }
+            const d = Math.hypot(S.x, S.y); S.near = Math.min(S.near, d); if (d < q.found && S.found === null) S.found = S.k; S.k++;
+            return { P: pose(), turned };
+        },
+    };
+}
