@@ -8586,3 +8586,37 @@ Written 2026-12-28, before the run was started.
 **What it does not say.** All that 33.4 says it will not. Most of the forecasts were practised, on other seeds of the same made-up plume, so fourteen of fourteen says the practice was steady more than that the model is right.
 
 **Next, not registered:** EAGER with SEES's help; a way round the birch; the flying fly on the garden's page.
+
+## 34. STAGE 14c REGISTRATION: does the wait still pay when both flies have the help? (2026-12-28, written before any code for it, and with its new fly never flown, in practice or otherwise; Keith: "Register that round")
+
+**Why.** 33.6 left a hole. The fly that waits 450 ms before it casts got there sooner than the one that casts at once, and with something to go to at the end it hardly missed. But the one that casts at once was never given that help. This gives it.
+
+### 34.1 What is known already
+
+33.6's record, 400 flights a fly on seeds 2001 to 2400: LAG 266 found, 181 within 10 s; EAGER 388 and 74; SEES (LAG with the help) 398 and 295, its middle find at 7.7 s and EAGER's at 12.6. Only 3 of EAGER's 12 misses came within 15 cm, where the help begins; with the gusts doubled 14 of its 40, and 199 of LAG's 200. The forecasts below come from these. No practice was flown.
+
+### 34.2 What is built
+
+One fly more: **KEEN,** which is EAGER with SEES's help and nothing else changed: once it has smelt anything, within 15 cm of the source it turns straight to it at 25 cm/s. The smell, the wind, the body, the other flies and what counts as found are 33.2's.
+
+### 34.3 The runs (none flown or looked at)
+
+- **FAIR:** seeds 4001 to 4400, no tree, no picture, 25 s: LAG, EAGER, SEES and KEEN.
+- **FAIR WILD:** the same seeds with the sideways gusts doubled: SEES and KEEN.
+
+### 34.4 Forecasts
+
+| id | forecast | how sure |
+|---|---|---|
+| K1 | Within 10 s SEES finds more than KEEN, by at least 100 of 400 | 88 % |
+| K2 | KEEN finds the source in at least 380 of 400 in 25 s | 88 % |
+| K3 | In 25 s SEES finds at most 12 fewer than KEEN | 88 % |
+| K4 | The middle one of SEES's finds is at least 3 s sooner than KEEN's | 85 % |
+| K5 | The help gives LAG at least 80 more finds in 25 s | 95 % |
+| K6 | and EAGER at most 20 more | 88 % |
+| K7 | With the gusts doubled SEES finds it in at least 360 of 400 | 80 % |
+| K8 | and within 10 s in more than KEEN, by at least 60 | 82 % |
+
+**The claim,** THE WAIT PAYS, BOTH HELPED: supported if K1 and K3 hold; refuted if within 10 s SEES finds no more than KEEN; else undecided. How sure: 80 %.
+
+**What it will not say.** All that 33.4 says it will not. Both flies are told where the source is when they are near it. "Pays" is about getting there sooner and as often, under this plume and these speeds; it does not weigh what a flight costs the fly.
