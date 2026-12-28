@@ -4,12 +4,14 @@
 // A phone's browser gives a page its sense of where it is only when the page came over https, and SweK speaks plain http at home. So for half an hour after the owner asks for it, there is a second address, https, on port
 // 8788 or another free one. It hands out the FILES below and takes ONE room, with the code that the computer showed, from this computer or its own network, and does nothing else: it does not lead to the rest of the bridge.
 // Its certificate is made here, with Node alone, and nobody vouches for it: the phone warns once, and you go on by "Advanced". It is kept in ~/.swek/phone-door, so that it is the same one next time, and is made anew when
-// this computer's address changes or it runs out. The key stays in that folder and is good for nothing else. Gate: tools/ship/roomCorners-selfcheck.mjs.
-const fs = require("fs"), os = require("os"), path = require("path"), https = require("https"), crypto = require("crypto"), { pathToFileURL } = require("url");
+// this computer's address changes or it runs out. The key stays in that folder and is good for nothing else. Gates: tools/ship/roomCorners-selfcheck.mjs, tools/ship/roomHeadset-selfcheck.mjs.
+// AND FOR A HEADSET (2026-12-28, "Add Quest room scan"), room-headset.html: there one types, so its address is short, /quest, and works without https in front (a plain call is sent on to the secure one); and in place of the long
+// code one types six digits, which are good for TRIES wrong guesses and then dead. What it sends may be larger, for the headset's mesh comes along (world/roomHeadset.mjs).
+const fs = require("fs"), os = require("os"), path = require("path"), https = require("https"), net = require("net"), crypto = require("crypto"), { pathToFileURL } = require("url");
 const { fromHere } = require("./fromHere.js"), { createPairs } = require("./townScan.js");
 
-const ROOT = path.resolve(__dirname, ".."), BIGGEST = 64 * 1024, OPEN_FOR = 30 * 60 * 1000, DAYS = 390;
-const FILES = Object.freeze({ "/room-corners.html": "text/html; charset=utf-8", "/ui/roomTaps.mjs": "text/javascript; charset=utf-8", "/world/roomCorners.mjs": "text/javascript; charset=utf-8" });
+const ROOT = path.resolve(__dirname, ".."), BIGGEST = 64 * 1024, SCAN = 24 * 1024 * 1024, TRIES = 6, OPEN_FOR = 30 * 60 * 1000, DAYS = 390;
+const FILES = Object.freeze({ "/room-corners.html": "text/html; charset=utf-8", "/room-headset.html": "text/html; charset=utf-8", "/ui/roomPages.mjs": "text/javascript; charset=utf-8", "/world/roomHeadset.mjs": "text/javascript; charset=utf-8", "/ui/roomTaps.mjs": "text/javascript; charset=utf-8", "/world/roomCorners.mjs": "text/javascript; charset=utf-8" });
 
 // ---- the certificate: X.509 v3 in DER, written out by hand
 const tlv = (tag, ...parts) => { const b = Buffer.concat(parts), n = b.length, l = n < 128 ? [n] : n < 256 ? [0x81, n] : [0x82, n >> 8, n & 255]; return Buffer.concat([Buffer.from([tag, ...l]), b]); };
@@ -30,26 +32,35 @@ function keptCert(dir, addresses, now = Date.now()) {
 
 /** near(): this computer's address on its network, or "". mine(req): whether it comes from this computer or its own network. */
 function createPhoneDoor({ dir = path.join(os.homedir(), ".swek", "phone-door"), port = 8788, near = () => "", mine = () => false, openFor = OPEN_FOR, root = ROOT } = {}) {
-    let server = null, opening = null, timer = null, room = null, count = 0; const pairs = createPairs();
+    let server = null, opening = null, timer = null, room = null, count = 0, digits = null; const live = new Set(), pairs = createPairs();
     const said = (res, code, o) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store", Connection: "close" }); res.end(JSON.stringify(o)); };
     function serve(req, res) {
-        const [at, ask = ""] = String(req.url || "/").split("?"), no = (code, error) => { req.resume(); said(res, code, { ok: false, error }); }; if (!mine(req)) return no(403, "only on the owner's own network");
+        const [path9, ask = ""] = String(req.url || "/").split("?"), at = path9 === "/quest" ? "/room-headset.html" : path9, no = (code, error) => { req.resume(); said(res, code, { ok: false, error }); }; if (!mine(req)) return no(403, "only on the owner's own network");
         if ((req.method === "GET" || req.method === "HEAD") && Object.hasOwn(FILES, at)) { let b; try { b = fs.readFileSync(path.join(root, at)); } catch (e) { return no(404, "not here"); } res.writeHead(200, { "Content-Type": FILES[at], "Content-Length": b.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY" }); return res.end(req.method === "HEAD" ? undefined : b); }
-        if (at !== "/corners" || req.method !== "POST") return no(404, "not here"); if (!fromHere(req)) return no(403, "not from this page"); const code = new URLSearchParams(ask).get("code") || ""; if (!pairs.good(code)) return no(403, "this code is not good any more: ask the computer for a new one");
-        let got = 0, over = false; const parts = []; req.on("data", (d) => { got += d.length; if (got > BIGGEST && !over) { over = true; no(413, "that is too much for a room"); } else if (!over) parts.push(d); });
-        req.on("end", async () => { if (over) return; try { const { checkPlan } = await import(pathToFileURL(path.join(ROOT, "world", "roomCorners.mjs")).href), plan = checkPlan(JSON.parse(Buffer.concat(parts).toString("utf8"))); if (!pairs.take(code)) return no(403, "this code has sent its room"); room = { id: ++count, at: Date.now(), plan }; said(res, 200, { ok: true }); } catch (e) { said(res, 400, { ok: false, error: e instanceof SyntaxError ? "that is not a room" : e.message }); } });
+        if (at === "/digits" && req.method === "POST") {   // six digits for the long code
+            if (!fromHere(req)) return no(403, "not from this page"); req.resume(); if (!digits || !pairs.good(digits.code) || digits.left < 1) return said(res, 403, { ok: false, error: "that number is not good any more: ask the computer for a new one" });
+            if (new URLSearchParams(ask).get("n") !== digits.n) { digits.left--; return said(res, 403, { ok: false, error: digits.left ? "that is not the number" : "that was wrong too often: ask the computer for a new number" }); } return said(res, 200, { ok: true, code: digits.code });
+        }
+        if (!["/corners", "/scan"].includes(at) || req.method !== "POST") return no(404, "not here"); if (!fromHere(req)) return no(403, "not from this page"); const code = new URLSearchParams(ask).get("code") || ""; if (!pairs.good(code)) return no(403, "this code is not good any more: ask the computer for a new one");
+        let got = 0, over = false; const parts = [], most = at === "/scan" ? SCAN : BIGGEST; if (+req.headers["content-length"] > most) return no(413, "that is too much for a room"); req.on("data", (d) => { got += d.length; if (got > most && !over) { over = true; no(413, "that is too much for a room"); } else if (!over) parts.push(d); });
+        req.on("end", async () => { if (over) return; try { const all = Buffer.concat(parts), from = (f) => import(pathToFileURL(path.join(ROOT, "world", f)).href), { plan, mesh } = at === "/scan" ? (await from("roomHeadset.mjs")).unpack(all) : { plan: (await from("roomCorners.mjs")).checkPlan(JSON.parse(all.toString("utf8"))), mesh: null }; if (!pairs.take(code)) return no(403, "this code has sent its room"); room = { id: ++count, at: Date.now(), plan, mesh: mesh ? { points: mesh.positions.length / 3, faces: mesh.indices.length / 3, bytes: Buffer.concat([mesh.positions, mesh.indices].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength))) } : null, from: at === "/scan" ? "headset" : "phone" }; said(res, 200, { ok: true }); } catch (e) { said(res, 400, { ok: false, error: e instanceof SyntaxError ? "that is not a room" : e.message }); } });
         req.on("error", () => {});
     }
     async function listen() {
         const address = new URL(near() || "http://127.0.0.1").hostname, creds = keptCert(dir, [...new Set([address, "127.0.0.1"])]);
-        for (const p of [port, 0]) { const s = https.createServer({ ...creds, requestTimeout: 20000 }, serve); s.on("tlsClientError", () => {}); const e = await new Promise((done) => { s.once("error", done); s.listen(p, () => { s.removeListener("error", done); done(null); }); }); if (!e) { s.on("error", () => {}); s.unref(); server = s; return; } if (!p) throw e; }
+        const safe = https.createServer({ ...creds, requestTimeout: 60000 }, serve); safe.on("tlsClientError", () => {}); safe.on("error", () => {});
+        const knock = (c) => {   // the first byte says whether it speaks https; whoever does not is told where it is spoken
+            live.add(c); c.on("close", () => live.delete(c)); c.on("error", () => {}); c.setTimeout(60000, () => c.destroy());
+            c.once("data", (d) => { c.pause(); if (d[0] === 0x16) { c.unshift(d); safe.emit("connection", c); return; } const host = (/^host: *([\w.[\]:-]{1,80})\r?$/im.exec(d.toString("latin1")) || [])[1], to = /^GET (\/[\w./-]{0,60})[ ?]/.exec(d.toString("latin1")); c.end(host && to && mine({ socket: c, headers: {} }) ? `HTTP/1.1 307 Over https\r\nLocation: https://${host}${to[1]}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n` : "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"); });
+        };
+        for (const p of [port, 0]) { const s = net.createServer(knock); const e = await new Promise((done) => { s.once("error", done); s.listen(p, () => { s.removeListener("error", done); done(null); }); }); if (!e) { s.on("error", () => {}); s.unref(); server = s; return; } if (!p) throw e; }
     }
-    const close = () => { clearTimeout(timer); const s = server; server = null; if (s) { s.close(); s.closeAllConnections?.(); } };
+    const close = () => { clearTimeout(timer); const s = server; server = null; if (s) { s.close(); for (const c of live) c.destroy(); } };
     return {
         /** A code for the phone, and the address with it. Opens the door, or keeps it open for longer. */
         async pair() {
             const host = new URL(near() || "http://127.0.0.1").hostname; if (server && serve.host !== host) close(); if (!server) { opening ||= listen().finally(() => { opening = null; }); await opening; serve.host = host; }
-            clearTimeout(timer); timer = setTimeout(close, openFor); timer.unref?.(); const p = pairs.make(); return { ok: true, ...p, url: near() && !/^127\./.test(host) ? `https://${host}:${server.address().port}/room-corners.html#${p.code}` : "", port: server.address().port };
+            clearTimeout(timer); timer = setTimeout(close, openFor); timer.unref?.(); const p = pairs.make(), there = !!near() && !/^127\./.test(host); digits = { n: String(crypto.randomInt(1e6)).padStart(6, "0"), code: p.code, left: TRIES }; return { ok: true, ...p, digits: digits.n, short: there ? `${host}:${server.address().port}/quest` : "", url: there ? `https://${host}:${server.address().port}/room-corners.html#${p.code}` : "", port: server.address().port };
         },
         /** The last room that came: { id, at, plan }, or null. */ get room() { return room; }, get open() { return !!server; }, close,
     };

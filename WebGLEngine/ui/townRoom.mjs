@@ -1,12 +1,12 @@
 // WebGLEngine/ui/townRoom.mjs -- 2026-12-27 -- YOUR OWN HOUSE, SCANNED ROOM BY ROOM, IN "MY HOME" IN AVATAR TOWN: the panel, the picture, the keeping, the sharing and the downloading.
 //
-// A room comes from a video (this computer's bridge runs recon3d on it, ai-bridge/townScan.js; a phone can send the video, room-scan.html) or from its corners, tapped with a phone (2026-12-28, room-corners.html, world/roomCorners.mjs), or from a file you already have: .obj, .ply, .splat
+// A room comes from a video (this computer's bridge runs recon3d on it, ai-bridge/townScan.js; a phone can send the video, room-scan.html) or from its corners, tapped with a phone (2026-12-28, room-corners.html, world/roomCorners.mjs), from a Quest's own scan (room-headset.html, world/roomHeadset.mjs), or from a file you already have: .obj, .ply, .splat
 // (world/roomScan.mjs) or .glb. The rooms stay in this browser (IndexedDB). They stand in the way of whoever walks (world/roomSolid.mjs), and a doorway is cut where you stand when you ask.
 // A fly lives on its walls (2026-12-27, Keith: "Fly on room walls", world/roomFly.mjs), unless you untick it.
 // Friends in your town see the house only while you tick that they may; it is covered while everybody can see the town, like the lamps' wall. Gate: tools/ship/townRoom-selfcheck.mjs.
 "use strict";
 import * as THREE from "three";
-import { parseObj, parsePly, parseSplat, level, fit } from "../world/roomScan.mjs"; import { checkPlan, roomObj } from "../world/roomCorners.mjs";
+import { parseObj, parsePly, parseSplat, level, fit } from "../world/roomScan.mjs"; import { checkPlan, roomObj } from "../world/roomCorners.mjs"; import { meshObj } from "../world/roomHeadset.mjs";
 import { footprint, together, beside, snap, inHouse, toHouse, toRoom, cutDoors } from "../world/roomSolid.mjs";
 import { HOME } from "../world/townHome.mjs";
 import { UNDER, coverOf, coveredAt, cutCovered, floorOf, tellCovered, toCover } from "../world/roomFloor.mjs";
@@ -219,16 +219,25 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
     }
     // ---- from its corners: the phone page comes over https (ai-bridge/phoneDoor.js), and what it sends is a handful of numbers
     let tapUntil = 0, tapped = 0; const tapPlace = $("div");
-    async function pairCorners() {
+    async function pairCorners(headset = false) {
         const was = await ask().catch(() => null), j = await ask("/town/scan/corners/pair", { method: "POST" }).catch(() => null); if (!was || !j || !j.url) return say(yours ? "No address for your phone could be found: is this computer on a network?" : "Only the owner, on the computer that runs SweK, can do this.");
-        const { qrcode } = await import("./vendor/qrcode.mjs"), q = qrcode(0, "M"); q.addData(j.url); q.make(); tapped = was.corners || 0; tapUntil = j.until; data.roomTapPair = j.url;
-        tapPlace.replaceChildren(note("Point an Android phone's camera at this, and open it in Chrome. The phone must be on the same network."), $("img", { src: q.createDataURL(4, 8), alt: "A code for your phone to open the corner page", className: "qr" }), note("The phone says that the connection is not private, for this computer vouches for itself. Press Advanced, then Proceed. If the page does not open at all, let Node.js through the computer's firewall."), $("p", { className: "note" }, $("a", { href: j.url, target: "_blank", rel: "noopener", textContent: j.url.replace(/#.*/, "") }))); clearTimeout(timer); timer = setTimeout(look, 3000);
+        tapped = was.corners || 0; tapUntil = j.until; data.roomTapPair = j.url; clearTimeout(timer); timer = setTimeout(look, 3000);
+        if (headset) return tapPlace.replaceChildren(note("Put the headset on, open its browser, and type this address:"), $("p", { className: "big", textContent: j.short }), note("It says that the connection is not private, for this computer vouches for itself: press Advanced, then Proceed. Then it asks for this number:"), $("p", { className: "big", textContent: j.digits.replace(/(...)/, "$1 ") }), note("Both must be on the same network. If the page does not open at all, let Node.js through the computer's firewall."));
+        const { qrcode } = await import("./vendor/qrcode.mjs"), q = qrcode(0, "M"); q.addData(j.url); q.make();
+        tapPlace.replaceChildren(note("Point an Android phone's camera at this, and open it in Chrome. The phone must be on the same network."), $("img", { src: q.createDataURL(4, 8), alt: "A code for your phone to open the corner page", className: "qr" }), note("The phone says that the connection is not private, for this computer vouches for itself. Press Advanced, then Proceed. If the page does not open at all, let Node.js through the computer's firewall."), $("p", { className: "note" }, $("a", { href: j.url, target: "_blank", rel: "noopener", textContent: j.url.replace(/#.*/, "") })));
     }
     async function fetchCorners(id) {
         tapped = id; tapUntil = 0; tapPlace.replaceChildren(); const j = await ask("/town/scan/corners").catch(() => null); if (!j || !j.plan) return say("The room's corners could not be fetched.");
-        try { const plan = checkPlan(j.plan); if (await use("my-room-corners.obj", new TextEncoder().encode(roomObj(plan)).buffer)) { data.roomCorners = String(plan.corners.length); say("Your room is in the house, from its corners. The colours are made up."); } } catch (e) { say("That room could not be made: " + e.message + "."); }
+        try { const plan = checkPlan(j.plan), headset = j.from === "headset"; if (await use(headset ? "my-room-headset.obj" : "my-room-corners.obj", new TextEncoder().encode(roomObj(plan)).buffer)) { data.roomCorners = String(plan.corners.length); say(headset ? "Your room is in the house, as the headset knows it. The colours are made up." : "Your room is in the house, from its corners. The colours are made up."); if (j.mesh) offerMesh(id, rooms.at(-1)); } } catch (e) { say("That room could not be made: " + e.message + "."); }
     }
-    tapping.append(row(btn("Tap the corners with my phone", () => pairCorners())), tapPlace);
+    /** The headset saw more than flat walls: its mesh may stand in the place of the plain room, or go back. */
+    function offerMesh(id, r) {
+        const plain = r.buffer; let fine = false; const words = note("The headset also sent the shape of everything as it saw it: rougher, but with your real furniture."), b = btn("Show the shape as scanned", async () => {
+            b.disabled = true; try { const i = rooms.indexOf(r); if (i < 0) { tapPlace.replaceChildren(); return; } let buffer = plain; if (!fine) { const f = await fetch("/town/scan/corners/mesh"), j = await ask("/town/scan/corners").catch(() => null); if (!f.ok || !j || j.id !== id || !j.mesh) throw new Error("the bridge has it no more"); const a = await f.arrayBuffer(); buffer = new TextEncoder().encode(meshObj({ positions: new Float32Array(a, 0, 3 * j.mesh.points), indices: new Uint32Array(a, 12 * j.mesh.points) })).buffer; }
+                if (await use(fine ? "my-room-headset.obj" : "my-room-as-scanned.obj", buffer, { at: r.at, doors: r.doors, replace: i })) { r = rooms[i]; fine = !fine; b.textContent = fine ? "Show the plain room again" : "Show the shape as scanned"; say(""); } } catch (e) { say("The shape could not be brought in: " + e.message + "."); } finally { b.disabled = false; }
+        }); tapPlace.replaceChildren(words, row(b));
+    }
+    tapping.append(row(btn("Tap the corners with my phone", () => pairCorners()), btn("Scan with my Quest headset", () => pairCorners(true))), tapPlace);
     function take(j) {
         job = j.job; available = j.available; yours = true; drawMaking(); clearTimeout(timer); if (j.busy || Date.now() < Math.max(pairing, tapUntil)) timer = setTimeout(look, 2500);
         if (pairing && job && job.id !== before) { seenJob = job.id; pairing = 0; phone.replaceChildren(); }   // the phone's video has arrived, however quickly it was worked
@@ -268,7 +277,7 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
 
     const shut = () => { panel.hidden = true; button.setAttribute("aria-expanded", "false"); };
     panel.replaceChildren(row($("strong", { textContent: "Your house, in My home" }), btn("Close", () => { shut(); back(); })),
-        note("The quick way: tap the corners with an Android phone. It gives plain walls, doors and furniture at their true size, and needs no graphics card."), tapping,
+        note("The quick way: tap the corners with an Android phone, or let a Quest headset send the room it knows. It gives plain walls, doors and furniture at their true size, and needs no graphics card."), tapping,
         note("The way that looks like your room: walk slowly round it with your phone's camera for 30 to 90 seconds, in good light, seeing the floor, the corners and every wall. Then give the video, or a room file you already have. Add more rooms one at a time."),
         making, $("label", {}, $("span", { textContent: "room files" }), open), told, placing);
     button.onclick = () => { panel.hidden = !panel.hidden; button.setAttribute("aria-expanded", String(!panel.hidden)); if (!panel.hidden) { drawMaking(); puts(); look(); } };

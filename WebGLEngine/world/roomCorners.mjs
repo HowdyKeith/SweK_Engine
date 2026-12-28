@@ -1,7 +1,7 @@
 // WebGLEngine/world/roomCorners.mjs -- 2026-12-28 -- A ROOM FROM ITS CORNERS: what a phone's taps say (ui/roomTaps.mjs, room-corners.html), made into walls, floor, ceiling, doorways, windows and furniture for "My home" in Avatar Town.
 //
 // Keith: "Add phone corner taps". It needs no video, no recon3d and no graphics card, and gives a clean room at its true size; what it does not give is the room's own look: the colours are made up here.
-// A plan is { corners: [[x, z], ...] in order round the room, height, openings: [{ wall, kind: "door" | "window", from, to (metres along the wall from its first corner), low, high }], things: [{ kind: "table" | "box", x, z (its middle), wide, deep, turn (radians), high }] }.
+// A plan is { corners: [[x, z], ...] in order round the room, height, openings: [{ wall, kind: "door" | "window", from, to (metres along the wall from its first corner), low, high }], things: [{ kind: "table" | "box", x, z (its middle), wide, deep, turn (radians), high, low (where it hangs or stands on something; else it stands on the floor) }] }.
 // Metres, y up, the floor at 0. Wall i goes from corner i to corner i + 1. Pure: the bridge checks what the phone sends with checkPlan() (ai-bridge/phoneDoor.js), the town builds with roomObj(). Gate: tools/ship/roomCorners-selfcheck.mjs.
 "use strict";
 export const CELL = 0.12, MOST = 60;   // metres of a face at most (a doorway is cut face by face, and a walker's footprint is taken from them); corners, openings and things at most
@@ -38,7 +38,7 @@ export function checkPlan(p) {
     if (corners.some((c, i) => len(c, corners[(i + 1) % n]) < 0.05)) fail("two corners are in one place"); if (crossed(corners)) fail("two walls cross"); if (Math.abs(area(corners)) < 0.5) fail("the room is smaller than a cupboard");
     const height = num(p.height, 1.2, 12, "the height"), openings = [], things = [];
     for (const o of list(p.openings, "doors and windows")) { const w = o && o.wall; if (!Number.isInteger(w) || w < 0 || w >= n || !["door", "window"].includes(o.kind)) fail("a door or window is not right"); const l = len(corners[w], corners[(w + 1) % n]), q = { wall: w, kind: o.kind, from: clamp(num(o.from, -60, 60, "a door or window"), 0, l), to: clamp(num(o.to, -60, 60, "a door or window"), 0, l), low: clamp(num(o.low, -12, 12, "a door or window"), 0, height), high: clamp(num(o.high, -12, 12, "a door or window"), 0, height) }; if (q.to - q.from >= 0.15 && q.high - q.low >= 0.15) openings.push(q); }
-    for (const t of list(p.things, "things")) { if (!t || !["table", "box"].includes(t.kind)) fail("a piece of furniture is not right"); things.push({ kind: t.kind, x: num(t.x, -60, 60, "a piece of furniture"), z: num(t.z, -60, 60, "a piece of furniture"), wide: num(t.wide, 0.05, 12, "a piece of furniture"), deep: num(t.deep, 0.05, 12, "a piece of furniture"), turn: num(t.turn, -7, 7, "a piece of furniture"), high: Math.min(height, num(t.high, 0.05, 12, "a piece of furniture")) }); }
+    for (const t of list(p.things, "things")) { if (!t || !["table", "box"].includes(t.kind)) fail("a piece of furniture is not right"); const high = Math.min(height, num(t.high, 0.05, 12, "a piece of furniture")), low = t.low === undefined ? 0 : num(t.low, 0, 12, "a piece of furniture"); if (low && low > high - 0.04) fail("a piece of furniture is not right"); things.push({ kind: t.kind, x: num(t.x, -60, 60, "a piece of furniture"), z: num(t.z, -60, 60, "a piece of furniture"), wide: num(t.wide, 0.05, 12, "a piece of furniture"), deep: num(t.deep, 0.05, 12, "a piece of furniture"), turn: num(t.turn, -7, 7, "a piece of furniture"), high, ...(low ? { low } : {}) }); }
     return { corners, height, openings, things };
 }
 
@@ -74,7 +74,7 @@ export function roomFaces(plan) {
         const low = (u, v) => 0.86 * near(y0 + v); sheet(at(x0, y0, z1), X, Y, dx, dy, all, low); sheet(at(x1, y0, z0), no(X), Y, dx, dy, all, low); sheet(at(x1, y0, z1), no(Z), Y, dz, dy, all, (u, v) => 0.92 * low(u, v)); sheet(at(x0, y0, z0), Z, Y, dz, dy, all, (u, v) => 0.92 * low(u, v));
     };
     for (const t of things) {
-        const w = t.wide / 2, d = t.deep / 2, k = THING[t.kind]; if (t.kind !== "table" || t.high < 0.25 || w < 0.15 || d < 0.15) { block(t, -w, w, 0, t.high, -d, d, k); continue; }
+        const w = t.wide / 2, d = t.deep / 2, k = THING[t.kind]; if (t.kind !== "table" || t.low || t.high < 0.25 || w < 0.15 || d < 0.15) { block(t, -w, w, t.low || 0, t.high, -d, d, k); continue; }
         block(t, -w, w, t.high - 0.05, t.high, -d, d, k); for (const x of [-w, w - 0.07]) for (const z of [-d, d - 0.07]) block(t, x, x + 0.07, 0, t.high - 0.05, z, z + 0.07, k);
     }
     return { positions, colors, indices };

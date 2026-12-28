@@ -59,6 +59,10 @@ Needs: a phone. To make a room from a video: recon3d (github.com/jashshah999/rec
 - [ ] Press **Start** and let it use the camera. Aim at bare floor, moving the phone a little; when a ring lies on the floor, tap. Then tap each corner of the room where the walls meet the floor, in order, and the first one again. A corner behind furniture: aim at where it must be.
 - [ ] Aim at the line where a wall meets the ceiling, and tap. Add a door, a window and a table. The lines lie on the real things.
 - [ ] Press **Finish**. The plan's lengths are right to a few centimetres: measure one wall. Press **Send it to my computer**: the room stands in your house, and you can walk in by the door.
+- [ ] With a Quest headset, on the same network: press **My room**, then **Scan with my Quest headset**. Type the address it shows into the headset's browser. Press **Advanced**, then **Proceed**, and type the six-digit number. Never tried on a real headset: note anything that differs from here on.
+- [ ] Press **Start** and allow spatial data. Lines lie on your walls, doors and furniture. If the headset does not know the room yet, it asks you to scan it first. Stand inside the room and pinch, or pull the trigger.
+- [ ] Look at the plan the page then shows: the lengths are right, and doors, windows, tables and couches are where they are. Press **Send it to my computer**: the room stands in your house.
+- [ ] If the panel then offers **Show the shape as scanned**, press it: the room now has the rough shape of your real furniture. Press **Show the plain room again** to go back.
 
 ## 5. How your room sounds
 Needs: step 4 done, loudspeakers, a microphone.
