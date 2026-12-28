@@ -18245,6 +18245,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the text a tile of land is kept under is built once and not for every block asked: the same answers everywhere, and nothing thrown away, 48 bytes a question before; seven faults planted, one seen by no row at first and mended.",
     }),
+    since719: Object.freeze({
+        at: "Fly day stage 14b, surge and cast in the garden's wind, 2026-12-28 (brain/FLY_DAY_DEMO_WIP.md 33; claude/sweet-lovelace-8leivh)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/flySurge-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "one gate: the plume against its closed form worked out another way, the reflexes tick by tick in a smell the gate switches on and off, the eyes against 14a's fly, the flight without a picture against the garden's own loop, the command's worker, the forecasts and the record",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

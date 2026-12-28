@@ -8549,3 +8549,40 @@ Written 2026-12-28, before the run was started.
 - **The registration could not be pushed when it was written.** GitHub refused this session's sign-in from before it was committed. A bundle of the commit was handed to Keith at once, before any of the code was written.
 - **The run was started twice.** The first start stopped before any flight: the command asked the wrong file for the eyes. No check had started the command; one does now.
 - Nothing in 33.2 to 33.4 has changed.
+
+### 33.6 RESULT (one run, 2026-12-28, `brain/flyDay-stage14b.node.json`, committed unread at f2536da3a)
+
+2828 of 2828 runs, 16 minutes. **14 of 14 held. SURGE-AND-CAST SUPPORTED. THE WAIT PAYS SUPPORTED,** with the hole in the second said below.
+
+| id | result | what came out | how sure I was |
+|---|---|---|---|
+| P1 | **HELD** | LAG finds the source in 266 of 400 | 90 % |
+| P2 | **HELD** | NOCAST in 27 | 92 % |
+| P3 | **HELD** | NOSMELL in none | 97 % |
+| P4 | **HELD** | in 25 s EAGER 388, LAG 266 | 92 % |
+| P5 | **HELD** | within 10 s LAG 181, EAGER 74 | 92 % |
+| P6 | **HELD** | 132 of LAG's 134 misses came within 15 cm | 85 % |
+| P7 | **HELD** | SEES, not practised: 398 | 80 % |
+| P8 | **HELD** | within 10 s SEES 295, EAGER 74 | 85 % |
+| W1 | **HELD** | gusts doubled, not practised: LAG 200 | 75 % |
+| W2 | **HELD** | and EAGER 360 | 88 % |
+| E1 | **HELD** | open air: the eyes turn it in 0 of 12 | 75 % |
+| E2 | **HELD** | it finds the source in 8 of the 12 | 72 % |
+| B1 | **HELD** | the birch between: touches it in 5 of 16 | 80 % |
+| B2 | **HELD** | and finds the source in none | 82 % |
+
+**What it means.** The two reflexes are enough to follow a snaking smell to its source two times in three, and it takes both: without the cast 27 of 400. The wait before the cast is a trade. The fly that waits is on its way while the other still casts at every gap (10.8 casts a flight against 3.0), and is there by 10 s more than twice as often. But it is also what carries it past the source: nearly all its misses went by within 15 cm. Give it something to go to at the end and the loss is gone: 398 of 400. In this model, then, the paper's three reflexes fit together: the third mends what the second costs.
+
+**The hole in THE WAIT PAYS.** P8 sets a fly with that help against one without. EAGER with the same help was never registered or flown, so it is not shown that the wait still pays once both have it. P5, where neither has it, does show the wait is quicker.
+
+**With the birch in the way it fails, as forecast.** The eyes keep it out of the leaves better than practice had it (11 of 16 untouched, where a blind one hits in all), but the smell brings it back each time and it never gets round: up to 18 turns by the eyes in a flight, and only two flights came nearer the source than 80 cm. Turning away and turning upwind, one after the other, do not add up to a way round.
+
+**Seen in the record, not forecast:**
+- With the eyes open the six dry flights found, or missed, the source at the same tick as with them shut.
+- Of LAG's 266 finds the middle one took 8.4 s; EAGER's 12.6; SEES's 7.7.
+- NOCAST finds it only by a straight run: all 27 within 7.5 s.
+- EAGER loses less to doubled gusts (388 to 360) than LAG does (266 to 200).
+
+**What it does not say.** All that 33.4 says it will not. Most of the forecasts were practised, on other seeds of the same made-up plume, so fourteen of fourteen says the practice was steady more than that the model is right.
+
+**Next, not registered:** EAGER with SEES's help; a way round the birch; the flying fly on the garden's page.

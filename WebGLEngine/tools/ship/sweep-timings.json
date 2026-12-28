@@ -3535,7 +3535,9 @@
   "tools/ship/caveSearch-selfcheck.mjs": 1608,
   "tools/ship/caveSearchRun-selfcheck.mjs": 66,
   "tools/ship/strayFramesRun-selfcheck.mjs": 50,
-  "tools/ship/tileKey-selfcheck.mjs": 499
+  "tools/ship/tileKey-selfcheck.mjs": 499,
+  "tools/ship/flySurge-selfcheck.mjs": 78473,
+  "tools/ship/flyFlight-selfcheck.mjs": 34993
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6953,7 +6955,9 @@
   "tools/ship/caveSearch-selfcheck.mjs": 0,
   "tools/ship/caveSearchRun-selfcheck.mjs": 0,
   "tools/ship/strayFramesRun-selfcheck.mjs": 0,
-  "tools/ship/tileKey-selfcheck.mjs": 0
+  "tools/ship/tileKey-selfcheck.mjs": 0,
+  "tools/ship/flySurge-selfcheck.mjs": 0,
+  "tools/ship/flyFlight-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-26T20:40:26.476Z",
@@ -10371,7 +10375,9 @@
   "tools/ship/caveSearch-selfcheck.mjs": "2026-12-27T03:05:13.464Z",
   "tools/ship/caveSearchRun-selfcheck.mjs": "2026-12-27T03:05:13.718Z",
   "tools/ship/strayFramesRun-selfcheck.mjs": "2026-12-27T13:45:19.925Z",
-  "tools/ship/tileKey-selfcheck.mjs": "2026-12-27T14:51:36.144Z"
+  "tools/ship/tileKey-selfcheck.mjs": "2026-12-27T14:51:36.144Z",
+  "tools/ship/flySurge-selfcheck.mjs": "2026-12-28T03:21:43.003Z",
+  "tools/ship/flyFlight-selfcheck.mjs": "2026-12-28T03:22:18.142Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -13725,7 +13731,9 @@
   "tools/ship/caveSearch-selfcheck.mjs": 20000,
   "tools/ship/caveSearchRun-selfcheck.mjs": 20000,
   "tools/ship/strayFramesRun-selfcheck.mjs": 20000,
-  "tools/ship/tileKey-selfcheck.mjs": 20000
+  "tools/ship/tileKey-selfcheck.mjs": 20000,
+  "tools/ship/flySurge-selfcheck.mjs": 300000,
+  "tools/ship/flyFlight-selfcheck.mjs": 300000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -17138,7 +17146,9 @@
   "tools/ship/caveSearch-selfcheck.mjs": true,
   "tools/ship/caveSearchRun-selfcheck.mjs": true,
   "tools/ship/strayFramesRun-selfcheck.mjs": true,
-  "tools/ship/tileKey-selfcheck.mjs": true
+  "tools/ship/tileKey-selfcheck.mjs": true,
+  "tools/ship/flySurge-selfcheck.mjs": true,
+  "tools/ship/flyFlight-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -20941,7 +20951,9 @@
   "tools/ship/caveSearch-selfcheck.mjs": 1608,
   "tools/ship/caveSearchRun-selfcheck.mjs": 66,
   "tools/ship/strayFramesRun-selfcheck.mjs": 50,
-  "tools/ship/tileKey-selfcheck.mjs": 499
+  "tools/ship/tileKey-selfcheck.mjs": 499,
+  "tools/ship/flySurge-selfcheck.mjs": 78473,
+  "tools/ship/flyFlight-selfcheck.mjs": 34993
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-26T20:40:11.469Z",
@@ -24256,7 +24268,9 @@
   "tools/ship/caveSearch-selfcheck.mjs": "2026-12-27T03:05:13.464Z",
   "tools/ship/caveSearchRun-selfcheck.mjs": "2026-12-27T03:05:13.718Z",
   "tools/ship/strayFramesRun-selfcheck.mjs": "2026-12-27T13:45:19.925Z",
-  "tools/ship/tileKey-selfcheck.mjs": "2026-12-27T14:51:36.144Z"
+  "tools/ship/tileKey-selfcheck.mjs": "2026-12-27T14:51:36.144Z",
+  "tools/ship/flySurge-selfcheck.mjs": "2026-12-28T03:21:43.003Z",
+  "tools/ship/flyFlight-selfcheck.mjs": "2026-12-28T03:22:18.142Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -39954,6 +39968,12 @@
   ],
   "tools/ship/tileKey-selfcheck.mjs": [
    499
+  ],
+  "tools/ship/flySurge-selfcheck.mjs": [
+   78473
+  ],
+  "tools/ship/flyFlight-selfcheck.mjs": [
+   34993
   ]
  },
  "contended": {
@@ -43269,7 +43289,9 @@
   "tools/ship/caveSearch-selfcheck.mjs": false,
   "tools/ship/caveSearchRun-selfcheck.mjs": false,
   "tools/ship/strayFramesRun-selfcheck.mjs": false,
-  "tools/ship/tileKey-selfcheck.mjs": false
+  "tools/ship/tileKey-selfcheck.mjs": false,
+  "tools/ship/flySurge-selfcheck.mjs": false,
+  "tools/ship/flyFlight-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -46687,7 +46709,9 @@
   "tools/ship/caveSearch-selfcheck.mjs": "alone",
   "tools/ship/caveSearchRun-selfcheck.mjs": "alone",
   "tools/ship/strayFramesRun-selfcheck.mjs": "alone",
-  "tools/ship/tileKey-selfcheck.mjs": "alone"
+  "tools/ship/tileKey-selfcheck.mjs": "alone",
+  "tools/ship/flySurge-selfcheck.mjs": "alone",
+  "tools/ship/flyFlight-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {
