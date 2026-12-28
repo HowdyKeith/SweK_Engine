@@ -1,9 +1,10 @@
 // WebGLEngine/world/roomCorners.mjs -- 2026-12-28 -- A ROOM FROM ITS CORNERS: what a phone's taps say (ui/roomTaps.mjs, room-corners.html), made into walls, floor, ceiling, doorways, windows and furniture for "My home" in Avatar Town.
 //
 // Keith: "Add phone corner taps". It needs no video, no recon3d and no graphics card, and gives a clean room at its true size; what it does not give is the room's own look: the colours are made up here.
-// A plan is { corners: [[x, z], ...] in order round the room, height, openings: [{ wall, kind: "door" | "window", from, to (metres along the wall from its first corner), low, high }], things: [{ kind: "table" | "box", x, z (its middle), wide, deep, turn (radians), high, low (where it hangs or stands on something; else it stands on the floor) }] }.
+// A plan is { corners: [[x, z], ...] in order round the room, height, openings: [{ wall, kind: "door" | "window", from, to (metres along the wall from its first corner), low, high }], things: [{ kind: "table" | "box", x, z (its middle), wide, deep, turn (radians), high, low (where it hangs or stands on something; else it stands on the floor), form, seat, arms (what it is, world/roomThings.mjs; or nothing) }] }.
 // Metres, y up, the floor at 0. Wall i goes from corner i to corner i + 1. Pure: the bridge checks what the phone sends with checkPlan() (ai-bridge/phoneDoor.js), the town builds with roomObj(). Gate: tools/ship/roomCorners-selfcheck.mjs.
 "use strict";
+import { FORMS, SIDES, blocksOf, formOf } from "./roomThings.mjs";
 export const CELL = 0.12, MOST = 60;   // metres of a face at most (a doorway is cut face by face, and a walker's footprint is taken from them); corners, openings and things at most
 const fail = (why) => { throw new Error(why); }, len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -38,7 +39,7 @@ export function checkPlan(p) {
     if (corners.some((c, i) => len(c, corners[(i + 1) % n]) < 0.05)) fail("two corners are in one place"); if (crossed(corners)) fail("two walls cross"); if (Math.abs(area(corners)) < 0.5) fail("the room is smaller than a cupboard");
     const height = num(p.height, 1.2, 12, "the height"), openings = [], things = [];
     for (const o of list(p.openings, "doors and windows")) { const w = o && o.wall; if (!Number.isInteger(w) || w < 0 || w >= n || !["door", "window"].includes(o.kind)) fail("a door or window is not right"); const l = len(corners[w], corners[(w + 1) % n]), q = { wall: w, kind: o.kind, from: clamp(num(o.from, -60, 60, "a door or window"), 0, l), to: clamp(num(o.to, -60, 60, "a door or window"), 0, l), low: clamp(num(o.low, -12, 12, "a door or window"), 0, height), high: clamp(num(o.high, -12, 12, "a door or window"), 0, height) }; if (q.to - q.from >= 0.15 && q.high - q.low >= 0.15) openings.push(q); }
-    for (const t of list(p.things, "things")) { if (!t || !["table", "box"].includes(t.kind)) fail("a piece of furniture is not right"); const high = Math.min(height, num(t.high, 0.05, 12, "a piece of furniture")), low = t.low === undefined ? 0 : num(t.low, 0, 12, "a piece of furniture"); if (low && low > high - 0.04) fail("a piece of furniture is not right"); things.push({ kind: t.kind, x: num(t.x, -60, 60, "a piece of furniture"), z: num(t.z, -60, 60, "a piece of furniture"), wide: num(t.wide, 0.05, 12, "a piece of furniture"), deep: num(t.deep, 0.05, 12, "a piece of furniture"), turn: num(t.turn, -7, 7, "a piece of furniture"), high, ...(low ? { low } : {}) }); }
+    for (const t of list(p.things, "things")) { if (!t || !["table", "box"].includes(t.kind)) fail("a piece of furniture is not right"); const high = Math.min(height, num(t.high, 0.05, 12, "a piece of furniture")), low = t.low === undefined ? 0 : num(t.low, 0, 12, "a piece of furniture"); if (low && low > high - 0.04) fail("a piece of furniture is not right"); things.push({ kind: t.kind, x: num(t.x, -60, 60, "a piece of furniture"), z: num(t.z, -60, 60, "a piece of furniture"), wide: num(t.wide, 0.05, 12, "a piece of furniture"), deep: num(t.deep, 0.05, 12, "a piece of furniture"), turn: num(t.turn, -7, 7, "a piece of furniture"), high, ...(low ? { low } : {}), ...(t.form === undefined ? {} : ["box", "table"].includes(t.form) || !Object.hasOwn(FORMS, t.form) ? fail("a piece of furniture is not right") : { form: t.form }), ...(t.seat === undefined ? {} : { seat: num(t.seat, 0.05, 3, "a piece of furniture") }), ...(t.arms === undefined ? {} : { arms: num(t.arms, 0, 2, "a piece of furniture") }) }); }
     return { corners, height, openings, things };
 }
 
@@ -50,15 +51,15 @@ export function ears(c) {
     } out.push([...left]); return out;
 }
 
-const WOOD = [0.63, 0.48, 0.34], WALL = [0.88, 0.86, 0.81], TOP = [0.95, 0.95, 0.93], GLASS = [0.64, 0.8, 0.92], THING = { table: [0.55, 0.38, 0.24], box: [0.5, 0.56, 0.62] };
-/** The faces: { positions, colors (sRGB, 0..1), indices }. The walls, the floor and the ceiling look inwards, the things outwards; a door is a hole. Darker towards the corners, for they are drawn as they are coloured. */
+const WOOD = [0.63, 0.48, 0.34], WALL = [0.88, 0.86, 0.81], TOP = [0.95, 0.95, 0.93], GLASS = [0.64, 0.8, 0.92], THING = { table: [0.55, 0.38, 0.24], box: [0.5, 0.56, 0.62], sofa: [0.45, 0.52, 0.6], chair: [0.6, 0.43, 0.28], bed: [0.86, 0.85, 0.88], shelf: [0.62, 0.47, 0.32], screen: [0.12, 0.13, 0.15], lamp: [0.93, 0.86, 0.7] };
+/** The faces: { positions, colors (sRGB, 0..1), lights (how light each point is, 1: as its colour), indices, parts }. The walls, the floor and the ceiling look inwards, the things outwards; a door is a hole. Darker towards the corners, for they are drawn as they are coloured. */
 export function roomFaces(plan) {
-    const { height, openings, things } = plan, turned = area(plan.corners) < 0, n = plan.corners.length, c = turned ? [...plan.corners].reverse() : plan.corners, positions = [], colors = [], indices = [], parts = [], above = [];   // parts: which of the indices are which surface
+    const { height, openings, things } = plan, turned = area(plan.corners) < 0, n = plan.corners.length, c = turned ? [...plan.corners].reverse() : plan.corners, positions = [], colors = [], lights = [], indices = [], parts = [], above = [];   // parts: which of the indices are which surface
     const part = (name, f) => { const from = indices.length; f(); parts.push({ name, from, to: indices.length }); };
-    const point = (p, k, m) => { positions.push(...p); for (const v of k) colors.push(clamp(v * m, 0, 1)); return positions.length / 3 - 1; }, near = (d) => 1 - 0.22 * Math.exp(-Math.max(0, d) / 0.22);
+    const point = (p, k, m) => { positions.push(...p); lights.push(m); for (const v of k) colors.push(clamp(v * m, 0, 1)); return positions.length / 3 - 1; }, near = (d) => 1 - 0.22 * Math.exp(-Math.max(0, d) / 0.22);
     const toWall = (x, z) => { let m = 1e9; for (let i = 0; i < n; i++) { const a = c[i], b = c[(i + 1) % n], l = len(a, b), t = clamp(((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / l / l, 0, 1); m = Math.min(m, Math.hypot(a[0] + t * (b[0] - a[0]) - x, a[1] + t * (b[1] - a[1]) - z)); } return m; };
     /** A flat thing from o along a and b (unit ways; the face looks along a x b), cut at these places. what(u, v) -> colour or null for a hole; dark(u, v) -> how light. */
-    const sheet = (o, a, b, us, vs, what, dark) => { for (let i = 0; i + 1 < us.length; i++) for (let j = 0; j + 1 < vs.length; j++) { const k = what((us[i] + us[i + 1]) / 2, (vs[j] + vs[j + 1]) / 2); if (!k) continue; const q = [[us[i], vs[j]], [us[i + 1], vs[j]], [us[i + 1], vs[j + 1]], [us[i], vs[j + 1]]].map(([u, v]) => point([0, 1, 2].map((m) => o[m] + u * a[m] + v * b[m]), k, dark(u, v))); indices.push(q[0], q[1], q[2], q[0], q[2], q[3]); } };
+    const sheet = (o, a, b, us, vs, what, dark, to = indices) => { for (let i = 0; i + 1 < us.length; i++) for (let j = 0; j + 1 < vs.length; j++) { const k = what((us[i] + us[i + 1]) / 2, (vs[j] + vs[j + 1]) / 2); if (!k) continue; const q = [[us[i], vs[j]], [us[i + 1], vs[j]], [us[i + 1], vs[j + 1]], [us[i], vs[j + 1]]].map(([u, v]) => point([0, 1, 2].map((m) => o[m] + u * a[m] + v * b[m]), k, dark(u, v))); to.push(q[0], q[1], q[2], q[0], q[2], q[3]); } };
     const steps = (to, more = []) => { const at = [0, to, ...more.filter((v) => v > 1e-6 && v < to - 1e-6)].sort((p, q) => p - q).filter((v, i, l) => !i || v - l[i - 1] > 1e-6), out = [0]; for (let i = 0; i + 1 < at.length; i++) { const k = Math.max(1, Math.ceil((at[i + 1] - at[i]) / CELL)); for (let j = 1; j <= k; j++) out.push(at[i] + (at[i + 1] - at[i]) * j / k); } return out; };
     for (const [a, b, d] of ears(c)) {   // floor and ceiling
         const P = [c[a], c[b], c[d]], k = Math.max(1, Math.ceil(Math.max(len(P[0], P[1]), len(P[1], P[2]), len(P[2], P[0])) / CELL)), at = (i, j) => [0, 1].map((m) => P[0][m] + (P[1][m] - P[0][m]) * i / k + (P[2][m] - P[0][m]) * j / k), F = [], T = [];
@@ -69,16 +70,14 @@ export function roomFaces(plan) {
         const a = c[i], b = c[(i + 1) % n], l = len(a, b), way = [(b[0] - a[0]) / l, 0, (b[1] - a[1]) / l], w = turned ? (2 * n - 2 - i) % n : i, mine = openings.filter((o) => o.wall === w).map((o) => (turned ? { ...o, from: l - o.to, to: l - o.from } : o)), lit = 0.9 + 0.1 * Math.abs(way[0]);
         part("wall " + w, () => sheet([a[0], 0, a[1]], way, [0, 1, 0], steps(l, mine.flatMap((o) => [o.from, o.to])), steps(height, mine.flatMap((o) => [o.low, o.high])), (u, y) => { const o = mine.filter((q) => u > q.from && u < q.to && y > q.low && y < q.high); return o.some((q) => q.kind === "door") ? null : o.length ? GLASS : WALL; }, (u, y) => lit * near(Math.min(y, height - y, u, l - u))));
     }
-    const block = (t, x0, x1, y0, y1, z0, z1, k) => {   // in the thing's own ways, its middle at 0 0
+    const block = (t, [x0, x1, y0, y1, z0, z1], k, bin) => {   // in the thing's own ways, its middle at 0 0
         const C = Math.cos(t.turn), S = Math.sin(t.turn), X = [C, 0, S], Z = [-S, 0, C], Y = [0, 1, 0], no = (v) => v.map((q) => -q), at = (x, y, z) => [t.x + x * C - z * S, y, t.z + x * S + z * C], dx = steps(x1 - x0), dy = steps(y1 - y0), dz = steps(z1 - z0), all = () => k;
-        sheet(at(x0, y1, z0), Z, X, dz, dx, all, () => 1.08); if (y0 > 0.01) sheet(at(x0, y0, z0), X, Z, dx, dz, all, () => 0.6);
-        const low = (u, v) => 0.86 * near(y0 + v); sheet(at(x0, y0, z1), X, Y, dx, dy, all, low); sheet(at(x1, y0, z0), no(X), Y, dx, dy, all, low); sheet(at(x1, y0, z1), no(Z), Y, dz, dy, all, (u, v) => 0.92 * low(u, v)); sheet(at(x0, y0, z0), Z, Y, dz, dy, all, (u, v) => 0.92 * low(u, v));
+        sheet(at(x0, y1, z0), Z, X, dz, dx, all, () => 1.08, bin.top); if (y0 > 0.01) sheet(at(x0, y0, z0), X, Z, dx, dz, all, () => 0.6, bin.under);
+        const low = (u, v) => 0.86 * near(y0 + v); sheet(at(x0, y0, z1), X, Y, dx, dy, all, low, bin.front); sheet(at(x1, y0, z0), no(X), Y, dx, dy, all, low, bin.back); sheet(at(x1, y0, z1), no(Z), Y, dz, dy, all, (u, v) => 0.92 * low(u, v), bin.right); sheet(at(x0, y0, z0), Z, Y, dz, dy, all, (u, v) => 0.92 * low(u, v), bin.left);
     };
-    part("things", () => { for (const t of things) {
-        const w = t.wide / 2, d = t.deep / 2, k = THING[t.kind]; if (t.kind !== "table" || t.low || t.high < 0.25 || w < 0.15 || d < 0.15) { block(t, -w, w, t.low || 0, t.high, -d, d, k); continue; }
-        block(t, -w, w, t.high - 0.05, t.high, -d, d, k); for (const x of [-w, w - 0.07]) for (const z of [-d, d - 0.07]) block(t, x, x + 0.07, 0, t.high - 0.05, z, z + 0.07, k);
-    } });
-    return { positions, colors, indices, parts };
+    const rest = []; things.forEach((t, i) => { const bin = { under: rest }; for (const s of SIDES) bin[s] = []; for (const b of blocksOf(t)) block(t, b, THING[formOf(t)], bin); for (const s of SIDES) if (bin[s].length) part(`thing ${i} ${s}`, () => { for (const v of bin[s]) indices.push(v); }); });
+    part("things", () => { for (const v of rest) indices.push(v); });   // what nobody sees: their undersides
+    return { positions, colors, lights, indices, parts };
 }
 /** The same as a Wavefront OBJ with its colours, as world/roomScan.mjs reads it: so it is kept, shared, downloaded and flown in like any scan. */
 export function roomObj(plan) {

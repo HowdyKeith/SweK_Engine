@@ -3,9 +3,9 @@
 // frame: rooms with the same number were measured in one go, without the device losing its place. A surface is "wall 0", "floor" or "ceiling"; a picture is a JPEG of it, flat (world/roomPaint.mjs). Pure. Gates: tools/ship/roomHeadset-selfcheck.mjs, tools/ship/roomJoin-selfcheck.mjs.
 "use strict";
 import { checkPlan } from "./roomCorners.mjs";
-export const MOST = Object.freeze({ rooms: 24, points: 500000, faces: 1000000, pictures: 64, picture: 3 * 1024 * 1024, words: 512 * 1024, bytes: 48 * 1024 * 1024 });
+export const MOST = Object.freeze({ rooms: 24, points: 500000, faces: 1000000, pictures: 400, picture: 3 * 1024 * 1024, words: 512 * 1024, bytes: 48 * 1024 * 1024 });
 const fail = (why) => { throw new Error(why); }, up4 = (n) => (n + 3) & ~3, lump = (a) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
-const surface = (s, plan) => s === "floor" || s === "ceiling" || (/^wall \d{1,2}$/.test(s) && +s.slice(5) < plan.corners.length);
+const surface = (s, plan) => s === "floor" || s === "ceiling" || (/^wall \d{1,2}$/.test(s) && +s.slice(5) < plan.corners.length) || (/^thing \d{1,2} (front|left|right|back|top)$/.test(s) && +s.split(" ")[1] < plan.things.length);
 /** rooms: [{ plan, frame, mesh: { positions, indices } or null, pictures: { surface: Uint8Array } }]. */
 export function pack(rooms) {
     const t = new TextEncoder().encode(JSON.stringify({ rooms: rooms.map(({ plan, frame = 0, mesh, pictures = {} }) => ({ plan, frame, points: mesh ? mesh.positions.length / 3 : 0, faces: mesh ? mesh.indices.length / 3 : 0, pictures: Object.entries(pictures).map(([k, b]) => [k, b.length]) })) })), n = up4(t.length), parts = rooms.flatMap(({ mesh, pictures = {} }) => [...(mesh ? [lump(mesh.positions), lump(mesh.indices)] : []), ...Object.values(pictures)]);
