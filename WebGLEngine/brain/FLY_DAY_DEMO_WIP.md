@@ -8464,3 +8464,75 @@ Written 2026-12-27, before the run was started. No registered flight has been fl
 - In open air the flow stayed under 1 in 19 of 20 flights; the one at 31 cm up, dry, reached 4.3 of the 12.
 
 **What it does not say.** All that 32.4 says it will not. The gardens were chosen because a blind fly hits the birch in them. T2 held with nothing to spare. No other threshold, speed of turn or height was tried, and a branch thin enough, or come upon from close by, is still hit.
+
+## 33. STAGE 14b REGISTRATION: surge and cast in the garden's wind (2026-12-28, written before any stage-14b code is in the tree and after the practice of 33.1; Keith: "Register stage 14b", "resume stage 14b")
+
+**The question.** 14a's fly flies straight and turns away from things (section 32). Given a smell on the garden's wind, do the reflexes published for flying flies take it to the source, and does the wait before the cast help, as the paper says?
+
+**What is published** (abstracts read on PubMed; one full text, the third, read there too):
+- 190 +- 75 ms after meeting a plume a flying fly speeds up and turns upwind. 450 +- 165 ms after losing it, it casts across the wind. After a smell it is drawn to small things it sees. The delays of the cast and that attraction are, the authors write, necessary for finding a source efficiently (van Breugel and Dickinson 2014, doi 10.1016/j.cub.2013.12.023).
+- Surge on contact and cast on loss (Budick and Dickinson 2006, doi 10.1242/jeb.02305).
+- In a wind of 40 cm/s flies turn upwind in about 100 ms and fly across the wind some 540 ms after the smell ends; in still air they circle instead (Stupski and van Breugel 2024, doi 10.1016/j.cub.2024.07.009). That fly slows at first, which this one does not.
+
+### 33.1 Seen before this was written (practice, a scratch script outside the tree; seeds 1 to 300 in open air, 1 to 24 with the birch)
+
+- **First try:** the smell was too faint to be met at all, or was met with only one of three settings. The limit was lowered twice, and 33.2's is the first at which every fly met it. Nothing else was changed after a look at how many found the source.
+- **Open air, no picture, 300 flights each of up to 25 s:** LAG (the published wait) finds the source in 200, 148 of them within 10 s. EAGER (casts at once) finds it in 290, but only 48 within 10 s. A wait of 0.9 s: 126. NOCAST: 24. NOSMELL: none. With the wind doubled LAG 199 and EAGER 287.
+- **Why LAG misses:** in 99 of its 100 misses it came within 15 cm of the source, and went on past while it waited.
+- **With pictures, open air:** three flights, no turn by the eyes, the source found each time. The two dry ones went tick for tick as without a picture.
+- **The birch between:** without a picture 16 of 24 touched it. Of ten of those flown again with the eyes open, 5 touched it and none found the source: the eyes turn it away and the smell brings it back.
+
+### 33.2 What is built
+
+**The wind** is the garden's, set to 0.5 m/s at 2 m: 40 cm/s at the fly's 60 cm by the garden's own profile. (14a's 4 m/s is 3.2 m/s there, more than this fly could be thought to fly against.) It blows the way the seed's garden has it, and the fly is told that way: flies read it by eye, and this eye is not asked to.
+
+**The smell** is ours, a stand-in for a plume. It leaves a point 60 cm up and goes with the wind at 40 cm/s. Each bit keeps the sideways speed it left with, drawn from a gust series (24 waves, 0.1 to 10 Hz, the usual form of the sideways spectrum, a standard deviation of 0.2 of the wind), so the plume snakes. Across it is a Gaussian, 1.5 cm wide at the source and 0.05 cm wider for each cm downwind, and thins as the width squared. The fly smells it above 0.005 of its strength at the source. It does not spread up or down as the fly could tell, since the fly flies at its height; and it passes through the birch as if that were not there.
+
+**The body** is 14a's, at 60 cm and level. It holds its speed over the ground: 25 cm/s, and 40 in a surge.
+
+**What the smell does.** It begins 150 cm downwind of the source and 40 cm to one side, flying across the wind towards the plume's middle line.
+- **Surge:** 190 ms after each meeting with the smell it turns upwind and flies at 40 cm/s.
+- **Cast:** when it has not smelt it for the wait (450 ms) it turns across the wind, to a side drawn by the seed, at 25 cm/s: 10 cm, then 20 the other way, 30, and so on.
+- Turns take 100 ms for each 90 degrees.
+
+**The eyes,** where open, are 14a's BOTH unchanged, and go before the smell. After a turn of theirs the smell does not steer for 400 ms.
+
+**The flies.** LAG: as above. EAGER: no wait (10 ms). NOCAST: never casts, and flies on upwind. NOSMELL: smells nothing. SEES: LAG, and once it has smelt anything, within 15 cm of the source it turns straight to it and flies there at 25 cm/s. SEES is handed the source's place; it stands in for the attraction to small things, and was not practised.
+
+**Found:** within 5 cm of the source. A flight ends there, at a touch (14a's), or when its time is up.
+
+### 33.3 The runs (none flown or looked at)
+
+- **OPEN:** no tree, no picture, seeds 2001 to 2400, 25 s: LAG, EAGER, NOCAST, NOSMELL and SEES.
+- **WILD:** the same seeds with the sideways gusts doubled (0.4): LAG and EAGER. Not practised.
+- **EYES:** no tree, LAG with the eyes open, in the garden's own loop with 14a's answer key: seeds 2001 to 2006 dry, 2007 to 2012 in rain of 25 mm/h, 25 s.
+- **BIRCH:** the birch's trunk on the line, 90 cm downwind of the source; the fly begins 190 cm downwind of it. The first 16 seeds from 3001 whose LAG flight without a picture touches the birch within 15 s, flown again with the eyes open, dry, 15 s.
+
+### 33.4 Forecasts
+
+| id | forecast | how sure |
+|---|---|---|
+| P1 | LAG finds the source in at least 240 of 400 | 90 % |
+| P2 | NOCAST in at most 60 of 400 | 92 % |
+| P3 | NOSMELL in none | 97 % |
+| P4 | EAGER finds more than LAG in 25 s, by at least 60 | 92 % |
+| P5 | LAG finds more than EAGER within 10 s, by at least 60 | 92 % |
+| P6 | Of LAG's misses at least 85 % came within 15 cm of the source | 85 % |
+| P7 | SEES finds it in at least 360 of 400 | 80 % |
+| P8 | SEES finds more than EAGER within 10 s, by at least 100 | 85 % |
+| W1 | With the gusts doubled LAG still finds it in at least 160 of 400 | 75 % |
+| W2 | and EAGER in more than LAG | 88 % |
+| E1 | In open air the eyes turn the fly in at most 3 of 12 flights | 75 % |
+| E2 | and it finds the source in at least 6 of the 12 | 72 % |
+| B1 | With the eyes open it touches the birch in at most 11 of 16 | 80 % |
+| B2 | and finds the source in at most 3 of 16 | 82 % |
+
+**The claims.**
+- **SURGE-AND-CAST:** supported if P1, P2 and E2 hold; refuted if any two of them fail; else undecided. How sure: 65 %.
+- **THE WAIT PAYS** (the paper's word for the delay, in this model): supported if P5 and P8 hold and P7 holds: a fly that waits is sooner there, and with something to look for it misses little. Refuted if P5 fails. Else undecided. How sure: 65 %.
+
+Most of these repeat what practice showed on other seeds, and are sure for that reason. P7, P8, W1 and W2 were never flown, and E1 and E2 rest on three flights.
+
+**What it will not say.** That a real fly would find this source: the smell, the length of the casts and both speeds are ours. That the delays are what they are for this reason. Anything on up and down, which real flies cast in too, on how the wind is felt, or on slowing down at the smell. SEES is told where the source is. B2 is a forecast that the fly fails: two reflexes that take turns do not make a way round a tree, and no rule for one will be tried on these seeds.
+
+**Next, not registered:** a way round the birch; the flying fly on the garden's page.
