@@ -6,7 +6,7 @@
 // microphone outside hears. Each piece is a whole number of the engine's cycles and its end runs into its beginning, so that it can go round without a click. One channel, 24,000 numbers a second, 16 bits.
 // Gates: tools/ship/townEngine-selfcheck.mjs, tools/ship/planeEngines-selfcheck.mjs.
 "use strict";
-import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { execFileSync } from "node:child_process"; import { fileURLToPath } from "node:url";
+import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { execFileSync } from "node:child_process"; import { fileURLToPath } from "node:url"; import { parseOrExit } from "./cliArgs.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), OUT = path.join(ENG, "vendor", "firing-order"), RATE = 24000, LONG = 1.5, FADE = 0.12;
 export const UPSTREAM = Object.freeze({ repo: "https://github.com/Meenic/firing-order", commit: "e4ee0402936cb94761ddd2bfd2aec2778f4606e6", engine: "1.9 TDI" }), SPEEDS = Object.freeze([900, 1400, 2000, 2800, 3800]);
@@ -38,7 +38,7 @@ export function bake(from) {
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-    const i = process.argv.indexOf("--from"); if (i < 0) { console.log("node tools/ship/engineBake.mjs --from <a clone of firing-order> [--check]"); process.exit(1); } const o = bake(process.argv[i + 1]);
-    if (process.argv.includes("--check")) { const same = Object.entries(o).every(([n, b]) => fs.readFileSync(path.join(OUT, n)).equals(b)); console.log(same ? "the same" : "NOT the same"); process.exit(same ? 0 : 1); }
+    const cli = parseOrExit("engineBake", { values: { "--from": "path" }, flags: ["--check"] }), from = cli.values["--from"]; if (!from) { console.log("node tools/ship/engineBake.mjs --from <a clone of firing-order> [--check]"); process.exit(1); } const o = bake(from);
+    if (cli.flags.has("--check")) { const same = Object.entries(o).every(([n, b]) => fs.readFileSync(path.join(OUT, n)).equals(b)); console.log(same ? "the same" : "NOT the same"); process.exit(same ? 0 : 1); }
     fs.mkdirSync(OUT, { recursive: true }); for (const [n, b] of Object.entries(o)) { fs.writeFileSync(path.join(OUT, n), b); console.log(`${n}: ${b.length} bytes${n.endsWith(".json") ? " " + b : ""}`); }
 }
