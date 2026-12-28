@@ -9,6 +9,7 @@ import { HOME, HOME_WALLS, lightOf, sayLamp } from "./townHome.mjs";
 import { PAVEMENT } from "./avatarTown.mjs";
 import { plate, wrap, slider, button, rocker, wheel, dial, INK, DIM, GOLD } from "./townControls.mjs";
 import { weld } from "./townThrift.mjs";
+import { coverable, whenCovered } from "./roomFloor.mjs";   // 2026-12-28 -- the floor is not drawn under a scanned one, and the pots are not there
 
 export const PAGE = 6, ACROSS = 3, BOARD = Object.freeze({ w: 1.96, h: 1.14, gap: 0.09, low: 0.2 });
 const lamb = (color, more = {}) => new THREE.MeshLambertMaterial({ color, ...more });
@@ -33,7 +34,12 @@ export function createHomeRoom(scene, { still = false } = {}) {
 
     // the light of all the lamps together, and a soft round glow for each globe
     const glowMap = (() => { const c = document.createElement("canvas"); c.width = c.height = 96; const g = c.getContext("2d"), r = g.createRadialGradient(48, 48, 2, 48, 48, 47); r.addColorStop(0, "rgba(255,255,255,.9)"); r.addColorStop(0.35, "rgba(255,255,255,.32)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 96, 96); return new THREE.CanvasTexture(c); })();
-    const all = new THREE.PointLight(0xffffff, 0, 9, 1.6); all.position.set(HOME.deep - 1.5, 2.1, 0); weld(root, { keep: [wall] }); root.add(all); const mix = { rgb: [0, 0, 0], much: 0 }; let bright = 0;
+    const all = new THREE.PointLight(0xffffff, 0, 9, 1.6); all.position.set(HOME.deep - 1.5, 2.1, 0); for (const o of weld(root, { keep: [wall] })) {
+        if (!o.castShadow) { coverable(o.material); o.userData.under = "floor"; continue; }
+        // the pots are welded to the walls, so that they cost nothing: one that is not to be there has its triangles shut
+        const all = o.geometry.index.array.slice(), P = o.geometry.attributes.position, near = (q, s) => Math.hypot(P.getX(q) + HOME.deep - 0.5, P.getZ(q) - s * (HOME.wide - 0.5)) < 0.45, whose = Int8Array.from({ length: all.length / 3 }, (_, t) => [-1, 1].find((s) => [0, 1, 2].every((k) => near(all[3 * t + k], s))) || 0); let was = ""; if (!whose.some(Boolean)) continue;
+        o.userData.under = "thing"; o.userData.pots = [true, true]; whenCovered((covered) => { const here = [-1, 1].map((s) => !covered(root.position.x - HOME.deep + 0.5, root.position.z + s * (HOME.wide - 0.5))); if (here.join() === was) return; was = here.join(); o.userData.pots = here; const I = o.geometry.index; for (let i = 0; i < all.length; i++) { const s = whose[(i / 3) | 0]; I.array[i] = s && !here[(s + 1) / 2] ? 0 : all[i]; } I.needsUpdate = true; });
+    } root.add(all); const mix = { rgb: [0, 0, 0], much: 0 }; let bright = 0;
 
     /** One board. ask(what, value, more): what was done to it. */
     function board(l, ask) {

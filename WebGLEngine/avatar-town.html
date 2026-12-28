@@ -60,6 +60,7 @@ import { createTownLab } from "/ui/townLab.mjs"; import { YARD, FITS } from "/wo
 import { createTownHome } from "/ui/townHome.mjs"; import { HOME, lowWall } from "/world/townHome.mjs";   // 2026-12-24 -- the owner's own lamps and switches, the real ones
 import { createTownFilm, createFriendCameras, createOwnVoice } from "/ui/townFilm.mjs"; import { publicOf } from "/world/townCamera.mjs";   // 2026-12-24 -- a camera to hold, and the film on your TV
 import { createTownRoom } from "/ui/townRoom.mjs";   // 2026-12-27 -- your own room, scanned, in "My home"
+import { coverable } from "/world/roomFloor.mjs";   // 2026-12-28 -- the town's ground is not drawn under its floor
 import { createTownEcho } from "/ui/townEcho.mjs";   // 2026-12-28 -- and how it sounds
 import { createTownMoves } from "/ui/townMoves.mjs"; import { createDancer, createMover } from "/world/moveBody.mjs";   // 2026-12-27 -- your avatar does what you do
 import { createTownScreen } from "/ui/townScreen.mjs"; import { SCREEN, fromScreen, viewOf } from "/world/townScreen.mjs";   // 2026-12-25 -- the big screen: your webcam, a window, a film or a brain at pinball, for you or for your friends too
@@ -86,7 +87,7 @@ async function build() {
     const all = Town.pieces(), names = [...new Set(all.map((p) => p.name))], model = Object.fromEntries(await Promise.all(names.map(async (n) => [n, (await loader.loadAsync(`/vendor/kenney-city/models/${n}.glb`)).scene])));
     for (const n of names) {   // one draw a mesh of a piece, however many of it there are
         const at = all.filter((p) => p.name === n), m = model[n], place = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), big = new THREE.Vector3(Town.TILE, Town.TILE, Town.TILE); m.updateMatrixWorld(true);
-        m.traverse((o) => { if (!o.isMesh) return; if (/trees/.test(n)) swayWith(o.material, weather.wind); const inst = new THREE.InstancedMesh(o.geometry, o.material, at.length); at.forEach((p, i) => { place.compose(new THREE.Vector3(p.x, 0, p.z), q.setFromAxisAngle(up, p.turn), big).multiply(o.matrixWorld); inst.setMatrixAt(i, place); }); inst.castShadow = !/^(road|grass$|pavement$)/.test(n); inst.receiveShadow = true; inst.frustumCulled = false; scene.add(inst); });
+        m.traverse((o) => { if (!o.isMesh) return; if (/trees/.test(n)) swayWith(o.material, weather.wind); if (/^(grass|pavement|road)/.test(n)) coverable(o.material); const inst = new THREE.InstancedMesh(o.geometry, o.material, at.length); at.forEach((p, i) => { place.compose(new THREE.Vector3(p.x, 0, p.z), q.setFromAxisAngle(up, p.turn), big).multiply(o.matrixWorld); inst.setMatrixAt(i, place); }); inst.castShadow = !/^(road|grass$|pavement$)/.test(n); inst.receiveShadow = true; inst.frustumCulled = false; scene.add(inst); });
     }
 }
 /** A body in the town, 1.7 m tall, that walks if it has a clip for it. */

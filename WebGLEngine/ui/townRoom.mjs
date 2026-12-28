@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { parseObj, parsePly, parseSplat, level, fit } from "../world/roomScan.mjs";
 import { footprint, together, beside, snap, inHouse, toHouse, toRoom, cutDoors } from "../world/roomSolid.mjs";
 import { HOME } from "../world/townHome.mjs";
+import { UNDER, coverOf, coveredAt, cutCovered, floorOf, tellCovered, toCover } from "../world/roomFloor.mjs";
 import { createRoomFly } from "../world/roomFlyScene.mjs";
 import { PAVEMENT, setSolid } from "../world/avatarTown.mjs";
 
@@ -58,6 +59,13 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
     // ---- where it stands
     const all = () => together(rooms), scaleOf = () => Math.min(2, fit(all().size, AREA, place.turn) * place.size / 100);
     const frame = () => { const a = all(); return { x: MIDDLE.x + place.dx, z: MIDDLE.z + place.dz, turn: place.turn, scale: scaleOf(), mid: [a.x, a.z] }; };
+    // ---- the town's own ground, left out where the scan has a floor
+    let cover = null, coverIs = ""; const covered = (x, z) => !!cover && !veiled && coveredAt(cover, frame(), x, z);
+    function ground() {
+        for (const r of rooms) if (r.floor === undefined) r.floor = floorOf(r.soup); const now = JSON.stringify(rooms.map((r) => [r.id, r.at]));
+        if (now !== coverIs) { coverIs = now; cover = coverOf(rooms); UNDER.swekMap.value?.dispose(); UNDER.swekMap.value = null; if (cover) { const t = UNDER.swekMap.value = new THREE.DataTexture(cover.on.map((v) => 255 * v), cover.nx, cover.nz, THREE.RedFormat); t.unpackAlignment = 1; t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; } }
+        UNDER.swekOn.value = cover && !veiled ? 1 : 0; if (cover) { const [a, b] = toCover(cover, frame()); UNDER.swekX.value = new THREE.Vector3(...a); UNDER.swekZ.value = new THREE.Vector3(...b); } tellCovered(covered);
+    }
     /** Whether x z of the town is in a wall or a piece of furniture of the house. */
     function solid(x, z) {
         if (!rooms.length || !place.solid) return false; const f = frame(), key = f.scale.toFixed(2); if (Math.hypot(x - f.x, z - f.z) > f.scale * Math.hypot(...all().size) / 2 + 1) return false;
@@ -65,7 +73,7 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
         return inHouse(x, z, f, rooms);
     }
     function lay() {
-        const f = frame(), s = f.scale; setSolid(rooms.length ? (x, z) => solid(x, z) : null); data.room3d = rooms.map((r) => r.name).join("|"); data.roomCount = String(rooms.length); stand.visible = !veiled && rooms.length > 0; if (!rooms.length) return;
+        const f = frame(), s = f.scale; setSolid(rooms.length ? (x, z) => solid(x, z) : null); data.room3d = rooms.map((r) => r.name).join("|"); data.roomCount = String(rooms.length); stand.visible = !veiled && rooms.length > 0; ground(); if (!rooms.length) return;
         stand.scale.setScalar(s); stand.rotation.y = place.turn * Math.PI / 180; stand.position.set(f.x, FLOOR + 0.02, f.z); inner.position.set(-f.mid[0], 0, -f.mid[1]); cut.constant = FLOOR + place.cut;
         for (const r of rooms) {
             r.group.position.set(r.at.x, 0, r.at.z); r.group.rotation.y = r.at.turn * Math.PI / 180;
@@ -148,6 +156,10 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
         picked = Math.min(picked, Math.max(0, rooms.length - 1)); pick.replaceChildren(...rooms.map((r, i) => new Option(`${i + 1}. ${r.name}`, i))); pick.value = picked; for (const p of sliders) p();
         placing.hidden = !rooms.length; splatBox.hidden = !room()?.made; shareBox.hidden = !yours;
     }
+    /** The floor of the town's house without what lies under yours: in a file there is no shader to leave it out. */
+    function cutGround(geo, root) {
+        const g = geo.clone().applyMatrix4(root.matrixWorld), c = cutCovered({ position: g.attributes.position.array, normal: g.attributes.normal.array, color: g.attributes.color?.array || null, index: g.index && g.index.array }, covered), out = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(c)) if (a) out.setAttribute(k, new THREE.BufferAttribute(Float32Array.from(a), 3)); return out.applyMatrix4(root.matrixWorld.clone().invert());
+    }
     async function glb(what) {
         if (!rooms.length) return; say("Writing the file\u2026"); try {
             const { GLTFExporter } = await import("/vendor/three/jsm/exporters/GLTFExporter.js"), bare = (o) => { const c = o.clone(true), gone = []; c.traverse((q) => { if (q.name === "splats") return gone.push(q); q.visible = true; if (!q.material) return; const m = [].concat(q.material).map((x) => { const y = x.clone(); y.clippingPlanes = null; return y; }); q.material = Array.isArray(q.material) ? m : m[0]; }); for (const q of gone) q.removeFromParent(); return c; };
@@ -155,7 +167,7 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
             else {
                 const whole = bare(stand); whole.visible = true;
                 if (what === "house") { whole.position.set(0, 0, 0); whole.scale.setScalar(1); whole.rotation.y = 0; out.add(whole); }   // as scanned, at its real size
-                else { const h = house(), set = new THREE.Group(); set.position.set(-HOME.x, -PAVEMENT, -HOME.z); if (h) { const walls = h.room.root.clone(true), gone = []; walls.visible = true; walls.traverse((q) => { if (q.isSprite || q.isLight) gone.push(q); }); for (const q of gone) q.removeFromParent(); set.add(walls); } set.add(whole); out.add(set); }
+                else { const h = house(), set = new THREE.Group(); set.position.set(-HOME.x, -PAVEMENT, -HOME.z); if (h) { const walls = h.room.root.clone(true), gone = []; walls.visible = true; walls.traverse((q) => { if (q.isSprite || q.isLight) gone.push(q); }); for (const q of gone) q.removeFromParent(); walls.traverse((q) => { if (q.userData.under === "floor") q.geometry = cutGround(q.geometry, h.room.root); }); set.add(walls); } set.add(whole); out.add(set); }
             }
             const bytes = await new GLTFExporter().parseAsync(out, { binary: true }); data.roomSaved = String(bytes.byteLength); save(new Blob([bytes], { type: "model/gltf-binary" }), { room: "swek-my-room.glb", house: "swek-my-house.glb", home: "swek-my-home.glb" }[what]); say("");
         } catch (e) { say("It could not be written: " + ((e && e.message) || e) + "."); }
@@ -223,11 +235,11 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
         use, export: glb, shut, doorway, undoDoor, move, visit, solid, frame, ready, group: stand, get rooms() { return rooms; }, get place() { return place; }, get picked() { return picked; }, pick(i) { picked = i; puts(); },
         set(more) { Object.assign(place, more); lay(); puts(); keep(); },
         async share(on) { sharing = !!on; if (on) { invite(); await send(true); } else await fetch("/town/house", { method: "DELETE" }); puts(); },
-        /** Not for everybody: the town's own lamps' wall is covered at the same times. */ veil(hide) { veiled = !!hide; stand.visible = !veiled && rooms.length > 0; if (veiled) buzzer.hide(); },
+        /** Not for everybody: the town's own lamps' wall is covered at the same times. */ veil(hide) { veiled = !!hide; stand.visible = !veiled && rooms.length > 0; ground(); if (veiled) buzzer.hide(); },
         /** The fly. folk: [{ n, x, z }], who walks in the town. */
         step(dt, folk) { const did = buzzer.step(dt, { rooms, frame: rooms.length ? frame() : null, cut: place.cut, folk, on: place.fly && !veiled }), on = rooms.length && place.fly ? buzzer.on : ""; if (did) data.roomFlyDid = did; if ((data.roomFly || "") !== on) data.roomFly = on; return did; }, get fly() { return buzzer; },
         /** What is said of it to who stands at x z. */
         hint(x, z) { const p = buzzer.at; return p && Math.hypot(p.x - x, p.z - z) < 1.6 ? "A fly, in your room. Creep up on it, or run at it and it is gone." : ""; },
-        leave() { buzzer.leave(); clearInterval(visiting); clearTimeout(timer); clear(); setSolid(null); scene.remove(stand); },
+        leave() { buzzer.leave(); clearInterval(visiting); clearTimeout(timer); clear(); ground(); setSolid(null); scene.remove(stand); },
     };
 }
