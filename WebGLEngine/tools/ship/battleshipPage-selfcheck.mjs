@@ -14,6 +14,9 @@
 // SABOTAGED 2026-12-25 (Keith: "Put it on the page": the trained fruit fly's aim put right, and one set of pairs for both trained hands), on temporary copies of the page beside a control copy that stayed green, each by name: Y1 the fruit fly
 //   as it was trained 2 | Y2 the GPU Brain's weights changed too 6 | Y3 any file loaded in its place put right 6 | Y4 an imported one put right 1 | Y5 the hash of the weights as changed 1 | Y6 the list not saying it 1 | Y7 the note as it
 //   was 1 | Y8 the fruit fly's old pairs 6 | Y9 one number of the table wrong 1.
+// SABOTAGED 2026-12-28 (Keith: "Yes" to the near escort on the page), on temporary copies of the page beside a control copy that stayed green, each by one or two of the three escort rows: N1 the escort's pilot not handed to the fight 2 |
+//   N2 near with any escorts 1 | N3 near beside two ships too 1 | N4 another distance 2 | N5 by the wrong craft 2 | N6 one number wrong 1 | N7 the numbers with any escorts 1 | N8 with a second ship too 1 | N9 a pair that names no number set
+//   again 1 | N10 its window the autopilot's 1 | N11 so under the navigation layer 1 | N12 its card the autopilot's 1 | N13 a link not told of the escort 1. The Z breaks below were of the ten that this took the place of.
 // SABOTAGED 2026-12-27 (Keith: "Send ten with escort"), on temporary copies of the page beside a control copy that stayed green, each 1 red, the escort's row: Z1 one hand left out | Z2 with any escorts | Z3 with a second ship too | Z4 choosing
 //   the escort setting nothing | Z5 the number set again at every change of escorts | Z6 a link not told of the escort | Z7 the fight's own escort forgotten.
 // SABOTAGED 2026-12-24 (Keith: "Put them on the page": a trained hand's fair pairs, and one table for every pair), on temporary copies of the page beside a control copy that stayed green, each by name: W1 one pair's number wrong 4 |
