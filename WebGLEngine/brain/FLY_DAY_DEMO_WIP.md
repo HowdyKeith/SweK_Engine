@@ -8694,3 +8694,11 @@ The birch as in 33.3, dry, 25 s, eyes open at 32 looks a lens, in the first 24 g
 **The claim,** A WAY ROUND: supported if G1 and G5 hold; refuted if ROUND finds the source in no more gardens than SEES; else undecided. How sure: 70 %.
 
 **What it will not say.** That flies do this. That it works for another tree, another wind, or a source nearer the tree: 60 cm is this birch's size, found by practice. That it is a good way round: it is forecast to fail in most gardens. And all that 33.4 says it will not; above all, the smell passes through the birch as if it were not there.
+
+### 35.6 Between the registration and the run
+
+- **A wrong address in 35.1.** sicb.org/?p=25951 is another abstract of that laboratory (Talley, Chiel, White and Willis, on structures in the air flow); it says nothing of 56 %. The words quoted are a search engine's summary of a scanned document that could not be opened from here. So the cockroach figure is **not verified** and nothing should rest on it. Nothing here does.
+- **One case 35.3 leaves open:** a fly turned by its eyes before it has smelt anything goes back to where it set out from. In practice it went back to the middle line, which it could not know.
+- **The speed on the way out:** a fly turned in a surge keeps the surge's 40 cm/s through the turn and the 100 ms after it, and only then goes at 25. It did so in practice too; 35.3 does not say it.
+- The built fly is the practice's: fed the same made-up eyes and alarms, both flew the same way to a billionth of a cm in 60 flights with 107 rounds.
+- Nothing registered has moved, and no run of section 35 has been flown or looked at.
