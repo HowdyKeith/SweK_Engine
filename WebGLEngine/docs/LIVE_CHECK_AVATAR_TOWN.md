@@ -109,6 +109,8 @@ Needs: step 7 working. The arenas are best with LibreQuake, whose own arenas wer
 - [ ] **Fight the fly yourself**: you are the first fly. A friend can take the second one, as in step 11.
 - [ ] **Flies' cup**: Careful, Bold, Good shot and Restless play each against each. After every match the table fills the big screen, and the best two meet in a final. A cup takes up to twenty minutes.
 - [ ] When two flies have not seen each other for a dozen seconds, one is put down in sight of the other. Note whether that looks right.
+- [ ] **Flies that get better**: four flies play a cup, the champion plays a plain fly, and the next four are its children. Leave it running, also in another tab, and note after an hour how many generations it says. The picture with the bars comes after each. Untick **As fast as this computer can** and it goes at its own pace.
+- [ ] While flies play against each other, open **Best moments** in the panel after some hits. Press one to see it again, then **Show them on the big screen**, then **Save them as a film**. Note whether the replays are smooth, and whether the game got slower: without the tick **Keep the best moments** it should be as before.
 
 ## 10. Quake in your own room
 Needs: steps 4 and 7 working.
@@ -126,6 +128,7 @@ Needs: a second computer, first on your own network. For someone further away, o
 - [ ] They press **Back to the town**, or close the page. A moment later the fly drives it again.
 - [ ] If the panel gives them no way to play, the two computers have no direct link. Try both on one network. Note it if that does not help.
 - [ ] In **My room**, tick **Friends in my town may see my house**. They can walk into it. Untick it: it is gone for them.
+- [ ] Show the **Flies' cup** and share it. Your friend's panel has the table, and buttons to cheer: a heart and a number appear by that fly on both sides. Tick **Friends may enter a fly, with a name of theirs**. Your friend sets one under **A fly of your own** and presses **Enter it**; press **Begin a new cup now** and it plays.
 
 ## 12. In a headset
 Needs: a headset with a browser, such as a Meta Quest 3, and your tunnel open. Open Avatar Town in the headset through that link.

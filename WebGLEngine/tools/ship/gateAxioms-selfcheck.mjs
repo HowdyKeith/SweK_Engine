@@ -126,7 +126,7 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         "tools/ship/townLab-selfcheck.mjs", "tools/ship/tunnelLogin-selfcheck.mjs", "tools/ship/webLive-selfcheck.mjs",
         // 2026-12-28 (the room and the flies of Avatar Town) -- seven more, each read before it was named: six start this tree's own bridge with node and ask it by localhost and its port; roomCorners opens the
         // phone's door (ai-bridge/phoneDoor.js) in itself and asks that on 127.0.0.1. 10.0.0.2 in it is made up and never dialled.
-        "tools/ship/flyDoom-selfcheck.mjs", "tools/ship/flyQuake-selfcheck.mjs", "tools/ship/flyQuakeMatch-selfcheck.mjs", "tools/ship/flyCup-selfcheck.mjs", "tools/ship/flyQuakeTwo-selfcheck.mjs", "tools/ship/quakeRoom-selfcheck.mjs",
+        "tools/ship/flyDoom-selfcheck.mjs", "tools/ship/flyQuake-selfcheck.mjs", "tools/ship/flyQuakeMatch-selfcheck.mjs", "tools/ship/flyCup-selfcheck.mjs", "tools/ship/flyBreed-selfcheck.mjs", "tools/ship/flyCupGuests-selfcheck.mjs", "tools/ship/flyReel-selfcheck.mjs", "tools/ship/flyQuakeTwo-selfcheck.mjs", "tools/ship/quakeRoom-selfcheck.mjs",
         "tools/ship/roomCorners-selfcheck.mjs", "tools/ship/townFlyStand-selfcheck.mjs"]);
     const reachOut = net.filter((f) => !LOOPBACK_ONLY.includes(f));
     ok("!! very few gates reach the NETWORK, which is what makes the suite runnable anywhere",

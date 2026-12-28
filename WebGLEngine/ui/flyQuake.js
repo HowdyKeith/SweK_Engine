@@ -37,17 +37,19 @@
 // its own five turn with it. The player is really there: the game's own boxes say where he fits, monsters find him, doors push him. It goes up no sky, no door and into no water. When it jumps at something it lets go and falls.
 // Now and then it lets go by itself (one start in ten), or it would hardly come down. window.flyQuake.climbs = false keeps it on the floor.
 // NOT THE BRAIN'S: walking, climbing and stopping, and a bump reflex that turns it when it has not moved. Gate: tools/ship/flyQuake-selfcheck.mjs.
-/* global Cmd, COM, CL, SV, SCR, R, V, VID, PR, GL, Sbar, ED, gl */
+/* global Cmd, COM, Sys, CL, SV, SCR, R, V, VID, PR, GL, Sbar, ED, gl */
 "use strict";
 import { createFlyView } from "./flyTv.mjs";
 import { createReactor, createMover, STANDING, ASKEW } from "./flyReact.mjs";
 import * as Climb from "./flyClimb.mjs"; import * as Air from "./flyFlight.mjs";
-import { FIRST, SECOND, forTwo, seat } from "./flyQuakeSeat.js"; import { bodyOf, STROKES, SHADES } from "./flyQuakeBody.mjs"; import { createMatch, arenas, after, NAMES } from "./flyQuakeMatch.mjs"; import { createMemory } from "./flyMemory.mjs"; import { wayTo } from "../world/roomWays.mjs"; import { createCup, PLAIN, CUP_TO, CUP_LONG, CUP_REST } from "./flyCup.mjs";
+import { FIRST, SECOND, forTwo, seat } from "./flyQuakeSeat.js"; import { bodyOf, STROKES, SHADES } from "./flyQuakeBody.mjs"; import { createMatch, arenas, after, NAMES } from "./flyQuakeMatch.mjs"; import { createMemory } from "./flyMemory.mjs"; import { wayTo } from "../world/roomWays.mjs"; import { createCup, PLAIN, CUP_TO, CUP_LONG, CUP_REST } from "./flyCup.mjs"; import { createLine, YARD } from "./flyBreed.mjs"; import { createSteadyClock } from "./steadyClock.mjs";
 
 /** "-duel" in the page's address: two of them against each other. */
-const CUP = /[?&+\s-]cup\b/.test(decodeURIComponent((globalThis.location && location.search) || "")), DUEL = CUP || /[?&+\s-]duel\b/.test(decodeURIComponent((globalThis.location && location.search) || ""));
+const BREED = /[?&+\s-]breed\b/.test(decodeURIComponent((globalThis.location && location.search) || "")), CUP = BREED || /[?&+\s-]cup\b/.test(decodeURIComponent((globalThis.location && location.search) || "")), DUEL = CUP || /[?&+\s-]duel\b/.test(decodeURIComponent((globalThis.location && location.search) || ""));
 export const FACE = 128, LOOK = 1 / 15, WALK = 1.2, STAND = 0.9;
 const WINGS = 0.2, PACE = 0.6, RUN = 320, EYE = 22, WALKS = 3, HANGS = 5, ON_GROUND = 512, SIGHT = 1500;   // of Quake's own walking speed; how far its eye is from what it hangs on; Quake's names for how a body moves, and that it stands
+/** While the game goes as fast as it can (fly.fast), what is only for whoever watches is drawn no oftener than every so many ms: what the fly sees is not that. */
+const hurried = (o, ms) => { if (!window.flyQuake.fast) return false; const t = performance.now(); if (t - (o.shown || 0) < ms) return true; o.shown = t; return false; };
 /** A fly on one of the game's two places (ui/flyQuakeSeat.js). */
 function createQuakeFly(me) {
 const view = createFlyView({ faces: FACE }), reactors = { ahead: createReactor(STANDING), left: createReactor(STANDING), right: createReactor(STANDING) }, mover = createMover({ side: FACE, lag: 1, by: 10, share: 0.15, fresh: true });
@@ -78,9 +80,9 @@ function letGo(push = [0, 0, 0]) {
     fly.yaw = Math.hypot(w[0], w[1]) > 0.01 ? Math.atan2(w[1], w[0]) * 180 / Math.PI : fly.yaw || 0; me.angles[0] = 0; me.angles[1] = ((fly.yaw % 360) + 360) % 360;
 }
 const wet = (p) => { const is = Mod.contents, at = SV.PointContents(p); return at === is.water || at === is.slime || at === is.lava; }, here = () => (fly.climb ? { f: fly.climb.f, u: fly.climb.n } : Climb.upright(fly.yaw ?? me.angles[1]));
-/** Off it goes, from the floor or from what it hangs on: the way it faces, turned by so many degrees. No room over it: false. */
+/** Off it goes, if it lives by the server's count: the page's own is a frame late, and a dead one that hung in the air left a body behind that stopped the game (2026-12-28). From the floor or from what it hangs on: the way it faces, turned by so many degrees. No room over it: false. */
 function takeOff(deg = 0) {
-    if (!fly.flies || fly.flight) return false; const { f, u } = here(), o = body(), up = o.map((v, i) => v + 24 * u[i]), t = trace(o, up, true); if (t.startsolid || t.fraction < 1) return false;
+    if (!fly.flies || fly.flight || edict().v_float[PR.entvars.health] <= 0) return false; const { f, u } = here(), o = body(), up = o.map((v, i) => v + 24 * u[i]), t = trace(o, up, true); if (t.startsolid || t.fraction < 1) return false;
     fly.eye = fly.eye || { f, u, eye: [0, 0, me.tall] }; fly.climb = fly.shot = null; fly.left = fly.hop = 0; fly.flight = Air.off(Climb.spin(f, u, deg * Math.PI / 180), u, Math.random); fly.flights++; hold(o); return true;
 }
 /** One frame in the air. */
@@ -216,7 +218,7 @@ function think() {
     }
     if (DUEL && fly.driving && alive && !fly.shot && !fly.flight && !fly.left && now >= (fly.again || 0)) { const r = rival(true); if (r && r.far < SIGHT && armed()) { const T = fly.temper, by = () => T.off * (2 * Math.random() - 1); aim(r.left, r.up, ""); Object.assign(fly.shot, { hunts: true, hold: T.hold, rest: 0.2, off: [by(), by()] }); fly.again = now + T.again + Math.random(); } }
     if (fly.shoot === "moving" && fly.driving && alive && fly.still && !fly.left && (now >= fly.rest || fly.rest > now + 9)) { if (fly.still === 1) mover.reset(); const b = mover.push(a.getImageData(0, 0, 3 * FACE, FACE).data, 3); if (b && !mate(b) && armed()) { aim(b.left, b.up, ""); if (++fly.row > 2) { fly.row = 0; fly.rest = now + 4; } } }   // three in a row, and it goes on: a slipgate moves for ever
-    view.draw(atlas, atlas);
+    if (!hurried(fly, 60)) view.draw(atlas, atlas);
     // the eye gets used to the light: slowly, so that it is not itself taken for something moving
     if (!fly.still) { const d = a.getImageData(0, 0, FACE, FACE).data; let sum = 0; for (let i = 0; i < d.length; i += 64) sum += d[i] + d[i + 1] + d[i + 2]; const mean = sum / (3 * d.length / 64); fly.gain = Math.max(1, Math.min(8, fly.gain * Math.pow(70 / Math.max(2, mean), 0.05))); }   // and not while it stands and listens for what moves
     // the bump reflex: not the brain's
@@ -253,11 +255,17 @@ function hands(h) {
 }
 /** The game as anybody would see it from there, on the canvas fly.window, for who plays there: no more than thirty times a second. */
 function sight() {
-    const to = fly.window, t = performance.now(); if (!to || !ready() || t - (fly.drawn || 0) < 32) return; fly.drawn = t; const ratio = SCR.devicePixelRatio || 1, w = Math.min(to.width, VID.mainwindow.width), h = Math.min(Math.round(w * to.height / to.width), VID.mainwindow.height), tall = h / w, e = fly.eye || { ...Climb.upright(me.angles[1]), eye: [0, 0, me.tall] }, g = to.getContext("2d");
-    aside({ x: 0, y: VID.height - h / ratio, width: w / ratio, height: h / ratio }, 1, tall, V.gamma.value, () => {
+    const t = performance.now(); if (!ready()) return; if (fly.window && t - (fly.drawn || 0) >= 32) { fly.drawn = t; gunsight(fly.window); fly.frames = (fly.frames || 0) + 1; }
+    // 2026-12-28 -- and for the highlights (ui/flyReel.mjs): so many times a second of the game, and fewer where the game goes slower than life
+    const now = SV.server.time, L = fly.lens; if (!L || L.off || window.flyQuake.fast || (now >= L.t && now - L.t < L.each)) return; const real = (t - L.at) / 1000, went = now - L.t; if (went > 0 && went < 2 && real > 0) L.each = Math.max(1 / 12, Math.min(0.4, L.each * 0.8 + 0.2 / 12 / Math.min(1, Math.max(0.2, went / real)))); L.t = now; L.at = t; gunsight(L.canvas, false); L.took(now);
+}
+/** plain: with its health and its shots; without, for a replay: brighter, for it is seen small and Quake is dark. */
+function gunsight(to, plain = true) {
+    const ratio = SCR.devicePixelRatio || 1, w = Math.min(to.width, VID.mainwindow.width), h = Math.min(Math.round(w * to.height / to.width), VID.mainwindow.height), tall = h / w, e = fly.eye || { ...Climb.upright(me.angles[1]), eye: [0, 0, me.tall] }, g = to.getContext("2d");
+    aside({ x: 0, y: VID.height - h / ratio, width: w / ratio, height: h / ratio }, 1, tall, plain ? V.gamma.value : Math.min(0.62, V.gamma.value), () => {
         const o = body(), a = fly.eye ? Climb.anglesOf(e.f, e.u) : me.angles; for (let i = 0; i < 3; i++) { R.refdef.vieworg[i] = o[i] + e.eye[i]; R.refdef.viewangles[i] = a[i]; } gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); me.seeing(R.RenderScene); g.drawImage(VID.mainwindow, 0, VID.mainwindow.height - h, w, h, 0, 0, to.width, to.height);
     }); const W = to.width, H = to.height, left = { 1: 6, 2: 6, 4: 7, 8: 7, 16: 8, 32: 8, 64: 9 }[me.gun];
-    g.fillStyle = "#fffc"; g.fillRect(W / 2 - 1, H / 2 - 5, 2, 10); g.fillRect(W / 2 - 5, H / 2 - 1, 10, 2); g.font = "700 22px system-ui, sans-serif"; g.textBaseline = "bottom"; g.fillStyle = "#000a"; g.fillRect(8, H - 38, 300, 30); g.fillStyle = "#ffd9a0"; g.textAlign = "left"; g.fillText(me.health > 0 ? `Health ${Math.round(me.health)}     Shots ${left ? me.count(left) : "-"}` : "Dead. Fire to start again.", 16, H - 11); fly.frames = (fly.frames || 0) + 1;
+    g.fillStyle = "#fffc"; g.fillRect(W / 2 - 1, H / 2 - 5, 2, 10); g.fillRect(W / 2 - 5, H / 2 - 1, 10, 2); if (!plain) return; g.font = "700 22px system-ui, sans-serif"; g.textBaseline = "bottom"; g.fillStyle = "#000a"; g.fillRect(8, H - 38, 300, 30); g.fillStyle = "#ffd9a0"; g.textAlign = "left"; g.fillText(me.health > 0 ? `Health ${Math.round(me.health)}     Shots ${left ? me.count(left) : "-"}` : "Dead. Fire to start again.", 16, H - 11);
 }
 /** 2026-12-28 -- put down at p, on its feet, turned to q: the cup's face-off. */
 function put(p, q) { fly.climb = fly.flight = fly.eye = fly.shot = null; fly.left = fly.hop = fly.nod = 0; const e = edict(); land(); ED.SetVector(e, PR.entvars.origin, p); ED.SetVector(e, PR.entvars.velocity, [0, 0, 0]); SV.LinkEdict(e, true); fly.yaw = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI; me.angles[1] = ((fly.yaw % 360) + 360) % 360; fly.walking = false; fly.until = SV.server.time + 1; fly.again = SV.server.time + 0.4 + 0.5 * Math.random(); }
@@ -276,11 +284,26 @@ if (room) {
     const pictures = Mod.LoadTextures; Mod.LoadTextures = function () { pictures.apply(this, arguments); if (Mod.loadmodel.name !== `maps/${ROOM}.bsp`) return; room.atlas.forEach((s, i) => { GL.Bind(0, Mod.loadmodel.textures[i].texturenum); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, s.w, s.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(s.rgba)); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); }); };
 }
 
+// ---- a level with more walls than WebQuake has room for the light of: it stops the game for good ("AllocBlock: full"), and after a dozen arenas a cup came to one. What finds no room shares the last corner, and the next match is elsewhere
+const lay = R.AllocBlock, crowded = new Set(); R.AllocBlock = function (surf) {
+    const w = (surf.extents[0] >> 4) + 1, h = (surf.extents[1] >> 4) + 1, A = R.allocated; for (let i = 0; i < 1024 - w; i++) { let top = 0, j = 0; for (; j < w; j++) { const v = A[i + j]; if (v + h > 1024) break; if (v > top) top = v; } if (j === w) return lay.apply(this, arguments); i += j; }
+    surf.light_s = 1024 - w; surf.light_t = 1024 - h; fly.dim = (fly.dim || 0) + 1; crowded.add(String(R.currentmodel.name).replace(/^maps\/|\.bsp$/g, ""));
+};
+
 // ---- the two of them against each other
-const CUPS = "swek.fly.cups", cup = CUP ? createCup({ cups: (() => { try { return JSON.parse(localStorage.getItem(CUPS)); } catch (e) { return null; } })() }) : null;
+const CUPS = "swek.fly.cups", LINE = "swek.fly.line", stored = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const line = BREED ? createLine({ kept: stored(LINE) }) : null, cup = line ? createCup({ flies: line.tempers }) : CUP ? createCup({ cups: stored(CUPS) }) : null;
 /** Who plays the next match takes the two places, with his habits. */
-function enter() { cup.pair.forEach((i, k) => { flies[k].temper = cup.flies[i]; }); match.names = cup.names; }
-let match = null; if (DUEL) { match = fly.match = createMatch(CUP ? { to: CUP_TO, long: CUP_LONG, rest: CUP_REST } : {}); if (cup) { match.cup = cup; enter(); } fetch("/quake/status").then((r) => r.json()).then((s) => { match.arenas = arenas(s.arenas); }).catch(() => { match.arenas = []; }); }
+function enter() { const two = match.yard >= 0 ? [cup.flies[match.yard], YARD] : cup.pair.map((i) => cup.flies[i]); two.forEach((t, k) => { flies[k].temper = t; }); match.names = two.map((t) => t.name); }
+/** FLIES THAT GET BETTER (ui/flyBreed.mjs; "-breed" in the page's address): after the final the champion plays the plain fly, and then the next generation has its cup. True: that was it for this match. */
+function generations(go) {
+    if (!line) return false; if (match.yard >= 0) { if (!match.told) { match.told = true; line.measured(match.yard, ...match.score); store(LINE, line.save()); } else if (go) { const order = [match.yard, ...cup.table().map((r) => r.i).filter((i) => i !== match.yard)]; line.next(order, Math.random); store(LINE, line.save()); cup.renew(line.tempers); match.yard = -1; match.told = false; enter(); } return true; }
+    if (go && cup.champion >= 0) { match.yard = cup.champion; enter(); return true; } return false;
+}
+/** Another cup now, with whoever has come (ui/flyCupGuests.mjs). */
+if (cup && !line) fly.newCup = () => { cup.renew(match.four ? match.four() : cup.flies); match.over = true; match.ended = SV.server.time - match.rest; match.skip = true; };
+if (line) fly.anew = () => { line.reset(); store(LINE, line.save()); cup.renew(line.tempers); match.yard = -1; match.told = false; match.over = true; match.ended = SV.server.time - match.rest; enter(); };
+let match = null; if (DUEL) { match = fly.match = createMatch(line ? { to: CUP_TO, long: CUP_LONG, rest: 3 } : CUP ? { to: CUP_TO, long: CUP_LONG, rest: CUP_REST } : {}); if (cup) { match.cup = cup; match.line = line; match.yard = -1; enter(); } fetch("/quake/status").then((r) => r.json()).then((s) => { match.arenas = arenas(s.arenas); }).catch(() => { match.arenas = []; }); }
 /** Whose places they are, as the page's player sees it. */
 const names = () => { const n = match.names || NAMES; return [fly.driving ? n[0] : "You", fly.other.driving ? n[1] : "A friend"]; };
 /** A FACE-OFF, a rule of the cup's (ui/flyCup.mjs): two flies that have not had each other in sight for APART seconds are brought together: one is put down in clear sight of the other, on the same floor. Without it they hardly met: in 105 seconds of the game
@@ -289,7 +312,8 @@ let met = 0; const APART = 12; function faceOff(now) {
     if (now < met || fly.meets()) met = now; if (now - met < APART || match.over || !flies.every((f) => f.driving && f.alive())) return; met = now - APART + 1; const [a, b] = Math.random() < 0.5 ? flies : [...flies].reverse(), e = [FIRST, SECOND][flies.indexOf(a)].edict(), lo = [-16, -16, -24], hi = [16, 16, 32], go = (p, q) => SV.Move(p, lo, hi, q, SV.move.nomonsters, e), o = a.placed(), foot = go(o, [o[0], o[1], o[2] - 600]).endpos; if (SV.PointContents([foot[0], foot[1], foot[2] - 20]) !== Mod.contents.empty) return; const at = [foot[0], foot[1], foot[2] + 1], turn = Math.random() * 6.28; if (go(at, at).startsolid === true) return;
     for (const far of [380, 280, 200]) for (let i = 0; i < 12; i++) { const w = turn + i * Math.PI / 6, p = [at[0] + far * Math.cos(w), at[1] + far * Math.sin(w), at[2]], t = go(at, p); if (t.startsolid === true || t.fraction < 1) continue; const d = go(p, [p[0], p[1], p[2] - 200]).endpos; if (at[2] - d[2] > 40 || SV.PointContents([d[0], d[1], d[2] - 20]) !== Mod.contents.empty) continue; const q = [d[0], d[1], d[2] + 1]; b.put(q, at); a.put(at, q); match.faceOffs = (match.faceOffs || 0) + 1; met = now; return; }
 }
-function referee() { if (!match || !SECOND.ready()) return; const on = PR.entvars.frags, map = PR.GetString(PR.globals_int[PR.globalvars.mapname]); match.who = names(); if (cup) faceOff(SV.server.time); const go = match.step([0, 1].map((i) => SV.svs.clients[i].edict.v_float[on]), SV.server.time); if (cup && match.over) { if (!cup.last) { cup.done(match.score); if (cup.champion >= 0) try { localStorage.setItem(CUPS, JSON.stringify(cup.cups)); } catch (e) {} } else if (go) { cup.next(); enter(); } } if (go && (match.arenas || map === ROOM)) Cmd.text += `changelevel ${map === ROOM ? ROOM : after(match.arenas, map)}\n`; else if (match.arenas && match.arenas.length && map !== ROOM && !match.arenas.includes(map) && match.moved !== map) { match.moved = map; Cmd.text += `changelevel ${match.arenas[0]}\n`; } }
+const next = (map) => { let to = after(match.arenas, map); for (let k = 0; k < match.arenas.length && crowded.has(to); k++) to = after(match.arenas, to); return to; };
+function referee() { if (!match || !SECOND.ready()) return; const on = PR.entvars.frags, map = PR.GetString(PR.globals_int[PR.globalvars.mapname]); match.who = names(); if (cup) faceOff(SV.server.time); const go = match.step([0, 1].map((i) => SV.svs.clients[i].edict.v_float[on]), SV.server.time); if (match.skip && go) { match.skip = false; enter(); } else if (cup && match.over && !match.skip && !generations(go)) { if (!cup.last) { cup.done(match.score); if (cup.champion >= 0 && !line) store(CUPS, cup.cups); } else if (go) { const done = cup.champion >= 0; cup.next(); if (done && match.four) cup.renew(match.four()); enter(); } } if (go && (match.arenas || map === ROOM)) Cmd.text += `changelevel ${map === ROOM ? ROOM : next(map)}\n`; else if (match.arenas && match.arenas.length && map !== ROOM && !match.arenas.includes(map) && match.moved !== map) { match.moved = map; Cmd.text += `changelevel ${match.arenas[0]}\n`; } }
 globalThis.addEventListener?.("pagehide", () => fly.keep());
 const each = (what) => { for (const f of flies) try { f[what](); } catch (e) { f.error = String((e && e.message) || e); } }, here = FIRST.ready;
 
@@ -321,9 +345,27 @@ if (TWO) {
     };
 }
 
+/** How the game stands, for the best moments of it (ui/flyMoments.mjs). A monster is counted for whoever fired last: the game does not say whose it was. */
+let gunner = 0; fly.tally = () => { if (!ready9()) return null; const two = flies.length > 1 && SECOND.ready(), E = PR.entvars, body = (i) => SV.svs.clients[i].edict.v_float, all = flies.slice(0, two ? 2 : 1); all.forEach((f, i) => { if (f.firing) gunner = i; }); const dead = PR.globals_float[PR.globalvars.killed_monsters]; if (dead > fly.felled) all[gunner % all.length].own = (all[gunner % all.length].own || 0) + dead - fly.felled; fly.felled = dead;
+    return { t: SV.server.time, map: mapNow9(), duel: DUEL && two, final: !!(cup && cup.final), over: !!(match && match.over), winner: match ? match.winner : -1, flies: all.map((f, i) => ({ name: match ? (match.names || NAMES)[i] : two ? NAMES[i] : "The fly", health: body(i)[E.health], kills: DUEL ? body(i)[E.frags] : f.own || 0 })) }; };
+const ready9 = FIRST.ready, mapNow9 = () => PR.GetString(PR.globals_int[PR.globalvars.mapname]);
+
+// ---- how fast it goes
+/** 2026-12-28 -- A browser slows the timers of a page nobody sees to one a second, and the game with them: then it is driven from here (ui/steadyClock.mjs), at its own pace. And fly.fast: as fast as this computer has time for, in steps of a thirtieth of a
+ *  second of the game, with half of the time left to the page it is in (ui/flyBreed.mjs's generations need many matches). Not while somebody plays. */
+const steady = createSteadyClock(), PACED = 1 / 30; fly.fast = false; fly.pace = 1;
+(async () => {
+    let at = performance.now(), game = 0; for (;;) {
+        await steady.pause(document.hidden ? 12 : 8); try {
+            const fast = fly.fast && here() && flies.every((f) => f.driving) && !SCR.disabled_for_loading; Host.framerate.value = fast ? PACED : 0; const t = performance.now(); if (!fast) { if (document.hidden && typeof Sys !== "undefined" && Sys.frame) Host.Frame(); at = t; game = fly.pace = 0; continue; }
+            do { const s = SV.server.time; Host.Frame(); const d = SV.server.time - s; if (d > 0 && d < 1) game += d; } while (performance.now() - t < (document.hidden ? 24 : 8) && fly.fast); const w = performance.now() - at; if (w > 3000) { fly.pace = game / w * 1000; at = performance.now(); game = 0; }
+        } catch (e) { fly.error = String((e && e.message) || e); }
+    }
+})();
+
 // ---- on WebQuake's page
-const update = SCR.UpdateScreen;
-SCR.UpdateScreen = function () { try { wear(); } catch (e) { fly.face = String((e && e.message) || e); } if (here() && !SCR.disabled_for_loading) { each("think"); each("sight"); } return update.apply(this, arguments); };
+const update = SCR.UpdateScreen, shown = {};
+SCR.UpdateScreen = function () { try { wear(); } catch (e) { fly.face = String((e && e.message) || e); } if (here() && !SCR.disabled_for_loading) { each("think"); each("sight"); if (hurried(shown, 100)) return; } return update.apply(this, arguments); };
 const move = CL.BaseMove;
 CL.BaseMove = function () { move.apply(this, arguments); if (TWO) seat(); each("steer"); try { referee(); } catch (e) { fly.error = String((e && e.message) || e); } };
 const harm = V.ParseDamage;

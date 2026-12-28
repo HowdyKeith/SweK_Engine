@@ -5,8 +5,9 @@
 // ASKS: a page that sees something is on writes "want" to the page that shows it, that one answers with an offer, and it with an answer, one letter each way, so nothing has to arrive in order. What does
 // not come within WAIT is asked for the slow way. A fly in a game says a few numbers with it, `fly`, for the big fly on the pedestal (2026-12-28, world/townFlyStand.mjs's tellOf). THE TWO COMPUTERS SEE EACH OTHER'S INTERNET ADDRESS, as with any direct video, and to learn their own they ask a public server (STUN, Google's, as this
 // engine's other calls do); the panel says so. Every offer carries a sound track, silent or not, so that ticking the microphone changes nothing between them.
-// 2026-12-28 -- where a friend may play along (ui/flyQuakeHands.mjs), the same connection carries short words both ways: `place` of what is shown hears them, and the friend's page has `may`, what it was told last, and play(). Gate: tools/ship/screenLink-selfcheck.mjs.
+// 2026-12-28 -- where a friend may play along (ui/flyQuakeHands.mjs), the same connection carries short words both ways: `place` of what is shown hears them, and the friend's page has `may`, what it was told last, `cup`, how the flies' cup stands (ui/flyCupGuests.mjs), and play(). Gate: tools/ship/screenLink-selfcheck.mjs.
 "use strict";
+import { toldCup } from "./flyCupGuests.mjs";
 
 export const WAIT = 12000, GATHER = 2500, LOST = 8000, SHAKY = 5000, STALE = 2500;   // ms: for a direct link to stand; for a page to learn its own addresses; without a picture before it is called lost; of a broken link before it is asked for anew; before what was last said of a fly no longer holds
 export const EACH = 2.5e6, ALL = 9e6, LEAST = 3e5;   // bits a second: what one friend gets, what leaves this computer at the most, and never less than
@@ -38,18 +39,18 @@ export function createScreenLink({ Peer = globalThis.RTCPeerConnection, clock = 
     function alone() { for (const n of [...peers.keys()]) { const e = peers.get(n); peers.delete(n); part(n, e); } slow.clear(); post = post.filter((l) => l.kind !== "offer"); }
     // ---- a friend shows something
     function drop(bye) { if (!seen) return; const s = seen; seen = null; close(s.pc); if (bye) write(s.by, s.id, "bye"); onTheirs(null); }
-    function ask() { const s = seen; close(s.pc); s.pc = s.line = null; s.may = ""; s.way = ""; s.at = clock(); s.shaky = 0; if (Peer) write(s.by, s.id, "want"); else crawl(); }
+    function ask() { const s = seen; close(s.pc); s.pc = s.line = null; s.may = ""; s.cup = null; s.way = ""; s.at = clock(); s.shaky = 0; if (Peer) write(s.by, s.id, "want"); else crawl(); }
     async function answer(l) {
         const s = seen; if (!s || !Peer || s.way === "slow" || s.way === "lost") return; close(s.pc); const pc = s.pc = new Peer({ iceServers: STUN }), still = () => seen === s && s.pc === pc;
         pc.ontrack = (e) => { if (!still()) return; const from = (e.streams && e.streams[0]) || null; if (from) s.stream = from; else { s.stream = s.stream || new MediaStream(); s.stream.addTrack(e.track); } onTheirs(s); };
-        pc.ondatachannel = ({ channel: c }) => { if (!still() || c.label !== "hands") return; s.line = c; c.onmessage = (m) => { if (still() && MAY.has(m.data) && s.may !== m.data) { s.may = m.data; onTheirs(s); } }; c.onclose = () => { if (still() && s.line === c) { s.line = null; s.may = ""; onTheirs(s); } }; };
+        pc.ondatachannel = ({ channel: c }) => { if (!still() || c.label !== "hands") return; s.line = c; c.onmessage = (m) => { if (!still()) return; if (MAY.has(m.data)) { if (s.may !== m.data) { s.may = m.data; onTheirs(s); } } else { const c9 = toldCup(m.data); if (c9) { s.cup = c9; onTheirs(s); } } }; c.onclose = () => { if (still() && s.line === c) { s.line = null; s.may = ""; s.cup = null; onTheirs(s); } }; };
         pc.onconnectionstatechange = () => { if (!still()) return; const c = pc.connectionState; if (c === "connected") { s.way = "direct"; s.shaky = 0; s.stood = true; onTheirs(s); } else if (c === "failed") broken(s); else if (c === "disconnected") s.shaky = clock(); };
         try { await pc.setRemoteDescription({ type: "offer", sdp: l.sdp }); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc, gather); } catch (x) { if (still()) crawl(); return; } if (still()) write(s.by, s.id, "answer", pc.localDescription.sdp);
     }
     /** A link that stood once is worth asking for again; one that never did is not. */
     function broken(s) { if (seen !== s) return; if (s.stood) { s.stood = false; s.stream = null; ask(); onTheirs(s); } else crawl(); }
     async function crawl() {
-        const s = seen; if (!s || s.way === "slow") return; close(s.pc); s.pc = s.line = null; s.may = ""; s.stream = null; s.way = "slow"; write(s.by, s.id, "slow"); onTheirs(s); let after = 0, last = clock();
+        const s = seen; if (!s || s.way === "slow") return; close(s.pc); s.pc = s.line = null; s.may = ""; s.cup = null; s.stream = null; s.way = "slow"; write(s.by, s.id, "slow"); onTheirs(s); let after = 0, last = clock();
         while (seen === s) {
             let g = {}; try { g = (await next({ id: s.id, after })) || {}; } catch (e) { await pause(1000); } if (seen !== s) return;
             if (g.picture) { after = g.n; last = clock(); s.way = "slow"; s.picture = g.picture; onTheirs(s); } else { await pause(g.over ? 400 : 60); if (seen !== s) return; if (clock() - last > lost) { last = clock(); if (s.way !== "lost") { s.way = "lost"; onTheirs(s); } write(s.by, s.id, "slow"); } }
