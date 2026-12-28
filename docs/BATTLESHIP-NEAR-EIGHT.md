@@ -48,3 +48,39 @@ No fight of the eight was without a winner. Seven did worse for the attackers on
 **What it will not say.** Any other pair, number or distance, two escorts, two ships, or the page's other options.
 
 **Cost:** 1024 fights, about two minutes in four parallel shares. The tool will be `tools/ship/battleshipNearEight.mjs`. Its output, `brain/rig-results/battleship-near-eight.json`, is committed unread, then read once with `--read`.
+
+## RESULT 2026-12-28 (read once, `node tools/ship/battleshipNearEight.mjs --read`)
+
+**Pre-round notes.** Beside the practice seeds above, seed 15 was flown when the tool was written, to pin the gate; it is not a round seed. The tool flies the practice fights exactly (48 of 48 compared). Twenty-three sabotages went red by name and are in the gate's header.
+
+**Valid: all 1024 fights.** Of 256 from each start:
+
+| start | the ship's side | the attackers | neither | the battleship lost | the escort lost | escort within 150, where both are left | within 200 | length, median |
+|---|---|---|---|---|---|---|---|---|
+| bow | 113 | 142 | 1 | 142 | 238 | 18 of 18 | 18 | 20 s |
+| beam | 155 | 99 | 2 | 100 | 145 | 89 of 110 | 107 | 24 s |
+| stern | 75 | 181 | 0 | 181 | 234 | 21 of 22 | 21 | 20 s |
+| swarm | 155 | 100 | 1 | 100 | 150 | 91 of 106 | 103 | 24 s |
+| **in all** | **498** | **522** | 4 | 523 | 767 | 219 of 256 | 249 | |
+
+**THE READINGS:**
+1. **EIGHT ARE FAIR.** The fewest wins from a start are the ship's side's 75 from the stern, where 24 are needed, and in all the attackers win 522 of 1024.
+2. **NEARLY EVERY FIGHT HAS A WINNER.** 4 of 1024 have none.
+
+**What it means, by what was written before:** with the near escort every pair of the page has a fair number:
+
+| hand | autopilot | mix | league-trained | shipped |
+|---|---|---|---|---|
+| the hand gunner's rule | 8 | 7 | 7 | 7 |
+| the trained fruit fly | **8** | 7 | 7 | 8 |
+| the trained GPU Brain | 7 | 7 | 7 | 8 |
+
+The page could fly that escort when one is chosen beside one ship, and set these numbers with it. Two things from the round before stand: the hand gunner's rule against the shipped pilot's seven leaves 81 of 1024 without a winner, and the escort overshoots 150 units more often than one time in ten. Changing the page is Keith's call.
+
+**Expectations:**
+
+| expectation | weight | came out |
+|---|---|---|
+| Reading 1 | 92 | yes |
+| Reading 2 | 98 | yes |
+| the attackers win between 420 and 660 of 1024 | 75 | yes, 522 |
