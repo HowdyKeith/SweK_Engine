@@ -8,9 +8,11 @@
 // IT HOLDS A LITTLE GUN (2026-12-27, Keith: "can we make the fly hold a little fly gun?", render/flyGun.mjs) in its right front leg, and stands on the other five; it flashes when the fly in the game shoots.
 // AND IT BEATS ITS WINGS (Keith: "will the fly wings flap as the fly in game flaps?") when the fly in the game is startled. That one has no wings, only the player's legs: but a startled fly puts up its wings and goes, so
 // this is what it would do. The beat is render/flyRealPose.mjs's, shown some thirty times slower than a fly's 200 beats a second, which nobody could see.
+// AND IT HANGS (2026-12-28, Keith: "Tilt the pedestal fly") as the fly in the game does on a wall or a ceiling (ui/flyQuake.js, ui/flyDoom.mjs): out of the top of the pedestal comes a plate of glass it holds on to, and the two of them turn over
+// together, in the air over the pedestal, as low as they can without anything going through it. Which way the fly in the game faces is left out: the big one keeps its nose to the street.
 // Pure: no picture, no fetch. world/townFlyStandWorker.mjs makes it ready off the page's thread, world/townFlyStandScene.mjs draws it. Gate: tools/ship/townFlyStand-selfcheck.mjs.
 "use strict";
-import { decodeFly, buildSkin, buildWings, growBristles } from "../render/flyRealMesh.mjs"; import { makeRig } from "../render/flyRealRig.mjs"; import { makePoser } from "../render/flyRealPose.mjs"; import { TAKEOFF } from "../render/flyBody.mjs"; import { HELD, takeUp, gunAt, muzzleAt } from "../render/flyGun.mjs";
+import { decodeFly, buildSkin, buildWings, growBristles } from "../render/flyRealMesh.mjs"; import { makeRig } from "../render/flyRealRig.mjs"; import { makePoser } from "../render/flyRealPose.mjs"; import { TAKEOFF } from "../render/flyBody.mjs"; import { HELD, takeUp, gunAt, muzzleAt } from "../render/flyGun.mjs"; import { spin } from "../ui/flyClimb.mjs";
 
 /** x, z: the middle; face: the way it looks, over the street at the big screen, so that who comes from the south-west sees the side of an eye, for a fly's eyes look sideways; plaque: the way its plaque looks; r: the pedestal; high: its top over the ground; size: metres for a millimetre of fly; close: nearer than this it is drawn with all it has; wake: farther than this it is one lump whose eyes show nothing. */
 export const STATUE = Object.freeze({ x: 10.4, z: 7.8, face: -0.05, plaque: -1, r: 3.4, high: 0.5, size: 1.7, near: 7, close: 14, wake: 28 });
@@ -46,6 +48,29 @@ function flapping(poser, pose, mid) {
 export function pair(dirs, sides, eyes, far = 5) {
     const least = Math.cos(far * Math.PI / 180); return Int32Array.from(dirs, (d, i) => { const E = eyes[sides[i]]; let best = least, k = -1; for (let j = 0; j < E.n; j++) { const c = d[0] * E.dirs[3 * j] + d[1] * E.dirs[3 * j + 1] + d[2] * E.dirs[3 * j + 2]; if (c > best) { best = c; k = j; } } return k; });
 }
+/** How the big fly leans: f, the way its nose points, and u, the way its back does, in the pedestal's own metres (x left, y up, z where it faces). up: how much of "up" there is ahead of the fly in the game, to its left and over
+ *  its back: [0, 0, 1] on a floor, [0, 0, -1] on a ceiling, [1, 0, 0] going straight up a wall; null: there is none, and it stands. dt: seconds. It turns the shortest way, no faster than LEAN degrees a second, and then its nose
+ *  back to the front, no faster than FRONT. */
+export const LEAN = 150, FRONT = 60, UPRIGHT = Object.freeze({ f: Object.freeze([0, 0, 1]), u: Object.freeze([0, 1, 0]) }), PLATE = Object.freeze({ r: STATUE.r - 0.08, thick: 0.1 });
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
+export function lean({ f, u }, up, dt) {
+    const l = Math.hypot(...(up || [])), b = l > 0.5 ? up.map((x) => x / l) : [0, 0, 1], a = [f[1], cross(u, f)[1], u[1]], by = Math.acos(Math.max(-1, Math.min(1, dot(a, b)))), most = LEAN * dt * Math.PI / 180;
+    if (by > 1e-9) { const own = cross(a, b), n = Math.hypot(...own) < 1e-6 ? [1, 0, 0] : unit(own), left = cross(u, f), axis = unit([0, 1, 2].map((k) => n[0] * f[k] + n[1] * left[k] + n[2] * u[k])), go = -Math.min(by, most); f = spin(f, axis, go); u = spin(u, axis, go); }   // right over: it rolls
+    const flat = Math.hypot(f[0], f[2]), off = Math.atan2(f[0], f[2]), back = flat < 0.2 ? 0 : -Math.sign(off) * Math.min(Math.abs(off), FRONT * dt * Math.PI / 180); if (back) { f = spin(f, [0, 1, 0], back); u = spin(u, [0, 1, 0], back); }   // straight up or down it has no front to turn to
+    if (b[2] === 1 && f[2] > 1 - 1e-9 && u[1] > 1 - 1e-9) return UPRIGHT; f = unit(f); const k = dot(f, u); return { f, u: unit(u.map((x, i) => x - k * f[i])) };
+}
+/** Where the middle of the plate's top is then, over the middle of the pedestal's: the fly stays over it, and the lowest of everything (`hull`, below) just clear of it. When it stands the plate is inside the pedestal, and it is out of it when the fly leans by 23 degrees. */
+const WAIST = 1.5, AIR = 0.12;
+export function aloft({ f, u }, hull) {
+    if (u[1] === 1) return [0, 0, 0]; const left = cross(u, f); let low = -PLATE.r * Math.sqrt(Math.max(0, 1 - u[1] * u[1])) - Math.max(0, PLATE.thick * u[1]); for (let i = 0; i < hull.length; i += 3) low = Math.min(low, hull[i] * left[1] + hull[i + 1] * u[1] + hull[i + 2] * f[1]); const out = Math.min(1, 12 * (1 - u[1]));
+    return [-WAIST * u[0], -low - PLATE.thick * (1 - out) + AIR * out, -WAIST * u[2]];
+}
+/** Of so many corners (lists of three places a corner) those that stick out furthest, one for each of 300 ways. */
+export function outmost(lists) {
+    const ways = Array.from({ length: 300 }, (_, i) => { const y = 1 - (i + 0.5) / 150, r = Math.sqrt(1 - y * y), a = i * 2.399963; return [r * Math.cos(a), y, r * Math.sin(a)]; }), far = new Float64Array(300).fill(-Infinity), at = new Float32Array(900);
+    for (const P of lists) for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 300; k++) { const d = P[i] * ways[k][0] + P[i + 1] * ways[k][1] + P[i + 2] * ways[k][2]; if (d > far[k]) { far[k] = d; at[3 * k] = P[i]; at[3 * k + 1] = P[i + 1]; at[3 * k + 2] = P[i + 2]; } }
+    const seen = new Set(), out = []; for (let k = 0; k < 300; k++) { const p = [at[3 * k], at[3 * k + 1], at[3 * k + 2]], key = p.join(); if (!seen.has(key)) { seen.add(key); out.push(...p); } } return Float32Array.from(out);
+}
 /** Fewer triangles for who is far off: all corners in one little cube become one. */
 export function coarser({ position, normal, color, index }, cell) {
     const N = position.length / 3, seen = new Map(), to = new Uint32Array(N), P = [], M = [], C = [], n = []; for (let v = 0; v < N; v++) { const key = [0, 1, 2].map((k) => Math.floor(position[3 * v + k] / cell)).join(); let i = seen.get(key); if (i === undefined) { i = n.length; seen.set(key, i); n.push(0); P.push(0, 0, 0); M.push(0, 0, 0); C.push(0, 0, 0); } to[v] = i; n[i]++; for (let k = 0; k < 3; k++) { P[3 * i + k] += position[3 * v + k]; M[3 * i + k] += normal[3 * v + k]; C[3 * i + k] += color[3 * v + k]; } }
@@ -62,7 +87,7 @@ export function simpler({ position, normal, index }, { of, n }) {
 }
 const RED = [0.352, 0.0116, 0.0024];
 
-/** The whole fly, standing, in metres, z ahead, x left, y up, five feet on 0 and round the middle, a gun in the sixth: { body, mid, thin, far, hair, wings, eyes: { ..., of, dirs, sides, top }, few } (mid and thin: with fewer triangles; far: thin with its eyes and wings in it; wings: each { film, veins, few }, folded; flap: how they move; few: the eyes with one corner a lens; muzzle: where the barrel ends; slip: how far, in mm, the foot is from the grip), geometry as { position, normal, color, index }. json, buffer: vendor/flybody's two files. */
+/** The whole fly, standing, in metres, z ahead, x left, y up, five feet on 0 and round the middle, a gun in the sixth: { body, mid, thin, far, hair, wings, eyes: { ..., of, dirs, sides, top }, few } (mid and thin: with fewer triangles; far: thin with its eyes and wings in it; wings: each { film, veins, few }, folded; flap: how they move; few: the eyes with one corner a lens; muzzle: where the barrel ends; hull: the corners that stick out furthest, the wings wherever they beat; slip: how far, in mm, the foot is from the grip), geometry as { position, normal, color, index }. json, buffer: vendor/flybody's two files. */
 export function standing(json, buffer) {
     const fly = decodeFly(json, buffer), rig = makeRig(json), poser = makePoser(rig), pose = poser.poseOf("rest", 0), slip = takeUp(rig, pose), { rows, wingRows } = poser.partsOf(pose), feet = Object.entries(rig.feet).filter(([n]) => n !== HELD.leg).map(([, f]) => [0, 1, 2].map((r) => rows[12 * f.body + 4 * r] * f.point[0] + rows[12 * f.body + 4 * r + 1] * f.point[1] + rows[12 * f.body + 4 * r + 2] * f.point[2] + rows[12 * f.body + 4 * r + 3]));
     const mid = [0, 1].map((k) => (Math.min(...feet.map((f) => f[k])) + Math.max(...feet.map((f) => f[k]))) / 2), wing = { [rig.index.wing_left]: 0, [rig.index.wing_right]: 12 };
@@ -78,7 +103,8 @@ export function standing(json, buffer) {
     const join = (a, b) => { const o = {}, n = a.position.length / 3; for (const k of ["position", "normal", "color", "index"]) { o[k] = new a[k].constructor(a[k].length + b[k].length); o[k].set(a[k]); o[k].set(b[k], a[k].length); } for (let i = a.index.length; i < o.index.length; i++) o.index[i] += n; return o; }, whole = join(body, veins);
     const mm = eye.position.map((x) => x / STATUE.size), L = lensesOf(mm, eye.normal, eye.index), sides = new Uint8Array(L.n), top = new Float32Array(L.of.length); L.of.forEach((l, v) => { if (l < 0) return; sides[l] = eye.position[3 * v] > 0 ? 0 : 1; const d = L.dirs[l]; top[v] = 0.55 + 0.45 * Math.max(0, d[0] * eye.normal[3 * v] + d[1] * eye.normal[3 * v + 1] + d[2] * eye.normal[3 * v + 2]) ** 6; });   // a lens is brightest in its middle
     const few = simpler(eye, L), red = { ...few, color: few.color.map((_, i) => RED[i % 3]) }, thin = coarser(whole, 0.055 * STATUE.size), town = (p) => [(p[1] - mid[1]) * STATUE.size, p[2] * STATUE.size, (p[0] - mid[0]) * STATUE.size], g = gunAt(HELD.at, HELD.way), arm = { position: new Float32Array(g.position.length), normal: new Float32Array(g.normal.length), color: g.color, index: g.index }; for (let i = 0; i < g.position.length; i += 3) { arm.position.set(town(g.position.subarray(i, i + 3)), i); arm.normal.set([g.normal[i + 1], g.normal[i + 2], g.normal[i]], i); }
-    return { body: join(body, arm), mid: join(coarser(body, 0.026 * STATUE.size), arm), thin: join(coarser(body, 0.055 * STATUE.size), arm), far: join(join(thin, red), arm), muzzle: town(muzzleAt(HELD.at, HELD.way)), slip, few, hair, wings, flap: flapping(poser, pose, mid), eyes: { ...eye, of: L.of, dirs: L.dirs.map(([x, y, z]) => [z, x, y]), sides, top }, feet: feet.map((f) => [(f[1] - mid[1]) * STATUE.size, f[2] * STATUE.size, (f[0] - mid[0]) * STATUE.size]) };   // dirs: as ui/flyTv.mjs has them, x ahead, y left, z up
+    const flap = flapping(poser, pose, mid), far = join(join(thin, red), arm), swept = flap.ways.flatMap((list, w) => list.map((m) => { const P = wings[w].few.position, o = new Float32Array(P.length); for (let i = 0; i < P.length; i += 3) for (let r = 0; r < 3; r++) o[i + r] = m[r] * P[i] + m[4 + r] * P[i + 1] + m[8 + r] * P[i + 2] + m[12 + r]; return o; })), tips = swept.map((P) => outmost([P]));
+    return { hull: outmost([far.position, ...tips]), body: join(body, arm), mid: join(coarser(body, 0.026 * STATUE.size), arm), thin: join(coarser(body, 0.055 * STATUE.size), arm), far, muzzle: town(muzzleAt(HELD.at, HELD.way)), slip, few, hair, wings, flap, eyes: { ...eye, of: L.of, dirs: L.dirs.map(([x, y, z]) => [z, x, y]), sides, top }, feet: feet.map((f) => [(f[1] - mid[1]) * STATUE.size, f[2] * STATUE.size, (f[0] - mid[0]) * STATUE.size]) };   // dirs: as ui/flyTv.mjs has them, x ahead, y left, z up
 }
 
 /** What each ommatidium saw, read back out of the picture of the two eyes (ui/flyTv.mjs draws it): for a friend's fly, of whose eyes only that picture arrives. rgba: the picture, w x h; places: placeOf for the whole one, W x H. */

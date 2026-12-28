@@ -151,6 +151,8 @@ export function createDoomFly(doom, { onLook = () => {}, onJump = () => {}, rand
         if (Math.hypot(me.x - idle.x, me.y - idle.y) > 64) idle = { t, x: me.x, y: me.y }; else if (t - idle.t > 35 * 90) { idle.t = t; doom.start(); }   // the end of an episode, or a corner without a way out
     }
     Object.defineProperty(fly, "firing", { configurable: true, get: () => !!shot && !shot.left && shot.hold > 0 });
+    /** How much of "up" is ahead of it, to its left and over its back: [0, 0, 1] on the floor. For the big fly of Avatar Town. */
+    Object.defineProperty(fly, "tilt", { configurable: true, get: () => [0, -Math.sin(fly.roll * Math.PI / 180), Math.cos(fly.roll * Math.PI / 180)] });
     return Object.assign(fly, { step() {
         let me = doom.me; if (fly.climb && (!fly.driving || !fly.climbs || me.dead)) letGo(); if (fly.driving) steer(me);
         const hung = fly.climb, tilted = !!hung || fly.roll > 0; if (hung) hang(me); doom.tick(!tilted); if (hung) settle(me);

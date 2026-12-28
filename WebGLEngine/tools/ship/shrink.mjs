@@ -115,8 +115,10 @@ export function hunt(test, { runs = 200, seed = 1, ms = 4000, tries = 4000, each
 const say = (v) => { let s; try { s = v instanceof Float32Array || v instanceof Float64Array || v instanceof Uint32Array ? "[" + [...v].join(",") + "]" : JSON.stringify(v, (k, x) => (typeof x === "number" && !Number.isFinite(x) ? String(x) : x)); } catch (e) { s = String(v); } s = s === undefined ? String(v) : s; return s.length > 300 ? s.slice(0, 297) + "..." : s; };
 /** One case in words: what was drawn, in order, then what the test had to say of it. */
 export const tell = ({ why, shown }) => (shown.length > 40 ? `(${shown.length - 40} more before these) ` : "") + (shown.length ? shown.slice(-40).map(([k, v]) => (/^(int|num|bool|pick|list|text|json|all)$/.test(k) ? "" : k + " = ") + say(v)).join(", ") : "nothing drawn") + " -- " + why;
-/** Read when the first row is reached, and only then: a gate that uses this takes these three and refuses any other. */
-let given = null; const asked = (name) => (given ??= parseOrExit("shrink", { values: { "--replay": "string", "--runs": "number", "--seed": "number" } }).values)["--" + name];
+/** Read when the first row is reached, and only then: a gate that uses this takes these three, and with takes() its own, and refuses any other. */
+let given = null; const asked = (name) => (given ??= takes().values)["--" + name];
+/** For a gate with options of its own: they are read together with these three, so that neither refuses the other's. Called before the first holds(). Gives parseOrExit's { values, flags }. */
+export function takes({ tag = "shrink", values = {}, flags = [] } = {}) { const cli = parseOrExit(tag, { values: { "--replay": "string", "--runs": "number", "--seed": "number", ...values }, flags }); given = cli.values; return cli; }
 /** A row of a gate. ok(name, whether, words) is the gate's own. */
 export function holds(ok, name, test, options = {}) {
     const one = asked("replay"); if (one !== undefined) { const r = replay(test, one, options); ok(name, !r.failed, "only the case " + one + ": " + (r.failed ? tell(r) : "it does not fail this row")); return !r.failed; }
