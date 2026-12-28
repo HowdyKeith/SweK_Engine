@@ -115,3 +115,15 @@ Wins of 256 from bow, beam, stern and swarm, and of 1024 in all:
 **Expectations against the result:** readings 1 to 4 were forecast at 68, 88, 97 and 97, and all came.
 
 **What follows, as written before:** the page could fly two escorts beside one ship by the near rule too, and set these twelve numbers with them. That is Keith's call. The page is not changed.
+
+## KEITH'S CALL (2026-12-28): "Put it on the page"
+
+`space-battleship.html` flies two escorts beside one ship by the near rule, each by a pilot of its own, and choosing them sets the round's twelve numbers where one hand works all the guns:
+
+| hand | autopilot | mix | league-trained | shipped |
+|---|---|---|---|---|
+| RULE | 8 | 8 | 10 | 7 |
+| FIX | 8 | 8 | 10 | 8 |
+| GPUNET | 8 | 8 | 10 | 8 |
+
+The gunners stay the pair's own. A link that names no number gets the same. One escort is as it was; three or more, or any beside two ships, go where the attackers go, and no fair number is known for them. `tools/ship/battleshipPage-selfcheck.mjs` holds the twelve as the round's own fights.

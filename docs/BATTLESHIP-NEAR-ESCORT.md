@@ -170,6 +170,6 @@ Asked whether the near escort and its twelve numbers should go on the battleship
 
 - **Whichever of the hand, the pilot and the escort is picked last,** and by a link that names no number. A number picked by hand stays while the pair's own does.
 - **It takes the place of the ten of the shipped pilot's** that one escort set since the day before.
-- **Without an escort, with more than one, or beside two ships** the escorts and the numbers are as they were.
+- **Without an escort, with more than one, or beside two ships** the escorts and the numbers are as they were. (Two beside one ship stay by it too since the same day, with twelve numbers of their own: `docs/BATTLESHIP-TWO-ESCORTS.md`.)
 - **The escort is the near one with any gunners and options,** but the numbers are set only where one hand works all the guns, and not under the navigation layer. Rocks were not flown with it.
 - **Its card and its window name it,** and the window shows what it does on its way back too.

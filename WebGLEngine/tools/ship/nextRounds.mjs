@@ -6943,7 +6943,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "battleship-two-escorts",
-        blocker: "DONE -- read 2026-12-28 (docs/BATTLESHIP-TWO-ESCORTS.md, RESULT): valid; with two escorts that stay by their ship all twelve pairs are fair, nearly every fight has a winner and the escorts stay within 200 units; today's four are not fair (the attackers win 0 to 131 of 1024). Whether the page flies them is Keith's call",
+        blocker: "DONE -- read 2026-12-28 (docs/BATTLESHIP-TWO-ESCORTS.md, RESULT): valid; with two escorts that stay by their ship all twelve pairs are fair, nearly every fight has a winner and the escorts stay within 200 units; today's four are not fair (the attackers win 0 to 131 of 1024). ON THE PAGE since the same day (Keith: \"Put it on the page\"), for two escorts beside one ship",
         what: "One escort beside one ship stays by it and has a fair number for every pair. Two still go where the attackers go, and on practice seeds the attackers then hardly ever win and many fights end by the clock. Two that stay by their ship have a fair number for all twelve pairs there.",
         how: "Registered: sixty-four arms at 256 seeds, no engine or page change; whether the twelve are fair, whether nearly every fight has a winner, whether today's four are not fair and whether the escorts stay by their ship, by rules written first.",
         why: "A visitor who chooses two escorts now gets a fight that the attackers hardly ever win.",
