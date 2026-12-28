@@ -113,10 +113,13 @@ export function wallTurn(positions, indices) {
 /** A new scan, standing: y up, floor at 0, walls along x and z, middle at 0 0. flip: the file is y-down (recon3d's are). found says whether a floor was found; size is wide, tall and deep.
  *  seat: the same said shortly, for a scan that stood upright: turned by so many degrees about y, then shifted by -x -z (world/roomJoin.mjs).
  *  turned is the turn that was made, a 3 x 3 matrix by rows: splats need it, for they have a way they face. */
-export function level(scan, { flip = false } = {}) {
+export function level(scan, { flip = false, seat = null } = {}) {
     let p = Float32Array.from(scan.positions), axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
     const turnAll = (f) => { p = mapPoints(p, f); axes = axes.map((a) => f(...a)); };
     if (flip) turnAll((x, y, z) => [x, -y, -z]);
+    if (seat) {   // 2026-12-28 -- a room whose plan is known (world/roomJoin.mjs's seatOf): nothing about it is guessed
+        const c = Math.cos(seat.turn * Math.PI / 180), s = Math.sin(seat.turn * Math.PI / 180); turnAll((x, y, z) => [x * c + z * s, y, z * c - x * s]); p = mapPoints(p, (x, y, z) => [x - seat.x, y, z - seat.z]); const b = box(p); return { positions: p, colors: scan.colors, indices: scan.indices, splats: scan.splats, turned: [0, 1, 2].map((r) => axes.map((a) => a[r])), found: true, seat, size: [b.size[0], Math.max(0, b.max[1]), b.size[2]] };
+    }
     const floor = findFloor(p); if (floor) turnAll(upright(floor.up));
     const t = wallTurn(p, scan.indices); if (t) { const c = Math.cos(t), s = Math.sin(t); turnAll((x, y, z) => [x * c + z * s, y, z * c - x * s]); }
     let b = box(p); const base = floor ? findFloorHeight(p, b) : b.min[1], mx = (b.min[0] + b.max[0]) / 2, mz = (b.min[2] + b.max[2]) / 2;

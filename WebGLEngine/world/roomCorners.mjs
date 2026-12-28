@@ -53,7 +53,8 @@ export function ears(c) {
 const WOOD = [0.63, 0.48, 0.34], WALL = [0.88, 0.86, 0.81], TOP = [0.95, 0.95, 0.93], GLASS = [0.64, 0.8, 0.92], THING = { table: [0.55, 0.38, 0.24], box: [0.5, 0.56, 0.62] };
 /** The faces: { positions, colors (sRGB, 0..1), indices }. The walls, the floor and the ceiling look inwards, the things outwards; a door is a hole. Darker towards the corners, for they are drawn as they are coloured. */
 export function roomFaces(plan) {
-    const { height, openings, things } = plan, turned = area(plan.corners) < 0, n = plan.corners.length, c = turned ? [...plan.corners].reverse() : plan.corners, positions = [], colors = [], indices = [];
+    const { height, openings, things } = plan, turned = area(plan.corners) < 0, n = plan.corners.length, c = turned ? [...plan.corners].reverse() : plan.corners, positions = [], colors = [], indices = [], parts = [], above = [];   // parts: which of the indices are which surface
+    const part = (name, f) => { const from = indices.length; f(); parts.push({ name, from, to: indices.length }); };
     const point = (p, k, m) => { positions.push(...p); for (const v of k) colors.push(clamp(v * m, 0, 1)); return positions.length / 3 - 1; }, near = (d) => 1 - 0.22 * Math.exp(-Math.max(0, d) / 0.22);
     const toWall = (x, z) => { let m = 1e9; for (let i = 0; i < n; i++) { const a = c[i], b = c[(i + 1) % n], l = len(a, b), t = clamp(((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / l / l, 0, 1); m = Math.min(m, Math.hypot(a[0] + t * (b[0] - a[0]) - x, a[1] + t * (b[1] - a[1]) - z)); } return m; };
     /** A flat thing from o along a and b (unit ways; the face looks along a x b), cut at these places. what(u, v) -> colour or null for a hole; dark(u, v) -> how light. */
@@ -62,22 +63,22 @@ export function roomFaces(plan) {
     for (const [a, b, d] of ears(c)) {   // floor and ceiling
         const P = [c[a], c[b], c[d]], k = Math.max(1, Math.ceil(Math.max(len(P[0], P[1]), len(P[1], P[2]), len(P[2], P[0])) / CELL)), at = (i, j) => [0, 1].map((m) => P[0][m] + (P[1][m] - P[0][m]) * i / k + (P[2][m] - P[0][m]) * j / k), F = [], T = [];
         for (let i = 0; i <= k; i++) { F.push([]); T.push([]); for (let j = 0; j <= k - i; j++) { const [x, z] = at(i, j), m = near(toWall(x, z)), grain = 1 + 0.05 * Math.sin(41 * Math.floor(x / 0.18)); F[i].push(point([x, 0, z], WOOD, m * grain)); T[i].push(point([x, height, z], TOP, m)); } }
-        for (let i = 0; i < k; i++) for (let j = 0; j < k - i; j++) { indices.push(F[i][j], F[i][j + 1], F[i + 1][j], T[i][j], T[i + 1][j], T[i][j + 1]); if (j < k - i - 1) indices.push(F[i + 1][j], F[i][j + 1], F[i + 1][j + 1], T[i + 1][j], T[i + 1][j + 1], T[i][j + 1]); }
-    }
+        for (let i = 0; i < k; i++) for (let j = 0; j < k - i; j++) { indices.push(F[i][j], F[i][j + 1], F[i + 1][j]); above.push(T[i][j], T[i + 1][j], T[i][j + 1]); if (j < k - i - 1) { indices.push(F[i + 1][j], F[i][j + 1], F[i + 1][j + 1]); above.push(T[i + 1][j], T[i + 1][j + 1], T[i][j + 1]); } }
+    } parts.push({ name: "floor", from: 0, to: indices.length }); part("ceiling", () => { for (const v of above) indices.push(v); });
     for (let i = 0; i < n; i++) {
         const a = c[i], b = c[(i + 1) % n], l = len(a, b), way = [(b[0] - a[0]) / l, 0, (b[1] - a[1]) / l], w = turned ? (2 * n - 2 - i) % n : i, mine = openings.filter((o) => o.wall === w).map((o) => (turned ? { ...o, from: l - o.to, to: l - o.from } : o)), lit = 0.9 + 0.1 * Math.abs(way[0]);
-        sheet([a[0], 0, a[1]], way, [0, 1, 0], steps(l, mine.flatMap((o) => [o.from, o.to])), steps(height, mine.flatMap((o) => [o.low, o.high])), (u, y) => { const o = mine.filter((q) => u > q.from && u < q.to && y > q.low && y < q.high); return o.some((q) => q.kind === "door") ? null : o.length ? GLASS : WALL; }, (u, y) => lit * near(Math.min(y, height - y, u, l - u)));
+        part("wall " + w, () => sheet([a[0], 0, a[1]], way, [0, 1, 0], steps(l, mine.flatMap((o) => [o.from, o.to])), steps(height, mine.flatMap((o) => [o.low, o.high])), (u, y) => { const o = mine.filter((q) => u > q.from && u < q.to && y > q.low && y < q.high); return o.some((q) => q.kind === "door") ? null : o.length ? GLASS : WALL; }, (u, y) => lit * near(Math.min(y, height - y, u, l - u))));
     }
     const block = (t, x0, x1, y0, y1, z0, z1, k) => {   // in the thing's own ways, its middle at 0 0
         const C = Math.cos(t.turn), S = Math.sin(t.turn), X = [C, 0, S], Z = [-S, 0, C], Y = [0, 1, 0], no = (v) => v.map((q) => -q), at = (x, y, z) => [t.x + x * C - z * S, y, t.z + x * S + z * C], dx = steps(x1 - x0), dy = steps(y1 - y0), dz = steps(z1 - z0), all = () => k;
         sheet(at(x0, y1, z0), Z, X, dz, dx, all, () => 1.08); if (y0 > 0.01) sheet(at(x0, y0, z0), X, Z, dx, dz, all, () => 0.6);
         const low = (u, v) => 0.86 * near(y0 + v); sheet(at(x0, y0, z1), X, Y, dx, dy, all, low); sheet(at(x1, y0, z0), no(X), Y, dx, dy, all, low); sheet(at(x1, y0, z1), no(Z), Y, dz, dy, all, (u, v) => 0.92 * low(u, v)); sheet(at(x0, y0, z0), Z, Y, dz, dy, all, (u, v) => 0.92 * low(u, v));
     };
-    for (const t of things) {
+    part("things", () => { for (const t of things) {
         const w = t.wide / 2, d = t.deep / 2, k = THING[t.kind]; if (t.kind !== "table" || t.low || t.high < 0.25 || w < 0.15 || d < 0.15) { block(t, -w, w, t.low || 0, t.high, -d, d, k); continue; }
         block(t, -w, w, t.high - 0.05, t.high, -d, d, k); for (const x of [-w, w - 0.07]) for (const z of [-d, d - 0.07]) block(t, x, x + 0.07, 0, t.high - 0.05, z, z + 0.07, k);
-    }
-    return { positions, colors, indices };
+    } });
+    return { positions, colors, indices, parts };
 }
 /** The same as a Wavefront OBJ with its colours, as world/roomScan.mjs reads it: so it is kept, shared, downloaded and flown in like any scan. */
 export function roomObj(plan) {

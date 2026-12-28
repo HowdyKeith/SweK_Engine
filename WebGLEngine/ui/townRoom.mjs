@@ -6,7 +6,7 @@
 // Friends in your town see the house only while you tick that they may; it is covered while everybody can see the town, like the lamps' wall. Gate: tools/ship/townRoom-selfcheck.mjs.
 "use strict";
 import * as THREE from "three";
-import { parseObj, parsePly, parseSplat, level, fit } from "../world/roomScan.mjs"; import { planOfObj, roomObj } from "../world/roomCorners.mjs"; import { STILL, after, atOf, doorsOf as plansDoors, moveOf, moved, settled, shared, undone, ways } from "../world/roomJoin.mjs"; import { unpack } from "../world/roomParcel.mjs"; import { meshObj } from "../world/roomHeadset.mjs";
+import { parseObj, parsePly, parseSplat, level as level3, fit } from "../world/roomScan.mjs"; import { planOfObj, roomObj } from "../world/roomCorners.mjs"; import { STILL, after, atOf, doorsOf as plansDoors, moveOf, moved, seatOf, settled, shared, undone, ways } from "../world/roomJoin.mjs"; import { unpack } from "../world/roomParcel.mjs"; import { glbOf, picturesOfGlb, planOfGlb, straightened } from "../world/roomPaint.mjs"; import { createPhotos } from "./roomPhotos.mjs"; import { meshObj } from "../world/roomHeadset.mjs";
 import { footprint, together, beside, snap, inHouse, toHouse, toRoom, cutDoors } from "../world/roomSolid.mjs";
 import { HOME } from "../world/townHome.mjs";
 import { UNDER, coverOf, coveredAt, cutCovered, floorOf, tellCovered, toCover } from "../world/roomFloor.mjs";
@@ -44,16 +44,16 @@ async function build(name, buffer, flip, asSplats) {
     const kind = (name.match(/\.(\w+)$/) || [])[1]?.toLowerCase();
     if (kind === "glb") {
         const { GLTFLoader } = await import("/vendor/three/jsm/loaders/GLTFLoader.js"), g = await new GLTFLoader().parseAsync(buffer.slice(0), ""), inner = new THREE.Group(), object = new THREE.Group(); inner.add(g.scene); if (flip) inner.rotation.x = Math.PI; object.add(inner); object.updateMatrixWorld(true);
-        const b = new THREE.Box3().setFromObject(object); if (b.isEmpty()) throw new Error("there is nothing to see in this file"); inner.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); const s = b.getSize(new THREE.Vector3()); return { object, size: [s.x, s.y, s.z], note: "", made: null };
+        const b = new THREE.Box3().setFromObject(object); if (b.isEmpty()) throw new Error("there is nothing to see in this file"); inner.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); const s = b.getSize(new THREE.Vector3()); return { object, size: [s.x, s.y, s.z], plan: flip ? null : planOfGlb(buffer), seat: { turn: 0, x: (b.min.x + b.max.x) / 2, z: (b.min.z + b.max.z) / 2 }, note: "", made: null };
     }
     if (!["obj", "ply", "splat"].includes(kind)) throw new Error("open a .obj, .ply, .splat or .glb file");
-    const text = kind === "obj" ? new TextDecoder().decode(buffer) : "", scan = kind === "obj" ? parseObj(text) : kind === "ply" ? parsePly(buffer) : parseSplat(buffer), made = level(scan, { flip }), geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(made.positions, 3));
+    const text = kind === "obj" ? new TextDecoder().decode(buffer) : "", scan = kind === "obj" ? parseObj(text) : kind === "ply" ? parsePly(buffer) : parseSplat(buffer), plan = flip ? null : planOfObj(text), made = level3(scan, { flip, seat: plan && seatOf(plan) }), geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(made.positions, 3));
     if (made.colors) { const c = new THREE.Color(), out = new Float32Array(made.colors.length); for (let i = 0; i < out.length; i += 3) { c.setRGB(made.colors[i], made.colors[i + 1], made.colors[i + 2], THREE.SRGBColorSpace); out[i] = c.r; out[i + 1] = c.g; out[i + 2] = c.b; } geo.setAttribute("color", new THREE.BufferAttribute(out, 3)); }
     const paint = { vertexColors: !!made.colors, color: made.colors ? 0xffffff : 0xcfc8bc }; let object;
     if (made.indices) { geo.setIndex(new THREE.BufferAttribute(made.indices, 1)); geo.computeVertexNormals(); object = new THREE.Mesh(geo, made.colors ? new THREE.MeshBasicMaterial(paint) : new THREE.MeshLambertMaterial(paint)); }
     else object = new THREE.Points(geo, new THREE.PointsMaterial({ ...paint, size: 0.025 }));
     object.name = "room"; const splats = !!made.splats && asSplats;
-    return { object, size: made.size, plan: planOfObj(text), seat: made.seat, made: made.splats ? made : null, note: [made.indices || splats ? "" : "These are points, not a surface.", made.found ? "" : "No floor was found, so it may stand crooked."].filter(Boolean).join(" ") };
+    return { object, size: made.size, plan, seat: made.seat, made: made.splats ? made : null, note: [made.indices || splats ? "" : "These are points, not a surface.", made.found ? "" : "No floor was found, so it may stand crooked."].filter(Boolean).join(" ") };
 }
 
 /** The 256 colours of the Quake on this computer, out of its pak0.pak: a level file is painted with those. */
@@ -160,9 +160,15 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
     const ofRoom = (words, key, min, max, step) => { const el = slide(words, min, max, step, () => room()?.at[key], (v) => { room().at[key] = v; }); el.querySelector("input").onchange = () => move({}); return el; };
     const pick = $("select", { ariaLabel: "Which room" }); pick.onchange = () => { picked = +pick.value; puts(); };
     const glbs = $("div"), splatBox = tick("Show as Gaussian splats", () => !!room()?.splats, async (on) => { const r = room(); if (!r || !r.made) return; if (r.drawn) { r.group.remove(r.drawn); r.drawn.userData.dispose(); r.drawn = null; } r.splats = on; await doorsOf(r); lay(); keep(); if (sharing) send(true); });
+    /** 2026-12-28 -- a photo on a wall: the room becomes a .glb that has its plan and its pictures in it, and stands where it stood. picture null: that one off again. */
+    async function paintWall(name, picture) {
+        const r = room(); if (!r || !r.plan) return; const pictures = /\.glb$/i.test(r.name) ? picturesOfGlb(r.buffer) : {}; if (picture) pictures[name] = picture; else if (!pictures[name]) return; else delete pictures[name]; const buffer = glbOf(straightened(r.plan, r.seat), pictures).buffer, was = moveOf(r.at, r.seat), old = r.seat; await use(r.name.replace(/\.\w+$/, ".glb"), buffer, { at: ({ seat }) => atOf(after(was, undone({ turn: old.turn, x: -old.x, z: -old.z })), seat), doors: r.doors, replace: picked });
+        data.roomPictures = Object.keys(pictures).join("|");
+    }
+    const photos = createPhotos({ say, plan: () => room()?.plan || null, at: () => { const r = room(), p = me(); if (!p || !r?.plan) return null; return moved(toHouse(p.x, p.z, frame()), undone(moveOf(r.at, r.seat))); }, put: (name, jpeg) => paintWall(name, jpeg), drop: (name) => paintWall(name, null) });
     const oneRoom = $("div", {}, $("label", {}, $("span", { textContent: "room" }), pick), ofRoom("turn it", "turn", -180, 180, 5), ofRoom("move it across", "x", -20, 20, 0.05), ofRoom("move it along", "z", -20, 20, 0.05), splatBox,
         row(btn("Put this room at a door", () => join())), row(btn("Quarter turn", () => move({ turn: ((room().at.turn + 270) % 360) - 180 })), btn("Turn upside down", () => { const r = room(); if (r) use(r.name, r.buffer, { flip: !r.flip, at: r.at, splats: r.splats, replace: picked }); })),
-        row(btn("Take this room out", () => { const r = room(); if (!r) return; free(r); rooms.splice(picked, 1); picked = 0; lay(); puts(); say(""); keep(); if (sharing) send(true); })));
+        row(btn("Take this room out", () => { const r = room(); if (!r) return; free(r); rooms.splice(picked, 1); picked = 0; lay(); puts(); say(""); keep(); if (sharing) send(true); })), photos.root);
     const shareBox = tick("Friends in my town may see my house", () => sharing, async (on) => {
         sharing = on; if (!on) { delete data.roomShared; await fetch("/town/house", { method: "DELETE" }).catch(() => {}); return; } invite(); await send(true); });
     const placing = $("div", { hidden: true }, sizes, oneRoom, $("p", { className: "note" }, $("b", { textContent: "The whole house" })),
@@ -174,7 +180,7 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
         row(btn("Take the whole house out", () => { turn++; clear(); lay(); puts(); say(""); keep(); if (sharing) send(true); })));
     function puts() {
         picked = Math.min(picked, Math.max(0, rooms.length - 1)); pick.replaceChildren(...rooms.map((r, i) => new Option(`${i + 1}. ${r.name}`, i))); pick.value = picked; for (const p of sliders) p();
-        placing.hidden = !rooms.length; splatBox.hidden = !room()?.made; shareBox.hidden = !yours;
+        photos.update(); placing.hidden = !rooms.length; splatBox.hidden = !room()?.made; shareBox.hidden = !yours;
     }
     /** The floor of the town's house without what lies under yours: in a file there is no shader to leave it out. */
     function cutGround(geo, root) {
@@ -244,11 +250,11 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
         try {
             const f = await fetch("/town/scan/corners/parcel", { cache: "no-store" }); if (!f.ok) throw new Error("the bridge answered " + f.status); const list = unpack(new Uint8Array(await f.arrayBuffer())), set = settled(list), headset = j.from === "headset", had = rooms.length; let { all, door } = placeFor(set); const n = turn, mine = [];
             for (const [i, q] of set.entries()) {
-                const name = (headset ? "my-room-headset" : "my-room-corners") + (set.length > 1 ? "-" + (i + 1) : "") + ".obj", put = ({ seat }) => { if (!all) all = after(moveOf(STILL, seat), undone(q.move)); return atOf(after(all, q.move), seat); };   // the first room of a house stands straight in it
-                if (n !== turn || !(await use(name, new TextEncoder().encode(roomObj(q.plan)).buffer, { at: put }))) return; mine.push({ room: rooms.at(-1), mesh: list[i].mesh, plan: q.plan });
+                const plain = new TextEncoder().encode(roomObj(q.plan)).buffer, coloured = Object.keys(list[i].pictures).length, seat0 = coloured ? seatOf(q.plan) : null, name = (headset ? "my-room-headset" : "my-room-corners") + (set.length > 1 ? "-" + (i + 1) : "") + (coloured ? ".glb" : ".obj"), put = ({ seat }) => { if (!all) all = after(moveOf(STILL, seat0 || seat), undone(q.move)); const m = after(all, q.move); return atOf(coloured ? after(m, undone({ turn: seat0.turn, x: -seat0.x, z: -seat0.z })) : m, seat); };   // the first room of a house stands straight in it
+                if (n !== turn || !(await use(name, coloured ? glbOf(straightened(q.plan, seat0), list[i].pictures).buffer : plain, { at: put }))) return; mine.push({ room: rooms.at(-1), mesh: list[i].mesh, plan: q.plan });
             }
             data.roomCorners = String(set[0].plan.corners.length); data.roomJoined = String(set.filter((q) => q.sure).length); const lost = set.some((q) => !q.sure);
-            say((set.length > 1 ? `${set.length} rooms are in your house, put together at their doors.` : headset ? "Your room is in the house, as the headset knows it." : "Your room is in the house, from its corners.") + (lost ? " One of them had no door to go by: move it into its place, or press \u201cPut this room at a door\u201d." : had && door ? " It stands at a door of the rooms you had. If that is the wrong one, press \u201cPut this room at a door\u201d." : had ? " No door of the rooms you had fits it, so it stands beside them." : "") + " The colours are made up."); if (mine.some((m) => m.mesh)) offerMesh(mine);
+            say((set.length > 1 ? `${set.length} rooms are in your house, put together at their doors.` : headset ? "Your room is in the house, as the headset knows it." : "Your room is in the house, from its corners.") + (lost ? " One of them had no door to go by: move it into its place, or press \u201cPut this room at a door\u201d." : had && door ? " It stands at a door of the rooms you had. If that is the wrong one, press \u201cPut this room at a door\u201d." : had ? " No door of the rooms you had fits it, so it stands beside them." : "") + (list.some((r) => Object.keys(r.pictures).length) ? " Its walls have their real colours." : " The colours are made up: \u201cReal colours from photos\u201d gives it its own.")); if (mine.some((m) => m.mesh)) offerMesh(mine);
         } catch (e) { say("That room could not be made: " + e.message + "."); }
     }
     /** The headset saw more than flat walls: its mesh may stand in the place of the plain room, or go back. */
@@ -309,7 +315,7 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
     button.onclick = () => { panel.hidden = !panel.hidden; button.setAttribute("aria-expanded", String(!panel.hidden)); if (!panel.hidden) { drawMaking(); puts(); look(); } };
     const ready = db.get().then(async (h) => { if (!h || rooms.length || guest) return; const n = turn; place = { ...FRESH, ...h.place }; for (const r of h.rooms) { if (n !== turn) return; await use(r.name, r.buffer, { ...r, quiet: true }); } }).catch(() => {});
     return {
-        use, join, export: glb, level, quakeFile, shut, doorway, undoDoor, move, visit, solid, frame, ready, group: stand, get rooms() { return rooms; }, get place() { return place; }, get picked() { return picked; }, pick(i) { picked = i; puts(); },
+        use, join, photos, export: glb, level, quakeFile, shut, doorway, undoDoor, move, visit, solid, frame, ready, group: stand, get rooms() { return rooms; }, get place() { return place; }, get picked() { return picked; }, pick(i) { picked = i; puts(); },
         set(more) { Object.assign(place, more); lay(); puts(); keep(); },
         async share(on) { sharing = !!on; if (on) { invite(); await send(true); } else await fetch("/town/house", { method: "DELETE" }); puts(); },
         /** Not for everybody: the town's own lamps' wall is covered at the same times. */ veil(hide) { veiled = !!hide; stand.visible = !veiled && rooms.length > 0; ground(); if (veiled) buzzer.hide(); },

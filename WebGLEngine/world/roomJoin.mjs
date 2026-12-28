@@ -17,6 +17,8 @@ export const undone = (m) => { const [x, z] = spin([-m.x, -m.z], -m.turn); retur
 /** How far a turn takes the way a to the way b, in degrees. */
 const turnOf = (a, b) => short((Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0])) * 180 / Math.PI);
 
+/** How the room of a plan is turned and shifted to stand straight about its middle: its longest wall along x or z, whichever is nearer. */
+export function seatOf(plan) { let long = 0, a = 0; plan.corners.forEach((p, i) => { const q = plan.corners[(i + 1) % plan.corners.length], l = len(p, q); if (l > long) { long = l; a = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI; } }); const turn = a - 90 * Math.round(a / 90), c = plan.corners.map((p) => spin(p, turn)), mid = (i) => (Math.min(...c.map((p) => p[i])) + Math.max(...c.map((p) => p[i]))) / 2; return { turn, x: mid(0), z: mid(1) }; }
 /** The walls of a plan where a move has put it: { a, b, l, way, out } (out: away from the room). */
 function walls(plan, m = STILL) { const c = plan.corners.map((p) => moved(p, m)), s = Math.sign(area(plan.corners)); return c.map((a, i) => { const b = c[(i + 1) % c.length], l = len(a, b), way = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return { a, b, l, way, out: [s * way[1], -s * way[0]] }; }); }
 /** Its doors: { i (which opening), wall, mid, out, wide, high }. */
