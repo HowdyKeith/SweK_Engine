@@ -223,3 +223,14 @@ has a result of that id, that one stands and this one is moved to `outbox-not-se
 
 `run --id` takes a job or request the box already knew at its last look. `run` shows what it would run and asks; the person at the box is the approval. The commit has to be in the box's own checkout. The
 result waits in the outbox until `send`, or the next `watch`, reaches GitHub.
+
+## Commits handed over as a file (2026-12-28)
+
+    node tools/ship/peerJobsCmd.mjs watch --name greener --bundles
+    node tools/ship/peerJobsCmd.mjs bundle
+
+A chat that cannot reach GitHub can hand its commits over as a `*.bundle` file. With `--bundles` the watcher looks in your Downloads folder (or the folder you name after it) on every pass, shows the branch, the
+commits and the number of files, and asks. `y` and Enter pushes, `n` leaves it; the runner goes on working meanwhile. `bundle` does the same once.
+
+Only a branch under `claude/` is pushed, only forward (nothing on GitHub is written over), and only the commit that was shown. Your checkout and the file itself are not changed. A bundle that changes `.github/`
+says so. The watcher that the SweK server starts does not look for bundles: there is no window to answer in.
