@@ -1,7 +1,8 @@
-// WebGLEngine/tools/ship/flyClimb-selfcheck.mjs -- 2026-12-28 -- the gate for the fly on a game's walls and ceilings: ui/flyClimb.mjs. In rooms made up here, by the hundred (tools/ship/shrink.mjs). In Quake itself: tools/ship/flyQuake-selfcheck.mjs.
+// WebGLEngine/tools/ship/flyClimb-selfcheck.mjs -- 2026-12-28 -- the gate for the fly on a game's walls and ceilings and in its air: ui/flyClimb.mjs, ui/flyFlight.mjs. In rooms made up here, by the hundred (tools/ship/shrink.mjs). In Quake itself: tools/ship/flyQuake-selfcheck.mjs.
 // Run: node tools/ship/flyClimb-selfcheck.mjs (about 5 s).
 "use strict";
 import * as C from "../../ui/flyClimb.mjs";
+import * as Air from "../../ui/flyFlight.mjs";
 import { holds } from "./shrink.mjs";
 
 const J = JSON.stringify; let fails = 0;
@@ -34,6 +35,19 @@ let rounds = 0; holds(ok, "!! *** THE MIDDLE OF IT IS ALWAYS ON SOMETHING ***, t
     let at = { ...TOUCH, o: [d.int(1, 399), d.int(1, 399), GAP], f: dirs(d) }; if (solid(at.o)) d.skip(); for (const [t, n] of d.list(1, 8, () => [d.int(-180, 180), d.int(1, 80)])) { at = { ...at, f: C.spin(at.f, at.n, t * Math.PI / 180) }; for (let i = 0; i < n; i++) { const was = at; at = C.creep(trace, any, firm, at, 4); if (at.how === "edge") rounds++; if (at.how === "back") at = { ...at, f: C.spin(at.f, at.n, 2.4) }; if (!firm(at.o, at.n) || solid(at.o) || at.how === "lost") { d.show("not on it", [was, at]); return false; } } }
 }, { runs: 300, ms: 15000 });
 ok("!! and it was on walls, on ceilings and over edges in all that, and seldom found no way", walls > 1000 && ceilings > 1000 && edges > 100 && backs < 0.02 * steps && rounds > 50, J({ steps, walls, ceilings, edges, backs, rounds }));
+
+console.log("how it flies");
+const sat = { floor: 0, wall: 0, ceiling: 0, falls: 0 }, long = []; let flew = 0, turnsIn = 0;
+holds(ok, "!! *** WHATEVER STANDS IN THE ROOM, IT FLIES THROUGH NOTHING, no faster than it may, and sits only where a fly would ***", (d) => {
+    const { trace, solid } = world(solids(d)), sky = d.bool(), pond = d.bool(), o0 = [d.int(1, 399), d.int(1, 399), d.pick([GAP, GAP, 60, 199.9])], n0 = o0[2] === GAP ? [0, 0, 1] : [0, 0, -1], good = (o, n) => !(sky && n[2] < -0.7) && !(pond && o[2] < 1), wet = (p) => pond && p[2] < 0.02; if (solid(o0)) d.skip();
+    const s = Air.off(dirs(d), n0, () => d.num(0, 1)), dt = d.pick([0.016, 0.033, 0.1]); let o = o0; for (let i = 0; i < 700; i++) { const was = o, { f } = Air.pose(s), r = Air.flap(trace, good, wet, s, o, dt, () => d.num(0, 1)), p = Air.pose(s); o = r.o; flew++; const fast = Math.hypot(...o.map((v, k) => v - was[k])) / dt;
+        const bad = solid(o) ? "inside" : fast > Air.SPEED + 1 ? "too fast " + fast : ![...p.f, ...p.u].every(Number.isFinite) || Math.abs(dot(p.f, p.u)) > 1e-6 || p.u[2] < 0.2 ? "askew" : ""; if (bad) { d.show(bad, [was, o, p]); return false; } if (dot(f, p.f) < 0.999) turnsIn++;
+        if (r.how === "falls") { sat.falls++; return s.t > Air.LONGEST; } if (r.how === "sat") { sat[r.n[2] > 0.7 ? "floor" : r.n[2] < -0.7 ? "ceiling" : "wall"]++; long.push(s.t); if (s.t < s.least || !good(o, r.n) || trace(o, o.map((v, k) => v - 0.3 * r.n[k])).fraction >= 1) { d.show("sits", [o, r.n, s.t, s.least]); return false; } return true; } } d.show("flies for ever", s.t); return false;
+}, { runs: 400, ms: 15000 });
+long.sort((a, b) => a - b); ok("!! and it comes down on walls, ceilings and floors, in seconds, and seldom gives up", sat.wall > 10 && sat.ceiling > 10 && sat.floor > 10 && sat.falls < 0.05 * long.length && turnsIn > 0.05 * flew && long[long.length >> 1] < 5, J({ ...sat, middle: +long[long.length >> 1].toFixed(1) }));
+{ const { trace } = world(), wall = { o: [GAP, 200, 100], n: [1, 0, 0] }, away = Air.off([0, 0, 1], wall.n, () => 0.5), up = Air.off([1, 0, 0], [0, 0, 1], () => 0.5), under = Air.off([0, 1, 0], [0, 0, -1], () => 0.5), first = (s, o) => Air.flap(trace, any, () => false, s, o, 0.05, () => 0.5).o.map((v, k) => v - o[k]), a = first(away, wall.o), b = first(up, [200, 200, GAP]), c = first(under, [200, 200, 200 - GAP]), t = { ...away, yaw: 0, pitch: 0, bank: Air.BANK }; ok("!! off it goes: away from the wall it sat on, up from the floor, down from the ceiling; and it leans into a turn to the left", a[0] > 5 && b[2] > 3 && b[0] > 3 && c[2] < -2 && c[1] > 3 && Air.pose(t).u[1] > 0.5, J([a, b, c].map((v) => v.map(Math.round)))); }
+{ const { trace } = world(), fly = (good, o, pitch, n) => { const s = { ...Air.off([1, 0, 0], [0, 0, 1], () => 0.5), pitch, t: 5, bank: 0, speed: 300 }; let r = { o, how: "on" }; for (let i = 0; i < n && r.how === "on"; i++) r = Air.flap(trace, good, () => false, s, r.o, 0.05, () => 0.5); return [r.how, r.n && r.n[2], +s.t.toFixed(1)]; };
+    const sky = fly((o, n) => n[2] > -0.7, [200, 200, 195], 60, 1), roof = fly(any, [200, 200, 195], 60, 1), never = fly(() => false, [200, 200, 100], 0, 400); ok("!! against open sky it does not hold on, against stone it does; and where it may sit nowhere it falls after some seconds", sky[0] === "on" && roof[0] === "sat" && roof[1] === -1 && never[0] === "falls" && never[2] >= Air.LONGEST && never[2] < Air.LONGEST + 0.2, J([sky, roof, never])); }
 
 console.log("how it sees");
 /** As Quake's own Vec.AngleVectors: forward and up. */

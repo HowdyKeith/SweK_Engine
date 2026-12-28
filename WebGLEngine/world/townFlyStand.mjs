@@ -8,6 +8,7 @@
 // IT HOLDS A LITTLE GUN (2026-12-27, Keith: "can we make the fly hold a little fly gun?", render/flyGun.mjs) in its right front leg, and stands on the other five; it flashes when the fly in the game shoots.
 // AND IT BEATS ITS WINGS (Keith: "will the fly wings flap as the fly in game flaps?") when the fly in the game is startled. That one has no wings, only the player's legs: but a startled fly puts up its wings and goes, so
 // this is what it would do. The beat is render/flyRealPose.mjs's, shown some thirty times slower than a fly's 200 beats a second, which nobody could see.
+// AND IT FLIES (2026-12-28) as long as that one is in the air: up off its pedestal by RISE, leaning as that one leans, its wings beating.
 // AND IT HANGS (2026-12-28, Keith: "Tilt the pedestal fly") as the fly in the game does on a wall or a ceiling (ui/flyQuake.js, ui/flyDoom.mjs): out of the top of the pedestal comes a plate of glass it holds on to, and the two of them turn over
 // together, in the air over the pedestal, as low as they can without anything going through it. Which way the fly in the game faces is left out: the big one keeps its nose to the street.
 // ON A FRIEND'S PAGE TOO (2026-12-28, Keith: "Show friends too"): of your game only the picture of the fly's eyes reaches them, so how it hangs, whether it shoots and how often it was startled goes along in five numbers (tellOf,
@@ -32,6 +33,8 @@ export function lensesOf(position, normal, index) {
     for (let v = 0; v < N; v++) { if (of[v] >= 0 || out[v] <= GROOVE) continue; const n = dirs.length, todo = [v], d = [0, 0, 0]; of[v] = n; while (todo.length) { const x = todo.pop(); for (let k = 0; k < 3; k++) d[k] += normal[3 * x + k]; for (let i = first[x]; i < first[x + 1]; i++) { const w = next[i]; if (of[w] < 0 && out[w] > GROOVE) { of[w] = n; todo.push(w); } } } const l = Math.hypot(...d); dirs.push(d.map((c) => c / l)); }
     return { of, dirs, n: dirs.length };
 }
+/** How long ago it was startled, for one that is in the air: it stays among the beats, and drops out a whole one when they are over. */
+export const onWing = (t) => (t < 0 ? 0 : t < FLAP.up + FLAP.beating - 1 / FLAP.hz ? t : FLAP.up + (t - FLAP.up) % (1 / FLAP.hz));
 /** Which of `flap.ways` the wings are at, t seconds after it was startled: up, some beats, and folded again; -1 when it is over. */
 export const FLAP = Object.freeze({ up: 0.16, beating: 1.5, down: 0.45, hz: 7 });
 export function wingsAt(t, { open, beats }) {
@@ -62,10 +65,12 @@ export function lean({ f, u }, up, dt) {
     if (b[2] === 1 && f[2] > 1 - 1e-9 && u[1] > 1 - 1e-9) return UPRIGHT; f = unit(f); const k = dot(f, u); return { f, u: unit(u.map((x, i) => x - k * f[i])) };
 }
 /** Where the middle of the plate's top is then, over the middle of the pedestal's: the fly stays over it, and the lowest of everything (`hull`, below) just clear of it. When it stands the plate is inside the pedestal, and it is out of it when the fly leans by 23 degrees. */
+export const RISE = 0.7;
 const WAIST = 1.5, AIR = 0.12;
-export function aloft({ f, u }, hull) {
-    if (u[1] === 1) return [0, 0, 0]; const left = cross(u, f); let low = -PLATE.r * Math.sqrt(Math.max(0, 1 - u[1] * u[1])) - Math.max(0, PLATE.thick * u[1]); for (let i = 0; i < hull.length; i += 3) low = Math.min(low, hull[i] * left[1] + hull[i + 1] * u[1] + hull[i + 2] * f[1]); const out = Math.min(1, 12 * (1 - u[1]));
-    return [-WAIST * u[0], -low - PLATE.thick * (1 - out) + AIR * out, -WAIST * u[2]];
+/** air: 0 with the plate, 1 without it, for a fly in the air, which stays over the middle and up by RISE. */
+export function aloft({ f, u }, hull, air = 0) {
+    if (u[1] === 1) return [0, air * RISE, 0]; const left = cross(u, f); let own = 0, low = -PLATE.r * Math.sqrt(Math.max(0, 1 - u[1] * u[1])) - Math.max(0, PLATE.thick * u[1]); for (let i = 0; i < hull.length; i += 3) own = Math.min(own, hull[i] * left[1] + hull[i + 1] * u[1] + hull[i + 2] * f[1]); low = Math.min(low, own); const out = Math.min(1, 12 * (1 - u[1]));
+    const on = 1 - air; return [-WAIST * u[0] * on, on * (-low - PLATE.thick * (1 - out) + AIR * out) + air * (RISE - own), -WAIST * u[2] * on];
 }
 /** Of so many corners (lists of three places a corner) those that stick out furthest, one for each of 300 ways. */
 export function outmost(lists) {
@@ -113,9 +118,9 @@ export function standing(json, buffer) {
 export function readBack(rgba, w, h, eyes, placeOf, W, H) {
     return eyes.map((eye, e) => Float32Array.from({ length: eye.n }, (_, k) => { const [x, y] = placeOf(e, k), q = 4 * (Math.min(h - 1, Math.floor(y * h / H)) * w + Math.min(w - 1, Math.floor(x * w / W))), g = rgba[q + 1]; return rgba[q + 2] - rgba[q] > 9 ? -1 : Math.pow(g / 255, 2.2); }));   // bluish: what is outside the fly's view
 }
-/** What a friend's big fly has to know of the fly in your game: how much of "up" is ahead of it, to its left and over its back, whether it shoots, and how often it was startled. ai-bridge/routes/town.js holds it to numbers. */
-export const tellOf = ({ tilt, firing, jumps }) => [...(tilt || [0, 0, 1]).map((x) => Math.round(1000 * x) / 1000), firing ? 1 : 0, jumps || 0];
+/** What a friend's big fly has to know of the fly in your game: how much of "up" is ahead of it, to its left and over its back, whether it shoots (1) and is in the air (2), and how often it was startled. ai-bridge/routes/town.js holds it to numbers. */
+export const tellOf = ({ tilt, firing, jumps, aloft }) => [...(tilt || [0, 0, 1]).map((x) => Math.round(1000 * x) / 1000), (firing ? 1 : 0) + (aloft ? 2 : 0), jumps || 0];
 /** The same at the friend's; null when nothing was said, as by a page or a bridge from before it: then it stands. */
-export const toldOf = (w) => (Array.isArray(w) && w.length === 5 && w.every(Number.isFinite) ? { up: w.slice(0, 3), firing: w[3] === 1, jumps: w[4] } : null);
+export const toldOf = (w) => (Array.isArray(w) && w.length === 5 && w.every(Number.isFinite) ? { up: w.slice(0, 3), firing: w[3] % 2 === 1, jumps: w[4], aloft: w[3] >= 2 } : null);
 /** What the plaque says. seeing: the name of the game the fly is in, "" when it only looks at a picture, null when there is none. */
 export const plaque = (seeing) => (seeing === null ? { title: "The fly", small: ["A fruit fly, 1,700 times its size.", "Put a fly in a game on the big screen,", "and see here what it sees."] } : { title: seeing ? `The fly in ${seeing}` : "The fly", small: ["Each lens of its eyes is as bright", seeing ? "as what the fly in the game sees there." : "as what it sees on the big screen.", "Dark: outside its view."] });

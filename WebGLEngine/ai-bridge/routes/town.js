@@ -66,7 +66,7 @@ function labOut(r, p, see, now) {
 
 // ---- the big screen
 const SCREEN = { MAIL: 8, BOX: 24, SDP: 16000, PICTURE: 400000, EVERY: 90, WAIT: 4000 }, SHOWN = new Set(["webcam", "window", "film", "pinball", "quake", "doom"]), sdpOf = (v) => (typeof v === "string" && v.length <= SCREEN.SDP && /^v=0\r?\n[\x20-\x7e\r\n]*$/.test(v) ? v : ""), manOf = (r, n) => [...r.folk.values()].find((q) => q.n === n) || null;
-const flyOf = (what, v) => ((what === "quake" || what === "doom") && Array.isArray(v) && v.length === 5 && v.every(Number.isFinite) ? [...v.slice(0, 3).map((x) => num(x, -1, 1)), v[3] ? 1 : 0, Math.floor(num(v[4], 0, 1e6))] : null);
+const flyOf = (what, v) => ((what === "quake" || what === "doom") && Array.isArray(v) && v.length === 5 && v.every(Number.isFinite) ? [...v.slice(0, 3).map((x) => num(x, -1, 1)), Math.floor(num(v[3], 0, 3)), Math.floor(num(v[4], 0, 1e6))] : null);
 /** Whoever shows something and has gone shows nothing any more; those who wait for its next picture are told. */
 function screenOff(r) { const S = r.screen; r.screen = null; if (S) for (const w of [...S.waiting]) w(null); }
 /** One page's word about the screen: what it shows to everybody, and its letters. */
