@@ -6942,6 +6942,13 @@ export const NEXT_ROUNDS = [
         why: "They are the page's last choice for the guns without a fair fight, and its list points to the worst sight for them.",
     },
     {
+        id: "battleship-near-eight",
+        blocker: "OPEN -- REGISTERED 2026-12-28 (docs/BATTLESHIP-NEAR-EIGHT.md): eight of the autopilot's attackers against the trained fruit fly at all the guns, with the escort that stays by its battleship; all four attacks; seeds 16801-17056; not yet flown",
+        what: "With the near escort eleven of the page's twelve pairs are fair. The twelfth, the autopilot's seven against the trained fruit fly, is not: they win too seldom. Eight look fair on practice seeds.",
+        how: "Registered: four arms at 256 seeds, no engine or page change; whether eight are fair and whether nearly every fight has a winner, by rules written first.",
+        why: "It is the one number missing before the page could fly the near escort for every pair.",
+    },
+    {
         id: "battleship-near-escort",
         blocker: "DONE -- read 2026-12-28 (docs/BATTLESHIP-NEAR-ESCORT.md, RESULT): with an escort that turns back 100 units from its battleship eleven of the page's twelve pairs are fair. The autopilot's seven against the trained fruit fly are not (218 of 1024, where 256 are needed); eight look fair on practice seeds and are not confirmed. Nearly every fight has a winner but the hand gunner's rule against the shipped pilot's seven (81 have none). Today's escort leaves its four unfair (79 to 252). The line for how near the escort stays, 9 in 10 within 150 units, failed in seven of the twelve; all are within 216. The page is not changed",
         what: "With one escort beside the battleship many fights end by the clock, the last attackers and the escort drifting off together, and the league-trained pilot hardly ever wins. Longer fights do not mend it. On practice seeds an escort held by its ship does, and all twelve pairs then have a fair number.",
