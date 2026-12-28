@@ -2,14 +2,14 @@
 //
 // The doom.wasm we use has no network, and so one player. But Doom can play a RECORDING, and a recording may be of a match with several: it says for every 35th of a second what each of them pressed. So here the game is given a recording of two
 // that is written while it is played: its three (DEMO1 to 3, which it shows by turns when nobody plays) get a beginning of ours in the game's memory, and before each tic what the two flies do is put where it reads next. No file of yours is changed.
-// Each looks out of its own eyes (ui/flyDoom.mjs's seatOf). They see each other as Doom's marine, green and grey: the fly's shape for Doom has not been made.
+// Each looks out of its own eyes (ui/flyDoom.mjs's seatOf), and sees the other as a fly (ui/flyDoomBody.mjs), or as Doom's marine where a WAD's marine is not the usual one.
 // RULES ADDED HERE, not a fly's brain's, as in Quake (ui/flyQuakeMatch.mjs, ui/flyCup.mjs): the game tells a fly where the other is when nothing stands between them, and it turns its gun there; and it goes to the other by the way there is
 // (ui/flyDoomMap.mjs). There are no monsters, no way out of the level, and a pistol never runs empty.
 //   createDoomPair({ wasm, wads, dress, arenas, map, random })   .seats [two places, for createDoomFly], .tick(), .begin(map), .score, .map, .level, .time
 //   createDoomRing(pair, flies, { cup, match, arenas })           who plays, for how long, and what comes next: step() after each tic
 // Gate: tools/ship/flyDoomTwo-selfcheck.mjs.
 "use strict";
-import { createDoom } from "./flyDoom.mjs"; import { lumpsOf } from "./flyDoomFace.mjs"; import { EXITS, listOf, mapsOf, readMap } from "./flyDoomMap.mjs"; import { NAMES, after } from "./flyQuakeMatch.mjs";
+import { createDoom } from "./flyDoom.mjs"; import { lumpsOf } from "./flyDoomFace.mjs"; import { poseOf } from "./flyDoomBody.mjs"; import { EXITS, listOf, mapsOf, readMap } from "./flyDoomMap.mjs"; import { NAMES, after } from "./flyQuakeMatch.mjs";
 const TAPES = ["DEMO1", "DEMO2", "DEMO3"], HEAD = 13, END = 0x80, SHOTS = 50, SECTOR = 22;
 /** What one of them presses in a tic, in the four bytes of a recording: ahead, to the right, turned (never: it is turned by hand), and fire 1, use 2, another gun 4 + 8 * its number. */
 export const pressed = (h) => [Math.max(-50, Math.min(50, Math.round(h.ahead))) & 255, Math.max(-40, Math.min(40, Math.round(h.side))) & 255, 0, (h.fire ? 1 : 0) | (h.use ? 2 : 0) | (h.gun ? 4 | (h.gun - 1) << 3 : 0)];
@@ -22,8 +22,9 @@ export function tape(wad, map) {
 export function shutExits(wad) { const v = new DataView(wad.buffer, wad.byteOffset, wad.length); let n = 0; for (const [name, at, size] of listOf(wad)) if (name === "LINEDEFS") for (let o = at + 6; o + 8 <= at + size; o += 14) if (EXITS.has(v.getInt16(o, true))) { v.setInt16(o, 0, true); n++; } return n; }
 
 export async function createDoomPair({ wasm, wads = [], dress = null, map = "" }) {
+    /** What each is about, for how the other sees it: () => ({ flying, roof, firing }). */ const about = [null, null]; let bodies = 0;
     let base = 0, tapes = [], size = 0, first = ""; const layout = (b) => { const l = lumpsOf(b); if (!l || !l.has("DEMO1")) return; tapes = TAPES.filter((t) => l.has(t)).map((t) => l.get(t).at); size = Math.max(...[...l.values()].map((x) => x.at + x.size)); first = map || mapsOf(b)[0]; shutExits(b); if (!tape(b, first)) throw new Error("this WAD has no recordings"); };
-    const doom = await createDoom({ wasm, wads, dress: (b) => { if (dress) dress(b); layout(b); } }), M = () => doom.memory, { MO, PL } = doom; base = doom.wad.byteOffset; if (!tapes.length) throw new Error("this WAD has no recordings");
+    const doom = await createDoom({ wasm, wads, dress: (b) => { if (dress) bodies += +dress(b) || 0; layout(b); } }), M = () => doom.memory, { MO, PL } = doom; base = doom.wad.byteOffset; if (!tapes.length) throw new Error("this WAD has no recordings");
     const bytes = () => new Uint8Array(M().buffer), pad = base + tapes[0] + HEAD, copies = new Set(), wadNow = () => bytes().subarray(base, base + size + 16 * 5000);
     let at = 0, players = [], level = null, name = "", tics = 0; const hands = [0, 1].map(() => ({ ahead: 0, side: 0, fire: false, use: false, gun: 0 })), keys = [new Set(), new Set()], K = doom.X, own = [null, null];
     /** Two whose bodies point back at them. */
@@ -40,11 +41,11 @@ export async function createDoomPair({ wasm, wads = [], dress = null, map = "" }
     /** Heights as they are now: doors open and lifts go down. */
     function alive() { const m = M(), me = seats[0].me, i = level.sectorAt(me.x, me.y), s0 = seats[0].room.sector - SECTOR * i, right = level.sectors.every((s, k) => m[s0 + SECTOR * k] === s[0] << 16 && m[s0 + SECTOR * k + 1] === s[1] << 16); level.live = right; if (right) level.heights = (k) => { const q = M(); return [q[s0 + SECTOR * k] / 65536, q[s0 + SECTOR * k + 1] / 65536]; }; }
     const seats = [0, 1].map((i) => {
-        const s = doom.seatOf(() => players[i]); return Object.defineProperties({ X: K, view: s.view, sight: s.sight, show() {}, hold: s.hold, drop: s.drop, turn: s.turn, tick() {}, start() {}, key: (k, on) => { k = Number(k); if (on) keys[i].add(k); else keys[i].delete(k); }, /** A friend's hands, or null. */ hands: (h) => { own[i] = h; }, get tics() { return tics; } }, { me: Object.getOwnPropertyDescriptor(s, "me"), room: Object.getOwnPropertyDescriptor(s, "room") });
+        const s = doom.seatOf(() => players[i], () => { const o = seats[1 - i], a = about[1 - i]; if (!bodies || !a || !o) return []; const m = o.me, w = M()[players[1 - i] + PL.mo] >> 2, h = own[1 - i]; return [[w + MO.frame, poseOf({ ...a(), dead: m.dead, moving: Math.hypot(m.vx, m.vy) > 30, ...(h ? { firing: h.fire } : {}), n: tics })]]; }); return Object.defineProperties({ X: K, view: s.view, sight: s.sight, show() {}, hold: s.hold, drop: s.drop, turn: s.turn, tick() {}, start() {}, key: (k, on) => { k = Number(k); if (on) keys[i].add(k); else keys[i].delete(k); }, /** A friend's hands, or null. */ hands: (h) => { own[i] = h; }, get tics() { return tics; } }, { me: Object.getOwnPropertyDescriptor(s, "me"), room: Object.getOwnPropertyDescriptor(s, "room") });
     });
     doom.before = press;
     const pair = {
-        doom, seats, get map() { return name; }, get level() { return level; }, /** Seconds of the game in this level. */ get time() { return tics / 35; },
+        doom, seats, about, /** Do they see each other as flies? */ get bodies() { return bodies > 0; }, get map() { return name; }, get level() { return level; }, /** Seconds of the game in this level. */ get time() { return tics / 35; },
         /** What Quake calls frags: shot the other, less one for each time it was itself. */ get score() { const m = M(); return [0, 1].map((i) => m[players[i] + PL.frags + 1 - i] - m[players[i] + PL.frags + i]); },
         tick() { doom.tick(false); tics++; },
         /** Another level, or the same anew: the recording ends, and the next that the game shows of its own is of that one. */
@@ -69,7 +70,7 @@ export function rivalOf(pair, i) {
 
 /** The match, and the cup if there is one (ui/flyCup.mjs), over both flies. step() after each tic; next(map) is told when there is another level to begin. */
 export function createDoomRing(pair, flies, { match, cup = null, arenas = [], onLevel = () => {}, keep = () => {} }) {
-    const enter = () => { const two = cup.pair.map((i) => cup.flies[i]); two.forEach((t, k) => { flies[k].temper = t; }); match.names = two.map((t) => t.name); }; match.cup = cup; if (cup) enter(); match.arenas = arenas; const names = () => { const n = match.names || NAMES; return [n[0], flies[1].driving ? n[1] : "A friend"]; }; match.who = names();
+    flies.forEach((f, i) => { pair.about[i] = () => ({ flying: !!f.flight, roof: !!f.climb && f.roll > 90, firing: !!f.firing }); }); const enter = () => { const two = cup.pair.map((i) => cup.flies[i]); two.forEach((t, k) => { flies[k].temper = t; }); match.names = two.map((t) => t.name); }; match.cup = cup; if (cup) enter(); match.arenas = arenas; const names = () => { const n = match.names || NAMES; return [flies[0].driving ? n[0] : "You", flies[1].driving ? n[1] : "A friend"]; }; match.who = names();
     return {
         newCup() { cup.renew(match.four ? match.four() : cup.flies); match.over = true; match.ended = pair.time - match.rest; match.skip = true; },
         step() {

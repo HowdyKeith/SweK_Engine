@@ -31,7 +31,7 @@ export const FACE = 128, TIC = 1 / 35, LOOK = 2, WALK = 42, STAND = 56, F8 = 0xc
 export const ROOM = 72, RISE = 8, STEP = 24, PACE = 5, ROLL = 360 * TIC, WING = 9, BANK = 25, SCALE = 65536;   // on the ceiling: the least height of a room, units a tic up and along, a step, degrees a tic; in the air: units a tic, and how far it leans
 const APART = 6, W = 640, H = 400, TALL = 96, TOP = (FACE - TALL) / 2, NAMES = ["ahead", "left", "right"], ASIDE = [0, 0x40000000, -0x40000000];
 // where things stand in the game's memory, in words of 4 bytes: mobj_t and player_t of Doom's source, for a 32-bit machine
-const MO = { next: 1, think: 2, x: 3, y: 4, z: 5, angle: 8, sub: 13, low: 14, top: 15, tall: 17, momx: 18, momy: 19, momz: 20, type: 22, flags: 26, health: 27, player: 33 }, PL = { mo: 0, state: 1, viewz: 6, health: 10, frags: 26, ammo: 41, kills: 53, damage: 57, bonus: 58, light: 61, gun: 63, flash: 67 }, COUNTKILL = 0x400000, WEIGHTLESS = 0x200;
+const MO = { next: 1, think: 2, x: 3, y: 4, z: 5, angle: 8, sub: 13, low: 14, top: 15, tall: 17, sprite: 9, frame: 10, momx: 18, momy: 19, momz: 20, type: 22, flags: 26, health: 27, player: 33 }, PL = { mo: 0, state: 1, viewz: 6, health: 10, frags: 26, ammo: 41, kills: 53, damage: 57, bonus: 58, light: 61, gun: 63, flash: 67 }, COUNTKILL = 0x400000, WEIGHTLESS = 0x200;
 
 /** A copy of the WAD that is inside doom.wasm, without the game being started. */
 export async function wadInside(wasm) {
@@ -68,14 +68,14 @@ export async function createDoom({ wasm, wads = [], onFrame = null, bar = false,
     function again(words) { const m = mem(), keep = words.map(([w]) => [w, m[w]]); for (const [w, v] of words) m[w] = v; held = true; asked = 0; try { X.tickGame(); } finally { held = false; const now = mem(); for (const [w, v] of keep) now[w] = v; } return pixels(); }
     const over = new Uint32Array(W * H), bare = new Uint32Array(W * H), dots = (b) => new Uint32Array(b.buffer, b.byteOffset, W * H);
     /** One player's place in the game. who(): where in memory that player is. The screen belongs to the first: to look out of another's eyes the game is told, for one picture, that the first one's body is the other's. */
-    function seatOf(who) {
+    function seatOf(who, also = () => []) {
         const body = () => mem()[who() + PL.mo] >> 2, f = (w) => mem()[w] / 65536;
         const lent = (gun) => { const p = who(), m = mem(); return p === player ? [] : [PL.mo, PL.viewz, ...(gun ? Array.from({ length: 8 }, (_, i) => PL.gun + i) : []), PL.light, PL.damage, PL.bonus].map((w) => [player + w, m[p + w]]); };
         return {
-            /** What the player would see looking 0, 90 to the left or 90 to the right, without the game going on. The pixels hold until the next call. */
-            view(aside, eye = null) { wide(true); const b = body(); return again([[b + MO.angle, mem()[b + MO.angle] + aside], ...lent(false), ...[PL.gun, PL.flash, PL.damage, PL.bonus].map((w) => [player + w, 0]), [player + PL.light, 1], ...(eye === null ? [] : [[player + PL.viewz, Math.round(eye * SCALE)]])]); },
+            /** also: words of the game's memory that are another thing while a picture is drawn (the pose of the other fly, ui/flyDoomBody.mjs). What the player would see looking 0, 90 to the left or 90 to the right, without the game going on. The pixels hold until the next call. */
+            view(aside, eye = null) { wide(true); const b = body(); return again([[b + MO.angle, mem()[b + MO.angle] + aside], ...lent(false), ...also(), ...[PL.gun, PL.flash, PL.damage, PL.bonus].map((w) => [player + w, 0]), [player + PL.light, 1], ...(eye === null ? [] : [[player + PL.viewz, Math.round(eye * SCALE)]])]); },
             /** A picture for somebody who has rolled by `roll` degrees and whose eye is as high as `eye`, with the gun: 640 x 400 dots, until the next call. */
-            sight(eye, roll) { wide(false); const at = [player + PL.viewz, Math.round(eye * SCALE)], l = lent(true); if (roll) bare.set(dots(again([...l, at, [player + PL.gun, 0], [player + PL.flash, 0]]))); const all = dots(again([...l, at])); if (!roll) return all; turned(over, bare, all, W, size ? 336 : H, roll); return over; },
+            sight(eye, roll) { wide(false); const at = [player + PL.viewz, Math.round(eye * SCALE)], l = [...lent(true), ...also()]; if (roll) bare.set(dots(again([...l, at, [player + PL.gun, 0], [player + PL.flash, 0]]))); const all = dots(again([...l, at])); if (!roll) return all; turned(over, bare, all, W, size ? 336 : H, roll); return over; },
             show(eye, roll) { if (onFrame) onFrame(new Uint8Array(this.sight(eye, roll || 1e-9).buffer)); },
             /** Where the player is, in Doom's units and units a second; angle in degrees, left is positive. */
             get me() { const b = body(), p = who(); return { x: f(b + MO.x), y: f(b + MO.y), z: f(b + MO.z), angle: (mem()[b + MO.angle] >>> 0) / 2 ** 32 * 360, vx: 35 * f(b + MO.momx), vy: 35 * f(b + MO.momy), vz: 35 * f(b + MO.momz), health: mem()[p + PL.health], kills: mem()[p + PL.kills], eye: f(p + PL.viewz), dead: mem()[p + PL.state] !== 0 }; },
