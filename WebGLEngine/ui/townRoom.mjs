@@ -192,11 +192,11 @@ export function createTownRoom({ scene, renderer, panel, button, data = {}, hous
         const g = geo.clone().applyMatrix4(root.matrixWorld), c = cutCovered({ position: g.attributes.position.array, normal: g.attributes.normal.array, color: g.attributes.color?.array || null, index: g.index && g.index.array }, covered), out = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(c)) if (a) out.setAttribute(k, new THREE.BufferAttribute(Float32Array.from(a), 3)); return out.applyMatrix4(root.matrixWorld.clone().invert());
     }
     /** 2026-12-28 -- the house as a level for Quake (world/roomLevel.mjs): { file, atlas }. It is made once, and again when something in the house has changed. palette: the game's colours, for a file. */
-    let made = null; async function level(palette = null) {
-        const key = JSON.stringify(rooms.map((r) => [r.id, r.at, r.doors])) + !!palette; if (made && made.key === key) return made.level;
+    let made = null; async function level(palette = null, game = "quake") {
+        const key = JSON.stringify(rooms.map((r) => [r.id, r.at, r.doors])) + !!palette + game; if (made && made.key === key) return made.level;
         const soups = rooms.map((r) => { const s = coloured(r.object); return { size: r.size, at: r.at, soup: r.doors.length ? { ...s, ...without(s, r.doors) } : s }; }), mine = made = { key, level: new Promise((done, fail) => {   // beside the page: it takes some seconds
             const w = new Worker(new URL("../world/roomLevelWorker.mjs", import.meta.url), { type: "module" }), no = (why) => { w.terminate(); if (made === mine) made = null; fail(new Error(why)); }; w.onerror = (e) => { e.preventDefault(); no(e.message || "it did not start"); };
-            w.onmessage = ({ data: d }) => { if (!d.ok) return no(d.why); w.terminate(); data.roomLevel = JSON.stringify(d.stats); done(d); }; w.postMessage({ rooms: soups, how: { name: data.roomGuest ? "Your host's house" : rooms.length > 1 ? "My house" : "My room", palette } });
+            w.onmessage = ({ data: d }) => { if (!d.ok) return no(d.why); w.terminate(); data.roomLevel = JSON.stringify(d.stats); done(d); }; w.postMessage({ rooms: soups, how: { name: data.roomGuest ? "Your host's house" : rooms.length > 1 ? "My house" : "My room", palette, game } });
         }) }; return mine.level;
     }
     /** What is left of the skin when the doorways are cut: of dots, the dots. */

@@ -2,24 +2,27 @@
 //
 // WHAT IS PASSED ON ARE HABITS (ui/flyCup.mjs), rules added there: NOT THE FLY'S BRAIN, which is the same in all of them. Nobody teaches them anything: a cup is played, and who wins it has children.
 // NOTHING COMES FOR FREE: who shoots again sooner aims worse (`haste` is both), or every line would end at "at once and never off", and that would be no better fly but an easier rule.
-//   first()                   the four of the cup, as generation 1
+//   FIRST                     four beginners, generation 1
 //   breed(table, random)      four from the table of a cup, best first, champion at the top: the champion itself; a child of its own; a child of it and the second; and one changed a great deal, so that they do not all end the same
 //   temperOf(habits)          what the game plays it by
 //   createLine({ kept })      the whole line: .flies, .generation, .won(table, champion) on to the next, .measured(shots, hits) how the champion did against the YARDSTICK, .log, .save()
 //   drawLine(g, w, h, line)   how each generation did, on the big screen
 // THE YARDSTICK: a cup says who is best of four, never whether the four are better than those before. So each champion also plays one match against the same plain fly, always the same, and that is what the picture shows.
+// MEASURED 2026-12-28 in LibreQuake's arenas, eyes shut and nothing drawn, or it would have taken a day: three lines of 20 to 25 generations, 533 matches in all. How many shots the champion was ahead of the plain fly, by quarters of
+// each line: -0.4, -0.1, 0.6, 1.3 (give or take 0.3 to 0.4): in the first quarter 6 matches won and 9 lost, in the last 13 and 2. What they learn is above all to take their time and hit: of a pool with every habit by itself the hasty one won 2 of
+// 31 matches; long bursts may help a little, and for the others 80 matches were too few to tell. A first try began with the cup's own four, who shoot well already, and went nowhere in 67 generations: so the first here are beginners.
 // ONE MATCH IS MOSTLY LUCK: a line that goes up over many generations says something, a step up says nothing. ui/flyQuake.js plays it (its page's address has "-breed"). Pure. Gate: tools/ship/flyBreed-selfcheck.mjs.
 "use strict";
-import { PLAIN } from "./flyCup.mjs";
 /** What a habit may be: [least, most, how far a small change goes]. */
 export const GENES = Object.freeze({ hunts: [0, 1, 0.12], haste: [0, 1, 0.12], hold: [0.3, 2.5, 0.25], wings: [0, 0.8, 0.08], shy: [0, 80, 9] });
 const KEYS = Object.keys(GENES), held = (k, v) => { const [lo, hi] = GENES[k]; return Math.round(1000 * Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : lo))) / 1000; };
 export const habitsOf = (o) => Object.fromEntries(KEYS.map((k) => [k, held(k, o && typeof o === "object" ? Number(o[k]) : NaN)]));
 const AGAIN = [2.8, 0.5], OFF = [0, 7];   // seconds until it shoots again and degrees it aims off, for haste 0 and 1
 export const temperOf = (h) => ({ name: h.name, hunts: h.hunts, again: AGAIN[0] + h.haste * (AGAIN[1] - AGAIN[0]), hold: h.hold, off: OFF[0] + h.haste * (OFF[1] - OFF[0]), wings: h.wings, shy: h.shy });
-export const FIRST = Object.freeze([["Careful", 0.4, 0.4, 1, 0.25, 50], ["Bold", 1, 0.8, 1.6, 0.05, 0], ["Good shot", 0.6, 0.1, 1, 0.15, 0], ["Restless", 0.75, 0.55, 1, 0.6, 25]].map(([name, ...v]) => Object.freeze({ name, ...Object.fromEntries(KEYS.map((k, i) => [k, v[i]])) })));
-/** Always the same, and none of the four. */
-export const YARD = Object.freeze({ ...PLAIN, name: "Plain fly" });
+/** Four beginners: they shoot soon and miss. A line that began with the cup's four had nothing left to learn (measured, above). */
+export const FIRST = Object.freeze([["Hasty", 0.7, 0.9, 1, 0.2, 20], ["Wild", 0.4, 0.75, 0.8, 0.5, 0], ["Jumpy", 0.8, 0.65, 1.2, 0.3, 50], ["Dizzy", 0.5, 0.85, 0.6, 0.4, 30]].map(([name, ...v]) => Object.freeze({ name, ...Object.fromEntries(KEYS.map((k, i) => [k, v[i]])) })));
+/** Always the same: a beginner as they are, by the rules that hold for all. */
+export const YARD = Object.freeze(temperOf({ name: "Plain fly", hunts: 0.6, haste: 0.75, hold: 1, wings: 0.3, shy: 20 }));
 const NAMES = ["Buzz", "Dot", "Zip", "Moss", "Pip", "Rye", "Fig", "Soot", "Wren", "Tuft", "Bean", "Flint", "Juno", "Mote", "Nip", "Opal", "Quill", "Rook", "Sprig", "Thorn", "Umber", "Vesper", "Wisp", "Yarrow", "Zest", "Ash", "Bramble", "Clover", "Dusk", "Ember"];
 export const nameOf = (n) => NAMES[n % NAMES.length] + (n >= NAMES.length ? " " + (1 + Math.floor(n / NAMES.length)) : "");
 
