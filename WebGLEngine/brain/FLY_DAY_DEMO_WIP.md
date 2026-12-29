@@ -8926,3 +8926,50 @@ A **late touch** is one after the first 10 s.
 - PAST's other failures: 7 early touches, in the same seven gardens as WARY's (8013, 8027, 8045, 8069, 8073, 8079, 8083), and 2 that ran out of time without touching (8029, 8072). WARY ran out of time in 10.
 - Early and late together PAST touches in 13. In 6 of them its eyes had said nothing for over a second, or never spoke (8013, 8021, 8032, 8034, 8069, 8073); in 6 they spoke 0.3 s before the touch or less (8027, 8045, 8070, 8079, 8081, 8083); in 8003 it was 0.54 s. Either way it is seeing the tree in time that fails, more than where the fly goes afterwards.
 - The practice flattered it: late touches 0 of 24 there, 6 of 60 here. These gardens were harder for WARY too, which found the source in 34 of 40 in 37 and in 34 of 60 here. They are other gardens at the same looks, so no more is made of it.
+
+## 39. STAGE 14h REGISTRATION: seeing the birch in time (2026-12-29, written after the practice of 39.2 and before any of its code is committed; Keith: "Yes", to working next on the fly seeing the birch in time)
+
+### 39.1 Why, and what is published
+
+PAST touched the birch in 13 of 60 gardens in 38. All 13 flights were flown again, the same to the tick, and what every lens saw was kept. Two things, both in how the fly sees, cover most of them:
+
+- **It is blind straight ahead.** The flow of 14a leaves out the front 15 degrees of each eye. In 8027 and 8073 a leaf stood within 7 degrees of dead ahead from 45 cm down to 9 cm, and the flow never passed 5. In 8021, 8034 and 8069 it was a leaf or a twig within 20 degrees of it.
+- **It is blind after a turn.** A turn of 0.1 s and the 0.1 s after it are flown without eyes, up to 8 cm of the way. In 8013, 8045 and 8079 the turn pointed the fly at a leaf 8 to 12 cm off.
+
+Flying fruit flies do turn away from things ahead of them: in free flight, a fly that steers at an object and does not land on it makes a saccade away from it when it is about 33 degrees wide (van Breugel and Dickinson 2012, doi 10.1242/jeb.066498). On a tether, expansion to the side brings on the turn and expansion in front the landing (Tammero and Dickinson 2002, doi 10.1242/jeb.205.18.2785); our fly has no landing. Both abstracts were read on PubMed. The detector, its numbers and the slowing are ours.
+
+### 39.2 Seen before this was written (practice, a scratch script outside the tree; eyes open, 8 looks a lens unless said)
+
+- **The detector on the kept pictures.** Slower ones, tried because what is near dead ahead spreads slowly, were worse. 14a's own, given pairs of lenses that point outward from straight ahead within 25 degrees, stood over its line 0.2 to 0.4 s before the touch in 7 of the 13.
+- **Eyes on at once after a turn:** the fly spins on the spot. Dropped.
+- **On the 7 early ones, 12 s:** touches 6 as it was, 4 with the detector, 3 with the slowing after turns, 0 with both.
+- **Both, in 24 fresh gardens:** touches 0 against PAST's 1, but the source in 20 against 22 and the middle find 6 s later. So three things were changed. (1) Picking up speed in one jump set off the escape circuit in 3 of the 24; it now gains 1 cm/s a tick, and none did. (2) Dead ahead while flying across the wind made it go all the way round again; it now goes up the wind. (3) On that climb it turned from a twig and 2 cm on was back at it; it now keeps its new way for 0.4 s.
+- **Then nothing more was changed,** and it flew in 24 more fresh gardens (seeds 182 to 215), 40 s, at the full 32 looks a lens: touches in 1 against PAST's 5, the source in 21 against 19 (five gardens won, three lost), and where both find it the middle difference is 3.9 s in PAST's favour. In open air, 6 flights, its eyes never turned it.
+
+### 39.3 What is built
+
+**AHEAD** is 38's PAST with two things added.
+
+- **It sees ahead.** The same detectors as the flow's, on pairs of lenses that lead outward from straight ahead, the inner one within 25 degrees of it. When both halves together pass 4, and neither the alarm nor the flow has turned it, it turns 90 degrees away from the half with more. If it was flying up the wind it goes round, as before. If not (a cosine of its heading to upwind under 0.5), or if it is on its climb already, it goes up the wind as when it is past, but keeps its new way for 0.4 s first.
+- **It is slow while it is blind.** In a turn and for the 0.1 s after it, it flies at 15 cm/s, and then gains 1 cm/s a tick up to its speed.
+
+### 39.4 The runs (none flown or looked at)
+
+- The birch as in 38.4, dry, eyes open at 32 looks a lens, **40 s**, in the first 60 gardens from seed 9001 whose SEES flight without a picture touches the birch within 25 s: PAST and AHEAD, 120 flights.
+- Open air, no birch, eyes open, dry, 25 s: AHEAD on seeds 9501 to 9512, 12 flights.
+
+### 39.5 Forecasts
+
+| id | forecast | how sure |
+|---|---|---|
+| A1 | AHEAD touches the birch in at least 6 gardens fewer than PAST | 78 % |
+| A2 | AHEAD touches it in at most 6 of 60 | 86 % |
+| A3 | AHEAD finds the source in no fewer gardens than PAST | 82 % |
+| A4 | AHEAD finds the source in at least 47 of 60 | 84 % |
+| A5 | Where both find it, the middle one of the differences is at most 6 s in PAST's favour | 88 % |
+| A6 | What is dead ahead turns it in at least 50 of 60 gardens | 92 % |
+| A7 | In open air its eyes turn AHEAD in at most 3 of 12 flights | 92 % |
+
+**The claim,** SEEING AHEAD PAYS: supported if A1 and A3 hold; refuted if AHEAD touches the birch in no fewer gardens than PAST; else undecided. How sure: 66 %.
+
+**What it will not say.** Which of the two additions does how much: that was seen in practice only, on seven gardens. That a fly sees with these detectors or slows like this. That it is quicker: practice says it is slower. Anything of rain. And all that 38.5 says it will not.
