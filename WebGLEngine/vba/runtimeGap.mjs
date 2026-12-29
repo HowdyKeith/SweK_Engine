@@ -906,6 +906,15 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // 2026-12-25 (the city of blocks): files 8152 -> 8154, read off recordDrift.
     // 2026-12-25 (the models the right way out): files 8154 -> 8155, read off recordDrift.
     // 2026-12-26 (every open branch merged for one publish) [files]: files 8137 -> 8530, against main's v4952. Read off recordDrift.
+    // 2026-12-27 (the bomber's six-attackers round, its command and gate): files 8530 -> 8532, read off recordDrift.
+    // 2026-12-27 (the battleship's one-escort round, its command and gate): files 8532 -> 8534, read off recordDrift.
+    // 2026-12-28 (the battleship's near-escort round: the escort's module, the command and its gate): files 8534 -> 8537, read off recordDrift.
+    // 2026-12-28 (the eight-with-the-near-escort round, its command and gate): files 8537 -> 8539, read off the gate.
+    // 2026-12-28 (the two-near-escorts round, its command and gate): files 8539 -> 8541, read off the gate.
+    // 2026-12-28 (the two-battleships round, its command and gate): files 8541 -> 8543, read off the gate.
+    // 2026-12-28 (the two-battleships-against-eleven round, its command and gate): files 8543 -> 8545, read off the gate.
+    // 2026-12-28 (the two-battleships-against-the-league round, its command and gate): files 8545 -> 8547, read off the gate.
+    // 2026-12-29 (the battleship-among-the-rocks round, its command and gate): files 8547 -> 8549, read off the gate.
     // 2026-12-27 (the painted fly in a worker): files 8530 -> 8532, its worker and its gate. Read off recordDrift.
     // 2026-12-27 (the engine page's slow frames): files 8532 -> 8536, two modules and two gates. Read off recordDrift.
     // 2026-12-27 (the cave search): files 8536 -> 8539, one module and two gates. Read off recordDrift.
@@ -1744,6 +1753,15 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // 2026-12-26 (every open branch merged for one publish) [rows]: ES modules 7773 -> 8154, closures as values 7494 -> 7885, async/await 3275 -> 3484, typed arrays 2464 -> 2673, Promises 1032 -> 1171, fetch/XHR 288 -> 309, performance.now 480 -> 542, requestAnimationFrame 155 -> 169, WebGL 239 -> 252, WebGPU 182 -> 203, workers/threads 56 -> 78, against main's v4952. Read off recordDrift.
     // 2026-12-26 (the same day: slow paths written out, with their rows): async/await 3484 -> 3485, typed arrays 2673 -> 2676 (read off recordDrift, not set).
     // 2026-12-26 (verify asks about its number through checkLabel): async/await 3485 -> 3486, versionPreflight-selfcheck, whose row on that call holds the word (read off recordDrift, not set).
+    // 2026-12-27 (the same two files): ES modules 8154 -> 8156, closures 7885 -> 7887, async/await 3486 -> 3487, typed arrays 2676 -> 2678, promises 1171 -> 1172. Read off recordDrift.
+    // 2026-12-27 (the same two files): ES modules 8156 -> 8158, closures 7887 -> 7889, async/await 3487 -> 3488, typed arrays 2678 -> 2679, promises 1172 -> 1173. Read off recordDrift.
+    // 2026-12-28 (the same three files): ES modules 8158 -> 8161, closures 7889 -> 7892, async/await 3488 -> 3489, typed arrays 2679 -> 2680, promises 1173 -> 1174. Read off recordDrift.
+    // 2026-12-28 (the same two files): ES modules 8161 -> 8163, closures 7892 -> 7894, async/await 3489 -> 3490, typed arrays 2680 -> 2681, promises 1174 -> 1175. Read off the gate.
+    // 2026-12-28 (the same two files): ES modules 8163 -> 8165, closures 7894 -> 7896, async/await 3490 -> 3491, typed arrays 2681 -> 2682, promises 1175 -> 1176. Read off the gate.
+    // 2026-12-28 (the same two files): ES modules 8165 -> 8167, closures 7896 -> 7898, async/await 3491 -> 3492, typed arrays 2682 -> 2683, promises 1176 -> 1177. Read off the gate.
+    // 2026-12-28 (the same two files): ES modules 8167 -> 8169, closures 7898 -> 7900, async/await 3492 -> 3493, typed arrays 2683 -> 2684, promises 1177 -> 1178. Read off the gate.
+    // 2026-12-28 (the same two files): ES modules 8169 -> 8171, closures 7900 -> 7902, async/await 3493 -> 3494, typed arrays 2684 -> 2685, promises 1178 -> 1179. Read off the gate.
+    // 2026-12-29 (the same two files): ES modules 8171 -> 8173, closures 7902 -> 7904, async/await 3494 -> 3495, typed arrays 2685 -> 2686, promises 1179 -> 1180. Read off the gate.
     // 2026-12-27 (the painted fly in a worker): ES modules 8154 -> 8156, closures as values 7885 -> 7887, async/await 3486 -> 3487, Promises 1171 -> 1172, performance.now 542 -> 544. Read off recordDrift.
     // 2026-12-27 (the engine page's slow frames): ES modules 8156 -> 8160, closures as values 7887 -> 7890, async/await 3487 -> 3488, typed arrays 2676 -> 2679, Promises 1172 -> 1173, performance.now 544 -> 545, requestAnimationFrame 169 -> 170. Read off recordDrift.
     // 2026-12-27 (the cave search): ES modules 8160 -> 8163, closures as values 7890 -> 7893, async/await 3488 -> 3490, typed arrays 2679 -> 2680, Promises 1173 -> 1175, performance.now 545 -> 546. Read off recordDrift.
