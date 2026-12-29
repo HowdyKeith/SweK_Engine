@@ -921,6 +921,7 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // 2026-12-27 (the stray slow frames): files 8539 -> 8540, one gate. Read off recordDrift.
     // 2026-12-27 (fly day stage 14a): files 8540 -> 8544, two modules, their command and gate. Read off recordDrift.
     // 2026-12-27 (the tiles' texts): files 8544 -> 8546, one module and its gate. Read off recordDrift.
+    // 2026-12-28 (what the page writes to itself: the gates of the tabs and of the page's writes): files 8546 -> 8548. Read off the gate.
     // 2026-12-28 (fly day stage 14b): files 8546 -> 8550, two modules, their command and gate. Read off recordDrift.
     // 2026-12-29 (bomber-city.html): files 8550 -> 8552, its module and its gate. Read off recordDrift.
     // 2026-12-29 (background training): files 8552 -> 8557, its rules, bridge, worker, panel and gate. Read off the gate.
@@ -1768,6 +1769,7 @@ export const MEASURED_AT_V4462 = Object.freeze({
     // 2026-12-27 (the stray slow frames): ES modules 8163 -> 8164, closures as values 7893 -> 7894, async/await 3490 -> 3491, Promises 1175 -> 1176, performance.now 546 -> 547, requestAnimationFrame 170 -> 171, WebGL 253 -> 254, and typed arrays 2680 -> 2681 with its second reading. Read off recordDrift.
     // 2026-12-27 (fly day stage 14a): ES modules 8164 -> 8168, closures as values 7894 -> 7898, async/await 3491 -> 3494, typed arrays 2681 -> 2684, Promises 1176 -> 1178. Read off recordDrift.
     // 2026-12-27 (the tiles' texts): ES modules 8168 -> 8170, closures as values 7898 -> 7900, typed arrays 2684 -> 2685. Read off recordDrift.
+    // 2026-12-28 (what the page writes to itself: the gates of the tabs and of the page's writes): ES modules 8170 -> 8172, closures as values 7900 -> 7902, async/await 3494 -> 3497, Promises 1178 -> 1179, requestAnimationFrame 171 -> 172. Read off the gate.
     // 2026-12-28 (fly day stage 14b): ES modules 8170 -> 8174, closures as values 7900 -> 7904, async/await 3494 -> 3497, typed arrays 2685 -> 2687, Promises 1178 -> 1180. Read off recordDrift.
     // 2026-12-29 (bomber-city.html): ES modules 8174 -> 8176, closures as values 7904 -> 7906, async/await 3497 -> 3499, Promises 1180 -> 1182, performance.now 547 -> 549. Read off recordDrift.
     // 2026-12-29 (background training): ES modules 8176 -> 8180, closures as values 7906 -> 7911, async/await 3499 -> 3502, typed arrays 2687 -> 2688, Promises 1182 -> 1184, performance.now 549 -> 550, fetch/XHR 309 -> 310. Read off the gate.

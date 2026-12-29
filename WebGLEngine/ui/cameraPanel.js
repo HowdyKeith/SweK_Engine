@@ -295,7 +295,8 @@ export class CameraPanel {
         const cam = this._sel.key === "primary" ? this.camera : (this.tvWall.screens[this._sel.key] && this.tvWall.screens[this._sel.key].camera);
         if (!cam) return;
         const p = cam.position;
-        this._poseEl.textContent = "pos " + p.x.toFixed(0) + ", " + p.y.toFixed(0) + ", " + p.z.toFixed(0) + "  yaw " + (cam.yaw || 0).toFixed(2);
+        const pose = "pos " + p.x.toFixed(0) + ", " + p.y.toFixed(0) + ", " + p.z.toFixed(0) + "  yaw " + (cam.yaw || 0).toFixed(2);
+        if (this._poseEl.textContent !== pose) this._poseEl.textContent = pose;
         // rebuild the rail if the screen count changed
         const sc = (this.tvWall && this.tvWall.screens || []).length;
         if (sc !== this._lastScreenCount) this._rebuildRail();

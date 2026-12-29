@@ -7456,8 +7456,9 @@ function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2) * _renderScale;
     const cssW = canvas.clientWidth;
     const cssH = canvas.clientHeight;
-    canvas.width  = Math.max(1, Math.floor(cssW * dpr));
-    canvas.height = Math.max(1, Math.floor(cssH * dpr));
+    const pxW = Math.max(1, Math.floor(cssW * dpr)), pxH = Math.max(1, Math.floor(cssH * dpr));
+    if (canvas.width !== pxW) canvas.width = pxW;      // the loop calls this every frame, and writing the same size is a change to the page
+    if (canvas.height !== pxH) canvas.height = pxH;
 
     if (tvWall) tvWall.onResize();
     if (tvOverlay) tvOverlay.resize(canvas.width, canvas.height, dpr);
@@ -28629,7 +28630,7 @@ const _updateTerrainTab = () => {
     try {
         const show = _terrainDemoShows(demoManager.current);
         terrainTab.style.display = show ? "" : "none";
-        if (show) _placeTerrainTab();
+        if (show) { if (!_terrainTabShown) _placeTerrainTab(); }        // when it comes, and not twice a second: ui/minitabLayout.js puts it in its place
         else if (_terrainTabShown) { try { terrainHub.close(); } catch {} }
         _terrainTabShown = show;
     } catch {}
@@ -28701,10 +28702,13 @@ fpsShooter.botManager = botManager;
 // Cave dwellers: small bots that lurk in carved cave voids. The spawn-point finder is pure (world/caveDwellerSpawns.js);
 // the spawn callback drops a bot at the cave FLOOR using BotManager's explicit-y path (so it stays underground, not snapped
 // to the surface). Conservative by default — a couple every ~18s near the player; toggle with caveDwellerSpawner.enabled.
+// At most 12 live at once (Keith, 2026-12-28): without a limit there were 60 after nine minutes and each frame was slower for it
+// (docs/stray-slow-frames.md). When full, one more than 80 blocks away leaves for each that comes near.
 const caveDwellerSpawner = new CaveDwellerSpawner(
     world,
-    (x, y, z) => { try { return botManager.spawn({ x, y, z, kind: "bot_grunt" }) ? true : false; } catch (e) { return false; } },
-    { radius: 40, budget: 2, intervalMs: 18000, minDepth: 3 }
+    (x, y, z) => { try { return botManager.spawn({ x, y, z, kind: "bot_grunt" }) || false; } catch (e) { return false; } },
+    { radius: 40, budget: 2, intervalMs: 18000, minDepth: 3, max: 12, farOff: 80,
+      whereIs: (bot) => (botManager.bots.get(bot.entityId) === bot ? bot : null), leave: (bot) => botManager.despawn(bot.entityId) }
 );
 if (typeof window !== "undefined") window.caveDwellerSpawner = caveDwellerSpawner;
 // Round 254 — patch botManager into KaijuSandbox so it can spawn
@@ -32271,9 +32275,9 @@ function loop(t, xrFrame) {
         try { dynamicGridRadius?.tick(dt); } catch (e) {
             console.warn("[gridGrow.tick]", e?.message ?? e);
         }
-        if ((t | 0) !== (_lastPerfWrite | 0) || (t - _lastPerfWrite) > 200) {
+        if ((t - _lastPerfWrite) > 200) {   // 2026-12-28: it also asked whether the millisecond had changed, which is every frame
             _lastPerfWrite = t;
-            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            const set = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== String(v)) el.textContent = v; };
             set("gfx-fps",     ps.fps);
             set("gfx-frame",   ps.frameMs);
             set("gfx-chunks",  ps.chunksDrawn);

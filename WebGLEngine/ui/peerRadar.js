@@ -474,10 +474,11 @@ export function installPeerRadar() {
             }
         }
         _sweepPrev = sweepNorm;
-        blipG.innerHTML = h;
+        if (blipG._shown !== h) { blipG._shown = h; blipG.innerHTML = h; }
         if (label) {
             const n = liveCount, noun = _mode === "network" ? "peer" : (_mode === "planes" ? "aircraft" : "entity");
-            label.textContent = MODE_LABEL[_mode] + " \u00b7 " + (n ? (n + " " + noun + (n === 1 ? "" : (noun === "aircraft" ? "" : "s")) + (_mode === "network" ? " \u2014 click to open" : "")) : "scanning\u2026");
+            const says = MODE_LABEL[_mode] + " \u00b7 " + (n ? (n + " " + noun + (n === 1 ? "" : (noun === "aircraft" ? "" : "s")) + (_mode === "network" ? " \u2014 click to open" : "")) : "scanning\u2026");
+            if (label.textContent !== says) label.textContent = says;
         }
         _raf = requestAnimationFrame(tick);
     }

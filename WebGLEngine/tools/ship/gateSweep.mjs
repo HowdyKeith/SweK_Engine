@@ -18272,6 +18272,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "one gate: an AI's answer is taken only from the fixed menu, a try runs only while nobody is there and the computer is quiet, one at a time in a process of its own, a winner has passed two checks on different gardens and only waits, and the panel sends what its buttons say and shows the AI's words as text",
     }),
+    since722: Object.freeze({
+        at: "What the page writes to itself, 2026-12-28 (docs/stray-slow-frames.md section 13; claude/vigilant-feynman-r315c9)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/minitabLayout-selfcheck.mjs",
+            "tools/ship/pageWrites-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the tabs on the edges are laid out when a tab or a drawer changes and not with every change of the page, and the engine page writes only what is different from what stands there; faults planted in both, two seen by no row at first and mended, three rules that no fault could be seen in taken out.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

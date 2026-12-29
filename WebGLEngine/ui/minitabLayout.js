@@ -85,6 +85,11 @@
     el.dataset.mtid = id; return id;
   }
 
+  // The corner each tab got and the place that gave it. A tab in a long row could be put past the middle, was taken for one of the other corner
+  // the next time and put back, and so on with every layout.
+  const placed = new WeakMap();
+  const spot = (el) => [el.style.left, el.style.right, el.style.top, el.style.bottom].join();
+
   function configFor(el) {
     const id = idOf(el);
     let edge = edgeOf(el);
@@ -92,7 +97,9 @@
     if (o.edge) { edge = o.edge; if (edgeOf(el) !== edge) setEdgeClass(el, edge); }
     let corner = o.corner;
     if (!corner) {
-      if (el.classList.contains("dock-tab")) { corner = "top"; }   // v1583 — dock drawers slide from the top, so always top-anchor
+      const was = placed.get(el);
+      if (was && was.edge === edge && was.at === spot(el)) { corner = was.corner; }   // it stands where the last layout put it: that says nothing about where it belongs
+      else if (el.classList.contains("dock-tab")) { corner = "top"; }   // v1583 — dock drawers slide from the top, so always top-anchor
       else {
       const r = el.getBoundingClientRect();
       corner = (edge === "top" || edge === "bottom")
@@ -103,8 +110,30 @@
     return { id, edge, corner, order: (typeof o.order === "number") ? o.order : 100000 };
   }
 
+  // *** WHAT IS WATCHED: THE TABS AND THEIR DRAWERS, AND NOT THE PAGE. *** Until 2026-12-28 every change of a style, a class or a
+  // text anywhere on the page laid all the tabs out again in the next frame, and the page's counters write their text in every
+  // frame: 30 tabs laid out 60 times a second for nothing, and half of the browser objects the engine page threw away
+  // (docs/stray-slow-frames.md). Now three things are: a tab or a drawer that comes, a style or a class of one, and a tab that gets another
+  // size. The last also tells of a new label, of a tab that is taken out, and of one that a stylesheet, a font or a class on some parent shows, hides or widens.
+  const OURS = ".lcars-minitab, .dock-tab, .dock-drawer";
+  const watched = new Set();
+  let sizes = null;
+  function watch() {
+    for (const el of watched) if (!el.isConnected) { watched.delete(el); if (sizes) sizes.unobserve(el); }
+    for (const el of document.querySelectorAll(OURS)) {
+      if (watched.has(el)) continue;
+      watched.add(el);
+      observer.observe(el, { attributes: true, attributeFilter: ["style", "class"] });
+      if (sizes && !el.classList.contains("dock-drawer")) sizes.observe(el);
+    }
+  }
+  function concerns(m) {
+    if (m.type === "attributes") return true;                                  // only ours are watched for them
+    for (const n of m.addedNodes) if (n.nodeType === 1 && (n.matches(OURS) || (n.firstElementChild && n.querySelector(OURS)))) return true;
+    return false;
+  }
+
   function layout() {
-    if (observer) observer.disconnect();
     applying = true;
     try {
       const groups = {};
@@ -173,13 +202,14 @@
               }
             }
           }
+          placed.set(el, { edge, corner, at: spot(el) });
           acc += size + SPACING;
         });
       });
     } catch (e) { /* never let layout throw */ }
     finally {
       applying = false;
-      if (observer) observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+      if (observer) { watch(); observer.takeRecords(); }                       // what it did itself is not news
     }
   }
 
@@ -277,9 +307,10 @@
     window.addEventListener("resize", scheduleLayout);
     observer = new MutationObserver((muts) => {
       if (dragEl || applying) return;
-      for (const m of muts) { if (m.type === "childList" || (m.type === "attributes" && (m.attributeName === "style" || m.attributeName === "class"))) { scheduleLayout(); break; } }
+      if (muts.some(concerns)) scheduleLayout();
     });
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+    if (window.ResizeObserver) sizes = new ResizeObserver(() => { if (!dragEl && !applying) scheduleLayout(); });
+    observer.observe(document.body, { childList: true, subtree: true });
     layout();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

@@ -9,6 +9,9 @@
 //   the clock starts at the end of a search: 0 AT FIRST; the row about 54 s was added for it: 1
 //   nobody asks whether the land is loaded: no row at first; one was added: 1
 //   land that is not loaded is read as air: 0, AND STAYS 0: air has no floor, so nothing is found there either way
+// AND FOR THE LIMIT, ON 2026-12-28 (reds, all in section 4): the nearest leaves 3    80 is far 1    a wave is sent although it is full 1    the budget alone counts 3    nobody leaves 4    one too many leaves 6
+//   the dead are counted, the far ones make no room: the gate throws      the distance is asked in x only: 0 AT FIRST; one of the far ones is off in z now: 1
+//   a refused one is remembered: 0, AND STAYS 0: it is forgotten the next time anybody counts
 // AND ONCE AGAINST THE OLD MODULE ITSELF (world/caveDwellerSpawns.js at 54af4f5c8) on 60 random lands, 419 places: the same places, in the same order.
 //
 // Run: node tools/ship/caveSearch-selfcheck.mjs
@@ -56,6 +59,26 @@ sec("3. WHILE IT GOES ON");
     const edge = land(0, 0), there = []; for (const x of [50, 62]) for (let y = 8; y < 11; y++) edge.set(x, y, 0, 0); const e = new CaveDwellerSpawner(edge, (...p) => { there.push(p.join()); }, O); e.setCenter(50, 0); e.tick(1); wave(e, edge, 18001);
     ok("!! no dweller where the land is not loaded, whatever a block there reads as", there.join(" ") === "50,8,0", there.join(" "));
     const none = new CaveDwellerSpawner({}, () => true, O); none.tick(1); ok("a world that cannot be read gives an empty wave, not an error", none.tick(18001)?.found === 0 && spawnCaveDwellers(null, () => true).found === 0 && findCaveSpawns(() => 1, { x0: 0, x1: 3, z0: 0, z1: 3, yMax: 9 }).length === 0);
+}
+sec("4. HOW MANY MAY LIVE AT ONCE");
+{
+    // full of caves; a dweller is { x, z }, and `gone` holds those that were killed or left
+    const set = (max, spawn) => { const w = land(3, 0.3), all = [], gone = new Set(), left = []; let t = 1; const sp = new CaveDwellerSpawner(w, spawn || ((x, y, z) => { const d = { x, z }; all.push(d); return d; }), { ...O, max, farOff: 80, whereIs: (d) => (gone.has(d) ? null : d), leave: (d) => { gone.add(d); left.push(d); } }); sp.tick(t);
+        const go = (n) => { let most = 0, res = null; for (let i = 0; i < n; i++) { t += 18000; for (let k = 0; k < 103; k++) { res = sp.tick(t + k * 16) || res; most = Math.max(most, all.filter((d) => !gone.has(d)).length); } } return { most, res }; };
+        return { w, sp, all, gone, left, go, live: () => all.filter((d) => !gone.has(d)) }; };
+    const a = set(12); a.go(6); const six = a.live().length, waves = a.sp.waves; a.w.reads = 0; a.go(20);
+    ok("!! two a wave up to 12, then none: no more come, none leave, and the land is not searched for nothing", six === 12 && a.all.length === 12 && a.left.length === 0 && a.sp.waves === waves && a.w.reads === 0, `${a.all.length} came, ${a.w.reads} reads once full`);
+    a.gone.add(a.all[0]); a.gone.add(a.all[5]); a.gone.add(a.all[7]); a.go(1); const eleven = a.live().length; a.go(1);
+    ok("!! three killed: two come in the next wave, one in the wave after, and it is 12 again", eleven === 11 && a.live().length === 12 && a.all.length === 15, `${eleven}, then ${a.live().length}`);
+    const f = set(12); f.go(6); const old = f.live(); old.forEach((d, i) => { d.x = i === 1 ? 0 : i < 3 ? 100 + i : 0; d.z = i === 1 ? -101 : 0; }); const m = f.go(1), first = f.left.slice(); f.go(5);
+    ok("!! full, with three far off: the farthest leave as new ones come, one for one, and the near nine stay", first.length === 2 && first[0] === old[2] && first[1] === old[1] && f.left.length === 3 && f.left[2] === old[0] && f.live().length === 12 && old.slice(3).every((d) => !f.gone.has(d)), `${f.left.length} left, ${f.live().length} live, ${m.res.spawned} came`);
+    const e = set(12); e.go(6); e.live().forEach((d, i) => { d.x = i ? 0 : 80; d.z = 0; }); e.go(2); const at80 = e.left.length; e.all[0].x = 80.5; e.go(1); ok("!! 80 blocks off is near still, a little more is far", at80 === 0 && e.left.length === 1 && e.left[0] === e.all[0]);
+    const g = set(12); g.go(3); g.live().forEach((d) => { d.x = 500; }); g.go(3); const kept = g.left.length; g.go(1); ok("!! the far ones stay as long as there is room for all", kept === 0 && g.left.length === 2 && g.live().length === 12);
+    const mv = set(12); mv.go(6); mv.sp.setCenter(-200, 300); mv.go(6); ok("!! the player walks away: 12 live, all of them round the new place", mv.live().length === 12 && mv.live().every((d) => Math.abs(d.x + 200) <= 40 && Math.abs(d.z - 300) <= 40) && mv.left.length === 12);
+    const no = set(12, () => false); no.go(3); ok("a dweller that could not be made is not counted", no.sp.totalSpawned === 0 && no.sp.waves === 3);
+    const u = set(undefined); u.go(10); ok("with no limit given, none is kept to", u.all.length === 20 && u.left.length === 0);
+    const main = (await import("node:fs")).readFileSync(new URL("../../main.js", import.meta.url), "utf8"), call = main.slice(main.indexOf("const caveDwellerSpawner = new"), main.indexOf("window.caveDwellerSpawner = caveDwellerSpawner"));
+    ok("!! the engine page asks for 12 and 80, hands over the bot itself, and asks the bot manager who lives and to take one out", /max: 12, farOff: 80/.test(call) && /spawn\(\{ x, y, z, kind: "bot_grunt" \}\) \|\| false/.test(call) && /whereIs: \(bot\) => \(botManager\.bots\.get\(bot\.entityId\) === bot/.test(call) && /leave: \(bot\) => botManager\.despawn\(bot\.entityId\)/.test(call));
 }
 console.log(`\n${fails ? fails + " FAIL" : "all checks pass"}   (${passes} passed)`);
 process.exit(fails ? 1 : 0);
