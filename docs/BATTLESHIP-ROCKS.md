@@ -68,3 +68,37 @@ These were seen before registering, and the round was chosen from them.
 **What it will not say.** Rocks with no escort, two escorts or two ships; the numbers the page sets now, which were flown among the rocks in practice only; another field than the page's; the navigation layer; a hand in some of the guns only; other sights; or the page's other options.
 
 **Cost:** 12288 fights, perhaps forty minutes in four parallel shares. The tool will be `tools/ship/battleshipRocks.mjs`. Its output, `brain/rig-results/battleship-rocks.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-29, read once with `--read`; the record was committed unread)
+
+**Valid:** 12288 fights, each seed and arm once. Before the round, seed 15 and practice fights of seeds 21-26 and 29 were flown with this tool, in and beside its gate.
+
+1. **ALL TWELVE ARE FAIR.**
+2. **THE ESCORT KEEPS CLEAR OF THE ROCKS,** but only just by this measure: 12 to 19 of 1024 are lost to one, where 20 are let through.
+3. **NINE FIGHTS IN TEN HAVE A WINNER.** The most without one is 48 of 1024, RULE-SHIPPED9.
+
+Wins of 256 from bow, beam, stern and swarm, and of 1024 in all; the least is the fewest either side has from one start:
+
+| setup | the ship's side | the attackers | no winner | least | escorts a rock took | attackers a rock took, of 100 | escort within 150, within 200, where both are left | median |
+|---|---|---|---|---|---|---|---|---|
+| RULE-PD10 | 171, 129, 152, 109: 561 | 85, 127, 104, 141: 457 | 6 | 85 | 17 | 20 | 201, 219 of 219 | 21 s |
+| RULE-MIX9 | 191, 121, 167, 97: 576 | 65, 135, 89, 159: 448 | 0 | 65 | 17 | 20 | 136, 145 of 149 | 21 s |
+| RULE-LEAGUE9 | 163, 97, 135, 107: 502 | 93, 157, 121, 147: 518 | 4 | 93 | 16 | 21 | 227, 236 of 236 | 21 s |
+| RULE-SHIPPED9 | 164, 103, 152, 75: 494 | 88, 139, 89, 166: 482 | 48 | 75 | 16 | 21 | 48, 54 of 58 | 22 s |
+| FIX-PD10 | 154, 123, 151, 112: 540 | 102, 133, 105, 142: 482 | 2 | 102 | 15 | 20 | 192, 212 of 216 | 22 s |
+| FIX-MIX9 | 178, 117, 169, 96: 560 | 78, 139, 87, 160: 464 | 0 | 78 | 16 | 20 | 123, 139 of 140 | 22 s |
+| FIX-LEAGUE9 | 155, 101, 131, 108: 495 | 101, 154, 125, 147: 527 | 2 | 101 | 18 | 21 | 212, 231 of 231 | 20 s |
+| FIX-SHIPPED10 | 187, 145, 162, 102: 596 | 69, 111, 94, 154: 428 | 0 | 69 | 12 | 20 | 82, 97 of 97 | 21 s |
+| GPU-PD10 | 146, 116, 135, 112: 509 | 109, 136, 120, 143: 508 | 7 | 109 | 19 | 20 | 181, 206 of 215 | 21 s |
+| GPU-MIX9 | 162, 114, 156, 91: 523 | 94, 142, 97, 164: 497 | 4 | 91 | 16 | 20 | 127, 134 of 136 | 21 s |
+| GPU-LEAGUE9 | 148, 92, 121, 104: 465 | 107, 163, 134, 151: 555 | 4 | 92 | 19 | 21 | 211, 226 of 228 | 20 s |
+| GPU-SHIPPED10 | 168, 133, 157, 85: 543 | 88, 123, 99, 170: 480 | 1 | 85 | 12 | 20 | 78, 98 of 99 | 21 s |
+
+- **The margins.** The fewest wins from one start are the attackers' 65 from the bow, RULE-MIX9, where 24 are needed. In all the sides are between 428 and 596 of 1024, where 256 to 768 are let through.
+- **The rocks** took 20.5 of 100 attackers: 30 from the bow, 15 from the beam, 31 from the stern and 6 in the swarm.
+- **The escorts they took** are 193 of 12288, 1.6 of 100, where practice with nine to eleven attackers had 0.5. From bow and stern, where practice had almost none, it is 67 each of 3072.
+- **What is lost:** the battleship in 5849 of 12288 fights and the escort in 10261.
+
+**Expectations against the result:** readings 1, 2 and 3, forecast at 90, 96 and 93, all came, and so did at least eleven of the twelve, at 97, and the rocks taking 17 to 23 of 100 attackers, at 88.
+
+**What follows, as written before:** it is proposed that the page sets these twelve numbers when the rocks are on, with one escort beside one ship. It is Keith's call. The page is not changed.
