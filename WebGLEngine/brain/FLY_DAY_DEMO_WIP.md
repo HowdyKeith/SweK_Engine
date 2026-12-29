@@ -9055,3 +9055,10 @@ Out of time: neither the source nor the birch in 40 s.
 **The claim,** LOOKING NEARER PAYS: supported if S1 and S3 hold; refuted if SEEK runs out of time in no fewer gardens than AHEAD; else undecided. How sure: 74 %.
 
 **What it will not say.** Which of the three changes does how much. That it is quicker: practice says it is not. Anything of the touches, which these changes are not about. That a fly remembers a place like this. And all that 39.5 says it will not.
+
+### 40.6 Between the registration and the run
+
+- The built fly is the practice's: fed the same made-up pictures, alarms and smells both flew the same way to the last digit in 60 flights of 40 s, half of them SEEK's and half AHEAD's. SEEK's 30 had 151 turns on the flow, 117 on what was ahead and 34 on alarms, with 250 climbs and 37 legs down the wind.
+- AHEAD in these runs is 39's, unchanged.
+- Of 36 planted faults all are red, two of them only after a row was made sharper.
+- Nothing registered has moved, and no run of section 40 has been flown or looked at.
