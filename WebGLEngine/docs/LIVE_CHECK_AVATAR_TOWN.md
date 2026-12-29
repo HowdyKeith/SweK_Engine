@@ -127,6 +127,11 @@ Needs: steps 4 and 7 working.
 - [ ] With two or more rooms that stand at a door, the tick says **Quake and Doom in my whole house**. Press **Flies' cup**: the level is all your rooms, and the flies come through the doorways to each other. Look for a doorway they get stuck in. If the panel says a room was left out, note which, and how wide its door is.
 - [ ] In **My room** press **Download as a Quake level (.bsp)**. In another Quake, put it in `id1/maps` and type `map myroom`.
 
+- [ ] With a fly's game on the big screen press **The fly's eyes on my TV** and pick your Roku or Chromecast. A Roku without AirPlay needs the free channel Media Assistant, added once. Note how many seconds the TV is behind.
+- [ ] The panel says which TV is watching. Switch the TV off with its own remote and see how long the panel takes to notice, and what it says. Then switch off only the television, with the Roku or Chromecast still running: does it notice that?
+- [ ] With **Only one TV at a time** ticked choose a second TV: it takes the picture over. Without the tick both have it. **Stop** beside a name stops that one.
+- [ ] Go from **Fly in Quake** to **Fly in Doom** with the TV on: it shows a card for a moment and then the next game. Go to another tab: it runs on.
+
 ## 11. A friend on another computer
 Needs: a second computer, first on your own network. For someone further away, open a tunnel on the front page first.
 - [ ] Press **Invite friends** and open the link on the other computer. You see each other walk.
