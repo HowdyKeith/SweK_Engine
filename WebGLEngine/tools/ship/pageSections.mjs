@@ -799,8 +799,9 @@ export const SECTIONS = [
       // 2026-12-24: fly-real.html, the published fruit fly model as an avatar choice and as a page with a larger view (docs/fly-real.md), linked beside the painted fly; first committed 2026-12-24.
       // Recorded by me, not on Keith's direction, because registerResidue names a new page. Here for its week, then it waits in UNPLACED for the drawer Keith picks (beside fly-avatar.html fits).
       // 2026-12-27: the seven sprite-stack pages left -- sprite-stack.html's week had run out (added 2026-12-19); they have a drawer of their own (Sprite Stacking, above).
-      added: { "catch-the-fly.html": "2026-12-25", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "fly-avatar.html": "2026-12-23", "rainbow.html": "2026-12-23", "fly-real.html": "2026-12-24" },
-      pages: ["catch-the-fly.html", "tsnc-demo.html", "openultron-orb.html", "fly-avatar.html", "rainbow.html", "fly-real.html"] },
+      // 2026-12-29: bomber-city.html, the bomber's fight over a real city (a test page, linked beside bomber.html); first committed today. Here for its week, then it waits in UNPLACED for the drawer Keith picks (beside bomber.html fits).
+      added: { "catch-the-fly.html": "2026-12-25", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "fly-avatar.html": "2026-12-23", "rainbow.html": "2026-12-23", "fly-real.html": "2026-12-24", "bomber-city.html": "2026-12-29" },
+      pages: ["catch-the-fly.html", "tsnc-demo.html", "openultron-orb.html", "fly-avatar.html", "rainbow.html", "fly-real.html", "bomber-city.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */

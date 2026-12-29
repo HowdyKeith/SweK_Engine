@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 550,
+ "count": 551,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -481,6 +481,14 @@
    "d": "Classic flocking — separation, alignment, cohesion. Tap to scatter.",
    "g": "",
    "s": "worlds",
+   "p": 0
+  },
+  {
+   "f": "bomber-city.html",
+   "t": "Bomber over a real city",
+   "d": "A test page: the bomber's own fight above a real city (Chicago, New York, San Francisco or Paris) from OpenCities. Needs the internet; the city is a picture, the aircraft fly through it.",
+   "g": "recentnew",
+   "s": "",
    "p": 0
   },
   {

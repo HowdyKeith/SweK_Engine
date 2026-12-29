@@ -128,6 +128,10 @@ export const VENDORED = Object.freeze([
       note: "2026-12-24, the body of the \"real fly\" avatar choice and of its page: the published fruit fly model's skeleton and its 85 meshes, " +
             "packed by tools/ship/flyRealBake.mjs into fly.json and fly.bin. PROVENANCE.txt says what was changed (Apache-2.0 4(b)), what was " +
             "taken and what was not; the upstream has no NOTICE file, so there is none to carry (4(d))." },
+    { path: "vendor/opencities", kind: KIND.THIRD_PARTY, spdx: "MIT", grant: GRANT.LICENCE_FILE, file: "LICENSE",
+      upstream: "https://github.com/william-wei-zhu/opencities", pin: "0.2.1",
+      note: "2026-12-29, bomber-city.html's real cities: the npm package's own bundle of its three.js loader, byte for byte. The city data is not here: it is " +
+            "ODbL 1.0, fetched from opencities.dev when the page is opened, and the page shows its credit." },
     { path: "vendor/htmx",      kind: KIND.THIRD_PARTY, spdx: "0BSD",      grant: GRANT.LICENCE_FILE, file: "LICENSE",
       upstream: "https://github.com/bigskysoftware/htmx", pin: "v2.0.10",
       note: "*** THE ONLY GENUINELY UNPAPERED ONE, AND #61's ACTUAL SUBJECT. *** The bundle carries no banner: " +

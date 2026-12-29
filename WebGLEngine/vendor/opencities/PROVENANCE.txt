@@ -1,0 +1,13 @@
+opencities (william-wei-zhu/opencities)
+MIT for the code (Copyright: see LICENSE beside this file); the city data is ODbL 1.0 and is NOT in this directory
+https://github.com/william-wei-zhu/opencities, published as the npm package opencities 0.2.1
+taken 2026-12-29 (unnumbered until shipped) from the package's tarball, every file byte for byte, each pinned by sha256 in tools/ship/bomberCity-selfcheck.mjs:
+  three.js          the package's own bundle of its three.js loader (exports loadCity); it imports "three" and nothing else
+  LICENSE           the permission notice; it travels with every copy
+  THIRD-PARTY.md    the package's list of software it includes
+  ATTRIBUTION.md    how to credit OpenCities, and the credits of its optional textures
+  DATA-LICENSE.md   the licence of the city data
+NOT TAKEN: index.js and viewer/ (the finished map), the type files, the package's README and package.json; and no city.
+WHAT IT DOES: loadCity(id, { at, radius }) fetches a city's files from https://opencities.dev and https://maps.opencities.dev and makes meshes of them. It needs the internet.
+WHAT THE DATA'S LICENCE ASKS: the credit (city.credit) must be shown wherever people can see the city, and an improved version of the data must be shared under the same licence.
+HOW SWEK USES IT: bomber-city.html, a test page, through render/bomberCity.mjs, which shows the credit along the bottom edge.

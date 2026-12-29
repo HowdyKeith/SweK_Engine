@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 550,
+  "page": 551,
   "demo": 49,
   "builtin": 39
  },
@@ -504,6 +504,14 @@
    "display": "Boids",
    "href": "/boids.html",
    "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "bomber-city.html",
+   "display": "Bomber City",
+   "href": "/bomber-city.html",
+   "section": "Recent New Pages",
    "collision": false
   },
   {
@@ -3703,7 +3711,7 @@
    "id": "sprite-stack-adapters-standalone.html",
    "display": "Sprite Stack Adapters Standalone",
    "href": "/sprite-stack-adapters-standalone.html",
-   "section": null,
+   "section": "Sprite Stacking",
    "collision": false
   },
   {
@@ -3711,7 +3719,7 @@
    "id": "sprite-stack-adapters.html",
    "display": "Sprite Stack Adapters",
    "href": "/sprite-stack-adapters.html",
-   "section": "Recent New Pages",
+   "section": "Sprite Stacking",
    "collision": false
   },
   {
@@ -3719,7 +3727,7 @@
    "id": "sprite-stack-lab.html",
    "display": "Sprite Stack Lab",
    "href": "/sprite-stack-lab.html",
-   "section": "Recent New Pages",
+   "section": "Sprite Stacking",
    "collision": false
   },
   {
@@ -3727,7 +3735,7 @@
    "id": "sprite-stack-table.html",
    "display": "Sprite Stack Table",
    "href": "/sprite-stack-table.html",
-   "section": "Recent New Pages",
+   "section": "Sprite Stacking",
    "collision": false
   },
   {
@@ -3735,7 +3743,7 @@
    "id": "sprite-stack-ties.html",
    "display": "Sprite Stack Ties",
    "href": "/sprite-stack-ties.html",
-   "section": "Recent New Pages",
+   "section": "Sprite Stacking",
    "collision": false
   },
   {
@@ -3743,7 +3751,7 @@
    "id": "sprite-stack-tight.html",
    "display": "Sprite Stack Tight",
    "href": "/sprite-stack-tight.html",
-   "section": "Recent New Pages",
+   "section": "Sprite Stacking",
    "collision": false
   },
   {
@@ -3751,7 +3759,7 @@
    "id": "sprite-stack-world.html",
    "display": "Sprite Stack World",
    "href": "/sprite-stack-world.html",
-   "section": "Recent New Pages",
+   "section": "Sprite Stacking",
    "collision": false
   },
   {
@@ -3759,7 +3767,7 @@
    "id": "sprite-stack.html",
    "display": "Sprite Stack",
    "href": "/sprite-stack.html",
-   "section": "Recent New Pages",
+   "section": "Sprite Stacking",
    "collision": false
   },
   {
