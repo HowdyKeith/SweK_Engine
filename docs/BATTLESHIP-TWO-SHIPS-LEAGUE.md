@@ -89,3 +89,7 @@ Wins of 256 from bow, beam, stern and swarm, and of 1024 in all:
 **Expectations against the result:** reading 1 was forecast at 66, reading 3 at 55, and readings 4 and 5 at 98 each, and all came. Reading 2, at 54, did not.
 
 **What follows, as written before:** the page should set eleven for this pair and not twelve, and that is proposed. It is Keith's call. The page is not changed, and until it is it sets a number that has passed once and failed once.
+
+## KEITH'S CALL (2026-12-28): "Set eleven on the page"
+
+With two ships and two escorts `space-battleship.html` sets eleven of the league-trained pilot's against the trained GPU Brain, where it set twelve. The gunners stay green, and the other eleven pairs are as they were. `tools/ship/battleshipPage-selfcheck.mjs` holds the pair as this round's own fight.

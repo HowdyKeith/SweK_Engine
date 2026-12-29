@@ -91,3 +91,5 @@ Wins of 256 from bow, beam, stern and swarm, and of 1024 in all:
 | GPUNET | green | 12 | 11 | 12 | 11 |
 
 `soft` is a new choice of gunners there, the two-ships round's SOFT (`brain/battleshipFight.mjs`). A link that names no number or gunners gets the same. Going back to one ship, or to another number of escorts, puts back what was there. One escort, or three or more, beside two ships go where the attackers go as before, and no fair number is known for them. `tools/ship/battleshipPage-selfcheck.mjs` holds the twelve as the two rounds' own fights.
+
+Later the same day GPUNET's twelve league-trained became eleven, after a round of its own (`docs/BATTLESHIP-TWO-SHIPS-LEAGUE.md`).
