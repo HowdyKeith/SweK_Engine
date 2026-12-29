@@ -1,7 +1,7 @@
-// WebGLEngine/brain/flySurgeRuns.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/flySurge-selfcheck.mjs. Registered first: brain/FLY_DAY_DEMO_WIP.md sections 33 to 39.
+// WebGLEngine/brain/flySurgeRuns.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/flySurge-selfcheck.mjs. Registered first: brain/FLY_DAY_DEMO_WIP.md sections 33 to 40.
 //
 // SECTION 33'S RUNS: the fly that follows a smell (brain/flySurge.mjs), without a picture (flyBlind: nothing but the fly, the smell and the birch) and with its eyes open in the rain garden's own loop, by 14a's answer key (runSurge).
-// Section 34's runs (FAIR) section 35's (DETOUR, the way round the birch) and section 36's (RETURN, back down the wind) and section 37's (SOON, turning sooner) and section 38's (BEYOND, past the birch) and section 39's (AHEAD, seeing the birch in time) are at the foot. tools/ship/flySurgeRun.mjs runs them. Units: cm, ticks of 10 ms. Pure: no node import, no DOM.
+// Section 34's runs (FAIR) section 35's (DETOUR, the way round the birch) and section 36's (RETURN, back down the wind) and section 37's (SOON, turning sooner) and section 38's (BEYOND, past the birch) and section 39's (AHEAD, seeing the birch in time) and section 40's (SEEK, looking nearer) are at the foot. tools/ship/flySurgeRun.mjs runs them. Units: cm, ticks of 10 ms. Pure: no node import, no DOM.
 "use strict";
 import * as V from "./flyEngineView.mjs";
 import { treeBy, windToward, SWAY_RUNS } from "./flySway.mjs";
@@ -15,7 +15,7 @@ const DT = 0.01, from = (a, n) => Object.freeze(Array.from({ length: n }, (_, i)
 export const SURGE_RUNS = Object.freeze({ rays: FLIGHT_RUNS.rays, open: from(2001, 400), ticks: 2500, soon: 1000, wild: 0.4, dry: from(2001, 6), wet: from(2007, 6), rain: 25, birches: 16, birchFrom: 3001, birchTicks: 1500, trunk: 90, off: 190, touch: FLIGHT_RUNS.touch });
 /** Where a seed's source is and how far downwind the fly begins: in the middle of the garden, or SURGE_RUNS.trunk upwind of the birch's trunk. */
 export function layOut(seed, tree = null, q = SURGE_RUNS) { const toward = windToward(seed); return { seed, toward, source: tree ? [tree.at[0] - q.trunk * toward[0], tree.at[1] - q.trunk * toward[1]] : [0, 0], off: tree ? q.off : N.SURGE.off }; }
-const two = (x) => Math.round(100 * x) / 100, rowOf = (job, S, k, touched) => ({ ...job, found: S.found, touched, flown: k, near: two(S.near), met: S.met, casts: S.casts, eyes: S.turns.filter((t) => t[1] !== "smell"), ...(["DETOUR", "RETURN", "SOON", "SOON OPEN", "BEYOND", "AHEAD", "AHEAD OPEN"].includes(job.set) ? { least: two(S.least), end: [two(S.x), two(S.y)], rounds: S.rounds, ...(job.set === "DETOUR" ? {} : { downs: S.downs }), ...(["BEYOND", "AHEAD", "AHEAD OPEN"].includes(job.set) ? { pasts: S.pasts } : {}) } : {}) }), treed = (job) => ["BIRCH", "DETOUR", "RETURN", "SOON", "BEYOND", "AHEAD"].includes(job.set);
+const two = (x) => Math.round(100 * x) / 100, rowOf = (job, S, k, touched) => ({ ...job, found: S.found, touched, flown: k, near: two(S.near), met: S.met, casts: S.casts, eyes: S.turns.filter((t) => t[1] !== "smell"), ...(["DETOUR", "RETURN", "SOON", "SOON OPEN", "BEYOND", "AHEAD", "AHEAD OPEN", "SEEK"].includes(job.set) ? { least: two(S.least), end: [two(S.x), two(S.y)], rounds: S.rounds, ...(job.set === "DETOUR" ? {} : { downs: S.downs }), ...(["BEYOND", "AHEAD", "AHEAD OPEN", "SEEK"].includes(job.set) ? { pasts: S.pasts } : {}) } : {}) }), treed = (job) => ["BIRCH", "DETOUR", "RETURN", "SOON", "BEYOND", "AHEAD", "SEEK"].includes(job.set);
 const noseOf = (job) => ({ nose: job.fly, q: job.gusts ? { ...N.SURGE, gusts: job.gusts } : N.SURGE });
 
 // flights without a picture that are remembered, by their whole job: off unless BLIND.kept is given a Map, as the gate does where two lists are drawn from the same flights
@@ -177,4 +177,21 @@ export function scoreAhead(rows, jobs = aheadJobs(), b = AHEAD_BOUNDS) {
     put("A7", [["AHEAD OPEN", "AHEAD"]], (a) => { const n = a.filter((r) => r.eyes.length).length; return [n <= b.turned, `in open air its eyes turn AHEAD in ${n} of ${a.length}`]; });
     const ready = whole([P, A]), held = !ready ? null : hit(of(A)) >= hit(of(P)) ? false : out.A1.held && out.A3.held ? true : null;
     out.claim = { held, said: `SEEING AHEAD PAYS ${!ready ? "NOT READ" : held === null ? "UNDECIDED" : held ? "SUPPORTED" : "REFUTED"}` }; return out;
+}
+
+// ---- section 40: the flights that run out of time -----------------------------------------------------------------------------------------------------------------
+/** Section 40.4's choices, and 40.5's lines. */
+export const SEEK = Object.freeze({ gardens: 80, from: 10001, ticks: 4000, drawn: 2500 }), SEEK_BOUNDS = Object.freeze({ fewer: 3, out: 2, found: 64, touch: 2, later: 1.5 });
+/** Every run of section 40, in the record's order. */
+export const seekJobs = (seeds = detourSeeds({ ...SEEK, ticks: SEEK.drawn }), q = SEEK) => ["AHEAD", "SEEK"].flatMap((fly) => seeds.map((seed) => ({ set: "SEEK", seed, fly, ticks: q.ticks, rate: 0 })));
+/** Section 40.5: { id: { held (null when its runs are not all there), said } }, and the claim as `claim`. */
+export function scoreSeek(rows, jobs = seekJobs(), b = SEEK_BOUNDS) {
+    const of = (fly) => rows.filter((r) => r && r.set === "SEEK" && r.fly === fly), whole = (flies) => flies.every((f) => of(f).length > 0 && of(f).length === jobs.filter((j) => j.fly === f).length), out = {}, both = ["AHEAD", "SEEK"];
+    const got = (a) => a.filter((r) => r.found !== null).length, hit = (a) => a.filter((r) => r.touched !== null).length, late = (a) => a.filter((r) => r.found === null && r.touched === null).length, put = (id, flies, f) => { const [held, said] = whole(flies) ? f(...flies.map(of)) : [null, "NOT READ"]; out[id] = { held, said }; };
+    put("S1", both, (a, s) => [late(a) - late(s) >= b.fewer, `out of time: SEEK ${late(s)}, AHEAD ${late(a)}`]); put("S2", ["SEEK"], (s) => [late(s) <= b.out, `SEEK runs out of time in ${late(s)} of ${s.length}`]);
+    put("S3", both, (a, s) => [got(s) >= got(a), `the source: SEEK ${got(s)}, AHEAD ${got(a)}`]); put("S4", ["SEEK"], (s) => [got(s) >= b.found, `SEEK finds it in ${got(s)} of ${s.length}`]);
+    put("S5", both, (a, s) => [hit(s) - hit(a) <= b.touch, `touches of the birch: SEEK ${hit(s)}, AHEAD ${hit(a)}`]);
+    put("S6", both, (a, s) => { const d = s.map((r) => [r, a.find((x) => x.seed === r.seed)]).filter(([x, y]) => y && x.found !== null && y.found !== null).map(([x, y]) => x.found - y.found).sort((x, y) => x - y), m = d.length ? d[d.length >> 1] : NaN; return [m <= 100 * b.later, `in the ${d.length} gardens where both find it the middle difference is ${(m / 100).toFixed(2)} s in AHEAD's favour`]; });
+    const ready = whole(both), held = !ready ? null : late(of("SEEK")) >= late(of("AHEAD")) ? false : out.S1.held && out.S3.held ? true : null;
+    out.claim = { held, said: `LOOKING NEARER PAYS ${!ready ? "NOT READ" : held === null ? "UNDECIDED" : held ? "SUPPORTED" : "REFUTED"}` }; return out;
 }
