@@ -2587,6 +2587,38 @@
    ]
   },
   {
+   "name": "opencities",
+   "arrived": "2026-12-29",
+   "sha": "87e61bd779cc5aafef3604748456d79e5ea148a3",
+   "bytes": 157367,
+   "files": [
+    {
+     "path": "ATTRIBUTION.md",
+     "bytes": 5395
+    },
+    {
+     "path": "DATA-LICENSE.md",
+     "bytes": 16952
+    },
+    {
+     "path": "LICENSE",
+     "bytes": 1096
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 1400
+    },
+    {
+     "path": "THIRD-PARTY.md",
+     "bytes": 1120
+    },
+    {
+     "path": "three.js",
+     "bytes": 131404
+    }
+   ]
+  },
+  {
    "name": "openultron",
    "arrived": "2026-12-21",
    "sha": "87e5351920aca0c01cf183ce86cb780358c691df",

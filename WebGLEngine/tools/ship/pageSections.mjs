@@ -800,8 +800,8 @@ export const SECTIONS = [
       // Recorded by me, not on Keith's direction, because registerResidue names a new page. Here for its week, then it waits in UNPLACED for the drawer Keith picks (beside fly-avatar.html fits).
       // 2026-12-27: the seven sprite-stack pages left -- sprite-stack.html's week had run out (added 2026-12-19); they have a drawer of their own (Sprite Stacking, above).
       // 2026-12-29: bomber-city.html, the bomber's fight over a real city (a test page, linked beside bomber.html); first committed today. Here for its week, then it waits in UNPLACED for the drawer Keith picks (beside bomber.html fits).
-      added: { "catch-the-fly.html": "2026-12-25", "tsnc-demo.html": "2026-12-20", "openultron-orb.html": "2026-12-21", "fly-avatar.html": "2026-12-23", "rainbow.html": "2026-12-23", "fly-real.html": "2026-12-24", "bomber-city.html": "2026-12-29" },
-      pages: ["catch-the-fly.html", "tsnc-demo.html", "openultron-orb.html", "fly-avatar.html", "rainbow.html", "fly-real.html", "bomber-city.html"] },
+      added: { "catch-the-fly.html": "2026-12-25", "fly-avatar.html": "2026-12-23", "rainbow.html": "2026-12-23", "fly-real.html": "2026-12-24", "bomber-city.html": "2026-12-29" },
+      pages: ["catch-the-fly.html", "fly-avatar.html", "rainbow.html", "fly-real.html", "bomber-city.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
@@ -833,6 +833,8 @@ export const MAX_PER_PANEL = 15;
  * look identical, and the second one gets placed by a guess.
  */
 export const UNPLACED = new Map([
+    ["tsnc-demo.html", "its week in Recent New Pages ran out (added 2026-12-20, moved here 2026-12-29) with no drawer chosen; which drawer is Keith's call (Intel TSNC textures decoded in WGSL)."],
+    ["openultron-orb.html", "its week in Recent New Pages ran out (added 2026-12-21, moved here 2026-12-29) with no drawer chosen; which drawer is Keith's call (the Avatars drawer is the nearest fit)."],
     ["town-pinball.html", "Avatar Town as a table for Visual Pinball (2026-12-24). On the Play shelf (pageShelves.mjs); the drawer is Keith's call."],
     ["town-brain.html", "A guest's page for Avatar Town (2026-12-24): opened from the town's Invite friends on another computer. On the Avatars shelf (pageShelves.mjs); the drawer is Keith's call."],
     ["lights-three.html", "its week in Recent New Pages ran out (added 2026-11-28, moved here at v4943) with no drawer chosen; which drawer is Keith's call (clustered lights on three.js)."],

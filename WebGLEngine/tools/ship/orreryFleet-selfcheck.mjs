@@ -295,8 +295,8 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
            ". ORDER and COUNT are still compared exactly; only the LENGTH of each identity is tolerated.");
     }
 
-    const moved = F.COMMIT_BELT_DRIFT_20261226.movedSince4475;   // 2026-12-26: the newest record;   // 2026-12-24: the newest record;   // 2026-12-23: the newest record;   // 2026-12-22: the newest record;   // 2026-12-21: the newest record   // v4950: the newest record (v4947's with hyparquet and hyparquet-compressors);   // v4947: the newest record (v4944's with drerup2025's arrival);   // v4944: the newest record (2026-12-08's with santon2025's 6dfa6c13 and da390ac5 in front);   // 2026-12-08: the newest record (v4939's with male-cns's ced295e0 and 5261ec85 in front);   // v4939: the newest record (2026-12-01's with male-cns's 7d6f2c85 in front and atlantis and abyssal-garden arrived);   // 2026-12-01: the newest record (2026-11-30's with male-cns's 755be593 in front);   // 2026-11-30: the newest record (v4936's with male-cns's 4fe6dec6 in front);   // v4936: the newest record (v4932's with male-cns, smaa and santon2025); v4932: the newest record (v4912's moves, hemibrain's arrival extended at v4929, male-cns's and zebrafish's at v4932)
-    const arrived = F.COMMIT_BELT_DRIFT_20261226.arrivedSince4475;
+    const moved = F.COMMIT_BELT_DRIFT_20261229.movedSince4475;   // 2026-12-29: the newest record;   // 2026-12-26: the newest record;   // 2026-12-24: the newest record;   // 2026-12-23: the newest record;   // 2026-12-22: the newest record;   // 2026-12-21: the newest record   // v4950: the newest record (v4947's with hyparquet and hyparquet-compressors);   // v4947: the newest record (v4944's with drerup2025's arrival);   // v4944: the newest record (2026-12-08's with santon2025's 6dfa6c13 and da390ac5 in front);   // 2026-12-08: the newest record (v4939's with male-cns's ced295e0 and 5261ec85 in front);   // v4939: the newest record (2026-12-01's with male-cns's 7d6f2c85 in front and atlantis and abyssal-garden arrived);   // 2026-12-01: the newest record (2026-11-30's with male-cns's 755be593 in front);   // 2026-11-30: the newest record (v4936's with male-cns's 4fe6dec6 in front);   // v4936: the newest record (v4932's with male-cns, smaa and santon2025); v4932: the newest record (v4912's moves, hemibrain's arrival extended at v4929, male-cns's and zebrafish's at v4932)
+    const arrived = F.COMMIT_BELT_DRIFT_20261229.arrivedSince4475;
     const expectedFor = (n) => (moved[n] ? moved[n].now : arrived[n] ? arrived[n].now : (R.perBody[n] || []));
 
     // *** v4665 -- AND THE THIRD TIME THIS ROW HAS COMPARED A RENDERING RATHER THAN AN IDENTITY. *** v4472
@@ -398,7 +398,7 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
     // *** THE TWO FAILURE MODES ARE DIFFERENT FACTS AND WERE REPORTED AS ONE. *** "git renders hashes one
     // character longer now" needs nothing; "this body has new commits" needs a recorded reason. The old row
     // said the same sentence for both and buried one real change under fourteen that had not happened.
-    const D = F.COMMIT_BELT_DRIFT_20261226;   // 2026-12-26: the newest record;   // 2026-12-24: the newest record;   // 2026-12-23: the newest record;   // 2026-12-22: the newest record;   // 2026-12-21: the newest record;   // v4950: the newest record;   // v4947: the newest record;   // v4944: the newest record;   // 2026-12-08: the newest record;   // v4939: the newest record;   // 2026-12-01: the newest record;   // 2026-11-30: the newest record;   // v4936: the newest record (male-cns, smaa and santon2025 changed); v4933: the newest record (v4932's object taken again in place: smaa arrived, male-cns carries the fly pathways line); v4778's is graded below as history
+    const D = F.COMMIT_BELT_DRIFT_20261229;   // 2026-12-29: the newest record;   // 2026-12-26: the newest record;   // 2026-12-24: the newest record;   // 2026-12-23: the newest record;   // 2026-12-22: the newest record;   // 2026-12-21: the newest record;   // v4950: the newest record;   // v4947: the newest record;   // v4944: the newest record;   // 2026-12-08: the newest record;   // v4939: the newest record;   // 2026-12-01: the newest record;   // 2026-11-30: the newest record;   // v4936: the newest record (male-cns, smaa and santon2025 changed); v4933: the newest record (v4932's object taken again in place: smaa arrived, male-cns carries the fly pathways line); v4778's is graded below as history
     // v4776 -- THE v4621 RECORD IS KEPT, SO IT IS GRADED. COMMIT_BELT_DRIFT_V4776 is built by spreading it and
     // extending ONE body; a later edit that changed any other body in the new record, or rewrote the old one, would
     // turn "recorded beside it" into "recorded over it". recordReach counts a record no gate names as unguarded,
@@ -619,12 +619,19 @@ console.log("\n7. *** THE COMMIT BELT, RE-MEASURED RATHER THAN TRUSTED ***");
            changed.join() === "three" && N.movedSince4475.three.now[0] === "4250ee8c" && N.movedSince4475.three.now.slice(1).join() === O.movedSince4475.three.now.join() && N.at === "2026-12-24" && N.bodiesNow === 40 && N.arrivedSince4475 === O.arrivedSince4475 && Object.isFrozen(N),
            `moved ${changed.join(", ")}`);
     }
-    {   // 2026-12-26 -- the newest record by name: 2026-12-24's with THREE bodies added (flybody, plume, papers-stage17) and four commits in front of male-cns's; the fleet 43; everything else 2026-12-24's own objects
+    {   // 2026-12-26 -- the record before the newest, by name: 2026-12-24's with THREE bodies added (flybody, plume, papers-stage17) and four commits in front of male-cns's; the fleet 43; everything else 2026-12-24's own objects
         const O = F.COMMIT_BELT_DRIFT_20261224, N = F.COMMIT_BELT_DRIFT_20261226;
         const changed = Object.keys(N.arrivedSince4475).filter((k) => N.arrivedSince4475[k] !== O.arrivedSince4475[k]).sort(), mc = N.arrivedSince4475["male-cns"].now;
         ok("!! the 2026-12-26 belt record is 2026-12-24's with THREE arrived bodies added (flybody: 622f3873, the published fruit fly; plume: f10de8f1; papers-stage17: dcfc7fdc, 002f3a62 and e94cccf6, its links added at the publish merge), four commits in front of male-cns's (the fly day's stages 12, 16, 17 and 19) and the fleet 43 bodies; its moves and every other arrival 2026-12-24's own objects",
            changed.join(",") === "flybody,male-cns,papers-stage17,plume" && mc.slice(0, 4).join() === "a4fe5bd5,86b79b54,0c6b720a,87efb2d2" && mc.slice(4).join() === O.arrivedSince4475["male-cns"].now.join() && N.at === "2026-12-26" && N.bodiesNow === 43 && O.bodiesNow === 40 && N.movedSince4475 === O.movedSince4475 &&
            N.arrivedSince4475.flybody.now.join() === "622f3873" && N.arrivedSince4475.plume.now.join() === "f10de8f1" && N.arrivedSince4475["papers-stage17"].now.join() === "e94cccf6,002f3a62,dcfc7fdc" && !["flybody", "plume", "papers-stage17"].some((k) => O.arrivedSince4475[k]) && Object.isFrozen(N),
+           `arrived ${changed.join(", ")}`);
+    }
+    {   // 2026-12-29 -- the newest record by name: 2026-12-26's with ONE body added (opencities); the fleet 44; everything else 2026-12-26's own objects
+        const O = F.COMMIT_BELT_DRIFT_20261226, N = F.COMMIT_BELT_DRIFT_20261229;
+        const changed = Object.keys(N.arrivedSince4475).filter((k) => N.arrivedSince4475[k] !== O.arrivedSince4475[k]);
+        ok("!! the 2026-12-29 belt record is 2026-12-26's with ONE arrived body added (opencities: 87e61bd7, the loader of bomber-city.html's cities) and the fleet 44 bodies; its moves and every other arrival 2026-12-26's own objects",
+           changed.join() === "opencities" && N.arrivedSince4475.opencities.now.join() === "87e61bd7" && !O.arrivedSince4475.opencities && N.at === "2026-12-29" && N.bodiesNow === 44 && O.bodiesNow === 43 && N.movedSince4475 === O.movedSince4475 && Object.isFrozen(N),
            `arrived ${changed.join(", ")}`);
     }
     // SABOTAGES (v4936, full clone): F1 9a4adaec dropped from the record's male-cns list -> 2 red by name (BY HASH, and the v4936 belt row). F2 santon2025's

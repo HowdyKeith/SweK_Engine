@@ -2647,7 +2647,7 @@
    "f": "openultron-orb.html",
    "t": "- OpenUltron neural orb",
    "d": "A red dust cloud with a web of nerves, in ten moods from idle to error.",
-   "g": "recentnew",
+   "g": "",
    "s": "avatars",
    "p": 0
   },
@@ -4039,7 +4039,7 @@
    "f": "tsnc-demo.html",
    "t": "TSNC texture decode",
    "d": "Decode an Intel TSNC neural-compressed texture bundle in WGSL, compare it with the reference images, and see the maps on a lit sphere.",
-   "g": "recentnew",
+   "g": "",
    "s": "render",
    "p": 0
   },

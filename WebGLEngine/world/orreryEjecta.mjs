@@ -583,6 +583,7 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "render/planeModelsCore-selfcheck.mjs",
         "render/shipModels3d-selfcheck.mjs",
         "tools/ship/battleship3dModels-selfcheck.mjs",
+        "tools/ship/bomberCity-selfcheck.mjs",   // 2026-12-29: holds vendor/opencities to the names it takes from three, and stands a city of one tower in the page
         "tools/ship/bomberModels-selfcheck.mjs",
         "tools/ship/dogfightModels-selfcheck.mjs",
         "tools/ship/glbNodes-selfcheck.mjs",
@@ -1108,6 +1109,11 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/flyRealMale-selfcheck.mjs",
         "tools/ship/flyRealRun-selfcheck.mjs",
         "ui/avatarSwitch.js",
+    ]),
+    // 2026-12-29 -- vendor/opencities (william-wei-zhu/opencities' three.js loader, MIT) arrived for bomber-city.html: the module that puts a city under the bomber, and its gate.
+    "opencities": Object.freeze([
+        "render/bomberCity.mjs",
+        "tools/ship/bomberCity-selfcheck.mjs",
     ]),
     "openultron": Object.freeze([
         "openultron-orb.html",

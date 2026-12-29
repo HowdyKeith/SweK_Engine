@@ -1,6 +1,6 @@
 {
  "note": "WHO the bytes say wrote each vendored body, read from the copyright line in its licence and from a PROVENANCE.md where one records an upstream. Baked by tools/ship/orreryAuthorScan.mjs. A body whose author cannot be read is in `unattributed` -- never dropped, never given a placeholder.",
- "built": "2026-12-26",
+ "built": "2026-12-29",
  "bodies": [
   {
    "name": "abyssal-garden",
@@ -406,6 +406,24 @@
     "repo": "nightglass-afterstrike"
    },
    "bytes": 370255
+  },
+  {
+   "name": "opencities",
+   "kind": "person",
+   "who": "dannomayernotabot",
+   "line": "Copyright (c) 2026 dannomayernotabot",
+   "licenceFile": "DATA-LICENSE.md",
+   "licences": 3,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [
+    "William Zhu and OpenCities contributors"
+   ],
+   "upstream": {
+    "url": "https://github.com/william-wei-zhu/opencities,",
+    "owner": "william-wei-zhu",
+    "repo": "opencities,"
+   },
+   "bytes": 157367
   },
   {
    "name": "openultron",
@@ -816,6 +834,14 @@
    "bytes": 230460
   },
   {
+   "author": "dannomayernotabot",
+   "kind": "person",
+   "bodies": [
+    "opencities"
+   ],
+   "bytes": 157367
+  },
+  {
    "author": "meodai",
    "kind": "person",
    "bodies": [
@@ -948,13 +974,13 @@
   }
  ],
  "counts": {
-  "bodies": 43,
-  "attributed": 30,
-  "authors": 22,
-  "covered": 30,
+  "bodies": 44,
+  "attributed": 31,
+  "authors": 23,
+  "covered": 31,
   "missing": 13,
-  "withUpstream": 32,
-  "person": 22,
+  "withUpstream": 33,
+  "person": 23,
   "collective": 8,
   "disclaimed": 12,
   "prose": 1,

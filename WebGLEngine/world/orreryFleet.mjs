@@ -1007,3 +1007,14 @@ export const COMMIT_BELT_DRIFT_20261226 = Object.freeze({
             why: "arrived with the fly day's stage 17 (dcfc7fdc, then 002f3a62 once the papers had been read: a PROVENANCE.md that names four papers and holds none of them; e94cccf6 added their links)" }),
     }),
 });
+// 2026-12-29 -- one arrival on top of 2026-12-26's record: vendor/opencities, the three.js loader of william-wei-zhu/opencities (MIT), for bomber-city.html. Read off git on a FULL clone.
+export const COMMIT_BELT_DRIFT_20261229 = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261226,
+    at: "2026-12-29",
+    bodiesNow: 44,   // 43 -> 44, opencities
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261226.arrivedSince4475,
+        opencities: Object.freeze({ now: Object.freeze(["87e61bd7"]),
+            why: "arrived with the bomber's test page over a real city (87e61bd7: the npm package's three.js loader, its LICENSE and notices, and PROVENANCE; no city data is in it)" }),
+    }),
+});
