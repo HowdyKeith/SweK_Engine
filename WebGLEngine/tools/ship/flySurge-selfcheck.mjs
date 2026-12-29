@@ -361,3 +361,4 @@ console.log(failed ? `flySurge-selfcheck: ${failed} FAILED` : "flySurge-selfchec
 //   how long: two legs after a climb (2) | AHEAD once too (1) | once after a way round too (2) | five after a climb (1) | once after a way round and not a climb (2) | a new cast keeps the few (1) | SEEK sees nothing ahead (5) | is not wary (2)
 //   the runs: 60 gardens (7) | from 10002 (2) | 30 s (2) | drawn in 20 s (1) | PAST and SEEK (8) | in the rain (1) | no birch (1) | no pasts in the line (1)
 //   the forecasts: touches count as out of time (3) | S1 by 2 (3) | S3 more and not as many (2) | the least difference for the middle one (1) | S6 at 1 s (2) | the claim without S3 (1) | refuted by even less (1)
+//   the record (2026-12-29, after the run): 6 of 6 RED: the shortest flight's rounds one more (1) | a run left out (2) | 8 looks a lens (1) | the note says S1 missed (1) | the note says refuted (1) | three of SEEK's finds taken away (1)
