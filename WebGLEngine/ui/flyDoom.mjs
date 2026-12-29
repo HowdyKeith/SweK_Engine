@@ -21,12 +21,16 @@
 // IT FLIES (2026-12-28, Keith: "lets do all 5"): off when it is startled, now and then for no reason; at half the height of the room, straight, and with a quick turn where something stops it, leaning into it; then to the ceiling, or down.
 // Level all the way: Doom cannot show what is seen by somebody who looks up or down. In Doom a room is no less full for one who flies: it goes over steps and pits, not over monsters.
 // Badly hurt it only walks, on the ceiling too: below 25 health no wings, until it has 40 again (2026-12-29, Keith: "Build the hurt fly"; the rule is ui/flyFlight.mjs's). limps = false keeps its wings whole.
+// AND IT IS CAREFUL THEN (2026-12-29, Keith: "lets do 2 through 6", 6), not in a match: it does not shoot, runs to where who hunts it cannot see it, goes for what heals that it has seen, by the way that is open, and else hides for twenty seconds and
+// looks about for ten. It knows the level's map for that, as in a match, but only the things and monsters that have been before its eyes. Kept by a rule set before, fewer deaths in ordinary play and no less ground: 37 deaths against 47 in 28 pairs of
+// games of 90 seconds on 8 levels (fewer in 8 pairs, more in 2), 562 places against 397. Without the time limit on hiding: 53 against 68 in 39 pairs, more in none; and put down with 20 health before the same monsters 57% lived a minute or were
+// mended, against 22%. Not shooting alone did little. In Quake going for health gained nothing in ordinary play (ui/flyQuake.js), so there it is not careful. wise = false leaves it out.
 // Measured the same day, 20 minutes of game with it and 20 without, on 6 levels: 37 flights, 25 of them to the ceiling; 281 places reached and 235; it dies as often (20 and 18).
 // TWO OF THEM (2026-12-28, Keith: "Do all six"): ui/flyDoomTwo.mjs. seatOf() is one player's place in the game, whoever the screen belongs to; the fly here is given one, and in a match (`duel`) a will to go for the other.
 // NOT THE BRAIN'S: flying; the ceiling; shooting; walking and stopping; when it has not moved it tries the wall for a door and then turns; when it is dead it starts the level again. Gate: tools/ship/flyDoom-selfcheck.mjs.
 "use strict";
 import { createReactor, createMover, STANDING, ASKEW } from "./flyReact.mjs"; import { lame } from "./flyFlight.mjs";
-import { lumpsOf, wadIn } from "./flyDoomFace.mjs"; import { PLAIN } from "./flyCup.mjs"; import { skyOf, rolled, turned } from "./flyDoomRoof.mjs";
+import { lumpsOf, wadIn } from "./flyDoomFace.mjs"; import { PLAIN } from "./flyCup.mjs"; import { mapNow } from "./flyBehind.mjs"; import { skyOf, rolled, turned } from "./flyDoomRoof.mjs";
 
 export const FACE = 128, TIC = 1 / 35, LOOK = 2, WALK = 42, STAND = 56, F8 = 0xc2;
 export const ROOM = 72, RISE = 8, STEP = 24, PACE = 5, ROLL = 360 * TIC, WING = 9, BANK = 25, SCALE = 65536;   // on the ceiling: the least height of a room, units a tic up and along, a step, degrees a tic; in the air: units a tic, and how far it leans
@@ -95,6 +99,8 @@ export async function createDoom({ wasm, wads = [], onFrame = null, bar = false,
         /** For two (ui/flyDoomTwo.mjs): what is done before each tic, and which player the screen belongs to. */ set before(f) { before = f; }, own(p) { player = p; press("="); press(F8); if (bar) size = findSize(); },
         /** Each living monster's place in memory. For measuring, not for the fly. */
         monsters() { const m = mem(), b = body(), out = []; let q = m[b + MO.next] >> 2; for (let k = 0; k < 5000 && q !== b && q > 0; k++) { if (m[q + MO.think] === m[b + MO.think] && (m[q + MO.flags] & COUNTKILL) && m[q + MO.health] > 0) out.push(q); q = m[q + MO.next] >> 2; } return out; },
+        /** Where everything lies that is no monster and no player, as "x,y". */
+        lying() { const m = mem(), b = body(), out = []; let q = m[b + MO.next] >> 2; for (let k = 0; k < 5000 && q !== b && q > 0; k++) { if (m[q + MO.think] === m[b + MO.think] && !(m[q + MO.flags] & COUNTKILL)) out.push(m[q + MO.x] / 65536 + "," + m[q + MO.y] / 65536); q = m[q + MO.next] >> 2; } return out; },
         get memory() { return mem(); }, MO, PL,
     }, { me: Object.getOwnPropertyDescriptor(first, "me"), room: Object.getOwnPropertyDescriptor(first, "room") });
 }
@@ -154,6 +160,18 @@ export function createDoomFly(doom, { onLook = () => {}, onJump = () => {}, rand
         if (!duel || me.dead) { hurt = me.health; return; } const T = fly.temper, less = me.health < hurt; hurt = me.health; if (less && me.health < T.shy && !fly.flight) { const r = duel.rival(); flee(r && Math.abs(r.left) < 45 ? "ahead" : r && r.left > 0 ? "left" : "right"); return; }
         if (shot && shot.hunts) { const r = duel.rival(); if (r && r.seen) { const by = (r.left + shot.off) * (fly.roll > 90 ? -1 : 1); shot.left = Math.abs(by) < 1 ? 0 : by; } } else if (!shot && t % 3 === 0) { const r = duel.rival(); if (r && r.seen) seen = t; if (r && r.seen && r.far < 1600 && !fly.flight && !(fly.roll && fly.roll !== 180) && t >= again && t >= fly.run) { aim(fly.roll > 90 ? -r.left : r.left, ""); Object.assign(shot, { hunts: true, hold: Math.round(35 * T.hold), off: T.off * (2 * random() - 1) }); fly.left = 0; again = t + 35 * (T.hold + T.again + random()); fly.met = (fly.met || 0) + 1; } }
     }
+    // ---- 2026-12-29 -- badly hurt it is careful, but not in a match: rules, not its brain's. wise = false leaves them out
+    fly.wise = true; const SNACKS = new Set([2011, 2012, 2014]); let map9 = null, foods = [], known = new Set(), last9 = 0; const careful = () => fly.wise && fly.lame && !duel;
+    /** What heals, that it has seen in this level and that is still there. */
+    function larder(me) {
+        const M = (map9 = map9 || mapNow(doom))(); if (!M) return null; if (foods.map !== M) { foods = M.things.filter((x) => SNACKS.has(x.type)); foods.map = M; known = new Set(); } const lies = new Set(doom.lying()); foods.forEach((x, i) => { if (!lies.has(x.x + "," + x.y)) { known.delete(i); return; } const off = ((Math.atan2(x.y - me.y, x.x - me.x) * 180 / Math.PI - me.angle) % 360 + 540) % 360 - 180; if (Math.abs(off) < 135 && Math.hypot(x.x - me.x, x.y - me.y) < 1500 && M.sight([me.x, me.y, me.z + 41], [x.x, x.y, M.heights(M.sectorAt(x.x, x.y))[0] + 8], 8)) known.add(i); }); return M;
+    }
+    /** Who hunts it, as far as it can see them: the nearest, or null. */
+    function enemy(me) { const M = (map9 = map9 || mapNow(doom))(); if (!M) return null; let best = null; const m = doom.memory, O = doom.MO; for (const q of doom.monsters()) { const x = m[q + O.x] / 65536, y = m[q + O.y] / 65536, far = Math.hypot(x - me.x, y - me.y); if (far > 1600 || (best && far > best.far)) continue; const left = ((Math.atan2(y - me.y, x - me.x) * 180 / Math.PI - me.angle) % 360 + 540) % 360 - 180; if ((far < 300 || Math.abs(left) < 135) && M.sight([me.x, me.y, me.z + 41], [x, y, m[q + O.z] / 65536 + 28])) best = { far, left }; } return best; }
+    /** Away from who hunts it, the way that is open longest; out of everybody's sight it goes to what heals, if it has seen any; else it stays where it is, for twenty seconds, and then looks about for ten. */
+    let look9 = 0, hid = 0; function sneak(me) { if (t < look9) return; look9 = t + 12; const e = enemy(me); if (e) { if (t >= fly.run) { const a0 = me.angle * Math.PI / 180, M = map9(); let best = null; for (let k = 0; k < 12; k++) { const a = a0 + k * Math.PI / 6; let d = 0; while (d < 480 && M.reach([me.x + d * Math.cos(a), me.y + d * Math.sin(a)], [me.x + (d + 40) * Math.cos(a), me.y + (d + 40) * Math.sin(a)])) d += 40; const x = me.x + d * Math.cos(a), y = me.y + d * Math.sin(a), ea = a0 + e.left * Math.PI / 180, ex = me.x + e.far * Math.cos(ea), ey = me.y + e.far * Math.sin(ea), out = !M.sight([x, y, me.z + 41], [ex, ey, me.z + 41]), v = (out ? 900 : 0) + Math.hypot(x - ex, y - ey) - 0.3 * d; if (d >= 40 && (!best || v > best.v)) best = { v, k, d }; } if (best) { if (fly.climb) letGo(); shot = null; fly.guide = false; const by = ((30 * best.k + 180) % 360) - 180; turn(by); fly.walking = true; fly.run = fly.until = t + Math.round(Math.abs(by) / 9 + best.d / 12); moved = null; } } } else if (t >= fly.run && !fly.guide) { const h = hungry(me); if (h !== null) { turn(h); fly.walking = true; fly.until = t + Math.min(3 * WALK, 20 + Math.abs(h) / 9 + fly.stretch / 7); moved = null; } else if ((hid += 12) < 35 * 20) { fly.walking = false; fly.until = t + 35; } else if (hid > 35 * 30) hid = 0; } }
+    /** The way to the nearest of it. */
+    function hungry(me) { const M = larder(me); if (!M) return null; let best = null; for (const i of known) { const w = M.way([me.x, me.y], [foods[i].x, foods[i].y]); if (w && (!best || w.all < best.all)) best = w; } if (!best) return null; fly.stretch = best.far; fly.goal = best.p; fly.guide = true; if (fly.climb) letGo(); return ((Math.atan2(best.p[1] - me.y, best.p[0] - me.x) * 180 / Math.PI - me.angle) % 360 + 540) % 360 - 180; }
     const mover = createMover({ side: FACE, top: TOP, tall: TALL });
     function look(me) {
         const up = height(me), mean = ASIDE.map((a, i) => put(doom.view(a, up), up === null ? atlas : flat, i, fly.gain))[0]; fly.looks++; if (up !== null) rolled(flat, atlas, FACE, Math.round(fly.roll)); else if (was) for (let y = 0; y < FACE; y++) atlas.fill(0, 4 * (y * 5 + 3) * FACE, 4 * (y * 5 + 5) * FACE);
@@ -163,21 +181,21 @@ export function createDoomFly(doom, { onLook = () => {}, onJump = () => {}, rand
             const s = squares[i]; for (let y = 0; y < FACE; y++) { const o = 4 * (y * 5 * FACE + i * FACE); s.set(atlas.subarray(o, o + 4 * FACE), 4 * y * FACE); }
             const j = reactors[i].push(s, FACE, FACE, LOOK * TIC); if (!j || !fly.still) continue;
             const from = name === "ahead" ? j.side : name; fly.jumps++; fly.last = from; onJump(from, name);
-            if (fly.driving) { if (shoot) aim(ASKEW[i] - j.az, from); else flee(from); }
+            if (fly.driving) { if (shoot && !careful()) aim(ASKEW[i] - j.az, from); else flee(from); }
         }
-            if (shoot === "moving" && !duel && fly.driving && fly.still && t >= rest) { if (fly.still === 1) mover.reset(); const b = mover.push(atlas); if (b) { aim(b.left, ""); if (++row > 5) { row = 0; rest = t + 140; } } } }
+            if (shoot === "moving" && !duel && fly.driving && fly.still && t >= rest && !careful()) { if (fly.still === 1) mover.reset(); const b = mover.push(atlas); if (b) { aim(b.left, ""); if (++row > 5) { row = 0; rest = t + 140; } } } }
         onLook(atlas);
     }
     function steer(me) {
         const walk = (forth, back, fast) => { doom.key(K.KEY_UPARROW, forth); doom.key(K.KEY_DOWNARROW, back); doom.key(K.KEY_SHIFT, fast); };
         doom.key(K.KEY_FIRE, fly.firing && !me.dead); doom.key(K.KEY_USE, use > 0 && use % 6 > 2); if (use > 0) use--;
-        if (me.dead) { if (!dead++) fly.deaths++; walk(false, false, false); moved = shot = null; fly.left = 0; if (dead > 70 && !use) use = 6; return; } dead = 0; fight(me); if (fly.flight) { walk(false, false, false); return; }
+        if (me.dead) { if (!dead++) fly.deaths++; walk(false, false, false); moved = shot = null; fly.left = 0; if (dead > 70 && !use) use = 6; return; } dead = 0; fight(me); if (fly.wise && !duel && t % 9 === 0) larder(me); if (careful() && me.health < last9 && t >= fly.run) { shot = null; flee(""); } last9 = me.health; if (careful() && !fly.flight && !fly.roll) sneak(me); if (fly.flight) { walk(false, false, false); return; }
         if (fly.roll && !(fly.climb && fly.roll === 180)) { walk(false, false, false); if (fly.climb) fly.until = t + WALK; moved = null; return; }   // it turns over, and does nothing else
         if (shot) {   // it turns to it, fires, and then: from what was coming it runs, for the rest it looks again when the smoke is gone
             walk(false, false, false); if (shot.left) { const d = Math.sign(shot.left) * Math.min(Math.abs(shot.left), 400 * TIC); swing(d); shot.left -= d; if (Math.abs(shot.left) < 0.5) shot.left = 0; }
             else if (shot.hold-- <= -16) { const from = shot.from; shot = null; fly.until = t + 24; if (from) flee("ahead"); } return;
         }
-        if (t >= fly.until) { if (!fly.walking) row = 0; const on9 = fly.guide && random() < 0.85; fly.guide = false; fly.walking = on9 || !fly.walking; if (fly.walking && random() < (duel ? fly.temper.wings : 0.15) && takeOff(hunt() ?? 0)) return; const h = fly.walking ? hunt() : null; if (h !== null) turn(fly.roll > 90 ? -h : h); if (fly.climb && fly.walking && random() < 0.2) letGo(); fly.until = t + (fly.walking ? (h === null ? WALK : Math.min(3 * WALK, 20 + Math.abs(h) / 9 + fly.stretch / 7)) : duel ? STAND / 3 : STAND); moved = null; }
+        if (t >= fly.until) { if (!fly.walking) row = 0; const on9 = fly.guide && random() < 0.85; fly.guide = false; fly.walking = on9 || !fly.walking; if (fly.walking && random() < (duel ? fly.temper.wings : 0.15) && takeOff(hunt() ?? 0)) return; const h = fly.walking ? (careful() ? hungry(me) : hunt()) : null; if (h !== null) turn(fly.roll > 90 ? -h : h); if (fly.climb && fly.walking && random() < 0.2) letGo(); fly.until = t + (fly.walking ? (h === null ? WALK : Math.min(3 * WALK, 20 + Math.abs(h) / 9 + fly.stretch / 7)) : duel ? STAND / 3 : STAND); moved = null; }
         if (fly.left) { const d = Math.sign(fly.left) * Math.min(Math.abs(fly.left), 300 * TIC); swing(d); fly.left -= d; if (Math.abs(fly.left) < 0.5) fly.left = 0; }
         const a = me.angle * Math.PI / 180, on = me.vx * Math.cos(a) + me.vy * Math.sin(a); if (fly.guide && fly.walking && !fly.climb) {   // to a corner of its way: Doom's floor is ice, and it slides on for ten tics of its speed, so it lets go before it is there
             const gx = fly.goal[0] - me.x, gy = fly.goal[1] - me.y, d = Math.hypot(gx, gy), slide = 0.28 * Math.max(0, on), ahead = gx * Math.cos(a) + gy * Math.sin(a), by = ((Math.atan2(gy, gx) * 180 / Math.PI - me.angle) % 360 + 540) % 360 - 180; if (d < 20 || (ahead < 0 && !fly.left)) { fly.until = t; walk(false, on > 60, false); } else { if (d > 48 && !fly.left && Math.abs(by) > 2) turn(by); walk(ahead > slide && Math.abs(fly.left) < 60, false, ahead > slide + 60); }

@@ -41,6 +41,7 @@ export function readMap(wad, name) {
         const path = []; for (let c = b; c >= 0; c = back.get(c)) path.push(mid(c)); path.reverse(); let k = Math.min(path.length - 1, 40); while (k > 0 && !wide(from, path[k])) k--; if (!k && path.length > 1 && Math.hypot(path[0][0] - from[0], path[0][1] - from[1]) < 22) k = 1; const p = path[k]; return { p, far: Math.hypot(p[0] - from[0], p[1] - from[1]), all: CELL * (path.length - 1) };
     };
     /** Doors and lifts have moved: what was found out about the way is asked again. */ M.anew = () => { room.fill(0); steps.clear(); };
+    /** Whether one gets straight from p to q on foot. */ M.reach = reach;
     /** How many cells one gets to from p. */ M.wide = (p) => { const a = cellOf(p); if (a < 0) return 0; const seen = new Set([a]), q = [a]; for (let i = 0; i < q.length; i++) for (const d of ways(q[i])) if (!seen.has(d)) { seen.add(d); q.push(d); } return q.length; };
     return M;
 }

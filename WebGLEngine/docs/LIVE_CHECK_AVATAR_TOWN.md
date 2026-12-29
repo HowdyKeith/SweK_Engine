@@ -136,7 +136,7 @@ Needs: steps 4 and 7 working.
 - [ ] In all of these the fly's eyes are small in the upper right corner. **Its eyes in the corner** takes them away and brings them back.
 - [ ] In a match of two flies (Quake or Doom) press **Both flies**: each has half of the picture, with its eyes under it. Is the game still smooth?
 - [ ] Do that with **Fly eyes** on a game's window as well. There is no **from behind it** there: of that game SweK has only its own picture. If friends could see your screen, that stops when you change the view, and you tick it again if you want.
-- [ ] A badly hurt fly (under 25 health, in Quake or Doom): "WINGS HURT" comes up on its eyes for a moment. It walks and jumps, on walls and ceilings too, but does not fly until it has 40 again.
+- [ ] A badly hurt fly (under 25 health, in Quake or Doom): "WINGS HURT" comes up on its eyes for a moment. It walks and jumps, on walls and ceilings too, but does not fly until it has 40 again. In Doom it is careful then too: it does not shoot, runs out of sight of who hunts it, and goes for a medikit it has seen. Without one it hides for twenty seconds, then looks about.
 
 - [ ] In SweK itself (not the town) choose the demo **A FLY LIVES HERE**. A fly flies about, sits on the ground and on steep sides, and walks. The panel shows what it sees. Creep up on it and run at it: it should be off when you are three to five blocks away, from whichever side, also while it walks.
 - [ ] Press **Come along**: does the camera follow it smoothly? Do its legs stand on the ground? It flies through the trees, which are only painted: note whether that bothers you.
