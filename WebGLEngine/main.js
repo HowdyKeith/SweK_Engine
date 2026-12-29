@@ -16019,7 +16019,9 @@ window.terrainNPCs = { start: (n) => ambientNPCs.start(n), stop: () => ambientNP
 // 2026-12-29 -- a fly that lives in this world, with eyes and wings (ui/voxelFlyHere.mjs, world/voxelFly.mjs). Keith: "Let's do voxel world fly too." The demo A FLY LIVES HERE lets one in; voxelFly.start() does so in whatever world is there.
 const voxelFly = { it: null, wants: false,
     async start() { this.wants = true; try { this.it = this.it || (await import("./ui/voxelFlyHere.mjs")).createVoxelFlyHere({ gl, world, camera, renderer, colour: voxelColor, store: localStorage, others: () => ambientNPCs.npcs.map((n) => ({ x: n.x, y: n.y, z: n.z, r: 1.1 })), paused: () => !!demoManager._paused || !!demoManager._stopped }); if (this.wants) this.it.start(); } catch (e) { console.warn("[voxelFly]", e); } },
-    stop() { this.wants = false; if (this.it) this.it.stop(); }, draw() { if (this.it && !_stageHidesBackground()) this.it.draw(); } };
+    stop() { this.wants = false; if (this.it) this.it.stop(); }, draw() { if (this.it && !_stageHidesBackground()) this.it.draw(); },
+    /** The land from where the fly is, for its normal picture and the camera on its back: as a satellite screen of the TV wall is drawn, and the creatures and the sky with it. */
+    sight(visible, t) { if (this.it && !_stageHidesBackground()) this.it.sight((cam, viewport) => { renderer.render(visible, cam, { viewport }); if (entityRenderer) { const all = _overGround(_filterStageEntities(renderBridge.getVisibleEntities())), meshed = entityMeshRenderer.render(all, cam); entityRenderer.render(all.filter((e) => !meshed.has(e.id)), cam); } skyRenderer.render(cam); waterRenderer.render(cam, t / 1000); }); } };
 window.voxelFly = voxelFly;
 import("./ui/tvPeerAsk.mjs").then((m) => m.watchTvAsks()).catch(() => {});   // 2026-12-29 -- another SweK in the house asks for the TVs of this computer (ai-bridge/tvPeers.js): a card with yes and no
 window.cruise = {
@@ -31574,6 +31576,7 @@ function loop(t, xrFrame) {
         }
     }
     profEnd("renderPrep");
+    try { voxelFly.sight(visible, t); } catch (e) {}   // 2026-12-29 -- what the fly that lives here sees, as a picture
 
     if (tvWall.isActive()) {
         // Multi-cell render. Clear once for the whole canvas, then each

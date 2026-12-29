@@ -11,6 +11,10 @@ import { spin, FLOOR } from "./flyClimb.mjs";
 
 export const SPEED = 300, TURN = 420, PITCH = 160, BANK = 40, AHEAD = 0.4, LONGEST = 9;   // units a second; degrees a second, round and up or down; how far it leans; how many seconds before a wall it turns; when it lets itself fall
 const RAD = Math.PI / 180, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], go = (a, v, k) => [a[0] + k * v[0], a[1] + k * v[1], a[2] + k * v[2]], clamp = (x, m) => Math.max(-m, Math.min(m, x));
+/** TOO HURT TO FLY (2026-12-29, Keith: "if a flys health gets low, can it only walk?" and "Build the hurt fly"): below LAME of a game's 100 health its wings are no good, and not before MENDED are they again, or one health would send it up and down.
+ * Walking, on the walls and the ceiling too, and its jump, which is its legs', stay. A rule, and no fly's: a real one flies or does not by its wings. was: whether they were hurt before. */
+export const LAME = 25, MENDED = 40;
+export const lame = (was, health) => health > 0 && health < (was ? MENDED : LAME);
 /** Heading and pitch, in degrees, of a direction; and back. */
 const course = (f) => ({ yaw: Math.atan2(f[1], f[0]) / RAD, pitch: Math.asin(clamp(f[2], 1)) / RAD }), way = (yaw, pitch) => [Math.cos(yaw * RAD) * Math.cos(pitch * RAD), Math.sin(yaw * RAD) * Math.cos(pitch * RAD), Math.sin(pitch * RAD)];
 

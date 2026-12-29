@@ -12,6 +12,7 @@
 // WHAT IT GAINS (2026-12-28, LibreQuake, 8 levels, 12 runs of 80 seconds of the game each way): 38 monsters killed against 7 when it only runs. It dies about as often: 25 times against 30, and that may be chance.
 // IT FLIES (2026-12-28, Keith: "lets do all 5"; the flight is ui/flyFlight.mjs): off when it is startled, away from that side, when it is hurt with nothing to fire, and now and then for no reason; across the room, and down on a wall, a ceiling or the floor.
 // It does not shoot in the air, and its brain is not asked there: everything grows for a fly that flies. window.flyQuake.flies = false keeps it from it.
+// BADLY HURT IT ONLY WALKS (2026-12-29, Keith: "Build the hurt fly"): below 25 health no wings, until it has 40 again; on walls and ceilings it goes on. window.flyQuake.limps = false keeps its wings whole.
 // Measured the same day on 8 levels, a minute of the game on each with it and without: it reached 253 places and not 128, and died 3 times and not 7 (too few to say it helps). 32 flights, most of them two to four seconds; nearly all ended on a wall.
 // WHILE IT WALKS it notices only what hurts it. TRIED 2026-12-28 AND LEFT OUT (Keith: "lets do all 5", the third): walking straight on, whatever stands still slides outwards along lines known beforehand, so what slides another way moves by itself.
 // Recorded on LibreQuake: of what stood out most, 71% was alive on the 14 levels it was tuned on and 52% on 6 it had not seen (14 of 27; any place at random: 13%). Those had
@@ -54,7 +55,7 @@ const hurried = (o, ms) => { if (!window.flyQuake.fast) return false; const t = 
 function createQuakeFly(me) {
 const view = createFlyView({ faces: FACE }), reactors = { ahead: createReactor(STANDING), left: createReactor(STANDING), right: createReactor(STANDING) }, mover = createMover({ side: FACE, lag: 1, by: 10, share: 0.15, fresh: true });
 const atlas = Object.assign(document.createElement("canvas"), { width: 5 * FACE, height: FACE }), a = atlas.getContext("2d", { willReadFrequently: true });
-const fly = { view, atlas, reactors, walking: true, until: 0, still: 0, stood: 0, faced: null, gain: 3, driving: true, jumps: 0, bumps: 0, looks: 0, last: "", yaw: null, left: 0, hop: 0, at: null, moved: null, climbs: true, climb: null, eye: null, climbed: 0, flies: true, flight: null, flights: 0, shoot: "moving", shot: null, shots: 0, hurts: 0, nod: 0, row: 0, rest: 0, remembers: true, memory: null, careful: false, wary: true, temper: PLAIN,
+const fly = { view, atlas, reactors, walking: true, until: 0, still: 0, stood: 0, faced: null, gain: 3, driving: true, jumps: 0, bumps: 0, looks: 0, last: "", yaw: null, left: 0, hop: 0, at: null, moved: null, climbs: true, climb: null, eye: null, climbed: 0, flies: true, flight: null, flights: 0, limps: true, lame: false, shoot: "moving", shot: null, shots: 0, hurts: 0, nod: 0, row: 0, rest: 0, remembers: true, memory: null, careful: false, wary: true, temper: PLAIN,
     /** Whether it holds the trigger: for the gun of Avatar Town's big fly too. */
     get firing() { return !!fly.shot && fly.shot.aimed && fly.shot.hold > 0; },
     /** Whether it is in the air. */
@@ -80,9 +81,11 @@ function letGo(push = [0, 0, 0]) {
     fly.yaw = Math.hypot(w[0], w[1]) > 0.01 ? Math.atan2(w[1], w[0]) * 180 / Math.PI : fly.yaw || 0; me.angles[0] = 0; me.angles[1] = ((fly.yaw % 360) + 360) % 360;
 }
 const wet = (p) => { const is = Mod.contents, at = SV.PointContents(p); return at === is.water || at === is.slime || at === is.lava; }, here = () => (fly.climb ? { f: fly.climb.f, u: fly.climb.n } : Climb.upright(fly.yaw ?? me.angles[1]));
+/** Whether its wings are too hurt (ui/flyFlight.mjs), by the server's count too. In the air it then sits down on the first thing it can, and does not fall: under it may be lava. */
+function wings() { const was = fly.lame; fly.lame = fly.limps && Air.lame(was, edict().v_float[PR.entvars.health]); if (fly.lame && !was) view.say("", "WINGS HURT"); if (fly.lame && fly.flight) fly.flight.least = 0; return !fly.lame; }
 /** Off it goes, if it lives by the server's count: the page's own is a frame late, and a dead one that hung in the air left a body behind that stopped the game (2026-12-28). From the floor or from what it hangs on: the way it faces, turned by so many degrees. No room over it: false. */
 function takeOff(deg = 0) {
-    if (!fly.flies || fly.flight || edict().v_float[PR.entvars.health] <= 0) return false; const { f, u } = here(), o = body(), up = o.map((v, i) => v + 24 * u[i]), t = trace(o, up, true); if (t.startsolid || t.fraction < 1) return false;
+    if (!fly.flies || fly.flight || edict().v_float[PR.entvars.health] <= 0 || !wings()) return false; const { f, u } = here(), o = body(), up = o.map((v, i) => v + 24 * u[i]), t = trace(o, up, true); if (t.startsolid || t.fraction < 1) return false;
     fly.eye = fly.eye || { f, u, eye: [0, 0, me.tall] }; fly.climb = fly.shot = null; fly.left = fly.hop = 0; fly.flight = Air.off(Climb.spin(f, u, deg * Math.PI / 180), u, Math.random); fly.flights++; hold(o); return true;
 }
 /** One frame in the air. */
@@ -229,7 +232,7 @@ function think() {
 const tip = (f, n) => { const l = [n[1] * f[2] - n[2] * f[1], n[2] * f[0] - n[0] * f[2], n[0] * f[1] - n[1] * f[0]], r = -fly.nod * Math.PI / 180; return [Climb.spin(f, l, r), Climb.spin(n, l, r)]; };
 /** The fly's hand on the controls, after yours. */
 function steer() {
-    const dt = Math.min(0.1, Host.frametime), on = ready(), alive = me.health > 0; if (on && fly.climb && !(alive && fly.driving && fly.climbs)) letGo(); if (on && fly.flight && !(alive && fly.driving && fly.flies)) { fly.flight = null; land(); me.angles[0] = 0; } if (!on || !alive) fly.climb = fly.flight = fly.eye = null;   // in your hands it falls, and dead
+    const dt = Math.min(0.1, Host.frametime), on = ready(), alive = me.health > 0; if (on && fly.climb && !(alive && fly.driving && fly.climbs)) letGo(); if (on && fly.flight && !(alive && fly.driving && fly.flies)) { fly.flight = null; land(); me.angles[0] = 0; } if (!on || !alive) fly.climb = fly.flight = fly.eye = null; if (on) wings();   // in your hands it falls, and dead
     if (on && !fly.climb && !fly.flight && edict().v_float[PR.entvars.movetype] === HANGS) edict().v_float[PR.entvars.movetype] = WALKS;   // a game saved while it hung there, and loaded: Quake itself never has a player so
     if (!fly.driving || !on) { if (fly.held) { me.press(me.n ? 0 : null, false, false); fly.held = false; } fly.yaw = null; fly.shot = null; fly.nod = 0; if (on) settle(dt); return; }
     if (fly.yaw === null) fly.yaw = me.angles[1];
@@ -265,7 +268,7 @@ function gunsight(to, plain = true) {
     aside({ x: 0, y: VID.height - h / ratio, width: w / ratio, height: h / ratio }, 1, tall, plain ? V.gamma.value : Math.min(0.62, V.gamma.value), () => {
         const o = body(), a = fly.eye ? Climb.anglesOf(e.f, e.u) : me.angles; for (let i = 0; i < 3; i++) { R.refdef.vieworg[i] = o[i] + e.eye[i]; R.refdef.viewangles[i] = a[i]; } gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); me.seeing(R.RenderScene); g.drawImage(VID.mainwindow, 0, VID.mainwindow.height - h, w, h, 0, 0, to.width, to.height);
     }); const W = to.width, H = to.height, left = { 1: 6, 2: 6, 4: 7, 8: 7, 16: 8, 32: 8, 64: 9 }[me.gun];
-    g.fillStyle = "#fffc"; g.fillRect(W / 2 - 1, H / 2 - 5, 2, 10); g.fillRect(W / 2 - 5, H / 2 - 1, 10, 2); if (!plain) return; g.font = "700 22px system-ui, sans-serif"; g.textBaseline = "bottom"; g.fillStyle = "#000a"; g.fillRect(8, H - 38, 300, 30); g.fillStyle = "#ffd9a0"; g.textAlign = "left"; g.fillText(me.health > 0 ? `Health ${Math.round(me.health)}     Shots ${left ? me.count(left) : "-"}` : "Dead. Fire to start again.", 16, H - 11);
+    g.fillStyle = "#fffc"; g.fillRect(W / 2 - 1, H / 2 - 5, 2, 10); g.fillRect(W / 2 - 5, H / 2 - 1, 10, 2); if (!plain) return; g.font = "700 22px system-ui, sans-serif"; g.textBaseline = "bottom"; g.fillStyle = "#000a"; g.fillRect(8, H - 38, fly.lame ? 540 : 300, 30); g.fillStyle = "#ffd9a0"; g.textAlign = "left"; g.fillText(me.health > 0 ? `Health ${Math.round(me.health)}     Shots ${left ? me.count(left) : "-"}${fly.lame ? "     Wings hurt: it walks" : ""}` : "Dead. Fire to start again.", 16, H - 11);
 }
 /** 2026-12-28 -- put down at p, on its feet, turned to q: the cup's face-off. */
 function put(p, q) { fly.climb = fly.flight = fly.eye = fly.shot = null; fly.left = fly.hop = fly.nod = 0; const e = edict(); land(); ED.SetVector(e, PR.entvars.origin, p); ED.SetVector(e, PR.entvars.velocity, [0, 0, 0]); SV.LinkEdict(e, true); fly.yaw = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI; me.angles[1] = ((fly.yaw % 360) + 360) % 360; fly.walking = false; fly.until = SV.server.time + 1; fly.again = SV.server.time + 0.4 + 0.5 * Math.random(); }
@@ -388,6 +391,6 @@ if (window.top === window) {   // on its own page: the eyes in a corner, and who
     more.addEventListener("click", (e) => { e.stopPropagation(); window.onbeforeunload = null; const q = decodeURIComponent(location.search); location.search = TWO ? q.replace(/ ?-(two|duel|cup)\b/g, "") : (q || "?") + " -two"; });
     const play = (b, how) => b.addEventListener("click", (e) => { e.stopPropagation(); window.onbeforeunload = null; location.search = (decodeURIComponent(location.search).replace(/ ?-(two|duel|cup)\b/g, "") || "?") + how; }); play(fight, " -duel"); play(four, " -cup");
     if (match) { const n = document.createElement("div"); n.style.font = "700 16px system-ui, sans-serif"; box.append(n); setInterval(() => { const w = match.who || NAMES; n.textContent = (cup && cup.last && `${cup.says()}. ${cup.then()}`) || match.says(w) || `${w[0]} ${match.score[0]}, ${w[1]} ${match.score[1]}`; }, 300); }   // the game starts anew
-    for (const f of flies) { const note = document.createElement("div"); f.view.canvas.style.cssText = "position:static;display:block;width:100%"; box.append(f.view.canvas, note); setInterval(() => { note.textContent = `jumped ${f.jumps}, bumped ${f.bumps}, climbed ${f.climbed}, flew ${f.flights}, shot ${f.shots}`; }, 500); }
+    for (const f of flies) { const note = document.createElement("div"); f.view.canvas.style.cssText = "position:static;display:block;width:100%"; box.append(f.view.canvas, note); setInterval(() => { note.textContent = `jumped ${f.jumps}, bumped ${f.bumps}, climbed ${f.climbed}, flew ${f.flights}, shot ${f.shots}${f.lame ? ". Its wings are hurt: it walks" : ""}`; }, 500); }
     box.append(who, " ", more, " ", fight, " ", four); document.body.append(box); document.body.style.cursor = "default";
 }

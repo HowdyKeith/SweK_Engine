@@ -37,6 +37,7 @@ let rounds = 0; holds(ok, "!! *** THE MIDDLE OF IT IS ALWAYS ON SOMETHING ***, t
 ok("!! and it was on walls, on ceilings and over edges in all that, and seldom found no way", walls > 1000 && ceilings > 1000 && edges > 100 && backs < 0.02 * steps && rounds > 50, J({ steps, walls, ceilings, edges, backs, rounds }));
 
 console.log("how it flies");
+{ let l = false; const seen = [100, 30, 25, 24, 30, 39, 40, 30, 24.5, 0].map((h) => (l = Air.lame(l, h))); ok("!! too hurt to fly below 25, and not mended before 40: one health does not send it up and down; dead is not hurt", JSON.stringify(seen) === JSON.stringify([false, false, false, true, true, true, false, false, true, false]), JSON.stringify(seen)); }
 const sat = { floor: 0, wall: 0, ceiling: 0, falls: 0 }, long = []; let flew = 0, turnsIn = 0;
 holds(ok, "!! *** WHATEVER STANDS IN THE ROOM, IT FLIES THROUGH NOTHING, no faster than it may, and sits only where a fly would ***", (d) => {
     const { trace, solid } = world(solids(d)), sky = d.bool(), pond = d.bool(), o0 = [d.int(1, 399), d.int(1, 399), d.pick([GAP, GAP, 60, 199.9])], n0 = o0[2] === GAP ? [0, 0, 1] : [0, 0, -1], good = (o, n) => !(sky && n[2] < -0.7) && !(pond && o[2] < 1), wet = (p) => pond && p[2] < 0.02; if (solid(o0)) d.skip();

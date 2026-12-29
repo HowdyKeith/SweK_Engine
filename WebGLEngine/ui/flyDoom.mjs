@@ -20,11 +20,12 @@
 // Measured the same day, 15 minutes of game with it and 15 without, on 6 levels: up there 47% of the time, 141 places reached and 150, 7 deaths and 13 (too few to say it helps); with the monsters held still no jumps, either way.
 // IT FLIES (2026-12-28, Keith: "lets do all 5"): off when it is startled, now and then for no reason; at half the height of the room, straight, and with a quick turn where something stops it, leaning into it; then to the ceiling, or down.
 // Level all the way: Doom cannot show what is seen by somebody who looks up or down. In Doom a room is no less full for one who flies: it goes over steps and pits, not over monsters.
+// Badly hurt it only walks, on the ceiling too: below 25 health no wings, until it has 40 again (2026-12-29, Keith: "Build the hurt fly"; the rule is ui/flyFlight.mjs's). limps = false keeps its wings whole.
 // Measured the same day, 20 minutes of game with it and 20 without, on 6 levels: 37 flights, 25 of them to the ceiling; 281 places reached and 235; it dies as often (20 and 18).
 // TWO OF THEM (2026-12-28, Keith: "Do all six"): ui/flyDoomTwo.mjs. seatOf() is one player's place in the game, whoever the screen belongs to; the fly here is given one, and in a match (`duel`) a will to go for the other.
 // NOT THE BRAIN'S: flying; the ceiling; shooting; walking and stopping; when it has not moved it tries the wall for a door and then turns; when it is dead it starts the level again. Gate: tools/ship/flyDoom-selfcheck.mjs.
 "use strict";
-import { createReactor, createMover, STANDING, ASKEW } from "./flyReact.mjs";
+import { createReactor, createMover, STANDING, ASKEW } from "./flyReact.mjs"; import { lame } from "./flyFlight.mjs";
 import { lumpsOf, wadIn } from "./flyDoomFace.mjs"; import { PLAIN } from "./flyCup.mjs"; import { skyOf, rolled, turned } from "./flyDoomRoof.mjs";
 
 export const FACE = 128, TIC = 1 / 35, LOOK = 2, WALK = 42, STAND = 56, F8 = 0xc2;
@@ -112,14 +113,16 @@ put.sum = new Float32Array(3 * TALL * FACE); put.count = new Float32Array(TALL *
 export function createDoomFly(doom, { onLook = () => {}, onJump = () => {}, random = Math.random, settings = {}, shoot = "moving", duel = null } = {}) {
     const atlas = new Uint8ClampedArray(4 * 5 * FACE * FACE), flat = atlas.slice(), squares = NAMES.map(() => new Uint8ClampedArray(4 * FACE * FACE)), eye = () => createReactor({ ...STANDING, step: LOOK * TIC, ...settings }), reactors = NAMES.map(eye), K = doom.X;
     for (let i = 3; i < atlas.length; i += 4) atlas[i] = flat[i] = 255;
-    const fly = { atlas, driving: true, jumps: 0, bumps: 0, deaths: 0, looks: 0, stood: 0, still: 0, last: "", gain: 3, shots: 0, walking: true, until: 0, left: 0, run: 0, climbs: true, climb: null, climbed: 0, roll: 0, flies: true, flight: null, flights: 0 }; let t = 0, was = 0, moved = null, tried = false, use = 0, dead = 0, faced = null, eyes = 0, idle = { t: 0, x: 0, y: 0 }, shot = null, row = 0, rest = 0;
+    const fly = { atlas, driving: true, jumps: 0, bumps: 0, deaths: 0, looks: 0, stood: 0, still: 0, last: "", gain: 3, shots: 0, walking: true, until: 0, left: 0, run: 0, climbs: true, climb: null, climbed: 0, roll: 0, flies: true, flight: null, flights: 0, limps: true, lame: false }; let t = 0, was = 0, moved = null, tried = false, use = 0, dead = 0, faced = null, eyes = 0, idle = { t: 0, x: 0, y: 0 }, shot = null, row = 0, rest = 0;
     fly.temper = PLAIN; let again = 0, hurt = 0, seen = 0; const turn = (deg) => { fly.left = deg; }, side = () => (random() < 0.5 ? -1 : 1);
     const flee = (from) => { const by = from === "left" ? -100 : from === "right" ? 100 : side() * 150; if (takeOff(by)) return; letGo(); turn(by); fly.walking = true; fly.until = t + 70; fly.run = t + 70; fly.still = 0; moved = null; };   // and away, without stopping to look
     /** On the ceiling its left is the room's right. */
     const swing = (deg) => doom.turn(fly.roll > 90 ? -deg : deg);
     function letGo() { if (!fly.climb) return; fly.climb = shot = moved = null; doom.drop(); }
+    /** Whether its wings are too hurt (ui/flyFlight.mjs): then it only walks, and in the air it is ripe to come down. */
+    function wings() { const was = fly.lame; fly.lame = fly.limps && lame(was, doom.me.health); if (fly.lame && !was && onJump) onJump(""); if (fly.lame && fly.flight) fly.flight.least = 0; return !fly.lame; }
     /** Off it goes, turning by so many degrees. */
-    function takeOff(by = 0) { const r = doom.room; if (!fly.flies || fly.flight || r.top - r.low < ROOM) return false; if (fly.climb) letGo(); shot = moved = null; fly.left = by; fly.flight = { t: 0, least: 35 + 50 * random(), next: 20, hit: 0 }; fly.flights++; doom.hold(doom.me.z); return true; }
+    function takeOff(by = 0) { const r = doom.room; if (!fly.flies || fly.flight || r.top - r.low < ROOM || !wings()) return false; if (fly.climb) letGo(); shot = moved = null; fly.left = by; fly.flight = { t: 0, least: 35 + 50 * random(), next: 20, hit: 0 }; fly.flights++; doom.hold(doom.me.z); return true; }
     function land(up) { if (!fly.flight) return; fly.flight = moved = null; fly.left = 0; fly.walking = false; fly.until = t + STAND; if (up && fly.climbs && !(duel && random() < fly.temper.hunts) && roof(doom.room)) { fly.climb = { back: 0, out: 0, v: [0, 0] }; fly.climbed++; } else doom.drop(); }
     /** Before a tic in the air: its height, half way up but not above the height of two men, and on. */
     function soar(me) {
@@ -191,7 +194,7 @@ export function createDoomFly(doom, { onLook = () => {}, onJump = () => {}, rand
     /** How much of "up" is ahead of it, to its left and over its back: [0, 0, 1] on the floor. For the big fly of Avatar Town. */
     Object.defineProperty(fly, "tilt", { configurable: true, get: () => [0, -Math.sin(fly.roll * Math.PI / 180), Math.cos(fly.roll * Math.PI / 180)] });
     return Object.assign(fly, { /** Another level: what it was about is over. */ anew() { shot = moved = faced = null; fly.climb = fly.flight = null; fly.roll = fly.left = 0; fly.walking = false; fly.until = t + STAND; again = seen = t; dead = 0; idle = { t, x: 0, y: 0 }; for (const r of reactors) r.reset(); }, step() {
-        let me = doom.me; if (fly.climb && (!fly.driving || !fly.climbs || me.dead)) letGo(); if (fly.flight && (!fly.driving || !fly.flies || me.dead)) land(false); if (fly.driving) steer(me);
+        let me = doom.me; wings(); if (!fly.driving && shot) { shot = null; doom.key(K.KEY_FIRE, false); } /* taken over in the middle of a shot: the trigger is not yours */ if (fly.climb && (!fly.driving || !fly.climbs || me.dead)) letGo(); if (fly.flight && (!fly.driving || !fly.flies || me.dead)) land(false); if (fly.driving) steer(me);
         const hung = fly.climb, air = fly.flight, tilted = !!hung || !!air || fly.roll !== 0; if (hung) hang(me); else if (air) soar(me); doom.tick(!tilted); if (hung) settle(me); else if (air) glide(me);
         if (!air) fly.roll = fly.climb ? Math.min(180, fly.roll + ROLL) : fly.roll > 0 ? Math.max(0, fly.roll - ROLL) : Math.min(0, fly.roll + ROLL); if (tilted) { me = doom.me; doom.show(height(me) ?? me.eye, fly.roll); } t++; if (t % LOOK === 0) look(doom.me); }, takeOff, release() { letGo(); land(false); fly.left = 0; shot = null; for (const k of ["FIRE", "UPARROW", "DOWNARROW", "SHIFT", "USE"]) doom.key(K["KEY_" + k], false); } });
 }
