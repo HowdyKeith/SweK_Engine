@@ -9006,3 +9006,52 @@ Flying fruit flies do turn away from things ahead of them: in free flight, a fly
 - Its four touches: in 9005 its eyes never spoke before it, as PAST's did not; in 9027 and 9060 they had last spoken 0.31 s and 0.55 s before; in 9069 what was dead ahead turned it 0.02 s before, too late.
 - PAST's ten: its eyes never spoke in 9005 and 9028 and were silent for 7 s in 9013; in the other seven they spoke 0.3 s before or less. It is the picture of 38.7 again, in new gardens.
 - PAST found the source in 48 here and in 45 of 38's gardens, so the two sets are about as hard.
+
+## 40. STAGE 14i REGISTRATION: the flights that run out of time (2026-12-29, written after the practice of 40.2 and before any of its code is committed; Keith: "Yes", to working next on them)
+
+### 40.1 Why
+
+Four of AHEAD's eight failures in 39 were flights that ran out of time (9006, 9017, 9031, 9034). All four were flown again, the same to the tick. After its last turn by the eyes the fly climbs 45 cm up the wind, which often takes it past the source, where there is no smell. Then:
+
+- **It looks in the wrong place.** Its first leg goes to the side it did not go round by, whether or not the smell was there: in 9006 that was away from it. And it goes back to where it smelt anything LAST, which in the others was a stray whiff at the edge of the plume from far down the wind.
+- **It looks there too long.** Five legs, each 10 cm longer than the last, take 6 to 9 s before it goes back down the wind, and up there none of them can meet anything.
+
+### 40.2 Seen before this was written (practice, a scratch script outside the tree; eyes open, dry, 40 s)
+
+- **In the 60 gardens of 39, used before, at 4 looks a lens.** Three changes together (to the side the smell is on; the place taken as a running mean with a weight of 0.02 a tick; one leg and not five after a climb): the source in 53 against AHEAD's 49, out of time in 0 against 4, touches 7 and 7. In the first 24 of them the changes were also flown apart: each alone did less.
+- **How long it remembers.** A weight of 0.05 was plainly worse (29 of 36 against 34); 0.01 was a little quicker than 0.02. In 37 gardens, chosen because the change had mattered or lost time there, 0.005 was the quickest of 0.02, 0.01 and 0.005; two legs in place of one, and a leg 15 cm longer, were no better.
+- **Then nothing more was changed,** and 0.005 flew in 24 fresh gardens (seeds 216 to 248) at the full 32 looks a lens: out of time in 0 against AHEAD's 2, the source in 20 against 19 (two won, one lost), touches 4 against 3. Where both find it, it is sooner in 8, later in 4 and the same in the rest; the middle difference is none, and the mean over all 24 is 0.3 s in AHEAD's favour.
+
+So it is a fly that gets lost less, not a quicker one, and that is all that is claimed.
+
+### 40.3 What is built
+
+**SEEK** is 39's AHEAD with three things changed. All are ours; none is a published reflex.
+
+- **It remembers the middle.** The place it goes back to is a running mean of how far across the wind it was in each tick it smelt anything, with a weight of 0.005 for each new tick (the first tick counts whole), and not where it smelt anything last.
+- **It goes to that side.** When a way round or a climb ends, its first leg goes towards that place and 30 cm past it, on whichever side it lies. A leg down the wind ends with the same.
+- **After a climb it looks once.** If it was past what turned it (section 38), it goes down the wind after one leg without the smell, not five. After a way round, and in a cast that begins because it lost the smell, five as before.
+
+Until its first way round or climb ends it is AHEAD to the tick.
+
+### 40.4 The runs (none flown or looked at)
+
+- The birch as in 39.4, dry, eyes open at 32 looks a lens, 40 s, in the first **80** gardens from seed 10001 whose SEES flight without a picture touches the birch within 25 s: AHEAD and SEEK, 160 flights.
+- None in open air: where its eyes never turn it SEEK is AHEAD, and the gate shows that.
+
+### 40.5 Forecasts
+
+Out of time: neither the source nor the birch in 40 s.
+
+| id | forecast | how sure |
+|---|---|---|
+| S1 | SEEK runs out of time in at least 3 gardens fewer than AHEAD | 80 % |
+| S2 | SEEK runs out of time in at most 2 of 80 | 90 % |
+| S3 | SEEK finds the source in no fewer gardens than AHEAD | 86 % |
+| S4 | SEEK finds it in at least 64 of 80 | 88 % |
+| S5 | SEEK touches the birch in at most 2 gardens more than AHEAD | 88 % |
+| S6 | Where both find it, the middle one of the differences is at most 1.5 s in AHEAD's favour | 90 % |
+
+**The claim,** LOOKING NEARER PAYS: supported if S1 and S3 hold; refuted if SEEK runs out of time in no fewer gardens than AHEAD; else undecided. How sure: 74 %.
+
+**What it will not say.** Which of the three changes does how much. That it is quicker: practice says it is not. Anything of the touches, which these changes are not about. That a fly remembers a place like this. And all that 39.5 says it will not.
