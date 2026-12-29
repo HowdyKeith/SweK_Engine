@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "d026fb31a4d5013eb6d23bb53322e7f9a1f8d675",
+ "head": "831098cb66d341ffee09e7f37c6de3fbe78b6674",
  "bodies": {
   "abyssal-garden": [
    {
@@ -26,7 +26,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1508580,
-    "sha": "85d58d9d4f8e0cb639a3434555c60264e5c1b63f"
+    "sha": "07ded4aefc7151a2ff46cba1d69fb3b6b262b72f"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -352,7 +352,7 @@
    {
     "path": "tools/ship/flyQuakeRide-selfcheck.mjs",
     "bytes": 14986,
-    "sha": "85d58d9d4f8e0cb639a3434555c60264e5c1b63f"
+    "sha": "07ded4aefc7151a2ff46cba1d69fb3b6b262b72f"
    },
    {
     "path": "tools/ship/flyReal-selfcheck.mjs",
@@ -781,7 +781,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1508580,
-    "sha": "85d58d9d4f8e0cb639a3434555c60264e5c1b63f"
+    "sha": "07ded4aefc7151a2ff46cba1d69fb3b6b262b72f"
    },
    {
     "path": "clients.html",
@@ -818,7 +818,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 88993,
-    "sha": "60dacf377d5c2ba4ddb06552b5f1927e760283c3"
+    "sha": "07ded4aefc7151a2ff46cba1d69fb3b6b262b72f"
    }
   ],
   "hyparquet-compressors": [
@@ -960,7 +960,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 88993,
-    "sha": "60dacf377d5c2ba4ddb06552b5f1927e760283c3"
+    "sha": "07ded4aefc7151a2ff46cba1d69fb3b6b262b72f"
    }
   ],
   "male-cns": [
@@ -1678,7 +1678,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 88993,
-    "sha": "60dacf377d5c2ba4ddb06552b5f1927e760283c3"
+    "sha": "07ded4aefc7151a2ff46cba1d69fb3b6b262b72f"
    },
    {
     "path": "tools/ship/snowflowVendor-selfcheck.mjs",
@@ -1727,7 +1727,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1508580,
-    "sha": "85d58d9d4f8e0cb639a3434555c60264e5c1b63f"
+    "sha": "07ded4aefc7151a2ff46cba1d69fb3b6b262b72f"
    },
    {
     "path": "aquarelle.html",
@@ -2382,7 +2382,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 88993,
-    "sha": "60dacf377d5c2ba4ddb06552b5f1927e760283c3"
+    "sha": "07ded4aefc7151a2ff46cba1d69fb3b6b262b72f"
    },
    {
     "path": "tools/ship/pipboyWireframe-selfcheck.mjs",
@@ -3026,7 +3026,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 88993,
-    "sha": "60dacf377d5c2ba4ddb06552b5f1927e760283c3"
+    "sha": "07ded4aefc7151a2ff46cba1d69fb3b6b262b72f"
    },
    {
     "path": "tools/ship/threePatch.mjs",
@@ -3107,7 +3107,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 88993,
-    "sha": "60dacf377d5c2ba4ddb06552b5f1927e760283c3"
+    "sha": "07ded4aefc7151a2ff46cba1d69fb3b6b262b72f"
    },
    {
     "path": "tools/ship/seaPatch-selfcheck.mjs",

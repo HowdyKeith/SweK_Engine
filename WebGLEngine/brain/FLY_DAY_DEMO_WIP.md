@@ -9062,3 +9062,24 @@ Out of time: neither the source nor the birch in 40 s.
 - AHEAD in these runs is 39's, unchanged.
 - Of 36 planted faults all are red, two of them only after a row was made sharper.
 - Nothing registered has moved, and no run of section 40 has been flown or looked at.
+
+### 40.7 RESULT (one run, 2026-12-29, `brain/flyDay-stage14i.node.json`, committed unread at d0007e0fb)
+
+160 of 160 runs, about 5 hours 40 minutes with other work beside them. **6 of 6 held. LOOKING NEARER PAYS SUPPORTED.**
+
+| id | result | what came out | how sure I was |
+|---|---|---|---|
+| S1 | **HELD** | Out of time: SEEK 0, AHEAD 9; three fewer were asked for | 80 % |
+| S2 | **HELD** | SEEK runs out of time in 0 of 80; 2 were allowed | 90 % |
+| S3 | **HELD** | The source: SEEK 73, AHEAD 63 of 80 | 86 % |
+| S4 | **HELD** | SEEK finds it in 73 of 80; 64 were asked for | 88 % |
+| S5 | **HELD** | The birch: SEEK touches it in 7, AHEAD in 8 | 88 % |
+| S6 | **HELD** | In the 63 where both find it, the middle difference is 1.05 s in SEEK's favour; 1.5 s in AHEAD's was allowed | 90 % |
+
+**What was seen besides (not registered).**
+
+- It wins ten gardens and loses none. All nine in which AHEAD ran out of time (10007, 10031, 10035, 10055, 10069, 10075, 10079, 10086, 10111) SEEK finds the source, and in 10020 it misses the birch that AHEAD touches. Ten against none comes up in about 2 of 1000 by chance.
+- It IS quicker here, which practice did not show and 40.5 did not claim: sooner in 37 of the 63, later in 11, the same in 15, 2.6 s sooner in the mean. A split at least that uneven comes up in about 2 of 10,000. Half its finds come within 20.7 s and the last at 27.6 s, so none was near the 40 s it had.
+- It goes back down the wind 23 times against AHEAD's 48, with as many casts (225 and 227).
+- All that is left is the birch. SEEK's seven failures are seven touches, each the same as AHEAD's to the tick (10004, 10036, 10039, 10056, 10058, 10074, 10101): what this stage changed had no part in them.
+- In those seven its eyes never spoke in 10036; they had been silent for 7.6 s in 10039, 5.8 s in 10074 and 3.1 s in 10056; and in 10004, 10058 and 10101 they had last spoken 0.25 s to 0.44 s before. So four of seven are birches it did not see coming, and three are turns that came too late.
