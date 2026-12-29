@@ -14,8 +14,8 @@
 <script>
 (async () => {
   try {
-    const [page, code] = await Promise.all([fetch("/bomber.html").then((r) => { if (!r.ok) throw new Error("bomber.html: " + r.status); return r.text(); }), fetch("/render/bomberCity.mjs").then((r) => r.text())]);
-    const url = URL.createObjectURL(new Blob([code], { type: "text/javascript" })), { splice } = await import(url), html = splice(page);
+    const [page, { splice }] = await Promise.all([fetch("/bomber.html").then((r) => { if (!r.ok) throw new Error("bomber.html: " + r.status); return r.text(); }), import("/render/bomberCity.mjs")]);
+    const html = splice(page);
     document.open(); document.write(html); document.close();
   } catch (e) { document.getElementById("wait").textContent = "The page could not start: " + String((e && e.message) || e); }
 })();

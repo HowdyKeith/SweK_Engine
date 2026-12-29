@@ -1,8 +1,8 @@
 {
  "generatedFrom": "tools/ship/boundaryLint-selfcheck.mjs",
  "note": "v3142 -- reported boundary tells AS FOUND, COUNTED PER file+rule. A baseline, not an approval: counts may SHRINK and may never GROW. Freeze deliberately with SWEK_FREEZE_BOUNDARY_REPORT=1.",
- "sites": 113,
- "total": 274,
+ "sites": 114,
+ "total": 275,
  "tally": {
   "agenda.html :: UNCHECKED_JSON_BODY": 2,
   "ai-bridge/agentCookieBridge.js :: KILL_NOT_VERIFIED": 1,
@@ -24,6 +24,7 @@
   "ai-bridge/grdpwasmBridge.js :: KILL_NOT_VERIFIED": 1,
   "ai-bridge/hostingBridge.js :: KILL_NOT_VERIFIED": 3,
   "ai-bridge/humanizerBridge.js :: KILL_NOT_VERIFIED": 1,
+  "ai-bridge/idleTrainingBridge.js :: KILL_NOT_VERIFIED": 1,
   "ai-bridge/keepAwakeBridge.js :: KILL_NOT_VERIFIED": 1,
   "ai-bridge/maigret.js :: KILL_NOT_VERIFIED": 1,
   "ai-bridge/markitdownBridge.js :: KILL_NOT_VERIFIED": 1,

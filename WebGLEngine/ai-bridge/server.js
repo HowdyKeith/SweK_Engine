@@ -2657,6 +2657,7 @@ const economyBridge = require("./economyBridge.js");   // v3045 - probe front do
 const terrainBuildBridge = require("./terrainBuildBridge.js");// v2858 - terrain-wasm BUILD front door at /terrain (box3d had one since v2289; terrain had none).// v2856 - mass-vs-merit front door at /policymass (does the brain favour what works? demos need no captured trace).
 const crossArchBridge = require("./crossArchBridge.js");  // v2865 - cross-arch session front door at /crossarch (Mac button on server.html; endpoint answers anywhere).
 const rigJobBridge = require("./rigJobBridge.js");        // v2870 - LONG physics experiments at /rigjob (Benard sweep, 2f). CLI-only was a rule violation.
+const idleTrainingBridge = require("./idleTrainingBridge.js");   // UNNUMBERED - background training: tries settings of the fly and the GPU Brain while nobody is using server.html (OFF until a mode is picked)
 const peerJobsBridge = require("./peerJobsBridge.js");    // UNNUMBERED - the Brain Job Repo Report Runner: watches a git branch for signed jobs and runs them (OFF unless saved as enabled). docs/PEER_JOBS.md
 // 2026-12-10 -- the signing key handed to a new peer: asked for from the new box, approved on the holder by typing the code the new box shows, sent
 // encrypted to the asker's one-time key. /peerkey/ask and /peerkey/collect answer peers; approving is for a browser on the holder itself. ai-bridge/peerKeyShare.js
@@ -4835,6 +4836,10 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    if (idleTrainingBridge.owns(req.url)) {   // it starts a process, so `_isTrustedReq` is handed in
+        Promise.resolve(idleTrainingBridge.handle(req, res, { sendJson, isTrusted: _isTrustedReq })).catch((e) => { try { sendJson({ ok: false, error: String((e && e.message) || e) }, 500); } catch (_) {} });
+        return;
+    }
     if (peerJobsBridge.owns(req.url)) {
         // /peerjobs - the Brain Job Repo Report Runner. TRUSTED-ONLY (every route): a start or a submit is code that runs on this machine,
         // so `_isTrustedReq` is handed in and the bridge cannot authorise itself. Off by default; see ai-bridge/peerJobsBridge.js.

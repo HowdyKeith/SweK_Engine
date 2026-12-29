@@ -18263,6 +18263,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "one gate: the loader is upstream's byte for byte, the seam goes into bomber.html's text once or not at all, and in a browser a city of one tower stands where it should, the fight is bomber.html's own, the credit is shown with nothing unsafe in it, and a refused city is tried three times and said",
     }),
+    since721: Object.freeze({
+        at: "Background training in server.html, 2026-12-29 (brain/idleTraining.mjs, ai-bridge/idleTrainingBridge.js; claude/sweet-lovelace-8leivh)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/idleTraining-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "one gate: an AI's answer is taken only from the fixed menu, a try runs only while nobody is there and the computer is quiet, one at a time in a process of its own, a winner has passed two checks on different gardens and only waits, and the panel sends what its buttons say and shows the AI's words as text",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

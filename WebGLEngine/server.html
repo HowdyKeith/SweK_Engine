@@ -1384,6 +1384,7 @@ window.addEventListener("load", function () {
              and had no gauge. Same shape the roundhouse was in one round ago, found by the same question. -->
         <button class="gtab" data-tab="rigjob"><span class="gtabTog">&#9656;</span><span>&#9203; Rig Jobs</span><span class="gtabState" id="rjStat"></span></button>
         <button class="gtab" data-tab="peerjobs"><span class="gtabTog">&#9656;</span><span>&#129504; Brain Job Runner</span><span class="gtabState" id="pjStat"></span></button>
+        <button class="gtab" data-tab="idletraining"><span class="gtabTog">&#9656;</span><span>&#127769; Background training</span><span class="gtabState" id="itStat"></span></button>
         <!-- v3023 -- the last two services with state that outlives a click. -->
         <button class="gtab" data-tab="terrain"><span class="gtabTog">&#9656;</span><span>&#127956; Terrain WASM</span><span class="gtabState" id="tbStat"></span></button>
         <button class="gtab" data-tab="crossarch"><span class="gtabTog">&#9656;</span><span>&#129518; Cross-Arch</span><span class="gtabState" id="caStat"></span></button>
@@ -2514,6 +2515,9 @@ A password fetches a token from the list server; an unregistered callsign needs 
         </div>
         <!-- UNNUMBERED (2026-11-23) -- THE BRAIN JOB REPO REPORT RUNNER (Keith: "the watcher wired into the SweK server as a panel and a service ... a default off checkbox in the Server.html Boot-Up Options").
              This panel only DRIVES ai-bridge/peerJobsBridge.js, which drives tools/ship/peerJobsCmd.mjs: it computes nothing itself. OFF by default. -->
+        <div class="gpanel" data-panel="idletraining" hidden>
+          <div id="itBody" style="font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;">checking&hellip;</div>
+        </div>
         <div class="gpanel" data-panel="peerjobs" hidden>
           <div style="font-size:11px;color:var(--dim);margin-bottom:6px;">
             The <b>Brain Job Repo Report Runner</b>: this box watches a git branch for signed training jobs, runs <b>one at a time</b> in a clean checkout of the job's commit
@@ -9804,5 +9808,10 @@ import { mountHostingControls } from "./ui/hostingControls.js";
 })();
 </script>
 <script type="module" src="/ui/pageNotesMount.mjs"></script>
+<script type="module">
+// Background training (2026-12-29): ui/idleTrainingPanel.mjs drives ai-bridge/idleTrainingBridge.js, and its beat tells the server how long nobody has touched this page.
+import { mountIdleTraining } from "/ui/idleTrainingPanel.mjs";
+mountIdleTraining(document.getElementById("itBody"), { tab: document.querySelector('[data-tab="idletraining"]'), state: document.getElementById("itStat"), tick: (k, f) => window.swekTick(k, f) });
+</script>
 </body>
 </html>
