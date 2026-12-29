@@ -8,6 +8,7 @@
 // (#5) build on.
 
 import { generateIdentity, exportIdentity, importIdentity, fingerprint } from "./swekCrypto.js";
+import "./boxDoor.js";   // 2026-12-27 -- globalThis.boxDoor: another box is asked through this page's own bridge
 
 const LS_KEY = "voxelengine.identity";   // { publicJwk, privateJwk } - privateJwk NEVER published
 
@@ -50,7 +51,7 @@ export function myFingerprint() { return _fp; }
 export async function peerPublicJwk(peerUrl, deps) {
     const fetchJson = (deps && deps.fetchJson) || ((u) => fetch(u, { cache: "no-store" }).then((r) => r.json()).catch(() => null));
     try {
-        const ni = await fetchJson(String(peerUrl).replace(/\/+$/, "") + "/net/info");
+        const ni = await fetchJson(globalThis.boxDoor(peerUrl) + "/net/info");
         const pk = ni && ni.pubkey;
         return (pk && pk.publicJwk) ? pk.publicJwk : (pk && pk.kty ? pk : null);   // tolerate {publicJwk,fp} or a bare JWK
     } catch { return null; }

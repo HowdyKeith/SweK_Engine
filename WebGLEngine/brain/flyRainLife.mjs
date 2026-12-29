@@ -27,6 +27,12 @@ import { flowerParts, withFlowers } from "../world/gardenFlowers.mjs";
 
 export const LIFE = Object.freeze({ step: B.STIM.step, walkSpeed: 2, walkRadius: 20, keep: 600, filmEvery: 5, fade: 0.18, rest: 1.2, ownTurn: 3 * (Math.PI / 180), back: 155, near: 20 });   // cm/s; cm; steps of trace kept; the film is stepped every this many steps; s, a flash held for a person's picture falls by 1/e in this; s, from one strike to the next at the least; radians, a turn a guest makes itself in one step past which its looming cells start afresh; degrees from straight ahead, how far round the last lens of either eye looks; degrees, how wide a predator is when it is noted from where it comes
 
+/**
+ * The page's clock. due(gone): so many seconds after the last picture, how many steps are taken for this one -- none when none is due yet, `most` at the most. What was taken too soon or not yet is carried over, so the garden
+ * lives as long as the person who watches it, whatever their screen's rate; a machine that cannot keep up falls behind and does not run after more than `behind` seconds. wait(gone): a picture that went by while steps were being taken.
+ */
+export function createPace({ step = LIFE.step, most = 4, behind = 0.06 } = {}) { let owed = 0; const wait = (gone) => { owed = Math.min(behind, owed + gone); }; return { wait, due(gone) { wait(gone); const n = Math.max(0, Math.min(most, Math.round(owed / step))); owed -= n * step; return n; } }; }
+
 /** The Giant Fiber, running: step(count) takes one frame's active count (scaled as flyChain.readNAct scales it) and returns { v (mV), spikes (this frame's) }. The same arithmetic as gfInput and lifRun, in the same order. */
 export function createFiber(params = {}) {
     const P = { ...M.PARAMS, ...params }, sub = Math.round(P.step / P.rkStep), h = P.rkStep, f = (v, I) => (-v + P.eLeak + P.R * I) / P.tauM; let v = P.eLeak, last = null;

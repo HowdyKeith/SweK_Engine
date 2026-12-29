@@ -126,7 +126,7 @@ const code = raw.split(/\r?\n/).filter((l) => !/^\s*#/.test(l)).join("\n");
         "shipRitual reads version markers, walks the gate tree and rebuilds nothing -- an unzip that only " +
         "checked the byte count would pass on a truncated archive");
     ok("!! ...and the markers are re-read AFTER the round trip through zip",
-        /BRAIN_BUILD/.test(code) && /markers disagree after unpack/.test(code),
+        /brainBuild\(/.test(code) && /markers disagree after unpack/.test(code),   // 2026-12-27: by the tree's own reader; section 8 runs it
         "the two markers are a deliberate cross-check; confirming they still agree in the SHIPPED copy is a " +
         "different claim from confirming it in the tree that built it");
 }
@@ -286,5 +286,41 @@ console.log("\n*** v4824 -- packRelease REFUSES A FOLDER IT WOULD NOT USE ***");
         "exit " + code + ": " + err.trim().slice(0, 160));
 }
 
+// 2026-12-27 -- THE STEP THAT OPENS THE BUILD IS RUN HERE, WORD FOR WORD. Every row above reads the workflow's text, and all of them were green while every release after v4487 ended red, 103 in a row: on Windows bash has no unzip, and
+// everywhere else a pattern of the workflow's own took the first ENGINE_VERSION in main.js, an old note in a comment. So the script is taken out of the file and given a small build whose main.js begins with such a note.
+console.log("\n8. *** THE UNPACK STEP, RUN ON A SMALL BUILD ***");
+{
+    const { spawnSync } = await import("node:child_process"), pk = require_(path.join(ENG, "ai-bridge", "packagerBridge.js"));
+    const lines = raw.split(/\r?\n/), at = lines.findIndex((l) => /- name: Unpack and make the tree answer for itself/.test(l)), from = lines.findIndex((l, i) => i > at && /^\s*run: \|\s*$/.test(l)) + 1, deep = (lines[from] || "").match(/^\s*/)[0].length;
+    let to = from; while (to < lines.length && (lines[to].trim() === "" || lines[to].match(/^\s*/)[0].length >= deep)) to++;
+    const script = lines.slice(from, to).map((l) => l.slice(deep)).join("\n"), dir = fs.mkdtempSync(path.join(os.tmpdir(), "swek-unpack-")), bin = path.join(dir, "bin"), said = {};
+    const bash = spawnSync("bash", ["-c", "command -v env dirname"], { encoding: "utf8" }), can = !bash.error && bash.status === 0;
+    ok("the step is found in the workflow, and it is a script of some length", at > 0 && script.split("\n").length > 8 && /unpacked build agrees/.test(script), script.split("\n").length + " lines");
+    /** One small build: `live` is what its two files say, under old notes that say v4487. */
+    const build = (name, live, brain = live) => { const top = path.join(dir, name, "SweK_Engine_v9001"), eng = path.join(top, "WebGLEngine"); fs.mkdirSync(path.join(eng, "tools", "ship"), { recursive: true }); fs.mkdirSync(path.join(eng, "brain"));
+        const note = (k) => "// const " + k + " = \"v4487\";   // an old note\n"; fs.writeFileSync(path.join(eng, "main.js"), note("ENGINE_VERSION") + "const ENGINE_VERSION = \"" + live + "\";   // the live one\n");
+        fs.writeFileSync(path.join(eng, "brain", "brain.js"), note("BRAIN_BUILD") + "const BRAIN_BUILD = \"" + brain + "\";\n" + note("BRAIN_BUILD")); fs.copyFileSync(path.join(ENG, "tools", "ship", "versionMarker.js"), path.join(eng, "tools", "ship", "versionMarker.js"));
+        fs.writeFileSync(path.join(eng, "tools", "ship", "shipRitual.mjs"), "console.log('[ritual] looked');"); return top; };
+    const run = async (name, top, env = {}) => { const cwd = path.join(dir, name), dl = path.join(cwd, "dl"); fs.mkdirSync(dl, { recursive: true }); const say = console.log; console.log = () => {}; try { await pk._zip(top, path.join(dl, "b.zip")); } finally { console.log = say; }
+        const text = script.replaceAll("${{ needs.fetch.outputs.zipname }}", "b.zip").replaceAll("${{ needs.fetch.outputs.version }}", "v9001"), r = spawnSync("bash", ["--noprofile", "--norc", "-e", "-o", "pipefail", "-c", text], { cwd, encoding: "utf8", env: { ...process.env, ...env } });
+        said[name] = (r.stdout + r.stderr).trim().split("\n").slice(-1)[0]; return r.status; };
+    if (!can) console.log("  SKIP  there is no bash on this machine to run it with");
+    else {
+        ok("!! a good build passes: the live version is read, not the old note above it", await run("good", build("good", "v9001")) === 0 && /unpacked build agrees: v9001/.test(said.good), said.good);
+        ok("!! ...and a build of another version is refused, by the version it really has", await run("other", build("other", "v9000")) === 1 && /unpacked tree says v9000/.test(said.other), said.other);
+        ok("!! ...and one whose two files disagree", await run("two", build("two", "v9001", "v9000")) === 1 && /v9001 vs v9000/.test(said.two), said.two);
+        // a machine without unzip: a PATH of our own that holds what the step needs and a 7z that does what 7z does with `x -y`
+        const where = (c) => spawnSync("bash", ["-c", "command -v " + c], { encoding: "utf8" }).stdout.trim(), unzip = where("unzip");
+        if (process.platform === "win32" || !unzip) console.log("  SKIP  the machine without unzip is made up out of links, which this one cannot do");
+        else { fs.mkdirSync(bin); for (const c of ["bash", "env"]) fs.symlinkSync(where(c), path.join(bin, c)); fs.symlinkSync(process.execPath, path.join(bin, "node"));
+            fs.writeFileSync(path.join(bin, "7z"), "#!" + where("bash") + "\n[ \"$1 $2\" = 'x -y' ] && [ -f \"$3\" ] && exec " + unzip + " -q \"$3\"\n", { mode: 0o755 });
+            ok("!! *** where bash has no unzip, as on GitHub's Windows machine, it is unpacked all the same ***", await run("bare", build("bare", "v9001"), { PATH: bin }) === 0 && /unpacked build agrees: v9001/.test(said.bare), said.bare); }
+    }
+    ok("!! started by hand, where there is no tag, it takes the release of the version the tree says", /TAG:\s*\$\{\{\s*github\.ref_type == 'tag' && github\.ref_name \|\| steps\.ver\.outputs\.tree\s*\}\}/.test(code));
+    fs.rmSync(dir, { recursive: true, force: true });
+}
+
 console.log(fails ? `\nreleaseWorkflow-selfcheck: ${fails} FAILED` : "\nreleaseWorkflow-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);
+// SABOTAGE LOG of section 8 (2026-12-27, one fault each in an overlay copy; the untouched control 0 red, 41 pass). 7 of 7 RED: the version read by a pattern of the workflow's own again, as it was (4 rows) | unzip alone, as it was (1) | 7z asked to list and not to unpack (1) |
+//   a build of another version passes (1) | two files that disagree pass (1) | started by hand it looks for a release named after the branch (1) | the brain's version is not read (2).

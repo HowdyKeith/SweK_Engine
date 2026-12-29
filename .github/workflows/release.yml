@@ -112,7 +112,8 @@ jobs:
         id: get
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          # started by hand there is no tag: then it is the release of the version the tree itself says (2026-12-27; until then a hand run waited five minutes for a release named after its branch)
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || steps.ver.outputs.tree }}
         run: |
           set -euo pipefail
           COUNT=0
@@ -211,18 +212,17 @@ jobs:
         run: |
           set -euo pipefail
           cd dl
-          # bash on the windows runner has unzip; Expand-Archive is not needed and would only add a second spelling
-          unzip -q "${{ needs.fetch.outputs.zipname }}"
+          # 2026-12-27 -- bash on the Windows machine has NO unzip (v4953: "unzip: command not found", exit 127); on the others the version below was read wrong. Between them every release after v4487 ended red, 103 in a row. 7z is on it.
+          ZIP="${{ needs.fetch.outputs.zipname }}"
+          if command -v unzip >/dev/null 2>&1; then unzip -q "$ZIP"; else 7z x -y "$ZIP" >/dev/null; fi
           cd "SweK_Engine_${{ needs.fetch.outputs.version }}/WebGLEngine"
           # shipRitual reads the tree live -- version markers, the gate count, the launch index -- so it is a real
           # smoke test of an UNPACKED build rather than a "did the file arrive" check. It also walks a few
           # thousand paths, which is the part that has historically only ever failed on Windows.
           node tools/ship/shipRitual.mjs
-          # and the two markers must still agree after a round trip through zip
+          # and the two markers must still agree after a round trip through zip -- read by the tree's own reader: a pattern written here took the FIRST one in main.js, which is an old note in a comment ("unpacked tree says v4487")
           node -e '
-            const fs=require("fs");
-            const eng=(fs.readFileSync("main.js","utf8").match(/ENGINE_VERSION\s*=\s*"([^"]+)"/)||[])[1];
-            const brn=(fs.readFileSync("brain/brain.js","utf8").match(/BRAIN_BUILD\s*=\s*"([^"]+)"/)||[])[1];
+            const VM=require("./tools/ship/versionMarker.js"), eng=VM.engineVersion("."), brn=VM.brainBuild(".");
             if(!eng||eng!==brn){console.error("markers disagree after unpack: "+eng+" vs "+brn);process.exit(1);}
             if(eng!=="${{ needs.fetch.outputs.version }}"){console.error("unpacked tree says "+eng);process.exit(1);}
             console.log("unpacked build agrees: "+eng);'

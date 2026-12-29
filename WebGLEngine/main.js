@@ -7000,6 +7000,7 @@ import { report as frameDirtyReport, census as frameDirtyCensus } from "./engine
 import { domAnimationProbe, domAnimationStatus } from "./ui/domAnimate.js";   // v4191 -- the DOM is a source too
 import { InstallPanel }   from "./ui/installPanel.js";        // round 338
 import { installAdsb }    from "./ui/adsbLayer.js";           // v1113 — live ADS-B aircraft overlay
+import "./ui/boxDoor.js";                                     // 2026-12-27 -- globalThis.boxDoor: another SweK box is asked through this page's own bridge
 import { installPeerRadar } from "./ui/peerRadar.js";          // v1510 — network/presence radar (SweK peers + entities)
 import { mountDockedGauges } from "./ui/dockedGauges.js";      // v1612 — top-center SVG gauge dock (under the compass)
 import { mountPeerCameo }   from "./ui/peerCameo.js";          // v1613 — visiting-avatar cameo for peer announcements (low disk, etc.)
@@ -9752,13 +9753,13 @@ window.distantHills = {
 farGround.enabled = window.distantHills.isOn();
 
 // Trees on the engine's own land (render/landTrees.mjs): scenery, near and far. On unless switched off: on a GTX 1080 they add a millisecond a frame at most (2026-12-25).
-const landTrees = new LandTrees(gl, world);
+const landTrees = new LandTrees(gl, world), trunkAt = (on) => (on ? (x, y, z) => landTrees.trunkAt(x, y, z) : null);      // whoever walks asks the world for the trunks: no trees, no trunks
 window.landTrees = {
     isOn: () => { try { return localStorage.getItem("voxelengine.landTrees") !== "0"; } catch { return true; } },
-    set:  (on) => { try { localStorage.setItem("voxelengine.landTrees", on ? "1" : "0"); } catch {} renderer.trees = farGround.trees = on ? landTrees : null; if (!on) for (const m of renderer.meshes.values()) renderer._fell(m); },
+    set:  (on) => { try { localStorage.setItem("voxelengine.landTrees", on ? "1" : "0"); } catch {} renderer.trees = farGround.trees = on ? landTrees : null; world.trunkAt = trunkAt(on); if (!on) for (const m of renderer.meshes.values()) renderer._fell(m); },
     state: () => ({ on: !!renderer.trees, near: renderer.stats.trees, far: renderer.stats.farGround }),
 };
-renderer.trees = farGround.trees = window.landTrees.isOn() ? landTrees : null;
+renderer.trees = farGround.trees = window.landTrees.isOn() ? landTrees : null; world.trunkAt = trunkAt(window.landTrees.isOn());
 let _lastFogFar = -1;
 setInterval(() => {
     try {
@@ -27991,11 +27992,12 @@ window.syncAvatarFavorites = syncAvatarFavorites;
 // v1523 / v1533 — VMware VM power control (vmrun) client helpers. Drives /vm/* on
 // the bridge. Now TARGET-AWARE: pass a base URL (a discovered peer like
 // "http://192.168.10.109:8787") to control THAT machine's VMs from here; omit it
-// (or window.vm.base = "") for this PC. CORS is permissive and auth is opt-in +
-// LAN-exempt, so cross-box control works on a trusted LAN with no extra setup.
+// (or window.vm.base = "") for this PC. 2026-12-27 -- the other machine is asked
+// through this page's own bridge (ui/boxDoor.js): its bridge no longer answers a
+// page that is not its own.
 window.vm = {
     base: "",
-    _b(b) { return String(b == null ? (window.vm.base || "") : b).replace(/\/+$/, ""); },
+    _b(b) { return globalThis.boxDoor(b == null ? window.vm.base : b); },
     status:  (vmx, b)       => fetch(window.vm._b(b) + "/vm/status" + (vmx ? "?vmx=" + encodeURIComponent(vmx) : "")).then(r => r.json()),
     list:    (b)            => fetch(window.vm._b(b) + "/vm/list").then(r => r.json()),
     images:  (b)            => fetch(window.vm._b(b) + "/vm/images").then(r => r.json()),

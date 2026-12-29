@@ -15,8 +15,8 @@ const embedModel = require("./embedModel.js");
 function owns(url) { return String(url || "").split("?")[0] === "/ai/brain/embed"; }
 
 function handle(req, res, ctx) {
-    const send = (ctx && ctx.sendJson) ? ctx.sendJson : ((o, c) => { res.writeHead(c || 200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }); res.end(JSON.stringify(o)); });
-    if (req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" }); res.end(); return; }
+    const send = (ctx && ctx.sendJson) ? ctx.sendJson : ((o, c) => { res.writeHead(c || 200, { "Content-Type": "application/json" }); res.end(JSON.stringify(o)); });
+    if (req.method === "OPTIONS") { res.writeHead(204); res.end(); return; }
     if (req.method === "GET") { embedModel._init().then(() => send(Object.assign({ ok: true, kinds: ["text", "texts"] }, embedModel.info()))); return; }
     if (req.method !== "POST") { send({ ok: false, why: "POST only" }, 405); return; }
     let d = ""; req.on("data", (c) => { d += c; if (d.length > 4e6) req.destroy(); });

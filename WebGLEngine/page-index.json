@@ -735,8 +735,8 @@
    "f": "catch-the-fly.html",
    "t": "SweK Catch the Fly Yourself",
    "d": "You are the strike: move your hand over the table with a mouse, a finger, the arrow keys or a camera, and try to catch a fly before its own small circuit makes it jump. Choose a fly trained by trial and error, one that was shown the jump, or the published Giant Fiber model.",
-   "g": "recentnew",
-   "s": "play",
+   "g": "flybrain",
+   "s": "brains",
    "p": 0
   },
   {
@@ -3046,7 +3046,7 @@
   {
    "f": "rain-garden.html",
    "t": "SweK The Rain Garden",
-   "d": "A fly in a rain garden, and the garden through both its eyes: soil that darkens as it soaks, puddles, rings where drops land, and rain at a rate you choose. A young birch sways in a wind you choose and throws its moving shade on the ground, and the fly can sit on its branch and get used to the swaying. Clouds drift over, and the light changes as the sun goes behind them, and a pond mirrors them and the birch in its ripples. Send a predator with its shadow from either side, or a strike of lightning, and watch the fly's looming cells and Giant Fiber decide whether to escape. Or let a trained fly roam: it finds its way between two flowers by the sky, learns by smell which one is bad, and leaps from what comes at it. The fly sees the same rain you do. Needs WebGPU.",
+   "d": "A fly in a rain garden, and the garden through both its eyes: soil that darkens as it soaks, puddles, rings where drops land, and rain at a rate you choose. A young birch sways in a wind you choose and throws its moving shade on the ground, and the fly can sit on its branch and get used to the swaying. Clouds drift over, and the light changes as the sun goes behind them, and a pond mirrors them and the birch in its ripples. Send a predator with its shadow from either side, or a strike of lightning with its thunder, and watch the fly's looming cells and Giant Fiber decide whether to escape. Or let a trained fly roam: it finds its way between two flowers by the sky, learns by smell which one is bad, and leaps from what comes at it. The fly sees the same rain you do. Needs WebGPU.",
    "g": "flybrain",
    "s": "brains",
    "p": 0
@@ -4039,7 +4039,11 @@
    "f": "tsnc-demo.html",
    "t": "TSNC texture decode",
    "d": "Decode an Intel TSNC neural-compressed texture bundle in WGSL, compare it with the reference images, and see the maps on a lit sphere.",
+<<<<<<< HEAD
    "g": "",
+=======
+   "g": "denoiser",
+>>>>>>> refs/combine/garden
    "s": "render",
    "p": 0
   },

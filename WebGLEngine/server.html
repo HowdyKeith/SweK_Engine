@@ -273,6 +273,7 @@ window.addEventListener("load", function () {
   .gpanel [data-panel-pages] > a[data-noicon]::before,
   .gpanel .placedPages > a[data-noicon]::before { content: "\25C6"; opacity: .45; font-size: 8px; }
 </style>
+<script src="/ui/boxDoor.js"></script>
 <script src="/engine/favicon-inject.js"></script>
 <script src="/engine/visitor-chat.js"></script>
 <script src="/vendor/htmx/htmx.2.0.10.min.js"></script>
@@ -5826,7 +5827,7 @@ A password fetches a token from the list server; an unregistered callsign needs 
         if(!self||!self.id){ alert("RustDesk is not running on this machine — install and start it first."); rdreq.disabled=false; rdreq.textContent="\uD83D\uDCE1 Request View"; return; }
         var myId=self.id;
         // Step 2: POST to the PEER's /rustdesk/connect with our ID
-        fetch(peerBase+"/rustdesk/connect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:myId})})
+        fetch(boxDoor(peerBase)+"/rustdesk/connect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:myId})})
           .then(function(r){return r.json();}).then(function(j){
             if(j&&j.ok){
               try{(window._swekPush||function(){})({ t:Date.now(), level:"info", msg:"\uD83D\uDCE1 RustDesk view request sent to peer \u2014 accept it on THIS machine (ID: "+myId+")" });}catch(_){}
@@ -6004,7 +6005,7 @@ A password fetches a token from the list server; an unregistered callsign needs 
     fetch("/rustdesk/self",{cache:"no-store"}).then(function(r){return r.json();}).then(function(self){
       if(!self||!self.id){ alert("RustDesk not running on this machine — install and start it first."); paSelfRdReq.disabled=false; paSelfRdReq.textContent="📡 Request View"; return; }
       var myId=self.id;
-      fetch(destUrl.replace(/\/+$/,"")+"/rustdesk/connect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:myId})})
+      fetch(boxDoor(destUrl)+"/rustdesk/connect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:myId})})
         .then(function(r){return r.json();}).then(function(j){
           if(j&&j.ok){
             try{(window._swekPush||function(){})({
@@ -6557,13 +6558,13 @@ t:Date.now(),level:"info",msg:"📡 RustDesk view request sent — accept the in
       // v1777 — render file attachments
       if(m.files && m.files.length){
         m.files.forEach(function(f){
-          var isCloud=f.cloud;
+          var isCloud=f.cloud, at=isCloud?f.url:boxDoor(f.url);   // 2026-12-27 -- a file on another box comes through this one; and its address, which that box chose, is never made part of a script
           var tip=isCloud?"via cloud relay":"LAN only — peer must be on the same network";
           if(_isImg(f.type)){
-            html+='<div style="margin:2px 0;"><img src="'+esc(f.url)+'" alt="'+esc(f.name)+'" style="max-width:180px;max-height:120px;border-radius:4px;border:1px solid var(--line);display:block;cursor:pointer;" role="button" tabindex="0" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();this.click();}" onclick="window.open(\''+esc(f.url)+'\',\'_blank\')" title="'+esc(f.name)+' · '+esc(_fmtSize(f.size))+' · '+tip+'"></div>';
+            html+='<div style="margin:2px 0;"><img src="'+esc(at)+'" alt="'+esc(f.name)+'" style="max-width:180px;max-height:120px;border-radius:4px;border:1px solid var(--line);display:block;cursor:pointer;" role="button" tabindex="0" onkeydown="if(event.key===&#39;Enter&#39;||event.key===&#39; &#39;){event.preventDefault();this.click();}" onclick="window.open(this.src,\'_blank\')" title="'+esc(f.name)+' · '+esc(_fmtSize(f.size))+' · '+tip+'"></div>';
           } else {
             var icon=f.type.includes("pdf")?"\uD83D\uDCC4":f.type.includes("zip")||f.type.includes("tar")||f.type.includes("gz")?"\uD83D\uDDC3":f.type.includes("audio")?"\uD83C\uDFB5":f.type.includes("video")?"\uD83C\uDFA5":"\uD83D\uDCCE";
-            html+='<div style="margin:2px 0;"><a href="'+esc(f.url)+'" target="_blank" rel="noopener" title="'+tip+'" style="display:inline-flex;align-items:center;gap:5px;background:#0c1820;border:1px solid var(--line);border-radius:5px;padding:3px 7px;font-size:10px;color:#9ed5ff;text-decoration:none;">'+icon+' '+esc(f.name)+'<span style="color:var(--dim);">'+_fmtSize(f.size)+(isCloud?" \u2601":" \uD83C\uDFF7")+'</span></a></div>';
+            html+='<div style="margin:2px 0;"><a href="'+esc(at)+'" target="_blank" rel="noopener" title="'+tip+'" style="display:inline-flex;align-items:center;gap:5px;background:#0c1820;border:1px solid var(--line);border-radius:5px;padding:3px 7px;font-size:10px;color:#9ed5ff;text-decoration:none;">'+icon+' '+esc(f.name)+'<span style="color:var(--dim);">'+_fmtSize(f.size)+(isCloud?" \u2601":" \uD83C\uDFF7")+'</span></a></div>';
           }
         });
       }
@@ -6925,7 +6926,7 @@ try{const r=await fetch("/self/whoami",{cache:"no-store"});const j=await r.json(
   // ---- OFFSCREEN GLB/GLTF render (rig-only: needs WebGL). Loads the mesh with vendored three, snapshots a canvas. ----
   function glbUrlOf(res){
     if(!res) return ""; var u=res.glbUrl||res.gltfUrl||(res.meshUrl&&!/\.obj($|\?)/i.test(res.meshUrl)?res.meshUrl:"")||"";
-    if(!u) return ""; if(/^https?:\/\//i.test(u)) return u; return base()+(u.charAt(0)==="/"?u:"/"+u);
+    if(!u) return ""; if(/^https?:\/\//i.test(u)) return u; return boxDoor(base())+(u.charAt(0)==="/"?u:"/"+u);
   }
   function ensureThree(){
     if(_three&&_gltf) return Promise.resolve();
@@ -6992,7 +6993,7 @@ try{const r=await fetch("/self/whoami",{cache:"no-store"});const j=await r.json(
   var myReqId="";
   try{ fetch("/self/whoami",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){ myReqId=(j&&j.requesterId)||""; }).catch(function(){}); }catch(e){}
   function base(){ return (src&&src.value)? src.value.trim().replace(/\/+$/,"") : ""; }
-  function api(p,m,b){ return fetch(base()+p,{ method:m||"GET", headers: b?{"Content-Type":"application/json"}:undefined, body: b?JSON.stringify(b):undefined, cache:"no-store" }).then(function(r){return r.json();}); }
+  function api(p,m,b){ return fetch(boxDoor(base())+p,{ method:m||"GET", headers: b?{"Content-Type":"application/json"}:undefined, body: b?JSON.stringify(b):undefined, cache:"no-store" }).then(function(r){return r.json();}); }
   var COL={ queued:{fill:"#14201a",stroke:"#2a4a36",dot:"#6f8f7a"}, running:{fill:"#16240f",stroke:"#3a5a2a",dot:"#7fff8a"}, done:{fill:"#102014",stroke:"#2a5a3e",dot:"#37ff8a"}, error:{fill:"#22100c",stroke:"#5a2a1a",dot:"#ff6b5a"}, canceled:{fill:"#181818",stroke:"#3a3a3a",dot:"#888"} };
   function el(t,a,x){ var e=document.createElementNS(NS,t); for(var k in a) e.setAttribute(k,a[k]); if(x!=null) e.textContent=x; return e; }
   function trunc(s,n){ s=String(s||""); return s.length>n? s.slice(0,n-1)+"\u2026":s; }
@@ -8086,9 +8087,9 @@ try{const r=await fetch("/self/whoami",{cache:"no-store"});const j=await r.json(
   <script>
   // v2153 — GPU Brain panel. Gauges poll /ai/brain/health (the same source the brain
   // chip uses, so the state words + colors agree). The host box lets you watch any
-  // machine on the fleet, not just the one serving this page — the bridge sends
-  // Access-Control-Allow-Origin:* so a cross-box fetch works, and no X-Frame-Options
-  // is set, so the mind page embeds. Polls only while the panel is open.
+  // machine on the fleet, not just the one serving this page: its numbers come through
+  // this page's own bridge (boxDoor), and no X-Frame-Options is set, so the mind page
+  // embeds. Polls only while the panel is open.
   (function () {
     var COLORS = { live: "#4ade80", idle: "#ffd35a", stale: "#ff9f43", offline: "#ff5a5a", err: "#555" };
     var hostEl = document.getElementById("brainHost");
@@ -8127,7 +8128,7 @@ try{const r=await fetch("/self/whoami",{cache:"no-store"});const j=await r.json(
       if (document.getElementById("bgState").textContent === "\u2014") set("bgState", "checking\u2026", COLORS.err);
       var ctrl = new AbortController();
       var t = setTimeout(function () { ctrl.abort(); }, 4000);
-      fetch(base() + "/ai/brain/health", { cache: "no-store", signal: ctrl.signal })
+      fetch(boxDoor(base()) + "/ai/brain/health", { cache: "no-store", signal: ctrl.signal })
         .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
         .then(function (h) {
           errEl.textContent = "";
@@ -8208,7 +8209,7 @@ try{const r=await fetch("/self/whoami",{cache:"no-store"});const j=await r.json(
     function benchOne(baseUrl, mode, sizes, iters) {
       var ctrl = new AbortController();
       var kill = setTimeout(function () { ctrl.abort(); }, 200000);
-      return fetch(baseUrl + "/ai/brain/bench?mode=" + mode + "&sizes=" + encodeURIComponent(sizes) + "&iters=" + encodeURIComponent(iters),
+      return fetch(boxDoor(baseUrl) + "/ai/brain/bench?mode=" + mode + "&sizes=" + encodeURIComponent(sizes) + "&iters=" + encodeURIComponent(iters),
                    { cache: "no-store", signal: ctrl.signal })
         .then(function (r) { return r.json(); })
         .catch(function (e) { return { ok: false, error: (e && e.message) || "failed" }; })
@@ -8216,7 +8217,7 @@ try{const r=await fetch("/self/whoami",{cache:"no-store"});const j=await r.json(
     }
 
     function peerList(baseUrl) {
-      return fetch(baseUrl + "/sys/peer-versions", { cache: "no-store" })
+      return fetch(boxDoor(baseUrl) + "/sys/peer-versions", { cache: "no-store" })
         .then(function (r) { return r.json(); })
         .then(function (j) { return (j && j.peers || []).filter(function (p) { return p.reachable !== false && p.url; }); })
         .catch(function () { return []; });
@@ -8267,7 +8268,7 @@ try{const r=await fetch("/self/whoami",{cache:"no-store"});const j=await r.json(
       var ctrl = new AbortController();
       var kill = setTimeout(function () { ctrl.abort(); }, 200000);
 
-      fetch(base() + "/ai/brain/bench?mode=" + mode + "&sizes=" + encodeURIComponent(sizes) + "&iters=" + encodeURIComponent(iters),
+      fetch(boxDoor(base()) + "/ai/brain/bench?mode=" + mode + "&sizes=" + encodeURIComponent(sizes) + "&iters=" + encodeURIComponent(iters),
             { cache: "no-store", signal: ctrl.signal })
         .then(function (r) { return r.json(); })
         .then(function (d) {

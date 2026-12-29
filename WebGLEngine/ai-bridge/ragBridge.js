@@ -63,8 +63,8 @@ async function ask(query, k, ctx, { emit = () => {}, generate = ollamaGenerate }
 }
 
 function handle(req, res, ctx) {
-    const send = (ctx && ctx.sendJson) ? ctx.sendJson : ((o, c) => { res.writeHead(c || 200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }); res.end(JSON.stringify(o)); });
-    if (req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" }); res.end(); return; }
+    const send = (ctx && ctx.sendJson) ? ctx.sendJson : ((o, c) => { res.writeHead(c || 200, { "Content-Type": "application/json" }); res.end(JSON.stringify(o)); });
+    if (req.method === "OPTIONS") { res.writeHead(204); res.end(); return; }
     if (req.method !== "POST") { send({ ok: false, why: "POST only" }, 405); return; }
     let d = ""; req.on("data", (c) => { d += c; if (d.length > 2e6) req.destroy(); });
     req.on("end", async () => {
@@ -74,7 +74,7 @@ function handle(req, res, ctx) {
         const k = Math.min(10, Math.max(1, (o.k | 0) || 4));
         if (o.stream !== true) return send(await ask(query, k, ctx));
         // v4831 -- the streamed form: each stage is written as it happens, the final object last
-        res.writeHead(200, { "Content-Type": "application/x-ndjson", "Cache-Control": "no-cache", "Access-Control-Allow-Origin": "*" });
+        res.writeHead(200, { "Content-Type": "application/x-ndjson", "Cache-Control": "no-cache" });
         const line = (ev) => { try { res.write(JSON.stringify(ev) + "\n"); } catch (_) {} };
         try { line(Object.assign({ stage: "done" }, await ask(query, k, ctx, { emit: line }))); }
         catch (e) { line({ stage: "error", why: String((e && e.message) || e) }); }

@@ -1810,3 +1810,163 @@ Keith asked for this branch to be brought up to date. Since dc5bd3288 it carries
 * *`wasmTeardown-selfcheck` wavers on this machine*, alone and with nothing else running: red in 4 of 15 runs on this tree and in none of 12 on one without the garden. The bare measurement behind it falls short on both, 2 and 1 times in 20; nothing it loads was changed here; and its own header calls the row load-sensitive. So this looks like the check's own wavering, not the garden's doing. It was left as it is.
 
 **For whoever goes on:** as 19.5 says. Nothing was published and main was not touched; that is for the chat that publishes, when Keith says so.
+
+## 21. How fast the page runs on a real graphics card (registered 2026-12-27, before it was timed)
+
+Everything of the garden has so far been drawn by a processor: the machine these rounds run on has no graphics card. There the page's own calculations alone take 7 to 9 ms of every 10 ms step (17.6, 19.6). Whether the garden keeps up on a computer that has a card is not known, and neither is whether a real card draws what the answer key says. Keith, 2026-12-27: "Let's do all 6 items", this being the second of them, on the GTX 1080 in Greener.
+
+**Found while this was written, and repaired first.** The page's clock ran fast. Between two pictures it took as many steps as the time that had gone, rounded, but at least one, and what it had taken too much was forgotten. At 60 pictures a second 1.67 steps are owed and it took 2: a garden at 1.2 times real speed, 1.44 on a screen of 144 a second, 2.4 on one of 240, and the page said "at real speed" to each. No test and no flight was touched by it: they count steps. And here it could not show, because this machine never kept up. What is owed is carried over now, both ways, and a picture for which no step is due takes none.
+
+### 21.1 What is timed
+
+`tools/ship/gardenCardRun-selfcheck.mjs`, asked for by name as a peer job on Greener, opens `rain-garden.html` itself, as it is, in a headless Chromium on the card. A processor that draws in the card's place is a fail, never a reading. Nothing of the page is changed for it: what is written down is when the page begins a turn, when it hands work to the card, when the answer is there, and when the turn ends.
+
+* *Settings*, each 4 s to settle and 8 s timed: as it opens, in a window of 1280 x 800; the same in 1920 x 1080; in the smaller window, one thing changed at a time: no rain; no birch; no clouds; no pond; the left eye shut; a trained fly roaming; and as it opens once more at the end, to know how far one setting differs from itself. T4 and T5 are held against the mean of the two.
+* *Readings of each:* the garden's speed (seconds lived in a second); pictures a second; for one step, the page's own time and the time from the asking of the card to its answer; the longest wait between two pictures.
+* *Once:* what an empty question to the card takes; which functions the page's own time goes to (a profile of 5 s, as it opens).
+* *The picture:* the garden's seven checks that hold the card's picture against the answer key (`rainGardenGpu`, `ballShadow`, `cloudSky`, `crownShade`, `treeShade`, `pondWater`, `pondMirror`), each run once on that card.
+
+### 21.2 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| T1 | as it opens, 1280 x 800: the garden keeps up, 0.97 of real speed or more | 0.55 |
+| T2 | and in 1920 x 1080 | 0.45 |
+| T3 | as it opens, a step waits less for the card than it calculates itself (medians) | 0.75 |
+| T4 | of rain, birch, clouds and pond, the birch costs the page the most of its own time | 0.8 |
+| T5 | the trained fly adds a tenth or less to the page's own time for a step | 0.7 |
+| T6 | the seven checks of the picture all hold on the card as they do on a processor | 0.4 |
+| T7 | no error, of the page or of the card, in any of the settings | 0.9 |
+| T8 | as it opens, no two pictures are 50 ms or more apart | 0.5 |
+
+### 21.3 What will be done with it
+
+T1 and T2 held: the page keeps up on this card, and the item is closed. Either missed: the profile says what to make quicker, that is the next round, and it is timed again the same way. A check of T6 that fails is looked at by its numbers: a last digit that a card rounds otherwise gets its reason written beside its bound; a picture that is wrong is repaired.
+
+### 21.4 What it will not say
+
+Nothing about another card, or a computer without one. A headless browser has no window to show and no other tabs, so a person's browser may be a little slower. And T1 and T2 cannot come out above 1: since the clock's repair the garden never runs faster than real time.
+
+### 21.5 RESULT (one run, 2026-12-27, on Greener: peer job `gate-gardencardrun-cda97efb-tqp9jr`, approved by Keith, 344 s; its log is on the queue, branch `peer-jobs`, `results/<id>/peerjob.log`)
+
+A GeForce GTX 1080 and an i7-6850K, Chromium 161 without a window. **4 of 8 held. The garden does not keep up: it lives 0.38 of a second in a second.** What the card draws is right.
+
+| id | result | what came out |
+|---|---|---|
+| T1 | **MISSED** | as it opens, 0.38 of real speed |
+| T2 | **MISSED** | in 1920 x 1080, 0.35 |
+| T3 | **HELD** | a step waits 9.7 ms for the card and calculates 14.2 ms itself |
+| T4 | **HELD** | of the page's own time for a step the birch takes 7.6 ms, the pond 2.7, rain and clouds nothing that can be told from the 0.2 by which one setting differs from itself |
+| T5 | **MISSED** | with the trained fly 16.1 ms against 14.1, a seventh more |
+| T6 | **HELD** | all seven checks of the picture hold on this card |
+| T7 | **HELD** | no error |
+| T8 | **MISSED** | the longest wait between two pictures was 170 ms |
+
+| setting | of real speed | pictures a second | the page's own ms a step | ms for the card | longest wait, ms |
+|---|---|---|---|---|---|
+| as it opens | 0.38 | 9.5 | 14.2 | 9.7 | 171 |
+| 1920 x 1080 | 0.35 | 8.8 | 15.1 | 9.2 | 213 |
+| no rain | 0.39 | 9.8 | 14.5 | 8.8 | 157 |
+| no birch | 0.61 | 15.3 | 6.6 | 7.6 | 110 |
+| no clouds | 0.39 | 9.8 | 14.6 | 9.4 | 220 |
+| no pond | 0.45 | 11.2 | 11.4 | 8.9 | 124 |
+| the left eye shut | 0.40 | 9.9 | 12.8 | 10.1 | 146 |
+| a trained fly roams | 0.34 | 8.6 | 16.1 | 10.6 | 179 |
+| as it opens, again | 0.37 | 9.2 | 14.0 | 9.5 | 157 |
+
+**What it means.** A step of the garden is 10 ms, and the page needs 24 for it: it calculates, then it waits for the card, and never does both at once. Its own calculations alone are more than a step allows. So is, all but, the card's answer: 9.7 ms, 3.4 of them the way there and back that even an empty question takes. A picture for the person costs little (the large window is hardly slower than the small one). It is the 100 steps a second that cost.
+
+**Where the page's own time goes** (a profile of 5 s as it opens, ms a step): the looming cells of both eyes 5.1 (`flyModelFast` 3.6, `flyHush` 1.1, the lenses laid on the screen 0.5); the birch's shade on its leaves and the ground 3.3 (`layShade`); the birch's parts, turned in the wind and put in order for the eyes, 1.9; clearing up memory 1.3; the pond's picture of the birch 0.7; handing it all to the card 0.4; painting the fly's view 0.3; the order of the drops 0.2.
+
+**What will be done with it, as 21.3 said:** T1 and T2 are missed, so making it quicker is the next round, and it is timed again the same way (backlog: `rain-garden-real-speed`). The card's picture needs no repair.
+
+**What this does not say.** All that 21.4 says it will not. No flight of this note is touched by it: they count steps, not seconds.
+
+## 22. Where the calm fly may still fail (registered 2026-12-27, before its code and its runs)
+
+Keith, 2026-12-27: "Let's do all 6 items"; this is the third of them. The fly on the branch is calm in the wind and flees what is dark (sections 5 to 16). Not flown so far, or hardly: a pale attacker in a strong wind; one that comes through the leaves, or from under the fly's own branch; one that comes when the fly has only just settled; one that comes just as the walking fly whips round, which garden 964 of section 17 hinted at; and long sits, in which a rule that errs once a minute would show. Practice found three weak spots (22.2). Two rules are tested here against two of them; the third, its own branch, is only measured.
+
+### 22.1 What is built
+
+**The flights** of 22.3 (`brain/flyHard.mjs`), all in the page's own garden: clouds of 0.7, the sun behind the birch, every shadow, the pond. `node tools/ship/flyRoamRun.mjs --round 22` runs them.
+
+**A memory in each cell, LASTS.** Leaves flick, an attacker keeps growing. HUSH (section 16) asks of each looming cell only whether it is past its bar now. LASTS leaves that as it is and gives each cell a short memory besides: how near its bar it has been, 1 at the most, forgotten with a time constant of 0.05 s. When the memory passes a quarter the cell counts too, alone or not. So a cell that stays at half its bar for four steps running counts, one at 0.3 of it after nine, and one flick never does, however strong. The bar is HUSH's own (the level the whole eye has got used to, or a thousandth of what has just brightened in the cell's arms), but for the memory it is never under 2,000 of the arms' units: in a quiet view a flicker of 200 or 300 would otherwise be remembered. What does not pass its share of the brightening adds nothing. Where the cells start afresh, in a quick turn of the fly's own (17.1), so does the memory. LASTS only adds cells: what HUSH counts, it counts.
+
+**A pause, SETTLE.** When sight begins at a new seat or in a new wind, nothing counts for a quarter of a second, while the level learns what is usual there.
+
+The three numbers and the pause are this repo's, chosen on the practice flights. That the real cells do anything of the kind is not known.
+
+### 22.2 Seen before this was written (practice, seeds 1 to 48)
+
+"In time" is, as before, the first counted startle with the attacker 10 to 70 degrees wide.
+
+* *Dark attackers* in all winds: 28 of 28 in time by both rules.
+* *Pale ones are missed in a strong wind.* Of an attacker with a fifth of the contrast HUSH sees 7 of 8 in time at 5 m/s and 3 of 16 at 10 m/s, LASTS 8 of 8 and 12 of 16. With 0.35 of it at 10 m/s: 12 and 16 of 16. With a tenth: 1 and 4 of 8 at 5 m/s, 0 and 2 of 16 at 10.
+* *Nobody there.* On the branch no startle by either rule in 142 s: 27 s at 5 m/s, 92 at 10, 23 at 15. Nor on the ground in the birch's moving shade, 16 flights, 24 s. The memory got to 0.18 at most at 5 and 10 m/s and to 0.22 at 15, against its line of 0.25.
+* *When sight begins* the level starts from nothing, and the first gust is a startle: by HUSH in the first half second in 5 of 10 gardens at 5 m/s, 17 of 24 at 10 and 4 of 6 at 15. With the pause in none of the 40; by LASTS in 2, one at 10 m/s and one at 15. A fly that flies in for half a second before it lands gets its false startle at the start of that, and none after the landing.
+* *What the pause costs.* An attacker that arrives 0.35 or 0.5 s after sight begins is seen in time in 8 of 8 with the pause, by both. One that arrives at 0.25 s is seen too late or not at all.
+* *The leaves hide nobody for long.* From the branch, in the worst of 248 directions, more than half of the attacker is open by the time it is 8 to 25 degrees wide. Four that came by the most hidden way and two from straight ahead were seen in time by both rules.
+* *Its own branch does.* Straight ahead and 20 degrees down half of the attacker is hidden until it is 33 degrees wide, 30 down until 50, 45 down until it is there, and straight below always. Of seven from under the branch (within 30 degrees of straight ahead, 30 to 60 down) neither rule saw one in time; two startles came at 81 degrees. At the sides (60 to 120 round, 30 or 45 down) HUSH saw 4 of 8 in time and LASTS 8.
+* *A quick turn blinds.* While the fly whips round its cells start afresh in every step. An attacker that arrives as such a turn ends was missed in 4 of 4; 0.06 and 0.12 s after its end 8 of 8 were seen in time; 0.06 s before it 2 of 4, both seen before the turn began. LASTS changes nothing there.
+* *The earlier kinds* (sections 15 and 16, 35 flights) end alike by both rules: none false, the same two missed, light ones from behind. Four calm walks: none false.
+* *Tried and left.* For the memory a bar that is never under 500 (false once in the shade), 1,000 (three false starts of 24 at 10 m/s instead of one), 1,500 (much the same) or 3,000 (fewer of the palest). Other ways to the same end: a neighbourhood's own level, a third or half of the level's gain, cells in company needing less, three steps running past 0.4, neighbours' memories added up. Each saw fewer pale ones or startled at nothing.
+
+### 22.3 The runs
+
+113 flights, gardens 1201 to 1313, none used before, each in a garden of its own; 64 looks a lens, as in sections 15 and 16. Unless said otherwise the fly sits on the birch's branch in a wind of 10 m/s, it is dry, and what comes is dark, 3 cm across, at 0.3 m/s, and is there from half a second after sight begins. Spikes count from then on, too. Every flight is read by HUSH and by LASTS, with the pause and without. Gardens 1069 to 1200 are left to the chat that brings the flying flies here (it was told that 1069 is the first one free).
+
+| set | flights | gardens | what |
+|---|---|---|---|
+| SIT | 10 | 1201 to 1210 | ten seconds and nobody comes: six at 10 m/s, two at 5, two at 15 |
+| SHADE | 10 | 1211 to 1220 | on the ground in the birch's moving shade, two seconds, nobody comes (section 16's STILL) |
+| PAIR | 14 | 1221 to 1234 | two seconds with nobody, with a dark attacker, and with one that keeps 0.35, 0.2 and 0.1 of what the dark one changes in each lens; from eleven ways round, level or 30 degrees up |
+| SOON | 8 | 1235 to 1242 | it is there from the first and arrives 0.35 or 0.5 s after sight begins; from 30 and 60 degrees to either side |
+| HIDDEN | 8 | 1243 to 1250 | it comes the way the leaves hide it longest, which is looked for in 248 directions first |
+| UNDER | 10 | 1251 to 1260 | from below: four under the fly's own branch (within 30 degrees of straight ahead, 30 to 60 down), six at the sides (60 to 120 round, 30 or 45 down) |
+| TURN | 12 | 1261 to 1272 | at section 17's walking fly: it arrives 0.06 s before the end of a quick turn of 60 degrees or more, at it, 0.06 and 0.12 s after it, three each |
+| BEFORE | 41 | 1273 to 1313 | the earlier kinds once more: each of section 16's kinds once (31), three that pass and three quiet ones of section 15's, four of section 17's walks; in 21 it comes, in 20 nobody does or it leaves |
+
+### 22.4 Forecasts
+
+A startle is what the page counts as one: spikes of either eye no more than 20 frames apart. "Faint" is a fifth of the dark one's contrast. The sits at 5 and 15 m/s and what arrives before a turn's end are told without a forecast.
+
+| id | forecast | sure |
+|---|---|---|
+| S1 | SIT at 10 m/s, a minute in all: HUSH startles at nothing once at most | 88 |
+| S2 | And LASTS once at most | 80 |
+| S3 | SHADE: LASTS is false in 1 of 10 at most | 85 |
+| D1 | PAIR, dark: HUSH in time in 13 of 14 at least | 88 |
+| D2 | And LASTS | 88 |
+| P1 | PAIR, faint: HUSH in time in 5 of 14 at most | 88 |
+| P2 | LASTS in 8 of 14 at least | 75 |
+| P3 | With 0.35 of the contrast: LASTS in time in 12 of 14 at least | 85 |
+| P4 | With a tenth: LASTS in time in 4 of 14 at most | 88 |
+| F1 | PAIR, nobody there, no pause: HUSH startles in the first half second in 7 of 14 at least | 90 |
+| F2 | With the pause: HUSH in 1 of 14 at most | 92 |
+| F3 | And LASTS in 1 of 14 at most | 78 |
+| N1 | SOON, with the pause: each rule in time in 7 of 8 at least | 80 |
+| H1 | HIDDEN: each rule in time in 7 of 8 at least | 82 |
+| U1 | UNDER its own branch: neither rule in time in more than 1 of 4 | 88 |
+| U2 | UNDER at the sides: LASTS in time in 4 of 6 at least | 90 |
+| U3 | And HUSH in 3 of 6 at most | 70 |
+| T1 | TURN, 0.06 and 0.12 s after its end: each rule in time in 5 of 6 at least | 82 |
+| T2 | At its end: neither rule in time in more than 1 of 3 | 90 |
+| B1 | BEFORE, nobody comes or it leaves: LASTS false in at most 1 more of the 20 than HUSH | 88 |
+| B2 | BEFORE, it comes: LASTS in time in at most 1 fewer of the 21 than HUSH | 95 |
+
+**What will be done with it, said now.**
+
+* LASTS takes HUSH's place on the page if S2, S3, D2, B1 and B2 hold and it sees at least four more of the fourteen faint ones in time than HUSH does. If not, HUSH stays.
+* The page gets the pause if N1 holds, and F3 with it (F2, if HUSH stays).
+* What fails, and the two blind spots that nothing here is meant to cure (its own branch, the quick turn), go into the backlog with what was seen.
+* No other number, reading or rule will be tried on these flights.
+
+**What it will not say.** That a fly's cells remember, or that a fly waits a quarter of a second after it lands: those are rules of ours. The page's own attackers are dark, so LASTS will show there mostly in what comes from below at the side. A pale attacker here is a dark one seen as if through a veil, not a light one. A minute at 10 m/s without a false startle would still leave room for three a minute (95 %). And none of it is about a fly in the air, whose eyes move all the time.
+
+### 22.5 Between the registration and the run
+
+* *The code* is `brain/flyHard.mjs` and `--round 22` of `tools/ship/flyRoamRun.mjs`. Two of practice's flights drawn again with it end in the same frames, both rules, with the pause and without. Practice began 5 s into a garden's weather and these flights begin at 20, as sections 17 to 19 did; that is the only difference between the two.
+* *The gate* (`tools/ship/flyHard-selfcheck.mjs`): 50 checks. Of 137 faults put in one at a time all 137 are noticed; the log is at its foot. Its first list had one that could not matter: the memory's bar also asked for the cell's own share of the brightening (22.1), but what does not pass that share adds nothing, and what passes it is past it. The term is out of the code and nothing else changes.
+* A flight drawn by the runner's own worker and by hand is the same to the last digit, at 64 looks a lens.
+* No registered garden has been flown or looked at. Nothing in 22.3 or 22.4 has changed.
+* *Seen after the run was started.* The chat that brings the flying flies had registered its own flights 26 minutes before this section, on another branch (`brain/FLY_DAY_DEMO_WIP.md` section 32), and not in the gardens left to it here: 16 between 1003 and 1032, 1201 to 1220, 1301 to 1311, 1321 to 1331, 1341 to 1344. So 31 of the gardens of 22.3 are flown there too, by another fly and without the birch. Neither its registration nor its flights had been read when the rule and the forecasts here were fixed, so nothing changes, but "none used before" is true of this note only. The next garden that neither has used is 1345.

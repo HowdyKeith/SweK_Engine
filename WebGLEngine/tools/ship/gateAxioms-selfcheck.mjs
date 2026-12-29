@@ -129,7 +129,9 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         "tools/ship/flyDoom-selfcheck.mjs", "tools/ship/flyDoomTwo-selfcheck.mjs", "tools/ship/flyOnTv-selfcheck.mjs", "tools/ship/flyLight-selfcheck.mjs", "tools/ship/flyViews-selfcheck.mjs", "tools/ship/tvPeers-selfcheck.mjs", "tools/ship/flyQuake-selfcheck.mjs", "tools/ship/flyQuakeMatch-selfcheck.mjs", "tools/ship/flyCup-selfcheck.mjs", "tools/ship/flyBreed-selfcheck.mjs", "tools/ship/flyCupGuests-selfcheck.mjs", "tools/ship/flyReel-selfcheck.mjs", "tools/ship/flyQuakeTwo-selfcheck.mjs", "tools/ship/quakeRoom-selfcheck.mjs",
         "tools/ship/roomCorners-selfcheck.mjs", "tools/ship/townFlyStand-selfcheck.mjs",
         // 2026-12-29 -- flyQuakeAlong asks a server of its own and the phone's door it opens in itself, on 127.0.0.1; elsewhere.example in it is the name of a site that is refused, and is never dialled.
-        "tools/ship/flyQuakeAlong-selfcheck.mjs"]);
+        "tools/ship/flyQuakeAlong-selfcheck.mjs",
+        // 2026-12-27: who may ask the bridge (otherSites), one box working another through it (otherBox) and a friend's town (otherTown). They ask bridges, stand-in tunnels and small servers that they start on 127.0.0.1.
+        "tools/ship/otherSites-selfcheck.mjs", "tools/ship/otherBox-selfcheck.mjs", "tools/ship/otherTown-selfcheck.mjs"]);
     const reachOut = net.filter((f) => !LOOPBACK_ONLY.includes(f));
     ok("!! very few gates reach the NETWORK, which is what makes the suite runnable anywhere",
        reachOut.length < 20,
@@ -230,6 +232,9 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         "tools/ship/flyAvatarRun-selfcheck.mjs", "tools/ship/flyAvatarWorker-selfcheck.mjs", /* 2026-12-27: reads the picture back from the page canvas, to hold it to the modules bytes */ "tools/ship/flyAvatarPaintProbe-selfcheck.mjs",
         // UNNUMBERED (2026-12-27): the slow frames of the engine page. In a peer job it draws the water with the code from before that round and the code since, and compares the pictures; elsewhere it opens nothing.
         "tools/ship/frameHitchRun-selfcheck.mjs",
+        // UNNUMBERED (2026-12-27): the rain garden on a real card. In a peer job it opens rain-garden.html, writes down when the page hands work to the card and when the answer is there, and runs the garden's seven picture checks on
+        // that card; it names GPUCanvasContext to do so. Elsewhere it holds its register, the rule for running and its reader, and needs no browser.
+        "tools/ship/gardenCardRun-selfcheck.mjs",
         "tools/ship/drawSurvey-selfcheck.mjs",
         // UNNUMBERED (2026-12-23): the sun's shadow map, the three cascades and the outline over flat ground, drawn by the engine's own passes in headless Chromium and read back. That a shadow map answers a compare at all is
         // decided by the driver (a LINEAR depth texture reads as 0 in WebGL2), which no arithmetic can stand in for; skips by name without a browser.

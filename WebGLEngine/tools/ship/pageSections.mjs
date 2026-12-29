@@ -731,7 +731,9 @@ export const SECTIONS = [
               // 2026-11-16 -- fly-ram.html: two 6-DOF craft joust, one with a collision reflex over its pilot (brain/flyRamShow.mjs)
               "fly-ram.html",
               // 2026-12-22 -- rain-garden.html: a fly in the rain, from outside and through its own eye (brain/flyRainLife.mjs)
-              "rain-garden.html"] },
+              "rain-garden.html",
+              // 2026-12-27 -- catch-the-fly.html, out of Recent New Pages: you are the strike and a trained fly tries to get away. Keith was shown it on 2026-12-25.
+              "catch-the-fly.html"] },
     // FSR, KEITH'S CALL: "Let's separate fsr into a link bucket." fsr.html and fsr-three.html sat in UNPLACED since
     // v4623 waiting on exactly this: the temporal/FSR arc gave fsr.html an adapter path, so it belonged in the WebGPU
     // drawer, which is at MAX_PER_PANEL, as is the techniques drawer (Renders) it used to sit in -- "a drawer decision,
@@ -745,8 +747,9 @@ export const SECTIONS = [
     // beside path-tracer.html, and Renders is at MAX_PER_PANEL. It is the one page that runs the denoiser (found by
     // what imports render/denoiseDevice.mjs; fsr-three.html's "denoise" is RCAS's own switch, not this), so the drawer
     // founds at one page and grows as the arc does.
-    { id: "denoiser", tab: "denoiser", label: "Denoiser", note: "the learned path-tracer denoiser, on the device, beside the filter it was tested against",
-      pages: ["denoise.html"] },
+    // 2026-12-27 -- tsnc-demo.html, out of Recent New Pages (its week ended today): Intel's texture bundles decoded by a small trained network, the nearest neighbour this page has. Keith was shown it on 2026-12-25.
+    { id: "denoiser", tab: "denoiser", label: "Denoiser", note: "small trained networks on the graphics card: the learned path-tracer denoiser beside the filter it was tested against, and Intel's neural texture bundles, decoded",
+      pages: ["denoise.html", "tsnc-demo.html"] },
     // UNNUMBERED -- FLIGHT SIMULATION, KEITH'S CALL: "is there more than 1 sub page? is there more than 1 flight, 6dof, free flight pages? they can all be in a 'Flight Simulation' link bucket on Server.html." Every page that flies a craft
     // under a physics model, FILED AFTER the drawers that already hold most of them so that those keep their homes and these show here as well (the mover moves the anchor for the first section that claims a page and CLONES it into every
     // later one): the aircraft (flight.html, flight-gpu.html, flight-coop.html, es-flight6dof.html, es-aircraft.html, es-box3d-fly3d.html), the 6DOF and dogfight pages (es-box3d-6dof.html, dogfight.html, bomber.html, space-battleship.html), the
@@ -799,9 +802,10 @@ export const SECTIONS = [
       // 2026-12-24: fly-real.html, the published fruit fly model as an avatar choice and as a page with a larger view (docs/fly-real.md), linked beside the painted fly; first committed 2026-12-24.
       // Recorded by me, not on Keith's direction, because registerResidue names a new page. Here for its week, then it waits in UNPLACED for the drawer Keith picks (beside fly-avatar.html fits).
       // 2026-12-27: the seven sprite-stack pages left -- sprite-stack.html's week had run out (added 2026-12-19); they have a drawer of their own (Sprite Stacking, above).
+      // 2026-12-27: tsnc-demo.html and catch-the-fly.html left for the drawers Keith was shown on 2026-12-25 (Denoiser, Fruit Fly Brain). openultron-orb.html and fly-avatar.html were to go to Avatars, which has filled up to its 15 since.
       // 2026-12-29: bomber-city.html, the bomber's fight over a real city (a test page, linked beside bomber.html); first committed today. Here for its week, then it waits in UNPLACED for the drawer Keith picks (beside bomber.html fits).
-      added: { "catch-the-fly.html": "2026-12-25", "fly-avatar.html": "2026-12-23", "rainbow.html": "2026-12-23", "fly-real.html": "2026-12-24", "bomber-city.html": "2026-12-29" },
-      pages: ["catch-the-fly.html", "fly-avatar.html", "rainbow.html", "fly-real.html", "bomber-city.html"] },
+      added: { "fly-avatar.html": "2026-12-23", "rainbow.html": "2026-12-23", "fly-real.html": "2026-12-24", "bomber-city.html": "2026-12-29" },
+      pages: ["fly-avatar.html", "rainbow.html", "fly-real.html", "bomber-city.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
@@ -833,7 +837,6 @@ export const MAX_PER_PANEL = 15;
  * look identical, and the second one gets placed by a guess.
  */
 export const UNPLACED = new Map([
-    ["tsnc-demo.html", "its week in Recent New Pages ran out (added 2026-12-20, moved here 2026-12-29) with no drawer chosen; which drawer is Keith's call (Intel TSNC textures decoded in WGSL)."],
     ["openultron-orb.html", "its week in Recent New Pages ran out (added 2026-12-21, moved here 2026-12-29) with no drawer chosen; which drawer is Keith's call (the Avatars drawer is the nearest fit)."],
     ["town-pinball.html", "Avatar Town as a table for Visual Pinball (2026-12-24). On the Play shelf (pageShelves.mjs); the drawer is Keith's call."],
     ["town-brain.html", "A guest's page for Avatar Town (2026-12-24): opened from the town's Invite friends on another computer. On the Avatars shelf (pageShelves.mjs); the drawer is Keith's call."],

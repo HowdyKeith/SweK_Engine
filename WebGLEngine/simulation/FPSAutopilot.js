@@ -117,6 +117,7 @@ export class FPSAutopilot {
             const targetPitch = -0.05;
             this.camera.pitch += (targetPitch - this.camera.pitch) * Math.min(1, dt * 4);
         }
+        this._clock = (this._clock ?? 0) + dt;
         const target = this._pickTarget();
         if (target) {
             this._steerToward(target.x, target.z);
@@ -248,11 +249,23 @@ export class FPSAutopilot {
         }
         // If close enough, stop walking
         if (dist < STOP_DISTANCE) {
-            this._clearWalkKeys();
+            this._clearWalkKeys(); this._way = null;
             return;
         }
         // Hold KeyW so the camera walks forward (toward the yaw it's facing)
-        this._setWalkKey("KeyW");
+        this._setWalkKey(this._stepAside(cx, cz) ?? "KeyW");
+    }
+
+    /**
+     * Since 2026-12-27 the trunks of the land's trees are solid, and whoever pushes straight at one stays there. When walking forward has brought less than half a block in 0.4 s, step aside for 0.3 s, and if that was not enough
+     * to the other side, for longer each time. The key to hold meanwhile, or null.
+     */
+    _stepAside(x, z) {
+        const w = this._way ??= { x, z, at: this._clock, aside: null, tries: 0 };
+        if (this._clock - w.at < (w.aside ? 0.3 * w.tries : 0.4)) return w.aside;
+        if (w.aside) w.aside = null; else if (Math.hypot(x - w.x, z - w.z) < 0.5) w.aside = ++w.tries % 2 ? "KeyD" : "KeyA"; else w.tries = 0;
+        w.x = x; w.z = z; w.at = this._clock;
+        return w.aside;
     }
 
     _setWalkKey(code) {

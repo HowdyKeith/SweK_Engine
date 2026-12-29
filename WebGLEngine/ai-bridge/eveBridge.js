@@ -54,7 +54,7 @@ function decodeJwtSub(jwt) {
 
 // ---- OAuth2 ---------------------------------------------------------------
 function authUrl() {
-    pendingState = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    pendingState = require("node:crypto").randomBytes(16).toString("hex");
     const q = new URLSearchParams({
         response_type: "code",
         redirect_uri: cfg.callbackUrl,
@@ -81,7 +81,8 @@ async function tokenRequest(params) {
 }
 
 async function handleCallback(code, stateTok) {
-    if (pendingState && stateTok && stateTok !== pendingState) throw new Error("state mismatch");
+    // 2026-12-27 -- only the answer to a sign-in that was started here, and once: any website can send a browser to this address, with a code of its own
+    if (!pendingState || stateTok !== pendingState) throw new Error("state mismatch"); pendingState = null;
     const j = await tokenRequest({ grant_type: "authorization_code", code });
     accessToken = j.access_token; accessExp = Date.now() + (j.expires_in || 1200) * 1000 - 30000;
     if (j.refresh_token) cfg.refreshToken = j.refresh_token;

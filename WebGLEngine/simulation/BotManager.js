@@ -184,6 +184,7 @@ const BOT_EYE = 1;
 // surface this bot is on. A probe that invented its own allowance would answer a question the controller is
 // not asking, and the two drifting apart is the kind of defect nothing would report.
 const BOT_STEP = 1.2;
+const BOT_RADIUS = 0.4;                             // how near its middle comes to a tree's trunk: camera/camera.js's BODY_RADIUS
 /** task #85 -- matches camera.js's own _capsuleRadius/_capsuleHeight defaults, scaled per bot.spec.scale so a
  *  boss kaiju (scale 2.6) gets a correspondingly larger capsule rather than every kind sharing one size. */
 const BOT_CAPSULE_RADIUS = 0.4;
@@ -1314,8 +1315,10 @@ export class BotManager {
                 // stays cached per world (rebuilding it per frame is the expensive part); this field is
                 // the one thing that changes per body, and it is the SAME quantity handed to pos[1] below.
                 this._groundY = bot.y - BOT_EYE;
+                this._throughTrunks = !!bot.spec?.flying || BOT_CAPSULE_HEIGHT * (bot.spec?.scale ?? 1) > 3;      // planes, and the giants among them, go through trees, as a driven kaiju does
+                this._throughTrunks ||= this._atTrunk(bot.x, bot.z);                        // and a trunk it was put into does not hold a bot
                 const r = stepTerrainFan({
-                    pos: [bot.x, bot.y - BOT_EYE, bot.z], ground, wish: [dx / dist, dz / dist],
+                    pos: [bot.x, bot.y - BOT_EYE, bot.z], ground, wish: this._roundTrunks(bot, dx / dist, dz / dist),
                     dt, speed, maxSlopeDeg: this.botMaxSlopeDeg ?? 55,
                     stepHeight: BOT_STEP, snapDown: BOT_STEP, convention: SURFACE,
                 });
@@ -1342,8 +1345,10 @@ export class BotManager {
                     // player 40 away: 14.0000 units/s before, 0.0000 after. Horizontal motion while
                     // airborne belongs to the CONTROLLER, which is this file; fallBody's own header
                     // disclaims air control and is right to.
+                    const wasX = bot.x, wasZ = bot.z;
                     bot.x += (dx / dist) * speed * dt;
                     bot.z += (dz / dist) * speed * dt;
+                    if (this._atTrunk(bot.x, bot.z)) { bot.x = wasX; bot.z = wasZ; }        // a fall takes nobody through a tree
                     // *** AND A FLYING BOT'S HEIGHT ALREADY HAS AN OWNER. *** _tickBot glides bot.y toward
                     // playerPos.y + altitudeOffset after this returns, so applying gravity here would be a
                     // second author for one number -- which is the shape of defect this session has spent
@@ -1466,9 +1471,26 @@ export class BotManager {
             const surf = hasVoxels(w)
                 ? ((x, z) => standHeightAt(w, x, z, { y: this._groundY, stepUp: BOT_STEP }))
                 : ((x, z) => w._heightAt(x, z));
-            this._ground = autoGround(surf);
+            const ground = autoGround(surf);
+            this._ground = Object.assign((x, z) => (this._atTrunk(x, z) ? null : ground(x, z)), { offLattice: ground.offLattice });
         }
         return this._ground;
+    }
+
+    /**
+     * Would the bot that is asking stand in a tree's trunk at (x, z)? Its column, or null. The land's trees are no blocks (render/landTrees.mjs), so the probe above does not know them: world.trunkAt does, while there are any. To the
+     * walking rule a trunk is the end of the ground.
+     */
+    _atTrunk(x, z) {
+        const w = this.world; if (!w?.trunkAt || this._throughTrunks || !Number.isFinite(this._groundY)) return null; const y = Math.floor(this._groundY + 0.1);
+        for (let cz = Math.floor(z - BOT_RADIUS); cz <= Math.floor(z + BOT_RADIUS); cz++) for (let cx = Math.floor(x - BOT_RADIUS); cx <= Math.floor(x + BOT_RADIUS); cx++) for (let h = 0; h < 3; h++) if (w.trunkAt(cx, y + h, cz)) return [cx, cz];      // the third for whoever comes up a slope to it
+        return null;
+    }
+
+    /** The way (ux, uz) a bot wants to go, or where a trunk is half a block ahead the way round that, on the side nearer to it. The walking rule's own fan of headings is made for walls: at something this narrow a third of the bots stayed (2026-12-27). */
+    _roundTrunks(bot, ux, uz) {
+        const at = this._atTrunk(bot.x + ux * 0.5, bot.z + uz * 0.5); if (!at) return [ux, uz];
+        const nx = bot.x - at[0] - 0.5, nz = bot.z - at[1] - 0.5, side = ux * -nz + uz * nx < 0 ? -1 : 1, x = -nz * side + 0.2 * nx, z = nx * side + 0.2 * nz, l = Math.hypot(x, z); return l > 0 ? [x / l, z / l] : [ux, uz];
     }
 
     _requestPath(bot, gx, gz) {
