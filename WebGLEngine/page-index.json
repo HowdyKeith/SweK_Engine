@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 551,
+ "count": 556,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -2460,6 +2460,14 @@
    "p": 0
   },
   {
+   "f": "move-film.html",
+   "t": "SweK &middot; Film My Moves",
+   "d": "Film a dance, a wave or a walk with your phone and send it to your SweK computer, where your avatar in Avatar Town does the same. Open it from the town's My moves panel.",
+   "g": "",
+   "s": "avatars",
+   "p": 0
+  },
+  {
    "f": "mpm-gpu-check.html",
    "t": "MPM GPU adjudicator",
    "d": "The MPM compute kernel was written on a machine with no GPU. It has been run on a WGSL interpreter and agrees with the graded CPU loop to about 1e-7 relative, but an interpreter is not a driver: it cannot prove the shader compiles on real hardware, and because it runs invocations one after another it CANNOT SEE A RACE. This page is the check that can, and it runs on your hardware. It puts the kernel and the graded loop on the identical fixture from the identical state, steps both, and compares them particle by particle; asks the GPU alone to reproduce the discrete free-fall parabola; and runs the same scene twice to test the determinism the fixed-point atomics were chosen for, which is exactly the claim a race would break. There is a sabotage button. It mistypes one coefficient of the B-spline stencil so you can watch the adjudicator go red, because a check you have never seen fail is a check you should not trust.",
@@ -3217,6 +3225,38 @@
    "d": "Trains a car to play Rocket League, with real collisions deciding the score.",
    "g": "",
    "s": "play",
+   "p": 0
+  },
+  {
+   "f": "room-corners.html",
+   "t": "SweK &middot; Tap My Room's Corners",
+   "d": "Go round your room with an Android phone, tap its corners, doors and furniture through the camera, and it stands in your house in Avatar Town at its true size. Open it from the town's My room panel.",
+   "g": "",
+   "s": "avatars",
+   "p": 0
+  },
+  {
+   "f": "room-fly.html",
+   "t": "SweK &middot; A Fly On My Real Walls",
+   "d": "Wear a Meta Quest, see your own room, and a fly as long as a cat walks on your real walls, hides behind your real couch, flees your hand and comes where you point. Open it from Avatar Town's My room panel.",
+   "g": "",
+   "s": "avatars",
+   "p": 0
+  },
+  {
+   "f": "room-headset.html",
+   "t": "SweK &middot; My Room From My Headset",
+   "d": "A Meta Quest already knows your room. Open this page in its browser and it sends the walls, doors, windows and furniture to your SweK computer, where the room stands in your house in Avatar Town. Open it from the town's My room panel.",
+   "g": "",
+   "s": "avatars",
+   "p": 0
+  },
+  {
+   "f": "room-scan.html",
+   "t": "SweK &middot; Scan My Room",
+   "d": "Record your room with your phone and send the video to your SweK computer, which makes it into a room for your house in Avatar Town. Open it from the town's My room panel.",
+   "g": "",
+   "s": "avatars",
    "p": 0
   },
   {
@@ -4039,11 +4079,7 @@
    "f": "tsnc-demo.html",
    "t": "TSNC texture decode",
    "d": "Decode an Intel TSNC neural-compressed texture bundle in WGSL, compare it with the reference images, and see the maps on a lit sphere.",
-<<<<<<< HEAD
-   "g": "",
-=======
    "g": "denoiser",
->>>>>>> refs/combine/garden
    "s": "render",
    "p": 0
   },

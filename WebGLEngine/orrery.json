@@ -303,11 +303,47 @@
    ]
   },
   {
+   "name": "firing-order",
+   "arrived": "2026-12-27",
+   "sha": "ec1c2322f0912bd7c0997d3167c2c332aaf3b64d",
+   "bytes": 802103,
+   "files": [
+    {
+     "path": "car.bin",
+     "bytes": 361216
+    },
+    {
+     "path": "car.json",
+     "bytes": 257
+    },
+    {
+     "path": "LICENSE",
+     "bytes": 1063
+    },
+    {
+     "path": "planes.bin",
+     "bytes": 437746
+    },
+    {
+     "path": "planes.json",
+     "bytes": 422
+    },
+    {
+     "path": "PROVENANCE.txt",
+     "bytes": 1399
+    }
+   ]
+  },
+  {
    "name": "flybody",
    "arrived": "2026-12-24",
    "sha": "622f38731ba619731747390cad1a3a1a90054954",
-   "bytes": 2534466,
+   "bytes": 3701973,
    "files": [
+    {
+     "path": "body-doom.png",
+     "bytes": 584395
+    },
     {
      "path": "fly.bin",
      "bytes": 2472457
@@ -317,12 +353,24 @@
      "bytes": 48342
     },
     {
+     "path": "gun-doom.png",
+     "bytes": 99889
+    },
+    {
+     "path": "heads-doom.png",
+     "bytes": 262673
+    },
+    {
+     "path": "heads.png",
+     "bytes": 220082
+    },
+    {
      "path": "LICENSE",
      "bytes": 11357
     },
     {
      "path": "PROVENANCE.txt",
-     "bytes": 2310
+     "bytes": 2778
     }
    ]
   },

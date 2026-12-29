@@ -4397,7 +4397,7 @@ function _newKeyReq(o) {
 }
 // v1749 - incremental self-update. Install root = the dir containing WebGLEngine. Current version is read from main.js.
 function _installRoot() { return require("path").join(__dirname, "..", ".."); }
-function _currentVersion() { try { const fs = require("fs"), path = require("path"); const t = fs.readFileSync(path.join(__dirname, "..", "main.js"), "utf8"); const m = t.match(/ENGINE_VERSION\s*=\s*"(v\d+)"/); return m ? m[1] : "v0"; } catch { return "v0"; } }
+function _currentVersion() { try { return require("../tools/ship/versionMarker.js").engineVersion(require("path").join(__dirname, "..")) || "v0"; } catch { return "v0"; } }   // 2026-12-29: by the shared reader; its own pattern read an old, commented-out version (v4487)
 let _lastUpdate = null;
 // v1768 - announce an update phase (preparing/updating/updated) to peers. Each receiver logs it, which streams to that
 // peer's server.html debug ticker via /sys/logs/stream; the sender logs its own line directly.
@@ -4483,7 +4483,7 @@ async function _applyIncremental(pkgObj, opts) {
         const bk = path.join(applied.backupDir, "WebGLEngine", "main.js");
         if (!fs.existsSync(bk)) { fs.mkdirSync(path.dirname(bk), { recursive: true }); fs.copyFileSync(mainAbs, bk); }
         let mt = fs.readFileSync(mainAbs, "utf8");
-        mt = mt.replace(/ENGINE_VERSION\s*=\s*"v\d+"/, 'ENGINE_VERSION = "' + plan.toVersion + '"');
+        mt = mt.replace(require("../tools/ship/versionMarker.js").markerRe("ENGINE_VERSION"), (line, was) => line.slice(0, line.lastIndexOf(was)) + plan.toVersion + '"');   // the live line, not an old one in a comment
         fs.writeFileSync(mainAbs, mt);
     } catch (e) {}
     // VALIDATE the result as a module graph; if it is broken, ROLL BACK and do NOT restart (so a bad package can't brick us)

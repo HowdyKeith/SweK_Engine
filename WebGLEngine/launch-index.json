@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 551,
+  "page": 556,
   "demo": 49,
   "builtin": 39
  },
@@ -759,7 +759,7 @@
    "id": "catch-the-fly.html",
    "display": "Catch The Fly",
    "href": "/catch-the-fly.html",
-   "section": "Recent New Pages",
+   "section": "Fruit Fly Brain",
    "collision": false
   },
   {
@@ -2484,6 +2484,14 @@
   },
   {
    "kind": "page",
+   "id": "move-film.html",
+   "display": "Move Film",
+   "href": "/move-film.html",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "mpm-gpu-check.html",
    "display": "Mpm Gpu Check",
    "href": "/mpm-gpu-check.html",
@@ -3239,6 +3247,38 @@
    "id": "rocket-league.html",
    "display": "Rocket League",
    "href": "/rocket-league.html",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "room-corners.html",
+   "display": "Room Corners",
+   "href": "/room-corners.html",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "room-fly.html",
+   "display": "Room Fly",
+   "href": "/room-fly.html",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "room-headset.html",
+   "display": "Room Headset",
+   "href": "/room-headset.html",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "page",
+   "id": "room-scan.html",
+   "display": "Room Scan",
+   "href": "/room-scan.html",
    "section": null,
    "collision": false
   },
@@ -4063,7 +4103,7 @@
    "id": "tsnc-demo.html",
    "display": "Tsnc Demo",
    "href": "/tsnc-demo.html",
-   "section": null,
+   "section": "Denoiser",
    "collision": false
   },
   {

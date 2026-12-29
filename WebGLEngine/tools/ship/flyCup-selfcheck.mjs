@@ -1,6 +1,7 @@
 // WebGLEngine/tools/ship/flyCup-selfcheck.mjs -- 2026-12-28 -- the gate for THE FLIES' CUP: ui/flyCup.mjs, and what ui/flyQuake.js and ui/townScreen.mjs make of it. Keith: "1, 2, and 3, 5, and 6".
 // Run: node tools/ship/flyCup-selfcheck.mjs (a second; with the game about a minute). The rows with the real game run only with SWEK_QUAKE set, as in flyQuakeMatch-selfcheck.mjs. SWEK_SHOT saves the table.
 "use strict";
+import { webglLaunchArgs } from "./playwrightResolve.mjs";
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawn } from "node:child_process"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
 import { createCup, drawTable, fixtures, FOUR, PLAIN } from "../../ui/flyCup.mjs"; import { holds } from "./shrink.mjs";
 const require = createRequire(import.meta.url), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), J = JSON.stringify; let fails = 0; const ok = (name, cond, detail) => { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; };
@@ -16,7 +17,7 @@ const game = process.env.SWEK_QUAKE; if (!game || !fs.existsSync(path.join(game,
 else {
     console.log("in the real game"); const { chromium } = require("playwright"), port = 8797, home = fs.mkdtempSync(path.join(os.tmpdir(), "swek-home-")), server = spawn(process.execPath, ["ai-bridge/server.js"], { cwd: ENG, env: { ...process.env, HOME: home, PORT: String(port) }, stdio: "ignore" }); let browser = null; const errors = [];
     try {
-        for (let i = 0; ; i++) { try { await fetch(`http://localhost:${port}/quake/status`); break; } catch (e) { if (i > 60) throw e; await new Promise((r) => setTimeout(r, 500)); } } browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
+        for (let i = 0; ; i++) { try { await fetch(`http://localhost:${port}/quake/status`); break; } catch (e) { if (i > 60) throw e; await new Promise((r) => setTimeout(r, 500)); } } browser = await chromium.launch({ args: webglLaunchArgs().args });
         const p = await (await browser.newContext({ viewport: { width: 900, height: 560 } })).newPage(); p.on("pageerror", (e) => errors.push(e.message)); await p.goto(`http://localhost:${port}/avatar-town.html?light=1`); await p.waitForFunction(() => document.body.dataset.town === "ready", null, { timeout: 90000 });
         await p.evaluate(() => { Object.assign(window.town.me(), { x: 8, z: 22.6 }); window.requestAnimationFrame = () => 0; window.town.renderer.shadowMap.autoUpdate = false; window.town.renderer.setPixelRatio(0.5); setInterval(() => window.town.tick(0.1), 100); }); await p.evaluate(() => window.town.screen().cup()); const F = "iframe[title='A fly in Quake']";
         await p.waitForFunction((F) => { const w = document.querySelector(F).contentWindow; return w.flyQuake.other.looks > 5 && w.flyQuake.match.arenas && w.SV.server.time > 2; }, F, { timeout: 60000 });

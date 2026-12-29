@@ -1018,3 +1018,15 @@ export const COMMIT_BELT_DRIFT_20261229 = Object.freeze({
             why: "arrived with the bomber's test page over a real city (87e61bd7: the npm package's three.js loader, its LICENSE and notices, and PROVENANCE; no city data is in it)" }),
     }),
 });
+// 2026-12-29 (the chats' work merged for a test version) -- on top of the record above: vendor/firing-order arrived (Meenic/firing-order, MIT) and vendor/flybody has three commits in front, the fly's head and gun for Quake and Doom.
+export const COMMIT_BELT_DRIFT_20261229B = Object.freeze({
+    ...COMMIT_BELT_DRIFT_20261229,
+    bodiesNow: 45,   // 44 -> 45, firing-order
+    arrivedSince4475: Object.freeze({
+        ...COMMIT_BELT_DRIFT_20261229.arrivedSince4475,
+        "firing-order": Object.freeze({ now: Object.freeze(["21727dad", "ec1c2322"]),
+            why: "arrived with the sound of the town's car (ec1c2322) and gained the aircraft's (21727dad)" }),
+        flybody: Object.freeze({ now: Object.freeze(["2a14fccc", "21727dad", "7b9db013", "622f3873"]),
+            why: "arrived as the published fruit fly (622f3873); then pictures made from it: its head for Quake's status bar (7b9db013), for Doom's with its gun (21727dad), and the rivals in Doom's matches (2a14fccc)" }),
+    }),
+});

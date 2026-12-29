@@ -414,6 +414,15 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/smaaPass-selfcheck.mjs",
     ]),
     "three": Object.freeze([
+        // 2026-12-29 (the chats' work merged for a test version): by name, off the gate.
+        "ai-bridge/phoneDoor.js",
+        "room-fly.html",
+        "tools/ship/flyDoomBodyBake.mjs",
+        "tools/ship/flyHeadBake.mjs",
+        "tools/ship/roomFloor-selfcheck.mjs",
+        "tools/ship/roomFlyHere-selfcheck.mjs",
+        "ui/townRoom.mjs",
+        "world/moveBody.mjs",
         // 2026-12-24 -- the avatar pages and their gates, and the words in the air of Gauges 3000. Read off this gate.
         "avatar-touch.html",
         "avatar-town.html",
@@ -796,6 +805,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // looked for. A dependant by the substring rule's own test, the same kind as the three citations above, and listed because the fleet counts it.
     // UNNUMBERED (the fish round) -- 10 -> 11: tools/fishCircuit-selfcheck.mjs READS vendor/male-cns/giant-fiber-circuit.json, to hold that the vendored fish circuit has the fly circuit file's shape (the keys the baker reads); a real reader, and the only new one.
     "male-cns": Object.freeze([
+        // 2026-12-29 (the chats' work merged for a test version): by name, off the gate.
+        "tools/ship/flyHard-selfcheck.mjs",
         "ai-bridge/subAquariumBridge-selfcheck.mjs",
         "ai-bridge/subAquariumBridge.js",
         "brain/gunnerPolicy-selfcheck.mjs",
@@ -1060,6 +1071,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/fingerspell-selfcheck.mjs",
     ]),
     "emotes": Object.freeze([
+        // 2026-12-29 (the chats' work merged for a test version): by name, off the gate.
+        "tools/ship/townMoves-selfcheck.mjs",
         // 2026-12-24 -- the avatar pages and their gates, and the words in the air of Gauges 3000. Read off this gate.
         "avatar-touch.html",
         "avatar-town.html",
@@ -1103,6 +1116,20 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // 2026-12-24 -- vendor/flybody (TuragaLab/flybody's fruit fly, Apache-2.0) arrived as the "flyreal" avatar choice: the switch that looks for it, the tool that packs it, and two of its gates.
     // The page's own loader (ui/flyRealStage.mjs) takes the folder as a parameter, which this scan does not count, and the skeleton and skin modules only name it in their comments.
     "flybody": Object.freeze([
+        // 2026-12-29 (the chats' work merged for a test version): by name, off the gate.
+        "ai-bridge/phoneDoor.js",
+        "tools/ship/flyDoomBodyBake.mjs",
+        "tools/ship/flyGun-selfcheck.mjs",
+        "tools/ship/flyHeadBake.mjs",
+        "tools/ship/flyQuakeRide-selfcheck.mjs",
+        "tools/ship/flyRide-selfcheck.mjs",
+        "tools/ship/roomFly-selfcheck.mjs",
+        "tools/ship/roomFlyHere-selfcheck.mjs",
+        "tools/ship/townFlyStand-selfcheck.mjs",
+        "ui/flyQuake.js",
+        "world/flyAliveWorker.mjs",
+        "world/roomFlyWorker.mjs",
+        "world/townFlyStandWorker.mjs",
         "tools/ship/flyReal-selfcheck.mjs",
         "tools/ship/flyRealBake.mjs",
         // 2026-12-25 -- the gate of the male, who is made from the same two files (recorded by me, not on Keith's direction).
@@ -1111,6 +1138,12 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "ui/avatarSwitch.js",
     ]),
     // 2026-12-29 -- vendor/opencities (william-wei-zhu/opencities' three.js loader, MIT) arrived for bomber-city.html: the module that puts a city under the bomber, and its gate.
+    // 2026-12-27, recorded 2026-12-29: vendor/firing-order (Meenic/firing-order, MIT), the sound of the town's car and of the aircraft: what bakes it, and its two gates.
+    "firing-order": Object.freeze([
+        "tools/ship/engineBake.mjs",
+        "tools/ship/planeEngines-selfcheck.mjs",
+        "tools/ship/townEngine-selfcheck.mjs",
+    ]),
     "opencities": Object.freeze([
         "render/bomberCity.mjs",
         "tools/ship/bomberCity-selfcheck.mjs",

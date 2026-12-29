@@ -77,7 +77,8 @@ console.log("1. *** THE GAP IS RE-COUNTED EVERY RUN, so it cannot quietly stop b
         .map((f) => path.relative(ROOT, f).replace(/\\/g, "/"));
     // 2026-12-25 -- three more, by name, by me: ui/townScreen.mjs lets a person drag a film on the town's big screen to another place, where it simply plays on, and the gates of the town's camera and of that
     // screen wind a film on to see that it plays. None of them is a second way to take frames out of a film, which is what this row watches for.
-    const WINDS_ON = ["tools/ship/townCamera-selfcheck.mjs", "tools/ship/townScreen-selfcheck.mjs", "ui/townScreen.mjs"];
+    // 2026-12-29 (the chats' work merged for a test version) -- one more, by name: face/MediaPipePoseTracker.js winds a film of a person from one moment to the next to read how they stand in each. It reads poses, not pictures; it does take a film moment by moment as videoFrames.mjs does, so whoever next works on either should look at joining them.
+    const WINDS_ON = ["face/MediaPipePoseTracker.js", "tools/ship/townCamera-selfcheck.mjs", "tools/ship/townScreen-selfcheck.mjs", "ui/townScreen.mjs"];
     const mine = seekers.filter((f) => /videoFrames/.test(f) || WINDS_ON.includes(f));
     ok("the only files that SET a video's currentTime are this round's",
         seekers.length === mine.length && mine.length >= 1 && WINDS_ON.every((f) => seekers.includes(f)),

@@ -1,6 +1,7 @@
 // WebGLEngine/tools/ship/flyDoom-selfcheck.mjs -- 2026-12-27 -- the gate for a fly living in Doom: ai-bridge/doomHost.js, /doom/, ui/flyDoom.mjs and ui/flyDoomPage.js.
 // Run: node tools/ship/flyDoom-selfcheck.mjs. The game is not SweK's: the rows with it run only with SWEK_DOOM set to a folder with doom.wasm in it (about 90 s).
 "use strict";
+import { webglLaunchArgs } from "./playwrightResolve.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -90,7 +91,7 @@ else {
     const server = spawn(process.execPath, ["ai-bridge/server.js"], { cwd: ENG, env: { ...process.env, HOME: home, PORT: String(port) }, stdio: "ignore" }); let browser = null;
     try {
         for (let i = 0; ; i++) { try { await fetch(`http://localhost:${port}/doom/status`); break; } catch (e) { if (i > 60) throw e; await new Promise((r) => setTimeout(r, 500)); } }
-        browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] }); const p = await browser.newPage({ viewport: { width: 1000, height: 640 } }), errors = []; p.on("pageerror", (e) => errors.push(e.message));
+        browser = await chromium.launch({ args: webglLaunchArgs().args }); const p = await browser.newPage({ viewport: { width: 1000, height: 640 } }), errors = []; p.on("pageerror", (e) => errors.push(e.message));
         await p.goto(`http://localhost:${port}/avatar-town.html`); await p.waitForFunction(() => document.body.dataset.town === "ready", null, { timeout: 90000 });
         await p.evaluate(() => { Object.assign(window.town.me(), { x: 8, z: 22.6 }); window.town.tick(0.05); return window.town.screen().doom(); }); await p.waitForFunction(() => { const m = window.town.screen().mine; return m && m.lives && m.lives.doom && m.lives.doom.me; }, null, { timeout: 60000 });   // on a busy machine the game is there a moment later
         const state = () => p.evaluate(() => { const q = window.town.screen().mine.lives; return { looks: q.looks, error: q.error || "", x: q.doom.me.x, y: q.doom.me.y }; }), a = await state(); await p.waitForTimeout(6000); const b = await state();

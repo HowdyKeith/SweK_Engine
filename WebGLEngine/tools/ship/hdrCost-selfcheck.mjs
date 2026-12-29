@@ -189,7 +189,7 @@ const VOX = read("render", "voxelrenderer.js");
         pal.push({ id: +m[1], rgb: [+m[2], +m[3], +m[4]], name: m[5].trim().split(/\s*[—-]\s*/)[0].trim(), note: m[5].trim() });
     // 2026-12-25: the city's painted blocks (ids 40 up, world/cityBlocks.mjs) are counted apart. They were chosen with the glow limit in view, so they say nothing about the ground's palette.
     const city = H.paletteHeadroom(pal.splice(pal.findIndex((p) => p.id >= 40)));
-    ok("of the city's blocks the lit window is over 1.0 and nothing else is", city.total === 14 && city.rows.filter((r) => r.overOne || r.mul > 1).map((r) => r.name).join() === "WINDOW_LIT" && pal.every((p) => p.id < 40),
+    ok("of the city's blocks the lit window is over 1.0 and nothing else is", city.total === 15 /* 2026-12-29: FRUIT, what Avatar Town's flies eat */ && city.rows.filter((r) => r.overOne).map((r) => r.name).join() === "WINDOW_LIT" && city.rows.filter((r) => r.mul > 1).map((r) => r.name).sort().join() === "FRUIT,WINDOW_LIT" /* the fruit is lifted by 4 %, to 0.90 */ && pal.every((p) => p.id < 40),
         `${city.overOne} of ${city.total}`);
     const c = H.paletteHeadroom(pal);
     for (const r of c.rows)

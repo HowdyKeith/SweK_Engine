@@ -1,6 +1,7 @@
 // WebGLEngine/tools/ship/flyQuake-selfcheck.mjs -- 2026-12-27 -- the gate for a fly living in Quake: ai-bridge/quakeHost.js, /quake/, the five views of ui/flyTv.mjs, and ui/flyQuake.js.
 // Run: node tools/ship/flyQuake-selfcheck.mjs. The game and the port are not SweK's: the rows with the real game run only with SWEK_QUAKE set to a folder that has them (about 100 s).
 "use strict";
+import { webglLaunchArgs } from "./playwrightResolve.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -54,7 +55,7 @@ else {
     const server = spawn(process.execPath, ["ai-bridge/server.js"], { cwd: ENG, env: { ...process.env, HOME: home, PORT: String(port) }, stdio: "ignore" }); let browser = null;
     try {
         for (let i = 0; ; i++) { try { await fetch(`http://localhost:${port}/quake/status`); break; } catch (e) { if (i > 60) throw e; await new Promise((r) => setTimeout(r, 500)); } }
-        browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] }); const p = await browser.newPage({ viewport: { width: 1000, height: 640 } }), errors = []; p.on("pageerror", (e) => errors.push(e.message));
+        browser = await chromium.launch({ args: webglLaunchArgs().args }); const p = await browser.newPage({ viewport: { width: 1000, height: 640 } }), errors = []; p.on("pageerror", (e) => errors.push(e.message));
         await p.goto(`http://localhost:${port}/avatar-town.html`); await p.waitForFunction(() => document.body.dataset.town === "ready", null, { timeout: 90000 });
         await p.evaluate(() => { Object.assign(window.town.me(), { x: 8, z: 22.6 }); window.town.tick(0.05); return window.town.screen().quake(); });
         const state = () => p.evaluate(() => { const q = window.town.screen().mine.lives, w = document.querySelector("iframe[title='A fly in Quake']").contentWindow, o = w.eval("[...SV.svs.clients[0].edict.v_float.slice(10,13)]"); return { looks: q.looks, jumps: q.jumps, stood: q.stood, error: q.error || "", o }; });

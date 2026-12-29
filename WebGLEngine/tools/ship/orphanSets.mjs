@@ -496,7 +496,9 @@ export const RECORDED = Object.freeze({
         "tools/ship/battleshipNearEight.mjs",   // 2026-12-28 -- the eight-with-the-near-escort round's one command (docs/BATTLESHIP-NEAR-EIGHT.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/battleshipNearEscort.mjs",   // 2026-12-28 -- the near-escort round's one command (docs/BATTLESHIP-NEAR-ESCORT.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/battleshipOneEscort.mjs",   // 2026-12-27 -- the one-escort round's one command (docs/BATTLESHIP-ONE-ESCORT.md), the same class: run as its registration names, its exports for its own gate
-        "tools/ship/battleshipFlyAim.mjs",   // 2026-12-24 -- the fly-aim round's one command (docs/BATTLESHIP-FLY-AIM.md), the same class: run as its registration names, its exports for its own gate
+        // 2026-12-29 (the chats' work merged for a test version) -- ARRIVED: roomLike (a made-up room) and shrink (the failing-case shrinker), helpers whose only callers are gates. PAID DOWN: battleshipFlyAim, now imported.
+        "tools/ship/roomLike.mjs",
+        "tools/ship/shrink.mjs",
         "tools/ship/battleshipLeague.mjs",   // 2026-12-24 -- the league-trim round's one command (docs/BATTLESHIP-LEAGUE.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/battleshipAim.mjs",   // 2026-12-24 -- the autopilot-aim round's one command (docs/BATTLESHIP-AIM.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberSharpPass.mjs",   // 2026-12-24 -- the sharp-pass round's one command (docs/BOMBER-SHARP-PASS.md), the same class: run as its registration names, its exports for its own gate
@@ -1090,7 +1092,10 @@ export const RECORDED = Object.freeze({
         "tools/ship/battleshipNearEight.mjs",   // 2026-12-28 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/battleshipNearEscort.mjs",   // 2026-12-28 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/battleshipOneEscort.mjs",   // 2026-12-27 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
-        "tools/ship/battleshipFlyAim.mjs",   // 2026-12-24 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        // 2026-12-29 (the chats' work merged for a test version) -- ARRIVED: engineBake and flyHeadBake (Room scanning's two bakes, run by hand) and shrink (the gates' failing-case shrinker; a gate is never a non-gate importer). PAID DOWN: battleshipFlyAim, now imported.
+        "tools/ship/engineBake.mjs",
+        "tools/ship/flyHeadBake.mjs",
+        "tools/ship/shrink.mjs",
         "tools/ship/battleshipLeague.mjs",   // 2026-12-24 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/battleshipAim.mjs",   // 2026-12-24 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberSharpPass.mjs",   // 2026-12-24 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
