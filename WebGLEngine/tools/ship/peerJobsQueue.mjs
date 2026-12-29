@@ -9,7 +9,9 @@ import * as P from "./peerJobs.mjs";
 const J = (x) => JSON.stringify(x, null, 1) + "\n";
 const git = (io, q, args) => io.git(args, { cwd: q.dir });
 // 2026-12-07 (verify-a7a5c0b5-tpp2r3 on Greener): git's own words through P.gitWords, its warnings left out -- a CRLF warning had filled the 200 characters, and the fatal line was cut off
-const must = (io, q, args) => { const r = git(io, q, args); if (r.status !== 0) throw new Error(`peerJobsQueue: git ${args.join(" ")} failed: ${P.gitWords(r.stderr || r.stdout, 300)}`); return r; };
+// 2026-12-28: the error says what kind of trouble it is (P.queueTrouble), so a watcher can wait or mend instead of ending
+const trouble = (said, words) => Object.assign(new Error(`peerJobsQueue: ${said} failed: ${P.gitWords(words, 300)}`), { queue: true, trouble: P.queueTrouble(words), words: P.gitWords(words, 300) });
+const must = (io, q, args) => { const r = git(io, q, args); if (r.status !== 0) throw trouble(`git ${args.join(" ")}`, r.stderr || r.stdout); return r; };
 /** A queue handle: { dir, remote, branch }. */
 export const queueOf = ({ dir, remote = "origin", branch = P.QUEUE_BRANCH }) => ({ dir, remote, branch });
 /** Makes `dir` a checkout of the queue branch of `url`: clones it if it exists, else creates an empty branch there and pushes it. Idempotent. */
@@ -17,7 +19,9 @@ export function init(io, q, url) {
     if (io.fs.existsSync(path.join(q.dir, ".git"))) return { created: false };
     io.fs.mkdirSync(q.dir, { recursive: true });
     must(io, q, ["init", "-q"]); must(io, q, ["remote", "add", q.remote, url]);
-    const has = git(io, q, ["fetch", "-q", q.remote, q.branch]).status === 0;
+    const got = git(io, q, ["fetch", "-q", q.remote, q.branch]), has = got.status === 0;
+    // 2026-12-28: a branch that could not be ASKED for is not a branch that is not there: a refused sign-in or a dead line is said, and no new branch is made
+    if (!has && ["auth", "network", "disk"].includes(P.queueTrouble(got.stderr || got.stdout))) { io.fs.rmSync(path.join(q.dir, ".git"), { recursive: true, force: true }); throw trouble(`git fetch -q ${q.remote} ${q.branch}`, got.stderr || got.stdout); }
     if (has) { must(io, q, ["checkout", "-q", "-B", q.branch, `${q.remote}/${q.branch}`]); return { created: false }; }
     must(io, q, ["checkout", "-q", "--orphan", q.branch]);
     io.fs.writeFileSync(path.join(q.dir, "README.md"), "The SweK peer job queue (tools/ship/peerJobs.mjs): jobs/, requests/, claims/, cancel/, results/. Written by peers; do not edit by hand.\n");
@@ -27,7 +31,95 @@ export function init(io, q, url) {
 }
 /** Makes the checkout equal to the remote branch (local commits and files are dropped). */
 export function sync(io, q) {
+    // 2026-12-28: a checkout whose .git is broken makes git look in the folders ABOVE it, and the reset below would then be done to whatever checkout holds this folder: never
+    const top = git(io, q, ["rev-parse", "--git-dir"]), gd = String(top.stdout || "").trim();
+    if (top.status !== 0) throw trouble("git rev-parse --git-dir", top.stderr || top.stdout || "not a git repository");
+    if (gd && gd !== ".git") throw trouble("the queue checkout", `not a git repository of its own (git found ${gd})`);
     must(io, q, ["fetch", "-q", q.remote, q.branch]); must(io, q, ["reset", "-q", "--hard", `${q.remote}/${q.branch}`]); must(io, q, ["clean", "-fdq"]);
+}
+// ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// 2026-12-28 -- A QUEUE THAT CANNOT BE REACHED, OR IS DAMAGED (Keith: "can the rig runner deal with queues that are corrupted, that i would have to manually delete the old queue?")
+export const LOCK_STALE_S = 600, OTHER_TRIES = 3;
+const LOCKS = (q) => ["index.lock", "HEAD.lock", "config.lock", "packed-refs.lock", "shallow.lock", `refs/heads/${q.branch}.lock`, `refs/remotes/${q.remote}/${q.branch}.lock`];
+/** Clears what a killed git leaves behind: a rebase cut in the middle, and lock files older than LOCK_STALE_S (a younger one may be another command at work). Returns what it cleared. */
+export function mend(io, q, now) {
+    const g = path.join(q.dir, ".git"), did = [];
+    for (const d of ["rebase-merge", "rebase-apply"]) if (io.fs.existsSync(path.join(g, d))) { if (git(io, q, ["rebase", "--abort"]).status !== 0) io.fs.rmSync(path.join(g, d), { recursive: true, force: true }); did.push("a rebase cut in the middle"); }
+    for (const l of LOCKS(q)) { const f = path.join(g, ...l.split("/")); let age = -1; try { age = (now - io.fs.statSync(f).mtimeMs) / 1000; } catch (e) { continue; } if (age > LOCK_STALE_S) { io.fs.rmSync(f, { force: true }); did.push(l); } }
+    return did;
+}
+const napSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+/** Renames a folder, trying again for a moment: on Windows a scanner or an open window holds a folder for a while. */
+function rename(io, a, b, tries = 6) { for (let i = 1; ; i++) { try { io.fs.renameSync(a, b); return; } catch (e) { if (i >= tries) throw e; napSync(250 * i); } } }
+/**
+ * MAKES THE QUEUE CHECKOUT AGAIN: a whole new copy is fetched BESIDE it first, and only then do they change places; the damaged one is renamed <dir>.broken-<time> and is never deleted here.
+ * With the remote out of reach nothing is touched. The address is the checkout's own, or `url` when that cannot be read any more. { ok, why, broken }.
+ */
+export function rebuild(io, q, { url = "", now }) {
+    const own = io.fs.existsSync(path.join(q.dir, ".git")) ? io.git(["config", "--file", path.join(q.dir, ".git", "config"), "--get", `remote.${q.remote}.url`], { cwd: path.dirname(q.dir) }) : { status: 1 };
+    const from = own.status === 0 && String(own.stdout).trim() ? String(own.stdout).trim() : url;
+    if (!from) return { ok: false, why: "the queue's address is not known (its own checkout does not say it any more): give --url" };
+    const at = new Date(now).toISOString().replace(/[-:]|\.\d+/g, ""), n = { ...q, dir: `${q.dir}.new-${at}` }, broken = `${q.dir}.broken-${at}`;
+    const drop = () => { try { io.fs.rmSync(n.dir, { recursive: true, force: true }); } catch (e) {} };
+    if (io.fs.existsSync(n.dir) || io.fs.existsSync(broken)) return { ok: false, why: "a copy was made in this same second: the next pass tries again" };
+    try {
+        io.fs.mkdirSync(n.dir, { recursive: true });
+        must(io, n, ["init", "-q"]); must(io, n, ["remote", "add", q.remote, from]); must(io, n, ["fetch", "-q", q.remote, q.branch]); must(io, n, ["checkout", "-q", "-B", q.branch, `${q.remote}/${q.branch}`]);
+    } catch (e) { drop(); return { ok: false, why: "a new copy could not be fetched: " + (e.words || e.message), trouble: e.trouble }; }
+    const had = io.fs.existsSync(q.dir);
+    try { if (had) rename(io, q.dir, broken); } catch (e) { drop(); return { ok: false, why: `the damaged folder could not be moved aside (${e.code || e.message}): close whatever has ${q.dir} open` }; }
+    try { rename(io, n.dir, q.dir); } catch (e) { if (had) rename(io, broken, q.dir); drop(); return { ok: false, why: `the new copy could not be put in place (${e.code || e.message})` }; }
+    return { ok: true, why: "", broken: had ? broken : "" };
+}
+/**
+ * SYNC THAT ANSWERS INSTEAD OF THROWING, and mends what it can: { ok, trouble, words, did }. A refused sign-in, a dead line and a full disk are only said. A lock is cleared when it is stale. A damaged
+ * checkout is made again; so is one that failed OTHER_TRIES times running with words nobody knows (`memo.other` counts). Anything that is not git's (a bug here) is still thrown.
+ */
+export function settle(io, q, { url = "", now, memo = {} }) {
+    const attempt = () => { try { sync(io, q); return null; } catch (e) { if (!e.queue) throw e; return e; } };
+    const did = []; let e = attempt();
+    if (e && ["lock", "corrupt", "other"].includes(e.trouble)) { const m = mend(io, q, now); if (m.length) { did.push("cleared " + m.join(", ")); e = attempt(); } }
+    if (e && e.trouble === "other") memo.other = (memo.other || 0) + 1; else memo.other = 0;
+    if (e && (e.trouble === "corrupt" || memo.other >= OTHER_TRIES)) {
+        const r = rebuild(io, q, { url, now });
+        if (!r.ok) return { ok: false, trouble: ["auth", "network", "disk"].includes(r.trouble) ? r.trouble : e.trouble, words: `${e.words}; ${r.why}`, did };
+        did.push(`the queue checkout was damaged (${e.words}) and was made again; the old one is kept at ${r.broken}`); memo.other = 0; e = attempt();
+    }
+    return e ? { ok: false, trouble: e.trouble, words: e.words, did } : { ok: true, trouble: "", words: "", did };
+}
+// ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// 2026-12-28 -- THE OUTBOX: a finished job's result is written to this box BEFORE it is pushed, and leaves it only when the push went through. Before, a push that failed at the end of an hour's run
+// lost the run ("RESULT NOT PUSHED ... its next watch runs the job again"). `box` is a folder BESIDE the queue checkout: one folder a job, files/ and an outcome.json that is written last.
+/** The results waiting here: [{ id, outcome }], oldest first. A folder without a readable outcome.json was cut in the middle of the writing and is not one. */
+export function kept(io, box) {
+    if (!io.fs.existsSync(box)) return [];
+    return io.fs.readdirSync(box).filter(P.isId).map((id) => ({ id, r: readJson(io, path.join(box, id, "outcome.json")) })).filter((x) => x.r.ok && x.r.value && x.r.value.id === x.id).map((x) => ({ id: x.id, outcome: x.r.value })).sort((a, b) => a.outcome.at - b.outcome.at);
+}
+/** Writes a result to the outbox; a result already waiting there under this id is never written over. { ok, why, dir }. */
+export function keep(io, box, id, peer, outcome, now) {
+    const dir = path.join(box, id);
+    if (!P.isId(id)) return { ok: false, why: "not a job id", dir };
+    if (kept(io, box).some((x) => x.id === id)) return { ok: false, why: "a result of this id already waits here", dir };
+    io.fs.rmSync(dir, { recursive: true, force: true }); io.fs.mkdirSync(path.join(dir, "files"), { recursive: true });
+    for (const f of outcome.files || []) { const to = path.join(dir, "files", f.to); io.fs.mkdirSync(path.dirname(to), { recursive: true }); io.fs.copyFileSync(f.from, to); }
+    io.fs.writeFileSync(path.join(dir, "outcome.json"), J({ id, peer: peer.name, status: outcome.status, exit: outcome.exit, seconds: outcome.seconds, note: String(outcome.note || ""), files: (outcome.files || []).map((f) => f.to), at: now }));
+    return { ok: true, why: "", dir };
+}
+/**
+ * Sends one waiting result: the queue's results/<id>/, the claim and a request of that id gone, in one push; the outbox folder goes only after it. When the queue has a result of that id already, that one
+ * stands and this one is moved to <box>-not-sent/, never deleted. { ok, why, dup }.
+ */
+export function deliver(io, q, box, id) {
+    const o = kept(io, box).find((x) => x.id === id); if (!o) return { ok: false, why: "no result of this id waits here" };
+    const dir = path.join(box, id); sync(io, q);
+    if (io.fs.existsSync(path.join(q.dir, "results", id))) {
+        const to = path.join(box + "-not-sent", `${id}-${o.outcome.at}`); io.fs.mkdirSync(path.dirname(to), { recursive: true }); rename(io, dir, to);
+        return { ok: false, dup: true, why: `the queue already has a result of this id: this one is kept at ${to}` };
+    }
+    const rq = path.join(q.dir, "requests", id + ".json"); if (io.fs.existsSync(rq)) io.fs.rmSync(rq);
+    const r = finish(io, q, id, { name: o.outcome.peer }, { ...o.outcome, files: o.outcome.files.map((to) => ({ from: path.join(dir, "files", ...to.split("/")), to })) }, o.outcome.at);
+    if (r.ok) io.fs.rmSync(dir, { recursive: true, force: true });
+    return { ok: r.ok, why: r.why };
 }
 const readJson = (io, f) => { try { return { ok: true, value: JSON.parse(io.fs.readFileSync(f, "utf8")) }; } catch (e) { return { ok: false, error: String(e.message).slice(0, 80) }; } };
 const listJson = (io, dir) => (io.fs.existsSync(dir) ? io.fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort() : []);

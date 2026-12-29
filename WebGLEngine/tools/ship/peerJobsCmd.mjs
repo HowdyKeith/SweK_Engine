@@ -13,6 +13,16 @@
 //   ("WAITING FOR DISK SPACE" in the log, the numbers in its `status` line), nothing is claimed, no attempt is counted, and the next pass asks again. A disk that fills in the middle (git's "No space left
 //   on device") is DEFERRED: the half-made folder is removed, the claim is released (Q.release: no attempt, no result) and the job is tried again; it is never a result.
 //   node tools/ship/peerJobsCmd.mjs watch [--once] [--dry-run] [--interval 120] [--name <peer>] [--gpu] [--no-gpu] [--run-requests] [--min-free-gb N] [--engine-dir <git clone of the engine> [--engine-url <url>]]     find a job this peer should run, claim it, run it, push the result, then look again
+// 2026-12-28 -- WHEN GITHUB CANNOT BE REACHED, OR THE QUEUE CHECKOUT IS DAMAGED (a watcher died on "Invalid username or token"):
+//   `watch` does not end: it says what is wrong and what mends it, waits, and looks again every --interval. A finished job's result is written to the OUTBOX (peerjobs/outbox/<id>/, beside the queue
+//   checkout) before it is pushed, and is sent by a later pass if the push fails; the job is not run again. A damaged queue checkout is made again by itself (Q.rebuild): nothing has to be deleted by
+//   hand, and the old folder is kept as <queue>.broken-<time>. Only the first look may open git's sign-in window; the later ones never do.
+//   node tools/ship/peerJobsCmd.mjs run --id <id> [--yes]     run one gate or verify HERE AND NOW without the queue: a job or request this box's queue checkout already knows. It is shown first and runs on "y"
+//   node tools/ship/peerJobsCmd.mjs run --gate <path>-selfcheck.mjs [--commit <sha, default HEAD>] [--timeout-s N] [--yes]     the same for any gate at a commit this checkout has. The result waits in the outbox
+//   node tools/ship/peerJobsCmd.mjs send     send what waits in the outbox now (`watch` does it on every pass)
+//   node tools/ship/peerJobsCmd.mjs watch --bundles [<folder, default your Downloads>] ...     (2026-12-28) also looks for *.bundle files there on every pass, shows what each would add to GitHub and asks: "y" and
+//        Enter pushes it, "n" leaves it (tools/ship/peerJobsBundle.mjs: claude/ branches only, forward only, never asked twice for the same commit). The runner does not wait for the answer
+//   node tools/ship/peerJobsCmd.mjs bundle [--file <x.bundle>] [--bundles <folder>]     the same once, now
 // 2026-12-07 -- GATE REQUESTS (a gate job runs one *-selfcheck.mjs at its commit, with a time limit; its verdict ok, red or timeout is the result and is never retried):
 //   node tools/ship/peerJobsCmd.mjs request --gate <path under WebGLEngine/>-selfcheck.mjs [--platform win32] [--peers a,b] [--timeout-s 600] [--id <id>] [--commit <sha, default HEAD>] [--note "..."] [--by <name>]
 //        NEEDS NO KEY (a cloud session runs it): writes an UNSIGNED request to requests/ on the queue branch. The gate must be at the commit and the commit on a branch of origin (push it first).
@@ -45,10 +55,13 @@ import readline from "node:readline";
 import * as P from "./peerJobs.mjs";
 import * as Q from "./peerJobsQueue.mjs";
 import { startCard } from "./cardState.mjs";
+import * as B from "./peerJobsBundle.mjs";
 const args = process.argv.slice(2), cmd = args[0], val = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] !== undefined && !args[i + 1].startsWith("--") ? args[i + 1] : d; }, has = (k) => args.includes(k);
 const home = process.env.SWEK_HOME || path.join(os.homedir(), ".swek");
 const dir = path.resolve(val("--dir", path.join(home, "peerjobs", "queue"))), keyFile = path.resolve(val("--key-file", path.join(home, "peerjobs.key")));
-const io = { fs, git: (a, o = {}) => { const r = spawnSync("git", a, { cwd: o.cwd, encoding: "utf8" }); return { status: r.status === null ? 1 : r.status, stdout: r.stdout || "", stderr: r.stderr || "" }; } };
+// 2026-12-28: `quiet` = git may not ask anybody anything (no sign-in window, no prompt). A watcher is quiet after its first look: a window nobody sees would hold it, and every timer of a running job, for good
+let quiet = false;
+const io = { fs, git: (a, o = {}) => { const r = spawnSync("git", a, { cwd: o.cwd, encoding: "utf8", ...(quiet ? { env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" } } : {}) }); return { status: r.status === null ? 1 : r.status, stdout: r.stdout || "", stderr: r.stderr || "" }; } };
 const q = Q.queueOf({ dir });
 // 2026-12-07: with no key file of its own (and no --key-file), the command reads the Brain Job Runner's (ai-bridge/peerJobsBridge.js keeps it in ~/.voxelbridge, or SWEK_PEERJOBS_HOME), so `approve` works on a box the runner is set up on
 const bridgeKeyFile = path.join(process.env.SWEK_PEERJOBS_HOME || path.join(os.homedir(), ".voxelbridge"), "peerjobs.key");
@@ -111,6 +124,44 @@ function ensureQueue() {
     if (!url) { console.error(`no queue checkout at ${dir}: give --url <the repo that holds the ${P.QUEUE_BRANCH} branch>`); process.exit(2); }
     say(`[peerjobs] a queue checkout made at ${dir}: ${JSON.stringify(Q.init(io, q, url))}`);
 }
+// 2026-12-28 -- the queue out of reach or damaged. The outbox lies beside the queue checkout, so making that again never touches a result
+const box = path.join(path.dirname(dir), "outbox"), memo = {};
+const engineUrl = () => { const e = engine(false), o = e ? io.git(["remote", "get-url", "origin"], { cwd: e }) : null; return val("--url", null) || (o && o.status === 0 ? o.stdout.trim() : ""); };
+const helpFor = (t) => ({
+    auth: ["GitHub refused this box's sign-in. To sign in again, in any command window:", `  git -C "${dir}" fetch origin ${P.QUEUE_BRANCH}`, "  (Git for Windows opens its sign-in window. This is the box's own sign-in, not a chat's GitHub connector.)"],
+    network: ["GitHub cannot be reached from this box just now. Nothing to do here but wait, or look at the network."],
+    disk: ["The disk is full: make room."],
+    lock: [`Another git command holds ${dir}, or one that was stopped left its lock; a lock older than ${Q.LOCK_STALE_S / 60} minutes is cleared by itself.`],
+    corrupt: ["The queue checkout is damaged and could not be made again yet; the next pass tries again. Nothing has to be deleted by hand."],
+}[t] || ["If it goes on, the queue checkout is made again by itself after a few passes."]);
+const troubleLines = (r) => [`[peerjobs] THE QUEUE CANNOT BE USED (${r.trouble}): ${r.words}`, ...helpFor(r.trouble).map((l) => "[peerjobs]   " + l), `[peerjobs]   A gate can run without it: node tools/ship/peerJobsCmd.mjs run --id <id>`];
+/** The queue made equal to the remote, mended where it can be; says what it did. Returns settle's answer. */
+const reach = () => { const r = Q.settle(io, q, { url: engineUrl(), now: Date.now(), memo }); for (const d of r.did) say("[peerjobs] " + d); return r; };
+/** For a one-shot command: the queue, or the reason and exit 1. */
+const mustReach = () => { ensureQueue(); const r = reach(); if (!r.ok) { for (const l of troubleLines(r)) console.error(l); process.exit(1); } };
+// a queue error that nothing above caught ends a one-shot command in words, not in a stack trace; any other error keeps its stack
+process.on("uncaughtException", (e) => { if (e && e.queue) for (const l of troubleLines(e)) console.error(l); else console.error(e && e.stack ? e.stack : String(e)); process.exit(1); });
+/** Sends what waits in the outbox; returns how many still wait. Every one is said. */
+function sendKept() {
+    let left = 0;
+    for (const { id, outcome } of Q.kept(io, box)) {
+        let r; try { r = Q.deliver(io, q, box, id); } catch (e) { if (!e.queue) throw e; r = { ok: false, why: e.words }; }
+        say(r.ok ? `[peerjobs] ${id}: ${outcome.status}, its kept result is pushed` : `[peerjobs] ${id}: ${r.dup ? "" : "its result still waits here (" + path.join(box, id) + "): "}${r.why}`);
+        if (!r.ok && !r.dup) left++;
+    }
+    return left;
+}
+// 2026-12-28 -- BUNDLES (peerJobsBundle.mjs). What was answered is kept beside the queue checkout, by commit
+const bundleDir = path.resolve(val("--bundles", path.join(os.homedir(), "Downloads"))), answersFile = path.join(path.dirname(dir), "bundles.json");
+const answers = () => { try { return JSON.parse(fs.readFileSync(answersFile, "utf8")) || {}; } catch (e) { return {}; } };
+const answered = (o, a) => { fs.mkdirSync(path.dirname(answersFile), { recursive: true }); fs.writeFileSync(answersFile, JSON.stringify({ ...answers(), [`${o.branch} ${o.sha}`]: a }, null, 1) + "\n"); };
+const offerLines = (file, o) => [`[peerjobs] A BUNDLE: ${B.plain(file, 300)}`, ...o.lines.map((l) => "  " + l)];
+/** Acts on an answer; returns true when the bundle is dealt with. */
+const answerBundle = (o, a) => {
+    if (a !== "y") { answered(o, "no"); say(`[peerjobs] ${o.branch}: not pushed (to be asked again: node tools/ship/peerJobsCmd.mjs bundle)`); return true; }
+    const r = B.send(io, engine(false), o); if (r.ok) answered(o, "pushed");
+    say(r.ok ? `[peerjobs] ${o.branch}: PUSHED to GitHub (${o.sha.slice(0, 10)}). The file can be deleted` : `[peerjobs] ${o.branch}: NOT pushed: ${r.why}`); return r.ok;
+};
 /** The branches of origin that hold a commit (refs/remotes/origin/*), as this checkout knows them. */
 // 2026-12-09: session grants live BESIDE the queue checkout (never in it: nothing here is pushed), one JSON list. See P.makeGrant.
 const grantsFile = path.join(path.dirname(dir), "grants.json");
@@ -186,7 +237,7 @@ const roomOf = (spec) => {
     return P.roomFor(spec, freeAt(os.tmpdir()), sz, reserveBytes);
 };
 async function runJob(job, c, opts = {}) {
-    const eng = engine(), work = path.join(os.tmpdir(), "swek-peerjob-" + job.id), t0 = Date.now();
+    const eng = engine(), work = path.join(os.tmpdir(), (opts.alone ? "swek-runhere-" : "swek-peerjob-") + job.id), t0 = Date.now();
     // 2026-12-12 (Keith: "skip the report if not enough disk space and report that, and allow it to re-run"): a failure whose words (the note, or the raw `said` it was cut from) are a full disk is a
     // DEFERRAL -- `deferred: true`, which the watch loop answers by releasing the claim and counting NO attempt; a checkout that a full disk half-made is removed first, since it was taking the room.
     const fail = (note, final = false, said = "") => { const full = !final && P.noRoom(note + " " + said); if (full) { try { fs.rmSync(work, { recursive: true, force: true }); io.git(["worktree", "prune"], { cwd: eng }); } catch (e) {} } return { status: "failed", ...(final ? { final: true } : {}), ...(full ? { deferred: true } : {}), exit: -1, seconds: (Date.now() - t0) / 1000, files: [], note }; };
@@ -253,12 +304,12 @@ async function runJob(job, c, opts = {}) {
     say(`[peerjobs] running ${job.id}${opts.unsigned ? " (an unsigned request)" : ""}: node ${argv.join(" ")}${andAfter ? ", then node tools/ship/afterVerdict.mjs if ALL GREEN," : ""} in ${work}/WebGLEngine${fresh ? " (a fresh clone)" : ""}${staged ? ` (resuming from ${staged} saved file(s))` : ""}${limitS ? `, killed after ${limitS} s` : ""}`);
     const doing = () => { let tail = ""; try { const st = fs.statSync(logf); const fd = fs.openSync(logf, "r"), n = Math.min(st.size, 8192), b = Buffer.alloc(n); fs.readSync(fd, b, 0, n, st.size - n); fs.closeSync(fd); tail = b.toString("utf8"); } catch (e) {} const pr = P.progressOf(tail); return { job: job.id, rounds: job.rounds, ...(pr ? { round: pr.round, phase: pr.phase } : {}) }; };
     const tick = () => { try { const r = Q.beat(io, q, job.id, c, Date.now()); if (!r.ok) say(`[peerjobs] heartbeat not pushed: ${r.why}`); const sv = gate ? { ok: true } : saveStateOf(job, rr); if (sv.ok === false) say(`[peerjobs] state not shared: ${sv.why}`); Q.presence(io, q, c, doing(), Date.now(), 60); } catch (e) { say("[peerjobs] heartbeat failed: " + e.message); } };
-    try { Q.presence(io, q, c, doing(), Date.now(), 60); } catch (e) {}
+    if (!opts.alone) try { Q.presence(io, q, c, doing(), Date.now(), 60); } catch (e) {}
     // 2026-12-08 (verify-e6a8de5e-tpppjo on Greener: verify's first row RED, "1 branch head(s) moved on the remote since this clone fetched (peer-jobs)"): the claim and the presence this peer pushes to
     // peer-jobs come AFTER its checkout is made, so verify's version check read a stale view of the peer's own making. A verify's checkout fetches every branch head again after those pushes, right before
     // it runs (every head, as versionPreflight's FETCH_ALL: a refspec, so a narrowed clone gets them too; no --depth, which would cut a shallow worktree's history further).
     if (job.kind === "verify") { const fr = io.git(["fetch", "--quiet", "origin", "+refs/heads/*:refs/remotes/origin/*"], { cwd: work }), l = fr.status === 0 ? "[peerjobs] every branch head fetched again, after this peer's own pushes to peer-jobs" : "[peerjobs] could NOT fetch the branch heads again (verify's version check may see a stale view): " + P.gitWords(fr.stderr || fr.stdout, 150); say(l); fs.writeSync(out, l + "\n"); }
-    const timer = setInterval(tick, P.BEAT_S * 1000);
+    const timer = opts.alone ? null : setInterval(tick, P.BEAT_S * 1000);   // 2026-12-28: `run` holds no claim and never speaks to the queue
     // 2026-12-11 -- PRE-EMPTION: every watch interval the queue is looked at again; when opts.urgentOf hands back a run-now job (claimed for this peer already), this job's whole tree is stopped and it is
     // handed back PAUSED (watch releases its claim with no attempt counted, then runs the run-now job)
     let paused = null;
@@ -329,12 +380,13 @@ if (cmd === "init") {
         say(`  ${sp.id}: not submitted: ${r.why}`); if (!/exists/.test(r.why)) process.exitCode = 1;
     }
 } else if (cmd === "status") {
-    ensureQueue(); reprobe(); Q.sync(io, q); const st = Q.read(io, q), c = caps(), now = Date.now();
+    mustReach(); reprobe(); const st = Q.read(io, q), c = caps(), now = Date.now();
     say(`this peer: ${c.name}, ${c.cores} cores, ${c.cpu}, GPU ${c.gpu ? "yes" : "no"}`);
     for (const t of table(st, c, now, false, has("--run-requests"))) say("  " + t.line);
     for (const l of P.whoLines(st, now)) say("  " + l);
     for (const [id, z] of Object.entries(st.paused || {})) say(`  paused ${id}: by ${z.peer} at ${z.at}, for the run-now job ${z.for} (no attempt counted; the next peer to take it resumes it)`);
     for (const [id, a] of Object.entries(st.attempts || {})) say(`  attempts ${id}: ${a.n} of ${P.MAX_ATTEMPTS}, last by ${a.peer} (exit ${a.exit}) at ${a.at}`);
+    for (const k of Q.kept(io, box)) say(`  kept here, not sent yet ${k.id}: ${k.outcome.status} (${path.join(box, k.id)})`);
     for (const [id, d] of Object.entries(st.done)) say(`  result ${id}: ${d.status} by ${d.peer} in ${Math.round(d.seconds)} s, ${d.files.length} files`);
 } else if (cmd === "cancel") {
     const id = val("--id", ""); const r = Q.cancel(io, q, id, caps().name, Date.now()); say(r.ok ? `cancel requested for ${id}` : `NOT cancelled: ${r.why}`); process.exitCode = r.ok ? 0 : 1;
@@ -365,7 +417,7 @@ if (cmd === "init") {
     // 2026-12-08: --digest, the dock's Approve: what the card showed, as P.specDigest; nothing is signed unless the waiting request still hashes to it, and the exit is 1 whenever nothing was signed
     const digest = val("--digest", null); if (digest !== null && !(want && yes && P.DIGEST.test(digest))) { console.error("approve --digest needs --yes, --id <id> and 64 lower-case hex characters"); process.exit(2); }
     let signed = 0;
-    ensureQueue(); Q.sync(io, q); const st = Q.read(io, q), eng0 = engine(), list = st.requests.filter((x) => !want || (x.spec && x.spec.id === want));
+    mustReach(); const st = Q.read(io, q), eng0 = engine(), list = st.requests.filter((x) => !want || (x.spec && x.spec.id === want));
     if (!list.length) say(want ? `no request ${want} is waiting` : "no request is waiting");
     if (eng0 && list.length) io.git(["fetch", "-q", "origin"], { cwd: eng0 });
     const rl = yes || !list.length ? null : readline.createInterface({ input: process.stdin, output: process.stdout }), ask = (t) => new Promise((res) => { rl.once("close", () => res("")); rl.question(t, (a) => res(String(a || "").trim().toLowerCase())); });
@@ -399,7 +451,7 @@ if (cmd === "init") {
     const nosync = has("--no-sync"), there = fs.existsSync(path.join(dir, ".git"));
     if (!there && nosync) { if (has("--json")) console.log(JSON.stringify({ ok: true, asOf: null, requests: [], note: "no queue checkout yet" })); else say("no queue checkout yet"); }
     else {
-        if (!there) ensureQueue(); if (!nosync) Q.sync(io, q);
+        if (!nosync) mustReach();
         const st = Q.read(io, q), eng0 = engine(!nosync), asOf = (() => { try { return fs.statSync(path.join(dir, ".git", "FETCH_HEAD")).mtime.toISOString(); } catch (e) { return null; } })();
         const list = P.pendingOf(st).map(({ spec, ...p }) => ({ ...p, kind: spec && typeof spec.kind === "string" ? spec.kind : null, preempt: !!(spec && spec.preempt === true), lines: p.approvable ? [...P.approvalLines(spec), ...(eng0 ? commitLines(eng0, spec) : [])] : p.errors.map((e) => "refused  " + e).concat(p.cancelled ? ["refused  cancelled"] : []) }));
         if (has("--json")) console.log(JSON.stringify({ ok: true, asOf, requests: list, grants: P.liveGrants(readGrants(), Date.now()) }));
@@ -420,7 +472,9 @@ if (cmd === "init") {
     const id = val("--id", ""); if (!P.isId(id)) { console.error("result needs --id <a job or request id>"); process.exit(2); }
     ensureQueue(); const waitS = has("--wait") ? Number(val("--wait-s", 3600)) : 0, pollMs = Math.max(1, Number(val("--poll-s", 30))) * 1000, t0 = Date.now();
     for (;;) {
-        Q.sync(io, q); const st = Q.read(io, q), d = st.done[id];
+        // 2026-12-28: a queue out of reach is waited for like a result that is not there yet
+        const rc = reach(); if (!rc.ok) { for (const l of troubleLines(rc)) console.error(l); if (!waitS || Date.now() - t0 >= waitS * 1000) { process.exitCode = 3; break; } quiet = true; await sleep(pollMs); continue; }
+        const st = Q.read(io, q), d = st.done[id];
         if (d) {
             say(JSON.stringify(d, null, 1));
             const lf = path.join(dir, "results", id, "peerjob.log");
@@ -436,7 +490,9 @@ if (cmd === "init") {
         await sleep(pollMs);
     }
 } else if (cmd === "watch") {
-    ensureQueue(); reprobe(); let c = caps(); const interval = Number(val("--interval", 120)) * 1000, runReq = has("--run-requests");
+    // 2026-12-28: a queue that cannot even be made at the start is waited for too
+    for (;;) { try { ensureQueue(); break; } catch (e) { if (!e.queue) throw e; for (const l of troubleLines(e)) say(l); if (has("--once")) process.exit(1); quiet = true; await sleep(Number(val("--interval", 120)) * 1000); } }
+    reprobe(); let c = caps(); const interval = Number(val("--interval", 120)) * 1000, runReq = has("--run-requests");
     // the job's checkout removed after a run, or after a pause (2026-12-07: a fresh clone is no worktree: removed as a folder)
     const dropWork = (r) => { if (r.work) { unlinkBorrowed(r.work); io.git(["worktree", "remove", "--force", r.work], { cwd: r.eng }); fs.rmSync(r.work, { recursive: true, force: true }); fs.rmSync(r.work + ".log", { force: true }); } };
     // 2026-12-11 -- PRE-EMPTION: what a running job's poll asks (runJob's opts.urgentOf): the queue as it is now (requests a session approval covers are signed first, as below), and a run-now job this peer
@@ -450,10 +506,42 @@ if (cmd === "init") {
         if (!cl.won) { say(`[peerjobs] run-now job ${u.job.id} not claimed (${cl.why}): ${cur.id} goes on`); return null; }
         return u;
     }; say(`[peerjobs] watching ${dir} as ${c.name} (${c.cores} cores, GPU ${c.gpu ? "yes" : "no"})${runReq ? ", RUNNING UNSIGNED GATE AND VERIFY REQUESTS" : ""}${has("--dry-run") ? " (DRY RUN)" : ""}`);
-    for (;;) {
+    // 2026-12-28 -- BUNDLES: one question at a time, answered whenever; the loop never waits for it. Lines are read plainly (no terminal mode), so Ctrl+C stays what it was
+    const bundles = has("--bundles") && !has("--dry-run"), looked = new Set(); let open = null, rl = null;
+    if (bundles) {
+        say(`[peerjobs] looking for *.bundle files in ${bundleDir}${fs.existsSync(bundleDir) ? "" : " (THERE IS NO SUCH FOLDER: give it as --bundles <folder>)"}`);
+        rl = readline.createInterface({ input: process.stdin, terminal: false });
+        rl.on("line", (t) => { const a = String(t).trim().toLowerCase(); if (!open || !/^(y|n)$/.test(a)) return; const o = open; open = null; try { if (!answerBundle(o, a)) looked.delete(o.key); } catch (e) { say("[peerjobs] the bundle: " + e.message); } });
+    }
+    const lookForBundles = () => {
+        if (open) { if (fs.existsSync(open.file)) { say(`[peerjobs] still asking: push ${open.branch} (${open.sha.slice(0, 10)}) to GitHub? y or n, then Enter`); return; } open = null; }
+        const eng = engine(false), had = answers();
+        for (const b of B.bundlesIn(io, bundleDir)) {
+            if (looked.has(b.key)) continue;
+            const o = eng ? B.look(io, eng, b.file) : { state: "no", why: "this peer has no engine checkout" };
+            if (o.state === "wait") { say(`[peerjobs] ${b.file}: GitHub cannot be asked now (${o.why})`); return; }
+            looked.add(b.key);
+            if (o.state !== "offer") { say(`[peerjobs] ${b.file}: ${o.state === "done" ? "nothing to do" : "NOT pushed"}: ${o.why}`); continue; }
+            if (had[`${o.branch} ${o.sha}`] === "no") continue;
+            open = { ...o, file: b.file, key: b.key }; for (const l of offerLines(b.file, o)) say(l); say("[peerjobs] push it to GitHub? y or n, then Enter"); return;
+        }
+    };
+    let bad = "", badSince = 0;
+    const wait = async (r) => {   // the whole help when the trouble is new, one line while it lasts
+        if (r.trouble !== bad) { bad = r.trouble; badSince = Date.now(); for (const l of troubleLines(r)) say(l); } else say(`[peerjobs] still waiting for the queue (${r.trouble}, ${Math.round((Date.now() - badSince) / 60000)} min): ${r.words}`);
+        say(`[peerjobs] still running; the next look is in ${interval / 1000} s`); await sleep(interval);
+    };
+    for (;;) { try {
         if (probeStale(Date.now())) { reprobe(); c = caps(); }
-        Q.sync(io, q); if (autoApprove(Q.read(io, q), key())) Q.sync(io, q);
-        const st = Q.read(io, q), now = Date.now(), rows = table(st, c, now, false, runReq);
+        const rc = reach(); quiet = true;
+        if (!rc.ok) { if (has("--once")) { for (const l of troubleLines(rc)) say(l); process.exitCode = 1; break; } await wait(rc); continue; }
+        if (bad) { say("[peerjobs] the queue can be used again"); bad = ""; }
+        if (!has("--dry-run")) sendKept();
+        if (bundles) lookForBundles();
+        if (autoApprove(Q.read(io, q), key())) Q.sync(io, q);
+        // 2026-12-28: a job whose result waits in the outbox has been run: it is sent, never run again
+        const waiting = new Set(Q.kept(io, box).map((k) => k.id));
+        const st = Q.read(io, q), now = Date.now(), rows = table(st, c, now, false, runReq).map((t) => (t.ok && waiting.has(t.job.id) ? { ...t, ok: false, line: `${t.job.id}: ALREADY RUN HERE (its result waits to be sent)` } : t));
         for (const t of rows) say("  " + t.line);
         try { Q.presence(io, q, c, null, Date.now()); } catch (e) { say("[peerjobs] presence not pushed: " + e.message); }
         let next = P.pick(rows.filter((t) => t.ok));
@@ -469,7 +557,8 @@ if (cmd === "init") {
         }
         if (next) {
             const cl = Q.claim(io, q, next.job, c, Date.now());
-            if (!cl.won) { say(`[peerjobs] did not get ${next.job.id}: ${cl.why}`); if (has("--once")) break; continue; }
+            // 2026-12-28: a push that was refused every time (a sign-in that may read but not write) is waited for, not tried again at once for ever
+            if (!cl.won) { say(`[peerjobs] did not get ${next.job.id}: ${cl.why}`); if (has("--once")) break; if (/^push refused/.test(cl.why)) await sleep(interval); continue; }
             say(`[peerjobs] claimed ${next.job.id}`);
           // 2026-12-11 -- PRE-EMPTION: a job handed back paused releases its claim (no attempt counted), and the run-now job it was stopped for, already claimed, runs next in this loop; a gate or verify is
           // never paused, so this goes round at most twice. With --once the run-now job is the one run.
@@ -494,8 +583,13 @@ if (cmd === "init") {
             // 2026-12-07: a FINAL outcome (a gate's verdict, or a failure no retry can mend) is the result at once; any other failure is an attempt
             // 2026-12-07 (verify-a7a5c0b5-tpp2r3 on Greener: the queue's git could not write its index on a full disk, and the throw skipped saying why the job stopped and removing its clone):
             // a publish that throws is said with the outcome and its note, and the job's folder is still removed; the claim stays this peer's, so its next watch runs the job again
+            // 2026-12-28: a result (not an attempt to be tried again) is on this box before the push, so a push that fails loses nothing
+            const isResult = outcome.final || outcome.status === "ok"; let kp = { ok: false };
+            if (isResult) try { kp = Q.keep(io, box, next.job.id, c, outcome, Date.now()); if (!kp.ok) say(`[peerjobs] ${next.job.id}: not kept here first: ${kp.why}`); } catch (e) { say(`[peerjobs] ${next.job.id}: its result could not be kept here first (${e.message})`); }
             let fin; try { fin = outcome.final || outcome.status === "ok" ? Q.finish(io, q, next.job.id, c, outcome, Date.now()) : Q.fail(io, q, next.job.id, c, outcome, Date.now()); } catch (e) { fin = { ok: false, threw: true, why: e.message }; process.exitCode = 1; }
-            if (fin.threw) say(`[peerjobs] ${next.job.id}: ${outcome.status}${outcome.note ? " (" + outcome.note + ")" : ""}, RESULT NOT PUSHED: ${fin.why}. The claim is still this peer's: its next watch runs the job again`); else say(`[peerjobs] ${next.job.id}: ${outcome.status}${outcome.final && outcome.note ? " (" + outcome.note + ")" : ""}${outcome.final || outcome.status === "ok" ? (fin.ok ? ", result pushed" : ", RESULT NOT PUSHED: " + fin.why) : (fin.final ? `, failed ${fin.n} times: the failure is the result` : `, attempt ${fin.n} of ${P.MAX_ATTEMPTS}: another go from the saved state after ${P.RETRY_S} s`)}`);
+            if (kp.ok && fin.ok) fs.rmSync(path.join(box, next.job.id), { recursive: true, force: true });
+            if (kp.ok && !fin.ok) say(`[peerjobs] ${next.job.id}: ${outcome.status}${outcome.note ? " (" + outcome.note + ")" : ""}, RESULT NOT PUSHED: ${fin.why}. It is KEPT at ${kp.dir}, and a later pass sends it: the job is not run again`);
+            else if (fin.threw) say(`[peerjobs] ${next.job.id}: ${outcome.status}${outcome.note ? " (" + outcome.note + ")" : ""}, RESULT NOT PUSHED: ${fin.why}. The claim is still this peer's: its next watch runs the job again`); else say(`[peerjobs] ${next.job.id}: ${outcome.status}${outcome.final && outcome.note ? " (" + outcome.note + ")" : ""}${outcome.final || outcome.status === "ok" ? (fin.ok ? ", result pushed" : ", RESULT NOT PUSHED: " + fin.why) : (fin.final ? `, failed ${fin.n} times: the failure is the result` : `, attempt ${fin.n} of ${P.MAX_ATTEMPTS}: another go from the saved state after ${P.RETRY_S} s`)}`);
             try { Q.presence(io, q, c, null, Date.now(), 0); } catch (e) {}
             dropWork(r);
             // 2026-12-11: a job that ended by itself as the run-now job was claimed for it is its result (above), and the run-now job runs next
@@ -506,5 +600,58 @@ if (cmd === "init") {
         }
         if (has("--once")) { say("[peerjobs] nothing to run"); break; }
         await sleep(interval);
+    } catch (e) { if (!e || !e.queue) throw e; if (has("--once")) { for (const l of troubleLines(e)) say(l); process.exitCode = 1; break; } await wait(e); } }   // 2026-12-28: the queue lost in the middle of a pass
+    if (rl) { rl.close(); process.stdin.unref?.(); }
+} else if (cmd === "bundle") {
+    const eng = engine(false), given = val("--file", null), list = given ? [{ file: path.resolve(given) }] : B.bundlesIn(io, bundleDir); if (!eng) { console.error("bundle: run it in a git checkout of the engine (or give --engine-dir)"); process.exit(2); }
+    if (!list.length) say(`no *.bundle file in ${bundleDir}`);
+    const rl = readline.createInterface({ input: process.stdin, terminal: false }), waiting = [], lines = []; let ended = false;
+    rl.on("line", (t) => { const w = waiting.shift(); if (w) w(t); else lines.push(t); }); rl.on("close", () => { ended = true; for (const w of waiting.splice(0)) w(""); });
+    for (const b of list) {
+        const o = B.look(io, eng, b.file);
+        if (o.state !== "offer") { say(`${b.file}: ${o.state === "done" ? "nothing to do" : "NOT pushed"}: ${o.why}`); if (o.state !== "done") process.exitCode = 1; continue; }
+        for (const l of offerLines(b.file, o)) say(l); say("push it to GitHub? y or n, then Enter");
+        const a = await new Promise((r) => { if (lines.length) r(lines.shift()); else if (ended) r(""); else waiting.push(r); });
+        if (!/^[yn]$/i.test(a.trim())) { say("  no answer: left as it is"); process.exitCode = 1; continue; }
+        if (!answerBundle(o, a.trim().toLowerCase())) process.exitCode = 1;
     }
-} else { console.error("usage: init | submit | plan | status | cancel | watch | request | approve [--session] | grants | revoke | reject | result   (see the header)"); process.exit(2); }
+    rl.close(); process.stdin.unref?.();
+} else if (cmd === "send") {
+    const n = Q.kept(io, box).length; if (!n) say("nothing waits to be sent"); else { mustReach(); process.exitCode = sendKept() ? 1 : 0; }
+} else if (cmd === "run") {
+    // 2026-12-28 (Keith: "my github connector is down at the moment. can we update the rig-peer runner so it can still run?") -- ONE GATE OR VERIFY, HERE, WITHOUT THE QUEUE. Nothing is fetched, claimed or pushed before it has run.
+    // The person at this box is the approval: what runs is shown first, as `approve` shows it, and it runs on "y" (or --yes with the id or the gate named).
+    const eng0 = engine(), want = val("--id", ""), gate = val("--gate", ""), now = Date.now(), c = caps(), stop = (m, code = 1) => { console.error("NOT run: " + m); process.exit(code); };
+    if (!eng0) stop("run it in a git checkout of the engine (or give --engine-dir)", 2);
+    if (!!want === !!gate) stop("run needs --id <a job or request this box knows> or --gate <path>-selfcheck.mjs (one of them)", 2);
+    let spec;
+    if (want) {
+        if (!P.isId(want)) stop("not a job id", 2);
+        const st = fs.existsSync(path.join(dir, ".git")) ? Q.read(io, q) : null, x = st && [...st.jobs, ...st.requests].find((e) => e.spec && e.spec.id === want);
+        if (!x) stop(`this box's queue checkout does not know ${want} (it was asked for after the last look at GitHub): use --gate <path> --commit <sha>`);
+        if (x.errors.length) stop(`${want} is not valid: ${x.errors[0]}`);
+        if (st.done[want]) stop(`${want} has its result already (${st.done[want].status}): ${path.join(dir, "results", want)}`);
+        if (st.cancels[want]) stop(`${want} is cancelled`);
+        const cl = st.claims[want]; if (cl && cl.peer !== c.name && P.claimFresh(cl, now)) stop(`${want} is running on ${cl.peer} since ${cl.since}`);
+        spec = (({ sig, ...r }) => r)(x.spec); const m = P.matches(c, spec.target, now); if (!m.ok) stop(`${want} is not for this peer: ${m.why}`);
+    } else {
+        const commit = io.git(["rev-parse", "--verify", "-q", val("--commit", "HEAD") + "^{commit}"], { cwd: eng0 }).stdout.trim(); if (!commit) stop(`${val("--commit", "HEAD")} is not a commit of ${eng0}`);
+        spec = { version: P.VERSION, id: P.gateId(gate, commit, now), kind: "gate", gate, target: { gpu: "any" }, created: isoNow(now), commit, by: c.name, ...(val("--timeout-s") ? { timeoutS: Number(val("--timeout-s")) } : {}) };
+        const b = P.validateRequest(spec); if (b.length) stop(b[0]);
+    }
+    if (!P.REQUEST_KINDS.includes(spec.kind)) stop(`${spec.id} is a ${spec.kind} job: run does gates and verifies only`);
+    if (Q.kept(io, box).some((k) => k.id === spec.id)) stop(`${spec.id} has run here already, and its result waits at ${path.join(box, spec.id)}`);
+    if (io.git(["cat-file", "-e", spec.commit + "^{commit}"], { cwd: eng0 }).status !== 0) stop(`commit ${spec.commit.slice(0, 10)} is not in ${eng0}: fetch it (git fetch origin, or git fetch <a bundle file>) or give --engine-dir <a checkout that has it>`);
+    say(`run ${spec.id} HERE, without the queue\n  ${P.approvalLines(spec).join("\n  ")}\n  ${commitLines(eng0, spec).join("\n  ")}`);
+    if (!has("--yes")) {
+        const rl = readline.createInterface({ input: process.stdin, output: process.stdout }), a = await new Promise((res) => { rl.once("close", () => res("")); rl.question("  run it now? [y / N] ", (t) => res(String(t || "").trim().toLowerCase())); }); rl.close();
+        if (a !== "y") { say("  not run"); process.exit(1); }
+    }
+    quiet = true;
+    const r = await runJob(spec, c, { alone: true }), o = r.res || r;
+    let kp = null; if (o.final) kp = Q.keep(io, box, spec.id, c, { ...o, note: ("run by hand without the queue" + (o.note ? "; " + o.note : "")) }, Date.now());
+    if (r.work) { unlinkBorrowed(r.work); io.git(["worktree", "remove", "--force", r.work], { cwd: r.eng }); fs.rmSync(r.work, { recursive: true, force: true }); if (kp && kp.ok) fs.rmSync(r.work + ".log", { force: true }); }
+    say(`[peerjobs] ${spec.id}: ${o.status}${o.note ? " (" + o.note + ")" : ""}, ${Math.round(o.seconds)} s`);
+    if (kp && kp.ok) say(`[peerjobs] its log: ${path.join(kp.dir, "files", "peerjob.log")}\n[peerjobs] it is sent to the queue by the next \`watch\` or \`send\` that reaches GitHub`); else say(`[peerjobs] there is no result to keep${r.work ? ": the log is at " + r.work + ".log" : ""}`);
+    process.exitCode = o.status === "ok" ? 0 : 1;
+} else { console.error("usage: init | submit | plan | status | cancel | watch | run | send | bundle | request | approve [--session] | grants | revoke | reject | result   (see the header)"); process.exit(2); }
