@@ -7,11 +7,11 @@
 //   2  the seam: one line into bomber.html's text, refused unless its place is there exactly once; the lists and the links;
 //   3  the page in a browser, with a stand-in city: the turn from the city's axes to the bomber's, the fight unchanged, the credit shown and nothing else of it let in;
 //      with the city refused: three tries, the reason said, and the fight goes on.
-// SABOTAGED 2026-12-29, each alone in a copy of the tree, restored md5-identical; 22 of 22 red by name:
+// SABOTAGED 2026-12-29, each alone in a copy of the tree, restored md5-identical; 24 of 24 red by name:
 //   C1 a byte more in the loader 1 | C2 PROVENANCE without the version 1 | C3 the seam in twice 3 | C4 a bomber page without the place guessed at 1 | C5 any reach taken from the link 1 | C6 south taken for north 1 |
 //   C7 the city on its side 1 | C8 the axes' rule without its sign 1 | C9 the grid and pylons left 1 | C10 the credit put in as it comes 1 | C11 any link let in 1 | C12 no credit 1 | C13 the credit over the cards 1 |
 //   C14 one try only 1 | C15 a refusal kept quiet 1 | C16 the reason put in as markup 1 | C17 always Chicago 1 | C18 a seam that breaks the page 1 | C19 Atlantis still offered 1 | C20 the test page not splicing 1 |
-//   C21 bomber.html with the city in it 1 | C22 the city never put in the scene 1. (C18 was meant to change the fight and only stopped the page: the row "the fight is bomber.html's own" has no planted fault of its own.)
+//   C21 bomber.html with the city in it 1 | C22 the city never put in the scene 1 | C23 asked again after 2 s 1 | C24 the wait not said 1. (C18 was meant to change the fight and only stopped the page: the row "the fight is bomber.html's own" has no planted fault of its own.)
 // NOT GRADED, said plainly: that opencities.dev is up or what it sends (the gate never goes there), how the cities look, and how fast they draw.
 "use strict";
 import fs from "node:fs";
@@ -56,6 +56,7 @@ else {
         // a city of one tower 100 m east, 200 m north and 300 m high, and a credit with things in it that must not get in
         f.cityLoad = async (id, o) => { out.asked.push([id, o.at, o.radius]); if (${refuse}) throw new Error("no such luck <b>x</b>"); T = await f.contentWindow.eval('import("/vendor/three/three.core.js")'); const group = new T.Group(), m = new T.Mesh(new T.BoxGeometry(10, 300, 10), new T.MeshBasicMaterial()); m.position.set(100, 150, -200); group.add(m);
             return { group, buildings: [1, 2, 3], credit: { html: 'Map: <a href="https://opencities.dev" onclick="window.bad=1">OpenCities</a>, <img src=x onerror="window.bad=1"><script>window.bad=1<\\/script><a href="javascript:window.bad=1">sly</a> data under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>' } }; };
+        out.waits = []; f.cityLoad.wait = async (ms) => { out.waits.push([ms, f.contentWindow.document.getElementById("cityState").textContent]); };
         f.src = "/bomber-city.html?city=us/new-york&reach=1500&seed=3"; document.body.appendChild(f); const win = f.contentWindow, t0 = performance.now();
         while (performance.now() - t0 < 60000 && !(f.contentWindow.__bomber && f.contentWindow.__cityUnder)) await wait(100); const w = f.contentWindow, d = w.document; if (!w.__bomber) return { ...out, why: d.body.textContent.slice(0, 200) };
         await w.__bomber.ready; w.__bomber.hold(true); const c = await w.__cityUnder, $ = (id) => d.getElementById(id); await wait(50);
@@ -74,7 +75,7 @@ else {
         ok("the fight is bomber.html's own, to the last digit, with the city or without it", JSON.stringify(a.fight) === JSON.stringify(a.plain) && JSON.stringify(b.fight) === JSON.stringify(a.plain) && a.fight[0] === 200 || JSON.stringify([a.fight, a.plain]).slice(0, 300));
         ok("the credit is shown, clear of the cards, with its two safe links; the picture, the script, the sly link and the handler in it are not let in", a.credit === "Map: OpenCities, sly data under the ODbL" && a.inside.join() === "A,A" && a.links.every((l) => /^https:/.test(l[1]) && l[2] === "noopener") && a.bad === null && a.clear || JSON.stringify([a.credit, a.links, a.inside, a.bad, a.clear]));
         ok("the menus stand at what was asked, it says how many buildings and that they are a picture only, and Atlantis is not offered with it", a.menus.join() === "us/new-york,1500" && /^3 buildings, .*picture only/.test(a.state) && a.sceneries.join() === "fields" && /real city/.test(a.title) || JSON.stringify([a.menus, a.state, a.sceneries, a.title]));
-        ok("refused, it tries three times, then says so and why in plain text, and the fields are still there", b.asked.length === 3 && /New York did not load \(no such luck <b>x<\/b>\)/.test(b.state) && b.stateKids === 0 && b.fields.fieldsShown && /no such luck/.test(b.error) || JSON.stringify([b.asked.length, b.state, b.fields, b.error]));
+        ok("refused, it tries three times with the 30 s between that the host asks for, saying so, then says why in plain text, and the fields are still there", b.asked.length === 3 && b.waits.length === 2 && b.waits.every(([ms, s], i) => ms === 30000 && s.includes(`again in 30 s, try ${i + 2} of 3`)) && /New York did not load \(no such luck <b>x<\/b>\)/.test(b.state) && b.stateKids === 0 && b.fields.fieldsShown && /no such luck/.test(b.error) || JSON.stringify([b.asked.length, b.state, b.fields, b.error]));
     }
 }
 console.log(failed ? `bomberCity-selfcheck: ${failed} FAILED` : "bomberCity-selfcheck: all checks pass"); process.exit(failed ? 1 : 0);

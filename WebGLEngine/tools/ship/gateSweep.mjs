@@ -18254,6 +18254,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "one gate: the plume against its closed form worked out another way, the reflexes tick by tick in a smell the gate switches on and off, the eyes against 14a's fly, the flight without a picture against the garden's own loop, the command's worker, the forecasts and the record",
     }),
+    since720: Object.freeze({
+        at: "A real city under the bomber, 2026-12-29 (bomber-city.html, vendor/opencities; claude/sweet-lovelace-8leivh)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/bomberCity-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "one gate: the loader is upstream's byte for byte, the seam goes into bomber.html's text once or not at all, and in a browser a city of one tower stands where it should, the fight is bomber.html's own, the credit is shown with nothing unsafe in it, and a refused city is tried three times and said",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

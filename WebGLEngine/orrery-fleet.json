@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "87e61bd779cc5aafef3604748456d79e5ea148a3",
+ "head": "5cd3ec83921ef7c8c1670981e7b4f1a274fec00d",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1322,12 +1322,12 @@
   "opencities": [
    {
     "path": "render/bomberCity.mjs",
-    "bytes": 7604,
+    "bytes": 8010,
     "sha": "87e61bd779cc5aafef3604748456d79e5ea148a3"
    },
    {
     "path": "tools/ship/bomberCity-selfcheck.mjs",
-    "bytes": 12484,
+    "bytes": 12859,
     "sha": "87e61bd779cc5aafef3604748456d79e5ea148a3"
    }
   ],
@@ -2194,7 +2194,7 @@
    },
    {
     "path": "tools/ship/bomberCity-selfcheck.mjs",
-    "bytes": 12484,
+    "bytes": 12859,
     "sha": "87e61bd779cc5aafef3604748456d79e5ea148a3"
    },
    {

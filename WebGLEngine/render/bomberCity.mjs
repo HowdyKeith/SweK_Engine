@@ -28,7 +28,9 @@ export const CITIES = Object.freeze([
     Object.freeze({ id: "fr/paris", name: "Paris", at: Object.freeze([48.8606, 2.3376]) }),
 ]);
 /** Metres from the middle to each side of the square that is loaded. */
-export const REACHES = Object.freeze([1500, 3000, 6000]), REACH = 3000, TRIES = 3;
+export const REACHES = Object.freeze([1500, 3000, 6000]), REACH = 3000;
+/** How often a city is asked for, and the pause between, ms. OpenCities' host now and then takes a visitor for a robot (seen 2026-12-29, when two pages opened at once): it answers 403 with "retry-after: 30", so 30 s is what is waited. */
+export const TRIES = 3, PAUSE = 30000;
 /** What a link asks for: ?city=fr/paris&reach=1500. Anything not on the lists is the first city, and 3000. */
 export function asked(search) {
     const q = new URLSearchParams(search), reach = Number(q.get("reach"));
@@ -48,7 +50,7 @@ export function creditNodes(html, doc = document) {
 
 /**
  * Puts the city in the bomber page's scene: hides the grid and the pylons, sets the plain ground just under the city, and shows the menu, what is going on and the credit.
- * load: OpenCities' loadCity, or a stand-in (a page that holds this one in a frame can give the frame element a cityLoad, as the gate does). Resolves with { city, group, credit }.
+ * load: OpenCities' loadCity, or a stand-in (a page that holds this one in a frame can give the frame element a cityLoad, as the gate does; its own .wait, if it has one, is used for the pauses). Resolves with { city, group, credit }.
  */
 export async function dress({ THREE, scene, fields, load = null, search = location.search, wait = (ms) => new Promise((f) => setTimeout(f, ms)), doc = document, go = (href) => { location.href = href; } }) {
     const { city, reach } = asked(search), bar = doc.createElement("div"), pick = doc.createElement("select"), size = doc.createElement("select"), said = doc.createElement("span"), credit = doc.createElement("div");
@@ -61,11 +63,11 @@ export async function dress({ THREE, scene, fields, load = null, search = locati
     for (const o of [...(doc.getElementById("scenery")?.options || [])]) if (o.value === "atlantis") o.remove();   // that one is drawn behind the canvas, where this city would hide it
     try {
         const from = performance.now(), get = load || (await import("/vendor/opencities/three.js")).loadCity; let made = null;
-        for (let turn = 1; !made; turn++) try { made = await get(city.id, { at: [...city.at], radius: reach }); } catch (e) { if (turn >= TRIES) throw e; said.textContent = `${city.name} did not come, trying again...`; await wait(2000 * turn); }   // seen on the first day: one file refused once, and there a minute later
+        for (let turn = 1; !made; turn++) try { made = await get(city.id, { at: [...city.at], radius: reach }); } catch (e) { if (turn >= TRIES) throw e; said.textContent = `${city.name} was refused (opencities.dev is busy, or took this page for a robot): asking again in ${PAUSE / 1000} s, try ${turn + 1} of ${TRIES}`; await (get.wait || wait)(PAUSE); }
         const group = new THREE.Group(); group.name = "city"; group.rotation.x = Math.PI / 2; group.add(made.group); scene.add(group);
         const [ground, ...rest] = fields; for (const o of rest) o.visible = false; ground.position.z = -2;
         credit.append(...creditNodes(made.credit.html, doc)); clear();
         said.textContent = `${made.buildings.length} buildings, loaded in ${((performance.now() - from) / 1000).toFixed(1)} s. A picture only: the aircraft fly through them.`;
         return { city: made, group, credit: made.credit };
-    } catch (e) { said.textContent = `${city.name} did not load (${String((e && e.message) || e).slice(0, 120)}). It comes from opencities.dev, so the page needs the internet. The fight goes on over the fields.`; throw e; }
+    } catch (e) { said.textContent = `${city.name} did not load (${String((e && e.message) || e).slice(0, 120)}). It comes from opencities.dev, so the page needs the internet; if that is there, open the page again in a minute. The fight goes on over the fields.`; throw e; }
 }
