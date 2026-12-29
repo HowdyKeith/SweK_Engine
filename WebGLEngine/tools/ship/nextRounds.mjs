@@ -6942,6 +6942,13 @@ export const NEXT_ROUNDS = [
         why: "They are the page's last choice for the guns without a fair fight, and its list points to the worst sight for them.",
     },
     {
+        id: "battleship-rocks-alone",
+        blocker: "OPEN -- REGISTERED 2026-12-29 (docs/BATTLESHIP-ROCKS-ALONE.md): one battleship with no escort among the page's 24 rocks, against eight to eleven attackers; the twelve pairs of hand and attackers with the page's own gunners; all four attacks; seeds 19701-19956; not yet flown",
+        what: "The page opens with one ship and no escort, and with its rocks on sets the attackers found fair in open space. In practice only 3 of the twelve pairs were fair with those among the rocks. A number that passed was found for each, six of them with little to spare.",
+        how: "Registered: 48 arms at 256 seeds, no engine or page change; whether each of the twelve is fair and whether four fights in five have a winner, by rules written first.",
+        why: "It is what a visitor meets who ticks the rocks box on the page as it opens.",
+    },
+    {
         id: "battleship-rocks",
         blocker: "DONE -- read 2026-12-29 (docs/BATTLESHIP-ROCKS.md, RESULT): valid; all twelve are fair (each side wins 428 to 596 of 1024, and the least from one start is 65 of 256), the escort keeps clear of the rocks (12 to 19 of 1024 lost to one, 20 let through) and nine fights in ten have a winner. ON THE PAGE since the same day (Keith: \"Put rocks on the page\"): the rocks box sets these twelve with one escort beside one ship, and puts back the number for open space when it is unticked",
         what: "The page sets the same seven or eight attackers with its rocks as without. In practice the rocks took about one attacker in five, and with those numbers only 3 of the twelve pairs were fair among them. With nine and with ten all twelve were.",
