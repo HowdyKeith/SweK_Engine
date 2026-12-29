@@ -8981,3 +8981,28 @@ Flying fruit flies do turn away from things ahead of them: in free flight, a fly
 - The built fly is the practice's: the same 164 pairs of lenses, and fed the same made-up pictures, alarms and smells both flew the same way to a billionth of a cm in 60 flights, with 478 turns on the flow, 692 on what was ahead and 118 on alarms.
 - PAST in these runs is 38's, unchanged.
 - Nothing registered has moved, and no run of section 39 has been flown or looked at.
+- The gate had 177 rows before the run. Of 40 planted faults 39 are red; four were not at first, and a row was added for one and three were sharpened. The fortieth changes nothing: how far aside the front pairs may point gives the same 164 pairs at any limit from 0.2 of a radian up.
+
+### 39.7 RESULT (one run, 2026-12-29, `brain/flyDay-stage14h.node.json`, committed unread at 8da5d1539)
+
+132 of 132 runs, 207 minutes. **7 of 7 held. SEEING AHEAD PAYS SUPPORTED,** with A1 exactly on its line.
+
+| id | result | what came out | how sure I was |
+|---|---|---|---|
+| A1 | **HELD** | Gardens where it touches the birch: AHEAD 4, PAST 10; six fewer were asked for | 78 % |
+| A2 | **HELD** | AHEAD touches it in 4 of 60; 6 were allowed | 86 % |
+| A3 | **HELD** | The source: AHEAD 52, PAST 48 of 60 | 82 % |
+| A4 | **HELD** | AHEAD finds it in 52 of 60; 47 were asked for | 84 % |
+| A5 | **HELD** | In the 44 where both find it, the middle difference is 2.27 s in PAST's favour; 6 were allowed | 88 % |
+| A6 | **HELD** | What is dead ahead turns it in 54 of 60 | 92 % |
+| A7 | **HELD** | In open air its eyes turn it in 0 of 12 | 92 % |
+
+**What was seen besides (not registered).**
+
+- The claim holds by its rule, but these 60 gardens alone do not make chance unlikely. Only PAST touches in 8 (9006, 9009, 9013, 9028, 9051, 9068, 9079, 9088), only AHEAD in 2 (9027, 9069), both in 2 (9005, 9060); a split at least that uneven, either way, comes up in about 11 of 100 by chance.
+- That it finds the source more often is NOT shown. It gains 8 (9009, 9013, 9028, 9047, 9051, 9068, 9079, 9088) and loses 4 (9017, 9027, 9034, 9069); that comes up in 39 of 100.
+- That it is slower is the surest of all: later in 31 of the 44, sooner in 13, which comes up in about 1 of 100.
+- AHEAD's eight failures are four touches and four flights that ran out of time (9006, 9017, 9031, 9034). In 9017 and 9034 PAST found the source, so there the new caution cost it; in 9006 it saved the touch and still did not arrive.
+- Its four touches: in 9005 its eyes never spoke before it, as PAST's did not; in 9027 and 9060 they had last spoken 0.31 s and 0.55 s before; in 9069 what was dead ahead turned it 0.02 s before, too late.
+- PAST's ten: its eyes never spoke in 9005 and 9028 and were silent for 7 s in 9013; in the other seven they spoke 0.3 s before or less. It is the picture of 38.7 again, in new gardens.
+- PAST found the source in 48 here and in 45 of 38's gardens, so the two sets are about as hard.

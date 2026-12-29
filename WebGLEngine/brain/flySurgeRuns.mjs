@@ -18,8 +18,14 @@ export function layOut(seed, tree = null, q = SURGE_RUNS) { const toward = windT
 const two = (x) => Math.round(100 * x) / 100, rowOf = (job, S, k, touched) => ({ ...job, found: S.found, touched, flown: k, near: two(S.near), met: S.met, casts: S.casts, eyes: S.turns.filter((t) => t[1] !== "smell"), ...(["DETOUR", "RETURN", "SOON", "SOON OPEN", "BEYOND", "AHEAD", "AHEAD OPEN"].includes(job.set) ? { least: two(S.least), end: [two(S.x), two(S.y)], rounds: S.rounds, ...(job.set === "DETOUR" ? {} : { downs: S.downs }), ...(["BEYOND", "AHEAD", "AHEAD OPEN"].includes(job.set) ? { pasts: S.pasts } : {}) } : {}) }), treed = (job) => ["BIRCH", "DETOUR", "RETURN", "SOON", "BEYOND", "AHEAD"].includes(job.set);
 const noseOf = (job) => ({ nose: job.fly, q: job.gusts ? { ...N.SURGE, gusts: job.gusts } : N.SURGE });
 
+// flights without a picture that are remembered, by their whole job: off unless BLIND.kept is given a Map, as the gate does where two lists are drawn from the same flights
+export const BLIND = { kept: null };
 /** One flight without a picture, and without the garden: the same line as runSurge's with the eyes shut. */
 export function flyBlind(job, q = SURGE_RUNS) {
+    if (!BLIND.kept || q !== SURGE_RUNS) return flownBlind(job, q);
+    const key = JSON.stringify(job); if (!BLIND.kept.has(key)) BLIND.kept.set(key, JSON.stringify(flownBlind(job, q))); return JSON.parse(BLIND.kept.get(key));
+}
+function flownBlind(job, q) {
     const tree = treed(job) ? treeBy(V.makePose(), job.seed, SWAY_RUNS.mid) : null, blow = tree && windOn(tree, { speed: N.SURGE.wind, toward: windToward(job.seed) }), f = N.createSurger({ ...layOut(job.seed, tree, q), ...noseOf(job) }); let k = 0, touched = null;
     for (; k < job.ticks && touched === null && f.S.found === null; k++) { const g = f.step({ t: (k + 1) * DT }); if (tree && nearestPart(poseTree(blow, (k + 1) * DT), g.P.eye) < q.touch) touched = k; } return rowOf(job, f.S, k, touched);
 }
