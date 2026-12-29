@@ -8933,14 +8933,14 @@ A **late touch** is one after the first 10 s.
 
 PAST touched the birch in 13 of 60 gardens in 38. All 13 flights were flown again, the same to the tick, and what every lens saw was kept. Two things, both in how the fly sees, cover most of them:
 
-- **It is blind straight ahead.** The flow of 14a leaves out the front 15 degrees of each eye. In 8027 and 8073 a leaf stood within 7 degrees of dead ahead from 45 cm down to 9 cm, and the flow never passed 5. In 8021, 8034 and 8069 it was a leaf or a twig within 20 degrees of it.
-- **It is blind after a turn.** A turn of 0.1 s and the 0.1 s after it are flown without eyes, up to 8 cm of the way. In 8013, 8045 and 8079 the turn pointed the fly at a leaf 8 to 12 cm off.
+- **It is blind straight ahead.** The flow of 14a leaves out the front 15 degrees of each eye. In 8027 and 8073 a leaf stood within 7 degrees of dead ahead from 45 cm down to 9 cm, and the flow never passed 5. In 8021 and 8069 it was a twig within about 20 degrees of it, and in 8034 a leaf straight ahead and 20 to 40 degrees below.
+- **It is blind after a turn.** A turn of 0.1 s and the 0.1 s after it are flown without eyes, up to 8 cm of the way. In 8013, 8045 and 8079 the turn pointed the fly at a leaf 8 to 15 cm off.
 
 Flying fruit flies do turn away from things ahead of them: in free flight, a fly that steers at an object and does not land on it makes a saccade away from it when it is about 33 degrees wide (van Breugel and Dickinson 2012, doi 10.1242/jeb.066498). On a tether, expansion to the side brings on the turn and expansion in front the landing (Tammero and Dickinson 2002, doi 10.1242/jeb.205.18.2785); our fly has no landing. Both abstracts were read on PubMed. The detector, its numbers and the slowing are ours.
 
 ### 39.2 Seen before this was written (practice, a scratch script outside the tree; eyes open, 8 looks a lens unless said)
 
-- **The detector on the kept pictures.** Slower ones, tried because what is near dead ahead spreads slowly, were worse. 14a's own, given pairs of lenses that point outward from straight ahead within 25 degrees, stood over its line 0.2 to 0.4 s before the touch in 7 of the 13.
+- **The detector on the kept pictures.** Slower ones, tried because what is near dead ahead spreads slowly, were worse. 14a's own, given pairs of lenses that point outward from straight ahead within 25 degrees, first stood over its line 0.2 to 0.4 s before the touch in 6 of the 13, less than 0.2 s before it in 4, and not at all in 3 (8013, 8069, 8079).
 - **Eyes on at once after a turn:** the fly spins on the spot. Dropped.
 - **On the 7 early ones, 12 s:** touches 6 as it was, 4 with the detector, 3 with the slowing after turns, 0 with both.
 - **Both, in 24 fresh gardens:** touches 0 against PAST's 1, but the source in 20 against 22 and the middle find 6 s later. So three things were changed. (1) Picking up speed in one jump set off the escape circuit in 3 of the 24; it now gains 1 cm/s a tick, and none did. (2) Dead ahead while flying across the wind made it go all the way round again; it now goes up the wind. (3) On that climb it turned from a twig and 2 cm on was back at it; it now keeps its new way for 0.4 s.
@@ -8973,3 +8973,11 @@ Flying fruit flies do turn away from things ahead of them: in free flight, a fly
 **The claim,** SEEING AHEAD PAYS: supported if A1 and A3 hold; refuted if AHEAD touches the birch in no fewer gardens than PAST; else undecided. How sure: 66 %.
 
 **What it will not say.** Which of the two additions does how much: that was seen in practice only, on seven gardens. That a fly sees with these detectors or slows like this. That it is quicker: practice says it is slower. Anything of rain. And all that 38.5 says it will not.
+
+### 39.6 Between the registration and the run
+
+- **Two figures in 39.1 and 39.2 were wrong as registered and were put right before the code was committed;** they are of what was seen before, not forecasts. The detector passed its line 0.2 s or more before the touch in 6 of the 13 and not 7, and in 8034 the leaf was not within 20 degrees of straight ahead but 20 to 40 below it. So of the 13, the detector alone could have helped about half.
+- The 45 cm of the climb do not count what the fly gains in turning into it, about 1 cm; if its new way leads down the wind, what it loses there is made up. The practice fly did the same.
+- The built fly is the practice's: the same 164 pairs of lenses, and fed the same made-up pictures, alarms and smells both flew the same way to a billionth of a cm in 60 flights, with 478 turns on the flow, 692 on what was ahead and 118 on alarms.
+- PAST in these runs is 38's, unchanged.
+- Nothing registered has moved, and no run of section 39 has been flown or looked at.

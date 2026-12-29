@@ -1,4 +1,4 @@
-// WebGLEngine/brain/flySurge.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/flySurge-selfcheck.mjs. Registered first: brain/FLY_DAY_DEMO_WIP.md sections 33 to 38.
+// WebGLEngine/brain/flySurge.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/flySurge-selfcheck.mjs. Registered first: brain/FLY_DAY_DEMO_WIP.md sections 33 to 39.
 //
 // A FLYING FLY THAT FOLLOWS A SMELL UP THE GARDEN'S WIND (stage 14b): the reflexes van Breugel and Dickinson (2014, doi 10.1016/j.cub.2013.12.023) found in flying flies, on 14a's body and behind 14a's eyes (brain/flyFlight.mjs).
 //   * THE SMELL (createPlume): a snaking plume in closed form, a stand-in for a real one.
@@ -7,10 +7,12 @@
 //   * THE WAY BACK (stage 14e): a fly that went round something and whose casts meet nothing goes back down the wind, as a hawkmoth does (Willis and Arbas 1991, doi 10.1007/BF00197655); the numbers are ours.
 //   * TURNING SOONER (stage 14f): a lower flow to turn at, and a step back before the way out. Both are ours.
 //   * PAST IT (stage 14g): what its eyes turned it from lies down the wind, so it is past it, and goes up the wind and not round. Ours too.
+//   * SEEING AHEAD (stage 14h, frontPairs): the same kind of motion detectors round the way it flies, where the flow's have none; it flies slowly while its eyes are off after a turn. The numbers are ours.
 // Places are in the wind's own frame: x cm downwind of the source, y across. Headings: 0 upwind, a quarter turn counterclockwise is towards +y. Units: cm, ticks of 10 ms, radians. Pure: no node import, no DOM, no Math.random.
 "use strict";
 import { hash3 } from "../world/rainGarden.mjs";
 import { windShare } from "../world/swayTree.mjs";
+import * as F from "./flyEyeView.mjs";
 import * as L from "./flyFlight.mjs";
 
 const DT = 0.01, TAU = 2 * Math.PI, QUARTER = Math.PI / 2, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -23,9 +25,10 @@ export const SURGE = Object.freeze({
     legs: 5, down: 20,   // section 36, the way back: legs of a cast without the smell before it, and cm down the wind each time
     sooner: 8, off45: 15,   // section 37, turning sooner: the flow WARY turns at, and the first cm of its way out, across the wind, that go at 45 degrees down it
     clear: 45, behind: -0.1,   // section 38, past it: cm up the wind; what it was turned from is behind when the cosine of its direction to upwind is under this
+    cone: 25, line: 4, askew: 0.6, across: 0.5, blind: 15, gain: 1,   // section 39, seeing ahead: degrees round the way it flies; what both halves together turn it at; radians a pair may point aside; it is no way up the wind when the cosine of its heading to upwind is under this; cm/s while its eyes are off after a turn, and cm/s more each tick after that
     hold: 40, sees: 15, found: 5,   // ticks after a turn by the eyes in which the smell does not steer; cm
 });
-/** The five flies of section 33, section 34's KEEN (EAGER with SEES's help), and section 35's ROUND and FORGET (SEES that goes round what its eyes turn it from, and with no memory of where it smelt), and section 36's BACK (ROUND that goes back down the wind when its casts meet nothing) and section 37's WARY (BACK that turns sooner and backs off first) and section 38's PAST (WARY that knows when it is past): the wait before a cast (ticks), whether it smells, and whether it goes to the source when near. */
+/** The five flies of section 33, section 34's KEEN (EAGER with SEES's help), and section 35's ROUND and FORGET (SEES that goes round what its eyes turn it from, and with no memory of where it smelt), and section 36's BACK (ROUND that goes back down the wind when its casts meet nothing) and section 37's WARY (BACK that turns sooner and backs off first) and section 38's PAST (WARY that knows when it is past) and section 39's AHEAD (PAST that sees what is dead ahead, and is slow while its eyes are off): the wait before a cast (ticks), whether it smells, and whether it goes to the source when near. */
 export const NOSES = Object.freeze({
     LAG: Object.freeze({ wait: SURGE.wait, smells: true, sees: false }), EAGER: Object.freeze({ wait: 1, smells: true, sees: false }), NOCAST: Object.freeze({ wait: Infinity, smells: true, sees: false }),
     NOSMELL: Object.freeze({ wait: SURGE.wait, smells: false, sees: false }), SEES: Object.freeze({ wait: SURGE.wait, smells: true, sees: true }), KEEN: Object.freeze({ wait: 1, smells: true, sees: true }),
@@ -33,7 +36,19 @@ export const NOSES = Object.freeze({
     BACK: Object.freeze({ wait: SURGE.wait, smells: true, sees: true, round: true, recalls: true, back: true }),
     WARY: Object.freeze({ wait: SURGE.wait, smells: true, sees: true, round: true, recalls: true, back: true, wary: true }),
     PAST: Object.freeze({ wait: SURGE.wait, smells: true, sees: true, round: true, recalls: true, back: true, wary: true, past: true }),
+    AHEAD: Object.freeze({ wait: SURGE.wait, smells: true, sees: true, round: true, recalls: true, back: true, wary: true, past: true, ahead: true }),
 });
+
+/** The pairs of lenses round the way it flies, for flyFlight's createFlow: [the lens nearer to it, the one further out, 0 to the right of it or 1 to the left]. What spreads out from straight ahead counts up. */
+export function frontPairs(eye, q = SURGE, e = L.FLIGHT) {
+    const D = Math.PI / 180, n = eye.n, out = [], at = Array.from({ length: n }, (_, c) => { const { az, el } = F.azelOf(eye.dirs.subarray(3 * c, 3 * c + 3)), y = Math.cos(el * D) * Math.sin(az * D); return { off: Math.acos(Math.min(1, Math.cos(el * D) * Math.cos(az * D))) / D, way: Math.atan2(Math.sin(el * D), y), y }; });
+    for (let c = 0; c < n; c++) {
+        if (at[c].off > q.cone) continue; let best = Infinity, b = -1;
+        for (let d = 0; d < n; d++) { const out1 = at[d].off - at[c].off; if (out1 < e.near || out1 > e.far) continue; const aside = wrap(at[d].way - at[c].way); if (Math.abs(aside) > q.askew) continue; const miss = Math.hypot(out1 - e.apart, (2 * aside * Math.sin(((at[c].off + at[d].off) / 2) * D)) / D); if (miss < best) { best = miss; b = d; } }
+        if (best < e.off) out.push([c, b, at[c].y >= 0 ? 0 : 1]);
+    }
+    return out;
+}
 
 /**
  * A plume of a seed: { U (the wind at the source's height, cm/s), side(t) (the sideways speed of what leaves the source at t), middle(x, t) (cm across), at(x, y, t) (its strength, 1 at the source; none upwind of it) }.
@@ -50,22 +65,22 @@ export function createPlume(seed, q = SURGE) {
 
 /**
  * The fly: createSurger({ seed, toward: [x, z] (the way the wind blows, a unit vector), source: [x, z], nose, eye (the lenses, for a fly with its eyes open; null: shut), off, plume }) -> { S, step }, a guest for createRainLife.
- * S: k (ticks flown), x, y, th, v (cm/s), mode ("look", "surge", "cast", "see" or "round"), met (how often it met the smell), casts, found (the tick, or null), near (the least distance to the source), least (the least x), rounds (how often it set out to go round), downs (its legs down the wind), pasts (how often its eyes turned it from something it was past), turns [[k, by ("alarm", "flow" or "smell"), x, y]].
+ * S: k (ticks flown), x, y, th, v (cm/s), mode ("look", "surge", "cast", "see" or "round"), met (how often it met the smell), casts, found (the tick, or null), near (the least distance to the source), least (the least x), rounds (how often it set out to go round), downs (its legs down the wind), pasts (how often its eyes turned it from something it was past), turns [[k, by ("alarm", "flow", "front" or "smell"), x, y]].
  */
 export function createSurger({ seed, toward, source = [0, 0], nose = "LAG", eye = null, off = SURGE.off, plume = null, q = SURGE, e = L.FLIGHT }) {
     const how = NOSES[nose]; if (!how) throw new Error(`createSurger: ${nose} -- ${Object.keys(NOSES).join(", ")}`); if (!toward || Math.abs(Math.hypot(toward[0], toward[1]) - 1) > 1e-9) throw new Error("createSurger: toward -- a unit vector [x, z]");
-    const r = (i) => hash3(seed, i, 1415), [tx, tz] = toward, first = r(1) < 0.5 ? -1 : 1, upwind = Math.atan2(tz, -tx), smell = plume || createPlume(seed, q), flow = eye ? L.createFlow(eye, e) : null;
+    const r = (i) => hash3(seed, i, 1415), [tx, tz] = toward, first = r(1) < 0.5 ? -1 : 1, upwind = Math.atan2(tz, -tx), smell = plume || createPlume(seed, q), flow = eye ? L.createFlow(eye, e) : null, front = eye && how.ahead ? L.createFlow(eye, e, frontPairs(eye, q, e)) : null;
     const S = { k: 0, x: off, y: -first * q.aside, th: first * QUARTER, v: q.cast, mode: "look", met: 0, casts: 0, found: null, near: Infinity, least: off, rounds: 0, downs: 0, pasts: 0, turns: [] };
-    let left = 0, each = 0, rest = 0, hold = 0, since = Infinity, heard = null, was = false, side = 0, gone = 0, leg = 0, seen = null;
+    let left = 0, each = 0, rest = 0, hold = 0, since = Infinity, heard = null, was = false, side = 0, gone = 0, leg = 0, seen = null, fore = null, pace = q.cast;
     let round = 0, up = false, run = 0, began = 0, last = null, home = false, legs = 0, down = false, past = false;   // the way round: the side (0: none), out or up, cm of that leg, y where it began, y where it last smelt anything, whether this leg is the way back; legs of this cast done, and whether it is on one down the wind (section 36); whether it is past what turned it (section 38)
     const begin = (angle, ticks, by) => { left = ticks; each = angle / ticks; S.turns.push([S.k, by, Math.round(S.x), Math.round(S.y)]); };
     const face = (th) => { const d = wrap(th - S.th); if (Math.abs(d) > 1e-6) begin(d, Math.max(1, Math.round((q.turn * Math.abs(d)) / QUARTER)), "smell"); };
-    // 14a's BOTH: an alarm first, then the flow; true if it turned
+    // 14a's BOTH: an alarm first, then the flow, then what is dead ahead (section 39); true if it turned
     const look = (alarm) => {
         if (S.k < e.settle) return false; const from = S.th, more = seen && seen[1] > seen[0] ? "left" : "right", way = (s) => (s === "right" ? 1 : -1) * e.turn;
-        if (alarm) begin(way(alarm === "both" ? more : alarm), e.alarmTicks, "alarm"); else if (seen && seen[0] + seen[1] > (how.wary ? q.sooner : e.threshold)) begin(way(seen[0] > seen[1] ? "right" : "left"), e.flowTicks, "flow"); else return false;
+        if (alarm) begin(way(alarm === "both" ? more : alarm), e.alarmTicks, "alarm"); else if (seen && seen[0] + seen[1] > (how.wary ? q.sooner : e.threshold)) begin(way(seen[0] > seen[1] ? "right" : "left"), e.flowTicks, "flow"); else if (fore && fore[0] + fore[1] > q.line) begin(way(fore[0] > fore[1] ? "right" : "left"), e.flowTicks, "front"); else return false; const ahead = S.turns[S.turns.length - 1][1] === "front";
         if (!how.round) { hold = q.hold; return true; }
-        if (!round) { const y = Math.sin(S.th + each * left); round = Math.abs(y) > 0.3 ? Math.sign(y) : -first; began = S.y; S.rounds++; } past = !!how.past && (past || Math.cos(from - (Math.sign(each) * Math.PI) / 4) < q.behind); if (past) S.pasts++; up = past; run = 0; hold = q.brief; return true;
+        if (!round) { const y = Math.sin(S.th + each * left); round = Math.abs(y) > 0.3 ? Math.sign(y) : -first; began = S.y; S.rounds++; } past = !!how.past && (past || (ahead ? Math.cos(from) < q.across : Math.cos(from - (Math.sign(each) * Math.PI) / 4) < q.behind)); if (past) S.pasts++; up = past; run = 0; hold = ahead && past ? q.hold : q.brief; return true;
     };
     // section 35: out, up, and back to where it last smelt anything; nothing else steers it until then
     const goRound = () => {
@@ -90,11 +105,12 @@ export function createSurger({ seed, toward, source = [0, 0], nose = "LAG", eye 
         step({ values = null, alarm = null, t }) {
             const on = how.smells && smell.at(S.x, S.y, t) > q.faint; if (on && !was) { heard = S.k; S.met++; } since = on ? 0 : since + 1; if (on) last = S.y; was = on;
             if (left === 0) {
-                if (flow) { if (rest === 0 && values) seen = [...flow.step(values)]; else { seen = null; flow.fresh(); } }
+                if (flow) { if (rest === 0 && values) { seen = [...flow.step(values)]; if (front) fore = [...front.step(values)]; } else { seen = fore = null; flow.fresh(); if (front) front.fresh(); } }
                 if (!(flow && look(alarm))) { if (rest > 0) rest--; if (hold > 0) hold--; else steer(); }
             }
             let turned = 0; if (left > 0) { turned = each; S.th += each; if (--left === 0) rest = e.rest; }
-            if (S.k > 0) { S.x -= Math.cos(S.th) * S.v * DT; S.y += Math.sin(S.th) * S.v * DT; if (S.mode === "cast" && left === 0) gone += S.v * DT; if (round && left === 0) run += (up ? Math.cos(S.th) : Math.max(0, Math.sin(S.th) * round)) * S.v * DT; }
+            pace = !how.ahead ? S.v : turned || rest > 0 ? Math.min(S.v, q.blind) : Math.min(S.v, pace + q.gain);   // cm/s now
+            if (S.k > 0) { S.x -= Math.cos(S.th) * pace * DT; S.y += Math.sin(S.th) * pace * DT; if (S.mode === "cast" && left === 0) gone += pace * DT; if (round && left === 0) run += (up ? Math.cos(S.th) : Math.max(0, Math.sin(S.th) * round)) * pace * DT; }
             const d = Math.hypot(S.x, S.y); S.near = Math.min(S.near, d); S.least = Math.min(S.least, S.x); if (d < q.found && S.found === null) S.found = S.k; S.k++;
             return { P: pose(), turned };
         },
