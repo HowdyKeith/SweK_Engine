@@ -101,6 +101,15 @@ Needs: WebQuake (github.com/Triang3l/WebQuake): put what is in its `Client` fold
 - [ ] **Play it yourself**: the game fills the page. Click it to hold the mouse; Esc lets go. Then **Back to the town**: the fly drives again.
 - [ ] Try your own Quake. This has been tested with LibreQuake only.
 
+The game on your real lights, never tried on a real one: yours are the first. Connect your lights first, in the town under "My home" (Home Assistant, Govee, WLED or OpenRGB), and see that the switch there works.
+
+- [ ] With "Fly in Quake" or "Fly in Doom" on the big screen, press "The game on my lights…" in the panel. Your lights are in two lists. Until you choose one, nothing happens to any of them.
+- [ ] "Its sense of danger, green to red": choose a light that can change colour. It is green while the fly is alone, goes to yellow and orange as an enemy it can see comes near, and is red when it is hit or jumps. It takes some seconds to go back to green, and does not flicker.
+- [ ] "A button in the game turns on and off": choose another light. Press "Play it yourself" and press a button in Quake, or a switch on a wall in Doom. The light goes on, and off with the next one. Quake: `e0m1` or, with your own Quake, the first level has some.
+- [ ] Press "Stop the screen". A light of Home Assistant or WLED is as it was before. One of Govee or OpenRGB stays as it is, and the panel says so.
+- [ ] Govee only: it follows slowly, a new colour every ten seconds at most, because Govee allows only so many a day.
+- [ ] In the voxel world, "A fly lives here" has the same button, for the danger alone. Walk up to the fly: the light goes from green towards red.
+
 ## 8. Two flies in one game
 Needs: step 7 working.
 - [ ] **Big screen**, then **Two flies in Quake**. After a few seconds both walk about, and the panel lets you watch the other one.
@@ -136,12 +145,15 @@ Needs: steps 4 and 7 working.
 - [ ] In all of these the fly's eyes are small in the upper right corner. **Its eyes in the corner** takes them away and brings them back.
 - [ ] In a match of two flies (Quake or Doom) press **Both flies**: each has half of the picture, with its eyes under it. Is the game still smooth?
 - [ ] Do that with **Fly eyes** on a game's window as well. There is no **from behind it** there: of that game SweK has only its own picture. If friends could see your screen, that stops when you change the view, and you tick it again if you want.
-- [ ] A badly hurt fly (under 25 health, in Quake or Doom): "WINGS HURT" comes up on its eyes for a moment. It walks and jumps, on walls and ceilings too, but does not fly until it has 40 again. In Doom it is careful then too: it does not shoot, runs out of sight of who hunts it, and goes for a medikit it has seen. Without one it hides for twenty seconds, then looks about.
+- [ ] A badly hurt fly (under 25 health, in Quake or Doom): "WINGS HURT" comes up on its eyes for a moment. It walks and jumps, on walls and ceilings too, but does not fly until it has 40 again. It is careful then too: it does not shoot, and runs from who hunts it. In Doom it runs out of sight of who hunts it, and goes for a medikit it has seen. Without one it hides for twenty seconds, then looks about.
 
 - [ ] In SweK itself (not the town) choose the demo **A FLY LIVES HERE**. A fly flies about, sits on the ground and on steep sides, and walks. The panel shows what it sees. Creep up on it and run at it: it should be off when you are three to five blocks away, from whichever side, also while it walks.
 - [ ] Press **Come along**: does the camera follow it smoothly? Do its legs stand on the ground? It flies through the trees, which are only painted: note whether that bothers you.
 - [ ] Press **The fly's eyes on my TV** there too. The **View** button is there too: is the game still smooth with the normal picture on, and from behind it?
 - [ ] Its health is in the panel. Run into it: it loses 25. Under 25 it only walks, and runs from you. Leave it alone: it mends while it sits, faster on grass, where it eats, and flies again at 40. Dead, it lies on its back for eight seconds, and then there is another one.
+- [ ] There are four flies there now, and a red block of food. Watch for a minute or two: do they gather at it and eat? **Next fly** goes to another one: the picture, the TV and **Come along** go with it. **One more fly** and **One fewer** change how many there are, up to eight.
+- [ ] Run at one that sits near others: they should go too, a moment after it. Those far off stay.
+- [ ] Press **Make it night**: within a minute or so they all sit and sleep. **Make it day**: they wake one after another. Is the game still smooth with eight?
 
 - [ ] Two computers with SweK in the house (both on this version): in the list of TVs, below the TVs, press **Ask ... for its TVs**. On the other computer a card appears: is the number the same? Press **Allow**. Its TVs that yours cannot reach are now in your list as "Lounge on (that computer)". Send the picture to one. If both reach the same TVs, it says they are in your list already: that is right.
 - [ ] On the other computer open the list of TVs and press **Take back** while the picture is on: it should end within a second or two.
@@ -164,8 +176,15 @@ Needs: a headset with a browser, such as a Meta Quest 3, and your tunnel open. O
 - [ ] Go into your own room. Sizes and heights feel right.
 - [ ] Look at the big fly on its pedestal from close by. The picture stays smooth.
 - [ ] Ride with the fly, never tried on a real headset: in the headset open your tunnel link with **/index.html?go=living_fly** after it. In the fly's panel press **Ride with it in my headset**. You sit behind the fly and it takes you along. If the picture stutters or you feel unwell, take the headset off, and note it.
-- [ ] Pull the trigger, or pinch: it goes dark for a moment, and you look out through its eyes, in grey six-sided lenses. The grip takes the lenses off. The right stick turns you.
+- [ ] Low before you is a board: what the fly does, its health, how smoothly the picture runs, and buttons. Point at **Its eyes** and pull the trigger, or pinch: it goes dark for a moment, and you look out through its eyes, in grey six-sided lenses. **Lenses**, or the grip, takes the lenses off. The right stick turns you.
+- [ ] Point at a spot on the land and pull the trigger: a green spot shows where, and the fly goes there. When its wings are hurt it can only walk that way. Point at the sky and nothing happens.
+- [ ] With several flies the board has a sixth button, **Next fly**: it goes dark for a moment and you are with another one.
+- [ ] Listen: its wings sound from where it is, and there is wind when it is fast. **Sound** turns both off. Is it too loud, or tiring?
+- [ ] Read the board's third line and note it: the pictures a second, and how much of the land. When the headset cannot keep up, the far land goes, then all but the near land. After the ride the panel says it again.
 - [ ] With **Calm ride** ticked the horizon never tips, and turns come in a moment of dark. Without it you roll with the fly, upside down too: sit down for that one.
+- [ ] Ride with the fly in Quake, never tried on a real headset. Needs the Quake folder of part 7, and the headset on the same network. On the computer open **/quake/index.htm** and press **Ride with it in my headset**: it shows a short address. Type that into the headset's browser, press **Advanced**, then **Proceed**.
+- [ ] In the headset press **Ride with it in my headset** once more. You sit close behind the fly in Quake, as tall as the men in there. The board, the lenses and the pointing are those of the voxel world. Does it run smoothly? Note the board's third line.
+- [ ] Let the ride in Quake go on until the fly dies or changes level: it is dark for a moment and goes on. **Leave** brings the page back, and the game goes on by itself.
 
 ## 13. The fly walks in Skyrim or Fallout
 Needs: your own Skyrim, Fallout 3, New Vegas or Fallout 4, in a window or borderless. This has never been tried in any of them: it was made against a made-up world. Use a save you do not mind, in a quiet place outdoors: it walks into water and off ledges.

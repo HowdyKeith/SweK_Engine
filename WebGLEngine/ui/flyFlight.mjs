@@ -41,5 +41,13 @@ export function flap(trace, good, wet, s, o, dt, random, burns = () => false) {
     return { how: "on", o: m.endpos };
 }
 
+/** CALLED TO A PLACE (2026-12-29, Keith: "2 through 6"; from the headset, ui/flyRideDeck.mjs): goal { o, t: how long ago }. Straight there while nothing is between, else as it flies anyway; near is where it may sit down, and nowhere else. After a dozen
+ *  seconds it has forgotten: false. Before flap(), and s is changed. */
+export const NEAR = 80, near = (goal, o) => Math.hypot(...o.map((v, i) => v - goal.o[i])) < NEAR;
+export function headFor(s, goal, o, trace, dt) {
+    if ((goal.t += dt) > 12) return false; const d = goal.o.map((v, i) => v - o[i]), far = Math.hypot(...d), t = trace(o, goal.o), open = !t.startsolid && t.fraction * far > far - 20; s.t = Math.min(s.t, 6); s.least = near(goal, o) ? 0 : 99; if (!open) return true;
+    s.left = ((Math.atan2(d[1], d[0]) / RAD - s.yaw) % 360 + 540) % 360 - 180; s.level = Math.asin(d[2] / (far || 1)) / RAD; s.next = s.t + 0.5; if (far < 160) { s.speed = Math.min(s.speed, 60 + 1.6 * far); if (Math.abs(s.left) < 25) s.pitch = s.level; } return true;
+}
+
 /** The way it points and what is up for it: it leans into its turns. */
 export function pose(s) { const f = way(s.yaw, s.pitch), up = way(s.yaw, s.pitch + 90); return { f, u: spin(up, f, -s.bank * RAD) }; }

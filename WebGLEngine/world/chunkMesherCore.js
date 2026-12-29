@@ -47,6 +47,7 @@ export const PALETTE = (() => {
     p[51] = [1.00, 0.78, 0.36];   // WINDOW_LIT — emissive
     p[52] = [0.34, 0.24, 0.15];   // BARK
     p[53] = [0.20, 0.46, 0.18];   // LEAVES
+    p[54] = [0.86, 0.13, 0.20];   // FRUIT -- what the flies of world/flySwarm.mjs eat
     return p;
 })();
 

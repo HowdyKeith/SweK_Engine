@@ -3,6 +3,7 @@
 // Avatar Town's fly stands in one pose, and so do Quake's and Doom's. This one is the same model (vendor/flybody) with every part still on its joint, moved by render/flyRealPose.mjs: it walks on five legs, for the sixth holds the little gun
 // (render/flyGun.mjs), looks where it is about to turn, beats its wings, and lies on its back when it is dead.
 //   partsOf(json, buffer)  what is drawn: { solid, film, flash }, each { position, normal, color, bone, index }; places in millimetres from the part's own joint. In a worker, for it takes a second: world/flyAliveWorker.mjs
+//   lighter(parts, cell)   the same with fewer corners
 //   createAlive(json)      -> { rows(how, clock), bones, mid }: where every part is, twelve numbers each, x ahead, y left, z up, the ground at 0
 //   how                    { flies, walks, dead, eats, turn, pace, pitch }: turn: degrees it is about to turn, left is more; pace: how fast it steps; pitch: how far its nose is up while it flies
 // MADE UP, as render/flyRealPose.mjs says of all its poses; and the wings beat some ten times a second here, not two hundred, or nobody would see it. Pure. Gate: tools/ship/flyViews-selfcheck.mjs.
@@ -15,6 +16,11 @@ export function thinned({ position, normal, paint, meta, index }, cell, keep = n
     const corner = (v) => { if (to[v] >= 0) return to[v]; const b = meta[4 * v], key = `${b},${Math.floor(position[3 * v] / cell)},${Math.floor(position[3 * v + 1] / cell)},${Math.floor(position[3 * v + 2] / cell)}`; let i = seen.get(key); if (i === undefined) { i = many.length; seen.set(key, i); many.push(0); B.push(b); P.push(0, 0, 0); M.push(0, 0, 0); C.push(0, 0, 0); } many[i]++; const shade = 0.35 + 0.65 * meta[4 * v + 1] / 255; for (let k = 0; k < 3; k++) { P[3 * i + k] += position[3 * v + k]; M[3 * i + k] += normal[4 * v + k]; C[3 * i + k] += shade * paint[4 * v + k] / 65535; } return to[v] = i; };
     for (let t = 0; t < index.length; t += 3) { if (keep && !keep(t)) continue; const [a, b, c] = [corner(index[t]), corner(index[t + 1]), corner(index[t + 2])]; if (a !== b && b !== c && c !== a) idx.push(a, b, c); }
     return { position: Float32Array.from(P, (x, i) => x / many[Math.floor(i / 3)]), normal: Float32Array.from(M, (x, i) => { const j = 3 * Math.floor(i / 3); return x / (Math.hypot(M[j], M[j + 1], M[j + 2]) || 1); }), color: Float32Array.from(C, (x, i) => x / many[Math.floor(i / 3)]), bone: Uint8Array.from(B), index: Uint32Array.from(idx) };
+}
+/** The same fly with fewer corners, for a headset, which draws it twice, and for one of many: what partsOf gives, made coarser to `cell` millimetres. */
+export function lighter({ solid, film, flash }, cell = 0.075) {
+    const n = solid.bone.length, normal = new Float32Array(4 * n), paint = new Float32Array(4 * n), meta = new Uint8Array(4 * n).fill(255); for (let i = 0; i < n; i++) { meta[4 * i] = solid.bone[i]; for (let k = 0; k < 3; k++) { normal[4 * i + k] = solid.normal[3 * i + k]; paint[4 * i + k] = 65535 * solid.color[3 * i + k]; } }
+    return { solid: thinned({ position: solid.position, normal, paint, meta, index: solid.index }, cell), film, flash };
 }
 function join(list) {
     const o = {}, n = list.map((g) => g.bone.length); for (const [k, T] of [["position", Float32Array], ["normal", Float32Array], ["color", Float32Array], ["bone", Uint8Array], ["index", Uint32Array]]) { o[k] = new T(list.reduce((s, g) => s + g[k].length, 0)); let at = 0, base = 0; list.forEach((g, i) => { o[k].set(k === "index" ? g[k].map((x) => x + base) : g[k], at); at += g[k].length; base += n[i]; }); } return o;

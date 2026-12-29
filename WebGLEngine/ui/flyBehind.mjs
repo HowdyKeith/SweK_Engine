@@ -22,13 +22,14 @@ export function createBehind({ slopes = [0.38, 0.75, 1.15], back = 92, level = f
 }
 
 const SIZE = 22;   // words a room of Doom's takes in its memory
+export { SIZE as ROOMS };
 /** A map fits when nearly all its rooms are as high as the file has them: a few doors and lifts may have moved. */
 export function mapNow(doom) {
     let map = null, base = 0, asked = -1e9, wrong = 0; const kept = new Map(), high = (m, i) => [m[base + SIZE * i] / 65536, m[base + SIZE * i + 1] / 65536];
     const fits = (M, me, room) => { const m = doom.memory, b = room - SIZE * M.sectorAt(me.x, me.y); let same = 0; if (b > 0) M.sectors.forEach((h, k) => { if (m[b + SIZE * k] === h[0] << 16 && m[b + SIZE * k + 1] === h[1] << 16) same++; }); if (same < 0.7 * M.sectors.length) return false; base = b; return true; };
     return () => {
         const me = doom.me, room = doom.room.sector; if (map && base + SIZE * map.sectorAt(me.x, me.y) === room) { wrong = 0; return map; } if (map && ++wrong < 8) return map;   /* on the line between two rooms */ if (doom.tics - asked < 70) return null; asked = doom.tics; map = null; wrong = 0;
-        for (const name of mapsOf(doom.wad)) { let M = kept.get(name); if (M === undefined) { try { M = readMap(doom.wad, name); } catch (e) { M = null; } kept.set(name, M); } if (M && M.sectors.length > 1 && fits(M, me, room)) { M.heights = (i) => high(doom.memory, i); return map = M; } } return null;
+        for (const name of mapsOf(doom.wad)) { let M = kept.get(name); if (M === undefined) { try { M = readMap(doom.wad, name); } catch (e) { M = null; } kept.set(name, M); } if (M && M.sectors.length > 1 && fits(M, me, room)) { M.heights = (i) => high(doom.memory, i); M.base = base; return map = M; } } return null;
     };
 }
 /** Where a Doom fly is and which way up, for the camera behind it. low: how far its feet are from its middle. */

@@ -5,6 +5,7 @@
 // What is in that folder runs as a page of this bridge: put only what you trust there. Gate: tools/ship/flyQuake-selfcheck.mjs.
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os");
+const { createAlong } = require("./quakeAlong.js");
 const TYPES = { ".htm": "text/html; charset=utf-8", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
 const ADD = '<script type="module" src="/ui/flyQuake.js"></script>\n</body>';
 
@@ -17,8 +18,10 @@ function createQuakeHost({ env = process.env, dir = env.SWEK_QUAKE || path.join(
         for (let i = 0; i < 10 && has(`id1/pak${i}.pak`); i++) { let f = null; try { f = fs.openSync(path.join(dir, "id1", `pak${i}.pak`), "r"); const h = Buffer.alloc(12); fs.readSync(f, h, 0, 12, 0); const at = h.readInt32LE(4), long = h.readInt32LE(8); if (h.toString("latin1", 0, 4) === "PACK" && at > 0 && long > 0 && long <= 4096 * 64) { const d = Buffer.alloc(long); fs.readSync(f, d, 0, long, at); for (let k = 0; k + 64 <= long; k += 64) { const n = d.toString("latin1", k, k + 56).split("\0")[0]; if (n.startsWith("maps/")) take(n.slice(5)); } } } catch (e) {} finally { if (f !== null) fs.closeSync(f); } }
         return [...names].sort();
     }
+    const along = createAlong();   // 2026-12-29 -- others in the house ride along in the game that is played (ui/flyQuakeAlong.mjs)
     /** rest: what follows /quake/. */
     function file(req, rest, res) {
+        if (rest.startsWith("along/")) return along.serve(req, rest.slice(6) + (rest.includes("?") ? "" : (/\?.*$/.exec(req.url || "") || [""])[0]), res);
         const none = (code) => { res.writeHead(code); res.end(); };
         let name; try { name = decodeURIComponent(rest) || "index.htm"; } catch (e) { return none(400); }
         const at = path.resolve(dir, name); if (name.includes("\0") || !at.startsWith(path.resolve(dir) + path.sep)) return none(403);
@@ -32,6 +35,6 @@ function createQuakeHost({ env = process.env, dir = env.SWEK_QUAKE || path.join(
         if (!st.size || req.method === "HEAD") return res.end();
         fs.createReadStream(at, { start: from, end: to }).on("error", () => res.destroy()).pipe(res);
     }
-    return { status, file };
+    return { status, file, along };
 }
 module.exports = { createQuakeHost };

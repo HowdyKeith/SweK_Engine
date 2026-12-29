@@ -134,7 +134,7 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
     if (game) {   // 2026-12-27 -- the game the fly lives in, from a folder of the owner's: the owner only, and no other site
         if (!scanOwner(req) || !fromHere(req)) { req.resume(); sendJson({ ok: false, error: "only the owner, on a page of this bridge" }, 403); return true; }
         if (den[2] === "status") { req.resume(); sendJson(game.status()); return true; }
-        if (req.method !== "GET" && req.method !== "HEAD") { sendJson({ ok: false, error: "no such thing" }, 404); return true; }
+        if (req.method !== "GET" && req.method !== "HEAD" && !(den[1] === "quake" && req.method === "POST" && /^along\//.test(den[2] || ""))) { sendJson({ ok: false, error: "no such thing" }, 404); return true; }
         if (den[2] === undefined) { res.writeHead(302, { Location: u + "/" }); res.end(); return true; }
         game.file(req, den[2], res); return true;
     }

@@ -89,6 +89,7 @@ export const VOXEL_TO_MC_EXTRA = Object.freeze({
     51: "minecraft:glowstone",   // WINDOW_LIT
     52: "minecraft:oak_log",   // BARK
     53: "minecraft:oak_leaves",   // LEAVES
+    54: "minecraft:red_wool",     // FRUIT
 });
 
 /** Every voxel code this engine can put in a world, and the block name it exports as. */

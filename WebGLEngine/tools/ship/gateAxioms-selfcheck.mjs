@@ -126,8 +126,10 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         "tools/ship/townLab-selfcheck.mjs", "tools/ship/tunnelLogin-selfcheck.mjs", "tools/ship/webLive-selfcheck.mjs",
         // 2026-12-28 (the room and the flies of Avatar Town) -- seven more, each read before it was named: six start this tree's own bridge with node and ask it by localhost and its port; roomCorners opens the
         // phone's door (ai-bridge/phoneDoor.js) in itself and asks that on 127.0.0.1. 10.0.0.2 in it is made up and never dialled.
-        "tools/ship/flyDoom-selfcheck.mjs", "tools/ship/flyDoomTwo-selfcheck.mjs", "tools/ship/flyOnTv-selfcheck.mjs", "tools/ship/flyViews-selfcheck.mjs", "tools/ship/tvPeers-selfcheck.mjs", "tools/ship/flyQuake-selfcheck.mjs", "tools/ship/flyQuakeMatch-selfcheck.mjs", "tools/ship/flyCup-selfcheck.mjs", "tools/ship/flyBreed-selfcheck.mjs", "tools/ship/flyCupGuests-selfcheck.mjs", "tools/ship/flyReel-selfcheck.mjs", "tools/ship/flyQuakeTwo-selfcheck.mjs", "tools/ship/quakeRoom-selfcheck.mjs",
-        "tools/ship/roomCorners-selfcheck.mjs", "tools/ship/townFlyStand-selfcheck.mjs"]);
+        "tools/ship/flyDoom-selfcheck.mjs", "tools/ship/flyDoomTwo-selfcheck.mjs", "tools/ship/flyOnTv-selfcheck.mjs", "tools/ship/flyLight-selfcheck.mjs", "tools/ship/flyViews-selfcheck.mjs", "tools/ship/tvPeers-selfcheck.mjs", "tools/ship/flyQuake-selfcheck.mjs", "tools/ship/flyQuakeMatch-selfcheck.mjs", "tools/ship/flyCup-selfcheck.mjs", "tools/ship/flyBreed-selfcheck.mjs", "tools/ship/flyCupGuests-selfcheck.mjs", "tools/ship/flyReel-selfcheck.mjs", "tools/ship/flyQuakeTwo-selfcheck.mjs", "tools/ship/quakeRoom-selfcheck.mjs",
+        "tools/ship/roomCorners-selfcheck.mjs", "tools/ship/townFlyStand-selfcheck.mjs",
+        // 2026-12-29 -- flyQuakeAlong asks a server of its own and the phone's door it opens in itself, on 127.0.0.1; elsewhere.example in it is the name of a site that is refused, and is never dialled.
+        "tools/ship/flyQuakeAlong-selfcheck.mjs"]);
     const reachOut = net.filter((f) => !LOOPBACK_ONLY.includes(f));
     ok("!! very few gates reach the NETWORK, which is what makes the suite runnable anywhere",
        reachOut.length < 20,
@@ -147,6 +149,8 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
     // its pixels, webcodecsFramesToMp4 paints the frames it hands the encoder -- and both SKIP BY NAME on a box
     // without that optional dependency of ai-bridge/, so the context is assumed only where it exists.
     const GPU_GATES = Object.freeze([
+        // 2026-12-29 -- flyQuakeAlong: a phone's and a pretended headset's picture of somebody else's Quake is read back (a 2D canvas) in headless Chromium, only where SWEK_QUAKE names a folder with the game.
+        "tools/ship/flyQuakeAlong-selfcheck.mjs",
         // 2026-12-28 -- flyReel: the replay of a fly's best moments is read back from the town's screen (a 2D canvas) in headless Chromium, only where SWEK_QUAKE names a folder with the game.
         "tools/ship/flyReel-selfcheck.mjs",
         // 2026-12-28 -- six more: Avatar Town's games (flyDoom, flyQuake) and its big fly (townFlyStand) are looked at in avatar-town.html in headless Chromium, and roomCorners, roomHeadset and roomFlyHere read back what
@@ -156,7 +160,7 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // need no browser and no context; two of them also hold that no graphics device is asked for. Avatar Town's (camera, crab, fish, headset, pinball player, screen, TV) and webLive open avatar-town.html in
         // headless Chromium (three.js, WebGL) and read its canvases back; those skip by name without a browser.
         "tools/ship/flyDayCourtPage-selfcheck.mjs", "tools/ship/flyDayFollow-selfcheck.mjs", "tools/ship/flyDayPlume-selfcheck.mjs", "tools/ship/townCamera-selfcheck.mjs", "tools/ship/townCrab-selfcheck.mjs",
-        "tools/ship/flyOnTv-selfcheck.mjs", "tools/ship/flyViews-selfcheck.mjs", "tools/ship/voxelFly-selfcheck.mjs", "tools/ship/flyRide-selfcheck.mjs", "tools/ship/quakeRoom-selfcheck.mjs", "tools/ship/townFish-selfcheck.mjs", "tools/ship/townHeadset-selfcheck.mjs", "tools/ship/townPlaysPinball-selfcheck.mjs", "tools/ship/townScreen-selfcheck.mjs", "tools/ship/townTv-selfcheck.mjs", "tools/ship/webLive-selfcheck.mjs",
+        "tools/ship/flyOnTv-selfcheck.mjs", "tools/ship/flyViews-selfcheck.mjs", "tools/ship/voxelFly-selfcheck.mjs", "tools/ship/flySwarm-selfcheck.mjs", "tools/ship/flyRide-selfcheck.mjs", "tools/ship/flyQuakeRide-selfcheck.mjs", "tools/ship/quakeRoom-selfcheck.mjs", "tools/ship/townFish-selfcheck.mjs", "tools/ship/townHeadset-selfcheck.mjs", "tools/ship/townPlaysPinball-selfcheck.mjs", "tools/ship/townScreen-selfcheck.mjs", "tools/ship/townTv-selfcheck.mjs", "tools/ship/webLive-selfcheck.mjs",
         // 2026-12-25: tools/ship/splatRendererGPU-selfcheck.mjs draws a long thin splat with the two WebGL2 splat renderers in headless Chromium and holds it to its true outline
         "tools/ship/splatRendererGPU-selfcheck.mjs",
         // 2026-11-28: tools/ship/battleshipSea-selfcheck.mjs opens battleship3d.html (three.js, WebGL) in headless Chromium to switch its seas, the GPU ocean's frame among them (WebGPU)

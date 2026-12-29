@@ -1,0 +1,45 @@
+// WebGLEngine/ui/flyRideBoard.mjs -- 2026-12-29 -- THE BOARD LOW BEFORE YOU WHEN YOU RIDE WITH THE FLY IN A HEADSET: how it is, how smoothly the picture runs, and buttons, so that nobody has to take the headset off for them. Keith: "2 through 6" (3: more fun in the ride).
+//   createRideBoard(gl) -> { hit(o, d) -> { id, at } or null, show({ line, health, small, on, hot }), draw(viewProj, had), dot(viewProj, at, face, size, bright, had) }
+// Everything here is in the headset's own room, in metres from the seat, so the board stays where it is while the fly carries you about. It is drawn over everything, for a board behind a hill would be of no use.
+// layout() is what is where on it. Pure. Gate: tools/ship/flyRide-selfcheck.mjs.
+"use strict";
+export const BUTTONS = Object.freeze([["view", "Its eyes"], ["lenses", "Lenses"], ["calm", "Calm ride"], ["sound", "Sound"], ["leave", "Leave"]]), NEXT = Object.freeze(["next", "Next fly"]), W = 1024, H = 400;
+const WIDE = 0.94, HIGH = WIDE * H / W, OUT = 0.95, DOWN = 0.62, TILT = 0.75, C = Math.cos(TILT), Z = Math.sin(TILT);   // metres; how far before you and under your eyes; how far it leans back
+/** Where each button is, in dots of the board. more: there are other flies to go to. */
+export const layout = (more = false) => { const l = more ? [...BUTTONS.slice(0, 4), NEXT, BUTTONS[4]] : BUTTONS, step = Math.floor((W - 36) / l.length); return l.map(([id, words], i) => ({ id, words, x: 24 + i * step, y: 236, w: step - 12, h: 136 })); };
+/** seat: { p, F, R }: where the eyes were at first, the way ahead and to the right, level. A place on the board, u and v from 0 to 1, from its lower left. */
+export const boardAt = ({ p, F, R }, u, v) => { const a = (u - 0.5) * WIDE, b = (v - 0.5) * HIGH; return [0, 1, 2].map((i) => p[i] + OUT * F[i] + a * R[i] + b * Z * F[i] + (i === 1 ? b * C - DOWN : 0)); };
+/** What a ray from o along d meets on it: { id: a button's or "", at, u, v }, or null when it goes past. */
+export function hitOf(seat, o, d, more = false) {
+    const a = boardAt(seat, 0, 0), b = boardAt(seat, 1, 0), c = boardAt(seat, 0, 1), X = b.map((v, i) => v - a[i]), Y = c.map((v, i) => v - a[i]), n = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]], dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], k = dot(n, d); if (Math.abs(k) < 1e-9) return null;
+    const t = dot(n, a.map((v, i) => v - o[i])) / k; if (!(t > 0)) return null; const at = o.map((v, i) => v + t * d[i]), q = at.map((v, i) => v - a[i]), u = dot(q, X) / dot(X, X), v = dot(q, Y) / dot(Y, Y); if (u < 0 || u > 1 || v < 0 || v > 1) return null; const x = u * W, y = (1 - v) * H, b9 = layout(more).find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h); return { id: b9 ? b9.id : "", at, u, v };
+}
+const VS = `#version 300 es
+layout(location=0) in vec3 aPos; layout(location=1) in vec2 aUV; uniform mat4 uVP; out vec2 vUV; void main(){ vUV = aUV; gl_Position = uVP * vec4(aPos, 1.0); }`;
+const FS = `#version 300 es
+precision highp float; in vec2 vUV; uniform sampler2D uTex; uniform float uDot; uniform vec3 uCol; out vec4 o; void main(){ if (uDot > 0.5) { float r = length(vUV * 2.0 - 1.0), a = smoothstep(1.0, 0.75, r); o = vec4(mix(vec3(0.05), uCol, smoothstep(0.80, 0.62, r)) * a, a); return; } o = texture(uTex, vUV); }`;
+export function createRideBoard(gl) {
+    const make = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; }, prog = gl.createProgram(); gl.attachShader(prog, make(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, make(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("the board: " + gl.getProgramInfoLog(prog));
+    const L = Object.fromEntries(["uVP", "uTex", "uDot", "uCol"].map((n) => [n, gl.getUniformLocation(prog, n)])), sheet = Object.assign(document.createElement("canvas"), { width: W, height: H }), g = sheet.getContext("2d"), data = new Float32Array(20); let was = "", fresh = false, seat = null, more = false;
+    const vao0 = gl.getParameter(gl.VERTEX_ARRAY_BINDING), buf0 = gl.getParameter(gl.ARRAY_BUFFER_BINDING), vao = gl.createVertexArray(), buf = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, 80, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12); gl.bindVertexArray(vao0); gl.bindBuffer(gl.ARRAY_BUFFER, buf0);
+    gl.activeTexture(gl.TEXTURE0); const tex0 = gl.getParameter(gl.TEXTURE_BINDING_2D), tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.bindTexture(gl.TEXTURE_2D, tex0);
+    function quad(vp, at, texture, colour, { mask, mix }) {
+        [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([u, v], i) => data.set([...at(u, v), u, v], 5 * i)); const p0 = gl.getParameter(gl.CURRENT_PROGRAM), v0 = gl.getParameter(gl.VERTEX_ARRAY_BINDING), b0 = gl.getParameter(gl.ARRAY_BUFFER_BINDING), on = [gl.CULL_FACE, gl.BLEND, gl.DEPTH_TEST].map((k) => [k, gl.isEnabled(k)]); gl.activeTexture(gl.TEXTURE0); const t0 = gl.getParameter(gl.TEXTURE_BINDING_2D);
+        gl.disable(gl.CULL_FACE); gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(prog); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data); gl.bindTexture(gl.TEXTURE_2D, texture);
+        if (texture && fresh) { fresh = false; const f = gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL), a = gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, f); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, a); }
+        gl.uniformMatrix4fv(L.uVP, false, vp); gl.uniform1i(L.uTex, 0); gl.uniform1f(L.uDot, texture ? 0 : 1); gl.uniform3fv(L.uCol, colour || [1, 1, 1]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.bindTexture(gl.TEXTURE_2D, t0); gl.bindBuffer(gl.ARRAY_BUFFER, b0); gl.bindVertexArray(v0); gl.useProgram(p0); gl.blendFuncSeparate(...mix); gl.depthMask(mask); for (const [k, yes] of on) if (yes) gl.enable(k); else gl.disable(k);
+    }
+    return {
+        sheet, seat(s) { seat = s; }, set more(yes) { more = yes; }, hit: (o, d) => (seat ? hitOf(seat, o, d, more) : null),
+        /** What it says; painted anew only when that is something else. on: the buttons that are on; hot: the one that is pointed at. */
+        show({ line, health, small, on = {}, hot = "" }) {
+            const key = JSON.stringify([line, health, small, on, hot, more]); if (key === was) return; was = key; fresh = true; g.clearRect(0, 0, W, H); g.fillStyle = "rgba(12,22,34,.94)"; g.beginPath(); g.roundRect(0, 0, W, H, 34); g.fill(); g.fillStyle = "#eaf1fb"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.font = "600 46px system-ui, sans-serif"; g.fillText(line, 34, 68, W - 68);
+            g.fillStyle = "#2a3d55"; g.beginPath(); g.roundRect(34, 96, 700, 34, 17); g.fill(); if (health > 0) { g.fillStyle = health < 25 ? "#ff7a68" : "#ffd479"; g.beginPath(); g.roundRect(34, 96, Math.max(34, 7 * health), 34, 17); g.fill(); } g.fillStyle = "#eaf1fb"; g.font = "34px system-ui, sans-serif"; g.fillText(`Health ${health}`, 760, 126); g.fillStyle = "#b9c8dc"; g.fillText(small, 34, 190, W - 68);
+            for (const b of layout(more)) { const yes = !!on[b.id]; g.fillStyle = yes ? "#ffd479" : hot === b.id ? "#3d5878" : "#223a57"; g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, 22); g.fill(); if (hot === b.id) { g.strokeStyle = "#ffffff"; g.lineWidth = 6; g.stroke(); } g.fillStyle = yes ? "#1c1402" : "#eaf1fb"; g.textAlign = "center"; g.font = "600 34px system-ui, sans-serif"; g.fillText(b.words, b.x + b.w / 2, b.y + 60, b.w - 16); if (b.id !== "leave" && b.id !== "next") { g.font = "28px system-ui, sans-serif"; g.fillText(yes ? "on" : "off", b.x + b.w / 2, b.y + 104); } }
+        },
+        draw(vp, had) { if (seat) quad(vp, (u, v) => boardAt(seat, u, v), tex, null, had); },
+        /** A round spot at `at`, facing whoever looks from `eye`: where a hand points. */
+        dot(vp, at, eye, size, colour, had) { const f = eye.map((v, i) => v - at[i]), l = Math.hypot(...f) || 1, n = f.map((v) => v / l), r = Math.hypot(n[0], n[2]) > 0.01 ? [n[2], 0, -n[0]] : [1, 0, 0], q = Math.hypot(...r), R = r.map((v) => v / q), U = [n[1] * R[2] - n[2] * R[1], n[2] * R[0] - n[0] * R[2], n[0] * R[1] - n[1] * R[0]]; quad(vp, (u, v) => at.map((x, i) => x + size * ((u - 0.5) * R[i] + (v - 0.5) * U[i])), null, colour, had); },
+    };
+}
