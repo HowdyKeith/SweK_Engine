@@ -163,6 +163,9 @@ Needs: a headset with a browser, such as a Meta Quest 3, and your tunnel open. O
 - [ ] Hold up a palm to Ada or Bo for a high five.
 - [ ] Go into your own room. Sizes and heights feel right.
 - [ ] Look at the big fly on its pedestal from close by. The picture stays smooth.
+- [ ] Ride with the fly, never tried on a real headset: in the headset open your tunnel link with **/index.html?go=living_fly** after it. In the fly's panel press **Ride with it in my headset**. You sit behind the fly and it takes you along. If the picture stutters or you feel unwell, take the headset off, and note it.
+- [ ] Pull the trigger, or pinch: it goes dark for a moment, and you look out through its eyes, in grey six-sided lenses. The grip takes the lenses off. The right stick turns you.
+- [ ] With **Calm ride** ticked the horizon never tips, and turns come in a moment of dark. Without it you roll with the fly, upside down too: sit down for that one.
 
 ## 13. The fly walks in Skyrim or Fallout
 Needs: your own Skyrim, Fallout 3, New Vegas or Fallout 4, in a window or borderless. This has never been tried in any of them: it was made against a made-up world. Use a save you do not mind, in a quiet place outdoors: it walks into water and off ledges.

@@ -225,7 +225,7 @@ export class XRSessionManager {
         for (const view of pose.views) {
             const viewport = viewportFor(layer, view);
             if (!viewport) continue;
-            out.push({ camera: cameraForView(view, baseCamera), viewport, eye: view.eye || "none" });
+            out.push({ camera: cameraForView(view, baseCamera), viewport, eye: view.eye || "none", projection: view.projectionMatrix });
         }
         return out;
     }
