@@ -132,13 +132,16 @@ Needs: steps 4 and 7 working.
 - [ ] With **Only one TV at a time** ticked choose a second TV: it takes the picture over. Without the tick both have it. **Stop** beside a name stops that one.
 - [ ] Go from **Fly in Quake** to **Fly in Doom** with the TV on: it shows a card for a moment and then the next game. Go to another tab: it runs on.
 
-- [ ] Beside that button is **View: the fly's eyes**. Press it: the normal picture, as you would see it from there. Again: a camera on the fly's back, with its head, its front legs and its little gun before you, and wings that beat while it flies. The TV shows the same. Is it smooth on the TV? Is the body too large or too dark over your game?
-- [ ] Do that with **Fly eyes** on a game's window as well. If friends could see your screen, that stops when you change the view, and you tick it again if you want.
+- [ ] Beside that button is **View: the fly's eyes**. Press it: the normal picture, as you would see it from there. Again: a camera on the fly's back. Its legs walk, its head goes where it is about to turn, its little gun flashes when it shoots, and it is darker in a dark room. Again: **from behind it**, with the whole fly in the picture, on walls and ceilings too. The TV shows the same. Is it smooth on the TV? Is the body too dark or too bright? Is the camera behind it calm enough to look at?
+- [ ] In all of these the fly's eyes are small in the upper right corner. **Its eyes in the corner** takes them away and brings them back.
+- [ ] In a match of two flies (Quake or Doom) press **Both flies**: each has half of the picture, with its eyes under it. Is the game still smooth?
+- [ ] Do that with **Fly eyes** on a game's window as well. There is no **from behind it** there: of that game SweK has only its own picture. If friends could see your screen, that stops when you change the view, and you tick it again if you want.
 - [ ] A badly hurt fly (under 25 health, in Quake or Doom): "WINGS HURT" comes up on its eyes for a moment. It walks and jumps, on walls and ceilings too, but does not fly until it has 40 again.
 
 - [ ] In SweK itself (not the town) choose the demo **A FLY LIVES HERE**. A fly flies about, sits on the ground and on steep sides, and walks. The panel shows what it sees. Creep up on it and run at it: it should be off when you are three to five blocks away, from whichever side, also while it walks.
 - [ ] Press **Come along**: does the camera follow it smoothly? Do its legs stand on the ground? It flies through the trees, which are only painted: note whether that bothers you.
-- [ ] Press **The fly's eyes on my TV** there too. The **View** button is there too: is the game still smooth with the normal picture on?
+- [ ] Press **The fly's eyes on my TV** there too. The **View** button is there too: is the game still smooth with the normal picture on, and from behind it?
+- [ ] Its health is in the panel. Run into it: it loses 25. Under 25 it only walks, and runs from you. Leave it alone: it mends while it sits, faster on grass, where it eats, and flies again at 40. Dead, it lies on its back for eight seconds, and then there is another one.
 
 - [ ] Two computers with SweK in the house (both on this version): in the list of TVs, below the TVs, press **Ask ... for its TVs**. On the other computer a card appears: is the number the same? Press **Allow**. Its TVs that yours cannot reach are now in your list as "Lounge on (that computer)". Send the picture to one. If both reach the same TVs, it says they are in your list already: that is right.
 - [ ] On the other computer open the list of TVs and press **Take back** while the picture is on: it should end within a second or two.

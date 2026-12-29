@@ -42,7 +42,7 @@
 "use strict";
 import { createFlyView } from "./flyTv.mjs";
 import { createReactor, createMover, STANDING, ASKEW } from "./flyReact.mjs";
-import * as Climb from "./flyClimb.mjs"; import * as Air from "./flyFlight.mjs";
+import * as Climb from "./flyClimb.mjs"; import * as Air from "./flyFlight.mjs"; import { createBehind } from "./flyBehind.mjs";
 import { FIRST, SECOND, forTwo, seat } from "./flyQuakeSeat.js"; import { bodyOf, STROKES, SHADES } from "./flyQuakeBody.mjs"; import { createMatch, arenas, after, NAMES } from "./flyQuakeMatch.mjs"; import { createMemory } from "./flyMemory.mjs"; import { wayTo } from "../world/roomWays.mjs"; import { createCup, PLAIN, CUP_TO, CUP_LONG, CUP_REST } from "./flyCup.mjs"; import { createLine, YARD } from "./flyBreed.mjs"; import { createSteadyClock } from "./steadyClock.mjs";
 
 /** "-duel" in the page's address: two of them against each other. */
@@ -262,13 +262,15 @@ function sight() {
     // 2026-12-28 -- and for the highlights (ui/flyReel.mjs): so many times a second of the game, and fewer where the game goes slower than life
     const now = SV.server.time, L = fly.lens; if (!L || L.off || window.flyQuake.fast || (now >= L.t && now - L.t < L.each)) return; const real = (t - L.at) / 1000, went = now - L.t; if (went > 0 && went < 2 && real > 0) L.each = Math.max(1 / 12, Math.min(0.4, L.each * 0.8 + 0.2 / 12 / Math.min(1, Math.max(0.2, went / real)))); L.t = now; L.at = t; gunsight(L.canvas, false); L.took(now);
 }
+/** 2026-12-29 -- where the camera behind it is (ui/flyBehind.mjs), and the fly as that camera sees it. A dot goes the way there: the fly's own box would stop at every step. */
+function behind(tall) { const s = stance(), n = s.f && s.dead ? [0, 0, 1] : s.u, t = performance.now(), dt = Math.min(0.2, (t - (fly.chasedAt || t)) / 1000); fly.chasedAt = t; fly.follow = fly.follow || createBehind(); const c = fly.follow({ mid: s.at.map((x, i) => x + 12 * n[i]), at: s.at, f: s.f, u: n }, (a, b) => { const r = SV.Move(a, [0, 0, 0], [0, 0, 0], b, SV.move.nomonsters, edict()); return r.startsolid || r.allsolid ? 0 : r.fraction; }, dt); return { ...c, fov: 2 * Math.atan(tall), dead: !!s.dead }; }
 /** plain: with its health and its shots; without, for a replay: brighter, for it is seen small and Quake is dark. */
 function gunsight(to, plain = true) {
     const ratio = SCR.devicePixelRatio || 1, w = Math.min(to.width, VID.mainwindow.width), h = Math.min(Math.round(w * to.height / to.width), VID.mainwindow.height), tall = h / w, e = fly.eye || { ...Climb.upright(me.angles[1]), eye: [0, 0, me.tall] }, g = to.getContext("2d");
-    aside({ x: 0, y: VID.height - h / ratio, width: w / ratio, height: h / ratio }, 1, tall, plain ? V.gamma.value : Math.min(0.62, V.gamma.value), () => {
-        const o = body(), a = fly.eye ? Climb.anglesOf(e.f, e.u) : me.angles; for (let i = 0; i < 3; i++) { R.refdef.vieworg[i] = o[i] + e.eye[i]; R.refdef.viewangles[i] = a[i]; } gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); me.seeing(R.RenderScene); g.drawImage(VID.mainwindow, 0, VID.mainwindow.height - h, w, h, 0, 0, to.width, to.height);
+    const c = plain && fly.behind ? behind(tall) : null; if (plain) fly.chased = c; aside({ x: 0, y: VID.height - h / ratio, width: w / ratio, height: h / ratio }, 1, tall, plain ? V.gamma.value : Math.min(0.62, V.gamma.value), () => {
+        const o = c ? c.eye : body(), a = c ? Climb.anglesOf(c.f, c.u) : fly.eye ? Climb.anglesOf(e.f, e.u) : me.angles; for (let i = 0; i < 3; i++) { R.refdef.vieworg[i] = o[i] + (c ? 0 : e.eye[i]); R.refdef.viewangles[i] = a[i]; } gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); me.seeing(R.RenderScene); g.drawImage(VID.mainwindow, 0, VID.mainwindow.height - h, w, h, 0, 0, to.width, to.height);
     }); const W = to.width, H = to.height, left = { 1: 6, 2: 6, 4: 7, 8: 7, 16: 8, 32: 8, 64: 9 }[me.gun];
-    g.fillStyle = "#fffc"; g.fillRect(W / 2 - 1, H / 2 - 5, 2, 10); g.fillRect(W / 2 - 5, H / 2 - 1, 10, 2); if (!plain) return; g.font = "700 22px system-ui, sans-serif"; g.textBaseline = "bottom"; g.fillStyle = "#000a"; g.fillRect(8, H - 38, fly.lame ? 540 : 300, 30); g.fillStyle = "#ffd9a0"; g.textAlign = "left"; g.fillText(me.health > 0 ? `Health ${Math.round(me.health)}     Shots ${left ? me.count(left) : "-"}${fly.lame ? "     Wings hurt: it walks" : ""}` : "Dead. Fire to start again.", 16, H - 11);
+    if (!c) { g.fillStyle = "#fffc"; g.fillRect(W / 2 - 1, H / 2 - 5, 2, 10); g.fillRect(W / 2 - 5, H / 2 - 1, 10, 2); } if (!plain) return; g.font = "700 22px system-ui, sans-serif"; g.textBaseline = "bottom"; g.fillStyle = "#000a"; g.fillRect(8, H - 38, fly.lame ? 540 : 300, 30); g.fillStyle = "#ffd9a0"; g.textAlign = "left"; g.fillText(me.health > 0 ? `Health ${Math.round(me.health)}     Shots ${left ? me.count(left) : "-"}${fly.lame ? "     Wings hurt: it walks" : ""}` : "Dead. Fire to start again.", 16, H - 11);
 }
 /** 2026-12-28 -- put down at p, on its feet, turned to q: the cup's face-off. */
 function put(p, q) { fly.climb = fly.flight = fly.eye = fly.shot = null; fly.left = fly.hop = fly.nod = 0; const e = edict(); land(); ED.SetVector(e, PR.entvars.origin, p); ED.SetVector(e, PR.entvars.velocity, [0, 0, 0]); SV.LinkEdict(e, true); fly.yaw = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI; me.angles[1] = ((fly.yaw % 360) + 360) % 360; fly.walking = false; fly.until = SV.server.time + 1; fly.again = SV.server.time + 0.4 + 0.5 * Math.random(); }

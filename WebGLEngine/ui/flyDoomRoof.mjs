@@ -33,8 +33,10 @@ function mapOf(size, roll) {
 const GAP = 9;
 /** The game's picture (`wide` across, a word a dot, `rows` of it the view and the rest the bar) for somebody who has rolled by `roll` degrees. bare: without the gun; full: with it. The dots are 1.2 times as tall as they are wide.
  * On the way over the picture is drawn a little nearer, so that no corner is empty. */
+/** How much nearer everything looks in a picture that is turned, so that it has no empty corners. */
+export function nearOf(roll, wide, rows) { const c = Math.abs(Math.cos(roll * RAD)), s = roll === 180 ? 0 : Math.abs(Math.sin(roll * RAD)), h = rows * 1.2; return Math.max(c + s * h / wide, c + s * wide / h); }
 export function turned(out, bare, full, wide, rows, roll) {
-    const c = roll === 180 ? -1 : Math.cos(roll * RAD), s = roll === 180 ? 0 : Math.sin(roll * RAD), T = 1.2, w = wide, h = rows * T, near = Math.max(Math.abs(c) + Math.abs(s) * h / w, Math.abs(c) + Math.abs(s) * w / h);
+    const c = roll === 180 ? -1 : Math.cos(roll * RAD), s = roll === 180 ? 0 : Math.sin(roll * RAD), T = 1.2, near = nearOf(roll, wide, rows);
     for (let y = 0; y < rows; y++) for (let x = 0; x < wide; x++) {
         const l = -(x + 0.5 - wide / 2) / near, u = -(y + 0.5 - rows / 2) * T / near, sx = Math.floor(wide / 2 - (l * c + u * s)), sy = Math.floor(rows / 2 - (u * c - l * s) / T);
         out[y * wide + x] = bare[Math.max(0, Math.min(rows - 1, sy)) * wide + Math.max(0, Math.min(wide - 1, sx))];
