@@ -2639,7 +2639,9 @@ const subAquarium = subAquariumBridge.createBridge({ root: path.resolve(__dirnam
 const exportBridge = require("./exportBridge.js");
 const aiUsageBridge = require("./aiUsageBridge.js");
 const webLive = require("./webLive.js").createWebLive({ ffmpeg: () => process.env.FFMPEG || require("./go2rtcBridge.js").resolveFfmpegBin() });   // 2026-12-25 -- what a page shows live, for everybody: YouTube or Twitch, with the owner's own key
-const tvs = require("./tvs.js").createTvs({ tvpipe: require("./tvpipeBridge.js"), roku: rokuTv, web: webLive });   // SweK to a TV: /tv/*. 2026-12-25 -- every TV under one name: tvpipe's (AirPlay, Chromecast), and a Roku without AirPlay
+// 2026-12-29 -- and the TVs of another SweK in the house, where its owner said yes (tvPeers.js)
+const tvPeers = require("./tvPeers.js").createTvPeers({ me: () => peerIdentity.publicId(), file: require("path").join(require("os").homedir(), ".voxelbridge", "tv-peers.json"), peers: () => { const l = []; try { l.push(...assetSync.loadPeers()); } catch { /* none */ } try { l.push(...assetDiscovery.discovered().map((d) => d.url)); } catch { /* off */ } return l.map(_peerBase).filter(Boolean); } });
+const tvs = require("./tvs.js").createTvs({ tvpipe: require("./tvpipeBridge.js"), roku: rokuTv, web: webLive, peers: tvPeers }); tvPeers.local(tvs);   // SweK to a TV: /tv/*. 2026-12-25 -- every TV under one name: tvpipe's (AirPlay, Chromecast), and a Roku without AirPlay
 const codemapBridge = require("./codemapBridge.js");   // v2519 -- the tree as a 3D city, coloured by the vNNNN markers it already carries   // /export/mp4 : webm clip -> YouTube-ready mp4 + description sidecar   // v2221 — POST /fleet/announce : when a peer sails into/out of the fleet, fan the event out to peers as an announcement. Trusted requests only: it broadcasts.
 const httpRange = require("./httpRange.js");   // v2208 — RFC 7233 byte ranges: seeking in a <video>, a page out of a CBZ, a television.
 const keptPrivate = require("./keptPrivate.js");   // 2026-12-25 -- what the page server never gives out
@@ -4205,6 +4207,8 @@ function _isLocalReq(req) { if (tunnelVisitor.viaTunnel(req)) return false; cons
 // "local only" after the outer gate let it through.
 function _isTrustedReq(req) { return _isLocalReq(req) || reqAuthed(req) || (authLanExempt() && _isLan(req)); }
 // 2026-12-25 -- the owner, or somebody of their own network, on a page of this bridge: never through a tunnel, password or not, and never a page of another website. Asked for what is shown to everybody under the owner's name.
+/** Another SweK's bridge, at the door for the TVs (tvPeers.js): from this network or this computer, not through a tunnel, and not a web page, which would say where it comes from. */
+const _tvPeerDoor = new Set(["/tv/peer/hello", "/tv/peer/ask", "/tv/peer/devices"]); function _tvPeerNear(req) { return !tunnelVisitor.viaTunnel(req) && (_isLocalReq(req) || _isLan(req)) && !req.headers.origin && !req.headers["sec-fetch-site"]; }
 function _isOwner(req) { return !tunnelVisitor.viaTunnel(req) && (_isLocalReq(req) || _isLan(req)) && _isTrustedReq(req) && atHome(req); }
 // --- SweK internal chat (LAN-local, box-to-box direct; no cloud relay needed) ---
 let _chatLog = [];          // ring of { id, from, fromName, text, ts, scope, to? }  scope: "in" (received) | "out" (sent)
@@ -5165,7 +5169,7 @@ const server = http.createServer((req, res) => {
         }
         // Gate everything else once enabled — but NEVER the host machine, and not the
         // local network when LAN-exempt is on, so you can't lock yourself out locally.
-        if (authEnabled() && !reqAuthed(req) && !AUTH_PUBLIC.has(ap) && !_isLocalReq(req) && !(authLanExempt() && _isLan(req))) {
+        if (authEnabled() && !reqAuthed(req) && !AUTH_PUBLIC.has(ap) && !(_tvPeerDoor.has(ap) && _tvPeerNear(req)) && !_isLocalReq(req) && !(authLanExempt() && _isLan(req))) {
             if (req.method === "GET" && (req.headers.accept || "").includes("text/html")) { res.writeHead(302, { Location: "/login.html" }); res.end(); return; }
             return J({ ok: false, error: "auth required — log in at /login.html" }, 401);
         }
@@ -12505,9 +12509,26 @@ ${text.replace(/'/g, "''")}
     // 404 from here stopped the whole engine page from starting.
     if (req.url.split("?")[0].startsWith("/tv/") && !/\.\w+$/.test(req.url.split("?")[0])) {
         const p = req.url.split("?")[0];
+        // 2026-12-29 -- /tv/peer/*: the first three are for the bridge of another SweK in the house, which has no password here and signs instead; never through a tunnel, never from a web page. The rest is the owner's.
+        if (_tvPeerDoor.has(p)) {
+            if (!_tvPeerNear(req)) { sendJson({ ok: false, error: "only for another SweK on the same network" }, 403); return; } const q9 = new URL(req.url, "http://x").searchParams;
+            if (p === "/tv/peer/hello" && req.method === "GET") { sendJson(tvPeers.hello(q9.get("key"))); return; }
+            if (p === "/tv/peer/ask" && req.method === "POST") { readJson((d) => sendJson(tvPeers.ask(d || {}, String(req.socket.remoteAddress || "").replace(/^::ffff:/, "")))); return; }
+            if (p === "/tv/peer/devices" && req.method === "GET") { const who = tvPeers.known(req.headers["x-swek-tv"], "devices"); if (!who) { sendJson({ ok: false, error: "its owner has not said yes" }, 403); return; } tvPeers.offered(who).then(sendJson, (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); return; }
+            sendJson({ ok: false, error: "no such /tv/ route" }, 404); return;
+        }
         if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only: this puts a picture on a television" }, 403); return; }
+        if (p.startsWith("/tv/peer/")) {
+            if (!_isOwner(req)) { sendJson({ ok: false, error: "only the owner of this engine, with the page opened on its own computer or in its own network" }, 403); return; } const fail = (e) => sendJson({ ok: false, error: String((e && e.message) || e) });
+            if (p === "/tv/peer/status" && req.method === "GET") { sendJson(tvPeers.status()); return; }
+            if (p === "/tv/peer/stands" && req.method === "GET") { tvPeers.stands(String(new URL(req.url, "http://x").searchParams.get("id"))).then(sendJson, fail); return; }
+            if (p === "/tv/peer/request" && req.method === "POST") { readJson((d) => { tvPeers.request(String((d && d.id) || "")).then(sendJson, fail); }); return; }
+            if (p === "/tv/peer/answer" && req.method === "POST") { readJson((d) => sendJson(tvPeers.answer(String((d && d.key) || ""), !!(d && d.yes === true)))); return; }
+            if (p === "/tv/peer/forget" && req.method === "POST") { readJson((d) => sendJson(tvPeers.forget(String((d && d.key) || "")))); return; }
+            sendJson({ ok: false, error: "no such /tv/ route" }, 404); return;
+        }
         if (p === "/tv/status" && req.method === "GET") { sendJson(tvs.status()); return; }
-        if (p === "/tv/devices" && req.method === "GET") { const t = new URL(req.url, "http://x").searchParams.get("timeout"); tvs.devices({ timeout: t ? Number(t) : undefined }).then(sendJson, (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); return; }
+        if (p === "/tv/devices" && req.method === "GET") { const t = new URL(req.url, "http://x").searchParams.get("timeout"); tvs.devices({ timeout: t ? Number(t) : undefined, others: new URL(req.url, "http://x").searchParams.get("others") === "1" && _isOwner(req) }).then(sendJson, (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); return; }
         if (req.method === "POST" && (p === "/tv/share" || p === "/tv/play" || p === "/tv/pattern")) { readJson((d) => { tvs.start(p.slice(4), d || {}).then(sendJson, (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); }); return; }
         if (req.method === "POST" && p === "/tv/stop") { readJson((d) => { tvs.stop(d && d.id).then((ids) => sendJson({ ok: true, stopped: ids }), (e) => sendJson({ ok: false, error: String((e && e.message) || e) })); }); return; }
         if (req.method === "POST" && p === "/tv/pin") { readJson((d) => sendJson(tvs.answerPin(d && d.id, d && d.pin))); return; }
@@ -19891,7 +19912,7 @@ const wss = !WebSocketServer ? { clients: new Set(), on() {}, close() {}, handle
     // a logged-in session, OR a LAN client when "allow LAN without password" is on. Previously this
     // checked reqAuthed() ALONE, so once a password was set EVERY socket (even the local host and
     // LAN-exempt PCs) was rejected with 401 -> the engine's ws:// kept failing. (No-op when auth off.)
-    verifyClient: (info, cb) => { try { cb(_isTrustedReq(info.req), 401, "Unauthorized"); } catch { cb(false, 401, "Unauthorized"); } },
+    verifyClient: (info, cb) => { try { if (String(info.req.url || "").split("?")[0] === "/tv/peer/live") { info.req.tvPeer = _tvPeerNear(info.req) ? tvPeers.known(info.req.headers["x-swek-tv"], "live") : null; return cb(!!info.req.tvPeer, 401, "Unauthorized"); } cb(_isTrustedReq(info.req), 401, "Unauthorized"); } catch { cb(false, 401, "Unauthorized"); } },
 });
 let eventsRelayed = 0;
 // v748 — one-shot toast on first WS client. Reset only on bridge restart.
@@ -20003,6 +20024,7 @@ wss.on("connection", (ws, req) => {
     // server's verifyClient has already applied the bridge's trust rule to this socket.
     // 2026-12-25 -- and as with the lamps: nobody through a tunnel until there is a password.
     if (String(req.url || "").split("?")[0] === "/tv/live") { if (tunnelVisitor.viaTunnel(req) && !authEnabled()) ws.close(); else tvs.attachLive(ws, { owner: _isOwner(req) }); return; }
+    if (String(req.url || "").split("?")[0] === "/tv/peer/live") { if (req.tvPeer) tvPeers.line(ws, req.tvPeer); else ws.close(); return; }   // 2026-12-29 -- another SweK's picture for a TV of ours; verifyClient has seen that it may
     // v1234 — swallow per-client WS errors (client dropped off network, etc.) so
     // they don't bubble to uncaughtException. Without this, a phone leaving wifi
     // mid-send raises an unhandled 'error' on the ws.

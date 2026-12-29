@@ -6,7 +6,7 @@
 // Gate: tools/ship/voxelFly-selfcheck.mjs.
 "use strict";
 import { FACE, U, createVoxelFly, solidOf, toFly, toWorld, turnOut } from "../world/voxelFly.mjs"; import { bodyOf, SHADES, STROKES } from "./flyQuakeBody.mjs"; import { createFlyView } from "./flyTv.mjs"; import { createFlyTv } from "./flyOnTv.mjs"; import { createSteadyClock } from "./steadyClock.mjs";
-const BIG = 1.9 / U, FEET = 13 / U, YOU = 0.9 * U, WORDS = { flies: "It flies.", falls: "It lets itself drop." };
+const BIG = 1.9 / U, FEET = 13 / U, YOU = 1.1 * U, WORDS = { flies: "It flies.", falls: "It lets itself drop." };
 const VS = `#version 300 es
 layout(location=0) in vec2 aUv; layout(location=1) in vec3 aPos; layout(location=2) in vec3 aNor; uniform mat4 uVP; uniform mat3 uTurn; uniform vec3 uAt; uniform float uBig; out vec2 vUv; out vec3 vNor; out vec3 vAt;
 void main(){ vec3 p = uAt + uTurn * aPos * uBig; vUv = aUv; vNor = uTurn * aNor; vAt = p; gl_Position = uVP * vec4(p, 1.0); }`;
@@ -38,7 +38,7 @@ const el = (tag, more = {}, ...kids) => { const { css, on, ...rest } = more, e =
 /** gl, world, camera, renderer: the engine's. colour(id): a block's colour. others(): the creatures it could see, [{ x, y, z, r }] in blocks. paused(): whether the world stands still. */
 export function createVoxelFlyHere({ gl, world, camera, renderer, colour, others = () => [], paused = () => false, random = Math.random, store = null }) {
     let fly = null, body = null, shape = null, error = "", along = false, last = 0, turn = 0, panel = null, note = null, comeB = null, flyTv = null, shown = "", clock = null, flap = 0, lean = null; const view = createFlyView({ faces: FACE }), strip = Object.assign(document.createElement("canvas"), { width: 5 * FACE, height: FACE }), ink = strip.getContext("2d"), sheet = ink.createImageData(5 * FACE, FACE);
-    const things = () => { const c = camera.position, out = others().map((t) => ({ at: toFly(t.x, t.y, t.z), r: (t.r || 1) * U })); if (!along) out.push({ at: toFly(c.x, c.y, c.z), r: YOU }); return out; };
+    const things = () => { const c = camera.position, out = others().map((t) => ({ at: toFly(t.x, t.y, t.z), r: (t.r || 1) * U })); if (!along) out.push({ at: toFly(c.x, c.y - 0.8, c.z), r: YOU /* your body, not your eyes */ }); return out; };
     const say = (t) => { if (t !== shown) { shown = t; note.textContent = t; } }, stance = () => { const u = fly.body().u[2]; return u > 0.7 ? "" : u < -0.7 ? " under a block" : " on a wall"; };
     function build() {
         const css = "background:#16263a;color:#e8f0fa;border:1px solid #4a6484;border-radius:6px;padding:6px 10px;font:14px system-ui,sans-serif;cursor:pointer"; note = el("p", { css: "margin:6px 0;min-height:1.3em" }); note.setAttribute("role", "status"); comeB = el("button", { type: "button", css, on: { click: () => come(!along) } }); const pic = view.canvas; pic.style.cssText = "display:block;width:100%;border-radius:6px"; pic.setAttribute("role", "img"); pic.setAttribute("aria-label", "What the fly sees, in both of its eyes");
@@ -49,7 +49,7 @@ export function createVoxelFlyHere({ gl, world, camera, renderer, colour, others
     /** One moment of it: by the picture, or by the clock when there are none. */
     function live(dt) {
         if (!fly || !(dt > 0)) return; fly.step(dt); const saw = fly.look(dt); if (saw) { sheet.data.set(fly.picture); ink.putImageData(sheet, 0, 0); if (saw !== "seen") view.say(saw.side === "left" || saw.side === "right" ? saw.side : "", "IT JUMPS"); view.draw(strip, strip); }
-        const scared = fly.last && fly.clock - fly.last.t < 2.5; say(error || (scared ? `Something grew fast ${{ ahead: "before it", left: "on its left", right: "on its right", above: "above it" }[fly.last.side]}: it is off.` : WORDS[fly.state] || (fly.walks ? `It walks${stance()}.` : `It sits${stance()} and looks.`)));
+        const scared = fly.last && fly.clock - fly.last.t < 2.5; say(error || (scared ? `Something grew fast ${{ ahead: "before it", left: "on its left", right: "on its right", above: "above it", behind: "behind it" }[fly.last.side]}: it is off.` : WORDS[fly.state] || (fly.walks ? `It walks${stance()}.` : `It sits${stance()} and looks.`)));
         if (along) { const { o, f } = fly.pose(), p = toWorld(o), d = turnOut(f), flat = Math.hypot(d[0], d[2]) || 1, to = [p[0] - 7 * d[0] / flat, p[1] + 3.4, p[2] - 7 * d[2] / flat], k = 1 - Math.exp(-3 * dt), c = camera.position; c.x += (to[0] - c.x) * k; c.y += (to[1] - c.y) * k; c.z += (to[2] - c.z) * k; const g = world.groundAt ? world.groundAt(c.x, c.z) + 1.2 : -1e9; if (c.y < g) c.y = g; const w = [p[0] - c.x, p[1] - c.y, p[2] - c.z]; camera.yaw = Math.atan2(w[0], -w[2]); camera.pitch = Math.atan2(w[1], Math.hypot(w[0], w[2])); }
     }
     /** Where its body is drawn: on the slope while it sits on the land, and gently from one to the other. */

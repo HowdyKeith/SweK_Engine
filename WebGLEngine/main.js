@@ -16021,6 +16021,7 @@ const voxelFly = { it: null, wants: false,
     async start() { this.wants = true; try { this.it = this.it || (await import("./ui/voxelFlyHere.mjs")).createVoxelFlyHere({ gl, world, camera, renderer, colour: voxelColor, store: localStorage, others: () => ambientNPCs.npcs.map((n) => ({ x: n.x, y: n.y, z: n.z, r: 1.1 })), paused: () => !!demoManager._paused || !!demoManager._stopped }); if (this.wants) this.it.start(); } catch (e) { console.warn("[voxelFly]", e); } },
     stop() { this.wants = false; if (this.it) this.it.stop(); }, draw() { if (this.it && !_stageHidesBackground()) this.it.draw(); } };
 window.voxelFly = voxelFly;
+import("./ui/tvPeerAsk.mjs").then((m) => m.watchTvAsks()).catch(() => {});   // 2026-12-29 -- another SweK in the house asks for the TVs of this computer (ai-bridge/tvPeers.js): a card with yes and no
 window.cruise = {
     start: (opts) => cruiseDemo.start(opts || {}),
     stop:  () => cruiseDemo.stop(),

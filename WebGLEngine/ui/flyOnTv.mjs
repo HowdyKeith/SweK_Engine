@@ -44,7 +44,7 @@ export function createFlyTv({ source, busy = () => "", tv = () => import("./tvOu
     }
     const why = (e) => { const t = String((e && e.message) || e).replace(/[.\s]*$/, ""); return t[0].toUpperCase() + t.slice(1) + "."; };
     async function pick() {
-        if (working) return; const no = busy(); if (no) { said = no; return paint(); } working = true; said = ""; paint(); let got = null; try { T = T || await tv(); got = await T.pickTv(go, { several: !one.checked, roku: true }); } catch (e) { said = why(e); } working = false; paint(); if (got) await send(chosen(to, [].concat(got), one.checked)); back();
+        if (working) return; const no = busy(); if (no) { said = no; return paint(); } working = true; said = ""; paint(); let got = null; try { T = T || await tv(); got = await T.pickTv(go, { several: !one.checked, roku: true, others: true }); } catch (e) { said = why(e); } working = false; paint(); if (got) await send(chosen(to, [].concat(got), one.checked)); back();
     }
     /** To these, and to no others. */
     async function send(all) {

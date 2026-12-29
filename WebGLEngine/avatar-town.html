@@ -55,7 +55,8 @@ import * as Places from "/world/townPlaces.mjs";
 import { KINDS } from "/world/townWeather.mjs";
 import { createPlaces, createWeather, swayWith, weatherSound } from "/world/townScene.mjs";   // 2026-12-24 -- the sea, the doors and the weather
 import { GUESTS, kindOf, stateOf, aside } from "/world/townGuests.mjs"; import { createFlyBody } from "/world/townFlyBody.mjs"; import { createCarBody } from "/world/townCarBody.mjs"; import { createFishBody } from "/world/townFishBody.mjs"; import { createCrabBody } from "/world/townCrabBody.mjs"; import { createBeach } from "/world/townBeachScene.mjs"; import { createPond } from "/world/townPondScene.mjs"; import { onDeck } from "/world/townPond.mjs";   // 2026-12-24 -- guests whose brains run on somebody else's computer (town-brain.html)
-import { joinTown, roomIn, newRoom } from "/ui/townFriends.mjs";   // friends, through this bridge (ai-bridge/routes/town.js)
+import { watchTvAsks } from "/ui/tvPeerAsk.mjs"; watchTvAsks();   // 2026-12-29 -- another SweK in the house asks for the TVs of this computer
+    import { joinTown, roomIn, newRoom } from "/ui/townFriends.mjs";   // friends, through this bridge (ai-bridge/routes/town.js)
 import { createTownLab } from "/ui/townLab.mjs"; import { YARD, FITS } from "/world/labYard.mjs"; import { encodeScene, decodeScene } from "/physics/presetCodec.js";   // 2026-12-24 -- the physics lab's yard: its experiments, as large as life
 import { createTownHome } from "/ui/townHome.mjs"; import { HOME, lowWall } from "/world/townHome.mjs";   // 2026-12-24 -- the owner's own lamps and switches, the real ones
 import { createTownFilm, createFriendCameras, createOwnVoice } from "/ui/townFilm.mjs"; import { publicOf } from "/world/townCamera.mjs";   // 2026-12-24 -- a camera to hold, and the film on your TV
