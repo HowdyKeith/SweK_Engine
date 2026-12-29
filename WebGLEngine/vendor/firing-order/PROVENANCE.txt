@@ -1,0 +1,19 @@
+firing-order -- vendored (the sound of a small diesel engine at five speeds, for Avatar Town's car, and of two aircraft engines at three)
+https://github.com/Meenic/firing-order
+author: Meenic
+
+Recorded 2026-12-27, from a clone of the upstream at commit e4ee0402936cb94761ddd2bfd2aec2778f4606e6 (version 1.4.0).
+
+TAKEN: LICENSE (MIT), unchanged. NOT taken: the program itself, firing-order.cpp, or anything else.
+
+MADE WITH IT, by tools/ship/engineBake.mjs, which compiles the program with a main() of SweK's beside it:
+  car.bin    its engine "1.9 TDI" held at 900, 1400, 2000, 2800 and 3800 turns a minute, as a microphone outside hears it:
+             one channel, 24,000 numbers a second, 16 bits, low byte first, each piece brought to the same loudness and joined
+             end to beginning
+  car.json   where each piece begins and how long it is
+  planes.bin, planes.json   the same of "Radial Aircraft" at 1000, 1500 and 2100 and "Fighter-plane V12" at 1400, 2000 and 2700,
+             for the aircraft of dogfight.html, bomber.html and es-flight6dof.html. Their jets' sound is SweK's own
+
+HOW TO MAKE IT AGAIN: clone the upstream outside this tree at that commit, then
+  node tools/ship/engineBake.mjs --from <clone> --check     the bytes were the same on the computer they were made on; another
+                                                            compiler may round differently

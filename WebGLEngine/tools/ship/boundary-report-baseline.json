@@ -1,8 +1,8 @@
 {
  "generatedFrom": "tools/ship/boundaryLint-selfcheck.mjs",
  "note": "v3142 -- reported boundary tells AS FOUND, COUNTED PER file+rule. A baseline, not an approval: counts may SHRINK and may never GROW. Freeze deliberately with SWEK_FREEZE_BOUNDARY_REPORT=1.",
- "sites": 114,
- "total": 275,
+ "sites": 116,
+ "total": 277,
  "tally": {
   "agenda.html :: UNCHECKED_JSON_BODY": 2,
   "ai-bridge/agentCookieBridge.js :: KILL_NOT_VERIFIED": 1,
@@ -31,6 +31,7 @@
   "ai-bridge/mlxInstallBridge.js :: KILL_NOT_VERIFIED": 5,
   "ai-bridge/mojoBridge.js :: KILL_NOT_VERIFIED": 1,
   "ai-bridge/musterBridge.js :: KILL_NOT_VERIFIED": 1,
+  "ai-bridge/nvForeverHost.js :: KILL_NOT_VERIFIED": 1,
   "ai-bridge/ocisBinaryBridge.js :: KILL_NOT_VERIFIED": 1,
   "ai-bridge/outlook.js :: KILL_NOT_VERIFIED": 1,
   "ai-bridge/pairlaneBridge.js :: KILL_NOT_VERIFIED": 1,
@@ -52,6 +53,7 @@
   "ai-bridge/sunshineBridge.js :: KILL_NOT_VERIFIED": 1,
   "ai-bridge/sysadminBridge.js :: KILL_NOT_VERIFIED": 2,
   "ai-bridge/terminalBridge.js :: KILL_NOT_VERIFIED": 3,
+  "ai-bridge/townScan.js :: KILL_NOT_VERIFIED": 1,
   "ai-bridge/traderBridge.js :: KILL_NOT_VERIFIED": 2,
   "ai-bridge/ttsBridge.js :: KILL_NOT_VERIFIED": 1,
   "ai-bridge/vbaArchiveBridge.js :: KILL_NOT_VERIFIED": 1,

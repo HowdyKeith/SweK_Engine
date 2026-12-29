@@ -342,7 +342,7 @@ function _makeActionCell(cfg, scale) {
             try {
                 const tv = await import("./tvOut.js");
                 if (cfg.action === "tvoff") { const ids = await tv.stopTv(); say(ids.length ? "STOPPED" : "NOTHING ON", ""); btn.style.borderColor = color; btn.style.color = color; setTimeout(() => setLabel(label), 2500); return; }
-                const pick = await tv.pickTv(btn, { audioOption: cfg.action === "tvlive", several: cfg.action === "tvlive", roku: cfg.action === "tvlive" }); if (!pick) return;
+                const pick = await tv.pickTv(btn, { audioOption: cfg.action === "tvlive", several: cfg.action === "tvlive", roku: cfg.action === "tvlive", others: cfg.action === "tvlive" }); if (!pick) return;
                 const to = typeof pick === "string" ? pick : pick.to, names = tv.nameOf(to);
                 say("...");
                 if (cfg.action === "tv") { await tv.sharePage(to); say("ON " + to.toUpperCase().slice(0, 8), "Mirroring this page to " + to + " -- TV OFF stops it"); }

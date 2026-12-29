@@ -1,0 +1,17 @@
+// WebGLEngine/ui/tvPeerAsk.mjs -- 2026-12-29 -- ANOTHER SWEK ASKS FOR THE TVS OF THIS COMPUTER: a card with its name, the number its screen shows, and yes or no. Keith: "If SweK engine sees that there is another SweK peer on the lan, can we
+// initiate a 2nd spectator Roku/Chromecast?" It is asked at ai-bridge/tvPeers.js; the list of who may, with "Take back", is in the list of TVs (ui/tvOut.js).
+// Every EVERY ms the page's own bridge is asked whether somebody asks, only while the page is in sight. A page that is not the owner's hears so once and does not ask again.
+// watchTvAsks({ ask, answer, every }) -> stop(). Gate: tools/ship/tvPeers-selfcheck.mjs.
+"use strict";
+export const EVERY = 6000;
+const get = async () => { const r = await fetch("/tv/peer/status", { cache: "no-store" }); return r.ok && /json/.test(r.headers.get("content-type") || "") ? r.json() : null; }, post = async (key, yes) => (await fetch("/tv/peer/answer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, yes }) })).json();
+export function watchTvAsks({ ask = get, answer = post, every = EVERY } = {}) {
+    let card = null, shown = "", timer = 0, over = false; const el = (tag, more = {}, ...kids) => { const e = Object.assign(document.createElement(tag), more); e.append(...kids); return e; }, away = () => { if (card) card.remove(); card = null; shown = ""; };
+    function show(a) {
+        if (shown === a.key) return; away(); shown = a.key; const BUTTON = "min-height:36px;padding:6px 14px;border-radius:8px;border:1px solid #3b5a83;color:#fff;cursor:pointer;font:inherit;", say = async (yes) => { for (const b of card.querySelectorAll("button")) b.disabled = true; let r = null; try { r = await answer(a.key, yes); } catch (e) { /* the bridge has gone */ } if (r && r.ok) away(); else { note.textContent = (r && r.error) || "That did not work."; setTimeout(away, 4000); } }, note = el("p", { textContent: `${a.name} (${a.ip}) wants to show live pictures on the TVs this computer reaches. Its screen should show the number ${a.code}. You can take this back in the list of TVs.` }); note.style.cssText = "margin:6px 0 10px";
+        const yes = el("button", { type: "button", textContent: "Allow", onclick: () => say(true) }), no = el("button", { type: "button", textContent: "No", onclick: () => say(false) }); yes.style.cssText = BUTTON + "background:#1d4d8a"; no.style.cssText = BUTTON + "background:#17243a;margin-left:8px";
+        card = el("section", {}, el("strong", { textContent: "Another SweK asks for your TVs" }), note, yes, no); card.setAttribute("role", "alertdialog"); card.setAttribute("aria-label", "Another SweK asks for your TVs"); card.style.cssText = "position:fixed;left:50%;top:16px;transform:translateX(-50%);width:min(360px,calc(100vw - 32px));box-sizing:border-box;z-index:100000;background:#0d1828;color:#e8eefc;border:1px solid #3b5a83;border-radius:12px;padding:14px;font:14px/1.45 system-ui,sans-serif"; document.body.appendChild(card);
+    }
+    async function look() { if (over) return; if (!document.hidden) { try { const s = await ask(); if (over) return; if (!s) return stop(); const a = (s.asking || [])[0]; if (a) show(a); else if (card && ![...card.querySelectorAll("button")].some((b) => b.disabled)) away(); } catch (e) { /* asked again */ } } if (!over) timer = setTimeout(look, every); }
+    function stop() { over = true; clearTimeout(timer); away(); } look(); return stop;
+}

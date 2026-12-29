@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SweK &middot; A Fly On My Real Walls</title>
+<meta name="demo:title" content="A Fly On My Real Walls" />
+<meta name="demo:desc" content="Wear a Meta Quest, see your own room, and a fly as long as a cat walks on your real walls, hides behind your real couch, flees your hand and comes where you point. Open it from Avatar Town's My room panel." />
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js" } }
+</script>
+<style>
+  * { box-sizing:border-box; } body { margin:0; background:#101a28; color:#eaf1fb; font:20px/1.5 system-ui,sans-serif; } main { padding:24px; max-width:680px; margin-inline:auto; } h1 { font-size:28px; } [hidden] { display:none !important; }
+  button { font:inherit; font-weight:600; border:0; border-radius:11px; padding:14px 20px; min-height:60px; display:block; width:100%; margin:14px 0; background:#ffd479; color:#1c1402; } button:focus-visible { outline:3px solid #fff; } #state { min-height:3em; }
+</style>
+</head>
+<body>
+<main>
+<h1>A fly on your real walls</h1>
+<ul id="how" hidden><li>Press Start, and let the browser use your spatial data.</li><li>You see your own room, and a fly as long as a cat in it.</li><li>Creep up on it, or swat at it. Point at a wall or a table and pinch: it flies there.</li></ul>
+<button id="start" type="button" hidden>Start</button>
+<p id="state" role="status"></p>
+<p>Nothing is sent anywhere: your room stays in the headset.</p>
+</main>
+<script type="module">
+// room-fly.html -- 2026-12-28 -- the page of ui/roomFlyHere.mjs. It comes over https from ai-bridge/phoneDoor.js at /fly, and asks no number, for it sends nothing.
+import { flyHere } from "/ui/roomFlyHere.mjs";
+const $ = (id) => document.getElementById(id), say = (t) => { $("state").textContent = t; }, xr = navigator.xr, can = xr ? await xr.isSessionSupported("immersive-ar").catch(() => false) : false;
+if (can) $("start").hidden = $("how").hidden = false; else say(window.isSecureContext ? "This browser cannot show your room through the headset. Open this page in the browser of a Meta Quest." : "This page did not come over a secure address. Type the address that your computer shows.");
+$("start").onclick = async () => {
+    say(""); $("start").disabled = true; let audio = null, s = null; try { audio = new AudioContext(); } catch (e) {}
+    try { s = await xr.requestSession("immersive-ar", { requiredFeatures: ["local-floor", "plane-detection"], optionalFeatures: ["mesh-detection", "hand-tracking"] }); } catch (e) { $("start").disabled = false; if (audio) audio.close(); return say("Your room could not be asked for: " + e.message + ". Did you let the browser use your spatial data?"); }
+    try { window.flyRoom = await flyHere(s, { audio, onEnd: ({ seen, why }) => { $("start").disabled = false; $("start").textContent = "Start again"; say(seen ? "The fly is gone. Press Start again to let it back in." : why ? "No fly came: " + why + "." : "No fly came. If the headset does not know your room, go through Space Setup in its settings first."); } }); } catch (e) { $("start").disabled = false; say("It did not begin: " + e.message + "."); s.end().catch(() => {}); }
+};
+document.body.dataset.ready = "yes";
+</script>
+</body>
+</html>

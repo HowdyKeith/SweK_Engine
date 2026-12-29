@@ -132,6 +132,10 @@ export const VENDORED = Object.freeze([
       upstream: "https://github.com/william-wei-zhu/opencities", pin: "0.2.1",
       note: "2026-12-29, bomber-city.html's real cities: the npm package's own bundle of its three.js loader, byte for byte. The city data is not here: it is " +
             "ODbL 1.0, fetched from opencities.dev when the page is opened, and the page shows its credit." },
+    { path: "vendor/firing-order", kind: KIND.THIRD_PARTY, spdx: "MIT", grant: GRANT.LICENCE_FILE, file: "LICENSE",
+      upstream: "https://github.com/Meenic/firing-order", pin: "e4ee040",
+      note: "2026-12-27, the engine of Avatar Town's car: five short pieces of sound the program made (tools/ship/engineBake.mjs), not the program. " +
+            "PROVENANCE.txt says how they were made and what was not taken." },
     { path: "vendor/htmx",      kind: KIND.THIRD_PARTY, spdx: "0BSD",      grant: GRANT.LICENCE_FILE, file: "LICENSE",
       upstream: "https://github.com/bigskysoftware/htmx", pin: "v2.0.10",
       note: "*** THE ONLY GENUINELY UNPAPERED ONE, AND #61's ACTUAL SUBJECT. *** The bundle carries no banner: " +

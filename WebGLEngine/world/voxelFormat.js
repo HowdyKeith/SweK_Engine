@@ -44,5 +44,6 @@ export const VOXEL = {
     WINDOW: 50,
     WINDOW_LIT: 51,
     BARK: 52,
-    LEAVES: 53
+    LEAVES: 53,
+    FRUIT: 54
 };

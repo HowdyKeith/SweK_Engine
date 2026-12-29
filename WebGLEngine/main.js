@@ -8087,6 +8087,7 @@ const xr = new XRSessionManager({
                 haptics.cancel();   // v4213 -- a scheduled pulse outliving its session is a buzz with no owner
             }
         } catch (e) { console.warn("[VR] post-chain resize:", e && e.message); }
+        if (state === "idle") { try { voxelFly.it?.left(); } catch (e) {} }   // 2026-12-29 -- the ride with the fly is over
         frameDirty.markDirty("xr:" + state);
         console.log("[VR] " + state);
         try { window._toaster?.show?.({ title: state === "active" ? "🥽 In VR" : "🥽 VR " + state, msg: state === "active" ? "headset has the frame clock" : "", type: "system", duration: 3000 }); } catch (e) {}
@@ -8184,8 +8185,12 @@ function _renderXRFrame(frame) {
             if (e.type === "select")  { try { haptics.play("trigger", e.source); } catch (_) {} }
             if (e.type === "squeeze") { try { haptics.play("grab", e.source); } catch (_) {} }
             if (e.type === "select") { try { window._onXRSelect?.(e); } catch (_) {} }
+            if (e.type === "squeeze") { try { voxelFly.it?.press("squeeze"); } catch (_) {} }   // 2026-12-29 -- riding with the fly: its lenses on or off
         }
     } catch (e) {}
+
+    // 2026-12-29 -- riding with the fly (ui/voxelFlyHere.mjs, world/flyRide.mjs): it says where you are, so nothing walks you about, and it draws the eyes itself, with the sky, the water and the creatures.
+    if (voxelFly.it?.riding) { const pose = frame.getViewerPose(xr.refSpace); try { if (pose && voxelFly.it.ride({ views, layer, head: pose.transform, stick: xrInput.moveVector("right").x, land: voxelFly.land(null, performance.now()), hz: Math.round(xr.session.frameRate || 0), hands: [...(xr.session.inputSources || [])].map((s) => { const q = s.targetRaySpace && frame.getPose(s.targetRaySpace, xr.refSpace); return q && { from: s, position: q.transform.position, orientation: q.transform.orientation }; }).filter(Boolean) })) return true; } catch (e) { if (!voxelFly.said) console.warn("[voxelFly] ride", voxelFly.said = e); } }
 
     // v4219 -- *** LOCOMOTION, WHICH IS THE THING THE COMMENT ABOVE PROMISED SINCE v4212. *** The left stick
     // walks on the floor plane relative to where the head is LOOKING (yaw only -- pitching up must not fly
@@ -16017,6 +16022,19 @@ const mazeDemo = new MazeDemo({ router, world, camera });   // v1360 — mouse a
 const dungeonDemo = new DungeonDemo({ router, world, camera });   // v1369 — explorer auto-walks a procedural dungeon
 const ambientNPCs = new AmbientNPCs({ router, world });           // v1375 — terrainNPC-role critters wander the biomes
 window.terrainNPCs = { start: (n) => ambientNPCs.start(n), stop: () => ambientNPCs.stop(), toggle: (n) => ambientNPCs.toggle(n), count: () => ambientNPCs.count() };
+// 2026-12-29 -- a fly that lives in this world, with eyes and wings (ui/voxelFlyHere.mjs, world/voxelFly.mjs). Keith: "Let's do voxel world fly too." The demo A FLY LIVES HERE lets one in; voxelFly.start() does so in whatever world is there.
+const voxelFly = { it: null, wants: false,
+    async start(n = 1) { this.wants = true; try { this.it = this.it || (await import("./ui/voxelFlyHere.mjs")).createVoxelFlyHere({ gl, world, camera, renderer, colour: voxelColor, store: localStorage, dark: { get: () => weatherSystem.timeOfDay < 0.2 || weatherSystem.timeOfDay > 0.8, set: (yes) => window.dayNight.setTime(yes ? 0.9 : 0.35) }, others: () => ambientNPCs.npcs.map((n) => ({ x: n.x, y: n.y, z: n.z, r: 1.1 })), paused: () => !!demoManager._paused || !!demoManager._stopped, headset: { check: () => window.swekVR.check(), exit: () => window.swekVR.exit(), async enter() { const r = await window.swekVR.enter(), s = xr.session; if (r.ok && s) { try { s.addEventListener("select", (e) => voxelFly.it?.press("select", e.inputSource)); /* the session's own word: a hand without buttons pinches too */ xr.refSpace.addEventListener?.("reset", () => { voxelFly.it?.riding?.again(); }); const slow = [...(s.supportedFrameRates || [])].filter((x) => x >= 72).sort((a, b) => a - b)[0]; if (slow && s.updateTargetFrameRate) s.updateTargetFrameRate(slow).catch(() => {}); } catch (e) {} } return r; } } }); if (this.wants) this.it.start(n); } catch (e) { console.warn("[voxelFly]", e); } },
+    stop() { this.wants = false; if (this.it) this.it.stop(); }, draw() { if (this.it && !_stageHidesBackground()) this.it.draw(); },
+    /** The land from where the fly is, for its normal picture and the camera on its back: as a satellite screen of the TV wall is drawn, and the creatures and the sky with it. */
+    land(visible, t) {
+        let all = null; const near = (chunks, c, r) => chunks.filter((k) => Math.hypot(k._cwx - c.x, k._cwz - c.z) < r);
+        return (cam, viewport, less = 0) => { /* less: how much of the land a headset that does not keep up leaves out (createPace in world/flyRide.mjs), and the haze comes nearer to hide where it ends */ const was = [renderer.farGround, renderer.fogNear, renderer.fogFar]; if (less) { renderer.farGround = null; renderer.fogFar = less > 1 ? 62 : 106; renderer.fogNear = 0.47 * renderer.fogFar; cam.under = 1; } visible = visible || world.getVisibleChunks();
+            try { renderer.render(less > 1 ? near(visible, cam.position, 80) : visible, cam, { viewport }); } finally { if (less) [renderer.farGround, renderer.fogNear, renderer.fogFar] = was; } if (entityRenderer) { all = all || _overGround(_filterStageEntities(renderBridge.getVisibleEntities())); const meshed = entityMeshRenderer.render(all, cam); entityRenderer.render(all.filter((e) => !meshed.has(e.id)), cam); } skyRenderer.render(cam); waterRenderer.render(cam, t / 1000); };
+    },
+    sight(visible, t) { if (this.it && !_stageHidesBackground()) this.it.sight(this.land(visible, t)); } };
+window.voxelFly = voxelFly;
+import("./ui/tvPeerAsk.mjs").then((m) => m.watchTvAsks()).catch(() => {});   // 2026-12-29 -- another SweK in the house asks for the TVs of this computer (ai-bridge/tvPeers.js): a card with yes and no
 window.cruise = {
     start: (opts) => cruiseDemo.start(opts || {}),
     stop:  () => cruiseDemo.stop(),
@@ -16482,6 +16500,26 @@ const DEMO_MODES = [
             ambientNPCs.start(12);
         },
         stop()  { ambientNPCs.stop(); },
+        tick(dt) { ambientNPCs.tick(dt); },
+    },
+    {
+        id: "living_fly",
+        terrain: true,            // it lives on the land
+        isolation: "quiet",
+        view: { ground: 12, z: 30, pitch: -0.25 },
+        padControls: [ { id: "along", label: "Come along" }, { id: "back", label: "Stay here" } ],
+        padAction(id) { try { voxelFly.it?.on && voxelFly.it.come(id === "along"); } catch (e) {} },
+        label: "A FLY LIVES HERE \u2014 eyes, wings and a jump",
+        hint: "flies with a fly's reflex and 750 lenses an eye sit on walls, meet at food, sleep at night and watch you",
+        controls: [
+            "WASD + mouse \u2014 fly around; run at it and it is off, from any side",
+            "The panel shows what one of them sees; \u201cNext fly\u201d goes to another, \u201cCome along\u201d takes you with it",
+            "Put food down and they gather. At night they sleep",
+            "The fly's eyes can go to a Roku or Chromecast from the panel",
+            "In a headset: ride behind it, or look out through its eyes",
+        ],
+        start() { ambientNPCs.start(6); if (weatherSystem.timeOfDay < 0.2 || weatherSystem.timeOfDay > 0.7) window.dayNight.setTime(0.3); /* they sleep at night: it begins by day */ voxelFly.start(4); },
+        stop()  { voxelFly.stop(); ambientNPCs.stop(); },
         tick(dt) { ambientNPCs.tick(dt); },
     },
     {
@@ -17929,7 +17967,7 @@ const DEMO_PLATFORMS = (() => {
     const PCONLY = ["pc"];                          // needs keyboard / mouse / mic
     const m = {};
     const set = (ids, plat, note) => ids.forEach(id => { m[id] = { plat, note }; });
-    set(["world", "kaiju", "real_terrain", "ogre", "architecture", "boids", "life", "lorenz", "cruise", "rigtest", "robot", "nrc", "flow", "ovm", "p3d", "mol", "mto", "wnd", "showcase", "engine_saga", "resume_fx"],
+    set(["world", "kaiju", "real_terrain", "ogre", "architecture", "boids", "living_fly", "life", "lorenz", "cruise", "rigtest", "robot", "nrc", "flow", "ovm", "p3d", "mol", "mto", "wnd", "showcase", "engine_saga", "resume_fx"],
         ALL, "Auto-plays \u2014 watch on any device; steer with the phone's analog stick. Heavy scenes (kaiju+terrain) tax a phone GPU.");
     set(["fps", "fp_control", "voice_lab", "build_viewer", "dealer_choice"],
         PCONLY, "Needs keyboard / mouse (voice lab uses the mic) \u2014 PC.");
@@ -30522,7 +30560,7 @@ function loop(t, xrFrame) {
     // v332 — chunk streaming. Cheap early-return when disabled, and while a stage hides the ground.
     chunkStreamer.tick(!_stageHidesBackground());
     renderer.farGround = _hillsShown() ? farGround : null;
-    if (renderer.farGround) farGround.update(camera.position);
+    if (renderer.farGround && !(voxelFly.it?.pace?.level > 0)) farGround.update(camera.position);   // a headset that draws none of it builds none
 
     // v430 — spread hydraulic-erosion tile generation across frames,
     // ahead of the camera, so crossing into a new 128-unit tile no longer
@@ -31551,6 +31589,7 @@ function loop(t, xrFrame) {
         }
     }
     profEnd("renderPrep");
+    try { voxelFly.sight(visible, t); } catch (e) {}   // 2026-12-29 -- what the fly that lives here sees, as a picture
 
     if (tvWall.isActive()) {
         // Multi-cell render. Clear once for the whole canvas, then each
@@ -31632,6 +31671,7 @@ function loop(t, xrFrame) {
         // v876 — magic carpet (singleton; renders if magicCarpet.mount() was called)
         try { window.magicCarpetMain?.update?.(); } catch (e) {}
         try { window.magicCarpetMain?.drawOverlays?.(camera.viewProj, gl); } catch (e) {}
+        try { voxelFly.draw(); } catch (e) {}   // 2026-12-29 -- the fly that lives here
         // v796 — beam ribbons. Iterate kaijuManager._activeBeams (set by camera
         // while LMB held + beam attack). Skipped when no entries.
         try {
@@ -31909,6 +31949,7 @@ function loop(t, xrFrame) {
         // v876 — magic carpet (singleton; renders if magicCarpet.mount() was called)
         try { window.magicCarpetMain?.update?.(); } catch (e) {}
         try { window.magicCarpetMain?.drawOverlays?.(camera.viewProj, gl); } catch (e) {}
+        try { voxelFly.draw(); } catch (e) {}   // 2026-12-29 -- the fly that lives here
         // v796 — beam ribbons. Iterate kaijuManager._activeBeams (set by camera
         // while LMB held + beam attack). Skipped when no entries.
         try {

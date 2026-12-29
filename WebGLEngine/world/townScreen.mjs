@@ -21,17 +21,17 @@ export function fitIn(w, h, W = SCREEN.wide, H = SCREEN.high) { if (!(w > 0 && h
 export const loudAt = (d) => (d >= 60 ? 0 : (1 / (1 + (Math.max(0, d - 6) / 11) ** 2)) * Math.min(1, (60 - d) / 15));
 
 /** What can be on it. live: it shows what is happening now, so a red light burns. */
-export const SHOWS = Object.freeze({ webcam: { yours: "Your webcam", theirs: "webcam", live: true }, window: { yours: "Your window", theirs: "window", live: true }, film: { yours: "Your film", theirs: "film", live: false }, pinball: { yours: "A brain plays pinball", theirs: "pinball", live: false } });
+export const SHOWS = Object.freeze({ webcam: { yours: "Your webcam", theirs: "webcam", live: true }, window: { yours: "Your window", theirs: "window", live: true }, film: { yours: "Your film", theirs: "film", live: false }, pinball: { yours: "A brain plays pinball", theirs: "pinball", live: false }, quake: { yours: "A fly in Quake", theirs: "fly in Quake", live: false }, doom: { yours: "A fly in Doom", theirs: "fly in Doom", live: false } });
 export const isShow = (w) => Object.hasOwn(SHOWS, w);
 /** 2026-12-25 -- whether what is on it may be in a picture that goes to everybody, on YouTube or Twitch: a game always; what else is yours, once you have said so; what a friend shows, never. */
 export const forAll = ({ mine = null, theirs = null } = {}, allowed = false) => (mine ? mine.what === "pinball" || allowed === true : !theirs);
 const count = (n) => (n === 1 ? "1 friend is" : `${n} friends are`);
 /**
- * What the board under the picture says, and the page's panel: { title, small, live }. mine: { what, name, paused, shared, taken } or null, taken being the name of whoever is showing something to
+ * What the board under the picture says, and the page's panel: { title, small, live }. mine: { what, two, duel, name, paused, shared, taken } or null, taken being the name of whoever is showing something to
  * everybody already. theirs: { name, what, way } or null, way being "" while it is on its way, "direct", "slow" or "lost". seen: how many friends are being sent yours.
  */
 export function sayBoard({ mine = null, theirs = null, seen = 0 } = {}) {
-    if (mine) return { title: mine.what === "film" && mine.name ? mine.name : SHOWS[mine.what].yours, live: SHOWS[mine.what].live, small: (mine.paused ? "Paused. " : "") + (!mine.shared ? "Only you can see it." : mine.taken ? `${mine.taken} is showing something to everybody, so only you can see yours.` : seen ? `${count(seen)} watching.` : "Friends can see it.") };
+    if (mine) return { title: (mine.what === "film" && mine.name ? mine.name : mine.duel ? mine.duel.says || `Fly against fly in Quake, ${mine.duel.score.join(" to ")}` : mine.two ? "Two flies in Quake" : SHOWS[mine.what].yours) + (mine.fly ? ", through a fly's eyes" : ""), live: SHOWS[mine.what].live, small: (mine.paused ? "Paused. " : "") + (!mine.shared ? "Only you can see it." : mine.taken ? `${mine.taken} is showing something to everybody, so only you can see yours.` : seen ? `${count(seen)} watching.` : "Friends can see it.") };
     if (theirs) return { title: `${theirs.name}'s ${SHOWS[theirs.what].theirs}`, live: SHOWS[theirs.what].live, small: theirs.way === "direct" ? "" : theirs.way === "slow" ? "It comes through SweK, a few pictures a second and without sound." : theirs.way === "lost" ? "It does not arrive." : "It is on its way\u2026" };
     return { title: "The big screen", small: "Nothing is on.", live: false };
 }

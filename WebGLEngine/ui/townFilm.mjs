@@ -43,9 +43,9 @@ export function createFriendCameras(scene, ground) {
         for (const [b, w] of here) { let c = all.get(b); if (!c) all.set(b, c = createFilmCamera(scene)); c.idle = 0; if (w.at) c.faceOf(b, face); c.step(dt, { way: w.way, body: b, heading: b.head, pitch: 0, zoom: 0.1, look: w.at ? face : null, at: w.at, ground: w.at ? ground(w.at.x, w.at.z) : 0 }); }
     } };
 }
-/** This computer's own voice (/tts/speak), played where a film can hear it. say() gives { stop }, or null where there is none, and then asks no more for a minute. */
+/** This computer's own voice (/tts/speak), played where a film can hear it. say() gives { stop }, or null where there is none; out(): what else than the town's own sound it is played into, or null; and then asks no more for a minute. */
 export function createOwnVoice(noise, { play = () => import("./mouthLevel.mjs"), now = Date.now } = {}) {
-    let until = 0; return { async say(text, { onLevel, onEnd }) { if (now() < until) return null; try { const j = await post("/tts/speak", { text, wav: true, live: true }); if (!j.ok || !j.wav) throw new Error(j.error || "no voice"); noise.start(); return await (await play()).playMeasured(j.wav, { context: noise.context, out: noise.out, onLevel, onEnd }); } catch (e) { until = now() + 60000; return null; } } };
+    let until = 0; return { async say(text, { onLevel, onEnd, out = null }) { if (now() < until) return null; try { const j = await post("/tts/speak", { text, wav: true, live: true }); if (!j.ok || !j.wav) throw new Error(j.error || "no voice"); noise.start(); return await (await play()).playMeasured(j.wav, { context: noise.context, out: (out && out()) || noise.out, onLevel, onEnd }); } catch (e) { until = now() + 60000; return null; } } };
 }
 
 const el = (tag, more = {}, ...kids) => { const { cls, on, ...rest } = more, e = Object.assign(document.createElement(tag), rest); if (cls) e.className = cls; for (const [k, f] of Object.entries(on || {})) e.addEventListener(k, f); e.append(...kids); return e; };
@@ -113,7 +113,7 @@ export function createTownFilm({ scene, renderer, panel, button, tvButton = null
     addEventListener("beforeunload", (e) => { if (rec || (clip && !clip.safe)) e.preventDefault(); });
     // ---- the TV
     const trying = async (what, f) => { if (busy) return; busy = what; paint(); try { await f(); } catch (e) { tell(String((e && e.message) || e)); } busy = ""; paint(); };
-    let named = (to) => String(to); const which = async (t, by) => { tell("Looking for TVs on this network\u2026"); const to = await t.pickTv(by, { several: true, roku: true }); if (t.nameOf) named = t.nameOf; if (!to) tell(""); return to; }, called = (to) => named(to), open = (s) => { link.hidden = !(local && s && s.playerUrl); if (!link.hidden) { link.href = s.playerUrl; link.textContent = "Open the player"; } };
+    let named = (to) => String(to); const which = async (t, by, others = false) => { tell("Looking for TVs on this network\u2026"); const to = await t.pickTv(by, { several: true, roku: true, others }); if (t.nameOf) named = t.nameOf; if (!to) tell(""); return to; }, called = (to) => named(to), open = (s) => { link.hidden = !(local && s && s.playerUrl); if (!link.hidden) { link.href = s.playerUrl; link.textContent = "Open the player"; } };
     const isOn = (s) => s && (s.state === "playing" || s.state === "starting"), whyOf = (s) => (s.error && s.error.message) || "no reason was given", both = (l) => named(l.flatMap((s) => s.to));
     /** Follows what is on the TV, or on each of several, until it is over. `failed` are those that would not take it. A Roku opens its channel first, and says so until it plays. */
     function follow(t, sessions, to, how, failed = []) {
@@ -144,7 +144,7 @@ export function createTownFilm({ scene, renderer, panel, button, tvButton = null
     }
     /** out: what the form for everybody gave, or null for a TV alone. From here on it counts as public, before the service has answered. */
     const goLive = (out = null) => trying("live", async () => {
-        const t = await tv(); let to = null; if (!out || out.tv) { to = await which(t, out ? everybody : lively); if (!to) return out ? tell("Nothing went out. Without a TV, leave the tick for one empty.") : undefined; } else if (t.nameOf) named = t.nameOf; if (out) { to = to ? [out.to, ...[].concat(to)] : out.to; pub = { ...out, on: false }; }
+        const t = await tv(); let to = null; if (!out || out.tv) { to = await which(t, out ? everybody : lively, true); if (!to) return out ? tell("Nothing went out. Without a TV, leave the tick for one empty.") : undefined; } else if (t.nameOf) named = t.nameOf; if (out) { to = to ? [out.to, ...[].concat(to)] : out.to; pub = { ...out, on: false }; }
         if (!way) use("hand"); tell(`${out ? "Calling" : "Asking"} ${called(to)}\u2026`); big(); if (pub) { /* the picture from before the press may hold what is not for everybody, and it would go out first */ g.fillStyle = "#000"; g.fillRect(0, 0, shown.width, shown.height); } const calling = (live = { stats: () => ({}) }); paint(); let l; try { const track = sound(); l = await t.startLive(to, { canvas: shown, fps: 30, bitrate: out ? out.bits : SIZES[size.value].bits, title: "Avatar Town, live", audio: track.length > 0, audioStream: track.length ? new MediaStream(track) : null }); } catch (e) { if (live !== calling) return; live = pub = null; little(); hush(); throw new Error(`${called(to)} did not take it: ${(e && e.message) || e}.`); }
         if (live !== calling) return l.stop();   // the camera was put away while a TV still asked for its PIN: then it does not begin after all, and least of all without its covers
         live = l; open(l.stats().sessions.find((s) => s.playerUrl)); onAir(t, l);

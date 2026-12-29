@@ -54,7 +54,7 @@ async function state() {
     const c = load(); if (!c.ip) return { ok: false, error: "no WLED device configured" };
     try {
         const r = await fetch(`http://${c.ip}/json/state`, { signal: _timeout(4000) }); if (!r.ok) return { ok: false, error: "http " + r.status }; const j = await r.json(), seg = Array.isArray(j.seg) ? j.seg[0] : null;
-        return { ok: true, on: !!j.on, bri: Number.isFinite(j.bri) ? j.bri : 255, col: seg && Array.isArray(seg.col) && Array.isArray(seg.col[0]) ? seg.col[0].slice(0, 3) : null };
+        return { ok: true, on: !!j.on, bri: Number.isFinite(j.bri) ? j.bri : 255, len: seg && Number.isFinite(seg.len) ? seg.len : seg && seg.stop > seg.start ? seg.stop - seg.start : 0, col: seg && Array.isArray(seg.col) && Array.isArray(seg.col[0]) ? seg.col[0].slice(0, 3) : null };
     } catch (e) { return { ok: false, error: (e && e.message) || "unreachable" }; }
 }
 
@@ -62,7 +62,7 @@ const clamp = (n, hi = 255) => Math.max(0, Math.min(hi, n | 0));
 
 function setColor(rgb, bri) {
     const col = Array.isArray(rgb) ? rgb.slice(0, 3).map(n => clamp(n)) : [255, 255, 255];
-    const st = { on: true, seg: [{ col: [col] }] };
+    const st = { on: true, seg: [{ frz: false, col: [col] }] };   // 2026-12-29: frz, for a strip that strip() has stopped
     if (typeof bri === "number") st.bri = clamp(bri);
     return _post(st);
 }
@@ -79,7 +79,13 @@ function setEffect(d = {}) {
     return _post(st);
 }
 
+// 2026-12-29 -- several colours side by side along the first segment, for a game that says from which side danger comes (ui/flyLight.mjs): WLED's own "individual LED control". It stops the strip's effect until a colour is set or it is turned off.
+async function strip(cols) {
+    const s = await state(); if (!s.ok) return s; if (!s.len) return { ok: false, error: "this strip does not say how long it is" }; const at = (k) => Math.round((k * s.len) / cols.length);
+    return _post({ on: true, seg: [{ i: cols.flatMap((c, k) => (at(k + 1) > at(k) ? [at(k), at(k + 1), c.slice(0, 3).map((n) => clamp(n).toString(16).padStart(2, "0")).join("").toUpperCase()] : [])) }] });
+}
+
 function power(on) { return _post({ on: !!on }); }
 function raw(stateObj) { return _post(stateObj && typeof stateObj === "object" ? stateObj : {}); }
 
-module.exports = { getConfig, setConfig, info, state, setColor, setEffect, power, raw };
+module.exports = { getConfig, setConfig, info, state, setColor, setEffect, strip, power, raw };

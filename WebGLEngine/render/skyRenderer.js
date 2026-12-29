@@ -36,6 +36,7 @@ uniform mat4 uInvViewProj;
 uniform vec3 uCamPos;
 uniform vec3 uSunDir;       // normalized
 uniform vec3 uHorizonColor; // warm
+        uniform float uUnder;   // how bright it is under the horizon: 0.55, or 1 where the haze ends the land (2026-12-29, a headset that draws less of it)
 uniform vec3 uZenithColor;  // cool
 uniform vec3 uSunColor;     // disc + glow tint
 
@@ -144,7 +145,7 @@ void main() {
         // Below-horizon: pull toward darker ground tone (avoids stark
         // black when looking down on a clear sky)
         float below = smoothstep(0.0, -0.3, ray.y);
-        col = mix(col, uHorizonColor * 0.55, below);
+        col = mix(col, uHorizonColor * uUnder, below);
 
         // Round 137 — time-of-day stars. When the sun is below the
         // horizon (uSunDir.y < 0), fade stars in. Same procedural
@@ -287,6 +288,7 @@ export class SkyRenderer {
         this.uCamPos        = gl.getUniformLocation(this.program, "uCamPos");
         this.uSunDir        = gl.getUniformLocation(this.program, "uSunDir");
         this.uHorizonColor  = gl.getUniformLocation(this.program, "uHorizonColor");
+        this.uUnder  = gl.getUniformLocation(this.program, "uUnder");
         this.uZenithColor   = gl.getUniformLocation(this.program, "uZenithColor");
         this.uSunColor      = gl.getUniformLocation(this.program, "uSunColor");
 
@@ -417,14 +419,14 @@ export class SkyRenderer {
         gl.useProgram(this.program);
         const cullWasEnabled = gl.isEnabled(gl.CULL_FACE);
         if (cullWasEnabled) gl.disable(gl.CULL_FACE);
-        const oldDepthFunc = gl.getParameter(gl.DEPTH_FUNC);
+        const oldDepthFunc = camera.depthFunc ?? gl.getParameter(gl.DEPTH_FUNC);   // 2026-12-29 -- a headset's camera knows it (ui/voxelFlyHere.mjs): asking makes the page wait for the graphics card, twice a picture
         gl.depthFunc(gl.LEQUAL);
         gl.depthMask(false);
 
         gl.uniformMatrix4fv(this.uInvViewProj, false, this._invMVP);
         gl.uniform3f(this.uCamPos, camera.position.x, camera.position.y, camera.position.z);
         gl.uniform3fv(this.uSunDir, this.sunDir);
-        gl.uniform3fv(this.uHorizonColor, this.horizonColor);
+        gl.uniform3fv(this.uHorizonColor, this.horizonColor); gl.uniform1f(this.uUnder, camera.under ?? 0.55);
         gl.uniform3fv(this.uZenithColor,  this.zenithColor);
         gl.uniform3fv(this.uSunColor,     this.sunColor);
 

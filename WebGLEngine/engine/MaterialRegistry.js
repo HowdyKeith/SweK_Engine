@@ -85,6 +85,7 @@ export class MaterialRegistry {
             [51, [1.00, 0.78, 0.36], "WINDOW_LIT"],
             [52, [0.34, 0.24, 0.15], "BARK"],
             [53, [0.20, 0.46, 0.18], "LEAVES"],
+            [54, [0.86, 0.13, 0.20], "FRUIT"],
         ];
         for (const [id, rgb, name] of defaults) {
             this._colors.set(id, rgb);

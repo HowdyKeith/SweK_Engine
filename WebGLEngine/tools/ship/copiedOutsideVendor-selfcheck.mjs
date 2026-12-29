@@ -186,12 +186,13 @@ console.log("\n3. *** A POINTER IS NOT AN INCLUSION: what the copies carried bef
     // ship until the slow gates were read (brain/SLOW_POOL_READ_2026-12-22.md): it is over the quick sweep's budget and the ship's after-verdict plan did not name it.
     // 2026-12-24 -- thirty-nine: vendor/handcraft/LICENSE, vendor/emotes/LICENSE and vendor/visi/LICENSE (all MIT) arrived with the hand motions and the avatars merged for v4952, under vendor/ and in
     // world/vendoredLicences.mjs. The merge also brought two files that carry a notice outside vendor/ (brain/flyPlume.mjs, tools/plumeOctaveRef.m): registered as noticeInFile, so they are not in this count.
-    // 2026-12-29 -- forty-two: vendor/opencities/LICENSE, THIRD-PARTY.md (three.js authors' notice) and DATA-LICENSE.md (which quotes the notice of a data source), all byte for byte from the package, arrived with
+    // 2026-12-27 -- forty: vendor/firing-order/LICENSE (Meenic/firing-order, MIT), beside the sound of the town's car.
+    // 2026-12-29 -- forty-three: vendor/opencities/LICENSE, THIRD-PARTY.md (three.js authors' notice) and DATA-LICENSE.md (which quotes the notice of a data source), all byte for byte from the package, arrived with
     // bomber-city.html, under vendor/ and in world/vendoredLicences.mjs.
     ok("the tree held " + preexisting.length + " MIT permission notices (15 before v4263, plus vendor/three-webgpu at v4319, vendor/three-webgpu-r185 at v4805, vendor/web-ocean at v4880, vendor/snowflow at v4895, vendor/smaa at v4933, vendor/atlantis and vendor/abyssal-garden at v4939, and vendor/hyparquet and vendor/hyparquet-compressors at v4950), quoters and in-file copies aside",
-        preexisting.length === 42, preexisting.join(" ").slice(0, 120) + "...");
-    ok("*** and 41 of those 42 are under vendor/ -- the 42nd is a packaged dependency, not engine code ***",
-        underVendor.length === 41 && preexisting.filter((f) => !f.startsWith("vendor/")).join("") ===
+        preexisting.length === 43, preexisting.join(" ").slice(0, 120) + "...");
+    ok("*** and 42 of those 43 are under vendor/ -- the 43rd is a packaged dependency, not engine code ***",
+        underVendor.length === 42 && preexisting.filter((f) => !f.startsWith("vendor/")).join("") ===
         "tools/strict-libm-pkg/LICENSE",
         underVendor.length + " under vendor/, plus " + preexisting.filter((f) => !f.startsWith("vendor/")).join(" "));
     ok("  so NO engine-source copy outside vendor/ carried one",

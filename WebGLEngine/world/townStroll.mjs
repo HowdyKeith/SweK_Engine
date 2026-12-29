@@ -11,7 +11,7 @@
 "use strict";
 import * as THREE from "../vendor/three/three.module.js"; import { armsOf, reach, reachOf, sideOf, turn } from "./townReach.mjs";
 
-const CALF = /calf|shin|lower_?leg|(?<!up_?|upper_?)leg(?![a-z])/i, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), soft = (k) => { const q = clamp(k, 0, 1); return q * q * (3 - 2 * q); }, mix = (a, b, k) => a + (b - a) * k, TAU = 2 * Math.PI;
+export const CALF = /calf|shin|lower_?leg|(?<!up_?|upper_?)leg(?![a-z])/i, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), soft = (k) => { const q = clamp(k, 0, 1); return q * q * (3 - 2 * q); }, mix = (a, b, k) => a + (b - a) * k, TAU = 2 * Math.PI;
 /** The legs of a figure: { l, r }, each { upper, fore, hand } (thigh, calf and foot, by the names townReach's solver uses) and toes, or null. */
 export function legsOf(root) { const out = { l: null, r: null }; root.traverse((o) => { if (!o.isBone || !CALF.test(o.name) || /twist|roll|target|pole|ik$/i.test(o.name)) return; const side = sideOf(o.name); if (!side || out[side] || !o.parent || !o.parent.isBone) return; const foot = o.children.find((c) => c.isBone && !/twist|roll/i.test(c.name)); if (foot) out[side] = { upper: o.parent, fore: o, hand: foot, side, toes: foot.children.find((c) => c.isBone) || null }; }); return out; }
 /** How legs of `leg` metres go at v metres a second: the stride (two steps) in metres, the part of it each foot is on the ground, how much of it is running (0 to 1), and strides a second. */
