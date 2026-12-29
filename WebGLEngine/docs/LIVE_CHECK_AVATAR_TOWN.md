@@ -132,6 +132,10 @@ Needs: steps 4 and 7 working.
 - [ ] With **Only one TV at a time** ticked choose a second TV: it takes the picture over. Without the tick both have it. **Stop** beside a name stops that one.
 - [ ] Go from **Fly in Quake** to **Fly in Doom** with the TV on: it shows a card for a moment and then the next game. Go to another tab: it runs on.
 
+- [ ] In SweK itself (not the town) choose the demo **A FLY LIVES HERE**. A fly flies about, sits on the ground and on steep sides, and walks. The panel shows what it sees. Creep up on it and run at it: it should be off when you are about three blocks away.
+- [ ] Press **Come along**: does the camera follow it smoothly? Do its legs stand on the ground? It flies through the trees, which are only painted: note whether that bothers you.
+- [ ] Press **The fly's eyes on my TV** there too.
+
 ## 11. A friend on another computer
 Needs: a second computer, first on your own network. For someone further away, open a tunnel on the front page first.
 - [ ] Press **Invite friends** and open the link on the other computer. You see each other walk.
