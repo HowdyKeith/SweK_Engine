@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "e66b74addaf7ed93ea2883b15f5a755135503ef7",
+ "head": "1cee2165fa42e65b609f36128667581b7d5824f4",
  "bodies": {
   "abyssal-garden": [
    {
@@ -704,7 +704,7 @@
    {
     "path": "server.html",
     "bytes": 986331,
-    "sha": "e66b74addaf7ed93ea2883b15f5a755135503ef7"
+    "sha": "1cee2165fa42e65b609f36128667581b7d5824f4"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -1328,7 +1328,7 @@
    {
     "path": "tools/ship/bomberCity-selfcheck.mjs",
     "bytes": 12856,
-    "sha": "a3298d1669d59b83a2d443422a2b9eb21552575a"
+    "sha": "1cee2165fa42e65b609f36128667581b7d5824f4"
    }
   ],
   "openultron": [
@@ -2060,7 +2060,7 @@
    {
     "path": "server.html",
     "bytes": 986331,
-    "sha": "e66b74addaf7ed93ea2883b15f5a755135503ef7"
+    "sha": "1cee2165fa42e65b609f36128667581b7d5824f4"
    },
    {
     "path": "shipavatar.html",
@@ -2195,7 +2195,7 @@
    {
     "path": "tools/ship/bomberCity-selfcheck.mjs",
     "bytes": 12856,
-    "sha": "a3298d1669d59b83a2d443422a2b9eb21552575a"
+    "sha": "1cee2165fa42e65b609f36128667581b7d5824f4"
    },
    {
     "path": "tools/ship/bomberModels-selfcheck.mjs",

@@ -3,9 +3,9 @@
  "ticks": 400,
  "dt": 0.25,
  "today": "2026-09-01",
- "hash": "f397873a",
+ "hash": "bd2d29da",
  "tick": 400,
- "engine": "node v22.24.0 (V8)",
- "written": "2026-12-26T01:41:46.420Z",
+ "engine": "node v22.23.5 (V8)",
+ "written": "2026-12-29T20:10:28.952Z",
  "note": "the state hash of a fresh git economy (history on) after 400 quarter-day ticks from seed 7; another browser that prints the same string has run the same integers"
 }
