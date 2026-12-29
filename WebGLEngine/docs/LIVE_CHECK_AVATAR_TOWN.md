@@ -159,7 +159,9 @@ Needs: your own Skyrim, Fallout 3, New Vegas or Fallout 4, in a window or border
 - [ ] Click in another window: nothing is pressed there. That is also how you take the game back.
 - [ ] If the view does not turn at all, the game does not hear it. If the game runs as administrator, start SweK as administrator too, and try again. Note what the panel says.
 
-- [ ] New Vegas in the open rebuild: put a release of NVForever (github.com/LootJunkieAzza/NVForever) in `.swek\nvforever` in your user folder, and start it once by hand so that it asks where your Fallout: New Vegas is. It needs the game with all its add-ons.
+- [ ] New Vegas in the open rebuild: **Big screen**, **Fly in New Vegas**, then **Set up New Vegas**. SweK fetches NVForever (155 MB), checks it, unpacks it into `.swek\nvforever` in your user folder and opens it. Windows may say it does not know the publisher: that is for you to accept or not. NVForever then asks where your game is, and the panel says which folder to choose. Is it the right one?
+- [ ] When NVForever shows its main menu, press **Go to Goodsprings**. If it asks for the game again, note that. Its makers ask for version 1.4.0.525 with all add-ons.
+- [ ] If the setup does not work: put a release of NVForever (github.com/LootJunkieAzza/NVForever) in that folder by hand and start it once.
 - [ ] Then **Big screen**, **Fly in New Vegas**. It starts in a window of its own, in Goodsprings. Press **Choose its window** and pick it, then **Let it press keys**, and click in the game. If it shows too few pictures a second for the fly, the panel says so and how many: note the number.
 
 ## 14. The fly flies in Skyrim or Fallout

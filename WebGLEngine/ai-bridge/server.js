@@ -2156,7 +2156,7 @@ const goveeBridge = require("./goveeBridge.js");         // v1286 — Govee clou
 const townHome = require("./townHome.js").createTownHome({ ha: haBridge, govee: goveeBridge, wled: wledBridge, rgb: rgbBridge });   // 2026-12-24 -- /town/home: the owner's real lamps, in one plain list
 const flyKeys = require("./gameKeys.js").createGameKeys();   // 2026-12-27 -- /town/flykeys: the fly of the big screen presses a movement key in the owner's game
 const quakeHost = require("./quakeHost.js").createQuakeHost();   // 2026-12-27 -- /quake/: WebQuake from ~/.swek/quake, for a fly to live in
-const nvForever = require("./nvForeverHost.js").createNvForever();   // 2026-12-28 -- /town/newvegas: starts the NVForever of the owner's, for the fly to walk in
+const nvForever = require("./nvForeverHost.js").createNvForever(); nvForever.setup = require("./nvForeverSetup.js").createSetup({ host: nvForever });   // 2026-12-28 -- /town/newvegas: starts the NVForever of the owner's, for the fly to walk in
 const doomHost = require("./doomHost.js").createDoomHost();   // 2026-12-27 -- /doom/: doom.wasm from ~/.swek/doom, for the same fly
 const phoneDoor = require("./phoneDoor.js").createPhoneDoor({ near: () => lanBaseUrl(), mine: (r) => _isLocalReq(r) || _isLan(r) });   // 2026-12-28 -- https for one page, half an hour at a time: a phone that taps the corners of the owner's room
 const townScan = require("./townScan.js").createTownScan();   // 2026-12-27 -- /town/scan: a video of the owner's room, made into a 3D room by recon3d on this computer

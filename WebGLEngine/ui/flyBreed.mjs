@@ -11,6 +11,8 @@
 // MEASURED 2026-12-28 in LibreQuake's arenas, eyes shut and nothing drawn, or it would have taken a day: three lines of 20 to 25 generations, 533 matches in all. How many shots the champion was ahead of the plain fly, by quarters of
 // each line: -0.4, -0.1, 0.6, 1.3 (give or take 0.3 to 0.4): in the first quarter 6 matches won and 9 lost, in the last 13 and 2. What they learn is above all to take their time and hit: of a pool with every habit by itself the hasty one won 2 of
 // 31 matches; long bursts may help a little, and for the others 80 matches were too few to tell. A first try began with the cup's own four, who shoot well already, and went nowhere in 67 generations: so the first here are beginners.
+// WITH EYES OPEN, against the same plain fly (2026-12-29, the last champions of those three lines beside three beginners). DOOM, the arena the town makes, 147 matches of a minute: the bred ones 0.55 ahead (give or take 0.18; 37 won, 14 lost), the beginners
+// 0.09 behind (0.18; 26 won, 31 lost). So what they learned in Quake without looking holds in Doom when they look. QUAKE, 44 matches: bred 0.05 (0.20), beginners 0.13 (0.13): no difference seen, but a match ends about 1:1 there and 44 are too few to tell.
 // ONE MATCH IS MOSTLY LUCK: a line that goes up over many generations says something, a step up says nothing. ui/flyQuake.js plays it (its page's address has "-breed"). Pure. Gate: tools/ship/flyBreed-selfcheck.mjs.
 "use strict";
 /** What a habit may be: [least, most, how far a small change goes]. */

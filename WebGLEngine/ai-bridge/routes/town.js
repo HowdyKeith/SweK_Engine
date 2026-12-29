@@ -140,7 +140,8 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
     }
     if (vegas && (u === "/town/newvegas" || u.startsWith("/town/newvegas/"))) {   // 2026-12-28 -- starts a program on this computer: the owner only, and no other site
         if (!scanOwner(req) || !fromHere(req)) { req.resume(); sendJson({ ok: false, error: "only the owner, on a page of this bridge" }, 403); return true; }
-        if (u === "/town/newvegas" && req.method === "GET") { sendJson(vegas.status()); return true; }
+        if (u === "/town/newvegas" && req.method === "GET") { sendJson({ ...vegas.status(), ...(vegas.setup ? { setup: vegas.setup.status() } : {}) }); return true; }
+        if (vegas.setup && (u === "/town/newvegas/setup" || u === "/town/newvegas/setup/stop") && req.method === "POST") { req.resume(); if (u.endsWith("/stop")) vegas.setup.stop().then((a) => sendJson({ ok: true, setup: a })); else sendJson({ ok: true, setup: vegas.setup.start() }); return true; }   // 2026-12-28 -- fetches it (ai-bridge/nvForeverSetup.js)
         if (u === "/town/newvegas/start" && req.method === "POST") { readJson((d) => vegas.start(String((d && d.where) || "")).then((a) => sendJson(a)).catch((e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500))); return true; }
         if (u === "/town/newvegas/stop" && req.method === "POST") { req.resume(); vegas.stop().then((a) => sendJson(a)); return true; }
         sendJson({ ok: false, error: "no such thing" }, 404); return true;
