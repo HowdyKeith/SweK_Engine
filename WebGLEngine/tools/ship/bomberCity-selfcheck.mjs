@@ -18,7 +18,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import * as C from "../../render/bomberCity.mjs";
 import { runInEngineOrigin, webgpuSkipReason } from "./webgpuHarness.mjs";
 
@@ -35,7 +35,7 @@ const PINS = Object.freeze({
 for (const [f, h] of Object.entries(PINS)) ok(`vendor/opencities/${f} is upstream's, byte for byte`, crypto.createHash("sha256").update(fs.readFileSync(path.join(ENG, "vendor", "opencities", f))).digest("hex") === h);
 ok("the directory holds those files and PROVENANCE.txt, which names each, the version and the licences", (() => { const on = fs.readdirSync(path.join(ENG, "vendor", "opencities")).sort().join(), t = read("vendor", "opencities", "PROVENANCE.txt"); return on === [...Object.keys(PINS), "PROVENANCE.txt"].sort().join() && [...Object.keys(PINS), "0.2.1", "MIT", "ODbL"].every((x) => t.includes(x)) ? true : on; })());
 ok("the MIT permission notice travels with it", /MIT License/.test(read("vendor", "opencities", "LICENSE")) && /shall be included in\s+all\s+copies/.test(read("vendor", "opencities", "LICENSE")));
-const loader = read("vendor", "opencities", "three.js"), three = await import(path.join(ENG, "vendor", "three", "three.module.js").replace(/^([A-Za-z]:)/, "file:///$1"));
+const loader = read("vendor", "opencities", "three.js"), three = await import(pathToFileURL(path.join(ENG, "vendor", "three", "three.module.js")).href);
 ok("it imports nothing but three, and every name it takes is in vendor/three; it exports loadCity", (() => { const from = [...loader.matchAll(/from\s*"([^"]+)"/g)].map((m) => m[1]), all = [...loader.matchAll(/import\s*\*\s*as\s+([\w$]+)\s+from\s*"three"/g)].map((m) => m[1]), names = [...new Set(all.flatMap((a) => [...loader.matchAll(new RegExp("(?<![\\w$.])" + a.replace(/\$/g, "\\$&") + "\\.([A-Z]\\w+)", "g"))].map((m) => m[1])))], gone = names.filter((k) => !(k in three)); return all.length > 0 && from.length === all.length && from.every((f) => f === "three") && !/import\s*\(/.test(loader) && names.length > 10 && !gone.length && /export\s*\{[^}]*\bloadCity\b[^}]*\}/.test(loader) ? true : `${[...new Set(from)]} | ${names.length} | missing ${gone}`; })());
 
 console.log(" 2 the seam");

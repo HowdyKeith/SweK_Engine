@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "a3298d1669d59b83a2d443422a2b9eb21552575a",
+ "head": "e66b74addaf7ed93ea2883b15f5a755135503ef7",
  "bodies": {
   "abyssal-garden": [
    {
@@ -26,7 +26,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1501002,
-    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
+    "sha": "e66b74addaf7ed93ea2883b15f5a755135503ef7"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -694,7 +694,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1501002,
-    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
+    "sha": "e66b74addaf7ed93ea2883b15f5a755135503ef7"
    },
    {
     "path": "clients.html",
@@ -704,7 +704,7 @@
    {
     "path": "server.html",
     "bytes": 986331,
-    "sha": "87e61bd779cc5aafef3604748456d79e5ea148a3"
+    "sha": "e66b74addaf7ed93ea2883b15f5a755135503ef7"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -1327,7 +1327,7 @@
    },
    {
     "path": "tools/ship/bomberCity-selfcheck.mjs",
-    "bytes": 12859,
+    "bytes": 12856,
     "sha": "a3298d1669d59b83a2d443422a2b9eb21552575a"
    }
   ],
@@ -1630,7 +1630,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1501002,
-    "sha": "63c5c666abe3332b3021f627ed7c5159bd060ea4"
+    "sha": "e66b74addaf7ed93ea2883b15f5a755135503ef7"
    },
    {
     "path": "aquarelle.html",
@@ -2060,7 +2060,7 @@
    {
     "path": "server.html",
     "bytes": 986331,
-    "sha": "87e61bd779cc5aafef3604748456d79e5ea148a3"
+    "sha": "e66b74addaf7ed93ea2883b15f5a755135503ef7"
    },
    {
     "path": "shipavatar.html",
@@ -2194,7 +2194,7 @@
    },
    {
     "path": "tools/ship/bomberCity-selfcheck.mjs",
-    "bytes": 12859,
+    "bytes": 12856,
     "sha": "a3298d1669d59b83a2d443422a2b9eb21552575a"
    },
    {
@@ -2205,7 +2205,7 @@
    {
     "path": "tools/ship/boundaryLint-selfcheck.mjs",
     "bytes": 26940,
-    "sha": "24bd9d8a1f9ea912f4826430299f178df2c3c595"
+    "sha": "e66b74addaf7ed93ea2883b15f5a755135503ef7"
    },
    {
     "path": "tools/ship/dogfightModels-selfcheck.mjs",
