@@ -102,3 +102,7 @@ Wins of 256 from bow, beam, stern and swarm, and of 1024 in all; the least is th
 **Expectations against the result:** readings 1, 2 and 3, forecast at 90, 96 and 93, all came, and so did at least eleven of the twelve, at 97, and the rocks taking 17 to 23 of 100 attackers, at 88.
 
 **What follows, as written before:** it is proposed that the page sets these twelve numbers when the rocks are on, with one escort beside one ship. It is Keith's call. The page is not changed.
+
+## KEITH'S CALL (2026-12-29): "Put rocks on the page"
+
+With one ship and one escort the rocks box of `space-battleship.html` sets the twelve numbers of this round, and unticking it puts back those for open space; so do the lists and a link that names the rocks and no number. The gunners are the pair's own, as before. With no escort, two or more, or a second ship, the page sets what it did. Under the navigation layer nothing is set. `tools/ship/battleshipPage-selfcheck.mjs` holds the twelve as this round's own fights.

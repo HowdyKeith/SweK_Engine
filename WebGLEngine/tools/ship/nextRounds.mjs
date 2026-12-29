@@ -6943,7 +6943,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "battleship-rocks",
-        blocker: "DONE -- read 2026-12-29 (docs/BATTLESHIP-ROCKS.md, RESULT): valid; all twelve are fair (each side wins 428 to 596 of 1024, and the least from one start is 65 of 256), the escort keeps clear of the rocks (12 to 19 of 1024 lost to one, 20 let through) and nine fights in ten have a winner. Proposed: the page sets these twelve with the rocks on, one escort beside one ship. Not on the page",
+        blocker: "DONE -- read 2026-12-29 (docs/BATTLESHIP-ROCKS.md, RESULT): valid; all twelve are fair (each side wins 428 to 596 of 1024, and the least from one start is 65 of 256), the escort keeps clear of the rocks (12 to 19 of 1024 lost to one, 20 let through) and nine fights in ten have a winner. ON THE PAGE since the same day (Keith: \"Put rocks on the page\"): the rocks box sets these twelve with one escort beside one ship, and puts back the number for open space when it is unticked",
         what: "The page sets the same seven or eight attackers with its rocks as without. In practice the rocks took about one attacker in five, and with those numbers only 3 of the twelve pairs were fair among them. With nine and with ten all twelve were.",
         how: "Registered: 48 arms at 256 seeds, no engine or page change; whether each of the twelve is fair, whether the escort keeps clear of the rocks and whether nine fights in ten have a winner, by rules written first.",
         why: "Every fair number of the page was found in open space, and the rocks box is on the page beside them.",
