@@ -8903,3 +8903,26 @@ A **late touch** is one after the first 10 s.
 - **38.3 says that after the climb it casts back to where it last smelt anything. That is so only half the time.** A turn of its eyes from across the wind leaves it facing straight up the wind, with no side to go back from, so it casts to a first side of its own, the same one all flight: 30 cm beyond where it last smelt anything if that lies on that side, 30 cm from where it is if not. The practice fly did the same, so the fly stays as it was practised; the words were wrong. Whether it would do better turning to the side of the smell is not tried here.
 - The built fly is the practice's: fed the same made-up pictures, alarms and smells, both flew the same way to a billionth of a cm in 60 flights, in which the rule came into play 377 times.
 - Nothing registered has moved, and no run of section 38 has been flown or looked at.
+
+### 38.7 RESULT (one run, 2026-12-29, `brain/flyDay-stage14g.node.json`, committed unread at 34c8c7010)
+
+120 of 120 runs, 198 minutes: 99 flown, 21 of WARY's the same as PAST's because the rule never came into play. **5 of 7 held. KNOWING IT IS PAST PAYS SUPPORTED,** with Z1 exactly on its line; the two that missed are the two that said how good the new fly would be.
+
+| id | result | what came out | how sure I was |
+|---|---|---|---|
+| Z1 | **HELD** | Touches after the first 10 s: PAST 6, WARY 9; three fewer were asked for | 74 % |
+| Z2 | **MISSED** | PAST has 6 late touches of 60; at most 3 were allowed | 88 % |
+| Z3 | **HELD** | The source: PAST 45, WARY 34 of 60; two more were asked for | 80 % |
+| Z4 | **MISSED** | PAST finds it in 45 of 60; 46 were asked for | 84 % |
+| Z5 | **HELD** | WARY finds it and PAST does not in 3 (8003, 8029, 8081); 3 were allowed | 85 % |
+| Z6 | **HELD** | The rule comes into play in 39 of 60 | 90 % |
+| Z7 | **HELD** | In the 19 of those where both find it, the middle difference is 7.15 s in PAST's favour | 85 % |
+
+**What was seen besides (not registered).**
+
+- What the rule surely buys is the source, not the touches. It gains 14 gardens (8010, 8014, 8015, 8016, 8028, 8031, 8036, 8055, 8057, 8060, 8061, 8067, 8076, 8078) and loses 3; a split at least that uneven, either way, comes up in about 1 of 100 by chance. Where both find it, PAST is sooner in 17 of 19.
+- That it touches the birch less, late, is NOT shown. In 6 gardens only WARY touches late (8014, 8015, 8031, 8055, 8067, 8072), in 3 only PAST does (8003, 8070, 8081), in 3 both do (8021, 8032, 8034); a split at least that uneven comes up in 51 of 100 by chance.
+- PAST's six late touches are of two kinds. In 8021, 8032 and 8034 the rule never came into play: the eyes last spoke 11.7 s, 1.3 s and 7.4 s before the touch, and then said nothing. In the other three it had: in 8003 the fly touched 0.5 s into its climb, its eyes silent; in 8070 they spoke 0.01 s before the touch, too late; in 8081 they turned it twice on the climb, the last time 0.02 s before. So a climb is not always clear of the crown.
+- PAST's other failures: 7 early touches, in the same seven gardens as WARY's (8013, 8027, 8045, 8069, 8073, 8079, 8083), and 2 that ran out of time without touching (8029, 8072). WARY ran out of time in 10.
+- Early and late together PAST touches in 13. In 6 of them its eyes had said nothing for over a second, or never spoke (8013, 8021, 8032, 8034, 8069, 8073); in 6 they spoke 0.3 s before the touch or less (8027, 8045, 8070, 8079, 8081, 8083); in 8003 it was 0.54 s. Either way it is seeing the tree in time that fails, more than where the fly goes afterwards.
+- The practice flattered it: late touches 0 of 24 there, 6 of 60 here. These gardens were harder for WARY too, which found the source in 34 of 40 in 37 and in 34 of 60 here. They are other gardens at the same looks, so no more is made of it.
