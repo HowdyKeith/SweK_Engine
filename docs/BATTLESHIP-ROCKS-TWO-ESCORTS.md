@@ -103,3 +103,7 @@ Wins of 256 from bow, beam, stern and swarm, and of 1024 in all; the least is th
 **Expectations against the result:** reading 1, at 94, at least eleven of the twelve, at 99, reading 3, at 94, and the rocks taking 18 to 24 of 100 attackers, at 92, came. Reading 2, at 88, did not: it was judged from 30 escorts of 3072 in practice, too few.
 
 **What follows, as written before:** it is proposed that the page sets the twelve when the rocks are on, with two escorts beside one ship, saying that a rock takes one escort in fifty. The fights are fair with those losses in them. It is Keith's call. The page is not changed.
+
+## KEITH'S CALL (2026-12-30): "Yes" to the twelve on the page
+
+With one ship and two escorts the rocks box of `space-battleship.html` sets the twelve numbers of this round, and unticking it puts back those for open space; so do the lists and a link that names the rocks and no number. The box's note says that the rocks take about one of these escorts in fifty. With three escorts or more, or a second ship, the page sets what it did. Under the navigation layer nothing is set. `tools/ship/battleshipPage-selfcheck.mjs` holds the twelve as this round's own fights.
