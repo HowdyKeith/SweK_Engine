@@ -14,5 +14,6 @@
  "commit": "abba87a58feb0748d880024b8ed09522878388ec",
  "by": "vm",
  "timeoutS": 2400,
- "note": "Speed test on the GTX 1080: distant hills, trees, large 3D scans, every demo"
+ "note": "Speed test on the GTX 1080: distant hills, trees, large 3D scans, every demo",
+ "sig": "cf3f86e31934a5a4a6e4db0b6b2cf0b73752b0da49abe418e62243118093828f"
 }
