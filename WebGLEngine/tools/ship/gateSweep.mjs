@@ -18507,6 +18507,9 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
             "tools/ship/battleshipRocksNine-selfcheck.mjs",
             "tools/ship/battleshipRocksTwoEscorts-selfcheck.mjs",
         ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "each reads the record of its own registered fights again and comes to the same answer: nine attackers are fair for the two pairs a ship alone lacked, and twelve of twelve pairs are fair with two escorts.",
     }),
 });
 
