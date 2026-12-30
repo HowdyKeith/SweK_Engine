@@ -77,7 +77,7 @@ try {
   function begin(n) {
     seed = n; over = null; way = []; seen = null; cam.at = null; marks = []; life = L.createRainLife({ units, map, wide, left, trees, values, seed, shadeHere: true });
     life.setWind(SURGE.wind); life.setTree(true); life.setCover(FLIGHT_RUNS.cover); life.setPond(true); life.setWide(true); life.setLeft(true); life.setCalm(true); life.setRain(0);
-    plan = layOut(seed, life.state.tree); fly = createSurger({ ...plan, nose: $("fly").value, eye }); life.setGuest(fly); $("next").disabled = $("again").disabled = false; scent.at = -1;
+    plan = { ...layOut(seed, life.state.tree), nose: $("fly").value }; fly = createSurger({ ...plan, eye }); life.setGuest(fly); $("next").disabled = $("again").disabled = false; scent.at = -1;
   }
   let wish = null; $("next").onclick = () => { wish = seed + 1; }; $("again").onclick = $("fly").onchange = () => { wish = seed; }; $("pause").onclick = () => { paused = !paused; $("pause").textContent = paused ? "Go on" : "Pause"; marks = []; };
   const mapC = $("map").getContext("2d"), scent = { c: document.createElement("canvas"), at: -1 }; scent.c.width = 94; scent.c.height = 80;
@@ -96,7 +96,7 @@ try {
   const tick = async () => {
     requestAnimationFrame(tick); const now = performance.now(), gone = Math.min(0.1, (now - last) / 1000); last = now; if (busy) { pace.wait(gone); return; } if (wish !== null) { const n = wish; wish = null; begin(n); } if (paused) return; if (over) { if ($("auto").checked && now - over.at > 3500) begin(seed + 1); return; }
     const n = pace.due(gone); if (!n) return; busy = true; size();
-    try { for (let i = 0; i < n && !over; i++) { const rec = await life.step(i === n - 1); seen = L.holdEye(seen, rec.values, rec.held); judge(); } if (seen) paintEye(seen); paintMap(); $("doing").textContent = saysOf(fly.S, over); marks.push([performance.now(), life.state.t]); while (marks.length > 2 && marks[marks.length - 1][0] - marks[0][0] > 2000) marks.shift(); const a = marks[0], z = marks[marks.length - 1], r = z[0] - a[0] > 300 ? 1000 * (z[1] - a[1]) / (z[0] - a[0]) : null; $("rate").textContent = `Garden ${seed}, ${life.state.t.toFixed(1)} s${r === null ? "" : r > 0.93 ? ", at real speed" : `, at ${r < 0.1 ? (100 * r).toFixed(1) : Math.round(100 * r)}% of real speed`}`; window.flyFlight = { seed, fly: $("fly").value, k: fly.S.k, mode: fly.S.mode, x: fly.S.x, y: fly.S.y, turns: fly.S.turns.length, over, ends }; }
+    try { for (let i = 0; i < n && !over; i++) { const rec = await life.step(i === n - 1); seen = L.holdEye(seen, rec.values, rec.held); judge(); } if (seen) paintEye(seen); paintMap(); $("doing").textContent = saysOf(fly.S, over); marks.push([performance.now(), life.state.t]); while (marks.length > 2 && marks[marks.length - 1][0] - marks[0][0] > 2000) marks.shift(); const a = marks[0], z = marks[marks.length - 1], r = z[0] - a[0] > 300 ? 1000 * (z[1] - a[1]) / (z[0] - a[0]) : null; $("rate").textContent = `Garden ${seed}, ${life.state.t.toFixed(1)} s${r === null ? "" : r > 0.93 ? ", at real speed" : `, at ${r < 0.1 ? (100 * r).toFixed(1) : Math.round(100 * r)}% of real speed`}`; window.flyFlight = { seed, fly: plan.nose, flower: plan.source, toward: plan.toward, wind: life.state.wind, k: fly.S.k, mode: fly.S.mode, x: fly.S.x, y: fly.S.y, turns: fly.S.turns.length, over, ends }; }
     catch (e) { paused = true; stop("The garden stopped: " + String(e.message).slice(0, 300)); } busy = false;
   };
   begin(seed); requestAnimationFrame(tick);
