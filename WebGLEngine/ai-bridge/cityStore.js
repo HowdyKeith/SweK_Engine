@@ -3,6 +3,7 @@
 // REAL PLACES, KEPT ON THIS COMPUTER (2026-12-30, the owner: "could we choose the local town by default? ... can i see my house?"), for bomber-city.html, so that a place seen once is there without the internet:
 //   file   one of OpenCities' files (359 places, free, no key; vendor/opencities). Only its two hosts, only below /places/, also after a redirect.
 //   town   the houses, roads, water and woods around a point, from OpenStreetMap's Overpass servers (ODbL): for a town that OpenCities does not have. They are busy and often refuse: each is asked in turn, twice round.
+//   height a square of ground heights (Terrain Tiles on AWS, Mapzen's; free, no key), a kilometre or more wide, for the hills of my-town.html (render/townGround.mjs).
 //   find   where an address is (OpenStreetMap's Nominatim), asked only when the owner types one.
 // It lies in ~/.swek/cities (or SWEK_CITIES). What is kept is used first; when it is older than FRESH it is asked for again, and if that fails the kept one is served as it is.
 // A town is asked for by a point rounded to about 100 m, so the servers are told the block and not the door; the door is found in the page. Every route is the owner's (the server asks that before it comes here).
@@ -13,13 +14,15 @@ const FRESH = 14 * 86400e3, BIGGEST = 150e6, HALVES = Object.freeze([600, 1000, 
 
 /** Whether an address is one of OpenCities' files. */
 function mayFetch(url) { let u; try { u = new URL(url); } catch (e) { return false; } return u.protocol === "https:" && !u.port && !u.username && !u.password && HOSTS.includes(u.hostname) && (u.hostname === "maps.opencities.dev" || /^\/places\/[\w./-]+$/.test(u.pathname)) && !u.pathname.includes(".."); }
+/** The address of a square of heights; "": there is none such. */
+function heightTile(z, x, y) { const n = [z, x, y].map((v) => (/^\d{1,6}$/.test(String(v)) ? Number(v) : NaN)); return n.every(Number.isInteger) && n[0] >= 9 && n[0] <= 14 && n[1] < 2 ** n[0] && n[2] < 2 ** n[0] ? `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${n.join("/")}.png` : ""; }
 /** The point a town is asked for by, and its box [south, west, north, east]. null: not a place, or not a size on offer. */
 function townAsk(lat, lon, half) {
     lat = Number(lat); lon = Number(lon); half = Number(half); if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 80 || Math.abs(lon) > 180 || !HALVES.includes(half)) return null;
     const la = Math.round(lat * 1000) / 1000, lo = Math.round(lon * 1000) / 1000, dy = half / M_LAT, dx = half / (M_LAT * Math.cos(la * Math.PI / 180)), f = (x) => Number(x.toFixed(5));
     return { at: [la, lo], half, box: [f(la - dy), f(lo - dx), f(la + dy), f(lo + dx)] };
 }
-function townQuery(box) { const b = `(${box.join(",")})`; return `[out:json][timeout:60];(way["building"]${b};relation["building"]["type"="multipolygon"]${b};way["highway"]${b};way["natural"~"^(water|wood|beach|coastline)$"]${b};relation["natural"="water"]${b};way["waterway"~"^(river|stream|canal)$"]${b};way["landuse"~"^(forest|grass|recreation_ground|cemetery|meadow)$"]${b};way["leisure"~"^(park|pitch|golf_course|garden)$"]${b};);out geom;`; }
+function townQuery(box) { const b = `(${box.join(",")})`; return `[out:json][timeout:60];(way["building"]${b};relation["building"]["type"="multipolygon"]${b};way["highway"]${b};way["natural"~"^(water|wood|beach|coastline)$"]${b};relation["natural"="water"]${b};node["natural"="tree"]${b};way["waterway"~"^(river|stream|canal)$"]${b};way["landuse"~"^(forest|grass|recreation_ground|cemetery|meadow)$"]${b};way["leisure"~"^(park|pitch|golf_course|garden)$"]${b};);out geom;`; }
 
 function createCityStore({ env = process.env, dir = env.SWEK_CITIES || path.join(os.homedir(), ".swek", "cities"), get = (...a) => fetch(...a), now = Date.now, wait = (ms) => new Promise((f) => setTimeout(f, ms)) } = {}) {
     const going = new Map(), nameOf = (key) => path.join(dir, crypto.createHash("sha256").update(key).digest("hex").slice(0, 40));
@@ -53,6 +56,10 @@ function createCityStore({ env = process.env, dir = env.SWEK_CITIES || path.join
             return { ok: false, code: 503, error: "OpenStreetMap's servers are busy (" + why + ")" };
         });
     }
+    function height(z, x, y) {
+        const url = heightTile(z, x, y); if (!url) return Promise.resolve({ ok: false, code: 400, error: "not a square of heights" });
+        return have("file " + url, { kind: "height", url }, async () => { const r = await get(url, { redirect: "error", headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30000) }); if (!r.ok) return { ok: false, code: 502, error: `the heights answered ${r.status}` }; const b = await body(r); return b.length > 8 && b.readUInt32BE(0) === 0x89504e47 ? { ok: true, type: "image/png", body: b } : { ok: false, code: 502, error: "the heights sent something else" }; });
+    }
     /** Where an address is: [{ name, at }]. Not kept: it is an address. */
     async function find(q) {
         q = String(q || "").trim(); if (q.length < 3 || q.length > 200) return { ok: false, code: 400, error: "type a street and a town" };
@@ -67,9 +74,10 @@ function createCityStore({ env = process.env, dir = env.SWEK_CITIES || path.join
         const u = new URL(req.url, "http://x"), q = u.searchParams, say = (code, o) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(o)); };
         const give = (p) => { p.then((r) => { if (!r.ok) return say(r.code >= 400 ? r.code : 502, { ok: false, error: r.error, after: r.after || "" }); res.writeHead(200, { "Content-Type": r.type, "Content-Length": r.body.length, "Cache-Control": "no-store", "X-From": r.from }); res.end(r.body); }).catch((e) => say(500, { ok: false, error: String((e && e.message) || e) })); return true; };
         if (u.pathname === "/city/file") return give(file(q.get("u") || "")); if (u.pathname === "/city/town") return give(town(q.get("lat") ?? NaN, q.get("lon") ?? NaN, q.get("half")));
+        if (u.pathname === "/city/height") return give(height(q.get("z"), q.get("x"), q.get("y")));
         if (u.pathname === "/city/saved") { say(200, { ok: true, dir, saved: saved() }); return true; } if (u.pathname === "/city/find") { find(q.get("q")).then((r) => say(r.ok ? 200 : r.code, r)); return true; }
         return false;
     }
-    return { file, town, find, saved, route, dir };
+    return { file, town, height, find, saved, route, dir };
 }
-module.exports = { createCityStore, mayFetch, townAsk, townQuery, HOSTS, HALVES, FRESH };
+module.exports = { createCityStore, mayFetch, heightTile, townAsk, townQuery, HOSTS, HALVES, FRESH };

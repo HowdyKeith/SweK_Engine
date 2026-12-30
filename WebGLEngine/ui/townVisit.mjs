@@ -1,0 +1,47 @@
+// WebGLEngine/ui/townVisit.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/townVisit-selfcheck.mjs.
+//
+// WALK, DRIVE, OR BE SHOWN ROUND (2026-12-30, the owner: "walking through my own town, can that be auto toured?"): the camera, the keys and the words of my-town.html; the sums are world/townVisit.mjs's.
+//   walk   arrows or WASD, Shift runs, drag to look round; on a touch screen hold the pad     drive   the same keys, seen from behind the car
+//   tour   drives by itself and says what you pass. Move and you have got off, and may carry on from there; drag only turns your head
+"use strict";
+import { createPlaces, walk, drive, planTour, createTour, turnTo, EYE } from "../world/townVisit.mjs";
+const KEYS = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ShiftLeft: "run", ShiftRight: "run" };
+/** o: { THREE, scene, camera, canvas, turn (OrbitControls), board, pad, changed(mode) }. */
+export function createVisit({ THREE, scene, camera, canvas, turn, board, pad, changed = () => {} }) {
+    const held = new Set(), b = { x: 0, z: 0, head: 0, speed: 0, steer: 0 }, eye = { yaw: 0, pitch: 0 }, car = body(THREE); let town = null, mode = "above", tour = null, trip = null, off = null, y = 0, drag = null, side = 0, again = false, fast = false; car.visible = false; scene.add(car);
+    const flat = { at: () => 0 }, high = (x, z) => town.ground.at(x, z) + (town.places.road(x, z, 0) ? 0.33 : 0), say = (t) => { if (board.textContent !== t) board.textContent = t; board.hidden = !t; };
+    function open(plan, ground, home, house) { mode = "above"; tour = trip = off = null; town = { plan, ground: ground || flat, places: createPlaces(plan), home, house, trip: undefined }; set("above"); }
+    const planned = () => (town.trip === undefined ? (town.trip = planTour(town.plan, town.home, { house: town.house })) : town.trip);
+    /** Puts you on the street by a place, looking at it. */
+    function beside(x, z) { const t = planned(), l = t ? t.line : []; let q = null, d = Infinity; for (const p of l) { const e = Math.hypot(p[0] - x, p[1] - z); if (e < d) { d = e; q = p; } } if (q && d < 120) [b.x, b.z] = q; else { b.x = x; b.z = z + 25; for (let r = 25; r < 200 && town.places.hit(b.x, b.z, 1.5); r += 5) b.z = z + r; } b.head = Math.atan2(x - b.x, b.z - z); b.speed = b.steer = 0; }
+    function set(m, { loop = false } = {}) {
+        if (!town) return false; const was = mode; if (m === "tour") { trip = planned(); if (!trip) { say("The map has no streets here to be shown round on."); return false; } tour = off && off.tour ? off.tour : createTour(trip); off = null; again = loop; }
+        else if (was === "tour" && m !== "above" && tour) { const n = tour.now(); off = { tour }; Object.assign(b, { x: n.x, z: n.z, head: n.look ?? 0, speed: 0, steer: 0 }); } else if (was === "above" && m !== "above") beside(...town.home); if (m === "above") { off = null; if (was !== "above") { turn.target.set(b.x, high(b.x, b.z) + 2, b.z); camera.position.set(b.x - 60 * Math.sin(b.head), turn.target.y + 45, b.z + 60 * Math.cos(b.head)); } }
+        if (m === "drive" && was !== "drive") { const r = nearestStreet(b.x, b.z); if (r) Object.assign(b, r); } if (m !== "tour") tour = null; mode = m; b.speed = 0; eye.yaw = eye.pitch = 0; y = high(b.x, b.z); held.clear(); turn.enabled = m === "above"; car.visible = m === "drive"; camera.near = m === "above" ? 1 : 0.4; camera.updateProjectionMatrix(); if (pad) pad.hidden = m === "above" || m === "tour" || !matchMedia("(pointer: coarse)").matches;
+        say({ above: "", walk: "Arrows or W A S D to walk, Shift to run, drag to look round.", drive: "Arrows or W A S D to drive. Down brakes and backs up.", tour: "" }[m]); changed(m); return true;
+    }
+    /** Where the car stands on the street, along it, facing as near as may be the way you looked. */
+    function nearestStreet(x, z) { let best = null, d = 150; for (const r of town.plan.roads) { if (r.foot) continue; for (let i = 1; i < r.line.length; i++) { const [ax, az] = r.line[i - 1], [bx, bz] = r.line[i], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), X = ax + dx * t, Z = az + dz * t, e = Math.hypot(X - x, Z - z); if (e < d && !town.places.hit(X, Z, 1.2)) { d = e; const h = Math.atan2(dx, -dz); best = { x: X, z: Z, head: Math.abs(turnTo(b.head, h)) > Math.PI / 2 ? h + Math.PI : h }; } } } return best; }
+    const place = (x, h, z, yaw, pitch) => { camera.position.set(x, h, z); camera.lookAt(x + Math.sin(yaw) * Math.cos(pitch), h + Math.sin(pitch), z - Math.cos(yaw) * Math.cos(pitch)); };
+    function step(dt) {
+        if (!town || mode === "above") return false; dt = Math.min(dt, 0.1); const go = (held.has("up") ? 1 : 0) - (held.has("down") ? 1 : 0), left = (held.has("right") ? 1 : 0) - (held.has("left") ? 1 : 0);
+        if (mode === "tour") {
+            let n = tour.now(); for (let i = 0; i < (fast ? 3 : 1); i++) n = tour.step(dt); y += (town.ground.at(n.x, n.z) - y) * Math.min(1, 6 * dt); eye.yaw *= drag ? 1 : Math.exp(-0.5 * dt); eye.pitch *= drag ? 1 : Math.exp(-0.5 * dt); place(n.x, y + 2.5, n.z, n.look + eye.yaw, eye.pitch - 0.02); b.x = n.x; b.z = n.z; b.head = n.look;
+            const o = n.stop; say(n.done ? "That was your town." : o ? (o.last ? (n.resting ? "Home again." : "Nearly home.") : `${o.name || "The edge of town"}${n.street ? ", " + n.street : ""}`) : n.street); if (n.done) { if (again) tour = createTour(trip); else { set("above"); say("That was your town."); } } return true;
+        }
+        if (mode === "walk") { side += (left - side) * Math.min(1, 10 * dt); b.head += 1.9 * side * dt; walk(b, { go, run: held.has("run") }, dt, town.places); y += (high(b.x, b.z) - y) * Math.min(1, 12 * dt); place(b.x, y + EYE, b.z, b.head + eye.yaw, eye.pitch); if (go && !drag) { b.head += eye.yaw; eye.yaw = 0; } }
+        else { drive(b, { go, side: left }, dt, town.places); y += (high(b.x, b.z) - y) * Math.min(1, 12 * dt); const f = 1.3, s = Math.sin(b.head), c = Math.cos(b.head), up = Math.atan2(high(b.x + s * f, b.z - c * f) - high(b.x - s * f, b.z + c * f), 2 * f); car.position.set(b.x, y, b.z); car.rotation.set(up, -b.head, 0, "YXZ"); if (go && !drag) eye.yaw *= Math.exp(-2 * dt); const w = b.head + eye.yaw, X = b.x - 7.5 * Math.sin(w), Z = b.z + 7.5 * Math.cos(w); place(X, Math.max(y + 3.1, high(X, Z) + 1), Z, w, eye.pitch - 0.16); }
+        const r = town.places.road(b.x, b.z, 2); if (held.size) say(r && r.name ? r.name : off ? "" : board.textContent && /Arrows/.test(board.textContent) ? board.textContent : ""); return true;
+    }
+    const press = (k, on) => { if (mode === "above") return false; if (on) { if (mode === "tour" && k !== "run") set("walk"); held.add(k); } else held.delete(k); return true; }, typing = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target && e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey;
+    addEventListener("keydown", (e) => { if (e.code === "Escape" && mode !== "above") { set("above"); return; } const k = KEYS[e.code]; if (k && !typing(e) && press(k, true)) e.preventDefault(); }); addEventListener("keyup", (e) => { const k = KEYS[e.code]; if (k) held.delete(k); }); addEventListener("blur", () => held.clear());
+    canvas.addEventListener("pointerdown", (e) => { if (mode !== "above") { drag = [e.clientX, e.clientY]; try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* a made-up pointer */ } } }); canvas.addEventListener("pointermove", (e) => { if (!drag) return; eye.yaw -= (e.clientX - drag[0]) * 0.004; eye.pitch = Math.max(-1.2, Math.min(1.2, eye.pitch + (e.clientY - drag[1]) * 0.004)); drag = [e.clientX, e.clientY]; }); for (const t of ["pointerup", "pointercancel"]) canvas.addEventListener(t, () => { drag = null; });
+    if (pad) for (const q of pad.querySelectorAll("[data-go]")) { q.addEventListener("pointerdown", (e) => { e.preventDefault(); press(q.dataset.go, true); }); for (const t of ["pointerup", "pointerleave", "pointercancel"]) q.addEventListener(t, () => held.delete(q.dataset.go)); q.addEventListener("contextmenu", (e) => e.preventDefault()); }
+    return { open, set, step, get mode() { return mode; }, get you() { return b; }, get off() { return !!off; }, get trip() { return town && planned(); }, get tour() { return tour; }, get places() { return town && town.places; }, get fast() { return fast; }, set fast(v) { fast = !!v; } };
+}
+/** A small car, its front to -z. */
+function body(THREE) {
+    const g = new THREE.Group(), m = (c, r = 0.6) => new THREE.MeshStandardMaterial({ color: c, roughness: r }), put = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; }, red = m(0xc4382f, 0.35), dark = m(0x1d242c, 0.2), black = m(0x17181a);
+    put(new THREE.BoxGeometry(1.76, 0.56, 4.1), red, 0, 0.62, 0); put(new THREE.BoxGeometry(1.5, 0.5, 2.1), dark, 0, 1.13, 0.2); put(new THREE.BoxGeometry(1.44, 0.07, 1.8), red, 0, 1.4, 0.2); for (const x of [-0.82, 0.82]) for (const z of [-1.28, 1.3]) put(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 16).rotateZ(Math.PI / 2), black, x, 0.34, z);
+    for (const x of [-0.6, 0.6]) { put(new THREE.BoxGeometry(0.34, 0.14, 0.05), new THREE.MeshBasicMaterial({ color: 0xfff3cf }), x, 0.7, -2.05); put(new THREE.BoxGeometry(0.34, 0.14, 0.05), new THREE.MeshBasicMaterial({ color: 0xb01212 }), x, 0.72, 2.05); } return g;
+}

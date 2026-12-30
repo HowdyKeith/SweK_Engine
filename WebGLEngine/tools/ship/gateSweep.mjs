@@ -18488,6 +18488,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the page where the flying fly can be watched has it where the registered flight does; and the bitter runaway's tool cuts one loop and nothing else (9 faults planted, 9 red).",
     }),
+    since750: Object.freeze({
+        at: "2026-12-30 (walk, drive and tour your own town)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townVisit-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN on arrival; 23 planted faults, 5 of them green at first and closed",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

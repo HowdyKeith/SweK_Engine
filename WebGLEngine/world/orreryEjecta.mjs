@@ -668,7 +668,7 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "render/flyRealLook.mjs",
         // 2026-12-30 -- TWO ARRIVALS (recorded by me, not on Keith's direction): the page that shows your own town, house by house, and the gate of the town it draws.
         "my-town.html",
-        "tools/ship/townFromMap-selfcheck.mjs",
+        "tools/ship/townFromMap-selfcheck.mjs", "tools/ship/townVisit-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
