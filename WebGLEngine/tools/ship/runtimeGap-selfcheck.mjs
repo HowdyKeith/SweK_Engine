@@ -156,11 +156,13 @@ const rows = R.ranked(c);
     // The ratio carried the same shape: an exact Math.round equality beside the property it is evidence for.
     // 3829/23 rounded to 166 at the merge and 3830/23 rounds to 167 now -- one added file moved it, which is
     // what a ratio over a 23-file divisor does. "Two orders of magnitude" is the claim and survives both.
-    ok("...and first-class functions are two orders of magnitude more of this tree than threads are",
-        closures.files / threads.files > 100,
+    // 2026-12-30 -- THE CLAIM ITSELF HAS LAPSED, AND IS RESTATED RATHER THAN ROUNDED BACK TO TRUE. The tree went from 23 files with threads to 85 (the games, the scans, the labs and training got threads of their own),
+    // so 167x became 95x. "Two orders of magnitude" is history; what is true now is "more than fifty times", and that is what this row holds.
+    ok("...and first-class functions are more than fifty times as much of this tree as threads are (it was two orders of magnitude at v4462)",
+        closures.files / threads.files > 50,
         `${closures.files} / ${threads.files} = ${Math.round(closures.files / threads.files)}x against v4462's ` +
         `frozen ${R.MEASURED_AT_V4462.closuresOverThreads}x. A runtime with ` +
-        "threads and no closures runs 0.6% of what one with closures and no threads runs");
+        `threads and no closures runs ${(100 * threads.files / closures.files).toFixed(1)}% of what one with closures and no threads runs`);
 }
 
 // ---- 2. THE STRIP CHANGED THE HEADLINE ROW, WHICH IS WHY IT IS NOT OPTIONAL --------------------------------

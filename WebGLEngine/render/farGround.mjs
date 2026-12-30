@@ -133,11 +133,26 @@ export function quadMesh(gl, data, quads, index) {
     return { vao, vbo };
 }
 
+/**
+ * 2026-12-30 -- NEAREST FIRST. What lies behind something already drawn is thrown away before its color is worked out, and the land's shader is a long one: with the pieces in the order they were made, standing on the ground, two colors were
+ * worked out for every pixel of the picture where 1.2 do. The picture is the same. The order is kept until the list is another one or the eye has gone 8 units: list -> the same things sorted by far(thing, eye).
+ */
+export class NearFirst {
+    constructor(far) { this.far = far; this.list = null; this.sorts = 0; }
+    order(list, eye) {
+        if (list === this.list && list.length === this.count && Math.hypot(eye.x - this.x, eye.z - this.z) < 8) return this.sorted;
+        const by = Array.from(list, (it) => [this.far(it, eye), it]); by.sort((a, b) => a[0] - b[0]);
+        Object.assign(this, { list, count: list.length, x: eye.x, z: eye.z, sorted: by.map((b) => b[1]) }); this.sorts++;
+        return this.sorted;
+    }
+}
+
 /** Builds the tiles around the camera a few milliseconds at a time, nearest first, and draws them where the real ground is not on screen. */
 export class FarGround {
     constructor(gl, world, { colorOf, seaColor = [0.225, 0.44, 0.69], reach = REACH } = {}) {
         Object.assign(this, { gl, world, colorOf, seaColor, reach, enabled: true, trees: null, tiles: new Map(), built: 0, buildMs: 0, index: new QuadIndex(gl) });
         this._from = null; this._todo = []; this._rule = [];
+        this._near = new NearFirst((t, eye) => Math.hypot(Math.max(t.aabb.minX - eye.x, eye.x - t.aabb.maxX, 0), Math.max(t.aabb.minZ - eye.z, eye.z - t.aabb.maxZ, 0)));
     }
 
     /** Forget every tile. The next updates build them again. */
@@ -174,13 +189,16 @@ export class FarGround {
         this.built++;
     }
 
-    /** Draw with whatever program is bound: the voxel renderer's. Returns how many tiles and quads went out. */
-    draw(frustum, hasGround) {
+    /** Draw with whatever program is bound: the voxel renderer's. Returns how many tiles and quads went out. eye: where the picture is taken from, to draw the nearest first. loaded: { x0, x1, z0, z1 }, the loaded chunks' first and last
+     *  numbers; a tile past them is drawn whole, without asking for each of its 64 chunks whether its ground is there. */
+    draw(frustum, hasGround, eye = null, loaded = null) {
         const gl = this.gl, missing = (key) => !hasGround(key);
         let tiles = 0, quads = 0;
-        for (const t of this.tiles.values()) {
+        if (this._list?.built !== this.built || this._list.length !== this.tiles.size) { this._list = [...this.tiles.values()]; this._list.built = this.built; }      // a tile made or gone: another list
+        for (const t of eye ? this._near.order(this._list, eye) : this._list) {
             if (frustum && !frustum.aabbVisible(t.aabb)) continue;
-            const runs = drawnRuns(t.groups, missing);
+            const N = TILE_CHUNKS, past = loaded && (t.tx * N > loaded.x1 || t.tx * N + N - 1 < loaded.x0 || t.tz * N > loaded.z1 || t.tz * N + N - 1 < loaded.z0);
+            const runs = past ? (t.quads ? [{ start: 0, count: t.quads }] : []) : drawnRuns(t.groups, missing);
             if (!runs.length) continue;
             gl.bindVertexArray(t.vao);
             for (const r of runs) { gl.drawElements(gl.TRIANGLES, r.count * 6, gl.UNSIGNED_INT, r.start * 24); quads += r.count; }

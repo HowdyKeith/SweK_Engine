@@ -55,7 +55,7 @@ sec("A. THE BUTTON, THE DEEP LINK, THE CHOOSER, AND THE FILE PATH ARE ALL IN THE
        "main.js reads ?song= at boot", "the same shape as ?terrain=");
     ok(/window\.songTerrain\.load\(wantsSweep \? \{\} : \{ url: m\.askedFile\(q\) \}\)/.test(main),
        "*** ?song=1 flies the sweep and ?song=<url> walks that file ***",
-       "something must happen when the button is pressed with nothing filled in");
+       "something must happen when the button is pressed with nothing filled in; since 2026-12-27 the address goes through ui/askedFile.mjs, so a link can name a file and not a door of the bridge");
     ok(/window\.songTerrain\.chooser\(\)/.test(main) && /window\.songTerrain\.chooser = function/.test(main),
        "and the chooser is both defined and called from the deep link",
        "a picker needs a gesture; the chooser is where the gesture comes from");

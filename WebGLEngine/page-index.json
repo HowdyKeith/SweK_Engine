@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 557,
+ "count": 558,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -486,7 +486,7 @@
   {
    "f": "bomber-city.html",
    "t": "Bomber over a real city",
-   "d": "A test page: the bomber's own fight above a real city (Chicago, New York, San Francisco or Paris) from OpenCities. Needs the internet; the city is a picture, the aircraft fly through it.",
+   "d": "The bomber's own fight above your own town, or any of 359 real places from OpenCities. The buildings are solid, and the bomber can drop bombs. Each place needs the internet the first time only.",
    "g": "recentnew",
    "s": "space",
    "p": 0
@@ -2516,6 +2516,14 @@
    "p": 0
   },
   {
+   "f": "my-town.html",
+   "t": "My Town",
+   "d": "Your own town in 3D from the open map: type your address, and see your house, its street and what is around it.",
+   "g": "recentnew",
+   "s": "space",
+   "p": 0
+  },
+  {
    "f": "nebula-device.html",
    "t": "Nebula on the Unified Device",
    "d": "A live procedural nebula rendered through SweK's unified device -- one render path that runs on WebGPU (preferred) or WebGL2 (fallback). The nebula is a domain-warped fbm fullscreen shader, parameterized by time + resolution uniforms; only the shader text differs per backend (WGSL vs GLSL), everything else is written once. The uniform reaches both backends through the same pass.uniform() call: a bind-group uniform buffer on WebGPU, individual uniforms on WebGL2. Live backend + fps readout; toggle forces the other runtime.",
@@ -3055,7 +3063,7 @@
    "f": "rain-garden-flight.html",
    "t": "SweK The Flying Fly",
    "d": "Watch a fly find a scent on the wing. It flies up the wind when it smells the flower, sweeps from side to side when it loses it, and finds its way round a swaying birch with its own two eyes. A map shows the drifting scent and the way it took. Compare the newest fly with the first one in the same garden. Needs WebGPU.",
-   "g": "",
+   "g": "flybrain",
    "s": "brains",
    "p": 0
   },

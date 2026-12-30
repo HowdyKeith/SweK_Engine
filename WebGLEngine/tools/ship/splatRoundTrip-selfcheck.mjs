@@ -248,7 +248,7 @@ const N = FIXTURE.length;
         "and the shader's own comment says the attribute is pre-sigmoid");
 
     const renderR = noComments(read("render/SplatRenderer.js"));
-    ok(/aScale \* uModelScale/.test(renderR),
+    ok(/mat3\(aScale\.x, 0\.0, 0\.0/.test(renderR),
         "render/SplatRenderer.js multiplies aScale straight into the covariance -- no exp, so its loader must apply one");
     ok(!/exp\(aScale\)/.test(renderR), "*** and there is no exp(aScale) anywhere in it, which is the half of that claim that can rot ***");
     ok(/UNSIGNED_BYTE/.test(codeOnly(read("render/SplatRenderer.js"))),

@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-30T00:00:50.635Z",
+ "captured": "2026-12-30T07:54:12.910Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -478,7 +478,70 @@
   "tools/ship/thunder-selfcheck.mjs": 3004,
   "world/treeTrunks-selfcheck.mjs": 2312,
   "tools/ship/flyQuickEye-selfcheck.mjs": 4643,
-  "tools/ship/treeAhead-selfcheck.mjs": 9061
+  "tools/ship/treeAhead-selfcheck.mjs": 9061,
+  "render/splatOrder-selfcheck.mjs": 3466,
+  "tools/ship/battleshipTwoEscorts-selfcheck.mjs": 11585,
+  "tools/ship/battleshipTwoShips-selfcheck.mjs": 42430,
+  "tools/ship/battleshipTwoShipsEleven-selfcheck.mjs": 18924,
+  "tools/ship/battleshipTwoShipsLeague-selfcheck.mjs": 21783,
+  "tools/ship/betweenTicks-selfcheck.mjs": 5874,
+  "tools/ship/bomberCity-selfcheck.mjs": 2415,
+  "tools/ship/flyBreed-selfcheck.mjs": 200,
+  "tools/ship/flyChallenge-selfcheck.mjs": 36927,
+  "tools/ship/flyClimb-selfcheck.mjs": 1167,
+  "tools/ship/flyCup-selfcheck.mjs": 91,
+  "tools/ship/flyCupGuests-selfcheck.mjs": 87,
+  "tools/ship/flyDoom-selfcheck.mjs": 231,
+  "tools/ship/flyDoomRoof-selfcheck.mjs": 748,
+  "tools/ship/flyDoomTwo-selfcheck.mjs": 291,
+  "tools/ship/flyGamesMadeUp-selfcheck.mjs": 14969,
+  "tools/ship/flyGlide-selfcheck.mjs": 62153,
+  "tools/ship/flyGun-selfcheck.mjs": 66,
+  "tools/ship/flyKeys-selfcheck.mjs": 72306,
+  "tools/ship/flyLife-selfcheck.mjs": 113557,
+  "tools/ship/flyLight-selfcheck.mjs": 253,
+  "tools/ship/flyMemory-selfcheck.mjs": 472,
+  "tools/ship/flyOnTv-selfcheck.mjs": 1639,
+  "tools/ship/flyQuake-selfcheck.mjs": 739,
+  "tools/ship/flyQuakeAlong-selfcheck.mjs": 376,
+  "tools/ship/flyQuakeMatch-selfcheck.mjs": 228,
+  "tools/ship/flyQuakeRide-selfcheck.mjs": 103,
+  "tools/ship/flyQuakeTwo-selfcheck.mjs": 1286,
+  "tools/ship/flyReel-selfcheck.mjs": 587,
+  "tools/ship/flyRide-selfcheck.mjs": 46753,
+  "tools/ship/flySwarm-selfcheck.mjs": 72613,
+  "tools/ship/flyTv-selfcheck.mjs": 8111,
+  "tools/ship/flyViews-selfcheck.mjs": 26621,
+  "tools/ship/flyVisit-selfcheck.mjs": 47643,
+  "tools/ship/flyWalk-selfcheck.mjs": 21052,
+  "tools/ship/flyYoung-selfcheck.mjs": 50824,
+  "tools/ship/idleTraining-selfcheck.mjs": 12183,
+  "tools/ship/minitabLayout-selfcheck.mjs": 9523,
+  "tools/ship/nvForever-selfcheck.mjs": 47292,
+  "tools/ship/pageWrites-selfcheck.mjs": 311,
+  "tools/ship/peerJobsBundle-selfcheck.mjs": 9152,
+  "tools/ship/peerJobsOutage-selfcheck.mjs": 17715,
+  "tools/ship/planeEngines-selfcheck.mjs": 9515,
+  "tools/ship/quakeRoom-selfcheck.mjs": 26229,
+  "tools/ship/roomCorners-selfcheck.mjs": 14278,
+  "tools/ship/roomDoom-selfcheck.mjs": 2166,
+  "tools/ship/roomEcho-selfcheck.mjs": 13773,
+  "tools/ship/roomFloor-selfcheck.mjs": 8692,
+  "tools/ship/roomFly-selfcheck.mjs": 13002,
+  "tools/ship/roomFlyHere-selfcheck.mjs": 8773,
+  "tools/ship/roomHeadset-selfcheck.mjs": 15322,
+  "tools/ship/roomJoin-selfcheck.mjs": 25053,
+  "tools/ship/roomPaint-selfcheck.mjs": 59503,
+  "tools/ship/roomRing-selfcheck.mjs": 13939,
+  "tools/ship/roomThings-selfcheck.mjs": 42274,
+  "tools/ship/shrink-selfcheck.mjs": 2212,
+  "tools/ship/townEngine-selfcheck.mjs": 5888,
+  "tools/ship/townFlyStand-selfcheck.mjs": 17997,
+  "tools/ship/townMadeUp-selfcheck.mjs": 5557,
+  "tools/ship/townMoves-selfcheck.mjs": 9245,
+  "tools/ship/townRoom-selfcheck.mjs": 21066,
+  "tools/ship/tvPeers-selfcheck.mjs": 18205,
+  "tools/ship/voxelFly-selfcheck.mjs": 45747
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -956,7 +1019,70 @@
   "tools/ship/thunder-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
   "world/treeTrunks-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
   "tools/ship/flyQuickEye-selfcheck.mjs": "2026-12-27T18:55:32.232Z",
-  "tools/ship/treeAhead-selfcheck.mjs": "2026-12-27T18:55:32.232Z"
+  "tools/ship/treeAhead-selfcheck.mjs": "2026-12-27T18:55:32.232Z",
+  "render/splatOrder-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/battleshipTwoEscorts-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/battleshipTwoShips-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/battleshipTwoShipsEleven-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/battleshipTwoShipsLeague-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/betweenTicks-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/bomberCity-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyBreed-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyChallenge-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyClimb-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyCup-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyCupGuests-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyDoom-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyDoomRoof-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyDoomTwo-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyGamesMadeUp-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyGlide-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyGun-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyKeys-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyLife-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyLight-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyMemory-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyOnTv-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyQuake-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyQuakeAlong-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyQuakeMatch-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyQuakeRide-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyQuakeTwo-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyReel-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyRide-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flySwarm-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyTv-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyViews-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyVisit-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyWalk-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/flyYoung-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/idleTraining-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/minitabLayout-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/nvForever-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/pageWrites-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/peerJobsBundle-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/peerJobsOutage-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/planeEngines-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/quakeRoom-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/roomCorners-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/roomDoom-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/roomEcho-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/roomFloor-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/roomFly-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/roomFlyHere-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/roomHeadset-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/roomJoin-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/roomPaint-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/roomRing-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/roomThings-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/shrink-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/townEngine-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/townFlyStand-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/townMadeUp-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/townMoves-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/townRoom-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/tvPeers-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/voxelFly-selfcheck.mjs": "2026-12-30T07:54:12.910Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1434,7 +1560,70 @@
   "tools/ship/thunder-selfcheck.mjs": "alone",
   "world/treeTrunks-selfcheck.mjs": "alone",
   "tools/ship/flyQuickEye-selfcheck.mjs": "alone",
-  "tools/ship/treeAhead-selfcheck.mjs": "alone"
+  "tools/ship/treeAhead-selfcheck.mjs": "alone",
+  "render/splatOrder-selfcheck.mjs": "alone",
+  "tools/ship/battleshipTwoEscorts-selfcheck.mjs": "alone",
+  "tools/ship/battleshipTwoShips-selfcheck.mjs": "alone",
+  "tools/ship/battleshipTwoShipsEleven-selfcheck.mjs": "alone",
+  "tools/ship/battleshipTwoShipsLeague-selfcheck.mjs": "alone",
+  "tools/ship/betweenTicks-selfcheck.mjs": "alone",
+  "tools/ship/bomberCity-selfcheck.mjs": "alone",
+  "tools/ship/flyBreed-selfcheck.mjs": "alone",
+  "tools/ship/flyChallenge-selfcheck.mjs": "alone",
+  "tools/ship/flyClimb-selfcheck.mjs": "alone",
+  "tools/ship/flyCup-selfcheck.mjs": "alone",
+  "tools/ship/flyCupGuests-selfcheck.mjs": "alone",
+  "tools/ship/flyDoom-selfcheck.mjs": "alone",
+  "tools/ship/flyDoomRoof-selfcheck.mjs": "alone",
+  "tools/ship/flyDoomTwo-selfcheck.mjs": "alone",
+  "tools/ship/flyGamesMadeUp-selfcheck.mjs": "alone",
+  "tools/ship/flyGlide-selfcheck.mjs": "alone",
+  "tools/ship/flyGun-selfcheck.mjs": "alone",
+  "tools/ship/flyKeys-selfcheck.mjs": "alone",
+  "tools/ship/flyLife-selfcheck.mjs": "alone",
+  "tools/ship/flyLight-selfcheck.mjs": "alone",
+  "tools/ship/flyMemory-selfcheck.mjs": "alone",
+  "tools/ship/flyOnTv-selfcheck.mjs": "alone",
+  "tools/ship/flyQuake-selfcheck.mjs": "alone",
+  "tools/ship/flyQuakeAlong-selfcheck.mjs": "alone",
+  "tools/ship/flyQuakeMatch-selfcheck.mjs": "alone",
+  "tools/ship/flyQuakeRide-selfcheck.mjs": "alone",
+  "tools/ship/flyQuakeTwo-selfcheck.mjs": "alone",
+  "tools/ship/flyReel-selfcheck.mjs": "alone",
+  "tools/ship/flyRide-selfcheck.mjs": "alone",
+  "tools/ship/flySwarm-selfcheck.mjs": "alone",
+  "tools/ship/flyTv-selfcheck.mjs": "alone",
+  "tools/ship/flyViews-selfcheck.mjs": "alone",
+  "tools/ship/flyVisit-selfcheck.mjs": "alone",
+  "tools/ship/flyWalk-selfcheck.mjs": "alone",
+  "tools/ship/flyYoung-selfcheck.mjs": "alone",
+  "tools/ship/idleTraining-selfcheck.mjs": "alone",
+  "tools/ship/minitabLayout-selfcheck.mjs": "alone",
+  "tools/ship/nvForever-selfcheck.mjs": "alone",
+  "tools/ship/pageWrites-selfcheck.mjs": "alone",
+  "tools/ship/peerJobsBundle-selfcheck.mjs": "alone",
+  "tools/ship/peerJobsOutage-selfcheck.mjs": "alone",
+  "tools/ship/planeEngines-selfcheck.mjs": "alone",
+  "tools/ship/quakeRoom-selfcheck.mjs": "alone",
+  "tools/ship/roomCorners-selfcheck.mjs": "alone",
+  "tools/ship/roomDoom-selfcheck.mjs": "alone",
+  "tools/ship/roomEcho-selfcheck.mjs": "alone",
+  "tools/ship/roomFloor-selfcheck.mjs": "alone",
+  "tools/ship/roomFly-selfcheck.mjs": "alone",
+  "tools/ship/roomFlyHere-selfcheck.mjs": "alone",
+  "tools/ship/roomHeadset-selfcheck.mjs": "alone",
+  "tools/ship/roomJoin-selfcheck.mjs": "alone",
+  "tools/ship/roomPaint-selfcheck.mjs": "alone",
+  "tools/ship/roomRing-selfcheck.mjs": "alone",
+  "tools/ship/roomThings-selfcheck.mjs": "alone",
+  "tools/ship/shrink-selfcheck.mjs": "alone",
+  "tools/ship/townEngine-selfcheck.mjs": "alone",
+  "tools/ship/townFlyStand-selfcheck.mjs": "alone",
+  "tools/ship/townMadeUp-selfcheck.mjs": "alone",
+  "tools/ship/townMoves-selfcheck.mjs": "alone",
+  "tools/ship/townRoom-selfcheck.mjs": "alone",
+  "tools/ship/tvPeers-selfcheck.mjs": "alone",
+  "tools/ship/voxelFly-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1912,7 +2101,70 @@
   "tools/ship/thunder-selfcheck.mjs": 0,
   "world/treeTrunks-selfcheck.mjs": 0,
   "tools/ship/flyQuickEye-selfcheck.mjs": 0,
-  "tools/ship/treeAhead-selfcheck.mjs": 0
+  "tools/ship/treeAhead-selfcheck.mjs": 0,
+  "render/splatOrder-selfcheck.mjs": 0,
+  "tools/ship/battleshipTwoEscorts-selfcheck.mjs": 0,
+  "tools/ship/battleshipTwoShips-selfcheck.mjs": 0,
+  "tools/ship/battleshipTwoShipsEleven-selfcheck.mjs": 0,
+  "tools/ship/battleshipTwoShipsLeague-selfcheck.mjs": 0,
+  "tools/ship/betweenTicks-selfcheck.mjs": 0,
+  "tools/ship/bomberCity-selfcheck.mjs": 0,
+  "tools/ship/flyBreed-selfcheck.mjs": 0,
+  "tools/ship/flyChallenge-selfcheck.mjs": 0,
+  "tools/ship/flyClimb-selfcheck.mjs": 0,
+  "tools/ship/flyCup-selfcheck.mjs": 0,
+  "tools/ship/flyCupGuests-selfcheck.mjs": 0,
+  "tools/ship/flyDoom-selfcheck.mjs": 0,
+  "tools/ship/flyDoomRoof-selfcheck.mjs": 0,
+  "tools/ship/flyDoomTwo-selfcheck.mjs": 0,
+  "tools/ship/flyGamesMadeUp-selfcheck.mjs": 1,
+  "tools/ship/flyGlide-selfcheck.mjs": 1,
+  "tools/ship/flyGun-selfcheck.mjs": 0,
+  "tools/ship/flyKeys-selfcheck.mjs": 0,
+  "tools/ship/flyLife-selfcheck.mjs": 0,
+  "tools/ship/flyLight-selfcheck.mjs": 0,
+  "tools/ship/flyMemory-selfcheck.mjs": 0,
+  "tools/ship/flyOnTv-selfcheck.mjs": 0,
+  "tools/ship/flyQuake-selfcheck.mjs": 0,
+  "tools/ship/flyQuakeAlong-selfcheck.mjs": 0,
+  "tools/ship/flyQuakeMatch-selfcheck.mjs": 0,
+  "tools/ship/flyQuakeRide-selfcheck.mjs": 0,
+  "tools/ship/flyQuakeTwo-selfcheck.mjs": 0,
+  "tools/ship/flyReel-selfcheck.mjs": 0,
+  "tools/ship/flyRide-selfcheck.mjs": 1,
+  "tools/ship/flySwarm-selfcheck.mjs": 0,
+  "tools/ship/flyTv-selfcheck.mjs": 0,
+  "tools/ship/flyViews-selfcheck.mjs": 0,
+  "tools/ship/flyVisit-selfcheck.mjs": 0,
+  "tools/ship/flyWalk-selfcheck.mjs": 0,
+  "tools/ship/flyYoung-selfcheck.mjs": 0,
+  "tools/ship/idleTraining-selfcheck.mjs": 0,
+  "tools/ship/minitabLayout-selfcheck.mjs": 0,
+  "tools/ship/nvForever-selfcheck.mjs": 0,
+  "tools/ship/pageWrites-selfcheck.mjs": 0,
+  "tools/ship/peerJobsBundle-selfcheck.mjs": 0,
+  "tools/ship/peerJobsOutage-selfcheck.mjs": 0,
+  "tools/ship/planeEngines-selfcheck.mjs": 0,
+  "tools/ship/quakeRoom-selfcheck.mjs": 0,
+  "tools/ship/roomCorners-selfcheck.mjs": 0,
+  "tools/ship/roomDoom-selfcheck.mjs": 0,
+  "tools/ship/roomEcho-selfcheck.mjs": 0,
+  "tools/ship/roomFloor-selfcheck.mjs": 0,
+  "tools/ship/roomFly-selfcheck.mjs": 0,
+  "tools/ship/roomFlyHere-selfcheck.mjs": 0,
+  "tools/ship/roomHeadset-selfcheck.mjs": 0,
+  "tools/ship/roomJoin-selfcheck.mjs": 0,
+  "tools/ship/roomPaint-selfcheck.mjs": 0,
+  "tools/ship/roomRing-selfcheck.mjs": 0,
+  "tools/ship/roomThings-selfcheck.mjs": 0,
+  "tools/ship/shrink-selfcheck.mjs": 0,
+  "tools/ship/townEngine-selfcheck.mjs": 0,
+  "tools/ship/townFlyStand-selfcheck.mjs": 0,
+  "tools/ship/townMadeUp-selfcheck.mjs": 0,
+  "tools/ship/townMoves-selfcheck.mjs": 0,
+  "tools/ship/townRoom-selfcheck.mjs": 0,
+  "tools/ship/tvPeers-selfcheck.mjs": 0,
+  "tools/ship/voxelFly-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -3960,6 +4212,195 @@
    8313,
    8231,
    9061
+  ],
+  "render/splatOrder-selfcheck.mjs": [
+   3466
+  ],
+  "tools/ship/battleshipTwoEscorts-selfcheck.mjs": [
+   11585
+  ],
+  "tools/ship/battleshipTwoShips-selfcheck.mjs": [
+   42430
+  ],
+  "tools/ship/battleshipTwoShipsEleven-selfcheck.mjs": [
+   18924
+  ],
+  "tools/ship/battleshipTwoShipsLeague-selfcheck.mjs": [
+   21783
+  ],
+  "tools/ship/betweenTicks-selfcheck.mjs": [
+   5874
+  ],
+  "tools/ship/bomberCity-selfcheck.mjs": [
+   2415
+  ],
+  "tools/ship/flyBreed-selfcheck.mjs": [
+   200
+  ],
+  "tools/ship/flyChallenge-selfcheck.mjs": [
+   36927
+  ],
+  "tools/ship/flyClimb-selfcheck.mjs": [
+   1167
+  ],
+  "tools/ship/flyCup-selfcheck.mjs": [
+   91
+  ],
+  "tools/ship/flyCupGuests-selfcheck.mjs": [
+   87
+  ],
+  "tools/ship/flyDoom-selfcheck.mjs": [
+   231
+  ],
+  "tools/ship/flyDoomRoof-selfcheck.mjs": [
+   748
+  ],
+  "tools/ship/flyDoomTwo-selfcheck.mjs": [
+   291
+  ],
+  "tools/ship/flyGamesMadeUp-selfcheck.mjs": [
+   14969
+  ],
+  "tools/ship/flyGlide-selfcheck.mjs": [
+   62153
+  ],
+  "tools/ship/flyGun-selfcheck.mjs": [
+   66
+  ],
+  "tools/ship/flyKeys-selfcheck.mjs": [
+   72306
+  ],
+  "tools/ship/flyLife-selfcheck.mjs": [
+   113557
+  ],
+  "tools/ship/flyLight-selfcheck.mjs": [
+   253
+  ],
+  "tools/ship/flyMemory-selfcheck.mjs": [
+   472
+  ],
+  "tools/ship/flyOnTv-selfcheck.mjs": [
+   1639
+  ],
+  "tools/ship/flyQuake-selfcheck.mjs": [
+   739
+  ],
+  "tools/ship/flyQuakeAlong-selfcheck.mjs": [
+   376
+  ],
+  "tools/ship/flyQuakeMatch-selfcheck.mjs": [
+   228
+  ],
+  "tools/ship/flyQuakeRide-selfcheck.mjs": [
+   103
+  ],
+  "tools/ship/flyQuakeTwo-selfcheck.mjs": [
+   1286
+  ],
+  "tools/ship/flyReel-selfcheck.mjs": [
+   587
+  ],
+  "tools/ship/flyRide-selfcheck.mjs": [
+   46753
+  ],
+  "tools/ship/flySwarm-selfcheck.mjs": [
+   72613
+  ],
+  "tools/ship/flyTv-selfcheck.mjs": [
+   8111
+  ],
+  "tools/ship/flyViews-selfcheck.mjs": [
+   26621
+  ],
+  "tools/ship/flyVisit-selfcheck.mjs": [
+   47643
+  ],
+  "tools/ship/flyWalk-selfcheck.mjs": [
+   21052
+  ],
+  "tools/ship/flyYoung-selfcheck.mjs": [
+   50824
+  ],
+  "tools/ship/idleTraining-selfcheck.mjs": [
+   12183
+  ],
+  "tools/ship/minitabLayout-selfcheck.mjs": [
+   9523
+  ],
+  "tools/ship/nvForever-selfcheck.mjs": [
+   47292
+  ],
+  "tools/ship/pageWrites-selfcheck.mjs": [
+   311
+  ],
+  "tools/ship/peerJobsBundle-selfcheck.mjs": [
+   9152
+  ],
+  "tools/ship/peerJobsOutage-selfcheck.mjs": [
+   17715
+  ],
+  "tools/ship/planeEngines-selfcheck.mjs": [
+   9515
+  ],
+  "tools/ship/quakeRoom-selfcheck.mjs": [
+   26229
+  ],
+  "tools/ship/roomCorners-selfcheck.mjs": [
+   14278
+  ],
+  "tools/ship/roomDoom-selfcheck.mjs": [
+   2166
+  ],
+  "tools/ship/roomEcho-selfcheck.mjs": [
+   13773
+  ],
+  "tools/ship/roomFloor-selfcheck.mjs": [
+   8692
+  ],
+  "tools/ship/roomFly-selfcheck.mjs": [
+   13002
+  ],
+  "tools/ship/roomFlyHere-selfcheck.mjs": [
+   8773
+  ],
+  "tools/ship/roomHeadset-selfcheck.mjs": [
+   15322
+  ],
+  "tools/ship/roomJoin-selfcheck.mjs": [
+   25053
+  ],
+  "tools/ship/roomPaint-selfcheck.mjs": [
+   59503
+  ],
+  "tools/ship/roomRing-selfcheck.mjs": [
+   13939
+  ],
+  "tools/ship/roomThings-selfcheck.mjs": [
+   42274
+  ],
+  "tools/ship/shrink-selfcheck.mjs": [
+   2212
+  ],
+  "tools/ship/townEngine-selfcheck.mjs": [
+   5888
+  ],
+  "tools/ship/townFlyStand-selfcheck.mjs": [
+   17997
+  ],
+  "tools/ship/townMadeUp-selfcheck.mjs": [
+   5557
+  ],
+  "tools/ship/townMoves-selfcheck.mjs": [
+   9245
+  ],
+  "tools/ship/townRoom-selfcheck.mjs": [
+   21066
+  ],
+  "tools/ship/tvPeers-selfcheck.mjs": [
+   18205
+  ],
+  "tools/ship/voxelFly-selfcheck.mjs": [
+   45747
   ]
  }
 }

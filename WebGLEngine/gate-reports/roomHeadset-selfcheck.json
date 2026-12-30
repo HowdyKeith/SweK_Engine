@@ -3,25 +3,25 @@
  "at": "2026-12-30",
  "tables": [
   {
-   "title": "The room out of what a headset knows: its size, true and come back",
+   "title": "the made-up room, as the town reads it back (metres)",
    "columns": [
     "side",
-    "true (m)",
-    "come back (m)"
+    "told",
+    "read"
    ],
    "rows": [
     [
-     "wide",
+     "x",
      5,
      5
     ],
     [
-     "high",
+     "y",
      2.5,
      2.5
     ],
     [
-     "deep",
+     "z",
      4,
      4
     ]

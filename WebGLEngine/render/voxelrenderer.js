@@ -1,6 +1,7 @@
 // FILE: render/voxelrenderer.js
 // VERSION: v41 - PALETTE INDEXED BY VOXEL ID (was off-by-one, terrain rendered grey)
 import { Frustum } from "./frustum.js";   // round 43p
+import { NearFirst } from "./farGround.mjs";   // what is nearest is drawn first
 import { getMaterialRegistry } from "../engine/MaterialRegistry.js";   // v398
 import { WET, WET_GLSL } from "./wetGround.mjs";   // Round WG
 import { meshChunkMC, isMcSolidId } from "../world/chunkMarchingCubes.js";   // v434 — smooth terrain
@@ -1817,8 +1818,10 @@ ${NIGHT_LIGHT_FS}${WET_GROUND_FS}
         // lookup so face culling on chunk boundaries is correct.
         const chunkMap = this._chunkMap || (this._chunkMap = new Map());
         chunkMap.clear();
+        const loaded = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
         for (const c of chunks) {
             chunkMap.set(c._key, c);
+            if (c.cx < loaded.x0) loaded.x0 = c.cx; if (c.cx > loaded.x1) loaded.x1 = c.cx; if (c.cz < loaded.z0) loaded.z0 = c.cz; if (c.cz > loaded.z1) loaded.z1 = c.cz;
         }
 
         // PATCH-VR4 -- orphan sweep. Nothing ever called meshes.delete, so
@@ -1907,7 +1910,10 @@ ${NIGHT_LIGHT_FS}${WET_GROUND_FS}
         // camera view AND skip empty meshes (chunks that meshed to zero
         // verts because they're all-air or fully buried).
         let drawn = 0, culled = 0;
-        for (const chunk of chunks) {
+        // 2026-12-30 -- the nearest first (NearFirst in render/farGround.mjs says why). One order for each camera, so that two screens or two eyes do not sort in turns.
+        const eye = camera.viewEye ?? cp, orders = this._orders ??= new WeakMap(); if (!orders.has(camera)) orders.set(camera, new NearFirst((c, e) => Math.hypot(c._cwx - e.x, c._cwz - e.z)));
+        const nearest = eye ? orders.get(camera).order(chunks, eye) : chunks;
+        for (const chunk of nearest) {
             const mesh = this.meshes.get(chunk._key);
             if (!mesh) continue;
             if (mesh.count === 0) continue;          // all-air chunk
@@ -1924,11 +1930,11 @@ ${NIGHT_LIGHT_FS}${WET_GROUND_FS}
         this.stats.chunksCulled = culled;
 
         // The trees on them (render/landTrees.mjs), unless Settings > World > Trees is off. Further out they are part of the far ground.
-        this.stats.trees = this.trees ? this.trees.draw(chunks, this.meshes, this.frustumCullEnabled ? this.frustum : null, camera.viewEye ?? cp) : null;
+        this.stats.trees = this.trees ? this.trees.draw(nearest, this.meshes, this.frustumCullEnabled ? this.frustum : null, eye) : null;
 
         // The ground past the loaded chunks, and under the ones that are still being built, in big blocks
         // (render/farGround.mjs). Same program, so the same light and fog. main.js sets it, or null for none.
-        this.stats.farGround = this.farGround ? this.farGround.draw(this.frustumCullEnabled ? this.frustum : null, (key) => this.hasGround(key)) : null;
+        this.stats.farGround = this.farGround ? this.farGround.draw(this.frustumCullEnabled ? this.frustum : null, (key) => this.hasGround(key), eye, loaded) : null;
 
         // Round 54 - stair-step smoothing overlay pass. Renders slope
         // quads after cubes using the separate slope program + polygon

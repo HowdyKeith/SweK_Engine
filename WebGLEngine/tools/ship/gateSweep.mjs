@@ -18377,15 +18377,116 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "the looming cells worked out a lens at a time are the pixel-by-pixel ones to the last bit (22 faults planted), and so are the garden's steps when two are with the card at once and the birch is worked out ahead in a thread (38).",
     }),
     since726: Object.freeze({
-        at: "Working offline, 2026-12-29 (brain/FLY_DAY_DEMO_WIP.md section 41, rain-garden-flight.html; claude/busy-wozniak-3g5zgb)", swept: 3, green: 3, red: 0,
+        at: "The voxel world's fly families, 2026-12-29 (claude/focused-allen-haxlqm; flyLife came from claude/epic-newton-sl3dk7)", swept: 4, green: 4, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyLife-selfcheck.mjs",
+            "tools/ship/flyYoung-selfcheck.mjs",
+            "tools/ship/flyChallenge-selfcheck.mjs",
+            "tools/ship/flyVisit-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the flies' life story, and their eggs, grubs and pupae in the land; both run with three other fly gates beside them, in 143 and 79 seconds; and their challenge and their visits, in about a minute each.",
+    }),
+    since727: Object.freeze({
+        at: "The checks that were red before the fly families, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
         added: Object.freeze([
             "tools/ship/battleshipRocksAlone-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the battleship's rocks alone, arrived with the merge of claude/rocks and named by no closing: run alone, green in 12 seconds.",
+    }),
+    since728: Object.freeze({
+        at: "Large scans sorted off the main thread, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "render/splatOrder-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the splats on the card once, their order from a worker: run alone, green in 3 seconds.",
+    }),
+    since729: Object.freeze({
+        at: "Bots with eyes, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "simulation/botSight-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "a bot needs a clear view, goes where it saw you last, and misses sometimes: run alone, green in 2 seconds.",
+    }),
+    since730: Object.freeze({
+        at: "2026-12-30, Avatar Town by day and night", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townDay-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN: noon is the old town to the digit, and the lamps come on at dusk and in a storm.",
+    }),
+    since731: Object.freeze({
+        at: "2026-12-30", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townRace-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN ON ARRIVAL (UNNUMBERED, 2026-12-30). The car you drive in Avatar Town and the race against the brain: kerbs, people, four levels, and the page itself. 39 sabotages, all red.",
+    }),
+    since732: Object.freeze({
+        at: "2026-12-30", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "render/splatMerge-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN ON ARRIVAL (UNNUMBERED, 2026-12-30). Scans that overlap, that are resized, and that a skeleton moves, each held to a cloud the gate works out by itself. 28 sabotages, all red after two rows were added.",
+    }),
+    since733: Object.freeze({
+        at: "Your own town, any city, and solid buildings under the bomber, 2026-12-30 (1 of 3)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/cityStore-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Real places kept on this computer: only OpenCities' two hosts, also after a redirect; what was brought is there without the internet; a town is asked for by the block and not the door; only the owner may ask. 15 planted faults, all red.",
+    }),
+    since734: Object.freeze({
+        at: "Your own town, any city, and solid buildings under the bomber, 2026-12-30 (2 of 3)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townFromMap-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Your town from the open map: each house at its place and to scale, closed and facing out, found by its address, 12 and not 112; the page asks nobody where you are until you say so, and keeps your house in this browser. 15 planted faults, all red.",
+    }),
+    since735: Object.freeze({
+        at: "Your own town, any city, and solid buildings under the bomber, 2026-12-30 (3 of 3)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/citySolid-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Aircraft crash into the buildings under the bomber, shots stop at them, bombs lower them; with nothing standing the fight is the same to the last digit. 14 planted faults, all red; bomberCity-selfcheck's own 5 likewise.",
+    }),
+    since736: Object.freeze({
+        at: "Tag with friends in Avatar Town, 2026-12-30", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townTag-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Tag on foot or in cars between two pages, through the real meeting place: whoever is touched has it on every page, whoever goes hands it to the lowest number, only who joined plays. 14 planted faults, all red.",
+    }),
+    since749: Object.freeze({
+        at: "Working offline, 2026-12-29 (brain/FLY_DAY_DEMO_WIP.md section 41, rain-garden-flight.html; claude/busy-wozniak-3g5zgb)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
             "tools/ship/flyFlightPage-selfcheck.mjs",
             "tools/ship/flyTasteLoop-selfcheck.mjs",
         ]),
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
-        verdict: "the battleship finds its own way among the rocks (its chat's gate, run here on the joined tree); the page where the flying fly can be watched has it where the registered flight does; and the bitter runaway's tool cuts one loop and nothing else (9 faults planted, 9 red).",
+        verdict: "the page where the flying fly can be watched has it where the registered flight does; and the bitter runaway's tool cuts one loop and nothing else (9 faults planted, 9 red).",
     }),
 });
 

@@ -3,35 +3,35 @@
  "at": "2026-12-30",
  "tables": [
   {
-   "title": "The fly from outside: how far each foot goes in 1.2 s of walking",
+   "title": "how far each foot goes in 1.2 seconds of walking (body lengths of the model)",
    "columns": [
-    "foot",
-    "body units"
+    "leg",
+    "farthest from where it began"
    ],
    "rows": [
     [
      "claw_T1_left",
-     0.784
+     0.7836683561320299
     ],
     [
      "claw_T2_left",
-     0.627
+     0.626942003510387
     ],
     [
      "claw_T3_left",
-     0.818
+     0.8176892264744937
     ],
     [
      "claw_T2_right",
-     0.809
+     0.8092458449316361
     ],
     [
      "claw_T3_right",
-     0.634
+     0.6336726178952291
     ],
     [
-     "claw_T1_right, which holds the gun",
-     0.083
+     "claw_T1_right (holds the gun)",
+     0.08268168391659597
     ]
    ],
    "note": null

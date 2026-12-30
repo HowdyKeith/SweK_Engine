@@ -164,7 +164,8 @@ function useWebGL2(splat) {
     state.shDegree = r.shDegree;   // 2026-11-21: the WebGL2 renderer draws the harmonics too
     // 2026-11-21 (render/gpuTimerGL.mjs): the re-upload and the draw timed on the card by EXT_disjoint_timer_query_webgl2, where the browser offers it; ?gputimer=0 turns it off
     const timer = Q.get("gputimer") === "0" ? createGpuTimerGL(null) : createGpuTimerGL(gl); state.gpuTimer = timer.supported ? "on" : Q.get("gputimer") === "0" ? "off" : "this browser offers no EXT_disjoint_timer_query_webgl2";
-    const d = (view, proj, eye) => { gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0.027, 0.039, 0.063, 1); gl.clear(gl.COLOR_BUFFER_BIT); r.draw(view, proj, eye, { timer }); timer.finish();
+    const d = (view, proj, eye, exact) => { gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0.027, 0.039, 0.063, 1); gl.clear(gl.COLOR_BUFFER_BIT); r.draw(view, proj, eye, { timer, exact });   // exact: a picture that is kept has its own order, not the worker's last
+        timer.finish();
         show(); return null; };
     const show = () => { const t = timer.collect(); if (t.frames) { state.gpuTimes = Object.fromEntries(Object.entries(t.labels).map(([k, v]) => [k, +v.ms.toFixed(3)])); state.gpuTotal = +t.totalMs.toFixed(3); state.gpuFrames = t.frames; state.gpuLines = timerLines(t); } };
     // a query answers frames later (a slow card, or a software one, more than a few): once the loop stops, keep reading for up to five seconds so the last frames still show
@@ -178,7 +179,7 @@ function useWebGL2(splat) {
 function resize() { const d = Math.min(2, window.devicePixelRatio || 1); canvas.width = Math.max(1, Math.round(canvas.clientWidth * d)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * d)); }
 let last = performance.now(), avg = null;
 function paintHud() {
-    hud.innerHTML = `<b>${state.backend === "webgpu" ? "WebGPU" : "WebGL2"}</b> · ${state.lod ? `${(state.drawn || 0).toLocaleString()} of ${state.count.toLocaleString()} splats drawn (budget ${state.budget.toLocaleString()}${LOD.stream ? `, ${state.loaded} of ${state.nodeCount} nodes loaded` : ""})` : state.count.toLocaleString() + " splats"}${state.shDegree ? ` · harmonics to degree ${state.shDegree}` : ""}${state.aa && state.aa !== "off" ? ` · ${state.aa === "t2x" ? "SMAA T2x" : "SMAA"}` : ""} · ${avg == null ? "-" : avg.toFixed(1)} ms a frame<br><span class="dim">${state.backend === "webgpu" ? "sorted and drawn on the card (" + state.adapter + ")" : "sorted on the CPU, re-uploaded each move" + (state.fallback ? " -- no WebGPU here: " + state.fallback : "")} · ${controls.mode === "fly" ? "FLY: drag to look, W A S D Q E to move" : "drag to orbit, right-drag to pan, wheel to zoom"}, F to frame, C for ${controls.mode === "fly" ? "orbit" : "fly"}, drop a .ply or .splat</span>${state.gpuLines ? `<br><span class="dim" style="font-family:ui-monospace,monospace;white-space:pre">${state.gpuLines.join("\n")}</span>` : state.gpuTimer && state.gpuTimer !== "on" ? `<br><span class="dim">GPU timer: ${state.gpuTimer}</span>` : ""}${state.error ? "<br>" + state.error : ""}`;
+    hud.innerHTML = `<b>${state.backend === "webgpu" ? "WebGPU" : "WebGL2"}</b> · ${state.lod ? `${(state.drawn || 0).toLocaleString()} of ${state.count.toLocaleString()} splats drawn (budget ${state.budget.toLocaleString()}${LOD.stream ? `, ${state.loaded} of ${state.nodeCount} nodes loaded` : ""})` : state.count.toLocaleString() + " splats"}${state.shDegree ? ` · harmonics to degree ${state.shDegree}` : ""}${state.aa && state.aa !== "off" ? ` · ${state.aa === "t2x" ? "SMAA T2x" : "SMAA"}` : ""} · ${avg == null ? "-" : avg.toFixed(1)} ms a frame<br><span class="dim">${state.backend === "webgpu" ? "sorted and drawn on the card (" + state.adapter + ")" : "sorted on the CPU, only the order sent to the card" + (state.fallback ? " -- no WebGPU here: " + state.fallback : "")} · ${controls.mode === "fly" ? "FLY: drag to look, W A S D Q E to move" : "drag to orbit, right-drag to pan, wheel to zoom"}, F to frame, C for ${controls.mode === "fly" ? "orbit" : "fly"}, drop a .ply or .splat</span>${state.gpuLines ? `<br><span class="dim" style="font-family:ui-monospace,monospace;white-space:pre">${state.gpuLines.join("\n")}</span>` : state.gpuTimer && state.gpuTimer !== "on" ? `<br><span class="dim">GPU timer: ${state.gpuTimer}</span>` : ""}${state.error ? "<br>" + state.error : ""}`;
 }
 let lastTick = performance.now();
 function frame() {
@@ -186,7 +187,7 @@ function frame() {
     const tnow = performance.now(); camInput.tick(Math.min(0.1, (tnow - lastTick) / 1000)); lastTick = tnow;   // the held keys, then the easing
     if (canvas.width !== Math.round(canvas.clientWidth * Math.min(2, window.devicePixelRatio || 1))) resize();
     const eye = eyeOf(), view = lookAt(eye, camTarget()), proj = perspective(0.9, canvas.width / canvas.height, 0.01, 200), [cv, ce] = cloudView(view, eye);
-    try { draw(cv, proj, ce); } catch (e) { state.error = String(e.message || e); }
+    try { draw(cv, proj, ce, STILL > 0 && state.frames + 1 >= STILL); } catch (e) { state.error = String(e.message || e); }
     if (gizmoOv) gizmoOv.draw(G.viewOf({ viewProj: mat4Multiply(proj, view), eye, fovY: 0.9, width: canvas.clientWidth, height: canvas.clientHeight, zRange: "gl" }));
     const now = performance.now(), dt = now - last; last = now; avg = avg == null ? dt : avg * 0.9 + dt * 0.1;
     state.frames++; state.frameMs = avg; if (state.frames >= 3) state.ready = true;
@@ -234,7 +235,7 @@ addEventListener("drop", async (e) => { e.preventDefault(); drop.style.display =
 
 /** Draw one frame now and return its pixels sampled on a cols x rows grid (pixel centres), RGB 0-255, plus how much of the frame is not background. */
 state.capture = async (cols = 32, rows = 20) => {
-    const eye = eyeOf(), view = lookAt(eye, camTarget()), proj = perspective(0.9, canvas.width / canvas.height, 0.01, 200), [cv, ce] = cloudView(view, eye), tex = (state.drawEye = ce, draw(cv, proj, ce)), { w, h, px } = await draw.read(tex);   // drawEye: the eye the renderer was handed (the cloud's frame), for the gate
+    const eye = eyeOf(), view = lookAt(eye, camTarget()), proj = perspective(0.9, canvas.width / canvas.height, 0.01, 200), [cv, ce] = cloudView(view, eye), tex = (state.drawEye = ce, draw(cv, proj, ce, true)), { w, h, px } = await draw.read(tex);   // drawEye: the eye the renderer was handed (the cloud's frame), for the gate
     const grid = []; let lit = 0;
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const x = Math.floor(((i + 0.5) / cols) * w), y = Math.floor(((j + 0.5) / rows) * h), o = (y * w + x) * 4; grid.push(px[o], px[o + 1], px[o + 2]); }
     for (let o = 0; o < px.length; o += 4) if (Math.abs(px[o] - 7) + Math.abs(px[o + 1] - 10) + Math.abs(px[o + 2] - 16) > 24) lit++;

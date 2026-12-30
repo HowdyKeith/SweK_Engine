@@ -7329,7 +7329,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-day-and-night",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "OPEN -- DONE in part 2026-12-30 by claude/focused-allen-haxlqm: the hours, the sunset, the windows and the street lamps are in (world/townDay.mjs, world/townDayScene.mjs). Free for any chat: following the owner's real lamps, and the real weather where the owner is.",
         what: "Avatar Town keeps the hours: a real clock's sun, a sunset, lit windows and street lamps, which can follow the owner's real lights. And the real weather where the owner is.",
         how: "The town is lit once, for noon: avatar-town.html sets its sky, its fog, one HemisphereLight and one DirectionalLight and leaves them. Put the hour into one pure module (the sun's height and colour, the sky's two colours, how lit a window is), let world/townScene.mjs draw windows and lamps from it, and let ui/townHome.mjs say what the real lamps are doing. simulation/DayNightCycle.js is the engine's own cycle for its other worlds. The headset cannot afford many lights: lamps glow, and only the few nearest shine. The weather (added 2026-12-26): the town has fine, clouds, rain and storm, picked by hand (world/townWeather.mjs), and the bridge answers /weather/forecast.",
         why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
@@ -7364,7 +7364,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-drive-the-car",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "DONE 2026-12-30 by claude/focused-allen-haxlqm: you drive the green car and race the brain-driven one, two laps, four levels (world/townRace.mjs, ui/townDrive.mjs), and play tag with friends, on foot or in cars (world/townTag.mjs, ui/townTag.mjs).",
         what: "You drive the car in Avatar Town, race the brain-driven one round the streets, or play tag with friends.",
         how: "Today only a brain drives there, from its own page, and nobody can get in. The streets are world/townStreets.mjs, the car world/townCarBody.mjs; boarding and steering exist for the boat (world/townPlaces.mjs, avatar-town.html). race-lockstep.html has a person against a robot on other streets.",
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",
@@ -7484,14 +7484,17 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "distant-hills-cheaper",
-        blocker: "OPEN -- not started. Goes well with slow-frames-on-the-card: one run on Greener answers both.",
+        blocker: "OPEN -- waits for one run of tools/ship/engineCardRun-selfcheck.mjs on the GTX 1080 (Greener), once GitHub can be reached again.",
+        progress: "2026-12-30 -- MOST OF THE 2 TO 3 MS WAS THE TEST. Trees on or off makes all 207 tiles again, 2 ms in every frame for some seconds, and engineCardRun's clock ran in the middle of that (seen again here: 176 of 207 still to make when its clock stopped); the extra was nearly the same in three views whose hills cover 4, 10 and 54 in 100 of the picture. It waits for them now and fails if any is left. BESIDES, the land is drawn nearest first (NearFirst in render/farGround.mjs): the colors worked out per pixel of the picture went from 2.00 to 1.25 on the ground, 1.60 to 1.25 from a hill, 1.19 to 1.18 from high up, with trees; nine pictures are the same to the last pixel. While walking 8 blocks a second the tiles need work in 81 of 3,600 frames. Close it when that run has every view under 16.7 ms for 3 frames in 4.",
         what: "Distant hills add 2 to 3 ms a frame on the GTX 1080 at 1920 x 1080 (median ms, plain / hills: on the ground 13.7 / 16.2, from a hill 15.9 / 18.2, from high up 12.3 / 15.2), so the view from a hill runs at about 55 pictures a second. Trees add next to nothing on top.",
         how: "render/farGround.mjs, drawn by render/voxelrenderer.js after the loaded chunks. First measure where the time goes: the tiles' update on the processor, their triangles, or the pixels. Not known yet. Then bring every view under 16.7 ms for 3 frames in 4, which is engineCardRun's READING row. The pictures must stay the same: render/farGround-selfcheck.mjs and render/landTrees-selfcheck.mjs.",
         why: "They are on by default, and are the difference between under and over 60 pictures a second in that view.",
     },
     {
         id: "bots-get-stuck-on-hills",
-        blocker: "OPEN -- not started.",
+        blocker: "CLOSED",
+        was: "OPEN -- not started.",
+        closed: "2026-12-30 -- BOTS CLIMB A BLOCK AT A TIME AND FIND THE WAY ROUND: of 1,440 sent 30 to 40 blocks through four pieces of the land 1,438 arrived within 40 seconds, and the last two were still walking; 18 of 240 did before. world/surfaceProbe.mjs has the ground of blocks (blockGround), a search for the way over the columns, a slice a frame (waySearch), and the map for planned routes (reachable: the open ground's height in every column, where it had 27 to 100 in 100). Held by world/surfaceProbe-selfcheck.mjs, section 14. NOT YET: whether a bot sees you, and jumping.",
         what: "On ordinary hills most bots stop and stay where they are. Seen while the trees became solid (2026-12-27), and the same with no trees: of 60 bots sent 30 to 40 blocks through each of four pieces of the engine's own land, 42, 50, 41 and 35 stood still for more than two seconds, and 0, 0, 6 and 0 arrived.",
         how: "simulation/BotManager.js, _groundOracle: the ground a bot walks on is blended between the corners of four blocks (standHeightAt in world/surfaceProbe.mjs), and since v4542 one corner more than 1.2 blocks over the blended height makes that spot no ground at all, as at a cliff. In these places 73 to 84 columns in 100 have a step beside them. "
             + "With one block more of reach 20, 15, 16 and 18 stood still and 0, 2, 9 and 1 arrived, so that is about half of it; slopes over 55 degrees, which the walking rule refuses, are the next thing to look at. Players climb these steps (camera/camera.js, _standYAt), so that rule is one to try for bots. world/surfaceProbe-selfcheck.mjs holds the source texts. "
@@ -7500,7 +7503,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "large-scans-off-the-main-thread",
-        blocker: "OPEN -- not started.",
+        blocker: "CLOSED -- 2026-12-30: both WebGL2 renderers keep the splats in a texture and send only their order, and from 60,000 splats on a worker makes it (render/splatOrder.mjs, gate render/splatOrder-selfcheck.mjs). Main thread a frame with 500,000 splats while the camera turns, here: engine/SplatRenderer.js 46.3 -> 2.7 ms, render/SplatRenderer.js 50.8 -> 0.5. The pictures are the old ones. What is left is the card's own 19 ms; engineCardRun gives the whole frame on the GTX 1080.",
         what: "splat-gpu.html with WebGL2 and 500,000 splats takes 72 ms a frame on the GTX 1080, of which 19 ms are the card's. 50,000 take 4.8. WebGPU read 0.8 ms, which probably leaves out the card's own time, so it is not a figure to compare with.",
         how: "engine/SplatRenderer.js: whenever the camera moves, _sort() orders every splat and _uploadSorted() copies six arrays into that order and uploads them, all on the main thread. The sort alone was measured at about 14 ms (render/splatSort.mjs), so the copying is probably the larger part; measure it. Likely cure: keep the splats' data on the card in a texture, upload only the order, and sort in a worker with the last order drawn meanwhile. "
             + "tools/ship/splatRendererGPU-selfcheck.mjs --outline holds the true shape; engineCardRun times it on the card.",

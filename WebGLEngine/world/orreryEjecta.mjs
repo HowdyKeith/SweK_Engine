@@ -666,6 +666,9 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/terrainBuild-selfcheck.mjs",
         // 2026-12-24 -- ONE ARRIVAL (recorded by me, not on Keith's direction): the real fly's materials, lamps and passes (fly-real.html draws through it).
         "render/flyRealLook.mjs",
+        // 2026-12-30 -- TWO ARRIVALS (recorded by me, not on Keith's direction): the page that shows your own town, house by house, and the gate of the town it draws.
+        "my-town.html",
+        "tools/ship/townFromMap-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
@@ -889,7 +892,6 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/flyRoamLooks-selfcheck.mjs",
         "tools/ship/flyRoamRun.mjs",
         // 2026-12-27 -- 83 -> 84: the gate of the calm fly's hard cases (section 22), which reads the Kenyon cells as flyRoam's does. Named by orreryEjecta-selfcheck.
-        "tools/ship/flyHard-selfcheck.mjs",
         // 2026-12-27 (the rain garden at real speed) -- 84 -> 86: two gates that hold the garden's quick steps read the LPLC2 places the page reads.
         "tools/ship/flyQuickEye-selfcheck.mjs",
         "tools/ship/treeAhead-selfcheck.mjs",

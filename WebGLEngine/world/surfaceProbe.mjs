@@ -182,6 +182,78 @@ export function standHeightAt(world, x, z, { body = DEFAULT_BODY, maxY = null, y
     return s + body <= CH ? s : null;                             // a column solid to the ceiling has no surface
 }
 
+/** Where a body with its feet at y stands after one step into the column (x, z): its height, or null for a wall, an edge deeper than `drop`, or a place it could only get to through rock. */
+function stepTo(world, x, z, y, stepUp, drop, body) {
+    const h = standHeightAt(world, x, z, { y, stepUp, body }); if (h === null || h < y - drop) return null;
+    try { for (let k = h + body; k < Math.floor(y + 1e-6) + body; k++) if (!world.isAir(x, k, z)) return null; } catch { return null; }
+    return h;
+}
+
+/**
+ * 2026-12-30 -- THE WAY ON FOOT from one spot to another, column by column, by the same steps blockGround lets a body take: [{ x, z }, ...] of spots to walk to in straight lines, or null where it cannot take a step that helps.
+ * Goes on over several frames: a generator that stops after every `slice` columns and returns the way at the end (wayOver does it at once).
+ * A search (A*) of at most `most` columns. If they do not reach the goal it is the way to the nearest spot they do reach, so a far or walled-off goal costs as much as a near one. `free(x, z, y)`: may one stand there otherwise (trees)?
+ */
+export function* waySearch(world, from, to, { stepUp = 1.2, drop = 6, body = DEFAULT_BODY, most = 12000, slice = 300, free = null } = {}) {
+    const gx = Math.floor(to.x), gz = Math.floor(to.z), i0 = Math.floor(from.x), j0 = Math.floor(from.z), h0 = standHeightAt(world, i0, j0, { y: from.y, stepUp, body }); if (h0 === null) return null;
+    const guess = (x, z) => { const a = Math.abs(x - gx), b = Math.abs(z - gz); return Math.max(a, b) + 0.414 * Math.min(a, b); }, key = (x, z) => (x - i0 + 1024) * 2048 + (z - j0 + 1024), first = { x: i0, z: j0, h: h0, g: 0, f: guess(i0, j0), from: null, done: false }, known = new Map([[key(i0, j0), first]]), heap = [first];
+    const push = (n) => { let i = heap.push(n) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p].f <= n.f) break; heap[i] = heap[p]; i = p; } heap[i] = n; }, pop = () => { const top = heap[0], n = heap.pop(); if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1].f < heap[c].f) c++; if (heap[c].f >= n.f) break; heap[i] = heap[c]; i = c; } heap[i] = n; } return top; };
+    let best = first, seen = 0; const step = (n, a, b) => { if (Math.abs(a - i0) > 1000 || Math.abs(b - j0) > 1000) return null; const h = stepTo(world, a, b, n.h, stepUp, drop, body); return h === null || (free && !free(a + 0.5, b + 0.5, h)) ? null : h; };
+    while (heap.length && seen < most) {
+        const n = pop(); if (n.done) continue; n.done = true; if (++seen % slice === 0) yield seen; if (guess(n.x, n.z) < guess(best.x, best.z)) best = n; if (n.x === gx && n.z === gz) break;
+        const side = [step(n, n.x + 1, n.z), step(n, n.x, n.z + 1), step(n, n.x - 1, n.z), step(n, n.x, n.z - 1)];
+        for (let d = 0; d < 8; d++) {
+            const a = d >> 1, b = d & 1 ? (a + 1) & 3 : -1; if (side[a] === null || (b >= 0 && side[b] === null)) continue;                 // across a corner only where both sides of it can be stood on
+            const dx = [1, 0, -1, 0][a] + (b < 0 ? 0 : [1, 0, -1, 0][b]), dz = [0, 1, 0, -1][a] + (b < 0 ? 0 : [0, 1, 0, -1][b]), h = b < 0 ? side[a] : step(n, n.x + dx, n.z + dz); if (h === null || (b >= 0 && Math.max(Math.abs(side[a] - h), Math.abs(side[b] - h)) > stepUp)) continue;
+            const g = n.g + (b < 0 ? 1 : 1.414) + 0.3 * Math.abs(h - n.h), k = key(n.x + dx, n.z + dz), old = known.get(k); if (old && old.g <= g) continue;
+            const m = { x: n.x + dx, z: n.z + dz, h, g, f: g + guess(n.x + dx, n.z + dz), from: n, done: false }; if (old) old.done = true; known.set(k, m); push(m);
+        }
+    }
+    if (best === first) return null; const cells = []; for (let n = best; n; n = n.from) cells.unshift(n);
+    // straight lines where the same steps allow them, so that nobody walks a staircase of corners; they go from the middle of a column to the middle of another, so the first one is to the middle of its own
+    let feet = h0; const ground = blockGround(world, () => feet, { stepUp, drop, body }), clear = (p, q) => { const dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz), n = Math.ceil(l * 5); feet = p.h; for (const s of [0, -0.3, 0.3]) { feet = p.h; for (let k = 1; k <= n; k++) { const x = p.x + 0.5 + dx * k / n - dz / l * s, z = p.z + 0.5 + dz * k / n + dx / l * s, g = ground(x, z); if (!g || g.y - feet > stepUp || feet - g.y > stepUp || (free && !free(x, z, g.y))) return false; feet = g.h; } if (Math.abs(feet - q.h) > 0.8) return false; } return true; };
+    const out = [{ x: i0 + 0.5, z: j0 + 0.5 }]; for (let i = 0; i < cells.length - 1;) { let j = i + 1; while (j + 1 < cells.length && j - i < 10 && clear(cells[i], cells[j + 1])) j++; out.push({ x: cells[j].x + 0.5, z: cells[j].z + 0.5 }); i = j; if (slice < most) yield seen; } return out;
+}
+
+/**
+ * 2026-12-30 -- THE HEIGHTS A BODY CAN GET TO from where it stands, for a window of w x d columns from (x0, z0): Int16Array by rows, WALL where it cannot. The same steps again, spread out from its feet. A column asked by itself from the
+ * body's height answers wrongly on a hill: all that is higher than one step looks like the cave under it, and finding that out reads the whole hill. null where the body itself stands on nothing.
+ */
+export const WALL = 9999;
+export function reachable(world, x, z, y, { x0, z0, w, d, stepUp = 1.2, drop = 6, body = DEFAULT_BODY }) {
+    const i = Math.floor(x) - x0, j = Math.floor(z) - z0, h = standHeightAt(world, i + x0, j + z0, { y, stepUp, body }); if (h === null || i < 0 || j < 0 || i >= w || j >= d) return null;
+    const out = new Int16Array(w * d).fill(WALL), next = new Int32Array(w * d); out[j * w + i] = h; next[0] = j * w + i;
+    for (let n = 0, end = 1; n < end; n++) { const at = next[n], a = at % w, b = (at - a) / w; for (let k = 0; k < 4; k++) { const p = a + (k === 0) - (k === 1), q = b + (k === 2) - (k === 3), to = q * w + p; if (p < 0 || q < 0 || p >= w || q >= d || out[to] !== WALL) continue; const g = stepTo(world, p + x0, q + z0, out[at], stepUp, drop, body); if (g !== null) { out[to] = g; next[end++] = to; } } }
+    return out;
+}
+export function wayOver(world, from, to, opts) { const it = waySearch(world, from, to, opts); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+
+/**
+ * 2026-12-30 -- THE GROUND OF BLOCKS FOR WHOEVER WALKS ON IT: ground(x, z) -> { y, n } or null, what physics/character/terrainWalk.mjs asks. `feet()` says on what height the walker stands now: its COLUMN's, not the smoothed one of its feet, or half a step is lost
+ * (h in the answer is that height for the next question).
+ *
+ * *** A STEP TWO COLUMNS AWAY IS NOT A CLIFF HERE. *** Until now the four columns round a spot were blended and one of them more than a step up made the spot no ground at all; in the engine's hills three columns in four have such
+ * a step beside them, and 220 of 240 bots sent 30 to 40 blocks never arrived. Now only the column the walker would stand in is asked, as for the player (camera/camera.js, _standYAt):
+ *   up    at most `stepUp`: a block. More is a wall: null.
+ *   down  at most `drop`: a longer way down is an edge nobody walks over: null. And only through air: what lies UNDER the rock in front is not the ground there.
+ * Between two columns that a step joins the height goes over smoothly, so nobody hops; the slope is said as at most 45 degrees, because stairs of single blocks are for walking.
+ */
+export function blockGround(world, feet, { stepUp = 1.2, drop = 6, body = DEFAULT_BODY } = {}) {
+    const at = (x, z, y) => stepTo(world, x, z, y, stepUp, drop, body);
+    return (x, z) => {
+        const i = Math.floor(x), j = Math.floor(z), own = at(i, j, feet()); if (own === null) return null;
+        const a = Math.floor(x - 0.5), b = Math.floor(z - 0.5), u = x - 0.5 - a, v = z - 0.5 - b, near = (p, q) => { if (p === i && q === j) return own; const h = at(p, q, own); return h === null || Math.abs(h - own) > stepUp ? own : h; };
+        const h00 = near(a, b), h10 = near(a + 1, b), h01 = near(a, b + 1), h11 = near(a + 1, b + 1), y = (h00 * (1 - u) + h10 * u) * (1 - v) + (h01 * (1 - u) + h11 * u) * v;
+        let sx = (h10 - h00) * (1 - v) + (h11 - h01) * v, sz = (h01 - h00) * (1 - u) + (h11 - h10) * u; const s = Math.hypot(sx, sz); if (s > 1) { sx /= s; sz /= s; }
+        const l = Math.hypot(sx, 1, sz); return { y, n: [-sx / l, 1 / l, -sz / l], h: own };
+    };
+}
+
+/** Is there room for a body in the column at (x, z) with its feet at y? A fall asks before it goes sideways. */
+export function roomAt(world, x, z, y, body = DEFAULT_BODY) {
+    const i = Math.floor(x), j = Math.floor(z), f = Math.floor(y + 1e-6); try { for (let k = 0; k < body; k++) if (!world.isAir(i, f + k, j)) return false; } catch { return true; } return true;
+}
+
 /**
  * *** EVERY y A BODY COULD STAND AT IN THIS COLUMN, LOWEST FIRST. THE INSTRUMENT THE ROUND NEEDED. ***
  *

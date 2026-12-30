@@ -7,6 +7,7 @@ import { DOORS, PIER, SHORE, SEA_LEVEL, FAR, createSea } from "./townPlaces.mjs"
 import { LOT } from "./townPond.mjs";
 import { KINDS, blend, gust, growBolt, placeBolt, flash, thunder } from "./townWeather.mjs";
 import { weld } from "./townThrift.mjs";
+import { skyAt } from "./townDay.mjs";   // 2026-12-30 -- the hour: its colours, the sun, the moon and the stars
 
 const box = (w, h, d, color, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color })); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };
 function sign(text, color) { const c = document.createElement("canvas"); c.width = 512; c.height = 96; const g = c.getContext("2d"); g.fillStyle = "#" + new THREE.Color(color).getHexString(); g.fillRect(0, 0, 512, 96); g.fillStyle = "#fff"; g.font = "700 52px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 256, 52, 480); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.Mesh(new THREE.PlaneGeometry(3, 0.56), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); }
@@ -49,16 +50,17 @@ export function swayWith(material, u) {
 }
 
 export function createWeather(scene, { sun, hemi, still = false } = {}) {
-    const wind = { uWind: { value: 0.25 }, uTime: { value: 0 } }, dome = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { t: { value: 0 }, cover: { value: 0.3 }, dark: { value: 0 }, lit: { value: 0 }, from: { value: new THREE.Vector3(0, 0.4, -1) } },
+    const wind = { uWind: { value: 0.25 }, uTime: { value: 0 } }, dome = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { t: { value: 0 }, cover: { value: 0.3 }, dark: { value: 0 }, lit: { value: 0 }, from: { value: new THREE.Vector3(0, 0.4, -1) }, cLow: { value: new THREE.Vector3() }, cMid: { value: new THREE.Vector3() }, cTop: { value: new THREE.Vector3() }, cCloud: { value: new THREE.Vector3() }, day: { value: 1 }, dusk: { value: 0 }, stars: { value: 0 }, orb: { value: new THREE.Vector3(0, 1, 0) } },
         vertexShader: "varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }",
         // its colours are written as they are to be seen, so nothing converts them again
-        fragmentShader: `varying vec3 d; uniform float t, cover, dark, lit; uniform vec3 from;
+        fragmentShader: `varying vec3 d; uniform float t, cover, dark, lit, day, dusk, stars; uniform vec3 from, cLow, cMid, cTop, cCloud, orb;
 float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * n(p); p = p * 2.03 + 17.7; a *= 0.5; } return s; }
-void main(){ vec3 v = normalize(d); float up = max(v.y, 0.0); vec3 low = mix(vec3(0.61, 0.78, 0.90), vec3(0.42, 0.47, 0.52), dark), sky = mix(mix(vec3(0.72, 0.86, 0.95), vec3(0.24, 0.50, 0.80), pow(up, 0.55)), low * 0.8, dark);
+void main(){ vec3 v = normalize(d); float up = max(v.y, 0.0); vec3 low = mix(cLow, vec3(0.42, 0.47, 0.52) * day, dark), sky = mix(mix(cMid, cTop, pow(up, 0.55)), low * 0.8, dark); float to = max(dot(v, orb), 0.0); vec3 glow = dusk * (0.55 * pow(to, 7.0) + 0.9 * pow(to, 420.0)) * vec3(1.0, 0.55, 0.22);
+  if (stars > 0.0) { vec3 s = v * 95.0, g = floor(s); float w = h(g.xy + g.z * 7.31); sky += stars * (1.0 - dark) * (step(0.988, w) * smoothstep(0.42, 0.0, length(s - g - 0.5)) * (0.35 + 0.65 * fract(w * 977.0)) + (0.10 * pow(to, 60.0) + 0.85 * smoothstep(0.99945, 0.99965, to)) * vec3(0.95, 0.97, 1.0)); } sky += glow * (1.0 - dark);
   vec2 q = v.xz / (up + 0.16) * 1.1 + vec2(t * 0.012, t * 0.004); float c = fbm(q + 0.6 * fbm(q * 1.7)), thick = smoothstep(1.0 - cover * 0.92, 1.28 - cover * 0.92, c + 0.24), under = fbm(q + vec2(0.09, 0.05));
-  vec3 cloud = mix(vec3(1.0), vec3(0.62, 0.67, 0.73), clamp((c - under) * 2.6 + 0.35, 0.0, 1.0)); cloud = mix(cloud, cloud * vec3(0.36, 0.40, 0.46), dark); cloud += lit * vec3(0.30, 0.33, 0.45) * pow(max(dot(v, normalize(from)), 0.0), 9.0);
+  vec3 cloud = cCloud * mix(vec3(1.0), vec3(0.62, 0.67, 0.73), clamp((c - under) * 2.6 + 0.35, 0.0, 1.0)); cloud = mix(cloud, cloud * vec3(0.36, 0.40, 0.46), dark); cloud += 0.5 * glow * (1.0 - dark); cloud += lit * vec3(0.30, 0.33, 0.45) * pow(max(dot(v, normalize(from)), 0.0), 9.0);
   gl_FragColor = vec4(mix(mix(low, sky, smoothstep(0.0, 0.12, up)), cloud, thick * smoothstep(0.0, 0.16, up)), 1.0);
 }` })); dome.renderOrder = -1; dome.frustumCulled = false; scene.add(dome);
     // the rain is a box of streaks that goes where the eye goes; each falls, and comes in again at the top
@@ -68,9 +70,11 @@ void main(){ vec3 v = normalize(d); float up = max(v.y, 0.0); vec3 low = mix(vec
     const strip = (color) => { const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, fog: false, side: THREE.DoubleSide, depthWrite: false })); m.frustumCulled = false; m.visible = false; m.renderOrder = 2; scene.add(m); return m; }, halo = strip(0x9fb4ff), side = strip(0xc9d6ff), main = strip(0xffffff);
     const ribbon = (pieces, ear, w) => { const at = []; for (const [ax, ay, az, bx, by, bz] of pieces) { const dx = bx - ax, dy = by - ay, dz = bz - az, ex = (ax + bx) / 2 - ear.x, ey = (ay + by) / 2 - ear.y, ez = (az + bz) / 2 - ear.z, nx = dy * ez - dz * ey, ny = dz * ex - dx * ez, nz = dx * ey - dy * ex, k = w / 2 / (Math.hypot(nx, ny, nz) || 1), l = w * 0.35 / (Math.hypot(dx, dy, dz) || 1), X = nx * k, Y = ny * k, Z = nz * k, a = [ax - dx * l, ay - dy * l, az - dz * l], b = [bx + dx * l, by + dy * l, bz + dz * l], c = (p, q) => [p[0] + q * X, p[1] + q * Y, p[2] + q * Z]; at.push(...c(a, 1), ...c(a, -1), ...c(b, 1), ...c(b, 1), ...c(a, -1), ...c(b, -1)); } return new THREE.Float32BufferAttribute(at, 3); };
     const light = new THREE.DirectionalLight(0xcfdcff, 0); scene.add(light, light.target);
-    let now = { ...KINDS.fine }, from = now, to = now, k = 1, kind = "fine", next = 4, bolt = null, seed = 1; const day = new THREE.Color(0x9cc7e6), grey = new THREE.Color(0x5f6b76), base = { sun: sun.intensity, hemi: hemi.intensity };
+    let now = { ...KINDS.fine }, from = now, to = now, k = 1, kind = "fine", next = 4, bolt = null, seed = 1; const day = new THREE.Color(), grey = new THREE.Color(), base = { sun: sun.intensity, hemi: hemi.intensity }, STORM = [0x5f / 255, 0x6b / 255, 0x76 / 255]; let hours = skyAt(12);
     return {
         wind, get kind() { return kind; }, get now() { return now; }, get bolt() { return bolt; }, onThunder: null,
+        /** 2026-12-30 -- the hour, as world/townDay.mjs has it: until told, it is noon. */
+        hour(sky) { hours = sky; }, get hours() { return hours; },
         /** 2026-12-25 -- the sky and the rain go with whoever looks. When the town is drawn from two places, they go to each in its turn. */
         at(eye) { dome.position.copy(eye); rain.material.uniforms.eye.value.copy(eye); },
         set(id, { atOnce = false } = {}) { if (!KINDS[id]) return; from = now; to = KINDS[id]; kind = id; k = atOnce ? 1 : 0; if (atOnce) now = { ...to }; next = 3; },
@@ -81,8 +85,8 @@ void main(){ vec3 v = normalize(d); float up = max(v.y, 0.0); vec3 low = mix(vec
             if (k < 1) { k = Math.min(1, k + dt / 5); now = blend(from, to, k); } const w = gust(now.wind, t); wind.uWind.value = w; wind.uTime.value = t; let lit = 0;
             if (kind === "storm" && k > 0.6 && (next -= dt) < 0) { this.strike(ear); next = 6 + ((seed * 53) % 9); }
             if (bolt) { bolt.s += dt; const f = flash(bolt.s); lit = still ? 0.25 * f : f; for (const [m, a] of [[main, 1], [side, 0.8], [halo, 0.22]]) { m.visible = f > 0.02; m.material.opacity = a * f; } if (!bolt.heard && bolt.s >= bolt.after) { bolt.heard = true; if (this.onThunder) this.onThunder(bolt); } if (bolt.heard && bolt.s > 2) bolt = null; }
-            const u = dome.material.uniforms; u.t.value = t * (0.6 + now.wind); u.cover.value = now.cover; u.dark.value = now.dark; u.lit.value = lit; this.at(eye); rain.visible = now.rain > 0.01; const r = rain.material.uniforms; r.t.value = t; r.wind.value = w; r.much.value = now.rain;
-            scene.fog.color.copy(day).lerp(grey, now.dark); scene.fog.near = now.fog[0]; scene.fog.far = now.fog[1]; sun.intensity = base.sun * (1 - 0.88 * now.dark); hemi.intensity = base.hemi * (1 - 0.42 * now.dark); light.intensity = 1.6 * lit; return { wind: w, swell: now.swell, lit };
+            const u = dome.material.uniforms; u.t.value = t * (0.6 + now.wind); u.cover.value = now.cover; u.dark.value = now.dark; u.lit.value = lit; for (const [n, v] of [["cLow", "low"], ["cMid", "mid"], ["cTop", "top"], ["cCloud", "cloud"], ["orb", "way"]]) u[n].value.fromArray(hours[v]); u.day.value = 0.2 + 0.8 * hours.lit; u.dusk.value = hours.dusk; u.stars.value = hours.stars; this.at(eye); rain.visible = now.rain > 0.01; const r = rain.material.uniforms; r.t.value = t; r.wind.value = w; r.much.value = now.rain;
+            day.setRGB(...hours.haze, THREE.SRGBColorSpace); grey.setRGB(...STORM.map((x) => x * u.day.value), THREE.SRGBColorSpace); scene.fog.color.copy(day).lerp(grey, now.dark); sun.color.setRGB(...hours.light, THREE.SRGBColorSpace); hemi.color.setRGB(...hours.above, THREE.SRGBColorSpace); hemi.groundColor.setRGB(...hours.below, THREE.SRGBColorSpace); scene.fog.near = now.fog[0]; scene.fog.far = now.fog[1]; sun.intensity = base.sun * hours.much * (1 - 0.88 * now.dark); hemi.intensity = base.hemi * hours.round * (1 - 0.42 * now.dark); light.intensity = 1.6 * lit; return { wind: w, swell: now.swell, lit };
         },
     };
 }

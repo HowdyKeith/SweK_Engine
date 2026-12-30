@@ -116,6 +116,6 @@ console.log("\n4. *** THE LEAVES IN FRONT OF YOUR EYES ***");
 console.log("\n5. *** IN THE ENGINE ***");
 { const main = read("main.js"), draw = read("render/voxelrenderer.js");
   ok("!! the world has trunks while there are trees, from the start and when they are switched on or off", /trunkAt = \(on\) => \(on \? \(x, y, z\) => landTrees\.trunkAt\(x, y, z\) : null\);/.test(main) && /set:  \(on\) => \{[^\n]*world\.trunkAt = trunkAt\(on\);/.test(main) && /renderer\.trees = farGround\.trees = window\.landTrees\.isOn\(\) \? landTrees : null; world\.trunkAt = trunkAt\(window\.landTrees\.isOn\(\)\);/.test(main));
-  ok("!! the picture leaves out leaves by its own eye, the shadows by none", (draw.match(/trees\??\.draw\(/g) ?? []).length === 2 && /this\.trees\.draw\(chunks, this\.meshes, this\.frustumCullEnabled \? this\.frustum : null, camera\.viewEye \?\? cp\)/.test(draw) && /this\.trees\?\.draw\(chunks, this\.meshes, lf\);/.test(draw)); }
+  ok("!! the picture leaves out leaves by its own eye, the shadows by none", (draw.match(/trees\??\.draw\(/g) ?? []).length === 2 && /this\.trees\.draw\(nearest, this\.meshes, this\.frustumCullEnabled \? this\.frustum : null, eye\)/.test(draw) && /const eye = camera\.viewEye \?\? cp,/.test(draw) && /this\.trees\?\.draw\(chunks, this\.meshes, lf\);/.test(draw)); }
 console.log(`\ntreeTrunks-selfcheck: ${fails ? fails + " FAILURE(S)" : "all checks pass"}`);
 process.exit(fails ? 1 : 0);

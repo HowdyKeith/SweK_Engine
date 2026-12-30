@@ -8,7 +8,7 @@
 //
 //   mode="gaussian"   (v785, default)  — real 3D Gaussian splatting:
 //                     - Per-splat 3D covariance computed from (scale, rotation)
-//                     - CPU depth sort each frame (Float32 array sort by view-Z)
+//                     - CPU depth sort when the view turns, a large cloud's in a worker (splatOrder.mjs, 2026-12-30)
 //                     - Vertex shader projects 3D covariance to 2D screen-space
 //                       conic via the perspective Jacobian
 //                     - Instanced quad: 4 corners × N splats
@@ -36,6 +36,8 @@
 // ============================================================================
 
 import { radixSortIndices, makeSortScratch } from "./splatSort.mjs";   // v4264
+import { ASIDE, SplatOrder, SPLAT_GLSL, depthKeys, packSplats, splatTexture } from "./splatOrder.mjs";   // 2026-12-30: the splats on the card once, their order from a worker
+import { SH_GLSL, packShTexture } from "./splatSH.mjs";
 
 const VS_BILLBOARD = `#version 300 es
 layout(location=0) in vec3 aPos;
@@ -74,19 +76,14 @@ void main() {
 
 const VS_GAUSSIAN = `#version 300 es
 layout(location=0) in vec2 aQuadCorner;          // per-vertex: (-1,-1) ... (1,1)
-layout(location=1) in vec3 aPos;                 // per-instance: splat center
-layout(location=2) in vec4 aColor;               // per-instance: rgba (uint8 → float)
-layout(location=3) in vec3 aScale;               // per-instance: linear scales
-layout(location=4) in vec4 aRot;                 // per-instance: quaternion (w,x,y,z)
-layout(location=5) in vec3 aSh1Y;                // v792 — SH1 Y-direction RGB coefficients
-layout(location=6) in vec3 aSh1Z;                // v792 — SH1 Z-direction RGB coefficients
-layout(location=7) in vec3 aSh1X;                // v792 — SH1 X-direction RGB coefficients
+layout(location=1) in uint aIndex;               // per-instance: which splat; all else about it is read from the texture in main()
+${SPLAT_GLSL}
+${SH_GLSL}
 
 uniform mat4 uView;
 uniform mat4 uProj;
 uniform vec2 uViewport;                          // screen size (px)
 uniform float uTanFov;                           // tan(fovY/2), for Jacobian
-uniform float uModelScale;                       // v786 — uniform scale applied via SplatScene
 uniform vec3 uCameraPos;                         // v792 — world-space camera position for SH1 view direction
 uniform float uHasSh1;                           // v792 — 1.0 = evaluate SH1, 0.0 = DC only
 
@@ -110,18 +107,23 @@ mat3 quatToMat(vec4 q) {
 }
 
 void main() {
+    vec4 t0 = splatTexel(aIndex, 0);
+    vec3 aPos = t0.xyz;                              // splat center
+    vec4 aColor = vec4(splatTexel(aIndex, 3).rgb, t0.w);
+    vec3 aScale = splatTexel(aIndex, 1).xyz;         // linear scales
+    vec4 aRot = splatTexel(aIndex, 2);               // quaternion (w,x,y,z)
     // Splat center in view space
     vec4 viewCenter = uView * vec4(aPos, 1.0);
 
     // Compute 3D covariance: Sigma = R * S * S^T * R^T
     mat3 R = quatToMat(normalize(aRot));
-    vec3 effScale = aScale * uModelScale;
-    mat3 S = mat3(effScale.x, 0.0, 0.0,
-                  0.0, effScale.y, 0.0,
-                  0.0, 0.0, effScale.z);
+    mat3 S = mat3(aScale.x, 0.0, 0.0,
+                  0.0, aScale.y, 0.0,
+                  0.0, 0.0, aScale.z);
     mat3 M = R * S;
     mat3 Sigma3D = M * transpose(M);
 
+    vec3 effScale = aScale * length(uView[0].xyz);   // as large as it stands in the view, which has the scan's scale in it
     // Transform covariance into view space: V * Sigma3D * V^T (V = view rotation, 3x3 top-left of uView)
     mat3 V = mat3(uView);
     mat3 Sigma3D_v = V * Sigma3D * transpose(V);
@@ -206,9 +208,10 @@ void main() {
     if (uHasSh1 > 0.5) {
         vec3 dir = normalize(aPos - uCameraPos);
         float SH1 = 0.4886025119029199;
-        vec3 sh1Contrib = -SH1 * dir.y * aSh1Y
-                        +  SH1 * dir.z * aSh1Z
-                        -  SH1 * dir.x * aSh1X;
+        uint c = aIndex * 3u;                        // three coefficients a splat: Y, Z and X, each for red, green and blue
+        vec3 sh1Contrib = -SH1 * dir.y * shCoef(c)
+                        +  SH1 * dir.z * shCoef(c + 1u)
+                        -  SH1 * dir.x * shCoef(c + 2u);
         vColor = clamp(vColor + sh1Contrib, 0.0, 1.0);
     }
     vOpacity = aColor.a * aaCompensation;   // v789 — Mip-Splatting AA energy preservation
@@ -289,15 +292,16 @@ export class SplatRenderer {
             this.uG_Proj      = gl.getUniformLocation(this.progG, "uProj");
             this.uG_Viewport  = gl.getUniformLocation(this.progG, "uViewport");
             this.uG_TanFov    = gl.getUniformLocation(this.progG, "uTanFov");
-            this.uG_ModelScale = gl.getUniformLocation(this.progG, "uModelScale");   // v786
             this.uG_CameraPos  = gl.getUniformLocation(this.progG, "uCameraPos");    // v792
             this.uG_HasSh1     = gl.getUniformLocation(this.progG, "uHasSh1");       // v792
+            this.uG_Splats     = gl.getUniformLocation(this.progG, "u_splats");
+            this.uG_Sh         = gl.getUniformLocation(this.progG, "u_sh");
         }
 
-        this.vao = null;
-        this.bufPos = this.bufColor = this.bufScale = this.bufRot = null;
-        this.bufQuad = null;           // shared quad corners
-        this.bufIndex = null;          // shared quad index buffer
+        this.vao = this.vaoPoints = null;           // the quads of gaussian mode, the dots of billboard mode
+        this.bufPos = this.bufColor = null;         // the dots, sent once
+        this.bufQuad = this.bufOrder = null;        // shared quad corners; which splat each instance is
+        this.texSplats = this.texSh = null;
         this.count = 0;
 
         // Cached splat data + view-space Z scratch for sorting
@@ -307,15 +311,8 @@ export class SplatRenderer {
         this._splatRot = null;
         this._sortIdx = null;
         this._sortKey = null;          // view-space z per splat, for sort comparator
-        // Sorted GPU buffers (re-uploaded each frame in gaussian mode)
-        this._sortedPos = null;
-        this._sortedCol = null;
-        this._sortedScale = null;
-        this._sortedRot = null;
-        this._lastViewKey = null;      // debounce sort if view matrix barely changed
-        // v786 — uniform scale applied to per-splat scales for covariance.
-        // Lets SplatScene scale a loaded cloud without re-uploading instance data.
-        this.modelScale = 1.0;
+        this._aside = options.aside;   // sort in a worker? Left out: from ASIDE splats on
+        this.sorter = null;
     }
 
     /**
@@ -374,116 +371,62 @@ export class SplatRenderer {
         this._sortScratch = makeSortScratch(this.count);   // v4264 -- allocated once, not per frame
         for (let i = 0; i < this.count; i++) this._sortIdx[i] = i;
 
-        // Allocate sorted instance buffers — written each frame in gaussian mode
-        this._sortedPos   = new Float32Array(this.count * 3);
-        this._sortedCol   = new Uint8Array  (this.count * 4);
-        this._sortedScale = new Float32Array(this.count * 3);
-        this._sortedRot   = new Float32Array(this.count * 4);
+        this._from = null;                 // the view the order was last asked for
+        this._order = this._sortIdx;       // the order to draw in: this renderer's own, or the worker's
+        this._sent = null;                 // the order the card has
+        this._away = this._mayAway = (this._aside ?? this.count >= ASIDE) && typeof Worker !== "undefined";
 
-        // VAO with quad geometry + 5 instanced attributes
-        this.vao = gl.createVertexArray();
-        gl.bindVertexArray(this.vao);
+        // The splats themselves, once: colors and opacity 0 to 1 as the card reads a byte, sizes linear
+        const n = this.count; this._packed = null; this._stale = false;
+        this.texSplats = splatTexture(gl, this._pack());
 
-        // Quad geometry: 4 corners
-        this.bufQuad = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufQuad);
-        const quad = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
-        gl.bufferData(gl.ARRAY_BUFFER, quad, gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(0);
-        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(0, 0);
+        // v792 -- SH1, the file's nine floats a splat (Y, Z, X for red, then green, then blue) as three texels. The uHasSh1 uniform gates it.
+        this._hasSh1 = !!parsed.sh1; this._sh1 = parsed.sh1 ?? null; this.moves = 0;
+        const sh = new Float32Array(this._hasSh1 ? n * 9 : 9);
+        if (this._hasSh1) for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) for (let c = 0; c < 3; c++) sh[(i*3+j)*3+c] = parsed.sh1[i*9+c*3+j];
+        this.texSh = splatTexture(gl, packShTexture(sh, this._hasSh1 ? n : 1, 3));
+        if (this._hasSh1) console.log(`[SplatRenderer] SH1 active (${n} splats × 9 floats)`);
 
-        // Quad index buffer for the triangle strip
-        this.bufIndex = gl.createBuffer();
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufIndex);
-        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 3]), gl.STATIC_DRAW);
-
-        // Instanced position attribute (loc=1)
-        this.bufPos = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufPos);
-        gl.bufferData(gl.ARRAY_BUFFER, this._sortedPos.byteLength, gl.DYNAMIC_DRAW);
-        gl.enableVertexAttribArray(1);
-        gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(1, 1);
-
-        // Instanced color attribute (loc=2)
-        this.bufColor = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufColor);
-        gl.bufferData(gl.ARRAY_BUFFER, this._sortedCol.byteLength, gl.DYNAMIC_DRAW);
-        gl.enableVertexAttribArray(2);
-        gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 0, 0);
-        gl.vertexAttribDivisor(2, 1);
-
-        // Instanced scale (loc=3)
-        this.bufScale = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufScale);
-        gl.bufferData(gl.ARRAY_BUFFER, this._sortedScale.byteLength, gl.DYNAMIC_DRAW);
-        gl.enableVertexAttribArray(3);
-        gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(3, 1);
-
-        // Instanced rotation (loc=4)
-        this.bufRot = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufRot);
-        gl.bufferData(gl.ARRAY_BUFFER, this._sortedRot.byteLength, gl.DYNAMIC_DRAW);
-        gl.enableVertexAttribArray(4);
-        gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(4, 1);
-
-        // v792 — SH1 instance buffers. Three vec3 attributes (locations 5/6/7)
-        // for the Y/Z/X SH1 directional coefficients per RGB channel.
-        // Always allocated (small relative to instance data) but only filled
-        // when input has SH1 data. The uHasSh1 uniform gates evaluation in
-        // the shader.
-        this._splatSh1   = parsed.sh1 ?? null;
-        this._sortedSh1  = parsed.sh1 ? new Float32Array(this.count * 9) : null;
-        this._hasSh1     = !!parsed.sh1;
-        if (this._hasSh1) {
-            this.bufSh1Y = gl.createBuffer();
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSh1Y);
-            gl.bufferData(gl.ARRAY_BUFFER, this.count * 3 * 4, gl.DYNAMIC_DRAW);
-            gl.enableVertexAttribArray(5);
-            gl.vertexAttribPointer(5, 3, gl.FLOAT, false, 0, 0);
-            gl.vertexAttribDivisor(5, 1);
-
-            this.bufSh1Z = gl.createBuffer();
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSh1Z);
-            gl.bufferData(gl.ARRAY_BUFFER, this.count * 3 * 4, gl.DYNAMIC_DRAW);
-            gl.enableVertexAttribArray(6);
-            gl.vertexAttribPointer(6, 3, gl.FLOAT, false, 0, 0);
-            gl.vertexAttribDivisor(6, 1);
-
-            this.bufSh1X = gl.createBuffer();
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSh1X);
-            gl.bufferData(gl.ARRAY_BUFFER, this.count * 3 * 4, gl.DYNAMIC_DRAW);
-            gl.enableVertexAttribArray(7);
-            gl.vertexAttribPointer(7, 3, gl.FLOAT, false, 0, 0);
-            gl.vertexAttribDivisor(7, 1);
-            console.log(`[SplatRenderer] SH1 active (${this.count} splats × 9 floats)`);
-        }
-
-        // For billboard mode: separate (non-instanced) attributes at the
-        // same loc as gaussian's per-instance ones, but with divisor 0.
-        // We re-bind on each draw — simpler than maintaining two VAOs.
-
+        const buffer = (data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); if (data) gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; };
+        const attr = (at, size, type, norm = false, each = 0) => { gl.enableVertexAttribArray(at); if (type === gl.UNSIGNED_INT) gl.vertexAttribIPointer(at, size, type, 0, 0); else gl.vertexAttribPointer(at, size, type, norm, 0, 0); gl.vertexAttribDivisor(at, each); };
+        this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
+        this.bufQuad = buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])); attr(0, 2, gl.FLOAT);
+        this.bufOrder = buffer(null); attr(1, 1, gl.UNSIGNED_INT, false, 1);
+        this.vaoPoints = gl.createVertexArray(); gl.bindVertexArray(this.vaoPoints);
+        this.bufPos = buffer(this._splatPos); attr(0, 3, gl.FLOAT);
+        this.bufColor = buffer(this._splatCol); attr(1, 4, gl.UNSIGNED_BYTE, true);
         gl.bindVertexArray(null);
+    }
+
+    _pack() {
+        const n = this.count, rgb = new Float32Array(n * 3), alpha = new Float32Array(n), col = this._splatCol;
+        for (let i = 0; i < n; i++) { rgb[i*3] = col[i*4] / 255; rgb[i*3+1] = col[i*4+1] / 255; rgb[i*3+2] = col[i*4+2] / 255; alpha[i] = col[i*4+3] / 255; }
+        return packSplats({ count: n, positions: this._splatPos, scales: this._splatScale, colors: rgb, opacities: alpha, quats: this._splatRot });
     }
 
     /**
      * Sort splats by view-space depth (back-to-front) for correct alpha-blend.
-     * O(N log N) JS sort. View matrix is column-major Float32Array(16).
+     * View matrix is column-major Float32Array(16). Only its depth row matters, so sliding or standing
+     * still keeps the order. A large cloud's is made in a worker, and the last one is drawn meanwhile.
      */
     _sortByDepth(viewMatrix) {
-        const M = viewMatrix;
+        const M = viewMatrix, f = this._from, first = !f;
+        const moved = first || f[2] !== M[2] || f[6] !== M[6] || f[10] !== M[10];
+        if (moved) this._from = Float64Array.from(M);
+        if (this._away && !first) {
+            this.sorter ??= new SplatOrder(this._splatPos, this.count);
+            if (this.sorter.dead) { this._away = false; this._from = null; return this._sortByDepth(M); }      // no worker here: as before there were any
+            if (moved) this.sorter.ask({ view: this._from });
+            const order = this.sorter.take();
+            if (order) { if (this._order !== this._sortIdx) this.sorter.give(this._order); this._order = order; }
+            return;
+        }
+        if (!moved) return;
         const pos = this._splatPos;
         const keys = this._sortKey;
         const idx = this._sortIdx;
         // View-space Z = M[2]*x + M[6]*y + M[10]*z + M[14]
-        for (let i = 0; i < this.count; i++) {
-            const x = pos[i*3+0], y = pos[i*3+1], z = pos[i*3+2];
-            keys[i] = M[2]*x + M[6]*y + M[10]*z + M[14];
-            idx[i] = i;
-        }
+        depthKeys(pos, keys, { view: this._from });
         // Sort indices by keys (back-to-front: more negative Z = further away).
         //
         // v4264 -- *** THE COMMENT THAT USED TO SIT HERE WAS THE HONEST HALF OF A FILE THAT CONTRADICTED
@@ -494,30 +437,7 @@ export class SplatRenderer {
         // false half and is now corrected; this is the code that makes it true.
         radixSortIndices(keys, idx, this._sortScratch);
 
-        // Gather sorted instance data
-        for (let j = 0; j < this.count; j++) {
-            const i = idx[j];
-            this._sortedPos[j*3+0]   = pos[i*3+0];
-            this._sortedPos[j*3+1]   = pos[i*3+1];
-            this._sortedPos[j*3+2]   = pos[i*3+2];
-            this._sortedCol[j*4+0]   = this._splatCol[i*4+0];
-            this._sortedCol[j*4+1]   = this._splatCol[i*4+1];
-            this._sortedCol[j*4+2]   = this._splatCol[i*4+2];
-            this._sortedCol[j*4+3]   = this._splatCol[i*4+3];
-            this._sortedScale[j*3+0] = this._splatScale[i*3+0];
-            this._sortedScale[j*3+1] = this._splatScale[i*3+1];
-            this._sortedScale[j*3+2] = this._splatScale[i*3+2];
-            this._sortedRot[j*4+0]   = this._splatRot[i*4+0];
-            this._sortedRot[j*4+1]   = this._splatRot[i*4+1];
-            this._sortedRot[j*4+2]   = this._splatRot[i*4+2];
-            this._sortedRot[j*4+3]   = this._splatRot[i*4+3];
-            // v792 — gather SH1 if present (9 floats per splat)
-            if (this._hasSh1) {
-                for (let k = 0; k < 9; k++) {
-                    this._sortedSh1[j*9+k] = this._splatSh1[i*9+k];
-                }
-            }
-        }
+        this._order = idx; this._sent = null;      // the same array, with another order in it
     }
 
     /**
@@ -565,7 +485,7 @@ export class SplatRenderer {
             return;
         }
         this._culledLastFrame = false;
-        const gl = this.gl;
+        if (this._stale) this._sendMoved();
 
         if (this.mode === "gaussian" && view && proj) {
             this._drawGaussian(view, proj);
@@ -576,35 +496,11 @@ export class SplatRenderer {
 
     _drawBillboard(viewProj) {
         const gl = this.gl;
-        // For billboard mode, push raw (unsorted) instance data into the
-        // POS + COL buffers AS NON-INSTANCED so gl.POINTS can use them.
-        // We swap divisors on the fly.
         gl.useProgram(this.progBB);
         gl.uniformMatrix4fv(this.uBB_ViewProj, false, viewProj);
         gl.uniform1f(this.uBB_PointSize, this.pointSize);
 
-        // Upload unsorted (billboard = no depth sort anyway)
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufPos);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._splatPos);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufColor);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._splatCol);
-
-        gl.bindVertexArray(this.vao);
-        // Re-bind loc=0 (pos) and loc=1 (color) with divisor 0
-        // and disable instanced attrs (loc=3,4 — scale,rot — unused in billboard)
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufPos);
-        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(0, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufColor);
-        gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, 0, 0);
-        gl.vertexAttribDivisor(1, 0);
-        gl.disableVertexAttribArray(2);
-        gl.disableVertexAttribArray(3);
-        gl.disableVertexAttribArray(4);
-        // v792 — also disable SH1 attribs in billboard mode
-        gl.disableVertexAttribArray(5);
-        gl.disableVertexAttribArray(6);
-        gl.disableVertexAttribArray(7);
+        gl.bindVertexArray(this.vaoPoints);
 
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -612,59 +508,48 @@ export class SplatRenderer {
         gl.disable(gl.BLEND);
 
         gl.bindVertexArray(null);
-        // VAO state is now mutated — next gaussian draw will re-bind. The
-        // VAO restoration happens in _drawGaussian's bind/upload sequence.
     }
 
     _drawGaussian(view, proj) {
-        const gl = this.gl;
-        // Sort by depth (CPU)
         this._sortByDepth(view);
+        if (this._sent !== this._order) { this._sendOrder(this._order, this.count); this._sent = this._order; }
+        this._drawOrder(view, proj, this.count);
+    }
 
-        // Upload sorted instance buffers
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufPos);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._sortedPos);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufColor);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._sortedCol);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufScale);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._sortedScale);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufRot);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._sortedRot);
+    /**
+     * Somebody has written into _splatPos or _splatRot (rig/RigSystem.js skins a cloud in place, every frame). Without
+     * this the card and the worker keep the splats as they were loaded. Such a cloud is sorted on the main thread from then on.
+     */
+    splatsMoved() {
+        this.moves++; this._stale = true; this._away = false;
+        this.sorter?.dispose(); this.sorter = null;
+    }
+    /** They will stay where they are now: the order may come from a worker again. */
+    splatsStill() { this._away = this._mayAway; }
+    _sendMoved() {
+        const gl = this.gl, P = this._packed ??= this._pack(), d = P.data, p = this._splatPos, q = this._splatRot, s = this._splatScale;
+        for (let i = 0; i < this.count; i++) { const t = i * 16, a = i * 3, b = i * 4; d[t] = p[a]; d[t+1] = p[a+1]; d[t+2] = p[a+2]; d[t+4] = s[a]; d[t+5] = s[a+1]; d[t+6] = s[a+2]; d[t+8] = q[b]; d[t+9] = q[b+1]; d[t+10] = q[b+2]; d[t+11] = q[b+3]; }
+        const was = gl.getParameter(gl.TEXTURE_BINDING_2D); gl.bindTexture(gl.TEXTURE_2D, this.texSplats);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, P.width, P.height, gl.RGBA, gl.FLOAT, d); gl.bindTexture(gl.TEXTURE_2D, was);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufPos); gl.bufferSubData(gl.ARRAY_BUFFER, 0, p);
+        this._from = null; this._stale = false;
+    }
 
-        // v792 — upload SH1 instance data (split into Y/Z/X vec3 streams)
-        if (this._hasSh1) {
-            // We need to stripe the 9-float interleaved array into 3 separate
-            // vec3 streams. Reuse small scratch arrays.
-            if (!this._sortedSh1Y) {
-                this._sortedSh1Y = new Float32Array(this.count * 3);
-                this._sortedSh1Z = new Float32Array(this.count * 3);
-                this._sortedSh1X = new Float32Array(this.count * 3);
-            }
-            for (let i = 0; i < this.count; i++) {
-                this._sortedSh1Y[i*3+0] = this._sortedSh1[i*9+0];
-                this._sortedSh1Y[i*3+1] = this._sortedSh1[i*9+3];
-                this._sortedSh1Y[i*3+2] = this._sortedSh1[i*9+6];
-                this._sortedSh1Z[i*3+0] = this._sortedSh1[i*9+1];
-                this._sortedSh1Z[i*3+1] = this._sortedSh1[i*9+4];
-                this._sortedSh1Z[i*3+2] = this._sortedSh1[i*9+7];
-                this._sortedSh1X[i*3+0] = this._sortedSh1[i*9+2];
-                this._sortedSh1X[i*3+1] = this._sortedSh1[i*9+5];
-                this._sortedSh1X[i*3+2] = this._sortedSh1[i*9+8];
-            }
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSh1Y);
-            gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._sortedSh1Y);
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSh1Z);
-            gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._sortedSh1Z);
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSh1X);
-            gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._sortedSh1X);
-        }
+    /** `count` splat numbers to the card, in new storage, so that nothing waits for it to finish with the last ones. */
+    _sendOrder(order, count) {
+        const gl = this.gl;
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufOrder);
+        gl.bufferData(gl.ARRAY_BUFFER, order, gl.DYNAMIC_DRAW, 0, count);
+    }
 
+    /** The first `count` splats of the order the card has. */
+    _drawOrder(view, proj, count) {
+        const gl = this.gl;
         gl.useProgram(this.progG);
         gl.uniformMatrix4fv(this.uG_View, false, view);
         gl.uniformMatrix4fv(this.uG_Proj, false, proj);
         gl.uniform2f(this.uG_Viewport, this.viewport[0], this.viewport[1]);
         gl.uniform1f(this.uG_TanFov, this.tanFov);
-        gl.uniform1f(this.uG_ModelScale, this.modelScale);   // v786
         // v792 — SH1 uniforms. Camera position extracted from inverse view:
         // eye = -V^T * V_translation. View is column-major; rotation is the
         // top-left 3x3, translation is the last column.
@@ -675,67 +560,20 @@ export class SplatRenderer {
             //   eye.x = -(V[0]*V[12] + V[1]*V[13] + V[2]*V[14])
             //   eye.y = -(V[4]*V[12] + V[5]*V[13] + V[6]*V[14])
             //   eye.z = -(V[8]*V[12] + V[9]*V[13] + V[10]*V[14])
-            const ex = -(view[0]*view[12] + view[1]*view[13] + view[2]*view[14]);
-            const ey = -(view[4]*view[12] + view[5]*view[13] + view[6]*view[14]);
-            const ez = -(view[8]*view[12] + view[9]*view[13] + view[10]*view[14]);
+            // A scan's own scale is in the view too, twice over in these products: divided out.
+            const k = -1 / (view[0]*view[0] + view[1]*view[1] + view[2]*view[2]);
+            const ex = k * (view[0]*view[12] + view[1]*view[13] + view[2]*view[14]);
+            const ey = k * (view[4]*view[12] + view[5]*view[13] + view[6]*view[14]);
+            const ez = k * (view[8]*view[12] + view[9]*view[13] + view[10]*view[14]);
             gl.uniform3f(this.uG_CameraPos, ex, ey, ez);
         }
         if (this.uG_HasSh1) gl.uniform1f(this.uG_HasSh1, this._hasSh1 ? 1.0 : 0.0);
 
+        const unit = gl.getParameter(gl.ACTIVE_TEXTURE);      // left as it was, for whoever draws next
+        gl.activeTexture(gl.TEXTURE14); gl.bindTexture(gl.TEXTURE_2D, this.texSh); gl.uniform1i(this.uG_Sh, 14);
+        gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, this.texSplats); gl.uniform1i(this.uG_Splats, 15);
+        gl.activeTexture(unit);
         gl.bindVertexArray(this.vao);
-        // Restore the gaussian-mode binding state (instanced loc=1..4, quad loc=0)
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufQuad);
-        gl.enableVertexAttribArray(0);
-        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(0, 0);
-
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufPos);
-        gl.enableVertexAttribArray(1);
-        gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(1, 1);
-
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufColor);
-        gl.enableVertexAttribArray(2);
-        gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 0, 0);
-        gl.vertexAttribDivisor(2, 1);
-
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufScale);
-        gl.enableVertexAttribArray(3);
-        gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(3, 1);
-
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufRot);
-        gl.enableVertexAttribArray(4);
-        gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(4, 1);
-
-        // v792 — SH1 attribute re-bind (or disable if absent)
-        if (this._hasSh1) {
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSh1Y);
-            gl.enableVertexAttribArray(5);
-            gl.vertexAttribPointer(5, 3, gl.FLOAT, false, 0, 0);
-            gl.vertexAttribDivisor(5, 1);
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSh1Z);
-            gl.enableVertexAttribArray(6);
-            gl.vertexAttribPointer(6, 3, gl.FLOAT, false, 0, 0);
-            gl.vertexAttribDivisor(6, 1);
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSh1X);
-            gl.enableVertexAttribArray(7);
-            gl.vertexAttribPointer(7, 3, gl.FLOAT, false, 0, 0);
-            gl.vertexAttribDivisor(7, 1);
-        } else {
-            // Set vertex attribute constants for the missing SH1 attribs.
-            // vertexAttrib3f leaves the attribute at a fixed value across
-            // all instances (instead of reading from a buffer), so the
-            // shader's aSh1Y/Z/X read zero and SH1 contribution is zero
-            // even when uHasSh1 is incorrectly set (defense in depth).
-            gl.disableVertexAttribArray(5);
-            gl.disableVertexAttribArray(6);
-            gl.disableVertexAttribArray(7);
-            gl.vertexAttrib3f(5, 0, 0, 0);
-            gl.vertexAttrib3f(6, 0, 0, 0);
-            gl.vertexAttrib3f(7, 0, 0, 0);
-        }
 
         // Alpha-blend back-to-front. v787 — depth-test ON (read against
         // the existing buffer so meshes correctly occlude splats), but
@@ -748,154 +586,7 @@ export class SplatRenderer {
         gl.depthFunc(gl.LEQUAL);
         gl.depthMask(false);
 
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufIndex);
-        gl.drawElementsInstanced(gl.TRIANGLE_STRIP, 4, gl.UNSIGNED_SHORT, 0, this.count);
-
-        gl.depthMask(true);
-        gl.disable(gl.BLEND);
-        gl.bindVertexArray(null);
-    }
-
-    /**
-     * v793 — draw a sorted subset of this layer's splats using externally
-     * provided indices. Used by SplatScene's merged-sort path so cross-layer
-     * compositing is correct. Bypasses the internal _sortByDepth (the
-     * caller already did a global sort across all layers).
-     *
-     * @param {Float32Array} view 4x4 column-major (composed with layer transform)
-     * @param {Float32Array} proj 4x4 column-major
-     * @param {Uint32Array} indices  splat indices into this._splatPos etc.
-     * @param {number} count  how many entries from `indices` to draw
-     */
-    drawSubset(view, proj, indices, count) {
-        if (!this.vao || count === 0) return;
-        const gl = this.gl;
-
-        // Gather only `count` entries into _sorted* (no internal sort)
-        for (let j = 0; j < count; j++) {
-            const i = indices[j];
-            this._sortedPos[j*3+0]   = this._splatPos[i*3+0];
-            this._sortedPos[j*3+1]   = this._splatPos[i*3+1];
-            this._sortedPos[j*3+2]   = this._splatPos[i*3+2];
-            this._sortedCol[j*4+0]   = this._splatCol[i*4+0];
-            this._sortedCol[j*4+1]   = this._splatCol[i*4+1];
-            this._sortedCol[j*4+2]   = this._splatCol[i*4+2];
-            this._sortedCol[j*4+3]   = this._splatCol[i*4+3];
-            this._sortedScale[j*3+0] = this._splatScale[i*3+0];
-            this._sortedScale[j*3+1] = this._splatScale[i*3+1];
-            this._sortedScale[j*3+2] = this._splatScale[i*3+2];
-            this._sortedRot[j*4+0]   = this._splatRot[i*4+0];
-            this._sortedRot[j*4+1]   = this._splatRot[i*4+1];
-            this._sortedRot[j*4+2]   = this._splatRot[i*4+2];
-            this._sortedRot[j*4+3]   = this._splatRot[i*4+3];
-            if (this._hasSh1) {
-                for (let k = 0; k < 9; k++) {
-                    this._sortedSh1[j*9+k] = this._splatSh1[i*9+k];
-                }
-            }
-        }
-
-        // Upload first `count` entries. bufferSubData writes from offset 0.
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufPos);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._sortedPos.subarray(0, count * 3));
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufColor);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._sortedCol.subarray(0, count * 4));
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufScale);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._sortedScale.subarray(0, count * 3));
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufRot);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._sortedRot.subarray(0, count * 4));
-
-        if (this._hasSh1) {
-            if (!this._sortedSh1Y) {
-                this._sortedSh1Y = new Float32Array(this.count * 3);
-                this._sortedSh1Z = new Float32Array(this.count * 3);
-                this._sortedSh1X = new Float32Array(this.count * 3);
-            }
-            for (let i = 0; i < count; i++) {
-                this._sortedSh1Y[i*3+0] = this._sortedSh1[i*9+0];
-                this._sortedSh1Y[i*3+1] = this._sortedSh1[i*9+3];
-                this._sortedSh1Y[i*3+2] = this._sortedSh1[i*9+6];
-                this._sortedSh1Z[i*3+0] = this._sortedSh1[i*9+1];
-                this._sortedSh1Z[i*3+1] = this._sortedSh1[i*9+4];
-                this._sortedSh1Z[i*3+2] = this._sortedSh1[i*9+7];
-                this._sortedSh1X[i*3+0] = this._sortedSh1[i*9+2];
-                this._sortedSh1X[i*3+1] = this._sortedSh1[i*9+5];
-                this._sortedSh1X[i*3+2] = this._sortedSh1[i*9+8];
-            }
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSh1Y);
-            gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._sortedSh1Y.subarray(0, count * 3));
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSh1Z);
-            gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._sortedSh1Z.subarray(0, count * 3));
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSh1X);
-            gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._sortedSh1X.subarray(0, count * 3));
-        }
-
-        gl.useProgram(this.progG);
-        gl.uniformMatrix4fv(this.uG_View, false, view);
-        gl.uniformMatrix4fv(this.uG_Proj, false, proj);
-        gl.uniform2f(this.uG_Viewport, this.viewport[0], this.viewport[1]);
-        gl.uniform1f(this.uG_TanFov, this.tanFov);
-        gl.uniform1f(this.uG_ModelScale, this.modelScale);
-        if (this.uG_CameraPos) {
-            const ex = -(view[0]*view[12] + view[1]*view[13] + view[2]*view[14]);
-            const ey = -(view[4]*view[12] + view[5]*view[13] + view[6]*view[14]);
-            const ez = -(view[8]*view[12] + view[9]*view[13] + view[10]*view[14]);
-            gl.uniform3f(this.uG_CameraPos, ex, ey, ez);
-        }
-        if (this.uG_HasSh1) gl.uniform1f(this.uG_HasSh1, this._hasSh1 ? 1.0 : 0.0);
-
-        gl.bindVertexArray(this.vao);
-        // Bind all attributes (mirror _drawGaussian)
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufQuad);
-        gl.enableVertexAttribArray(0);
-        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(0, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufPos);
-        gl.enableVertexAttribArray(1);
-        gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(1, 1);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufColor);
-        gl.enableVertexAttribArray(2);
-        gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 0, 0);
-        gl.vertexAttribDivisor(2, 1);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufScale);
-        gl.enableVertexAttribArray(3);
-        gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(3, 1);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufRot);
-        gl.enableVertexAttribArray(4);
-        gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(4, 1);
-        if (this._hasSh1) {
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSh1Y);
-            gl.enableVertexAttribArray(5);
-            gl.vertexAttribPointer(5, 3, gl.FLOAT, false, 0, 0);
-            gl.vertexAttribDivisor(5, 1);
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSh1Z);
-            gl.enableVertexAttribArray(6);
-            gl.vertexAttribPointer(6, 3, gl.FLOAT, false, 0, 0);
-            gl.vertexAttribDivisor(6, 1);
-            gl.bindBuffer(gl.ARRAY_BUFFER, this.bufSh1X);
-            gl.enableVertexAttribArray(7);
-            gl.vertexAttribPointer(7, 3, gl.FLOAT, false, 0, 0);
-            gl.vertexAttribDivisor(7, 1);
-        } else {
-            gl.disableVertexAttribArray(5);
-            gl.disableVertexAttribArray(6);
-            gl.disableVertexAttribArray(7);
-            gl.vertexAttrib3f(5, 0, 0, 0);
-            gl.vertexAttrib3f(6, 0, 0, 0);
-            gl.vertexAttrib3f(7, 0, 0, 0);
-        }
-
-        gl.enable(gl.BLEND);
-        gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        gl.enable(gl.DEPTH_TEST);
-        gl.depthFunc(gl.LEQUAL);
-        gl.depthMask(false);
-
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.bufIndex);
-        gl.drawElementsInstanced(gl.TRIANGLE_STRIP, 4, gl.UNSIGNED_SHORT, 0, count);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
 
         gl.depthMask(true);
         gl.disable(gl.BLEND);
@@ -904,21 +595,14 @@ export class SplatRenderer {
 
     _disposeGpuBuffers() {
         const gl = this.gl;
-        try { if (this.vao)     gl.deleteVertexArray(this.vao); } catch {}
-        try { if (this.bufPos)  gl.deleteBuffer(this.bufPos);  } catch {}
-        try { if (this.bufColor)gl.deleteBuffer(this.bufColor);} catch {}
-        try { if (this.bufScale)gl.deleteBuffer(this.bufScale);} catch {}
-        try { if (this.bufRot)  gl.deleteBuffer(this.bufRot);  } catch {}
-        try { if (this.bufQuad) gl.deleteBuffer(this.bufQuad); } catch {}
-        try { if (this.bufIndex)gl.deleteBuffer(this.bufIndex);} catch {}
-        // v792 — SH1 buffers
-        try { if (this.bufSh1Y) gl.deleteBuffer(this.bufSh1Y); } catch {}
-        try { if (this.bufSh1Z) gl.deleteBuffer(this.bufSh1Z); } catch {}
-        try { if (this.bufSh1X) gl.deleteBuffer(this.bufSh1X); } catch {}
-        this.vao = this.bufPos = this.bufColor = this.bufScale = this.bufRot = null;
-        this.bufQuad = this.bufIndex = null;
-        this.bufSh1Y = this.bufSh1Z = this.bufSh1X = null;
+        this.sorter?.dispose(); this.sorter = null;
+        for (const v of ["vao", "vaoPoints"]) { try { if (this[v]) gl.deleteVertexArray(this[v]); } catch {} this[v] = null; }
+        for (const b of ["bufPos", "bufColor", "bufQuad", "bufOrder"]) { try { if (this[b]) gl.deleteBuffer(this[b]); } catch {} this[b] = null; }
+        for (const t of ["texSplats", "texSh"]) { try { if (this[t]) gl.deleteTexture(this[t]); } catch {} this[t] = null; }
     }
+
+    /** Is the last picture in the order of where the camera was? A large scan's worker may still be at it. */
+    get settled() { return !this.sorter || this.sorter.dead || this.sorter.settled; }
 
     dispose() {
         const gl = this.gl;

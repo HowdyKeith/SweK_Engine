@@ -1190,9 +1190,21 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-27 (six things asked for after v4953): +8 gates, since719's, two of them with a helper that waits: 3410/3375/3262 -> 3418/3383/3268, distinctDefinitions 83 -> 86, nameFirst 3146 -> 3152, unknownSignature 128 -> 130. Read off the gate.
     // 2026-12-27 (the rain garden at real speed): +2 gates, since720's, one of them with a helper that waits. Read off recordDrift and the gate.
     // 2026-12-29 (the rain garden's last commits joined to the combined version): gates 3485 -> 3488, usesOk 3450 -> 3453, definesOk 3298 -> 3301, distinctDefinitions 87 -> 89, nameFirst 3182 -> 3184, unknownSignature 167 -> 168. Read off the gate.
-    // 2026-12-29 (the flying fly's page and stage 19c's tools): gates 3488 -> 3490, usesOk 3453 -> 3455, unknownSignature 168 -> 170. Read off the gate.
-    gates: 3490, usesOk: 3455, definesOk: 3301, importsOk: 0,
-    distinctDefinitions: 89, nameFirst: 3184, condFirst: 101, unknownSignature: 170,
+    // 2026-12-29 (the voxel flies' life story, and their young to be seen): +2 gates, flyLife and flyYoung: 3488/3453 -> 3490/3455, unknownSignature 168 -> 170. Read off the gate.
+    // 2026-12-30 (their challenge): +1 gate, flyChallenge: 3490/3455 -> 3491/3456, unknownSignature 170 -> 171. Read off the gate.
+    // 2026-12-30 (their visits): +1 gate, flyVisit: 3491/3456 -> 3492/3457, unknownSignature 171 -> 172. Read off the gate.
+    // 2026-12-30 (large scans sorted off the main thread): +1 gate, splatOrder. Read off the gate.
+    // 2026-12-30 (bots with eyes: +1 gate, botSight). Read off the gate.
+    // 2026-12-30 (Avatar Town by day and night). Read off the gate.
+    // 2026-12-30 (the car you drive in Avatar Town). Read off the gate.
+    // 2026-12-30 (scans in one another). Read off the gate.
+    // 2026-12-30 (the store of real places and its gate). Read off the gate.
+    // 2026-12-30 (your own town and its gate). Read off the gate.
+    // 2026-12-30 (solid buildings and their gate). Read off the gate.
+    // 2026-12-30 (tag in Avatar Town and its gate). Read off the gate.
+    // 2026-12-29 (dory's rounds joined with the release): gates 3501 -> 3503, usesOk 3466 -> 3468, unknownSignature 172 -> 174. Read off the gate.
+    gates: 3503, usesOk: 3468, definesOk: 3310, importsOk: 0,
+    distinctDefinitions: 92, nameFirst: 3193, condFirst: 101, unknownSignature: 174,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
