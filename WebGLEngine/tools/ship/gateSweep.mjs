@@ -18397,6 +18397,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the battleship's rocks alone, arrived with the merge of claude/rocks and named by no closing: run alone, green in 12 seconds.",
     }),
+    since728: Object.freeze({
+        at: "Large scans sorted off the main thread, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "render/splatOrder-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the splats on the card once, their order from a worker: run alone, green in 3 seconds.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

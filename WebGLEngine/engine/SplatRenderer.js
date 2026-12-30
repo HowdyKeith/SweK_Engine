@@ -281,6 +281,7 @@ void main() {
             this._order = order; return true;
         }
         if (!moved && !(exact && this._order !== this._indices)) return false;
+        this.sorter?.forget();
         const pos = this.splat.positions;
         const keys = this._sortKeys;
         const idx = this._indices;

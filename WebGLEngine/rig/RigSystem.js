@@ -675,6 +675,7 @@ export class RigSystem {
             if (e.binding.outRot && e.binding.restRot) {
                 e.binding.outRot.set(e.binding.restRot);
             }
+            e.binding.layer.renderer?.splatsMoved?.();
         }
         this.bindings.delete(splatLayerId);
     }
@@ -841,7 +842,7 @@ export class RigSystem {
     update(nowSec) {
         for (const e of this.bindings.values()) {
             e.animator.evaluate(nowSec);
-            e.binding.skin();
+            e.binding.skin(); e.binding.layer.renderer.splatsMoved?.();   // 2026-12-30: the card holds the splats now, so it has to be told
         }
     }
 

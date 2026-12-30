@@ -28,17 +28,17 @@ export function orderer() {
     let pos = null, keys, scratch;
     return (m) => {
         if (m.positions) { pos = m.positions; keys = new Float32Array(m.count); scratch = makeSortScratch(m.count); return null; }
-        const order = new Uint32Array(m.back || keys.length * 4); radixSortIndices(depthKeys(pos, keys, m.from), order, scratch); return { order };
+        const order = m.back ? new Uint32Array(m.back) : new Uint32Array(keys.length); radixSortIndices(depthKeys(pos, keys, m.from), order, scratch); return { order };
     };
 }
 
 /** Asks a worker for orders: one question at a time, and of those that come while it works only the last. */
 export class SplatOrder {
     constructor(positions, count, start = () => new Worker(new URL("./splatOrderWorker.mjs", import.meta.url), { type: "module" })) {
-        Object.assign(this, { dead: false, busy: false, asked: 0, _next: null, _new: null, _back: [] });
+        Object.assign(this, { dead: false, busy: false, asked: 0, _void: false, _next: null, _new: null, _back: [] });
         try {
             const w = this._worker = start(), copy = positions.slice(0, count * 3);
-            w.onmessage = ({ data }) => { if (this.dead) return; this.busy = false; if (this._new) this._back.push(this._new.buffer); this._new = data.order; if (this._next) { const f = this._next; this._next = null; this.ask(f); } };
+            w.onmessage = ({ data }) => { if (this.dead) return; this.busy = false; if (this._void) { this._void = false; this.give(data.order); } else { this.give(this._new); this._new = data.order; } if (this._next) { const f = this._next; this._next = null; this.ask(f); } };
             w.onerror = (e) => { e.preventDefault?.(); this.dispose(); };
             w.postMessage({ positions: copy, count }, [copy.buffer]);
         } catch { this.dispose(); }
@@ -52,6 +52,8 @@ export class SplatOrder {
     /** The newest order that has come since the last call, or null. Give the one it replaces back with give(). */
     take() { const o = this._new; this._new = null; return o; }
     give(order) { if (order && order.buffer.byteLength && this._back.length < 2) this._back.push(order.buffer); }
+    /** The order was made elsewhere meanwhile: whatever is still to come is for a place the camera has left. */
+    forget() { this._next = null; this.give(this._new); this._new = null; this._void = this.busy; }
     /** Nothing asked that has not been answered and taken. */
     get settled() { return !this.busy && !this._next && !this._new; }
     dispose() { this.dead = true; this.busy = false; this._next = this._new = null; this._back = []; try { this._worker?.terminate(); } catch { /* it never ran */ } this._worker = null; }
@@ -75,8 +77,8 @@ vec4 splatTexel(uint i, int k) { int t = int(i) * ${TEXELS} + k; return texelFet
 /** That texture on the card. Past the card's own limit it throws, and says how many splats fit. */
 export function splatTexture(gl, packed) {
     const most = gl.getParameter(gl.MAX_TEXTURE_SIZE); if (packed.height > most) throw new Error(`this graphics card holds ${Math.floor(most * ROW / TEXELS).toLocaleString("en-US")} splats at most`);
-    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    const t = gl.createTexture(), was = gl.getParameter(gl.TEXTURE_BINDING_2D); gl.bindTexture(gl.TEXTURE_2D, t);
     for (const [k, v] of [["MIN_FILTER", "NEAREST"], ["MAG_FILTER", "NEAREST"], ["WRAP_S", "CLAMP_TO_EDGE"], ["WRAP_T", "CLAMP_TO_EDGE"]]) gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + k], gl[v]);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, packed.width, packed.height, 0, gl.RGBA, gl.FLOAT, packed.data); gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, packed.width, packed.height, 0, gl.RGBA, gl.FLOAT, packed.data); gl.bindTexture(gl.TEXTURE_2D, was);
     return t;
 }

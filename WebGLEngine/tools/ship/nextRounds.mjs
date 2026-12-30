@@ -7471,7 +7471,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "large-scans-off-the-main-thread",
-        blocker: "OPEN -- not started.",
+        blocker: "CLOSED -- 2026-12-30: both WebGL2 renderers keep the splats in a texture and send only their order, and from 60,000 splats on a worker makes it (render/splatOrder.mjs, gate render/splatOrder-selfcheck.mjs). Main thread a frame with 500,000 splats while the camera turns, here: engine/SplatRenderer.js 46.3 -> 2.7 ms, render/SplatRenderer.js 50.8 -> 0.5. The pictures are the old ones. What is left is the card's own 19 ms; engineCardRun gives the whole frame on the GTX 1080.",
         what: "splat-gpu.html with WebGL2 and 500,000 splats takes 72 ms a frame on the GTX 1080, of which 19 ms are the card's. 50,000 take 4.8. WebGPU read 0.8 ms, which probably leaves out the card's own time, so it is not a figure to compare with.",
         how: "engine/SplatRenderer.js: whenever the camera moves, _sort() orders every splat and _uploadSorted() copies six arrays into that order and uploads them, all on the main thread. The sort alone was measured at about 14 ms (render/splatSort.mjs), so the copying is probably the larger part; measure it. Likely cure: keep the splats' data on the card in a texture, upload only the order, and sort in a worker with the last order drawn meanwhile. "
             + "tools/ship/splatRendererGPU-selfcheck.mjs --outline holds the true shape; engineCardRun times it on the card.",
