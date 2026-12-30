@@ -9083,3 +9083,38 @@ Out of time: neither the source nor the birch in 40 s.
 - It goes back down the wind 23 times against AHEAD's 48, with as many casts (225 and 227).
 - All that is left is the birch. SEEK's seven failures are seven touches, each the same as AHEAD's to the tick (10004, 10036, 10039, 10056, 10058, 10074, 10101): what this stage changed had no part in them.
 - In those seven its eyes never spoke in 10036; they had been silent for 7.6 s in 10039, 5.8 s in 10074 and 3.1 s in 10056; and in 10004, 10058 and 10101 they had last spoken 0.25 s to 0.44 s before. So four of seven are birches it did not see coming, and three are turns that came too late.
+
+## 41. STAGE 19c REGISTRATION: why bitter tips his brain over (2026-12-29, written after the exploring of 41.2 and before any of its code is committed; Keith: "The bitter taste question in the fly brain", "Finding the cause comes before building the meal into the fly's day")
+
+### 41.1 Why
+
+31.9 left half of the published result open. With his bitter cells driven, his brain ran away in most trials, so nothing could be said about whether bitter holds sugar back. A runaway is a state of the model, not of a fly.
+
+### 41.2 What the exploring found (in scratch, seeds 0 to 5, scores nothing)
+
+- **It starts in one small group.** The brain sits at about 250 spikes in 10 ms and then, within some 40 ms, goes to about 4,500 and stays there. In 6 of 6 bitter trials the first cells up are the 30 of type lLN1_bc, local neurons of the antennal lobe, the smell centre. The Kenyon cells and PAM cells that make up most of the runaway come later.
+- **It needs them.** With those 30 silenced, seeds 0, 1 and 3 stay calm at about 24,000 spikes. With all 4,064 Kenyon cells silenced, all three still run away.
+- **It needs the synapses they make on each other.** With only those 420 connections cut, or at 0.8 or 0.9 of their weight, the same seeds stay calm; with nothing changed they run away.
+- **Their sign is not the error.** The male's release calls the type cholinergic, and so does the literature column of FlyWire's annotations. They do excite.
+- **He has more of it than she has.** His 30 make 86,864 synapses on each other. At the scale of 31.2 (k = 1.746) that is 49,746 of hers. Her 30 make 40,546 (FlyWire v783, proofread connections, Zenodo 10676866, file sha256 `24f960ae3e7d4f8c…`; types from the annotations 31.2 names). So one number for all his synapses leaves this loop 1.23 times as strong as hers.
+
+### 41.3 The run
+
+His central brain, the drive and the weight of 31.2, one second from rest, **seeds 10 to 19**, which no arm on his wiring has used. LOOP means: the synapses of his lLN1_bc on his lLN1_bc are multiplied by 40,546 × k / 86,864 = 0.8151, so that the loop is as strong as hers. SHAM means: the same factor on the synapses of his KCg-m on his KCg-m, 414,893 of them, nearly five times as many and in the cells that carry the runaway. A trial **runs away** when it passes 77,453 spikes (31.3's bar); it is stopped there.
+
+Six arms of ten: bitter; bitter with LOOP; bitter with SHAM; sugar; sugar with LOOP; sugar and bitter with LOOP. MN9's rate is the mean of both cells.
+
+| row | question | bar | forecast |
+|---|---|---|---|
+| **AGAIN** | does bitter tip him over with new seeds? | at least 5 of 10 bitter trials run away | 0.92 |
+| **LOOP** | is it that loop? | at most 1 of 10 runs away with LOOP | 0.88 |
+| **SHAM** | would the same cut elsewhere do? (it should not) | at least 5 of 10 run away with SHAM | 0.85 |
+| **SUGAR** | does sugar still work with LOOP? | MN9 at 20 Hz or more, and at most 1 of 10 runs away | 0.80 |
+| **BOTH** | do sugar and bitter together stay calm? | at most 1 of 10 runs away with LOOP | 0.75 |
+| **HOLDS** | does bitter hold sugar back? | MN9 with both at most 0.8 times sugar's, both with LOOP. NOT WEIGHED if SUGAR or BOTH misses | 0.88 |
+
+**The claim: "THE RUNAWAY IS HIS lLN1_bc LOOP"**. SUPPORTED if AGAIN, LOOP and SHAM all come. REFUTED if AGAIN comes and LOOP misses. UNDECIDED otherwise.
+
+**What it cannot say.** The factor was chosen after seeing that a weaker loop stays calm, so only the seeds are new, not the idea. That his loop is stronger may be the animal, the way its synapses were found, or the one scale; this run does not tell them apart. HOLDS says what the model does with a loop of her strength, not what a fly does.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `tools/flyTasteLoop.mjs` runs and reads; `tools/ship/flyTasteLoop-selfcheck.mjs` holds it.
