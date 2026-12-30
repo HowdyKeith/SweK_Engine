@@ -131,7 +131,9 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // 2026-12-29 -- flyQuakeAlong asks a server of its own and the phone's door it opens in itself, on 127.0.0.1; elsewhere.example in it is the name of a site that is refused, and is never dialled.
         "tools/ship/flyQuakeAlong-selfcheck.mjs",
         // 2026-12-27: who may ask the bridge (otherSites), one box working another through it (otherBox) and a friend's town (otherTown). They ask bridges, stand-in tunnels and small servers that they start on 127.0.0.1.
-        "tools/ship/otherSites-selfcheck.mjs", "tools/ship/otherBox-selfcheck.mjs", "tools/ship/otherTown-selfcheck.mjs"]);
+        "tools/ship/otherSites-selfcheck.mjs", "tools/ship/otherBox-selfcheck.mjs", "tools/ship/otherTown-selfcheck.mjs",
+        // 2026-12-30: flyVisit starts two bridges of this tree and two small servers, all on 127.0.0.1 and 127.0.0.2; evil.example in it is only what a refused page says of itself, and is never dialled.
+        "tools/ship/flyVisit-selfcheck.mjs"]);
     const reachOut = net.filter((f) => !LOOPBACK_ONLY.includes(f));
     ok("!! very few gates reach the NETWORK, which is what makes the suite runnable anywhere",
        reachOut.length < 20,
