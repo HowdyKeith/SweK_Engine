@@ -9217,6 +9217,18 @@ Brier 0.0382 over 5.
 
 **What is next, if anybody wants it:** the twigs below and beside its way (42.2), which no line for what is dead ahead can see. At 5 touches in 100 gardens a further gain needs many hundred gardens to show.
 
+### 42.8 Tried after the result, and not taken further (2026-12-30, practice in scratch, scores nothing)
+
+Twigs beside its path. In the 240 HEED flights of the run, 51 had a second turn by the eyes within 60 ticks of the first, and those held 7 of the 12 touches. The idea: at such a second turn, fly back the way it came. All 51 gardens were flown again, once with each form of the rule.
+
+| | found the flower | touched the birch | neither in 4000 ticks |
+|---|---|---|---|
+| as in the run (HEED) | 44 | 7 | 0 |
+| back at every quick second turn | 44 | 2 | 5 |
+| ...at most once in 400 ticks | 46 | 5 | 0 |
+
+The first form trades touches for a fly that goes back and forth before one twig until its time is up. The second cures that and loses most of the gain, and two of its five touches are in gardens that had gone well. Both are slower to the flower: 10 % and 4 %. **Seven touches against five shows nothing**, and flying the failures again flatters any change. At some 5 touches in 100 gardens a real gain of this size would need many hundreds of new gardens to show, so no run was registered and the rule is not in the tree.
+
 ## 43. STAGE 19d REGISTRATION: a meal in the fly's day (2026-12-30, written after the practice of 43.2 and before any of its code is committed; Keith chose it from the list of rounds: "A meal in the fly's day: it tastes sugar and eats")
 
 ### 43.1 Why
