@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "6215590543da35780cc57c441a0f33f8dde84663",
+ "head": "002759901ea37c3d0f3161dea1d7893fc6f20cd9",
  "bodies": {
   "abyssal-garden": [
    {
@@ -198,7 +198,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 90202,
-    "sha": "a2777903bf4c20d84a4813a348d11b4a6362413c"
+    "sha": "002759901ea37c3d0f3161dea1d7893fc6f20cd9"
    },
    {
     "path": "finger-layer.html",
@@ -1802,7 +1802,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 90202,
-    "sha": "a2777903bf4c20d84a4813a348d11b4a6362413c"
+    "sha": "002759901ea37c3d0f3161dea1d7893fc6f20cd9"
    },
    {
     "path": "avatarpreview.html",
