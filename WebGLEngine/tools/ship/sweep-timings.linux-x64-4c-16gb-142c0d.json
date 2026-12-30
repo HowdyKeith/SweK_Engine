@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-30T07:54:12.910Z",
+ "captured": "2026-12-30T14:47:25.104Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -541,7 +541,15 @@
   "tools/ship/townMoves-selfcheck.mjs": 9245,
   "tools/ship/townRoom-selfcheck.mjs": 21066,
   "tools/ship/tvPeers-selfcheck.mjs": 18205,
-  "tools/ship/voxelFly-selfcheck.mjs": 45747
+  "tools/ship/voxelFly-selfcheck.mjs": 45747,
+  "tools/ship/citySolid-selfcheck.mjs": 560,
+  "tools/ship/cityStore-selfcheck.mjs": 151,
+  "tools/ship/townFromMap-selfcheck.mjs": 1403,
+  "tools/ship/townDay-selfcheck.mjs": 8456,
+  "tools/ship/townRace-selfcheck.mjs": 16075,
+  "tools/ship/townTag-selfcheck.mjs": 70669,
+  "simulation/botSight-selfcheck.mjs": 1888,
+  "render/splatMerge-selfcheck.mjs": 7388
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -1082,7 +1090,15 @@
   "tools/ship/townMoves-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
   "tools/ship/townRoom-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
   "tools/ship/tvPeers-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
-  "tools/ship/voxelFly-selfcheck.mjs": "2026-12-30T07:54:12.910Z"
+  "tools/ship/voxelFly-selfcheck.mjs": "2026-12-30T07:54:12.910Z",
+  "tools/ship/citySolid-selfcheck.mjs": "2026-12-30T14:47:25.104Z",
+  "tools/ship/cityStore-selfcheck.mjs": "2026-12-30T14:47:25.104Z",
+  "tools/ship/townFromMap-selfcheck.mjs": "2026-12-30T14:47:25.104Z",
+  "tools/ship/townDay-selfcheck.mjs": "2026-12-30T14:47:25.104Z",
+  "tools/ship/townRace-selfcheck.mjs": "2026-12-30T14:47:25.104Z",
+  "tools/ship/townTag-selfcheck.mjs": "2026-12-30T14:47:25.104Z",
+  "simulation/botSight-selfcheck.mjs": "2026-12-30T14:47:25.104Z",
+  "render/splatMerge-selfcheck.mjs": "2026-12-30T14:47:25.104Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1623,7 +1639,15 @@
   "tools/ship/townMoves-selfcheck.mjs": "alone",
   "tools/ship/townRoom-selfcheck.mjs": "alone",
   "tools/ship/tvPeers-selfcheck.mjs": "alone",
-  "tools/ship/voxelFly-selfcheck.mjs": "alone"
+  "tools/ship/voxelFly-selfcheck.mjs": "alone",
+  "tools/ship/citySolid-selfcheck.mjs": "alone",
+  "tools/ship/cityStore-selfcheck.mjs": "alone",
+  "tools/ship/townFromMap-selfcheck.mjs": "alone",
+  "tools/ship/townDay-selfcheck.mjs": "alone",
+  "tools/ship/townRace-selfcheck.mjs": "alone",
+  "tools/ship/townTag-selfcheck.mjs": "alone",
+  "simulation/botSight-selfcheck.mjs": "alone",
+  "render/splatMerge-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -2164,7 +2188,15 @@
   "tools/ship/townMoves-selfcheck.mjs": 0,
   "tools/ship/townRoom-selfcheck.mjs": 0,
   "tools/ship/tvPeers-selfcheck.mjs": 0,
-  "tools/ship/voxelFly-selfcheck.mjs": 0
+  "tools/ship/voxelFly-selfcheck.mjs": 0,
+  "tools/ship/citySolid-selfcheck.mjs": 0,
+  "tools/ship/cityStore-selfcheck.mjs": 0,
+  "tools/ship/townFromMap-selfcheck.mjs": 0,
+  "tools/ship/townDay-selfcheck.mjs": 0,
+  "tools/ship/townRace-selfcheck.mjs": 0,
+  "tools/ship/townTag-selfcheck.mjs": 0,
+  "simulation/botSight-selfcheck.mjs": 0,
+  "render/splatMerge-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -4401,6 +4433,46 @@
   ],
   "tools/ship/voxelFly-selfcheck.mjs": [
    45747
+  ],
+  "tools/ship/citySolid-selfcheck.mjs": [
+   667,
+   684,
+   560
+  ],
+  "tools/ship/cityStore-selfcheck.mjs": [
+   157,
+   164,
+   151
+  ],
+  "tools/ship/townFromMap-selfcheck.mjs": [
+   1720,
+   1790,
+   1403
+  ],
+  "tools/ship/townDay-selfcheck.mjs": [
+   8866,
+   9056,
+   8456
+  ],
+  "tools/ship/townRace-selfcheck.mjs": [
+   16127,
+   16188,
+   16075
+  ],
+  "tools/ship/townTag-selfcheck.mjs": [
+   73180,
+   68958,
+   70669
+  ],
+  "simulation/botSight-selfcheck.mjs": [
+   1950,
+   1873,
+   1888
+  ],
+  "render/splatMerge-selfcheck.mjs": [
+   7685,
+   7104,
+   7388
   ]
  }
 }
