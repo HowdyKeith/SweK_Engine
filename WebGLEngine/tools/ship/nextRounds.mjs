@@ -7459,7 +7459,9 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "bots-get-stuck-on-hills",
-        blocker: "OPEN -- not started.",
+        blocker: "CLOSED",
+        was: "OPEN -- not started.",
+        closed: "2026-12-30 -- BOTS CLIMB A BLOCK AT A TIME AND FIND THE WAY ROUND: of 1,440 sent 30 to 40 blocks through four pieces of the land 1,438 arrived within 40 seconds, and the last two were still walking; 18 of 240 did before. world/surfaceProbe.mjs has the ground of blocks (blockGround), a search for the way over the columns, a slice a frame (waySearch), and the map for planned routes (reachable: the open ground's height in every column, where it had 27 to 100 in 100). Held by world/surfaceProbe-selfcheck.mjs, section 14. NOT YET: whether a bot sees you, and jumping.",
         what: "On ordinary hills most bots stop and stay where they are. Seen while the trees became solid (2026-12-27), and the same with no trees: of 60 bots sent 30 to 40 blocks through each of four pieces of the engine's own land, 42, 50, 41 and 35 stood still for more than two seconds, and 0, 0, 6 and 0 arrived.",
         how: "simulation/BotManager.js, _groundOracle: the ground a bot walks on is blended between the corners of four blocks (standHeightAt in world/surfaceProbe.mjs), and since v4542 one corner more than 1.2 blocks over the blended height makes that spot no ground at all, as at a cliff. In these places 73 to 84 columns in 100 have a step beside them. "
             + "With one block more of reach 20, 15, 16 and 18 stood still and 0, 2, 9 and 1 arrived, so that is about half of it; slopes over 55 degrees, which the walking rule refuses, are the next thing to look at. Players climb these steps (camera/camera.js, _standYAt), so that rule is one to try for bots. world/surfaceProbe-selfcheck.mjs holds the source texts. "

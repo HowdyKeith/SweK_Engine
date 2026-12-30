@@ -171,7 +171,7 @@ const BOT_KINDS = {
 // speech) comes from the shared kaiju config.
 import { stepTerrain, stepTerrainFan, autoGround, SURFACE } from "../physics/character/terrainWalk.mjs";
 import { fallStep, voxelSurface } from "../physics/character/fallBody.mjs";
-import { standHeightAt, hasVoxels } from "../world/surfaceProbe.mjs";
+import { standHeightAt, hasVoxels, blockGround, roomAt, waySearch } from "../world/surfaceProbe.mjs";
 // Task board #85: capsule-vs-mesh resolution for a world that exposes a triangle-mesh collider (walls, props,
 // collider-forge-derived geometry, task #79) instead of only a ground HEIGHT -- the same primitive camera.js's
 // own _moveFPCapsule (task #80) already uses for the player. See _botCapsuleBVH()/_stepBotCapsule() below.
@@ -1260,6 +1260,9 @@ export class BotManager {
         } else {
             tx = gx; tz = gz;
         }
+        if (this._search) this._searchOn();
+        // 2026-12-30 -- a way of its own round what barred it (_wayRound), as long as it is still for this goal
+        const way = bot.way; if (way) { if (Math.hypot(tx - way.gx, tz - way.gz) > 4 || way.i >= way.to.length) bot.way = null; else { const p = way.to[way.i]; if (Math.hypot(p.x - bot.x, p.z - bot.z) < 0.25) way.i++; const q = way.to[Math.min(way.i, way.to.length - 1)]; tx = q.x; tz = q.z; } }
         const dx = tx - bot.x, dz = tz - bot.z;
         const dist = Math.hypot(dx, dz);
         // Task board #85 -- a world with a triangle-mesh collider (world.colliderBVH: controllerLabWorld.mjs,
@@ -1317,12 +1320,16 @@ export class BotManager {
                 this._groundY = bot.y - BOT_EYE;
                 this._throughTrunks = !!bot.spec?.flying || BOT_CAPSULE_HEIGHT * (bot.spec?.scale ?? 1) > 3;      // planes, and the giants among them, go through trees, as a driven kaiju does
                 this._throughTrunks ||= this._atTrunk(bot.x, bot.z);                        // and a trunk it was put into does not hold a bot
-                const r = stepTerrainFan({
-                    pos: [bot.x, bot.y - BOT_EYE, bot.z], ground, wish: this._roundTrunks(bot, dx / dist, dz / dist),
+                // 2026-12-30 -- on blocks a bot climbs a block at a time, as a player does (blockGround), and looks for a way round what bars it (_wayRound); a world without blocks walks as it did
+                const blocks = ground.blocks; if (blocks && !bot.spec?.flying && !roomAt(this.world, bot.x, bot.z, this._groundY)) { const up = standHeightAt(this.world, Math.floor(bot.x), Math.floor(bot.z)); if (up !== null) this._groundY = up; }      // put into rock: out on top
+                const feet = this._groundY; if (blocks) this._groundY = standHeightAt(this.world, Math.floor(bot.x), Math.floor(bot.z), { y: feet, stepUp: 1 }) ?? feet;      // it steps from the block it stands on
+                const r = blocks && !bot.spec?.flying && feet - this._groundY > BOT_STEP ? { airborne: true } : stepTerrainFan({      // over an edge it falls, whatever stands in front of it
+                    pos: [bot.x, feet, bot.z], ground, wish: this._roundTrunks(bot, dx / dist, dz / dist),
                     dt, speed, maxSlopeDeg: this.botMaxSlopeDeg ?? 55,
-                    stepHeight: BOT_STEP, snapDown: BOT_STEP, convention: SURFACE,
+                    stepHeight: BOT_STEP + (blocks ? 1 : 0), snapDown: BOT_STEP, convention: SURFACE,      // on blocks the ground itself refuses a wall; between two smoothed heights up to a block more can lie
                 });
                 if (r.fanned) this._detours = (this._detours || 0) + 1;
+                if (blocks && !bot.spec?.flying && (r.blocked || r.fanned)) this._wayRound(bot, gx, gz);
                 if (r.grounded || r.blocked) {
                     bot.x = r.pos[0]; bot.z = r.pos[2]; bot.y = r.pos[1] + BOT_EYE;
                     bot.vy = 0;                       // standing on something: the fall is over
@@ -1348,7 +1355,7 @@ export class BotManager {
                     const wasX = bot.x, wasZ = bot.z;
                     bot.x += (dx / dist) * speed * dt;
                     bot.z += (dz / dist) * speed * dt;
-                    if (this._atTrunk(bot.x, bot.z)) { bot.x = wasX; bot.z = wasZ; }        // a fall takes nobody through a tree
+                    if (this._atTrunk(bot.x, bot.z) || (ground.blocks && !bot.spec?.flying && !roomAt(this.world, bot.x, bot.z, bot.y - BOT_EYE))) { bot.x = wasX; bot.z = wasZ; }        // a fall takes nobody through a tree, or into rock
                     // *** AND A FLYING BOT'S HEIGHT ALREADY HAS AN OWNER. *** _tickBot glides bot.y toward
                     // playerPos.y + altitudeOffset after this returns, so applying gravity here would be a
                     // second author for one number -- which is the shape of defect this session has spent
@@ -1471,8 +1478,8 @@ export class BotManager {
             const surf = hasVoxels(w)
                 ? ((x, z) => standHeightAt(w, x, z, { y: this._groundY, stepUp: BOT_STEP }))
                 : ((x, z) => w._heightAt(x, z));
-            const ground = autoGround(surf);
-            this._ground = Object.assign((x, z) => (this._atTrunk(x, z) ? null : ground(x, z)), { offLattice: ground.offLattice });
+            const blocks = hasVoxels(w), ground = blocks ? blockGround(w, () => this._groundY, { stepUp: BOT_STEP }) : autoGround(surf);
+            this._ground = Object.assign((x, z) => (this._atTrunk(x, z) ? null : ground(x, z)), { offLattice: !!ground.offLattice, blocks });
         }
         return this._ground;
     }
@@ -1485,6 +1492,22 @@ export class BotManager {
         const w = this.world; if (!w?.trunkAt || this._throughTrunks || !Number.isFinite(this._groundY)) return null; const y = Math.floor(this._groundY + 0.1);
         for (let cz = Math.floor(z - BOT_RADIUS); cz <= Math.floor(z + BOT_RADIUS); cz++) for (let cx = Math.floor(x - BOT_RADIUS); cx <= Math.floor(x + BOT_RADIUS); cx++) for (let h = 0; h < 3; h++) if (w.trunkAt(cx, y + h, cz)) return [cx, cz];      // the third for whoever comes up a slope to it
         return null;
+    }
+
+    /**
+     * 2026-12-30 -- SOMETHING BARS THE STRAIGHT WAY: look for one round it (world/surfaceProbe.mjs, waySearch), over the same steps the bot takes. One search at a time, a slice of it a frame (_searchOn), so nobody sees a hitch;
+     * a bot asks at most once a second, and whoever waits goes along the obstacle meanwhile.
+     */
+    _wayRound(bot, gx, gz) {
+        const now = performance.now(); if (this._search || now < (bot.nextWay || 0)) return;
+        const p = bot.path && bot.pathIdx < bot.path.length ? bot.path[bot.pathIdx] : { x: gx, z: gz }, free = this.world?.trunkAt ? (x, z, y) => { this._groundY = y; return !this._atTrunk(x, z); } : null;
+        bot.nextWay = now + 1000; this._ways = (this._ways || 0) + 1; this._search = { bot, p, world: this.world, through: !!this._throughTrunks, last: now, it: waySearch(this.world, { x: bot.x, y: this._groundY, z: bot.z }, p, { stepUp: BOT_STEP, free }) };
+    }
+
+    _searchOn() {
+        const s = this._search, now = performance.now(); if (now - s.last < 12) return; s.last = now; if (s.world !== this.world || (s.bot.entityId !== undefined && this.bots.size && !this.bots.has(s.bot.entityId))) { this._search = null; return; }
+        const feet = this._groundY, through = this._throughTrunks; this._throughTrunks = s.through; const r = s.it.next(); this._groundY = feet; this._throughTrunks = through; if (!r.done) return;
+        this._search = null; s.bot.way = r.value && r.value.length ? { to: r.value, i: 0, gx: s.p.x, gz: s.p.z } : null;
     }
 
     /** The way (ux, uz) a bot wants to go, or where a trunk is half a block ahead the way round that, on the side nearer to it. The walking rule's own fan of headings is made for walls: at something this narrow a third of the bots stayed (2026-12-27). */
