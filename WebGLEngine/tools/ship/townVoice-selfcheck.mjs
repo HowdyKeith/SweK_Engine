@@ -5,6 +5,10 @@
 // beeps: Ann talks, Ben hears it straight (WebRTC), and Cat, whose browser has no such connection, by way of the bridge. What is heard is measured in each page's own sound.
 // NOT MEASURED: a real microphone, two computers, a network in between, whether it is pleasant to listen to. The balls on your wrists in a headset are townHeadset-selfcheck's.
 //
+// Broken on copies, 2026-12-30, each caught: as loud everywhere; a friend on the film; no side to a voice; the microphone kept, or its sound still sent, after off; heard while Ada listens (from the keys, and from the ball on the
+// wrist); no hold; no slow way; one who does not hear is sent to; the microphone asked for at once; no sign who talks; an offer in another's name; pieces from anyone; pieces kept after off; a leaver's voice left behind; a voice
+// that goes with the name; the page closed with the microphone open; the left ball dead, pressed over and over, or not red; the right ball everywhere, or never left.
+//
 // Run: node tools/ship/townVoice-selfcheck.mjs [--pure]      about 40 seconds
 "use strict";
 import fs from "node:fs";

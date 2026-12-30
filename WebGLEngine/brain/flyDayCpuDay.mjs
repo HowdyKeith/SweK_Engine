@@ -147,6 +147,7 @@ export async function dayOnCpu({ units, weights, kit, k = 0, seeds = null, lesio
         const f = await P3.forageActOnPage({ kit: kitDay, fly: DW.forage.fly, lives: [s.forage], canvases, pace, stop, now,
             onEvent: (life, v, ev, resp) => { if (ev.kind === "smell") events.push({ tick: life.tick, resp: Array.from(resp) }); } });
         actMs.forage = now() - ta;
+        if (f.meals.length) out.meal = f.meals[0];   // stage 19d (section 43): what it ate, when kit.meal is there
         out.forage = f.lives[0]; rec.forage = { ticks: out.forage.ticks, events }; clock.push(Wh.spanOf("forage", at, out.forage.ticks)); at += out.forage.ticks;
         if (onAct) await onAct("forage", out.forage);
         if (out.forage.early) { halted = true; return; }
