@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "7ea88c0605ab06fbb96f95d81e904781ab9ad91a",
+ "head": "6215590543da35780cc57c441a0f33f8dde84663",
  "bodies": {
   "abyssal-garden": [
    {
@@ -197,7 +197,7 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 90082,
+    "bytes": 90202,
     "sha": "a2777903bf4c20d84a4813a348d11b4a6362413c"
    },
    {
@@ -283,7 +283,7 @@
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
     "bytes": 48806,
-    "sha": "4bfb60d05d213293896e4256441668b2a4d42d73"
+    "sha": "6215590543da35780cc57c441a0f33f8dde84663"
    },
    {
     "path": "tools/ship/townHands-selfcheck.mjs",
@@ -830,7 +830,7 @@
    {
     "path": "tools/ship/headToHead142-selfcheck.mjs",
     "bytes": 15642,
-    "sha": "7aeb566889e0ebad15bd9985735a34f7721af090"
+    "sha": "6215590543da35780cc57c441a0f33f8dde84663"
    }
   ],
   "jolt": [
@@ -1801,7 +1801,7 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 90082,
+    "bytes": 90202,
     "sha": "a2777903bf4c20d84a4813a348d11b4a6362413c"
    },
    {
@@ -2552,7 +2552,7 @@
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
     "bytes": 48806,
-    "sha": "4bfb60d05d213293896e4256441668b2a4d42d73"
+    "sha": "6215590543da35780cc57c441a0f33f8dde84663"
    },
    {
     "path": "tools/ship/townFromMap-selfcheck.mjs",

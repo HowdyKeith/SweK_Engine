@@ -1396,6 +1396,20 @@ export const REACHED_SOURCES = Object.freeze([
         citedPaths: ["tools/ship/atlantisPatch.mjs", "tools/ship/atlantisPatch-selfcheck.mjs"],
         why: "The licence is permissive and the bytes are pinned; the register adds the plain statement of what was taken and which patches SweK applies (tools/ship/atlantisPatch-selfcheck.mjs checks the pins and the patches).",
     },
+    // Meenic/firing-order (MIT): its LICENSE is vendored and what was recorded with the program is in vendor/firing-order. Listed here 2026-12-30, so that the
+    // header citation in tools/ship/engineBake.mjs (2026-12-27) is not owed. LootJunkieAzza/NVForever (GPL-3.0-or-later, ai-bridge/nvForeverSetup.js) is still
+    // owed: its licence file has not been opened by whoever writes this, and nobody has judged whether its publisher holds every right to it.
+    {
+        repo: "Meenic/firing-order", sourceUrl: "https://github.com/Meenic/firing-order",
+        grantorHoldsRights: true, licenceExists: true, publisher: "Meenic", year: 2026,
+        spdx: "MIT", licence: null,
+        licenceNote: "MIT, (c) 2026 Meenic. LICENSE vendored at vendor/firing-order/LICENSE, sha256 d081be759a9544893ea05607d304c3831b3b3cd20509b1575733f3a9b9c45cad, at commit e4ee0402936cb94761ddd2bfd2aec2778f4606e6.",
+        redistributable: true, posture: POSTURE.VENDORABLE,
+        taken: "Sounds recorded with the program: its small diesel held at five speeds and two aircraft engines at three (vendor/firing-order/car.*, planes.*). Not taken: the program itself, firing-order.cpp.",
+        takenPaths: ["world/townEngine.mjs", "audio/planeEngines.mjs"],
+        citedPaths: ["tools/ship/engineBake.mjs"],
+        why: "The licence is permissive and vendored beside the recordings; the register adds the plain statement of what was made with the program and that none of its code is here.",
+    },
 ]);
 
 /** Everything wrong with one entry. Empty means it can be trusted as a record. */
