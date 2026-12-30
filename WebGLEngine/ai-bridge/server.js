@@ -2025,6 +2025,7 @@ const workbookBridge = require("./workbookBridge.js");     // v1124 — assemble
 const packagerBridge = require("./packagerBridge.js");     // v1125 — Gmail-safe copy of the whole engine
 const githubBridge = require("./githubBridge.js");         // v1126 — manage your GitHub repos + publish releases
 const NEXT = require("./routes/next.js");                       // 2026-12-30 -- what a part of the routes answers when none of them took the request
+const tinydroidRoutes = require("./routes/tinydroid.js");     // 2026-12-30 -- /tinydroid/*
 const githubRoutes = require("./routes/github.js");           // 2026-12-24 -- /github/*
 const aiRoutes = require("./routes/ai.js");
 const apiRoutes = require("./routes/api.js");
@@ -7484,6 +7485,8 @@ const server = http.createServer((req, res) => {
         });
         return;
     }
+
+    if (tinydroidRoutes(req, res, { sendJson, readJson, _isLocalReq, _isRemoteReq })) return;   // Android apps in a window: tinydroid.html
 
     // --- grdpwasm: install button for nakagami/grdpwasm (GPL-3.0), never vendored ---------------------
     // v4138 -- an RDP client that runs in the browser. Same non-vendoring reasoning as /galaxy above, and the

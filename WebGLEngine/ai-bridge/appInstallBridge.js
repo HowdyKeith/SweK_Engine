@@ -22,7 +22,7 @@ const https = require("https");
 const crypto = require("crypto");
 const cp = require("child_process");
 
-const PINNED_ON = "2026-11-03";
+const PINNED_ON = "2026-11-03";   // tinydroid and its four apps: 2026-12-30
 const GH_HOSTS = Object.freeze(["github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"]);
 const MAX_REDIRECTS = 5;
 
@@ -50,6 +50,31 @@ const APPS = Object.freeze({
             asset("0xCodez/DuoDesk", "v2.5.0", "DuoDesk-2.5.0.apk", "android", null, "apk", 27764613, "e7c3a00b22529d25867b32af01da3e4a53594590f9b637454c86361b7a872de5"),
             asset("0xCodez/DuoDesk", "v2.5.0", "DuoDesk-2.5.0-full.apk", "android", null, "apk", 27764905, "68fe55d2ad2db434b6bf8c0c8e3fd9d03d616ff3a73d150dbb1a3a4b9eacec41"),
         ]),
+    }),
+    // 2026-12-30 -- tinydroid.html: Android in a window, and four apps for it. These are downloaded and checked here like the others; ai-bridge/tinydroidBridge.js unpacks and starts them.
+    tinydroid: Object.freeze({
+        id: "tinydroid", name: "TinyDroid", repo: "zhinea/tinydroid", version: "0.11.5", license: "PolyForm Noncommercial 1.0.0 (free for your own use; a product or a business needs a licence from its author)",
+        what: "Android 11 apps in a window on Windows or Linux, without a phone",
+        assets: Object.freeze([
+            asset("zhinea/tinydroid", "v0.11.5", "tinydroid-v0.11.5.zip", "win32", "x64", "zip", 49951229, "0910ddda1ae66799388774db561e46dbca3a2990ea157acf505d5259c171b941"),
+            asset("zhinea/tinydroid", "v0.11.5", "tinydroid-v0.11.5-linux-x86_64.tar.xz", "linux", "x64", "txz", 37517232, "ea4dda0ab312f455ba64d6c276074c3736fa8a7643086c8d2b88c5ec30207730"),
+        ]),
+    }),
+    termux: Object.freeze({
+        id: "termux", name: "Termux", repo: "termux/termux-app", version: "0.118.3", license: "GPL-3.0", what: "a Linux terminal that can fetch Python, git and other programs",
+        assets: Object.freeze([asset("termux/termux-app", "v0.118.3", "termux-app_v0.118.3+github-debug_arm64-v8a.apk", "android", null, "apk", 35106607, "72fdb596045116bf5ba1b5bdf5b26fddb9acc0bd074ad9f2da9eb0ae85e83a4e")]),
+    }),
+    moonlight: Object.freeze({
+        id: "moonlight", name: "Moonlight", repo: "moonlight-stream/moonlight-android", version: "12.2", license: "GPL-3.0", what: "shows a PC that runs Sunshine, its games and its desktop",
+        assets: Object.freeze([asset("moonlight-stream/moonlight-android", "v12.2", "app-nonRoot-release.apk", "android", null, "apk", 11137885, "a871f6190365386ef3ac5722a016d4da015ee1555631ec257f6e5dc3f4a45fe0")]),
+    }),
+    homeassistant: Object.freeze({
+        id: "homeassistant", name: "Home Assistant", repo: "home-assistant/android", version: "2026.12.3", license: "Apache-2.0", what: "your lights and switches, from your Home Assistant",
+        assets: Object.freeze([asset("home-assistant/android", "2026.12.3", "app-minimal-release.apk", "android", null, "apk", 78183933, "1a00a05bf8bb8c53c962bb23a92677eb70045aa71e93a382b640b8e1a7b3b5d2")]),
+    }),
+    jellyfin: Object.freeze({
+        id: "jellyfin", name: "Jellyfin", repo: "jellyfin/jellyfin-android", version: "2.7.3", license: "GPL-2.0", what: "your films and music, from your Jellyfin server",
+        assets: Object.freeze([asset("jellyfin/jellyfin-android", "v2.7.3", "jellyfin-android-v2.7.3-libre-release.apk", "android", null, "apk", 8964986, "f9f4b3ab46cc9434df811194c2d4351417f4db83a4c1a0facd0a662d69533f7f")]),
     }),
 });
 
@@ -174,6 +199,7 @@ async function launch(id, name, opts = {}) {
     }
     if (a.platform !== io.platform) return { ok: false, error: a.name + " is for " + a.platform + "; this machine is " + io.platform };
     if (a.arch !== null && a.arch !== io.arch) return { ok: false, error: a.name + " is for " + a.arch + "; this machine is " + io.arch };
+    if (a.kind === "zip" || a.kind === "txz") return { ok: false, error: a.name + " is unpacked and started from tinydroid.html" };
     if (a.kind === "deb") return { ok: true, launched: false, path: abs, note: "a .deb needs root, so SweK does not run it. In a terminal: sudo apt install '" + abs + "'" };
     // explorer.exe is the same hand-off as a double click: it applies the installer's own elevation prompt, which a bare spawn of an exe that asks for administrator cannot
     if (a.kind === "exe") { detached("explorer.exe", [abs]); return { ok: true, launched: true, path: abs, note: "the installer is starting; if SmartScreen appears choose More info > Run anyway (the app is not code-signed)" }; }

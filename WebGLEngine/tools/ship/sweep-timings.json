@@ -3636,7 +3636,8 @@
   "tools/ship/bumpVersion-selfcheck.mjs": 399,
   "tools/ship/bridgeNames-selfcheck.mjs": 3042,
   "tools/ship/bridgeParts-selfcheck.mjs": 181,
-  "tools/ship/mainParts-selfcheck.mjs": 258
+  "tools/ship/mainParts-selfcheck.mjs": 258,
+  "tools/ship/tinydroid-selfcheck.mjs": 1563
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -7155,7 +7156,8 @@
   "tools/ship/bumpVersion-selfcheck.mjs": 0,
   "tools/ship/bridgeNames-selfcheck.mjs": 0,
   "tools/ship/bridgeParts-selfcheck.mjs": 0,
-  "tools/ship/mainParts-selfcheck.mjs": 0
+  "tools/ship/mainParts-selfcheck.mjs": 0,
+  "tools/ship/tinydroid-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-30T20:34:47.774Z",
@@ -10674,7 +10676,8 @@
   "tools/ship/bumpVersion-selfcheck.mjs": "2026-12-30T21:45:54.586Z",
   "tools/ship/bridgeNames-selfcheck.mjs": "2026-12-30T22:25:07.860Z",
   "tools/ship/bridgeParts-selfcheck.mjs": "2026-12-30T22:25:08.209Z",
-  "tools/ship/mainParts-selfcheck.mjs": "2026-12-30T22:38:11.721Z"
+  "tools/ship/mainParts-selfcheck.mjs": "2026-12-30T22:38:11.721Z",
+  "tools/ship/tinydroid-selfcheck.mjs": "2026-12-30T23:05:26.156Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -14129,7 +14132,8 @@
   "tools/ship/bumpVersion-selfcheck.mjs": 20000,
   "tools/ship/bridgeNames-selfcheck.mjs": 20000,
   "tools/ship/bridgeParts-selfcheck.mjs": 20000,
-  "tools/ship/mainParts-selfcheck.mjs": 20000
+  "tools/ship/mainParts-selfcheck.mjs": 20000,
+  "tools/ship/tinydroid-selfcheck.mjs": 60000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -17643,7 +17647,8 @@
   "tools/ship/bumpVersion-selfcheck.mjs": true,
   "tools/ship/bridgeNames-selfcheck.mjs": true,
   "tools/ship/bridgeParts-selfcheck.mjs": true,
-  "tools/ship/mainParts-selfcheck.mjs": true
+  "tools/ship/mainParts-selfcheck.mjs": true,
+  "tools/ship/tinydroid-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -21609,7 +21614,8 @@
   "tools/ship/bumpVersion-selfcheck.mjs": 399,
   "tools/ship/bridgeNames-selfcheck.mjs": 3042,
   "tools/ship/bridgeParts-selfcheck.mjs": 181,
-  "tools/ship/mainParts-selfcheck.mjs": 258
+  "tools/ship/mainParts-selfcheck.mjs": 258,
+  "tools/ship/tinydroid-selfcheck.mjs": 1563
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-26T20:40:11.469Z",
@@ -25025,7 +25031,8 @@
   "tools/ship/bumpVersion-selfcheck.mjs": "2026-12-30T21:45:54.586Z",
   "tools/ship/bridgeNames-selfcheck.mjs": "2026-12-30T22:25:07.860Z",
   "tools/ship/bridgeParts-selfcheck.mjs": "2026-12-30T22:25:08.209Z",
-  "tools/ship/mainParts-selfcheck.mjs": "2026-12-30T22:38:11.721Z"
+  "tools/ship/mainParts-selfcheck.mjs": "2026-12-30T22:38:11.721Z",
+  "tools/ship/tinydroid-selfcheck.mjs": "2026-12-30T23:05:26.156Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -41054,6 +41061,9 @@
   ],
   "tools/ship/mainParts-selfcheck.mjs": [
    258
+  ],
+  "tools/ship/tinydroid-selfcheck.mjs": [
+   1563
   ]
  },
  "contended": {
@@ -44470,7 +44480,8 @@
   "tools/ship/bumpVersion-selfcheck.mjs": false,
   "tools/ship/bridgeNames-selfcheck.mjs": false,
   "tools/ship/bridgeParts-selfcheck.mjs": false,
-  "tools/ship/mainParts-selfcheck.mjs": false
+  "tools/ship/mainParts-selfcheck.mjs": false,
+  "tools/ship/tinydroid-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -47989,7 +48000,8 @@
   "tools/ship/bumpVersion-selfcheck.mjs": "alone",
   "tools/ship/bridgeNames-selfcheck.mjs": "alone",
   "tools/ship/bridgeParts-selfcheck.mjs": "alone",
-  "tools/ship/mainParts-selfcheck.mjs": "alone"
+  "tools/ship/mainParts-selfcheck.mjs": "alone",
+  "tools/ship/tinydroid-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

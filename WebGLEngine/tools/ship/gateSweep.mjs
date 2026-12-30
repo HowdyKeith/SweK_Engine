@@ -18512,16 +18512,17 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "each reads the record of its own registered fights again and comes to the same answer: nine attackers are fair for the two pairs a ship alone lacked, and twelve of twelve pairs are fair with two escorts.",
     }),
     since757: Object.freeze({
-        at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 4, green: 4, red: 0,
+        at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([
             "tools/ship/bridgeNames-selfcheck.mjs",
             "tools/ship/bridgeParts-selfcheck.mjs",
             "tools/ship/bumpVersion-selfcheck.mjs",
             "tools/ship/mainParts-selfcheck.mjs",
+            "tools/ship/tinydroid-selfcheck.mjs",
         ]),
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
-        verdict: "the notes of the versions stay out of main.js and brain/brain.js, and the next version is written in both with the line before it put on top of the notes; five planted faults, each red by name. No file of the bridge names what nobody defines: seven did in v4954, and one of them meant that no peer's zip was ever hashed. The 106 parts of the bridge in ai-bridge/routes/ are handed what they take, six planted faults, each red by name. The 32 parts of main.js in main/ the same, and nothing is handed over before it is made: six more.",
+        verdict: "the notes of the versions stay out of main.js and brain/brain.js, and the next version is written in both with the line before it put on top of the notes; five planted faults, each red by name. No file of the bridge names what nobody defines: seven did in v4954, and one of them meant that no peer's zip was ever hashed. The 106 parts of the bridge in ai-bridge/routes/ are handed what they take, six planted faults, each red by name. The 32 parts of main.js in main/ the same, and nothing is handed over before it is made: six more. An Android app opens in a window of this computer after one press and one yes, from pinned files, without the keys of SweK: thirteen planted faults, each red by name.",
     }),
 });
 

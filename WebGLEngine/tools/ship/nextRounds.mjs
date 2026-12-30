@@ -7427,7 +7427,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "tinydroid-android-apps",
-        blocker: "OPEN -- TAKEN by the chat on claude/busy-wozniak-3g5zgb, for v4955.",
+        blocker: "CLOSED 2026-12-30 -- tinydroid.html, ai-bridge/tinydroidBridge.js: one press and one yes fetch TinyDroid 0.11.5 and one of four apps (pinned bytes), or take a file of ai-bridge/apks/, and open it, without its statistics and without SweK's environment. The real Linux package opened Termux here; Windows is Keith's to try. Held by tools/ship/tinydroid-selfcheck.mjs. Its author has to be asked before SweK offers it to other people.",
         what: "Run Android apps in a window on the PC with zhinea/tinydroid: a button that fetches it on first use after one confirmation, and opens a chosen APK.",
         how: "Pin the bytes as ai-bridge/appInstallBridge.js does; --no-stats always; the App installer page (shield-apps.html) can push to it as to any device, adb on localhost:5555 (its Windows build listens by itself, Linux wants --adb). Its own list: Termux works, Moonlight, Home Assistant and Jellyfin start. PolyForm Noncommercial with a paid licence for being a feature of another product: nothing of it in the tree or the zip, for Keith's own use to begin with, and the author asked before others are offered it. It refuses to start in a virtual machine or container, so its running can only be seen on a real PC.",
         why: "Keith (2026-12-30): \"yes, add tinydroid to v4955 and backlog the other two\".",

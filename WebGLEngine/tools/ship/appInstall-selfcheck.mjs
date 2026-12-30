@@ -60,8 +60,10 @@ const restore = () => {};
 // ---- 1. THE TABLE ---------------------------------------------------------------------------------------------------
 {
     console.log("1. THE PINS");
-    const all = Object.values(B.APPS).flatMap((a) => a.assets.map((x) => ({ app: a, x })));
+    const all = [B.APPS.nectarlink, B.APPS.duodesk].flatMap((a) => a.assets.map((x) => ({ app: a, x })));
     ok("nine pinned assets (2 Nectarlink, 7 DuoDesk), each with a 64-hex SHA-256, a size and an https github.com release URL", all.length === 9 && all.every(({ x }) => /^[0-9a-f]{64}$/.test(x.sha256) && x.bytes > 1e6 && new RegExp("^https://github\\.com/[^/]+/[^/]+/releases/download/v[0-9.]+/" + x.name.replace(/[.+]/g, "\\$&") + "$").test(x.url)));
+    // 2026-12-30: TinyDroid and its four Android apps joined the table. Their pins and their page are held by tools/ship/tinydroid-selfcheck.mjs; an app in neither gate goes red here.
+    ok("the table holds these two, and TinyDroid with its four apps, and nothing that no gate reads", Object.keys(B.APPS).join() === "nectarlink,duodesk,tinydroid,termux,moonlight,homeassistant,jellyfin", Object.keys(B.APPS).join());
     ok("no two assets share a digest (a copy-paste pin would)", new Set(all.map(({ x }) => x.sha256)).size === 9);
     ok("the repos are the ones Keith named: thtbee/nectarlink and 0xCodez/DuoDesk", B.APPS.nectarlink.repo === "thtbee/nectarlink" && B.APPS.duodesk.repo === "0xCodez/DuoDesk" && all.every(({ app, x }) => x.url.includes("/" + app.repo + "/")));
     const pages = { nectarlink: fs.readFileSync(path.join(ENG, "nectarlink.html"), "utf8"), duodesk: fs.readFileSync(path.join(ENG, "duodesk.html"), "utf8") };
