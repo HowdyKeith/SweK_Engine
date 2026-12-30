@@ -9645,3 +9645,30 @@ comparison was deleted (row 8b4 reads the condition's code, the only route open 
 **PREDICTIONS, as graded.** Checks pass 85% -- **MISS**, check 2 failed. THE ANSWER IS SETTLED 80% -- **HIT** (unweighed). THE FLOOR EXPLAINS THE STALL
 70% -- **MISS** (unweighed, 21.33 against 20). THE BAR IS BELOW THE FLOOR 90% -- **HIT** (unweighed). THE FLOOR TEST WEIGHS EVERY CELL 70% -- **MISS**
 (unweighed, 97.5%). CLOTH IS UNAFFECTED 90% -- **MISS** (unweighed, DRAPE's floor is above the bar). **2 of 6.**
+
+## Round H196, REGISTERED (2026-12-30, before its library, gate or run): H194 weighed with the finishing pass it left out
+
+**What was found before registering, by reading and by a probe of nine steps.** H178, H187 and H191 end each reference solve with a second L-BFGS pass
+that judges its steps by gradients (H178's `minimise`), because near the bottom an energy difference is mostly rounding. H194's `referenceOf` hands
+`rigidLbfgs` a configuration of its own, and that skips the pass. H195 took the same `referenceOf` and concluded that the 1e-8 bar is out of reach.
+On the nine steps probed (CHAIN 0, 6, 30, 60; HEAP 36, 48, 60; CHAIN48 0, 12) the pass, run from H194's own answer, ended at gradients of 4.9e-13 to
+4.7e-10, all converged, at the same energy to 1e-14 J. So **H195's "the absolute bar is unreachable" is wrong**; what it measured, that the answers are
+at the minimum, stands. **And H178, H187 and H191 need no re-grade**: their references ran the pass and converged on 99.88% or more (SOFT), 100%, and
+179 or more of 180 / 299 of 300, by their own records. The backlog entry that asked for it was mistaken.
+
+**The run.** H194's three cells, its own 240 steps, its own `referenceOf` advancing the world, its 40 graded steps. At each graded step, float64, here:
+the finishing pass from H194's answer; a whole solve with the pass from the free-motion target, as a second road to the bottom; NeDO's float64 port at 5
+iterations; L-BFGS at 160 iterations, the longest count H194 timed; on CHAIN48 also L-BFGS at 112, an arm H194 recorded. Times are H194's, from Greener.
+
+**Checks.** (1) H194's record is the one on the branch, sha256 written into the result, and its every other check passed. (2) The finished reference is at
+or under 1e-8 on 99.5% of each cell's graded steps. (3) These are H194's problems: NeDO's gaps at 5 iterations are within 1% of the recorded ones, step by
+step, on every cell, and L-BFGS's at 112 within 1e-6 of the recorded gap plus 1e-12. (4) Everything finite, 40 graded steps a cell, no gap under -1e-6.
+(5) The two roads end at the same energy to 1e-9 of the step's room.
+
+**Parts.** *H194'S GAPS STAND*: its answer is within 1e-9 of the room of the finished one at every graded step with anything to solve. *H194 WEIGHED*:
+with check 2 read from the finished solves and nothing else changed, H194's own verdict function returns a verdict. *L-BFGS CLOSER FOR LESS on CHAIN*, *on
+HEAP*, *on CHAIN48*: for each NeDO count (5, 10, 20) whose recorded time is at least the recorded time of 160 iterations, L-BFGS's median gap at 160 is
+under NeDO's recorded one, and there is at least one such count. That is stronger than equal time: closer and cheaper.
+
+**Predictions.** Checks pass 80%. GAPS STAND 90%. H194 WEIGHED 85%. CLOSER FOR LESS on CHAIN 85%, on HEAP 85%, on CHAIN48 90% (H194 has 112 iterations at
+4.1e-6 there already).
