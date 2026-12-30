@@ -185,3 +185,12 @@ It was tried with pretend lamps and a stand-in for the AI only.
 - [ ] Press **Town TV** and leave it on. After two and a half minutes or a little more, Ada and Bo meet by the big screen and read the news: the newest release, the last test run (run a few tests on `/gates.html` first, or they count the pages instead) and the weather outside.
 - [ ] Is the weather yours? The place is guessed from your network. If it is wrong, set your place in the engine and it uses that, without naming it.
 - [ ] The next news comes a quarter of an hour later. Live on YouTube or Twitch it names neither your town nor a failed test.
+
+## 22. Talk with a friend by voice in Avatar Town, about 10 minutes
+You need a second computer, or a friend. The browser gives a page the microphone only at localhost or over https, so whoever opens your link should use the tunnel link.
+- [ ] Press **Invite friends**, open the link on the other computer, and press **Turn microphone on** at the bottom. The other side hears you, and a microphone stands with your name there. Use headphones on one side, or it may whistle.
+- [ ] Walk away while you talk: you get softer, and across the town nothing is heard. Turn round: the voice comes from the side where they stand.
+- [ ] How long after you speak do they hear it? Straight from computer to computer it should be hardly noticeable; by way of SweK about half a second to a second.
+- [ ] Press **Turn microphone off**: the sign goes away and nobody hears you.
+- [ ] In the Quest 3: touch the small ball on your left wrist with your other finger. It turns red and friends hear you; touch it again and it is off. Beside Ada or Bo there is one on your right wrist: touch it and talk to them.
+- [ ] Is the ball easy to hit, and is it ever pressed by accident?

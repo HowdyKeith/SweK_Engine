@@ -7276,7 +7276,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-voice-chat",
-        blocker: "TAKEN by claude/next-rounds, 2026-12-30.",
+        blocker: "DONE 2026-12-30 on claude/next-rounds: ui/townVoice.mjs, and a ball on each wrist in the headset. Never tried between two computers, with a real microphone or a real headset.",
         what: "Friends in Avatar Town talk to each other by voice, louder the closer they stand, and somebody in the headset can talk to Ada and Bo as well.",
         how: "Today friends type to each other (ui/townFriends.mjs, ai-bridge/routes/town.js), and typing is out of a headset's reach (ui/townHeadset.mjs says so). ui/screenLink.mjs already carries a picture with its sound straight from page to page, with a slower way through SweK where that is blocked: carry a microphone the same way, one to each friend. Give each voice a place in the town with the Web Audio panner and let it fade with distance. Ada and Bo listen through ui/talkAloud.mjs, which the chat's microphone button uses. The microphone is off until its owner turns it on, everybody can see whose is on, and one press ends it.",
         why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
