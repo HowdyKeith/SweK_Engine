@@ -894,7 +894,6 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/flyRoamLooks-selfcheck.mjs",
         "tools/ship/flyRoamRun.mjs",
         // 2026-12-27 -- 83 -> 84: the gate of the calm fly's hard cases (section 22), which reads the Kenyon cells as flyRoam's does. Named by orreryEjecta-selfcheck.
-        "tools/ship/flyHard-selfcheck.mjs",
         // 2026-12-27 (the rain garden at real speed) -- 84 -> 86: two gates that hold the garden's quick steps read the LPLC2 places the page reads.
         "tools/ship/flyQuickEye-selfcheck.mjs",
         "tools/ship/treeAhead-selfcheck.mjs",
