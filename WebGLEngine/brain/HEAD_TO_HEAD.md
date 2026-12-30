@@ -9672,3 +9672,10 @@ under NeDO's recorded one, and there is at least one such count. That is stronge
 
 **Predictions.** Checks pass 80%. GAPS STAND 90%. H194 WEIGHED 85%. CLOSER FOR LESS on CHAIN 85%, on HEAP 85%, on CHAIN48 90% (H194 has 112 iterations at
 4.1e-6 there already).
+
+## Round H196, AMENDED BEFORE ITS RUN (2026-12-30): check 3's bar
+
+The gate's two-step rehearsal read CHAIN's step 6 at 0.69% from H194's recorded gap: the card's 32-bit network over seven steps of its own history against
+the 64-bit port. The registered 1% was a guess with no room for 40 steps of that. Check 3 now asks 10%, step by step, **and a control that says 10% can
+tell steps apart**: the same gaps held against the record moved by one graded step must miss by over 10% somewhere, on every cell. L-BFGS's bar at 112 is
+unchanged. Seen before this was written: steps 0 and 6 of each cell, and nothing of the parts.
