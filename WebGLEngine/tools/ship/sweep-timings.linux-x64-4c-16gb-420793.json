@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-420793",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-24T14:22:53.820Z",
+ "captured": "2026-12-30T18:01:55.824Z",
  "timings": {
   "tools/ship/cloneProvision-selfcheck.mjs": 7171,
   "tools/ship/exitBusy-selfcheck.mjs": 15284,
@@ -150,7 +150,10 @@
   "tools/ship/flyEscapeOn-selfcheck.mjs": 39357,
   "world/cityBlocks-selfcheck.mjs": 639,
   "gpu/builtinModels-selfcheck.mjs": 309,
-  "tools/ship/engineCardRun-selfcheck.mjs": 122
+  "tools/ship/engineCardRun-selfcheck.mjs": 122,
+  "tools/ship/townVisit-selfcheck.mjs": 3502,
+  "tools/ship/townFromMap-selfcheck.mjs": 1498,
+  "tools/ship/cityStore-selfcheck.mjs": 162
  },
  "at": {
   "tools/ship/cloneProvision-selfcheck.mjs": "2026-09-25T03:35:16.858Z",
@@ -300,7 +303,10 @@
   "tools/ship/flyEscapeOn-selfcheck.mjs": "2026-12-24T14:22:53.820Z",
   "world/cityBlocks-selfcheck.mjs": "2026-12-26T03:09:06.000Z",
   "gpu/builtinModels-selfcheck.mjs": "2026-12-26T03:25:34.000Z",
-  "tools/ship/engineCardRun-selfcheck.mjs": "2026-12-26T03:51:14.000Z"
+  "tools/ship/engineCardRun-selfcheck.mjs": "2026-12-26T03:51:14.000Z",
+  "tools/ship/townVisit-selfcheck.mjs": "2026-12-30T18:01:55.824Z",
+  "tools/ship/townFromMap-selfcheck.mjs": "2026-12-30T18:01:55.824Z",
+  "tools/ship/cityStore-selfcheck.mjs": "2026-12-30T18:01:55.824Z"
  },
  "kinds": {
   "tools/ship/cloneProvision-selfcheck.mjs": "alone",
@@ -450,7 +456,10 @@
   "tools/ship/flyEscapeOn-selfcheck.mjs": "alone",
   "world/cityBlocks-selfcheck.mjs": "alone",
   "gpu/builtinModels-selfcheck.mjs": "alone",
-  "tools/ship/engineCardRun-selfcheck.mjs": "alone"
+  "tools/ship/engineCardRun-selfcheck.mjs": "alone",
+  "tools/ship/townVisit-selfcheck.mjs": "alone",
+  "tools/ship/townFromMap-selfcheck.mjs": "alone",
+  "tools/ship/cityStore-selfcheck.mjs": "alone"
  },
  "codes": {
   "tools/ship/cloneProvision-selfcheck.mjs": 0,
@@ -600,7 +609,10 @@
   "tools/ship/flyEscapeOn-selfcheck.mjs": 0,
   "world/cityBlocks-selfcheck.mjs": 0,
   "gpu/builtinModels-selfcheck.mjs": 0,
-  "tools/ship/engineCardRun-selfcheck.mjs": 0
+  "tools/ship/engineCardRun-selfcheck.mjs": 0,
+  "tools/ship/townVisit-selfcheck.mjs": 0,
+  "tools/ship/townFromMap-selfcheck.mjs": 0,
+  "tools/ship/cityStore-selfcheck.mjs": 0
  },
  "serialRing": {
   "tools/ship/frozenRecords-selfcheck.mjs": [
@@ -1291,6 +1303,21 @@
   ],
   "tools/ship/engineCardRun-selfcheck.mjs": [
    122
+  ],
+  "tools/ship/townVisit-selfcheck.mjs": [
+   3459,
+   3661,
+   3502
+  ],
+  "tools/ship/townFromMap-selfcheck.mjs": [
+   1818,
+   1585,
+   1498
+  ],
+  "tools/ship/cityStore-selfcheck.mjs": [
+   160,
+   163,
+   162
   ]
  }
 }
