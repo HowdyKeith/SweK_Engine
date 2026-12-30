@@ -26,7 +26,7 @@ export function createReact({ scene, two, free, bubble, folk = () => [], still =
         const [x, z] = m.way[0], a = Math.atan2(x - b.x, z - b.z), d = Math.hypot(x - b.x, z - b.z), v = pace * Math.max(0.15, Math.cos(near(a - b.head))), s = Math.min(d, v * dt), to = move(b, Math.sin(a) * s, Math.cos(a) * s, [...folk(), two[1 - m.i]]); b.want = a; b.x = to.x; b.z = to.z; m.speed = Math.hypot(b.x - before.x, b.z - before.z) / Math.max(1e-4, dt); m.stuck = m.speed < 0.25 * v ? m.stuck + dt : 0; if (m.stuck > 1.2) { m.way = []; m.stuck = 0; } return false;
     }
     return {
-        all, get mood() { return was; }, speed: (i) => all[i].speed, facts: () => FACTS[was] || "",
+        all, get mood() { return was; }, speed: (i) => all[i].speed, facts: () => FACTS[was] || "", /** What is over a head is only a word about the weather: it is not written on films. */ aside: (b) => all.some((m) => m.b === b && !!m.said && b.bubble === m.said),
         /** A clap of thunder: both of them start. */
         thunder() { for (const m of all) if (free(m.b)) { m.b.look("startled", null); tell(m, "thunder"); } },
         step(dt, now) {
