@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-420793",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-30T18:01:55.824Z",
+ "captured": "2026-12-30T19:16:34.401Z",
  "timings": {
   "tools/ship/cloneProvision-selfcheck.mjs": 7171,
   "tools/ship/exitBusy-selfcheck.mjs": 15284,
@@ -153,7 +153,10 @@
   "tools/ship/engineCardRun-selfcheck.mjs": 122,
   "tools/ship/townVisit-selfcheck.mjs": 3502,
   "tools/ship/townFromMap-selfcheck.mjs": 1498,
-  "tools/ship/cityStore-selfcheck.mjs": 162
+  "tools/ship/cityStore-selfcheck.mjs": 162,
+  "tools/ship/townRealWeather-selfcheck.mjs": 16265,
+  "tools/ship/townFire-selfcheck.mjs": 18245,
+  "tools/ship/townReact-selfcheck.mjs": 6013
  },
  "at": {
   "tools/ship/cloneProvision-selfcheck.mjs": "2026-09-25T03:35:16.858Z",
@@ -306,7 +309,10 @@
   "tools/ship/engineCardRun-selfcheck.mjs": "2026-12-26T03:51:14.000Z",
   "tools/ship/townVisit-selfcheck.mjs": "2026-12-30T18:01:55.824Z",
   "tools/ship/townFromMap-selfcheck.mjs": "2026-12-30T18:01:55.824Z",
-  "tools/ship/cityStore-selfcheck.mjs": "2026-12-30T18:01:55.824Z"
+  "tools/ship/cityStore-selfcheck.mjs": "2026-12-30T18:01:55.824Z",
+  "tools/ship/townRealWeather-selfcheck.mjs": "2026-12-30T19:16:34.401Z",
+  "tools/ship/townFire-selfcheck.mjs": "2026-12-30T19:16:34.401Z",
+  "tools/ship/townReact-selfcheck.mjs": "2026-12-30T19:16:34.401Z"
  },
  "kinds": {
   "tools/ship/cloneProvision-selfcheck.mjs": "alone",
@@ -459,7 +465,10 @@
   "tools/ship/engineCardRun-selfcheck.mjs": "alone",
   "tools/ship/townVisit-selfcheck.mjs": "alone",
   "tools/ship/townFromMap-selfcheck.mjs": "alone",
-  "tools/ship/cityStore-selfcheck.mjs": "alone"
+  "tools/ship/cityStore-selfcheck.mjs": "alone",
+  "tools/ship/townRealWeather-selfcheck.mjs": "alone",
+  "tools/ship/townFire-selfcheck.mjs": "alone",
+  "tools/ship/townReact-selfcheck.mjs": "alone"
  },
  "codes": {
   "tools/ship/cloneProvision-selfcheck.mjs": 0,
@@ -612,7 +621,10 @@
   "tools/ship/engineCardRun-selfcheck.mjs": 0,
   "tools/ship/townVisit-selfcheck.mjs": 0,
   "tools/ship/townFromMap-selfcheck.mjs": 0,
-  "tools/ship/cityStore-selfcheck.mjs": 0
+  "tools/ship/cityStore-selfcheck.mjs": 0,
+  "tools/ship/townRealWeather-selfcheck.mjs": 0,
+  "tools/ship/townFire-selfcheck.mjs": 0,
+  "tools/ship/townReact-selfcheck.mjs": 0
  },
  "serialRing": {
   "tools/ship/frozenRecords-selfcheck.mjs": [
@@ -1318,6 +1330,21 @@
    160,
    163,
    162
+  ],
+  "tools/ship/townRealWeather-selfcheck.mjs": [
+   14464,
+   17836,
+   16265
+  ],
+  "tools/ship/townFire-selfcheck.mjs": [
+   17452,
+   20180,
+   18245
+  ],
+  "tools/ship/townReact-selfcheck.mjs": [
+   5702,
+   6158,
+   6013
   ]
  }
 }
