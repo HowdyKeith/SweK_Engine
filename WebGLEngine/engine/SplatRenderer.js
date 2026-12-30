@@ -21,17 +21,19 @@
 //   - GPU sort. *** THIS LINE USED TO SAY THE CPU SORT WAS "radix-style" AND IT WAS NOT: *** it was
 //     Array.prototype.sort with a closure comparator. As of v4264 it genuinely is a radix sort
 //     (render/splatSort.mjs), so the description and the code finally agree.
-//     For <100k splats it's fine. Above that, port to GPU compute.
+//     2026-12-30: the splats lie in a texture and a frame sends only their order; from 60,000 splats on
+//     a worker makes that order (render/splatOrder.mjs).
 //
 // The cost upgrade over Tier 1: the vertex shader now does ~30 extra
 // FLOPs per splat (quat→mat, two 3×3 multiplies, eigenvalue solve).
 // For 50k splats on a 1080 that's <0.4ms in the VS budget. Negligible.
 
 import { radixSortIndices, makeSortScratch } from "../render/splatSort.mjs";   // v4264
+import { ASIDE, SplatOrder, depthKeys, SPLAT_GLSL, packSplats, splatTexture } from "../render/splatOrder.mjs";   // 2026-12-30
 import { SH_GLSL, SH_K, packShTexture } from "../render/splatSH.mjs";   // 2026-11-21: spherical harmonics, the WebGPU renderer's table in GLSL
 
 export class SplatRenderer {
-    constructor(gl, splat, { sh = true } = {}) {
+    constructor(gl, splat, { sh = true, aside = splat.count >= ASIDE } = {}) {
         this.gl = gl;
         this.splat = splat;
         // 2026-11-21 -- SPHERICAL HARMONICS: a cloud with `sh` and `shDegree` (engine/splatParser.js from a .ply with f_rest) draws its colour from where the camera
@@ -46,7 +48,9 @@ export class SplatRenderer {
         this._sortScratch = makeSortScratch(splat.count);   // v4264 -- allocated once, not per frame
         this._indices  = new Uint32Array(splat.count);
         for (let i = 0; i < splat.count; i++) this._indices[i] = i;
-        this._lastCamX = NaN; this._lastCamY = NaN; this._lastCamZ = NaN;
+        this._from = null;                                  // what the last order was made for
+        this._order = this._indices;                        // the order to draw in: this renderer's own, or the worker's
+        this.sorter = null; this._aside = aside && typeof Worker !== "undefined";
 
         this._initProgram();
         this._initBuffers();
@@ -60,13 +64,9 @@ precision highp float;
 // Per-vertex (quad corner)
 layout(location = 0) in vec2 a_corner;   // (-1,-1) (1,-1) (-1,1) (1,1)
 
-// Per-instance (the splat)
-layout(location = 1) in vec3 a_pos;
-layout(location = 2) in vec3 a_scale;    // log-space scale
-layout(location = 3) in vec3 a_color;
-layout(location = 4) in float a_opacity; // pre-sigmoid
-layout(location = 5) in vec4 a_quat;     // (w, x, y, z)
-layout(location = 6) in uint a_index;    // the splat's own index, for its spherical harmonics (2026-11-21)
+// Per-instance: which splat. All else about it is in the texture (render/splatOrder.mjs), and main() reads it from there.
+layout(location = 6) in uint a_index;
+${SPLAT_GLSL}
 uniform int u_shK;                       // coefficients a channel beyond band 0 (0: band 0 only)
 uniform vec3 u_eye;                      // the camera, in world space
 ${SH_GLSL}
@@ -95,6 +95,12 @@ mat3 quatToMat3(vec4 q) {
 }
 
 void main() {
+    vec4 t0 = splatTexel(a_index, 0);
+    vec3 a_pos = t0.xyz;
+    float a_opacity = t0.w;                          // pre-sigmoid
+    vec3 a_scale = splatTexel(a_index, 1).xyz;       // log-space scale
+    vec4 a_quat = splatTexel(a_index, 2);            // (w, x, y, z)
+    vec3 a_color = splatTexel(a_index, 3).xyz;
     vec3 worldP = a_pos * u_worldScale + u_worldOffset;
     vec4 viewP = u_view * vec4(worldP, 1.0);
 
@@ -218,6 +224,7 @@ void main() {
         this.u_shK      = gl.getUniformLocation(prog, "u_shK");
         this.u_eye      = gl.getUniformLocation(prog, "u_eye");
         this.u_sh       = gl.getUniformLocation(prog, "u_sh");
+        this.u_splats   = gl.getUniformLocation(prog, "u_splats");
     }
 
     _initBuffers() {
@@ -230,16 +237,11 @@ void main() {
         gl.bindBuffer(gl.ARRAY_BUFFER, this.bufCorner);
         gl.bufferData(gl.ARRAY_BUFFER, corners, gl.STATIC_DRAW);
 
-        // Per-instance buffers
-        this.bufPos     = gl.createBuffer();
-        this.bufScale   = gl.createBuffer();
-        this.bufColor   = gl.createBuffer();
-        this.bufOpacity = gl.createBuffer();
-        this.bufQuat    = gl.createBuffer();   // v342 — NEW
+        // the splats themselves, once
+        this.texSplats = splatTexture(gl, packSplats(s));
+
+        // Per-instance: the order, all that a frame sends
         this.bufIndex   = gl.createBuffer();   // 2026-11-21: each instance's own splat index
-        this._sortedIndex = new Uint32Array(s.count);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufIndex);
-        gl.bufferData(gl.ARRAY_BUFFER, s.count * 4, gl.DYNAMIC_DRAW);
         // the coefficients, one texel a coefficient; a 1 x 1 texture when there are none, so the sampler is always bound to something
         const T = this.shK ? packShTexture(s.sh, s.count, this.shK) : { data: new Float32Array(4), width: 1, height: 1 };
         this.texSh = gl.createTexture();
@@ -249,17 +251,6 @@ void main() {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, T.width, T.height, 0, gl.RGBA, gl.FLOAT, T.data);
         gl.bindTexture(gl.TEXTURE_2D, null);
 
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufPos);
-        gl.bufferData(gl.ARRAY_BUFFER, s.count * 3 * 4, gl.DYNAMIC_DRAW);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufScale);
-        gl.bufferData(gl.ARRAY_BUFFER, s.count * 3 * 4, gl.DYNAMIC_DRAW);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufColor);
-        gl.bufferData(gl.ARRAY_BUFFER, s.count * 3 * 4, gl.DYNAMIC_DRAW);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufOpacity);
-        gl.bufferData(gl.ARRAY_BUFFER, s.count * 4, gl.DYNAMIC_DRAW);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufQuat);
-        gl.bufferData(gl.ARRAY_BUFFER, s.count * 4 * 4, gl.DYNAMIC_DRAW);
-
         // VAO
         this.vao = gl.createVertexArray();
         gl.bindVertexArray(this.vao);
@@ -268,112 +259,50 @@ void main() {
         gl.enableVertexAttribArray(0);
         gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufPos);
-        gl.enableVertexAttribArray(1);
-        gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(1, 1);
-
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufScale);
-        gl.enableVertexAttribArray(2);
-        gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(2, 1);
-
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufColor);
-        gl.enableVertexAttribArray(3);
-        gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(3, 1);
-
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufOpacity);
-        gl.enableVertexAttribArray(4);
-        gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(4, 1);
-
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufQuat);
-        gl.enableVertexAttribArray(5);
-        gl.vertexAttribPointer(5, 4, gl.FLOAT, false, 0, 0);
-        gl.vertexAttribDivisor(5, 1);
-
         gl.bindBuffer(gl.ARRAY_BUFFER, this.bufIndex);
         gl.enableVertexAttribArray(6);
         gl.vertexAttribIPointer(6, 1, gl.UNSIGNED_INT, 0, 0);   // an integer attribute: the index exactly, at any size
         gl.vertexAttribDivisor(6, 1);
 
         gl.bindVertexArray(null);
-
-        // Sorted-upload scratch
-        this._sortedPos     = new Float32Array(s.count * 3);
-        this._sortedScale   = new Float32Array(s.count * 3);
-        this._sortedColor   = new Float32Array(s.count * 3);
-        this._sortedOpacity = new Float32Array(s.count);
-        this._sortedQuat    = new Float32Array(s.count * 4);  // v342
     }
 
-    _sort(camX, camY, camZ) {
-        const moved = camX !== this._lastCamX || camY !== this._lastCamY || camZ !== this._lastCamZ;
-        if (!moved) return false;
+    /** Is there another order to draw in than last time? `exact`: this frame's own, however long it takes (a picture that is kept). */
+    _sort(camX, camY, camZ, exact = false) {
+        const f = this._from, at = this.position, ws = this.scale, first = !f;
+        const moved = first || f.cam[0] !== camX || f.cam[1] !== camY || f.cam[2] !== camZ || f.at[0] !== at[0] || f.at[1] !== at[1] || f.at[2] !== at[2] || f.scale !== ws;
+        if (moved) this._from = { cam: [camX, camY, camZ], at: [at[0], at[1], at[2]], scale: ws };
+        if (this._aside && !first && !exact) {
+            this.sorter ??= new SplatOrder(this.splat.positions, this.splat.count);
+            if (this.sorter.dead) { this._aside = false; this._from = null; return this._sort(camX, camY, camZ); }      // no worker here: as before there were any
+            if (moved) this.sorter.ask(this._from);
+            const order = this.sorter.take(); if (!order) return false;
+            if (this._order !== this._indices) this.sorter.give(this._order);
+            this._order = order; return true;
+        }
+        if (!moved && !(exact && this._order !== this._indices)) return false;
         const pos = this.splat.positions;
         const keys = this._sortKeys;
         const idx = this._indices;
-        const ox = this.position[0], oy = this.position[1], oz = this.position[2];
-        const ws = this.scale;
-        for (let i = 0; i < this.splat.count; i++) {
-            const dx = pos[i * 3 + 0] * ws + ox - camX;
-            const dy = pos[i * 3 + 1] * ws + oy - camY;
-            const dz = pos[i * 3 + 2] * ws + oz - camZ;
-            keys[i] = -(dx * dx + dy * dy + dz * dz);
-        }
         // v4264 -- was `Array.from(idx).sort((a, b) => keys[a] - keys[b])`, which boxed every index into a
         // plain Array once per frame and paid a call per comparison. Measured 255.87 ms at 500K splats;
         // the radix sort is 14.43 ms for the SAME permutation. See render/splatSort.mjs.
+        depthKeys(pos, keys, this._from);
         radixSortIndices(keys, idx, this._sortScratch);
-        this._lastCamX = camX; this._lastCamY = camY; this._lastCamZ = camZ;
+        this._order = idx;
         return true;
     }
 
-    _uploadSorted() {
+    _uploadOrder() {
         const gl = this.gl;
-        const s = this.splat;
-        const idx = this._indices;
-        const sp = this._sortedPos, ss = this._sortedScale, sc = this._sortedColor;
-        const so = this._sortedOpacity, sq = this._sortedQuat;
-        for (let i = 0; i < s.count; i++) {
-            const k = idx[i];
-            sp[i * 3 + 0] = s.positions[k * 3 + 0];
-            sp[i * 3 + 1] = s.positions[k * 3 + 1];
-            sp[i * 3 + 2] = s.positions[k * 3 + 2];
-            ss[i * 3 + 0] = s.scales[k * 3 + 0];
-            ss[i * 3 + 1] = s.scales[k * 3 + 1];
-            ss[i * 3 + 2] = s.scales[k * 3 + 2];
-            sc[i * 3 + 0] = s.colors[k * 3 + 0];
-            sc[i * 3 + 1] = s.colors[k * 3 + 1];
-            sc[i * 3 + 2] = s.colors[k * 3 + 2];
-            so[i] = s.opacities[k];
-            sq[i * 4 + 0] = s.quats[k * 4 + 0];
-            sq[i * 4 + 1] = s.quats[k * 4 + 1];
-            sq[i * 4 + 2] = s.quats[k * 4 + 2];
-            sq[i * 4 + 3] = s.quats[k * 4 + 3];
-            this._sortedIndex[i] = k;
-        }
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufPos);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, sp);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufScale);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, ss);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufColor);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, sc);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufOpacity);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, so);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.bufQuat);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, sq);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.bufIndex);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._sortedIndex);
+        gl.bufferData(gl.ARRAY_BUFFER, this._order, gl.DYNAMIC_DRAW);      // new storage, so nothing waits for the card to finish with the last one
     }
 
     draw(viewMat, projMat, camPos, opts = {}) {
         if (!this.visible) return;
-        const gl = this.gl, timer = opts && opts.timer;   // 2026-11-21: `timer` (render/gpuTimerGL.mjs): the re-upload timed as "upload", the draw as "draw", on the card's clock
-        const moved = this._sort(camPos[0], camPos[1], camPos[2]);
-        if (moved || this._firstDraw !== false) { if (timer) timer.begin("upload"); this._uploadSorted(); if (timer) timer.end(); }
-        this._firstDraw = false;
+        const gl = this.gl, timer = opts && opts.timer;   // 2026-11-21: `timer` (render/gpuTimerGL.mjs): the order's upload timed as "upload", the draw as "draw", on the card's clock
+        if (this._sort(camPos[0], camPos[1], camPos[2], !!opts?.exact)) { if (timer) timer.begin("upload"); this._uploadOrder(); if (timer) timer.end(); }
 
         gl.useProgram(this.prog);
         gl.bindVertexArray(this.vao);
@@ -386,6 +315,7 @@ void main() {
         gl.uniform2f(this.u_viewport, gl.drawingBufferWidth, gl.drawingBufferHeight);
         gl.uniform1i(this.u_shK, this.shK);
         gl.uniform3f(this.u_eye, camPos[0], camPos[1], camPos[2]);
+        gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, this.texSplats); gl.uniform1i(this.u_splats, 15);      // a unit nobody else here uses
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.texSh); gl.uniform1i(this.u_sh, 0);
 
         const prevBlend = gl.isEnabled(gl.BLEND);
@@ -402,17 +332,17 @@ void main() {
         gl.bindVertexArray(null);
     }
 
+    /** Is the last picture in the order of where the camera was? A large scan's worker may still be at it. */
+    get settled() { return !this.sorter || this.sorter.dead || this.sorter.settled; }
+
     dispose() {
+        this.sorter?.dispose();
         const gl = this.gl;
         if (this.prog)       gl.deleteProgram(this.prog);
         if (this.vao)        gl.deleteVertexArray(this.vao);
         if (this.bufCorner)  gl.deleteBuffer(this.bufCorner);
-        if (this.bufPos)     gl.deleteBuffer(this.bufPos);
-        if (this.bufScale)   gl.deleteBuffer(this.bufScale);
-        if (this.bufColor)   gl.deleteBuffer(this.bufColor);
-        if (this.bufOpacity) gl.deleteBuffer(this.bufOpacity);
-        if (this.bufQuat)    gl.deleteBuffer(this.bufQuat);
         if (this.bufIndex)   gl.deleteBuffer(this.bufIndex);
         if (this.texSh)      gl.deleteTexture(this.texSh);
+        if (this.texSplats)  gl.deleteTexture(this.texSplats);
     }
 }
