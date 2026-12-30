@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "7383371a8090fc9791b36f6292fff7f52002f1ec",
+ "head": "bebe847c5659af87b32d8a12fe3143c6f86a0781",
  "bodies": {
   "abyssal-garden": [
    {
@@ -376,8 +376,8 @@
    },
    {
     "path": "tools/ship/flyRide-selfcheck.mjs",
-    "bytes": 22545,
-    "sha": "19f42058f5d3023bb71e3e13de2a64bd477578ce"
+    "bytes": 23247,
+    "sha": "c4829f125e5b58460ba10aa44741764f2f07a097"
    },
    {
     "path": "tools/ship/roomFly-selfcheck.mjs",
@@ -791,7 +791,7 @@
    {
     "path": "server.html",
     "bytes": 988949,
-    "sha": "beda10255acd482539843d0ff2ebe1952259f382"
+    "sha": "97fb57cfcabad3c4a0dc46db53de7dc7eb161083"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -2012,7 +2012,7 @@
    {
     "path": "main.js",
     "bytes": 3913808,
-    "sha": "3fefa132d4d2da50a1fd68bd32cb04112c9f97a8"
+    "sha": "3ddad5271f0b630a7baf929527ae9ae36e5f0b59"
    },
    {
     "path": "make-avatar.html",
@@ -2207,7 +2207,7 @@
    {
     "path": "server.html",
     "bytes": 988949,
-    "sha": "beda10255acd482539843d0ff2ebe1952259f382"
+    "sha": "97fb57cfcabad3c4a0dc46db53de7dc7eb161083"
    },
    {
     "path": "shipavatar.html",
