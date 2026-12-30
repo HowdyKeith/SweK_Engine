@@ -575,7 +575,7 @@ function handle(req, res, ctx) {
                     // duel views redraw instantly (poll stays as fallback)
                     try {
                         const msg = JSON.stringify({ type: "gpu:duel", tally: gpuBrain.duel[gpuBrain.duel.length - 1] });
-                        for (const client of wss.clients) {
+                        for (const client of ctx.wss.clients) {
                             if (client.readyState === 1) { try { client.send(msg); } catch {} }
                         }
                     } catch {}
@@ -691,7 +691,7 @@ function handle(req, res, ctx) {
             appendAudit("rematch_audit.json", req, "rematch", { terms });   // v32 -- unified
             try {
                 const msg = JSON.stringify({ type: "gpu:duel" });
-                for (const client of wss.clients) if (client.readyState === 1) { try { client.send(msg); } catch {} }
+                for (const client of ctx.wss.clients) if (client.readyState === 1) { try { client.send(msg); } catch {} }
             } catch {}
             sendJson({ ok: true, rematchAt: gpuBrain.duelRematchAt, terms,
                        rejected: Object.keys(rejected).length ? rejected : null });   // v29

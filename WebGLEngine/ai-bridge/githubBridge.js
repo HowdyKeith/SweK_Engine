@@ -308,7 +308,7 @@ async function uploadAsset({ repo, releaseId, filePath, uploadUrl } = {}) {
     let base = uploadUrl ? uploadUrl.replace(/\{.*\}$/, "") : null;
     if (!base) { if (!releaseId) return { ok: false, error: "releaseId or uploadUrl required" }; base = "https://uploads.github.com" + _repoPath(repo) + "/releases/" + releaseId + "/assets"; }
     const fname = path.basename(filePath);
-    const data = fs.readFileSync(filePath);
+    const data = fs.readFileSync(filePath); let upMs = 180000;   // out here, for the catch below says it too
     try {
         // *** THE 180-SECOND CAP WAS A TYPED CONSTANT THAT ASSUMED A FAST UPLINK, AND IT LOST A RELEASE. ***
         // v4460 published with `"assets": []` -- release created, tag pushed, CI fired, NO ZIP. A release with
@@ -322,7 +322,7 @@ async function uploadAsset({ repo, releaseId, filePath, uploadUrl } = {}) {
         // pessimistic -- roughly 400 kbps, slower than almost any real link -- so the timeout stops being the
         // thing that fails while a genuine hang still ends.
         const MIN_UPLOAD_BYTES_PER_S = 50 * 1024;
-        const upMs = Math.max(180000, Math.ceil(data.length / MIN_UPLOAD_BYTES_PER_S) * 1000);
+        upMs = Math.max(180000, Math.ceil(data.length / MIN_UPLOAD_BYTES_PER_S) * 1000);
         const r = await _to(base + "?name=" + encodeURIComponent(fname), { method: "POST", headers: _hdrs({ "Content-Type": "application/octet-stream", "Content-Length": String(data.length) }), body: data }, upMs);
         const txt = await r.text(); let j = {}; try { j = JSON.parse(txt); } catch {}
         if (!r.ok) return { ok: false, status: r.status, error: (j && j.message) || ("upload HTTP " + r.status) };

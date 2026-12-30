@@ -1172,6 +1172,7 @@ const SESSION_LEADERBOARD_LIMIT = 10;
 // /api/multiplayer/bomb. Bombs are AoE on the OGRE only (no friendly
 // fire on players). Damage falls off linearly with distance from the
 // bomb center; cap at the configured max.
+const BOMB_COOLDOWN_MS = 4000;         // one player's own bombs, as the note at POST /mp/bomb says; it was never defined (2026-12-30), so every bomb from there went unanswered
 const BOMB_GLOBAL_COOLDOWN_MS = 2000;  // min interval between bombs from any source
 const BOMB_MAX_DAMAGE         = 80;    // server-side cap regardless of request
 const BOMB_MAX_RADIUS         = 12;    // server-side cap on AoE
@@ -5044,7 +5045,7 @@ const server = http.createServer((req, res) => {
     // left rather than guessed -- and recorded here instead of a dispatch that looks finished and is not.
     if (brainCommentary.handle(req, res, req.url)) return;
     if (gpuBrainBridge.owns(req.url)) {
-        try { gpuBrainBridge.handle(req, res, { sendJson, SYS_LOG, sysLogPush, _ollamaBase, _ollamaModelName }); }
+        try { gpuBrainBridge.handle(req, res, { wss, sendJson, SYS_LOG, sysLogPush, _ollamaBase, _ollamaModelName }); }
         catch (e) { try { sendJson({ ok: false, error: "gpu-brain: " + String(e && e.message || e) }, 500); } catch {} }
         return;
     }
@@ -5793,9 +5794,9 @@ const server = http.createServer((req, res) => {
     // ai-bridge/mdns.config.json and republishes immediately. POST { name } ("" clears -> brand default).
     if (req.url.split("?")[0] === "/net/mdns/config") {
         const _pack = (st) => ({ ok: true, name: (st && st.configuredName) || "", default: (st && st.defaultName) || "", advertising: !!(st && st.available), host: (st && st.host) || null, url: (st && st.url) || null, error: (st && st.lastError) || null });
-        if (req.method === "GET") { J(_pack((mdnsAd && mdnsAd.status) ? mdnsAd.status() : null)); return; }
+        if (req.method === "GET") { sendJson(_pack((mdnsAd && mdnsAd.status) ? mdnsAd.status() : null)); return; }
         if (req.method === "POST") {
-            readJson((d) => { try { J(_pack(mdnsAd.setName(d && d.name))); } catch (e) { J({ ok: false, error: e && e.message }, 500); } });
+            readJson((d) => { try { sendJson(_pack(mdnsAd.setName(d && d.name))); } catch (e) { sendJson({ ok: false, error: e && e.message }, 500); } });
             return;
         }
     }
@@ -9618,6 +9619,7 @@ ${text.replace(/'/g, "''")}
             res.end(JSON.stringify(obj));
         };
         try {
+            const { spawnSync } = require("child_process");
             // First check whether winget itself is available.
             const probe = spawnSync("winget", ["--version"], { encoding: "utf8", timeout: 5000 });
             if (probe.error || probe.status !== 0) {
@@ -21779,7 +21781,7 @@ appServer.listen(PORT, () => {
     // tapping a Shield panel button and getting a cryptic ENOENT. Same pattern
     // as the LAN-IP log block below.
     try {
-        const adbProbe = spawnSync("adb", ["version"], { encoding: "utf8", timeout: 3000 });
+        const adbProbe = require("child_process").spawnSync("adb", ["version"], { encoding: "utf8", timeout: 3000 });
         if (adbProbe.error && adbProbe.error.code === "ENOENT") {
             console.log("[shield] adb NOT in PATH. To use the Android TV Device panel buttons, install Android Platform Tools:");
             console.log("[shield]   winget install -e --id Google.PlatformTools");
