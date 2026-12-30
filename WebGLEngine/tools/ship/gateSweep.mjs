@@ -18406,6 +18406,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the splats on the card once, their order from a worker: run alone, green in 3 seconds.",
     }),
+    since729: Object.freeze({
+        at: "Bots with eyes, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "simulation/botSight-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "a bot needs a clear view, goes where it saw you last, and misses sometimes: run alone, green in 2 seconds.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

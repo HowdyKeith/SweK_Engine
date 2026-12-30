@@ -1194,8 +1194,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-30 (their challenge): +1 gate, flyChallenge: 3490/3455 -> 3491/3456, unknownSignature 170 -> 171. Read off the gate.
     // 2026-12-30 (their visits): +1 gate, flyVisit: 3491/3456 -> 3492/3457, unknownSignature 171 -> 172. Read off the gate.
     // 2026-12-30 (large scans sorted off the main thread): +1 gate, splatOrder. Read off the gate.
-    gates: 3493, usesOk: 3458, definesOk: 3302, importsOk: 0,
-    distinctDefinitions: 89, nameFirst: 3185, condFirst: 101, unknownSignature: 172,
+    // 2026-12-30 (bots with eyes: +1 gate, botSight). Read off the gate.
+    gates: 3494, usesOk: 3459, definesOk: 3303, importsOk: 0,
+    distinctDefinitions: 89, nameFirst: 3186, condFirst: 101, unknownSignature: 172,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

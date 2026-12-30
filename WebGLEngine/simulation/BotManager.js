@@ -5,9 +5,10 @@
 //
 // FP-bots that inhabit WAD-generated levels (round 213). Bots:
 //   • spawn at room centers in the active OllamaLevelGenerator layout
-//   • have a state machine: idle → patrol → alert → engage → dying
+//   • have a state machine: idle → patrol → alert → engage → search → dying
 //   • request paths from BotPathfinderPool (workers, off main thread)
-//   • see the player via line-of-sight + range check
+//   • see the player via line-of-sight + range check (botSight.mjs), and
+//     go and look where they saw them last
 //   • fire bullets at the player when in engage state
 //   • take damage from player shots (registered with fpsShooter as enemies)
 //   • talk via KPop /kpop/speak on spawn + on engage + on death
@@ -105,7 +106,7 @@ const BOT_KINDS = {
     },
     bot_sniper: {
         hp: 1, speed: 1.5, sightRange: 50, fireRange: 45, fireInterval: 3.5,
-        damage: 0.30, color: [0.5, 0.9, 1.0],
+        damage: 0.30, color: [0.5, 0.9, 1.0], aim: 1,
         speech: { spawn: "Setting up overwatch.", engage: "Target acquired.", death: "Spotted." },
         voice: { tag: "M2", pitch: 0.95, rate: 0.95 },   // cool/measured
     },
@@ -179,6 +180,7 @@ import { depenetrateCapsule } from "../physics/character/capsuleCollide.mjs";
 
 /** Eye/centre offset above the feet -- the +1 this file has always added to the terrain height. */
 const BOT_EYE = 1;
+import { eyeOf, seenPart, inView, hitChance, NEAR, LOOK_MS, LOSE_MS, SEARCH_MS, AROUND_MS } from "./botSight.mjs";
 // *** THE BOT'S STEP ALLOWANCE, NAMED ONCE BECAUSE TWO THINGS NOW READ IT. *** It is what stepTerrainFan
 // may climb, and from v4542 it is also how far above its feet the stand-height probe may look for the
 // surface this bot is on. A probe that invented its own allowance would answer a question the controller is
@@ -221,6 +223,7 @@ const STATE_IDLE     = "idle";
 const STATE_PATROL   = "patrol";
 const STATE_ALERT    = "alert";
 const STATE_ENGAGE   = "engage";
+const STATE_SEARCH   = "search";
 const STATE_DYING    = "dying";
 
 const PATH_REPLAN_MS  = 2500;
@@ -299,7 +302,7 @@ export class BotManager {
         this.bots = new Map();          // entityId → bot record
         this._nextBotId = 1;
         this._installedMesh = false;
-        this._counters = { spawned: 0, killed: 0, paths: 0, pathsFailed: 0, shots: 0 };
+        this._counters = { spawned: 0, killed: 0, paths: 0, pathsFailed: 0, shots: 0, hits: 0 };
     }
 
     async _ensureInstalled() {
@@ -450,7 +453,11 @@ export class BotManager {
         else if (this.world?.colliderBVH) {
             const hit = this.world.colliderBVH.raycastFirst(x, 500, z, 0, -1, 0, 1000);
             y = (hit ? hit.point[1] : 0) + 1;
-        } else y = (this.world?._heightAt?.(x, z) ?? 5) + 1;
+        } else {
+            // 2026-12-30 -- main.js's _heightAt answers at whole blocks alone, so a bot put down at 12.5 was at no height at all (NaN): not drawn and seeing through hills until its first step, and a turret takes none.
+            let h = this.world?._heightAt?.(x, z); if (hasVoxels(this.world)) h = standHeightAt(this.world, Math.floor(x), Math.floor(z)); if (!Number.isFinite(h)) h = this.world?._heightAt?.(Math.floor(x), Math.floor(z));
+            y = (Number.isFinite(h) ? h : 5) + BOT_EYE;
+        }
         // Round 226 — bot kinds may carry an explicit scale (boss = 2.6)
         // v1376 — optional explicit scale (height-normalised library bodies) wins.
         const useScale = (scale != null && scale > 0) ? scale : (spec.scale ?? 1);
@@ -471,7 +478,7 @@ export class BotManager {
             entityId: r.id,
             kind, spec,
             state: STATE_IDLE,
-            hp: spec.hp, maxHp: spec.hp,
+            hp: spec.hp, maxHp: spec.hp, scale: assetId ? spec.scale ?? 1 : useScale,
             x, y, z,
             yaw: 0,
             vy: 0, onGround: false,   // task #85 -- only read/written on the capsule path; unused (harmless) otherwise
@@ -668,6 +675,10 @@ export class BotManager {
         if (this.bots.size === 0) return;
         const playerPos = this._playerPos();
         const nowMs = performance.now();
+        // how fast the player runs, over the last fifth of a second or so; a jump to another place is no run
+        const was = this._playerWas, v = this._playerV || (this._playerV = { x: 0, z: 0 }), k = Math.min(1, dt * 8);
+        if (was && dt > 0) { const vx = (playerPos.x - was.x) / dt, vz = (playerPos.z - was.z) / dt, on = Math.hypot(vx, vz) < 40; v.x += ((on ? vx : 0) - v.x) * k; v.z += ((on ? vz : 0) - v.z) * k; }
+        this._playerWas = { x: playerPos.x, z: playerPos.z }; playerPos.vx = v.x; playerPos.vz = v.z;
         for (const bot of this.bots.values()) {
             this._tickBot(bot, dt, playerPos, nowMs);
         }
@@ -692,7 +703,7 @@ export class BotManager {
         const dz = playerPos.z - bot.z;
         const distSq = dx*dx + dz*dz;
         const dist = Math.sqrt(distSq);
-        const seesPlayer = playerPos.valid && dist <= bot.spec.sightRange;
+        const seesPlayer = this._look(bot, playerPos, dx, dz, dist, nowMs);
 
         // State machine
         switch (bot.state) {
@@ -705,14 +716,18 @@ export class BotManager {
                 else this._tickPatrol(bot, dt, nowMs);
                 break;
             case STATE_ALERT:
-                bot.yaw = Math.atan2(dx, dz);
+                bot.yaw = Math.atan2(bot.last.x - bot.x, bot.last.z - bot.z);
                 if (nowMs - bot.stateChangedMs > ALERT_DURATION_MS) {
-                    this._transition(bot, seesPlayer ? STATE_ENGAGE : STATE_PATROL);
+                    this._transition(bot, seesPlayer ? STATE_ENGAGE : STATE_SEARCH);
                 }
                 break;
             case STATE_ENGAGE:
-                this._tickEngage(bot, dt, playerPos, dist, nowMs);
-                if (!seesPlayer) this._transition(bot, STATE_PATROL);
+                if (seesPlayer) this._tickEngage(bot, dt, playerPos, dist, nowMs);
+                else if (nowMs - bot.seenMs > LOSE_MS) this._transition(bot, STATE_SEARCH);
+                break;
+            case STATE_SEARCH:
+                if (seesPlayer) this._transition(bot, STATE_ENGAGE);
+                else this._tickSearch(bot, dt, nowMs);
                 break;
         }
 
@@ -761,8 +776,45 @@ export class BotManager {
         this._updateEntityTransform(bot);
     }
 
+    /**
+     * 2026-12-30 -- DOES THIS BOT SEE THE PLAYER? In range, in front of it unless they are near or it is after them already, and with nothing in between. It looks eight times a second, not every frame, and each bot at moments of its own.
+     * What it saw stands in bot.sees (the part that shows, relative to the player's eyes) and bot.last (where they were).
+     */
+    _look(bot, player, dx, dz, dist, nowMs) {
+        if (!player.valid || dist > bot.spec.sightRange) return !!(bot.sees = null);
+        if (!(nowMs < bot.lookMs)) {
+            bot.lookMs = nowMs + LOOK_MS * (0.8 + 0.4 * Math.random());
+            const spec = bot.spec, after = bot.state === STATE_ALERT || bot.state === STATE_ENGAGE, scale = bot.scale ?? spec.scale ?? 1;
+            const part = after || spec.flying || !spec.speed || dist < NEAR || inView(bot.yaw, dx, dz)
+                ? seenPart(this.world, spec.flying ? { x: bot.x, y: bot.y, z: bot.z } : eyeOf(this.world, bot.x, bot.y - BOT_EYE, bot.z, scale), player, player.h) : null;
+            bot.sees = part && { down: player.y - part.y };
+            if (part) { bot.seenMs = nowMs; bot.last = { x: player.x, y: player.y, z: player.z }; }
+        }
+        return !!bot.sees;
+    }
+
+    /** It has lost sight of the player: go to where they were, look round there, and give up. */
+    _tickSearch(bot, dt, nowMs) {
+        const to = bot.last, dist = to ? Math.hypot(to.x - bot.x, to.z - bot.z) : 0, there = !to || dist < 2 || !bot.spec.speed || nowMs - bot.stateChangedMs > SEARCH_MS;
+        if (!there && !bot.aroundMs) {
+            if (this.pathfinderPool && !bot.pathRequestPending && nowMs - bot.lastPathTime > PATH_REPLAN_MS) this._requestPath(bot, to.x, to.z);
+            this._followPathOrSteer(bot, to.x, to.z, dt, this._waterSpeedMul(bot)); return;
+        }
+        if (!bot.aroundMs) { bot.aroundMs = nowMs; bot.aroundYaw = bot.yaw; }
+        const t = (nowMs - bot.aroundMs) / AROUND_MS; bot.yaw = bot.aroundYaw + 2.4 * Math.sin(t * 2 * Math.PI);
+        if (t >= 1) { bot.patrolTargetX = bot.x + (Math.random() - 0.5) * 16; bot.patrolTargetZ = bot.z + (Math.random() - 0.5) * 16; bot.last = null; this._transition(bot, STATE_PATROL); }
+    }
+
+    /** Somebody shot this bot (simulation/FPSShooter.js): it knows from where, and turns to look. */
+    hurt(entityId) {
+        const bot = this.bots.get(entityId), p = bot && this._playerPos(); if (!p?.valid || bot.state === STATE_ENGAGE || bot.state === STATE_DYING) return;
+        bot.last = { x: p.x, y: p.y, z: p.z }; bot.yaw = Math.atan2(p.x - bot.x, p.z - bot.z); bot.lookMs = 0; bot.aroundMs = 0;
+        if (bot.state !== STATE_ALERT) this._transition(bot, STATE_SEARCH);
+    }
+
     _transition(bot, newState) {
         if (bot.state === newState) return;
+        if (newState === STATE_SEARCH || bot.state === STATE_SEARCH) { bot.path = null; bot.way = null; bot.aroundMs = 0; bot.lastPathTime = 0; }
         bot.state = newState;
         bot.stateChangedMs = performance.now();
         if (newState === STATE_ENGAGE && this.kpop?.speak && bot.spec.speech?.engage && Math.random() < 0.3) {
@@ -827,8 +879,13 @@ export class BotManager {
         }
     }
 
-    _botFire(bot, playerPos) {
+    _botFire(bot, player) {
         this._counters.shots++;
+        // 2026-12-30 -- at the part of the player that shows, and now and then beside it (botSight.mjs says how often)
+        const ax = player.x - bot.x, az = player.z - bot.z, far = Math.hypot(ax, az) || 1, across = Math.abs((player.vx || 0) * az - (player.vz || 0) * ax) / far;
+        const hit = Math.random() < hitChance({ aim: bot.spec.aim, dist: far, range: bot.spec.fireRange, across, h: player.h }), playerPos = { x: player.x, y: player.y - (bot.sees?.down || 0), z: player.z };
+        if (hit) this._counters.hits++;
+        else { const by = (Math.random() < 0.5 ? -1 : 1) * (0.9 + 0.9 * Math.random()); playerPos.x += az / far * by + ax / far * 3; playerPos.z += -ax / far * by + az / far * 3; playerPos.y += Math.random() * 0.8; }
         // Round 233 — kaiju bots fire with their signature attack
         // visualization. Non-kaiju bots (grunt/sniper/heavy/miniboss)
         // keep the original tracer-line look.
@@ -846,7 +903,7 @@ export class BotManager {
             const attack = attackName ? KAIJU_ATTACKS[attackName] : null;
             if (attack) {
                 this._fireKaijuAttack(bot, playerPos, attack, attackName);
-                if (this.fpsShooter?.takeDamage) {
+                if (hit && this.fpsShooter?.takeDamage) {
                     // Round 242 — favored-hour damage boost (+25%)
                     const dmg = bot.spec.damage * periodDamageMultiplier(bot);
                     this.fpsShooter.takeDamage(dmg, bot.entityId);
@@ -858,7 +915,7 @@ export class BotManager {
         const [r, g, b] = bot.spec.color;
         if (this.particles?.spawn) {
             const dx = playerPos.x - bot.x;
-            const dy = (playerPos.y - bot.y);
+            const dy = playerPos.y - bot.y - 1.5;   // it leaves 1.5 up, and goes to where it aims
             const dz = playerPos.z - bot.z;
             const dist = Math.hypot(dx, dy, dz) || 1;
             const steps = Math.min(20, Math.floor(dist));
@@ -873,7 +930,7 @@ export class BotManager {
                 });
             }
         }
-        if (this.fpsShooter?.takeDamage) {
+        if (hit && this.fpsShooter?.takeDamage) {
             this.fpsShooter.takeDamage(bot.spec.damage, bot.entityId);
         }
     }
@@ -1558,6 +1615,7 @@ export class BotManager {
             x: cam.position.x,
             y: cam.position.y,
             z: cam.position.z,
+            h: cam._eyeHeight > 0 ? cam._eyeHeight : 1.7,
             valid: this.fpsShooter.active === true,
         };
     }
