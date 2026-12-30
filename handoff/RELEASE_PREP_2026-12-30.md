@@ -293,7 +293,18 @@ orrery and traderGraph which needed no fix once the clone was deep.
 Still open, each its own piece of work: graveyard (tools/flyTasteLoop.mjs exports functions whose only caller
 is its own gate, and the census discounts gate callers by design -- wiring or deleting it is the Avatar Town
 chat's call, and the ritual's own "commit the runner before its run" leaves exactly this state); citedSources
-(debt 53 against 51, five (A)GPL reciprocal entries each needing a judgement); runtimeGap, constantRows and
-inputSets (three frozen numbers the tree has outgrown, each needing a re-freeze WITH A REASON and not a
-widening); wasmDoors; winPathGuard; songButton; tvpipeBridge; flyRainLife; claimTrace; and the four red at
+(debt 53 against 51, five (A)GPL reciprocal entries each needing a judgement); runtimeGap and
+constantRows (see section 10); wasmDoors; winPathGuard; songButton; tvpipeBridge; flyRainLife; claimTrace; and the four red at
 v4953 as well (flyCourseLift, flyRide, flyGlide, libmSensitivity).
+
+## 10. inputSets -- CLEARED by re-recording; runtimeGap -- a claim, not a stale number
+
+inputSets was a stale probe record, not an outgrown number. `node tools/ship/recordInputs.mjs --workers 4 --write`
+re-probed 2301 gates in 614 s. Skippable went 1034 -> 1402 and would-run 1110 -> 901, so the gate passes with no
+bound touched. The eight other gates run against the new record (baselineHygiene, exactHash, importClosure, poolWatch,
+recordProvenance, recordShape, recordReach, sweepCoverage) pass, and recordDrift exits 0.
+Six paths moved during the pass (gates' own scratch files, host-timings.local.json, install-history.json). The 10
+gates that read one are refused, so they always run; that is the safe direction.
+
+runtimeGap asserts closures / threads > 100 ("two orders of magnitude") and the tree reads 8108 / 86 = 94. The claim
+itself no longer holds. Changing the bound or the wording is a decision about backlog item #129 and was not made here.
