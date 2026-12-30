@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "beda10255acd482539843d0ff2ebe1952259f382",
+ "head": "abf7b66cf965712383a694e2aa322428ec973169",
  "bodies": {
   "abyssal-garden": [
    {
@@ -26,7 +26,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1511941,
-    "sha": "07ded4aefc7151a2ff46cba1d69fb3b6b262b72f"
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -198,7 +198,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 84302,
-    "sha": "5f6106c89e1a52b38af31ea947b472d92279c309"
+    "sha": "a2777903bf4c20d84a4813a348d11b4a6362413c"
    },
    {
     "path": "finger-layer.html",
@@ -377,7 +377,7 @@
    {
     "path": "tools/ship/flyRide-selfcheck.mjs",
     "bytes": 22545,
-    "sha": "85d58d9d4f8e0cb639a3434555c60264e5c1b63f"
+    "sha": "19f42058f5d3023bb71e3e13de2a64bd477578ce"
    },
    {
     "path": "tools/ship/roomFly-selfcheck.mjs",
@@ -402,7 +402,7 @@
    {
     "path": "ui/flyQuake.js",
     "bytes": 79382,
-    "sha": "85d58d9d4f8e0cb639a3434555c60264e5c1b63f"
+    "sha": "9e8cacbe3e0ec994d1130e940e71ab3082a87656"
    },
    {
     "path": "world/flyAliveWorker.mjs",
@@ -781,7 +781,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1511941,
-    "sha": "07ded4aefc7151a2ff46cba1d69fb3b6b262b72f"
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
     "path": "clients.html",
@@ -1435,12 +1435,12 @@
    {
     "path": "render/bomberCity.mjs",
     "bytes": 15729,
-    "sha": "a3298d1669d59b83a2d443422a2b9eb21552575a"
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
     "path": "tools/ship/bomberCity-selfcheck.mjs",
     "bytes": 14781,
-    "sha": "1cee2165fa42e65b609f36128667581b7d5824f4"
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    }
   ],
   "openultron": [
@@ -1747,7 +1747,7 @@
    {
     "path": "ai-bridge/server.js",
     "bytes": 1511941,
-    "sha": "07ded4aefc7151a2ff46cba1d69fb3b6b262b72f"
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
     "path": "aquarelle.html",
@@ -1782,7 +1782,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 84302,
-    "sha": "5f6106c89e1a52b38af31ea947b472d92279c309"
+    "sha": "a2777903bf4c20d84a4813a348d11b4a6362413c"
    },
    {
     "path": "avatarpreview.html",
@@ -1992,7 +1992,7 @@
    {
     "path": "main.js",
     "bytes": 3909877,
-    "sha": "85d58d9d4f8e0cb639a3434555c60264e5c1b63f"
+    "sha": "3fefa132d4d2da50a1fd68bd32cb04112c9f97a8"
    },
    {
     "path": "make-avatar.html",
@@ -2007,7 +2007,7 @@
    {
     "path": "my-town.html",
     "bytes": 11343,
-    "sha": null
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
     "path": "paint-model.html",
@@ -2322,7 +2322,7 @@
    {
     "path": "tools/ship/bomberCity-selfcheck.mjs",
     "bytes": 14781,
-    "sha": "1cee2165fa42e65b609f36128667581b7d5824f4"
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
     "path": "tools/ship/bomberModels-selfcheck.mjs",
@@ -2537,7 +2537,7 @@
    {
     "path": "tools/ship/townFromMap-selfcheck.mjs",
     "bytes": 12112,
-    "sha": null
+    "sha": "af17a274ea1b6b2ef6f4fc387ef702424dfe0e25"
    },
    {
     "path": "tools/ship/townHands-selfcheck.mjs",
