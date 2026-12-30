@@ -361,6 +361,16 @@
       "note": "H194: NeDO's rigid step on the card, against L-BFGS at equal time, on a hinge chain, a heap and a 48-link chain, plus a sweep from 6 to 384 bodies. Close other GPU programs. About 1 hour."
     },
     {
+      "round": "197",
+      "priority": 7,
+      "hours": 0.5,
+      "target": {
+        "gpu": "required"
+      },
+      "why": "whether NeDO's step of hinged links and loose boxes on the card is ever nearer the exact answer than L-BFGS given no more time, with times and gaps from one run",
+      "note": "H197: NeDO's rigid step on the card against L-BFGS given no more time, on a chain, a heap and a 48-link chain. Close other GPU programs. About 10 minutes."
+    },
+    {
       "round": "74",
       "priority": 6,
       "hours": 6,
