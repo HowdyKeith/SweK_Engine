@@ -330,3 +330,6 @@ real graphics card, in a rig job that asks for it.
 claimTrace was red on main as well, for chemicalPotentialBind: its header's own RUNNING TIME (~0.84 s, restated
 2026-12-26) was read as a physics number to be traced, because it has two decimals. It says ~0.8 s now; claimTrace and
 statedRuntime both pass.
+
+gateReach was red on main too: simulation/botSight.mjs had come in without the module count being recorded (621 to 622).
+Recorded, with the reason. libmSensitivity ended red after about 40 minutes, on the row v4953 was red on: its prediction 2.
