@@ -9216,3 +9216,39 @@ Brier 0.0382 over 5.
 - Only 5 of the 240 gardens are flown alike to the tick: a lower line changes nearly every flight a little, so most of the 14 are another way through and not a rescue at the last moment.
 
 **What is next, if anybody wants it:** the twigs below and beside its way (42.2), which no line for what is dead ahead can see. At 5 touches in 100 gardens a further gain needs many hundred gardens to show.
+
+## 43. STAGE 19d REGISTRATION: a meal in the fly's day (2026-12-30, written after the practice of 43.2 and before any of its code is committed; Keith chose it from the list of rounds: "A meal in the fly's day: it tastes sugar and eats")
+
+### 43.1 Why
+
+In the forage act (section 10) a fly that lands on a good flower stands there for 50 ticks, and "fed" is a word. Section 41 closed with: the meal can use sugar, which works, and should not use bitter. So the good flower gets sugar, the bad one is left as it was, and the proboscis goes out when the model's own motor neuron says so.
+
+### 43.2 What the practice found (in scratch, scores nothing)
+
+- **With sugar alone only about 510 to 560 of his 146,271 cells fire at all in a second**, and nearly the same ones each time: seven more trials after the first two added 55 cells to 544.
+- **Those cells by themselves do the same.** Cut out with every synapse between them, 600 cells and 32,380 connections gave MN9's spikes, and every cell's count, exactly as the whole brain did, in 4 of 4 trials looked at. Those four were among the nine the cut was made from.
+- **It is fast enough for a page:** a second of the fly's time took 0.16 to 0.21 s on one busy core here. The whole brain took about 20.
+- **MN9 first fires 46 to 72 ms after the sugar comes** (nine trials), and its longest pause was 34 to 84 ms.
+- **A made-up day of twelve landings** of half a second: 450 ms of eating at the first, 70 ms at the last. With the relay pair silenced, 1,170 ms in all against 3,520.
+
+### 43.3 Fixed choices
+
+- **The wiring.** Every cell of his brain that fires in any of 35 one-second trials with sugar alone, at section 31's weight: 22 at 150 Hz (seeds 0, 1 and 200 to 219), 8 at 110 Hz (300 to 307) and 5 at 75 Hz (400 to 404); with the sugar cells, both MN9 and the relay pair whether they fired or not; and every synapse between them. `vendor/male-cns/sugar-circuit.json`, made by `tools/flyMealCut.mjs`.
+- **The meal.** While the fly stands on the good flower its 23 sugar cells fire at 150 Hz when hungry and 50 when full, in a straight line between. The proboscis is out for 60 ms after each spike of the left MN9. Food goes in while it is out, and 5,000 ms of that is full. Hungry flies do taste sugar more sharply than fed ones (Inagaki et al. 2012, doi 10.1016/j.cell.2011.12.022); these four numbers are ours.
+- **It watches the forage act and changes nothing in it.** The visits, the ticks, the lesson and the return stay as they are, and the gate holds them equal. The bad flower tastes of nothing.
+- **The days:** section 10's lives 0 to 99 with RECOV-9; day k's draws use the seed 9000 + k.
+
+### 43.4 Rows
+
+| row | question | bar | forecast |
+|---|---|---|---|
+| **CUT** | do the cut cells do what the whole brain does, on ten trials that did not make the cut (seeds 600 to 609, 150 Hz)? | the left MN9's spikes within 10 % of the whole brain's in at least 9 of 10 | 0.82 |
+| **EATS** | is the proboscis out at a hungry fly's landing? | out at some tick in at least 95 % of each day's first three fed landings, over 100 days | 0.95 |
+| **FILLS** | does it eat less as it fills? | the last three fed landings of a day have at most 0.6 times the eating of the first three, all days together | 0.80 |
+| **RELAY** | is it the relay that carries it? | with the relay pair silenced the days' eating is at most half | 0.85 |
+
+**The claim: "THE FLY EATS BY ITS OWN WIRING"**. SUPPORTED if CUT, EATS and RELAY all come. REFUTED if EATS or RELAY misses. UNDECIDED otherwise.
+
+**What it cannot say.** The 600 or so cells are the ones that matter for sugar alone; with anything else tasted, smelled or seen the cut says nothing. In one trial of ten in section 31 sugar alone woke 7,222 cells late in the second. The cut cannot do that, and a trial of that kind among the ten may miss. FILLS mostly follows from numbers we chose. Only the left MN9 fires in this model.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyMeal.mjs`, `tools/flyMealCut.mjs`, `tools/flyMealRun.mjs` (runs and reads), `tools/ship/flyMeal-selfcheck.mjs`.
