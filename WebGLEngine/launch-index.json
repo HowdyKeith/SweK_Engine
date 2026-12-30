@@ -21,9 +21,9 @@
   }
  },
  "counts": {
-  "page": 556,
+  "page": 557,
   "demo": 49,
-  "builtin": 39
+  "builtin": 40
  },
  "entries": [
   {
@@ -2540,6 +2540,14 @@
   },
   {
    "kind": "page",
+   "id": "my-town.html",
+   "display": "My Town",
+   "href": "/my-town.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "nebula-device.html",
    "display": "Nebula Device",
    "href": "/nebula-device.html",
@@ -4927,6 +4935,14 @@
    "id": "wildlife",
    "display": "WILDLIFE — Ambient Critters",
    "href": "/?go=wildlife",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "builtin",
+   "id": "living_fly",
+   "display": "A FLY LIVES HERE — Eyes, Wings And A Jump",
+   "href": "/?go=living_fly",
    "section": null,
    "collision": false
   },

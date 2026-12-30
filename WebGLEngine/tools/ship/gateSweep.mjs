@@ -18442,6 +18442,33 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "GREEN ON ARRIVAL (UNNUMBERED, 2026-12-30). Scans that overlap, that are resized, and that a skeleton moves, each held to a cloud the gate works out by itself. 28 sabotages, all red after two rows were added.",
     }),
+    since733: Object.freeze({
+        at: "Your own town, any city, and solid buildings under the bomber, 2026-12-30 (1 of 3)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/cityStore-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Real places kept on this computer: only OpenCities' two hosts, also after a redirect; what was brought is there without the internet; a town is asked for by the block and not the door; only the owner may ask. 15 planted faults, all red.",
+    }),
+    since734: Object.freeze({
+        at: "Your own town, any city, and solid buildings under the bomber, 2026-12-30 (2 of 3)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townFromMap-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Your town from the open map: each house at its place and to scale, closed and facing out, found by its address, 12 and not 112; the page asks nobody where you are until you say so, and keeps your house in this browser. 15 planted faults, all red.",
+    }),
+    since735: Object.freeze({
+        at: "Your own town, any city, and solid buildings under the bomber, 2026-12-30 (3 of 3)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/citySolid-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Aircraft crash into the buildings under the bomber, shots stop at them, bombs lower them; with nothing standing the fight is the same to the last digit. 14 planted faults, all red; bomberCity-selfcheck's own 5 likewise.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

@@ -1198,8 +1198,11 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-30 (Avatar Town by day and night). Read off the gate.
     // 2026-12-30 (the car you drive in Avatar Town). Read off the gate.
     // 2026-12-30 (scans in one another). Read off the gate.
-    gates: 3497, usesOk: 3462, definesOk: 3306, importsOk: 0,
-    distinctDefinitions: 89, nameFirst: 3189, condFirst: 101, unknownSignature: 172,
+    // 2026-12-30 (the store of real places and its gate). Read off the gate.
+    // 2026-12-30 (your own town and its gate). Read off the gate.
+    // 2026-12-30 (solid buildings and their gate). Read off the gate.
+    gates: 3500, usesOk: 3465, definesOk: 3309, importsOk: 0,
+    distinctDefinitions: 89, nameFirst: 3192, condFirst: 101, unknownSignature: 172,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

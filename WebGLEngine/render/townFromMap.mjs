@@ -1,0 +1,77 @@
+// WebGLEngine/render/townFromMap.mjs -- UNNUMBERED (the version is chosen at ship time). Gate: tools/ship/townFromMap-selfcheck.mjs.
+//
+// YOUR OWN TOWN FROM THE OPEN MAP (2026-12-30, the owner: "could we choose the local town by default? ... can i see my house?"). What OpenStreetMap has around a point (ai-bridge/cityStore.js,
+// GET /city/town) as a small 3D town: every house at its place, in its outline and with its address, roads, water, parks and woods. It has the shape of OpenCities' own answer (vendor/opencities):
+// { group, buildings, credit }, x east, y up, z south, metres from the point; so render/bomberCity.mjs puts either under the fight.
+//
+// WHAT IS KNOWN AND WHAT IS GUESSED: outline, place and address are the map's. Few houses have a height there, so most are guessed from what they are (heightOf); a wall's colour is guessed unless the map
+// says it; a plain four-cornered house is given a pitched roof. The ground is flat. A house nobody has drawn on the map is not there.
+"use strict";
+const M_LAT = 111320, num = (s) => { const m = /^\s*(\d+(?:\.\d+)?)\s*(m|ft|')?/.exec(String(s ?? "")); return m ? Number(m[1]) * (m[2] && m[2] !== "m" ? 0.3048 : 1) : NaN; };
+export const CREDIT = Object.freeze({ html: 'Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, data under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>', text: "Map: © OpenStreetMap contributors (openstreetmap.org/copyright), data under the ODbL" });
+const HOMES = /^(yes|house|detached|residential|semidetached_house|terrace|bungalow|farm|cabin|hut|semi)$/, SMALL = /^(garage|garages|shed|carport|kiosk|greenhouse|roof|service|boathouse)$/;
+const TALL = Object.freeze({ apartments: 12, dormitory: 12, hotel: 14, office: 12, commercial: 8, retail: 6, supermarket: 7, warehouse: 8, industrial: 8, school: 9, university: 12, college: 12, hospital: 16, church: 13, cathedral: 25, chapel: 9, civic: 9, public: 9, barn: 8, stadium: 16, train_station: 9 });
+const ROADS = Object.freeze({ motorway: 14, trunk: 12, primary: 11, secondary: 9, tertiary: 8, residential: 7, unclassified: 6.5, living_street: 6, service: 4, pedestrian: 5, track: 3, cycleway: 2.5, footway: 1.6, path: 1.4, steps: 1.6 });
+export const WALLS = Object.freeze([0xe8e2d4, 0xcfd6d8, 0xb9a48a, 0xa85f4a, 0xd9c9a3, 0x8fa3ad, 0xf0eee8, 0xc7b8a8]), ROOFS = Object.freeze([0x4a4d52, 0x5b4a42, 0x6b3f36, 0x3f4650]);
+
+/** Twice the signed area of a ring of [x, z], and what a point is to it. */
+export const area = (r) => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return a / 2; };
+export function inside(r, x, z) { let t = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > z) !== (r[j][1] > z) && x < (r[j][0] - r[i][0]) * (z - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) t = !t; return t; }
+/** How high a building is, metres, and whether the map said so. */
+export function heightOf(tags, m2) {
+    const h = num(tags.height); if (h >= 1) return { h: Math.min(h, 900), said: true }; const l = num(tags["building:levels"]); if (l >= 1) return { h: Math.min(l * 3.1 + 1, 900), said: true };
+    const b = tags.building; return { h: SMALL.test(b) || (b === "yes" && m2 < 45) ? 3 : TALL[b] || (HOMES.test(b) ? (m2 > 900 ? 8 : 6.5) : 7), said: false };
+}
+export function addressOf(t) { const a = [t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" "); return a ? [a, t["addr:city"]].filter(Boolean).join(", ") : ""; }
+/** Ways that share their ends, joined into rings (a relation's outer line comes in pieces). */
+export function rings(ways) {
+    const left = ways.map((w) => w.slice()).filter((w) => w.length > 1), out = [], same = (a, b) => a[0] === b[0] && a[1] === b[1];
+    while (left.length) { const r = left.pop(); for (let more = true; more && !same(r[0], r[r.length - 1]);) { more = false; for (let i = 0; i < left.length; i++) { const w = left[i], e = r[r.length - 1]; if (same(w[0], e) || same(w[w.length - 1], e)) { if (!same(w[0], e)) w.reverse(); r.push(...w.slice(1)); left.splice(i, 1); more = true; break; } } } if (r.length > 3 && same(r[0], r[r.length - 1])) out.push(r); }
+    return out;
+}
+/** The town as numbers. data: { elements } from /city/town; at: [lat, lon], the point that becomes 0, 0 (the owner's own, not the rounded one that was asked for). */
+export function plan(data, at) {
+    const k = M_LAT * Math.cos(at[0] * Math.PI / 180), xz = (g) => [(g.lon - at[1]) * k, -(g.lat - at[0]) * M_LAT], line = (g) => (g || []).filter(Boolean).map(xz), out = { at: [...at], houses: [], roads: [], water: [], green: [], streams: [] };
+    const seen = new Set(), ring = (r) => { const s = r.slice(); if (s.length > 1 && s[0][0] === s[s.length - 1][0] && s[0][1] === s[s.length - 1][1]) s.pop(); return s; };
+    for (const e of data.elements || []) {
+        const t = e.tags || {}, id = `${e.type}/${e.id}`; if (seen.has(id)) continue; seen.add(id);
+        const outer = e.type === "relation" ? rings((e.members || []).filter((m) => m.role !== "inner").map((m) => line(m.geometry))) : [line(e.geometry)], closed = (o) => o.length > 3 && o[0][0] === o[o.length - 1][0] && o[0][1] === o[o.length - 1][1];
+        if (t.building && t.building !== "no") { for (const o of outer) { const r = ring(o); if (!closed(o) || r.length < 3) continue; const m2 = Math.abs(area(r)); if (m2 < 4) continue; if (area(r) < 0) r.reverse(); const { h, said } = heightOf(t, m2), c = r.reduce((s, p) => [s[0] + p[0] / r.length, s[1] + p[1] / r.length], [0, 0]);
+            out.houses.push({ id, outline: r, height: h, said, area: m2, name: t.name || "", address: addressOf(t), kind: t.building, colour: /^#[0-9a-f]{6}$/i.test(t["building:colour"] || "") ? parseInt(t["building:colour"].slice(1), 16) : null, centre: c, pitched: r.length === 4 && HOMES.test(t.building) && t["roof:shape"] !== "flat" && m2 < 400 && h < 12 }); } }
+        else if (t.highway) { const w = ROADS[String(t.highway).replace(/_link$/, "")]; if (w && outer[0].length > 1 && !/^(yes|building_passage)$/.test(t.tunnel || "")) out.roads.push({ width: num(t.width) >= 1 ? num(t.width) : w, line: outer[0], name: t.name || "", foot: w < 3 }); }
+        else if (t.natural === "water") for (const o of outer) { if (closed(o)) out.water.push(ring(o)); } else if (t.waterway) { if (outer[0].length > 1) out.streams.push({ width: t.waterway === "river" ? 18 : t.waterway === "canal" ? 10 : 3, line: outer[0] }); }
+        else if (t.natural === "wood" || t.landuse || t.leisure) for (const o of outer) if (closed(o)) out.green.push({ ring: ring(o), wood: t.natural === "wood" || t.landuse === "forest" });
+    }
+    return out;
+}
+/** The house a point is in, or else the nearest within reach metres (to its wall); null. A garage or shed that it is not in counts as 15 m further off. */
+export function houseAt(houses, x, z, reach = 40) {
+    let best = null, d = Infinity; for (const h of houses) { let m = inside(h.outline, x, z) ? 0 : Infinity; for (let i = 0, r = h.outline, j = r.length - 1; m && i < r.length; j = i++) { const ax = r[j][0], az = r[j][1], dx = r[i][0] - ax, dz = r[i][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, Math.hypot(ax + dx * t - x, az + dz * t - z)); } if (m && SMALL.test(h.kind)) m += 15; if (m < d) { d = m; best = h; } }
+    return d <= reach ? best : null;
+}
+/** The houses whose address or name has every word that was typed. */
+export function housesNamed(houses, typed) { const w = String(typed).toLowerCase().split(/[\s,]+/).filter(Boolean); if (!w.length) return []; return houses.filter((h) => { const has = ` ${h.address} ${h.name} `.toLowerCase().split(/[\s,]+/); return w.every((x) => (/^\d/.test(x) ? has.includes(x) : has.some((y) => y.startsWith(x)))); }); }
+
+const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+/** Triangles of the town, by layer: { name: { pos, col } }, Float32Arrays. earcut(outline as [x, z]) -> triangles of indices, given so that this needs no three. */
+export function layers(p, earcut) {
+    const out = {}, put = (n, c, ...pts) => { const l = (out[n] ||= { pos: [], col: [] }); for (const q of pts) { l.pos.push(q[0], q[1], q[2]); l.col.push(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255); } };
+    const flat = (n, c, r, y) => { for (const [a, b, d] of earcut(r)) { const A = r[a], B = r[b], D = r[d], up = (B[1] - A[1]) * (D[0] - A[0]) - (B[0] - A[0]) * (D[1] - A[1]) > 0; const q = [A, B, D].map((v) => [v[0], y, v[1]]); if (!up) q.reverse(); put(n, c, ...q); } };
+    const ribbon = (n, c, l, w, y) => { for (let i = 1; i < l.length; i++) { const [ax, az] = l[i - 1], [bx, bz] = l[i], L = Math.hypot(bx - ax, bz - az); if (L < 0.01) continue; const e = Math.min(w / 4, L / 2), ux = (bx - ax) / L, uz = (bz - az) / L, nx = -uz * w / 2, nz = ux * w / 2, A = [ax - ux * e, az - uz * e], B = [bx + ux * e, bz + uz * e]; const a = [A[0] + nx, y, A[1] + nz], b = [A[0] - nx, y, A[1] - nz], d = [B[0] - nx, y, B[1] - nz], f = [B[0] + nx, y, B[1] + nz]; put(n, c, a, d, b, a, f, d); } };
+    for (const g of p.green) flat("land", g.wood ? 0x4d6b3a : 0x7c9a58, g.ring, 0.05); for (const w of p.water) flat("water", 0x3f77a8, w, 0.12); for (const s of p.streams) ribbon("water", 0x3f77a8, s.line, s.width, 0.12);
+    for (const r of p.roads) ribbon("roads", r.foot ? 0xb7ad9a : 0x55585e, r.line, r.width, r.foot ? 0.2 : 0.28);
+    for (const h of p.houses) {
+        const n = hash(h.id), wall = h.colour ?? WALLS[n % WALLS.length], roof = ROOFS[(n >>> 8) % ROOFS.length], r = h.outline, eaves = h.pitched ? h.height * 0.62 : h.height, N = r.length;
+        for (let i = 0; i < N; i++) { const a = r[i], b = r[(i + 1) % N]; put("buildings", wall, [a[0], 0, a[1]], [a[0], eaves, a[1]], [b[0], 0, b[1]], [b[0], 0, b[1]], [a[0], eaves, a[1]], [b[0], eaves, b[1]]); }
+        if (!h.pitched) { flat("buildings", h.area > 400 ? 0x8d8f92 : roof, r, eaves); continue; }
+        const len = (i) => Math.hypot(r[(i + 1) % 4][0] - r[i][0], r[(i + 1) % 4][1] - r[i][1]), s = len(0) + len(2) >= len(1) + len(3) ? 0 : 1, c = [0, 1, 2, 3].map((i) => r[(i + s) % 4]), at = (v, y) => [v[0], y, v[1]], mid = (a, b) => [(a[0] + b[0]) / 2, h.height, (a[1] + b[1]) / 2];   // the ridge runs along the longer sides, c0-c1 and c2-c3
+        const e = mid(c[0], c[3]), f = mid(c[1], c[2]), C = c.map((v) => at(v, eaves)); put("buildings", roof, C[0], e, C[1], C[1], e, f, C[2], f, C[3], C[3], f, e); put("buildings", wall, C[1], f, C[2], C[3], e, C[0]);
+    }
+    for (const k of Object.keys(out)) out[k] = { pos: new Float32Array(out[k].pos), col: new Float32Array(out[k].col) }; return out;
+}
+/** The town as OpenCities would give it. */
+export function townFromMap(THREE, data, at) {
+    const p = plan(data, at), group = new THREE.Group(), made = {}, L = layers(p, (r) => THREE.ShapeUtils.triangulateShape(r.map((q) => new THREE.Vector2(q[0], q[1])), []));
+    for (const [n, l] of Object.entries(L)) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(l.pos, 3)); const c = new THREE.Color(); for (let i = 0; i < l.col.length; i += 3) { c.setRGB(l.col[i], l.col[i + 1], l.col[i + 2], THREE.SRGBColorSpace); l.col[i] = c.r; l.col[i + 1] = c.g; l.col[i + 2] = c.b; } g.setAttribute("color", new THREE.BufferAttribute(l.col, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: n === "water" ? 0.25 : 0.95 })); m.name = n; made[n] = m; group.add(m); }
+    return { group, layers: made, plan: p, buildings: p.houses, credit: CREDIT, dispose() { for (const m of Object.values(made)) { m.geometry.dispose(); m.material.dispose(); } group.removeFromParent(); } };
+}

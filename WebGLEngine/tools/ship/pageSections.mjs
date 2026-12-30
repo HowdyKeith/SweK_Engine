@@ -804,8 +804,8 @@ export const SECTIONS = [
       // 2026-12-27: the seven sprite-stack pages left -- sprite-stack.html's week had run out (added 2026-12-19); they have a drawer of their own (Sprite Stacking, above).
       // 2026-12-27: tsnc-demo.html and catch-the-fly.html left for the drawers Keith was shown on 2026-12-25 (Denoiser, Fruit Fly Brain). openultron-orb.html and fly-avatar.html were to go to Avatars, which has filled up to its 15 since.
       // 2026-12-29: bomber-city.html, the bomber's fight over a real city (a test page, linked beside bomber.html); first committed today. Here for its week, then it waits in UNPLACED for the drawer Keith picks (beside bomber.html fits).
-      added: { "fly-avatar.html": "2026-12-23", "rainbow.html": "2026-12-23", "fly-real.html": "2026-12-24", "bomber-city.html": "2026-12-29" },
-      pages: ["fly-avatar.html", "rainbow.html", "fly-real.html", "bomber-city.html"] },
+      added: { "fly-avatar.html": "2026-12-23", "rainbow.html": "2026-12-23", "fly-real.html": "2026-12-24", "bomber-city.html": "2026-12-29", "my-town.html": "2026-12-30" },   // 2026-12-30: my-town.html, your own town and house from the open map
+      pages: ["fly-avatar.html", "rainbow.html", "fly-real.html", "bomber-city.html", "my-town.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */

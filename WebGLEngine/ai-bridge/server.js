@@ -2158,6 +2158,7 @@ const townHome = require("./townHome.js").createTownHome({ ha: haBridge, govee: 
 const flyKeys = require("./gameKeys.js").createGameKeys();   // 2026-12-27 -- /town/flykeys: the fly of the big screen presses a movement key in the owner's game
 const quakeHost = require("./quakeHost.js").createQuakeHost();   // 2026-12-27 -- /quake/: WebQuake from ~/.swek/quake, for a fly to live in
 const nvForever = require("./nvForeverHost.js").createNvForever(); nvForever.setup = require("./nvForeverSetup.js").createSetup({ host: nvForever });   // 2026-12-28 -- /town/newvegas: starts the NVForever of the owner's, for the fly to walk in
+const cityStore = require("./cityStore.js").createCityStore();   // 2026-12-30 -- /city/: real places and your own town, kept in ~/.swek/cities, for my-town.html and bomber-city.html
 const doomHost = require("./doomHost.js").createDoomHost();   // 2026-12-27 -- /doom/: doom.wasm from ~/.swek/doom, for the same fly
 const phoneDoor = require("./phoneDoor.js").createPhoneDoor({ near: () => lanBaseUrl(), mine: (r) => _isLocalReq(r) || _isLan(r), quake: quakeHost });   // 2026-12-28 -- https for one page, half an hour at a time: a phone that taps the corners of the owner's room
 const townScan = require("./townScan.js").createTownScan();   // 2026-12-27 -- /town/scan: a video of the owner's room, made into a 3D room by recon3d on this computer
@@ -16422,6 +16423,7 @@ ${text.replace(/'/g, "''")}
     if (req.method === "POST" && req.url === "/package/gmailsafe-from-zip") { readJson(d => packagerBridge.makeGmailSafeFromZip(d || {}).then(sendJson).catch(e => sendJson({ ok: false, error: String(e && e.message || e) }))); return; }
     // v1126 -- the GitHub manager. 2026-12-24 -- all 38 of its routes are in ai-bridge/routes/github.js: the first family taken out of this file, which is one request handler of 1 MB.
     if (githubRoutes(req, res, { sendJson, readJson, githubBridge, _isTrustedReq })) return;
+    if (req.method === "GET" && req.url.startsWith("/city/")) { if (!_isOwner(req)) { sendJson({ ok: false, error: "for the owner of this SweK" }, 403); return; } if (cityStore.route(req, res)) return; }   // 2026-12-30
     if (townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq, home: townHome, clips: townClips, scan: townScan, corners: phoneDoor, movie: townFilm, scanOwner: _isOwner, keys: flyKeys, quake: quakeHost, doom: doomHost, vegas: nvForever, owner: (r) => !tunnelVisitor.viaTunnel(r) && (_isLocalReq(r) || _isLan(r)), links: () => { let far = null; try { far = require("./tunnelHealth.js").shareableTunnelUrl(hostingBridge.tunnelStatus()) || null; } catch {} return { near: lanBaseUrl(), far }; } })) return;
     // v1983 — headless render QA (tools/render-qa). Trusted/local-only: it spawns a browser + reads local
     // screenshots of this machine's pages, so keep it off the public tunnel.

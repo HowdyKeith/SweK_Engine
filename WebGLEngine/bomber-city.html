@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bomber over a real city</title>
-<meta name="demo:desc" content="A test page: the bomber's own fight above a real city (Chicago, New York, San Francisco or Paris) from OpenCities. Needs the internet; the city is a picture, the aircraft fly through it.">
+<meta name="demo:desc" content="The bomber's own fight above your own town, or any of 359 real places from OpenCities. The buildings are solid, and the bomber can drop bombs. Each place needs the internet the first time only.">
 <style>body { margin:0; background:#0a1626; color:#cfe0f5; font:14px ui-monospace,Menlo,monospace; } p { padding:16px; }</style>
 </head>
 <body>
 <p id="wait">Loading the bomber page...</p>
 <!-- A TEST PAGE (Keith, 2026-12-29: "Add a real city"): bomber.html as served, with a real city from OpenCities (vendor/opencities, MIT; data ODbL, fetched from
-     opencities.dev) under the fight. bomber.html itself is not changed: render/bomberCity.mjs splices one line into its text. ?city=fr/paris&reach=1500; every option of bomber.html's own links works too. -->
+     opencities.dev) under the fight. bomber.html itself is not changed: render/bomberCity.mjs splices two lines into its text. ?city=fr/paris&reach=1500, or city=home (2026-12-30: your own town, and it opens there when SweK knows where you live: my-town.html); every option of bomber.html's own links works too. -->
 <script>
 (async () => {
   try {
