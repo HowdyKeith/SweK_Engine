@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/flyAvatar-selfcheck.mjs",
- "at": "2026-12-25",
+ "at": "2026-12-27",
  "tables": [
   {
    "title": "QB4: milliseconds for one 192 x 192 frame, the smallest of nine windows' medians of twenty (read once)",
@@ -13,57 +13,57 @@
    "rows": [
     [
      "rest",
-     2.969,
+     3.515,
      "inside",
-     7.82
+     7.16
     ],
     [
      "groom",
-     2.896,
+     3.473,
      "inside",
-     7.63
+     7.07
     ],
     [
      "walk",
-     2.823,
+     3.446,
      "inside",
-     7.44
+     7.02
     ],
     [
      "feed",
-     2.917,
+     3.371,
      "inside",
-     7.69
+     6.86
     ],
     [
      "freeze",
-     2.974,
+     3.352,
      "inside",
-     7.84
+     6.83
     ],
     [
      "sing",
-     2.951,
+     3.379,
      "inside",
-     7.78
+     6.88
     ],
     [
      "takeoff",
-     3.415,
+     3.962,
      "inside",
-     9
+     8.07
     ],
     [
      "flight",
-     3.256,
+     4.023,
      "inside",
-     8.58
+     8.19
     ],
     [
      "caught",
-     2.833,
+     3.187,
      "inside",
-     7.46
+     6.49
     ]
    ],
    "note": null

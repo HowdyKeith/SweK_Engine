@@ -17,6 +17,7 @@
 // under a public name as well, but never with this bridge's own port behind it; and that line is written by the browser, not by the page. The owner's say: "letIn" in ~/.voxelbridge/config.json (or SWEK_LET_IN, with commas):
 // a name of this bridge that it cannot know ("swek.example.com"), or the whole address of a site whose pages may work it ("http://homeassistant.local:8123").
 // NOT COVERED: a site may still show one of our pages in a frame of its own (Home Assistant's panel does), and so lead somebody's click. And whatever listens on a port of its own (ComfyUI, go2rtc) is not asked here.
+// And what is behind the "?" of a page is then the other site's to write: a page that loads what its address names asks ui/askedFile.mjs first (tools/ship/askedFile-selfcheck.mjs).
 // Gates: tools/ship/tunnelLogin-selfcheck.mjs, tools/ship/otherSites-selfcheck.mjs.
 "use strict";
 const net = require("node:net"), os = require("node:os");

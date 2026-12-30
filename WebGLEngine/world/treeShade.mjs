@@ -53,8 +53,13 @@ function levelAt(map, l, x, z) {
 export function throughAt(map, x, z, foot = 0) { const l = clamp(Math.log2(Math.max(foot, 1e-6) / SHADE.cell), 0, SHADE.levels - 1), a = Math.floor(l), t = l - a, p = levelAt(map, a, x, z); return t > 0 ? p + t * (levelAt(map, a + 1, x, z) - p) : p; }
 /** The tree's shadow under a sky (world/cloudSky.mjs's skyAtTime), for rainGarden's W.leaves and the card: { map, sun, lost(x, z, foot, shade): how much of lightOn is gone there, `shade` being the predator's (world/ballShadow.mjs's shadeOf), which takes first, got (layShade's, when handed in) }. No tree, no sky or no sun: null. */
 export function treeShade(parts, sky, out = null, got = null) {
-    const sun = sky ? Math.max(0, sky.light - sky.sky.open) : 0; if (!parts || !(sun > 0)) return null; const dir = sky.sky.sunDir, map = layShade(parts, dir, out, got);
-    return { map, sun, got, lost: (x, z, foot, shade = null) => { const t = 1 - throughAt(map, x, z, foot); return t <= 0 ? 0 : sun * t * (shade ? 1 - sunHidden(shade.ball, dir, x, z, foot) : 1); } };
+    const dir = parts ? sunOn(sky) : null; return dir && shadeOver(layShade(parts, dir, out, got), sky, got);
+}
+/** Where the sun of a sky stands, or null while it gives no light of its own (none, or behind a cloud). */
+export function sunOn(sky) { return sky && sky.light - sky.sky.open > 0 ? sky.sky.sunDir : null; }
+/** treeShade's answer from a map that is laid already, under the sky whose sun it was laid for. */
+export function shadeOver(map, sky, got = null) {
+    const sun = sky.light - sky.sky.open, dir = sky.sky.sunDir; return { map, sun, got, lost: (x, z, foot, shade = null) => { const t = 1 - throughAt(map, x, z, foot); return t <= 0 ? 0 : sun * t * (shade ? 1 - sunHidden(shade.ball, dir, x, z, foot) : 1); } };
 }
 /**
  * THE SLOW ANSWER, for checking the map: the share of the sun seen from a square of ground `side` cm across about (x, z), by `rays` rays to places all over its disc from places all over the square, each stopped by the first part it meets

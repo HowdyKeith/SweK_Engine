@@ -887,6 +887,11 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/flyRoam-selfcheck.mjs",
         "tools/ship/flyRoamLooks-selfcheck.mjs",
         "tools/ship/flyRoamRun.mjs",
+        // 2026-12-27 -- 83 -> 84: the gate of the calm fly's hard cases (section 22), which reads the Kenyon cells as flyRoam's does. Named by orreryEjecta-selfcheck.
+        "tools/ship/flyHard-selfcheck.mjs",
+        // 2026-12-27 (the rain garden at real speed) -- 84 -> 86: two gates that hold the garden's quick steps read the LPLC2 places the page reads.
+        "tools/ship/flyQuickEye-selfcheck.mjs",
+        "tools/ship/treeAhead-selfcheck.mjs",
         // 2026-12-26 (every open branch merged for one publish) -- 67 -> 83, the fly day's stages 12 to 19 (courtship, the Giant Fibers' two-step check, the jump's motor end, wind from the antenna, sugar and
         // bitter): five modules that hold a circuit file's path, their five mutation sweeps and six gates. dependantsOf run, not typed.
         "brain/flyDayCourt.mjs",

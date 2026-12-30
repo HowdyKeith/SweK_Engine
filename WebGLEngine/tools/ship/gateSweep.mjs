@@ -18283,7 +18283,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "the tabs on the edges are laid out when a tab or a drawer changes and not with every change of the page, and the engine page writes only what is different from what stands there; faults planted in both, two seen by no row at first and mended, three rules that no fault could be seen in taken out.",
     }),
     since723: Object.freeze({
-        at: "The chats' unpublished work merged for a test version, 2026-12-29: the gates that Room scanning's and the battleship's chats added and no closing named", swept: 66, green: 66, red: 0,
+        at: "The chats' unpublished work merged for a test version, 2026-12-29: the gates that Room scanning's and the battleship's chats added and no closing named", swept: 59, green: 59, red: 0,
         added: Object.freeze([
             "tools/ship/battleshipNearEight-selfcheck.mjs",
             "tools/ship/battleshipNearEscort-selfcheck.mjs",
@@ -18305,7 +18305,6 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
             "tools/ship/flyGamesMadeUp-selfcheck.mjs",
             "tools/ship/flyGlide-selfcheck.mjs",
             "tools/ship/flyGun-selfcheck.mjs",
-            "tools/ship/flyHard-selfcheck.mjs",
             "tools/ship/flyKeys-selfcheck.mjs",
             "tools/ship/flyLight-selfcheck.mjs",
             "tools/ship/flyMemory-selfcheck.mjs",
@@ -18321,11 +18320,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
             "tools/ship/flyTv-selfcheck.mjs",
             "tools/ship/flyViews-selfcheck.mjs",
             "tools/ship/flyWalk-selfcheck.mjs",
-            "tools/ship/gardenCardRun-selfcheck.mjs",
             "tools/ship/nvForever-selfcheck.mjs",
-            "tools/ship/otherBox-selfcheck.mjs",
-            "tools/ship/otherSites-selfcheck.mjs",
-            "tools/ship/otherTown-selfcheck.mjs",
             "tools/ship/peerJobsBundle-selfcheck.mjs",
             "tools/ship/peerJobsOutage-selfcheck.mjs",
             "tools/ship/planeEngines-selfcheck.mjs",
@@ -18342,7 +18337,6 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
             "tools/ship/roomRing-selfcheck.mjs",
             "tools/ship/roomThings-selfcheck.mjs",
             "tools/ship/shrink-selfcheck.mjs",
-            "tools/ship/thunder-selfcheck.mjs",
             "tools/ship/townEngine-selfcheck.mjs",
             "tools/ship/townFlyStand-selfcheck.mjs",
             "tools/ship/townMadeUp-selfcheck.mjs",
@@ -18350,11 +18344,37 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
             "tools/ship/townRoom-selfcheck.mjs",
             "tools/ship/tvPeers-selfcheck.mjs",
             "tools/ship/voxelFly-selfcheck.mjs",
-            "world/treeTrunks-selfcheck.mjs",
         ]),
+        // 2026-12-29: 7 of the 66 went to since724, the closing the rain garden's chat wrote for them, when its last commits were joined.
         redOnArrival: Object.freeze([]),   // flyGamesMadeUp was, see the verdict; mended before this closing
         widened: Object.freeze([]),
         verdict: "run on the merged tree beside a long run that used every core. flyGamesMadeUp was red on Room scanning's own version too: its pretend Doom had no game file and its pretend Quake no sound, which the fly had since come to use; both were given to it. flyRide failed twice on a different row each time and passed twice: a browser gate short of time. Rows of Quake and Doom that need the games' own files were skipped by name, for they are not here.",
+    }),
+    since724: Object.freeze({
+        at: "Six things asked for after v4953, 2026-12-27 (brain/FLY_RAIN_WORLD_WIP.md sections 21 and 22; claude/wizardly-einstein-wr30pd)", swept: 8, green: 8, red: 0,
+        added: Object.freeze([
+            "tools/ship/otherSites-selfcheck.mjs",
+            "tools/ship/otherBox-selfcheck.mjs",
+            "tools/ship/askedFile-selfcheck.mjs",
+            "tools/ship/otherTown-selfcheck.mjs",
+            "tools/ship/gardenCardRun-selfcheck.mjs",
+            "tools/ship/thunder-selfcheck.mjs",
+            "tools/ship/flyHard-selfcheck.mjs",
+            "world/treeTrunks-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "no other website works the bridge (78 faults planted), nor does a link to one of its pages (53); one box works another through its own bridge and a friend walks into a town from their own engine (110 and 14); a peer job's gate that times the rain garden on a card and asks whether the card draws the answer key's picture, of which a sweep holds the register, the rule and the reader (16); the garden's thunder (36); where its calm fly may still fail, 113 registered flights and what they mean for the page (145); and tree trunks nobody walks through (44).",
+    }),
+    since725: Object.freeze({
+        at: "The rain garden at real speed, 2026-12-27 (brain/FLY_RAIN_WORLD_WIP.md section 23; claude/wizardly-einstein-wr30pd)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyQuickEye-selfcheck.mjs",
+            "tools/ship/treeAhead-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the looming cells worked out a lens at a time are the pixel-by-pixel ones to the last bit (22 faults planted), and so are the garden's steps when two are with the card at once and the birch is worked out ahead in a thread (38).",
     }),
 });
 

@@ -468,7 +468,17 @@
   "tools/ship/battleshipNearEscort-selfcheck.mjs": 12349,
   "tools/ship/battleshipNearEight-selfcheck.mjs": 3340,
   "tools/ship/battleshipRocks-selfcheck.mjs": 15804,
-  "tools/ship/battleshipRocksAlone-selfcheck.mjs": 14086
+  "tools/ship/battleshipRocksAlone-selfcheck.mjs": 14086,
+  "tools/ship/askedFile-selfcheck.mjs": 6210,
+  "tools/ship/flyHard-selfcheck.mjs": 4820,
+  "tools/ship/gardenCardRun-selfcheck.mjs": 65,
+  "tools/ship/otherBox-selfcheck.mjs": 2911,
+  "tools/ship/otherSites-selfcheck.mjs": 2430,
+  "tools/ship/otherTown-selfcheck.mjs": 51392,
+  "tools/ship/thunder-selfcheck.mjs": 3004,
+  "world/treeTrunks-selfcheck.mjs": 2312,
+  "tools/ship/flyQuickEye-selfcheck.mjs": 4643,
+  "tools/ship/treeAhead-selfcheck.mjs": 9061
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -936,7 +946,17 @@
   "tools/ship/battleshipNearEscort-selfcheck.mjs": "2026-12-28T01:47:25.753Z",
   "tools/ship/battleshipNearEight-selfcheck.mjs": "2026-12-28T05:35:39.145Z",
   "tools/ship/battleshipRocks-selfcheck.mjs": "2026-12-29T15:28:09.810Z",
-  "tools/ship/battleshipRocksAlone-selfcheck.mjs": "2026-12-30T00:00:50.635Z"
+  "tools/ship/battleshipRocksAlone-selfcheck.mjs": "2026-12-30T00:00:50.635Z",
+  "tools/ship/askedFile-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
+  "tools/ship/flyHard-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
+  "tools/ship/gardenCardRun-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
+  "tools/ship/otherBox-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
+  "tools/ship/otherSites-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
+  "tools/ship/otherTown-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
+  "tools/ship/thunder-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
+  "world/treeTrunks-selfcheck.mjs": "2026-12-27T16:46:18.625Z",
+  "tools/ship/flyQuickEye-selfcheck.mjs": "2026-12-27T18:55:32.232Z",
+  "tools/ship/treeAhead-selfcheck.mjs": "2026-12-27T18:55:32.232Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1404,7 +1424,17 @@
   "tools/ship/battleshipNearEscort-selfcheck.mjs": "alone",
   "tools/ship/battleshipNearEight-selfcheck.mjs": "alone",
   "tools/ship/battleshipRocks-selfcheck.mjs": "alone",
-  "tools/ship/battleshipRocksAlone-selfcheck.mjs": "alone"
+  "tools/ship/battleshipRocksAlone-selfcheck.mjs": "alone",
+  "tools/ship/askedFile-selfcheck.mjs": "alone",
+  "tools/ship/flyHard-selfcheck.mjs": "alone",
+  "tools/ship/gardenCardRun-selfcheck.mjs": "alone",
+  "tools/ship/otherBox-selfcheck.mjs": "alone",
+  "tools/ship/otherSites-selfcheck.mjs": "alone",
+  "tools/ship/otherTown-selfcheck.mjs": "alone",
+  "tools/ship/thunder-selfcheck.mjs": "alone",
+  "world/treeTrunks-selfcheck.mjs": "alone",
+  "tools/ship/flyQuickEye-selfcheck.mjs": "alone",
+  "tools/ship/treeAhead-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -1872,7 +1902,17 @@
   "tools/ship/battleshipNearEscort-selfcheck.mjs": 0,
   "tools/ship/battleshipNearEight-selfcheck.mjs": 0,
   "tools/ship/battleshipRocks-selfcheck.mjs": 0,
-  "tools/ship/battleshipRocksAlone-selfcheck.mjs": 0
+  "tools/ship/battleshipRocksAlone-selfcheck.mjs": 0,
+  "tools/ship/askedFile-selfcheck.mjs": 0,
+  "tools/ship/flyHard-selfcheck.mjs": 0,
+  "tools/ship/gardenCardRun-selfcheck.mjs": 0,
+  "tools/ship/otherBox-selfcheck.mjs": 0,
+  "tools/ship/otherSites-selfcheck.mjs": 0,
+  "tools/ship/otherTown-selfcheck.mjs": 0,
+  "tools/ship/thunder-selfcheck.mjs": 0,
+  "world/treeTrunks-selfcheck.mjs": 0,
+  "tools/ship/flyQuickEye-selfcheck.mjs": 0,
+  "tools/ship/treeAhead-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -3870,6 +3910,56 @@
    15548,
    14058,
    14086
+  ],
+  "tools/ship/askedFile-selfcheck.mjs": [
+   6773,
+   6388,
+   6210
+  ],
+  "tools/ship/flyHard-selfcheck.mjs": [
+   5039,
+   4727,
+   4820
+  ],
+  "tools/ship/gardenCardRun-selfcheck.mjs": [
+   73,
+   61,
+   65
+  ],
+  "tools/ship/otherBox-selfcheck.mjs": [
+   3208,
+   2825,
+   2911
+  ],
+  "tools/ship/otherSites-selfcheck.mjs": [
+   2720,
+   2238,
+   2430
+  ],
+  "tools/ship/otherTown-selfcheck.mjs": [
+   51493,
+   50680,
+   51392
+  ],
+  "tools/ship/thunder-selfcheck.mjs": [
+   2886,
+   2909,
+   3004
+  ],
+  "world/treeTrunks-selfcheck.mjs": [
+   2369,
+   2135,
+   2312
+  ],
+  "tools/ship/flyQuickEye-selfcheck.mjs": [
+   4649,
+   4569,
+   4643
+  ],
+  "tools/ship/treeAhead-selfcheck.mjs": [
+   8313,
+   8231,
+   9061
   ]
  }
 }

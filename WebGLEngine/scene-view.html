@@ -58,11 +58,12 @@
 // this page applies THOSE, not defaults that would look arbitrary and be wrong in a way nobody could trace.
 // If a file carries no extras, the page says so instead of quietly making something up.
 import * as THREE from "three";
+import { isFile, onlyFiles, esc } from "/ui/askedFile.mjs";   // 2026-12-27: a link may name a file, not a door of the bridge
 import { GLTFLoader } from "/vendor/three/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "/vendor/three/jsm/controls/OrbitControls.js";
 
 const $ = (id) => document.getElementById(id);
-const msg = (t) => { $("msg").innerHTML = t || ""; };
+const msg = (t) => { $("msg").textContent = t || ""; };
 const hud = (t) => { $("hud").innerHTML = t || ""; };
 $("btnBack").addEventListener("click", () => location.href = "/phone.html");
 
@@ -128,14 +129,14 @@ function describe(gltf, bytes) {
     const env = sceneEnv
         ? `sun ${sceneEnv.sunDir ? sceneEnv.sunDir.map((n) => n.toFixed(2)).join(", ") : "—"}` +
           (Number.isFinite(sceneEnv.hour) ? ` · ${String(Math.floor(sceneEnv.hour)).padStart(2, "0")}:${String(Math.round((sceneEnv.hour % 1) * 60)).padStart(2, "0")}` : "") +
-          (sceneEnv.weather ? ` · ${sceneEnv.weather}` : "") +
+          (sceneEnv.weather ? ` · ${esc(sceneEnv.weather)}` : "") +
           (Number.isFinite(sceneEnv.fogFar) ? ` · fog ${Math.round(sceneEnv.fogNear)}–${Math.round(sceneEnv.fogFar)}` : "")
         : "no environment recorded — this file did not come from swekExport.scene()";
     hud(`${mb}${Math.round(tris).toLocaleString()} triangles · ${meshes} meshes · ${nodes} nodes<br>${env}` +
         (fileCam ? "<br>file camera available — 🎥 to use it" : "<br>no camera in file — framed to fit"));
 }
 
-const loader = new GLTFLoader();
+const loader = new GLTFLoader(onlyFiles(new THREE.LoadingManager()));
 
 async function loadBuffer(buf, label) {
     msg("parsing " + label + "…");
@@ -177,7 +178,7 @@ $("file").addEventListener("change", async (e) => {
 });
 async function loadUrl(u) {
     msg("fetching…");
-    try { const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status); loadBuffer(await r.arrayBuffer(), u.split("/").pop()); }
+    try { if (!isFile(u)) throw new Error("that address is not a file"); const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status); loadBuffer(await r.arrayBuffer(), u.split("/").pop()); }
     catch (e) { msg("fetch failed: " + (e?.message || e)); }
 }
 $("btnUrl").addEventListener("click", () => { const u = $("url").value.trim(); if (u) loadUrl(u); });

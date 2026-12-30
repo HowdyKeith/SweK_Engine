@@ -52,6 +52,7 @@
 <div id="hud">loading...</div>
 <div id="drop">drop a .ply or .splat file</div>
 <script type="module">
+import { askedFile } from "/ui/askedFile.mjs";   // 2026-12-27: a link may name a file, not a door of the bridge
 import { createSplatRendererGPU } from "./render/splatRendererGPU.mjs";
 import { SplatRenderer } from "./engine/SplatRenderer.js";
 import { SPLAT_GENERATORS } from "./engine/splatGenerator.js";
@@ -241,7 +242,7 @@ state.capture = async (cols = 32, rows = 20) => {
 };
 
 resize();
-(Q.get("swlod") ? openLodStream(httpRange(Q.get("swlod"))).then(showLod) : Q.get("ply") ? fetch(Q.get("ply")).then((r) => { if (!r.ok) throw new Error(`${Q.get("ply")}: HTTP ${r.status}`); return r.arrayBuffer(); }).then((b) => show(parseSplatFile(b, Q.get("ply")))) : show(cloud())).then(() => requestAnimationFrame(frame), (e) => { state.error = String(e.message || e); hud.textContent = state.error; });
+(askedFile(Q.get("swlod")) ? openLodStream(httpRange(Q.get("swlod"))).then(showLod) : askedFile(Q.get("ply")) ? fetch(Q.get("ply")).then((r) => { if (!r.ok) throw new Error(`${Q.get("ply")}: HTTP ${r.status}`); return r.arrayBuffer(); }).then((b) => show(parseSplatFile(b, Q.get("ply")))) : show(cloud())).then(() => requestAnimationFrame(frame), (e) => { state.error = String(e.message || e); hud.textContent = state.error; });
 </script>
 <script type="module" src="/ui/originNotice.js"></script>   <!-- on a LAN address navigator.gpu is absent (not a secure context): say so, not "no WebGPU" -->
 </body>

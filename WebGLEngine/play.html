@@ -55,11 +55,12 @@
   document.title = "SweK — " + title;
 
   function resolveTarget(){
+    const ours = (p) => { try { const u = new URL(p, location.origin); return u.origin === location.origin && /^\/$|\.html?$/i.test(u.pathname) ? u.pathname + u.search : null; } catch { return null; } };   // 2026-12-27: pages only. A link could have had this page open any door of the bridge
     if (go)   { let u = "/index.html?forceEngine=1&kiosk=1&go=" + encodeURIComponent(go); if (clean) u += "&clean=1"; return u; }
     if (page) { // standalone page name (e.g. "AudioLab.html"); keep it same-origin
                 const name = String(page).replace(/^\/+/, "").split("?")[0];
-                return "/" + name + (String(page).includes("?") ? ("?" + String(page).split("?").slice(1).join("?")) : ""); }
-    if (url)  { try { const u = new URL(url, location.origin); if (u.origin === location.origin) return u.pathname + u.search; } catch {} return null; }
+                return ours("/" + name + (String(page).includes("?") ? ("?" + String(page).split("?").slice(1).join("?")) : "")); }
+    if (url)  return ours(url);
     return null;
   }
 

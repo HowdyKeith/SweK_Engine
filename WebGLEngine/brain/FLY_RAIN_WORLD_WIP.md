@@ -1970,3 +1970,97 @@ A startle is what the page counts as one: spikes of either eye no more than 20 f
 * A flight drawn by the runner's own worker and by hand is the same to the last digit, at 64 looks a lens.
 * No registered garden has been flown or looked at. Nothing in 22.3 or 22.4 has changed.
 * *Seen after the run was started.* The chat that brings the flying flies had registered its own flights 26 minutes before this section, on another branch (`brain/FLY_DAY_DEMO_WIP.md` section 32), and not in the gardens left to it here: 16 between 1003 and 1032, 1201 to 1220, 1301 to 1311, 1321 to 1331, 1341 to 1344. So 31 of the gardens of 22.3 are flown there too, by another fly and without the birch. Neither its registration nor its flights had been read when the rule and the forecasts here were fixed, so nothing changes, but "none used before" is true of this note only. The next garden that neither has used is 1345.
+* *The run stopped once, at 105 of the 113 flights.* One of the earlier kinds, section 15's quiet dusk with lightning (garden 1309), was handed to section 16's way of drawing, which does not know it, and threw. Nothing that had been flown was read. It is now drawn as section 15 drew it (`earlier` in `brain/flyHard.mjs`), tried in a practice garden, and the same command went on from the part file with the eight flights that were left. No flight already flown uses that line. The gate had only drawn earlier kinds with a stand-in; it now sends every one of them to whoever can draw it.
+
+### 22.6 RESULT (one run, 2026-12-27, `brain/fly_hard.json`, committed unread at 5817d13f6)
+
+18 of 21 held.
+
+| id | result | what came out |
+|---|---|---|
+| S1 | **HELD** | startles at nothing in 6 sits of ten seconds at 10 m/s: HUSH 0, LASTS 0 |
+| S2 | **HELD** | startles at nothing in 6 sits of ten seconds at 10 m/s: HUSH 0, LASTS 0 |
+| S3 | **HELD** | nothing comes, in the birch's moving shade, false: HUSH 0, LASTS 0 of 10 |
+| D1 | **MISSED** | a dark one, in time: HUSH 12, LASTS 13 of 14 |
+| D2 | **HELD** | a dark one, in time: HUSH 12, LASTS 13 of 14 |
+| P1 | **HELD** | one of a fifth of the contrast, in time: HUSH 1, LASTS 6 of 14 |
+| P2 | **MISSED** | one of a fifth of the contrast, in time: HUSH 1, LASTS 6 of 14 |
+| P3 | **MISSED** | one of 0.35 of it, in time: HUSH 7, LASTS 10 of 14 |
+| P4 | **HELD** | one of a tenth of it, in time: HUSH 0, LASTS 0 of 14 |
+| F1 | **HELD** | nobody there, a startle in the first half second: HUSH 11, LASTS 11 of 14 |
+| F2 | **HELD** | the same with the pause: HUSH 1, LASTS 1 of 14 |
+| F3 | **HELD** | the same with the pause: HUSH 1, LASTS 1 of 14 |
+| N1 | **HELD** | it comes as the fly has just settled, in time with the pause: HUSH 8, LASTS 8 of 8, without it 8 and 8 |
+| H1 | **HELD** | it comes where the leaves hide it longest, in time: HUSH 7, LASTS 8 of 8 |
+| U1 | **HELD** | it comes from under the fly's own branch, in time: HUSH 0, LASTS 0 of 4 |
+| U2 | **HELD** | from below at the side, in time: HUSH 1, LASTS 5 of 6 |
+| U3 | **HELD** | from below at the side, in time: HUSH 1, LASTS 5 of 6 |
+| T1 | **HELD** | it arrives 0.06 or 0.12 s after a quick turn, in time: HUSH 6, LASTS 6 of 6 |
+| T2 | **HELD** | as the turn ends, in time: HUSH 0, LASTS 0 of 3 |
+| B1 | **HELD** | the earlier kinds, nothing comes or it leaves, false: HUSH 0, LASTS 0 of 20 |
+| B2 | **HELD** | the earlier kinds, one comes, in time: HUSH 21, LASTS 21 of 21 |
+
+By 22.4 the page's fly goes by LASTS: true; it settles: true.
+
+**What it means.** The memory sees what HUSH misses and adds no alarm. Of the fourteen faint attackers it saw six in time and HUSH one, five more where four were asked; from below at the side five of six against one. In a minute on the branch at 10 m/s, 40 s more at 5 and 15, 20 s in the birch's moving shade and twenty earlier flights in which nobody comes, neither rule startled falsely once. The pause does what it was built for: false starts in the first half second go from eleven of fourteen to one, and what comes as the fly settles is still seen.
+
+**What missed.** D1, P2 and P3 were forecast from practice and practice flattered: with the wind at 10 m/s the faint ones were seen in 12 of 16 there and in 6 of 14 here. Both dark ones that HUSH missed come from behind (150 and -150 degrees round); LASTS sees one of them.
+
+**What was done with it, as 22.4 said.** The page's calm fly goes by LASTS and nothing counts in its first quarter second. The rule has a module of its own for that, `brain/flyLasts.mjs`; `createRainLife` takes `lasts` and `settle` only when asked, so other rounds' records can still be drawn again. The two blind spots, and the thin sight from behind and of faint ones, are in the backlog (`rain-garden-fly-blind-spots`).
+
+**Seen in the record, not forecast.**
+
+* In SOON, six of the eight startles without the pause come in the first ten frames, some in the wrong eye: they count as in time only because something is near by chance. With the pause the same eight come when it is 33 to 51 degrees wide.
+* Under its own branch one of four is seen at all, too late, at 81 degrees.
+* Of the three that arrive 0.06 s before a turn ends two are seen, at 24 and 29 degrees, by the eye on the other side from where they come. That may be the turn itself and not the attacker; nothing here tells the two apart.
+
+* *Not quite as section 15 had them:* the two quiet flights over the pond (1307, 1308) lasted three seconds here and two there, because section 16's way of drawing gives a flight in which nobody comes three. It is a second more in which either rule could have been false.
+
+**What this does not say.** No more than 22.4 said it would. "No false startle" in a minute at 10 m/s still leaves room for three a minute. That real cells remember like this is not known.
+
+## 23. The garden at real speed (registered 2026-12-27, before its code and its run)
+
+Keith, 2026-12-27: "Speed up the garden". On the GTX 1080 it lives 0.38 of a second in a second (21.5): a step of 10 ms takes the page 14.2 ms of its own and then 9.7 ms of waiting for the card, one after the other. The fly must go on seeing, counting and fleeing exactly as before: **every number a step gives stays the same to the last bit.**
+
+**What was tried first** (made-up views and practice gardens 1, 5 and 9, in Node on the machine these rounds run on; no card there). Every screen the page's looming cells look at is a mosaic: all the pixels of one lens have the same past. So the filters need one sum a lens and not one a pixel, and the half-detectors give something only where two lenses meet. One eye then took 0.6 ms in place of 2.2, with LASTS, with HUSH and as the paper has it, on all three screens, and in 9 runs of 400 steps not one count, level or cell differed. The birch's shade could be laid only half as fast again with the same bits (2.4 ms in place of 3.6), which is not enough by itself.
+
+### 23.1 What is built
+
+* **The looming cells, a lens at a time** (`brain/flyQuickEye.mjs`): the same answers as `flyLasts`, `flyHush` and `flyModelFast` give on a mosaic screen. Those stay as they are and are the reference; the registered flights go on using them.
+* **The birch in a thread of its own** (`world/treeAhead.mjs` and its worker): how the wind has bent it and the shade it throws, worked out for the next steps while the page does something else. Nothing of it waits for the fly. If the thread has not got what is asked for, or there is no such thread, it is worked out on the spot as before.
+* **The next step begins while the card still draws this one** (`brain/flyRainLife.mjs`, `brain/flyRainCard.mjs`, `rain-garden.html`): up to two steps are with the card at a time. The answers are read in order. A fly that moves itself needs what it saw before it can take its next step, so for it a step still waits for the one before.
+* **A change of the garden between two steps** (another wind, a predator sent) starts the looming cells afresh for the steps that begin after it. Until now, a change made while the card was drawing let the fresh cells see the old picture first and then the jump.
+* **The order from far to near** of the birch's parts starts from the last step's, which is nearly right already.
+* `?hear` in the page's address: it asks the card "done?" over and over while it waits (section 29 of `FLY_ENGINE_VIEW_WIP.md`, where that took a lone trip from 3.0 to 0.9 ms on this very card). Off unless asked for; timed here for the roaming fly.
+
+### 23.2 What is timed
+
+`tools/ship/gardenCardRun-selfcheck.mjs` again, on Greener, by name. The settings, windows and times of 21.1 stay, and one is added: the trained fly roaming with `?hear`. Because steps now overlap, a step's "own time" can no longer be read off the turns, so the readings are:
+
+* *the garden's speed:* steps begun, times 10 ms, over the time that went by;
+* *pictures a second,* and *the longest wait between two pictures;*
+* *for the card:* from handing a step over to its answer, the median;
+* *the page's own work a step:* from a profile of 5 s, as it opens and with the fly roaming: all the main thread did, idle time left out, over the steps it took;
+* *the picture:* the seven checks, once each.
+
+### 23.3 Forecasts
+
+| id | forecast | chance |
+|---|---|---|
+| U1 | as it opens, 1280 x 800 (mean of the two): 0.97 of real speed or more | 0.6 |
+| U2 | and in 1920 x 1080 | 0.55 |
+| U3 | as it opens, the page's own work is 7 ms a step or less | 0.6 |
+| U4 | with the fly roaming: 0.6 of real speed or more | 0.6 |
+| U5 | with the fly roaming, `?hear` makes it a tenth faster or more | 0.5 |
+| U6 | as it opens, 40 pictures a second or more | 0.55 |
+| U7 | as it opens, no two pictures are 100 ms or more apart | 0.5 |
+| U8 | the seven checks of the picture all hold | 0.9 |
+| U9 | no error, of the page or of the card | 0.85 |
+
+### 23.4 What will be done with it
+
+U1 and U2 held: the backlog's entry is closed. U1 missed: the profile and the card's time say which of the two is the limit, and that is the next round. U5 held: the page asks the card that way whenever a fly roams on a real card; missed: `?hear` goes again.
+
+### 23.5 What it will not say
+
+Nothing about another card or a slower processor, and the speed cannot come out above 1. That the numbers stay the same is not a forecast: it is a condition, held by a gate before anything is timed.

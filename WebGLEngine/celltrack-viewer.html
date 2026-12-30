@@ -61,6 +61,7 @@
 
 <script type="module">
 import * as THREE from "three";
+import { esc } from "/ui/askedFile.mjs";
 
 const $ = (id) => document.getElementById(id);
 const msg = (html) => { const m = $("msg"); if (!html) { m.style.display = "none"; } else { m.style.display = "flex"; m.innerHTML = html; } };
@@ -255,7 +256,7 @@ async function load() {
   let j;
   try { j = await fetch(_tracksUrl, { cache: "no-store" }).then(r => r.json()); }
   catch (e) { msg("couldn't reach the bridge.<br>Is the SweK server running?"); return; }
-  if (!j || !j.ok) { msg("No tracks yet.<br>" + ((j && j.error) || "") + "<br><br>Run the pipeline first (server-mode &rarr; Cell Tracking &rarr; Run pipeline), then reload."); return; }
+  if (!j || !j.ok) { msg("No tracks yet.<br>" + esc((j && j.error) || "") + "<br><br>Run the pipeline first (server-mode &rarr; Cell Tracking &rarr; Run pipeline), then reload."); return; }
   data = j; tMax = j.tmax || 0;
   const names = Object.keys(j.datasets);
   const sel = $("dataset"); sel.innerHTML = "";

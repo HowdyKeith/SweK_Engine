@@ -1187,8 +1187,11 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-29 (background training): +1 gate, idleTraining, its ok() another const on its line: 3415/3380 -> 3416/3381, unknownSignature 131 -> 132. Read off the gate.
     // 2026-12-29 (the chats' work put together): +68 gates since 3416: 3416/3381/3264 -> 3484/3449/3297, four new spellings of ok() 83 -> 87, nameFirst 3148 -> 3181, unknownSignature 132 -> 167. Read off the gate.
     // 2026-12-29 (the rocks round joined to the combined version): gates 3484 -> 3485, usesOk 3449 -> 3450, definesOk 3297 -> 3298, nameFirst 3181 -> 3182. Read off the gate.
-    gates: 3485, usesOk: 3450, definesOk: 3298, importsOk: 0,
-    distinctDefinitions: 87, nameFirst: 3182, condFirst: 101, unknownSignature: 167,
+    // 2026-12-27 (six things asked for after v4953): +8 gates, since719's, two of them with a helper that waits: 3410/3375/3262 -> 3418/3383/3268, distinctDefinitions 83 -> 86, nameFirst 3146 -> 3152, unknownSignature 128 -> 130. Read off the gate.
+    // 2026-12-27 (the rain garden at real speed): +2 gates, since720's, one of them with a helper that waits. Read off recordDrift and the gate.
+    // 2026-12-29 (the rain garden's last commits joined to the combined version): gates 3485 -> 3488, usesOk 3450 -> 3453, definesOk 3298 -> 3301, distinctDefinitions 87 -> 89, nameFirst 3182 -> 3184, unknownSignature 167 -> 168. Read off the gate.
+    gates: 3488, usesOk: 3453, definesOk: 3301, importsOk: 0,
+    distinctDefinitions: 89, nameFirst: 3184, condFirst: 101, unknownSignature: 168,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

@@ -5,6 +5,7 @@
 import { createRainGarden } from "../render/rainGardenGpu.mjs";
 import { createLumaBatch } from "./flyLumaBatch.mjs";
 import { createPageGather } from "./flyPageGather.mjs";
+import { channelYield } from "../gfx/hearSooner.mjs";
 import { cellValues } from "./flyChain.mjs";
 import { flightRows, RAIN_RUNS } from "./flyRain.mjs";
 import * as V from "./flyEngineView.mjs";
@@ -14,20 +15,21 @@ import { flashFor, STORM_RUNS } from "./flyStorm.mjs";
 import { lightAt } from "../world/stormLight.mjs";
 import { swayScene } from "./flySway.mjs";
 
-/** createRainEye({ gpu, eye (flyEyeView.makeEye()), P, size }) -> { garden, values(P, world, opts, also), destroy() }: values draws the world (setWorld's), reads the 757 cells back, and lets `also(enc)` add passes to the same submit. */
-export async function createRainEye({ gpu, eye, P = V.makePose(), size = 256 } = {}) {
+/** createRainEye({ gpu, eye (flyEyeView.makeEye()), P, size }) -> { garden, values(P, world, opts, also), destroy() }: values draws the world (setWorld's), reads the 757 cells back, and lets `also(enc)` add passes to the same submit.
+ *  It may be called again before the last answer is there, up to `flying` drawings at once (section 23 of the note); the answers come in the order asked. hear(on): ask the card "done?" over and over while waiting (gfx/hearSooner.mjs). */
+export async function createRainEye({ gpu, eye, P = V.makePose(), size = 256, flying = 2 } = {}) {
     if (!eye || !eye.dirs) throw new Error("createRainEye: eye -- flyEyeView.makeEye()");
     const garden = await createRainGarden({ gpu, size }); let batch = null, gather = null;
-    try { batch = await createLumaBatch({ gpu, targets: garden.faces, size }); gather = await createPageGather({ gpu, lumaBuffer: batch.buffer, size, axes: Float64Array.from(eye.dirs), P }); }
+    try { batch = await createLumaBatch({ gpu, targets: garden.faces, size }); gather = await createPageGather({ gpu, lumaBuffer: batch.buffer, size, axes: Float64Array.from(eye.dirs), P, ring: flying }); }
     catch (e) { garden.destroy(); if (batch) batch.destroy(); throw e; }
-    return {
-        garden, n: eye.n,
+    let turns = null; return {
+        garden, n: eye.n, hear(on) { gather.setHear(on ? { yieldTask: (turns ||= channelYield()) } : null); },
         async values(pose, world, opts = {}, also = null) {
             if (world) garden.setWorld(world); gather.setPose(pose);
             const raw = await gather.collect(await gather.submit({ prelude: (enc) => { garden.encodeFaces(enc, pose.eye, opts); batch.encode(enc); if (also) also(enc); } }));
             return cellValues(raw, eye.n);
         },
-        destroy() { gather.destroy(); batch.destroy(); garden.destroy(); },
+        destroy() { if (turns) turns.close(); gather.destroy(); batch.destroy(); garden.destroy(); },
     };
 }
 /** A registered flight drawn by the card: job { kind, R, seed } -> its rows and one Float32Array of cell values a frame, the world as flyRain.flightValues has it (steady film, still clouds, no rings). `only`: just these frames. */

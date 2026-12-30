@@ -47,6 +47,9 @@ function walk(dir, out = []) {
     return out;
 }
 
+/** Does this block import the helper by that name? `import { esc }` and `import { x as esc }` do, `import { esc as x }` does not. */
+const imported = (body, h) => [...body.matchAll(/(?:^|[;\n])\s*import\s*\{([^}]*)\}\s*from\s*["']/g)].some((m) => m[1].split(",").some((n) => n.trim().split(/\s+as\s+/).pop() === h));
+
 function offenders(src) {
     const out = [];
     const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
@@ -61,7 +64,7 @@ function offenders(src) {
             const uses = (body.match(new RegExp("(?<![\\w$])" + e + "\\s*\\(", "g")) || []).length;
             if (!uses) continue;
             const declared = new RegExp("(?:function|const|var|let)\\s+" + e + "(?![\\w$])|(?<![\\w$])" + e + "\\s*=\\s*(?:function|\\(|document)").test(body);
-            if (!declared) out.push({ block: i, line, helper: h, uses });
+            if (!declared && !imported(body, h)) out.push({ block: i, line, helper: h, uses });
         }
     }
     return out;
@@ -100,6 +103,12 @@ function offenders(src) {
         offenders(twoBlocks).length === 1 && offenders(twoBlocks)[0].block === 1,
         "this is exactly the server.html bug: five blocks each declare their own, all IIFE-local or module-local");
 
+    // 2026-12-27: four pages take esc from /ui/askedFile.mjs, and the check read that as never declared.
+    const by = (line) => offenders('<script type="module">\n' + line + '\nesc("x");\n</script>').length;
+    ok("a helper the block imports is declared by that, under the name it has there; one imported under another name, in a comment or in another block is not",
+        by('import { isFile, esc } from "/ui/askedFile.mjs";') === 0 && by('import { escape as esc } from "/a.mjs";') === 0 && by('import { esc as clean } from "/a.mjs";') === 1 && by('// import { esc } from "/a.mjs";') === 1
+        && offenders('<script type="module">\nimport { esc } from "/a.mjs";\n</script><script type="module">\nesc("x");\n</script>').length === 1);
+
     ok("an importmap is not treated as code", offenders('<script type="importmap">\n{ "imports": {} }\n</script>').length === 0);
     ok("a src= script is not scanned (its body is not here)", offenders('<script src="/x.js"></script>').length === 0);
 }
@@ -115,3 +124,4 @@ function offenders(src) {
 
 console.log("inlineHelpers-selfcheck: " + (fails ? fails + " FAILED" : "all pass"));
 process.exit(fails ? 1 : 0);
+// SABOTAGE (2026-12-27, the rule for imported helpers, one fault each in an overlay copy): 5 of 5 RED, the control 0 red. imports do not count (2) | the first name counts, not the last (1) | any import counts (1) | one in a comment counts (1) | one in another block counts (1)

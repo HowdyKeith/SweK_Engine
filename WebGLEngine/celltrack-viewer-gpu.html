@@ -54,6 +54,7 @@
 </div>
 
 <script type="module">
+import { esc } from "/ui/askedFile.mjs";
 import { describeWebGPU, showOriginBanner } from "/ui/webgpuProbe.mjs";
 const $ = (id) => document.getElementById(id);
 const msg = (html) => { const m = $("msg"); if (!html) { m.style.display = "none"; } else { m.style.display = "flex"; m.innerHTML = html; } };
@@ -447,7 +448,7 @@ async function loadDataset(sample) {
   msg("loading volume &amp; tracks&hellip;");
   // meta
   const mj = await fetch("/celltrack/volume-meta?sample=" + encodeURIComponent(sample) + pq, { cache: "no-store" }).then(r => r.json()).catch(() => null);
-  if (!mj || !mj.ok) { msg("No exported volume for <b>" + sample + "</b>.<br><br>In the panel: <b>Export volume</b>, then reopen.<br>(That dumps a downsampled density grid the browser can render.)"); return; }
+  if (!mj || !mj.ok) { msg("No exported volume for <b>" + esc(sample) + "</b>.<br><br>In the panel: <b>Export volume</b>, then reopen.<br>(That dumps a downsampled density grid the browser can render.)"); return; }
   meta = mj.meta; tMax = (meta.t || 1) - 1;
   curSample = sample;
   frameCache.clear();

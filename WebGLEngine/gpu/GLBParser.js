@@ -65,6 +65,8 @@ const TYPE_COMPS = {
     "MAT2":   4, "MAT3": 9, "MAT4":  16,
 };
 
+import { isFile } from "../ui/askedFile.mjs";   // 2026-12-27: a model may name files, not a door of the bridge
+
 export class GLBParser {
 
     /**
@@ -155,6 +157,7 @@ export class GLBParser {
                             throw new Error("multi-file .gltf needs opts.baseUrl to resolve buffer URIs");
                         }
                         const url = new URL(b.uri, baseUrl).href;
+                        if (!isFile(url)) throw new Error("the model names something that is not a file: " + b.uri.slice(0, 80));
                         const r = await fetch(url);
                         if (!r.ok) throw new Error(`failed to fetch buffer ${url}: HTTP ${r.status}`);
                         const ab = await r.arrayBuffer();
@@ -1407,6 +1410,7 @@ export class GLBParser {
                 if (json._baseUrl && !imgUrl.startsWith("data:") && !imgUrl.startsWith("http")) {
                     imgUrl = new URL(imgUrl, json._baseUrl).href;
                 }
+                if (!isFile(imgUrl)) return null;
                 const res = await fetch(imgUrl);
                 if (!res.ok) return null;
                 blob = await res.blob();

@@ -117,6 +117,7 @@
    Vendored first, CDN only as the fallback -- the fallback is the check that makes "the CDN will be there"
    a claim this page can survive being wrong about. boundaryLint's UNVERIFIED_EXTERNAL_URL now fails on the
    bare form, so this cannot quietly come back. */
+import { isFile, onlyFiles } from "/ui/askedFile.mjs";   // 2026-12-27: a link may name a file, not a door of the bridge
 let THREE, OrbitControls, GLTFLoader;
 try {
   THREE = await import("/vendor/three/three.module.js");
@@ -225,7 +226,7 @@ function clearModel() {
     currentModel = null;
 }
 
-const loader = new THREE.GLTFLoader();
+const loader = new THREE.GLTFLoader(onlyFiles(new THREE.LoadingManager()));
 
 // ---- v647: 8-color palette for voxel creatures (mirrors gpu/voxelCreature.js) ----
 const CREATURE_PALETTE = [
@@ -295,7 +296,7 @@ function loadVoxels(voxels, label, meta) {
 function loadGlb(url, label, meta) {
     setStatus("loading " + (label || url) + "…");
     setMeta(label || url, meta);
-    clearModel();
+    clearModel(); if (!isFile(url)) return setStatus("that address is not a file", true);
     loader.load(url, (gltf) => {
         const root = gltf.scene || gltf.scenes?.[0];
         if (!root) { setStatus("no scene in GLB", true); return; }
@@ -511,7 +512,7 @@ if (qsQueue) {
 } else if (qsGlb) {
     loadGlb(qsGlb, qsGlb.split("/").pop() || qsGlb, "");
     helpEl.textContent = "drag = rotate · pinch = zoom";
-    wireSendButton(qsGlb, qsGlb.split("/").pop() || qsGlb);
+    if (isFile(qsGlb)) wireSendButton(qsGlb, qsGlb.split("/").pop() || qsGlb);
 } else {
     setStatus("pass ?glb=URL  or  ?queue=lab|creatures|all_glb");
     setMeta("SweK Engine GLB Viewer", "");

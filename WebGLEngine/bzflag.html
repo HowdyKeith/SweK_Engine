@@ -169,7 +169,7 @@ const db = makeBZDB();
 // -- written for a game about spaceships, unchanged. bz/tools/bz-live-probe.mjs plays this exact part with
 // no browser: a headless peer that fires at a real `brain/bzPilot.mjs` process and gets killed by it.
 const qs = new URLSearchParams(location.search);
-const NET_URL = (qs.get("url") || "").replace(/\/+$/, "");
+const NET_URL = (() => { try { const u = new URL(qs.get("url") || ""); return /^https?:$/.test(u.protocol) ? u.origin : ""; } catch { return ""; } })();   // 2026-12-27: a server, never a path: behind one, this page would POST wherever a link says
 const ROOM = qs.get("room") || "arena";
 const MY_ID = qs.get("id") || ("web-" + Math.random().toString(36).slice(2, 8));
 // v2192 -- a rendezvous server run with SWEK_TOKEN refuses anybody who does not send it.

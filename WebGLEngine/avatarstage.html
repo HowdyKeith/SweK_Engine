@@ -87,6 +87,7 @@
 <script type="module">
   import { mountStage } from "./face/avatarStage.js";
   import avatarRegistry from "./ui/avatarRegistry.js";   // v1016 clean-house: rename + missing-file memory
+  import { isFile } from "./ui/askedFile.mjs";   // 2026-12-27: a link may name a file, not a door of the bridge
   import { resolvePet } from "./ui/stageFlags.mjs";   // v4419 -- one declaration of the pet rule
 
   const qs = new URLSearchParams(location.search);
@@ -101,7 +102,8 @@
   }
   const setStatus = (m, warn) => { const e = document.getElementById("status");
     if (e) { e.textContent = m || ""; e.style.display = m ? "block" : "none"; e.style.color = warn ? "#ffb14e" : "#7fa8d8"; } };
-  const resolveGlb = (u) => { if (!u) return "/GPU_Assets/RobotExpressive.glb";
+  const resolveGlb = (u) => { const f = namedGlb(u); return isFile(f) ? f : "/GPU_Assets/RobotExpressive.glb"; };
+  const namedGlb = (u) => { if (!u) return "/GPU_Assets/RobotExpressive.glb";
     if (/[\\/]/.test(u) || /\.(glb|gltf)$/i.test(u)) return u; return "/GPU_Assets/" + u + ".glb"; };
   let stageHandle = null;   // v978 — kept so we can swap the avatar in-place
 

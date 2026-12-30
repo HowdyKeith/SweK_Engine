@@ -1,5 +1,5 @@
 {
- "built": "2026-12-26",
+ "built": "2026-12-27",
  "reports": [
   "afterVerdict-selfcheck.json",
   "backendRouting-selfcheck.json",
@@ -107,6 +107,7 @@
   "fsrFrameGenWorld-selfcheck.json",
   "fsrPageClocks-selfcheck.json",
   "fsrPageGen-selfcheck.json",
+  "gardenCardRun-selfcheck.json",
   "gateReport-selfcheck.json",
   "genGateAbsoluteMeasure-selfcheck.json",
   "genGateCalibrate-selfcheck.json",
