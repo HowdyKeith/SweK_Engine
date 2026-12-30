@@ -549,7 +549,9 @@
   "tools/ship/townRace-selfcheck.mjs": 16075,
   "tools/ship/townTag-selfcheck.mjs": 70669,
   "simulation/botSight-selfcheck.mjs": 1888,
-  "render/splatMerge-selfcheck.mjs": 7388
+  "render/splatMerge-selfcheck.mjs": 7388,
+  "tools/ship/battleshipRocksNine-selfcheck.mjs": 14269,
+  "tools/ship/battleshipRocksTwoEscorts-selfcheck.mjs": 17066
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -1098,7 +1100,9 @@
   "tools/ship/townRace-selfcheck.mjs": "2026-12-30T14:47:25.104Z",
   "tools/ship/townTag-selfcheck.mjs": "2026-12-30T14:47:25.104Z",
   "simulation/botSight-selfcheck.mjs": "2026-12-30T14:47:25.104Z",
-  "render/splatMerge-selfcheck.mjs": "2026-12-30T14:47:25.104Z"
+  "render/splatMerge-selfcheck.mjs": "2026-12-30T14:47:25.104Z",
+  "tools/ship/battleshipRocksNine-selfcheck.mjs": "2026-12-30T02:09:42.849Z",
+  "tools/ship/battleshipRocksTwoEscorts-selfcheck.mjs": "2026-12-30T03:37:39.022Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1647,7 +1651,9 @@
   "tools/ship/townRace-selfcheck.mjs": "alone",
   "tools/ship/townTag-selfcheck.mjs": "alone",
   "simulation/botSight-selfcheck.mjs": "alone",
-  "render/splatMerge-selfcheck.mjs": "alone"
+  "render/splatMerge-selfcheck.mjs": "alone",
+  "tools/ship/battleshipRocksNine-selfcheck.mjs": "alone",
+  "tools/ship/battleshipRocksTwoEscorts-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -2196,7 +2202,9 @@
   "tools/ship/townRace-selfcheck.mjs": 0,
   "tools/ship/townTag-selfcheck.mjs": 0,
   "simulation/botSight-selfcheck.mjs": 0,
-  "render/splatMerge-selfcheck.mjs": 0
+  "render/splatMerge-selfcheck.mjs": 0,
+  "tools/ship/battleshipRocksNine-selfcheck.mjs": 0,
+  "tools/ship/battleshipRocksTwoEscorts-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -4473,6 +4481,16 @@
    7685,
    7104,
    7388
+  ],
+  "tools/ship/battleshipRocksNine-selfcheck.mjs": [
+   14079,
+   13827,
+   14269
+  ],
+  "tools/ship/battleshipRocksTwoEscorts-selfcheck.mjs": [
+   17217,
+   16503,
+   17066
   ]
  }
 }

@@ -12,7 +12,9 @@ export const KEEP = Object.freeze(["fly-brain.html", "brain/flyBrainPage-selfche
     // this round's own files compare the two libraries, so they import both (not named in the registration; disclosed in the result)
     "tools/ship/headToHead168.mjs", "tools/ship/headToHead168-selfcheck.mjs",
     // 2026-12-30 -- stage 19c (the bitter loop) is new work, and new work is meant to run the main library: its registered run used it, so the record is with it
-    "tools/flyTasteLoop.mjs"]);
+    "tools/flyTasteLoop.mjs",
+    // 2026-12-30 -- stage 19d (the meal) likewise: the page's small circuit is held to the main library's model, spike for spike
+    "brain/flyMeal.mjs", "tools/ship/flyMeal-selfcheck.mjs"]);
 /** Every code file that named lifShiuWgsl.mjs at the registration commit (a6094e180), from git grep. */
 export const BEFORE = Object.freeze(["brain/flyBrainPage-selfcheck.mjs", "brain/flywireData.mjs", "brain/lifShiuWgsl-selfcheck.mjs", "fly-brain.html",
     "tools/ship/headToHead141.mjs", ...[142, 143, 144, 146, 147, 149, 150, 151, 152, 154, 155, 157, 158, 159, 160, 161, 162, 163, 165, 166, 167]

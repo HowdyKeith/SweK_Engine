@@ -18376,7 +18376,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the looming cells worked out a lens at a time are the pixel-by-pixel ones to the last bit (22 faults planted), and so are the garden's steps when two are with the card at once and the birch is worked out ahead in a thread (38).",
     }),
-    since726: Object.freeze({
+    since756: Object.freeze({
         at: "The voxel world's fly families, 2026-12-29 (claude/focused-allen-haxlqm; flyLife came from claude/epic-newton-sl3dk7)", swept: 4, green: 4, red: 0,
         added: Object.freeze([
             "tools/ship/flyLife-selfcheck.mjs",
@@ -18523,6 +18523,29 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
         verdict: "GREEN on arrival; 14 planted faults, one of them green at first and closed",
+    }),
+    // since727 to since749 are left free for the other chats working at the same time: two closings of one name, and the later wins silently (see since705)
+    since754: Object.freeze({
+        at: "Working offline, 2026-12-30 (the next release's rounds, in Avatar Town and with the fly; claude/next-rounds)", swept: 4, green: 4, red: 0,
+        added: Object.freeze([
+            "tools/ship/townAsk-selfcheck.mjs",
+            "tools/ship/townNews-selfcheck.mjs",
+            "tools/ship/townVoice-selfcheck.mjs",
+            "tools/ship/flyMeal-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "a lamp asked for in words is switched without an AI, what is under a red cover waits for a yes, and Ada and Bo each remember their own; a friend's voice is heard from where they stand, softer with every step away, and only while its owner has the microphone on; and a fly eats sugar by the wiring of its own brain, less as it fills, and hardly at all without the pair of cells that carry it.",
+    }),
+    since755: Object.freeze({
+        at: "2026-12-30 (two more rounds of the battleships among the rocks, claude/code-review-nr3a0i, joined for the release)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/battleshipRocksNine-selfcheck.mjs",
+            "tools/ship/battleshipRocksTwoEscorts-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "each reads the record of its own registered fights again and comes to the same answer: nine attackers are fair for the two pairs a ship alone lacked, and twelve of twelve pairs are fair with two escorts.",
     }),
 });
 

@@ -488,6 +488,8 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberSixAttackers.mjs",   // 2026-12-27 -- the six-attackers round's one command (docs/BOMBER-SIX-ATTACKERS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberShipSights.mjs",   // 2026-12-25 -- the ship-sights round's one command (docs/BOMBER-SHIP-SIGHTS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/bomberJet3Confirm.mjs",   // 2026-12-25 -- the three-jets confirmation's one command (docs/BOMBER-JET3-CONFIRM.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/battleshipRocksTwoEscorts.mjs",   // 2026-12-30 -- the two-escorts-among-the-rocks round's one command (docs/BATTLESHIP-ROCKS-TWO-ESCORTS.md), the same class: run as its registration names, its exports for its own gate
+        "tools/ship/battleshipRocksNine.mjs",   // 2026-12-30 -- the nine-among-the-rocks round's one command (docs/BATTLESHIP-ROCKS-NINE.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/battleshipRocksAlone.mjs",   // 2026-12-28 -- the battleship-alone-among-the-rocks round's one command (docs/BATTLESHIP-ROCKS-ALONE.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/battleshipRocks.mjs",   // 2026-12-28 -- the battleship-among-the-rocks round's one command (docs/BATTLESHIP-ROCKS.md), the same class: run as its registration names, its exports for its own gate
         "tools/ship/battleshipTwoShipsLeague.mjs",   // 2026-12-28 -- the two-battleships-against-the-league round's one command (docs/BATTLESHIP-TWO-SHIPS-LEAGUE.md), the same class: run as its registration names, its exports for its own gate
@@ -524,6 +526,8 @@ export const RECORDED = Object.freeze({
         "tools/flyGfJumpFetch.mjs",
         "tools/flyGfTwoStepFetch.mjs",
         "tools/flyTasteFetch.mjs",
+        // 2026-12-30 -- stage 19d's registered run and its one reader, likewise; its gate is tools/ship/flyMeal-selfcheck.mjs. By name, by me.
+        "tools/flyMealRun.mjs",
         // 2026-12-30 -- stage 19c's registered run and its one reader, a command typed at a prompt, made once: what it exports is there for its own gate, tools/ship/flyTasteLoop-selfcheck.mjs. By name, by me.
         "tools/flyTasteLoop.mjs",
         "tools/flyTasteRun.mjs",
@@ -1087,6 +1091,8 @@ export const RECORDED = Object.freeze({
         "tools/ship/bomberSixAttackers.mjs",   // 2026-12-27 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberShipSights.mjs",   // 2026-12-25 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/bomberJet3Confirm.mjs",   // 2026-12-25 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        "tools/ship/battleshipRocksTwoEscorts.mjs",   // 2026-12-30 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
+        "tools/ship/battleshipRocksNine.mjs",   // 2026-12-30 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/battleshipRocksAlone.mjs",   // 2026-12-28 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/battleshipRocks.mjs",   // 2026-12-28 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
         "tools/ship/battleshipTwoShipsLeague.mjs",   // 2026-12-28 -- the same command, named by cliArgs-selfcheck's driven list as its siblings below
@@ -1131,6 +1137,7 @@ export const RECORDED = Object.freeze({
         "tools/flyGfJumpSweep.mjs",
         "tools/flyGfTwoStepFetch.mjs",
         "tools/flyGfTwoStepSweep.mjs",
+        "tools/flyMealRun.mjs",   // 2026-12-30: as in orphanUtils above
         "tools/flyTasteFetch.mjs",
         "tools/flyTasteLoop.mjs",   // 2026-12-30: as in orphanUtils above
         "tools/flyTasteRun.mjs",

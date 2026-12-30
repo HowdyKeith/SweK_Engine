@@ -7025,8 +7025,22 @@ export const NEXT_ROUNDS = [
         why: "They are the page's last choice for the guns without a fair fight, and its list points to the worst sight for them.",
     },
     {
+        id: "battleship-rocks-two-escorts",
+        blocker: "DONE -- read 2026-12-30 (docs/BATTLESHIP-ROCKS-TWO-ESCORTS.md, RESULT): valid; all twelve are fair, with at least 82 of 256 for each side from every start where 24 are needed; nine fights in ten have a winner; not shown that the escorts keep clear of the rocks, six of the twelve losing 41 to 57 of 2048 where 40 were allowed. On the page since 2026-12-30 (Keith: Yes): the twelve with the rocks on, two escorts beside one ship",
+        what: "With two escorts the page sets the attackers found fair in open space whether or not its rocks are on. In practice only 4 of the twelve pairs were fair with those among the rocks. A number that passed with room to spare was found for each.",
+        how: "Registered: 48 arms at 256 seeds, no engine or page change; whether each of the twelve is fair, whether the escorts keep clear of the rocks and whether nine fights in ten have a winner, by rules written first.",
+        why: "It is the last count of escorts beside one ship that has fair numbers in open space and none among the rocks.",
+    },
+    {
+        id: "battleship-rocks-nine",
+        blocker: "DONE -- read 2026-12-30 (docs/BATTLESHIP-ROCKS-NINE.md, RESULT): valid; nine are fair for both pairs, with at least 36 and 47 of 256 for each side from every start where 24 are needed; four fights in five have a winner. On the page since 2026-12-30 (Keith: Set nine on the page): nine for the two with the rocks on, one ship and no escort",
+        what: "Ten attackers were too many for these two pairs, by two or three wins in the swarm, and the page keeps eight for them, which practice found too few. Nine passed in practice, with 3 and 4 of 32 at the least.",
+        how: "Registered: 8 arms at 256 seeds, no engine or page change; whether each of the two is fair and whether four fights in five have a winner, by rules written first.",
+        why: "They are the two of the twelve that have no fair number for a ship alone among the rocks.",
+    },
+    {
         id: "battleship-rocks-alone",
-        blocker: "DONE -- read 2026-12-30 (docs/BATTLESHIP-ROCKS-ALONE.md, RESULT): valid; ten of the twelve are fair, one of them exactly at the limit (ten of the autopilot's against the hand gunner's rule, 24 of 256 in the swarm); ten of the shipped pilot's against the rule and ten of the autopilot's against the fruit fly are not (21 and 22 in the swarm, where 24 are needed); four fights in five have a winner. Proposed: the page sets the ten with the rocks on, one ship and no escort. Not on the page",
+        blocker: "DONE -- read 2026-12-30 (docs/BATTLESHIP-ROCKS-ALONE.md, RESULT): valid; ten of the twelve are fair, one of them exactly at the limit (ten of the autopilot's against the hand gunner's rule, 24 of 256 in the swarm); ten of the shipped pilot's against the rule and ten of the autopilot's against the fruit fly are not (21 and 22 in the swarm, where 24 are needed); four fights in five have a winner. On the page since 2026-12-30 (Keith: Yes): the ten with the rocks on, one ship and no escort; the two others have nine since docs/BATTLESHIP-ROCKS-NINE.md",
         what: "The page opens with one ship and no escort, and with its rocks on sets the attackers found fair in open space. In practice only 3 of the twelve pairs were fair with those among the rocks. A number that passed was found for each, six of them with little to spare.",
         how: "Registered: 48 arms at 256 seeds, no engine or page change; whether each of the twelve is fair and whether four fights in five have a winner, by rules written first.",
         why: "It is what a visitor meets who ticks the rocks box on the page as it opens.",
@@ -7308,7 +7322,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-voice-chat",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "DONE 2026-12-30 on claude/next-rounds: ui/townVoice.mjs, and a ball on each wrist in the headset. Never tried between two computers, with a real microphone or a real headset.",
         what: "Friends in Avatar Town talk to each other by voice, louder the closer they stand, and somebody in the headset can talk to Ada and Bo as well.",
         how: "Today friends type to each other (ui/townFriends.mjs, ai-bridge/routes/town.js), and typing is out of a headset's reach (ui/townHeadset.mjs says so). ui/screenLink.mjs already carries a picture with its sound straight from page to page, with a slower way through SweK where that is blocked: carry a microphone the same way, one to each friend. Give each voice a place in the town with the Web Audio panner and let it fade with distance. Ada and Bo listen through ui/talkAloud.mjs, which the chat's microphone button uses. The microphone is off until its owner turns it on, everybody can see whose is on, and one press ends it.",
         why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
@@ -7343,7 +7357,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-folk-remember-and-work-lamps",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "DONE 2026-12-30 on claude/next-rounds: world/townAsk.mjs, ui/townMinds.mjs. Never tried with a real lamp.",
         what: "Ada and Bo in Avatar Town remember you between visits, and work your real lamps when you ask: \"Ada, dim the living room\".",
         how: "Neither happens today. The avatar in the SweK chat has both patterns: ui/avatarMind.mjs keeps what was said (the owner sees it and can take it out), and ui/avatarActions.mjs turns a wish into one thing off a closed list. Lamps go through what the home wall already uses (world/townHome.mjs, ui/townHome.mjs), with its rules kept: locks, garage doors and alarms never appear, heaters ask twice, friends only where the owner has ticked it.",
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",
@@ -7357,7 +7371,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-news-on-tv",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "DONE 2026-12-30 on claude/next-rounds: ui/townNews.mjs. Never seen on a real TV.",
         what: "Ada and Bo read the news on Town TV: the latest release, the last test run and the weather.",
         how: "ui/townLines.mjs holds what they say and ui/townShow.mjs the programme; a news item is one more. The facts come from the engine's own records (docs/CHANGELOG.md, the last test run, /weather/forecast) and are filled into written lines, so that it needs no AI and invents nothing. On YouTube or Twitch, leave out the place the weather is for, and machines' names.",
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",

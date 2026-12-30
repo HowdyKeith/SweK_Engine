@@ -96,6 +96,11 @@ sec("2. THE GATHER'S RING, on node-webgpu with real compute (a wrapper logs when
         ok("ring is refused below 1, above 8, and not whole, by name, before anything is made", await rejectsWith(() => PG.createPageGather({ gpu: dev, lumaBuffer: luma, size: N, axes, P: P0, ring: 0, U: NU, M: NM }), /ring 0 -- a whole number from 1 to 8/) && await rejectsWith(() => PG.createPageGather({ gpu: dev, lumaBuffer: luma, size: N, axes, P: P0, ring: 9, U: NU, M: NM }), /ring 9/) && await rejectsWith(() => PG.createPageGather({ gpu: dev, lumaBuffer: luma, size: N, axes, P: P0, ring: 1.5, U: NU, M: NM }), /ring 1.5/));
         const g1 = await PG.createPageGather({ gpu: dev, lumaBuffer: luma, size: N, axes, P: P0, settings: S, U: NU, M: NM }), ref = await g1.frame();
         ok("ring 1 is today's gather: ring 1, frame() works, and submit then collect gives frame()'s words exactly", g1.ring === 1 && same(await g1.collect(await g1.submit()), ref) && g1.pending() === 0);
+        {   // 2026-12-30: the rain garden's page sends its second frame while the first one's error check is still out; both were given the same slot and the page stopped. SABOTAGED: the slot taken after the check again -> red by this name.
+            const two = await PG.createPageGather({ gpu: dev, lumaBuffer: luma, size: N, axes, P: P0, settings: S, ring: 2, U: NU, M: NM }), t = await Promise.allSettled([two.submit(), two.submit()]), good = t.every((x) => x.status === "fulfilled");
+            const got = good ? await Promise.all(t.map((x) => two.collect(x.value))) : [];
+            ok("!! two first frames sent at once, neither waited for, each get a slot of their own and the same answer as a frame alone", good && t[0].value.slot !== t[1].value.slot && got.every((v) => v.length === ref.length && v.every((x, i) => Object.is(x, ref[i]))), t.map((x) => x.reason?.message || "slot " + x.value.slot).join(" | ")); two.destroy();
+        }
         const g = await PG.createPageGather({ gpu: gdev, lumaBuffer: luma, size: N, axes, P: P0, settings: S, ring: 2, U: NU, M: NM });
         const staging = [];
         log.length = 0; const t0 = await g.submit(); const afterSubmit = log.slice();

@@ -1,6 +1,6 @@
 // WebGLEngine/ai-bridge/tools/roundhouseRoutes-selfcheck.mjs -- UNNUMBERED (the version is chosen at ship time)
 //
-// Run: node ai-bridge/tools/roundhouseRoutes-selfcheck.mjs      (~10 s: it boots the REAL server)
+// Run: node ai-bridge/tools/roundhouseRoutes-selfcheck.mjs      (~3-10 s: it boots the REAL server)
 //
 // THE ROUTES THAT WERE ANSWERED BY THE WRONG BRIDGE. Keith's rig, physics-lab.html: "roundhouse/lab-scenes: Failed to load resource: 404" and the "Initiate AI workers" button "not doing anything".
 // The cause was not in the page. ai-bridge/server.js asks roundhouseBridge.owns(req.url) at the top of its router, and owns() said yes to ALL of /roundhouse/; fingerprintBridge.js, which defines

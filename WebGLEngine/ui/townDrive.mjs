@@ -49,6 +49,8 @@ export async function createTownDrive({ scene, loader, board, button, data, dark
         hide(yes) { if (!on) car.pivot.visible = !yes; },
         /** Somebody on foot who stands in a car of this page's or a friend's: which way out, or null. */
         out(b) { for (const c of [...(car.pivot.visible ? [car] : []), ...(rival ? [rival] : []), ...[...friends.values()].map((f) => f.car).filter(Boolean)]) { const by = aside(b, c, BOX); if (by) return by; } return null; },
+        /** The cars that stand still, for whoever looks for a way round them: circles { x, z, r }. */
+        stands: () => [...(car.pivot.visible && !on ? [car] : []), ...[...friends.values()].map((f) => f.car).filter((c) => c && !(Math.abs(c.speed || 0) > 0.3))].flatMap((c) => [-0.9, 0, 0.9].map((k) => ({ x: c.x + k * Math.sin(c.head), z: c.z + k * Math.cos(c.head), r: 1.5 }))),
         cars: () => [...friends.values()].map((f) => f.car).filter(Boolean).map((c) => ({ x: c.x, z: c.z, y: 0, wide: SIZE.wide })),
         hint: (me) => trouble && canEnter(me, car) ? trouble : on ? (starting ? "The engine is starting\u2026" : drive && drive.held ? "The car stops by itself for whoever is in the way. Back up, or steer round them." : drive && drive.state === "race" ? "R starts again. Press Enter to get out." : "Up drives, down brakes and backs, left and right steer. R races the fly\u2019s brain. Press Enter to get out.") : canEnter(me, car) ? "The green car. Press Enter, or tap, to drive it." : "",
     }; return api;

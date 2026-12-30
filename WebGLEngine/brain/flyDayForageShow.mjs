@@ -5,11 +5,11 @@
 "use strict";
 import { DAY_FORAGE, badAt } from "./flyDayForage.mjs";
 
-export const SHOW = Object.freeze({ ink: "#dbe6f5", dim: "#7e93ad", edge: "#243247", fly: "#8fd0ff", door: "#7cdb8a", bad: "#ff6b6b", ppl1: "#ff8a7a", pam: "#7cdb8a", other: "#7e93ad", bg: "#05070b",
+export const SHOW = Object.freeze({ ink: "#dbe6f5", dim: "#7e93ad", edge: "#243247", fly: "#8fd0ff", door: "#7cdb8a", bad: "#ff6b6b", ppl1: "#ff8a7a", pam: "#7cdb8a", other: "#7e93ad", bg: "#05070b", meal: "#ffb454",
     flower: Object.freeze(["#c9a2ff", "#ffd27a"]) });
 const FONT = "11px system-ui,sans-serif";
 
-/** The ground from above. s: { trail ([[x, y] cm]), x, y, hx, hy, bad (the bad flower before the swap), t (the visit), flower (where it is going), phase, ev ({ kind, go, us } of the last event) }. */
+/** The ground from above. s: { trail ([[x, y] cm]), x, y, hx, hy, bad (the bad flower before the swap), t (the visit), flower (where it is going), phase, ev ({ kind, go, us } of the last event), meal (brain/flyMeal.createMeal's, or null) }. */
 export function drawForageTop(g, s) {
     const W = g.canvas.width, H = g.canvas.height, xs = [-3.6, 3.6], ys = [-0.8, 3.7], k = Math.min((W - 20) / (xs[1] - xs[0]), (H - 56) / (ys[1] - ys[0]));
     const X = (x) => W / 2 + k * x, Y = (y) => H - 40 - k * (y - ys[0]);
@@ -30,7 +30,9 @@ export function drawForageTop(g, s) {
     if (tr.length > 1) { g.strokeStyle = SHOW.fly; g.globalAlpha = 0.45; g.lineWidth = 1; g.beginPath(); g.moveTo(X(tr[0][0]), Y(tr[0][1])); for (const [x, y] of tr) g.lineTo(X(x), Y(y)); g.stroke(); g.globalAlpha = 1; }
     const fx = X(s.x), fy = Y(s.y), a = Math.atan2(-(s.hy || 0), s.hx || 0);
     g.fillStyle = SHOW.fly; g.beginPath(); g.moveTo(fx + 8 * Math.cos(a), fy + 8 * Math.sin(a)); g.lineTo(fx + 5 * Math.cos(a + 2.4), fy + 5 * Math.sin(a + 2.4)); g.lineTo(fx + 5 * Math.cos(a - 2.4), fy + 5 * Math.sin(a - 2.4)); g.closePath(); g.fill();
-    const say = { walk: `walking to odour ${s.flower === 0 ? "A" : "B"}`, in: "landing", feed: "fed: feeding", done: "the day's foraging is over" }[s.phase] || "";
+    if (s.meal && s.meal.out && s.phase === "feed") { const u = Math.cos(a), w = Math.sin(a); g.strokeStyle = SHOW.meal; g.lineWidth = 2.5; g.beginPath(); g.moveTo(fx + 8 * u, fy + 8 * w); g.lineTo(fx + 15 * u, fy + 15 * w); g.stroke(); g.lineWidth = 1; g.fillStyle = SHOW.meal; g.beginPath(); g.arc(fx + 16 * u, fy + 16 * w, 2.5, 0, 2 * Math.PI); g.fill(); }
+    if (s.meal) { g.font = FONT; g.fillStyle = SHOW.dim; g.fillText("how full it is", W - 118, 14); g.strokeStyle = SHOW.edge; g.strokeRect(W - 118.5, 19.5, 108, 7); g.fillStyle = SHOW.meal; g.fillRect(W - 118, 20, 107 * s.meal.full, 6); }
+    const say = { walk: `walking to odour ${s.flower === 0 ? "A" : "B"}`, in: "landing", feed: s.meal ? (s.meal.out ? "fed: its proboscis is out" : "fed: it tastes sugar") : "fed: feeding", done: "the day's foraging is over" }[s.phase] || "";
     const last = s.ev ? (s.ev.kind === "land" ? (s.ev.us < 0 ? "punished: leaving" : "fed") : s.ev.go ? "smelled it: lands" : "smelled it: turns away") : "";
     g.fillStyle = SHOW.ink; g.font = FONT; g.fillText(`visit ${Math.min(s.t + 1, DAY_FORAGE.visits)} of ${DAY_FORAGE.visits}${s.t >= DAY_FORAGE.swapAt ? " (after the swap)" : ""}`, 8, 14);
     g.fillStyle = SHOW.dim; g.fillText(say + (last ? `; last: ${last}` : ""), 8, 28);

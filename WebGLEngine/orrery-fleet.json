@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "04726c7f0d72b833f7e422758d0038fa3191dbd3",
+ "head": "b82b8e29d5fd9e53db5c6af357fad92d36c44c06",
  "bodies": {
   "abyssal-garden": [
    {
@@ -197,7 +197,7 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 87308,
+    "bytes": 93298,
     "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
@@ -282,7 +282,7 @@
    },
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
-    "bytes": 48747,
+    "bytes": 48942,
     "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
@@ -297,7 +297,7 @@
    },
    {
     "path": "tools/ship/townTv-selfcheck.mjs",
-    "bytes": 69397,
+    "bytes": 70997,
     "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
@@ -376,7 +376,7 @@
    },
    {
     "path": "tools/ship/flyRide-selfcheck.mjs",
-    "bytes": 22545,
+    "bytes": 23247,
     "sha": "19f42058f5d3023bb71e3e13de2a64bd477578ce"
    },
    {
@@ -817,7 +817,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89692,
+    "bytes": 90697,
     "sha": "beda10255acd482539843d0ff2ebe1952259f382"
    }
   ],
@@ -829,7 +829,7 @@
    },
    {
     "path": "tools/ship/headToHead142-selfcheck.mjs",
-    "bytes": 15622,
+    "bytes": 15642,
     "sha": "7aeb566889e0ebad15bd9985735a34f7721af090"
    }
   ],
@@ -959,7 +959,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89692,
+    "bytes": 90697,
     "sha": "beda10255acd482539843d0ff2ebe1952259f382"
    }
   ],
@@ -1030,6 +1030,11 @@
     "sha": "69ade2f9818b60043c833ceae314ecf4ceeca477"
    },
    {
+    "path": "brain/flyMeal.mjs",
+    "bytes": 6569,
+    "sha": null
+   },
+   {
     "path": "brain/flySteering-selfcheck.mjs",
     "bytes": 25896,
     "sha": "3c0a92b61c64888952aec42a2a93c9a2a980f32e"
@@ -1096,17 +1101,17 @@
    },
    {
     "path": "fly-day.html",
-    "bytes": 68334,
+    "bytes": 69783,
     "sha": "7f2019f14d53274b18ac3ca6dd7d6d21f5867834"
    },
    {
     "path": "rain-garden-flight.html",
-    "bytes": 14784,
+    "bytes": 16010,
     "sha": "35ddacb944631ae4d9a5e9d17d5d9823c62aff58"
    },
    {
     "path": "rain-garden.html",
-    "bytes": 31435,
+    "bytes": 31454,
     "sha": "396155eaff86eacec6e8546c3f3413f17ce1cc66"
    },
    {
@@ -1180,6 +1185,16 @@
     "sha": "b165afd41ca72d47bd946bd44dc83e5e88f5ade0"
    },
    {
+    "path": "tools/flyMealCut.mjs",
+    "bytes": 2977,
+    "sha": null
+   },
+   {
+    "path": "tools/flyMealRun.mjs",
+    "bytes": 6572,
+    "sha": null
+   },
+   {
     "path": "tools/flyTasteLoop.mjs",
     "bytes": 8291,
     "sha": "8b4ef9111b5e310ce1bf8a6636f30bff5d519376"
@@ -1241,7 +1256,7 @@
    },
    {
     "path": "tools/ship/flyDayCpuDay-selfcheck.mjs",
-    "bytes": 76552,
+    "bytes": 77139,
     "sha": "416cb66ee4c788cf9bdf896af94dc21708e5be4d"
    },
    {
@@ -1308,6 +1323,11 @@
     "path": "tools/ship/flyJoOut-selfcheck.mjs",
     "bytes": 72525,
     "sha": "323a8fbbf503d0f121300561e745232fa0ed7739"
+   },
+   {
+    "path": "tools/ship/flyMeal-selfcheck.mjs",
+    "bytes": 10677,
+    "sha": null
    },
    {
     "path": "tools/ship/flyMirror-selfcheck.mjs",
@@ -1697,7 +1717,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89692,
+    "bytes": 90697,
     "sha": "beda10255acd482539843d0ff2ebe1952259f382"
    },
    {
@@ -1781,7 +1801,7 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 87308,
+    "bytes": 93298,
     "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
@@ -1991,7 +2011,7 @@
    },
    {
     "path": "main.js",
-    "bytes": 3909877,
+    "bytes": 3913808,
     "sha": "3fefa132d4d2da50a1fd68bd32cb04112c9f97a8"
    },
    {
@@ -2216,7 +2236,7 @@
    },
    {
     "path": "space-battleship.html",
-    "bytes": 118374,
+    "bytes": 119470,
     "sha": "c7e7ff458d9cf70e15604f669898771340bec314"
    },
    {
@@ -2406,7 +2426,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89692,
+    "bytes": 90697,
     "sha": "beda10255acd482539843d0ff2ebe1952259f382"
    },
    {
@@ -2531,7 +2551,7 @@
    },
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
-    "bytes": 48747,
+    "bytes": 48942,
     "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
@@ -3065,7 +3085,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89692,
+    "bytes": 90697,
     "sha": "beda10255acd482539843d0ff2ebe1952259f382"
    },
    {
@@ -3146,7 +3166,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89692,
+    "bytes": 90697,
     "sha": "beda10255acd482539843d0ff2ebe1952259f382"
    },
    {
@@ -3240,7 +3260,7 @@
    },
    {
     "path": "tools/ship/townTv-selfcheck.mjs",
-    "bytes": 69397,
+    "bytes": 70997,
     "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
