@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/hdrCost-selfcheck.mjs",
- "at": "2026-12-26",
+ "at": "2026-12-30",
  "tables": [
   {
    "title": "mean halo by source peak, at each bloom buffer format",
