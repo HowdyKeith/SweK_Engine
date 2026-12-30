@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="demo:title" content="The Flying Fly">
+<meta name="demo:desc" content="Watch a fly find a scent on the wing. It flies up the wind when it smells the flower, sweeps from side to side when it loses it, and finds its way round a swaying birch with its own two eyes. A map shows the drifting scent and the way it took. Compare the newest fly with the first one in the same garden. Needs WebGPU.">
+<title>SweK The Flying Fly</title>
+<!-- rain-garden-flight.html -- 2026-12-29 -- THE FLY OF STAGES 14b TO 14j (brain/flySurge.mjs), TO WATCH. Until now it flew in test runs only. Keith: "Put the improved fly in the rain garden page"; that page is the garden chat's, so this is one of its own.
+     The garden, its loop and the eyes are the rain garden's (brain/flyRainLife.mjs, brain/flyRainCard.mjs), set as the registered flights had them (brain/flySurgeRuns.mjs). The flower in the picture is for you: the fly does not see it, it smells it.
+     Gate: tools/ship/flyFlightPage-selfcheck.mjs. -->
+<style>
+  :root { --ink:#dbe6f5; --dim:#9dadc4; --edge:#243247; --bg:#080b11; --panel:#0d131d; --blue:#8fd0ff; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui,sans-serif; }
+  header { padding:14px 18px 4px; } h1 { margin:0; font-size:20px; font-weight:650; } header p { margin:4px 0 0; color:var(--dim); max-width:74ch; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:14px; padding:10px 18px 24px; align-items:start; }
+  #out { display:block; width:100%; aspect-ratio:16/10; border:1px solid var(--edge); border-radius:10px; background:#05070b; cursor:grab; touch-action:none; }
+  #doing { margin:10px 0 0; font-size:17px; min-height:1.5em; } .row { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin-top:10px; } .row label { display:flex; gap:8px; align-items:center; min-height:44px; }
+  button, select { background:#16202e; color:var(--ink); border:1px solid #33465f; border-radius:8px; padding:0 14px; min-height:44px; font:inherit; cursor:pointer; } button:hover { background:#1e2b3d; } button:disabled { opacity:.45; cursor:default; }
+  button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline:2px solid var(--blue); outline-offset:2px; } input[type=checkbox] { width:18px; height:18px; accent-color:var(--blue); } a { color:var(--blue); }
+  aside section { background:var(--panel); border:1px solid var(--edge); border-radius:10px; padding:10px 12px; margin-bottom:12px; } h2 { margin:0 0 6px; font-size:14px; font-weight:650; } aside p { margin:6px 0 0; color:var(--dim); font-size:13px; } aside canvas { display:block; width:100%; }
+  #stop { margin:10px 18px; padding:12px 14px; border:1px solid #6b4a1f; border-radius:10px; background:#1d150b; color:#ffdca8; } [hidden] { display:none !important; }
+  @media (max-width:900px) { main { grid-template-columns:minmax(0,1fr); padding:10px 12px 20px; } }
+</style>
+</head>
+<body>
+<header><h1>The flying fly</h1><p>It smells a flower somewhere up the wind, and a birch stands in the way. <a href="/rain-garden.html">The rain garden</a> has the rest: rain, the pond and a fly that walks.</p></header>
+<p id="stop" role="alert" hidden></p>
+<main>
+  <div>
+    <canvas id="out" role="img" aria-label="The garden, seen from behind the fly"></canvas>
+    <p id="doing" role="status">The garden is growing.</p>
+    <div class="row">
+      <label>Fly <select id="fly"></select></label>
+      <button id="again" type="button">Same garden again</button><button id="next" type="button">Another garden</button><button id="pause" type="button">Pause</button>
+      <label><input id="auto" type="checkbox" checked> Go on by itself</label>
+    </div>
+    <p id="rate" style="color:var(--dim);font-size:13px;margin:8px 0 0"></p>
+  </div>
+  <aside>
+    <section><h2>From above</h2><canvas id="map" width="752" height="640" role="img" aria-label="Map of the garden: the flower, its scent, the birch and the way of the fly"></canvas><p>The wind blows downwards. The haze is the scent, which the fly meets only in snatches. The green ring is the birch.</p></section>
+    <section><h2>What it sees</h2><canvas id="eye" width="1068" height="550" role="img" aria-label="Both eyes of the fly, a spot for every lens"></canvas></section>
+    <section><h2>So far</h2><p id="tally">No flight has ended yet.</p></section>
+  </aside>
+</main>
+<script type="module">
+import { requestDevice } from "/gfx/device.js";
+import * as F from "/brain/flyEyeView.mjs";
+import * as M from "/brain/flyEmdLplc2Gf.mjs";
+import * as L from "/brain/flyRainLife.mjs";
+import { createRainEye } from "/brain/flyRainCard.mjs";
+import { createTreeAhead } from "/world/treeAhead.mjs";
+import { pageEyes } from "/brain/flyBothEyes.mjs";
+import { cameraFrame } from "/render/rainGardenGpu.mjs";
+import { nearestPart } from "/brain/flyFlight.mjs";
+import { createSurger, SURGE } from "/brain/flySurge.mjs";
+import { SURGE_RUNS, layOut } from "/brain/flySurgeRuns.mjs";
+import { FLIGHT_RUNS } from "/brain/flyFlightRuns.mjs";
+import { FLOWN, saysOf, tallyOf, toMap } from "/ui/flyFlightView.mjs";
+const $ = (id) => document.getElementById(id), out = $("out"), stop = (why) => { $("stop").textContent = why; $("stop").hidden = !why; for (const b of document.querySelectorAll("main button, main input, main select")) b.disabled = true; };
+const load = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`The page could not load ${url} (${r.status}).`); return r.json(); };
+for (const [id, name] of FLOWN) $("fly").append(new Option(name, id));
+const cam = { turn: 0, tilt: 0.1, far: 11, at: null }, ends = [], asked = new URLSearchParams(location.search), given = asked.get("seed"); let seed = /^\d{1,6}$/.test(given || "") ? +given : 1 + Math.floor(Math.random() * 99999), paused = false, over = null, life = null, fly = null, plan = null, way = [], world = {}, seen = null, alarm = 0, marks = [], last = performance.now(), busy = false;
+if (FLOWN.some(([id]) => id === asked.get("fly"))) $("fly").value = asked.get("fly");
+out.addEventListener("pointerdown", (e) => { out.setPointerCapture(e.pointerId); const x0 = e.clientX, y0 = e.clientY, a = cam.turn, b = cam.tilt; out.onpointermove = (m) => { cam.turn = a - (m.clientX - x0) * 0.006; cam.tilt = Math.min(1.4, Math.max(-0.3, b + (m.clientY - y0) * 0.005)); }; out.onpointerup = out.onpointercancel = () => { out.onpointermove = null; }; });
+out.addEventListener("wheel", (e) => { e.preventDefault(); cam.far = Math.min(300, Math.max(5, cam.far * Math.exp(e.deltaY * 0.001))); }, { passive: false });
+try {
+  if (!navigator.gpu) { const P = await import("/ui/webgpuProbe.mjs"), why = P.describeWebGPU({ navigator, isSecureContext: window.isSecureContext, location }); P.showOriginBanner(why); throw new Error(why.reason === "insecure-origin" ? why.message : "This page draws with WebGPU, and this browser does not have it. A current Chrome, Edge or Safari does."); }
+  const off = document.createElement("canvas"); off.width = off.height = 16; const dev = await requestDevice(off, { backend: "webgpu", offscreen: true }), gpu = dev.gpu; if (!gpu) throw new Error("This page draws with WebGPU. This browser has it, but found no graphics card it can use for it.");
+  const ctx = out.getContext("webgpu"), format = navigator.gpu.getPreferredCanvasFormat(); ctx.configure({ device: gpu, format, alphaMode: "opaque" }); gpu.addEventListener("uncapturederror", (e) => { paused = true; stop("The graphics card reported an error: " + e.error.message.slice(0, 300)); });
+  const units = M.latticeUnits(await load("/vendor/male-cns/giant-fiber-visual-retinotopy.json"), { side: "R" }).units, { eye, map, wide, left } = pageEyes(await load("/brain/flyLatticeCalibration48Run.json")), card = await createRainEye({ gpu, eye }), lenses = eye.n / 2, places = L.cellPlaces({ ...eye, n: lenses }, F.azelOf, F.tangentBasis);
+  let thread = null; try { thread = new Worker("/world/treeAheadWorker.mjs", { type: "module", name: "birch" }); } catch { /* the page works the birch out itself */ } const trees = createTreeAhead(thread);
+  /** What you see: from behind it, higher up; the camera swings after it, so that a quick turn is seen as one. */
+  const frame = (P) => { const w = [-P.f[0], -P.f[2]], a = Math.atan2(w[1], w[0]); cam.at = cam.at === null ? a : cam.at + Math.atan2(Math.sin(a - cam.at), Math.cos(a - cam.at)) * 0.05; const t = cam.at + cam.turn, c = Math.cos(cam.tilt); return cameraFrame([P.eye[0] + cam.far * c * Math.cos(t), Math.max(0.6, P.eye[1] + cam.far * Math.sin(cam.tilt)), P.eye[2] + cam.far * c * Math.sin(t)], P.eye, 48, out.width / out.height); };
+  const flower = () => [{ c: [plan.source[0], SURGE.high - 2, plan.source[1]], r: 3.4, colour: [0.95, 0.62, 0.14], shine: 0.2 }];   // one ball: the garden draws six bodies at the most, and five are the fly
+  const values = ({ P, world: w, opts, held }, draw) => card.values(P, world = w, opts, draw ? (enc) => card.garden.encodeView(enc, ctx.getCurrentTexture().createView(), format, frame(P), out.height, { ...opts, flash: held, gain: 1, bodies: [...L.flyBodies(P, performance.now() < alarm), ...flower()] }) : null);
+  function begin(n) {
+    seed = n; over = null; way = []; seen = null; cam.at = null; marks = []; life = L.createRainLife({ units, map, wide, left, trees, values, seed, shadeHere: true });
+    life.setWind(SURGE.wind); life.setTree(true); life.setCover(FLIGHT_RUNS.cover); life.setPond(true); life.setWide(true); life.setLeft(true); life.setCalm(true); life.setRain(0);
+    plan = layOut(seed, life.state.tree); fly = createSurger({ ...plan, nose: $("fly").value, eye }); life.setGuest(fly); $("next").disabled = $("again").disabled = false; scent.at = -1;
+  }
+  let wish = null; $("next").onclick = () => { wish = seed + 1; }; $("again").onclick = $("fly").onchange = () => { wish = seed; }; $("pause").onclick = () => { paused = !paused; $("pause").textContent = paused ? "Go on" : "Pause"; marks = []; };
+  const mapC = $("map").getContext("2d"), scent = { c: document.createElement("canvas"), at: -1 }; scent.c.width = 94; scent.c.height = 80;
+  function paintMap() {
+    const W = 752, H = 640, S = fly.S, t = life.state.t, k = toMap(1, 0).y - toMap(0, 0).y; mapC.fillStyle = "#0d131d"; mapC.fillRect(0, 0, W, H);
+    if (t - scent.at > 0.1 || scent.at < 0) { scent.at = t; const g = scent.c.getContext("2d"), im = g.createImageData(94, 80); for (let j = 0; j < 80; j++) for (let i = 0; i < 94; i++) { const { x, y } = toMap.back(8 * i + 4, 8 * j + 4), s = fly.plume.at(x, y, t), o = 4 * (j * 94 + i); im.data[o] = 190; im.data[o + 1] = 150; im.data[o + 2] = 240; im.data[o + 3] = s > SURGE.faint ? Math.min(210, 60 + 55 * Math.log10(s / SURGE.faint)) : 0; } g.putImageData(im, 0, 0); } mapC.drawImage(scent.c, 0, 0, W, H);
+    const dot = (x, y, r, col, line) => { const p = toMap(x, y); mapC.beginPath(); mapC.arc(p.x, p.y, r, 0, 6.2832); if (line) { mapC.strokeStyle = col; mapC.lineWidth = line; mapC.stroke(); } else { mapC.fillStyle = col; mapC.fill(); } };
+    dot(SURGE_RUNS.trunk, 0, 38 * k, "#7ecb7a", 3); dot(SURGE_RUNS.trunk, 0, 5, "#7ecb7a"); dot(0, 0, 11, "#ffd27a"); mapC.strokeStyle = "#8fd0ff"; mapC.lineWidth = 3; mapC.beginPath(); way.forEach((p, i) => { const q = toMap(...p); mapC[i ? "lineTo" : "moveTo"](q.x, q.y); }); mapC.stroke(); dot(S.x, S.y, 8, "#ffffff"); mapC.fillStyle = "#c3d0e2"; mapC.font = "22px system-ui,sans-serif"; const f = toMap(0, 0); mapC.fillText("flower", f.x + 18, f.y + 7); mapC.fillRect(W - 30 - 20 * k, H - 24, 20 * k, 3); mapC.fillText("20 cm", W - 30 - 20 * k, H - 34);
+  }
+  const eyeC = $("eye").getContext("2d"), paintEye = (v) => { const W = 1068, H = 550; eyeC.fillStyle = "#0d131d"; eyeC.fillRect(0, 0, W, H); for (let c = 0; c < v.length; c++) { const right = c < lenses, [x, y] = places[right ? c : c - lenses], g = Math.round(255 * Math.min(1, Math.max(0, v[c]))); eyeC.fillStyle = `rgb(${g},${g},${g})`; eyeC.beginPath(); eyeC.arc(W / 2 + (right ? 1 : -1) * (W / 4 + 3 * (x - 8.35)), H / 2 + 3 * (2.3 - y), 8, 0, 6.2832); eyeC.fill(); } };
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1), w = Math.max(16, Math.round(out.clientWidth * d)), h = Math.max(16, Math.round(out.clientHeight * d)); if (out.width !== w || out.height !== h) { out.width = w; out.height = h; } };
+  const pace = L.createPace(); let turns = 0;
+  /** After every step: whether the flight is over, by the rules of the registered flights. */
+  function judge() { const S = fly.S; if (over) return; const p = way[way.length - 1]; if (!p || Math.hypot(p[0] - S.x, p[1] - S.y) > 1) way.push([S.x, S.y]); if (S.turns.length !== turns) { turns = S.turns.length; if (turns && S.turns[turns - 1][1] === "alarm") alarm = performance.now() + 700; }
+    const how = S.found !== null ? "found" : world.tree && nearestPart(world.tree, life.state.P.eye) < SURGE_RUNS.touch ? "touched" : S.k >= 6000 ? "lost" : null; if (how) { over = { how, t: S.k / 100, at: performance.now() }; ends.push({ seed, fly: $("fly").value, how, t: over.t }); $("tally").textContent = tallyOf(ends); } }
+  const tick = async () => {
+    requestAnimationFrame(tick); const now = performance.now(), gone = Math.min(0.1, (now - last) / 1000); last = now; if (busy) { pace.wait(gone); return; } if (wish !== null) { const n = wish; wish = null; begin(n); } if (paused) return; if (over) { if ($("auto").checked && now - over.at > 3500) begin(seed + 1); return; }
+    const n = pace.due(gone); if (!n) return; busy = true; size();
+    try { for (let i = 0; i < n && !over; i++) { const rec = await life.step(i === n - 1); seen = L.holdEye(seen, rec.values, rec.held); judge(); } if (seen) paintEye(seen); paintMap(); $("doing").textContent = saysOf(fly.S, over); marks.push([performance.now(), life.state.t]); while (marks.length > 2 && marks[marks.length - 1][0] - marks[0][0] > 2000) marks.shift(); const a = marks[0], z = marks[marks.length - 1], r = z[0] - a[0] > 300 ? 1000 * (z[1] - a[1]) / (z[0] - a[0]) : null; $("rate").textContent = `Garden ${seed}, ${life.state.t.toFixed(1)} s${r === null ? "" : r > 0.93 ? ", at real speed" : `, at ${r < 0.1 ? (100 * r).toFixed(1) : Math.round(100 * r)}% of real speed`}`; window.flyFlight = { seed, fly: $("fly").value, k: fly.S.k, mode: fly.S.mode, x: fly.S.x, y: fly.S.y, turns: fly.S.turns.length, over, ends }; }
+    catch (e) { paused = true; stop("The garden stopped: " + String(e.message).slice(0, 300)); } busy = false;
+  };
+  begin(seed); requestAnimationFrame(tick);
+} catch (e) { stop(String(e.message)); }
+</script>
+</body>
+</html>
