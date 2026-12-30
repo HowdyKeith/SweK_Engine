@@ -805,8 +805,18 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // looked for. A dependant by the substring rule's own test, the same kind as the three citations above, and listed because the fleet counts it.
     // UNNUMBERED (the fish round) -- 10 -> 11: tools/fishCircuit-selfcheck.mjs READS vendor/male-cns/giant-fiber-circuit.json, to hold that the vendored fish circuit has the fly circuit file's shape (the keys the baker reads); a real reader, and the only new one.
     "male-cns": Object.freeze([
-        // 2026-12-29 (the chats' work merged for a test version): by name, off the gate.
-        "tools/ship/flyHard-selfcheck.mjs",
+        // 2026-12-30 -- 86 -> 88: rain-garden-flight.html READS vendor/male-cns/giant-fiber-visual-retinotopy.json (the
+        // flying fly's page), and tools/flyTasteLoop.mjs READS vendor/male-cns/taste-circuit.json (stage 19c's runner,
+        // committed before its run, section 41). Both by the joined-path rule, not the substring one. Named by the gate.
+        // *** AND THE RECORDED COUNT WAS RIGHT BY ACCIDENT, WHICH HID ONE OF THEM. *** The 2026-12-29 merge re-added
+        // tools/ship/flyHard-selfcheck.mjs at the top of this list -- "by name, off the gate" -- while the 2026-12-27
+        // batch below already held it from its own 83 -> 84 bump. So this array carried 87 entries for 86 DISTINCT
+        // paths. dependantsOf() returns distinct paths and EJECTA_BASELINE reads the array's LENGTH, so 87 against a
+        // scan of 88 read as one arrival when it was two arrivals and a duplicate, and orreryFleet-selfcheck -- which
+        // is over the sweep's line and so runs at no ship step -- reported the net 1 as "fleet 88, baseline 87". The
+        // duplicate is dropped here, so the length and the distinct count are one number again.
+        "rain-garden-flight.html",
+        "tools/flyTasteLoop.mjs",
         "ai-bridge/subAquariumBridge-selfcheck.mjs",
         "ai-bridge/subAquariumBridge.js",
         "brain/gunnerPolicy-selfcheck.mjs",
