@@ -1,0 +1,682 @@
+{
+ "card": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "args": [
+  "--enable-unsafe-webgpu",
+  "--use-angle=d3d11",
+  "--enable-webgl",
+  "--ignore-gpu-blocklist"
+ ],
+ "speed": [
+  {
+   "view": "standing on the ground",
+   "radius": 7,
+   "w": 1920,
+   "h": 1080,
+   "unbuilt": 0,
+   "plain": {
+    "half": 6.3,
+    "threeIn4": 7.3,
+    "slowest": 10,
+    "frames": 360
+   },
+   "hills": {
+    "half": 6.4,
+    "threeIn4": 6.9,
+    "slowest": 9.3,
+    "frames": 360
+   },
+   "hills and trees": {
+    "half": 9.2,
+    "threeIn4": 10.8,
+    "slowest": 14.8,
+    "frames": 360
+   }
+  },
+  {
+   "view": "from a hill",
+   "radius": 7,
+   "w": 1920,
+   "h": 1080,
+   "unbuilt": 0,
+   "plain": {
+    "half": 13.3,
+    "threeIn4": 13.8,
+    "slowest": 17.4,
+    "frames": 360
+   },
+   "hills": {
+    "half": 14,
+    "threeIn4": 14.8,
+    "slowest": 17.7,
+    "frames": 360
+   },
+   "hills and trees": {
+    "half": 13.7,
+    "threeIn4": 14.4,
+    "slowest": 19,
+    "frames": 360
+   }
+  },
+  {
+   "view": "from high up",
+   "radius": 7,
+   "w": 1920,
+   "h": 1080,
+   "unbuilt": 0,
+   "plain": {
+    "half": 10,
+    "threeIn4": 10.7,
+    "slowest": 13.9,
+    "frames": 360
+   },
+   "hills": {
+    "half": 10.6,
+    "threeIn4": 11.2,
+    "slowest": 14.6,
+    "frames": 360
+   },
+   "hills and trees": {
+    "half": 10.8,
+    "threeIn4": 11.6,
+    "slowest": 14.5,
+    "frames": 360
+   }
+  }
+ ],
+ "scans": [
+  {
+   "backend": "webgl2",
+   "count": 50000,
+   "frameMs": 2.5855250593314545,
+   "gpuMs": 1.58,
+   "error": null
+  },
+  {
+   "backend": "webgl2",
+   "count": 500000,
+   "frameMs": 15.438112489966079,
+   "gpuMs": 20.995,
+   "error": null
+  },
+  {
+   "backend": "webgpu",
+   "count": 500000,
+   "frameMs": 0.3890471483585965,
+   "gpuMs": null,
+   "error": null
+  }
+ ],
+ "demos": [
+  {
+   "id": "demo:ai_chain",
+   "ms": 3256,
+   "edges": 4802,
+   "bad": false
+  },
+  {
+   "id": "demo:ai_pipeline_bench",
+   "ms": 3307,
+   "edges": 5141,
+   "bad": false
+  },
+  {
+   "id": "demo:alert_wave",
+   "ms": 3611,
+   "edges": 88201,
+   "bad": false
+  },
+  {
+   "id": "demo:alien_patrol",
+   "ms": 3524,
+   "edges": 73395,
+   "bad": false
+  },
+  {
+   "id": "demo:alien_swarm",
+   "ms": 3284,
+   "edges": 5551,
+   "bad": false
+  },
+  {
+   "id": "demo:ant_colony",
+   "ms": 3409,
+   "edges": 2212,
+   "bad": false
+  },
+  {
+   "id": "demo:aquarium",
+   "ms": 3641,
+   "edges": 15496,
+   "bad": false
+  },
+  {
+   "id": "demo:aquarium_file",
+   "ms": 3268,
+   "edges": 7046,
+   "bad": false
+  },
+  {
+   "id": "demo:architecture",
+   "ms": 25193,
+   "edges": 0,
+   "bad": false
+  },
+  {
+   "id": "demo:asset_pipeline",
+   "ms": 3335,
+   "edges": 1445,
+   "bad": false
+  },
+  {
+   "id": "demo:asteroids",
+   "ms": 3376,
+   "edges": 492,
+   "bad": false
+  },
+  {
+   "id": "demo:audio_lab",
+   "ms": 3296,
+   "edges": 4963,
+   "bad": false
+  },
+  {
+   "id": "demo:bitcoin_miner",
+   "ms": 3293,
+   "edges": 2236,
+   "bad": false
+  },
+  {
+   "id": "demo:blank_sandbox",
+   "ms": 3505,
+   "edges": 123292,
+   "bad": false
+  },
+  {
+   "id": "demo:boids",
+   "ms": 3572,
+   "edges": 615,
+   "bad": false
+  },
+  {
+   "id": "demo:boids_file",
+   "ms": 3345,
+   "edges": 2910,
+   "bad": false
+  },
+  {
+   "id": "demo:bot_voice_lineup",
+   "ms": 3626,
+   "edges": 26579,
+   "bad": false
+  },
+  {
+   "id": "demo:build_viewer",
+   "ms": 3515,
+   "edges": 30759,
+   "bad": false
+  },
+  {
+   "id": "demo:cellular_automata",
+   "ms": 3388,
+   "edges": 3812,
+   "bad": false
+  },
+  {
+   "id": "demo:centipede",
+   "ms": 3562,
+   "edges": 66654,
+   "bad": false
+  },
+  {
+   "id": "demo:chess",
+   "ms": 3390,
+   "edges": 2441,
+   "bad": false
+  },
+  {
+   "id": "demo:chess3d",
+   "ms": 3385,
+   "edges": 34708,
+   "bad": false
+  },
+  {
+   "id": "demo:city_builder",
+   "ms": 3822,
+   "edges": 60447,
+   "bad": false
+  },
+  {
+   "id": "demo:compound_ai",
+   "ms": 3573,
+   "edges": 69025,
+   "bad": false
+  },
+  {
+   "id": "demo:controller_lab",
+   "ms": 3709,
+   "edges": 19220,
+   "bad": false
+  },
+  {
+   "id": "demo:credits_file",
+   "ms": 3396,
+   "edges": 4388,
+   "bad": false
+  },
+  {
+   "id": "demo:cruise",
+   "ms": 3632,
+   "edges": 177665,
+   "bad": false
+  },
+  {
+   "id": "demo:cube_d3d11",
+   "ms": 3295,
+   "edges": 3871,
+   "bad": false
+  },
+  {
+   "id": "demo:dealer_choice",
+   "ms": 3326,
+   "edges": 10473,
+   "bad": false
+  },
+  {
+   "id": "demo:dejarik",
+   "ms": 3298,
+   "edges": 20162,
+   "bad": false
+  },
+  {
+   "id": "demo:dungeon",
+   "ms": 3825,
+   "edges": 103418,
+   "bad": false
+  },
+  {
+   "id": "demo:dungeon_draw",
+   "ms": 3351,
+   "edges": 40844,
+   "bad": false
+  },
+  {
+   "id": "demo:dungeonwalk",
+   "ms": 3661,
+   "edges": 8012,
+   "bad": false
+  },
+  {
+   "id": "demo:ecosystem_enemies",
+   "ms": 3741,
+   "edges": 94812,
+   "bad": false
+  },
+  {
+   "id": "demo:engine_saga",
+   "ms": 3627,
+   "edges": 72204,
+   "bad": false
+  },
+  {
+   "id": "demo:face_test",
+   "ms": 3403,
+   "edges": 1674,
+   "bad": false
+  },
+  {
+   "id": "demo:fitzhugh_nagumo",
+   "ms": 3462,
+   "edges": 359,
+   "bad": false
+  },
+  {
+   "id": "demo:flow",
+   "ms": 8592,
+   "edges": 47672,
+   "bad": false
+  },
+  {
+   "id": "demo:fp_control",
+   "ms": 3391,
+   "edges": 19467,
+   "bad": false
+  },
+  {
+   "id": "demo:fps",
+   "ms": 3839,
+   "edges": 108536,
+   "bad": false
+  },
+  {
+   "id": "demo:freeglut_shapes",
+   "ms": 3467,
+   "edges": 2139,
+   "bad": false
+  },
+  {
+   "id": "demo:gray_scott",
+   "ms": 3566,
+   "edges": 5721,
+   "bad": false
+  },
+  {
+   "id": "demo:hand_tracking",
+   "ms": 3428,
+   "edges": 2146,
+   "bad": false
+  },
+  {
+   "id": "demo:home_assistant_control",
+   "ms": 3302,
+   "edges": 359,
+   "bad": false
+  },
+  {
+   "id": "demo:home_assistant_solar",
+   "ms": 3299,
+   "edges": 1322,
+   "bad": false
+  },
+  {
+   "id": "demo:kaiju",
+   "ms": 4183,
+   "edges": 120656,
+   "bad": false
+  },
+  {
+   "id": "demo:kaiju_attacks_city",
+   "ms": 3970,
+   "edges": 44855,
+   "bad": false
+  },
+  {
+   "id": "demo:kaiju_roster",
+   "ms": 3299,
+   "edges": 359,
+   "bad": false
+  },
+  {
+   "id": "demo:lander",
+   "ms": 3766,
+   "edges": 121212,
+   "bad": false
+  },
+  {
+   "id": "demo:life",
+   "ms": 3568,
+   "edges": 50623,
+   "bad": false
+  },
+  {
+   "id": "demo:lip_sync_dialog",
+   "ms": 3260,
+   "edges": 1870,
+   "bad": false
+  },
+  {
+   "id": "demo:living_fly",
+   "ms": 4004,
+   "edges": 97739,
+   "bad": false
+  },
+  {
+   "id": "demo:lorenz",
+   "ms": 3487,
+   "edges": 5682,
+   "bad": false
+  },
+  {
+   "id": "demo:maze",
+   "ms": 3820,
+   "edges": 163029,
+   "bad": false
+  },
+  {
+   "id": "demo:missile_command",
+   "ms": 5456,
+   "edges": 7905,
+   "bad": false
+  },
+  {
+   "id": "demo:mol",
+   "ms": 11732,
+   "edges": 1314,
+   "bad": false
+  },
+  {
+   "id": "demo:mto",
+   "ms": 3333,
+   "edges": 27382,
+   "bad": false
+  },
+  {
+   "id": "demo:multiplayer_ogre",
+   "ms": 3666,
+   "edges": 94887,
+   "bad": false
+  },
+  {
+   "id": "demo:neural_enemies",
+   "ms": 3541,
+   "edges": 77859,
+   "bad": false
+  },
+  {
+   "id": "demo:nrc",
+   "ms": 3530,
+   "edges": 123709,
+   "bad": false
+  },
+  {
+   "id": "demo:ocean_ecosystem",
+   "ms": 3309,
+   "edges": 8045,
+   "bad": false
+  },
+  {
+   "id": "demo:ogre",
+   "ms": 4410,
+   "edges": 138055,
+   "bad": false
+  },
+  {
+   "id": "demo:opensea",
+   "ms": 3529,
+   "edges": 8304,
+   "bad": false
+  },
+  {
+   "id": "demo:ovm",
+   "ms": 3329,
+   "edges": 6318,
+   "bad": false
+  },
+  {
+   "id": "demo:p3d",
+   "ms": 3281,
+   "edges": 4563,
+   "bad": false
+  },
+  {
+   "id": "demo:parallax_studio",
+   "ms": 3322,
+   "edges": 3712,
+   "bad": false
+  },
+  {
+   "id": "demo:pheromone_hunt",
+   "ms": 3534,
+   "edges": 72046,
+   "bad": false
+  },
+  {
+   "id": "demo:pinball",
+   "ms": 3521,
+   "edges": 19440,
+   "bad": false
+  },
+  {
+   "id": "demo:platform_carry",
+   "ms": 3343,
+   "edges": 3696,
+   "bad": false
+  },
+  {
+   "id": "demo:real_terrain",
+   "ms": 3935,
+   "edges": 121878,
+   "bad": false
+  },
+  {
+   "id": "demo:resume_fx",
+   "ms": 3651,
+   "edges": 11238,
+   "bad": false
+  },
+  {
+   "id": "demo:rgb_control",
+   "ms": 3254,
+   "edges": 359,
+   "bad": false
+  },
+  {
+   "id": "demo:rigged_showcase",
+   "ms": 16301,
+   "edges": 4723,
+   "bad": false
+  },
+  {
+   "id": "demo:rigtest",
+   "ms": 3279,
+   "edges": 4951,
+   "bad": false
+  },
+  {
+   "id": "demo:robot",
+   "ms": 3283,
+   "edges": 9932,
+   "bad": false
+  },
+  {
+   "id": "demo:rock_paper_scissors",
+   "ms": 3341,
+   "edges": 359,
+   "bad": false
+  },
+  {
+   "id": "demo:sandbox",
+   "ms": 3711,
+   "edges": 25725,
+   "bad": false
+  },
+  {
+   "id": "demo:satellite_strike_showcase",
+   "ms": 3297,
+   "edges": 359,
+   "bad": false
+  },
+  {
+   "id": "demo:showcase",
+   "ms": 3421,
+   "edges": 21355,
+   "bad": false
+  },
+  {
+   "id": "demo:skybox_gen",
+   "ms": 3325,
+   "edges": 359,
+   "bad": false
+  },
+  {
+   "id": "demo:slime_mold",
+   "ms": 3397,
+   "edges": 5324,
+   "bad": false
+  },
+  {
+   "id": "demo:snake",
+   "ms": 3247,
+   "edges": 2857,
+   "bad": false
+  },
+  {
+   "id": "demo:spawn_grid",
+   "ms": 3665,
+   "edges": 76184,
+   "bad": false
+  },
+  {
+   "id": "demo:splat_voxel_walk",
+   "ms": 3495,
+   "edges": 7591,
+   "bad": false
+  },
+  {
+   "id": "demo:splat_walk",
+   "ms": 3896,
+   "edges": 2837,
+   "bad": false
+  },
+  {
+   "id": "demo:testfire_skirmish",
+   "ms": 3507,
+   "edges": 33725,
+   "bad": false
+  },
+  {
+   "id": "demo:texture_studio",
+   "ms": 3381,
+   "edges": 1249,
+   "bad": false
+  },
+  {
+   "id": "demo:threechess",
+   "ms": 16296,
+   "edges": 12835,
+   "bad": false
+  },
+  {
+   "id": "demo:tridchess",
+   "ms": 3329,
+   "edges": 17595,
+   "bad": false
+  },
+  {
+   "id": "demo:tron",
+   "ms": 4343,
+   "edges": 1635,
+   "bad": false
+  },
+  {
+   "id": "demo:voice_lab",
+   "ms": 3590,
+   "edges": 76180,
+   "bad": false
+  },
+  {
+   "id": "demo:wad_arena",
+   "ms": 3607,
+   "edges": 56699,
+   "bad": false
+  },
+  {
+   "id": "demo:wildlife",
+   "ms": 3820,
+   "edges": 123590,
+   "bad": false
+  },
+  {
+   "id": "demo:wnd",
+   "ms": 3283,
+   "edges": 8255,
+   "bad": false
+  },
+  {
+   "id": "demo:world",
+   "ms": 3817,
+   "edges": 101119,
+   "bad": false
+  }
+ ],
+ "treesFit": true
+}

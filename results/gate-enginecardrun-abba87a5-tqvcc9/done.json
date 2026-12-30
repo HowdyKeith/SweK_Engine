@@ -1,0 +1,20 @@
+{
+ "id": "gate-enginecardrun-abba87a5-tqvcc9",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 453.084,
+ "files": [
+  "peerjob.log",
+  "rig-out/demos.jpg",
+  "rig-out/engine-card.json",
+  "rig-out/land-1.jpg",
+  "rig-out/land-2.jpg",
+  "rig-out/land-3.jpg",
+  "rig-out/land-evening.jpg",
+  "rig-out/scan.jpg"
+ ],
+ "skipped": [],
+ "finished": "2026-12-30T23:36:43.946Z",
+ "note": ""
+}
