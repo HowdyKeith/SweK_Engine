@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "id": "rig-h197",
+ "kind": "rounds",
+ "rounds": [
+  "197"
+ ],
+ "target": {
+  "gpu": "required"
+ },
+ "priority": 7,
+ "created": "2026-12-30T23:21:04Z",
+ "commit": "0bb564410ef78c03213e1668439b632e18d9eb28",
+ "by": "Greener",
+ "note": "H197: NeDO's rigid step on the card against L-BFGS given no more time, on a chain, a heap and a 48-link chain. Close other GPU programs. About 10 minutes.",
+ "sig": "112cb3f4438430c28a9ca0bd2a34be6c882acef0f886ee781d7e388fdc2a02d5"
+}
