@@ -9118,3 +9118,31 @@ Six arms of ten: bitter; bitter with LOOP; bitter with SHAM; sugar; sugar with L
 **What it cannot say.** The factor was chosen after seeing that a weaker loop stays calm, so only the seeds are new, not the idea. That his loop is stronger may be the animal, the way its synapses were found, or the one scale; this run does not tell them apart. HOLDS says what the model does with a loop of her strength, not what a fly does.
 
 **The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `tools/flyTasteLoop.mjs` runs and reads; `tools/ship/flyTasteLoop-selfcheck.mjs` holds it.
+
+### 41.4 RESULT (one run, 2026-12-29, `brain/flyDay-stage19c.run.json`, sha256 `a81c9384cd6bfba7…`, committed unread at 40e04ebf65)
+
+60 of 60 trials. **THE RUNAWAY IS HIS lLN1_bc LOOP: REFUTED** by the bar set before the run: with the loop at her strength 2 of 10 bitter trials still ran away, and 1 was allowed. The verdict is **REFUTED** and stays so.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| AGAIN | **CAME** | 8 of 10 bitter trials ran away | 0.92 |
+| LOOP | **MISSED** | 2 of 10 ran away with LOOP (seeds 12 and 19) | 0.88 |
+| SHAM | **CAME** | 7 of 10 ran away with the same cut in KCg-m | 0.85 |
+| SUGAR | **CAME** | MN9 at 30.40 Hz, none ran away | 0.80 |
+| BOTH | **MISSED** | 2 of 10 ran away with LOOP (seeds 14 and 17) | 0.75 |
+| HOLDS | **NOT WEIGHED** | BOTH missed. MN9 was at 0.00 Hz with both and 30.40 with sugar | 0.88 |
+
+Brier 0.2812 over 5.
+
+**What it says**
+
+- **The loop is much of the cause and not all of it.** The cut took the runaways from 8 in 10 to 2 in 10; nearly five times as many synapses cut by the same share elsewhere left 7. But a loop of her strength does not make his brain safe, and that was the claim.
+- **Three practice seeds promised too much.** In 41.2 all of them stayed calm even at 0.9. I was 88 % sure of LOOP on that.
+- **Sugar does not use the loop at all:** its ten trials are the same to the spike with it and without.
+
+**Seen after the read** (not registered, scores nothing)
+
+- In the two bitter trials that still ran away the same 30 cells are the first up, with their neighbours of the lobe (lLN2X12, lLN2P_b, lLN2P_c, lLN2T_a). At 0.65 of the loop seed 12 stays calm and seed 19 does not. So what is over the edge is the lobe's local network, which that loop is the strongest part of. By 41.2's files his neighbours too take in more excitation than hers after the one scale: lLN2P_c 4,307 against 2,585, lLN2P_b 3,959 against 2,633, lLN2X12 3,420 against 2,242.
+- In the eight trials with sugar and bitter that stayed calm MN9 did not fire once, where sugar alone gives the left cell 54 to 66 spikes. With 31.9's five that makes 13 calm trials of 13 in which bitter held sugar back. They are sorted after the fact, so it is still a hint.
+
+**What is next, if anybody wants it:** a scale for the antennal lobe by itself, set by 31.2's own rule from the lobe's cells and not by whether it stays calm; registered with new seeds. Until then the meal in the fly's day can use sugar, which works, and should not use bitter.
