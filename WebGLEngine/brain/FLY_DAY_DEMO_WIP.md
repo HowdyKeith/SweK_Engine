@@ -9190,3 +9190,29 @@ The birch as in 40.4, dry, eyes open, 40 s, in the first **240** gardens from se
 - SEEK in these runs is 40's, unchanged, but at 4 looks a lens like HEED.
 - Of 16 planted faults all are red.
 - Nothing registered has moved, and no run of section 42 has been flown or looked at.
+
+### 42.7 RESULT (one run, 2026-12-30, `brain/flyDay-stage14j.node.json`, sha256 `853295e6e957ef80…`, committed unread at ce1f4d5dbc)
+
+480 of 480 flights. **HEEDING PAYS SUPPORTED** by the bar set before the run.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| T1 | **HELD** | the birch touched in 12 gardens by HEED and in 17 by SEEK, 5 fewer where 4 were asked | 0.67 |
+| T2 | **HELD** | 12 of 240 | 0.82 |
+| T3 | **HELD** | the source found in 228 against 222 | 0.80 |
+| T4 | **HELD** | out of time in 0 of 240 (SEEK in 1) | 0.93 |
+| T5 | **HELD** | 0.00 s, over the 213 gardens where both find it | 0.93 |
+
+Brier 0.0382 over 5.
+
+**What it says**
+
+- **HEED passes, by one garden more than it had to.** It costs nothing that was measured: no more time, no flight without an end, no fewer sources.
+- **It is not proof that it touches less.** The bar was a count and not a test of luck.
+
+**Seen after the read** (not registered, scores nothing)
+
+- Garden by garden: 3 touched by both, 14 by SEEK alone, 9 by HEED alone. Were the two flies alike, a split of 14 to 9 or wider that way would come about one time in five (sign test, one side, p 0.20). The 80 gardens of practice pointed the same way (7 against 4), but the line was picked on them, so they do not count as a second test.
+- Only 5 of the 240 gardens are flown alike to the tick: a lower line changes nearly every flight a little, so most of the 14 are another way through and not a rescue at the last moment.
+
+**What is next, if anybody wants it:** the twigs below and beside its way (42.2), which no line for what is dead ahead can see. At 5 touches in 100 gardens a further gain needs many hundred gardens to show.
