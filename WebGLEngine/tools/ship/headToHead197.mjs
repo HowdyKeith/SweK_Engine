@@ -32,7 +32,7 @@ export function checks(r) {
         { id: 1, pass: adapterIsHardware(r.adapter), what: `adapter ${r.adapter}` },
         { id: 2, pass: every((d) => share(d) >= H.CONVERGED), what: `the finished reference is at or under ${ACCEPT} on ${100 * H.CONVERGED}% of each cell's graded steps (${H.CELLS.map((c) => { const d = cell(r, c); return `${c.key} ${d ? (100 * share(d)).toFixed(2) + "%" : "-"}`; }).join(", ")})` },
         { id: 3, pass: every((d) => d.finite && d.solves === H.STEPS / H.STRIDE && armsOf(d.counts).every((id) => d.arms[id].finite && d.arms[id].gaps.length === d.solves && d.arms[id].gaps.every((g) => g === null || g >= H.NEGATIVE))), what: `every arm finite, ${H.STEPS / H.STRIDE} graded steps a cell, no gap under ${H.NEGATIVE}` },
-        { id: 4, pass: every((d) => d.curve.length > 0 && d.curve.every((p) => pos(p[1])) && H.ITERS.every((k) => { const t = d.times[`NEDO-${k}`], c = d.counts[`UNDER-${k}`]; return pos(t) && !!c && costOf(d.curve, c) !== null && costOf(d.curve, c) <= t; })), what: "every UNDER arm cost no more than its NeDO arm, by times above zero" },
+        { id: 4, pass: every((d) => d.curve.length > 0 && d.curve.every((p) => pos(p[1])) && H.ITERS.every((k) => { const t = d.times[`NEDO-${k}`], c = d.counts[`UNDER-${k}`]; return pos(t) && costOf(d.curve, c) !== null && costOf(d.curve, c) <= t; })), what: "every UNDER arm cost no more than its NeDO arm, by times above zero" },
         { id: 5, pass: wide.every((w) => w <= H.AGREE), what: `the device network is within ${H.AGREE} of the float64 port at ${H.AGREE_AT} poses of every cell (${wide.map((w) => w.toExponential(1)).join(", ")})` },
     ].map((c) => ({ ...c, pass: !!c.pass }));
 }

@@ -1,7 +1,14 @@
 // WebGLEngine/tools/ship/headToHead197-selfcheck.mjs -- grades Round H197's library, tools/ship/headToHead197.mjs, on real steps with the float64 network
 // standing in for the card, and on a made-up run. The card's own network is headToHead194-selfcheck's business.
 // Run: node tools/ship/headToHead197-selfcheck.mjs
-//SABOTAGE
+// SABOTAGED 2026-12-30, 32 breaks of the library in scratch worktrees beside an unbroken control (green): 30 red by name (one by the gate throwing), 2
+// equivalent. The two: the opponents read off the raw curve (the last count under a time is the same on the settled one), and a missing-opponent guard
+// that another clause already covered, now gone.
+//   the reference: no finishing pass; finished from the target; accept at 1e-5; the arms graded by H194's own
+//   the opponents: a tie refused; the first count for the last; costOf off the raw curve; one named with no count; left out of the arms; always in them
+//   the checks: 1 any adapter; 2 at 90%; 3 without its timing, its arms' finiteness, its count, its length or its floor, or refusing a hole; 4 without its
+//   zero times, its cost or its unknown count; 5 on direction alone, scale alone, or fewer poses
+//   the parts: ahead at some count, on a tie, with no median, reversed; the verdict ignoring its checks; a rehearsal given a verdict
 "use strict";
 import fs from "node:fs";
 import * as R from "../../physics/learned/nedoRigid.mjs";

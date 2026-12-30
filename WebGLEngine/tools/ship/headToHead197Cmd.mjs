@@ -15,10 +15,10 @@ import { resolveWebgpu, configureVulkanIcd, headlessGpuSkipReason, exitCleanly }
 import { startCard } from "./cardState.mjs";
 
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), DIR = path.join(ENG, "physics/learned/nedo"), args = process.argv.slice(2), SMOKE = args.includes("--allow-software");
-if (args[0] !== "read") { console.log('usage: node tools/ship/headToHead197Cmd.mjs read [--allow-software [--steps N] [--only "CHAIN,HEAP"]]'); process.exit(args[0] ? 1 : 0); }
+const t0 = Date.now(), say = (m) => console.log(`[h197] ${((Date.now() - t0) / 1000).toFixed(0)} s: ${m}`);
+if (args[0] === "read") say("H197 reads"); else { console.log('usage: node tools/ship/headToHead197Cmd.mjs read [--allow-software [--steps N] [--only "CHAIN,HEAP"]]'); process.exit(args[0] ? 1 : 0); }
 const manifest = JSON.parse(fs.readFileSync(path.join(DIR, "nedo-rigid-pr8.manifest.json"), "utf8")), bytes = new Uint8Array(fs.readFileSync(path.join(DIR, "nedo-rigid-pr8.f32.bin"))), W = loadWeights(manifest, bytes);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && SMOKE && args[i + 1] ? args[i + 1] : d; };
-const t0 = Date.now(), say = (m) => console.log(`[h197] ${((Date.now() - t0) / 1000).toFixed(0)} s: ${m}`);
 const write = (r) => {
     for (const l of Q.report(r)) console.log("[h197] " + l);
     if (SMOKE) return;
