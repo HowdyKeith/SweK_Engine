@@ -138,8 +138,13 @@ if (skip) {
     };
     const NOOP = "void 0";
     const sitesOf = (d) => new Set(d.map((x) => x.site.split(" <- ")[0]));
+    // 2026-12-30 -- THE GOD RAYS' DRAW IS LEFT OUT OF EVERY WINDOW, because the sun decides about it and not the switch a window is there for: on a slow box the sun came into view between
+    // the first window and the last, and "the same five sites" were six. Its line is read off the source, as the SSAO's is.
+    const godRays = (() => { const l = fs.readFileSync(path.join(ENG, "render/bloomPass.js"), "utf8").split(/\r?\n/), at = l.findIndex((x) => /useProgram\(this\.godRayProg\)/.test(x)), n = l.findIndex((x, i) => i > at && /drawArrays/.test(x));
+        return { line: at < 0 || n < 0 ? null : String(n + 1), bySun: l.slice(Math.max(0, at - 4), at).some((x) => /sunVisibility > 0/.test(x)) }; })();
+    const drew = (d) => d.some((x) => x.site.includes("bloomPass.js:" + godRays.line + ":") || x.site.endsWith("bloomPass.js:" + godRays.line));
     const bloomLines = (d) => [...new Set(d.filter((x) => /bloomPass\.js/.test(x.site))
-        .map((x) => (x.site.match(/bloomPass\.js:(\d+)/) || [])[1]))].sort((a, b) => a - b);
+        .map((x) => (x.site.match(/bloomPass\.js:(\d+)/) || [])[1]))].filter((l) => l !== godRays.line).sort((a, b) => a - b);
     // v4303 -- *** THE SSAO LINE IS DERIVED FROM THE DIFF, NEVER TYPED. *** This gate said "750" in five
     // places; v4288 added four lines above the draw and the SSAO draw became 754, and the gate went red
     // for fifteen rounds (one of the six regressions the v4297 sweep named) over a number that had been
@@ -276,9 +281,9 @@ if (skip) {
     // every frame. So it cannot be forced from outside, and the frame's draw count is a function of the TIME
     // OF DAY. Reported rather than asserted: a check that demanded god rays would be demanding a sunrise.
     ok("!! ...and the setting that would enable god rays is ALREADY on, so the sun is what suppresses them",
-        probe.godrays === true && !bloomLines(baseA).includes("771"),
-        "_gfxSettings.godrays = " + probe.godrays + " and godRayStrength = 0.7, yet line 771 never draws in " +
-        "any window above. main.js recomputes sunVisibility from the sun's screen position every frame, so " +
+        probe.godrays === true && godRays.line !== null && godRays.bySun,
+        "_gfxSettings.godrays = " + probe.godrays + " and godRayStrength = 0.7; line " + godRays.line + " drew in " +
+        [baseA, offSSAO, onSSAO].filter(drew).length + " of three windows above. main.js recomputes sunVisibility from the sun's screen position every frame, so " +
         "this draw is gated on the time of day and cannot be toggled from a gate. The frame is 4 to 7 draws.");
 
     // ---- what all of that means for effectMerge --------------------------------------------------------
