@@ -117,6 +117,8 @@ class SplatLayer {
     }
 }
 
+const AUTO_MOST = 3e6, APART = 90;   // the most splats drawn as one without being asked to: they are held a second time; and frames
+
 export class SplatScene {
     constructor(gl, canvas, opts = {}) {
         this.gl = gl;
@@ -134,10 +136,12 @@ export class SplatScene {
         this._dropEnabled = false;
         this._onDragOver = null;
         this._onDrop = null;
-        // v793 — sort mode: "per-layer" (default, fast) or "merged" (right
-        // for overlapping layers, which it draws as one cloud). Opt-in via setSortMode.
-        this.sortMode = opts.sortMode ?? "per-layer";
-        this._merged = null;          // the scans as one cloud, while sortMode is "merged"
+        // v793 — sort mode: "per-layer" (each by itself) or "merged" (all as one cloud, right where they overlap).
+        // 2026-12-30 — "auto", the default: merged while any two seen scans stand in one another, per-layer else.
+        this.sortMode = opts.sortMode ?? "auto";
+        this._merged = null;          // the scans as one cloud, while they are drawn so
+        this._apart = 0;              // frames since two last overlapped, in "auto"
+        this._tooMany = Infinity;     // so many splats the card could not hold together
     }
 
     /**
@@ -571,9 +575,9 @@ export class SplatScene {
 
         // v793 — merged cross-layer sort path (opt-in, more expensive but
         // correct for overlapping layers)
-        if (this.sortMode === "merged" && visibleCount > 1 && view && proj) {
+        if (visibleCount > 1 && view && proj && (this.sortMode === "merged" || (this.sortMode === "auto" && this._overlap()))) {
             if (this._drawMerged(camera, cw, ch, view, proj)) return;
-        }
+        } else if (visibleCount < 2 && this._merged && this.sortMode === "auto" && ++this._apart > APART) this._unmerge();
 
         let tanFov = null;
         if (camera.fovY != null)      tanFov = Math.tan(0.5 * camera.fovY);
@@ -638,7 +642,9 @@ export class SplatScene {
     }
 
     /**
-     * v793 — set sort mode. "per-layer" (default) sorts each layer
+     * v793 — set sort mode. "auto" (default since 2026-12-30) is "merged"
+     * while two scans that are seen overlap, and "per-layer" else.
+     * "per-layer" sorts each layer
      * internally, then composites layers back-to-front by layer-center
      * camera distance. Fast. Correct when layers don't overlap.
      *
@@ -646,8 +652,18 @@ export class SplatScene {
      * right where they overlap. It holds them on the card a second time.
      */
     setSortMode(mode) {
-        this.sortMode = (mode === "merged") ? "merged" : "per-layer";
-        if (this.sortMode !== "merged") { this._merged?.dispose(); this._merged = null; }
+        this.sortMode = (mode === "merged" || mode === "auto") ? mode : "per-layer"; this._apart = 0; this._tooMany = Infinity;
+        if (this.sortMode !== "merged") this._unmerge();
+    }
+    _unmerge() { this._merged?.dispose(); this._merged = null; }
+
+    /** Whether to draw as one in "auto": the boxes round two seen scans meet. Once apart they stay one for APART frames, so that a scan moved in and out does not make the cloud anew each time. */
+    _overlap() {
+        const boxes = []; let n = 0; for (const l of this.layers.values()) { const r = l.renderer; if (!l.visible || !r.count) continue; n += r.count; boxes.push(r.aabb ? this._transformAabb(r.aabb, l._worldMat) : null); }
+        if (n > AUTO_MOST || n >= this._tooMany) { this._unmerge(); return false; }
+        const meet = (a, b) => !a || !b || (a.minX < b.maxX && b.minX < a.maxX && a.minY < b.maxY && b.minY < a.maxY && a.minZ < b.maxZ && b.minZ < a.maxZ);
+        if (boxes.some((a, i) => boxes.some((b, k) => k > i && meet(a, b)))) { this._apart = 0; return true; }
+        if (this._merged && ++this._apart > APART) this._unmerge(); return !!this._merged;
     }
 
     /** The merged path: all visible scans as one cloud (render/splatMerge.mjs). False when the card cannot hold them together: they are drawn one by one from then on. */
@@ -656,7 +672,7 @@ export class SplatScene {
         if (!list.length) return true;
         const half = camera.fovY ?? camera.fov;
         try { (this._merged ??= new MergedScans(() => new SplatRenderer(this.gl))).draw(list, { view, proj, viewport: [cw, ch], tanFov: half != null ? Math.tan(0.5 * half) : list[0].renderer.tanFov }); return true; }
-        catch (e) { console.warn("[SplatScene] the scans cannot be drawn as one, so each is drawn by itself:", e.message); this.setSortMode("per-layer"); return false; }
+        catch (e) { console.warn("[SplatScene] the scans cannot be drawn as one, so each is drawn by itself:", e.message); if (this.sortMode === "auto") { this._tooMany = list.reduce((s, l) => s + l.renderer.count, 0); this._unmerge(); } else this.setSortMode("per-layer"); return false; }
     }
 
     /**

@@ -18469,6 +18469,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "Aircraft crash into the buildings under the bomber, shots stop at them, bombs lower them; with nothing standing the fight is the same to the last digit. 14 planted faults, all red; bomberCity-selfcheck's own 5 likewise.",
     }),
+    since736: Object.freeze({
+        at: "Tag with friends in Avatar Town, 2026-12-30", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townTag-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Tag on foot or in cars between two pages, through the real meeting place: whoever is touched has it on every page, whoever goes hands it to the lowest number, only who joined plays. 14 planted faults, all red.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
