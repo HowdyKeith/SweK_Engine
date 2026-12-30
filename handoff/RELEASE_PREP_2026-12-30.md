@@ -185,3 +185,49 @@ any as a defect.
   which is item 4, and their gates cannot be graded on this shallow clone anyway.
 - **`KEEP` in headToHead168 was not widened** -- see above.
 - **Nothing was published.** No version number, no changelog entry, no release.
+
+## 6. ADDED 2026-12-30, after the report above: which reds are REGRESSIONS
+
+Every red above was re-run at the published `v4953` (0102ac3c9) in a worktree on this same
+box. That splits the 29 into reds the published version already has and reds this branch
+introduces. **It also corrects part 4**: `flyRainLife` is NOT a SwiftShader red, and
+`flyGlide` and `flyRide` are not branch-introduced.
+
+### Green at v4953, red on this branch -- 19, of which 1 is fixed here
+
+farGround, pageReach, graveyard, buildEngineCatalog (FIXED), headToHead168, citedSources,
+tvpipeBridge, wasmDoors, registerResidue, inputSets, reportFresh, winPathGuard,
+definitionGates, runtimeGap, constantRows, songButton, orreryEjecta, gateReport,
+flyRainLife.
+
+**18 are still red, and the published version does not have them.** They arrived with the
+work joined into `claude/busy-wozniak-3g5zgb`. The next version cannot ship past them the
+way v4953 shipped past its four, because v4953 was ALL GREEN on both Windows computers and
+these are not environment-shaped: they are censuses, records and page links that moved
+when files arrived.
+
+### Red at v4953 too -- 6, pre-existing
+
+- **traderGraph** -- the proxy's rewording. Environment, not the tree.
+- **orrery** -- the shallow history, same as the two below.
+- **flyCourseLift** -- the registration and results share a commit, a historical fact that
+  will not change by itself.
+- **flyRide** -- red at v4953 on this box as well. The browser attribution stands for this
+  one.
+- **flyGlide** -- red at v4953, green twice when run alone on this branch. Unstable in both
+  directions; its reading is what needs settling, not the tree.
+- **claimTrace** -- red at v4953 with the same message, `APPEARED: chemicalPotentialBind
+  (1)`. The roundhouse claim needs a trace; it is not this branch's doing.
+
+### Not gradable on this box -- 2
+
+orreryFleet, budgetExile. Shallow checkout, and `git fetch --unshallow` cannot run while
+GitHub answers 403.
+
+### Already tracked with a decided disposition -- 1
+
+**libmSensitivity** is `libm-prediction-2-adjoint` in the backlog, MEASURED 2026-11-29: two
+of the top amplifiers are artefacts of a four-figure record and the real finding underneath
+is a knife-edge at Math.round, not chaos. Its disposition is a register entry at ship time.
+`v4953-left-red-checks` also names it, and postChain, as red on v4952 and run by no ship
+step.
