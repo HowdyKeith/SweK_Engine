@@ -151,8 +151,13 @@ console.log("\n3. what the scan cannot see, stated so the number is not read as 
     // *** THE COPYLEFT SUBSET IS COUNTED, NOT ASSERTED. *** The closing note first said "four of the 52
     // carry GPL-3.0 or AGPL-3.0" from memory of the listing; it is checked here so the sentence cannot go
     // stale the next time one is cited, which is exactly how a prose number rots.
-    const copyleft = [...cited.entries()].filter(([, v]) => /GPL/.test(v.licence)).map(([r]) => r);
-    ok("!! *** AND THE RECIPROCAL SUBSET IS NAMED: " + copyleft.length + " of the cited sources are (A)GPL ***",
+    // 2026-12-30 -- THE ONES THAT ARE NOT ENTRIES YET, as the sentence below always said: LootJunkieAzza/NVForever is the first of them with
+    // an entry, and a source that has been through the judgement is not one still waiting for it. The four stay four.
+    // SABOTAGED (in a worktree, beside an unbroken control): its entry removed -> this row and the debt; a fifth GPL source cited in a header ->
+    // this row and the debt; the filter on the register dropped -> this row.
+    const held = new Set(REACHED_SOURCES.map((e) => e.repo.toLowerCase()));
+    const copyleft = [...cited.entries()].filter(([r, v]) => /GPL/.test(v.licence) && !held.has(r.toLowerCase())).map(([r]) => r);
+    ok("!! *** AND THE RECIPROCAL SUBSET IS NAMED: " + copyleft.length + " of the cited sources with no entry are (A)GPL ***",
         copyleft.length === 4,
         copyleft.join(", ") + ". These are the ones a person should read first, because the register's " +
         "severity scale has RECIPROCAL above no-redistribution for a reason: a taking that is fine under MIT " +

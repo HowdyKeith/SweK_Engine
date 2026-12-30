@@ -29,7 +29,7 @@ export function look(io, eng, file, remote = "origin") {
     const sha = heads[0][1], m = heads[0][2].match(BRANCH), branch = m && m[1];
     if (!branch || git("check-ref-format", "refs/heads/" + branch).status !== 0) return no(`it holds ${plain(heads[0][2])}: only a branch under claude/ is pushed from a bundle`);
     const f = git("fetch", "-q", remote, `+refs/heads/*:refs/remotes/${remote}/*`), l = f.status === 0 ? git("ls-remote", remote, "refs/heads/" + branch) : f;
-    if (l.status !== 0) return { state: "wait", why: said(l), trouble: P.queueTrouble(l.stderr || l.stdout) };
+    if (l.status !== 0) return { state: "wait", why: plain(said(l), 200), trouble: P.queueTrouble(l.stderr || l.stdout) };
     const tip = line(l).split(/\s/)[0] || "";
     const v = git("bundle", "verify", file); if (v.status !== 0) return no("it does not fit this checkout: " + plain(said(v), 200));
     const ref = "refs/swek-bundles/" + branch, g = git("-c", "fetch.fsckObjects=true", "fetch", "-q", "--no-tags", file, `+refs/heads/${branch}:${ref}`);
