@@ -74,6 +74,7 @@ export function createPlume(seed, q = SURGE) {
  */
 export function createSurger({ seed, toward, source = [0, 0], nose = "LAG", eye = null, off = SURGE.off, plume = null, q = SURGE, e = L.FLIGHT }) {
     const how = NOSES[nose]; if (!how) throw new Error(`createSurger: ${nose} -- ${Object.keys(NOSES).join(", ")}`); if (!toward || Math.abs(Math.hypot(toward[0], toward[1]) - 1) > 1e-9) throw new Error("createSurger: toward -- a unit vector [x, z]");
+    const waits = how.wait === SURGE.wait ? q.wait : how.wait;   // EAGER's and NOCAST's own; the others wait as q says
     const r = (i) => hash3(seed, i, 1415), [tx, tz] = toward, first = r(1) < 0.5 ? -1 : 1, upwind = Math.atan2(tz, -tx), smell = plume || createPlume(seed, q), flow = eye ? L.createFlow(eye, e) : null, front = eye && how.ahead ? L.createFlow(eye, e, frontPairs(eye, q, e)) : null;
     const S = { k: 0, x: off, y: -first * q.aside, th: first * QUARTER, v: q.cast, mode: "look", met: 0, casts: 0, found: null, near: Infinity, least: off, rounds: 0, downs: 0, pasts: 0, turns: [] };
     let left = 0, each = 0, rest = 0, hold = 0, since = Infinity, heard = null, was = false, side = 0, gone = 0, leg = 0, seen = null, fore = null, pace = q.cast;
@@ -91,15 +92,15 @@ export function createSurger({ seed, toward, source = [0, 0], nose = "LAG", eye 
     const goRound = () => {
         if (!up && run >= q.aways) { up = true; run = 0; }
         if (!(up && run >= (past ? q.clear : q.up + (how.wary ? q.off45 : 0)))) { S.mode = "round"; S.v = q.cast; face(up ? 0 : round * (how.wary && run < q.off45 ? 1.5 : 1) * QUARTER); return; }
-        S.mode = "cast"; S.v = q.cast; S.casts++; gone = 0; heard = null; since = how.wait;
+        S.mode = "cast"; S.v = q.cast; S.casts++; gone = 0; heard = null; since = waits;
         if (how.seek) { const aim = (last ?? began) - S.y; side = Math.sign(aim) || -round; leg = Math.abs(aim) + q.over; home = true; } else if (how.recalls) { side = -round; leg = Math.max(0, (S.y - (last ?? began)) * round) + q.over; home = true; } else { side = r(100 + S.casts) < 0.5 ? -1 : 1; leg = q.leg; home = false; } few = how.seek && past ? q.once : q.legs; round = 0; legs = 0; down = false; past = false; face(side * QUARTER);
     };
     const steer = () => {
         if (round) { goRound(); return; }
         if (how.sees && S.met && Math.hypot(S.x, S.y) < q.sees) { S.mode = "see"; S.v = q.cast; face(Math.atan2(-S.y, S.x)); return; }
         if (heard !== null && S.k - heard >= q.hear) { heard = null; S.mode = "surge"; S.v = q.surge; face(0); }
-        else if (S.mode === "surge" && since < how.wait) face(0);
-        else if (S.mode !== "cast" && S.met && since >= how.wait && heard === null) { S.mode = "cast"; S.v = q.cast; S.casts++; side = r(100 + S.casts) < 0.5 ? -1 : 1; leg = q.leg; gone = 0; home = false; legs = 0; few = q.legs; down = false; face(side * QUARTER); }
+        else if (S.mode === "surge" && since < waits) face(0);
+        else if (S.mode !== "cast" && S.met && since >= waits && heard === null) { S.mode = "cast"; S.v = q.cast; S.casts++; side = r(100 + S.casts) < 0.5 ? -1 : 1; leg = q.leg; gone = 0; home = false; legs = 0; few = q.legs; down = false; face(side * QUARTER); }
         else if (S.mode === "cast" && down) { if (gone < q.down) { face(2 * QUARTER); return; } down = false; gone = 0; const over = (last ?? began) - S.y; side = Math.sign(over) || side; leg = Math.abs(over) + q.over; face(side * QUARTER); }
         else if (S.mode === "cast" && how.back && S.rounds && gone >= leg && ++legs >= few) { down = true; gone = 0; S.downs++; face(2 * QUARTER); }
         else if (S.mode === "cast") { if (gone >= leg) { gone = 0; side = -side; leg = home ? q.leg : leg + q.leg; home = false; } face(side * QUARTER); }
