@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "8b9317ac04ae917c8cd3f94a0c8c9fd99cdffc8f",
+ "head": "7383371a8090fc9791b36f6292fff7f52002f1ec",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1111,8 +1111,8 @@
    },
    {
     "path": "rain-garden.html",
-    "bytes": 31435,
-    "sha": "396155eaff86eacec6e8546c3f3413f17ce1cc66"
+    "bytes": 31454,
+    "sha": "7383371a8090fc9791b36f6292fff7f52002f1ec"
    },
    {
     "path": "tools/bakeCompassRingTopology.mjs",
@@ -2011,7 +2011,7 @@
    },
    {
     "path": "main.js",
-    "bytes": 3909877,
+    "bytes": 3913808,
     "sha": "3fefa132d4d2da50a1fd68bd32cb04112c9f97a8"
    },
    {
