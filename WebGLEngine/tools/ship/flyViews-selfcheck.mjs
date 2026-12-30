@@ -3,6 +3,7 @@
 // 2026-12-29, "lets do 2 through 6": legs that walk, a head that turns, a gun that flashes, the light of the place; a camera behind it; its eyes in a corner; both flies at once.
 // Run: node tools/ship/flyViews-selfcheck.mjs (about 40 s; with SWEK_DOOM and SWEK_QUAKE set, the real games too, two minutes). NOT CHECKED: a real TV, how fast it is on a real graphics card. SWEK_SHOT=/a/folder/name keeps the pictures.
 "use strict";
+import { gateReport } from "./gateReport.mjs";
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawn } from "node:child_process"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
 import { AHEAD, BACK, CHASE, EYES, MODES, SAYS, cornerOf, halfOf, lightOf, nextOf } from "../../ui/flyViews.mjs"; import { cameraAt } from "../../ui/flyBody.mjs"; import { createBehind } from "../../ui/flyBehind.mjs"; import { createAlive, partsOf } from "../../world/flyAlive.mjs"; import { buildViewProj } from "../../camera/buildViewProj.js"; import { holds } from "./shrink.mjs"; import { HEADLESS_SHELL, browserSkipReason, resolvePlaywright, webglLaunchArgs } from "./playwrightResolve.mjs";
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), J = JSON.stringify, shot = process.env.SWEK_SHOT || ""; let fails = 0; const ok = (name, cond, detail) => { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; };
@@ -25,6 +26,12 @@ await holds(ok, "!! *** THE CAMERA BEHIND IT IS NEVER IN A WALL, and has the who
     const [no, left, right] = [0, 90, -90].map((turn, i) => run({ turn }, 1.2, 10 + 10 * i).at(-1)), yaw = (r) => { const h = bone(r, "head"), n = bone(no, "head"), m = (i, k) => h[4 * i] * n[4 * k] + h[4 * i + 1] * n[4 * k + 1] + h[4 * i + 2] * n[4 * k + 2]; return Math.atan2(m(1, 0) - m(0, 1), m(0, 0) + m(1, 1)); };
     ok("!! ITS HEAD GOES WHERE IT IS ABOUT TO TURN", yaw(left) > 0.12 && yaw(left) < 0.5 && yaw(right) < -0.12 && yaw(right) > -0.5, J([left, right].map((r) => +yaw(r).toFixed(3))));
     const fly = run({ flies: true }, 1, 50), wing = fly.map((r) => bone(r, "wing_left")[6]), over = run({ dead: true }, 1.5, 60).at(-1), roof = (r) => bone(r, "thorax")[10]; ok("in the air its wings beat, and a dead one lies on its back", Math.max(...wing) - Math.min(...wing) > 0.3 && roof(fly.at(-1)) > 0.8 && roof(over) < -0.7, J([Math.min(...wing), Math.max(...wing), roof(over)].map((x) => +x.toFixed(2)))); ok("it is light enough to be drawn: under 100 thousand triangles", parts.solid.index.length / 3 < 1e5 && parts.film.index.length > 0 && parts.flash.index.length > 0, String(parts.solid.index.length / 3));
+    // 2026-12-30 -- gateReport-selfcheck named this gate too: it weighs the fly's model and printed the weight to a
+    // terminal only. The three counts are the ones the row above asserts on, kept as numbers.
+    gateReport("tools/ship/flyViews-selfcheck.mjs").table("The fly's model, as it is drawn",
+        ["part", "triangles"], [["its solid body", parts.solid.index.length / 3],
+                                ["the film over its eyes", parts.film.index.length / 3],
+                                ["its gun's flash", parts.flash.index.length / 3]]).write();
 }
 await holds(ok, "!! the voxel world's camera is the engine's own where it is level, and any other way up it still puts what is ahead in the middle and what is over it on top", (d) => {
     const yaw = d.int(-314, 314) / 100, pitch = d.int(-140, 140) / 100, eye = [d.int(-99, 99), d.int(1, 60), d.int(-99, 99)], f = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)], u0 = [-Math.sin(yaw) * Math.sin(pitch), Math.cos(pitch), Math.cos(yaw) * Math.sin(pitch)], r0 = [Math.cos(yaw), 0, Math.sin(yaw)], a = d.int(0, 628) / 100, u = u0.map((v, i) => v * Math.cos(a) + r0[i] * Math.sin(a));

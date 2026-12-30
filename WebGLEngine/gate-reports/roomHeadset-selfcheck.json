@@ -1,0 +1,26 @@
+{
+ "gate": "tools/ship/roomHeadset-selfcheck.mjs",
+ "at": "2026-12-30",
+ "tables": [
+  {
+   "title": "A room a headset told, as triangles",
+   "columns": [
+    "what",
+    "faces"
+   ],
+   "rows": [
+    [
+     "the one room, cut out of the house",
+     21772
+    ],
+    [
+     "the whole house it was cut from",
+     42932
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

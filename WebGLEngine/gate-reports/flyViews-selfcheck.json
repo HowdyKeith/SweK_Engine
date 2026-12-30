@@ -1,0 +1,30 @@
+{
+ "gate": "tools/ship/flyViews-selfcheck.mjs",
+ "at": "2026-12-30",
+ "tables": [
+  {
+   "title": "The fly's model, as it is drawn",
+   "columns": [
+    "part",
+    "triangles"
+   ],
+   "rows": [
+    [
+     "its solid body",
+     90195
+    ],
+    [
+     "the film over its eyes",
+     312
+    ],
+    [
+     "its gun's flash",
+     36
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}
