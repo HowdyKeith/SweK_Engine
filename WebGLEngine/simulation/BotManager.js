@@ -1261,7 +1261,7 @@ export class BotManager {
             tx = gx; tz = gz;
         }
         if (this._search) this._searchOn();
-        // 2026-12-30 -- a way of its own round what barred it (_wayRound), as long as it is still for this goal
+        // 2026-12-30 -- its own way about whatever barred it (_wayRound), as long as it is still for this goal
         const way = bot.way; if (way) { if (Math.hypot(tx - way.gx, tz - way.gz) > 4 || way.i >= way.to.length) bot.way = null; else { const p = way.to[way.i]; if (Math.hypot(p.x - bot.x, p.z - bot.z) < 0.25) way.i++; const q = way.to[Math.min(way.i, way.to.length - 1)]; tx = q.x; tz = q.z; } }
         const dx = tx - bot.x, dz = tz - bot.z;
         const dist = Math.hypot(dx, dz);

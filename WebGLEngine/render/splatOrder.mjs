@@ -52,7 +52,7 @@ export class SplatOrder {
     /** The newest order that has come since the last call, or null. Give the one it replaces back with give(). */
     take() { const o = this._new; this._new = null; return o; }
     give(order) { if (order && order.buffer.byteLength && this._back.length < 2) this._back.push(order.buffer); }
-    /** The order was made elsewhere meanwhile: whatever is still to come is for a place the camera has left. */
+    /** The order was made elsewhere meanwhile: an answer that has not arrived is for a place the camera has left. */
     forget() { this._next = null; this.give(this._new); this._new = null; this._void = this.busy; }
     /** Nothing asked that has not been answered and taken. */
     get settled() { return !this.busy && !this._next && !this._new; }
