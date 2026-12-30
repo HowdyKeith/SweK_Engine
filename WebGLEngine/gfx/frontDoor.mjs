@@ -439,6 +439,8 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "ui/flyFamilyTree.mjs", why: "2026-12-29, UNNUMBERED until the ship -- reached from main.js through ui/voxelFlyHere.mjs: their family tree in the panel." }),
     Object.freeze({ module: "world/flyYoung.mjs", why: "2026-12-29, UNNUMBERED until the ship -- reached from main.js through ui/voxelFlyHere.mjs: where their eggs, grubs and pupae are and what they do." }),
     Object.freeze({ module: "ui/flyYoungBody.mjs", why: "2026-12-29, UNNUMBERED until the ship -- reached from main.js through ui/voxelFlyHere.mjs: how those look." }),
+    Object.freeze({ module: "world/flyChallenge.mjs", why: "2026-12-30, UNNUMBERED until the ship -- reached from main.js through ui/voxelFlyHere.mjs: a challenge for the fly families, and its spider." }),
+    Object.freeze({ module: "ui/flyChallengeRow.mjs", why: "2026-12-30, UNNUMBERED until the ship -- reached from main.js through ui/voxelFlyHere.mjs: that challenge in the panel." }),
     Object.freeze({ module: "world/flyAlive.mjs", why: "2026-12-29, UNNUMBERED until the ship -- reached from main.js through ui/voxelFlyHere.mjs: the fly with its joints." }),
     Object.freeze({ module: "world/voxelFly.mjs", why: "2026-12-29, UNNUMBERED until the ship -- reached from main.js through ui/voxelFlyHere.mjs: the fly that lives there, with eyes and wings." }),
     Object.freeze({ module: "ui/flyBody.mjs", why: "2026-12-29, UNNUMBERED until the ship -- reached from main.js through ui/voxelFlyHere.mjs: the jointed fly, drawn." }),
