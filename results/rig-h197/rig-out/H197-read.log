@@ -1,0 +1,33 @@
+
+=== 2026-12-30T23:23:10.824Z node tools/ship/headToHead197Cmd.mjs read
+[h197] 0 s: H197 reads
+[h197] 39 s: CHAIN timed: NeDO 4.20 / 8.03 / 16.60 ms; L-BFGS gets 160 / 160 / 160 iterations
+[h197] 45 s: CHAIN step 60 of 240: the reference finished 10 of 10 graded steps
+[h197] 51 s: CHAIN step 120 of 240: the reference finished 20 of 20 graded steps
+[h197] 57 s: CHAIN step 180 of 240: the reference finished 30 of 30 graded steps
+[h197] 64 s: CHAIN step 240 of 240: the reference finished 40 of 40 graded steps
+[h197] 64 s: CHAIN graded: the reference finished 40 of 40
+[h197] 94 s: HEAP timed: NeDO 3.99 / 7.87 / 16.02 ms; L-BFGS gets 160 / 160 / 160 iterations
+[h197] 96 s: HEAP step 60 of 240: the reference finished 10 of 10 graded steps
+[h197] 100 s: HEAP step 120 of 240: the reference finished 20 of 20 graded steps
+[h197] 105 s: HEAP step 180 of 240: the reference finished 30 of 30 graded steps
+[h197] 110 s: HEAP step 240 of 240: the reference finished 40 of 40 graded steps
+[h197] 110 s: HEAP graded: the reference finished 40 of 40
+[h197] 192 s: CHAIN48 timed: NeDO 8.23 / 17.90 / 35.43 ms; L-BFGS gets 80 / 160 / 160 iterations
+[h197] 230 s: CHAIN48 step 60 of 240: the reference finished 10 of 10 graded steps
+[h197] 260 s: CHAIN48 step 120 of 240: the reference finished 20 of 20 graded steps
+[h197] 287 s: CHAIN48 step 180 of 240: the reference finished 30 of 30 graded steps
+[h197] 315 s: CHAIN48 step 240 of 240: the reference finished 40 of 40 graded steps
+[h197] 315 s: CHAIN48 graded: the reference finished 40 of 40
+CARD QUIET; before 0% in use, 1738 of 8192 MiB, 1164 MHz P0; after 0% in use, 1703 of 8192 MiB, 1037 MHz P5
+[h197] adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h197] check 1: adapter nvidia / pascal / D3D12 driver version 32.0.15.8180
+[h197] check 2: the finished reference is at or under 1e-8 on 99.5% of each cell's graded steps (CHAIN 100.00%, HEAP 100.00%, CHAIN48 100.00%)
+[h197] check 3: every arm finite, 40 graded steps a cell, no gap under -0.000001
+[h197] check 4: every UNDER arm cost no more than its NeDO arm, by times above zero
+[h197] check 5: the device network is within 0.00001 of the float64 port at 3 poses of every cell (2.3e-6, 7.0e-6, 3.9e-6)
+[h197] YES L-BFGS AHEAD AT EQUAL TIME on CHAIN -- NeDO's 5 in 4.20 ms at 4.49e-2, L-BFGS's 160 in 3.85 ms at 8.49e-13; NeDO's 10 in 8.03 ms at 2.55e-2, L-BFGS's 160 in 3.85 ms at 8.49e-13; NeDO's 20 in 16.60 ms at 8.36e-3, L-BFGS's 160 in 3.85 ms at 8.49e-13
+[h197] YES L-BFGS AHEAD AT EQUAL TIME on HEAP -- NeDO's 5 in 3.99 ms at 2.88e-2, L-BFGS's 160 in 2.01 ms at -4.31e-15; NeDO's 10 in 7.87 ms at 4.69e-3, L-BFGS's 160 in 2.01 ms at -4.31e-15; NeDO's 20 in 16.02 ms at 4.72e-4, L-BFGS's 160 in 2.01 ms at -4.31e-15
+[h197] YES L-BFGS AHEAD AT EQUAL TIME on CHAIN48 -- NeDO's 5 in 8.23 ms at 3.76e-2, L-BFGS's 80 in 7.06 ms at 4.99e-5; NeDO's 10 in 17.90 ms at 1.35e-2, L-BFGS's 160 in 15.81 ms at 1.57e-7; NeDO's 20 in 35.43 ms at 4.87e-3, L-BFGS's 160 in 15.81 ms at 1.57e-7
+[h197] VERDICT: L-BFGS AHEAD AT EQUAL TIME on CHAIN; L-BFGS AHEAD AT EQUAL TIME on HEAP; L-BFGS AHEAD AT EQUAL TIME on CHAIN48
+CARD QUIET; before 0% in use, 1725 of 8192 MiB, 139 MHz P8; after 0% in use, 1652 of 8192 MiB, 1037 MHz P5
