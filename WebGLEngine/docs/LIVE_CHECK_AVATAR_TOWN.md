@@ -119,6 +119,7 @@ The flies of the voxel world have a life story. It needs nothing but SweK.
 
 - [ ] Open **/index.html?go=living_fly**. The panel says "They have families and grow old", with a tree: round ones are females, square ones males. A day of theirs is a minute. After some minutes one lays an egg, and five minutes later the young one flies about.
 - [ ] Pick one in the tree: you read who it is, and you follow it if it is grown up. A large one is larger than the others.
+- [ ] Pick one that is not grown up yet (a small one in the tree) and press **Show me**: you stand beside the egg, the grub or the pupa. Grubs crawl to the red fruit and eat; the pupa turns brown, and the young fly comes out of it.
 - [ ] After about half an hour the first ones die of old age. The line under the tree says how those born here differ from an ordinary fly.
 - [ ] Close the page and open it again: the same family is there. Nobody grows old while it is closed. "Start a new family" asks once more before it forgets them.
 

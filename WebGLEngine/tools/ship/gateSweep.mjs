@@ -18317,6 +18317,8 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
             "tools/ship/flyReel-selfcheck.mjs",
             "tools/ship/flyRide-selfcheck.mjs",
             "tools/ship/flySwarm-selfcheck.mjs",
+            "tools/ship/flyLife-selfcheck.mjs",
+            "tools/ship/flyYoung-selfcheck.mjs",
             "tools/ship/flyTv-selfcheck.mjs",
             "tools/ship/flyViews-selfcheck.mjs",
             "tools/ship/flyWalk-selfcheck.mjs",
