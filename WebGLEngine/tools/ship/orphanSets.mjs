@@ -1133,6 +1133,7 @@ export const RECORDED = Object.freeze({
         "tools/flyGfJumpSweep.mjs",
         "tools/flyGfTwoStepFetch.mjs",
         "tools/flyGfTwoStepSweep.mjs",
+        "tools/flyMealRun.mjs",   // 2026-12-30: as in orphanUtils above
         "tools/flyTasteFetch.mjs",
         "tools/flyTasteLoop.mjs",   // 2026-12-30: as in orphanUtils above
         "tools/flyTasteRun.mjs",
