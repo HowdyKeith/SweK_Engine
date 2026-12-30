@@ -187,6 +187,19 @@ const rows = real.map((k) => ({ k, g: G.timings[k], s: readingOf(k), r: ratioOf(
     // sweep's reading AND the record is at least 1.5x that median -- so those whose runs sit further from the sweep (runnerReach, temporalLock, ruleMove, by the figures here) stay unexplained
     // and are counted against the mark, which is NOT raised. WHY the full suite read them 2-5x slower is not established here (load, box or an older code state); the record is not hand-edited.
     // SABOTAGED v4950: STALE_AT_V4950 emptied -> 1 RED (the ratchet row, 14 against 9); restored, md5 verified.
+    // 2026-12-30 (v4954) -- NINE MORE after the release check's alone readings, the unexplained count reading 10 against the frozen 9. Each run three times alone on the box that took the sweep reading, exit 0 every time; held to the
+    // gate's own test (runs' median within 10% of the sweep's reading, record at least 1.5x it), so those that miss it still count against the mark, which is NOT raised. Why the full suite read them slower is not established here.
+    const STALE_AT_V4954 = Object.freeze([
+        Object.freeze({ gate: "brain/afterAction-selfcheck.mjs", runs: Object.freeze([1240, 1353, 1359]) }),
+        Object.freeze({ gate: "tools/ship/bomberSecondPassAngle-selfcheck.mjs", runs: Object.freeze([1010, 1030, 1106]) }),
+        Object.freeze({ gate: "tools/ship/flyPortrait-selfcheck.mjs", runs: Object.freeze([1542, 1547, 1611]) }),
+        Object.freeze({ gate: "tools/ship/ruleMove-selfcheck.mjs", runs: Object.freeze([1264, 1318, 1347]) }),
+        Object.freeze({ gate: "tools/ship/runnerBudget-selfcheck.mjs", runs: Object.freeze([1411, 1421, 1425]) }),
+        Object.freeze({ gate: "render/seaOgre3d-selfcheck.mjs", runs: Object.freeze([932, 953, 978]) }),
+        Object.freeze({ gate: "brain/seatTurretCircuit-selfcheck.mjs", runs: Object.freeze([2484, 2494, 2713]) }),
+        Object.freeze({ gate: "tools/ship/subAvoidMissionStudy-selfcheck.mjs", runs: Object.freeze([1291, 1298, 1733]) }),
+        Object.freeze({ gate: "tools/ship/subPlanEdgeStudy-selfcheck.mjs", runs: Object.freeze([1662, 1732, 1760]) }),
+    ]);
     const STALE_AT_V4950 = Object.freeze([
         Object.freeze({ gate: "tools/ship/roundTrip-selfcheck.mjs", runs: Object.freeze([1534, 1477, 1477]) }),
         Object.freeze({ gate: "tools/ship/runnerReach-selfcheck.mjs", runs: Object.freeze([1370, 1438, 1463]) }),
@@ -410,7 +423,7 @@ ui/svgPath 82 77 67 55 54 55
         Object.freeze({ gate: "tools/ship/cameraControls-selfcheck.mjs", runs: Object.freeze([3012, 2943, 2964]) }),
     ]);
     const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
-    const named = [...STALE_AT_V3851.map((e) => ({ gate: e.gate, runs: e.v3851CodeRuns })), ...STALE_AT_V4860, ...STALE_AT_V4871, ...STALE_AT_V4950, ...STALE_AT_V4953, ...STALE_AT_20261226];
+    const named = [...STALE_AT_V3851.map((e) => ({ gate: e.gate, runs: e.v3851CodeRuns })), ...STALE_AT_V4860, ...STALE_AT_V4871, ...STALE_AT_V4950, ...STALE_AT_V4954, ...STALE_AT_V4953, ...STALE_AT_20261226];
     const byRuns = (x) => named.find((e) => e.gate === x.k && e.runs.length >= 3 &&
         Math.abs(med(e.runs) - x.s) / x.s <= 0.10 && x.g >= 1.5 * med(e.runs));
     // how much faster the code itself made a gate: 1 unless it was run three times each way and the two sets do not overlap

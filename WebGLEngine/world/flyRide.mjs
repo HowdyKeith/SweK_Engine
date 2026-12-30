@@ -26,7 +26,7 @@ export function createPace(hz = 72) {
 }
 export function createRide({ eyes = false, calm = true, back: sit = BACK /* how far behind it, where a game has it smaller */ } = {}) {
     let yaw = null, mine = 0, off = 0, home = null, spot = null, F = [0, 0, -1], T = [0, 1, 0], far = sit, dim = 0, rim = 0, then = null, held = false, at = [0, 0, 0], M = null, back = null, speed = 0;
-    const dark = (f) => { if (!then) then = f; };
+    const dark = (f) => { const was = then; then = was ? () => { was(); f(); } : f; };   // 2026-12-30: a button pressed while it was already going dark was lost; now both happen, in their order
     const ride = {
         get eyes() { return eyes; }, get calm() { return calm; }, get dim() { return dim; }, get rim() { return rim; }, get at() { return at; }, get F() { return F; }, get U() { return T; },
         /** The other view, behind a moment of dark. */ swap() { dark(() => { eyes = !eyes; far = sit; }); },
