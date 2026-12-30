@@ -147,7 +147,9 @@ const LED = readLedger();
 // tautology: while main.js carries commented history, an unanchored reader gets a different answer, and a
 // check that passed either way would be worth nothing.
 {
-    const mainSrc = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    // 2026-12-30 -- RE-EXAMINED, as the last row asked for the day the two agree: the old lines went to docs/version-notes-engine.md. A tree from before that day still has them, so both
+    // reads are asked of main.js as it stood, with its real notes back above it; and the live line of the file as it is now must say the same.
+    const mainNow = fs.readFileSync(path.join(ENG, "main.js"), "utf8"), mainSrc = fs.readFileSync(path.join(ENG, "docs", "version-notes-engine.md"), "utf8") + mainNow;
     // *** THE TWO LITERALS BELOW ARE DELIBERATE AND THIS FILE IS THE ONE EXEMPTION FROM THE SHARED READER. ***
     // Every other reader in the tree was moved onto tools/ship/versionMarker.js at v4556; this gate's whole
     // subject is the DIFFERENCE between an anchored read and an unanchored one, so it must hold both spellings
@@ -158,7 +160,7 @@ const LED = readLedger();
     const live = (mainSrc.match(/^const ENGINE_VERSION = "v(\d+)"/m) || [])[1];
     const firstMatch = (mainSrc.match(/ENGINE_VERSION\s*=\s*"v(\d+)"/) || [])[1];
     ok("!! *** the tree version is the LIVE declaration, read independently and anchored ***",
-       !!live && S.treeN === +live,
+       !!live && S.treeN === +live && mainNow.includes(`\nconst ENGINE_VERSION = "v${live}"`),
        `ledgerState says v${S.treeN}, main.js's live line says v${live}. treeN drives addsToMain, so reading ` +
        "a stale one turns the lag budget off without a word.");
     ok("!! ...and an unanchored read really does return something else here, so this is not a tautology",

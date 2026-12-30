@@ -472,6 +472,10 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "ui/flyDoomFace.mjs", why: "2026-12-29, UNNUMBERED until the ship -- reached through ui/flyDoomMap.mjs." }),
 ]);
 export const REACH_LOST_SINCE_V4407 = Object.freeze([]);
+// 2026-12-30 -- TWO OF THE 695 WERE NEVER REACHED. The walk reads a file's text, comments too, and main.js's old version notes QUOTED two imports: the day the notes went to
+// docs/version-notes-engine.md the count fell by exactly these two, and no line of main.js that runs asks for either. (box3d.js itself is loaded all the same,
+// by physics/box3d/box3dLoader.js when it is switched on, from an address this walk does not follow.) They are taken off the v4407 number, not called lost.
+export const REACH_ONLY_QUOTED_AT_V4407 = Object.freeze(["ui/recordFloat.js", "vendor/box3d/box3d.js"]);
 
 export const ADDED_AT_V4407 = Object.freeze([
     "BACKEND_STATE", "SECURE_ONLY", "originVerdict", "backendState", "webgpuDiagnosis", "open", "status",

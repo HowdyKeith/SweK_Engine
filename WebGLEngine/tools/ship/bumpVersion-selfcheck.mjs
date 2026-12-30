@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/bumpVersion-selfcheck.mjs -- 2026-12-30 -- the version notes stay out of the code, and the next version keeps them so.
 //
-// Run: node tools/ship/bumpVersion-selfcheck.mjs        (~1 s)
+// Run: node tools/ship/bumpVersion-selfcheck.mjs        (~0.4 s)
 //
 // SABOTAGE LOG: see the bottom.
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url";

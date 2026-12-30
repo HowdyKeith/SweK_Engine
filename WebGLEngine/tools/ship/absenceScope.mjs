@@ -537,7 +537,7 @@ export const BVH_AT_V4435 = Object.freeze({
     // One arrived: tools/ship/nextRounds.mjs's task #85 entry says the bot worlds expose _heightAt, "never
     // colliderBVH" -- an absence about bot worlds, stated in a string, and evidence for nothing about a tracer.
     denial: Object.freeze([
-        "brain/brain.js", "tools/ship/gateSweep.mjs", "tools/ship/krbnPaint-selfcheck.mjs",
+        "tools/ship/gateSweep.mjs", "tools/ship/krbnPaint-selfcheck.mjs", /* brain/brain.js was here until its notes went to docs/version-notes-brain.md, 2026-12-30 */
         "tools/ship/nextRounds.mjs",
     ]),
     // *** v4535 -- 12 -> 13, AND GOING TO LOOK FOUND THE FIELD'S NAME OVERSTATES WHAT IT HOLDS. ***
