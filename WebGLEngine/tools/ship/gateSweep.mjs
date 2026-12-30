@@ -18388,6 +18388,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the flies' life story, and their eggs, grubs and pupae in the land; both run with three other fly gates beside them, in 143 and 79 seconds; and their challenge and their visits, in about a minute each.",
     }),
+    since758: Object.freeze({
+        at: "2026-12-30 (the doorbell and the notice board in Avatar Town)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townDoor-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "The real lamp blinks for a friend and is put back; notes stay on the board; nobody outside the town reads them, and no broadcast shows them. 31 faults planted on copies, each caught.",
+    }),
     since727: Object.freeze({
         at: "The checks that were red before the fly families, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
         added: Object.freeze([

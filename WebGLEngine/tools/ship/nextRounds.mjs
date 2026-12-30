@@ -7385,7 +7385,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-doorbell-and-board",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "DONE -- 2026-12-30 (claude/focused-allen-haxlqm): ai-bridge/townDoor.js, world/townBoard.mjs, world/townBoardScene.mjs, ui/townBoard.mjs; tools/ship/townDoor-selfcheck.mjs. Never tried with a real lamp or between two computers.",
         what: "A real lamp blinks when a friend arrives in Avatar Town, and friends can leave notes on a board for whoever comes later.",
         how: "ui/townFriends.mjs calls came(p) when somebody arrives. The lamp is one the owner picks, goes back to how it was, and blinks at most once in a while. Notes are kept by the bridge beside ai-bridge/routes/town.js, short, plain text, limited in number, and the owner can take any down; they stay out of a public broadcast, as what friends type does.",
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",

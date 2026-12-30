@@ -2155,6 +2155,7 @@ const gmailBridge = require("./gmailBridge.js");         // v1109 — dependency
 const wledBridge = require("./wledBridge.js");           // v1115 — WLED HTTP JSON control (speculative-ready)
 const goveeBridge = require("./goveeBridge.js");         // v1286 — Govee cloud-API smart-light control
 const townHome = require("./townHome.js").createTownHome({ ha: haBridge, govee: goveeBridge, wled: wledBridge, rgb: rgbBridge });   // 2026-12-24 -- /town/home: the owner's real lamps, in one plain list
+const { createTownDoor, heardBoard } = require("./townDoor.js"), townDoor = createTownDoor({ home: townHome });   // 2026-12-30 -- /town/board, /town/bell: notes that stay, and a real lamp that blinks when a friend comes
 const flyKeys = require("./gameKeys.js").createGameKeys();   // 2026-12-27 -- /town/flykeys: the fly of the big screen presses a movement key in the owner's game
 const quakeHost = require("./quakeHost.js").createQuakeHost();   // 2026-12-27 -- /quake/: WebQuake from ~/.swek/quake, for a fly to live in
 const nvForever = require("./nvForeverHost.js").createNvForever(); nvForever.setup = require("./nvForeverSetup.js").createSetup({ host: nvForever });   // 2026-12-28 -- /town/newvegas: starts the NVForever of the owner's, for the fly to walk in
@@ -4216,7 +4217,7 @@ function _isTrustedReq(req) { return _isLocalReq(req) || reqAuthed(req) || (auth
 const _tvPeerDoor = new Set(["/tv/peer/hello", "/tv/peer/ask", "/tv/peer/devices"]), _flyPeerDoor = new Set(["/fly/peer/hello", "/fly/peer/ask", "/fly/peer/stands", "/fly/peer/recall"]); function _tvPeerNear(req) { return !tunnelVisitor.viaTunnel(req) && (_isLocalReq(req) || _isLan(req)) && !req.headers.origin && !req.headers["sec-fetch-site"]; }
 function _isOwner(req) { return !tunnelVisitor.viaTunnel(req) && (_isLocalReq(req) || _isLan(req)) && _isTrustedReq(req) && atHome(req); }
 // 2026-12-27 -- another website, open in the same browser, is stopped before any route or socket sees it (ai-bridge/fromHere.js). Said once in the log for each site and door, so that whoever misses something finds out why.
-const _me = goesBy({ port: PORT, local: _isLocalReq, tunnel: tunnelVisitor.viaTunnel, letIn: () => readVbConfig().letIn }), _halted = new Set(), _otherBox = createOtherBox({ port: PORT, may: _isOwner, local: _isLocalReq, hold: { "/town/step": townRoutes.heard } });
+const _me = goesBy({ port: PORT, local: _isLocalReq, tunnel: tunnelVisitor.viaTunnel, letIn: () => readVbConfig().letIn }), _halted = new Set(), _otherBox = createOtherBox({ port: PORT, may: _isOwner, local: _isLocalReq, hold: { "/town/step": townRoutes.heard, "/town/board": heardBoard } });
 function _halt(req) {
     const no = halt(req, _me); if (!no) return null; const at = String(req.url || "").split("?")[0], k = [no.why, no.from, ...at.split("/").slice(0, 3)].join(" ");
     if (!_halted.has(k) && _halted.size < 500) { _halted.add(k); console.warn("[bridge] refused " + req.method + " " + at.slice(0, 120) + ": " + no.error); } return no;
@@ -16424,7 +16425,7 @@ ${text.replace(/'/g, "''")}
     // v1126 -- the GitHub manager. 2026-12-24 -- all 38 of its routes are in ai-bridge/routes/github.js: the first family taken out of this file, which is one request handler of 1 MB.
     if (githubRoutes(req, res, { sendJson, readJson, githubBridge, _isTrustedReq })) return;
     if (req.method === "GET" && req.url.startsWith("/city/")) { if (!_isOwner(req)) { sendJson({ ok: false, error: "for the owner of this SweK" }, 403); return; } if (cityStore.route(req, res)) return; }   // 2026-12-30
-    if (townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq, home: townHome, clips: townClips, scan: townScan, corners: phoneDoor, movie: townFilm, scanOwner: _isOwner, keys: flyKeys, quake: quakeHost, doom: doomHost, vegas: nvForever, owner: (r) => !tunnelVisitor.viaTunnel(r) && (_isLocalReq(r) || _isLan(r)), links: () => { let far = null; try { far = require("./tunnelHealth.js").shareableTunnelUrl(hostingBridge.tunnelStatus()) || null; } catch {} return { near: lanBaseUrl(), far }; } })) return;
+    if (townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq, home: townHome, clips: townClips, scan: townScan, corners: phoneDoor, movie: townFilm, scanOwner: _isOwner, keys: flyKeys, quake: quakeHost, doom: doomHost, vegas: nvForever, door: townDoor, here: _isLocalReq, owner: (r) => !tunnelVisitor.viaTunnel(r) && (_isLocalReq(r) || _isLan(r)), links: () => { let far = null; try { far = require("./tunnelHealth.js").shareableTunnelUrl(hostingBridge.tunnelStatus()) || null; } catch {} return { near: lanBaseUrl(), far }; } })) return;
     // v1983 — headless render QA (tools/render-qa). Trusted/local-only: it spawns a browser + reads local
     // screenshots of this machine's pages, so keep it off the public tunnel.
     if (req.method === "GET" && req.url === "/render-qa/pages") { if (!_isTrustedReq(req)) { sendJson({ ok: false, error: "local only" }, 403); return; } Promise.resolve(renderQaBridge.pages()).then((r) => sendJson(r)).catch((e) => sendJson({ ok: false, error: String(e && e.message || e) }, 500)); return; }

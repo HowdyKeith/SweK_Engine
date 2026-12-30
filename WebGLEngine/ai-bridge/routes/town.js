@@ -17,7 +17,8 @@
 //   GET /town/flykeys, POST /town/flykeys/arm|press|go|off   the fly's movement keys in a game on this computer (ai-bridge/gameKeys.js): the owner only
 //   POST /town/film/pair, POST /town/film?name=&code=, GET /town/film, GET, DELETE /town/film/<id>   a film of you moving, from your phone to the town's page (ai-bridge/townFilm.js, move-film.html)
 //   GET /town/scan, POST /town/scan?name=, POST /town/scan/stop, GET, DELETE /town/scan/<id>[/<file>]   a video of your room made into a 3D room (ai-bridge/townScan.js): the owner only
-// WHAT A STRANGER WITH THE LINK CAN DO: be seen, and say a line of text. What they send is held to numbers, short plain text and the path of a .glb on this bridge, and is only ever drawn.
+//   GET, POST /town/board, /town/bell   notes that stay, and a real lamp that blinks when a friend comes (ai-bridge/townDoor.js)
+// WHAT A STRANGER WITH THE LINK CAN DO: be seen, say a line of text, and leave a short note on the board. What they send is held to numbers, short plain text and the path of a .glb on this bridge, and is only ever drawn.
 // `key` is a page's own secret, so that nobody can move somebody else; the others are given a number in its place. Gate: tools/ship/townFriends-selfcheck.mjs.
 // 2026-12-27 -- A FRIEND WITH A SWEK ENGINE OF THEIR OWN, anywhere, walks in from their own Avatar Town (ui/townFriends.mjs `at`): their page comes from their own computer, and only the steps come here, by way of their bridge
 // (ai-bridge/otherBox.js). What a town over there answers is held to these same rules on this side (heard, below), because our own page draws it.
@@ -148,8 +149,8 @@ function heard(j) {
 /** A wish for a real lamp comes from a page of this bridge: a page on any other site is refused, whoever has it open. */
 const { fromHere } = require("../fromHere.js");
 const fs = require("fs");
-const { HOUSE_MOST } = require("../townScan.js");
-module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, corners = null, movie = null, scanOwner = () => false, keys = null, quake = null, doom = null, vegas = null }) {
+const { HOUSE_MOST } = require("../townScan.js"), { markOf } = require("../townDoor.js");
+module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, corners = null, movie = null, scanOwner = () => false, keys = null, quake = null, doom = null, vegas = null, door = null, here = () => true }) {
     const u = req.url.split("?")[0]; if (!u.startsWith("/town/") && !/^\/(quake|doom)(\/|$)/.test(u)) return false;
     if (u === "/town/home" && home && (req.method === "GET" || req.method === "POST")) {
         const mine = owner(req), broke = (e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500); if (req.method === "GET") { home.list({ mine }).then((l) => sendJson(l)).catch(broke); return true; }
@@ -248,7 +249,15 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
         if (req.method === "POST" && !rest) { const parts = []; let size = 0, over = false; req.on("data", (c) => { if (over) return; size += c.length; if (size > HOUSE_MOST) { over = true; parts.length = 0; sendJson({ ok: false, error: "a shared house has at most 150 MB" }, 413); } else parts.push(c); }); req.on("end", () => { if (!over) sendJson(...share.put(Buffer.concat(parts))); }); return true; }
         sendJson({ ok: false, error: "no such thing to do" }, 404); return true;
     }
-    if (u === "/town/step" && req.method === "POST") { readJson((d) => sendJson(...step(d && typeof d === "object" ? d : {}))); return true; }
+    if (door && u === "/town/board" && (req.method === "GET" || req.method === "POST")) {   // 2026-12-30 -- reads too are for whoever is in the town, or its owner
+        const h = req.headers || {}, mine = scanOwner(req), who = memberOf(h["x-town-room"], h["x-town-key"]), room = who ? roomOf(h["x-town-room"]) : "", as = { mine, room, name: who ? who.p.name : "", key: who ? markOf(h["x-town-key"]) : "" }; if (!fromHere(req) || (!mine && !door.knows(room))) { req.resume(); sendJson({ ok: false, error: who ? "this town has no board" : "you are not in this town" }, 403); return true; }
+        if (req.method === "GET") sendJson(door.list(as)); else readJson((d) => { try { sendJson(...door.post(d && typeof d === "object" ? d : {}, as)); } catch (e) { sendJson({ ok: false, error: "it could not be kept: " + e.message }, 500); } }); return true;
+    }
+    if (door && u === "/town/bell" && (req.method === "GET" || req.method === "POST")) {
+        const broke = (e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500); if (!scanOwner(req) || !fromHere(req)) { req.resume(); sendJson({ ok: false, error: "only the owner, on a page of this bridge" }, 403); return true; }
+        if (req.method === "GET") door.bell().then((o) => sendJson(o)).catch(broke); else readJson((d) => door.setBell(d && typeof d === "object" ? d : {}).then(([o, code]) => sendJson(o, code)).catch(broke)); return true;
+    }
+    if (u === "/town/step" && req.method === "POST") { readJson((d) => { const o = d && typeof d === "object" ? d : {}, was = memberOf(o.room, text(o.key, 64)), a = step(o); sendJson(...a); if (!door || was || o.leave === true || !a[0].ok) return; try { const p = memberOf(o.room, text(o.key, 64)).p, r = door.came({ room: roomOf(o.room), name: p.name, doing: p.doing, mine: scanOwner(req), here: here(req) }); if (r) r.then((why) => { if (why) console.warn("[town] the doorbell: " + why); }); } catch (e) { console.warn("[town] the doorbell: " + e.message); } }); return true; }
     if (u === "/town/invite" && req.method === "GET") { if (_isRemoteReq(req) || !_isTrustedReq(req)) { // a tunnel's visitors arrive from this very computer, so being local is not enough
         sendJson({ ok: false, error: "local only" }, 403); return true; } sendJson({ ok: true, ...links() }); return true; }
     return false;

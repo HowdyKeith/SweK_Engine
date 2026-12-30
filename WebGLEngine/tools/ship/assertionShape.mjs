@@ -1210,8 +1210,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-29 (all rounds joined): gates 3503 -> 3507, usesOk 3468 -> 3472, definesOk 3310 -> 3312, nameFirst 3193 -> 3195, unknownSignature 174 -> 176. Read off the gate.
     // 2026-12-29 (the last battleship rounds joined): gates 3507 -> 3509, usesOk 3472 -> 3474, definesOk 3312 -> 3314, nameFirst 3195 -> 3197. Read off the gate.
     // 2026-12-30 (v4954 joined with the own town and the weather). Read off the gate.
-    gates: 3513, usesOk: 3478, definesOk: 3318, importsOk: 0,
-    distinctDefinitions: 95, nameFirst: 3201, condFirst: 101, unknownSignature: 176,
+    // 2026-12-30 (the doorbell and the notice board). Read off the gate.
+    gates: 3514, usesOk: 3479, definesOk: 3319, importsOk: 0,
+    distinctDefinitions: 95, nameFirst: 3202, condFirst: 101, unknownSignature: 176,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
