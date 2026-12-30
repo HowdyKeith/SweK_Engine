@@ -103,3 +103,5 @@ Wins of 256 from bow, beam, stern and swarm, and of 1024 in all; the least is th
 ## KEITH'S CALL (2026-12-30): "Yes" to the ten on the page
 
 With one ship and no escort the rocks box of `space-battleship.html` sets the ten numbers that are fair here, and unticking it puts back those for open space; so do the lists and a link that names the rocks and no number. RULE-SHIPPED10 and FIX-PD10 are not set: those two pairs keep eight, as in open space, which is not known to be fair among the rocks. The gunners are the pair's own, as before. With one escort the page sets the numbers of `docs/BATTLESHIP-ROCKS.md`; with more, or a second ship, what it did. Under the navigation layer nothing is set. `tools/ship/battleshipPage-selfcheck.mjs` holds the ten as this round's own fights.
+
+Later the same day those two pairs got nine: `docs/BATTLESHIP-ROCKS-NINE.md`.

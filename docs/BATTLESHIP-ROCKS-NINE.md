@@ -76,3 +76,7 @@ Wins of 256 from bow, beam, stern and swarm, and of 1024 in all; the least is th
 **Expectations against the result:** reading 1, at 60, reading 2, at 75, both, at 47, and reading 3, at 95, all came. The last asked where one fails, and none did.
 
 **What follows, as written before:** it is proposed that the page sets nine for both when the rocks are on, with one ship and no escort. With the ten of `docs/BATTLESHIP-ROCKS-ALONE.md` every one of the twelve pairs then has a fair number there. It is Keith's call. The page is not changed.
+
+## KEITH'S CALL (2026-12-30): "Set nine on the page"
+
+With one ship and no escort the rocks box of `space-battleship.html` sets nine for these two pairs, beside the ten numbers of `docs/BATTLESHIP-ROCKS-ALONE.md`: every pair of a hand at all the guns and one of the four choices of attackers now has a fair number there. Unticking it puts back the one for open space; so do the lists and a link that names the rocks and no number. All else is as it was. `tools/ship/battleshipPage-selfcheck.mjs` holds the two as this round's own fights.
