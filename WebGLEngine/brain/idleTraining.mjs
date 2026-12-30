@@ -63,11 +63,15 @@ export function question(id, now, past) {
     return `You choose the next experiment for a small simulation.\n${T.what}\nThe score is ${T.score}; ${T.better} is better.\nSettings:\n${lines.join("\n")}\n${seen.length ? `Tried already (against the settings kept then):\n${seen.join("\n")}\n` : ""}` +
         `Change one or two settings to something not tried yet. Answer with one line of JSON and nothing else, like {"picks":{"${Object.keys(T.menu)[0]}":${T.menu[Object.keys(T.menu)[0]].choices[0]}},"why":"a short reason"}.`;
 }
+/** Every whole {...} in a text that is inside no other, in order; braces inside quotes do not count. */
+function objectsIn(s) { const out = []; let depth = 0, from = 0, quoted = false; for (let i = 0; i < s.length; i++) { const c = s[i]; if (depth && quoted) { if (c === "\\") i++; else if (c === '"') quoted = false; continue; } if (depth && c === '"') quoted = true; else if (c === "{") { if (!depth++) from = i; } else if (c === "}" && depth && !--depth) out.push(s.slice(from, i + 1)); } return out; }
 /** The AI's answer -> { picks, why } with every number from the menu, or { refused }. Settings it leaves out stay as they are now. The reason is only ever shown as text. */
 export function readAnswer(id, text, now, tried) {
-    const s = String(text ?? ""), m = s.slice(0, 4000).match(/\{[\s\S]*\}/); let j = null; try { j = m && JSON.parse(m[0]); } catch { /* not JSON */ }
-    if (!j || typeof j !== "object" || !j.picks || typeof j.picks !== "object" || Array.isArray(j.picks)) return { refused: "the answer was not in the form asked for" };
-    const picks = { ...now }; for (const k of Object.keys(j.picks)) { if (!Object.hasOwn(TRAININGS[id].menu, k)) return { refused: offMenu(id, { [k]: 0 }) }; picks[k] = j.picks[k]; }
+    // a model may think aloud first, put its answer in a fence or its numbers in quotes (2026-12-29, from asking real ones): the last whole {...} that names picks, or only settings of the menu, is the answer. What may be named is no wider for it: offMenu decides
+    const menu = TRAININGS[id].menu, s = String(text ?? "").slice(-20000).replace(/<think>[\s\S]*?<\/think>/g, " "), plain = (o) => o && typeof o === "object" && !Array.isArray(o); let j = null;
+    for (const c of objectsIn(s).reverse()) { let o = null; try { o = JSON.parse(c); } catch { continue; } if (plain(o.picks)) { j = o; break; } const { why, ...rest } = o, ks = Object.keys(rest); if (ks.length && ks.every((k) => Object.hasOwn(menu, k))) { j = { picks: rest, why }; break; } }
+    if (!j) return { refused: "the answer was not in the form asked for" };
+    const picks = { ...now }; for (const k of Object.keys(j.picks)) { if (!Object.hasOwn(menu, k)) return { refused: offMenu(id, { [k]: 0 }) }; const v = j.picks[k]; picks[k] = typeof v === "string" && /^\d+(\.\d+)?$/.test(v) ? Number(v) : v; }
     const bad = offMenu(id, picks); if (bad) return { refused: bad }; if (Object.keys(now).every((k) => picks[k] === now[k])) return { refused: "it changed nothing" }; if (tried.has(keyOf(id, picks, now))) return { refused: "that was tried already" };
     return { picks, why: typeof j.why === "string" ? j.why.replace(/[^\x20-\x7E]+/g, " ").trim().slice(0, 160) : "" };
 }

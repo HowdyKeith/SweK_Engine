@@ -885,6 +885,7 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/flyDaySong-selfcheck.mjs",
         // 2026-12-25 -- 61 -> 67, with the rain garden (named by orreryEjecta-selfcheck): its page reads the looming cells' places and the Kenyon cells, four gates and one command read a circuit file each.
         "rain-garden.html",
+        "rain-garden-flight.html",
         "tools/ship/flyBothEyes-selfcheck.mjs",
         "tools/ship/flyMirror-selfcheck.mjs",
         "tools/ship/flyRoam-selfcheck.mjs",
@@ -904,6 +905,7 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/flyDayCourtSweep.mjs",
         "tools/flyGfJumpSweep.mjs",
         "tools/flyGfTwoStepSweep.mjs",
+        "tools/flyTasteLoop.mjs",
         "tools/flyTasteSweep.mjs",
         "tools/flyWindAntSweep.mjs",
         "tools/ship/flyDayCourt-selfcheck.mjs",

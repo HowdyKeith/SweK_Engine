@@ -9083,3 +9083,136 @@ Out of time: neither the source nor the birch in 40 s.
 - It goes back down the wind 23 times against AHEAD's 48, with as many casts (225 and 227).
 - All that is left is the birch. SEEK's seven failures are seven touches, each the same as AHEAD's to the tick (10004, 10036, 10039, 10056, 10058, 10074, 10101): what this stage changed had no part in them.
 - In those seven its eyes never spoke in 10036; they had been silent for 7.6 s in 10039, 5.8 s in 10074 and 3.1 s in 10056; and in 10004, 10058 and 10101 they had last spoken 0.25 s to 0.44 s before. So four of seven are birches it did not see coming, and three are turns that came too late.
+
+## 41. STAGE 19c REGISTRATION: why bitter tips his brain over (2026-12-29, written after the exploring of 41.2 and before any of its code is committed; Keith: "The bitter taste question in the fly brain", "Finding the cause comes before building the meal into the fly's day")
+
+### 41.1 Why
+
+31.9 left half of the published result open. With his bitter cells driven, his brain ran away in most trials, so nothing could be said about whether bitter holds sugar back. A runaway is a state of the model, not of a fly.
+
+### 41.2 What the exploring found (in scratch, seeds 0 to 5, scores nothing)
+
+- **It starts in one small group.** The brain sits at about 250 spikes in 10 ms and then, within some 40 ms, goes to about 4,500 and stays there. In 6 of 6 bitter trials the first cells up are the 30 of type lLN1_bc, local neurons of the antennal lobe, the smell centre. The Kenyon cells and PAM cells that make up most of the runaway come later.
+- **It needs them.** With those 30 silenced, seeds 0, 1 and 3 stay calm at about 24,000 spikes. With all 4,064 Kenyon cells silenced, all three still run away.
+- **It needs the synapses they make on each other.** With only those 420 connections cut, or at 0.8 or 0.9 of their weight, the same seeds stay calm; with nothing changed they run away.
+- **Their sign is not the error.** The male's release calls the type cholinergic, and so does the literature column of FlyWire's annotations. They do excite.
+- **He has more of it than she has.** His 30 make 86,864 synapses on each other. At the scale of 31.2 (k = 1.746) that is 49,746 of hers. Her 30 make 40,546 (FlyWire v783, proofread connections, Zenodo 10676866, file sha256 `24f960ae3e7d4f8c…`; types from the annotations 31.2 names). So one number for all his synapses leaves this loop 1.23 times as strong as hers.
+
+### 41.3 The run
+
+His central brain, the drive and the weight of 31.2, one second from rest, **seeds 10 to 19**, which no arm on his wiring has used. LOOP means: the synapses of his lLN1_bc on his lLN1_bc are multiplied by 40,546 × k / 86,864 = 0.8151, so that the loop is as strong as hers. SHAM means: the same factor on the synapses of his KCg-m on his KCg-m, 414,893 of them, nearly five times as many and in the cells that carry the runaway. A trial **runs away** when it passes 77,453 spikes (31.3's bar); it is stopped there.
+
+Six arms of ten: bitter; bitter with LOOP; bitter with SHAM; sugar; sugar with LOOP; sugar and bitter with LOOP. MN9's rate is the mean of both cells.
+
+| row | question | bar | forecast |
+|---|---|---|---|
+| **AGAIN** | does bitter tip him over with new seeds? | at least 5 of 10 bitter trials run away | 0.92 |
+| **LOOP** | is it that loop? | at most 1 of 10 runs away with LOOP | 0.88 |
+| **SHAM** | would the same cut elsewhere do? (it should not) | at least 5 of 10 run away with SHAM | 0.85 |
+| **SUGAR** | does sugar still work with LOOP? | MN9 at 20 Hz or more, and at most 1 of 10 runs away | 0.80 |
+| **BOTH** | do sugar and bitter together stay calm? | at most 1 of 10 runs away with LOOP | 0.75 |
+| **HOLDS** | does bitter hold sugar back? | MN9 with both at most 0.8 times sugar's, both with LOOP. NOT WEIGHED if SUGAR or BOTH misses | 0.88 |
+
+**The claim: "THE RUNAWAY IS HIS lLN1_bc LOOP"**. SUPPORTED if AGAIN, LOOP and SHAM all come. REFUTED if AGAIN comes and LOOP misses. UNDECIDED otherwise.
+
+**What it cannot say.** The factor was chosen after seeing that a weaker loop stays calm, so only the seeds are new, not the idea. That his loop is stronger may be the animal, the way its synapses were found, or the one scale; this run does not tell them apart. HOLDS says what the model does with a loop of her strength, not what a fly does.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `tools/flyTasteLoop.mjs` runs and reads; `tools/ship/flyTasteLoop-selfcheck.mjs` holds it.
+
+### 41.4 RESULT (one run, 2026-12-29, `brain/flyDay-stage19c.run.json`, sha256 `a81c9384cd6bfba7…`, committed unread at 40e04ebf65)
+
+60 of 60 trials. **THE RUNAWAY IS HIS lLN1_bc LOOP: REFUTED** by the bar set before the run: with the loop at her strength 2 of 10 bitter trials still ran away, and 1 was allowed. The verdict is **REFUTED** and stays so.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| AGAIN | **CAME** | 8 of 10 bitter trials ran away | 0.92 |
+| LOOP | **MISSED** | 2 of 10 ran away with LOOP (seeds 12 and 19) | 0.88 |
+| SHAM | **CAME** | 7 of 10 ran away with the same cut in KCg-m | 0.85 |
+| SUGAR | **CAME** | MN9 at 30.40 Hz, none ran away | 0.80 |
+| BOTH | **MISSED** | 2 of 10 ran away with LOOP (seeds 14 and 17) | 0.75 |
+| HOLDS | **NOT WEIGHED** | BOTH missed. MN9 was at 0.00 Hz with both and 30.40 with sugar | 0.88 |
+
+Brier 0.2812 over 5.
+
+**What it says**
+
+- **The loop is much of the cause and not all of it.** The cut took the runaways from 8 in 10 to 2 in 10; nearly five times as many synapses cut by the same share elsewhere left 7. But a loop of her strength does not make his brain safe, and that was the claim.
+- **Three practice seeds promised too much.** In 41.2 all of them stayed calm even at 0.9. I was 88 % sure of LOOP on that.
+- **Sugar does not use the loop at all:** its ten trials are the same to the spike with it and without.
+
+**Seen after the read** (not registered, scores nothing)
+
+- In the two bitter trials that still ran away the same 30 cells are the first up, with their neighbours of the lobe (lLN2X12, lLN2P_b, lLN2P_c, lLN2T_a). At 0.65 of the loop seed 12 stays calm and seed 19 does not. So what is over the edge is the lobe's local network, which that loop is the strongest part of. By 41.2's files his neighbours too take in more excitation than hers after the one scale: lLN2P_c 4,307 against 2,585, lLN2P_b 3,959 against 2,633, lLN2X12 3,420 against 2,242.
+- In the eight trials with sugar and bitter that stayed calm MN9 did not fire once, where sugar alone gives the left cell 54 to 66 spikes. With 31.9's five that makes 13 calm trials of 13 in which bitter held sugar back. They are sorted after the fact, so it is still a hint.
+
+**What is next, if anybody wants it:** a scale for the antennal lobe by itself, set by 31.2's own rule from the lobe's cells and not by whether it stays calm; registered with new seeds. Until then the meal in the fly's day can use sugar, which works, and should not use bitter.
+
+## 42. STAGE 14j REGISTRATION: heeding what is ahead (2026-12-29, written after the practice of 42.2 and before any of its code is committed; Keith: "I'd first find out why the eyes stay silent, then register a fix and fly it in new gardens", which he asked for)
+
+### 42.1 Why the eyes stayed silent
+
+All seven of SEEK's touches in 40 were flown again, the same to the tick, with what every lens saw kept. The eyes were not blind: the leaf or twig ahead did spread in them. But it is thin, few lenses see it, and what both halves ahead gave together came to 1.2 to 3.8 where the fly turns at 4 (section 39's line). With nothing within 30 cm the same signal stays under 0.31 in 99 of 100 ticks and never passed 0.86. A line of 1.12 would have spoken 5 to 51 ticks before each of the seven touches.
+
+### 42.2 Seen before this was written (practice, a scratch script outside the tree)
+
+- **Not better:** a wider cone (40, 55 and 70 degrees), the flow taken in further round, and slowing down when something is ahead (10039 was then touched later, and not missed).
+- **A line of 1.2 instead of 4** in all 80 gardens of section 40, 23 of them at 32 looks a lens and 57 at 4: the birch in **4** where SEEK touched it in 7, the source in 76 against 73, out of time in 0. Where both find it the mean difference is 0.24 s in its favour.
+- **Five of the seven were rescued, and that says little.** SEEK touches the birch in one garden in eleven, so nearly any other way through the same garden would miss it. Two gardens SEEK got through are touched now (10057, 10064). After the first 24 flights a rule was written down before the rest were flown: no registration with more than 4 touches in the 80. It came to 4.
+- What is left are twigs below or beside its way, which a view of what is dead ahead does not hold.
+- 4 against 7 is well within luck. That is why this run has three times the gardens.
+
+### 42.3 What is built
+
+**HEED** is 40's SEEK with one number changed: what both halves ahead together turn it at is 1.2 and not 4. Ours; no published reflex. Until something is ahead that passes 1.2 it is SEEK to the tick.
+
+### 42.4 The runs (none flown or looked at)
+
+The birch as in 40.4, dry, eyes open, 40 s, in the first **240** gardens from seed 11001 whose SEES flight without a picture touches the birch within 25 s: SEEK and HEED, 480 flights. At **4** looks a lens and not 32: both flies alike, a third of the time, and so three times the gardens for less than the last run took. What it says is therefore of flies with that coarser picture.
+
+### 42.5 Forecasts
+
+| id | forecast | how sure |
+|---|---|---|
+| T1 | HEED touches the birch in at least 4 gardens fewer than SEEK | 67 % |
+| T2 | HEED touches it in at most 19 of 240 | 82 % |
+| T3 | HEED finds the source in no fewer gardens than SEEK | 80 % |
+| T4 | HEED runs out of time in at most 4 of 240 | 93 % |
+| T5 | Where both find it, the middle one of the differences is at most 1 s in SEEK's favour | 93 % |
+
+**The claim,** HEEDING PAYS: supported if T1 and T3 hold; refuted if HEED touches the birch in no fewer gardens than SEEK; else undecided. How sure: 64 %.
+
+**What it will not say.** That 1.2 is the best line: no other was flown through the 80. Anything of twigs below it. Anything of rain, wind or 32 looks. That a fly turns at such a line.
+
+### 42.6 Between the registration and the run
+
+- The built fly is the practice's: three of its gardens flown again (10008, 10010, 10064) end on the same tick in the same way.
+- The 240 gardens were drawn once, seeds 11001 to 11368, and the seeds passed over are a list in the code; the gate draws the first 48 again.
+- SEEK in these runs is 40's, unchanged, but at 4 looks a lens like HEED.
+- Of 16 planted faults all are red.
+- Nothing registered has moved, and no run of section 42 has been flown or looked at.
+
+### 42.7 RESULT (one run, 2026-12-30, `brain/flyDay-stage14j.node.json`, sha256 `853295e6e957ef80…`, committed unread at ce1f4d5dbc)
+
+480 of 480 flights. **HEEDING PAYS SUPPORTED** by the bar set before the run.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| T1 | **HELD** | the birch touched in 12 gardens by HEED and in 17 by SEEK, 5 fewer where 4 were asked | 0.67 |
+| T2 | **HELD** | 12 of 240 | 0.82 |
+| T3 | **HELD** | the source found in 228 against 222 | 0.80 |
+| T4 | **HELD** | out of time in 0 of 240 (SEEK in 1) | 0.93 |
+| T5 | **HELD** | 0.00 s, over the 213 gardens where both find it | 0.93 |
+
+Brier 0.0382 over 5.
+
+**What it says**
+
+- **HEED passes, by one garden more than it had to.** It costs nothing that was measured: no more time, no flight without an end, no fewer sources.
+- **It is not proof that it touches less.** The bar was a count and not a test of luck.
+
+**Seen after the read** (not registered, scores nothing)
+
+- Garden by garden: 3 touched by both, 14 by SEEK alone, 9 by HEED alone. Were the two flies alike, a split of 14 to 9 or wider that way would come about one time in five (sign test, one side, p 0.20). The 80 gardens of practice pointed the same way (7 against 4), but the line was picked on them, so they do not count as a second test.
+- Only 5 of the 240 gardens are flown alike to the tick: a lower line changes nearly every flight a little, so most of the 14 are another way through and not a rescue at the last moment.
+
+**What is next, if anybody wants it:** the twigs below and beside its way (42.2), which no line for what is dead ahead can see. At 5 touches in 100 gardens a further gain needs many hundred gardens to show.

@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 557,
+ "count": 558,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -3057,6 +3057,14 @@
    "d": "A figure of fourteen boxes and ten joints that falls like a body.",
    "g": "box3d",
    "s": "physics",
+   "p": 0
+  },
+  {
+   "f": "rain-garden-flight.html",
+   "t": "SweK The Flying Fly",
+   "d": "Watch a fly find a scent on the wing. It flies up the wind when it smells the flower, sweeps from side to side when it loses it, and finds its way round a swaying birch with its own two eyes. A map shows the drifting scent and the way it took. Compare the newest fly with the first one in the same garden. Needs WebGPU.",
+   "g": "flybrain",
+   "s": "brains",
    "p": 0
   },
   {

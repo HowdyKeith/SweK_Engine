@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "01a0c88ecdac78836d3762f66482a2fc319bfb6e",
+ "head": "abba87a58feb0748d880024b8ed09522878388ec",
  "bodies": {
   "abyssal-garden": [
    {
@@ -790,7 +790,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 987478,
+    "bytes": 988949,
     "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
@@ -817,7 +817,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89373,
+    "bytes": 89692,
     "sha": "a8aa74237ee0001e3dbe6d0ed18b4b14fd210d11"
    }
   ],
@@ -959,7 +959,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89373,
+    "bytes": 89692,
     "sha": "a8aa74237ee0001e3dbe6d0ed18b4b14fd210d11"
    }
   ],
@@ -1100,6 +1100,11 @@
     "sha": "7f2019f14d53274b18ac3ca6dd7d6d21f5867834"
    },
    {
+    "path": "rain-garden-flight.html",
+    "bytes": 14784,
+    "sha": null
+   },
+   {
     "path": "rain-garden.html",
     "bytes": 31435,
     "sha": "396155eaff86eacec6e8546c3f3413f17ce1cc66"
@@ -1173,6 +1178,11 @@
     "path": "tools/flyJoOutSweep.mjs",
     "bytes": 36147,
     "sha": "b165afd41ca72d47bd946bd44dc83e5e88f5ade0"
+   },
+   {
+    "path": "tools/flyTasteLoop.mjs",
+    "bytes": 8291,
+    "sha": null
    },
    {
     "path": "tools/flyTasteSweep.mjs",
@@ -1687,7 +1697,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89373,
+    "bytes": 89692,
     "sha": "a8aa74237ee0001e3dbe6d0ed18b4b14fd210d11"
    },
    {
@@ -2176,7 +2186,7 @@
    },
    {
     "path": "server.html",
-    "bytes": 987478,
+    "bytes": 988949,
     "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
@@ -2396,7 +2406,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89373,
+    "bytes": 89692,
     "sha": "a8aa74237ee0001e3dbe6d0ed18b4b14fd210d11"
    },
    {
@@ -3045,7 +3055,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89373,
+    "bytes": 89692,
     "sha": "a8aa74237ee0001e3dbe6d0ed18b4b14fd210d11"
    },
    {
@@ -3126,7 +3136,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89373,
+    "bytes": 89692,
     "sha": "a8aa74237ee0001e3dbe6d0ed18b4b14fd210d11"
    },
    {

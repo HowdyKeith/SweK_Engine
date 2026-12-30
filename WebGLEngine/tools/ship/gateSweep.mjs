@@ -18478,6 +18478,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "Tag on foot or in cars between two pages, through the real meeting place: whoever is touched has it on every page, whoever goes hands it to the lowest number, only who joined plays. 14 planted faults, all red.",
     }),
+    since749: Object.freeze({
+        at: "Working offline, 2026-12-29 (brain/FLY_DAY_DEMO_WIP.md section 41, rain-garden-flight.html; claude/busy-wozniak-3g5zgb)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/flyFlightPage-selfcheck.mjs",
+            "tools/ship/flyTasteLoop-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the page where the flying fly can be watched has it where the registered flight does; and the bitter runaway's tool cuts one loop and nothing else (9 faults planted, 9 red).",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

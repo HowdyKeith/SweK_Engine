@@ -18,7 +18,7 @@ const RE_MODEL = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,79}$/;
 function createIdleTraining(deps = {}) {
     const d = Object.assign({ home: process.env.SWEK_IDLETRAINING_HOME || path.join(os.homedir(), ".voxelbridge"), now: Date.now, hour: () => new Date().getHours(), every: 5000, cpus: () => os.cpus(),
         fork: () => cp.fork(path.join(__dirname, "idleTrainingWorker.mjs"), [], { stdio: ["ignore", "ignore", "ignore", "ipc"], execArgv: [] }), ask: (q, o) => require("./aiProviders.js").ollamaChat(q, o) }, deps);
-    const file = path.join(d.home, "idle-training.json"), pages = new Map(); let I = null, S = null, run = null, leaving = null, asking = false, askAfter = 0, note = "", busy = 0, last = null, timer = null, loading = null, closed = false;
+    const file = path.join(d.home, "idle-training.json"), pages = new Map(); let I = null, S = null, run = null, leaving = null, asking = false, askAfter = 0, note = "", busy = 0, last = null, chosen = null, timer = null, loading = null, closed = false;
     const blank = () => ({ mode: "off", share: 0.5, on: Object.keys(I.TRAININGS), model: "", n: 0, turn: 0, kept: {}, proposals: [], waiting: [], tried: [] });
     const nowOf = (id) => S.kept[id] || { picks: I.standard(id), params: null };
     const save = () => { fs.mkdirSync(d.home, { recursive: true }); const t = file + ".tmp"; fs.writeFileSync(t, JSON.stringify(S)); fs.renameSync(t, file); };
@@ -54,7 +54,7 @@ function createIdleTraining(deps = {}) {
         const now = nowOf(id).picks, tried = triedSet(id), mine = (why) => { const picks = I.fromMenu(id, now, tried); return picks && { training: id, picks, against: now, by: "menu", why }; };
         if (!ai) return mine(""); if (d.now() < askAfter) return mine("the AI did not answer"); asking = true;
         try {
-            const a = await d.ask(I.question(id, now, S.tried.filter((t) => t.training === id)), { model: S.model || undefined, timeout: 60000 }); if (!a || !a.ok) { askAfter = d.now() + 600000; note = "Ollama did not answer (" + String((a && a.error) || "no answer").slice(0, 120) + "): the menu chooses for now"; return mine("the AI did not answer"); }
+            const a = await d.ask(I.question(id, now, S.tried.filter((t) => t.training === id)), { model: S.model || undefined, timeout: 180000 }); if (!a || !a.ok) { askAfter = d.now() + 600000; note = "Ollama did not answer (" + String((a && a.error) || "no answer").slice(0, 120) + "): the menu chooses for now"; return mine("the AI did not answer"); }
             const r = I.readAnswer(id, a.text, now, tried); note = ""; return r.refused ? mine(`the AI's answer was not used: ${r.refused}`) : { training: id, picks: r.picks, against: now, by: "ai", why: r.why };
         } finally { asking = false; }
     }
@@ -66,8 +66,13 @@ function createIdleTraining(deps = {}) {
         if (run) { const s = situation(run.asked); if (!s.run !== run.paused) { run.paused = !s.run; run.child.send(run.paused ? "pause" : "go"); } return; }
         if (asking || S.mode === "off") return; const m = I.MODES[S.mode];
         if (!m.runs) { if (S.proposals.length < 1 && d.now() >= askAfter && situation(false).run === false && idleNow()) await suggest(); return; }
-        if (!situation(false).run) return; const id = nextOne(); if (!id) return; const p = await propose(id, !!m.ai); if (p && !run && !leaving && !closed && S.mode !== "off" && situation(false).run && !I.offMenu(p.training, p.picks)) start(p, false);
+        if (!situation(false).run) return; const id = chosen ? null : nextOne(); if (!chosen && !id) return;
+        // what was chosen is kept until it can start: an AI that thinks on the processor makes the computer busy itself, and its answer was thrown away each time (seen 2026-12-30 with a real Ollama)
+        if (!chosen) { const mode = S.mode, p = await propose(id, !!m.ai); if (S.mode === mode) chosen = p; if (!chosen || run || leaving || closed || !situation(false).run) return; }
+        const p = chosen; chosen = null; if (fits(p)) start(p, false);
     }
+    /** Is what was chosen a while ago still wanted? The training is on, no winner waits, the settings it was held against are still the ones in use, and it was not tried since. */
+    const fits = (p) => I.MODES[S.mode].runs && S.on.includes(p.training) && !I.offMenu(p.training, p.picks) && !S.waiting.some((w) => w.training === p.training) && I.keyOf(p.training, p.against, p.against) === I.keyOf(p.training, nowOf(p.training).picks, nowOf(p.training).picks) && !triedSet(p.training).has(I.keyOf(p.training, p.picks, p.against));
     const idleNow = () => I.mayRun({ mode: "idle", busy, hour: d.hour(), beatS: 0, idleS: Math.min(...[...pages.values()].filter((p) => d.now() - p.at <= I.RULES.beatS * 1000).map((p) => p.idleS + (d.now() - p.at) / 1000), Infinity) }).run && pages.size > 0;
     async function suggest() { if (asking) return { ok: false, error: "already asking" }; if (S.proposals.length >= I.RULES.suggestions) return { ok: false, error: "three proposals are waiting: try or drop one first" }; const id = nextOne(); if (!id) return { ok: false, error: "nothing left to propose, or a winner waits for you" }; const p = await propose(id, true); if (!p) return { ok: false, error: "nothing left to propose" }; S.proposals.push({ ...p, id: "p" + d.now().toString(36) + S.proposals.length }); save(); return { ok: true }; }
     function halt() { if (run) { run.stopped = true; run.over = true; quit(run.child); run = null; } }
@@ -82,7 +87,7 @@ function createIdleTraining(deps = {}) {
     const nextLeft = () => S.on.some((id) => !S.waiting.some((w) => w.training === id) && I.fromMenu(id, nowOf(id).picks, triedSet(id)));
     const does = {
         beat(q) { if (typeof q.page !== "string" || !/^[a-z0-9]{4,24}$/.test(q.page) || !(q.idleS >= 0 && q.idleS < 1e8)) return { ok: false, error: "page and idleS" }; for (const [k, p] of pages) if (d.now() - p.at > I.RULES.beatS * 1000) pages.delete(k); if (pages.size < 50 || pages.has(q.page)) pages.set(q.page, { at: d.now(), idleS: q.idleS }); if (!timer && d.every) { timer = setInterval(() => { tick().catch((e) => { note = String((e && e.message) || e).slice(0, 200); }); }, d.every); if (timer.unref) timer.unref(); } return { ok: true, mode: S.mode }; },
-        mode(q) { if (typeof q.mode !== "string" || !Object.hasOwn(I.MODES, q.mode)) return { ok: false, error: "no such mode" }; S.mode = q.mode; if (q.mode === "off") halt(); askAfter = 0; note = ""; save(); return { ok: true }; },
+        mode(q) { if (typeof q.mode !== "string" || !Object.hasOwn(I.MODES, q.mode)) return { ok: false, error: "no such mode" }; S.mode = q.mode; chosen = null; if (q.mode === "off") halt(); askAfter = 0; note = ""; save(); return { ok: true }; },
         set(q) { if (q.share !== undefined && !I.RULES.shares.includes(q.share)) return { ok: false, error: "share" }; if (q.on !== undefined && !(Array.isArray(q.on) && q.on.every((id) => typeof id === "string" && Object.hasOwn(I.TRAININGS, id)))) return { ok: false, error: "no such training" }; if (q.model !== undefined && q.model !== "" && !(typeof q.model === "string" && RE_MODEL.test(q.model))) return { ok: false, error: "that is not a model's name" };
             if (q.share !== undefined) S.share = q.share; if (q.on !== undefined) S.on = Object.keys(I.TRAININGS).filter((id) => q.on.includes(id)); if (q.model !== undefined) { S.model = q.model; askAfter = 0; } save(); return { ok: true }; },
         async ask() { if (S.mode === "off") return { ok: false, error: "background training is off" }; askAfter = 0; return suggest(); },
@@ -90,7 +95,7 @@ function createIdleTraining(deps = {}) {
         drop(q) { const n = S.proposals.length; S.proposals = S.proposals.filter((x) => x.id !== q.id); if (S.proposals.length === n) return { ok: false, error: "no such proposal" }; save(); return { ok: true }; },
         decide(q) { const w = S.waiting.find((x) => x.id === q.id); if (!w || typeof q.keep !== "boolean") return { ok: false, error: "no such result" }; S.waiting = S.waiting.filter((x) => x !== w); const row = S.tried.find((t) => t.n === w.n); if (row) row.kept = q.keep; if (q.keep) { S.kept[w.training] = { picks: w.picks, params: w.params, when: d.now() }; S.proposals = S.proposals.filter((p) => p.training !== w.training); } save(); return { ok: true }; },
         reset(q) { if (typeof q.training !== "string" || !Object.hasOwn(I.TRAININGS, q.training)) return { ok: false, error: "no such training" }; if (run && run.p.training === q.training) halt(); delete S.kept[q.training]; S.waiting = S.waiting.filter((w) => w.training !== q.training); S.proposals = S.proposals.filter((p) => p.training !== q.training); save(); return { ok: true }; },
-        stop() { halt(); S.mode = "off"; save(); return { ok: true }; },
+        stop() { halt(); chosen = null; S.mode = "off"; save(); return { ok: true }; },
     };
     return { ready, tick, status: async () => { await ready(); return status(); }, act: async (name, q) => { await ready(); return does[name](q && typeof q === "object" ? q : {}); }, names: Object.keys(does), close() { closed = true; if (timer) clearInterval(timer); halt(); } };
 }

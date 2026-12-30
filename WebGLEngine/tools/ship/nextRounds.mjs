@@ -429,6 +429,26 @@ export const NEXT_ROUNDS = [
         note: "H194 asks both halves at once: from how many bodies the card beats this CPU (a sweep of hinge chains, 6 to 384 bodies), and whether NeDO's step is nearer the exact answer than L-BFGS given at least the same milliseconds, on a hinge chain, a heap of boxes and a 48-link chain. The device network agrees with the float64 port to 3.9e-6 on direction and 1.3e-7 on scales (software card); check 1 refuses a software adapter, so the round can only be weighed on Greener.",
     },
     {
+        id: "rigid-equal-time-curve",
+        title: "the equal-time half of the rigid question: NeDO's step on the card against a cost curve that reaches it",
+        what: "H194 asked whether NeDO's rigid step is nearer the exact answer than L-BFGS given at least the same milliseconds, and could answer it "
+            + "in ONE cell at ONE count: its L-BFGS cost curve stops at 160 iterations, and on Greener 160 iterations cost 3.237 ms on CHAIN, 1.833 "
+            + "on HEAP and 15.897 on CHAIN48, against NeDO device steps of 3.94 / 7.77 / 16.43 (CHAIN), 4.16 / 8.38 / 16.51 (HEAP) and 8.54 / 17.91 "
+            + "/ 35.92 (CHAIN48) at 5, 10 and 20 iterations. So only CHAIN48 at 5 had a count that cost enough (112 iterations, 10.58 ms). HEAP's "
+            + "curve FLATTENS -- 1.79 ms at 112 iterations and 1.83 at 160 -- because the solve stalls whatever count is asked, so no extension of "
+            + "it can ever reach 4.16 ms, and that is itself the answer there rather than a gap in the measurement.",
+        how: "A short rig job on Greener. Extend the curve until it reaches each cell's NeDO time or demonstrably flattens: CHAIN needs roughly 250 "
+            + "iterations for the 5-iteration arm, 500 for 10 and 800 for 20; CHAIN48 needs past 160 for 10 and 20. Register BEFORE the run what a "
+            + "flattened curve means, so that 'L-BFGS finishes before NeDO's step costs what it costs' is a recorded outcome and not a reading taken "
+            + "afterwards. Use the reference the settled round lands on, since a gap measured against a stalled answer is what left H194 unweighed.",
+        why: "It is the only part of H194's registered question still unanswered, and the one the round was built for.",
+        where: "Greener, a short job; the curve is CPU work on that same machine so the two times are comparable",
+        blocker: "OPEN -- FREE FOR ANY CHAT, but best AFTER rigid-settled-reference, whose reference it should use. H194's recorded curve and device "
+            + "times are in brain/rig-results/head-to-head194.json (cells.KEY.curve and cells.KEY.times), its equal-time helpers around() and "
+            + "curveOf() are exported from tools/ship/headToHead193.mjs and re-exported by headToHead194.mjs, and the rig job shape to copy is the "
+            + "H194 entry in tools/ship/rigOrder.json. Needs Keith to sign the job on the rig, as every GPU round does.",
+    },
+    {
         id: "rigid-settled-reference",
         title: "a rigid convergence test that needs no floor arithmetic, and the re-grade H194 is still waiting for",
         what: "H195 measured, over 120 graded steps of CHAIN, HEAP and CHAIN48, that H178's rigid reference is ON its minimum: patient passes from "
@@ -448,8 +468,14 @@ export const NEXT_ROUNDS = [
             + "and re-grade H178, H187 and H191, whose gaps are all distances from an answer nothing has been able to better.",
         why: "H194 is still NOT WEIGHED, and so now is H195. Both failed on convergence tests rather than on anything either round set out to measure, "
             + "while the thing both needed -- that the reference is at the minimum -- is now measured and holds.",
-        where: "here on the CPU; the equal-time half still needs the card and a cost curve past 160 iterations",
-        blocker: "OPEN",
+        where: "here on the CPU; the equal-time half is its own entry, rigid-equal-time-curve",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Everything it needs is already in main (v4953): "
+            + "H195's library tools/ship/headToHead195.mjs holds readStep, readCell and fellOf, which run the three patient starts and the fall, and "
+            + "its result brain/rig-results/head-to-head195.json holds all 120 graded steps with each step's three patient passes, energies, "
+            + "gradients and curvatures, so the settled test can be written and tried against that record before a single step is re-run. H194's "
+            + "gaps are in brain/rig-results/head-to-head194.json and were measured against this same reference, so re-grading it changes only the "
+            + "check. The reference is H194's own referenceOf (tools/ship/headToHead194.mjs), the cells are CHAIN, HEAP and CHAIN48 at a stride of 6 "
+            + "over 240 steps, and H195's run took 58 s on this box. Register the next free H-number first; H195 is the newest taken.",
     },
     {
         id: "rigid-reference-that-converges",
@@ -4864,7 +4890,13 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-lplc2-growth-exponent-and-decay",
-        blocker: "OPEN",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 153's command walks a setting and keeps every cell's "
+            + "sum per frame, so the exponent and the calcium decay cost nothing once a setting is walked: 23 settings took 646 s. The numbers to "
+            + "beat, all from Part 154 (brain/FLY_RETINOTOPY_RF_WIP.md): miss 12.33 at an exponent of 0.25, falling monotonely from 23.84 at 3, so "
+            + "0.25 is the EDGE of the grid and the search has to go below it; and at the best setting the decay reads miss 12.10 as registered "
+            + "(1.870 s), 8.36 with the figure's faster decay (1.323 s), 13.76 with its slower and 19.20 with a 0.2 s rise. At p = 0.25 the four "
+            + "growths end at 75, 75, 79 and 72 % of the fly's. Register in brain/FLY_RETINOTOPY_RF_WIP.md as the next Part, with the five silent "
+            + "stimuli, the looms' peak times and panel h's circles held out as Part 153 held them.",
         what: "Part 154 left the output's exponent at the edge of its grid (0.25, miss 12.33 falling monotonely from 23.84 at 3) and never fitted the calcium's decay, which moved the miss as much as any knob did: at the best setting 12.10 as registered (1.870 s), 8.36 with the figure's faster decay (1.323 s), 13.76 with its slower, 19.20 with a 0.2 s rise. At p 0.25 the four ends are 75, 75, 79 and 72 % of the fly's: the right shape at three quarters of the size, which is what a whole growth answered too strongly beside its parts looks like, and a faster decay is what would weaken it. Neither constant has been searched where it wants to go.",
         how: "Here, on the CPU; Part 153's command keeps every cell's sum per frame, so an exponent and a calcium cost nothing once a setting is walked (23 settings took 646 s). Register first: the exponent below 0.25 and the decay together as two constants the figure itself gives, fitted to the four growths' WHOLE time courses (panel g's three mean traces, not only their ends), with the five silent stimuli, the looms' peak times and panel h's circles held out as in Part 153.",
         why: "The round that closed fly-lplc2-partial-growths found the best value of its only live knob at the edge of the grid it had registered. That is a grid's limit, not a measurement, and it is the cheapest thing left to settle.",
