@@ -7,6 +7,30 @@
 //
 // NOT HERE: how it looks (pictures were taken of the real page), and light, shadow and outline on the ground next to it, which are render/groundLight-selfcheck.mjs.
 //
+// ---- 2026-12-30 -- THIS GATE CRASHED, AND THE CRASH CARRIED NO NAME ---------------------------------------------
+//
+// The full sweep found it RED with no FAIL row: `ReferenceError: voxelFly is not defined`, thrown out of the
+// `new Function` on the frame-wiring row before any check ran. main.js had gained `!(voxelFly.it?.pace?.level > 0)`
+// (a headset pacing the fly draws none of the far ground, so it builds none) and the generated function was never
+// given `voxelFly`. The page itself is fine: `const voxelFly` is declared at main.js:16028, the use is at 30569,
+// and the frame loop runs after the module is evaluated. GREEN at the published v4953, so the guard brought it.
+//
+// Two things were wrong, and the second was HIDDEN BEHIND THE FIRST, because a crash runs no checks:
+//   (a) the missing parameter. `{ it: null }` reproduces the old behaviour exactly -- `null?.pace` is undefined and
+//       `undefined > 0` is false -- so stubbing it alone would have cleared the red and tested nothing. The pacing
+//       case now asserts the new behaviour BOTH WAYS: handed the hills and building none at level 1, building them
+//       again at level 0.
+//   (b) `renderer.farGround = ` was counted and demanded to be exactly 1. It is now 2: the decider, and a BORROW in
+//       voxelFly.land() that saves the value, nulls it for a headset that cannot keep up, and restores it in a
+//       finally. Raising the count to 2 would be a signature that lets a third, bare assignment in free; the row now
+//       requires exactly one assignment that is NOT part of a restored borrow.
+//
+// SABOTAGED 11 ways against main.js, beside an UNBROKEN control that passed; ALL 11 went red BY NAME:
+//   1 guard removed entirely; 2 never blocks (level > 1); 3 always blocks (>= 0); 4 reads a different field;
+//   5 negated; 6 update dropped; 7 decider no longer asks _hillsShown; 8 decider never hands them over;
+//   9 a second bare assignment appears; 10 the borrow is never put back; 11 the borrow stops borrowing.
+// ------------------------------------------------------------------------------------------------------------
+//
 // SABOTAGES (2026-12-24, 58, one change each in a copy of the tree merged with v4952; every one red, 54 by a row that names what broke and 4 by the gate stopping where the drawing or the world gave out):
 //   the blocks (18): skirts missing, a side missing or facing in, tops facing down, overlapping or joined at two heights, the highest one forgotten, heights eroded, read from one corner, given ones ignored or over the top of the world,
 //   the wrong color, the slope left out of it, the sea at another height, its floor drawn, in the color of water that is drawn with holes, the world's own sea or surface moved      drawing (8): over loaded chunks, only there, out of
@@ -155,8 +179,25 @@ console.log("\n4. *** THE PAGE ***");
     ok("the switch is remembered", (win.distantHills.set(false), saved["voxelengine.distantHills"] === "0" && !win.distantHills.isOn() && !shown()) && (win.distantHills.set(true), saved["voxelengine.distantHills"] === "1" && win.distantHills.isOn() && shown()));
     const g = globalThis.window; globalThis.window = win; let row; try { row = (await quiet(() => buildSettingsSchema({}))).find((s) => s.id === "world")?.controls.find((c) => c.id === "distantHills"); row?.set(false); } finally { if (g === undefined) delete globalThis.window; else globalThis.window = g; }
     ok("...and stands in Settings, World, where it works the real one", row?.type === "toggle" && saved["voxelengine.distantHills"] === "0" && /Off = /.test(row.hint)); ok("...and travels with a shared set-up, as the fog's does", /"voxelengine\.distantHills",/.test(read("ui/configShare.js")));
-    const calls = [], run = new Function("renderer", "_hillsShown", "farGround", "camera", cut("    renderer.farGround = _hillsShown()", "farGround.update(camera.position);")); run(renderer, () => true, { update: (p) => calls.push(p.x) }, { position: { x: 5 } }); const given = !!renderer.farGround; run(renderer, () => false, { update: () => calls.push("no") }, { position: { x: 5 } });
-    ok("each frame hands them to the renderer and works a little further on them, or does neither", given && renderer.farGround === null && calls.join() === "5" && (MAIN.match(/renderer\.farGround = /g) || []).length === 1);
+    const calls = [], run = new Function("renderer", "_hillsShown", "farGround", "camera", "voxelFly", cut("    renderer.farGround = _hillsShown()", "farGround.update(camera.position);")); run(renderer, () => true, { update: (p) => calls.push(p.x) }, { position: { x: 5 } }, { it: null }); const given = !!renderer.farGround; run(renderer, () => false, { update: () => calls.push("no") }, { position: { x: 5 } }, { it: null });
+    // 2026-12-30 -- AND THE CRASH WAS HIDING A SECOND ARRIVAL. This row counted `renderer.farGround = ` and demanded
+    // exactly 1. main.js now has 2: the decider below, and a BORROW inside voxelFly.land(), which saves the value, sets
+    // it null for a headset that cannot keep up, and puts it back in a finally. Raising the count to 2 would be a
+    // signature -- it would let a third, bare assignment in free. The invariant is that exactly one assignment is not
+    // part of a borrow, so a new borrow+restore pair stays green and a bare assignment goes red.
+    const assigns = (MAIN.match(/renderer\.farGround = /g) || []).length;
+    const restores = (MAIN.match(/\[renderer\.farGround, renderer\.fogNear, renderer\.fogFar\] = was/g) || []).length;
+    ok("each frame hands them to the renderer and works a little further on them, or does neither", given && renderer.farGround === null && calls.join() === "5"
+        && (MAIN.match(/renderer\.farGround = _hillsShown\(\) \? farGround : null/g) || []).length === 1 && assigns - restores === 1,
+        `${assigns} assignment(s), ${restores} restored borrow(s)`);
+    // 2026-12-30 -- THE GUARD THAT CRASHED THIS GATE, NOW ITS SUBJECT. main.js gained `!(voxelFly.it?.pace?.level > 0)`
+    // (a headset that draws none of the far ground builds none), and the generated function was not given voxelFly, so
+    // the extracted line threw ReferenceError before any check ran -- a crash, not a FAIL row, which is why the red
+    // carried no name. Stubbing voxelFly alone would have cleared it and tested nothing: `undefined > 0` is false, so
+    // `{ it: null }` reproduces the OLD behaviour exactly. The pacing case below is the new behaviour, both ways round.
+    const paced = []; run(renderer, () => true, { update: (p) => paced.push(p.x) }, { position: { x: 5 } }, { it: { pace: { level: 1 } } }); const pacedGiven = !!renderer.farGround;
+    run(renderer, () => true, { update: (p) => paced.push(p.x) }, { position: { x: 5 } }, { it: { pace: { level: 0 } } });
+    ok("!! a headset pacing the fly is still HANDED the hills and builds none of them, and builds them again when it stops", pacedGiven && paced.join() === "5" && /!\(voxelFly\.it\?\.pace\?\.level > 0\)/.test(MAIN), `pacing update calls ${JSON.stringify(paced)}`);
     const drawn = /this\.stats\.farGround = this\.farGround \? this\.farGround\.draw\(this\.frustumCullEnabled \? this\.frustum : null, \(key\) => this\.hasGround\(key\)\) : null;/, R = read("render/voxelrenderer.js"), i = R.search(drawn);
     ok("the renderer draws them itself, with its own program, before the slopes switch to another", i > 0 && i > R.indexOf("gl.useProgram(this.program);", R.indexOf("    render(chunks, camera")) && i < R.indexOf("gl.useProgram(this.slopeProgram);", i) && !/gl\.useProgram/.test(R.slice(R.indexOf("gl.useProgram(this.program);", R.indexOf("    render(chunks, camera")) + 30, i)));
 }
