@@ -18415,6 +18415,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "a bot needs a clear view, goes where it saw you last, and misses sometimes: run alone, green in 2 seconds.",
     }),
+    since730: Object.freeze({
+        at: "2026-12-30, Avatar Town by day and night", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townDay-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN: noon is the old town to the digit, and the lamps come on at dusk and in a storm.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
