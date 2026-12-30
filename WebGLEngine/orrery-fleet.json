@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "64fb988c3eb903ab9867a64712e21ae809d35799",
+ "head": "8b9317ac04ae917c8cd3f94a0c8c9fd99cdffc8f",
  "bodies": {
   "abyssal-garden": [
    {
@@ -2237,7 +2237,7 @@
    {
     "path": "space-battleship.html",
     "bytes": 119470,
-    "sha": "c7e7ff458d9cf70e15604f669898771340bec314"
+    "sha": "52ba22475176d127f0c3ea99639513ba17956db6"
    },
    {
     "path": "space-duel.html",
