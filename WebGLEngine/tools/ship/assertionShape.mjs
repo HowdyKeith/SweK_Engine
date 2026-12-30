@@ -1208,7 +1208,7 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-30 (raining fire, and cars on ice). Read off the gate.
     // 2026-12-30 (Ada and Bo in the weather). Read off the gate.
     gates: 3507, usesOk: 3472, definesOk: 3314, importsOk: 0,
-    distinctDefinitions: 93, nameFirst: 3197, condFirst: 101, unknownSignature: 174,
+    distinctDefinitions: 95, nameFirst: 3197, condFirst: 101, unknownSignature: 174,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
