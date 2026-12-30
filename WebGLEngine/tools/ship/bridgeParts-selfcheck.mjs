@@ -1,0 +1,28 @@
+// WebGLEngine/tools/ship/bridgeParts-selfcheck.mjs -- 2026-12-30 -- the routes that left ai-bridge/server.js are handed what they take, and take only what is theirs.
+//
+// Run: node tools/ship/bridgeParts-selfcheck.mjs        (~1 s)
+//
+// 106 parts of 51 families stand in ai-bridge/routes/, each called from the place where it stood. They were cut with a parser and proved on the day: put back, the 264,757 tokens and 5,236
+// comments of server.js were the same, and an old and a new bridge gave the same answers at 1,862 addresses, to the owner and to a stranger. This holds what can go wrong from here on: a
+// name that is taken and not given is silently undefined; a value that server.js changes, handed over plain, is the one of long ago; a require one folder off. Names that nobody defines at
+// all are bridgeNames-selfcheck's.
+//
+// SABOTAGE LOG: see the bottom.
+import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
+import { bridgeParts, bridgeText, SERVER, LIVE } from "./bridgeText.mjs";
+const DIR = path.join(path.dirname(SERVER), "routes"), require = createRequire(import.meta.url), J = JSON.stringify, src = fs.readFileSync(SERVER, "utf8"), parts = bridgeParts(), NEXT = require(path.join(DIR, "next.js")); let fails = 0;
+const ok = (n, c, d = "") => { console.log(`  ${c ? "PASS" : "FAIL"}  ${n}${d ? "   " + String(d).slice(0, 500) : ""}`); if (!c) fails++; };
+console.log("bridgeParts-selfcheck");
+const off = parts.filter((p) => p.taken !== p.given || p.text === null); ok("!! *** EVERY PART IS GIVEN EXACTLY WHAT IT TAKES ***", parts.length >= 106 && !off.length, off.map((p) => p.file + " " + p.part).join(", ") || parts.length + " parts");
+const files = [...new Set(parts.map((p) => p.file))], made = files.flatMap((f) => [...fs.readFileSync(path.join(DIR, f + ".js"), "utf8").matchAll(/^exports\.(part\d+) = /gm)].map((m) => f + " " + m[1])).sort(), called = parts.map((p) => p.file + " " + p.part).sort(); ok("!! each part is called, and once", J(made) === J(called), made.filter((x) => !called.includes(x)).concat(called.filter((x, i) => called[i - 1] === x || !made.includes(x))).join(", "));
+const text = bridgeText(), changes = (n) => new RegExp(`(?<![\\w.$])${n}\\s*(?:=(?![=>])|[-+*/|&^%]=|\\?\\?=|\\|\\|=|&&=|\\+\\+|--)|(?:\\+\\+|--)${n}\\b`).test(text.replace(new RegExp(`^let [^;]*?\\b${n}\\b[^;]*;`, "m"), "")), let_ = new Set([...src.matchAll(/^(?:let|var) ([^;]*?);/gm)].flatMap((m) => [...m[1].replace(/\{[^{}]*\}|\[[^[\]]*\]|\([^()]*\)|"[^"]*"/g, "").matchAll(/(?:^|,)\s*([\w$]+)/g)].map((x) => x[1])));
+const stale = parts.flatMap((p) => p.given.split(", ").filter((n) => let_.has(n) && changes(n)).map((n) => `${p.file} ${p.part}: ${n}`)); ok("!! *** WHAT SERVER.JS CHANGES WHILE IT RUNS IS NOT HANDED OVER AS IT WAS ***, but read and set through `live`", let_.size > 60 && !stale.length, stale.slice(0, 6).join(", ") || let_.size + " that may change");
+const live = [...((src.match(LIVE) || [])[1] || "").matchAll(/^    get (\w+)\(\) \{ return (\w+); \}, set (\w+)\(v\) \{ (\w+) = v; \},$/gm)].map((m) => m.slice(1, 5)), used = new Set(parts.flatMap((p) => (/\blive\b/.test(p.given) ? [...p.text.matchAll(/\blive\.(\w+)/g)].map((m) => m[1]) : []))); ok("!! `live` is each name itself, for reading and for setting, and has every one that a part asks for", live.length > 40 && live.every((l) => new Set(l).size === 1) && [...used].every((n) => live.some((l) => l[0] === n)) && live.every((l) => used.has(l[0])), J([live.length, [...used].filter((n) => !live.some((l) => l[0] === n))]));
+const lost = files.flatMap((f) => { const t = fs.readFileSync(path.join(DIR, f + ".js"), "utf8").replace(/^\s*\/\/.*$/gm, ""); return [...t.matchAll(/(?:require(?:\.resolve)?|import)\(\s*(?:\/\*.*?\*\/\s*)?["'](\.[^"']+)["']/g)].map((m) => m[1]).filter((r) => { const at = path.join(DIR, r); return ![at, at + ".js", at + ".json", at + "/index.js"].some((x) => fs.existsSync(x)); }).map((r) => f + ": " + r); }); ok("every file that a part requires is where it says", !lost.length, lost.join(", "));
+// Each part is asked for an address that is nobody's, with stand-ins for all it takes: it must pass it on, and touch nothing on the way.
+const touched = [], stand = () => { const f = () => false; return new Proxy(f, { get: (_, k) => (k === Symbol.toPrimitive ? () => "" : k === "then" ? undefined : stand()), apply: () => false }); }, kept = [], res = new Proxy({}, { get: (_, k) => (...a) => { touched.push(String(k)); } });
+for (const p of parts) for (const method of ["GET", "POST"]) { const given = Object.fromEntries(p.given.split(", ").map((n) => [n, /dirname|ROOT|DIR|PATH|FILE/.test(n) ? "/none" : stand()])); if (given.path) given.path = path; if (given.fs) given.fs = fs; let r; try { r = require(path.join(DIR, p.file + ".js"))[p.part]({ method, url: "/nobody-at-all/9?x=1", headers: { host: "x" }, socket: { remoteAddress: "127.0.0.1" }, on() {}, resume() {} }, res, given); } catch (e) { r = String(e.message); } if (r !== NEXT) kept.push(`${p.file} ${p.part} ${method}: ${String(r).slice(0, 60)}`); }
+ok("!! an address that is nobody's goes through every part and comes out, unanswered", !kept.length && !touched.length, J([kept.slice(0, 5), touched.slice(0, 5)]));
+console.log(fails ? `\n${fails} FAILED` : "\nall checks pass"); process.exit(fails ? 1 : 0);
+// SABOTAGE LOG, 2026-12-30, each on the files themselves and put back, each red by name:
+//   a name left out of a call; a call taken out; `live` that does not set; a changing value (latestFrame) handed over plain; a require one folder off; a part that ends with a bare return.

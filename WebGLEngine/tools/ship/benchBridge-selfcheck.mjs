@@ -8,6 +8,7 @@
 // when that is missing the bridge must SAY SO with the build command rather than returning an empty result the
 // page would render as a benchmark. A measurement UI that quietly shows nothing is worse than one that refuses.
 
+import { bridgeText } from "./bridgeText.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -95,7 +96,7 @@ async function call(url) {
 
 // 7. registered in the server dispatch
 {
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("server.js: requires benchBridge", /require\("\.\/benchBridge\.js"\)/.test(srv));
     ok("server.js: dispatches benchBridge.owns(req.url)", /benchBridge\.owns\(req\.url\)/.test(srv));
 }

@@ -26,6 +26,7 @@
 // directory is a check that gets skipped, and a skipped check is worth nothing -- so the history fixtures are
 // written here (stored entries, no compression) rather than borrowed from whatever Keith has on disk.
 
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -322,7 +323,7 @@ console.log("\n8. THE FRONT DOOR delegates and never recomputes");
     ok("!! ...and 'local' is the SERVER'S definition, passed in, not a second copy",
         /ctx\.isLocal/.test(code) && !/a === "127\.0\.0\.1"/.test(code),
         "hand-rolled loopback-only checks read a same-machine LAN request as remote");
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge/server.js"), "utf8");
+    const srv = bridgeText();
     ok("!! ...and server.js actually PASSES it to this bridge",
         /moduleHistoryBridge\.handle\(req, res, \{ sendJson, isLocal: _isLocalReq \}\)/.test(srv),
         "the bridge falls back to a STRICT check if it is missing, so forgetting this locks the page out rather than opening it up -- but then the page is broken, which is what happened");

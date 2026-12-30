@@ -3633,7 +3633,9 @@
   "tools/ship/tvPeers-selfcheck.mjs": 18173,
   "tools/ship/voxelFly-selfcheck.mjs": 42972,
   "world/treeTrunks-selfcheck.mjs": 1819,
-  "tools/ship/bumpVersion-selfcheck.mjs": 399
+  "tools/ship/bumpVersion-selfcheck.mjs": 399,
+  "tools/ship/bridgeNames-selfcheck.mjs": 3042,
+  "tools/ship/bridgeParts-selfcheck.mjs": 181
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -7149,7 +7151,9 @@
   "tools/ship/tvPeers-selfcheck.mjs": 0,
   "tools/ship/voxelFly-selfcheck.mjs": 0,
   "world/treeTrunks-selfcheck.mjs": 0,
-  "tools/ship/bumpVersion-selfcheck.mjs": 0
+  "tools/ship/bumpVersion-selfcheck.mjs": 0,
+  "tools/ship/bridgeNames-selfcheck.mjs": 0,
+  "tools/ship/bridgeParts-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-30T20:34:47.774Z",
@@ -10665,7 +10669,9 @@
   "tools/ship/tvPeers-selfcheck.mjs": "2026-12-30T20:34:47.774Z",
   "tools/ship/voxelFly-selfcheck.mjs": "2026-12-30T21:18:09.487Z",
   "world/treeTrunks-selfcheck.mjs": "2026-12-30T20:34:47.774Z",
-  "tools/ship/bumpVersion-selfcheck.mjs": "2026-12-30T21:45:54.586Z"
+  "tools/ship/bumpVersion-selfcheck.mjs": "2026-12-30T21:45:54.586Z",
+  "tools/ship/bridgeNames-selfcheck.mjs": "2026-12-30T22:25:07.860Z",
+  "tools/ship/bridgeParts-selfcheck.mjs": "2026-12-30T22:25:08.209Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -14117,7 +14123,9 @@
   "tools/ship/tvPeers-selfcheck.mjs": 20000,
   "tools/ship/voxelFly-selfcheck.mjs": 100000,
   "world/treeTrunks-selfcheck.mjs": 20000,
-  "tools/ship/bumpVersion-selfcheck.mjs": 20000
+  "tools/ship/bumpVersion-selfcheck.mjs": 20000,
+  "tools/ship/bridgeNames-selfcheck.mjs": 20000,
+  "tools/ship/bridgeParts-selfcheck.mjs": 20000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -17628,7 +17636,9 @@
   "tools/ship/tvPeers-selfcheck.mjs": true,
   "tools/ship/voxelFly-selfcheck.mjs": true,
   "world/treeTrunks-selfcheck.mjs": true,
-  "tools/ship/bumpVersion-selfcheck.mjs": true
+  "tools/ship/bumpVersion-selfcheck.mjs": true,
+  "tools/ship/bridgeNames-selfcheck.mjs": true,
+  "tools/ship/bridgeParts-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -21591,7 +21601,9 @@
   "tools/ship/pageWrites-selfcheck.mjs": 298,
   "tools/ship/townFromMap-selfcheck.mjs": 1048,
   "world/treeTrunks-selfcheck.mjs": 1389,
-  "tools/ship/bumpVersion-selfcheck.mjs": 399
+  "tools/ship/bumpVersion-selfcheck.mjs": 399,
+  "tools/ship/bridgeNames-selfcheck.mjs": 3042,
+  "tools/ship/bridgeParts-selfcheck.mjs": 181
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-26T20:40:11.469Z",
@@ -25004,7 +25016,9 @@
   "tools/ship/pageWrites-selfcheck.mjs": "2026-12-30T20:34:32.749Z",
   "tools/ship/townFromMap-selfcheck.mjs": "2026-12-30T20:34:32.749Z",
   "world/treeTrunks-selfcheck.mjs": "2026-12-30T20:34:32.749Z",
-  "tools/ship/bumpVersion-selfcheck.mjs": "2026-12-30T21:45:54.586Z"
+  "tools/ship/bumpVersion-selfcheck.mjs": "2026-12-30T21:45:54.586Z",
+  "tools/ship/bridgeNames-selfcheck.mjs": "2026-12-30T22:25:07.860Z",
+  "tools/ship/bridgeParts-selfcheck.mjs": "2026-12-30T22:25:08.209Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -41024,6 +41038,12 @@
   ],
   "tools/ship/bumpVersion-selfcheck.mjs": [
    399
+  ],
+  "tools/ship/bridgeNames-selfcheck.mjs": [
+   3042
+  ],
+  "tools/ship/bridgeParts-selfcheck.mjs": [
+   181
   ]
  },
  "contended": {
@@ -44437,7 +44457,9 @@
   "tools/ship/tvPeers-selfcheck.mjs": false,
   "tools/ship/voxelFly-selfcheck.mjs": false,
   "world/treeTrunks-selfcheck.mjs": true,
-  "tools/ship/bumpVersion-selfcheck.mjs": false
+  "tools/ship/bumpVersion-selfcheck.mjs": false,
+  "tools/ship/bridgeNames-selfcheck.mjs": false,
+  "tools/ship/bridgeParts-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -47953,7 +47975,9 @@
   "tools/ship/tvPeers-selfcheck.mjs": "alone",
   "tools/ship/voxelFly-selfcheck.mjs": "alone",
   "world/treeTrunks-selfcheck.mjs": "loaded",
-  "tools/ship/bumpVersion-selfcheck.mjs": "alone"
+  "tools/ship/bumpVersion-selfcheck.mjs": "alone",
+  "tools/ship/bridgeNames-selfcheck.mjs": "alone",
+  "tools/ship/bridgeParts-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

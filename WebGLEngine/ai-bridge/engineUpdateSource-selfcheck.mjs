@@ -31,6 +31,7 @@
 // that goes red when the wifi does, and this tree has enough real reds.
 // ---------------------------------------------------------------------------------------------------------------
 "use strict";
+import { bridgeText } from "../tools/ship/bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -296,7 +297,7 @@ console.log("\n10. *** v3940 -- THE SETTING HAD NO SWITCH, AND THE SWITCH WOULD 
            "pull was dead even with autoFetch on. Neither was reachable by reading either line alone.");
 
     // (e) THE MANUAL ROUTE FINALLY HAS A CALLER. It has existed since v1502 with no page calling it.
-    const srv = fs.readFileSync(path.join(HERE, "server.js"), "utf8");
+    const srv = bridgeText(path.join(HERE, "server.js"));
     ok("/sys/update/github/fetch is routed", /"\/sys\/update\/github\/fetch"/.test(srv));
     // *** THE CALL FORM, NOT THE STRING. *** The first version of this check tested for the bare path and PASSED
     // A SABOTAGE THAT RENAMED THE ONLY fetch() -- because the comment three lines above that call also spells the

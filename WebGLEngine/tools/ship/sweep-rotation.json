@@ -1,7 +1,7 @@
 {
  "generatedFrom": "tools/ship/sweepRotation.mjs",
  "note": "The over-budget gates this rotation re-timed SERIALLY, with the reading that had evicted each. Written only by tools/ship/sweepRotation.mjs -- sweep-timings.json has a different owner. MERGED BY GATE (v4535): `at` on the file is the LAST run, `at` on a row is the run that measured that row, and a row survives until its own gate is re-timed. `poolAt` (v4725) is the last UNFILTERED stalest-first run -- --gate, --band and --killed do not move it. `poolHorizon` (v4816) is the stamp of the first pool entry that run did NOT take: it reached every entry stamped earlier and none stamped at or after it.",
- "at": "2026-12-30T21:45:54.586Z",
+ "at": "2026-12-30T22:25:08.209Z",
  "poolAt": "2026-12-30T19:52:12.670Z",
  "poolHorizon": "2026-11-27T17:58:53.294Z",
  "budgetMs": 3000,
@@ -5611,6 +5611,18 @@
    "code": 0,
    "priorMs": 3008,
    "at": "2026-09-07T22:31:49.491Z"
+  },
+  {
+   "gate": "tools/ship/bridgeNames-selfcheck.mjs",
+   "ms": 3042,
+   "code": 0,
+   "at": "2026-12-30T22:25:07.860Z"
+  },
+  {
+   "gate": "tools/ship/bridgeParts-selfcheck.mjs",
+   "ms": 181,
+   "code": 0,
+   "at": "2026-12-30T22:25:08.209Z"
   },
   {
    "gate": "tools/ship/bridgeRoutes-selfcheck.mjs",

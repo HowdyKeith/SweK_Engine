@@ -7447,6 +7447,20 @@ export const NEXT_ROUNDS = [
         why: "Keith (2026-12-30): \"yes, add tinydroid to v4955 and backlog the other two\".",
     },
     {
+        id: "fly-on-a-wall-sees-nobody-come",
+        blocker: "OPEN -- free for any chat.",
+        what: "In the voxel world a fly that sits on the side of a block does not jump when somebody walks up to it. Seen 2026-12-30 in 2 of 14 traced runs of voxelFly-selfcheck: in both the fly had climbed (its place 9 fly lengths up) and let itself be touched at under a block; in the 12 others it sat on flat ground and jumped at 2.4 to 3.2 blocks. v4954 has it too.",
+        how: "world/voxelFly.mjs turns the eyes with the body (still() ? body() : eyes), and ui/flyReact.mjs reads one picture taken that way. Put a fly on a wall by hand, walk at it from the front, the side and above, and see which part of the picture holds the walker and whether the looming cells answer: the lenses may point at the sky, or the wall may fill half of them. A real fly on a wall does flee, so the measure is the distance at which it jumps, wall against floor.",
+        why: "Found by the chat on claude/busy-wozniak-3g5zgb while it looked for why one test failed now and then.",
+    },
+    {
+        id: "gpu-timer-auto-steady-under-load",
+        blocker: "OPEN -- free for any chat.",
+        what: "gpuTimerAuto-selfcheck goes red on a busy computer (0.03 ms over a limit, three times on 2026-12-30) and is green alone. v4953 and v4954 do the same, so no release is at fault.",
+        how: "Compare against something timed in the same moment, or take the least of several readings, rather than raise the limit.",
+        why: "It was red in the checks of v4954, and a test that fails by the weather is one nobody reads.",
+    },
+    {
         id: "split-the-giant-files",
         blocker: "OPEN -- TAKEN by the chat on claude/busy-wozniak-3g5zgb, straight after v4954 (Keith, 2026-12-30: \"immediately after we publish split the large files so that is done\"). Before that: nothing stands in its way since v4953: the two branches it waited for (claude/busy-wozniak-3g5zgb and claude/focused-allen-haxlqm) are on main. Keith (2026-12-27) to the chat on claude/wizardly-einstein-wr30pd: splitting main.js and server.js is \"ours to pick from too\"; that chat has not begun it. Begin on main once that branch is published, for it touches both files a little.",
         what: "main.js (3.9 MB) and ai-bridge/server.js (1.5 MB) are taken apart in steps, so that chats stop meeting in them. Measured 2026-12-27: 2.1 of main.js's 3.9 MB are two blocks of comments at its top, lines 1 to 6591 and 6593 to 6894, which are the version notes; brain/brain.js (1.6 MB) carries the same notes once more. server.js is one request handler of 15,000 lines with some 685 routes in 152 families, by the first word of the path.",

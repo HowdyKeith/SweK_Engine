@@ -31,6 +31,7 @@
 // RED. IT DOES NOT PROVE THE BROWSER ROUND-TRIP -- ai-bridge/server.js will not boot in this sandbox (no
 // node_modules, no network for npm install; see v2545's freshMachine work). The route is wired and server.js
 // parses. THE CLICK ITSELF IS UNVERIFIED HERE AND ONLY KEITH CAN SEE IT.
+import { bridgeText } from "../tools/ship/bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -157,7 +158,7 @@ const ok = (name, cond, detail) => {
 
 // ---- 4. the route is wired (but the click is rig-only) --------------------------------------------------------
 {
-    const src = fs.readFileSync(path.join(here, "server.js"), "utf8");
+    const src = bridgeText(path.join(here, "server.js"));
     ok("server.js routes /rig through the runner", /rigRunner\.js"\)\.handle\(req, res\)/.test(src));
     ok("handle() ignores requests that are not /rig", handle({ method: "GET", url: "/doctor" }, {}) === false,
        "it must not swallow another route's request");

@@ -9,6 +9,7 @@
 //
 // The refusals are exercised with REAL config objects rather than checked for by name, because a refusal that has
 // never been seen to fire might not fire (v3142).
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,7 +25,7 @@ const say = (m) => console.log("  ----  " + m);
 const ok = (label, cond, note) => { console.log("  " + (cond ? "PASS" : "FAIL") + "  " + label + (note ? "   " + note : "")); if (!cond) failed++; };
 
 const B = require_(path.join(ENG, "ai-bridge", "notifyBridge.js"));
-const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 const page = fs.readFileSync(path.join(ENG, "ios-peer.html"), "utf8");
 const bridgeSrc = fs.readFileSync(path.join(ENG, "ai-bridge", "notifyBridge.js"), "utf8");
 

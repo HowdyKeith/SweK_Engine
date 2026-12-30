@@ -13,6 +13,7 @@
 //
 // Sabotaged (each restored byte for byte): see the log at the foot of this file.
 
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
@@ -79,7 +80,7 @@ console.log("\n4. a real listener: the default connect sees an open port, and a 
 }
 
 console.log("\n5. the wiring: /node/caps, the peer probe, the peer row");
-const SJ = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const SJ = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 const SH = fs.readFileSync(path.join(ENG, "server.html"), "utf8");
 {
     const i = SJ.indexOf('req.url.split("?")[0] === "/node/caps"'), caps = SJ.slice(i, i + 1600);

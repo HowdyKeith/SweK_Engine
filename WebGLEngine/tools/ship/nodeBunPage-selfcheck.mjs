@@ -18,6 +18,7 @@
 // That last one is the only line here that is about safety rather than honesty, and it is the one worth being
 // loud about: this box exposes a tunnel, and a diagnostic route that ran what it was told would be a remote
 // shell with a stethoscope drawn on it.
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -47,7 +48,7 @@ const scriptStart = page.lastIndexOf("<script>");
 const scriptEnd = page.indexOf("</script>", scriptStart);
 if (scriptStart < 0 || scriptEnd < 0) { console.log("  FAIL  could not find the page's <script> block\n1 FAILED"); process.exit(1); }
 const pageCode = noComments(page.slice(scriptStart, scriptEnd));
-const server = noComments(fs.readFileSync(path.join(ROOT, "ai-bridge", "server.js"), "utf8"));
+const server = noComments(bridgeText(path.join(ROOT, "ai-bridge", "server.js")));
 
 // ---- 1. it is reachable, which is the defect this session keeps finding -------------------------------------
 {

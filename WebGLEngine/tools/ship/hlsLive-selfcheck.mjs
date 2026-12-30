@@ -13,6 +13,7 @@
 // stands. The TVs: one address for both Rokus; without sound unsaid; stopping one stopping all; a stream never thrown away; one that stands at the end staying on; the end a stop; the first that ends, ending all;
 // who left, or refused, unsaid; a page that goes while they are asked, on Rokus or on tvpipe's; tvpipe not told of a page's end; Stop not reaching the Roku.
 // NOT MEASURED: a real Roku: where it starts in the list, how much it keeps ahead, and so how far behind it is in the end.
+import { bridgeText } from "./bridgeText.mjs";
 import { EventEmitter } from "node:events";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -185,7 +186,7 @@ try {
         const none = page9(h.tvs), m = await none.begin("roku:" + A, noise); ok("!! without ffmpeg it goes there without sound, and that is said", m.type === "started" && /without sound: that needs ffmpeg/.test(m.sessions[0].note), m.sessions && m.sessions[0].note); none.ws.close(); await wait(20); h.end(); den.end(); bare.end(); never.end();
     }
     if (!has.error) { const den = await roku({ name: "Den" }), h = await open({ [A]: den }, { ffmpeg: () => bin, patience: 900 }), p = page9(h.tvs), s = await p.begin("roku:" + A, noise); for (let i = 0; i < 32; i++) { p.play(0.25); p.ws.emit("message", enc(false, i * 250000, Buffer.alloc(48000, 3), true), true); } await until(() => den.live && den.live.got.size > 2); const l = [...den.live.got.values()].map((x) => readPiece(x)), loud = l.flatMap((x) => x.sounds).filter((x) => !x.body.subarray(0, 13).equals(H.SILENCE)).length; ok("with it the Roku hears the page's sound", s.sessions[0].note === null && loud > 5 && l.every((x) => x.wrong.length === 0), String(loud)); p.ws.close(); await wait(30); h.end(); den.end(); }
-    { const s = fs.readFileSync(path.join(ENG, "ai-bridge/server.js"), "utf8"); ok("the bridge gives the page's line to all the TVs", /else tvs\.attachLive\(ws, \{ owner: _isOwner\(req\) \}\); return; \}/.test(s) && !/tvpipeBridge\.attachLive/.test(s)); } void http;
+    { const s = bridgeText(); ok("the bridge gives the page's line to all the TVs", /else tvs\.attachLive\(ws, \{ owner: _isOwner\(req\) \}\); return; \}/.test(s) && !/tvpipeBridge\.attachLive/.test(s)); } void http;
 } catch (e) { ok("the check itself ran to its end", false, e.stack); }
 /** When piece `n` began, by the lengths of those before it that are kept: the first piece kept may not be the first there was, so its own packets say. */
 function starts9(h, n) { let t = null; for (const p of h.pieces) { if (t === null) t = first9(h, p.n); if (p.n === n) return t; t += p.seconds; } return t; }

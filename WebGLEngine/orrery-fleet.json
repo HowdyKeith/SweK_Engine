@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "7f9fde4c9971774f7efd4c78bfeae65f3829f191",
+ "head": "b8c4cdae172043fde8099a25b6f7042ceaa6fed0",
  "bodies": {
   "abyssal-garden": [
    {
@@ -24,9 +24,14 @@
     "sha": "66db97c45b5286d98d1c018506effca552f05a23"
    },
    {
+    "path": "ai-bridge/routes/box3d.js",
+    "bytes": 21469,
+    "sha": null
+   },
+   {
     "path": "ai-bridge/server.js",
-    "bytes": 1511941,
-    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
+    "bytes": 778594,
+    "sha": "e547958f9032026bff023084f54dada1dc23aa57"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -777,11 +782,6 @@
     "path": "ai-bridge/ensureHtmx.js",
     "bytes": 3579,
     "sha": "66db97c45b5286d98d1c018506effca552f05a23"
-   },
-   {
-    "path": "ai-bridge/server.js",
-    "bytes": 1511941,
-    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
     "path": "clients.html",
@@ -1765,11 +1765,6 @@
     "sha": "85d58d9d4f8e0cb639a3434555c60264e5c1b63f"
    },
    {
-    "path": "ai-bridge/server.js",
-    "bytes": 1511941,
-    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
-   },
-   {
     "path": "aquarelle.html",
     "bytes": 6971,
     "sha": "22dd961165d358d15814c8fe839236ef9ba047c2"
@@ -2541,7 +2536,7 @@
    },
    {
     "path": "tools/ship/terrainBuild-selfcheck.mjs",
-    "bytes": 13645,
+    "bytes": 13679,
     "sha": "4250ee8c2898e92f32bff47b72a74b7f8c25bfff"
    },
    {

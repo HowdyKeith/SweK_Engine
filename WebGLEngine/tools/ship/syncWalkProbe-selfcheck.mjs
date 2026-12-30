@@ -16,6 +16,7 @@
 // SABOTAGE (section 2): a deliberately divergent reference walker. If the identity check could not fail, it
 // would be decoration, and the whole "one walker" argument above would be unenforced prose.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -114,7 +115,7 @@ const probeShape = () => ({ dirs: 0, maxDepth: 0, depthCapHit: false, readdirMs:
 
 // ---- 6. THE FRONT DOOR EXISTS AND IS WIRED -------------------------------------------------------------------
 {
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("server.js dispatches GET /sync/walk-probe", /sp === "\/sync\/walk-probe"/.test(srv));
     ok("the route calls assetSync.walkProbe and does not reimplement it",
        /assetSync\.walkProbe\(_syncRoot\(\)\)/.test(srv) && !/function\s+walkProbe/.test(srv),

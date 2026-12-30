@@ -10,6 +10,7 @@
 // desk never exercises: detection must report "not installed" rather than throw, and every refusal must fire
 // before a CLI is even resolved. What this cannot check is a device answering, and section 5 says so.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -115,7 +116,7 @@ console.log("iosDevice-selfcheck -- adb for iOS, behind an allowlist\n");
 // ---- 4. WIRED, AND MOUNTED WHERE IT CAN READ A BODY ----------------------------------------------------------
 {
     console.log("\n4. THE DOOR");
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     const lines = srv.split("\n");
     const declAt = lines.findIndex((l) => /^\s*const readJson\s*=/.test(l));
     ok("!! the bridge is mounted BELOW readJson", /iosDeviceBridge\.owns\(req\.url\)/.test(srv) &&

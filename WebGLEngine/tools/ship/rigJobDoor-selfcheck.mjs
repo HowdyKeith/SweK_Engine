@@ -13,6 +13,7 @@
 // SO THE LAST CHECK IN THIS FILE IS THE ONE THAT MATTERS: every long-running experiment module in the tree must
 // be REACHABLE from a runner. It is a ratchet against exactly this mistake happening again, and it names the
 // offender rather than merely failing.
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,7 +23,7 @@ const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENG = path.join(HERE, "..", "..");
 const bridge = require(path.join(ENG, "ai-bridge", "rigJobBridge.js"));
-const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 const html = fs.readFileSync(path.join(ENG, "server.html"), "utf8");
 const srcRaw = fs.readFileSync(path.join(ENG, "ai-bridge", "rigJobBridge.js"), "utf8");
 // STRIP COMMENTS BEFORE ASKING WHAT THE CODE DOES. This check first failed on the word "queue" inside the comment

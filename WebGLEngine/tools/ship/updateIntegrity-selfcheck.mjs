@@ -30,6 +30,7 @@
 // NOT hash the content, so a transfer that arrives complete and corrupt still passes. That is the next round,
 // and it is smaller now that the plumbing exists.
 
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -85,7 +86,7 @@ const src = noComments(raw);
 
 // ---- 3. THE CONTENT IS VERIFIED, NOT JUST THE LENGTH (v3249) -----------------------------------------------------------
 {
-    const srv = noComments(fs.readFileSync(path.join(ROOT, "ai-bridge", "server.js"), "utf8"));
+    const srv = noComments(bridgeText(path.join(ROOT, "ai-bridge", "server.js")));
     const cv = await import(pathToFileURL(path.join(ROOT, "ai-bridge", "chunkVerify.mjs")).href);
 
     // DRIVEN, NOT READ: the whole claim of this round is that a SAME-LENGTH corruption is caught, and the only

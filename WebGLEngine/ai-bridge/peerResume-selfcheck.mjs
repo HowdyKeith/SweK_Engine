@@ -13,6 +13,7 @@
 // parser here is the same mistake with 416 responses instead of walls -- and one that disagreed with the parser
 // serving video would be worse than none, because both would look right in isolation.
 
+import { bridgeText } from "../tools/ship/bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -24,7 +25,7 @@ let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
 const httpRange = createRequire(import.meta.url)(path.join(HERE, "httpRange.js"));
 const CV = await import(pathToFileURL(path.join(HERE, "chunkVerify.mjs")).href);
-const srv = fs.readFileSync(path.join(HERE, "server.js"), "utf8");
+const srv = bridgeText(path.join(HERE, "server.js"));
 
 // ---- 1. THE SHAPE OF parseRange, WHICH I GOT WRONG FIRST ------------------------------------------------------
 {

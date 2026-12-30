@@ -15,6 +15,7 @@
 // defects this gate exists to catch (a lake big enough to be silently dropped by the stamper's own area cap; a
 // blur wide enough to eat the shoreline) BOTH need a real tree's proportions to appear at all.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -374,7 +375,7 @@ const fieldMs = Date.now() - t1;
         /repoTerrain[\s\S]{0,3000}?realTerrain\.flyIn\(/.test(mainSrc));
     ok("...and applyRealTerrain rather than a second voxelizer",
         /repoTerrain[\s\S]{0,3000}?applyRealTerrain\(/.test(mainSrc));
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("!! the bridge is required and mounted in server.js", /require\("\.\/repoTerrainBridge\.js"\)/.test(srv) &&
         /repoTerrainBridge\.owns\(req\.url\)/.test(srv) && /repoTerrainBridge\.handle\(/.test(srv));
     ok("DEFAULTS documents every knob load() passes", ["grid", "margin", "massif", "blurPasses", "water", "peaks"]

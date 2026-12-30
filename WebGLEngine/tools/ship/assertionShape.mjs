@@ -1206,8 +1206,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-29 (all rounds joined): gates 3503 -> 3507, usesOk 3468 -> 3472, definesOk 3310 -> 3312, nameFirst 3193 -> 3195, unknownSignature 174 -> 176. Read off the gate.
     // 2026-12-29 (the last battleship rounds joined): gates 3507 -> 3509, usesOk 3472 -> 3474, definesOk 3312 -> 3314, nameFirst 3195 -> 3197. Read off the gate.
     // 2026-12-29 (the version notes out of main.js and brain.js, and the tool that keeps them out): gates 3509 -> 3510, usesOk 3474 -> 3475, definesOk 3314 -> 3315, distinctDefinitions 92 -> 93, nameFirst 3197 -> 3198. Read off the gate.
-    gates: 3510, usesOk: 3475, definesOk: 3315, importsOk: 0,
-    distinctDefinitions: 93, nameFirst: 3198, condFirst: 101, unknownSignature: 176,
+    // 2026-12-29 (the bridge taken apart: 106 parts of 51 families in ai-bridge/routes): gates 3510 -> 3512, usesOk 3475 -> 3477, definesOk 3315 -> 3317, distinctDefinitions 93 -> 95, nameFirst 3198 -> 3200. Read off the gate.
+    gates: 3512, usesOk: 3477, definesOk: 3317, importsOk: 0,
+    distinctDefinitions: 95, nameFirst: 3200, condFirst: 101, unknownSignature: 176,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

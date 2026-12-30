@@ -8,6 +8,7 @@
 //      slice cap 3) and both files parse clean.
 // Run:  node tools/discovery-selfcheck.mjs        (from WebGLEngine/ai-bridge)
 
+import { bridgeText } from "../../tools/ship/bridgeText.mjs";
 import { createRequire } from "module";
 import { execFileSync } from "child_process";
 import { readFileSync } from "fs";
@@ -92,7 +93,7 @@ ok("no duplicates", new Set(targets).size === targets.length);
 }
 
 // --- (3) server.js carries the sweep patch -----------------------------------
-const srv = readFileSync(path.join(BRIDGE, "server.js"), "utf8");
+const srv = bridgeText(path.join(BRIDGE, "server.js"));
 ok("sweep: v2194 real-adapter base builder present", srv.includes("v2194 — build the sweep's /24 list from REAL adapters only"));
 ok("sweep: primary subnet forced first (assetSync.lanIp)", /assetSync\.lanIp\(\).*bases\.unshift/s.test(srv));
 ok("sweep: cap raised to 3", srv.includes("goodBases.slice(0, 3)"));
@@ -194,7 +195,7 @@ ok("pairing endpoint is trusted-only", /net\/peer\/external"\) \{\s*\n\s*if \(!_
     ok("the launcher is uniformly CRLF, with no bare line feeds", bare === 0, `${bare} bare LF`);
 
     // And the server's own half of the fix.
-    const srv = readFileSync(path.join(ROOT, "WebGLEngine", "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ROOT, "WebGLEngine", "ai-bridge", "server.js"));
     ok("server.js treats MODULE_NOT_FOUND as fatal, not as something to continue from", /e\.code === "MODULE_NOT_FOUND"/.test(srv));
     ok("...names the module that is missing", srv.includes("a required module is missing"));
     ok("...and exits non-zero, so the launcher can tell",
@@ -252,7 +253,7 @@ ok("pairing endpoint is trusted-only", /net\/peer\/external"\) \{\s*\n\s*if \(!_
 // --- (9) Extension dev-runner + PC→Mac relay (v2194b) ------------------------------
 {
     const ROOT = path.join(BRIDGE, "..", "..");
-    const srv2 = readFileSync(path.join(BRIDGE, "server.js"), "utf8");
+    const srv2 = bridgeText(path.join(BRIDGE, "server.js"));
     ok("bridge: ext dev-runner routes present", srv2.includes('"/raycast/ext/dev"') && srv2.includes('"/raycast/ext/stop"') && srv2.includes('"/raycast/ext/status"'));
     ok("bridge: dev state survives across requests (global)", srv2.includes("global.__rayExt || (global.__rayExt"));
     ok("bridge: dev copies to a stable home dir (never pins the engine folder)", srv2.includes('"swek-raycast-extension"'));
@@ -272,7 +273,7 @@ ok("pairing endpoint is trusted-only", /net\/peer\/external"\) \{\s*\n\s*if \(!_
 // --- (10) "Make SweK Engine" generator (v2194c) -------------------------------------
 {
     const ROOT = path.join(BRIDGE, "..", "..");
-    const srv3 = readFileSync(path.join(BRIDGE, "server.js"), "utf8");
+    const srv3 = bridgeText(path.join(BRIDGE, "server.js"));
     ok("bridge: /raycast/make/apps + /raycast/make routes", srv3.includes('"/raycast/make/apps"') && srv3.includes('"/raycast/make"'));
     ok("bridge: relay actions make-apps + make", srv3.includes('case "make-apps":') && srv3.includes('case "make":'));
     ok("bridge: dev-runner accepts a pre-generated dir", srv3.includes("_rayExtStart({ dir: g.dir })"));

@@ -76,6 +76,7 @@
 //     card was not used, and still wrote its file; the stand-ins gave `runtimes: {Direct3D: [chrome.exe]}` with `onlyDuring: true`; a sample watch through the route line.
 // ---------------------------------------------------------------------------------------------------------------------------------
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -85,7 +86,7 @@ const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENG = path.resolve(HERE, "..", "..");
 const G = require(path.join(ENG, "ai-bridge", "gpuTaskManBridge.js"));
 const SRC = fs.readFileSync(path.join(ENG, "ai-bridge", "gpuTaskManBridge.js"), "utf8");
-const SERVER = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const SERVER = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 
 let fails = 0;
 const ok = (l, c, n = "") => { if (!c) fails++; console.log(`  ${c ? "PASS" : "FAIL"}  ${l}${n ? "   " + n : ""}`); };

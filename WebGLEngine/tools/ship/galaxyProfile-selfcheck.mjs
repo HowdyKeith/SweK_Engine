@@ -12,6 +12,7 @@
 // imported into this process, nothing is vendored, the commit that runs is the one that was reviewed, and a
 // supplied GitHub token never touches disk.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -30,7 +31,7 @@ console.log("galaxyProfile-selfcheck -- an install button for somebody else's GP
 
 const bridgeSrc = fs.readFileSync(path.join(ENG, "ai-bridge", "galaxyProfileBridge.js"), "utf8");
 const pageSrc = fs.readFileSync(path.join(ENG, "galaxy-profile.html"), "utf8");
-const serverSrc = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const serverSrc = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 
 // ---- 1. THE REASONING IS RECORDED, NOT JUST FOLLOWED ---------------------------------------------------------
 {

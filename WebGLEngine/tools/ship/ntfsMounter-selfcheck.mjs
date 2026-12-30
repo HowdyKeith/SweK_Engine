@@ -11,6 +11,7 @@
 // and that a password is never received, prompted for, or written anywhere -- every privileged call uses
 // `sudo -n`, checked as a literal invariant across the whole bridge, not just asserted in one place.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,7 +26,7 @@ console.log("ntfsMounter-selfcheck -- an install button for a no-licence macOS-o
 
 const bridgeSrc = fs.readFileSync(path.join(ENG, "ai-bridge", "ntfsMounterBridge.js"), "utf8");
 const pageSrc = fs.readFileSync(path.join(ENG, "ntfs-mounter.html"), "utf8");
-const serverSrc = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const serverSrc = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 
 // ---- 1. THE LICENCE FINDING AND THE REASONING THAT FOLLOWS FROM IT --------------------------------------------
 {

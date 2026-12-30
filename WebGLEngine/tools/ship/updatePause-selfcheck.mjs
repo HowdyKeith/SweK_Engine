@@ -47,6 +47,7 @@
 // check for `!== "undefined"` went red on correct code -- which is why the new probes assert structure, and
 // why the bridge files are read through noComments() rather than raw or through codeOnly().
 
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -57,7 +58,7 @@ const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..
 let fails = 0;
 const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  ") + name + (detail ? "   " + detail : "")); if (!cond) fails++; };
 
-const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 const gates = fs.readFileSync(path.join(ENG, "ai-bridge", "gatesBridge.js"), "utf8");
 const sysadmin = fs.readFileSync(path.join(ENG, "ai-bridge", "sysadminBridge.js"), "utf8");
 const runBusy = fs.readFileSync(path.join(ENG, "ai-bridge", "runBusy.js"), "utf8");

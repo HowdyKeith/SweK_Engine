@@ -86,6 +86,7 @@
 // ffmpeg/ffprobe binary exists here, confirmed below); a box without a working decode path would have to
 // stop at the structural check alone.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import os from "node:os";
@@ -392,7 +393,7 @@ let realDir, realEncodeResult;
     const exportSrc = fs.readFileSync(path.join(ENG, "ai-bridge", "exportBridge.js"), "utf8");
     ok("!! exportBridge.js NOW references webcodecsBridge.js -- this is the wiring this round adds, expected true (round 1's opposite claim is stale, not a regression)",
         /webcodecsBridge/.test(exportSrc) && /encodeFramesDirToMp4/.test(exportSrc));
-    const serverSrc = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const serverSrc = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("!! *** server.js is COMPLETELY untouched by this round: byte-for-byte identical to HEAD *** (the one file this task's scope limit named explicitly)",
         serverSrc === execFileSync("git", ["show", "HEAD:WebGLEngine/ai-bridge/server.js"], { cwd: ENG, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 })); // server.js is ~1.5MB -- default 1MB maxBuffer truncates/throws
     ok("!! ...and, redundantly but cheaply, server.js does not reference webcodecsBridge.js/encodeFramesDirToMp4/opts.backend anywhere",

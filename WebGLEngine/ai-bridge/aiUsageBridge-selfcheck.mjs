@@ -13,6 +13,7 @@
 //
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
+import { bridgeText } from "../tools/ship/bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -82,7 +83,7 @@ await section(async () => {
 
 console.log("4. THE DOCK");
 await section(() => {
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8"), sg = fs.readFileSync(path.join(ENG, "ui", "svgGaugeSet.js"), "utf8"), main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js")), sg = fs.readFileSync(path.join(ENG, "ui", "svgGaugeSet.js"), "utf8"), main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
     const route = srv.slice(srv.indexOf('=== "/ai/usage"'), srv.indexOf('=== "/ai/usage"') + 600);
     ok("!! THE ROUTE: GET /ai/usage on the bridge, trusted callers only, through aiUsageBridge.usage with ?force", /require\("\.\/aiUsageBridge\.js"\)/.test(srv) && route.length > 100 && /_isTrustedReq\(req\)/.test(route) && /aiUsageBridge\.usage\(\{ force \}\)/.test(route));
     const labels = ["claude5h: \"CLAUDE 5H\"", "claudeweek: \"CLAUDE WK\"", "codex5h: \"CODEX 5H\"", "codexweek: \"CODEX WK\""];

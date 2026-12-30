@@ -8,6 +8,7 @@
 // grader for; it does not report "nothing left" when a census merely failed to load; and its proposals are
 // DERIVED -- change the register and the advice changes.
 "use strict";
+import { bridgeText } from "../ship/bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -140,7 +141,7 @@ console.log("curriculum-selfcheck -- can the thing that proposes work also pass 
         "the route clears it in a finally. Without that a thrown run reads RUNNING until activity.mjs ages it " +
         "out at fifteen minutes -- UNATTENDED doing its job, but still a lie for fifteen minutes.");
 
-    const srv = codeOnly(fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8"));
+    const srv = codeOnly(bridgeText(path.join(ENG, "ai-bridge", "server.js")));
     // *** THIS LINE EXISTS BECAUSE A PLANT DID NOT FIRE. *** The check above drives the marker itself, so it
     // proves the PATTERN clears -- and a route that forgot its `finally` would sail past it. Deleting the
     // route's clear is exactly the failure that leaves a whole fleet reading RUNNING on a box that finished

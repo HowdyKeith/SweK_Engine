@@ -17,6 +17,7 @@
 // "what is a source file" is exactly how a tree ends up with a census that cannot see CommonJS and a guard
 // that cannot see ES modules.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -79,7 +80,7 @@ console.log("\n2. *** THE SHARED WALK NOW SEES ALL THREE, ASKED OF THE WALK RATH
 console.log("\n3. *** WHAT WAS INVISIBLE: SIX MODULES THE SERVER LOADS AT STARTUP ***");
 {
     const cjs = treeFiles(ENG).filter((f) => path.extname(f.path) === ".cjs");
-    const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     const required = cjs.filter((f) => server.includes(path.basename(f.path, ".cjs")));
     const lines = cjs.reduce((s, f) => s + f.text.split("\n").length, 0);
     say(cjs.map((f) => path.basename(f.path)).join(", "));

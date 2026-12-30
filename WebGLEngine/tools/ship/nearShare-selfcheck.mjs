@@ -15,6 +15,7 @@
 // listening for one handshake, the tool speaking the other, and nothing reporting an error because nothing
 // failed. That is the failure this gate exists to make impossible, and it is why there is no single
 // "nearby share works" boolean anywhere in the bridge.
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import { prose } from "./sourceScan.mjs";
 import path from "node:path";
@@ -25,7 +26,7 @@ const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENG = path.join(HERE, "..", "..");
 const ns = require(path.join(ENG, "ai-bridge", "nearShareBridge.js"));
-const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 
 let fails = 0;
 const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  ") + name + (detail ? "   " + detail : "")); if (!cond) fails++; };

@@ -43,6 +43,7 @@
 // of encoder output, not just "did not throw" -- done again here, from OUTSIDE the file, as a second,
 // independent check on top of qrBridge.js's own.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -292,7 +293,7 @@ if (HAVE_CANVAS) {
 // ---- 6. THERE IS A DOOR ------------------------------------------------------------------------------------
 {
     console.log("\n6. THERE IS A DOOR");
-    const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("!! GET /qr.png is dispatched", /"\/qr\.png"/.test(server));
     ok("...and qrBridge.js is required LAZILY, not at module load, so a tree missing the file still boots",
         /require\("\.\/qrBridge\.js"\)/.test(server) && !/^const qrBridge\b/m.test(server));

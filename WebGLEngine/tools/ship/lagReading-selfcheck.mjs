@@ -22,6 +22,7 @@
 // This gate pins the arithmetic so the reading cannot drift back, and pins the two growth measurements that
 // ruled out the obvious suspects.
 
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -107,7 +108,7 @@ const BLOCKED = [3.9, 14.4, 23.1, 42.0, 63.6, 83.0, 106.6, 138.5];
 
 // ---- 4. THE INSTRUMENT THAT WOULD SETTLE IT STILL EXISTS AND IS STILL READABLE ---------------------------------------
 {
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("!! /sys/lag still names each blocking callback by its REGISTRATION site",
        /_timerBlame/.test(srv) && /"\/sys\/lag"/.test(srv),
        "captured from a stack trace at registration, not at fire time, because by then the stack is just the timer");

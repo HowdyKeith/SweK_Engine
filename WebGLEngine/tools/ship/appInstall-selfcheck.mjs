@@ -15,6 +15,7 @@
 //   Three went 0 red or crashed unnamed on the first pass and each led to a change in the GATE: the swapped pin (the digests are now also written by hand on the pages, so a pin changed in the bridge alone goes red), the prototype keys (the row now catches a throw and names it), and a .deb mutant that was a syntax error. Two real defects in the BRIDGE were found by running the gate repeatedly: a flake where a destroyed write stream recreated the .part file after it was unlinked (the file is now removed after the stream closes), and a rename while the handle was still open, which fails on Windows (the stage now waits for close, not finish).
 // NOT CHECKED, said plainly: a real download from github.com, a real installer starting, a real adb install (none was run on this build box); and that the pinned binaries are SAFE (they were hashed, not audited).
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -32,7 +33,7 @@ console.log("appInstall-selfcheck -- pinned installers for Nectarlink and DuoDes
 
 const B = require_(path.join(ENG, "ai-bridge", "appInstallBridge.js"));
 const src = fs.readFileSync(path.join(ENG, "ai-bridge", "appInstallBridge.js"), "utf8"), code = src.replace(/^\s*\/\/.*$/gm, "");
-const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "swek-apps-"));
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

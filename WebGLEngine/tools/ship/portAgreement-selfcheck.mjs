@@ -21,6 +21,7 @@
 // WHAT THIS GATE CANNOT DO, SAID PLAINLY RATHER THAN IMPLIED: it cannot RUN either fix. The launchers are
 // Windows batch and the brain is Deno; this box has neither. So every check here is over source, and the
 // behaviour wants a run on the rig. That limit is printed at the end of the run, not buried in this header.
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,7 +37,7 @@ const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "
 const BAT = path.join(ROOT, "START_NODE_Engine.bat");
 const FREE = path.join(ENG, "tools", "ship", "swek_free_port.bat");
 const bat = read(BAT), free = read(FREE);
-const server = read(path.join(ENG, "ai-bridge", "server.js"));
+const server = bridgeText();
 const brain = read(path.join(ENG, "brain", "brain.js"));
 
 console.log("1. THE LAUNCHER WATCHES THE PORT THE SERVER WILL ACTUALLY BIND");

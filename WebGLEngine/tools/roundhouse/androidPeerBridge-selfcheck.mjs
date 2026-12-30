@@ -14,6 +14,7 @@
 //   PAGE       the hub must exist, must talk to the routes the bridge actually owns, must link the experiment
 //              and server.html, and must carry the manual install lines for the day the anchors finally move.
 
+import { bridgeText } from "../ship/bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -97,7 +98,7 @@ const call = (method, url) => new Promise((resolve) => {
 // ---- 2. THE INSTALLER, AGAINST COPIES ------------------------------------------------------------------------------
 {
     const cpJs = path.join(box, "server.js"), cpHtml = path.join(box, "server.html");
-    fs.copyFileSync(realServerJs, cpJs); fs.copyFileSync(realServerHtml, cpHtml);
+    fs.writeFileSync(cpJs, bridgeText(realServerJs)); /* whole, its routes in it: the installer goes by where /self/zip stands */ fs.copyFileSync(realServerHtml, cpHtml);
     const installer = path.join(ROOT, "ai-bridge", "installAndroidPeerBridge.mjs");
 
     execFileSync(process.execPath, [installer, cpJs, cpHtml], { encoding: "utf8" });

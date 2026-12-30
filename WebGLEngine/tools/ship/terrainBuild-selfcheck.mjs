@@ -16,6 +16,7 @@
 // launcher's npm (v2857). The gate pins that the probe and the build use the SAME augmented PATH -- a status that
 // disagreed with the build it describes would be worse than no status, because it gets believed.
 
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import { noComments } from "./sourceScan.mjs";   // v3676 -- see the two checks below
 import path from "node:path";
@@ -27,7 +28,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENG = path.join(HERE, "..", "..");
 const bridge = require(path.join(ENG, "ai-bridge", "terrainBuildBridge.js"));
 const src = fs.readFileSync(path.join(ENG, "ai-bridge", "terrainBuildBridge.js"), "utf8");
-const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 const bench = fs.readFileSync(path.join(ENG, "benchmarks.html"), "utf8");
 const splatRaw = fs.readFileSync(path.join(ENG, "splat_viewer.html"), "utf8");
 // STRIP HTML COMMENTS BEFORE ASKING WHAT THE PAGE LOADS. My first version of the aholo check failed on the

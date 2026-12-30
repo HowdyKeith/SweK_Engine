@@ -27,6 +27,7 @@
 // restated here, which is exactly the shape that let the bug hide in the first place (a comment describing
 // what the fallback does NOT do, sitting right next to code that could have done it).
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
@@ -50,7 +51,7 @@ const report = (l) => console.log("  ----  " + l);
 const INSTALL = path.join(ENG, "install-steamdeck.sh");
 const START = path.join(ENG, "start-steamdeck.sh");
 const BRAIN = path.join(ENG, "brain", "start-brain-steamdeck.sh");
-const SERVER = rd(path.join(ENG, "ai-bridge", "server.js"));
+const SERVER = bridgeText();
 
 // *** v4166 -- WHETHER THIS BOX HAS bash IS ESTABLISHED ONCE, BECAUSE WITHOUT IT THIS GATE REPORTED SEVEN
 // FAILURES ABOUT SHELL SCRIPTS THAT ARE FINE. *** Keith ran it on Windows (C:\Intel\SweK_Engine_v4148) and
