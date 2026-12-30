@@ -18389,15 +18389,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
     }),
     // since727 to since749 are left free for the other chats working at the same time: two closings of one name, and the later wins silently (see since705)
     since750: Object.freeze({
-        at: "Working offline, 2026-12-30 (the next release's rounds in Avatar Town; claude/next-rounds)", swept: 3, green: 3, red: 0,
+        at: "Working offline, 2026-12-30 (the next release's rounds, in Avatar Town and with the fly; claude/next-rounds)", swept: 4, green: 4, red: 0,
         added: Object.freeze([
             "tools/ship/townAsk-selfcheck.mjs",
             "tools/ship/townNews-selfcheck.mjs",
             "tools/ship/townVoice-selfcheck.mjs",
+            "tools/ship/flyMeal-selfcheck.mjs",
         ]),
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
-        verdict: "a lamp asked for in words is switched without an AI, what is under a red cover waits for a yes, and Ada and Bo each remember their own; a friend's voice is heard from where they stand, softer with every step away, and only while its owner has the microphone on.",
+        verdict: "a lamp asked for in words is switched without an AI, what is under a red cover waits for a yes, and Ada and Bo each remember their own; a friend's voice is heard from where they stand, softer with every step away, and only while its owner has the microphone on; and a fly eats sugar by the wiring of its own brain, less as it fills, and hardly at all without the pair of cells that carry it.",
     }),
 });
 

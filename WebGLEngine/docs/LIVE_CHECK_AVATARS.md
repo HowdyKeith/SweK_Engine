@@ -194,3 +194,9 @@ You need a second computer, or a friend. The browser gives a page the microphone
 - [ ] Press **Turn microphone off**: the sign goes away and nobody hears you.
 - [ ] In the Quest 3: touch the small ball on your left wrist with your other finger. It turns red and friends hear you; touch it again and it is off. Beside Ada or Bo there is one on your right wrist: touch it and talk to them.
 - [ ] Is the ball easy to hit, and is it ever pressed by accident?
+
+## 23. The fly eats, and the fly you trained flies, about 10 minutes
+- [ ] Open `/fly-day.html` and choose the act where it looks for food. When it lands on the good flower an orange proboscis goes out, and a bar shows how full it is. Does the page stay smooth while it eats?
+- [ ] Watch a few landings: the fuller it is, the later it starts and the less it eats. Untick the box for the meal and the act is as it was.
+- [ ] In `server.html`, System Tools, **Background Training**: once a better fly is waiting, press **Keep**, then **Use it: watch it in the rain garden**. The garden opens with **Yours, from background training** chosen, and says what is different about it.
+- [ ] Fly the same garden with **The newest** too. Yours was trained without the birch in the way: does it still get round it?

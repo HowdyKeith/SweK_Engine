@@ -9252,3 +9252,27 @@ In the forage act (section 10) a fly that lands on a good flower stands there fo
 **What it cannot say.** The 600 or so cells are the ones that matter for sugar alone; with anything else tasted, smelled or seen the cut says nothing. In one trial of ten in section 31 sugar alone woke 7,222 cells late in the second. The cut cannot do that, and a trial of that kind among the ten may miss. FILLS mostly follows from numbers we chose. Only the left MN9 fires in this model.
 
 **The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyMeal.mjs`, `tools/flyMealCut.mjs`, `tools/flyMealRun.mjs` (runs and reads), `tools/ship/flyMeal-selfcheck.mjs`.
+
+### 43.5 RESULT (one run, 2026-12-30, `brain/flyDay-stage19d.run.json`, sha256 `43a81d1df96892cb…`, committed unread at 4b416f4bb6)
+
+Ten whole-brain trials and 100 days, each day flown a second time with the relay pair silenced. **THE FLY EATS BY ITS OWN WIRING: SUPPORTED.** The verdict is **SUPPORTED** and stays so.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| CUT | **CAME** | 10 of 10 trials within 10 % of the whole brain's | 0.82 |
+| EATS | **CAME** | the proboscis was out at 100 % of 286 first landings | 0.95 |
+| FILLS | **CAME** | the last three landings had 0.589 times the eating of the first three | 0.80 |
+| RELAY | **CAME** | with the relay pair silenced the days had 0.307 times the eating | 0.85 |
+
+Brier 0.0244 over 4.
+
+**What it says**
+
+- **About 650 of his 146,271 cells are enough to eat with**, when sugar is all there is. That is why a page can work them out while you watch.
+- **The relay pair carries most of the meal and not all of it.** Two cells silenced took away seven tenths of the eating.
+- **FILLS came by a hair** (0.589, bar 0.6), and it mostly follows from numbers we chose.
+
+**Seen after the read** (not registered, scores nothing)
+
+- In 6 of the 10 trials the cut gave MN9's spikes to the last one. The worst was seed 609, 63 spikes against 68: cells outside the cut do take part now and then.
+- The first landing of a day had its proboscis out for 450 ms on average, the tenth for 160 ms, and the wait before the first bite grew from 49 to 148 ms.

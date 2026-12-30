@@ -1194,8 +1194,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-29 (townAsk and townMinds: Ada and Bo remember you and work your lamps): gates 3490 -> 3491, usesOk 3455 -> 3456, definesOk 3301 -> 3302, nameFirst 3184 -> 3185. Read off the gate.
     // 2026-12-29 (townNews: the news on Town TV): gates 3491 -> 3492, usesOk 3456 -> 3457, definesOk 3302 -> 3303, nameFirst 3185 -> 3186. Read off the gate.
     // 2026-12-29 (friends talk by voice in Avatar Town): gates 3492 -> 3493, usesOk 3457 -> 3458, unknownSignature 170 -> 171. Read off the gate.
-    gates: 3493, usesOk: 3458, definesOk: 3303, importsOk: 0,
-    distinctDefinitions: 89, nameFirst: 3186, condFirst: 101, unknownSignature: 171,
+    // 2026-12-29 (the meal in the fly's day, and Use it): gates 3493 -> 3494, usesOk 3458 -> 3459, unknownSignature 171 -> 172. Read off the gate.
+    gates: 3494, usesOk: 3459, definesOk: 3303, importsOk: 0,
+    distinctDefinitions: 89, nameFirst: 3186, condFirst: 101, unknownSignature: 172,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
