@@ -3,7 +3,7 @@
 // *** THE HOURS OF AVATAR TOWN. *** 2026-12-30, the owner: "lets do 1 through 4", the second of which was day and night in the town, lit for noon at every hour since it was built. This is the hour without a picture: how high the sun or the moon is and
 // where, what colours the sky, the haze and the light have, how many windows are lit and whether the street lamps are. world/townDayScene.mjs draws it, world/townScene.mjs's sky and weather take their colours from it.
 //
-//   dayOf(date)          when the sun comes up and goes down on this day of the year. The town does not know where you are and does not ask: it takes 42 degrees from the equator, and which half of the world from when your clock is put forward
+//   dayOf(date, at)      when the sun comes up and goes down on this day of the year. at: { lat, lon }, where you live, if you have told SweK (2026-12-30; it is reckoned here and nobody is asked). Without it: 42 degrees from the equator, and which half of the world from when your clock is put forward
 //   skyAt(hour, day)     everything above for one moment, colours as red, green, blue from 0 to 1, as they are to be seen
 //   lampSpots(pieces)    where the lamp heads of the lit roads are
 //
@@ -16,8 +16,16 @@ const rad = Math.PI / 180, len = Math.hypot(...NOON), flat = Math.hypot(NOON[0],
 export const ease = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
+/** The sun over a place, to about two minutes; null when the clock is not that place's (someone far from home). Where it does not set or rise at all that day, all but a few minutes is day or night. */
+function sunOf(date, { lat, lon }) {
+    const n = (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 1)) / 86400000, g = 2 * Math.PI * (n + 0.5) / 365.25;
+    const early = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g)), tilt = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    const noon = 12 - lon / 15 - early / 60 - date.getTimezoneOffset() / 60; if (Math.abs(noon - 12.4) > 3) return null; const c = (Math.sin(-0.833 * rad) - Math.sin(lat * rad) * Math.sin(tilt)) / (Math.cos(lat * rad) * Math.cos(tilt)), half = Math.max(0.1, Math.min(11.9, Math.acos(Math.max(-1, Math.min(1, c))) / rad / 15));
+    return { rise: Math.max(0.05, noon - half), set: Math.min(23.95, noon + half) };
+}
 /** Sunrise and sunset, in hours of the clock on the wall. */
-export function dayOf(date) {
+export function dayOf(date, at = null) {
+    const real = at && Number.isFinite(at.lat) && Number.isFinite(at.lon) ? sunOf(date, at) : null; if (real) return real;
     const y = date.getFullYear(), winter = new Date(y, 0, 1).getTimezoneOffset(), summer = new Date(y, 6, 1).getTimezoneOffset(), forward = (Math.max(winter, summer) - date.getTimezoneOffset()) / 60, south = winter < summer;
     const n = (Date.UTC(y, date.getMonth(), date.getDate()) - Date.UTC(y, 0, 1)) / 86400000, tilt = -23.44 * Math.cos(2 * Math.PI * (n + 10) / 365.25) * (south ? -1 : 1), half = Math.acos(-Math.tan(LATITUDE * rad) * Math.tan(tilt * rad)) / rad / 15;
     return { rise: 12 + forward - half, set: 12 + forward + half };

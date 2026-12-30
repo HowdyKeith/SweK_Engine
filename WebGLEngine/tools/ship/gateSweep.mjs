@@ -18488,6 +18488,42 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the page where the flying fly can be watched has it where the registered flight does; and the bitter runaway's tool cuts one loop and nothing else (9 faults planted, 9 red).",
     }),
+    since750: Object.freeze({
+        at: "2026-12-30 (walk, drive and tour your own town)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townVisit-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN on arrival; 23 planted faults, 5 of them green at first and closed",
+    }),
+    since751: Object.freeze({
+        at: "2026-12-30 (the real weather in Avatar Town)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townRealWeather-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN on arrival; 6 planted faults caught",
+    }),
+    since752: Object.freeze({
+        at: "2026-12-30 (raining fire, and cars on ice)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townFire-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN on arrival; 19 planted faults, 4 of them green at first and closed",
+    }),
+    since753: Object.freeze({
+        at: "2026-12-30 (Ada and Bo in the weather)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townReact-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN on arrival; 14 planted faults, one of them green at first and closed",
+    }),
     // since727 to since749 are left free for the other chats working at the same time: two closings of one name, and the later wins silently (see since705)
     since754: Object.freeze({
         at: "Working offline, 2026-12-30 (the next release's rounds, in Avatar Town and with the fly; claude/next-rounds)", swept: 4, green: 4, red: 0,

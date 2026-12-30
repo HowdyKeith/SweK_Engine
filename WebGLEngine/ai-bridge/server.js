@@ -8250,12 +8250,12 @@ const server = http.createServer((req, res) => {
                 if (geo && geo.status === "success") { lat = geo.lat; lon = geo.lon; place = [geo.city, geo.regionName].filter(Boolean).join(", "); detected = true; }
             }
             if (lat == null || lon == null || isNaN(lat) || isNaN(lon)) { lat = 41.7001; lon = -71.4162; place = place || "Warwick, RI"; }
-            const wurl = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=temperature_2m,weather_code,cloud_cover,pressure_msl,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=7`;   // v3770 -- is_day drives the compact weather gauge's sun/moon
+            const wurl = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=temperature_2m,weather_code,cloud_cover,pressure_msl,wind_speed_10m,is_day,snow_depth&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=7`;   // v3770 -- is_day drives the compact weather gauge's sun/moon
             const w = await getJSON("https", wurl);
             res.writeHead(w && w.daily ? 200 : 502, { "Content-Type": "application/json" });
             if (!w || !w.daily) { res.end(JSON.stringify({ ok: false, error: "forecast fetch failed (check the rig's network)", place, lat, lon, detected })); return; }
             const days = (w.daily.time || []).map((d, i) => ({ date: d, code: w.daily.weather_code[i], tMax: Math.round(w.daily.temperature_2m_max[i]), tMin: Math.round(w.daily.temperature_2m_min[i]) }));
-            const current = w.current ? { code: w.current.weather_code, tempF: Math.round(w.current.temperature_2m), cloud: w.current.cloud_cover, pressure: w.current.pressure_msl != null ? Math.round(w.current.pressure_msl) : null, windMph: w.current.wind_speed_10m != null ? Math.round(w.current.wind_speed_10m) : null, isDay: w.current.is_day != null ? !!w.current.is_day : null } : null;   // v3770 -- isDay for the compact weather gauge
+            const current = w.current ? { code: w.current.weather_code, tempF: Math.round(w.current.temperature_2m), cloud: w.current.cloud_cover, pressure: w.current.pressure_msl != null ? Math.round(w.current.pressure_msl) : null, windMph: w.current.wind_speed_10m != null ? Math.round(w.current.wind_speed_10m) : null, isDay: w.current.is_day != null ? !!w.current.is_day : null, snowM: w.current.snow_depth != null ? w.current.snow_depth : null } : null;   // v3770 -- isDay for the compact weather gauge
             res.end(JSON.stringify({ ok: true, place: place || `${lat.toFixed(2)},${lon.toFixed(2)}`, lat, lon, detected, units: "F", current, days }));
         })();
         return;
