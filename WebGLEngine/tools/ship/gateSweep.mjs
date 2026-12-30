@@ -18424,6 +18424,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "GREEN: noon is the old town to the digit, and the lamps come on at dusk and in a storm.",
     }),
+    since731: Object.freeze({
+        at: "2026-12-30", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townRace-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN ON ARRIVAL (UNNUMBERED, 2026-12-30). The car you drive in Avatar Town and the race against the brain: kerbs, people, four levels, and the page itself. 39 sabotages, all red.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

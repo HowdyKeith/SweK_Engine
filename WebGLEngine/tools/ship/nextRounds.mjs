@@ -7332,7 +7332,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-drive-the-car",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "OPEN -- DONE in part 2026-12-30 by claude/focused-allen-haxlqm: you drive the green car and race the brain-driven one, two laps, four levels (world/townRace.mjs, ui/townDrive.mjs). Free for any chat: tag with friends.",
         what: "You drive the car in Avatar Town, race the brain-driven one round the streets, or play tag with friends.",
         how: "Today only a brain drives there, from its own page, and nobody can get in. The streets are world/townStreets.mjs, the car world/townCarBody.mjs; boarding and steering exist for the boat (world/townPlaces.mjs, avatar-town.html). race-lockstep.html has a person against a robot on other streets.",
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",

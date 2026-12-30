@@ -30,7 +30,7 @@ export function createDay({ scene, weather, sun, pieces, tile = 8, ground = 0.4,
     const spots = lampSpots(pieces, tile), S = 64, c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d"), r = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); for (const [t, a] of [[0, 0.62], [0.25, 0.42], [0.55, 0.15], [0.8, 0.035], [1, 0]]) r.addColorStop(t, `rgba(255,205,130,${a})`); g.fillStyle = r; g.fillRect(0, 0, S, S);
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; const pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(8.4, 8.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }), spots.length), at = new THREE.Matrix4();
     spots.forEach(([x, z], i) => pools.setMatrixAt(i, at.makeTranslation(x, ground + 0.03 + 0.002 * (i % 5), z))); pools.frustumCulled = false; pools.renderOrder = 1; pools.visible = false; scene.add(pools);
-    const lights = [0, 1].map(() => { const l = new THREE.PointLight(0xffd29a, 0, 12, 1.5); l.position.y = HEAD.high * tile - 0.15; l.visible = false; scene.add(l); return l; });
+    const lights = [0, 1].map(() => { const l = new THREE.PointLight(0xffd29a, 0, 13, 1.5); l.position.y = HEAD.high * tile - 0.7; l.visible = false; scene.add(l); return l; });
     let kind = "real", hour = null, sky = null; const was = store && (() => { try { return store.getItem(STORE); } catch (e) { return null; } })(); if (HOURS[was]) kind = was;
     const goal = () => { const d = now(); return HOURS[kind].at === undefined ? { hour: hourOf(d), day: dayOf(d) } : { hour: HOURS[kind].at, day: { rise: 6, set: 18 } }; }; let day = goal().day;
     return {
@@ -40,7 +40,7 @@ export function createDay({ scene, weather, sun, pieces, tile = 8, ground = 0.4,
         step(dt, x, z) {
             const g9 = goal(), gap = hour === null ? 0 : ((g9.hour - hour) % 24 + 24) % 24; hour = hour === null || still || gap < 0.05 || gap > 23.95 ? g9.hour : (hour + Math.min(gap, 3 * dt)) % 24; const k = Math.min(1, 1.5 * dt); day = hour === g9.hour && (still || !sky) ? g9.day : { rise: day.rise + (g9.day.rise - day.rise) * k, set: day.set + (g9.day.set - day.set) * k };
             sky = skyAt(hour, day); weather.hour(sky); const on = Math.max(sky.lamps, ease(0.5, 0.72, weather.now.dark)); LAMPS.swekLamps.value = on; LAMPS.swekShare.value = sky.windows; pools.visible = on > 0.01; pools.material.opacity = on * (0.25 + 0.75 * sky.night);
-            const near = on > 0.01 ? nearLamps(spots, x, z) : []; lights.forEach((l, i) => { const n = near[i]; l.visible = on > 0.01; l.intensity = n ? 20 * on * n.much * (0.3 + 0.7 * sky.night) : 0; if (n) { l.position.x = n.x; l.position.z = n.z; } });
+            const near = on > 0.01 ? nearLamps(spots, x, z) : []; lights.forEach((l, i) => { const n = near[i]; l.visible = on > 0.01; l.intensity = n ? 20 * on * n.much * (0.3 + 0.7 * sky.night) : 0; if (n) { const far = Math.hypot(n.x - x, n.z - z) || 1, to = Math.min(1, far) / far; l.position.x = n.x + to * (x - n.x); l.position.z = n.z + to * (z - n.z);   /* a step toward you, off its own post, which it would burn white */ } });
             sun.position.set(sun.target.position.x + 30 * sky.from[0], 30 * sky.from[1], sun.target.position.z + 30 * sky.from[2]); return sky;
         },
     };

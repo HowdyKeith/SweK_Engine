@@ -1196,8 +1196,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-30 (large scans sorted off the main thread): +1 gate, splatOrder. Read off the gate.
     // 2026-12-30 (bots with eyes: +1 gate, botSight). Read off the gate.
     // 2026-12-30 (Avatar Town by day and night). Read off the gate.
-    gates: 3495, usesOk: 3460, definesOk: 3304, importsOk: 0,
-    distinctDefinitions: 89, nameFirst: 3187, condFirst: 101, unknownSignature: 172,
+    // 2026-12-30 (the car you drive in Avatar Town). Read off the gate.
+    gates: 3496, usesOk: 3461, definesOk: 3305, importsOk: 0,
+    distinctDefinitions: 89, nameFirst: 3188, condFirst: 101, unknownSignature: 172,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
