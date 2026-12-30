@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "c4b9d54c8397e34d982c005f11f4d126a964e4fd",
+ "head": "e22f19446e4e3c57e6b98aa0427819bd79788341",
  "bodies": {
   "abyssal-garden": [
    {
@@ -203,7 +203,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 93298,
-    "sha": "002759901ea37c3d0f3161dea1d7893fc6f20cd9"
+    "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
     "path": "finger-layer.html",
@@ -288,7 +288,7 @@
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
     "bytes": 48942,
-    "sha": "6215590543da35780cc57c441a0f33f8dde84663"
+    "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
     "path": "tools/ship/townHands-selfcheck.mjs",
@@ -303,7 +303,7 @@
    {
     "path": "tools/ship/townTv-selfcheck.mjs",
     "bytes": 70997,
-    "sha": "ec1c2322f0912bd7c0997d3167c2c332aaf3b64d"
+    "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
     "path": "ui/avatarOrientation.js",
@@ -1797,7 +1797,7 @@
    {
     "path": "avatar-town.html",
     "bytes": 93298,
-    "sha": "002759901ea37c3d0f3161dea1d7893fc6f20cd9"
+    "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
     "path": "avatarpreview.html",
@@ -2022,7 +2022,7 @@
    {
     "path": "my-town.html",
     "bytes": 16112,
-    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
+    "sha": "f55d1e3135e056ba55e6235184487d1b37ca33e2"
    },
    {
     "path": "paint-model.html",
@@ -2547,7 +2547,7 @@
    {
     "path": "tools/ship/townCamera-selfcheck.mjs",
     "bytes": 48942,
-    "sha": "6215590543da35780cc57c441a0f33f8dde84663"
+    "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
     "path": "tools/ship/townFromMap-selfcheck.mjs",
@@ -2562,12 +2562,12 @@
    {
     "path": "tools/ship/townReact-selfcheck.mjs",
     "bytes": 8819,
-    "sha": null
+    "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
     "path": "tools/ship/townVisit-selfcheck.mjs",
     "bytes": 23787,
-    "sha": null
+    "sha": "f55d1e3135e056ba55e6235184487d1b37ca33e2"
    },
    {
     "path": "tools/ship/treeRead-selfcheck.mjs",
@@ -3256,7 +3256,7 @@
    {
     "path": "tools/ship/townTv-selfcheck.mjs",
     "bytes": 70997,
-    "sha": "ec1c2322f0912bd7c0997d3167c2c332aaf3b64d"
+    "sha": "04726c7f0d72b833f7e422758d0038fa3191dbd3"
    },
    {
     "path": "tools/ship/trainSubCircuits-selfcheck.mjs",
