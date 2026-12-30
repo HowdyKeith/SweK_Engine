@@ -18376,6 +18376,17 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the looming cells worked out a lens at a time are the pixel-by-pixel ones to the last bit (22 faults planted), and so are the garden's steps when two are with the card at once and the birch is worked out ahead in a thread (38).",
     }),
+    since726: Object.freeze({
+        at: "Working offline, 2026-12-29 (brain/FLY_DAY_DEMO_WIP.md section 41, rain-garden-flight.html; claude/busy-wozniak-3g5zgb)", swept: 3, green: 3, red: 0,
+        added: Object.freeze([
+            "tools/ship/battleshipRocksAlone-selfcheck.mjs",
+            "tools/ship/flyFlightPage-selfcheck.mjs",
+            "tools/ship/flyTasteLoop-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the battleship finds its own way among the rocks (its chat's gate, run here on the joined tree); the page where the flying fly can be watched has it where the registered flight does; and the bitter runaway's tool cuts one loop and nothing else (9 faults planted, 9 red).",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

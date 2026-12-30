@@ -54,7 +54,7 @@ function createIdleTraining(deps = {}) {
         const now = nowOf(id).picks, tried = triedSet(id), mine = (why) => { const picks = I.fromMenu(id, now, tried); return picks && { training: id, picks, against: now, by: "menu", why }; };
         if (!ai) return mine(""); if (d.now() < askAfter) return mine("the AI did not answer"); asking = true;
         try {
-            const a = await d.ask(I.question(id, now, S.tried.filter((t) => t.training === id)), { model: S.model || undefined, timeout: 60000 }); if (!a || !a.ok) { askAfter = d.now() + 600000; note = "Ollama did not answer (" + String((a && a.error) || "no answer").slice(0, 120) + "): the menu chooses for now"; return mine("the AI did not answer"); }
+            const a = await d.ask(I.question(id, now, S.tried.filter((t) => t.training === id)), { model: S.model || undefined, timeout: 180000 }); if (!a || !a.ok) { askAfter = d.now() + 600000; note = "Ollama did not answer (" + String((a && a.error) || "no answer").slice(0, 120) + "): the menu chooses for now"; return mine("the AI did not answer"); }
             const r = I.readAnswer(id, a.text, now, tried); note = ""; return r.refused ? mine(`the AI's answer was not used: ${r.refused}`) : { training: id, picks: r.picks, against: now, by: "ai", why: r.why };
         } finally { asking = false; }
     }
