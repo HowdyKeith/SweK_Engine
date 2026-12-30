@@ -1186,8 +1186,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-29 (bomber-city.html): +1 gate, bomberCity, its ok() another const on its line: 3414/3379 -> 3415/3380, unknownSignature 130 -> 131. Read off recordDrift and the gate.
     // 2026-12-29 (background training): +1 gate, idleTraining, its ok() another const on its line: 3415/3380 -> 3416/3381, unknownSignature 131 -> 132. Read off the gate.
     // 2026-12-29 (the chats' work put together): +68 gates since 3416: 3416/3381/3264 -> 3484/3449/3297, four new spellings of ok() 83 -> 87, nameFirst 3148 -> 3181, unknownSignature 132 -> 167. Read off the gate.
-    gates: 3484, usesOk: 3449, definesOk: 3297, importsOk: 0,
-    distinctDefinitions: 87, nameFirst: 3181, condFirst: 101, unknownSignature: 167,
+    // 2026-12-29 (the rocks round joined to the combined version): gates 3484 -> 3485, usesOk 3449 -> 3450, definesOk 3297 -> 3298, nameFirst 3181 -> 3182. Read off the gate.
+    gates: 3485, usesOk: 3450, definesOk: 3298, importsOk: 0,
+    distinctDefinitions: 87, nameFirst: 3182, condFirst: 101, unknownSignature: 167,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

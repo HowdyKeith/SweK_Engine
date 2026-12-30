@@ -1,6 +1,6 @@
 {
  "note": "WHO the bytes say wrote each vendored body, read from the copyright line in its licence and from a PROVENANCE.md where one records an upstream. Baked by tools/ship/orreryAuthorScan.mjs. A body whose author cannot be read is in `unattributed` -- never dropped, never given a placeholder.",
- "built": "2026-12-29",
+ "built": "2026-12-30",
  "bodies": [
   {
    "name": "abyssal-garden",
@@ -115,6 +115,22 @@
    "bytes": 11557138
   },
   {
+   "name": "firing-order",
+   "kind": "person",
+   "who": "Meenic",
+   "line": "Copyright (c) 2026 Meenic",
+   "licenceFile": "LICENSE",
+   "licences": 1,
+   "upstreamFile": "PROVENANCE.txt",
+   "alsoHolders": [],
+   "upstream": {
+    "url": "https://github.com/Meenic/firing-order",
+    "owner": "Meenic",
+    "repo": "firing-order"
+   },
+   "bytes": 802103
+  },
+  {
    "name": "flybody",
    "kind": "disclaimed",
    "who": null,
@@ -128,7 +144,7 @@
     "owner": "TuragaLab",
     "repo": "flybody"
    },
-   "bytes": 2534466
+   "bytes": 3701973
   },
   {
    "name": "fonts",
@@ -802,6 +818,14 @@
    "bytes": 810948
   },
   {
+   "author": "Meenic",
+   "kind": "person",
+   "bodies": [
+    "firing-order"
+   ],
+   "bytes": 802103
+  },
+  {
    "author": "Peter Jipsen and other ASCIIMathML.js contributors",
    "kind": "collective",
    "bodies": [
@@ -974,13 +998,13 @@
   }
  ],
  "counts": {
-  "bodies": 44,
-  "attributed": 31,
-  "authors": 23,
-  "covered": 31,
+  "bodies": 45,
+  "attributed": 32,
+  "authors": 24,
+  "covered": 32,
   "missing": 13,
-  "withUpstream": 33,
-  "person": 23,
+  "withUpstream": 34,
+  "person": 24,
   "collective": 8,
   "disclaimed": 12,
   "prose": 1,

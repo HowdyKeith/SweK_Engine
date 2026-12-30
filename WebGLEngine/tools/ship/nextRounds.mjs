@@ -6994,6 +6994,13 @@ export const NEXT_ROUNDS = [
         why: "They are the page's last choice for the guns without a fair fight, and its list points to the worst sight for them.",
     },
     {
+        id: "battleship-rocks-alone",
+        blocker: "DONE -- read 2026-12-30 (docs/BATTLESHIP-ROCKS-ALONE.md, RESULT): valid; ten of the twelve are fair, one of them exactly at the limit (ten of the autopilot's against the hand gunner's rule, 24 of 256 in the swarm); ten of the shipped pilot's against the rule and ten of the autopilot's against the fruit fly are not (21 and 22 in the swarm, where 24 are needed); four fights in five have a winner. Proposed: the page sets the ten with the rocks on, one ship and no escort. Not on the page",
+        what: "The page opens with one ship and no escort, and with its rocks on sets the attackers found fair in open space. In practice only 3 of the twelve pairs were fair with those among the rocks. A number that passed was found for each, six of them with little to spare.",
+        how: "Registered: 48 arms at 256 seeds, no engine or page change; whether each of the twelve is fair and whether four fights in five have a winner, by rules written first.",
+        why: "It is what a visitor meets who ticks the rocks box on the page as it opens.",
+    },
+    {
         id: "battleship-rocks",
         blocker: "DONE -- read 2026-12-29 (docs/BATTLESHIP-ROCKS.md, RESULT): valid; all twelve are fair (each side wins 428 to 596 of 1024, and the least from one start is 65 of 256), the escort keeps clear of the rocks (12 to 19 of 1024 lost to one, 20 let through) and nine fights in ten have a winner. ON THE PAGE since the same day (Keith: \"Put rocks on the page\"): the rocks box sets these twelve with one escort beside one ship, and puts back the number for open space when it is unticked",
         what: "The page sets the same seven or eight attackers with its rocks as without. In practice the rocks took about one attacker in five, and with those numbers only 3 of the twelve pairs were fair among them. With nine and with ten all twelve were.",
