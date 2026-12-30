@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "b8c4cdae172043fde8099a25b6f7042ceaa6fed0",
+ "head": "1025ac5b5388dba950e0c16a224cdcb9e2ca13f5",
  "bodies": {
   "abyssal-garden": [
    {
@@ -26,12 +26,12 @@
    {
     "path": "ai-bridge/routes/box3d.js",
     "bytes": 21469,
-    "sha": null
+    "sha": "1025ac5b5388dba950e0c16a224cdcb9e2ca13f5"
    },
    {
     "path": "ai-bridge/server.js",
     "bytes": 778594,
-    "sha": "e547958f9032026bff023084f54dada1dc23aa57"
+    "sha": "1025ac5b5388dba950e0c16a224cdcb9e2ca13f5"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -2537,7 +2537,7 @@
    {
     "path": "tools/ship/terrainBuild-selfcheck.mjs",
     "bytes": 13679,
-    "sha": "4250ee8c2898e92f32bff47b72a74b7f8c25bfff"
+    "sha": "1025ac5b5388dba950e0c16a224cdcb9e2ca13f5"
    },
    {
     "path": "tools/ship/threeImportmap-selfcheck.mjs",
