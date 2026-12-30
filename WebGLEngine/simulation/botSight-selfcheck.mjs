@@ -12,7 +12,7 @@
 //   does not see, not turning, never giving up, not told or not turned when it is shot. Its shots: every one a hit, no matter how far or how fast you run, a jump taken for a run, a giant missed, at the head behind a beam, the line 1.5 too high as it was.
 //   At first three passed: lost sight of before it was sure, the part it shoots at, and how tall you are; section 2 and 3 have rows for them now.
 "use strict";
-import { clearBetween, eyeOf, seenPart, inView, hitChance, NEAR } from "./botSight.mjs";
+import { clearBetween, eyeOf, seenPart, inView, hitChance, NEAR, VIEW, LOOK_MS, LOSE_MS, SEARCH_MS, AROUND_MS } from "./botSight.mjs";
 import { BotManager } from "./BotManager.js";
 import { FPSShooter } from "./FPSShooter.js";
 import { VoxelWorld } from "../world/world.js";
@@ -64,6 +64,12 @@ const stage = (world, { kind = "bot_grunt", x = 0.5, z = 0.5, yaw = 0, you = [0.
   const b = stage(wall, { you: [9.5, 14.5], yaw: 0.6 }); b.run(3); b.cam.position.x = 0.5; b.run(0.8); const s = b.bot.state; b.cam.position.x = 9.5; b.run(0.3); ok("come out again and it is after you at once, with no second warning", s === "search" && b.bot.state === "engage", `${s}, ${b.bot.state}`);
   const g = stage(wall, { you: [9.5, 14.5], yaw: 0.6 }); g.run(1.2); const saw = g.bot.state; g.cam.position.x = 0.5; g.run(1.2); ok("gone before it was sure of you: it goes and looks all the same", saw === "alert" && g.bot.state === "search", `${saw}, ${g.bot.state}`);
   const c = stage(wall, { you: [9.5, 14.5], yaw: 0.6 }); c.run(3); c.fps.active = false; c.run(0.6); c.run(20); ok("you leave the game: it goes back to its rounds", c.bot.state === "patrol" && c.bot.last === null, c.bot.state);
+  { const e = Math.acos(VIEW), at = (q) => inView(0, 5 * Math.sin(q), 5 * Math.cos(q)); ok("!! its view ends 100 degrees to each side", Math.abs(e * 180 / Math.PI - 100) < 1e-9 && at(e - 0.01) && at(0.01 - e) && !at(e + 0.01) && !at(-e - 0.01)); }
+  { const dice = seed, k = stage(wall, { you: [9.5, 14.5], yaw: 0.6 }), F = 1000 / 30 + 1e-6, gaps = []; let was = 0; k.run(3, () => { if (k.bot.lookMs !== was) { was = k.bot.lookMs; gaps.push(was - clock); } }); const until = (f) => { const t = clock; for (let i = 0; i < 1200 && !f(); i++) k.run(1 / 30); return clock - t; };
+    k.cam.position.x = 0.5; const lost = until(() => k.bot.state === "search"); k.bot.last = { x: 900, y: 11, z: 900 }; k.cam.position.x = -500; const far = until(() => k.bot.aroundMs), round = until(() => k.bot.state === "patrol");
+    ok("!! it looks about eight times a second, at moments of its own", gaps.length > 15 && gaps.every((g) => g >= 0.8 * LOOK_MS - 1e-6 && g <= 1.2 * LOOK_MS + 1e-6) && new Set(gaps).size > 10 && LOOK_MS === 120, `${gaps.length} looks`);
+    ok("!! out of sight for a third of a second and it has lost you", LOSE_MS === 300 && lost > LOSE_MS - 1.2 * LOOK_MS - F && lost <= LOSE_MS + 2 * F, lost.toFixed(0) + " ms");
+    ok("!! a place it cannot get to it gives up after twelve seconds, looks round for four, and goes back to its rounds", SEARCH_MS === 12000 && AROUND_MS === 4000 && Math.abs(far - SEARCH_MS) <= 2 * F && Math.abs(round - AROUND_MS) <= 2 * F, `${far.toFixed(0)}, ${round.toFixed(0)} ms`); seed = dice; }
   const d = stage(wall, { kind: "bot_turret", you: [9.5, 14.5] }); d.run(3); d.cam.position.x = 0.5; d.run(3); const at = d.bot.state; d.run(3); ok("a turret looks round from where it stands", at === "search" && d.bot.x === 0.5 && d.bot.state !== "search", `${at}, ${d.bot.state}`); }
 
 { const grid = flat(undefined, { _heightAt: (x, z) => (Number.isInteger(x) && Number.isInteger(z) ? 10 : NaN) }), put = (w) => { const s = stage(w); return quiet(() => s.bm.spawn({ x: 3.5, z: 2.25, kind: "bot_turret" })).y; };

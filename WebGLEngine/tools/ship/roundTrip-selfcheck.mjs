@@ -144,7 +144,8 @@ const mod = noComments(modRaw);
     // setting, and neither is ever posted back as one.
     // 2026-12-25 -- RAISED 92 -> 93, READ AND NOT ASSUMED: avatar-town.html's sky is the weather over the town on this visit. Town TV changes it as it goes and the list then says what it has become; it is loaded from
     // nowhere and saved nowhere.
-    const UNGUARDED_BASELINE = 93;   // v3243 measured 103 distinct / 3 guarded; v3455 arrival.html; v3670 doorbell.html; v3846 spacedesk.html; v4084 86 (drift, see above); v4906 RAISED 86 -> 88, MEASURED: sub-aquarium.html pumpChk and repairChk (v4905 follow-up) are live simulation switches, not a saved config -- nothing loads or posts them -- and the census counts any checkbox with a handler; raised by hand, named, not computed.
+    // 2026-12-30 -- RAISED 93 -> 94, READ AND NOT ASSUMED: avatar-town.html's hour is the time of day you chose for the town. It is kept in this browser alone, read back from there, and never posted: no failed fetch can write over it.
+    const UNGUARDED_BASELINE = 94;   // v3243 measured 103 distinct / 3 guarded; v3455 arrival.html; v3670 doorbell.html; v3846 spacedesk.html; v4084 86 (drift, see above); v4906 RAISED 86 -> 88, MEASURED: sub-aquarium.html pumpChk and repairChk (v4905 follow-up) are live simulation switches, not a saved config -- nothing loads or posts them -- and the census counts any checkbox with a handler; raised by hand, named, not computed.
     const unguarded = r.distinct - r.guarded;
 
     // THE CONVERTED FILES ARE NAMED, NOT JUST COUNTED. v3420's rule: a tally lets one file gain a guard while

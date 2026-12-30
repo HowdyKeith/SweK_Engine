@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "976dd434c37428aa80cb9f64cef266dc14e1a13a",
+ "head": "9c5abf9aba51e3bbdd966aaae8cd95bb5adc9b64",
  "bodies": {
   "abyssal-garden": [
    {
@@ -25,8 +25,8 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1511538,
-    "sha": "3fefa132d4d2da50a1fd68bd32cb04112c9f97a8"
+    "bytes": 1511941,
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
     "path": "physics/backendRouting-selfcheck.mjs",
@@ -197,8 +197,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 83397,
-    "sha": "752709fd1ccf65c29ff5c9a45d3b6a6165b9828a"
+    "bytes": 84302,
+    "sha": "a2777903bf4c20d84a4813a348d11b4a6362413c"
    },
    {
     "path": "finger-layer.html",
@@ -780,8 +780,8 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1511538,
-    "sha": "3fefa132d4d2da50a1fd68bd32cb04112c9f97a8"
+    "bytes": 1511941,
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
     "path": "clients.html",
@@ -790,8 +790,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 987217,
-    "sha": "1cee2165fa42e65b609f36128667581b7d5824f4"
+    "bytes": 987478,
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -1424,13 +1424,13 @@
   "opencities": [
    {
     "path": "render/bomberCity.mjs",
-    "bytes": 8010,
-    "sha": "a3298d1669d59b83a2d443422a2b9eb21552575a"
+    "bytes": 15729,
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
     "path": "tools/ship/bomberCity-selfcheck.mjs",
-    "bytes": 12856,
-    "sha": "1cee2165fa42e65b609f36128667581b7d5824f4"
+    "bytes": 14781,
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    }
   ],
   "openultron": [
@@ -1736,8 +1736,8 @@
    },
    {
     "path": "ai-bridge/server.js",
-    "bytes": 1511538,
-    "sha": "3fefa132d4d2da50a1fd68bd32cb04112c9f97a8"
+    "bytes": 1511941,
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
     "path": "aquarelle.html",
@@ -1771,8 +1771,8 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 83397,
-    "sha": "752709fd1ccf65c29ff5c9a45d3b6a6165b9828a"
+    "bytes": 84302,
+    "sha": "a2777903bf4c20d84a4813a348d11b4a6362413c"
    },
    {
     "path": "avatarpreview.html",
@@ -1995,6 +1995,11 @@
     "sha": "66db97c45b5286d98d1c018506effca552f05a23"
    },
    {
+    "path": "my-town.html",
+    "bytes": 11343,
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
+   },
+   {
     "path": "paint-model.html",
     "bytes": 17048,
     "sha": "3be65bac3d29a94ad1a5bfe031b3982bbc62ea28"
@@ -2171,8 +2176,8 @@
    },
    {
     "path": "server.html",
-    "bytes": 987217,
-    "sha": "1cee2165fa42e65b609f36128667581b7d5824f4"
+    "bytes": 987478,
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
     "path": "shipavatar.html",
@@ -2306,8 +2311,8 @@
    },
    {
     "path": "tools/ship/bomberCity-selfcheck.mjs",
-    "bytes": 12856,
-    "sha": "1cee2165fa42e65b609f36128667581b7d5824f4"
+    "bytes": 14781,
+    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
    },
    {
     "path": "tools/ship/bomberModels-selfcheck.mjs",
@@ -2518,6 +2523,11 @@
     "path": "tools/ship/townCamera-selfcheck.mjs",
     "bytes": 48611,
     "sha": "4bfb60d05d213293896e4256441668b2a4d42d73"
+   },
+   {
+    "path": "tools/ship/townFromMap-selfcheck.mjs",
+    "bytes": 12112,
+    "sha": "af17a274ea1b6b2ef6f4fc387ef702424dfe0e25"
    },
    {
     "path": "tools/ship/townHands-selfcheck.mjs",

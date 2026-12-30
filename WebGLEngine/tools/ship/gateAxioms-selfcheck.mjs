@@ -133,7 +133,9 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // 2026-12-27: who may ask the bridge (otherSites), one box working another through it (otherBox) and a friend's town (otherTown). They ask bridges, stand-in tunnels and small servers that they start on 127.0.0.1.
         "tools/ship/otherSites-selfcheck.mjs", "tools/ship/otherBox-selfcheck.mjs", "tools/ship/otherTown-selfcheck.mjs",
         // 2026-12-30: flyVisit starts two bridges of this tree and two small servers, all on 127.0.0.1 and 127.0.0.2; evil.example in it is only what a refused page says of itself, and is never dialled.
-        "tools/ship/flyVisit-selfcheck.mjs"]);
+        "tools/ship/flyVisit-selfcheck.mjs",
+        // 2026-12-30: cityStore asks a small server of its own on 127.0.0.1; the map servers named in it are answered by a stand-in, and are never dialled.
+        "tools/ship/cityStore-selfcheck.mjs"]);
     const reachOut = net.filter((f) => !LOOPBACK_ONLY.includes(f));
     ok("!! very few gates reach the NETWORK, which is what makes the suite runnable anywhere",
        reachOut.length < 20,
