@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "1025ac5b5388dba950e0c16a224cdcb9e2ca13f5",
+ "head": "a97609ff01021ea06c3b4a4dd198050ee27932e9",
  "bodies": {
   "abyssal-garden": [
    {
@@ -577,8 +577,8 @@
   "grass": [
    {
     "path": "tools/ship/grassField-selfcheck.mjs",
-    "bytes": 17072,
-    "sha": "ab9c9cf7e8c571ae53ecefb56c35cdbcf0eca52b"
+    "bytes": 17100,
+    "sha": "a97609ff01021ea06c3b4a4dd198050ee27932e9"
    },
    {
     "path": "tools/ship/orrery-selfcheck.mjs",
@@ -912,8 +912,8 @@
   "keyhunt": [
    {
     "path": "physics/crypto/secp256k1-selfcheck.mjs",
-    "bytes": 12879,
-    "sha": "90cbc92086faeb99ad07a5b79c05703971914075"
+    "bytes": 12921,
+    "sha": "a97609ff01021ea06c3b4a4dd198050ee27932e9"
    }
   ],
   "krbn": [
@@ -1655,8 +1655,8 @@
    },
    {
     "path": "tools/ship/smaaPass-selfcheck.mjs",
-    "bytes": 14818,
-    "sha": "2deff1d8f03324359a7abf7be45842106e9f1e95"
+    "bytes": 14846,
+    "sha": "a97609ff01021ea06c3b4a4dd198050ee27932e9"
    }
   ],
   "snowflow": [
@@ -2005,9 +2005,9 @@
     "sha": "2196d1d8a5bdd9bb6473c1289a4185d810cd43c1"
    },
    {
-    "path": "main.js",
-    "bytes": 1817055,
-    "sha": "7f9fde4c9971774f7efd4c78bfeae65f3829f191"
+    "path": "main/playing.mjs",
+    "bytes": 142149,
+    "sha": "a97609ff01021ea06c3b4a4dd198050ee27932e9"
    },
    {
     "path": "make-avatar.html",
