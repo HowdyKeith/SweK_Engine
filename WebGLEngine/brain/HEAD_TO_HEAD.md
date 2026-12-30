@@ -9679,3 +9679,46 @@ The gate's two-step rehearsal read CHAIN's step 6 at 0.69% from H194's recorded 
 the 64-bit port. The registered 1% was a guess with no room for 40 steps of that. Check 3 now asks 10%, step by step, **and a control that says 10% can
 tell steps apart**: the same gaps held against the record moved by one graded step must miss by over 10% somewhere, on every cell. L-BFGS's bar at 112 is
 unchanged. Seen before this was written: steps 0 and 6 of each cell, and nothing of the parts.
+
+## Round H196, RESULT (run 2026-12-30 on this box's CPU, 95 s) -- NOT WEIGHED (check 3)
+
+**VERDICT: NOT WEIGHED (check 3: these are H194's problems).** Checks 1, 2, 4 and 5 passed. NeDO's recomputed gaps at 5 iterations differ from the recorded
+ones by up to 500% at a single step (CHAIN), 410% (HEAP) and 77% (CHAIN48), against the amended 10%; L-BFGS's at 112 by up to 7.0e-5 against 1e-6.
+
+**Why, looked at after the run.** *NeDO's gap at a single step is not reproducible, by anybody.* Its history feeds the next step, and rounding grows in it:
+step 0 agrees to 6e-6, step 6 to 7e-3, step 12 to 20%. The same float64 run on this box with its remembered scale nudged by one part in a million at each
+step scatters just as far (up to 300% on CHAIN, 600% on HEAP). The medians hold: 0.0442 against 0.0425, 0.0293 against 0.0288, 0.0340 against 0.0334. The
+one arm with no history, L-BFGS at 112 on CHAIN48, stays within 7e-5 of Greener's at every one of the 40 graded steps, so there the problems are the same.
+The check asked the wrong arm. It is left as registered; everything below is **UNWEIGHED**.
+
+| cell | largest gradient as H194 left it | after the finishing pass | under 1e-8 |
+|---|---|---|---|
+| CHAIN | 7.3e-6 to 1.8e-4 | 5.7e-11 to 5.3e-10 | 40 of 40 |
+| HEAP | 2.9e-13 to 1.5e-4 | 5.1e-14 to 2.6e-10 | 40 of 40 |
+| CHAIN48 | 1.3e-5 to 1.4e-3 | 2.9e-10 to 6.3e-10 | 40 of 40 |
+
+- **The bar H195 called out of reach is met at every step** by the pass H178 already had. H194's answers were within 1.3e-10 of the room of the finished
+  ones, so its gaps were sound all along; its reference only stopped early.
+- **L-BFGS is closer and cheaper.** 160 iterations took 3.24, 1.83 and 15.90 ms in H194's record and end at median gaps of 7.8e-13, under 1e-13 and 1.5e-7.
+  NeDO's 5 iterations took 3.94 ms on CHAIN and 4.16 on HEAP, at 0.043 and 0.029; its 10 on CHAIN48 took 17.91 ms, at 0.015. On rigid bodies of this
+  size, equal iterations flattered NeDO (H178, H191) and equal time does not.
+
+**PREDICTIONS.** Checks pass 80% -- MISS. The parts, unweighed: GAPS STAND 90% yes, H194 WEIGHED 85% yes, CLOSER FOR LESS 85%, 85%, 90% yes, yes, yes.
+
+## Round H197, REGISTERED (2026-12-30, before its library, gate or run): rigid bodies at equal time, times and gaps from one run on Greener
+
+H194 timed it and could not grade it; H196 graded it and could not prove it was the same run. This takes both at once and leaves nothing to match up.
+
+**The run**, on Greener's card and CPU: H194's cells (CHAIN, HEAP, CHAIN48), 240 steps, 40 graded, its timing of NeDO's device step at 5, 10 and 20 iterations
+and of L-BFGS's curve from 1 to 160. The reference is H194's `referenceOf` followed by H178's finishing pass, and its answer advances the world. For each NeDO
+count k the opponent is **UNDER-k: L-BFGS at the largest count on the curve that cost no more than NeDO's k did** (H194's `around`, `under`). It is never
+missing, and it favours NeDO: L-BFGS never gets more time.
+
+**Checks.** (1) A hardware adapter. (2) The finished reference is at or under 1e-8 on 99.5% of each cell's graded steps. (3) Every arm finite, 40 graded steps,
+no gap under -1e-6. (4) Every UNDER arm cost no more than its NeDO arm and every time is above zero. (5) The device network is within 1e-5 of the float64
+port at 3 poses of every cell.
+
+**Parts**, one a cell: *L-BFGS AHEAD AT EQUAL TIME on CELL*: UNDER-k's median gap is below NEDO-k's at all three counts. Medians only: H196 showed single steps
+of NeDO's do not reproduce, and its medians move by about 4% between runs, so a difference under 10% would be reported as no difference.
+
+**Predictions.** Checks pass 88%. L-BFGS AHEAD on CHAIN 93%, on HEAP 90%, on CHAIN48 95%.

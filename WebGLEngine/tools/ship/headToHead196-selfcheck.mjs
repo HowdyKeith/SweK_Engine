@@ -1,7 +1,13 @@
 // WebGLEngine/tools/ship/headToHead196-selfcheck.mjs -- grades Round H196's library, tools/ship/headToHead196.mjs, on real steps and on a made-up run.
 // Run: node tools/ship/headToHead196-selfcheck.mjs
-// SABOTAGE LOG at the end of this comment.
-//SABOTAGE
+// SABOTAGED 2026-12-30, 35 breaks of the library in scratch worktrees beside an unbroken control (green): all 35 red by name.
+//   the finishing pass: given a configuration again (H194's fault); its answer swapped for H194's; the second road the first; accept at 1e-5
+//   a step: room from the start; height reversed; converged read off H194; H194's gradient lost
+//   the run: NeDO's history dropped; one more NeDO iteration; 160 running 80; 112 running 160; the world advanced by NeDO; graded off the stride
+//   the measures: a missing gap matching any; tiny dropped; the control not moved; rejudged claiming every step; dearer taking cheaper counts, or all;
+//   closer taking a missing median, or a tie
+//   checks and parts: 1 without the sha, or with any failed check; 2 at 90%; 3 without its control, or its L-BFGS arm; 4 without its count, or its floor;
+//   5 and GAPS STAND one way only; WEIGHED always yes; CLOSER on some count, or on none; the verdict ignoring its checks
 "use strict";
 import fs from "node:fs";
 import * as R from "../../physics/learned/nedoRigid.mjs";
