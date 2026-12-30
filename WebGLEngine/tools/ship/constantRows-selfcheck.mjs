@@ -131,6 +131,7 @@ ok("`false` as a condition is a DELIBERATE idiom here, so it is counted rather t
 // fault was in this census's own extractor, which hand-rolled a regex heuristic instead of importing those
 // two, and in isParsable, which wrapped conditions in a NON-ASYNC function so every `(await x).y === z`
 // read as unparsable. Both repaired; the accusation is recorded at constantRows.mjs's own site.
+{ const got = conditionsOf('ok("a", ...all(PAGES, "page"));\nok("b", ...[true, "said"]);\n').map((c) => c.cond); ok("!! a condition handed over with its note by three dots is read as what they spread", got.length === 2 && got.every((c) => !c.startsWith("...") && isParsable(c)) && !isConstantCondition(got[0]), JSON.stringify(got)); }
 const metaOnly = R.unresolved.filter((x) => /import\.meta/.test(x.cond)).length;
 ok("!! ...and UNRESOLVED conditions are named rather than dropped, which is kernelReach.mjs's rule",
    R.unresolved.length > 0 && R.unresolved.every((x) => !isParsable(x.cond)),

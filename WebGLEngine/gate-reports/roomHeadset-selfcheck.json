@@ -1,0 +1,34 @@
+{
+ "gate": "tools/ship/roomHeadset-selfcheck.mjs",
+ "at": "2026-12-30",
+ "tables": [
+  {
+   "title": "the made-up room, as the town reads it back (metres)",
+   "columns": [
+    "side",
+    "told",
+    "read"
+   ],
+   "rows": [
+    [
+     "x",
+     5,
+     5
+    ],
+    [
+     "y",
+     2.5,
+     2.5
+    ],
+    [
+     "z",
+     4,
+     4
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

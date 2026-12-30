@@ -1,5 +1,5 @@
 {
- "built": "2026-12-27",
+ "built": "2026-12-30",
  "reports": [
   "afterVerdict-selfcheck.json",
   "backendRouting-selfcheck.json",
@@ -76,6 +76,7 @@
   "flyTail-selfcheck.json",
   "flyTrace-selfcheck.json",
   "flyTurn-selfcheck.json",
+  "flyViews-selfcheck.json",
   "flyWholeFrame-selfcheck.json",
   "frameDisagreeMeasure-selfcheck.json",
   "frameGainMeasure-selfcheck.json",
@@ -149,6 +150,7 @@
   "rigidCouple-selfcheck.json",
   "rigidFloat-selfcheck.json",
   "rockNavStudy-selfcheck.json",
+  "roomHeadset-selfcheck.json",
   "rtPipeline-selfcheck.json",
   "rtViewer-selfcheck.json",
   "runtimeGap-selfcheck.json",

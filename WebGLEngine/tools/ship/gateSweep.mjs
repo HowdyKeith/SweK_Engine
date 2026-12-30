@@ -18388,6 +18388,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the flies' life story, and their eggs, grubs and pupae in the land; both run with three other fly gates beside them, in 143 and 79 seconds; and their challenge and their visits, in about a minute each.",
     }),
+    since727: Object.freeze({
+        at: "The checks that were red before the fly families, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/battleshipRocksAlone-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the battleship's rocks alone, arrived with the merge of claude/rocks and named by no closing: run alone, green in 12 seconds.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

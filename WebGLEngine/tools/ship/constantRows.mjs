@@ -227,7 +227,8 @@ export function conditionsOf(src) {
             if (!/\s/.test(c)) prev = c;
             i++;
         }
-        const cond = t.slice(start, i).trim();
+        // 2026-12-30 -- `ok("...", ...all(PAGES, "page"))` hands over the condition and its note at once. The three dots are the call's syntax and not the condition's: what they spread is what decides.
+        const cond = t.slice(start, i).trim().replace(/^\.\.\.\s*/, "");
         if (cond && cond.length <= 4000) out.push({ cond, index: start });
     }
     return out;

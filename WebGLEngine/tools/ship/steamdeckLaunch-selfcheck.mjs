@@ -107,6 +107,7 @@ console.log("\n2. *** THE TAKEOVER, RUN FOR REAL -- THE FUNCTION THAT BROKE THE 
     // Extract the function VERBATIM from the shipped file, source it into a real bash process, and run it
     // against a real listening socket. A regex confirming the fix "looks right" is exactly the check that
     // would have passed the broken version too -- the broken version LOOKED complete; it just returned nothing.
+    const NO_SS = 'command() { [ "$2" = ss ] && return 1; builtin command "$@"; }';   // the shell says it has no `ss`, as this box did when the section was written
     const fn = /port_owner_pid\(\) \{[\s\S]*?\n\}/.exec(src);
     ok("!! port_owner_pid() can be extracted from the shipped file", !!fn);
     if (fn && !HAVE_LINUX) {
@@ -134,6 +135,9 @@ console.log("\n2. *** THE TAKEOVER, RUN FOR REAL -- THE FUNCTION THAT BROKE THE 
         const unused = runIt(emptyPort);
         ok("!! ...and returns EMPTY for a port nothing is using", unused === "",
             "queried " + emptyPort + " -> '" + unused + "'");
+        // 2026-12-30 -- THE FALLBACK IS RUN ON A BOX THAT HAS `ss` TOO: there the function above answers from `ss`, and the /proc walk this section is about never ran.
+        const walked = (() => { try { return execFileSync("bash", ["-c", `PORT=$1\n${NO_SS}\n${fn[0]}\nport_owner_pid`, "_", String(port)], { timeout: 5000, encoding: "utf8" }).trim(); } catch (e) { return "ERR:" + (e.message || e); } })();
+        ok("!! ...and so does its /proc walk by itself, with `ss` hidden", walked === String(process.pid), "listener pid " + process.pid + ", resolved '" + walked + "'");
         srv.close();
     }
 
@@ -157,7 +161,7 @@ console.log("\n2. *** THE TAKEOVER, RUN FOR REAL -- THE FUNCTION THAT BROKE THE 
         // WHETHER IT RAN IS NOT A CONTROL, which is exactly the vacuous-pass shape this tree keeps finding.
         let out = null, ranStub = false;
         if (HAVE_LINUX) try {
-            out = execFileSync("bash", ["-c", `PORT=$1\n${stub}\nport_owner_pid`, "_", String(port2)],
+            out = execFileSync("bash", ["-c", `PORT=$1\n${NO_SS}\n${stub}\nport_owner_pid`, "_", String(port2)],
                 { timeout: 5000, encoding: "utf8" }).trim();
             ranStub = true;
         } catch (e) { out = null; ranStub = false; }
