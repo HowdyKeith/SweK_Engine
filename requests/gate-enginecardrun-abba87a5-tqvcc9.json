@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-enginecardrun-abba87a5-tqvcc9",
+ "kind": "gate",
+ "gate": "tools/ship/engineCardRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-30T17:24:09Z",
+ "commit": "abba87a58feb0748d880024b8ed09522878388ec",
+ "by": "vm",
+ "timeoutS": 2400,
+ "note": "Speed test on the GTX 1080: distant hills, trees, large 3D scans, every demo"
+}
