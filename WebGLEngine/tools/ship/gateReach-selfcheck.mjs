@@ -263,6 +263,7 @@ for (const l of reachLines(r)) console.log("        " + l);
     //   621 -> 2026-12-26 (every open branch merged for one publish) -- the 616 of v4952 with the two entries above joined (pictureTint, and the three nedoRigid modules) and one that no branch had
     //          recorded: physics/labBench.mjs (the physics lab's experiments, moved out of its page so that Avatar Town runs the same ones), graded by physics/labScenes-selfcheck and townLab-selfcheck.
     //          compare() on the joined record: 1 ADDED (labBench), 0 REMOVED. Growth only, live work.
+    //   622 -> 2026-12-30 (v4954) -- simulation/botSight.mjs (bots cannot see through a hill), graded by simulation/botSight-selfcheck. 1 ADDED, 0 REMOVED. Growth only, live work.
     //
     // *** AND THE ROW HAD A DEFECT OF ITS OWN, WHICH IS WHY IT NOW ASKS THE MODULE RATHER THAN THE DISK. ***
     // It read the record with fs.readFileSync("tools/ship/population-census.json") -- A RELATIVE PATH -- so

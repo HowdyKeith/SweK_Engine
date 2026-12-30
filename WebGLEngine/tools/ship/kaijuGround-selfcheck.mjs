@@ -64,6 +64,7 @@
 // round declines to take it here rather than taking it carelessly.
 //
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -78,7 +79,7 @@ const report = (m) => console.log("  ....  " + m);
 const src = (rel) => fs.readFileSync(path.join(ENG, rel), "utf8");
 const KM = src("simulation/KaijuManager.js"), KMCODE = noComments(KM);
 const CAM = src("camera/camera.js"), CAMCODE = noComments(CAM);
-const MAIN = noComments(src("main.js"));
+const MAIN = noComments(mainText());
 
 const { VoxelWorld } = await import("../../world/world.js");
 const W = new VoxelWorld();

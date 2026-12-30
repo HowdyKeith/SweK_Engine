@@ -15,6 +15,7 @@
 // defects this gate exists to catch (a lake big enough to be silently dropped by the stamper's own area cap; a
 // blur wide enough to eat the shoreline) BOTH need a real tree's proportions to appear at all.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -368,7 +369,7 @@ const fieldMs = Date.now() - t1;
 // ---- 8. THE WIRING EXISTS WHERE THE PAGE WILL LOOK FOR IT ---------------------------------------------------
 {
     console.log("\n8. WIRED INTO main.js AND ai-bridge/server.js");
-    const mainSrc = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const mainSrc = mainText(path.join(ENG, "main.js"));
     ok("!! window.repoTerrain exists with load/roots/clear", /window\.repoTerrain\s*=/.test(mainSrc) &&
         /repoTerrain[\s\S]{0,3000}?async load\(/.test(mainSrc));
     ok("...and it reuses realTerrain.flyIn rather than writing a second camera path",

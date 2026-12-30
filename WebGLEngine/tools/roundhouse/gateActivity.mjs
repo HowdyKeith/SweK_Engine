@@ -59,6 +59,7 @@
 // It says NOTHING about whether the check passed -- that lives in the runner's own report, a timeout is not a
 // failure (v3076), and conflating the two is how a slow gate starts reading as a broken one.
 "use strict";
+import { mainText } from "../ship/mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -75,7 +76,7 @@ const rel = (p) => path.relative(ENG, p).split(path.sep).join("/");
 
 /** The engine's own version marker, read rather than passed, so the age cannot be stated by a caller. */
 export function engineVersion(src = null) {
-    const s = src != null ? src : fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const s = src != null ? src : mainText(path.join(ENG, "main.js"));
     const m = VM.markerRe("ENGINE_VERSION").exec(s);
     return m ? m[1] : null;
 }

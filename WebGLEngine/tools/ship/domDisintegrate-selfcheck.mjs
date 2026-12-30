@@ -15,6 +15,7 @@
 //
 // Run: node tools/ship/domDisintegrate-selfcheck.mjs
 
+import { mainText } from "./mainText.mjs";
 import { sampleParticles, explainEmpty, DEFAULT_STRIDE } from "../../ui/domDisintegrate.js";
 import { stepParticles, particleAlpha } from "../../ui/gestureVfx.js";
 import { codeOnly, noComments, prose } from "./sourceScan.mjs";
@@ -116,11 +117,11 @@ const rand = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return see
     ok(/nested <canvas>/.test(prose(src)), "and repeats the inherited limitation rather than leaving it two files away");
     // *** THE WIRING, BY STATEMENT AND CALL. *** v4197's lesson: asking whether a path appears anywhere is
     // satisfied by this module's own error strings.
-    const m = noComments(read("main.js"));
+    const m = noComments(mainText());
     ok(/import\s*\{[^}]*\bdisintegrate\b[^}]*\}\s*from\s*["']\.\/ui\/domDisintegrate\.js["']/.test(m),
         "main.js imports disintegrate by statement");
-    ok(/await\s+disintegrate\s*\(\s*target/.test(codeOnly(read("main.js"))), "*** and window.domFx calls it ***");
-    ok(/out\.why/.test(codeOnly(read("main.js"))),
+    ok(/await\s+disintegrate\s*\(\s*target/.test(codeOnly(mainText())), "*** and window.domFx calls it ***");
+    ok(/out\.why/.test(codeOnly(mainText())),
         "and surfaces the reason when the result is empty, rather than logging a silent nothing");
 }
 

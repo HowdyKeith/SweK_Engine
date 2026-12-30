@@ -42,6 +42,7 @@
 //   the renderer the chunks or trees as they come, one order for every camera, the eye left out, the limits not handed on.
 //   A FINDING: a corner list cut short in one place only went unnoticed, because the list is made again when more is asked for; cut short in both it is red.
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,7 +51,7 @@ import { voxelColor } from "./voxelrenderer.js";
 import { VoxelWorld, WATER_LEVEL } from "../world/world.js";
 import { buildSettingsSchema } from "../ui/settingsHub.js";
 
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), read = (f) => fs.readFileSync(path.join(ENG, f), "utf8"), MAIN = read("main.js");
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), read = (f) => fs.readFileSync(path.join(ENG, f), "utf8"), MAIN = mainText();
 let fails = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
 const quiet = async (fn) => { const { log, warn } = console; console.log = console.warn = () => {}; try { return await fn(); } finally { console.log = log; console.warn = warn; } };

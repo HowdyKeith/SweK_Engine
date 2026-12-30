@@ -27,6 +27,7 @@
 // That distinction is about what the surrounding code DOES with the failure, which no regex over a catch body
 // can see, so the two sites are asserted by name and the reasoning is written down for the third.
 
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import { roundTripCensus } from "./roundTripCensus.mjs";   // v3138 -- derive the denominator
 import path from "node:path";
@@ -37,7 +38,7 @@ const ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
 const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  ") + name + (detail ? "   " + detail : "")); if (!cond) fails++; };
 
-const raw = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+const raw = mainText(path.join(ENG, "main.js"));
 
 // ---- 1. v3113: ONE OWNER, AND THE PAGES DEFER TO IT --------------------------------------------------------------
 // FIFTEENTH MECHANISM-PIN, AND MINE AGAIN. v3112's checks asserted the hand-rolled guard TEXT inside main.js --

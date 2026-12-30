@@ -34,6 +34,7 @@
 //
 // Falling back to `true` is itself correct -- a probe that cannot tell must say dirty, because the cost of a
 // wrong "clean" is a frozen screen. What was wrong is that the fallback was doing ALL the work, silently.
+import { mainText } from "./mainText.mjs";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import { codeOnly, proseHas } from "./sourceScan.mjs";
 import fs from "node:fs";
@@ -46,7 +47,7 @@ let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
 console.log("frameDirtyProbes-selfcheck -- a probe must be a measurement, not a constant\n");
 
-const MAIN = fs.readFileSync(path.join(ROOT, "main.js"), "utf8");
+const MAIN = mainText(path.join(ROOT, "main.js"));
 
 /** Every addSource(...) call body, sliced out of main.js. */
 function probeBodies(src) {

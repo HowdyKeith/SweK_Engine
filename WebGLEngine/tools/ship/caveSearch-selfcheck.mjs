@@ -16,6 +16,7 @@
 //
 // Run: node tools/ship/caveSearch-selfcheck.mjs
 "use strict";
+import { mainText } from "./mainText.mjs";
 import { findCaveSpawns, spawnCaveDwellers, CaveDwellerSpawner } from "../../world/caveDwellerSpawns.js";
 
 let fails = 0, passes = 0;
@@ -77,7 +78,7 @@ sec("4. HOW MANY MAY LIVE AT ONCE");
     const mv = set(12); mv.go(6); mv.sp.setCenter(-200, 300); mv.go(6); ok("!! the player walks away: 12 live, all of them round the new place", mv.live().length === 12 && mv.live().every((d) => Math.abs(d.x + 200) <= 40 && Math.abs(d.z - 300) <= 40) && mv.left.length === 12);
     const no = set(12, () => false); no.go(3); ok("a dweller that could not be made is not counted", no.sp.totalSpawned === 0 && no.sp.waves === 3);
     const u = set(undefined); u.go(10); ok("with no limit given, none is kept to", u.all.length === 20 && u.left.length === 0);
-    const main = (await import("node:fs")).readFileSync(new URL("../../main.js", import.meta.url), "utf8"), call = main.slice(main.indexOf("const caveDwellerSpawner = new"), main.indexOf("window.caveDwellerSpawner = caveDwellerSpawner"));
+    const main = mainText(), call = main.slice(main.indexOf("const caveDwellerSpawner = new"), main.indexOf("window.caveDwellerSpawner = caveDwellerSpawner"));
     ok("!! the engine page asks for 12 and 80, hands over the bot itself, and asks the bot manager who lives and to take one out", /max: 12, farOff: 80/.test(call) && /spawn\(\{ x, y, z, kind: "bot_grunt" \}\) \|\| false/.test(call) && /whereIs: \(bot\) => \(botManager\.bots\.get\(bot\.entityId\) === bot/.test(call) && /leave: \(bot\) => botManager\.despawn\(bot\.entityId\)/.test(call));
 }
 console.log(`\n${fails ? fails + " FAIL" : "all checks pass"}   (${passes} passed)`);

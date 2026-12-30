@@ -11,6 +11,7 @@
 //
 // Run: node tools/ship/songGlobe-selfcheck.mjs
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -109,7 +110,7 @@ sec("A3. A RISING SWEEP IS A SPIRAL, AND THE SEAM CLOSES");
 sec("A4. THE DOORS: server.html's button, the page, and songTerrain.globe()");
 // ---------------------------------------------------------------------------------------------------------
 {
-    const server = fs.readFileSync(path.join(ENG, "server.html"), "utf8"), main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const server = fs.readFileSync(path.join(ENG, "server.html"), "utf8"), main = mainText(path.join(ENG, "main.js"));
     ok(/id="bSongGlobe"/.test(server) && /_sg\.onclick[^;]*song-globe\.html/.test(server), "server.html has a Song Globe button that opens song-globe.html");
     const st = server.indexOf('id="bSongTerrain"'), sg = server.indexOf('id="bSongGlobe"');
     ok(st > 0 && sg > st && sg - st < 1500, "beside Song Terrain", `${sg - st} chars apart`);

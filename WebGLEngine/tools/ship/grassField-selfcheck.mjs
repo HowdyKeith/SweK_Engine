@@ -7,6 +7,7 @@
 // (MIT). The pattern is swiftShaders-selfcheck's: the GLSL is read for CORRESPONDENCE against a CPU model
 // that is actually exercised, because this box has no GL context.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -190,7 +191,7 @@ console.log("\n5. THE SHADER SOURCE AND THE MODEL ARE THE SAME ARITHMETIC");
 
 console.log("\n6. IT IS WIRED, AND THE LICENCE TRAVELS WITH IT");
 {
-    const mainCode = codeOnly(fs.readFileSync(path.join(ENG, "main.js"), "utf8"));
+    const mainCode = codeOnly(mainText(path.join(ENG, "main.js")));
     ok("!! *** main.js imports the material factory AND calls it ***",
         /import\s*\{[^}]*makeGrassMaterial[^}]*\}\s*from/.test(mainCode) && /makeGrassMaterial\s*\(/.test(mainCode),
         "checked against codeOnly(main.js), so neither the ENGINE_VERSION changelog nor a string literal can " +

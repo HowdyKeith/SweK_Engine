@@ -7,6 +7,7 @@
 // than built. This is the gate for world/rootArch.js (the pure geometry), world/rootArchPlace.js (voxel
 // placement), render/rootArchLandmark.js (the voxel GL draw), and es-box3d-fly3d.html's planet consumer.
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -191,7 +192,7 @@ console.log("\n5. *** WIRING: render/rootArchLandmark.js, main.js, es-box3d-fly3
     ok("...and place() is idempotent -- returns the existing placement rather than rebuilding it",
         /if\s*\(this\._placement\)\s*return this\._placement/.test(landmarkSrc));
 
-    const mainSrc = fs.readFileSync(path.join(ROOT, "main.js"), "utf8");
+    const mainSrc = mainText(path.join(ROOT, "main.js"));
     ok("!! main.js imports RootArchLandmark and instantiates it",
         /import\s*\{\s*RootArchLandmark\s*\}\s*from\s*"\.\/render\/rootArchLandmark\.js"/.test(mainSrc) &&
         /new RootArchLandmark\(/.test(mainSrc));

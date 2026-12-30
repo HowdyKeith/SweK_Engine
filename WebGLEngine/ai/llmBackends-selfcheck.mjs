@@ -25,6 +25,7 @@
 //   L8 the request ignores the backend's model 1 (5) | L9 the panel leaves openset-llm out 1 (9) | L10 the settings hub leaves it out 1 (9) | L11 no llm.useOpensetLlm 1 (9).
 "use strict";
 
+import { mainText } from "../tools/ship/mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -98,7 +99,7 @@ await row("8 a direct setDialect('ollama') while on openset-llm leaves the backe
     return { ok: c3.backendModel === null && c3.getBackend() === "ollama" && !store.has("voxelengine.llmBackend") && c4.backendModel === null && c4.getBackend() === "ollama", detail: J({ b3: c3.getBackend(), b4: c4.getBackend() }) };
 });
 await row("9 THE USER CAN PICK IT in all three places: the LLM panel builds a button per backend (openset-llm among them) and switches through useBackend; the settings hub offers it and sets it through useBackend; main.js has llm.useOpensetLlm()", () => {
-    const panel = fs.readFileSync(path.join(ENG, "ui", "ollamaPanel.js"), "utf8"), hub = fs.readFileSync(path.join(ENG, "ui", "settingsHub.js"), "utf8"), main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const panel = fs.readFileSync(path.join(ENG, "ui", "ollamaPanel.js"), "utf8"), hub = fs.readFileSync(path.join(ENG, "ui", "settingsHub.js"), "utf8"), main = mainText(path.join(ENG, "main.js"));
     return /import \{ LLM_BACKENDS \} from "\.\.\/ai\/llmBackends\.js"/.test(panel) && /for \(const b of LLM_BACKENDS\) \{ const btn = mkDialectBtn\(b\.id, b\.label\)/.test(panel) && /this\.ollama\.useBackend\(key\)/.test(panel)
         && /options: \["ollama", "llamastash", "openset-llm", "dory", "magnitude"\]/.test(hub) && /o\.useBackend\(v\)/.test(hub) && /useOpensetLlm: \(\) => \{ ollama\.useBackend\("openset-llm"\)/.test(main) && /useOllama: +\(\) => \{ ollama\.useBackend\("ollama"\)/.test(main);
 });
@@ -129,7 +130,7 @@ await row("13 !! LEAVING MAGNITUDE for LlamaStash or Ollama puts the default add
     return { ok: u1 === "http://localhost:11434" && b1 === "llamastash" && c7.baseUrl === "http://localhost:11434" && c7.getBackend() === "ollama", detail: J({ u1, b1, u2: c7.baseUrl }) };
 });
 await row("14 THE USER CAN PICK MAGNITUDE: the panel's buttons come from LLM_BACKENDS (row 9), the settings hub offers it and falls back to its address with no client, main.js has llm.useMagnitude()", () => {
-    const hub = fs.readFileSync(path.join(ENG, "ui", "settingsHub.js"), "utf8"), main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const hub = fs.readFileSync(path.join(ENG, "ui", "settingsHub.js"), "utf8"), main = mainText(path.join(ENG, "main.js"));
     return /if \(saved === "openset-llm" \|\| saved === "dory" \|\| saved === "magnitude"\) return saved;/.test(hub) && /if \(v === "magnitude"\) ctx\.flags\?\.set\("voxelengine\.ollamaUrl", "http:\/\/127\.0\.0\.1:10100\/inference"\);/.test(hub)
         && /useMagnitude: +\(\) => \{ ollama\.useBackend\("magnitude"\)/.test(main);
 });
@@ -180,7 +181,7 @@ await row("20 !! A ONE-MODEL SERVER THAT COMES UP LATE leaves the user's stored 
     return { ok: after["openset-llm"].model === "gemma3:4b" && after.dory.model === "gemma3:4b" && after.llamastash.model === "openset-llm" && Object.values(after).every((x) => x.back), detail: J(after) };
 });
 await row("21 THE USER CAN PICK DORY AND ITS THINKING: the settings hub sets the backend, address and thinking with no client and through the client; the panel says how to start the backend that is not answering; main.js has llm.useDory() and llm.think()", async () => {
-    const { buildSettingsSchema } = await import("../ui/settingsHub.js"), { OllamaPanel } = await import("../ui/ollamaPanel.js"), main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const { buildSettingsSchema } = await import("../ui/settingsHub.js"), { OllamaPanel } = await import("../ui/ollamaPanel.js"), main = mainText(path.join(ENG, "main.js"));
     const saved = new Map(), flags = { get: (k) => saved.get(k) ?? null, set: (k, v) => saved.set(k, String(v)) }, found = {};
     const walk = (x) => { for (const v of Array.isArray(x) ? x : Object.values(x)) if (v && typeof v === "object") { if (v.id === "llmDialect" || v.id === "llmThink") found[v.id] = v; walk(v); } };
     walk(buildSettingsSchema({ flags })); const { llmDialect: pick, llmThink: think } = found;
@@ -225,7 +226,7 @@ await row("24 THE BRIDGE'S DORY IS THE PAGE'S DORY: /ai/chat's 'dory' goes to th
         && loading.ok === false && /^dory_loading: .*still starting/.test(loading.error) && refused.error === "dory_http_400: too long" && /^dory_unreachable: .*START_DORY\.bat/.test(gone.error), detail: J({ url, body, moved: seen[1]?.url, loading: loading?.error, gone: gone?.error }) };
 });
 await row("25 THE VOICE CHAT OFFERS DORY, and its note says how to start it rather than that it needs a cloud key", () => {
-    const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8"), list = (main.match(/of \[(\["ollama", "Ollama \(local, offline\)"\].*?)\]\) \{/) || [])[1] || "";
+    const main = mainText(path.join(ENG, "main.js")), list = (main.match(/of \[(\["ollama", "Ollama \(local, offline\)"\].*?)\]\) \{/) || [])[1] || "";
     return { ok: /\["dory", "[^"]*Dory[^"]*"\]/.test(list) && /p === "dory" \? "[^"]*START_DORY\.bat[^"]*" : "Cloud provider/.test(main), detail: list.slice(0, 330) };
 });
 

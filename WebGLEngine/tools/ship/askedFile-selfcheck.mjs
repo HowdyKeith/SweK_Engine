@@ -10,6 +10,7 @@
 // Broken on copies, 2026-12-27, one fault at a time, all 53 caught: each changed line of the sixteen pages and modules put back as it was, and 21 faults in the rule (a port, an ending, a door that passes on or hands out, a
 // scheme or a sign read wrongly). Two lines the browser does not reach, in main.js and celltrack-viewer-gpu.html, are caught by reading them.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs"; import path from "node:path"; import http from "node:http"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL } from "./playwrightResolve.mjs"; import { isFile, askedFile, onlyFiles, esc } from "../../ui/askedFile.mjs";
 const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."); let fails = 0;
@@ -26,7 +27,7 @@ console.log("1. the rule");
   let f; const m = { setURLModifier: (g) => { f = g; } }, had = globalThis.location; globalThis.location = { href: at }; const back = onlyFiles(m), got = [f("/a.png"), f("/doorbell/ring")]; globalThis.location = had; ok("a file's own files are held to it too", back === m && got[0] === "/a.png" && got[1] === "data:,");
   ok("with no page there is no address to be careful of (node reads its own files)", isFile("file:///a", undefined) && esc(`<a b="c" d='e'>&`) === "&#60;a b=&#34;c&#34; d=&#39;e&#39;&#62;&#38;" && esc(null) === ""); }
 
-{ const read = (f) => fs.readFileSync(path.join(ENG, f), "utf8"); ok("two places a browser here does not reach are read instead: the engine's ?song=, and a cell volume's name (needs a graphics card)", /songTerrain\.load\(wantsSweep \? \{\} : \{ url: m\.askedFile\(q\) \}\)/.test(read("main.js")) && read("celltrack-viewer-gpu.html").includes('"No exported volume for <b>" + esc(sample) +')); }
+{ const read = (f) => fs.readFileSync(path.join(ENG, f), "utf8"); ok("two places a browser here does not reach are read instead: the engine's ?song=, and a cell volume's name (needs a graphics card)", /songTerrain\.load\(wantsSweep \? \{\} : \{ url: m\.askedFile\(q\) \}\)/.test(mainText()) && read("celltrack-viewer-gpu.html").includes('"No exported volume for <b>" + esc(sample) +')); }
 
 console.log("2. the pages, opened by a link that means harm");
 { const { chromium, from } = resolvePlaywright(createRequire(import.meta.url)), no = browserSkipReason(chromium, from, HEADLESS_SHELL); if (no) { console.log(`  SKIP  ${no}`); done(); }

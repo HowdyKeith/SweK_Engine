@@ -31,6 +31,7 @@
 // that goes red when the wifi does, and this tree has enough real reds.
 // ---------------------------------------------------------------------------------------------------------------
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import { bridgeText } from "../tools/ship/bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -188,7 +189,7 @@ console.log("\n8. THE RELEASE BUTTON IS REACHABLE FROM THE OPS PAGE, AND IT IS T
     const panel = fs.readFileSync(path.join(ENGROOT, "ui", "githubPanel.js"), "utf8");
     ok("server.html imports the SAME module main.js does, rather than carrying its own copy",
        /import \{ mountGithubPanel \} from "\.\/ui\/githubPanel\.js"/.test(server) &&
-       /import \{ mountGithubPanel \}/.test(fs.readFileSync(path.join(ENGROOT, "main.js"), "utf8")),
+       /import \{ mountGithubPanel \}/.test(mainText(path.join(ENGROOT, "main.js"))),
        "one panel, two hosts -- all six tabs travel and cannot drift apart");
     ok("...and there is a control to open it", /id="ghManagerBtn"/.test(server));
     ok("*** and swekOverlay is EXPOSED, which is the whole reason the button was dead on the first try ***",

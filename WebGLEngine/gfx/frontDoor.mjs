@@ -475,6 +475,8 @@ export const REACH_LOST_SINCE_V4407 = Object.freeze([]);
 // 2026-12-30 -- TWO OF THE 695 WERE NEVER REACHED. The walk reads a file's text, comments too, and main.js's old version notes QUOTED two imports: the day the notes went to
 // docs/version-notes-engine.md the count fell by exactly these two, and no line of main.js that runs asks for either. (box3d.js itself is loaded all the same,
 // by physics/box3d/box3dLoader.js when it is switched on, from an address this walk does not follow.) They are taken off the v4407 number, not called lost.
+/** 2026-12-30: files that main.js's own lines moved into (main/*.mjs, tools/ship/mainText.mjs). They reach nothing that main.js did not reach before; they are only themselves new. */
+export const REACH_OUT_OF_MAIN = Object.freeze(["main/agents.mjs", "main/assets.mjs", "main/creatures.mjs", "main/demoModes.mjs", "main/kaiju.mjs", "main/peers.mjs", "main/picture.mjs", "main/playing.mjs", "main/settings.mjs", "main/startup.mjs", "main/weather.mjs", "main/worldTools.mjs"]);
 export const REACH_ONLY_QUOTED = Object.freeze(["ui/recordFloat.js", "vendor/box3d/box3d.js"]);
 
 export const ADDED_AT_V4407 = Object.freeze([

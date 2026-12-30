@@ -18,6 +18,7 @@
 //
 // Run: node tools/ship/phoneFrontDoor-selfcheck.mjs
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -61,7 +62,7 @@ const tools = [...phone.matchAll(/data-tool="([^"]+)"/g)].map((m) => m[1]);
        missing.length ? "MISSING: " + missing.join(", ") : opened.join(", "));
     ok(/import\("\/ui\/pageGauges\.js"\)/.test(phone) && /--swekDockH/.test(phone) && /header \{ top:var\(--swekDockH/.test(phone),
        "phone.html mounts the dock and pushes its sticky header and nav below it by the dock's measured height");
-    ok(/mountDockedGauges\(\)/.test(read("main.js")), "and index.html's engine mounts the render dock from main.js");
+    ok(/mountDockedGauges\(\)/.test(mainText()), "and index.html's engine mounts the render dock from main.js");
 }
 
 // ---------------------------------------------------------------------------------------------------------

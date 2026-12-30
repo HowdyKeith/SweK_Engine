@@ -14,6 +14,7 @@
 //
 // Run: node engine/xrSession-selfcheck.mjs   (exit 0 all-pass, 1 on any fail)
 
+import { mainText } from "../tools/ship/mainText.mjs";
 import { fileURLToPath } from "node:url";
 import { mat4Multiply, mat4Identity, cameraForView, viewportFor, describeSupport,
          XRSessionManager, XR_IDLE, XR_REQUESTING, XR_ACTIVE } from "./xrSession.mjs";
@@ -203,7 +204,7 @@ const S = (s) => { const m = mat4Identity(); m[0] = m[5] = m[10] = s; return m; 
 // 9) *** THE WIRING IN main.js. Three of these four failures are silent, and the first one is the entire
 //    point of the round: a loop scheduled from the window never gives a headset a frame. ***
 {
-    const raw = readFileSync(fileURLToPath(new URL("../main.js", import.meta.url)), "utf8");
+    const raw = mainText();
     const code = codeOnly(raw);
 
     ok(/import\s*\{[^}]*XRSessionManager[^}]*\}\s*from/.test(code), "main.js imports the manager");

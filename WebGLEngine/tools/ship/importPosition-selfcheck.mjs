@@ -40,6 +40,7 @@
 // The population does not move under D: an importmap value was always counted as a dependency, and what
 // changed is whether the report can say HOW a page reaches a body.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -100,7 +101,7 @@ console.log("\n2. the string finder is LINE-LOCAL, because the first draft was n
     // has too few quotes to go wrong. A sabotage that goes 0 red is a finding and not a pass (v4290, v4297), so
     // the row now runs against THE FILE THE BUG WAS FOUND ON. main.js is 6,600 lines with hundreds of
     // apostrophes in prose ahead of its `import("./vendor/three/...")`, and the first draft read it as a record.
-    const MAIN = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const MAIN = mainText(path.join(ENG, "main.js"));
     ok("!! *** main.js, 6,600 lines of prose and apostrophes, reads as an IMPORT of three ***",
         IP.kindOf(MAIN, "vendor/three/", "three") === "import",
         "THE FIRST DRAFT READ THIS EXACT FILE AS A RECORD and reported 0 imports across the whole tree. " +

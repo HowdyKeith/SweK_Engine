@@ -114,6 +114,7 @@
 //     4. a degraded read always refuses (withinBudget false whenever onMain.degraded) -> exit=1, 1 red: the
 //        within-budget row. Held is not refused; a branch clone that kept up with publishing must still ship.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -149,7 +150,7 @@ const LED = readLedger();
 {
     // 2026-12-30 -- RE-EXAMINED, as the last row asked for the day the two agree: the old lines went to docs/version-notes-engine.md. A tree from before that day still has them, so both
     // reads are asked of main.js as it stood, with its real notes back above it; and the live line of the file as it is now must say the same.
-    const mainNow = fs.readFileSync(path.join(ENG, "main.js"), "utf8"), mainSrc = fs.readFileSync(path.join(ENG, "docs", "version-notes-engine.md"), "utf8") + mainNow;
+    const mainNow = mainText(path.join(ENG, "main.js")), mainSrc = fs.readFileSync(path.join(ENG, "docs", "version-notes-engine.md"), "utf8") + mainNow;
     // *** THE TWO LITERALS BELOW ARE DELIBERATE AND THIS FILE IS THE ONE EXEMPTION FROM THE SHARED READER. ***
     // Every other reader in the tree was moved onto tools/ship/versionMarker.js at v4556; this gate's whole
     // subject is the DIFFERENCE between an anchored read and an unanchored one, so it must hold both spellings

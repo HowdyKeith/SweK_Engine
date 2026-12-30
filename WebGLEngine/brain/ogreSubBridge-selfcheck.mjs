@@ -23,6 +23,7 @@
 //   the boat eases to a 0.5 m/s creep within 40 m now. The scenario's hook: H1 brain not spawned (2) | H2 ttl 30 (1) | H3 fires at the OGRE instead of along the nose (1) | H4 brain subs still walk (3) | H5 a dead brain not removed (0 red THE FIRST TIME: only hp 0 was tried;
 //   a boat lost to the floor now, 1) | H6 the world's torpedoes include the defenders' own (1) | H7 dead escorts heard (1) | H8 maxHp not set (1).
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -128,7 +129,7 @@ console.log("\n5. THE WORLD");
     ok("a brain sub with no hit points is removed and its periscope despawned", !sc.defenderSubs.includes(s));
     const cs = mkWorld(B.createBridge(gunner), { escortSubs: [{ x: 5, z: 5, hp: 10 }, { x: 9, z: 9, hp: 0 }], projectiles: [{ team: "ogre", torpedo: true, x: 1, z: 2 }, { team: "defender", torpedo: true, x: 3, z: 3 }, { team: "ogre", torpedo: false, x: 4, z: 4 }] }).sc, bw = cs._brainWorld();
     ok("!! the brain's world: the OGRE's place, the LIVING escorts, and only the OGRE's torpedoes", bw.ogre.x === 60 && bw.ogre.z === -40 && bw.hostiles.length === 1 && bw.hostiles[0].x === 5 && bw.torps.length === 1 && bw.torps[0].x === 1);
-    const main = rd("main.js");
+    const main = mainText();
     ok("!! main.js exposes ogre.brainSubs and imports the bridge lazily (not at load)", /brainSubs: async/.test(main) && /import\("\.\/brain\/ogreSubBridge\.mjs"\)/.test(main) && !/^import .*ogreSubBridge/m.test(main) && /setSubBrains\(null\)/.test(main) && /squad: opts && opts\.squad \? \{ n: 2, probes: \[0\]/.test(main));
 }
 

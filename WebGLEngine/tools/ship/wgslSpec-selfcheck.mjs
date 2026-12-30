@@ -18,6 +18,7 @@
 //
 // Run: node tools/ship/wgslSpec-selfcheck.mjs
 
+import { mainText } from "./mainText.mjs";
 import { DEFAULT_LIMITS, LIMITS_PROVENANCE, STAGES, ADDRESS_SPACES, LIMITS, stripComments,
          parseEntryPoints, parseBindings, parseWorkgroupVars, sizeOf, validateWgsl, parseWgsl,
          nonUniformNames, barriersInNonUniformControlFlow } from "../../render/wgslSpec.mjs";
@@ -341,7 +342,7 @@ const WGSL_FILES = [...walk(ENG)].filter((f) => f.endsWith(".wgsl") && !path.rel
         "the device tool only launches a browser when run directly -- v4204 shipped that bug once and it is not repeated");
     ok(/dantiicu\/dawn-switch/.test(prose(read("render/wgslSpec.mjs"))), "and the module records where the idea was reached from");
     ok(/transitionSpec/.test(prose(read("render/wgslSpec.mjs"))), "and which of this tree's shapes it follows");
-    const mainQ = noComments(read("main.js")), mainC = codeOnly(read("main.js"));
+    const mainQ = noComments(mainText()), mainC = codeOnly(mainText());
     ok(/import \{[^}]*validateWgsl[^}]*\} from ["']\.\/render\/wgslSpec\.mjs["']/.test(mainQ), "main.js imports the validator");
     ok(/window\.wgsl\s*=/.test(mainC), "and exposes window.wgsl");
     ok(/DEFAULT_LIMITS|limits/.test(mainC), "with the limits reachable, since they are the thing most likely to be wrong");

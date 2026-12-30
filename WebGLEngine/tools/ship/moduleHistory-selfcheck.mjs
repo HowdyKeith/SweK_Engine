@@ -26,6 +26,7 @@
 // directory is a check that gets skipped, and a skipped check is worth nothing -- so the history fixtures are
 // written here (stored entries, no compression) rather than borrowed from whatever Keith has on disk.
 
+import { mainText } from "./mainText.mjs";
 import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
@@ -111,7 +112,7 @@ console.log("1. HOLE A -- `}from` with no space");
     // DERIVED FROM THE TREE, not from a fixture: the real main.js must still contain the form, or this check has
     // quietly stopped testing anything real. It is asserted PRESENT rather than absent on purpose -- reformatting
     // main.js would be a fine change, and this line going red is how we would find out the fixture went stale.
-    const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const main = mainText(path.join(ENG, "main.js"));
     ok("main.js still actually contains the form this fixes", /\}from\s*["']\./.test(main),
         "if this ever goes red, main.js was reformatted and check 1 needs a synthetic fixture instead");
 }
@@ -186,7 +187,7 @@ console.log("\n5. HOLE C -- the comment stripper");
         oldSpecifiers(naive).length < 2, "kept " + oldSpecifiers(naive).length + " of 2");
     ok("noComments() keeps them", specifiersIn(src).statics.length === 2);
     // and on the real file, with the real numbers from the round
-    const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const main = mainText(path.join(ENG, "main.js"));
     const naiveMain = main.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/^\s*\/\/.*$/gm, " ");
     const kept = noComments(main).length / main.length, naiveKept = naiveMain.length / main.length;
     // *** v3925 -- THE CLAIM IS A COMPARISON AND IT WAS PINNED TO TWO ABSOLUTES, ONE OF WHICH DRIFTED. ***

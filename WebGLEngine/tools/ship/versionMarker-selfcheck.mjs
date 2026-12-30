@@ -15,6 +15,7 @@
 // fingerprintBridge.js), so reports, ledger entries, OKF bundles and fingerprints carried a version the tree
 // had left behind.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -82,7 +83,7 @@ console.log("1. *** THE LIVE DECLARATION SITS BELOW ITS OWN COMMENTED HISTORY, W
 console.log("\n2. *** IT READS THE REAL TREE, AND BOTH MARKERS HAVE THE SAME TRAP ***");
 {
     const ev = VM.engineVersion(ENG), bb = VM.brainBuild(ENG);
-    const mainSrc = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const mainSrc = mainText(path.join(ENG, "main.js"));
     const brainSrc = fs.readFileSync(path.join(ENG, "brain", "brain.js"), "utf8");
     // 2026-12-30 -- RE-EXAMINED, as the row below asked for the day the two agree. The convention has changed: the old lines went out of both files, whole, to docs/version-notes-*.md
     // (tools/ship/bumpVersion.mjs). The trap is still real: a zip, a peer or a merged branch from before that day has them, and those are read by the same readers. So the row puts the
@@ -142,7 +143,7 @@ console.log("\n3. *** THE RATCHET: NO SECOND SPELLING MAY COME BACK, AND THE ONE
             const lits = [...code.matchAll(/\/(?:[^\/\\\n]|\\.)*ENGINE_VERSION(?:[^\/\\\n]|\\.)*\/[gimsuy]*/g)]
                 .map((m) => m[0]);
             if (lits.length < 2) return false;
-            const mainSrc = fs.readFileSync(path.join(ENG, "docs", "version-notes-engine.md"), "utf8") + fs.readFileSync(path.join(ENG, "main.js"), "utf8");   /* as it stood */
+            const mainSrc = fs.readFileSync(path.join(ENG, "docs", "version-notes-engine.md"), "utf8") + mainText(path.join(ENG, "main.js"));   /* as it stood */
             const answers = new Set(lits.map((l) => {
                 const b = l.lastIndexOf("/");
                 let re; try { re = new RegExp(l.slice(1, b), l.slice(b + 1).replace("g", "")); } catch { return null; }
@@ -161,7 +162,7 @@ console.log("\n4. *** AND THE CONVERTED READERS STILL ANSWER IN THE SHAPE THEIR 
     // Three call sites consumed DIGITS, because their old pattern captured `v(\d+)`. The shared pattern
     // captures `(v\d+)`, so those sites strip the v -- and a conversion that missed one would hand parseInt
     // the string "v4535" and get NaN, silently, in a version number nobody looks at twice.
-    const mainSrc = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const mainSrc = mainText(path.join(ENG, "main.js"));
     const captured = (mainSrc.match(VM.markerRe("ENGINE_VERSION")) || [])[1];
     const asDigits = parseInt(String(captured).replace(/^v/, ""), 10);
     say(`the shared pattern captures ${JSON.stringify(captured)}; the numeric consumers want ${asDigits}`);

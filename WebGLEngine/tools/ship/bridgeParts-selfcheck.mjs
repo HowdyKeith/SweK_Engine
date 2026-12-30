@@ -1,6 +1,6 @@
 // WebGLEngine/tools/ship/bridgeParts-selfcheck.mjs -- 2026-12-30 -- the routes that left ai-bridge/server.js are handed what they take, and take only what is theirs.
 //
-// Run: node tools/ship/bridgeParts-selfcheck.mjs        (~1 s)
+// Run: node tools/ship/bridgeParts-selfcheck.mjs        (~0.2 s)
 //
 // 106 parts of 51 families stand in ai-bridge/routes/, each called from the place where it stood. They were cut with a parser and proved on the day: put back, the 264,757 tokens and 5,236
 // comments of server.js were the same, and an old and a new bridge gave the same answers at 1,862 addresses, to the owner and to a stranger. This holds what can go wrong from here on: a

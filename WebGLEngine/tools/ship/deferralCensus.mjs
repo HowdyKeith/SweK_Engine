@@ -77,7 +77,8 @@ export const CLASS = Object.freeze({
 const VERSION_LINE = /^\s*(\/\/\s*)?(const (ENGINE_VERSION|BRAIN_BUILD)|\/\/ v\d{3,4} --)/;
 // 2026-12-30: the notes themselves went to docs/version-notes-*.md, so the archive is read there; main.js and brain/brain.js keep their class for the one line each still has.
 export const NOTE_FILES = Object.freeze(["docs/version-notes-engine.md", "docs/version-notes-brain.md"]);
-export const HISTORY_FILES = Object.freeze(["main.js", "brain/brain.js", ...NOTE_FILES]);
+export const HISTORY_FILES = Object.freeze(["main.js", "brain/brain.js", ...NOTE_FILES,
+    ...fs.readdirSync(path.join(ENGINE_ROOT, "main")).filter((f) => f.endsWith(".mjs")).sort().map((f) => "main/" + f)]);   // 2026-12-30: main.js's own lines, moved, in the class they had
 
 // Says the opposite of a deferral: the round was NOT split off.
 const NEGATION = /(rather than (in )?(its own|a separate|a later)|not (on )?anything a later round|is not (its own|a later)|instead of (its own|a later))/i;

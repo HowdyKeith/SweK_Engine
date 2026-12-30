@@ -8,6 +8,7 @@
 //      slice cap 3) and both files parse clean.
 // Run:  node tools/discovery-selfcheck.mjs        (from WebGLEngine/ai-bridge)
 
+import { mainText } from "../../tools/ship/mainText.mjs";
 import { bridgeText } from "../../tools/ship/bridgeText.mjs";
 import { createRequire } from "module";
 import { execFileSync } from "child_process";
@@ -213,7 +214,7 @@ ok("pairing endpoint is trusted-only", /net\/peer\/external"\) \{\s*\n\s*if \(!_
     ok("bridge: GET /raycast/status route present", srv.includes('req.url === "/raycast/status"'));
     ok("bridge: POST /raycast/launch route present + darwin-gated", srv.includes('req.url === "/raycast/launch"') && /raycast\/launch[\s\S]{0,400}darwin/.test(srv));
     ok("bridge: launch uses open -a / deep link", srv.includes('raycast://extensions/raycast/raycast-ai/ai-chat'));
-    const mainJs = readFileSync(path.join(ROOT, "WebGLEngine", "main.js"), "utf8");
+    const mainJs = mainText(path.join(ROOT, "WebGLEngine", "main.js"));
     ok("main.js: Raycast LLM in the Applications panel", mainJs.includes('label: "Raycast LLM"') && mainJs.includes('url: "/raycast.html"'));
     const svHtml = readFileSync(path.join(ROOT, "WebGLEngine", "server.html"), "utf8");
     // v3740 gave the standalone Raycast pill (`bRaycast`) an onclick after it shipped dead for a round; v4034

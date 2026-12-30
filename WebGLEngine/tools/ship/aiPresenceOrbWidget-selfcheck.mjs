@@ -15,6 +15,7 @@
 // minimal page instead, the same "test the module, not the whole app" scope tools/ship/aiPresenceOrb-
 // selfcheck.mjs itself uses for the shader.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import { SECURE_HOST } from "./webgpuHarness.mjs";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import http from "node:http";
@@ -205,7 +206,7 @@ async function main() {
 
     sec("6. *** WIRED INTO THE REAL ENGINE: main.js ACTUALLY CALLS mountAiPresenceOrbWidget ***");
     {
-        const mainSrc = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+        const mainSrc = mainText(path.join(ENG, "main.js"));
         ok("main.js imports mountAiPresenceOrbWidget from ui/aiPresenceOrbWidget.js",
            /import\(\s*"\.\/ui\/aiPresenceOrbWidget\.js"\s*\)/.test(mainSrc));
         ok("!! and actually calls it (not merely imported and unused)", /await mountAiPresenceOrbWidget\(\)/.test(mainSrc));

@@ -20,6 +20,7 @@
 // AND IT MUST NOT COST ANYTHING AT STARTUP. computeFingerprint is ~1.3 seconds cold. Running it in the boot path
 // would trade a real second of every launch for a check nobody asked for at that moment, so it goes to idle.
 
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,7 +28,7 @@ import { STORE_KEY, readRecord, writeRecord, compareToRecord, runAtBoot, attesta
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENG = path.join(HERE, "..", "..");
-const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+const main = mainText(path.join(ENG, "main.js"));
 const src = fs.readFileSync(path.join(ENG, "tools", "fingerprint", "bootFingerprint.mjs"), "utf8");
 
 let fails = 0;

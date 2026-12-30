@@ -24,6 +24,7 @@
 //
 // Run: node tools/ship/splatRoundTrip-selfcheck.mjs   (exit 0 all-pass, 1 on any fail)
 
+import { mainText } from "./mainText.mjs";
 import { FIXTURE, writePly, writeSplat, plyHeader, bboxOf, PLY_PROPS, SH_C0,
          toShaderConvention, toRenderConvention, fromShaderConvention } from "../../engine/plyWriter.mjs";
 import * as ENGINE from "../../engine/splatParser.js";
@@ -335,8 +336,8 @@ const N = FIXTURE.length;
 //     v4194 shipped a gate that proved a helper was MENTIONED rather than USED, and it passed with the
 //     feature sabotaged out. So this reads main.js for the actual call, not for the word.
 {
-    const m = codeOnly(read("main.js"));
-    ok(/from "\.\/engine\/plyWriter\.mjs"/.test(noComments(read("main.js"))),
+    const m = codeOnly(mainText());
+    ok(/from "\.\/engine\/plyWriter\.mjs"/.test(noComments(mainText())),
         "main.js imports the writer -- so engine/plyWriter.mjs is wired, not gate-only");
     ok(/fromShaderConvention\(sp\)/.test(m), "*** and window.splat.save CALLS fromShaderConvention on the loaded struct ***");
     ok(/writeSplat\(gaussians\)/.test(m) && /writePly\(gaussians,/.test(m), "and calls both writers, so both formats are reachable from the API");

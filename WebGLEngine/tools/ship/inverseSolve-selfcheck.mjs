@@ -19,6 +19,7 @@
 //
 // Run: node tools/ship/inverseSolve-selfcheck.mjs
 
+import { mainText } from "./mainText.mjs";
 import { jacobian, sensitivity, solve, DEFAULT_STEP } from "../../math/inverseSolve.mjs";
 import { jacobian as brusselatorJacobian, steadyState } from "../../physics/reaction/brusselator.js";
 import { codeOnly, noComments, prose } from "./sourceScan.mjs";
@@ -166,11 +167,11 @@ const read = (rel) => fs.readFileSync(path.join(ENG, rel), "utf8");
 
 // 8) THE WIRING, BY STATEMENT AND CALL.
 {
-    const m = noComments(read("main.js"));
+    const m = noComments(mainText());
     ok(/import\s*\{[^}]*\bsolve\b[^}]*\}\s*from\s*["']\.\/math\/inverseSolve\.mjs["']/.test(m),
         "main.js imports the solver by statement");
-    ok(/solve\s*\(\s*fn/.test(codeOnly(read("main.js"))), "*** and window.solveFor calls it ***");
-    ok(/sensitivity/.test(codeOnly(read("main.js"))), "and surfaces which inputs did nothing, not just the answer");
+    ok(/solve\s*\(\s*fn/.test(codeOnly(mainText())), "*** and window.solveFor calls it ***");
+    ok(/sensitivity/.test(codeOnly(mainText())), "and surfaces which inputs did nothing, not just the answer");
 }
 
 console.log(`inverseSolve-selfcheck: ${pass} passed, ${fail} failed`);

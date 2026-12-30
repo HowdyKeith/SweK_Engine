@@ -17,6 +17,7 @@
 // WRONG FRAME NUMBER 14.58% of the time under real image passes, and that it was blind to an entire class of
 // damage. Both are fixed in render/videoFrames.mjs and both fixes are asserted here by re-measurement.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import * as E from "../../render/effectLegibility.mjs";
 import * as V from "../../render/videoFrames.mjs";
 import * as badTv from "../../render/badTvModel.mjs";
@@ -186,7 +187,7 @@ console.log("\n6. *** THE PASSES ARE THE TREE'S OWN, not re-implementations that
         Object.entries(E.PASSES).map(([n, p]) => n + ":" + p.kind).join(" "));
     ok("badTv's roll is pinned off, and the reason is written down rather than left as a magic zero",
         /rollSpeed: 0,\s*\/\/ the roll is a rigid translation/.test(src));
-    const main = fs.readFileSync(path.join(ROOT, "main.js"), "utf8");
+    const main = mainText(path.join(ROOT, "main.js"));
     ok("the engine can run the census: window.videoFrames.census()",
         /from "\.\/render\/effectLegibility\.mjs"/.test(main) && /\bcensus\(opts = \{\}\)/.test(main));
     ok("and it reports a silent count rather than only the cliffs, because that number grades the instrument",

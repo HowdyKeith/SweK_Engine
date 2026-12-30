@@ -19,6 +19,7 @@
 //   * the offset composed onto the CURRENT space instead of the base, and the player accelerates away
 //     from the world exponentially -- which looks like the tracking failing, not like a bug;
 //   * an unclamped dt, and a tab-switch teleports you across the map.
+import { mainText } from "./mainText.mjs";
 import {
     DEFAULTS, quatFromYaw, yawOf, rotateY, basisFor, moveDelta, SnapTurn, offsetTransformFor, applyOffset,
     Locomotion,
@@ -218,7 +219,7 @@ console.log("\n9. *** WIRED, WHICH IS THE ENTIRE POINT: v4212 read the sticks an
     // comments with a lazy /\*...\*/ over 30,000 lines of main.js, which eats from the first `/*` INSIDE A
     // STRING to the next `*/` anywhere after it -- and it silently swallowed the very import line below, so
     // this check failed against a file that was correctly wired. That is commentFalsePass's whole subject.
-    const code = codeOnly(fs.readFileSync(path.join(ROOT, "main.js"), "utf8"));
+    const code = codeOnly(mainText(path.join(ROOT, "main.js")));
     ok("!! main.js imports the locomotion module", /import \{ Locomotion \} from/.test(code));
     ok("!! and something finally CONSUMES moveVector()", /moveVector\(/.test(code),
         (code.match(/moveVector\(/g) || []).length + " call site(s)");

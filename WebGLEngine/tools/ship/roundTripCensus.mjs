@@ -39,7 +39,7 @@ function shippedFiles(root) {
         for (const e of entries) {
             if (e.name === "node_modules" || e.name.startsWith(".")) continue;
             const p = path.join(d, e.name);
-            if (e.isDirectory()) walk(p); else if (/\.(html|js)$/.test(e.name)) out.push(p);
+            if (e.isDirectory()) walk(p); else if (/\.(html|js)$/.test(e.name) || (d === path.join(root, "main") && e.name.endsWith(".mjs"))) out.push(p);   // main/: main.js in files, its settings among them
         }
     };
     walk(root);

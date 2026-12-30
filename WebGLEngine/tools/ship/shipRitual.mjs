@@ -29,6 +29,7 @@
 // down was to make it inspectable.
 // ---------------------------------------------------------------------------------------------------------------
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -109,7 +110,7 @@ export const STEPS = [
         verify: () => {
             try {
                 const cat = JSON.parse(fs.readFileSync(path.join(ENG, "engine-catalog.json"), "utf8"));
-                const mainJs = read("main.js");
+                const mainJs = mainText();   // the list stands in main/demoModes.mjs
                 const marker = "const DEMO_MODES = [";
                 // a light liveness check (does main.js still have as many `id:` fields at this rough density as
                 // the catalog claims) -- the real, exact cross-check lives in buildEngineCatalog-selfcheck.mjs,
