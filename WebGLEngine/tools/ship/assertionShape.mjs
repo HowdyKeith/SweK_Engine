@@ -1204,8 +1204,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-30 (tag in Avatar Town and its gate). Read off the gate.
     // 2026-12-29 (dory's rounds joined with the release): gates 3501 -> 3503, usesOk 3466 -> 3468, unknownSignature 172 -> 174. Read off the gate.
     // 2026-12-29 (all rounds joined): gates 3503 -> 3507, usesOk 3468 -> 3472, definesOk 3310 -> 3312, nameFirst 3193 -> 3195, unknownSignature 174 -> 176. Read off the gate.
-    gates: 3507, usesOk: 3472, definesOk: 3312, importsOk: 0,
-    distinctDefinitions: 92, nameFirst: 3195, condFirst: 101, unknownSignature: 176,
+    // 2026-12-29 (the last battleship rounds joined): gates 3507 -> 3509, usesOk 3472 -> 3474, definesOk 3312 -> 3314, nameFirst 3195 -> 3197. Read off the gate.
+    gates: 3509, usesOk: 3474, definesOk: 3314, importsOk: 0,
+    distinctDefinitions: 92, nameFirst: 3197, condFirst: 101, unknownSignature: 176,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

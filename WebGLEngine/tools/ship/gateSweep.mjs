@@ -18501,6 +18501,13 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "a lamp asked for in words is switched without an AI, what is under a red cover waits for a yes, and Ada and Bo each remember their own; a friend's voice is heard from where they stand, softer with every step away, and only while its owner has the microphone on; and a fly eats sugar by the wiring of its own brain, less as it fills, and hardly at all without the pair of cells that carry it.",
     }),
+    since751: Object.freeze({
+        at: "2026-12-30 (two more rounds of the battleships among the rocks, claude/code-review-nr3a0i, joined for the release)", swept: 2, green: 2, red: 0,
+        added: Object.freeze([
+            "tools/ship/battleshipRocksNine-selfcheck.mjs",
+            "tools/ship/battleshipRocksTwoEscorts-selfcheck.mjs",
+        ]),
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

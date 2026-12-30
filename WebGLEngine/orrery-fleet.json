@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "002759901ea37c3d0f3161dea1d7893fc6f20cd9",
+ "head": "64fb988c3eb903ab9867a64712e21ae809d35799",
  "bodies": {
   "abyssal-garden": [
    {
@@ -817,7 +817,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89941,
+    "bytes": 90697,
     "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
    }
   ],
@@ -959,7 +959,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89941,
+    "bytes": 90697,
     "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
    }
   ],
@@ -1717,7 +1717,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89941,
+    "bytes": 90697,
     "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
    },
    {
@@ -2236,7 +2236,7 @@
    },
    {
     "path": "space-battleship.html",
-    "bytes": 118374,
+    "bytes": 119470,
     "sha": "c7e7ff458d9cf70e15604f669898771340bec314"
    },
    {
@@ -2426,7 +2426,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89941,
+    "bytes": 90697,
     "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
    },
    {
@@ -3075,7 +3075,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89941,
+    "bytes": 90697,
     "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
    },
    {
@@ -3156,7 +3156,7 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 89941,
+    "bytes": 90697,
     "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
    },
    {

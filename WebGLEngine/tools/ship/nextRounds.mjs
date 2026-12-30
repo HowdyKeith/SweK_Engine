@@ -7025,8 +7025,22 @@ export const NEXT_ROUNDS = [
         why: "They are the page's last choice for the guns without a fair fight, and its list points to the worst sight for them.",
     },
     {
+        id: "battleship-rocks-two-escorts",
+        blocker: "DONE -- read 2026-12-30 (docs/BATTLESHIP-ROCKS-TWO-ESCORTS.md, RESULT): valid; all twelve are fair, with at least 82 of 256 for each side from every start where 24 are needed; nine fights in ten have a winner; not shown that the escorts keep clear of the rocks, six of the twelve losing 41 to 57 of 2048 where 40 were allowed. On the page since 2026-12-30 (Keith: Yes): the twelve with the rocks on, two escorts beside one ship",
+        what: "With two escorts the page sets the attackers found fair in open space whether or not its rocks are on. In practice only 4 of the twelve pairs were fair with those among the rocks. A number that passed with room to spare was found for each.",
+        how: "Registered: 48 arms at 256 seeds, no engine or page change; whether each of the twelve is fair, whether the escorts keep clear of the rocks and whether nine fights in ten have a winner, by rules written first.",
+        why: "It is the last count of escorts beside one ship that has fair numbers in open space and none among the rocks.",
+    },
+    {
+        id: "battleship-rocks-nine",
+        blocker: "DONE -- read 2026-12-30 (docs/BATTLESHIP-ROCKS-NINE.md, RESULT): valid; nine are fair for both pairs, with at least 36 and 47 of 256 for each side from every start where 24 are needed; four fights in five have a winner. On the page since 2026-12-30 (Keith: Set nine on the page): nine for the two with the rocks on, one ship and no escort",
+        what: "Ten attackers were too many for these two pairs, by two or three wins in the swarm, and the page keeps eight for them, which practice found too few. Nine passed in practice, with 3 and 4 of 32 at the least.",
+        how: "Registered: 8 arms at 256 seeds, no engine or page change; whether each of the two is fair and whether four fights in five have a winner, by rules written first.",
+        why: "They are the two of the twelve that have no fair number for a ship alone among the rocks.",
+    },
+    {
         id: "battleship-rocks-alone",
-        blocker: "DONE -- read 2026-12-30 (docs/BATTLESHIP-ROCKS-ALONE.md, RESULT): valid; ten of the twelve are fair, one of them exactly at the limit (ten of the autopilot's against the hand gunner's rule, 24 of 256 in the swarm); ten of the shipped pilot's against the rule and ten of the autopilot's against the fruit fly are not (21 and 22 in the swarm, where 24 are needed); four fights in five have a winner. Proposed: the page sets the ten with the rocks on, one ship and no escort. Not on the page",
+        blocker: "DONE -- read 2026-12-30 (docs/BATTLESHIP-ROCKS-ALONE.md, RESULT): valid; ten of the twelve are fair, one of them exactly at the limit (ten of the autopilot's against the hand gunner's rule, 24 of 256 in the swarm); ten of the shipped pilot's against the rule and ten of the autopilot's against the fruit fly are not (21 and 22 in the swarm, where 24 are needed); four fights in five have a winner. On the page since 2026-12-30 (Keith: Yes): the ten with the rocks on, one ship and no escort; the two others have nine since docs/BATTLESHIP-ROCKS-NINE.md",
         what: "The page opens with one ship and no escort, and with its rocks on sets the attackers found fair in open space. In practice only 3 of the twelve pairs were fair with those among the rocks. A number that passed was found for each, six of them with little to spare.",
         how: "Registered: 48 arms at 256 seeds, no engine or page change; whether each of the twelve is fair and whether four fights in five have a winner, by rules written first.",
         why: "It is what a visitor meets who ticks the rocks box on the page as it opens.",
