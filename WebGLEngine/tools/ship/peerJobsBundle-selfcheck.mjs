@@ -24,6 +24,46 @@ const g = (cwd, ...a) => { const r = spawnSync("git", ["-c", "user.name=t", "-c"
 const io = { fs, git: (a, o = {}) => { const r = spawnSync("git", a, { cwd: o.cwd, encoding: "utf8" }); return { status: r.status === null ? 1 : r.status, stdout: r.stdout || "", stderr: r.stderr || "" }; } };
 const kids = new Set(), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const start = (args, env) => { const ch = spawn(process.execPath, [CMD, ...args], { cwd: T, env }), x = { ch, out: "", code: null }; kids.add(ch); for (const s of [ch.stdout, ch.stderr]) s.on("data", (b) => { x.out += b; }); x.done = new Promise((r) => ch.on("close", (c) => { kids.delete(ch); x.code = c; r(x); })); x.ends = (ms = 25000) => { const t = setTimeout(() => ch.kill("SIGKILL"), ms); return x.done.finally(() => clearTimeout(t)); }; return x; };
+// SABOTAGED 8 ways for the five rows below (2026-12-30, in worktrees, beside an UNBROKEN control that passed).
+// ALL EIGHT RED BY NAME: plain stops replacing control characters; plain stops truncating; plain lets bidi
+// overrides through; BRANCH accepts any branch rather than claude/*; BRANCH unanchored at the start; SHOWN
+// dropped to 0; look() stops applying BRANCH; one refusal prints git's words unfiltered.
+// THE ANCHOR BREAK WENT THROUGH THE FIRST DRAFT, AND THAT WAS A GAP IN THE ROW, NOT A PASS: every case it
+// carried lacked the "refs/heads/" substring entirely, so an unanchored pattern rejected them for the wrong
+// reason and nothing reached the guarded branch. Two cases that only an anchored pattern refuses were added
+// ("not-really/refs/heads/claude/x" and "xrefs/heads/claude/x") and the break then went red.
+// 2026-12-30 (release prep): BRANCH, SHOWN and plain are exported by peerJobsBundle.mjs and were named by NO gate,
+// so definitionGates counted all three as definitions nobody had looked at (tree-wide 389 -> 391, owned 538 -> 541,
+// together with peerJobs.mjs:queueTrouble). They are not incidental spellings. BRANCH is the whole of what stops a
+// bundle pushing anywhere but claude/*, and plain is what keeps a hostile bundle's branch names -- and git's own
+// words about it -- from carrying terminal escapes or bidi overrides into the rig's console. They are DRIVEN here
+// rather than mentioned, and the two rows that follow each one check that look() is the caller, so the rule is not
+// advisory. SABOTAGE LOG for these four rows is in the header block at the top of this file.
+const SRC = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "peerJobsBundle.mjs"), "utf8");
+console.log("0. what a bundle may push to, and what reaches the console");
+{
+    const m = (r) => { const x = String(r).match(B.BRANCH); return x && x[1]; };
+    ok("!! BRANCH takes a whole ref under claude/ and hands back the BRANCH, and takes nothing else",
+        m("refs/heads/claude/busy-wozniak-3g5zgb") === "claude/busy-wozniak-3g5zgb" && m("refs/heads/claude/a") === "claude/a"
+        && !m("refs/heads/main") && !m("refs/heads/claude") && !m("refs/heads/claude/") && !m("refs/tags/claude/x")
+        && !m("refs/heads/claude/.hidden") && !m("refs/heads/claude/-dash") && !m("refs/heads/ccr-ca830954-770ho4")
+        && !m("claude/x") && !m("refs/heads/claude/x\nrefs/heads/main")
+        && !m("not-really/refs/heads/claude/x") && !m("xrefs/heads/claude/x"),
+        [m("refs/heads/claude/busy-wozniak-3g5zgb"), m("refs/heads/main"), m("refs/heads/claude/-dash"), m("refs/heads/claude/x\nrefs/heads/main")].join(" | "));
+    ok("...and look() is the caller that applies it, and refuses in its own words",
+        /heads\[0\]\[2\]\.match\(BRANCH\)/.test(SRC) && /only a branch under claude\/ is pushed from a bundle/.test(SRC));
+    ok("!! plain turns control characters, DEL, bidi overrides and escapes into ? and cuts to its length, so a bundle cannot paint the console",
+        B.plain("\u001b[31mred\u001b[0m") === "?[31mred?[0m" && B.plain("a\u202eb") === "a?b" && B.plain("a\u0000b") === "a?b"
+        && B.plain("a\u007fb") === "a?b" && B.plain("a\u2066b") === "a?b" && B.plain("one\ntwo") === "one?two"
+        && B.plain("x".repeat(300)).length === 160 && B.plain("x".repeat(300), 200).length === 200
+        && B.plain(null) === "" && B.plain(undefined) === "" && B.plain(0) === "",
+        JSON.stringify([B.plain("\u001b[31mred"), B.plain("a\u202eb"), B.plain("x".repeat(300)).length]));
+    ok("...and every word look() prints about a bundle it REFUSES goes through it",
+        (SRC.match(/return no\(/g) || []).length >= 4 && !/return no\((?:"[^"]*" \+ )?said\(/.test(SRC)
+        && (SRC.match(/plain\(said\(/g) || []).length >= 3);
+    ok("!! SHOWN is how many commits an offer lists, and look() asks git for exactly that many",
+        B.SHOWN === 20 && Number.isInteger(B.SHOWN) && B.SHOWN > 0 && /-\$\{SHOWN\}/.test(SRC));
+}
 try {
     const origin = path.join(T, "origin.git"), chat = path.join(T, "chat"), eng = path.join(T, "eng"), down = path.join(T, "My Downloads"); fs.mkdirSync(down);
     g(T, "init", "-q", "--bare", origin); g(T, "init", "-q", "-b", "main", chat);

@@ -1128,5 +1128,45 @@ console.log("\n18. A FULL DISK IS A WAIT");
         /if \(outcome\.deferred\) \{\s*let rl; try \{ rl = Q\.release\(io, q, next\.job\.id, c\); \} catch \(e\) \{ rl = \{ ok: false, why: e\.message \}; \}/.test(cc18) && cc18.indexOf("if (outcome.deferred)") > -1 && cc18.indexOf("if (outcome.deferred)") < cc18.indexOf("Q.fail(io, q, next.job.id") &&
         /DEFERRED, NOT FAILED \(\$\{outcome\.note\}\)/.test(cc18) && /if \(!has\("--once"\)\) await sleep\(interval\);\s*break;/.test(cc18));
 }
+// SABOTAGED 8 ways for section 18 (2026-12-30, in worktrees, beside an UNBROKEN control that passed). ALL EIGHT
+// RED BY NAME: the remote: filter dropped from own; the lock test reading the whole text; the corruption test
+// reading the whole text; the disk test never firing; disk read AFTER lock and corruption; auth filed as other;
+// network filed as other; NO_ROOM_WORDS narrowed to ENOSPC alone.
+// 2026-12-30 (release prep): queueTrouble is exported and was named by no gate, so definitionGates counted it as a
+// definition nobody had looked at (tree-wide 389 -> 391, all-shapes 851 -> 855). It is what decides whether a failed
+// git command is the peer's own trouble or the world's, and the queue mends itself differently for each, so it is
+// driven here rather than mentioned. THE SUBTLE RULE IS `own`: lines beginning "remote:" are the SERVER talking, so
+// they are stripped before the lock and corruption tests -- the remote's stuck lock is not this checkout's -- while
+// auth and network read the WHOLE text, because those words legitimately arrive from the far end.
+console.log("18. what kind of trouble a failed git command is");
+{
+    const T = (x) => P.queueTrouble(x);
+    ok("!! auth, disk, lock, corruption and network are told apart, and anything else is `other`",
+        T("fatal: Authentication failed for 'https://github.com/x/y.git/'") === "auth" && T("remote: Invalid username or token") === "auth"
+        && T("fatal: could not read Username for 'https://github.com': terminal prompts disabled") === "auth"
+        && T("remote: Repository not found") === "auth" && T("The requested URL returned error: 403") === "auth"
+        && T("fatal: write error: No space left on device") === "disk" && T("error: ENOSPC: no space") === "disk"
+        && T("fatal: Unable to create '/x/.git/index.lock': File exists") === "lock"
+        && T("error: object file .git/objects/ab/cd is empty") === "corrupt"
+        && T("fatal: unable to access 'https://github.com/': Could not resolve host: github.com") === "network"
+        && T("fatal: the remote end hung up unexpectedly") === "network"
+        && T("error: something nobody has seen before") === "other" && T("") === "other" && T(null) === "other" && T(undefined) === "other",
+        [T("fatal: Authentication failed"), T("No space left on device"), T("unable to create 'x.lock': File exists"), T("bad object"), T("rpc failed"), T("")].join(" | "));
+    ok("!! a lock or a corrupt object the REMOTE reports is not read as this checkout's, while auth and network still are",
+        T("remote: fatal: Unable to create '/srv/x.git/index.lock': File exists") !== "lock"
+        && T("remote: error: object file objects/ab/cd is empty") !== "corrupt"
+        && T("remote: Authentication failed") === "auth" && T("remote: fatal: the remote end hung up unexpectedly") === "network",
+        [T("remote: unable to create 'x.lock': File exists"), T("remote: bad object"), T("remote: Authentication failed")].join(" | "));
+    ok("...and a local lock reported BESIDE a remote line is still this checkout's",
+        T("remote: Counting objects\nfatal: Unable to create '/x/.git/index.lock': File exists") === "lock",
+        T("remote: Counting objects\nfatal: Unable to create '/x/.git/index.lock': File exists"));
+    ok("!! disk is read before lock and corruption, so a full disk is never filed as a broken repository",
+        T("fatal: Unable to create '/x/.git/index.lock': File exists\nfatal: No space left on device") === "disk"
+        && T("error: object file is empty\nwrite error: no space left on device") === "disk",
+        T("object file is empty\nno space left on device"));
+    ok("...and noRoom and NO_ROOM_WORDS are the one place the disk words live",
+        P.noRoom("No space left on device") && P.noRoom("ENOSPC") && !P.noRoom("plenty of room")
+        && P.NO_ROOM_WORDS instanceof RegExp && P.NO_ROOM_WORDS.test("disk full"));
+}
 console.log(`\n${fails ? "SOME CHECKS FAILED: " + fails : "all checks pass"}`);
 finished = true; if (fails) process.exitCode = 1;
