@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "abba87a58feb0748d880024b8ed09522878388ec",
+ "head": "f55d1e3135e056ba55e6235184487d1b37ca33e2",
  "bodies": {
   "abyssal-garden": [
    {
@@ -791,7 +791,7 @@
    {
     "path": "server.html",
     "bytes": 988949,
-    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
+    "sha": "beda10255acd482539843d0ff2ebe1952259f382"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -818,7 +818,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 89692,
-    "sha": "a8aa74237ee0001e3dbe6d0ed18b4b14fd210d11"
+    "sha": "beda10255acd482539843d0ff2ebe1952259f382"
    }
   ],
   "hyparquet-compressors": [
@@ -960,7 +960,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 89692,
-    "sha": "a8aa74237ee0001e3dbe6d0ed18b4b14fd210d11"
+    "sha": "beda10255acd482539843d0ff2ebe1952259f382"
    }
   ],
   "male-cns": [
@@ -1102,7 +1102,7 @@
    {
     "path": "rain-garden-flight.html",
     "bytes": 14784,
-    "sha": null
+    "sha": "35ddacb944631ae4d9a5e9d17d5d9823c62aff58"
    },
    {
     "path": "rain-garden.html",
@@ -1182,7 +1182,7 @@
    {
     "path": "tools/flyTasteLoop.mjs",
     "bytes": 8291,
-    "sha": null
+    "sha": "8b4ef9111b5e310ce1bf8a6636f30bff5d519376"
    },
    {
     "path": "tools/flyTasteSweep.mjs",
@@ -1698,7 +1698,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 89692,
-    "sha": "a8aa74237ee0001e3dbe6d0ed18b4b14fd210d11"
+    "sha": "beda10255acd482539843d0ff2ebe1952259f382"
    },
    {
     "path": "tools/ship/snowflowVendor-selfcheck.mjs",
@@ -2006,8 +2006,8 @@
    },
    {
     "path": "my-town.html",
-    "bytes": 11343,
-    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
+    "bytes": 16112,
+    "sha": "f55d1e3135e056ba55e6235184487d1b37ca33e2"
    },
    {
     "path": "paint-model.html",
@@ -2187,7 +2187,7 @@
    {
     "path": "server.html",
     "bytes": 988949,
-    "sha": "b67be17c0cfeb29e4a923129aa30d29bedd6763f"
+    "sha": "beda10255acd482539843d0ff2ebe1952259f382"
    },
    {
     "path": "shipavatar.html",
@@ -2407,7 +2407,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 89692,
-    "sha": "a8aa74237ee0001e3dbe6d0ed18b4b14fd210d11"
+    "sha": "beda10255acd482539843d0ff2ebe1952259f382"
    },
    {
     "path": "tools/ship/pipboyWireframe-selfcheck.mjs",
@@ -2543,6 +2543,11 @@
     "path": "tools/ship/townHands-selfcheck.mjs",
     "bytes": 34046,
     "sha": "d8e43ca5cff85020cf0434ab9caec5e89b53f224"
+   },
+   {
+    "path": "tools/ship/townVisit-selfcheck.mjs",
+    "bytes": 23787,
+    "sha": "f55d1e3135e056ba55e6235184487d1b37ca33e2"
    },
    {
     "path": "tools/ship/treeRead-selfcheck.mjs",
@@ -3056,7 +3061,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 89692,
-    "sha": "a8aa74237ee0001e3dbe6d0ed18b4b14fd210d11"
+    "sha": "beda10255acd482539843d0ff2ebe1952259f382"
    },
    {
     "path": "tools/ship/threePatch.mjs",
@@ -3137,7 +3142,7 @@
    {
     "path": "tools/ship/orphanSets.mjs",
     "bytes": 89692,
-    "sha": "a8aa74237ee0001e3dbe6d0ed18b4b14fd210d11"
+    "sha": "beda10255acd482539843d0ff2ebe1952259f382"
    },
    {
     "path": "tools/ship/seaPatch-selfcheck.mjs",
