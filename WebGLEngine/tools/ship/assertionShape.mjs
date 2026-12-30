@@ -1205,7 +1205,7 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-29 (dory's rounds joined with the release): gates 3501 -> 3503, usesOk 3466 -> 3468, unknownSignature 172 -> 174. Read off the gate.
     // 2026-12-30 (townVisit). Read off the gate.
     gates: 3504, usesOk: 3469, definesOk: 3311, importsOk: 0,
-    distinctDefinitions: 92, nameFirst: 3194, condFirst: 101, unknownSignature: 174,
+    distinctDefinitions: 93, nameFirst: 3194, condFirst: 101, unknownSignature: 174,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

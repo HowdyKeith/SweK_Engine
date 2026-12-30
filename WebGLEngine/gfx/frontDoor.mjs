@@ -429,7 +429,6 @@ export const REACH_ARRIVALS_SINCE_V4407 = Object.freeze([
     Object.freeze({ module: "world/cityBlocks.mjs", why: "2026-12-25, UNNUMBERED until the ship -- reached from main.js through ui/cityPack.js: the city built of blocks when no models are installed." }),
     Object.freeze({ module: "render/landTrees.mjs", why: "2026-12-24, UNNUMBERED until the ship -- reached from main.js, and through render/voxelrenderer.js and render/farGround.mjs: the trees on the engine's own land, near and far." }),
     Object.freeze({ module: "render/splatOrder.mjs", why: "2026-12-30, UNNUMBERED until the ship -- reached from main.js through engine/SplatRenderer.js and render/SplatRenderer.js: a large scan's order from a worker, its splats on the card once." }),
-    Object.freeze({ module: "world/townVisit.mjs", why: "Walk, drive or be shown round your own town, on its real hills: my-town.html; my-town.html?tour=1 goes round by itself" }),
     Object.freeze({ module: "render/splatMerge.mjs", why: "scans that stand in one another are drawn as one cloud, in one order made off the main thread" }),
     Object.freeze({ module: "simulation/botSight.mjs", why: "2026-12-30, UNNUMBERED until the ship -- reached from main.js through simulation/BotManager.js: what a bot can see and how well it shoots." }),
     Object.freeze({ module: "render/waterTiles.mjs", why: "2026-12-27, UNNUMBERED until the ship -- reached from main.js through render/WaterRenderer.js: where the water is, looked for again only where the ground changed." }),
