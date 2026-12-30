@@ -1,5 +1,7 @@
 // WebGLEngine/tools/ship/flyMeal-selfcheck.mjs -- 2026-12-30 -- STAGE 19d (brain/FLY_DAY_DEMO_WIP.md section 43): A MEAL IN THE FLY'S DAY. Holds brain/flyMeal.mjs, the sugar circuit cut from the male's brain, tools/flyMealRun.mjs
 // and what brain/flyDayForagePage.mjs does with them: the small model is brain/lifShiuWgsl.mjs's to the spike, a hungry fly eats and a full one less, the act the fly eats in is not changed by a tick, and the run reads as the note says.
+// Broken on copies, 2026-12-30, each caught: draws by a cell's place in the cut; the silence ignored; never dulled; tasting off the flower; the proboscis left out; filling without eating; cells put to rest too soon; the right MN9 read;
+//   the female's weight; the page's box ignored; and the day losing its meal (caught by flyDayCpuDay-selfcheck). The last two slipped through at first.
 // NOT MEASURED here: the ten trials beside the whole brain (they need his 165,000-cell graph, which is not in the tree; the recorded run holds them), nor any living fly.
 //
 // Run: node tools/ship/flyMeal-selfcheck.mjs      about 15 seconds
@@ -39,6 +41,10 @@ console.log("4. IN THE DAY");
     ok("...the page's fly eats what the run's does, once a good landing and never at a bad one", JSON.stringify(eats.meals[0].meals) === JSON.stringify(run.meals.map((m) => m.slice(1))) && run.meals.length === eats.lives[0].visits.filter((v) => v.go && !v.bad).length && run.ate > 1000, `${run.ate} ms over ${run.meals.length} landings`);
     const said = [], g = new Proxy({ canvas: { width: 480, height: 360 } }, { get: (o, k) => (k in o ? o[k] : k === "fillText" ? (s) => said.push(String(s)) : () => {}), set: () => true }), cv = { width: 1, height: 1, getContext: () => g }; await P.forageActOnPage({ kit: { ...kit, meal: c }, lives: [seed], canvases: { world: cv, eye: cv, gf: cv }, yieldNow: () => null });
     ok("...and the picture says when its proboscis is out and how full it is", said.some((s) => /its proboscis is out/.test(s)) && said.some((s) => /it tastes sugar/.test(s)) && said.includes("how full it is"));
+}
+{   // the page's two boxes, by its own function: ticked is a kit with the circuit, fetched once; not ticked is the kit as it was
+    const page = text("fly-day.html"), i = page.indexOf("let sugar = null; async function withMeal("), src = page.slice(i, page.indexOf("\n", i)); let asked = 0; const withMeal = new Function("ML", "fetch", src + "\nreturn withMeal;")(M, async (u) => { asked++; return { ok: u === "/" + M.MEAL.file, status: 404, json: async () => raw }; }), k = { a: 1 }, off = await withMeal(k, false), none = asked, on = await withMeal(k, true), two = await withMeal(k, true);
+    ok("the page's box: not ticked nothing is fetched and the fly does not eat, ticked it has the circuit, fetched once", i > 0 && off === k && none === 0 && on.a === 1 && on.meal.n === c.n && two.meal === on.meal && asked === 1 && !k.meal); ok("...and both acts ask their own box, which is ticked to begin with", /withMeal\(await kitForage\(\), el\("forageMeal"\)\.checked\)/.test(page) && /withMeal\(await dayKit\(\), el\("dayMeal"\)\.checked\)/.test(page) && ["forageMeal", "dayMeal"].every((id) => new RegExp(`<input[^>]*id="${id}"[^>]* checked`).test(page)));
 }
 console.log("5. THE RUN");
 for (const [id, q] of Object.entries(R.RUN.forecast)) ok(`${id}'s forecast is the note's`, new RegExp(`\\*\\*${id}\\*\\*.*\\| ${q.toFixed(2)} \\|`).test(sec), q.toFixed(2));
