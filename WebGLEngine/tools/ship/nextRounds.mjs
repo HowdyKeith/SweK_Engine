@@ -6943,7 +6943,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "battleship-rocks-nine",
-        blocker: "OPEN -- REGISTERED 2026-12-30 (docs/BATTLESHIP-ROCKS-NINE.md): one battleship with no escort among the page's 24 rocks, against nine of the shipped pilot's with the hand gunner's rule and nine of the autopilot's with the fruit fly, middle gunners; all four attacks; seeds 25701-25956; not yet flown",
+        blocker: "DONE -- read 2026-12-30 (docs/BATTLESHIP-ROCKS-NINE.md, RESULT): valid; nine are fair for both pairs, with at least 36 and 47 of 256 for each side from every start where 24 are needed; four fights in five have a winner. Proposed: the page sets nine for the two with the rocks on, one ship and no escort. Not on the page",
         what: "Ten attackers were too many for these two pairs, by two or three wins in the swarm, and the page keeps eight for them, which practice found too few. Nine passed in practice, with 3 and 4 of 32 at the least.",
         how: "Registered: 8 arms at 256 seeds, no engine or page change; whether each of the two is fair and whether four fights in five have a winner, by rules written first.",
         why: "They are the two of the twelve that have no fair number for a ship alone among the rocks.",

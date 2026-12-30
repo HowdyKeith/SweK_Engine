@@ -54,3 +54,25 @@ Keith, 2026-12-30: "Yes" to a round with nine attackers for the two. `docs/BATTL
 **What it will not say.** The other ten pairs; other sights; rocks with escorts or two ships; another field than the page's; the navigation layer; or the page's other options.
 
 **Cost:** 2048 fights, about five minutes in four parallel shares. The tool will be `tools/ship/battleshipRocksNine.mjs`. Its output, `brain/rig-results/battleship-rocks-nine.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-30, read once with `--read`; the record was committed unread)
+
+**Valid:** 2048 fights, each seed and arm once. Before the round, seed 15 and the practice seeds 21-52 were flown with this tool, in and beside its gate.
+
+1. **NINE OF THE SHIPPED PILOT'S ARE FAIR AGAINST THE RULE.**
+2. **NINE OF THE AUTOPILOT'S ARE FAIR AGAINST THE FRUIT FLY.**
+3. **FOUR FIGHTS IN FIVE HAVE A WINNER.** RULE-SHIPPED9 leaves 112 of 1024 without one, FIX-PD9 7.
+
+Wins of 256 from bow, beam, stern and swarm, and of 1024 in all; the least is the fewest either side has from one start:
+
+| setup | the ship | the attackers | no winner | least | median |
+|---|---|---|---|---|---|
+| RULE-SHIPPED9 | 187, 150, 189, 60: 586 | 36, 83, 37, 170: 326 | 112 | 36 | 25 s |
+| FIX-PD9 | 206, 129, 181, 72: 588 | 47, 124, 74, 184: 429 | 7 | 47 | 23 s |
+
+- **The margins** are 12 and 23 above the 24 needed. As expected, the least is now the attackers' from the bow, and no longer the ship's in the swarm.
+- **The rocks** took 19.0 of 100 attackers.
+
+**Expectations against the result:** reading 1, at 60, reading 2, at 75, both, at 47, and reading 3, at 95, all came. The last asked where one fails, and none did.
+
+**What follows, as written before:** it is proposed that the page sets nine for both when the rocks are on, with one ship and no escort. With the ten of `docs/BATTLESHIP-ROCKS-ALONE.md` every one of the twelve pairs then has a fair number there. It is Keith's call. The page is not changed.
