@@ -18377,15 +18377,16 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "the looming cells worked out a lens at a time are the pixel-by-pixel ones to the last bit (22 faults planted), and so are the garden's steps when two are with the card at once and the birch is worked out ahead in a thread (38).",
     }),
     since726: Object.freeze({
-        at: "The voxel world's fly families, 2026-12-29 (claude/focused-allen-haxlqm; flyLife came from claude/epic-newton-sl3dk7)", swept: 3, green: 3, red: 0,
+        at: "The voxel world's fly families, 2026-12-29 (claude/focused-allen-haxlqm; flyLife came from claude/epic-newton-sl3dk7)", swept: 4, green: 4, red: 0,
         added: Object.freeze([
             "tools/ship/flyLife-selfcheck.mjs",
             "tools/ship/flyYoung-selfcheck.mjs",
             "tools/ship/flyChallenge-selfcheck.mjs",
+            "tools/ship/flyVisit-selfcheck.mjs",
         ]),
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
-        verdict: "the flies' life story, and their eggs, grubs and pupae in the land; both run with three other fly gates beside them, in 143 and 79 seconds; and their challenge, in about a minute.",
+        verdict: "the flies' life story, and their eggs, grubs and pupae in the land; both run with three other fly gates beside them, in 143 and 79 seconds; and their challenge and their visits, in about a minute each.",
     }),
 });
 

@@ -16036,6 +16036,7 @@ const voxelFly = { it: null, wants: false,
     },
     sight(visible, t) { if (this.it && !_stageHidesBackground()) this.it.sight(this.land(visible, t)); } };
 window.voxelFly = voxelFly;
+import("./ui/flyVisits.mjs").then((m) => m.watchFlyGuests({ here: () => !!(voxelFly.it && voxelFly.it.family) })).catch(() => {});   // 2026-12-30 -- another SweK's flies want to visit (ai-bridge/flyVisits.js): a card
 import("./ui/tvPeerAsk.mjs").then((m) => m.watchTvAsks()).catch(() => {});   // 2026-12-29 -- another SweK in the house asks for the TVs of this computer (ai-bridge/tvPeers.js): a card with yes and no
 window.cruise = {
     start: (opts) => cruiseDemo.start(opts || {}),

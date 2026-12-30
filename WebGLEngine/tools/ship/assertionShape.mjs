@@ -1192,8 +1192,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-29 (the rain garden's last commits joined to the combined version): gates 3485 -> 3488, usesOk 3450 -> 3453, definesOk 3298 -> 3301, distinctDefinitions 87 -> 89, nameFirst 3182 -> 3184, unknownSignature 167 -> 168. Read off the gate.
     // 2026-12-29 (the voxel flies' life story, and their young to be seen): +2 gates, flyLife and flyYoung: 3488/3453 -> 3490/3455, unknownSignature 168 -> 170. Read off the gate.
     // 2026-12-30 (their challenge): +1 gate, flyChallenge: 3490/3455 -> 3491/3456, unknownSignature 170 -> 171. Read off the gate.
-    gates: 3491, usesOk: 3456, definesOk: 3301, importsOk: 0,
-    distinctDefinitions: 89, nameFirst: 3184, condFirst: 101, unknownSignature: 171,
+    // 2026-12-30 (their visits): +1 gate, flyVisit: 3491/3456 -> 3492/3457, unknownSignature 171 -> 172. Read off the gate.
+    gates: 3492, usesOk: 3457, definesOk: 3301, importsOk: 0,
+    distinctDefinitions: 89, nameFirst: 3184, condFirst: 101, unknownSignature: 172,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
