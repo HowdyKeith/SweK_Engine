@@ -18511,6 +18511,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "each reads the record of its own registered fights again and comes to the same answer: nine attackers are fair for the two pairs a ship alone lacked, and twelve of twelve pairs are fair with two escorts.",
     }),
+    since757: Object.freeze({
+        at: "2026-12-30 (the large files taken apart: the version notes)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/bumpVersion-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the notes of the versions stay out of main.js and brain/brain.js, and the next version is written in both with the line before it put on top of the notes; five planted faults, each red by name.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

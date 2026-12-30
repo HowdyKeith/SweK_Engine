@@ -40,8 +40,14 @@ The round note is one long paragraph -- what was found, what was measured, what 
 anything YOU said earlier in the round that turned out wrong), what is unchecked and said plainly, and
 `The tree stands at NNNN gates.` as the closing sentence. Lead with the correction if there is one.
 
-- `main.js` ~line 6527: `const ENGINE_VERSION = "vNNNN";   // vNNNN -- <note>`
-- `brain/brain.js` ~line 2881: `const BRAIN_BUILD = "vNNNN";   // vNNNN -- <note> Full changelog on docs/CHANGELOG.md.`
+    node tools/ship/bumpVersion.mjs vNNNN --note <scratch>/note.txt
+
+It writes both lines and puts the ones before them on top of `docs/version-notes-engine.md` and `docs/version-notes-brain.md`. Since
+2026-12-30 no old version line stands in the code (3.4 MB of them did); `bumpVersion-selfcheck` goes red when one comes back, which a merge
+of an older branch can do: move it to the notes. The two lines, by hand if need be:
+
+- `main.js`: `const ENGINE_VERSION = "vNNNN";   // vNNNN -- <note>`
+- `brain/brain.js`: `const BRAIN_BUILD = "vNNNN";   // vNNNN -- <note> Full changelog on docs/CHANGELOG.md.`
 
 Both must agree; verify.mjs checks "brain build vs engine version".
 

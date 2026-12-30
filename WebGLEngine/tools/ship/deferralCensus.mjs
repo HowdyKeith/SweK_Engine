@@ -75,7 +75,9 @@ export const CLASS = Object.freeze({
 // inside a version comment by construction, and their long prose blocks are this tree's own commentary on
 // rounds already shipped. Counting those as open work would count the changelog as a backlog.
 const VERSION_LINE = /^\s*(\/\/\s*)?(const (ENGINE_VERSION|BRAIN_BUILD)|\/\/ v\d{3,4} --)/;
-export const HISTORY_FILES = Object.freeze(["main.js", "brain/brain.js"]);
+// 2026-12-30: the notes themselves went to docs/version-notes-*.md, so the archive is read there; main.js and brain/brain.js keep their class for the one line each still has.
+export const NOTE_FILES = Object.freeze(["docs/version-notes-engine.md", "docs/version-notes-brain.md"]);
+export const HISTORY_FILES = Object.freeze(["main.js", "brain/brain.js", ...NOTE_FILES]);
 
 // Says the opposite of a deferral: the round was NOT split off.
 const NEGATION = /(rather than (in )?(its own|a separate|a later)|not (on )?anything a later round|is not (its own|a later)|instead of (its own|a later))/i;
@@ -125,7 +127,7 @@ export function sourceFiles(root = ENGINE_ROOT) {
 
 export function census({ root = ENGINE_ROOT, includeBookkeeping = false } = {}) {
     const rows = [];
-    for (const f of sourceFiles(root)) {
+    for (const f of [...sourceFiles(root), ...NOTE_FILES.map((n) => path.join(root, n))]) {
         const rel = path.relative(root, f).split(path.sep).join("/");
         if (!includeBookkeeping && BOOKKEEPING.includes(rel)) continue;
         let lines;
