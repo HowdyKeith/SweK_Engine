@@ -18376,7 +18376,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the looming cells worked out a lens at a time are the pixel-by-pixel ones to the last bit (22 faults planted), and so are the garden's steps when two are with the card at once and the birch is worked out ahead in a thread (38).",
     }),
-    since726: Object.freeze({
+    since756: Object.freeze({
         at: "The voxel world's fly families, 2026-12-29 (claude/focused-allen-haxlqm; flyLife came from claude/epic-newton-sl3dk7)", swept: 4, green: 4, red: 0,
         added: Object.freeze([
             "tools/ship/flyLife-selfcheck.mjs",
@@ -18489,7 +18489,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         verdict: "the page where the flying fly can be watched has it where the registered flight does; and the bitter runaway's tool cuts one loop and nothing else (9 faults planted, 9 red).",
     }),
     // since727 to since749 are left free for the other chats working at the same time: two closings of one name, and the later wins silently (see since705)
-    since750: Object.freeze({
+    since754: Object.freeze({
         at: "Working offline, 2026-12-30 (the next release's rounds, in Avatar Town and with the fly; claude/next-rounds)", swept: 4, green: 4, red: 0,
         added: Object.freeze([
             "tools/ship/townAsk-selfcheck.mjs",
@@ -18501,7 +18501,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "a lamp asked for in words is switched without an AI, what is under a red cover waits for a yes, and Ada and Bo each remember their own; a friend's voice is heard from where they stand, softer with every step away, and only while its owner has the microphone on; and a fly eats sugar by the wiring of its own brain, less as it fills, and hardly at all without the pair of cells that carry it.",
     }),
-    since751: Object.freeze({
+    since755: Object.freeze({
         at: "2026-12-30 (two more rounds of the battleships among the rocks, claude/code-review-nr3a0i, joined for the release)", swept: 2, green: 2, red: 0,
         added: Object.freeze([
             "tools/ship/battleshipRocksNine-selfcheck.mjs",
