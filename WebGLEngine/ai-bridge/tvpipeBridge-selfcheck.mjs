@@ -116,7 +116,8 @@ await section(async () => {
 
 console.log("4. THE ROUTES");
 await section(() => {
-    const srv = fs.readFileSync(path.join(HERE, "server.js"), "utf8"), i = srv.indexOf('startsWith("/tv/")'), block = srv.slice(i, i + 2200);
+    const srv = fs.readFileSync(path.join(HERE, "server.js"), "utf8"), i = srv.indexOf('startsWith("/tv/")'), block = srv.slice(i, i + 8000);   // 2026-12-30: 2200 -> 8000, the doors of another SweK in the house (/tv/peer/*, which signs instead: ai-bridge/tvPeers.js) stand first
+   
     ok("!! the bridge loads it and serves every /tv/ route, trusted callers only, before anything else in the block", /require\("\.\/tvpipeBridge\.js"\)/.test(srv) && i > 0 && block.indexOf("_isTrustedReq(req)") > 0 && block.indexOf("_isTrustedReq(req)") < block.indexOf("/tv/status")
         && ["/tv/status", "/tv/devices", "/tv/share", "/tv/play", "/tv/pattern", "/tv/stop", "/tv/pin"].every((r) => block.includes(`"${r}"`)));
     // 2026-12-23 -- the route's own condition, run: it took tv/TVWall.js too, so main.js could not load and the engine page never started from the bridge

@@ -53,7 +53,7 @@ sec("A. THE BUTTON, THE DEEP LINK, THE CHOOSER, AND THE FILE PATH ARE ALL IN THE
        `${st - rt} chars apart`);
     ok(/URLSearchParams\(location\.search\)\.get\("song"\)/.test(main),
        "main.js reads ?song= at boot", "the same shape as ?terrain=");
-    ok(/window\.songTerrain\.load\(wantsSweep \? \{\} : \{ url: q \}\)/.test(main),
+    ok(/window\.songTerrain\.load\(wantsSweep \? \{\} : \{ url: m\.askedFile\(q\) \}\)/.test(main),
        "*** ?song=1 flies the sweep and ?song=<url> walks that file ***",
        "something must happen when the button is pressed with nothing filled in");
     ok(/window\.songTerrain\.chooser\(\)/.test(main) && /window\.songTerrain\.chooser = function/.test(main),

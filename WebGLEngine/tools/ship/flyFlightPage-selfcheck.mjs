@@ -3,13 +3,14 @@
 "use strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL } from "./playwrightResolve.mjs";
 import { startBridge } from "./pageOpen.mjs";
 import { NOSES, createSurger, SURGE } from "../../brain/flySurge.mjs";
 import { layOut } from "../../brain/flySurgeRuns.mjs";
 import { gardenFor, keyValues, makeFlightKit, FLIGHT_RUNS } from "../../brain/flyFlightRuns.mjs";
 import { FLOWN, saysOf, tallyOf, toMap } from "../../ui/flyFlightView.mjs";
-let fails = 0; const ok = (n, c, d = "") => { console.log(`${c ? "  PASS  " : "  FAIL  "}${n}${d ? "  -- " + d : ""}`); if (!c) fails++; }, ENG = new URL("../../", import.meta.url).pathname;
+let fails = 0; const ok = (n, c, d = "") => { console.log(`${c ? "  PASS  " : "  FAIL  "}${n}${d ? "  -- " + d : ""}`); if (!c) fails++; }, ENG = fileURLToPath(new URL("../../", import.meta.url));
 console.log("1. The words and the map");
 ok("every fly on the list is one that can fly", FLOWN.length >= 2 && FLOWN.every(([id, name]) => NOSES[id] && name));
 const src = fs.readFileSync(ENG + "brain/flySurge.mjs", "utf8"), modes = [...new Set([...src.matchAll(/S\.mode = "(\w+)"|mode: "(\w+)"/g)].map((m) => m[1] || m[2]))], says = modes.map((mode) => saysOf({ mode, met: 1 }));

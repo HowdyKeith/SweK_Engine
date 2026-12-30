@@ -732,6 +732,8 @@ export const SECTIONS = [
               "fly-ram.html",
               // 2026-12-22 -- rain-garden.html: a fly in the rain, from outside and through its own eye (brain/flyRainLife.mjs)
               "rain-garden.html",
+              // 2026-12-30 -- rain-garden-flight.html: the same garden, with the fly on the wing (brain/flySurge.mjs), beside the page it belongs to
+              "rain-garden-flight.html",
               // 2026-12-27 -- catch-the-fly.html, out of Recent New Pages: you are the strike and a trained fly tries to get away. Keith was shown it on 2026-12-25.
               "catch-the-fly.html"] },
     // FSR, KEITH'S CALL: "Let's separate fsr into a link bucket." fsr.html and fsr-three.html sat in UNPLACED since
@@ -838,6 +840,9 @@ export const MAX_PER_PANEL = 15;
  */
 export const UNPLACED = new Map([
     ["room-scan.html", "the page a phone opens to send a video of a room to Avatar Town (2026-12-27); reached by a code on the town's page. Which drawer, if any, is Keith's call."],
+    ["room-corners.html", "the page a phone opens to tap a room's corners into Avatar Town (linked 2026-12-30); reached by a code on the town's page. Which drawer, if any, is Keith's call."],
+    ["room-headset.html", "the page a Meta Quest opens to send its room to Avatar Town (linked 2026-12-30); reached by an address on the town's page. Which drawer, if any, is Keith's call."],
+    ["room-fly.html", "a fly on your real walls, in a Meta Quest (linked 2026-12-30); reached by an address on the town's page. Which drawer, if any, is Keith's call."],
     ["move-film.html", "the page a phone opens to send a film of you moving to Avatar Town (2026-12-27); reached by a code on the town's page. Which drawer, if any, is Keith's call."],
     ["openultron-orb.html", "its week in Recent New Pages ran out (added 2026-12-21, moved here 2026-12-29) with no drawer chosen; which drawer is Keith's call (the Avatars drawer is the nearest fit)."],
     ["town-pinball.html", "Avatar Town as a table for Visual Pinball (2026-12-24). On the Play shelf (pageShelves.mjs); the drawer is Keith's call."],
