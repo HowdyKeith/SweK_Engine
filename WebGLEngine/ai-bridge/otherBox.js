@@ -13,7 +13,7 @@
 "use strict";
 const http = require("node:http"), https = require("node:https"), os = require("node:os");
 const DOOR = /^\/box\/([^/?#]+)(\/[^#]*)$/, LOGIN = "/auth/login", NEVER = /^\/+(box|terminal|term|auth|comfy|comfyui|login\.html)(\/|\?|$)/i;
-const SEND = ["content-type", "content-length", "accept", "range", "if-none-match", "if-modified-since", "x-town-room", "x-town-key", "x-town-show"], GIVE = ["content-type", "content-length", "content-disposition", "content-range", "accept-ranges", "etag", "last-modified", "x-town-n"];
+const SEND = ["content-type", "content-length", "accept", "range", "if-none-match", "if-modified-since", "x-town-room", "x-town-key", "x-town-show", "x-town-voice"], GIVE = ["content-type", "content-length", "content-disposition", "content-range", "accept-ranges", "etag", "last-modified", "x-town-n"];
 const LOOP = /^(localhost|.+\.localhost|127(\.\d+){3}|::1|0\.0\.0\.0|::)$/, bare = (n) => String(n).toLowerCase().replace(/^\[|\]$/g, "").replace(/^::ffff:/, "").replace(/\.$/, "");
 const here = () => { const s = new Set([bare(os.hostname()), bare(os.hostname()) + ".local"]), i = os.networkInterfaces(); for (const k of Object.keys(i)) for (const a of i[k] || []) s.add(bare(a.address)); return s; }, mine = (a) => LOOP.test(bare(a)) || here().has(bare(a));
 /** /box/http%3A%2F%2Fhost%3A8787/a/b?c -> { base, path }, or null when it is no such address. */

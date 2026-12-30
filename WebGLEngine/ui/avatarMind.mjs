@@ -9,7 +9,7 @@
 // Gate: tools/ship/avatarMind-selfcheck.mjs.
 "use strict";
 
-export const KEY = "swek.avatarMind";
+export const KEY = "swek.avatarMind", TOWN_KEYS = Object.freeze(["swek.town.mind.0", "swek.town.mind.1"]);   // the second: what Ada and Bo remember (ui/townMinds.mjs)
 export const LIMITS = Object.freeze({ facts: 24, fact: 140, lines: 12, line: 400, name: 40, about: 400 });
 const one = (s, n) => String(s == null ? "" : s).replace(/[[\]\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const num = (v, lo, hi, d) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
@@ -43,8 +43,8 @@ export function createMind({ store = null, on = () => {} } = {}) {
         },
         drop(fact) { const m = read(); return write({ ...m, facts: m.facts.filter((f) => f !== fact) }); },
         said(you, ai) { const m = read(); if (m.keep) write({ ...m, lines: [...m.lines, { you, ai }] }); },
-        /** Everything about the person goes. Who the avatar is stays: you made that, it was not learned. */
-        forget() { const m = read(); return write({ keep: m.keep, name: m.name, about: m.about, voice: m.voice }); },
+        /** Everything about the person goes, what Ada and Bo know too. Who the avatar is stays: you made that, it was not learned. */
+        forget() { const m = read(); for (const k of TOWN_KEYS) try { store.removeItem(k); } catch {} return write({ keep: m.keep, name: m.name, about: m.about, voice: m.voice }); },
     };
 }
 

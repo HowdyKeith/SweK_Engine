@@ -1,0 +1,42 @@
+// WebGLEngine/tools/ship/townNews-selfcheck.mjs -- 2026-12-30 -- the gate for the news on Town TV: ui/townNews.mjs, its place in ui/townShow.mjs, and avatar-town.html.
+// Run: node tools/ship/townNews-selfcheck.mjs (one headless page). The weather is stood in for: no gate asks a service. NOT MEASURED: how it sounds, and how it looks on a TV.
+"use strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as N from "../../ui/townNews.mjs";
+import { fill, ABOUT } from "../../ui/townLines.mjs";
+import { FEELINGS, MOVES } from "../../ui/aiFeeling.mjs";
+import { MEET } from "../../world/townPaths.mjs";
+import { runInEngineOrigin } from "./webgpuHarness.mjs";
+
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), J = JSON.stringify; let fails = 0;
+function ok(name, cond, detail) { console.log(`  ${cond ? "PASS" : "FAIL"}  ${name}${detail ? "   " + detail : ""}`); if (!cond) fails++; }
+const NOW = Date.parse("2026-12-30T17:00:00Z"), WX = { ok: true, detected: true, place: "Springfield, Illinois", current: { code: 63, tempF: 41, windMph: 18 }, days: [{}, { code: 3, tMax: 50, tMin: 38 }] }, LAST = { at: NOW - 3 * 36e5, passed: 300, failed: 1, names: ["tools/ship/kernelReach-selfcheck.mjs"] }, read = (p) => JSON.parse(fs.readFileSync(path.join(ENG, p), "utf8")), got = [];
+const from = (more = {}) => async (p) => { got.push(p); const k = p.startsWith("/weather") ? "wx" : p.includes("releases") ? "rel" : "idx"; if (k in more) { if (more[k] === "gone") throw new Error("gone"); return more[k]; } return k === "wx" ? WX : read(p); }, now = (f, open) => ({ place: N.placeFor(f, open), failing: N.failingFor(f, open) }), said = (t, f, open = false) => t.lines.map((l) => fill(l[3], ["Ada", "Bo"], now(f, open))).join(" ");
+
+console.log("1. the news");
+const f = await N.gather({ get: from(), last: LAST, now: NOW }), rel = read("tools/ship/releases.json").releases, top = rel.reduce((a, r) => (+r.tag.slice(1) > +a.tag.slice(1) ? r : a)); let bad = [];
+for (let n = 0; n < 8; n++) { const t = N.newsTalk(f, { n, now: NOW }); if (t.lines.length < 4 || t.lines.length > 9 || !MEET.some((m) => m.by === t.by) || new Set(t.lines.map((l) => l[0])).size < 2) bad.push(n + " shape " + t.lines.length); for (const [who, feel, move, text, about] of t.lines) { const s = fill(text, ["Ada", "Bo"], now(f)); if (![0, 1].includes(who) || !FEELINGS.includes(feel) || (move && !MOVES.includes(move)) || (about && !ABOUT.includes(about)) || s.length > 130 || /[{}]|undefined|NaN|null/.test(s)) bad.push(`${n}: ${s}`); } }
+ok("!! it is a talk as the others are: two voices, short lines, feelings and gestures that they have, and nothing left open", !bad.length, J(bad)); const t0 = N.newsTalk(f, { now: NOW }), s0 = said(t0, f);
+ok("!! every number in it is the record's own", s0.includes(`version ${top.tag.slice(1)}`) && s0.includes(N.ago(NOW - Date.parse(top.publishedAt))) && /3 hours ago\. 300 passed, and 1 failed/.test(s0) && /in Springfield there is rain, and it is 41 degrees.*18 miles.*a grey sky, between 38 and 50/.test(s0), s0.slice(0, 330));
+const air = said(t0, f, true); ok("!! *** SEEN BY EVERYBODY, IT NAMES NEITHER YOUR TOWN NOR THE TEST THAT FAILED ***, though it was written before you went on the air", !/Springfield|Illinois|kernelReach/.test(air) && /Outside there is rain/.test(air) && /kernelReach/.test(s0), air.slice(-250));
+const part = async (more, last = LAST, pin = null) => { const g = await N.gather({ get: from(more), last, pin, now: NOW }), t = N.newsTalk(g, { now: NOW }); return t && said(t, g); };
+const noWx = await part({ wx: "gone" }), guess = await part({ wx: { ...WX, detected: false, place: "Warwick, RI" } }), odd = await part({ wx: { ...WX, current: { code: 41, tempF: 41 } } }); ok("!! what could not be read is not in it, nor is the weather of a town that was only made up", [noWx, guess, odd].every((s) => s && !/degrees|Warwick/.test(s) && /version/.test(s)), J([noWx, guess, odd].map((s) => s && s.length)));
+const pinned = await part({ wx: { ...WX, detected: false, place: "41.70,-71.40" } }, LAST, { lat: 41.7, lon: -71.4 }); ok("the place you have set in the engine is the one that is asked about, and its numbers are not read out", /41 degrees/.test(pinned) && !/71\.4|41\.7/.test(pinned) && got.at(-1).includes("lat=41.7&lon=-71.4") || got.some((p) => p.includes("lat=41.7&lon=-71.4")) && !/71\.4|41\.7/.test(pinned), pinned && pinned.slice(-160));
+ok("!! with one thing to tell, or none, there is no news", (await part({ wx: "gone", idx: "gone" }, null)) === null && (await part({ wx: "gone", idx: "gone", rel: "gone" }, null)) === null && (await part({ idx: { pages: "x" }, wx: "gone", rel: { releases: [{ tag: "<b>", publishedAt: "x" }] } })) === null);
+ok("without a test run it tells how many pages there are, and what was read long ago is not news", (await part({}, null)).includes(`${read("page-index.json").pages.length} pages`) && N.newsTalk(f, { now: NOW + N.OLD + 1 }) === null && !/300 passed/.test(await part({}, { ...LAST, at: NOW - 60 * 864e5 }) || ""));
+{
+    let clock = NOW, n = 0; const desk = N.createDesk({ get: async (p) => { n++; return from()(p); }, last: () => LAST, clock: () => clock }), at = []; for (let s = 0; s < 3600; s++) { desk.step(1); clock += 1000; if (s % 40 === 0) await new Promise((r) => setTimeout(r, 0)); if (s % 25 === 0) { const t = desk.take(); if (t) at.push([s, t.id]); } }
+    ok("!! in an hour it comes four times, a quarter of an hour apart, and reads each time and no more", at.length === 4 && at[0][0] >= N.FIRST && at[0][0] < N.FIRST + 30 && at.slice(1).every((x, i) => x[0] - at[i][0] >= N.EVERY && x[0] - at[i][0] < N.EVERY + 60) && n === 12, J([at, n]));
+}
+
+console.log("2. in the town");
+const script = `async () => { const T0 = setTimeout.bind(window), rest = (ms) => new Promise((r) => T0(r, ms)), until = async (f, ms = 40000) => { const t = performance.now(); for (;;) { let v; try { v = f(); } catch (e) {} if (v) return v; if (performance.now() - t > ms) return null; await rest(20); } };
+    localStorage.setItem("swek.lastTests", JSON.stringify({ at: Date.now() - 72e5, passed: 300, failed: 0, names: [] })); const f = document.createElement("iframe"); f.style.cssText = "width:900px;height:560px"; f.src = "/avatar-town.html"; document.body.appendChild(f); await new Promise((r) => f.onload = r); const w = f.contentWindow, d = w.document, $ = (id) => d.getElementById(id), D = d.body.dataset; await until(() => D.town); const T = w.town, real = w.fetch.bind(w), asked = []; T.frame.off = true; w.requestAnimationFrame = () => 0; T.renderer.render = () => {}; if ($("voice").checked) $("voice").click();
+    w.fetch = (x, o) => { if (String(x).startsWith("/weather/forecast")) { asked.push(String(x)); return Promise.resolve(new w.Response(JSON.stringify(${J(WX)}))); } return real(x, o); }; const quick = w.setTimeout.bind(w); w.setTimeout = (g, ms, ...a) => quick(g, ms / 14, ...a);
+    $("tv").click(); await until(() => { T.tick(0.05); T.draw(0.05); return T.tv() && T.tv().shot; }); const heard = [], t0 = performance.now(); let title = "", s = 0; while (performance.now() - t0 < 80000 && !/That was/.test(heard.at(-1) || "")) { const dt = s < 145 ? 0.2 : 0.1; for (let i = 0; i < (title ? 1 : 5); i++) { T.tick(dt); s += dt; } await rest(2); const v = T.tv(); if (v.title && /The news/.test(v.title.small || "")) title = v.title.small; const b = T.folk.find((q) => q.bubble); if (b) { const t = b.bubble.lastChild.textContent; if (t !== heard.at(-1) && (title || /news/i.test(t))) heard.push(t); } } return { title, heard, asked, s: Math.round(s) }; }`;
+const b = await runInEngineOrigin({ engineRoot: ENG, script, timeoutMs: 150000 });
+if (b.skipped) console.log(`  ----  the browser rows were not run: ${b.reason}`);
+else { const x = b.result || {}, all = (x.heard || []).join(" "); ok("!! *** SOME MINUTES INTO TOWN TV, ADA AND BO READ THE NEWS ***, with its title on the picture", x.title === "The news" && /version \d{4}/.test(all) && /300 passed, and none failed/.test(all) && /Outside in Springfield there is rain/.test(all) && /That was/.test(all), J([x.s + " s", x.title, all.slice(0, 420)]) + (b.ok ? "" : b.reason)); ok("the weather is asked for once", x.asked && x.asked.length === 1, J(x.asked)); }
+console.log(fails ? `\n${fails} FAIL` : "\nall checks pass"); process.exit(fails ? 1 : 0);

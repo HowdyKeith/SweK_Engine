@@ -9,6 +9,7 @@
 "use strict";
 import { HOME, fromHome, createHome, pretendHome, arrange, sayLamp, titleOf } from "../world/townHome.mjs";
 import { controlAt } from "../world/townControls.mjs";
+import { plan, outcome } from "../world/townAsk.mjs";
 
 const EVERY = 2000, AWAY = 6000, SOON = [300, 1100], STARS = "swek.town.home.stars";
 const hex = (c) => "#" + (c || [255, 255, 255]).map((x) => x.toString(16).padStart(2, "0")).join(""), unhex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
@@ -63,6 +64,12 @@ export async function createTownHome({ scene, panel, me, data = {}, live = () =>
         },
         controls: () => (near ? room.controls() : []),   // what a real fingertip can press (world/townTouch.mjs)
         press(caster) { if (!near && fromHome(me()) > HOME.near + 2) return false; held = controlAt(room.controls(), caster); if (held) held.take(caster.ray); return !!held; }, over: (caster) => near && !!controlAt(room.controls(), caster), drag(caster) { if (held) held.drag(caster.ray); return !!held; }, drop() { const was = held; held = null; if (was) was.drop(); return !!was; },
+        /** Somebody said this to Ada or Bo. null: it is not about a lamp. Else { say } or, with something to do, { say, ask, go() }: go() says it to the lamps and resolves the sentence on what came of it. */
+        async heard(text) {
+            if (!plan(text, home.lamps) && !/\b(lights?|lamps?|on|off|dim|brighter|darker|warmer|cooler|open|close|shut|start|run|set)\b/i.test(text)) return null; await look(); const about = home.about, p = plan(text, home.view(clock())); if (!p) return null;
+            if (!about.yours && !about.shared) return { say: "That home is private. Its owner can let friends use the lamps." }; const only = about.pretend ? " But these only pretend: no real lamp is connected yet." : ""; if (!p.wishes) return p;
+            return { say: p.say, ask: p.ask, async go() { for (const w of p.wishes) wish(w.id, w.what, w.value, { sure: w.sure }); const blind = p.wishes.some((w) => w.what === "open"), until = clock() + (blind ? 9000 : 8000); for (;;) { await new Promise((r) => setTimeout(r, 400)); home.step(clock()); if (clock() - asked > 900) await look(); const over = clock() > until, o = outcome(p, home.view(clock()), over); if (o) return o.say + (o.ok ? only : ""); } } };
+        },
         focus() { if (!near) return false; all.open = true; const f = panel.querySelector("button,input"); if (f) f.focus(); return true; },
         hint: () => (!near ? "" : home.about.pretend ? "My home, with pretend lamps. Press the switches on the wall, or use the panel." : home.about.yours || home.about.shared ? "My home. The switches on the wall work the real lamps." : "A private home. Its owner can let friends use the switches."),
         leave() { room.leave(); panel.replaceChildren(); panel.hidden = true; },

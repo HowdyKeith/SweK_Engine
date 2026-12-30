@@ -3537,7 +3537,11 @@
   "tools/ship/strayFramesRun-selfcheck.mjs": 50,
   "tools/ship/tileKey-selfcheck.mjs": 499,
   "tools/ship/flySurge-selfcheck.mjs": 122460,
-  "tools/ship/flyFlight-selfcheck.mjs": 34993
+  "tools/ship/flyFlight-selfcheck.mjs": 34993,
+  "tools/ship/flyMeal-selfcheck.mjs": 45601,
+  "tools/ship/townAsk-selfcheck.mjs": 46815,
+  "tools/ship/townNews-selfcheck.mjs": 42499,
+  "tools/ship/townVoice-selfcheck.mjs": 48237
  },
  "codes": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 0,
@@ -6957,7 +6961,11 @@
   "tools/ship/strayFramesRun-selfcheck.mjs": 0,
   "tools/ship/tileKey-selfcheck.mjs": 0,
   "tools/ship/flySurge-selfcheck.mjs": 0,
-  "tools/ship/flyFlight-selfcheck.mjs": 0
+  "tools/ship/flyFlight-selfcheck.mjs": 0,
+  "tools/ship/flyMeal-selfcheck.mjs": 0,
+  "tools/ship/townAsk-selfcheck.mjs": 0,
+  "tools/ship/townNews-selfcheck.mjs": 0,
+  "tools/ship/townVoice-selfcheck.mjs": 0
  },
  "at": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-26T20:40:26.476Z",
@@ -10377,7 +10385,11 @@
   "tools/ship/strayFramesRun-selfcheck.mjs": "2026-12-27T13:45:19.925Z",
   "tools/ship/tileKey-selfcheck.mjs": "2026-12-27T14:51:36.144Z",
   "tools/ship/flySurge-selfcheck.mjs": "2026-12-28T06:21:51.435Z",
-  "tools/ship/flyFlight-selfcheck.mjs": "2026-12-28T03:22:18.142Z"
+  "tools/ship/flyFlight-selfcheck.mjs": "2026-12-28T03:22:18.142Z",
+  "tools/ship/flyMeal-selfcheck.mjs": "2026-12-30T14:39:57.000Z",
+  "tools/ship/townAsk-selfcheck.mjs": "2026-12-30T14:39:57.000Z",
+  "tools/ship/townNews-selfcheck.mjs": "2026-12-30T14:39:57.000Z",
+  "tools/ship/townVoice-selfcheck.mjs": "2026-12-30T14:39:57.000Z"
  },
  "capAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": 20000,
@@ -13733,7 +13745,11 @@
   "tools/ship/strayFramesRun-selfcheck.mjs": 20000,
   "tools/ship/tileKey-selfcheck.mjs": 20000,
   "tools/ship/flySurge-selfcheck.mjs": 300000,
-  "tools/ship/flyFlight-selfcheck.mjs": 300000
+  "tools/ship/flyFlight-selfcheck.mjs": 300000,
+  "tools/ship/flyMeal-selfcheck.mjs": 60000,
+  "tools/ship/townAsk-selfcheck.mjs": 60000,
+  "tools/ship/townNews-selfcheck.mjs": 60000,
+  "tools/ship/townVoice-selfcheck.mjs": 60000
  },
  "finished": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": true,
@@ -17148,7 +17164,11 @@
   "tools/ship/strayFramesRun-selfcheck.mjs": true,
   "tools/ship/tileKey-selfcheck.mjs": true,
   "tools/ship/flySurge-selfcheck.mjs": true,
-  "tools/ship/flyFlight-selfcheck.mjs": true
+  "tools/ship/flyFlight-selfcheck.mjs": true,
+  "tools/ship/flyMeal-selfcheck.mjs": true,
+  "tools/ship/townAsk-selfcheck.mjs": true,
+  "tools/ship/townNews-selfcheck.mjs": true,
+  "tools/ship/townVoice-selfcheck.mjs": true
  },
  "crossings": {
   "brain/gunnerPolicy-selfcheck.mjs": 2,
@@ -20953,7 +20973,11 @@
   "tools/ship/strayFramesRun-selfcheck.mjs": 50,
   "tools/ship/tileKey-selfcheck.mjs": 499,
   "tools/ship/flySurge-selfcheck.mjs": 122460,
-  "tools/ship/flyFlight-selfcheck.mjs": 34993
+  "tools/ship/flyFlight-selfcheck.mjs": 34993,
+  "tools/ship/flyMeal-selfcheck.mjs": 45601,
+  "tools/ship/townAsk-selfcheck.mjs": 46815,
+  "tools/ship/townNews-selfcheck.mjs": 42499,
+  "tools/ship/townVoice-selfcheck.mjs": 48237
  },
  "serialAt": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "2026-12-26T20:40:11.469Z",
@@ -24270,7 +24294,11 @@
   "tools/ship/strayFramesRun-selfcheck.mjs": "2026-12-27T13:45:19.925Z",
   "tools/ship/tileKey-selfcheck.mjs": "2026-12-27T14:51:36.144Z",
   "tools/ship/flySurge-selfcheck.mjs": "2026-12-28T06:21:51.435Z",
-  "tools/ship/flyFlight-selfcheck.mjs": "2026-12-28T03:22:18.142Z"
+  "tools/ship/flyFlight-selfcheck.mjs": "2026-12-28T03:22:18.142Z",
+  "tools/ship/flyMeal-selfcheck.mjs": "2026-12-30T14:39:57.000Z",
+  "tools/ship/townAsk-selfcheck.mjs": "2026-12-30T14:39:57.000Z",
+  "tools/ship/townNews-selfcheck.mjs": "2026-12-30T14:39:57.000Z",
+  "tools/ship/townVoice-selfcheck.mjs": "2026-12-30T14:39:57.000Z"
  },
  "serialRing": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": [
@@ -39975,6 +40003,18 @@
   ],
   "tools/ship/flyFlight-selfcheck.mjs": [
    34993
+  ],
+  "tools/ship/flyMeal-selfcheck.mjs": [
+   45601
+  ],
+  "tools/ship/townAsk-selfcheck.mjs": [
+   46815
+  ],
+  "tools/ship/townNews-selfcheck.mjs": [
+   42499
+  ],
+  "tools/ship/townVoice-selfcheck.mjs": [
+   48237
   ]
  },
  "contended": {
@@ -43292,7 +43332,11 @@
   "tools/ship/strayFramesRun-selfcheck.mjs": false,
   "tools/ship/tileKey-selfcheck.mjs": false,
   "tools/ship/flySurge-selfcheck.mjs": false,
-  "tools/ship/flyFlight-selfcheck.mjs": false
+  "tools/ship/flyFlight-selfcheck.mjs": false,
+  "tools/ship/flyMeal-selfcheck.mjs": false,
+  "tools/ship/townAsk-selfcheck.mjs": false,
+  "tools/ship/townNews-selfcheck.mjs": false,
+  "tools/ship/townVoice-selfcheck.mjs": false
  },
  "kinds": {
   "ai-bridge/assetSync-perf-selfcheck.mjs": "loaded",
@@ -46712,7 +46756,11 @@
   "tools/ship/strayFramesRun-selfcheck.mjs": "alone",
   "tools/ship/tileKey-selfcheck.mjs": "alone",
   "tools/ship/flySurge-selfcheck.mjs": "alone",
-  "tools/ship/flyFlight-selfcheck.mjs": "alone"
+  "tools/ship/flyFlight-selfcheck.mjs": "alone",
+  "tools/ship/flyMeal-selfcheck.mjs": "alone",
+  "tools/ship/townAsk-selfcheck.mjs": "alone",
+  "tools/ship/townNews-selfcheck.mjs": "alone",
+  "tools/ship/townVoice-selfcheck.mjs": "alone"
  },
  "boxScale": {
   "2026-10-21T14:18:38.040Z": {

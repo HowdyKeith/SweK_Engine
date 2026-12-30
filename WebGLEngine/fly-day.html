@@ -70,6 +70,7 @@
   <span id="forageControls" style="display:none">
   <label>fly <select id="forageFly"></select></label>
   <label>day <input id="forageLife" type="number" min="0" max="199" value="0"></label>
+  <label><input id="forageMeal" type="checkbox" checked style="width:auto"> it tastes sugar and eats (stage 19d)</label>
   </span>
   <span id="chaseControls" style="display:none">
   <label>wiring <select id="chaseWiring"><option value="fly:medial">the fly's (front at the medial end)</option><option value="fly:lateral">the fly's (front at the lateral end)</option><option value="flat">no places (a switch)</option><option value="scrambled:1">places scrambled (seed 1)</option><option value="shuffled:3">targets shuffled (seed 3)</option><option value="sine">no circuit (a sine)</option><option value="none">no command</option></select></label>
@@ -93,6 +94,7 @@
   <label>day <input id="dayK" type="number" min="0" max="99" value="0"></label>
   <label>silence, in the chase <select id="dayChase"><option value="">nothing</option></select></label>
   <label>in forage <select id="dayForage"><option value="">nothing</option></select></label>
+  <label><input id="dayMeal" type="checkbox" checked style="width:auto"> in forage it tastes sugar and eats (stage 19d)</label>
   <label><input id="dayGf" type="checkbox" style="width:auto"> cut the Giant Fiber's output</label>
   <label>eyes <select id="dayEyes"><option value="one">one, the right (stage 8)</option><option value="both">both, with the circuit's direction (stage 10)</option></select></label>
   <label><input id="dayWalk" type="checkbox" checked style="width:auto"> the walk upwind, before forage (stage 11b)</label>
@@ -139,7 +141,9 @@
        Kenyon cells fire as the odour draws them, and its mushroom body (the male connectome's Kenyon-cell-to-output wiring, taught by its own dopamine neurons) decides once: land or turn away. Landing on
        the bad flower punishes it, and PPL1 teachers weaken the connections from the cells that fired; landing on the good one feeds it, through PAM teachers. After the 15th visit the meanings swap, and
        the fly is not told. The recovery round's fly can let its lessons fade, so it can relearn; with its recovery off it learns once and then avoids both. The walk between flowers is a plain rule (it
-       always goes to the other flower), and the smell has no plume: these are stand-ins, not fly circuits.</p>
+       always goes to the other flower), and the smell has no plume: these are stand-ins, not fly circuits. On the good flower it eats (stage 19d): its sugar cells fire, some 600 cells of the male's brain answer as they do in the whole of it, and its proboscis is out (the orange
+       stroke) while MN9, the motor neuron that reaches it out, fires. The fuller it is the less it tastes; how much less, and how fast it fills, are our numbers. The meal changes nothing about where it
+       lands. It never tastes bitter: with bitter the model of his brain runs away.</p>
     <p id="chaseText" style="display:none">The chase act: a second fly walks by, and the fly's target-tracking circuit turns it after the passer. The passer's bearing drives the 275 LC10a cells of
        the eye on its side (both eyes within 15 degrees of straight ahead), each at its place on the dendritic sheet; their connections onto AOTU019 and AOTU025, and those onto the steering neurons DNa02,
        carry the male connectome's synapse counts as weights; DNa02 right less left is the turn. Nothing was trained. The circuit sees the bearing 30 ms late, a delay chosen from flying flies' pursuits.
@@ -195,6 +199,7 @@ import * as P2 from "/brain/flyDayOrientPage.mjs";
 import * as W from "/brain/flyDayCompass.mjs";
 import * as P3 from "/brain/flyDayForagePage.mjs";
 import * as S3 from "/brain/flyDayForage.mjs";
+import * as ML from "/brain/flyMeal.mjs";
 import * as P4 from "/brain/flyDayChasePage.mjs";
 import * as S4 from "/brain/flyDayChase.mjs";
 import * as PW from "/brain/flyDayWholePage.mjs";
@@ -359,14 +364,17 @@ function fillForageFlies() {
   }
 }
 async function kitForage() { if (!forageKit) { stats.textContent = "loading the mushroom body's wiring and the committed flies..."; forageKit = await P3.loadKit(); } return forageKit; }
+// stage 19d (section 43): the kit with the sugar circuit, for a fly that eats; the circuit is fetched once
+let sugar = null; async function withMeal(kit, on) { if (!on) return kit; if (!sugar) { const r = await fetch("/" + ML.MEAL.file); if (!r.ok) throw new Error(`${ML.MEAL.file} answered ${r.status}`); sugar = ML.circuitOf(await r.json()); } return { ...kit, meal: sugar }; }
+const ateText = (m) => (m ? `\nits proboscis was out for ${(m.ate / 1000).toFixed(1)} s over ${m.meals.length} landings, and it ended ${Math.round(100 * m.full)} % full` : "");
 async function playForage() {
   stopped = false;
-  const kit = await kitForage(), fly = el("forageFly").value, k = Math.max(0, Math.min(199, Math.round(Number(el("forageLife").value) || 0))), seed = S3.DAY_FORAGE.lives[k];
+  const kit = await withMeal(await kitForage(), el("forageMeal").checked), fly = el("forageFly").value, k = Math.max(0, Math.min(199, Math.round(Number(el("forageLife").value) || 0))), seed = S3.DAY_FORAGE.lives[k];
   const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * S3.DAY_FORAGE.tickMs)) : null;
   const r = await P3.forageActOnPage({ kit, fly, lives: [seed], canvases, pace, stop: () => stopped }), x = r.lives[0];
   const half = (a, b) => { const V = x.visits.filter((v) => v.t >= a && v.t <= b), g = V.filter((v) => !v.bad), bd = V.filter((v) => v.bad); return `landed on ${g.filter((v) => v.go).length} of ${g.length} good visits and ${bd.filter((v) => v.go).length} of ${bd.length} bad ones`; };
   stats.textContent = x.early ? `stopped after ${x.ticks} ticks, ${x.visits.length} visits` : `day ${k} (seed ${seed}), ${fly}: return ${x.ret.toFixed(3)} over ${(x.ticks * S3.DAY_FORAGE.tickMs / 1000).toFixed(1)} s` +
-    `\nbefore the swap it ${half(0, S3.DAY_FORAGE.swapAt - 1)}\nafter it, ${half(S3.DAY_FORAGE.swapAt, S3.DAY_FORAGE.visits - 1)}`;
+    `\nbefore the swap it ${half(0, S3.DAY_FORAGE.swapAt - 1)}\nafter it, ${half(S3.DAY_FORAGE.swapAt, S3.DAY_FORAGE.visits - 1)}` + ateText(r.meals[0]);
 }
 async function measureForage() {
   const kit = await kitForage(); let done = 0;
@@ -473,7 +481,7 @@ const daySummary = (r) => {
   const o = r.orient, f = r.forage, t = r.threat, c = r.chase, lines = [];
   if (o && typeof o.orient === "number" && typeof o.home === "number") lines.push(`morning and evening: orient score ${o.orient.toFixed(3)}, home score ${o.home.toFixed(3)}`);
   if (r.walk) lines.push("the walk upwind: " + WD.walkWords(r.walk));   // stage 11b
-  if (f) lines.push(`forage: landed ${f.visits.map((v) => (v.go ? "1" : "0")).join("")}, return ${f.ret.toFixed(3)}`);
+  if (f) lines.push(`forage: landed ${f.visits.map((v) => (v.go ? "1" : "0")).join("")}, return ${f.ret.toFixed(3)}${ateText(r.meal).replace("\n", "; ")}`);
   if (t && t.eyes === "both") lines.push(bothWords(t));   // stage 10
   else if (t) lines.push(`the threat: ${t.spikes.length} Giant Fiber spikes, ` + (t.takeoffFrame !== null ? `jumped at ${t.takeoffFrame * 10} ms` : "no jump"));
   if (c) lines.push(`the chase: the passer in front on ${c.scores.inFront} of ${c.scores.scored} scored ticks (${(100 * c.scores.inFront / c.scores.scored).toFixed(1)}%)`);
@@ -483,7 +491,7 @@ const daySummary = (r) => {
 };
 async function playDay() {
   stopped = false;
-  const kit = await dayKit(), k = Math.max(0, Math.min(99, Math.round(Number(el("dayK").value) || 0))), ch = el("dayChase").value, fo = el("dayForage").value;
+  const kit = await withMeal(await dayKit(), el("dayMeal").checked), k = Math.max(0, Math.min(99, Math.round(Number(el("dayK").value) || 0))), ch = el("dayChase").value, fo = el("dayForage").value;
   const lesion = { chase: ch ? LS.CHASE_CLASSES[ch] : [], forage: fo ? forageClasses[fo] : [], gfCut: el("dayGf").checked };
   const slow = Number(el("slow").value), pace = slow > 0 ? () => new Promise((r) => setTimeout(r, slow * 10)) : null;
   const named = [ch && "the chase's " + ch, fo && "forage's " + fo, lesion.gfCut && "the Giant Fiber's output"].filter(Boolean);
