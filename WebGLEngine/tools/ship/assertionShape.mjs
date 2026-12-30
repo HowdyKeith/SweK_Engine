@@ -1203,7 +1203,7 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-30 (solid buildings and their gate). Read off the gate.
     // 2026-12-30 (tag in Avatar Town and its gate). Read off the gate.
     gates: 3501, usesOk: 3466, definesOk: 3310, importsOk: 0,
-    distinctDefinitions: 89, nameFirst: 3193, condFirst: 101, unknownSignature: 172,
+    distinctDefinitions: 92, nameFirst: 3193, condFirst: 101, unknownSignature: 172,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([
