@@ -14,7 +14,7 @@
   #c { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
   .card { background:#101a28e8; border:1px solid #2d425f; border-radius:11px; } #top { position:absolute; left:12px; top:12px; padding:9px 12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; max-width:calc(100vw - 24px); } #top label { color:#b5c6dc; display:flex; gap:5px; align-items:center; }
   input,select,button { font:inherit; color:#eaf1fb; background:#1b2a40; border:1px solid #3a5273; border-radius:7px; padding:6px 10px; } button { cursor:pointer; } button:disabled { opacity:.5; cursor:default; } button[aria-pressed=true] { border-color:#ff8a8a; } :focus-visible { outline:2px solid #ffd479; outline-offset:1px; }
-  #say { position:absolute; left:50%; bottom:26px; transform:translateX(-50%); padding:8px 14px; width:max-content; max-width:min(560px,92vw); text-align:center; } #talk { position:absolute; left:50%; bottom:22px; transform:translateX(-50%); width:min(560px,94vw); padding:12px; } #talk form { display:flex; gap:7px; } #words { flex:1; min-width:0; } #with { color:#b5c6dc; margin-bottom:7px; display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  #say { position:absolute; left:50%; bottom:26px; transform:translateX(-50%); padding:8px 14px; width:max-content; max-width:min(560px,92vw); text-align:center; } #talk { position:absolute; left:50%; bottom:22px; transform:translateX(-50%); width:min(560px,94vw); padding:12px; } #talk form { display:flex; gap:7px; } #words { flex:1; min-width:0; } #known { margin-top:7px; font-size:13px; color:#b5c6dc; } #known summary { cursor:pointer; padding:4px 0; } #known p { margin:5px 0; } #known label { display:flex; gap:7px; align-items:center; margin:6px 0; } #known details[open] { max-height:34vh; overflow:auto; } .fact { display:flex; justify-content:space-between; gap:8px; align-items:center; } .fact button { flex:none; } #with { color:#b5c6dc; margin-bottom:7px; display:flex; justify-content:space-between; gap:8px; align-items:center; }
   .bubble { position:absolute; transform:translate(-50%,-100%); max-width:280px; padding:7px 11px; background:#fdfefe; color:#152131; border-radius:12px; pointer-events:none; } .bubble b { display:block; font-size:12px; color:#54708f; } .tag { position:absolute; transform:translate(-50%,-100%); font-weight:600; color:#fff; text-shadow:0 1px 4px #0009; pointer-events:none; }
   #pad { position:absolute; left:20px; bottom:20px; width:120px; height:120px; border-radius:50%; background:#101a2888; border:1px solid #ffffff44; touch-action:none; display:none; } #away { position:absolute; inset:0; background:#0b1220; display:flex; flex-direction:column; z-index:5; } #away iframe { flex:1; border:0; width:100%; } #away .bar { display:flex; gap:9px; align-items:center; padding:8px 12px; flex-wrap:wrap; } #away .bar b { flex:1; } #what { padding:10px 14px; border-top:1px solid #2d425f; max-height:38vh; overflow:auto; } #what form { display:flex; gap:7px; margin-top:8px; } #ask { flex:1; min-width:0; }
   #guests { position:absolute; left:12px; top:var(--under,64px); padding:12px; width:min(390px,calc(100vw - 24px)); z-index:3; max-height:calc(100vh - var(--under,64px) - 12px); overflow:auto; } #guests p { margin:0 0 8px; color:#b5c6dc; } #guests label { display:flex; gap:7px; align-items:center; margin-bottom:8px; } #guests input { flex:1; min-width:0; } #hello { position:absolute; right:12px; bottom:var(--over,84px); max-width:calc(100vw - 24px); padding:8px; display:flex; gap:6px; z-index:2; } #hi { min-width:0; } @media (max-width:900px) { #top a { display:none; } }
@@ -40,7 +40,7 @@
 <div id="guests" class="card" hidden></div><form id="hello" class="card" hidden><input id="hi" maxlength="200" placeholder="Say something to your friends" aria-label="Say something to your friends" autocomplete="off"><button>Say</button></form>
 <aside id="lab" class="card" aria-label="The physics lab's yard" hidden></aside><aside id="myhome" class="card" aria-label="My home" hidden></aside><aside id="show" class="card" aria-label="The big screen" hidden></aside><aside id="myroom" class="card" aria-label="Your room" hidden></aside><aside id="mymoves" class="card" aria-label="My moves" hidden></aside><aside id="film" class="card" aria-label="Your camera" hidden></aside>
 <div id="say" class="card" role="status">Loading the town&hellip;</div>
-<div id="talk" class="card" hidden><div id="with"><span></span><button id="bye" type="button">Leave</button></div><form><input id="words" type="text" maxlength="400" autocomplete="off" aria-label="Say something" /><button id="mic" type="button" aria-pressed="false" aria-label="Say it out loud" title="Say it out loud">&#127908;</button><button id="send">Say</button></form></div>
+<div id="talk" class="card" hidden><div id="with"><span></span><button id="bye" type="button">Leave</button></div><form><input id="words" type="text" maxlength="400" autocomplete="off" aria-label="Say something" /><button id="mic" type="button" aria-pressed="false" aria-label="Say it out loud" title="Say it out loud">&#127908;</button><button id="send">Say</button></form><div id="known"></div></div>
 <div id="pad" aria-hidden="true"><i></i></div>
 <div id="away" hidden><div class="bar"><b></b><button id="explain" type="button">What is this?</button><button id="home" type="button">Back to town</button></div><iframe title="Somewhere else"></iframe><div id="what" hidden><div role="status"></div><form><input id="ask" maxlength="300" placeholder="Ask about it" aria-label="Ask about it" autocomplete="off"><button>Ask</button></form></div></div>
 <script type="module">
@@ -70,10 +70,10 @@ import { createTownHeadset } from "/ui/townHeadset.mjs"; import { createFriendHa
 import { tour, factsFor, screenOf, screenFacts, sayScreen } from "/ui/guide.mjs";
 import { rigLook, feelingRgb } from "/ui/avatarFeelings.mjs";
 import { askAi, SYSTEM, PROVIDERS } from "/ui/aiFeeling.mjs";
-import { createMind } from "/ui/avatarMind.mjs";
+import { createMind } from "/ui/avatarMind.mjs"; import { createTownMinds, mountTownMinds } from "/ui/townMinds.mjs";   // 2026-12-30 -- Ada and Bo remember you
 import { wearVoice } from "/ui/avatarChat.mjs";
 import { castOf } from "/ui/duet.mjs";
-import { pickEar, hear } from "/ui/talkAloud.mjs";
+import { pickEar, hear } from "/ui/talkAloud.mjs"; import { isYes, isNo } from "/ui/avatarActions.mjs";
 import { createTextMouth } from "/ui/mouthLevel.mjs";
 import "/ui/kpopFavorites.js";
 import { readSlots, readFavorites, slotModes } from "/ui/avatarFavorites.js";
@@ -128,8 +128,9 @@ $("me").onchange = () => { become($("me").value); $("c").focus(); };
 let cast = null; try { cast = castOf(JSON.parse(keep("swek.duet.cast"))); } catch (e) { cast = castOf(null); }
 let person = null; const folk = []; const tagOf = (cls, text) => { const d = document.createElement("div"); d.className = cls; d.textContent = text; document.body.append(d); return d; };
 async function people() {
-    const g = person = await loader.loadAsync("/vendor/emotes/pack/Emotes.glb"); cast.forEach((c, i) => { const b = bodyOf(g, { copy: true, tint: i ? 0x9cc4ff : 0xffd9ae }); Object.assign(b, Town.HOMES[i], { who: i, name: c.name, about: c.about, lines: [], met: false, tag: tagOf("tag", c.name), bubble: null }); b.head = Math.atan2(-b.x, -b.z); folk.push(b); });
+    const g = person = await loader.loadAsync("/vendor/emotes/pack/Emotes.glb"); cast.forEach((c, i) => { const b = bodyOf(g, { copy: true, tint: i ? 0x9cc4ff : 0xffd9ae }); Object.assign(b, Town.HOMES[i], { who: i, name: c.name, about: c.about, asked: null, met: false, tag: tagOf("tag", c.name), bubble: null }); b.head = Math.atan2(-b.x, -b.z); folk.push(b); });
 }
+const minds = createTownMinds({ store: localStorage, mind, names: cast.map((c) => c.name) }), known = mountTownMinds({ host: $("known"), minds });   // what each of them knows of you, and the small panel that shows it
 let beside = null, talking = null, busy = false, ear = null, cut = null;
 function bubble(b, text) { if (b.bubble) b.bubble.remove(); b.bubble = null; if (!text) return; b.bubble = tagOf("bubble", ""); const n = document.createElement("b"); n.textContent = b.name; b.bubble.append(n, text); }
 /** Says a line: with a voice when there is one, and for as long as it takes to read when not. */
@@ -143,13 +144,21 @@ function speak(b, text) {
         ownVoice.say(text, { onLevel: (v) => { b.open = v; }, onEnd: end, out: () => { if (over || !room) return null; echo.hold(b); return echo.door(b); } }).then((s) => { if (room) echo.voice(!!s); if (!s) { if (over) return; clearTimeout(limit); limit = setTimeout(end, 900 + text.length * 62); return plain(); } if (over) return s.stop(); const was = cut; cut = () => { s.stop(); if (was) was(); }; });
     });
 }
-const systemFor = (b) => `You are ${b.name}. ${b.about} You live in a small town with a fountain, some shops and a few trees, and ${folk[1 - b.who].name} is your friend and neighbour. ${mind.now.keep && mind.now.you ? mind.now.you : "A visitor"} has walked up to you and you are talking, face to face. ` + SYSTEM;
-function greet(b) { talking = b; $("talk").hidden = false; $("say").hidden = true; $("with").firstChild.textContent = "Talking with " + b.name; data.with = b.name; if (!b.met) { b.met = true; b.look("warm", "wave"); bubble(b, "Hello there!"); } $("words").focus(); }
+const systemFor = (b) => `You are ${b.name}. ${b.about} You live in a small town with a fountain, some shops and a few trees, and ${folk[1 - b.who].name} is your friend and neighbour. ${mind.now.keep && mind.now.you ? mind.now.you : "A visitor"} has walked up to you and you are talking, face to face. When they plainly ask for a lamp in "My home" to be switched, dimmed or coloured, that is done for them before you hear of it; so if they ask what you can do, they can say "dim the living room". Never say that you have switched anything. ` + minds.system(b.who) + SYSTEM;
+function greet(b) { talking = b; $("talk").hidden = false; $("say").hidden = true; $("with").firstChild.textContent = "Talking with " + b.name; data.with = b.name; known.show(b.who); b.asked = null; if (!b.met) { b.met = true; b.look("warm", "wave"); const you = minds.you(); bubble(b, minds.knows(b.who) ? `Hello again${you ? ", " + you : ""}!` : `Hello${you ? ", " + you : " there"}!`); } $("words").focus(); }
 function leave() { if (!talking) return; const b = talking; talking = null; if (ear) ear.abort(); if (cut) cut(); $("talk").hidden = true; data.with = ""; b.look(null, null); setTimeout(() => { if (talking !== b) bubble(b, null); }, 1500); $("c").focus(); }
+/** Was it about a lamp, or the yes to one? Then no AI is asked. */
+async function lamps(b, text) {
+    let does = null; const was = b.asked; b.asked = null; if (was && isYes(text)) does = was; else if (was && isNo(text)) does = { say: "All right, I leave it." }; else try { does = house ? await house.heard(text) : null; } catch (e) { does = { say: "I could not reach the lamps: " + e.message }; }
+    if (!does) return false; const line = async (t, look) => { data.said = t; if (talking !== b) return bubble(b, null); b.look(look, null); await speak(b, t); };
+    if (does.ask && does !== was) { b.asked = does; busy = false; $("send").disabled = $("mic").disabled = false; await line(does.ask, "unsure"); return true; }
+    const done = does.go ? does.go().catch((e) => "That did not work: " + e.message) : null; await line(does.say, "warm"); if (done) { const t = await done; await line(t, /^Done/.test(t) ? "warm" : "deflated"); } busy = false; $("send").disabled = $("mic").disabled = false; return true;
+}
 async function tell(text) {
-    text = text.trim(); const b = talking; if (!text || !b || busy) return; busy = true; iSaid(text); $("send").disabled = $("mic").disabled = true; if (cut) cut(); bubble(b, "\u2026"); const so = b.lines.slice(-8).map((l) => `Visitor: ${l.you}\nYou: ${l.ai}`).join("\n");
+    text = text.trim(); const b = talking; if (!text || !b || busy) return; busy = true; iSaid(text); $("send").disabled = $("mic").disabled = true; if (cut) cut(); bubble(b, "\u2026"); if (await lamps(b, text)) return;
+    const so = minds.lines(b.who).map((l) => `Visitor: ${l.you}\nYou: ${l.ai}`).join("\n");
     const p = $("ai").value, r = await askAi((so ? "So far:\n" + so + "\n\n" : "") + `Visitor: ${text}\n\nYour answer:`, { provider: p, model: p === "ollama" ? keep("voxelengine.sttOllamaModel") || undefined : undefined, system: factsFor(text, await pages()) + systemFor(b), emit() {} });
-    busy = false; $("send").disabled = $("mic").disabled = false; if (r.ok) b.lines.push({ you: text, ai: r.text }); data.said = r.ok ? r.text : "\u26a0"; if (talking !== b) return bubble(b, null);
+    busy = false; $("send").disabled = $("mic").disabled = false; if (r.ok) { minds.said(b.who, text, r.text, r.remember); if (talking) known.show(talking.who); } data.said = r.ok ? r.text : "\u26a0"; if (talking !== b) return bubble(b, null);
     if (!r.ok) { bubble(b, null); $("with").firstChild.textContent = b.name + " cannot answer: " + r.error; return; } $("with").firstChild.textContent = "Talking with " + b.name; b.look(r.feeling, r.move); await speak(b, r.text);
 }
 $("talk").querySelector("form").onsubmit = (e) => { e.preventDefault(); const t = $("words").value; if (busy) return; $("words").value = ""; tell(t); }; $("bye").onclick = leave;

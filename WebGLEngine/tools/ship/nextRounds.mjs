@@ -7276,7 +7276,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-voice-chat",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "TAKEN by claude/next-rounds, 2026-12-30.",
         what: "Friends in Avatar Town talk to each other by voice, louder the closer they stand, and somebody in the headset can talk to Ada and Bo as well.",
         how: "Today friends type to each other (ui/townFriends.mjs, ai-bridge/routes/town.js), and typing is out of a headset's reach (ui/townHeadset.mjs says so). ui/screenLink.mjs already carries a picture with its sound straight from page to page, with a slower way through SweK where that is blocked: carry a microphone the same way, one to each friend. Give each voice a place in the town with the Web Audio panner and let it fade with distance. Ada and Bo listen through ui/talkAloud.mjs, which the chat's microphone button uses. The microphone is off until its owner turns it on, everybody can see whose is on, and one press ends it.",
         why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
@@ -7311,7 +7311,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-folk-remember-and-work-lamps",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "DONE 2026-12-30 on claude/next-rounds: world/townAsk.mjs, ui/townMinds.mjs. Never tried with a real lamp.",
         what: "Ada and Bo in Avatar Town remember you between visits, and work your real lamps when you ask: \"Ada, dim the living room\".",
         how: "Neither happens today. The avatar in the SweK chat has both patterns: ui/avatarMind.mjs keeps what was said (the owner sees it and can take it out), and ui/avatarActions.mjs turns a wish into one thing off a closed list. Lamps go through what the home wall already uses (world/townHome.mjs, ui/townHome.mjs), with its rules kept: locks, garage doors and alarms never appear, heaters ask twice, friends only where the owner has ticked it.",
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",
@@ -7325,7 +7325,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-news-on-tv",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "TAKEN by claude/next-rounds, 2026-12-30.",
         what: "Ada and Bo read the news on Town TV: the latest release, the last test run and the weather.",
         how: "ui/townLines.mjs holds what they say and ui/townShow.mjs the programme; a news item is one more. The facts come from the engine's own records (docs/CHANGELOG.md, the last test run, /weather/forecast) and are filled into written lines, so that it needs no AI and invents nothing. On YouTube or Twitch, leave out the place the weather is for, and machines' names.",
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",

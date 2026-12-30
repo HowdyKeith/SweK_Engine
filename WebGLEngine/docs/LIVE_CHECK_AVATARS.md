@@ -172,3 +172,11 @@ Nothing here has ever reached YouTube or Twitch: a pretended service took the pi
 - [ ] Do the same with **Town TV**, put another window in front of the browser, and leave it for half an hour. Note whether YouTube ever says that the picture comes too slowly.
 - [ ] Pull the network cable for a minute. The sign goes back to "Calling YouTube…", and it comes back by itself within a minute and a half of your plugging it in.
 - [ ] Press **Stop showing it live**: it ends on YouTube too. If you do not want the key kept on this computer, open the form again and press **Forget it**.
+
+## 20. Ask Ada for your lamps, and see what she remembers, in Avatar Town, about 10 minutes
+It was tried with pretend lamps and a stand-in for the AI only.
+- [ ] With your own lamps on the wall of "My home" (section 14), walk up to Ada, press Enter and say or type **dim the living room**, with the name of a room of yours. The lamps dim, and she says "Done" only when they have.
+- [ ] Try your own words for five or six lamps. Write down every sentence that she took wrongly, or took for talk.
+- [ ] Ask her to switch off something that is under a red cover on the wall. She asks first; say **no**, then try again and say **yes**.
+- [ ] Tell her something about yourself, with a real AI chosen. Open **What Ada remembers** under the talk: is it there, and is it right? Reload the page and go back to her: she says "Hello again".
+- [ ] Take one memory out with its cross. Ask Bo what he knows of you: he knows only what you told him.

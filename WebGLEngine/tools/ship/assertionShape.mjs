@@ -1191,8 +1191,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-27 (the rain garden at real speed): +2 gates, since720's, one of them with a helper that waits. Read off recordDrift and the gate.
     // 2026-12-29 (the rain garden's last commits joined to the combined version): gates 3485 -> 3488, usesOk 3450 -> 3453, definesOk 3298 -> 3301, distinctDefinitions 87 -> 89, nameFirst 3182 -> 3184, unknownSignature 167 -> 168. Read off the gate.
     // 2026-12-29 (the flying fly's page and stage 19c's tools): gates 3488 -> 3490, usesOk 3453 -> 3455, unknownSignature 168 -> 170. Read off the gate.
-    gates: 3490, usesOk: 3455, definesOk: 3301, importsOk: 0,
-    distinctDefinitions: 89, nameFirst: 3184, condFirst: 101, unknownSignature: 170,
+    // 2026-12-29 (townAsk and townMinds: Ada and Bo remember you and work your lamps): gates 3490 -> 3491, usesOk 3455 -> 3456, definesOk 3301 -> 3302, nameFirst 3184 -> 3185. Read off the gate.
+    gates: 3491, usesOk: 3456, definesOk: 3302, importsOk: 0,
+    distinctDefinitions: 89, nameFirst: 3185, condFirst: 101, unknownSignature: 170,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

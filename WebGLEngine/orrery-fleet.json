@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "8b4ef9111b5e310ce1bf8a6636f30bff5d519376",
+ "head": "7011f21be53e0f410c24d29b136a23adc77a0db3",
  "bodies": {
   "abyssal-garden": [
    {
@@ -197,7 +197,7 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 80140,
+    "bytes": 82429,
     "sha": "5f6106c89e1a52b38af31ea947b472d92279c309"
    },
    {
@@ -791,7 +791,7 @@
    {
     "path": "server.html",
     "bytes": 987632,
-    "sha": "1cee2165fa42e65b609f36128667581b7d5824f4"
+    "sha": "4029405b5fd86415570b51b30c6c60790c4a8796"
    },
    {
     "path": "tools/ship/artifactWeight.mjs",
@@ -1101,8 +1101,8 @@
    },
    {
     "path": "rain-garden-flight.html",
-    "bytes": 14717,
-    "sha": null
+    "bytes": 14784,
+    "sha": "35ddacb944631ae4d9a5e9d17d5d9823c62aff58"
    },
    {
     "path": "rain-garden.html",
@@ -1781,7 +1781,7 @@
    },
    {
     "path": "avatar-town.html",
-    "bytes": 80140,
+    "bytes": 82429,
     "sha": "5f6106c89e1a52b38af31ea947b472d92279c309"
    },
    {
@@ -2182,7 +2182,7 @@
    {
     "path": "server.html",
     "bytes": 987632,
-    "sha": "1cee2165fa42e65b609f36128667581b7d5824f4"
+    "sha": "4029405b5fd86415570b51b30c6c60790c4a8796"
    },
    {
     "path": "shipavatar.html",
