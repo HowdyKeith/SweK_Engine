@@ -67,3 +67,35 @@ These were seen before registering, and the round was chosen from them. Six have
 **What it will not say.** Rocks with two escorts or two ships; the numbers the page sets now, which were flown among the rocks in practice only; another field than the page's; the navigation layer; a hand in some of the guns only; other sights; or the page's other options.
 
 **Cost:** 12288 fights, about half an hour in four parallel shares. The tool will be `tools/ship/battleshipRocksAlone.mjs`. Its output, `brain/rig-results/battleship-rocks-alone.json`, is committed unread, then read once with `--read`.
+
+## RESULT (2026-12-30, read once with `--read`; the record was committed unread)
+
+**Valid:** 12288 fights, each seed and arm once. Before the round, seed 15 and practice fights of seeds 21-26 and 33 were flown with this tool, in and beside its gate.
+
+1. **NOT SHOWN** that all twelve are fair. Ten are. RULE-SHIPPED10 and FIX-PD10 are not: in the swarm the ship wins 21 and 22 of 256, where 24 are needed. All else in the two passes.
+2. **FOUR FIGHTS IN FIVE HAVE A WINNER.** The most without one is 101 of 1024, RULE-SHIPPED10.
+
+Wins of 256 from bow, beam, stern and swarm, and of 1024 in all; the least is the fewest either side has from one start:
+
+| setup | the ship | the attackers | no winner | least | attackers a rock took, of 100 | median | fair |
+|---|---|---|---|---|---|---|---|
+| RULE-PD10 | 196, 102, 170, 24: 492 | 59, 154, 86, 232: 531 | 1 | 24 | 19 | 21 s | yes |
+| RULE-MIX9 | 210, 134, 194, 58: 596 | 45, 120, 62, 197: 424 | 4 | 45 | 19 | 22 s | yes |
+| RULE-LEAGUE8 | 190, 123, 182, 37: 532 | 66, 133, 74, 219: 492 | 0 | 37 | 19 | 21 s | yes |
+| RULE-SHIPPED10 | 151, 95, 154, 21: 421 | 68, 141, 66, 227: 502 | 101 | 21 | 20 | 23 s | **no** |
+| FIX-PD10 | 182, 91, 160, 22: 455 | 70, 163, 94, 234: 561 | 8 | 22 | 19 | 20 s | **no** |
+| FIX-MIX9 | 208, 127, 190, 53: 578 | 48, 128, 66, 203: 445 | 1 | 48 | 19 | 22 s | yes |
+| FIX-LEAGUE8 | 189, 112, 180, 45: 526 | 67, 142, 75, 211: 495 | 3 | 45 | 19 | 21 s | yes |
+| FIX-SHIPPED11 | 199, 130, 188, 56: 573 | 57, 126, 68, 200: 451 | 0 | 56 | 19 | 22 s | yes |
+| GPU-PD9 | 211, 134, 194, 61: 600 | 41, 119, 55, 195: 410 | 14 | 41 | 20 | 23 s | yes |
+| GPU-MIX9 | 196, 115, 173, 51: 535 | 58, 140, 78, 205: 481 | 8 | 51 | 19 | 22 s | yes |
+| GPU-LEAGUE8 | 173, 102, 164, 35: 474 | 83, 154, 92, 221: 550 | 0 | 35 | 19 | 21 s | yes |
+| GPU-SHIPPED11 | 196, 109, 181, 34: 520 | 60, 147, 75, 222: 504 | 0 | 34 | 19 | 21 s | yes |
+
+- **The margins.** RULE-PD10 passes exactly at the limit, 24 in the swarm. The other nine that pass have at least 34 from every start.
+- **The starts are far apart,** as in practice: in all the ship wins 2301 of 3072 from the bow, 2130 from the stern, 1374 from the beam and 497 in the swarm.
+- **The rocks** took 19.3 of 100 attackers: 28 from the bow, 15 from the beam, 29 from the stern and 5 in the swarm.
+
+**Expectations against the result:** reading 1, at 15, did not come. At least ten of the twelve, at 70, at least eight, at 95, reading 2, at 97, and the rocks taking 15 to 21 of 100 attackers, at 90, came.
+
+**What follows, as written before:** it is proposed that the page sets the ten when the rocks are on, with one ship and no escort, RULE-PD10 among them with its margin said. For RULE-SHIPPED10 and FIX-PD10 no number is known: the page keeps what it sets, or sets another after a round. Nine passed for both in practice, with 3 and 4 of 32 at the least. It is Keith's call. The page is not changed.
