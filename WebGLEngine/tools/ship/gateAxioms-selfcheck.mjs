@@ -135,7 +135,9 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // 2026-12-30: flyVisit starts two bridges of this tree and two small servers, all on 127.0.0.1 and 127.0.0.2; evil.example in it is only what a refused page says of itself, and is never dialled.
         "tools/ship/flyVisit-selfcheck.mjs",
         // 2026-12-30: cityStore asks a small server of its own on 127.0.0.1; the map servers named in it are answered by a stand-in, and are never dialled.
-        "tools/ship/cityStore-selfcheck.mjs"]);
+        "tools/ship/cityStore-selfcheck.mjs",
+        // 2026-12-30: townDoor asks a small server of its own on 127.0.0.1, with stand-in lamps behind it.
+        "tools/ship/townDoor-selfcheck.mjs"]);
     const reachOut = net.filter((f) => !LOOPBACK_ONLY.includes(f));
     ok("!! very few gates reach the NETWORK, which is what makes the suite runnable anywhere",
        reachOut.length < 20,
@@ -258,6 +260,8 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // UNNUMBERED (2026-12-24, the real fly, docs/fly-real.md): fly-real.html draws the fly in WebGL2. The page gate reads its canvas back and counts its drawing orders (software, everywhere); the cost gate times its pictures, on the rig's card where
         // hardwareLadder.mjs climbs to one and in software elsewhere, as reference readings only. Both skip by name without a browser.
         "tools/ship/flyRealRun-selfcheck.mjs", "tools/ship/flyRealCost-selfcheck.mjs",
+        // UNNUMBERED (2026-12-30): the notice board of Avatar Town. avatar-town.html is opened twice in headless Chromium, and the 2D canvases the notes are written on are read back, to hold that Town TV sees not one word; --pure needs no browser.
+        "tools/ship/townDoor-selfcheck.mjs",
     ]);
     const gpuNow = [...byGate.entries()].filter(([, h]) => h.includes("gpu")).map(([f]) => f).sort();
     const arrived = gpuNow.filter((g) => !GPU_GATES.includes(g));
