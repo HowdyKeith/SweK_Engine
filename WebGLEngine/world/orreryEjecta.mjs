@@ -668,6 +668,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "render/flyRealLook.mjs",
         // 2026-12-30 -- TWO ARRIVALS (recorded by me, not on Keith's direction): the page that shows your own town, house by house, and the gate of the town it draws.
         "my-town.html",
+        // 2026-12-30 (real weather, fire and ice in Avatar Town): by name, off the gate.
+        "tools/ship/townReact-selfcheck.mjs",
         "tools/ship/townFromMap-selfcheck.mjs", "tools/ship/townVisit-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
