@@ -524,6 +524,10 @@ export const RECORDED = Object.freeze({
         "tools/flyGfJumpFetch.mjs",
         "tools/flyGfTwoStepFetch.mjs",
         "tools/flyTasteFetch.mjs",
+        // 2026-12-30 -- stage 19d's registered run and its one reader, likewise; its gate is tools/ship/flyMeal-selfcheck.mjs. By name, by me.
+        "tools/flyMealRun.mjs",
+        // 2026-12-30 -- stage 19c's registered run and its one reader, a command typed at a prompt, made once: what it exports is there for its own gate, tools/ship/flyTasteLoop-selfcheck.mjs. By name, by me.
+        "tools/flyTasteLoop.mjs",
         "tools/flyTasteRun.mjs",
         "tools/flyWindAntFetch.mjs",
         "tools/flyWindWalkRun.mjs",
@@ -1130,6 +1134,7 @@ export const RECORDED = Object.freeze({
         "tools/flyGfTwoStepFetch.mjs",
         "tools/flyGfTwoStepSweep.mjs",
         "tools/flyTasteFetch.mjs",
+        "tools/flyTasteLoop.mjs",   // 2026-12-30: as in orphanUtils above
         "tools/flyTasteRun.mjs",
         "tools/flyTasteSweep.mjs",
         "tools/flyWindAntFetch.mjs",

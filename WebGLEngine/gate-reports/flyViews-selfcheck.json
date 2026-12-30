@@ -1,0 +1,42 @@
+{
+ "gate": "tools/ship/flyViews-selfcheck.mjs",
+ "at": "2026-12-30",
+ "tables": [
+  {
+   "title": "The fly from outside: how far each foot goes in 1.2 s of walking",
+   "columns": [
+    "foot",
+    "body units"
+   ],
+   "rows": [
+    [
+     "claw_T1_left",
+     0.784
+    ],
+    [
+     "claw_T2_left",
+     0.627
+    ],
+    [
+     "claw_T3_left",
+     0.818
+    ],
+    [
+     "claw_T2_right",
+     0.809
+    ],
+    [
+     "claw_T3_right",
+     0.634
+    ],
+    [
+     "claw_T1_right, which holds the gun",
+     0.083
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "notes": [],
+ "skipped": []
+}

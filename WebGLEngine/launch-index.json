@@ -23,7 +23,7 @@
  "counts": {
   "page": 557,
   "demo": 49,
-  "builtin": 39
+  "builtin": 40
  },
  "entries": [
   {
@@ -4935,6 +4935,14 @@
    "id": "wildlife",
    "display": "WILDLIFE — Ambient Critters",
    "href": "/?go=wildlife",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "builtin",
+   "id": "living_fly",
+   "display": "A FLY LIVES HERE — Eyes, Wings And A Jump",
+   "href": "/?go=living_fly",
    "section": null,
    "collision": false
   },

@@ -325,7 +325,9 @@ export function wasmDoors({ root = ENG, files = null, compilers = null } = {}) {
     const live = !files && grepFiles(root, [...new Set(comp.map(needle))]);
     const fl = (live ? live.map((p) => ({ path: p, text: textOf(p) })) : (files || treeFiles(root))).filter((f) => /\.(c?js|mjs)$/.test(f.path));
     const byBase = new Map();
-    for (const p of comp) { const b = path.basename(p); if (!byBase.has(b)) byBase.set(b, []); byBase.get(b).push(p); }
+    // 2026-12-30 -- a GATE that compiles wasm is no glue: it runs as its own process, and its exit is its own (it is among the compilers and held there). Naming one, as gateSweep.mjs's ledger does, opens no door;
+    // it had made 26 gates that only read the ledger look like users of wasm
+    for (const p of comp.filter((q) => !/-selfcheck\.mjs$/.test(q))) { const b = path.basename(p); if (!byBase.has(b)) byBase.set(b, []); byBase.get(b).push(p); }
     const doors = [];
     for (const f of fl) {
         if (![...byBase.keys()].some((b) => f.text.includes(b))) continue;        // cheap: no compiler's name, no door
