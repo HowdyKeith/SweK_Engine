@@ -41,7 +41,7 @@ export function plan(text, lamps) {
     let to = want.length ? lamps.filter(fits) : spoken ? lamps.slice() : []; const said = lamps.filter((l) => words(l.name).join(" ") === left.filter((w) => !["the", "my", "our"].includes(w)).join(" "));
     if (said.length) to = said;   // called by its whole name
     else if (kinds.length) { const k = to.filter((l) => kinds.includes(l.kind) || (l.kind !== "light" && kinds.some((q) => words(l.name).some((w) => KINDS[q].test(w))))); to = k; }
-    else if (to.some((l) => l.kind === "light") && v.act !== "run" && !want.some((w) => /^(tv|radio)$/.test(w))) to = to.filter((l) => l.kind === "light");   // "the living room" is its lamps
+    else if (!/\beverything\b/i.test(t) && to.some((l) => l.kind === "light") && v.act !== "run" && !want.some((w) => /^(tv|radio)$/.test(w))) to = to.filter((l) => l.kind === "light");   // "the living room" is its lamps
     if (!to.length) return spoken || (v.act === "level" && want.length && v.at !== undefined) ? { say: !lamps.length ? "I can't see any lamps here." : want.length ? `I can't find "${want.join(" ")}" among the lamps here.` : "I can't find that among the lamps here." } : null;
     if (!want.length && !many && !said.length && to.length > 1 && v.act !== "tell") return { say: `Which one? There is ${list(to.slice(0, 4).map((l) => l.name))}${to.length > 4 ? " and more" : ""}.` };
     if (v.act === "tell") return { say: to.length > 4 ? `${to.filter((l) => l.on && l.here).length} of ${to.length} are on.` : to.map((l) => `${l.name}: ${sayLamp(l)}.`).join(" ") };

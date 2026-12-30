@@ -180,3 +180,8 @@ It was tried with pretend lamps and a stand-in for the AI only.
 - [ ] Ask her to switch off something that is under a red cover on the wall. She asks first; say **no**, then try again and say **yes**.
 - [ ] Tell her something about yourself, with a real AI chosen. Open **What Ada remembers** under the talk: is it there, and is it right? Reload the page and go back to her: she says "Hello again".
 - [ ] Take one memory out with its cross. Ask Bo what he knows of you: he knows only what you told him.
+
+## 21. The news on Town TV, about 5 minutes
+- [ ] Press **Town TV** and leave it on. After two and a half minutes or a little more, Ada and Bo meet by the big screen and read the news: the newest release, the last test run (run a few tests on `/gates.html` first, or they count the pages instead) and the weather outside.
+- [ ] Is the weather yours? The place is guessed from your network. If it is wrong, set your place in the engine and it uses that, without naming it.
+- [ ] The next news comes a quarter of an hour later. Live on YouTube or Twitch it names neither your town nor a failed test.

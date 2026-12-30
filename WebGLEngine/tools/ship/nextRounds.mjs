@@ -7325,7 +7325,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-news-on-tv",
-        blocker: "TAKEN by claude/next-rounds, 2026-12-30.",
+        blocker: "DONE 2026-12-30 on claude/next-rounds: ui/townNews.mjs. Never seen on a real TV.",
         what: "Ada and Bo read the news on Town TV: the latest release, the last test run and the weather.",
         how: "ui/townLines.mjs holds what they say and ui/townShow.mjs the programme; a news item is one more. The facts come from the engine's own records (docs/CHANGELOG.md, the last test run, /weather/forecast) and are filled into written lines, so that it needs no AI and invents nothing. On YouTube or Twitch, leave out the place the weather is for, and machines' names.",
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",

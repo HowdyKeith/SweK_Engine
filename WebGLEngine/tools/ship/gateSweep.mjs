@@ -18389,9 +18389,10 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
     }),
     // since727 to since749 are left free for the other chats working at the same time: two closings of one name, and the later wins silently (see since705)
     since750: Object.freeze({
-        at: "Working offline, 2026-12-30 (the next release's rounds in Avatar Town; claude/next-rounds)", swept: 1, green: 1, red: 0,
+        at: "Working offline, 2026-12-30 (the next release's rounds in Avatar Town; claude/next-rounds)", swept: 2, green: 2, red: 0,
         added: Object.freeze([
             "tools/ship/townAsk-selfcheck.mjs",
+            "tools/ship/townNews-selfcheck.mjs",
         ]),
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
