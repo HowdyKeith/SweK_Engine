@@ -7,13 +7,13 @@ import * as THREE from "three";
 import { createTag, unpack, between } from "../world/townTag.mjs";
 import { DRIVING } from "./townDrive.mjs";
 
-const AWAY = 4000, tall = 1.75;   // ms without a picture: you are elsewhere
+const AWAY = 8000, tall = 1.75;   // ms without a picture: you are elsewhere, and not only on a slow computer
 /** friends(): the friends who are drawn, { n, name, game, doing, aboard, body }; you(): your number in this town; mine(): you, { x, z, y, head, car, aboard }; ground(x, z). */
 export function createTownTag({ scene, button, board, friends, you, mine, ground, data = {}, say = () => {}, back = () => {}, still = false, clock = () => performance.now() }) {
     const tag = createTag(), cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.5, 4).rotateX(Math.PI), new THREE.MeshStandardMaterial({ color: 0xff5a1f, emissive: 0xff3c00, emissiveIntensity: 0.7, roughness: 0.5 })); cone.visible = false; cone.name = "tag"; scene.add(cone);
     let told = "", label = "", seen = clock(), t = 0, called = new Set(); const nameOf = (n) => { const p = friends().find((q) => q.n === n); return p ? p.name : "Somebody"; }, playing = () => friends().filter((p) => unpack(p.game)), show = (s) => { if (s === told) return; told = s; board.textContent = s; board.hidden = !s; }, mark = (s) => { if (s === label) return; label = s; button.textContent = s; button.setAttribute("aria-pressed", String(tag.on)); };
     const quit = (why) => { if (!tag.on) return; const h = Math.round(tag.had), n = tag.passed; tag.leave(); cone.visible = false; data.tag = ""; show(""); say(`${why} You had the tag for ${h} second${h === 1 ? "" : "s"} and passed it on ${n === 1 ? "once" : n + " times"}.`); };
-    button.onclick = () => { if (tag.on) quit("You have stopped playing tag."); else if (you()) { tag.join(you(), playing().map((p) => p.game)); seen = clock(); } back(); };
+    button.onclick = () => { if (tag.on) quit("You have stopped playing tag."); else if (you()) { tag.join(you(), playing().map((p) => p.game)); seen = clock(); say(tag.mine ? "You have the tag. Touch somebody to pass it on, on foot or with the car." : "You are playing tag. Whoever has the arrow over them is after you."); } back(); };
     return {
         tag, arrow: cone, get pace() { return tag.pace; }, /** What the other pages are told. */ told: () => (tag.on && clock() - seen < AWAY ? tag.told() : ""),
         step(dt) {

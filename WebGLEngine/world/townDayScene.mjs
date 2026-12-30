@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { HOURS, HEAD, dayOf, hourOf, skyAt, lampSpots, nearLamps, ease } from "./townDay.mjs";
 
 export const GLASS = 0.094, STORE = "swek.town.hour";
-const LAMPS = { swekLamps: { value: 0 }, swekShare: { value: 0 } };   // one for the whole page, like the wind
+export const LAMPS = { swekLamps: { value: 0 }, swekShare: { value: 0 } };   // one for the whole page, like the wind
 function lit(material, key, code) {
     const was = Object.hasOwn(material, "onBeforeCompile") ? material.onBeforeCompile : null, old = Object.hasOwn(material, "customProgramCacheKey") ? material.customProgramCacheKey() : "";
     material.onBeforeCompile = (s, r) => {
