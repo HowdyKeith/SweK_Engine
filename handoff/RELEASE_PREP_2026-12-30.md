@@ -326,3 +326,7 @@ Where both lines had fixed the same thing, main's version was taken. What this b
 
 Red on main and not mendable here: reportFresh, for gate-reports/engineCardRun-selfcheck.json. That gate only runs on a
 real graphics card, in a rig job that asks for it.
+
+claimTrace was red on main as well, for chemicalPotentialBind: its header's own RUNNING TIME (~0.84 s, restated
+2026-12-26) was read as a physics number to be traced, because it has two decimals. It says ~0.8 s now; claimTrace and
+statedRuntime both pass.
