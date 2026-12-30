@@ -51,7 +51,18 @@ ok("4 the checks: all pass on a clean record; a stray import or an unmoved file 
    && C(badDef) === "false,true,true,true" && H.verdictOf(H.checks(good)).verdict === "DEFAULT SWITCHED" && H.verdictOf(H.checks(red)).verdict === "NOT SWITCHED (C4)",
    [C(good), C(stray), C(red), C(badDef)].join(" | "));
 // SABOTAGES (2026-12-24, in a copy): LATER_BY_NAME emptied -> 3 red (this row, 3 and 4); a prefix read as the name (startsWith) -> 1 red, this row.
-ok("4b later work named in LATER_BY_NAME (the fly day's song and its taste, each with its gate) is not a stray; its neighbours are", H.LATER_BY_NAME.length === 4 && H.LATER_BY_NAME.every((f) => fs.existsSync(path.join(ENG, f)) && (im[f] || []).includes("Wgsl") && H.laterRound(f)) && !H.laterRound("brain/flyDaySong.mjs.bak") && !H.laterRound("brain/flyDayChase.mjs"));
+// SABOTAGED 7 ways for the 4 -> 5 move (2026-12-30, in worktrees, beside an UNBROKEN control that passed). FIVE RED BY
+// NAME: the new name dropped from the list -> 3, 4, 4b; the pin left at 4 -> 4b; the runner switched to the old library
+// -> 4b; laterRound made to say yes to anything -> 4, 4b; laterRound reading a prefix as the name -> 4, 4b.
+// TWO WENT THROUGH, AND BOTH BREAK THIS GATE'S OWN CONDITIONS RATHER THAN ITS SUBJECT: loosening the pin itself to
+// `>= 1`, and deleting the neighbour guard. A row cannot assert that it is still present, and the assertionShape census
+// counts ok() calls rather than the clauses inside one, so nothing else catches them either. They are logged, not fixed.
+// 2026-12-30 (release prep) -- 4 -> 5: tools/flyTasteLoop.mjs, stage 19c's runner, joined LATER_BY_NAME. The length is
+// pinned so a name cannot be slipped into that list unnoticed, so it moves WITH A REASON and not on its own: the file
+// is a round registered after H168 and committed before its run, and `im` is the LIVE import scan, so the row's other
+// three demands (the file exists, it really imports the main library, laterRound says so) are still measured, not
+// assumed. The two neighbours below still have to read as strays.
+ok("4b later work named in LATER_BY_NAME (the fly day's song and its taste with their gates, and stage 19c's runner) is not a stray; its neighbours are", H.LATER_BY_NAME.length === 5 && H.LATER_BY_NAME.every((f) => fs.existsSync(path.join(ENG, f)) && (im[f] || []).includes("Wgsl") && H.laterRound(f)) && !H.laterRound("brain/flyDaySong.mjs.bak") && !H.laterRound("brain/flyDayChase.mjs"));
 const fg = H.flyGates(ENG);
 ok("5 C4 runs the port's gate, the page's gate and every existing headToHead141-167 gate, not this one", fg[0] === "brain/lifShiuWgsl-selfcheck.mjs" && fg[1] === "brain/flyBrainPage-selfcheck.mjs"
    && fg.length >= 25 && fg.includes("tools/ship/headToHead145-selfcheck.mjs") && fg.includes("tools/ship/headToHead167-selfcheck.mjs") && !fg.some((g) => /168/.test(g)), `${fg.length} gates`);
