@@ -6943,7 +6943,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "battleship-rocks-two-escorts",
-        blocker: "OPEN -- REGISTERED 2026-12-30 (docs/BATTLESHIP-ROCKS-TWO-ESCORTS.md): one battleship with two near escorts among the page's 24 rocks, against nine to twelve attackers; the twelve pairs of hand and attackers with the page's own gunners; all four attacks; seeds 28701-28956; not yet flown",
+        blocker: "DONE -- read 2026-12-30 (docs/BATTLESHIP-ROCKS-TWO-ESCORTS.md, RESULT): valid; all twelve are fair, with at least 82 of 256 for each side from every start where 24 are needed; nine fights in ten have a winner; not shown that the escorts keep clear of the rocks, six of the twelve losing 41 to 57 of 2048 where 40 were allowed. Proposed: the page sets the twelve with the rocks on, two escorts beside one ship. Not on the page",
         what: "With two escorts the page sets the attackers found fair in open space whether or not its rocks are on. In practice only 4 of the twelve pairs were fair with those among the rocks. A number that passed with room to spare was found for each.",
         how: "Registered: 48 arms at 256 seeds, no engine or page change; whether each of the twelve is fair, whether the escorts keep clear of the rocks and whether nine fights in ten have a winner, by rules written first.",
         why: "It is the last count of escorts beside one ship that has fair numbers in open space and none among the rocks.",
