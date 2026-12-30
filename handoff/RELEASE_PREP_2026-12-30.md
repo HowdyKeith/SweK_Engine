@@ -308,3 +308,21 @@ gates that read one are refused, so they always run; that is the safe direction.
 
 runtimeGap asserts closures / threads > 100 ("two orders of magnitude") and the tree reads 8108 / 86 = 94. The claim
 itself no longer holds. Changing the bound or the wording is a decision about backlog item #129 and was not made here.
+
+## 11. After v4954 reached main: most of the list above is settled there
+
+Main (826e72c15) already holds this branch up to a2a9c9785 and its own fixes for most of what sections 7 to 10 list as
+open. Run against main in a worktree, green: runtimeGap (its limit is 50 there), constantRows, graveyard, wasmDoors,
+winPathGuard, songButton, tvpipeBridge, flyCourseLift, flyGlide, definitionGates, headToHead168, inputSets, pageReach,
+registerResidue, orreryEjecta, gateReport, and flyRainLife (alone; it timed out beside three others).
+Where both lines had fixed the same thing, main's version was taken. What this branch still adds to main:
+
+  * peerJobsBundle.mjs: what GitHub said when it could not be asked was printed on the rig's console as it came, escape
+    codes and all. It goes through plain() now. One row was added; five breaks, four of which main's own row let
+    through and one of which was this fault, are each red by name.
+  * citedSources: NVForever has a register entry (GPL-3.0-or-later, licence opened, nothing taken; that its makers hold
+    the rights rests on their own LEGAL.md). The debt is 51 again. The (A)GPL row counts sources with no entry.
+  * orrery-fleet.json and orrery-reached.json scanned again. The fleet record was stale on main (flyRide's test).
+
+Red on main and not mendable here: reportFresh, for gate-reports/engineCardRun-selfcheck.json. That gate only runs on a
+real graphics card, in a rig job that asks for it.

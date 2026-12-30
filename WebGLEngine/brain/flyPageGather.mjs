@@ -142,9 +142,10 @@ export async function createPageGather({ gpu, lumaBuffer, size, axes, P, setting
             const first = !checked; checked = true;
             if (first) gpu.pushErrorScope("validation");
             encodeFrame(slots[slot], prelude, before);
-            if (first) { const v = await gpu.popErrorScope(); if (v) throw new Error("the device REJECTED the first frame -- an empty read-back is not a measurement: " + messageOf(v)); }
-            const ticket = { serial: serial++, slot, mapped: slots[slot].mapAsync(M.READ) };
+            // 2026-12-30: the slot is taken BEFORE the first frame's check is waited for. The rain garden sends a second frame while the first is out, and it was given the same slot: "Buffer already has an outstanding map pending", and the garden stopped.
+            const check = first ? gpu.popErrorScope() : null, ticket = { serial: serial++, slot, mapped: slots[slot].mapAsync(M.READ) };
             out[slot] = ticket;
+            if (check) { const v = await check; if (v) { ticket.mapped.catch(() => {}); out[slot] = null; throw new Error("the device REJECTED the first frame -- an empty read-back is not a measurement: " + messageOf(v)); } }
             return ticket;
         },
         /** Awaits a ticket's map and returns its words (a copy); the slot is free again. A ticket that is not the slot's current one is refused. */

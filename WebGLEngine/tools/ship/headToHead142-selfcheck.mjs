@@ -85,7 +85,7 @@ ok("1 the pins are flysim's (commit 91bdd1e7, 100,804,642 and 3,327,347 bytes, t
        /inside the repository/.test(inside) && !fs.existsSync(path.join(repo, "WebGLEngine", "flywire-data")) && W.dataDir({ SWEK_FLYWIRE_DIR: "/x/y" }) === path.resolve("/x/y") && W.dataDir({}).endsWith(path.join(".swek", "flywire")),
        `${wrong.slice(0, 60)} | ${inside.slice(0, 60)}`);
     fs.rmSync(tmp, { recursive: true, force: true }); fs.rmSync(tmp2, { recursive: true, force: true });
-    const tracked = execFileSync("git", ["ls-files"], { cwd: repo, encoding: "utf8" }).split("\n").filter((f) => /(Connectivity|Completeness)_\d+\.(parquet|csv)$/i.test(f));
+    const tracked = execFileSync("git", ["ls-files"], { cwd: repo, encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter((f) => /(Connectivity|Completeness)_\d+\.(parquet|csv)$/i.test(f));
     ok("3b no FlyWire data file is tracked anywhere in the repository", tracked.length === 0, tracked.join(", ") || "none");
 }
 // 4-6. checks, verdict and report on hand-made readings

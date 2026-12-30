@@ -172,3 +172,31 @@ Nothing here has ever reached YouTube or Twitch: a pretended service took the pi
 - [ ] Do the same with **Town TV**, put another window in front of the browser, and leave it for half an hour. Note whether YouTube ever says that the picture comes too slowly.
 - [ ] Pull the network cable for a minute. The sign goes back to "Calling YouTube…", and it comes back by itself within a minute and a half of your plugging it in.
 - [ ] Press **Stop showing it live**: it ends on YouTube too. If you do not want the key kept on this computer, open the form again and press **Forget it**.
+
+## 20. Ask Ada for your lamps, and see what she remembers, in Avatar Town, about 10 minutes
+It was tried with pretend lamps and a stand-in for the AI only.
+- [ ] With your own lamps on the wall of "My home" (section 14), walk up to Ada, press Enter and say or type **dim the living room**, with the name of a room of yours. The lamps dim, and she says "Done" only when they have.
+- [ ] Try your own words for five or six lamps. Write down every sentence that she took wrongly, or took for talk.
+- [ ] Ask her to switch off something that is under a red cover on the wall. She asks first; say **no**, then try again and say **yes**.
+- [ ] Tell her something about yourself, with a real AI chosen. Open **What Ada remembers** under the talk: is it there, and is it right? Reload the page and go back to her: she says "Hello again".
+- [ ] Take one memory out with its cross. Ask Bo what he knows of you: he knows only what you told him.
+
+## 21. The news on Town TV, about 5 minutes
+- [ ] Press **Town TV** and leave it on. After two and a half minutes or a little more, Ada and Bo meet by the big screen and read the news: the newest release, the last test run (run a few tests on `/gates.html` first, or they count the pages instead) and the weather outside.
+- [ ] Is the weather yours? The place is guessed from your network. If it is wrong, set your place in the engine and it uses that, without naming it.
+- [ ] The next news comes a quarter of an hour later. Live on YouTube or Twitch it names neither your town nor a failed test.
+
+## 22. Talk with a friend by voice in Avatar Town, about 10 minutes
+You need a second computer, or a friend. The browser gives a page the microphone only at localhost or over https, so whoever opens your link should use the tunnel link.
+- [ ] Press **Invite friends**, open the link on the other computer, and press **Turn microphone on** at the bottom. The other side hears you, and a microphone stands with your name there. Use headphones on one side, or it may whistle.
+- [ ] Walk away while you talk: you get softer, and across the town nothing is heard. Turn round: the voice comes from the side where they stand.
+- [ ] How long after you speak do they hear it? Straight from computer to computer it should be hardly noticeable; by way of SweK about half a second to a second.
+- [ ] Press **Turn microphone off**: the sign goes away and nobody hears you.
+- [ ] In the Quest 3: touch the small ball on your left wrist with your other finger. It turns red and friends hear you; touch it again and it is off. Beside Ada or Bo there is one on your right wrist: touch it and talk to them.
+- [ ] Is the ball easy to hit, and is it ever pressed by accident?
+
+## 23. The fly eats, and the fly you trained flies, about 10 minutes
+- [ ] Open `/fly-day.html` and choose the act where it looks for food. When it lands on the good flower an orange proboscis goes out, and a bar shows how full it is. Does the page stay smooth while it eats?
+- [ ] Watch a few landings: the fuller it is, the later it starts and the less it eats. Untick the box for the meal and the act is as it was.
+- [ ] In `server.html`, System Tools, **Background Training**: once a better fly is waiting, press **Keep**, then **Use it: watch it in the rain garden**. The garden opens with **Yours, from background training** chosen, and says what is different about it.
+- [ ] Fly the same garden with **The newest** too. Yours was trained without the birch in the way: does it still get round it?

@@ -18,7 +18,7 @@
 //   pool.dispose();
 // =============================================================================
 
-import { standHeightAt, hasVoxels } from "../world/surfaceProbe.mjs";
+import { standHeightAt, hasVoxels, reachable } from "../world/surfaceProbe.mjs";
 
 const HM_PADDING = 24;          // voxels of padding around the start/goal bbox
 
@@ -141,6 +141,8 @@ export class BotPathfinderPool {
         // out of a tunnel and over a ridge needs the layered mesh nav/navmesh.mjs's own entry lists as not
         // built, and is not bought here.
         const w0 = this.world;
+        // 2026-12-30 -- a body on blocks: the surfaces it can walk to, and a wall where it cannot (reachable). It had read every column from the body's own height, which on a hill saw only what is no higher than a step, and took 48 to 125 ms
+        if (y !== null && hasVoxels(w0)) { const x0 = Math.floor(minX), z0 = Math.floor(minZ), got = reachable(w0, sx, sz, y, { x0, z0, w, d, stepUp }); if (got) return { hm: got, hmStride: w, hmOriginX: x0, hmOriginZ: z0 }; }
         const hAt = hasVoxels(w0) ? ((x, z) => standHeightAt(w0, x, z, { y, stepUp }))
                   : (typeof w0?._heightAt === "function" ? ((x, z) => w0._heightAt(x, z))
                                                          : ((x, z) => 5));

@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated": "derived by tools/ship/buildPageIndex.mjs -- DO NOT HAND-EDIT, the group comes from tools/ship/pageSections.mjs",
- "count": 557,
+ "count": 558,
  "pages": [
   {
    "f": "AudioLab.html",
@@ -486,7 +486,7 @@
   {
    "f": "bomber-city.html",
    "t": "Bomber over a real city",
-   "d": "A test page: the bomber's own fight above a real city (Chicago, New York, San Francisco or Paris) from OpenCities. Needs the internet; the city is a picture, the aircraft fly through it.",
+   "d": "The bomber's own fight above your own town, or any of 359 real places from OpenCities. The buildings are solid, and the bomber can drop bombs. Each place needs the internet the first time only.",
    "g": "recentnew",
    "s": "space",
    "p": 0
@@ -2513,6 +2513,14 @@
    "d": "Convene a squad of GPU-brain pilots into a LAN room and put on a skirmish: plan the ownership split (fair + complete), launch the bots, watch them, dismiss them. Rendezvous hashing splits the ships with no coordinator.",
    "g": "",
    "s": "play",
+   "p": 0
+  },
+  {
+   "f": "my-town.html",
+   "t": "My Town",
+   "d": "Your own town in 3D from the open map: type your address, and see your house, its street and what is around it.",
+   "g": "recentnew",
+   "s": "space",
    "p": 0
   },
   {

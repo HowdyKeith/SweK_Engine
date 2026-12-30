@@ -666,6 +666,9 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/terrainBuild-selfcheck.mjs",
         // 2026-12-24 -- ONE ARRIVAL (recorded by me, not on Keith's direction): the real fly's materials, lamps and passes (fly-real.html draws through it).
         "render/flyRealLook.mjs",
+        // 2026-12-30 -- TWO ARRIVALS (recorded by me, not on Keith's direction): the page that shows your own town, house by house, and the gate of the town it draws.
+        "my-town.html",
+        "tools/ship/townFromMap-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a
@@ -805,18 +808,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // looked for. A dependant by the substring rule's own test, the same kind as the three citations above, and listed because the fleet counts it.
     // UNNUMBERED (the fish round) -- 10 -> 11: tools/fishCircuit-selfcheck.mjs READS vendor/male-cns/giant-fiber-circuit.json, to hold that the vendored fish circuit has the fly circuit file's shape (the keys the baker reads); a real reader, and the only new one.
     "male-cns": Object.freeze([
-        // 2026-12-30 -- 86 -> 88: rain-garden-flight.html READS vendor/male-cns/giant-fiber-visual-retinotopy.json (the
-        // flying fly's page), and tools/flyTasteLoop.mjs READS vendor/male-cns/taste-circuit.json (stage 19c's runner,
-        // committed before its run, section 41). Both by the joined-path rule, not the substring one. Named by the gate.
-        // *** AND THE RECORDED COUNT WAS RIGHT BY ACCIDENT, WHICH HID ONE OF THEM. *** The 2026-12-29 merge re-added
-        // tools/ship/flyHard-selfcheck.mjs at the top of this list -- "by name, off the gate" -- while the 2026-12-27
-        // batch below already held it from its own 83 -> 84 bump. So this array carried 87 entries for 86 DISTINCT
-        // paths. dependantsOf() returns distinct paths and EJECTA_BASELINE reads the array's LENGTH, so 87 against a
-        // scan of 88 read as one arrival when it was two arrivals and a duplicate, and orreryFleet-selfcheck -- which
-        // is over the sweep's line and so runs at no ship step -- reported the net 1 as "fleet 88, baseline 87". The
-        // duplicate is dropped here, so the length and the distinct count are one number again.
-        "rain-garden-flight.html",
-        "tools/flyTasteLoop.mjs",
+        // 2026-12-29 (the chats' work merged for a test version): by name, off the gate.
+        "tools/ship/flyHard-selfcheck.mjs",
         "ai-bridge/subAquariumBridge-selfcheck.mjs",
         "ai-bridge/subAquariumBridge.js",
         "brain/gunnerPolicy-selfcheck.mjs",
@@ -892,13 +885,18 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/flyDaySong-selfcheck.mjs",
         // 2026-12-25 -- 61 -> 67, with the rain garden (named by orreryEjecta-selfcheck): its page reads the looming cells' places and the Kenyon cells, four gates and one command read a circuit file each.
         "rain-garden.html",
+        "rain-garden-flight.html",
+        // 2026-12-30 -- stage 19d, the meal: the sugar circuit, its cutter, its run and its gate
+        "brain/flyMeal.mjs",
+        "tools/flyMealCut.mjs",
+        "tools/flyMealRun.mjs",
+        "tools/ship/flyMeal-selfcheck.mjs",
         "tools/ship/flyBothEyes-selfcheck.mjs",
         "tools/ship/flyMirror-selfcheck.mjs",
         "tools/ship/flyRoam-selfcheck.mjs",
         "tools/ship/flyRoamLooks-selfcheck.mjs",
         "tools/ship/flyRoamRun.mjs",
         // 2026-12-27 -- 83 -> 84: the gate of the calm fly's hard cases (section 22), which reads the Kenyon cells as flyRoam's does. Named by orreryEjecta-selfcheck.
-        "tools/ship/flyHard-selfcheck.mjs",
         // 2026-12-27 (the rain garden at real speed) -- 84 -> 86: two gates that hold the garden's quick steps read the LPLC2 places the page reads.
         "tools/ship/flyQuickEye-selfcheck.mjs",
         "tools/ship/treeAhead-selfcheck.mjs",
@@ -912,6 +910,7 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/flyDayCourtSweep.mjs",
         "tools/flyGfJumpSweep.mjs",
         "tools/flyGfTwoStepSweep.mjs",
+        "tools/flyTasteLoop.mjs",
         "tools/flyTasteSweep.mjs",
         "tools/flyWindAntSweep.mjs",
         "tools/ship/flyDayCourt-selfcheck.mjs",

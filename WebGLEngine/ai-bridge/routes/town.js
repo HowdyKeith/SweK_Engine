@@ -31,6 +31,10 @@
 // id, kind, sdp }] }. Only whoever shows may offer a picture, and only to people in the town; everybody else may write to them alone, so no page can be made to call another by a third. Where a network lets no
 // direct link through, the page that shows hands in single pictures (JPEG) and the others fetch them: the newest one is kept, in memory, until the next.
 // 2026-12-28 -- a fly in Quake or Doom says five numbers more, show.fly and on.fly, for the big one on its pedestal (world/townFlyStand.mjs's tellOf): held to numbers here, and anything else is left out.
+//
+// 2026-12-30 -- FRIENDS' VOICES (ui/townVoice.mjs). `voice` in a step is { id, mail }: id is a word for the microphone that is on, or "", and stands with that person in everybody's answer, so that all see whose is on. Only whoever's
+// microphone it is may offer its sound under that word, and only they are written to about it. Where no direct line stands, it comes in pieces of at most PIECE bytes to POST /town/voice and is fetched from /town/voice/next: the last
+// KEPT of them are held in memory, two seconds or so, and none once it is off.
 const GONE = 9000, MOST = 8, ROOMS = 24, KEEP = 40, rooms = new Map();
 // a path on this bridge only: "//host/a.glb" is another site's address, and one that climbs is nobody's
 const num = (v, lo, hi) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : 0), text = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, " ").trim().slice(0, n);
@@ -38,7 +42,8 @@ const glb = (v) => (/^\/(?!\/)(?!.*\.\.)[\w/ .()-]{1,160}\.glb$/i.test(String(v 
 
 const HANDS = /^(?:[lr][A-Za-z0-9_-]{43}){1,2}$/;   // 2026-12-24 -- a headset wearer's hands, as world/townHands.mjs writes them: 44 letters each
 const POSE = /^[A-Za-z0-9_-]{50}$/;   // 2026-12-27 -- how somebody who dances stands this moment, as world/moveSolve.mjs writes it
-const manFrom = (d) => ({ name: text(d.name, 24) || "Friend", avatar: glb(d.avatar), x: num(d.x, -300, 300), y: num(d.y, -5, 10), z: num(d.z, -300, 300), head: num(d.head, -1e4, 1e4), doing: text(d.doing, 40), aboard: d.aboard === true, hands: HANDS.test(d.hands) ? d.hands : "", pose: POSE.test(d.pose) ? d.pose : "" });
+const GAME = /^\d{1,6}\.\d{1,9}\.\d{1,9}$/;   // 2026-12-30 -- a player's word on the game of tag, as world/townTag.mjs writes it
+const manFrom = (d) => ({ name: text(d.name, 24) || "Friend", avatar: glb(d.avatar), x: num(d.x, -300, 300), y: num(d.y, -5, 10), z: num(d.z, -300, 300), head: num(d.head, -1e4, 1e4), doing: text(d.doing, 40), aboard: d.aboard === true, hands: HANDS.test(d.hands) ? d.hands : "", pose: POSE.test(d.pose) ? d.pose : "", game: typeof d.game === "string" && GAME.test(d.game) ? d.game : "" });
 
 // ---- the lab's yard
 const LAB = { POINTS: 3300, LINKS: 9000, FACES: 9000, FRAME: 27000, FRAMES: 5, THINGS: 16, ASKS: 24 }, whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, listed = (v, most, ok) => Array.isArray(v) && v.length <= most && v.every(ok);
@@ -98,22 +103,45 @@ function nextPicture(who, id, after, done, now = Date.now()) {
     let timer = 0; const w = (v) => { S.waiting.delete(w); clearTimeout(timer); if (v !== false) done(v); }; S.waiting.add(w); timer = setTimeout(() => w(undefined), SCREEN.WAIT); if (timer.unref) timer.unref(); return () => w(false);
 }
 
+// ---- voices
+const VOICE = { MAIL: 16, BOX: 40, PIECE: 8000, KEPT: 10, EVERY: 90, WAIT: 4000 };
+function voiceOff(p) { const V = p.voice; p.voice = null; if (V) for (const w of [...V.waiting]) w(null); }
+function voiceIn(r, p, d) {
+    const id = runOf(d.id); if (!id || (p.voice && p.voice.id !== id)) voiceOff(p); if (id && !p.voice) p.voice = { id, by: p.n, pieces: [], n: 0, at: 0, asked: 0, waiting: new Set() };
+    for (const l of Array.isArray(d.mail) ? d.mail.slice(0, VOICE.MAIL) : []) {
+        const to = l && typeof l === "object" ? manOf(r, l.to) : null; if (!to || to === p) continue; const mine = l.kind === "offer", whose = mine ? p : to; if (!whose.voice || whose.voice.id !== l.id || !/^(offer|want|answer|slow|bye)$/.test(String(l.kind))) continue;
+        const needs = mine || l.kind === "answer", sdp = needs ? sdpOf(l.sdp) : ""; if (needs && !sdp) continue; to.vbox = to.vbox || []; to.vbox.push({ from: p.n, id: l.id, kind: l.kind, ...(sdp ? { sdp } : {}) }); if (to.vbox.length > VOICE.BOX) to.vbox.shift();
+    }
+}
+const voiceOf = (who, id) => { if (who) for (const q of who.r.folk.values()) if (q.voice && q.voice.id === id) return q.voice; return null; };
+/** A piece of somebody's sound, handed in by their own page. */
+function takeSound(who, id, body, now = Date.now()) {
+    const V = who && who.p.voice; if (!V || V.id !== id) return [{ ok: false, error: "your microphone is not on in this town" }, 409]; if (!body.length || body.length > VOICE.PIECE) return [{ ok: false, error: "a piece is empty or too long" }, 413];
+    if (now - V.at >= VOICE.EVERY) { V.at = now; V.pieces.push([++V.n, body]); if (V.pieces.length > VOICE.KEPT) V.pieces.shift(); for (const w of [...V.waiting]) w(V); } return [{ ok: true, listening: V.asked && now - V.asked < 3 * VOICE.WAIT }, 200];
+}
+/** What has come after piece `after`: done({ n, bytes }), done(null) once it is off, done(undefined) when nothing came in time. Whoever has just come gets the newest and not two seconds of what was. */
+function nextSound(who, id, after, done, now = Date.now()) {
+    const V = voiceOf(who, id); if (!V || V.by === who.p.n) { done(null); return () => {}; } V.asked = now; const have = () => { const l = V.pieces.filter(([n]) => n > after), q = after ? l : l.slice(-1); return q.length ? { n: q[q.length - 1][0], bytes: Buffer.concat(q.map((x) => x[1])) } : null; }, h = have(); if (h) { done(h); return () => {}; }
+    let timer = 0; const w = (v) => { V.waiting.delete(w); clearTimeout(timer); if (v !== false) done(v ? have() : v); }; V.waiting.add(w); timer = setTimeout(() => w(undefined), VOICE.WAIT); if (timer.unref) timer.unref(); return () => w(false);
+}
+
 function step(d, now = Date.now()) {
     const id = roomOf(d.room), key = text(d.key, 64); if (!id || key.length < 12) return [{ ok: false, error: "a room and a key are needed" }, 400];
-    for (const [k, r] of rooms) { for (const [q, p] of r.folk) if (now - p.at > GONE) r.folk.delete(q); if (r.screen && !manOf(r, r.screen.by)) screenOff(r); if (!r.folk.size) rooms.delete(k); }
+    for (const [k, r] of rooms) { for (const [q, p] of r.folk) if (now - p.at > GONE) { voiceOff(p); r.folk.delete(q); } if (r.screen && !manOf(r, r.screen.by)) screenOff(r); if (!r.folk.size) rooms.delete(k); }
     let r = rooms.get(id); if (!r) { if (rooms.size >= ROOMS) return [{ ok: false, error: "every room is taken" }, 503]; rooms.set(id, r = { folk: new Map(), lines: [], next: 1, said: 1, screen: null }); }
     let p = r.folk.get(key); if (!p) { if (r.folk.size >= MOST) return [{ ok: false, error: `this town is full: ${MOST} at once` }, 503]; r.folk.set(key, p = { n: r.next++, spoke: 0 }); }
-    if (d.leave === true) { r.folk.delete(key); if (!r.folk.size) rooms.delete(id); return [{ ok: true, you: p.n, folk: [], lines: [], at: r.said - 1 }, 200]; }
+    if (d.leave === true) { voiceOff(p); r.folk.delete(key); if (!r.folk.size) rooms.delete(id); return [{ ok: true, you: p.n, folk: [], lines: [], at: r.said - 1 }, 200]; }
     Object.assign(p, manFrom(d), { at: now });
-    const lab = d.lab && typeof d.lab === "object" ? d.lab : null; if (lab) labIn(r, p, lab, now); const screen = d.screen && typeof d.screen === "object" ? d.screen : null; if (screen) screenIn(r, p, screen);
+    const lab = d.lab && typeof d.lab === "object" ? d.lab : null; if (lab) labIn(r, p, lab, now); const screen = d.screen && typeof d.screen === "object" ? d.screen : null; if (screen) screenIn(r, p, screen); const voice = d.voice && typeof d.voice === "object" ? d.voice : null; if (voice) voiceIn(r, p, voice);
     const line = text(d.say, 200); if (line && now - p.spoke > 700) { p.spoke = now; r.lines.push({ id: r.said++, n: p.n, name: p.name, text: line }); if (r.lines.length > KEEP) r.lines.shift(); }
     const since = Number.isInteger(d.since) ? d.since : r.said - 1;   // whoever has just come is not told what was said before
-    return [{ ok: true, you: p.n, at: r.said - 1, lines: r.lines.filter((l) => l.id > since && l.n !== p.n).map(({ id: i, n, name, text: t }) => ({ id: i, n, name, text: t })), folk: [...r.folk.values()].filter((q) => q !== p).map(({ n, name, avatar, x, y, z, head, doing, aboard, hands, pose }) => ({ n, name, avatar, x, y, z, head, doing, aboard, ...(hands ? { hands } : {}), ...(pose ? { pose } : {}) })), ...(lab ? { lab: labOut(r, p, lab.see && typeof lab.see === "object" ? lab.see : {}, now) } : {}), ...(screen ? { screen: screenOut(r, p) } : {}) }, 200];
+    return [{ ok: true, you: p.n, at: r.said - 1, lines: r.lines.filter((l) => l.id > since && l.n !== p.n).map(({ id: i, n, name, text: t }) => ({ id: i, n, name, text: t })), folk: [...r.folk.values()].filter((q) => q !== p).map(({ n, name, avatar, x, y, z, head, doing, aboard, hands, pose, game, voice: v }) => ({ n, name, avatar, x, y, z, head, doing, aboard, ...(hands ? { hands } : {}), ...(pose ? { pose } : {}), ...(game ? { game } : {}), ...(v ? { voice: v.id } : {}) })), ...(voice ? { voice: { mail: (p.vbox || []).splice(0) } } : {}), ...(lab ? { lab: labOut(r, p, lab.see && typeof lab.see === "object" ? lab.see : {}, now) } : {}), ...(screen ? { screen: screenOut(r, p) } : {}) }, 200];
 }
 /** What a town of another SweK box answers to a step, copied field by field as a page's own word is above: an avatar is the path of a .glb and nothing else, for our page fetches it here, and a look that does not add up is left out. */
 function heard(j) {
     const some = (v, most) => (Array.isArray(v) ? v.slice(-most) : []).filter((x) => x && typeof x === "object"), n = (v) => (whole(v, 0, 1e12) ? v : 0); if (!j || typeof j !== "object" || j.ok !== true) return { ok: false, error: text(j && j.error, 200) || "that is no town" };
-    const l = j.lab, s = j.screen, look = l && typeof l === "object" && l.look ? lookOf(l.look) : null, said = (k, f) => (l[k] === undefined ? {} : { [k]: f(l[k]) }); return { ok: true, you: n(j.you), at: n(j.at), lines: some(j.lines, KEEP).map((q) => ({ id: n(q.id), n: n(q.n), name: text(q.name, 24), text: text(q.text, 200) })), folk: some(j.folk, MOST).map((p) => { const { hands, pose, ...m } = manFrom(p); return { n: n(p.n), ...m, ...(hands ? { hands } : {}), ...(pose ? { pose } : {}) }; }),
+    const l = j.lab, s = j.screen, v = j.voice, look = l && typeof l === "object" && l.look ? lookOf(l.look) : null, said = (k, f) => (l[k] === undefined ? {} : { [k]: f(l[k]) }); return { ok: true, you: n(j.you), at: n(j.at), lines: some(j.lines, KEEP).map((q) => ({ id: n(q.id), n: n(q.n), name: text(q.name, 24), text: text(q.text, 200) })), folk: some(j.folk, MOST).map((p) => { const { hands, pose, game, ...m } = manFrom(p); return { n: n(p.n), ...m, ...(hands ? { hands } : {}), ...(pose ? { pose } : {}), ...(game ? { game } : {}), ...(runOf(p.voice) ? { voice: runOf(p.voice) } : {}) }; }),
+        ...(v && typeof v === "object" ? { voice: { mail: some(v.mail, VOICE.BOX).filter((q) => runOf(q.id) && /^(want|offer|answer|slow|bye)$/.test(q.kind)).map((q) => ({ from: n(q.from), id: q.id, kind: q.kind, ...(q.sdp === undefined ? {} : { sdp: sdpOf(q.sdp) }) })) } } : {}),
         ...(l && typeof l === "object" && runOf(l.run) ? { lab: { by: n(l.by), run: l.run, ...said("id", nameOf), ...said("set", setOf), ...said("status", (v) => text(v, 600)), ...said("q", n), ...said("quiet", (v) => num(v, 0, 1e9)), ...said("things", (v) => thingsOf(v) || []), ...(look ? { look } : {}), ...said("frames", (v) => some(v, LAB.FRAMES).filter(frameOk)), ...said("asks", (v) => some(v, LAB.ASKS).filter(askOk)), ...said("has", n) } } : {}),
         ...(s && typeof s === "object" ? { screen: { on: s.on && runOf(s.on.id) && SHOWN.has(s.on.what) ? { by: n(s.on.by), id: s.on.id, what: s.on.what, name: text(s.on.name, 24) } : null, mail: some(s.mail, SCREEN.BOX).filter((q) => runOf(q.id) && /^(want|offer|answer|slow|bye)$/.test(q.kind)).map((q) => ({ from: n(q.from), id: q.id, kind: q.kind, ...(q.sdp === undefined ? {} : { sdp: sdpOf(q.sdp) }) })) } } : {}) };
 }
@@ -139,6 +167,15 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
         readJson((d) => { const o = d && typeof d === "object" ? d : {}, who = memberOf(o.room, o.key); if (!who) return sendJson({ ok: false, error: "you are not in this town" }, 403); const off = nextPicture(who, String(o.id || ""), Number.isFinite(o.after) ? o.after : 0, (S) => {
             if (res.writableEnded || res.destroyed) return; if (S === null) return sendJson({ ok: false, over: true, error: "nothing is shown any more" }, 410); if (S === undefined) return sendJson({ ok: true, none: true });
             res.writeHead(200, { "Content-Type": "image/jpeg", "Content-Length": S.picture.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Town-N": String(S.n) }); res.end(S.picture); }); res.on("close", off); }); return true;
+    }
+    if (u === "/town/voice" && req.method === "POST") {
+        const h = req.headers || {}, who = memberOf(h["x-town-room"], h["x-town-key"]), parts = []; let size = 0, over = false; if (!who) { sendJson({ ok: false, error: "you are not in this town" }, 403); req.resume(); return true; }
+        req.on("data", (c) => { if (over) return; size += c.length; if (size > VOICE.PIECE) { over = true; parts.length = 0; sendJson({ ok: false, error: "a piece is too long" }, 413); } else parts.push(c); }); req.on("end", () => { if (!over) sendJson(...takeSound(who, String(h["x-town-voice"] || ""), Buffer.concat(parts))); }); return true;
+    }
+    if (u === "/town/voice/next" && req.method === "POST") {
+        readJson((d) => { const o = d && typeof d === "object" ? d : {}, who = memberOf(o.room, o.key); if (!who) return sendJson({ ok: false, error: "you are not in this town" }, 403); const off = nextSound(who, String(o.id || ""), Number.isFinite(o.after) ? o.after : 0, (g) => {
+            if (res.writableEnded || res.destroyed) return; if (g === null) return sendJson({ ok: false, over: true, error: "it is off" }, 410); if (!g) return sendJson({ ok: true, none: true });
+            res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": g.bytes.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Town-N": String(g.n) }); res.end(g.bytes); }); res.on("close", off); }); return true;
     }
     const den = /^\/(quake|doom)(?:\/(.*))?$/.exec(u), game = den && { quake, doom }[den[1]];
     if (den && !game) return false;
@@ -216,4 +253,4 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
         sendJson({ ok: false, error: "local only" }, 403); return true; } sendJson({ ok: true, ...links() }); return true; }
     return false;
 };
-module.exports.step = step; module.exports.heard = heard; module.exports.rooms = rooms; module.exports.LIMITS = { GONE, MOST, ROOMS, KEEP, LAB, SCREEN }; module.exports.lookOf = lookOf; module.exports.takePicture = takePicture; module.exports.nextPicture = nextPicture;
+module.exports.step = step; module.exports.heard = heard; module.exports.rooms = rooms; module.exports.LIMITS = { GONE, MOST, ROOMS, KEEP, LAB, SCREEN, VOICE }; module.exports.lookOf = lookOf; module.exports.takePicture = takePicture; module.exports.nextPicture = nextPicture; module.exports.takeSound = takeSound; module.exports.nextSound = nextSound;

@@ -588,6 +588,7 @@ export class FPSShooter {
             const z = Math.floor(origin.z + fwd.z * t);
             let v;
             try { v = this.world.voxelAt(x, y, z); } catch { continue; }
+            if (this.world.trunkAt?.(x, y, z)) return { x, y, z, voxelId: 52, breakable: false };   // a tree's trunk hides you from the bots (botSight.mjs), and them from you
             // 0 = air; 10 = water; 11 = flowing water; 12 = lava
             // Treat liquids as non-blocking (bullet passes through)
             if (v === 0 || v === 10 || v === 11 || v === 12) continue;
@@ -728,6 +729,7 @@ export class FPSShooter {
             return;
         }
         info.hp -= amount;
+        this.botManager?.hurt?.(entityId);   // it turns round to whoever shot it
         // Round 252 — boss enrage at low HP. Mini-bosses and king-tier
         // kaiju get a one-time fire-rate boost + visual cue when HP
         // drops below 25%. The BotManager is notified so it can shorten

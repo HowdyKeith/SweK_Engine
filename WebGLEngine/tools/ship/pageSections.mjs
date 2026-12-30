@@ -732,12 +732,7 @@ export const SECTIONS = [
               "fly-ram.html",
               // 2026-12-22 -- rain-garden.html: a fly in the rain, from outside and through its own eye (brain/flyRainLife.mjs)
               "rain-garden.html",
-              // 2026-12-30 -- rain-garden-flight.html: the same garden flown, watched from behind the fly. It READS
-              // vendor/male-cns/giant-fiber-visual-retinotopy.json, so it is a page built on the connectome this tab is
-              // for, and it is the flying view of rain-garden.html two lines up. Placed here rather than excused: an
-              // exemption would have to say why a male-cns page does not belong in the male-cns tab, and there is no
-              // such reason. It arrived linked from server.html but in neither list, which is what registerResidue
-              // reports as residue.
+              // 2026-12-30 -- rain-garden-flight.html: the same garden, with the fly on the wing (brain/flySurge.mjs), beside the page it belongs to
               "rain-garden-flight.html",
               // 2026-12-27 -- catch-the-fly.html, out of Recent New Pages: you are the strike and a trained fly tries to get away. Keith was shown it on 2026-12-25.
               "catch-the-fly.html"] },
@@ -811,8 +806,8 @@ export const SECTIONS = [
       // 2026-12-27: the seven sprite-stack pages left -- sprite-stack.html's week had run out (added 2026-12-19); they have a drawer of their own (Sprite Stacking, above).
       // 2026-12-27: tsnc-demo.html and catch-the-fly.html left for the drawers Keith was shown on 2026-12-25 (Denoiser, Fruit Fly Brain). openultron-orb.html and fly-avatar.html were to go to Avatars, which has filled up to its 15 since.
       // 2026-12-29: bomber-city.html, the bomber's fight over a real city (a test page, linked beside bomber.html); first committed today. Here for its week, then it waits in UNPLACED for the drawer Keith picks (beside bomber.html fits).
-      added: { "fly-avatar.html": "2026-12-23", "rainbow.html": "2026-12-23", "fly-real.html": "2026-12-24", "bomber-city.html": "2026-12-29" },
-      pages: ["fly-avatar.html", "rainbow.html", "fly-real.html", "bomber-city.html"] },
+      added: { "fly-avatar.html": "2026-12-23", "rainbow.html": "2026-12-23", "fly-real.html": "2026-12-24", "bomber-city.html": "2026-12-29", "my-town.html": "2026-12-30" },   // 2026-12-30: my-town.html, your own town and house from the open map
+      pages: ["fly-avatar.html", "rainbow.html", "fly-real.html", "bomber-city.html", "my-town.html"] },
 ];
 
 /** Keith: "use the file's first commit date, one week." A page in the recentnew section stays while it is at most this many whole days old. */
@@ -845,16 +840,10 @@ export const MAX_PER_PANEL = 15;
  */
 export const UNPLACED = new Map([
     ["room-scan.html", "the page a phone opens to send a video of a room to Avatar Town (2026-12-27); reached by a code on the town's page. Which drawer, if any, is Keith's call."],
+    ["room-corners.html", "the page a phone opens to tap a room's corners into Avatar Town (linked 2026-12-30); reached by a code on the town's page. Which drawer, if any, is Keith's call."],
+    ["room-headset.html", "the page a Meta Quest opens to send its room to Avatar Town (linked 2026-12-30); reached by an address on the town's page. Which drawer, if any, is Keith's call."],
+    ["room-fly.html", "a fly on your real walls, in a Meta Quest (linked 2026-12-30); reached by an address on the town's page. Which drawer, if any, is Keith's call."],
     ["move-film.html", "the page a phone opens to send a film of you moving to Avatar Town (2026-12-27); reached by a code on the town's page. Which drawer, if any, is Keith's call."],
-    // 2026-12-30 -- the three room pages of Avatar Town's measuring round (2026-12-28), linked from server.html in this
-    // same change: pageReach reported them as BORN INVISIBLE, and linking them made them residue, so each needs a
-    // judgement here. They are the same kind as room-scan.html and move-film.html two lines up -- companion pages a
-    // phone or a headset opens from the town, not destinations of their own -- so they take the same shape of reason,
-    // and WHICH DRAWER IS NOT MINE TO CHOOSE. Not excused to get a gate green: the alternative was to invent a drawer
-    // for another chat's pages while its own round is still open.
-    ["room-corners.html", "the page a phone opens to tap a room's corners and measure it for Avatar Town (2026-12-28, ui/roomPages.mjs); reached from the town. Which drawer, if any, is Keith's call."],
-    ["room-headset.html", "the page a headset opens to measure the room it is in for Avatar Town (2026-12-28, ui/roomPages.mjs); reached from the town. Which drawer, if any, is Keith's call."],
-    ["room-fly.html", "the headset page that puts a fly on your real walls (2026-12-28, ui/roomFlyHere.mjs); takes only roomNow and is reached from the town. Which drawer, if any, is Keith's call."],
     ["openultron-orb.html", "its week in Recent New Pages ran out (added 2026-12-21, moved here 2026-12-29) with no drawer chosen; which drawer is Keith's call (the Avatars drawer is the nearest fit)."],
     ["town-pinball.html", "Avatar Town as a table for Visual Pinball (2026-12-24). On the Play shelf (pageShelves.mjs); the drawer is Keith's call."],
     ["town-brain.html", "A guest's page for Avatar Town (2026-12-24): opened from the town's Invite friends on another computer. On the Avatars shelf (pageShelves.mjs); the drawer is Keith's call."],

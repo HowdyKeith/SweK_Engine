@@ -74,17 +74,17 @@ try {
         const raw = [];
         for (let i = 0; i <= 8; i++) { let v; try { v = w._heightAt(i * 0.25, 0); } catch { v = null; } raw.push(Number.isFinite(v) ? v : null); }
         const G = T.autoGround((x, z) => w._heightAt(x, z));
-        // *** THE REFERENCE HEIGHT IS COMPUTED HERE, FROM THE WORLD'S OWN CORNERS, NOT ASKED OF terrainWalk. ***
+        // 2026-12-30 -- FROM THE BLOCKS, not from the formula of the land: a bot stands on what is solid now (blockGround in world/surfaceProbe.mjs), a step at a time, where it had stood on heights blended over cliffs. The rule, written out by
+        // hand here: the heights of the block under it and of the eight round it that are at most a step from that one; its feet are between the lowest and the highest of them. The formula's own corners were the reference until then.
+        // *** THE REFERENCE HEIGHT IS COMPUTED HERE, NOT ASKED OF terrainWalk. ***
         // Scoring bot.y against terrainWalk's own ground function would only prove BotManager and the gate call
         // the same code -- a bug inside latticeGround would move both sides together and the row would stay
-        // green. Four integer samples and the bilinear written out by hand is an oracle the module cannot move.
-        const refH = (x, z) => {
-            const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j;
-            let a, b, c, d;
-            try { a = w._heightAt(i, j); b = w._heightAt(i + 1, j); c = w._heightAt(i, j + 1); d = w._heightAt(i + 1, j + 1); }
-            catch { return null; }
-            if (![a, b, c, d].every(Number.isFinite)) return null;
-            return a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v;
+        // green.
+        const refH = (x, y, z) => {
+            const i = Math.floor(x), j = Math.floor(z), top = (p, q, from) => { for (let k = from; k > 0; k--) if (!w.isAir(p, k - 1, q) && w.isAir(p, k, q)) return k; return null; };
+            const own = top(i, j, Math.floor(y) + 1); if (own === null) return null;
+            let lo = own, hi = own; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const h = top(i + a, j + b, own + 1); if (h !== null && Math.abs(h - own) <= 1) { lo = Math.min(lo, h); hi = Math.max(hi, h); } }
+            return { own, off: Math.max(lo - y, y - hi, 0) };
         };
         const spawnH = w._heightAt(0, 0);
         const bot = bm.spawn({ x: 0, z: 0, kind: "bot_grunt" });
@@ -95,7 +95,7 @@ try {
         // the sabotage that froze the bot: a body that never leaves its spawn column trivially stands on the
         // one height it was placed at, and 600 identical samples read as 600 confirmations. Distinct integer
         // cells is the population that cannot be satisfied by standing still.
-        let worstOff = 0, moved = 0, sampled = 0;
+        let worstOff = 0, moved = 0, sampled = 0, fell = 0; const goal = Math.hypot(120 - bot.x, 40 - bot.z);
         const cells = new Set(), heights = new Set();
         // *** THE LONGEST RUN OF FRAMES THAT MOVED NOTHING, WHICH IS THE ACTUAL SYMPTOM. *** Total distance
         // hides a stall: a bot that walks 6 units and then stands still for 429 frames and one that walks 6
@@ -109,12 +109,13 @@ try {
                             if (stallRun > worstStall) { worstStall = stallRun; worstFrom = stallFrom; } }
             else stallRun = 0;
             moved += d;
-            const h = refH(bot.x, bot.z);
-            if (h !== null) {
-                worstOff = Math.max(worstOff, Math.abs(bot.y - (h + 1)));
+            const r = refH(bot.x, bot.y - 1, bot.z), h = r && r.own;
+            if (r && bot.vy < 0) fell++;                                   // on its way down over an edge: it stands on nothing
+            else if (r) {
+                worstOff = Math.max(worstOff, r.off);
                 sampled++;
                 cells.add(Math.floor(bot.x) + "," + Math.floor(bot.z));
-                heights.add(h.toFixed(3));
+                heights.add(h);
             }
         }
         // Does the ground autoGround CHOSE actually answer between lattice points? offLattice alone is the
@@ -159,7 +160,7 @@ try {
                  start: { x: +start.x.toFixed(2), y: +start.y.toFixed(2) },
                  end: { x: +bot.x.toFixed(2), z: +bot.z.toFixed(2), y: +bot.y.toFixed(2) },
                  moved: +moved.toFixed(2), worstOff: +worstOff.toExponential(2), sampled,
-                 cells: cells.size, heights: heights.size,
+                 cells: cells.size, heights: heights.size, fell, nearer: +(goal - Math.hypot(120 - bot.x, 40 - bot.z)).toFixed(2),
                  worstStall, worstFrom, detours: bm._detours || 0,
                  poolRoute: bm.pathfinderPool && bm.pathfinderPool.route,
                  canvases: document.querySelectorAll("canvas").length, title: document.title };
@@ -206,9 +207,9 @@ console.log("\n2. *** A REAL BOT, SPAWNED BY THE REAL BotManager, WALKING THE RE
         "the regression this gate exists for was a bot frozen in place on real terrain. This row is the one " +
         "that goes red if autoGround stops asking.");
     ok("!! *** AND IT STANDS ON THE REAL GROUND ACROSS " + R.cells + " DISTINCT CELLS AND " + R.heights +
-        " DISTINCT GROUND HEIGHTS: worst |bot.y - (ground + 1)| = " + R.worstOff + " ***",
-        R.worstOff === 0 && R.sampled > 500 && R.cells > 1 && R.heights > 1,
-        R.sampled + " of 600 frames sampled against a bilinear of the world's own four integer corners, " +
+        " DISTINCT GROUND HEIGHTS: its feet are never more than " + R.worstOff + " off the blocks ***",
+        R.worstOff < 1e-6 && R.sampled > 500 && R.cells > 1 && R.heights > 1,
+        R.sampled + " of 600 frames sampled (" + R.fell + " more falling over an edge) against the blocks themselves, " +
         "computed in the page rather than asked of terrainWalk -- a bug inside latticeGround moves BotManager " +
         "and a terrainWalk-supplied oracle together and neither notices. Over " + R.cells +
         " integer cells at " + R.heights + " heights. *** THE CELL AND HEIGHT COUNTS ARE NOT DECORATION: *** " +
@@ -229,10 +230,11 @@ console.log("\n2. *** A REAL BOT, SPAWNED BY THE REAL BotManager, WALKING THE RE
         "should have cleared, it is a genuine cliff -- and 21 of the bot's 24 compass directions were OPEN " +
         "while it stood there. simulation/BotManager.js treated `blocked` as HANDLED, so nothing ever asked " +
         "a second question.");
-    ok("!! ...and it got there BY DETOURING, not because the terrain happened to be easier",
-        R.detours > 0 && R.detours < 600,
-        R.detours + " of 600 frames took a fanned heading. A run that reported zero detours and more distance " +
-        "would mean the fan was never exercised and something else had changed.");
+    // 2026-12-30: this row asked for a detour, because the slope in the way was taken for a cliff and the bot fanned round it. It climbs that block by block now, so it asks for what the detour was for; going round a wall is held by
+    // world/surfaceProbe-selfcheck.mjs, section 14, on a wall that is there in every run.
+    ok("!! ...and it gets nearer to where it was sent, not only about: " + R.nearer + " units in 600 frames, of " + R.moved + " walked",
+        R.nearer > 0.7 * R.moved && R.nearer > 15,
+        R.detours + " of 600 frames took a fanned heading.");
     // =========================================================================================================
     report("terrain model vs voxels, live: " + R.census.insideSolid + " of " + R.census.sampled +
            " columns (" + R.census.insideSolidPct + "%) report a stand height INSIDE solid rock; error median " +

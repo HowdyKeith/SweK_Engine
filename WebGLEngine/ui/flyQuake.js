@@ -57,7 +57,7 @@ const hurried = (o, ms) => { if (!window.flyQuake.fast) return false; const t = 
 function createQuakeFly(me) {
 const view = createFlyView({ faces: FACE }), reactors = { ahead: createReactor(STANDING), left: createReactor(STANDING), right: createReactor(STANDING) }, mover = createMover({ side: FACE, lag: 1, by: 10, share: 0.15, fresh: true });
 const atlas = Object.assign(document.createElement("canvas"), { width: 5 * FACE, height: FACE }), a = atlas.getContext("2d", { willReadFrequently: true });
-const fly = { view, atlas, reactors, walking: true, until: 0, still: 0, stood: 0, faced: null, gain: 3, driving: true, jumps: 0, bumps: 0, looks: 0, last: "", yaw: null, left: 0, hop: 0, at: null, moved: null, climbs: true, climb: null, eye: null, climbed: 0, flies: true, flight: null, flights: 0, limps: true, lame: false, wise: true, shoot: "moving", shot: null, shots: 0, hurts: 0, nod: 0, row: 0, rest: 0, remembers: true, memory: null, careful: false, wary: true, temper: PLAIN,
+const fly = { view, atlas, reactors, walking: true, until: 0, still: 0, stood: 0, faced: null, gain: 3, driving: true, jumps: 0, bumps: 0, looks: 0, last: "", yaw: null, left: 0, hop: 0, at: null, moved: null, climbs: true, climb: null, eye: null, climbed: 0, flies: true, flight: null, flights: 0, limps: true, lame: false, wise: true, shoot: "moving", shot: null, shots: 0, hurts: 0, nod: 0, row: 0, rest: 0, remembers: true, memory: null, /** Water and flicker stand still in its eyes: look(). */ stills: true, careful: false, wary: true, temper: PLAIN,
     /** Whether it holds the trigger: for the gun of Avatar Town's big fly too. */
     get firing() { return !!fly.shot && fly.shot.aimed && fly.shot.hold > 0; },
     /** Whether it is in the air. */
@@ -229,11 +229,17 @@ function aside(corner, across, down, gamma, draw) {
         for (let i = 0; i < 3; i++) { R.refdef.viewangles[i] = angles[i]; R.refdef.vieworg[i] = org[i]; }
     }
 }
+/** 2026-12-29 -- WHILE IT STANDS, WATER, SKY, TORCHES AND FLICKERING LIGHTS HOLD STILL IN ITS EYES, and only there: the game's own picture goes on. It took their waves for something that comes, and jumped from the same pond again and again. Its views are drawn
+ * at the moment it stopped (`held`); who moves, moves, for that comes from the server. window.flyQuake.stills = false gives it the waves back. A RULE and no fly's: a real one gets used to such things, and that was tried first and helped only where it was tuned.
+ * MEASURED, LibreQuake, the same places with and without, jumps a minute with nobody there: on six levels that settings were tried on 1.9 and 0.9, on six others 6.4 and 0; beside water 1.6 and 0. Comings it noticed: 55 of 63 without, 46 of 51 with; no sooner, all in all. */
+let held = null;
 /** In a headset one of the five a picture, and the brain is asked when all are there: five at once, read back from the graphics card, would be a picture too late. */
 function look(only = null) {
     const side = FACE / (SCR.devicePixelRatio || 1), player = body();
     const eye = fly.eye || { ...Climb.upright(me.angles[1]), eye: [0, 0, me.tall] };
-    aside({ x: 0, y: VID.height - side, width: side, height: side }, 1, 1, 0.55, () => {
+    if (!fly.still || held === null || held.map !== mapNow()) held = { map: mapNow(), real: Host.realtime, t: CL.state.time };
+    const keep = [Host.realtime, CL.state.time, CL.state.oldtime]; if (fly.stills) { /* what has burnt out by now would shine again then */ for (const l of [R.particles, CL.dlights]) for (const x of l || []) if (x.die < CL.state.time) x.die = -1; Host.realtime = held.real; CL.state.time = CL.state.oldtime = held.t; }
+    try { aside({ x: 0, y: VID.height - side, width: side, height: side }, 1, 1, 0.55, () => {
         for (let i = 0; i < 3; i++) R.refdef.vieworg[i] = player[i] + eye.eye[i];
         Climb.viewsOf(eye.f, eye.u).forEach(([f, u], i) => {
             if (only !== null && i !== only) return;
@@ -242,7 +248,7 @@ function look(only = null) {
             a.filter = `brightness(${fly.gain.toFixed(2)})`;
             a.drawImage(VID.mainwindow, 0, VID.mainwindow.height - FACE, FACE, FACE, i * FACE, 0, FACE, FACE);
         });
-    });
+    }); } finally { [Host.realtime, CL.state.time, CL.state.oldtime] = keep; if (fly.stills) R.AnimateLight(); }
 }
 
 /** In a match it goes to the other three times in four, more or less: Quake lets whoever plays hear where the other is. Which way, or null. */

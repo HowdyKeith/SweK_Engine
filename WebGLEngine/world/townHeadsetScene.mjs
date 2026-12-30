@@ -44,6 +44,12 @@ export function createDot(scene) {
     const m = new THREE.Mesh(new THREE.RingGeometry(0.009, 0.013, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthTest: false })), z = V(0, 0, 1); m.renderOrder = 7; m.visible = false; scene.add(m);
     return { mesh: m, at(p, up, gap = 0) { m.visible = !!p; if (!p) return; m.position.copy(p); m.quaternion.setFromUnitVectors(z, up); m.scale.setScalar(1 + 9 * Math.max(0, gap)); }, leave() { free(m); } };
 }
+/** 2026-12-30 -- A small ball that sits on a wrist, to be touched with the other hand's finger: grey while it is off, red while somebody listens. press(tip) is true once for each touch. */
+export const WRIST = { up: 0.035, touch: 0.032, away: 0.07 };
+export function createWrist(scene) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.014, 16, 12), new THREE.MeshBasicMaterial({ color: 0xa9b6c8 })); m.visible = false; scene.add(m); let ready = false;
+    return { mesh: m, at(p, on) { if (!p) { m.visible = ready = false; return; } m.visible = true; m.position.set(p.x, p.y + WRIST.up, p.z); m.material.color.set(on ? 0xff3b30 : 0xa9b6c8); }, press(tip) { if (!m.visible || !tip) return false; const d = tip.distanceTo(m.position); if (d > WRIST.away) ready = true; if (!ready || d > WRIST.touch) return false; ready = false; return true; }, leave() { free(m); } };
+}
 /** Dark round the head: for the moment in which you are put somewhere else, and for as long as your head is inside a wall. */
 export function createVeil(scene) {
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 12), new THREE.MeshBasicMaterial({ color: 0x05080d, side: THREE.BackSide, transparent: true, opacity: 0, depthTest: false, depthWrite: false })); m.renderOrder = 9; m.visible = false; m.frustumCulled = false; scene.add(m); let blink = 0, dark = 0;

@@ -21,7 +21,7 @@
   }
  },
  "counts": {
-  "page": 557,
+  "page": 558,
   "demo": 49,
   "builtin": 40
  },
@@ -2540,6 +2540,14 @@
   },
   {
    "kind": "page",
+   "id": "my-town.html",
+   "display": "My Town",
+   "href": "/my-town.html",
+   "section": "Recent New Pages",
+   "collision": false
+  },
+  {
+   "kind": "page",
    "id": "nebula-device.html",
    "display": "Nebula Device",
    "href": "/nebula-device.html",
@@ -3079,7 +3087,7 @@
    "id": "rain-garden-flight.html",
    "display": "Rain Garden Flight",
    "href": "/rain-garden-flight.html",
-   "section": null,
+   "section": "Fruit Fly Brain",
    "collision": false
   },
   {

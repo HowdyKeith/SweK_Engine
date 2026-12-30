@@ -1,6 +1,6 @@
 {
  "gate": "tools/ship/constantRows-selfcheck.mjs",
- "at": "2026-12-24",
+ "at": "2026-12-30",
  "tables": [
   {
    "title": "the obvious predicate against this file's",
@@ -12,13 +12,13 @@
    "rows": [
     [
      "loose",
-     65455,
-     74566
+     70853,
+     80623
     ],
     [
      "this file's rows",
      11,
-     78697
+     84792
     ]
    ],
    "note": null

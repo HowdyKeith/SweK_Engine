@@ -10,7 +10,11 @@ import * as H165 from "./headToHead165.mjs";
 /** The files that keep importing lifShiuWgsl.mjs (the page, its gate, buildNet's one user) and the two libraries themselves. */
 export const KEEP = Object.freeze(["fly-brain.html", "brain/flyBrainPage-selfcheck.mjs", "brain/flywireData.mjs", "brain/lifShiuWgsl.mjs", "brain/lifShiuPort.mjs",
     // this round's own files compare the two libraries, so they import both (not named in the registration; disclosed in the result)
-    "tools/ship/headToHead168.mjs", "tools/ship/headToHead168-selfcheck.mjs"]);
+    "tools/ship/headToHead168.mjs", "tools/ship/headToHead168-selfcheck.mjs",
+    // 2026-12-30 -- stage 19c (the bitter loop) is new work, and new work is meant to run the main library: its registered run used it, so the record is with it
+    "tools/flyTasteLoop.mjs",
+    // 2026-12-30 -- stage 19d (the meal) likewise: the page's small circuit is held to the main library's model, spike for spike
+    "brain/flyMeal.mjs", "tools/ship/flyMeal-selfcheck.mjs"]);
 /** Every code file that named lifShiuWgsl.mjs at the registration commit (a6094e180), from git grep. */
 export const BEFORE = Object.freeze(["brain/flyBrainPage-selfcheck.mjs", "brain/flywireData.mjs", "brain/lifShiuWgsl-selfcheck.mjs", "fly-brain.html",
     "tools/ship/headToHead141.mjs", ...[142, 143, 144, 146, 147, 149, 150, 151, 152, 154, 155, 157, 158, 159, 160, 161, 162, 163, 165, 166, 167]
@@ -60,12 +64,7 @@ export async function defaults({ T = H165.TESTNET } = {}) {
 export function laterRound(f) { const m = /^tools\/ship\/headToHead(\d+)(Cmd|-selfcheck)?\.mjs$/.exec(f); return LATER_BY_NAME.includes(f) || (!!m && Number(m[1]) > 168); }
 /** 2026-12-24 (the v4952 merge): later work with no round number in its name that uses the main library, as meant: the fly day's song (its stage 12b) and its gate.
  *  2026-12-26 (the merge of every open branch): and the fly day's taste (its stage 19) and its gate, registered 2026-12-25 on the main library's rule; its run hashed that import, so it stays. */
-// 2026-12-30 (release prep): and tools/flyTasteLoop.mjs, STAGE 19c's runner -- the direct continuation of the stage 19
-// taste work whose two files are already named above. It is a round registered 2026-12-29 (FLY_DAY_DEMO_WIP section 41)
-// and committed before its run, so new fly code using the MAIN library is what H168 asked for, not a stray. Named here
-// rather than put in KEEP because KEEP is the set of files the round itself moved; this is a round that came after.
-export const LATER_BY_NAME = Object.freeze(["brain/flyDaySong.mjs", "tools/ship/flyDaySong-selfcheck.mjs", "brain/flyTaste.mjs", "tools/ship/flyTaste-selfcheck.mjs",
-    "tools/flyTasteLoop.mjs"]);
+export const LATER_BY_NAME = Object.freeze(["brain/flyDaySong.mjs", "tools/ship/flyDaySong-selfcheck.mjs", "brain/flyTaste.mjs", "tools/ship/flyTaste-selfcheck.mjs"]);
 
 export function checks(r) {
     const four = (s) => s.stepCpu && s.stepCpuActive && s.makeLifCpu && s.lifWgsl;

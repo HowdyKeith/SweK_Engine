@@ -25,7 +25,7 @@ ok("1 the registration names the new default, lifShiuPort.mjs, the three files t
    && /fly-brain\.html\?rule=port/.test(sec) && ["C1 ", "C2 ", "C3 ", "C4 "].every((x) => sec.includes(x)));
 ok("1a KEEP is exactly the page, its gate, flywireData, the two libraries and this round's own two files",
    JSON.stringify([...H.KEEP].sort()) === JSON.stringify(["brain/flyBrainPage-selfcheck.mjs", "brain/flywireData.mjs", "brain/lifShiuPort.mjs", "brain/lifShiuWgsl.mjs", "fly-brain.html",
-                                                         "tools/ship/headToHead168-selfcheck.mjs", "tools/ship/headToHead168.mjs"]), H.KEEP.join(", "));
+                                                         "tools/ship/headToHead168-selfcheck.mjs", "tools/ship/headToHead168.mjs", "tools/flyTasteLoop.mjs", "brain/flyMeal.mjs", "tools/ship/flyMeal-selfcheck.mjs"].sort()), H.KEEP.join(", "));
 ok("1b BEFORE is the 51 code files that named lifShiuWgsl.mjs at the registration commit, all distinct, the page and both page drivers' gates among them",
    H.BEFORE.length === 51 && new Set(H.BEFORE).size === 51 && ["fly-brain.html", "tools/ship/headToHead145-selfcheck.mjs", "tools/ship/headToHead148-selfcheck.mjs", "tools/ship/takeLifScale.mjs"].every((f) => H.BEFORE.includes(f)));
 
@@ -51,18 +51,7 @@ ok("4 the checks: all pass on a clean record; a stray import or an unmoved file 
    && C(badDef) === "false,true,true,true" && H.verdictOf(H.checks(good)).verdict === "DEFAULT SWITCHED" && H.verdictOf(H.checks(red)).verdict === "NOT SWITCHED (C4)",
    [C(good), C(stray), C(red), C(badDef)].join(" | "));
 // SABOTAGES (2026-12-24, in a copy): LATER_BY_NAME emptied -> 3 red (this row, 3 and 4); a prefix read as the name (startsWith) -> 1 red, this row.
-// SABOTAGED 7 ways for the 4 -> 5 move (2026-12-30, in worktrees, beside an UNBROKEN control that passed). FIVE RED BY
-// NAME: the new name dropped from the list -> 3, 4, 4b; the pin left at 4 -> 4b; the runner switched to the old library
-// -> 4b; laterRound made to say yes to anything -> 4, 4b; laterRound reading a prefix as the name -> 4, 4b.
-// TWO WENT THROUGH, AND BOTH BREAK THIS GATE'S OWN CONDITIONS RATHER THAN ITS SUBJECT: loosening the pin itself to
-// `>= 1`, and deleting the neighbour guard. A row cannot assert that it is still present, and the assertionShape census
-// counts ok() calls rather than the clauses inside one, so nothing else catches them either. They are logged, not fixed.
-// 2026-12-30 (release prep) -- 4 -> 5: tools/flyTasteLoop.mjs, stage 19c's runner, joined LATER_BY_NAME. The length is
-// pinned so a name cannot be slipped into that list unnoticed, so it moves WITH A REASON and not on its own: the file
-// is a round registered after H168 and committed before its run, and `im` is the LIVE import scan, so the row's other
-// three demands (the file exists, it really imports the main library, laterRound says so) are still measured, not
-// assumed. The two neighbours below still have to read as strays.
-ok("4b later work named in LATER_BY_NAME (the fly day's song and its taste with their gates, and stage 19c's runner) is not a stray; its neighbours are", H.LATER_BY_NAME.length === 5 && H.LATER_BY_NAME.every((f) => fs.existsSync(path.join(ENG, f)) && (im[f] || []).includes("Wgsl") && H.laterRound(f)) && !H.laterRound("brain/flyDaySong.mjs.bak") && !H.laterRound("brain/flyDayChase.mjs"));
+ok("4b later work named in LATER_BY_NAME (the fly day's song and its taste, each with its gate) is not a stray; its neighbours are", H.LATER_BY_NAME.length === 4 && H.LATER_BY_NAME.every((f) => fs.existsSync(path.join(ENG, f)) && (im[f] || []).includes("Wgsl") && H.laterRound(f)) && !H.laterRound("brain/flyDaySong.mjs.bak") && !H.laterRound("brain/flyDayChase.mjs"));
 const fg = H.flyGates(ENG);
 ok("5 C4 runs the port's gate, the page's gate and every existing headToHead141-167 gate, not this one", fg[0] === "brain/lifShiuWgsl-selfcheck.mjs" && fg[1] === "brain/flyBrainPage-selfcheck.mjs"
    && fg.length >= 25 && fg.includes("tools/ship/headToHead145-selfcheck.mjs") && fg.includes("tools/ship/headToHead167-selfcheck.mjs") && !fg.some((g) => /168/.test(g)), `${fg.length} gates`);

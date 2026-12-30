@@ -5,16 +5,17 @@
 //   press      put a fingertip on the lab's knobs, or on the switches of the real lamps; what is out of reach is pointed at and pinched (world/townTouch.mjs)
 //   go         pinch and hold: a ring shows where you will stand, and an arrow the way you will face, which turning your wrist turns; let go. Walking in your own room walks you too.
 //   meet       hold up a palm to Ada or Bo, or to a friend's hand
+//   talk       touch the ball on your left wrist: your friends hear you, and it is red until you touch it again. Beside Ada or Bo there is one on your right wrist: they listen (2026-12-30, ui/townVoice.mjs)
 // Friends see your arms and fingers move: told() is 88 letters that go along with where you are (ui/townFriends.mjs). Controllers work as well: they get a pointing hand, the trigger is the pinch,
 // the left stick walks and the right one turns.
-// WHAT STAYS OUTSIDE: the boat, the doors, typing and talking. A headset shows nothing of a page, so names, words and hints stand in the town (world/townHeadsetScene.mjs).
+// WHAT STAYS OUTSIDE: the boat, the doors and typing. A headset shows nothing of a page, so names, words and hints stand in the town (world/townHeadsetScene.mjs).
 // NEEDS A SECURE LINK: a browser gives a headset only to https, or to the computer itself: SweK's tunnel link, or its own certificate (HTTPS=1, docs/https-and-webgpu.md).
 // NOT TRIED WITH A HEADSET: there is none here. It was tried with a pretend Quest 3. Gate: tools/ship/townHeadset-selfcheck.mjs.
 "use strict";
 import * as THREE from "three";
 import { JOINTS, SIDES, createOwnHands, handOnController, readHand, shapeOf, tellHands } from "../world/townHands.mjs";
 import { MEET, createFinger, createFive, pointAt, rollOf, throwTo, turnBy } from "../world/townTouch.mjs";
-import { createBeam, createDot, createHint, createSigns, createVeil } from "../world/townHeadsetScene.mjs";
+import { createBeam, createDot, createHint, createSigns, createVeil, createWrist } from "../world/townHeadsetScene.mjs";
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), UP = V(0, 1, 0), wrapped = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 /** Metres: how far you may lean over a wall or a desk before the town comes with you; below what height of your eyes you are sitting; where the eyes of somebody 1.75 m tall are. */
@@ -29,10 +30,10 @@ export const isHeadset = (agent = navigator.userAgent) => /OculusBrowser|Quest|P
  * The page (avatar-town.html) gives what the town is; everything a headset is, is here.
  *   me() a body; folk, Ada and Bo; friends() [{ body, hands }]; desks() things with knobs; walk(from, dx, dz) where you get to; ground(x, z); solid(x, z) a wall or a house; free(x, z) room to stand
  *   tick(dt) moves the town on; air(dt, eye, heading) does what depends on where you look from; look(heading) says which way you face; hint() a line for now; words() [{ key, name, text, x, y, z }]
- *   person() the rigged person as GLTFLoader gave it; bubble(body, text); why() a reason not to enter now, or ""; before() and after() round a visit; say(text) on the page; noise its sounds
+ *   person() the rigged person as GLTFLoader gave it; bubble(body, text); why() a reason not to enter now, or ""; before() and after() round a visit; say(text) on the page; noise its sounds; wrists { l, r } what the balls on your wrists do: { there(), on(), press() }
  */
 export function createTownHeadset({ renderer, scene, cam, button, data, xr = navigator.xr, ...town }) {
-    const rig = new THREE.Group(), head = V(), turned = Q(), local = V(), localTurn = Q(), was = V(), ray = new THREE.Raycaster(), one = V(), step = V(); rig.name = "headset"; let session = null, busy = false, last = 0, n = 0, fresh = true, lift = 0, floor = 0, bad = 0, mine = null, signs, hint, beam, veil, dots, fingers, fives, pinches, seen, rays, pads, sticks, told = "", since = 0, about = "";
+    const rig = new THREE.Group(), head = V(), turned = Q(), local = V(), localTurn = Q(), was = V(), ray = new THREE.Raycaster(), one = V(), step = V(); rig.name = "headset"; let session = null, busy = false, last = 0, n = 0, fresh = true, lift = 0, floor = 0, bad = 0, mine = null, signs, hint, beam, veil, dots, balls, fingers, fives, pinches, seen, rays, pads, sticks, told = "", since = 0, about = "";
     const paint = () => { button.textContent = session ? "Leave VR" : "Enter VR"; button.disabled = busy; button.setAttribute("aria-pressed", String(!!session)); data.vr = session ? "in" : button.hidden ? "none" : "ready"; };
     const heading = () => headingOf(turned), buzz = (side, much = 0.5, ms = 25) => { try { const a = pads[side] && pads[side].hapticActuators && pads[side].hapticActuators[0]; if (a) a.pulse(much, ms); } catch (e) {} };
 
@@ -83,6 +84,8 @@ export function createTownHeadset({ renderer, scene, cam, button, data, xr = nav
         }
         if (!aiming) beam.hide();
     }
+    /** The ball on each wrist, and the other hand's finger on it. */
+    function wrists() { if (!town.wrists) return; for (const s of SIDES) { const w = town.wrists[s], h = seen[s], o = s === "l" ? "r" : "l"; balls[s].at(h && w.there() ? h.p[0] : null, w.on()); if (balls[s].press(!pinches[o] && seen[o] ? seen[o].tip : null)) { press(o); w.press(); } } }
     /** Ada and Bo raise a palm to yours; and a friend's hand, where their headset says that it is. */
     function meet(dt) {
         const up = SIDES.map((s) => (pinches[s] || fingers[s].on ? null : seen[s])).filter(Boolean); for (const [b, five] of fives) { const h = five.step(dt, up); if (!h) continue; clap(h.side); b.look("delighted", "cheer"); town.bubble(b, "High five!"); setTimeout(() => { if (b.bubble && b.bubble.lastChild && b.bubble.lastChild.textContent === "High five!") town.bubble(b, null); }, 2200); }
@@ -93,7 +96,7 @@ export function createTownHeadset({ renderer, scene, cam, button, data, xr = nav
     // ---- a frame, and the way in and out
     function paintFrame(ms, frame) {
         const dt = Math.min(0.05, Math.max(0, (ms - last) / 1000)); last = ms; const space = renderer.xr.getReferenceSpace(), pose = frame && space && frame.getViewerPose(space); if (pose) follow(pose, dt); if (fresh) return;
-        stick(dt); const me = town.me(); me.pivot.visible = false; town.tick(dt); me.pivot.visible = false; keepOut(); if (session === null) return; read(frame, space); work(); meet(dt);
+        stick(dt); const me = town.me(); me.pivot.visible = false; town.tick(dt); me.pivot.visible = false; keepOut(); if (session === null) return; read(frame, space); work(); wrists(); meet(dt);
         told = tellHands([seen.l, seen.r], { x: me.x, y: head.y - EYES, z: me.z, head: me.head }); since += dt; if (since > 0.4) { since = 0; const t = town.hint(); if (t !== about && !hint.busy) { about = t; hint.say(t); } }
         signs.step(head, town.words()); hint.step(dt, head, heading()); veil.step(dt, head, town.solid(head.x, head.z) && head.y < floor + 3); town.air(dt, head, heading()); renderer.shadowMap.needsUpdate = n++ % 3 === 0;
         renderer.info.render.frame++; renderer.render(scene, cam);   // three.js moves a skeleton once for each number here, and has moved it for the next one already whenever it drew shadows: without this, everybody and your own hands would be a frame late, one frame in three
@@ -104,7 +107,7 @@ export function createTownHeadset({ renderer, scene, cam, button, data, xr = nav
     async function enter() {
         const no = town.why(); if (no) return town.say(no); if (session || busy) return; busy = true; paint(); town.noise.start(); let s = null; try {
             s = await xr.requestSession("immersive-vr", { requiredFeatures: ["local-floor"], optionalFeatures: ["hand-tracking", "layers"] }); town.before(); session = s; fresh = true; about = ""; bad = n = sticks = 0; last = performance.now(); mine ||= createOwnHands(scene, town.person());
-            pinches = { l: null, r: null }; seen = { l: null, r: null }; rays = { l: null, r: null }; pads = { l: null, r: null }; fingers = { l: createFinger(), r: createFinger() }; fives = new Map(town.folk.map((b) => [b, createFive(b, b.gltf)])); signs = createSigns(scene); hint = createHint(scene); beam = createBeam(scene); veil = createVeil(scene); dots = { l: createDot(scene), r: createDot(scene) };
+            pinches = { l: null, r: null }; seen = { l: null, r: null }; rays = { l: null, r: null }; pads = { l: null, r: null }; fingers = { l: createFinger(), r: createFinger() }; fives = new Map(town.folk.map((b) => [b, createFive(b, b.gltf)])); signs = createSigns(scene); hint = createHint(scene); beam = createBeam(scene); veil = createVeil(scene); dots = { l: createDot(scene), r: createDot(scene) }; balls = { l: createWrist(scene), r: createWrist(scene) };
             s.addEventListener("selectstart", (e) => { const q = sideOf(e); if (q && !fresh) pinch(q); }); s.addEventListener("selectend", (e) => { const q = sideOf(e); if (q && !fresh) unpinch(q); });
             rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); scene.add(rig); rig.add(cam); cam.clearViewOffset(); renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType("local-floor"); renderer.xr.addEventListener("sessionend", left); renderer.shadowMap.autoUpdate = false; renderer.setAnimationLoop(loop);   // the loop comes first: set later, it would run by the page's own clock as well
             await renderer.xr.setSession(s); renderer.xr.setFoveation(1); const rate = s.updateTargetFrameRate && s.supportedFrameRates && [...s.supportedFrameRates].filter((r) => r >= 72).sort((a, b) => a - b)[0]; if (rate) s.updateTargetFrameRate(rate).catch(() => {});   // the calmest rate it has: a town that keeps up at 72 is better than one that stumbles at 90
@@ -112,10 +115,10 @@ export function createTownHeadset({ renderer, scene, cam, button, data, xr = nav
     }
     const sideOf = (e) => (e.inputSource.handedness === "left" ? "l" : e.inputSource.handedness === "right" ? "r" : "");
     function left() {
-        if (!session) return; session = null; renderer.xr.removeEventListener("sessionend", left); renderer.setAnimationLoop(null); renderer.xr.enabled = false; renderer.shadowMap.autoUpdate = true; for (const s of SIDES) { if (fingers) fingers[s].drop(); if (pinches[s] && pinches[s].desk) pinches[s].desk.drop(); } for (const f of fives ? fives.values() : []) f.leave(); for (const x of [signs, hint, beam, veil, ...Object.values(dots || {})]) if (x) x.leave(); signs = hint = beam = veil = dots = fingers = fives = null; pinches = { l: null, r: null }; if (mine) mine.hide(); told = "";
+        if (!session) return; session = null; renderer.xr.removeEventListener("sessionend", left); renderer.setAnimationLoop(null); renderer.xr.enabled = false; renderer.shadowMap.autoUpdate = true; for (const s of SIDES) { if (fingers) fingers[s].drop(); if (pinches[s] && pinches[s].desk) pinches[s].desk.drop(); } for (const f of fives ? fives.values() : []) f.leave(); for (const x of [signs, hint, beam, veil, ...Object.values(dots || {}), ...Object.values(balls || {})]) if (x) x.leave(); signs = hint = beam = veil = dots = balls = fingers = fives = null; pinches = { l: null, r: null }; if (mine) mine.hide(); told = "";
         const me = town.me(); me.pivot.visible = true; me.want = null; rig.remove(cam); scene.remove(rig); cam.position.copy(head); cam.quaternion.copy(turned); cam.scale.set(1, 1, 1); paint(); town.after();
     }
     button.onclick = () => { if (session) session.end().catch(() => {}); else if (!xr) town.say("A headset lets a page in only over a secure link. On the computer that runs SweK, open your tunnel on the front page, then open Avatar Town in the headset through that link."); else enter(); };
     button.hidden = !(!xr && !globalThis.isSecureContext && isHeadset()); paint(); if (xr && xr.isSessionSupported) { const look = () => xr.isSessionSupported("immersive-vr").then((ok) => { button.hidden = !ok; paint(); }).catch(() => {}); look(); if (xr.addEventListener) xr.addEventListener("devicechange", look); }
-    return { get on() { return !!session; }, rig, enter, told: () => told, get head() { return head; }, get heading() { return heading(); }, get seen() { return seen; }, get mine() { return mine; }, get signs() { return signs; }, get hint() { return hint; }, get veil() { return veil; }, get beam() { return beam; }, get fives() { return fives; }, get lift() { return lift; }, goTo };
+    return { get on() { return !!session; }, rig, enter, told: () => told, get head() { return head; }, get heading() { return heading(); }, get seen() { return seen; }, get mine() { return mine; }, get signs() { return signs; }, get hint() { return hint; }, get veil() { return veil; }, get beam() { return beam; }, get balls() { return balls; }, get fives() { return fives; }, get lift() { return lift; }, goTo };
 }

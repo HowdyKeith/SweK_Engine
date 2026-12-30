@@ -373,6 +373,10 @@ export const INSCOPE_ARRIVALS_SINCE_V4435 = Object.freeze([
  * is a second list rather than a fudged total.
  */
 export const OUTOFSCOPE_ARRIVALS_SINCE_V4435 = Object.freeze([
+    Object.freeze({ file: "simulation/botSight.mjs", at: "UNNUMBERED, 2026-12-30",
+        why: "what a bot can see: it asks a world's colliderBVH whether something stands between, and builds none" }),
+    Object.freeze({ file: "simulation/botSight-selfcheck.mjs", at: "UNNUMBERED, 2026-12-30",
+        why: "its gate, which hands it such a world" }),
     Object.freeze({ file: "tools/ship/rtViewerMetal-selfcheck.mjs", at: "v4952",
         why: "the gate of the path tracer's coloured metals: it packs a cube with bvhBuffersFromMesh and draws it through the viewer's own session. " +
              "It uses mesh/meshBVH.mjs and builds none of its own, as rtViewer-selfcheck.mjs beside it does" }),
@@ -477,6 +481,7 @@ export const BVH_AT_V4435 = Object.freeze({
         "mesh/colliderFromGLB.mjs",
         "mesh/meshBVH.mjs", "multiplayer/wadLevelHost.js",
         "simulation/BotManager.js", "simulation/KaijuManager.js",   // v4778
+        "simulation/botSight-selfcheck.mjs", "simulation/botSight.mjs",   // 2026-12-30, the bots' eyes
         "tools/krbn/krbnCompare.js",
         "tools/roundhouse/neighbourBenchBind-selfcheck.mjs", "tools/roundhouse/neighbourBenchBind.mjs",
         "tools/ship/botCapsuleNav-selfcheck.mjs",   // v4778

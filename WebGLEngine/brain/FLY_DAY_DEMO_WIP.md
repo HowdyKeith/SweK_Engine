@@ -9146,3 +9146,145 @@ Brier 0.2812 over 5.
 - In the eight trials with sugar and bitter that stayed calm MN9 did not fire once, where sugar alone gives the left cell 54 to 66 spikes. With 31.9's five that makes 13 calm trials of 13 in which bitter held sugar back. They are sorted after the fact, so it is still a hint.
 
 **What is next, if anybody wants it:** a scale for the antennal lobe by itself, set by 31.2's own rule from the lobe's cells and not by whether it stays calm; registered with new seeds. Until then the meal in the fly's day can use sugar, which works, and should not use bitter.
+
+## 42. STAGE 14j REGISTRATION: heeding what is ahead (2026-12-29, written after the practice of 42.2 and before any of its code is committed; Keith: "I'd first find out why the eyes stay silent, then register a fix and fly it in new gardens", which he asked for)
+
+### 42.1 Why the eyes stayed silent
+
+All seven of SEEK's touches in 40 were flown again, the same to the tick, with what every lens saw kept. The eyes were not blind: the leaf or twig ahead did spread in them. But it is thin, few lenses see it, and what both halves ahead gave together came to 1.2 to 3.8 where the fly turns at 4 (section 39's line). With nothing within 30 cm the same signal stays under 0.31 in 99 of 100 ticks and never passed 0.86. A line of 1.12 would have spoken 5 to 51 ticks before each of the seven touches.
+
+### 42.2 Seen before this was written (practice, a scratch script outside the tree)
+
+- **Not better:** a wider cone (40, 55 and 70 degrees), the flow taken in further round, and slowing down when something is ahead (10039 was then touched later, and not missed).
+- **A line of 1.2 instead of 4** in all 80 gardens of section 40, 23 of them at 32 looks a lens and 57 at 4: the birch in **4** where SEEK touched it in 7, the source in 76 against 73, out of time in 0. Where both find it the mean difference is 0.24 s in its favour.
+- **Five of the seven were rescued, and that says little.** SEEK touches the birch in one garden in eleven, so nearly any other way through the same garden would miss it. Two gardens SEEK got through are touched now (10057, 10064). After the first 24 flights a rule was written down before the rest were flown: no registration with more than 4 touches in the 80. It came to 4.
+- What is left are twigs below or beside its way, which a view of what is dead ahead does not hold.
+- 4 against 7 is well within luck. That is why this run has three times the gardens.
+
+### 42.3 What is built
+
+**HEED** is 40's SEEK with one number changed: what both halves ahead together turn it at is 1.2 and not 4. Ours; no published reflex. Until something is ahead that passes 1.2 it is SEEK to the tick.
+
+### 42.4 The runs (none flown or looked at)
+
+The birch as in 40.4, dry, eyes open, 40 s, in the first **240** gardens from seed 11001 whose SEES flight without a picture touches the birch within 25 s: SEEK and HEED, 480 flights. At **4** looks a lens and not 32: both flies alike, a third of the time, and so three times the gardens for less than the last run took. What it says is therefore of flies with that coarser picture.
+
+### 42.5 Forecasts
+
+| id | forecast | how sure |
+|---|---|---|
+| T1 | HEED touches the birch in at least 4 gardens fewer than SEEK | 67 % |
+| T2 | HEED touches it in at most 19 of 240 | 82 % |
+| T3 | HEED finds the source in no fewer gardens than SEEK | 80 % |
+| T4 | HEED runs out of time in at most 4 of 240 | 93 % |
+| T5 | Where both find it, the middle one of the differences is at most 1 s in SEEK's favour | 93 % |
+
+**The claim,** HEEDING PAYS: supported if T1 and T3 hold; refuted if HEED touches the birch in no fewer gardens than SEEK; else undecided. How sure: 64 %.
+
+**What it will not say.** That 1.2 is the best line: no other was flown through the 80. Anything of twigs below it. Anything of rain, wind or 32 looks. That a fly turns at such a line.
+
+### 42.6 Between the registration and the run
+
+- The built fly is the practice's: three of its gardens flown again (10008, 10010, 10064) end on the same tick in the same way.
+- The 240 gardens were drawn once, seeds 11001 to 11368, and the seeds passed over are a list in the code; the gate draws the first 48 again.
+- SEEK in these runs is 40's, unchanged, but at 4 looks a lens like HEED.
+- Of 16 planted faults all are red.
+- Nothing registered has moved, and no run of section 42 has been flown or looked at.
+
+### 42.7 RESULT (one run, 2026-12-30, `brain/flyDay-stage14j.node.json`, sha256 `853295e6e957ef80…`, committed unread at ce1f4d5dbc)
+
+480 of 480 flights. **HEEDING PAYS SUPPORTED** by the bar set before the run.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| T1 | **HELD** | the birch touched in 12 gardens by HEED and in 17 by SEEK, 5 fewer where 4 were asked | 0.67 |
+| T2 | **HELD** | 12 of 240 | 0.82 |
+| T3 | **HELD** | the source found in 228 against 222 | 0.80 |
+| T4 | **HELD** | out of time in 0 of 240 (SEEK in 1) | 0.93 |
+| T5 | **HELD** | 0.00 s, over the 213 gardens where both find it | 0.93 |
+
+Brier 0.0382 over 5.
+
+**What it says**
+
+- **HEED passes, by one garden more than it had to.** It costs nothing that was measured: no more time, no flight without an end, no fewer sources.
+- **It is not proof that it touches less.** The bar was a count and not a test of luck.
+
+**Seen after the read** (not registered, scores nothing)
+
+- Garden by garden: 3 touched by both, 14 by SEEK alone, 9 by HEED alone. Were the two flies alike, a split of 14 to 9 or wider that way would come about one time in five (sign test, one side, p 0.20). The 80 gardens of practice pointed the same way (7 against 4), but the line was picked on them, so they do not count as a second test.
+- Only 5 of the 240 gardens are flown alike to the tick: a lower line changes nearly every flight a little, so most of the 14 are another way through and not a rescue at the last moment.
+
+**What is next, if anybody wants it:** the twigs below and beside its way (42.2), which no line for what is dead ahead can see. At 5 touches in 100 gardens a further gain needs many hundred gardens to show.
+
+### 42.8 Tried after the result, and not taken further (2026-12-30, practice in scratch, scores nothing)
+
+Twigs beside its path. In the 240 HEED flights of the run, 51 had a second turn by the eyes within 60 ticks of the first, and those held 7 of the 12 touches. The idea: at such a second turn, fly back the way it came. All 51 gardens were flown again, once with each form of the rule.
+
+| | found the flower | touched the birch | neither in 4000 ticks |
+|---|---|---|---|
+| as in the run (HEED) | 44 | 7 | 0 |
+| back at every quick second turn | 44 | 2 | 5 |
+| ...at most once in 400 ticks | 46 | 5 | 0 |
+
+The first form trades touches for a fly that goes back and forth before one twig until its time is up. The second cures that and loses most of the gain, and two of its five touches are in gardens that had gone well. Both are slower to the flower: 10 % and 4 %. **Seven touches against five shows nothing**, and flying the failures again flatters any change. At some 5 touches in 100 gardens a real gain of this size would need many hundreds of new gardens to show, so no run was registered and the rule is not in the tree.
+
+## 43. STAGE 19d REGISTRATION: a meal in the fly's day (2026-12-30, written after the practice of 43.2 and before any of its code is committed; Keith chose it from the list of rounds: "A meal in the fly's day: it tastes sugar and eats")
+
+### 43.1 Why
+
+In the forage act (section 10) a fly that lands on a good flower stands there for 50 ticks, and "fed" is a word. Section 41 closed with: the meal can use sugar, which works, and should not use bitter. So the good flower gets sugar, the bad one is left as it was, and the proboscis goes out when the model's own motor neuron says so.
+
+### 43.2 What the practice found (in scratch, scores nothing)
+
+- **With sugar alone only about 510 to 560 of his 146,271 cells fire at all in a second**, and nearly the same ones each time: seven more trials after the first two added 55 cells to 544.
+- **Those cells by themselves do the same.** Cut out with every synapse between them, 600 cells and 32,380 connections gave MN9's spikes, and every cell's count, exactly as the whole brain did, in 4 of 4 trials looked at. Those four were among the nine the cut was made from.
+- **It is fast enough for a page:** a second of the fly's time took 0.16 to 0.21 s on one busy core here. The whole brain took about 20.
+- **MN9 first fires 46 to 72 ms after the sugar comes** (nine trials), and its longest pause was 34 to 84 ms.
+- **A made-up day of twelve landings** of half a second: 450 ms of eating at the first, 70 ms at the last. With the relay pair silenced, 1,170 ms in all against 3,520.
+
+### 43.3 Fixed choices
+
+- **The wiring.** Every cell of his brain that fires in any of 35 one-second trials with sugar alone, at section 31's weight: 22 at 150 Hz (seeds 0, 1 and 200 to 219), 8 at 110 Hz (300 to 307) and 5 at 75 Hz (400 to 404); with the sugar cells, both MN9 and the relay pair whether they fired or not; and every synapse between them. `vendor/male-cns/sugar-circuit.json`, made by `tools/flyMealCut.mjs`.
+- **The meal.** While the fly stands on the good flower its 23 sugar cells fire at 150 Hz when hungry and 50 when full, in a straight line between. The proboscis is out for 60 ms after each spike of the left MN9. Food goes in while it is out, and 5,000 ms of that is full. Hungry flies do taste sugar more sharply than fed ones (Inagaki et al. 2012, doi 10.1016/j.cell.2011.12.022); these four numbers are ours.
+- **It watches the forage act and changes nothing in it.** The visits, the ticks, the lesson and the return stay as they are, and the gate holds them equal. The bad flower tastes of nothing.
+- **The days:** section 10's lives 0 to 99 with RECOV-9; day k's draws use the seed 9000 + k.
+
+### 43.4 Rows
+
+| row | question | bar | forecast |
+|---|---|---|---|
+| **CUT** | do the cut cells do what the whole brain does, on ten trials that did not make the cut (seeds 600 to 609, 150 Hz)? | the left MN9's spikes within 10 % of the whole brain's in at least 9 of 10 | 0.82 |
+| **EATS** | is the proboscis out at a hungry fly's landing? | out at some tick in at least 95 % of each day's first three fed landings, over 100 days | 0.95 |
+| **FILLS** | does it eat less as it fills? | the last three fed landings of a day have at most 0.6 times the eating of the first three, all days together | 0.80 |
+| **RELAY** | is it the relay that carries it? | with the relay pair silenced the days' eating is at most half | 0.85 |
+
+**The claim: "THE FLY EATS BY ITS OWN WIRING"**. SUPPORTED if CUT, EATS and RELAY all come. REFUTED if EATS or RELAY misses. UNDECIDED otherwise.
+
+**What it cannot say.** The 600 or so cells are the ones that matter for sugar alone; with anything else tasted, smelled or seen the cut says nothing. In one trial of ten in section 31 sugar alone woke 7,222 cells late in the second. The cut cannot do that, and a trial of that kind among the ten may miss. FILLS mostly follows from numbers we chose. Only the left MN9 fires in this model.
+
+**The order:** this section, then the code, then the run (committed unread), then the read, once. Files: `brain/flyMeal.mjs`, `tools/flyMealCut.mjs`, `tools/flyMealRun.mjs` (runs and reads), `tools/ship/flyMeal-selfcheck.mjs`.
+
+### 43.5 RESULT (one run, 2026-12-30, `brain/flyDay-stage19d.run.json`, sha256 `43a81d1df96892cb…`, committed unread at 4b416f4bb6)
+
+Ten whole-brain trials and 100 days, each day flown a second time with the relay pair silenced. **THE FLY EATS BY ITS OWN WIRING: SUPPORTED.** The verdict is **SUPPORTED** and stays so.
+
+| row | result | what came out | forecast |
+|---|---|---|---|
+| CUT | **CAME** | 10 of 10 trials within 10 % of the whole brain's | 0.82 |
+| EATS | **CAME** | the proboscis was out at 100 % of 286 first landings | 0.95 |
+| FILLS | **CAME** | the last three landings had 0.589 times the eating of the first three | 0.80 |
+| RELAY | **CAME** | with the relay pair silenced the days had 0.307 times the eating | 0.85 |
+
+Brier 0.0244 over 4.
+
+**What it says**
+
+- **About 650 of his 146,271 cells are enough to eat with**, when sugar is all there is. That is why a page can work them out while you watch.
+- **The relay pair carries most of the meal and not all of it.** Two cells silenced took away seven tenths of the eating.
+- **FILLS came by a hair** (0.589, bar 0.6), and it mostly follows from numbers we chose.
+
+**Seen after the read** (not registered, scores nothing)
+
+- In 6 of the 10 trials the cut gave MN9's spikes to the last one. The worst was seed 609, 63 spikes against 68: cells outside the cut do take part now and then.
+- The first landing of a day had its proboscis out for 450 ms on average, the tenth for 160 ms, and the wait before the first bite grew from 49 to 148 ms.

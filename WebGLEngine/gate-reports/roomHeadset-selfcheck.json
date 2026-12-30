@@ -3,19 +3,27 @@
  "at": "2026-12-30",
  "tables": [
   {
-   "title": "A room a headset told, as triangles",
+   "title": "the made-up room, as the town reads it back (metres)",
    "columns": [
-    "what",
-    "faces"
+    "side",
+    "told",
+    "read"
    ],
    "rows": [
     [
-     "the one room, cut out of the house",
-     21772
+     "x",
+     5,
+     5
     ],
     [
-     "the whole house it was cut from",
-     42932
+     "y",
+     2.5,
+     2.5
+    ],
+    [
+     "z",
+     4,
+     4
     ]
    ],
    "note": null

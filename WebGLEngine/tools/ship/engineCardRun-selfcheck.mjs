@@ -69,6 +69,8 @@ await section(async () => {
             await page.evaluate((v) => { window._autoCamEnabled = false; const c = window.camera; Object.assign(c.position, { x: v.x, y: v.y, z: v.z }); c.yaw = v.yaw; c.pitch = v.pitch; }, v); await page.waitForTimeout(400);
             const left = await page.evaluate(() => { let k = 0; for (const [id] of window.world.chunks) if (!window.renderer.meshes.has(id)) k++; return k + (window.distantHills.state().waiting || 0); });
             if (!left && Date.now() - t > 2500 || Date.now() - t > (soft ? 25000 : 40000)) return left; } };
+        // 2026-12-30: and then wait. Trees on or off makes every tile of the hills again, 2 ms of work in every frame, and the clock ran in the middle of that: of the 2 to 3 ms the run of 2026-12-25 blamed on the hills nearly all was that work. What was left to do is in the report.
+        const still = async () => { for (const t = Date.now(); ;) { const n = await page.evaluate(() => { const s = window.distantHills.state(); return s.shown ? s.waiting : 0; }); if (!n || Date.now() - t > (soft ? 6000 : 20000)) return n; await page.waitForTimeout(50); } };
         const set = (m) => page.evaluate((m) => { window.distantHills.set(m !== "plain"); window.landTrees.set(m === "hills and trees"); }, m);
         // One frame: from one animation frame to the next, the card made to finish in each (a one-pixel read), so it is the processor's work and the card's together.
         const clock = (frames) => page.evaluate((frames) => new Promise((done) => { const gl = window.renderer.gl, px = new Uint8Array(4), ms = []; let last = 0; const f = () => { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t = performance.now(); if (last) ms.push(t - last); last = t; if (ms.length < frames) requestAnimationFrame(f); else done(ms); }; requestAnimationFrame(f); }), frames);
@@ -79,16 +81,17 @@ await section(async () => {
             for (let r = 0; r < 40; r += 2) for (let k = 0; k < 16; k++) { const x = Math.round(r * Math.cos(k * Math.PI / 8)), z = Math.round(r * Math.sin(k * Math.PI / 8)); if (trees.some((t) => Math.hypot(t.x - x, t.z - z) < 10)) continue; let y = 120; while (y > 0 && !w.getVoxel(x, y, z)) y--; if (y > 0) return { x, y, z }; } return null; }) || { x: 0, y: ground, z: 0 };
         const VIEWS = [{ name: "standing on the ground", x: spot.x + 0.5, y: spot.y + 3.2, z: spot.z + 0.5, yaw: 0.6, pitch: -0.05 }, { name: "from a hill", x: 0, y: ground + 25, z: 40, yaw: 0, pitch: -0.25 }, { name: "from high up", x: 0, y: ground + 110, z: 0, yaw: 2.2, pitch: -0.45 }];
         for (const v of VIEWS) {
-            await set("hills and trees"); const left = await go(v), ms = { plain: [], hills: [], "hills and trees": [] }; if (left) say(`${v.name}: ${left} pieces of ground were still being built`);
-            for (let r = 0; r < (soft ? 1 : 4); r++) for (const m of r % 2 ? [...MODES].reverse() : MODES) { await set(m); await page.waitForTimeout(soft ? 100 : 400); ms[m].push(...await clock(soft ? 4 : 90)); }
+            let unbuilt = 0; await set("hills and trees"); const left = await go(v), ms = { plain: [], hills: [], "hills and trees": [] }; if (left) say(`${v.name}: ${left} pieces of ground were still being built`);
+            for (let r = 0; r < (soft ? 1 : 4); r++) for (const m of r % 2 ? [...MODES].reverse() : MODES) { await set(m); await page.waitForTimeout(soft ? 100 : 400); unbuilt = Math.max(unbuilt, await still()); ms[m].push(...await clock(soft ? 4 : 90)); }
             const st = await page.evaluate(() => ({ radius: window.world.gridRadius, w: window.renderer.gl.drawingBufferWidth, h: window.renderer.gl.drawingBufferHeight }));
-            const row = { view: v.name, ...st, ...Object.fromEntries(MODES.map((m) => [m, { half: +at(ms[m], 0.5).toFixed(2), threeIn4: +at(ms[m], 0.75).toFixed(2), slowest: +at(ms[m], 0.98).toFixed(2), frames: ms[m].length }])) }; report.speed.push(row);
+            const row = { view: v.name, ...st, unbuilt, ...Object.fromEntries(MODES.map((m) => [m, { half: +at(ms[m], 0.5).toFixed(2), threeIn4: +at(ms[m], 0.75).toFixed(2), slowest: +at(ms[m], 0.98).toFixed(2), frames: ms[m].length }])) }; report.speed.push(row);
             say(`${v.name} (${st.w} x ${st.h}, ${st.radius} rings): ${MODES.map((m) => `${m} ${row[m].half} ms (3 in 4 within ${row[m].threeIn4}, 98 in 100 within ${row[m].slowest})`).join("; ")}`);
             await set("hills and trees"); await page.waitForTimeout(500); fs.writeFileSync(path.join(OUT, `land-${VIEWS.indexOf(v) + 1}.jpg`), await page.screenshot({ type: "jpeg", quality: 88 }));
         }
         await page.evaluate(() => window.time.set(19)); await page.waitForTimeout(1500); fs.writeFileSync(path.join(OUT, "land-evening.jpg"), await page.screenshot({ type: "jpeg", quality: 88 }));
         const fit = report.speed.every((r) => r["hills and trees"].threeIn4 <= 16.7); report.treesFit = fit;
         say(`READING: trees ${fit ? "FIT" : "DO NOT FIT"} in 60 pictures a second in every view here${soft ? " (a rehearsal: means nothing)" : ""}`);
+        ok("!! no clock ran while the hills were still being made", soft || report.speed.every((r) => r.unbuilt === 0), report.speed.map((r) => r.unbuilt).join(", ") + " tiles left" + (soft ? " (a rehearsal has no time to wait)" : ""));
         ok("!! three views were timed in all three ways, and the page raised no error", report.speed.length === 3 && report.speed.every((r) => MODES.every((m) => r[m].frames > 0)) && !errors.length, [...new Set(errors)].slice(0, 3).join("; "));
     } finally { await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 5000))]); }
 });
