@@ -9182,3 +9182,11 @@ The birch as in 40.4, dry, eyes open, 40 s, in the first **240** gardens from se
 **The claim,** HEEDING PAYS: supported if T1 and T3 hold; refuted if HEED touches the birch in no fewer gardens than SEEK; else undecided. How sure: 64 %.
 
 **What it will not say.** That 1.2 is the best line: no other was flown through the 80. Anything of twigs below it. Anything of rain, wind or 32 looks. That a fly turns at such a line.
+
+### 42.6 Between the registration and the run
+
+- The built fly is the practice's: three of its gardens flown again (10008, 10010, 10064) end on the same tick in the same way.
+- The 240 gardens were drawn once, seeds 11001 to 11368, and the seeds passed over are a list in the code; the gate draws the first 48 again.
+- SEEK in these runs is 40's, unchanged, but at 4 looks a lens like HEED.
+- Of 16 planted faults all are red.
+- Nothing registered has moved, and no run of section 42 has been flown or looked at.

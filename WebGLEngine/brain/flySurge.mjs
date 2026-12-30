@@ -28,6 +28,7 @@ export const SURGE = Object.freeze({
     clear: 45, behind: -0.1,   // section 38, past it: cm up the wind; what it was turned from is behind when the cosine of its direction to upwind is under this
     cone: 25, line: 4, askew: 0.6, across: 0.5, blind: 15, gain: 1,   // section 39, seeing ahead: degrees round the way it flies; what both halves together turn it at; radians a pair may point aside; it is no way up the wind when the cosine of its heading to upwind is under this; cm/s while its eyes are off after a turn, and cm/s more each tick after that
     seeks: 0.005, once: 1,   // section 40, looking nearer: the weight of each new tick in the smell in the running mean of where across the wind it was; the legs without the smell after a climb before it goes down the wind
+    warns: 1.2,   // section 42, heeding: what both halves ahead together turn it at
     hold: 40, sees: 15, found: 5,   // ticks after a turn by the eyes in which the smell does not steer; cm
 });
 /** The five flies of section 33, section 34's KEEN (EAGER with SEES's help), and section 35's ROUND and FORGET (SEES that goes round what its eyes turn it from, and with no memory of where it smelt), and section 36's BACK (ROUND that goes back down the wind when its casts meet nothing) and section 37's WARY (BACK that turns sooner and backs off first) and section 38's PAST (WARY that knows when it is past) and section 39's AHEAD (PAST that sees what is dead ahead, and is slow while its eyes are off) and section 40's SEEK (AHEAD that looks for the smell where the middle of it was, and after a climb only once): the wait before a cast (ticks), whether it smells, and whether it goes to the source when near. */
@@ -40,6 +41,7 @@ export const NOSES = Object.freeze({
     PAST: Object.freeze({ wait: SURGE.wait, smells: true, sees: true, round: true, recalls: true, back: true, wary: true, past: true }),
     AHEAD: Object.freeze({ wait: SURGE.wait, smells: true, sees: true, round: true, recalls: true, back: true, wary: true, past: true, ahead: true }),
     SEEK: Object.freeze({ wait: SURGE.wait, smells: true, sees: true, round: true, recalls: true, back: true, wary: true, past: true, ahead: true, seek: true }),
+    HEED: Object.freeze({ wait: SURGE.wait, smells: true, sees: true, round: true, recalls: true, back: true, wary: true, past: true, ahead: true, seek: true, heed: true }),
 });
 
 /** The pairs of lenses round the way it flies, for flyFlight's createFlow: [the lens nearer to it, the one further out, 0 to the right of it or 1 to the left]. What spreads out from straight ahead counts up. */
@@ -81,7 +83,7 @@ export function createSurger({ seed, toward, source = [0, 0], nose = "LAG", eye 
     // 14a's BOTH: an alarm first, then the flow, then what is dead ahead (section 39); true if it turned
     const look = (alarm) => {
         if (S.k < e.settle) return false; const from = S.th, more = seen && seen[1] > seen[0] ? "left" : "right", way = (s) => (s === "right" ? 1 : -1) * e.turn;
-        if (alarm) begin(way(alarm === "both" ? more : alarm), e.alarmTicks, "alarm"); else if (seen && seen[0] + seen[1] > (how.wary ? q.sooner : e.threshold)) begin(way(seen[0] > seen[1] ? "right" : "left"), e.flowTicks, "flow"); else if (fore && fore[0] + fore[1] > q.line) begin(way(fore[0] > fore[1] ? "right" : "left"), e.flowTicks, "front"); else return false; const ahead = S.turns[S.turns.length - 1][1] === "front";
+        if (alarm) begin(way(alarm === "both" ? more : alarm), e.alarmTicks, "alarm"); else if (seen && seen[0] + seen[1] > (how.wary ? q.sooner : e.threshold)) begin(way(seen[0] > seen[1] ? "right" : "left"), e.flowTicks, "flow"); else if (fore && fore[0] + fore[1] > (how.heed ? q.warns : q.line)) begin(way(fore[0] > fore[1] ? "right" : "left"), e.flowTicks, "front"); else return false; const ahead = S.turns[S.turns.length - 1][1] === "front";
         if (!how.round) { hold = q.hold; return true; }
         if (!round) { const y = Math.sin(S.th + each * left); round = Math.abs(y) > 0.3 ? Math.sign(y) : -first; began = S.y; S.rounds++; } past = !!how.past && (past || (ahead ? Math.cos(from) < q.across : Math.cos(from - (Math.sign(each) * Math.PI) / 4) < q.behind)); if (past) S.pasts++; up = past; run = 0; hold = ahead && past ? q.hold : q.brief; return true;
     };
