@@ -100,6 +100,8 @@ Needs: WebQuake (github.com/Triang3l/WebQuake): put what is in its `Client` fold
 - [ ] It remembers the level: watch it leave a room it has seen for one it has not. Stop it and start it again: it still knows where it has been.
 - [ ] **Play it yourself**: the game fills the page. Click it to hold the mouse; Esc lets go. Then **Back to the town**: the fly drives again.
 - [ ] Try your own Quake. This has been tested with LibreQuake only.
+- [ ] Beside a pool the fly stands still and does not start again and again: water, torches and flickering lights hold still in its eyes, and only there.
+- [ ] Ride along, never tried on a real headset or phone: on the computer open **/quake/index.htm** and press **Ride along: headset or phone**. Type the address it shows into a phone or headset on the same network, and accept the warning about the certificate. You see the game your computer plays. On a phone drag to look round, and tap to send the fly there. Leave the computer's page in front.
 
 The game on your real lights, never tried on a real one: yours are the first. Connect your lights first, in the town under "My home" (Home Assistant, Govee, WLED or OpenRGB), and see that the switch there works.
 
@@ -109,6 +111,16 @@ The game on your real lights, never tried on a real one: yours are the first. Co
 - [ ] Press "Stop the screen". A light of Home Assistant or WLED is as it was before. One of Govee or OpenRGB stays as it is, and the panel says so.
 - [ ] Govee only: it follows slowly, a new colour every ten seconds at most, because Govee allows only so many a day.
 - [ ] In the voxel world, "A fly lives here" has the same button, for the danger alone. Walk up to the fly: the light goes from green towards red.
+- [ ] The first light has more choices: danger, danger with what happens (gold for a kill, blue under water, in a match the colour of who leads), or its health, dimmer as it gets weaker. Try each.
+- [ ] A WLED strip as the first light shows on which side the danger is: that part of the strip turns red, the rest stays calm. Its middle is straight ahead of the fly. Note it if left and right are swapped on yours. Stop the screen: the strip has its own effect back.
+- [ ] A real switch, of Home Assistant, acts in the game: choose it under "A switch at home". Turn it, and the nearest shut door in Quake or Doom opens. In the voxel world on is day and off is night.
+
+The flies of the voxel world have a life story. It needs nothing but SweK.
+
+- [ ] Open **/index.html?go=living_fly**. The panel says "They have families and grow old", with a tree: round ones are females, square ones males. A day of theirs is a minute. After some minutes one lays an egg, and five minutes later the young one flies about.
+- [ ] Pick one in the tree: you read who it is, and you follow it if it is grown up. A large one is larger than the others.
+- [ ] After about half an hour the first ones die of old age. The line under the tree says how those born here differ from an ordinary fly.
+- [ ] Close the page and open it again: the same family is there. Nobody grows old while it is closed. "Start a new family" asks once more before it forgets them.
 
 ## 8. Two flies in one game
 Needs: step 7 working.
