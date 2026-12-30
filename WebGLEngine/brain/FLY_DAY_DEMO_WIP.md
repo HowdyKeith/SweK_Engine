@@ -9146,3 +9146,39 @@ Brier 0.2812 over 5.
 - In the eight trials with sugar and bitter that stayed calm MN9 did not fire once, where sugar alone gives the left cell 54 to 66 spikes. With 31.9's five that makes 13 calm trials of 13 in which bitter held sugar back. They are sorted after the fact, so it is still a hint.
 
 **What is next, if anybody wants it:** a scale for the antennal lobe by itself, set by 31.2's own rule from the lobe's cells and not by whether it stays calm; registered with new seeds. Until then the meal in the fly's day can use sugar, which works, and should not use bitter.
+
+## 42. STAGE 14j REGISTRATION: heeding what is ahead (2026-12-29, written after the practice of 42.2 and before any of its code is committed; Keith: "I'd first find out why the eyes stay silent, then register a fix and fly it in new gardens", which he asked for)
+
+### 42.1 Why the eyes stayed silent
+
+All seven of SEEK's touches in 40 were flown again, the same to the tick, with what every lens saw kept. The eyes were not blind: the leaf or twig ahead did spread in them. But it is thin, few lenses see it, and what both halves ahead gave together came to 1.2 to 3.8 where the fly turns at 4 (section 39's line). With nothing within 30 cm the same signal stays under 0.31 in 99 of 100 ticks and never passed 0.86. A line of 1.12 would have spoken 5 to 51 ticks before each of the seven touches.
+
+### 42.2 Seen before this was written (practice, a scratch script outside the tree)
+
+- **Not better:** a wider cone (40, 55 and 70 degrees), the flow taken in further round, and slowing down when something is ahead (10039 was then touched later, and not missed).
+- **A line of 1.2 instead of 4** in all 80 gardens of section 40, 23 of them at 32 looks a lens and 57 at 4: the birch in **4** where SEEK touched it in 7, the source in 76 against 73, out of time in 0. Where both find it the mean difference is 0.24 s in its favour.
+- **Five of the seven were rescued, and that says little.** SEEK touches the birch in one garden in eleven, so nearly any other way through the same garden would miss it. Two gardens SEEK got through are touched now (10057, 10064). After the first 24 flights a rule was written down before the rest were flown: no registration with more than 4 touches in the 80. It came to 4.
+- What is left are twigs below or beside its way, which a view of what is dead ahead does not hold.
+- 4 against 7 is well within luck. That is why this run has three times the gardens.
+
+### 42.3 What is built
+
+**HEED** is 40's SEEK with one number changed: what both halves ahead together turn it at is 1.2 and not 4. Ours; no published reflex. Until something is ahead that passes 1.2 it is SEEK to the tick.
+
+### 42.4 The runs (none flown or looked at)
+
+The birch as in 40.4, dry, eyes open, 40 s, in the first **240** gardens from seed 11001 whose SEES flight without a picture touches the birch within 25 s: SEEK and HEED, 480 flights. At **4** looks a lens and not 32: both flies alike, a third of the time, and so three times the gardens for less than the last run took. What it says is therefore of flies with that coarser picture.
+
+### 42.5 Forecasts
+
+| id | forecast | how sure |
+|---|---|---|
+| T1 | HEED touches the birch in at least 4 gardens fewer than SEEK | 67 % |
+| T2 | HEED touches it in at most 19 of 240 | 82 % |
+| T3 | HEED finds the source in no fewer gardens than SEEK | 80 % |
+| T4 | HEED runs out of time in at most 4 of 240 | 93 % |
+| T5 | Where both find it, the middle one of the differences is at most 1 s in SEEK's favour | 93 % |
+
+**The claim,** HEEDING PAYS: supported if T1 and T3 hold; refuted if HEED touches the birch in no fewer gardens than SEEK; else undecided. How sure: 64 %.
+
+**What it will not say.** That 1.2 is the best line: no other was flown through the 80. Anything of twigs below it. Anything of rain, wind or 32 looks. That a fly turns at such a line.
