@@ -84,7 +84,6 @@ uniform mat4 uView;
 uniform mat4 uProj;
 uniform vec2 uViewport;                          // screen size (px)
 uniform float uTanFov;                           // tan(fovY/2), for Jacobian
-uniform float uModelScale;                       // v786 — uniform scale applied via SplatScene
 uniform vec3 uCameraPos;                         // v792 — world-space camera position for SH1 view direction
 uniform float uHasSh1;                           // v792 — 1.0 = evaluate SH1, 0.0 = DC only
 
@@ -118,13 +117,13 @@ void main() {
 
     // Compute 3D covariance: Sigma = R * S * S^T * R^T
     mat3 R = quatToMat(normalize(aRot));
-    vec3 effScale = aScale * uModelScale;
-    mat3 S = mat3(effScale.x, 0.0, 0.0,
-                  0.0, effScale.y, 0.0,
-                  0.0, 0.0, effScale.z);
+    mat3 S = mat3(aScale.x, 0.0, 0.0,
+                  0.0, aScale.y, 0.0,
+                  0.0, 0.0, aScale.z);
     mat3 M = R * S;
     mat3 Sigma3D = M * transpose(M);
 
+    vec3 effScale = aScale * length(uView[0].xyz);   // as large as it stands in the view, which has the scan's scale in it
     // Transform covariance into view space: V * Sigma3D * V^T (V = view rotation, 3x3 top-left of uView)
     mat3 V = mat3(uView);
     mat3 Sigma3D_v = V * Sigma3D * transpose(V);
@@ -293,7 +292,6 @@ export class SplatRenderer {
             this.uG_Proj      = gl.getUniformLocation(this.progG, "uProj");
             this.uG_Viewport  = gl.getUniformLocation(this.progG, "uViewport");
             this.uG_TanFov    = gl.getUniformLocation(this.progG, "uTanFov");
-            this.uG_ModelScale = gl.getUniformLocation(this.progG, "uModelScale");   // v786
             this.uG_CameraPos  = gl.getUniformLocation(this.progG, "uCameraPos");    // v792
             this.uG_HasSh1     = gl.getUniformLocation(this.progG, "uHasSh1");       // v792
             this.uG_Splats     = gl.getUniformLocation(this.progG, "u_splats");
@@ -315,9 +313,6 @@ export class SplatRenderer {
         this._sortKey = null;          // view-space z per splat, for sort comparator
         this._aside = options.aside;   // sort in a worker? Left out: from ASIDE splats on
         this.sorter = null;
-        // v786 — uniform scale applied to per-splat scales for covariance.
-        // Lets SplatScene scale a loaded cloud without re-uploading instance data.
-        this.modelScale = 1.0;
     }
 
     /**
@@ -379,14 +374,14 @@ export class SplatRenderer {
         this._from = null;                 // the view the order was last asked for
         this._order = this._sortIdx;       // the order to draw in: this renderer's own, or the worker's
         this._sent = null;                 // the order the card has
-        this._away = (this._aside ?? this.count >= ASIDE) && typeof Worker !== "undefined";
+        this._away = this._mayAway = (this._aside ?? this.count >= ASIDE) && typeof Worker !== "undefined";
 
         // The splats themselves, once: colors and opacity 0 to 1 as the card reads a byte, sizes linear
         const n = this.count; this._packed = null; this._stale = false;
         this.texSplats = splatTexture(gl, this._pack());
 
         // v792 -- SH1, the file's nine floats a splat (Y, Z, X for red, then green, then blue) as three texels. The uHasSh1 uniform gates it.
-        this._hasSh1 = !!parsed.sh1;
+        this._hasSh1 = !!parsed.sh1; this._sh1 = parsed.sh1 ?? null; this.moves = 0;
         const sh = new Float32Array(this._hasSh1 ? n * 9 : 9);
         if (this._hasSh1) for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) for (let c = 0; c < 3; c++) sh[(i*3+j)*3+c] = parsed.sh1[i*9+c*3+j];
         this.texSh = splatTexture(gl, packShTexture(sh, this._hasSh1 ? n : 1, 3));
@@ -526,12 +521,14 @@ export class SplatRenderer {
      * this the card and the worker keep the splats as they were loaded. Such a cloud is sorted on the main thread from then on.
      */
     splatsMoved() {
-        this._stale = true; this._away = false;
+        this.moves++; this._stale = true; this._away = false;
         this.sorter?.dispose(); this.sorter = null;
     }
+    /** They will stay where they are now: the order may come from a worker again. */
+    splatsStill() { this._away = this._mayAway; }
     _sendMoved() {
-        const gl = this.gl, P = this._packed ??= this._pack(), d = P.data, p = this._splatPos, q = this._splatRot;
-        for (let i = 0; i < this.count; i++) { const t = i * 16, a = i * 3, b = i * 4; d[t] = p[a]; d[t+1] = p[a+1]; d[t+2] = p[a+2]; d[t+8] = q[b]; d[t+9] = q[b+1]; d[t+10] = q[b+2]; d[t+11] = q[b+3]; }
+        const gl = this.gl, P = this._packed ??= this._pack(), d = P.data, p = this._splatPos, q = this._splatRot, s = this._splatScale;
+        for (let i = 0; i < this.count; i++) { const t = i * 16, a = i * 3, b = i * 4; d[t] = p[a]; d[t+1] = p[a+1]; d[t+2] = p[a+2]; d[t+4] = s[a]; d[t+5] = s[a+1]; d[t+6] = s[a+2]; d[t+8] = q[b]; d[t+9] = q[b+1]; d[t+10] = q[b+2]; d[t+11] = q[b+3]; }
         const was = gl.getParameter(gl.TEXTURE_BINDING_2D); gl.bindTexture(gl.TEXTURE_2D, this.texSplats);
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, P.width, P.height, gl.RGBA, gl.FLOAT, d); gl.bindTexture(gl.TEXTURE_2D, was);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.bufPos); gl.bufferSubData(gl.ARRAY_BUFFER, 0, p);
@@ -553,7 +550,6 @@ export class SplatRenderer {
         gl.uniformMatrix4fv(this.uG_Proj, false, proj);
         gl.uniform2f(this.uG_Viewport, this.viewport[0], this.viewport[1]);
         gl.uniform1f(this.uG_TanFov, this.tanFov);
-        gl.uniform1f(this.uG_ModelScale, this.modelScale);   // v786
         // v792 — SH1 uniforms. Camera position extracted from inverse view:
         // eye = -V^T * V_translation. View is column-major; rotation is the
         // top-left 3x3, translation is the last column.
@@ -564,9 +560,11 @@ export class SplatRenderer {
             //   eye.x = -(V[0]*V[12] + V[1]*V[13] + V[2]*V[14])
             //   eye.y = -(V[4]*V[12] + V[5]*V[13] + V[6]*V[14])
             //   eye.z = -(V[8]*V[12] + V[9]*V[13] + V[10]*V[14])
-            const ex = -(view[0]*view[12] + view[1]*view[13] + view[2]*view[14]);
-            const ey = -(view[4]*view[12] + view[5]*view[13] + view[6]*view[14]);
-            const ez = -(view[8]*view[12] + view[9]*view[13] + view[10]*view[14]);
+            // A scan's own scale is in the view too, twice over in these products: divided out.
+            const k = -1 / (view[0]*view[0] + view[1]*view[1] + view[2]*view[2]);
+            const ex = k * (view[0]*view[12] + view[1]*view[13] + view[2]*view[14]);
+            const ey = k * (view[4]*view[12] + view[5]*view[13] + view[6]*view[14]);
+            const ez = k * (view[8]*view[12] + view[9]*view[13] + view[10]*view[14]);
             gl.uniform3f(this.uG_CameraPos, ex, ey, ez);
         }
         if (this.uG_HasSh1) gl.uniform1f(this.uG_HasSh1, this._hasSh1 ? 1.0 : 0.0);
@@ -593,24 +591,6 @@ export class SplatRenderer {
         gl.depthMask(true);
         gl.disable(gl.BLEND);
         gl.bindVertexArray(null);
-    }
-
-    /**
-     * v793 — draw a sorted subset of this layer's splats using externally
-     * provided indices. Used by SplatScene's merged-sort path so cross-layer
-     * compositing is correct. Bypasses the internal _sortByDepth (the
-     * caller already did a global sort across all layers).
-     *
-     * @param {Float32Array} view 4x4 column-major (composed with layer transform)
-     * @param {Float32Array} proj 4x4 column-major
-     * @param {Uint32Array} indices  splat indices into this._splatPos etc.
-     * @param {number} count  how many entries from `indices` to draw
-     */
-    drawSubset(view, proj, indices, count) {
-        if (!this.vao || count === 0) return;
-        if (this._stale) this._sendMoved();
-        this._sendOrder(indices, count); this._sent = null;      // the card has this one now, and not draw()'s
-        this._drawOrder(view, proj, count);
     }
 
     _disposeGpuBuffers() {

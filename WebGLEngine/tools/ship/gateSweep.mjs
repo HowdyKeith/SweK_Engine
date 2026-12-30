@@ -18433,6 +18433,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "GREEN ON ARRIVAL (UNNUMBERED, 2026-12-30). The car you drive in Avatar Town and the race against the brain: kerbs, people, four levels, and the page itself. 39 sabotages, all red.",
     }),
+    since732: Object.freeze({
+        at: "2026-12-30", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "render/splatMerge-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN ON ARRIVAL (UNNUMBERED, 2026-12-30). Scans that overlap, that are resized, and that a skeleton moves, each held to a cloud the gate works out by itself. 28 sabotages, all red after two rows were added.",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {

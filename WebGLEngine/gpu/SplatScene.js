@@ -20,23 +20,9 @@
 
 import { parseSplatFile } from "./SplatLoader.js";
 import { SplatRenderer } from "../render/SplatRenderer.js";
+import { MergedScans } from "../render/splatMerge.mjs";   // 2026-12-30: scans that overlap, as one cloud
 
 const STORAGE_KEY = "splatScene.layers.v1";
-
-/**
- * v793 — compute row 2 of (view * model) so view-space Z of any
- * local position can be read with a 3-mul-1-add dot product.
- * Returns [a, b, c, d] where viewZ = a*lx + b*ly + c*lz + d.
- */
-function V_ROW_2(V, M) {
-    // row 2 of view = [V[2], V[6], V[10], V[14]]
-    // (view * model)[row 2, col i] = V_row2 · M_col_i
-    const a = V[2]*M[0]  + V[6]*M[1]  + V[10]*M[2]  + V[14]*M[3];
-    const b = V[2]*M[4]  + V[6]*M[5]  + V[10]*M[6]  + V[14]*M[7];
-    const c = V[2]*M[8]  + V[6]*M[9]  + V[10]*M[10] + V[14]*M[11];
-    const d = V[2]*M[12] + V[6]*M[13] + V[10]*M[14] + V[14]*M[15];
-    return [a, b, c, d];
-}
 
 /**
  * A single splat cloud: renderer + transform + visibility + identity.
@@ -148,11 +134,10 @@ export class SplatScene {
         this._dropEnabled = false;
         this._onDragOver = null;
         this._onDrop = null;
-        // v793 — sort mode: "per-layer" (default, fast) or "merged" (correct
-        // for overlapping layers, but O(N_total log N_total) CPU sort each
-        // frame). Opt-in via setSortMode.
+        // v793 — sort mode: "per-layer" (default, fast) or "merged" (right
+        // for overlapping layers, which it draws as one cloud). Opt-in via setSortMode.
         this.sortMode = opts.sortMode ?? "per-layer";
-        this._mergedBuf = null;       // scratch for global sort {layer, idx, viewZ}
+        this._merged = null;          // the scans as one cloud, while sortMode is "merged"
     }
 
     /**
@@ -587,8 +572,7 @@ export class SplatScene {
         // v793 — merged cross-layer sort path (opt-in, more expensive but
         // correct for overlapping layers)
         if (this.sortMode === "merged" && visibleCount > 1 && view && proj) {
-            this._drawMerged(camera, cw, ch, view, proj);
-            return;
+            if (this._drawMerged(camera, cw, ch, view, proj)) return;
         }
 
         let tanFov = null;
@@ -621,7 +605,7 @@ export class SplatScene {
             r.viewport[0] = cw;
             r.viewport[1] = ch;
             if (tanFov !== null) r.tanFov = tanFov;
-            r.modelScale = layer.scale;
+            // The scan's scale is in effectiveView. Until 2026-12-30 it went into r.modelScale as well, so a scan made twice as large had splats four times as large.
 
             // Bake model transform into view (per-layer)
             let effectiveView = view;
@@ -658,108 +642,21 @@ export class SplatScene {
      * internally, then composites layers back-to-front by layer-center
      * camera distance. Fast. Correct when layers don't overlap.
      *
-     * "merged" performs a global cross-layer sort each frame for correct
-     * compositing of overlapping clouds. CPU cost: O(N_total log N_total)
-     * per frame — acceptable up to ~50K total splats, slow beyond.
+     * "merged" draws all visible scans as one cloud, in one order, which is
+     * right where they overlap. It holds them on the card a second time.
      */
     setSortMode(mode) {
         this.sortMode = (mode === "merged") ? "merged" : "per-layer";
+        if (this.sortMode !== "merged") { this._merged?.dispose(); this._merged = null; }
     }
 
-    /**
-     * v793 — merged cross-layer draw path. Used when sortMode === "merged".
-     * Steps:
-     *   1. Compute layer model matrices + view-space Z for each splat
-     *   2. Sort globally back-to-front
-     *   3. Walk sorted array, batch contiguous runs of same-layer
-     *   4. For each batch, call layer.renderer.drawSubset with the indices
-     */
+    /** The merged path: all visible scans as one cloud (render/splatMerge.mjs). False when the card cannot hold them together: they are drawn one by one from then on. */
     _drawMerged(camera, cw, ch, view, proj) {
-        let tanFov = null;
-        if (camera.fovY != null)      tanFov = Math.tan(0.5 * camera.fovY);
-        else if (camera.fov != null)  tanFov = Math.tan(0.5 * camera.fov);
-
-        // Step 1: gather world-space view-Z for every visible splat.
-        // Build the merged list lazily — single allocation reused frame-to-frame.
-        // Each entry: 3 numbers packed into typed arrays to minimize GC.
-        let totalSplats = 0;
-        for (const layer of this.layers.values()) {
-            if (!layer.visible) continue;
-            totalSplats += (layer.renderer?._splatPos?.length ?? 0) / 3;
-        }
-        if (totalSplats === 0) return;
-
-        if (!this._mergedBuf || this._mergedBuf.cap < totalSplats) {
-            this._mergedBuf = {
-                cap:      totalSplats,
-                layerIdx: new Int32Array(totalSplats),     // which layer (index into _mergedLayers)
-                splatIdx: new Uint32Array(totalSplats),    // splat index within that layer
-                viewZ:    new Float32Array(totalSplats),
-                order:    new Uint32Array(totalSplats),    // sorted indices into the above
-            };
-        }
-
-        // Snapshot the visible layers (stable order for this frame)
-        const mergedLayers = [];
-        for (const layer of this.layers.values()) {
-            if (!layer.visible) continue;
-            mergedLayers.push(layer);
-        }
-
-        const buf = this._mergedBuf;
-        let n = 0;
-        for (let li = 0; li < mergedLayers.length; li++) {
-            const layer = mergedLayers[li];
-            const positions = layer.renderer._splatPos;
-            const count = positions.length / 3;
-            // v797 — use world matrix (parent chain composed) instead of local
-            const M = layer._worldMat;
-            // View-space Z of world-space position = V[2,6,10,14] · (M · localPos, 1)
-            // Equivalent: (V * M)[2,6,10,14] · localPos. Precompute the row.
-            const a = V_ROW_2(view, M);
-            for (let i = 0; i < count; i++) {
-                const lx = positions[i*3+0], ly = positions[i*3+1], lz = positions[i*3+2];
-                buf.layerIdx[n] = li;
-                buf.splatIdx[n] = i;
-                buf.viewZ[n] = a[0]*lx + a[1]*ly + a[2]*lz + a[3];
-                n++;
-            }
-        }
-
-        // Step 2: sort. Build an order array, sort by viewZ ascending
-        // (most-negative Z = furthest from camera = drawn first).
-        for (let i = 0; i < n; i++) buf.order[i] = i;
-        // Need a comparator that reads from buf.viewZ
-        const viewZ = buf.viewZ;
-        const sortable = Array.from(buf.order.subarray(0, n));
-        sortable.sort((a, b) => viewZ[a] - viewZ[b]);
-        for (let i = 0; i < n; i++) buf.order[i] = sortable[i];
-
-        // Step 3+4: walk sorted, batch by layer, draw each batch via drawSubset
-        let i = 0;
-        const indexScratch = new Uint32Array(n);   // worst case all in one batch
-        while (i < n) {
-            const k0 = buf.order[i];
-            const batchLayerIdx = buf.layerIdx[k0];
-            const layer = mergedLayers[batchLayerIdx];
-            // Walk to end of this run
-            let j = i, batchN = 0;
-            while (j < n && buf.layerIdx[buf.order[j]] === batchLayerIdx) {
-                indexScratch[batchN++] = buf.splatIdx[buf.order[j]];
-                j++;
-            }
-            // Compose the layer's viewModel matrix (same logic as per-layer path)
-            const r = layer.renderer;
-            r.viewport[0] = cw;
-            r.viewport[1] = ch;
-            if (tanFov !== null) r.tanFov = tanFov;
-            r.modelScale = layer.scale;
-            layer._composeViewModel(view);
-            const effectiveView = layer._viewModel;
-            try { r.drawSubset(effectiveView, proj, indexScratch, batchN); }
-            catch (e) { /* must not break render loop */ }
-            i = j;
-        }
+        const list = []; for (const l of this.layers.values()) if (l.visible && l.renderer.count) list.push({ renderer: l.renderer, matrix: l._worldMat });
+        if (!list.length) return true;
+        const half = camera.fovY ?? camera.fov;
+        try { (this._merged ??= new MergedScans(() => new SplatRenderer(this.gl))).draw(list, { view, proj, viewport: [cw, ch], tanFov: half != null ? Math.tan(0.5 * half) : list[0].renderer.tanFov }); return true; }
+        catch (e) { console.warn("[SplatScene] the scans cannot be drawn as one, so each is drawn by itself:", e.message); this.setSortMode("per-layer"); return false; }
     }
 
     /**
@@ -1217,6 +1114,7 @@ export class SplatScene {
             this._onBeforeUnload = null;
         }
         this.disableDragDrop();
+        this._merged?.dispose(); this._merged = null;
         for (const layer of this.layers.values()) layer.dispose();
         this.layers.clear();
         if (typeof window !== "undefined" && window.splatScene?._ref === this) {

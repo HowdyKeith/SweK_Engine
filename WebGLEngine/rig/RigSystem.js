@@ -390,11 +390,13 @@ export class RigBinding {
                     bx = q0x; by = q0y; bz = q0z; bw = q0w;
                 }
                 // newRot = blended * restRot
-                const rx = restRot[i*4+0], ry = restRot[i*4+1], rz = restRot[i*4+2], rw = restRot[i*4+3];
-                outRot[i*4+0] = bw*rx + bx*rw + by*rz - bz*ry;
-                outRot[i*4+1] = bw*ry - bx*rz + by*rw + bz*rx;
-                outRot[i*4+2] = bw*rz + bx*ry - by*rx + bz*rw;
-                outRot[i*4+3] = bw*rw - bx*rx - by*ry - bz*rz;
+                // The splats' turns are stored (w, x, y, z), as the files have them and the shader reads them; the bones' are (x, y, z, w).
+                // Until 2026-12-30 both were read as the bones' are, so a rig that moved a scan turned its splats wrongly.
+                const rw = restRot[i*4+0], rx = restRot[i*4+1], ry = restRot[i*4+2], rz = restRot[i*4+3];
+                outRot[i*4+1] = bw*rx + bx*rw + by*rz - bz*ry;
+                outRot[i*4+2] = bw*ry - bx*rz + by*rw + bz*rx;
+                outRot[i*4+3] = bw*rz + bx*ry - by*rx + bz*rw;
+                outRot[i*4+0] = bw*rw - bx*rx - by*ry - bz*rz;
             }
         }
     }

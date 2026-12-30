@@ -98,8 +98,8 @@ const shared = async ({ N }) => {      // in the page
         near.dispose(); away.dispose(); }
     { // from above, then from as far below: of the row that orders them, one number turns its sign and the other two stay
         const r = page(D.r()), low = look([3, -2, 0]), f = page(D.r()); r.at(look([3, 2, 0])); out.below = off(shot(() => r.at(low)), shot(() => f.at(low))); r.dispose(); f.dispose(); }
-    { // the engine page's own: another list drawn in between, dots, and a rig that moves the splats
-        const r = page(D.r(), { aside: false }), s = shot(() => r.at(from[0])), list = Uint32Array.from({ length: N }, (_, i) => i); sent = 0; r.drawSubset(from[0].view, proj, list, 50); out.subsetSent = sent; out.subsetThen = off(shot(() => r.at(from[0])), s); out.subset = shot(() => r.drawSubset(from[0].view, proj, list, 50)).filter((v, i) => i % 4 < 3 && v > 40).length; out.all = s.filter((v, i) => i % 4 < 3 && v > 40).length;
+    { // the engine page's own: dots, and a rig that moves the splats
+        const r = page(D.r(), { aside: false }), s = shot(() => r.at(from[0]));
         r.mode = "billboard"; const dots = shot(() => r.at(from[0])); out.dots = dots.filter((v, i) => i % 4 < 3 && v > 40).length; r.mode = "gaussian"; out.dotsThen = off(shot(() => r.at(from[0])), s);
         for (const aside of [false, true]) { const m = page(D.r(), { aside }), rig = new RigSystem(null), layer = { renderer: m, id: "x", visible: true }; m.at(from[0]); m.at(from[1]); const b = new RigBinding(layer, { bones: [{ id: 0, position: [0, 0, 0], parent: -1 }] }); b.autoBind(); rig.bindings.set("x", { binding: b, animator: { evaluate() { b.curWorld.set([0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 0.3, 0.2, 0, 1]); } } });
             const step = () => { b.curWorld.set([0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 0.3, 0.2, 0, 1]); b.skin(); m.splatsMoved(); }; step(); const fresh = page({ ...D.r(), positions: m._splatPos.slice(), rotations: m._splatRot.slice() }, { aside: false }); fresh.at(from[2]); await wait(() => m.at(from[2]), m);
@@ -128,7 +128,7 @@ else await section(async () => {
         ok("!! also when the scan is moved and scaled, and when only that changes", o.placed === 0 && o.grown === 0, `${o.placed} and ${o.grown} pixels off`);
         ok("!! also from as far below as it was above", o.below === 0, `${o.below} pixels off`);
         console.log("\n5. THE ENGINE PAGE'S OWN");
-        ok("!! part of a scan can be drawn in between (scenes with several scans), and so can the dots; the whole is as it was", o.subsetThen === 0 && o.dotsThen === 0 && o.subset > 0 && o.subset < o.all / 2 && o.dots > 1000 && o.subsetSent === 200, `${o.subset} of ${o.all} lit; ${o.subsetThen} and ${o.dotsThen} pixels off`);
+        ok("!! the dots can be drawn in between; the splats are as they were", o.dotsThen === 0 && o.dots > 1000, `${o.dotsThen} pixels off`);
         for (const a of [false, true]) { const r = o["rig" + a]; ok(`!! a rig that moves the splats is seen${a ? ", also of a scan that had a worker" : ""}, as splats and as dots, without a worker that would never catch up; and when it lets go they are back`, r.moved > 2000 && r.off === 0 && r.dots === 0 && r.back === 0 && r.alone, `${r.moved} pixels moved; ${r.off}, ${r.dots} and ${r.back} off`); }
         const SH = [0.1, 0.4, 0.7, -0.2, 0.5, -0.6, 0.3, -0.5, 0.2], want = [[-1, 0, 0], [0, -1, 0], [0, 0, -1], [0, 0, 1]].map((d) => [0, 1, 2].map((c) => 255 * 0.98 * (128 / 255 + 0.4886 * (-d[1] * SH[c * 3] + d[2] * SH[c * 3 + 1] - d[0] * SH[c * 3 + 2]))));
         ok("!! a splat's color still turns with where it is seen from, each of the nine numbers in its place", o.sh.every((g, i) => g.every((v, c) => Math.abs(v - want[i][c]) < 9)), JSON.stringify(o.sh) + " for " + JSON.stringify(want.map((v) => v.map(Math.round))));
