@@ -18497,6 +18497,33 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "GREEN on arrival; 23 planted faults, 5 of them green at first and closed",
     }),
+    since751: Object.freeze({
+        at: "2026-12-30 (the real weather in Avatar Town)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townRealWeather-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN on arrival; 6 planted faults caught",
+    }),
+    since752: Object.freeze({
+        at: "2026-12-30 (raining fire, and cars on ice)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townFire-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN on arrival; 19 planted faults, 4 of them green at first and closed",
+    }),
+    since753: Object.freeze({
+        at: "2026-12-30 (Ada and Bo in the weather)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townReact-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN on arrival; 14 planted faults, one of them green at first and closed",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
