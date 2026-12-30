@@ -190,6 +190,9 @@ export const ROWS = Object.freeze([
     // 2026-12-25 (the rain garden, after main was merged in) -- ONE MORE HAND-READ EMITTER (render/shaderEmitters.mjs HAND_VERIFIED, added with main's merge). Found by afterVerdict's list, as v4947's, v4951's and v4952's rows were.
     Object.freeze({ file: "tools/ship/solidWood-selfcheck.mjs", langs: Object.freeze(["glsl", "wgsl"]), source: SOURCE.OWN_GATE, evidence: EVIDENCE.ELSEWHERE, distinct: null,
         note: "a gate that puts render/solidWood.mjs's functions into a WebGL and a WebGPU program of its own, draws 48 points with each into a float target and holds them to what the library it is ported from gave" }),
+    // 2026-12-30 (the v4954 join) -- ONE MORE HAND-READ EMITTER (render/shaderEmitters.mjs HAND_VERIFIED, added at the join). Found by the join's wide run.
+    Object.freeze({ file: "render/splatOrder.mjs", langs: Object.freeze(["glsl"]), source: SOURCE.EXPORT, evidence: EVIDENCE.ELSEWHERE, distinct: null,
+        note: "SPLAT_GLSL, the lines both WebGL2 splat renderers read a splat's texels with; render/splatOrder-selfcheck.mjs draws a scan with both in a browser and holds the pictures to those of a renderer that sorts by itself; nothing compiles the lines alone here" }),
 ]);
 
 /**
@@ -227,12 +230,12 @@ export const SWIRL_THREE_WAY = Object.freeze({
 /** What the census reports over the tree at v4487. */
 export const MEASURED_AT_V4487 = Object.freeze({
     at: "v4487",
-    rows: 29,              // 29 with the rain garden, 2026-12-25 (tools/ship/solidWood-selfcheck); 28 at v4952 (gfx/float64Wgsl, render/wetGround); 26 at v4951 (render/spriteStackOverdraw); 25 at v4947 (brain/flyGatherWgsl-selfcheck); 14 at v4487; 21 at v4880 (seven hand-read emitters added to the key); 23 at v4895 (cascades, seaPatch); 24 at v4933 (splatSH)
+    rows: 30,              // 30 at v4954 (render/splatOrder); 29 with the rain garden, 2026-12-25 (tools/ship/solidWood-selfcheck); 28 at v4952 (gfx/float64Wgsl, render/wetGround); 26 at v4951 (render/spriteStackOverdraw); 25 at v4947 (brain/flyGatherWgsl-selfcheck); 14 at v4487; 21 at v4880 (seven hand-read emitters added to the key); 23 at v4895 (cascades, seaPatch); 24 at v4933 (splatSH)
     compiledHere: 9,       // ROWS this gate hands to a driver itself
     programsCompiled: 11,  // ...which is 11 PROGRAMS, because dither and vorton each ship a pair
     glslPrograms: 9, wgslPrograms: 2,
     gradedHere: 2,         // ...of which these two rows are compared by VALUE and not merely accepted
-    receiptElsewhere: 19,  // +1 with the rain garden, 2026-12-25 (solidWood-selfcheck, its own receipt); +2 at v4952 (float64Wgsl, wetGround, each via its own gate); +1 at v4951 (spriteStackOverdraw, via spriteStackOvRun-selfcheck); +1 at v4947 (flyGatherWgsl-selfcheck); 4 at v4487, +7 at v4880, +2 at v4895, +1 at v4933 (splatSH). stereographic, glslFloatPack, tslIsing, wgslLayout
+    receiptElsewhere: 20,  // +1 at v4954 (splatOrder, via its own gate); +1 with the rain garden, 2026-12-25 (solidWood-selfcheck, its own receipt); +2 at v4952 (float64Wgsl, wetGround, each via its own gate); +1 at v4951 (spriteStackOverdraw, via spriteStackOvRun-selfcheck); +1 at v4947 (flyGatherWgsl-selfcheck); 4 at v4487, +7 at v4880, +2 at v4895, +1 at v4933 (splatSH). stereographic, glslFloatPack, tslIsing, wgslLayout
     notAShader: 1,         // shaderPairs-selfcheck's detector fixture
     compileFailures: 0,
     // The one compile error of the round was a probe calling holoFoil with its arguments in the wrong order.
