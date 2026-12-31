@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "id": "verify-a4f4f437-tqw3oi",
+ "kind": "verify",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-31T03:14:42Z",
+ "commit": "a4f4f437c95b54ea47b06478cd91c0d9f0d02050",
+ "by": "claude-busy-wozniak",
+ "shipVersion": "v4955",
+ "afterVerdict": true,
+ "freshClone": true,
+ "note": "v4955: verify, then afterVerdict, on a fresh clone; the release follows"
+}
