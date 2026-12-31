@@ -307,3 +307,16 @@ down as one box. Its eyes blink when it is time and have no movement in between.
 
 Forecasts. W1: the browser's own objects fall to 6 tenths or less. W2: at most 6 tenths of the major collections are left. W3: fewer strays with the
 new robot than with the old.
+
+## 21. An addition to section 20, 2026-12-31, before any reading on the card
+
+The first form of the repair, layers alone, drew nothing anew (0 drawings in 100 frames against 202) but still cost 18 KB a frame on the page without a card, against 9 with
+the robot still, and the major collections there did not fall (8 in 70 s). A browser that runs a script in every frame works out anew, in every
+frame, the style of each thing that moves, also of those it moves by itself. So what the robot does all the time (bob, lamps, swirl, spark) goes on 15
+times a second and stands still in between. Its moves, its alarm and its blink are short and stay as they are.
+
+RL1 to RL5 and W1 to W3 stay as registered. One hard row more:
+
+| row | what is asked | hard |
+|---|---|---|
+| RL6 | At rest and with the brain on, what moves on the robot takes 10 to 20 new places a second and no more, on a page that asks for every frame. | yes |
