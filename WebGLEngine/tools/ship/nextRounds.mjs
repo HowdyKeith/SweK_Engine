@@ -4854,13 +4854,13 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-t5-own-detector",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 192 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-flash): T5 answers a flashed bar about as strongly as a passing one; the three-armed detectors overdo it (2.5 times at the peak), "
-            + "the two-armed ones, SHARP among them, hardly answer. No detector the project has is T5's.",
-        what: "Which arrangement of the measured input cells gives T5's own answers: bars flashed and passing, both directions, three widths and up to four step times, with no LPLC2 in the fit?",
-        how: "Here, minutes of runs (forty walks took under half a minute on four cores): the recordings behind Gruntman et al. 2019's Figure 4 (FigShare 10.25378/janelia.11328086.v1, CC BY-NC 4.0, 1.4 GB, kept outside the tree; tools/gruntman2019T5Flash.py reads them). Fit on part of the conditions and hold out the rest, "
-            + "with Arenz's edge speeds and gratings as further tests. Try the arms alone and together, the gate off first (nearest in Part 192), and the constants; the filters stay the measured ones. Only the winner goes under LPLC2.",
-        why: "Every fit of LPLC2 so far has stood on a detector that is wrong about a flash one way or the other, so what is left for the cell itself to explain is not known.",
+        id: "fly-lplc2-on-t5",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 194 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-t5-own-detector): a membrane with two excitations and a shunting inhibition from Arenz's measured cells answers bars as T5's voltage does "
+            + "(fits at 0.49 of the cells' spread, 10 of 12 held-out numbers inside the cells' range); with its output squared it also has Arenz's edges (8.6, bar 10).",
+        what: "Does LPLC2 come right on a detector that answers as T5 does: the partial growths, the three speeds and the disc that only appears, together?",
+        how: "Here: brain/t5Voltage.mjs's winner in four directions with its output squared, nothing of it refitted, in place of the older detectors in Part 189's walk (brain/lplc2Appearance.mjs), with the disc's appearance counted from the start, and the silent patterns and the escape neuron's timing after. "
+            + "The runner-up arrangements (Tm4 or Tm1 in the middle) beside it, since the cells are not settled. Dark path only: say so for the bright patterns.",
+        why: "Every LPLC2 fit so far stood on a detector that is not T5's. This is the first test of the cell itself.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

@@ -13,7 +13,7 @@ import { parseOrExit } from "./cliArgs.mjs";
 import * as N from "../../brain/lplc2Inputs.mjs";
 import * as T from "../../brain/t5Voltage.mjs";
 
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), read = (f) => JSON.parse(fs.readFileSync(path.join(ENG, "brain", f), "utf8")), SAY = "[takeT5Voltage]", OUT = path.join(ENG, "brain", "t5VoltageRun.json"), R = T.T5V193;
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), read = (f) => JSON.parse(fs.readFileSync(path.join(ENG, "brain", f), "utf8")), SAY = "[takeT5Voltage]", OUT = path.join(ENG, "brain", "t5VoltageRun.json"), R = T.VOLT193;
 const t5 = N.t5of175(read("arenz2017T5.json")), passing = read("gruntman2019T5Passing.json"), flash = read("gruntman2019T5Flash.json"), fly = T.fly193(passing, flash, R.fit); let walks = null;
 const laidOf = (arr) => T.laid193((walks ??= T.walks193(t5.filters)), arr), both = (volts) => ({ fit: T.numbers193(volts, R.fit), held: T.numbers193(volts, R.held) });
 const JOBS = {

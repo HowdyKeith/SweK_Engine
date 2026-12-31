@@ -7635,3 +7635,37 @@ the distances in degrees as in Part 175's detectors, X, Y and Z the dark path of
 **A LIMIT ADDED (2026-12-31).** The run was stopped by its time limit after nine minutes, with nothing written or read: the search crept along flat valleys for gains of a billionth. "Until nothing gets better" now means better by 0.0001 of score or more.
 
 **THAT LIMIT TAKEN OUT AGAIN (2026-12-31).** The reason given for it was wrong. A search takes under a second with it or without it. What hung, twice, was the command: it cleared every listener of a worker between two batches, Node's own among them, and the worker never answered again. Mended there; the search is the first amendment's. Still nothing written or read.
+
+## Part 194. A DETECTOR THAT ANSWERS AS T5's VOLTAGE DOES: PART 193's RESULT (2026-12-31; one run of 46 s, committed unread at d74ac1b83)
+
+**THE VERDICT: T5'S VOLTAGE ONLY.** FITS 0.49 (1.0 or less); PREDICTS 10 of 12 (10 needed, so just); EDGES NOT AS MEASURED, 14.6 (10 or less). The cells are NOT SETTLED. **Not adopted anywhere yet:** no LPLC2 has been put on it.
+
+**THE WINNER:** Tm9 on the side motion comes from, Tm2 in the middle, an inhibition with Tm9's signal on the far side; Tm9 with its slow, uncorrected filter. a 1.93, m 1.93, i 4.89, r 0.30.
+
+| over the reference | model | T5: middle (smallest to largest cell) |
+|---|---|---|
+| passing, preferred, 2.25 degrees, 40 / 160 ms | 0.50 / 0.54 | 0.50 (0.28 to 0.97) / 0.56 (0.22 to 0.80) |
+| passing, null, 9 degrees, 40 / 160 ms | 0.38 / 0.58 | 0.37 (0.17 to 0.81) / 0.55 (0.24 to 0.77) |
+| flashed, 9 degrees, 40 / 160 ms | 0.87 / 0.87 | 0.81 (0.49 to 1.17) / 0.93 (0.84 to 1.29) |
+| AREA of that flash | 0.23 / 0.25 | 0.29 / 0.24 |
+| POOL of that flash, degrees | 3.8 / 3.6 | 4.0 / 3.6 |
+
+**HELD OUT, the two that are out:** 4.5 degrees passing at 80 ms, 0.749 where the smallest cell is 0.750; the same bar flashed for 160 ms, 0.69 where the smallest is 0.74.
+
+**1. THE FORM WAS THE FAULT.** The older detectors, which multiply, score 2.6 (THREE RAW) to 38 and have none to four of the twelve held-out numbers; taking the THREEs' gate off brings the best to 1.9. A membrane that adds two excitations and lets an inhibition shunt them has them all to half a cell's spread, with filters that were measured elsewhere and four free numbers.
+
+**2. EVERY PART IS NEEDED.** Refitted without the leading arm the score is 1.64, without the middle 1.09, without the inhibition 1.04.
+
+**3. WHICH CELLS IS HALF SETTLED.** The far side is Tm9's signal in the best nine arrangements. The middle is not told apart: Tm2 0.49, Tm4 0.52, Tm1 0.54 (just outside the tenth). The best nine all use the slow filter for Tm9, and none of the best thirteen is all control. i and r trade with one another (0.49 to 0.58 for a step of either), so neither means much alone.
+
+**4. THE EDGES WANT A STEEPER OUTPUT (reported, not a pass).** The voltage alone answers fast edges too well: 40, 30 and 24 % at 60, 120 and 300 degrees/s where T5's calcium has 16, 8 and 4. Squared it misses by **8.57, inside the bar of 10**. The bar is about calcium and the fit about voltage, and Wienecke et al. (2018) found T5's calcium more than twice as selective as its voltage, so a step of that kind is expected; the exponent 2 was only the one tried.
+
+**5. WHERE IT IS STILL WRONG.** Its flash is as large at 40 ms as at 160 at every width, where T5's grows by 0.1 to 0.3: something slow is missing on the voltage's way up. In the null direction at 80 ms it is low at every width (0.24, 0.15 and 0.32 for 0.43, 0.27 and 0.42).
+
+**LIMITS.** The cells differ a great deal, so "inside the cells' range" is a kind test, and ten of twelve is exactly the bar. One laboratory's cells at the resting state, one bar height, dark bars only; the light path is not touched.
+
+**ON THE WAY** the round was amended three times before it was read (a better search; a check that asked 1 % of a coarser sampling; a limit put in for a wrong reason and taken out), each written above. The hang behind the third was the command's workers.
+
+**EXPECTATIONS GRADED: 8 of 9 on the likely side.** Right: FITS (65); PREDICTS (60); EDGES not as measured (25); not T5'S OWN (12); the inhibition needed (75; twice the score without it); X is Tm9 (60); not the control filters (55); cells not settled (70). **Wrong:** the best older detector over 3 (70; 2.6).
+
+**WHAT FOLLOWS.** It goes under LPLC2, with its output squared as Arenz's edges ask, and nothing of T5 refitted (backlog `fly-lplc2-on-t5`).
