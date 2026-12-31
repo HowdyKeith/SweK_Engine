@@ -7094,3 +7094,33 @@ Keith: "Yes, start the input-filters round".
 **EXPECTATIONS.** EDGES AS MEASURED: SHARP 5 %, EYE 5 %, TM1 10 %, TM9 25 %, THREE 20 %. Of the five the least miss is TM9's 50 %. GRATINGS AS MEASURED: TM1 40 %, TM9 50 %, THREE 40 %. The best arm is a TM9 45 %, has a stage 85 %, is BETTER 40 %. In it: GROWTHS FIT 10 %, SPEEDS FIT 15 %, FAST PEAKS FORETOLD 35 %, WHOLE FORETOLD 30 %, SILENCE KEPT 55 %, TIMING KEPT 10 %. STANDS 2 %.
 
 **The code, after this is committed:** `brain/lplc2Inputs.mjs`, `brain/lplc2Inputs-selfcheck.mjs`, and `tools/ship/takeLplc2Inputs.mjs [--write | --read]`, which writes `brain/lplc2InputsRun.json` once.
+
+## Part 176. THE PAPER'S THREE-ARMED DETECTOR FITS THE PARTIAL GROWTHS, AND NOTHING ELSE THAT WAS ASKED: PART 175's RESULT (2026-12-31; one run of 1,077 s, committed unread at 6c8a79307)
+
+The check held: SHARP PLAIN's 243 settings are Part 174's bit for bit.
+
+**THE VERDICT, IN BRIEF:** EDGES: none of the five AS MEASURED. GRATINGS: SHARP 1.5 Hz AS, TM9 1 Hz AS, EYE 3, TM1 2 and THREE 2 Hz NOT AS. BEST THREE BEND (GROWTHS FITS, SPEEDS DO NOT FIT, FAST PEAKS NOT FORETOLD, WHOLE NOT SETTLED, SILENCE LOST, TIMING LOST) **DOES NOT STAND, BETTER** than Part 174's 8.69 (7.67). **Nothing is adopted.**
+
+| detector | edges' miss (10) | best grating (0.5 to 1.5 Hz) | best arm | growths (5.0) | speeds (7.5) | fast peaks (10) | silence | timing |
+|---|---|---|---|---|---|---|---|---|
+| SHARP (Part 174) | 27.2 | 1.5 | BEND | 5.35 | 11.07 | 22.8 | kept | lost |
+| EYE (Part 174) | 71.8 | 3 | BEND | 6.95 | 12.38 | 7.8 | lost | lost |
+| TM1 | 67.0 | 2 | BEND | 9.31 | 11.07 | 8.4 | kept | lost |
+| TM9 | 38.6 | 1 | TIRE | 11.53 | 10.63 | 18.2 | kept | lost |
+| **THREE** | 55.8 | 2 | BEND | **3.92** | 10.12 | 37.6 | lost | lost |
+
+**1. THE GROWTHS FIT, AND STAY FITTED WHEN THE FIGURE IS SHIFTED A PIXEL** (3.92; 4.42 and 4.79). No fit on record had done both. It needs almost no stage: with none at all THREE misses by 4.08 (5.01 at one shift). So Part 170's bend and store were standing in for something in the detector.
+
+**2. IT PAYS FOR THAT.** THREE answers patterns the fly's cells ignore (b and d 17 %, g and i 12 %, e 8 %), its fast peaks are half the fly's, and the looms' peaks miss the fly's by -10, -21, +4, +16 ms from the fastest loom to the slowest (minus is early). Its constant is 0.01, **the end of its grid**, where the division is at its most violent; a smaller one was not tried. It was chosen on the edges, where every value misses by 55 or more.
+
+**3. NO DETECTOR ANSWERS EDGES AS T5 DOES.** T5 answers the slowest edge most; every one of the five answers it less than some faster one (46, 1, 2, 41 and 6 % at 3 degrees/s, against 100). The old SHARP is the nearest of them.
+
+**4. ONE READING BESIDE THE ROUND DOES** (after the data, and outside the verdict). TM9 with the paper's RAW filters, the indicator left in: 90, 100, 79, 35, 15, 6, 2 against T5's 100, 92, 77, 46, 16, 8, 4, a miss of **6.4**. Tm9's delay is then 462 ms in place of 17, and 17 was the number the table itself fits worst (R2 0.27). Against it: its best grating is 0.25 Hz, where T5's is 1. No raw detector was walked under LPLC2.
+
+**5. A CORRECTION TO PART 175's OWN TEXT.** It withdrew Part 174's acquittal and said the present detectors are about three times too fast on gratings, whatever the wavelength. On the paper's own grating SHARP is best at 1.5 Hz and nearly flat from 1 to 3 (98, 100, 100, 96 %). That claim was wrong: the grating's shape and the way it was read did account for it. SHARP passes on gratings and fails on edges.
+
+**6. THE SLOW TAIL IS STILL MISSING.** From 60 to 90 degrees at 2.5 degrees/s the fly holds about 20 %, and all nine arms fall to 1 or 2 %.
+
+**EXPECTATIONS GRADED: 14 of 17 on the likely side** (two more were set at 50 %: TM9 the least miss on edges, no; TM9's grating as measured, yes). **Wrong:** BETTER (40), GROWTHS FIT (10), SILENCE KEPT (55).
+
+**WHAT FOLLOWS.** `fly-lplc2-slow-inputs`: the raw filters under LPLC2, where the one detector that answers edges as T5 does has never been tried, with THREE's constant given a longer grid. The tail is a question of how far the cell sees and stays named there.

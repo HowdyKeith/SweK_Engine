@@ -4854,14 +4854,14 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-input-filters",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 174 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-speeds): no exponent, decay or stage serves the partial growths and the speeds together "
-            + "(best 5.35 and 11.07 against 5.0 and 7.5), on the sharp layer 1 or behind the eye's optics.",
-        what: "Do the measured time courses of T5's input cells, in place of the model's one high-pass and one delay, give the drive to a growing disc the even rise with speed that the fly's calcium asks for?",
-        how: "Here, on brain/lplc2Speeds.mjs (a run is 289 s). (1) Look up the published temporal filters of T5's inputs (Tm1, Tm2, Tm4, Tm9; Arenz et al. 2017 is the place to start) and take them as read, no fit. (2) Before any fit: the gratings' peak, which must stay "
-            + "in the measured band, and the drive's slope between neighbouring speeds (now 1.85, 1.19, 0.44, -0.10, -0.38). (3) Part 173's joint fit again, sharp and behind the eye. The Giant Fiber's looms are the test that can fail it. Beside it: 41 % of the best arm's "
-            + "squared miss on the speeds is the fly's answer of about 20 % from 60 to 90 degrees at 2.5 degrees/s, where the model's cell is silent; that asks how far the cell sees, not how fast.",
-        why: "The detectors' drive is too steep for slow discs and too flat for fast ones, which no stage after the sum can undo, and the filters are measured rather than free.",
+        id: "fly-lplc2-slow-inputs",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 176 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-input-filters): detectors made of T5's measured inputs fit the partial growths for the first time "
+            + "(3.92, settled) and fail the speeds (10.12 against 7.5), the silent patterns and the looms. None answers a moving edge as T5 does, except TM9 with the paper's raw filters (a miss of 6.4), which was read beside the round and never walked under LPLC2.",
+        what: "Does the detector that answers edges as T5 does (Tm9's slow raw filter times Tm2) give LPLC2's calcium at every speed as well as on the partial growths, and does its bad best grating (0.25 Hz against 1) matter?",
+        how: "Here, on brain/lplc2Inputs.mjs with `raw` for `control` in brain/arenz2017T5.json (a run is about 18 minutes, nearly all of it the walks). (1) TM1, TM9 and THREE with the raw filters, Part 173's fit and hold-outs to the letter; the number to beat is 7.67. "
+            + "(2) THREE's constant on a grid that goes below 0.01, where Part 176 left it at the end. (3) Say first how the indicator is counted: the raw filters hold GCaMP6f's 350 ms and the edge test adds it again. The silent patterns and the Giant Fiber's looms are the tests that can fail it. "
+            + "Left over and separate: from 60 to 90 degrees at 2.5 degrees/s the fly holds about 20 % and every arm so far falls to 1 or 2 %.",
+        why: "It is the only detector so far that passes T5's own edge test, and its filters are measured, not fitted.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",
