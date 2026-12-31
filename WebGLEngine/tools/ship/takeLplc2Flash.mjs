@@ -18,8 +18,8 @@ const table = read("arenz2017T5.json").filters;
 /** One detector at one time on a step: the numbers, and how far the mirrored flash is from the mirrored map (over the map's largest value). */
 function job({ name, cut, ms }) {
     const go = (moving, sign) => L.rows191(L.unit191(name, table, R.W, cut), L.bars191(moving, ms), { sign }), flash = go(false, 1), other = go(true, -1), moving = go(true, 1); let off = 0, big = 0;
-    // the stepping bar mirrored in space moves left: its map is the mirrored negative of the rightward one (SHARP's pairs sit half a pixel to the right, so its mirror is one pixel over)
-    const last = R.W - 1 - (A.detector189(name).detector === null ? 1 : 0); moving.forEach((row, k) => { for (let i = 0; i <= last; i++) { off = Math.max(off, Math.abs(row[i] + other[k][last - i])); big = Math.max(big, Math.abs(row[i])); } });
+    // the stepping bar mirrored in space moves left: its map is the mirrored negative of the rightward one (a detector of two arms sits half a pixel to the right, so its mirror is one pixel over)
+    const last = R.W - 1 - (A.detector189(name).detector === "THREE" ? 0 : 1); moving.forEach((row, k) => { for (let i = 0; i <= last; i++) { off = Math.max(off, Math.abs(row[i] + other[k][last - i])); big = Math.max(big, Math.abs(row[i])); } });
     return { ...L.ratios191(flash, moving), mirror: off / big };
 }
 async function write() {
@@ -35,6 +35,6 @@ async function write() {
 if (!isMainThread) parentPort.on("message", ([x, i]) => parentPort.postMessage([i, job(x)]));
 else {
     const { flags } = parseOrExit("takeLplc2Flash", { flags: ["--write", "--read"] });
-    if (flags.write) await write(); else if (flags.read) { if (!fs.existsSync(OUT)) { console.error(`${SAY} not run yet`); process.exit(1); } console.log(L.report191(read("lplc2FlashRun.json"), read("gruntman2019T5Flash.json")).join("\n")); }
+    if (flags.has("--write")) await write(); else if (flags.has("--read")) { if (!fs.existsSync(OUT)) { console.error(`${SAY} not run yet`); process.exit(1); } console.log(L.report191(read("lplc2FlashRun.json"), read("gruntman2019T5Flash.json")).join("\n")); }
     else console.log(`${SAY} ${L.NAMES191.length} detectors on a flashed and a stepping bar at ${R.times.join(" and ")} ms, and the three-armed ones with an arm off; --write runs it once, --read reads it`);
 }
