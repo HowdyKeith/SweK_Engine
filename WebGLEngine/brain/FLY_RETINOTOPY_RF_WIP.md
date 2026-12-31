@@ -7419,3 +7419,34 @@ Keith: "yes" (to the round that puts the two detectors through the full tests).
 **EXPECTATIONS GRADED: 9 of 10 on the likely side (two stood at 50).** Wrong: BETTER (60).
 
 **WHAT FOLLOWS.** `fly-lplc2-cell-layout`: the sub-fields' radius and offset and what they subtract, varied under one detector against the size curve alone, which needs no fit.
+
+## Part 187. THE CELL'S OWN LAYOUT UNDER THE THREE-CELL DETECTOR, REGISTERED (2026-12-31; backlog `fly-lplc2-cell-layout`; before its code and before any walk)
+
+Keith: "yes" (to the cell-layout round).
+
+**WHY.** Part 186: twenty-six detectors and three later stages leave the slower speeds missed by about 9.6, over half of it past 50 degrees, where the fly still answers and the cell is silent. A centred disc's edge leaves the sub-fields at a diameter of about twice their reach, so the layout is the first suspect. Part 154 varied reach, overlap and both subtractions under the SHARP layer against the four ends alone and found them nearly idle; none has been varied under THREE, nor against the speeds; and the synapses' own weights (Part 161, MEASURED) have met only SHARP and EYE.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 154, 162, 164, 178 and 186. **Not seen:** any layout but the one that stands, under any THREE.
+
+**THE DETECTOR** is THREE MIXED at 0.0001, Part 178's best, held fixed.
+
+**THE LAYOUTS (18), each a change to all 83 cells at once:**
+- **DISCS:** the offset of every sub-field times 0.5, 1 or 1.5 and its radius times 0.75, 1, 1.25 or 1.5 (12; AS IT STANDS is 1 and 1).
+- **SUBTRACTION:** as it stands with both inhibitions' weights times 0, 2 or 4 (3).
+- **MEASURED:** Part 161's weights from the synapses' own places, with the subtraction times 0, 1 or 2 (3). The eye map (Zhao et al. 2025) stays outside the repository; no per-column angle is written.
+
+**WHAT THE SYNAPSES ALLOW,** fixed now: the drive's shares by 5-degree ring from the cell's centre (Part 161's `shares161`), averaged over the cells. A layout is **ALLOWED** if half the summed difference of its shares from MEASURED's is at most **0.10** (as it stands it is 0.035, from Part 162's committed rings). The subtractions' weights are not limited by this: nothing here measures them.
+
+**STAGE 1, THE SCREEN.** The lesson of Part 186 is to score by the thing itself. Every layout is walked at once on the growing disc, the four partial growths and the three slower speeds, the filters on every frame and the cells every 5 ms (10 at 5 degrees/s, 20 at 2.5), each reading standing for the frames since the last; then Part 173's PLAIN fit, 9 powers by 27 decays, and its **joint miss**. Beside it the misses over the first 4, the middle 5 and the last 8 of the speeds' readings.
+
+**STAGE 2, EVERY TEST,** every frame read, PLAIN and BEND, exactly as Part 185: for the **BEST ALLOWED** layout, for MEASURED with the subtraction as it stands, and for the **BEST OF ALL** if that is another. At most three.
+
+**THE CHECKS (nothing is written unless all hold).** The eye map gives back Part 66's sub-fields (1e-9). AS IT STANDS in the screen is within 0.25 of Part 178's own PLAIN joint miss at every setting where that is under 15. In stage 2 each layout's best PLAIN joint miss is within 0.25 of its screen's. Every number finite. A layout that leaves a cell with no answer to the growing disc is not admissible and is named.
+
+**THE VERDICT.** `LAYOUT: AS IT STANDS <joint>; BEST ALLOWED <layout> <joint>; BEST OF ALL <layout> <joint> <ALLOWED | RULED OUT>; MEASURED <joint>; ` then for each layout of stage 2, at its better stage, `<layout> (GROWTHS .., SPEEDS .., FAST PEAKS .., WHOLE .., SILENCE .., TIMING ..) <STANDS | DOES NOT STAND>, <BETTER | NOT BETTER> than 7.56`. BETTER is at least 0.25 under, as in Part 185.
+
+**WHAT EACH OUTCOME WOULD MEAN.** An ALLOWED layout is BETTER and its SPEEDS FIT: the layout was the wall, and it becomes the cell to build on. The best of all is much better and RULED OUT: the figure asks for input from farther out than the lobula plate's synapses, which leaves LPLC2's lobula inputs, never modelled, or an answer that is not motion's. Nothing helps: the tail is not the layout's.
+
+**EXPECTATIONS.** The best of all has a radius over 1: 75 %; is BETTER 65 %; is RULED OUT 65 %; its SPEEDS FIT (7.5) 30 %. The best ALLOWED is not as it stands 80 %; is BETTER 35 %. MEASURED is under AS IT STANDS 60 %. A subtraction moves the joint by more than 0.25 either way 35 %. Any layout STANDS 2 %; keeps SILENCE 10 %; keeps TIMING 10 %.
+
+**The code, after this is committed:** `brain/lplc2Layout.mjs`, `brain/lplc2Layout-selfcheck.mjs`, `tools/ship/takeLplc2Layout.mjs [--write --eyemap <json outside this repository> | --read]`, which writes `brain/lplc2LayoutRun.json` once.
