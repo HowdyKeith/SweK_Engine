@@ -2,6 +2,9 @@
 //
 // It holds: the registered detectors, bars and margins; the numbers taken from Part 194's run and no others; the filters; the maps against layer193 and against a sum done by hand, in four directions and on both light paths;
 // the walk against Part 183's and against the cells' sums one by one; the drive under a standing disc; the words, the bests, the verdict and the report; the committed run; every export.
+//
+// SABOTAGED in scratch worktrees (2026-12-31): 55 breaks of the library beside four UNBROKEN controls, all 55 red by name, the controls green.
+//   settings and numbers (15) -> 1, 2, 3; the maps (16) -> 4 to 4e; the walk (7) -> 5 to 5d; the standing disc (6) -> 6; the bests, words and report (11) -> 7 to 9.
 "use strict";
 import fs from "node:fs";
 import * as E from "./lplc2Beside.mjs";
