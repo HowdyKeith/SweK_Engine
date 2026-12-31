@@ -82,3 +82,11 @@ ok("10 every export of brain/lplc2Decay.mjs is named here", same(Object.keys(D).
 
 console.log(fails ? `lplc2Decay-selfcheck: ${fails} FAILED` : "lplc2Decay-selfcheck: all checks pass");
 process.exit(fails ? 1 : 0);
+
+// SABOTAGED 2026-12-31 in a scratch worktree beside an UNBROKEN control (green), before the round was run: 31 ways, 31 red BY NAME.
+//   the registration and the figure: a grid value dropped (1), 1.87 dropped (1), the bar raised (1, 7), the disc not kept to 6 s (3), the figure's order or times not checked (2b)
+//   the sampling: one frame late (3b), the shift ignored (3b, 4b)
+//   the calcium: frames with no maps not skipped in the leak or the rise (4), the rise ignored or with the decay's form (4), the peak taken from the hold too (4), the step left out (4), the exponent ignored (4)
+//   the reading: every cell over the first one's peak, in the traces (4) and in the scan (4d); a silent cell let through, in each (4c); the scan's growing disc or its growths without the rise (4d); the mean of four misses (5)
+//   the arms and words: the last of a tie, two constants allowed a rise, the exponent alone at any decay (6); an edge at one end only, a rise of 0 an edge (6b); the moved traces ignored (7);
+//     the edge left out of the verdict, the held-out words swapped (7b); the report's circles from another field (8)
