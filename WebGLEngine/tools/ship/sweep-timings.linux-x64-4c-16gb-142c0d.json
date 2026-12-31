@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-31T18:45:57.463Z",
+ "captured": "2026-12-31T19:03:06.379Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -567,7 +567,8 @@
   "brain/lplc2Inputs-selfcheck.mjs": 624,
   "brain/lplc2Slow-selfcheck.mjs": 892,
   "brain/lplc2BySpeed-selfcheck.mjs": 1912,
-  "brain/lplc2Both-selfcheck.mjs": 1069
+  "brain/lplc2Both-selfcheck.mjs": 1069,
+  "brain/lplc2Beside-selfcheck.mjs": 571
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -1134,7 +1135,8 @@
   "brain/lplc2Inputs-selfcheck.mjs": "2026-12-31T14:47:28.244Z",
   "brain/lplc2Slow-selfcheck.mjs": "2026-12-31T15:33:48.953Z",
   "brain/lplc2BySpeed-selfcheck.mjs": "2026-12-31T17:48:55.730Z",
-  "brain/lplc2Both-selfcheck.mjs": "2026-12-31T18:45:57.463Z"
+  "brain/lplc2Both-selfcheck.mjs": "2026-12-31T18:45:57.463Z",
+  "brain/lplc2Beside-selfcheck.mjs": "2026-12-31T19:03:06.379Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1701,7 +1703,8 @@
   "brain/lplc2Inputs-selfcheck.mjs": "alone",
   "brain/lplc2Slow-selfcheck.mjs": "alone",
   "brain/lplc2BySpeed-selfcheck.mjs": "alone",
-  "brain/lplc2Both-selfcheck.mjs": "alone"
+  "brain/lplc2Both-selfcheck.mjs": "alone",
+  "brain/lplc2Beside-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -2268,7 +2271,8 @@
   "brain/lplc2Inputs-selfcheck.mjs": 0,
   "brain/lplc2Slow-selfcheck.mjs": 0,
   "brain/lplc2BySpeed-selfcheck.mjs": 0,
-  "brain/lplc2Both-selfcheck.mjs": 0
+  "brain/lplc2Both-selfcheck.mjs": 0,
+  "brain/lplc2Beside-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -4635,6 +4639,11 @@
    1151,
    1097,
    1069
+  ],
+  "brain/lplc2Beside-selfcheck.mjs": [
+   658,
+   538,
+   571
   ]
  }
 }

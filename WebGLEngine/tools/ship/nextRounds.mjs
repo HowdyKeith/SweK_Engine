@@ -4854,13 +4854,13 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-detectors-beside-target",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 182 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-both-experiments): one output by size and speed nearly serves both of the fly's experiments (speeds 5.29 against a bar of 5.0, partial growths 3.88, the whole growth and the fast peaks foretold). "
-            + "Laid beside it, THREE MIXED at p 0.5 has the size curve RIGHT (9.9), and every detector gives too little at 2.5 degrees/s and at 100 and 200.",
-        what: "Which detector, with nothing added after it, comes nearest to the fly's own f(size) and g(speed), and can any get the two ends of g?",
-        how: "Here, about ten minutes: brain/lplc2Both.mjs's own181 and beside181 on the detectors Part 181 left out (Part 175's TM1, TM9 and THREE with every filter corrected; Part 163's EYE) and on THREE over its constants, against the target in brain/lplc2BothRun.json (arms.BEND). Six growths a detector and no fit, so a detector costs a minute or two. "
-            + "Read it against BEND HELD's target too: g at 50 to 200 moves with the arm (2.4 to 3.0, 3.5 to 5.0, 3.3 to 6.0).",
-        why: "The target tells size from speed at once, where every round so far had to fit a whole cell to learn that something was wrong.",
+        id: "fly-lplc2-two-candidates",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 184 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-detectors-beside-target): of 26 detectors beside the fly's own size and speed curves, THREE MIXED at a constant of 0.01 misses both by a little (size 10.9 of 10, speed 1.61 of 1.5), "
+            + "and THREE with the filters of the active state (CDM) has every speed right (1.36) and the size wrong (18.4).",
+        what: "Do these two pass the tests the target cannot ask: the partial growths, the patterns LPLC2 ignores, the Giant Fiber's timing?",
+        how: "Here, some twenty minutes: tools/ship/takeLplc2Slow.mjs's walks (Part 177) with brain/lplc2Beside.mjs's course183 in place of course177, for THREE MIXED 0.01 and THREE CDM 0.001; the looms need course183 to take a frameOf, as course177 does. "
+            + "Fit PLAIN and BEND only. Then, if the ignored patterns or the size fail, vary the sub-fields' radius and what they subtract against the target (brain/lplc2Both.mjs), which needs no fit.",
+        why: "Until now a detector was picked for T5's edge curve and the cell fitted round it; these two are picked for LPLC2's own output.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

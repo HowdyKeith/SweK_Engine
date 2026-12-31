@@ -7337,3 +7337,30 @@ Keith: "yes" (to the round that compares the remaining detectors).
 **EXPECTATIONS.** The best is a THREE 85 %, in CDM 40 %, CONTROL 30 %, MIXED 27 %. BOTH RIGHT 8 %; BETTER 50 %. It has the end at 2.5: 25 %, at 100: 55 %, at 200: 45 %. EYE's score over 2: 80 %. Every TM9 over 3: 70 %. The best is at the edge of the constants 35 %. The checks hold at the first run 85 %.
 
 **The code, after this is committed:** `brain/lplc2Beside.mjs`, `brain/lplc2Beside-selfcheck.mjs`, `tools/ship/takeLplc2Beside.mjs [--write | --read]`, which writes `brain/lplc2BesideRun.json` once; `own181` is split in two so that a worker can hand back one speed (its numbers must not move).
+
+## Part 184. ONE DETECTOR NEARLY HAS BOTH, ANOTHER HAS EVERY SPEED: PART 183's RESULT (2026-12-31; one run of 306 s, committed unread at 87252569d)
+
+The checks held at the first run: read thinly, the two known detectors are within 0.73 points of f and 0.26 % of g of Part 182's whole walks.
+
+**THE VERDICT, IN BRIEF:** BEST **THREE MIXED at 0.01** (p 0.4): score **1.17**, SIZE 10.9 against 10 and SPEED 1.61 against 1.5: **NEITHER**, SETTLED, ENDS 100 and 200 had, **BETTER** than 1.65. Nothing is adopted.
+
+| detector, at its best power | score (1 is both RIGHT) | size (10) | speed (1.5) | g over the fly's at 2.5, 5, 10, 50, 100, 200 |
+|---|---|---|---|---|
+| **THREE MIXED 0.01** | **1.17** | 10.9 | 1.61 | 0.66, 1.06, 1, 0.92, 0.70, 0.73 |
+| THREE CONTROL 1 | 1.33 | 13.4 | 1.66 | 0.62, 1.03, 1, 0.93, 0.73, 0.79 |
+| THREE MIXED 0.0001 (Part 182's) | 1.65 | 9.9 | 1.95 | 0.51, 0.94, 1, 1.00, 0.70, 0.58 |
+| EYE | 1.80 | 18.0 | 1.87 | 0.67, 1.15, 1, 0.83, 0.77, 1.26 |
+| **THREE CDM 0.0001** | 1.83 | 18.4 | **1.36** | 0.88, 1.20, 1, 1.13, 1.04, 1.15 |
+| TM1, TM9 (any state) | 2.42 to 6.05 | 15.9 and more | 1.93 and more | |
+
+**1. IT IS A NEAR MISS ON BOTH COUNTS**, with nothing after the detector but a power. What THREE's constant does is the news: Part 177 took 0.0001 because T5's own edge curve asked for it, and LPLC2's asks for one a hundred times larger, which lifts the fast end. From 0.001 to 0.1 the score is 1.62, 1.17, 1.20.
+
+**2. IN THE ACTIVE STATE THE SPEEDS ARE RIGHT, ALL SIX.** THREE with the filters measured under CDM (the octopamine agonist) is within 1.36 of the fly's g from 2.5 to 200 degrees/s, the first detector whose SPEED is RIGHT, at three constants. It is not a small thing to have both ends of a curve that climbs ninefold. Its size curve is wrong: it gives 60 % of its largest at 5 to 10 degrees, the fly 17. **It hangs on the one number fitted, the power:** 1.36 at 0.3, but 1.97 at 0.2 and 2.68 at 0.4 (THREE MIXED 0.01 likewise: 2.09, 1.61 and 2.20 at 0.3, 0.4 and 0.5). Whether the flies behind LPLC2's figure were in that state has not been looked up.
+
+**3. WHAT EVERY DETECTOR LACKS.** At their best powers they give 0 to 3 % past 75 degrees, the fly 0 to 13; and the THREEs give 26 to 78 % at 5 to 10 degrees where the fly gives 17 (RAW at a constant of 1 alone is under it, at 15). Size is what the cell's own layout does with the detectors' edges, so with the speeds had, the sub-fields and what they subtract are the next suspects.
+
+**4. THE SECOND TARGET.** Beside BEND HELD's the best keeps its word (1.32) and its place is taken by THREE MIXED 0.001 (1.28): the constant is known to a factor of ten, not better.
+
+**EXPECTATIONS GRADED: 6 of 10 on the likely side (BETTER stood at 50).** Wrong: the state (CDM leaned at 40; MIXED it was), the end at 200 (45; had), EYE over 2 (80; 1.80), every TM9 over 3 (70; CDM 2.78).
+
+**WHAT FOLLOWS.** `fly-lplc2-two-candidates`: THREE MIXED 0.01 and THREE CDM 0.001 walked through every test Part 177 set (the partial growths, the speeds, the ignored patterns, the Giant Fiber's timing), which the target cannot ask.
