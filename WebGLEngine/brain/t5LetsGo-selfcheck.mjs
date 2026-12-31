@@ -2,6 +2,8 @@
 //
 // It holds: the registered detectors and that all else is Part 195's; that only Tm9's raw high-pass moves; that every detector reads its own Tm9 and gives layer193's answers for it; the HOLD against a sum done by hand;
 // what T5's recordings allow, against Part 194's own score; the verdict and report; the two files read from outside; the committed run; every export.
+//
+// SABOTAGED in scratch worktrees (2026-12-31): 64 breaks of the library beside four UNBROKEN controls, all 64 red by name, the controls green.
 "use strict";
 import fs from "node:fs";
 import * as K from "./t5LetsGo.mjs";
