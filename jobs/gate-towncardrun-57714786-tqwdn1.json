@@ -14,5 +14,6 @@
  "commit": "577147861baf715da56fd525f394f469fd01074f",
  "by": "vm",
  "timeoutS": 2400,
- "note": "Your own town with buses, sound and a picture for each eye, and Avatar Town again"
+ "note": "Your own town with buses, sound and a picture for each eye, and Avatar Town again",
+ "sig": "c8ce1e14dfa4e9d5376b7278e489064f5d3b5aa1af35c3ef6e46ceef0dcbb706"
 }
