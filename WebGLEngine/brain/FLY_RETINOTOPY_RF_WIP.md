@@ -7457,7 +7457,7 @@ Keith: "yes" (to the cell-layout round).
 **WHAT CHANGES.**
 - The screen reads the wait too, as thinly as the rest, and its check against Part 178 stands as registered.
 - **The choice is made WITHOUT the appearance:** the joint miss with the wait set to nought (AS IT STANDS: about 9.27), so that no layout is picked for a false answer. The joint miss with it is given beside.
-- **A seventh test, APPEARANCE:** the peaks in the wait, in per cent of the growing disc's, against the fly's four; FITS at an rms of 1.13 or less (Part 153's bar for the circles). It is needed to STAND.
+- **A seventh test, APPEARANCE:** the peaks in the wait, in per cent of the growing disc's, against the fly's four; FITS at an rms of 1.0 or less, Part 151's bar (first written here as 1.13, which is Part 153's limit on a largest circle and not on a miss; corrected before any run). It is needed to STAND.
 - **BETTER** is now, without the appearance, at least 0.25 under AS IT STANDS in the same screen.
 - The verdict carries both joint misses, and APPEARANCE among the words. The expectations stand as written; APPEARANCE FITS for any layout: 3 %.
 
