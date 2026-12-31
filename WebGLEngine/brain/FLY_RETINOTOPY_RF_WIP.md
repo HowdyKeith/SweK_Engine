@@ -6652,6 +6652,7 @@ d is 80 x 2^(-j/2) degrees, j = 0 to 10 (80 down to 2.5), then three values even
 - **A weight on the middle trades one end of the growth for the other.** ONE WEIGHT brings the 5-to-20 growth from the measured cell's 15.8 to 29.9 % and drops the 40-to-60 one to 1.8, where the fly's stand at 40.4 and 42.5, level with each other. No single distance can hold both up, and the misses show it: 14.00 at 80 degrees, a shallow best of 12.35 at 7.7, 23.83 at 2.5.
 - **The measured fields still take 1.43 off the discs,** with nothing fitted but the decay, and bring the held discs' circles from 3.14 to 2.04 with a 20-degree peak (5.36, the fly 6.47) as the largest. Since the weight by distance is the discs', that comes from where each sub-field truly lies or how patchy it is. The round does not separate the two.
 - **Every arm is LOST on the looms.** All peak earlier, the measured one's slowest by 40 ms more than ONE LIMIT's in Part 160. **A caution on that reading:** the Giant Fiber's constants here were fitted to the discs' output (Part 97's), and only the overall scale is set again for a new cell. A measured cell with its own fit was not tried, so LOST says the measured cell cannot be dropped in as it is, not that it is wrong.
+- **CORRECTED 2026-12-31 (found while registering Part 163): the caution just above is WRONG.** The coupling was never fitted to the discs' output. Its LC4 curve was read off von Reyn's Figure 7F (Part 97), s_v matches Ache's term, the delays are Ache's, and the one thing taken from the cells is the overall scale, which every arm sets for itself. There is no fit of its own to give a measured cell, and LOST counts against it in full.
 - **All three decays went to 3.0 s, the end of the grid,** where the fly's own traces fall with 1.3 to 2.2 s (Klapoetke's panel g). The fits use the decay to hold up answers the cell does not give.
 
 **WHAT IT MEANS.** By the registration: the answer to a small growth is not a matter of where in the field it falls. Parts 154 to 162 have now varied the reach, the overlap, the inhibitions, the output's exponent, the calcium's decay and compression, a limit on the local signals and the weight over the field. Only a near-switch brought the miss under 5.
@@ -6660,4 +6661,41 @@ d is 80 x 2^(-j/2) degrees, j = 0 to 10 (80 down to 2.5), then three values even
 
 **PREDICTIONS, GRADED.** MEASURED FITS 5 %: no. Its miss under 14.19 60 %: yes. ONE WEIGHT FITS 25 %: no. Under 10 60 %: no. MORE CENTRAL THAN THE SYNAPSES 60 %: yes. The exponent takes off more than 1.0 beyond it 65 %: yes (3.16). SILENCE KEPT 70 %: yes. TIMING KEPT 40 %: no. The CIRCLES FIT 15 %: no. The SHARE TOO SMALL 75 %: yes. Nine of ten on the likelier side.
 
-**WHAT IT DOES NOT SAY.** How strong a synapse is; anything about LPLC2's inputs in the lobula; what the measured cell does with the Giant Fiber's constants fitted to it; anything about LC4 or the left side. The 2.4-degree kernel was not varied.
+**WHAT IT DOES NOT SAY.** How strong a synapse is; anything about LPLC2's inputs in the lobula; anything about LC4 or the left side. The 2.4-degree kernel was not varied.
+
+## Part 163. THE EYE'S OWN RESOLUTION: A BLURRED IMAGE AND DETECTOR ARMS A COLUMN APART, REGISTERED (2026-12-31; backlog `fly-lplc2-eye-resolution`; before its code and before any run)
+
+Keith: "Yes, merge main and start the eye-resolution round".
+
+**WHY.** Every part of the model's LPLC2 cell has been varied since Part 154, and nothing but a near-switch fits Klapoetke's four growths. Its motion detectors have not been: they compare points one degree apart in a sharp image, where the fly's compare neighbouring columns, about five degrees apart, seen through lenses that blur by about as much.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 1 to 162. **Not seen:** any answer of this model to a blurred image or with its detectors' arms further apart. Nothing was tried.
+
+**THE TWO NUMBERS, looked up and fixed before any code:**
+- **THE BLUR: a Gaussian of 5.7 degrees at half height** (a standard deviation of 2.42). It is the acceptance angle Clark et al. 2011 (Neuron 70:1165) give for the Drosophila ommatidium, and models of T4 and T5 use it citing Stavenga 2003. It was read from search extracts, not from the papers' own pages. **The measured alternative is wider:** Gonzalez-Bellido et al. 2011 (PMC3054003) recorded 8.23 +- 0.54 degrees in R1 to R6, "nearly dark-adapted". Klapoetke's flies watched a lit display, so 5.7 is used and 8.23 is read beside it.
+- **THE ARMS: 5 degrees apart.** Part 49's median spacing of columns is 4.8; Gonzalez-Bellido's median between ommatidia is 4.63; Mano et al. 2021 (PMC8741219) use 5. The model's pixel is one degree, so 5.
+
+**HOW THEY GO IN.** The image is blurred before the detectors' first filter (the kernel cut at 4 standard deviations and made to add up to 1; beyond the frame its edge pixel repeated). A detector's two inputs lie 5 pixels apart about the point it had before (its middle stays half a pixel right of, or below, its pixel), and there is still one at every pixel: this changes what a detector sees, not how densely they lie. The filters, cutoffs, cells and inhibitions are as they stand. The part of the "edge" response to things that appear is taken between a detector's own two inputs, wherever they are.
+
+**THE ARMS OF THE ROUND.**
+- **THE EYE:** both numbers, the cells as they stand, the output squared; only the calcium's decay fitted, on Part 155's 27 values, no rise.
+- **WITH MEASURED FIELDS:** the same with Part 161's measured weights, nothing more fitted.
+- **WITH AN EXPONENT,** labelled as one constant more: THE EYE with the output's exponent in 0.5, 0.75, 1, 1.5, 2, heard by the Giant Fiber too.
+
+**READ BESIDE THEM, never to be adopted from this round:** the miss with the blur alone; with the arms alone; and THE EYE with 8.23 degrees, with arms 3 and with arms 7 apart. If one of those fits and THE EYE does not, that is a reason for a round, not a result.
+
+**THE SCORE:** Part 155's unchanged: FITS at 5.0 or less, NOT SETTLED if a pixel's shift either way changes the word. To beat: 14.19 (12.75 with the measured fields, 10.27 with the exponent).
+
+**HELD OUT, for all three arms whether or not they fit,** as in Part 161: SILENCE and TIMING with no response to things that appear; Part 151's two forms fitted to the held discs' circles; then, with that response in, SILENCE, GROWTHS, TIMING and the SHARE. **The Giant Fiber is not fitted again, and there is nothing in it to fit:** its overall scale is set by each arm's own r/v 40 ms loom, as always (see the correction in Part 162).
+
+**THE CHECKS (nothing is written unless all hold).** With no blur and arms one pixel apart the new detectors give all 135 of Part 155's misses and Part 97's four peak times bit for bit; the map gives back the cells' committed geometry; every reading is finite. A strength of the response that leaves a counted cell with no answer to the growing disc is not admissible, and how many is carried. If one of the three arms leaves a cell with none, the round stops and is written up as that; one of the five read beside them is written as "a cell with no answer".
+
+**THE VERDICT.** `EYE: THE EYE decay a <word> (miss x)<, AT THE EDGE>; WITH MEASURED FIELDS decay b <word> (miss y)<...>; WITH AN EXPONENT p c, decay d <word> (miss z)<...>; SILENCE; TIMING; CIRCLES; WITH THE RESPONSE: SILENCE; GROWTHS; TIMING; SHARE`, three words each in that order.
+
+**WHAT EACH OUTCOME WOULD MEAN.** THE EYE FITS: the growths' shape was the eye's, and the one-degree detector was the mistake; if SILENCE and TIMING are KEPT as well it is proposed for the model. The miss falls without fitting: part of the shape is the eye's. It rises or stays: the front end is not where the small growth's answer is lost, and what is left is the recording's own reference (what 100 % means in Klapoetke's traces) or LPLC2's inputs outside the lobula plate.
+
+**EXPECTATIONS.** THE EYE FITS 7 %; its miss is under 14.19: 50 % (I cannot argue either way). WITH MEASURED FIELDS is under 12.75: 50 %. WITH AN EXPONENT FITS 12 %; under 9.19: 45 %. The arms alone move the miss further than the blur alone: 60 %. For THE EYE: SILENCE KEPT 65 %, TIMING KEPT 40 %, the CIRCLES FIT 12 %, the SHARE TOO SMALL 70 %.
+
+**What it would not say.** Anything about light adaptation, which narrows the lenses' angle by an amount not looked up; the hexagonal lattice and its three axes (the arms stay along x and y); how acceptance and spacing vary over the eye; the eye's sampling (Parts 81 and 84); LC4 or the left side.
+
+**The code, after this is committed:** `brain/lplc2Eye.mjs`, `brain/lplc2Eye-selfcheck.mjs`, and `tools/ship/takeLplc2Eye.mjs [--write --eyemap <json outside this repository> | --read]`, which writes `brain/lplc2EyeRun.json` once.
