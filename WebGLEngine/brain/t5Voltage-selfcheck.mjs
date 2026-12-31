@@ -20,7 +20,7 @@ const R = T5V193, t5 = N.t5of175(read("arenz2017T5.json")), F = (...x) => Float6
 
 // 1. what was registered
 ok("T5V193: the registration's fifteen, twelve, places and search", R.fit.length === 15 && R.held.length === 12 && new Set([...R.fit, ...R.held, R.ref]).size === 28 && R.held.every((c) => c.split(" ")[1] === "2" || c.endsWith(" 80")) && R.fit.every((c) => ["1", "4"].includes(c.split(" ")[1]) && !c.endsWith(" 80")) && R.ref === "PD 4 160" && R.W === 61 && R.apart === 5 && R.every === 5 && R.pixel === 2.25
-    && R.weights.join() === "0,0.1,0.3,1,3,10,30" && R.rs.join() === "0,0.1,0.25,0.5,1" && R.factor === 1.25 && R.step === 0.05 && R.starts === 3 && R.halvings === 5 && R.fits === 1 && R.inside === 10 && R.edges === 10 && R.tie === 1.1 && R.most === 300);
+    && R.weights.join() === "0,0.1,0.3,1,3,10,30" && R.rs.join() === "0,0.1,0.25,0.5,1" && R.factor === 1.25 && R.step === 0.05 && R.starts === 3 && R.halvings === 5 && R.gain === 1e-4 && R.fits === 1 && R.inside === 10 && R.edges === 10 && R.tie === 1.1 && R.most === 300);
 ok("ARRANGEMENTS193: thirty-six, all different; WALKS193: nine passes and six flashes; OLD193: ten detectors and five without the gate", ARRANGEMENTS193.length === 36 && new Set(ARRANGEMENTS193.map((x) => JSON.stringify(x))).size === 36 && WALKS193.length === 15 && WALKS193.filter((x) => x.startsWith("PASS")).length === 9 && OLD193.length === 15 && OLD193.filter((x) => x.cut === "NO GATE").length === 5);
 // 2. the membrane, by hand
 part("membrane", () => {
@@ -89,7 +89,7 @@ part("files", () => {
     ok("the fly's file is off December's recordings: fourteen cells, the reference one, December's ratios inside it", JSON.stringify(pas.sha256) === JSON.stringify(old.sha256) && pas.cells.length === 14 && pas.cells.every((x) => x.over[R.ref] === 1) && old.conditions.every((c) => c.perCell.every((x) => { const o = pas.cells.find((y) => y.cell === x.cell)?.over, k = `${c.widthDeg / 2.25} ${c.stepMs}`; return !o || near(o[`FLASH ${k}`] / o[`PD ${k}`], x.ratio, 2e-3 * x.ratio); })) && fly193(pas, fl, [...R.fit, ...R.held]).every((x) => x.sd > 0));
     if (fs.existsSync(path.join(HERE, "t5VoltageRun.json"))) {
         const run = read("t5VoltageRun.json"), q = read193(run, pas, fl, t5), filters = t5.filters, w = q.win, walks = walks193(filters), laid = laid193(walks, w.arr), again = numbers193((c) => volts193(laid[c], w.p), [...R.fit, ...R.held]), v = R.fits && N.edge175(layer193(filters, w.arr, w.p, 151), 300, { w: 151, h: 1 });
-        ok("the committed run: every arrangement, its checks held, and the winner again gives its numbers and its fastest edge", run.found.length === 36 && run.old.length === 15 && run.reader < 0.01 && [...w.fit, ...w.held].every((x, i) => near(x, again[i], 1e-9)) && near(score193(w.fit, q.ff), w.score, 1e-9) && near(v, run.edges[6], 1e-9) && run.found.every((x) => x.score >= w.score));
+        ok("the committed run: every arrangement, its checks held, and the winner again gives its numbers and its fastest edge", run.found.length === 36 && run.old.length === 15 && run.reader.coarse < 0.05 && run.reader.fine < 1e-6 && [...w.fit, ...w.held].every((x, i) => near(x, again[i], 1e-9)) && near(score193(w.fit, q.ff), w.score, 1e-9) && near(v, run.edges[6], 1e-9) && run.found.every((x) => x.score >= w.score));
     } else console.log("  --    brain/t5VoltageRun.json is not there yet (the round has not run)");
 });
 console.log(fails ? `t5Voltage-selfcheck: ${fails} FAILED` : "t5Voltage-selfcheck: all checks pass");

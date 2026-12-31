@@ -19,6 +19,7 @@ const laidOf = (arr) => T.laid193((walks ??= T.walks193(t5.filters)), arr), both
 const JOBS = {
     search({ arr, off = null }) { const laid = laidOf(arr), got = T.search193(laid, fly, { off }), at = (p) => T.score193(T.numbers193((c) => T.volts193(laid[c], p), R.fit), fly); return { arr, off, ...got, ...both((c) => T.volts193(laid[c], got.p)), near: T.steps193(got.p).map((p) => ({ p, score: at(p) })) }; },
     old({ name, cut }) { return { name, cut, ...both(T.old193(name, t5.filters, cut)) }; },
+    fine({ name, names }) { const r = { ...R, every: 1 }; return T.numbers193(T.old193(name, t5.filters, null, r), names, r); },
     edges({ arr, p, power, speed }) { return N.edge175(T.layer193(t5.filters, arr, p, 151, 1, power), speed, { w: 151, h: 1 }); },
 };
 /** Jobs on four workers, the answers in the jobs' order. */
@@ -31,9 +32,11 @@ async function write() {
     const t0 = Date.now(), stop = (m) => { console.error(`${SAY} STOPPED: ${m}`); process.exit(1); }, near = (a, b, e) => Math.abs(a - b) <= e;
     for (const c of read("gruntman2019T5.json").conditions) { const k = `${c.widthDeg / R.pixel} ${c.stepMs}`; for (const x of c.perCell) { const o = passing.cells.find((y) => y.cell === x.cell)?.over; if (o && !near(o[`FLASH ${k}`] / o[`PD ${k}`], x.ratio, 2e-3 * x.ratio)) stop(`cell ${x.cell}'s flash over its passing bar at ${k} is not December's`); } }
     const team = crew(), old = await team.all(T.OLD193.map((x) => ["old", x])), was = read("lplc2FlashRun.json").units;
-    let worst = 0; for (const x of old) if (!x.cut && x.fit) for (const ms of [40, 160]) for (const [k, now] of [["area", x.fit[R.fit.indexOf(`AREA 4 ${ms}`)]], ["pool", x.fit[R.fit.indexOf(`POOL 4 ${ms}`)]]]) { const then = k === "area" ? was[x.name][ms].area : was[x.name][ms].pool[1]; worst = Math.max(worst, Math.abs(now - then) / Math.max(then, 0.05)); } if (!(worst < 0.01)) stop(`this reader's AREA and POOL are not Part 191's (${worst})`);
+    const names = [40, 160].flatMap((ms) => [`AREA 4 ${ms}`, `POOL 4 ${ms}`]), off = (x, now) => (now === null ? 0 : Math.max(...now.map((v, i) => { const [k, , ms] = names[i].split(" "), then = k === "AREA" ? was[x.name][ms].area : was[x.name][ms].pool[1]; return Math.abs(v - then) / Math.max(then, 0.05); })));
+    const plain = old.filter((x) => !x.cut), coarse = Math.max(...plain.map((x) => off(x, x.fit && names.map((n) => x.fit[R.fit.indexOf(n)])))), fine = Math.max(...(await team.all(plain.map((x) => ["fine", { name: x.name, names }]))).map((v, i) => off(plain[i], v)));
+    if (!(coarse < 0.05 && fine < 1e-6)) stop(`this reader's AREA and POOL are not Part 191's (${coarse} at 5 ms, ${fine} at 1 ms)`);
     const found = await team.all(T.ARRANGEMENTS193.map((arr) => ["search", { arr }])), win = found.reduce((b, x) => (x.score < b.score ? x : b)), without = await team.all(["a", "m", "i"].map((off) => ["search", { arr: win.arr, off }])), e = await team.all([1, 2].flatMap((power) => t5.speeds.map((speed) => ["edges", { arr: win.arr, p: win.p, power, speed }]))); await team.end();
-    const slim = ({ near: _, ...x }) => x; fs.writeFileSync(OUT, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 193", seconds: Math.round((Date.now() - t0) / 1000), reader: worst, found: found.map(slim), near: win.near, without: without.map(slim), edges: e.slice(0, 7), edges2: e.slice(7), old }, null, 1) + "\n");
+    const slim = ({ near: _, ...x }) => x; fs.writeFileSync(OUT, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 193", seconds: Math.round((Date.now() - t0) / 1000), reader: { coarse, fine }, found: found.map(slim), near: win.near, without: without.map(slim), edges: e.slice(0, 7), edges2: e.slice(7), old }, null, 1) + "\n");
     console.log(`${SAY} wrote brain/t5VoltageRun.json: ${found.length} arrangements in ${Math.round((Date.now() - t0) / 1000)} s; the checks held; commit it unread`);
 }
 if (!isMainThread) parentPort.on("message", ([i, [kind, x]]) => parentPort.postMessage([i, JOBS[kind](x)]));
