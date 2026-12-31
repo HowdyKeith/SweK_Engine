@@ -7395,3 +7395,27 @@ Keith: "yes" (to the round that puts the two detectors through the full tests).
 - **The check becomes the stricter one it should have been:** each candidate's walks, read on Part 184's frames, give Part 184's f and g **bit for bit**. How far the whole reading is from the thin one is reported and stops nothing.
 
 **The code, after this is committed:** `brain/lplc2Candidates.mjs`, `brain/lplc2Candidates-selfcheck.mjs`, `tools/ship/takeLplc2Candidates.mjs [--write | --read]`, which writes `brain/lplc2CandidatesRun.json` once; `course183` learns to take a timed frame, as `course177` does.
+
+## Part 186. NEITHER CANDIDATE IS BETTER, AND WHY THE TARGET SAID SO: PART 185's RESULT (2026-12-31; one run of 606 s, committed unread at 706361488)
+
+**THE VERDICT, IN BRIEF:** BEST **THREE MIXED 0.01 BEND** (p 0.3, decay 2.5 s): GROWTHS 4.77 NOT SETTLED (5.64 a pixel late), SPEEDS 9.69 DO NOT FIT, FAST PEAKS NOT FORETOLD, WHOLE NOT SETTLED, SILENCE LOST, TIMING LOST: **DOES NOT STAND, NOT BETTER** (7.64 against 7.56). POWER: both AGREE. Nothing is adopted.
+
+| | Part 178's best (THREE MIXED 0.0001 BEND) | THREE MIXED 0.01 BEND | THREE CDM 0.001 BEND | bar |
+|---|---|---|---|---|
+| partial growths | 4.73 | 4.77 | 6.10 | 5.0 |
+| three slower speeds | 9.59 | 9.69 | 10.03 | 7.5 |
+| fast peaks | 33.9 | 29.2 | **12.4** | 10 |
+| strongest wrong answer, % (pattern) | 36.7 (b, d) | 37.7 (b, d) | **8.7** (e) | the fly's highest cell, 4.6 to 6.6 |
+| the Giant Fiber's peaks, off by | 13.8 ms | 20.3 ms | **5.4 ms** | 1 ms over 4.26 |
+
+**1. THE TARGET DID NOT LIE; IT WAS ASKED SOMETHING ELSE.** Its score rose for the fast end of g, and the joint miss has no fast speed in it: there the candidates did gain (33.9 to 29.2 and 12.4). Its other half, SIZE, went from 9.9 to 10.9 and 18.4. A lower score is not a lower joint miss, and Part 184 should have said so.
+
+**2. EVERY THREE STOPS AT THE SAME WALL.** The slower speeds miss by 9.59, 9.69 and 10.03, and alone never under 9.58, whatever the constant or the state. Over half of the squared miss is in the last 8 of the 17 readings, where the disc is past some 50 degrees and the fly still answers (about 20 % at the slowest speed) and the cell has gone silent; 14 to 23 % is in the first 4, where the cell answers small discs too soon. No detector moves either; how the cell lays out and subtracts its inputs is what is left untried.
+
+**3. THE ACTIVE STATE COMES NEAREST ELSEWHERE, WITHOUT BEING FITTED TO IT.** THREE CDM has the least wrong answers of the three-cell detectors (5 % to the patterns b and d, where the control state gives 36 and more) and the Giant Fiber's peaks at -9, -21, -61 and -154 ms beside the fly's -2, -18, -64 and -163. The flies behind LPLC2's figure had no agonist (Part 185), so this is not a reason to take it; it says that shorter filters do these things. It passes neither: the timing is 5.40 ms off where 5.26 passes, and the darkening disc (e) gets 9 to 10 % where the fly's highest cell gives 4.9.
+
+**A CORRECTION TO PART 185:** b and d are the CONTRACTING discs, dark and bright, not an expanding and a drifting pattern.
+
+**EXPECTATIONS GRADED: 9 of 10 on the likely side (two stood at 50).** Wrong: BETTER (60).
+
+**WHAT FOLLOWS.** `fly-lplc2-cell-layout`: the sub-fields' radius and offset and what they subtract, varied under one detector against the size curve alone, which needs no fit.

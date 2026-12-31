@@ -4854,13 +4854,13 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-two-candidates",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 184 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-detectors-beside-target): of 26 detectors beside the fly's own size and speed curves, THREE MIXED at a constant of 0.01 misses both by a little (size 10.9 of 10, speed 1.61 of 1.5), "
-            + "and THREE with the filters of the active state (CDM) has every speed right (1.36) and the size wrong (18.4).",
-        what: "Do these two pass the tests the target cannot ask: the partial growths, the patterns LPLC2 ignores, the Giant Fiber's timing?",
-        how: "Here, some twenty minutes: tools/ship/takeLplc2Slow.mjs's walks (Part 177) with brain/lplc2Beside.mjs's course183 in place of course177, for THREE MIXED 0.01 and THREE CDM 0.001; the looms need course183 to take a frameOf, as course177 does. "
-            + "Fit PLAIN and BEND only. Then, if the ignored patterns or the size fail, vary the sub-fields' radius and what they subtract against the target (brain/lplc2Both.mjs), which needs no fit.",
-        why: "Until now a detector was picked for T5's edge curve and the cell fitted round it; these two are picked for LPLC2's own output.",
+        id: "fly-lplc2-cell-layout",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 186 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-two-candidates): under every test neither candidate detector is better than Part 178's, and every three-cell detector misses the slower speeds by about 9.6, "
+            + "over half of it past 50 degrees, where the fly still answers and the cell is silent.",
+        what: "Can LPLC2's own layout (the sub-fields' radius and offset, and the weight of what they subtract) give the fly's size curve, small discs weak and large ones never silent?",
+        how: "Here, some minutes: one detector (THREE MIXED 0.0001 or 0.01) at one speed, 10 deg/s, walked under the 83 cells with radius, offset and the subtraction scaled over a small grid, each read by brain/lplc2Both.mjs's size curve against Part 182's target; no fit. "
+            + "Then the best through brain/lplc2Candidates.mjs's full tests. Say first what the measured synapses (Part 162) allow, so that a layout is not taken that they rule out.",
+        why: "Twenty-six detectors and three later stages have not moved it; the layout is what has not been tried since the target was known.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",
