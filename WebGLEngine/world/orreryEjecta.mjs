@@ -414,6 +414,8 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/smaaPass-selfcheck.mjs",
     ]),
     "three": Object.freeze([
+        // 2026-12-31 (the owner's own town: its hours, its weather, its people): by name, off the gate.
+        "tools/ship/townSky-selfcheck.mjs",
         // 2026-12-29 (the chats' work merged for a test version): by name, off the gate.
         "ai-bridge/phoneDoor.js",
         "room-fly.html",

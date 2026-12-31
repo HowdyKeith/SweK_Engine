@@ -18478,6 +18478,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the sun, lamps, windows, headlights, rain, snow, fog and storms are where and when they should be; 14 faults planted, 14 caught",
     }),
+    since768: Object.freeze({
+        at: "2026-12-31", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townLife-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "cars keep to their side, take turns and stop for you, people and each other; people keep out of houses, have umbrellas and go home at night; 19 faults planted, 19 caught",
+    }),
     since727: Object.freeze({
         at: "The checks that were red before the fly families, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
         added: Object.freeze([

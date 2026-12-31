@@ -66,16 +66,17 @@ export function planTour(p, home = [0, 0], { longest = 6000, house = null } = {}
     return line.length < 2 ? null : { line, length: s, stops, names };
 }
 export const PACE = 14, REST = 5.5;
-/** Drives the tour. step(dt) -> { x, z, head, look, speed, street, stop, resting, done }; head is where it goes, look where you look. Corners are rounded, and it slows for them. */
-export function createTour(t) {
+/** Drives the tour. step(dt) -> { x, z, head, look, speed, street, stop, resting, done }; head is where it goes, look where you look. Corners are rounded, and it slows for them. lane: metres to the right of the middle. */
+export function createTour(t, lane = 0) {
     const far = [0]; for (let i = 1; i < t.line.length; i++) far.push(far[i - 1] + dist(t.line[i], t.line[i - 1])); let s = 0, speed = 0, next = 0, rest = 0, head = null, look = null, done = false, k = 0;
     const point = (d) => { d = clamp(d, 0, t.length); while (k > 0 && far[k] > d) k--; while (k < far.length - 2 && far[k + 1] < d) k++; const f = (d - far[k]) / (far[k + 1] - far[k] || 1), a = t.line[k], b = t.line[k + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
     const soft = (d) => { const w = 7, q = [-1, -0.5, 0, 0.5, 1].map((e) => point(d + e * Math.min(w, d, t.length - d))); return [0, 1].map((i) => (q[0][i] + 2 * q[1][i] + 2 * q[2][i] + 2 * q[3][i] + q[4][i]) / 8); }, way = (d) => { const a = soft(d), b = soft(Math.min(t.length, d + 2)), c = dist(a, b) < 1e-6 ? point(Math.max(0, d - 2)) : null; return c ? Math.atan2(a[0] - c[0], -(a[1] - c[1])) : Math.atan2(b[0] - a[0], -(b[1] - a[1])); };
-    const now = () => { const [x, z] = soft(s), o = t.stops[next], n = t.names.filter((q) => q[0] <= s + 0.01).pop(); return { x, z, head, look, speed, s, street: n ? n[1] : "", stop: o && o.s - s < 45 ? o : null, resting: rest > 0, done }; };
-    return { now, get part() { return t.length ? s / t.length : 1; }, step(dt) {
+    const place = () => { const [x, z] = soft(s), h = head ?? way(0); return [x + lane * Math.cos(h), z + lane * Math.sin(h)]; };
+    const now = () => { const [x, z] = place(), o = t.stops[next], n = t.names.filter((q) => q[0] <= s + 0.01).pop(); return { x, z, head, look, speed, s, street: n ? n[1] : "", stop: o && o.s - s < 45 ? o : null, resting: rest > 0, done }; };
+    return { now, get part() { return t.length ? s / t.length : 1; }, /** room: metres that are free before you; it waits for who is in the way. */ step(dt, room = Infinity) {
         if (head === null) head = look = way(0); if (done) return now(); const o = t.stops[next], left = o.s - s;
         if (rest > 0) { rest -= dt; if (rest <= 0) { rest = 0; if (o.last) done = true; next = Math.min(next + 1, t.stops.length - 1); } }
-        else { const bend = Math.max(Math.abs(turnTo(way(s), way(s + 8))), Math.abs(turnTo(way(s), way(s + 16)))), want = Math.max(1.2, Math.min(PACE / (1 + 2.2 * bend), Math.sqrt(2 * 2.2 * Math.max(0, left)) + 0.3)); speed += clamp(want - speed, -5 * dt, 2.5 * dt); s = Math.min(o.s, s + speed * dt); if (o.s - s < 0.05) { s = o.s; speed = 0; rest = REST; } }
-        head += clamp(turnTo(head, way(s)), -1.6 * dt, 1.6 * dt); const [x, z] = soft(s), c = o.house && (rest > 0 || o.s - s < 45) ? o.house.centre : null, aim = c ? Math.atan2(c[0] - x, -(c[1] - z)) : head; look += clamp(turnTo(look, aim) * Math.min(1, 3 * dt), -1.4 * dt, 1.4 * dt); return now();
+        else { const bend = Math.max(Math.abs(turnTo(way(s), way(s + 8))), Math.abs(turnTo(way(s), way(s + 16)))), want = Math.max(1.2, Math.min(PACE / (1 + 2.2 * bend), Math.sqrt(2 * 2.2 * Math.max(0, left)) + 0.3)), go = Math.min(want, room > 1e6 ? want : Math.sqrt(2 * 3 * Math.max(0, room - 2.5))); speed += clamp(go - speed, -(go < want ? 9 : 5) * dt, 2.5 * dt); s = Math.min(o.s, s + speed * dt); if (o.s - s < 0.05) { s = o.s; speed = 0; rest = REST; } }
+        head += clamp(turnTo(head, way(s)), -1.6 * dt, 1.6 * dt); const [x, z] = place(), c = o.house && (rest > 0 || o.s - s < 45) ? o.house.centre : null, aim = c ? Math.atan2(c[0] - x, -(c[1] - z)) : head; look += clamp(turnTo(look, aim) * Math.min(1, 3 * dt), -1.4 * dt, 1.4 * dt); return now();
     } };
 }
