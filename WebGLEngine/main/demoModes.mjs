@@ -381,7 +381,7 @@ export const demoModes = ({ ambientNPCs, aquariumDemo, assetLoader, asteroidsDem
         tick(dt) { ambientNPCs.tick(dt); },
     },
     {
-        id: "alien_plants",
+        id: "voxel_plants",
         terrain: true,            // they stand on the land
         isolation: "quiet",
         view: { ground: 9, z: 30, pitch: -0.2 },
