@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "id": "gate-strayframesrun-0c1e645c-tqxcs0",
+ "kind": "gate",
+ "gate": "tools/ship/strayFramesRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-31T19:28:48Z",
+ "commit": "0c1e645cf499f7e0c5e293654f36d6d935641fbc",
+ "by": "vm",
+ "timeoutS": 1800,
+ "note": "Stray frames: counts long memory clear-ups before and after the tile list repair (about 10 min)"
+}
