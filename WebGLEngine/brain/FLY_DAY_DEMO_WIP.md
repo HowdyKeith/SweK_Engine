@@ -9434,3 +9434,30 @@ The courtship act (stage 13) already has the two flies: he follows her, sings wh
 - She stands for a female, with a male's ear, and her slowing is 25.2's stand-in.
 
 **The order:** this section, then the code, then the runs (committed unread), then the read, once. Files: `brain/flySingPage.mjs`, `tools/flySingCut.mjs`, `tools/flySingPageRun.mjs` (runs and reads), `tools/ship/flySingPage-selfcheck.mjs`, `brain/flyDay-stage18b.node.json`, `brain/flyDay-stage18b-page.json`; changed: `brain/flyDayCourtPage.mjs`, `fly-day.html`, `tools/ship/flyDay.mjs`.
+
+### 45.5 RESULT (one run, 2026-12-31; node `brain/flyDay-stage18b.node.json`, sha256 `2ffc005c0c9fb63e…`, committed unread at 3427b06f8; page `brain/flyDay-stage18b-page.json`, sha256 `d6d11f43b6b07e45…`, at 1b625099d)
+
+13 trials and 80 courtships in node, 8 courtships on the page. **HE SINGS TO HER BY HIS OWN WIRING, AND THE PAGE SHOWS IT: SUPPORTED** by the rule set before the run, against a forecast of 0.65.
+
+| row | came? | what the run says | forecast |
+|---|---|---|---|
+| **FILES** | CAME | every hash, trial and courtship as registered, node and page of the same code | 0.97 |
+| **CUT** | CAME | 10 of 10; 8 of them the same spike counts exactly, the worst of the others 3 % off | 0.93 |
+| **LONG** | CAME | 3 of 3; 2 of them exactly, the third 4 % off | 0.85 |
+| **SLOWS** | CAME | 40 of 40: her step at the end 0.0114 cm a tick, against 0.0183 with the pips | 0.98 |
+| **DPR1** | CAME | 40 of 40: 0.0126 with dPR1 silenced | 0.95 |
+| **PAGE** | CAME | 4 of 4 courtships, both ways | 0.85 |
+| **SOUND** | CAME | 8 of 8 | 0.88 |
+| **D3-SING** | CAME | median 4.2 ms, p95 6.6 ms over 48,000 ticks | 0.92 |
+
+Brier score 0.022, where saying 0.5 to everything gives 0.250. That is a low score for easy questions: the practice had seen four of these rows come on other seeds.
+
+**What this adds.** 310 of his 166,700 cells are enough to sing his song as the whole of him does in this model, for five seconds and through a pause. So the page can work the song out while you watch, at less than half the time a tick of the fly's has.
+
+**What it does not say** is 45.4's list, and it stands. The two that matter most: DPR1 shows that she answers to how loud his wiring makes him, and that dPR1 is part of that. It does not show that she tells one song from another. And she slows more than to the pips because this song has no gaps.
+
+**Seen after the read (not registered, scores nothing).**
+
+- **Her Giant Fiber fires all the way through.** About 104 times a second on the left and never on the right, in every courtship; with the pips about 33. By this ear his song is an alarm three times as strong as the recording. On the page it moves nothing. If it did, she would leave before he had sung a second.
+- With dPR1 silenced hg1 falls from 75 to 50 Hz a cell and ps1 from 63 to 29, which is what section 44 found in the whole of him (78 to 51 and 63 to 28).
+- He keeps her in front on 99.6 % of the ticks, against 98.3 % with the pips. He tracks her no better: she is slower.
