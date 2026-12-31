@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "2d433d1e9595199f1edd626f0d62ba4fa72a28e5",
+ "head": "97db67bcc151046896ed936e34ac8054b9e9ebaa",
  "bodies": {
   "abyssal-garden": [
    {
@@ -2396,8 +2396,8 @@
    },
    {
     "path": "tools/ship/glbNodes-selfcheck.mjs",
-    "bytes": 13979,
-    "sha": "27f756717cc112814b7ea09b8709268d32db6a3c"
+    "bytes": 13982,
+    "sha": "97db67bcc151046896ed936e34ac8054b9e9ebaa"
    },
    {
     "path": "tools/ship/handGrab-selfcheck.mjs",
