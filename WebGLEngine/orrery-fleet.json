@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "4fba44420e39fcdbe12f06c08389f01ddf2ebee5",
+ "head": "801d533f2e7d1cd5e8a04d2da04206c8628a71c0",
  "bodies": {
   "abyssal-garden": [
    {
@@ -2021,8 +2021,8 @@
    },
    {
     "path": "my-town.html",
-    "bytes": 24725,
-    "sha": "e0d43b5e9cc08c0cc96bb0f2a4dbcffad4556177"
+    "bytes": 26075,
+    "sha": "fea02df4081612b14ede160c84a9c95c14b6f8aa"
    },
    {
     "path": "paint-model.html",
@@ -2607,7 +2607,7 @@
    {
     "path": "ui/roomBuild.mjs",
     "bytes": 6147,
-    "sha": null
+    "sha": "fea02df4081612b14ede160c84a9c95c14b6f8aa"
    },
    {
     "path": "ui/seaDepthTint-selfcheck.mjs",
@@ -2627,7 +2627,7 @@
    {
     "path": "ui/townRoom.mjs",
     "bytes": 45450,
-    "sha": "637fe77db9c6b2416f090c19fe691a30e10e0802"
+    "sha": "fea02df4081612b14ede160c84a9c95c14b6f8aa"
    },
    {
     "path": "universal-viewer.html",

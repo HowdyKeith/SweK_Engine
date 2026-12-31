@@ -7412,6 +7412,20 @@ export const NEXT_ROUNDS = [
         why: "Keith, 2026-12-31: \"yes, start on the front door\"",
     },
     {
+        id: "own-town-whole-home",
+        blocker: "DONE 2026-12-31 -- world/roomHeights.mjs (stairs), world/townIndoors.mjs (raise, padsOf), ui/townIndoors.mjs (lamps, the fly), the buttons Lamp and Fly and the menu for the floor in my-town.html. Gate: tools/ship/townIndoors-selfcheck.mjs. NOT TRIED: a real scan with stairs, a real headset.",
+        what: "Behind the owner's front door: stairs that are in a scan can be climbed; a room scanned by itself can be said to be on another floor, and rings on the floor lead there; the rooms get dark with the town and have lamps; the fly of My home lives on the ground floor.",
+        how: "Eleven planted faults caught, among them a wall that was climbed from inside it. A lamp lights its own room only: the plan's lamps, or one under the ceiling where nobody knows of any. The light is spread by distance over the colours of the scan, without shadows. The rings are there because nobody knows where the stairs are between rooms that were scanned one by one. The room with the front door stays on the ground floor. The fly keeps to the ground floor and hides nowhere.",
+        why: "Keith, 2026-12-31: \"lets do 1, 2, 3 and put 4 in backlog\" (1: the inside of the home; 3: the fly at home)",
+    },
+    {
+        id: "own-town-invite-a-friend",
+        blocker: "OPEN -- put in the backlog by Keith on 2026-12-31 (\"lets do 1, 2, 3 and put 4 in backlog\"): ask Keith before starting, because it shows others where Keith lives.",
+        what: "A friend comes along into the owner's own town in my-town.html: the two walk or drive there together.",
+        how: "Suggested, nothing built. A guest would see the real street, so it is off until the owner invites one person, for one visit, and the scanned rooms need a yes of their own. ui/townFriends.mjs is how friends come into Avatar Town and could carry the places; the map would have to go from the owner to the guest, or be asked for by the guest, which gives the address away either way. Town TV, films and the live cameras stay out, as now.",
+        why: "Suggested on 2026-12-31 after the front door.",
+    },
+    {
         id: "own-town-buses",
         blocker: "DONE 2026-12-31 -- world/townBus.mjs, ui/townBusScene.mjs, the buses among the traffic of world/townLife.mjs, the button Take the bus. Gate: tools/ship/townBus-selfcheck.mjs, on the page and with a pretend headset; faults planted: taken in from across the street, taken in again at once, thrown out at every stop, a headset left behind, a page that lets the bus run ahead; all caught. NOT CAUGHT: a seat that takes a moment to find its height, which on level ground nobody would see. NOT TRIED: a real headset.",
         what: "A made-up bus drives a round of the real streets, stops for people and at red lights, and takes one along, by a window seat or standing in a headset.",
