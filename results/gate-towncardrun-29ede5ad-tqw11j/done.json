@@ -1,0 +1,20 @@
+{
+ "id": "gate-towncardrun-29ede5ad-tqw11j",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 156.489,
+ "files": [
+  "peerjob.log",
+  "rig-out/town-1.jpg",
+  "rig-out/town-2.jpg",
+  "rig-out/town-3.jpg",
+  "rig-out/town-4.jpg",
+  "rig-out/town-5.jpg",
+  "rig-out/town-6.jpg",
+  "rig-out/town-card.json"
+ ],
+ "skipped": [],
+ "finished": "2026-12-31T02:45:01.674Z",
+ "note": ""
+}

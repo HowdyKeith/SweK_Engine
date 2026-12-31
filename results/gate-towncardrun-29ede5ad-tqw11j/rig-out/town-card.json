@@ -1,0 +1,116 @@
+{
+ "card": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "args": [
+  "--enable-unsafe-webgpu",
+  "--use-angle=d3d11",
+  "--enable-webgl",
+  "--ignore-gpu-blocklist"
+ ],
+ "brain": {
+  "state": "live",
+  "ms": 10.8,
+  "from": [
+   73,
+   73
+  ],
+  "after": 2129
+ },
+ "speed": [
+  {
+   "view": "noon, from the start",
+   "w": 1920,
+   "h": 1080,
+   "draws": 176,
+   "tri": 674385,
+   "street": "2/3",
+   "robots": "awake",
+   "half": 7.6,
+   "threeIn4": 8.2,
+   "slowest": 13,
+   "frames": 450
+  },
+  {
+   "view": "noon, by the brain",
+   "w": 1920,
+   "h": 1080,
+   "draws": 165,
+   "tri": 562017,
+   "street": "2/3",
+   "robots": "awake",
+   "half": 7.8,
+   "threeIn4": 8.4,
+   "slowest": 15.6,
+   "frames": 450
+  },
+  {
+   "view": "night, lamps on the street",
+   "w": 1920,
+   "h": 1080,
+   "draws": 177,
+   "tri": 849590,
+   "street": "2/3",
+   "robots": "awake",
+   "half": 8.6,
+   "threeIn4": 9.2,
+   "slowest": 13.8,
+   "frames": 450
+  },
+  {
+   "view": "a thunderstorm",
+   "w": 1920,
+   "h": 1080,
+   "draws": 188,
+   "tri": 675189,
+   "street": "2/3",
+   "robots": "awake",
+   "half": 9.1,
+   "threeIn4": 10.4,
+   "slowest": 14.8,
+   "frames": 450
+  },
+  {
+   "view": "snow",
+   "w": 1920,
+   "h": 1080,
+   "draws": 182,
+   "tri": 675109,
+   "street": "2/3",
+   "robots": "awake",
+   "half": 8.8,
+   "threeIn4": 9.8,
+   "slowest": 14.6,
+   "frames": 450
+  },
+  {
+   "view": "raining fire",
+   "w": 1920,
+   "h": 1080,
+   "draws": 182,
+   "tri": 675303,
+   "street": "2/3",
+   "robots": "awake",
+   "half": 8.8,
+   "threeIn4": 9.1,
+   "slowest": 11.4,
+   "frames": 450
+  }
+ ],
+ "robots": [
+  3,
+  4.9473000000119205,
+  [
+   [
+    -3.8,
+    7.6
+   ],
+   [
+    -3.4,
+    4.9
+   ],
+   [
+    -5,
+    8.4
+   ]
+  ]
+ ]
+}

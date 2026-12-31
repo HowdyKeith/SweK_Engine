@@ -1,0 +1,30 @@
+townCardRun-selfcheck -- Avatar Town on a real graphics card
+  PASS  it runs in a job that asks for it by name and nowhere else
+
+1. THE CARD   [0 s]
+  ----  the harness's hardware pair: ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+  PASS  !! a real card draws, not the processor   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+  ----  the town was up in 5.2 s
+  PASS  !! the town itself is drawn by that card   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+
+2. THE BRAIN   [8 s]
+  ----  brain: [gpu] adapter: 4318 7040 NVIDIA GeForce GTX 1080
+  ----  brain: [brain] solvers 73x73 cell=1 backend=cpu (exact Dijkstra) -- benchmarked 50x faster + exact; BRAIN_FIELD_SOLVER=auto to probe, =gpu to force+watch
+  PASS  !! *** THE REAL BRAIN MAPS THE TOWN ***   after 2.1 s
+  ----  one map takes 10.8 ms
+  PASS  !! *** AND THE ROBOTS GO WHERE THEY ARE SENT ***   3 of 3 after 4.9 s [[-3.8,7.6],[-3.4,4.9],[-5,8.4]]
+
+3. THE SPEED   [22 s]
+  ----  noon, from the start (1920 x 1080, 176 draws, 674 thousand triangles): 7.6 ms, 3 in 4 within 8.2, 98 in 100 within 13
+  ----  noon, by the brain (1920 x 1080, 165 draws, 562 thousand triangles): 7.8 ms, 3 in 4 within 8.4, 98 in 100 within 15.6
+  ----  night, lamps on the street (1920 x 1080, 177 draws, 850 thousand triangles): 8.6 ms, 3 in 4 within 9.2, 98 in 100 within 13.8
+  ----  a thunderstorm (1920 x 1080, 188 draws, 675 thousand triangles): 9.1 ms, 3 in 4 within 10.4, 98 in 100 within 14.8
+  ----  snow (1920 x 1080, 182 draws, 675 thousand triangles): 8.8 ms, 3 in 4 within 9.8, 98 in 100 within 14.6
+  ----  raining fire (1920 x 1080, 182 draws, 675 thousand triangles): 8.8 ms, 3 in 4 within 9.1, 98 in 100 within 11.4
+  ----  READING: every view fits in 60 pictures a second
+  PASS  !! every view was timed, the lamps were on the street, and the page raised no error   2/3 2/3 2/3 2/3 2/3 2/3
+
+THE END   [112 s]
+
+ALL PASS
+[peerjobs] CARD BUSY (before: 21.5% in use): DO NOT CITE THESE TIMES ALONE, run it again on a quiet card; before 21.5% in use, 1783 of 8192 MiB, 139 MHz P8; after 0% in use, 1726 of 8192 MiB, 1860 MHz P0
