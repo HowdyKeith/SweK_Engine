@@ -1,0 +1,53 @@
+townCardRun-selfcheck -- Avatar Town on a real graphics card
+  PASS  it runs in a job that asks for it by name and nowhere else
+
+1. THE CARD   [0 s]
+  ----  the harness's hardware pair: ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+  PASS  !! a real card draws, not the processor   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+  ----  the town was up in 4.5 s
+  PASS  !! the town itself is drawn by that card   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+
+2. THE BRAIN   [10 s]
+  ----  brain: [gpu] adapter: 4318 7040 NVIDIA GeForce GTX 1080
+  ----  brain: [brain] solvers 73x73 cell=1 backend=cpu (exact Dijkstra) -- benchmarked 50x faster + exact; BRAIN_FIELD_SOLVER=auto to probe, =gpu to force+watch
+  PASS  !! *** THE REAL BRAIN MAPS THE TOWN ***   after 2.2 s
+  ----  one map takes 16.7 ms
+  PASS  !! *** AND THE ROBOTS GO WHERE THEY ARE SENT ***   3 of 3 after 3.6 s [[-3.8,7.6],[-3.9,5.1],[-5,8.4]]
+
+3. THE SPEED   [21 s]
+  ----  noon, from the start (1920 x 1080, 176 draws, 675 thousand triangles): 8.1 ms, 3 in 4 within 8.5, 98 in 100 within 11.9
+  ----  noon, by the brain (1920 x 1080, 165 draws, 562 thousand triangles): 8.1 ms, 3 in 4 within 8.5, 98 in 100 within 12.2
+  ----  night, lamps on the street (1920 x 1080, 177 draws, 850 thousand triangles): 8.8 ms, 3 in 4 within 9.3, 98 in 100 within 13.5
+  ----  a thunderstorm (1920 x 1080, 188 draws, 676 thousand triangles): 8.7 ms, 3 in 4 within 9, 98 in 100 within 11.7
+  ----  snow (1920 x 1080, 182 draws, 676 thousand triangles): 8.8 ms, 3 in 4 within 9.3, 98 in 100 within 12.4
+  ----  raining fire (1920 x 1080, 182 draws, 676 thousand triangles): 9.5 ms, 3 in 4 within 9.8, 98 in 100 within 12.4, the robots put it out
+  ----  READING: every view fits in 60 pictures a second
+  PASS  !! every view was timed, the lamps were on the street, and the page raised no error   2/3 2/3 2/3 2/3 2/3 2/3
+
+4. A TOWN OF ONE'S OWN   [111 s]
+  PASS  !! *** A REAL TOWN STANDS ON THE CARD ***   after 8.8 s, Hanover, New Hampshire, from OpenStreetMap
+  ----  own town, on foot at noon (53 draws, 1396 thousand triangles, 556 street lamps, 26 cars, 44 people, 9 bicycles, 2 buses, 57 parked cars, 36 traffic lights, 6 of them heard): 7.2 ms, 3 in 4 within 7.6, 98 in 100 within 9.6
+  ----  own town, driving at night in the rain (58 draws, 1357 thousand triangles, 556 street lamps, 11 cars, 12 people, 2 bicycles, 2 buses, 57 parked cars, 36 traffic lights, 4 of them heard): 6.5 ms, 3 in 4 within 7.1, 98 in 100 within 9.6
+  ----  own town, on foot in snow (50 draws, 1363 thousand triangles, 556 street lamps, 16 cars, 26 people, 0 bicycles, 2 buses, 57 parked cars, 36 traffic lights, 4 of them heard): 6.2 ms, 3 in 4 within 6.6, 98 in 100 within 8
+  ----  own town, in the bus at noon (53 draws, 1397 thousand triangles, 556 street lamps, 26 cars, 45 people, 9 bicycles, 2 buses, 57 parked cars, 36 traffic lights, 7 of them heard): 6.9 ms, 3 in 4 within 7.4, 98 in 100 within 8.9
+  ----  own town, from above at sunset (55 draws, 1398 thousand triangles, 556 street lamps, 26 cars, 44 people, 9 bicycles, 2 buses, 57 parked cars, 36 traffic lights, 2 of them heard): 6.5 ms, 3 in 4 within 7, 98 in 100 within 8
+  ----  READING: every view of it fits in 60 pictures a second
+  PASS  !! every view of it was timed in its weather, and the page raised no error
+  ----  in a headset, on foot at noon (3664 x 1920 in all, 82 draws, 1922 thousand triangles): 9.3 ms, 3 in 4 within 10.1, 98 in 100 within 11.7
+  ----  in a headset, at night in the rain (3664 x 1920 in all, 101 draws, 2294 thousand triangles): 8.8 ms, 3 in 4 within 11.2, 98 in 100 within 13.1
+  ----  READING: it fits in 72 frames a second, two pictures each
+  PASS  !! both views were timed with a picture for each eye   [[[3664,1920],[3664,1920]],[]]
+
+5. IN AT THE FRONT DOOR   [159 s]
+  PASS  !! *** A LARGE SCAN STANDS BEHIND A FRONT DOOR ***   the page was up after 5.0 s   {"state":"ready","front":{"x":2.094026660919193,"z":3.505371332168579,"out":[0,1],"off":-13.363622627258296,"sure":"guess"}}
+  ----  before the open front door at noon (73 draws, 3444 thousand triangles, the fly there): 9 ms, 3 in 4 within 10.6, 98 in 100 within 12.5
+  ----  in your own room at noon (70 draws, 3456 thousand triangles, the fly there): 9.6 ms, 3 in 4 within 10.3, 98 in 100 within 26.8
+  ----  in your own room at night, the lamp on (72 draws, 3442 thousand triangles, the fly there): 8.7 ms, 3 in 4 within 10.4, 98 in 100 within 26.5
+  ----  in a headset, in your own room at night (114 draws, 5952 thousand triangles): 14.9 ms, 3 in 4 within 16.6, 98 in 100 within 31.4
+  ----  READING: TOO SLOW: in a headset, in your own room at night
+  PASS  !! every view of the front door was timed, by day and by lamplight, with the fly there   [[[false,false,true],[true,false,true],[true,true,true]],true,true,[]]
+
+THE END   [197 s]
+
+ALL PASS
+[peerjobs] CARD QUIET; before 0% in use, 1678 of 8192 MiB, 139 MHz P8; after 0% in use, 1666 of 8192 MiB, 1847 MHz P0

@@ -1,0 +1,31 @@
+{
+ "id": "gate-towncardrun-ea1cf986-tqx02n",
+ "peer": "Greener",
+ "status": "ok",
+ "exit": 0,
+ "seconds": 242.265,
+ "files": [
+  "peerjob.log",
+  "rig-out/door-1.jpg",
+  "rig-out/door-2.jpg",
+  "rig-out/door-3.jpg",
+  "rig-out/door-vr.jpg",
+  "rig-out/own-1.jpg",
+  "rig-out/own-2.jpg",
+  "rig-out/own-3.jpg",
+  "rig-out/own-4.jpg",
+  "rig-out/own-5.jpg",
+  "rig-out/town-1.jpg",
+  "rig-out/town-2.jpg",
+  "rig-out/town-3.jpg",
+  "rig-out/town-4.jpg",
+  "rig-out/town-5.jpg",
+  "rig-out/town-6.jpg",
+  "rig-out/town-card.json",
+  "rig-out/vr-1.jpg",
+  "rig-out/vr-2.jpg"
+ ],
+ "skipped": [],
+ "finished": "2026-12-31T18:50:30.016Z",
+ "note": ""
+}
