@@ -4854,12 +4854,14 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-speeds",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 172 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-release): a measured release power loses the Giant Fiber's timing, and neither a bend nor a "
-            + "tiring store foretells growths at other speeds (misses 15.1 and 18.6). Every fit of Parts 153 to 170 used one speed.",
-        what: "What exponent, decay and stage give LPLC2's calcium at six speeds of growth as well as the partial growths, or do the model's motion detectors have the wrong speed tuning for any of them?",
-        how: "Here, on brain/lplc2Release.mjs's stimuli (49 s for every walk) and brain/klapoetke2017FigED3.json. (1) FIRST, alone: each cell's summed drive against speed at one disc size, no exponent, beside the published speed tuning of T4 and T5. The fly's curves are nearly one function of the disc's size up to 25 degrees, which asks for an output that rises about in step with speed. (2) Fit the exponent, the decay and BEND or TIRE to the 100 partial readings and panel E's three curves together, each set weighing the same; hold out panel D's fast peaks, the whole trace, the silent stimuli and the looms. (3) Report the best exponent for each set alone: if they disagree, no stage after the sum can fit both and the detectors are what is wrong.",
-        why: "Every round since Part 153 fitted one speed. Speed holds the exponent independently, and part (1) can acquit or convict the detectors before another stage is guessed.",
+        id: "fly-lplc2-input-filters",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 174 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-speeds): no exponent, decay or stage serves the partial growths and the speeds together "
+            + "(best 5.35 and 11.07 against 5.0 and 7.5), on the sharp layer 1 or behind the eye's optics.",
+        what: "Do the measured time courses of T5's input cells, in place of the model's one high-pass and one delay, give the drive to a growing disc the even rise with speed that the fly's calcium asks for?",
+        how: "Here, on brain/lplc2Speeds.mjs (a run is 289 s). (1) Look up the published temporal filters of T5's inputs (Tm1, Tm2, Tm4, Tm9; Arenz et al. 2017 is the place to start) and take them as read, no fit. (2) Before any fit: the gratings' peak, which must stay "
+            + "in the measured band, and the drive's slope between neighbouring speeds (now 1.85, 1.19, 0.44, -0.10, -0.38). (3) Part 173's joint fit again, sharp and behind the eye. The Giant Fiber's looms are the test that can fail it. Beside it: 41 % of the best arm's "
+            + "squared miss on the speeds is the fly's answer of about 20 % from 60 to 90 degrees at 2.5 degrees/s, where the model's cell is silent; that asks how far the cell sees, not how fast.",
+        why: "The detectors' drive is too steep for slow discs and too flat for fast ones, which no stage after the sum can undo, and the filters are measured rather than free.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

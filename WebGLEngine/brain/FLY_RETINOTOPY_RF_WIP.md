@@ -7029,3 +7029,32 @@ Keith: "Yes, start the growth-speeds round".
 **EXPECTATIONS.** GRATINGS AS MEASURED: SHARP 75 %, EYE 70 %. EYE's slope from 10 to 100 is the steeper 85 %. The best arm has the EYE 65 %, and a stage 90 %. In it: GROWTHS FIT 8 %, SPEEDS FIT 40 %, FAST PEAKS FORETOLD 35 %, WHOLE FORETOLD 35 %, SILENCE KEPT 70 %, TIMING KEPT 25 %. The growths alone want the smaller exponent 85 %. STANDS 3 %.
 
 **The code, after this is committed:** `brain/lplc2Speeds.mjs`, `brain/lplc2Speeds-selfcheck.mjs`, and `tools/ship/takeLplc2Speeds.mjs [--write | --read]`, which writes `brain/lplc2SpeedsRun.json` once.
+
+## Part 174. NO SETTING SERVES THE GROWTHS AND THE SPEEDS, AND THE SPEEDS ALONE WANT THE SAME LOW EXPONENT: PART 173's RESULT (2026-12-31; one run of 289 s, committed unread at d7d52766c)
+
+The checks held: 216 misses are Part 155's bit for bit, 135 Part 163's, 6,048 Part 169's, and the looms peak where Part 97's do.
+
+**THE VERDICT, IN BRIEF:** GRATINGS SHARP 3 Hz AS MEASURED, EYE 3 Hz AS MEASURED; BEST SHARP BEND (GROWTHS DOES NOT FIT, SPEEDS DO NOT FIT, FAST PEAKS NOT FORETOLD, WHOLE NOT SETTLED, SILENCE KEPT, TIMING LOST) **DOES NOT STAND**; EXPONENTS growths alone 0.25, speeds alone 0.4. The whole line is what `--read` prints. **Nothing is adopted.**
+
+| arm at its joint best | exponent, decay, stage | growths (5.0) | speeds (7.5) | fast peaks (10) | whole (7.5) | silence | timing |
+|---|---|---|---|---|---|---|---|
+| SHARP PLAIN | 0.25 (edge), 1.8 s | 8.72 | 12.26 | 39.7 | 7.35, not settled | kept | lost |
+| **SHARP BEND** | 0.4, 1.7 s, K 100 | 5.35 | 11.07 | 22.8 | 5.74, not settled | kept | lost |
+| SHARP TIRE | 0.3, 2.5 s, u 0.56 | 6.11 | 11.27 | 34.9 | 5.67, not settled | kept | lost |
+| EYE PLAIN | 0.25 (edge), 2.2 s | 11.18 | 15.29 | 21.7 | 10.63, not settled | kept | lost |
+| EYE BEND | 0.25 (edge), 1.6 s, K 100 | 6.95 | 12.38 | **7.8** | 8.34, not foretold | lost | lost |
+| EYE TIRE | 0.25 (edge), 2.8 s, u 1 | 7.73 | 13.25 | **8.8** | 9.50, not settled | lost | lost |
+
+**1. ON A GRATING THE DETECTORS ARE ACQUITTED.** Both layers answer a 30-degree grating most at 3 Hz, inside the published band. The eye's blur and wide arms barely move that peak.
+
+**2. ON A GROWING DISC THEIR DRIVE DOES NOT RISE EVENLY WITH SPEED.** Its log-log slope between neighbouring speeds (2.5, 5, 10, 50, 100, 200): SHARP 1.85, 1.19, 0.44, -0.10, -0.38; EYE 2.98, 2.45, 1.47, 0.44, -0.10. Steep when slow and flat or falling when fast. No single exponent makes that even.
+
+**3. PART 172's LEAD WAS WRONG IN ONE HALF.** It said the exponent 0.25 removes the rise with speed the fly shows, so that speeds should ask for a larger one. They do not: fitted alone they choose 0.25 to 0.4 in every arm, and every exponent from 0.75 up is worse on both sets. The drive is already steeper than the fly's output at slow speeds, so a low exponent is what the slow curves want as well. The two sets do not pull apart; both simply miss.
+
+**4. WHERE THE SPEEDS' MISS IS** (after the run). In SHARP BEND 41 % of the squared miss is seven readings: at 2.5 degrees/s, from 60 to 90 degrees, the fly stays at about 20 % and the model goes to 1 %. The model's cell sees 60 degrees and is silent once the edge has left. The same tail is missing in all six arms (18 to 20 points there). Without those seven the miss would still be about 9.2, so it is not the whole of it. The rest is mostly at 5 degrees/s, where the model peaks near 97 and the fly at 82.
+
+**5. THE EYE LOSES ON SLOW DISCS AND WINS ON FAST ONES.** Only the two EYE arms with a stage foretell the fast peaks (BEND 84, 68, 59 against the fly's 86, 75, 47; SHARP BEND 64, 46, 33). Part 163's judgement stands on the growths and is not the whole story.
+
+**EXPECTATIONS GRADED: 12 of 13 on the likely side.** Right: both gratings as measured (75, 70), the EYE's slope from 10 to 100 the steeper (85; 1.16 against 0.28), a stage in the best arm (90), SILENCE KEPT (70), the growths alone wanting the smaller exponent (85). Right by saying unlikely: GROWTHS FIT (8), SPEEDS FIT (40), FAST PEAKS (35), WHOLE (35), TIMING (25), STANDS (3), none of which happened. **Wrong:** the best arm has the EYE (65).
+
+**WHAT FOLLOWS (a lead, after the data).** What is wanted is a drive with a gentler rise at slow speeds that keeps rising at fast ones. The model gives both inputs of every detector the same high-pass of 250 ms and delays one by 50 ms. At 2.5 degrees/s an edge takes 400 ms from one pixel to the next, so most of the first signal has gone when the second comes. Real T5 cells are fed by several cell types with different time courses, one of them (Tm9) described as sustained; a sustained arm would still be there. Those filters have been measured, so they can be put in without fitting. That is `fly-lplc2-input-filters`. The tail at large sizes is a second question, of how far the cell sees, and is named there.
