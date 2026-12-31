@@ -4869,11 +4869,18 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-t5-to-lplc2",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 200: a detector that meets T5's voltage on 29 numbers (brain/t5PatchedRun.json, IMAGED Tm9/Tm4/Tm9 mixed) still gives LPLC2 40 to 56 % of a growing disc's largest drive when a disc only appears, and too little for fast growths.",
+        blocker: "CLOSED 2026-12-31 by Parts 201 and 202 (brain/FLY_RETINOTOPY_RF_WIP.md): none of eight ways of handing T5's voltage on (T4's published voltage-to-calcium step, a surround of 15 or 7 degrees, subtracting first) takes the appearance out or keeps the fast growths; best 19.76 against 7.49. The appearance is the disc's rim: a standing edge drives the detector like a moving one.",
         what: "What between T5's voltage and LPLC2 tells an appearing disc from a growing one?",
-        how: "Here, with no cell fitted. First look for published T5 calcium or LPLC2 synaptic recordings under a flash. Then, on the MET detector as it stands, compare a few ways of reading many T5 cells together (opposite directions subtracted at full strength before any squaring; divided by the total over all four directions; a short build-up in time) "
-            + "by two ratios only: appearing over growing, and fast over slow growth, against the fly's. Register the list and the bars first. Only a way that passes both goes through Part 195's command.",
-        why: "T5's flash answer is 0.93 of its moving one, so no power or threshold on a single T5 cell can remove the appearance; the fault is now narrowed to one step.",
+        how: "brain/lplc2Ways.mjs, its gate and `node tools/ship/takeLplc2OnT5.mjs --round 201 --read`.",
+        why: "What is left is fly-t5-standing-edge.",
+    },
+    {
+        id: "fly-t5-standing-edge",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 202: at the rim of a disc that only stands, the detector that meets T5's bars still gives 0.72 of a growing disc's outward drive after 580 ms. The bars it was fitted to are 9 degrees at most.",
+        what: "Does the real T5 answer a standing wide edge as the detector does?",
+        how: "Here. Gruntman et al. 2019 (FigShare 10.25378/janelia.11328086.v1, CC BY-NC: the recordings stay outside the repository, only derived ratios go in) hold standing and moving gratings in 11 cells, shown 40 and 160 ms a step and used by no fit yet. Read the standing answer over the moving one, a cell at a time, "
+            + "and foretell it with brain/t5PatchedRun.json's MET arrangement unchanged. Over the cells' range: refit with it, then Part 195's command. Inside: T5 does this, and LPLC2's own arms are next. Say plainly that 160 ms is not two seconds.",
+        why: "It decides whether the detector or LPLC2 is at fault for the answer to a disc's appearing, the largest miss there is.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

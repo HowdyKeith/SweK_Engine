@@ -7842,3 +7842,32 @@ Neither gives T5's flash over its motion in calcium.
 **EXPECTATIONS.** AS IT STANDS repeats Part 200 97 %. The appearance goes for some way 55 %; for SURROUND 15 45 %; for a STEP alone 10 %. SURROUND 7 leaves less appearance than SURROUND 15 60 %. The fast stay for some way 12 %; STEP 2.41 has the worst fast peaks of the eight 55 %. SUBTRACTED FIRST changes the three misses together by under 2 65 %. The best way is one with a SURROUND 65 %. BETTER than 7.49 12 %; under 15 50 %; STANDS 1 %. TIMING KEPT for the best 30 %.
 
 **The code, after this is committed:** `brain/lplc2Ways.mjs` with its gate, a maker of maps for `lplc2OnT5.walk195` (nothing changes without one), `--round 201` in `tools/ship/takeLplc2OnT5.mjs`.
+
+## Part 202. RESULT: NONE OF THE EIGHT, AND IT IS THE RIM (2026-12-31; Part 201 run once, 621 s)
+
+`APPEARANCE GOES: NONE; FAST STAY: NONE; BEST STEP 0 PLAIN p 0.4, decay 3 s (AT THE EDGE: decay): GROWTHS 10.01 DOES NOT FIT, SPEEDS 13.37 DO NOT FIT, APPEARING 29.87 DOES NOT FIT, FAST PEAKS NOT FORETOLD, WHOLE NOT SETTLED, SILENCE LOST, TIMING LOST: DOES NOT STAND, NOT BETTER than 7.49 (19.76)`
+
+AS IT STANDS repeats Part 200's arms exactly (0). Nothing is adopted. Each way's better arm:
+
+| way | three | APPEARING (bar 4.29) | fast peaks (bar 22.8) |
+|---|---|---|---|
+| AS IT STANDS | 22.77 | 21.17 | 49.43 |
+| SUBTRACTED FIRST | 37.40 | 45.26 | 68.50 |
+| STEP 2.41 | 22.99 | 20.67 | 64.33 |
+| STEP 0.41 | 22.64 | 28.18 | 46.85 |
+| STEP 0 | 19.76 | 29.87 | 24.22 |
+| SURROUND 15 | 39.91 | 49.49 | 57.59 |
+| SURROUND 7 | 46.60 | 60.72 | 40.73 |
+| SURROUND 15 STEP 0.41 | 22.34 | 30.73 | 56.14 |
+
+**1. THE SURROUND MAKES IT WORSE.** Alone, at either reach, it more than doubles the appearance and lets a standing disc drive the cell as much as a growing one (up to 115 %). It takes the inside of a disc away, and the inside was not the trouble.
+
+**2. IT IS THE RIM** (looked at after the run, dark path, outward cells and inward ones over the whole disc). A 40 degree disc that appears gives outward 110, inward 7.6; a 20 degree one 58 and 0.4; one growing at 10 deg/s, as it passes 42, 150 and 4.8. So the appearing disc's drive is outward already, 0.72 of the growing one's, and still so after 580 ms. At a dark disc's rim the outward detector has its two excitatory places on the dark and its inhibitory one on the light: **a standing edge looks to it like a moving one.** It also rules out what I would have tried next, inhibition by inward T5 cells read before the subtraction: there is next to nothing inward to inhibit with.
+
+**3. T4'S STEP IS NO CURE.** The slow build-up costs the fast growths (12, 3 and 1 % for the fly's 86, 75 and 47). What helps them is the 0.45 s fade alone (STEP 0): 64, 44 and 30 %, a miss of 24.2, or 23.5 with the bend, just over the bar; the three slower speeds come to 13.4 from 28.6. It pays with the appearance (44 and 49 % at 20 and 40 degrees). The fade is worth remembering once the appearance is dealt with.
+
+**AS REGISTERED:** NONE of either: not a step of T5's, look at LPLC2's own arms. Point 2 puts one question before that: whether T5 does answer a lasting wide edge as this detector does. The bars it was fitted to are 9 degrees at most and stood 160 ms (one cell 320); a disc's rim is outside all of that.
+
+**AGAINST WHAT WAS EXPECTED.** Right: AS IT STANDS repeats (97 %); no STEP alone removes the appearance (10 %); the fast stay for none (12 %); nothing BETTER (12 %), nothing STANDS (1 %), TIMING LOST for the best (30 % KEPT). Wrong: SURROUND 7 less appearance than 15 (60 %); STEP 2.41 the worst fast peaks (55 %; SUBTRACTED FIRST is); SUBTRACTED FIRST within 2 (65 %; 14.6 worse); the best has a SURROUND (65 %; STEP 0). At even odds or under, and no: the appearance goes for some way (55 %), for SURROUND 15 (45 %); under 15 (50 %).
+
+**WHAT FOLLOWS** (backlog `fly-t5-standing-edge`). Gruntman's recordings hold standing and moving gratings in 11 cells, which no fit here has used: wide dark and light bands with an edge between. Foretell them with the MET detector as it is. If T5 answers standing edges less than the detector, the detector is at fault and those numbers go into the fit; if as much, T5 really does this, and LPLC2 must tell the two apart.
