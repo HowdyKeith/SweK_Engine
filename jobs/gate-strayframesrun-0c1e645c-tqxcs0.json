@@ -15,5 +15,6 @@
  "commit": "0c1e645cf499f7e0c5e293654f36d6d935641fbc",
  "by": "vm",
  "timeoutS": 1800,
- "note": "Stray frames: counts long memory clear-ups before and after the tile list repair (about 10 min)"
+ "note": "Stray frames: counts long memory clear-ups before and after the tile list repair (about 10 min)",
+ "sig": "4d99555b71bb689e401bd10c251f14baa80ef252ab3d287c4b63a00f63bc4bfe"
 }
