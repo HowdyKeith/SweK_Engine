@@ -32,9 +32,9 @@ export function read199(run, ff, fh, r = PATCH199) {
     const set = Object.fromEntries(r.sets.map((s) => { const best = best199(run.sets[s]); return [s, { best, ...met199(best, ff, fh, r) }]; })), [a, b] = r.sets.map((s) => set[s].score), met = r.sets.filter((s) => set[s].met);
     return { set, word: a <= r.better * b ? "BETTER" : b <= r.better * a ? "WORSE" : "NO DIFFERENCE", goes: met.length ? met.reduce((x, s) => (set[s].score < set[x].score ? s : x)) : null };
 }
-/** The detectors for LPLC2 from the set that goes: { filters, detectors }, or null. table: Arenz's, cells: brain/kohn2021TmFlash.json's. */
+/** The detectors for LPLC2 from the set that goes: { goes, table, filters, detectors }, or null; Part 195's four plain inputs are among the filters, for the detector that walks along. table: Arenz's, cells: brain/kohn2021TmFlash.json's. */
 export function under199(run, table, cells, ff, fh, q = ON199, r = PATCH199) {
-    const { goes } = read199(run, ff, fh, r); if (goes === null) return null; const own = goes === "PATCHED" ? patched199(table, cells) : table, state = (arr, c) => (arr.state === "raw" || (arr.state === "mixed" && c === "Tm9") ? "raw" : "control"), filters = {};
+    const { goes } = read199(run, ff, fh, r); if (goes === null) return null; const own = goes === "PATCHED" ? patched199(table, cells) : table, state = (arr, c) => (arr.state === "raw" || (arr.state === "mixed" && c === "Tm9") ? "raw" : "control"), filters = Z.filters195(table);
     const detectors = q.detectors.map((d) => { const x = best199(run.sets[goes].filter((y) => y.arr.Y === d.mid)), name = (c) => { const s = state(x.arr, c), k = `${c} ${s}`; filters[k] = own[s][c]; return k; }; return { ...d, plain: x.arr, p: x.p, arr: { ...x.arr, X: name(x.arr.X), Y: name(x.arr.Y), Z: name(x.arr.Z) } }; });
     return { goes, table: own, filters, detectors };
 }
