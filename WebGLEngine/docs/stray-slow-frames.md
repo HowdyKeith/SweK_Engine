@@ -259,3 +259,28 @@ the small collections.
 
 Forecasts. V1: at least 8 in 10 start at the limit of all memory together. V2: buffers grow the most of the three. V3: in at least two thirds
 of the strays that are no wait for the card, 20 ms or more are clearing up.
+
+## 19. What was read of section 18 (2026-12-31)
+
+Read once on the GTX 1080 by job gate-strayframesrun-ba3425a3-tqxdsz, 19 of 20, 240 s for each list. The red row: one page with the new list got
+14 dwellers where 12 or 13 were allowed (two came at once). It bore more work than the others; its figures are kept.
+
+- GR1 held: 30 of 30 major collections read.
+- GR2: 28 started at the limit of all memory together, 2 at that of the scripts' memory; 13.6 s apart by the middle one. Old list 9 and 8,
+  new 6 and 7. With section 17: 34 against 28 in 480 s each.
+- GR3, MB a second that came: the browser's own objects 1.76 (old list) and 1.98 (new), script objects 0.56 and 0.19, buffers 0.10 and 0.09.
+- GR4: 22 strays, one of them a wait for the card (200.0 ms). Of the other 21, 19 had 20 ms or more of clearing up, 20 had it for at least half
+  of what they took too long. The largest part in most is V8.GC_MC_CLEAR_JOIN_JOB, 6 to 10 ms.
+- GR5: 154 MB a minute outlive the small collections with the old list, 63 with the new.
+- GR6: 13 strays with the old list, 9 with the new; with those of section 17 15 and 16. By the rule the new list stays.
+- V1 held (28 of 30). V2 MISSED: not the buffers, the browser's own objects, by far. V3 held (19 of 21).
+
+What it says. A stray frame is a usual frame of 15 ms with a clear-up of 24 to 42 ms in it. All 30 clear-ups lay in frames of 35 ms or more, and
+whether one is written down as a stray is a matter of some ms: that is why their number jumps about, and why the clear-ups are the better count.
+They come when all memory together nears its limit, only some 10 to 45 MB above what lies there at the start of one, and what fills that room is
+the browser's own objects, some 2 MB a second or 30 KB a frame. The new list does what it was made for (script objects a third, what outlives four tenths),
+but script objects are the small part, so it could not halve the clear-ups.
+
+Where the 30 KB may come from, read without a card before section 16 (one run, KB a frame): 30 as it is; 21 with the radar's sweep not turned; 25 and,
+with the robot's and the lamps' animations stopped as well, 14; 9 with the engine's loop skipped too. So these two small moving pictures may be about
+half of it. Section 16 left them alone as gaining little, by a count of clear-ups that was not the card's.
