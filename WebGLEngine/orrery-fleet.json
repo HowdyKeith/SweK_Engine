@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "862e5570338533bc38633ce46e098649ba176623",
+ "head": "bc2114a37ddf49061e2c821cbd2e490fa1da10b9",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1035,6 +1035,11 @@
     "sha": "8947386c90b29499be11f45e4237f5a82c002ba5"
    },
    {
+    "path": "brain/flySing.mjs",
+    "bytes": 14345,
+    "sha": "bc2114a37ddf49061e2c821cbd2e490fa1da10b9"
+   },
+   {
     "path": "brain/flySteering-selfcheck.mjs",
     "bytes": 25896,
     "sha": "3c0a92b61c64888952aec42a2a93c9a2a980f32e"
@@ -1193,6 +1198,11 @@
     "path": "tools/flyMealRun.mjs",
     "bytes": 6572,
     "sha": "8947386c90b29499be11f45e4237f5a82c002ba5"
+   },
+   {
+    "path": "tools/flySingRun.mjs",
+    "bytes": 5577,
+    "sha": "bc2114a37ddf49061e2c821cbd2e490fa1da10b9"
    },
    {
     "path": "tools/flyTasteLoop.mjs",
@@ -1373,6 +1383,11 @@
     "path": "tools/ship/flyRoamRun.mjs",
     "bytes": 6159,
     "sha": "12f4e3c9ef7ffc2142aa5daf603beb42dc0d60be"
+   },
+   {
+    "path": "tools/ship/flySing-selfcheck.mjs",
+    "bytes": 17412,
+    "sha": "bc2114a37ddf49061e2c821cbd2e490fa1da10b9"
    },
    {
     "path": "tools/ship/flyTaste-selfcheck.mjs",

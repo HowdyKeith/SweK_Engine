@@ -18560,6 +18560,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the notes of the versions stay out of main.js and brain/brain.js, and the next version is written in both with the line before it put on top of the notes; five planted faults, each red by name. No file of the bridge names what nobody defines: seven did in v4954, and one of them meant that no peer's zip was ever hashed. The 106 parts of the bridge in ai-bridge/routes/ are handed what they take, six planted faults, each red by name. The 32 parts of main.js in main/ the same, and nothing is handed over before it is made: six more. An Android app opens in a window of this computer after one press and one yes, from pinned files, without the keys of SweK: thirteen planted faults, each red by name.",
     }),
+    since775: Object.freeze({
+        at: "2026-12-31 (fly day stage 18: the male sings back, claude/inspiring-mayer-9mdcut)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/flySing-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "GREEN on arrival; 30 planted faults, 4 of them green at first and closed",
+    }),
 });
 
 export function coversRegressions(sweptGates, knownRedGates) {
