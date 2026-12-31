@@ -6599,3 +6599,37 @@ The first run stopped at its own check, "every cell answers the growing disc at 
 **PREDICTIONS, GRADED.** ONE LIMIT FITS 15 %: no. Its miss under 10 55 %: no. The exponent takes off more than 1.0 beyond it 60 %: yes (5.0). NEARLY A SWITCH 35 %: no (0.0 and 21.4 % of the signals are above k). SILENCE KEPT 75 %: yes. TIMING KEPT 40 %: yes. The CIRCLES FIT 15 %: no. The SHARE TOO SMALL 75 %: yes. Six of eight on the likelier side.
 
 **WHAT IT DOES NOT SAY.** That T4 and T5 have no saturation: no measurement of it was found, and one may exist that these growths cannot see. Anything about a gain set by the surround (Drews et al. 2020, not read), LC4 or the left side.
+
+## Part 161. DOES THE CELL WEIGH THE MIDDLE OF ITS FIELD MORE? THE SYNAPSES' OWN WEIGHT, AND ONE FITTED WEIGHT, REGISTERED (2026-12-31; backlog `fly-lplc2-weight-by-distance`; before its code, before any weight was computed and before any run)
+
+Keith: "Yes, start the centre-weighting round".
+
+**WHY.** Part 160 refuted a limit on the local signals and left this: a small growth answers too weakly because it has fewer local signals, and the model's cell gives each the same weight wherever it lies. Its four sub-fields are discs, all or nothing (Part 66: an offset and sqrt(2) x the RMS spread of that cell's synapses, layer by layer). The spread of the synapses inside them was measured and thrown away.
+
+**SEEN BEFORE THIS WAS WRITTEN:** Parts 65 to 76 and 151 to 160, so every cell's offset and RMS spread by layer, but no density by distance. **Not seen:** the synapses' density over the field, any weighted cell's answer. If a layer's sites were Gaussian with its RMS spread, their density at the cell's centre would be about that of the disc it replaced; so the measured weight may well change little, and that is in the expectations.
+
+**THE DATA.** `vendor/male-cns/lplc2-lop-subfields.json` (Janelia male-cns v1.0, CC-BY-4.0): the input sites of each right cell by lobula-plate layer and column, 90,278 of them, in degrees through Part 48's right fit and Zhao et al. 2025's eye map as in Part 65. The map (GPL-3) stays outside the repository and no per-column angle is written; what is committed is what the weights did, and their totals by distance over the whole population.
+
+**THE WEIGHTS.** Only the DRIVE changes (the four sub-fields' motion sums, and with them the part of any response to things that appear that is read through them). The opposing and tangential inhibitions keep their territories and weights as they stand. Every sub-field's weights add up to the number of pixels of the disc it replaces, so a weight moves the drive about and does not make it larger.
+- **MEASURED (nothing fitted but the calcium's decay):** a layer's sites, each column's count placed at its own direction from the cell's centre and spread as a Gaussian of 2.4 degrees (half the median spacing of columns, Part 49), over the cell's 90 x 90 window. A layer with fewer than 30 sites keeps its disc, as it keeps the median's in Part 76.
+- **ONE WEIGHT:** the discs as they are, each pixel weighted exp(-r / d), r its distance from the CELL's centre: one constant d, with the calcium's decay.
+- **WITH AN EXPONENT,** labelled as one constant more: the same with the output's exponent in 0.5, 0.75, 1, 1.5, 2, heard by the Giant Fiber too.
+d is 80 x 2^(-j/2) degrees, j = 0 to 10 (80 down to 2.5), then three values evenly in the logarithm between each arm's best and each neighbour, once. The decay is on Part 155's 27 values, no rise. Ties go to the larger d. Ends of grids are named AT THE EDGE (an exponent of 2 is not one).
+
+**THE SCORE:** Part 155's unchanged: FITS at 5.0 or less over the four growths' hundred readings, NOT SETTLED if a pixel's shift either way changes the word. With no weight and the decay free the miss is 14.19.
+
+**IS THE FITTED WEIGHT ONE THE SYNAPSES COULD GIVE?** Fixed now, because a fit can ask for what the cell does not have. Over the population, the share of the drive's weight within 10 degrees of the cell's centre is taken for each arm. A fitted arm whose share is more than 1.5 times MEASURED's is named **MORE CENTRAL THAN THE SYNAPSES** and is not adopted whatever else it does.
+
+**HELD OUT, for all three arms whether or not they fit,** as in Part 159: SILENCE and TIMING with no response to things that appear; Part 151's two forms fitted to the held discs' circles (Part 159's grid of strengths, bar, band and better form); then, with that response in, SILENCE, GROWTHS (at most 1.0 worse), TIMING and the SHARE.
+
+**THE CHECKS (nothing is written unless all hold).** The map gives back every cell's committed offset and RMS spread by layer (`brain/lplc2PopulationGeometryRun.json`) to 1e-9; with every weight 1, the weighted path gives all 135 of Part 155's misses and Part 97's four peak times bit for bit; every reading is finite. **A setting or a strength that leaves a counted cell with no answer to the growing disc is not admissible** (Part 159's amendment, extended to d and written before the run this time); how many there were is carried. If MEASURED itself leaves one, the round stops and is written up as that.
+
+**THE VERDICT.** `WEIGHT: MEASURED decay a <word> (miss x); ONE WEIGHT d b, decay c <word> (miss y)<, edges><, MORE CENTRAL THAN THE SYNAPSES>; WITH AN EXPONENT d e, p f, decay g <word> (miss z)<...>; SILENCE; TIMING; CIRCLES; WITH THE RESPONSE: SILENCE; GROWTHS; TIMING; SHARE`, three words each in that order.
+
+**WHAT EACH OUTCOME WOULD MEAN.** MEASURED FITS: the weight was in the connectome all along, and the discs were the mistake. ONE WEIGHT FITS and is not more central than the synapses: d becomes a proposed constant. It FITS and is more central: the growths ask for a cell this one is not, so the middle's extra say is not in the number of synapses (their strength, or the dendrite's own summing, stays open). Neither FITS: the answer to a small growth is not a matter of where in the field it falls, which leaves the size of the inputs' own fields or the recording's own reference.
+
+**EXPECTATIONS.** MEASURED FITS 5 %; its miss is under 14.19: 60 %. ONE WEIGHT FITS 25 %; is under 10: 60 %; is MORE CENTRAL THAN THE SYNAPSES 60 %. The exponent takes off more than 1.0 beyond it: 65 %. For ONE WEIGHT: SILENCE KEPT 70 %, TIMING KEPT 40 %, the CIRCLES FIT 15 %, the SHARE TOO SMALL 75 %.
+
+**What it would not say.** How strong a synapse is; whether a site near the centre is nearer the cell's output; the lobula's own inputs to LPLC2 (these are the lobula plate's only); LC4 or the left side. The kernel of 2.4 degrees is a choice and is not varied.
+
+**The code, after this is committed:** `brain/lplc2Weight.mjs`, `brain/lplc2Weight-selfcheck.mjs`, and `tools/ship/takeLplc2Weight.mjs [--write --eyemap <json outside this repository> | --read]`, which writes `brain/lplc2WeightRun.json` once.
