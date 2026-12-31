@@ -18556,6 +18556,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the renderer's list of the land's tiles, brought up to date and no longer emptied in every frame, against one made anew; and the idle workers' box, written seldom and always right in the end (6 rows, twelve faults planted, two 0 red first and the rows mended).",
     }),
+    since791: Object.freeze({
+        at: "The little robot in layers of its own, 2026-12-31 (docs/stray-slow-frames.md sections 20 and 21; claude/sweet-lovelace-8leivh)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/robotLayers-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "the little robot next to itself as it was, in 70 pictures of all its moves, and no longer drawn anew in every frame (10 rows, twenty-one faults planted, two 0 red first and the rows mended).",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([

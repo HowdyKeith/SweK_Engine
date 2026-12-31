@@ -1216,8 +1216,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-29 (Android apps in a window of this computer (TinyDroid), 2026-12-30): definesOk 3318 -> 3319, nameFirst 3201 -> 3202, unknownSignature 177 -> 176. Read off the gate.
     // 2026-12-29 (dory's town rounds and Nedo's repairs joined with the split files and TinyDroid, 2026-12-30): gates 3514 -> 3518, usesOk 3479 -> 3483, definesOk 3319 -> 3323, distinctDefinitions 95 -> 98, nameFirst 3202 -> 3206. Read off the gate.
     // 2026-12-31 (the list of the land's tiles): +1 gate, tileList, the shared spelling: gates 3518 -> 3519, usesOk 3483 -> 3484, definesOk 3323 -> 3324, nameFirst 3206 -> 3207. Read off the gate.
-    gates: 3519, usesOk: 3484, definesOk: 3324, importsOk: 0,
-    distinctDefinitions: 98, nameFirst: 3207, condFirst: 101, unknownSignature: 176,
+    // 2026-12-31 (the little robot in layers of its own): +1 gate, robotLayers, the shared spelling: gates 3519 -> 3520, usesOk 3484 -> 3485, definesOk 3324 -> 3325, nameFirst 3207 -> 3208. Read off the gate.
+    gates: 3520, usesOk: 3485, definesOk: 3325, importsOk: 0,
+    distinctDefinitions: 98, nameFirst: 3208, condFirst: 101, unknownSignature: 176,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

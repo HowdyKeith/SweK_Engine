@@ -12,11 +12,11 @@ let _stylesInjected = false;
 function _injectStyles() {
     if (_stylesInjected) return; _stylesInjected = true;
     const css =
-        "@keyframes swekBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}" +
-        "@keyframes swekBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(0.12)}}" +
-        "@keyframes swekAlarm{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-1.5px) rotate(-4deg)}75%{transform:translateY(-1.5px) rotate(4deg)}}" +
+        "@keyframes swekBob{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(-2.5px*var(--botK)))}}" +
+        "@keyframes swekBlink{0%,100%{transform:scaleY(1)}42.857%{transform:scaleY(0.12)}}" +
+        "@keyframes swekAlarm{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-1.704545%) rotate(-4deg)}75%{transform:translateY(-1.704545%) rotate(4deg)}}" +
         // sway (dance) of the whole body
-        "@keyframes swekSway{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-3px) rotate(-5deg)}75%{transform:translateX(3px) rotate(5deg)}}" +
+        "@keyframes swekSway{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-5%) rotate(-5deg)}75%{transform:translateX(5%) rotate(5deg)}}" +
         // head nod
         "@keyframes swekNod{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(12deg)}40%,80%{transform:rotate(0)}}" +
         // head spin (full 360 with ease-in and ease-out, slight head tilt at peak)
@@ -31,8 +31,20 @@ function _injectStyles() {
         "@keyframes swekCheerR{0%,100%{transform:rotate(-140deg)}50%{transform:rotate(-162deg)}}" +
         "@keyframes swekPom{0%,100%{transform:scale(1) rotate(-12deg)}50%{transform:scale(1.18) rotate(12deg)}}" +
         // ---- base state ----
-        ".swekRobot .botBody{animation:swekBob 3.2s ease-in-out infinite;transform-origin:50% 100%}" +
-        ".swekRobot .botEyes{animation:swekBlink 5.5s ease-in-out infinite;transform-origin:50% 50%;transform-box:fill-box}" +
+        // 2026-12-31 (docs/stray-slow-frames.md section 20) -- WHAT ALWAYS MOVES IS A BOX OF ITS OWN. A browser moves and fades whole boxes without
+        // drawing them anew, but not the parts of a drawing: the bob, the lamps and the eyes made it draw the robot again in every frame, 16 KB of its own
+        // objects each time. .botStage is the whole robot, from back to front: .botBack (pom-poms and brain), .botOver (the lamps and what else moves
+        // always, one drawing each) and .botFront (head, body and limbs). Each makes the moves of .botBody, and .botTop those of .botHead, so distances
+        // in those are in parts of the drawing (60 by 88), which boxes and drawings both know. --botK is how large the drawing stands.
+        ".swekRobot .botStage{position:relative;display:block;animation:swekBob 3.2s ease-in-out infinite}" +
+        ".swekRobot .botFront{position:relative;display:block}" +
+        ".swekRobot .botOver,.swekRobot .botTop,.swekRobot .botLay{position:absolute;overflow:visible;pointer-events:none}" +
+        ".swekRobot .botTop,.swekRobot .botLay{left:0;top:0;width:100%;height:100%}" +
+        ".swekRobot .botBody,.swekRobot .botOver{transform-origin:50% 100%}" +
+        ".swekRobot.fx-dance .botStage,.swekRobot.botErr .botStage{animation:none}" +
+        ".swekRobot.botErr .botStage{filter:drop-shadow(0 0 calc(5px*var(--botK)) #f43) drop-shadow(0 0 calc(2px*var(--botK)) #f00)}" +
+        ".swekRobot .botEyes{transform-origin:50% 50%;transform-box:fill-box}" +
+        ".swekRobot.blink .botEyes{animation:swekBlink .385s ease-in-out}" +
         // v1935 — offline "X X" eyes: hidden normally; when .botOffline, hide the round eyes (and their blink) and show the X's.
         ".swekRobot .botEyesX{display:none}" +
         ".swekRobot.botOffline .botEyes{display:none}" +
@@ -40,6 +52,7 @@ function _injectStyles() {
         ".swekRobot .botArmL{transform-origin:14px 38px;transform-box:view-box;transition:transform 0.4s ease}" +
         ".swekRobot .botArmR{transform-origin:46px 38px;transform-box:view-box;transition:transform 0.4s ease}" +
         ".swekRobot .botHead{transform-origin:30px 14px;transform-box:view-box}" +
+        ".swekRobot .botTop{transform-origin:50% 15.909%}" +
         ".swekRobot .botPom{opacity:0;transform-box:fill-box;transform-origin:50% 50%;transition:opacity 0.25s ease}" +
         // ---- error ----
         // v3024 -- BRAIN LIGHT STATES. --brainLit says how many of the four cores are lit; the classes say what
@@ -62,16 +75,18 @@ function _injectStyles() {
         ".swekRobot.faceUnknown .botEyeL,.swekRobot.faceUnknown .botEyeR{animation:none!important}" +
         "@keyframes swekBrainAmbient{0%,100%{opacity:.3}50%{opacity:.7}}" +
         "@keyframes swekBrainRun{0%,100%{opacity:.35}50%{opacity:1}}" +
-        ".swekRobot.botErr .botBody{animation:swekAlarm 0.45s ease-in-out infinite;filter:drop-shadow(0 0 5px #f43) drop-shadow(0 0 2px #f00)}" +
+        ".swekRobot.botErr .botBody{animation:swekAlarm 0.45s ease-in-out infinite}" +
+        ".swekRobot.botErr .botOver{animation:swekAlarm 0.45s ease-in-out infinite}" +
         ".swekRobot.botErr .botAntTip{fill:#f44!important}" +
         // ---- wave ----
         ".swekRobot.fx-wave .botArmR{animation:swekWaveR 1.9s ease-in-out;transform-origin:46px 38px;transform-box:view-box}" +
         // ---- nod ----
-        ".swekRobot.fx-nod .botHead{animation:swekNod 1.1s ease-in-out}" +
+        ".swekRobot.fx-nod .botHead,.swekRobot.fx-nod .botTop{animation:swekNod 1.1s ease-in-out}" +
         // ---- spin ----
         ".swekRobot.fx-spin .botHead{animation:swekSpin 0.7s cubic-bezier(0.4,0,0.2,1);transform-origin:30px 22px;transform-box:view-box}" +
+        ".swekRobot.fx-spin .botTop{animation:swekSpin 0.7s cubic-bezier(0.4,0,0.2,1);transform-origin:50% 25%}" +
         // ---- dance ----
-        ".swekRobot.fx-dance .botBody{animation:swekBob 3.2s ease-in-out infinite,swekSway 1.05s ease-in-out infinite}" +
+        ".swekRobot.fx-dance .botBody,.swekRobot.fx-dance .botOver{animation:swekSway 1.05s ease-in-out infinite}" +
         ".swekRobot.fx-dance .botArmL{animation:swekSwingL 1.05s ease-in-out infinite}" +
         ".swekRobot.fx-dance .botArmR{animation:swekSwingR 1.05s ease-in-out infinite}" +
         // ---- cheer ----
@@ -91,7 +106,7 @@ function _injectStyles() {
         ".swekRobot.antScan .botAntTip{animation:swekAntTip 0.5s ease-in-out infinite}" +
         // ---- GPU brain piece on the head: a whirlpool that swirls while the brain is solving ----
         ".swekRobot .botBrainDome{transition:fill .45s ease}" +
-        ".swekRobot .botWhirl{transform-origin:30px 11px;transform-box:view-box;opacity:.3;transition:opacity .45s ease}" +
+        ".swekRobot .botWhirl{transform-origin:50% 12.5%;opacity:.3;transition:opacity .45s ease}" +
         ".swekRobot .botBrainSpark{opacity:0;transition:opacity .45s ease}" +
         ".swekRobot.brainOn .botBrainDome{fill:#1f6f6b}" +
         ".swekRobot.brainOn .botWhirl{opacity:1;animation:swekWhirl 2.1s linear infinite}" +
@@ -125,14 +140,15 @@ export function createSwekRobot(opts = {}) {
     _injectStyles();
     const w = opts.width || 60, h = opts.height || 88;
     const gid = "swekBotGrad" + Math.random().toString(36).slice(2, 8);
+    const k = Math.min(w / 60, h / 88), over = 'left:' + (w - 60 * k) / 2 + 'px;top:' + (h - 88 * k) / 2 + 'px;width:' + 60 * k + 'px;height:' + 88 * k + 'px';
+    // one more drawing of the robot's parts, of the same size and in the same place; its colour is on the drawing, where the states of the lamps change it
+    const lay = (cls, inside, fill) => '<svg class="botLay ' + cls + '" viewBox="0 0 60 88"' + (fill ? ' fill="' + fill + '"' : "") + ' xmlns="http://www.w3.org/2000/svg">' + inside + '</svg>';
     const wrap = document.createElement("span");
     wrap.className = "swekRobot";
     wrap.style.display = "inline-flex"; wrap.style.lineHeight = "0";
     wrap.innerHTML =
-        '<svg viewBox="0 0 60 88" width="' + w + '" height="' + h + '" style="overflow:visible" xmlns="http://www.w3.org/2000/svg">' +
-        '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="#cfe9ff"/><stop offset="1" stop-color="#7fb6d8"/></linearGradient></defs>' +
-        '<g class="botBody">' +
+        '<span class="botStage" style="--botK:' + k + '">' +
+        '<svg class="botLay botBack" viewBox="0 0 60 88" style="width:' + w + 'px;height:' + h + 'px" xmlns="http://www.w3.org/2000/svg"><g class="botBody">' +
         // pom-poms (behind arms, shown on cheer) — left up-left, right up-right
         '<g transform="translate(6,23)"><g class="botPom"><g stroke="#ff5ad0" stroke-width="1.4">' +
         '<line x1="0" y1="-4" x2="0" y2="4"/><line x1="-4" y1="0" x2="4" y2="0"/><line x1="-3" y1="-3" x2="3" y2="3"/><line x1="-3" y1="3" x2="3" y2="-3"/></g>' +
@@ -140,7 +156,6 @@ export function createSwekRobot(opts = {}) {
         '<g transform="translate(54,23)"><g class="botPom"><g stroke="#5ad6ff" stroke-width="1.4">' +
         '<line x1="0" y1="-4" x2="0" y2="4"/><line x1="-4" y1="0" x2="4" y2="0"/><line x1="-3" y1="-3" x2="3" y2="3"/><line x1="-3" y1="3" x2="3" y2="-3"/></g>' +
         '<circle r="1.6" fill="#d0f4ff"/></g></g>' +
-        // head group (antenna + head + eyes) — nods
         '<g class="botHead">' +
         // GPU brain piece: a bumpy cap seated on the head top; whirlpool swirls while solving
         '<g class="botBrain">' +
@@ -149,21 +164,27 @@ export function createSwekRobot(opts = {}) {
         // small brain, nestled low into the forehead with headroom above
         '<path class="botBrainDome" d="M23.5 15 Q22 10 26 9.5 Q28 8 30 9.6 Q32 8 34 9.5 Q38 10 36.5 15 Z" fill="#3a5870" stroke="#4a6f88" stroke-width="0.7"/>' +
         '<path d="M25.5 13.5 Q27.5 11.2 29.5 13.5 T33.5 13.5" fill="none" stroke="#243b4e" stroke-width="0.7" opacity="0.7"/>' +
-        '<g class="botWhirl"><path d="' + _WHIRL + '" fill="none" stroke="#33ccff" stroke-width="1" stroke-linecap="round"/></g>' +
-        '<circle class="botBrainSpark" cx="30" cy="11" r="1.3" fill="#9fe6c0"/>' +
+        '</g></g></g></svg><span class="botOver" style="' + over + '"><span class="botTop">' +
+        lay("botWhirl", '<path d="' + _WHIRL + '" fill="none" stroke="#33ccff" stroke-width="1" stroke-linecap="round"/>') +
+        lay("botBrainSpark", '<circle cx="30" cy="11" r="1.3"/>', "#9fe6c0") +
         // flashing light halos cast a glow down over the brain
-        '<circle class="botDomeHalo hl1" cx="23" cy="7" r="6" fill="#ffd47a"/>' +
-        '<circle class="botDomeHalo hl2" cx="30" cy="5" r="6" fill="#7affea"/>' +
-        '<circle class="botDomeHalo hl3" cx="37" cy="7" r="6" fill="#ff9ad0"/>' +
+        lay("botDomeHalo hl1", '<circle cx="23" cy="7" r="6"/>', "#ffd47a") +
+        lay("botDomeHalo hl2", '<circle cx="30" cy="5" r="6"/>', "#7affea") +
+        lay("botDomeHalo hl3", '<circle cx="37" cy="7" r="6"/>', "#ff9ad0") +
         // glass dome (semi-transparent front)
-        '<path class="botDomeGlass" d="M17 15 Q17 2 30 2 Q43 2 43 15" fill="#82cdff" fill-opacity="0.09" stroke="#8fd6ff" stroke-width="1" stroke-opacity="0.5"/>' +
+        lay("botDomeGlass", '<path d="M17 15 Q17 2 30 2 Q43 2 43 15" fill="#82cdff" fill-opacity="0.09" stroke="#8fd6ff" stroke-width="1" stroke-opacity="0.5"/>') +
         // bright light cores, flashing periodically
-        '<circle class="botDomeLight ll1" cx="23" cy="7" r="1.5" fill="#fff0c0"/>' +
-        '<circle class="botDomeLight ll2" cx="30" cy="5" r="1.5" fill="#d8fff6"/>' +
-        '<circle class="botDomeLight ll3" cx="37" cy="7" r="1.5" fill="#ffd4ec"/>' +
-        // glass shine
+        lay("botDomeLight ll1", '<circle cx="23" cy="7" r="1.5"/>', "#fff0c0") +
+        lay("botDomeLight ll2", '<circle cx="30" cy="5" r="1.5"/>', "#d8fff6") +
+        lay("botDomeLight ll3", '<circle cx="37" cy="7" r="1.5"/>', "#ffd4ec") +
+        '</span></span><svg class="botFront" viewBox="0 0 60 88" width="' + w + '" height="' + h + '" style="overflow:visible" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#cfe9ff"/><stop offset="1" stop-color="#7fb6d8"/></linearGradient></defs>' +
+        '<g class="botBody">' +
+        // head group (antenna + head + eyes) — nods
+        '<g class="botHead">' +
+        // glass shine, before the lamps
         '<path d="M21 12 Q20 4 27 2.8" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-opacity="0.38" stroke-linecap="round"/>' +
-        '</g>' +
         '<line x1="30" y1="2" x2="30" y2="-4" stroke="#7fb6d8" stroke-width="2"/>' +
         '<circle class="botAntTip" cx="30" cy="-5" r="2.6" fill="#5ad6ff"/>' +
         '<rect x="16" y="14" width="28" height="20" rx="6" fill="url(#' + gid + ')" stroke="#5a90b4" stroke-width="1"/>' +
@@ -186,7 +207,21 @@ export function createSwekRobot(opts = {}) {
         '<rect x="22" y="60" width="6" height="16" rx="3" fill="url(#' + gid + ')" stroke="#5a90b4" stroke-width="0.8"/>' +
         '<rect x="32" y="60" width="6" height="16" rx="3" fill="url(#' + gid + ')" stroke="#5a90b4" stroke-width="0.8"/>' +
         '<ellipse cx="25" cy="78" rx="5" ry="3" fill="#5a90b4"/><ellipse cx="35" cy="78" rx="5" ry="3" fill="#5a90b4"/>' +
-        '</g></svg>';
+        '</g></svg></span>';
+
+    // It blinks every 5.5 s, and only then do its eyes have a movement.
+    function blink() { if (document.hidden || !wrap.isConnected) return; wrap.classList.add("blink"); setTimeout(() => wrap.classList.remove("blink"), 420); }
+    setInterval(blink, 5500);
+
+    // What it does all the time goes on 15 times a second and stands still in between: a movement of the browser's own has its style worked out anew in
+    // every frame of a page that draws, layer or not. The keyframes stay in the style above; here only their clock is turned.
+    const ALWAYS = /^swek(Bob|DomeHalo|DomeCore|BrainAmbient|BrainRun|Whirl|Spark)$/, born = performance.now();
+    function turn() {
+        if (document.hidden || !wrap.isConnected) return;
+        const t = performance.now() - born;
+        for (const a of wrap.getAnimations({ subtree: true })) if (ALWAYS.test(a.animationName)) { if (a.playState !== "paused") a.pause(); a.currentTime = t; }
+    }
+    setInterval(turn, 66);
 
     let _state = "ok", _fxTimer = 0, _flowTimer = 0, _curFx = "", _lastPing = 0;
     const FX = ["wave", "nod", "dance", "cheer", "spin"];
@@ -267,7 +302,7 @@ export function createSwekRobot(opts = {}) {
     let _pulseT = 0;
     function pingRipple(opts) {
         try {
-            const svg = wrap.querySelector("svg"); if (!svg) return;
+            const svg = wrap.querySelector(".botFront"); if (!svg) return;
             const NS = "http://www.w3.org/2000/svg";
             const col = (opts && opts.color) || "#5ad6ff";
             const c = document.createElementNS(NS, "circle");
