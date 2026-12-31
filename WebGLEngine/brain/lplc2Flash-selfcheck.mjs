@@ -11,7 +11,9 @@ import * as A from "./lplc2Appearance.mjs";
 import * as L from "./lplc2Flash.mjs";
 const { FLASH191, NAMES191, dark191, unit191, bars191, rows191, ratios191, fly191, word191, read191, verdict191, report191 } = L;
 const HERE = path.dirname(fileURLToPath(import.meta.url)), read = (f) => JSON.parse(fs.readFileSync(path.join(HERE, f), "utf8")), near = (a, b, e = 1e-9) => Math.abs(a - b) <= e;
-let fails = 0; const ok = (name, good, detail = "") => { if (!good) fails++; console.log(`  ${good ? "ok  " : "FAIL"}  ${name}${detail ? ` -- ${detail}` : ""}`); }, throws = (fn) => { try { fn(); return false; } catch { return true; } };
+let fails = 0;
+const ok = (name, good, detail = "") => { if (!good) fails++; console.log(`  ${good ? "PASS" : "FAIL"}  ${name}${detail ? "  -- " + detail : ""}`); };
+const throws = (fn) => { try { fn(); return false; } catch { return true; } };
 /** A section that stops half way is a failure with a name, not a crash. */
 const part = (name, fn) => { try { fn(); } catch (e) { ok(`${name} runs to its end`, false, e.message); } };
 const table = read("arenz2017T5.json").filters, R = FLASH191;

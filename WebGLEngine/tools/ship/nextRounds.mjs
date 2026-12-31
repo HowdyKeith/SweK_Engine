@@ -4854,13 +4854,13 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-flash",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 190 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-appearance): all eight published fits of the growths leaned on an answer to a disc that only appears, "
-            + "which every three-armed detector gives and the fly hardly does; with it counted the plain detector (SHARP BEND) is the best again.",
-        what: "Is the three-armed detector's answer to a disc that only appears T5's own, and if it is, what takes it away before LPLC2?",
-        how: "Here, about a minute of runs: one detector at a time (brain/lplc2Inputs.mjs's detect175), a dark bar or edge that appears and stands beside one that moves; the ratio of the two answers against published recordings of T5 to flashes (find them first; read as figures, credited, the files not committed). "
-            + "Then which of the three arms makes it, and whether the difference of opposite detectors leaves it. No fit of LPLC2 until that is answered.",
-        why: "It decides whether the three-armed detector is worth another fit or whether the work goes back to the plain one, whose remaining trouble is the speeds (11.1 where 7.5 fits).",
+        id: "fly-t5-own-detector",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 192 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-flash): T5 answers a flashed bar about as strongly as a passing one; the three-armed detectors overdo it (2.5 times at the peak), "
+            + "the two-armed ones, SHARP among them, hardly answer. No detector the project has is T5's.",
+        what: "Which arrangement of the measured input cells gives T5's own answers: bars flashed and passing, both directions, three widths and up to four step times, with no LPLC2 in the fit?",
+        how: "Here, minutes of runs (forty walks took under half a minute on four cores): the recordings behind Gruntman et al. 2019's Figure 4 (FigShare 10.25378/janelia.11328086.v1, CC BY-NC 4.0, 1.4 GB, kept outside the tree; tools/gruntman2019T5Flash.py reads them). Fit on part of the conditions and hold out the rest, "
+            + "with Arenz's edge speeds and gratings as further tests. Try the arms alone and together, the gate off first (nearest in Part 192), and the constants; the filters stay the measured ones. Only the winner goes under LPLC2.",
+        why: "Every fit of LPLC2 so far has stood on a detector that is wrong about a flash one way or the other, so what is left for the cell itself to explain is not known.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

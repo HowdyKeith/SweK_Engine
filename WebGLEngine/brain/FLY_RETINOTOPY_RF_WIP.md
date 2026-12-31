@@ -7569,3 +7569,32 @@ The other five that leaned are the same three detectors without a stage or with 
 **CHECKS:** December's ten ratios of peaks at 9 degrees come back to 0.0001 from the new reader; a mirrored bar gives the mirrored map; SHARP's flash is 0.
 
 **EXPECTATIONS:** at least one THREE is T5'S OWN 25 %; all five TOO LARGE 45 %; every THREE's SIDE is where motion comes from 85 %; PEAK over 1.29 for THREE MIXED 0.0001 65 %; the fly's POOL median is between 5 and 20 degrees 65 %; the TM9s are TOO SMALL or T5'S OWN, not TOO LARGE 55 %; TM1 TOO SMALL 80 %; taking the division off brings POOL down for every THREE 60 %; squaring lowers the fly's POOL by less than half 70 %.
+
+## Part 192. T5 DOES ANSWER A FLASH; THE THREE-ARMED DETECTORS OVERDO IT AND THE OTHERS HARDLY DO IT: PART 191's RESULT (2026-12-31; one run of 40 walks, committed unread at 627ef2284)
+
+**THE VERDICT: MIXED.** Four of the five THREEs are TOO LARGE, THREE RAW is TOO SMALL, and none of the ten detectors is T5'S OWN. **Nothing is adopted.** The first try stopped at the mirror check, which allowed SHARP its half pixel and not the other two-armed detectors; the check was mended, and nothing had been written or read.
+
+**A dark bar of 9 degrees for 160 ms, over the same bar stepping past** (the fly: smallest, middle and largest cell; 14 cells, 10 for the pool):
+
+| | peak | area | pool, degrees | pool after squaring |
+|---|---|---|---|---|
+| **T5** | 0.84, **0.93**, 1.29 | 0.17, **0.24**, 0.38 | 2.7, **3.6**, 5.6 | 1.9, **3.0**, 7.0 |
+| THREE 0.01 | 2.48 | 1.38 | 4.5 | 9.9 |
+| THREE MIXED 0.0001 | 2.48 | 1.19 | 3.3 | 8.3 |
+| THREE MIXED 0.01 | 2.48 | 1.19 | 5.1 | 12.4 |
+| THREE CDM 0.001 | 11.97 | 6.99 | 24.0 | 267 |
+| THREE RAW 0.001 | 0.67 | 0.27 | 0.7 | 0.3 |
+| TM9 | 0.18 | 0.07 | 0.2 | 0.1 |
+| TM1, TM9 RAW, TM9 MIXED, SHARP | 0.05 or less | 0 | 0 | 0 |
+
+**1. T5'S FLASH IS REAL, AND THE THREES HAVE ITS SHAPE BUT NOT ITS SIZE.** All of them answer on the side motion comes from, as both papers' cells do. At the best place they are 2.7 times too strong and last too long (5 times the area). At 40 ms three of them have the peak and the area right and the pool too small, so the fault is in the time as much as in the size.
+
+**2. THE TWO-ARMED DETECTORS ARE WRONG THE OTHER WAY.** SHARP, the best under LPLC2 in Part 190, does not answer a flash at all where T5 answers it as strongly as a passing bar. Its silence to a disc that only appears is not T5's behaviour.
+
+**3. ADDED UP OVER A FIELD THE THREES ARE ABOUT RIGHT.** Three of them have the pool inside the cells' own range. So a cell that simply added up T5's voltage would get about the flash from the fly's T5 that it gets from the model's, and LPLC2's small answer to a disc appearing is then not explained by the detector alone: something after T5's voltage takes most of it away. The model's cell does the opposite: its power on the sum (0.3 to 0.4 in the fits) lifts a small answer towards a large one. **Limits:** voltage and not calcium; a bar for 160 ms and not a disc for 2 s; the pool leaves out what falls below a tenth of the peak.
+
+**4. THE GATE IS WHAT OVERDOES IT, NOT THE DIVISION (reported, read after the fact).** Without the division the pool goes up in every THREE. Without the Tm2 gate the peak falls to 1.58, the area to about 0.47, the pool stays at 3.0 to 3.5 and its square comes to 4.6 to 5.1, inside the cells' range. Still too large by the peak and the area, and the nearest there is.
+
+**EXPECTATIONS GRADED: 7 of 9 on the likely side.** Right: none T5'S OWN (25); not all five TOO LARGE (45); every THREE on the leading side (85); THREE MIXED 0.0001's peak over 1.29 (65); the TM9s not TOO LARGE (55); TM1 TOO SMALL (80); squaring takes less than half off the fly's pool (70; 3.6 to 3.0). **Wrong:** the fly's pool between 5 and 20 degrees (65; 3.6); the division's removal bringing the pool down (60; it goes up).
+
+**WHAT FOLLOWS.** By the registration the THREEs that are not too large go on, and that is THREE RAW alone, which fitted worst in Part 190. The better road is the one these recordings open: they hold bars of three widths at up to four step times, both ways. The detector can be settled on T5's own recordings, with no LPLC2 in it (backlog `fly-t5-own-detector`).
