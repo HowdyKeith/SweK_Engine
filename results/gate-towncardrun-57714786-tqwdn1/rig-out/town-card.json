@@ -1,0 +1,260 @@
+{
+ "card": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "args": [
+  "--enable-unsafe-webgpu",
+  "--use-angle=d3d11",
+  "--enable-webgl",
+  "--ignore-gpu-blocklist"
+ ],
+ "brain": {
+  "state": "live",
+  "ms": 8,
+  "from": [
+   73,
+   73
+  ],
+  "after": 2339
+ },
+ "speed": [
+  {
+   "view": "noon, from the start",
+   "w": 1920,
+   "h": 1080,
+   "draws": 176,
+   "tri": 674817,
+   "street": "2/3",
+   "robots": "awake",
+   "brigade": "",
+   "half": 7.7,
+   "threeIn4": 8,
+   "slowest": 11.5,
+   "frames": 450
+  },
+  {
+   "view": "noon, by the brain",
+   "w": 1920,
+   "h": 1080,
+   "draws": 165,
+   "tri": 562449,
+   "street": "2/3",
+   "robots": "awake",
+   "brigade": "",
+   "half": 7.6,
+   "threeIn4": 7.8,
+   "slowest": 11.2,
+   "frames": 450
+  },
+  {
+   "view": "night, lamps on the street",
+   "w": 1920,
+   "h": 1080,
+   "draws": 177,
+   "tri": 850022,
+   "street": "2/3",
+   "robots": "awake",
+   "brigade": "",
+   "half": 8.1,
+   "threeIn4": 8.3,
+   "slowest": 13.1,
+   "frames": 450
+  },
+  {
+   "view": "a thunderstorm",
+   "w": 1920,
+   "h": 1080,
+   "draws": 187,
+   "tri": 673665,
+   "street": "2/3",
+   "robots": "awake",
+   "brigade": "",
+   "half": 8.2,
+   "threeIn4": 8.4,
+   "slowest": 11.4,
+   "frames": 450
+  },
+  {
+   "view": "snow",
+   "w": 1920,
+   "h": 1080,
+   "draws": 182,
+   "tri": 675541,
+   "street": "2/3",
+   "robots": "awake",
+   "brigade": "",
+   "half": 8.2,
+   "threeIn4": 8.4,
+   "slowest": 11.6,
+   "frames": 450
+  },
+  {
+   "view": "raining fire",
+   "w": 1920,
+   "h": 1080,
+   "draws": 182,
+   "tri": 675735,
+   "street": "2/3",
+   "robots": "awake",
+   "brigade": "out",
+   "half": 8.7,
+   "threeIn4": 8.9,
+   "slowest": 11.7,
+   "frames": 450
+  }
+ ],
+ "robots": [
+  3,
+  4.324,
+  [
+   [
+    -3.4,
+    7.2
+   ],
+   [
+    -3.7,
+    5.7
+   ],
+   [
+    -4.2,
+    8.5
+   ]
+  ]
+ ],
+ "own": {
+  "real": true,
+  "took": 8.667,
+  "speed": [
+   {
+    "view": "own town, on foot at noon",
+    "draws": 53,
+    "tri": 1395738,
+    "lit": 0,
+    "kind": "fine",
+    "lamps": 556,
+    "cars": 26,
+    "people": 44,
+    "bikes": 9,
+    "buses": 2,
+    "parked": 57,
+    "lights": 36,
+    "mode": "walk",
+    "voices": 5,
+    "heard": true,
+    "half": 6.8,
+    "threeIn4": 7.4,
+    "slowest": 10.1
+   },
+   {
+    "view": "own town, driving at night in the rain",
+    "draws": 58,
+    "tri": 1355396,
+    "lit": 1,
+    "kind": "rain",
+    "lamps": 556,
+    "cars": 11,
+    "people": 12,
+    "bikes": 2,
+    "buses": 2,
+    "parked": 57,
+    "lights": 36,
+    "mode": "tour",
+    "voices": 3,
+    "heard": true,
+    "half": 6.4,
+    "threeIn4": 6.6,
+    "slowest": 8.6
+   },
+   {
+    "view": "own town, on foot in snow",
+    "draws": 48,
+    "tri": 1361884,
+    "lit": 0,
+    "kind": "snow",
+    "lamps": 556,
+    "cars": 16,
+    "people": 26,
+    "bikes": 0,
+    "buses": 2,
+    "parked": 57,
+    "lights": 36,
+    "mode": "walk",
+    "voices": 4,
+    "heard": true,
+    "half": 6.1,
+    "threeIn4": 6.5,
+    "slowest": 7.4
+   },
+   {
+    "view": "own town, in the bus at noon",
+    "draws": 53,
+    "tri": 1398736,
+    "lit": 0,
+    "kind": "fine",
+    "lamps": 556,
+    "cars": 26,
+    "people": 47,
+    "bikes": 9,
+    "buses": 2,
+    "parked": 57,
+    "lights": 36,
+    "mode": "riding",
+    "voices": 7,
+    "heard": true,
+    "half": 6.7,
+    "threeIn4": 7.4,
+    "slowest": 8.8
+   },
+   {
+    "view": "own town, from above at sunset",
+    "draws": 55,
+    "tri": 1398716,
+    "lit": 0.25037415026559684,
+    "kind": "fine",
+    "lamps": 556,
+    "cars": 26,
+    "people": 44,
+    "bikes": 9,
+    "buses": 2,
+    "parked": 57,
+    "lights": 36,
+    "mode": "above",
+    "voices": 3,
+    "heard": true,
+    "half": 6.5,
+    "threeIn4": 7.1,
+    "slowest": 8.2
+   }
+  ]
+ },
+ "vr": [
+  {
+   "view": "in a headset, on foot at noon",
+   "half": 9.4,
+   "threeIn4": 9.9,
+   "slowest": 11.4,
+   "draws": 82,
+   "tri": 1920660,
+   "drawn": true,
+   "on": true,
+   "calm": false,
+   "size": [
+    3664,
+    1920
+   ]
+  },
+  {
+   "view": "in a headset, at night in the rain",
+   "half": 8.8,
+   "threeIn4": 11,
+   "slowest": 12.7,
+   "draws": 101,
+   "tri": 2291060,
+   "drawn": true,
+   "on": true,
+   "calm": false,
+   "size": [
+    3664,
+    1920
+   ]
+  }
+ ]
+}
