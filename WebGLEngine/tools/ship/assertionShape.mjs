@@ -1225,8 +1225,9 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-30 (own town: sound). Read off the gate.
     // 2026-12-30 (own town: a bus). Read off the gate.
     // 2026-12-30 (your own front door, with the scanned rooms behind it). Read off the gate.
-    gates: 3534, usesOk: 3499, definesOk: 3337, importsOk: 0,
-    distinctDefinitions: 103, nameFirst: 3220, condFirst: 101, unknownSignature: 178,
+    // 2026-12-30 (). Read off the gate.
+    gates: 3535, usesOk: 3500, definesOk: 3338, importsOk: 0,
+    distinctDefinitions: 103, nameFirst: 3221, condFirst: 101, unknownSignature: 178,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

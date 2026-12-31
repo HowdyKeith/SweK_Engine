@@ -7419,6 +7419,27 @@ export const NEXT_ROUNDS = [
         why: "Keith, 2026-12-31: \"lets do 1, 2, 3 and put 4 in backlog\" (1: the inside of the home; 3: the fly at home)",
     },
     {
+        id: "own-town-real-lamps",
+        blocker: "DONE 2026-12-31 -- ui/roomLamps.mjs, ui/townIndoors.mjs, my-town.html (the menu of real lamps, the button Switch the real lamp). Gates: tools/ship/roomLamps-selfcheck.mjs, tools/ship/townIndoors-selfcheck.mjs. Fourteen planted faults caught. NOT TRIED: a real lamp.",
+        what: "The lamp of a scanned room behind the owner's front door is one of their real lamps: on and off, brightness and colour. The Lamp button switches the real one too, once the owner has allowed it.",
+        how: "The owner chooses the lamp for each room; nothing is guessed from names. Only a press switches a real lamp, never dusk or walking in. The room shows what the real lamp says, not what was wished. Lamps that cannot be asked (Govee, OpenRGB) are switched but not followed. One lamp to a room.",
+        why: "Keith, 2026-12-31: \"continue with real lights\"",
+    },
+    {
+        id: "own-town-deliveries",
+        blocker: "OPEN -- put off by Keith on 2026-12-31 (\"let's hold off on the delivery game\"): ask Keith before starting.",
+        what: "A delivery game in my-town.html: fetch packages and bring them to houses in the owner's own streets, on foot, by car or by bus, before the time runs out.",
+        how: "Suggested, nothing built. streets, nodeBy and ways in world/townVisit.mjs give the shortest way between two houses, so the time can be fair for each trip; doorwayOf in render/townFromMap.mjs says where a door is. Traffic lights, ice and rain are there already. Scores stay in the browser.",
+        why: "Suggested on 2026-12-31: there is much to see in the owner's town and nothing to do.",
+    },
+    {
+        id: "own-town-living-room-tv",
+        blocker: "OPEN -- put in the backlog by Keith on 2026-12-31 (\"add the other items to backlog\"); free for any chat.",
+        what: "Town TV on a wall of the owner's scanned room, on a wall they choose.",
+        how: "Suggested, nothing built. Look first how Town TV gets its picture outside Avatar Town. Everything behind the front door is drawn through a stencil (ui/townIndoors.mjs: renderOrder from MARK, dressFly shows how a foreign thing is fitted in); the wall can be picked as frontAt in world/townIndoors.mjs does it.",
+        why: "Suggested on 2026-12-31 after the inside of the home was finished.",
+    },
+    {
         id: "own-town-invite-a-friend",
         blocker: "OPEN -- put in the backlog by Keith on 2026-12-31 (\"lets do 1, 2, 3 and put 4 in backlog\"): ask Keith before starting, because it shows others where Keith lives.",
         what: "A friend comes along into the owner's own town in my-town.html: the two walk or drive there together.",
