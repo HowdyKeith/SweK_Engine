@@ -219,3 +219,24 @@ list only while it is open. The radar's sweep and the robot's animations are lef
 | SF5 | The usual frame, before and after. | reading |
 
 Forecasts. N1: at most 6 tenths of the collections are left. N2: the usual frame is not changed by 0.5 ms or more.
+
+## 17. The score of section 16 (2026-12-31): SF3 MISSED
+
+Read once on the GTX 1080 by job gate-strayframesrun-0c1e645c-tqxcs0, 15 of 16, 240 s for each page.
+
+- SF1 and SF2 held (tools/ship/tileList-selfcheck.mjs).
+- SF3 MISSED: 15 major collections with the new code (8 and 7), 17 with the old (9 and 8): 3.8 a minute against 4.3, where two thirds
+  were asked.
+- SF4, reading: 7 strays with the new code (5 and 2), 2 with the old (2 and 0). One of the old page's two was a wait for the card (224.6 ms).
+  Few again, but this time not even in favour of the repair.
+- SF5, reading: the usual frame 15.1 and 14.9 ms before, 15.4 and 14.8 after.
+- N1 MISSED: 88 hundredths are left, not 6 tenths. N2 held (0.3 and -0.1 ms).
+
+What went wrong: the finding of section 16 was made without a card, at two to three times the frames a second and with the drawing calls doing
+nothing. There 12 and 13 collections in 70 s became 5 and 6. On the card there were only some 5 in 70 s to begin with, and the
+list was not what started them. What does start them there has not been read: the job counted them and did not keep the reason the browser
+writes beside each.
+
+So a next step is a reading and not a repair: on the card, for each major collection, the browser's reason, how full its memory was and
+what its limit was, how long it took, and whether a stray frame lies on it. The old list and the new one are not to be told apart by strays yet;
+until then the repair is on its branch only.
