@@ -1,0 +1,45 @@
+
+1. THE REGISTER AND THE RULE FOR RUNNING   [0 s]
+  PASS  the register (everything before its score) is as it was committed
+  PASS  and so is the register of the lighter look
+  PASS  and so is the register of the repair
+  PASS  and so is the register of what fills the page's memory
+  PASS  and so is the register of the list of tiles
+  PASS  it opens the page in a job that asks for it by name and nowhere else
+
+2. THE READER, ON A TRACE MADE BY HAND   [0 s]
+  PASS  !! the innermost work that holds the extra time is named, with the place it ran in; a part too small is not, nor what is always there, nor a wrapping, nor a wait for the card   linkProgram 1.00; MajorGC 1.02; (none) 0.00; (none) 0.00
+  PASS  !! a wait of the page is not a cause by itself: it takes its name from what the graphics process did, or has none   walk a.js:1|linkProgram (x)||MajorGC (x)|
+  PASS  !! a frame's extra time is placed: in the graphics call before the code that made it, in the code, the reading back, a script beside it, the machine before all; and nowhere when it is spread   getParameter in render sky.js:1|the engine's frame code|the reading back|a script beside the frame: timer x.js|the machine: the idle clock stood still too||
+  PASS  !! major collections are counted on the page's own thread and between the marks: not a worker's, another process's, a small one, or one before or after; none without marks   2 and 0
+
+3. THE CARD   [0 s]
+  PASS  !! a real card draws, not the processor   ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+
+4. THE ENGINE PAGE THAT FILLED ITS LIST OF TILES IN EVERY FRAME, AND THE NEW ONE   [8 s]
+  PASS  the code before is in this checkout, and another one: render/voxelrenderer.js
+  PASS  the code before is in this checkout, and another one: ui/idleWorkersHUD.js
+  ----  old: 12 dwellers, 120 s, 7735 frames, the usual one 15.1 ms (frame code 6.0, reading back 7.6), 2 slow, 9 major collections; the heap fell by more than 5 MB in 48 frames, together 1015 MB
+  ----     91.4 s, 61.2 ms: the engine's frame code; heap -27.8 MB
+  ----     92.5 s, 224.6 ms: getParameter in SkyRenderer.render (render/skyRenderer.js:422:53) < loop (main.js:9286:64) < eval (eval at evaluate (:303:30), <anonymous>:4:143); heap 0.3 MB
+  ----  new: 12 dwellers, 120 s, 7600 frames, the usual one 15.4 ms (frame code 5.9, reading back 8.0), 5 slow, 8 major collections; the heap fell by more than 5 MB in 50 frames, together 941 MB
+  ----     21.3 s, 46.2 ms: (not placed); heap -21.3 MB
+  ----     47.1 s, 46.1 ms: (not placed); heap -16.3 MB
+  ----     58.8 s, 49.7 ms: (not placed); heap 0.1 MB
+  ----     78.3 s, 52.8 ms: (not placed); heap -30.8 MB
+  ----     106.0 s, 47.2 ms: the engine's frame code; heap -29.1 MB
+  ----  new: 12 dwellers, 120 s, 7942 frames, the usual one 14.8 ms (frame code 5.5, reading back 7.9), 2 slow, 7 major collections; the heap fell by more than 5 MB in 48 frames, together 942 MB
+  ----     37.5 s, 47.1 ms: the engine's frame code; heap -10.5 MB
+  ----     86.5 s, 59.1 ms: the engine's frame code; heap -28.5 MB
+  ----  old: 12 dwellers, 120 s, 7873 frames, the usual one 14.9 ms (frame code 5.6, reading back 8.0), 0 slow, 8 major collections; the heap fell by more than 5 MB in 51 frames, together 992 MB
+
+5. THE ROWS OF SECTION 16   [642 s]
+  PASS  no page raised an error, the old one was handed the code before, and each had its 12 dwellers    12 12 12 12
+  PASS  the browser's record holds the mark of nearly every frame, so its collections too   1.000 1.000 1.000 1.000
+  FAIL  !! SF3: major collections a minute with the new code are at most two thirds of those with the old   3.8 (8 and 7) against 4.3 (9 and 8)
+  ----  SF4 READING: strays a minute 0.5 before, 1.8 after
+  ----  SF5 READING: the usual frame 15.1 and 14.9 ms before, 15.4 and 14.8 after; its frame code 6.0 and 5.6, then 5.9 and 5.5
+  ----  browser objects made in a second, 2.8 and 2.7 MB before, 3.8 and 2.6 after; frames in which the heap fell by more than 5 MB, 99 before and 98 after
+
+1 FAIL   (15 passed)
+[peerjobs] CARD QUIET; before 0% in use, 1643 of 8192 MiB, 139 MHz P8; after 0% in use, 1613 of 8192 MiB, 1139 MHz P2

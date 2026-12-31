@@ -1,0 +1,13 @@
+{
+ "id": "gate-strayframesrun-0c1e645c-tqxcs0",
+ "peer": "Greener",
+ "status": "red",
+ "exit": 1,
+ "seconds": 683.664,
+ "files": [
+  "peerjob.log"
+ ],
+ "skipped": [],
+ "finished": "2026-12-31T19:44:47.400Z",
+ "note": "the gate exited 1; 1 FAIL row(s), the first: FAIL !! SF3: major collections a minute with the new code are at most two thirds of those with the old 3.8 (8 and 7) aga"
+}
