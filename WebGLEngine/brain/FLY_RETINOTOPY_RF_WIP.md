@@ -7124,3 +7124,29 @@ The check held: SHARP PLAIN's 243 settings are Part 174's bit for bit.
 **EXPECTATIONS GRADED: 14 of 17 on the likely side** (two more were set at 50 %: TM9 the least miss on edges, no; TM9's grating as measured, yes). **Wrong:** BETTER (40), GROWTHS FIT (10), SILENCE KEPT (55).
 
 **WHAT FOLLOWS.** `fly-lplc2-slow-inputs`: the raw filters under LPLC2, where the one detector that answers edges as T5 does has never been tried, with THREE's constant given a longer grid. The tail is a question of how far the cell sees and stays named there.
+
+## Part 177. TM9'S SLOW FILTER UNDER LPLC2, REGISTERED (2026-12-31; backlog `fly-lplc2-slow-inputs`; before its code and before any run)
+
+Keith: "Yes, start the slow-filters round".
+
+**WHY.** Part 176: detectors made of T5's measured inputs fit the partial growths and fail everything else, and none answers a moving edge as T5 does. Read beside the round, TM9 with the paper's RAW filters does (a miss of 6.4). It was never walked under LPLC2.
+
+**HOW THE INDICATOR IS COUNTED, SAID FIRST.** The paper imaged each input with GCaMP6f. Its raw times still hold that indicator's own slowness (about 350 ms); its corrected times have it divided out. A real detector does not see the indicator, so the corrected times are the right ones in principle. But the correction leaves Tm9 with 17 ms and a fit of R2 0.27, against 0.89 for Tm1 and Tm2: for Tm9 alone the corrected number is close to no number. So there are two states here:
+- **RAW**: every input's raw times, as read beside Part 176. Its physics is doubtful, and it is the one that matched.
+- **MIXED**: Tm1 and Tm2 corrected, and only Tm9 raw (462 ms). It replaces the one number that is badly known by an upper bound for it.
+
+**THE DETECTORS**, all as Part 175's code: **TM9 RAW, TM9 MIXED, THREE RAW, THREE MIXED**. (TM1 is left out: its raw edges miss by 54.) THREE's constant is chosen for each state on T5's edges, as before, now from 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3 and 1, since Part 176 ended at the low end of its grid.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all of Parts 151 to 176, with the edges and gratings of TM9 RAW and of THREE RAW at the constant 0.01. **Not seen:** MIXED at anything, THREE RAW at another constant, and any of the four under LPLC2.
+
+**THE READINGS** are Part 175's to the letter: EDGES (AS MEASURED at 10 or less), GRATINGS (0.5 to 1.5 Hz), the drive's slopes; then Part 173's fit with PLAIN, BEND and TIRE to the partial growths and the three slow speeds together, and its hold-outs. Twelve arms. **THE BEST ARM** is the least joint miss; it **STANDS** on the six demands; it is **BETTER** under Part 176's **7.67**.
+
+**THE CHECKS (nothing is written unless all hold).** TM9 RAW's edges and gratings, and THREE RAW's edges at 0.01, are Part 176's bit for bit; SHARP PLAIN, walked again, gives Part 174's 243 rows bit for bit; every cell answers the growing disc; every reading is finite.
+
+**THE VERDICT.** `SLOW: EDGES <four, with THREE's constants> <words>; GRATINGS <four> Hz <words>; <each arm: setting, growths, speeds>; BEST <arm> <six words> <STANDS | DOES NOT STAND>, <BETTER | NOT BETTER> than Part 176's 7.67`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** A detector AS MEASURED on edges is BETTER: T5's own edge curve is the thing to build on. It is AS MEASURED and no better: answering edges like T5 does not give LPLC2's calcium, and the fault is in how the cell sums or in the leak after it; the detectors are then left alone. MIXED does as well as RAW: the doubtful physics is not needed. SILENCE LOST again in THREE: its division is what answers the ignored patterns.
+
+**EXPECTATIONS.** EDGES AS MEASURED: TM9 RAW 100 % (seen), TM9 MIXED 30 %, THREE RAW 10 %, THREE MIXED 10 %. THREE's constant at the low end of the longer grid in either state 45 %. GRATINGS AS MEASURED: TM9 MIXED 35 %. The best arm is a THREE 60 %, MIXED 55 %, BETTER 35 %. In it: GROWTHS FIT 40 %, SPEEDS FIT 20 %, FAST PEAKS FORETOLD 20 %, WHOLE FORETOLD 30 %, SILENCE KEPT 45 %, TIMING KEPT 8 %. STANDS 2 %. TM9 RAW's best joint miss is under TM9's 11.09 of Part 176: 55 %.
+
+**The code, after this is committed:** `brain/lplc2Slow.mjs`, `brain/lplc2Slow-selfcheck.mjs`, and `tools/ship/takeLplc2Slow.mjs [--write | --read]`, which writes `brain/lplc2SlowRun.json` once.
