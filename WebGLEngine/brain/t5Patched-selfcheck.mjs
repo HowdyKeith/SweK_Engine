@@ -2,6 +2,8 @@
 //
 // It holds: the registered numbers; that a patched cell keeps Arenz's field and gives, through the project's own filters, the voltage peaks the figure's fit has; the ceiling by hand and its absence; the HOLD by hand; the seventeen numbers of the fly;
 // MET and each way to fail it; the sets, the verdict, what goes under LPLC2 and the report; the file read from outside; the committed runs; every export.
+//
+// SABOTAGED in scratch worktrees (2026-12-31): 64 breaks (54 of the library, 3 of the ceiling, 7 of the HOLD and its walks) beside four UNBROKEN controls. First 62 red; a silent flash's HOLD and the middle cell's choice went through, 4b and 8b were made to ask, and all 64 are red by name, the controls green.
 "use strict";
 import fs from "node:fs";
 import * as N from "./lplc2Inputs.mjs";
@@ -35,7 +37,7 @@ part("4", () => {
     const arr = { X: "Tm9", Y: "Tm1", Z: "Tm9", state: "control" }, p = { a: 1, m: 2, i: 1.5, r: 0.3 }, laid = T.laid193(pw, arr, r), got = T.numbers193((c) => T.volts193(laid[c], p), r.fit, r);
     const by = (ms) => { const s = pw.control[`FLASH 4 ${ms}`]; let top = 0, held = 0; for (let j = 5; j < 56; j++) { const y = s.Tm9.map((_, k) => { const e = s.Tm9[k][j - 5] + 2 * s.Tm1[k][j], g = 1.5 * s.Tm9[k][j + 5]; return (e - 0.3 * g) / (1 + e + g); }), t = Math.max(...y); if (t > top) { top = t; held = (y[ms / 5 - 3] + y[ms / 5 - 2] + y[ms / 5 - 1] + y[ms / 5]) / 4 / t; } } return held; };
     ok("4 the HOLD by hand, the last four readings the bar is on over the peak at the best place", near(got[15], by(160)) && near(got[16], by(320)) && got[15] > 0 && got[15] < 1 && js(got.slice(0, 15)) === js(T.numbers193((c) => T.volts193(laid[c], p), V.fit)), `${got[15].toFixed(3)}, ${got[16].toFixed(3)}`);
-    ok("4b a silent detector has no HOLD", T.numbers193((c) => T.volts193(laid[c], { a: 0, m: 0, i: 1, r: 1 }), ["HOLD 4 160"], r) === null && T.numbers193(() => ({ n: 81, places: 1, v: new Float64Array(81) }), ["HOLD 4 160"], { ...r, ref: "HOLD 4 160" }) === null);
+    ok("4b a silent detector has no HOLD", T.numbers193((c) => T.volts193(laid[c], { a: 0, m: 0, i: 1, r: 1 }), ["HOLD 4 160"], r) === null && T.numbers193((c) => ({ n: 81, places: 1, v: new Float64Array(81).fill(c === r.ref ? 1 : 0) }), ["HOLD 4 160"], r) === null);
 });
 part("5", () => {
     const h = [0.5, 0.9, 0.7, 0.8].map((x, i) => ({ cell: i, hold: x })), f = Q.fly199(passing, flash, { times: { 160: h, 320: [{ hold: 0.6 }] } }), [a, b] = f.slice(15), sd = Math.sqrt((0.225 ** 2 + 0.175 ** 2 + 0.025 ** 2 + 0.075 ** 2) / 3);
@@ -57,7 +59,7 @@ part("7", () => {
 part("8", () => {
     const run = sets((arr, i) => ({ score: 1 + i / 100, fit: low, p: { a: i, m: 1, i: 1, r: 0 } }), (arr, i) => ({ score: 0.4 + (40 - i) / 100, fit: put(16, 0), held: inn, p: { a: 100 + i, m: 1, i: 1, r: 0 } })), u = Q.under199(run, table, tm.cells, ff, fh), first = (list, mid) => Q.best199(list.filter((x) => x.arr.Y === mid));
     ok("8 what goes under LPLC2: the set's best with each middle cell, on its own filters", u.goes === "PATCHED" && js(u.table) === js(mine) && u.detectors.map((d) => d.name).join() === "T5 TM2 REFITTED,T5 TM4 REFITTED,T5 TM1 REFITTED" && u.detectors.every((d) => { const x = first(run.sets.PATCHED, d.mid); return d.p === x.p && d.plain === x.arr && ["X", "Y", "Z"].every((k) => d.arr[k] === `${x.arr[k]} control` && u.filters[d.arr[k]].K === tm.cells[x.arr[k]].K) && d.power === 2; }) && js(Object.keys(u.filters).sort()) === js([...new Set(u.detectors.flatMap((d) => [d.arr.X, d.arr.Y, d.arr.Z]))].sort()));
-    const other = sets(() => ({ score: 1, held: bad12 }), (arr, i) => ({ score: arr.state === "mixed" && arr.X === "Tm9" && arr.Z === "Tm1" ? 0.5 : 0.6 + i / 100 })), v = Q.under199(other, table, tm.cells, ff, fh); ok("8b imaged ones read each cell in its own state", v.goes === "IMAGED" && v.table === table && js(v.detectors[0].arr) === js({ X: "Tm9 raw", Y: "Tm2 control", Z: "Tm1 control", state: "mixed" }) && v.filters["Tm9 raw"] === table.raw.Tm9 && v.filters["Tm2 control"] === table.control.Tm2);
+    const other = sets(() => ({ score: 1, held: bad12 }), (arr, i) => ({ score: arr.state === "mixed" && arr.X === "Tm9" && arr.Z === "Tm1" ? 0.5 : 0.6 + i / 100 })), v = Q.under199(other, table, tm.cells, ff, fh); ok("8b imaged ones read each cell in its own state", v.goes === "IMAGED" && v.table === table && js(v.detectors[0].arr) === js({ X: "Tm9 raw", Y: "Tm2 control", Z: "Tm1 control", state: "mixed" }) && v.filters["Tm9 raw"] === table.raw.Tm9 && v.filters["Tm2 control"] === table.control.Tm2 && Q.under199(sets((arr) => ({ score: arr.X === "Tm1" && arr.Y === "Tm2" ? 0.1 : 0.9 }), () => ({ held: bad12 })), table, tm.cells, ff, fh).detectors[2].plain.Y === "Tm1");
     const raw = Q.under199(sets(() => ({ score: 1, held: bad12 }), (arr) => ({ score: arr.state === "raw" ? 0.5 : 0.9 })), table, tm.cells, ff, fh); ok("8c raw ones are raw, and nothing goes when nothing is MET", raw.detectors.every((d) => d.arr.Y === `${d.mid} raw`) && raw.filters["Tm2 raw"] === table.raw.Tm2 && Q.under199(sets(() => ({ held: bad12 }), () => ({ held: bad12 })), table, tm.cells, ff, fh) === null);
 });
 const say = { appears: read("klapoetke2017FigED4.json").staticPct, ...X.fly171(read("klapoetke2017FigED3.json")) };
