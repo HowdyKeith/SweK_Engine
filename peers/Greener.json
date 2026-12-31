@@ -6,9 +6,11 @@
  "cpu": "Intel(R) Core(TM) i7-6850K CPU @ 3.60GHz",
  "gpu": true,
  "platform": "win32",
- "doing": null,
- "since": "2026-12-31T02:45:06.003Z",
- "seen": "2026-12-31T02:57:45.785Z",
+ "doing": {
+  "job": "gate-enginecardrun-d87a5388-tqw2wu"
+ },
+ "since": "2026-12-31T03:00:28.002Z",
+ "seen": "2026-12-31T03:00:28.002Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
