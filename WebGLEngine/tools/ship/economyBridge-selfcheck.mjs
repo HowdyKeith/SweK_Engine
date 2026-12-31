@@ -2,6 +2,7 @@
 // This is the first bridge whose failure mode is DAMAGING A THIRD-PARTY SYSTEM. The checks are about what it
 // refuses, not what it returns.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 import { prose } from "./sourceScan.mjs";
 import { createRequire } from "node:module";
@@ -48,7 +49,7 @@ const allows = (p) => B.ALLOWED.some((re) => re.test(p));
        "an empty census would render as 'no ships in the band', which is a claim about their world rather than about ours not reaching it");
     ok("a changed /api/ships shape refuses rather than censusing nothing", /did not return an array/.test(src));
 
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("server.js dispatches it", /economyBridge\.owns\(req\.url\)/.test(srv) && /economyBridge\.handle\(/.test(srv));
 
     const page = path.join(ENG, "economy.html");

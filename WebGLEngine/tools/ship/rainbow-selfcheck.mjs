@@ -16,6 +16,7 @@
 //
 // Run: node tools/ship/rainbow-selfcheck.mjs
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import { waterIndex, bowRay, airy, bowTerms, oneDrop, sunBlur, bowTable, bowTableSteps, readBow, dropBands, rainShare, outsideTerm, eyeXYZ, bowGain, withBow, bowTexels, edgeFade, SKY_OVER_SUN } from "../../render/rainbow.mjs";
 import { singleScattering, buildTransmittanceLUT, transmittance, EARTH } from "../../render/atmosphere.mjs";
@@ -181,7 +182,7 @@ console.log("\n6. how bright, and the pieces the drawing uses");
     ok("the game's switch: off touches nothing; on, a bow in rain by day only; off again clears it", off === 0 && untouched && on > 0 && dry === 0 && after === 0 && night === 0 && sky.bowGain === 0 && seen[0] === seen.filter(Boolean).at(-1));
 }
 {
-    const src = fs.readFileSync(new URL("../../main.js", import.meta.url), "utf8"), sets = src.split("\n").filter((l) => /^\s*window\.weather\s*=/.test(l));
+    const src = mainText(), sets = src.split("\n").filter((l) => /^\s*window\.weather\s*=/.test(l));
     ok("main.js builds window.weather once and adds to it (a second whole replacement took rain(), pin() and this switch away)", sets.length === 1 && /=\s*window\.weather\s*\|\|/.test(sets[0]) && /rainbow\(on = true\)/.test(src) && /gameRainbow\.frame\(skyRenderer, weatherSystem\)/.test(src), `${sets.length} assignment`);
 }
 console.log(fails ? `\n[rainbow-selfcheck] ${fails} of ${n} FAILED` : `\n[rainbow-selfcheck] all ${n} passed`);

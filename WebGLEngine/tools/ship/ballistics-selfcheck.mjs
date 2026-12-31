@@ -14,6 +14,7 @@
 //
 // Run: node tools/ship/ballistics-selfcheck.mjs
 
+import { mainText } from "./mainText.mjs";
 import { GRAVITY, MIN_RANGE, launchAngles, maxRange, maxRangeDrag, reachable, positionAt, flightTime, apex,
          stepShell, flyShell, solveElevation, leadMoving, FUSE, fuseFires } from "../../physics/ballistics.mjs";
 import { leadIntercept } from "../../physics/predict/predict.js";
@@ -240,7 +241,7 @@ const DEG = 180 / Math.PI;
     ok(/import \{ solve \} from ["']\.\.\/math\/inverseSolve\.mjs["']/.test(noComments(read("physics/ballistics.mjs"))),
         "it solves the drag case with math/inverseSolve.mjs rather than writing a second solver");
     ok(!/function solveLinear|function jacobian/.test(src), "and declares no solver of its own");
-    const mainQ = noComments(read("main.js")), mainC = codeOnly(read("main.js"));
+    const mainQ = noComments(mainText()), mainC = codeOnly(mainText());
     ok(/import \{[^}]*launchAngles[^}]*\} from ["']\.\/physics\/ballistics\.mjs["']/.test(mainQ), "main.js imports it");
     ok(/window\.shells\s*=/.test(mainC), "and exposes window.shells");
     ok(/solveElevation|launchAngles/.test(mainC), "with the launch solution reachable from a console");

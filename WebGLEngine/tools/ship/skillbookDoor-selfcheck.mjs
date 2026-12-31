@@ -21,6 +21,7 @@
 // offer the model button without saying whether a model is actually there. The v3398 checks above are left
 // EXACTLY as they were and still pass -- the mock path is unchanged, and that is the claim.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -47,7 +48,7 @@ const call = (url) => new Promise((res) => bridge.handle({ url }, {}, { sendJson
         nope.ok === false && nope.error === "no-such-route",
         "a bridge that quietly returned 200 for a route it does not serve would make a typo look like an " +
         "empty result");
-    const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("!! the bridge is REQUIRED and DISPATCHED in server.js, so the page can actually reach it",
         /require\("\.\/skillbookBridge\.js"\)/.test(server) && /skillbookBridge\.owns\(req\.url\)/.test(server),
         "a bridge nobody dispatches is a module with a front door painted on");
@@ -139,7 +140,7 @@ const call = (url) => new Promise((res) => bridge.handle({ url }, {}, { sendJson
 {
     const src = fs.readFileSync(path.join(ENG, "ai-bridge", "skillbookBridge.js"), "utf8");
     const page = fs.readFileSync(path.join(ENG, "skillbook.html"), "utf8");
-    const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 
     const bogus = await call("/skill/trial?device=kerr&caller=bogus");
     ok("an unknown proposer is refused BY NAME with the list of the ones that exist",

@@ -17,6 +17,7 @@
 //
 // Run: node tools/ship/liquefy-selfcheck.mjs
 
+import { mainText } from "./mainText.mjs";
 import { closestT2, distToSegment2, closestT3, distToSegment3, distToLine2, DEGENERATE } from "../../math/segment.mjs";
 import { makeField, stampStroke, decayField, peakDisplacement, isQuiet, displacementAt, warp, QUIET_PX }
     from "../../render/liquefyModel.mjs";
@@ -287,8 +288,8 @@ function H_band(H, r) { let n = 0; for (let y = 0; y < H; y++) if (Math.abs(y + 
     ok(/stampStroke\(\s*this\.field\s*,\s*this\._last\[0\]/.test(dom),
         "pointermove stamps from the LAST position to the new one -- the segment, not the point");
 
-    const mainQ = noComments(read("main.js"));
-    const main = codeOnly(read("main.js"));
+    const mainQ = noComments(mainText());
+    const main = codeOnly(mainText());
     ok(/import\s*\{[^}]*liquefyElement[^}]*\}\s*from\s*["']\.\/ui\/domLiquefy\.js["']/.test(mainQ),
         "main.js imports liquefyElement from ui/domLiquefy.js");
     ok(/window\.domFx\s*=/.test(main) && /liquefy\s*:/.test(main), "and hangs liquefy off the same window.domFx as disintegrate");

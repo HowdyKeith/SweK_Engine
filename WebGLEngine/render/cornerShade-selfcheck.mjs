@@ -12,6 +12,7 @@
 //
 // NOT HERE: a real graphics card (software drawing), and the look over real hills (pictures were taken of the real page).
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
@@ -134,7 +135,7 @@ ok("...and so are the sky and a face right in front of you with the sky behind i
 console.log("\n4. a headset");
 ok("each eye has its own lens: the floor stays as it is in both, and the corner gets the same shade as on a screen", r.eyes.every((e) => e.past > 20000 && e.dark === 0 && e.bins.slice(0, 6).every((v, i) => Math.abs(v - r.mono.bins[i]) < 0.05)) && r.mono.bins[0] > 0.2, `${r.eyes.map((e) => `${e.dark} of ${e.past} floor pixels, ${f2(e.bins.slice(0, 5))}`).join("; ")}; on a screen ${f2(r.mono.bins.slice(0, 5))}`);
 ok("...and what stands at the rim of one eye's picture lays no shade on the other's, right beside it", r.seam.near > 100 && r.seam.across === 0, `${r.seam.across} pixels; the two differ in distance along ${r.seam.near} of 240 rows`);
-console.log("\n5. *** BLOOM OFF ***"); const main = codeOnly(fs.readFileSync(path.join(ENG, "main.js"), "utf8")), start = main.indexOf("const _phOn = "), last = main.slice(start, main.indexOf("tvOverlay.render(tvWall", start));
+console.log("\n5. *** BLOOM OFF ***"); const main = codeOnly(mainText(path.join(ENG, "main.js"))), start = main.indexOf("const _phOn = "), last = main.slice(start, main.indexOf("tvOverlay.render(tvWall", start));
 ok("!! *** the frame reaches the screen with Bloom off, as it looks without the glow ***", r.bloom.off > 40 && r.bloom.same && r.bloom.differ > 1000, `mean brightness ${r.bloom.off.toFixed(0)} of 255, ${r.bloom.on.toFixed(0)} with the glow`);
 ok("...and the engine sends every frame through the last pass, whichever effects are on", last.length > 500 && (last.match(/bloomPass\.apply\(\)/g) || []).length === 4 && !/_enabled/.test(last));
 console.log(`\ncornerShade-selfcheck: ${fails ? fails + " FAILURE(S)" : "all checks pass"}`);

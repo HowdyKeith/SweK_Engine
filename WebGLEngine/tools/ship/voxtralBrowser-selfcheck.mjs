@@ -21,6 +21,7 @@
 // estimateWallClock to refuse to hand back a bare number without the hardware attached, and requires
 // MEASURED_HERE to keep saying out loud that no transcription was ever run where this was built.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -428,7 +429,7 @@ console.log("\n9. *** THE INSTALL BRIDGE: STAGES OUTSIDE THE TREE, VERIFIES BEFO
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
 
     // The routes exist, and the page can live without them.
-    const srv = noComments(fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8"));
+    const srv = noComments(bridgeText(path.join(ENG, "ai-bridge", "server.js")));
     for (const r of ["/voxtral/status", "/voxtral/install", "/voxtral/engine/"]) {
         ok("   server.js routes " + r, srv.includes(r));
     }

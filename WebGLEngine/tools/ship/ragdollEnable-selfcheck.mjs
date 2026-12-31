@@ -21,6 +21,7 @@
 // FIXED WITHOUT GUESSING IS THE REACHABILITY: a toggle, so "does this look right?" is answerable by somebody
 // looking rather than by somebody who knows a line exists.
 
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,7 +32,7 @@ const ROOT = path.resolve(HERE, "..", "..");
 let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
 
-const mainRaw = fs.readFileSync(path.join(ROOT, "main.js"), "utf8");
+const mainRaw = mainText(path.join(ROOT, "main.js"));
 const mainCode = codeOnly(mainRaw);
 const integ = fs.readFileSync(path.join(ROOT, "simulation", "RagdollIntegration.js"), "utf8");
 

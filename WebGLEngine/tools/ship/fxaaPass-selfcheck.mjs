@@ -20,6 +20,7 @@
 // section 3 asserts the output must measurably differ from the pure input colour, or the shader is not doing
 // the one thing FXAA exists to do.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import { SECURE_HOST } from "./webgpuHarness.mjs";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import http from "node:http";
@@ -239,7 +240,7 @@ async function main() {
 
     sec("6. *** WIRED INTO THE REAL ENGINE, NOT JUST BUILT: main.js's ACTUAL COMPOSITE CHAIN ***");
     {
-        const mainSrc = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+        const mainSrc = mainText(path.join(ENG, "main.js"));
         ok("main.js imports FxaaPass from render/fxaaPass.js", /import\s*\{\s*FxaaPass\s*\}\s*from\s*"\.\/render\/fxaaPass\.js"/.test(mainSrc));
         ok("fxaaPass is constructed (new FxaaPass(gl, ...))", /fxaaPass\s*=\s*new FxaaPass\(/.test(mainSrc));
         ok("fxaaPass is resized alongside bloom/phosphor on canvas resize", /fxaaPass\.resize\(canvas\.width,\s*canvas\.height\)/.test(mainSrc));

@@ -17,6 +17,7 @@
 // was WRONG ABOUT WHICH FRAME IT WAS ON for nineteen of them. Sections 4 and 5 hold those apart, because a
 // round that conflated them would have shipped "frame-accurate" on the strength of a repeatability result.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import * as V from "../../render/videoFrames.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -295,7 +296,7 @@ console.log("\n7. *** THE PLAN IS PURE, WHICH IS WHERE THE WORD REPRODUCIBLE IS 
 // =============================================================================================================
 console.log("\n8. *** THE ENGINE CALLS IT, and the source-text reach is named as source text ***");
 {
-    const src = fs.readFileSync(path.join(ROOT, "main.js"), "utf8");
+    const src = mainText(path.join(ROOT, "main.js"));
     ok("main.js imports the module", /from\s+"\.\/render\/videoFrames\.mjs"/.test(src));
     ok("window.videoFrames offers open / run / check / close",
         /\bopen\s*\(url/.test(src) && /async run\s*\(/.test(src) && /async check\s*\(/.test(src) && /close\(\)/.test(src));

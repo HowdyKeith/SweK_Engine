@@ -15,6 +15,7 @@
 // mistake away from being a "delete my work" button, and the running folder is exactly where a tree that has
 // been edited in place keeps changes that exist nowhere else -- this session found several such differences on
 // Keith's box. So the checks below are about what it must NEVER do.
+import { bridgeText } from "./bridgeText.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import os from "node:os";
@@ -194,7 +195,7 @@ console.log("cloneSource-selfcheck -- the way IN, and what it must never overwri
 // ---- 5. IT IS REACHABLE ------------------------------------------------------------------------------------
 {
     console.log("\n5. THERE IS A DOOR, WHICH IS THE WHOLE POINT");
-    const server = ["server.js", "routes/github.js"].map((f) => fs.readFileSync(path.join(ENG, "ai-bridge", f), "utf8")).join("\n");   // 2026-12-24 -- the GitHub routes are in a file of their own
+    const server = [bridgeText(), fs.readFileSync(path.join(ENG, "ai-bridge", "routes", "github.js"), "utf8")].join("\n");   // 2026-12-24 -- the GitHub routes are in a file of their own
     const panel = fs.readFileSync(path.join(ENG, "ui", "githubPanel.js"), "utf8");
     ok("!! the route is dispatched",
         /"\/github\/clone-source"/.test(server) && /cloneEngineSource/.test(server),
@@ -221,7 +222,7 @@ console.log("cloneSource-selfcheck -- the way IN, and what it must never overwri
 {
     console.log("\n6. WHICH BRANCH -- THE QUESTION THAT WAS NEVER ASKED");
     const src = fs.readFileSync(path.join(ENG, "ai-bridge", "githubBridge.js"), "utf8");
-    const server = ["server.js", "routes/github.js"].map((f) => fs.readFileSync(path.join(ENG, "ai-bridge", f), "utf8")).join("\n");   // 2026-12-24 -- the GitHub routes are in a file of their own
+    const server = [bridgeText(), fs.readFileSync(path.join(ENG, "ai-bridge", "routes", "github.js"), "utf8")].join("\n");   // 2026-12-24 -- the GitHub routes are in a file of their own
     const panel = fs.readFileSync(path.join(ENG, "ui", "githubPanel.js"), "utf8");
 
     // *** THIS LINE WAS PINNED TO A LOCAL VARIABLE'S NAME AND WENT RED WHEN THAT NAME CHANGED. *** v4148 renamed

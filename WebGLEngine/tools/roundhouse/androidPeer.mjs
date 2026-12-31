@@ -58,6 +58,7 @@
 // now requires stating what it is made of. That is the same ratchet as the catalog: coverage enforced, not
 // assumed.
 
+import { bridgeText } from "../ship/bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -200,7 +201,7 @@ export function wgslBannedCalls(wgslSource) {
 // only thing item 4 asks about. Same lesson as v2918's thermal basin: a detector scoped wider than its question
 // finds its own noise. The probe now reads only the lines that resolve a Downloads directory.
 export function downloadsPathFacts(root = ENGINE_ROOT) {
-    const src = fs.readFileSync(path.join(root, "ai-bridge", "server.js"), "utf8");
+    const src = bridgeText(path.join(root, "ai-bridge", "server.js"));
     const joins = (src.match(/path\.join\((?:home|os\.homedir\(\)|require\("os"\)\.homedir\(\))\s*,\s*"Downloads"\)/g) || []).length;
     const dlLines = src.split("\n").filter((ln) => /["']Downloads["']/.test(ln));
     const downloadsAndroidAware = dlLines.some((ln) => /termux|emulated\/0|storage\/downloads/i.test(ln));

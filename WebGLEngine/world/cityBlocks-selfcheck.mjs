@@ -7,6 +7,7 @@
 //
 // NOT HERE: how it looks (tried by hand in the engine page; openPages.mjs --demos opens both demos), and a city of downloaded models.
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -83,7 +84,7 @@ console.log("\n3. *** BUILT IN THE ENGINE'S WORLD ***");
 
 console.log("\n5. *** THE ENGINE USES IT ***");
 {
-    const pack = codeOnly(fs.readFileSync(path.join(ENG, "ui/cityPack.js"), "utf8")), main = codeOnly(fs.readFileSync(path.join(ENG, "main.js"), "utf8"));
+    const pack = codeOnly(fs.readFileSync(path.join(ENG, "ui/cityPack.js"), "utf8")), main = codeOnly(mainText(path.join(ENG, "main.js")));
     ok("the city command plans, lays and clears it with this file, on an endless floor of grass", /cityPlan\(/.test(pack) && /layCity\(/.test(pack) && /_blocks\.unbuild\(\); _lift\(\)/.test(pack) && /floorVoxel: VOXEL\.GRASS, endless: true/.test(pack));
     ok("the page draws the far ground round a flat world only when its floor is endless", /_hillsShown = \(\) => farGround\.enabled && \(!world\.flat \|\| !!world\.flatFloor\?\.endless\)/.test(main));
 }

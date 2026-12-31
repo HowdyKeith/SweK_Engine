@@ -16,6 +16,7 @@
 // degradation contract are gated here; whether the real gateway returns these shapes is the
 // rig-side step, and section 6 states that limit rather than letting a green run imply it.
 "use strict";
+import { bridgeText } from "../tools/ship/bridgeText.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -152,7 +153,7 @@ console.log("\n6. THE WIRING -- OPT-IN, AND DEFAULTED TO EXACTLY THE OLD BEHAVIO
     // missing wire that is plainly there. So these match RAW source, and are written as FULL
     // STATEMENTS (`const x = require(...)`, not a bare mention) so a comment cannot satisfy them --
     // the same defect commentFalsePass names, avoided from the other side.
-    const srv = fs.readFileSync(path.join(HERE, "server.js"), "utf8");
+    const srv = bridgeText(path.join(HERE, "server.js"));
     ok("!! server.js requires the module -- an unwired reader is a second declaration nobody runs",
         /const\s+envoySolar\s*=\s*require\(["']\.\/envoySolar\.js["']\)/.test(srv),
         "the shape conservationReach caught at v3994: a module that exists, gates green, and is reached " +

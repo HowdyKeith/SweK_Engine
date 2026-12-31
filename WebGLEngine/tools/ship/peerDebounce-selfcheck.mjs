@@ -17,6 +17,7 @@
 // UNKNOWN IS NOT UNCHANGED: a peer reporting NO version is NEVER skipped -- the one case where remembering would
 // be guessing, and the peer most likely to be an old build worth pulling from.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -78,7 +79,7 @@ const ok = (l, c, n) => { console.log("  " + (c ? "PASS" : "FAIL") + "  " + l + 
 
 // ---- 2. THE SHIPPED CODE CARRIES THAT RULE, AND THE OLD GLOBAL DEBOUNCE IS STILL THERE ---------------------
 {
-    const src = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const src = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("the per-peer memory exists and is keyed on identity, not URL alone",
         codeHas(src, /_peerSeen/) && codeHas(src, /\(p\.caps && p\.caps\.id\) \|\| p\.url/),
         "one physical box answers on its LAN IP, its tunnel URL and every Hyper-V adapter -- keying on URL would " +
@@ -112,7 +113,7 @@ const ok = (l, c, n) => { console.log("  " + (c ? "PASS" : "FAIL") + "  " + l + 
 
 // ---- 3. AND IT CHANGES NOTHING ABOUT WHAT A PULL DOES -----------------------------------------------------
 {
-    const src = noComments(fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8"));
+    const src = noComments(bridgeText(path.join(ENG, "ai-bridge", "server.js")));
     ok("pullNewestPeer is still handed the peer list and still decides on its own",
         /pullNewestPeer\(toCheck\)/.test(src),
         "the debounce narrows WHO is asked and touches neither the comparison nor the pull. A round that also " +

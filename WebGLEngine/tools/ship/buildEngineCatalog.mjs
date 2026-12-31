@@ -32,6 +32,7 @@
 // actually broken, is the kind of "helpful" edit that turns one verified fix into two unverified ones.
 // ---------------------------------------------------------------------------------------------------------------
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -168,7 +169,7 @@ export function parseDemoModes(src) {
 }
 
 function main() {
-    const mainJs = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const mainJs = mainText(path.join(ENG, "main.js"));
     const demos = parseDemoModes(mainJs);
     if (demos === null) {
         console.error("[engineCatalog] could not find DEMO_MODES in main.js -- catalog NOT written (a parse failure must not silently produce an empty list)");

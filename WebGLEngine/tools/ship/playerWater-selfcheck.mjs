@@ -81,6 +81,7 @@
 // built: read as SOLID, the sky becomes stone and the body cannot move at all. 1 RED became 2.
 //
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -466,7 +467,7 @@ ok("the CONTROLLER has no swim state and no water drag -- in CODE, not in prose"
 // inside the round that names it. sourceScan's prose() strips the markers and collapses the wrapping, so
 // the needle is the SENTENCE and not the line it currently sits on.
 ok("!! and the intent WAS swimming, which main.js says in prose and nothing implements",
-   /you swim into a blue void with no ground under the water/.test(prose(src("main.js")))
+   /you swim into a blue void with no ground under the water/.test(prose(mainText()))
    && R.proseIntendedSwimming === true,
    "the v465 comment beside renderer.skipWater -- about drawing the lakebed, with no swim state on the "
    + "collision side that could ever have reached it");

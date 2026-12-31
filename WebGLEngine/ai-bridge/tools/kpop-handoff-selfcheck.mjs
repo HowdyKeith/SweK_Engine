@@ -9,6 +9,7 @@
 // indistinguishable from "the flag is three days old".
 // v4824: section 4 reads the record after a 20 ms settle -- a successor's read, not a same-millisecond one (Windows' mtime
 // led Date.now() by 1 ms in the v4823 rig verify). The negative-age refusal in kpopHandoff.js is unchanged.
+import { bridgeText } from "../../tools/ship/bridgeText.mjs";
 import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
@@ -100,7 +101,7 @@ console.log("\n4. THE RECORD ROUND-TRIPS, AND IT IS ONE-SHOT");
 // ---------------------------------------------------------------------------
 console.log("\n5. THE LIVENESS SIGNAL IS THE SENTINEL THE ENGINE ALREADY USES");
 {
-    const src = fs.readFileSync(path.join(HERE, "..", "server.js"), "utf8");
+    const src = bridgeText(path.join(HERE, "..", "server.js"));
     ok("server.js still decides liveness from the sentinel file", /Listener_Alive\.txt/.test(src) && /_kpopAlive/.test(src),
         "<tmp>/KPopListener/Listener_Alive.txt, freshened by the listener, alive if touched within 45s");
     // *** MY FIRST VERSION OF THIS CHECK MATCHED THE SOURCE FOR "Listener_Alive" AND FAILED ON ITS OWN HEADER,
@@ -125,7 +126,7 @@ console.log("\n5. THE LIVENESS SIGNAL IS THE SENTINEL THE ENGINE ALREADY USES");
 console.log("\n6. BOTH ENDS ARE WIRED -- A DECISION NOBODY CALLS IS THE MODULE-WITH-NO-CALLER THIS PROJECT REFUSES");
 {
     const sys = fs.readFileSync(path.join(HERE, "..", "sysadminBridge.js"), "utf8");
-    const srv = fs.readFileSync(path.join(HERE, "..", "server.js"), "utf8");
+    const srv = bridgeText(path.join(HERE, "..", "server.js"));
     ok("!! the OLD server records the fact before it steps aside", /recordBeforeHandoff\(/.test(sys),
         "beside swek_superseded.flag, which is the last moment the answer is knowable");
     ok("!! the SUCCESSOR reads it, decides, and CONSUMES it",

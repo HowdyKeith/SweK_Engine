@@ -13,10 +13,14 @@ import { heidler } from "../physics/discharge/heidler.mjs";
 export const KINDS = Object.freeze({
     fine: { label: "Fine", cover: 0.3, dark: 0, rain: 0, wind: 0.25, swell: 1, fog: [45, 230] }, cloudy: { label: "Cloudy", cover: 0.68, dark: 0.25, rain: 0, wind: 0.5, swell: 1.15, fog: [40, 190] },
     rain: { label: "Rain", cover: 0.88, dark: 0.5, rain: 0.6, wind: 0.7, swell: 1.3, fog: [25, 130] }, storm: { label: "Thunderstorm", cover: 1, dark: 0.75, rain: 1, wind: 1.25, swell: 1.6, fog: [22, 150] },
+    // 2026-12-30 -- for the real weather (world/townRealWeather.mjs), and to be picked. snow: how much of it falls; white: how much of it lies
+    snow: { label: "Snow", cover: 0.92, dark: 0.3, rain: 0, snow: 0.8, white: 1, mist: 0.6, wind: 0.35, swell: 1.1, fog: [18, 110] }, fog: { label: "Fog", cover: 0.8, dark: 0.35, rain: 0, mist: 1, wind: 0.12, swell: 0.9, fog: [4, 48] },
+    // 2026-12-30, the owner: "can a weather option be to rain fire and catch the town on fire?" It is only ever chosen by hand. fire: how much of it falls (world/townFire.mjs burns the town)
+    fire: { label: "Raining fire", cover: 0.95, dark: 0.5, rain: 0, fire: 1, wind: 0.6, swell: 1.2, fog: [24, 130] },
 });
 export const SOUND = 343, ETA = 1.7, SLOW = 550;
 /** The weather between two kinds: k 0 is the first and 1 the second, so that a change comes on and does not switch. */
-export const blend = (a, b, k) => ({ ...Object.fromEntries(["cover", "dark", "rain", "wind", "swell"].map((n) => [n, a[n] + (b[n] - a[n]) * k])), fog: a.fog.map((v, i) => v + (b.fog[i] - v) * k) });
+export const blend = (a, b, k) => ({ ...Object.fromEntries(["cover", "dark", "rain", "wind", "swell", "snow", "white", "fire", "mist"].map((n) => [n, (a[n] || 0) + ((b[n] || 0) - (a[n] || 0)) * k])), fog: a.fog.map((v, i) => v + (b.fog[i] - v) * k) });
 /** The wind now: a mean with gusts on it, never still and never backwards. */
 export const gust = (wind, t) => wind * (1 + 0.45 * Math.sin(t * 0.37) * Math.sin(t * 0.83 + 1) + 0.18 * Math.sin(t * 2.3));
 

@@ -18,6 +18,7 @@
 // declaration. It does not try to prove the dispatch is correct -- only that one exists, which is the difference
 // between a route that can work and a route that cannot.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,7 +41,7 @@ console.log("bridgeWiring-selfcheck -- a required bridge that is never called is
 // Keeping the analysis PER LINE removes the whole class: a line either starts with // or it does not, and no
 // regex ever spans a construct it does not understand. Prose still cannot masquerade as a call site, which was
 // the only thing the stripping was for.
-const raw = fs.readFileSync(SERVER, "utf8");
+const raw = bridgeText(SERVER);
 const lines = raw.split(/\r?\n/).filter((l) => !/^\s*\/\//.test(l));
 const code = lines.join("\n");
 

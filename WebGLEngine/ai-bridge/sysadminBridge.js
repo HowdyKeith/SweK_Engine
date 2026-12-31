@@ -1172,7 +1172,7 @@ function updateZipPath(){ const f = _bestOfferZip(); return f ? f.file : null; }
 function _fetchJson(url){
     return new Promise((resolve) => {
         try {
-            const rq = http.get(url, (r) => {
+            const rq = require(url.startsWith("https") ? "https" : "http").get(url, (r) => {   // 2026-12-30: `http` was named and never required, so no peer's zip ever had its hash checked
                 if (r.statusCode !== 200) { try { r.resume(); } catch {} return resolve(null); }
                 let body = ""; r.on("data", (d) => body += d);
                 r.on("end", () => { let j = null; try { j = JSON.parse(body); } catch {} resolve(j); });

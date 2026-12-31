@@ -34,6 +34,7 @@
 // improvement over silence and it is not the finished article, and saying so here is cheaper than somebody
 // later discovering the gate was satisfied by less than the rule asks for.
 
+import { bridgeText } from "./bridgeText.mjs";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -323,7 +324,7 @@ const SHOULD_REPORT = REPORTING.map((t) => t.rel);
 // ---- 4. THE PAGE, WHICH IS THE HALF THE LAW ACTUALLY ASKS FOR -----------------------------------------------------
 {
     const bridge = noComments(fs.readFileSync(path.join(ROOT, "ai-bridge", "toolsBridge.js"), "utf8"));
-    const server = noComments(fs.readFileSync(path.join(ROOT, "ai-bridge", "server.js"), "utf8"));
+    const server = noComments(bridgeText(path.join(ROOT, "ai-bridge", "server.js")));
     const page = fs.readFileSync(path.join(ROOT, "tools.html"), "utf8");
     const ui = fs.readFileSync(path.join(ROOT, "server.html"), "utf8");
 

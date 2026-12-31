@@ -13,6 +13,7 @@
 // SECTION 6 (the quality presets): Q1 FAST at native, Q2 setPreset never calling the hook, Q3 the hook unwired in main.js, Q4 startup applying
 //   the preset's upscaler (a hand-set switch overridden on reload) -> 2 red each.
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { runInEngineOrigin } from "../tools/ship/webgpuHarness.mjs";
@@ -142,7 +143,7 @@ console.log("\n4. EVERY RENDER PAGE, LOADED AND DRIVEN");
 
 console.log("\n5. THE MAIN ENGINE: A RENDER SCALE");
 {
-    const fs = await import("node:fs"), main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const fs = await import("node:fs"), main = mainText(path.join(ENG, "main.js"));
     let bad = null; try { U.renderScaleFor("fsr1"); } catch (e) { bad = e.message; }
     ok("  ENGINE_RENDER_SCALE: native 1, bilinear 2/3, frozen; anything else is refused by name", U.renderScaleFor("native") === 1 && U.renderScaleFor("bilinear") === 2 / 3 && Object.isFrozen(U.ENGINE_RENDER_SCALE) && /no "fsr1" mode -- native or bilinear/.test(bad || ""));
     ok("!! main.js mounts the switch as page 'engine' (bottom right, clear of its own chrome) with native and bilinear, FSR1 refused with its reason, and resize() multiplies the device pixel ratio by the scale",
@@ -179,7 +180,7 @@ console.log("\n6. THE QUALITY PRESETS AND THE ENGINE's SWITCH: ONE SETTING");
         Q.PRESETS.fast.upscaler === "bilinear" && ["balanced", "quality", "auto"].every((k) => Q.PRESETS[k].upscaler === "native") && Object.values(Q.PRESETS).every((p) => p.upscaler in U.ENGINE_RENDER_SCALE) &&
         calls.join() === "bilinear,native" && r1.applied.includes("upscaler") && r2.applied.includes("upscaler") && Q.PRESETS.fast.description.includes("2/3"));
     ok("  ...and with no hook the upscaler is reported pending, as bloom is, without asking for a reload", r3.pending.includes("upscaler (no hook registered)") && !r3.applied.includes("upscaler") && r3.requiresReload === false);
-    const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8"), boot = main.slice(main.indexOf("const startupCfg = qpMod.getPresetConfig();"), main.indexOf("const startupCfg = qpMod.getPresetConfig();") + 400);
+    const main = mainText(path.join(ENG, "main.js")), boot = main.slice(main.indexOf("const startupCfg = qpMod.getPresetConfig();"), main.indexOf("const startupCfg = qpMod.getPresetConfig();") + 400);
     ok("  main.js: the preset hook moves the engine's switch (window.__swekEngineUpscaler); swekQuality is the console's way in; and startup applies the preset's bloom but NOT its upscaler, so a hand-set switch survives a reload",
         /window\.__swekEngineUpscaler = mountUpscalerSwitch\(\{ page: "engine"/.test(main) && /setUpscaler: \(mode\) => \{ if \(window\.__swekEngineUpscaler\) window\.__swekEngineUpscaler\.set\(mode, \{ from: "quality-preset" \}\); \}/.test(main) &&
         /window\.swekQuality = \{ set: \(name\) => qpMod\.setPreset\(name, qualityHooks\)/.test(main) && boot.length > 100 && !/setUpscaler|__swekEngineUpscaler/.test(boot));

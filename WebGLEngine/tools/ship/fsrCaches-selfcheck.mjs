@@ -79,6 +79,7 @@
 //   engineTag, sourceBase, job, sha256File, buildManifest, DIR and REPO were exported and named by no gate
 //   (tree-wide 358 -> 363, all shapes 698 -> 705, both over their frozen 362 / 703); now 358 / 698 again.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -374,7 +375,7 @@ try {
 // ---------------------------------------------------------------------------------------------------------
 console.log("\n6. *** THE BRIDGE ROUTE, THE PAGE, AND WHERE IT IS LINKED ***");
 {
-    const srv = noComments(fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8"));
+    const srv = noComments(bridgeText(path.join(ENG, "ai-bridge", "server.js")));
     ok("!! ai-bridge/server.js forwards GET and POST /install/fsr-caches to fsrCaches.handleRoute",
        /\/install\/fsr-caches"[^\n]*GET[^\n]*POST/.test(srv) && /import\("\.\.\/tools\/ship\/fsrCaches\.mjs"\)\s*\.then\(\(m\) => m\.handleRoute\(req, res, \{ sendJson \}\)\)/.test(srv));
     const page = fs.readFileSync(path.join(ENG, FC.INSTALL_PAGE), "utf8");

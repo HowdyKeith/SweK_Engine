@@ -20,6 +20,7 @@
 // v3963 verified RED on exactly two lines (BACKLOG.md and TODO.md, which .gitignore withholds so no clone can
 // ever contain them) and GREEN once v3964's verify.mjs read that rule. That is what the chain is FOR, and it
 // found it on its first run.
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";   // v4016 -- section 8b builds real fixture trees to resolve a launcher name against
 import path from "node:path";
@@ -104,7 +105,7 @@ ok("!! ...and does NOT swallow a longer sibling segment", !chain.owns("/source-c
     "prefix matching made real pages unreachable at v3951; this is the segment rule");
 
 // ---- 5. it is actually wired into the server -----------------------------------------------------------------
-const server = noComments(fs.readFileSync(path.join(ROOT, "ai-bridge", "server.js"), "utf8"));
+const server = noComments(bridgeText(path.join(ROOT, "ai-bridge", "server.js")));
 // Pinned to the bridge's OWN NAME, which is the form bridgeCensus can see. The first cut dispatched through a
 // local `_chain` alias inside a lazy require, and the census went red -- "IMPORTED BUT NEVER ROUTED: dead code
 // carrying a route table" -- because it looks for `<bridgeName>.owns(`. This line then caught my own rewiring

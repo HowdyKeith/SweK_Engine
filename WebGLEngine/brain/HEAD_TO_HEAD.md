@@ -9722,3 +9722,24 @@ port at 3 poses of every cell.
 of NeDO's do not reproduce, and its medians move by about 4% between runs, so a difference under 10% would be reported as no difference.
 
 **Predictions.** Checks pass 88%. L-BFGS AHEAD on CHAIN 93%, on HEAP 90%, on CHAIN48 95%.
+
+## Round H197, RESULT (run 2026-12-30 on Greener, GeForce GTX 1080, i7-6850K, 318 s, card quiet) -- WEIGHED
+
+**VERDICT: L-BFGS AHEAD AT EQUAL TIME on CHAIN; on HEAP; on CHAIN48.** All five checks passed: the finished reference converged on 120 of 120 graded steps
+(H194's: 0%, 15%, 0%), and the card's network is within 7.0e-6 of the float64 port.
+
+| cell | NeDO's iterations | ms a step | median gap | L-BFGS's iterations in no more time | ms | median gap |
+|---|---|---|---|---|---|---|
+| CHAIN, 6 hinged | 5 / 10 / 20 | 4.20 / 8.03 / 16.60 | 0.045 / 0.026 / 0.0084 | 160 / 160 / 160 | 3.85 | 8.5e-13 |
+| HEAP, 6 loose | 5 / 10 / 20 | 3.99 / 7.87 / 16.02 | 0.029 / 0.0047 / 0.00047 | 160 / 160 / 160 | 2.01 | under 1e-13 |
+| CHAIN48, 48 hinged | 5 / 10 / 20 | 8.23 / 17.90 / 35.43 | 0.038 / 0.014 / 0.0049 | 80 / 160 / 160 | 7.06 / 15.81 | 5.0e-5 / 1.6e-7 |
+
+- **It is not close.** L-BFGS is nearer the exact answer by 750 times at the least favourable count (CHAIN48 at 5) and by ten orders on the six bodies, and
+  160, the most it was allowed, cost less than NeDO's 5 iterations on both six-body cells.
+- **Why the earlier rounds read otherwise.** H178, H187 and H191 gave both solvers the same number of iterations. One of NeDO's costs 0.8 ms on six bodies, nearly
+  all of it the trip to the card; one of L-BFGS's costs about 0.02 on the CPU. At equal iterations NeDO's step is the better one on hinges, and that stands.
+- **H194's question is answered**, for bodies up to 48 on this machine: NO on all three cells, now weighed. Its other readings stand as they were.
+- **What it does not say.** Nothing past 48 bodies: NeDO's step grows from 4.2 to 8.2 ms between 6 and 48 bodies while L-BFGS's iteration grows about fourfold,
+  so the distance narrows with size, and where it would close was not measured. Nothing about a GPU L-BFGS, or cloth (H192) or soft blocks (H193).
+
+**PREDICTIONS.** Checks pass 88% yes. CHAIN 93% yes, HEAP 90% yes, CHAIN48 95% yes. 4 of 4.

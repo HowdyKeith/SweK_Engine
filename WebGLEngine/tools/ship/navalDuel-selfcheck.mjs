@@ -15,6 +15,7 @@
 //
 // Run: node tools/ship/navalDuel-selfcheck.mjs
 
+import { mainText } from "./mainText.mjs";
 import { W_KEYS, F_KEYS, handWeights, untunedWeights, blindWeights, score, validateWeights,
          densityMap, huntMap, arcOptions, bestArc, chooseShot, _clearArcCache,
          UNKNOWN, MISS, HIT, SUNK } from "../../brain/navalPolicy.mjs";
@@ -187,7 +188,7 @@ let FLOOR = 0;
     ok(/import \{[^}]*launchAngles[^}]*\} from ["']\.\.\/physics\/ballistics\.mjs["']/.test(noComments(read("brain/navalPolicy.mjs"))),
         "the policy takes its dispersion from physics/ballistics.mjs rather than inventing a scatter model");
     ok(/csTacticsPolicy/.test(prose(read("brain/navalPolicy.mjs"))), "and says which existing policy shape it follows");
-    const mainQ = noComments(read("main.js")), mainC = codeOnly(read("main.js"));
+    const mainQ = noComments(mainText()), mainC = codeOnly(mainText());
     ok(/import \{[^}]*duel[^}]*\} from ["']\.\/brain\/navalDuel\.mjs["']/.test(mainQ), "main.js imports the duel");
     ok(/window\.naval\s*=/.test(mainC), "and exposes window.naval");
     ok(/handWeights|series/.test(mainC), "with the policies and a series runner reachable from a console");

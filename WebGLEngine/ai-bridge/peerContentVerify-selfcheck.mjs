@@ -17,6 +17,7 @@
 // against transferring the same bytes, and pure waste for somebody browsing a directory. The Grab asks; the
 // browser does not.
 
+import { bridgeText } from "../tools/ship/bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -80,7 +81,7 @@ fs.writeFileSync(path.join(dir, "sub", "b.bin"), Buffer.from("zzz"));
 
 // ---- 3. AN ABSENT HASH IS NOT A PASSING HASH ---------------------------------------------------------------------------
 {
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     // v3104: codeOnly DESYNCS on server.js and keeps only ~61% POSITIONALLY, so these match against RAW.
     ok("!! the Grab REFUSES an entry the peer could not hash",
         /if \(f\.hash === null\)/.test(srv) && /the peer could not hash it/.test(srv),

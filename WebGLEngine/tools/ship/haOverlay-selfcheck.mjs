@@ -16,6 +16,7 @@
 // the same as the thing happening: a wrong entity_id, a service that no-ops, an automation that reverts it, or
 // an offline device HA still holds a stale state for ALL return 200 with a cheerful body. A panel built on that
 // reports success while nothing in the house moved -- which is a control that cannot fail, in a house.
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import { prose } from "./sourceScan.mjs";
 import path from "node:path";
@@ -28,7 +29,7 @@ const ENG = path.join(HERE, "..", "..");
 const ha = require(path.join(ENG, "ai-bridge", "haBridge.js"));
 const src = fs.readFileSync(path.join(ENG, "ai-bridge", "haBridge.js"), "utf8");
 const idx = fs.readFileSync(path.join(ENG, "index.html"), "utf8");
-const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 
 let fails = 0;
 const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  ") + name + (detail ? "   " + detail : "")); if (!cond) fails++; };

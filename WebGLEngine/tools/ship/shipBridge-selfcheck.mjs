@@ -14,6 +14,7 @@
 // This gate never performs a real ship. It proves the refusals, and that the bridge DRIVES ship.mjs rather than
 // reimplementing it -- reimplementing would recreate the exact hole ship.mjs exists to close.
 
+import { bridgeText } from "./bridgeText.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -102,7 +103,7 @@ async function call(url) {
 
 // 7. registered
 {
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("server.js: requires shipBridge", /require\("\.\/shipBridge\.js"\)/.test(srv));
     ok("server.js: dispatches shipBridge.owns(req.url)", /shipBridge\.owns\(req\.url\)/.test(srv));
 }

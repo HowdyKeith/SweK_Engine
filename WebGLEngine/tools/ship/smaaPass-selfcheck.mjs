@@ -14,6 +14,7 @@
 //
 // SABOTAGE LOG: see the bottom of this file.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -105,7 +106,7 @@ await section(async () => {
 
 console.log("4. THE CHAIN (main.js and the GFX panel)");
 await section(() => {
-    const m = fs.readFileSync(path.join(ENG, "main.js"), "utf8"), g = fs.readFileSync(path.join(ENG, "ui", "graphicsSettings.js"), "utf8");
+    const m = mainText(path.join(ENG, "main.js")), g = fs.readFileSync(path.join(ENG, "ui", "graphicsSettings.js"), "utf8");
     ok("!! main.js builds the SMAA pass beside FXAA and resizes it with the canvas", /import \{ SmaaPass \} from "\.\/render\/smaaPass\.js";/.test(m) && /smaaPass = new SmaaPass\(gl, canvas\.width, canvas\.height\);/.test(m) && /if \(smaaPass\) smaaPass\.resize\(canvas\.width, canvas\.height\);/.test(m));
     ok("!! the anti-aliasing slot takes SMAA when its toggle is on, FXAA otherwise, and the chain composites into whichever it is", /smaaPass\.enabled = smaaPass\.ok && gfxSettings\.get\("smaa"\)/.test(m) && /const aaPass = smaaPass && smaaPass\.ok && smaaPass\.enabled \? smaaPass : fxaaPass;/.test(m) && /bloomPass\.outputFBO = aaPass\.inputFBO;/.test(m) && !/bloomPass\.outputFBO = fxaaPass\.inputFBO;/.test(m));
     ok("!! the GFX panel has an SMAA toggle, off by default, said to win over FXAA", /smaa:\s+false/.test(g) && /\["smaa",/.test(g) && /over FXAA|instead of FXAA/.test(g));

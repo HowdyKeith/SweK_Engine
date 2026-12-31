@@ -22,6 +22,7 @@
 //   window.streamer. A probe that reads a name which does not exist fails SILENTLY, which is the whole reason
 //   this check reads the manifest rather than trusting it.
 
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,7 +31,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENG = path.join(HERE, "..", "..");
 const qa = fs.readFileSync(path.join(ENG, "tools", "render-qa", "render-qa.mjs"), "utf8");
 const manifest = JSON.parse(fs.readFileSync(path.join(ENG, "tools", "render-qa", "manifest.json"), "utf8"));
-const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+const main = mainText(path.join(ENG, "main.js"));
 
 let fails = 0;
 const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  ") + name + (detail ? "   " + detail : "")); if (!cond) fails++; };

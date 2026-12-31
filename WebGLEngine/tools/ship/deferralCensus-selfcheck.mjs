@@ -165,8 +165,8 @@ sec("2. *** WHAT THE TREE DEFERS, COUNTED -- AND WHAT THIS REFUSES TO CALL IT **
         "census counting its own prose, which is the shape v4424 shipped when a round's census counted its " +
         "own changelog");
     ok("...and the shipped round notes are history, not a backlog",
-        C.counts.history > 40 && D.HISTORY_FILES.length === 2,
-        `${C.counts.history} hits sit inside a version note or in main.js / brain/brain.js, whose every line ` +
+        C.counts.history > 40 && D.HISTORY_FILES.filter((f) => !f.startsWith("main/")).length === 4 && D.NOTE_FILES.every((f) => D.HISTORY_FILES.includes(f)),
+        `${C.counts.history} hits sit inside a version note, in main.js / brain/brain.js or in docs/version-notes-*.md where the notes went on 2026-12-30, whose every line ` +
         "is a record of a round already shipped. A deferral written in a v4400 note is a fact about v4400");
 }
 

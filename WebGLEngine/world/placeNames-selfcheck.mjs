@@ -8,6 +8,7 @@
 //
 // NOT HERE: a real model (tried by hand with Dory; what it answered is quoted below as fixtures), and the look of the title.
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -116,7 +117,7 @@ const walk = async (route, { places = [big, other], ask = null, speed = 12, step
   ok("...and what it writes after that is not swapped in on the screen, but is the name from the next visit on", names.of(big).name === "Too Late"); }
 
 console.log("\n6. *** IN THE ENGINE ***");
-const main = codeOnly(fs.readFileSync(path.join(ENG, "main.js"), "utf8")), title = codeOnly(fs.readFileSync(path.join(ENG, "ui/placeTitle.mjs"), "utf8"));
+const main = codeOnly(mainText(path.join(ENG, "main.js"))), title = codeOnly(fs.readFileSync(path.join(ENG, "ui/placeTitle.mjs"), "utf8"));
 ok("the title is written as text, never as HTML", /name\.textContent = /.test(title) && /line\.textContent = /.test(title) && !/innerHTML|insertAdjacentHTML/.test(title));
 ok("the engine steps the guide on its own land only, not on a stage that hides it, and not behind the switch", ((i) => i > 0 && /if \(!placeNames\.on \|\| document\.hidden \|\| _stageHidesBackground\(\) \|\| skyRenderer\.mode\) return;\s*$/.test(main.slice(i - 200, i)))(main.indexOf("placeGuide.step(")));
 { const sent = [], keep = globalThis.fetch; globalThis.fetch = async (url, init) => { if (init?.body) sent.push(JSON.parse(init.body)); throw new Error("stand-in"); };

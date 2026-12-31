@@ -415,8 +415,8 @@ export const OUTOFSCOPE_ARRIVALS_SINCE_V4435 = Object.freeze([
     Object.freeze({ file: "camera/cameraBoom-selfcheck.mjs", at: "v4816",
         why: "the camera boom round (ab583367, merged at v4816): its stub camera sets _capsuleWorldBVH to () => null, so the "+
              "term is in CODE although the gate builds no BVH -- it switches camera.js's mesh path off to test the voxel sweep" }),
-    Object.freeze({ file: "main.js", at: "v4778",
-        why: "the Controller Lab, splat-walk and platform-carry wiring (a1ec407f, 078afe40, 5112cdc7) hands camera.setWorld a colliderBVH. It was in `denial` at v4435 for carrying item 10's version notes; the notes are still there, and code now answers first" }),
+    Object.freeze({ file: "main/demoModes.mjs", at: "v4778",
+        why: "(main.js until 2026-12-30, when its demos went to main/) the Controller Lab, splat-walk and platform-carry wiring (a1ec407f, 078afe40, 5112cdc7) hands camera.setWorld a colliderBVH. It was in `denial` at v4435 for carrying item 10's version notes; the notes are still there, and code now answers first" }),
     Object.freeze({ file: "simulation/BotManager.js", at: "v4778",
         why: "task #85 (61eabaa3): _botCapsuleBVH() reads world.colliderBVH and raycasts it for the bots' ground" }),
     Object.freeze({ file: "simulation/KaijuManager.js", at: "v4778",
@@ -475,7 +475,7 @@ export const BVH_AT_V4435 = Object.freeze({
         "camera/camera.js",
         "camera/cameraBoom-selfcheck.mjs",   // v4816 -- the boom gate stubs _capsuleWorldBVH; it builds none. Sabotage: dropped here 4 red, misnamed in the arrivals 1 red
         "fx/spritemesh/blueprint-selfcheck.mjs", "fx/spritemesh/blueprint.js",
-        "main.js",   // v4778 -- out of `denial` below: its code now carries a colliderBVH
+        "main/demoModes.mjs",   // main.js until 2026-12-30: the demos went there, and the term with them. v4778 -- out of `denial` below: its code now carries a colliderBVH
         // v4647q -- the collider-forge bridge at v4629 and its gate. Both carry the term in CODE and
         // both sit OUTSIDE physics/, render/ and world/, which is what this list is for.
         "mesh/colliderFromGLB.mjs",
@@ -537,7 +537,7 @@ export const BVH_AT_V4435 = Object.freeze({
     // One arrived: tools/ship/nextRounds.mjs's task #85 entry says the bot worlds expose _heightAt, "never
     // colliderBVH" -- an absence about bot worlds, stated in a string, and evidence for nothing about a tracer.
     denial: Object.freeze([
-        "brain/brain.js", "tools/ship/gateSweep.mjs", "tools/ship/krbnPaint-selfcheck.mjs",
+        "tools/ship/gateSweep.mjs", "tools/ship/krbnPaint-selfcheck.mjs", /* brain/brain.js was here until its notes went to docs/version-notes-brain.md, 2026-12-30 */
         "tools/ship/nextRounds.mjs",
     ]),
     // *** v4535 -- 12 -> 13, AND GOING TO LOOK FOUND THE FIELD'S NAME OVERSTATES WHAT IT HOLDS. ***

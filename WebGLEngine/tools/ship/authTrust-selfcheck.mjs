@@ -24,6 +24,7 @@
 // different facts: trusted decides what you can DO, session decides whether the unlock button has anything to
 // unlock. Collapsing them is how this started.
 
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,7 +35,7 @@ const ROOT = path.resolve(HERE, "..", "..");
 let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
 
-const srvRaw = fs.readFileSync(path.join(ROOT, "ai-bridge", "server.js"), "utf8");
+const srvRaw = bridgeText(path.join(ROOT, "ai-bridge", "server.js"));
 const srv = noComments(srvRaw);
 const pageRaw = fs.readFileSync(path.join(ROOT, "server.html"), "utf8");
 const page = noComments(pageRaw);

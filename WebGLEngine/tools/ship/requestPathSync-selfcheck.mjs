@@ -28,6 +28,7 @@
 // there, and REPORT every other synchronous spawn by line so a new one on a hot path is visible the day it
 // lands rather than the day a rig grinds to a halt.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,7 +40,7 @@ const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "
 const say = (m) => console.log("  ----  " + m);
 
 const SERVER = path.join(ROOT, "ai-bridge", "server.js");
-const raw = fs.readFileSync(SERVER, "utf8");
+const raw = bridgeText(SERVER);
 // *** noComments, AND MY FIRST RUN PROVED WHY. The scan matched THREE hits in /system/stats and all three were
 // COMMENTS -- a stale one still describing the old sync call, plus the two I had just written to explain the
 // fix. PROSE-AS-CODE, in the gate built to catch a code defect, for the third time this session. It also

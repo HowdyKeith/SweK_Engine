@@ -18,6 +18,7 @@
 //
 // Section A reads the source, so the gate still says something on a box without a browser.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -37,7 +38,7 @@ const ok = (c, name, detail) => {
 const sec = (t) => console.log("\n" + t);
 
 const server = fs.readFileSync(path.join(ENG, "server.html"), "utf8");
-const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+const main = mainText(path.join(ENG, "main.js"));
 
 // ---------------------------------------------------------------------------------------------------------
 sec("A. THE BUTTON, THE DEEP LINK, THE CHOOSER, AND THE FILE PATH ARE ALL IN THE SOURCE");

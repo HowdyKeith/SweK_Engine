@@ -1,6 +1,7 @@
 // WebGLEngine/tools/ship/ssaoCompare-selfcheck.mjs -- v3369
 // *** THE PAGE EXISTS TO SUPPORT A DECISION AND MUST NOT MAKE ONE. *** Its facts are read off two shaders and
 // are checkable; its refusal to rank is the part that would rot first, so that is gated too.
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,7 +34,7 @@ ok("!! *** and bloomPass now holds its samples against the pixel's own PLANE, so
 
 ok("!! the status of each is stated, and they differ",
     /LIVE/.test(IMPLEMENTATIONS.bloom.status) && /ORPHAN/.test(IMPLEMENTATIONS.pass.status) &&
-    /BloomPass/.test(fs.readFileSync(path.join(ENG, "main.js"), "utf8")),
+    /BloomPass/.test(mainText(path.join(ENG, "main.js"))),
     "main.js imports BloomPass; SSAOPass has zero referrers and no gate. The report called SSAOPass PROVEN, " +
     "and nothing tests it");
 

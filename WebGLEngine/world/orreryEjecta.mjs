@@ -239,6 +239,7 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     // file behind it, and the gate reads that file to check the stand-in serves it byte for byte -- a real dependency: a move of the vendored box3d.js turns both red.
     "box3d": Object.freeze([
         "ai-bridge/doctorBridge.js",
+        "ai-bridge/routes/box3d.js",   // 2026-12-30: out of server.js, which still asks for it too
         "ai-bridge/server.js",
         "physics/backendRouting-selfcheck.mjs",
         "physics/box3d/box3dConformance-selfcheck.mjs",
@@ -370,7 +371,6 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
     ]),
     "htmx": Object.freeze([
         "ai-bridge/ensureHtmx.js",
-        "ai-bridge/server.js",
         "clients.html",
         "server.html",
         "tools/ship/artifactWeight.mjs",
@@ -472,7 +472,6 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "tools/ship/afterstrikeBomber-selfcheck.mjs",   // 2026-12-21: imports vendor/three to check the attacks' turned group
         "tools/ship/treeRead-selfcheck.mjs",
         "ai-bridge/ensureThree.js",
-        "ai-bridge/server.js",
         "aquarelle.html",
         "ascii-avatar.html",
         "ascii-object.html",
@@ -515,7 +514,7 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "krbn-rigged.html",
         "lbm3d-flow.html",
         "lbm3d-gpu.html",
-        "main.js",
+        "main/playing.mjs",   // 2026-12-30: main.js's own importing lines, moved
         "mpm3d.html",
         "physics/box3dMeshOverlay.js",
         "physics/fire/fireMesh.js",
@@ -668,7 +667,9 @@ export const DEPENDANTS_AT_V4410 = Object.freeze({
         "render/flyRealLook.mjs",
         // 2026-12-30 -- TWO ARRIVALS (recorded by me, not on Keith's direction): the page that shows your own town, house by house, and the gate of the town it draws.
         "my-town.html",
-        "tools/ship/townFromMap-selfcheck.mjs",
+        // 2026-12-30 (real weather, fire and ice in Avatar Town): by name, off the gate.
+        "tools/ship/townReact-selfcheck.mjs",
+        "tools/ship/townFromMap-selfcheck.mjs", "tools/ship/townVisit-selfcheck.mjs",
     ]),
     "three-webgpu": Object.freeze([
         // backlog #31/#49/#51 -- the AI-presence orb (krispuckett/murmur-web ported into tslSource.mjs) is a

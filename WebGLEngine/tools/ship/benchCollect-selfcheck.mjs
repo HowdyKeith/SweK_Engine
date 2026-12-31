@@ -18,6 +18,7 @@
 //   ONE OWNER FOR /bench/*. v2984 put /fleetbench/score INLINE in server.js; one round later the collector needed
 //   the same row shape, and there were briefly TWO implementations of "this box's score". The inline copy is
 //   gone and localRow() is the single owner, so a self row and a peer row cannot describe different things.
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,7 +29,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENG = path.join(HERE, "..", "..");
 const bc = require(path.join(ENG, "ai-bridge", "benchCollectBridge.js"));
 const fp = require(path.join(ENG, "ai-bridge", "fingerprintBridge.js"));
-const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 const src = fs.readFileSync(path.join(ENG, "ai-bridge", "benchCollectBridge.js"), "utf8");
 
 let fails = 0;

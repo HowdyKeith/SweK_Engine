@@ -18,6 +18,7 @@
 // quietly drifting into IMPLYING protection it does not have: a reassuring word, a dropped warning, a confirm
 // that renders once and scrolls away.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -39,7 +40,7 @@ const pageSrc = fs.readFileSync(path.join(ENG, "ws-scrcpy.html"), "utf8");
 // either from a comment discussing them -- so a warning deleted from the UI but still described in a comment
 // above it would keep this gate green while warning nobody. gateQuality named this line specifically.
 const pageCode = noComments(pageSrc);
-const serverSrc = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const serverSrc = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 
 // ---- 1. UPSTREAM FACTS RECORDED, LICENCE ACTUALLY READ, ALTERNATIVE ACTUALLY COMPARED -------------------------
 {

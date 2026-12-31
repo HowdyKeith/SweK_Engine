@@ -111,7 +111,7 @@ let _glbs = null;
 // denominator row); skip restored with the fixture still planted -> green; fixture removed -> green.
 function ignoredDownloadDirs(root = ENG) {
     let txt = ""; try { txt = fs.readFileSync(path.join(root, "..", ".gitignore"), "utf8"); } catch { return []; }
-    return txt.split(/\r?\n/).map((l) => l.trim()).map((l) => /^WebGLEngine\/(.+)\/\*$/.exec(l)).filter(Boolean)
+    return txt.split(/\r?\n/).map((l) => l.trim()).map((l) => /^WebGLEngine\/(.+?)\/\*?$/.exec(l)).filter(Boolean)
         .map((m) => path.join(root, ...m[1].split("/")));
 }
 function glbsOnDisk() {
@@ -121,7 +121,7 @@ function glbsOnDisk() {
         if (skipDirs.has(d)) return;
         let e; try { e = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
         for (const x of e) {
-            if (x.name === "node_modules" || x.name.startsWith(".")) continue;
+            if (x.name === "node_modules" || x.name === "asset_library" || x.name.startsWith(".")) continue;   // asset_library: the bridge fills it when it starts, with whoever's models
             const q = path.join(d, x.name);
             if (x.isDirectory()) walk(q); else if (x.name.endsWith(".glb")) out.push(q);
         }

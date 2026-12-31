@@ -8,6 +8,7 @@
 // SABOTAGE, 20, each in a copy, restored and compared by checksum, all red in the end: B1 to B5 the shader's film, hash, relief, glint, grass, B6 the page's sky upside down, B7 the eye at 3 m: section 1 | B8 walls, B9 water, B10 lava wet: WG5 | B11 the slopes, B12 the blocks never told, B13 always a little wet: WG4 and the ground's rows |
 //   B14, B20 the sky's two colours not told, B15 a pixel's angle ten times: the slope | B16 the page never pours, B18 the game never calls it | B17 a bow with no rain WAS 0 RED: its row is new since | B19 the spots left out too early WAS 0 RED at a line of 2 (1.85 off; the real shader is 0.54): the line is 1 since
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -127,7 +128,7 @@ try {
     const shot = async (q, bow) => { await at(q); if (!bow) await page.click("#on"); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); return pic(); }, [stoppedOn, stoppedOff, fallingOn, fallingOff] = [await shot("?still=1&wet=0.1&dry=1", true), await shot("?still=1&wet=0.1&dry=1", false), await shot("?still=1&wet=0.1", true), await shot("?still=1&wet=0.1", false)];
     ok("without rain there is no bow: the switch for it changes nothing then, and does while it rains", stoppedOn === stoppedOff && fallingOn !== fallingOff);
     ok("no page errors", errors.length === 0, errors.slice(0, 2).join(" | "));
-    const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const main = mainText(path.join(ENG, "main.js"));
     ok("the game wets its ground every frame after the weather, and weather.wetGround(false) turns it off", /renderer\.fogColor = weatherSystem\.horizonColor;\n\s+gameWet\.frame\(renderer, weatherSystem, dt, RAIN_OF\);/.test(main) && /wetGround\(on = true\) \{ return gameWet\.set\(on\); \}/.test(main) && WET.most === 0.2);
 } finally { await b.close(); srv.close(); }
 await done();

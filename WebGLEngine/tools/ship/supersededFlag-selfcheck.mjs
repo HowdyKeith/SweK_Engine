@@ -26,6 +26,7 @@
 // SweK_Run.bat's own comment states the rule this restores, and it was right the whole time: "calling a crash a
 // handoff hides it forever, while calling a handoff a crash only costs a confusing window."
 
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,7 +41,7 @@ const rd = (p) => { try { return fs.readFileSync(p, "utf8"); } catch { return ""
 const helper = rd(path.join(HERE, "swek_flag_fresh.bat"));
 const report = rd(path.join(HERE, "swek_exit_report.bat"));
 const runBat = rd(path.join(ROOT, "SweK_Run.bat"));
-const server = rd(path.join(ROOT, "ai-bridge", "server.js"));
+const server = bridgeText();
 
 // ---- 1. EVERY READER ASKS THE AGE, AND THEY AGREE ON THE NUMBER ---------------------------------------------------------
 {
@@ -109,7 +110,7 @@ const server = rd(path.join(ROOT, "ai-bridge", "server.js"));
 {
     const ask = rd(path.join(HERE, "swek_ask_exit.bat"));
     const launcher = rd(path.join(PROJ, "START_NODE_Engine.bat"));
-    const srv = rd(path.join(ROOT, "ai-bridge", "server.js"));
+    const srv = bridgeText();
 
     ok("!! *** the launcher ASKS the running server to exit before reaching for taskkill ***",
         /swek_ask_exit\.bat/.test(launcher) && /if "%ASKED_OK%"=="1" goto :engine_reaped/.test(launcher) &&

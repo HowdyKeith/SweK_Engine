@@ -14,6 +14,7 @@
 //
 // Run: node tools/ship/fetchProgress-selfcheck.mjs
 
+import { mainText } from "./mainText.mjs";
 import { totalIsComparable, progressEvent, validateProgress } from "../../net/fetchProgress.mjs";
 import { progressLine } from "../../ui/localModelRun.js";
 import { codeOnly, noComments, prose } from "./sourceScan.mjs";
@@ -136,12 +137,12 @@ const read = (rel) => fs.readFileSync(path.join(ENG, rel), "utf8");
     ok(/851|Content-Length counts compressed/.test(prose(read("net/fetchProgress.mjs"))),
         "and records the measurement rather than an adjective");
     // *** THE WIRING, BY STATEMENT AND CALL -- not by spotting the path in a string. ***
-    const m = noComments(read("main.js"));
+    const m = noComments(mainText());
     ok(/import\s*\{[^}]*\bfetchWithProgress\b[^}]*\}\s*from\s*["']\.\/net\/fetchProgress\.js["']/.test(m),
         "main.js imports fetchWithProgress by statement");
-    ok(/await\s+fetchWithProgress\s*\(/.test(codeOnly(read("main.js"))),
+    ok(/await\s+fetchWithProgress\s*\(/.test(codeOnly(mainText())),
         "*** and window.splat.load AWAITS it -- the loader that reported nothing now reports ***");
-    ok(!/const r = await fetch\(url, \{ cache: "no-store" \}\)/.test(codeOnly(read("main.js"))),
+    ok(!/const r = await fetch\(url, \{ cache: "no-store" \}\)/.test(codeOnly(mainText())),
         "and the bare fetch it replaced is GONE, not left beside it");
 }
 

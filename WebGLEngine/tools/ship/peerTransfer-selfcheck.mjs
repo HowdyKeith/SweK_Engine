@@ -25,6 +25,7 @@
 // below assert the SHAPE of the code and exercise the ARITHMETIC on fixtures. That is stated rather than
 // implied -- a gate that cannot run the thing it guards should say which half it is checking.
 
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,7 +36,7 @@ const ENG = path.resolve(HERE, "..", "..");
 let fails = 0;
 const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  ") + name + (detail ? "   " + detail : "")); if (!cond) fails++; };
 
-const raw = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const raw = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 // codeOnly blanks comments AND strings, which this file needs because its own header discusses every idiom it
 // checks. BUT ON server.js IT DESYNCS -- the documented limitation (a regex literal containing a quote) -- and
 // the desync is POSITIONAL: it finds the Grab patch and loses the Send patch forty lines later, keeping 61% of

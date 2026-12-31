@@ -15,6 +15,7 @@
 //   Three went 0 red or crashed unnamed on the first pass and each led to a change in the GATE: the swapped pin (the digests are now also written by hand on the pages, so a pin changed in the bridge alone goes red), the prototype keys (the row now catches a throw and names it), and a .deb mutant that was a syntax error. Two real defects in the BRIDGE were found by running the gate repeatedly: a flake where a destroyed write stream recreated the .part file after it was unlinked (the file is now removed after the stream closes), and a rename while the handle was still open, which fails on Windows (the stage now waits for close, not finish).
 // NOT CHECKED, said plainly: a real download from github.com, a real installer starting, a real adb install (none was run on this build box); and that the pinned binaries are SAFE (they were hashed, not audited).
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -32,7 +33,7 @@ console.log("appInstall-selfcheck -- pinned installers for Nectarlink and DuoDes
 
 const B = require_(path.join(ENG, "ai-bridge", "appInstallBridge.js"));
 const src = fs.readFileSync(path.join(ENG, "ai-bridge", "appInstallBridge.js"), "utf8"), code = src.replace(/^\s*\/\/.*$/gm, "");
-const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "swek-apps-"));
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -59,8 +60,10 @@ const restore = () => {};
 // ---- 1. THE TABLE ---------------------------------------------------------------------------------------------------
 {
     console.log("1. THE PINS");
-    const all = Object.values(B.APPS).flatMap((a) => a.assets.map((x) => ({ app: a, x })));
+    const all = [B.APPS.nectarlink, B.APPS.duodesk].flatMap((a) => a.assets.map((x) => ({ app: a, x })));
     ok("nine pinned assets (2 Nectarlink, 7 DuoDesk), each with a 64-hex SHA-256, a size and an https github.com release URL", all.length === 9 && all.every(({ x }) => /^[0-9a-f]{64}$/.test(x.sha256) && x.bytes > 1e6 && new RegExp("^https://github\\.com/[^/]+/[^/]+/releases/download/v[0-9.]+/" + x.name.replace(/[.+]/g, "\\$&") + "$").test(x.url)));
+    // 2026-12-30: TinyDroid and its four Android apps joined the table. Their pins and their page are held by tools/ship/tinydroid-selfcheck.mjs; an app in neither gate goes red here.
+    ok("the table holds these two, and TinyDroid with its four apps, and nothing that no gate reads", Object.keys(B.APPS).join() === "nectarlink,duodesk,tinydroid,termux,moonlight,homeassistant,jellyfin", Object.keys(B.APPS).join());
     ok("no two assets share a digest (a copy-paste pin would)", new Set(all.map(({ x }) => x.sha256)).size === 9);
     ok("the repos are the ones Keith named: thtbee/nectarlink and 0xCodez/DuoDesk", B.APPS.nectarlink.repo === "thtbee/nectarlink" && B.APPS.duodesk.repo === "0xCodez/DuoDesk" && all.every(({ app, x }) => x.url.includes("/" + app.repo + "/")));
     const pages = { nectarlink: fs.readFileSync(path.join(ENG, "nectarlink.html"), "utf8"), duodesk: fs.readFileSync(path.join(ENG, "duodesk.html"), "utf8") };

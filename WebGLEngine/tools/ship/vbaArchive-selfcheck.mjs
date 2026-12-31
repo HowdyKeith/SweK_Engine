@@ -24,6 +24,7 @@
 //   this tree's changelog and NOTES, not out of a directory listing of the archive -- which is exactly why the
 //   manifest carries `provisional: true` rather than a comment saying so, and why this gate asserts that flag
 //   is still set. When a real archive is scanned, the flag comes down and the markers come from its listing.
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -316,7 +317,7 @@ console.log("\n8. run-macro.vbs");
 // ---- 9. WIRING ---------------------------------------------------------------------------------------------
 console.log("\n9. wiring");
 {
-    const srv = read("ai-bridge/server.js");
+    const srv = bridgeText();
     const srvCode = codeOnly(srv);
     ok("!! the bridge is required in server.js", /require\("\.\/vbaArchiveBridge\.js"\)/.test(noComments(srv)));
     ok("!! and mounted", /vbaArchiveBridge\.owns\(req\.url\)/.test(srvCode));

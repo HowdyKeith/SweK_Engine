@@ -14,6 +14,7 @@
 //      different set of gates than the ship actually runs. A dashboard that disagrees with the gate is worse
 //      than no dashboard, because it is believed.
 
+import { bridgeText } from "./bridgeText.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -139,7 +140,7 @@ async function call(url) {
 
 // 8. registered in the server dispatch
 {
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("server.js: requires gatesBridge", /require\("\.\/gatesBridge\.js"\)/.test(srv));
     ok("server.js: dispatches gatesBridge.owns(req.url)", /gatesBridge\.owns\(req\.url\)/.test(srv));
 }

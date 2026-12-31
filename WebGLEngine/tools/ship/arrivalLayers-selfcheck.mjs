@@ -15,6 +15,7 @@
 // THE SCHEDULE IS GRADED AS ARITHMETIC. layersAt(y) is a pure function, so the bands are checked here directly
 // -- no browser, no GPU, no live ADS-B feed. The alternative, asserting that some function got called, is the
 // check that passes while the thing it describes is wrong.
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,7 +29,7 @@ const read = (p) => fs.readFileSync(path.join(ENG, p), "utf8");
 let fails = 0;
 const ok = (n, c, d) => { console.log((c ? "  PASS  " : "  FAIL  ") + n + (d ? "   " + d : "")); if (!c) fails++; };
 
-const main = read("main.js");
+const main = mainText();
 const arr = read("ui/arrivalLayers.js");
 // *** COMMENTS OUT, STRINGS IN -- AND GETTING THAT BACKWARDS COST A SECOND ROUND OF THIS GATE. *** The first
 // run failed both section-5 checks against the shipped, correct file: orbitPassLayer's header EXPLAINS why it

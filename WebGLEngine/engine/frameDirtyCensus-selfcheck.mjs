@@ -13,6 +13,7 @@
 //
 // Run: node engine/frameDirtyCensus-selfcheck.mjs   (exit 0 all-pass, 1 on any fail)
 
+import { mainText } from "../tools/ship/mainText.mjs";
 import { fileURLToPath } from "node:url";
 import { tickersIn, census, report, coveredIn, VERDICTS, ANIMATES, REACTIVE, INERT, UNEXAMINED, UNEXAMINED_BASELINE, UNGUARDED_BASELINE, STILL_UNGUARDED_REASON } from "./frameDirtyCensus.mjs";
 import { FrameDirty } from "./frameDirty.js";
@@ -26,7 +27,7 @@ let pass = 0, fail = 0;
 // reason cannot be read is most of the way to a red nobody opens, which is what tools/ship/registerDrift-selfcheck.mjs
 // exists to catch. The verdict is unchanged; only the stream is.
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log("  FAIL  " + m); } };
-const MAIN = readFileSync(fileURLToPath(new URL("../main.js", import.meta.url)), "utf8");
+const MAIN = mainText();
 
 // 1) THE EXTRACTION IS MECHANICAL, so it cannot go stale the way a maintained list would.
 {

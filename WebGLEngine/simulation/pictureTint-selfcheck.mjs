@@ -10,6 +10,7 @@
 // SABOTAGES (2026-12-24), each red here: a night or a rain that takes green away; no night; a rain that switches on; hue-rotate back; an hour counted apart from the sun; setting the hour, pausing it or its speed not handed to the sun; a level that
 // holds the hour but not the sun, or never lets go; a new array every time; tints added up; a tint that stays after leaving the water; the engine not handing it over.
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -81,7 +82,7 @@ console.log("\n3. who tints, and how it reaches the picture");
     PictureTint.set("b", TINT.rain); const two = PictureTint.current(), both = tintColor([1, 1, 1], [two[0], two[1], two[2], 0]), by = [0, 1, 2].map((i) => (1 - TINT.night[i]) * (1 - TINT.rain[i])); PictureTint.set("a", null); PictureTint.set("b", null);
     ok("two tints take from what the other leaves, and taking both away leaves none", both.every((v, i) => Math.abs(v - by[i]) < 1e-12) && PictureTint.current() === NO_TINT);
     const swim = new SwimMode({ camera: { position: {}, _gravity: 0 }, ollamaLevelGen: null }); swim._saved = {}; swim._enterSubmergedPhysics(); const wet = PictureTint.get("submerged"); swim._exitWater(); ok("going under water tints the picture, and coming out ends it", wet && wet.every((v, i) => v === TINT.underwater[i]) && PictureTint.get("submerged") === null);
-    const main = codeOnly(read("../main.js"));
+    const main = codeOnly(mainText());
     ok("the engine gives this clock the sun, and hands the tint to the last draw of the frame", /new DayNightCycle\(\{ sun: weatherSystem, ollamaLevelGen \}\)/.test(main) && /bloomPass\.tintAway = PictureTint\.current\(\)/.test(main));
 }
 console.log(`\npictureTint-selfcheck: ${fails ? fails + " FAILURE(S)" : "all checks pass"}`);

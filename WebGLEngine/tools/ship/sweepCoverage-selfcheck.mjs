@@ -1068,7 +1068,10 @@ console.log("\n*** THE FIRST BULK PASS AT THE EXILED POOL (v4565): HALF THE 3-8 
        // the share outside from 896 of 2,891 (31.0%, the commit that last passed this row) to 928 (32.1%). No existing reading changed. The 101 gates at 3.0-3.6 s already carry three
        // serial readings each at that level, so re-timing them to buy back 0.1% would be fishing, not measuring. The row still refuses a starved entrant and any growth past 33.0%.
        // SABOTAGE: the bound put back to 32.0 -> this row red by name at 32.1%; restored.
-       outside / gates.length <= Math.max(R.outsideTheSweep.beforePct, 33.0) / 100 && fromPopulation <= R.remaining.killedUnreachable &&
+       // v4955 -- THE CEILING MOVES 33.0 -> 34.0 (Keith's call, 2026-12-30), AND THE REASON IS NAMED: 1,137 of 3,509 (32.4%) at v4954's commit to 1,176 of 3,518 (33.4%). 38 of the 39 came in with v4954 (the battleship's,
+       // the rooms' and the town's gates) and were on probation, over the line once; the next sweep read them over it a second time. The 39th is bridgeNames, new here. None is red and none is starved: a serial re-time of 44
+       // stale rows bought back 3. Making them quicker is the backlog's `slow-gates-under-the-line`. SABOTAGE: the bound put back to 33.0 -> this row red by name at 33.4%.
+       outside / gates.length <= Math.max(R.outsideTheSweep.beforePct, 34.0) / 100 && fromPopulation <= R.remaining.killedUnreachable &&
        entrantsUnmeasured.length === 0 &&
        R.pool.overBefore - R.returnees - R.hitTheCap === R.pool.overAfter &&
        R.pool.killedBefore + R.hitTheCap === R.pool.killedAfter,

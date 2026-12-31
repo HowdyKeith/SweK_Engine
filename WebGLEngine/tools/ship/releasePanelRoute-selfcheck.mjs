@@ -54,6 +54,7 @@
 //      -> exit=1, 1 red by name: recording before the release exists writes the OLD answer and reads as
 //         success, so the section asserts the ORDER of the four calls and not merely that all four happened.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -165,7 +166,7 @@ console.log("\n2. THE REFRESH REFUSES TO WRITE AWAY A RELEASE THE FLEET WAS RUNN
        "refreshReleases.mjs reads GITHUB_TOKEN from the environment; the rig's token lives in " +
        "~/.voxelbridge/github.json, which is what effTok() -- and so _apiReadPublic -- reads. Spawning the " +
        "script from the server would have sent an ANONYMOUS request at 60/hour");
-    const srv = ["server.js", "routes/github.js"].map((f) => fs.readFileSync(path.join(ROOT, "ai-bridge", f), "utf8")).join("\n");   // 2026-12-24 -- the GitHub routes are in a file of their own
+    const srv = [bridgeText(), fs.readFileSync(path.join(ROOT, "ai-bridge", "routes", "github.js"), "utf8")].join("\n");   // 2026-12-24 -- the GitHub routes are in a file of their own
     ok("both routes are wired in the server", /\/github\/ledger\/refresh/.test(srv) && /\/github\/ledger\/check/.test(srv),
        "refresh (POST) and check (GET)");
 }

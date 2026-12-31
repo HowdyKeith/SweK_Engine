@@ -16,6 +16,7 @@
 // of printing a clean sweep of no pages. A filter that silently matched nothing and reported success would be
 // the worst possible outcome here, because a green QA run is exactly what someone would act on.
 
+import { bridgeText } from "./bridgeText.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { codeOnly } from "./sourceScan.mjs";
 import path from "node:path";
@@ -28,7 +29,7 @@ let fails = 0;
 const ok = (name, cond, detail) => { console.log((cond ? "  PASS  " : "  FAIL  ") + name + (detail ? "   " + detail : "")); if (!cond) fails++; };
 
 const bridge = read("ai-bridge/renderQaBridge.js");
-const server = read("ai-bridge/server.js");
+const server = bridgeText();
 const page = read("server.html");
 const harness = read("tools/render-qa/render-qa.mjs");
 

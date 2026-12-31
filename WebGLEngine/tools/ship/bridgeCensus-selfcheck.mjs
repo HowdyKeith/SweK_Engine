@@ -17,6 +17,7 @@
 //   IS IT DISPATCHED?   requiring it is not routing to it -- that is one line apart and silently wrong.
 //   DOES owns() WORK?   a prefix it does not claim is a route nobody reaches; a lookalike it DOES claim is a
 //                       route it steals from another bridge.
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,7 +26,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENG = path.join(HERE, "..", "..");
-const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 
 // v3011 -- the UI-reachability ratchet. MAY SHRINK, MAY NEVER GROW.
 // TWO remain, and the second was UNCOVERED by v3021's rename rather than created by it:

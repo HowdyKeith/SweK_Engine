@@ -197,8 +197,9 @@ const against = (main) => (v) => preflight(v, {
 //    origin/main is read, and whatever comes back is a version or a reason that is TRUE of this tree.
 {
     const r = mainVersion();
-    const localBig = fs.statSync(path.join(ENG, "main.js")).size;
-    ok(localBig > 1024 * 1024, "this tree's main.js really is over the 1 MB default buffer -- the input reaches the branch",
+    // 2026-12-30: main.js is 0.6 MB since its notes and parts left it, so the big file is the notes themselves, read here through the same runner.
+    const localBig = gitRunner()(["show", "HEAD:WebGLEngine/docs/version-notes-engine.md"]).length;
+    ok(localBig > 1024 * 1024, "the runner that reads origin/main brings back a file over the 1 MB default buffer, whole",
        `${(localBig / 1048576).toFixed(1)} MB`);
     if (r.version) {
         ok(/^v\d+$/.test(r.version), "*** origin/main's version is READ, not defeated by its size ***", r.version);

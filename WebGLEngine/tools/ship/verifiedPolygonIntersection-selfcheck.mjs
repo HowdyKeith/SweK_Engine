@@ -22,6 +22,7 @@
 // succeeded, exact byte match) and every install script in this tree already shells out to curl for downloads
 // -- section 6 below re-derives that fix by running the real fetch, not by reading the code and trusting it.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -46,7 +47,7 @@ const bridgeSrc = fs.readFileSync(path.join(ENG, "ai-bridge", "verifiedPolygonIn
 // noComments and not codeOnly: the thing being asserted IS a string's contents, and codeOnly blanks strings.
 const bridgeCode = noComments(bridgeSrc);
 const pageSrc = fs.readFileSync(path.join(ENG, "vpi.html"), "utf8");
-const serverSrc = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const serverSrc = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 
 // ---- 1. UPSTREAM FACTS ARE RECORDED, AND THE LICENCE WAS ACTUALLY READ ---------------------------------------
 {

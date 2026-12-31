@@ -17,6 +17,7 @@
 // writing four at once is citing a gate that is not there, which would make the portfolio page confidently
 // unfalsifiable. Every kill path is checked against the filesystem here.
 
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,7 +27,7 @@ const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENG = path.join(HERE, "..", "..");
 const bridge = require(path.join(ENG, "ai-bridge", "crossArchBridge.js"));
-const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
 const html = fs.readFileSync(path.join(ENG, "server.html"), "utf8");
 const preds = fs.readFileSync(path.join(ENG, "predictions.html"), "utf8");
 

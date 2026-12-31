@@ -9,6 +9,7 @@
 // cube proves nothing about a 43-bone robot whose skinned and unskinned primitives are concatenated into one
 // 7,214-vertex list -- and the fact that started this round (no UVs) is a property of that file alone.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -198,7 +199,7 @@ const parsed = await GLBParser.parse(buf.buffer.slice(buf.byteOffset, buf.byteOf
 // ---- 9. THE DOOR, AND THE PURITY LINE IT IS ON THE OTHER SIDE OF ---------------------------------------------
 {
     console.log("\n9. WIRED, AND THE CANVAS STAYS OUT OF THE PURE MODULE");
-    const main = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const main = mainText(path.join(ENG, "main.js"));
     const rsk = fs.readFileSync(path.join(ENG, "tools", "export", "reskin.js"), "utf8");
     ok("!! window.swekReskin offers both routes", /window\.swekReskin\s*=/.test(main) &&
         /async colour\(/.test(main) && /async glyphs\(/.test(main));

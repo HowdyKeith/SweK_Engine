@@ -11,6 +11,7 @@
 // RESULT. /status reports availability as a boolean. This gate drives the real handler with a fake key in the
 // environment and asserts the key value appears in NO response.
 
+import { bridgeText } from "./bridgeText.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -115,7 +116,7 @@ async function call(url, method = "GET", body = null) {
 
 // 8. the bridge is registered in the server dispatch
 {
-    const srv = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     ok("server.js: requires roundhouseBridge", /require\("\.\/roundhouseBridge\.js"\)/.test(srv));
     ok("server.js: dispatches roundhouseBridge.owns(req.url)", /roundhouseBridge\.owns\(req\.url\)/.test(srv));
 }

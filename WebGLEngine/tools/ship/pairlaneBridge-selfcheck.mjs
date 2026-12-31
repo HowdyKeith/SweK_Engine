@@ -20,6 +20,7 @@
 // network. That is the check with a consequence outside this repository, so it is asserted against server.js
 // rather than trusted.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import os from "node:os";
@@ -143,7 +144,7 @@ console.log("pairlaneBridge-selfcheck -- who may start a transfer, and who may r
 // ---- 6. THE ROUTE IS LOCAL-ONLY, AND THAT IS THE CHECK WITH TEETH -----------------------------------------
 {
     console.log("\n6. *** A LAN-REACHABLE ROUTE HERE WOULD HAND EVERY PEER A FILE-EXFILTRATION BUTTON ***");
-    const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     const block = (server.match(/startsWith\("\/pairlane\/"\)[\s\S]{0,900}/) || [""])[0];
     ok("!! the pairlane routes are dispatched at all", block.length > 0);
     ok("!! *** ...behind _isTrustedReq, refusing 403 otherwise ***",
@@ -174,7 +175,7 @@ console.log("pairlaneBridge-selfcheck -- who may start a transfer, and who may r
 // against the KNOWN mesh before forwarding anything -- an unpaired URL must never be dialled.
 {
     console.log("\n7. *** THE MAC-PEER RELAY: TWO TRUST LEVELS, AND NEITHER COLLAPSES INTO THE OTHER ***");
-    const server = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8");
+    const server = bridgeText(path.join(ENG, "ai-bridge", "server.js"));
     const peerExecBlock = (server.match(/req\.url === "\/pairlane\/peer-exec"\)[\s\S]{0,500}/) || [""])[0];
     const relayBlock = (server.match(/req\.url === "\/pairlane\/relay"\)[\s\S]{0,1100}/) || [""])[0];
 

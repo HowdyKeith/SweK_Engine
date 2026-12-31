@@ -17,6 +17,7 @@
 // careful edits -- and v3202, where a scripted sweep deleted 61 live modules, is why that does not happen in the
 // same round as the diagnosis. The ratchet below is what keeps it from being forgotten.
 
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -176,7 +177,7 @@ const guarded = (page.match(/(?:guardedTick|swekTick)\(/g) || []).length;
 
 // ---- 4. THE PAGE COMES FIRST (v3271) --------------------------------------------------------------------------------------
 {
-    const srv = fs.readFileSync(path.join(ROOT, "ai-bridge", "server.js"), "utf8");
+    const srv = bridgeText(path.join(ROOT, "ai-bridge", "server.js"));
 
     // v3272 -- the assertion moved with the code: the deferral no longer tests _pageSettledAt directly and the
     // message no longer says "has not finished loading", because BOTH WERE THE THING THAT WAS WRONG.
@@ -222,7 +223,7 @@ const guarded = (page.match(/(?:guardedTick|swekTick)\(/g) || []).length;
 
 // ---- 5. WHICH HANDLER IS SLOW (v3275) --------------------------------------------------------------------------------
 {
-    const srv2 = fs.readFileSync(path.join(ROOT, "ai-bridge", "server.js"), "utf8");
+    const srv2 = bridgeText(path.join(ROOT, "ai-bridge", "server.js"));
 
     ok("!! *** the server times its own requests and names the slow routes ***",
         /_timeRequest\(req, res\)/.test(srv2) && /\[slow\] " \+ key/.test(srv2) && /\/sys\/slow/.test(srv2),
@@ -244,7 +245,7 @@ const guarded = (page.match(/(?:guardedTick|swekTick)\(/g) || []).length;
 
 // ---- 6. THE EMPTY TABLE WAS THE FINDING (v3276) ------------------------------------------------------------------------
 {
-    const srv3 = fs.readFileSync(path.join(ROOT, "ai-bridge", "server.js"), "utf8");
+    const srv3 = bridgeText(path.join(ROOT, "ai-bridge", "server.js"));
 
     ok("!! *** the cap was raised BECAUSE the slow table came back empty ***",
         /installFetchCap\(12\)/.test(page) && /routes":\[\]|came back EMPTY/.test(page),
@@ -266,7 +267,7 @@ const guarded = (page.match(/(?:guardedTick|swekTick)\(/g) || []).length;
 
 // ---- 7. EVENT-LOOP LAG NAMES WHAT THE SLOW TABLE COULD ONLY IMPLY (v3277) ------------------------------------------------
 {
-    const srv4 = fs.readFileSync(path.join(ROOT, "ai-bridge", "server.js"), "utf8");
+    const srv4 = bridgeText(path.join(ROOT, "ai-bridge", "server.js"));
 
     ok("!! *** the server samples its own event-loop lag ***",
         /LAG_TICK_MS = 100/.test(srv4) && /event loop blocked/.test(srv4) && /\/sys\/lag/.test(srv4),
@@ -303,7 +304,7 @@ const guarded = (page.match(/(?:guardedTick|swekTick)\(/g) || []).length;
 
 // ---- 8. WHICH PERIODIC CALLBACK BLOCKS (v3278) ----------------------------------------------------------------------------
 {
-    const srv5 = fs.readFileSync(path.join(ROOT, "ai-bridge", "server.js"), "utf8");
+    const srv5 = bridgeText(path.join(ROOT, "ai-bridge", "server.js"));
 
     ok("!! *** setInterval is wrapped so a blocking callback is named by its REGISTRATION SITE ***",
         /_timerBlame/.test(srv5) && /\/sys\/blame/.test(srv5) && /new Error\(\)\.stack/.test(srv5),

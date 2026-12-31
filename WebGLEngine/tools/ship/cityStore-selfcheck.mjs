@@ -5,6 +5,7 @@
 // The gate for ai-bridge/cityStore.js: real places kept on this computer. Everything is asked of a stand-in for the internet; the real hosts are never asked.
 // NOT GRADED: that opencities.dev, the Overpass servers or Nominatim are up, or what they send.
 "use strict";
+import { bridgeText } from "./bridgeText.mjs";
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import http from "node:http"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
 const { createCityStore, mayFetch, townAsk, townQuery, FRESH } = createRequire(import.meta.url)("../../ai-bridge/cityStore.js"), ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 let failed = 0;
@@ -41,6 +42,6 @@ try {
     const srv = http.createServer((q, w) => { if (!s.route(q, w)) { w.writeHead(404); w.end("none"); } }); await new Promise((f) => srv.listen(0, "127.0.0.1", f)); const B = `http://127.0.0.1:${srv.address().port}/city/`, get = async (p) => { const x = await fetch(B + p); return [x.status, await x.text()]; };
     const [f1, f2, f3, f4, f5] = [await get("file?u=" + encodeURIComponent(P + "us/x/scene.json")), await get("file?u=http://127.0.0.1/"), await get("town?lat=43.7034&lon=-72.2886&half=1500"), await get("town"), await get("other")]; srv.close(); srv.closeAllConnections?.();
     ok("the routes answer: a file, a refusal, a town, a town of nowhere, and what is not theirs is left alone", f1.join() === '200,{"a":2}' && f2[0] === 400 && f3[0] === 200 && f4[0] === 400 && f5.join() === "404,none", JSON.stringify([f1, f2, f4, f5]).slice(0, 300));
-    const srvText = fs.readFileSync(path.join(ENG, "ai-bridge", "server.js"), "utf8"); ok("*** the server lets only the owner at them, before anything is done ***", /req\.url\.startsWith\("\/city\/"\)\) \{ if \(!_isOwner\(req\)\) \{[^}]*\}, 403\); return; \} if \(cityStore\.route\(req, res\)\) return; \}/.test(srvText));
+    const srvText = bridgeText(path.join(ENG, "ai-bridge", "server.js")); ok("*** the server lets only the owner at them, before anything is done ***", /req\.url\.startsWith\("\/city\/"\)\) \{ if \(!_isOwner\(req\)\) \{[^}]*\}, 403\); return; \} if \(cityStore\.route\(req, res\)\) return; \}/.test(srvText));
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 console.log(failed ? `cityStore-selfcheck: ${failed} FAILED` : "cityStore-selfcheck: all checks pass"); process.exit(failed ? 1 : 0);

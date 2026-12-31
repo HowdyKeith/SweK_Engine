@@ -40,6 +40,7 @@
 // between the second and third is a command-line argument. I had written "the canvas context" into the
 // module's header as the cause; the gate measured "adapter" and the header was corrected to match.
 "use strict";
+import { mainText } from "../tools/ship/mainText.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import http from "node:http";
@@ -129,14 +130,14 @@ let stillUnreached = [];
                     : `${FD.REACH_ARRIVALS_SINCE_V4407.length} entries, ${arrivals.length} distinct modules`);
     const arrivalsReached = arrivals.filter((m) => R.seen.has(path.join(ENG, m)));
     ok("...and the reach grew by exactly what the module records, arrival by named arrival",
-       R.seen.size === FD.MAIN_REACH_AFTER_V4407 + arrivals.length &&
+       R.seen.size === FD.MAIN_REACH_AFTER_V4407 - FD.REACH_ONLY_QUOTED.length + FD.REACH_OUT_OF_MAIN.length + arrivals.length && FD.REACH_OUT_OF_MAIN.every((m) => R.seen.has(path.join(ENG, m))) && FD.REACH_ONLY_QUOTED.every((m) => !R.seen.has(path.join(ENG, m))) &&
        FD.MAIN_REACH_BEFORE_V4407 < FD.MAIN_REACH_AFTER_V4407 &&
        arrivalsReached.length === arrivals.length &&
        FD.REACH_ARRIVALS_SINCE_V4407.every((a) => a.why) &&
        FD.REACH_LOST_SINCE_V4407.length === 0,
        `${FD.MAIN_REACH_BEFORE_V4407} before v4407, ${FD.MAIN_REACH_AFTER_V4407} after, ${R.seen.size} now -- ` +
        `the door, the device, and what the device imports that nothing else on this path did, PLUS ` +
-       `${arrivals.length} arrivals since, each named with why: ${arrivals.join(", ")}. ` +
+       `${arrivals.length} arrivals since, each named with why: ${arrivals.join(", ")}. Less ${FD.REACH_ONLY_QUOTED.join(" and ")}, which only a comment had named, and ${FD.REACH_OUT_OF_MAIN.length} files that main.js's own lines moved into. ` +
        (FD.REACH_LOST_SINCE_V4407.length ? "LOST: " + FD.REACH_LOST_SINCE_V4407.join(", ") : "Nothing v4407 " +
        "reached has fallen out, which is the direction that would matter."));
     GR.table("the WebGPU/TSL population and whether the front door reaches it",
@@ -359,7 +360,7 @@ console.log("\n6. THE DOOR IS BROWSER-PURE, AND main.js NO LONGER ADVERTISES WHA
        `${doorReach.seen.size} modules reachable from the door: ${[...doorReach.seen].map(rel).join(", ")}` +
        (specs.length ? " -- OFFENDERS: " + specs.join("; ") : "") +
        ". v4400's first fix reached node:fs from a page and browserNodeGuard went red inside one verify");
-    const mj = fs.readFileSync(path.join(ENG, "main.js"), "utf8");
+    const mj = mainText(path.join(ENG, "main.js"));
     ok("main.js opens the door, and lazily, which is its own idiom",
        /await import\("\.\/gfx\/frontDoor\.mjs"\)/.test(mj) && /window\.gfx\s*=/.test(mj),
        "123 other await import() sites in this file; a dynamic import still counts as a route to moduleRefs");
@@ -426,4 +427,4 @@ console.log("unchecked here: WHETHER ANYTHING IS DRAWN. This round opens the dev
 //   Broken once, red by name: frontDoor.mjs "nst status = () => _opened" made "nst status = () => _opened && { ..._opened }".
 { const was = FD.status(), first = await FD.open(), kept = await FD.open(), told = FD.status(), next = await FD.open({ fresh: true });
   ok("status gives back what the door last answered, opening nothing itself: null before the first open, the same answer after it, the new one after a fresh open", was === null && told === first && kept === first && next !== first && FD.status() === next && first.ready === true, `answered by ${first.backend}`); }
-process.exit(fails ? 1 : 0);
+process.exitCode = fails ? 1 : 0;   // no process.exit(): the reach passes a computed door to wasm (wasmDoors-selfcheck)

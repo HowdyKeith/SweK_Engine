@@ -16,6 +16,7 @@
 // files, and ten name-uses in the live tree were seen only by the private one -- every one from a `//` comment.
 // It is gone; that file imports the shared definition now. THIS GATE IS WHAT MAKES THE SHARED ONE HOLD.
 "use strict";
+import { mainText } from "./mainText.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -343,7 +344,7 @@ console.log("\n11. noComments against the look-back algorithm it replaced (v4896
     const treeBad = picked.filter((f) => { const t = fs.readFileSync(f, "utf8"); return noComments(t) !== reference(t); });
     ok("!! ...and on a slice of the tree: every 40th source file, compared byte for byte",
        picked.length > 50 && treeBad.length === 0, `${picked.length} files` + (treeBad.length ? `, DIFFER: ${treeBad.slice(0, 3).map((f) => path.relative(ENG, f).replace(/\\/g, "/")).join(", ")}` : ", all equal"));
-    const big = fs.readFileSync(path.join(ENG, "main.js"), "utf8"), t0 = Date.now(); noComments(big); const ms = Date.now() - t0;
+    const big = mainText(path.join(ENG, "main.js")), t0 = Date.now(); noComments(big); const ms = Date.now() - t0;
     console.log(`  ----  noComments over main.js (${(big.length / 1e6).toFixed(1)} MB): ${ms} ms -- the look-back version read 632 ms; reported, not gated, because a box's clock is not a property of the code`);
 }
 
