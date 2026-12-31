@@ -7150,3 +7150,30 @@ Keith: "Yes, start the slow-filters round".
 **EXPECTATIONS.** EDGES AS MEASURED: TM9 RAW 100 % (seen), TM9 MIXED 30 %, THREE RAW 10 %, THREE MIXED 10 %. THREE's constant at the low end of the longer grid in either state 45 %. GRATINGS AS MEASURED: TM9 MIXED 35 %. The best arm is a THREE 60 %, MIXED 55 %, BETTER 35 %. In it: GROWTHS FIT 40 %, SPEEDS FIT 20 %, FAST PEAKS FORETOLD 20 %, WHOLE FORETOLD 30 %, SILENCE KEPT 45 %, TIMING KEPT 8 %. STANDS 2 %. TM9 RAW's best joint miss is under TM9's 11.09 of Part 176: 55 %.
 
 **The code, after this is committed:** `brain/lplc2Slow.mjs`, `brain/lplc2Slow-selfcheck.mjs`, and `tools/ship/takeLplc2Slow.mjs [--write | --read]`, which writes `brain/lplc2SlowRun.json` once.
+
+## Part 178. THE DETECTOR THAT ANSWERS EDGES AS T5 DOES GIVES LPLC2'S CALCIUM WORST OF ALL: PART 177's RESULT (2026-12-31; one run of 949 s, committed unread at b8c514827)
+
+The checks held: TM9 RAW and THREE RAW alone are Part 176's, and SHARP PLAIN's 243 settings Part 174's, bit for bit.
+
+**THE VERDICT, IN BRIEF:** EDGES: TM9 RAW 6.44 AS MEASURED, the other three not. GRATINGS: TM9 MIXED and THREE RAW (0.5 Hz each) AS, TM9 RAW (0.25) and THREE MIXED (2) NOT AS. BEST THREE MIXED BEND (GROWTHS NOT SETTLED, SPEEDS DO NOT FIT, FAST PEAKS NOT FORETOLD, WHOLE NOT SETTLED, SILENCE LOST, TIMING LOST) **DOES NOT STAND, BETTER** than Part 176's 7.67 (7.56). **Nothing is adopted.**
+
+| detector | edges' miss (10) | best arm | growths (5.0) | speeds (7.5) | joint | fast peaks (fly 86, 75, 47 %) | silence |
+|---|---|---|---|---|---|---|---|
+| **TM9 RAW** | **6.4** | TIRE | 18.81 | 16.30 | **17.60** | 59, 41, 25 | kept |
+| TM9 MIXED | 25.0 | TIRE | 12.75 | 10.87 | 11.85 | 65, 51, 43 | lost |
+| THREE RAW | 31.7 | BEND | 9.20 | 12.52 | 10.99 | 40, 20, 11 | lost |
+| THREE MIXED | 63.4 | BEND | 4.73 | 9.59 | **7.56** | 56, 34, 19 | lost |
+
+**1. THE REGISTRATION'S SECOND OUTCOME HOLDS.** A detector is AS MEASURED on edges and no better: answering edges as T5 does does not give LPLC2's calcium. The order is close to reversed: of the four, the nearest to T5 fits worst and the farthest fits best. **As registered, the detectors are now left alone**: the fault is in how the cell sums, or in what follows.
+
+**2. WHY, IN ONE COMPARISON** (after the data). From 10 to 100 degrees/s of edge speed T5's own calcium falls about eightfold (Figure 3G, 78 % to 10 %). LPLC2's falls by a quarter (100 % to 75 %). No detector that follows T5 can give that by itself; whatever turns T5's answer into LPLC2's has to hold up fast edges a great deal. The powers chosen here (0.25 to 0.5) do some of it and are not enough.
+
+**3. "BETTER" IS A HOLLOW WORD THIS TIME.** The gain is 0.11. THREE MIXED's constant went to the very end of the longer grid (0.0001), and between 0.0001 and 1 its edge miss moves only from 63.4 to 65.0, so that test does not choose it at all. It answers patterns the fly's cells ignore at 37 % (b, d) and 18 % (g, i), twice Part 176's. The partial growths no longer survive a pixel's shift (4.73, then 4.92 and 5.60).
+
+**4. THE SLOW TAIL IS STILL MISSING**, in all 21 arms of Parts 176 and 178: 0 to 4 % at 90 degrees where the fly holds about 20 %.
+
+**EXPECTATIONS GRADED: 12 of 16 on the likely side** (TM9 RAW's edges were already seen and are not counted). **Wrong:** a constant at the low end (45, it was), TM9 MIXED's grating (35, it passed), BETTER (35), TM9 RAW under 11.09 (55, it was 17.60).
+
+**THE CODE:** cells that share a window now share its readings (`sums177`): V.sum161's bits in 1.6 ms where 83 cells took 6.
+
+**WHAT FOLLOWS.** `fly-lplc2-output-by-speed`: Part 165's question at three speeds in place of one. With only the leak assumed, the fly's curves at 2.5, 5 and 10 degrees/s say what the cell's output must be at each size AND speed. If that table is one curve of size times one of speed, the second can be laid beside T5's; if it is not, no stage of the kind tried so far can work. No walk is needed.

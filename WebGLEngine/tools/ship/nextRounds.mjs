@@ -4854,14 +4854,13 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-slow-inputs",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 176 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-input-filters): detectors made of T5's measured inputs fit the partial growths for the first time "
-            + "(3.92, settled) and fail the speeds (10.12 against 7.5), the silent patterns and the looms. None answers a moving edge as T5 does, except TM9 with the paper's raw filters (a miss of 6.4), which was read beside the round and never walked under LPLC2.",
-        what: "Does the detector that answers edges as T5 does (Tm9's slow raw filter times Tm2) give LPLC2's calcium at every speed as well as on the partial growths, and does its bad best grating (0.25 Hz against 1) matter?",
-        how: "Here, on brain/lplc2Inputs.mjs with `raw` for `control` in brain/arenz2017T5.json (a run is about 18 minutes, nearly all of it the walks). (1) TM1, TM9 and THREE with the raw filters, Part 173's fit and hold-outs to the letter; the number to beat is 7.67. "
-            + "(2) THREE's constant on a grid that goes below 0.01, where Part 176 left it at the end. (3) Say first how the indicator is counted: the raw filters hold GCaMP6f's 350 ms and the edge test adds it again. The silent patterns and the Giant Fiber's looms are the tests that can fail it. "
-            + "Left over and separate: from 60 to 90 degrees at 2.5 degrees/s the fly holds about 20 % and every arm so far falls to 1 or 2 %.",
-        why: "It is the only detector so far that passes T5's own edge test, and its filters are measured, not fitted.",
+        id: "fly-lplc2-output-by-speed",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 178 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-slow-inputs): the one detector that answers edges as T5 does (a miss of 6.4) fits LPLC2's calcium worst (joint 17.60), "
+            + "and the best (7.56) is the farthest from T5. As registered, the detectors are now left alone.",
+        what: "What must LPLC2's output be at each disc size AND speed to give the fly's calcium, assuming only the leak? Is it one curve of size times one curve of speed?",
+        how: "Here, in seconds, no walk: brain/lplc2Output.mjs (Part 165) solves one speed's traces for an output by size; do it on the curves at 2.5, 5 and 10 degrees/s (brain/klapoetke2017FigED3.json), the fast peaks (86, 75, 47 % at 50, 100 and 200) kept back as the test. "
+            + "Then lay the speed curve beside T5's Figure 3G (brain/arenz2017T5.json): from 10 to 100 degrees/s T5 falls eightfold and LPLC2 by a quarter. Allow the recording's bend and the store as in Part 169, since either could hide a product. The ~20 % the fly holds past 60 degrees at 2.5 degrees/s has to come out of it too.",
+        why: "Four rounds in a row chose a stage first and fitted it. This says what shape any stage has to have, and can rule out the whole family tried so far.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",
