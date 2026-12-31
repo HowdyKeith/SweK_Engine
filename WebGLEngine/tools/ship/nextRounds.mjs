@@ -4855,12 +4855,18 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-t5-lets-go",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 196 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-on-t5): under LPLC2 Part 194's T5 detector does worse than every older one (19.8 against 7.5), because its drive does not die while a disc stands "
-            + "(59 to 76 % of the growing disc's largest after two seconds). It was fitted on bars of at most 160 ms, which cannot show that.",
+        blocker: "CLOSED 2026-12-31 by Parts 197 and 198 (brain/FLY_RETINOTOPY_RF_WIP.md): patched input cells let go of a 10 s flash in 1.4 to 1.9 s (Kohn's figure), and under LPLC2 that is NOT ENOUGH AT ANY speed (19.6 to 21.9 against 7.49). The recordings' gratings were brief ones, so they could not say.",
         what: "Does T5's voltage let go of something that stands still, and how fast?",
-        how: "Here. Gruntman et al.'s recordings (tools/gruntman2019T5Passing.py names the source; not in the repository) hold stimuli Part 194 left out and nobody has read: standing and moving gratings (11 cells each), two-bar stimuli up to 480 ms, one flash of 320 ms, and the voltage after each bar has gone. "
-            + "Check first how long the standing gratings were shown. Read the decay, then ask brain/t5Voltage.mjs's detector the same; if it holds on where T5 does not, give Tm9's arm (or the output) the measured decay and nothing else, and put that through Part 195's command. If they are too short, look for a published long flash.",
-        why: "It is the one fault that spoils the growths, the speeds and the appearance together, and it can be measured on T5 before any LPLC2 fit.",
+        how: "brain/t5LetsGo.mjs, its gate, and `node tools/ship/takeLplc2OnT5.mjs --round 197 --read`.",
+        why: "It was the plainest fault of Part 194's detector under LPLC2. What is left is fly-t5-voltage-inputs.",
+    },
+    {
+        id: "fly-t5-voltage-inputs",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 198: when a flashed bar goes, T5 still has 0.93 of its peak after 160 ms and 0.88 after 320 (brain/gruntman2019T5Hold.json); Part 194's detector has 0.67 and 0.44. Its middle cell fades in 0.3 s; the patched cells fade over 1.4 to 1.9 s (brain/kohn2021Tm10s.json).",
+        what: "Is T5's voltage met better by input cells as patched (voltage) than as imaged (calcium)?",
+        how: "Here. Kohn's thesis (10.7916/d8-ajp7-w789; the figures stay out of the repository) also draws the four cells' answers to 20, 40, 80 and 160 ms flashes: read their rise if they are clean enough, take the decays from brain/kohn2021Tm10s.json (Tm4 undershoots and needs another shape), keep Arenz's fields. "
+            + "Refit Part 193's membrane on its fifteen numbers and the two HOLDs, foretell its twelve and Arenz's edges, against the same fit with Arenz's filters. Only a winner goes through Part 195's command. Register first: the appearance will likely stay, since T5 itself answers a flash.",
+        why: "The detector fails a plain reading of T5's own recordings, and its answer to slow growth is what LPLC2 misses most (25 to 46 % of the peak where the fly has 86).",
     },
     {
         id: "fly-lplc2-first-growth-weakness",
