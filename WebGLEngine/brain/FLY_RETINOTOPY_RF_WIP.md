@@ -6795,7 +6795,7 @@ For each arm the 11 outputs, the decay and the lag are fitted to the three growt
 
 **THE EXPECTATIONS, GRADED: 6 of 7.** LINEAR does not add up (97 %): yes. AFTERGLOW admissible (45 %): no, not settled. COMPRESSED fits (90 %): yes, and better than LINEAR (70 %): yes. TIRING fits (85 %): yes. The shape settled (35 %): no, as leaned. The model at p 2 too weak on small discs (85 %): yes.
 
-**WHAT FOLLOWS** (backlog `fly-lplc2-afterglow`): the afterglow on the model's own cells, with the exponent and the decay free. It is the one arm with a claim that can fail twice more: on the four growths, and on the Giant Fiber's peak times, which a lingering output would move. COMPRESSED on the model is Part 157's saturating curve, which already failed; TIRING needs a store in the cell and has no reading of its own yet.
+**WHAT FOLLOWS** (backlog `fly-lplc2-afterglow`): the afterglow on the model's own cells, with the exponent and the decay free. It is the one arm with a claim that can fail twice more: on the four growths, and on the Giant Fiber's peak times, which a lingering output would move. COMPRESSED on the model is Part 157's saturating curve, which already failed **(CORRECTED in Part 168: it is not. Part 157 bent the cell's drive before the calcium's leak; COMPRESSED bends the calcium after it, and nobody has tried that on the model)**; TIRING needs a store in the cell and has no reading of its own yet.
 
 ## Part 167. THE WHOLE GROWTH'S OWN TRACE AS THE JUDGE, AND AN OUTPUT THAT LINGERS ON THE MODEL'S CELLS, REGISTERED (2026-12-31; backlog `fly-lplc2-afterglow`; before its code and before any prediction or fit)
 
@@ -6831,3 +6831,42 @@ Fitted to the 100 readings of the four partial growths, scored as in Part 155: *
 **What it would not say.** Where a lingering would sit (the cell, its terminal, the sensor); anything about single cells; the discs that appear at once, which need a response this model has not got.
 
 **The code, after this is committed:** `brain/lplc2Linger.mjs`, `brain/lplc2Linger-selfcheck.mjs`, and `tools/ship/takeLplc2Linger.mjs [--write | --read]`, which writes `brain/lplc2LingerRun.json` once.
+
+## Part 168. THE WHOLE GROWTH'S TRACE AND A LINGERING OUTPUT, RESULT OF PART 167 (2026-12-31; `brain/lplc2LingerRun.json`, run once in 88 s, committed unread at `d7831c748`, read once)
+
+**VERDICT: `LINGER: ARMS LINEAR NOT FORETOLD (26.78), AFTERGLOW NOT FORETOLD (8.28), COMPRESSED FORETOLD (6.05), TIRING FORETOLD (5.43), FIRST NO CLEAR LEAD; MODEL ONE lag 1.5, decay 0.5 s DOES NOT FIT (miss 10.24, 14.19 without), AT THE EDGE: decay; TWO p 0.1, lag 0.1, decay 1.6 s NOT SETTLED (miss 4.70, 4.78 without); LINGERING HELPS | DOES NOT HELP; WHOLE NOT FORETOLD (14.61) | NOT SETTLED (7.00); SILENCE KEPT | KEPT; TIMING FED LOST | LOST, NOT FED KEPT | LOST; CIRCLES STILL EMPTY | STILL EMPTY`.** **Nothing is adopted.**
+
+**THE CHECKS HELD:** with no lag 324 misses are Part 155's and the looms Part 97's, bit for bit; the four arms gave Part 165's misses and wholes back.
+
+**1. THE ARMS AGAINST THE WHOLE GROWTH'S OWN TRACE** (nothing fitted to it; 7.5 or less is foretold):
+
+| Arm | Miss, and a pixel earlier and later | Peak (the fly's 94.0 at 2.0 s) |
+|---|---|---|
+| LINEAR | 26.8, 27.5, 25.9 | 147 % at 2.25 s |
+| AFTERGLOW | 8.3, 9.2, 10.1 | 104 % at 2.25 s |
+| COMPRESSED | **6.1**, 6.2, 5.6 | 100 % at 2.25 s |
+| TIRING | **5.4**, 5.9, 5.5 | 100 % at 2.0 s |
+
+- **AFTERGLOW, the leader of Part 166, is out by the bar.** It gets the climb and falls too fast after it: 14 % at 5.5 s where the fly's trace is at 24. By little, though, and it was the only one of the three not told where the whole's peak should be; COMPRESSED and TIRING were tied to 100 beforehand.
+- **Two stand: a recording that bends at high signal, and a cell that tires.** This trace does not tell them apart (0.6 between them, and they miss it in different places: COMPRESSED is high at the end of the growth, TIRING low in the tail).
+
+**2. A LINGERING OUTPUT ON THE MODEL'S CELLS.**
+
+| Exponent | Best without a lag | Best with one | Its lag, decay |
+|---|---|---|---|
+| 2 (ONE) | 14.19 | 10.24 | 1.5, 0.5 s |
+| 1 | 12.22 | 6.86 | 1.4, 0.5 s |
+| 0.5 | 10.27 | 5.80 | 0.7, 1.2 s |
+| 0.4 | 9.65 | 5.60 | 0.7, 1.2 s |
+| 0.1 (TWO) | 4.78 | 4.70 | 0.1, 1.6 s |
+
+- **It does not make the model fit.** The best is Part 156's near-switch again, with next to no lag, and its slowest loom is lost as before.
+- **It is the largest help any one constant has given at an ordinary exponent**, 4 to 5 off the miss from 0.4 to 1. But none reaches 5.0, and with a lag alone the 5 to 20 growth still ends far too low (its peak 19 % against the fly's 50).
+- **The Giant Fiber should not hear it:** fed the lingering output its peaks come late (10.4 ms against 4.3 for ONE). With the exponent 2 and the lingering in the calcium alone the timing is untouched, as it must be.
+- SILENCE is kept by both with room, and the circles stay empty.
+
+**THE EXPECTATIONS, GRADED: 10 of 13 on the likelier side.** LINEAR not foretold 97 %: yes. AFTERGLOW foretold 35 %: no. COMPRESSED foretold 65 %: yes; first of the four 60 %: no, there is no clear lead. TIRING foretold 40 %: yes, against my lean. ONE FITS 5 %, TWO FITS 30 %: neither. HELPS at ONE 45 %: yes, against my lean; at TWO 40 %: no. At TWO the whole foretold 35 %: no (not settled); SILENCE KEPT 75 %: yes; TIMING FED 20 % and NOT FED 35 %: neither.
+
+**WHAT IT MEANS.** By the registration, COMPRESSED foretold and AFTERGLOW not says the recording may bend, and then the growths' percentages understate the large answers and Parts 153 to 164 were scored on a bent scale. TIRING foretold as well keeps the other reading open: the cell's answer uses itself up. Either way what is missing lies AFTER the output's size and before the recording, and a plain leak is not it.
+
+**WHAT FOLLOWS** (backlog `fly-lplc2-bend-or-tire`): both on the model's cells, one at a time, with the exponent free, fitted to the four partial growths and judged on the whole trace and the looms. They part at the Giant Fiber: a bend in the recording cannot touch it, a tiring cell must. Part 157's saturation sat before the leak and is neither.

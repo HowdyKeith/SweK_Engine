@@ -4854,12 +4854,12 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-afterglow",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 166 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-output-by-size): the fly's three partial growths add up to 149 % of the whole, so a plain "
-            + "calcium leak is ruled out; the model's squared output is far too weak on small discs (0.09 of its peak rate where 0.43 to 0.80 is wanted); an output that lingers when the disc stops fits best and foretells the whole (104 %), but not at every timing.",
-        what: "Does the model's cell fit the fly's growths if its output lingers after the motion stops, and does the Giant Fiber still peak on time?",
-        how: "Here, on Part 155's walks. (1) Look first for what the recordings can still say: whether the figure or its paper shows the long growth's own trace, whose tail would tell a lingering output from a bent scale or a tiring one. (2) Give the output Part 165's afterglow (it holds while there is motion and dies away with a lag once there is none; say how that reads frame by frame on a cell that sees both), fit exponent, decay and lag to the 100 readings, and hold out the five silent stimuli, the looms' peak times and the discs that appear. The model's shape at exponent 0.5 already lies near the one the recordings want.",
-        why: "It is the one reading of the recordings that foretells a number it was not fitted to, and the Giant Fiber feels it, so it can fail.",
+        id: "fly-lplc2-bend-or-tire",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 168 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-afterglow): the whole growth's own trace is foretold by a recording that bends at high "
+            + "signal (miss 6.05) and by a cell that tires (5.43), not by an output that lingers (8.28); a lingering output on the model does not fit either.",
+        what: "Does the model's LPLC2 cell fit the fly's growths when its calcium is read through a curve that bends at the top, or when its output uses itself up?",
+        how: "Here, on Part 155's walks and brain/lplc2Linger.mjs's courses. (1) THE BEND: F(c) = c (100 + K) / (c + K) applied to each cell's calcium AFTER the leak (Part 157's saturation was before it), K, the exponent and the decay free. (2) TIRING: a store each cell's output empties, with its refill time named. Fit to the 100 partial readings; hold out the whole growth's trace (brain/klapoetke2017FigED4a.json), the silent stimuli and the looms' peak times. The per cent of each cell's own peak is taken after the bend. A second judge nobody has read: Extended Data Figure 3 C to E, the population's answers to growths at 2.5, 5 and 10 degrees/s.",
+        why: "Both survive the recordings and they disagree at the Giant Fiber: a bend in the recording leaves its timing alone, a tiring cell does not. If the bend is right, twelve rounds were scored on a bent scale.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",
