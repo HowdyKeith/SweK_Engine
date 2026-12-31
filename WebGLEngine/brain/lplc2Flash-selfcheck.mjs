@@ -1,5 +1,8 @@
 // WebGLEngine/brain/lplc2Flash-selfcheck.mjs -- the gate of brain/lplc2Flash.mjs (fly Part 191): one motion detector beside a bar that flashes, and the T5 cells it is read against.
 // Run: node brain/lplc2Flash-selfcheck.mjs   (Node; exits 1 on any failure)
+// SABOTAGED in scratch worktrees (2026-12-31), 53 ways beside four UNBROKEN controls, all 53 red by name, the controls green. Three were let through at first and closed the holes: SHARP with both paths (a brightening edge now has to give it
+// nothing), an arm's constant kept when the division is off (invisible in a ratio; the maps are compared now), and the verdict read at the other time (the two times now differ in the made-up run). Two earlier runs count for nothing: one
+// looked for another spacing of the word FAIL, and one had red controls (TM1's inputs have a surround that answers a bright edge weakly, so that check is SHARP's alone).
 "use strict";
 import fs from "node:fs";
 import path from "node:path";
