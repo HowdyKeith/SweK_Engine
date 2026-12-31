@@ -4,12 +4,13 @@
 //   node tools/ship/takeLplc2OnT5.mjs            what it would do
 //   node tools/ship/takeLplc2OnT5.mjs --write    the walks, the checks and the fits, to brain/lplc2OnT5Run.json (once; prints no result: commit it unread)
 //   node tools/ship/takeLplc2OnT5.mjs --read     the readings, from that file
+//   ... --round 197                              the same for Part 197 (brain/t5LetsGo.mjs: Tm9 lets go), to and from brain/t5LetsGoRun.json
 "use strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Worker, isMainThread, parentPort } from "node:worker_threads";
+import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { parseOrExit } from "./cliArgs.mjs";
 import * as A from "../../brain/lplc2Appearance.mjs";
 import * as B from "../../brain/lplc2Bend.mjs";
@@ -25,10 +26,12 @@ import * as T from "../../brain/t5Voltage.mjs";
 import * as X from "../../brain/lplc2Release.mjs";
 import * as Y from "../../brain/lplc2Both.mjs";
 import * as Z from "../../brain/lplc2OnT5.mjs";
+import * as K9 from "../../brain/t5LetsGo.mjs";
 
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), read = (f) => JSON.parse(fs.readFileSync(path.join(ENG, "brain", f), "utf8")), SAY = "[takeLplc2OnT5]", OUT = path.join(ENG, "brain", "lplc2OnT5Run.json"), R = S.SPEEDS173, Q = Z.ONT5195, RVS = P.POP.rvs, ALL = X.RELEASE171.speeds;
+const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".."), read = (f) => JSON.parse(fs.readFileSync(path.join(ENG, "brain", f), "utf8")), SAY = "[takeLplc2OnT5]", ASKED = isMainThread ? parseOrExit("takeLplc2OnT5", { flags: ["--write", "--read"], values: { "--round": "string" } }) : null, PART = isMainThread ? (ASKED.values["--round"] ?? "195") : workerData.part, FILE = { 195: "lplc2OnT5Run.json", 197: "t5LetsGoRun.json" }[PART], OUT = path.join(ENG, "brain", String(FILE)), R = S.SPEEDS173, Q = PART === "197" ? K9.LETSGO197 : Z.ONT5195, RVS = P.POP.rvs, ALL = X.RELEASE171.speeds;
 const IN = { t5: "arenz2017T5.json", voltage: "t5VoltageRun.json", candidates: "lplc2CandidatesRun.json", both: "lplc2BothRun.json", speeds: "klapoetke2017FigED3.json", traces: "klapoetke2017FigED4g.json", whole: "klapoetke2017FigED4a.json", cells: "klapoetke2017FigED4.json", onset: "lplc2OnsetRun.json", looms: "ache2019Fig4b.json", grid: "lplc2PopulationGfGridSigmoidRight.json", coupled: "lplc2PopulationGfSigmoidLc4.json",
-    calibration: "flyLatticeCalibration48Run.json", geometry: "lplc2PopulationGeometryRun.json", territory: "lplc2PopulationTerritoryRun.json" };
+    calibration: "flyLatticeCalibration48Run.json", geometry: "lplc2PopulationGeometryRun.json", territory: "lplc2PopulationTerritoryRun.json", ...(PART === "197" ? { tm: "kohn2021Tm10s.json", hold: "gruntman2019T5Hold.json", passing: "gruntman2019T5Passing.json", flash: "gruntman2019T5Flash.json" } : {}) };
+const T9 = () => read(IN.tm).cells.Tm9.T, FILTERS = () => (PART === "197" ? K9.filters197(table(), T9()) : Z.filters195(table())), DETECTORS = () => (PART === "197" ? K9.detectors197(read(IN.voltage)) : Z.detectors195(read(IN.voltage)));
 /** The right population's counted cells as they stand: centred on the stimulus (Klapoetke's experiment) or at their own places (the looms); both compile one list in one order, whose ids are "ids". */
 function cells(where) {
     const geo = read(IN.geometry), field = P.builtCellValues(geo, read(IN.territory)).field, byId = new Map(geo.cells.map((c) => [c.bodyId, c])), placed = P.placeCellsCalibrated(read(IN.calibration), { centre: { az: P.ACHE55.az, el: P.ACHE55.el, inside: true } }).cells;
@@ -37,7 +40,7 @@ function cells(where) {
     return where === "centred" ? O.cellsOf151(placed, cellOf, P.POP.window, { centred: true }) : O.cellsOf151(placed, cellOf, P.POP.frame);
 }
 const KNOWN = E.BESIDE183.detectors.filter((d) => d.name === Q.known), NAMES = [...Q.detectors.map((d) => d.name), Q.known], table = () => N.t5of175(read(IN.t5)).filters;
-const go = (stim, where, more = {}) => Z.walk195(stim, cells(where), { filters: Z.filters195(table()), detectors: Z.detectors195(read(IN.voltage)), known: KNOWN, ...more });
+const go = (stim, where, more = {}) => Z.walk195(stim, cells(where), { filters: FILTERS(), detectors: DETECTORS(), known: KNOWN, ...more });
 /** Every setting of an arm at some powers: its least, each miss's own least, and how far the published rows are. */
 function scan({ layer, fly, name, stage, expos, known }) {
     const rows = expos.flatMap((expo) => A.scan189(layer, fly, name, stage, expo)), least = (k) => Math.min(...rows.map((x) => x[k]));
@@ -51,23 +54,28 @@ const JOBS = {
 if (!isMainThread) parentPort.on("message", ({ i, job, args }) => { try { parentPort.postMessage({ i, value: JOBS[job](args) }); } catch (e) { parentPort.postMessage({ i, error: e.stack }); } });
 /** Jobs over a few workers; `each` gives one job to every worker, `run` one job to whichever is free. */
 function pool(size) {
-    const workers = Array.from({ length: size }, () => new Worker(fileURLToPath(import.meta.url))), live = new Map(), idle = [...workers], waiting = []; let next = 0;
+    const workers = Array.from({ length: size }, () => new Worker(fileURLToPath(import.meta.url), { workerData: { part: PART } })), live = new Map(), idle = [...workers], waiting = []; let next = 0;
     const send = (w, t) => { live.set(t.i, t); w.postMessage({ i: t.i, job: t.job, args: t.args }); }, give = () => { while (idle.length && waiting.length) send(idle.pop(), waiting.shift()); };
     const made = (job, args, free) => { const t = { i: next++, job, args, free }; t.done = new Promise((yes, no) => { t.yes = yes; t.no = no; }); return t; };
     for (const w of workers) { w.on("message", ({ i, value, error }) => { const t = live.get(i); live.delete(i); if (t.free) idle.push(w); error ? t.no(new Error(error)) : t.yes(value); give(); }); w.on("error", (e) => { for (const t of live.values()) t.no(e); }); }
     return { run: (job, args) => { const t = made(job, args, true); waiting.push(t); give(); return t.done; }, each: (job, args) => Promise.all(workers.map((w) => { const t = made(job, args, false); send(w, t); return t.done; })), end: () => Promise.all(workers.map((w) => w.terminate())) };
 }
-/** Whether every candidate's dark map is layer193's rightward less its leftward (the same line of code with the arms the other way round), bit for bit away from the border, while an edge passes. */
+/** Whether every detector's dark map is layer193's rightward less its leftward (the same line of code with the arms the other way round), bit for bit away from the border, while an edge passes. */
 function mapsHold() {
-    const w = 61, filters = table(); return Z.detectors195(read(IN.voltage)).slice(0, Q.candidates).every((d) => {
-        const eyes = N.inputs175({ w, h: 1, filters: Z.filters195(filters), r: { ...N.INPUTS175, cells: ["Tm1", "Tm2", "Tm4", "Tm9"] } }), [right, left] = [1, -1].map((s) => T.layer193(filters, d.arr, d.p, w, 1, d.power, { ...T.VOLT193, apart: s * T.VOLT193.apart })); let seen = 0;
+    const w = 61, plain = Z.detectors195(read(IN.voltage), Q), filters = FILTERS(); return DETECTORS().every((d, at) => {
+        const eyes = N.inputs175({ w, h: 1, filters, r: { ...N.INPUTS175, cells: Object.keys(filters) } }), own = PART === "197" ? K9.table197(table(), d.go === "MEASURED" ? T9() : d.go) : table(), [right, left] = [1, -1].map((s) => T.layer193(own, plain[at].arr, d.p, w, 1, d.power, { ...T.VOLT193, apart: s * T.VOLT193.apart })); let seen = 0;
         for (let k = 0; k < 600; k++) { const f = { w, h: 1, data: Float32Array.from({ length: w }, (_, i) => (i < k / 10 ? 0 : 0.5)) }, sig = eyes.step(f), a = right.step(f).maps, b = left.step(f).maps; if (!sig) continue; const m = Z.maps195({ ...d, paths: ["off"] }, sig, w, 1).dh; for (let i = 10; i < w - 10; i++) { if (m[i] !== a.dh[i] - b.dh[i]) return false; if (m[i] !== 0) seen++; } }
         return seen > 1000;
     });
 }
+/** Part 197's second reading: what T5's recordings allow of the winner at every speed of letting go. */
+function letsGo() {
+    const t = T9(), found = read(IN.voltage).found.reduce((a, x) => (x.score < a.score ? x : a)), V = T.VOLT193, of = (names) => T.fly193(read(IN.passing), read(IN.flash), names), fly = { fit: of(V.fit), held: of(V.held) };
+    return { T: t, allowed: [null, "MEASURED", ...Q.faster].map((go) => ({ go, ...K9.allow197(K9.bars197(table(), go === "MEASURED" ? t : go, found), found, fly, read(IN.hold)) })) };
+}
 async function write() {
-    if (fs.existsSync(OUT)) { console.error(`${SAY} REFUSED: brain/lplc2OnT5Run.json exists -- the round is run once`); process.exit(2); }
-    const stop = (why) => { throw new Error(`STOPPED (Part 195's checks): ${why}; nothing written`); }, traces = D.fly155(read(IN.traces)), speeds = X.fly171(read(IN.speeds)), whole = L.whole167(read(IN.whole)), onset = read(IN.onset), coupled = read(IN.coupled), grid = read(IN.grid), was = read(IN.candidates), K = { fit: grid.fit, sv: grid.sv, delay: P.DELAY59 };
+    if (fs.existsSync(OUT)) { console.error(`${SAY} REFUSED: brain/${FILE} exists -- the round is run once`); process.exit(2); }
+    const stop = (why) => { throw new Error(`STOPPED (Part ${PART}'s checks): ${why}; nothing written`); }, traces = D.fly155(read(IN.traces)), speeds = X.fly171(read(IN.speeds)), whole = L.whole167(read(IN.whole)), onset = read(IN.onset), coupled = read(IN.coupled), grid = read(IN.grid), was = read(IN.candidates), K = { fit: grid.fit, sv: grid.sv, delay: P.DELAY59 };
     const fly = { growths: traces.traces, curves: speeds.curves, appears: read(IN.cells).staticPct }, flyTimes = RVS.map((rv) => read(IN.looms).points.find((q) => Math.abs(q.rv - rv) < 1e-12).tPeakMs / 1000), without = RVS.map((rv) => coupled.rows.find((q) => q.rv === rv).peak.t), shifts = [0, traces.pixelS, -traces.pixelS], all = (xs) => Promise.all(xs);
     const p = pool(Math.max(1, Math.min(4, os.cpus().length))), t0 = Date.now(), lap = (w) => console.log(`${SAY} ${w} (${Math.round((Date.now() - t0) / 1000)} s)`), timing = (looms, by) => O.times151(looms.map((c) => G.trace153(by(c), 1)), K);
     try {
@@ -94,15 +102,15 @@ async function write() {
             const tops = G.peaks153(g, 1, b).move, sil = Object.fromEntries(O.SILENT151.map((name, i) => [name, B.peaksIn169(G.peaks153(by(w.silent[i]), 1, b).move, tops, as.K)])), times = timing(w.looms, by);
             return [k, { row, alone, bare: await p.run("bare", { layer: layers[d.name], fly, name: d.name, row }), misses: misses.map((q) => q.miss), traces: at(gs, 0), curves, peaks, fast: S.fast173(peaks, speeds), whole: shifts.map((s) => L.rms167(at([g], s)[0], whole.pct)), silent: sil, silence: O.readSilence151(sil, onset.without.silent, read(IN.cells)).word.replace("SILENCE ", ""), timing: { times, ...O.readTiming151(times, without, flyTimes) } }];
         }))));
-        const own = Object.fromEntries(await all(Q.detectors.map(async (d) => [d.name, { target: await p.run("own", { courses: walked[d.name].speeds }), stand: Z.stand195(walked[d.name].grow, walked[d.name].growths) }])));
-        fs.writeFileSync(OUT, JSON.stringify({ schema: 1, registered: "brain/FLY_RETINOTOPY_RF_WIP.md Part 195", from: Object.values(IN).map((f) => `brain/${f}`), counted: ids.length, settings: mine.reduce((t, g) => t + g.n, 0), checked: `${Q.known} is within ${gap.toFixed(3)} of Part 186's joint misses over ${n} settings and within ${(1000 * late).toFixed(2)} ms of its loom peaks; the dark maps are layer193's`, own, arms, seconds: Math.round((Date.now() - t0) / 1000) }) + "\n");
-        lap("wrote brain/lplc2OnT5Run.json -- commit it before reading it (--read)");
+        const goes = PART === "197" ? letsGo() : null, own = Object.fromEntries(await all(Q.detectors.map(async (d) => [d.name, { target: await p.run("own", { courses: walked[d.name].speeds }), stand: Z.stand195(walked[d.name].grow, walked[d.name].growths) }])));
+        fs.writeFileSync(OUT, JSON.stringify({ schema: 1, ...(goes ? { go: goes } : {}), registered: `brain/FLY_RETINOTOPY_RF_WIP.md Part ${PART}`, from: Object.values(IN).map((f) => `brain/${f}`), counted: ids.length, settings: mine.reduce((t, g) => t + g.n, 0), checked: `${Q.known} is within ${gap.toFixed(3)} of Part 186's joint misses over ${n} settings and within ${(1000 * late).toFixed(2)} ms of its loom peaks; the dark maps are layer193's`, own, arms, seconds: Math.round((Date.now() - t0) / 1000) }) + "\n");
+        lap("wrote brain/${FILE} -- commit it before reading it (--read)");
     } catch (e) { console.error(`${SAY} ${e.message}`); process.exitCode = 1; } finally { await p.end(); }
 }
 if (isMainThread) {
-    const { flags } = parseOrExit("takeLplc2OnT5", { flags: ["--write", "--read"] });
+    const { flags } = ASKED; if (!FILE) { console.error(`${SAY} REFUSED: --round is 195 or 197, not ${PART}`); process.exit(2); }
     if (flags.has("--write") && flags.has("--read")) { console.error(`${SAY} REFUSED: --read and --write together`); process.exit(2); }
     if (flags.has("--write")) await write();
-    else if (flags.has("--read")) { if (!fs.existsSync(OUT)) { console.error(`${SAY} brain/lplc2OnT5Run.json does not exist -- run --write and commit it first`); process.exit(2); } for (const line of Z.report195(JSON.parse(fs.readFileSync(OUT, "utf8")), { appears: read(IN.cells).staticPct, ...X.fly171(read(IN.speeds)) })) console.log(line); }
-    else console.log(`${SAY} Part 195: would walk ${Q.detectors.length} forms of Part 194's detector and ${Q.known} under LPLC2's cells through every stimulus, fit them with the disc's appearance counted, and write brain/lplc2OnT5Run.json. --write runs it, --read reads it.`);
+    else if (flags.has("--read")) { if (!fs.existsSync(OUT)) { console.error(`${SAY} brain/${FILE} does not exist -- run --write and commit it first`); process.exit(2); } const run = JSON.parse(fs.readFileSync(OUT, "utf8")), fly = { appears: read(IN.cells).staticPct, ...X.fly171(read(IN.speeds)) }; for (const line of PART === "197" ? K9.report197(run, fly, read(IN.tm), read(IN.hold)) : Z.report195(run, fly)) console.log(line); }
+    else console.log(`${SAY} Part ${PART}: would walk ${Q.detectors.length} forms of Part 194's detector and ${Q.known} under LPLC2's cells through every stimulus, fit them with the disc's appearance counted, and write brain/${FILE}. --write runs it, --read reads it.`);
 }
