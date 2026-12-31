@@ -194,3 +194,28 @@ run cannot tell a half from a whole: it shows neither that the repair helps agai
 the major collections themselves, which come many times as often, or to run far longer.
 
 Where it stands: about one stray a minute, some 50 ms. Section 8 had 2.9 a minute without a trace, but on a page whose dwellers grew without end.
+
+## 16. The list of the land's tiles, registered 2026-12-31 before its code
+
+Taken up again by the owner's word ("Keep going"). Found here on v4955, 12 dwellers, the WebGL drawing calls doing nothing so that the page runs at 130 to 180
+frames a second in software (scratch scripts, not kept):
+
+- Of all that the scripts made and that outlived the small collections in 60 s (177 MB), 69 MB come from one line: render/voxelrenderer.js
+  empties its list of the land's tiles in every frame and fills it again, nearly always with the same tiles. Emptying such a list gives
+  its memory away, and filling it takes new.
+- With the list not emptied, and nothing else changed, the browser made 6 major collections in 70 s; as it is, 12 and 13 in two runs.
+  With the radar's sweep and the box of the idle workers stopped as well: 6.
+- ui/idleWorkersHUD.js writes its box and its closed list anew after each piece of idle work, in 3 frames of 4.
+
+The repair: the list is filled again only when the tiles are not the ones it holds. The box is written at most 4 times a second, its
+list only while it is open. The radar's sweep and the robot's animations are left as they are: they are seen, and gain little here.
+
+| row | what is asked | hard |
+|---|---|---|
+| SF1 | The list holds in every frame the tiles that are handed over and no others: after one comes, goes, is replaced by another at the same place, all go. With the same tiles it is not emptied. | yes |
+| SF2 | The box shows the last state within 0.3 s, also when nothing follows; its list is right when it is opened, and its buttons work. 100 pieces of work in a row write it at most twice. | yes |
+| SF3 | On the card, the page as it was and the new one in turns (old, new, new, old), 120 s each, 12 dwellers: major collections of the page's engine a minute with the new code are at most two thirds of those with the old. Counted from the browser's record, the workers' not. | yes |
+| SF4 | Strays a minute, before and after. Too few to decide by, see section 15. | reading |
+| SF5 | The usual frame, before and after. | reading |
+
+Forecasts. N1: at most 6 tenths of the collections are left. N2: the usual frame is not changed by 0.5 ms or more.
