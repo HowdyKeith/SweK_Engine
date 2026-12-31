@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "id": "gate-towncardrun-bb25f190-tqw82b",
+ "kind": "gate",
+ "gate": "tools/ship/townCardRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-31T04:49:23Z",
+ "commit": "bb25f190ca92099ec3bb87a25cbd8cc51da2d3a8",
+ "by": "vm",
+ "timeoutS": 1800,
+ "note": "Speed on the GTX 1080: Avatar Town with the fire brigade, and an own town (a public example, Hanover NH) at noon, night, snow and sunset"
+}
