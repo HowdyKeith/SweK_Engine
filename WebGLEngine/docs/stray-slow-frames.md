@@ -167,3 +167,11 @@ The run: the engine page with 12 dwellers, with the seven files as they were at 
 
 Forecasts. M1: at most a third of the strays are left. M2: the objects of a second fall to a third or less. M3: the usual frame is 1 ms shorter
 or more. SE4 is tools/ship/minitabLayout-selfcheck.mjs and was held here before this was written.
+
+## 14. Written before the card was asked, 2026-12-31
+
+- The check of section 13 could not run on v4955. The old main.js calls itself v4953, the server says v4955, and the page then
+  loads itself again, every 20 s. That one act is taken out of the old main.js that the check hands over; nothing else in it is.
+- When section 13 was written the seven files differed by the repair alone. SINCE THEN main.js was taken apart and other chats' work
+  went into it. So SE1 now compares the old page with v4955 as a whole, and a difference may have another cause than the repair.
+  SE2, the browser's objects, is the row that speaks for the repair itself.
