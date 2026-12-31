@@ -41,7 +41,7 @@ export const score183 = (q, r = Y.BOTH181) => Math.max(q.size / r.size, Math.log
 export const read183 = (owns, target) => owns.map((own) => { const q = Y.beside181(own, target); return { expo: own.expo, size: q.size, speed: q.speed, score: score183(q), own }; }).reduce((a, b) => (b.score < a.score ? b : a));
 export const word183 = (q, r = Y.BOTH181) => (q.size <= r.size ? (q.speed <= r.speed ? "BOTH RIGHT" : "SIZE ONLY") : q.speed <= r.speed ? "SPEED ONLY" : "NEITHER");
 /** The ends of g the detector has: those speeds where its g over the fly's is within the registered factor. */
-export const ends183 = (q, target, r = BESIDE183) => r.ends.filter((v) => { const x = q.own.g[v] / target.g[v]; return target.g[v] !== null && Math.max(x, 1 / x) <= r.end; });
+export const ends183 = (q, target, r = BESIDE183) => r.ends.filter((v) => { const x = q.own.g[v] / target.g[v]; return Math.max(x, 1 / x) <= r.end; });   // no g at all (null) is infinitely far
 /** The best detector of a run and its words. owns: { NAME: owns183 }; targets: [the chosen arm's, the other's]. */
 export function best183(owns, [first, second], r = BESIDE183) {
     const read = Object.fromEntries(Object.entries(owns).map(([k, o]) => [k, read183(o, first)])), at = Object.keys(read).reduce((a, k) => (read[k].score < read[a].score ? k : a)), q = read[at], other = read183(owns[at], second), d = r.detectors.find((x) => x.name === at);

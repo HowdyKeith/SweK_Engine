@@ -3,7 +3,9 @@
 // It holds: the registered detectors, thinning and bars; each state's filters; the walk of all detectors at once against Part 175's layers walked one at a time, on the frames read and no others; a thin course's numbers against
 // the whole one's; the score, the words, the ends, the best and its second target; the verdict and the report; the committed run; every export.
 //
-// SABOTAGED in scratch worktrees: see below.
+// SABOTAGED in scratch worktrees (2026-12-31): 39 breaks of the library, 38 red by name on the first draft, the UNBROKEN controls green.
+//   settings and filters (9) -> 1 to 1c; the walk (7) -> 2, 2b; thin readings and the comparison (6) -> 3, 3b; the score, words, ends, the best (13) -> 4 to 4d; the text (4) -> 4e, 4f.
+//   GOT THROUGH: a guard against a speed with no g, which changed nothing (a number over null is infinite, and fails the factor anyway). The guard is gone; row 4c still asks for what it did.
 "use strict";
 import fs from "node:fs";
 import * as E from "./lplc2Beside.mjs";
