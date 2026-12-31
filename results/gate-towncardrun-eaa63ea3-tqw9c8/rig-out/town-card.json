@@ -1,0 +1,180 @@
+{
+ "card": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "args": [
+  "--enable-unsafe-webgpu",
+  "--use-angle=d3d11",
+  "--enable-webgl",
+  "--ignore-gpu-blocklist"
+ ],
+ "brain": {
+  "state": "live",
+  "ms": 9.3,
+  "from": [
+   73,
+   73
+  ],
+  "after": 2166
+ },
+ "speed": [
+  {
+   "view": "noon, from the start",
+   "w": 1920,
+   "h": 1080,
+   "draws": 176,
+   "tri": 674817,
+   "street": "2/3",
+   "robots": "awake",
+   "brigade": "",
+   "half": 7.6,
+   "threeIn4": 7.9,
+   "slowest": 11.1,
+   "frames": 450
+  },
+  {
+   "view": "noon, by the brain",
+   "w": 1920,
+   "h": 1080,
+   "draws": 165,
+   "tri": 562449,
+   "street": "2/3",
+   "robots": "awake",
+   "brigade": "",
+   "half": 7.6,
+   "threeIn4": 7.8,
+   "slowest": 11,
+   "frames": 450
+  },
+  {
+   "view": "night, lamps on the street",
+   "w": 1920,
+   "h": 1080,
+   "draws": 177,
+   "tri": 850022,
+   "street": "2/3",
+   "robots": "awake",
+   "brigade": "",
+   "half": 8.2,
+   "threeIn4": 8.4,
+   "slowest": 11.9,
+   "frames": 450
+  },
+  {
+   "view": "a thunderstorm",
+   "w": 1920,
+   "h": 1080,
+   "draws": 188,
+   "tri": 675621,
+   "street": "2/3",
+   "robots": "awake",
+   "brigade": "",
+   "half": 8.2,
+   "threeIn4": 8.3,
+   "slowest": 11.1,
+   "frames": 450
+  },
+  {
+   "view": "snow",
+   "w": 1920,
+   "h": 1080,
+   "draws": 182,
+   "tri": 675541,
+   "street": "2/3",
+   "robots": "awake",
+   "brigade": "",
+   "half": 8.3,
+   "threeIn4": 8.5,
+   "slowest": 11.5,
+   "frames": 450
+  },
+  {
+   "view": "raining fire",
+   "w": 1920,
+   "h": 1080,
+   "draws": 183,
+   "tri": 676855,
+   "street": "2/3",
+   "robots": "awake",
+   "brigade": "out",
+   "half": 8.6,
+   "threeIn4": 8.8,
+   "slowest": 11.6,
+   "frames": 450
+  }
+ ],
+ "robots": [
+  3,
+  4.09859999999404,
+  [
+   [
+    -3.8,
+    8.4
+   ],
+   [
+    -3.5,
+    5.6
+   ],
+   [
+    -5,
+    8.2
+   ]
+  ]
+ ],
+ "own": {
+  "real": true,
+  "took": 8.44,
+  "speed": [
+   {
+    "view": "own town, on foot at noon",
+    "draws": 28,
+    "tri": 1348956,
+    "lit": 0,
+    "kind": "fine",
+    "lamps": 556,
+    "cars": 26,
+    "people": 44,
+    "half": 6.3,
+    "threeIn4": 7.1,
+    "slowest": 10.2
+   },
+   {
+    "view": "own town, driving at night in the rain",
+    "draws": 33,
+    "tri": 1321670,
+    "lit": 1,
+    "kind": "rain",
+    "lamps": 556,
+    "cars": 11,
+    "people": 12,
+    "half": 6,
+    "threeIn4": 6.3,
+    "slowest": 9.7
+   },
+   {
+    "view": "own town, on foot in snow",
+    "draws": 29,
+    "tri": 1332152,
+    "lit": 0,
+    "kind": "snow",
+    "lamps": 556,
+    "cars": 16,
+    "people": 26,
+    "half": 5.6,
+    "threeIn4": 6.1,
+    "slowest": 8.6
+   },
+   {
+    "view": "own town, from above at sunset",
+    "draws": 30,
+    "tri": 1350120,
+    "lit": 0.25037415026559684,
+    "kind": "fine",
+    "lamps": 556,
+    "cars": 26,
+    "people": 44,
+    "half": 5.8,
+    "threeIn4": 6.2,
+    "slowest": 9.4
+   }
+  ]
+ }
+}
