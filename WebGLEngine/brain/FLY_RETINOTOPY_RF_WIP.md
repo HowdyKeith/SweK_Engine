@@ -7871,3 +7871,28 @@ AS IT STANDS repeats Part 200's arms exactly (0). Nothing is adopted. Each way's
 **AGAINST WHAT WAS EXPECTED.** Right: AS IT STANDS repeats (97 %); no STEP alone removes the appearance (10 %); the fast stay for none (12 %); nothing BETTER (12 %), nothing STANDS (1 %), TIMING LOST for the best (30 % KEPT). Wrong: SURROUND 7 less appearance than 15 (60 %); STEP 2.41 the worst fast peaks (55 %; SUBTRACTED FIRST is); SUBTRACTED FIRST within 2 (65 %; 14.6 worse); the best has a SURROUND (65 %; STEP 0). At even odds or under, and no: the appearance goes for some way (55 %), for SURROUND 15 (45 %); under 15 (50 %).
 
 **WHAT FOLLOWS** (backlog `fly-t5-standing-edge`). Gruntman's recordings hold standing and moving gratings in 11 cells, which no fit here has used: wide dark and light bands with an edge between. Foretell them with the MET detector as it is. If T5 answers standing edges less than the detector, the detector is at fault and those numbers go into the fit; if as much, T5 really does this, and LPLC2 must tell the two apart.
+
+## Part 203. DOES THE REAL T5 ANSWER A STANDING EDGE AS THE DETECTOR DOES?, REGISTERED (2026-12-31; written after the recordings' stimulus parameters were listed, before any of these responses was read)
+
+Part 202: at the rim of a disc that only stands, the detector that meets T5's bars drives as at a moving edge. This asks T5's own recordings (Gruntman, Romani and Reiser 2019, FigShare 10.25378/janelia.11328086.v1, CC BY-NC 4.0; they stay outside this repository, only ratios go in).
+
+**A CORRECTION TO PART 202'S LAST PARAGRAPH.** It calls the gratings' bands wide. They are 4 pixels dark and 4 of background: 9 degrees, no wider than the widest bar fitted. What is wider is in the two-bar stimuli: two 9 degree bars side by side, on together, are one standing bar of 18 degrees. By the parameters, cells 7, 8, 9 and 14 saw it for 160 ms, cells 5 and 6 for 40.
+
+**THE NUMBERS**, one a cell, REF being its largest voltage to the 9 degree bar passing in the preferred direction at 160 ms a step (Part 193's):
+- STAND 160, STAND 40: the largest voltage to a standing grating at its best of eight phases, over REF. STAND HOLD 160: at that phase the mean over the last 20 ms it is on, over its peak.
+- RUN PD 160, RUN PD 40, RUN ND 160, RUN ND 40: the largest voltage to the moving grating within its second cycle (steps 9 to 16), the mean of its two starting phases, over REF.
+- RIM = STAND 160 over RUN PD 160. RIM HELD = RIM times STAND HOLD 160.
+- WIDE 160, WIDE 40: the largest voltage to the 18 degree bar over the larger of its two halves' own (the same protocol's single bar where it was shown, else the single-bar protocol's), at the pair whose better half answers most. WIDE HOLD 160: the mean of the last 20 ms over its peak.
+
+**THE DETECTOR.** Part 200's MET one, unchanged (T5 TM4 REFITTED); its Tm1 and Tm2 companions beside it, reported only. It sees each cell's own patterns at the cell's own places. Its place 0 is where a 4.5 degree bar flashed for 160 ms answers most, as the paper sets its own; positive is the preferred direction's way (the paper's script). A bar's place is taken as its centre, and all is done again with the patterns one pixel (2.25 degrees) either way.
+
+**THE READING.** For each number the detector's middle value over the cells that have it: OVER above the highest cell, UNDER below the lowest, INSIDE otherwise. It is FIRM when it reads the same at all three places. Then:
+- **DETECTOR AT FAULT** when RIM, RIM HELD or WIDE 160 is firmly OVER.
+- **T5 DOES THIS** when all three are firmly INSIDE.
+- **NOT SETTLED** otherwise.
+
+**WHAT IT CANNOT SAY.** Nothing here stands longer than 160 ms; the disc of the calcium recordings stood two seconds. WIDE 160 rests on four cells, WIDE 40 on two. A range over cells is lenient, so the detector's distance from the middle cell is reported beside it.
+
+**WHAT FOLLOWS.** At fault: the numbers go into a refit, then Part 195's command. T5 does this: LPLC2 has to tell a standing rim from a moving one, and that is the next round. Not settled: said so, and which place it hangs on.
+
+**EXPECTED:** T5 DOES THIS 55 %, AT FAULT 25 %. RIM's middle cell over 0.7: 65 %. WIDE 160's middle cell under 1: 60 %; the detector's WIDE 160 at 1 or more: 70 %. RUN PD over RUN ND in every cell at 160 ms: 70 %.
