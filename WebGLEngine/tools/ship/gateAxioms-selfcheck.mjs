@@ -137,7 +137,7 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // 2026-12-30: cityStore asks a small server of its own on 127.0.0.1; the map servers named in it are answered by a stand-in, and are never dialled.
         "tools/ship/cityStore-selfcheck.mjs",
         // 2026-12-30: townDoor asks a small server of its own on 127.0.0.1, with stand-in lamps behind it.
-        "tools/ship/townDoor-selfcheck.mjs"]);
+        "tools/ship/townDoor-selfcheck.mjs", "tools/ship/townThings-selfcheck.mjs"]);
     const reachOut = net.filter((f) => !LOOPBACK_ONLY.includes(f));
     ok("!! very few gates reach the NETWORK, which is what makes the suite runnable anywhere",
        reachOut.length < 20,
@@ -261,7 +261,7 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // hardwareLadder.mjs climbs to one and in software elsewhere, as reference readings only. Both skip by name without a browser.
         "tools/ship/flyRealRun-selfcheck.mjs", "tools/ship/flyRealCost-selfcheck.mjs",
         // UNNUMBERED (2026-12-30): the notice board of Avatar Town. avatar-town.html is opened twice in headless Chromium, and the 2D canvases the notes are written on are read back, to hold that Town TV sees not one word; --pure needs no browser.
-        "tools/ship/townDoor-selfcheck.mjs",
+        "tools/ship/townDoor-selfcheck.mjs", "tools/ship/townThings-selfcheck.mjs",
     ]);
     const gpuNow = [...byGate.entries()].filter(([, h]) => h.includes("gpu")).map(([f]) => f).sort();
     const arrived = gpuNow.filter((g) => !GPU_GATES.includes(g));

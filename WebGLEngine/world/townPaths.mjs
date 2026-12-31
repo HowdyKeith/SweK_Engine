@@ -14,6 +14,8 @@ export const lane = (x, z) => { const a = Math.abs(x) - Math.abs(ROUND[0][0]) + 
 /** Where nobody walks by themselves: in what stands there, in the pond's lot but for its deck, and in somebody's open room. */
 export const shut = (x, z, r = BODY) => inTheWay(x, z, r) || (onLot(x, z) && !onDeck(x, z)) || inHome(x, z);
 let board = null; const cost = () => { if (board) return board; board = new Float32Array(W * H); for (let i = 0; i < board.length; i++) { const x = at(i), z = zt(i); board[i] = shut(x, z) ? 0 : lane(x, z) ? STREET : 1; } return board; };
+/** 2026-12-31 -- something was put in the town, or taken away: the board is laid again when it is next asked. */
+export const relay = () => { board = null; };
 /** The nearest square somebody can stand on; `taken` says which ones are too near to somebody who stands about. */
 function free(x, z, taken = () => false) { const b = cost(), s = cellOf(x, z); if (s >= 0 && b[s] && !taken(s)) return s; let best = -1, far = 9; for (let r = -8; r <= 8; r++) for (let c = -8; c <= 8; c++) { const i = cellOf(x + c * CELL, z + r * CELL), d = Math.hypot(c, r) * CELL; if (i >= 0 && b[i] && d < far && !taken(i)) { far = d; best = i; } } return best; }
 const NEXT = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];

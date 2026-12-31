@@ -7350,7 +7350,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-make-it-yours",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "DONE -- 2026-12-31 (claude/focused-allen-haxlqm): ai-bridge/townThings.js, world/townThings.mjs, world/townThingsScene.mjs, ui/townThings.mjs; tools/ship/townThings-selfcheck.mjs. Never tried between two computers.",
         what: "Place your own models, signs and pictures in Avatar Town. They are still there next time, and friends see them.",
         how: "world/townPlaces.mjs says what stands where and what can be walked through, and world/townScene.mjs draws it. A placed thing is a file, a place, a turn and a size: kept by the bridge beside the town's room (ai-bridge/routes/town.js) so that friends are sent the same list, with the models served from where Make My Avatar saves them. Only the town's owner places things, and a model from a friend is not taken in.",
         why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
@@ -7364,7 +7364,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-houses-of-the-peers",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "DONE -- 2026-12-31 (claude/focused-allen-haxlqm): ai-bridge/townPeers.js, world/townRow.mjs, world/townRowScene.mjs, ui/townRow.mjs; tools/ship/townThings-selfcheck.mjs. Never tried between two computers.",
         what: "Each SweK computer has a small house in Avatar Town that shows whether it is there, its build and what it is doing.",
         how: "GET /lighthouse holds who has checked in; server.html and report.html show it. world/townPlaces.mjs says what stands where and world/townScene.mjs draws it. Friends and a public broadcast must not be shown the machines' names unless the owner says so.",
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",

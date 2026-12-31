@@ -18397,6 +18397,15 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "The real lamp blinks for a friend and is put back; notes stay on the board; nobody outside the town reads them, and no broadcast shows them. 31 faults planted on copies, each caught.",
     }),
+    since759: Object.freeze({
+        at: "2026-12-31 (your own things in Avatar Town, and the houses of the SweKs)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townThings-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Green on arrival. 29 faults planted on copies, each caught; see the check's header.",
+    }),
     since727: Object.freeze({
         at: "The checks that were red before the fly families, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
         added: Object.freeze([

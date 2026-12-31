@@ -18,6 +18,8 @@
 //   POST /town/film/pair, POST /town/film?name=&code=, GET /town/film, GET, DELETE /town/film/<id>   a film of you moving, from your phone to the town's page (ai-bridge/townFilm.js, move-film.html)
 //   GET /town/scan, POST /town/scan?name=, POST /town/scan/stop, GET, DELETE /town/scan/<id>[/<file>]   a video of your room made into a 3D room (ai-bridge/townScan.js): the owner only
 //   GET, POST /town/board, /town/bell   notes that stay, and a real lamp that blinks when a friend comes (ai-bridge/townDoor.js)
+//   GET, POST /town/things, POST /town/things/file, GET /town/things/file/<id>   models, signs and pictures the owner has put in the town (ai-bridge/townThings.js)
+//   GET, POST /town/row   the houses of the owner's SweK computers (ai-bridge/townPeers.js)
 // WHAT A STRANGER WITH THE LINK CAN DO: be seen, say a line of text, and leave a short note on the board. What they send is held to numbers, short plain text and the path of a .glb on this bridge, and is only ever drawn.
 // `key` is a page's own secret, so that nobody can move somebody else; the others are given a number in its place. Gate: tools/ship/townFriends-selfcheck.mjs.
 // 2026-12-27 -- A FRIEND WITH A SWEK ENGINE OF THEIR OWN, anywhere, walks in from their own Avatar Town (ui/townFriends.mjs `at`): their page comes from their own computer, and only the steps come here, by way of their bridge
@@ -36,7 +38,7 @@
 // 2026-12-30 -- FRIENDS' VOICES (ui/townVoice.mjs). `voice` in a step is { id, mail }: id is a word for the microphone that is on, or "", and stands with that person in everybody's answer, so that all see whose is on. Only whoever's
 // microphone it is may offer its sound under that word, and only they are written to about it. Where no direct line stands, it comes in pieces of at most PIECE bytes to POST /town/voice and is fetched from /town/voice/next: the last
 // KEPT of them are held in memory, two seconds or so, and none once it is off.
-const GONE = 9000, MOST = 8, ROOMS = 24, KEEP = 40, rooms = new Map();
+const THING_MOST = 30e6 + 1, GONE = 9000, MOST = 8, ROOMS = 24, KEEP = 40, rooms = new Map();
 // a path on this bridge only: "//host/a.glb" is another site's address, and one that climbs is nobody's
 const num = (v, lo, hi) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : 0), text = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, " ").trim().slice(0, n);
 const glb = (v) => (/^\/(?!\/)(?!.*\.\.)[\w/ .()-]{1,160}\.glb$/i.test(String(v || "")) ? String(v) : ""), roomOf = (v) => (/^[a-z0-9-]{3,24}$/.test(String(v || "")) ? String(v) : "");
@@ -150,7 +152,7 @@ function heard(j) {
 const { fromHere } = require("../fromHere.js");
 const fs = require("fs");
 const { HOUSE_MOST } = require("../townScan.js"), { markOf } = require("../townDoor.js");
-module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, corners = null, movie = null, scanOwner = () => false, keys = null, quake = null, doom = null, vegas = null, door = null, here = () => true }) {
+module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedReq, _isRemoteReq = () => false, links, home = null, clips = null, owner = () => false, scan = null, corners = null, movie = null, scanOwner = () => false, keys = null, quake = null, doom = null, vegas = null, door = null, things = null, peers = null, here = () => true }) {
     const u = req.url.split("?")[0]; if (!u.startsWith("/town/") && !/^\/(quake|doom)(\/|$)/.test(u)) return false;
     if (u === "/town/home" && home && (req.method === "GET" || req.method === "POST")) {
         const mine = owner(req), broke = (e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500); if (req.method === "GET") { home.list({ mine }).then((l) => sendJson(l)).catch(broke); return true; }
@@ -252,6 +254,15 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
     if (door && u === "/town/board" && (req.method === "GET" || req.method === "POST")) {   // 2026-12-30 -- reads too are for whoever is in the town, or its owner
         const h = req.headers || {}, mine = scanOwner(req), who = memberOf(h["x-town-room"], h["x-town-key"]), room = who ? roomOf(h["x-town-room"]) : "", as = { mine, room, name: who ? who.p.name : "", key: who ? markOf(h["x-town-key"]) : "" }; if (!fromHere(req) || (!mine && !door.knows(room))) { req.resume(); sendJson({ ok: false, error: who ? "this town has no board" : "you are not in this town" }, 403); return true; }
         if (req.method === "GET") sendJson(door.list(as)); else readJson((d) => { try { sendJson(...door.post(d && typeof d === "object" ? d : {}, as)); } catch (e) { sendJson({ ok: false, error: "it could not be kept: " + e.message }, 500); } }); return true;
+    }
+    if (door && (things && (u === "/town/things" || u.startsWith("/town/things/file")) || peers && u === "/town/row")) {   // 2026-12-31 -- to see: whoever is in the town, or its owner; to change: the owner alone
+        const h = req.headers || {}, mine = scanOwner(req), who = memberOf(h["x-town-room"], h["x-town-key"]), q = new URL(req.url, "http://x").searchParams, no = (error, code) => { req.resume(); sendJson({ ok: false, error }, code); return true; }, broke = (e) => sendJson({ ok: false, error: "it could not be done: " + ((e && e.message) || e) }, 500), body = (f) => { readJson((d) => { Promise.resolve().then(() => f(d && typeof d === "object" ? d : {})).then((a) => sendJson(...a)).catch(broke); }); return true; };
+        if (!fromHere(req)) return no("only on a page of this bridge", 403); if (req.method === "GET" ? !mine && !(who && door.knows(roomOf(h["x-town-room"]))) : !mine) return no(req.method === "GET" ? "you are not in this town" : "only the owner puts things in this town", 403);
+        if (u === "/town/row") { if (req.method === "GET") { peers.list({ mine }).then((o) => sendJson(o)).catch(broke); return true; } if (req.method === "POST") return body(async (d) => [await peers.set(d), 200]); return no("no such thing to do", 404); }
+        if (u === "/town/things" && req.method === "GET") { things.ready.then(() => sendJson(things.list({ mine, rev: q.has("rev") ? +q.get("rev") : undefined }))).catch(broke); return true; } if (u === "/town/things" && req.method === "POST") return body(async (d) => { await things.ready; return things.post(d); });
+        if (u === "/town/things/file" && req.method === "POST") { const parts = []; let size = 0; req.on("data", (c) => { size += c.length; if (size <= THING_MOST) parts.push(c); else parts.length = 0; }); req.on("end", () => { if (size > THING_MOST) return sendJson({ ok: false, error: "a model may have 30 MB" }, 413); things.ready.then(() => sendJson(...things.put(q.get("kind"), Buffer.concat(parts)))).catch(broke); }); return true; }
+        if (u.startsWith("/town/things/file/") && req.method === "GET") { things.ready.then(() => { const f = things.file(u.slice(18), { mine }); if (!f) return sendJson({ ok: false, error: "no such file" }, 404); res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": f.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }); res.end(f); }).catch(broke); return true; }
+        return no("no such thing to do", 404);
     }
     if (door && u === "/town/bell" && (req.method === "GET" || req.method === "POST")) {
         const broke = (e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500); if (!scanOwner(req) || !fromHere(req)) { req.resume(); sendJson({ ok: false, error: "only the owner, on a page of this bridge" }, 403); return true; }

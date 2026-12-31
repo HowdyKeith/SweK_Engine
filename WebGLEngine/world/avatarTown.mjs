@@ -50,11 +50,16 @@ let solid = null;
 export function setSolid(f) { solid = f; }
 export const blocked = (x, z, r = BODY) => (!!solid && solid(x, z, r)) || standing(x, z, r);
 /** The same without them: what a camera cannot stand in. It looks over your scanned walls, which are cut low for it. */
-export const standing = (x, z, r = BODY) => !onPier(x, z, r) && (Math.abs(x) > EDGE || z < -EDGE || (z > EDGE && !onBeach(x, z, r)) || tooDeep(x, z, r) || walled(x, z, r) || homeWall(x, z, r) || screenWall(x, z, r) || statueWall(x, z, r) || boardWall(x, z, r));
+export const rooted = (x, z, r = BODY) => !onPier(x, z, r) && (Math.abs(x) > EDGE || z < -EDGE || (z > EDGE && !onBeach(x, z, r)) || tooDeep(x, z, r) || walled(x, z, r) || homeWall(x, z, r) || screenWall(x, z, r) || statueWall(x, z, r) || boardWall(x, z, r));
+const more = new Map();
+/** 2026-12-31 -- what the owner has put in the town (world/townThings.mjs) and the houses of their other SweKs (world/townRow.mjs). f(x, z, r), or null when there is none; one for each `key`. */
+export function alsoSolid(key, f) { if (f) more.set(key, f); else more.delete(key); }
+const placed = (x, z, r) => { for (const f of more.values()) if (f(x, z, r)) return true; return false; };
+export const standing = (x, z, r = BODY) => rooted(x, z, r) || placed(x, z, r);
 /** One step for a walker at p, sliding along what it meets. others are { x, z } it cannot walk through. Returns the new place; never one that is blocked. */
 export function move(p, dx, dz, others = []) {
     const far = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(far / 0.2)); let { x, z } = p; const clash = (X, Z) => others.some((o) => { const d = Math.hypot(X - o.x, Z - o.z); return d < 2 * BODY + 0.1 && d < Math.hypot(x - o.x, z - o.z); });
-    for (let i = 0; i < n; i++) { const X = x + dx / n, Z = z + dz / n; const shut = solid && solid(x, z, BODY) ? standing : blocked;   /* whoever is already inside one, because it was put there, may walk out */ if (!shut(X, z, BODY) && !clash(X, z)) x = X; if (!shut(x, Z, BODY) && !clash(x, Z)) z = Z; } return { x, z };
+    for (let i = 0; i < n; i++) { const X = x + dx / n, Z = z + dz / n; const shut = placed(x, z, BODY) ? rooted : solid && solid(x, z, BODY) ? standing : blocked;   /* whoever is already inside one, because it was put there, may walk out */ if (!shut(X, z, BODY) && !clash(X, z)) x = X; if (!shut(x, Z, BODY) && !clash(x, Z)) z = Z; } return { x, z };
 }
 /** Who is within reach, nearest first, or null. */
 export const near = (p, folk, reach = REACH) => folk.map((f) => ({ f, d: Math.hypot(p.x - f.x, p.z - f.z) })).filter((o) => o.d <= reach).sort((a, b) => a.d - b.d).map((o) => o.f)[0] || null;
