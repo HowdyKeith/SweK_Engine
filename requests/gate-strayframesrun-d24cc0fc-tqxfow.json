@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "id": "gate-strayframesrun-d24cc0fc-tqxfow",
+ "kind": "gate",
+ "gate": "tools/ship/strayFramesRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-31T20:31:44Z",
+ "commit": "d24cc0fca43b1c5ec2d965f04147418ae1f54852",
+ "by": "vm",
+ "timeoutS": 1800,
+ "note": "Stray frames: long memory clear-ups with the old and the new little robot (about 11 min)"
+}
