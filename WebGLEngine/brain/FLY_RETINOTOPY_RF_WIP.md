@@ -7808,3 +7808,37 @@ A set's best is **MET** if its score is 1.0 or less, ten of the twelve are insid
 **AGAINST WHAT WAS EXPECTED.** Right: without the ceiling at least 1.5 times the miss for Tm1 (80 %; 1.51); nothing BETTER (4 %), nothing under 12 (15 %), no early 40 degree drive under half (25 %; 55 at the least). Wrong: PATCHED HOLD at 160 inside (70 %; 1.00); the ceiling for Tm9 (60 %; 1.23); LPLC2 under 18.6 (60 %; 19.89); SPEEDS under 19.3 (60 %; 21.36). Even or against the odds: all four FIT (50 %, no); PATCHED MET (35 %, no), BETTER (45 %, no); IMAGED MET (25 %, yes); something MET (45 %, yes).
 
 **WHAT FOLLOWS** (backlog `fly-t5-to-lplc2`). Keep the MET detector as it is and look only at the step after it, with no cell fitted: which way of reading many T5 cells together tells an appearing disc from a growing one? A flash drives all four directions at one moment; a growing edge drives one, place after place.
+
+## Part 201. FROM MANY T5 VOLTAGES TO LPLC2: EIGHT WAYS, REGISTERED (2026-12-31; backlog `fly-t5-to-lplc2`; before its code)
+
+**THE QUESTION.** Part 200: a detector that meets T5's voltage gives LPLC2 40 and 56 % of a growing disc's largest drive when a disc of 20 or 40 degrees only appears (calcium 22 and 42 %, the fly 6.5 and 3.0), and 41, 16 and 5 % at the fast growths where the fly has 86, 75 and 47. Which way of handing T5's voltage on mends either?
+
+**WHAT IS PUBLISHED.** Read as web pages, not the figures.
+- Mishra et al. 2023 (J Neurosci 43:2497, PMC10082464), voltage and calcium of T4c for the same gratings and edges: calcium is voltage through a high-pass of 0.45 s, a threshold, a low-pass of 2.41 s and a power of 2.53 (error 22 %; without the power 39 %). For Mi1, same indicator, the low-pass is 0.41 s. No flash was shown. T4, not T5; bright, not dark.
+- Fisher et al. 2015 (PMC4664581), T5's calcium: static dark bars drive it more the wider they are, up to 15 degrees; a surround "completely abrogates" the answer to a full-screen change.
+- Klapoetke et al. 2017 (PMC7457385): LPLC2 does not answer a motion-free darkening matched in luminance; each arm is inhibited by inward motion, not by darkening.
+Neither gives T5's flash over its motion in calcium.
+
+**THE DETECTOR**, the same for all: Part 200's MET one (Tm9/Tm4/Tm9 mixed, brain/t5PatchedRun.json), nothing refitted. V is its voltage, never under 0, for each of four directions, dark and bright paths apart. What goes to the cells is, for each axis, one direction less its opposite, as ever.
+
+**THE EIGHT WAYS**
+1. `AS IT STANDS`: V squared, then the difference. Must repeat Part 200's arms to 1e-9, or the round stops.
+2. `SUBTRACTED FIRST`: the difference, then squared with its sign.
+3. `STEP 2.41`: V through T4's measured step (high-pass 0.45 s, cut at 0, low-pass 2.41 s, to the power 2.53), then the difference. The threshold (0.34 % of the dye's light) has no counterpart here and is taken as 0.
+4. `STEP 0.41`: the same with Mi1's low-pass, as if the rest were the indicator's.
+5. `STEP 0`: the same with none.
+6. `SURROUND 15`: from V its own mean over the square of 15 degrees to each side (same direction and path), cut at 0, squared, then the difference. A full-field flash gives exactly 0 inside, as Fisher saw. The 15 is Fisher's width; that the surround is square, of the same cells and at full strength is assumed.
+7. `SURROUND 7`: 7 degrees to each side.
+8. `SURROUND 15 STEP 0.41`: 6's subtraction, then 4's step.
+
+**THE RUN.** Part 195's command as it is (`--round 201`): the cells, the stimuli, the two arms (PLAIN, BEND), the fits, tests and bars. Once, to brain/lplc2WaysRun.json.
+
+**THE BARS.** Part 195's for STANDS and BETTER (7.49 less 0.25). And for each way, its better arm: **THE APPEARANCE GOES** if APPEARING is 4.29 or less (no answer at all is 4.04); **THE FAST STAY** if the fast peaks' miss is 22.8 or less (the best of the original detector, Part 174).
+
+**THE VERDICT:** `APPEARANCE GOES: <ways | NONE>; FAST STAY: <ways | NONE>; BEST <way, arm, setting>: ` and Part 195's words against 7.49.
+
+**WHAT EACH WOULD MEAN.** A way with both: the step is found, and its numbers are next. Appearance only: the fast growths are a separate fault, before or after. SURROUND but not STEP: it is space and not time that tells the two apart. NONE of either: not a step of T5's, look at LPLC2's own arms.
+
+**EXPECTATIONS.** AS IT STANDS repeats Part 200 97 %. The appearance goes for some way 55 %; for SURROUND 15 45 %; for a STEP alone 10 %. SURROUND 7 leaves less appearance than SURROUND 15 60 %. The fast stay for some way 12 %; STEP 2.41 has the worst fast peaks of the eight 55 %. SUBTRACTED FIRST changes the three misses together by under 2 65 %. The best way is one with a SURROUND 65 %. BETTER than 7.49 12 %; under 15 50 %; STANDS 1 %. TIMING KEPT for the best 30 %.
+
+**The code, after this is committed:** `brain/lplc2Ways.mjs` with its gate, a maker of maps for `lplc2OnT5.walk195` (nothing changes without one), `--round 201` in `tools/ship/takeLplc2OnT5.mjs`.
