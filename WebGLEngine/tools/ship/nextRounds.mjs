@@ -7310,7 +7310,7 @@ export const NEXT_ROUNDS = [
         id: "town-live-check",
         blocker: "HARDWARE -- a Quest 3, a TV, a webcam, a microphone and real lamps, all of them Keith's.",
         what: "Avatar Town meets real things for the first time: a headset, TVs, a Roku, a webcam, a voice, lamps, a graphics card. All of it was built against pretend ones.",
-        how: "docs/LIVE_CHECK_AVATARS.md is the list to walk through, sections 1 to 17; begin with 14 (the camera and the TV) and 15 (the Quest 3). The likeliest trouble is how smoothly the headset draws the town, and what a real TV makes of a live picture. Mend what it finds, and give each mend a row in the gate that should have caught it.",
+        how: "docs/LIVE_CHECK_AVATARS.md is the list to walk through, sections 1 to 17; begin with 14 (the camera and the TV) and 15 (the Quest 3). Since 2026-12-31 also the alien garden (north end of the street, east side) by day and night, in the headset, and with a friend on a second computer; and alien-plants.html on a real graphics card. The likeliest trouble is how smoothly the headset draws the town, and what a real TV makes of a live picture. Mend what it finds, and give each mend a row in the gate that should have caught it.",
         why: "Keith (2026-12-25), of the ten rounds suggested once Avatar Town was finished: \"Add all to backlog. Let's do 7, 8, and 10 ... We will do 9 when we publish here\", and then \"And item 4\".",
     },
     {
@@ -7364,7 +7364,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "town-houses-of-the-peers",
-        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        blocker: "OPEN -- TAKEN 2026-12-31 by claude/busy-wozniak-3g5zgb, for v4956.",
         what: "Each SweK computer has a small house in Avatar Town that shows whether it is there, its build and what it is doing.",
         how: "GET /lighthouse holds who has checked in; server.html and report.html show it. world/townPlaces.mjs says what stands where and world/townScene.mjs draws it. Friends and a public broadcast must not be shown the machines' names unless the owner says so.",
         why: "Suggested on 2026-12-26 by the chat that built Avatar Town; Keith, that day: \"Backlog the items so another chat can see the items\".",
@@ -7433,8 +7433,29 @@ export const NEXT_ROUNDS = [
         why: "Keith (2026-12-30): \"yes, add tinydroid to v4955 and backlog the other two\".",
     },
     {
+        id: "town-garden-that-lives",
+        blocker: "OPEN -- TAKEN 2026-12-31 by claude/busy-wozniak-3g5zgb, for v4956.",
+        what: "The alien garden lives on its own: its plants cross and drop seeds, so that new kinds stand there between visits, and the town's fly carries the pollen.",
+        how: "world/townGarden.mjs has the beds, breed() and the ages, ai-bridge/routes/town.js a room's garden; a child is a recipe of its parents and a seed, so what happens while nobody looks can be worked out from the clock, the same on every page.",
+        why: "Suggested on 2026-12-31, after the alien garden; Keith, that day: \"2, 4, 5, 7, and backlog the other items for later\".",
+    },
+    {
+        id: "alien-plants-elsewhere",
+        blocker: "OPEN -- TAKEN 2026-12-31 by claude/busy-wozniak-3g5zgb, for v4956. The rain garden is another chat's: agree it with them first.",
+        what: "Alien plants on the Atlantis seabed, in the voxel world, and in the rain garden for its fly to find.",
+        how: "world/plantForge.mjs grows one as plain arrays, for any renderer; ui/plantGrower.mjs does it on a worker. atlantis-host.html and the voxel world each draw in their own way.",
+        why: "Suggested on 2026-12-31, after the alien garden; Keith, that day: \"2, 4, 5, 7, and backlog the other items for later\".",
+    },
+    {
+        id: "join-the-chats-after-v4955",
+        blocker: "OPEN -- FREE FOR ANY CHAT; mark the row TAKEN with your branch first.",
+        what: "Join what the other chats have finished since v4955: claude/focused-allen-haxlqm (sound and buses in your own town, in through your front door to your scanned rooms), claude/rigid-settled-reference, claude/fly-growth-decay and ccr-ca830954-770ho4 (the fly growth parts).",
+        how: "my-town.html is changed both by claude/focused-allen-haxlqm and by the alien plants of claude/busy-wozniak-3g5zgb: keep both. Generated records are rebuilt afterwards, not picked from one side.",
+        why: "Suggested on 2026-12-31, after the alien garden; Keith, that day: \"2, 4, 5, 7, and backlog the other items for later\".",
+    },
+    {
         id: "slow-gates-under-the-line",
-        blocker: "OPEN -- free for any chat.",
+        blocker: "OPEN -- TAKEN 2026-12-31 by claude/busy-wozniak-3g5zgb, for v4956.",
         what: "Make slow gates quicker, so that more of them run in the release check's quick sweep (under 3 s each): 1,176 of 3,518 (33.4%) stand outside it, and the ceiling went to 34% for v4955.",
         how: "Begin with what the 80 gates at 3.0 to 4.2 s share (starting a browser, walking the tree, reading the big files), as one mend may move many; then the battleship, room and town gates of v4954. By doing the same work faster, never by fewer rows, and not by timing a gate again until it reads low. sweepCoverage-selfcheck.mjs counts it; put its ceiling back down when it holds.",
         why: "Keith (2026-12-30): \"yes, raise the limit to 34% and publish v4955\", offered with this round.",
