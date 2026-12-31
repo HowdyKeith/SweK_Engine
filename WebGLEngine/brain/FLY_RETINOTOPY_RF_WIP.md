@@ -7390,4 +7390,8 @@ Keith: "yes" (to the round that puts the two detectors through the full tests).
 
 **AMENDED BEFORE ANY WALK (2026-12-31; found by the gate's first draft, nothing seen):** the fit's grid is Part 173's, as said, but that is **9** powers, 0.25 to 3, not the 12 written above (those are Part 183's). It stays 9, so that the check against Part 178 holds bit for bit; a best at 0.25 is said to be AT THE EDGE.
 
+**AMENDED AFTER A STOPPED RUN (2026-12-31).** The first whole run walked every stimulus and stopped at a registered check: THREE CDM 0.001's own f is 1.04 points off Part 184's, where 1 was allowed. Nothing was written, and no growth, fit, pattern or loom has been seen. (An attempt before it crashed at the first loom, which has no wait; fixed.)
+- **Why:** Part 184 read slow growths every 20, 10 and 5 ms, and what that costs had been measured for two THREEs in other states, not for CDM. Walked again on its own and read on Part 184's frames, the detector gives Part 184's numbers bit for bit; read on every frame it is off by 1.04 points at p 0.05 (which this round does not fit), 0.78 at 0.3, and its score moves from 1.838 to 1.821. No word of Part 184 changes.
+- **The check becomes the stricter one it should have been:** each candidate's walks, read on Part 184's frames, give Part 184's f and g **bit for bit**. How far the whole reading is from the thin one is reported and stops nothing.
+
 **The code, after this is committed:** `brain/lplc2Candidates.mjs`, `brain/lplc2Candidates-selfcheck.mjs`, `tools/ship/takeLplc2Candidates.mjs [--write | --read]`, which writes `brain/lplc2CandidatesRun.json` once; `course183` learns to take a timed frame, as `course177` does.
