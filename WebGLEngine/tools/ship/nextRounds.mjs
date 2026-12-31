@@ -6154,7 +6154,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "rain-garden-more-than-one-cell",
-        blocker: "OPEN -- TAKEN 2026-12-31 by claude/sweet-lovelace-8leivh.",
+        blocker: "CLOSED -- 2026-12-31 (brain/FLY_RAIN_WORLD_WIP.md section 24): 4 cells at once are never false in 90 flights, but see small and fast predators too late (0 of 20 in time); 2 cells are still false in 14. The calm fly the page has was false in none and saw all 60 in time, so it stays and no number is built in.",
         what: "The Giant Fiber here fires when ONE of 57 looming cells is active for one frame; nearly every false alarm in the rain is that. A coming predator turns on 8 or 9 at once. Does asking for more at once stop the false alarms and keep every escape?",
         how: "Fresh seeds (not 101 to 110). Registered before flying: a threshold of 2 and of 4 cells, against the model as it is, on LOOM (several speeds and sizes, since a slow or small predator may light fewer cells), RECEDE, VANISH, PASS and RINGS; the cost is escapes lost or later, in frames. Then ask why the rings do it: the same rings held still but flickering, against rings that spread.",
         why: "Post hoc on stage 1's record, 2 cells would leave 0 of 10 false alarms for a leaving predator (9 today) and 1 of 10 for rings (6). A threshold chosen after seeing the numbers is a guess until fresh seeds say so. "

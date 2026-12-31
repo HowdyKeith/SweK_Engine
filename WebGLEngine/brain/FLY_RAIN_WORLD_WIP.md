@@ -2123,3 +2123,29 @@ Which number real flies use: here a cell is on or off and all 57 weigh the same.
 ### 24.7 Between the registration and the run
 
 * The table of 24.3 adds up to **155** flights. The line above it says 165; that was a slip in adding, found by the gate before any registered flight was flown. The table is what is flown.
+
+### 24.8 RESULT (one run, 2026-12-31, `brain/fly_many.json`, committed unread at 14fafb125)
+
+Nine of the eleven forecasts held.
+
+| id | | what was seen |
+|---|---|---|
+| M1 | **MISSED** | leaving, false: 1 cell in 5 of 10 (forecast 8 or more), 2 cells in 1 |
+| M2 | **HELD** | vanishing, false: 1 cell 10, 2 cells 9, 4 cells 0 of 10 |
+| M3 | **HELD** | nobody comes, 90 flights, false: 1 cell 32, 2 cells 14, 4 cells 0, 6 cells 0 |
+| M4 | **HELD** | small and fast ones: 4 cells see 0 of 20 in time; 1 and 2 cells and the calm fly see all 20 |
+| M5 | **HELD** | coming in rain, in time: 1 and 2 cells 50 of 50, 4 cells 30, 6 cells 20 |
+| M6 | **HELD** | the calm fly: 0 of 90 false, 50 of 50 in time |
+| M7 | **HELD** | rings, 1 cell, false: spreading 8 of 10, still 0, shrinking 0 |
+| M8 | **HELD** | spreading rings, 2 cells: 0 of 10 |
+| M9 | **MISSED** | lightning, nobody there, false: 1 cell in 7 of 10 (forecast 9 or more), 2 cells 4, 4 cells 0 |
+| M10 | **HELD** | lightning and a predator, in time: 1 and 2 cells 10 of 10, 4 and 6 cells 7, the calm fly 10 |
+| M11 | **HELD** | the calm fly starts at the same width in rain as dry, to the tenth of a degree, for all five predators |
+
+Both misses are the same kind: the paper's fly was wrong less often than in practice, not more.
+
+**What it says.** Asking for more cells does stop the false alarms, and the price is what sections 3.6 and 4.6 feared: 4 cells are free of false alarms and blind to small and to fast predators until those are 81 degrees wide. No number of cells is both. The calm fly is: none false in 90, and all 60 that came seen in time, the ones after a flash included. As 24.5 said, **the page keeps the calm fly, no number is built in, and the backlog's entry is closed.**
+
+**The rings** set the paper's fly off because they spread. The same rings coming and going without moving, or running inwards, never did it in ten rains each: to these cells a spreading ring is a small coming thing, and flicker is not.
+
+**Seen in the record, not forecast.** without lightning and without anything vanishing, 2 cells would have done nearly as well as the calm fly (1 false in 70); what they do not stand is a predator that vanishes, and lightning.
