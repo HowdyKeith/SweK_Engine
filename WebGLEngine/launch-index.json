@@ -23,7 +23,7 @@
  "counts": {
   "page": 560,
   "demo": 49,
-  "builtin": 40
+  "builtin": 41
  },
  "entries": [
   {
@@ -4967,6 +4967,14 @@
    "id": "living_fly",
    "display": "A FLY LIVES HERE — Eyes, Wings And A Jump",
    "href": "/?go=living_fly",
+   "section": null,
+   "collision": false
+  },
+  {
+   "kind": "builtin",
+   "id": "voxel_plants",
+   "display": "ALIEN PLANTS GROW HERE — Every One From A Seed",
+   "href": "/?go=voxel_plants",
    "section": null,
    "collision": false
   },
