@@ -18454,7 +18454,7 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
     since765: Object.freeze({
         at: "2026-12-30", swept: 1, green: 1, red: 0,
         added: Object.freeze([
-            "townBrigade",
+            "tools/ship/townBrigade-selfcheck.mjs",
         ]),
         redOnArrival: Object.freeze([]),
         widened: Object.freeze([]),
