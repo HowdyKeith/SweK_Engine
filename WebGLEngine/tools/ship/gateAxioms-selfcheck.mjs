@@ -137,7 +137,7 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // 2026-12-30: cityStore asks a small server of its own on 127.0.0.1; the map servers named in it are answered by a stand-in, and are never dialled.
         "tools/ship/cityStore-selfcheck.mjs",
         // 2026-12-30: townDoor asks a small server of its own on 127.0.0.1, with stand-in lamps behind it.
-        "tools/ship/townGround-selfcheck.mjs", "tools/ship/townLamps-selfcheck.mjs", "tools/ship/vegasModel-selfcheck.mjs", "tools/ship/townCardRun-selfcheck.mjs", "tools/ship/townDoor-selfcheck.mjs", "tools/ship/townThings-selfcheck.mjs", "tools/ship/townMind-selfcheck.mjs"]);
+        "tools/ship/townGround-selfcheck.mjs", "tools/ship/vegasModel-selfcheck.mjs", "tools/ship/townDoor-selfcheck.mjs", "tools/ship/townThings-selfcheck.mjs", "tools/ship/townMind-selfcheck.mjs"]);
     const reachOut = net.filter((f) => !LOOPBACK_ONLY.includes(f));
     ok("!! very few gates reach the NETWORK, which is what makes the suite runnable anywhere",
        reachOut.length < 20,

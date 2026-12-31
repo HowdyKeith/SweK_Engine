@@ -19,7 +19,7 @@ export function createRobotsScene(scene, robots, { high = () => 0.4, still = fal
         /** eye: from where it is looked at. sent: whether somebody sent them there, which is when the ring shows. */
         step(dt, { eye, awake, sent }) {
             t += dt; wake.value += ((awake ? 1 : 0) - wake.value) * Math.min(1, 3 * dt); body.visible = robots.all.some((r) => Math.hypot(r.x - eye.x, r.z - eye.z) < SEEN); if (body.visible) { for (const r of robots.all) { const bob = still || !r.v ? 0 : 0.012 * Math.sin(9 * t + 2 * r.i); body.setMatrixAt(r.i, mat.compose(at.set(r.x, high(r.x, r.z) + Math.abs(bob), r.z), q.setFromAxisAngle(up, r.head), one)); } body.instanceMatrix.needsUpdate = true; }
-            const g = robots.ground; ring.visible = !!(sent && awake && g); if (ring.visible) { ring.position.set(g.goal[0], high(...g.goal) + 0.03, g.goal[1]); const s = still ? 1 : 1 + 0.12 * Math.sin(4 * t); ring.scale.set(s, 1, s); }
+            const g = robots.ground; ring.visible = !!(sent && awake && g); if (ring.visible) { ring.position.set(g.goal[0], high(...g.goal) + 0.09 /* over the paving stones */, g.goal[1]); const s = still ? 1 : 1 + 0.12 * Math.sin(4 * t); ring.scale.set(s, 1, s); }
         },
     };
 }
