@@ -3,7 +3,10 @@
 // It holds: the registered settings and which filter each state takes; the shared sums against V.sum161 bit for bit (cells in one window, cells alone in theirs, maps to the border); the four-detector walk against Part 175's own
 // layers one at a time; the words, the verdict and the report; the committed run against itself; and that no export is unnamed.
 //
-// SABOTAGED in scratch worktrees: see the foot of this header.
+// SABOTAGED in scratch worktrees (2026-12-31): 36 breaks of the library, 32 red by name on the first draft, the UNBROKEN controls green.
+//   settings (4) -> 1; the states' filters (3) -> 1b; the shared sums: rows' ends, stale pixels, signs, squares, territories, order (14) -> 2; refusals (3) -> 2b, 3b; the walk's filters, constants, frames (6) -> 3; words (5) -> 4 to 4c.
+//   GOT THROUGH: windows told apart by their row alone, the window's first column and its first row, and the inhibition's weight. The made cells had no pixel on a rim, a weight of 1 and no two windows on one row: row 2 now has four
+//   cells of random pixels with weights 0.7 and 0.3. All four go red.
 "use strict";
 import fs from "node:fs";
 import * as D from "./lplc2Decay.mjs";
@@ -25,10 +28,10 @@ ok("1b RAW is all as imaged; MIXED only Tm9", ["Tm1", "Tm2", "Tm9"].every((c) =>
 
 // 2. the sums
 let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, W2 = W + 6, noise = (p) => Float64Array.from({ length: W2 * W2 }, () => (rnd() < p ? rnd() - 0.5 : 0));
-const cell = (o, R, x, y, w) => O.compile151(P.cellOptionsWith({ offset: o, radius: R }), x, y, w), five = [cell(20, 15, 1, 0, W2), cell(15, 18, -3, 2, W2), cell(22, 14, 1, 0, W2), cell(17, 16, 3, 3, W2), cell(20, 20, 1, 0, W2)], old = five.map((c) => V.weighted161(c, V.flat161(c))), sums = Z.sums177(five, W2), got = new Float64Array(5);
+const cell = (o, R, x, y, w) => O.compile151(P.cellOptionsWith({ offset: o, radius: R }), x, y, w), wild = (px0, py0) => ({ px0, py0, own: Uint8Array.from({ length: W * W }, () => Math.floor(rnd() * 256)), lpi: 0.7, tan: 0.3 }), five = [wild(5, 2), wild(5, 2), wild(0, 2), wild(0, 6), cell(20, 15, 1, 0, W2), cell(15, 18, -3, 2, W2), cell(22, 14, 1, 0, W2), cell(17, 16, 3, 3, W2), cell(20, 20, 1, 0, W2)], old = five.map((c) => V.weighted161(c, V.flat161(c))), sums = Z.sums177(five, W2), got = new Float64Array(9);
 const patch = () => { const m = { dh: new Float64Array(W2 * W2), dv: new Float64Array(W2 * W2), q: new Float64Array(W2 * W2) }; for (let y = 30; y < 60; y++) for (let x = 35; x < 70; x++) { m.dh[y * W2 + x] = rnd() - 0.5; m.dv[y * W2 + x] = rnd() - 0.5; } return m; };
 let room = null; const agree = [0.9, 0.9, 0.02, 0, "patch", 0.5].map((p) => { room = O.prepare151(p === "patch" ? patch() : { dh: noise(p), dv: noise(p), q: new Float64Array(W2 * W2) }, W2, {}, room); const want = old.map((c) => V.sum161(c, room, W2)); const back = sums(room, got); return back === got && same(got, want) && (p === 0 || want.every((x) => x !== 0)); });
-ok("2 three cells in one window and two alone: V.sum161's bits, on full, thin, empty and patchy maps, after each other", agree.every(Boolean) && five[0].lpi > 0 && five[0].tan > 0, `${agree.filter(Boolean).length} of 6`);
+ok("2 cells sharing windows and alone in theirs, some with pixels on every rim: V.sum161's bits, on full, thin, empty and patchy maps, after each other", agree.every(Boolean) && five[4].lpi > 0 && five[4].tan > 0, `${agree.filter(Boolean).length} of 6`);
 ok("2b weighted cells and maps with a form's part are refused", refuses(() => Z.sums177(old, W2), /discs only/) && refuses(() => sums(O.prepare151({ dh: noise(0.5), dv: noise(0.5), q: noise(0.5) }, W2, { form: "area", g: 1 }), got), /form's part/));
 
 // 3. the walk
