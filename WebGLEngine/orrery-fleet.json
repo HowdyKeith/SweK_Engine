@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "7ff7430e0d7fc073b77c42d8f437dbee92ef21a2",
+ "head": "ee2debc5d689290772416b15c5e45d6220586119",
  "bodies": {
   "abyssal-garden": [
    {
@@ -1248,8 +1248,8 @@
    },
    {
     "path": "tools/ship/flyConnectomePage-selfcheck.mjs",
-    "bytes": 21121,
-    "sha": "ced0bd6d468c8e072539b5315470ac842da18c0c"
+    "bytes": 21530,
+    "sha": "ee2debc5d689290772416b15c5e45d6220586119"
    },
    {
     "path": "tools/ship/flyDayBinocular-selfcheck.mjs",

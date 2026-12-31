@@ -7462,7 +7462,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "slow-gates-under-the-line",
-        blocker: "OPEN -- TAKEN 2026-12-31 by claude/busy-wozniak-3g5zgb, for v4956.",
+        blocker: "OPEN -- first part done 2026-12-31 (claude/busy-wozniak-3g5zgb): of 64 gates read once alone, 21 recorded over the line read under it. sweepRotation holds a reading far off the usual one until a second comes a day later, and the shared record belongs to another box, so the ceiling is still 34%: read them again, then lower it.",
         what: "Make slow gates quicker, so that more of them run in the release check's quick sweep (under 3 s each): 1,176 of 3,518 (33.4%) stand outside it, and the ceiling went to 34% for v4955.",
         how: "Begin with what the 80 gates at 3.0 to 4.2 s share (starting a browser, walking the tree, reading the big files), as one mend may move many; then the battleship, room and town gates of v4954. By doing the same work faster, never by fewer rows, and not by timing a gate again until it reads low. sweepCoverage-selfcheck.mjs counts it; put its ceiling back down when it holds.",
         why: "Keith (2026-12-30): \"yes, raise the limit to 34% and publish v4955\", offered with this round.",
