@@ -7058,3 +7058,39 @@ The checks held: 216 misses are Part 155's bit for bit, 135 Part 163's, 6,048 Pa
 **EXPECTATIONS GRADED: 12 of 13 on the likely side.** Right: both gratings as measured (75, 70), the EYE's slope from 10 to 100 the steeper (85; 1.16 against 0.28), a stage in the best arm (90), SILENCE KEPT (70), the growths alone wanting the smaller exponent (85). Right by saying unlikely: GROWTHS FIT (8), SPEEDS FIT (40), FAST PEAKS (35), WHOLE (35), TIMING (25), STANDS (3), none of which happened. **Wrong:** the best arm has the EYE (65).
 
 **WHAT FOLLOWS (a lead, after the data).** What is wanted is a drive with a gentler rise at slow speeds that keeps rising at fast ones. The model gives both inputs of every detector the same high-pass of 250 ms and delays one by 50 ms. At 2.5 degrees/s an edge takes 400 ms from one pixel to the next, so most of the first signal has gone when the second comes. Real T5 cells are fed by several cell types with different time courses, one of them (Tm9) described as sustained; a sustained arm would still be there. Those filters have been measured, so they can be put in without fitting. That is `fly-lplc2-input-filters`. The tail at large sizes is a second question, of how far the cell sees, and is named there.
+
+## Part 175. T5'S MEASURED INPUTS IN PLACE OF THE MODEL'S ONE FILTER, REGISTERED (2026-12-31; backlog `fly-lplc2-input-filters`; before its code and before any run)
+
+Keith: "Yes, start the input-filters round".
+
+**WHY.** Part 174: no exponent, decay or stage gives LPLC2's calcium on the partial growths and on several speeds together, because the detectors' drive rises too steeply for slow discs and goes flat for fast ones. The model gives both arms of every detector one high-pass (250 ms) and delays one (50 ms). T5's real inputs have each been measured.
+
+**THE SOURCE, READ IN FULL THIS TIME:** Arenz, Drews, Richter, Ammer and Borst 2017 (Current Biology 27:929), reprinted with its supplement in G. Ammer's thesis (LMU Munich, edoc 22356). Table S2: Tm1, Tm2 and Tm4 are band-pass, Tm9 a pure low-pass; each with a field of a centre (7 to 11 degrees across at half height) less a surround about half as strong in sum. The numbers are in `brain/arenz2017T5.json`. **Weak spots:** the table's times have the calcium indicator divided out as a low-pass of 350 ms, and for Tm9 that leaves 17 ms with a fit of R2 0.27, so Tm9's sustained answer is certain and its delay is not. Its flies were not treated with CDM unless said; nor were LPLC2's, as far as we know, so CONTROL is the state fitted.
+
+**A TEST OF THE DETECTORS NOBODY HERE HAD:** the same paper's Figure 3G gives T5's own answer to a dark edge at 3, 6, 12, 30, 60, 120 and 300 degrees/s: 0.96, 0.89, 0.74, 0.44, 0.15, 0.08, 0.04 of its largest (read off the page). It is largest for the SLOWEST edge. The best grating (24 degrees) is 1 Hz, and 2.5 Hz with CDM.
+
+**A CORRECTION TO PART 174.** It acquitted the detectors on a grating at 3 Hz, from an extract giving 2 to 3 Hz. This paper, read in full, gives 1 Hz for flies in the control state. By that the present detectors are about three times too fast, and the acquittal is withdrawn. A different wavelength (30 against 24 degrees) does not account for it if the tuning is to temporal frequency.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all of Parts 151 to 174, Table S2, Figure 3. **Not seen:** what any detector below does with anything, and what the present ones do with an edge at Figure 3G's speeds.
+
+**1. THE DETECTORS.** Each input cell sees the frame through its own centre-surround field and its own filter, then OFF and ON are split. Arms are 5 degrees apart, as in the paper's own simulations. Opponent, as now: rightward less leftward.
+- **TM1**: Tm1 on the far arm times Tm2. **TM9**: Tm9 on the far arm times Tm2.
+- **THREE**: the paper's own favourite: Tm1 far, times Tm2 in the middle, divided by (Tm9 on the near arm + c). The paper does not print c. It is chosen from 0.01, 0.03, 0.1, 0.3 and 1 of the background's brightness by the EDGES miss below, on T5's data and before any LPLC2 fit.
+- The ON path uses the same filters (as the model's does; the real one has its own cells). Only edges that brighten are touched by that.
+
+**2. ALONE, NO FIT,** for SHARP, EYE and these three, in the control state (and beside it, for the three, with CDM's filters and the raw ones):
+- **EDGES:** one detector's answer to a passing dark edge, positive part, through the indicator's 350 ms, its peak, in per cent of the largest over the seven speeds; the miss is the rms against Figure 3G, each in per cent of its own largest. **AS MEASURED** at 10 or less.
+- **GRATINGS:** the best frequency of a square wave of 24 degrees. **AS MEASURED** from 0.5 to 1.5 Hz.
+- **THE DRIVE'S SLOPES** on the growing disc between neighbouring speeds, as Part 174.
+
+**3. THE FIT** is Part 173's to the letter: the same exponents, decays, three stages, joint miss, bars and hold-outs, for TM1, TM9 and THREE. Nine arms. **THE BEST ARM** is the least joint miss of the nine; the number to beat is Part 174's 8.69 (growths 5.35, speeds 11.07). **IT STANDS** on Part 173's six demands. **IT IS BETTER** if its joint miss is under 8.69.
+
+**THE CHECKS (nothing is written unless all hold).** SHARP PLAIN, walked again, gives Part 174's 243 rows bit for bit; every cell answers the growing disc; every reading is finite.
+
+**THE VERDICT.** `INPUTS: EDGES SHARP a, EYE b, TM1 c, TM9 d, THREE e (c at f) <words>; GRATINGS <five> Hz <words>; <each arm: setting, growths, speeds>; BEST <arm> <six words> <STANDS | DOES NOT STAND>, <BETTER | NOT BETTER> than Part 174's 8.69`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** The best arm stands: proposed for the population, with the Giant Fiber's constants looked at again. A detector is AS MEASURED on edges and its fit is better: the inputs were part of the fault. AS MEASURED and no better: T5 is right and the fault is after it, in how LPLC2 sums. None AS MEASURED: filters and a product alone do not make a T5, and the drive should be built from Figure 3G itself.
+
+**EXPECTATIONS.** EDGES AS MEASURED: SHARP 5 %, EYE 5 %, TM1 10 %, TM9 25 %, THREE 20 %. Of the five the least miss is TM9's 50 %. GRATINGS AS MEASURED: TM1 40 %, TM9 50 %, THREE 40 %. The best arm is a TM9 45 %, has a stage 85 %, is BETTER 40 %. In it: GROWTHS FIT 10 %, SPEEDS FIT 15 %, FAST PEAKS FORETOLD 35 %, WHOLE FORETOLD 30 %, SILENCE KEPT 55 %, TIMING KEPT 10 %. STANDS 2 %.
+
+**The code, after this is committed:** `brain/lplc2Inputs.mjs`, `brain/lplc2Inputs-selfcheck.mjs`, and `tools/ship/takeLplc2Inputs.mjs [--write | --read]`, which writes `brain/lplc2InputsRun.json` once.
