@@ -6870,3 +6870,39 @@ Fitted to the 100 readings of the four partial growths, scored as in Part 155: *
 **WHAT IT MEANS.** By the registration, COMPRESSED foretold and AFTERGLOW not says the recording may bend, and then the growths' percentages understate the large answers and Parts 153 to 164 were scored on a bent scale. TIRING foretold as well keeps the other reading open: the cell's answer uses itself up. Either way what is missing lies AFTER the output's size and before the recording, and a plain leak is not it.
 
 **WHAT FOLLOWS** (backlog `fly-lplc2-bend-or-tire`): both on the model's cells, one at a time, with the exponent free, fitted to the four partial growths and judged on the whole trace and the looms. They part at the Giant Fiber: a bend in the recording cannot touch it, a tiring cell must. Part 157's saturation sat before the leak and is neither.
+
+## Part 169. A RECORDING THAT BENDS OR A CELL THAT TIRES, EACH ON THE MODEL'S OWN CELLS, REGISTERED (2026-12-31; backlog `fly-lplc2-bend-or-tire`; before its code and before any fit)
+
+Keith: "Yes, start the flattening-or-tiring round".
+
+**WHY.** Part 168: of four ways from an output to the fly's recordings, a recording that bends at high signal and a cell that tires foretell the whole growth's trace; they lie 0.6 apart and the trace cannot choose. Neither has been on the model's cells. There they part: a bend in the recording cannot reach the Giant Fiber, a tiring cell must.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all of Parts 155 to 168: the partial traces and the whole one; the model's misses with neither (8.18 at the exponent 0.25, 8.79, 9.65, 10.27 at 0.5, 11.39, 12.22 at 1, 13.40, 14.19 at 2); the model's shape by size at the exponents 2, 0.5 and 0.1; that the Giant Fiber's timing is lost at 0.1. **Not seen:** any bend after the leak, or any store, on the model.
+
+**THE MODEL.** Part 151's 83 centred cells, Part 155's walks, each cell's sum rectified and raised to an exponent p, then a plain leak. To that ONE stage is added:
+- **BEND** (one constant, K): each cell's calcium c, in per cent of that cell's own peak to the whole growth, is read as F(c) = c (100 + K) / (c + K). It keeps 0 and 100. K in no bend, then 10^(3.5 - j/4), j = 0 to 14 (3162 down to 1).
+- **TIRE** (one constant, u): each cell has a store, full at the start; its output is y times what is left, and what is left falls by the output's own rate, dR/dt = -u y R / Y, where Y is that cell's y added up over the whole growth. So u is how hard the whole growth tires a cell: with u = 1 it ends with 37 %. u in 0, then 10^(-1.5 + j/4), j = 0 to 12 (0.032 to 32). It does not refill, as in Part 165.
+- **TIRE AND REFILL** (two constants, labelled as such): the store refills as well, with a time of 1.25, 2.5, 5 or 10 s.
+Every arm has p and the decay free. **p is held to 0.25, 0.3, 0.4, 0.5, 0.75, 1, 1.5, 2**: below that the cell is Part 156's switch, which fits by itself and loses the looms. The decay is Part 155's grid. Fitted to the 100 readings of the four partial growths; the best is the least miss, the first of a tie. A constant at the last value of its grid is **AT THE EDGE** (no bend, u = 0, no refill and p = 2 are none).
+
+**THE SCORE:** as Part 155: **FITS at 5.0 or less, NOT SETTLED** if a pixel (0.13 s) either way changes it.
+
+**HELD OUT, for each arm's best whether or not it fits:**
+1. **THE WHOLE TRACE** (Part 167's file, bar of 7.5 and shifts): FORETOLD, NOT FORETOLD, NOT SETTLED. Here nobody is told its peak: the model's mean peaks wherever its cells do.
+2. The five silent stimuli (**SILENCE**), bent or tired like the rest. A bend lifts small answers, so it can lose this.
+3. The looms' four peak times (**TIMING**, Part 155's bar). The Giant Fiber hears y under BEND and the tired output under the other two, each cell's store the same size as in Klapoetke's experiment (the same Y).
+4. Panel h's circles, **STILL EMPTY** at 1.13 % or less.
+
+**AN ARM STANDS** if it FITS, the whole is FORETOLD, and SILENCE and TIMING are KEPT. **THE CHOICE:** the one that stands; if BEND and TIRE both do, the smaller sum of its fit's miss and its whole's, if by more than 1.0, else UNDECIDED; if none, NONE STANDS and the arm failing the fewest of the four is named beside it, or the tie.
+
+**THE CHECKS (nothing is written unless all hold).** With no bend and with u = 0 the 216 misses are Part 155's rows bit for bit; with p 2 and u = 0 the looms peak where Part 97's do; the centred cells and the placed ones are the same cells in the same order; every reading is finite and every cell answers.
+
+**THE VERDICT.** `BEND OR TIRE: BEND K a, p b, decay c <word> (miss d, e without); TIRE u f, p, decay <word> (..); TIRE AND REFILL u, refill, p, decay <word> (..); WHOLE <..|..|..>; SILENCE <..|..|..>; TIMING <..|..|..>; CIRCLES <..|..|..>; <the choice>`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** BEND stands: it becomes the reading of every Klapoetke percentage, and the rounds that scored the model on the straight scale are read again before anything else is changed. TIRE stands: a store becomes the population's proposed stage, and Ache's looms were already fitted with it. Only the refilling one stands: a store, with a second constant to be found elsewhere before it is used. Fits but the timing is lost at BEND: the exponent it needs is wrong for the Giant Fiber, so the two disagree about the cell's own output and the bend alone does not mend it. None fits: the output by size (Part 166) is wrong before either stage.
+
+**EXPECTATIONS.** BEND FITS 35 %, its miss under 7.0 70 %. TIRE FITS 30 %, under 7.0 60 %. REFILL FITS 35 %. The best p is 0.5 or less at BEND 85 %, at TIRE 80 %. The whole FORETOLD: BEND 50 %, TIRE 45 %. SILENCE KEPT: BEND 60 %, TIRE 90 %. TIMING KEPT: BEND 25 %, TIRE 25 %. Something STANDS 8 %.
+
+**What it would not say.** Where a bend sits (the sensor, the calcium, the microscope) or what a store is made of; anything about other speeds: Extended Data Figure 3 C to E has the population's answers at 2.5, 5 and 10 degrees/s, unread, and is the next judge if this round leaves two.
+
+**The code, after this is committed:** `brain/lplc2Bend.mjs`, `brain/lplc2Bend-selfcheck.mjs`, and `tools/ship/takeLplc2Bend.mjs [--write | --read]`, which writes `brain/lplc2BendRun.json` once.
