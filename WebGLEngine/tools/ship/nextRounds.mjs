@@ -7406,7 +7406,7 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "own-town-buses",
-        blocker: "DONE 2026-12-31 -- world/townBus.mjs, ui/townBusScene.mjs, the buses among the traffic of world/townLife.mjs, the button Take the bus. Gate: tools/ship/townBus-selfcheck.mjs, on the page and with a pretend headset; faults planted: taken in from across the street, taken in again at once, thrown out at every stop, a slow seat, a headset left behind, a page that lets the bus run ahead; all caught. NOT TRIED: a real headset.",
+        blocker: "DONE 2026-12-31 -- world/townBus.mjs, ui/townBusScene.mjs, the buses among the traffic of world/townLife.mjs, the button Take the bus. Gate: tools/ship/townBus-selfcheck.mjs, on the page and with a pretend headset; faults planted: taken in from across the street, taken in again at once, thrown out at every stop, a headset left behind, a page that lets the bus run ahead; all caught. NOT CAUGHT: a seat that takes a moment to find its height, which on level ground nobody would see. NOT TRIED: a real headset.",
         what: "A made-up bus drives a round of the real streets, stops for people and at red lights, and takes one along, by a window seat or standing in a headset.",
         how: "The line is a round without turning on the spot, about 2.3 km, a stop every 260 m. Where the streets have no round there is no bus. The names of its stops are those of the streets; no real timetable or line is used.",
         why: "Keith, 2026-12-31: \"yes, start on sound in my own town.  also items 2 and 4.\"",
