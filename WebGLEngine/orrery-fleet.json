@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "bb25f190ca92099ec3bb87a25cbd8cc51da2d3a8",
+ "head": "eaa63ea367629baf7e5226553d4379440ef56fec",
  "bodies": {
   "abyssal-garden": [
    {
@@ -2021,8 +2021,8 @@
    },
    {
     "path": "my-town.html",
-    "bytes": 19059,
-    "sha": "bb25f190ca92099ec3bb87a25cbd8cc51da2d3a8"
+    "bytes": 19088,
+    "sha": "eaa63ea367629baf7e5226553d4379440ef56fec"
    },
    {
     "path": "paint-model.html",
@@ -2571,7 +2571,7 @@
    },
    {
     "path": "tools/ship/townVisit-selfcheck.mjs",
-    "bytes": 23987,
+    "bytes": 24023,
     "sha": "bb25f190ca92099ec3bb87a25cbd8cc51da2d3a8"
    },
    {
