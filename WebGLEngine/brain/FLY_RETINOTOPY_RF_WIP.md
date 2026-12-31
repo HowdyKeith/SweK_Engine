@@ -7784,3 +7784,27 @@ A set's best is **MET** if its score is 1.0 or less, ten of the twelve are insid
 **EXPECTATIONS.** All four cells FIT 50 %; without the ceiling at least one and a half times the miss for Tm1 80 %, for Tm9 60 %. PATCHED: HOLD at 160 inside 70 %, MET 35 %, BETTER 45 %. IMAGED MET 25 %. Something MET 45 %. LPLC2 if asked: the three misses under 19.6 by 1 60 %, under 12 15 %, BETTER 4 %; SPEEDS under 19.3 60 %; the 40 degree disc's early drive under half of the growing disc's 25 %.
 
 **The code, after this is committed:** `tools/kohn2021TmFlash.py` (writes `brain/kohn2021TmFlash.json`), a `K` for `lplc2Inputs.inputs175` and a HOLD for `t5Voltage.numbers193` (nothing changes without them), `brain/t5Patched.mjs` with its gate, `tools/ship/takeT5Patched.mjs` (`--write` once, to `brain/t5PatchedRun.json`).
+
+## Part 200. RESULT: THE HOLD CAN BE MET, BY THE IMAGED CELLS, AND LPLC2 IS NO BETTER FOR IT (2026-12-31; Part 199's fits run once, 68 s; under LPLC2 once, 300 s)
+
+`INPUTS: Tm2, Tm4 FIT; PATCHED 0.62 HOLD 160 OUT, IMAGED 0.52 MET: PATCHED WORSE; BEST T5 TM2 REFITTED PLAIN p 1.5, decay 2.2 s: GROWTHS 10.35 DOES NOT FIT, SPEEDS 21.36 DO NOT FIT, APPEARING 24.97 DOES NOT FIT, FAST PEAKS NOT FORETOLD, WHOLE NOT FORETOLD, SILENCE LOST, TIMING KEPT: DOES NOT STAND, NOT BETTER than 7.49 (19.89); WHICHEVER THE MIDDLE CELL`
+
+**1. THE CELLS AS PATCHED ARE NOT ARENZ'S CHAIN WITH A CEILING.** Misses of the 160 ms peak: Tm2 7 %, Tm4 9 % (FIT); Tm1 14 %, Tm9 15 %. Tm9's fit is a poor description: a high-pass of 100 s (the search's edge, so it never lets go, where the 10 s trace does in 1.7 s) and a ceiling so low that the 160 ms peak comes out at 4.6 mV for 10.5. A second, global search found the same misses for all four, so it is the form and not the search. In two cells (Tm2; Tm1 in the second search, with the same miss) the two time constants change places: they are not settled apart.
+**So PATCHED WORSE says that THIS description of the patched cells is worse, not that voltage is.** Its low ceilings hold everything up: HOLD 1.00 and 1.00 in nearly every arrangement, above T5's range (0.98).
+
+**2. A DETECTOR THAT IS T5's IN TIME TOO.** Arenz's filters, fitted to all seventeen: Tm9/Tm4/Tm9 mixed, score 0.52, 10 of 12 held out in, HOLD 0.96 and 0.90 (T5 0.93 and 0.88). Part 194's had 0.67 and 0.44. The edges stay outside their bar of 10: 15.5 squared, 12.8 cubed.
+
+**3. UNDER LPLC2.** Best with each middle cell: Tm2 19.89, Tm1 20.80, Tm4 22.77 (Part 196: 19.83; SHARP 7.49). **Of the three candidates only Tm4's is itself MET**; the other two hold 0.996 and 0.993 at 160 ms, over the range. The rule sent a set's best with each middle cell without asking that, which I should have registered; the MET one is the worst of the three.
+- The best one lets go of a standing disc (4 and 7 % after two seconds) and keeps the looms' TIMING (a miss of 4.86 ms, KEPT).
+- **The appearance stays**: 51 and 76 % of the growing disc's largest drive for 20 and 40 degrees, 27 and 49 % of LPLC2's peak against the fly's 6.5 and 3.0.
+- **The fast growths fall away**: 30, 13 and 5 % at the three fast speeds where the fly has 86, 75 and 47. At 2.5 deg/s it peaks at 55 (fly 86): better than Part 198's 25 to 46, and still low.
+
+**WHAT IT MEANS, AS REGISTERED.** With a detector that is T5's on 29 numbers and in time, what fails is between T5's voltage and LPLC2. T5's own flash answer is 0.93 of its moving one (9 degree bar), so nothing that reads one T5 cell's height alone, a power or a threshold, can take the appearance out and leave the motion.
+
+**CORRECTION.** Part 198 gave a cause for the short HOLD "at hand": the middle cell's filter, off calcium. **It is not the filter.** The same filters hold 0.96 and 0.90 once the fit is asked; Part 193's fifteen numbers never asked.
+
+**HOW IT WAS RUN.** The first start under LPLC2 stopped within two seconds, nothing walked and nothing written: the detector that walks along as a check had not been given its inputs. Mended, and the gate asks. Tm1's 160 ms trace has a short stretch of its peak behind a dashed line in the figure; it was read across it.
+
+**AGAINST WHAT WAS EXPECTED.** Right: without the ceiling at least 1.5 times the miss for Tm1 (80 %; 1.51); nothing BETTER (4 %), nothing under 12 (15 %), no early 40 degree drive under half (25 %; 55 at the least). Wrong: PATCHED HOLD at 160 inside (70 %; 1.00); the ceiling for Tm9 (60 %; 1.23); LPLC2 under 18.6 (60 %; 19.89); SPEEDS under 19.3 (60 %; 21.36). Even or against the odds: all four FIT (50 %, no); PATCHED MET (35 %, no), BETTER (45 %, no); IMAGED MET (25 %, yes); something MET (45 %, yes).
+
+**WHAT FOLLOWS** (backlog `fly-t5-to-lplc2`). Keep the MET detector as it is and look only at the step after it, with no cell fitted: which way of reading many T5 cells together tells an appearing disc from a growing one? A flash drives all four directions at one moment; a growing edge drives one, place after place.

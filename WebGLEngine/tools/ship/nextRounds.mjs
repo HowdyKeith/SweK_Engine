@@ -4862,11 +4862,18 @@ export const NEXT_ROUNDS = [
     },
     {
         id: "fly-t5-voltage-inputs",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 198: when a flashed bar goes, T5 still has 0.93 of its peak after 160 ms and 0.88 after 320 (brain/gruntman2019T5Hold.json); Part 194's detector has 0.67 and 0.44. Its middle cell fades in 0.3 s; the patched cells fade over 1.4 to 1.9 s (brain/kohn2021Tm10s.json).",
+        blocker: "CLOSED 2026-12-31 by Parts 199 and 200 (brain/FLY_RETINOTOPY_RF_WIP.md): patched cells described by Arenz's chain with a ceiling are WORSE (0.62, holds too long; Tm1 and Tm9 do not fit that form); Arenz's own filters MEET T5 with its HOLD once that is fitted (0.52, 10 of 12). Under LPLC2 no better (19.89 against 7.49).",
         what: "Is T5's voltage met better by input cells as patched (voltage) than as imaged (calcium)?",
-        how: "Here. Kohn's thesis (10.7916/d8-ajp7-w789; the figures stay out of the repository) also draws the four cells' answers to 20, 40, 80 and 160 ms flashes: read their rise if they are clean enough, take the decays from brain/kohn2021Tm10s.json (Tm4 undershoots and needs another shape), keep Arenz's fields. "
-            + "Refit Part 193's membrane on its fifteen numbers and the two HOLDs, foretell its twelve and Arenz's edges, against the same fit with Arenz's filters. Only a winner goes through Part 195's command. Register first: the appearance will likely stay, since T5 itself answers a flash.",
-        why: "The detector fails a plain reading of T5's own recordings, and its answer to slow growth is what LPLC2 misses most (25 to 46 % of the peak where the fly has 86).",
+        how: "brain/t5Patched.mjs, its gate, `node tools/ship/takeT5Patched.mjs --read` and `node tools/ship/takeLplc2OnT5.mjs --round 199 --read`.",
+        why: "Part 194's detector let go of a brief bar too soon. What is left is fly-t5-to-lplc2.",
+    },
+    {
+        id: "fly-t5-to-lplc2",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 200: a detector that meets T5's voltage on 29 numbers (brain/t5PatchedRun.json, IMAGED Tm9/Tm4/Tm9 mixed) still gives LPLC2 40 to 56 % of a growing disc's largest drive when a disc only appears, and too little for fast growths.",
+        what: "What between T5's voltage and LPLC2 tells an appearing disc from a growing one?",
+        how: "Here, with no cell fitted. First look for published T5 calcium or LPLC2 synaptic recordings under a flash. Then, on the MET detector as it stands, compare a few ways of reading many T5 cells together (opposite directions subtracted at full strength before any squaring; divided by the total over all four directions; a short build-up in time) "
+            + "by two ratios only: appearing over growing, and fast over slow growth, against the fly's. Register the list and the bars first. Only a way that passes both goes through Part 195's command.",
+        why: "T5's flash answer is 0.93 of its moving one, so no power or threshold on a single T5 cell can remove the appearance; the fault is now narrowed to one step.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

@@ -1,7 +1,7 @@
 {
  "host": "linux-x64-4c-16gb-142c0d",
  "note": "THIS BOX'S OWN gate runtimes, written by tools/ship/boxTimings.mjs. The shared sweep-timings.json is host-claimed and a foreign box cannot write it (v4647, and that refusal is right); this is how a box records what IT measured without overwriting another machine's numbers. `kinds` says which quantity each ms is, as in the shared record: `alone` is an uncontended serial reading, `capped` is a FLOOR and not a runtime. Read for COVERAGE -- has this gate ever been timed -- and NOT for the ship-time budget, which still reads the shared file. See task #87. `serialRing` holds the last three alone readings; recordReach's margin row reads it on a box that does not own the shared record, because that row asks what a gate costs HERE and nothing here can refresh another box's ring.",
- "captured": "2026-12-31T22:54:41.998Z",
+ "captured": "2026-12-31T23:17:45.527Z",
  "timings": {
   "render/denoiseDevice-selfcheck.mjs": 5461,
   "render/denoiseTiming-selfcheck.mjs": 8195,
@@ -575,7 +575,8 @@
   "brain/lplc2Flash-selfcheck.mjs": 3183,
   "brain/t5Voltage-selfcheck.mjs": 6956,
   "brain/lplc2OnT5-selfcheck.mjs": 1214,
-  "brain/t5LetsGo-selfcheck.mjs": 16943
+  "brain/t5LetsGo-selfcheck.mjs": 16943,
+  "brain/t5Patched-selfcheck.mjs": 6213
  },
  "at": {
   "render/denoiseDevice-selfcheck.mjs": "2026-10-09T21:00:45.655Z",
@@ -1150,7 +1151,8 @@
   "brain/lplc2Flash-selfcheck.mjs": "2026-12-31T21:35:52.345Z",
   "brain/t5Voltage-selfcheck.mjs": "2026-12-31T22:08:36.718Z",
   "brain/lplc2OnT5-selfcheck.mjs": "2026-12-31T22:32:50.501Z",
-  "brain/t5LetsGo-selfcheck.mjs": "2026-12-31T22:54:41.998Z"
+  "brain/t5LetsGo-selfcheck.mjs": "2026-12-31T22:54:41.998Z",
+  "brain/t5Patched-selfcheck.mjs": "2026-12-31T23:17:45.527Z"
  },
  "kinds": {
   "render/denoiseDevice-selfcheck.mjs": "alone",
@@ -1725,7 +1727,8 @@
   "brain/lplc2Flash-selfcheck.mjs": "alone",
   "brain/t5Voltage-selfcheck.mjs": "alone",
   "brain/lplc2OnT5-selfcheck.mjs": "alone",
-  "brain/t5LetsGo-selfcheck.mjs": "alone"
+  "brain/t5LetsGo-selfcheck.mjs": "alone",
+  "brain/t5Patched-selfcheck.mjs": "alone"
  },
  "codes": {
   "render/denoiseDevice-selfcheck.mjs": 0,
@@ -2300,7 +2303,8 @@
   "brain/lplc2Flash-selfcheck.mjs": 0,
   "brain/t5Voltage-selfcheck.mjs": 0,
   "brain/lplc2OnT5-selfcheck.mjs": 0,
-  "brain/t5LetsGo-selfcheck.mjs": 0
+  "brain/t5LetsGo-selfcheck.mjs": 0,
+  "brain/t5Patched-selfcheck.mjs": 0
  },
  "serialRing": {
   "render/denoiseDevice-selfcheck.mjs": [
@@ -4707,6 +4711,11 @@
    18255,
    18946,
    16943
+  ],
+  "brain/t5Patched-selfcheck.mjs": [
+   6457,
+   5771,
+   6213
   ]
  }
 }
