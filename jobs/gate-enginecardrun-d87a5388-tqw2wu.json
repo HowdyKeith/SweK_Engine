@@ -14,5 +14,6 @@
  "commit": "d87a53887a7cb27f24c4a11fa8bd0ecb7a5e565d",
  "by": "claude-busy-wozniak",
  "timeoutS": 2400,
- "note": "v4955: remake the graphics card report; the verify follows it"
+ "note": "v4955: remake the graphics card report; the verify follows it",
+ "sig": "b21d6e8850e8d13e88d866393aa75cfb87b3a25e633770d7102cc04f20be4229"
 }
