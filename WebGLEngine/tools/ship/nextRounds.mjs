@@ -4854,13 +4854,13 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-appearance",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 188 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-cell-layout): no layout of the cell answers a large, slow disc, and the best fits lean on an answer to a disc's appearance that is four to ten times the fly's, "
-            + "which Parts 174 to 186 did not look at.",
-        what: "Which detector and exponent fit the growths, the speeds AND the disc that only appears, and do the GROWTHS words of Parts 174 to 186 survive once the appearance is counted?",
-        how: "Here, some minutes a detector: walk each detector of Parts 176, 178 and 186 whole or thinly (brain/lplc2Layout.mjs's walk and screen read the wait), first give each published best fit's appearance and its growths without it, then fit again with brain/klapoetke2017FigED4.json's four circles as a third group. "
-            + "Say first how the three groups are weighed. Look also at whether Part 182's target leans on the appearance.",
-        why: "A fit that needs a false answer cannot be built on, and if no exponent serves all three the power on the cell's sum is the wrong form.",
+        id: "fly-lplc2-flash",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 190 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-appearance): all eight published fits of the growths leaned on an answer to a disc that only appears, "
+            + "which every three-armed detector gives and the fly hardly does; with it counted the plain detector (SHARP BEND) is the best again.",
+        what: "Is the three-armed detector's answer to a disc that only appears T5's own, and if it is, what takes it away before LPLC2?",
+        how: "Here, about a minute of runs: one detector at a time (brain/lplc2Inputs.mjs's detect175), a dark bar or edge that appears and stands beside one that moves; the ratio of the two answers against published recordings of T5 to flashes (find them first; read as figures, credited, the files not committed). "
+            + "Then which of the three arms makes it, and whether the difference of opposite detectors leaves it. No fit of LPLC2 until that is answered.",
+        why: "It decides whether the three-armed detector is worth another fit or whether the work goes back to the plain one, whose remaining trouble is the speeds (11.1 where 7.5 fits).",
     },
     {
         id: "fly-lplc2-first-growth-weakness",

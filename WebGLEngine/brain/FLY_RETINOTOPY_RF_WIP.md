@@ -7513,3 +7513,32 @@ Keith: "yes" (to the cell-layout round).
 **EXPECTATIONS.** ALL THREE SERVED 2 %. Every published fit at 5.0 or less LEANED 80 %; Part 176's THREE BEND (3.92) goes over 7 without 70 %. The best refit is one of the THREEs 65 %; its exponent is over 0.3 70 %; its joint is under 10 50 %; its stage is not PLAIN 60 %. Some setting has APPEARING at 1.0 or less 60 %; the least joint among them is over 12, or there is none, 75 %. The least joint at 4.04 or less is under 10 35 %. Without its appearance SHARP's growths lose less than THREE's (BEND) 60 %. No detector has to be walked again whole 75 %.
 
 **The code, after this is committed:** `brain/lplc2Appearance.mjs`, `brain/lplc2Appearance-selfcheck.mjs`, `tools/ship/takeLplc2Appearance.mjs [--write | --read]`, which writes `brain/lplc2AppearanceRun.json` once.
+
+## Part 190. EVERY FIT OF THE GROWTHS LEANED ON THE APPEARANCE, AND WITH IT COUNTED THE PLAIN DETECTOR IS THE BEST AGAIN: PART 189's RESULT (2026-12-31; one run of 1,128 s, committed unread at ad8f32213)
+
+**THE VERDICT, IN BRIEF:** PUBLISHED FITS **8 LEANED, 0 HOLD**; REFIT BEST **SHARP BEND** (p 0.4, decay 1.7 s, K 100): GROWTHS 5.34, SPEEDS 11.12, APPEARING 4.04; ALL THREE **NOT SERVED** by any of 77,517 settings; PRICE 7.57 ANY, 8.72 NO WORSE THAN NONE, and NO SETTING has the appearance. **Nothing is adopted.**
+
+**THE CHECKS HELD:** no published joint miss is off by more than 0.107, and none had to be walked again whole. TM9 RAW has no published setting under 15, so for it that check was empty; its three published fits came back within the same 0.25, and the gate has its walk bit for bit.
+
+| fit called FITS or near it | growths, published | without the appearance | the appearance (fly 3.6, 6.5, 3.0, 1.1) |
+|---|---|---|---|
+| THREE 0.01 BEND (Part 176's best) | 3.92 | **7.02** | 9.1, 30.9, 36.6, 4.3 |
+| THREE MIXED 0.0001 BEND (Part 178's) | 4.73 | **8.54** | 8.5, 28.8, 32.6, 2.6 |
+| THREE MIXED 0.01 BEND (Part 186's) | 4.77 | **8.56** | 8.7, 30.6, 37.2, 5.6 |
+| SHARP BEND (Part 174's) | 5.35 | 5.34 | 0, 0, 0, 0 |
+
+The other five that leaned are the same three detectors without a stage or with the store: 7.34 to 8.93 without the appearance.
+
+**1. THE THREE-ARMED DETECTORS' LEAD IS GONE.** Every one of them answers a disc that only appears, by 20 to 60 % of the growing disc at 20 and 40 degrees, and no exponent, decay, bend or store on the grid brings any of them down to a cell that does not answer at all (4.04): the least is 4.55, for THREE RAW at the exponent 3. The two-armed ones without Tm9 (SHARP, EYE, TM1) answer nothing or next to it; Tm9's two-armed ones answer at 5 and 20 degrees only.
+- By the three misses together: SHARP 7.49, EYE 8.54, TM1 8.65, TM9 9.60, TM9 MIXED 9.97; the best three-armed one 10.37 (THREE CDM 0.001), the rest 11.89 to 17.45.
+- **So "BETTER than Part 174's 8.69" in Parts 176 and 178, and what Part 186 was measured against, were bought with the appearance.** Without that help the detector the engine has always had is not beaten.
+
+**2. NO DETECTOR HAS THE FLY'S SMALL ANSWER.** The least miss on the four circles anywhere is 1.86 (TM9 MIXED), where 1.0 fits. The fly's cells answer weakly at every size; the models answer strongly or not at all.
+
+**3. WHAT IS LEFT IS THE SPEEDS.** SHARP BEND's growths are 0.34 over the bar and owe nothing to the appearance. Its speeds miss by 11.12 where 7.5 fits.
+
+**NOT TOUCHED BY THIS:** Parts 182 and 184 compare each detector's own size and speed curves from the growth's start on, so the appearance is not in them.
+
+**EXPECTATIONS GRADED: 8 of 11 on the likely side** (one more was set at 50 %: the best refit's joint under 10, yes, 8.72). Right: not SERVED (2); all LEANED (80); THREE BEND over 7 (70; 7.02, barely); the best exponent over 0.3 (70); its stage not PLAIN (60); no setting with the appearance under a joint of 12 (75; there is none at all); SHARP's growths lose less (60; 0.01); none walked whole (75). **Wrong:** the best refit a THREE (65); some setting has the appearance (60); the price of being no worse than none is 10 or more (65; 8.72).
+
+**WHAT FOLLOWS.** Three arms is the arrangement Arenz's authors favoured for T5, so its answer to a disc that only appears is either real in T5 and taken away before LPLC2, or false. T5's answers to flashes are published. The next round looks one detector at a time (backlog `fly-lplc2-flash`), before any further fit.
