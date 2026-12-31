@@ -14,13 +14,12 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { resolvePlaywright, browserSkipReason, HEADLESS_SHELL, webglLaunchArgs } from "./playwrightResolve.mjs";
 import { hardwareLadder, climb, probeRenderer, SOFT } from "./hardwareLadder.mjs";
-import { SECURE_HOST } from "./webgpuHarness.mjs";
 import { exitCleanly } from "./headlessGpu.mjs";
 import { decodeFly, buildSkin } from "../../render/flyRealMesh.mjs";
 import { makeRig } from "../../render/flyRealRig.mjs";
 import { thinIndex } from "../../render/flyRealThin.mjs";
 
-const ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), RIG = process.platform === "win32", t0 = performance.now(); let fails = 0, passes = 0;
+const SECURE_HOST = "127.0.0.1", ENG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), RIG = process.platform === "win32", t0 = performance.now(); let fails = 0, passes = 0;
 const ok = (label, cond, detail) => { if (cond) passes++; else fails++; console.log(`  ${cond ? "PASS" : "FAIL"}  ${label}${detail ? "   " + detail : ""}`); };
 const say = (s) => console.log(`  ----  ${s}`), time = (s) => console.log(`  TIME  ${s}`), sec = (s) => console.log(`\n${s}   [${((performance.now() - t0) / 1000).toFixed(1)} s]`), f2 = (x) => (Number.isFinite(x) ? x.toFixed(2) : "none"), median = (l) => { const s = l.filter(Number.isFinite).sort((a, b) => a - b); return s.length ? s[s.length >> 1] : NaN; };
 process.on("uncaughtException", (e) => { console.log(`  FAIL  the gate threw before its summary line   ${String((e && e.stack) || e).split("\n").slice(0, 3).join(" | ").slice(0, 400)}`); console.log(`\n${fails + 1} FAIL`); process.exit(1); });

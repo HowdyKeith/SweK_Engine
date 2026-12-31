@@ -1,7 +1,7 @@
 {
  "built": "deterministic",
  "source": "importers of WebGLEngine/vendor/<name>/, with each one's last commit",
- "head": "241d0690a6aaa450e989d97ae984b295af742ad0",
+ "head": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64",
  "bodies": {
   "abyssal-garden": [
    {
@@ -361,8 +361,8 @@
    },
    {
     "path": "tools/ship/flyReal-selfcheck.mjs",
-    "bytes": 54047,
-    "sha": "2b1a6044da8f31de07cd0f031717f2807f41c6a5"
+    "bytes": 54101,
+    "sha": "878488a87ee15fac5bd6b8951e73b90a3f886f93"
    },
    {
     "path": "tools/ship/flyRealBake.mjs",
@@ -376,8 +376,23 @@
    },
    {
     "path": "tools/ship/flyRealRun-selfcheck.mjs",
-    "bytes": 85152,
-    "sha": "55d7229039aca409d6e8245bef4c4f2e1b4c9063"
+    "bytes": 85762,
+    "sha": "878488a87ee15fac5bd6b8951e73b90a3f886f93"
+   },
+   {
+    "path": "tools/ship/flyRealSplit-selfcheck.mjs",
+    "bytes": 19380,
+    "sha": "878488a87ee15fac5bd6b8951e73b90a3f886f93"
+   },
+   {
+    "path": "tools/ship/flyRealThin-selfcheck.mjs",
+    "bytes": 33171,
+    "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
+   },
+   {
+    "path": "tools/ship/flyRealThinBake.mjs",
+    "bytes": 2013,
+    "sha": "878488a87ee15fac5bd6b8951e73b90a3f886f93"
    },
    {
     "path": "tools/ship/flyRide-selfcheck.mjs",
@@ -817,8 +832,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 90697,
-    "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
+    "bytes": 91123,
+    "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
    }
   ],
   "hyparquet-compressors": [
@@ -959,8 +974,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 90697,
-    "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
+    "bytes": 91123,
+    "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
    }
   ],
   "male-cns": [
@@ -1111,8 +1126,8 @@
    },
    {
     "path": "rain-garden.html",
-    "bytes": 31454,
-    "sha": "7383371a8090fc9791b36f6292fff7f52002f1ec"
+    "bytes": 31728,
+    "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
    },
    {
     "path": "tools/bakeCompassRingTopology.mjs",
@@ -1223,6 +1238,11 @@
     "path": "tools/ship/drivePolicy-selfcheck.mjs",
     "bytes": 37142,
     "sha": "5638cbe47b9844b08c29dab76eba4337cd917427"
+   },
+   {
+    "path": "tools/ship/flyBlind-selfcheck.mjs",
+    "bytes": 25524,
+    "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
    },
    {
     "path": "tools/ship/flyBothEyes-selfcheck.mjs",
@@ -1371,8 +1391,8 @@
    },
    {
     "path": "tools/ship/flyRoamRun.mjs",
-    "bytes": 6159,
-    "sha": "12f4e3c9ef7ffc2142aa5daf603beb42dc0d60be"
+    "bytes": 7201,
+    "sha": "93a257c5fc67857fad6495402b36af4432bef00a"
    },
    {
     "path": "tools/ship/flyTaste-selfcheck.mjs",
@@ -1717,8 +1737,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 90697,
-    "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
+    "bytes": 91123,
+    "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
    },
    {
     "path": "tools/ship/snowflowVendor-selfcheck.mjs",
@@ -2061,8 +2081,8 @@
    },
    {
     "path": "render/flyRealLook.mjs",
-    "bytes": 30710,
-    "sha": "d0fffc2ce7a5faa626a02578aee7cbee17ee792f"
+    "bytes": 33284,
+    "sha": "878488a87ee15fac5bd6b8951e73b90a3f886f93"
    },
    {
     "path": "render/gardenDepth-selfcheck.mjs",
@@ -2421,8 +2441,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 90697,
-    "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
+    "bytes": 91123,
+    "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
    },
    {
     "path": "tools/ship/pipboyWireframe-selfcheck.mjs",
@@ -3080,8 +3100,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 90697,
-    "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
+    "bytes": 91123,
+    "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
    },
    {
     "path": "tools/ship/threePatch.mjs",
@@ -3161,8 +3181,8 @@
    },
    {
     "path": "tools/ship/orphanSets.mjs",
-    "bytes": 90697,
-    "sha": "5fb723d721958bf97071a941e051f05bb77044f6"
+    "bytes": 91123,
+    "sha": "abb3eac8fce2a0e8b3588b3343db4170c7dcbf64"
    },
    {
     "path": "tools/ship/seaPatch-selfcheck.mjs",

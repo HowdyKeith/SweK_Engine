@@ -88,6 +88,7 @@ import { gateReport } from "./gateReport.mjs";
 import * as R from "../../render/flyRealRig.mjs";
 import * as X from "../../render/flyRealPose.mjs";
 import * as M from "../../render/flyRealMesh.mjs";
+import * as THIN from "../../render/flyRealThin.mjs";
 import * as MALE from "../../render/flyRealMale.mjs";
 import * as FA from "../../render/flyActivity.mjs";
 import * as FT from "../../ui/flyAvatarText.mjs";

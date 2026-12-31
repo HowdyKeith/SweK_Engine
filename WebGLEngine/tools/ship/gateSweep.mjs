@@ -18565,6 +18565,18 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "the little robot next to itself as it was, in 70 pictures of all its moves, and no longer drawn anew in every frame (10 rows, twenty-one faults planted, two 0 red first and the rows mended).",
     }),
+    since792: Object.freeze({
+        at: "The fly on a wall, the garden fly's blind spots and the lighter lifelike fly, 2026-12-31 (docs/fly-on-a-wall.md, brain/FLY_RAIN_WORLD_WIP.md section 25, docs/fly-real-light.md; claude/sweet-lovelace-8leivh)", swept: 4, green: 4, red: 0,
+        added: Object.freeze([
+            "tools/ship/voxelFlyWall-selfcheck.mjs",
+            "tools/ship/flyBlind-selfcheck.mjs",
+            "tools/ship/flyRealSplit-selfcheck.mjs",
+            "tools/ship/flyRealThin-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "a voxel fly on a wall sees who comes from half way up; the garden's roaming fly turns in small steps, so that it sees who comes while it turns (45 faults planted); where the card's time goes in the lifelike fly, a measurement; and that fly drawn from thin lists while it moves in the panel, with the card made ready while the model loads (43 faults planted, eight unseen at first and the rows mended).",
+    }),
     since757: Object.freeze({
         at: "2026-12-30 (the large files taken apart: the version notes, and the bridge)", swept: 5, green: 5, red: 0,
         added: Object.freeze([

@@ -119,6 +119,8 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
     const LOOPBACK_ONLY = Object.freeze(["ai-bridge/subAquariumBridge-selfcheck.mjs",
         // 2026-12-24: the page check of a release. It serves small pages of its own on 127.0.0.1 and asks the bridge it starts there; two of the calls are inside those pages.
         "tools/ship/pageOpen-selfcheck.mjs",
+        // 2026-12-31 (docs/fly-real-light.md): where the lifelike fly's time goes. Its page asks the gate's own small server for the lists of triangles it made, and nothing else.
+        "tools/ship/flyRealSplit-selfcheck.mjs",
         // 2026-12-26 (the merge of every open branch) -- eight more, each read before it was named: the bridge's keys (keptPrivate) and its login over a tunnel (tunnelLogin) ask a bridge they start; the peers' list
         // (peersCheckIn), the town's screen (screenLink), camera, home and lab, and the live picture (webLive) ask servers of their own. The other hosts written in them are made up (elsewhere.example) or are
         // words a page shows, and none of those is dialled.
@@ -260,6 +262,8 @@ console.log(`\n  ${pure} gates assume NOTHING outside their own arithmetic.\n`);
         // UNNUMBERED (2026-12-24, the real fly, docs/fly-real.md): fly-real.html draws the fly in WebGL2. The page gate reads its canvas back and counts its drawing orders (software, everywhere); the cost gate times its pictures, on the rig's card where
         // hardwareLadder.mjs climbs to one and in software elsewhere, as reference readings only. Both skip by name without a browser.
         "tools/ship/flyRealRun-selfcheck.mjs", "tools/ship/flyRealCost-selfcheck.mjs",
+        // 2026-12-31 (docs/fly-real-light.md): the same fly drawn from thin lists: where its time goes, and its pictures against the full one's, both in Chromium's WebGL2.
+        "tools/ship/flyRealSplit-selfcheck.mjs", "tools/ship/flyRealThin-selfcheck.mjs",
     ]);
     const gpuNow = [...byGate.entries()].filter(([, h]) => h.includes("gpu")).map(([f]) => f).sort();
     const arrived = gpuNow.filter((g) => !GPU_GATES.includes(g));
