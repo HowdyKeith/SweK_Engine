@@ -39,9 +39,10 @@ export function createPace({ fixed = null, samples = SAMPLES } = {}) {
     };
 }
 
+// a small picture was drawn at twice its size until docs/fly-real-light.md: one and a half times looks nearly the same and is little more than half the dots
 export function finenessOf(w, h, level = 0) {
-    const px = w * h, most = px <= 0.35e6 ? 2 : px <= 0.9e6 ? 1.5 : 1, steps = [1, 0.75, 0.5, 0.5, 0.375][level] ?? 0.375;
-    return { scale: Math.max(0.5, most * steps), hair: level < 3 };
+    const px = w * h, k = Math.min(4, level), scale = px <= 0.35e6 ? [1.5, 1.25, 1, 1, 0.75][k] : (px <= 0.9e6 ? 1.5 : 1) * [1, 0.75, 0.5, 0.5, 0.375][k];
+    return { scale: Math.max(0.5, scale), hair: level < 3 };
 }
 export function canvasOf(cssW, cssH, dpr = 1) {
     const w = Math.max(2, cssW), h = Math.max(2, cssH), r = Math.min(Math.max(1, dpr || 1), 2, Math.sqrt(MOST / (w * h))); return { w: Math.max(2, Math.round(w * r)), h: Math.max(2, Math.round(h * r)) };
