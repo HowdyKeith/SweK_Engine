@@ -280,7 +280,7 @@ function handle(req, res, ctx) {
         req.on("end", () => {
             try { gpuBrain.snapshot = JSON.parse(body || "null"); gpuBrain.stats.snapPosts++; gpuBrain.stats.lastSnapAt = Date.now(); } catch {}   // v2069 -- stamp for /health freshness
             // hand the freshest field back on the same round trip
-            sendJson({ ok: true, field: gpuBrain.field });
+            sendJson({ ok: true, field: fieldFor() });
         });
         return;
     }
@@ -480,7 +480,7 @@ function handle(req, res, ctx) {
         });
         return;
     }
-    if (req.method === "GET" && req.url === "/ai/brain/flowfield") { sendJson({ ok: true, field: gpuBrain.field }); return; }
+    if (req.method === "GET" && req.url === "/ai/brain/flowfield") { sendJson({ ok: true, field: fieldFor() }); return; }
     // v33 -- shared audit MERGE (the console and the export speak from
     // the same function): both files, sorted, source-tagged.
     function mergedAudit() {
@@ -2047,5 +2047,7 @@ registry.get("/ai/brain/routed", {
 });
 
 /** Whether a brain, or its heartbeat, was heard in the last minute: 2026-12-31, for the statue in Avatar Town (townMind.js). */
+// 2026-12-31 -- the brain maps Avatar Town while no game is on (ai-bridge/townMind.js). A game that starts then must not steer by the town's streets until its own first map is made.
+const TOWN = "avatar-town", ofTown = (f) => !!f && Array.isArray(f.goals) && f.goals.some((g) => g && g.mark === TOWN), fieldFor = () => (ofTown(gpuBrain.field) && !(gpuBrain.snapshot && gpuBrain.snapshot.src === TOWN) ? null : gpuBrain.field);
 const alive = (now = Date.now()) => [...fleet.values()].some((e) => now - (e.lastSeen || 0) <= 60000) || (!!gpuBrain.engineLastSeen && now - gpuBrain.engineLastSeen <= 60000);
 module.exports = { owns, handle, gpuBrain, fleetSpeeds, routedLedger, alive };

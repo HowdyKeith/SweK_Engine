@@ -1213,8 +1213,10 @@ export const SHAPE_AT_V4480 = Object.freeze({
     // 2026-12-30 (the doorbell and the notice board). Read off the gate.
     // 2026-12-30 (the town's things and houses). Read off the gate.
     // 2026-12-30 (The brain's own map, made small; the server of its check stands in for the bridge, with the bridge's own route). Read off the gate.
-    gates: 3516, usesOk: 3481, definesOk: 3321, importsOk: 0,
-    distinctDefinitions: 97, nameFirst: 3204, condFirst: 101, unknownSignature: 176,
+    // 2026-12-30 (). Read off the gate.
+    // 2026-12-30 (real lamps on the street). Read off the gate.
+    gates: 3518, usesOk: 3483, definesOk: 3323, importsOk: 0,
+    distinctDefinitions: 97, nameFirst: 3206, condFirst: 101, unknownSignature: 176,
     suspects: 0,
     // Written three times in three rounds by this session, all caught by reading and none by running.
     writtenThisSession: Object.freeze([

@@ -19,7 +19,7 @@
 //   GET /town/scan, POST /town/scan?name=, POST /town/scan/stop, GET, DELETE /town/scan/<id>[/<file>]   a video of your room made into a 3D room (ai-bridge/townScan.js): the owner only
 //   GET, POST /town/board, /town/bell   notes that stay, and a real lamp that blinks when a friend comes (ai-bridge/townDoor.js)
 //   GET, POST /town/things, POST /town/things/file, GET /town/things/file/<id>   models, signs and pictures the owner has put in the town (ai-bridge/townThings.js)
-//   GET /town/mind   what the GPU brain on its pedestal is mapping (ai-bridge/townMind.js)
+//   GET /town/mind   what the GPU brain on its pedestal is mapping (ai-bridge/townMind.js); POST: the town itself for it to map, while no game does
 //   GET, POST /town/row   the houses of the owner's SweK computers (ai-bridge/townPeers.js)
 // WHAT A STRANGER WITH THE LINK CAN DO: be seen, say a line of text, and leave a short note on the board. What they send is held to numbers, short plain text and the path of a .glb on this bridge, and is only ever drawn.
 // `key` is a page's own secret, so that nobody can move somebody else; the others are given a number in its place. Gate: tools/ship/townFriends-selfcheck.mjs.
@@ -264,6 +264,10 @@ module.exports = function townRoutes(req, res, { sendJson, readJson, _isTrustedR
         if (u === "/town/things/file" && req.method === "POST") { const parts = []; let size = 0; req.on("data", (c) => { size += c.length; if (size <= THING_MOST) parts.push(c); else parts.length = 0; }); req.on("end", () => { if (size > THING_MOST) return sendJson({ ok: false, error: "a model may have 30 MB" }, 413); things.ready.then(() => sendJson(...things.put(q.get("kind"), Buffer.concat(parts)))).catch(broke); }); return true; }
         if (u.startsWith("/town/things/file/") && req.method === "GET") { things.ready.then(() => { const f = things.file(u.slice(18), { mine }); if (!f) return sendJson({ ok: false, error: "no such file" }, 404); res.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Length": f.length, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }); res.end(f); }).catch(broke); return true; }
         return no("no such thing to do", 404);
+    }
+    if (mind && u === "/town/mind" && req.method === "POST") {   // 2026-12-31 -- the town for the brain to map: its owner only
+        if (!scanOwner(req) || !fromHere(req)) { req.resume(); sendJson({ ok: false, error: "only the owner, on a page of this bridge" }, 403); return true; }
+        readJson((d) => mind.ask(d).then(([o, code]) => sendJson(o, code)).catch((e) => sendJson({ ok: false, error: String((e && e.message) || e) }, 500))); return true;
     }
     if (door && mind && u === "/town/mind" && req.method === "GET") {   // 2026-12-31 -- whoever is in the town, or its owner
         const h = req.headers || {}, who = memberOf(h["x-town-room"], h["x-town-key"]), r = new URL(req.url, "http://x").searchParams.get("rev"); if (!fromHere(req) || (!scanOwner(req) && !(who && door.knows(roomOf(h["x-town-room"]))))) { sendJson({ ok: false, error: "you are not in this town" }, 403); return true; }

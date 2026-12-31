@@ -2067,7 +2067,7 @@ async function tick(device) {
                      + (!useCpuFields ? (FIELD_ITER_FIXED ? " +fixed-iters" : (" +feed-forward-iters" + (FIELD_ITER_CAP_MULT > 0 ? ` (cap ${FIELD_ITER_CAP_MULT}x)` : " (cap=heuristic)"))) : "");
         console.log(`[brain] solvers ${snap.w}x${snap.h} cell=${snap.cell} backend=${how}${_extra}`);
     }
-    if (!mlp) mlp = new BatchedMLP(device, buildLayers(), 64);
+    if (!mlp && device) mlp = new BatchedMLP(device, buildLayers(), 64);   // 2026-12-31 -- a brain without a card (BRAIN_BACKEND=cpu) has no device and never asks the policy; building it threw, and the first world it was given got no map
     if (!atkMlp && DO_POLICY && RESET) {
         for (const wp of [WEIGHTS_PATH, AGGRO_W_PATH, CIVDEF_W_PATH, CIVTGT_W_PATH]) {
             try { await Deno.rename(wp, wp.replace(/\.json$/, ".pre-reset.json")); 

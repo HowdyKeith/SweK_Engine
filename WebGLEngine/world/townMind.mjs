@@ -13,6 +13,12 @@ export const byMind = (p) => Math.hypot(p.x - MIND.x, p.z - MIND.z) < MIND.near;
 export const GRID = 40, WALL = 255, NONE = 255, DANGER = 30, LIVE = 15000, STATES = Object.freeze(["live", "rest", "idle", "off"]);
 const num = (v, a, b, or) => (Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : or), whole = (v) => Number.isInteger(v) && v >= 2 && v <= 1024, list = (a, n) => (Array.isArray(a) && a.length === n ? a : null);
 
+// ---- the town itself as the brain maps it (world/townGround.mjs): SIDE by SIDE squares of a metre from FROM, and the ways for the robots as one letter for each. Here, because world/avatarTown.mjs needs this file.
+export const SIDE = 73, FROM = -36, CELLS = SIDE * SIDE, NOWHERE = 255, cellOf = (x, z) => { const i = Math.round(x - FROM), j = Math.round(z - FROM); return i < 0 || j < 0 || i >= SIDE || j >= SIDE ? -1 : j * SIDE + i; };
+export const place = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) && cellOf(p[0], p[1]) >= 0;
+export const pack = (g) => g && { goal: g.goal, way: g.way.map((v) => (v === NOWHERE ? "." : v.toString(36))).join("") };
+export function unpack(o) { return !o || typeof o !== "object" || typeof o.way !== "string" || o.way.length !== CELLS || !/^[0-9a-z.]+$/.test(o.way) || !place(o.goal) ? null : { goal: [...o.goal], way: Array.from(o.way, (v) => (v === "." ? NOWHERE : parseInt(v, 36))) }; }
+
 /** The brain's field made small: { w, h, far, way, risk (plain arrays, w * h), goals: [[x, y] in 0..1], from: [w, h], ms, gpu } or null when it is none. */
 export function smaller(f) {
     if (!f || typeof f !== "object" || !whole(f.w) || !whole(f.h)) return null; const n = f.w * f.h, dist = list(f.dist, n), fx = list(f.fx, n), fz = list(f.fz, n), threat = list(f.threat, n); if (!dist && !(fx && fz)) return null;
@@ -31,16 +37,16 @@ export const stateOf = ({ at = 0, now, map, alive }) => (map && at > 0 && now - 
 const bytes = (a, n, most) => Array.isArray(a) && a.length === n && a.every((v) => Number.isInteger(v) && v >= 0 && v <= most);
 /** What a bridge says of its brain, a friend's too, looked at field by field: { ok, state, rev, map or null, same }. */
 export function heardMind(j) {
-    if (!j || j.ok !== true || !STATES.includes(j.state)) return { ok: false }; const o = { ok: true, state: j.state, rev: num(j.rev, 0, 1e15, 0), same: j.same === true, map: null }, m = j.map; if (!m || typeof m !== "object") return o;
+    if (!j || j.ok !== true || !STATES.includes(j.state)) return { ok: false }; const o = { ok: true, state: j.state, rev: num(j.rev, 0, 1e15, 0), same: j.same === true, map: null }, m = j.map; const g = unpack(j.ground); if (g) o.ground = g; if (!m || typeof m !== "object") return o;
     if (!(Number.isInteger(m.w) && Number.isInteger(m.h) && m.w >= 2 && m.h >= 2 && m.w <= GRID && m.h <= GRID)) return o; const n = m.w * m.h; if (!bytes(m.far, n, 255) || !bytes(m.way, n, 255) || !bytes(m.risk, n, 255)) return o;
     const pair = (a, lo, hi) => Array.isArray(a) && a.length === 2 && a.every((v) => Number.isFinite(v) && v >= lo && v <= hi); o.map = { w: m.w, h: m.h, far: [...m.far], way: m.way.map((v) => (v < 36 ? v : NONE)), risk: [...m.risk], goals: (Array.isArray(m.goals) ? m.goals : []).slice(0, 12).filter((g) => pair(g, 0, 1)).map((g) => [...g]), from: pair(m.from, 2, 1024) ? [...m.from] : [m.w, m.h], ms: num(m.ms, 0, 1e6, null), gpu: m.gpu === true }; return o;
 }
 /** What its plaque says. */
-export function plaqueOf(state, map) {
+export function plaqueOf(state, map, town = false) {
     const size = map ? `${map.from[0]} by ${map.from[1]} squares` : "", took = map && map.ms !== null ? ` in ${map.ms < 10 ? Math.round(10 * map.ms) / 10 : Math.round(map.ms)} ms` : "", on = map && map.gpu ? "on the graphics card" : "on the processor";
-    return { title: "The GPU brain", small: state === "live" ? [`At work: ${size}`, `solved${took}, ${on}`] : state === "rest" ? ["At rest. This was its last map:", size] : state === "idle" ? ["It is on, and has nothing", "to map just now"] : ["Asleep. Start the GPU brain", "and its map appears here"] };
+    return { title: "The GPU brain", small: state === "live" ? [town ? "At work: it maps this town," : `At work: ${size}`, `${town && map ? size + ", " : ""}solved${took}, ${on}`] : state === "rest" ? ["At rest. This was its last map:", size] : state === "idle" ? ["It is on, and has nothing", "to map just now"] : ["Asleep. Start the GPU brain", "and its map appears here"] };
 }
-export const hintOf = (state) => "The GPU brain. " + ({ live: "Green is close to a goal, red is danger, and the sparks go the way it sends everybody.", rest: "It is resting; you see the last map it made.", idle: "It is on, and waits for a game to map.", off: "It is asleep. Start it from the engine's start page, and its map lights up here." })[state];
+export const hintOf = (state, town = false) => "The GPU brain. " + (town && state === "live" ? "It maps this town, and the robots go the way it says. Press Enter to call them to you, or click where they should go." : ({ live: "Green is close to a goal, red is danger, and the sparks go the way it sends everybody.", rest: "It is resting; you see the last map it made.", idle: "It is on, and waits for a game to map.", off: "It is asleep. Start it from the engine's start page, and its map lights up here." })[state]);
 
 /** How high a square of the map stands, 0..1: the goals lie lowest, walls stick out. */
 export const heightOf = (far, wall = 1) => (far === WALL ? wall : 0.75 * far / 250);

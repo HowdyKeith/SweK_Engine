@@ -18415,6 +18415,24 @@ export const SWEEP_SINCE_V4297 = Object.freeze({
         widened: Object.freeze([]),
         verdict: "Green on arrival. 23 faults planted on copies, each caught; see the check's header.",
     }),
+    since761: Object.freeze({
+        at: "2026-12-31 (the GPU brain maps Avatar Town, and robots go by it)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townGround-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Green on arrival.",
+    }),
+    since762: Object.freeze({
+        at: "2026-12-31 (the town's street lamps follow the owner's real lamps)", swept: 1, green: 1, red: 0,
+        added: Object.freeze([
+            "tools/ship/townLamps-selfcheck.mjs",
+        ]),
+        redOnArrival: Object.freeze([]),
+        widened: Object.freeze([]),
+        verdict: "Green on arrival.",
+    }),
     since727: Object.freeze({
         at: "The checks that were red before the fly families, 2026-12-30 (claude/focused-allen-haxlqm)", swept: 1, green: 1, red: 0,
         added: Object.freeze([
