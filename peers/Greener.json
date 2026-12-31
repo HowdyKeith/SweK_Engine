@@ -10,7 +10,7 @@
   "job": "gate-strayframesrun-d24cc0fc-tqxfow"
  },
  "since": "2026-12-31T20:35:47.377Z",
- "seen": "2026-12-31T20:35:47.377Z",
+ "seen": "2026-12-31T20:45:55.848Z",
  "probe": {
   "ok": true,
   "key": "win32/nvidia/pascal",
