@@ -7669,3 +7669,33 @@ the distances in degrees as in Part 175's detectors, X, Y and Z the dark path of
 **EXPECTATIONS GRADED: 8 of 9 on the likely side.** Right: FITS (65); PREDICTS (60); EDGES not as measured (25); not T5'S OWN (12); the inhibition needed (75; twice the score without it); X is Tm9 (60); not the control filters (55); cells not settled (70). **Wrong:** the best older detector over 3 (70; 2.6).
 
 **WHAT FOLLOWS.** It goes under LPLC2, with its output squared as Arenz's edges ask, and nothing of T5 refitted (backlog `fly-lplc2-on-t5`).
+
+## Part 195. LPLC2 ON A DETECTOR THAT ANSWERS AS T5 DOES, REGISTERED (2026-12-31; backlog `fly-lplc2-on-t5`; before its code and before any walk)
+
+**WHY.** Every LPLC2 fit so far stood on a detector that is not T5's. Part 194's membrane answers bars as T5's voltage does, and squared it has Arenz's edges. This asks what the same LPLC2 cells do on it.
+
+**SEEN BEFORE:** Parts 190 to 194 as written. No disc of any kind has been shown to this detector.
+
+**THE DETECTOR.** Part 194's membrane, its numbers taken from brain/t5VoltageRun.json and not refitted, once for each of the four directions: an excitation 5 degrees on the side the motion comes from, one in the middle, a shunting inhibition 5 degrees on the far side; negative voltages nought; then the power. The map LPLC2's cells read is rightward less leftward, and downward less upward, as every earlier detector gave it. **The bright path** has the same membrane on the bright signals, as every earlier detector had: T4's own is not measured here, so the answers to bright edges are a borrowed guess.
+
+**SIX, the first three CANDIDATES, the others only reported:** T5 TM2 (Tm9, Tm2, Tm9), T5 TM4, T5 TM1 (Tm4 and Tm1 in the middle), all three with Tm9's slow filter and the output squared; then T5 TM2 with the voltage itself (POWER 1), with its cube (POWER 3), and squared with the dark path alone (DARK).
+
+**THE CELLS** as they stand (83), and Parts 173 and 189's grid: 9 exponents, 27 decays, PLAIN and BEND. (The store is left out: it fitted worst in Part 180 and won nothing in Part 190.) Each arm at its least root mean square of the three misses, GROWTHS, SPEEDS and APPEARING, the appearance counted from the start.
+
+**THE TESTS of each arm at that setting, bars as they have always been:** GROWTHS 5.0 at the three timings; SPEEDS 7.5; **APPEARING 1.0**; FAST PEAKS 10; WHOLE 7.5; SILENCE; TIMING. It STANDS if it passes all seven. BETTER if its three misses together are under SHARP's 7.49 (Part 190) by 0.25 or more.
+
+**ALSO REPORTED:** the growths' miss without the appearance; what the cells' summed drive does while a disc stands: its largest value in the first half second and its value at the end of the two seconds, over its largest during the growing disc; and each detector's own size and speed curves beside Part 182's target (SIZE 10, SPEED 1.5).
+
+**HOW IT IS READ.** Centred discs every 5 ms (10 at 5 degrees/s, 20 at 2.5; every ms at 50 and more), the looms every ms.
+
+**THE CHECKS (nothing is written unless all hold):** THREE MIXED 0.01 walks along through the same code: its joint misses within 0.25 of Part 186's at every setting under 15, its loom peaks within a ms of Part 186's at Part 186's own setting; the dark rightward map equals `layer193`'s on an edge, bit for bit; every setting there, every number finite; every cell answers the growing disc.
+
+**THE VERDICT:** `ON T5: BEST <arm> <setting>: GROWTHS <..> <word>, SPEEDS <..> <word>, APPEARING <..> <FITS | DOES NOT FIT>, FAST PEAKS <word>, WHOLE <word>, SILENCE <word>, TIMING <word>: <STANDS | DOES NOT STAND>, <BETTER | NOT BETTER> than 7.49 (<..>)`, the best being the candidates' least. If the other two candidates' words on STANDS and BETTER differ, `MIDDLE CELL MATTERS`, else `WHICHEVER THE MIDDLE CELL`.
+
+**WHAT EACH OUTCOME WOULD MEAN.** STANDS: a cell to propose for the engine. BETTER only: keep this detector and work on the cell. NOT BETTER, with the drive still high at the end of a standing disc: Tm9's slow signal never lets go, T5's own recordings (flashes of 160 ms at most) cannot say whether T5's does, and something must; the next round looks for a long flash. NOT BETTER with a drive that dies: the fault is the cell's own.
+
+**WORKED OUT, NOT SEEN:** Tm9 has no high-pass filter, so inside the edge of a disc that stands the leading arm stays on where the opposite direction is shunted. The drive should therefore last, and point outward.
+
+**EXPECTATIONS.** STANDS 2 %. BETTER 25 %. APPEARING at 1.0 or less for any of the six 5 %; the best candidate's over 4.04 (worse than no answer at all) 80 %. The drive at the end of a standing 20 degree disc is over a tenth of the growing disc's largest 75 %. SPEEDS 7.5 or less 15 %; under SHARP's 11.12 60 %. GROWTHS without the appearance over 5 80 %. TIMING LOST 75 %. SILENCE LOST 70 %. SIZE or SPEED right against the target for one of the three 35 %. WHICHEVER THE MIDDLE CELL 85 %. The best arm is BEND 65 %.
+
+**The code, after this is committed:** `brain/lplc2OnT5.mjs`, `brain/lplc2OnT5-selfcheck.mjs`, `tools/ship/takeLplc2OnT5.mjs [--write | --read]`, which writes `brain/lplc2OnT5Run.json` once.
