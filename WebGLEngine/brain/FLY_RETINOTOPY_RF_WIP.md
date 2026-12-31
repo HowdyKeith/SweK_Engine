@@ -7364,3 +7364,28 @@ The checks held at the first run: read thinly, the two known detectors are withi
 **EXPECTATIONS GRADED: 6 of 10 on the likely side (BETTER stood at 50).** Wrong: the state (CDM leaned at 40; MIXED it was), the end at 200 (45; had), EYE over 2 (80; 1.80), every TM9 over 3 (70; CDM 2.78).
 
 **WHAT FOLLOWS.** `fly-lplc2-two-candidates`: THREE MIXED 0.01 and THREE CDM 0.001 walked through every test Part 177 set (the partial growths, the speeds, the ignored patterns, the Giant Fiber's timing), which the target cannot ask.
+
+## Part 185. THE TWO CANDIDATES THROUGH EVERY TEST, REGISTERED (2026-12-31; backlog `fly-lplc2-two-candidates`; before its code and before any walk)
+
+Keith: "yes" (to the round that puts the two detectors through the full tests).
+
+**WHY.** Part 184 read detectors beside LPLC2's own size and speed curves: THREE MIXED at 0.01 misses both by a little, THREE CDM has every speed and not the size. The target cannot ask about the partial growths as recorded, the patterns the cells ignore, or the Giant Fiber.
+
+**LOOKED UP SINCE PART 184:** Klapoetke et al. 2017, Methods (PMC7457385, the author manuscript), read by a helper that quoted it: the imaging saline and preparation name no octopamine, no chlordimeform and no other drug; the flies were head-fixed, their front legs cut. So the filters measured without the agonist are the ones that apply to LPLC2's figure, and CDM is a candidate only for what it shows about speed. A fly may be aroused without a drug; the paper does not say.
+
+**THE CANDIDATES:** **THREE MIXED 0.01** and **THREE CDM 0.001**, each with nothing after it but a power and the calcium (**PLAIN**) and with the recording's bend (**BEND**). TIRE is left out (Part 180). The walks, the grids and the fit are Part 173's: 12 powers, 27 decays, K; the joint miss over the partial growths and the three slower speeds.
+
+**THE READINGS** (Part 173's, at each arm's best): GROWTHS (5.0, and a pixel either way), SPEEDS (7.5), FAST PEAKS (10), WHOLE (7.5, and a pixel either way), SILENCE (the five patterns), TIMING (the Giant Fiber at four looms). An arm STANDS if all six pass. **BEST** is the least joint miss of the four; **BETTER** if at least 0.25 under Part 178's best, 7.56.
+- **THE POWER:** AGREES if the fitted power is within one step of the grid of the one Part 184 read against the target (0.4 for THREE MIXED 0.01, 0.3 for THREE CDM 0.001), else DISAGREES. It says whether the target and the fit are telling one story.
+
+**THE CHECKS (nothing is written unless all hold).** THREE MIXED at 0.0001 walks along: its PLAIN and BEND fits, all of them, are Part 178's bit for bit. The candidates' own f and g from these walks are Part 184's within 1 point and 2 %. Every cell answers the growing disc; every fit is finite; the scan and the traces agree at each best setting.
+
+**THE VERDICT.** `CANDIDATES: <each arm: setting: growths, speeds>; BEST <arm> (GROWTHS .., SPEEDS .., FAST PEAKS .., WHOLE .., SILENCE .., TIMING ..) <STANDS | DOES NOT STAND>, <BETTER | NOT BETTER> than 7.56 (joint); POWER <each candidate, at its better stage: p AGREES | DISAGREES>`.
+
+**SEEN BEFORE THIS WAS WRITTEN:** all of Parts 178, 182 and 184. THREE MIXED at 0.0001 loses the silence (35 % to the expanding and the drifting pattern b and d) and the timing (peaks up to 180 ms early at the slowest loom). **Not seen:** either candidate under the partial growths, the patterns or the looms.
+
+**WHAT EACH OUTCOME WOULD MEAN.** GROWTHS and SPEEDS both pass with SILENCE lost: the drive is right for a growing disc and the cell's opponency is not, so the sub-fields are next. SILENCE kept: the old constant was the fault there too. TIMING lost alone: what reaches the Giant Fiber is not the recorded output (the release step, Part 171, may be asked again on a cell that fits). Neither better: the target misleads, and the reason is to be found before it is used again.
+
+**EXPECTATIONS.** The best is a THREE MIXED 0.01 85 %. BETTER 60 %. In the best: GROWTHS FITS 40 %, SPEEDS FIT 50 %, FAST FORETOLD 30 %, WHOLE FORETOLD 50 %, SILENCE KEPT 7 %, TIMING KEPT 7 %, STANDS 1 %. THREE CDM's GROWTHS FIT 12 %. The power AGREES for THREE MIXED 70 %, for THREE CDM 55 %.
+
+**The code, after this is committed:** `brain/lplc2Candidates.mjs`, `brain/lplc2Candidates-selfcheck.mjs`, `tools/ship/takeLplc2Candidates.mjs [--write | --read]`, which writes `brain/lplc2CandidatesRun.json` once; `course183` learns to take a timed frame, as `course177` does.
