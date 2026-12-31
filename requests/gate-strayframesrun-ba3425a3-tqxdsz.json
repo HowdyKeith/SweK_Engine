@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "id": "gate-strayframesrun-ba3425a3-tqxdsz",
+ "kind": "gate",
+ "gate": "tools/ship/strayFramesRun-selfcheck.mjs",
+ "target": {
+  "gpu": "any",
+  "peers": [
+   "Greener",
+   "greener"
+  ],
+  "platform": "win32"
+ },
+ "created": "2026-12-31T19:50:59Z",
+ "commit": "ba3425a3e01923fbe5bd0fbb8b81ca6a63fc106a",
+ "by": "vm",
+ "timeoutS": 2400,
+ "note": "Stray frames: reads why each long memory clear-up starts (about 14 min)"
+}
