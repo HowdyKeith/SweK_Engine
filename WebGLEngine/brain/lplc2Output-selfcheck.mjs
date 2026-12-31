@@ -3,12 +3,13 @@
 // It holds: the registered constants; the closed forms against a slow stepped calcium; the least squares against made-up answers and against tries nearby; each arm finding its own made-up outputs, constant and whole
 // growth; the grids' ties; the raw sum, the shape, the words and the model's bins; the verdict and the report; the committed run against itself; and that no export is unnamed.
 //
-// SABOTAGED in scratch worktrees (2026-12-31, 50 breaks of the library beside an UNBROKEN control that stayed green): 49 red by name, 1 equivalent.
+// SABOTAGED in scratch worktrees (2026-12-31, 50 breaks of the library beside an UNBROKEN control that stayed green): 48 red by name, 2 equivalent.
 //   constants (3): another bar for the miss, another for the whole, the bins 4-3-4 -> 1, 6c, 6, 6f. The closed forms (9): the rise ignored, equal to the leak, swapped with it, the afterglow's sign, its equal lag, a rise
-//   kept beside it, after every bin, a bin early, bins that never end -> 2, 2b, 2c, 5. Least squares and the bent scale (9): negatives, the full set, weights, the handful, twins, the 100, no bend, no Newton step, its slope
+//   kept beside it, after every bin, a bin early, bins that never end -> 2, 2b, 2c, 5. Least squares and the bent scale (8): negatives, the full set, weights, the handful, the 100, no bend, no Newton step, its slope
 //   -> 3, 3b, 4, 4b, 5b. The arms (12): an unknown one let in, AFTERGLOW as LINEAR, the whole from one growth, K or the store tied to 110, the store not shared, or carried over, the drive without its log, ties to the last,
 //   the shift ignored -> 5 to 5g. The words and the model (17): -> 6 to 7b.
-//   THROUGH THE FIRST DRAFT, 2: "twins crash" (dividing by a pivot of nothing; exact twins gave NaN, which the sign test drops anyway) -- 3b now has multiples, whose pivots are rounding; red. "Decay before lag" in the grid's
+//   GREEN, 2, both taken as equivalent. "Twins crash" (dividing by a pivot of nothing): exact twins give NaN, which the sign test drops, and near ones a set no better than one twin alone; 3b was sharpened with multiples and
+//   it stayed green, so the guard is a belt and nothing here proves it. "Decay before lag" in the grid's
 //   loops is EQUIVALENT on anything this gate can make: it differs only where two pairs tie exactly and an earlier pair does not, and all-zero traces tie every pair.
 "use strict";
 import fs from "node:fs";

@@ -6769,3 +6769,30 @@ For each arm the 11 outputs, the decay and the lag are fitted to the three growt
 **What it would not say.** Which cell or synapse does it; anything about single cells (these are means of ten); other speeds than 10 degrees/s; the discs that appear and stand.
 
 **The code, after this is committed:** `brain/lplc2Output.mjs`, `brain/lplc2Output-selfcheck.mjs`, and `tools/ship/takeLplc2Output.mjs [--write | --read]`, which writes `brain/lplc2OutputRun.json` once.
+
+## Part 166. WHAT THE CELL PUTS OUT AT EACH SIZE, RESULT OF PART 165 (2026-12-31; `brain/lplc2OutputRun.json`, run once in 33 s, committed unread at `75c79d16d`, read once)
+
+**VERDICT: `OUTPUT: SUPERPOSITION 149 % DOES NOT ADD UP; LINEAR miss 3.28 FITS, whole 147 % DOES NOT ADD UP; AFTERGLOW miss 2.31 FITS, whole 104 % ADDS UP; COMPRESSED miss 2.76 FITS, K 87; TIRING miss 3.28 FITS; ADMISSIBLE COMPRESSED, TIRING; NOT SETTLED AFTERGLOW; SHAPE OPEN 0.43-0.80 : 1.00-1.00 : 0.33-0.63; MODEL p 2 TOO WEAK ON SMALL DISCS, p 0.5 IN RANGE, p 0.1 IN RANGE`.** Nothing is adopted; the round proposed nothing to adopt.
+
+**THE CHECKS HELD:** the population's walk gave Part 155's miss bit for bit, every arm run forward gave its own miss back, and the two tied wholes peak at 100.
+
+| Output to trace | Decay, lag | Miss | Whole growth | Shape, 5-20 : 20-40 : 40-60 |
+|---|---|---|---|---|
+| LINEAR | 2.1, 0.25 s | 3.28 | 147 % | 0.80 : 1 : 0.42 |
+| **AFTERGLOW** | 1.6, 0.75 s | **2.31** | **104 %** (103 and 125 a pixel earlier and later) | 0.52 : 1 : 0.58 |
+| COMPRESSED | 1.6, 0.3 s, K 87 | 2.76 | 100, tied | 0.68 : 1 : 0.33 |
+| TIRING | 2.1, 0.25 s, up to 55 % of the store used | 3.28 | 100, tied | 0.80 : 1 : 0.42 (the drives 0.67 : 1 : 0.33) |
+| The model, exponent 2 | | | | **0.09** : 1 : 0.41 |
+| The model, exponent 0.5 | | | | 0.40 : 1 : 0.57 |
+| The model, exponent 0.1 | | | | 0.70 : 1 : 0.68 |
+
+- **The three partial growths do not add up to the whole**, by half as much again, before any assumption about decay. A plain calcium leak behind the cell is ruled out for these recordings, whatever the cell does.
+- **The squared output is wrong on small discs, on every reading.** It puts 0.09 of its peak rate into 5 to 20 degrees where every arm that can stand wants 0.43 to 0.80. This needs no choice between the arms.
+- **AFTERGLOW is the only arm that foretells the whole rather than being tied to it**, with the smallest miss of the four at every timing. But it is NOT SETTLED: with the traces a pixel (0.13 s) later its whole is 125 %.
+- **What cannot be told:** which of the three stands between the disc and the trace. AFTERGLOW, COMPRESSED and TIRING all fit, and the shape stays open by 0.37 because of it. The bar of 5.0 was low, as registered: all four arms pass it.
+- **The single 5-degree outputs mean nothing,** as registered: neighbours trade against each other (85, 0, 204 in LINEAR).
+- **Seen after the run, not registered:** at exponent 0.5 the model's shape (0.40 : 1 : 0.57) lies close to AFTERGLOW's (0.52, 0.43, 0.58 : 1 : 0.58, 0.63, 0.53 over the timings). Part 160 fitted exponent 0.5 with a leak alone and missed by 10.27; an afterglow was never tried on the model.
+
+**THE EXPECTATIONS, GRADED: 6 of 7.** LINEAR does not add up (97 %): yes. AFTERGLOW admissible (45 %): no, not settled. COMPRESSED fits (90 %): yes, and better than LINEAR (70 %): yes. TIRING fits (85 %): yes. The shape settled (35 %): no, as leaned. The model at p 2 too weak on small discs (85 %): yes.
+
+**WHAT FOLLOWS** (backlog `fly-lplc2-afterglow`): the afterglow on the model's own cells, with the exponent and the decay free. It is the one arm with a claim that can fail twice more: on the four growths, and on the Giant Fiber's peak times, which a lingering output would move. COMPRESSED on the model is Part 157's saturating curve, which already failed; TIRING needs a store in the cell and has no reading of its own yet.

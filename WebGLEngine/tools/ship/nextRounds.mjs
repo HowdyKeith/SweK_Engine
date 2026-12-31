@@ -4854,12 +4854,12 @@ export const NEXT_ROUNDS = [
         why: "Every per cent Klapoetke gives is of that growing disc, so nothing can be fitted to them properly while the cells answer it differently from the fly's.",
     },
     {
-        id: "fly-lplc2-output-by-size",
-        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 164 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-eye-resolution): the eye's own blur and column spacing make the "
-            + "fit worse (18.23 against 14.19), and the fly's three partial growths add up to the whole one (100.8 %) if the calcium only decays, with 1.7 s.",
-        what: "What must an LPLC2 cell put out at each size of a growing disc? Klapoetke's four growth traces are a quarter of a second apart; if the calcium is a plain leak, the output at every moment is the trace's slope plus the trace over the decay, and no model of the cell is needed to read it.",
-        how: "Here, in seconds, no walk of the population to begin with. (1) Read the output against size from the first three traces, over the decays the fly's own tails allow (1.32 to 2.23 s) and the figure's pixel error, and test the premise: the three run on end to end through one leak must give 100 % at the whole growth's end. (2) Lay the model's own output against size beside it (Part 155's walks) and name where they part. (3) Only then pick the stage. GCaMP6s rises slowly and that is not in a plain leak: say how much it could move the answer. Written down first: how good the premise must be to go on.",
-        why: "Ten parts have changed one stage at a time and compared the outcome. The recordings may already say what shape the output has, which would rule stages out without running them.",
+        id: "fly-lplc2-afterglow",
+        blocker: "OPEN -- FREE FOR ANY CHAT, nothing registered and nothing built for it. Part 166 (brain/FLY_RETINOTOPY_RF_WIP.md; closed fly-lplc2-output-by-size): the fly's three partial growths add up to 149 % of the whole, so a plain "
+            + "calcium leak is ruled out; the model's squared output is far too weak on small discs (0.09 of its peak rate where 0.43 to 0.80 is wanted); an output that lingers when the disc stops fits best and foretells the whole (104 %), but not at every timing.",
+        what: "Does the model's cell fit the fly's growths if its output lingers after the motion stops, and does the Giant Fiber still peak on time?",
+        how: "Here, on Part 155's walks. (1) Look first for what the recordings can still say: whether the figure or its paper shows the long growth's own trace, whose tail would tell a lingering output from a bent scale or a tiring one. (2) Give the output Part 165's afterglow (it holds while there is motion and dies away with a lag once there is none; say how that reads frame by frame on a cell that sees both), fit exponent, decay and lag to the 100 readings, and hold out the five silent stimuli, the looms' peak times and the discs that appear. The model's shape at exponent 0.5 already lies near the one the recordings want.",
+        why: "It is the one reading of the recordings that foretells a number it was not fitted to, and the Giant Fiber feels it, so it can fail.",
     },
     {
         id: "fly-lplc2-first-growth-weakness",
