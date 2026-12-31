@@ -7486,6 +7486,7 @@ export const NEXT_ROUNDS = [
         blocker: "OPEN -- free for any chat.",
         what: "tools/ship/flyRide-selfcheck.mjs fails now and then in its rows in the engine, for the fly sits somewhere else each time. 2026-12-31: of six runs one saw too little sky once the lenses were off (0.03 of the picture), and one run on a copy pointed at nine places and none was ground within reach, so the fly was not called.",
         how: "Give the fly one known place and heading in those rows, flat ground with sky before it, instead of where it lands; keep one run at a random place that only prints. The stick's row was mended the same day (a calm turn already due came with the push). Whether somebody in a headset is told when a call hit no ground is worth a look too.",
+        why: "Found by the chat on claude/busy-wozniak-3g5zgb while it mended the stick's row. A gate that fails by chance teaches people to run it again, and the next real fault looks the same.",
     },
     {
         id: "fly-on-a-wall-sees-nobody-come",
