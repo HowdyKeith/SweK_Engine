@@ -19,7 +19,7 @@
 // FAULTS PLANTED IN THE READER BY HAND ON 2026-12-27 (reds, all in section 2): a wait for the card counts 1; a wrapping counts 1; one frame off 1; a wait of the page is its cause 1; in the placing of a frame: the machine is asked last 1; the call is asked after the code 1; what the code usually takes is not taken off 1; the outermost work is named, and
 // what a piece of work usually takes is not taken off: 0 AND 0 AT FIRST, the trace made by hand was mended for them: 1 and 1.
 //
-//   node tools/ship/peerJobsCmd.mjs request --gate tools/ship/strayFramesRun-selfcheck.mjs --platform win32 --peers greener --timeout-s 1800
+//   node tools/ship/peerJobsCmd.mjs request --gate tools/ship/strayFramesRun-selfcheck.mjs --platform win32 --peers Greener,greener --timeout-s 1800
 "use strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
